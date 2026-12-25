@@ -40,11 +40,10 @@ dimension $d\ge2$, Theorem~\ref{thm:rp_ground_order}.
     \uses{def:rp_spin_matrices}
     Let $\Lambda$ be a finite set, let $J^{(i)}_{x,y}$ be symmetric real couplings and
     $h_x$ a real magnetic field. Put
-    \begin{align}
+    \begin{align*}
         H=-\sum_{i=1}^3\sum_{x,y\in\Lambda}J^{(i)}_{x,y}S^{(i)}_xS^{(i)}_y
         -\sum_{x\in\Lambda}h_xS^{(3)}_x,\qquad Z=\operatorname{tr}e^{-\beta H}.
-        \label{eq:rp_spin_hamiltonian}
-    \end{align}
+    \end{align*}
     The two-point function $\langle S^{(i)}_xS^{(i)}_y\rangle$ is the
     expectation in the Gibbs state $e^{-\beta H}/Z$, and the Duhamel two-point
     function is
@@ -109,12 +108,11 @@ dimension $d\ge2$, Theorem~\ref{thm:rp_ground_order}.
     \leanok
     Let $a,c_i$ be finitely many complex square matrices of one size and $b,d_i$
     finitely many of another. Then
-    \begin{align}
+    \begin{align*}
         \Bigl|\operatorname{tr}e^{a\otimes1+1\otimes b+\sum_ic_i\otimes d_i}\Bigr|^2
         \le\operatorname{tr}e^{a\otimes1+1\otimes\bar a+\sum_ic_i\otimes\bar c_i}\,
         \operatorname{tr}e^{\bar b\otimes1+1\otimes b+\sum_i\bar d_i\otimes d_i}.
-        \label{eq:rp_trace_inequality}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -141,7 +139,7 @@ dimension $d\ge2$, Theorem~\ref{thm:rp_ground_order}.
     entries, so such a coupling is reflection positive. A coupling with a
     positive Fourier transform need not
     be~\cite{gap:bu22_long_range_couplings}.
-    For $d=2$, a plane, one side of it shaded, and two sites with their images are
+    For $d=2$, a plane, one side of it shaded, and a site with its image are
     \begin{tnmath}
         \[ \tn[lattice, gap=1.2]{ : region, blue \on (1,1)..(4,4) \\ \wire (x,y), (x+1,y) \for x=1..7, y=1..4 \\ \wire (x,y), (x,y+1) \for x=1..8, y=1..3 \\ : point \for x=1..8, y=1..4 \\ : cut, dashes, gray \on (4.5,.5)..(4.5,4.5) \\ x : note, left \on (1,3) \\ \mathcal Rx : note, right \on (8,3) \\ \wire (1,3), (8,3) : bend=12, <->, red }\,. \]
     \end{tnmath}
@@ -201,11 +199,10 @@ dimension $d\ge2$, Theorem~\ref{thm:rp_ground_order}.
 \label{sec:rp_infrared_bounds}
 
 For $k$ in the dual torus put
-\begin{align}
+\begin{align*}
     \varepsilon(k)=\sum_xJ^{(3)}_x(1-\cos kx),\qquad
     \hat f(k)=\sum_x\cos(kx)f(x).
-    \label{eq:rp_dispersion}
-\end{align}
+\end{align*}
 
 \begin{theorem}[Infrared bound for the Duhamel function]
     \label{thm:rp_duhamel_infrared}
@@ -263,12 +260,11 @@ For $k$ in the dual torus put
     \leanok
     \uses{def:rp_coupling, def:rp_spin_hamiltonian}
     Let
-    \begin{align}
+    \begin{align*}
         e(k)=\tfrac12\sum_x\Bigl(
         &(J^{(1)}_x-J^{(2)}_x\cos kx)\langle S^{(1)}_0S^{(1)}_x\rangle\nonumber\\
         &+(J^{(2)}_x-J^{(1)}_x\cos kx)\langle S^{(2)}_0S^{(2)}_x\rangle\Bigr).
-        \label{eq:rp_commutator_symbol}
-    \end{align}
+    \end{align*}
     Under the hypotheses of Theorem~\ref{thm:rp_duhamel_infrared}, the Fourier
     transform $\hat G$ of $G(x)=\langle S^{(3)}_0S^{(3)}_x\rangle$ satisfies
     \begin{align}
@@ -319,17 +315,14 @@ The nearest-neighbour coupling of strength $c$ on $(\Z/\ell)^d$ is
 $J_x=c\sum_{j=1}^d(\mathbf1_{x=e_j}+\mathbf1_{x=-e_j})$; for $\ell=2$ the two terms
 coincide and $J_{e_j}=2c$. For nearest-neighbour couplings with $J^{(3)}=1$ let
 $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
-\begin{align}
+\begin{align*}
     I_\ell&=\frac1{\ell^d}\sum_{k\ne0}
-        \sqrt{\frac{\varepsilon(k+\pi)}{\varepsilon(k)}},
-    \label{eq:rp_lattice_sum}\\
+        \sqrt{\frac{\varepsilon(k+\pi)}{\varepsilon(k)}},\\
     \tilde I_\ell&=\frac1{\ell^d}\sum_{k\ne0}
-        \sqrt{\frac{\varepsilon(k+\pi)}{\varepsilon(k)}}\,u(k)_+,
-    \label{eq:rp_lattice_sum_pos}\\
+        \sqrt{\frac{\varepsilon(k+\pi)}{\varepsilon(k)}}\,u(k)_+,\\
     \alpha&=J^{(1)}\langle S^{(1)}_0S^{(1)}_{e_1}\rangle
         +J^{(2)}\langle S^{(2)}_0S^{(2)}_{e_1}\rangle.
-    \label{eq:rp_neighbour_energy}
-\end{align}
+\end{align*}
 
 \begin{theorem}[Lower bounds for nearest-neighbour couplings]
     \label{thm:rp_lro_neighbour}
@@ -609,11 +602,10 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     nearest-neighbour couplings $J^{(3)}=1\ge J^{(1)}\ge-J^{(2)}\ge0$, with
     $-J^{(2)}\le0.109\,J^{(1)}$ if $d=2$ and $S=\frac12$, and every even
     $\ell\ge2$,
-    \begin{align}
+    \begin{align*}
         \frac1{\ell^d}\sum_{x\in(\Z/\ell)^d}
         \langle S^{(3)}_0S^{(3)}_x\rangle_\infty\ge c.
-        \label{eq:rp_ground_order}
-    \end{align}
+    \end{align*}
     In particular this holds for the XY model and every spin.
 \end{theorem}
 
@@ -641,11 +633,10 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     Let $d\ge2$. There is $c>0$ such that, for every spin $S\ge1$, and for
     $S=\frac12$ if $d\ge3$, and for every even $\ell\ge2$, the ground states of the
     model with $J^{(1)}=J^{(2)}=J^{(3)}=-1$ between nearest neighbours satisfy
-    \begin{align}
+    \begin{align*}
         \frac1{\ell^d}\sum_{x\in(\Z/\ell)^d}(-1)^{|x|}
         \langle S^{(3)}_0S^{(3)}_x\rangle_\infty\ge c.
-        \label{eq:rp_ground_neel_order}
-    \end{align}
+    \end{align*}
 \end{theorem}
 
 \begin{proof}

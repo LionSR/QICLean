@@ -3,13 +3,11 @@
 
 This chapter writes phase estimation \cite[\S5.2]{NielsenChuang2010} as a circuit with
 calls to an oracle, and states its success probability and its number of calls. The
-circuit is one circuit for every oracle: it consists of plain gates and calls, and the
 unitary $U$ enters only through the interpretation of the calls. The inverse Fourier
 transform is the adjoint of the circuit of Chapter~\ref{ch:qft}, moved from the $t$
 control qubits to the register that also holds the target.
 
-In the circuits time runs to the right, the first $t$ wires are the control qubits
-$0,\dots,t-1$ and the last wire is the target.
+In the circuits time runs to the right, and the last wire is the target.
 
 \begin{tntensors}
     \tndeclare[circuit]{H,F}{op, blue}
@@ -112,8 +110,12 @@ $0,\dots,t-1$ and the last wire is the target.
         lem:circuits_adjoint, lem:circuits_prob_pure}
     The circuit has one branch before the measurement. The Hadamard gates map
     $\lvert0\cdots0\rangle\otimes u$ to $2^{-t/2}\sum_x\lvert x\rangle\otimes u$. A call
-    controlled by the qubit $j$ multiplies the component with $x_j=1$ by the
-    eigenvalue, so the calls give
+    controlled by the qubit $j$ acts by
+    \begin{tnmath}
+        \[ \circuit{ |1\rangle & \bullet & \\ u : qubit & U & } = e^{2\pi i\varphi}\;\circuit{ |1\rangle & & \\ u : qubit & & }\,, \qquad\qquad
+            \circuit{ |0\rangle & \bullet & \\ u : qubit & U & } = \circuit{ |0\rangle & & \\ u : qubit & & }\,, \]
+    \end{tnmath}
+    so the calls give
     $2^{-t/2}\sum_xe^{2\pi i\varphi\langle x\rangle}\lvert x\rangle\otimes u$. The inverse
     Fourier transform, the adjoint of the Fourier matrix of
     Theorem~\ref{thm:qft_kraus} tensored with the identity on the target, gives
@@ -122,11 +124,6 @@ $0,\dots,t-1$ and the last wire is the target.
     norm $\lvert\alpha_k\rvert^2$, and the readout is a bijection from the branches onto
     the outcomes. The sum of the $\lvert\alpha_k\rvert^2$ is $1$ because the Fourier matrix
     is unitary (Lemma~\ref{lem:qft_dft}).
-    In the circuit, for one control qubit $j$ and one call,
-    \begin{tnmath}
-        \[ \circuit{ |1\rangle & \bullet & \\ u : qubit & U & } = e^{2\pi i\varphi}\;\circuit{ |1\rangle & & \\ u : qubit & & }\,, \qquad\qquad
-            \circuit{ |0\rangle & \bullet & \\ u : qubit & U & } = \circuit{ |0\rangle & & \\ u : qubit & & }\,. \]
-    \end{tnmath}
 \end{proof}
 
 \begin{corollary}[Exact phases]
@@ -189,18 +186,10 @@ $0,\dots,t-1$ and the last wire is the target.
     $W=\lvert0\rangle\langle0\rvert\otimes1+\lvert1\rangle\langle1\rvert\otimes V$
     be the controlled gate of $V$, and for $b\in\{0,1\}$ let
     $P_b=\lvert b\rangle\langle b\rvert\otimes1$. Then
-    \begin{align}
-        P_b W & =(1\otimes V^b)P_b,
-        \notag
-    \end{align}
-    and for every operator $\rho$ on $\C^2\otimes\C^\beta$,
-    \begin{align}
-        P_b(W\rho W^\dagger)P_b & =(1\otimes V^b)(P_b\rho P_b)(1\otimes V^b)^\dagger
-        \notag
-    \end{align}
-    \cite{GriffithsNiu1996}, \cite[\S4.4]{NielsenChuang2010}.
-    That is, the control may be measured before the gate, which is then applied according to the
-    outcome:
+    $P_bW=(1\otimes V^b)P_b$, and hence
+    $P_b(W\rho W^\dagger)P_b=(1\otimes V^b)(P_b\rho P_b)(1\otimes V^b)^\dagger$ for every
+    operator $\rho$ on $\C^2\otimes\C^\beta$: the control may be measured before the
+    gate \cite{GriffithsNiu1996}, \cite[\S4.4]{NielsenChuang2010},
     \begin{tnmath}
         \[ \circuit{ & \bullet & \meter & b : qubit \\ & V & & } = \circuit{ & \meter & \bullet & b : qubit \\ & & V & }\,. \]
     \end{tnmath}
@@ -208,8 +197,7 @@ $0,\dots,t-1$ and the last wire is the target.
 \begin{proof}\leanok
     Evaluating both products entrywise on $(c,y),(c',x)\in\{0,1\}\times\beta$
     gives $\delta_{b,c}\delta_{c,c'}(V^b)_{y,x}$ in both cases $b=0$ and $b=1$,
-    proving $P_b W=(1\otimes V^b)P_b$. Using $P_b^\dagger=P_b$ then gives
-    $P_b W\rho W^\dagger P_b=(P_b W)\rho(P_b W)^\dagger=(1\otimes V^b)(P_b\rho P_b)(1\otimes V^b)^\dagger$.
+    proving $P_b W=(1\otimes V^b)P_b$. The second identity follows, since $P_b^\dagger=P_b$.
 \end{proof}
 
 \begin{definition}[Semiclassical phase estimation]
@@ -230,8 +218,7 @@ $0,\dots,t-1$ and the last wire is the target.
     gate $\operatorname{diag}(1,e^{-2\pi i\theta_j})$ with
     $\theta_j=\sum_{i<j}b_i/2^{j-i+1}$, where $b_i$ is the outcome of the qubit $i$,
     and then the Hadamard gate. The circuit branches: the layer measuring the qubit $j$
-    depends on the outcomes of the earlier layers. It is the first circuit of these
-    chapters in which the continuation after a layer depends on its outcome. The
+    depends on the outcomes of the earlier layers. The
     readout is the integer whose bit at the site $t-1-j$ is $b_j$.
     For $t=3$, with $\Theta_j=\operatorname{diag}(1,e^{-2\pi i\theta_j})$, the measurements are
     \begin{tnmath}

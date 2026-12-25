@@ -3,18 +3,15 @@
 
 This chapter writes the quantum Fourier transform on $n$ qudits of dimension $d$ as a
 unitary circuit of one- and two-qudit gates, in the form of
-\cite[Fig.~5.1]{NielsenChuang2010}, and proves that its Kraus operator is the Fourier
-matrix. The proof is given once, for every order of the gates in which each controlled
+\cite[Fig.~5.1]{NielsenChuang2010}, for every order of the gates in which each controlled
 phase acts after the Fourier gate on its target and before the Fourier gate on its
 control. Scheduling the gates by time in $2n-1$ layers of disjoint gates, followed by
-one layer of swaps, is such an order, and gives a circuit of depth at most $2n$ with
-the same gates. The qubit circuit of \cite[Fig.~5.1]{NielsenChuang2010} is the case
-$d=2$, with the depth and gate counts unchanged. The chapter uses the circuits of
+one layer of swaps, is such an order, and gives a circuit of depth at most $2n$. The
+chapter uses the circuits of
 Chapter~\ref{ch:circuits} on the geometry of sites and pairs.
 
-In the circuits time runs to the right and the site $0$ is the upper wire. The box $R_k$ joined to a
-dot is the controlled phase of order $k$ with its control at the dot, and two crosses joined by a
-line are a swap.
+In the circuits time runs to the right, and the box $R_k$ joined to a
+dot is the controlled phase of order $k$ with its control at the dot.
 
 \begin{tntensors}
     \tndeclare[circuit]{F_d}{op, blue}
@@ -57,15 +54,9 @@ line are a swap.
     $H_{yx}=(-1)^{xy}/\sqrt2$; the phase gate is
     $R_k=\operatorname{diag}(1,e^{2\pi i/2^k})$, and the controlled gate of a matrix $U$
     is the controlled element $C(p,x)=px+(1-p)$ of $p=\lvert1\rangle\langle1\rvert\otimes1$
-    and $x=1\otimes U$,
-    \begin{align}
-        C(p,x)&=\lvert0\rangle\langle0\rvert\otimes1+\lvert1\rangle\langle1\rvert\otimes U,
-        \notag
-    \end{align}
-    the control first.
-    With the control on the upper line,
+    and $x=1\otimes U$, the control first,
     \begin{tnmath}
-        \[ \circuit{ & \bullet & \\ & U & } = \circuit{ & \lvert0\rangle\langle0\rvert & \\ & & } + \circuit{ & \lvert1\rangle\langle1\rvert & \\ & U & }\,. \]
+        \[ C(p,x) = \circuit{ & \bullet & \\ & U & } = \circuit{ & \lvert0\rangle\langle0\rvert & \\ & & } + \circuit{ & \lvert1\rangle\langle1\rvert & \\ & U & }\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -121,10 +112,9 @@ line are a swap.
     \leanok
     \uses{def:qft_gate_table}
     The Fourier matrix on $n$ qudits is unitary, and
-    \begin{align}
+    \begin{align*}
         F_{yx}&=d^{-n/2}\,e^{2\pi i\langle y\rangle\langle x\rangle/d^n}.
-        \label{eq:qft_dft_entries}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:qft_gates_unitary, thm:gate_inv_sqrt_two}
@@ -156,9 +146,7 @@ line are a swap.
     \lean{QuantumCircuit.Qudit.prod_gateOp_core, QuantumCircuit.Qudit.prod_gateOp_eq_dft}
     \leanok
     \uses{def:qft_order}
-    Every admissible order of the Fourier and controlled phase gates computes the quantum
-    Fourier transform, with the qudits in reverse order until the swaps restore it.
-    Precisely, let a sequence of the Fourier and controlled phase cells contain each of
+    Let a sequence of the Fourier and controlled phase cells contain each of
     them once and be admissible from the empty set. The product of the placed gates along it, the
     first on the right, has the entry $F_{\bar yx}$ at $(y,x)$, where
     $\bar y_i=y_{n-1-i}$. Followed by the swaps, the product is $F$, the Fourier matrix of
@@ -167,13 +155,17 @@ line are a swap.
 \begin{proof}\leanok
     \uses{lem:circuits_local_gate_unitary, lem:qft_gates_unitary, lem:qft_dft}
     Follow the column $e_x$ of a basis vector. After a prefix of the sequence the
-    column is the product state in which every transformed qudit $k$ carries
-    $d^{-1/2}\sum_ce^{2\pi i\,c\,\theta_k}\lvert c\rangle$ and every other qudit its
-    input digit $x_k$. The Fourier gate on a qudit $a$ still in its basis state gives
-    it the phase $\theta_a=x_a/d$, by Lemma~\ref{lem:circuits_local_gate_unitary}. The
-    controlled phase $(j,i)$ is diagonal; since its control $j$ is still in the basis
-    state $x_j$ and its target $i$ is transformed, it adds $x_jd^{-(j-i+1)}$ to
-    $\theta_i$. Hence after the whole sequence
+    column is the product state in which every transformed qudit $k$ is in the state
+    $\lvert\theta_k\rangle=d^{-1/2}\sum_ce^{2\pi i\,c\,\theta_k}\lvert c\rangle$ of a phase
+    $\theta_k$ and every other qudit in its input state $\lvert x_k\rangle$, since the two
+    kinds of gates act, by Lemma~\ref{lem:circuits_local_gate_unitary}, as
+    \begin{tnmath}
+        \[ \circuit{ |x_a\rangle & F_d & } = \circuit{ |\theta_a\rangle & & }\,,\quad \theta_a=\frac{x_a}d\,, \qquad\qquad
+            \circuit{ |\theta_i\rangle & R_{j-i+1} & \\ |x_j\rangle & \bullet & } = \circuit{ |\theta_i+x_jd^{-(j-i+1)}\rangle & & \\ |x_j\rangle & & }\,, \]
+    \end{tnmath}
+    where the controlled phase is diagonal, its
+    control $j$ is still in the basis state and its target $i$ is transformed. Hence after
+    the whole sequence
     \begin{align}
         \theta_k&=\frac{x_k}d+\sum_{j>k}\frac{x_j}{d^{j-k+1}},
         \notag
@@ -184,11 +176,6 @@ line are a swap.
     $x_jy_kd^{j-k-1}$ with $j<k$ omitted from it are integers. The swap of $k$ and
     $n-1-k$ exchanges the two coordinates, so the swaps reverse the order of the
     qudits.
-    In the state of the qudits after the prefix, the two steps are, with $\ket{\theta}=d^{-1/2}\sum_ce^{2\pi i\,c\,\theta}\lvert c\rangle$,
-    \begin{tnmath}
-        \[ \circuit{ |x_a\rangle & F_d & } = \circuit{ |x_a/d\rangle & & }\,, \qquad\qquad
-            \circuit{ |\theta_i\rangle & R_{j-i+1} & \\ |x_j\rangle & \bullet & } = \circuit{ |\theta_i+x_jd^{-(j-i+1)}\rangle & & \\ |x_j\rangle & & }\,. \]
-    \end{tnmath}
 \end{proof}
 
 \section{The circuit of Nielsen and Chuang}
@@ -274,8 +261,7 @@ line are a swap.
     $2n-1$. The scheduled circuit is the sequence of the layers of the gates at the
     times $0,\dots,2n-2$, followed by the layer of all swaps. The order of the times is
     admissible: $2i<i+j<2j$ for $i<j$.
-    For $n=4$, with the times $t=0,\dots,6$ between the dashed lines and the layer of swaps at the
-    end,
+    For $n=4$, with dashed lines between the times,
     \begin{tnmath}
         \[ \circuit{ 0 : qubit & F_d & R_2 & & R_3 & & R_4 & & & & & \times & & \\ 1 : qubit & & \bullet & F_d & & R_2 & & & R_3 & & & & \times & \\
                 2 : qubit & & & & \bullet & \bullet & & F_d & & R_2 & & & \times & \\ 3 : qubit & & & & & & \bullet & & \bullet & \bullet & F_d & \times & & \\

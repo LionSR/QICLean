@@ -47,10 +47,9 @@ state the mutual information bounds all connected correlations.
     \uses{def:quantum_relative_entropy}
     Let $\rho$ and $\sigma$ be density matrices with
     $\ker\sigma\subseteq\ker\rho$. Then
-    \begin{align}
+    \begin{align*}
         \tfrac12\|\rho-\sigma\|_1^2\le D(\rho\,\|\,\sigma).
-        \label{eq:quantum_pinsker}
-    \end{align}
+    \end{align*}
 \end{theorem}
 
 \begin{proof}
@@ -74,16 +73,8 @@ state the mutual information bounds all connected correlations.
     $\rho_L$ and $\rho_R$. Then
     $\frac12\|\rho-\rho_L\otimes\rho_R\|_1^2\le I(L:R)$, and for all matrices
     $M_L$ and $M_R$,
-    \begin{align}
-        \bigl|\tr\bigl(\rho(M_L\otimes M_R)\bigr)
-        -\tr(\rho_LM_L)\tr(\rho_RM_R)\bigr|^2
-        \le2\|M_L\|^2\|M_R\|^2\,I(L:R).
-        \notag
-    \end{align}
-    The two expectation values are, with the loops the traces,
     \begin{tnmath}
-        \[ \tr\bigl(\rho(M_L\otimes M_R)\bigr) = \tn[trace=y]{ \rho : up, down & \\ M_L & M_R }\,, \qquad\qquad
-            \tr(\rho_LM_L)\tr(\rho_RM_R) = \tn[trace=y]{ \rho_L & \rho_R \\ M_L & M_R }\,. \]
+        \[ \left|\;\tn[trace=y]{ \rho : up, down & \\ M_L & M_R } \;-\; \tn[trace=y]{ \rho_L & \rho_R \\ M_L & M_R }\;\right|^2 \le 2\|M_L\|^2\|M_R\|^2\,I(L:R)\,. \]
     \end{tnmath}
 \end{theorem}
 
@@ -127,10 +118,9 @@ state the mutual information bounds all connected correlations.
     operators $M_A$ on $A$ and $M_B$ on $B$, the connected correlation
     $C=\tr(\rho M_AM_B)-\tr(\rho M_A)\tr(\rho M_B)$
     satisfies~\cite{Wolf2008AreaLaws}
-    \begin{align}
+    \begin{align*}
         |C|^2\le2\|M_A\|^2\|M_B\|^2\,I(A:B).
-        \label{eq:thermal_correlation_mutual_information}
-    \end{align}
+    \end{align*}
 \end{theorem}
 
 \begin{proof}
@@ -158,10 +148,9 @@ state the mutual information bounds all connected correlations.
     Consequently, if removing the buffer $C$ leaves at most half of the mutual
     information, $I(A:B)\le\frac12I(A:B\cup C)$,
     then~\cite{Wolf2008AreaLaws}
-    \begin{align}
+    \begin{align*}
         I(A:B\cup C)\le4S(\rho_C)\le4|C|\log d,
-        \label{eq:thermal_correlation_length_area}
-    \end{align}
+    \end{align*}
     where $d$ bounds the dimension of every site of $C$.
 \end{theorem}
 
@@ -173,10 +162,9 @@ state the mutual information bounds all connected correlations.
     $S(\rho_{A\cup B})\le S(\rho_{A\cup B\cup C})+S(\rho_C)$. Adding them
     gives~(\ref{eq:thermal_buffer}). The second statement follows by
     rearranging, and $S(\rho_C)\le\log\dim\mathcal H_C$.
-    For a square lattice, with $C$ the sites outside $A$ within distance $\xi=2$ of $A$, and
-    $B$ all the other ones:
+    On a square lattice, with $C$ the sites outside $A$ within distance $2$ of $A$ and $B$ the other ones,
     \begin{tnmath}
-        \[ \tn[lattice]{ C : region, orange, pale, above \on (3,1)..(9,5) \\ A : region, blue, below \on (5,1)..(7,3) \\ : point \for x=1..11, y=1..6 }\,. \]
+        \[ \tn[lattice]{ C : region, orange, pale, left \on (3,1)..(9,5) \\ A : region, blue, below \on (5,1)..(7,3) \\ : point \for x=1..11, y=1..6 }\,. \]
     \end{tnmath}
 \end{proof}
 
@@ -239,11 +227,10 @@ inverse temperature $\beta$, a real number.
     \uses{def:state_mutual_information}
     The mutual information in the thermal state
     satisfies~\cite{Wolf2008AreaLaws}
-    \begin{align}
+    \begin{align*}
         I(A:B)\le\beta\,\tr\bigl(H_\partial(\rho_A\otimes\rho_B-\rho)\bigr)
         \le2|\beta|\,\|H_\partial\|.
-        \label{eq:thermal_area_law}
-    \end{align}
+    \end{align*}
 \end{theorem}
 
 \begin{proof}
@@ -270,8 +257,7 @@ inverse temperature $\beta$, a real number.
     \end{align}
     If $\|h_i\|\le J$ for every $i$, then
     $I(A:A^c)\le2|\beta|J\,|\partial A|$.
-    For the pairs of neighbours of a square lattice, with $A$ shaded, the terms in $\partial A$ are
-    the red edges:
+    For the pairs of neighbours of a square lattice, with $\partial A$ in red,
     \begin{tnmath}
         \[ \tn[lattice, gap=1.2]{ A : region, blue, left \on (3,1)..(5,3) \\ \wire (x,y), (x+1,y) \for x=3..4, y=1..3 \\ \wire (x,y), (x,y+1) \for x=3..5, y=1..2 \\
                 \wire (1,y), (2,y) \for y=1..3 \\ \wire (6,y), (7,y) \for y=1..3 \\ \wire (x,4), (x+1,4) \for x=1..6 \\ \wire (x,y), (x,y+1) \for x=1..2, y=1..3 \\ \wire (x,y), (x,y+1) \for x=6..7, y=1..3 \\
@@ -302,18 +288,13 @@ Eisert~\cite{Kliesch2014Locality}.
     \leanok
     For a positive definite density matrix $\rho$, $\tau\in[0,1]$ and matrices
     $A$ and $B$,
-    \begin{align}
-        \operatorname{cov}_\rho^\tau(A,B)
-        =\tr\bigl(\rho^\tau A\rho^{1-\tau}B\bigr)-\tr(\rho A)\tr(\rho B).
-        \label{eq:generalized_covariance}
-    \end{align}
+    \begin{tnmath}
+        \[ \operatorname{cov}_\rho^\tau(A,B) = \tn[trace]{ \rho^\tau : matrix, green & A : matrix, red & \rho^{1-\tau} : matrix, green & B : matrix, red }
+            \;-\; \tn[trace]{ \rho : matrix, green, wide=1 & A : matrix, red }\;\tn[trace]{ \rho : matrix, green, wide=1 & B : matrix, red }\,. \]
+    \end{tnmath}
     It is additive in $A$, satisfies
     $\operatorname{cov}_\rho^\tau(A,B)=\operatorname{cov}_\rho^{1-\tau}(B,A)$,
     and at $\tau=1$ it equals $\tr(\rho AB)-\tr(\rho A)\tr(\rho B)$.
-    As a closed chain of matrices, the first term is
-    \begin{tnmath}
-        \[ \tr\bigl(\rho^\tau A\rho^{1-\tau}B\bigr) = \tn[trace]{ \rho^\tau : matrix, green & A : matrix, red & \rho^{1-\tau} : matrix, green & B : matrix, red }\,. \]
-    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Covariance through exponentials]
@@ -369,12 +350,11 @@ Eisert~\cite{Kliesch2014Locality}.
     Let $H_0$ and $H$ be Hermitian, and let $\rho_s$ be the thermal state of
     $H_0+s(H-H_0)$ at inverse temperature $\beta\in\R$. For every matrix
     $A$~\cite{Kliesch2014Locality},
-    \begin{align}
+    \begin{align*}
         \tr(\rho_0A)-\tr(\rho_1A)
         =\beta\int_0^1\!\int_0^1
         \operatorname{cov}_{\rho_s}^\tau(H-H_0,A)\,ds\,d\tau.
-        \label{eq:thermal_perturbation_formula}
-    \end{align}
+    \end{align*}
 \end{theorem}
 
 \begin{proof}
@@ -410,7 +390,7 @@ Eisert~\cite{Kliesch2014Locality}.
     \end{align}
     The marginal on $R$ of the thermal state of $H_R$ on all sites is the
     thermal state of $H_R$ on $R$.
-    On a chain, the terms of $H_R$ are the black lines and those of $H_{\partial R}$ the red ones:
+    On a chain of nearest-neighbour terms, with $H_R$ in black and $H_{\partial R}$ in red,
     \begin{tnmath}
         \[ \tn[lattice, gap=1.2]{ R : region, blue, above \on (4,1)..(9,1) \\ \wire (x,1), (x+1,1) : gray \for x=1..2 \\ \wire (3,1), (4,1) : red \\ \wire (x,1), (x+1,1) \for x=4..8 \\ \wire (9,1), (10,1) : red \\ \wire (x,1), (x+1,1) : gray \for x=10..11 \\ : point \for x=1..12 }\,. \]
     \end{tnmath}
@@ -500,10 +480,9 @@ connected if it is connected in the graph joining terms whose supports meet.
     the family of large sets be closed under passing to larger sets, and suppose
     that $g(D)=0$ whenever no cluster of $D$ is large. If
     $\|g_{B,C}\|\le M w^{|C|}$ for all disjoint $B$ and $C$, then
-    \begin{align}
+    \begin{align*}
         \|g(K)\|\le M\Bigl(\exp\Bigl(\sum_Cw^{|C|}\Bigr)-1\Bigr),
-        \label{eq:set_function_parts}
-    \end{align}
+    \end{align*}
     where $C$ runs over the large connected sets.
 \end{lemma}
 
@@ -567,7 +546,7 @@ connected if it is connected in the graph joining terms whose supports meet.
     $Y_2$ on a region disjoint from it. The two groups commute, and the
     normalized trace of a product over disjoint regions is the product of the
     normalized traces.
-    For the terms on the edges drawn, those of $Y_1$ are red and those of $Y_2$ blue:
+    For example, with $Y_1$ in red and $Y_2$ in blue,
     \begin{tnmath}
         \[ \tn[lattice, gap=1.2]{ R : region, blue, left \on (1,1)..(2,2) \\ R' : region, blue, right \on (6,2)..(7,4) \\ \wire (2,2), (3,2) : red \\ \wire (3,2), (3,3) : red \\ \wire (1,2), (1,3) : red \\ \wire (5,3), (6,3) : blue \\ \wire (5,3), (5,4) : blue \\ \wire (4,1), (5,1) : blue \\ : point \for x=1..7, y=1..4 }\,. \]
     \end{tnmath}
@@ -583,11 +562,10 @@ connected if it is connected in the graph joining terms whose supports meet.
     \leanok
     \uses{def:generalized_covariance, def:terms_distance_growth}
     Let the growth constant be at most $\alpha>0$, let $J>0$, and put
-    \begin{align}
+    \begin{align*}
         \beta^*=\frac{\ln(1+1/\alpha)}{4J},\qquad
         \xi=\bigl|\ln\bigl(\alpha(e^{4|\beta|J}-1)\bigr)\bigr|^{-1}.
-        \label{eq:thermal_clustering_constants}
-    \end{align}
+    \end{align*}
     Let $0<|\beta|<\beta^*$. Let $A$ and $B$ act on disjoint regions $R$ and
     $R'$, let $a=\min(|\partial R|,|\partial R'|)$, and let $L\le d(R,R')$. For
     every $\tau\in[0,1]$,
@@ -643,12 +621,11 @@ connected if it is connected in the graph joining terms whose supports meet.
     $1\le L\le d(S,\partial R)$, and let
     $|\partial S|e^{-L/\xi}\le\ln3\,(1-e^{-1/\xi})$. The marginals on $S$ of
     the thermal states of $H$ and of the truncated Hamiltonian $H_R$ satisfy
-    \begin{align}
+    \begin{align*}
         \|\rho[H]_S-\rho[H_R]_S\|_1\le
         \frac{4|\partial S||\partial R|}{\ln3}\,
         \frac{|\beta|J}{1-e^{-1/\xi}}\,e^{-L/\xi}.
-        \label{eq:locality_of_temperature}
-    \end{align}
+    \end{align*}
     The source~\cite{Kliesch2014Locality} states this with the constants
     described in Theorem~\ref{thm:thermal_clustering}
     \cite{gap:kgkre14_cluster_boundary_cost}.
@@ -676,10 +653,9 @@ connected if it is connected in the graph joining terms whose supports meet.
     Let $\|h_k\|\le J$ for the $N$ terms of $H$, let the growth constant be at
     most $\alpha$, and let $r=\alpha(e^{2|\beta|J}-1)<1$. For every $L\ge1$
     there is a Hermitian operator $\rho_L$ with
-    \begin{align}
+    \begin{align*}
         \|\rho-\rho_L\|_1\le\exp\Bigl(\frac{N\,r^L}{1-r}\Bigr)-1
-        \label{eq:thermal_product_form}
-    \end{align}
+    \end{align*}
     of the form
     \begin{align}
         \rho_L=\sum_k\Bigl(\prod_xa_x(k)\Bigr)\bigotimes_xb_x(k_x),
@@ -723,7 +699,7 @@ bounded uniformly in the size for every complex $z$, and its part far from $A$
 decays faster than every exponential. This is a theorem of
 Araki~\cite{Araki1969Gibbs} for finite-range interactions of the infinite
 chain; the statements below are for finite systems, with constants that do not
-depend on the size. The following lemma contains the argument.
+depend on the size.
 
 \begin{lemma}[Conjugation by a layered exponential]
     \label{lem:layered_conjugation}
@@ -819,7 +795,7 @@ depend on the size. The following lemma contains the argument.
     $2\|A\|\,\theta^N\exp\bigl(e^{2(R+1)\max(b-a,2)J|z|/\theta}-1\bigr)$ for
     every $0<\theta\le1$. The bounds do not depend on $L$ or on the dimensions
     of the sites.
-    For $R=1$ and $N=3$ the two intervals are
+    For $R=1$ and $N=3$,
     \begin{tnmath}
         \[ \tn[lattice, gap=1.1]{ : region, orange \on (3,1)..(10,1) \\ A : region, red, above, strong \on (6,1)..(7,1) \\ \wire (x,1), (x+1,1) \for x=1..11 \\ : point \for x=1..12 \\ {[a-NR,b+NR)} : brace, below \on (3,1)..(10,1) }\,. \]
     \end{tnmath}
@@ -948,7 +924,7 @@ $\mu_k(G)=\tau(e^{-H_{\ge k}/2}\,G\,e^{-H_{\ge k}/2})$.
     multiplicative on operators with disjoint supports. The last claim follows
     from $\tau(CGC^\dagger)\le\|C\|^2\tau(G)$ for $G\ge0$, used for $U$ and
     for its inverse.
-    With one wire for every position and time upwards, for $N=1$,
+    For $N=1$, with one wire for every position,
     \begin{tnmath}
         \[ \tn{ e^{-H_{\ge k}/2} : gate, blue, wide=6 & & & & & } \;\approx\; \tn{ e^{-H_{[k,m)}/2} : gate, blue, wide=3 & & & e^{-H_{\ge m}/2} : gate, blue, wide=3 & & \\ | & U_1 : gate, yellow, wide=4 & & & & | }\,. \]
     \end{tnmath}
@@ -980,19 +956,22 @@ A positive operator $G$ on the positions from $k$ on is called
     $K'$-regular with
     $K'=2u^2(2u\kappa_\theta M_n+u^2K\theta^\ell)$, and if
     $\ell\ge n+N+2$ with $N\ge1$, then
-    \begin{align}
+    \begin{align*}
         T(G)\ge\Bigl(u^{-4}(1-K\theta^n)
         -u^2\bigl(2u\kappa_\theta\theta^NM_n+u^2K\theta^n\bigr)\Bigr)
         \frac{\mu_k(G)}{\mu_m(1)}\,1.
-        \label{eq:thermal_transfer_lower}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{lem:thermal_cut}
-    With $B=e^{-H_{[k,m)}/2}$ and $U$ from~\eqref{eq:thermal_cut}, put
-    $T(G)=E_{\ge m}(B\,UGU^\dagger B)$. Since $B$ commutes with
+    With $B=e^{-H_{[k,m)}/2}$ and $U$ from~\eqref{eq:thermal_cut}, put, with the positions
+    $k,\dots,m-1$ on the left wire and the others on the right one,
+    \begin{tnmath}
+        \[ T(G) = E_{\ge m}\Bigl(\;\tn{ B : blue & | \\ U & \\ G & \\ U^\dagger & \\ B : blue & | }\;\Bigr)\,. \]
+    \end{tnmath}
+    Since $B$ commutes with
     $e^{-H_{\ge m}/2}$, this gives~\eqref{eq:thermal_transfer}. A positive
     operator $P$ on $n$ consecutive positions satisfies
     $\|P\|\le C_n\,\mu_k(P)/\mu_k(1)$, because $\|P\|\le D^n\tau(P)$ and the
@@ -1011,10 +990,6 @@ A positive operator $G$ on the positions from $k$ on is called
     $E_{\ge m}(BG'B)=\tau(BG'B)\,1$ is at least
     $u^{-2}\mu_k(G')/\mu_m(1)$. The error of the two replacements is
     estimated as before.
-    With the positions $k,\dots,m-1$ on the left wire and the others on the right one,
-    \begin{tnmath}
-        \[ T(G) = E_{\ge m}\Bigl(\;\tn{ B : blue & | \\ U & \\ G & \\ U^\dagger & \\ B : blue & | }\;\Bigr)\,. \]
-    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Exponential decay between layers]
@@ -1175,9 +1150,8 @@ for one dimension and are not taken from there.
         \notag
     \end{align}
     In particular $\|V_0V_1\cdots V_{L-1}-\rho\|_1\le\varepsilon$. The constant
-    does not depend on the dimensions of the sites. The product need not be
-    Hermitian.
-    For $R'=1$, $L=6$ and $w=3$, with time upwards,
+    does not depend on the dimensions of the sites.
+    For $R'=1$, $L=6$ and $w=3$,
     \begin{tnmath}
         \[ \rho \;\approx\; \tn{ V_0 & & & | & | & | \\ | & V_1 & & & | & | \\ | & | & V_2 & & & | \\ | & | & | & V_3 & & \\ | & | & | & | & V_4 : gate, orange, wide=2 & \\ | & | & | & | & | & V_5 : gate, orange }\,. \]
     \end{tnmath}
@@ -1222,14 +1196,14 @@ for one dimension and are not taken from there.
 
 \begin{proof}
     \leanok
-    Since $\tau_{i\beta}(B)=e^{-\beta H}Be^{\beta H}$, the first claim is the
-    cyclicity of the trace, and the second is the first for $\tau_t(B)$.
+    Since $\tau_{i\beta}(B)=e^{-\beta H}Be^{\beta H}$, the first claim is, with
+    $Z=\tr e^{-\beta H}$,
+    \begin{tnmath}
+        \[ \frac1Z\;\tn[trace]{ e^{-\beta H} : matrix, green & A : matrix, red & e^{-\beta H} : matrix, green & B : matrix, red & e^{\beta H} : matrix, green } = \frac1Z\;\tn[trace]{ A : matrix, red & e^{-\beta H} : matrix, green & B : matrix, red } = \tn[trace]{ \rho : matrix, green, wide=1 & B : matrix, red & A : matrix, red }\,, \]
+    \end{tnmath}
+    and the second is the first for $\tau_t(B)$.
     Conversely, (\ref{eq:thermal_kms}) for all $A$ gives
     $e^{-\beta H}Be^{\beta H}\rho=\rho B$, so $e^{\beta H}\rho$ commutes with
     every matrix $B$ and is a multiple of the identity. The trace fixes the
     multiple.
-    With $Z=\tr e^{-\beta H}$ the first claim is
-    \begin{tnmath}
-        \[ \frac1Z\;\tn[trace]{ e^{-\beta H} : matrix, green & A : matrix, red & e^{-\beta H} : matrix, green & B : matrix, red & e^{\beta H} : matrix, green } = \frac1Z\;\tn[trace]{ A : matrix, red & e^{-\beta H} : matrix, green & B : matrix, red } = \tn[trace]{ \rho : matrix, green, wide=1 & B : matrix, red & A : matrix, red }\,. \]
-    \end{tnmath}
 \end{proof}
