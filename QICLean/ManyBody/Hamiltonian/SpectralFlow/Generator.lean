@@ -64,9 +64,35 @@ theorem continuous_heisenbergEvolution (H A : Matrix n n ℂ) :
   continuous_hermitianUnitaryPath_conj H H A
 
 /-- A matrix commuting with `H` commutes with the unitary path of `H`. -/
-private theorem commute_hermitianUnitaryPath {H M : Matrix n n ℂ} (h : Commute M H) (t : ℝ) :
+theorem commute_hermitianUnitaryPath {H M : Matrix n n ℂ} (h : Commute M H) (t : ℝ) :
     Commute M (hermitianUnitaryPath H t) :=
   ((h.smul_right Complex.I).smul_right t).exp_right
+
+/-- A matrix commuting with `H` is not moved by the evolution. -/
+theorem heisenbergEvolution_of_commute {H A : Matrix n n ℂ} (h : Commute A H) (t : ℝ) :
+    heisenbergEvolution H t A = A := by
+  rw [heisenbergEvolution, ← (commute_hermitianUnitaryPath h t).eq, mul_assoc,
+    hermitianUnitaryPath_mul_neg, mul_one]
+
+/-- A part of the generator that commutes with the rest and with the observable does not contribute
+to the evolution. -/
+theorem heisenbergEvolution_add_of_commute {G M A : Matrix n n ℂ} (hGM : Commute G M)
+    (hMA : Commute M A) (t : ℝ) :
+    heisenbergEvolution (G + M) t A = heisenbergEvolution G t A := by
+  have hexp : hermitianUnitaryPath M t * A = A * hermitianUnitaryPath M t := by
+    rw [hermitianUnitaryPath]
+    exact (((hMA.smul_left Complex.I).smul_left t).exp_left).eq
+  have hinv := hermitianUnitaryPath_mul_neg M t
+  calc hermitianUnitaryPath (G + M) t * A * hermitianUnitaryPath (G + M) (-t)
+      = hermitianUnitaryPath G t * (hermitianUnitaryPath M t * A) *
+          (hermitianUnitaryPath M (-t) * hermitianUnitaryPath G (-t)) := by
+        rw [hermitianUnitaryPath_add_of_commute G M hGM t, add_comm G M,
+          hermitianUnitaryPath_add_of_commute M G hGM.symm (-t), mul_assoc _ _ A]
+    _ = hermitianUnitaryPath G t * A * (hermitianUnitaryPath M t * hermitianUnitaryPath M (-t)) *
+          hermitianUnitaryPath G (-t) := by
+        rw [hexp]
+        simp only [mul_assoc]
+    _ = _ := by rw [hinv, mul_one]; rfl
 
 /-- A matrix commuting with `H` can be taken out of the evolution on the left. -/
 theorem heisenbergEvolution_mul_left {H M : Matrix n n ℂ} (h : Commute M H) (t : ℝ)

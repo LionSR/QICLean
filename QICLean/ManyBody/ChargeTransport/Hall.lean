@@ -12,7 +12,6 @@ public import QICLean.ManyBody.Hamiltonian.PatchClustering
 import QICLean.Analysis.Exponential.AlmostInvariantProjection
 import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.Exponential.ProjectionCompression
-import QICLean.ManyBody.ChargeTransport.ChargeAverage
 import QICLean.ManyBody.ChargeTransport.FluxGenerator
 import QICLean.ManyBody.ChargeTransport.PatchIndex
 import QICLean.ManyBody.ChargeTransport.TorusConnected
@@ -21,6 +20,7 @@ import QICLean.ManyBody.Dynamics.CommutatorRecursion
 import QICLean.ManyBody.Dynamics.RapidDecay
 import QICLean.ManyBody.Hamiltonian.ExponentialClustering
 import QICLean.ManyBody.Hamiltonian.GroundPatch
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
 
 /-!
 # Quantization of the Hall conductance
