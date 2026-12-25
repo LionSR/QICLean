@@ -132,7 +132,8 @@ terms one at a time with a common shift therefore does not reach the printed
 range.
 
 \section{Cases in which more is true}
-The statements of this section are proved here only on paper.
+The statement on classical terms is proved here only on paper. The one on
+commuting terms is formalized.
 
 \paragraph{Classical terms.}
 Let all terms be diagonal in one product basis. Then the correlations decay in
@@ -179,7 +180,8 @@ open terms join $\operatorname{supp}A$ to $\operatorname{supp}B$, the exchange
 of the two copies on the part joined to $\operatorname{supp}A$ changes the sign
 of $A\otimes\mathbf 1-\mathbf 1\otimes A$, and the contribution vanishes. Hence
 $\operatorname{Tr}(\rho AB)-\operatorname{Tr}(\rho A)\operatorname{Tr}(\rho B)$
-decays for $\alpha(1-e^{-4|\beta|J})<1$. This contains the range
+decays for $\alpha(1-e^{-4|\beta|J})<1$: this is
+\leanid{ManyBody.Interaction.norm_trace_gibbsState_mul_sub_le_of_commute}. This contains the range
 $\alpha(e^{4|\beta|J}-1)<1$ proved above, but for small $|\beta|J$ not the
 printed one.
 

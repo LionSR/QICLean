@@ -229,6 +229,7 @@ public import QICLean.Analysis.Calculus.SpectralCornerRamp
 public import QICLean.Analysis.Calculus.Volterra
 public import QICLean.Analysis.Calculus.VolterraComparison
 public import QICLean.Analysis.ClusterExpansion.ClusterPart
+public import QICLean.Analysis.ClusterExpansion.CommutingTerms
 public import QICLean.Analysis.ClusterExpansion.Factorization
 public import QICLean.Analysis.ClusterExpansion.Path
 public import QICLean.Analysis.ClusterExpansion.Percolation
@@ -1946,6 +1947,7 @@ public import QICLean.ManyBody.Thermal.Chain.RegionTrace
 public import QICLean.ManyBody.Thermal.Chain.Transfer
 public import QICLean.ManyBody.Thermal.ClusterWeight
 public import QICLean.ManyBody.Thermal.Clustering
+public import QICLean.ManyBody.Thermal.CommutingClustering
 public import QICLean.ManyBody.Thermal.ConnectingDistance
 public import QICLean.ManyBody.Thermal.GeneralizedCovariance
 public import QICLean.ManyBody.Thermal.KMS
