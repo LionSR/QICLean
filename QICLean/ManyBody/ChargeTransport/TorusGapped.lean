@@ -135,41 +135,15 @@ theorem isUniformlyLocal_torusGraph {X : (Fin d → ZMod L) → Type*} [∀ v, F
     exact_mod_cast hcard
   card_sphere_le := card_edist_eq_torusGraph_le
 
-/-- On the circle, a step of length at most `R` from `[0, L / 2)` to `[L / 2, L)` starts within `R`
-of `0` or of `L / 2`. -/
-private theorem natAbs_valMinAbs_le_or_of_crossing {R : ℕ} {a b : ZMod L} (ha : a.val < L / 2)
-    (hb : L / 2 ≤ b.val) (hab : (b - a).valMinAbs.natAbs ≤ R) :
-    (a - 0).valMinAbs.natAbs ≤ R ∨ (a - ((L / 2 : ℕ) : ZMod L)).valMinAbs.natAbs ≤ R := by
-  have hbL := b.val_lt
-  have hh : ((L / 2 : ℕ) : ZMod L).val = L / 2 := ZMod.val_natCast_of_lt (by omega)
-  rw [ZMod.valMinAbs_natAbs_eq_min, ZMod.val_sub (by omega)] at hab
-  rw [sub_zero, ← ZMod.natAbs_valMinAbs_neg (a - _), neg_sub, ZMod.valMinAbs_natAbs_eq_min,
-    ZMod.valMinAbs_natAbs_eq_min, ZMod.val_sub (by omega), hh]
-  omega
-
 /-- A set of diameter at most `R` lies inside the half torus, outside it, or in one of the strips of
 half width `2 R` around the coordinates `0` and `L / 2`. -/
 theorem subset_halfTorus_or_subset_torusStrip (j : Fin d) {R : ℕ} {S : Finset (Fin d → ZMod L)}
     (hS : ∀ x ∈ S, ∀ y ∈ S, (torusGraph d L).edist x y ≤ R) :
     S ⊆ halfTorus j ∨ Disjoint S (halfTorus j) ∨ S ⊆ torusStrip j 0 (2 * R) ∨
       S ⊆ torusStrip j ((L / 2 : ℕ) : ZMod L) (2 * R) := by
-  by_cases h₁ : S ⊆ halfTorus j
-  · exact Or.inl h₁
-  by_cases h₂ : Disjoint S (halfTorus j)
-  · exact Or.inr (Or.inl h₂)
-  obtain ⟨y, hyS, hy⟩ := Finset.not_subset.mp h₁
-  obtain ⟨x, hxS, hx⟩ := Finset.not_disjoint_iff.mp h₂
-  have hdist (z : Fin d → ZMod L) (hz : z ∈ S) : (z j - x j).valMinAbs.natAbs ≤ R := by
-    exact_mod_cast (natAbs_valMinAbs_sub_le_torusGraph_edist j x z).trans (hS x hxS z hz)
-  have hsub {a : ZMod L} (ha : (x j - a).valMinAbs.natAbs ≤ R) : S ⊆ torusStrip j a (2 * R) :=
-    fun z hz ↦ by
-      rw [mem_torusStrip]
-      have := natAbs_valMinAbs_sub_le (z j) (x j) a
-      have := hdist z hz
-      omega
-  simp only [halfTorus, Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hx hy
-  rcases natAbs_valMinAbs_le_or_of_crossing hx hy (hdist y hyS) with h | h
-  exacts [Or.inr (Or.inr (Or.inl (hsub h))), Or.inr (Or.inr (Or.inr (hsub h)))]
+  rw [← circleHalf_eq_halfTorus]
+  exact subset_circleHalf_or_subset_circleStrip
+    (isCircleTranslation_torusShift j).natAbs_valMinAbs_sub_le_edist hS
 
 /-! ### The index theorem -/
 
@@ -216,19 +190,6 @@ structure IsTorusTransport [NeZero L] {X : (Fin d → ZMod L) → Type*} [∀ v,
   norm_minus_le : ‖Tm‖ ≤ C * Fintype.card (Fin d → ZMod L)
   /-- The operator `U` almost preserves the range of `P`. -/
   norm_commutator_le : ‖U * P - P * U‖ ≤ f L
-
-/-- The `r`-neighbourhood of a set of diameter at most `R` has diameter at most `R + 2 r`. -/
-private theorem edist_le_of_mem_graphNeighborhood {V : Type*} [Fintype V] [DecidableEq V]
-    {G : SimpleGraph V} {S : Finset V} {R r : ℕ} (hS : ∀ x ∈ S, ∀ y ∈ S, G.edist x y ≤ R) :
-    ∀ x ∈ graphNeighborhood G S r, ∀ y ∈ graphNeighborhood G S r,
-      G.edist x y ≤ ((R + 2 * r : ℕ) : ℕ∞) := fun x hx y hy ↦ by
-  obtain ⟨a, ha, hax⟩ := mem_graphNeighborhood.mp hx
-  obtain ⟨b, hb, hby⟩ := mem_graphNeighborhood.mp hy
-  calc G.edist x y ≤ G.edist x b + G.edist b y := G.edist_triangle
-    _ ≤ G.edist x a + G.edist a b + G.edist b y := add_le_add_left G.edist_triangle _
-    _ ≤ r + R + r :=
-        add_le_add (add_le_add (SimpleGraph.edist_comm.trans_le hax) (hS a ha b hb)) hby
-    _ = ((R + 2 * r : ℕ) : ℕ∞) := by push_cast; ring
 
 /-- **The rational index on the torus, for charges of finite range.** Fix the dimension of the
 torus, a gap `γ`, a width `w` with `γ > 2 w`, a rank `p ≥ 1`, the constants of a uniformly local
