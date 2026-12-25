@@ -1466,6 +1466,7 @@ public import QICLean.ManyBody.ChargeTransport.TopologicalOrder
 public import QICLean.ManyBody.ChargeTransport.Torus
 public import QICLean.ManyBody.ChargeTransport.TorusConnected
 public import QICLean.ManyBody.ChargeTransport.TorusGapped
+public import QICLean.ManyBody.ChargeTransport.TorusLayer
 public import QICLean.ManyBody.Dynamics.BallDecomposition
 public import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
 public import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
