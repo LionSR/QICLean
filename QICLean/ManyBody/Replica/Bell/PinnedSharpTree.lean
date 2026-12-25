@@ -133,12 +133,10 @@ theorem exists_selectedBellPost_sharp_tree_bounds
   have hd : 0 ≤ d := Finset.sum_nonneg fun _ _ ↦ by positivity
   refine ⟨C₀ + d, add_nonneg hC₀ hd, ?_⟩
   intro k G ι _ _ U Y hXU hXY hUY hnest hmoment T ell ι₀ p P q hq W ext D M φ S L
-  obtain ⟨x, _⟩ : ∃ x, Ω x ≠ 0 := by
-    by_contra! h; simp [show Ω = 0 from PiLp.ext h] at hΩ
+  obtain ⟨x⟩ := ManyBody.nonempty_config_of_norm_eq_one hΩ
   let : ∀ v, Nonempty (β v) := fun v ↦ ⟨x v⟩
-  have hE : E.Nonempty := Finset.ne_empty_iff_nonempty.mp fun he ↦ by
-    simp [he, Matrix.IsHermitian.spectralRestrictionMass] at hz
-  let : Nonempty E := ⟨⟨Classical.choose hE, Classical.choose_spec hE⟩⟩
+  have hE : E.Nonempty := Matrix.IsHermitian.nonempty_of_spectralRestrictionMass_pos hz
+  let : Nonempty E := hE.coe_sort
   let : Nonempty (Fin E.card) := ⟨⟨0, Finset.card_pos.mpr hE⟩⟩
   have hextunion (A B : Finset V) : ext (A ∪ B) = ext A ∪ ext B := by
     simp only [ext, Finset.union_sdiff_distrib, Finset.image_union]

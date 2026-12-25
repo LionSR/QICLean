@@ -23,8 +23,8 @@ A proof leaves the list when its statement changes or when a new general lemma a
   `relativePinBoundAt` are one estimate, and the case without a move uses that the projection onto a
   unit vector is a star projection.
 - `ManyBody/Thermal/Chain`: `norm_conj_sub_regionExpectation_le` states once the approximation of a
-  partial trace by its restriction to a window, which `exists_transfer` and `exists_initial` both
-  proved.
+  partial trace by its restriction to a window, and `Interaction.trace_transfer_cut` the pairing and
+  the trace bound across a cut; `exists_transfer` and `exists_initial` both proved these.
 - `Algebra/Matrix/MinkowskiCanonicalPairExistence`: one passage to the orthogonal complement of a
   nondegenerate plane or line serves the nonreal, the nilpotent and the diagonalizable case.
 - `Algebra/Nilpotent/SubspaceThreeGrading`: invariance of the conclusion under conjugation is proved
@@ -41,6 +41,15 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `ManyBody/Dynamics/CutPropagatorDecay` and `ManyBody/Hamiltonian/SpectralFlow/RapidDecayLocality`:
   the volume bound for a neighbourhood is a lemma, and the double sum over a neighbourhood and its
   complement uses the existing estimate. The rest of both proofs stays as it is, see below.
+- `ManyBody/Hamiltonian/Martingale/NachtergaeleLowerEndpoint`: the kernels and the sum of the local
+  terms of the counterexample are read off its diagonal weights.
+- `ManyBody/Hamiltonian/Stability/Continuity`: the cases of a zero and of a full kernel use the same
+  constant family of patches.
+- `ManyBody/ReflectionPositivity/LongRangeOrder`: the bound for the third correlation no longer
+  separates a vanishing first coupling.
+- `ManyBody/Replica/Bell`: `nonempty_config_of_norm_eq_one` and
+  `IsHermitian.nonempty_of_spectralRestrictionMass_pos` replace the opening lines of the proofs on
+  selected Bell states; the first also serves three proofs in `ManyBody/Entropy/Filter`.
 
 ## Long proofs that stay, with the reason
 
@@ -57,13 +66,26 @@ A proof leaves the list when its statement changes or when a new general lemma a
   removed terms, short times, long times) are each used once.
 - `exists_norm_propagator_sub_cut_le`: the crossing terms near and far from the boundary need
   different estimates, and the general localization is already a lemma.
+- `exists_cut` (`Thermal/Chain/Cut`): the terms left of the cut, right of it and across it are
+  estimated differently, and no step occurs twice.
+- `exists_ordered_product_gibbsState` and `exists_ordered_product_halfExp`: the first applies the
+  second; they are not two cases of one statement.
+- `Interaction.exists_productForm_traceNorm_gibbsState_sub_le`: a shift of the terms by scalars
+  followed by the cluster expansion, which is already a lemma.
+- `exists_quasilocal_transformation` (`Stability/Transformation`), `exists_metric_truncated_filter_budget`
+  and `graph_integrable_and_integral_channelWordOmissionDefect_le`: the constants are fixed before the
+  system, and the rest applies existing lemmas in turn.
+- `heisenbergCommutatorNorm_le_of_disjoint_of_nonneg`: verification of the hypotheses of the
+  weighted Volterra comparison, each once.
+- `BondInteraction.pow_le_finrank_ground_of_lt_gap`: a dimension count on one cut; the eigenvectors
+  of the placed operator and the comparison of dimensions are already lemmas.
+- `exists_markedRatio_inv_sub_clipped_sq_le`: the estimates above and below the clipping value are
+  different, and the scalar inequalities are already lemmas.
 
 ## Possible small savings, not carried out
 
 - `ManyBody/Hamiltonian/PatchClustering`, `exists_shifted_filter`: a shorter proof changes a
   definition that TNLean uses.
-- `ManyBody/Replica/Bell`: four proofs on selected Bell states begin with the same four lines on
-  nonempty index types.
 - `ManyBody/Replica/Symbol/MarkedSimilaritySymbol`: about 20 lines, by grouping the norm estimates
   that precede `norm_pairing_approx_le`.
 - `Entropy/Conditional/RelativeLogMoments` and `Entropy/Conditional/UnitaryCovariance`: about 20
