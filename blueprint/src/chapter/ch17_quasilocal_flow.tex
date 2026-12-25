@@ -620,6 +620,22 @@ of a power of $l$. The terms of radius greater than $\sqrt l$ are therefore trea
     is $\C v$.
 \end{proof}
 
+\begin{lemma}[A small perturbation keeps a unique ground state and its gap]
+    \label{lem:gapped_ground_line_perturbation}
+    \lean{ManyBody.IsGapped.exists_isGapped_add}
+    \leanok
+    \uses{def:hamiltonians_gap}
+    Let $H$ be Hermitian with a gap $\delta$ above its lowest eigenvalue, whose
+    eigenspace is $\C\varphi$ with $\varphi\ne0$. Let $V$ be Hermitian with
+    $\lVert V\rVert\le\eta$ and $2\eta<\delta$. Then the lowest eigenspace of $H+V$ is
+    spanned by a unit vector, and the gap above it is at least $\delta-2\eta$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:gap_stability_small_norm}
+    Subtract the lowest eigenvalue from $H$ and apply Lemma~\ref{lem:gap_stability_small_norm}
+    with the projection onto $\C\varphi$.
+\end{proof}
+
 \begin{theorem}[Stability of a unique gapped ground state]
     \label{thm:gap_stability_unique}
     \lean{ManyBody.exists_gap_stability_of_unique}

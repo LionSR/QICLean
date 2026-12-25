@@ -12,6 +12,7 @@ public import QICLean.ManyBody.Dynamics.DecayFunction
 import QICLean.Algebra.PerronFrobenius.RankOne
 import QICLean.ManyBody.Hamiltonian.Stability.RegionProjection
 import QICLean.ManyBody.Hamiltonian.Stability.GapStability
+import QICLean.Spectral.Projection.KernelProjection
 import QICLean.ManyBody.Dynamics.RapidDecay
 
 /-!
@@ -26,6 +27,7 @@ finitely many smaller sizes the perturbation is small in norm, and the conclusio
 
 * `ManyBody.exists_isGapped_of_patch`: a patch with one state is a ground state.
 * `ManyBody.exists_isGapped_add_of_norm_le`: a perturbation small in norm.
+* `ManyBody.IsGapped.exists_isGapped_add`: the same for a ground space spanned by one vector.
 * `ManyBody.exists_gap_stability_of_unique`: stability of a unique gapped ground state.
 
 ## References
@@ -265,6 +267,89 @@ theorem exists_isGapped_add_of_norm_le {H V P : Matrix n n ℂ} (hH : H.IsHermit
         zero_smul])
     rw [hquad (t := E) (by rw [hu, mulVec_sub, mulVec_smul, hKv, hKw, smul_sub, smul_comm])] at h4
     linarith [le_of_mul_le_mul_right h4 (hpos hu0)]
+
+omit [DecidableEq n] in
+/-- The coordinates of a unit vector have square sum one. -/
+private theorem star_dotProduct_self_eq_one {ψ : EuclideanSpace ℂ n} (hψ : ‖ψ‖ = 1) :
+    star (WithLp.ofLp ψ) ⬝ᵥ WithLp.ofLp ψ = 1 := by
+  have := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) ψ
+  rw [hψ, EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] at this
+  simpa using this
+
+/-- The projection onto a ground space that is spanned by one unit vector. -/
+private theorem kernelProjection_eq_vecMulVec {A : Matrix n n ℂ} (hA : A.IsHermitian)
+    {ψ : EuclideanSpace ℂ n} (hψ : ‖ψ‖ = 1) (h : groundSpace A 0 = Submodule.span ℂ {ψ}) :
+    kernelProjection A = vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)) := by
+  set P := vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))
+  have hAψ : A *ᵥ WithLp.ofLp ψ = 0 := by
+    have : ψ ∈ groundSpace A 0 := h ▸ Submodule.mem_span_singleton_self ψ
+    simpa using mem_groundSpace_iff_mulVec.mp this
+  have h1 : kernelProjection A * P = P := (kernelProjection_mul_eq_self_iff hA).mpr (by
+    rw [mul_vecMulVec, hAψ, zero_vecMulVec])
+  have h2 : P * kernelProjection A = kernelProjection A := by
+    refine ext_of_mulVec_single fun i ↦ ?_
+    rw [← mulVec_mulVec]
+    have h3 : WithLp.toLp 2 (kernelProjection A *ᵥ Pi.single i 1) ∈ groundSpace A 0 := by
+      rw [mem_groundSpace_iff_mulVec, Complex.ofReal_zero, zero_smul, mulVec_mulVec,
+        mul_kernelProjection_self hA, zero_mulVec]
+    rw [h] at h3
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp h3
+    have h4 : kernelProjection A *ᵥ Pi.single i 1 = c • WithLp.ofLp ψ :=
+      (congrArg WithLp.ofLp hc).symm
+    rw [h4, mulVec_smul, vecMulVec_mulVec, star_dotProduct_self_eq_one hψ, MulOpposite.op_one,
+      one_smul]
+  have h3 : Pᴴ = P := by rw [conjTranspose_vecMulVec, star_star]
+  calc _ = (kernelProjection A)ᴴ := (kernelProjection_isHermitian A).symm
+    _ = _ := by rw [← h2, conjTranspose_mul, h3, (kernelProjection_isHermitian A).eq, h1]
+
+/-- **A unique gapped ground state is stable under perturbations small in norm.** Let the ground
+space of `H` be spanned by a unit vector, with a gap at least `δ`. If `‖V‖ ≤ η` and `2η < δ`, then
+the ground space of `H + V` is spanned by a unit vector, with a gap at least `δ - 2η`. -/
+theorem IsGapped.exists_isGapped_add {H V : Matrix n n ℂ} (hH : H.IsHermitian)
+    (hV : V.IsHermitian) {E δ : ℝ} (h : IsGapped H E δ) {ψ : EuclideanSpace ℂ n} (hψ : ‖ψ‖ = 1)
+    (hline : groundSpace H E = Submodule.span ℂ {ψ}) {η : ℝ} (hVη : ‖V‖ ≤ η) (hη : 2 * η < δ) :
+    ∃ (E' : ℝ) (φ : EuclideanSpace ℂ n), ‖φ‖ = 1 ∧ IsGapped (H + V) E' (δ - 2 * η) ∧
+      groundSpace (H + V) E' = Submodule.span ℂ {φ} := by
+  set A := H - (E : ℂ) • (1 : Matrix n n ℂ) with hAdef
+  have hA : A.IsHermitian := hH.sub (isHermitian_one.smul (Complex.conj_ofReal E))
+  have hA0 : groundSpace A 0 = Submodule.span ℂ {ψ} := by
+    rw [← hline, groundSpace_sub_smul_one_self]
+  have hP := kernelProjection_eq_vecMulVec hA hψ hA0
+  have hgap : (δ : ℂ) • (1 - kernelProjection A) ≤ A := by
+    have hfin : ∀ f : ℝ → ℝ, ContinuousOn f (spectrum ℝ A) := fun f ↦
+      (finite_real_spectrum (A := A)).continuousOn f
+    rw [Complex.coe_smul, kernelProjection, ← cfc_one ℝ A (ha := hA.isSelfAdjoint),
+      ← cfc_sub _ _ A (hfin _) (hfin _), ← cfc_smul _ _ A (hfin _)]
+    conv_rhs => rw [← cfc_id' ℝ A (ha := hA.isSelfAdjoint)]
+    refine cfc_mono (fun t ht ↦ ?_) (hfin _) (hfin _)
+    rw [hA.spectrum_real_eq_range_eigenvalues] at ht
+    obtain ⟨i, rfl⟩ := ht
+    rcases ((isGapped_iff_eigenvalues hA).mp h.sub_smul_one_self).2 i with h1 | h1
+    · simp [h1]
+    · by_cases h2 : hA.eigenvalues i = 0
+      · simp [h2]
+      · simpa [h2] using h1
+  obtain ⟨E', hE', hdim⟩ := exists_isGapped_add_of_norm_le hA hV
+    (isStarProjection_kernelProjection A) (by
+      rw [hP, trace_vecMulVec, dotProduct_comm, star_dotProduct_self_eq_one hψ])
+    (mul_kernelProjection_self hA) hgap hVη hη
+  have hshift : H + V = A + V - ((-E : ℝ) : ℂ) • 1 := by
+    rw [hAdef, Complex.ofReal_neg, neg_smul]; abel
+  have hE'' := hE'.sub_smul_one (-E)
+  rw [← hshift] at hE''
+  have hdim' : Module.finrank ℂ (groundSpace (H + V) (E' - -E)) = 1 := by
+    rw [hshift, groundSpace_sub_smul_one]; exact hdim
+  obtain ⟨φ, hφ, hφ0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hE''.1
+  have hφ1 : ‖(‖φ‖⁻¹ : ℂ) • φ‖ = 1 := norm_smul_inv_norm hφ0
+  have hmem : (‖φ‖⁻¹ : ℂ) • φ ∈ groundSpace (H + V) (E' - -E) := Submodule.smul_mem _ _ hφ
+  refine ⟨_, _, hφ1, hE'', le_antisymm (fun w hw ↦ ?_)
+    ((Submodule.span_singleton_le_iff_mem _ _).mpr hmem)⟩
+  have hne : (⟨_, hmem⟩ : groundSpace (H + V) (E' - -E)) ≠ 0 := fun h0 ↦ by
+    have h1 : (‖φ‖⁻¹ : ℂ) • φ = 0 := congrArg Subtype.val h0
+    rw [h1, norm_zero] at hφ1
+    exact zero_ne_one hφ1
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hne).mp hdim' ⟨w, hw⟩
+  exact Submodule.mem_span_singleton.mpr ⟨c, congrArg Subtype.val hc⟩
 
 end Patch
 
