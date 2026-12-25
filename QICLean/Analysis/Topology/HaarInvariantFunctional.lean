@@ -156,18 +156,33 @@ theorem translate_oneParameter_invariant [FiniteDimensional ℂ V] (hV : IsTrans
     congr 1; apply Subtype.ext; funext y; simp [translate, hγ0]
   rw [← h0]; exact hconst t 0
 
-/-- **A functional annihilating the derivatives along enough one-parameter subgroups is a
-multiple of the Haar integral.** Every element of `G` is assumed to lie on one of the given
-one-parameter subgroups, as the exponential map gives for `U(N)` and `SU(N)`. -/
+/-- **A functional annihilating the derivatives along one-parameter subgroups that generate the
+group is a multiple of the Haar integral.** For `U(N)` and `SU(N)` every element lies on a
+one-parameter subgroup `t ↦ e^{tX}`; for a product of such groups the subgroups of the factors
+generate it. -/
 theorem eq_smul_integral_of_derivations [FiniteDimensional ℂ V] (hV : IsTranslationStable V)
     {ι : Type*} (γ : ι → ℝ → G) (hγ : ∀ i s t, γ i (s + t) = γ i s * γ i t)
-    (hsurj : ∀ g, ∃ i, γ i 1 = g) (D : ι → V →ₗ[ℂ] V)
+    (hgen : Subgroup.closure (⋃ i, Set.range (γ i)) = ⊤) (D : ι → V →ₗ[ℂ] V)
     (hD : ∀ i, ∀ f : V, ∀ x t,
       HasDerivAt (fun t ↦ (f : G → ℂ) (x * γ i t)) ((D i f : G → ℂ) (x * γ i t)) t)
     (φ : V →ₗ[ℂ] ℂ) (hφ : ∀ i f, φ (D i f) = 0) (f : V) :
     φ f = φ ⟨_, hV.one_mem⟩ * ∫ x, (f : G → ℂ) x ∂μ := by
+  have hmul (g h : G) (f : V) : translate hV (g * h) f = translate hV g (translate hV h f) := by
+    apply Subtype.ext; funext x; simp [translate, mul_assoc]
+  have hone (f : V) : translate hV 1 f = f := by
+    apply Subtype.ext; funext x; simp [translate]
+  let H : Subgroup G :=
+    { carrier := {g | ∀ f, φ (translate hV g f) = φ f}
+      one_mem' := fun f ↦ by rw [hone]
+      mul_mem' := fun {g h} hg hh f ↦ by rw [hmul, hg, hh]
+      inv_mem' := fun {g} hg f ↦ by
+        rw [← hg, ← hmul, mul_inv_cancel, hone] }
+  have hle : Subgroup.closure (⋃ i, Set.range (γ i)) ≤ H := by
+    rw [Subgroup.closure_le]
+    rintro _ ⟨_, ⟨i, rfl⟩, t, rfl⟩
+    exact fun f ↦ translate_oneParameter_invariant hV (γ i) (hγ i) (D i) (hD i) φ (hφ i) f t
   refine eq_smul_integral μ hV φ (fun g f ↦ ?_) f
-  obtain ⟨i, rfl⟩ := hsurj g
-  exact translate_oneParameter_invariant hV (γ i) (hγ i) (D i) (hD i) φ (hφ i) f 1
+  have hg : g ∈ H := hle (hgen ▸ Subgroup.mem_top g)
+  exact hg f
 
 end HaarInvariant

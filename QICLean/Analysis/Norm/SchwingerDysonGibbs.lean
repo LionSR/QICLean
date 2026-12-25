@@ -23,7 +23,7 @@ of `ρ` and their conjugates, let `S ∈ A` and let `ω : A → ℂ` be a linear
 
   `ω (D g + g D S) = 0` for every `g ∈ A`
 
-for the derivatives `D` along a family of one-parameter subgroups covering `G`, and that is
+for the derivatives `D` along a family of one-parameter subgroups generating `G`, and that is
 bounded, `‖ω a‖ ≤ ν a`, by a nonnegative submultiplicative `ν`. Then
 `∫ e^S dμ ≠ 0` and `ω f = ∫ f e^S dμ / ∫ e^S dμ` (`SchwingerDyson.eq_gibbs`).
 
@@ -132,9 +132,9 @@ variable {ι : Type*} (γ : ι → ℝ → G) (hγ : ∀ i s t, γ i (s + t) = �
 arXiv:2404.16925, eqs. 2.4–2.6, with the boundedness of Sec. 2). Let `ω` be a linear functional
 with `ω 1 = 1` on the polynomial functions in the matrix coefficients of a continuous
 representation of a compact group, bounded by a nonnegative submultiplicative `ν`, and satisfying
-`ω (D g + g D S) = 0` for the derivatives `D` along one-parameter subgroups `γ i` that cover the
-group. Then `∫ e^S dμ ≠ 0` and `ω f = ∫ f e^S dμ / ∫ e^S dμ`. -/
-theorem eq_gibbs (hρ : Continuous ρ) (hsurj : ∀ g, ∃ i, γ i 1 = g)
+`ω (D g + g D S) = 0` for the derivatives `D` along one-parameter subgroups `γ i` that generate
+the group. Then `∫ e^S dμ ≠ 0` and `ω f = ∫ f e^S dμ / ∫ e^S dμ`. -/
+theorem eq_gibbs (hρ : Continuous ρ) (hgen : Subgroup.closure (⋃ i, Set.range (γ i)) = ⊤)
     (S : polynomialFunctions ρ) (ω : polynomialFunctions ρ →ₗ[ℂ] ℂ) (hω1 : ω 1 = 1)
     (ν : polynomialFunctions ρ → ℝ) (hω : ∀ a, ‖ω a‖ ≤ ν a) (hν0 : ∀ a, 0 ≤ ν a)
     (hνmul : ∀ a b, ν (a * b) ≤ ν a * ν b)
@@ -153,7 +153,7 @@ theorem eq_gibbs (hρ : Continuous ρ) (hsurj : ∀ g, ∃ i, γ i 1 = g)
         map_add' _ _ := rfl
         map_smul' _ _ := rfl }
     have := HaarInvariant.eq_smul_integral_of_derivations μ (isTranslationStable_degreeLE hρ d)
-      γ hγ hsurj (fun i ↦ derivAlongLE (hX i) (map_zero_of_map_add (hγ i)) d)
+      γ hγ hgen (fun i ↦ derivAlongLE (hX i) (map_zero_of_map_add (hγ i)) d)
       (fun i g x t ↦ hasDerivAt_derivAlong (hX i) (map_zero_of_map_add (hγ i)) g.property x t)
       (ω'.comp ι') (fun i g ↦ by
         have h := weight_derivation ω S ν hω hν0 hνmul
