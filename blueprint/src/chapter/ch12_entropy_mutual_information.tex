@@ -23,20 +23,13 @@
 
 \begin{proof}\leanok
     \uses{thm:strong_subadditivity}
-    Apply strong subadditivity (Theorem~\ref{thm:strong_subadditivity})
-    with trivial $B$ (one-dimensional middle system).
-    The SSA inequality $S(\rho_{ABC}) + S(\rho_B) \le S(\rho_{AB}) + S(\rho_{BC})$
-    reduces to subadditivity $S(\rho_{AC}) \le S(\rho_A) + S(\rho_C)$,
-    which gives $I(A{:}C) \ge 0$.
+    For a one-dimensional middle system $B$, strong subadditivity
+    $S(\rho_{ABC}) + S(\rho_B) \le S(\rho_{AB}) + S(\rho_{BC})$ (Theorem~\ref{thm:strong_subadditivity})
+    is $S(\rho_{AC}) \le S(\rho_A) + S(\rho_C)$, that is, $I(A{:}C) \ge 0$.
 \end{proof}
 
 \section{Entropy formulations}
 
-This section states the entropy formulations used later in the
-development: von Neumann entropy, strong subadditivity, quantum Markov
-decomposition, and mutual information. These statements are cited from the
-standard entropy literature and supply the entropy-theoretic input for the
-later MPDO arguments.
 
 \begin{theorem}[Subadditivity from trivial-middle SSA]\label{thm:entropy_subadditivity_trivial_B}
     \lean{Entropy.subadditivity_ssa_trivial_B}
@@ -57,16 +50,10 @@ later MPDO arguments.
 
 \section{Mutual information: monotonicity and area-law bound}
 
-The two inequalities below are the downstream MPDO-facing consequences
-of the entropy inequalities in this chapter. The monotonicity inequality
-is the strong-subadditivity content underlying the MPDO mutual-information
-monotonicity $I_L \le I_{L+1}$
-(arXiv:1606.00608, Proposition~C.1); the elementary area-law bound is
-the single-site entropy bound underlying the MPDO area-law bound
-$I_L \le 4\log D$ (arXiv:1606.00608, cited from the Wolf area-law
-bound). Both inequalities follow directly from strong subadditivity
-(Theorem~\ref{thm:strong_subadditivity}) and the single-system
-$S(\rho) \le \log D$ bound; neither introduces a new axiom.
+For matrix-product density operators, monotonicity gives $I_L \le I_{L+1}$
+    (arXiv:1606.00608, Proposition~C.1), and the area-law bound is the
+    one behind $I_L \le 4\log D$ (arXiv:1606.00608, cited from the Wolf area-law
+    bound).
 
 \begin{theorem}[Entropy nonnegativity for finite index sets]
     \label{thm:entropy_nonneg_finite_index}
@@ -74,19 +61,13 @@ $S(\rho) \le \log D$ bound; neither introduces a new axiom.
     \leanok
     \uses{def:von_neumann_entropy}
     For any PSD Hermitian matrix $\rho$ with $\tr(\rho) = 1$ on an
-    arbitrary finite index set, $S(\rho) \ge 0$. This is the
-    analog of Theorem~\ref{thm:entropy_nonneg} for arbitrary finite
-    index sets: it does
-    not require the index set to be $\Fin{D}$, so it applies to
-    bipartite density matrices on
-    $\C^{d_A} \otimes \C^{d_B}$.
+    arbitrary finite index set, $S(\rho) \ge 0$. This is
+    Theorem~\ref{thm:entropy_nonneg} for arbitrary finite
+    index sets, such as that of $\C^{d_A} \otimes \C^{d_B}$.
 \end{theorem}
 
 \begin{proof}\leanok
-    The eigenvalues of a PSD matrix are non-negative, and eigenvalues
-    of a trace-$1$ Hermitian matrix with non-negative eigenvalues are
-    bounded above by $1$ (each single eigenvalue is at most the total
-    sum). Apply $x\log x \le 0$ on $[0, 1]$ pointwise and sum.
+    The eigenvalues are nonnegative with sum $1$, so they lie in $[0,1]$, where $x\log x \le 0$.
 \end{proof}
 
 \begin{theorem}[Mutual information is monotone under enlargement]
@@ -111,12 +92,8 @@ $S(\rho) \le \log D$ bound; neither introduces a new axiom.
 
 \begin{proof}\leanok
     \uses{thm:strong_subadditivity}
-    Expanding both sides in entropy form and cancelling the common
-    $S(\rho_A)$ term, the inequality reduces to strong subadditivity
-    $S(\rho_{ABC}) + S(\rho_B) \le S(\rho_{AB}) + S(\rho_{BC})$. The
-    bipartite $B$-reduced state of $\rho_{AB}$ matches the tripartite
-    $B$-reduced state $\tr_{AC}(\rho_{ABC})$, ensuring the $S(\rho_B)$
-    term is the one supplied by Theorem~\ref{thm:strong_subadditivity}.
+    Cancel $S(\rho_A)$; since $\tr_A\rho_{AB}=\tr_{AC}\rho_{ABC}$, what remains is strong subadditivity
+    $S(\rho_{ABC}) + S(\rho_B) \le S(\rho_{AB}) + S(\rho_{BC})$ (Theorem~\ref{thm:strong_subadditivity}).
 \end{proof}
 
 \begin{theorem}[Elementary area-law bound on mutual information]

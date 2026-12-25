@@ -3,7 +3,7 @@
 \begin{tntensors}
     \tndeclare{Z}{matrix, yellow}
     \tndeclare{Z^*}{matrix, yellow}
-    \tndeclare{A,D}{matrix, orange}
+    \tndeclare{A,D,M,N,M^s,N^s}{matrix, orange}
     \tndeclare{P_k}{matrix, green}
 \end{tntensors}
 
@@ -50,7 +50,7 @@
     \begin{align*}
         (ZM^sZ^*)P_k=P_kN^s.
     \end{align*}
-    Empty band products are included. The inserted vector need not be unit.
+    Empty band products are included.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bell_band_product_pin_action,thm:bell_metric_factor_positivity,
@@ -58,8 +58,8 @@
         thm:replica_symmetric_band_mean_roots,thm:mean_intertwiner_root,
         thm:mean_intertwiner_power,thm:mean_tree_properties,
         thm:matrix_ordered_product_intertwining,lem:trivial_label}
-    The actual band factors intertwine with their compressions through
-    $Z$. The same is true of their matrix means and their ordered products.
+    The band factors, their matrix means and their ordered products intertwine
+    with their compressions through $Z$.
     The compressed band roots are positive and commute across different
     bands, so $M$ is positive definite. The exterior product $N$ is also
     positive definite.
@@ -70,13 +70,11 @@
     \begin{tnmath}
         \[ \tn{ Z^* & A & Z & Z^* & P_k } = \tn{ Z^* & A & P_k } = \tn{ Z^* & P_k & D }\,. \]
     \end{tnmath}
-    Combining the band intertwiners with the Bell restriction gives in the
-    same way
-    \begin{align*}
-        M(Z^*P_k)=(Z^*P_k)N.
-    \end{align*}
-    Functional calculus gives the same equality for every real power.
-    Multiplying by $Z$ and using $ZZ^*P_k=P_k$ proves the claim. These are
-    the fixed symmetric coordinates used in
+    In the same way $M(Z^*P_k)=(Z^*P_k)N$, and functional calculus gives this
+    equality for every real power. Hence
+    \begin{tnmath}
+        \[ \tn{ Z & M^s & Z^* & P_k } = \tn{ Z & Z^* & P_k & N^s } = \tn{ P_k & N^s }\,. \]
+    \end{tnmath}
+    These are the fixed symmetric coordinates used in
     \cite[\texttt{07-comparators.tex}, lines 80--110, 299--308 and 370--381]{OpenAI2026AreaLaw}.
 \end{proof}

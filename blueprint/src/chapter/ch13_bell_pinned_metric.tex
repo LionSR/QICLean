@@ -8,9 +8,9 @@
 \end{tntensors}
 
 Let the original site family have physical coordinates $\beta$ and two
-separate auxiliary coordinates $C,R$. Group $X$ with $C$ into a Bell
-coordinate, let $J_k$ be its actual tensor-power insertion in the original
-coordinates, and let $\Pi_E$ project onto the symmetric subspace of the
+    separate auxiliary coordinates $C,R$. Group $X$ with $C$ into a Bell
+    coordinate, let $J_k$ be its tensor-power insertion in the original
+    coordinates, and let $\Pi_E$ project onto the symmetric subspace of the
 exterior family. Put $K_k=J_k\Pi_E$. For a physical region $U$, write
 \begin{align*}
     P(U)&=C\cup X\cup U, &
@@ -20,8 +20,7 @@ exterior family. Put $K_k=J_k\Pi_E$. For a physical region $U$, write
 where the complements in $F(U)$ are taken among the physical sites and
 $E(U)$ is included in the original full family. Thus $F(U)=P(U)^c$ as
 subsystems of the original family. The same letter $E(U)$ also denotes
-its literal region among the exterior sites. With the physical sites in a
-row, and $C$ and $R$ at its ends,
+its region among the exterior sites. With the physical sites in a row,
 \begin{tnmath}
     \[ \tn[lattice, gap=1.2]{ X : region, orange, above \on (2,1)..(5,1) \\ U : region, blue, above \on (4,1)..(8,1) \\ : point, red \at (1,1) \\ : point \for x=2..11 \\ : point, red \at (12,1) \\ C : note, above \on (1,1) \\ R : note, above \on (12,1) \\
             P(U) : brace, below \on (1,1)..(8,1) \\ F(U) : brace, below \on (9,1)..(12,1) } \]
@@ -38,7 +37,7 @@ row, and $C$ and $R$ at its ends,
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:schur_label_commutation}
-    Apply the containing-subsystem commutation theorem with the full
+    Apply Theorem~\ref{thm:schur_label_commutation} with the full
     system as the containing subsystem. This is the symmetry
     used in \cite[\texttt{05-replicas.tex}, lines 101--102;
     \texttt{07-comparators.tex}, lines 299--308]{OpenAI2026AreaLaw}.
@@ -54,23 +53,21 @@ row, and $C$ and $R$ at its ends,
         L_{F(U)}^{\mathrm{original}}(f)K_k
         &=K_k L_{E(U)}^{\mathrm{exterior}}(f).
     \end{align*}
-    The label function is unchanged, and the inserted vector is arbitrary.
-    Finite coordinate sets may be empty. This is the far-region label identification in
+    The inserted vector is arbitrary. This identifies the label of the far region, as in
     \cite[\texttt{07-comparators.tex}, lines 299--308,
     \texttt{comparator:pinned-metric}]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bell_insertion_isometry_symmetry,thm:bell_insertion_label_intertwining,
         thm:schur_label_commutation,thm:central_label_full_symmetry}
-    The actual insertion intertwines the original and exterior symmetry
+    The insertion intertwines the original and exterior symmetry
     projections. On the original symmetric subspace, the complementary
     regions $F(U)$ and $P(U)$ have the same label projectors.
-    The coordinate identity for the insertion changes the $P(U)$ label
-    to the exterior $E(U)$ label. Finally, this exterior central label
-    observable commutes with the full exterior symmetry projection.
+    Theorem~\ref{thm:bell_insertion_label_intertwining} changes the $P(U)$ label
+    to the exterior $E(U)$ label, which commutes with $\Pi_E$.
 \end{proof}
 
-\begin{theorem}[The actual pinned metric factor]
+\begin{theorem}[The pinned metric factor]
     \label{thm:bell_actual_pinned_metric_factor}
     \lean{TensorPower.replicaMetric_factor_mul_bellInsertion_symProj}
     \leanok
@@ -87,7 +84,6 @@ row, and $C$ and $R$ at its ends,
     three-factor products in
     \cite[\texttt{07-comparators.tex}, lines 299--308,
     \texttt{comparator:pinned-metric}]{OpenAI2026AreaLaw}.
-    The statement includes zero copies.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bell_far_label_on_symmetric_range,thm:bell_insertion_label_intertwining}
@@ -96,28 +92,17 @@ row, and $C$ and $R$ at its ends,
     weights. Apply the insertion identities to the first and third
     factors, and the preceding complementary-label identity to the
     second factor. The corresponding exterior observables commute with
-    the exterior symmetry projection. Thus each factor intertwines
-    through $K_k$. Multiplying the three rectangular identities and then
-    squaring proves the result.
-
-    No replica weight is recomputed from the compressed family. The
-    auxiliary-label insertion identity preserves any already chosen
-    $R$ label through the same map; the displayed equality holds on the
-    entire inserted symmetric range. Theorem~\ref{thm:bell_mean_tree_pin_action}
-    restricts the weighted mean trees to this range.
+    $\Pi_E$. Thus each factor intertwines
+    through $K_k$; multiply the three identities and square.
 \end{proof}
 
-\begin{theorem}[Positivity of the actual Bell metric factors]
+\begin{theorem}[Positivity of the Bell metric factors]
     \label{thm:bell_metric_factor_positivity}
     \lean{TensorPower.posDef_bellMetric_factors}
     \leanok
-    Use the original full-family replica metrics and regions
-    \begin{align*}
-        P(U)&=C\cup X\cup U, &
-        F(U)&=R\cup(X\cup U)^c, &
-        E(U)&=U\setminus X
-    \end{align*}
-    from the actual Bell coordinate identity. Suppose the original
+    Use the original full-family replica metrics and the regions
+    $P(U)=C\cup X\cup U$, $F(U)=R\cup(X\cup U)^c$ and $E(U)=U\setminus X$.
+    Suppose the original
     coordinate sets are finite and nonempty, $t\ge0$, and $U\cap Y=\varnothing$.
     Then both matrices
     \begin{align*}
@@ -130,43 +115,33 @@ row, and $C$ and $R$ at its ends,
     \uses{thm:bell_actual_pinned_metric_factor,thm:positive_laminar_replica_product,
         thm:laminar_subsystem_label_commutation}
     The regions $P(U)$, $F(U\cup Y)$ and $E(Y)$ are pairwise disjoint.
-    Their replica metrics are positive definite and commute; their
-    inverses retain these properties. Their product and its square
-    are therefore positive definite. For the second matrix, the regions
+    Their replica metrics are positive definite and commute, so $A$ is
+    positive definite. For $D$, the regions
     $E(U)$ and $E(Y)$ are disjoint and
-    $E(U\cup Y)=E(U)\cup E(Y)$. Apply positivity of a single pinned band. Every metric throughout uses the
-    original full-family weights, as in
+    $E(U\cup Y)=E(U)\cup E(Y)$; apply Theorem~\ref{thm:positive_laminar_replica_product} to this single band. The
+    weights are those of
     \cite[\texttt{07-comparators.tex}, lines 299--308,
     \texttt{comparator:pinned-metric}]{OpenAI2026AreaLaw}.
 \end{proof}
 
-\begin{theorem}[The actual Bell-inserted symmetric projection]
+\begin{theorem}[The Bell-inserted symmetric projection]
     \label{thm:bell_symmetric_pin_projection}
     \lean{TensorPower.isStarProjection_bellInsertion_symProj}
     \leanok
     Let $b$ be a unit vector in the coordinates of the physical region $X$
-    together with its auxiliary coordinate $C$. Let $J_k$ be its literal
+    together with its auxiliary coordinate $C$. Let $J_k$ be its
     $k$-copy insertion into the original coordinates, leaving the distinct
     auxiliary coordinate $R$ and the physical complement of $X$ as the
     exterior system. If $\Pi_E$ is the simultaneous-copy symmetric
     projection on this exterior system, then
-    \begin{align*}
-        P_k=J_k\Pi_EJ_k^*
-    \end{align*}
-    is an orthogonal projection. The assertion includes $k=0$ and
-    arbitrary finite coordinate sets.
-    With the $k$ copies of $X\cup C$ on the left wire and those of the
-    exterior system on the right one,
     \begin{tnmath}
-        \[ P_k = \tn{ b^{\otimes k} & | \\ & \Pi_E \\ \bar b^{\otimes k} & | }\,. \]
+        \[ P_k = J_k\Pi_EJ_k^* = \tn[up={X\cup C,\mathrm{ext}}]{ b^{\otimes k} & | \\ & \Pi_E \\ \bar b^{\otimes k} & | } \]
     \end{tnmath}
+    is an orthogonal projection.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bell_insertion_isometry_symmetry}
-    The unit norm of $b$ gives $J_k^*J_k=I$ for the actual insertion.
-    The finite-group average $\Pi_E$ is self-adjoint and idempotent.
-    Conjugating it by this isometry therefore gives a self-adjoint operator
-    on the original coordinates, and
+    The average $\Pi_E$ is self-adjoint and idempotent, hence $P_k$ is self-adjoint, and
     \begin{tnmath}
         \[ P_k^2 = \tn{ b^{\otimes k} & | \\ & \Pi_E \\ \bar b^{\otimes k} & | \\ b^{\otimes k} & | \\ & \Pi_E \\ \bar b^{\otimes k} & | } = \langle b,b\rangle^k\;\tn{ b^{\otimes k} & | \\ & \Pi_E \\ & \Pi_E \\ \bar b^{\otimes k} & | } = \tn{ b^{\otimes k} & | \\ & \Pi_E \\ \bar b^{\otimes k} & | } = P_k\,. \]
     \end{tnmath}
@@ -176,13 +151,10 @@ row, and $C$ and $R$ at its ends,
     \texttt{comparator:pinned-metric}]{OpenAI2026AreaLaw}.
 \end{proof}
 
-Let $J_k$ be the literal Bell-coordinate insertion into the original full
-site family, and let $\Pi_E$ be the full copy-symmetry projection on the
-exterior system. Write $P_k=J_k\Pi_EJ_k^*$. This is an orthogonal projection
-when the inserted vector is unit. The following algebraic identities also
-hold for an arbitrary inserted vector.
+In the following identities the inserted vector is arbitrary, and
+    $P_k=J_k\Pi_EJ_k^*$ need not be a projection.
 
-\begin{theorem}[Exterior labels preserve the actual pin]
+\begin{theorem}[Exterior labels preserve the pin]
     \label{thm:exterior_labels_bell_pin}
     \lean{TensorPower.commute_labelObservable_bellPin}
     \leanok
@@ -191,24 +163,21 @@ hold for an arbitrary inserted vector.
     \begin{align*}
         L_{E(Q)}(f)P_k=P_kL_{E(Q)}(f).
     \end{align*}
-    The original and exterior label functions are identical.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bell_insertion_label_intertwining,thm:central_label_full_symmetry}
-    The actual insertion identity gives $L_{E(Q)}(f)J_k=J_kL_E(f)$.
-    Self-adjointness gives its adjoint identity. The exterior central
-    observable $L_E(f)$, written $L$ in the picture, commutes with $\Pi_E$.
-    With the $k$ copies of $X\cup C$, of $Q\setminus X$ and of the other
-    exterior sites from left to right,
+    The insertion does not meet the wires of $Q\setminus X$, where $L=L_{E(Q)}(f)$ acts, and
+    $L$ commutes with $\Pi_E$ by Theorem~\ref{thm:central_label_full_symmetry}. With the
+    other exterior sites on the right,
     \begin{tnmath}
-        \[ \tn{ | & L & | \\ b^{\otimes k} & | & | \\ & \Pi_E : wide=2 & \\ \bar b^{\otimes k} & | & | } = \tn{ b^{\otimes k} & | & | \\ & L & | \\ & \Pi_E : wide=2 & \\ \bar b^{\otimes k} & | & | } = \tn{ b^{\otimes k} & | & | \\ & \Pi_E : wide=2 & \\ & L & | \\ \bar b^{\otimes k} & | & | } = \tn{ b^{\otimes k} & | & | \\ & \Pi_E : wide=2 & \\ \bar b^{\otimes k} & | & | \\ | & L & | }\,. \]
+        \[ \tn[up={X\cup C,E(Q),}]{ | & L & | \\ b^{\otimes k} & | & | \\ & \Pi_E : wide=2 & \\ \bar b^{\otimes k} & | & | } = \tn{ b^{\otimes k} & | & | \\ & L & | \\ & \Pi_E : wide=2 & \\ \bar b^{\otimes k} & | & | } = \tn{ b^{\otimes k} & | & | \\ & \Pi_E : wide=2 & \\ & L & | \\ \bar b^{\otimes k} & | & | } = \tn{ b^{\otimes k} & | & | \\ & \Pi_E : wide=2 & \\ \bar b^{\otimes k} & | & | \\ | & L & | }\,. \]
     \end{tnmath}
-    This is the invariant pin in
+    This invariance of the pin is used in the proof of the pinned metric in
     \cite[\texttt{07-comparators.tex}, lines 291--308,
     \texttt{comparator:pinned-metric}]{OpenAI2026AreaLaw}.
 \end{proof}
 
-\begin{theorem}[The actual metric factors on the pin]
+\begin{theorem}[The metric factors on the pin]
     \label{thm:bell_metric_factors_pin_action}
     \lean{TensorPower.replicaMetric_factors_bellPin}
     \leanok
@@ -225,21 +194,20 @@ hold for an arbitrary inserted vector.
     \begin{align*}
         AP_k=P_kA=P_kD=DP_k.
     \end{align*}
-    The physical region $X$ and the inserted vector are arbitrary.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:exterior_labels_bell_pin,thm:bell_actual_pinned_metric_factor,
         thm:bell_metric_factor_positivity}
-    The preceding lemma applies to the original replica weights and their
-    reciprocals, proving that $D$ commutes with $P_k$. The actual
-    three-factor insertion identity, multiplied on the right by $J_k^*$,
-    gives $AP_k=DP_k$. Both factors are positive definite and $P_k$ is
-    self-adjoint. Taking adjoints yields the remaining equality. This
-    supplies the concrete factor restriction in
+    Theorem~\ref{thm:exterior_labels_bell_pin}, applied to the original replica weights and their
+    reciprocals, shows that $D$ commutes with $P_k$.
+    Theorem~\ref{thm:bell_actual_pinned_metric_factor}, multiplied on the right by $J_k^*$,
+    gives $AP_k=DP_k$. Since $A$, $D$ and $P_k$ are
+    self-adjoint, taking adjoints yields the remaining equality. This is
+    the factor restriction in
     \cite[\texttt{07-comparators.tex}, lines 299--308]{OpenAI2026AreaLaw}.
 \end{proof}
 
-\begin{theorem}[Weighted means and real powers on the actual pin]
+\begin{theorem}[Weighted means and real powers on the pin]
     \label{thm:bell_mean_tree_pin_action}
     \lean{TensorPower.replicaMetric_meanTree_bellPin}
     \leanok
@@ -251,16 +219,14 @@ hold for an arbitrary inserted vector.
         \mathcal T(A)P_k&=P_k\mathcal T(D),\\
         \mathcal T(A)^sP_k&=P_k\mathcal T(D)^s\qquad(s\in\R).
     \end{align*}
-    The statement includes negative powers and $k=0$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bell_metric_factors_pin_action,thm:bell_metric_factor_positivity,
         thm:mean_intertwiner_root,thm:mean_intertwiner_power,thm:mean_tree_properties}
-    Each actual factor is positive definite. The weighted mean preserves
-    a common rectangular intertwining, so the preceding identity passes
-    through every node of the same tree. Functional calculus then gives
-    every real power. Commutation passes through the tree by the same
-    established mean identities. This is the single-band restriction
+    Each factor is positive definite. The weighted mean preserves
+    a common intertwining, so the identities of
+    Theorem~\ref{thm:bell_metric_factors_pin_action} pass through every node of the
+    tree. Functional calculus then gives every real power. This is the single-band restriction
     used before the product of band roots in
     \cite[\texttt{07-comparators.tex}, lines 370--381]{OpenAI2026AreaLaw}.
 \end{proof}

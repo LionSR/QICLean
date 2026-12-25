@@ -21,7 +21,7 @@
         &
         s_k((a_j,x_j)_j)&=((a_j)_j,(x_j)_j).
     \end{align*}
-    For two copies, with the original order below and the new one above,
+    For two copies,
     \begin{tnmath}
         \[ s_2 : \tn[up={A,A,F,F}, down={A,F,A,F}]{ | & \times & & | }\,. \]
     \end{tnmath}
@@ -38,13 +38,11 @@
         &=\left(\sum_{a\in A}|b(a)|^2\right)^k I_{\mathcal C_k}.
     \end{align*}
     In particular, if $\|b\|_2=1$, then $J_b$ is an isometry.
-    The identity includes $k=0$ and empty coordinate sets.
 \end{theorem}
 \begin{proof}\leanok
-    The wires of $F$ run straight, and every copy contributes a factor
-    $\langle b,b\rangle=\sum_{a\in A}|b(a)|^2$:
+    \leavevmode
     \begin{tnmath}
-        \[ J_b^*J_b = \tn{ \bar b & | & \cdots & \bar b & | \\ b & | & \cdots & b & | } = \langle b,b\rangle^k\;\tn{ | : up=F & \cdots & | : up=F }\,. \]
+        \[ J_b^*J_b = \tn{ \bar b & | & \cdots & \bar b & | \\ b & | & \cdots & b & | } = \Bigl(\sum_{a\in A}|b(a)|^2\Bigr)^k\;\tn{ | : up=F & \cdots & | : up=F }\,. \]
     \end{tnmath}
 \end{proof}
 
@@ -62,13 +60,10 @@
         \widetilde P_{\rm sym}J_b&=J_bP_{\rm sym}.
     \end{align*}
     Consequently, $J_bv$ is symmetric whenever $v$ is symmetric.
-    Neither vector is required to be normalized.
 \end{theorem}
 \begin{proof}\leanok
-    Specialize the subsystem identity to all original sites.
-    Averaging over $\mathfrak S_k$ gives the projection identity.
-    Applying the permutation identity to a fixed vector proves the last
-    assertion.
+    Take all original sites in Theorem~\ref{thm:added_site_tensor_insertion_permutations} and
+    average over $\mathfrak S_k$.
 \end{proof}
 
 Let $V$ be finite with finite coordinate sets $D_v$, fix $X\subseteq V$,
@@ -87,15 +82,9 @@ $\mathcal H_e=B_X\times R$, with $R$ retained as an individual site.
     \leanok
     \uses{def:compressed_site_family}
     Group the coordinates of $X$ with $C$, and leave $R$ and all
-    complementary physical coordinates separate. This gives
-    \begin{align*}
-        e:\mathcal H&\longrightarrow(A_X\times C)\times\mathcal H_e,
-        &
-        e(x,c,r)&=((x|_X,c),(x|_{X^c},r)).
-    \end{align*}
-    In every copy two wires cross:
+    complementary physical coordinates separate:
     \begin{tnmath}
-        \[ e : \tn[up={X,C,X^c,R}, down={X,X^c,C,R}]{ | & \times & & | }\,. \]
+        \[ e:\mathcal H\longrightarrow(A_X\times C)\times\mathcal H_e, \qquad e=\tn[up={X,C,X^c,R}, down={X,X^c,C,R}]{ | & \times & & | }\,. \]
     \end{tnmath}
     Applying $e$ independently to the $k$ copies defines $e_k$.
     These are the coordinate changes in
@@ -125,7 +114,6 @@ $\mathcal H_e=B_X\times R$, with $R$ retained as an individual site.
         W_k\widetilde L_{\widehat U}(f)W_k^*
             &=L_{U\setminus X}(f).
     \end{align*}
-    No disjointness condition on $X$ and $U$ is required.
 \end{theorem}
 \begin{proof}\leanok
     On the bundled site, the first action permutes all coordinates of
@@ -154,19 +142,14 @@ wire stands for the $k$ copies of its system,
         L_{U\setminus X}(f)J&=J L^e_{\widehat U}(f),\\
         L_R(f)J&=J L^e_R(f).
     \end{align*}
-    The same function $f$ occurs on both sides of each equality.
-    The registers $C$ and $R$ need not have the same dimension.
 \end{theorem}
 \begin{proof}\leanok
-    Use the subsystem coordinate identities and the two insertion
-    identities for label observables. In the grouped coordinates, with the
-    $k$ copies of $X\cup C$, of $U\setminus X$ and of $R$ on their wires and
-    the other physical sites left out, the first two equalities are
+    In the grouped coordinates, without the physical sites outside $X\cup U$, the first two equalities are
     \begin{tnmath}
-        \[ \tn{ L_{*\cup\widehat U}(f) : wide=2 & & | \\ b^{\otimes k} & | & | } = \tn{ b^{\otimes k} & L_{\widehat U}(f) & | } = \tn{ | & L_{\widehat U}(f) & | \\ b^{\otimes k} & | & | }\,. \]
+        \[ \tn[up={X\cup C,U\setminus X,R}]{ L_{*\cup\widehat U}(f) : wide=2 & & | \\ b^{\otimes k} & | & | } = \tn{ b^{\otimes k} & L_{\widehat U}(f) & | } = \tn{ | & L_{\widehat U}(f) & | \\ b^{\otimes k} & | & | }\,. \]
     \end{tnmath}
-    For the last equality, the original register $R$ becomes the retained
-    exterior register $R$, whose wire $b^{\otimes k}$ does not meet.
+    by Theorem~\ref{thm:added_site_tensor_insertion_label_observables}. The last equality holds because
+    $b^{\otimes k}$ does not meet the wire of $R$.
 \end{proof}
 
 \begin{theorem}[Isometry and copy symmetry of the physical insertion]
@@ -181,12 +164,11 @@ wire stands for the $k$ copies of its system,
         P_{\mathcal H,{\rm sym}}J&=J P_{\mathcal H_e,{\rm sym}}.
     \end{align*}
     If $\|b\|_2=1$, then also $J^*J=I$.
-    These identities include zero copies and empty coordinate sets.
 \end{theorem}
 \begin{proof}\leanok
     The map $e_k$ acts separately in each copy, so it commutes with
-    their simultaneous permutation. Transport the corresponding
-    rectangular identity and average over $\mathfrak S_k$.
-    Finally, $W_k$ is unitary, and the Gram identity gives
+    their simultaneous permutation, and
+    Theorem~\ref{thm:added_site_insertion_copy_symmetry} applies.
+    Since $W_k$ is unitary, Theorem~\ref{thm:added_site_insertion_gram} gives
     $J^*J=J_b^*J_b=I$ when $\|b\|_2=1$.
 \end{proof}

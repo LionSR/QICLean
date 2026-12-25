@@ -14,11 +14,9 @@ complex matrix $A$ indexed by $n$, define its reindexing $R_e(A)$ by
     R_e(A)_{ab}&=A_{e^{-1}(a),e^{-1}(b)}\qquad(a,b\in m).
     \label{eq:gaussian_reindex_coordinates}
 \end{align}
-Thus the same inverse bijection acts on both indices, with the entries
-unchanged. The map $R_e$ is an algebra isomorphism and a continuous
-complex-linear equivalence. The finite sets may be empty.
-For any complex matrix $H$, write $U_H(t)=e^{itH}$; Hermiticity is not
-assumed in the coordinate identities below.
+The map $R_e$ is an algebra isomorphism and a continuous
+    complex-linear equivalence.
+    For any complex matrix $H$, Hermitian or not, write $U_H(t)=e^{itH}$.
 
 \begin{theorem}[Exponential covariance]
     \label{thm:gaussian_reindex_exp}
@@ -52,7 +50,7 @@ assumed in the coordinate identities below.
         \label{eq:gaussian_reindex_integral}
     \end{align}
     The integrals use the convention that a nonintegrable function
-    has integral zero. No integrability assumption is needed.
+    has integral zero.
 \end{theorem}
 \begin{proof}\leanok
     A continuous linear map commutes with the integral of an integrable
@@ -76,8 +74,6 @@ assumed in the coordinate identities below.
     \uses{thm:gaussian_reindex_exp}
     Apply multiplicativity of $R_e$ to the two products, then use
     (\ref{eq:gaussian_reindex_path}) for each exponential factor.
-    The left generator remains $H'$ at time $t$ and the right generator
-    remains $H$ at time $-t$.
 \end{proof}
 
 \begin{theorem}[Covariance of full and truncated Gaussian filters]
@@ -102,20 +98,12 @@ assumed in the coordinate identities below.
         &\qquad=\int_{[-T,T]}U_{R_e(H')}(t)R_e(W)U_{R_e(H)}(-t)\,d\mu_h(t).
             \notag
     \end{align}
-    Equivalently, $R_e(M_h(H',H;W))=M_h(R_e(H'),R_e(H);R_e(W))$,
-    with the same identity for $M_h^T$. The variance, cutoff, and
-    restricted Gaussian mass are preserved.
-
-    These identities include $h=0$, when $\mu_0=\delta_0$ and the full
-    integral is $W$. They also include $T<0$, when $[-T,T]$ is empty
-    and both truncated integrals vanish. No Hermiticity, positive
-    variance, nonnegative cutoff, or nonempty-index assumption is
-    required.
+    That is, $R_e(M_h(H',H;W))=M_h(R_e(H'),R_e(H);R_e(W))$,
+    with the same identity for $M_h^T$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gaussian_reindex_integral, thm:gaussian_reindex_integrand}
     Use Theorem~\ref{thm:gaussian_reindex_integral} first with $\mu_h$
     and then with its restriction to $[-T,T]$. In each case substitute
-    (\ref{eq:gaussian_reindex_integrand}) inside the integral. The
-    measure is unchanged, so there is no normalization factor.
+    (\ref{eq:gaussian_reindex_integrand}) inside the integral.
 \end{proof}

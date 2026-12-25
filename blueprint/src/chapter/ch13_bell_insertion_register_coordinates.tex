@@ -18,7 +18,6 @@
     \begin{align*}
         e_k\bigl(U_Q^B(\sigma)x\bigr)&=U_Q^A(\sigma)e_k(x).
     \end{align*}
-    The coordinate sets need not be finite or nonempty.
     This is the coordinate invariance of the replica action in
     \cite[Section~6, lines~24--27]{OpenAI2026AreaLaw}.
 \end{theorem}
@@ -37,7 +36,10 @@
     $X\subseteq V$, and put $A_X=\prod_{v\in X}D_v$ and
     $B_X=\prod_{v\notin X}D_v$.
     Let $C,D,R$ be finite coordinate sets and $c:D\to C$ a bijection.
-    For an arbitrary $b:A_X\times C\to\C$, set $b_D(a,d)=b(a,c(d))$.
+    For an arbitrary $b:A_X\times C\to\C$, set, with $(T_cg)(d)=g(c(d))$,
+    \begin{tnmath}
+        \[ \tn[up={X,D}]{ b_D & } = \tn[up={X,D}]{ | & T_c \\ b & }\,. \]
+    \end{tnmath}
     The map $e_k$ from the family with register $D$ to the family with
     register $C$ applies $c$ to that register in every copy and fixes
     all physical coordinates and $R$.
@@ -47,16 +49,11 @@
     \begin{align*}
         J_D(b_D)(x,y)&=J_C(b)(e_kx,y).
     \end{align*}
-    This identity includes $k=0$, empty coordinate sets, and $b=0$.
-    It expresses the change of the auxiliary enumeration in
+    This is the change of the auxiliary enumeration in
     \cite[Section~8, lines~283--308]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
     Each matrix entry is the product of the $k$ inserted coefficients
-    and the indicator that the exterior row coordinates equal $y$.
-    With $(T_cg)(d)=g(c(d))$ the definition of $b_D$ is
-    \begin{tnmath}
-        \[ \tn{ b_D : up={X,D} & } = \tn{ | : up=X & T_c : up=D \\ b & }\,, \]
-    \end{tnmath}
-    so the coefficients agree, and $e_k$ fixes the exterior coordinates.
+    and the indicator that the exterior row coordinates equal $y$. The
+    coefficients agree by the definition of $b_D$, and $e_k$ fixes the exterior coordinates.
 \end{proof}

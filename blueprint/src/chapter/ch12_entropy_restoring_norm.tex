@@ -13,9 +13,8 @@ orthonormal basis $\{|x\rangle\}_{x\in\mathsf X}$ of $X$, and let
 $E\subseteq\mathsf X$. Use the operators $R_0,B_0,B_Y$ of
 Definition~\ref{def:restoring_operators}, with the same tensor orders.
 All vector norms are Euclidean norms, and all operator norms are the
-induced norms. For the weighted-sum inequalities alone, the numbers
-$p_x$ may be arbitrary real numbers, with $0^{-1}=0$; positivity on $E$
-will be imposed for the norm bounds. These estimates give the first
+induced norms. The numbers $p_x$ are real, with $0^{-1}=0$, and the norm bounds assume them positive on $E$.
+    These estimates give the first
 restoring-operator estimate in the amplification argument
 of~\cite{OpenAI2026AreaLaw}.
 
@@ -33,19 +32,10 @@ of~\cite{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:restoring_operators}
-    Put $Q_x=\langle x|Q|x\rangle$. Each $Q_x$ and $TQ_xT$ is
-    positive semidefinite. Therefore
-    \begin{align*}
-        B_Y
-        &\le c_X T\left(\sum_{x\in E}Q_x\right)T
-        \le c_X T\left(\sum_{x\in\mathsf X}Q_x\right)T
-        =c_X T(\operatorname{tr}_X Q)T.
-    \end{align*}
-    The second inequality follows by summing the positive omitted blocks
-    and taking congruence by $T$.
-    In pictures, with $X$ on the left, $Y$ on the right and time upwards, the chain is
+    Each $T\langle x|Q|x\rangle T$ is positive semidefinite, so raising the weights to $c_X$ and adding the blocks
+    with $x\notin E$ only increases the sum:
     \begin{tnmath}
-        \[ \sum_{x\in E}p_x^{-1}\;\tn{ \langle x\rvert & T \\ Q & \\ \lvert x\rangle & T } \;\le\; c_X\sum_{x\in\mathsf X}\;\tn{ \langle x\rvert & T \\ Q & \\ \lvert x\rangle & T } = c_X\;\tn[trace=y_1]{ | & T \\ Q & \\ | & T }\,. \]
+        \[ B_Y = \sum_{x\in E}p_x^{-1}\;\tn{ \langle x\rvert & T \\ Q & \\ \lvert x\rangle & T } \;\le\; c_X\sum_{x\in\mathsf X}\;\tn{ \langle x\rvert & T \\ Q & \\ \lvert x\rangle & T } = c_X\;\tn[trace=y_1]{ | & T \\ Q & \\ | & T }\,. \]
     \end{tnmath}
 \end{proof}
 
@@ -107,8 +97,6 @@ of~\cite{OpenAI2026AreaLaw}.
     If $\|0_s\|=\|0_X\|=1$, then $\|R_0\|\le\sqrt{c_Xc_Qc_Y}$.
     Independently, if $\|0_s\|=\|0_e\|=1$, then
     $\|B_0\|\le\sqrt{c_Xc_Qc_Y}$.
-    Neither bound requires positivity of the unselected $p_x$ or
-    commutation between $Q$ and $I_X\otimes T$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:restoring_gram_bound, thm:restoring_unit_blank, thm:restoring_grams}
@@ -165,7 +153,6 @@ of~\cite{OpenAI2026AreaLaw}.
         &=\exp\bigl((S_X+S_{XY}-S_Y+3w)/2\bigr)
         =\exp\bigl((\mathcal I+3w)/2\bigr).
     \end{align*}
-    This is the scalar specialization of the spectral-constant estimate.
 \end{proof}
 
 % Primary source: adc7f1241b42e322a6451854ab7e4b4c146bf78a,

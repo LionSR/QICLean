@@ -26,13 +26,9 @@ residual into positive semidefinite terms.
     \label{def:doubled_system}
     \lean{Matrix.doubledVector, Matrix.doubledHamiltonian}
     \leanok
-    On the original doubled space $\mathcal H\otimes\mathcal H$, define
-    $\Psi=\Omega\otimes\Omega$ and
-    $\mathbb H=H\otimes I+I\otimes H$. In coordinates,
-    $\Psi_{(i,j)}=\Omega_i\Omega_j$.
-    In pictures, with time upwards,
+    On the doubled space $\mathcal H\otimes\mathcal H$, define
     \begin{tnmath}
-        \[ \Psi = \tn{ \Omega & \Omega }\,, \qquad\qquad \mathbb H = \tn{ H & | } + \tn{ | & H }\,. \]
+        \[ \Psi_{(i,j)} = \tn{ \Omega : up=i & \Omega : up=j }\,, \qquad\qquad \mathbb H = \tn{ H & | } + \tn{ | & H }\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -54,15 +50,10 @@ residual into positive semidefinite terms.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:doubled_system}
-    The projector entries are
-    $\Omega_i\Omega_j\overline{\Omega_k\Omega_l}
-    =P_{ik}P_{jl}$, and the squared norm factors as a product of two
-    finite sums. For the eigenvector assertion,
-    \begin{align}
-        \mathbb H\Psi
-            &=(H\Omega)\otimes\Omega+\Omega\otimes(H\Omega)
-              =2E_0\Psi.
-    \end{align}
+    Projector and squared norm of $\Omega\otimes\Omega$ factor. For the eigenvector assertion,
+    \begin{tnmath}
+        \[ \mathbb H\Psi = \tn{ H & | \\ \Omega & \Omega } + \tn{ | & H \\ \Omega & \Omega } = 2E_0\,\Psi. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Weakening a projector-gap lower bound]
@@ -73,7 +64,6 @@ residual into positive semidefinite terms.
     real numbers. If $\delta'\le\delta$ and
     $H-EI\ge\delta(I-|u\rangle\langle u|)$, then
     $H-EI\ge\delta'(I-|u\rangle\langle u|)$.
-    Neither gap parameter is assumed positive.
 \end{theorem}
 \begin{proof}\leanok
     The difference of the two defects is
@@ -89,7 +79,7 @@ residual into positive semidefinite terms.
     Put $P_u=|u\rangle\langle u|$, $P_v=|v\rangle\langle v|$,
     $Q_u=I-P_u$, $Q_v=I-P_v$, and
     $R_A=A-EI-\delta Q_u$, $R_B=B-FI-\delta Q_v$.
-    One has the algebraic identity
+    Then
     \begin{align*}
         A\otimes I+I\otimes B-(E+F)I
             -\delta(I-P_u\otimes P_v)
@@ -100,15 +90,13 @@ residual into positive semidefinite terms.
         A\otimes I+I\otimes B-(E+F)I
             \ge\delta(I-|u\otimes v\rangle\langle u\otimes v|).
     \end{align*}
-    No eigenvector hypothesis or equality of the actual spectral gaps is
-    asserted. This tensor-sum inequality is used in product-state ancillary
+    It is used in product-state ancillary
     extensions of successive viable-set constructions.
 \end{theorem}
 \begin{proof}\leanok
-    Expand the identity in matrix coordinates, using
+    Expand, using
     $|u\otimes v\rangle\langle u\otimes v|=P_u\otimes P_v$.
-    Normalization gives $Q_u,Q_v\ge0$. Tensor products and sums preserve
-    positive semidefiniteness, so every term on the right is positive.
+    Normalization gives $Q_u,Q_v\ge0$, so every term on the right is positive semidefinite.
 \end{proof}
 
 \begin{theorem}[Preservation of the nonnegative lower gap]
@@ -128,7 +116,6 @@ residual into positive semidefinite terms.
         \mathbb H-2E_0I&\ge\Delta(I-\ketbra{\Psi}{\Psi}).
         \label{eq:doubled_gap_bound}
     \end{align}
-    No eigenvector assumption is needed for this inequality.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:tensor_sum_lower_gap}
@@ -152,8 +139,7 @@ residual into positive semidefinite terms.
     (\ref{eq:doubled_gap_conjugation}) is positive semidefinite.
     If $H\Omega=E_0\Omega$, then
     $(UHU^\dagger)(U\Omega)=E_0(U\Omega)$.
-    These statements hold for every real $E_0,\Delta$, without a
-    normalization assumption.
+    Here $E_0,\Delta$ are real and $\Omega$ need not be normalized.
 \end{theorem}
 \begin{proof}\leanok
     The identities $U^\dagger U=UU^\dagger=I$ give
@@ -173,8 +159,6 @@ residual into positive semidefinite terms.
     Suppose $R\ge0$, $\Delta>0$, and $\|\Omega\|=1$.
     Every vector $\psi$ satisfying $H\psi=E_0\psi$ obeys
     $\psi=\langle\Omega,\psi\rangle\Omega$.
-    The vector $\psi$ may be zero or unnormalized; no eigenvector equation
-    on $\Omega$ is required for this projection identity.
     If also $H\Omega=E_0\Omega$, then
     \begin{align}
         \ker(H-E_0I)&=\spn_{\C}\{\Omega\}, &
@@ -196,11 +180,8 @@ residual into positive semidefinite terms.
             &=\|\psi\|^2-|\langle\Omega,\psi\rangle|^2\le0.
         \label{eq:positive_gap_projection}
     \end{align}
-    Thus the residual vector in~(\ref{eq:positive_gap_projection}) is zero.
-    Every vector in $\ker(H-E_0I)$ consequently belongs to
-    $\spn_{\C}\{\Omega\}$. The reverse inclusion follows from
-    $H\Omega=E_0\Omega$. Finally, $\|\Omega\|=1$ implies $\Omega\ne0$,
-    so its span has dimension one, proving~(\ref{eq:positive_gap_ground_line}).
+    So $\ker(H-E_0I)\subseteq\spn_{\C}\{\Omega\}$, with equality if
+    $H\Omega=E_0\Omega$; since $\Omega\ne0$, this is~(\ref{eq:positive_gap_ground_line}).
 \end{proof}
 
 \begin{theorem}[The physical partial swap preserves the doubled gap]
@@ -213,18 +194,16 @@ residual into positive semidefinite terms.
     $H-E_0I\ge\Delta(I-\ketbra{\Omega}{\Omega})$.
     Let $F=F_A$ be the physical partial swap from
     Definition~\ref{def:physical_buffer_compression}, and put
-    $\Phi=F\Psi$ and $\mathbb H'=F\mathbb HF^\dagger$. Then
+    $\mathbb H'=F\mathbb HF^\dagger$ and
+    \begin{tnmath}
+        \[ \Phi = F\Psi = \tn{ | : up=B & \times : up={A,A} & & | : up=B \\ \Omega : wide=2 & & \Omega : wide=2 & }\,. \]
+    \end{tnmath}
+    Then
     \begin{align}
         \|\Phi\|&=1, & \mathbb H'\Phi&=2E_0\Phi,
         \label{eq:doubled_swap_conclusions}\\
         \mathbb H'-2E_0I&\ge\Delta(I-\ketbra{\Phi}{\Phi}). \notag
     \end{align}
-    Both vectors and both Hamiltonians act on the same doubled physical
-    space $(\mathcal H_A\otimes\mathcal H_B)^{\otimes2}$.
-    In pictures, with the first replica drawn with $\mathcal H_A$ on its right and the second with $\mathcal H_A$ on its left,
-    \begin{tnmath}
-        \[ \Phi = F\Psi = \tn{ | & \times & & | \\ \Omega : wide=2 & & \Omega : wide=2 & }\,. \]
-    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:physical_buffer_contraction, thm:doubled_vector_properties,
@@ -247,8 +226,7 @@ before and after the physical partial swap. In particular,
     \ker(\mathbb H'-2E_0I)&=\spn_{\C}\{\Phi\}.
     \label{eq:doubled_unique_ground_lines}
 \end{align}
-Both eigenspaces in~(\ref{eq:doubled_unique_ground_lines}) have dimension
-one. Strict positivity is necessary: on $\C^2$, the Hamiltonian $H=E_0I$
+Strict positivity is necessary for~(\ref{eq:doubled_unique_ground_lines}): on $\C^2$, the Hamiltonian $H=E_0I$
 satisfies the lower-gap inequality for $\Delta=0$, while its eigenspace
 at $E_0$ has dimension two.
 
@@ -262,7 +240,6 @@ at $E_0$ has dimension two.
         \gamma\|x\|^2\leq\operatorname{Re}\langle x,Ax\rangle.
         \label{eq:quadratic_gap_off_kernel}
     \end{align}
-    No restriction on $\dim\ker A$ is required.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:euclidean_hermitian_eigenvector,
@@ -295,7 +272,6 @@ at $E_0$ has dimension two.
         \geq\gamma\|Px\|^2
         =\gamma\langle x,Px\rangle.
     \end{align*}
-    Thus the Hermitian matrix $A-\gamma P$ has nonnegative quadratic form.
 \end{proof}
 
 \begin{theorem}[The rank-one gap inequality from the spectrum]

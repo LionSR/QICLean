@@ -19,8 +19,7 @@
             &=\operatorname{Re}\tr(\rho^\alpha\sigma^{1-\alpha}).
         \label{eq:petz_overlap_definition}
     \end{align}
-    Powers are defined by spectral calculus, with $x^0=1$ also at $x=0$.
-    In particular, the zeroth power of a singular matrix is the identity.
+    Powers are defined by spectral calculus, with $x^0=1$ also at $x=0$, so $\rho^0=\Id$.
 \end{definition}
 
 \begin{lemma}[Endpoint values and invariance]
@@ -40,7 +39,6 @@
             &=Q_\alpha(\rho,\sigma).
         \label{eq:petz_overlap_ancilla}
     \end{align}
-    Singular states and singular ancillas are permitted.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -50,12 +48,11 @@
     products of positive semidefinite matrices. Since $\alpha$ and $1-\alpha$
     are nonnegative, the scalar identity
     $x^\alpha x^{1-\alpha}=x$ holds for $x\ge0$, including $x=0$.
-    Therefore $\tau^\alpha\tau^{1-\alpha}=\tau$, and the tensor trace
-    factors with multiplier $\tr\tau=1$.
-    In pictures, with the real part understood, (\ref{eq:petz_overlap_ancilla}) is
+    Therefore $\tau^\alpha\tau^{1-\alpha}=\tau$, and
     \begin{tnmath}
-        \[ \tn[trace=y]{ \rho^\alpha & \tau^\alpha \\ \sigma^{1-\alpha} & \tau^{1-\alpha} } = \tn[trace=y]{ \rho^\alpha \\ \sigma^{1-\alpha} } \cdot \tn[trace=y]{ \tau } = \tn[trace=y]{ \rho^\alpha \\ \sigma^{1-\alpha} }\,. \]
+        \[ \tn[trace=y]{ \rho^\alpha & \tau^\alpha \\ \sigma^{1-\alpha} & \tau^{1-\alpha} } = \tn[trace=y]{ \rho^\alpha \\ \sigma^{1-\alpha} } \cdot \tn[trace=y]{ \tau } = \tn[trace=y]{ \rho^\alpha \\ \sigma^{1-\alpha} }\,, \]
     \end{tnmath}
+    whose real part is (\ref{eq:petz_overlap_ancilla}).
 \end{proof}
 
 \begin{theorem}[Data processing for the ordinary Petz overlap]
@@ -76,7 +73,6 @@
     semidefinite $\rho,\sigma$ when $d\ge1$, without trace normalization.
     In particular, discarding a nonzero right tensor factor increases the
     overlap; the retained coordinate space may have dimension zero.
-    The reverse inequality for negative exponents is a separate assertion.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -179,8 +175,11 @@
     \leanok
     For $\alpha=0$, both sides of (\ref{eq:petz_overlap_reverse_data_processing})
     equal $\operatorname{Re}\tr\sigma$ because $T$ is trace preserving and $X^0=\Id$.
-    For $\alpha\in[-1,0)$, take a Stinespring isometry $V$ with
-    $T(X)=\tr_E(VXV^\dagger)$ and nonempty environment $E$. The kernel inclusion
+    For $\alpha\in[-1,0)$, take a Stinespring isometry $V$ with nonempty environment $E$,
+    \begin{tnmath}
+        \[ T(X) = \tr_E(VXV^\dagger) = \tn[trace=y_1]{ V : up_1[blue]=E & \\ & X \\ V^\dagger & }\,. \]
+    \end{tnmath}
+    The kernel inclusion
     transfers to $\ker(V\rho V^\dagger)\subseteq\ker(V\sigma V^\dagger)$ because
     $V^\dagger V=\Id$. Combining parts~(3) and~(4) of
     Lemma~\ref{lem:petz_overlap_reverse_helpers} gives
@@ -192,10 +191,6 @@
     \end{align}
     Setting $\alpha=-s$, $\rho=B$, and $\sigma=A$ yields
     (\ref{eq:rpow_one_add_mul_rpow_neg_dpi}) by cyclicity of the trace.
-    In pictures, with $E$ on the left and time upwards, the dilation of $T$ is
-    \begin{tnmath}
-        \[ T(X) = \tn[trace=y_1]{ V & \\ & X \\ V^\dagger & }\,. \]
-    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Positive-part trace bound for negative exponents]

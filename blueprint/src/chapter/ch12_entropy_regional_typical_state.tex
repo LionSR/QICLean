@@ -16,13 +16,8 @@ $\rho_X=\operatorname{tr}_{X^c}|\psi\rangle\langle\psi|$.
 Given a set $E$ of its eigenvalue indices, let $P_E$ be the selected spectral
 projection and let $z=\operatorname{tr}(P_E\rho_X)$.
 If $z>0$, the global selected vector is
-\begin{align}
- \psi_E=z^{-1/2}(P_E\otimes I_{X^c})\psi,
-\end{align}
-expressed in the original product basis. This vector is fixed by $X$ and $E$.
-In pictures, with $X$ on the left and $X^c$ on the right,
 \begin{tnmath}
-    \[ \psi_E = z^{-1/2}\;\tn{ P_E & | \\ \psi & }\,. \]
+    \[ \psi_E = z^{-1/2}\;\tn{ P_E : up=X & | : up=X^c \\ \psi & }\,. \]
 \end{tnmath}
 \end{definition}
 
@@ -63,10 +58,7 @@ These are the disjoint-region estimates of
 \end{theorem}
 \begin{proof}
 \leanok
-Decompose the configurations on $X^c$ into those on $B$ and those on
-$(X\cup B)^c$. Reindexing the complementary basis preserves the marginal on $X$
-and commutes with the selected projection. Thus the same global vector is the
-three-factor selected vector in these coordinates. Taking the partial traces
-over $X$ and $(X\cup B)^c$ gives precisely the actual regional marginal on $B$.
-Apply the three-factor positive-semidefinite and entropy inequalities.
+Split $X^c$ into $B$ and $(X\cup B)^c$. In these coordinates $\psi_E$ is the three-factor selected vector, and
+tracing out $X$ and $(X\cup B)^c$ gives $\rho_{\psi_E,B}$. Apply the three-factor positive-semidefinite and
+entropy inequalities.
 \end{proof}

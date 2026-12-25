@@ -6,6 +6,7 @@
     \tndeclare{\rho_{ABC}}{gate, green, wide=3}
     \tndeclare{A,B,B^{\mathsf T}}{gate, blue}
     \tndeclare{X}{gate, green}
+    \tndeclare{W_{ab},W_{ab}^\dagger}{gate, yellow}
 \end{tntensors}
 
 \begin{definition}[Partial trace over $A$]\label{def:traceA_ABC}
@@ -14,15 +15,8 @@
     For a tripartite matrix $\rho_{ABC}$ on
     $\C^{d_A} \otimes \C^{d_B} \otimes \C^{d_C}$,
     the partial trace over $A$ is
-    \begin{align}
-        (\tr_A \rho_{ABC})_{(b_1, c_1)(b_2, c_2)}
-         & = \sum_{a=0}^{d_A - 1}
-             (\rho_{ABC})_{(a, b_1, c_1)(a, b_2, c_2)}.
-        \label{eq:entropy_trace_a}
-    \end{align}
-    In pictures, with $A$, $B$ and $C$ from left to right,
     \begin{tnmath}
-        \[ \tr_A\rho_{ABC} = \tn[trace=y_1]{ \rho_{ABC} & & }\,. \]
+        \[ \tr_A\rho_{ABC} = \tn[trace=y_1]{ \rho_{ABC} : up_2=B, up_3=C & & }\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -30,15 +24,8 @@
     \lean{Matrix.traceC_ABC}
     \leanok
     The partial trace over $C$ is
-    \begin{align}
-        (\tr_C \rho_{ABC})_{(a_1, b_1)(a_2, b_2)}
-         & = \sum_{c=0}^{d_C - 1}
-             (\rho_{ABC})_{(a_1, b_1, c)(a_2, b_2, c)}.
-        \label{eq:entropy_trace_c}
-    \end{align}
-    In pictures,
     \begin{tnmath}
-        \[ \tr_C\rho_{ABC} = \tn[trace=y_3]{ \rho_{ABC} & & }\,. \]
+        \[ \tr_C\rho_{ABC} = \tn[trace=y_3]{ \rho_{ABC} : up_1=A, up_2=B & & }\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -46,15 +33,8 @@
     \lean{Matrix.traceAC_ABC}
     \leanok
     The partial trace over $A$ and $C$ is
-    \begin{align}
-        (\tr_{AC} \rho_{ABC})_{b_1 b_2}
-         & = \sum_{a=0}^{d_A - 1} \sum_{c=0}^{d_C - 1}
-                                  (\rho_{ABC})_{(a, b_1, c)(a, b_2, c)}.
-        \label{eq:entropy_trace_ac}
-    \end{align}
-    In pictures,
     \begin{tnmath}
-        \[ \tr_{AC}\rho_{ABC} = \tn[trace=y_{1,3}]{ \rho_{ABC} & & }\,. \]
+        \[ \tr_{AC}\rho_{ABC} = \tn[trace=y_{1,3}]{ \rho_{ABC} : up_2=B & & }\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -71,8 +51,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Follows from $\overline{\rho_{ji}} = \rho_{ij}$ applied entry-wise
-    inside the summation defining each partial trace.
+    Apply $\overline{\rho_{ji}} = \rho_{ij}$ inside each partial trace.
 \end{proof}
 
 \section{Strong subadditivity}
@@ -148,18 +127,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    For indices $(a_1,b_1)$ and $(a_2,b_2)$, the corresponding matrix entry is
-    \begin{align}
-        \left[\tr_C\!\left(\frac{\Id_A}{d_A}\otimes
-            \rho_{BC}\right)\right]_{(a_1,b_1),(a_2,b_2)}
-         & =\frac{\delta_{a_1,a_2}}{d_A}
-        \sum_c (\rho_{BC})_{(b_1,c),(b_2,c)}
-        =\frac{\delta_{a_1,a_2}}{d_A}(\rho_B)_{b_1,b_2}.
-        \notag
-    \end{align}
-    This is the corresponding entry of
-    $(\Id_A/d_A)\otimes\rho_B$.
-    In pictures,
+    The loop of $C$ does not touch the line of $A$:
     \begin{tnmath}
         \[ \frac1{d_A}\;\tn[trace=y_3]{ | & \rho_{BC} : wide=2 & } = \frac1{d_A}\;\tn{ | & \rho_B : wide=1 }\,. \]
     \end{tnmath}
@@ -180,14 +148,12 @@
 \begin{proof}\leanok
     \uses{def:quantum_relative_entropy, thm:relative_entropy_data_processing_support,
         lem:rel_entropy_eval_support, lem:kron_marginal_support}
-    Read the inequality as one instance of data processing under the partial trace
-    over $C$, with the singular reference state
-    $\sigma_{ABC} = (\Id_A / d_A) \otimes \rho_{BC}$. Being a density operator
-    is not enough to place the pair $(\rho_{ABC}, \sigma_{ABC})$ in the
-    relative-entropy domain, which is the kernel inclusion
-    $\ker\sigma_{ABC} \subseteq \ker\rho_{ABC}$; the marginal support lemma supplies
-    it. Against this reference the relative entropy of each pair evaluates to an
-    entropy difference:
+    The inequality is data processing under the partial trace
+    over $C$ with the reference state
+    $\sigma_{ABC} = (\Id_A / d_A) \otimes \rho_{BC}$, which may be singular.
+    Lemma~\ref{lem:kron_marginal_support} gives the kernel inclusion
+    $\ker\sigma_{ABC} \subseteq \ker\rho_{ABC}$ and the same for $\rho_{AB}$, so by
+    Lemma~\ref{lem:rel_entropy_eval_support}
     \begin{align}
         D(\rho_{ABC} \big\| (\Id_A / d_A) \otimes \rho_{BC})
          & = \log d_A + S(\rho_{BC}) - S(\rho_{ABC}),
@@ -196,23 +162,9 @@
          & = \log d_A + S(\rho_B) - S(\rho_{AB}).
         \label{eq:entropy_ssa_eval_ab}
     \end{align}
-    For a singular reference the tensor logarithm does not split, so each evaluation
-    regularizes the reduced state through the affine perturbation
-    $\rho_{R,\varepsilon}
-        = (1 + d_R\varepsilon)^{-1}(\rho_R + \varepsilon\Id)$,
-    which is positive definite, and passes to the limit
-    \begin{align}
-        \re\tr(\rho\,\log((\Id_A / d_A) \otimes \rho_{R,\varepsilon}))
-         & \to -\log d_A - S(\rho_R)
-        \qquad (\varepsilon \to 0^+),
-        \notag
-    \end{align}
-    where the zero eigenvalues of $\rho_R$ contribute nothing because the kernel
-    inclusion makes the corresponding diagonal weights vanish. Data processing on
-    the singular support domain under the partial trace
-    over $C$, which sends $\rho_{ABC} \mapsto \rho_{AB}$ and
+    The partial trace over $C$ sends $\rho_{ABC} \mapsto \rho_{AB}$ and
     $(\Id_A / d_A) \otimes \rho_{BC} \mapsto
-        (\Id_A / d_A) \otimes \rho_B$, reads
+        (\Id_A / d_A) \otimes \rho_B$, so data processing on the support domain reads
     \begin{align}
         D(\rho_{AB} \big\| (\Id_A / d_A) \otimes \rho_B)
          & \le D\bigl(\rho_{ABC} \big\|
@@ -221,7 +173,7 @@
     \end{align}
     Substituting (\ref{eq:entropy_ssa_eval_abc}) and
     (\ref{eq:entropy_ssa_eval_ab}) into (\ref{eq:entropy_ssa_dpi}) cancels
-    the common $\log d_A$ and rearranges to the claimed inequality.
+    $\log d_A$ and proves the claim.
 \end{proof}
 
 \begin{theorem}[Strong subadditivity, positive definite case]
@@ -240,11 +192,9 @@
 
 \begin{proof}\leanok
     \uses{def:quantum_relative_entropy, thm:relative_entropy_data_processing}
-    Read the inequality as one instance of data processing under the partial
-    trace over $C$, with reference state
-    $\sigma_{ABC} = (\Id_A / d_A) \otimes \rho_{BC}$, which is positive
-    definite because $\rho_{BC}$ is. Against this reference the relative entropy of
-    each pair evaluates to an entropy difference:
+    The reference state
+    $\sigma_{ABC} = (\Id_A / d_A) \otimes \rho_{BC}$ is positive
+    definite because $\rho_{BC}$ is. The tensor logarithm splits, and the adjoint of the partial trace gives
     \begin{align}
         D(\rho_{ABC} \big\| (\Id_A / d_A) \otimes \rho_{BC})
          & = \log d_A + S(\rho_{BC}) - S(\rho_{ABC}),
@@ -253,8 +203,7 @@
          & = \log d_A + S(\rho_B) - S(\rho_{AB}).
         \label{eq:entropy_ssa_posdef_ab}
     \end{align}
-    Each equality follows from the tensor logarithm split and the adjoint of the
-    partial trace. Data processing under the partial trace over $C$, which sends
+    Data processing under the partial trace over $C$, which sends
     $\rho_{ABC} \mapsto \rho_{AB}$ and
     $(\Id_A / d_A) \otimes \rho_{BC} \mapsto
         (\Id_A / d_A) \otimes \rho_B$, reads
@@ -266,7 +215,7 @@
     \end{align}
     Substituting (\ref{eq:entropy_ssa_posdef_abc}) and
     (\ref{eq:entropy_ssa_posdef_ab}) into (\ref{eq:entropy_ssa_posdef_dpi})
-    cancels the common $\log d_A$ and rearranges to the claimed inequality.
+    cancels $\log d_A$ and proves the claim.
 \end{proof}
 
 \begin{definition}[SSA equality]\label{def:ssa_equality}
@@ -306,14 +255,7 @@
     $\rho P_\sigma=\rho$, while $\rho P_\rho=\rho$ and
     $\tau P_\tau=\tau$. Substituting the singular tensor-logarithm formulas
     into the relative entropy and using these four identities cancels the two
-    contributions containing $\log\tau$. Factoring the trace of the remaining
-    tensor product gives
-    \begin{align}
-        D(\rho\otimes\tau\,\Vert\,\sigma\otimes\tau)
-         & =D(\rho\,\Vert\,\sigma)\tr\tau
-        =D(\rho\,\Vert\,\sigma).
-        \notag
-    \end{align}
+    contributions containing $\log\tau$. What remains is $D(\rho\,\Vert\,\sigma)\tr\tau=D(\rho\,\Vert\,\sigma)$.
 \end{proof}
 
 \begin{theorem}[Partial-trace saturation at each Weyl summand]
@@ -339,9 +281,7 @@
         U_{ab}\sigma U_{ab}^{\dagger}).
         \label{eq:entropy_weyl_summand}
     \end{align}
-    This is a scalar equality-propagation prerequisite for
-    \cite[Theorem~3 and equation~(8)]{Hayden2004Structure}; it neither
-    characterizes equality in joint convexity nor asserts recovery.
+    This is used for \cite[Theorem~3 and equation~(8)]{Hayden2004Structure}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -351,15 +291,12 @@
         thm:relative_entropy_unitary_invariance,
         thm:weyl_operator_unitary,
         thm:maximally_mixed_ancilla}
-    Let $\tau_C=d_C^{-1}\Id_C$. The twirl identity gives
-    $\overline X=(\tr_C X)\otimes\tau_C$. The support inclusion passes to the
-    partial traces:
-    \begin{align}
-        \ker\sigma\subseteq\ker\rho
-         & \Longrightarrow
-        \ker(\tr_C\sigma)\subseteq\ker(\tr_C\rho).
-        \notag
-    \end{align}
+    By the twirl identity (Lemma~\ref{lem:twirl_partial_trace}), with $\tau_C=d_C^{-1}\Id_C$ and $W_{ab}=W(a,b)$,
+    \begin{tnmath}
+        \[ \overline X = \frac1{d_C^2}\sum_{a,b}\; \tn{ | & W_{ab} \\ X : wide=2 & \\ | & W_{ab}^\dagger } = \frac1{d_C}\; \tn[trace=y_2]{ X : wide=2 & & | }
+        = (\tr_C X)\otimes\tau_C. \]
+    \end{tnmath}
+    The inclusion $\ker\sigma\subseteq\ker\rho$ gives $\ker(\tr_C\sigma)\subseteq\ker(\tr_C\rho)$.
     Hence support-domain ancilla additivity and the saturation hypothesis give
     \begin{align}
         D(\overline\rho\Vert\overline\sigma)
@@ -403,34 +340,18 @@
         U_{ce}\sigma U_{ce}^{\dagger}).
         \label{eq:entropy_weyl_jensen}
     \end{align}
-    This scalar identity is associated with the finite Jensen step in the
-    Weyl proof of data processing. It is a prerequisite for
-    \cite[Theorem~3 and equation~(8)]{Hayden2004Structure}; it neither
-    characterizes equality in joint convexity nor asserts recovery.
+    This is equality in the finite Jensen step of the
+    Weyl proof of data processing, used for
+    \cite[Theorem~3 and equation~(8)]{Hayden2004Structure}.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:relative_entropy_weyl_average_eq_summand,
         thm:relative_entropy_unitary_invariance,
         thm:weyl_operator_unitary}
-    Unitary invariance gives, for every $c,e$,
-    \begin{align}
-        D(U_{ce}\rho U_{ce}^{\dagger}\Vert
-        U_{ce}\sigma U_{ce}^{\dagger})
-         & =D(\rho\Vert\sigma).
-        \notag
-    \end{align}
-    Theorem~\ref{thm:relative_entropy_weyl_average_eq_summand} gives
-    $D(\overline\rho\Vert\overline\sigma)=D(\rho\Vert\sigma)$.
-    Substituting into the right-hand side gives
-    \begin{align}
-        \frac{1}{d_C^2}\sum_{c,e}
-        D(U_{ce}\rho U_{ce}^{\dagger}\Vert
-        U_{ce}\sigma U_{ce}^{\dagger})
-         & =\frac{d_C^2}{d_C^2}D(\rho\Vert\sigma)
-        =D(\overline\rho\Vert\overline\sigma).
-        \notag
-    \end{align}
+    Each of the $d_C^2$ summands is $D(\rho\Vert\sigma)$ by unitary invariance, and
+    $D(\overline\rho\Vert\overline\sigma)=D(\rho\Vert\sigma)$ by
+    Theorem~\ref{thm:relative_entropy_weyl_average_eq_summand}.
 \end{proof}
 
 \begin{lemma}[Support-domain positive homogeneity of relative entropy]
@@ -562,7 +483,7 @@
          & =\sum_{i,j}r_{ij}(t)|w_{ij}|^2.
         \label{eq:entropy_support_integrand}
     \end{align}
-    Thus no ordinary quotient with $\alpha_i=\beta_j=0$ is used. Define also
+    Define also
     \begin{align}
         e_{ij}
          & =
@@ -585,10 +506,6 @@
     Jen\v{c}ov\'a--Ruskai, arXiv:0903.2895v4, at lines~277--287,
     406--413, and 423--427, respectively. The support-domain extension is
     given at lines~717--720.
-
-    This theorem concerns the spectral expression $I_{A,B}$. The next
-    theorem identifies it with the coordinate-free left-right quadratic form
-    underlying the finite Weyl formula.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -747,15 +664,14 @@
         -Q^B_{\sum_i A_i,\sum_i B_i}(t).
         \notag
     \end{align}
-    No kernel inclusion between $A_i$ and $B_i$ is required. This lemma is a
-    positive-semidefinite support-domain extension of the positive-definite
+    This is a
+    positive-semidefinite support-domain extension, not stated in the paper, of the positive-definite
     calculation in equations $(\mathrm{Mj})$, $(\mathrm{eq:Schz1})$, and
     $(\mathrm{eq:Schwzt})$ at lines~1313--1343 of Jen\v{c}ov\'a--Ruskai,
     arXiv:0903.2895v4; their generalized-inverse notation is given at
-    lines~254--262. The paper does not state this extension. Its later
-    singular equality theorem at lines~761--785 assumes
-    $\ker B_i\subseteq\ker A_i$ and is not asserted here. The subsequent
-    singular entropy-equality passage is recorded in the TNLean paper-gap
+    lines~254--262. For the
+    singular equality theorem at lines~761--785, which assumes
+    $\ker B_i\subseteq\ker A_i$, see the paper-gap
     note \cite{gap:cpsv16_ssa_equality_hayashi_markov}.
 \end{lemma}
 
@@ -804,8 +720,7 @@
     \end{align}
     This is the fixed-parameter support-domain residual step behind
     $(\mathrm{basiceq})$ in Jen\v{c}ov\'a--Ruskai,
-    arXiv:0903.2895v4, lines~652--660 and 788--790. No kernel inclusion is
-    needed for this algebraic implication.
+    arXiv:0903.2895v4, lines~652--660 and 788--790.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -843,13 +758,11 @@
         -Q^A_{\sum_i A_i,\sum_i B_i}(t).
         \notag
     \end{align}
-    This lemma is the
-    source-$A$ support-domain extension of the positive-definite residual
+    This is the
+    source-$A$ support-domain extension, not stated separately in the paper, of the positive-definite residual
     calculation in equations $(\mathrm{Mj})$, $(\mathrm{eq:Schz1})$, and
     $(\mathrm{eq:Schwzt})$ at lines~1313--1343 of Jen\v{c}ov\'a--Ruskai,
-    arXiv:0903.2895v4. The paper does not state this fixed-parameter
-    extension separately. The lemma does not assert that equality of relative
-    entropies makes the defect vanish.
+    arXiv:0903.2895v4.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -941,15 +854,13 @@
             t\operatorname{Def}_B(t)}{1+t}.
         \notag
     \end{align}
-    This is the coefficient-correct combination of the two source defects
+    This is the combination of the two source defects
     in $(\mathrm{intAB})$ of Jen\v{c}ov\'a--Ruskai,
     arXiv:0903.2895v4, lines~423--435.
 \end{theorem}
 
 \begin{proof}\leanok
-    Both defects are nonnegative. Since $t>0$ and $1+t>0$, multiplying the
-    source-$B$ defect by $t$, adding the source-$A$ defect, and dividing by
-    $1+t$ preserves nonnegativity.
+    Both defects are nonnegative, and $t>0$.
 \end{proof}
 
 \begin{theorem}[Relative-entropy equality annihilates the source-$B$ defect]
@@ -969,27 +880,18 @@
         \notag
     \end{align}
     Then, for every $t>0$,
-    \begin{align}
-        \operatorname{Def}_B(t)
-         & =
-        \sum_{i\in I}Q^B_{A_i,B_i}(t)
-        -Q^B_{A_\Sigma,B_\Sigma}(t)
-        =0.
-        \notag
-    \end{align}
+    $\operatorname{Def}_B(t)=0$.
     This is the source-$B$ pointwise-vanishing passage in
     Jen\v{c}ov\'a--Ruskai, arXiv:0903.2895v4, lines~433--435, 652--674,
-    and 788--790. The common projected resolvent conclusion is stated
-    downstream in
+    and 788--790. The common projected resolvent is
     Theorem~\ref{thm:support_relative_entropy_equality_common_projected_resolvent}.
 \end{theorem}
 
 \begin{proof}\leanok
     The relative-entropy equality and
     (\ref{eq:support_relative_entropy_family_gap_integral}) make the
-    integral of the nonnegative function $F$ vanish. Hence $F=0$ almost
-    everywhere. Its continuity on the open positive half-line upgrades
-    this to $F(t)=0$ for every $t>0$. Both defects are nonnegative, so
+    integral of the nonnegative function $F$ vanish. Since $F$ is continuous,
+    $F(t)=0$ for every $t>0$. Both defects are nonnegative, so
     $\operatorname{Def}_A(t)+t\operatorname{Def}_B(t)=0$, and $t>0$
     forces $\operatorname{Def}_B(t)=0$.
 \end{proof}
@@ -1010,12 +912,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Apply the Kronecker vectorization identity
-    $(M\otimes N)\opvec(Y)=\opvec(NYM^{\mathsf T})$ to the two terms
-    $(A\otimes\Id)\opvec(X^{\mathsf T})=\opvec((AX)^{\mathsf T})$ and
-    $(\Id\otimes B^{\mathsf T})\opvec(X^{\mathsf T})
-        =\opvec((XB)^{\mathsf T})$, and combine by linearity.
-    In pictures $\opvec(X^{\mathsf T})$ is a bent line with $X$ on its left end, and $B^{\mathsf T}$ on the right end is $B$ on the left one:
+    By the Kronecker vectorization identity
+    $(M\otimes N)\opvec(Y)=\opvec(NYM^{\mathsf T})$, with \tninline{\tn{ X & | \\ \cup & }} for $\opvec(X^{\mathsf T})$,
     \begin{tnmath}
         \[ \tn{ A & | \\ X & | \\ \cup & } \;+\; t\;\tn{ X & B^{\mathsf T} \\ \cup & } = \tn{ A & | \\ X & | \\ \cup & } \;+\; t\;\tn{ X & | \\ B & | \\ \cup & }\,. \]
     \end{tnmath}

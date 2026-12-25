@@ -6,12 +6,7 @@
 
 \section{Trivial-factor corollaries}
 
-The partial traces and von~Neumann entropy are introduced in
-Chapter~\ref{ch:entropy}. This supplement collects elementary
-trace-preservation identities and the dimension-1 entropy bound that
-follow directly from those definitions. They are listed as separate
-results because each proof requires only unfolding definitions and
-re-indexing finite sums.
+The partial traces and the von~Neumann entropy are those of Chapter~\ref{ch:entropy}.
 
 \begin{tntensors}
     \tndeclare{\rho_{ABC}}{gate, green, wide=3}
@@ -34,16 +29,7 @@ re-indexing finite sums.
 
 %% Stated for completeness; the AC variant is the one consumed downstream.
 \begin{proof}\leanok
-    Unfolding the definitions,
-    \begin{align}
-        \tr(\tr_A(\rho_{ABC}))
-        &= \sum_{b,c}\sum_a
-        (\rho_{ABC})_{(a,b,c)(a,b,c)}
-        = \tr(\rho_{ABC}).
-        \notag
-    \end{align}
-    In pictures, with $A$, $B$ and $C$ from left to right, closing the line of $A$ first and
-    then those of $B$ and $C$ closes all three lines:
+    The order in which the lines are closed does not matter:
     \begin{tnmath}
         \[ \tr\Biggl( \tn[trace=y_1]{ \rho_{ABC} & & } \Biggr) = \tn[trace=y]{ \rho_{ABC} & & }\,. \]
     \end{tnmath}
@@ -61,15 +47,6 @@ re-indexing finite sums.
 
 %% Stated for completeness; the AC variant is the one consumed downstream.
 \begin{proof}\leanok
-    Unfolding the definitions,
-    \begin{align}
-        \tr(\tr_C(\rho_{ABC}))
-        &= \sum_{a,b}\sum_c
-        (\rho_{ABC})_{(a,b,c)(a,b,c)}
-        = \tr(\rho_{ABC}).
-        \notag
-    \end{align}
-    In pictures,
     \begin{tnmath}
         \[ \tr\Biggl( \tn[trace=y_3]{ \rho_{ABC} & & } \Biggr) = \tn[trace=y]{ \rho_{ABC} & & }\,. \]
     \end{tnmath}
@@ -88,15 +65,6 @@ re-indexing finite sums.
 %% This lemma is used in StrongSubadditivity.lean to derive
 %% subadditivity from SSA with trivial middle subsystem B.
 \begin{proof}\leanok
-    Unfolding the definitions and interchanging the outer sums,
-    \begin{align}
-        \tr(\tr_{AC}(\rho_{ABC}))
-        &= \sum_b\sum_{a,c}
-        (\rho_{ABC})_{(a,b,c)(a,b,c)}
-        = \tr(\rho_{ABC}).
-        \notag
-    \end{align}
-    In pictures,
     \begin{tnmath}
         \[ \tr\Biggl( \tn[trace=y_{1,3}]{ \rho_{ABC} & & } \Biggr) = \tn[trace=y]{ \rho_{ABC} & & }\,. \]
     \end{tnmath}
@@ -115,13 +83,6 @@ re-indexing finite sums.
 %% This lemma is used in StrongSubadditivity.lean (together with
 %% trace_eq_trace_traceAC_ABC) to derive subadditivity from SSA.
 \begin{proof}\leanok
-    The unique eigenvalue equals the trace, hence equals $1$, and
-    $-1\cdot\log 1=0$:
-    \begin{align}
-        \lambda_0 &= \tr(\rho)=1,
-        \notag\\
-        S(\rho) &= -\lambda_0\log\lambda_0
-        =-1\cdot\log 1=0.
-        \notag
-    \end{align}
+    The unique eigenvalue is the trace, $1$, and
+    $-1\cdot\log 1=0$.
 \end{proof}
