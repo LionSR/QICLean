@@ -178,14 +178,17 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
         QuantumCircuit.isBoundedProtocol_bellState_chain}
     \leanok
     \uses{def:port_bell_state, def:protocols_protocol}
-    For every $N\ge2$ and $B\ge1$, there is a $B$-bounded protocol of depth $1$, on both the ring
-    and the chain of $N$ sites, that prepares $\ketbra{\Phi_B}{\Phi_B}$ from the computational
-    product state $\ketbra{0\cdots 0}{0\cdots 0}$.
+    For every $N\ge2$, $B\ge1$ and $d\ge1$, there is a $\max(d,B)$-bounded protocol of depth $1$, on
+    both the ring and the chain of $N$ sites, that prepares $\ketbra{\Phi_B}{\Phi_B}$ from the
+    computational product state $\ketbra{0\cdots 0}{0\cdots 0}$ of $N$ $d$-level sites. For $d\le B$
+    the protocol is $B$-bounded.
 \end{lemma}
 \begin{proof}\leanok
-    Apply a single two-site unitary gate on the bond $\{0,1\}$ mapping $\ket{0,0}$ to
-    $\frac{1}{\sqrt{B}}\sum_{x=0}^{B-1}\ket{x,x}$, with the identity on all remaining sites. This
-    circuit has a single layer of depth $1$ and uniform local dimension $B$.
+    Apply one layer: on the bond $\{0,1\}$ the channel
+    $\rho\mapsto\Tr(\rho)\,\ketbra{\varphi}{\varphi}$ with
+    $\ket\varphi=\frac{1}{\sqrt{B}}\sum_{x=0}^{B-1}\ket{x,x}$, and on every remaining site the channel
+    $\rho\mapsto\Tr(\rho)\,\ketbra{0}{0}$. It has depth $1$, input dimension $d$ and output dimension
+    $B$ at every site, and it maps every state to $\ketbra{\Phi_B}{\Phi_B}$.
 \end{proof}
 
 \begin{theorem}[Depth lower bounds and compiler tightness]
