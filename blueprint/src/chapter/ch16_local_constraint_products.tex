@@ -1,0 +1,119 @@
+\section{Local products of constraint roots}
+\label{sec:local_constraint_products}
+
+% Source: 09-amplification.tex, lem:amplification-local-products, lines 42--72,
+% proof at lines 74--235, revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
+Let $\Lambda\subset\Z^2$ be finite, with its graph distance $d_\Lambda$, and
+let every site of $\Lambda$ carry the space $\C^q$. The balls $N_l(x)$ and the
+neighbourhoods $N_l(S)$ are those of
+Definitions~\ref{def:dynamics_graph_ball}
+and~\ref{def:dynamics_graph_neighborhood}, and $E_D$ is the region expectation
+of Definition~\ref{def:sites_region_expectation}. Consider finitely many
+positive contractions $k_i$, $i\in I$, that are almost localized near sites
+$a_i\in\Lambda$. Along a random word of labels the product of the roots
+$(1-k_i)^{1/2}$ is compared with a product of localized roots near a region.
+
+\begin{theorem}[Local constraint products]
+    \label{thm:local_constraint_products}
+    \lean{ManyBody.exists_domainLocalConstraintProducts}
+    \leanok
+    \uses{def:sites_plane_domain, def:dynamics_graph_neighborhood,
+        def:sites_region_expectation, def:sites_supported,
+        def:contraction_word, def:poisson_word_measure,
+        def:poisson_word_partition}
+    Let $C,\mu\geq0$, $c>0$ and $0<\alpha\leq1$. There are constants $A\geq0$
+    and $\gamma,v>0$, depending only on $C,\mu,c,\alpha$, with the following
+    property~\cite[Lemma~10.1]{OpenAI2026AreaLaw}.
+    Let $q\geq0$, let $\Lambda\subset\Z^2$ be finite, let $I$ be a finite set of
+    labels, and let $a_i\in\Lambda$ and operators $k_i$ on
+    $(\C^q)^{\otimes\Lambda}$ satisfy $0\leq k_i\leq1$ and
+    \begin{align}
+        \begin{aligned}
+            \lvert\{i\in I:a_i=x\}\rvert & \leq\mu,
+             &  & x\in\Lambda, \\
+            \lVert k_i-E_{N_l(a_i)}(k_i)\rVert & \leq C e^{-c\,l^\alpha},
+             &  & i\in I,\ l\in\N.
+        \end{aligned}
+        \label{eq:local_constraint_tails}
+    \end{align}
+    Let $S\subseteq\Lambda$, $r\in\N$ and $t\geq0$. For a word $w$ over $I$ let
+    $w_{\mathrm r}$ be the subword of the letters $i$ with $a_i\in N_r(S)$, in the same
+    order. Let $D_w$ be the product of the roots $(1-k_i)^{1/2}$ over the
+    letters of $w$, later letters on the left, let $D_{w_{\mathrm r}}$ be the same product
+    over $w_{\mathrm r}$, and let $L_w$ be the product over $w_{\mathrm r}$ of the roots
+    $(1-E_{N_r(a_i)}(k_i))^{1/2}$.
+    The word $w$ has the Poisson word law $\mu_{I,t}$, the law of the ordered
+    events of independent rate-one clocks up to time $t$.
+    \begin{enumerate}
+        \item The norm $\lVert D_{w_{\mathrm r}}-L_w\rVert$ is integrable, and
+              \begin{align}
+                  \int\lVert D_{w_{\mathrm r}}-L_w\rVert\,d\mu_{I,t}(w)
+                  \leq A\,t\,\lvert S\rvert\,(1+r)^2e^{-\gamma r^\alpha}.
+                  \label{eq:local_constraint_truncation}
+              \end{align}
+        \item For every word $w$, $\lVert L_w\rVert\leq1$ and $L_w$ is supported
+              on $N_{2r}(S)$.
+        \item Let $\Omega$ be a unit vector with $k_i\Omega=0$ for all $i$, let
+              $\mathcal K$ be a finite-dimensional space, and let $B$ be an
+              operator on $(\C^q)^{\otimes\Lambda}\otimes\mathcal K$ all of whose
+              blocks with respect to a basis of $\mathcal K$ are supported on
+              $S$. For every unit vector $\xi\in\mathcal K$ the norm below is
+              integrable, and
+              \begin{align}
+                  \int\bigl\lVert\bigl((D_w-D_{w_{\mathrm r}})\otimes1\bigr)
+                  B(\Omega\otimes\xi)\bigr\rVert\,d\mu_{I,t}(w)
+                  \leq A\,t\,\lvert S\rvert\,\lVert B\rVert\,
+                  e^{vt-\gamma r^\alpha}.
+                  \label{eq:local_constraint_omission}
+              \end{align}
+    \end{enumerate}
+    The manuscript assumes $S\neq\varnothing$ and $r\geq1$; neither is needed.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:root_channel, thm:sites_region_expectation, cor:sites_cfc_support,
+        lem:dynamics_graph_neighborhood, thm:poisson_word_partition,
+        lem:poisson_word_real_length,
+        thm:poisson_word_expected_omission_norm, def:qc_site_oscillation,
+        thm:al_spectator_support_indicator, thm:poisson_word_spatial_expectation,
+        thm:poisson_word_spatial_zero}
+    A ball of radius $l$ in $\Lambda$ has at most $2(l+1)^2$ sites, so at most
+    $2\mu\lvert S\rvert(1+r)^2$ labels have $a_i\in N_r(S)$.
+
+    \emph{Truncation.} By Theorem~\ref{thm:root_channel}
+    and~(\ref{eq:local_constraint_tails}), replacing $k_i$ by $E_{N_r(a_i)}(k_i)$
+    changes the root by at most $\sqrt C\,e^{-(c/2)r^\alpha}$ in norm. All roots
+    are contractions, so changing the factors one at a time gives
+    $\lVert D_{w_{\mathrm r}}-L_w\rVert\leq\lvert w_{\mathrm r}\rvert\sqrt C\,e^{-(c/2)r^\alpha}$. By
+    Theorem~\ref{thm:poisson_word_partition} the word $w_{\mathrm r}$ has the Poisson word
+    law over the retained labels, so its expected length is $t$ times their
+    number. This proves~(\ref{eq:local_constraint_truncation}) with the
+    prefactor $2\mu\sqrt C$. Each localized root is a contraction supported on
+    $N_r(a_i)\subseteq N_{2r}(S)$, which proves the second assertion.
+
+    \emph{Omission.} Put $G_i=(1-k_i)^{1/2}$, $K_i=k_i^{1/2}$ and
+    $\mathcal E_i(X)=(G_i\otimes1)X(G_i\otimes1)+(K_i\otimes1)X(K_i\otimes1)$,
+    and let $\mathcal E_w$ be the composition of these maps along $w$, later
+    letters applied last. Since $K_i\Omega=0$ and $G_i\Omega=\Omega$,
+    \begin{align}
+        \mathcal E_w(B)(\Omega\otimes\xi)=(D_w\otimes1)B(\Omega\otimes\xi),
+        \label{eq:local_constraint_channel_word}
+    \end{align}
+    so the integrand in~(\ref{eq:local_constraint_omission}) is at most
+    $\lVert\mathcal E_w(B)-\mathcal E_{w_{\mathrm r}}(B)\rVert$. The maps $\mathcal E_i$ are
+    contractions, and Theorem~\ref{thm:poisson_word_expected_omission_norm}
+    bounds the expectation of this norm by the time integral over $[0,t]$ of the
+    expected defects $\lVert\mathcal E_i(X)-X\rVert$ of the omitted labels $i$,
+    where $X$ is the image of $B$ under the retained word. By the tail bound,
+    such a defect is at most a constant times
+    $\sum_{l\geq0}e^{-(c/2)l^\alpha}\sum_{y\in N_l(a_i)}d_y(X)$, where $d_y$ is
+    the site oscillation of Definition~\ref{def:qc_site_oscillation}. The same bound
+    shows that one more letter increases the oscillations by at most a kernel
+    whose weighted rows are bounded in terms of $C,\mu,c,\alpha$. Initially
+    $d_y(B)\leq2\lVert B\rVert$ for $y\in S$ and $d_y(B)=0$ otherwise, so
+    Theorem~\ref{thm:poisson_word_spatial_expectation} bounds the expectation
+    of $d_y(X)$ by $2\lVert B\rVert e^{vt}$ times a stretched exponential in
+    $d_\Lambda(y,S)$. The omitted labels have $d_\Lambda(a_i,S)>r$. Summing over
+    them and over $y$, with the quadratic growth of the balls, leaves
+    $\lvert S\rvert e^{-\gamma r^\alpha}$ times a constant. Take for $A$ the
+    larger of the two prefactors and for $\gamma$ the smaller of the two rates.
+\end{proof}
