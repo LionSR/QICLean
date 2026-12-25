@@ -15,17 +15,12 @@
     Write $\mathcal C_k$ for the configurations of $k$ copies of the
     original sites, and $\widetilde{\mathcal C}_k$ for the configurations
     after adjoining a site $*$ with coordinate set $A$.
-    For any $b:A\to\C$, define the rectangular matrix $J_b$ by
-    \begin{align*}
-        J_b(x,y)=\left(\prod_{j=0}^{k-1}b(x_j(*))\right)
-        \mathbf 1_{\{x|_F=y\}}.
-    \end{align*}
-    With the site $*$ and the sites of $F$ of every copy from left to right,
+    For any $b:A\to\C$, the rectangular matrix $J_b$ from $\mathcal C_k$ to
+    $\widetilde{\mathcal C}_k$ inserts $b$ at the additional site of each of the $k$ copies:
     \begin{tnmath}
         \[ J_b = \tn{ b : up=* & | : up=F & b : up=* & | : up=F & \cdots & b : up=* & | : up=F }\,. \]
     \end{tnmath}
-    Thus insertion retains every original coordinate and places the
-    same vector at the additional site in every copy. This is the
+    This is the
     tensor insertion in \cite[Section~8, lines~283--308]{OpenAI2026AreaLaw}.
 \end{definition}
 
@@ -38,12 +33,11 @@
     \begin{align*}
         (J_bv)(x)=\left(\prod_{j=0}^{k-1}b(x_j(*))\right)v(x|_F).
     \end{align*}
-    This identity does not require $A$ to be finite.
+    The set $A$ may be infinite.
 \end{theorem}
 \begin{proof}
     \leanok
-    Expand the matrix-vector product. The indicator restricts the
-    finite sum to the single original configuration $x|_F$. For two copies,
+    The wires of $F$ run straight, so only $y=x|_F$ contributes. For two copies,
     \begin{tnmath}
         \[ J_bv = \tn[up={*,F,*,F}]{ b & | & b & | \\ & v : wide=3, up_2=none & & }\,. \]
     \end{tnmath}
@@ -62,21 +56,16 @@
         \widetilde U_{Q\cup\{*\}}(\sigma)J_b&=J_bU_Q(\sigma),\\
         \widetilde U_Q(\sigma)J_b&=J_bU_Q(\sigma).
     \end{align*}
-    Both identities hold for every $b$, including the zero vector,
-    and every $k$, including zero.
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{thm:added_site_tensor_insertion_action}
-    On the original coordinates the two actions agree. In the first
-    identity, the action on the new coordinates permutes the factors of
-    $\prod_j b(x_j(*))$, leaving the product unchanged. For two copies and
-    their exchange, with the wires of $*$ and $Q$ in every copy,
+    Permuting equal vectors $b$ changes nothing. For two copies and
+    their exchange,
     \begin{tnmath}
         \[ \widetilde U_{Q\cup\{*\}}(\sigma)J_b = \tn[up={*,Q,*,Q}]{ : perm={3,4,1,2} & & & \\ b & | & b & | } = \tn[up={*,Q,*,Q}]{ : perm={1,4,3,2} & & & \\ b & | & b & | } = J_bU_Q(\sigma)\,. \]
     \end{tnmath}
-    In the second identity the new coordinates are fixed, and the picture
-    on the right is also $\widetilde U_Q(\sigma)J_b$.
+    The last picture is also $\widetilde U_Q(\sigma)J_b$.
 \end{proof}
 
 \begin{theorem}[Group-algebra operators and insertion]
@@ -91,12 +80,10 @@
         \widetilde U_{Q\cup\{*\}}(a)J_b&=J_bU_Q(a),\\
         \widetilde U_Q(a)J_b&=J_bU_Q(a).
     \end{align*}
-    The same group-algebra element occurs on both sides.
 \end{theorem}
 \begin{proof}
     \leanok
-    Sum the corresponding permutation identities with coefficients
-    $a_\sigma$ and use bilinearity of matrix multiplication.
+    Sum the permutation identities with coefficients $a_\sigma$.
 \end{proof}
 
 \begin{theorem}[Label observables and insertion]
@@ -111,8 +98,6 @@
         \widetilde L_{Q\cup\{*\}}(f)J_b&=J_bL_Q(f),\\
         \widetilde L_Q(f)J_b&=J_bL_Q(f).
     \end{align*}
-    In particular, these identities retain any chosen original-system
-    label weights. The weights are not recomputed on the enlarged family.
 \end{theorem}
 \begin{proof}
     \leanok

@@ -1,10 +1,10 @@
 \section{Conditional entropy and its continuity}
 
-This section proves the continuity estimate for conditional entropy of
-Alicki and Fannes~\cite{AlickiFannes2004Continuity} in the sharp form of
+The continuity estimate for conditional entropy of
+Alicki and Fannes~\cite{AlickiFannes2004Continuity}, in the sharp form of
 Winter~\cite[Lemma~2]{Winter2016Tight}, as stated in Lemma~2.1 of the
-two-dimensional area-law preprint~\cite{OpenAI2026AreaLaw}. All finite
-mixtures are handled with unnormalized positive semidefinite summands, so
+two-dimensional area-law preprint~\cite{OpenAI2026AreaLaw}. Mixtures have
+unnormalized positive semidefinite summands, so
 zero weights and singular states need no separate treatment. Throughout,
 $\eta(x)=-x\log x$ with $\eta(0)=0$, and $S(A)=\sum_i\eta(\lambda_i)$ for a
 Hermitian matrix $A$ with eigenvalues $\lambda_i$.
@@ -147,8 +147,7 @@ Hermitian matrix $A$ with eigenvalues $\lambda_i$.
     applied to both decompositions of this matrix, together with
     $\lvert S(D|E)_P\rvert,\lvert S(D|E)_N\rvert\le\delta\log d_D$, give the
     first inequality in the form $2\delta\log d_D+\eta(\delta)-\eta(1+\delta)$,
-    which equals the stated one. The case $\delta=0$ is included, since no
-    division by $\delta$ occurs. For the second inequality,
+    which equals the stated one. For the second inequality,
     $\eta(\delta)-\eta(1+\delta)=\log(1+\delta)+\delta\log(1+1/\delta)
     \le4\sqrt\delta$ by $\log(1+x)\le2\sqrt x$, and $\delta\le\sqrt\delta$
     because $\delta\le1$.

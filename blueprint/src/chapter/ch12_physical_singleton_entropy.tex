@@ -14,17 +14,11 @@ from the other two coordinates.
   \lean{Matrix.physicalSingletonDensity}
   \leanok
   The density on physical factor $j$ is the partial trace of
-  $|\Omega\rangle\langle\Omega|$ in the coordinates $e_j$.
-  Equivalently, its entries are
-  \begin{align*}
-    \rho_j(a,b)=\sum_y
-      \Omega(e_j^{-1}(a,y))\,
-      \overline{\Omega(e_j^{-1}(b,y))},
-  \end{align*}
-  where $y$ ranges over the configurations of the other two factors.
-  In pictures, with the factors $0,1,2$ from left to right and time upwards,
+  $|\Omega\rangle\langle\Omega|$ in the coordinates $e_j$,
   \begin{tnmath}
-    \[ \rho_1 = \tn[trace=y_{1,3}]{ \Omega & & \\ \bar\Omega : down & & }\,. \]
+    \[ \rho_0 = \tn[trace=y_{2,3}]{ \Omega & & \\ \bar\Omega : down & & }\,, \qquad
+       \rho_1 = \tn[trace=y_{1,3}]{ \Omega & & \\ \bar\Omega : down & & }\,, \qquad
+       \rho_2 = \tn[trace=y_{1,2}]{ \Omega & & \\ \bar\Omega : down & & }\,. \]
   \end{tnmath}
 \end{definition}
 
@@ -68,13 +62,9 @@ from the other two coordinates.
 \end{theorem}
 \begin{proof}\leanok
   \uses{def:physical_singleton_density,thm:physical_singleton_density_positive,thm:finite_product_entropy_complement,thm:finite_product_entropy_subadditivity}
-  Identify the original three-factor vector with a function on the
-  three coordinate sets. For each $j$, the bijection $e_j$ agrees with
-  restriction to the singleton $\{j\}$ and its complement, after the
-  natural identification of their coordinate spaces. Partial trace
-  commutes with these identifications, and entropy is invariant under
-  reindexing. Thus $S(\rho_j)$ is the entropy of the actual singleton
-  region of the same pure state. Complementarity and subadditivity give
+  Regard $\Omega$ as a pure state on three sites. The bijection $e_j$ is
+  restriction to $\{j\}$ and its complement, and entropy is invariant under
+  reindexing, so $S(\rho_j)=S_\Omega(\{j\})$. Complementarity and subadditivity give
   \begin{align*}
     S(\rho_1)=S_\Omega(\{0,2\})
       \leq S_\Omega(\{0\})+S_\Omega(\{2\})

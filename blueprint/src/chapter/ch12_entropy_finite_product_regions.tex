@@ -2,12 +2,12 @@
 
 \begin{tntensors}
     \tndeclare{\Omega}{state, green, wide=2}
+    \tndeclare{f}{state, green, wide=2}
+    \tndeclare{g}{state, blue, wide=2}
 \end{tntensors}
 
-The following statements concern a unit vector on a finite product of local
-spaces, with regional entropies and mutual information as in
-Definition~\ref{def:finite_product_regional_entropy}. No geometry of the sites
-enters.
+Regional entropies and mutual information are those of
+Definition~\ref{def:finite_product_regional_entropy}.
 
 \begin{theorem}[Araki--Lieb inequality and the dimension bound]
     \label{thm:finite_product_araki_lieb}
@@ -140,20 +140,11 @@ enters.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:entropy_kronecker}
-    The complement of $R\sqcup T$ is $R^c\sqcup T^c$, so a configuration of it is a
-    pair $(y,y')$ with $y$ on $A\setminus R$ and $y'$ on $B\setminus T$, and
-    $(f\otimes g)(x\,x',y\,y')=f(x,y)\,g(x',y')$. Hence
-    \[
-        \rho^{f\otimes g}_{R\sqcup T}\bigl((x,x'),(z,z')\bigr)
-        =\sum_{y,y'}f(x,y)g(x',y')\overline{f(z,y)g(z',y')}
-        =\rho^f_R(x,z)\,\rho^g_T(x',z').
-    \]
-    A configuration of $A\sqcup B$ is a pair $(u,u')$ of configurations of $A$ and
-    of $B$, so
-    \[
-        \lVert f\otimes g\rVert^2=\sum_{u,u'}\lvert f(u)\rvert^2\lvert g(u')\rvert^2
-        =\lVert f\rVert^2\lVert g\rVert^2 .
-    \]
+    The complement of $R\sqcup T$ is $R^c\sqcup T^c$, and
+    \begin{tnmath}
+        \[ \rho^{f\otimes g}_{R\sqcup T} = \tn[trace=y_{2,4}]{ f : up_1=R & & g : up_1=T & \\ \bar f : down & & \bar g : down & } = \rho^f_R\otimes\rho^g_T. \]
+    \end{tnmath}
+    With $R$ and $T$ empty all lines are closed, and this is $\lVert f\otimes g\rVert^2=\lVert f\rVert^2\lVert g\rVert^2$.
     The entropy of a Kronecker product of density matrices is the sum of their
     entropies, which gives the entropy identity. The empty region of a unit vector
     has entropy zero, so with $T=\emptyset$
@@ -175,11 +166,10 @@ enters.
     replicas on a region $R$. For $R_0\subseteq R$ and $C_0$ disjoint from $R$, the
     first copies of $R_0$ and $C_0$ have no mutual information in
     $F_R(\Omega\otimes\Omega)$ \cite[Section~2]{OpenAI2026PolynomialPEPS}.
-    In pictures, with the second replica on the right and the region $R$ of both replicas in the middle,
+    The two lines of the first copy end at different factors:
     \begin{tnmath}
-        \[ F_R(\Omega\otimes\Omega) = \tn{ | & \times & & | \\ \Omega & & \Omega & }\,. \]
+        \[ F_R(\Omega\otimes\Omega) = \tn{ | : up=R^c_1 & \times : up={R_1,R_2} & & | : up=R^c_2 \\ \Omega & & \Omega & }\,. \]
     \end{tnmath}
-    The first copies of $R^c$ and of $R$ are now the two left lines, and they end at different factors.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:sites-regional-relabel, thm:finite_product_sum_sites}

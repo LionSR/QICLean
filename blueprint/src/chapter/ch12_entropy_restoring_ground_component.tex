@@ -6,14 +6,16 @@
     \tndeclare{T}{gate, yellow}
     \tndeclare{Q}{gate, blue, wide=2}
     \tndeclare{\rho_{XY}}{gate, green, wide=2}
+    \tndeclare{\lvert x\rangle,\lvert s\rangle}{state, green}
+    \tndeclare{\langle e\rvert,\langle0_s\rvert,\langle0_X\rvert}{state, green, down}
 \end{tntensors}
 
 Keep the spaces, full coordinate bases, and enlarged coordinate order
 $(((s,e),(x,y)),z)$ of Section~\ref{sec:restoring_vectors}.
 The ground-component estimate in the restoration construction of
 \emph{A two-dimensional area law from a global spectral gap}, in the section
-``Amplifying the collar estimate,'' is proved for the actual physical vector
-and its reduced density.
+``Amplifying the collar estimate,'' is proved here for the physical vector
+    and its reduced density.
 
 \begin{definition}[Reduced density and physical ground component]
     \label{def:restoring_ground_component}
@@ -21,20 +23,10 @@ and its reduced density.
         Entropy.restoringGroundComponent}
     \leanok
     \uses{def:restoring_vectors, def:restoring_operators}
-    For a physical vector $\Omega\in X\otimes Y\otimes Z$, put
-    \begin{align}
-        \rho_{XY}&=\operatorname{tr}_Z|\Omega\rangle\langle\Omega|,
-        &P_\Omega&=I_s\otimes I_e\otimes|\Omega\rangle\langle\Omega|,
-        \label{eq:restoring_ground_definition}\\
-        g&=P_\Omega R_0\phi,
-        &\phi&=\mathcal R_X\Omega.
-    \end{align}
-    The physical and ancillary factors are reassociated in the stated
-    coordinate order. Write
-    $M_X=\operatorname{tr}_Y((I_X\otimes T)\rho_{XY}Q)$.
-    In pictures, with $X$, $Y$ and $Z$ from left to right,
+    For a physical vector $\Omega\in X\otimes Y\otimes Z$, let $\phi=\mathcal R_X\Omega$, $g=P_\Omega R_0\phi$ and
     \begin{tnmath}
-        \[ \rho_{XY} = \tn[trace=y_3]{ \Omega & & \\ \bar\Omega : down & & }\,, \qquad\qquad M_X = \tn[trace=y_2]{ | & T \\ \rho_{XY} & \\ Q & }\,. \]
+        \[ \rho_{XY} = \tn[trace=y_3]{ \Omega & & \\ \bar\Omega : down & & }\,, \qquad M_X = \tn[trace=y_2]{ | & T \\ \rho_{XY} & \\ Q & }\,, \qquad
+           P_\Omega = \tn[up={s,e,X,Y,Z}]{ | & | & \Omega & & \\ | & | & \bar\Omega : down & & }\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -63,8 +55,7 @@ and its reduced density.
     $(|\Omega\rangle\langle\Omega|)^2
       =\|\Omega\|^2|\Omega\rangle\langle\Omega|$
     proves idempotence when $\|\Omega\|=1$; self-adjointness is immediate.
-    Expanding matrix multiplication gives
-    (\ref{eq:restoring_ground_contraction}).
+    Expand the product with $v$ for (\ref{eq:restoring_ground_contraction}).
 \end{proof}
 
 \begin{theorem}[Unit blanks and restoring entries]
@@ -77,7 +68,7 @@ and its reduced density.
     Write $b=0_s$, $c=0_X$, and
     $w_s=\mathbf1_{s\in E}(\sqrt{p_s})^{-1}$.
     A unit blank satisfies $\sum_u\overline{b_u}b_u=1$.
-    The restoring operator with its ancillary spectator has entries
+    The restoring operator with its ancillary spectator $e$ has entries
     \begin{align}
         (R_0)_{(s,e),a;(s',e'),(x,y)}
           &=w_s\overline{b_{s'}}\overline{c_x}
@@ -85,11 +76,9 @@ and its reduced density.
         \label{eq:restoring_ground_entries}
     \end{align}
     If $\|b\|=\|c\|=1$, then
-    \begin{align}
-        (R_0\phi)_{seaz}
-          &=w_s\sum_{j,k}Q_{a,(s,k)}T_{kj}\Omega_{ejz}.
-        \label{eq:restoring_copied_entries}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} R_0\phi = \sum_{x\in E}p_x^{-1/2}\;\tn[up={s,e,X,Y,Z}]{ \lvert x\rangle & | & Q & & | \\ & | & \lvert x\rangle & T & | \\ & \Omega : wide=4, up_2=none & & & }\,. \label{eq:restoring_copied_entries} \end{equation}
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     Substitute the basis columns into the definition of $R_0$.
@@ -104,13 +93,10 @@ and its reduced density.
     \leanok
     \uses{def:restoring_ground_component}
     For arbitrary $Q,T,\Omega$,
-    \begin{align}
-        (M_X)_{es}
-          &=\sum_{a,z,j,k}\overline{\Omega_{az}}
-              Q_{a,(s,k)}T_{kj}\Omega_{ejz}.
-        \label{eq:restoring_marginal_coefficients}
-    \end{align}
-    With unit $s$ and $X$ blanks, the actual ground component satisfies
+    \begin{tnmath}
+        \begin{equation} (M_X)_{es} = \tn{ \bar\Omega : down & & \\ Q & & | \\ \lvert s\rangle & T & | \\ \langle e\rvert & | & | \\ \Omega & & }\,. \label{eq:restoring_marginal_coefficients} \end{equation}
+    \end{tnmath}
+    With unit $s$ and $X$ blanks, the ground component satisfies
     \begin{align}
         g_{seaz}&=w_s(M_X)_{es}\Omega_{az}.
         \label{eq:restoring_ground_coefficients}
@@ -119,11 +105,14 @@ and its reduced density.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:restoring_ground_normalization, thm:restoring_blank_coordinates}
-    Expand $\rho_{XY}=\operatorname{tr}_Z|\Omega\rangle\langle\Omega|$
-    in the definition of $M_X$ and reorder its finite sums to obtain
+    In $M_X$ the loop $Y$ joins $\Omega$ through $T$ and $Q$ to $\bar\Omega$, and the line $Z$ joins them directly, which is
     (\ref{eq:restoring_marginal_coefficients}). Substitute
     (\ref{eq:restoring_copied_entries}) into
-    (\ref{eq:restoring_ground_contraction}).
+    (\ref{eq:restoring_ground_contraction}),
+    \begin{tnmath}
+        \[ P_\Omega R_0\phi = \sum_{x\in E}p_x^{-1/2}\;\tn[up={s,e,X,Y,Z}]{ | & | & \Omega & & \\ | & | & \bar\Omega : down & & \\ \lvert x\rangle & | & Q & & | \\ & | & \lvert x\rangle & T & | \\ & \Omega : wide=4, up_2=none & & & }\,; \]
+    \end{tnmath}
+    below the upper $\Omega$ stands $(M_X)_{es}$ at $s=x$.
 \end{proof}
 
 \begin{theorem}[Squared ground norm and the initial vector]
@@ -171,13 +160,12 @@ and its reduced density.
         \label{eq:restoring_ground_bound}
     \end{align}
     and consequently $\|P_\Omega R_0\phi\|\le1$.
-    The marginal may be singular, and no commutation between $Q$ and
-    $I_X\otimes T$ is assumed.
+    The marginal may be singular.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:restoring_ground_norm_identity, thm:restoring_ground_normalization,
         thm:restoring_marginal_order, thm:restoring_coefficient_bound}
-    The actual reduced matrix satisfies $0\le M_X\le\rho_X$.
+    By Theorem~\ref{thm:restoring_marginal_order}, $0\le M_X\le\rho_X$.
     Apply the selected coefficient trace bound to
     (\ref{eq:restoring_ground_norm_identity}). Finally,
     $\rho_X-M_X\ge0$ and $\tr\rho_X=\tr\rho_{XY}=1$ give

@@ -89,18 +89,15 @@
     \uses{def:sites-replica-swap, def:finite_product_regional_entropy}
     Let $\Omega$ be a unit vector on the sites $V$ with alphabet $\alpha$, let
     $R_0\subseteq D$ and $C_0$ disjoint from $D$, and let $U$ be a unitary on the two
-    replicas supported on a region disjoint from the first copies of $R_0$ and $C_0$.
+    replicas supported on a region disjoint from the first copies of $R_0$ and $C_0$,
+    \begin{tnmath}
+        \[ U(\Omega\otimes\Omega) = \tn{ | : up=C_0 & | : up=R_0 & U : wide=2 & \\ \Omega : wide=3 & & & \Omega }\,. \]
+    \end{tnmath}
     If $\lVert U(\Omega\otimes\Omega)-F_D(\Omega\otimes\Omega)\rVert\le\delta$, then
     \begin{align}
         I_\Omega(R_0:C_0)\le8\sqrt\delta\log\bigl(e\lvert\alpha\rvert^{\lvert R_0\rvert}\bigr)
     \end{align}
     \cite[Lemma~3.3]{OpenAI2026PolynomialPEPS}.
-    In pictures, with the first copies of $C_0$ and $R_0$ on the two left lines, that of the
-    other sites on the third and the second replica on the fourth, $U$ does not touch the two
-    cores:
-    \begin{tnmath}
-        \[ U(\Omega\otimes\Omega) = \tn{ | & | & U : wide=2 & \\ \Omega : wide=3 & & & \Omega }\,. \]
-    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:finite_product_information_perturbation,

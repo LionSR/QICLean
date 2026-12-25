@@ -1,13 +1,11 @@
 \begin{tntensors}
     \tndeclare{\Omega^{\otimes k}}{state, green}
     \tndeclare{\Pi_\lambda}{gate, yellow}
-    \tndeclare{R_d(\sigma)}{gate, blue}
+    \tndeclare{R_d(\sigma),R_A(\sigma)}{gate, blue}
 \end{tntensors}
-In the pictures of this section $d>0$, time runs upwards, and the lines are the $k$ copies of
-the physical system and of the two auxiliary systems $C$ and $R$. With a bent line for
-$\sum_x|x,x\rangle$, the initial vector is
+For $d>0$, with $U_k=d^{-k/2}\,\tninline{\tn{ \cup & }}$,
 \begin{tnmath}
-    \[ v_{k,\lambda} = d^{-k/2}\;\tn{ | & | & \Pi_\lambda \\ \Omega^{\otimes k} & \cup & }\,. \]
+    \[ v_{k,\lambda} = d^{-k/2}\;\tn{ | : up=A^k & | : up=C & \Pi_\lambda : up=R \\ \Omega^{\otimes k} & \cup & }\,. \]
 \end{tnmath}
 
 \begin{theorem}[Symmetry of the explicit initial vector]
@@ -26,17 +24,16 @@ $\sum_x|x,x\rangle$, the initial vector is
 \begin{proof}
     \leanok
     \uses{def:replica_prevector}
-    Reindexing each repeated product gives
-    \begin{align}
-        R_A(\sigma)\Omega^{\otimes k}       & =\Omega^{\otimes k}, \\
-        (R_d(\sigma)\otimes R_d(\sigma))U_k & =U_k.
-    \end{align}
-    The central projector $\Pi_\lambda$ commutes with $R_d(\sigma)$.
-    Consequently $I_C\otimes\Pi_\lambda$ preserves the invariance of $U_k$,
-    and tensoring with $\Omega^{\otimes k}$ gives the asserted identity.
-    In pictures, the matrix $R_d(\sigma)$ is real and orthogonal, and
+    Reindexing gives $R_A(\sigma)\Omega^{\otimes k}=\Omega^{\otimes k}$ and $(R_d(\sigma)\otimes R_d(\sigma))U_k=U_k$: the matrix
+    $R_d(\sigma)$ is real and orthogonal, and
     \begin{tnmath}
         \[ \tn{ R_d(\sigma) & R_d(\sigma) \\ \cup & } = \tn{ | & R_d(\sigma) \\ | & R_d(\sigma)^{\mathsf T} : gate, blue \\ \cup & } = \tn{ \cup & }\,. \]
+    \end{tnmath}
+    The central projector $\Pi_\lambda$ commutes with $R_d(\sigma)$, so
+    \begin{tnmath}
+        \[ \tn{ R_A(\sigma) & R_d(\sigma) & R_d(\sigma) \\ | & | & \Pi_\lambda \\ \Omega^{\otimes k} & \cup & }
+        = \tn{ | & | & \Pi_\lambda \\ R_A(\sigma) & R_d(\sigma) & R_d(\sigma) \\ \Omega^{\otimes k} & \cup & }
+        = \tn{ | & | & \Pi_\lambda \\ \Omega^{\otimes k} & \cup & }\,. \]
     \end{tnmath}
 \end{proof}
 
@@ -60,15 +57,9 @@ $\sum_x|x,x\rangle$, the initial vector is
 \begin{proof}
     \leanok
     \uses{def:replica_prevector,thm:uniform_bell_matching_labels}
-    Put $w=(I_C\otimes\Pi_\lambda)U_k$. Idempotence gives
-    $(I_C\otimes\Pi_\lambda)w=w$. By Theorem~\ref{thm:uniform_bell_matching_labels}, the central label
-    projections have the same action on the two halves of the repeated uniform pair:
-    $(\Pi_\lambda\otimes I_R)U_k=(I_C\otimes\Pi_\lambda)U_k$.
-    Since the two projections commute, this also gives
-    $(\Pi_\lambda\otimes I_R)w=w$. Tensoring both identities with
-    $\Omega^{\otimes k}$ proves the assertion.
-    In pictures, since $\Pi_\lambda^{\mathsf T}=\Pi_\lambda$,
+    The second identity is $\Pi_\lambda^2=\Pi_\lambda$. For the first,
+    $(\Pi_\lambda\otimes I_R)U_k=(I_C\otimes\Pi_\lambda)U_k$ by Theorem~\ref{thm:uniform_bell_matching_labels}, so
     \begin{tnmath}
-        \[ \tn{ \Pi_\lambda & | \\ | & \Pi_\lambda \\ \cup & } = \tn{ | & \Pi_\lambda \\ | & \Pi_\lambda \\ \cup & } = \tn{ | & \Pi_\lambda \\ \cup & }\,. \]
+        \[ \tn{ \Pi_\lambda & | \\ | & \Pi_\lambda \\ \cup & } = \tn{ | & \Pi_\lambda \\ \Pi_\lambda & | \\ \cup & } = \tn{ | & \Pi_\lambda \\ | & \Pi_\lambda \\ \cup & } = \tn{ | & \Pi_\lambda \\ \cup & }\,. \]
     \end{tnmath}
 \end{proof}

@@ -4,21 +4,19 @@
     \tndefine{\band}[3]{ U_{j#1} : region, blue, inside \on (1,#1)..(#2,#1) \\ Y_{j#1} : region, orange, inside \on (#2+1,#1)..(#3,#1) }
 \end{tntensors}
 
-\begin{theorem}[The actual ordered band product on the Bell pin]
+\begin{theorem}[The ordered band product on the Bell pin]
     \label{thm:bell_band_product_pin_action}
     \lean{TensorPower.replicaMetric_bandProduct_bellPin}
     \leanok
     Assume that the original site family is finite and each physical and
     auxiliary coordinate set is finite and nonempty.
-    Retain the original full-system weights, $t\ge0$, and the actual
-    Bell-inserted symmetric operator $P_k=J_k\Pi_EJ_k^*$. For physical
+    Retain the original full-system weights, $t\ge0$, and the Bell-inserted symmetric operator $P_k=J_k\Pi_EJ_k^*$. For physical
     regions $U_{jg},Y_{jg}$, assume
     \begin{align*}
         U_{jg}\cap Y_{jg}&=\varnothing,\\
         U_{jg}\cup Y_{jg}&\subseteq U_{j'h}\qquad(g<h).
     \end{align*}
-    For regions of a row of sites and one $j$, the bands $g=0,1,2$ are,
-    from below,
+    For one $j$, the bands $g=0,1,2$ on a row of sites are
     \begin{tnmath}
         \[ \tn[lattice, gap=1.2]{ \band{0}{3}{6} \\ \band{1}{7}{10} \\ \band{2}{11}{14} }\,. \]
     \end{tnmath}
@@ -35,24 +33,18 @@
     \begin{align*}
         MP_k=P_kN.
     \end{align*}
-    The inserted vector is arbitrary. The assertion includes $K=0$
-    and $k=0$ and does not assert that $M$ is positive definite on the
-    unrestricted original space.
+    The inserted vector is arbitrary, and $K=0$ and $k=0$ are allowed.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bell_mean_tree_pin_action,thm:replica_pinned_tree_band_product,
         thm:positive_laminar_replica_product,thm:mean_tree_properties}
-    The actual single-band intertwining multiplies in band order, without
-    requiring commutation between the original roots. Each root commutes
-    with $P_k$, so its ordered product does as well.
+    The single-band intertwinings multiply in band order. Each root commutes
+    with $P_k$, so their ordered product does as well.
 
-    Removing $X$ and including the remaining physical sites in the original
-    family preserves unions, inclusions, and disjointness. Thus the
-    exterior factors satisfy the actual nested-band hypotheses. Their
+    Removing $X$ preserves unions, inclusions, and disjointness, so the
+    exterior factors satisfy the nested-band hypotheses. Their
     product of tree roots equals the tree of their positive ordered
-    product leaves and is therefore positive definite. This identifies
+    product leaves and is therefore positive definite. This is
     the ordered product used in
     \cite[\texttt{07-comparators.tex}, lines 370--381]{OpenAI2026AreaLaw}.
-    Real powers of the original product still require its actual
-    symmetric restriction.
 \end{proof}

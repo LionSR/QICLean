@@ -19,31 +19,15 @@
 \begin{proof}
     \leanok
     \uses{lem:tensor_map_id_pos}
-    Choose a rectangular Stinespring isometry for $\Phi_A$. Conjugating by
-    $W=V_A\otimes\id_B$ gives
-    $\omega_{A'EB}=W\rho_{AB}W^\dagger$. Since
-    $W=V_A\otimes\id_B$ and $V_A^\dagger V_A=\id_A$, its marginals satisfy
-    \begin{align}
-        \omega_{A'E} & =V_A\rho_A V_A^\dagger, \notag \\
-        \omega_B     & =\rho_B.
-        \notag
-    \end{align}
-    Entropy is preserved by the isometry $W$, and also by $V_A$ on the first
-    marginal. Therefore
-    \begin{align}
-        S(\omega_{A'EB}) & =S(\rho_{AB}), \notag \\
-        S(\omega_{A'E})  & =S(\rho_A), \notag    \\
-        S(\omega_B)      & =S(\rho_B).
-        \notag
-    \end{align}
-    Hence $I(A'E:B)_\omega=I(A:B)_\rho$. The defining Stinespring identity is
-    $\tr_E(\omega_{A'EB})=(\Phi_A\otimes\id_B)(\rho_{AB})$.
-    Strong subadditivity in the form $I(R:A')\leq I(R:A'E)$ proves the stated
-    inequality with $R=B$.
-    In pictures, with $E$, $A'$ and $B$ from left to right and time upwards,
+    Choose a rectangular Stinespring isometry $V_A$ for $\Phi_A$ and put
     \begin{tnmath}
-        \[ \omega_{EA'B} = \tn{ V_A & & | \\ & \rho_{AB} & \\ V_A^\dagger & & | }\,, \qquad\qquad (\Phi_A\otimes\id_B)(\rho_{AB}) = \tn[trace=y_1]{ V_A & & | \\ & \rho_{AB} & \\ V_A^\dagger & & | }\,. \]
+        \[ \omega_{EA'B} = \tn{ V_A : up_1=E, up_2=A' & & | : up=B \\ & \rho_{AB} & \\ V_A^\dagger & & | }\,, \qquad\qquad (\Phi_A\otimes\id_B)(\rho_{AB}) = \tn[trace=y_1]{ V_A : up_2=A' & & | : up=B \\ & \rho_{AB} & \\ V_A^\dagger & & | }\,. \]
     \end{tnmath}
+    Since $V_A^\dagger V_A=\id_A$, the marginals are $\omega_{A'E}=V_A\rho_A V_A^\dagger$ and
+    $\omega_B=\rho_B$. Isometries preserve entropy, so
+    $S(\omega_{A'EB})=S(\rho_{AB})$, $S(\omega_{A'E})=S(\rho_A)$, $S(\omega_B)=S(\rho_B)$, and
+    $I(A'E:B)_\omega=I(A:B)_\rho$.
+    Strong subadditivity in the form $I(B:A')\leq I(B:A'E)$ proves the inequality.
 \end{proof}
 
 \begin{theorem}[Data processing on the second tensor factor]
