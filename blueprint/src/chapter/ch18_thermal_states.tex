@@ -320,14 +320,15 @@ Eisert~\cite{Kliesch2014Locality}.
 \begin{lemma}[Product states and pure states]
     \label{lem:generalized_covariance_product}
     \lean{ManyBody.generalizedCovariance_kronecker,
-        ManyBody.trace_mul_mul_mul_of_rank_one}
+        Matrix.trace_vecMulVec_mul_mul_vecMulVec_mul}
     \leanok
     \uses{def:generalized_covariance}
     In a product state $\rho\otimes\sigma$ of positive definite density
     matrices, $\operatorname{cov}^\tau(A\otimes\mathbf 1,\mathbf 1\otimes B)=0$
     for every $\tau$. For a matrix $P$ of rank at most one,
-    $\tr(PAPB)=\tr(PA)\tr(PB)$; for the projection on a pure state this is
-    the vanishing of the covariance for $0<\tau<1$.
+    $\tr(PAPB)=\tr(PA)\tr(PB)$. All positive powers of the projection $P$ on a
+    pure state are equal to $P$, so this is the vanishing of the covariance of
+    a pure state for $0<\tau<1$.
 \end{lemma}
 
 \begin{proof}

@@ -13,10 +13,10 @@ lines or fewer; the estimates are untested.
 | Part | Proved | Narrower | Missing | Wrong or imprecise | Not an assertion |
 |---|---|---|---|---|---|
 | Perturbation formula and main results | 5 | 5 | 5 | 3 | 3 |
-| Generalized covariance | 6 | 0 | 1 | 2 | 1 |
+| Generalized covariance | 5 | 1 | 1 | 2 | 1 |
 | Fermions | 0 | 0 | 2 | 0 | 0 |
 | Proofs | 11 | 2 | 1 | 4 | 0 |
-| total | 22 | 7 | 9 | 9 | 4 |
+| total | 21 | 8 | 9 | 9 | 4 |
 
 ## Conventions of the comparison
 
@@ -61,7 +61,7 @@ lines or fewer; the estimates are untested.
 |---|---|---|---|
 | 671–675 | the end points are the ordinary covariance | proved | `generalizedCovariance_one`, `generalizedCovariance_comm` |
 | 677 | it vanishes for product states and disjoint supports | proved | `generalizedCovariance_kronecker`, for full rank |
-| 678 | the continuous version vanishes for pure states | proved | `trace_mul_mul_mul_of_rank_one` |
+| 678 | the continuous version vanishes for pure states | narrower | only the trace identity from which it follows, `Matrix.trace_vecMulVec_mul_mul_vecMulVec_mul`: every positive power of a rank-one projection is the projection. `generalizedCovariance` is defined for full rank |
 | 680 | \(\lvert\operatorname{cov}^\tau_\rho(A,A')\rvert\le\lVert A\rVert\,\lVert A'\rVert\) | proved | `norm_generalizedCovariance_le`, by another argument |
 | 682–699 | the printed proof of this bound | wrong | it uses \(\lVert A-\operatorname{Tr}(\rho A)\rVert=\lVert A\rVert\). For \(A=\operatorname{diag}(1,-1)\) and \(\rho=\operatorname{diag}(0,1)\) the two sides are 2 and 1. In 695 the norm \(\lVert\rho^\tau\rVert_{1/(1-\tau)}\) should be \(\lVert\rho^{1-\tau}\rVert_{1/(1-\tau)}\) |
 | 701 | \(\tau\mapsto\operatorname{cov}^\tau(A,A)\) is convex | imprecise | true for Hermitian \(A\): `convexOn_re_generalizedCovariance_self`. For \(\rho=\operatorname{diag}(p,1-p)\), \(p\ne\frac12\), \(A_{12}=1\), \(A_{21}=-1\), and zero diagonal it is strictly concave |

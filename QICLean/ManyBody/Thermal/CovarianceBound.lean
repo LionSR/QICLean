@@ -26,7 +26,6 @@ and the generalized covariance is this form on the complement of the identity. H
 
 * `ManyBody.norm_generalizedCovariance_le`: the bound by the operator norms.
 * `ManyBody.generalizedCovariance_kronecker`: the covariance vanishes in a product state.
-* `ManyBody.trace_mul_mul_mul_of_rank_one`: it vanishes in a pure state for `0 < τ < 1`.
 * `ManyBody.convexOn_re_generalizedCovariance_self`: convexity for equal Hermitian observables.
 * `ManyBody.exists_not_convexOn_norm_generalizedCovariance`: a state of a two-level system in which
   the absolute value is not convex.
@@ -160,16 +159,6 @@ theorem generalizedCovariance_kronecker {γ : Type*} [Fintype γ] [DecidableEq �
   simp only [← Matrix.mul_kronecker_mul, Matrix.trace_kronecker, h' hσ, hρ1, hσ1,
     mul_one, one_mul]
   rw [Matrix.trace_mul_comm (_ * A), ← Matrix.mul_assoc, h hρ, sub_self]
-
-omit [DecidableEq α] in
-/-- **The generalized covariance vanishes in a pure state** for `0 < τ < 1`
-(arXiv:1309.0816, after eq. `def_cov`). For the projection `ρ` on a vector all powers with positive
-exponent are `ρ`, and `Tr(ρ A ρ B) = Tr(ρ A) Tr(ρ B)`. -/
-theorem trace_mul_mul_mul_of_rank_one (u v : α → ℂ) (A B : Matrix α α ℂ) :
-    (Matrix.vecMulVec u v * A * Matrix.vecMulVec u v * B).trace =
-      (Matrix.vecMulVec u v * A).trace * (Matrix.vecMulVec u v * B).trace := by
-  rw [Matrix.vecMulVec_mul, Matrix.vecMulVec_mul_vecMulVec, Matrix.vecMulVec_smul,
-    Matrix.smul_mul, Matrix.trace_smul, Matrix.trace_vecMulVec, smul_eq_mul, dotProduct_comm u]
 
 /-! ### Convexity in the exponent -/
 
