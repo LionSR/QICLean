@@ -121,7 +121,11 @@
          & =\varphi_k(\gamma)\varphi_j(\gamma+e_k)
         \label{eq:mpug_hypercube_flat}
     \end{align}
-    for all $j,k$ and $\gamma$. Then there is $\Phi\colon\mathbb F_2^r\to M$
+    for all $j,k$ and $\gamma$. The second condition says that the two paths across every square carry one phase:
+    \begin{tnmath}
+        \[ \diagram{ \gamma+e_k & \gamma+e_j+e_k \\ \gamma & \gamma+e_j \\ \varphi_j(\gamma) : below \wire (1,1), (2,1) \\ \varphi_k(\gamma+e_j) : right \wire (2,1), (2,2) \\ \varphi_k(\gamma) : left \wire (1,1), (1,2) \\ \varphi_j(\gamma+e_k) : above \wire (1,2), (2,2) } \]
+    \end{tnmath}
+    Then there is $\Phi\colon\mathbb F_2^r\to M$
     with $\Phi(0)=1$ and $\Phi(\gamma+e_j)=\varphi_j(\gamma)\Phi(\gamma)$ for
     every $j$ and $\gamma$. In addition, a property of vectors of
     $\mathbb F_2^r$ that holds at $0$ and is preserved by every coordinate

@@ -56,7 +56,13 @@ holds equally with unit-circle coefficients.
     Transitivity gives one element carrying $x_0$ to each $x$, with the
     identity chosen at $x=x_0$. Acting with (\ref{eq:mpug_stabilizer_transition})
     on $x_0$ gives
-    $k_{gx}^{-1}g(k_xx_0)=k_{gx}^{-1}(gx)=x_0$.
+    $k_{gx}^{-1}g(k_xx_0)=k_{gx}^{-1}(gx)=x_0$. In the diagram
+    \begin{tnmath}
+        \[ \diagram{ x_0 & x_0 & x_0 \\ x & g_2x & g_1g_2x \\ t_k(g_2,x) \wire (1,2), (2,2) \\ t_k(g_1,g_2x) \wire (2,2), (3,2) \\
+        k_x : left \wire (1,2), (1,1) \\ k_{g_2x} : right \wire (2,2), (2,1) \\ k_{g_1g_2x} : right \wire (3,2), (3,1) \\
+        g_2 : below \wire (1,1), (2,1) \\ g_1 : below \wire (2,1), (3,1) } \]
+    \end{tnmath}
+    each square commutes in $G$ by the definition of $t_k$, and the outer rectangle is the square of $g_1g_2$.
     For (\ref{eq:mpug_stabilizer_transition_product}), substituting
     (\ref{eq:mpug_stabilizer_transition}) and cancelling
     $k_{g_2x}k_{g_2x}^{-1}$ yields the product formula. The two formulas for

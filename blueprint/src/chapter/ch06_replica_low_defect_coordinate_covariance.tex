@@ -1,5 +1,9 @@
 \section{Physical coordinate covariance of the low-defect projection}
 \label{sec:replica_low_defect_coordinate_covariance}
+\begin{tntensors}
+    \tndeclare{U,U^*}{gate, yellow}
+    \tndeclare{H,H'}{gate, orange}
+\end{tntensors}
 
 \begin{theorem}[Transport of the physical replica operators]
 \label{thm:replica_physical_operator_coordinate_covariance}
@@ -22,8 +26,12 @@ Normalization is unnecessary for these identities.
 \leanok
 The one-copy rank-one matrix transforms as
 $|\Omega'\rangle\langle\Omega'|=U|\Omega\rangle\langle\Omega|U^*$.
-Each tensor summand transforms by the same coordinate equivalence;
-sum over the copy index.
+Each tensor summand transforms by the same coordinate equivalence, since $UU^*=I$ on the other copies: for $k=3$ and
+$i=2$,
+\begin{tnmath}
+    \[ \tn{ | & H' & | } = \tn{ U & U & U \\ | & H & | \\ U^* & U^* & U^* }\,. \]
+\end{tnmath}
+Sum over the copy index.
 \end{proof}
 
 \begin{theorem}[Transport of the actual cutoff and labels]

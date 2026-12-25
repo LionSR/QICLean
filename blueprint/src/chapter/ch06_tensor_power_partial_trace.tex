@@ -1,5 +1,8 @@
 \section{Partial traces of regrouped tensor products}
 \label{sec:tensor_power_partial_trace}
+\begin{tntensors}
+    \tndeclare{M}{gate, orange}
+\end{tntensors}
 
 \begin{definition}[Collecting the factors of each copy]
 \label{def:copies_product_equiv}
@@ -10,7 +13,10 @@ this decomposition in each of $m$ copies and collect the two families:
 \begin{align*}
  A^m\simeq Q^m\times T^m.
 \end{align*}
-The order of the copies is the same in both families.
+The order of the copies is the same in both families. For $m=3$:
+\begin{tnmath}
+    \[ \tn{ : perm={1,3,5,2,4,6}, wide=6, up={Q_0,Q_1,Q_2,T_0,T_1,T_2}, down={Q_0,T_0,Q_1,T_1,Q_2,T_2} } \]
+\end{tnmath}
 \end{definition}
 
 \begin{theorem}[Partial trace of a tensor product]
@@ -31,5 +37,10 @@ It is the tensor-product identity used in
 \leanok
 \uses{def:copies_product_equiv}
 Expand one matrix entry of the partial trace. The sum over all
-complementary configurations is the product of the individual sums.
+complementary configurations is the product of the individual sums, one
+for each of the loops of
+\begin{tnmath}
+    \[ \tn{ | & \cap & & | & \cap & & | & \cap & \\ M_0 : wide=2 & & | & M_1 : wide=2 & & | & M_2 : wide=2 & & | \\
+    | & \cup & & | & \cup & & | & \cup & }\,. \]
+\end{tnmath}
 \end{proof}

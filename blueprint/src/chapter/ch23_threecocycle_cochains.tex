@@ -139,6 +139,22 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     \end{align}
     and the ratio $\omega_1/\omega_2$ is a multiplicative $3$-coboundary if and
     only if $\omega_1=(d\beta)\omega_2$ for some scalar $2$-cochain $\beta$.
+
+    Give the arrow from the bracketing $(gh)k$ to $g(hk)$ inside a product the scalar $\omega(g,h,k)$. Then
+    (\ref{eq:mpug_three_cocycle}) says that the scalars along the two paths from $((gh)k)l$ to $g(h(kl))$ have the same
+    product,
+    \begin{tnmath}
+        \[ \diagram{ \tree{ (((g h) k) l) } & \tree{ ((g h) (k l)) } & \tree{ (g (h (k l))) } \\
+        \tree{ ((g (h k)) l) } & & \tree{ (g ((h k) l)) } \\
+        \omega(gh,k,l) \wire (1,2), (2,2) \\ \omega(g,h,kl) \wire (2,2), (3,2) \\
+        \omega(g,h,k) \wire (1,2), (1,1) : left \\ \omega(g,hk,l) \wire (1,1), (3,1) : below \\
+        \omega(h,k,l) \wire (3,1), (3,2) : right } \]
+    \end{tnmath}
+    and $(d\beta)(g,h,k)$ is the product of the values of $\beta$ at the two vertices of the first tree below, divided
+    by the product of its values at the two vertices of the second:
+    \begin{tnmath}
+        \[ \tree{ (g (h k)_{hk:right})_{ghk} }\,, \qquad \tree{ ((g h)_{gh:left} k)_{ghk} }\,. \]
+    \end{tnmath}
     % Source anchor: arXiv:2502.20257, eq:3-cocycle and eq:omegagauge.
 \end{lemma}
 \begin{proof}\leanok

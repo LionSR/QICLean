@@ -119,6 +119,16 @@
     permutation $\ket{a,(b_i)_i}\mapsto\ket{a,(ab_i)_i}$ similarly transforms
     simultaneous left multiplication into left multiplication of $a$
     alone \cite[Section~6]{Schuch2010PEPS}.
+    With $T$ drawn as a dot on the line of $a$ joined to the left multiplication $L$ by the value of $a$, and
+    time running to the right,
+    \begin{tntensors}
+        \tndeclare[circuit]{L_g}{op, orange}
+        \tndeclare[circuit]{L,L^\dagger}{op, yellow}
+    \end{tntensors}
+    \begin{tnmath}
+        \[ \circuit{ a : qubit & \bullet & L_g & \bullet & \\ b : qubit & L & L_g & L^\dagger & } = \circuit{ a : qubit & L_g & \\ b : qubit & & }\,, \qquad\qquad
+        \circuit{ a : qubit & \bullet & L_g : link=none & \bullet & \\ b_1 : qubit & L & L_g & L^\dagger & \\ b_2 : qubit & L & L_g & L^\dagger & } = \circuit{ a : qubit & L_g & \\ b_1 : qubit & & \\ b_2 : qubit & & }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

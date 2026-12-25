@@ -1,5 +1,10 @@
 \section{The common marginal after tracing the good middle region}
 \label{sec:replica_good_configuration_pair_marginal}
+\begin{tntensors}
+    \tndeclare{\rho_e}{gate, green, wide=5}
+    \tndeclare{\rho_{\mathrm{pair}}}{gate, green, wide=4}
+    \tndeclare{H}{gate, orange, wide=4}
+\end{tntensors}
 
 \begin{definition}[The five-factor regrouping]
 \label{def:five_factor_pair_middle_equiv}
@@ -10,7 +15,11 @@ Regroup the good-copy factors, with their fixed common enumeration, by
  (Q_G,Y_G,V_G,C_G,R_G)
  \longleftrightarrow ((Q_G,C_G),(V_G,R_G)),Y_G.
 \end{align*}
-Write $e$ for this coordinate equivalence. The ordering is the one used
+Write $e$ for this coordinate equivalence:
+\begin{tnmath}
+    \[ \tn{ : perm={1,4,3,5,2}, wide=5, up={Q,C,V,R,Y}, down={Q,Y,V,C,R} }\,. \]
+\end{tnmath}
+The ordering is the one used
 for the paired merge estimate in
 \cite[Section~8, lines~513--549]{OpenAI2026AreaLaw}.
 \end{definition}
@@ -42,7 +51,10 @@ trace. Both formulas for the common marginal sum the same matrix
 entries over, in order, the good middle coordinates, the bad physical
 coordinates, and the two bad auxiliary registers. The trace is preserved
 by the coordinate change and partial trace, and equals the squared norm
-of the original component.
+of the original component. With the lines in the order $Q_G,C_G,V_G,R_G,Y_G$, the first formula is
+\begin{tnmath}
+    \[ \tn{ | & | & | & | & \cap & \\ \rho_e & & & & & | \\ | & | & | & | & \cup & } = \tn{ \rho_{\mathrm{pair}} & & & }\,. \]
+\end{tnmath}
 \end{proof}
 
 \begin{theorem}[Expectations of paired observables]
@@ -59,5 +71,8 @@ No positivity or Hermiticity of $H$ is required.
 \begin{proof}
 \leanok
 \uses{thm:replica_good_configuration_pair_marginal}
-Use the adjoint identity for partial trace and the preceding theorem.
+Use the adjoint identity for partial trace and the preceding theorem:
+\begin{tnmath}
+    \[ \tn[trace=y]{ H & & & & | \\ \rho_e & & & & } = \tn[trace=y]{ H & & & \\ \rho_{\mathrm{pair}} & & & }\,. \]
+\end{tnmath}
 \end{proof}

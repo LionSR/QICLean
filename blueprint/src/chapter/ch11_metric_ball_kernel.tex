@@ -25,7 +25,12 @@ lines 141--159.
         \label{eq:ball_incidence_kernel}
     \end{align}
     Thus $K_r(y,z)$ is the number of anchor labels whose radius-$r$
-    balls contain both sites.
+    balls contain both sites. On a chain with unit spacing and for $r=3$, a label $i$ is counted when $y$ and $z$ lie in
+    the shaded ball:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1]{ N_r(x_i) : region, blue, above \on (3,1)..(9,1) \\ \wire (x,1), (x+1,1) \for x=1..10 \\
+        : point \for x=1..11 \\ x_i : note, below \on (6,1) \\ y : note, below \on (4,1) \\ z : note, below \on (8,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Nonnegativity of ball incidence]

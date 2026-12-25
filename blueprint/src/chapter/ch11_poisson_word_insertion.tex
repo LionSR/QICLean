@@ -43,7 +43,14 @@ Definition~\ref{def:poisson_word_marked_equiv} rewrites this sum as
  e^{-NT}\frac{T^{|u|+|v|+1}}{(|u|+|v|+1)!}F(u,i,v).
  \label{eq:poisson_word_marked_sum}
 \end{align}
-On the right side of (\ref{eq:poisson_word_insertion}), expand both atomic
+On the right side of (\ref{eq:poisson_word_insertion}) the word $u[i]v$ is built from a prefix with law $\mu_s$, the
+letter $i$, and a suffix with law $\mu_{T-s}$:
+\begin{tnmath}
+    \[ \tn[lattice, gap=1]{ u : brace, above \on (1,1)..(3,1) \\ v : brace, above \on (5,1)..(8,1) \\ i : note, above, orange \on (4,1) \\
+    \mu_s : note, below \on (2,.8) \\ \mu_{T-s} : note, below \on (6.5,.8) \\
+    : point, orange \at (4,1) \\ : point \for x=1..3 \\ : point \for x=5..8 }\,. \]
+\end{tnmath}
+Expand both atomic
 measures.  Each summand is a measurable nonnegative function of time,
 so Tonelli's theorem moves the sums outside the time integral.
 Formula~(\ref{eq:poisson_word_insertion_weight}) then gives

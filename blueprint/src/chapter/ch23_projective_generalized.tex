@@ -137,6 +137,14 @@ primitives of positive permutation $2$-cocycles.
 \begin{proof}\leanok
     \uses{thm:mpug_permutation_differentials,
         def:mpug_generalized_regular_matrices}
+    Read $X^x_g$ as leading from the label $x$ at its right end to the label $gx$ at its left end; in the product the
+    labels match:
+    \begin{tntensors}
+        \tndeclare{X}{matrix, orange}
+    \end{tntensors}
+    \begin{tnmath}
+        \[ \tn{ X^{hx}_g & X^x_h \\ ghx : note, left \on (.5,1) \\ hx : note, above \on (1,1)--(2,1) \\ x : note, right \on (2.5,1) } = \Omega^x_{g,h}\;\tn{ X^x_{gh} \\ ghx : note, left \on (.5,1) \\ x : note, right \on (1.5,1) }\,. \]
+    \end{tnmath}
     Applying the left side to $\ket{k}$ yields the coefficient
     \begin{align}
         \Omega^{(hk)^{-1}hx}_{g,hk}\Omega^{k^{-1}x}_{h,k}

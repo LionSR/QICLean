@@ -19,7 +19,17 @@ otherwise.
     $G:\C^I\to\C^J$, the operator $G\otimes\Id_S:\C^{I\times S}\to\C^{J\times S}$
     applies $G$ to every fiber: $\bigl((G\otimes\Id_S)x\bigr)_s=Gx_s$. For
     $u\in\C^I$ and $s\in S$, the vector $\iota_su\in\C^{I\times S}$ has fiber
-    $u$ at $s$ and zero fibers elsewhere.
+    $u$ at $s$ and zero fibers elsewhere. With $S$ on the right line,
+    \begin{tntensors}
+        \tndeclare{G,H}{gate, orange}
+        \tndeclare{x}{state, green, wide=2}
+        \tndeclare{E}{gate, blue}
+        \tndeclare{u}{state, green}
+        \tndeclare{s}{state, white}
+    \end{tntensors}
+    \begin{tnmath}
+        \[ (G\otimes\Id_S)x = \tn{ G & | \\ x & }\,, \qquad x_s = \tn{ | & \bra{s} : state, white, down \\ x & }\,, \qquad \iota_su = \tn{ u & \ket{s} : state, white }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Algebra and norms of fiberwise operators]
@@ -426,5 +436,8 @@ otherwise.
     \leanok
     The fiber at $g(s)$ of an extended vector is the extension of its fiber at
     $s$, and the fibers outside $g(S)$ vanish. Apply the intertwining relation
-    to the first fibers and linearity to the zero fibers.
+    to the first fibers and linearity to the zero fibers. Since $E_{e\times g}=E_e\otimes E_g$, this is
+    \begin{tnmath}
+        \[ \tn{ H & | \\ E_e & E_g } = \tn{ E_e & E_g \\ G & | }\,. \]
+    \end{tnmath}
 \end{proof}

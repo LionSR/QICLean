@@ -116,7 +116,14 @@
         \label{eq:spt_mixed_virtual_law}
     \end{align}
     Associativity forces the displayed two-cocycle equation, and unitarity
-    forces $|\omega|=1$. Rephasing $X_g$ by $\xi(g)$ changes the factor
+    forces $|\omega|=1$: writing $p=t+r$ for the parity of the conjugation, the two ways to combine
+    three matrices are
+    \begin{tnmath}
+        \[ \diagram{ X_g\,C_{p(g)}(X_h)\,C_{p(gh)}(X_k) & X_{gh}\,C_{p(gh)}(X_k) \\ X_g\,C_{p(g)}(X_{hk}) & X_{ghk} \\
+        \omega(g,h) \wire (1,2), (2,2) \\ \omega(gh,k) : right \wire (2,2), (2,1) \\
+        C_{p(g)}(\omega(h,k)) : left \wire (1,2), (1,1) \\ \omega(g,hk) : below \wire (1,1), (2,1) } \]
+    \end{tnmath}
+     Rephasing $X_g$ by $\xi(g)$ changes the factor
     system by
     \begin{align}
         \omega'(g,h) & =

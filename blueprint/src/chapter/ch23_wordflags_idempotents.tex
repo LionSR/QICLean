@@ -1,4 +1,8 @@
 \section{Continuous families of idempotents}
+\begin{tntensors}
+    \tndeclare{M}{coisometry, gray}
+    \tndeclare{x,y}{state, green}
+\end{tntensors}
 
 The statements of this section are finite-dimensional ingredients of the
 continuity argument of~\cite[Section~II.F.2]{Schuch2011Phases}.
@@ -139,7 +143,10 @@ continuity argument of~\cite[Section~II.F.2]{Schuch2011Phases}.
 
 \begin{proof}
     \leanok
-    Expand both sides in the coordinate basis.
+    Expand both sides in the coordinate basis:
+    \begin{tnmath}
+        \[ \mu(x,y) = \tn{ M & \\ x & y }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Dimension of a primitive left ideal]

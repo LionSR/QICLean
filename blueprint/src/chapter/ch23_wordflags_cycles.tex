@@ -21,7 +21,13 @@
 \begin{proof}
     \leanok
     Set $\varphi_k=(\kappa_0\cdots\kappa_{k-1})^{-1}$, with the empty product
-    equal to $1$. For $k<n$,
+    equal to $1$. For $n=3$ these elements stand at the vertices of a cycle, and the arrow from $\varphi_k$ to its
+    successor is to carry the quotient of its two ends:
+    \begin{tnmath}
+        \[ \diagram{ \varphi_0 & \varphi_1 \\ \varphi_3 & \varphi_2 \\ \kappa_0 \wire (1,2), (2,2) \\ \kappa_1 : right \wire (2,2), (2,1) \\
+        \kappa_2 : below \wire (2,1), (1,1) \\ \kappa_3 : left \wire (1,1), (1,2) } \]
+    \end{tnmath}
+    For $k<n$,
     \begin{align}
         \varphi_k\varphi_{k+1}^{-1}
          & =
@@ -61,7 +67,12 @@
     Their bounds imply $k=k'$. There are $r(m/r)=m$ pairs of coordinates,
     so this injective map to the $m$ residues is also surjective.
     Since $m$ divides $p(m/r)$, reducing $k+1$ modulo $m/r$ does not
-    change $\alpha+p(k+1)$ modulo $m$.
+    change $\alpha+p(k+1)$ modulo $m$. For $m=6$ and $p=4$, where $r=2$, the residues with $\alpha=0$ and with $\alpha=1$
+    form the two rows, the columns are $k=0,1,2$, and each arrow adds $4$ modulo $6$:
+    \begin{tnmath}
+        \[ \diagram{ 0 & 4 & 2 \\ 1 & 5 & 3 \\ \wire (1,2), (2,2) \\ \wire (2,2), (3,2) \\ : bend=-30 \wire (3,2), (1,2) \\
+        \wire (1,1), (2,1) \\ \wire (2,1), (3,1) \\ : bend=30 \wire (3,1), (1,1) } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Orbit roots as consecutive products]

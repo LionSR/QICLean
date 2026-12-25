@@ -1,5 +1,9 @@
 \section{The paired merge operators in the good-copy density}
 \label{sec:replica_good_configuration_merge_transport}
+\begin{tntensors}
+    \tndeclare{L}{gate, orange}
+    \tndeclare{e^{aD_{QC}},e^{aD_{VR}}}{gate, orange, wide=2}
+\end{tntensors}
 
 Retain the order $Q,Y,V,C,R$ of the five factors, and let $m$ be the
 number of good copies. For a set $S$ of factors, write $L_S(f)$ for
@@ -34,7 +38,12 @@ All spaces in these formulas comprise the same $m$ good copies.
 \uses{def:five_factor_pair_middle_equiv,thm:group_algebra_product_coordinates}
 The coordinate map intertwines each subsystem permutation with the
 specified action on its pair. Extend these identities linearly to the
-group algebra and apply them to the central label observables.
+group algebra and apply them to the central label observables. With the
+lines in the order $Q,C,V,R,Y$, each of them for the $m$ good copies, the first three observables are
+\begin{tnmath}
+    \[ \tn{ L & | & | & | & | }\,, \qquad \tn{ | & L & | & | & | }\,, \qquad \tn{ L : wide=2 & & | & | & | }\,, \]
+\end{tnmath}
+where $L$ is the label observable of the permutations of the copies on its own lines.
 \end{proof}
 
 \begin{theorem}[The two merge deficits]
@@ -69,5 +78,8 @@ For every real $a$,
 \begin{proof}\leanok
 \uses{thm:five_factor_pair_middle_merge_deficits}
 The matrix exponential respects a coordinate permutation and adjoining
-an identity factor.
+an identity factor. The two deficits act on different pairs, so the exponential is, in the order $Q,C,V,R,Y$,
+\begin{tnmath}
+    \[ \tn{ e^{aD_{QC}} & & e^{aD_{VR}} & & | }\,. \]
+\end{tnmath}
 \end{proof}

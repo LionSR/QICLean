@@ -1,5 +1,9 @@
 \section{Hermitian exponential paths}
 \label{sec:hermitian_exponential_paths}
+\begin{tntensors}
+    \tndeclare{e^X}{gate, blue}
+    \tndeclare{e^Y}{gate, orange}
+\end{tntensors}
 
 \begin{definition}[Exponential path of a matrix]
     \label{def:hermitian_exponential_path}
@@ -92,7 +96,11 @@
     The continuous homomorphisms $X\mapsto X\otimes\Id$ and
     $Y\mapsto\Id\otimes Y$ preserve the exponential series.
     The two tensor-factor actions commute, so the exponential addition
-    formula gives the first identity. Transposition and adjunction
+    formula gives the first identity:
+    \begin{tnmath}
+        \[ e^{X\otimes\Id+\Id\otimes Y} = \tn{ e^X & | \\ | & e^Y } = \tn{ | & e^Y \\ e^X & | } = \tn{ e^X & e^Y }\,. \]
+    \end{tnmath}
+    Transposition and adjunction
     preserve the exponential, and their composition is entrywise
     conjugation. Finally, $\overline{itH}=-it\overline H$; applying
     the tensor-sum identity gives (\ref{eq:semigroup_doubled_exponential}).
@@ -100,6 +108,10 @@
 
 \section{Hermitian derivatives of inner actions}
 \label{sec:hermitian_inner_action_derivatives}
+\begin{tntensors}
+    \tndeclare{Y,Y^{-1}}{matrix, yellow}
+    \tndeclare{X_0}{matrix, green}
+\end{tntensors}
 
 \begin{definition}[Matrix-unit conjugator]
     \label{def:matrix_unit_conjugator}
@@ -120,7 +132,11 @@
 \end{theorem}
 \begin{proof}\leanok
     Since $(YE_{ja}Y^{-1}X_0)_{ia}=Y_{ij}(Y^{-1}X_0)_{aa}$,
-    the formula follows entrywise. A scalar multiple of $Y$ obeys
+    the formula follows entrywise; in this entry the matrix unit $E_{ja}$ cuts the line,
+    \begin{tnmath}
+        \[ \tn{ \langle i| & Y & |j\rangle & \langle a| & Y^{-1} & X_0 & |a\rangle }\,. \]
+    \end{tnmath}
+    A scalar multiple of $Y$ obeys
     the same intertwining relation as $Y$.
 \end{proof}
 

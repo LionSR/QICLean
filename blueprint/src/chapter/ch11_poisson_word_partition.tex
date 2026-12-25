@@ -1,5 +1,10 @@
 \section{Thinning by a subset of the alphabet}
 \label{sec:poisson_word_partition}
+\begin{tntensors}
+    \tndeclare{E}{matrix, blue}
+    \tndeclare{E_{i_1}-1,E_{i_3}-1}{matrix, orange}
+    \tndeclare{x}{end, green}
+\end{tntensors}
 
 % Derived supporting identities for the label selection in
 % 09-amplification.tex at adc7f1241b42e322a6451854ab7e4b4c146bf78a,
@@ -76,7 +81,14 @@ $R_{j+1}=R_j$, and linearity gives
  H_j-H_{j+1}
  &=A(w_{\geq j+1})(E_{i_j}R_j-R_j).
 \end{align}
-Summing these consecutive differences proves the identity.
+Summing these consecutive differences proves the identity. For $m=5$, when $p$ fails exactly for the letters $i_1$
+and $i_3$, it reads
+\begin{tnmath}
+    \begin{gather*}
+    \tn{ E_{i_4} & E_{i_3} & E_{i_2} & E_{i_1} & E_{i_0} & x } - \tn{ E_{i_4} & E_{i_2} & E_{i_0} & x } \\
+    {}= \tn{ E_{i_4} & E_{i_3} & E_{i_2} & E_{i_1}-1 & E_{i_0} & x } + \tn{ E_{i_4} & E_{i_3}-1 & E_{i_2} & E_{i_0} & x }\,.
+    \end{gather*}
+\end{tnmath}
 \end{proof}
 
 \begin{theorem}[Norm bound for omitted letters]

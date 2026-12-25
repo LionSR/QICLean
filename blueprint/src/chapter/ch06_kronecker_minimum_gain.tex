@@ -1,4 +1,10 @@
 \section{Minimum gain of tensor products}
+\begin{tntensors}
+    \tndeclare{A}{gate, blue}
+    \tndeclare{B}{gate, orange}
+    \tndeclare{x,y}{state, green}
+    \tndeclare{z}{state, green, wide=2}
+\end{tntensors}
 
 \begin{definition}[Minimum gain of a rectangular matrix]
     \label{def:rectangular_l2_min_gain}
@@ -118,7 +124,10 @@
       \ge a^2\sum_j\lVert z_j\rVert^2=a^2\lVert z\rVert^2. \notag
     \end{align}
     The other amplification uses slices in the opposite order.
-    Factor $A\otimes B=(A\otimes I)(I\otimes B)$ and compose the two bounds.
+    Factor $A\otimes B=(A\otimes I)(I\otimes B)$ and compose the two bounds:
+    \begin{tnmath}
+        \[ \tn{ A & B \\ z & } = \tn{ A & | \\ | & B \\ z & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Exact rectangular Kronecker minimum gain]
@@ -135,8 +144,11 @@
       lem:kronecker_action_lower_gain, lem:kronecker_vectors, lem:rectangular_action_on_vectors}
     The lower bound on arbitrary inputs gives one inequality. For the other,
     choose unit minimizers $x,y$ and use
-    $(A\otimes B)(x\otimes y)=Ax\otimes By$, with
-    $\lVert Ax\otimes By\rVert=\lVert Ax\rVert\lVert By\rVert$.
+    $(A\otimes B)(x\otimes y)=Ax\otimes By$, that is
+    \begin{tnmath}
+        \[ (A\otimes B)(x\otimes y) = \tn{ A & B \\ x & y }\,, \]
+    \end{tnmath}
+    with $\lVert Ax\otimes By\rVert=\lVert Ax\rVert\lVert By\rVert$.
     If an input space is zero, the product input is zero and both sides of
     the gain formula vanish by convention.
 \end{proof}

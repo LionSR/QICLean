@@ -3,6 +3,16 @@
 This section collects factorization statements for Kronecker products of
 complex matrices, the action of the swap matrix on Kronecker products, the
 realignment of a bipartite matrix, and rank-one factorizations.
+\begin{tntensors}
+    \tndeclare{A,h}{gate, orange}
+    \tndeclare{B,k}{gate, blue}
+    \tndeclare{X,Y}{matrix, orange}
+    \tndeclare{\widetilde X,\widetilde Y}{matrix, blue}
+    \tndeclare{L,R}{matrix, yellow}
+    \tndeclare{K}{matrix, gray}
+    \tndeclare{K^\dagger}{matrix, gray}
+    \tndeclare{M}{gate, gray, wide=2}
+\end{tntensors}
 
 \begin{lemma}[Scalar factors of an identity Kronecker product]
     \label{thm:mpug_kronecker_identity_factors}
@@ -153,10 +163,9 @@ realignment of a bipartite matrix, and rank-one factorizations.
 
 \begin{proof}\leanok
     Associativity and the two inverse identities give
-    \begin{align}
-        LX & =(LX)(YR)=L(XY)R
-        =L(\widetilde X\widetilde Y)R=\widetilde YR.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ L & X } = \tn{ L & X & Y & R } = \tn{ L & \widetilde X & \widetilde Y & R } = \tn{ \widetilde Y & R }\,. \]
+    \end{tnmath}
     Multiplying $XY=\widetilde X\widetilde Y$ on the right by $R$ gives
     $X=\widetilde XK$. Multiplying it on the left by $L$ gives
     $\widetilde Y=KY$.
@@ -219,12 +228,9 @@ realignment of a bipartite matrix, and rank-one factorizations.
 \begin{proof}\leanok
     In product coordinates the swap matrix has entries
     $\mathbb S_{(i,j),(k,l)}=\delta_{i,l}\delta_{j,k}$. Therefore
-    \begin{align}
-        \tr\!\left[\mathbb S(A\otimes B)\right]
-         & =\sum_{i,j}A_{j,i}B_{i,j}
-        =\sum_{i,j}A_{i,j}B_{j,i}
-        =\tr(AB).
-    \end{align}
+    \begin{tnmath}
+        \[ \tr\!\left[\mathbb S(A\otimes B)\right] = \tn[trace=y]{ \times & \\ A & B } = \sum_{i,j}A_{j,i}B_{i,j} = \tn[trace]{ A : matrix & B : matrix } = \tr(AB)\,. \]
+    \end{tnmath}
     Taking $A=U$ and $B=U^\dagger$ gives
     $\tr(UU^\dagger)=\tr(\Id)=n$.
 \end{proof}
@@ -250,11 +256,9 @@ realignment of a bipartite matrix, and rank-one factorizations.
     In product coordinates the swap matrix has entries
     $\mathbb S_{(i,j),(k,l)}=\delta_{i,l}\delta_{j,k}$, so both sides
     of~(\ref{eq:matrix_swap_kron_left}) have entry
-    \begin{align}
-        \left[\mathbb S(A\otimes B)\right]_{(i_1,i_2),(j_1,j_2)}
-         & =A_{i_2,j_1}B_{i_1,j_2}
-        =\left[(B\otimes A)\mathbb S\right]_{(i_1,i_2),(j_1,j_2)}.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \times : up={i_1,i_2} & \\ A : down=j_1 & B : down=j_2 } = A_{i_2,j_1}B_{i_1,j_2} = \tn{ B : up=i_1 & A : up=i_2 \\ \times : down={j_1,j_2} & }\,. \]
+    \end{tnmath}
     Exchanging $A$ and $B$ gives~(\ref{eq:matrix_swap_kron_right}).
 \end{proof}
 
@@ -302,8 +306,11 @@ realignment of a bipartite matrix, and rank-one factorizations.
 
 \begin{proof}\leanok
     The swap matrix is self-adjoint and involutive, so
-    $\mathbb S^\dagger=\mathbb S$ and $\mathbb S^2=\Id$. Substitution gives
-    both identities.
+    $\mathbb S^\dagger=\mathbb S$ and $\mathbb S^2=\Id$,
+    \begin{tnmath}
+        \[ \tn{ \times & \\ \times & } = \tn{ | & | }\,. \]
+    \end{tnmath}
+    Substitution gives both identities.
 \end{proof}
 
 \begin{lemma}[Rank-one factorizations]
@@ -367,6 +374,10 @@ realignment of a bipartite matrix, and rank-one factorizations.
         R(M)_{(i,i'),(k,k')} & =M_{(i,k),(i',k')}.
         \notag
     \end{align}
+    The matrix $M$ is read from below to above, its realignment across the cut:
+    \begin{tnmath}
+        \[ \tn{ M : label=right, up={i,k}, down={i',k'} \\ : cut \on (1.5,.4)..(1.5,1.6) }\,, \qquad \tn{ A & B } \longmapsto \operatorname{vec}A\,(\operatorname{vec}B)^{\mathsf T}\,, \qquad \tn{ h & k \\ M : label=right & \\ : cut \on (1.5,.4)..(1.5,2.6) } = (h\otimes k)M\,. \]
+    \end{tnmath}
     Then $R(A\otimes B)=\operatorname{vec}A\,(\operatorname{vec}B)^{\mathsf T}$,
     and for matrices $h$ and $k$ acting on the first and second Kronecker
     factors,

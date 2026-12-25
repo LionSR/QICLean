@@ -2,6 +2,12 @@
 
 Throughout this section, ordered products are noncommutative and their
 factors are indexed by $\Fin{L}$ in increasing order.
+\begin{tntensors}
+    \tndeclare{E}{matrix, orange}
+    \tndeclare{F}{matrix, blue}
+    \tndeclare{M}{matrix, gray}
+    \tndeclare{v}{end, green}
+\end{tntensors}
 
 \begin{lemma}[Ordered products of sums and of scalar multiples]
     \label{lem:elementary_ordered_product_sum}
@@ -20,7 +26,11 @@ factors are indexed by $\Fin{L}$ in increasing order.
     $\prod_n(c_nA_n)=\bigl(\prod_nc_n\bigr)\prod_nA_n$ for scalars
     $c_n\in K$. Moreover $x_0\cdots x_m=(x_0\cdots x_{m-1})x_m$ in every
     monoid, and for matrices $E$ and $F_0,\ldots,F_{m-1}$ of compatible sizes,
-    $(EF_0)\cdots(EF_{m-1})E=E(F_0E)\cdots(F_{m-1}E)$. Finally, a sum over
+    $(EF_0)\cdots(EF_{m-1})E=E(F_0E)\cdots(F_{m-1}E)$, both being
+    \begin{tnmath}
+        \[ \tn{ E & F_0 & E & F_1 & E & \cdots & E & F_{m-1} & E }\,. \]
+    \end{tnmath}
+    Finally, a sum over
     tuples $\tau\colon\Fin{m+1}\to\alpha$ of a function of $\tau(0)$ and of the
     remaining tuple splits into a sum over the first value and a sum over the
     remaining tuple.
@@ -120,6 +130,13 @@ factors are indexed by $\Fin{L}$ in increasing order.
         \notag
     \end{align}
     with the cyclic convention $t_L=t_0$.
+    The path is the sequence of the indices on the lines:
+    \begin{tnmath}
+        \begin{gather*}
+            \bigl(M_0\cdots M_{L-1}v\bigr)_a = \tn{ M_0 : left=a & M_1 & \cdots & M_{L-1} & v \\ t_1 : note, above \on (1,1)--(2,1) \\ t_2 : note, above \on (2,1)--(3,1) \\ t_{L-1} : note, above \on (3,1)--(4,1) \\ t_L : note, above \on (4,1)--(5,1) }\,, \\
+            \tr(M_0\cdots M_{L-1}) = \tn[trace]{ M_0 & M_1 & \cdots & M_{L-1} \\ t_1 : note, above \on (1,1)--(2,1) \\ t_2 : note, above \on (2,1)--(3,1) \\ t_{L-1} : note, above \on (3,1)--(4,1) \\ t_0 : note, left \on (.5,1) }\,.
+        \end{gather*}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}

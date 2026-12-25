@@ -8,6 +8,16 @@ the real normal form of a skew-symmetric orthogonal matrix, and the gauges
 that make a pair $u,v$ with $\overline u=(x\otimes y)u$ and
 $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
 
+\begin{tntensors}
+    \tndeclare{u,\widetilde u}{isometry, violet}
+    \tndeclare{v,\widetilde v}{coisometry, violet}
+    \tndeclare{x,y,x^\dagger,y^\dagger}{gate, orange}
+    \tndeclare{U,V,\overline U,\overline V,U^\dagger,V^\dagger}{gate, yellow}
+    \tndeclare{\Lambda,\Lambda^\dagger,\Lambda',\Lambda'^\dagger}{gate, blue}
+    \tndeclare{Y}{gate, blue}
+    \tndeclare{R,R^T,R^\dagger}{gate, yellow, wide=2}
+\end{tntensors}
+
 \begin{lemma}[Scalar phase from a unitary relation]
     \label{thm:mpug_unitary_entrywise_scalar_phase}
     \lean{Matrix.scalar_mul_star_eq_one_of_mul_map_star_eq_smul_one}
@@ -489,8 +499,12 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     $v:\mathbb C^r\otimes\mathbb C^\ell\to\mathbb C^P$, and let $x,y$ be
     unitaries with
     \begin{align}
-        \overline u & =(x\otimes y)u, & \overline v & =v(y^\dagger\otimes x^\dagger).
+        \overline u & =(x\otimes y)u, & \overline v & =v(y^\dagger\otimes x^\dagger),
     \end{align}
+    that is
+    \begin{tnmath}
+        \[ \tn{ \overline u & } = \tn{ x & y \\ u & }\,, \qquad \tn{ \overline v & } = \tn{ v & \\ y^\dagger & x^\dagger }\,. \]
+    \end{tnmath}
     If $x=U^T\Lambda U$ and $y=V^T\Lambda'V$ with $U,V$ unitary, then
     $u'=(U\otimes V)u$ and $v'=v(V^\dagger\otimes U^\dagger)$ satisfy
     \begin{align}
@@ -533,8 +547,14 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
         thm:mpug_kronecker_identity_factors}
     For a unitary $U$, $\overline UU^T=\Id$, hence
     $\overline U\,U^T\Lambda U=\Lambda U$ and
-    $(U^T\Lambda U)^\dagger U^T=U^\dagger\Lambda^\dagger$. Conjugating $u'$
-    and $v'$ and inserting the two equations gives the first claim. Symmetric
+    $(U^T\Lambda U)^\dagger U^T=U^\dagger\Lambda^\dagger$. Conjugating $u'$ and $v'$ and inserting the two equations gives the first claim:
+    \begin{tnmath}
+        \begin{gather*}
+        \tn{ \overline{u'} : isometry, violet & } = \tn{ \overline U & \overline V \\ x & y \\ u & } = \tn{ \Lambda & \Lambda' \\ U & V \\ u & } = \tn{ \Lambda & \Lambda' \\ u' & }\,, \\
+        \tn{ \overline{v'} : coisometry, violet & } = \tn{ v & \\ y^\dagger & x^\dagger \\ V^T : gate, yellow & U^T : gate, yellow } = \tn{ v & \\ V^\dagger & U^\dagger \\ \Lambda'^\dagger & \Lambda^\dagger } = \tn{ v' & \\ \Lambda'^\dagger & \Lambda^\dagger }\,.
+        \end{gather*}
+    \end{tnmath}
+    Symmetric
     unitaries are $S^TS$ with $S$ unitary, by
     Lemma~\ref{lemma:conjclass-normalform-continuous}; skew-symmetric
     unitaries have even dimension, since an invertible skew-symmetric matrix
@@ -615,10 +635,12 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     $R^T(Y\otimes Y)=R^\dagger$ and $(Y\otimes Y)R^T=R^\dagger$. Set
     $\widetilde u=(\Id\otimes R^\dagger)u'$ and
     $\widetilde v=v'(\Id\otimes R^\dagger)$. Then
-    \begin{align}
-        \overline{\widetilde u} & =(\Id\otimes R^T)(\Id\otimes Y\otimes Y)u'=\widetilde u, \\
-        \overline{\widetilde v} & =v'(\Id\otimes Y\otimes Y)(\Id\otimes R^T)=\widetilde v,
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \overline{\widetilde u} : isometry, violet, wide=3 & & } = \tn{ | & R^T & \\ | & Y & Y \\ u' : isometry, violet, wide=3 & & } = \tn{ | & R^\dagger & \\ u' : isometry, violet, wide=3 & & }\,, \qquad
+        \tn{ \overline{\widetilde v} : coisometry, violet, wide=3 & & } = \tn{ v' : coisometry, violet, wide=3 & & \\ | & Y & Y \\ | & R^T & } = \tn{ v' : coisometry, violet, wide=3 & & \\ | & R^\dagger & }\,, \]
+    \end{tnmath}
+    where the left line carries $\Id_{r\ell/4}$; hence
+    $\overline{\widetilde u}=\widetilde u$ and $\overline{\widetilde v}=\widetilde v$,
     and $\widetilde u,\widetilde v$ are unitary whenever $u',v'$ are.
 \end{proof}
 

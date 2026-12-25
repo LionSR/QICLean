@@ -34,6 +34,14 @@ All products below are ordered with increasing index from left to right.
         \left(\prod_{i=0}^{j-1}X_i\right)(X_j-e)e^{M-1-j}.
         \label{eq:ldp_ordered_telescoping_identity}
     \end{align}
+    The summand with number $j$ is
+    \begin{tntensors}
+        \tndeclare{X}{matrix, orange}
+        \tndeclare{e}{matrix, gray}
+    \end{tntensors}
+    \begin{tnmath}
+        \[ \tn{ X_0 & \cdots & X_{j-1} & X_j-e : yellow & e & \cdots & e \\ M-1-j : brace, below \on (5,1)..(7,1) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     This is the case $Y_j=e$ of the telescoping identity in the proof of

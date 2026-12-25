@@ -50,9 +50,15 @@
 \end{lemma}
 
 \begin{proof}\leanok\uses{def:projective_rep}
-    Expanding $\rho(g)\,(\rho(h)\rho(k))$ and
-    $(\rho(g)\rho(h))\rho(k)$ with the projective multiplication law
-    (\ref{eq:symmetry_projective_law}) and equating the results by matrix
+    Expand $(\rho(g)\rho(h))\rho(k)$ and $\rho(g)\,(\rho(h)\rho(k))$ with the
+    projective multiplication law (\ref{eq:symmetry_projective_law}); an arrow with the scalar $z$ says that its
+    source is $z$ times its target:
+    \begin{tnmath}
+        \[ \diagram{ \rho(g)\rho(h)\rho(k) & \rho(gh)\rho(k) \\ \rho(g)\rho(hk) & \rho(ghk) \\
+        \omega(g,h) \wire (1,2), (2,2) \\ \omega(gh,k) : right \wire (2,2), (2,1) \\
+        \omega(h,k) : left \wire (1,2), (1,1) \\ \omega(g,hk) : below \wire (1,1), (2,1) } \]
+    \end{tnmath}
+    Equating the two results by matrix
     associativity relates the scalar factors; since $D > 0$, cancelling the
     invertible matrix factor gives (\ref{eq:symmetry_cocycle_identity}).
 \end{proof}

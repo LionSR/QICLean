@@ -1,4 +1,8 @@
 \section{Weighted geometric means and finite mean trees}\label{sec:matrix_mean_trees}
+\begin{tntensors}
+    \tndeclare{L_1,L_2,H}{matrix, orange}
+    \tndeclare{J,J^*}{matrix, yellow}
+\end{tntensors}
 
 This section follows the first part of the transport section of
 \cite{OpenAI2026AreaLaw} (Section~7, Lemma~7.1). For positive definite
@@ -80,7 +84,11 @@ tree is part of the data; no associativity of matrix means is used.
     vertex with a parameter $p\in[0,1]$ and two subtrees. Its root on inputs
     $(A_j)$ is $A_j$ at a leaf and $M_l\#_pM_r$ at an internal vertex with
     subtree roots $M_l$, $M_r$. The terminal weights are $\delta_j$ at a leaf
-    and $(1-p)w^{(l)}+p\,w^{(r)}$ at an internal vertex.
+    and $(1-p)w^{(l)}+p\,w^{(r)}$ at an internal vertex. For example, the tree
+    \begin{tnmath}
+        \[ \tree{ ((A_1 A_2)_{p:left} A_3)_q } \]
+    \end{tnmath}
+    has root $(A_1\#_pA_2)\#_qA_3$ and terminal weights $(1-q)(1-p)$, $(1-q)p$ and $q$.
 \end{definition}
 
 \begin{lemma}[Terminal weights and contraction]\label{lem:mean_tree_weights}
@@ -435,7 +443,10 @@ Then $L_2J^*=J^*L_1$, and for every matrix $H$ on $\mathcal H_2$,
 \begin{proof}\leanok
 Taking adjoints gives the first identity. Substitute $L_1J=JL_2$ and
 $J^*L_1=L_2J^*$ into the left side of
-(\ref{eq:mean_intertwiner_sandwich}).
+(\ref{eq:mean_intertwiner_sandwich}):
+\begin{tnmath}
+    \[ \tn{ L_1 & J & H & J^* & L_1 } = \tn{ J & L_2 & H & L_2 & J^* }\,. \]
+\end{tnmath}
 \end{proof}
 
 \begin{theorem}[Real powers along an intertwiner]
@@ -613,7 +624,12 @@ embedding identity for arbitrary $J$; it does not assert preservation of trace.
 \begin{proof}\leanok
 \uses{thm:mean_intertwiner_leaf_map,lem:weighted_channel_transport_identities}
 Applying $\Phi_j^A$ and then compressing gives the same result as
-compressing first and applying $\Phi_j^B$. Take trace adjoints, reversing
+compressing first and applying $\Phi_j^B$:
+\begin{tnmath}
+    \[ \diagram{ X & \Phi_j^A(X) \\ J^*XJ & J^*\Phi_j^A(X)J\,. \\ \Phi_j^A \wire (1,2), (2,2) \\ \wire (1,2), (1,1) \\
+    \wire (2,2), (2,1) \\ \Phi_j^B : below \wire (1,1), (2,1) } \]
+\end{tnmath}
+Take trace adjoints, reversing
 the composition order. The trace adjoint of
 $X\mapsto J^*XJ$ is $\rho\mapsto J\rho J^*$.
 \end{proof}
@@ -697,7 +713,14 @@ $w_h$, a mean tree $S_h$ for every $h$, positive definite old inputs $A_h$ and
 new inputs $A'_{h,c}$. Let $B_h$ be the root of $S_h$ on the inputs $A'_{h,c}$
 and $C_h=A_h^{-1/2}B_hA_h^{-1/2}$. For $0\le p\le1$ the interpolated tree
 replaces each leaf $h$ of $T$ by the vertex $A_h\#_pB_h$; let $M(p)$ be its
-root. For a nonzero vector $x$ put $N(p)=\|M(p)^{-1/4}x\|$,
+root. When $T$ has the two leaves $1$ and $2$ and the parameter $q$, so that $w_1=1-q$ and $w_2=q$, the interpolated
+tree is
+\begin{tnmath}
+    \[ \diagram{ & & & q & & & \\ & p & & & & p & \\ A_1 & & B_1 & & A_2 & & B_2 \\
+    1-q \wire (4,3), (2,2) : left \\ q \wire (4,3), (6,2) : right \\ 1-p \wire (2,2), (1,1) : left \\ p \wire (2,2), (3,1) : right \\
+    1-p \wire (6,2), (5,1) : left \\ p \wire (6,2), (7,1) : right } \]
+\end{tnmath}
+with the edge weights beside the edges and the tree $S_h$ below each vertex $B_h$. For a nonzero vector $x$ put $N(p)=\|M(p)^{-1/4}x\|$,
 $v(p)=M(p)^{-1/4}x/N(p)$, and define the transport states
 $\sigma_{j,u}=\Phi_j^\dagger\bigl(|M^{-iu}v\rangle\langle M^{-iu}v|\bigr)$, where
 $\Phi_j$ are the normalized derivative maps of the interpolated tree.

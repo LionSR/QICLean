@@ -37,7 +37,16 @@ the retained and omitted ordered words from one sample at a fixed time.
         lem:tagged_interleavings_length}
     The words in $E(u,v)$ are precisely the tagged interleavings of $u$ and $v$.
     Their duplicate-free enumeration has $\binom{|u|+|v|}{|u|}$ members.
-    The two filters partition the positions of each member.
+    The two filters partition the positions of each member. For $|u|=4$ and $|v|=2$, a member of $E(u,v)$ and its two
+    filtered words are
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1]{ w : note, left \on (.6,2.6) \\
+        : blue \wire (1,2.6), (1,1) \\ : blue \wire (2,2.6), (2,1) \\ : blue \wire (4,2.6), (3,1) \\ : blue \wire (6,2.6), (4,1) \\
+        : orange \wire (3,2.6), (6,1) \\ : orange \wire (5,2.6), (7,1) \\
+        u : brace, below, blue \on (1,1)..(4,1) \\ v : brace, below, orange \on (6,1)..(7,1) \\
+        : point, blue \at (1,2.6), (2,2.6), (4,2.6), (6,2.6), (1,1), (2,1), (3,1), (4,1) \\
+        : point, orange \at (3,2.6), (5,2.6), (6,1), (7,1) }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Joint filtered-word masses]

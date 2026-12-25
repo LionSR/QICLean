@@ -1,5 +1,10 @@
 \section{The actual good density and subgroup expectations}
 \label{sec:replica_good_configuration_expectation}
+\begin{tntensors}
+    \tndeclare{f}{state, green, wide=2}
+    \tndeclare{\rho_G}{gate, green}
+    \tndeclare{X}{gate, orange}
+\end{tntensors}
 
 \begin{definition}[Coordinates of the traced copies]
 \label{def:bad_configuration_trace_equiv}
@@ -34,7 +39,11 @@ No normalization or symmetry is assumed.
 The good coordinates in the two descriptions coincide. The bad
 coordinates differ exactly by the equivalence in
 Definition~\ref{def:bad_configuration_trace_equiv}. Changing the
-summation variable in the partial trace proves the identity.
+summation variable in the partial trace proves the identity. With the
+good copies on the left leg of $f$ and the bad copies on the right leg,
+\begin{tnmath}
+    \[ \rho_G = \tn{ | & \cap & \\ f & & | \\ \bar f : down & & | \\ | & \cup & }\,. \]
+\end{tnmath}
 \end{proof}
 
 \begin{theorem}[Good-subgroup exponential expectations]
@@ -68,7 +77,11 @@ family, as used in
 \uses{thm:replica_good_configuration_grouped_density,thm:grouped_configuration_exponential}
 In the grouped coordinates the full exponential equals the good-copy
 exponential tensored with the bad-copy identity. The defining identity
-of the partial trace gives the first equality. Apply it to the five
+of the partial trace gives the first equality: with $X=\exp\bigl(\sum_ja_jF_{S_j,m}\bigr)$ on the good copies,
+\begin{tnmath}
+    \[ \tn{ \bar f : down & \\ X & | \\ f & } = \tn[trace=y]{ X \\ \rho_G }\,. \]
+\end{tnmath}
+Apply it to the five
 regions $QC,VR,Y,C,R$ with coefficients $-a,-a,a,a,a$ and cancel
 the $Q,V$ singleton terms to obtain the second.
 \end{proof}

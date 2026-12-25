@@ -44,6 +44,14 @@
     $G=\prod_kG_{m_k}$ has the unitary representation
     $U(g)=\bigoplus_k g_k\otimes I_{d_k}$ on
     $\bigoplus_k\mathbb C^{m_k}\otimes\mathbb C^{d_k}$.
+    With $\mathbb C^{m_k}$ on the left line and $\mathbb C^{d_k}$ on the right one,
+    \begin{tntensors}
+        \tndeclare{g}{gate, orange}
+        \tndeclare{B}{gate, blue}
+    \end{tntensors}
+    \begin{tnmath}
+        \[ U(g)=\bigoplus_k\;\tn{ g_k & | }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Commutant of independent multiplicity actions]%
@@ -63,7 +71,10 @@
     $\bigoplus_k C_k\otimes I_{d_k}$, and commutation passes to this span.
     Swapping the two tensor factors on each block and applying the commutant
     formula for a direct sum of full matrix algebras characterizes the commutant;
-    conversely, $I_{m_k}\otimes B_k$ commutes with $g_k\otimes I_{d_k}$.
+    conversely,
+    \begin{tnmath}
+        \[ \tn{ | & B_k \\ g_k & | } = \tn{ g_k & B_k } = \tn{ g_k & | \\ | & B_k }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Unital matrix algebras as finite-group commutants]%

@@ -1,5 +1,10 @@
 \section{Local Gauss operators of a finite group}
 \label{sec:monomial_gauss}
+\begin{tntensors}
+    \tndeclare[circuit]{R,R^\dagger}{op, orange}
+    \tndeclare[circuit]{\cdot g^{-1},\cdot h^{-1},\cdot(gh)^{-1}}{op, blue}
+    \tndeclare[circuit]{g\cdot,h\cdot,gh\cdot}{op, blue}
+\end{tntensors}
 
 \begin{lemma}[Finite-group unitary average is an orthogonal projection]
     \label{thm:mpug_finite_group_unitary_average_projection}
@@ -157,6 +162,11 @@
     Equivalently, the block from $(a,b)$ to $T_g(a,b)$ is
     $(R_{T_g(a,b)})^{-1}R_{a,b}$ and every other block in that column
     vanishes.
+    With the matter space on the upper line, the two gauge labels below it, $R$ joined by dots to the labels which
+    select $R_{a,b}$, and time running to the right,
+    \begin{tnmath}
+        \[ \mathcal G_g = \circuit{ i : qubit & R & & R^\dagger & \\ a : qubit & \bullet & \cdot g^{-1} & \bullet & \\ b : qubit & \bullet & g\cdot & \bullet & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Gauss operators form a unitary representation]
@@ -199,8 +209,11 @@
         \lambda_{a,b}^{T_h(a,b)}
          & =\lambda_{a,b}^{T_{gh}(a,b)},
     \end{align}
-    by the comparison composition law and
-    $T_gT_h=T_{gh}$. At $e$, every surviving comparison is the identity.
+    by the comparison composition law and $T_gT_h=T_{gh}$:
+    \begin{tnmath}
+        \[ \circuit{ & R & & R^\dagger & R & & R^\dagger & \\ & \bullet & \cdot h^{-1} & \bullet & \bullet & \cdot g^{-1} & \bullet & \\ & \bullet & h\cdot & \bullet & \bullet & g\cdot & \bullet & } = \circuit{ & R & & R^\dagger & \\ & \bullet & \cdot(gh)^{-1} & \bullet & \\ & \bullet & gh\cdot & \bullet & }\,. \]
+    \end{tnmath}
+    At $e$, every surviving comparison is the identity.
     Reversing a comparison gives
     $(\lambda_{a,b}^{c,d})^\dagger=\lambda_{c,d}^{a,b}$, so taking the adjoint
     gives $\mathcal G_g^\dagger=\mathcal G_{g^{-1}}$. The product with this

@@ -2,6 +2,15 @@
 
 Matrix-valued functions of a real parameter are differentiated entry by
 entry, without fixing a matrix norm.
+\begin{tntensors}
+    \tndeclare{V}{mps, gray}
+    \tndeclare{\widehat V}{mps, blue}
+    \tndeclare{G,Q}{gate, yellow}
+    \tndeclare{X}{gate, orange}
+    \tndeclare{X_1,X_2,X_3}{matrix, orange}
+    \tndeclare{g_1(t),g_2(t),g_3(t)^{-1}}{matrix, yellow}
+    \tndeclare{L}{fuse, green}
+\end{tntensors}
 
 \begin{lemma}[A first-order quotient rule]
     \label{lem:glm_l_path_quotient_rule}
@@ -45,7 +54,10 @@ entry, without fixing a matrix norm.
     $c(\gamma)\operatorname{tr}(V^i(\gamma)\widehat V^k(\gamma))=\delta_{ik}$.
     Then for $\gamma_0,\gamma\in U$ there is an invertible matrix $G$ with
     $V^i(\gamma)=\sum_kG_{ik}V^k(\gamma_0)$ for every $i$. No continuity of
-    $\gamma\mapsto X(\gamma)$ is assumed.
+    $\gamma\mapsto X(\gamma)$ is assumed. With the index $i$ above, the two hypotheses and the conclusion are
+    \begin{tnmath}
+        \[ \frac{d}{d\gamma}\,\tn{ V(\gamma) } = \tn{ X(\gamma) \\ V(\gamma) }\,, \qquad c(\gamma)\,\tn[trace]{ V(\gamma) : up=i & \widehat V(\gamma) : up=k } = \delta_{ik}\,, \qquad \tn{ V(\gamma) } = \tn{ G \\ V(\gamma_0) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -100,6 +112,13 @@ entry, without fixing a matrix norm.
         \label{eq:glm_l_path_integrated}
     \end{align}
     All derivatives are assumed to exist at every point of $I$.
+    With one line for each tensor factor, the equation and its solution are
+    \begin{tnmath}
+        \begin{gather*}
+        \tn{ L' : fuse, green & \\ & } = \tn{ X_1 & L & \\ - & & } + \tn{ - & L & \\ X_2 & & } - \tn{ L & X_3 \\ & }\,, \\
+        \tn{ L(t) & \\ & } = \tn{ g_1(t) & L(t_0) & g_3(t)^{-1} \\ g_2(t) & & }\,.
+        \end{gather*}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok

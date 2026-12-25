@@ -1,4 +1,13 @@
 \section{Representations of matrix algebras and coalgebras}
+\begin{tntensors}
+    \tndeclare{P,\rho(M),\rho(1)}{matrix, gray}
+    \tndeclare{W}{matrix, blue, right[blue]}
+    \tndeclare{V}{matrix, blue, left[blue]}
+    \tndeclare{M}{matrix, orange, left[blue], right[blue]}
+    \tndeclare{\Delta}{split, blue}
+    \tndeclare{m}{fuse, gray}
+    \tndeclare{\epsilon}{end, orange}
+\end{tntensors}
 
 \begin{lemma}[Splitting an arbitrary idempotent]
     \label{thm:glm_boundary_idempotent}
@@ -6,7 +15,10 @@
     \leanok
     Every idempotent $P\in M_D(K)$ over a field factors as $P=WV$,
     $VW=I_m$, with $m=\operatorname{rank}P$. This includes $m=0$ and
-    imposes no self-adjointness condition.
+    imposes no self-adjointness condition. With the $m$-dimensional space on the blue line,
+    \begin{tnmath}
+        \[ \tn{ P } = \tn{ W & V }\,, \qquad \tn{ V & W } = \tn{ - : blue }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -38,6 +50,13 @@
         \rho(1) & =\sum_{c,\mu}W_{c\mu}V_{c\mu}.
         \label{eq:glm_boundary_matrix_reconstruct}
     \end{align}
+    With $K^{D_c}$ on the blue lines, these equations are
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ V_{c\mu} & W_{d\nu} } = \delta_{cd}\,\delta_{\mu\nu}\;\tn{ - : blue }\,, \\
+            \tn{ \rho(M) } = \sum_{c,\mu}\;\tn{ W_{c\mu} & M_c & V_{c\mu} }\,, \qquad \tn{ \rho(1) } = \sum_{c,\mu}\;\tn{ W_{c\mu} & V_{c\mu} }\,.
+        \end{gather*}
+    \end{tnmath}
     Zero-dimensional factors and zero multiplicities are allowed. This is
     the decomposition of \cite[Appendix~A]{GarreRubio2023MPOSym}.
 \end{lemma}
@@ -76,7 +95,14 @@
         \label{eq:mpoalg_pre_bialgebra_counit}
     \end{align}
     after the standard identifications of the two triple tensor products and
-    of $R\otimes\mathcal A$ and $\mathcal A\otimes R$ with $\mathcal A$.
+    of $R\otimes\mathcal A$ and $\mathcal A\otimes R$ with $\mathcal A$. Read from left to right, with one line for each
+    copy of $\mathcal A$, the first tensor factor above, and $m$ the product, they are
+    \begin{tnmath}
+        \begin{gather*}
+        \tn{ m & \Delta \\ & } = \tn{ \Delta & - & m \\ & \times : tall=2 & \\ \Delta & & m \\ & - & }\,, \qquad \tn{ \Delta : tall=3 & \Delta \\ & \\ & - } = \tn{ \Delta : tall=3 & - \\ & \Delta \\ & }\,, \\
+        \tn{ \Delta & \epsilon \\ & - } = \tn{ - } = \tn{ \Delta & - \\ & \epsilon }\,.
+        \end{gather*}
+    \end{tnmath}
     Neither $\Delta(1)=1\otimes1$ nor any relation between $\epsilon$
     and the unit or the product is required. Every bialgebra is a
     pre-bialgebra.
@@ -313,7 +339,10 @@
     the isomorphism $\mathrm{SU}(2)/\ker R \cong \mathrm{SO}(3)$ to yield
     $\bar F$ with $\bar F \circ R = F$. Because $R$ is a quotient map
     (Theorem~\ref{thm:su2_so3_covering}), continuity of $\bar F \circ R = F$
-    implies continuity of $\bar F$.
+    implies continuity of $\bar F$:
+    \begin{tnmath}
+        \[ \diagram{ \mathrm{SU}(2) & H \\ \mathrm{SO}(3) & \\ F \wire (1,2), (2,2) \\ R \wire (1,2), (1,1) \\ \bar F : dashes, below \wire (1,1), (2,2) } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Unique $\mathrm{SU}(2)$ lift of a continuous projective representation of $\mathrm{SO}(3)$]%
@@ -333,6 +362,10 @@
         \pi_D \circ \tilde\rho & = \rho \circ R.
         \label{eq:so3_unique_lift}
     \end{align}
+    This is the commuting square
+    \begin{tnmath}
+        \[ \diagram{ \mathrm{SU}(2) & \mathrm{SU}(D) \\ \mathrm{SO}(3) & \mathrm{PU}(D) \\ \tilde\rho : dashes \wire (1,2), (2,2) \\ \rho : below \wire (1,1), (2,1) \\ R \wire (1,2), (1,1) \\ \pi_D \wire (2,2), (2,1) } \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -494,8 +527,8 @@
     \begin{align}
         \frac{\omega(g_1, g_2)}{\omega(g_2, g_1)}\,U(g_2) U(g_1)
          & = U(g_1) U(g_2)
-        = c_1 c_2\,\tilde\rho(A_x)\tilde\rho(A_z)
-        = c_1 c_2\,\varepsilon(\rho)\,\tilde\rho(A_z)\tilde\rho(A_x)
+        = c_1 c_2\,\tilde\rho(A_x)\tilde\rho(A_z) \notag \\
+         & = c_1 c_2\,\varepsilon(\rho)\,\tilde\rho(A_z)\tilde\rho(A_x)
         = \varepsilon(\rho)\,U(g_2) U(g_1).
         \notag
     \end{align}

@@ -1,5 +1,10 @@
 \section{Kernel of the adjoint Liouvillian}
 \label{sec:liouvillian_kernel}
+\begin{tntensors}
+    \tndeclare{L_j,L_j^\dagger}{matrix, blue}
+    \tndeclare{\rho}{matrix, green}
+    \tndeclare{A}{matrix, orange}
+\end{tntensors}
 %% ---------------------------------------------------------
 
 %% Source: \cite[Section~7.1, Theorem~7.2]{Wolf2012Quantum}.
@@ -51,7 +56,11 @@
 
 \begin{proof}
     \leanok
-    Expand the Schr\"odinger and Heisenberg formulas and apply cyclicity of the trace term by term.
+    Expand the Schr\"odinger and Heisenberg formulas and apply cyclicity of the trace term by term. For the terms
+    $L_j\rho L_j^\dagger$ this is
+    \begin{tnmath}
+        \[ \tn[trace]{ L_j & \rho & L_j^\dagger & A } = \tn[trace]{ \rho & L_j^\dagger & A & L_j }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Commutant of the Lindblad data]

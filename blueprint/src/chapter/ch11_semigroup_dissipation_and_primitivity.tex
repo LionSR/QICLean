@@ -100,7 +100,10 @@
     \leanok
     \uses{thm:pauli_conjugation_identities}
     Cyclicity of the trace makes each map
-    $X\mapsto\sigma_aX\sigma_a-X$ symmetric for the Hilbert--Schmidt pairing.
+    $X\mapsto\sigma_aX\sigma_a-X$ symmetric for the Hilbert--Schmidt pairing:
+    \begin{tnmath}
+        \[ \tn[trace]{ X^\dagger & \sigma_a & Y & \sigma_a } = \tn[trace]{ \sigma_a & X^\dagger & \sigma_a & Y }\,. \]
+    \end{tnmath}
     Real linear combinations preserve this symmetry.
 \end{proof}
 

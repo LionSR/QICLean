@@ -253,6 +253,11 @@
 %% ---------------------------------------------------------
 \section{Perturbation theory}
 \label{sec:perturbation}
+\begin{tntensors}
+    \tndeclare{e^{(t-s)L},e^{(t-s_1)L},e^{(s_1-s_2)L},e^{s_2L}}{matrix, blue}
+    \tndeclare{e^{sL'}}{matrix, green}
+    \tndeclare{\Delta}{matrix, orange}
+\end{tntensors}
 %% ---------------------------------------------------------
 
 \begin{theorem}[Duhamel formula]\label{thm:duhamel_formula_ch12}
@@ -273,7 +278,11 @@
     Then $f'(s) = e^{(t-s)L}\Delta\,e^{sL'}$ by
     Theorem~\ref{thm:hasDerivAt_expSemigroupCLM_ch12}, and
     $e^{tL'} - e^{tL} = f(t) - f(0) = \int_0^t f'(s)\,ds$,
-    which gives (\ref{eq:semigroup_duhamel}).
+    which gives (\ref{eq:semigroup_duhamel}). Read from the right, the integrand
+    \begin{tnmath}
+        \[ \tn{ e^{(t-s)L} & \Delta & e^{sL'} } \]
+    \end{tnmath}
+    is the perturbed evolution up to time $s$, one insertion of $\Delta$, and the unperturbed evolution up to time $t$.
 \end{proof}
 
 \begin{theorem}[Perturbation bound]\label{thm:perturbation_bound_ch12}
@@ -313,6 +322,14 @@
     Apply (\ref{eq:semigroup_perturbation_bound}) and bound both suprema
     by $1$.
 \end{proof}
+
+The Dyson iterates are $\widetilde T^{(0)}_t=e^{tL}$ and
+$\widetilde T^{(n+1)}_t=\int_0^te^{(t-s)L}\Delta\,\widetilde T^{(n)}_s\,ds$, the integral being zero for $t<0$. For $t\geq0$ the
+iterate $\widetilde T^{(2)}_t$ is the
+integral over $0\leq s_2\leq s_1\leq t$ of the product with two insertions
+\begin{tnmath}
+    \[ \tn{ e^{(t-s_1)L} & \Delta & e^{(s_1-s_2)L} & \Delta & e^{s_2L} }\,. \]
+\end{tnmath}
 
 \begin{theorem}[Factorial norm bound for Dyson iterates]
     \label{thm:norm_dysonTerm_le_ch12}
@@ -421,6 +438,16 @@
 %% ---------------------------------------------------------
 \section{GKSL/Lindblad generators}
 \label{sec:gksl_generators}
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{L,L',\widetilde L,\widetilde L'}{mps, blue}
+    \tndeclare{F}{mps, violet}
+    \tndeclare{\rho}{matrix, green}
+    \tndeclare{\kappa}{matrix, yellow}
+    \tndeclare{U}{gate, yellow}
+    \tndeclare{C^T,B^T,B}{gate, orange}
+    \tndeclare{\tau_\phi}{gate, gray, wide=2}
+\end{tntensors}
 %% ---------------------------------------------------------
 
 This section characterizes generators of semigroups of completely
@@ -441,6 +468,10 @@ which shows that such generators have the standard Lindblad form.
         &= \phi(\rho) - \kappa\rho - \rho\kappa^\dagger.
         \label{eq:semigroup_generator_decomp}
     \end{align}
+    With Kraus operators $K_i$ of $\phi$ and the sum over $i$ on the vertical line, this is
+    \begin{tnmath}
+        \[ L(\rho) = \tn{ K & \rho) \\ \bar K & } - \tn{ \kappa & \rho) \\ - & } - \tn{ - & \rho) \\ \bar\kappa & }\,. \]
+    \end{tnmath}
     This is \cite[Equation~(7.14)]{Wolf2012Quantum}.
 \end{definition}
 
@@ -490,7 +521,10 @@ which shows that such generators have the standard Lindblad form.
         = \tr\bigl((\phi^*(\Id)-\kappa-\kappa^\dagger)\rho\bigr)$,
     and this vanishes for every $\rho$ if and only if
     $\phi^*(\Id)=\kappa+\kappa^\dagger$, because the trace pairing is
-    nondegenerate.
+    nondegenerate. The trace closes the two lines on the left, and the condition is
+    \begin{tnmath}
+        \[ \tn{ ( & K \\ & \bar K } = \tn{ ( & \kappa \\ & - } + \tn{ ( & - \\ & \bar\kappa }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \subsection{The Lindblad form}
@@ -620,7 +654,12 @@ which shows that such generators have the standard Lindblad form.
 \begin{proof}
     \leanok
     Write $L(\rho) = \phi(\rho)-\kappa\rho-\rho\kappa^\dagger$.
-    The left- and right-multiplication terms are annihilated by $P$, so the
+    With $\tau_\phi=(\phi\otimes\id)(\ketbra{\Omega}{\Omega})$ and $\ket\Omega$ drawn as an arc,
+    \begin{tnmath}
+        \[ (L\otimes\id)(\ketbra{\Omega}{\Omega}) = \tn{ \tau_\phi & } - \frac1d\; \tn{ \kappa : gate & | \\ \cup & \\ \cap & }
+        - \frac1d\; \tn{ \cup & \\ \cap & \\ \kappa^\dagger : gate, yellow & | }\,. \]
+    \end{tnmath}
+    The left- and right-multiplication terms contain the bare arc $\ket\Omega$ or $\bra\Omega$ and are annihilated by $P$, so the
     projected Choi matrix reduces to the projected Choi matrix of $\phi$, which
     is positive.
 \end{proof}
@@ -720,6 +759,11 @@ which shows that such generators have the standard Lindblad form.
 
 \begin{proof}
     \leanok
+    By (\ref{eq:semigroup_kraus_shift}), the map $\phi'$ is
+    \begin{tnmath}
+        \[ \tn{ L' \\ \bar L' } = \tn{ L \\ \bar L } + \sum_i\overline{c_i}\; \tn{ L_i : matrix \\ - } + \sum_ic_i\; \tn{ - \\ \bar L_i : matrix }
+        + \sum_i|c_i|^2\; \tn{ - \\ - }\,. \]
+    \end{tnmath}
     Direct expansion of~(\ref{eq:semigroup_kraus_shift}) and
     (\ref{eq:semigroup_drift_shift}) cancels the linear, quadratic, and
     purely imaginary scalar terms.
@@ -799,7 +843,10 @@ which shows that such generators have the standard Lindblad form.
     is a scalar matrix; its scalar is purely imaginary, proving
     (\ref{eq:semigroup_drift_unique}). Theorem~\ref{thm:kraus_rect_freedom}
     applied to the zero-padded Kraus families gives
-    (\ref{eq:semigroup_kraus_unitary}).
+    (\ref{eq:semigroup_kraus_unitary}), that is, the unitary acts on the index of the Kraus operators:
+    \begin{tnmath}
+        \[ \tn{ \widetilde L' } = \tn{ U \\ \widetilde L }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \subsection{Trace-annihilation and trace preservation}
@@ -955,7 +1002,11 @@ which shows that such generators have the standard Lindblad form.
 \begin{proof}
     \leanok
     Forward: diagonalize $C=B^\dagger B$ and set
-    $L_j=\sum_k B_{jk}F_k$.
+    $L_j=\sum_k B_{jk}F_k$, so that the completely positive parts agree,
+    \begin{tnmath}
+        \[ \sum_{k,l}C_{lk}F_k\rho F_l^\dagger = \tn{ F & \rho) \\ C^T & \\ \bar F & } = \tn{ F & \rho) \\ B^T & \\ \bar B : gate & \\ \bar F & }
+        = \tn{ L & \rho) \\ \bar L & }\,. \]
+    \end{tnmath}
     Reverse: keep the same Hamiltonian and family $F_k=L_k$, and take
     $C=\Id$.
 \end{proof}

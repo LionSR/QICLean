@@ -700,6 +700,12 @@ two-factor containment assertions of
 (compare \cite[Section~4.3, lines~1137--1169]{SchumacherWerner2004QCA}) and
 identifying the full-matrix specialization through the Kronecker
 star-isomorphism.
+\begin{tntensors}
+    \tndeclare{a}{state, green, wide=2}
+    \tndeclare{\omega,\varphi}{state, orange, down}
+    \tndeclare{e,f}{state, blue}
+    \tndeclare{X}{gate, gray, wide=2}
+\end{tntensors}
 
 \begin{definition}[Coefficient slices and tensor-product subspaces]
     \label{def:tensor_support_slices}
@@ -720,7 +726,11 @@ star-isomorphism.
     \end{align}
     are the unique complex-linear maps acting on simple tensors by
     $(\operatorname{id}\otimes\omega)(x\otimes y)=\omega(y)x$ and
-    $(\varphi\otimes\operatorname{id})(x\otimes y)=\varphi(x)y$.
+    $(\varphi\otimes\operatorname{id})(x\otimes y)=\varphi(x)y$. With $\mathcal B_1$ on the left line and
+    $\mathcal B_2$ on the right one,
+    \begin{tnmath}
+        \[ (\operatorname{id}\otimes\omega)(a) = \tn{ | & \omega \\ a & }\,, \qquad (\varphi\otimes\operatorname{id})(a) = \tn{ \varphi & | \\ a & }\,. \]
+    \end{tnmath}
     For subspaces $S\subseteq\mathcal B_1$ and $T\subseteq\mathcal B_2$, their
     tensor-product subspace $S\otimes_{\C} T\subseteq\mathcal B_1\otimes_{\C}\mathcal B_2$
     is the image of the canonical inclusion map
@@ -746,6 +756,10 @@ star-isomorphism.
         a & =\sum_\nu f_\nu\otimes (\varphi_\nu\otimes\operatorname{id})(a).
         \notag
     \end{align}
+    In pictures,
+    \begin{tnmath}
+        \[ \tn{ a & } = \sum_\mu\;\tn{ | & e_\mu \\ | & \omega_\mu \\ a & } = \sum_\nu\;\tn{ f_\nu & | \\ \varphi_\nu & | \\ a & }\,. \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -1045,7 +1059,11 @@ star-isomorphism.
     be the Kronecker star-algebra isomorphism. For any $X\in M_{I\times J}(\C)$,
     evaluating the left slice of $\Phi^{-1}(X)$ against the dual basis
     functional of the matrix unit $E_{ij}\in M_J(\C)$ extracts the matrix block
-    $(a,b)\mapsto X((a,i),(b,j))$, and symmetrically for the right factor.
+    $(a,b)\mapsto X((a,i),(b,j))$, and symmetrically for the right factor: the lines with fixed indices are
+    those of the factor against which one slices,
+    \begin{tnmath}
+        \[ X((a,i),(b,j)) = \tn{ X : up={a,i}, down={b,j} }\,. \]
+    \end{tnmath}
     Consequently, for every unital star-subalgebra
     $\mathcal A\subseteq M_{I\times J}(\C)$, its matrix-coordinate left and
     right support algebras coincide with

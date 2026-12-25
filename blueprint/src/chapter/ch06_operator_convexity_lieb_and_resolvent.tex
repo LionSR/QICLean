@@ -1,4 +1,9 @@
 \section{Lieb concavity theorem}
+\begin{tntensors}
+    \tndeclare{K,K^\dagger}{gate, gray}
+    \tndeclare{A^x}{gate, blue}
+    \tndeclare{B^y,(B^\top)^y}{gate, orange}
+\end{tntensors}
 
 The Lieb concavity theorem rests on a scalar integral identity that expresses the
 geometric interpolation $a^s b^{1-s}$ as a positive average of the elementary
@@ -299,7 +304,12 @@ of $A^s B^{1-s}$.
         \notag
     \end{align}
     expresses the trace functional as the quadratic form of the Kronecker
-    product at that vector. Applying this positive quadratic form to the
+    product at that vector:
+    \begin{tnmath}
+        \[ \tn{ \cap & \\ K^\dagger & | \\ A^x & (B^\top)^y \\ K & | \\ \cup & }
+        = \tn[trace]{ K^\dagger : matrix & A^x : matrix & K : matrix & B^y : matrix }\,. \]
+    \end{tnmath}
+    Applying this positive quadratic form to the
     Loewner inequality gives the concavity of the real part of the trace.
 \end{proof}
 

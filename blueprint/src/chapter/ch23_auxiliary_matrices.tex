@@ -1,4 +1,21 @@
 \section{Matrix identities, isometric frames and nonnegative matrices}
+In the pictures of this section a product of matrices is read from left to right, and a tensor product stands
+as two parallel lines or, where the text says so, as lines side by side.
+
+\begin{tntensors}
+    \tndeclare{F,J}{matrix, yellow, taper-right, right[blue]}
+    \tndeclare{F^\dagger}{matrix, yellow, taper-left, left[blue]}
+    \tndeclare{S_g}{matrix, blue, bond[blue]}
+    \tndeclare{V_g,U_g}{matrix, orange}
+    \tndeclare{K}{matrix, yellow, taper-right, right[blue]}
+    \tndeclare{K^\dagger}{matrix, yellow, taper-left, left[blue]}
+    \tndeclare{X}{matrix, blue, bond[blue]}
+    \tndeclare{a}{mps, gray, left=none}
+    \tndeclare{b}{mps, green, left=none}
+    \tndeclare{a'}{mps, gray, right=none}
+    \tndeclare{b'}{mps, green, right=none}
+    \tndeclare{g}{matrix, yellow}
+\end{tntensors}
 
 \begin{definition}[Embedding replacing an occupied frame]
     \label{def:isometric_frame_embedding}
@@ -40,9 +57,12 @@
     With $P=FF^\dagger$, idempotence and self-adjointness $P^2=P=P^\dagger$
     give $E^\dagger E=FJ^\dagger JF^\dagger+(I-P)^2=P+I-P=I$ and $EF=(J,0)$.
     Taking adjoints of $U_gF=FS_g$ and multiplying by the unitary actions
-    gives $F^\dagger U_g=S_gF^\dagger$. Thus $U_gP=PU_g$ and
-    $V_gJF^\dagger=JF^\dagger U_g$, establishing the two components of the
-    intertwining identity.
+    gives $F^\dagger U_g=S_gF^\dagger$. Thus
+    \begin{tnmath}
+        \begin{gather*} V_gJF^\dagger = \tn{ V_g & J & F^\dagger } = \tn{ J & S_g & F^\dagger } = \tn{ J & F^\dagger & U_g } = JF^\dagger U_g\,, \\
+        U_gP = \tn{ U_g & F & F^\dagger } = \tn{ F & S_g & F^\dagger } = \tn{ F & F^\dagger & U_g } = PU_g\,, \end{gather*}
+    \end{tnmath}
+    which establishes the two components of the intertwining identity.
 \end{proof}
 
 \begin{lemma}[Inverse of a unitary invertible matrix]
@@ -153,6 +173,10 @@
     \leanok
     For an isometry $K:\C^D\to\C^k$ and a matrix $X\in\MN{D}$, set
     $\widetilde X=KXK^\dagger+(I-KK^\dagger)$.
+    With blue lines for $\C^D$ and black ones for $\C^k$,
+    \begin{tnmath}
+        \[ \widetilde X = \tn{ K & X & K^\dagger } + \tn{ - } - \tn{ K & K^\dagger }\,, \qquad\qquad \tn{ K^\dagger & K } = \tn{ - : blue }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Comparison of supported frames]
@@ -184,8 +208,11 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Multiply the defining matrix extension by $K$ and $K^\dagger$ and
-    use $K^\dagger K=I$. The support projection absorbs $\sigma$ on
+    Since $K^\dagger K=I$,
+    \begin{tnmath}
+        \[ \widetilde XK = \tn{ K & X & K^\dagger & K } + \tn{ K } - \tn{ K & K^\dagger & K } = \tn{ K & X } = KX\,, \]
+    \end{tnmath}
+    and $K^\dagger\widetilde X=XK^\dagger$ in the same way. The support projection absorbs $\sigma$ on
     both sides, giving the reconstruction identity. The same identities
     prove the commutation and nested-compression assertions.
     Multiplication of $KK^\dagger JJ^\dagger=JJ^\dagger$ by $J$ gives
@@ -270,6 +297,10 @@
     independent, then $b'_\nu=\sum_\mu g_{\mu\nu}a'_\mu$ with the same $g$.
     If $(a_\mu)$ is linearly independent, $a=gb$ and $b=g'a$, then
     $gg'=I$.
+    With $K$ on the horizontal line, the points $p$ and $q$ above, and the second index of $g$ on its left,
+    \begin{tnmath}
+        \[ \tn{ a : up=p & a' : up=q } = \tn{ b : up=p & b' : up=q } \quad\Longrightarrow\quad \tn{ a } = \tn{ b & g }\,, \qquad \tn{ b' } = \tn{ g & a' }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -308,6 +339,7 @@
                       & \longrightarrow(A\times O)\times(B\times C),\notag \\
         ((b,o),(a,c)) & \longmapsto((a,o),(b,c)).\notag
     \end{align}
+    It exchanges the sets $A$ and $B$ and leaves $O$ and $C$ in their places.
     Let $R$ be a set with distinguished elements $0,1$ and a binary
     multiplication. For arbitrary sets $Y,Z$ and a matrix $X$ on $Y\times Z$
     over $R$, write $X^{\mathrm R}_{yy'}$ for the matrix on $Z$ with entries
@@ -341,6 +373,11 @@
     $(\sum_{t\in I}M_t\otimes V_t)^\Phi$ for every family $(M_t)$.
     No commutativity of $R$ or nonemptiness of the index sets is required.
     This is the change of the two cuts in~\cite[Proposition~5.7]{Arad2016RigorousRG}.
+    With one vertical line for each of the four sets, the row indices above and the column indices below,
+    \begin{tnmath}
+        \[ \tn{ : perm={3,2,1,4}, wide=4, up={a,o,b,c} & & & \\ M : gate, gray, wide=2 & & V : gate, orange, wide=2 & \\ : perm={3,2,1,4}, wide=4, down={a',o',b',c'} & & & }
+        = \sum_{a,a'\in A}\sum_{b,b'\in B}\; \tn{ E_{aa'} : gate, blue & M^{\mathrm R}_{bb'} : gate, gray & E_{bb'} : gate, blue & V^{\mathrm R}_{aa'} : gate, orange }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -405,6 +442,11 @@
     Every displayed product is taken in increasing order. Empty products are
     identity matrices, and the empty alphabet and empty matrix index sets are
     included. No commutativity assumption is made on the matrices.
+    On the right side a letter of $w$ replaces a matrix $K_j$ on the first tensor factor by $c_jR_a$ and puts
+    $N_a$ on the second one. For $h=4$ and $w=(a,b)$ one of the six terms of $C_R(s,w)\otimes N_aN_b$ is
+    \begin{tnmath}
+        \[ \tn{ K_0 : matrix, box, yellow, bond[ink] & c_1R_a : matrix, box, orange & K_2 : matrix, box, yellow, bond[ink] & c_3R_b : matrix, box, orange \\ - & N_a : matrix, box, gray & - & N_b : matrix, box, gray }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -467,6 +509,10 @@
     \end{align}
     The product over $h$ is taken in increasing order, and an empty product is
     the identity.
+    For $i=2$, $j=1$ and $g=(2,1,0,3)$ a middle product is
+    \begin{tnmath}
+        \[ \tn{ A : matrix, gray & A : matrix, gray & U_s : matrix, box, red & A : matrix, gray & V_t : matrix, box, blue, bond[ink] & U_{s'} : matrix, box, red & A : matrix, gray & A : matrix, gray & A : matrix, gray \\ g_0 : brace, below, ink \on (1,1)..(2,1) \\ g_1 : brace, below, ink \on (4,1)..(4,1) \\ g_3 : brace, below, ink \on (7,1)..(9,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Two distinguished frequencies]

@@ -1,5 +1,10 @@
 \section{The two merge moments in the full good-copy density}
 \label{sec:replica_good_configuration_merge_moment}
+\begin{tntensors}
+    \tndeclare{e^{aD_{QC}},e^{aD_{VR}}}{gate, orange, wide=2}
+    \tndeclare{\rho_e}{gate, green, wide=5}
+    \tndeclare{\rho_{\mathrm{pair}}}{gate, green, wide=4}
+\end{tntensors}
 
 \begin{theorem}[Exact merge expectation]
 \label{thm:replica_good_configuration_merge_expectation}
@@ -20,7 +25,11 @@ No normalization or permutation invariance is needed for this identity.
 \begin{proof}\leanok
 \uses{thm:five_factor_pair_middle_merge_exponential,thm:replica_good_configuration_pair_expectation}
 Change coordinates by $e$, preserving the trace, and trace the good
-middle physical coordinates.
+middle physical coordinates. In the order $Q,C,V,R,Y$ of the lines, with $\rho_e$ the density in these coordinates,
+\begin{tnmath}
+    \[ \tn[trace=y]{ e^{aD_{QC}} & & e^{aD_{VR}} & & | \\ \rho_e & & & & }
+    = \tn[trace=y]{ e^{aD_{QC}} & & e^{aD_{VR}} & \\ \rho_{\mathrm{pair}} & & & }\,. \]
+\end{tnmath}
 \end{proof}
 
 \begin{theorem}[Arithmetic-mean bound for the actual merge moments]

@@ -1,5 +1,11 @@
 \section{The physical product in the actual good-copy density}
 \label{sec:replica_good_configuration_product}
+\begin{tntensors}
+    \tndeclare{A}{gate, blue}
+    \tndeclare{B}{gate, orange, wide=2}
+    \tndeclare{\Omega}{state, green}
+    \tndeclare{\eta_G}{gate, violet, tall=2}
+\end{tntensors}
 
 Let $k\ge0$ and $B\subseteq\{0,\ldots,k-1\}$. Write $G=B^c$ for the good
 copies and use the same enumeration in every
@@ -14,7 +20,10 @@ Separate the two auxiliary registers by the coordinate equivalence
  (C^k\times R^k)\simeq
  (C^{|G|}\times R^{|G|})\times(C^{|B|}\times R^{|B|}).
 \end{align*}
-Both good registers precede both bad registers. Denote this equivalence by $e$.
+Both good registers precede both bad registers. Denote this equivalence by $e$:
+\begin{tnmath}
+    \[ \tn{ : perm={1,3,2,4}, wide=4, up={C_G,R_G,C_B,R_B}, down={C_G,C_B,R_G,R_B} }\,. \]
+\end{tnmath}
 \end{definition}
 
 \begin{theorem}[Successive traces of the bad copies]
@@ -52,7 +61,10 @@ where the coordinates of $B$ are changed by $e$ on both sides.
 \begin{proof}
 \leanok
 In each matrix entry, the entry of $A$ is independent of the traced
-coordinate and can be taken outside the finite sum.
+coordinate and can be taken outside the finite sum:
+\begin{tnmath}
+    \[ \tn{ | & | & \cap & \\ A & B & & | \\ | & | & \cup & } = A\otimes\operatorname{Tr}_RB. \]
+\end{tnmath}
 \end{proof}
 
 
@@ -84,7 +96,10 @@ Taking the partial trace of its vector density over the bad physical
 copies gives the pure physical tensor power times the actual whole
 auxiliary marginal. The partial trace over the bad auxiliary copies
 preserves this product. Both traces and the coordinate changes preserve
-the total trace.
+the total trace. For $m=2$, with one leg for the physical factors of a copy and one for the good auxiliary copies,
+\begin{tnmath}
+    \[ \rho_G = \tn{ \Omega & \Omega & \eta_G \\ \bar\Omega : down & \bar\Omega : down & }\,. \]
+\end{tnmath}
 \end{proof}
 
 \begin{theorem}[Physical expectations of a good-copy density]

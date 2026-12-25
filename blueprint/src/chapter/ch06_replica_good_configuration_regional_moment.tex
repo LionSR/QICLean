@@ -1,5 +1,10 @@
 \section{Regional moments of the actual good-copy density}
 \label{sec:replica_good_configuration_regional_moment}
+\begin{tntensors}
+    \tndeclare{\Omega}{state, green, wide=2}
+    \tndeclare{H}{gate, orange, wide=2}
+    \tndeclare{\sigma_U}{gate, green}
+\end{tntensors}
 
 \begin{theorem}[Regional observable identity]
 \label{thm:replica_good_configuration_regional_expectation}
@@ -26,7 +31,12 @@ This is the regional reduction in
 \uses{thm:replica_good_configuration_physical_expectation,thm:partial_trace_tensor_power_reindex}
 First trace the auxiliary coordinates, then trace the good copies of
 $T$. The tensor-product partial-trace identity gives
-$\sigma_U^{\otimes m}$.
+$\sigma_U^{\otimes m}$. For $m=2$, with the leg $U$ of the first copy drawn on the right and that of the second copy on
+the left,
+\begin{tnmath}
+    \[ \tn{ \bar\Omega : down & & \bar\Omega : down & \\ | & H & & | \\ \Omega & & \Omega & }
+    = \tn[trace=y]{ H & \\ \sigma_U & \sigma_U }\,. \]
+\end{tnmath}
 \end{proof}
 
 \begin{theorem}[Signed regional label moments]

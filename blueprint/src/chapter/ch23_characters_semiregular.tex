@@ -1,5 +1,13 @@
 \section{Semi-regular representations}
 \label{sec:characters_semiregular}
+\begin{tntensors}
+    \tndeclare{U,V}{matrix, orange}
+    \tndeclare{\Delta}{matrix, green}
+    \tndeclare{\tau(g),\tau^*(g),\tau(h^{-1}),\tau^*(h)}{gate, orange}
+    \tndeclare{f,M,N}{gate, yellow}
+    \tndeclare{v}{state, blue}
+    \tndeclare{c}{state, green, wide=2}
+\end{tntensors}
 
 \begin{definition}[Semi-regular representation]%
     \label{def:peps_semiregular}
@@ -39,9 +47,11 @@
         Representation.trace_inv_comp_comp_deltaOperator_of_isSemiRegular}
     \leanok
     \uses{def:peps_delta_operator, def:peps_semiregular}
-    If $U$ is semi-regular, then $\tr[U_{g^{-1}}U_h\Delta]=\delta_{g,h}$ for
-    all $g,h\in G$, with $U_{g^{-1}}=U_g^\dagger$ for a unitary
-    representation. For the left-regular representation
+    If $U$ is semi-regular, then for all $g,h\in G$
+    \begin{tnmath}
+        \[ \tr[U_{g^{-1}}U_h\Delta] = \tn[trace]{ U_{g^{-1}} & U_h & \Delta } = \delta_{g,h}\,, \]
+    \end{tnmath}
+    with $U_{g^{-1}}=U_g^\dagger$ for a unitary representation. For the left-regular representation
     $\Delta=\frac{1}{|G|}\Id$ \cite[Lemma~4.6]{Schuch2010PEPS}.
 \end{lemma}
 
@@ -213,7 +223,10 @@
     representation $V$ contains the trivial representation and has a nonzero
     invariant vector $v$. If $D$ is irreducible and $f$ is a nonzero
     intertwining map from $D$ to $U$, then $x\mapsto f(x)\otimes v$ is a
-    nonzero intertwining map from $D$ to $U\otimes V$.
+    nonzero intertwining map from $D$ to $U\otimes V$:
+    \begin{tnmath}
+        \[ \tn{ U_g : gate & V_g : gate \\ f & v } = \tn{ f & v \\ D_g : gate, gray & }\,, \qquad\text{since}\quad U_gf=fD_g\,,\quad V_gv=v\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The invariant coevaluation vector]%
@@ -231,6 +244,12 @@
     $\langle(N\otimes\tau^*(h))c\rangle=\langle(\tau(h^{-1})N\otimes\Id)c\rangle$. For a finite group, the averaging
     projection is $v\mapsto\frac{1}{|G|}\sum_g\tau(g)v$
     \cite[proof of Lemma~5.2]{Schuch2010PEPS}.
+    With $E$ on the left line, $E^*$ on the right one, $\omega=\cup$ and the contraction $\cap$, these
+    identities are
+    \begin{tnmath}
+        \[ \tn{ \tau(g) & \tau^*(g) \\ \cup & } = \tn{ \cup }\,, \qquad \tn{ \cap & \\ M & | \\ \cup & } = \tn[trace=y]{ M } = \tr M\,, \qquad
+        \tn{ \cap & \\ N & \tau^*(h) \\ c & } = \tn{ \cap & \\ \tau(h^{-1}) & | \\ N & | \\ c & }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

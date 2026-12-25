@@ -14,7 +14,16 @@ algebra of operators supported on a region $D$.
     $\ket{\phi^v}\in\C^{X_v}$ the product vector
     $\bigotimes_{v\in V}\ket{\phi^v}$ has the coefficient
     $\prod_{v\in V}\phi^v_{\sigma(v)}$ on the configuration $\sigma$. For the
-    sites $\{1,\dots,N\}$ it is $\ket{\phi^1}\otimes\cdots\otimes\ket{\phi^N}$.
+    sites $\{1,\dots,N\}$ it is
+    \begin{tntensors}
+        \tndeclare{\phi}{state, green}
+        \tndeclare{m}{gate, orange}
+        \tndeclare{X}{gate, blue, wide=2}
+        \tndeclare{z}{state, white}
+    \end{tntensors}
+    \begin{tnmath}
+        \[ \ket{\phi^1}\otimes\cdots\otimes\ket{\phi^N} = \tn{ \phi^1 & \phi^2 & \cdots & \phi^N }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Product operators on product vectors]
@@ -31,6 +40,11 @@ algebra of operators supported on a region $D$.
     $\ket\pi=\bigotimes_v\ket{\phi^v}$. A scalar multiple $c\ket\pi$ is the
     product vector with $\ket{\phi^v}$ replaced by $c\ket{\phi^v}$ at one site,
     and $\bigotimes_v c_v\ket{\phi^v}=(\prod_v c_v)\bigotimes_v\ket{\phi^v}$.
+    The first two statements are read off, one site after the other, in
+    \begin{tnmath}
+        \[ \Bigl(\bigotimes_v m_v\Bigr)\ket\pi = \tn{ m_1 & m_2 & \cdots & m_N \\ \phi^1 & \phi^2 & \cdots & \phi^N }\,, \qquad
+        \bra\pi\bigotimes_v m_v\ket\pi = \tn{ \bar\phi^1 : down & \bar\phi^2 : down & \cdots & \bar\phi^N : down \\ m_1 & m_2 & \cdots & m_N \\ \phi^1 & \phi^2 & \cdots & \phi^N }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -102,7 +116,10 @@ otherwise.
                 0, & \text{otherwise,}\end{cases}\notag
     \end{align}
     as for the tensor product of gates on disjoint sets of sites
-    in~\cite[Eqs.~(10)--(12)]{Malz2024Preparation}.
+    in~\cite[Eqs.~(10)--(12)]{Malz2024Preparation}. For two sets of two neighbouring sites,
+    \begin{tnmath}
+        \[ \iota_{e_1}(X_1)\,\iota_{e_2}(X_2) = \tn{ | & X_1 & & | & | \\ | & | & | & X_2 & } = \tn{ | & | & | & X_2 & \\ | & X_1 & & | & | } = \tn{ | & X_1 & & X_2 & }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -194,7 +211,11 @@ otherwise.
     $\rho(x)|_{S_k}=f_k(x|_{S_k})$ and $\rho(x)$ agrees with $x$ outside
     $\bigcup_k S_k$. If $\ket\pi=\bigotimes_i\ket{v_i}$ has $\ket{v_i}=\ket z$
     for all $i$ in the range $S$ of an injection $e$, then
-    $(\iota_e(X)\ket\pi)(y)=X_{y\circ e,(z,\dots,z)}\prod_{i\notin S}v_i(y_i)$.
+    $(\iota_e(X)\ket\pi)(y)=X_{y\circ e,(z,\dots,z)}\prod_{i\notin S}v_i(y_i)$:
+    for two neighbouring sites in $S$ this is the entry of
+    \begin{tnmath}
+        \[ \tn{ | & X & & | & | \\ v_1 : state, green & z & z & v_4 : state, green & v_5 : state, green }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok

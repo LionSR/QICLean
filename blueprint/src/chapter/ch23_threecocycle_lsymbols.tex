@@ -101,8 +101,17 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     (\ref{eq:mpug_perm_d12}), (\ref{eq:mpug_perm_d23}), and
     (\ref{eq:mpug_perm_d34}). Since every $y\in\mathsf X$ equals $ghkx$ for
     $x=(ghk)^{-1}y$, equality $d^2F=\operatorname{const}(\omega)$ is equivalent
-    to (\ref{eq:mpug_l_compatibility}), and setting $\omega=1$ gives the
-    characterization of $Z^2(G,A)$.
+    to (\ref{eq:mpug_l_compatibility}), and setting $\omega=1$ gives the characterization of $Z^2(G,A)$.
+    The relation (\ref{eq:mpug_l_compatibility}) compares the two paths around the pentagon of the bracketings of three
+    group elements acting on the label $x$: an arrow which replaces $a(by)$ by $(ab)y$ carries $L^y_{a,b}$, the last one
+    carries $\omega(g,h,k)$, and the two products of scalars agree.
+    \begin{tnmath}
+        \[ \diagram{ \tree{ (g (h (k x))) } & \tree{ ((g h) (k x)) } & \tree{ (((g h) k) x) } \\
+        \tree{ (g ((h k) x)) } & & \tree{ ((g (h k)) x) } \\
+        L^{kx}_{g,h} \wire (1,2), (2,2) \\ L^x_{gh,k} \wire (2,2), (3,2) \\
+        \omega(g,h,k) \wire (3,2), (3,1) : right \\ L^x_{h,k} \wire (1,2), (1,1) : left \\
+        L^x_{g,hk} \wire (1,1), (3,1) : below } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Normalized permutation two-cochains]
@@ -299,7 +308,13 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
 \begin{proof}\leanok
     \uses{thm:mpug_permutation_differentials}
     Both bracketings of $S_{g,hkx}S_{h,kx}S_{k,x}$ are evaluated with
-    (\ref{eq:mpug_action_matrix_l_symbols}). One gives
+    (\ref{eq:mpug_action_matrix_l_symbols}):
+    \begin{tnmath}
+        \[ \diagram{ S_{g,hkx}\,S_{h,kx}\,S_{k,x} & S_{gh,kx}\,S_{k,x} \\ S_{g,hkx}\,S_{hk,x} & S_{ghk,x} \\
+        L^{kx}_{g,h} \wire (1,2), (2,2) \\ L^x_{gh,k} : right \wire (2,2), (2,1) \\
+        L^x_{h,k} : left \wire (1,2), (1,1) \\ L^x_{g,hk} : below \wire (1,1), (2,1) } \]
+    \end{tnmath}
+    One gives
     $L^{kx}_{g,h}L^x_{gh,k}S_{ghk,x}$ and the other gives
     $L^x_{g,hk}L^x_{h,k}S_{ghk,x}$. Since $S_{ghk,x}\neq 0$, the scalars
     agree, so $F\in Z^2(G,A)$. With $S_{e,x}=\Id$, the relation at $(g,e)$ and

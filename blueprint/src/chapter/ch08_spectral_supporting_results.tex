@@ -11,6 +11,10 @@ periodicity.
 
 \section{Auxiliary trace identities}
 \label{sec:app_spectral_mixed_trace}
+\begin{tntensors}
+    \tndeclare{T}{gate, orange, wide=2}
+    \tndeclare{X,\rho}{state, green, wide=2}
+\end{tntensors}
 
 
 \begin{lemma}[Trace expansion over matrix units]\label{lem:trace_expansion}
@@ -31,7 +35,11 @@ periodicity.
 \begin{proof}\leanok
     The operator trace is
     $\Tr(T)=\sum_{p,q}\tr(T(E_{pq})E_{qp})$, and
-    $\tr(ME_{qp})=M_{pq}$.
+    $\tr(ME_{qp})=M_{pq}$. With $T$ drawn as an operator on the row index and the column index, the sums over $p$ and
+    over $q$ are the two loops of
+    \begin{tnmath}
+        \[ \Tr(T) = \tn[trace=y]{ T & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 
@@ -83,7 +91,12 @@ periodicity.
      & =\frac{\tr(X)}{\tr(\rho)}\rho,
     \notag
 \end{align}
-and $N:=E-P$ for the complementary part. The power decomposition
+and $N:=E-P$ for the complementary part. With a matrix drawn as a vector with two legs, its row index and its column
+index, this is
+\begin{tnmath}
+    \[ P(X) = \frac1{\tr(\rho)}\; \tn{ \rho & \\ \cap & \\ X & }\,. \]
+\end{tnmath}
+The power decomposition
 (Theorem~\ref{thm:pow_decomp}) gives
 $E^n=P+N^n$ for $n\geq1$.
 
@@ -98,7 +111,10 @@ $E^n=P+N^n$ for $n\geq1$.
     $P$ has the rank-one form $P(X)=f(X)\rho$ for the linear functional
     $f(X)=\tr(X)/\tr(\rho)$. The operator trace of a rank-one endomorphism
     $X\mapsto f(X)\rho$ equals $f(\rho)$, and
-    $f(\rho)=\tr(\rho)/\tr(\rho)=1$.
+    $f(\rho)=\tr(\rho)/\tr(\rho)=1$:
+    \begin{tnmath}
+        \[ \Tr(P) = \frac1{\tr(\rho)}\; \tn{ \cap & \\ \rho & } = 1. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Spectral-radius criterion from eigenvalue bounds]
@@ -252,7 +268,10 @@ them.
     domain identities on each sector projection $P_k$, shows
     $T^n(P_{k+n\bmod m}XP_{k+n\bmod m})=P_k\,T^n(X)\,P_k$; specializing to
     $n=m$, where $P_{k+m}=P_k$, gives that $T^m$ preserves the corner
-    $P_k\MN{D}P_k$.
+    $P_k\MN{D}P_k$. Each application of $T$ lowers the index of the corner by one:
+    \begin{tnmath}
+        \[ \diagram{ P_{k+2}\MN{D}P_{k+2} & P_{k+1}\MN{D}P_{k+1} & P_k\MN{D}P_k\,. \\ T \wire (1,1), (2,1) \\ T \wire (2,1), (3,1) } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Primitivity passes to a fixed corner]
