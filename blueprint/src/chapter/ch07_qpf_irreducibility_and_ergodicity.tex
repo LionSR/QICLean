@@ -15,7 +15,9 @@
         \label{eq:qpf_exp_positive}
     \end{align}
     This is the forward implication in
-    \cite[Theorem~6.2(3)]{Wolf2012Quantum}. Complete positivity is not used.
+    \cite[Theorem~6.2(3)]{Wolf2012Quantum}. Irreducibility is used only through
+    $(\Id+E)^{D-1}(A)>0$; the conclusion holds for every positive $E$ and every
+    nonzero $A\geq0$ with this property.
 \end{theorem}
 
 \begin{proof}
@@ -115,7 +117,7 @@
     Let $T:\MN{D}\to\MN{D}$ be positive, trace-preserving, and irreducible,
     with $D>0$. Then there is a unique density matrix $\sigma>0$ such that
     $T(\sigma)=\sigma$. This is the fixed-point assertion used in
-    \cite[Corollary~6.3]{Wolf2012Quantum}, local source lines~723--741.
+    \cite[Corollary~6.3]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -212,8 +214,7 @@
                   \tag{6.35}\label{eq:qpf_wolf_time_average}
               \end{align}
     \end{enumerate}
-    This is \cite[Corollary~6.3]{Wolf2012Quantum}, local source
-    lines~723--741.
+    This is \cite[Corollary~6.3]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -282,8 +283,10 @@
         thm:trace_adjoint_irreducible_positive}
     The positive-map form of Wolf Theorem~6.3 gives a positive-definite right
     eigenvector at the spectral radius and proves that its ordinary eigenspace
-    is one-dimensional.  Applying the trace-adjoint consequence of the same
-    theorem gives a positive-definite left eigenvector at the same eigenvalue.
+    is one-dimensional. Since $T\neq0$, the eigenvalue $r=\varrho(T)$ is
+    positive; let $X>0$ be the eigenvector. Applied to $T^*$, the theorem gives
+    $Y>0$ with $T^*(Y)=sY$. Then
+    $s\tr(YX)=\tr(YT(X))=r\tr(YX)$ with $\tr(YX)>0$, so $s=r$.
 \end{proof}
 
 \begin{theorem}[Wolf spectral properties imply irreducibility]
@@ -333,7 +336,7 @@
         def:irreducible_cp}
     Let $D>0$, and let $T:\MN{D}\to\MN{D}$ be a nonzero positive map.
     Then $T$ is irreducible if and only if it has the Wolf spectral properties.
-    This is \cite[Theorem~6.4]{Wolf2012Quantum}, local source lines~698--721,
+    This is \cite[Theorem~6.4]{Wolf2012Quantum},
     with one necessary boundary correction: on $\MN{1}$ the zero map is
     irreducible but has spectral radius zero, so it cannot satisfy the printed
     strict-positive condition $T(X)=rX>0$.

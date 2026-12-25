@@ -65,11 +65,37 @@ convex domain and the limit argument used for channel fixed points.
     gives $\tr(E(\rho)) = \tr(\rho) = 1$.
 \end{proof}
 
+\begin{lemma}[Fixed points on Euclidean space and on cubes]
+    \label{lem:brouwer_euclidean_and_cubes}
+    \lean{Brouwer.exists_fixedPoint_of_uniformContinuous,
+        exists_fixedPoint_unitCube, exists_fixedPoint_closedCube}
+    \leanok
+    A bounded uniformly continuous map from a finite-dimensional Euclidean
+    space to itself has a fixed point. Every continuous map from a cube
+    $[0,1]^n$ or $[-R,R]^n$ to itself, with $n\geq1$ and $R>0$, has a fixed
+    point.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Suppose that a bounded uniformly continuous self-map $f$ of a Euclidean
+    space has no fixed point. A smooth approximation $h$ of $f$ has no fixed
+    point either, and multiplying $h$ by a cutoff function $\chi$ and
+    normalizing $x-\chi(x)h(x)$ to norm $R$ gives a smooth map $x+g(x)$ of
+    constant norm $R$ with $g=0$ on the sphere of radius $R$. Let $B$ be the
+    ball of radius $R$. For small $t>0$ the map $x\mapsto x+t\,g(x)$ is a
+    bijection of $B$ onto itself, so that $\int_B\det(\Id+t\,g'(x))\,dx$ is
+    the volume of $B$. The integral is a polynomial in $t$, hence it has this
+    value at $t=1$ too, where the integrand vanishes because $x+g(x)$ has
+    constant norm; this is a contradiction. For a cube, compose the self-map
+    with the coordinatewise projection of $\R^n$ onto the cube, which is
+    $1$-Lipschitz; the composite is bounded and uniformly continuous, and its
+    fixed points lie in the cube.
+\end{proof}
+
 \begin{theorem}[Brouwer fixed point on compact retracts]%
     \label{thm:brouwer_compact_retract}
     \lean{fixedPoint_of_compact_retract, fixedPoint_of_compact_retract_fin}
-    \lean{exists_fixedPoint_closedCube, exists_fixedPoint_unitCube}
-    \lean{Brouwer.exists_fixedPoint_of_uniformContinuous}
     \leanok
     Let $K$ be a compact subset of a finite-dimensional real normed space
     $E$. If there is a continuous retraction $r\colon E\to K$, then every
@@ -78,19 +104,9 @@ convex domain and the limit argument used for channel fixed points.
 
 \begin{proof}
     \leanok
-    A bounded uniformly continuous self-map $f$ of a Euclidean space has a
-    fixed point. Otherwise a smooth approximation $h$ of $f$ has no fixed
-    point either, and multiplying $h$ by a cutoff function $\chi$ and
-    normalizing $x-\chi(x)h(x)$ to norm $R$ gives a smooth map $x+g(x)$ of
-    constant norm $R$ with $g=0$ on the sphere of radius $R$. Let $B$ be the
-    ball of radius $R$. For small $t>0$ the map $x\mapsto x+t\,g(x)$ is a
-    bijection of $B$ onto itself, so that $\int_B\det(\Id+t\,g'(x))\,dx$ is
-    the volume of $B$. The integral is a polynomial in $t$, hence it has this
-    value at $t=1$ too, where the integrand vanishes because $x+g(x)$ has
-    constant norm; this is a contradiction. Composition with the
-    coordinatewise projection onto a closed cube transfers the theorem to
-    closed cubes. After choosing linear coordinates on $E$, apply the fixed-point
-    theorem on a cube containing $K$ to the composite of the self-map with
+    \uses{lem:brouwer_euclidean_and_cubes}
+    After choosing linear coordinates on $E$, apply
+    Lemma~\ref{lem:brouwer_euclidean_and_cubes} on a cube containing $K$ to the composite of the self-map with
     the retraction. The zero-dimensional case is immediate.
 \end{proof}
 
@@ -199,25 +215,6 @@ and therefore
      & =(S^\dagger)^{-1}
     \left(\sum_i(A^i)^\dagger\sigma A^i\right)S^{-1}
     =(S^\dagger)^{-1}\sigma S^{-1}
-    =\Id.
-    \notag
-\end{align}
-
-\begin{align}
-    (B^i)^\dagger B^i
-     & =\sigma^{-1/2}(A^i)^\dagger
-    \sigma^{1/2}\sigma^{1/2}A^i\sigma^{-1/2}
-    \notag                                                 \\
-     & =\sigma^{-1/2}(A^i)^\dagger\sigma A^i\sigma^{-1/2}.
-    \notag
-\end{align}
-Summing, substituting the adjoint fixed-point equation, and cancelling the
-outer square-root factors yields
-\begin{align}
-    \sum_i(B^i)^\dagger B^i
-     & =\sigma^{-1/2}
-    \left(\sum_i(A^i)^\dagger\sigma A^i\right)\sigma^{-1/2}
-    =\sigma^{-1/2}\sigma\sigma^{-1/2}
     =\Id.
     \notag
 \end{align}
@@ -346,10 +343,6 @@ outer square-root factors yields
     $\sum_i K_i K_i^\dagger = 0$.
     Since each summand $K_i K_i^\dagger$ is positive semidefinite,
     each $K_i K_i^\dagger = 0$ and hence each $K_i = 0$.
-    Applying this to $K_i = (A^i)^\dagger$ and using
-    $A^i \neq 0 \iff (A^i)^\dagger \neq 0$ shows that the adjoint transfer
-    map $\E_A^\dagger(X) = \sum_i (A^i)^\dagger X A^i$ of a tensor with some
-    $A^i \neq 0$ is nonzero.
 \end{proof}
 
 \begin{theorem}[Kraus maps are completely positive]%
@@ -375,14 +368,14 @@ outer square-root factors yields
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:kraus_lower_zero_invariant_compression}
-    If $P$ is invariant for the Kraus map of $\{K_i^\dagger\}$, so that
-    $(\Id-P)K_i^\dagger P=0$ for all $i$, then taking adjoints gives
-    $PK_i(\Id-P)=0$; by
+    \uses{thm:kraus_invariant_compression_lower_zero,
+        thm:kraus_lower_zero_invariant_compression}
+    If $P$ is invariant for the Kraus map of $\{K_i^\dagger\}$,
+    Theorem~\ref{thm:kraus_invariant_compression_lower_zero} gives
+    $(\Id-P)K_i^\dagger P=0$ for all $i$; taking adjoints, $PK_i(\Id-P)=0$. By
     Theorem~\ref{thm:kraus_lower_zero_invariant_compression}, $\Id-P$ is
-    invariant for $\mathcal K_K$.
-    Irreducibility of $\mathcal K_K$ forces $\Id-P \in \{0,\Id\}$, hence
-    $P \in \{0,\Id\}$, so the Kraus map of $\{K_i^\dagger\}$ is irreducible.
+    invariant for the Kraus map of $\{K_i\}$, so $\Id-P\in\{0,\Id\}$ and hence
+    $P\in\{0,\Id\}$.
 \end{proof}
 
 \section{Exponential truncation and scalar reformulations}
@@ -403,7 +396,9 @@ outer square-root factors yields
         \label{eq:qpf_exp_truncation}
     \end{align}
     This is the finite-sum core of
-    \cite[Theorem~6.2(3)]{Wolf2012Quantum}. Complete positivity is not used.
+    \cite[Theorem~6.2(3)]{Wolf2012Quantum}. Irreducibility is used only through
+    $(\Id+E)^{D-1}(A)>0$; the conclusion holds for every positive $E$ and every
+    nonzero $A\geq0$ with this property.
 \end{theorem}
 
 \begin{proof}

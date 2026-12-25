@@ -14,9 +14,11 @@ $\tr(T^*(\rho)X)=\tr(\rho T(X))$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Since $T(\Id)=\Id$, the left Perron theorem at eigenvalue one gives a
-    positive-definite fixed point of $T^*$. Its trace is positive, so division
-    by its trace gives the required stationary state.
+    \uses{thm:trace_adjoint_irreducible_positive,
+        thm:wolf_irreducible_positive_spectral_radius}
+    The map $T^*$ is positive and irreducible, so $T^*(\rho)=s\rho$ for some
+    $\rho>0$ and $s\geq0$. Taking traces,
+    $s\tr\rho=\tr(\rho\,T(\Id))=\tr\rho$, so $s=1$. Divide $\rho$ by its trace.
 \end{proof}
 
 \begin{theorem}[Scalar fixed points of irreducible unital positive maps]
@@ -204,7 +206,8 @@ Section~\ref{sec:app_spectral_periodicity}.
     by a primitive $m$-th root $\gamma$ with $m>0$, then there are a unitary
     $U$ and orthogonal projections $P_0,\ldots,P_{m-1}$ summing to $\Id$ such
     that $T(U)=\gamma U$, $T(U^k)=\gamma^kU^k$ for every $k\in\N$,
-    $U^m=\Id$, $U=\sum_{k=0}^{m-1}\gamma^kP_k$, and $T(P_{k+1})=P_k$.
+    $U^m=\Id$, $U=\sum_{k=0}^{m-1}\gamma^kP_k$, and $T(P_{k+1})=P_k$, with
+    indices modulo~$m$.
 \end{theorem}
 
 \begin{proof}

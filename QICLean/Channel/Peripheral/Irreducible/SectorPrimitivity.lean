@@ -172,6 +172,7 @@ theorem preserves_corner_pow_of_cyclic_decomp
     _ = P k * ((T ^ m) X) * P k := by
             simp only [(hPproj k).2, Matrix.mul_assoc]
 
+omit [NeZero m] in
 /-- Wolf Theorem 6.6 corollary: an orbit-sum lift from invariant corner subprojections to
 ambient invariant projections implies irreducibility of the `m`-step dynamics on each cyclic
 sector. -/
@@ -179,9 +180,6 @@ theorem isIrreducible_restriction_of_cyclic_decomp
     {T : MatrixEnd D}
     (hIrr : IsIrreducibleMap T)
     (P : Fin m → MatrixAlg D)
-    (_hPproj : ∀ k : Fin m, IsOrthogonalProjection (P k))
-    (_hPsum : ∑ k : Fin m, P k = 1)
-    (_hcyclic : ∀ k : Fin m, T (P (k + 1)) = P k)
     (hLift :
       ∀ k : Fin m, ∀ Q : MatrixAlg D,
         IsOrthogonalProjection Q →
@@ -201,6 +199,7 @@ theorem isIrreducible_restriction_of_cyclic_decomp
     exact hQzero.mpr hR0
   · right
     exact hQfull.mpr hR1
+
 /-- Wolf Theorem 6.6 corollary: the `m`-step dynamics on each cyclic sector is primitive. -/
 theorem isPrimitive_restriction_of_cyclic_decomp
     {T : MatrixEnd D} [NeZero D] {γ : ℂ}

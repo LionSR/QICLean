@@ -1,13 +1,11 @@
 \section{Supporting results on the peripheral spectrum}
 \label{ch:spectral_supporting_results}
 
-This section collects the generic supporting results for finite-dimensional
-quantum channels behind the peripheral spectral theory of
-Section~\ref{sec:peripheral_refinements}: an auxiliary trace identity and
-trace-positivity result, the Banach-algebra convergence fact behind the
-overlap-decay theorems, the rank-one Perron projection behind the primitive
-overlap limit, and the cyclic-decomposition machinery that removes peripheral
-periodicity.
+This section collects a trace expansion, the positivity of $\tr(AB)$ for
+positive semidefinite $A$ and $B$, the decay of powers below unit spectral
+radius, the rank-one projection onto the fixed point of a primitive channel, and
+the cyclic projections and corners used in
+Section~\ref{sec:peripheral_refinements}.
 
 \section{Auxiliary trace identities}
 \label{sec:app_spectral_mixed_trace}
@@ -57,7 +55,7 @@ periodicity.
     because $U^\dagger AU\geq0$ and $\Lambda_{ii}\geq0$ for every $i$.
 \end{proof}
 
-\section{Spectral-radius decay and overlap limits}
+\section{Decay of powers below unit spectral radius}
 \label{sec:app_spectral_decay}
 
 \begin{lemma}[Powers vanish below unit spectral radius]%
@@ -78,12 +76,15 @@ periodicity.
 \section{Rank-one Perron projection}
 \label{sec:app_spectral_perron_projection}
 
+Let $E$ be a trace-preserving linear map on $\MN{D}$ and let $\rho$ satisfy
+$E(\rho)=\rho$ and $\tr(\rho)\neq0$. Write
 \begin{align}
     P(X)
-     & =\frac{\tr(X)}{\tr(\rho)}\rho,
+     & =\frac{\tr(X)}{\tr(\rho)}\rho
     \notag
 \end{align}
-and $N:=E-P$ for the complementary part. The power decomposition
+for the fixed-point projection of Definition~\ref{def:fixed_point_proj}, and
+$N:=E-P$. The power decomposition
 (Theorem~\ref{thm:pow_decomp}) gives
 $E^n=P+N^n$ for $n\geq1$.
 
@@ -91,7 +92,8 @@ $E^n=P+N^n$ for $n\geq1$.
     \lean{fixedPointProj_trace}
     \leanok
     \uses{def:fixed_point_proj}
-    The fixed-point projection $P$ has operator trace $\Tr(P)=1$.
+    If $\tr(\rho)\neq0$, the map $P(X)=\frac{\tr(X)}{\tr(\rho)}\rho$ has operator
+    trace $\Tr(P)=1$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -136,7 +138,7 @@ $E^n=P+N^n$ for $n\geq1$.
 \section{Periodicity removal}
 \label{sec:app_spectral_periodicity}
 
-This section proves the cyclic-decomposition machinery of
+This section proves the lemmas behind
 Theorem~\ref{thm:cyclic_decomposition_irreducible_schwarz}: normalizing a
 peripheral eigenvector to a unitary, forming its discrete Fourier (cyclic)
 spectral projections, and tracking how the channel shifts the resulting
@@ -197,7 +199,9 @@ them.
 \begin{definition}[Irreducible restriction on a corner]
     \lean{IsIrreducibleOnCorner}
     \leanok
-    Irreducibility of the corner-restricted map.
+    Let $P$ be an orthogonal projection. The map $E$ is irreducible on the
+    corner $P\MN{D}P$ if every orthogonal projection $Q$ with $QP=PQ=Q$ whose
+    corner $Q\MN{D}Q$ is preserved by $E$ is equal to $0$ or $P$.
 \end{definition}
 
 \begin{definition}[Rank of an orthogonal projection]
@@ -209,20 +213,18 @@ them.
 
 \begin{lemma}[Compression isometry for an orthogonal projection]%
     \label{thm:compression_isometry_projection}
-    \lean{cornerSubmoduleMatrixLinearEquiv}
+    \lean{IsOrthogonalProjection.exists_cornerRank_isometry,
+        cornerSubmoduleMatrixLinearEquiv}
     \leanok
-    Let $P\in\MN{D}$ be an orthogonal projection of rank $n$. The corner
-    algebra $P\MN{D}P$ is linearly isomorphic to the full matrix algebra
-    $\MN{n}$. The isomorphism is built from the spectral diagonalisation
-    of $P$ by conjugating the top-left $n\times n$ block by the unitary
-    diagonalising $P$.
+    Let $P\in\MN{D}$ be an orthogonal projection of rank $n$. There is an
+    isometry $V:\C^n\to\C^D$ with $VV^\dagger=P$, and $X\mapsto VXV^\dagger$ is a
+    linear isomorphism of $\MN{n}$ onto the corner $P\MN{D}P$.
 \end{lemma}
 
 \begin{proof}\leanok
-    In a unitary eigenbasis of $P$, its first $n$ diagonal entries are
-    one and the others are zero. The equation $PXP=X$ forces all entries
-    of $X$ outside the first $n$ rows and columns to vanish. Taking that
-    square block and extending it by zeros are inverse linear maps.
+    Take for the columns of $V$ an orthonormal basis of the range of $P$. Then
+    $V^\dagger V=\Id_n$ and $VV^\dagger=P$, and $Y\mapsto V^\dagger YV$ is the
+    inverse map, since $VV^\dagger YVV^\dagger=PYP=Y$ on the corner.
 \end{proof}
 
 \begin{lemma}[Rank equals trace for an orthogonal projection]%
@@ -244,7 +246,11 @@ them.
     \label{lem:corner_pow_preserved}
     \lean{preserves_corner_pow_of_cyclic_decomp}
     \leanok
-    Appropriate powers of the channel preserve each sector corner.
+    Let $T$ be a linear map on $\MN{D}$, let $m\geq1$, and let
+    $(P_k)_{k\in\Z_m}$ be orthogonal projections with $\sum_kP_k=\Id$ and
+    $T(P_{k+1})=P_k$. Suppose that $T(P_kX)=T(P_k)T(X)$ and
+    $T(XP_k)=T(X)T(P_k)$ for all $k$ and all $X\in\MN{D}$. Then $T^m$ preserves
+    every corner $P_k\MN{D}P_k$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -282,19 +288,19 @@ them.
     \label{lem:corner_restriction_irreducible}
     \lean{isIrreducible_restriction_of_cyclic_decomp}
     \leanok
-    Let $T$ be irreducible, let $P_0,\ldots,P_{m-1}$ be orthogonal
-    projections summing to $\Id$ and cyclically permuted by $T$, and
-    suppose that every orthogonal projection $Q$ with $QP_k=P_kQ=Q$ that
-    is invariant under the corner restriction of $T^m$ to $P_k\MN{D}P_k$
-    admits an orthogonal projection $R$ invariant under $T$ on the full
-    algebra with $Q=0\iff R=0$ and $Q=P_k\iff R=\Id$. Then, for every $k$,
-    the restriction of $T^m$ to the corner $P_k\MN{D}P_k$ is irreducible.
+    Let $T$ be irreducible, let $P_0,\ldots,P_{m-1}\in\MN{D}$, and suppose that every orthogonal projection $Q$ with $QP_k=P_kQ=Q$ that
+    satisfies $T^m(Q\MN{D}Q)\subseteq Q\MN{D}Q$ admits an orthogonal projection
+    $R$ with $T(R\MN{D}R)\subseteq R\MN{D}R$, $Q=0\iff R=0$ and
+    $Q=P_k\iff R=\Id$. Then, for every $k$, $T^m$ is irreducible on the corner
+    $P_k\MN{D}P_k$. When $P_k\neq0$ is a projection, the hypothesis on
+    $P_k$ is equivalent to the conclusion; the lemma only records this
+    reduction.
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $Q$ be an invariant projection for the corner restriction of $T^m$
-    on $P_k\MN{D}P_k$. The orbit-sum hypothesis supplies an ambient
-    invariant projection $R$ for $T$ with $Q=0\iff R=0$ and
+    Let $Q$ be an orthogonal projection with $QP_k=P_kQ=Q$ whose corner is
+    preserved by $T^m$. The hypothesis supplies an invariant projection $R$ for
+    $T$ with $Q=0\iff R=0$ and
     $Q=P_k\iff R=\Id$. Irreducibility of $T$ forces $R=0$ or $R=\Id$, hence
     $Q=0$ or $Q=P_k$ by the two biconditionals.
 \end{proof}
@@ -303,7 +309,11 @@ them.
     \label{lem:corner_restriction_primitive}
     \lean{isPrimitive_restriction_of_cyclic_decomp}
     \leanok
-    Each sector restriction is primitive.
+    In the situation of Lemma~\ref{lem:corner_pow_preserved}, suppose also that
+    every $P_k\neq0$ and that the peripheral spectrum of $T$ is
+    $\{\gamma^j:0\leq j<m\}$ for a primitive $m$-th root of unity $\gamma$.
+    Then, for every $k$, the only peripheral eigenvalue of the restriction of
+    $T^m$ to $P_k\MN{D}P_k$ is $1$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -318,14 +328,18 @@ them.
     \label{lem:corner_invariance_perm}
     \lean{preserves_corner_pow_orderOf_of_perm_decomp}
     \leanok
-    The channel raised to the period preserves every cyclic corner.
+    Let $T$ be a linear map on $\MN{D}$, let $(P_k)_{k\in I}$ be a finite family
+    of orthogonal projections, and let $\sigma$ be a permutation of $I$ with
+    $T(P_{\sigma(k)})=P_k$. If $T(P_kX)=T(P_k)T(X)$ and $T(XP_k)=T(X)T(P_k)$ for
+    all $k$ and all $X$, then $T^{\operatorname{ord}(\sigma)}$ preserves every
+    corner $P_k\MN{D}P_k$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The same induction as in Lemma~\ref{lem:corner_pow_preserved}, with the
-    cyclic shift $k\mapsto k+1$ replaced by a permutation $\sigma$ of the
-    sector index set, shows that $T^{\mathrm{ord}(\sigma)}$ preserves each
-    corner $P_k\MN{D}P_k$.
+    By induction on $n$,
+    $T^n(P_{\sigma^n(k)}XP_{\sigma^n(k)})=P_kT^n(X)P_k$. For
+    $n=\operatorname{ord}(\sigma)$ this reads
+    $T^n(P_kXP_k)=P_kT^n(X)P_k$, which lies in $P_k\MN{D}P_k$.
 \end{proof}
 
 \subsection{Group structure and multiplicity one}

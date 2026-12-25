@@ -280,7 +280,9 @@ and~\cite{Evans1978Spectral}.
     and let $A, B \ge 0$ be nonzero positive semidefinite matrices
     with $\tr(BA) = 0$.
     Then there exists $t$ with $1 \le t \le D - 1$ such that
-    $\tr(BE^t(A)) > 0$.
+    $\tr(BE^t(A)) > 0$. Irreducibility is used only through
+    $(\Id+E)^{D-1}(A)>0$; the conclusion holds for every positive $E$ and every
+    $A\geq0$ with this property.
 \end{theorem}
 
 \begin{proof}
@@ -303,8 +305,7 @@ and~\cite{Evans1978Spectral}.
     a strictly positive term.
     This proves the implication (2)$\Rightarrow$(4) in
     \cite[Theorem~6.2(4)]{Wolf2012Quantum} by a binomial expansion and
-    positivity. Complete positivity is not used; the former completely
-    positive declaration is retained as a direct specialization.
+    positivity. Complete positivity is not used.
 \end{proof}
 
 \section{Uniqueness}
@@ -376,11 +377,14 @@ and~\cite{Evans1978Spectral}.
 
 \begin{proof}
     \leanok
-    \uses{thm:trace_adjoint_irreducible_positive}
+    \uses{thm:trace_adjoint_irreducible_positive,
+        thm:wolf_irreducible_positive_spectral_radius}
     By Theorem~\ref{thm:trace_adjoint_irreducible_positive}, the trace-pairing
-    adjoint $T^*$ is irreducible and positive, so it admits a positive definite
-    eigenvector $X_0 > 0$ with $T^*(X_0) = rX_0$. The trace-pairing identity
-    then gives
+    adjoint $T^*$ is irreducible and positive, so by the existence part of
+    Theorem~\ref{thm:wolf_irreducible_positive_spectral_radius} it has an
+    eigenvector $X_0>0$ with $T^*(X_0)=sX_0$, $s\geq0$. Pairing with $X$ gives
+    $s\tr(X_0X)=\tr(X_0T(X))=r\tr(X_0X)$, and $\tr(X_0X)>0$, so $s=r$. The
+    trace-pairing identity then gives
     \begin{align}
         r\tr(X_0 Y)
          & = \tr(T^*(X_0)Y)
@@ -446,31 +450,28 @@ and~\cite{Evans1978Spectral}.
     \lean{isIrreducibleMap_full_similarity}
     \leanok
     \uses{def:irreducible_cp}
-    Let $E$ be an irreducible completely positive map on $\MN{D}$,
-    let $C \in \MN{D}$ be invertible, with $\det C \neq 0$, and let
-    $c > 0$.
+    Let $E$ be an irreducible linear map on $\MN{D}$, let
+    $C\in\MN{D}$ be invertible, and let $c>0$.
     Define the similarity-transformed map by
     \begin{align}
         E'(X)
          & = cC^{-1}E(CXC^\dagger)(C^\dagger)^{-1}.
         \notag
     \end{align}
-    Then $E'$ is also irreducible.
+    Then $E'$ is also irreducible. For positive $E$ this is
+    \cite[Proposition~6.6]{Wolf2012Quantum}; positivity is not needed.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:irreducible_cp}
-    Suppose $Q\neq0,\Id$ is an invariant projection for $E'$.
-    Thus $(\Id-Q)E'(QXQ)Q=0$ for every $X$.
-    Setting $R = CQC^\dagger$, the support projection~$P$ of $R$
-    is an invariant projection for $E$.
-    Irreducibility of $E$ forces $P = 0$ or $P = \Id$.
-    The invertibility of $C$ then forces $Q = 0$ or $Q = \Id$,
-    a contradiction.
-    This is the completely positive specialization of the similarity result
-    in~\cite[Proposition~6.6]{Wolf2012Quantum}; the scalar case $C=\Id$
-    gives the scaling result stated next.
+    Let $Q$ be an orthogonal projection with
+    $E'(Q\MN{D}Q)\subseteq Q\MN{D}Q$, and let $P$ be the projection onto the
+    range of $CQ$, that is, the support projection of $CQC^\dagger$. Then
+    $P\MN{D}P=C(Q\MN{D}Q)C^\dagger$. Since
+    $E(CYC^\dagger)=c^{-1}C\,E'(Y)\,C^\dagger$, this gives
+    $E(P\MN{D}P)\subseteq P\MN{D}P$. Irreducibility of $E$ forces
+    $P\in\{0,\Id\}$. As $P$ and $Q$ have the same rank, $Q\in\{0,\Id\}$.
 \end{proof}
 
 
@@ -482,9 +483,9 @@ and~\cite{Evans1978Spectral}.
     \uses{def:irreducible_cp}
     If $E$ is an irreducible map and $c \neq 0$, then $cE$
     is also irreducible.
-    For positive real $c$, this is the scalar completely positive case of
-    \cite[Proposition~6.6]{Wolf2012Quantum}; the abstract irreducibility
-    statement above also allows any nonzero complex $c$.
+    For positive $E$ and real $c>0$ this is the case $C=\Id$ of
+    \cite[Proposition~6.6]{Wolf2012Quantum}; here $E$ may be any linear map and
+    $c$ any nonzero complex number.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -496,13 +497,11 @@ and~\cite{Evans1978Spectral}.
 \section{Perron--Frobenius eigenvector existence}%
 \label{sec:pf_eigenvector}
 
-This section establishes the existence of a positive definite
-eigenvector for the adjoint transfer map of an irreducible MPS
-tensor, and uses it to construct a TP-gauge normalization.
-The PSD-eigenvector step corresponds to~\cite[Theorem~6.5]{Wolf2012Quantum}
-(general positive maps) and~\cite{Evans1978Spectral}; the upgrade to positive
-definiteness uses the irreducible-map theory of~\cite[Theorem~6.3]{Wolf2012Quantum}.
-The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
+This section proves that every positive map on $\MN{D}$, $D\geq1$, has a
+nonzero positive semidefinite eigenvector with a non-negative eigenvalue, the
+existence part of~\cite[Theorem~6.5]{Wolf2012Quantum} (see
+also~\cite{Evans1978Spectral}), and that the peripheral eigenvalues of a
+positive trace-preserving or unital map have trivial Jordan blocks.
 
 \begin{theorem}[PSD eigenvector existence for a positive map]
     \label{thm:pf_eigenvector_existence_general}
@@ -619,8 +618,8 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
          & :=\inf_{X\geq0,\,\tr X=1}\widetilde r_T(X).
         \label{eq:qpf_cw_global_values}
     \end{align}
-    The trace-one condition is Wolf's homogeneous normalization from local
-    source lines~634--637. A pair $(X,a)$ is lower feasible when
+    The trace-one condition is the normalization that Wolf uses for these
+    homogeneous functions. A pair $(X,a)$ is lower feasible when
     $X\geq0$, $\tr X=1$, and $a\in L_T(X)$; it is upper feasible when the
     first two conditions hold and $a\in U_T(X)$.
 \end{definition}
@@ -676,7 +675,8 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
          & =a=\widetilde r_T(X).
         \label{eq:qpf_cw_eigenvector}
     \end{align}
-    This is the pointwise equality used at local source lines~649--651.
+    This equality is used in the proof of
+    \cite[Theorem~6.3]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -694,8 +694,8 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     \uses{def:positive_map, def:irreducible_cp}
     Let $T:\MN{D}\to\MN{D}$ be positive, and let $T^*$ denote its adjoint
     for the trace pairing. Then $T$ is irreducible if and only if $T^*$ is
-    irreducible. This is the observation at local source lines~604--606,
-    immediately preceding \cite[Theorem~6.3]{Wolf2012Quantum}.
+    irreducible. This is the remark preceding
+    \cite[Theorem~6.3]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -821,8 +821,8 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     Theorem~\ref{thm:positive_unital_spectral_radius}; similarity and scalar
     rescaling give $\varrho(T)=r$.
 
-    The local source at lines~617--619 prints the upper global quantity as a
-    second supremum and then states the reversed inequality
+    The source prints the upper global quantity as a second supremum and then
+    states the reversed inequality
     $r\geq\widetilde r$. The valid statement proved here is the minimum of the
     upper feasible values, equal to the lower maximum by the trace-adjoint
     argument above. No arbitrary pointwise equality
@@ -861,8 +861,9 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
 
 \begin{proof}\leanok
     \uses{thm:pf_eigenvector_existence}
-    The Perron--Frobenius theorem
-    (Theorem~\ref{thm:pf_eigenvector_existence}) gives a PSD
+    For nonzero $\sigma\geq0$ we have $\tr T(\sigma)=\tr\sigma>0$, so
+    $T(\sigma)\neq0$. The Perron--Frobenius theorem
+    (Theorem~\ref{thm:pf_eigenvector_existence}) therefore gives a PSD
     eigenvector $T(\rho)=r\rho$ with $r>0$.  Trace preservation forces
     $r=1$ because $\tr(T(\rho))=\tr(\rho)$.
 \end{proof}
@@ -977,12 +978,15 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
         \bigl(\exists q\ \forall m\geq q, \tau_m>0\bigr).
         \notag
     \end{align}
+    Moreover, both sides of the second equivalence hold as soon as
+    $K_N=\MN{D}$ for a single $N\geq1$.
 \end{theorem}
 
 \begin{proof}
     \leanok
     In each case, ``for every sufficiently large $m$'' means exactly that
-    there is a lower threshold beyond which the property holds.
+    there is a lower threshold beyond which the property holds. The last
+    assertion is Lemma~\ref{lem:kraus_normal_iff_eventually_full_word_span}.
 \end{proof}
 
 \begin{theorem}[Completely positive primitive maps]
@@ -1019,9 +1023,11 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
         thm:kraus_vector_spread_of_word_span,
         thm:kraus_irreducible_from_spreading,
         thm:kraus_primitive_from_tp_spreading}
-    Primitivity gives full $K_m$ for all sufficiently large $m$ by the
-    established positive-definite-fixed-point and nonperipheral-decay
-    argument. At every fixed length, vectorization identifies $K_m$ with the
+    Let $T$ be primitive with stationary density matrix $\rho_\infty>0$. Every
+    eigenvalue other than $1$ has modulus less than one, so
+    $T^m\to(X\mapsto\tr(X)\rho_\infty)$. Hence $\tau_m$ converges to a positive
+    multiple of $\rho_\infty\otimes\Id$, and $\tau_m>0$ for all large~$m$,
+    which is item~4. At every fixed length, vectorization identifies $K_m$ with the
     span generating $\tau_m$, so items~3 and~4 are equivalent with the same
     $q$. A full matrix word span sends every nonzero vector onto all of
     $\C^D$, proving item~2 from item~3 at the same threshold;
@@ -1033,14 +1039,35 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
 
 \section{General Brouwer and stationary states}
 
-\begin{theorem}[Brouwer's fixed point theorem]
-    \label{thm:brouwer_compact_convex}
-    \lean{brouwer_fixedPoint_compactConvex, fixedPoint_of_compact_convex}
+\begin{lemma}[Nearest-point projection onto a convex set]
+    \label{lem:compact_convex_nearest_point}
     \lean{CompactConvex.metricProjection, CompactConvex.metricProjection_mem}
     \lean{CompactConvex.metricProjection_isMinOn, CompactConvex.nearest_inner_nonpos}
     \lean{CompactConvex.metricProjection_norm_sub_le}
     \lean{CompactConvex.metricProjection_lipschitzWith}
     \lean{CompactConvex.continuous_metricProjection, CompactConvex.metricProjection_eq_self}
+    \leanok
+    Let $K$ be a nonempty compact convex subset of a real inner product space
+    $E$. Every $x\in E$ has a nearest point $\pi_K(x)\in K$, and
+    $\langle x-\pi_K(x),y-\pi_K(x)\rangle\leq0$ for every $y\in K$. The map
+    $\pi_K:E\to K$ is $1$-Lipschitz and is the identity on $K$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The continuous function $z\mapsto\lVert x-z\rVert^2$ attains its minimum on
+    $K$ at some $p=\pi_K(x)$. For $y\in K$ its derivative at $p$ in the direction
+    $y-p$ is $-2\langle x-p,y-p\rangle$, and it is non-negative since the
+    segment from $p$ to $y$ lies in $K$. For $x=y\in K$ the inequality gives
+    $\lVert x-p\rVert^2\leq0$. Adding the inequalities for two points $x,x'$
+    with nearest points $p,p'$ gives
+    $\lVert p-p'\rVert^2\leq\langle x-x',p-p'\rangle$, and the Lipschitz bound
+    follows from the Cauchy--Schwarz inequality.
+\end{proof}
+
+\begin{theorem}[Brouwer's fixed point theorem]
+    \label{thm:brouwer_compact_convex}
+    \lean{brouwer_fixedPoint_compactConvex, fixedPoint_of_compact_convex}
     \leanok
     Let $T$ be a continuous map from a nonempty, compact, convex set
     $S\subset\mathbb{R}^n$ into itself. Then there is an $x\in S$ such that
@@ -1051,11 +1078,9 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
 
 \begin{proof}
     \leanok
-    \uses{thm:brouwer_compact_retract}
-    Choose a nearest point in $S$ by minimizing squared distance. The
-    first-order variational inequality for this minimizer shows that the
-    metric projection is $1$-Lipschitz and is the identity on $S$. It is thus
-    a continuous retraction of the ambient Euclidean space onto $S$, so
+    \uses{thm:brouwer_compact_retract, lem:compact_convex_nearest_point}
+    By Lemma~\ref{lem:compact_convex_nearest_point}, the nearest-point
+    projection is a continuous retraction of Euclidean space onto $S$, so
     Theorem~\ref{thm:brouwer_compact_retract} applies. Wolf states the theorem
     without supplying a proof.
 \end{proof}
@@ -1121,6 +1146,7 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
 \begin{theorem}[Positive fixed-point decomposition]\label{thm:positive_fixedpoint_decomp}
     \lean{IsPositiveMap.exists_posSemidef_fixedPoints_decomposition}
     \lean{IsPositiveMap.posSemidef_parts_of_hermitian_fixedPoint}
+    \lean{IsPositiveMap.posPart_negPart_fixed_of_hermitian_fixedPoint}
     \leanok
     \uses{def:positive_map, def:trace_preserving}
     Let $E\colon M_D(\mathbb C)\to M_D(\mathbb C)$ be a positive,

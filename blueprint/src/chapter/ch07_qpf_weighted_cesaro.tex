@@ -4,10 +4,10 @@
     \label{lem:unit_modulus_phase_cesaro}
     \lean{WeightedCesaro.tendsto_cesaro_phase_sum,
         WeightedCesaro.tendsto_cesaro_geom_zero,
-        WeightedCesaro.tendsto_cesaro_geom_one,
-        WeightedCesaro.sum_Icc_one_eq_sum_range}
+        WeightedCesaro.tendsto_cesaro_geom_one}
     \leanok
-    Let $s$ be a finite set of complex numbers of modulus one and let
+    For $\lvert\zeta\rvert=1$, the means $\frac1N\sum_{n=1}^N\zeta^n$ tend to
+    $1$ if $\zeta=1$ and to $0$ otherwise. Consequently, let $s$ be a finite set of complex numbers of modulus one and let
     $\lambda\in s$. Then
     \begin{align}
         \lim_{N\to\infty}\frac{1}{N}\sum_{n=1}^{N}\sum_{\mu\in s}
@@ -44,7 +44,11 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The Ces\`aro mean of a convergent sequence converges to the same limit.
+    Given $\varepsilon>0$, choose $M$ with $\|u_n\|\leq\varepsilon$ for
+    $n>M$. Then
+    $\bigl\|\frac1N\sum_{n\leq N}u_n\bigr\|
+        \leq\frac1N\sum_{n\leq M}\|u_n\|+\varepsilon$,
+    and the first term tends to zero as $N\to\infty$.
 \end{proof}
 
 \begin{definition}[Phase-weighted Ces\`aro mean]
@@ -60,8 +64,8 @@
          & :=\frac{1}{N}\sum_{n=1}^{N}\sum_{\mu\in s}(\bar\mu T)^{n}.
         \label{eq:weighted_cesaro_mean}
     \end{align}
-    Taking for $s$ the eigenvalues of $T$ of modulus one gives the averages of
-    \cite[Equation~(6.15)]{Wolf2012Quantum}.
+    Taking for $s$ the distinct eigenvalues of $T$ of modulus one gives the
+    averages in Theorem~\ref{thm:peripheral_projection_weighted_cesaro}.
 \end{definition}
 
 \begin{lemma}[Action of the phase-weighted means on the spectral splitting]
@@ -113,7 +117,11 @@
         \label{eq:peripheral_projection_weighted_cesaro}
     \end{align}
     both pointwise and in operator norm. This is
-    \cite[Equation~(6.15)]{Wolf2012Quantum}.
+    \cite[Equation~(6.15)]{Wolf2012Quantum} with the inner sum taken over
+    distinct eigenvalues. In the source the sum runs over the Jordan blocks, so
+    an eigenvalue is repeated according to its geometric multiplicity; for the
+    identity map on $\MN{D}$ the right-hand side would then converge to
+    $D^2\id$ instead of $T_\phi=\id$.
     % Local fix (distinct phases): Wolf's Equation (6.15) indexes the inner
     % sum by the Jordan blocks of Equations (6.4)-(6.5), where several blocks
     % may share an eigenvalue; on that reading the summand (bar lambda_k T)^n

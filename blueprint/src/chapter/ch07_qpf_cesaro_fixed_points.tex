@@ -170,8 +170,8 @@
     \uses{def:peripheral_spectral_splitting,
         thm:peripheral_spectral_complementarity}
     The map $T_\phi$ is the projection onto the peripheral subspace along
-    the non-peripheral subspace. The phase-weighted peripheral map is Wolf's
-    asymptotic dynamics $T_\varphi=T\circ T_\phi$.
+    the non-peripheral subspace. The phase-weighted peripheral map is
+    $T_\varphi=T\circ T_\phi$.
 \end{definition}
 
 \begin{theorem}[Properties of the peripheral spectral projections]
@@ -191,7 +191,11 @@
         T_\varphi & =T\circ T_\phi=T_\phi\circ T.
     \end{align}
     On a peripheral $\mu$-eigenvector, $T_\phi$ acts as the identity and
-    $T_\varphi$ acts as multiplication by~$\mu$. These are
+    $T_\varphi$ acts as multiplication by~$\mu$. When the peripheral Jordan
+    blocks are trivial, in particular for positive trace-preserving maps
+    (Theorem~\ref{thm:peripheral_jordan_trivial}), it follows that
+    $T_\varphi=\sum_{\lvert\lambda_k\rvert=1}\lambda_kP_k$, and $T_\phi$ and
+    $T_\varphi$ are the maps of
     \cite[Equations~(6.12) and~(6.13)]{Wolf2012Quantum}.
 \end{theorem}
 
@@ -215,7 +219,9 @@
         thm:positive_trace_preserving_mean_ergodic_projection}
     Let $T:\MN{D}\to\MN{D}$ be positive and trace-preserving, with $D>0$.
     There is a strictly increasing sequence of positive integers $n_i$ such
-    that $T^{n_i}\to T_\phi$ pointwise and in operator norm. This is
+    that $T^{n_i}\to T_\phi$ pointwise and in operator norm. More precisely,
+    this convergence holds for every strictly increasing sequence $(n_i)$ with
+    $\mu^{n_i}\to1$ for all peripheral eigenvalues~$\mu$. This is
     \cite[Proposition~6.3(i)]{Wolf2012Quantum}.
 \end{theorem}
 
