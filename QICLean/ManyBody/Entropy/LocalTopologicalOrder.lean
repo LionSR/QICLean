@@ -30,6 +30,8 @@ bound over to every ground state. No spectral gap is used.
   `B` that fixes a nonzero vector contains a fixed vector that is a product across `B`.
 * `ManyBody.regionEntropy_le_of_compression` — the bound for two regions `A ⊆ B`.
 * `ManyBody.Interaction.HasLocalTQO.regionEntropy_le` — the area law for balls.
+* `ManyBody.Interaction.HasLocalTQO.regionEntropy_le_log` — the area law up to a logarithm for
+  exponential local topological order.
 
 ## References
 
@@ -250,6 +252,47 @@ theorem HasLocalTQO.regionEntropy_le_of_mem_zeroSpace (h : Φ.HasLocalTQO G Δ M
       (2 ^ kg + 4) * Kg * l * ((r : ℝ) + 1) ^ kg * Real.log D :=
   h.regionEntropy_le hΔ hG hD u hr hl hlM hlr hψ <| WithLp.ofLp_injective 2 <|
     (regionGroundProjection_mulVec_eq_self_iff hΦ).mpr fun i _ ↦ mem_zeroSpace_iff.mp hψ0 i
+
+/-- **Exponential local topological order gives an area law up to a logarithm.** Let
+`Δ l ≤ C e^{-c l}` with `C ≥ 1` and `c > 0`, and let the scale `M` be at least
+`(log C + log (r + 1)) / c + 1`. Then every common ground state of the terms has entropy at most
+`(2 ^ kg + 4) Kg ((log C + log (r + 1)) / c + 1) (r + 1) ^ kg log D` on a ball of radius `r`.
+Michalakis and Zwolak, arXiv:1109.1588, the remark after Corollary `cor:area_law`. -/
+theorem HasLocalTQO.regionEntropy_le_log (h : Φ.HasLocalTQO G Δ M)
+    (hΦ : ∀ i, (Φ.term i).PosSemidef) (hΔ : ∀ l, 0 ≤ Δ l) {C c : ℝ} (hC : 1 ≤ C) (hc : 0 < c)
+    (hΔC : ∀ l, Δ l ≤ C * Real.exp (-(c * l))) {Kg : ℝ}
+    {kg : ℕ} (hG : ∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
+      Kg * ((d : ℝ) + 1) ^ kg) {D : ℕ} (hD : ∀ v, Fintype.card (X v) ≤ D) (u : V) {r : ℕ}
+    (hr : r ≤ M) (hM : (Real.log C + Real.log (r + 1)) / c + 1 ≤ M)
+    {ψ : EuclideanSpace ℂ (Config X)} (hψ : ‖ψ‖ = 1) (hψ0 : ψ ∈ Φ.zeroSpace) :
+    regionEntropy ψ (graphBall G u r) ≤
+      (2 ^ kg + 4) * Kg * ((Real.log C + Real.log (r + 1)) / c + 1) * ((r : ℝ) + 1) ^ kg *
+        Real.log D := by
+  set y := (Real.log C + Real.log (r + 1)) / c with hy
+  have hr1 : (1 : ℝ) ≤ r + 1 := by linarith [r.cast_nonneg (α := ℝ)]
+  have hy0 : 0 ≤ y := div_nonneg (add_nonneg (Real.log_nonneg hC) (Real.log_nonneg hr1)) hc.le
+  -- the distance `l = ⌊y⌋ + 1` lies between `y` and `y + 1`
+  have hl1 : y ≤ (⌊y⌋₊ + 1 : ℕ) := by push_cast; exact (Nat.lt_floor_add_one y).le
+  have hl2 : ((⌊y⌋₊ + 1 : ℕ) : ℝ) ≤ y + 1 := by push_cast; linarith [Nat.floor_le hy0]
+  have hsmall : Δ (⌊y⌋₊ + 1) ≤ ((⌊y⌋₊ + 1 : ℕ) : ℝ) / (r + 1) := by
+    have h1 : Real.log C + Real.log (r + 1) ≤ c * (⌊y⌋₊ + 1 : ℕ) := by
+      have := mul_le_mul_of_nonneg_left hl1 hc.le
+      rwa [hy, mul_div_cancel₀ _ hc.ne'] at this
+    calc Δ (⌊y⌋₊ + 1) ≤ C * Real.exp (-(c * (⌊y⌋₊ + 1 : ℕ))) := hΔC _
+      _ ≤ C * Real.exp (-(Real.log C + Real.log (r + 1))) := by gcongr
+      _ = 1 / (r + 1) := by
+        rw [Real.exp_neg, Real.exp_add, Real.exp_log (by linarith), Real.exp_log (by linarith)]
+        have : C ≠ 0 := by linarith
+        field_simp
+      _ ≤ _ := by
+        gcongr
+        push_cast
+        linarith [Nat.cast_nonneg (α := ℝ) ⌊y⌋₊]
+  refine (h.regionEntropy_le_of_mem_zeroSpace hΦ hΔ hG hD u hr (Nat.le_add_left 1 _)
+    (by exact_mod_cast hl2.trans hM) hsmall hψ hψ0).trans ?_
+  have hKg : 0 ≤ Kg := by simpa using (Nat.cast_nonneg _).trans (hG u 0)
+  have := Real.log_natCast_nonneg D
+  gcongr
 
 end Interaction
 

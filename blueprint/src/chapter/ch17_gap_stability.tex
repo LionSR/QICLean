@@ -464,6 +464,23 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     $\Delta(l)\lvert A\rvert\le\mathcal K\,l\,(r+1)^k$. If $D=1$, the entropy is zero.
 \end{proof}
 
+\begin{corollary}[Exponential local topological order]
+    \label{cor:gap_stability_area_law_log}
+    \lean{ManyBody.Interaction.HasLocalTQO.regionEntropy_le_log}
+    \leanok
+    \uses{thm:gap_stability_area_law}
+    In Theorem~\ref{thm:gap_stability_area_law} let $\Delta(l)\le Ce^{-cl}$ with $C\ge1$ and
+    $c>0$, and put $y=(\log C+\log(r+1))/c$. If $r\le M$ and $y+1\le M$, then
+    \begin{align*}
+        S(\rho_\psi(b_u(r)))\le(2^k+4)\,\mathcal K\,(y+1)\,(r+1)^k\log D.
+    \end{align*}
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:gap_stability_area_law}
+    Take $l=\lfloor y\rfloor+1$. Then $y\le l\le y+1$ and
+    $\Delta(l)\le Ce^{-cy}=1/(r+1)\le l/(r+1)$.
+\end{proof}
+
 \begin{lemma}[A telescoping sum of compressions]
     \label{lem:gap_stability_telescoping}
     \lean{ManyBody.Interaction.exists_telescoping_compressions}
