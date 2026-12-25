@@ -1452,6 +1452,7 @@ public import QICLean.Kraus.Word
 public import QICLean.Kraus.WordCompression
 public import QICLean.Kraus.WordSpan
 public import QICLean.ManyBody.ChargeTransport.Additivity
+public import QICLean.ManyBody.ChargeTransport.AvronDanaZak
 public import QICLean.ManyBody.ChargeTransport.Bloch
 public import QICLean.ManyBody.ChargeTransport.Charge
 public import QICLean.ManyBody.ChargeTransport.ChargeAverage
