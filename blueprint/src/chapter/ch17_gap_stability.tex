@@ -15,7 +15,7 @@ $h_i\ge0$ and supports $T_i$ on the sites $V$ of a finite graph $\mathcal G$, $b
 the ball of radius $r$ about $u\in V$, and $A\le B$ means that $B-A$ is positive
 semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
 
-\section{Functions of rapid decay}
+\section{Decay in the radius}
 \label{sec:gap_stability_decay}
 
 \begin{definition}[Rapid decay]
@@ -24,6 +24,14 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     \leanok
     A function $f:\N\to\R$ decays rapidly if for every $q\in\N$ there is a constant $C$
     with $\lvert f(r)\rvert\le C(r+1)^{-q}$ for all $r$.
+\end{definition}
+
+\begin{definition}[Power decay]
+    \label{def:gap_stability_power_decay}
+    \lean{ManyBody.HasPowerDecay}
+    \leanok
+    A function $f:\N\to\R$ decays with the exponent $p\in\R$ if there is a constant $C$ with
+    $\lvert f(r)\rvert\le C(r+1)^{-p}$ for all $r$.
 \end{definition}
 
 \begin{definition}[Stretched-exponential rate]
@@ -91,6 +99,72 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     $f(q+r)\le C(q+1)^{-p}(r+1)^{-2}$, so the series converges and
     $F(q)\le C(q+1)^{-p}\sum_{r\ge0}(r+1)^{-2}$. If $f(r)\le Ce^{-cr^\alpha}$, use
     $(q+r)^\alpha\ge\frac12(q^\alpha+r^\alpha)$ and the summability of $e^{-cr^\alpha/2}$.
+\end{proof}
+
+\begin{lemma}[Operations on power decay]
+    \label{lem:gap_stability_power_decay_operations}
+    \lean{ManyBody.hasRapidDecay_iff_forall_hasPowerDecay, ManyBody.HasPowerDecay.pow_mul,
+        ManyBody.HasPowerDecay.comp_of_le, ManyBody.HasPowerDecay.exists_antitone_majorant,
+        ManyBody.exists_sum_Ico_pow_mul_le, ManyBody.exists_antitone_tail_of_sum_le,
+        ManyBody.HasPowerDecay.exists_cutoff_profile}
+    \leanok
+    \uses{def:gap_stability_power_decay, def:gap_stability_rapid_decay,
+        def:gap_stability_stretched_rate}
+    A function decays rapidly if and only if it decays with every exponent. Let $f$ decay with the
+    exponent $p$ and let $k\in\N$.
+    \begin{enumerate}
+        \item The function $(r+1)^kf(r)$ decays with the exponent $p-k$. If $p\ge0$ and
+              $r+1\le K(\varphi(r)+1)$ for all $r$, then $f(\varphi(r))$ decays with the
+              exponent $p$.
+        \item If $p\ge0$, there is a nonincreasing $F\ge0$ with $F(0)\ge1$ and
+              $\lvert f\rvert\le F$ that decays with the exponent $p$. It decays rapidly if $f$
+              does, and it has every stretched-exponential rate $\alpha>0$ of $f$.
+        \item If $p>k+1$, there is $C\ge0$ with
+              $\sum_{R\le r<N}(r+1)^k\lvert f(r)\rvert\le C(R+1)^{-(p-k-1)}$ for all $R$ and $N$.
+        \item Let $a,C\in\R$ and $w\ge0$ with $\sum_{R\le r<N}w(r)\le C(R+1)^{-a}$ for all $R$
+              and $N$. There is a nonincreasing $\varphi\ge0$ with
+              $\sum_{R\le r<N}w(r)\le\varphi(R)$ that decays with the exponent $a$. It decays
+              rapidly if $w$ does, and it has every stretched-exponential rate $\alpha\in(0,1]$ of
+              $w$.
+        \item Let $\varphi\ge0$ decay with the exponent $a>0$, let $\nu<a$, $C\ge0$ and
+              $c,\beta>0$. There are radii $R(l)$ and a function $E\ge0$ that decays with the
+              exponent $\nu$ with
+              $C(e^{-c(l/(R(l)+1))^\beta}+\varphi(R(l)))\le E(l)$ for all $l$. If $\varphi$ decays
+              rapidly, so does $E$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    The first two parts are elementary; take
+    $F(l)=\sup_{m\ge l}\max(\lvert f(m)\rvert,\delta_{m,0})$. The third part compares the sum with
+    a telescoping sum of the powers $(r+1)^{-(p-k-1)}$. In the fourth part
+    $\varphi(R)=\sum_{r\ge R}w(r)$ is the least bound of the tails. In the last part take
+    $R(l)=\lfloor l^{1-\eta}\rfloor$ with a small $\eta>0$ such that $(1-\eta)a>\nu$. Then
+    $l/(R(l)+1)\ge l^\eta/2$, so the exponential decays rapidly.
+\end{proof}
+
+\begin{definition}[Dyadic weights]
+    \label{def:gap_stability_dyadic_weight}
+    \lean{ManyBody.dyadicWeight}
+    \leanok
+    For $h:\N\to\R$ let $h^{\mathrm d}(r)=2h(\lfloor r/2\rfloor)$ if $r$ is zero or a power of two,
+    and $h^{\mathrm d}(r)=0$ for all other $r$.
+\end{definition}
+
+\begin{lemma}[Sums of dyadic weights]
+    \label{lem:gap_stability_dyadic_sum}
+    \lean{ManyBody.HasPowerDecay.exists_sum_dyadicWeight_le, ManyBody.exists_sum_Ico_dyadic_le}
+    \leanok
+    \uses{def:gap_stability_dyadic_weight, def:gap_stability_power_decay}
+    Let $h\ge0$ decay with the exponent $p$ and let $k\in\N$, $k<p$. There is $C\ge0$ with
+    \begin{align*}
+        \sum_{R\le r<N}(r+1)^kh^{\mathrm d}(r)\le C(R+1)^{-(p-k)}
+        \quad\text{for all }R,N\in\N.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:gap_stability_power_decay_operations}
+    The terms at the powers of two are bounded by a geometric series. A sum over all radii would
+    lose one more power.
 \end{proof}
 
 \section{Projections and norms}
@@ -297,68 +371,98 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     \leanok
     \uses{def:gap_stability_region_projection, def:dynamics_graph_ball,
         thm:sites_supported_subalgebra}
-    Let $P_q=P_{b_u(q)}$ and let $A_q\in\mathcal A_{b_u(q)}$ be Hermitian for $q\in\N$. There
-    are Hermitian $W_q\in\mathcal A_{b_u(q)}$ with $W_qP_q=0$,
-    $\sum_{q\le m}W_q=(1-P_m)A_m(1-P_m)$ for every $m$, $\lVert W_0\rVert\le\lVert A_0\rVert$ and
-    $\lVert W_{q+1}\rVert\le\lVert A_{q+1}-A_q\rVert+2\lVert A_qP_q\rVert$.
+    Let $P_q=P_{b_u(q)}$, let $A_q\in\mathcal A_{b_u(q)}$ be Hermitian for $q\in\N$, and let
+    $\rho:\N\to\N$ be nondecreasing with $\rho(q)\le q$. There are Hermitian
+    $W_q\in\mathcal A_{b_u(q)}$ with $W_qP_q=0$ and
+    \begin{align*}
+        \sum_{q\le m}W_q & =(1-P_{\rho(m)})A_{\rho(m)}(1-P_{\rho(m)})\quad\text{for every }m,\\
+        \lVert W_{q+1}\rVert & \le\lVert A_{\rho(q+1)}-A_{\rho(q)}\rVert
+        +2\lVert A_{\rho(q)}P_{\rho(q)}\rVert.
+    \end{align*}
+    Moreover, $\lVert W_0\rVert\le\lVert A_0\rVert$, and $W_{q+1}=0$ if $\rho(q+1)=\rho(q)$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:gap_stability_region_projection, lem:gap_stability_compressions}
-    Let $B_q=(1-P_q)A_q(1-P_q)$, $W_0=B_0$ and $W_{q+1}=B_{q+1}-B_q$. For $q\le q'$ one has
-    $(1-P_q)P_{q'}=0$, so $B_qP_{q'}=0$ and $W_qP_q=0$. The norm bound is
+    Let $B_q=(1-P_{\rho(q)})A_{\rho(q)}(1-P_{\rho(q)})$, $W_0=B_0$ and $W_{q+1}=B_{q+1}-B_q$. For
+    $q\le q'$ one has $(1-P_{\rho(q)})P_{q'}=0$, so $B_qP_{q'}=0$ and $W_qP_q=0$. The norm bound is
     Lemma~\ref{lem:gap_stability_compressions}.
+\end{proof}
+
+\begin{definition}[Rate of the block decomposition]
+    \label{def:gap_stability_block_rate}
+    \lean{ManyBody.blockRate}
+    \leanok
+    For $E,g:\N\to\R$ let
+    \begin{align*}
+        w_{E,g}(r)=5g(j)+g(0)E(j)+g(0)(2+E(0))\sqrt{2E(j)},\qquad j=\lfloor r/2\rfloor.
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Decay of the rate]
+    \label{lem:gap_stability_block_rate_decay}
+    \lean{ManyBody.HasPowerDecay.blockRate, ManyBody.HasRapidDecay.blockRate,
+        ManyBody.HasStretchedRate.blockRate}
+    \leanok
+    \uses{def:gap_stability_block_rate, def:gap_stability_power_decay,
+        def:gap_stability_rapid_decay, def:gap_stability_stretched_rate}
+    If $E$ decays with the exponent $2p$ and $g$ with the exponent $p\ge0$, then $w_{E,g}$ decays
+    with the exponent $p$. If $E$ and $g$ decay rapidly, or have the stretched-exponential rate
+    $\alpha\in(0,1]$, so does $w_{E,g}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:gap_stability_power_decay_operations, lem:gap_stability_rapid_decay_operations,
+        lem:gap_stability_stretched_rate_operations}
+    The square root halves the exponent, and $r+1\le2(\lfloor r/2\rfloor+1)$.
 \end{proof}
 
 \begin{theorem}[Local block decomposition]
     \label{thm:gap_stability_block_decomposition}
     \lean{ManyBody.exists_local_block_decomposition}
     \leanok
-    \uses{def:gap_stability_local_tqo, def:gap_stability_rapid_decay,
-        def:gap_stability_stretched_rate, def:hamiltonians_zero_space}
-    Let $\Delta$ and $f\ge0$ decay rapidly. There is a function $w\ge0$ of rapid decay,
-    depending on $\Delta$ and $f$ only, which has every stretched-exponential rate
-    $\alpha\in(0,1]$ that both $\Delta$ and $f$ have, with the following property. Let $\Phi$ have a nonzero
-    zero space and local topological quantum order $\Delta$ up to the scale $M$. Let $u\in V$,
-    $N\in\N$ and $J\ge0$, and let $Z_r\in\mathcal A_{b_u(r)}$ be Hermitian with
-    $\lVert Z_r\rVert\le Jf(r)$ such that $\sum_{r<N}Z_r$ commutes with $P_0$. Then
+    \uses{def:gap_stability_local_tqo, def:gap_stability_block_rate,
+        def:gap_stability_dyadic_weight, def:hamiltonians_zero_space,
+        def:sites_region_expectation}
+    Let $E,g\ge0$ be nonincreasing with $E(0)\ge1$, and let $w=w_{E,g}$. Let $\Phi$ have a nonzero
+    zero space and local topological quantum order $\Delta\le E$ up to the scale $M$. Let $u\in V$
+    and $J\ge0$, and let $Y$ be a Hermitian operator that commutes with $P_0$, with
+    $\lVert Y\rVert\le Jg(0)$ and $\lVert Y-E_{b_u(r)}(Y)\rVert\le Jg(r)$ for all $r$, where
+    $E_{b_u(r)}$ is the region expectation onto $b_u(r)$. Then
     \begin{align*}
-        \sum_{r<N}Z_r=\sum_{r\le M}W_r+D+e1
+        Y=\sum_{r\le M}W_r+D+e1
     \end{align*}
     with $e\in\R$, Hermitian $W_r\in\mathcal A_{b_u(r)}$ satisfying $W_rP_{b_u(r)}=0$ and
-    $\lVert W_r\rVert\le Jw(r)$, and a Hermitian $D$ with $\lVert D\rVert\le Jw(M)$. This is
-    the last step of the transformation of the perturbation
-    in~\cite{Michalakis2013Stability}.
+    $\lVert W_r\rVert\le Jw^{\mathrm d}(r)$, and a Hermitian $D$ with
+    $\lVert D\rVert\le2Jw(\lfloor M/2\rfloor)$. This is the last step of the transformation of the
+    perturbation in~\cite{Michalakis2013Stability}, with explicit rates.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:gap_stability_rapid_decay_operations, lem:gap_stability_stretched_rate_operations,
-        lem:gap_stability_rapid_decay_majorants, lem:gap_stability_tqo_consequences,
-        lem:gap_stability_telescoping, lem:gap_stability_compressions}
-    Let $F$ be the majorant of the tail sums of $f$ and $E$ that of $\Delta$ from
-    Lemma~\ref{lem:gap_stability_rapid_decay_majorants}. Put $X=\sum_{r<N}Z_r$,
-    $S_q=\sum_{r\le q,\,r<N}Z_r$ and $P_q=P_{b_u(q)}$, so that
-    $\lVert X-S_q\rVert\le JF(q)$. For $M\ge1$ let $e$ be the constant of
+    \uses{lem:gap_stability_tqo_consequences, lem:gap_stability_telescoping,
+        lem:gap_stability_compressions}
+    Let $S_q=E_{b_u(q)}(Y)$ and $P_q=P_{b_u(q)}$. For $M\ge1$ let $e$ be the constant of
     Lemma~\ref{lem:gap_stability_tqo_consequences} for $S_{\lfloor M/2\rfloor}$ and
-    $l=M-\lfloor M/2\rfloor$; for $M=0$ let $e=0$. Put $A_q=S_q-e$ and $K=F(0)(2+E(0))$;
-    then $\lVert A_q\rVert\le JK$. Since $X$ commutes with $P_0$,
+    $l=M-\lfloor M/2\rfloor$; for $M=0$ let $e=0$. Put $A_q=S_q-e$, so that
+    $\lVert A_q\rVert\le Jg(0)(2+E(0))$. Since $Y$ commutes with $P_0$,
     \begin{align*}
-        \lVert(X-e)P_0\rVert=\lVert P_0(X-e)P_0\rVert\le J\kappa(M),
-        \quad \kappa(m)=F(\lfloor m/2\rfloor)+F(0)E(m-\lfloor m/2\rfloor).
+        \lVert(Y-e)P_0\rVert=\lVert P_0(Y-e)P_0\rVert
+        \le J\bigl(g(\lfloor M/2\rfloor)+g(0)E(\lfloor M/2\rfloor)\bigr).
     \end{align*}
-    Let $1\le q\le M$ and $j=\lfloor q/2\rfloor$. As $\kappa$ is nonincreasing,
-    $\lVert A_jP_0\rVert\le J(\kappa(q)+F(j))$, and
-    Lemma~\ref{lem:gap_stability_tqo_consequences} with $l=q-j$ gives
+    Let $1\le q\le M$ and $j=\lfloor q/2\rfloor$. Then
+    $\lVert A_jP_0\rVert\le J(2g(j)+g(0)E(j))$, and
+    Lemma~\ref{lem:gap_stability_tqo_consequences} with $l=q-j$ bounds $\lVert A_jP_q\rVert$ by
+    this number plus $Jg(0)(2+E(0))\sqrt{2E(j)}$. Since $\lVert A_q-A_j\rVert\le2Jg(j)$,
     \begin{align*}
-        \lVert A_qP_q\rVert\le J\beta(q),\quad
-        \beta(q)=\kappa(q)+2F(j)+K\sqrt{2E(q-j)}.
+        \lVert A_qP_q\rVert+Jg(q)\le Jw(q).
     \end{align*}
-    This also holds for $q=0$, because $E(0)\ge1$. Apply
-    Lemma~\ref{lem:gap_stability_telescoping} to $A_q$. Then
-    $\lVert W_{q+1}\rVert\le J(f(q+1)+2\beta(q))$ and
+    This also holds for $q=0$, because $E(0)\ge1$. Let $\rho(q)$ be the largest power of two that is
+    at most $q$, and $\rho(0)=0$. Lemma~\ref{lem:gap_stability_telescoping} gives operators $W_q$
+    that vanish unless $q$ is zero or a power of two, with
     \begin{align*}
-        D=X-e-\sum_{q\le M}W_q=(X-S_M)+\bigl(A_M-(1-P_M)A_M(1-P_M)\bigr)
+        \lVert W_{q+1}\rVert\le2Jg(\rho(q))+2\lVert A_{\rho(q)}P_{\rho(q)}\rVert
+        \le2Jw(\rho(q))\le2Jw(\lfloor(q+1)/2\rfloor).
     \end{align*}
-    has norm at most $J(F(M)+2\beta(M))$. Hence
-    $w(q)=f(q)+F(q)+2\beta(\max(q-1,0))+2\beta(q)$ has the required properties.
+    The remainder $D=(Y-S_{\rho(M)})+\bigl(A_{\rho(M)}
+        -(1-P_{\rho(M)})A_{\rho(M)}(1-P_{\rho(M)})\bigr)$ has norm at most $2Jw(\rho(M))$, and
+    $\rho(M)\ge\lfloor M/2\rfloor$.
 \end{proof}
 
 \section{Continuous spectral projections}
@@ -521,24 +625,27 @@ Definition~\ref{def:spectral_patch}.
     \lean{ManyBody.exists_gap_of_quasilocal_transformation}
     \leanok
     \uses{def:gap_stability_uniformly_local, def:gap_stability_local_tqo,
-        def:gap_stability_local_gap, def:gap_stability_rapid_decay,
-        def:gap_stability_stretched_rate, def:spectral_patch, def:hamiltonians_zero_space}
-    Let $R,v_R,k,m\in\N$, $b_0,\mathcal K\in\R$, $\gamma,g_0>0$, and let $\Delta$ and $f\ge0$
-    decay rapidly. There are $J_0>0$, $c_1\ge0$, a function $\varepsilon:\N\to\R$ of rapid decay
-    and $M_0\in\N$, depending on these data only, with the following property. The function
-    $\varepsilon$ has every stretched-exponential rate $\alpha\in(0,1]$ that both $\Delta$ and $f$
-    have. Let $\Phi$ be uniformly local with the constants $R,v_R,b_0,\mathcal K,k$ and have a
+        def:gap_stability_local_gap, def:gap_stability_power_decay,
+        def:gap_stability_rapid_decay, def:gap_stability_stretched_rate, def:spectral_patch,
+        def:hamiltonians_zero_space, def:sites_region_expectation}
+    Let $R,v_R,k,m\in\N$, $b_0,\mathcal K\in\R$ and $\gamma,g_0>0$. Let $\Delta$ decay with an
+    exponent $\omega>2(k+1+m)$, and let $g\ge0$ be nonincreasing and decay with an exponent
+    $\nu>k+1+m$. There are $J_0>0$, $c_1\ge0$, a function $\varepsilon:\N\to\R$ that decays with
+    the exponent $\min(\nu,\omega/2)-(k+1)$, and $M_0\in\N$, depending on these data only, with the
+    following property. The function $\varepsilon$ decays rapidly if $\Delta$ and $g$ do, and it has
+    every stretched-exponential rate $\alpha\in(0,1]$ that both $\Delta$ and $g$ have.
+
+    Let $\Phi$ be uniformly local with the constants $R,v_R,b_0,\mathcal K,k$ and have a
     nonzero zero space, let $\gamma(1-P_0)\le H$, and let $M\ge M_0$ be such that
-    $\lvert V\rvert\le\mathcal K(M+1)^k$ and $\Phi$ has local topological quantum order $\Delta$
+    $\lvert V\rvert\le\mathcal K(M+1)^{k+1}$ and $\Phi$ has local topological quantum order $\Delta$
     and local gaps $g_0(r+1)^{-m}$ up to the scale $M$. Let $K$ be Hermitian and
     $0\le J\le J_0$. Suppose that for every $s_0\in[0,1]$ and every continuous family $P(s)$,
     $s\in[0,s_0]$, of spectral patches of $H+sK$ with separation $\gamma/2$ and $P(0)=P_0$
-    there are a unitary $U$, a number $N\in\N$ and Hermitian $Z_u(r)\in\mathcal A_{b_u(r)}$ with
-    $\lVert Z_u(r)\rVert\le Jf(r)$ such that $\sum_{r<N}Z_u(r)$ commutes with $P_0$ for every
-    $u\in V$ and
+    there are a unitary $U$ and Hermitian operators $Y_u$, $u\in V$, that commute with $P_0$, with
+    $\lVert Y_u\rVert\le Jg(0)$, $\lVert Y_u-E_{b_u(r)}(Y_u)\rVert\le Jg(r)$ for all $r$, and
     \begin{align*}
         P(s_0)=UP_0U^\dagger,\quad
-        U^\dagger(H+s_0K)U=H+\sum_{u\in V}\sum_{r<N}Z_u(r).
+        U^\dagger(H+s_0K)U=H+\sum_{u\in V}Y_u.
     \end{align*}
     Then there are an orthogonal projection $P$ commuting with $H+K$ and $e\in\R$ with
     $\tr P=\tr P_0$, $\lVert(H+K-e)P\rVert\le\varepsilon(M)$ and
@@ -549,26 +656,28 @@ Definition~\ref{def:spectral_patch}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gap_stability_block_decomposition, thm:gap_stability_relative_bound,
-        thm:gap_stability_continuity, lem:gap_stability_rapid_decay_operations,
-        lem:gap_stability_stretched_rate_operations,
-        lem:gap_stability_rapid_decay_majorants, lem:gap_stability_region_projection}
-    Let $w$ be the function of Theorem~\ref{thm:gap_stability_block_decomposition}. The
-    function $(r+1)^{m+k+1}w(r)$ decays rapidly, so by
-    Lemma~\ref{lem:gap_stability_rapid_decay_majorants} there is $S\ge0$ with
+        thm:gap_stability_continuity, lem:gap_stability_power_decay_operations,
+        lem:gap_stability_dyadic_sum, lem:gap_stability_block_rate_decay,
+        lem:gap_stability_region_projection}
+    Let $E$ be the nonincreasing majorant of $\Delta$ from
+    Lemma~\ref{lem:gap_stability_power_decay_operations} and $w=w_{E,g}$. By
+    Lemma~\ref{lem:gap_stability_block_rate_decay} the function $w$ decays with the exponent
+    $\mu=\min(\nu,\omega/2)>k+1+m$. By Lemma~\ref{lem:gap_stability_dyadic_sum} there is $S\ge0$
+    with
     \begin{align*}
-        \sum_{r\le M}\frac{w(r)}{g_0(r+1)^{-m}}\lvert\mathcal K\rvert(r+1)^{k+1}\le S
+        \sum_{r\le M}\frac{w^{\mathrm d}(r)}{g_0(r+1)^{-m}}\lvert\mathcal K\rvert(r+1)^{k+1}\le S
     \end{align*}
     for every $M$. Put $J_0=1/(3(S+1))$, $c_1=S$ and
-    $\varepsilon(M)=\lvert\mathcal K\rvert(M+1)^kJ_0w(M)$, which decays rapidly, and let $M_0$ be
-    such that $\varepsilon(M)\le\gamma/13$ for $M\ge M_0$.
+    $\varepsilon(M)=2\lvert\mathcal K\rvert(M+1)^{k+1}J_0w(\lfloor M/2\rfloor)$, which decays with the
+    exponent $\mu-(k+1)>0$, and let $M_0$ be such that $\varepsilon(M)\le\gamma/13$ for $M\ge M_0$.
 
     Apply Theorem~\ref{thm:gap_stability_block_decomposition} at every $u$ to obtain
-    $\sum_{r<N}Z_u(r)=\sum_{r\le M}W_u(r)+D_u+e_u1$, and let
+    $Y_u=\sum_{r\le M}W_u(r)+D_u+e_u1$, and let
     $W=\sum_u\sum_{r\le M}W_u(r)$, $D=\sum_uD_u$ and $e=\sum_ue_u$. A ball of radius $r$ has at
     most $\lvert\mathcal K\rvert(r+1)^{k+1}$ sites, because it is the union of $r+1$ spheres. By
-    Theorem~\ref{thm:gap_stability_relative_bound} with $\lVert W_u(r)\rVert\le Jw(r)$,
-    $-JSH\le W\le JSH$, and $JS\le1/3$. Moreover,
-    $\lVert D\rVert\le\lvert V\rvert Jw(M)\le\varepsilon(M)\le\gamma/13$. Hence the hypothesis of
-    Theorem~\ref{thm:gap_stability_continuity} holds with $c=JS$ and $\eta=\varepsilon(M)$,
-    and that theorem gives the claim.
+    Theorem~\ref{thm:gap_stability_relative_bound} with
+    $\lVert W_u(r)\rVert\le Jw^{\mathrm d}(r)$, $-JSH\le W\le JSH$, and $JS\le1/3$. Moreover,
+    $\lVert D\rVert\le2\lvert V\rvert Jw(\lfloor M/2\rfloor)\le\varepsilon(M)\le\gamma/13$. Hence
+    the hypothesis of Theorem~\ref{thm:gap_stability_continuity} holds with $c=JS$ and
+    $\eta=\varepsilon(M)$, and that theorem gives the claim.
 \end{proof}
