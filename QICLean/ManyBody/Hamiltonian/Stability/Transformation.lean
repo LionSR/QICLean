@@ -317,8 +317,7 @@ private theorem exists_norm_ballPropagator_sub_regionExpectation_le (Kg : ℝ) (
     obtain ⟨C₅, hC₅, hprop⟩ := exists_norm_propagator_sub_regionExpectation_le.{uV, uX, uV} Kg kg
       C₄ (by positivity : 0 < cg / 4) hα hα1
     have hE : HasStretchedRate (fun l : ℕ ↦ C₄ * (C₅ * Real.exp (-(cg / 4 * (l : ℝ) ^ α)))) α :=
-      (HasStretchedDecay.hasStretchedRate (fun _ ↦ le_rfl) (by positivity)
-        fun l ↦ by positivity).const_mul C₄
+      ((hasStretchedRate_exp_rpow (by positivity) α).const_mul C₅).const_mul C₄
     refine ⟨_, hE.hasRapidDecay hα, fun l ↦ by positivity, fun _ ↦ hE, ?_⟩
     intro V _ _ X _ _ G hG N Ω hΩh hΩc hΩ U hU0 hU S A hA l t ht
     refine (hprop G hG Ω (fun k ↦ g k.2) C₄ hC₄.le le_rfl hΩh hΩc hΩ ?_ U hU0 hU S A hA l t

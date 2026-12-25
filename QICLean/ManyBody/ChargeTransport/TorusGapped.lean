@@ -213,9 +213,8 @@ theorem exists_hasRapidDecay_transportedCharge_of_isGapped (d : ℕ) {δ : ℝ} 
     exists_int_norm_transportedCharge_sub_le_of_isGapped hδ R vR b₀ (2 ^ d) m d
   set P : ℕ → ℝ := fun L ↦ ((L : ℝ) + 1) ^ d with hP
   have hP1 (L : ℕ) : 1 ≤ P L := one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) L])
-  have he₁ : HasRapidDecay fun r ↦ Real.exp (-(c * √r)) :=
-    HasStretchedDecay.hasRapidDecay (C := 1) (c := c) (α := 1 / 2)
-      (fun r ↦ by rw [one_mul, Real.sqrt_eq_rpow]) hc (by norm_num) fun _ ↦ (Real.exp_pos _).le
+  have he₁ : HasRapidDecay fun r ↦ Real.exp (-(c * √r)) := by
+    simpa only [Real.sqrt_eq_rpow] using hasRapidDecay_exp_rpow hc one_half_pos
   set F : ℕ → ℝ := fun L ↦ |f L| + |f L| + P L * |f (L / 2 / 16)| + √|f L| +
     Real.exp (-(c * √(L / 16 : ℕ))) + Real.exp (-(c * (L / 16 : ℕ))) with hF
   have hf32 : HasRapidDecay fun L ↦ |f (L / 2 / 16)| :=

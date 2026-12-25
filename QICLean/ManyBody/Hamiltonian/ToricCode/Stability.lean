@@ -193,8 +193,8 @@ theorem exists_stability_of_exp_decay {μ β : ℝ} (hμ : 0 < μ) (hβ : 0 < β
           ∀ i, |hH.eigenvalues₀ i - (e + (isHermitian_hamiltonian L).eigenvalues₀ i)| ≤
             J * c₁ * (isHermitian_hamiltonian L).eigenvalues₀ i + ε L := by
   have hf0 (r : ℕ) : 0 ≤ Real.exp (-(μ * r)) := (Real.exp_pos _).le
-  have hr : HasStretchedRate (fun r : ℕ ↦ Real.exp (-(μ * r))) 1 :=
-    HasStretchedDecay.hasStretchedRate (C := 1) (fun r ↦ by simp) hμ hf0
+  have hr : HasStretchedRate (fun r : ℕ ↦ Real.exp (-(μ * r))) 1 := by
+    simpa only [Real.rpow_one] using hasStretchedRate_exp_rpow hμ 1
   obtain ⟨J₀, hJ₀, c₁, hc₁, ε, -, hε, L₀, h⟩ :=
     exists_stability_eigenvalues (hr.hasRapidDecay one_pos) hf0 hβ hβ1 le_rfl
   exact ⟨J₀, hJ₀, c₁, hc₁, ε, hε hr, L₀, h⟩

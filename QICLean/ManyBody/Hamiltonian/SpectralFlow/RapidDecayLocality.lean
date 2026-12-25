@@ -287,9 +287,7 @@ theorem exists_norm_spectralFlowGenerator_sub_le_of_hasRapidDecay {p : ℕ} (hp 
     obtain ⟨C, c, hC, hc, hgen⟩ :=
       exists_norm_spectralFlowGenerator_sub_le_of_hasDecayBound.{uV, uX, max uk uV} hp hδ Kg kg b₁
         hc₁ hα hα1
-    have hE : HasStretchedRate
-        (fun l : ℕ ↦ C * Real.exp (-(c * (l : ℝ) ^ (α * (p / (p + 1)))))) (α * (p / (p + 1))) :=
-      HasStretchedDecay.hasStretchedRate (fun _ ↦ le_rfl) hc fun l ↦ by positivity
+    have hE := (hasStretchedRate_exp_rpow hc (α * (p / (p + 1)))).const_mul C
     refine ⟨_, hE.hasRapidDecay (mul_pos hα (kernelExponent_pos hp)), fun l ↦ by positivity,
       fun _ ↦ hE, ?_⟩
     intro V _ _ X _ _ ι _ T G Φ hΦ hΦh N Ψ hΨh hΨ S A hA l
