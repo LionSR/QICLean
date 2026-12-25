@@ -39,6 +39,10 @@ instance (ι : F → Type u) (A : Type u) [∀ f, Fintype (ι f)] [Fintype A]
     (o : Option F) : Fintype (addedSiteSpace ι A o) := by
   cases o <;> dsimp [addedSiteSpace] <;> infer_instance
 
+instance (ι : F → Type u) (A : Type u) [∀ f, Nonempty (ι f)] [Nonempty A]
+    (o : Option F) : Nonempty (addedSiteSpace ι A o) := by
+  cases o <;> dsimp [addedSiteSpace] <;> infer_instance
+
 instance (ι : F → Type u) (A : Type u) [∀ f, DecidableEq (ι f)] [DecidableEq A]
     (o : Option F) : DecidableEq (addedSiteSpace ι A o) := by
   cases o <;> dsimp [addedSiteSpace] <;> infer_instance

@@ -140,33 +140,15 @@ theorem exists_selectedBellPost_sharp_tree_bounds
     simp [he, Matrix.IsHermitian.spectralRestrictionMass] at hz
   let : Nonempty E := ⟨⟨Classical.choose hE, Classical.choose_spec hE⟩⟩
   let : Nonempty (Fin E.card) := ⟨⟨0, Finset.card_pos.mpr hE⟩⟩
-  let : ∀ v, Nonempty (ι₀ v) := fun v ↦ by
-    cases v with
-    | none => exact (inferInstance : Nonempty (Fin E.card))
-    | some v =>
-      cases v with
-      | none => exact (inferInstance : Nonempty E)
-      | some v => exact (inferInstance : Nonempty (β v))
   have hextunion (A B : Finset V) : ext (A ∪ B) = ext A ∪ ext B := by
     simp only [ext, Finset.union_sdiff_distrib, Finset.image_union]
-  have hextmono {A B : Finset V} (hAB : A ⊆ B) : ext A ⊆ ext B := by
-    intro v hv
-    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hv
-    exact Finset.mem_image.mpr ⟨u,
-      Finset.mem_sdiff.mpr ⟨hAB (Finset.mem_sdiff.mp hu).1, (Finset.mem_sdiff.mp hu).2⟩, rfl⟩
-  have hextdisj (j : ι) (g : Fin G) : Disjoint (ext (U j g)) (ext (Y j g)) := by
-    apply Finset.disjoint_left.mpr
-    intro v hvU hvY
-    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hvU
-    obtain ⟨y, hy, hyu⟩ := Finset.mem_image.mp hvY
-    have hyu' : y = u := Option.some.inj (Option.some.inj hyu)
-    subst y
-    exact Finset.disjoint_left.mp (hUY j g) (Finset.mem_sdiff.mp hu).1
-      (Finset.mem_sdiff.mp hy).1
+  have hextdisj (j : ι) (g : Fin G) : Disjoint (ext (U j g)) (ext (Y j g)) :=
+    (Finset.disjoint_image ((Option.some_injective _).comp (Option.some_injective _))).2
+      ((hUY j g).mono Finset.sdiff_subset Finset.sdiff_subset)
   have hextnest (j j' : ι) (g h : Fin G) (hgh : g < h) :
       ext (U j g) ∪ ext (Y j g) ⊆ ext (U j' h) := by
     rw [← hextunion]
-    exact hextmono (hnest j j' g h hgh)
+    exact Finset.image_subset_image (Finset.sdiff_subset_sdiff (hnest j j' g h hgh) le_rfl)
   have ht : 0 ≤ a / 2 := div_nonneg ha.le (by norm_num)
   have hbands := replicaPinnedBands_posDef_commute ι₀ ht k G
     (fun j g ↦ ext (U j g)) (fun j g ↦ ext (Y j g)) hextdisj hextnest
