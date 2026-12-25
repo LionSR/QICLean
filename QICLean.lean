@@ -839,7 +839,9 @@ public import QICLean.Channel.LorentzNormalForm.LorentzSVD
 public import QICLean.Channel.LorentzNormalForm.NormalForm
 public import QICLean.Channel.LorentzNormalForm.PauliBlockTruncation
 public import QICLean.Channel.LorentzNormalForm.QubitClassification
+public import QICLean.Channel.LorentzNormalForm.QubitHilbertMetric
 public import QICLean.Channel.LorentzNormalForm.QubitNormalForm
+public import QICLean.Channel.LorentzNormalForm.QubitProjectiveDiameter
 public import QICLean.Channel.LorentzNormalForm.SpinorAction
 public import QICLean.Channel.LorentzNormalForm.SpinorCover
 public import QICLean.Channel.LorentzNormalForm.SpinorExponential
