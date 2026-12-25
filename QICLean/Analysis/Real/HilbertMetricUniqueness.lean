@@ -716,7 +716,6 @@ private theorem exists_subdivision_step_ge
         linarith
       · refine ⟨z, hz, b, hb, hD_zb, ?_⟩
         push_cast at hstep₁ ⊢
-        have hm_nn : (0 : ℝ) ≤ (m : ℝ) + 1 := by positivity
         nlinarith only [htri, hle, hstep₁]
 
 omit [FiniteDimensional ℝ E] in

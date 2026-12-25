@@ -111,7 +111,7 @@ theorem filterIntegral_mulVec_of_posSemidef_gap {p : ℕ} (hp : 1 ≤ p) {δ Δ 
     (A : Matrix n n ℂ) :
     filterIntegral p δ H A *ᵥ WithLp.ofLp Ω =
       (star (WithLp.ofLp Ω) ⬝ᵥ (A *ᵥ WithLp.ofLp Ω)) • WithLp.ofLp Ω := by
-  set ω := WithLp.ofLp Ω with hω
+  set ω := WithLp.ofLp Ω
   set c := star ω ⬝ᵥ (A *ᵥ ω) with hc
   set b := hH.eigenvectorBasis
   have hωω : star ω ⬝ᵥ ω = 1 := EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hΩ
@@ -152,7 +152,6 @@ theorem filterIntegral_mulVec_of_posSemidef_gap {p : ℕ} (hp : 1 ≤ p) {δ Δ 
     rw [hlam, sub_self, spectralCutoff_zero p hδ, Complex.ofReal_one, one_mul]
     set a := ⟪Ω, b k⟫_ℂ with ha
     have ha1 : 1 ≤ ‖a‖ ^ 2 := by
-      have : Δ * (1 - ‖a‖ ^ 2) ≤ 0 := by linarith
       by_contra hlt
       push Not at hlt
       have : 0 < Δ * (1 - ‖a‖ ^ 2) := mul_pos hΔ (by linarith)

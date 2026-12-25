@@ -1,4 +1,4 @@
-\section{The rough lower bound in symmetric coordinates}
+\section{The rough inverse compression and lower bound}
 
 \begin{theorem}[A lower bound in fixed coordinates]
   \label{thm:reindexed_inverse_compression_lower_bound}
@@ -51,7 +51,7 @@
   $(U^*PU)ZZ^*=U^*PU$. Apply the contained-projection compression identity.
 \end{proof}
 
-\begin{theorem}[The actual rough lower bound]
+\begin{theorem}[The actual rough inverse compression and lower bound]
   \label{thm:actual_low_defect_rough_lower_bound}
   \lean{Matrix.exists_replicaLowDefectProjection_rough_lower_pin}
   \leanok
@@ -73,20 +73,26 @@
   \end{align}
   Let $P$ be the actual projection from the preceding theorem and
   let $U$ be the five-factor grouping unitary. Then
-  $b_k^{-1}U^*PU\leq A_k$. For every finite rectangular $Z$ with
+  $P(UA_k^{-1}U^*)P\leq b_kP$ and $b_k^{-1}U^*PU\leq A_k$. For every finite rectangular $Z$ with
   $ZZ^*=S$, the matrix $P_Z=Z^*U^*PUZ$ is an orthogonal projection and
   \begin{align}
     b_k^{-1}P_Z\leq Z^*A_kZ.
   \end{align}
-  This is the rough lower bound in \cite[Section~8]{OpenAI2026AreaLaw},
+  These are the rough inverse compression and lower bound in \cite[Section~8]{OpenAI2026AreaLaw},
   with the polynomial and subset-counting factors displayed explicitly.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{thm:actual_low_defect_inverse_rough_compression,thm:reindexed_inverse_compression_lower_bound,thm:compressed_actual_low_defect_projection}
-  The actual inverse-compression estimate gives
-  $PUA_k^{-1}U^*P\leq b_kP$. The squared disjoint-region metric is
-  positive definite and $b_k>0$. The fixed-coordinate lower bound
-  therefore applies, first with the identity matrix and then with $Z$.
-  The compressed projection property follows from the actual symmetry
-  and label projection identities.
+  \uses{thm:actual_component_inverse_rough_uniform,thm:replica_low_defect_compression_from_components,thm:reindexed_inverse_compression_lower_bound,thm:compressed_actual_low_defect_projection}
+  The squared metric of the disjoint regions is positive definite, and so
+  is its inverse after changing coordinates. Every vector in the range of
+  $P$ satisfies the original symmetry and the two label equations. Apply
+  Theorem~\ref{thm:actual_component_inverse_rough_uniform} to each of its
+  actual excitation components. The excitation compression inequality bounds
+  the sum by the number of retained subsets, at most $(k+1)e^{kh(\tau)}$,
+  which gives $P(UA_k^{-1}U^*)P\leq b_kP$. No commutation between the metric
+  and the excitation projections is used.
+
+  Since $b_k>0$, the fixed-coordinate lower bound applies, first with the
+  identity matrix and then with $Z$. The compressed projection property
+  follows from the actual symmetry and label projection identities.
 \end{proof}

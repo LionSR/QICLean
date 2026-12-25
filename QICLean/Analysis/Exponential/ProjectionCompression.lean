@@ -11,7 +11,10 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Analysis.Exponential.CommutingTransport
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Compression of nearly commuting unitary matrices to a subspace
@@ -31,6 +34,7 @@ compression is almost multiplicative on this product, then `A` preserves the sub
 * `Matrix.norm_leakage_sq_le_of_mul` — a factor of a product that preserves the subspace.
 * `Matrix.norm_det_sub_det_le` — the determinant is Lipschitz on contractions.
 * `Matrix.det_hermitianUnitaryPath` — `det e^{itH} = e^{it tr H}`.
+* `Matrix.exists_int_trace_mul_eq` — a conserved charge has an integer trace against a projection.
 
 ## References
 
@@ -60,24 +64,6 @@ private theorem norm_le_norm_of_posSemidef {A B : Matrix p p ℂ} (hA : A.PosSem
   CStarAlgebra.norm_le_norm_of_le_of_nonneg (Matrix.le_iff.mpr hAB) hA.nonneg
 
 omit [DecidableEq n] in
-/-- An isometry has norm at most one. -/
-theorem norm_le_one_of_conjTranspose_mul_self (hV : Vᴴ * V = 1) : ‖V‖ ≤ 1 := by
-  have h1 : ‖V‖ * ‖V‖ ≤ 1 := by
-    rw [← l2_opNorm_conjTranspose_mul_self, hV]
-    exact CStarRing.norm_le_one_of_mem_unitary (one_mem _)
-  nlinarith [norm_nonneg V]
-
-/-- The compression does not increase the norm. -/
-theorem norm_compression_le (hV : Vᴴ * V = 1) (A : Matrix n n ℂ) : ‖Vᴴ * A * V‖ ≤ ‖A‖ := by
-  have h := norm_le_one_of_conjTranspose_mul_self hV
-  calc ‖Vᴴ * A * V‖ ≤ ‖Vᴴ‖ * ‖A‖ * ‖V‖ :=
-        (l2_opNorm_mul _ _).trans (by gcongr; exact l2_opNorm_mul _ _)
-    _ ≤ 1 * ‖A‖ * 1 := by
-        rw [l2_opNorm_conjTranspose]
-        gcongr
-    _ = ‖A‖ := by ring
-
-omit [DecidableEq n] in
 private theorem norm_complement_mul_le (hV : Vᴴ * V = 1) (X : Matrix n p ℂ) :
     ‖X - V * (Vᴴ * X)‖ ≤ ‖X‖ := by
   have h1 : (X - V * (Vᴴ * X))ᴴ * (X - V * (Vᴴ * X)) = Xᴴ * X - (Vᴴ * X)ᴴ * (Vᴴ * X) := by
@@ -99,7 +85,8 @@ theorem norm_leakage_le (hV : Vᴴ * V = 1) (A : Matrix n n ℂ) : ‖leakage V 
   have h := norm_complement_mul_le hV (A * V)
   rw [← Matrix.mul_assoc Vᴴ] at h
   refine h.trans ((l2_opNorm_mul _ _).trans ?_)
-  exact mul_le_of_le_one_right (norm_nonneg _) (norm_le_one_of_conjTranspose_mul_self hV)
+  exact mul_le_of_le_one_right (norm_nonneg _)
+    (l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hV)
 
 omit [DecidableEq n] [DecidableEq p] in
 /-- The leakage is linear in the matrix. -/
@@ -132,7 +119,7 @@ theorem norm_leakage_le_commutator (hV : Vᴴ * V = 1) (A : Matrix n n ℂ) :
     simp only [Matrix.mul_assoc]
   rw [h]
   exact (l2_opNorm_mul _ _).trans
-    (mul_le_of_le_one_right (norm_nonneg _) (norm_le_one_of_conjTranspose_mul_self hV))
+    (mul_le_of_le_one_right (norm_nonneg _) (l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hV))
 
 /-- The leakage of the adjoint is bounded by the commutator with the projection. -/
 theorem norm_leakage_conjTranspose_le_commutator (hV : Vᴴ * V = 1) (A : Matrix n n ℂ) :
@@ -151,8 +138,8 @@ theorem norm_compression_mul_sub_le (hV : Vᴴ * V = 1) (X A : Matrix n n ℂ) :
   rw [h]
   refine (l2_opNorm_mul _ _).trans ?_
   rw [l2_opNorm_conjTranspose]
-  exact (mul_le_of_le_one_left (norm_nonneg _) (norm_le_one_of_conjTranspose_mul_self hV)).trans
-    (l2_opNorm_mul _ _)
+  exact (mul_le_of_le_one_left (norm_nonneg _)
+    (l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hV)).trans (l2_opNorm_mul _ _)
 
 /-- The compression is multiplicative up to the leakage of the adjoint of the left factor. -/
 theorem norm_compression_mul_sub_le' (hV : Vᴴ * V = 1) (A X : Matrix n n ℂ) :
@@ -173,7 +160,7 @@ theorem norm_leakage_mul_le (hV : Vᴴ * V = 1) (X A : Matrix n n ℂ) :
   refine (norm_add_le _ _).trans (add_le_add ((norm_complement_mul_le hV _).trans
     (l2_opNorm_mul _ _)) ((l2_opNorm_mul _ _).trans ?_))
   gcongr
-  exact norm_compression_le hV A
+  exact l2_opNorm_isometricCompression_le _ hV A
 
 /-- The leakage of a product of contractions. -/
 theorem norm_leakage_mul_le_add (hV : Vᴴ * V = 1) {X A : Matrix n n ℂ} (hX : ‖X‖ ≤ 1)
@@ -215,9 +202,9 @@ theorem norm_leakage_sq_le_of_mul (hV : Vᴴ * V = 1) {A B : Matrix n n ℂ}
   set c := Vᴴ * (B * A) * V with hc
   have hBn := CStarRing.norm_le_one_of_mem_unitary hB
   have han : ‖a‖ ≤ 1 :=
-    (norm_compression_le hV A).trans (CStarRing.norm_le_one_of_mem_unitary hA)
-  have hbn : ‖b‖ ≤ 1 := (norm_compression_le hV B).trans hBn
-  have hcn : ‖c‖ ≤ 1 := (norm_compression_le hV (B * A)).trans
+    (l2_opNorm_isometricCompression_le _ hV A).trans (CStarRing.norm_le_one_of_mem_unitary hA)
+  have hbn : ‖b‖ ≤ 1 := (l2_opNorm_isometricCompression_le _ hV B).trans hBn
+  have hcn : ‖c‖ ≤ 1 := (l2_opNorm_isometricCompression_le _ hV (B * A)).trans
     (CStarRing.norm_le_one_of_mem_unitary (mul_mem hB hA))
   have h1 : (leakage V A)ᴴ * leakage V A = 1 - aᴴ * a := conjTranspose_leakage_mul_self hV hA
   have hbb : (leakage V B)ᴴ * leakage V B = 1 - bᴴ * b := conjTranspose_leakage_mul_self hV hB
@@ -358,5 +345,41 @@ theorem norm_det_sub_det_le {A B : Matrix p p ℂ} (hA : ‖A‖ ≤ 1) (hB : �
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, nsmul_eq_mul, mul_assoc]
 
 end Determinant
+
+omit [DecidableEq n] in
+/-- The trace of a Hermitian matrix against a projection is a real number. -/
+theorem exists_real_trace_mul {P A : Matrix n n ℂ}
+    (hP : IsStarProjection P) (hA : A.IsHermitian) : ∃ x : ℝ, (P * A).trace = x := by
+  have h : star (P * A).trace = (P * A).trace := by
+    rw [← trace_conjTranspose, conjTranspose_mul, hA.eq, show Pᴴ = P from hP.isSelfAdjoint,
+      trace_mul_comm]
+  obtain ⟨x, hx⟩ := Complex.conj_eq_iff_real.mp h
+  exact ⟨x, hx⟩
+
+/-- **A conserved charge in a subspace.** Let `Q` be a Hermitian matrix with integer eigenvalues, in
+the form `e^{2πi Q} = 1`, that commutes with a projection `P`. Then `tr(P Q)` is an integer. -/
+theorem exists_int_trace_mul_eq {P Q : Matrix n n ℂ} (hP : IsStarProjection P)
+    (hQ : Q.IsHermitian) (hone : hermitianUnitaryPath Q (2 * Real.pi) = 1) (hcomm : Commute Q P) :
+    ∃ k : ℤ, (P * Q).trace = k := by
+  obtain ⟨r, V, hV, hVP⟩ := hP.exists_matrix_range_isometry
+  have hint : Q * V = V * (Vᴴ * Q * V) := by
+    calc Q * V = Q * (V * Vᴴ) * V := by
+          rw [Matrix.mul_assoc Q, Matrix.mul_assoc V, hV, Matrix.mul_one]
+      _ = _ := by rw [hVP, hcomm.eq, ← hVP]; simp only [Matrix.mul_assoc]
+  have h1 := hermitianUnitaryPath_mul_of_intertwine hint (2 * Real.pi)
+  rw [hone, Matrix.one_mul] at h1
+  have h2 : hermitianUnitaryPath (Vᴴ * Q * V) (2 * Real.pi) = 1 := by
+    have h3 := congrArg (Vᴴ * ·) h1
+    simpa only [← Matrix.mul_assoc, hV, Matrix.one_mul] using h3.symm
+  have h4 := det_hermitianUnitaryPath (isHermitian_conjTranspose_mul_mul V hQ) (2 * Real.pi)
+  rw [h2, det_one] at h4
+  obtain ⟨k, hk⟩ := Complex.exp_eq_one_iff.mp h4.symm
+  refine ⟨k, ?_⟩
+  have h5 : (P * Q).trace = (Vᴴ * Q * V).trace := by
+    rw [trace_mul_comm (Vᴴ * Q), ← Matrix.mul_assoc, hVP]
+  rw [h5]
+  refine mul_left_cancel₀ Complex.two_pi_I_ne_zero ?_
+  push_cast at hk
+  linear_combination hk
 
 end Matrix

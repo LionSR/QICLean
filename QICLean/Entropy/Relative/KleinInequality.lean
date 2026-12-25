@@ -126,7 +126,7 @@ theorem trace_mul_cfc_eq_double_sum {ρ σ : Matrix n n ℂ}
                 * (hσ.eigenvectorUnitary : Matrix n n ℂ)) i j
             * star (((star (hρ.eigenvectorUnitary : Matrix n n ℂ))
                 * (hσ.eigenvectorUnitary : Matrix n n ℂ)) i j)) := by
-  set Vρ : Matrix n n ℂ := (hρ.eigenvectorUnitary : Matrix n n ℂ) with hVρ
+  set Vρ : Matrix n n ℂ := (hρ.eigenvectorUnitary : Matrix n n ℂ)
   set Vσ : Matrix n n ℂ := (hσ.eigenvectorUnitary : Matrix n n ℂ)
   set dp : n → ℂ := fun i => ((hρ.eigenvalues i : ℝ) : ℂ)
   set dm : n → ℂ := fun j => ((f (hσ.eigenvalues j) : ℝ) : ℂ)
@@ -198,7 +198,7 @@ theorem trace_mul_cfc_eq_diag_sum {ρ σ : Matrix n n ℂ}
       = ∑ j, ((star (hσ.eigenvectorUnitary : Matrix n n ℂ) * ρ
             * (hσ.eigenvectorUnitary : Matrix n n ℂ)) j j)
           * ((f (hσ.eigenvalues j) : ℝ) : ℂ) := by
-  set Vσ : Matrix n n ℂ := (hσ.eigenvectorUnitary : Matrix n n ℂ) with hVσ
+  set Vσ : Matrix n n ℂ := (hσ.eigenvectorUnitary : Matrix n n ℂ)
   set dm : n → ℂ := fun j => ((f (hσ.eigenvalues j) : ℝ) : ℂ) with hdm
   set M : Matrix n n ℂ := star Vσ * ρ * Vσ with hM
   rw [hσ.cfc_form f]

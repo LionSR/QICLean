@@ -235,20 +235,6 @@ theorem traceNorm_sourceOnly_wholeParty_density_sub_le_half [DecidableEq Phys]
   w.traceNorm_sourceOnly_density_sub_le_half hε hb K hK _
     (norm_toLp_productVector_eq_one φ hφ).le
 
-/-- **The source-only reduction with the regional readout**: one physical register of dimension `d
-p` at every party, the exterior physical registers and the private registers discarded; no bound on
-the private dimensions. Source: `04-compression.tex`, lines 137–152, 199–231 and 357–363. -/
-theorem traceNorm_sourceOnly_regional_density_sub_le_half {r M : ℕ} {S ε : ℝ}
-    (hε : 0 < ε) (φ : ∀ p, EuclideanSpace ℂ (X p)) (hφ : ∀ p, ‖φ p‖ = 1) (d : P → ℕ)
-    (V : P → Type) [∀ p, Fintype (V p)] [∀ p, DecidableEq (V p)]
-    (w : OriginalCircuit X (physicalSystem d V)) (hb : w.IsExpansionBounded r S)
-    (hcount : w.nonprivateCount ≤ M) (A : Finset P) :
-    let ψ : EuclideanSpace ℂ (Config X) := WithLp.toLp 2 (productVector fun p x ↦ φ p x)
-    traceNorm (w.replacementPhysicalDensity (sourceGateBudget_pos hε M) hb
-        (regionalReadout d V A) ψ - w.physicalDensity (regionalReadout d V A) ψ) ≤ ε / 2 :=
-  w.traceNorm_sourceOnly_density_sub_le_half_of_count_le hε hb hcount _
-    (norm_regionalReadout_le_one d V A) _ (norm_toLp_productVector_eq_one φ hφ).le
-
 end OriginalCircuit
 
 end QuantumCircuit.Party

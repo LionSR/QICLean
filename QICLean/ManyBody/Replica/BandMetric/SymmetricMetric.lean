@@ -212,7 +212,6 @@ theorem proj_mul_skewSquare_extension {P A X : Matrix m m ℂ} (hA : A.PosDef)
     (hP : P.IsHermitian) (hPP : P * P = P) (hPA : Commute P A) (hPX : Commute P X) :
     P * Transport.skewSquare (P * A + (1 - P)) X = P * Transport.skewSquare A X := by
   set E := P * A + (1 - P)
-  have hE : E.PosDef := hA.proj_mul_add_one_sub hP hPP hPA
   have hPE : Commute P E := (Commute.refl P).mul_right hPA |>.add_right
     ((Commute.one_right P).sub_right (Commute.refl P))
   have hPr : ∀ r : ℝ, Commute P (A ^ r) := fun r => by

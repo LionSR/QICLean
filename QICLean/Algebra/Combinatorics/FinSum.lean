@@ -422,8 +422,6 @@ theorem sum_eq_five_internal_add_crossings
   simp only [← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro i _
-  have hi := i.isLt
-  have hclass := four_cut_crossing_iff_not_internal h12 h23 h34 i
   have hcover :
       (0 ≤ i.val ∧ i.val + 1 < k1) ∨
       (k1 ≤ i.val ∧ i.val + 1 < k2) ∨

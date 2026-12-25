@@ -119,6 +119,17 @@ theorem commute_filterIntegral (hp : 1 ≤ p) (hδ : 0 < δ) {H P : Matrix n n �
   change F * P = P * F
   rw [hFU, hPd, hconj, hconj, hcomm]
 
+omit [DecidableEq n] in
+/-- A matrix that commutes with `H` commutes with every spectral patch of `H`. -/
+theorem commute_of_isSpectralPatch (hδ : 0 < δ) {H P A : Matrix n n ℂ} (hH : H.IsHermitian)
+    (hP : IsSpectralPatch H P δ) (hA : Commute H A) : Commute A P := by
+  classical
+  have h := spectralFlowGenerator_commutator le_rfl hδ hH A
+  rw [hA.eq, sub_self, ← zero_smul ℂ (0 : Matrix n n ℂ), spectralFlowGenerator_smul, zero_smul,
+    eq_comm, smul_eq_zero_iff_right Complex.I_ne_zero, sub_eq_zero] at h
+  rw [h]
+  exact commute_filterIntegral le_rfl hδ hH hP A
+
 /-- The part of a matrix between the range and the kernel of a projection. -/
 private noncomputable def offDiagonal (P X : Matrix n n ℂ) : Matrix n n ℂ :=
   P * X * (1 - P) + (1 - P) * X * P

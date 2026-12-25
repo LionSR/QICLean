@@ -23,8 +23,8 @@ dimension at most one.
 This is the highest-weight half of the vertical-strip Pieri rule
 `V_μ ⊗ Λ^r ℂ^q = ⊕_{λ/μ vertical strip} V_λ`, used for the Weyl character formula in the
 proof of Lemma 6.2 of the area-law paper (*A two-dimensional area law from a global spectral
-gap*, `05-replicas.tex`, lines 336–364). The argument is the one of `BranchingPieri.lean`
-with `ℂ^q` replaced by `Λ^r ℂ^q`.
+gap*, `05-replicas.tex`, lines 336–364). For `r = 1` the antisymmetrizer is the identity and
+the bound is the branching rule of Lemma 6.1(6) (lines 237–245), proved here as a corollary.
 
 The proofs are written from the standard theory; no Lean source was adapted.
 
@@ -36,6 +36,9 @@ The proofs are written from the standard theory; no Lean source was adapted.
 * `TensorPower.finrank_hwSpace_pieri_le_one` — the highest-weight bound.
 * `TensorPower.pieriRank_le_one_and` — the multiplicity of `λ` in `V_μ ⊗ Λ^r` is at most one,
   and nonzero only for `λ = μ + 1_S`.
+* `TensorPower.finrank_hwSpace_fixed_le_one`, `TensorPower.branchMult_le_one_and` — the case
+  `r = 1`: the branching rule `c(λ, ν) ≤ 1`, with `c(λ, ν) = 0` unless `λ = ν + e_i`
+  (`05-replicas.tex`, lines 237–245).
 -/
 
 @[expose] public section
@@ -413,56 +416,90 @@ theorem pieriRank_le_one_and (μ : IrrepLabel (Equiv.Perm (Fin m)))
     pieriRank μ l ≤ 1 ∧ (pieriRank μ l ≠ 0 →
       ∃ z : Fin r → Fin q, Function.Injective z ∧ shape q l hl = shape q μ hμ + weight z) := by
   classical
-  obtain ⟨v, hvV, hv⟩ := exists_isHighestWeight_shape hl
-  set φ := copyPerm (Fin q) (m + r)
-  set o : Fin l.dim := ⟨0, l.dim_pos⟩
-  set B := IrrepLabel.block l (pieriElem μ r)
-  set a := pieriElem μ r
-  have hidem : groupAlgebraRep φ a * groupAlgebraRep φ a = groupAlgebraRep φ a := by
-    rw [← map_mul, pieriElem_mul_self]
-  let Ψ : (Fin l.dim → ℂ) →ₗ[ℂ] (Fin (m + r) → Fin q) → ℂ :=
-    { toFun := fun c => ∑ p, c p • (matrixUnitOp φ l p o *ᵥ v)
-      map_add' := fun c c' => by simp [add_smul, sum_add_distrib]
-      map_smul' := fun z c => by simp [smul_sum, smul_smul] }
-  have hvhw : v ∈ hwSpace (shape q l hl) := ⟨hv.isWeightVector, hv.raising⟩
-  have hΨhw : ∀ c, Ψ c ∈ hwSpace (shape q l hl) := fun c => by
-    simp only [Ψ, LinearMap.coe_mk, AddHom.coe_mk]
-    exact Submodule.sum_mem _ fun p _ => Submodule.smul_mem _ _
-      (groupAlgebraRep_mulVec_mem_hwSpace hvhw (IrrepLabel.matrixUnit l p o))
-  have hΨB : ∀ c, Ψ (B *ᵥ c) = groupAlgebraRep φ a *ᵥ Ψ c := by
-    intro c
-    simp only [Ψ, LinearMap.coe_mk, AddHom.coe_mk, mulVec_sum, mulVec_smul, mulVec_mulVec,
-      groupAlgebraRep_mul_matrixUnitOp, sum_mulVec, smul_mulVec, smul_sum, smul_smul]
-    rw [sum_comm]
-    refine sum_congr rfl fun p _ => ?_
-    simp only [mulVec, dotProduct, sum_smul, B]
-    exact sum_congr rfl fun j _ => by rw [mul_comm]
-  have hΨinj : Function.Injective Ψ := by
-    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-    intro c hc
-    funext s
-    have := congrArg (matrixUnitOp φ l o s *ᵥ ·) hc
-    simp only [Ψ, LinearMap.coe_mk, AddHom.coe_mk, mulVec_sum, mulVec_smul, mulVec_mulVec,
-      mulVec_zero] at this
-    rw [sum_eq_single s] at this
-    · rw [matrixUnitOp_mul_matrixUnitOp_self] at this
-      change c s • (unitOp q l *ᵥ v) = 0 at this
-      rw [unitOp_mulVec_of_mem hvV] at this
-      exact (smul_eq_zero.mp this).resolve_right hv.ne_zero
-    · intro p _ hp
-      rw [matrixUnitOp_mul_matrixUnitOp_of_ne_index _ _ (Ne.symm hp), zero_mulVec, smul_zero]
-    · simp
-  set W := (LinearMap.range (toLin' B)).map Ψ
-  have hW : ∀ w ∈ W, IsPieriVector μ (shape q l hl) w := by
-    rintro _ ⟨_, ⟨c, rfl⟩, rfl⟩
-    refine isPieriVector_of_fixed (hΨhw _) ?_
-    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
-    rw [hΨB, mulVec_mulVec, hidem]
-  have hfin : Module.finrank ℂ W = pieriRank μ l :=
-    ((Submodule.equivMapOfInjective Ψ hΨinj _).finrank_eq).symm
+  obtain ⟨W, hfin, hW'⟩ := exists_hwSpace_finrank_eq_block hl (pieriElem μ r)
+    (pieriElem_mul_self μ)
+  replace hfin : Module.finrank ℂ W = pieriRank μ l := hfin
+  have hW : ∀ w ∈ W, IsPieriVector μ (shape q l hl) w :=
+    fun w hw => isPieriVector_of_fixed (hW' w hw).1 (hW' w hw).2
   obtain ⟨hle, hex⟩ := finrank_hwSpace_pieri_le_one μ hμ _ W hW
   refine ⟨hfin ▸ hle, fun hne => hex fun h => ?_⟩
   rw [h, finrank_bot] at hfin
   exact hne hfin.symm
+
+/-! ### The branching rule: the case `r = 1` -/
+
+theorem leftCopies_one : leftCopies m 1 = firstCopies m := by
+  ext σ i
+  rfl
+
+theorem antisym_one : antisym 1 = 1 := by
+  rw [antisym, Fintype.sum_unique]
+  simp [MonoidAlgebra.one_def]
+
+/-- For `r = 1` the Pieri idempotent `e^ν_{00} ⊗ A_1` is the minimal idempotent `e^ν_{00}` of
+the first `m` copies. -/
+theorem pieriElem_one (n : IrrepLabel (Equiv.Perm (Fin m))) :
+    pieriElem n 1 = IrrepLabel.restrictHom (firstCopies m)
+      (IrrepLabel.matrixUnit n ⟨0, n.dim_pos⟩ ⟨0, n.dim_pos⟩) := by
+  rw [pieriElem, antisym_one, map_one, mul_one, leftCopies_one]
+
+theorem weight_fin_one (z : Fin 1 → Fin q) : weight z = Pi.single (z 0) 1 := by
+  funext c
+  simp only [weight, Pi.single_apply, univ_unique, Fin.default_eq_zero]
+  rw [sum_singleton]
+  simp only [eq_comm]
+
+/-- **Pieri bound** (`05-replicas.tex`, lines 237–245). Highest-weight vectors of weight `μ`
+fixed by `e^ν_{00}` exist only when `μ = ν + e_i` for some row `i`, and form a space of
+dimension at most one. This is the case `r = 1` of `finrank_hwSpace_pieri_le_one`. -/
+theorem finrank_hwSpace_fixed_le_one (n : IrrepLabel (Equiv.Perm (Fin m)))
+    (hn : multSpace q n ≠ ⊥) (μ : Fin q → ℤ) (W : Submodule ℂ ((Fin (m + 1) → Fin q) → ℂ))
+    (hW : ∀ w ∈ W, w ∈ hwSpace μ ∧ firstUnit q n *ᵥ w = w) :
+    Module.finrank ℂ W ≤ 1 ∧ (W ≠ ⊥ → ∃ i, μ = shape q n hn + Pi.single i 1) := by
+  have hfirst : firstUnit q n = groupAlgebraRep (copyPerm (Fin q) (m + 1)) (pieriElem n 1) := by
+    rw [pieriElem_one]
+    exact groupAlgebraRep_comp _ _ _
+  obtain ⟨hle, hex⟩ := finrank_hwSpace_pieri_le_one (r := 1) n hn μ W fun w hw =>
+    isPieriVector_of_fixed (hW w hw).1 (hfirst ▸ (hW w hw).2)
+  refine ⟨hle, fun hne => ?_⟩
+  obtain ⟨z, -, hz⟩ := hex hne
+  exact ⟨z 0, by rw [hz, weight_fin_one]⟩
+
+/-- **Restriction multiplicities are at most one** (`05-replicas.tex`, lines 237–245): the
+label `ν` of `S_m` occurs at most once in the restriction of the label `λ` of `S_{m+1}`,
+and only when `λ = ν + e_i` for some row `i`. -/
+theorem branchMult_le_one_and (l : IrrepLabel (Equiv.Perm (Fin (m + 1))))
+    (n : IrrepLabel (Equiv.Perm (Fin m))) :
+    IrrepLabel.branchMult (firstCopies m) l n ≤ 1 ∧
+      (IrrepLabel.branchMult (firstCopies m) l n ≠ 0 →
+        ∃ i, labelPart l = Function.update (labelPart n) i (labelPart n i + 1)) := by
+  classical
+  have hl : multSpace (m + 1) l ≠ ⊥ := multSpace_ne_bot_of_le le_rfl l
+  have hn : multSpace (m + 1) n ≠ ⊥ := multSpace_ne_bot_of_le (Nat.le_succ m) n
+  have hrank : IrrepLabel.branchMult (firstCopies m) l n = pieriRank n l := by
+    rw [pieriRank, pieriElem_one]
+    rfl
+  obtain ⟨hle, hex⟩ := pieriRank_le_one_and (r := 1) n l hn hl
+  refine ⟨hrank ▸ hle, fun hne => ?_⟩
+  obtain ⟨z, -, hi⟩ := hex (hrank ▸ hne)
+  rw [weight_fin_one] at hi
+  set i := z 0
+  rw [shape_eq_labelPart, shape_eq_labelPart] at hi
+  refine ⟨i, funext fun a => ?_⟩
+  by_cases ha : a < m + 1
+  · have := congrFun hi ⟨a, ha⟩
+    simp only [Pi.add_apply, Pi.single_apply] at this
+    by_cases hai : a = (i : ℕ)
+    · subst hai
+      simp only [Fin.eta, ite_true] at this
+      rw [Function.update_self]
+      exact_mod_cast this
+    · have hne' : (⟨a, ha⟩ : Fin (m + 1)) ≠ i := fun e => hai (by rw [← e])
+      simp only [hne', ite_false, add_zero] at this
+      rw [Function.update_of_ne hai]
+      exact_mod_cast this
+  · have hai : a ≠ (i : ℕ) := fun e => ha (e ▸ i.isLt)
+    rw [Function.update_of_ne hai]
+    simp [labelPart, ha, show ¬a < m by omega]
 
 end TensorPower

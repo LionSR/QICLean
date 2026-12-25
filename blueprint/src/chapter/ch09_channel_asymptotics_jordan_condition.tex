@@ -127,10 +127,10 @@
       Matrix.one_le_jordanConditionNumber_of_nonempty}
     \uses{def:wolf_finite_jordan_sum, def:wolf_jordan_condition_number}
     \leanok
-    Every nilpotent endomorphism $N$ of a finite-dimensional complex vector
-    space $V$ admits a Jordan basis in which its matrix is a direct sum of
-    positive-dimensional zero-eigenvalue Jordan blocks. Consequently, every
-    endomorphism of $V$ admits a Jordan basis, every complex square matrix $X$
+    Every endomorphism of a finite-dimensional complex vector space $V$ admits
+    a Jordan basis, in which its matrix is a direct sum of positive-dimensional
+    Jordan blocks; for a nilpotent endomorphism all block eigenvalues are zero.
+    Consequently, every complex square matrix $X$
     admits invertible $P,Q$ ($PQ=QP=I$) and a normalized Jordan matrix $J$ with
     $X=PJQ$, the admissible family $\mathcal C_X$ is always nonempty, and
     $1\le\kappa_X$ whenever the underlying space has positive dimension.
@@ -138,19 +138,17 @@
 \begin{proof}
     \leanok
     \uses{thm:wolf_jordan_condition_infimum}
-    For a nilpotent endomorphism $N$ on $V$, strong induction on $\dim V$
-    applies to the restriction of $N$ to $W=\operatorname{ran} N$ (which is
-    proper whenever $\dim V>0$, as surjectivity of $N$ would force surjectivity
-    of $N^k=0$). Pulling back the top vector of each Jordan chain in $W$
-    extends every chain by one step; extending the resulting linearly
-    independent chain-bottom family in $\ker N\cap W$ to a basis of $\ker N$
-    adds one-dimensional chains. Rank--nullity gives
-    $\dim W+\dim\ker N=\dim V$, and applying $N$ to any linear relation
-    eliminates all positive-index coefficients before complementarity in
-    $\ker N$ eliminates the rest. For a general complex endomorphism $f$,
-    algebraic closure of $\mathbb C$ decomposes $V=\bigoplus_{\lambda}V_\lambda$
-    into maximal generalized eigenspaces on which $f-\lambda I$ is nilpotent;
-    concatenating nilpotent Jordan bases yields $X=PJQ$, proving
+    Regard $V$ as a module over $\C[x]$ on which $x$ acts as the given
+    endomorphism $f$. It is finitely generated and torsion, so by the structure
+    theorem over a principal ideal domain it is a direct sum of modules
+    $\C[x]/(p^e)$ with $p$ irreducible. Up to a unit, $p=x-a$ for some
+    $a\in\C$. The classes $v_j$ of $(x-a)^{e-1-j}$, $0\le j<e$, span
+    $\C[x]/(p^e)$, by expansion in powers of $x-a$, and are therefore a basis,
+    since the dimension is $e$. They satisfy $xv_0=av_0$ and
+    $xv_j=av_j+v_{j-1}$ for $j\ge1$, so they form a Jordan chain. The union
+    over the summands with $e>0$ is a Jordan basis. If $f^k=0$, then the
+    diagonal entries $a^k$ of the $k$-th powers of the blocks vanish, so every
+    $a$ is zero. The change of basis gives $X=PJQ$, proving
     $\mathcal C_X\neq\varnothing$ and hence $1\le\kappa_X$ on nonzero spaces.
 \end{proof}
 

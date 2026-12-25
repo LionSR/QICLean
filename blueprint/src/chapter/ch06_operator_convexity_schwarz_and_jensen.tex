@@ -762,13 +762,13 @@ functions on $(0,\infty)$ \cite[Theorem~5.9, Equation~(5.19)]{Wolf2012Quantum}
 and the integral characterization of operator-convex functions on $[0,\infty)$
 associated with \cite[Theorem~5.8, Equation~(5.18)]{Wolf2012Quantum}. The
 implication from operator monotonicity to the integral representation follows
-Hansen's Krein--Milman argument \cite{Hansen2013FastTrack}: Duhamel expansions
-and Fourier divided-difference formulas yield Kraus's theorem for smooth
-operator-convex functions; operator-monotone duality and smooth mollification
+Hansen's Krein--Milman argument \cite{Hansen2013FastTrack}: Jensen's inequality
+yields Kraus's theorem on divided differences of operator-convex functions;
+operator-monotone duality and smooth mollification
 produce Hansen's splitting lemma; Krein--Milman and Prokhorov compactness yield
 the integral representation on $[0,\infty)$; and a shift-and-limit argument
 passes to $(0,\infty)$. The converse from Pick analytic continuations uses the
-Herglotz--Nevanlinna representation and Stieltjes vanishing on $(0,\infty)$.
+Poisson formula on the unit disk.
 
 \subsection{Matrix-valued integrals}
 
@@ -840,99 +840,85 @@ coordinate hypotheses. Commuting this map with integration gives
 \end{align}
 \end{proof}
 
-\subsection{Duhamel expansions and Kraus's divided-difference theorem}
+\subsection{L\"owner matrices and Kraus's divided-difference theorem}
 
-\begin{lemma}[Divided differences and Duhamel identities for unitary exponentials]
-    \label{lem:duhamel_exponential}
-    \lean{Matrix.dividedDiff, Matrix.duhamel_first, Matrix.duhamel_second_even,
-        Matrix.tendsto_duhamel_second_even}
+\begin{definition}[First divided difference]
+    \label{def:divided_difference}
+    \lean{Matrix.dividedDiff}
     \leanok
-    For $g\colon\R\to\R$, define its first divided difference $g^{[1]}(x,y)$ by
-    $g^{[1]}(x,y)=(g(x)-g(y))/(x-y)$ for $x\neq y$ and $g^{[1]}(x,x)=g'(x)$.
-    Let $A,H\in\MN n$ and $\xi\in\R$, and write $U_\xi(X)=e^{i\xi X}$.
-    \begin{enumerate}
-        \item For any $A,B\in\MN n$,
-              \begin{align}
-                  U_\xi(B)-U_\xi(A)
-                  &=i\xi\int_0^1 e^{i\xi s B}(B-A)e^{i\xi(1-s)A}\,ds.
-                  \notag
-              \end{align}
-        \item For $t\neq 0$, the symmetric second difference quotient
-              $t^{-2}\bigl(U_\xi(A+tH)+U_\xi(A-tH)-2U_\xi(A)\bigr)$ admits an
-              explicit double-integral Duhamel representation whose limit as
-              $t\to 0$ is
-              \begin{align}
-                  -2\xi^2\int_0^1 s\int_0^1
-                  e^{i\xi u s A} H e^{i\xi(1-u)s A} H e^{i\xi(1-s)A}\,du\,ds.
-                  \notag
-              \end{align}
-    \end{enumerate}
-\end{lemma}
-\begin{proof}\leanok
-    Apply the fundamental theorem of calculus to
-    $s\mapsto e^{i\xi sB}e^{i\xi(1-s)A}$ to obtain the first-order Duhamel
-    formula. Applying the first-order formula to $A\pm tH$ against $A$,
-    cancelling the opposite linear terms, and applying the first-order formula
-    a second time to $U_{s\xi}(A\pm tH)-U_{s\xi}(A)$ inside the integrand
-    yields the symmetric second-order Duhamel identity; continuity of
-    parametric interval integrals on $[0,1]$ gives the limit as $t\to 0$.
-\end{proof}
-
-\begin{lemma}[Fourier representation of divided differences]
-    \label{lem:fourier_divided_diff}
-    \lean{Matrix.expDiv1, Matrix.expDiv2, Matrix.integral_exp_first,
-        Matrix.integral_exp_second_diag, Matrix.exists_fourier_rep_of_contDiffOn,
-        Matrix.tsum_expDiv1_eq_dividedDiff, Matrix.tsum_expDiv2_eq_dividedDiff}
-    \leanok
-    \uses{lem:duhamel_exponential}
-    Let $I\subseteq\R$ be open and let $f\in C^4(I)$. On any compact
-    interval $[a,b]\subseteq I$, $f$ coincides with an absolutely convergent
-    Fourier series $\sum_{n\in\Z}c_n e^{in\omega x}$ whose coefficients satisfy
-    $\sum_{n\in\Z}\lvert c_n\rvert n^2<\infty$. Moreover, termwise integration
-    of the exponential kernels identifies, for $x,y\in(a,b)$, the first divided
-    difference $f^{[1]}(x,y)$ and (when $0\in(a,b)$ and $f(0)=0$) the first
-    divided difference $g^{[1]}(x,y)$ of $g(x)=f^{[1]}(x,0)$ (i.e.\ the second
-    divided difference of $f$ at $(x,y,0)$) with the corresponding convergent
-    sums of exponential divided differences.
-\end{lemma}
-\begin{proof}\leanok
-    Multiply $f$ by a smooth bump function supported in a padded compact
-    subinterval of $I$ to obtain a $C^4$ periodic function, and bound its
-    Fourier coefficients by integrating by parts four times. Explicit evaluation
-    of the one- and two-dimensional exponential integrals produces the divided
-    difference kernels, and absolute convergence permits termwise summation.
-\end{proof}
+    The first divided difference of $f\colon\R\to\R$ is
+    $f^{[1]}(x,y)=(f(x)-f(y))/(x-y)$ for $x\ne y$, and $f^{[1]}(x,x)=f'(x)$.
+\end{definition}
 
 \begin{theorem}[Kraus's theorem and L\"owner matrix criterion]
     \label{thm:kraus_divided_diff}
     \lean{Matrix.isOperatorMonotoneOn_of_loewnerMatrix_posSemidef,
+        Matrix.IsOperatorConvexOn.isOperatorMonotoneOn_dividedDiff,
         Matrix.isOperatorMonotoneOn_div_of_isOperatorConvexOn}
     \leanok
-    \uses{def:operator_convex_monotone, lem:duhamel_exponential}
+    \uses{def:operator_convex_monotone, def:divided_difference}
     Let $I\subseteq\R$ be an open interval.
     \begin{enumerate}
-        \item If $q\in C^4(I)$ has positive semidefinite L\"owner matrix
+        \item If $q\in C^1(I)$ has positive semidefinite L\"owner matrix
               $\bigl(q^{[1]}(\lambda_i,\lambda_j)\bigr)_{i,j}$ for every finite
               family $(\lambda_i)$ in $I$, then $q$ is operator monotone on $I$.
-        \item If $0\in I$, $f\in C^5(I)$ is operator convex on $I$, and
-              $f(0)=0$, then $q(x)=f^{[1]}(x,0)$ is operator monotone on $I$.
+        \item If $0\in I$, $f$ is operator convex on $I$ and differentiable at
+              $0$, and $f(0)=0$, then $q(x)=f^{[1]}(x,0)$ is operator monotone on $I$.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:fourier_divided_diff}
-    For (1), let $A\le B$ have spectra in $I$ and set $A_s=(1-s)A+sB$. By the
-    Fourier series representation and the first-order Duhamel identity, the
-    directional derivative $\frac{d}{ds}q(A_s)$ is the Schur product of the
-    L\"owner matrix of $q$ at the eigenvalues of $A_s$ with $B-A$ in the
-    eigenbasis of $A_s$, which is positive semidefinite by the Schur product
-    theorem. Integrating from $0$ to $1$ gives $q(A)\le q(B)$.
-    For (2), applying operator convexity to $A\pm tH$ and letting $t\to 0$
-    via the second-order Duhamel formula shows that the second derivative
-    quadratic form of $f$ is positive semidefinite; taking $H$ to be the
-    rank-two star-graph perturbation
-    $H=\begin{pmatrix}0&\mathbf 1^\top\\\mathbf 1&0\end{pmatrix}$ coupling $0$
-    to an arbitrary finite tuple $(\lambda_i)$ yields positivity of the
-    L\"owner matrix of $q$, and (1) concludes the proof.
+    \uses{cor:wolf_cor_5_3_convex}
+    For (1), let $A\le B$ have spectra in $[a,b]\subseteq I$, and put $H=B-A$
+    and $A_t=A+tH$. For a polynomial $p$, the product rule shows, by induction
+    on the degree, that in an eigenbasis of $A_t$ the derivative
+    $\frac{d}{dt}p(A_t)$ is the Schur product of $H$ with the matrix of divided
+    differences of $p$ at the eigenvalues of $A_t$. Given $\varepsilon>0$,
+    choose $p$ with $p(a)=q(a)$ and $\lvert p'-q'\rvert\le\varepsilon$ on
+    $[a,b]$. Then $\lvert p-q\rvert\le\varepsilon(b-a)$ on $[a,b]$ and
+    $\lvert p^{[1]}-q^{[1]}\rvert\le\varepsilon$ on $[a,b]^2$. By the Schur
+    product theorem applied to the L\"owner matrix of $q$, there is a constant
+    $C$, independent of $\varepsilon$ and $t$, with
+    $\frac{d}{dt}p(A_t)\ge-C\varepsilon\Id$. Hence
+    $q(A)\le q(B)+(C+2(b-a))\varepsilon\Id$, and $\varepsilon\to 0$ gives
+    $q(A)\le q(B)$.
+
+    For (2), first let $A\le B$ be invertible with spectra in $I$ and
+    $B^{-1}\le A^{-1}$. Let $P$ and $M$ be the functions of $A$ equal to
+    $x^{-1/2}$ on $x>0$ and to $(-x)^{-1/2}$ on $x<0$, and zero elsewhere, and
+    let $P'$ and $M'$ be those of $B$. Then $P^2-M^2=A^{-1}$ and
+    $PAP-MAM=\Id$, and similarly for $B$. Hence, with $S=P^2+M'^2$,
+    \begin{align}
+        S-(M^2+P'^2)&=A^{-1}-B^{-1}\ge 0,
+        &
+        PAP+M'BM'&=MAM+P'BP'.
+        \notag
+    \end{align}
+    Since $S+(M^2+P'^2)=\lvert A\rvert^{-1}+\lvert B\rvert^{-1}$ is positive
+    definite, so is $S$. Moreover $M'S^{-1}P=0$. Indeed, let $E$ be the
+    spectral projection of $A$ on $(0,\infty)$ and put
+    $Z_1=E-PS^{-1}P$ and $Z_2=M'S^{-1}P$. Then $PZ_1=M'Z_2$, and
+    \begin{align}
+        Z_1^\dagger Z_1&=(PZ_1)^\dagger A(PZ_1)
+        \le (M'Z_2)^\dagger B(M'Z_2)=-Z_2^\dagger Z_2,
+        \notag
+    \end{align}
+    so both vanish. It follows that $PS^{-1/2}$ and $M'S^{-1/2}$ intertwine
+    $Z=S^{-1/2}(PAP+M'BM')S^{-1/2}$ with $A$ and $B$, and
+    \begin{align}
+        S^{-1/2}\bigl(Pf(A)P+M'f(B)M'\bigr)S^{-1/2}&=f(Z)
+        \le S^{-1/2}\bigl(Mf(A)M+P'f(B)P'\bigr)S^{-1/2}
+        \notag
+    \end{align}
+    by Jensen's inequality for the subunital maps given by $MS^{-1/2}$ and
+    $P'S^{-1/2}$. Rearranging gives $f(A)A^{-1}\le f(B)B^{-1}$.
+
+    Next let $A\le B$ with $A$ invertible, and let $A_t=A+t(B-A)$. If $A_t$ is
+    invertible for all $t\in[s,s']$, then $A_{s'}^{-1}\le A_s^{-1}$, so
+    $q(A_s)\le q(A_{s'})$ by the first step. The matrix $A_t$ is singular for
+    only finitely many $t$, and $t\mapsto q(A_t)$ is continuous on $[0,1]$
+    because $q$ is continuous on $I$. Hence $q(A)\le q(B)$. In general, apply
+    this to $A+\eta\Id$ and $B+\eta\Id$ for small $\eta>0$ with $A+\eta\Id$
+    invertible, and let $\eta\to 0$.
 \end{proof}
 
 \subsection{Duality, Hansen's splitting lemma, and the Krein--Milman representation}
@@ -990,6 +976,8 @@ coordinate hypotheses. Commuting this map with integration gives
     \label{thm:loewner_krein_milman}
     \lean{Matrix.loewnerElem, Matrix.isOperatorMonotoneOn_loewnerElem,
         Matrix.loewnerSlice, Matrix.exists_loewnerElem_integral_of_mem_loewnerSlice,
+        Matrix.HasCompactLoewnerRep, Matrix.HasCompactLoewnerRep.of_tendsto,
+        Matrix.IsOperatorMonotoneOn.hasCompactLoewnerRep,
         Matrix.IsOperatorMonotoneOn.exists_loewner_integral_representation}
     \leanok
     \uses{def:operator_convex_monotone}
@@ -1002,6 +990,15 @@ coordinate hypotheses. Commuting this map with integration gives
                   h(t)&=\int_{[0,1]}\frac{t}{(1-u)+ut}\,d\nu(u).
                   \notag
               \end{align}
+        \item Every operator-monotone function $f$ on $(0,\infty)$ admits a
+              finite positive Borel measure $\rho$ on $[0,1]$ such that for all
+              $x>0$,
+              \begin{align}
+                  f(x)&=f(1)+\int_{[0,1]}\frac{x-1}{(1-u)+ux}\,d\rho(u).
+                  \label{eq:loewner_compact_form}
+              \end{align}
+              If functions of this form converge pointwise on $(0,\infty)$,
+              then the limit has this form.
         \item Every operator-monotone function $f$ on $(0,\infty)$ admits
               $a\in\R$, $b\ge 0$, and a finite positive Borel measure $\mu$
               supported on $(-\infty,0]$ such that for all $x>0$,
@@ -1019,13 +1016,34 @@ coordinate hypotheses. Commuting this map with integration gives
     of $K$ is one of the elementary kernels $t\mapsto t/((1-u)+ut)$ for
     $u\in[0,1]$ (or $\mathbf 1_{(0,\infty)}$ at $u=1$). By the Krein--Milman
     theorem and Prokhorov compactness of probability measures on $[0,1]$, this
-    gives (1). For (2), if $f(1)=f(2)$ then applying (1) to shifted slices
-    forces $f$ to be constant on $(0,\infty)$. Otherwise, applying (1) to
-    $t\mapsto(f(t+a_k)-f(a_k))/(f(1+a_k)-f(a_k))$ with $a_k=(k+3)^{-1}\downarrow 0$,
-    re-normalizing at $x=1,2$, taking a weak-$*$ cluster point $\rho$ on
-    $[0,1]$ (supported on $[0,1/2]$), splitting off the atom at $0$ into $bx$,
-    and pulling back $(0,1/2]$ via $y=2-v^{-1}\in(-\infty,0]$ produces
-    (\ref{eq:wolf_5_19_bp}).
+    gives (1).
+
+    For the limit statement in (2), let $f_n$ have the form
+    (\ref{eq:loewner_compact_form}) with measures $\rho_n$, and let
+    $f_n\to f$ pointwise. At $x=2$ the kernel is $1/(1+u)\ge 1/2$, so
+    $\rho_n([0,1])\le 2(f_n(2)-f_n(1))$ is bounded, and the measures $\rho_n$
+    have a weak limit point $\rho$. For each $x>0$ the kernel is continuous in
+    $u\in[0,1]$, so $\rho$ represents $f$. If $f$ is operator monotone on
+    $[0,\infty)$, then (1), applied to
+    $t\mapsto(f(t)-f(0))/(f(1)-f(0))$, gives (\ref{eq:loewner_compact_form}),
+    because
+    \begin{align}
+        \frac{t}{(1-u)+ut}-1&=(1-u)\,\frac{t-1}{(1-u)+ut};
+        \notag
+    \end{align}
+    if $f(0)=f(1)$, then $f$ is constant on $(0,\infty)$. For $f$ operator
+    monotone on $(0,\infty)$, the functions $x\mapsto f(x+1/k)$ are
+    operator monotone on $[0,\infty)$ and converge to $f$, because $f$ is
+    continuous on $(0,\infty)$ (Lemma~\ref{lem:hansen_duality_splitting}(1)).
+
+    For (3), let $b=\rho(\{0\})$, and on $(0,1]$ substitute $y=1-u^{-1}$. With
+    $w(u)=(u^2+(1-u)^2)^{-1}$,
+    \begin{align}
+        \frac{x-1}{(1-u)+ux}&=(2u-1)\,w(u)+w(u)\,\frac{1+xy}{y-x},
+        \notag
+    \end{align}
+    so (\ref{eq:wolf_5_19_bp}) holds with $\mu$ the image of
+    $w\,\rho|_{(0,1]}$.
 \end{proof}
 
 \subsection{Herglotz--Nevanlinna representation and L\"owner's theorem}
@@ -1056,12 +1074,15 @@ coordinate hypotheses. Commuting this map with integration gives
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    For (1), on each smaller disk $B(0,R_k)$ with $R_k=1-(k+2)^{-1}\uparrow 1$,
-    the Poisson--Herglotz integral has the same real part as $g$ and agrees
-    with $g$ at $0$, hence equals $g$ on $B(0,R_k)$ because holomorphic
-    functions with zero real part are constant. Extracting a weak-$*$ cluster
-    point of the normalized boundary densities on $[0,2\pi]$ yields the
-    representation on $\mathbb D$. For (2), pull back $g(w)=-i F(i(1+w)/(1-w))$
+    For (1), let $0<r<1$. On $\{\lvert w\rvert<r\}$ the integral of $\re g$
+    over the circle of radius $r$ against the kernel $(\zeta+w)/(\zeta-w)$ has
+    the same real part as $g$, by the Poisson formula, and is real at $w=0$.
+    Holomorphic functions with zero real part are constant, so the integral is
+    $g(w)-i\operatorname{Im} g(0)$. The kernel is invariant under dilation;
+    hence $w\mapsto g(rw)$ is represented on $\mathbb D$ by the measure with
+    density $(2\pi)^{-1}\re g(re^{i\theta})$ on $[0,2\pi]$, whose mass is
+    $\re g(0)$. A weak limit point of these measures as $r\uparrow 1$
+    represents $g$, and dividing it by its mass gives $\rho$. For (2), pull back $g(w)=-i F(i(1+w)/(1-w))$
     by the Cayley transform $w=(z-i)/(z+i)$: the boundary atoms at
     $\theta\in\{0,2\pi\}$ yield $bz$, and on $(0,2\pi)$ the substitution
     $y=-\cot(\theta/2)$ transforms $i(e^{i\theta}+w)/(e^{i\theta}-w)$ directly
@@ -1100,31 +1121,56 @@ coordinate hypotheses. Commuting this map with integration gives
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:ordered-integral-linear-map, lem:finite-spectrum-integral,
-        thm:loewner_krein_milman, thm:herglotz_nevanlinna}
-    $(1)\Rightarrow(3)$ is Theorem~\ref{thm:loewner_krein_milman}(2).
+        thm:loewner_krein_milman}
+    $(1)\Rightarrow(3)$ is Theorem~\ref{thm:loewner_krein_milman}(3).
     For $(3)\Rightarrow(1)$, each kernel
     $(1+xy)/(y-x)=-y-(1+y^2)(x-y)^{-1}$ ($y\le 0$) is operator monotone on
     $(0,\infty)$ by inverse antitonicity, and ordered integration
     (Lemma~\ref{lem:ordered-integral-linear-map}) together with
     Lemma~\ref{lem:finite-spectrum-integral} assembles the integral.
-    For $(3)\Rightarrow(2)$, differentiating under the integral sign gives
-    holomorphicity of $F(z)=a+bz+\int_{(-\infty,0]}(1+zy)/(y-z)\,d\mu(y)$ on
-    $\C\setminus(-\infty,0]$, with
-    $\operatorname{Im} F(z)=b\operatorname{Im} z+\int_{(-\infty,0]}(1+y^2)\operatorname{Im} z\,\lvert y-z\rvert^{-2}\,d\mu(y)\ge 0$,
-    strictly positive whenever $b>0$ or $\mu\neq 0$ (i.e.\ whenever $f$ is not
-    constant).
-    For $(2)\Rightarrow(3)$, Theorem~\ref{thm:herglotz_nevanlinna}(2) represents
-    $F$ on $\mathbb H$ by a finite measure $\mu$ on $\R$. For any
-    $0<c<d$, uniform continuity of $\operatorname{Im} F$ on $[c,d]\times[0,1]$
-    gives
-    $\int_c^d \operatorname{Im} F(x+i\varepsilon)\,dx\to 0$ as
-    $\varepsilon\downarrow 0$,
-    while Fubini's theorem bounds this integral from below by
-    $\int_{(c,d)}(\arctan((d-y)/\varepsilon)-\arctan((c-y)/\varepsilon))\,d\mu(y)
-    \to\pi\mu((c,d))$, forcing $\mu((0,\infty))=0$; dominated convergence as
-    $\varepsilon\downarrow 0$ yields (\ref{eq:wolf_5_19_bp}). If $f\equiv c$ is
-    constant, taking $x=2$ minus $x=1$ forces $b=0$ and $\mu=0$, hence
-    $\operatorname{Im} F(i)=0$.
+    For $(1)\Rightarrow(2)$, let $\rho$ be the measure of
+    (\ref{eq:loewner_compact_form}). The function
+    $F(z)=f(1)+\int_{[0,1]}(z-1)/((1-u)+uz)\,d\rho(u)$ is holomorphic on
+    $\C\setminus(-\infty,0]$ by differentiation under the integral sign, and
+    \begin{align}
+        \operatorname{Im} F(z)&=\int_{[0,1]}
+        \frac{\operatorname{Im} z}{\lvert(1-u)+uz\rvert^{2}}\,d\rho(u)
+        \ge 0
+        \notag
+    \end{align}
+    for $\operatorname{Im} z>0$, with strict inequality unless $\rho=0$, that
+    is, unless $f$ is constant on $(0,\infty)$.
+
+    For $(2)\Rightarrow(3)$, it suffices to obtain
+    (\ref{eq:loewner_compact_form}), since (3) follows from it as in
+    Theorem~\ref{thm:loewner_krein_milman}. Let $0<r<1$. The map
+    $w\mapsto((1+w)/(1-w))^2$ sends the unit disk to $\C\setminus(-\infty,0]$
+    and $0$ to $1$, so $H(w)=F(((1+rw)/(1-rw))^2)$ is holomorphic near the
+    closed unit disk with $H(0)=f(1)$. Let
+    \begin{align}
+        g(w)&=(1-w^2)\,\frac{H(w)-H(0)}{w}.
+        \notag
+    \end{align}
+    On the unit circle $w=e^{i\theta}$ this is
+    $-2i\sin\theta\,(H(w)-H(0))$, whose real part
+    $2\sin\theta\operatorname{Im} H(e^{i\theta})$ is nonnegative, because
+    $((1+rw)/(1-rw))^2$ has positive or negative imaginary part according to
+    the sign of $\sin\theta$, and $F(\bar z)=\overline{F(z)}$. The Poisson
+    formula for $g$ at the real point $x=(\sqrt s-1)/(\sqrt s+1)$, together
+    with
+    \begin{align}
+        \frac{x}{1-2x\cos\theta+x^2}&=\frac14\,\frac{s-1}{(1-u)+us},
+        \qquad u=\frac{1-\cos\theta}{2},
+        \notag
+    \end{align}
+    gives (\ref{eq:loewner_compact_form}) for the function
+    $s\mapsto H(x)$. As $r\uparrow 1$ these functions converge to $f$
+    pointwise on $(0,\infty)$, and
+    Theorem~\ref{thm:loewner_krein_milman}(2) applies.
+
+    Finally, a holomorphic continuation of a constant function is constant on
+    $\C\setminus(-\infty,0]$ by the identity theorem, so its imaginary part
+    is zero.
 \end{proof}
 
 \subsection{Integral characterization of operator-convex functions on \texorpdfstring{${[0,\infty)}$}{the nonnegative half-line}}

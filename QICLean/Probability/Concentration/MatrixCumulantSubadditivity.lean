@@ -16,6 +16,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
 import Mathlib.Analysis.Convex.Integral
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Exponential.ExponentialSeries
 import QICLean.Analysis.Exponential.MatrixBernsteinInputs
 import QICLean.Entropy.Relative.LiebTraceExponential
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
@@ -133,11 +134,6 @@ lemma IsHermitian.norm_exp_le_of_norm_le {Y : Matrix n n ℂ} (hY : Y.IsHermitia
   rw [CStarAlgebra.norm_le_iff_le_algebraMap _ (Real.exp_pos R).le h0,
     Algebra.algebraMap_eq_smul_one]
   exact hmem.2
-
-/-- The matrix exponential is continuous. -/
-lemma continuous_exp : Continuous (NormedSpace.exp : Matrix n n ℂ → Matrix n n ℂ) := by
-  let _ : NormedAlgebra ℚ (Matrix n n ℂ) := NormedAlgebra.restrictScalars ℚ ℂ _
-  exact NormedSpace.exp_continuous
 
 /-- The map `A ↦ Tr exp (H + log A)` is continuous on a Loewner interval `[a 1, b 1]` with
 `a > 0`, since `log` is continuous on `[a, b]` and the continuous functional calculus is

@@ -601,7 +601,6 @@ private theorem exists_cubic_dyadic_rank_majorant
       1 + log ((q * 2 ^ i : ℕ) : ℝ) + log (1 / g) ≤
         u * ((i : ℝ) + 1) := by
     rw [hlogbase]
-    have hi : 0 ≤ (i : ℝ) := Nat.cast_nonneg i
     dsimp only [u] at hu ⊢
     nlinarith
   have hlogDi (i : ℕ) : log (D i : ℝ) ≤

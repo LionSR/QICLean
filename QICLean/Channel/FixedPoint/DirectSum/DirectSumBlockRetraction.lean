@@ -22,7 +22,7 @@ This is the fixed-point step used in arXiv:1606.00608, Appendix C.4,
 lines 1980--1995. The channel hypotheses for the particular transported sector
 maps are separate from the result proved here.
 
-Also includes the merged declarations for:
+The module also treats:
 Trace adjoints between finite sums of matrix algebras.
 -/
 

@@ -352,6 +352,11 @@ lemma~\cite[Lemma 6.1]{OpenAI2026AreaLaw}.
     \lean{PermutationRepresentation.permOp_mul_matrixUnitOp,
         PermutationRepresentation.matrixUnitOp_mul_permOp,
         PermutationRepresentation.blockSpan, PermutationRepresentation.pairBlockSpan,
+        PermutationRepresentation.permOp_mulVec_mem_blockSpan,
+        PermutationRepresentation.finrank_blockSpan_le,
+        PermutationRepresentation.permOp_mulVec_mem_pairBlockSpan_left,
+        PermutationRepresentation.permOp_mulVec_mem_pairBlockSpan_right,
+        PermutationRepresentation.finrank_pairBlockSpan_le,
         PermutationRepresentation.mul_dim_le_finrank_of_invariant}
     \leanok
     \uses{lem:isotypic_dimension}
@@ -483,10 +488,10 @@ these formulas.
 \end{lemma}
 
 \begin{proof}\leanok
-    The lower bound is Stirling's inequality
-    $n!\ge\sqrt{2\pi n}(n/e)^n$. The upper bound follows because the Stirling
-    sequence $n!/(\sqrt{2n}(n/e)^n)$ decreases and equals $e/\sqrt2$ at
-    $n=1$. For the second statement use $\log(1+s/a)\le s/a$.
+    Compare $\log n!=\sum_{j=1}^n\log j$ with $\int_1^n\log x\,dx
+    =n\log n-n+1$: since $\log$ is increasing, the sum lies between
+    $n\log n-n$ and $n\log n-n+\log n+1$, and $\log n\le\log(n+2)$.
+    For the second statement use $\log(1+s/a)\le s/a$.
 \end{proof}
 
 \begin{lemma}[Entropy asymptotics of the dimension formula]
@@ -503,7 +508,7 @@ these formulas.
         |\log D_\lambda-kH(\lambda/k)|\le(q^2+q+1)\bigl(\log(k+q+2)+1\bigr),
     \]
     so $\log D_\lambda=kH(\lambda/k)+O_q(\log(k+2))$. The right-hand side of the
-    formula for $\dim V^{(q)}_\lambda$ is at most $(k+q)^{q^2}$.
+    formula for $\dim V^{(q)}_\lambda$ is at most $(k+q)^{q(q-1)/2}$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -512,7 +517,8 @@ these formulas.
     sum of the Stirling errors, the Vandermonde term, the shifts
     $\sum_i(l_i-\lambda_i)\le q^2$, and $\sum_i(\lambda_i\log\lambda_i-l_i\log l_i)$;
     each is bounded by Lemma~\ref{lem:stirling_log_factorial} using
-    $1\le l_i-l_j\le l_i\le k+q$.
+    $1\le l_i-l_j\le l_i\le k+q$. The formula for $\dim V^{(q)}_\lambda$ is a product of
+    $q(q-1)/2$ factors $(l_i-l_j)/(j-i)$, each in $[0,k+q]$.
 \end{proof}
 
 \begin{lemma}[Recursions for the dimension formula]
@@ -751,20 +757,17 @@ $\nu$ factor of $\C[S_{k-1}]$ in the $\lambda$ factor of $\C[S_k]$.
     \label{lem:pieri}
     \lean{TensorPower.finrank_hwSpace_fixed_le_one, TensorPower.branchMult_le_one_and}
     \leanok
-    \uses{thm:schur_weyl_labels, lem:restriction}
+    \uses{lem:restriction, lem:exterior_highest_weight}
     $c(\lambda,\nu)\le1$, and $c(\lambda,\nu)=0$ unless $\lambda=\nu+e_i$ for some
     row $i$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Work in $(\C^k)^{\otimes k}=(\C^k)^{\otimes(k-1)}\otimes\C^k$. A highest-weight
-    vector of weight $\mu$ fixed by a minimal idempotent of $\nu$ in the first $k-1$
-    copies has components along the last copy in $V_\nu$, and its last nonzero
-    component, at row $i$, is a highest-weight vector of weight $\mu-e_i$; hence
-    $\mu=\nu+e_i$, and the component at row $i$ determines the vector, so these
-    vectors span at most a line. The images of the matrix units of $\lambda$ applied
-    to a highest-weight vector of $V_\lambda$ embed the range of the block of the
-    minimal idempotent into this space.
+    This is the case $r=1$ of Lemma~\ref{lem:exterior_highest_weight} below, in dimension
+    $q=k$. The antisymmetrizer $A_1$ of one copy is the identity, so
+    $e^\nu_{00}\otimes A_1$ is the minimal idempotent $e^\nu_{00}$ of the first $k-1$
+    copies, whose $\lambda$ block has rank $c(\lambda,\nu)$ by definition; and a set $S$
+    of one row $i$ has $1_S=e_i$.
 \end{proof}
 
 \begin{theorem}[Schur-label estimates, part 1: the dimension of the symmetric-group factor]
@@ -975,7 +978,7 @@ $e_r(y)=\sum_{|S|=r}\prod_{i\in S}y_i$ for the elementary symmetric polynomial.
         TensorPower.finrank_hwSpace_pieri_le_one, TensorPower.pieriRank,
         TensorPower.pieriRank_le_one_and}
     \leanok
-    \uses{lem:pieri, lem:exterior_character}
+    \uses{thm:schur_weyl_labels, lem:exterior_character}
     Let $\mu$ be a label of $S_m$ and let $c(\lambda)$ be the rank of the $\lambda$ block
     of $e^\mu_{00}\otimes A_r$ in $\C[S_{m+r}]$. In every dimension $q$ in which $\lambda$
     and $\mu$ occur, $c(\lambda)\le1$, and $c(\lambda)=0$ unless $\lambda=\mu+1_S$ for a
@@ -991,9 +994,10 @@ $e_r(y)=\sum_{|S|=r}\prod_{i\in S}y_i$ for the elementary symmetric polynomial.
     larger sum, so it is a highest-weight vector of $V_\mu$ of weight $\lambda-\mathrm{wt}(z)$;
     hence $\lambda=\mu+1_S$ with $S$ the set of entries of $z$. Configurations with the same
     entries differ by a permutation, so the component at one such configuration determines
-    $w$, and it lies on the line of highest-weight vectors of $V_\mu$. As in
-    Lemma~\ref{lem:pieri}, the matrix units of $\lambda$ applied to a highest-weight vector
-    of $V_\lambda$ embed the range of the block into this space.
+    $w$, and it lies on the line of highest-weight vectors of $V_\mu$. Finally, for a
+    highest-weight vector $v$ of $V_\lambda$, the map $c\mapsto\sum_pc_pE^\lambda_{p0}v$
+    sends the range of the $\lambda$ block of $e^\mu_{00}\otimes A_r$ injectively into
+    this space.
 \end{proof}
 
 \begin{theorem}[Vertical-strip rule for the characters]

@@ -13,6 +13,7 @@ import QICLean.ManyBody.Entropy.Filter.Maximizer
 import QICLean.Analysis.Norm.L2OpNormReindex
 import QICLean.Entropy.Surprisal.MarginalTails
 import QICLean.ManyBody.Entropy.SupportedMarginalTails
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Excitation energy of an optimized nested product
@@ -72,7 +73,7 @@ namespace Entropy
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {n : V → ℕ} {m : ℕ}
 
-theorem liftProdInv_append (l₁ l₂ : List (RegionFilter n)) :
+theorem liftProdInv_append (l₁ l₂ : List (RegionFilter fun v ↦ Fin (n v))) :
     liftProdInv (l₁ ++ l₂) = liftProdInv l₂ * liftProdInv l₁ := by
   simp [liftProdInv]
 
@@ -115,7 +116,8 @@ theorem chainList_eq_split (D : ℕ → Finset V)
     (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ) (j : Fin m) :
     chainList D K (fun _ ↦ True) =
-      chainList D K (j < ·) ++ (⟨D j, K j⟩ : RegionFilter n) :: chainList D K (· < j) := by
+      chainList D K (j < ·) ++ (⟨D j, K j⟩ : RegionFilter fun v ↦ Fin (n v)) ::
+        chainList D K (· < j) := by
   have hsplit := List.eq_filter_lt_append_cons_filter_gt (List.pairwise_lt_finRange m)
     (List.mem_finRange j)
   have htrue : (List.finRange m).filter (fun _ ↦ decide True) = List.finRange m := by simp
@@ -128,7 +130,7 @@ theorem chainList_eq_split (D : ℕ → Finset V)
 theorem liftProd_mul_mul_liftProdInv_of_disjoint {S : Finset V}
     {X : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ} (hX : ManyBody.IsSupportedOn X S)
         (σ₀ : (∀ v, Fin (n v))) :
-    ∀ {l : List (RegionFilter n)}, (∀ p ∈ l, IsUnit p.2.det ∧ Disjoint p.1 S) →
+    ∀ {l : List (RegionFilter fun v ↦ Fin (n v))}, (∀ p ∈ l, IsUnit p.2.det ∧ Disjoint p.1 S) →
       liftProd l * X * liftProdInv l = X
   | [], _ => by simp
   | p :: l, h => by
@@ -304,7 +306,7 @@ private theorem abs_re_inner_sub_chain_conj_le_of_local_bound (D : ℕ → Finse
       ∑ j ∈ splitIndices S D m, bound j := by
   have hnn : ∀ j ∈ splitIndices S D m, 0 ≤ bound j :=
     fun j hj ↦ (abs_nonneg _).trans (hlocal j hj)
-  have hmem : ∀ {P : Fin m → Prop} [DecidablePred P] {p : RegionFilter n},
+  have hmem : ∀ {P : Fin m → Prop} [DecidablePred P] {p : RegionFilter fun v ↦ Fin (n v)},
       p ∈ chainList D K P → ∃ i, P i ∧ p = ⟨D i, K i⟩ := by
     intro P _ p hp
     obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hp
@@ -589,21 +591,26 @@ theorem re_inner_sub_le_of_chain_logarithmic (D : ℕ → Finset V)
   intro i _
   ring
 
+section MaximizingFamily
+
+variable (D : ℕ → Finset V) (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
+  (f a : Fin m → ℝ) (hf : ∀ j, 0 < f j) (ha : ∀ j, 0 < a j)
+  (hcard : ∀ j : Fin m, Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) * f j < 1)
+  (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
+      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
+  (hK : ∀ j, IsFeasibleFilter (f j) (a j) (K j)) {Ω : EuclideanSpace ℂ (∀ v, Fin (n v))}
+  (hΩ : Ω ≠ 0) (σ₀ : (∀ v, Fin (n v)))
+  (hmax : ∀ K' : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
+      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ,
+    (∀ j, IsFeasibleFilter (f j) (a j) (K' j)) →
+    ‖toEuclideanLin (liftProd (chainList D K' fun _ ↦ True)) Ω‖ ≤
+      ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖)
+
+include hD hf ha hcard hK hΩ σ₀ hmax
+
 /-- Invertibility, normalization and clipping for the actual norm-maximizing output.
 Area-law manuscript, `02-initial.tex`, lines 342–441, `eq:initial-product-energy`. -/
-private theorem normalized_chain_data_of_max (D : ℕ → Finset V)
-    (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
-    (f a : Fin m → ℝ) (hf : ∀ j, 0 < f j) (ha : ∀ j, 0 < a j)
-    (hcard : ∀ j : Fin m, Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) * f j < 1)
-    (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
-    (hK : ∀ j, IsFeasibleFilter (f j) (a j) (K j)) {Ω : EuclideanSpace ℂ (∀ v, Fin (n v))}
-    (hΩ : Ω ≠ 0) (σ₀ : (∀ v, Fin (n v)))
-    (hmax : ∀ K' : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ,
-      (∀ j, IsFeasibleFilter (f j) (a j) (K' j)) →
-      ‖toEuclideanLin (liftProd (chainList D K' fun _ ↦ True)) Ω‖ ≤
-        ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖) :
+private theorem normalized_chain_data_of_max :
     let ψ := toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω
     let φ := ((‖ψ‖⁻¹ : ℝ) : ℂ) • ψ
     (∀ j, IsUnit (K j).det) ∧ ‖φ‖ = 1 ∧
@@ -628,30 +635,22 @@ private theorem normalized_chain_data_of_max (D : ℕ → Finset V)
     fun j ↦ clipped_smul hc (forall_clipped_of_max D hD f a hf ha hcard K hK Ω σ₀ hmax hψ j),
     hinv⟩
 
+variable {ι : Type*} [Fintype ι] (h : ι → Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
+  (S : ι → Finset V) (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (S i))
+  (hherm : ∀ i, (h i).IsHermitian)
+  {c₀ : ℝ} (hnorm : ∀ i, ‖h i‖ ≤ c₀)
+  (hsingle : ∀ i, ∀ j ∈ splitIndices (S i) D m, ∀ j' ∈ splitIndices (S i) D m, j = j')
+  {E₀ : ℝ} (heig : toEuclideanLin (∑ i, h i) Ω = (E₀ : ℂ) • Ω)
+
+include hsupp hherm hnorm hsingle heig
+
 /-- A positive-floor norm-maximizing family obeys the inside-support energy estimate
 for the full range `0 < a_j ≤ 1`. This applies the sharp stationary-chain theorem to
 the clipping of a maximizing family.
 Compare OpenAI's `EnergyOptimizer.lean`, lines 29–60, at revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`; this estimate is independently written
 using QICLean's positive-floor feasible sets. -/
-theorem re_inner_sub_le_of_max_sharp (D : ℕ → Finset V) (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
-    (f a : Fin m → ℝ) (hf : ∀ j, 0 < f j) (ha : ∀ j, 0 < a j) (ha1 : ∀ j, a j ≤ 1)
-    (hcard : ∀ j : Fin m, Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) * f j < 1)
-    (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
-    (hK : ∀ j, IsFeasibleFilter (f j) (a j) (K j)) {Ω : EuclideanSpace ℂ (∀ v, Fin (n v))}
-    (hΩ : Ω ≠ 0) (σ₀ : (∀ v, Fin (n v)))
-    (hmax : ∀ K' : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ,
-      (∀ j, IsFeasibleFilter (f j) (a j) (K' j)) →
-      ‖toEuclideanLin (liftProd (chainList D K' fun _ ↦ True)) Ω‖ ≤
-        ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖)
-    {ι : Type*} [Fintype ι] (h : ι → Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
-    (S : ι → Finset V) (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (S i))
-        (hherm : ∀ i, (h i).IsHermitian)
-    {c₀ : ℝ} (hnorm : ∀ i, ‖h i‖ ≤ c₀)
-    (hsingle : ∀ i, ∀ j ∈ splitIndices (S i) D m, ∀ j' ∈ splitIndices (S i) D m, j = j')
-    {E₀ : ℝ} (heig : toEuclideanLin (∑ i, h i) Ω = (E₀ : ℂ) • Ω) :
+theorem re_inner_sub_le_of_max_sharp (ha1 : ∀ j, a j ≤ 1) :
     (⟪((‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖⁻¹ : ℝ) : ℂ) •
         toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω,
       toEuclideanLin (∑ i, h i)
@@ -674,24 +673,7 @@ for every `κ ≥ 1` the normalized output `φ = K Ω / ‖K Ω‖` satisfies
 The manuscript has `κ = 4` and `a_j ≤ 1/2`.
 Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 342–441,
 `eq:initial-product-energy`. -/
-theorem re_inner_sub_le_of_max (D : ℕ → Finset V) (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
-    (f a : Fin m → ℝ) (hf : ∀ j, 0 < f j) (ha : ∀ j, 0 < a j) (ha1 : ∀ j, a j ≤ 1)
-    (hcard : ∀ j : Fin m, Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) * f j < 1)
-    (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
-    (hK : ∀ j, IsFeasibleFilter (f j) (a j) (K j)) {Ω : EuclideanSpace ℂ (∀ v, Fin (n v))}
-    (hΩ : Ω ≠ 0) (σ₀ : (∀ v, Fin (n v)))
-    (hmax : ∀ K' : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ,
-      (∀ j, IsFeasibleFilter (f j) (a j) (K' j)) →
-      ‖toEuclideanLin (liftProd (chainList D K' fun _ ↦ True)) Ω‖ ≤
-        ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖)
-    {ι : Type*} [Fintype ι] (h : ι → Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
-    (S : ι → Finset V) (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (S i))
-        (hherm : ∀ i, (h i).IsHermitian)
-    {c₀ : ℝ} (hnorm : ∀ i, ‖h i‖ ≤ c₀)
-    (hsingle : ∀ i, ∀ j ∈ splitIndices (S i) D m, ∀ j' ∈ splitIndices (S i) D m, j = j')
-    {κ : ℝ} (hκ : 1 ≤ κ) {E₀ : ℝ} (heig : toEuclideanLin (∑ i, h i) Ω = (E₀ : ℂ) • Ω) :
+theorem re_inner_sub_le_of_max (ha1 : ∀ j, a j ≤ 1) {κ : ℝ} (hκ : 1 ≤ κ) :
     (⟪((‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖⁻¹ : ℝ) : ℂ) •
         toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω,
       toEuclideanLin (∑ i, h i)
@@ -699,8 +681,8 @@ theorem re_inner_sub_le_of_max (D : ℕ → Finset V) (hD : ∀ i j : Fin m, i �
           toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω)⟫_ℂ).re - E₀ ≤
       ∑ j : Fin m, κ * a j ^ 2 *
         ∑ i ∈ ManyBody.crossingTerms S (D j), supportDim n (S i) ^ 2 * c₀ := by
-  refine (re_inner_sub_le_of_max_sharp D hD f a hf ha ha1 hcard K hK hΩ σ₀ hmax
-    h S hsupp hherm hnorm hsingle heig).trans ?_
+  refine (re_inner_sub_le_of_max_sharp D hD f a hf ha hcard K hK hΩ σ₀ hmax
+    h S hsupp hherm hnorm hsingle heig ha1).trans ?_
   have hn : ∀ v, 1 ≤ n v := fun v ↦ Nat.one_le_iff_ne_zero.mpr fun h0 ↦ by
     have hv := σ₀ v
     rw [h0] at hv
@@ -714,32 +696,15 @@ theorem re_inner_sub_le_of_max (D : ℕ → Finset V) (hD : ∀ i j : Fin m, i �
 Apply the one-sided bound to the terms `h_i` and `-h_i`; feasibility and maximality
 are unchanged. The input need only be a nonzero eigenvector, not a ground vector.
 Compare OpenAI's `EnergyOptimizer.lean`, lines 29–60, at the revision cited above. -/
-theorem abs_re_inner_sub_le_of_max_sharp (D : ℕ → Finset V) (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
-    (f a : Fin m → ℝ) (hf : ∀ j, 0 < f j) (ha : ∀ j, 0 < a j) (ha1 : ∀ j, a j ≤ 1)
-    (hcard : ∀ j : Fin m, Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) * f j < 1)
-    (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
-    (hK : ∀ j, IsFeasibleFilter (f j) (a j) (K j)) {Ω : EuclideanSpace ℂ (∀ v, Fin (n v))}
-    (hΩ : Ω ≠ 0) (σ₀ : (∀ v, Fin (n v)))
-    (hmax : ∀ K' : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ,
-      (∀ j, IsFeasibleFilter (f j) (a j) (K' j)) →
-      ‖toEuclideanLin (liftProd (chainList D K' fun _ ↦ True)) Ω‖ ≤
-        ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖)
-    {ι : Type*} [Fintype ι] (h : ι → Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
-    (S : ι → Finset V) (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (S i))
-        (hherm : ∀ i, (h i).IsHermitian)
-    {c₀ : ℝ} (hnorm : ∀ i, ‖h i‖ ≤ c₀)
-    (hsingle : ∀ i, ∀ j ∈ splitIndices (S i) D m, ∀ j' ∈ splitIndices (S i) D m, j = j')
-    {E₀ : ℝ} (heig : toEuclideanLin (∑ i, h i) Ω = (E₀ : ℂ) • Ω) :
+theorem abs_re_inner_sub_le_of_max_sharp (ha1 : ∀ j, a j ≤ 1) :
     let ψ := toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω
     let φ := ((‖ψ‖⁻¹ : ℝ) : ℂ) • ψ
     |(⟪φ, toEuclideanLin (∑ i, h i) φ⟫_ℂ).re - E₀| ≤
       ∑ j : Fin m, a j ^ 2 *
         ∑ i ∈ ManyBody.crossingTerms S (D j), Fintype.card (ManyBody.InnerConfig n (D j) (S i)) ^ 2
             * c₀ := by
-  have hu := re_inner_sub_le_of_max_sharp D hD f a hf ha ha1 hcard K hK hΩ σ₀ hmax
-    h S hsupp hherm hnorm hsingle heig
+  have hu := re_inner_sub_le_of_max_sharp D hD f a hf ha hcard K hK hΩ σ₀ hmax
+    h S hsupp hherm hnorm hsingle heig ha1
   have hsupp_neg (i : ι) : ManyBody.IsSupportedOn (-h i) (S i) := by
     constructor
     · intro σ τ hστ
@@ -751,9 +716,9 @@ theorem abs_re_inner_sub_le_of_max_sharp (D : ℕ → Finset V) (hD : ∀ i j : 
   have heig_neg : toEuclideanLin (∑ i, -h i) Ω = ((-E₀ : ℝ) : ℂ) • Ω := by
     rw [Finset.sum_neg_distrib, map_neg, LinearMap.neg_apply, heig,
       Complex.ofReal_neg, neg_smul]
-  have hl := re_inner_sub_le_of_max_sharp D hD f a hf ha ha1 hcard K hK hΩ σ₀ hmax
+  have hl := re_inner_sub_le_of_max_sharp D hD f a hf ha hcard K hK hΩ σ₀ hmax
     (fun i ↦ -h i) S hsupp_neg (fun i ↦ (hherm i).neg)
-    (fun i ↦ by simpa only [norm_neg] using hnorm i) hsingle heig_neg
+    (fun i ↦ by simpa only [norm_neg] using hnorm i) hsingle heig_neg ha1
   dsimp only
   apply abs_le.mpr
   constructor
@@ -766,27 +731,9 @@ theorem abs_re_inner_sub_le_of_max_sharp (D : ℕ → Finset V) (hD : ∀ i j : 
 norm-maximizing filter family. Smallness is needed only at crossing pairs.
 TNLean one-dimensional note, `part1_arealaw.tex`, lines 711–734 (`rem:sharper`);
 area-law manuscript, `02-initial.tex`, lines 342–441, `eq:initial-product-energy`. -/
-theorem re_inner_sub_le_of_max_logarithmic (D : ℕ → Finset V)
-    (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
-    (f a : Fin m → ℝ) (hf : ∀ j, 0 < f j) (ha : ∀ j, 0 < a j)
-    (hcard : ∀ j : Fin m, Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D j)) * f j < 1)
-    (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
-    (hK : ∀ j, IsFeasibleFilter (f j) (a j) (K j)) {Ω : EuclideanSpace ℂ (∀ v, Fin (n v))}
-    (hΩ : Ω ≠ 0) (σ₀ : (∀ v, Fin (n v)))
-    (hmax : ∀ K' : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ,
-      (∀ j, IsFeasibleFilter (f j) (a j) (K' j)) →
-      ‖toEuclideanLin (liftProd (chainList D K' fun _ ↦ True)) Ω‖ ≤
-        ‖toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω‖)
-    {ι : Type*} [Fintype ι] (h : ι → Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
-    (S : ι → Finset V) (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (S i))
-        (hherm : ∀ i, (h i).IsHermitian)
-    {c₀ : ℝ} (hnorm : ∀ i, ‖h i‖ ≤ c₀)
-    (hsingle : ∀ i, ∀ j ∈ splitIndices (S i) D m, ∀ j' ∈ splitIndices (S i) D m, j = j')
+theorem re_inner_sub_le_of_max_logarithmic
     (hsmall : ∀ j : Fin m, ∀ i ∈ ManyBody.crossingTerms S (D j),
-      2 * a j * Real.log (Real.exp 1 * supportDim n (S i)) ≤ 1)
-    {E₀ : ℝ} (heig : toEuclideanLin (∑ i, h i) Ω = (E₀ : ℂ) • Ω) :
+      2 * a j * Real.log (Real.exp 1 * supportDim n (S i)) ≤ 1) :
     let ψ := toEuclideanLin (liftProd (chainList D K fun _ ↦ True)) Ω
     let φ := ((‖ψ‖⁻¹ : ℝ) : ℂ) • ψ
     (⟪φ, toEuclideanLin (∑ i, h i) φ⟫_ℂ).re - E₀ ≤
@@ -797,5 +744,7 @@ theorem re_inner_sub_le_of_max_logarithmic (D : ℕ → Finset V)
     normalized_chain_data_of_max D hD f a hf ha hcard K hK hΩ σ₀ hmax
   exact re_inner_sub_le_of_chain_logarithmic D hD K hunit hφ a (fun j ↦ (ha j).le) hcl
     h S hsupp hherm σ₀ hnorm hsingle hsmall (toEuclideanLin_conj_apply_eq heig hinv _)
+
+end MaximizingFamily
 
 end Entropy

@@ -80,7 +80,6 @@ theorem exists_norm_map_integral_smul_le {α C₀ c₀ v : ℝ} (hα : 0 < α) (
   -- The pointwise bound.
   have hpt (t : ℝ) : ‖k t • L (f t)‖ ≤ C₀ * Real.exp (1 / 2) * (K + a) *
       Real.exp (-(c * m ^ α)) * Real.exp (-(c₀ / 2 * |t| ^ α)) := by
-    have htα : 0 ≤ |t| ^ α := Real.rpow_nonneg (abs_nonneg t) _
     have hsplit : Real.exp (-(c₀ * |t| ^ α)) =
         Real.exp (-(c₀ / 2 * |t| ^ α)) * Real.exp (-(c₀ / 2 * |t| ^ α)) := by
       rw [← Real.exp_add]; ring_nf
@@ -133,7 +132,6 @@ theorem exists_norm_map_integral_smul_le {α C₀ c₀ v : ℝ} (hα : 0 < α) (
       ((integrable_exp_neg_mul_abs_rpow (half_pos hc₀) hα).const_mul _)
       (Filter.Eventually.of_forall hpt)).trans ?_
     rw [integral_const_mul]
-    have : 0 ≤ (K + a) * Real.exp (-(c * m ^ α)) := by positivity
     calc C₀ * Real.exp (1 / 2) * (K + a) * Real.exp (-(c * m ^ α)) * J
         = (K + a) * Real.exp (-(c * m ^ α)) * (C₀ * Real.exp (1 / 2) * J) := by ring
       _ ≤ (K + a) * Real.exp (-(c * m ^ α)) * (C₀ * Real.exp (1 / 2) * J + 1) := by

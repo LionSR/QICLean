@@ -140,7 +140,6 @@ theorem probabilityEntropy_le_of_geometric_tails {N K D : ℕ} (p : Fin N → �
       field_simp
     | succ M ih =>
       intro hM
-      have hMN : M < N := by omega
       rw [← Finset.sum_range_add_sum_Ico _ (hTmono.monotone (Nat.le_succ M)), ih (by omega)]
       have hfilter : ∀ a ∈ Ico (T M) (T (M + 1)),
           (range N).filter (fun i ↦ T i ≤ a) = range (M + 1) := by

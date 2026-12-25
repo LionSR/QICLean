@@ -14,6 +14,7 @@ public import Mathlib.MeasureTheory.Function.L1Space.Integrable
 public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Exponential.ExponentialSeries
 import QICLean.Probability.Concentration.MatrixCumulantSubadditivity
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
@@ -172,14 +173,9 @@ private lemma posDef_exists_smul_one_le [Finite n] {L : Matrix n n ℂ} (hL : L.
   have : Fintype n := Fintype.ofFinite n
   rcases isEmpty_or_nonempty n with hn | hn
   · exact ⟨1, one_pos, le_of_eq (Subsingleton.elim _ _)⟩
-  · refine ⟨Finset.univ.inf' Finset.univ_nonempty hL.isHermitian.eigenvalues, ?_, ?_⟩
-    · exact (Finset.lt_inf'_iff Finset.univ_nonempty).mpr fun i _ ↦ hL.eigenvalues_pos i
-    · rw [← Algebra.algebraMap_eq_smul_one,
-        algebraMap_le_iff_le_spectrum (a := L) hL.isHermitian.isSelfAdjoint]
-      intro x hx
-      rw [hL.isHermitian.spectrum_real_eq_range_eigenvalues] at hx
-      obtain ⟨i, rfl⟩ := hx
-      exact Finset.inf'_le _ (Finset.mem_univ i)
+  · obtain ⟨c, hc, hcL⟩ := (CFC.exists_pos_algebraMap_le_iff L
+      hL.isHermitian.isSelfAdjoint).mpr fun x hx ↦ hL.isStrictlyPositive.spectrum_pos hx
+    exact ⟨c, hc, by rwa [Algebra.algebraMap_eq_smul_one] at hcL⟩
 
 private lemma tendsto_log_of_tendsto_posDef {A : ℕ → Matrix n n ℂ} {L : Matrix n n ℂ}
     (hH : ∀ m, (A m).IsHermitian) (hL : L.PosDef) (ht : Tendsto A atTop (𝓝 L)) :

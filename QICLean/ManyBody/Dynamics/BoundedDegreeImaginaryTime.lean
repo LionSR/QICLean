@@ -52,14 +52,10 @@ dropped. The norm-weighted degree, the set `E` and the binomial bound are added 
 
 ## Main results
 
-* `ManyBody.Interaction.commutator_sum_eq_sum_filter_not_disjoint`,
-  `ManyBody.Interaction.norm_commutator_sum_le_card` — only the terms meeting the support
-  contribute to a commutator, each at most the norm of the observable.
 * `ManyBody.Interaction.exists_commutator_iterate_decomposition` — the commutator iterate as
   a sum of nested commutators of bounded total norm.
 * `ManyBody.Interaction.norm_commutator_iterate_le_prod`,
-  `ManyBody.Interaction.norm_commutator_iterate_le_weighted`,
-  `ManyBody.Interaction.norm_commutator_iterate_le` — growth of commutator iterates.
+  `ManyBody.Interaction.norm_commutator_iterate_le_weighted` — growth of commutator iterates.
 * `ManyBody.Interaction.norm_exp_conjugation_le`,
   `ManyBody.Interaction.norm_exp_conjugation_le_of_sum_commutator` — the Hadamard bound, for
   commuting terms and as printed.
@@ -84,48 +80,11 @@ namespace ManyBody.Interaction
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
   [∀ v, DecidableEq (X v)] {ι : Type*} {T : ι → Finset V}
 
-/-- Only the terms meeting the support of `O` contribute to its commutator with a sum of
-terms: `[∑_{i ∈ s} hᵢ, O] = ∑ [hᵢ, O]` over the `i ∈ s` with `T i` meeting `S`, for `O`
-supported on `S`. AKL14, arXiv:1406.3898, proof of `lem:Hadamard-bound`, `low70.tex`,
-lines 817–837. -/
-theorem commutator_sum_eq_sum_filter_not_disjoint (Φ : Interaction X T) (s : Finset ι)
-    {O : Matrix (Config X) (Config X) ℂ} {S : Finset V} (hO : O ∈ supportedOperators X S) :
-    (∑ i ∈ s, Φ.term i) * O - O * (∑ i ∈ s, Φ.term i) =
-      ∑ i ∈ s.filter (fun i ↦ ¬Disjoint (T i) S), (Φ.term i * O - O * Φ.term i) := by
-  classical
-  rw [Finset.sum_mul, Finset.mul_sum, ← Finset.sum_sub_distrib]
-  symm
-  apply Finset.sum_subset (Finset.filter_subset _ _)
-  intro i hi hia
-  by_cases hd : Disjoint (T i) S
-  · exact sub_eq_zero.mpr (commute_of_mem_supportedOperators_of_disjoint (Φ.mem i) hO hd).eq
-  · exact False.elim (hia (Finset.mem_filter.mpr ⟨hi, hd⟩))
-
 /-- A positive contraction has norm at most `1`. -/
 private theorem norm_le_one_of_nonneg_le_one {A : Matrix (Config X) (Config X) ℂ} (h0 : 0 ≤ A)
     (h1 : A ≤ 1) : ‖A‖ ≤ 1 :=
   (CStarAlgebra.norm_le_norm_of_le_of_nonneg h1 h0).trans
     (IsStarProjection.norm_le _ (IsStarProjection.one _))
-
-/-- If the terms of `Φ` are positive contractions and `O` is supported on `S`, then
-`‖[∑_{i ∈ s} hᵢ, O]‖` is at most the number of indices `i ∈ s` with `T i` meeting `S`,
-times `‖O‖`. AKL14, arXiv:1406.3898, proof of `lem:Hadamard-bound`, `low70.tex`,
-lines 817–837. -/
-theorem norm_commutator_sum_le_card (Φ : Interaction X T) (s : Finset ι)
-    (hpos : ∀ i, 0 ≤ Φ.term i) (hle : ∀ i, Φ.term i ≤ 1)
-    {O : Matrix (Config X) (Config X) ℂ} {S : Finset V} (hO : O ∈ supportedOperators X S) :
-    ‖(∑ i ∈ s, Φ.term i) * O - O * (∑ i ∈ s, Φ.term i)‖ ≤
-      ((s.filter fun i ↦ ¬Disjoint (T i) S).card : ℝ) * ‖O‖ := by
-  classical
-  let active := s.filter fun i ↦ ¬Disjoint (T i) S
-  rw [commutator_sum_eq_sum_filter_not_disjoint Φ s hO]
-  calc
-    ‖∑ i ∈ active, (Φ.term i * O - O * Φ.term i)‖ ≤
-        ∑ i ∈ active, ‖Φ.term i * O - O * Φ.term i‖ := norm_sum_le _ _
-    _ ≤ ∑ _i ∈ active, ‖O‖ := Finset.sum_le_sum fun i _ ↦
-      (Matrix.norm_commutator_le_of_nonneg _ O (hpos i)).trans
-        (mul_le_of_le_one_left (norm_nonneg O) (norm_le_one_of_nonneg_le_one (hpos i) (hle i)))
-    _ = (active.card : ℝ) * ‖O‖ := by simp only [Finset.sum_const, nsmul_eq_mul]
 
 /-- Let the terms of `Φ` be positive and supported on at most `k` sites, and let the norms of
 the terms with index in `s` whose support contains any given site sum to at most `g ≥ 0`. Let
@@ -152,7 +111,6 @@ theorem exists_commutator_iterate_decomposition (Φ : Interaction X T) (s : Fins
   classical
   set H := ∑ i ∈ s, Φ.term i
   set R := ∑ i ∈ E, ‖Φ.term i‖
-  have hR : 0 ≤ R := Finset.sum_nonneg fun i _ ↦ norm_nonneg _
   induction m with
   | zero =>
     exact ⟨1, fun _ ↦ O, fun _ ↦ ∅, by simp, fun _ i hi hiE _ ↦ hE i hi hiE,
@@ -282,27 +240,6 @@ theorem norm_commutator_iterate_le_weighted (Φ : Interaction X T) (s : Finset �
       ring
   rw [← hprod]
   exact Finset.prod_le_prod₀ (fun j _ ↦ by positivity) fun j _ ↦ by linarith
-
-/-- Let the terms of `Φ` be positive contractions on at most `k` sites, and let every site lie
-in the supports of at most `g` terms with index in `s`. If `O` is supported on at most `k`
-sites, then `‖ad_H^m O‖ ≤ (g k)^m m! ‖O‖` for `H = ∑_{i ∈ s} hᵢ`.
-AKL14, arXiv:1406.3898, proof of `lem:Hadamard-bound`, `low70.tex`, lines 804–877:
-specialization of `norm_commutator_iterate_le_weighted` to contractions and count degree. -/
-theorem norm_commutator_iterate_le (Φ : Interaction X T) (s : Finset ι)
-    {k g : ℕ} (hpos : ∀ i, 0 ≤ Φ.term i) (hle : ∀ i, Φ.term i ≤ 1)
-    (hk : ∀ i, (T i).card ≤ k) (hg : ∀ v, (s.filter fun i ↦ v ∈ T i).card ≤ g)
-    {O : Matrix (Config X) (Config X) ℂ} {S₀ : Finset V} (hO : O ∈ supportedOperators X S₀)
-    (hS₀ : S₀.card ≤ k) (m : ℕ) :
-    ‖(GaussianFilter.commutatorCLM (∑ i ∈ s, Φ.term i) ^ m) O‖ ≤
-      ((g * k : ℕ) : ℝ) ^ m * (m.factorial : ℝ) * ‖O‖ := by
-  classical
-  have hgw (v : V) : ∑ i ∈ s with v ∈ T i, ‖Φ.term i‖ ≤ g := by
-    calc
-      _ ≤ ∑ i ∈ s with v ∈ T i, (1 : ℝ) :=
-        Finset.sum_le_sum fun i _ ↦ norm_le_one_of_nonneg_le_one (hpos i) (hle i)
-      _ ≤ g := by simpa using (Nat.cast_le (α := ℝ)).mpr (hg v)
-  simpa only [Nat.cast_mul] using
-    norm_commutator_iterate_le_weighted Φ s hpos hk hgw (Nat.cast_nonneg g) hO hS₀ m
 
 /-- **The Hadamard bound for commuting terms.** Let the terms of `Φ` be positive and supported on
 at most `k` sites, and let the norms of the terms with index in `s` whose support contains any

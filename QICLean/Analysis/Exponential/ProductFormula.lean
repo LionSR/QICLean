@@ -597,7 +597,6 @@ theorem norm_step_sub_exp_le {order : List κ} {z : ℂ} {M : ℝ} (hM : ExpBoun
       rw [step_cons, gen_cons, smul_add, add_comm (z • A a)]
       noncomm_ring
     rw [hsplit]
-    have hM0 : 0 ≤ M := zero_le_one.trans hM1
     have hS := commSum_nonneg A l
     have hT : 0 ≤ (l.map fun b ↦ ‖A a * A b - A b * A a‖).sum :=
       List.sum_nonneg fun _ h ↦ by obtain ⟨k, -, rfl⟩ := List.mem_map.mp h; exact norm_nonneg _
@@ -726,7 +725,6 @@ theorem norm_symmStep_sub_exp_le {order : List κ} {z : ℂ} {M : ℝ} (hM : Exp
       rw [symmStep_cons, gen_cons, smul_add]
       noncomm_ring
     rw [hsplit]
-    have hM0 : 0 ≤ M := zero_le_one.trans hM1
     have hS := commSum_nonneg A l
     have hN := normSum_nonneg A (a :: l)
     have hNl : normSum A l ≤ normSum A (a :: l) := by

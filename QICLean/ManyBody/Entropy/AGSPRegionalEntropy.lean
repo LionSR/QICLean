@@ -38,7 +38,7 @@ AKLV, arXiv:1301.1162v1, Definition 2.1 (`def:AGSP`), Corollary 2.4
 of the favorable-tradeoff theorem; no Hamiltonian or geometric assumption
 is needed for the coordinate transport.
 
-Also includes the merged declarations for:
+The module also treats:
 Entropy under a favorable approximate-projection tradeoff.
 -/
 

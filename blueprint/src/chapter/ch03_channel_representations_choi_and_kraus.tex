@@ -555,7 +555,7 @@ The next three corollaries support channel decompositions and correspond to
     \label{thm:exists_isometric_mixing_of_pureEnsembleDensity_eq}
     \lean{WolfProps.exists_isometric_mixing_of_pureEnsembleDensity_eq}
     \leanok
-    \uses{def:pureEnsembleDensity, thm:kraus_rectangular_freedom'}
+    \uses{def:pureEnsembleDensity}
     If two pure-state ensembles $\{\psi_i\}_{i \in \iota_1}$ and
     $\{\phi_j\}_{j \in \iota_2}$ induce the same pure-ensemble density
     operator and $|\iota_2| \le |\iota_1|$, then there exists a tall
@@ -569,20 +569,13 @@ The next three corollaries support channel decompositions and correspond to
 
 \begin{proof}
     \leanok
-    \uses{def:pureEnsembleDensity, thm:kraus_rectangular_freedom',
-        thm:pureEnsembleDensity_eq_of_isometric_mixing}
-    Embed each vector $\psi_i$, $\phi_j$ as the $0$-th column of a
-    $D \times D$ matrix with zeros elsewhere; call these
-    $K_i$, $L_j \in \MN{D}$. A direct entry-wise computation
-    shows that for any $X \in \MN{D}$ both
-    $\sum_i K_i X K_i^\dagger$ and $\sum_j L_j X L_j^\dagger$ collapse
-    to $X_{00} \cdot \rho$, so the density equality
-    $\rho_\psi = \rho_\phi$ forces the two Kraus families to define the
-    same CP map. Theorem~\ref{thm:kraus_rectangular_freedom'} then supplies an
-    isometry $V$ with $V^\dagger V = \Id$ and
-    $K_i = \sum_j V_{ij}\,L_j$; reading the equation off at column $0$
-    recovers the vector relation
-    $\psi_i = \sum_j V_{ij} \phi_j$.
+    \uses{def:pureEnsembleDensity, thm:gram_equal_isometry}
+    Let $\Psi$ and $\Phi$ be the matrices whose rows are the vectors
+    $\psi_i$ and $\phi_j$. Then $\Psi^\dagger\Psi$ and
+    $\Phi^\dagger\Phi$ are the transposes of the two density operators,
+    so they are equal. Theorem~\ref{thm:gram_equal_isometry} gives an
+    isometry $V$ with $\Psi=V\Phi$, that is,
+    $\psi_i=\sum_jV_{ij}\phi_j$.
 \end{proof}
 
 \begin{theorem}[Hughston--Jozsa--Wootters equivalence]
@@ -787,8 +780,8 @@ completely positive map.
 
 \begin{proof}
     \leanok
-    Reindex by choosing enumerations of those finite index sets and apply
-    Theorem~\ref{thm:kraus_rectangular_freedom}.
+    The proof of Theorem~\ref{thm:kraus_rectangular_freedom} uses only the
+    cardinalities of the index sets.
 \end{proof}
 
 \begin{theorem}[Isometric freedom of Kraus representations]

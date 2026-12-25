@@ -146,7 +146,6 @@ theorem occupation_eq_one_iff (σ : ι → Fin 2) :
     have hsum := Finset.sum_erase_add (s := Finset.univ)
       (fun u ↦ (σ u : ℕ)) (Finset.mem_univ v)
     change (∑ u ∈ Finset.univ.erase v, (σ u : ℕ)) + (σ v : ℕ) = occupation σ at hsum
-    have hz : (∑ u ∈ Finset.univ.erase v, (σ u : ℕ)) = 0 := by omega
     refine ⟨v, funext fun u ↦ ?_⟩
     by_cases hu : u = v
     · subst u

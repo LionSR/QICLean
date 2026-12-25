@@ -598,16 +598,15 @@ $N$ in asymptotic phase equivalence.
     $d$-level qudits.
     \begin{enumerate}
         \item If $(\rho_N)_N$ converts asymptotically to $(\sigma_N)_N$ on the ring with a uniform
-              local dimension bound $B$ quantified before $N$, then there exists $k\ge1$
-              independent of $N$ (namely $k=\lceil\log_d B\rceil$) such that the port-encoded
+              local dimension bound independent of $N$, then there exists $k\ge1$
+              independent of $N$ such that the port-encoded
               families on the port ring with $2k+1$ wires per site, environments restricted to the
               non-port wires $D_N=\{(i,w)\colon w\ne0\}$, and port dimension $d$ satisfy
               asymptotic $\mathrm{QCcc}$ conversion.
-        \item If $(\rho_N)_N$ and $(\sigma_N)_N$ are bounded phase equivalent on the ring with
-              uniform bounds $B_1,B_2$ in the two directions, then taking the common wire count
-              $2k+1$ with $k=\lceil\log_d\max(B_1,B_2)\rceil\ge1$ yields $\mathrm{QCcc}$ phase
-              equivalence of the port-encoded families on the same port ring with environments on
-              $D_N$ and port dimension $d$~\cite{Piroli2021LOCC}.
+        \item If $(\rho_N)_N$ and $(\sigma_N)_N$ are bounded phase equivalent on the ring,
+              then there exists $k\ge1$ independent of $N$ such that the port-encoded families on
+              the port ring with $2k+1$ wires per site, environments restricted to $D_N$, and
+              port dimension $d$ are $\mathrm{QCcc}$ phase equivalent~\cite{Piroli2021LOCC}.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
@@ -993,8 +992,9 @@ $N$ in asymptotic phase equivalence.
               yields states $\sigma_N$ prepared from $\rho_N=\ketbra{0\cdots0}{0\cdots0}$ by
               asymptotic $\mathrm{QCcc}$ conversion ($k=1$, depth $0$, error $0$) with unit-norm
               observables $A_N\in\mathcal{A}_{C(\{0\})}$,
-              $B_N\in\mathcal{A}_{C(\{\lfloor N/2\rfloor\})}$ separated by distance
-              $\lfloor N/2\rfloor-1\to\infty$ whose connected correlation equals $\frac{1}{4}$ for
+              $B_N\in\mathcal{A}_{C(\{\lfloor N/2\rfloor\})}$ at distance greater than
+              $\lfloor N/2\rfloor-1$, which tends to infinity, whose connected
+              correlation equals $\frac{1}{4}$ for
               all $N\ge2$, so it does not tend to $0$, and no non-adaptive asymptotic conversion
               exists from $\rho$ to $\sigma$ on the port ring~\cite{Piroli2021LOCC}.
     \end{enumerate}
@@ -1036,7 +1036,7 @@ $N$ in asymptotic phase equivalence.
               $\rho_M$.
         \item For every $M\ge3$, the resulting $1$-block depth-$2$ pure-state $\mathrm{QCcc}$
               output has unit-norm single-site projectors $A,B$ at ring sites $0$ and
-              $2\lfloor M/2\rfloor$ separated by distance $2\lfloor M/2\rfloor-1\to\infty$ with
+              $2\lfloor M/2\rfloor$, at distance greater than $2\lfloor M/2\rfloor-1$, with
               connected correlation
               \begin{align}
                   \tr(\sigma_M AB)-\tr(\sigma_M A)\tr(\sigma_M B) & =\frac{1}{4}.
@@ -1235,8 +1235,9 @@ $N$ in asymptotic phase equivalence.
               instrument, onsite channels at unmeasured sites commute to the leaves, and each
               local space of cardinality in $[1,B]$ embeds isometrically into $\Fin{B}$ with an
               explicit trace-preserving left-inverse decoding family.
-        \item Every square Kraus family on $\Fin{B}$ and every rectangular leaf Kraus family
-              $\Fin{B}\to\alpha$ admits an exact fixed-ancilla Stinespring unitary on $\Fin{B}$
+        \item Every trace-preserving square Kraus family on $\Fin{B}$ and every
+              trace-preserving rectangular leaf Kraus family $\Fin{B}\to\alpha$ admits
+              an exact fixed-ancilla Stinespring unitary on $\Fin{B}$
               paired with a finite ancilla. The $B$-dimensional maximally entangled
               preparation unitary, Bell-basis measurement unitary, and Pauli frame unitaries obey
               the exact teleportation contraction identity.
@@ -1301,13 +1302,13 @@ $N$ in asymptotic phase equivalence.
               $(K+1)$-block $\mathrm{QCcc}$ protocol of per-block depth at most $2mT$ on the port
               ring with environments on $D_N$ and port dimension bound $d$. The block
               count $K+1$ is independent of $N$.
-        \item For $d\ge2$ and families of states on $N$ physical $d$-level qudits, every
-              fixed-order bounded adaptive asymptotic conversion with uniform bound $B$ lifts to
-              asymptotic $\mathrm{QCcc}$ conversion on the port ring with $2\lceil\log_d B\rceil+1$
-              wires per site, environments on $D_N$, and port dimension $d$; mutual fixed-order
-              bounded adaptive phase equivalence with directional bounds $B_1,B_2$ lifts to
-              $\mathrm{QCcc}$ phase equivalence on the common port ring with
-              $2\lceil\log_d\max(B_1,B_2)\rceil+1$ wires per site~\cite{Piroli2021LOCC}.
+        \item Let $d\ge2$ and consider families of states on $N$ physical $d$-level qudits. For every
+              fixed-order bounded adaptive asymptotic conversion there is $m\ge1$, independent of
+              $N$, such that it lifts to an asymptotic $\mathrm{QCcc}$ conversion on the port ring
+              with $2m+1$ wires per site, environments on $D_N$, and port dimension $d$. For
+              every fixed-order bounded adaptive phase equivalence there is one such $m$ for which
+              it lifts to a $\mathrm{QCcc}$ phase equivalence on the port ring with $2m+1$ wires per
+              site~\cite{Piroli2021LOCC}.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
@@ -1332,8 +1333,11 @@ $N$ in asymptotic phase equivalence.
     Lemma~\ref{lem:qccc_normal_form_and_teleport}(2), and prepend the depth-$2mT_1$ unitary dilation
     of its circuit to the block of~(1) by Lemma~\ref{lem:qccc_normal_form_and_teleport}(1). For~(3),
     compose the $K$ blocks and one more for the final circuit; the input is decoded at depth $0$
-    inside the first block and the output is coded in the last. For~(4), take
-    $m=\lceil\log_d B\rceil$, or $m=\lceil\log_d\max(B_1,B_2)\rceil$ for both directions. The code of
+    inside the first block and the output is coded in the last. For~(4), let
+    $B$ be the dimension bound of the conversion and take $m=\lceil\log_d B\rceil$; for a phase
+    equivalence with the bounds $B_1$ and $B_2$ in the two directions, take
+    $m=\lceil\log_d\max(B_1,B_2)\rceil$. Since the local dimension $d\ge2$ is at most these bounds,
+    $m\ge1$. The code of
     the sites is an isometry, so it keeps the trace-norm error, and the depth is multiplied by the
     constant $2m$.
 \end{proof}
@@ -1369,11 +1373,16 @@ $N$ in asymptotic phase equivalence.
               $s_0$, and single-site qubit isometries $V_s\colon\C^2\to\C^{Y_s}$ on $s\in\tau$, the
               \emph{chain input vector} puts $v_b$ at $s_0$, $V_s\psi_s$ on $s\in\tau$, and the
               background elsewhere. The channel $\Phi$ \emph{realizes the adaptive $Z/X$ measurement
-              chain} along $\gamma$ to site $o$ if, for each basis choice $b\in\{0,1\}$ at $s_0$
-              and every sequence of computational-basis ($b=0$) or Hadamard-basis ($b=1$) states
-              along $\tau$ whose basis at each subsequent site is selected by the preceding bit,
-              $\Phi$ outputs the final bit at $o$ (and similarly distinguishes $Z$- and $X$-basis
-              inputs along $\tau$ conditioned on preceding outcomes).
+              chain} along $\gamma$ to site $o$ if the following hold for both bits $b$; the
+              chain input vector has $v_0$ at $s_0$ and $\psi_s=\ket0$ on $\tau$ where nothing
+              else is said.
+              (a)~$\Phi$ outputs $z_o(b)$ at $o$ on the input with $\psi_s=\ket b$ at the last
+              site $s$ of $\tau$, or with $v_b$ at $s_0$ if $\tau$ is empty.
+              (b)~For each $s\in\tau$, $\Phi$ outputs $z_s(b)$ at $s$ on the input with
+              $\psi_s=\ket b$.
+              (c)~For each $s\in\tau$, $\Phi$ outputs $z_s(b)$ at $s$ on the input with
+              $\psi_s=H_2\ket b$ and with the site preceding $s$ in the state $v_1$ if it is
+              $s_0$, and $\psi=\ket1$ if it lies in $\tau$.
         \item Given embeddings $\iota_C\colon\Fin{C}\hookrightarrow\Fin{N}$ (control qubits) and
               $\iota_D\colon\Fin{m}\hookrightarrow\Fin{N}$ (data qubits), an output site
               $o\in\Fin{N}$, and an encoding $\varepsilon\colon S_m\hookrightarrow\{0,1\}^C$, the
@@ -1536,7 +1545,7 @@ $N$ in asymptotic phase equivalence.
     follows by induction on $m$.
 \end{proof}
 
-\begin{theorem}[Sharp adaptive measurement-order separation from depth-zero $\mathrm{QCcc}$]
+\begin{theorem}[Adaptive measurement-order separation from depth-zero $\mathrm{QCcc}$]
     \label{thm:qccc_adaptive_order_separation}
     \lean{QuantumCircuit.ctrlMap_isBoundedSequentialControl,
         QuantumCircuit.ctrlMap_isBoundedQCccBlock,

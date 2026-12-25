@@ -15,6 +15,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import QICLean.Entropy.Surprisal.MarginalTails
 import QICLean.ManyBody.Sites.SupportedDecomposition
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Stationarity of a filter under unitary conjugation
@@ -34,7 +35,8 @@ Hermitian, and `L` commutes with `ρ`. No commutation between distinct filters i
 * `Entropy.re_inner_commutator_eq_zero_of_isLocalExtr`: the first-order condition.
 * `Entropy.isHermitian_of_re_trace_mul_skew_eq_zero`,
   `Entropy.commute_of_isHermitian_inv_mul_mul`: the matrix consequences.
-* `Entropy.inner_liftProd_conj`: the descending trace argument for a chain of filters.
+* `Entropy.inner_liftProd_conj`: the descending trace argument for a chain of filters, on sites
+  with arbitrary finite basis types.
 * `Entropy.commute_regionState_of_unitary_extr`: stationarity of one filter, with the
   maximum and minimum cases `commute_regionState_of_unitary_max` and
   `commute_regionState_of_unitary_min`.
@@ -249,43 +251,44 @@ open scoped InnerProductSpace ComplexOrder ComplexConjugate Matrix.Norms.L2Opera
 
 namespace Entropy
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {n : V → ℕ}
+variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
+  [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
 
 /-- A filter on a region: a region together with a matrix on its configurations. -/
-abbrev RegionFilter (n : V → ℕ) := Σ D : Finset V, Matrix
-    (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ
+abbrev RegionFilter (X : V → Type*) := Σ D : Finset V, Matrix
+    (ManyBody.RegionConfig X D) (ManyBody.RegionConfig X D) ℂ
 
 /-- The product of the lifts of a list of filters, the head applied last. -/
-noncomputable def liftProd (l : List (RegionFilter n)) : Matrix (∀ v, Fin (n v))
-    (∀ v, Fin (n v)) ℂ :=
+noncomputable def liftProd (l : List (RegionFilter X)) : Matrix (∀ v, X v)
+    (∀ v, X v) ℂ :=
   (l.map fun p ↦ ManyBody.place p.1 p.2).prod
 
 /-- The product of the lifts of the inverses, in reverse order. -/
-noncomputable def liftProdInv (l : List (RegionFilter n)) :
-    Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ :=
+noncomputable def liftProdInv (l : List (RegionFilter X)) :
+    Matrix (∀ v, X v) (∀ v, X v) ℂ :=
   (l.reverse.map fun p ↦ ManyBody.place p.1 p.2⁻¹).prod
 
-@[simp] theorem liftProd_nil : liftProd ([] : List (RegionFilter n)) = 1 := rfl
+@[simp] theorem liftProd_nil : liftProd ([] : List (RegionFilter X)) = 1 := rfl
 
-@[simp] theorem liftProdInv_nil : liftProdInv ([] : List (RegionFilter n)) = 1 := rfl
+@[simp] theorem liftProdInv_nil : liftProdInv ([] : List (RegionFilter X)) = 1 := rfl
 
-theorem liftProd_cons (p : RegionFilter n) (l : List (RegionFilter n)) :
+theorem liftProd_cons (p : RegionFilter X) (l : List (RegionFilter X)) :
     liftProd (p :: l) = ManyBody.place p.1 p.2 * liftProd l := by
   simp [liftProd]
 
-theorem liftProdInv_cons (p : RegionFilter n) (l : List (RegionFilter n)) :
+theorem liftProdInv_cons (p : RegionFilter X) (l : List (RegionFilter X)) :
     liftProdInv (p :: l) = liftProdInv l * ManyBody.place p.1 p.2⁻¹ := by
   simp [liftProdInv]
 
 /-- A descending chain for a vector `φ`: every filter is invertible, commutes with the
 regional state of `φ` on its region, and the later filters live on smaller regions. -/
-def IsDescendingChain (φ : EuclideanSpace ℂ (∀ v, Fin (n v))) : List (RegionFilter n) → Prop
+def IsDescendingChain (φ : EuclideanSpace ℂ (∀ v, X v)) : List (RegionFilter X) → Prop
   | [] => True
   | p :: l => IsUnit p.2.det ∧ p.2 * ManyBody.regionState φ p.1 = ManyBody.regionState φ p.1 * p.2 ∧
       (∀ q ∈ l, q.1 ⊆ p.1) ∧ IsDescendingChain φ l
 
-theorem liftProdInv_mul_liftProd {φ : EuclideanSpace ℂ (∀ v, Fin (n v))} :
-    ∀ {l : List (RegionFilter n)}, IsDescendingChain φ l → liftProdInv l * liftProd l = 1
+theorem liftProdInv_mul_liftProd {φ : EuclideanSpace ℂ (∀ v, X v)} :
+    ∀ {l : List (RegionFilter X)}, IsDescendingChain φ l → liftProdInv l * liftProd l = 1
   | [], _ => by simp
   | p :: l, ⟨hu, _, _, hl⟩ => by
     rw
@@ -293,16 +296,16 @@ theorem liftProdInv_mul_liftProd {φ : EuclideanSpace ℂ (∀ v, Fin (n v))} :
         (ManyBody.place p.1 _),
       ManyBody.place_inv_mul_place hu, Matrix.one_mul, liftProdInv_mul_liftProd hl]
 
-theorem isSupportedOn_liftProd (σ₀ : (∀ v, Fin (n v))) {D : Finset V} :
-    ∀ {l : List (RegionFilter n)}, (∀ q ∈ l, q.1 ⊆ D) → ManyBody.IsSupportedOn (liftProd l) D
+theorem isSupportedOn_liftProd (σ₀ : (∀ v, X v)) {D : Finset V} :
+    ∀ {l : List (RegionFilter X)}, (∀ q ∈ l, q.1 ⊆ D) → ManyBody.IsSupportedOn (liftProd l) D
   | [], _ => by rw [liftProd_nil]; exact one_mem (ManyBody.supportedOperators _ D)
   | p :: l, h => by
     rw [liftProd_cons]
     exact ((ManyBody.place_mem_supportedOperators p.2).mono (h p (by simp))).mul
       (isSupportedOn_liftProd σ₀ fun q hq ↦ h q (by simp [hq]))
 
-theorem isSupportedOn_liftProdInv (σ₀ : (∀ v, Fin (n v))) {D : Finset V} :
-    ∀ {l : List (RegionFilter n)}, (∀ q ∈ l, q.1 ⊆ D) → ManyBody.IsSupportedOn (liftProdInv l) D
+theorem isSupportedOn_liftProdInv (σ₀ : (∀ v, X v)) {D : Finset V} :
+    ∀ {l : List (RegionFilter X)}, (∀ q ∈ l, q.1 ⊆ D) → ManyBody.IsSupportedOn (liftProdInv l) D
   | [], _ => by rw [liftProdInv_nil]; exact one_mem (ManyBody.supportedOperators _ D)
   | p :: l, h => by
     rw [liftProdInv_cons]
@@ -312,9 +315,9 @@ theorem isSupportedOn_liftProdInv (σ₀ : (∀ v, Fin (n v))) {D : Finset V} :
 /-- **Descending trace argument.** Conjugating an observable supported on every region of a
 descending chain by the chain's product does not change its expectation.
 Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 366–372. -/
-theorem inner_liftProd_conj {φ : EuclideanSpace ℂ (∀ v, Fin (n v))} (σ₀ : (∀ v, Fin (n v)))
-    {Y : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ} :
-    ∀ {l : List (RegionFilter n)}, IsDescendingChain φ l → (∀ p ∈ l, ManyBody.IsSupportedOn Y p.1) →
+theorem inner_liftProd_conj {φ : EuclideanSpace ℂ (∀ v, X v)} (σ₀ : (∀ v, X v))
+    {Y : Matrix (∀ v, X v) (∀ v, X v) ℂ} :
+    ∀ {l : List (RegionFilter X)}, IsDescendingChain φ l → (∀ p ∈ l, ManyBody.IsSupportedOn Y p.1) →
       ⟪φ, toEuclideanLin (liftProd l * Y * liftProdInv l) φ⟫_ℂ = ⟪φ, toEuclideanLin Y φ⟫_ℂ
   | [], _, _ => by simp
   | p :: l, ⟨hu, hc, hsub, hl⟩, hY => by
@@ -336,17 +339,17 @@ Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 356–381,
 `eq:initial-filter-commutation`; PEPS manuscript, `03-patches.tex`, lines 136–168,
 `eq:patch-stationarity-commutation`. -/
 theorem commute_regionState_of_unitary_extr {D : Finset V}
-    {K : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ} (hK : K.PosDef)
-    {outer : List (RegionFilter n)} (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
-    (w : EuclideanSpace ℂ (∀ v, Fin (n v))) (σ₀ : (∀ v, Fin (n v)))
+    {K : Matrix (ManyBody.RegionConfig X D)
+        (ManyBody.RegionConfig X D) ℂ} (hK : K.PosDef)
+    {outer : List (RegionFilter X)} (C : Matrix (∀ v, X v) (∀ v, X v) ℂ)
+    (w : EuclideanSpace ℂ (∀ v, X v)) (σ₀ : (∀ v, X v))
     (hext :
-        (∀ U : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ, Uᴴ * U = 1 →
+        (∀ U : Matrix (ManyBody.RegionConfig X D)
+        (ManyBody.RegionConfig X D) ℂ, Uᴴ * U = 1 →
       ‖toEuclideanLin (liftProd outer * ManyBody.place D (U * K * Uᴴ) * C) w‖ ≤
         ‖toEuclideanLin (liftProd outer * ManyBody.place D K * C) w‖) ∨
-      (∀ U : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-          (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ, Uᴴ * U = 1 →
+      (∀ U : Matrix (ManyBody.RegionConfig X D)
+          (ManyBody.RegionConfig X D) ℂ, Uᴴ * U = 1 →
         ‖toEuclideanLin (liftProd outer * ManyBody.place D K * C) w‖ ≤
           ‖toEuclideanLin (liftProd outer * ManyBody.place D (U * K * Uᴴ) * C) w‖))
     (hchain : IsDescendingChain (toEuclideanLin (liftProd outer * ManyBody.place D K * C) w) outer)
@@ -357,12 +360,12 @@ theorem commute_regionState_of_unitary_extr {D : Finset V}
   set ψ := toEuclideanLin (A * ManyBody.place D K * C) w
   set ρ := ManyBody.regionState ψ D
   have hKu : IsUnit K.det := (Matrix.isUnit_iff_isUnit_det K).mp hK.isUnit
-  set Φ := (LinearMap.mulRight ℂ C) ∘ₗ (ManyBody.placeHom (X := fun v ↦ Fin (n v)) D).toLinearMap
+  set Φ := (LinearMap.mulRight ℂ C) ∘ₗ (ManyBody.placeHom (X := X) D).toLinearMap
   have hΦ : ∀ M, A * Φ M = A * ManyBody.place D M * C := fun M ↦ by
     simp [Φ, Matrix.mul_assoc]
   -- the stationarity condition against every skew-Hermitian generator
-  have hstat : ∀ b : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ, bᴴ = -b →
+  have hstat : ∀ b : Matrix (ManyBody.RegionConfig X D)
+      (ManyBody.RegionConfig X D) ℂ, bᴴ = -b →
       ((K⁻¹ * ρ * K * b).trace).re = 0 := by
     intro b hb
     have hloc : IsLocalExtr (fun t : ℝ ↦ ‖toEuclideanLin (A * Φ (NormedSpace.exp ((t : ℂ) • b) *
@@ -415,12 +418,12 @@ theorem commute_regionState_of_unitary_extr {D : Finset V}
 Area-law manuscript, proof of Lemma 3.2, `02-initial.tex`, lines 356–381,
 `eq:initial-filter-commutation`. -/
 theorem commute_regionState_of_unitary_max {D : Finset V}
-    {K : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ} (hK : K.PosDef)
-    {outer : List (RegionFilter n)} (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
-    (w : EuclideanSpace ℂ (∀ v, Fin (n v))) (σ₀ : (∀ v, Fin (n v)))
-    (hmax : ∀ U : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ, Uᴴ * U = 1 →
+    {K : Matrix (ManyBody.RegionConfig X D)
+        (ManyBody.RegionConfig X D) ℂ} (hK : K.PosDef)
+    {outer : List (RegionFilter X)} (C : Matrix (∀ v, X v) (∀ v, X v) ℂ)
+    (w : EuclideanSpace ℂ (∀ v, X v)) (σ₀ : (∀ v, X v))
+    (hmax : ∀ U : Matrix (ManyBody.RegionConfig X D)
+        (ManyBody.RegionConfig X D) ℂ, Uᴴ * U = 1 →
       ‖toEuclideanLin (liftProd outer * ManyBody.place D (U * K * Uᴴ) * C) w‖ ≤
         ‖toEuclideanLin (liftProd outer * ManyBody.place D K * C) w‖)
     (hchain : IsDescendingChain (toEuclideanLin (liftProd outer * ManyBody.place D K * C) w) outer)
@@ -433,12 +436,12 @@ theorem commute_regionState_of_unitary_max {D : Finset V}
 `commute_regionState_of_unitary_extr`.
 PEPS manuscript, `03-patches.tex`, lines 136–168, `eq:patch-stationarity-commutation`. -/
 theorem commute_regionState_of_unitary_min {D : Finset V}
-    {K : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ} (hK : K.PosDef)
-    {outer : List (RegionFilter n)} (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
-    (w : EuclideanSpace ℂ (∀ v, Fin (n v))) (σ₀ : (∀ v, Fin (n v)))
-    (hmin : ∀ U : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ, Uᴴ * U = 1 →
+    {K : Matrix (ManyBody.RegionConfig X D)
+        (ManyBody.RegionConfig X D) ℂ} (hK : K.PosDef)
+    {outer : List (RegionFilter X)} (C : Matrix (∀ v, X v) (∀ v, X v) ℂ)
+    (w : EuclideanSpace ℂ (∀ v, X v)) (σ₀ : (∀ v, X v))
+    (hmin : ∀ U : Matrix (ManyBody.RegionConfig X D)
+        (ManyBody.RegionConfig X D) ℂ, Uᴴ * U = 1 →
       ‖toEuclideanLin (liftProd outer * ManyBody.place D K * C) w‖ ≤
         ‖toEuclideanLin (liftProd outer * ManyBody.place D (U * K * Uᴴ) * C) w‖)
     (hchain : IsDescendingChain (toEuclideanLin (liftProd outer * ManyBody.place D K * C) w) outer)
@@ -446,6 +449,8 @@ theorem commute_regionState_of_unitary_min {D : Finset V}
     K * ManyBody.regionState (toEuclideanLin (liftProd outer * ManyBody.place D K * C) w) D =
       ManyBody.regionState (toEuclideanLin (liftProd outer * ManyBody.place D K * C) w) D * K :=
   commute_regionState_of_unitary_extr hK C w σ₀ (Or.inr hmin) hchain hsub
+
+variable {n : V → ℕ}
 
 open scoped Kronecker in
 /-- An operator supported inside `B` commutes with every operator that acts, in the cut

@@ -20,9 +20,9 @@ import Mathlib.Algebra.Order.Field.GeomSum
 In the setting of graph-distance propagation, assume moreover that the graph
 has polynomial sphere growth: at most `K_g (d + 1)^k` sites lie at distance
 exactly `d` from any site. Then the Heisenberg evolution of an operator `A`
-acting on a support `X i` is approximated by its normalized partial-trace
-expectation onto the graph ball `N_l(a i)`:
-`‖τ_t(A) - E_{N_l(a i)}(τ_t(A))‖ ≤ ‖A‖ min(2, C e^{v|t| - c l})`,
+acting on a support `X i` with anchor `a ∈ X i` is approximated by its normalized
+partial-trace expectation onto the graph ball `N_l(a)`:
+`‖τ_t(A) - E_{N_l(a)}(τ_t(A))‖ ≤ ‖A‖ min(2, C e^{v|t| - c l})`,
 with `C, v, c` depending only on the support diameter, support size, per-site
 budget and growth constants. Sites in other connected components contribute
 nothing.
@@ -273,7 +273,7 @@ Lemma 4.1, `eq:quasilocal-lr-ce` (`03-quasilocal.tex`, lines 65–68 and
 117–128), for a general finite graph with sphere growth `K_g (d+1)^k`. -/
 theorem norm_heisenberg_sub_regionExpectation_graphBall_le
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T) (a : κ → V) (ha : ∀ k, a k ∈ T k)
+    (G : SimpleGraph V) (Φ : Interaction X T)
     (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
     (vR : ℕ) (hCard : ∀ k, (T k).card ≤ vR)
@@ -282,10 +282,10 @@ theorem norm_heisenberg_sub_regionExpectation_graphBall_le
     (Kg : ℝ) (kg : ℕ)
     (hGrowth : ∀ x (d : ℕ),
       ((Finset.univ.filter fun y => G.edist x y = d).card : ℝ) ≤ Kg * ((d : ℝ) + 1) ^ kg)
-    (i : κ) {A : Matrix (Config X) (Config X) ℂ}
+    {i : κ} {a : V} (ha : a ∈ T i) {A : Matrix (Config X) (Config X) ℂ}
     (hA : A ∈ supportedOperators X (T i)) (l : ℕ) (t : ℝ) :
     ‖heisenbergEvolution Φ.hamiltonian t A -
-        regionExpectation (graphBall G (a i) l) (heisenbergEvolution Φ.hamiltonian t A)‖ ≤
+        regionExpectation (graphBall G a l) (heisenbergEvolution Φ.hamiltonian t A)‖ ≤
       ‖A‖ * min 2
         (2 * Real.exp R * Kg * (2 ^ kg * kg ! * Real.exp (1 / 2) /
             (1 - Real.exp (-(1 / 2)))) *
@@ -293,7 +293,7 @@ theorem norm_heisenberg_sub_regionExpectation_graphBall_le
   classical
   set H := Φ.hamiltonian
   set τA := heisenbergEvolution H t A
-  set Kb := graphBall G (a i) l
+  set Kb := graphBall G a l
   have hτnorm : ‖τA‖ = ‖A‖ := by
     have hI : Complex.I ∈ skewAdjoint ℂ := by
       change star Complex.I = -Complex.I
@@ -316,27 +316,26 @@ theorem norm_heisenberg_sub_regionExpectation_graphBall_le
       _ = ‖A‖ * 2 := by rw [hτnorm]; ring
   -- The exponential bound.
   set v : ℝ := 2 * vR * b₀ * Real.exp (2 * R)
-  set D : V → ℕ := fun y => (G.edist (a i) y).toNat
+  set D : V → ℕ := fun y => (G.edist a y).toNat
   let ε : V → ℝ := fun y =>
-    if G.edist (a i) y = ⊤ then 0 else
+    if G.edist a y = ⊤ then 0 else
       2 * Real.exp R * ‖A‖ * Real.exp (v * |t| - D y)
   have hε : ∀ y ∉ Kb, ∀ U ∈ supportedOperators X ({y} : Finset V),
       U ∈ unitary (Matrix (Config X) (Config X) ℂ) → ‖τA * U - U * τA‖ ≤ ε y := by
     intro y _ U hU hUu
-    by_cases hy : G.edist (a i) y = ⊤
+    by_cases hy : G.edist a y = ⊤
     · simp only [ε, hy, ite_true]
-      rw [heisenberg_commutator_eq_zero_of_edist_eq_top G Φ a ha R hDiam i hA y hU
+      rw [heisenberg_commutator_eq_zero_of_edist_eq_top G Φ R hDiam ha hA y hU
         hy t, norm_zero]
     · simp only [ε, hy, ite_false]
       have hUn : ‖U‖ ≤ 1 := CStarRing.norm_le_one_of_mem_unitary hUu
-      have hn : ((D y : ℕ) : ℕ∞) ≤ G.edist (a i) y := by
+      have hn : ((D y : ℕ) : ℕ∞) ≤ G.edist a y := by
         simp only [D]
         rw [ENat.natCast_toNat hy]
-      have hLR := norm_heisenberg_commutator_le_graphDistance G Φ a ha hHerm R
-        hDiam vR hCard b₀ hBudget i hA y hU 1 zero_le_one (D y) hn t
+      have hLR := norm_heisenberg_commutator_le_graphDistance G Φ hHerm R
+        hDiam vR hCard b₀ hBudget ha hA y hU 1 zero_le_one (D y) hn t
       simp only [one_mul, mul_one] at hLR
       refine hLR.trans ?_
-      have : 0 ≤ 2 * Real.exp R * ‖A‖ * Real.exp (v * |t| - D y) := by positivity
       calc
         2 * Real.exp R * ‖A‖ * ‖U‖ *
             Real.exp (2 * vR * b₀ * Real.exp (2 * R) * |t| - D y) ≤
@@ -345,12 +344,12 @@ theorem norm_heisenberg_sub_regionExpectation_graphBall_le
         _ = _ := by ring
   have hLoc := norm_sub_regionExpectation_le Kb τA ε hε
   -- Sum the tail by distance shells.
-  set S := Kbᶜ.filter fun y => G.edist (a i) y ≠ ⊤
+  set S := Kbᶜ.filter fun y => G.edist a y ≠ ⊤
   have hεsum : ∑ y ∈ Kbᶜ, ε y =
       2 * Real.exp R * ‖A‖ * Real.exp (v * |t|) * ∑ y ∈ S, Real.exp (-(D y : ℝ)) := by
     rw [Finset.sum_filter, Finset.mul_sum]
     refine Finset.sum_congr rfl fun y _ => ?_
-    by_cases hy : G.edist (a i) y = ⊤
+    by_cases hy : G.edist a y = ⊤
     · simp [ε, hy]
     · simp only [ε, hy, ite_false, ne_eq, not_false_eq_true, ite_true]
       rw [sub_eq_add_neg, Real.exp_add]
@@ -359,7 +358,7 @@ theorem norm_heisenberg_sub_regionExpectation_graphBall_le
       Kg * (2 ^ kg * kg ! * Real.exp (1 / 2) / (1 - Real.exp (-(1 / 2)))) *
         Real.exp (-(l : ℝ) / 2) := by
     simpa only [S, D, Kb] using
-      sum_exp_neg_edist_compl_graphBall_le G (a i) Kg kg (hGrowth (a i)) l
+      sum_exp_neg_edist_compl_graphBall_le G a Kg kg (hGrowth a) l
   have hExp : ‖τA - regionExpectation Kb τA‖ ≤
       ‖A‖ * (2 * Real.exp R * Kg * (2 ^ kg * kg ! * Real.exp (1 / 2) /
           (1 - Real.exp (-(1 / 2)))) * Real.exp (v * |t| - l / 2)) := by

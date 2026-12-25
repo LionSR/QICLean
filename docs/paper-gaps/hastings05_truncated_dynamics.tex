@@ -96,36 +96,11 @@ of its ground eigenspace and $\Psi_a$ for a normalized ground eigenvector.
 The source states eq.~(facld), $|P_{high}M_i\Psi_a\rangle|\le
 J\,O(e^{-l_{proj}/l_{fac}})$, only to order of magnitude. Its metric and local
 range hypotheses at lines 169--190 do not imply polynomial growth of spheres
-or of the omitted shell. Two estimates give this form.
-
-\emph{A bound by the shell count.} At projection radius $l$, let $M_l$ be the
-Gaussian-filtered approximation of $W$ with $q=c_1l\Delta E$, evolved under
-the terms of a family $s_l$ supported inside $K_l\supseteq S$. Assume that
-the number $N_l$ of omitted terms meeting $K_l$ is at most $K_g(l+1)^k$, for
-fixed $K_g\ge0$ and $k\in\mathbb N$; this is a hypothesis absent from the
-source. For every ground vector $\psi$ of $H$,
-with $\mu>0$, $0<c_1v<\mu$ and $m=l-3R$, it gives
-\begin{align}
-  |P_{high}M_l\psi\rangle|\le\|W\|\,(3+C'J)\,e^{-l/l_{fac}}\,\|\psi\|,
-  \qquad
-  l_{fac}=\frac{2}{\min(c_1\Delta E,\ \mu-c_1v)},
-  \label{eq:hastings05_truncated_dynamics_facld_decay}
-\end{align}
-with $C'$ independent of $l$, using $(x+1)^kx\le(k+1)!\,e^{a}a^{-(k+1)}e^{ax}$
-for $a=1/l_{fac}$ to absorb the polynomial factor. A subexponential bound
-$N_l\le C_\varepsilon e^{\varepsilon l}$ would suffice with $l_{fac}$
-adjusted.\footnote{Declaration:
-\leanid{ManyBody.exists_norm_sub_starProjection_truncated_apply_le_exp} in
-\doclink{QICLean/ManyBody/Hamiltonian/GaussianFilterMetric}.} The bound also assumes $J\ge0$,
-which holds for the source's $J$, a bound on norms: if there is any term,
-$0\le\|h_k\|\le J$ implies it. The explicit assumption only adds a convention
-for the empty family of terms, where the termwise norm bound is vacuous.
-
-\emph{The source's metric truncation.} No growth hypothesis is needed for the
-source's $M_i$ on a finite metric space. The proof retains the
-distance of each omitted term in the Lieb--Robinson estimate. The graph
-joining sites at distance at most $R$ has degree at most $S$, even when physical
-metric balls have no useful cardinality bound. Choosing
+or of the omitted shell, so counting the omitted terms does not give this
+form. The proof in \path{QICLean/ManyBody/Hamiltonian/GaussianFilterMetric.lean}
+retains the distance of each omitted term in the Lieb--Robinson estimate. The
+graph joining sites at distance at most $R$ has degree at most $S$, even when
+physical metric balls have no useful cardinality bound. Choosing
 $\mu=\log(S+1)+1$ makes the weighted omitted tail summable. With
 $v=4S^2Je^{4\mu}$, $c_1=1/(4R(v+1))$ and
 $\gamma=1/(2R)-vc_1>0$, the proved estimate has rate
@@ -136,9 +111,8 @@ proves support, norm and Hermiticity for the actual $M_i$. The ground-space
 and unique-ground-vector bounds and the estimate on $\|\sum_iM_i-H\|$ are
 also proved.\footnote{Declarations:
 \leanid{ManyBody.exists_metric_truncated_filter_localization},
-\leanid{ManyBody.exists_metric_truncated_filter_sum_bound},
-\leanid{ManyBody.exists_metric_truncated_groundVector_projection} and
-\leanid{ManyBody.exists_metric_truncated_groundVector_overlap} in
+\leanid{ManyBody.exists_metric_truncated_filter_sum_bound} and
+\leanid{ManyBody.exists_metric_truncated_groundVector_projection} in
 \doclink{QICLean/ManyBody/Hamiltonian/GaussianFilterMetric}.}
 The zero-range case is exact and requires no division by $R$.
 Explicit constants and the metric-to-graph comparison are recorded in
@@ -151,8 +125,7 @@ minimum of $(c_1\Delta E)^{-1}$ and $\xi_C$. This reverses the elementary
 rule for adding two decays: the sum is controlled by the slower decay,
 hence by the larger length, or equivalently the smaller rate. The source's
 following sentence, that $l_{fac}=(c_1\Delta E)^{-1}$ for small gap, agrees
-with the larger-length reading. The explicit rate above and in
-\eqref{eq:hastings05_truncated_dynamics_facld_decay} uses the minimum of
+with the larger-length reading. The explicit rate above uses the minimum of
 rates, with an additional factor two to absorb the time factor. This is a
 local correction of the printed length comparison; the exponential order
 asserted by eq.~(facld) is proved.

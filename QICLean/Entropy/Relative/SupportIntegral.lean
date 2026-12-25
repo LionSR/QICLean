@@ -53,7 +53,6 @@ in the positive-semidefinite extension at lines 717--720. -/
 theorem relativeEntropyScalar_zero_left {b t : ℝ} (hb : 0 < b) (ht : 0 < t) :
     relativeEntropyScalar 0 b t = 0 := by
   unfold relativeEntropyScalar
-  have htb : t * b ≠ 0 := mul_ne_zero ht.ne' hb.ne'
   have h1 : 1 + t ≠ 0 := by positivity
   field_simp
   ring

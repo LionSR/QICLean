@@ -116,7 +116,7 @@ theorem Interaction.exists_productForm_traceNorm_gibbsState_sub_le [Nonempty V]
           (2 ^ #{k | ∃ j ∈ T k, connectingDist T {i} {j} < L} + 1) *
             (Fintype.card (X i) * Fintype.card (X i)) := by
   classical
-  set near : V → V → Prop := fun i j ↦ connectingDist T {i} {j} < L with hnear_def
+  set near : V → V → Prop := fun i j ↦ connectingDist T {i} {j} < L
   have hnear : ∀ i, near i i := fun i ↦ by
     change connectingDist T {i} {i} < L
     rw [connectingDist_eq_zero (by simp)]

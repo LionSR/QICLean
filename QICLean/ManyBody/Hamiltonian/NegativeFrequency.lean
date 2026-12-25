@@ -10,6 +10,7 @@ public import QICLean.Analysis.Calculus.CauchyTransform
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.ManyBody.Hamiltonian.GaussianFilter
 import QICLean.Spectral.Filter.PositiveReplacement
 import Aesop.Main
@@ -662,8 +663,7 @@ local notation "L" => Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)
 private theorem inner_adjoint_matrix (A : Matrix n n ℂ)
     (x y : EuclideanSpace ℂ n) :
     ⟪x, L Aᴴ y⟫_ℂ = star ⟪y, L A x⟫_ℂ := by
-  rw [← Matrix.star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint,
-    ContinuousLinearMap.adjoint_inner_right]
+  rw [← Matrix.inner_toEuclideanCLM_left]
   exact (inner_conj_symm (L A x) y).symm
 
 private theorem star_inner_matrix (A : Matrix n n ℂ)
@@ -808,14 +808,12 @@ theorem exists_gaussianNegativeFrequency_ground_commutator_limit
         (nhdsWithin 0 (Set.Ioi 0)) (𝓝 z) ∧
       ‖⟪ψ, L (A * B) ψ⟫_ℂ - z‖ ≤
         2 * Real.exp (-q / 2) * ‖A‖ * ‖B‖ * ‖ψ‖ ^ 2 := by
-  have hψ : ψ ∈ groundSpace H E₀ := hline ▸ Submodule.mem_span_singleton_self ψ
   obtain ⟨ξ, η, hξ, hη, hsmall, herror⟩ :=
     exists_gaussianNegativeFrequency_ground_limits hq hΔ hH hgap hline A hcenter
   let z := ⟪η, L B ψ⟫_ℂ - ⟪L Bᴴ ψ, ξ⟫_ℂ
   have hmove (M : Matrix n n ℂ) (x y : EuclideanSpace ℂ n) :
       ⟪L Mᴴ x, y⟫_ℂ = ⟪x, L M y⟫_ℂ := by
-    rw [← Matrix.star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint,
-      ContinuousLinearMap.adjoint_inner_left]
+    rw [Matrix.inner_toEuclideanCLM_left, conjTranspose_conjTranspose]
   refine ⟨z, ?_, ?_⟩
   · have h := (hη.inner (𝕜 := ℂ) (tendsto_const_nhds (x := L B ψ))).sub
       ((tendsto_const_nhds (x := L Bᴴ ψ)).inner (𝕜 := ℂ) hξ)

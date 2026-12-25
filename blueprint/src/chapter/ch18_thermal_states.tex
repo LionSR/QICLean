@@ -148,10 +148,7 @@ state the mutual information bounds all connected correlations.
         I(A:B\cup C)\le4S(\rho_C)\le4|C|\log d,
         \label{eq:thermal_correlation_length_area}
     \end{align}
-    where $d$ bounds the dimension of every site of $C$. When $C$ is the set of
-    sites outside $A$ within distance $\xi$ of $A$, the number of sites of $C$
-    is at most $\xi$ times a multiple of the size of the boundary of $A$ on a
-    lattice.
+    where $d$ bounds the dimension of every site of $C$.
 \end{theorem}
 
 \begin{proof}
@@ -820,7 +817,8 @@ depend on the size. The following lemma contains the argument.
         ManyBody.Interaction.norm_exp_mul_exp_neg_add_levels_sub_le}
     \leanok
     \uses{def:dynamics_interaction}
-    In the setting of Theorem~\ref{thm:araki_levels}, let $P$ be supported on
+    In the setting of Theorem~\ref{thm:araki_levels}, let each site have a
+    Hilbert space of positive dimension, let $P$ be supported on
     $\{\delta=0\}$, and put
     $K=|z|\,\|P\|\exp\bigl(e^{2(r+1)J|z|}-1\bigr)$. Then
     $U=e^{zH}e^{-z(H+P)}$ satisfies $\|U\|\le e^K$ and $\|U^{-1}\|\le e^K$.
@@ -840,6 +838,305 @@ depend on the size. The following lemma contains the argument.
     $0\le s\le1$, and the same operator for $H_N$ differs from it by at most
     $2|z|\|P\|\theta^N\exp(e^{2(r+1)J|z|/\theta}-1)$. Apply
     Lemma~\ref{lem:relative_exponential}.
+\end{proof}
+
+\section{Decay of correlations in one dimension}
+\label{sec:thermal_chain_decay}
+
+A one-dimensional system with finite-range interactions has no phase
+transition at positive temperature, and the correlations of its Gibbs state
+decay exponentially at every temperature. This is Araki's
+theorem~\cite{Araki1969Gibbs}. Here it is proved for finite chains, with
+constants that do not depend on the length of the chain, by a contraction
+argument for a transfer map.
+
+Let $V$ be a finite set of sites, each with a Hilbert space of positive
+dimension and a position $\pi(v)\in\N$, and let an interaction with Hermitian
+terms on $V$ be given. Assume that
+\begin{enumerate}
+    \item the positions of the sites in the support of a term differ by at
+        most one;
+    \item for every $j$, the norms of the terms that act on a site at position
+        $j$ sum to at most $J$;
+    \item for every $j$, the Hilbert space of the sites at position $j$ has
+        dimension at most $D$.
+\end{enumerate}
+Write $H_{\ge k}$ for the sum of the terms supported on the positions from $k$
+on, $H_{[k,m)}$ for the sum of those supported on the positions
+$k,\dots,m-1$, and $H=H_{\ge0}$. Let $\tau$ be the normalized trace, and let
+$E_{\ge m}$ and $E_{[k,m)}$ be the normalized partial traces onto the
+corresponding positions. The \emph{mass} of an operator $G$ on the positions
+from $k$ on is
+$\mu_k(G)=\tau(e^{-H_{\ge k}/2}\,G\,e^{-H_{\ge k}/2})$.
+
+\begin{lemma}[Cutting an exponential]
+    \label{lem:thermal_cut}
+    \lean{ManyBody.Interaction.exists_cut, ManyBody.Interaction.mass_cut_le}
+    \leanok
+    \uses{def:dynamics_interaction}
+    There is a constant $u\ge1$, depending only on $J$, with the following
+    property. For $k\le m$,
+    \begin{align}
+        e^{-H_{\ge k}/2}=e^{-H_{[k,m)}/2}\,e^{-H_{\ge m}/2}\,U,
+        \label{eq:thermal_cut}
+    \end{align}
+    where $\|U\|\le u$ and $\|U^{-1}\|\le u$. For every $N\ge1$ there is an
+    operator $U_N$, supported on the positions from $m-1-N$ to $m+N$, with the
+    same bounds and with $\|U-U_N\|\le\kappa_\theta\theta^N$ for every
+    $0<\theta\le1$, where $\kappa_\theta$ depends only on $J$ and $\theta$.
+    For a positive operator $P$ on the positions $k,\dots,m-1$, the numbers
+    $\mu_k(P)$ and
+    $\tau(e^{-H_{[k,m)}/2}Pe^{-H_{[k,m)}/2})\,\mu_m(1)$ differ at most by a
+    factor $u^2$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:araki_relative_exponential}
+    The terms that cross the cut at $m$ have total norm at most $J$ and are
+    supported on the positions $m-1$ and $m$. Theorem
+    \ref{thm:araki_relative_exponential} with $z=1/2$, for the distance from
+    these two positions, gives the bounds on $U$ and its approximations. The
+    two factors in~\eqref{eq:thermal_cut} commute, and $\tau$ is
+    multiplicative on operators with disjoint supports. The last claim follows
+    from $\tau(CGC^\dagger)\le\|C\|^2\tau(G)$ for $G\ge0$, used for $U$ and
+    for its inverse.
+\end{proof}
+
+A positive operator $G$ on the positions from $k$ on is called
+\emph{$K$-regular}, for a fixed rate $0<\theta<1$, if for every $N\ge1$
+\begin{align}
+    \|G-E_{[k,k+N+1)}(G)\|\le K\theta^N\,\frac{\mu_k(G)}{\mu_k(1)}.
+    \notag
+\end{align}
+
+\begin{lemma}[The transfer map]
+    \label{lem:thermal_transfer}
+    \lean{ManyBody.Interaction.exists_transfer}
+    \leanok
+    \uses{lem:thermal_cut}
+    For $m=k+\ell$ there is a real-linear map $T$ on operators, sending every
+    regular operator on the positions from $k$ on to an operator on the
+    positions from $m$ on, such that
+    \begin{align}
+        \tr\bigl(e^{-H_{\ge m}/2}\,T(G)\,e^{-H_{\ge m}/2}C\bigr)
+        =\tr\bigl(e^{-H_{\ge k}/2}\,G\,e^{-H_{\ge k}/2}C\bigr)
+        \label{eq:thermal_transfer}
+    \end{align}
+    for every operator $G$ and every $C$ on the positions from $m$ on. Let $G$ be $K$-regular, put
+    $C_n=u^4(De^{2J})^n$, and
+    $M_n=C_{n+1}+(C_{n+1}+1)K\theta^n$ for $n\ge1$. Then $T(G)$ is
+    $K'$-regular with
+    $K'=2u^2(2u\kappa_\theta M_n+u^2K\theta^\ell)$, and if
+    $\ell\ge n+N+2$ with $N\ge1$, then
+    \begin{align}
+        T(G)\ge\Bigl(u^{-4}(1-K\theta^n)
+        -u^2\bigl(2u\kappa_\theta\theta^NM_n+u^2K\theta^n\bigr)\Bigr)
+        \frac{\mu_k(G)}{\mu_m(1)}\,1.
+        \label{eq:thermal_transfer_lower}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:thermal_cut}
+    With $B=e^{-H_{[k,m)}/2}$ and $U$ from~\eqref{eq:thermal_cut}, put
+    $T(G)=E_{\ge m}(B\,UGU^\dagger B)$. Since $B$ commutes with
+    $e^{-H_{\ge m}/2}$, this gives~\eqref{eq:thermal_transfer}. A positive
+    operator $P$ on $n$ consecutive positions satisfies
+    $\|P\|\le C_n\,\mu_k(P)/\mu_k(1)$, because $\|P\|\le D^n\tau(P)$ and the
+    exponentials of $\pm H_{[k,k+n)}/2$ have norm at most $e^{nJ/2}$. Applied
+    to $E_{[k,k+n+1)}(G)$ this gives $\|G\|\le M_n\,\mu_k(G)/\mu_k(1)$ for a
+    $K$-regular operator $G$.
+
+    For $Y=Y^\dagger$ one has
+    $\|E_{\ge m}(BYB)\|\le\|Y\|\,\tau(B^2)\le\|Y\|\,u^2\mu_k(1)/\mu_m(1)$.
+    Replace $U$ by $U_N$ and $G$ by its restriction to the first $\ell+N+1$
+    positions; the resulting operator is supported on the first $N+1$ positions
+    from $m$ on, and its distance from $T(G)$ gives the constant $K'$. For the
+    lower bound restrict $G$ to the first $n+1$ positions, $G'$ say. If
+    $\ell\ge n+N+2$, then $U_N$ commutes with $G'$, so
+    $U_NG'U_N^\dagger\ge u^{-2}G'$, and
+    $E_{\ge m}(BG'B)=\tau(BG'B)\,1$ is at least
+    $u^{-2}\mu_k(G')/\mu_m(1)$. The error of the two replacements is
+    estimated as before.
+\end{proof}
+
+\begin{theorem}[Exponential decay between layers]
+    \label{thm:thermal_layer_decay}
+    \lean{ManyBody.Interaction.exists_norm_covariance_le}
+    \leanok
+    \uses{def:dynamics_interaction}
+    For all $J\ge0$ and $D\ge1$ there are $c,\xi>0$ such that for every
+    interaction as above, all $a\le b$, every operator $A$ on the positions
+    before $a$ and every operator $C$ on the positions from $b$ on,
+    \begin{align}
+        \bigl|\tr(e^{-H}AC)\tr e^{-H}-\tr(e^{-H}A)\tr(e^{-H}C)\bigr|
+        \le c\,\|A\|\,\|C\|\,e^{-(b-a)/\xi}\,(\tr e^{-H})^2.
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:thermal_cut, lem:thermal_transfer}
+    Take $\theta$ with $\theta De^{2J}<1$. By Lemma
+    \ref{lem:thermal_transfer} there are $K$, as large as we like, and
+    $\ell$, depending only on $J$ and $D$, such that $T$ maps $K$-regular
+    operators to $K/2$-regular ones and
+    $T(G)\ge\frac12u^{-4}\mu_k(G)/\mu_m(1)$ for them. Let $F$ be
+    $K/2$-regular and $R$ be $K$-regular at the cut $k$. For a sufficiently
+    small $\eta\in(0,1/3]$, depending only on $J$ and $D$, the operator
+    \begin{align}
+        R'=T(R)-\eta\,\frac{\mu_k(R)}{\mu_k(F)}\,T(F)
+        \notag
+    \end{align}
+    is positive and $K$-regular, and $\mu_m(R')=(1-\eta)\mu_k(R)$. After $n$
+    steps, the functional of $R$ on the operators from $k+n\ell$ on is
+    therefore a multiple of the functional of $F$, up to a positive functional
+    of mass $(1-\eta)^n\mu_k(R)$.
+
+    Let first $A=Q^\dagger Q$ with $Q$ on the positions before $a$. The
+    functional $C\mapsto\tr(e^{-H}AC)$ on the positions from $a$ on is
+    represented, as in~\eqref{eq:thermal_transfer}, by
+    $E_{\ge a}(QB\,UU^\dagger BQ^\dagger)$ with
+    $B=e^{-H_{[0,a)}/2}$ and $U$ from the cut of $H$ at $a$. This operator is
+    regular with the constant $4u^3\kappa_\theta$. Apply the contraction to it
+    and to the same operator for $Q=1$, with $n=\lfloor(b-a)/\ell\rfloor$.
+    This gives the bound
+    $2(1-\eta)^n\,\tr(e^{-H}A)\,\tr(e^{-H})\,\|C\|$ for $A\ge0$. A general
+    operator is a combination of two Hermitian ones, and a Hermitian operator
+    becomes positive after adding a multiple of the identity.
+\end{proof}
+
+\begin{theorem}[Decay of correlations of a chain at every temperature]
+    \label{thm:thermal_chain_decay}
+    \lean{ManyBody.Interaction.exists_norm_gibbs_covariance_chain_le}
+    \leanok
+    \uses{def:dynamics_interaction}
+    For all $\beta\in\R$, $J\ge0$ and $R,q\in\N$ there are $c,\xi>0$ with the
+    following property. Let an interaction on a chain of $L$ sites, each of
+    dimension at most $q$, have Hermitian terms of range $R$ whose norms, at
+    every site, sum to at most $J$, and let $\rho$ be its Gibbs state at
+    inverse temperature $\beta$. If $A$ is supported on the sites before $a$
+    and $B$ on the sites from $b$ on, then
+    \begin{align}
+        \bigl|\tr(\rho AB)-\tr(\rho A)\tr(\rho B)\bigr|
+        \le c\,\|A\|\,\|B\|\,e^{-(b-a)/\xi},
+        \notag
+    \end{align}
+    where $b-a$ is replaced by $0$ if $b<a$. The constants do not depend on
+    $L$, on the interaction, or on $a$ and $b$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_layer_decay}
+    We may assume $R\ge1$. Group the sites into blocks of $R$ consecutive
+    sites, and let the position of a site be the number of its block. Theorem
+    \ref{thm:thermal_layer_decay} applies to the interaction multiplied by
+    $\beta$, with the constants $|\beta|RJ$ and $q^R$. The blocks that meet
+    the supports of $A$ and $B$ are separated by at least $(b-a)/R-2$ blocks.
+    If this number is negative, the bound holds because the left side is at
+    most $2\|A\|\|B\|$.
+\end{proof}
+
+\section{Ordered products of local operators in one dimension}
+\label{sec:thermal_ordered_product}
+
+The cuts of Lemma~\ref{lem:thermal_cut} also write the Gibbs state of a chain
+as a product, in the order of the chain, of operators on intervals of
+logarithmic length. Hastings~\cite{Hastings2006Solving} approximates thermal
+states by products of local operators; the statements and the proof below are
+for one dimension and are not taken from there.
+
+\begin{theorem}[Ordered product between layers]
+    \label{thm:thermal_ordered_product_layers}
+    \lean{ManyBody.Interaction.exists_ordered_product_halfExp}
+    \leanok
+    \uses{def:dynamics_interaction}
+    Let an interaction with Hermitian terms on a finite set of sites with
+    positions $\pi(v)$ satisfy the first two conditions of
+    Section~\ref{sec:thermal_chain_decay}, and let each site have a Hilbert
+    space of positive dimension. Let $u$ and $\kappa_\theta$ be the constants
+    of Lemma~\ref{lem:thermal_cut}. For every $N\ge1$ and $0<\theta\le1$ there
+    are operators $V_0,V_1,\dots$, with $V_k$ supported on the positions
+    $k,\dots,k+N+1$, such that for every $n$
+    \begin{align}
+        V_0V_1\cdots V_{n-1}\,e^{-H_{\ge n}/2}=(1+D_n)\,e^{-H/2},
+        \qquad
+        \|D_n\|\le(1+u^3\kappa_\theta\theta^N)^n-1.
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:thermal_cut}
+    Lemma~\ref{lem:thermal_cut} for the cut of $H_{\ge k}$ at $k+1$ gives
+    $e^{-H_{\ge k}/2}=e^{-H_{\ge k+1}/2}B_kU_k$ with
+    $B_k=e^{-H_{[k,k+1)}/2}$, and an operator $W_k$ on the positions
+    $k,\dots,k+N+1$ with $\|U_k-W_k\|\le\kappa_\theta\theta^N$. Put
+    $P_k=B_kW_k$ and $R_n=P_{n-1}\cdots P_0$. Then
+    $e^{-H_{\ge k+1}/2}P_k=e^{-H_{\ge k}/2}(1+e_k)$ with
+    $e_k=U_k^{-1}(W_k-U_k)$, so $\|e_k\|\le u\kappa_\theta\theta^N$, and
+    $e_k$ commutes with every operator on the positions before $k$. We show
+    by induction that $e^{-H_{\ge n}/2}R_n=e^{-H/2}(1+D)$ with the stated
+    bound on $D$.
+
+    Cut $H$ at $k$: $e^{-H/2}=e^{-H_{[0,k)}/2}e^{-H_{\ge k}/2}T_k$ with
+    $\|T_k\|\le u$ and $\|T_k^{-1}\|\le u$. Since $e_k$ commutes with
+    $e^{-H_{[0,k)}/2}$,
+    \begin{align}
+        e^{-H_{\ge k}/2}\,e_k\,e^{H_{\ge k}/2}\,e^{-H/2}
+        =e^{-H/2}\,T_k^{-1}e_kT_k.
+        \notag
+    \end{align}
+    Hence passing from $k$ to $k+1$ multiplies $1+D$ on the left by
+    $1+T_k^{-1}e_kT_k$, whose distance from $1$ is at most
+    $u^3\kappa_\theta\theta^N$. The error thus grows only linearly in the
+    exponent, although the norms of the products $R_n$ are not bounded
+    uniformly. Taking adjoints, with $V_k=P_k^\dagger$, reverses the order.
+\end{proof}
+
+\begin{theorem}[The Gibbs state of a chain as an ordered product]
+    \label{thm:thermal_ordered_product}
+    \lean{ManyBody.Interaction.exists_ordered_product_gibbsState}
+    \leanok
+    \uses{def:dynamics_interaction}
+    For all $\beta\in\R$, $J\ge0$ and $R\in\N$ there is a constant $C>0$ with
+    the following property. Let an interaction on a chain of $L\ge1$ sites
+    have Hermitian terms of range $R$ whose norms, at every site, sum to at
+    most $J$, let $\rho$ be its Gibbs state at inverse temperature $\beta$,
+    and let $0<\varepsilon\le1$. Put $R'=\max(R,1)$. There are an integer
+    \begin{align}
+        w\le C\bigl(1+\log(L/\varepsilon)\bigr)
+        \notag
+    \end{align}
+    and operators $V_0,\dots,V_{L-1}$, with $V_j$ supported on the sites of the
+    chain in $[jR',jR'+w)$, such that
+    \begin{align}
+        V_0V_1\cdots V_{L-1}=(1+D)\rho,\qquad\|D\|\le\varepsilon.
+        \notag
+    \end{align}
+    In particular $\|V_0V_1\cdots V_{L-1}-\rho\|_1\le\varepsilon$. The constant
+    does not depend on the dimensions of the sites. The product need not be
+    Hermitian.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_ordered_product_layers}
+    Group the sites into blocks of $R'$ consecutive sites, and apply Theorem
+    \ref{thm:thermal_ordered_product_layers} with $\theta=e^{-1}$ and $n=L$ to
+    the interaction multiplied by $2\beta$, whose terms meeting a block have
+    norms summing to at most $2|\beta|R'J$. With $A=u^3\kappa_\theta+1$ and an
+    integer $N$ between $\log(2AL/\varepsilon)$ and
+    $\log(2AL/\varepsilon)+2$, one has $LAe^{-N}\le\varepsilon/2$, and
+    $(1+Ae^{-N})^L-1\le e^{\varepsilon/2}-1\le\varepsilon$. No block has a
+    number $L$ or larger, so $e^{-H_{\ge L}/2}$ is a scalar; it and the
+    normalization of $\rho$ are included in $V_{L-1}$. Finally
+    $\|D\rho\|_1\le\|D\|\tr\rho$.
 \end{proof}
 
 \section{The KMS condition}

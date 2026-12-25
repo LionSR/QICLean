@@ -32,6 +32,7 @@ with the supports `N_r(T i)`, indexed by `i` and the radius `r ≤ |V|`.
 ## Main results
 
 * `ManyBody.regionExpectation_graphNeighborhood_eq_self` — exactness at the radius `|V|`.
+* `ManyBody.norm_regionShell_le_of_antitone` — the size of the shells for a general profile.
 * `ManyBody.norm_regionShell_le` — stretched-exponential localization errors give shells of
   stretched-exponential norm.
 * `ManyBody.hamiltonian_shellInteraction` — the shells sum to the operators.
@@ -133,21 +134,40 @@ theorem continuous_regionShell (r : ℕ) :
 
 variable {G S A}
 
-/-- **Exactness at the radius `|V|`.** If the localization errors are bounded by `K e^{-c l^α}`,
-then the operator equals its region expectation onto the neighbourhood of radius `|V|`. -/
-theorem regionExpectation_graphNeighborhood_eq_self {K c α : ℝ} (hc : 0 < c) (hα : 0 < α)
-    (h : ∀ l : ℕ, ‖A - regionExpectation (graphNeighborhood G S l) A‖ ≤
-      K * Real.exp (-(c * (l : ℝ) ^ α))) {l : ℕ} (hl : Fintype.card V ≤ l) :
-    regionExpectation (graphNeighborhood G S l) A = A := by
-  have hlim : Filter.Tendsto (fun m : ℕ ↦ K * Real.exp (-(c * (m : ℝ) ^ α))) Filter.atTop
-      (nhds 0) := by
-    rw [← mul_zero K]
-    exact (Real.tendsto_exp_neg_atTop_nhds_zero.comp (((tendsto_rpow_atTop hα).comp
-      tendsto_natCast_atTop_atTop).const_mul_atTop hc)).const_mul K
-  refine (sub_eq_zero.mp (norm_le_zero_iff.mp (ge_of_tendsto hlim ?_))).symm
+/-- **Exactness at the radius `|V|`.** If the localization errors are bounded by a function that
+tends to zero, then the operator equals its region expectation onto the neighbourhood of radius
+`|V|`. -/
+theorem regionExpectation_graphNeighborhood_eq_self {E : ℕ → ℝ}
+    (hE : Filter.Tendsto E Filter.atTop (nhds 0))
+    (h : ∀ l : ℕ, ‖A - regionExpectation (graphNeighborhood G S l) A‖ ≤ E l) {l : ℕ}
+    (hl : Fintype.card V ≤ l) : regionExpectation (graphNeighborhood G S l) A = A := by
+  refine (sub_eq_zero.mp (norm_le_zero_iff.mp (ge_of_tendsto hE ?_))).symm
   filter_upwards [Filter.eventually_ge_atTop l] with m hm
   rw [← graphNeighborhood_eq_of_card_le G S hl hm]
   exact h m
+
+/-- **Norms of the shells for a general profile.** If `‖A‖ ≤ K` and the localization error at every
+radius `l` is at most `K E l`, with `E` nonincreasing and `1 ≤ E 0`, then the shell of radius `r`
+has norm at most `2 K E (r - 1)`. -/
+theorem norm_regionShell_le_of_antitone {K : ℝ} {E : ℕ → ℝ} (hE : Antitone E) (hE1 : 1 ≤ E 0)
+    (ha : ‖A‖ ≤ K) (h : ∀ l : ℕ, ‖A - regionExpectation (graphNeighborhood G S l) A‖ ≤ K * E l)
+    (r : ℕ) : ‖regionShell G S A r‖ ≤ 2 * K * E (r - 1) := by
+  have hK : 0 ≤ K := (norm_nonneg A).trans ha
+  cases r with
+  | zero =>
+    have h1 : ‖regionShell G S A 0‖ ≤ K := (norm_regionExpectation_le _).trans ha
+    have h2 : 0 ≤ K * (E 0 - 1) := mul_nonneg hK (sub_nonneg.mpr hE1)
+    rw [Nat.zero_sub]
+    linarith
+  | succ r =>
+    calc ‖regionShell G S A (r + 1)‖
+        ≤ ‖A - regionExpectation (graphNeighborhood G S r) A‖ +
+          ‖A - regionExpectation (graphNeighborhood G S (r + 1)) A‖ := by
+          rw [regionShell, ← sub_sub_sub_cancel_left _ _ A]
+          exact norm_sub_le _ _
+      _ ≤ K * E r + K * E r :=
+          add_le_add (h r) ((h (r + 1)).trans (by gcongr; exact hE r.le_succ))
+      _ = _ := by rw [Nat.add_sub_cancel]; ring
 
 /-- **Norms of the shells.** If `‖A‖ ≤ a` and the localization error at every radius `l` is at most
 `K e^{-c l^α}`, with `0 < α ≤ 1`, then the shell of radius `r` has norm at most
@@ -214,7 +234,10 @@ theorem hamiltonian_shellInteraction [Fintype ι] {K : ι → ℝ} {c α : ℝ} 
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp only [shellInteraction_term]
   rw [Fin.sum_univ_eq_sum_range (fun r ↦ regionShell G (T i) (A i) r), sum_regionShell]
-  exact regionExpectation_graphNeighborhood_eq_self hc hα (h i) le_rfl
+  refine regionExpectation_graphNeighborhood_eq_self ?_ (h i) le_rfl
+  rw [← mul_zero (K i)]
+  exact (Real.tendsto_exp_neg_atTop_nhds_zero.comp (((tendsto_rpow_atTop hα).comp
+    tendsto_natCast_atTop_atTop).const_mul_atTop hc)).const_mul (K i)
 
 end Interaction
 

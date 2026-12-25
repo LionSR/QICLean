@@ -54,8 +54,19 @@ noncomputable section
 variable {A C : Type*} [Fintype A] [Fintype C] [DecidableEq A] [DecidableEq C]
 
 -- Specify the continuous enorm directly: the package limits pending synthesis depth to three.
-local instance : ContinuousENorm (Matrix (A × A) (C × C) ℂ) :=
+local instance {m n : Type*} [Fintype m] [Fintype n] : ContinuousENorm (Matrix m n ℂ) :=
   SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm
+
+/-- A matrix-valued function is integrable when each of its entries is. -/
+theorem integrable_matrix_of_entries {Ω m n : Type*} [MeasurableSpace Ω]
+    [Fintype m] [Fintype n] (μ : Measure Ω) (f : Ω → Matrix m n ℂ)
+    (hf : ∀ i j, Integrable (fun x ↦ f x i j) μ) : Integrable f μ := by
+  have hpi : Integrable (fun x ↦ ((fun i j ↦ f x i j) : m → n → ℂ)) μ :=
+    Integrable.of_eval fun i ↦ Integrable.of_eval fun j ↦ hf i j
+  have hMatrix : AEStronglyMeasurable f μ :=
+    (show Continuous (Matrix.of (m := m) (n := n) (α := ℂ)) from
+      continuous_id.matrixOf).comp_aestronglyMeasurable hpi.aestronglyMeasurable
+  exact hpi.congr'_eNorm hMatrix (Filter.Eventually.of_forall fun _ ↦ rfl)
 
 omit [DecidableEq A] [DecidableEq C] in
 theorem sampledSource_apply (k : ℕ) (lam : A → ℝ) (mu : C → ℝ)
@@ -74,11 +85,6 @@ theorem sampledSource_apply (k : ℕ) (lam : A → ℝ) (mu : C → ℝ)
   push_cast
   ring
 
-private theorem quarter_square (t : ℝ) (ht : 0 ≤ t) :
-    t ^ (1 / 4 : ℝ) * t ^ (1 / 4 : ℝ) = Real.sqrt t := by
-  rw [← pow_two, ← Real.rpow_mul_natCast ht, Real.sqrt_eq_rpow]
-  norm_num
-
 omit [Fintype A] [Fintype C] in
 theorem weighted_delta_eq_schmidtOuterProduct (lam : A → ℝ) (mu : C → ℝ)
     (hlam : ∀ a, 0 ≤ lam a) (hmu : ∀ c, 0 ≤ mu c) (p : A × A) (q : C × C) :
@@ -92,7 +98,7 @@ theorem weighted_delta_eq_schmidtOuterProduct (lam : A → ℝ) (mu : C → ℝ)
     · subst d
       rw [coefficientWeight_eq_product_quarter lam mu hlam hmu]
       simp only [delta, ite_true, mul_one]
-      rw [quarter_square _ (mul_nonneg (hlam _) (hmu _)),
+      rw [← pow_two, quarter_power_sq _ (mul_nonneg (hlam _) (hmu _)),
         Real.sqrt_mul (hlam _)]
       simp [Matrix.schmidtOuterProduct_apply]
     · simp [delta, hcd, Matrix.schmidtOuterProduct_apply]
@@ -180,19 +186,8 @@ theorem integral_sampledSource_entry (k : ℕ) (hk : 0 < k)
 omit [DecidableEq A] [DecidableEq C] in
 theorem integrable_sampledSource (k : ℕ) (hk : 0 < k)
     (lam : A → ℝ) (mu : C → ℝ) (hlam : ∀ a, 0 ≤ lam a) (hmu : ∀ c, 0 ≤ mu c) :
-    Integrable (sampledSource k lam mu) (law (Fin k × (A × C))) := by
-  have hpi : Integrable (fun x ↦ ((fun p q ↦ sampledSource k lam mu x p q) :
-      (A × A) → (C × C) → ℂ)) (law (Fin k × (A × C))) := by
-    apply Integrable.of_eval
-    intro p
-    apply Integrable.of_eval
-    intro q
-    exact integrable_sampledSource_entry k hk lam mu hlam hmu p q
-  have hMatrix : AEStronglyMeasurable (sampledSource k lam mu)
-      (law (Fin k × (A × C))) :=
-    (show Continuous (Matrix.of (m := A × A) (n := C × C) (α := ℂ)) from
-      continuous_id.matrixOf).comp_aestronglyMeasurable hpi.aestronglyMeasurable
-  exact hpi.congr'_eNorm hMatrix (Filter.Eventually.of_forall fun _ ↦ rfl)
+    Integrable (sampledSource k lam mu) (law (Fin k × (A × C))) :=
+  integrable_matrix_of_entries _ _ (integrable_sampledSource_entry k hk lam mu hlam hmu)
 
 theorem integrable_sourceCorrection (k : ℕ) (hk : 0 < k)
     (lam : A → ℝ) (mu : C → ℝ) (hlam : ∀ a, 0 ≤ lam a) (hmu : ∀ c, 0 ≤ mu c) :

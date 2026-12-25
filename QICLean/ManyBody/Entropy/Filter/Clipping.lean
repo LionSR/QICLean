@@ -13,6 +13,7 @@ import QICLean.Analysis.Optimization.DensitySimplex
 import QICLean.Analysis.Real.LogClipping
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Clipping of a stationary filter
@@ -122,7 +123,8 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {n : V → ℕ}
 
 /-- Pulling a left factor of the middle filter through the outer chain. -/
 theorem toEuclideanLin_liftProd_localLift_mul {φ : EuclideanSpace ℂ (∀ v, Fin (n v))}
-    {outer : List (RegionFilter n)} (hchain : IsDescendingChain φ outer) {D : Finset V}
+    {outer : List (RegionFilter fun v ↦ Fin (n v))}
+    (hchain : IsDescendingChain φ outer) {D : Finset V}
     (G K : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ)
     (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ) (w : EuclideanSpace ℂ (∀ v, Fin (n v))) :
@@ -155,7 +157,7 @@ theorem ratio_le_of_diagonal_max {D : Finset V}
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ}
     (hU : Uᴴ * U = 1) {x q : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) → ℝ} {f a : ℝ}
         (ha : 0 < a) (hf : 0 < f)
-    (hx : ∀ i, f ≤ x i) (hsum : ∑ i, x i = 1) {outer : List (RegionFilter n)}
+    (hx : ∀ i, f ≤ x i) (hsum : ∑ i, x i = 1) {outer : List (RegionFilter fun v ↦ Fin (n v))}
     (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ) (w : EuclideanSpace ℂ (∀ v, Fin (n v)))
     (σ₀ : (∀ v, Fin (n v)))
     (hmax : ∀ y : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) → ℝ, (∀ i, f ≤ y i) → ∑ i, y i = 1 →

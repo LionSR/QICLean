@@ -29,7 +29,10 @@ arXiv:2502.20257, lines 457--461.
 Moved from TNLean, `TNLean/Algebra/FiniteGroupUnitaryAverage.lean` at commit `49b78ed821`
 (Apache-2.0). Changes: the namespace `TNLean.Algebra` becomes `Matrix`.
 
-Also includes the merged declarations for: The unitary twirl of a symmetric operator.
+The second part defines the unitary twirl `T(A) = ∫ U^{⊗k} A (U^*)^{⊗k} dU` over the Haar
+measure, shows that it commutes with every `U^{⊗k}` and with the copy permutations, and writes
+the twirl of an operator commuting with the copy permutations as a combination
+`∑_λ c_λ π^λ` of the label projections (`05-replicas.tex`, lines 341–346).
 -/
 
 @[expose] public section

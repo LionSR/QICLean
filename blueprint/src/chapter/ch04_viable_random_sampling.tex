@@ -661,19 +661,6 @@ adaptive success probability or running-time bound.
     not increase the dimension of a subspace.
 \end{proof}
 
-\begin{lemma}[The full short-block dimension fits the common node count]
-    \label{lem:viable_tree_full_leaf_count}
-    \lean{Nat.viable_tree_leaf_count_le}
-    \leanok
-    Let $q\le m$, $m\ge2$, $\ell\ge1$ and $s\ge1$ be integers, and set
-    $D=(m\ell^2)^{22\ell}$. Then $q^{4\ell}\le D^6s^3$.
-\end{lemma}
-\begin{proof}\leanok
-    Since $\ell^2\ge1$, the base $m\ell^2$ is at least both $q$ and $2$.
-    Hence $q^{4\ell}\le(m\ell^2)^{132\ell}=D^6\le D^6s^3$.
-\end{proof}
-
-
 \begin{lemma}[Sampling at a size determined by the input rank]
     \label{lem:borel_rank_size_sample_family_trim}
     \lean{Matrix.measurable_randomRangeSubspace_projection_rank_size,

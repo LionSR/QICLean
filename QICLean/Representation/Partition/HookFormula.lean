@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import QICLean.Init.EmptyIndex
-import Mathlib.Analysis.SpecialFunctions.Stirling
+import Mathlib.Analysis.SpecialFunctions.Log.Sum
 
 /-!
 # The hook-type dimension formula and its entropy asymptotics
@@ -39,38 +39,18 @@ namespace Real
 
 /-- Stirling lower bound: `log n! ≥ n log n - n`. -/
 theorem log_factorial_sub_nonneg (n : ℕ) : 0 ≤ log n.factorial - (n * log n - n) := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  have h := Stirling.le_log_factorial_stirling hn.ne'
-  have h1 : 0 ≤ log n := log_nonneg (by exact_mod_cast hn)
-  have h2 : 0 ≤ log (2 * π) := log_nonneg (by linarith [two_le_pi])
-  linarith
+  linarith [le_sum_log_nat (N := n), sum_log_eq_log_factorial (N := n)]
 
 /-- Stirling upper bound: `log n! ≤ n log n - n + log(n+2) + 1`. -/
 theorem log_factorial_sub_le (n : ℕ) :
     log n.factorial - (n * log n - n) ≤ log (n + 2) + 1 := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have := log_nonneg (show (1 : ℝ) ≤ 2 by norm_num)
-    norm_num
-    linarith
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  have hanti := Stirling.stirlingSeq'_antitone (Nat.zero_le m)
-  simp only [Function.comp_apply, Stirling.stirlingSeq_one] at hanti
-  have hpos : (0 : ℝ) < (m + 1 : ℕ) := by positivity
-  have hden : 0 < √(2 * ((m + 1 : ℕ) : ℝ)) * (((m + 1 : ℕ) : ℝ) / exp 1) ^ (m + 1) := by
-    positivity
-  rw [Stirling.stirlingSeq, div_le_iff₀ hden] at hanti
-  have hlog := log_le_log (by positivity) hanti
-  rw [log_mul (by positivity) (by positivity), log_mul (by positivity) (by positivity),
-    log_div (by positivity) (by positivity), log_exp, log_pow, log_div (by positivity)
-    (by positivity), log_exp, log_sqrt (by positivity), log_sqrt (by positivity),
-    log_mul (by norm_num) hpos.ne'] at hlog
-  have h3 : log ((m + 1 : ℕ) : ℝ) ≤ log ((m + 1 : ℕ) + 2) :=
-    log_le_log hpos (by linarith)
-  have h4 : 0 ≤ log ((m + 1 : ℕ) : ℝ) :=
-    log_nonneg (by push_cast; linarith [(m.cast_nonneg : (0 : ℝ) ≤ m)])
-  push_cast at hlog h3 h4 ⊢
-  linarith [log_nonneg (show (1 : ℝ) ≤ 2 by norm_num)]
+  · norm_num
+    linarith [log_nonneg (show (1 : ℝ) ≤ 2 by norm_num)]
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have h := sum_log_le hn1
+  rw [Nat.floor_natCast, sum_log_eq_log_factorial] at h
+  linarith [log_le_log (by linarith) (by linarith : (n : ℝ) ≤ n + 2)]
 
 /-- `(a + s) log (a + s) - a log a ∈ [0, s (log (a + s) + 1)]` for natural numbers. -/
 theorem mul_log_add_sub_bounds (a s : ℕ) :
@@ -310,10 +290,18 @@ theorem abs_log_hookFormula_sub_le_mul_log {p : Fin q → ℕ} (hp : Antitone p)
 noncomputable def weylFormula (p : Fin q → ℕ) : ℝ :=
   ∏ ij ∈ rowPairs q, ((shiftedPart p ij.1 : ℝ) - shiftedPart p ij.2) / ((ij.2 : ℝ) - ij.1)
 
-/-- The Weyl dimension formula is at most `(k + q)^{q²}` (`05-replicas.tex`,
-lines 162–163, which state the sharper exponent `q(q-1)/2`). -/
+/-- There are `q(q-1)/2` pairs of rows `i < j`. -/
+theorem card_rowPairs (q : ℕ) : (rowPairs q).card = q * (q - 1) / 2 := by
+  have h : rowPairs q =
+      {x ∈ (Finset.univ : Finset (Fin q)) ×ˢ (Finset.univ : Finset (Fin q)) | x.1 < x.2} := by
+    rw [Finset.univ_product_univ]; rfl
+  rw [h, Finset.card_product_filter_lt, Finset.card_univ, Fintype.card_fin,
+    Nat.choose_two_right]
+
+/-- The Weyl dimension formula is at most `(k + q)^{q(q-1)/2}` (`05-replicas.tex`,
+lines 162–163). -/
 theorem weylFormula_le {p : Fin q → ℕ} (hp : Antitone p) :
-    weylFormula p ≤ ((∑ i, p i : ℕ) + q : ℝ) ^ (q ^ 2) := by
+    weylFormula p ≤ ((∑ i, p i : ℕ) + q : ℝ) ^ (q * (q - 1) / 2) := by
   set k := ∑ i, p i
   have hfac : ∀ ij ∈ rowPairs q, 0 ≤ ((shiftedPart p ij.1 : ℝ) - shiftedPart p ij.2) /
       ((ij.2 : ℝ) - ij.1) ∧ ((shiftedPart p ij.1 : ℝ) - shiftedPart p ij.2) /
@@ -329,20 +317,8 @@ theorem weylFormula_le {p : Fin q → ℕ} (hp : Antitone p) :
     refine ⟨div_nonneg (by linarith) (by linarith), ?_⟩
     rw [div_le_iff₀ (by linarith)]
     nlinarith only [hd, h2]
-  have hcard : (rowPairs q).card ≤ q ^ 2 := by
-    calc (rowPairs q).card ≤ (Finset.univ : Finset (Fin q × Fin q)).card :=
-          Finset.card_filter_le _ _
-      _ = q ^ 2 := by simp [sq]
   calc weylFormula p ≤ ∏ _ij ∈ rowPairs q, ((k : ℝ) + q) :=
         Finset.prod_le_prod₀ (fun ij hij => (hfac ij hij).1) (fun ij hij => (hfac ij hij).2)
-    _ = ((k : ℝ) + q) ^ (rowPairs q).card := Finset.prod_const _
-    _ ≤ ((k : ℝ) + q) ^ (q ^ 2) := by
-        rcases Nat.eq_zero_or_pos q with hq | hq
-        · subst hq
-          have : (rowPairs 0).card = 0 := by simp [rowPairs]
-          rw [this]
-          simp
-        · have : (1 : ℝ) ≤ q := by exact_mod_cast hq
-          exact pow_le_pow_right₀ (by linarith [(k.cast_nonneg : (0 : ℝ) ≤ k)]) hcard
+    _ = ((k : ℝ) + q) ^ (q * (q - 1) / 2) := by rw [Finset.prod_const, card_rowPairs]
 
 end Partition

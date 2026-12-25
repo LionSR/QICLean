@@ -407,13 +407,19 @@ the unrestricted source theorem.\footnote{Formal declarations:
     and
     \leanid{FrustrationFree.NestedGroundProjections.forall_hasEigenvalue_of_nachtergaele_c1_c3_full_range}.}
 
-The scalar optimization has a separate zero-constant case. The printed proof
-chooses $c_2=\epsilon_l/\sqrt{l+1}$ after requiring $c_2>0$, which is
-inadmissible when $\epsilon_l=0$. In that case C3 gives
-$G_{\Lambda_{n+1}\setminus\Lambda_{n-l}}E_n=0$, so the second mixed inner
-product in the source display \path{Enpsi} vanishes, and the first weighted
-estimate with $c_1=1$ gives the same coefficient. This is a local repair of
-the printed proof and adds no hypothesis.
+The printed choice of weights excludes a zero constant. The printed proof
+takes $c_2=\epsilon_l/\sqrt{l+1}$ after requiring $c_2>0$, which is
+inadmissible when $\epsilon_l=0$. It suffices to use C3 first: the second mixed
+inner product in the source display \path{Enpsi} is at most
+$\epsilon_l\lVert w\rVert\lVert E_n\psi\rVert$, where
+$w=\sum_{m=n-l}^{n}E_m\psi$, and
+\[
+    \lVert w\rVert\lVert E_n\psi\rVert
+    \leq\frac{1}{2\sqrt{l+1}}\lVert w\rVert^2
+    +\frac{\sqrt{l+1}}{2}\lVert E_n\psi\rVert^2 .
+\]
+This gives the terms of the printed choice for every $\epsilon_l\geq0$. It is a
+local repair of the printed proof and adds no hypothesis.
 
 \section{Conclusion}
 

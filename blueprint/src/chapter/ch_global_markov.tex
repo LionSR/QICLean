@@ -15,13 +15,13 @@ mutual information bound for arbitrary states
 (Theorem~\ref{thm:gm_cmi_arbitrary}), and exponential decay of conditional
 mutual information in quantum Gibbs states (Theorem~\ref{thm:gm_cmi_gibbs}).
 
-\section{Strip Poisson kernel, Hirschman bound, and monotone Gronwall inequality}
+\section{Strip Poisson kernel, Hirschman bound, and Gr\"onwall inequality}
 \label{sec:gm_strip_poisson}
 
 This section collects the complex-analytic and real-analytic estimates on the
 vertical strip $\{z \in \C : 0 < \re z < 1/2\}$ used to convert boundary
-modulus bounds into a derivative estimate at $z = 0$, together with a monotone
-Gronwall inequality proved by Picard iteration.
+modulus bounds into a derivative estimate at $z = 0$, together with
+Gr\"onwall's inequality for a function that is only integrable.
 
 \begin{theorem}[Hyperbolic-sine integral bounds]
     \label{thm:gm_sinh_integrals}
@@ -151,9 +151,9 @@ Gronwall inequality proved by Picard iteration.
         Complex.strip_deriv_le_sinh_integral}
     \leanok
     Under the hypotheses of Theorem~\ref{thm:gm_strip_poisson_log_norm}, assume
-    in addition that $f(0) = 1$, $f$ has a complex derivative $d$ at $0$ with
-    $\operatorname{Im} d = 0$, and there exist $C, \delta > 0$ such that
-    $g(t) \le C t^2$ for all $|t| \le \delta$. Then
+    in addition that $f(0) = 1$, that $f$ has a complex derivative $d$ at $0$,
+    and that there exist $C, \delta > 0$ such that $g(t) \le C t^2$ for all
+    $|t| \le \delta$. Then
     $t \mapsto (\pi / \sinh^2(\pi t)) g(t)$ is integrable on $\R$ and
     \begin{align}
         \re d \le \int_{-\infty}^{\infty} \frac{\pi}{\sinh^2(\pi t)}\,g(t)\,dt.
@@ -182,32 +182,27 @@ Gronwall inequality proved by Picard iteration.
     dominated convergence yields (\ref{eq:gm_strip_deriv_bound}).
 \end{proof}
 
-\begin{theorem}[Monotone Gronwall inequality]
-    \label{thm:gm_monotone_gronwall}
-    \lean{Complex.monotone_gronwall_le_exp}
+\begin{theorem}[Gr\"onwall's inequality for an integrable function]
+    \label{thm:gm_integral_gronwall}
+    \lean{le_exp_integral_of_le_one_add_integral}
     \leanok
-    Let $T \ge 0$, let $G : \R \to \R$ be monotone and bounded above on
-    $[0, T]$, and let $\varphi : \R \to \R$ be continuous and nonnegative on
-    $[0, T]$. If
+    Let $T \ge 0$, let $g : \R \to \R$ be integrable on $[0, T]$, and let
+    $\varphi : \R \to \R$ be continuous and nonnegative on $[0, T]$. If
     \begin{align}
-        G(t) \le 1 + \int_0^t \varphi(s)\,G(s)\,ds
+        g(t) \le 1 + \int_0^t \varphi(s)\,g(s)\,ds
         \notag
     \end{align}
     for all $t \in [0, T]$, then
-    $G(t) \le \exp\bigl(\int_0^t \varphi(s)\,ds\bigr)$ for all $t \in [0, T]$.
+    $g(T) \le \exp\bigl(\int_0^T \varphi(s)\,ds\bigr)$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Write $\Phi(t) = \int_0^t \varphi(s)\,ds$ and
-    $\psi_k(t) = \Phi(t)^k / k!$. Since $\psi_{k+1}'(s) = \varphi(s)\psi_k(s)$
-    on $(0, t)$, induction on $n \in \N$ using the integral inequality yields
-    \begin{align}
-        G(t) \le \sum_{k=0}^{n-1} \psi_k(t) + M\,\psi_n(t)
-        \notag
-    \end{align}
-    for $M = \max(B, 0)$ where $B$ is an upper bound for $G$ on $[0, T]$.
-    Letting $n \to \infty$ gives $G(t) \le e^{\Phi(t)}$.
+    Let $k(t) = 1 + \int_0^t \varphi g$, $w(t) = 1 + \int_0^t \varphi k$ and
+    $\Phi(t) = \int_0^t \varphi$. Then $g \le k$, hence $k \le w$ because
+    $\varphi \ge 0$. The function $k$ is continuous, so $w$ is differentiable on
+    $(0, T)$ with $w' = \varphi k \le \varphi w$. Therefore
+    $(w e^{-\Phi})' \le 0$ and $w(T) e^{-\Phi(T)} \le w(0) = 1$.
 \end{proof}
 
 \section{Finite integer boxes, boundaries, and exponential sums}
@@ -413,7 +408,8 @@ disjoint regions~\cite[Sections~2--4]{Kim2026GlobalMarkov}.
         R_j \in \mc{A}_{R_2}\right\},
         \label{eq:gm_ordered_product_norm}
     \end{align}
-    where $\|\cdot\|$ is the $\ell^2$ operator norm. For regions
+    where $\|\cdot\|$ is the $\ell^2$ operator norm, with the value $0$ when $M$ has no
+    such decomposition. For regions
     $A, B, C \subseteq V$, the three-region ordered norm is
     $\|M\|_{A:C|B} = \|M\|_{A \cup B : B \cup C}$, and the bipartition norm
     across $A$ is $\|M\|_{A : A^c}$.
@@ -774,8 +770,7 @@ difference operator and a short-time Gronwall bound on the ordered norm.
 \begin{theorem}[Exact factorization, Duhamel, and interaction-picture identities]
     \label{thm:gm_exact_integral_identities}
     \lean{ManyBody.factorization_integral_eq, ManyBody.duhamel_difference_eq,
-        ManyBody.interactionPicture_integral_eq,
-        ManyBody.picard_gronwall_le_exp}
+        ManyBody.interactionPicture_integral_eq}
     \leanok
     \uses{def:gm_difference_op}
     Let $P$ be a schedule of range $r_H$ and site budget $J \ge 0$, and let
@@ -808,10 +803,6 @@ difference operator and a short-time Gronwall bound on the ordered norm.
             \bigl(U_0(u)^\dagger K_{\mathrm{cross}}(u) U_0(u)\bigr)\,W(u)\,du.
             \label{eq:gm_interaction_picture}
         \end{align}
-        \item If $g : \R \to \R$ is interval-integrable and bounded above on
-        $[0, T]$ ($T \ge 0$), $\varphi$ is continuous and nonnegative on
-        $[0, T]$, and $g(s) \le 1 + \int_0^s \varphi(u) g(u)\,du$ for all
-        $s \in [0, T]$, then $g(T) \le \exp\bigl(\int_0^T \varphi(u)\,du\bigr)$.
     \end{enumerate}
 \end{theorem}
 
@@ -827,9 +818,7 @@ difference operator and a short-time Gronwall bound on the ordered norm.
     ensures that no active term meets both $A$ and $C$, so
     $K - K_{A \cup B} = K_{B \cup C} - K_B = K_R$. For
     (\ref{eq:gm_interaction_picture}), $K_{A^c \setminus \{\emptyset\}}$
-    commutes with $U_A(u)^\dagger$ by disjointness of supports. The
-    Picard--Gronwall inequality follows by the same factorial iteration as in
-    Theorem~\ref{thm:gm_monotone_gronwall}.
+    commutes with $U_A(u)^\dagger$ by disjointness of supports.
 \end{proof}
 
 \begin{definition}[Locality constants]
@@ -1080,7 +1069,7 @@ difference operator and a short-time Gronwall bound on the ordered norm.
         thm:gm_ordered_norm_duality_submult, thm:gm_onsite_unitary_expansion,
         thm:gm_exact_integral_identities, def:gm_locality_constants,
         def:gm_ordered_locality_sup, thm:gm_approx_factorization,
-        thm:gm_difference_op_locality}
+        thm:gm_difference_op_locality, thm:gm_integral_gronwall}
     Both bounds are Gronwall inequalities for the ordered norm. At short times the terms that couple
     $C$ to $A$ have to travel the distance between them, which makes the rate exponentially
     small; at long times one keeps only that the rate is proportional to $|\partial A|$.
@@ -1093,8 +1082,7 @@ difference operator and a short-time Gronwall bound on the ordered norm.
     integral inequality
     $G_{A:C|B}(s) \le 1 + \int_0^s \varphi(u) G_{A:C|B}(u)\,du$ for
     $\varphi(u) = \frac{1}{2} B_D |\partial A| e^{-\eta\operatorname{dist}(A, C)} v^2 u e^{vu}$.
-    Applying the Picard--Gronwall inequality
-    (Theorem~\ref{thm:gm_exact_integral_identities}) and integrating
+    Applying Theorem~\ref{thm:gm_integral_gronwall} and integrating
     $\varphi$ gives (\ref{eq:gm_short_time}).
 
     For (\ref{eq:gm_large_time_linear}), apply the bipartition norm
@@ -1106,7 +1094,7 @@ difference operator and a short-time Gronwall bound on the ordered norm.
     Theorem~\ref{thm:gm_onsite_unitary_expansion} and
     Theorem~\ref{thm:gm_ball_card_and_crossing} bound
     $\|K_{\mathrm{cross}}(u)\|_{A : A^c} \le M_0 V_0 J |\partial A|$.
-    Picard--Gronwall gives
+    Theorem~\ref{thm:gm_integral_gronwall} gives
     $\|U(t)\|_{A:C|B} \le \|U(t)\|_{A : A^c} = \|W(t)\|_{A : A^c} \le \exp(M_0 V_0 \beta J |\partial A| t)$,
     which implies (\ref{eq:gm_large_time_linear}).
 \end{proof}
@@ -1114,8 +1102,7 @@ difference operator and a short-time Gronwall bound on the ordered norm.
 \begin{theorem}[Locality of unitary dynamics in the ordered norm]
     \label{thm:gm_ordered_locality}
     \lean{ManyBody.exp_neg_I_mul_eq_hermitianUnitaryPath,
-        ManyBody.orderedNorm_exp_le_locality,
-        ManyBody.orderedNorm_hermitianUnitaryPath_le_locality}
+        ManyBody.orderedNorm_exp_le_locality}
     \leanok
     \uses{def:gm_integer_box, def:dynamics_interaction, def:gm_ordered_norm,
         def:gm_locality_constants}
@@ -1380,9 +1367,10 @@ used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
         ManyBody.GlobalMarkov.place_posDefPow}
     \leanok
     \uses{def:gm_gibbs_and_med}
-    For a finite complex matrix $M$ and $z \in \C$, define the holomorphic
-    complex power $M^z = \exp(z \log M)$ using the continuous functional
-    calculus logarithm. It forms an entire one-parameter group
+    For a Hermitian matrix $M$ and $z \in \C$, define the complex power
+    $M^z = \exp(z \log M)$, where $\log M$ is obtained by applying the function
+    $x \mapsto \log|x|$, with value $0$ at $x = 0$, to the eigenvalues of $M$.
+    It forms an entire one-parameter group
     $M^{z + w} = M^z M^w$ with $M^0 = 1$, $(M^z)^\dagger = M^{\bar{z}}$,
     $\frac{d}{dz} M^z = (\log M) M^z = M^z \log M$, unitary purely imaginary
     powers $M^{it}$, and uniform norm boundedness on every vertical strip

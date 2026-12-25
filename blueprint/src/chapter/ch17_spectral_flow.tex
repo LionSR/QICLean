@@ -62,11 +62,13 @@ and $\chi(\omega)=0$ for $|\omega|\ge\delta$.
 \begin{theorem}[Decay of the kernel]
     \label{thm:spectral_flow_kernel_decay}
     \lean{SpectralFilter.exists_abs_spectralFlowKernel_le_exp,
+        SpectralFilter.exists_abs_kernels_le_exp,
         SpectralFilter.integrable_pow_abs_mul_abs_spectralFlowKernel,
         SpectralFilter.integrable_spectralFlowKernel}
     \leanok
     \uses{def:spectral_flow_kernel}
-    There are $C,c>0$ with $|W(t)|\le Ce^{-c|t|^{p/(p+1)}}$ for all $t$. Hence
+    There are $C,c>0$ such that $|W(t)|$ and $|w(t)|$ are at most $Ce^{-c|t|^{p/(p+1)}}$ for all
+    $t$. Hence
     $W$ and $|t|^k|W(t)|$, for every $k\in\N$, are integrable. The corresponding
     bound for another kernel is
     \cite[Lemma~2.6]{BachmannMichalakisNachtergaeleSims2012}.

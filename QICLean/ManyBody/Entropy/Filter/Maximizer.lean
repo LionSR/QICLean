@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Entropy.Filter.Chain
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Existence of an optimal nested product of filters
@@ -134,7 +135,8 @@ theorem liftProd_chainList_eq (D : ℕ → Finset V)
 
 /-- A product of lifts of invertible filters is invertible. -/
 theorem liftProdInv_mul_liftProd_of_isUnit :
-    ∀ {l : List (RegionFilter n)}, (∀ p ∈ l, IsUnit p.2.det) → liftProdInv l * liftProd l = 1
+    ∀ {l : List (RegionFilter fun v ↦ Fin (n v))}, (∀ p ∈ l, IsUnit p.2.det) →
+      liftProdInv l * liftProd l = 1
   | [], _ => by simp
   | p :: l, h => by
     rw

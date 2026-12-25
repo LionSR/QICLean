@@ -104,7 +104,7 @@ theorem eigenvalues₀_nonneg_and_sum_eq_one (Ψ : m × n → ℂ) (hΨ : star �
         (schmidtCoeffMatrix Ψ)).isHermitian.eigenvalues₀ a = 1 := by
   set C := schmidtCoeffMatrix Ψ with hC
   have hA := posSemidef_self_mul_conjTranspose C
-  set hρ := hA.isHermitian with hρdef
+  set hρ := hA.isHermitian
   have htrace : ((C * Cᴴ).trace).re = 1 := by
     rw [Matrix.trace_mul_comm, hC, ← star_dotProduct_self_eq_trace_conjTranspose_mul, hΨ,
       Complex.one_re]
@@ -141,7 +141,7 @@ theorem exists_eigenvalues₀_tail_le_of_schmidtRank_mixtures (Ψ : m × n → �
           Real.exp (-(2 * (n + 1) / ξ')) := by
   set C := schmidtCoeffMatrix Ψ with hC
   have hA := posSemidef_self_mul_conjTranspose C
-  set hρ := hA.isHermitian with hρdef
+  set hρ := hA.isHermitian
   have htrace : ((C * Cᴴ).trace).re = 1 := by
     rw [Matrix.trace_mul_comm, hC, ← star_dotProduct_self_eq_trace_conjTranspose_mul, hΨ,
       Complex.one_re]

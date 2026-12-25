@@ -59,11 +59,6 @@ open QuantumCircuit
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- The connected component of `a`, as a finite set. -/
-noncomputable def componentFinset (G : SimpleGraph ι) (a : ι) : Finset ι := by
-  classical
-  exact Finset.univ.filter fun x => G.Reachable a x
-
 /-- **The designated support** after truncation (`eq:quasilocal-variable-radius`,
 `03-quasilocal.tex`, lines 417–424): `N_r(a)` with `r = max {r₀, ⌊d/2⌋}` when
 `d = d_Λ(a, S₀) < ∞`, and the component of `a` otherwise. -/
@@ -86,8 +81,7 @@ theorem truncationRadius_eq_of_mem_crossingTerms {κ : Type*} [Fintype κ]
   obtain ⟨⟨x, hxD, hxX⟩, -⟩ := ManyBody.mem_crossingTerms.mp hi
   have hfin : ManyBody.setEdist G S₀ (a i) ≠ ⊤ := by
     intro htop
-    simp only [designatedSupport, htop, ite_true, componentFinset, Finset.mem_filter,
-      Finset.mem_univ, true_and] at hxD
+    simp only [designatedSupport, htop, ite_true, mem_componentFinset] at hxD
     have : ManyBody.setEdist G S₀ (a i) ≤ G.edist (a i) x := ManyBody.setEdist_le_edist (hX hxX)
     rw [htop, top_le_iff] at this
     exact SimpleGraph.edist_ne_top_iff_reachable.mpr hxD this
@@ -216,7 +210,6 @@ theorem cutLogBudget_designatedSupport_le {κ : Type*} [Fintype κ] {q : ℕ} (h
   set R := (r₀ : ℝ) + 1
   have hR : 1 ≤ R := by simp only [R]; linarith [(Nat.cast_nonneg r₀ : (0 : ℝ) ≤ r₀)]
   set b : ℝ := ((G.interedges X Xᶜ).card : ℝ)
-  have hb : 0 ≤ b := Nat.cast_nonneg _
   -- Each crossing term is at most `(1 + K_b L)² R⁴`.
   have hterm : ∀ i ∈ ManyBody.crossingTerms (fun i ↦ designatedSupport G S₀ r₀ (a i)) X,
       Real.log (Real.exp 1 * (q : ℝ) ^ (designatedSupport G S₀ r₀ (a i)).card) ^ 2 ≤
@@ -229,7 +222,6 @@ theorem cutLogBudget_designatedSupport_le {κ : Type*} [Fintype κ] {q : ℕ} (h
     have hR2 : 1 ≤ R ^ 2 := one_le_pow₀ hR
     have h1 : 1 + Real.log ((q : ℝ) ^ (designatedSupport G S₀ r₀ (a i)).card) ≤
         (1 + Kb * L) * R ^ 2 := by
-      have : Kb * L * R ^ 2 = Kb * L * ((r₀ : ℝ) + 1) ^ 2 := rfl
       linarith [mul_nonneg hKb hL]
     calc (1 + Real.log ((q : ℝ) ^ (designatedSupport G S₀ r₀ (a i)).card)) ^ 2
         ≤ ((1 + Kb * L) * R ^ 2) ^ 2 := pow_le_pow_left₀ (by positivity) h1 2
@@ -299,17 +291,14 @@ theorem truncatedConstraint_of_setEdist_eq_top {q : ℕ} {G : SimpleGraph ι} {S
     truncatedConstraint q G S₀ r₀ a k = k := by
   simp [truncatedConstraint, ha]
 
-open Classical in
 /-- **The truncated constraint acts on its designated support** (`03-quasilocal.tex`,
 lines 419–424): the ball expectation acts on the ball, and a retained constraint acting on
 the component of its anchor acts on the designated component. -/
 theorem truncatedConstraint_mem_supportedOperators {q : ℕ} (G : SimpleGraph ι)
     (S₀ : Finset ι) (r₀ : ℕ) (a : ι) {k : Matrix (ι → Fin q) (ι → Fin q) ℂ}
-    (hk : k ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-        (Finset.univ.filter fun x ↦ G.Reachable a x)) :
+    (hk : k ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (componentFinset G a)) :
     truncatedConstraint q G S₀ r₀ a k ∈
-      ManyBody.supportedOperators (fun _ ↦ Fin q) (designatedSupport G S₀ r₀ a : Finset ι) := by
-  classical
+      ManyBody.supportedOperators (fun _ ↦ Fin q) (designatedSupport G S₀ r₀ a) := by
   unfold truncatedConstraint designatedSupport
   split_ifs with h
   · exact hk

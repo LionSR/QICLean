@@ -16,47 +16,12 @@ These are the closed spectral conditions used in error reduction; positivity
 of the unsquared filter is not required
 \cite{gap:alvv16_spectral_projector_boundary,gap:alvv16_chebyshev_filter_positivity}.
 
-\begin{theorem}[Chebyshev improvement from a uniform polynomial reduction]
-    \label{thm:chebyshev_viability_polynomial_reduction}
-    \lean{Submodule.chebyshev_viability_of_polynomial_reduction}
-    \leanok
-    \uses{thm:chebyshev_spectral_projector, thm:spectral_projector_contract}
-    Fix a nonnegative integer $R$, a map $\Gamma$ on subspaces of
-    $\mathcal H_M$, and an operator-valued map $\mathcal F$ on complex
-    polynomials such that $\mathcal F(Q)=Q(H)$ for every $Q$.
-    Suppose the following reduction holds for every $Q$ of degree at most
-    $k$: whenever $S$ is $\delta$-viable for a subspace $T$ of $\mathcal H$,
-    $\delta<1$, and $d\ge0$, and $\mathcal F(Q)$ preserves $T$ and $T^\perp$
-    and satisfies, for every $t\in T$ and $z\in T^\perp$,
-    \begin{align}
-        \|\mathcal F(Q)t\|   & \ge\|t\|,     \\
-        \|\mathcal F(Q)z\|^2 & \le d\|z\|^2,
-    \end{align}
-    the subspace $\Gamma(S)$ has dimension at most $R\dim S$ and is
-    $d/(1-\delta)^2$-viable for $T$.
-    Then, under the spectral assumptions above, for every $\delta$-viable
-    subspace $S$ for $G$ with $\delta<1$, the subspace $\Gamma(S)$
-    has dimension at most $R\dim S$ and is
-    $\Delta/(1-\delta)^2$-viable for $G$.
-    Here $\Gamma$ and $\mathcal F$ are fixed before the spectral endpoints
-    and before $S$. This conditional composition uses
-    Theorem~4.2 of~\cite[lines 789--853]{Arad2016RigorousRG}
-    and the error-reduction argument of Lemma~2.9.
-\end{theorem}
-
-\begin{proof}\leanok
-    Choose the normalized real Chebyshev polynomial $p$ of degree $k$ and
-    regard it as a complex polynomial. Its evaluation is a spectral
-    projector with parameter~(\ref{eq:cheb_viable_error}). The closed spectral
-    gap gives invariance, expansion on $G$, and contraction on $G^\perp$.
-    Apply the supplied reduction to this polynomial and these bounds.
-\end{proof}
-
 \begin{theorem}[A common matrix family gives Chebyshev improvement]
     \label{thm:matrix_family_chebyshev_viability}
-    \lean{Matrix.chebyshev_viability_of_conjugated_polynomial_family}
+    \lean{Matrix.aeval_conjEuclideanCLM,
+        Matrix.chebyshev_viability_of_conjugated_polynomial_family_of_card_le}
     \leanok
-    \uses{thm:viable_tensor_decomposition, thm:chebyshev_viability_polynomial_reduction}
+    \uses{def:subspace_viable}
     Let $\Sigma,X,Y$ be finite sets, put $\mathcal H_M=\mathbb C^X$ and
     $\mathcal H_E=\mathbb C^Y$, and fix a unitary linear isometry
     $T:\mathbb C^\Sigma\longrightarrow\mathcal H_M\otimes\mathcal H_E$.
@@ -73,7 +38,8 @@ of the unsquared filter is not required
     above, then every $\delta$-viable $S$ for
     $G$ of~(\ref{eq:cheb_viable_low_space}), with $\delta<1$, satisfies
     \begin{align}
-        \dim\Gamma(S) & \le N\dim S,
+        \dim\Gamma(S) & \le N\dim S\le C\dim S
+        \quad\text{for every integer }C\ge N,
         \label{eq:cheb_viable_dimension}                                    \\
         \Gamma(S)     & \text{ is }\Delta/(1-\delta)^2\text{-viable for }G.
         \label{eq:cheb_viable_conclusion}
@@ -86,71 +52,17 @@ of the unsquared filter is not required
 \end{theorem}
 
 \begin{proof}\leanok
-    Polynomial evaluation commutes with the matrix action on Euclidean
-    space and with conjugation by $T$. Thus the filter is $Q(H)$.
-    For each $Q$, apply error reduction from its tensor decomposition
-    in~(\ref{eq:cheb_viable_family}). The uniform polynomial reduction
-    then gives~(\ref{eq:cheb_viable_dimension}) and~(\ref{eq:cheb_viable_conclusion}).
-\end{proof}
-
-\begin{theorem}[A numerical bound for the image sum]
-    \label{thm:matrix_family_chebyshev_viability_card_bound}
-    \lean{Matrix.chebyshev_viability_of_conjugated_polynomial_family_of_card_le}
-    \leanok
-    \uses{thm:matrix_family_chebyshev_viability}
-    Under the hypotheses of the common matrix family theorem, let $C$ be a
-    nonnegative integer with $N\le C$. The same fixed subspace
-    $\Gamma(S)$ then satisfies $\dim\Gamma(S)\le C\dim S$ and is
-    $\Delta/(1-\delta)^2$-viable for $G$, for every $\delta$-viable $S$
-    with $\delta<1$.
-    The numerical bound $C$ is fixed with the family before the spectral
-    endpoints and before $S$.
-\end{theorem}
-
-\begin{proof}\leanok
-    The dimension estimate follows from
-    $\dim\Gamma(S)\le N\dim S\le C\dim S$. The viable space and its error
-    are unchanged.
-\end{proof}
-
-\begin{theorem}[An actual matrix cluster and a fixed polynomial family]
-    \label{thm:actual_cluster_polynomial_viability}
-    \lean{Matrix.chebyshev_viability_of_actual_cluster_polynomial_family}
-    \leanok
-    \uses{def:subspace_viable}
-    Let $B$ be Hermitian on $\C^\Sigma$, with a supplied orthonormal
-    eigenbasis $v_i$ and eigenvalues $\lambda_i$. Write
-    $G_c=\operatorname{span}\{v_i:\lambda_i\le c\}$.
-    Fix a unitary linear isometry $T:\C^\Sigma\to\C^M\otimes\C^E$ and
-    matrices $W_1,\ldots,W_N$ on $\C^M$, where $N\le C$ and $k,C\in\N$.
-    Suppose that for every complex polynomial $Q$ of degree at most $k$
-    there are matrices $V_r(Q)$ on $\C^E$ such that
-    \begin{align}
-        TQ(B)T^{-1}=\sum_{r=1}^N W_r\otimes V_r(Q).
-    \end{align}
-    Assume $\eta_0<\eta_1\le U$, $G_{\eta_0}=G_{\eta_1}$ and $\|B\|\le U$.
-    Set
-    \begin{align}
-        \Delta    & =\bigl(2e^{-2k\sqrt{(\eta_1-\eta_0)/(U-\eta_0)}}\bigr)^2,\notag \\
-        \Gamma(S) & =\sum_{r=1}^N W_rS.
-    \end{align}
-    For every $\delta$-viable $S$ for $TG_{\eta_0}$ with $\delta<1$,
-    $\dim\Gamma(S)\le C\dim S$ and $\Gamma(S)$ is
-    $\Delta/(1-\delta)^2$-viable for $TG_{\eta_0}$.
-    The same family is used for every $Q,S,\delta$. No separate
-    nonnegativity assumption on $\delta$ is imposed.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:canonical_isometric_spectral_data,
-        thm:matrix_family_chebyshev_viability_card_bound}
-    Transfer the supplied low spectral spaces to an orthonormal spectral
-    basis of $TBT^{-1}$. The endpoint equality gives the closed spectral gap, and
-    the norm bound gives the upper spectral endpoint. Apply the common-family
-    Chebyshev estimate and transfer its target back to $TG_{\eta_0}$.
-    This is the finite-dimensional composition of the spectral filter and
-    error-reduction steps of~\cite[Theorem 4.2 and Lemma 2.9]{Arad2016RigorousRG};
-    the boundary convention is recorded in
-    \cite{gap:alvv16_spectral_projector_boundary}.
+    \uses{thm:chebyshev_spectral_projector, thm:spectral_projector_contract,
+        thm:viable_tensor_decomposition}
+    Choose the normalized real Chebyshev polynomial $Q$ of degree $k$ and
+    regard it as a complex polynomial. Then $Q(H)$ is a spectral projector
+    with parameter~(\ref{eq:cheb_viable_error}), and the closed spectral gap
+    gives invariance of $G$ and $G^\perp$, expansion on $G$ and contraction on
+    $G^\perp$. Polynomial evaluation commutes with the matrix action on
+    Euclidean space and with conjugation by $T$, so $Q(H)=TQ(H_0)T^{-1}$ has
+    the tensor decomposition~(\ref{eq:cheb_viable_family}). Error reduction
+    from this decomposition gives~(\ref{eq:cheb_viable_dimension})
+    and~(\ref{eq:cheb_viable_conclusion}).
 \end{proof}
 
 \begin{lemma}[Actual powers and ordered tensor words]
@@ -195,68 +107,75 @@ of the unsquared filter is not required
     (\ref{eq:operator_word_power_improvement}).
 \end{proof}
 
-\begin{lemma}[One polynomial family for every filter power]
+\begin{theorem}[One polynomial family for every filter power]
     \label{thm:actual_cluster_chebyshev_word_powers}
-    \lean{Matrix.exists_chebyshev_tensor_family_of_actual_cluster,
-        Matrix.chebyshev_word_power_viability_of_actual_cluster_polynomial_family}
+    \lean{Matrix.exists_chebyshev_tensor_family_of_actual_cluster}
     \leanok
-    Under the hypotheses of Theorem~\ref{thm:actual_cluster_polynomial_viability},
-    define $W_w=W_{w_1}\cdots W_{w_a}$ for $w\in\{1,\ldots,N\}^a$.
-    The same target $TG_{\eta_0}$ is used for every $a\ge0$ and every
-    viable input $S$. The actual image sum $V_a=\sum_w W_wS$ has
-    dimension at most $C^a\dim S$ and is
-    $\Delta^a/(1-\delta)^2$-viable for $TG_{\eta_0}$ whenever $S$ is
-    $\delta$-viable and $\delta<1$.
-    The Chebyshev polynomial and its complementary tensor factors are
-    chosen before $a,S,\delta$.
-    The actual operator $K=\sum_i A_i\otimes R_i$ and its complementary
-    factors are also obtained: $K$ preserves the actual target and its
-    orthogonal complement, has minimum norm gain one on the target, and
-    squared contraction at most $\Delta$ on its complement. It need not
-    be the identity or scalar on the low-energy band.
-\end{lemma}
+    \uses{def:spectral_span_le, def:subspace_viable}
+    Let $B$ be Hermitian on $\C^\Sigma$, with an orthonormal
+    eigenbasis $v_i$ and eigenvalues $\lambda_i$. Write
+    $G_c=\operatorname{span}\{v_i:\lambda_i\le c\}$.
+    Fix a unitary linear isometry $T:\C^\Sigma\to\C^M\otimes\C^E$ and
+    matrices $W_1,\ldots,W_N$ on $\C^M$, where $N\le C$ and $k,C\in\N$.
+    Suppose that for every complex polynomial $Q$ of degree at most $k$
+    there are matrices $V_r(Q)$ on $\C^E$ such that
+    \begin{align}
+        TQ(B)T^{-1}=\sum_{r=1}^N W_r\otimes V_r(Q).
+        \label{eq:cluster_polynomial_family}
+    \end{align}
+    Assume $\eta_0<\eta_1\le U$, $G_{\eta_0}=G_{\eta_1}$ and $\|B\|\le U$, and
+    set $\Delta=\bigl(2e^{-2k\sqrt{(\eta_1-\eta_0)/(U-\eta_0)}}\bigr)^2$.
+    Then there are operators $R_1,\ldots,R_N$ on $\C^E$ such that
+    $K=\sum_r W_r\otimes R_r$ preserves $TG_{\eta_0}$ and its orthogonal
+    complement and satisfies
+    \begin{align}
+        \|Kt\|\ge\|t\|\quad(t\in TG_{\eta_0}),
+        \qquad
+        \|Kz\|^2\le\Delta\|z\|^2\quad(z\in(TG_{\eta_0})^\perp).
+    \end{align}
+    For every $a\ge0$ and every $\delta$-viable $S$ for $TG_{\eta_0}$ with
+    $\delta<1$, the image sum $V_a=\sum_{w\in\{1,\ldots,N\}^a}W_{w_1}\cdots
+    W_{w_a}S$ has dimension at most $C^a\dim S$ and is
+    $\Delta^a/(1-\delta)^2$-viable for $TG_{\eta_0}$. The operators $R_r$ do
+    not depend on $a$, $S$ or $\delta$, and $K$ need not be the identity or a
+    scalar on $TG_{\eta_0}$.
+\end{theorem}
 \begin{proof}\leanok
     \uses{thm:canonical_isometric_spectral_data,thm:chebyshev_spectral_projector,
-        thm:spectral_operator_word_powers}
-    Derive the canonical spectral data from the actual Hermitian matrix.
-    Choose its Chebyshev polynomial once, obtain the actual complementary
-    factors from the common polynomial decomposition, and use
-    (\ref{eq:operator_word_power_improvement}). The actual number of
-    words is $N^a\le C^a$.
+        thm:spectral_projector_contract,thm:spectral_operator_word_powers}
+    Transfer the low spectral spaces to an orthonormal eigenbasis of
+    $TBT^{-1}$. The equality $G_{\eta_0}=G_{\eta_1}$ gives the closed spectral
+    gap and the norm bound gives the upper spectral endpoint. Let $K$ be the
+    Chebyshev polynomial of degree $k$ evaluated at $TBT^{-1}$; its tensor
+    factors come from~(\ref{eq:cluster_polynomial_family}). Now use
+    (\ref{eq:operator_word_power_improvement}); the number of words is
+    $N^a\le C^a$. This is the finite-dimensional composition of the spectral
+    filter and error-reduction steps
+    of~\cite[Theorem 4.2 and Lemma 2.9]{Arad2016RigorousRG}; the boundary
+    convention is recorded in~\cite{gap:alvv16_spectral_projector_boundary}.
 \end{proof}
 
 \begin{lemma}[A polynomial dimension scale for a powered step]
     \label{thm:viable_node_power_parameters}
     \lean{Nat.viable_node_power_bounds, Nat.viable_node_sample_ratio,
-        Real.viable_node_power_tradeoff_lt,
-        Real.viable_node_sample_overlap_lower,
-        Real.viable_node_power_error_bound}
+        Real.viable_node_sample_overlap_lower}
     \leanok
     Let $D\ge2$ and $s\ge1$ be integers, and set
     $a=\lceil\log_D(D^2s)\rceil$, interpreted as the upper integer logarithm.
     Then $a\ge2$, $D^2s\le D^a\le D^3s$ and
     $(D^a)^2s\le D^6s^3$.
-    If $\Delta\ge0$, $0<b<1$ and $D^{12}\Delta\le b$, then
-    $(D^a)^{12}\Delta^a<b$.
-    Suppose further that $1\le Q\le D^{12}s^6$ and $\delta\le1/4$. Put
-    $c=(1-\delta)\min(s,Q)/(8Q)$. Then
+    If $1\le Q\le D^{12}s^6$ and $\delta\le1/4$, then
     \begin{align}
-        c                    & \ge\frac{3}{32D^{12}s^5}>0,     &
-        \frac{\Delta^a}{c^2} & \le\frac{1024}{9}\frac{b}{s^2}.
-        \label{eq:viable_node_power_error}
+        \frac{(1-\delta)\min(s,Q)}{8Q} & \ge\frac{3}{32D^{12}s^5}>0.
     \end{align}
     These are scalar estimates; no sampling event or recursive family is
     part of the hypotheses or conclusion.
 \end{lemma}
 \begin{proof}\leanok
     The defining inequalities for the upper integer logarithm give the
-    two bounds on $D^a$ and the cubic dimension bound. The tradeoff is
-    $(D^{12}\Delta)^a\le b^a<b$.
+    two bounds on $D^a$ and the cubic dimension bound.
     In both cases $Q\le s$ and $s<Q$ one has
-    $Q\le D^{12}s^5\min(s,Q)$, yielding the lower bound on $c$.
-    Also $D^a\ge D^2s$, so
-    $\Delta^a\le b/(D^{24}s^{12})$. Divide by the squared overlap bound
-    to obtain (\ref{eq:viable_node_power_error}).
+    $Q\le D^{12}s^5\min(s,Q)$, yielding the second estimate.
 \end{proof}
 
 \begin{lemma}[Powers of bounds on invariant subspaces]
@@ -326,7 +245,7 @@ of the unsquared filter is not required
         Matrix.soft_low_density_window_closeness,
         Matrix.soft_low_density_chebyshev_viability}
     \leanok
-    \uses{thm:actual_cluster_polynomial_viability}
+    \uses{thm:actual_cluster_chebyshev_word_powers}
     For nonnegative perturbation and truncation parameters $(\xi,\delta,s,b)$
     with $0<\delta<1$ and $s>0$, the soft window perturbation loss is
     nonnegative and bounds the closeness of the spectral low-energy window of
@@ -339,6 +258,6 @@ of the unsquared filter is not required
     Nonnegativity of the perturbation loss follows from positivity of each
     summand. Comparing spectral windows via the soft-truncation residual gives
     the window-closeness estimate, and composing with
-    Theorem~\ref{thm:actual_cluster_polynomial_viability} establishes
+    Theorem~\ref{thm:actual_cluster_chebyshev_word_powers} establishes
     Chebyshev viability.
 \end{proof}

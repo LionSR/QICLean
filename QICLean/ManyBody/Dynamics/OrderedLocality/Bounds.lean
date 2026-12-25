@@ -7,8 +7,8 @@ module
 
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import QICLean.Analysis.Calculus.IntegralGronwall
 import QICLean.ManyBody.Dynamics.OrderedLocality.DifferenceBound
-import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Locality of dynamics in the ordered norm (Kim, Section 4, Proposition 2)
@@ -22,8 +22,7 @@ submultiplicative bipartition norm `ManyBody.splitNorm` to prove **Proposition 2
 * `ManyBody.log_orderedLocalitySup_le_shortTime` — short-time / distance-decay bound (Eq. 370),
 * `ManyBody.log_orderedNorm_pieceEvolution_le_linear` — large-time linear bound via `splitNorm`
   (Section 4, lines 374–381),
-* `ManyBody.orderedNorm_exp_le_locality` — **Proposition 2 (`prop:locality`)** for all `t : ℝ`,
-* `ManyBody.orderedNorm_hermitianUnitaryPath_le_locality` — `Matrix.hermitianUnitaryPath` form.
+* `ManyBody.orderedNorm_exp_le_locality` — **Proposition 2 (`prop:locality`)** for all `t : ℝ`.
 -/
 
 @[expose] public section
@@ -89,119 +88,60 @@ private theorem orderedNorm_differenceOp_KR_le
   let G_u := orderedLocalitySup X A B C r_H J β u
   have hG_nn : 0 ≤ G_u := orderedLocalitySup_nonneg hcover r_H J β u
   let SR := Finset.univ.filter (fun Z : Finset (integerBox a b) ↦ Z ⊆ B ∪ C ∧ ¬ (Z ⊆ B))
-  have hsum_D :
-      orderedNorm A B C (differenceOp B C β P u (K.hamOf (fun Z ↦ Z ⊆ B ∪ C ∧ ¬ (Z ⊆ B)))) ≤
-      ∑ Z ∈ SR, orderedNorm A B C (differenceOp B C β P u (K.term Z)) := by
-    simp only [LocalTermFamily.hamOf, differenceOp_sum]
-    exact orderedProductNorm_sum_le hcov SR _
+  -- one term of the Hamiltonian, seen from a site `y ∈ C` of its support
+  let c := localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) *
+    G_u * (v * u) * Real.exp (v * u) * Real.exp (μ * (r_H : ℝ))
   have hM := one_le_localExpansionFactor D d r_H
-  have hpref_nn : 0 ≤ localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) *
-      G_u * (v * u) * Real.exp (v * u) := by positivity
-  have hZ_le : ∀ Z ∈ SR,
-      orderedNorm A B C (differenceOp B C β P u (K.term Z)) ≤
-        localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) *
-          G_u * (v * u) * Real.exp (v * u) * Real.exp (μ * (r_H : ℝ)) *
-          ∑ y ∈ C, if y ∈ Z then ‖K.term Z‖ * Real.exp (-(μ * (siteRegionDist A y : ℝ)))
-            else 0 := by
-    intro Z hZ
-    obtain ⟨hZBC, hZnotB⟩ := (Finset.mem_filter.mp hZ).2
+  have hc : 0 ≤ c := by positivity
+  let e (y : integerBox a b) : ℝ := Real.exp (-(μ * (siteRegionDist A y : ℝ)))
+  have hterm (y : integerBox a b) (Z : Finset (integerBox a b)) (hy : y ∈ Z) (hZ : Z ⊆ B ∪ C) :
+      orderedNorm A B C (differenceOp B C β P u (K.term Z)) ≤ c * (‖K.term Z‖ * e y) := by
     by_cases hdiam : ∀ y₁ ∈ Z, ∀ y₂ ∈ Z, l1Dist y₁.val y₂.val ≤ r_H
-    · have hlem := orderedNorm_differenceOp_le_locality hd hcover hA hr hJ hβ hβJ P hu
-        hZBC hdiam (K.mem Z)
-      have hex : ∃ y ∈ Z, y ∈ C := by
-        have h1 : ∃ y ∈ Z, y ∉ B := by
-          by_contra h; push Not at h; exact hZnotB fun y hy ↦ h y hy
-        obtain ⟨y, hyZ, hyB⟩ := h1
-        exact ⟨y, hyZ, (Finset.mem_union.mp (hZBC hyZ)).resolve_left hyB⟩
-      obtain ⟨y₀, hy₀Z, hy₀C⟩ := hex
-      have hdist_y : siteRegionDist A y₀ ≤ regionDist A Z + r_H :=
-        siteRegionDist_le_regionDist_add_of_diam hA hy₀Z hdiam
-      have hexp_y : Real.exp (-(μ * (regionDist A Z : ℝ))) ≤
-          Real.exp (μ * (r_H : ℝ)) * Real.exp (-(μ * (siteRegionDist A y₀ : ℝ))) := by
+    · refine (orderedNorm_differenceOp_le_locality hd hcover hA hr hJ hβ hβJ P hu hZ hdiam
+        (K.mem Z)).trans ?_
+      have hexp : Real.exp (-(μ * (regionDist A Z : ℝ))) ≤ Real.exp (μ * (r_H : ℝ)) * e y := by
+        have hdist : (siteRegionDist A y : ℝ) ≤ (regionDist A Z : ℝ) + (r_H : ℝ) := by
+          exact_mod_cast siteRegionDist_le_regionDist_add_of_diam hA hy hdiam
         rw [← Real.exp_add]
-        refine Real.exp_le_exp.mpr ?_
-        have hcast : (siteRegionDist A y₀ : ℝ) ≤ (regionDist A Z : ℝ) + (r_H : ℝ) := by
-          exact_mod_cast hdist_y
-        nlinarith only [hμ_nn, hcast]
-      have hsingle : ‖K.term Z‖ * Real.exp (-(μ * (siteRegionDist A y₀ : ℝ))) ≤
-          ∑ y ∈ C,
-            if y ∈ Z then ‖K.term Z‖ * Real.exp (-(μ * (siteRegionDist A y : ℝ))) else 0 := by
-        have h1 := Finset.single_le_sum
-          (f := fun y ↦ if y ∈ Z then ‖K.term Z‖ * Real.exp (-(μ * (siteRegionDist A y : ℝ)))
-            else 0)
-          (fun y _ ↦ by split_ifs <;> positivity) hy₀C
-        simpa [hy₀Z] using h1
-      refine hlem.trans ?_
+        exact Real.exp_le_exp.mpr (by nlinarith only [hμ_nn, hdist])
       rw [sub_eq_add_neg, Real.exp_add]
-      calc localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * ‖K.term Z‖ *
-              G_u * (v * u) * (Real.exp (v * u) * Real.exp (-(μ * (regionDist A Z : ℝ))))
-          = (localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) *
-              G_u * (v * u) * Real.exp (v * u)) *
-              (‖K.term Z‖ * Real.exp (-(μ * (regionDist A Z : ℝ)))) := by ring
-        _ ≤ (localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) *
-              G_u * (v * u) * Real.exp (v * u)) *
-              (‖K.term Z‖ * (Real.exp (μ * (r_H : ℝ)) *
-                Real.exp (-(μ * (siteRegionDist A y₀ : ℝ))))) :=
-            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hexp_y (norm_nonneg _)) hpref_nn
-        _ = (localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) *
-              G_u * (v * u) * Real.exp (v * u) * Real.exp (μ * (r_H : ℝ))) *
-              (‖K.term Z‖ * Real.exp (-(μ * (siteRegionDist A y₀ : ℝ)))) := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left hsingle (mul_nonneg hpref_nn (Real.exp_pos _).le)
-    · have h0 : K.term Z = 0 := K.zero_of_not_diam Z hdiam
-      simp [h0, differenceOp, pieceHeisenberg, orderedNorm]
-  have hsum_C : ∑ Z ∈ SR, ∑ y ∈ C,
-        (if y ∈ Z then ‖K.term Z‖ * Real.exp (-(μ * (siteRegionDist A y : ℝ))) else 0) ≤
-      J * (B_D * (boxBoundary A).card * Real.exp (-(η * (regionDist A C : ℝ)))) := by
-    calc ∑ Z ∈ SR, ∑ y ∈ C,
-            (if y ∈ Z then ‖K.term Z‖ * Real.exp (-(μ * (siteRegionDist A y : ℝ))) else 0)
-        ≤ ∑ Z : Finset (integerBox a b), ∑ y ∈ C,
-            (if y ∈ Z then ‖K.term Z‖ * Real.exp (-(μ * (siteRegionDist A y : ℝ))) else 0) :=
-          Finset.sum_le_univ_sum_of_nonneg fun Z ↦ Finset.sum_nonneg fun y _ ↦ by
-            split_ifs <;> positivity
-      _ = ∑ y ∈ C, ∑ Z : Finset (integerBox a b),
-            (if y ∈ Z then ‖K.term Z‖ * Real.exp (-(μ * (siteRegionDist A y : ℝ))) else 0) :=
-          Finset.sum_comm
-      _ = ∑ y ∈ C, (∑ Z ∈ Finset.univ.filter (fun Z ↦ y ∈ Z), ‖K.term Z‖) *
-            Real.exp (-(μ * (siteRegionDist A y : ℝ))) := by
-          refine Finset.sum_congr rfl fun y _ ↦ ?_
-          rw [Finset.sum_mul, Finset.sum_filter]
-      _ ≤ ∑ y ∈ C, J * Real.exp (-(μ * (siteRegionDist A y : ℝ))) :=
-          Finset.sum_le_sum fun y _ ↦
-            mul_le_mul_of_nonneg_right (K.site_bound y) (Real.exp_pos _).le
-      _ = J * ∑ y ∈ C, Real.exp (-(μ * (siteRegionDist A y : ℝ))) := (Finset.mul_sum _ _ _).symm
-      _ ≤ J * (B_D * (boxBoundary A).card * Real.exp (-(η * (regionDist A C : ℝ)))) :=
-          mul_le_mul_of_nonneg_left (sum_exp_neg_siteRegionDist_le hr hη_nn hμ_eq hA hAC_disj) hJ
-  have hhalf : localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) *
-      β * J * Real.exp (μ * (r_H : ℝ)) = (1 / 2) * v := by
-    rw [← hvel_eq]; unfold localityStepFactor; ring
-  calc β * orderedNorm A B C (differenceOp B C β P u (K.hamOf (fun Z ↦ Z ⊆ B ∪ C ∧ ¬ (Z ⊆ B))))
-      ≤ β * ∑ Z ∈ SR, orderedNorm A B C (differenceOp B C β P u (K.term Z)) :=
-        mul_le_mul_of_nonneg_left hsum_D hβ
-    _ ≤ β * ∑ Z ∈ SR, (localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) *
-          G_u * (v * u) * Real.exp (v * u) * Real.exp (μ * (r_H : ℝ)) *
-          ∑ y ∈ C, if y ∈ Z then ‖K.term Z‖ * Real.exp (-(μ * (siteRegionDist A y : ℝ)))
-            else 0) :=
-        mul_le_mul_of_nonneg_left (Finset.sum_le_sum hZ_le) hβ
-    _ = β * (localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) *
-          G_u * (v * u) * Real.exp (v * u) * Real.exp (μ * (r_H : ℝ)) *
-          ∑ Z ∈ SR, ∑ y ∈ C,
-            if y ∈ Z then ‖K.term Z‖ * Real.exp (-(μ * (siteRegionDist A y : ℝ))) else 0) := by
-        congr 1
-        rw [← Finset.mul_sum]
-    _ ≤ β * (localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) *
-          G_u * (v * u) * Real.exp (v * u) * Real.exp (μ * (r_H : ℝ)) *
-          (J * (B_D * (boxBoundary A).card * Real.exp (-(η * (regionDist A C : ℝ)))))) :=
-        mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left hsum_C (mul_nonneg hpref_nn (Real.exp_pos _).le)) hβ
-    _ = (localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) *
-          β * J * Real.exp (μ * (r_H : ℝ))) *
+      calc _ = localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * G_u * (v * u) *
+            Real.exp (v * u) * ‖K.term Z‖ * Real.exp (-(μ * (regionDist A Z : ℝ))) := by ring
+        _ ≤ localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * G_u * (v * u) *
+            Real.exp (v * u) * ‖K.term Z‖ * (Real.exp (μ * (r_H : ℝ)) * e y) := by gcongr
+        _ = _ := by ring
+    · simp [K.zero_of_not_diam Z hdiam, differenceOp, pieceHeisenberg, orderedNorm]
+  have hsum : orderedNorm A B C
+      (differenceOp B C β P u (K.hamOf (fun Z ↦ Z ⊆ B ∪ C ∧ ¬ (Z ⊆ B)))) ≤
+      c * (J * (B_D * (boxBoundary A).card * Real.exp (-(η * (regionDist A C : ℝ))))) := by
+    calc _ ≤ ∑ Z with Z ⊆ B ∪ C ∧ ¬ (Z ⊆ B),
+            orderedNorm A B C (differenceOp B C β P u (K.term Z)) := by
+          simp only [LocalTermFamily.hamOf, differenceOp_sum]
+          exact orderedProductNorm_sum_le hcov _ _
+      _ ≤ ∑ Z with Z ⊆ B ∪ C ∧ ¬ (Z ⊆ B), ∑ y ∈ C with y ∈ Z, c * (‖K.term Z‖ * e y) := by
+          refine Finset.sum_le_sum fun Z hZ ↦ ?_
+          obtain ⟨hZBC, hZB⟩ := (Finset.mem_filter.mp hZ).2
+          obtain ⟨y, hyZ, hyB⟩ := Finset.not_subset.mp hZB
+          exact (hterm y Z hyZ hZBC).trans (Finset.single_le_sum
+            (f := fun y ↦ c * (‖K.term Z‖ * e y)) (fun y _ ↦ by positivity) (Finset.mem_filter.mpr
+              ⟨(Finset.mem_union.mp (hZBC hyZ)).resolve_left hyB, hyZ⟩))
+      _ ≤ ∑ Z, ∑ y ∈ C with y ∈ Z, c * (‖K.term Z‖ * e y) :=
+          Finset.sum_le_univ_sum_of_nonneg fun Z ↦ Finset.sum_nonneg fun y _ ↦ by positivity
+      _ = ∑ y ∈ C, c * ((∑ Z with y ∈ Z, ‖K.term Z‖) * e y) := by
+          simp only [Finset.sum_filter, Finset.mul_sum, Finset.sum_mul]
+          rw [Finset.sum_comm]
+          exact Finset.sum_congr rfl fun y _ ↦ Finset.sum_congr rfl fun Z _ ↦ by split_ifs <;> simp
+      _ ≤ ∑ y ∈ C, c * (J * e y) := by gcongr with y; exact K.site_bound y
+      _ ≤ _ := by
+          rw [← Finset.mul_sum, ← Finset.mul_sum]
+          gcongr
+          exact sum_exp_neg_siteRegionDist_le hr hη_nn hμ_eq hA hAC_disj
+  calc _ ≤ β * (c * (J * (B_D * (boxBoundary A).card *
+        Real.exp (-(η * (regionDist A C : ℝ)))))) := by gcongr
+    _ = (1 / 2) * (localityStepFactor D d r_H * β * J * Real.exp (μ * (r_H : ℝ))) *
           (B_D * (boxBoundary A).card * Real.exp (-(η * (regionDist A C : ℝ))) *
-          v * (u * Real.exp (v * u)) * G_u) := by ring
-    _ = ((1 / 2) * v) *
-          (B_D * (boxBoundary A).card * Real.exp (-(η * (regionDist A C : ℝ))) *
-          v * (u * Real.exp (v * u)) * G_u) := by rw [hhalf]
-    _ = ((1 / 2) * B_D * (boxBoundary A).card * Real.exp (-(η * (regionDist A C : ℝ))) * v ^ 2 *
-          (u * Real.exp (v * u))) * G_u := by ring
+          v * (u * Real.exp (v * u)) * G_u) := by simp only [c]; unfold localityStepFactor; ring
+    _ = _ := by rw [hvel_eq]; ring
 
 /-- **Short-time / distance-decay Gronwall bound** (Kim, Eq. 370):
 `log (G_{A:C|B}(t)) ≤ localityPrefactor D d r_H * |∂A| * (v t)^2 * exp (v t - η dist(A, C))`. -/
@@ -267,9 +207,9 @@ theorem log_orderedLocalitySup_le_shortTime
     rw [← intervalIntegral.integral_const_mul]
     exact intervalIntegral.integral_mono_on hs.1 (hf_int.const_mul β) hrhs_int fun u hu ↦
       orderedNorm_differenceOp_KR_le hd hcover hr hdist hJ hβ hβJ P (activeHam hJ P u) hu.1
-  have hgron := picard_gronwall_le_exp ht hφ_cont
+  have hgron := le_exp_integral_of_le_one_add_integral ht hφ_cont
     (fun s hs ↦ mul_nonneg hK_nn (mul_nonneg hs.1 (Real.exp_pos _).le))
-    hG_int (fun s _ ↦ orderedLocalitySup_le_card_sq hcover r_H J β s) hG_ineq
+    hG_int hG_ineq
   have hint_u : ∫ u in (0 : ℝ)..t, u = t ^ 2 / 2 := by simp
   have hint_φ : ∫ u in (0 : ℝ)..t, φ u ≤
       localityPrefactor D d r_H * (boxBoundary A).card *
@@ -308,73 +248,45 @@ private theorem splitNorm_crossingHam_le
     (K : LocalTermFamily X r_H J) :
     splitNorm A (K.hamOf (fun Z ↦ (∃ x ∈ Z, x ∈ A) ∧ (∃ y ∈ Z, y ∉ A))) ≤
       localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * J * (boxBoundary A).card := by
-  let Dom := { Z : Finset (integerBox a b) // ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H }
-  have hcross_sum :
-      ∑ Z ∈ Finset.univ.filter (fun Z : Finset (integerBox a b) ↦
-          (∃ x ∈ Z, x ∈ A) ∧ (∃ y ∈ Z, y ∉ A)), ‖K.term Z‖ ≤
-        ((2 * r_H + 1) ^ D : ℝ) * J * (boxBoundary A).card := by
-    have hsub_le := sum_weight_crossing_le (ι := Dom) A (fun Z ↦ Z.val) (fun Z ↦ ‖K.term Z.val‖)
-      J r_H (fun _ ↦ norm_nonneg _) hJ (fun Z ↦ Z.property) fun x ↦ by
-        have h1 : ∑ Z ∈ Finset.univ.filter (fun Z : Dom ↦ x ∈ Z.val), ‖K.term Z.val‖ ≤
-            ∑ Z ∈ Finset.univ.filter (fun Z : Finset (integerBox a b) ↦ x ∈ Z), ‖K.term Z‖ := by
-          rw [← Finset.sum_image (f := fun Z : Finset (integerBox a b) ↦ ‖K.term Z‖)
-            (g := Subtype.val) (fun _ _ _ _ h ↦ Subtype.ext h)]
-          refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun _ _ _ ↦ norm_nonneg _
-          intro Z hZ
-          obtain ⟨Z', hZ', rfl⟩ := Finset.mem_image.mp hZ
-          exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hZ').2⟩
-        exact h1.trans (K.site_bound x)
-    refine le_trans ?_ hsub_le
-    have himg : Finset.sum
-        (Finset.univ.filter (fun Z : Finset (integerBox a b) ↦
-          (∃ x ∈ Z, x ∈ A) ∧ (∃ y ∈ Z, y ∉ A))) (fun Z ↦ ‖K.term Z‖) =
-        ∑ Z ∈ Finset.univ.filter (fun Z : Dom ↦
-          (∃ x ∈ Z.val, x ∈ A) ∧ (∃ y ∈ Z.val, y ∉ A)), ‖K.term Z.val‖ := by
-      rw [← Finset.sum_image (f := fun Z : Finset (integerBox a b) ↦ ‖K.term Z‖)
-        (g := Subtype.val) (fun _ _ _ _ h ↦ Subtype.ext h)]
-      refine (Finset.sum_subset_zero_on_sdiff ?_ ?_ fun _ _ ↦ rfl).symm
-      · intro Z hZ
-        obtain ⟨Z', hZ', rfl⟩ := Finset.mem_image.mp hZ
-        exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hZ').2⟩
-      · intro Z hZ
-        simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and,
-          Finset.mem_image, not_exists, not_and] at hZ
-        have hnotdiam : ¬ (∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H) := fun hd ↦
-          hZ.2 (⟨Z, hd⟩ : Dom) hZ.1 rfl
-        simp [K.zero_of_not_diam Z hnotdiam]
-    rw [himg]
-  have hterm_le : ∀ Z : Finset (integerBox a b),
+  -- the crossing terms have small diameter, so they are counted at the boundary of `A`
+  have hsum : ∑ Z with (∃ x ∈ Z, x ∈ A) ∧ (∃ y ∈ Z, y ∉ A), ‖K.term Z‖ ≤
+      ((2 * r_H + 1) ^ D : ℝ) * J * (boxBoundary A).card := by
+    classical
+    let S (Z : Finset (integerBox a b)) : Finset (integerBox a b) :=
+      if ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H then Z else ∅
+    have hS (Z) : S Z ⊆ Z := by unfold S; split_ifs <;> simp
+    rw [← Finset.sum_filter_ne_zero]
+    refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg (fun Z hZ ↦ ?_)
+      fun _ _ _ ↦ norm_nonneg _)
+      (sum_weight_crossing_le A S (fun Z ↦ ‖K.term Z‖) J r_H (fun _ ↦ norm_nonneg _) hJ
+        (fun Z ↦ ?_) fun x ↦ (Finset.sum_le_sum_of_subset_of_nonneg (fun Z hZ ↦ ?_)
+          fun _ _ _ ↦ norm_nonneg _).trans (K.site_bound x))
+    · obtain ⟨hZ, h0⟩ := Finset.mem_filter.mp hZ
+      have hdiam : ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H := by
+        by_contra h
+        exact h0 (by rw [K.zero_of_not_diam Z h, norm_zero])
+      have hSZ : S Z = Z := ite_eq_left hdiam
+      simpa only [Finset.mem_filter, Finset.mem_univ, true_and, hSZ] using hZ
+    · unfold S; split_ifs with h
+      · exact h
+      · simp
+    · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hS Z (Finset.mem_filter.mp hZ).2⟩
+  have hterm (Z : Finset (integerBox a b)) :
       splitNorm A (K.term Z) ≤ localExpansionFactor D d r_H * ‖K.term Z‖ := by
-    intro Z
     by_cases hdiam : ∀ x ∈ Z, ∀ y ∈ Z, l1Dist x.val y.val ≤ r_H
     · have h1 := orderedProductNorm_mul_left_le_of_supported (Finset.union_compl A) (K.mem Z) 1
       rw [Matrix.mul_one] at h1
-      have h2 : orderedProductNorm A Aᶜ (1 : Matrix (Config X) (Config X) ℂ) ≤ 1 :=
-        orderedProductNorm_one_le _ _
-      calc splitNorm A (K.term Z)
-          ≤ (∏ v ∈ Z, (Fintype.card (X v) : ℝ) ^ 2) * ‖K.term Z‖ * 1 :=
-            h1.trans (mul_le_mul_of_nonneg_left h2 (mul_nonneg
-              (Finset.prod_nonneg fun _ _ ↦ sq_nonneg _) (norm_nonneg _)))
-        _ ≤ localExpansionFactor D d r_H * ‖K.term Z‖ := by
-            rw [mul_one]
-            exact mul_le_mul_of_nonneg_right (prod_card_sq_le_localExpansionFactor hd hdiam)
-              (norm_nonneg _)
+      refine h1.trans ((mul_le_of_le_one_right (by positivity)
+        (orderedProductNorm_one_le _ _)).trans ?_)
+      gcongr
+      exact prod_card_sq_le_localExpansionFactor hd hdiam
     · simp [K.zero_of_not_diam Z hdiam, splitNorm]
-  calc splitNorm A (K.hamOf (fun Z ↦ (∃ x ∈ Z, x ∈ A) ∧ (∃ y ∈ Z, y ∉ A)))
-      ≤ ∑ Z ∈ Finset.univ.filter (fun Z ↦ (∃ x ∈ Z, x ∈ A) ∧ (∃ y ∈ Z, y ∉ A)),
-          splitNorm A (K.term Z) := orderedProductNorm_sum_le (Finset.union_compl A) _ _
-    _ ≤ ∑ Z ∈ Finset.univ.filter (fun Z ↦ (∃ x ∈ Z, x ∈ A) ∧ (∃ y ∈ Z, y ∉ A)),
-          localExpansionFactor D d r_H * ‖K.term Z‖ :=
-        Finset.sum_le_sum fun Z _ ↦ hterm_le Z
-    _ = localExpansionFactor D d r_H *
-          ∑ Z ∈ Finset.univ.filter (fun Z ↦ (∃ x ∈ Z, x ∈ A) ∧ (∃ y ∈ Z, y ∉ A)),
-            ‖K.term Z‖ := (Finset.mul_sum _ _ _).symm
-    _ ≤ localExpansionFactor D d r_H *
-          (((2 * r_H + 1) ^ D : ℝ) * J * (boxBoundary A).card) :=
-        mul_le_mul_of_nonneg_left hcross_sum
-          (by linarith [one_le_localExpansionFactor D d r_H])
-    _ = localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * J * (boxBoundary A).card := by
-        unfold localBallCard; push_cast; ring
+  have hM := one_le_localExpansionFactor D d r_H
+  refine (orderedProductNorm_sum_le (Finset.union_compl A) _ _).trans
+    ((Finset.sum_le_sum fun Z _ ↦ hterm Z).trans ?_)
+  rw [← Finset.mul_sum]
+  refine (mul_le_mul_of_nonneg_left hsum (by linarith)).trans_eq ?_
+  unfold localBallCard; push_cast; ring
 
 /-- **Large-time linear bound via `splitNorm`** (Kim, Section 4, lines 374–381):
 `log (‖U(t)‖_{A:C|B}) ≤ localityPrefactor D d r_H * |∂A| * (v * t)`. -/
@@ -387,171 +299,97 @@ theorem log_orderedNorm_pieceEvolution_le_linear
     Real.log (orderedNorm A B C (pieceEvolution (fun _ ↦ True) β P t)) ≤
       localityPrefactor D d r_H * (boxBoundary A).card * (v * t) := by
   intro v
+  let U := pieceEvolution (fun _ ↦ True) β P
   let UA := pieceEvolution (fun Z ↦ Z ⊆ A) β P
   let UAc := pieceEvolution (fun Z ↦ Z ⊆ Aᶜ ∧ Z.Nonempty) β P
   let U0 : ℝ → Matrix (Config X) (Config X) ℂ := fun s ↦ UA s * UAc s
-  let W : ℝ → Matrix (Config X) (Config X) ℂ := fun s ↦
-    (U0 s)ᴴ * pieceEvolution (fun _ ↦ True) β P s
+  let W : ℝ → Matrix (Config X) (Config X) ℂ := fun s ↦ (U0 s)ᴴ * U s
   let Kcross (K : LocalTermFamily X r_H J) : Matrix (Config X) (Config X) ℂ :=
     K.hamOf (fun Z ↦ (∃ x ∈ Z, x ∈ A) ∧ (∃ y ∈ Z, y ∉ A))
-  let C_lin : ℝ := localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * β * J *
-    (boxBoundary A).card
-  have hC_nn : 0 ≤ C_lin := by
-    have hM := one_le_localExpansionFactor D d r_H
-    positivity
-  have hU0_inv : ∀ s (M : Matrix (Config X) (Config X) ℂ),
-      splitNorm A ((U0 s)ᴴ * M * U0 s) = splitNorm A M := by
-    intro s M
-    have hUA_s : UA s ∈ supportedOperators X A :=
-      pieceEvolution_mem_supportedOperators (fun _ h ↦ h) β P s
-    have hUA_u : UA s ∈ Matrix.unitaryGroup (Config X) ℂ :=
-      pieceEvolution_mem_unitaryGroup _ β P s
-    have hUAc_s : UAc s ∈ supportedOperators X Aᶜ :=
-      pieceEvolution_mem_supportedOperators (fun _ h ↦ h.1) β P s
-    have hUAc_u : UAc s ∈ Matrix.unitaryGroup (Config X) ℂ :=
-      pieceEvolution_mem_unitaryGroup _ β P s
-    have hUA_s' : (UA s)ᴴ ∈ supportedOperators X A := star_mem hUA_s
-    have hUA_u' : (UA s)ᴴ ∈ Matrix.unitaryGroup (Config X) ℂ := Unitary.star_mem hUA_u
-    have hUAc_s' : (UAc s)ᴴ ∈ supportedOperators X Aᶜ := star_mem hUAc_s
-    have hUAc_u' : (UAc s)ᴴ ∈ Matrix.unitaryGroup (Config X) ℂ := Unitary.star_mem hUAc_u
-    simp only [U0, splitNorm, Matrix.conjTranspose_mul, Matrix.mul_assoc]
-    rw [orderedProductNorm_mul_commuting_unitary_left hUAc_s' hUAc_s' hUAc_u',
-      orderedProductNorm_mul_unitary_left hUA_s' hUA_u',
-      ← Matrix.mul_assoc M (UA s) (UAc s),
-      orderedProductNorm_mul_unitary_right hUAc_s hUAc_u,
-      orderedProductNorm_mul_commuting_unitary_right (by simpa using hUA_s) hUA_s hUA_u]
-  have hW_cont : Continuous (fun s ↦ splitNorm A (W s)) := by
-    have h1 := continuous_pieceEvolution (fun Z ↦ Z ⊆ A) β P
-    have h2 := continuous_pieceEvolution (fun Z ↦ Z ⊆ Aᶜ ∧ Z.Nonempty) β P
-    have h3 := continuous_pieceEvolution (fun _ ↦ True) β P
-    exact (continuous_orderedProductNorm (Finset.union_compl A)).comp
-      ((continuous_star.comp (h1.mul h2)).mul h3)
-  have hW_bdd : ∀ s ∈ Set.Icc 0 t, splitNorm A (W s) ≤ (Fintype.card (Config X) : ℝ) ^ 2 := by
-    intro s _
-    have hW_u : W s ∈ Matrix.unitaryGroup (Config X) ℂ :=
-      mul_mem (Unitary.star_mem (mul_mem (pieceEvolution_mem_unitaryGroup _ β P s)
-        (pieceEvolution_mem_unitaryGroup _ β P s))) (pieceEvolution_mem_unitaryGroup _ β P s)
-    have h1 := orderedProductNorm_le_card_sq_mul_norm (Finset.union_compl A) (W s)
-    have h2 := CStarRing.norm_le_one_of_mem_unitary hW_u
-    exact h1.trans (by nlinarith [sq_nonneg (Fintype.card (Config X) : ℝ)])
+  let c : ℝ := localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * J * (boxBoundary A).card
+  have hM := one_le_localExpansionFactor D d r_H
+  have hc : 0 ≤ c := by positivity
+  -- the evolution without the crossing terms preserves the norm
+  have hU0_left (s : ℝ) (M : Matrix (Config X) (Config X) ℂ) :
+      splitNorm A (U0 s * M) = splitNorm A M := by
+    have hs := pieceEvolution_mem_supportedOperators (X := X) (r_H := r_H) (J := J)
+      (p := fun Z ↦ Z ⊆ Aᶜ ∧ Z.Nonempty) (fun _ h ↦ h.1) β P s
+    simp only [U0, splitNorm, Matrix.mul_assoc]
+    rw [orderedProductNorm_mul_unitary_left
+        (pieceEvolution_mem_supportedOperators (fun _ h ↦ h) β P s)
+        (pieceEvolution_mem_unitaryGroup _ β P s),
+      orderedProductNorm_mul_commuting_unitary_left hs hs (pieceEvolution_mem_unitaryGroup _ β P s)]
+  have hU0_right (s : ℝ) (M : Matrix (Config X) (Config X) ℂ) :
+      splitNorm A (M * U0 s) = splitNorm A M := by
+    have hs := pieceEvolution_mem_supportedOperators (X := X) (r_H := r_H) (J := J)
+      (p := fun Z ↦ Z ⊆ A) (fun _ h ↦ h) β P s
+    simp only [U0, splitNorm]
+    rw [← Matrix.mul_assoc, orderedProductNorm_mul_unitary_right
+        (pieceEvolution_mem_supportedOperators (fun _ h ↦ h.1) β P s)
+        (pieceEvolution_mem_unitaryGroup _ β P s),
+      orderedProductNorm_mul_commuting_unitary_right (by simpa using hs) hs
+        (pieceEvolution_mem_unitaryGroup _ β P s)]
+  have hU0U0 (s : ℝ) : U0 s * (U0 s)ᴴ = 1 :=
+    Matrix.mem_unitaryGroup_iff.mp (mul_mem (pieceEvolution_mem_unitaryGroup _ β P s)
+      (pieceEvolution_mem_unitaryGroup _ β P s))
+  have hU0_star (s : ℝ) (M : Matrix (Config X) (Config X) ℂ) :
+      splitNorm A ((U0 s)ᴴ * M) = splitNorm A M := by
+    rw [← hU0_left s, ← Matrix.mul_assoc, hU0U0, Matrix.one_mul]
+  have hU0c : Continuous U0 :=
+    (continuous_pieceEvolution _ β P).mul (continuous_pieceEvolution _ β P)
+  have hWc : Continuous W := (continuous_star.comp hU0c).mul (continuous_pieceEvolution _ β P)
+  have hW_cont : Continuous (fun s ↦ splitNorm A (W s)) :=
+    (continuous_orderedProductNorm (Finset.union_compl A)).comp hWc
   have hW_ineq : ∀ s ∈ Set.Icc 0 t,
-      splitNorm A (W s) ≤ 1 + ∫ u in (0 : ℝ)..s, C_lin * splitNorm A (W u) := by
+      splitNorm A (W s) ≤ 1 + ∫ u in (0 : ℝ)..s, (β * c) * splitNorm A (W u) := by
     intro s hs
-    have hcont_K : ∀ K : LocalTermFamily X r_H J, Continuous (fun u ↦
-        ((U0 u)ᴴ * Kcross K * U0 u) * W u) := fun K ↦ by
-      have h1 := continuous_pieceEvolution (fun Z ↦ Z ⊆ A) β P
-      have h2 := continuous_pieceEvolution (fun Z ↦ Z ⊆ Aᶜ ∧ Z.Nonempty) β P
-      have h3 := continuous_pieceEvolution (fun _ ↦ True) β P
-      have hU0c : Continuous U0 := h1.mul h2
-      have hWc : Continuous W := (continuous_star.comp hU0c).mul h3
-      exact (((continuous_star.comp hU0c).mul continuous_const).mul hU0c).mul hWc
-    have hG_int : IntervalIntegrable
-        (fun u ↦ ((U0 u)ᴴ * Kcross (activeHam hJ P u) * U0 u) * W u) volume 0 s :=
-      intervalIntegrable_activeHam_comp hJ P hs.1 _ fun K ↦ (hcont_K K).continuousOn
-    have hG_norm_int : IntervalIntegrable
-        (fun u ↦ splitNorm A (((U0 u)ᴴ * Kcross (activeHam hJ P u) * U0 u) * W u)) volume 0 s :=
-      intervalIntegrable_activeHam_comp hJ P hs.1 _ fun K ↦
-        ((continuous_orderedProductNorm (Finset.union_compl A)).comp (hcont_K K)).continuousOn
-    have hnorm_c : ‖(-(Complex.I * (β : ℂ)))‖ = β := by
-      rw [norm_neg, norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs,
-        abs_of_nonneg hβ]
-    have hrew : W s = 1 + (W s - 1) := by abel
-    calc splitNorm A (W s)
-        = splitNorm A (1 + (W s - 1)) := by rw [← hrew]
-      _ ≤ splitNorm A 1 + splitNorm A (W s - 1) :=
-          orderedProductNorm_add_le (Finset.union_compl A) _ _
-      _ ≤ 1 + splitNorm A (W s - 1) := add_le_add (orderedProductNorm_one_le _ _) le_rfl
-      _ = 1 + β * splitNorm A (∫ u in (0 : ℝ)..s,
-            ((U0 u)ᴴ * Kcross (activeHam hJ P u) * U0 u) * W u) := by
+    calc splitNorm A (W s) = splitNorm A (1 + (W s - 1)) := by rw [add_sub_cancel]
+      _ ≤ 1 + splitNorm A (W s - 1) := (orderedProductNorm_add_le (Finset.union_compl A) _ _).trans
+          (add_le_add (orderedProductNorm_one_le _ _) le_rfl)
+      _ ≤ 1 + β * ∫ u in (0 : ℝ)..s, c * splitNorm A (W u) := by
           simp only [splitNorm]
-          rw [interactionPicture_integral_eq A hJ β P hs.1, orderedProductNorm_smul, hnorm_c]
-      _ ≤ 1 + β * ∫ u in (0 : ℝ)..s,
-            splitNorm A (((U0 u)ᴴ * Kcross (activeHam hJ P u) * U0 u) * W u) :=
-          add_le_add le_rfl (mul_le_mul_of_nonneg_left
-            (orderedProductNorm_intervalIntegral_le (Finset.union_compl A) hs.1 hG_int) hβ)
-      _ = 1 + ∫ u in (0 : ℝ)..s,
-            β * splitNorm A (((U0 u)ᴴ * Kcross (activeHam hJ P u) * U0 u) * W u) := by
-          rw [intervalIntegral.integral_const_mul]
-      _ ≤ 1 + ∫ u in (0 : ℝ)..s, C_lin * splitNorm A (W u) := by
-          refine add_le_add le_rfl (intervalIntegral.integral_mono_on hs.1
-            (hG_norm_int.const_mul β)
+          rw [interactionPicture_integral_eq A hJ β P hs.1]
+          refine add_le_add le_rfl (orderedProductNorm_integral_activeHam_le (Finset.union_compl A)
+            hJ hβ P hs.1 (fun K ↦ (((continuous_star.comp hU0c).mul
+              (continuous_const (y := Kcross K))).mul hU0c).mul hWc)
             ((continuous_const.mul hW_cont).intervalIntegrable 0 s) fun u _ ↦ ?_)
-          have hsub := splitNorm_mul_le A ((U0 u)ᴴ * Kcross (activeHam hJ P u) * U0 u) (W u)
-          rw [hU0_inv u] at hsub
-          have hkb := splitNorm_crossingHam_le hd A hJ (activeHam hJ P u)
-          calc β * splitNorm A (((U0 u)ᴴ * Kcross (activeHam hJ P u) * U0 u) * W u)
-              ≤ β * (splitNorm A (Kcross (activeHam hJ P u)) * splitNorm A (W u)) :=
-                mul_le_mul_of_nonneg_left hsub hβ
-            _ ≤ β * ((localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * J *
-                  (boxBoundary A).card) * splitNorm A (W u)) :=
-                mul_le_mul_of_nonneg_left
-                  (mul_le_mul_of_nonneg_right hkb (orderedProductNorm_nonneg _ _ _)) hβ
-            _ = C_lin * splitNorm A (W u) := by simp only [C_lin]; ring
-  have hgron := picard_gronwall_le_exp ht (continuousOn_const : ContinuousOn (fun _ ↦ C_lin) _)
-    (fun _ _ ↦ hC_nn) (hW_cont.intervalIntegrable 0 t) hW_bdd hW_ineq
-  rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_comm t C_lin] at hgron
-  have hU_eq : pieceEvolution (fun _ ↦ True) β P t = UA t * (UAc t * W t) := by
-    have hU0_id : U0 t * (U0 t)ᴴ = 1 :=
-      Matrix.mem_unitaryGroup_iff.mp (mul_mem (pieceEvolution_mem_unitaryGroup _ β P t)
-        (pieceEvolution_mem_unitaryGroup _ β P t))
-    calc pieceEvolution (fun _ ↦ True) β P t
-        = (U0 t * (U0 t)ᴴ) * pieceEvolution (fun _ ↦ True) β P t := by rw [hU0_id, Matrix.one_mul]
-      _ = UA t * (UAc t * W t) := by simp only [U0, W, Matrix.mul_assoc]
-  have hsplit_eq : splitNorm A (pieceEvolution (fun _ ↦ True) β P t) = splitNorm A (W t) := by
-    simp only [splitNorm]
-    rw [hU_eq,
-      orderedProductNorm_mul_unitary_left
-        (pieceEvolution_mem_supportedOperators (fun _ h ↦ h) β P t)
-        (pieceEvolution_mem_unitaryGroup _ β P t),
-      orderedProductNorm_mul_commuting_unitary_left
-        (pieceEvolution_mem_supportedOperators (fun _ h ↦ h.1) β P t)
-        (pieceEvolution_mem_supportedOperators (fun _ h ↦ h.1) β P t)
-        (pieceEvolution_mem_unitaryGroup _ β P t)]
+          refine (splitNorm_mul_le A _ (W u)).trans (mul_le_mul_of_nonneg_right ?_
+            (orderedProductNorm_nonneg _ _ _))
+          change splitNorm A ((U0 u)ᴴ * Kcross (activeHam hJ P u) * U0 u) ≤ c
+          rw [hU0_right, hU0_star]
+          exact splitNorm_crossingHam_le hd A hJ (activeHam hJ P u)
+      _ = _ := by simp only [intervalIntegral.integral_const_mul]; ring
+  have hgron := le_exp_integral_of_le_one_add_integral ht
+    (continuousOn_const : ContinuousOn (fun _ ↦ β * c) _) (fun _ _ ↦ mul_nonneg hβ hc)
+    (hW_cont.intervalIntegrable 0 t) hW_ineq
+  rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul, hU0_star] at hgron
   have hAc_sub : Aᶜ ⊆ B ∪ C := fun x hx ↦ by
     have hx_all : x ∈ A ∪ B ∪ C := by rw [hcover]; exact Finset.mem_univ x
     simp only [Finset.mem_compl, Finset.mem_union] at hx hx_all ⊢
     tauto
-  have hord_le : orderedNorm A B C (pieceEvolution (fun _ ↦ True) β P t) ≤ Real.exp (C_lin * t) :=
-    (orderedNorm_le_splitNorm hAc_sub _).trans (hsplit_eq ▸ hgron)
-  have hord_pos : 0 < orderedNorm A B C (pieceEvolution (fun _ ↦ True) β P t) := by
-    have h1 : (1 : ℝ) = ‖pieceEvolution (fun _ ↦ True) β P t‖ :=
-      (CStarRing.norm_of_mem_unitary (pieceEvolution_mem_unitaryGroup _ β P t)).symm
-    have h2 : ‖pieceEvolution (fun _ ↦ True) β P t‖ ≤
-        orderedNorm A B C (pieceEvolution (fun _ ↦ True) β P t) :=
-      norm_le_orderedProductNorm (union_AB_BC_eq_univ hcover) _
-    linarith
-  have hC_le : C_lin * t ≤ localityPrefactor D d r_H * (boxBoundary A).card * (v * t) := by
-    have hexp2 : (1 : ℝ) ≤ Real.exp 2 := Real.one_le_exp (by norm_num)
-    have hM := one_le_localExpansionFactor D d r_H
-    have hC0 := one_le_localityPrefactor D d r_H
-    have hstep_le : localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * (β * J) ≤ v := by
-      simp only [v, localityVelocityFactor, localityStepFactor]
-      have hMV_nn : 0 ≤ (localBallCard D r_H : ℝ) * localExpansionFactor D d r_H := by positivity
-      have h1 : localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) ≤
-          2 * (localBallCard D r_H : ℝ) * localExpansionFactor D d r_H * Real.exp 2 := by
-        have h2e : (1 : ℝ) ≤ 2 * Real.exp 2 := by linarith
-        calc localExpansionFactor D d r_H * (localBallCard D r_H : ℝ)
-            = 1 * ((localBallCard D r_H : ℝ) * localExpansionFactor D d r_H) := by ring
-          _ ≤ (2 * Real.exp 2) * ((localBallCard D r_H : ℝ) * localExpansionFactor D d r_H) :=
-              mul_le_mul_of_nonneg_right h2e hMV_nn
-          _ = 2 * (localBallCard D r_H : ℝ) * localExpansionFactor D d r_H * Real.exp 2 := by ring
-      have h2 : β * J ≤ 1 + β * J := by linarith
-      exact mul_le_mul h1 h2 (mul_nonneg hβ hJ) (by positivity)
-    have h3 : C_lin ≤ (boxBoundary A).card * v := by
-      have : C_lin = ((boxBoundary A).card : ℝ) *
-          (localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * (β * J)) := by
-        simp only [C_lin]; ring
-      rw [this]
-      exact mul_le_mul_of_nonneg_left hstep_le (Nat.cast_nonneg _)
-    have h4 : (boxBoundary A).card * v ≤ localityPrefactor D d r_H * (boxBoundary A).card * v := by
-      have hnn : 0 ≤ ((boxBoundary A).card : ℝ) * v := by
-        have hv_nn : 0 ≤ v := mul_nonneg (by linarith [one_le_localityVelocityFactor D d r_H])
-          (by nlinarith only [hJ, hβ])
-        positivity
-      nlinarith only [hC_nn, hC0, h3]
-    have := mul_le_mul_of_nonneg_right (h3.trans h4) ht
-    linarith
-  exact (Real.log_le_iff_le_exp hord_pos).mpr (hord_le.trans (Real.exp_le_exp.mpr hC_le))
+  have hpos : 0 < orderedNorm A B C (U t) := by
+    refine lt_of_lt_of_le ?_ (norm_le_orderedProductNorm (union_AB_BC_eq_univ hcover) _)
+    rw [CStarRing.norm_of_mem_unitary (pieceEvolution_mem_unitaryGroup _ β P t)]
+    exact one_pos
+  refine (Real.log_le_iff_le_exp hpos).mpr ((orderedNorm_le_splitNorm hAc_sub _).trans
+    (hgron.trans (Real.exp_le_exp.mpr ?_)))
+  have hMV : 0 ≤ (localBallCard D r_H : ℝ) * localExpansionFactor D d r_H := by positivity
+  have hβJ : 0 ≤ β * J := mul_nonneg hβ hJ
+  have hv : localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * (β * J) ≤ v :=
+    calc _ = 1 * ((localBallCard D r_H : ℝ) * localExpansionFactor D d r_H) * (β * J) := by ring
+      _ ≤ (2 * Real.exp 2) * ((localBallCard D r_H : ℝ) * localExpansionFactor D d r_H) *
+          (1 + β * J) := by
+        gcongr
+        · linarith [Real.one_le_exp (zero_le_two (α := ℝ))]
+        · linarith
+      _ = v := by simp only [v, localityVelocityFactor, localityStepFactor]; ring
+  have hC0 := one_le_localityPrefactor D d r_H
+  have hC0' : 0 ≤ localityPrefactor D d r_H := by linarith
+  calc t * (β * c) = 1 * (boxBoundary A).card *
+        (localExpansionFactor D d r_H * (localBallCard D r_H : ℝ) * (β * J) * t) := by
+        simp only [c]; ring
+    _ ≤ _ := by
+        gcongr
 
 /-- Rewrite relating `NormedSpace.exp (-(Complex.I * ((β * t : ℝ) : ℂ)) • H)` and
 `Matrix.hermitianUnitaryPath H (-(β * t))`. -/
@@ -629,26 +467,6 @@ theorem orderedNorm_exp_le_locality
     rw [hsq]
   rw [mul_min_of_nonneg _ _ (mul_nonneg (localityPrefactor_pos D d r_H).le (Nat.cast_nonneg _))]
   exact le_min hlin hshort
-
-/-- `Matrix.hermitianUnitaryPath` form of **Proposition 2 (`prop:locality`)**. -/
-theorem orderedNorm_hermitianUnitaryPath_le_locality
-    [∀ v, Nonempty (X v)] (hd : ∀ v, Fintype.card (X v) ≤ d)
-    {A B C : Finset (integerBox a b)} (hcover : A ∪ B ∪ C = Finset.univ)
-    {r_H : ℕ} (hr : 1 ≤ r_H) (hdist : r_H < regionDist A C)
-    {ι : Type*} [Fintype ι] {S : ι → Finset (integerBox a b)}
-    (Φ : Interaction X S) (hHerm : ∀ i, (Φ.term i).IsHermitian)
-    (hdiam : ∀ i, ∀ x ∈ S i, ∀ y ∈ S i, l1Dist x.val y.val ≤ r_H)
-    {J β : ℝ} (hJ : 0 ≤ J) (hβ : 0 ≤ β) (hβJ : 0 < β * J)
-    (hlocal : ∀ x : integerBox a b,
-      ∑ i ∈ Finset.univ.filter (fun i ↦ x ∈ S i), ‖Φ.term i‖ ≤ J)
-    (t : ℝ) :
-    let v := localityVelocityFactor D d r_H * (1 + β * J)
-    let η := (1 + Real.log (1 + 1 / (β * J))) / (r_H : ℝ)
-    Real.log (orderedNorm A B C (Matrix.hermitianUnitaryPath Φ.hamiltonian (-(β * t)))) ≤
-      localityPrefactor D d r_H * (boxBoundary A).card *
-        min (v * |t|) ((v * t) ^ 2 * Real.exp (v * |t| - η * (regionDist A C : ℝ))) := by
-  rw [← exp_neg_I_mul_eq_hermitianUnitaryPath]
-  exact orderedNorm_exp_le_locality hd hcover hr hdist Φ hHerm hdiam hJ hβ hβJ hlocal t
 
 end PropositionLocality
 

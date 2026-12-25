@@ -136,7 +136,7 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Analysis/Isometry` | isometries, compressions by isometries, polar corrections |
 | `Analysis/Logarithm` | matrix logarithms |
 | `Analysis/Majorization` | majorization of vectors and spectra, doubly stochastic matrices |
-| `Analysis/Metric` | ball kernels and distance profiles in metric spaces |
+| `Analysis/Metric` | ball kernels, distance profiles and nets in metric spaces; short chains of points along a continuous path |
 | `Analysis/Norm` | operator, Frobenius and Schatten norms, contractions |
 | `Analysis/OperatorMean` | operator means and mean trees |
 | `Analysis/Optimization` | semidefinite and conic programs, duality |

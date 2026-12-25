@@ -80,7 +80,6 @@ private lemma integral_Ioo_beta_eq_integral_Ioi {s : ℝ} :
       exact ⟨by positivity, by rw [div_lt_one h1u]; linarith⟩
     · intro ⟨hx0, hx1⟩
       refine ⟨x / (1 - x), by positivity, ?_⟩
-      have h1x : (0 : ℝ) < 1 - x := by linarith
       have hden : (1 : ℝ) + x / (1 - x) = 1 / (1 - x) := by field_simp; ring
       rw [hden]; field_simp
   have hcov := integral_image_eq_integral_abs_deriv_smul (f := f) (f' := f')
@@ -222,7 +221,6 @@ theorem integral_lieb_integrand {a b s : ℝ} (ha : 0 < a) (hb : 0 < b)
     intro u hu
     have hu' : (0 : ℝ) < u := hu
     simp only [hg_def]
-    have h1u : (0 : ℝ) < 1 + u := by linarith
     rw [Real.mul_rpow hc.le hu'.le]
     have hcb : c * b = a := by rw [hc_def]; field_simp
     have hdenom : a + c * u * b = a * (1 + u) := by

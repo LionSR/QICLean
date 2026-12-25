@@ -9,6 +9,7 @@ public import QICLean.ManyBody.Entropy.Filter.Optimizer
 public import QICLean.ManyBody.Entropy.Filter.Chain
 import QICLean.Entropy.Surprisal.MarginalTails
 import QICLean.ManyBody.Sites.RegionUnion
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Pinning a Schmidt vector of a region

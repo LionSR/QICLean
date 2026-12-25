@@ -55,6 +55,7 @@ in the plane domain graph; the distance to a region is renamed `setEdist`.
 ## Main definitions
 
 * `ManyBody.graphBall` — the closed graph ball of natural radius, as a region.
+* `ManyBody.componentFinset` — the connected component of a site, as a region.
 * `ManyBody.graphNeighborhood` — the closed neighbourhood of a region.
 * `ManyBody.setEdist` — the extended graph distance from a site to a region.
 * `ManyBody.graphPseudoEMetricSpace` — the extended graph distance as an extended pseudometric.
@@ -63,7 +64,7 @@ in the plane domain graph; the distance to a region is renamed `setEdist`.
 ## Main results
 
 * `ManyBody.coe_graphBall`, `ManyBody.mem_graphBall` — the ball and its membership.
-* `ManyBody.exists_graphBall_eq_reachable` — the balls stabilize on the component of the
+* `ManyBody.graphBall_eq_componentFinset` — the balls stabilize on the component of the
   centre.
 * `ManyBody.graphBall_subset_of_finite_distance_margin` — a real distance margin contains the
   balls of smaller radius.
@@ -117,28 +118,28 @@ theorem notMem_graphBall_of_edist_eq_top {G : SimpleGraph V} {a y : V}
   rw [hy] at hdist
   exact (not_le_of_gt (ENat.natCast_lt_top n)) hdist
 
-/-- Beyond the maximum finite distance from the centre, its graph ball is exactly its reachable
-set. No connectedness or global-diameter assumption is needed. Source: area law,
-`09-amplification.tex`, lines 135–139. -/
-theorem coe_graphBall_eq_reachable_of_sup_dist_le (G : SimpleGraph V) (a : V)
-    {n : ℕ} (hn : Finset.univ.sup (G.dist a) ≤ n) :
-    (graphBall G a n : Set V) = {x | G.Reachable a x} := by
+/-- The connected component of a site, as a region. -/
+noncomputable def componentFinset (G : SimpleGraph V) (a : V) : Finset V := by
+  classical exact Finset.univ.filter fun x ↦ G.Reachable a x
+
+@[simp]
+theorem mem_componentFinset {G : SimpleGraph V} {a x : V} :
+    x ∈ componentFinset G a ↔ G.Reachable a x := by
+  simp [componentFinset]
+
+/-- Beyond the maximum finite distance from the centre, the graph ball is the connected
+component of the centre. No connectedness or global-diameter assumption is needed. Source: area
+law, `09-amplification.tex`, lines 135–139. -/
+theorem graphBall_eq_componentFinset (G : SimpleGraph V) (a : V) {n : ℕ}
+    (hn : Finset.univ.sup (G.dist a) ≤ n) : graphBall G a n = componentFinset G a := by
   ext x
-  change x ∈ graphBall G a n ↔ G.Reachable a x
+  rw [mem_componentFinset, mem_graphBall]
   constructor
+  · exact fun hx ↦ SimpleGraph.reachable_of_edist_ne_top
+      (ne_of_lt (hx.trans_lt (ENat.natCast_lt_top n)))
   · intro hx
-    exact SimpleGraph.reachable_of_edist_ne_top
-      (ne_of_lt ((mem_graphBall.mp hx).trans_lt (ENat.natCast_lt_top n)))
-  · intro hx
-    apply mem_graphBall.mpr
     rw [← hx.coe_dist_eq_edist]
     exact_mod_cast (Finset.le_sup (f := G.dist a) (Finset.mem_univ x)).trans hn
-
-/-- The balls of a finite graph stabilize exactly on the component of the centre. Source: area
-law, `09-amplification.tex`, lines 135–139. -/
-theorem exists_graphBall_eq_reachable (G : SimpleGraph V) (a : V) :
-    ∃ N, ∀ n ≥ N, (graphBall G a n : Set V) = {x | G.Reachable a x} :=
-  ⟨Finset.univ.sup (G.dist a), fun _ hn ↦ coe_graphBall_eq_reachable_of_sup_dist_le G a hn⟩
 
 /-- A strict real distance margin contains every closed ball whose natural radius is at most
 that margin. Sites at infinite distance impose no condition.

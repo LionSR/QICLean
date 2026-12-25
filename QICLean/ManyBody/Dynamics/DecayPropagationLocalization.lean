@@ -133,7 +133,7 @@ end General
 
 /-- The decay function summed over a region and the complement of its neighbourhood of radius
 `l`. -/
-private theorem sum_stretchedDecayFunction_neighborhood_le {V : Type*} [Fintype V] [DecidableEq V]
+theorem sum_stretchedDecayFunction_neighborhood_le {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} {Kg : ℝ} {kg : ℕ} {c α : ℝ} (hc : 0 ≤ c) (hα : 0 ≤ α)
     (hG : ∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
       Kg * ((d : ℝ) + 1) ^ kg) (S : Finset V) (l : ℕ) :
@@ -190,13 +190,79 @@ theorem exists_norm_propagator_sub_regionExpectation_le (Kg : ℝ) (kg : ℕ) (b
         gcongr
         linarith
 
+/-- **Locality of the flow for power decay.** If the interaction has a decay bound with the power
+`(d + 1)^{-(kg + q + 2)}` of the distance, the evolution at the times in `[0, 1]` moves an operator
+on `S` into the neighbourhood of radius `l` of `S` up to `‖A‖ |S| C (l + 1)^{-q}`. -/
+theorem exists_norm_propagator_sub_regionExpectation_le_pow (Kg : ℝ) (kg q : ℕ) (b : ℝ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX}
+      [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {κ : Type uk} [Fintype κ] {T : κ → Finset V}
+      (G : SimpleGraph V),
+      (∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
+        Kg * ((d : ℝ) + 1) ^ kg) →
+      ∀ (Φ : ℝ → Interaction X T) (β : κ → ℝ), 0 ≤ b →
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ((Φ t).term k).IsHermitian) →
+      (∀ k, ContinuousOn (fun t ↦ (Φ t).term k) (Set.Icc 0 1)) →
+      (∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ‖(Φ t).term k‖ ≤ β k) →
+      HasDecayBound G T β (stretchedDecayFunction 0 1 (kg + q + 2)) b →
+      ∀ U : ℝ → Matrix (Config X) (Config X) ℂ, U 0 = 1 →
+      (∀ t ∈ Set.Icc (0 : ℝ) 1,
+        HasDerivWithinAt U (Complex.I • ((Φ t).hamiltonian * U t)) (Set.Icc 0 1) t) →
+      ∀ (S : Finset V), ∀ A ∈ supportedOperators X S, ∀ (l : ℕ), ∀ t ∈ Set.Icc (0 : ℝ) 1,
+        ‖(U t)ᴴ * A * U t -
+            regionExpectation (graphNeighborhood G S l) ((U t)ᴴ * A * U t)‖ ≤
+          ‖A‖ * S.card * (C / ((l : ℝ) + 1) ^ q) := by
+  obtain ⟨N, C, -, hC, hF⟩ := exists_isDecayFunction_stretchedDecayFunction.{uV} |Kg| (kg + q)
+  refine ⟨8 * |Kg| * |b| * Real.exp (2 * b * C) + 1, by positivity, ?_⟩
+  intro V _ _ X _ _ κ _ T G hG Φ β hb0 hHerm hcont hβ hb U hU0 hU S A hA l t ht
+  have hG' (x : V) (d : ℕ) : ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
+      |Kg| * ((d : ℝ) + 1) ^ (kg + q) :=
+    (hG x d).trans (mul_le_mul (le_abs_self _) (pow_le_pow_right₀ (by simp) (Nat.le_add_right _ _))
+      (by positivity) (abs_nonneg _))
+  refine (norm_propagator_sub_regionExpectation_le G (hF G hG' 0 1 le_rfl one_pos le_rfl) hC Φ β hb0
+    hHerm hcont hβ hb U hU0 hU subset_graphNeighborhood hA ht).trans ?_
+  -- the tail gains the power `q`
+  have hsum : ∑ x ∈ S, ∑ y ∈ (graphNeighborhood G S l)ᶜ,
+      stretchedDecayFunction 0 1 (kg + q + 2) (G.edist x y) ≤
+        S.card * (2 * |Kg|) / ((l : ℝ) + 1) ^ q := by
+    calc _ ≤ ∑ x ∈ S, ∑ y ∈ (graphNeighborhood G S l)ᶜ,
+          1 / ((l : ℝ) + 1) ^ q * stretchedDecayFunction 0 1 (kg + 2) (G.edist x y) :=
+          Finset.sum_le_sum fun x hx ↦ Finset.sum_le_sum fun y hy ↦ by
+            have hl := (lt_edist_of_notMem_graphNeighborhood (Finset.mem_compl.mp hy) hx).le
+            generalize G.edist x y = d at hl
+            induction d using ENat.recTopCoe with
+            | top => simp
+            | coe d =>
+              have hl' : (l : ℝ) ≤ d := by exact_mod_cast hl
+              rw [stretchedDecayFunction_natCast, stretchedDecayFunction_natCast, add_right_comm,
+                pow_add _ (kg + 2) q, one_div_mul_eq_div, div_div]
+              gcongr
+      _ = 1 / ((l : ℝ) + 1) ^ q * ∑ x ∈ S, ∑ y ∈ (graphNeighborhood G S l)ᶜ,
+          stretchedDecayFunction 0 1 (kg + 2) (G.edist x y) := by simp only [Finset.mul_sum]
+      _ ≤ 1 / ((l : ℝ) + 1) ^ q * (S.card * (2 * |Kg| * Real.exp (-(0 * (l : ℝ) ^ (1 : ℝ))))) := by
+          gcongr
+          exact sum_stretchedDecayFunction_neighborhood_le le_rfl zero_le_one hG S l
+      _ = _ := by rw [zero_mul, neg_zero, Real.exp_zero]; ring
+  calc _ ≤ 2 * ‖A‖ * (2 * b * Real.exp (2 * b * C)) *
+        (S.card * (2 * |Kg|) / ((l : ℝ) + 1) ^ q) := by
+        gcongr
+        · exact Finset.sum_nonneg fun x _ ↦ Finset.sum_nonneg fun y _ ↦
+            stretchedDecayFunction_nonneg _ _ _ _
+        · exact exp_sub_one_div_le hb0 le_rfl hC ht
+    _ = ‖A‖ * S.card * (8 * |Kg| * |b| * Real.exp (2 * b * C) / ((l : ℝ) + 1) ^ q) := by
+        rw [abs_of_nonneg hb0]
+        ring
+    _ ≤ _ := by
+        gcongr
+        exact (lt_add_one _).le
+
 /-- **Locality of the Heisenberg evolution at all times** for an interaction with a
 stretched-exponential decay bound: `‖τ_t(A) - E_{N_l(S)} τ_t(A)‖ ≤ ‖A‖ |S| C e^{v|t| - c l^α}`. The
 constants depend on the growth of the spheres and on the bound `b₁` of the strengths, and not on the
-system. Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.0842, Theorem `thm:lrbtdints`. -/
-theorem exists_norm_heisenbergEvolution_sub_graphNeighborhood_le (Kg : ℝ) (kg : ℕ) (b₁ : ℝ)
-    {c α : ℝ} (hc : 0 < c) (hα : 0 < α) (hα1 : α ≤ 1) :
-    ∃ C v : ℝ, 0 < C ∧ 0 < v ∧ ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX}
+system or on the rate `c`. Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.0842, Theorem
+`thm:lrbtdints`. -/
+theorem exists_norm_heisenbergEvolution_sub_graphNeighborhood_le (Kg : ℝ) (kg : ℕ) (b₁ : ℝ) :
+    ∃ C v : ℝ, 0 < C ∧ 0 < v ∧ ∀ {c α : ℝ}, 0 < c → 0 < α → α ≤ 1 →
+      ∀ {V : Type uV} [Fintype V] [DecidableEq V] {X : V → Type uX}
       [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {κ : Type uk} [Fintype κ] {T : κ → Finset V}
       (G : SimpleGraph V),
       (∀ x (d : ℕ), ((Finset.univ.filter fun y ↦ G.edist x y = d).card : ℝ) ≤
@@ -210,7 +276,7 @@ theorem exists_norm_heisenbergEvolution_sub_graphNeighborhood_le (Kg : ℝ) (kg 
           ‖A‖ * S.card * C * Real.exp (v * |t| - c * (l : ℝ) ^ α) := by
   obtain ⟨N, C, -, hC, hF⟩ := exists_isDecayFunction_stretchedDecayFunction.{uV} Kg kg
   refine ⟨4 * |Kg| / C + 1, 2 * |b₁| * C + 1, by positivity, by positivity, ?_⟩
-  intro V _ _ X _ _ κ _ T G hG Φ b hb0 hb₁ hHerm hb S A hA l t
+  intro c α hc hα hα1 V _ _ X _ _ κ _ T G hG Φ b hb0 hb₁ hHerm hb S A hA l t
   refine (norm_heisenbergEvolution_sub_regionExpectation_le G (hF G hG c α hc.le hα hα1) hC Φ hb0
     hHerm hb subset_graphNeighborhood hA t).trans ?_
   have hE : (Real.exp (2 * b * C * |t|) - 1) / C ≤

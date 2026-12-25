@@ -156,48 +156,12 @@ theorem compoundMatrix_mul (k : ℕ) (A B : Matrix (Fin d) (Fin d) ℂ) :
   have h1 : ((A * B).submatrix (compoundEmb I) (compoundEmb J)).det =
       ∑ f : Fin k → Fin d,
         (∏ r : Fin k, A (compoundEmb I r) (f r)) * (B.submatrix f (compoundEmb J)).det := by
-    rw [Matrix.det_apply]
-    have hrow (σ : Equiv.Perm (Fin k)) :
-        ∏ r : Fin k, (A * B) (compoundEmb I (σ r)) (compoundEmb J r) =
-          ∑ f : Fin k → Fin d,
-            ∏ r : Fin k, (A (compoundEmb I (σ r)) (f r) * B (f r) (compoundEmb J r)) := by
-      simp_rw [Matrix.mul_apply]
-      exact Fintype.prod_sum fun r l ↦ A (compoundEmb I (σ r)) l * B l (compoundEmb J r)
-    simp_rw [submatrix_apply, hrow, Finset.smul_sum]
-    rw [Finset.sum_comm]
-    have hreidx :
-        ∑ f : Fin k → Fin d, ∑ σ : Equiv.Perm (Fin k),
-            Equiv.Perm.sign σ •
-              ∏ r : Fin k, (A (compoundEmb I (σ r)) (f r) * B (f r) (compoundEmb J r)) =
-          ∑ σ : Equiv.Perm (Fin k), ∑ g : Fin k → Fin d,
-            Equiv.Perm.sign σ •
-              ((∏ r : Fin k, A (compoundEmb I r) (g r)) *
-                ∏ r : Fin k, B (g (σ r)) (compoundEmb J r)) := by
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun σ _ ↦ ?_
-      let e : (Fin k → Fin d) ≃ (Fin k → Fin d) :=
-        { toFun := fun f r ↦ f (σ.symm r)
-          invFun := fun g r ↦ g (σ r)
-          left_inv := fun f ↦ funext fun r ↦ by simp
-          right_inv := fun g ↦ funext fun r ↦ by simp }
-      refine Fintype.sum_equiv e _ _ fun f ↦ ?_
-      congr 1
-      rw [Finset.prod_mul_distrib]
-      congr 1
-      · calc ∏ r : Fin k, A (compoundEmb I (σ r)) (f r)
-            = ∏ r : Fin k, A (compoundEmb I (σ r)) (f (σ.symm (σ r))) :=
-                Finset.prod_congr rfl fun r _ ↦ by rw [Equiv.symm_apply_apply]
-          _ = ∏ r : Fin k, A (compoundEmb I r) (f (σ.symm r)) :=
-                Equiv.prod_comp σ fun r ↦ A (compoundEmb I r) (f (σ.symm r))
-      · refine Finset.prod_congr rfl fun r _ ↦ ?_
-        change B (f r) (compoundEmb J r) = B (f (σ.symm (σ r))) (compoundEmb J r)
-        rw [Equiv.symm_apply_apply]
-    rw [hreidx, Finset.sum_comm]
-    refine Finset.sum_congr rfl fun g _ ↦ ?_
-    rw [Matrix.det_apply, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun σ _ ↦ ?_
-    simp only [submatrix_apply, Units.smul_def, zsmul_eq_mul]
-    ring
+    have hrow : (A * B).submatrix (compoundEmb I) (compoundEmb J) =
+        fun r ↦ ∑ l, A (compoundEmb I r) l • fun c ↦ B l (compoundEmb J c) := by
+      ext r c; simp [Matrix.mul_apply, Finset.sum_apply]
+    rw [hrow]
+    exact (detRowAlternating.toMultilinearMap.map_sum _).trans
+      (Finset.sum_congr rfl fun f _ ↦ detRowAlternating.toMultilinearMap.map_smul_univ _ _)
   rw [h1]
   have hdrop :
       ∑ f : Fin k → Fin d,
@@ -513,94 +477,37 @@ theorem vectorSubmajorized_of_prod_decreasingSort_le {x y : Fin d → ℝ}
   have hyd_nn : ∀ i, 0 ≤ yd i := fun i ↦ hy _
   have hxd_anti : Antitone xd := antitone_decreasingSort x
   have hyd_anti : Antitone yd := antitone_decreasingSort y
-  suffices hpos_prefix : ∀ m (hm : m ≤ k),
-      (∀ r : Fin m, 0 < xd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩) →
-      ∑ r : Fin m, xd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩ ≤
-        ∑ r : Fin m, yd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩ by
-    by_cases hall : ∀ r : Fin k, 0 < xd ⟨r.val, lt_of_lt_of_le r.isLt hk⟩
-    · rw [vectorPrefix_eq_sum_fin xd hk, vectorPrefix_eq_sum_fin yd hk]
-      exact hpos_prefix k le_rfl hall
-    · push Not at hall
-      let S : Finset (Fin k) :=
-        Finset.univ.filter fun r : Fin k ↦ xd ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ = 0
-      have hSne : S.Nonempty := by
-        obtain ⟨r, hr⟩ := hall
-        exact ⟨r, Finset.mem_filter.mpr ⟨Finset.mem_univ r, le_antisymm hr (hxd_nn _)⟩⟩
-      let r0 : Fin k := S.min' hSne
-      have hr0_zero : xd ⟨r0.val, lt_of_lt_of_le r0.isLt hk⟩ = 0 :=
-        (Finset.mem_filter.mp (Finset.min'_mem S hSne)).2
-      have hpos : ∀ r : Fin r0.val,
-          0 < xd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt r0.isLt.le) hk⟩ := by
-        intro r
-        have hnot : (⟨r.val, lt_trans r.isLt r0.isLt⟩ : Fin k) ∉ S := fun hm ↦
-          not_lt_of_ge (Finset.min'_le S _ hm) r.isLt
-        have hne : xd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt r0.isLt.le) hk⟩ ≠ 0 := by
-          simpa [S] using hnot
-        exact lt_of_le_of_ne (hxd_nn _) hne.symm
-      have hsub := hpos_prefix r0.val r0.isLt.le hpos
-      have hL : vectorPrefix xd k =
-          ∑ r : Fin r0.val, xd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt r0.isLt.le) hk⟩ := by
-        rw [← vectorPrefix_eq_sum_fin xd (le_trans r0.isLt.le hk)]
-        simp only [vectorPrefix]
-        symm
-        refine Finset.sum_subset (fun i hi ↦ ?_) fun i hi hnot ↦ ?_
-        · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-          exact lt_trans hi r0.isLt
-        · simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hi hnot
-          exact le_antisymm (hr0_zero ▸ hxd_anti (show (⟨r0.val, _⟩ : Fin d) ≤ i from hnot))
-            (hxd_nn i)
-      have hR : ∑ r : Fin r0.val, yd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt r0.isLt.le) hk⟩ ≤
-          vectorPrefix yd k := by
-        rw [← vectorPrefix_eq_sum_fin yd (le_trans r0.isLt.le hk)]
-        simp only [vectorPrefix]
-        refine Finset.sum_le_sum_of_subset_of_nonneg (fun i hi ↦ ?_) (fun i _ _ ↦ hyd_nn i)
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-        exact lt_trans hi r0.isLt
-      exact hL.le.trans (hsub.trans hR)
-  intro m hm hpos
-  let u : Fin m → ℝ := fun r ↦ Real.log (xd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩)
-  let v : Fin m → ℝ := fun r ↦ Real.log (yd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩)
-  have hyd_pos : ∀ r : Fin m,
-      0 < yd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩ := by
-    intro r
-    have hpr := hprod m (le_trans hm hk)
-    have hlhs_pos : 0 < ∏ j : Fin m, xd ⟨j.val, lt_of_lt_of_le j.isLt (le_trans hm hk)⟩ :=
-      Finset.prod_pos fun j _ ↦ hpos j
-    have hrhs_pos : 0 < ∏ j : Fin m, yd ⟨j.val, lt_of_lt_of_le j.isLt (le_trans hm hk)⟩ :=
-      lt_of_lt_of_le hlhs_pos hpr
-    by_contra hle
-    have hzero : yd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩ = 0 :=
-      le_antisymm (not_lt.mp hle) (hyd_nn _)
-    have hp0 : ∏ j : Fin m, yd ⟨j.val, lt_of_lt_of_le j.isLt (le_trans hm hk)⟩ = 0 :=
-      Finset.prod_eq_zero (Finset.mem_univ r) hzero
-    linarith
-  have hu_anti : Antitone u := fun a b hab ↦
-    Real.log_le_log (hpos b) (hxd_anti (show (⟨a.val, _⟩ : Fin d) ≤ ⟨b.val, _⟩ from hab))
-  have hv_anti : Antitone v := fun a b hab ↦
-    Real.log_le_log (hyd_pos b) (hyd_anti (show (⟨a.val, _⟩ : Fin d) ≤ ⟨b.val, _⟩ from hab))
-  have huv : VectorSubmajorized u v := by
-    intro j hj
-    rw [decreasingSort_eq_self hu_anti, decreasingSort_eq_self hv_anti,
-      vectorPrefix_eq_sum_fin u hj, vectorPrefix_eq_sum_fin v hj]
-    have hlogL : ∑ r : Fin j, u ⟨r.val, lt_of_lt_of_le r.isLt hj⟩ =
-        Real.log (∏ r : Fin j, xd ⟨r.val, lt_of_lt_of_le r.isLt (le_trans hj (le_trans hm hk))⟩) :=
-      (Real.log_prod fun r _ ↦ (hpos ⟨r.val, lt_of_lt_of_le r.isLt hj⟩).ne').symm
-    have hlogR : ∑ r : Fin j, v ⟨r.val, lt_of_lt_of_le r.isLt hj⟩ =
-        Real.log (∏ r : Fin j, yd ⟨r.val, lt_of_lt_of_le r.isLt (le_trans hj (le_trans hm hk))⟩) :=
-      (Real.log_prod fun r _ ↦ (hyd_pos ⟨r.val, lt_of_lt_of_le r.isLt hj⟩).ne').symm
-    rw [hlogL, hlogR]
-    exact Real.log_le_log
-      (Finset.prod_pos fun r _ ↦ hpos ⟨r.val, lt_of_lt_of_le r.isLt hj⟩)
-      (hprod j (le_trans hj (le_trans hm hk)))
-  obtain ⟨z, hz, hle⟩ := huv.exists_majorized_ge
-  have hexp := sum_le_of_le_of_vectorMajorized hz hle Real.exp_monotone convexOn_exp
-  have hL : ∑ r : Fin m, Real.exp (u r) =
-      ∑ r : Fin m, xd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩ :=
-    Finset.sum_congr rfl fun r _ ↦ Real.exp_log (hpos r)
-  have hR : ∑ r : Fin m, Real.exp (v r) =
-      ∑ r : Fin m, yd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩ :=
-    Finset.sum_congr rfl fun r _ ↦ Real.exp_log (hyd_pos r)
-  rwa [hL, hR] at hexp
+  rw [vectorPrefix_eq_sum_fin xd hk, vectorPrefix_eq_sum_fin yd hk]
+  induction k with
+  | zero => simp
+  | succ m ih =>
+    by_cases hlast : xd ⟨m, hk⟩ = 0
+    · rw [Fin.sum_univ_castSucc, Fin.sum_univ_castSucc]
+      exact add_le_add (ih (m.le_succ.trans hk)) (hlast.le.trans (hyd_nn _))
+    have hx_pos (r : Fin (m + 1)) : 0 < xd ⟨r.val, r.isLt.trans_le hk⟩ :=
+      ((hxd_nn _).lt_of_ne' hlast).trans_le
+        (hxd_anti (show (⟨r.val, _⟩ : Fin d) ≤ ⟨m, hk⟩ from Nat.lt_succ_iff.mp r.isLt))
+    have hy_pos (r : Fin (m + 1)) : 0 < yd ⟨r.val, r.isLt.trans_le hk⟩ :=
+      (hyd_nn _).lt_of_ne' fun h ↦
+        ((Finset.prod_pos fun r _ ↦ hx_pos r).trans_le (hprod _ hk)).ne'
+          (Finset.prod_eq_zero (Finset.mem_univ r) h)
+    let u : Fin (m + 1) → ℝ := fun r ↦ Real.log (xd ⟨r.val, r.isLt.trans_le hk⟩)
+    let v : Fin (m + 1) → ℝ := fun r ↦ Real.log (yd ⟨r.val, r.isLt.trans_le hk⟩)
+    have hu_anti : Antitone u := fun a b hab ↦
+      Real.log_le_log (hx_pos b) (hxd_anti (show (⟨a.val, _⟩ : Fin d) ≤ ⟨b.val, _⟩ from hab))
+    have hv_anti : Antitone v := fun a b hab ↦
+      Real.log_le_log (hy_pos b) (hyd_anti (show (⟨a.val, _⟩ : Fin d) ≤ ⟨b.val, _⟩ from hab))
+    have huv : VectorSubmajorized u v := by
+      intro j hj
+      rw [decreasingSort_eq_self hu_anti, decreasingSort_eq_self hv_anti,
+        vectorPrefix_eq_sum_fin u hj, vectorPrefix_eq_sum_fin v hj,
+        ← Real.log_prod fun r _ ↦ (hx_pos ⟨r.val, r.isLt.trans_le hj⟩).ne',
+        ← Real.log_prod fun r _ ↦ (hy_pos ⟨r.val, r.isLt.trans_le hj⟩).ne']
+      exact Real.log_le_log (Finset.prod_pos fun r _ ↦ hx_pos ⟨r.val, r.isLt.trans_le hj⟩)
+        (hprod j (hj.trans hk))
+    obtain ⟨z, hz, hle⟩ := huv.exists_majorized_ge
+    simpa only [u, v, Real.exp_log (hx_pos _), Real.exp_log (hy_pos _)] using
+      sum_le_of_le_of_vectorMajorized hz hle Real.exp_monotone convexOn_exp
 
 /-- Compound operator-norm dominance implies dominance in every unitarily invariant norm. -/
 theorem IsUnitarilyInvariantNorm.le_of_l2_opNorm_compoundMatrix_le

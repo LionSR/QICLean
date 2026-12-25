@@ -351,12 +351,10 @@ theorem hermitian_traceNorm_le_iff_exists_posSemidef_sub
           traceNorm P + traceNorm (-N) := by
         simpa only [sub_eq_add_neg] using traceNorm_add_le P (-N)
       _ = P.trace.re + N.trace.re := by
-        rw [show -N = (-1 : ℂ) • N by module, traceNorm_smul,
-          traceNorm_eq_re_trace_abs,
+        rw [traceNorm_neg, traceNorm_eq_re_trace_abs,
           CFC.abs_of_nonneg _ hP.nonneg,
           traceNorm_eq_re_trace_abs,
           CFC.abs_of_nonneg _ hN.nonneg]
-        norm_num
       _ ≤ η := htrace
 
 omit [Fintype m] in
@@ -369,8 +367,7 @@ theorem traceNorm_sub_le_two_of_posSemidef
     traceNorm (A - B) ≤ traceNorm A + traceNorm (-B) := by
       simpa only [sub_eq_add_neg] using traceNorm_add_le A (-B)
     _ = 2 := by
-      rw [show -B = (-1 : ℂ) • B by simp, traceNorm_smul, norm_neg, norm_one,
-        one_mul, traceNorm_eq_re_trace_of_posSemidef hA,
+      rw [traceNorm_neg, traceNorm_eq_re_trace_of_posSemidef hA,
         traceNorm_eq_re_trace_of_posSemidef hB, hAt, hBt]
       norm_num
 

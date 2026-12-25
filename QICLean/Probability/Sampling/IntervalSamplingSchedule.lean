@@ -37,7 +37,6 @@ arXiv:1602.08828v2, lines 749–755 and 1777–1817. -/
 theorem interval_sampling_failure_budget (q L : ℕ) (hq : 0 < q) :
     ((L - 1 : ℕ) : ℝ) * ((q * L : ℕ) : ℝ) *
       ((1 / (q : ℝ)) / ((L : ℝ) + 2) ^ 4) ≤ 1 / ((L : ℝ) + 1) ^ 2 := by
-  have hq0 : (0 : ℝ) < q := Nat.cast_pos.mpr hq
   have hsub : ((L - 1 : ℕ) : ℝ) ≤ L := by exact_mod_cast Nat.sub_le L 1
   calc
     _ = ((L - 1 : ℕ) : ℝ) * (L : ℝ) / ((L : ℝ) + 2) ^ 4 := by

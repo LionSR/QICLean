@@ -157,7 +157,6 @@ theorem sqrt_mul_cosh_sub_one_le {a p q t : ℝ} (ha' : a ≤ 1 / 2) (hp : 0 < p
     exact pow_le_pow_left₀ (abs_nonneg t) htz 2
   have hc1 := cosh_sub_one_le t
   have hcos : Real.cosh t - 1 ≤ a ^ 2 * z ^ 2 / 2 * Real.cosh (z / 2) := by
-    have := Real.cosh_pos t
     calc Real.cosh t - 1 ≤ t ^ 2 / 2 * Real.cosh t := hc1
       _ ≤ a ^ 2 * z ^ 2 / 2 * Real.cosh (z / 2) := by
         gcongr

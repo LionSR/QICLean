@@ -18,6 +18,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
 import QICLean.Entropy.Surprisal.MarginalTails
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Stationarity of the ordered patch objective
@@ -301,7 +302,8 @@ PEPS manuscript, `03-patches.tex`, lines 138–160, `eq:patch-trace-stripping`. 
 theorem inner_mulLocalLift_eq_trace {D : Finset V}
     {L : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ} (hL : IsUnit L.det)
-    {outer : List (RegionFilter n)} (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
+    {outer : List (RegionFilter fun v ↦ Fin (n v))}
+    (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
     (w : EuclideanSpace ℂ (∀ v, Fin (n v))) (σ₀ : (∀ v, Fin (n v)))
     (hchain : IsDescendingChain (toEuclideanLin (liftProd outer * ManyBody.place D L * C) w) outer)
     (hsub : ∀ p ∈ outer, D ⊆ p.1)
@@ -335,7 +337,8 @@ theorem patchFilter_commute_regionState {D : Finset V}
     {x : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ} (hx : x.PosSemidef) (hxt : x.trace = 1)
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
-    {outer : List (RegionFilter n)} (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
+    {outer : List (RegionFilter fun v ↦ Fin (n v))}
+    (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
     (w : EuclideanSpace ℂ (∀ v, Fin (n v))) (σ₀ : (∀ v, Fin (n v)))
     (hmin : ∀ y : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ, y.PosSemidef → y.trace = 1 →
@@ -386,7 +389,8 @@ theorem re_trace_variation_le_of_patch_min {D : Finset V}
     {x : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ} (hx : x.PosSemidef) (hxt : x.trace = 1)
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
-    {outer : List (RegionFilter n)} (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
+    {outer : List (RegionFilter fun v ↦ Fin (n v))}
+    (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
     (w : EuclideanSpace ℂ (∀ v, Fin (n v))) (σ₀ : (∀ v, Fin (n v)))
     (hmin : ∀ y : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ, y.PosSemidef → y.trace = 1 →
@@ -406,12 +410,12 @@ theorem re_trace_variation_le_of_patch_min {D : Finset V}
               (-1 : ℝ) * x).trace.re := by
   set K := x + b •
       (1 : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ) with hKdef
+      (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ)
   set r : ℝ := -a / 2 with hr
   have hr0 : r < 0 := by rw [hr]; linarith
   have hK : K.PosDef := hx.add_smul_one_posDef hb
-  set ψ := toEuclideanLin (liftProd outer * ManyBody.place D (K ^ r) * C) w with hψ
-  set ρ := ManyBody.regionState ψ D with hρ
+  set ψ := toEuclideanLin (liftProd outer * ManyBody.place D (K ^ r) * C) w
+  set ρ := ManyBody.regionState ψ D
   set h := y - x with hhdef
   have hh : h.IsHermitian := hy.isHermitian.sub hx.isHermitian
   have hxh : x * h = h * x := by rw [hhdef, Matrix.mul_sub, Matrix.sub_mul, hxy.eq]
@@ -464,9 +468,9 @@ theorem re_trace_variation_le_of_patch_min {D : Finset V}
 
 /-- `IsDescendingChain` grows by a filter at the inner end. -/
 theorem isDescendingChain_append_singleton {φ : EuclideanSpace ℂ (∀ v, Fin (n v))}
-    {p : RegionFilter n} (hu : IsUnit p.2.det)
+    {p : RegionFilter fun v ↦ Fin (n v)} (hu : IsUnit p.2.det)
     (hc : p.2 * ManyBody.regionState φ p.1 = ManyBody.regionState φ p.1 * p.2) :
-    ∀ {l : List (RegionFilter n)}, IsDescendingChain φ l → (∀ q ∈ l, p.1 ⊆ q.1) →
+    ∀ {l : List (RegionFilter fun v ↦ Fin (n v))}, IsDescendingChain φ l → (∀ q ∈ l, p.1 ⊆ q.1) →
       IsDescendingChain φ (l ++ [p])
   | [], _, _ => ⟨hu, hc, by simp, trivial⟩
   | q :: l, ⟨hqu, hqc, hqs, hl⟩, hsub => by
@@ -490,7 +494,8 @@ structure PatchFactor (n : V → ℕ) where
       (ManyBody.RegionConfig (fun v ↦ Fin (n v)) region) ℂ
 
 /-- The regularized filter `L_j = (x_j + b 1)^{-a_j/2}` of a factor, as a regional filter. -/
-noncomputable def PatchFactor.filter (b : ℝ) (f : PatchFactor n) : RegionFilter n :=
+noncomputable def PatchFactor.filter (b : ℝ) (f : PatchFactor n) :
+    RegionFilter fun v ↦ Fin (n v) :=
   ⟨f.region, (f.density + b • 1) ^ (-f.exponent / 2)⟩
 
 /-- The output `L_m ⋯ L_1 Ω` of an ordered list of factors; the head of the list is applied

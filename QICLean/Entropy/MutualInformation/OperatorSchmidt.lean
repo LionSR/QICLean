@@ -32,7 +32,7 @@ uses the whitened Choi estimate for that functional.
 * `Entropy.mutualInformation_le_log_operatorSchmidtRank`: for every bipartite
   density matrix $\rho$, one has $I(A:B)_\rho\leq\log\operatorname{OSR}(\rho)$.
 
-Also includes the merged declarations for:
+The module also treats:
 Entropy functionals compressed to the reference support.
 -/
 

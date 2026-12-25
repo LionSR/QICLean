@@ -144,11 +144,9 @@ constants, rather than the printed quantitative bound.
 
 \section{Formalization}
 
-\leanid{ManyBody.exists_local_approx_gaussianFilteredTerm} gives an
-operator with these support, norm and approximation bounds, and
 \leanid{ManyBody.norm_gaussianFilteredTerm_sub_regionExpectation_le_graphNeighborhood}
 proves~\eqref{eq:hastings05_filtered_partial_trace_bound} for the partial
-trace. The theorems that take $M_i$ as input,
+trace, which acts on the neighbourhood and does not increase the norm. The theorems that take $M_i$ as input,
 \leanid{ManyBody.norm_sub_starProjection_apply_le_of_gaussianFilteredTerm},
 \leanid{ManyBody.norm_apply_sub_inner_smul_le_of_gaussianFilteredTerm}
 and \leanid{ManyBody.norm_sum_sub_le_of_sum_eq}, hold for every operator

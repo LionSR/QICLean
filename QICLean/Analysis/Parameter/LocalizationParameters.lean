@@ -125,27 +125,4 @@ theorem localization_error_bound_of_parameter_constant {T₀ v μ r K b L C : �
       rw [Real.rpow_def_of_pos hLpos, Real.exp_add]
       ring
 
-/-- Uniform localization radius from `02-information.tex`, `lem:reset`, lines
-546–554. One positive `K` is chosen before all `b`, `L`, and `C`. The natural
-radius is positive, its rounding error is less than one, and the resulting
-localization error has exponential buffer decay and the prescribed real
-polynomial exponent. -/
-theorem exists_localization_parameters {T₀ v μ r : ℝ}
-    (hT₀ : 0 < T₀) (hv : 0 ≤ v) (hμ : 0 < μ) (hr : 0 ≤ r) :
-    ∃ K : ℝ, 0 < K ∧ v * T₀ + 15 + r ≤ μ * K ∧
-      ∀ b L C : ℝ, 0 ≤ b → 1 ≤ L → 0 ≤ C →
-        let B := 1 + b + Real.log L
-        let ℓ := Nat.ceil (K * B)
-        0 < ℓ ∧ K * B ≤ (ℓ : ℝ) ∧ (ℓ : ℝ) < K * B + 1 ∧
-          C * L ^ 4 * (1 + T₀ * B) * Real.exp (v * T₀ * B - μ * ℓ) ≤
-            C * (1 + T₀) * Real.exp (-10 * b) * L ^ (-r) := by
-  obtain ⟨K, hK, hcoef⟩ := exists_localization_parameter_constant hT₀.le hv hμ hr
-  refine ⟨K, hK, hcoef, fun b L C hb hL hC ↦ ?_⟩
-  have hB : 0 < 1 + b + Real.log L := by
-    have hlog := Real.log_nonneg hL
-    linarith
-  exact ⟨Nat.ceil_pos.mpr (mul_pos hK hB), Nat.le_ceil _,
-    Nat.ceil_lt_add_one (mul_pos hK hB).le,
-    localization_error_bound_of_parameter_constant hT₀.le hμ.le hr hcoef hb hL hC⟩
-
 end GaussianFilter

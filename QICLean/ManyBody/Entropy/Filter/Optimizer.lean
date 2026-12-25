@@ -102,7 +102,6 @@ theorem IsFeasibleFilter.of_common_basis {f a : ℝ} (hf : 0 < f) (ha : 0 < a)
     (hKW : K = W * diagonal (fun i ↦ (k i : ℂ)) * Wᴴ) :
     ∃ x : m → ℝ, (∀ i, f ≤ x i) ∧ ∑ i, x i = 1 ∧ ∀ i, k i = x i ^ (a / 2) := by
   obtain ⟨U, y, hU, hy, hs, hKU⟩ := hK
-  have hW' := unitary_mul_conjTranspose hW
   have hU' := unitary_mul_conjTranspose hU
   have hypos : ∀ i, 0 < y i := fun i ↦ hf.trans_le (hy i)
   -- every `k i` is some `y j ^ (a/2)`
@@ -193,7 +192,8 @@ theorem exists_clipped_of_max_feasible {D : Finset V}
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ} {f a : ℝ} (hf : 0 < f) (ha : 0 < a)
     (hcard : Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) * f < 1)
         (hK : IsFeasibleFilter f a K)
-    {outer : List (RegionFilter n)} (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
+    {outer : List (RegionFilter fun v ↦ Fin (n v))}
+    (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
     (w : EuclideanSpace ℂ (∀ v, Fin (n v))) (σ₀ : (∀ v, Fin (n v)))
     (hmax : ∀ K', IsFeasibleFilter f a K' →
       ‖toEuclideanLin (liftProd outer * ManyBody.place D K' * C) w‖ ≤

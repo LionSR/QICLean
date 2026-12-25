@@ -8,7 +8,6 @@ module
 public import QICLean.Circuit.Compile.PortCode
 public import QICLean.Circuit.Compile.UnblockPortPerm
 public import QICLean.ManyBody.Sites.RegionUnion
-import QICLean.Circuit.Compile.UnblockPortRouting
 import QICLean.Circuit.Model.Channel
 
 /-!
@@ -18,9 +17,9 @@ Direct compilation of individual `q`-blocked one-block and two-block gates (unit
 of `q = 1` unitary two-block layers, onto the physical-port ring
 `Geometry.portRing (M * q) (2 * q + 1)` with fixed port dimension `d`:
 
-* single one-block gate (`exists_unblock_portRing_oneBlock_gate`, `_dilation`): depth and port gate
+* single one-block gate (`exists_unblock_portRing_oneBlock_gate`): depth and port gate
   count `≤ q * (q - 1) < q ^ 2`;
-* single two-block gate (`exists_unblock_portRing_twoBlock_gate`, `_dilation`): depth
+* single two-block gate (`exists_unblock_portRing_twoBlock_gate`): depth
   `≤ q * (q - 1) + 2 * q = q ^ 2 + q` (`< 2 * q ^ 2` for `q ≥ 2`) and port gate count
   `≤ 2 * q ^ 2`;
 * `q = 1` unitary two-block layer (`exists_unblock_portRing_twoBlock_unitary_one`): depth
@@ -469,32 +468,6 @@ theorem exists_unblock_portRing_oneBlock_gate (hq : 1 ≤ q) (b : Fin M)
   rw [portZeroEncode_eq_portWireEmbedding] at hm
   exact ⟨c, hub, hTP, fun hgu ↦ hU (hgu.reindex _ _), hoff, hdim, hdep, hgc, hm⟩
 
-/-- **Unitary dilation corollary for a single one-block gate on the physical-port ring**
-(arXiv:2103.13367v3, Supplemental Material, `main.tex`, lines 287–289; Prop. 2, p. 8). -/
-theorem exists_unblock_portRing_oneBlock_gate_dilation (hq : 1 ≤ q) (b : Fin M)
-    (g : KrausFamily (blockSystem Fin.divNat (Qudits (Fin (M * q)) d) b)
-      (blockSystem Fin.divNat (Qudits (Fin (M * q)) d) b)) (hg : g.IsTP)
-    (D : Finset (Fin (M * q) × Fin (2 * q + 1))) (hD : ∀ i, ∃ w, (i, w) ∈ D) :
-    ∃ Φ', IsUnitaryDilation (Geometry.portRing (M * q) (2 * q + 1)) D d (q * (q - 1)) Φ' ∧
-      Φ' ∘ₗ
-          ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst
-            (Qudits (Fin (M * q) × Fin (2 * q + 1)) d))).toLinearMap ∘ₗ
-          (encodeCircuit (Geometry.ring (M * q))
-            (portWireEmbedding (M * q) q d)).map KrausGate.ev) =
-        ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst
-            (Qudits (Fin (M * q) × Fin (2 * q + 1)) d))).toLinearMap ∘ₗ
-          (encodeCircuit (Geometry.ring (M * q))
-            (portWireEmbedding (M * q) q d)).map KrausGate.ev) ∘ₗ
-          ((reindexAlgEquiv ℂ ℂ
-              (blockConfigEquiv Fin.divNat (Qudits (Fin (M * q)) d))).toLinearMap ∘ₗ
-            (Layer.placeFamily {b} (g.reindex (siteEquiv _ b) (siteEquiv _ b))).map ∘ₗ
-            (reindexAlgEquiv ℂ ℂ
-              (blockConfigEquiv Fin.divNat (Qudits (Fin (M * q)) d)).symm).toLinearMap) := by
-  obtain ⟨c, hub, hTP, -, hoff, hdim, hdep, -, hm⟩ :=
-    exists_unblock_portRing_oneBlock_gate hq b g hg D hD
-  exact ⟨c.map KrausGate.ev, (Circuit.isUnitaryDilation D c hTP hub hoff
-    (hdim.mono (Finset.subset_univ _) le_rfl)).mono le_rfl hdep, hm⟩
-
 /-- **Direct physical-port compilation of a single two-block gate.** For `2 ≤ M` and `1 ≤ q`, any
 trace-preserving two-block gate `g` on `{b, b + 1}` compiles directly on
 `Geometry.portRing (M * q) (2 * q + 1)` with depth at most `q * (q - 1) + 2 * q`
@@ -576,34 +549,6 @@ theorem exists_unblock_portRing_twoBlock_gate (hM : 2 ≤ M) (hq : 1 ≤ q) (b :
   rw [hd] at hdep; rw [hg'] at hgc; rw [Circuit.map_ofLayer_single]
   rw [portZeroEncode_eq_portWireEmbedding] at hm
   exact ⟨c, hub, hTP, hU, hoff, hdim, hdep, hgc, hm⟩
-
-/-- **Unitary dilation corollary for a single two-block gate on the physical-port ring**
-(arXiv:2103.13367v3, Supplemental Material, `main.tex`, lines 287–289; Prop. 2, p. 8). -/
-theorem exists_unblock_portRing_twoBlock_gate_dilation (hM : 2 ≤ M) (hq : 1 ≤ q) (b : Fin M)
-    (g : KrausGate ((Geometry.ring M).cell b)
-      (blockSystem Fin.divNat (Qudits (Fin (M * q)) d))
-      (blockSystem Fin.divNat (Qudits (Fin (M * q)) d))) (hg : g.IsTP)
-    (D : Finset (Fin (M * q) × Fin (2 * q + 1))) (hD : ∀ i, ∃ w, (i, w) ∈ D) :
-    ∃ Φ', IsUnitaryDilation (Geometry.portRing (M * q) (2 * q + 1)) D d (q ^ 2 + q) Φ' ∧
-      Φ' ∘ₗ
-          ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst
-            (Qudits (Fin (M * q) × Fin (2 * q + 1)) d))).toLinearMap ∘ₗ
-          (encodeCircuit (Geometry.ring (M * q))
-            (portWireEmbedding (M * q) q d)).map KrausGate.ev) =
-        ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst
-            (Qudits (Fin (M * q) × Fin (2 * q + 1)) d))).toLinearMap ∘ₗ
-          (encodeCircuit (Geometry.ring (M * q))
-            (portWireEmbedding (M * q) q d)).map KrausGate.ev) ∘ₗ
-          ((reindexAlgEquiv ℂ ℂ
-              (blockConfigEquiv Fin.divNat (Qudits (Fin (M * q)) d))).toLinearMap ∘ₗ
-            (Circuit.ofLayer (Layer.single (Γ := Geometry.ring M) b g)).map KrausGate.ev ∘ₗ
-            (reindexAlgEquiv ℂ ℂ
-              (blockConfigEquiv Fin.divNat (Qudits (Fin (M * q)) d)).symm).toLinearMap) := by
-  obtain ⟨c, hub, hTP, -, hoff, hdim, hdep, -, hm⟩ :=
-    exists_unblock_portRing_twoBlock_gate hM hq b g hg D hD
-  exact ⟨c.map KrausGate.ev, (Circuit.isUnitaryDilation D c hTP hub hoff
-    (hdim.mono (Finset.subset_univ _) le_rfl)).mono le_rfl
-    (hdep.trans (mul_pred_add_two_mul_eq hq).le), hm⟩
 
 /-! ### Blocks of one site -/
 

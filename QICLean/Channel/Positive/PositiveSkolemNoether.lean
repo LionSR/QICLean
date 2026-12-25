@@ -15,7 +15,7 @@ import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 /-!
 # Positive automorphisms of complex matrix algebras
 
-A positive algebra automorphism of a nonzero full complex matrix algebra
+A positive algebra automorphism of a full complex matrix algebra
 preserves adjoints and is therefore a star-algebra automorphism.  Unitary
 Skolem--Noether then realizes it as conjugation by a unitary matrix.
 
@@ -30,7 +30,7 @@ Skolem--Noether then realizes it as conjugation by a unitary matrix.
   Appendix C.4, lines 1955--1997
 * [Wolf--Perez-Garcia 2010] arXiv:1005.4545, Theorem 8
 
-Also includes the merged declarations for:
+The module also treats:
 Decomposable positive maps preserve positivity on PPT states.
 -/
 
@@ -42,7 +42,7 @@ open scoped Matrix
 
 namespace Matrix
 
-/-- A positive algebra automorphism of a nonzero full complex matrix algebra
+/-- A positive algebra automorphism of a full complex matrix algebra
 is implemented by unitary conjugation.
 
 The positivity assumption is imposed on the underlying linear map.  It gives
@@ -51,7 +51,7 @@ adjoint preservation, after which unitary Skolem--Noether applies.
 Source: CPSV16, arXiv:1606.00608, Appendix C.4, lines 1955--1997, together
 with Wolf--Perez-Garcia, arXiv:1005.4545, Theorem 8. -/
 theorem exists_unitary_conj_of_positive_algEquiv_matrix
-    {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
+    {n : Type*} [Fintype n] [DecidableEq n]
     (f : Matrix n n ℂ ≃ₐ[ℂ] Matrix n n ℂ)
     (hf : IsPositiveMap f.toLinearMap) :
     ∃ U : Matrix.unitaryGroup n ℂ, ∀ M : Matrix n n ℂ,
@@ -63,7 +63,7 @@ theorem exists_unitary_conj_of_positive_algEquiv_matrix
   exact exists_unitary_conj_of_starAlgEquiv_matrix fstar
 
 /-- A positive, bijective, multiplicative linear endomorphism of a
-nonzero full complex matrix algebra is implemented by unitary conjugation.
+full complex matrix algebra is implemented by unitary conjugation.
 
 This form permits applications in which the algebra equivalence has first
 been constructed as a linear extension.
@@ -71,7 +71,7 @@ been constructed as a linear extension.
 Source: CPSV16, arXiv:1606.00608, Appendix C.4, lines 1955--1997, together
 with Wolf--Perez-Garcia, arXiv:1005.4545, Theorem 8. -/
 theorem exists_unitary_conj_of_positive_bijective_multiplicative_matrix_linearMap
-    {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
+    {n : Type*} [Fintype n] [DecidableEq n]
     (T : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ)
     (hMul : ∀ A B, T (A * B) = T A * T B)
     (hBij : Function.Bijective T)
