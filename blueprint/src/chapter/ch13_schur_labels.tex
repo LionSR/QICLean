@@ -503,7 +503,7 @@ these formulas.
         |\log D_\lambda-kH(\lambda/k)|\le(q^2+q+1)\bigl(\log(k+q+2)+1\bigr),
     \]
     so $\log D_\lambda=kH(\lambda/k)+O_q(\log(k+2))$. The right-hand side of the
-    formula for $\dim V^{(q)}_\lambda$ is at most $(k+q)^{q^2}$.
+    formula for $\dim V^{(q)}_\lambda$ is at most $(k+q)^{q(q-1)/2}$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -512,7 +512,8 @@ these formulas.
     sum of the Stirling errors, the Vandermonde term, the shifts
     $\sum_i(l_i-\lambda_i)\le q^2$, and $\sum_i(\lambda_i\log\lambda_i-l_i\log l_i)$;
     each is bounded by Lemma~\ref{lem:stirling_log_factorial} using
-    $1\le l_i-l_j\le l_i\le k+q$.
+    $1\le l_i-l_j\le l_i\le k+q$. The formula for $\dim V^{(q)}_\lambda$ is a product of
+    $q(q-1)/2$ factors $(l_i-l_j)/(j-i)$, each in $[0,k+q]$.
 \end{proof}
 
 \begin{lemma}[Recursions for the dimension formula]
