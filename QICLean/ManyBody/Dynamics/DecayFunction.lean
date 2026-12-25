@@ -28,6 +28,7 @@ supports contain two sites `x` and `y` sum to at most `b F(d(x, y))`. The consta
 * `ManyBody.stretchedDecayFunction` — the function `e^{-c d^α} (d + 1)^{-p}` of the distance.
 * `ManyBody.HasStretchedRate` — a bound `|f r| ≤ C e^{-c r^α}` for some constants.
 * `ManyBody.HasRapidDecay` — decay faster than every power of the radius.
+* `ManyBody.HasPowerDecay` — decay like a given power of the radius.
 
 ## References
 
@@ -80,5 +81,10 @@ arXiv:1109.1588, leave the rate of a "rapidly decaying function" open after Defi
 `defn:perturbation`; this is the reading used for the local indistinguishability. -/
 def HasRapidDecay (f : ℕ → ℝ) : Prop :=
   ∀ q : ℕ, ∃ C : ℝ, ∀ r : ℕ, |f r| ≤ C / ((r : ℝ) + 1) ^ q
+
+/-- **Power decay**: `|f r| ≤ C (r + 1)^{-p}` for some `C`. Rapid decay is power decay with every
+exponent. -/
+def HasPowerDecay (f : ℕ → ℝ) (p : ℝ) : Prop :=
+  ∃ C : ℝ, ∀ r : ℕ, |f r| ≤ C / ((r : ℝ) + 1) ^ p
 
 end ManyBody

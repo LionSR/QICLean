@@ -14,6 +14,7 @@ import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
 import QICLean.ManyBody.Dynamics.DecayFunction.Stretched
 import QICLean.ManyBody.Dynamics.DecayPropagation
 import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
+import QICLean.ManyBody.Dynamics.PowerDecay
 import QICLean.ManyBody.Dynamics.RemovedTerms
 import QICLean.ManyBody.Sites.Twirl
 import QICLean.Analysis.Real.StretchedExponential
@@ -175,21 +176,6 @@ theorem norm_commutator_heisenbergEvolution_le_of_truncation (G : SimpleGraph V)
     _ = _ := by ring
 
 /-! ### Weights that are summable uniformly in the interaction -/
-
-/-- The distance `j` in units of the cutoff `j^{1-η}` is at least `j^η / 2`. -/
-private theorem rpow_div_two_le_div_floor {η : ℝ} (hη : 0 < η) (hη1 : η ≤ 1) (j : ℕ) :
-    (j : ℝ) ^ η / 2 ≤ 1 / ((⌊(j : ℝ) ^ (1 - η)⌋₊ : ℝ) + 1) * j := by
-  obtain rfl | hj := Nat.eq_zero_or_pos j
-  · simp [Real.zero_rpow hη.ne']
-  have hj1 : (1 : ℝ) ≤ j := by exact_mod_cast hj
-  have hj0 : (0 : ℝ) < j := by positivity
-  have h1 : (⌊(j : ℝ) ^ (1 - η)⌋₊ : ℝ) + 1 ≤ 2 * (j : ℝ) ^ (1 - η) := by
-    linarith [Nat.floor_le (Real.rpow_nonneg hj0.le (1 - η)),
-      Real.one_le_rpow hj1 (sub_nonneg.mpr hη1)]
-  rw [one_div_mul_eq_div, div_le_div_iff₀ two_pos (by positivity)]
-  calc _ ≤ (j : ℝ) ^ η * (2 * (j : ℝ) ^ (1 - η)) := by gcongr
-    _ = (j : ℝ) ^ (η + (1 - η)) * 2 := by rw [Real.rpow_add hj0]; ring
-    _ = _ := by rw [add_sub_cancel, Real.rpow_one]
 
 universe uV uX uk
 

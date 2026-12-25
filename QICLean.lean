@@ -1466,7 +1466,6 @@ public import QICLean.ManyBody.ChargeTransport.TopologicalOrder
 public import QICLean.ManyBody.ChargeTransport.Torus
 public import QICLean.ManyBody.ChargeTransport.TorusConnected
 public import QICLean.ManyBody.ChargeTransport.TorusGapped
-public import QICLean.ManyBody.Dynamics.BallDecomposition
 public import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
 public import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
 public import QICLean.ManyBody.Dynamics.ChannelWord.ExponentialShells
@@ -1492,6 +1491,7 @@ public import QICLean.ManyBody.Dynamics.DecayPropagation
 public import QICLean.ManyBody.Dynamics.DecayPropagationInverse
 public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
 public import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
+public import QICLean.ManyBody.Dynamics.DyadicShell
 public import QICLean.ManyBody.Dynamics.GraphGrowth
 public import QICLean.ManyBody.Dynamics.GraphLocalization
 public import QICLean.ManyBody.Dynamics.GraphPropagation
@@ -1507,6 +1507,7 @@ public import QICLean.ManyBody.Dynamics.OrderedLocality.DifferenceBound
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Identities
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Piecewise
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
+public import QICLean.ManyBody.Dynamics.PowerDecay
 public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
 public import QICLean.ManyBody.Dynamics.QuasiLocalConjugation
 public import QICLean.ManyBody.Dynamics.RapidDecay
@@ -1514,6 +1515,7 @@ public import QICLean.ManyBody.Dynamics.RegionShell
 public import QICLean.ManyBody.Dynamics.RemovedTerms
 public import QICLean.ManyBody.Dynamics.SiteWeights
 public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
+public import QICLean.ManyBody.Dynamics.TailPropagation
 public import QICLean.ManyBody.Dynamics.TruncatedEvolution
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Entropy.AGSPRegionalEntropy
@@ -1659,9 +1661,9 @@ public import QICLean.ManyBody.Hamiltonian.SpectralFlow.FlowInteraction
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.GroundProjection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Locality
+public import QICLean.ManyBody.Hamiltonian.SpectralFlow.PowerDecayLocality
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Projection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.QuasiLocalFlow
-public import QICLean.ManyBody.Hamiltonian.SpectralFlow.RapidDecayLocality
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.TransformedHamiltonian
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
 public import QICLean.ManyBody.Hamiltonian.Stability.BlockDecomposition
