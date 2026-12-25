@@ -311,7 +311,7 @@ theorem IsSupportedOn.hasProductDecomposition_inner {X : Matrix
       have h2 := Matrix.l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one
         (ManyBody.sliceIsometry_conjTranspose_mul_self (n := n)
             (ManyBody.glueConfig (e.symm k).2 q₀))
-      have h3 : ‖ManyBody.cutOperator B X‖ = ‖X‖ := Matrix.l2_opNorm_reindex_equiv _ X
+      have h3 : ‖ManyBody.cutOperator B X‖ = ‖X‖ := Matrix.l2_opNorm_reindex _ _ X
       calc ‖d (e.symm k)‖ ≤ ‖(ManyBody.sliceIsometry (ManyBody.glueConfig (e.symm k).1 q₀))ᴴ‖ *
             ‖ManyBody.cutOperator B X‖
                 * ‖ManyBody.sliceIsometry (ManyBody.glueConfig (e.symm k).2 q₀)‖ := by

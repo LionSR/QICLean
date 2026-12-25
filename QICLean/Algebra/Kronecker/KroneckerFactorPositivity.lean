@@ -13,6 +13,7 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import QICLean.Algebra.Kronecker.PiKronecker
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Algebra.PartialTrace
 import Mathlib.Analysis.Matrix.Order
 
 /-!
@@ -32,14 +33,11 @@ a complex matrix is determined by its quadratic form.
 
 - `Matrix.eq_zero_of_forall_star_dotProduct_mulVec_eq_zero`: a complex matrix
   whose quadratic form vanishes identically is zero.
-- `Matrix.posSemidef_of_forall_star_dotProduct_mulVec_nonneg`: a complex
-  matrix with nonnegative quadratic form is positive semidefinite; over `ℂ`
-  the Hermitian property is automatic.
 - `Matrix.star_mul_dotProduct_mul`: the inner product of two product vectors
   factors.
 - `Matrix.star_dotProduct_kronecker_mulVec_prod`: on a product vector the
   quadratic form of a Kronecker product factors.
-- `Matrix.piKronecker_posSemidef`: a finite Kronecker product of positive
+- `Matrix.PosSemidef.piKronecker`: a finite Kronecker product of positive
   semidefinite matrices is positive semidefinite.
 - `Matrix.exists_smul_posSemidef_of_kronecker_posSemidef`: the positive
   rescaling of the two factors of a nonzero positive semidefinite Kronecker
@@ -79,18 +77,6 @@ theorem exists_star_dotProduct_mulVec_ne_zero
   refine hM (eq_zero_of_forall_star_dotProduct_mulVec_eq_zero fun x => ?_)
   by_contra hx
   exact hc ⟨x, hx⟩
-
-/-- A complex matrix with nonnegative quadratic form is positive
-semidefinite.  Over `ℂ` a real-valued quadratic form already forces the
-Hermitian property, so no symmetry hypothesis is needed. -/
-theorem posSemidef_of_forall_star_dotProduct_mulVec_nonneg
-    {M : Matrix n n ℂ} (h : ∀ x : n → ℂ, 0 ≤ star x ⬝ᵥ M *ᵥ x) :
-    M.PosSemidef := by
-  refine .of_dotProduct_mulVec_nonneg (sub_eq_zero.1 ?_) h
-  refine eq_zero_of_forall_star_dotProduct_mulVec_eq_zero fun x ↦ ?_
-  have hMH : star x ⬝ᵥ Mᴴ *ᵥ x = star (star x ⬝ᵥ M *ᵥ x) := by
-    rw [star_dotProduct, star_mulVec, conjTranspose_conjTranspose, ← dotProduct_mulVec]
-  rw [sub_mulVec, dotProduct_sub, hMH, (h x).isSelfAdjoint.star_eq, sub_self]
 
 /-- The inner product of two product vectors is the product of the inner products:
 `⟨u ⊗ v, u' ⊗ v'⟩ = ⟨u, u'⟩ ⟨v, v'⟩`. An auxiliary identity for product vectors.
@@ -154,13 +140,13 @@ theorem exists_smul_posSemidef_of_kronecker_posSemidef
     rw [← star_dotProduct_kronecker_mulVec_prod]
     exact hAB.dotProduct_mulVec_nonneg _
   refine ⟨star w₀ ⬝ᵥ B *ᵥ w₀, hc, ?_, ?_, ?_⟩
-  · refine posSemidef_of_forall_star_dotProduct_mulVec_nonneg fun x => ?_
+  · refine posSemidef_iff_dotProduct_mulVec_of_complex.mpr fun x => ?_
     have hx : star x ⬝ᵥ ((star w₀ ⬝ᵥ B *ᵥ w₀) • A) *ᵥ x =
         (star x ⬝ᵥ A *ᵥ x) * (star w₀ ⬝ᵥ B *ᵥ w₀) := by
       rw [smul_mulVec, dotProduct_smul, smul_eq_mul, mul_comm]
     rw [hx]
     exact hq x w₀
-  · refine posSemidef_of_forall_star_dotProduct_mulVec_nonneg fun y => ?_
+  · refine posSemidef_iff_dotProduct_mulVec_of_complex.mpr fun y => ?_
     have hy : star y ⬝ᵥ ((star w₀ ⬝ᵥ B *ᵥ w₀)⁻¹ • B) *ᵥ y =
         ((star v₀ ⬝ᵥ A *ᵥ v₀) * (star y ⬝ᵥ B *ᵥ y)) *
           ((star v₀ ⬝ᵥ A *ᵥ v₀) * (star w₀ ⬝ᵥ B *ᵥ w₀))⁻¹ := by
@@ -280,30 +266,32 @@ theorem piKronecker_submatrix_cons {N : ℕ} {J : Fin (N + 1) → Type*}
   rw [submatrix_apply, piKronecker_apply, kroneckerMap_apply, Fin.prod_univ_succ]
   simp [Fin.cons_zero, Fin.cons_succ, piKronecker_apply, Fin.tail]
 
-/-- A finite Kronecker product of positive semidefinite matrices is positive
-semidefinite. -/
-theorem piKronecker_posSemidef :
-    ∀ {N : ℕ} {I : Fin N → Type*} [∀ i, Finite (I i)]
-      (M : (i : Fin N) → Matrix (I i) (I i) ℂ),
-      (∀ i, (M i).PosSemidef) → (piKronecker M).PosSemidef := by
-  intro N
-  induction N with
-  | zero =>
-      intro I _ M hM
-      have hOne : piKronecker M = 1 := by
-        ext x y
-        have hxy : x = y := Subsingleton.elim x y
-        subst y
-        simp [piKronecker_apply]
-      rw [hOne]
-      exact PosSemidef.one
-  | succ N ih =>
-      intro I _ M hM
-      have htail := ih (Fin.tail M) (fun i ↦ hM i.succ)
-      have hprod := (hM 0).kronecker htail
-      rw [← posSemidef_submatrix_equiv (M := piKronecker M) (Fin.consEquiv I)]
-      rw [piKronecker_submatrix_cons]
-      exact hprod
+open scoped MatrixOrder in
+/-- A finite Kronecker product of positive semidefinite matrices is positive semidefinite. -/
+theorem PosSemidef.piKronecker {ν : Type*} [Fintype ν] {κ : ν → Type*} [∀ k, Finite (κ k)]
+    {H : (k : ν) → Matrix (κ k) (κ k) ℂ} (hH : ∀ k, (H k).PosSemidef) :
+    (Matrix.piKronecker H).PosSemidef := by
+  classical
+  have (k : ν) : Fintype (κ k) := Fintype.ofFinite _
+  have hS (k : ν) : (CFC.sqrt (H k))ᴴ * CFC.sqrt (H k) = H k := by
+    rw [(nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg (H k))).isHermitian.eq,
+      CFC.sqrt_mul_sqrt_self (H k) (hH k).nonneg]
+  rw [← funext hS, ← piKronecker_mul, ← conjTranspose_piKronecker]
+  exact posSemidef_conjTranspose_mul_self _
+
+open scoped MatrixOrder in
+/-- Weighting the traced factor by a positive semidefinite matrix `B` keeps the partial trace of a
+positive semidefinite matrix positive semidefinite: `tr₁((B ⊗ 1) M) = tr₁((√B ⊗ 1) M (√B ⊗ 1))`. -/
+theorem PosSemidef.partialTraceLeft_kronecker_one_mul {m r : Type*} [Fintype m] [Fintype r]
+    [DecidableEq m] [DecidableEq r] {B : Matrix m m ℂ} (hB : B.PosSemidef)
+    {M : Matrix (m × r) (m × r) ℂ} (hM : M.PosSemidef) :
+    (Matrix.partialTraceLeft ((B ⊗ₖ (1 : Matrix r r ℂ)) * M)).PosSemidef := by
+  have hS : (CFC.sqrt B)ᴴ = CFC.sqrt B :=
+    (nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg B)).isHermitian.eq
+  have h := (hM.mul_mul_conjTranspose_same (CFC.sqrt B ⊗ₖ (1 : Matrix r r ℂ))).partialTraceLeft
+  rwa [conjTranspose_kronecker, hS, conjTranspose_one, partialTraceLeft_mul_kronecker_one_comm,
+    ← Matrix.mul_assoc, ← mul_kronecker_mul, CFC.sqrt_mul_sqrt_self B hB.nonneg,
+    Matrix.one_mul] at h
 
 /-- **Positive rescaling of a finite Kronecker product.** If a Kronecker
 product of finitely many nonzero factors, indexed by `Fin N`, is positive

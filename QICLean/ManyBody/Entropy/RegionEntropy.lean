@@ -329,7 +329,7 @@ theorem partialTraceLeft_tripleState (Ω : EuclideanSpace ℂ (∀ v, Fin (n v))
     partialTraceLeft (tripleState hAB hAC hBC Ω) =
       (ManyBody.regionState Ω (B ∪ C)).submatrix (regionUnionEquiv hBC).symm
         (regionUnionEquiv hBC).symm := by
-  refine eq_of_forall_trace_mul_eq fun N ↦ ?_
+  refine Matrix.ext_iff_trace_mul_right.mpr fun N ↦ ?_
   rw [tripleState, trace_partialTraceLeft_mul, trace_regionState_submatrix_mul,
     trace_regionState_submatrix_mul]
   have h :
@@ -352,7 +352,7 @@ theorem partialTraceRight_reassoc_tripleState (Ω : EuclideanSpace ℂ (∀ v, F
     partialTraceRight (reassoc (tripleState hAB hAC hBC Ω)) =
       (ManyBody.regionState Ω (A ∪ B)).submatrix (regionUnionEquiv hAB).symm
         (regionUnionEquiv hAB).symm := by
-  refine eq_of_forall_trace_mul_eq fun M ↦ ?_
+  refine Matrix.ext_iff_trace_mul_right.mpr fun M ↦ ?_
   have hre : reassoc (tripleState hAB hAC hBC Ω) =
       (ManyBody.regionState Ω (A ∪ (B ∪ C))).submatrix
         ((tripleEquiv hAB hAC hBC).trans (Equiv.prodAssoc _ _ _).symm).symm
@@ -410,7 +410,6 @@ theorem regionEntropy_cond_anti {X T' T : Finset V} (hXT : Disjoint X T) (hT' : 
   linarith
 
 end Entropy
-
 
 namespace ManyBody
 
@@ -679,7 +678,6 @@ open ManyBody (ChainSupport DomainSupport DomainSupport.toChainSupport
   ChainInteraction DomainInteraction)
 
 open ManyBody (IsGapped groundSpace)
-
 
 section
 

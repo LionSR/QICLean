@@ -137,14 +137,14 @@ theorem posDef_sqrt_mul_mul_sqrt_add_kerProj {h X : Matrix n n ℂ} (hh : h.PosS
 
 /-- `Y^* Z = A^{-1/2} h A^{1/2}` for every positive definite `B`
 (`06-transport.tex` lines 625--630). -/
-theorem auxY_conjTranspose_mul_auxZ {A B h : Matrix n n ℂ} (hA : A.PosDef) (hB : B.PosDef)
+theorem auxY_conjTranspose_mul_auxZ {A B h : Matrix n n ℂ} (hB : B.PosDef)
     (hh : h.PosSemidef) :
     (auxY A B h)ᴴ * auxZ A B h = A ^ (-(1 / 2) : ℝ) * h * A ^ (1 / 2 : ℝ) := by
   have hT : (CFC.sqrt h)ᴴ = CFC.sqrt h := (CFC.sqrt_nonneg h).isSelfAdjoint.star_eq
   have hTT : CFC.sqrt h * CFC.sqrt h = h :=
     CFC.sqrt_mul_sqrt_self h (Matrix.nonneg_iff_posSemidef.mpr hh)
-  rw [auxY, auxZ, conjTranspose_mul, conjTranspose_mul, hT, (hB.rpow_isHermitian _).eq,
-    (hA.rpow_isHermitian _).eq]
+  rw [auxY, auxZ, conjTranspose_mul, conjTranspose_mul, hT, (isHermitian_rpow _ _).eq,
+    (isHermitian_rpow _ _).eq]
   calc _ = A ^ (-(1 / 2) : ℝ) * CFC.sqrt h * (B ^ (1 / 2 : ℝ) * B ^ (-(1 / 2) : ℝ)) *
         CFC.sqrt h * A ^ (1 / 2 : ℝ) := by noncomm_ring
     _ = _ := by
@@ -197,7 +197,7 @@ theorem exists_auxBlock {A h : Matrix n n ℂ} (hA : A.PosDef) (hh : h.PosSemide
     have hZ : auxZ A A h = CFC.sqrt h := by
       rw [auxZ, Matrix.mul_assoc, ← (hA.commute_rpow_left hAT _).eq, ← Matrix.mul_assoc,
         hA.rpow_neg_mul_rpow, Matrix.one_mul]
-    refine ⟨A, hA, auxY_conjTranspose_mul_auxZ hA hA hh, ?_, fun _ => hY.trans hZ.symm⟩
+    refine ⟨A, hA, auxY_conjTranspose_mul_auxZ hA hh, ?_, fun _ => hY.trans hZ.symm⟩
     have hO : A ^ (-(1 / 2) : ℝ) * h * A ^ (1 / 2 : ℝ) = h := by
       rw [Matrix.mul_assoc, ← (hA.commute_rpow_left hc _).eq, ← Matrix.mul_assoc,
         hA.rpow_neg_mul_rpow, Matrix.one_mul]
@@ -252,22 +252,22 @@ theorem exists_auxBlock {A h : Matrix n n ℂ} (hA : A.PosDef) (hh : h.PosSemide
     have hQB : Commute Q B :=
       ((hQUr _).mul_right (hC.commute_rpow_left hQC.symm _).symm).mul_right (hQUr _)
     have hQBi : Commute Q Bi := (hB.commute_rpow_left hQB.symm _).symm
-    have hYZ := auxY_conjTranspose_mul_auxZ hA hB hh
+    have hYZ := auxY_conjTranspose_mul_auxZ hB hh
     refine ⟨B, hB, hYZ, ?_, fun h' => absurd h' hc⟩
     have hYY : (auxY A B h)ᴴ * auxY A B h = ai * T * B * T * ai := by
-      rw [auxY, conjTranspose_mul, conjTranspose_mul, ← hTdef, hT, (hB.rpow_isHermitian _).eq,
-        (hA.rpow_isHermitian _).eq]
+      rw [auxY, conjTranspose_mul, conjTranspose_mul, ← hTdef, hT, (isHermitian_rpow _ _).eq,
+        (isHermitian_rpow _ _).eq]
       calc _ = ai * T * (B ^ (1 / 2 : ℝ) * B ^ (1 / 2 : ℝ)) * T * ai := by noncomm_ring
         _ = _ := by rw [hB.rpow_half_mul_rpow_half]
     have hZZ : (auxZ A B h)ᴴ * auxZ A B h = a * T * Bi * T * a := by
-      rw [auxZ, conjTranspose_mul, conjTranspose_mul, ← hTdef, hT, (hB.rpow_isHermitian _).eq,
-        (hA.rpow_isHermitian _).eq]
+      rw [auxZ, conjTranspose_mul, conjTranspose_mul, ← hTdef, hT, (isHermitian_rpow _ _).eq,
+        (isHermitian_rpow _ _).eq]
       calc _ = a * T * (B ^ (-(1 / 2) : ℝ) * B ^ (-(1 / 2) : ℝ)) * T * a := by noncomm_ring
         _ = _ := by rw [hB.rpow_mul_rpow]; norm_num; rfl
     have hO : A ^ (-(1 / 2) : ℝ) * h * A ^ (1 / 2 : ℝ) = ai * (T * T) * a := by rw [hTT]
     have hOH : (ai * (T * T) * a)ᴴ = a * (T * T) * ai := by
       rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_mul, hT,
-        (hA.rpow_isHermitian _).eq, (hA.rpow_isHermitian _).eq]
+        (isHermitian_rpow _ _).eq, (isHermitian_rpow _ _).eq]
       simp only [a, ai, Matrix.mul_assoc]
     have hY0 : 0 ≤ ai * T * B * T * ai := by
       rw [← hYY]; exact Matrix.nonneg_iff_posSemidef.mpr (posSemidef_conjTranspose_mul_self _)
@@ -296,10 +296,6 @@ open NormedSpace Set
 
 variable {m : Type*} [Fintype m] [DecidableEq m]
 
-theorem posDef_star_mul_mul {P S : Matrix m m ℂ} (hP : P.PosDef) (hS : IsUnit S) :
-    (star S * P * S).PosDef :=
-  (Matrix.IsUnit.posDef_star_left_conjugate_iff hS).mpr hP
-
 theorem geomMeanDeriv_congr {P R : Matrix m m ℂ} (hP : P.PosDef) (hR : R.PosDef) {p : ℝ}
     (hp : p ∈ Icc (0 : ℝ) 1) (X : Matrix m m ℂ) :
     geomMeanDerivLeft p P R (Xᴴ * P + P * X) + geomMeanDerivRight p P R (Xᴴ * R + R * X) =
@@ -323,7 +319,8 @@ theorem geomMeanDeriv_congr {P R : Matrix m m ℂ} (hP : P.PosDef) (hR : R.PosDe
   have hid : ∀ t, geomMean p (star (S t) * P * S t) R =
       star (S t) * geomMean p P (star (V t) * R * V t) * S t := by
     intro t
-    have h := geomMean_star_conj hP (posDef_star_mul_mul hR (hVu t)) (hSu t) p
+    have h := geomMean_star_conj hP ((IsUnit.posDef_star_left_conjugate_iff (hVu t)).mpr hR)
+      (hSu t) p
     have hR' : star (S t) * (star (V t) * R * V t) * S t = R := by
       calc _ = star (V t * S t) * R * (V t * S t) := by rw [star_mul]; noncomm_ring
         _ = R := by rw [hinv, star_one, Matrix.one_mul, Matrix.mul_one]
@@ -490,8 +487,7 @@ theorem norm_sq_errorVec_le [Finite J] (T' : MeanTree J) {A B : J → Matrix n n
     simp only [hT0, K, 𝔸, rpow_fromBlocks_diag (hA j) (hB j), L, fromBlocks_multiply,
       Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, fromBlocks_sub', sub_self, Y, Z,
       auxY, auxZ,
-      conjTranspose_sub, conjTranspose_mul, ((hA j).rpow_isHermitian _).eq,
-      ((hB j).rpow_isHermitian _).eq, Matrix.mul_assoc]
+      conjTranspose_sub, conjTranspose_mul, (isHermitian_rpow _ _).eq, Matrix.mul_assoc]
     rfl
   have hK0 : ∀ j ∉ S, K j = 0 := by
     intro j hj
@@ -547,7 +543,7 @@ theorem norm_sq_errorVec_le [Finite J] (T' : MeanTree J) {A B : J → Matrix n n
 
 /-- The opposite powers of the block root cancel in the pairing
 (`06-transport.tex`, display `transport:energy-similarity`, first line). -/
-theorem re_inner_errorVec_eq {M Broot h : Matrix n n ℂ} (hM : M.PosDef) (hB : Broot.PosDef)
+theorem re_inner_errorVec_eq {M Broot h : Matrix n n ℂ} (hB : Broot.PosDef)
     (hh : h.PosSemidef) (v : n → ℂ) :
     (star ((CFC.sqrt h + errorOp M Broot h true) *ᵥ v) ⬝ᵥ
         ((CFC.sqrt h + errorOp M Broot h false) *ᵥ v)).re =
@@ -563,8 +559,8 @@ theorem re_inner_errorVec_eq {M Broot h : Matrix n n ℂ} (hM : M.PosDef) (hB : 
     simp [errorOp]
   rw [h1, h2, star_mulVec_dotProduct_mulVec, star_mulVec_dotProduct_mulVec, mulVec_mulVec]
   congr 3
-  rw [conjTranspose_mul, conjTranspose_mul, hT, (hB.rpow_isHermitian _).eq,
-    (hM.rpow_isHermitian _).eq]
+  rw [conjTranspose_mul, conjTranspose_mul, hT, (isHermitian_rpow _ _).eq,
+    (isHermitian_rpow _ _).eq]
   calc _ = M ^ (-(1 / 4) : ℝ) * CFC.sqrt h * (Broot ^ (1 / 4 : ℝ) * Broot ^ (-(1 / 4) : ℝ)) *
           CFC.sqrt h * M ^ (1 / 4 : ℝ) := by noncomm_ring
     _ = M ^ (-(1 / 4) : ℝ) * h * M ^ (1 / 4 : ℝ) := by
@@ -601,7 +597,7 @@ theorem re_star_dotProduct_mulVec_le_energy [Finite J] (T' : MeanTree J) {A : J 
   choose B hB _ hD hC using fun j => exists_auxBlock (hA j) hh
   have hp := norm_sq_errorVec_le T' hA hB hw S hD (fun j hj => hC j (hS j hj)) v true
   have hm := norm_sq_errorVec_le T' hA hB hw S hD (fun j hj => hC j (hS j hj)) v false
-  have heq := re_inner_errorVec_eq (posDef_eval hA T') (posDef_eval hB T') hh v
+  have heq := re_inner_errorVec_eq (M := T'.eval A) (posDef_eval hB T') hh v
   have hge := re_inner_add_add_ge (CFC.sqrt h *ᵥ v) (errorOp (T'.eval A) (T'.eval B) h true *ᵥ v)
     (errorOp (T'.eval A) (T'.eval B) h false *ᵥ v)
   rw [← add_mulVec, ← add_mulVec, heq] at hge

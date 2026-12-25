@@ -313,8 +313,8 @@ theorem optimalHypothesisTestError_iid_ge_nussbaumSzkola {ρ σ : Matrix m m ℂ
         (piKronecker fun _ : Fin N ↦ σ) := by
   let ρN := piKronecker fun _ : Fin N ↦ ρ
   let σN := piKronecker fun _ : Fin N ↦ σ
-  have hρN : ρN.PosSemidef := piKronecker_posSemidef _ fun _ ↦ hρ
-  have hσN : σN.PosSemidef := piKronecker_posSemidef _ fun _ ↦ hσ
+  have hρN : ρN.PosSemidef := PosSemidef.piKronecker fun _ ↦ hρ
+  have hσN : σN.PosSemidef := PosSemidef.piKronecker fun _ ↦ hσ
   have hρN1 : ρN.trace = 1 := by simp [ρN, trace_piKronecker, hρ1]
   have hσN1 : σN.trace = 1 := by simp [σN, trace_piKronecker, hσ1]
   have hA : (p • ρN - (1 - p) • σN).IsHermitian :=
@@ -578,9 +578,9 @@ theorem optimalHypothesisTestError_iid_eq_zero_of_chernoffOverlapInf_eq_zero {ρ
   have hle := optimalHypothesisTestError_iid_le hρ hσ hρ1 hσ1 hp (s := 1 / 2) (by norm_num) N
   rw [hhalf, zero_pow (by omega), mul_zero] at hle
   have hρN : (piKronecker fun _ : Fin N ↦ ρ).PosSemidef :=
-    piKronecker_posSemidef (fun _ : Fin N ↦ ρ) fun _ ↦ hρ
+    PosSemidef.piKronecker fun _ ↦ hρ
   have hσN : (piKronecker fun _ : Fin N ↦ σ).PosSemidef :=
-    piKronecker_posSemidef (fun _ : Fin N ↦ σ) fun _ ↦ hσ
+    PosSemidef.piKronecker fun _ ↦ hσ
   have hge := optimalHypothesisTestError_nonneg hρN hσN
     (by simp [trace_piKronecker, hρ1]) (by simp [trace_piKronecker, hσ1]) hp
   linarith

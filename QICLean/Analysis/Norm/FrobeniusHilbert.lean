@@ -558,29 +558,12 @@ private theorem frobenius_twoSidedTraceRightFactor
     simp only [Finset.sum_mul]
   rw [hmass, Real.sqrt_mul hA]
 
-private theorem sum_mul_le_sqrt_sum_sq_mul_sqrt_sum_sq
-    {ι : Type*} [Fintype ι] (f g : ι → ℝ)
-    (hf : ∀ i, 0 ≤ f i) (hg : ∀ i, 0 ≤ g i) :
-    ∑ i, f i * g i ≤ √(∑ i, f i ^ (2 : ℕ)) * √(∑ i, g i ^ (2 : ℕ)) := by
-  let S := ∑ i, f i * g i
-  have hS : 0 ≤ S := Finset.sum_nonneg fun i _ ↦ mul_nonneg (hf i) (hg i)
-  have hf2 : 0 ≤ ∑ i, f i ^ (2 : ℕ) :=
-    Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-  have hg2 : 0 ≤ ∑ i, g i ^ (2 : ℕ) :=
-    Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-  have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ f g
-  rw [← sq_le_sq₀ hS
-    (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)), mul_pow,
-    Real.sq_sqrt hf2, Real.sq_sqrt hg2]
-  simpa only [S, Finset.mem_univ, ↓reduceIte] using h
-
 private theorem sum_columnL2Norm_mul_columnL2Norm_le
     {m n : Type*} [Fintype m] [Fintype n] (A B : Matrix m n ℂ) :
     ∑ j, columnL2Norm A j * columnL2Norm B j ≤
       ‖frobeniusEquivEuclidean m n A‖ * ‖frobeniusEquivEuclidean m n B‖ := by
-  have h := sum_mul_le_sqrt_sum_sq_mul_sqrt_sum_sq
+  have h := Real.sum_mul_le_sqrt_mul_sqrt Finset.univ
     (fun j ↦ columnL2Norm A j) (fun j ↦ columnL2Norm B j)
-    (fun _ ↦ Real.sqrt_nonneg _) (fun _ ↦ Real.sqrt_nonneg _)
   have hA : ∀ j, 0 ≤ ∑ i, ‖A i j‖ ^ (2 : ℕ) := fun _ ↦
     Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   have hB : ∀ j, 0 ≤ ∑ i, ‖B i j‖ ^ (2 : ℕ) := fun _ ↦

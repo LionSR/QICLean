@@ -585,7 +585,7 @@ theorem
   dsimp only
   constructor
   · exact h.exists_search_result Z K X hZ hω hEt
-  · exact uniformCertificateSearchSchoolbookBitCost_le_uniformOperandBound
+  · exact uniformCertificateSearchSchoolbookBitCost_le_explicitBound
       (Fintype.card a) _ (s × b) n
       (η : ℝ) (κ : ℝ) (ε : ℝ) (εb : ℝ) (ω : ℝ)
 

@@ -89,7 +89,7 @@ theorem one_sub_kyFanNorm_le_of_schmidtRank_mixture (Ψ : m × n → ℂ)
     have h := normSq_trace_conjTranspose_mul_le_kyFanNorm_mul_trace (schmidtCoeffMatrix Ψ)
       (schmidtCoeffMatrix (ψ i)) (hψ i)
     rw [← star_dotProduct_eq_trace_conjTranspose_mul,
-      ← star_dotProduct_self_eq_trace_conjTranspose_mul, mul_comm] at h
+      ← star_dotProduct_eq_trace_conjTranspose_mul, mul_comm] at h
     exact mul_le_mul_of_nonneg_left h (hw i)
   have h := hov.trans hbound
   rw [mul_comm (∑ i, _) _] at h
@@ -106,7 +106,7 @@ theorem eigenvalues₀_nonneg_and_sum_eq_one (Ψ : m × n → ℂ) (hΨ : star �
   have hA := posSemidef_self_mul_conjTranspose C
   set hρ := hA.isHermitian
   have htrace : ((C * Cᴴ).trace).re = 1 := by
-    rw [Matrix.trace_mul_comm, hC, ← star_dotProduct_self_eq_trace_conjTranspose_mul, hΨ,
+    rw [Matrix.trace_mul_comm, hC, ← star_dotProduct_eq_trace_conjTranspose_mul, hΨ,
       Complex.one_re]
   refine ⟨fun a ↦ ?_, ?_⟩
   · have h := hA.eigenvalues_nonneg ((Fintype.equivOfCardEq (Fintype.card_fin _)) a)
@@ -143,7 +143,7 @@ theorem exists_eigenvalues₀_tail_le_of_schmidtRank_mixtures (Ψ : m × n → �
   have hA := posSemidef_self_mul_conjTranspose C
   set hρ := hA.isHermitian
   have htrace : ((C * Cᴴ).trace).re = 1 := by
-    rw [Matrix.trace_mul_comm, hC, ← star_dotProduct_self_eq_trace_conjTranspose_mul, hΨ,
+    rw [Matrix.trace_mul_comm, hC, ← star_dotProduct_eq_trace_conjTranspose_mul, hΨ,
       Complex.one_re]
   set m' : ℕ := ⌈ξ' / 2 * Real.log c⌉₊ with hm'
   have hlogc : 0 ≤ Real.log c := Real.log_nonneg hc

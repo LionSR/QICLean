@@ -85,7 +85,7 @@ theorem abs_re_inner_sub_le_of_windowProjection {A : Matrix ι ι ℂ} (hA : A.I
     (c : ℝ) {x : ℝ} (hx : 0 ≤ x) {φ : EuclideanSpace ℂ ι}
     (hφ : toEuclideanLin (windowProjection A c x) φ = φ) :
     |(⟪φ, toEuclideanLin A φ⟫_ℂ).re - c * ‖φ‖ ^ 2| ≤ x * ‖φ‖ ^ 2 := by
-  have hAc := isHermitian_sub_ofReal_smul_one hA c
+  have hAc := hA.sub_smul_one (Complex.conj_ofReal c)
   have e : (⟪φ, toEuclideanLin A φ⟫_ℂ).re - c * ‖φ‖ ^ 2 =
       (⟪φ, toEuclideanLin ((A - (c : ℂ) • 1) * windowProjection A c x) φ⟫_ℂ).re := by
     rw [toEuclideanLin_mul_apply, hφ, map_sub, LinearMap.sub_apply, inner_sub_right,

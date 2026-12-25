@@ -346,7 +346,7 @@ theorem regional_physicalBuffer_filter {Δ r : ℝ} (hΔ : 0 < Δ) (hr : 0 ≤ r
     exact congrArg (· *ᵥ _) hS
   refine ⟨reindex (bufferPairEquiv R C) (bufferPairEquiv R C) W, z,
     hWherm.submatrix _, ?_, hz, fun L hL ↦ ?_⟩
-  · rw [Matrix.l2_opNorm_reindex_equiv]
+  · rw [Matrix.l2_opNorm_reindex]
     exact hW
   obtain ⟨-, -, -, hM, hfwd, hrev⟩ := hfil L hL
   set B := 1 + b + Real.log L
@@ -368,7 +368,7 @@ theorem regional_physicalBuffer_filter {Δ r : ℝ} (hΔ : 0 < Δ) (hr : 0 ≤ r
     rw [Matrix.reindex_mulVec]
   have hΨ : WithLp.ofLp Ψ = doubledRegroup Ωs ∘ G.symm := hψ.symm
   refine ⟨?_, ?_, ?_⟩
-  · rw [← hM₀, Matrix.l2_opNorm_reindex_equiv]
+  · rw [← hM₀, Matrix.l2_opNorm_reindex]
     exact hM
   · rw [← hM₀]
     change ‖WithLp.toLp 2 (reindex G G M₀ *ᵥ WithLp.ofLp Ψ) -

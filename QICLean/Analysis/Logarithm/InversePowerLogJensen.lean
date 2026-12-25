@@ -73,7 +73,7 @@ theorem PosDef.exp_neg_mul_re_inner_cfc_log_le_norm_rpow_neg_sq
   rw [hM.cfc_log_rpow, Matrix.smul_mulVec, dotProduct_smul] at hJ
   simp only [← RCLike.re_to_complex, RCLike.smul_re] at hJ
   have hsym : (toEuclideanLin (M ^ (-s))).IsSymmetric :=
-    isSymmetric_toEuclideanLin_iff.mpr (hM.rpow_isHermitian (-s))
+    isSymmetric_toEuclideanLin_iff.mpr (isHermitian_rpow _ (-s))
   have hnorm : ‖toEuclideanLin (M ^ (-s)) φ‖ ^ 2 =
       (inner ℂ φ (toEuclideanLin (M ^ (-2 * s)) φ)).re := by
     rw [norm_sq_eq_re_inner (𝕜 := ℂ), hsym φ (toEuclideanLin (M ^ (-s)) φ)]

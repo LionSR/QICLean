@@ -195,7 +195,7 @@ private theorem resetAt_outputsAt_of_supported {N : ℕ} {out s : Fin N} (hne : 
         exact one_apply_ne (hxs.symm ▸ hz)
       rw [hzero, zero_mul]
     · rw [hu x hxs, mul_zero]
-  have hent := congrFun (congrFun (singleKrausMap_vecMulVec
+  have hent := congrFun (congrFun (mul_vecMulVec_mul_conjTranspose
     ((Layer.ofOnsite (Γ := Geometry.ring N) (G := KrausGate) o).kraus KrausGate.ev idx) u) z) z
   simp only [vecMulVec_apply, Pi.star_apply, hmulvec, zero_mul] at hent
   exact hent
@@ -239,7 +239,7 @@ private theorem chainMap_outputsAt_of_supported {N : ℕ} (out : Fin N) :
     have hnot_rest : s ∉ rest := fun h ↦ hnot (List.mem_cons_of_mem s₀ h)
     simp only [chainMap, LinearMap.sum_apply, LinearMap.comp_apply, Matrix.sum_apply]
     refine Finset.sum_eq_zero fun x _ ↦ ?_
-    rw [singleKrausMap_apply, singleKrausMap_vecMulVec]
+    rw [singleKrausMap_apply, mul_vecMulVec_mul_conjTranspose]
     exact chainMap_outputsAt_of_supported out rest x hne hnot_rest
       (supportedAt_placeSingleSite_ne hss0 (basisMeasOp prev x) hu) z hz
 
@@ -273,19 +273,16 @@ private theorem placeSingleSite_basisMeasOp_one_productVector {N : ℕ}
     refine Finset.prod_eq_zero (Finset.mem_univ s) ?_
     simp only [↓reduceDIte]; rw [hφ, basisMeasOp_one_mulVec, ite_eq_right hxx, Pi.zero_apply]
 
-private theorem vecMulVec_zero_eq {α : Type} :
-    vecMulVec (0 : α → ℂ) (star (0 : α → ℂ)) = 0 := by ext a b; simp [vecMulVec]
-
 private theorem chainMap_cons_zero_productVector {N : ℕ} (out s : Fin N) (rest : List (Fin N))
     (φ : ∀ _ : Fin N, Fin 2 → ℂ) (x₀ : Fin 2) (hφ : φ s = Pi.single x₀ 1) :
     chainMap out 0 (s :: rest) (vecMulVec (productVector φ) (star (productVector φ))) =
       chainMap out x₀ rest (vecMulVec (productVector φ) (star (productVector φ))) := by
   simp only [chainMap, LinearMap.sum_apply, LinearMap.comp_apply]
   refine (Finset.sum_eq_single x₀ (fun x _ hx ↦ ?_) (fun h ↦ absurd (Finset.mem_univ _) h)).trans ?_
-  · rw [singleKrausMap_apply, singleKrausMap_vecMulVec,
+  · rw [singleKrausMap_apply, mul_vecMulVec_mul_conjTranspose,
       placeSingleSite_basisMeasOp_zero_productVector s φ x x₀ hφ, ite_eq_right hx,
-      vecMulVec_zero_eq, map_zero]
-  · rw [singleKrausMap_apply, singleKrausMap_vecMulVec,
+      zero_vecMulVec, map_zero]
+  · rw [singleKrausMap_apply, mul_vecMulVec_mul_conjTranspose,
       placeSingleSite_basisMeasOp_zero_productVector s φ x₀ x₀ hφ, ite_eq_left rfl]
 
 private theorem chainMap_cons_one_productVector {N : ℕ} (out s : Fin N) (rest : List (Fin N))
@@ -296,10 +293,10 @@ private theorem chainMap_cons_one_productVector {N : ℕ} (out s : Fin N) (rest 
           (star (productVector (Function.update φ s (Pi.single x₀ 1))))) := by
   simp only [chainMap, LinearMap.sum_apply, LinearMap.comp_apply]
   refine (Finset.sum_eq_single x₀ (fun x _ hx ↦ ?_) (fun h ↦ absurd (Finset.mem_univ _) h)).trans ?_
-  · rw [singleKrausMap_apply, singleKrausMap_vecMulVec,
+  · rw [singleKrausMap_apply, mul_vecMulVec_mul_conjTranspose,
       placeSingleSite_basisMeasOp_one_productVector s φ x x₀ hφ, ite_eq_right hx,
-      vecMulVec_zero_eq, map_zero]
-  · rw [singleKrausMap_apply, singleKrausMap_vecMulVec,
+      zero_vecMulVec, map_zero]
+  · rw [singleKrausMap_apply, mul_vecMulVec_mul_conjTranspose,
       placeSingleSite_basisMeasOp_one_productVector s φ x₀ x₀ hφ, ite_eq_left rfl]
 
 private theorem chainMap_out_last {N : ℕ} (out : Fin N) :
@@ -474,7 +471,7 @@ private theorem measureCtrls_apply_productVector {N C : ℕ} (ctrl : Fin C ↪ F
     let idx : Fin C := ⟨k, hk⟩
     simp only [measureCtrls, LinearMap.sum_apply, LinearMap.comp_apply]
     rw [Finset.sum_eq_single (target idx)]
-    · rw [singleKrausMap_apply, singleKrausMap_vecMulVec,
+    · rw [singleKrausMap_apply, mul_vecMulVec_mul_conjTranspose,
         placeSingleSite_basisMeasOp_zero_productVector (ctrl idx) φ (target idx) (target idx)
           (hφ idx (Nat.lt_succ_self k)),
         ite_eq_left rfl]
@@ -488,10 +485,10 @@ private theorem measureCtrls_apply_productVector {N C : ℕ} (ctrl : Fin C ↪ F
           omega
         simp [hji, hacc j hgt]
     · intro b _ hb
-      rw [singleKrausMap_apply, singleKrausMap_vecMulVec,
+      rw [singleKrausMap_apply, mul_vecMulVec_mul_conjTranspose,
         placeSingleSite_basisMeasOp_zero_productVector (ctrl idx) φ b (target idx)
           (hφ idx (Nat.lt_succ_self k)),
-        ite_eq_right hb, vecMulVec_zero_eq, map_zero]
+        ite_eq_right hb, zero_vecMulVec, map_zero]
     · intro h; exact absurd (Finset.mem_univ _) h
 
 /-- Control-selected adaptive permutation-chain channel on `N` qubits. -/
@@ -683,7 +680,7 @@ private theorem outputsAt_encodeCircuit {N : ℕ} {Y : Fin N → Type}
         (vecMulVec (productVector φ) (star (productVector φ))) =
       vecMulVec (productVector fun t ↦ basisInclusion (a t) *ᵥ φ t)
         (star (productVector fun t ↦ basisInclusion (a t) *ᵥ φ t)) := by
-    rw [map_encodeCircuit, ← piKronecker_basisInclusion, singleKrausMap_vecMulVec,
+    rw [map_encodeCircuit, ← piKronecker_basisInclusion, mul_vecMulVec_mul_conjTranspose,
       piKronecker_mulVec_productVector]
   have heq := LinearMap.congr_fun hsim (vecMulVec (productVector φ) (star (productVector φ)))
   simp only [LinearMap.comp_apply, henc_in] at heq

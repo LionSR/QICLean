@@ -458,7 +458,7 @@ private theorem typicalSet_mass_bounds (htr : ρ.trace = 1)
     (htail : Entropy.surprisalTail p S w ≤ δ) (hδ : δ < 1) :
     1 - δ ≤ z ∧ 0 < z ∧ z ≤ 1 := by
   have hm := Entropy.one_sub_surprisalTail_le_typicalMass hρ.eigenvalues_nonneg
-    (posSemidef_trace_one_eigenvalues_sum_one hρ htr) S w
+    (hρ.isHermitian.sum_eigenvalues_eq_one htr) S w
   have hzδ : 1 - δ ≤ z := (sub_le_sub_left htail 1).trans hm
   exact ⟨hzδ, (sub_pos.mpr hδ).trans_le hzδ, hρ.spectralRestrictionMass_le_one htr E⟩
 

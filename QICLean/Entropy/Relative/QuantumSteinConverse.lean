@@ -97,7 +97,7 @@ private lemma quantumSteinError_bddBelow (n : ℕ) (ρ : Matrix m m ℂ) {σ : M
       x = ((piKronecker fun _ : Fin n ↦ σ) * P).trace.re} := by
   refine ⟨0, ?_⟩
   rintro _ ⟨P, hP, _, _, rfl⟩
-  exact (piKronecker_posSemidef (fun _ : Fin n ↦ σ) (fun _ ↦ hσ)).re_trace_mul_nonneg hP
+  exact (PosSemidef.piKronecker (fun _ ↦ hσ)).re_trace_mul_nonneg hP
 
 private lemma quantumSteinError_one_mem (n : ℕ) (ρ : Matrix m m ℂ) {σ : Matrix m m ℂ}
     (hσ1 : σ.trace = 1) {ε : ℝ} (hε : 0 ≤ ε) :
@@ -114,7 +114,7 @@ theorem quantumSteinError_nonneg (n : ℕ) (ρ : Matrix m m ℂ) {σ : Matrix m 
     0 ≤ quantumSteinError n ρ σ ε := by
   apply Real.sInf_nonneg
   rintro _ ⟨P, hP, _, _, rfl⟩
-  exact (piKronecker_posSemidef (fun _ : Fin n ↦ σ) (fun _ ↦ hσ)).re_trace_mul_nonneg hP
+  exact (PosSemidef.piKronecker (fun _ ↦ hσ)).re_trace_mul_nonneg hP
 
 /-- The minimum type-II error is at most `1` for any normalized `σ` and `ε ≥ 0`. -/
 theorem quantumSteinError_le_one (n : ℕ) (ρ : Matrix m m ℂ) {σ : Matrix m m ℂ}
@@ -370,8 +370,8 @@ theorem quantumSteinError_ge_exp_sub {ρ σ : Matrix m m ℂ}
   let c : ℝ := Real.exp (lam * (n : ℝ))
   let B : Matrix (Fin n → m) (Fin n → m) ℂ := c • σn
   have hc_pos : 0 < c := Real.exp_pos _
-  have hA : A.PosSemidef := piKronecker_posSemidef (fun _ : Fin n ↦ ρ) (fun _ ↦ hρ)
-  have hσn : σn.PosSemidef := piKronecker_posSemidef (fun _ : Fin n ↦ σ) (fun _ ↦ hσ)
+  have hA : A.PosSemidef := PosSemidef.piKronecker (fun _ ↦ hρ)
+  have hσn : σn.PosSemidef := PosSemidef.piKronecker (fun _ ↦ hσ)
   have hB : B.PosSemidef := hσn.smul hc_pos.le
   have hsupp_AB : ∀ v : (Fin n → m) → ℂ, B *ᵥ v = 0 → A *ᵥ v = 0 := fun v hv ↦ by
     have hσv : σn *ᵥ v = 0 := by

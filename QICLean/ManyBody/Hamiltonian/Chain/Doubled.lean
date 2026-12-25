@@ -123,7 +123,7 @@ theorem Interaction.partialSwap_term_difference_spec {J : ℝ}
   have hterm := Φ.mem i
   have hone := one_mem (supportedOperators (fun _ ↦ Fin q) (S i))
   have hF : ‖F‖ ≤ 1 := by
-    simpa only [F, Matrix.l2_opNorm_reindex_equiv] using
+    simpa only [F, Matrix.l2_opNorm_reindex] using
       norm_pairSwapOp_le_one (X := fun _ : V ↦ Fin q) D
   have hgeneral (M N : Matrix (V → Fin q) (V → Fin q) ℂ)
       (hM : M ∈ supportedOperators (fun _ ↦ Fin q) (S i))
@@ -165,7 +165,7 @@ theorem Interaction.partialSwap_term_difference_spec {J : ℝ}
     · have hTherm := hMNherm.reindex e
       exact (Matrix.isHermitian_mul_mul_conjTranspose F hTherm).sub hTherm
     · have hTnorm : ‖Matrix.reindex e e (M ⊗ₖ N)‖ ≤ J := by
-        simpa only [Matrix.l2_opNorm_reindex_equiv] using hMNnorm
+        simpa only [Matrix.l2_opNorm_reindex] using hMNnorm
       have hconj : ‖F * Matrix.reindex e e (M ⊗ₖ N) * Fᴴ‖ ≤ J := by
         simpa only [one_mul, mul_one] using
           norm_mul_le_of_le (norm_mul_le_of_le hF hTnorm)

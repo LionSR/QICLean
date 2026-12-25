@@ -70,11 +70,6 @@ def rootOfUnity (n : ℕ) : ℂ := Complex.exp (2 * Real.pi * Complex.I / n)
 theorem rootOfUnity_pow (n : ℕ) [NeZero n] : rootOfUnity n ^ n = 1 :=
   (Complex.isPrimitiveRoot_exp n (NeZero.ne n)).pow_eq_one
 
-/-- Powers of an `n`-th root of unity depend only on the exponent modulo `n`. -/
-theorem pow_eq_pow_of_modEq {n A B : ℕ} {ζ : ℂ} (h : ζ ^ n = 1)
-    (hAB : A ≡ B [MOD n]) : ζ ^ A = ζ ^ B := by
-  rw [pow_eq_pow_mod A h, pow_eq_pow_mod B h, hAB]
-
 /-- Project result: **the value of `ω_j`**, `ω_j(a,b,c) = ζ^{j a ⌊(b + c)/n⌋}` with
 `ζ = exp(2πi/n)`, since `b + c − [b + c] = n ⌊(b + c)/n⌋`. -/
 theorem cyclicCocycle_val (n j : ℕ) [NeZero n] (a b c : Multiplicative (ZMod n)) :
@@ -115,7 +110,7 @@ theorem cyclicCocycle_isMulCocycle₃ (n j : ℕ) [NeZero n] :
   intro g h k l
   apply Units.ext
   simp only [Units.val_mul, cyclicCocycle_val, ← pow_add, toAdd_mul, ZMod.val_add]
-  apply pow_eq_pow_of_modEq (rootOfUnity_pow n)
+  refine pow_eq_pow_of_modEq ?_ (rootOfUnity_pow n)
   set G := (Multiplicative.toAdd g).val
   set H := (Multiplicative.toAdd h).val
   set K := (Multiplicative.toAdd k).val

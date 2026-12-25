@@ -86,7 +86,7 @@ theorem PosSemidef.re_trace_piKronecker_mul_cfc_surprisal (hρ : ρ.PosSemidef)
     · rw [← piKronecker_mul, ← piKronecker_mul, piKronecker_diagonal]
       simp only [Uk, q, Complex.ofReal_prod, star_eq_conjTranspose, conjTranspose_piKronecker]
   have hk : (piKronecker (fun _ : Fin k ↦ ρ)).IsHermitian :=
-    (piKronecker_posSemidef (fun _ : Fin k ↦ ρ) (fun _ ↦ hρ)).isHermitian
+    (PosSemidef.piKronecker (fun _ ↦ hρ)).isHermitian
   have hcomp : cfc f (-CFC.log (piKronecker (fun _ : Fin k ↦ ρ))) =
       cfc (fun t ↦ f (-Real.log t)) (piKronecker (fun _ : Fin k ↦ ρ)) := by
     rw [CFC.log, ← cfc_neg]
@@ -213,7 +213,7 @@ theorem PosSemidef.re_trace_surprisalTail_piKronecker_le (hρ : ρ.PosSemidef)
   rw [hρ.re_trace_piKronecker_mul_cfc_surprisal]
   simp only [mul_ite, mul_one, mul_zero]
   exact Entropy.surprisalTail_pi_le_variance hρ.eigenvalues_nonneg
-    (posSemidef_trace_one_eigenvalues_sum_one hρ htr) k hw
+    (hρ.isHermitian.sum_eigenvalues_eq_one htr) k hw
 
 /-- At a window of width `k ^ (3 / 4)`, the tail mass is at most the one-copy
 surprisal variance divided by `sqrt k`. OpenAI area-law manuscript,
@@ -455,7 +455,7 @@ theorem PosSemidef.exists_re_trace_surprisal_upper_tail_piKronecker_le_exp
       (ρk * cfc (fun t : ℝ ↦ if (k : ℝ) * (S + 1) < t then 1 else 0)
         (-CFC.log ρk)).trace.re ≤ Real.exp (-c * (k : ℝ)) := by
   obtain ⟨c, hc, htail⟩ := Entropy.exists_surprisal_upper_tail_pi_le_exp
-    hρ.eigenvalues_nonneg (posSemidef_trace_one_eigenvalues_sum_one hρ htr)
+    hρ.eigenvalues_nonneg (hρ.isHermitian.sum_eigenvalues_eq_one htr)
   refine ⟨c, hc, ?_⟩
   intro k hk
   dsimp only

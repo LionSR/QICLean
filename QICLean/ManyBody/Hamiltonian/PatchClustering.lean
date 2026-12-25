@@ -10,7 +10,7 @@ public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.Isometry.FramePerturbation
-import QICLean.Channel.Choi.OperatorNormFrobenius
+import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.ManyBody.Hamiltonian.NegativeFrequency
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Analysis.Exponential.ProjectionCompression
@@ -447,16 +447,13 @@ theorem IsLowEnergyPatch.norm_connected_le {H P : Matrix n n ℂ} {w γ : ℝ}
     rw [h1, hk, hl]
     rw [Complex.ofReal_one, one_mul, mul_one, mul_one, one_mul]
     exact norm_patch_entry_le hP hH hq hη hηγ hT hC hv A B hLR hW hW' hb hne hHv hPv hk hl
-  have hEn : ‖E‖ ≤ ∑ k, ∑ l, ‖E k l‖ := by
-    refine (l2_opNorm_le_sum_norm_entry E).trans (Finset.sum_le_sum fun k _ ↦
-      Finset.sum_le_sum fun l _ ↦ mul_le_of_le_one_right (norm_nonneg _) ?_)
-    exact (l2_opNorm_single_one k l).le
   rw [hPE]
   calc ‖W * E * Wᴴ‖ ≤ ‖E‖ := by
         have h1 := norm_conj_le_of_unitary (W := Wᴴ) (by rwa [conjTranspose_conjTranspose]) E
         rwa [conjTranspose_conjTranspose] at h1
     _ ≤ ∑ k, ∑ l, b k * b l * (2 * Real.exp (-q / 2) * (‖A‖ * ‖B‖) + K) :=
-        hEn.trans (Finset.sum_le_sum fun k _ ↦ Finset.sum_le_sum fun l _ ↦ hEe k l)
+        (l2_opNorm_le_sum_norm_entry E).trans
+          (Finset.sum_le_sum fun k _ ↦ Finset.sum_le_sum fun l _ ↦ hEe k l)
     _ = _ := by
         rw [htr, sq, Finset.sum_mul_sum, Finset.sum_mul]
         refine Finset.sum_congr rfl fun k _ ↦ ?_

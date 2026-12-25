@@ -199,7 +199,7 @@ private theorem abs_re_inner_le {V : Matrix n n ℂ} {η : ℝ} (hV : ‖V‖ �
         (Complex.abs_re_le_norm _).trans (norm_inner_le_norm _ _)
     _ ≤ ‖w‖ * (η * ‖w‖) := by
         gcongr
-        exact (Entropy.norm_toEuclideanLin_le V w).trans (by gcongr)
+        exact (Matrix.norm_toEuclideanLin_apply_le V w).trans (by gcongr)
     _ = _ := by ring
 
 /-- **A small perturbation of a unique gapped ground state.** Let `P` be a projection of trace one

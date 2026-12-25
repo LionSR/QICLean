@@ -236,18 +236,11 @@ theorem frobeniusNormSq_submatrix_equiv (e : α ≃ β) (A : Matrix β β ℂ) :
     Matrix.frobeniusNormSq_eq_re_trace_mul_conjTranspose,
     Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv, Matrix.trace_submatrix_equiv]
 
-theorem trace_mul_of_isHermitian_eq_ofReal {A B : Matrix α α ℂ}
-    (hA : A.IsHermitian) (hB : B.IsHermitian) :
-    ((A * B).trace.re : ℂ) = (A * B).trace := by
-  apply Complex.conj_eq_iff_re.mp
-  rw [← RCLike.star_def, ← Matrix.trace_conjTranspose, Matrix.conjTranspose_mul,
-    hA.eq, hB.eq, Matrix.trace_mul_comm]
-
 theorem trace_mul_cfc_log_eq_neg_vonNeumannEntropy [DecidableEq α]
     {ρ : Matrix α α ℂ} (hρ : ρ.IsHermitian) :
     (ρ * CFC.log ρ).trace = -(vonNeumannEntropy ρ hρ : ℂ) := by
   rw [vonNeumannEntropy_eq_neg_trace_mul_log hρ, Complex.ofReal_neg, neg_neg]
-  exact (trace_mul_of_isHermitian_eq_ofReal hρ IsSelfAdjoint.log).symm
+  exact hρ.trace_mul_eq_ofReal_re IsSelfAdjoint.log
 
 theorem exp_neg_I_smul_mem_unitaryGroup [DecidableEq α] {H : Matrix α α ℂ}
     (hH : H.IsHermitian) (r : ℝ) :
@@ -256,54 +249,6 @@ theorem exp_neg_I_smul_mem_unitaryGroup [DecidableEq α] {H : Matrix α α ℂ}
     rw [← Complex.coe_smul, smul_smul]; congr 1; push_cast; ring
   rw [heq, Matrix.mem_unitaryGroup_iff]
   exact Matrix.hermitianUnitaryPath_mul_conjTranspose H hH (-r)
-
-theorem partialTraceLeft_one_kronecker_mul [DecidableEq α]
-    (M : Matrix β β ℂ) (X : Matrix (α × β) (α × β) ℂ) :
-    Matrix.partialTraceLeft (((1 : Matrix α α ℂ) ⊗ₖ M) * X) = M * Matrix.partialTraceLeft X := by
-  ext i j
-  simp only [Matrix.partialTraceLeft_apply, Matrix.mul_apply, Matrix.kroneckerMap_apply,
-    Matrix.one_apply, Fintype.sum_prod_type, ite_mul, one_mul, zero_mul, Finset.mul_sum]
-  have hinner (a : α) : ∑ x : α, ∑ y : β, (if a = x then M i y * X (x, y) (a, j) else 0) =
-      ∑ y : β, M i y * X (a, y) (a, j) := by
-    rw [Finset.sum_eq_single a (fun x _ hx ↦ by simp [Ne.symm hx]) (by simp)]; simp
-  simp_rw [hinner]
-  exact Finset.sum_comm
-
-theorem partialTraceLeft_mul_one_kronecker [DecidableEq α]
-    (X : Matrix (α × β) (α × β) ℂ) (M : Matrix β β ℂ) :
-    Matrix.partialTraceLeft (X * ((1 : Matrix α α ℂ) ⊗ₖ M)) = Matrix.partialTraceLeft X * M := by
-  ext i j
-  simp only [Matrix.partialTraceLeft_apply, Matrix.mul_apply, Matrix.kroneckerMap_apply,
-    Matrix.one_apply, Fintype.sum_prod_type, ite_mul, one_mul, zero_mul, mul_ite, mul_zero,
-    Finset.sum_mul]
-  have hinner (a : α) : ∑ x : α, ∑ y : β, (if x = a then X (a, i) (x, y) * M y j else 0) =
-      ∑ y : β, X (a, i) (a, y) * M y j := by
-    rw [Finset.sum_eq_single a (fun x _ hx ↦ by simp [hx]) (by simp)]; simp
-  simp_rw [hinner]
-  exact Finset.sum_comm
-
-theorem partialTraceRight_kronecker_one_mul [DecidableEq β]
-    (M : Matrix α α ℂ) (X : Matrix (α × β) (α × β) ℂ) :
-    Matrix.partialTraceRight ((M ⊗ₖ (1 : Matrix β β ℂ)) * X) = M * Matrix.partialTraceRight X := by
-  ext i j
-  simp only [Matrix.partialTraceRight_apply, Matrix.mul_apply, Matrix.kroneckerMap_apply,
-    Matrix.one_apply, Fintype.sum_prod_type, mul_ite, mul_one, mul_zero, ite_mul, zero_mul,
-    Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.mul_sum]
-  exact Finset.sum_comm
-
-theorem partialTraceRight_mul_kronecker_one [DecidableEq β]
-    (X : Matrix (α × β) (α × β) ℂ) (M : Matrix α α ℂ) :
-    Matrix.partialTraceRight (X * (M ⊗ₖ (1 : Matrix β β ℂ))) = Matrix.partialTraceRight X * M := by
-  ext i j
-  simp only [Matrix.partialTraceRight_apply, Matrix.mul_apply, Matrix.kroneckerMap_apply,
-    Matrix.one_apply, Fintype.sum_prod_type, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true, Finset.sum_mul]
-  exact Finset.sum_comm
-
-theorem trace_partialTraceRight_mul [DecidableEq β]
-    (X : Matrix (α × β) (α × β) ℂ) (M : Matrix α α ℂ) :
-    (Matrix.partialTraceRight X * M).trace = (X * (M ⊗ₖ (1 : Matrix β β ℂ))).trace := by
-  rw [← partialTraceRight_mul_kronecker_one, Matrix.trace_partialTraceRight]
 
 /-- Derivative at `0` of the four-factor strip trace
 `w ↦ Tr(A^{w - 1} B^{1 - w} C^w D^{1 - w})`. -/
@@ -418,7 +363,7 @@ theorem frobeniusNormSq_partialTraceRight_posDefPow_le [DecidableEq α] [Decidab
             Matrix.conjTranspose_one, hS_herm.eq, hA_herm.eq, Matrix.mul_assoc]
       _ = (Q * (posDefPow ω_A (-1 / 2) * ω_A * posDefPow ω_A (-1 / 2)) * Qᴴ).trace := by
           rw [posDefPow_half_mul_half hω, ← Matrix.trace_partialTraceRight,
-            partialTraceRight_mul_kronecker_one, partialTraceRight_kronecker_one_mul]
+            Matrix.partialTraceRight_mul_kronecker_one, Matrix.partialTraceRight_kronecker_one_mul]
           simp only [ω_A, Matrix.mul_assoc]
       _ = (Q * Qᴴ).trace := by rw [hA_cancel, Matrix.mul_one]
   have hQ_inner : Matrix.frobeniusNormSq Q = (Wᴴ * D).trace.re := by
@@ -427,7 +372,7 @@ theorem frobeniusNormSq_partialTraceRight_posDefPow_le [DecidableEq α] [Decidab
     have htr : (Q * Qᴴ).trace =
         (Matrix.partialTraceRight (D * S) * (posDefPow ω_A (-1 / 2) * Qᴴ)).trace := by
       rw [hDS]; simp only [Q, Matrix.mul_assoc]
-    rw [htr, trace_partialTraceRight_mul, Matrix.mul_assoc D, Matrix.trace_mul_comm D]
+    rw [htr, Matrix.trace_partialTraceRight_mul, Matrix.mul_assoc D, Matrix.trace_mul_comm D]
     simp only [W, Matrix.conjTranspose_mul, Matrix.conjTranspose_kronecker,
       Matrix.conjTranspose_one, hS_herm.eq, hA_herm.eq, Matrix.mul_assoc]
   have hQ_le_D : Matrix.frobeniusNormSq Q ≤ Matrix.frobeniusNormSq D :=

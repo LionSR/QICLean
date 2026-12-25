@@ -241,10 +241,7 @@ omit [DecidableEq n] in
 /-- The projection onto a unit vector has trace one. -/
 theorem trace_vecMulVec_star_self (hψ : ‖ψ‖ = 1) :
     (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))).trace = 1 := by
-  classical
-  rw [← mul_one (vecMulVec _ _), trace_vecMulVec_star_mul, map_one, one_apply_eq_self,
-    inner_self_eq_norm_sq_to_K, hψ]
-  simp
+  rw [trace_vecMulVec_self_star, hψ, Complex.ofReal_one, one_pow]
 
 /-- The product of a matrix with `|ψ⟩⟨ψ|` is bounded by the image of `ψ`. -/
 private theorem norm_mul_vecMulVec_le (hψ : ‖ψ‖ = 1) (A : Matrix n n ℂ) :

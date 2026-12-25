@@ -164,6 +164,11 @@ namespace Matrix
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
+/-- A real power of a matrix is Hermitian: the functional calculus always returns a
+positive semidefinite matrix. -/
+theorem isHermitian_rpow (X : Matrix n n ℂ) (r : ℝ) : (X ^ r).IsHermitian :=
+  (Matrix.nonneg_iff_posSemidef.mp (CFC.rpow_nonneg (a := X) (y := r))).isHermitian
+
 namespace PosDef
 
 variable {A B : Matrix n n ℂ}
@@ -171,15 +176,6 @@ variable {A B : Matrix n n ℂ}
 /-- A real power of a positive definite matrix is positive definite. -/
 theorem rpow (hA : A.PosDef) (r : ℝ) : (A ^ r).PosDef :=
   Matrix.isStrictlyPositive_iff_posDef.mp (IsStrictlyPositive.rpow A r hA.isStrictlyPositive)
-
-/-- A real power of a positive definite matrix is Hermitian. -/
-theorem rpow_isHermitian (hA : A.PosDef) (r : ℝ) : (A ^ r).IsHermitian :=
-  (hA.rpow r).isHermitian
-
-/-- The conjugate transpose of a real power of a positive definite matrix is
-itself. -/
-@[simp] theorem star_rpow (hA : A.PosDef) (r : ℝ) : star (A ^ r) = A ^ r :=
-  (hA.rpow_isHermitian r).eq
 
 /-- The exponent law for real powers of a positive definite matrix. -/
 theorem rpow_mul_rpow (hA : A.PosDef) (r s : ℝ) : A ^ r * A ^ s = A ^ (r + s) :=

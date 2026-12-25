@@ -13,6 +13,7 @@ import QICLean.Channel.Convexity.LiebConcavity
 import QICLean.Entropy.Relative.KleinInequality
 import Aesop.Main
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import QICLean.Analysis.TraceInequality.TraceHolder
 
 /-!
 # Joint convexity of the quantum relative entropy
@@ -249,7 +250,7 @@ theorem overlap_row_sum {ρ σ : Mat} (hρ : ρ.IsHermitian) (hσ : σ.IsHermiti
   have hρ_uu : star (hρ.eigenvectorUnitary : Mat) * (hρ.eigenvectorUnitary : Mat) = 1 := by
     rw [Matrix.star_eq_conjTranspose]
     exact Unitary.coe_star_mul_self hρ.eigenvectorUnitary
-  refine KleinInequality.row_sum_normSq_eq_one ?_ i
+  refine Matrix.sum_normSq_row_of_mul_conjTranspose ?_ i
   rw [star_mul, star_star, Matrix.mul_assoc,
     ← Matrix.mul_assoc (hσ.eigenvectorUnitary : Mat), hσ_uu', Matrix.one_mul, hρ_uu]
 

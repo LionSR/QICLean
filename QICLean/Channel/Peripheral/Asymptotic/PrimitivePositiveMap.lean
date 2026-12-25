@@ -126,13 +126,6 @@ theorem simpleFaithfulPeripheralSpectrum_iff
           (Module.End.mem_eigenspace_iff.mpr (by simpa using hσfix)))
     · rw [finrank_span_singleton hσne, LinearMap.finrank_maxGenEigenspace_eq, hmult]
 
-omit [NeZero D] in
-private theorem pow_apply_fixed {T : End} {ρ : Mat} (hρ : T ρ = ρ) (n : ℕ) :
-    (T ^ n) ρ = ρ := by
-  induction n with
-  | zero => simp
-  | succ n ih => simpa only [pow_succ', mul_apply_eq_comp, ih] using hρ
-
 /-- Wolf Theorem 6.7, (1) implies (2). Compactness of the density matrices
 passes the strict-positivity conclusion through the recurrent subsequence. -/
 theorem irreduciblePowers_of_strictlyPositivePower
@@ -149,7 +142,7 @@ theorem irreduciblePowers_of_strictlyPositivePower
     have hkn : n ≤ k * n := by nlinarith only [hk]
     have heq : (T ^ n) ((T ^ (k * n - n)) ρ) = ρ := by
       rw [← mul_apply_eq_comp, ← pow_add, Nat.add_sub_of_le hkn, pow_mul]
-      exact pow_apply_fixed hfix n
+      rw [Module.End.pow_apply, Function.iterate_fixed hfix]
     rw [← heq]
     exact hn _ (hmem _ hρ)
   · refine (hT.peripheralProjection_isPositiveMap
@@ -210,7 +203,7 @@ theorem convergesToFaithfulDensity_of_simpleFaithfulPeripheralSpectrum
     hbound (T.sub_peripheralProjection_mem ρ)
   have heq (n : ℕ) : (T ^ n) ρ = (T ^ n) (ρ - T.peripheralProjection ρ) + σ := by
     have hPρ : T.peripheralProjection ρ = σ := by simp only [hproj, hρ.2, one_smul]
-    rw [hPρ, map_sub, pow_apply_fixed hσfix n, sub_add_cancel]
+    rw [hPρ, map_sub, Module.End.pow_apply _ n σ, Function.iterate_fixed hσfix, sub_add_cancel]
   have hadd : Tendsto (fun n : ℕ ↦ (T ^ n) (ρ - T.peripheralProjection ρ) + σ)
       atTop (𝓝 σ) := by
     convert hz.add_const σ using 1

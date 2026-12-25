@@ -257,10 +257,6 @@ end Powers
 
 section Values
 
-theorem star_dotProduct_mulVec_eq {n : Type*} [Fintype n] (M : Matrix n n ℂ) (x y : n → ℂ) :
-    star x ⬝ᵥ (M *ᵥ y) = star (Mᴴ *ᵥ x) ⬝ᵥ y := by
-  rw [star_mulVec, conjTranspose_conjTranspose, dotProduct_mulVec]
-
 variable (θ : (P₀ × P₁) × ((X × U) × F) → ℂ) (h : Matrix (P₀ × X) (P₀ × X) ℂ)
 
 /-- `f(0) = ⟨θ, h θ⟩`.  Area-law manuscript, `04-conditional.tex`, line 510. -/
@@ -268,9 +264,9 @@ theorem skewFun_zero : skewFun θ h 0 = star θ ⬝ᵥ (liftH h *ᵥ θ) := by
   have hP := (posSemidef_margP θ)
   have hY := (posSemidef_margY θ)
   rw [skewFun, neg_zero, ← mulVec_mulVec, liftY_supp_zero_mulVec, ← mulVec_mulVec,
-    liftP_supp_zero_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, star_dotProduct_mulVec_eq,
+    liftP_supp_zero_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, star_dotProduct_mulVec,
     conjTranspose_liftP, conjTranspose_suppPow hP, map_zero, liftP_supp_zero_mulVec,
-    star_dotProduct_mulVec_eq, conjTranspose_liftY, conjTranspose_suppPow hY, map_zero,
+    star_dotProduct_mulVec, conjTranspose_liftY, conjTranspose_suppPow hY, map_zero,
     liftY_supp_zero_mulVec]
 
 theorem conj_ofReal_mul_I (y : ℝ) : starRingEnd ℂ ((y : ℂ) * Complex.I) = -((y : ℂ) * Complex.I)
@@ -288,7 +284,7 @@ theorem skewFun_imag (y : ℝ) :
   have hP := (posSemidef_margP θ)
   have hY := (posSemidef_margY θ)
   rw [skewFun, ← mulVec_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, ← mulVec_mulVec,
-    star_dotProduct_mulVec_eq, star_dotProduct_mulVec_eq, conjTranspose_liftP,
+    star_dotProduct_mulVec, star_dotProduct_mulVec, conjTranspose_liftP,
     conjTranspose_suppPow hP, conj_ofReal_mul_I, conjTranspose_liftY, conjTranspose_suppPow hY,
     map_neg, conj_ofReal_mul_I, neg_neg, mulVec_mulVec, ← liftP_liftY_comm, ← mulVec_mulVec]
 

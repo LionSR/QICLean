@@ -54,9 +54,9 @@ theorem rpow_piKronecker [∀ i, DecidableEq (I i)]
   | succ N ih =>
     apply (submatrix_injective (Fin.consEquiv I).surjective (Fin.consEquiv I).surjective)
     dsimp only
-    rw [← (piKronecker_posSemidef A hA).rpow_submatrix_equiv (Fin.consEquiv I),
+    rw [← (PosSemidef.piKronecker hA).rpow_submatrix_equiv (Fin.consEquiv I),
       piKronecker_submatrix_cons, piKronecker_submatrix_cons,
-      (hA 0).rpow_kronecker (piKronecker_posSemidef (Fin.tail A) (fun i ↦ hA i.succ)),
+      (hA 0).rpow_kronecker (PosSemidef.piKronecker (fun i ↦ hA i.succ)),
       ih (Fin.tail A) (fun i ↦ hA i.succ)]
     rfl
 

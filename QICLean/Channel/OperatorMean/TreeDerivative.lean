@@ -65,11 +65,6 @@ namespace Matrix
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-/-- A real power of a matrix is Hermitian: the functional calculus always returns a
-positive semidefinite matrix. -/
-theorem isHermitian_rpow (X : Matrix n n ℂ) (r : ℝ) : (X ^ r).IsHermitian := by
-  exact (Matrix.nonneg_iff_posSemidef.mp (CFC.rpow_nonneg (a := X) (y := r))).isHermitian
-
 /-- The weighted geometric mean of any two matrices is Hermitian. -/
 theorem isHermitian_geomMean (p : ℝ) (A B : Matrix n n ℂ) : (geomMean p A B).IsHermitian := by
   unfold geomMean IsHermitian
@@ -260,8 +255,7 @@ Area-law paper, Lemma 7.2 (`transport:cp`), `06-transport.tex` lines 144--147 an
 171--172. -/
 theorem isNPositiveMap_leafMap (hA : ∀ i, (A i).PosDef) (T : MeanTree ι) (j : ι) (k : ℕ) :
     IsNPositiveMap k (T.leafMap A j).toLinearMap :=
-  isNPositiveMap_normalizedDerivMap (isNPositiveMap_derivLabel hA T j k) (T.weight_nonneg j)
-    (posDef_eval hA T) (hA j)
+  isNPositiveMap_normalizedDerivMap (isNPositiveMap_derivLabel hA T j k) (T.weight_nonneg j) _ _
 
 /-- **The leaf map is unital** for a label of positive terminal weight.
 

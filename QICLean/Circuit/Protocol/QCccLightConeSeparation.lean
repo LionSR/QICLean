@@ -418,7 +418,7 @@ theorem exists_isQCccBlock_depth_zero_correlated_portRing {N W d : ℕ} (hN : 2 
         Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, ← Matrix.star_mulVec,
         piKronecker_onsiteAt_hadamardOnTwo_mulVec_single hd s₀ y0 rfl]
     have hhalf : Complex.invSqrtTwo * star Complex.invSqrtTwo = (1 : ℂ) / 2 := by
-      rw [Complex.star_def, Complex.conj_invSqrtTwo, Complex.invSqrtTwo_mul_self, one_div]
+      rw [Complex.star_def, Complex.conj_invSqrt, Complex.invSqrtTwo_mul_self, one_div]
     rw [show ρ₀ = Matrix.single cfg0 cfg0 1 from piKronecker_single_zero]
     simp only [Φ, LinearMap.comp_apply, Circuit.map_done, LinearMap.id_apply]
     rw [map_qcccPrepare_unit_single, hc, Circuit.map_comp, LinearMap.comp_apply, hL1,
@@ -575,7 +575,7 @@ private theorem norm_withZeroAncillas_ghzState {M : ℕ} [NeZero M] :
       EuclideanSpace ℂ (Fin (M * 2) → Fin 2))‖ = 1 := by
   have hab : star Complex.invSqrtTwo * Complex.invSqrtTwo +
       star Complex.invSqrtTwo * Complex.invSqrtTwo = 1 := by
-    rw [Complex.star_def, Complex.conj_invSqrtTwo, Complex.invSqrtTwo_mul_self]; norm_num
+    rw [Complex.star_def, Complex.conj_invSqrt, Complex.invSqrtTwo_mul_self]; norm_num
   have hghz_sq := congrArg (· ^ 2) (norm_ghzState_two (N := M) hab)
   rw [EuclideanSpace.norm_sq_eq, one_pow] at hghz_sq
   refine (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).mp ?_
@@ -716,11 +716,11 @@ theorem exists_isQCccProtocol_ghzState_connectedCorrelation {M : ℕ} (hM : 3 �
       ⟨⟨M - 1, by omega⟩, by simp [Fin.ext_iff]; omega⟩
     have hab : star Complex.invSqrtTwo * Complex.invSqrtTwo +
         star Complex.invSqrtTwo * Complex.invSqrtTwo = 1 := by
-      rw [Complex.star_def, Complex.conj_invSqrtTwo, Complex.invSqrtTwo_mul_self]; norm_num
+      rw [Complex.star_def, Complex.conj_invSqrt, Complex.invSqrtTwo_mul_self]; norm_num
     rw [covariance_ghzState_two hdisj hcover hab
       (place_mem_supportedOperators _) (place_mem_supportedOperators _), hA₀_eq, hB₀_eq]
     simp only [Matrix.diagonal_apply_eq, ite_true, show (1 : Fin 2) ≠ 0 by decide, ite_false,
-      sub_zero, mul_one, Complex.star_def, Complex.conj_invSqrtTwo, Complex.invSqrtTwo_mul_self]
+      sub_zero, mul_one, Complex.star_def, Complex.conj_invSqrt, Complex.invSqrtTwo_mul_self]
     norm_num
   have hsep : IsGraphSeparated (SimpleGraph.cycleGraph (M * 2)) {i0} {i1} (2 * (M / 2) - 1) := by
     have hi0v : i0.val = 0 := rfl

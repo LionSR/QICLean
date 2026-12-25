@@ -323,23 +323,9 @@ theorem norm_inner_imagPow_le (hR : R.PosDef) (Z : Matrix m m ℂ) (x y : m → 
     Real.log (hR.isHermitian.eigenvalues b)) : ℝ) : ℂ) * Complex.I by push_cast; ring,
     Complex.norm_exp_ofReal_mul_I, one_mul]
 
-theorem conjTranspose_imagPow_mul_self (hR : R.PosDef) (u : ℝ) :
-    (imagPow R u)ᴴ * imagPow R u = 1 := by
-  rw [imagPow_eq_conjStarAlgAut hR.isHermitian, ← star_eq_conjTranspose, ← map_star, ← map_mul,
-    star_eq_conjTranspose, diagonal_conjTranspose, diagonal_mul_diagonal]
-  have : (fun a => star (Complex.exp (-(u : ℂ) * Complex.I *
-      (Real.log (hR.isHermitian.eigenvalues a) : ℂ))) * Complex.exp (-(u : ℂ) * Complex.I *
-      (Real.log (hR.isHermitian.eigenvalues a) : ℂ))) = fun _ => 1 := by
-    funext a
-    rw [Complex.star_def, ← Complex.exp_conj, ← Complex.exp_add]
-    simp only [map_mul, map_neg, Complex.conj_ofReal, Complex.conj_I]
-    rw [← Complex.exp_zero]; congr 1; ring
-  simp only [Pi.star_apply] at this ⊢
-  rw [this, diagonal_one, map_one]
-
 theorem nsq_imagPow_mulVec (hR : R.PosDef) (u : ℝ) (y : m → ℂ) :
     star (imagPow R u *ᵥ y) ⬝ᵥ (imagPow R u *ᵥ y) = star y ⬝ᵥ y := by
-  rw [star_mulVec_dotProduct_mulVec, conjTranspose_imagPow_mul_self hR, one_mulVec]
+  rw [star_mulVec_dotProduct_mulVec, conjTranspose_imagPow_mul_imagPow, one_mulVec]
 
 omit [Fintype m] [DecidableEq m] in
 theorem nsq_nonneg' [Fintype m] (y : m → ℂ) : 0 ≤ (star y ⬝ᵥ y).re := by

@@ -327,7 +327,7 @@ theorem PosSemidef.renyiEntropy_add_log_error_le_log_rank
     Fintype.equivOfCardEq (Fintype.card_fin _)
   have hsum : ∑ i, p i = 1 := by
     simpa only [← Equiv.sum_comp e, IsHermitian.eigenvalues, e,
-      Equiv.symm_apply_apply, p] using posSemidef_trace_one_eigenvalues_sum_one hρ hρ1
+      Equiv.symm_apply_apply, p] using hρ.isHermitian.sum_eigenvalues_eq_one hρ1
   have htail' : ∑ i ∈ Finset.univ.filter (fun i : Fin (Fintype.card (Fin n)) =>
       D ≤ i.val), p i ≤ δ := by
     simp_rw [← hdesc, Finset.sum_filter]

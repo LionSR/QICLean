@@ -413,10 +413,10 @@ private lemma tendsto_cfc_rpow_slope_one {D : ℕ}
     exact (hA.isHermitian.self_mul_cfc Real.log).symm
   simpa only [hF, hlog] using hcfc
 
-private theorem entropic_jensen_square {D : ℕ}
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
+private theorem entropic_jensen_square {n : Type*} [Fintype n] [DecidableEq n]
+    {T : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
     (hT : IsPositiveMap T) (hSub : T 1 ≤ 1)
-    {A : Matrix (Fin D) (Fin D) ℂ} (hA : A.PosSemidef) :
+    {A : Matrix n n ℂ} (hA : A.PosSemidef) :
     T A * CFC.log (T A) ≤ T (A * CFC.log A) := by
   have hTA := hT A hA
   have hleft := tendsto_cfc_rpow_slope_one hTA
@@ -432,45 +432,6 @@ private theorem entropic_jensen_square {D : ℕ}
     exact smul_le_smul_of_nonneg_left (sub_le_sub_right hpow (T A))
       (inv_nonneg.mpr (by linarith))
   exact le_of_tendsto_of_tendsto hleft hright hle
-
-private theorem entropic_jensen_finite {n : Type*} [Fintype n] [DecidableEq n]
-    {T : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
-    (hT : IsPositiveMap T) (hSub : T 1 ≤ 1)
-    {A : Matrix n n ℂ} (hA : A.PosSemidef) :
-    T A * CFC.log (T A) ≤ T (A * CFC.log A) := by
-  let e : n ≃ Fin (Fintype.card n) := Fintype.equivFin n
-  let R := Matrix.reindexLinearEquiv ℂ ℂ e e
-  let S := R.toLinearMap.comp (T.comp R.symm.toLinearMap)
-  have hS : IsPositiveMap S := by
-    intro B hB
-    exact (hT _ (hB.submatrix e)).submatrix e.symm
-  have hSsub : S 1 ≤ 1 := by
-    rw [Matrix.le_iff] at hSub ⊢
-    have hS1 : S 1 = R (T 1) := by
-      simp [S, R, Matrix.coe_reindexLinearEquiv, Matrix.submatrix_one_equiv]
-    have hR1 : R 1 = 1 := by
-      simp [R, Matrix.coe_reindexLinearEquiv, Matrix.submatrix_one_equiv]
-    rw [hS1, ← hR1]
-    change ((1 : Matrix n n ℂ).submatrix e.symm e.symm -
-      (T 1).submatrix e.symm e.symm).PosSemidef
-    exact hSub.submatrix e.symm
-  have hRA : (R A).PosSemidef := hA.submatrix e.symm
-  have h := entropic_jensen_square hS hSsub hRA
-  have hlog : ∀ B : Matrix n n ℂ, B.IsHermitian →
-      CFC.log (R B) = R (CFC.log B) := by
-    intro B hB
-    exact Matrix.cfc_submatrix_equiv hB Real.log e
-  have hTA : S (R A) = R (T A) := by simp [S]
-  have hRmul (X Y : Matrix n n ℂ) : R X * R Y = R (X * Y) := by
-    exact Matrix.reindexLinearEquiv_mul ℂ ℂ e e e X Y
-  rw [hTA, hlog (T A) (hT A hA).isHermitian,
-    hRmul, hlog A hA.isHermitian, hRmul] at h
-  have hright : S (R (A * CFC.log A)) = R (T (A * CFC.log A)) := by simp [S]
-  rw [hright, Matrix.le_iff] at h
-  rw [Matrix.le_iff]
-  have h' : ((T (A * CFC.log A) - T A * CFC.log (T A)).submatrix
-      e.symm e.symm).PosSemidef := h
-  exact Matrix.posSemidef_submatrix_equiv e.symm |>.mp h'
 
 private def entropicBlockMap {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n] (T : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
@@ -519,7 +480,7 @@ theorem IsPositiveMap.entropic_jensen_subunital {m n : Type*}
       simp [S, entropicBlockMap, hOne, Matrix.one_apply]
   let B : Matrix (m ⊕ n) (m ⊕ n) ℂ := fromBlocks A 0 0 0
   have hB : B.PosSemidef := hA.fromBlocks_diag Matrix.PosSemidef.zero
-  have h := entropic_jensen_finite hS hSsub hB
+  have h := entropic_jensen_square hS hSsub hB
   have hSB : S B = fromBlocks 0 0 0 (T A) := by simp [S, B, entropicBlockMap]
   rw [hSB] at h
   have hlogB : CFC.log B = fromBlocks (CFC.log A) 0 0 0 := by

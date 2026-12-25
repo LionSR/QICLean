@@ -168,7 +168,7 @@ theorem vonNeumannEntropy_maximallyMixedState
     exact (mul_eq_zero.mp (show μ * (μ - (r : ℝ)⁻¹) = 0 by linarith only [hreal])).imp_right
       sub_eq_zero.mp
   exact Entropy.probabilityEntropy_eq_log_of_zero_or_inv
-    (posSemidef_trace_one_eigenvalues_sum_one hρG hρG1) heig
+    (hρG.isHermitian.sum_eigenvalues_eq_one hρG1) heig
 
 end Submodule
 

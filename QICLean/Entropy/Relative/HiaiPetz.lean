@@ -202,9 +202,9 @@ most `(n + 1)^d`.
 Wolf, proof of Theorem "Hiai–Petz", `ch08_distance_measures.tex`, line 620. -/
 theorem card_eigenvalueSet_piKronecker_le {σ : Matrix m m ℂ}
     (hσ : σ.PosSemidef) (n : ℕ) :
-    (piKronecker_posSemidef (fun _ : Fin n ↦ σ)
+    (PosSemidef.piKronecker
       (fun _ ↦ hσ)).isHermitian.eigenvalueSet.card ≤ (n + 1) ^ Fintype.card m := by
-  set hσn := (piKronecker_posSemidef (fun _ : Fin n ↦ σ) (fun _ ↦ hσ)).isHermitian
+  set hσn := (PosSemidef.piKronecker (fun _ ↦ hσ)).isHermitian
   let U := hσ.isHermitian.eigenvectorUnitary
   let Un : unitaryGroup (Fin n → m) ℂ :=
     ⟨piKronecker fun _ ↦ (U : Matrix m m ℂ), piKronecker_mem_unitaryGroup fun _ ↦ U.property⟩
@@ -387,7 +387,7 @@ theorem hiai_petz {ρ σ : Matrix m m ℂ}
     (hsupp : ∀ v : m → ℂ, σ *ᵥ v = 0 → ρ *ᵥ v = 0) (n : ℕ) :
     let ρn := piKronecker (fun _ : Fin n ↦ ρ)
     let σn := piKronecker (fun _ : Fin n ↦ σ)
-    let hσn := (piKronecker_posSemidef (fun _ : Fin n ↦ σ) (fun _ ↦ hσ)).isHermitian
+    let hσn := (PosSemidef.piKronecker (fun _ ↦ hσ)).isHermitian
     quantumRelativeEntropy (spectralPinch hσn ρn) σn ≤
       (n : ℝ) * quantumRelativeEntropy ρ σ ∧
       (n : ℝ) * quantumRelativeEntropy ρ σ ≤
@@ -398,8 +398,8 @@ theorem hiai_petz {ρ σ : Matrix m m ℂ}
     by_contra h
     rw [not_nonempty_iff] at h
     simp [Matrix.trace, Finset.univ_eq_empty] at hρ1
-  have hρn : ρn.PosSemidef := piKronecker_posSemidef (fun _ : Fin n ↦ ρ) (fun _ ↦ hρ)
-  have hσn_psd : σn.PosSemidef := piKronecker_posSemidef (fun _ : Fin n ↦ σ) (fun _ ↦ hσ)
+  have hρn : ρn.PosSemidef := PosSemidef.piKronecker (fun _ ↦ hρ)
+  have hσn_psd : σn.PosSemidef := PosSemidef.piKronecker (fun _ ↦ hσ)
   have hsuppn := ker_piKronecker_le hρ hσ hsupp n
   have hadd := quantumRelativeEntropy_piKronecker_of_ker_le hρ hρ1 hσ hsupp n
   refine ⟨?_, ?_⟩
@@ -430,7 +430,7 @@ theorem tendsto_hiai_petz {ρ σ : Matrix m m ℂ}
     (hsupp : ∀ v : m → ℂ, σ *ᵥ v = 0 → ρ *ᵥ v = 0) :
     Tendsto (fun n : ℕ ↦ (n : ℝ)⁻¹ *
       quantumRelativeEntropy
-        (spectralPinch (piKronecker_posSemidef (fun _ : Fin n ↦ σ) (fun _ ↦ hσ)).isHermitian
+        (spectralPinch (PosSemidef.piKronecker (fun _ ↦ hσ)).isHermitian
           (piKronecker (fun _ : Fin n ↦ ρ)))
         (piKronecker (fun _ : Fin n ↦ σ)))
       atTop (𝓝 (quantumRelativeEntropy ρ σ)) := by

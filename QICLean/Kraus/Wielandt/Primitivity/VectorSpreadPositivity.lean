@@ -9,6 +9,7 @@ public import QICLean.Channel.Irreducible.Basic
 public import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
 public import QICLean.Channel.KrausMap.KrausAction
 import QICLean.Algebra.Hermitian.FrameOperator
+import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
 import QICLean.Kraus.Transfer
 import Mathlib.Analysis.InnerProductSpace.Positive
@@ -160,13 +161,6 @@ theorem posDef_pow_fixedPoint_of_vectorSpreadSpan_eq_top [Fintype ι]
   rw [← hρ_fix_iterate]
   exact mapLM_pow_positivityImproving_of_vectorSpreadSpan_eq_top K hq hσ hσ_ne
 
-private lemma mul_proj_eq_of_invariant {P : Mat} (M : Mat)
-    (h : (1 - P) * M * P = 0) :
-    M * P = P * M * P := by
-  have hsub : (1 - P) * M * P = M * P - P * M * P := by noncomm_ring
-  rw [hsub] at h
-  exact sub_eq_zero.mp h
-
 private lemma evalWord_mul_proj_eq {P : Mat} (hP_idem : P * P = P)
     (K : ι → Mat) (hinv : ∀ i : ι, (1 - P) * K i * P = 0)
     (w : List ι) :
@@ -175,7 +169,7 @@ private lemma evalWord_mul_proj_eq {P : Mat} (hP_idem : P * P = P)
   | nil => simp [Kraus.evalWord, hP_idem]
   | cons i w ih =>
       simp only [Kraus.evalWord]
-      have hi : K i * P = P * K i * P := mul_proj_eq_of_invariant (K i) (hinv i)
+      have hi : K i * P = P * K i * P := Matrix.mul_eq_mul_mul_of_one_sub_mul_mul_eq_zero (hinv i)
       calc
         K i * Kraus.evalWord K w * P
             = K i * (Kraus.evalWord K w * P) := Matrix.mul_assoc _ _ _

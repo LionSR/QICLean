@@ -173,17 +173,6 @@ theorem traceDistance_le_one {ρ σ : Matrix n n ℂ} (hρ : ρ.PosSemidef) (hσ
   rw [hρ1, Complex.one_re] at h1
   linarith
 
-/-- The right partial trace is adjoint to tensoring with the identity on the
-right: `tr (tr_β(Y) X) = tr (Y (X ⊗ 1))`. -/
-theorem trace_partialTraceRight_mul {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
-    (X : Matrix α α ℂ) (Y : Matrix (α × β) (α × β) ℂ) :
-    (partialTraceRight Y * X).trace = (Y * (X ⊗ₖ (1 : Matrix β β ℂ))).trace := by
-  simp only [trace, diag, Matrix.mul_apply, partialTraceRight_apply, kroneckerMap_apply,
-    Matrix.one_apply,
-    Fintype.sum_prod_type, Finset.sum_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, ↓reduceIte]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
-
 /-- **The right partial trace contracts the trace distance.** For Hermitian
 `ρ, σ` on `α ⊗ β` of equal trace, `δ(tr_β ρ, tr_β σ) ≤ δ(ρ, σ)`. -/
 theorem traceDistance_partialTraceRight_le {α β : Type*} [Fintype α] [DecidableEq α]

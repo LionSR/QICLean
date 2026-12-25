@@ -71,6 +71,7 @@ public import QICLean.Algebra.Combinatorics.ZModDisplacement
 public import QICLean.Algebra.Combinatorics.ZModIntCast
 public import QICLean.Algebra.Hermitian.BinaryProjectionFamily
 public import QICLean.Algebra.Hermitian.CornerCompression
+public import QICLean.Algebra.Hermitian.EigenvalueTracePower
 public import QICLean.Algebra.Hermitian.FrameOperator
 public import QICLean.Algebra.Hermitian.HermitianDilation
 public import QICLean.Algebra.Hermitian.HermitianPartSum
@@ -116,7 +117,6 @@ public import QICLean.Algebra.Matrix.MatrixRankBaseChange
 public import QICLean.Algebra.Matrix.MatrixRankOfFactor
 public import QICLean.Algebra.Matrix.MatrixReindex
 public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import QICLean.Algebra.Matrix.MatrixStabilization
 public import QICLean.Algebra.Matrix.MatrixSubspaceFactorization
 public import QICLean.Algebra.Matrix.MatrixTracePairing
 public import QICLean.Algebra.Matrix.MinkowskiCanonicalPair
@@ -164,6 +164,7 @@ public import QICLean.Algebra.OperatorSchmidt.TwoMarkerMiddleFactors
 public import QICLean.Algebra.OperatorSchmidt.WeightedFrequencySchmidtRank
 public import QICLean.Algebra.PartialTrace
 public import QICLean.Algebra.PerronFrobenius.Idempotent
+public import QICLean.Algebra.PerronFrobenius.MatrixStabilization
 public import QICLean.Algebra.PerronFrobenius.PerronVector
 public import QICLean.Algebra.PerronFrobenius.RankOne
 public import QICLean.Algebra.PerronFrobenius.Substochastic
@@ -385,9 +386,9 @@ public import QICLean.Analysis.Norm.MatrixKroneckerContraction
 public import QICLean.Analysis.Norm.MatrixL2Contraction
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Analysis.Norm.MinimumGain
 public import QICLean.Analysis.Norm.NormedRingTelescoping
 public import QICLean.Analysis.Norm.PiKroneckerNorm
-public import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
 public import QICLean.Analysis.Norm.RootChannel
 public import QICLean.Analysis.Norm.SchattenNorm
 public import QICLean.Analysis.Norm.UnitNormalizationDistance

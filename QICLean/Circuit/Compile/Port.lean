@@ -767,19 +767,6 @@ private theorem routed_code (C : Finset (Fin N)) (τ : Equiv.Perm (Fin N × Fin 
   · funext w
     rw [key, h, Function.comp_apply, Equiv.apply_symm_apply]
 
-/-- The data code on the wires is conjugation by the isometry of the data embedding. -/
-private theorem dataCode_apply
-    (ρ : Matrix (Config fun _ : Fin N ↦ Fin k → Fin d) (Config fun _ : Fin N ↦ Fin k → Fin d) ℂ) :
-    (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)))
-        ((encodeCircuit (Geometry.ring N) (portDataEmbedding N k d)).map KrausGate.ev ρ) =
-      basisInclusion ((Function.Embedding.piCongrRight (portDataEmbedding N k d)).trans
-          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding) * ρ *
-        (basisInclusion ((Function.Embedding.piCongrRight (portDataEmbedding N k d)).trans
-          (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding))ᴴ := by
-  rw [map_encodeCircuit, reindexAlgEquiv_eq_basisInclusion_mul,
-    ← basisInclusion_mul_basisInclusion]
-  simp only [conjTranspose_mul, Matrix.mul_assoc]
-
 /-- **Routing a layer of the ring to the ports.** Let `L` be a layer of trace-preserving gates on
 the ring of `N ≥ 2` sites, each site holding a register of `k` digits. On the ring with ports and
 `2k + 1` wires per site, with the register of every site in its data wires, `L` is realised by a
@@ -858,7 +845,7 @@ theorem Layer.exists_portRing (hN : 2 ≤ N)
   · rw [depth_ring L]
     ring
   · simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply]
-    rw [dataCode_apply, dataCode_apply, hFm,
+    rw [reindex_map_encodeCircuit, reindex_map_encodeCircuit, hFm,
       show P * (J * ρ * Jᴴ) * Pᴴ = (P * J) * ρ * (P * J)ᴴ by
         simp only [conjTranspose_mul, Matrix.mul_assoc], hmid, hBm]
     simp only [conjTranspose_mul, ← Matrix.mul_assoc, hPP, Matrix.one_mul]

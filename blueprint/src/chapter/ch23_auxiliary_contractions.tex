@@ -122,7 +122,6 @@ most one.
         Matrix.trace_vecMulVec_self_star,
         Matrix.norm_inner_le_norm_toEuclideanLin_of_fixed,
         Matrix.norm_euclidean_prod_slice_le,
-        Matrix.aeval_toEuclideanCLM,
         Matrix.schmidtCoeffMatrix_kronecker_one_mulVec,
         Matrix.schmidtCoeffMatrix_kronecker_mulVec}
     \leanok
@@ -130,8 +129,7 @@ most one.
     $\langle x,Ay\rangle$ is the sum $\sum_i\overline{x_i}(Ay)_i$, and
     $\lVert Ax\rVert\le\lVert x\rVert$ when $\lVert A\rVert\le1$. The identity
     matrix acts as the identity, a product $AB$ acts as the composition, a
-    diagonal matrix multiplies coordinates entrywise, polynomial evaluation
-    commutes with the Euclidean action, and
+    diagonal matrix multiplies coordinates entrywise, and
     $\operatorname{tr}(\ketbra{x}{x})=\|x\|^2$. If $A$ is Hermitian, $Ax=x$
     and $\|x\|=1$, then $|\langle x,y\rangle|\le\|Ay\|$ for every $y$. The norm of any slice of a vector on
     a product index set is at most the norm of the vector. For a vector $\psi$
@@ -143,8 +141,7 @@ most one.
 
 \begin{proof}\leanok
     The action identities, trace formula, slice bound, and Kronecker
-    coefficient formulas are direct computations in coordinates, and
-    polynomial compatibility follows by induction on polynomials. If $A$ is
+    coefficient formulas are direct computations in coordinates. If $A$ is
     Hermitian, $Ax=x$ and $\|x\|=1$, then
     $|\langle x,y\rangle|=|\langle Ax,y\rangle|=|\langle x,Ay\rangle|\le\|Ay\|$
     by Cauchy--Schwarz.

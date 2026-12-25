@@ -234,14 +234,6 @@ theorem sourceOperatorDensity_sub_prepared (c : ι → ℂ)
   rw [← sourceOperatorDensity_exact R B X c v ρ η]
   exact sourceOperatorDensity_sub R B X _ _ c v ρ _ E
 
-/-- Pairs of choices at the selected slots, regrouped into one choice on each side. -/
-private theorem sum_selected_pairs {S : Type} [Fintype S] [DecidableEq S] {A A' : S → Type}
-    [∀ i, Fintype (A i)] [∀ i, Fintype (A' i)] {M : Type} [AddCommMonoid M]
-    (F : (∀ i, A i) → (∀ i, A' i) → M) :
-    ∑ z : ∀ i, A i × A' i, F (fun i ↦ (z i).1) (fun i ↦ (z i).2) = ∑ a, ∑ b, F a b := by
-  rw [← Fintype.sum_prod_type']
-  exact Fintype.sum_equiv (Equiv.arrowProdEquivProdArrow S A A') _ _ fun _ ↦ rfl
-
 /-- If the matrix of every selected slot is a combination of the rank-one matrices of the vectors
 `p i a` (ket) and `p' i b` (bra), then the source contraction is the same combination of the
 prepared densities with these vectors at the selected slots. -/
@@ -275,9 +267,9 @@ private theorem sourceContraction_selected_of_eq_sum
   refine (Finset.sum_congr rfl fun (z : ∀ i : S, K i × K' i) _ ↦ congrArg (_ • ·)
     (sourceContraction_single_dite R B X S η ζ (fun i ↦ p i (z i).1)
       (fun i ↦ p' i (z i).2) v v' ρ)).trans ?_
-  exact sum_selected_pairs (fun a b ↦ (∏ i : S, M i (a i) (b i)) •
+  exact (Fintype.sum_sum_pi_eq_sum_pi_prod fun a b ↦ (∏ i : S, M i (a i) (b i)) •
     (v.preparedMatrix R B (fun i ↦ if h : i ∈ S then p i (a ⟨i, h⟩) else η i) X * ρ *
-      (v'.preparedMatrix R B (fun i ↦ if h : i ∈ S then p' i (b ⟨i, h⟩) else ζ i) X)ᴴ))
+      (v'.preparedMatrix R B (fun i ↦ if h : i ∈ S then p' i (b ⟨i, h⟩) else ζ i) X)ᴴ)).symm
 
 /-- **Expanding only the selected slots in the coordinates of the slot bases** is the source
 contraction with arbitrary matrices on those slots and the rank-one matrices of the slot vectors

@@ -208,19 +208,6 @@ end BranchOverlap
 
 section QCccDepthBounds
 
-private theorem trace_vecMulVec_eq_norm_sq {ι : Type} [Fintype ι] (v : ι → ℂ) :
-    (vecMulVec v (star v)).trace =
-      ((‖(WithLp.toLp 2 v : EuclideanSpace ℂ ι)‖ ^ 2 : ℝ) : ℂ) := by
-  rw [trace_vecMulVec, ← EuclideanSpace.inner_toLp_toLp, inner_self_eq_norm_sq_to_K]
-  simp
-
-private theorem trace_vecMulVec_mul_vecMulVec {ι : Type} [Fintype ι] (w φ : ι → ℂ) :
-    (vecMulVec w (star w) * vecMulVec φ (star φ)).trace =
-      ((‖@inner ℂ _ _ (WithLp.toLp 2 φ : EuclideanSpace ℂ ι) (WithLp.toLp 2 w)‖ ^ 2 : ℝ) : ℂ) := by
-  rw [vecMulVec_mul_vecMulVec, trace_vecMulVec, dotProduct_smul, smul_eq_mul, dotProduct_comm _ φ,
-    ← EuclideanSpace.inner_toLp_toLp, ← EuclideanSpace.inner_toLp_toLp, ← inner_conj_symm,
-    Complex.conj_mul', Complex.ofReal_pow]
-
 private theorem bellState_approx_bound_of_circuit {N W B d R : ℕ} [NeZero B] [NeZero d]
     (hN : 2 ≤ N) {Γ : Geometry (Fin N × Fin W)}
     (c : Circuit Γ KrausGate (Qudits (Fin N × Fin W) d) (Qudits (Fin N × Fin W) d))
@@ -271,13 +258,15 @@ private theorem bellState_approx_bound_of_circuit {N W B d R : ℕ} [NeZero B] [
         EuclideanSpace ℂ (Config (Qudits (Fin N × Fin W) d)))‖ ^ 2 = 1 := by
     have htr1 : ρ_out.trace = 1 := by
       have htp := c.trace_map KrausGate.ev hcTP (vecMulVec ψ' (star ψ'))
-      rw [trace_vecMulVec_eq_norm_sq, hψ'_norm, one_pow, Complex.ofReal_one] at htp
+      rw [trace_vecMulVec_self_star (WithLp.toLp 2 ψ'), hψ'_norm, Complex.ofReal_one,
+        one_pow] at htp
       exact htp
     have htr2 : ρ_out.trace =
         ((∑ p : c.Index, ‖(WithLp.toLp 2 (c.kraus KrausGate.ev p *ᵥ ψ') :
           EuclideanSpace ℂ (Config (Qudits (Fin N × Fin W) d)))‖ ^ 2 : ℝ) : ℂ) := by
       rw [hρ_sum, Matrix.trace_sum, Complex.ofReal_sum]
-      exact Finset.sum_congr rfl fun p _ ↦ trace_vecMulVec_eq_norm_sq _
+      exact Finset.sum_congr rfl fun p _ ↦
+        (trace_vecMulVec_self_star (WithLp.toLp 2 _)).trans (Complex.ofReal_pow _ _).symm
     have hre := congrArg Complex.re (htr2.symm.trans htr1)
     simpa only [Complex.ofReal_re, Complex.one_re] using hre
   let F : ℝ := ∑ p : c.Index,
@@ -285,11 +274,13 @@ private theorem bellState_approx_bound_of_circuit {N W B d R : ℕ} [NeZero B] [
       (WithLp.toLp 2 (c.kraus KrausGate.ev p *ᵥ ψ'))‖ ^ 2
   have htr_out : (ρ_out * σ).trace = (F : ℂ) := by
     rw [hρ_sum, Finset.sum_mul, Matrix.trace_sum, Complex.ofReal_sum]
-    exact Finset.sum_congr rfl fun p _ ↦ trace_vecMulVec_mul_vecMulVec _ _
+    exact Finset.sum_congr rfl fun p _ ↦ by
+      rw [trace_vecMulVec_mul_vecMulVec, ← norm_inner_symm, EuclideanSpace.inner_eq_star_dotProduct,
+        dotProduct_comm]
   have hσ_proj : IsStarProjection σ := Matrix.isStarProjection_vecMulVec_of_norm_eq_one hφ'_norm
   have htr_σ : (σ * σ).trace = 1 := by
-    rw [hσ_proj.isIdempotentElem.eq, trace_vecMulVec_eq_norm_sq, hφ'_norm, one_pow,
-      Complex.ofReal_one]
+    rw [hσ_proj.isIdempotentElem.eq, trace_vecMulVec_self_star (WithLp.toLp 2 φ'), hφ'_norm,
+      Complex.ofReal_one, one_pow]
   have hdiff : ((ρ_out - σ) * σ).trace = ((F - 1 : ℝ) : ℂ) := by
     rw [Matrix.sub_mul, Matrix.trace_sub, htr_out, htr_σ, Complex.ofReal_sub, Complex.ofReal_one]
   have habs : |F - 1| ≤ ε := by

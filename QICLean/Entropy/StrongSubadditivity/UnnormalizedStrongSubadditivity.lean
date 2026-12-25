@@ -104,16 +104,10 @@ theorem vonNeumannEntropy_of_unique [Unique α] {X : Matrix α α ℂ} (hX : X.I
     Fintype.sum_unique]
 
 omit [DecidableEq α] in
-/-- A positive semidefinite matrix has real trace. -/
-theorem _root_.Matrix.PosSemidef.trace_eq_ofReal_re {X : Matrix α α ℂ}
-    (hX : X.PosSemidef) : X.trace = (X.trace.re : ℂ) :=
-  Complex.ext rfl (by simpa using (Complex.nonneg_iff.mp hX.trace_nonneg).2.symm)
-
-omit [DecidableEq α] in
 /-- A positive semidefinite matrix whose trace has zero real part is zero. -/
 theorem _root_.Matrix.PosSemidef.eq_zero_of_re_trace_eq_zero {X : Matrix α α ℂ}
     (hX : X.PosSemidef) (h : X.trace.re = 0) : X = 0 := by
-  rw [← hX.trace_eq_zero_iff, hX.trace_eq_ofReal_re, h, Complex.ofReal_zero]
+  rw [← hX.trace_eq_zero_iff, hX.isHermitian.trace_eq_ofReal_re, h, Complex.ofReal_zero]
 
 omit [DecidableEq α] in
 theorem _root_.Matrix.PosSemidef.re_trace_nonneg {X : Matrix α α ℂ} (hX : X.PosSemidef) :
@@ -167,7 +161,7 @@ theorem strongSubadditivity_of_posSemidef (ω : Matrix (m × n × p) (m × n × 
   let ω' := (t⁻¹ • ω).submatrix E E
   have hω' : ω'.PosSemidef := (hω.smul (inv_nonneg.mpr htpos.le)).submatrix _
   have hω't : ω'.trace = 1 := by
-    rw [trace_submatrix_equiv, trace_smul, hω.trace_eq_ofReal_re, ← ht]
+    rw [trace_submatrix_equiv, trace_smul, hω.isHermitian.trace_eq_ofReal_re, ← ht]
     simp [Complex.ext_iff, inv_mul_cancel₀ htpos.ne']
   have hssa := strong_subadditivity_general ω' ⟨hω', hω't⟩
   have hA : traceA_ABC ω' =

@@ -21,6 +21,8 @@ contraction, and products of contractions are contractions.
 
 * `Matrix.l2_opNorm_le_one_of_conjTranspose_mul_self_le_one`: `‖Aᴴ A‖ ≤ 1` gives `‖A‖ ≤ 1`.
 * `Matrix.IsIsometry.l2_opNorm_le_one`: an isometry is a contraction.
+* `Matrix.l2_opNorm_single_one`: matrix units have norm one.
+* `Matrix.l2_opNorm_le_sum_norm_entry`: the norm is at most the sum of the moduli of the entries.
 * `Matrix.l2_opNorm_list_prod_le_one`: finite products of contractions, using
   `Matrix.l2_opNorm_mul_le_one` for two factors.
 * `Matrix.l2_opNorm_conjTranspose_mul_mul_le_one`: `‖Aᴴ F A‖ ≤ 1` for contractions `A` and `F`.
@@ -45,6 +47,24 @@ theorem l2_opNorm_le_one_of_conjTranspose_mul_self_le_one {A : Matrix m n ℂ}
     (h : ‖Aᴴ * A‖ ≤ 1) : ‖A‖ ≤ 1 := by
   rw [l2_opNorm_conjTranspose_mul_self] at h
   nlinarith only [h]
+
+/-- Every complex matrix unit has `L²` operator norm one. -/
+theorem l2_opNorm_single_one [DecidableEq m] (i : m) (j : n) :
+    ‖(single i j 1 : Matrix m n ℂ)‖ = 1 := by
+  refine le_antisymm (l2_opNorm_le_one_of_conjTranspose_mul_self_le_one ?_) ?_
+  · rw [conjTranspose_single, star_one, single_mul_single_same, one_mul]
+    exact (⟨by simp [IsIdempotentElem], by simp [IsSelfAdjoint, star_eq_conjTranspose]⟩ :
+      IsStarProjection (single j j (1 : ℂ))).norm_le
+  · simpa using norm_apply_le_l2_opNorm (single i j (1 : ℂ)) i j
+
+/-- The operator norm of a matrix is at most the sum of the moduli of its entries. -/
+theorem l2_opNorm_le_sum_norm_entry (M : Matrix m n ℂ) : ‖M‖ ≤ ∑ i, ∑ j, ‖M i j‖ := by
+  classical
+  conv_lhs => rw [M.matrix_eq_sum_single]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦
+    (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_))
+  rw [← mul_one (M i j), ← smul_eq_mul, ← smul_single, norm_smul, l2_opNorm_single_one, mul_one,
+    smul_eq_mul, mul_one]
 
 /-- An isometry `Aᴴ A = 1` is a contraction. -/
 theorem IsIsometry.l2_opNorm_le_one {A : Matrix m n ℂ} (hA : A.IsIsometry) : ‖A‖ ≤ 1 :=
@@ -155,18 +175,6 @@ theorem l2_opNorm_schmidtDiagonal_le_one {κ : Type*} [Fintype κ] [DecidableEq 
           nlinarith only [this]
       _ ≤ ‖v‖ ^ 2 := Orthonormal.sum_inner_products_le v hψ
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp hsq
-
-/-- Compression by a column isometry does not increase the Euclidean operator norm. -/
-theorem l2_opNorm_isometricCompression_le [DecidableEq m]
-    (Z : Matrix m n ℂ) (hZ : Zᴴ * Z = 1) (H : Matrix m m ℂ) :
-    ‖Zᴴ * H * Z‖ ≤ ‖H‖ := by
-  have hZn : ‖Z‖ ≤ 1 := l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hZ
-  have hZstar : ‖Zᴴ‖ ≤ 1 := by simpa only [l2_opNorm_conjTranspose] using hZn
-  calc
-    ‖Zᴴ * H * Z‖ ≤ ‖Zᴴ‖ * ‖H‖ * ‖Z‖ :=
-      (l2_opNorm_mul _ _).trans (mul_le_mul_of_nonneg_right (l2_opNorm_mul _ _) (norm_nonneg _))
-    _ ≤ 1 * ‖H‖ * 1 := by gcongr
-    _ = ‖H‖ := by ring
 
 omit [Fintype n] in
 /-- Every entry of an isometric compression is bounded by the operator norm of the

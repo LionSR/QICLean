@@ -252,15 +252,6 @@ theorem trace_tensorPow_mul_eq_confusability {ι : Type*} [Fintype ι]
         rw [← hprod]
         simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
 
-private lemma trace_vecMulVec_mul_vecMulVec {n : Type*} [Fintype n] (x y : n → ℂ) :
-    (vecMulVec x (star x) * vecMulVec y (star y)).trace =
-      ((‖dotProduct (star x) y‖ ^ 2 : ℝ) : ℂ) := by
-  rw [Matrix.trace_vecMulVec_mul, Matrix.vecMulVec_mulVec, dotProduct_smul,
-    MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op]
-  have hconj : dotProduct (star y) x = star (dotProduct (star x) y) := by
-    rw [star_dotProduct]
-  rw [hconj, Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-
 private lemma trace_vecMulVec_mul_mapLM_vecMulVec {ι n : Type*}
     [Fintype ι] [Fintype n] (A : ι → Matrix n n ℂ) (φ ψ : n → ℂ) :
     (vecMulVec φ (star φ) * mapLM A (vecMulVec ψ (star ψ))).trace =

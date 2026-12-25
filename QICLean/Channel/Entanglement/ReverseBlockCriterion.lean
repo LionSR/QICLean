@@ -22,8 +22,6 @@ arbitrary finite rectangular matrix spaces and arbitrary complex vectors.
 The development separates cleanly into three layers:
 
 1. **Generic CP pure-input vanishing and 2×2 block lifting (map-level, no Choi):**
-   * `Matrix.mul_vecMulVec_mul_conjTranspose`: conjugation of a rank-one outer product
-     `|z⟩⟨u|` by a rectangular matrix `A` yields `|A z⟩⟨A u|`.
    * `IsCPMap.map_vecMulVec_right_eq_zero`, `IsCPMap.map_vecMulVec_left_eq_zero`:
      if `D` is completely positive and `D(|u⟩⟨u|) = 0`, then `D(|z⟩⟨u|) = D(|u⟩⟨z|) = 0`
      for every complex vector `z`.
@@ -43,8 +41,6 @@ The development separates cleanly into three layers:
 
 3. **Finite tensor-product extension under two-sided CP domination:**
    * `Matrix.piTensorMap`: the finite tensor product `⊗ₖ Φₖ` of rectangular linear maps.
-   * `Matrix.isCPMap_iff_rectangularChoi_posSemidef`: unnormalized rectangular Choi
-     characterization of `IsCPMap` for arbitrary finite (possibly empty) spaces.
    * `Matrix.isCPMap_piTensorMap_add_sub`: stability of two-sided CP domination
      (`IsCPMap (Cᵢ + Sᵢ)` and `IsCPMap (Cᵢ - Sᵢ)`) under finite tensor products,
      via `Matrix.piKronecker_add_sub_posSemidef`.
@@ -63,23 +59,6 @@ open Matrix Finset
 section PureInputVanishing
 
 variable {α β : Type*} [Fintype α]
-
-/-- Conjugating a rank-one outer product `|z⟩⟨u|` by a rectangular matrix `A` produces
-`|A z⟩⟨A u|`. -/
-theorem Matrix.mul_vecMulVec_mul_conjTranspose
-    (A : Matrix β α ℂ) (z u : α → ℂ) :
-    A * Matrix.vecMulVec z (star u) * Aᴴ =
-      Matrix.vecMulVec (A *ᵥ z) (star (A *ᵥ u)) := by
-  ext b₁ b₂
-  simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.conjTranspose_apply,
-    Matrix.mulVec, dotProduct, Pi.star_apply, star_sum, star_mul']
-  rw [Finset.sum_mul]
-  simp_rw [Finset.sum_mul]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  ring
 
 /-- If a finite rectangular Kraus family maps `|u⟩⟨u|` to zero, then every Kraus operator
 annihilates `u`. -/
@@ -345,97 +324,6 @@ end OneCopyReverseBlock
 
 /-! ## Layer 3: Finite tensor-product extension under two-sided CP domination -/
 
-section RectangularChoiCharacterization
-
-variable {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β]
-
-/-- Every matrix is the linear combination of matrix units `Matrix.single i j 1`. -/
-private theorem eq_sum_smul_single (X : Matrix α α ℂ) :
-    X = ∑ i : α, ∑ j : α, X i j • Matrix.single i j (1 : ℂ) := by
-  ext a b
-  simp [Matrix.sum_apply, Matrix.single_apply, ite_and]
-
-/-- Unnormalized rectangular Choi positivity characterizes `IsCPMap` on arbitrary finite
-matrix algebras, including empty input or output spaces. -/
-theorem Matrix.isCPMap_iff_rectangularChoi_posSemidef
-    (Φ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ) :
-    IsCPMap Φ ↔ (Matrix.rectangularChoi Φ).PosSemidef := by
-  classical
-  constructor
-  · rintro ⟨r, A, hA⟩
-    have hchoi :
-        Matrix.rectangularChoi Φ =
-          ∑ k : Fin r,
-            Matrix.vecMulVec (fun p : α × β => A k p.2 p.1)
-              (star (fun p : α × β => A k p.2 p.1)) := by
-      ext ⟨i, a⟩ ⟨j, b⟩
-      rw [Matrix.rectangularChoi_apply, hA, Matrix.sum_apply, Matrix.sum_apply]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      simp [Matrix.mul_apply, Matrix.single_apply, Matrix.conjTranspose_apply,
-        Matrix.vecMulVec_apply, ite_and]
-    rw [hchoi]
-    exact Matrix.posSemidef_sum Finset.univ fun k _ =>
-      Matrix.posSemidef_vecMulVec_self_star _
-  · intro hJ
-    let R : Matrix (α × β) (α × β) ℂ := CFC.sqrt (Matrix.rectangularChoi Φ)
-    have hRR : R * R = Matrix.rectangularChoi Φ :=
-      CFC.sqrt_mul_sqrt_self (Matrix.rectangularChoi Φ) hJ.nonneg
-    have hRherm : R.IsHermitian :=
-      (Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg (Matrix.rectangularChoi Φ))).isHermitian
-    let e : (α × β) ≃ Fin (Fintype.card (α × β)) := Fintype.equivFin (α × β)
-    let K : Fin (Fintype.card (α × β)) → Matrix β α ℂ :=
-      fun k a i => R (i, a) (e.symm k)
-    refine ⟨Fintype.card (α × β), K, fun X => ?_⟩
-    have hunit : ∀ i j : α,
-        Φ (Matrix.single i j (1 : ℂ)) = ∑ k : Fin (Fintype.card (α × β)),
-          K k * Matrix.single i j (1 : ℂ) * (K k)ᴴ := by
-      intro i j
-      ext a b
-      rw [← Matrix.rectangularChoi_apply, ← hRR, Matrix.mul_apply, Matrix.sum_apply]
-      rw [← e.symm.sum_comp]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      have hherm : R (e.symm k) (j, b) = star (R (j, b) (e.symm k)) := by
-        simpa [Matrix.conjTranspose_apply] using
-          (congrFun (congrFun hRherm.eq (e.symm k)) (j, b)).symm
-      rw [hherm]
-      simp [Matrix.mul_apply, Matrix.single_apply, Matrix.conjTranspose_apply, ite_and]
-      rfl
-    calc
-      Φ X = Φ (∑ i : α, ∑ j : α, X i j • Matrix.single i j (1 : ℂ)) := by
-        rw [← eq_sum_smul_single X]
-      _ = ∑ i : α, ∑ j : α, X i j • ∑ k : Fin (Fintype.card (α × β)),
-            K k * Matrix.single i j (1 : ℂ) * (K k)ᴴ := by
-        simp only [map_sum, map_smul, hunit]
-      _ = ∑ i : α, ∑ k : Fin (Fintype.card (α × β)), ∑ j : α,
-            X i j • (K k * Matrix.single i j (1 : ℂ) * (K k)ᴴ) := by
-        simp only [Finset.smul_sum]
-        refine Finset.sum_congr rfl fun i _ => Finset.sum_comm
-      _ = ∑ k : Fin (Fintype.card (α × β)), ∑ i : α, ∑ j : α,
-            X i j • (K k * Matrix.single i j (1 : ℂ) * (K k)ᴴ) := Finset.sum_comm
-      _ = ∑ k : Fin (Fintype.card (α × β)),
-            K k * (∑ i : α, ∑ j : α, X i j • Matrix.single i j (1 : ℂ)) * (K k)ᴴ := by
-        simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
-      _ = ∑ k : Fin (Fintype.card (α × β)), K k * X * (K k)ᴴ := by
-        rw [← eq_sum_smul_single X]
-
-/-- `Matrix.rectangularChoi` is additive. -/
-@[simp]
-theorem Matrix.rectangularChoi_add
-    (Φ Ψ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ) :
-    Matrix.rectangularChoi (Φ + Ψ) = Matrix.rectangularChoi Φ + Matrix.rectangularChoi Ψ := by
-  ext ⟨i, a⟩ ⟨j, b⟩
-  simp [Matrix.rectangularChoi_apply]
-
-/-- `Matrix.rectangularChoi` commutes with subtraction. -/
-@[simp]
-theorem Matrix.rectangularChoi_sub
-    (Φ Ψ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ) :
-    Matrix.rectangularChoi (Φ - Ψ) = Matrix.rectangularChoi Φ - Matrix.rectangularChoi Ψ := by
-  ext ⟨i, a⟩ ⟨j, b⟩
-  simp [Matrix.rectangularChoi_apply]
-
-end RectangularChoiCharacterization
-
 section FiniteTensorMap
 
 variable {ν : Type*} [Fintype ν] [DecidableEq ν]
@@ -494,8 +382,8 @@ theorem Matrix.piTensorMap_piKronecker
     intro k
     have hA : Φ k (A k) = ∑ i : α k, ∑ j : α k,
         A k i j • Φ k (Matrix.single i j (1 : ℂ)) := by
-      conv_lhs => rw [eq_sum_smul_single (A k)]
-      simp only [map_sum, map_smul]
+      conv_lhs => rw [Matrix.matrix_eq_sum_single (A k)]
+      simp only [map_sum, ← map_smul, Matrix.smul_single, smul_eq_mul, mul_one]
     rw [hA, Fintype.sum_prod_type]
     simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
   simp_rw [hsingle, Fintype.prod_sum]
@@ -555,7 +443,7 @@ theorem Matrix.isCPMap_piTensorMap
   let e : Fin (Fintype.card ν) ≃ ν := (Fintype.equivFin ν).symm
   have hfin : (Matrix.piKronecker fun i : Fin (Fintype.card ν) =>
       Matrix.rectangularChoi (Φ (e i))).PosSemidef :=
-    Matrix.piKronecker_posSemidef _ fun i =>
+    Matrix.PosSemidef.piKronecker fun i =>
       (Matrix.isCPMap_iff_rectangularChoi_posSemidef (Φ (e i))).mp (hΦ (e i))
   let g : (((k : ν) → α k) × ((k : ν) → β k)) → ((i : Fin (Fintype.card ν)) → α (e i) × β (e i)) :=
     fun p i => (p.1 (e i), p.2 (e i))

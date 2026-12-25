@@ -220,7 +220,7 @@ private theorem OutputsAt.of_comp_prodChannel
     OutputsAt Ψ (piKronecker (fun t ↦ (K t).op (f t)) *ᵥ u) s target := fun z hz ↦ by
   have h0 := hu z hz
   simp only [LinearMap.comp_apply, prodChannel, KrausFamily.map_apply, map_sum,
-    singleKrausMap_vecMulVec] at h0
+    mul_vecMulVec_mul_conjTranspose] at h0
   exact eq_zero_of_sum_isChannel_vecMulVec_diag (fun _ ↦ hΨ) _ z h0 f
 
 /-- If a measurement at the site `s₀` followed by the channels `Ψ i` outputs `target` at the site
@@ -233,7 +233,7 @@ private theorem OutputsAt.of_sum_comp_singleKrausMap {s₀ : Fin N} {M : KrausFa
     (i : M.Index) : OutputsAt (Ψ i) (placeSingleSite s₀ (M.op i) *ᵥ u) s target := fun z hz ↦ by
   have h0 := hu z hz
   simp only [LinearMap.sum_apply, LinearMap.comp_apply, singleKrausMap_apply,
-    singleKrausMap_vecMulVec] at h0
+    mul_vecMulVec_mul_conjTranspose] at h0
   exact eq_zero_of_sum_isChannel_vecMulVec_diag hΨ _ z h0 i
 
 omit [∀ s, DecidableEq (Y s)] in

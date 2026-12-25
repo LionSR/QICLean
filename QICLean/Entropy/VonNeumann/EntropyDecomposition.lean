@@ -164,8 +164,8 @@ theorem vonNeumannEntropy_kronecker {A : Matrix m m ℂ} {B : Matrix n n ℂ}
     (hA : A.PosSemidef) (hB : B.PosSemidef) (hA_tr : A.trace = 1) (hB_tr : B.trace = 1) :
     vonNeumannEntropy (A ⊗ₖ B) (hA.kronecker hB).isHermitian
       = vonNeumannEntropy A hA.isHermitian + vonNeumannEntropy B hB.isHermitian := by
-  have hAt := posSemidef_trace_one_eigenvalues_sum_one hA hA_tr
-  have hBt := posSemidef_trace_one_eigenvalues_sum_one hB hB_tr
+  have hAt := hA.isHermitian.sum_eigenvalues_eq_one hA_tr
+  have hBt := hB.isHermitian.sum_eigenvalues_eq_one hB_tr
   rw [vonNeumannEntropy_eq_sum_of_eq_conj_diagonal
     (Matrix.kronecker_mem_unitary hA.isHermitian.eigenvectorUnitary.property
       hB.isHermitian.eigenvectorUnitary.property) _
@@ -208,7 +208,7 @@ theorem vonNeumannEntropy_smul {ω : Matrix n n ℂ} (hω : ω.PosSemidef)
       rw [← Matrix.smul_mul, ← Matrix.mul_smul, ← Matrix.diagonal_smul]
       simp only [Pi.smul_def, smul_eq_mul, Complex.ofReal_mul])]
   simp only [Real.negMulLog_mul, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul,
-    posSemidef_trace_one_eigenvalues_sum_one hω hω_tr, one_mul, vonNeumannEntropy]
+    hω.isHermitian.sum_eigenvalues_eq_one hω_tr, one_mul, vonNeumannEntropy]
   ring
 
 end Smul

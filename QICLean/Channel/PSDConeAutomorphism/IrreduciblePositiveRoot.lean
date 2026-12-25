@@ -43,13 +43,6 @@ variable {D : ℕ}
 local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 local notation "End" => Module.End ℂ Mat
 
-private theorem fixed_eq_smul_one [NeZero D]
-    (T : End) (hPos : IsPositiveMap T) (hIrr : IsIrreducibleMap T)
-    (hOne : T 1 = 1) {X : Mat} (hX : T X = X) :
-    ∃ c : ℂ, X = c • (1 : Mat) := by
-  exact eigenvector_eq_smul_of_irreducible_positive T hPos hIrr
-    (r := 1) zero_le_one Matrix.PosDef.one (by simpa using hOne) (by simpa using hX)
-
 /-- Every positive root of an irreducible trace-preserving map is trace
 preserving. No invertibility or complete-positivity assumption is needed.
 This supplies a normalization reduction for arXiv:1708.00029,
@@ -75,7 +68,8 @@ theorem IsPositiveMap.isTracePreservingMap_of_irreducible_pow
   have hFixed : (G ^ p) (G 1) = G 1 := by
     have h := congrArg (fun T : End => T 1) ((Commute.refl G).pow_left p).eq
     simpa only [mul_apply_eq_comp, hOne] using h
-  obtain ⟨c, hc⟩ := fixed_eq_smul_one (G ^ p) (hG.pow p) hIrrG hOne hFixed
+  obtain ⟨c, hc⟩ := SchwarzMap.fixed_eq_scalar_of_irreducible_unital (G ^ p) (hG.pow p) hOne
+    hIrrG hFixed
   have hcNonneg : 0 ≤ c := by
     have hdiag := (hG 1 Matrix.PosSemidef.one).diag_nonneg
       (i := (⟨0, Nat.pos_of_ne_zero hD⟩ : Fin D))
@@ -163,8 +157,8 @@ theorem IsPositiveMap.trace_eq_zero_of_power_linearization_eq_zero
   have hIrrT : IsIrreducibleMap (T ^ p) := by
     rw [← Matrix.traceAdjointMap_pow]
     exact hIrr.traceAdjointMap (hF.pow p)
-  obtain ⟨c, hc⟩ := fixed_eq_smul_one (T ^ p) (hF.traceAdjointMap.pow p)
-    hIrrT (hTpowOne p) hFixed
+  obtain ⟨c, hc⟩ := SchwarzMap.fixed_eq_scalar_of_irreducible_unital (T ^ p)
+    (hF.traceAdjointMap.pow p) (hTpowOne p) hIrrT hFixed
   have hIter (n : ℕ) : (T ^ n) u = u := by
     rw [hc, map_smul, hTpowOne]
   have hZero : (p : ℂ) • u = 0 := by
@@ -191,7 +185,8 @@ theorem IsChannel.map_one_eq_one_of_irreducible_pow
     have h := congrArg (fun T : End => T 1)
       ((Commute.refl F).pow_left p).eq
     simpa only [mul_apply_eq_comp, hOne] using h
-  obtain ⟨c, hc⟩ := fixed_eq_smul_one (F ^ p) (hF.pos.pow p) hIrr hOne hFixed
+  obtain ⟨c, hc⟩ := SchwarzMap.fixed_eq_scalar_of_irreducible_unital (F ^ p) (hF.pos.pow p) hOne
+    hIrr hFixed
   have hTrace : c * (D : ℂ) = D := by
     have h := hF.tp 1
     rw [hc, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin] at h

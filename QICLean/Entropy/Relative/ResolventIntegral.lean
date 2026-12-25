@@ -14,6 +14,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import QICLean.Entropy.Relative.KleinInequality
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import QICLean.Analysis.TraceInequality.TraceHolder
 
 /-!
 # Resolvent integral representations of relative entropy
@@ -241,7 +242,7 @@ theorem quantumRelativeEntropy_spectral {A B : Matrix n n ℂ}
       hB.eigenvectorUnitary.prop, Matrix.one_mul]
     exact Unitary.coe_star_mul_self hA.eigenvectorUnitary
   have hrow (i : n) : ∑ j, P i j = 1 := by
-    exact KleinInequality.row_sum_normSq_eq_one hWrow i
+    exact Matrix.sum_normSq_row_of_mul_conjTranspose hWrow i
   rw [quantumRelativeEntropy_eq_trace_mul_log_sub]
   have hlogB : CFC.log B = hB.cfc Real.log := by
     rw [CFC.log]

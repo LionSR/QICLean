@@ -112,14 +112,6 @@ theorem quadForm_im_eq_zero_of_isHermitian [Fintype X]
     ring
   exact Complex.conj_eq_iff_im.mp hconj
 
-/-- The first-factor partial transpose of a Hermitian matrix is Hermitian. -/
-theorem partialTransposeLeft_isHermitian {σ : Matrix (X × Y) (X × Y) ℂ}
-    (hσ : σ.IsHermitian) : (Matrix.partialTransposeLeft σ).IsHermitian := by
-  apply Matrix.IsHermitian.ext
-  intro p q
-  rw [Matrix.partialTransposeLeft_apply, Matrix.partialTransposeLeft_apply]
-  exact hσ.apply (q.1, p.2) (p.1, q.2)
-
 /-- On a product vector `u ⊗ v`, the quadratic form of `σ^{T_A}` equals the quadratic form of
 `σ` on `conj(u) ⊗ v`. -/
 theorem quadForm_partialTransposeLeft_vecKronecker
@@ -731,7 +723,7 @@ theorem isNDistillable_one_iff_not_partialTransposeLeft_posSemidef_of_card_le_tw
     exact (isNUndistillable_iff_not_isNDistillable 1 ρ).mp
       (isNUndistillable_of_partialTransposeLeft_posSemidef 1 hpt) h1
   · intro hnppt
-    rw [not_posSemidef_iff_exists_quadForm_re_neg (partialTransposeLeft_isHermitian hρ)] at hnppt
+    rw [not_posSemidef_iff_exists_quadForm_re_neg (hρ.partialTransposeLeft)] at hnppt
     obtain ⟨ψ, hψ⟩ := hnppt
     let ψ1 : (Fin 1 → A) × (Fin 1 → B) → ℂ := fun p => ψ (p.1 0, p.2 0)
     refine ⟨Nat.one_pos, ψ1, ?_, ?_⟩

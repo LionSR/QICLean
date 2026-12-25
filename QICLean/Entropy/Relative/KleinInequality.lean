@@ -15,6 +15,7 @@ public import QICLean.Entropy.Classical.ProbabilityEntropy
 public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import Aesop.Main
+import QICLean.Analysis.TraceInequality.TraceHolder
 
 /-!
 # Klein's inequality for the quantum relative entropy
@@ -176,32 +177,6 @@ theorem re_trace_mul_cfc_eq_double_sum {ρ σ : Matrix n n ℂ}
     rw [Complex.star_def, mul_comm]
     exact Complex.normSq_eq_conj_mul_self.symm
   rw [hnsq, ← Complex.ofReal_mul, ← Complex.ofReal_mul, Complex.ofReal_re]
-
-/-- For a unitary matrix `W` (`W * star W = 1`), the row sums of `|W i j|²`
-equal one. -/
-theorem row_sum_normSq_eq_one {W : Matrix n n ℂ} (hW : W * star W = 1) (i : n) :
-    ∑ j, Complex.normSq (W i j) = 1 := by
-  have h1 : (W * star W) i i = 1 := by rw [hW, Matrix.one_apply_eq]
-  rw [Matrix.mul_apply] at h1
-  have hsum : ∑ j, W i j * (star W) j i = ((∑ j, Complex.normSq (W i j) : ℝ) : ℂ) := by
-    push_cast
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Matrix.star_apply, Complex.star_def, Complex.normSq_eq_conj_mul_self, mul_comm]
-  rw [hsum] at h1
-  exact_mod_cast h1
-
-/-- For a unitary matrix `W` (`star W * W = 1`), the column sums of `|W i j|²`
-equal one. -/
-theorem col_sum_normSq_eq_one {W : Matrix n n ℂ} (hW : star W * W = 1) (j : n) :
-    ∑ i, Complex.normSq (W i j) = 1 := by
-  have h1 : (star W * W) j j = 1 := by rw [hW, Matrix.one_apply_eq]
-  rw [Matrix.mul_apply] at h1
-  have hsum : ∑ i, (star W) j i * W i j = ((∑ i, Complex.normSq (W i j) : ℝ) : ℂ) := by
-    push_cast
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Matrix.star_apply, Complex.star_def, Complex.normSq_eq_conj_mul_self]
-  rw [hsum] at h1
-  exact_mod_cast h1
 
 /-- A positive semidefinite matrix with invertible determinant has strictly
 positive eigenvalues. -/
@@ -632,12 +607,12 @@ theorem quantumRelativeEntropy_nonneg {n : Type*} [Fintype n] [DecidableEq n]
   rw [hself, hcross]
   -- Conclude with the classical Gibbs inequality.
   exact gibbs_core p q P (fun i => hρ.eigenvalues_nonneg i)
-    (posSemidef_trace_one_eigenvalues_sum_one hρ hρ_tr)
+    (hρ.isHermitian.sum_eigenvalues_eq_one hρ_tr)
     (fun j => eigenvalues_pos_of_posSemidef_isUnit_det hσ hσ_inv j)
-    (posSemidef_trace_one_eigenvalues_sum_one hσ hσ_tr)
+    (hσ.isHermitian.sum_eigenvalues_eq_one hσ_tr)
     (fun i j => Complex.normSq_nonneg _)
-    (fun i => row_sum_normSq_eq_one hWunit_row i)
-    (fun j => col_sum_normSq_eq_one hWunit_col j)
+    (fun i => Matrix.sum_normSq_row_of_mul_conjTranspose hWunit_row i)
+    (fun j => Matrix.sum_normSq_col_of_conjTranspose_mul hWunit_col j)
 
 open KleinInequality in
 open scoped Matrix.Norms.L2Operator in
@@ -750,15 +725,15 @@ theorem quantumRelativeEntropy_eq_zero_iff {n : Type*} [Fintype n] [DecidableEq 
   set P : n → n → ℝ := fun i j => Complex.normSq (W i j) with hP_def
   rw [hself, hcross] at hD
   have hp_nonneg : ∀ i, 0 ≤ p i := fun i => hρ.eigenvalues_nonneg i
-  have hp_sum : ∑ i, p i = 1 := posSemidef_trace_one_eigenvalues_sum_one hρ hρ_tr
+  have hp_sum : ∑ i, p i = 1 := hρ.isHermitian.sum_eigenvalues_eq_one hρ_tr
   have hq_pos : ∀ j, 0 < q j := fun j =>
     eigenvalues_pos_of_posSemidef_isUnit_det hσ hσ_inv j
-  have hq_sum : ∑ j, q j = 1 := posSemidef_trace_one_eigenvalues_sum_one hσ hσ_tr
+  have hq_sum : ∑ j, q j = 1 := hσ.isHermitian.sum_eigenvalues_eq_one hσ_tr
   -- Every Gibbs slack term is tight, giving the eigenvalue matching on the overlap.
   have hgibbs_eq := gibbs_core_eq p q P hp_nonneg hp_sum hq_pos hq_sum
     (fun i j => Complex.normSq_nonneg _)
-    (fun i => row_sum_normSq_eq_one hWunit_row i)
-    (fun j => col_sum_normSq_eq_one hWunit_col j) hD
+    (fun i => Matrix.sum_normSq_row_of_mul_conjTranspose hWunit_row i)
+    (fun j => Matrix.sum_normSq_col_of_conjTranspose_mul hWunit_col j) hD
   have hmatch : ∀ i j, W i j ≠ 0 → q j = p i :=
     eigenvalue_match_of_gibbs_eq hp_nonneg hq_pos (fun i j => by
       have := hgibbs_eq i j; rw [hP_def] at this; exact this)

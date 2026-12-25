@@ -301,14 +301,6 @@ theorem subperipheralModulus_le_of_smul_one_le_choiMatrix
     (fun _ hX => hCP.isPositiveMap.map_isHermitian hX)
     htr hq hcontr
 
-/-- The Choi matrix of a map with a Kraus representation is positive
-semidefinite, in every input dimension. -/
-lemma isCPMap_choiMatrix_posSemidef
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hT : IsCPMap T) : (ChoiRectangular.choiMatrix T).PosSemidef := by
-  obtain ⟨r, A, hA⟩ := hT
-  exact ChoiRectangular.choiMatrix_of_kraus_posSemidef A T hA
-
 /-- A Hermitian matrix dominates its smallest eigenvalue times the identity. -/
 lemma IsHermitian.iInf_eigenvalues_smul_one_le {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℂ} (hA : A.IsHermitian) :
@@ -339,7 +331,7 @@ theorem subperipheralModulus_le_one_sub_sq_mul_min_eigenvalue
     (htr : IsTracePreservingMap T) :
     Module.End.subperipheralModulus T ≤
       1 - (D : ℝ) ^ 2 *
-        ⨅ i, (isCPMap_choiMatrix_posSemidef hCP).isHermitian.eigenvalues i :=
+        ⨅ i, ((ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef T).1 hCP).1.eigenvalues i :=
   subperipheralModulus_le_of_smul_one_le_choiMatrix hCP htr
     (IsHermitian.iInf_eigenvalues_smul_one_le _)
 
