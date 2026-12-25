@@ -220,7 +220,7 @@ one-dimensional ground space.
     \lean{ManyBody.exists_isGapped_factors_of_kronecker_sum}
     \leanok
     \uses{def:hamiltonians_gap}
-    Let $A$ and $B$ be Hermitian, let $\Delta>0$, and let $\Omega$ be a unit
+    Let $A$ and $B$ be Hermitian, let $\Delta$ be real, and let $\Omega$ be a unit
     vector. If $H=A\otimes1+1\otimes B$ is gapped at $E_0$ with gap $\Delta$ and
     $\ker(H-E_0)=\C\Omega$, then there are real numbers $a,b$ and unit vectors
     $u,v$ with $\Omega=u\otimes v$ and $E_0=a+b$, such that $A$ is gapped at $a$
@@ -231,26 +231,15 @@ one-dimensional ground space.
     of~\cite[Part~I]{TNLean2026OneDimensional}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:hamiltonians_gap_kronecker_sum, lem:hamiltonians_gap_operator_inequality,
-        thm:hamiltonians_gapped_unique, thm:hamiltonians_least_eigenvector,
+    \uses{thm:hamiltonians_gap_kronecker_sum, lem:hamiltonians_gap_reindex,
         thm:hamiltonians_product_vector_inner}
-    By Lemma~\ref{lem:hamiltonians_gap_operator_inequality},
-    $H\Omega=E_0\Omega$ and
-    $G=H-E_0-\Delta(1-\lvert\Omega\rangle\langle\Omega\rvert)\ge0$. Let $a,b$
-    be the least eigenvalues of $A,B$ with unit eigenvectors $u,v$. Then
-    $H\ge a+b$, so $E_0=\langle\Omega,H\Omega\rangle\ge a+b$, and
-    $H(u\otimes v)=(a+b)\,u\otimes v$. With $z=\langle\Omega,u\otimes v\rangle$,
-    \begin{align}
-        0\le\langle u\otimes v,G\,u\otimes v\rangle=a+b-E_0-\Delta(1-\lvert z\rvert^2),
-    \end{align}
-    so $\lvert z\rvert=1$ and $E_0=a+b$. Then
-    $\lVert\Omega-\bar z\,u\otimes v\rVert^2=1-\lvert z\rvert^2=0$, and
-    replacing $u$ by $\bar zu$ gives $\Omega=u\otimes v$. For the isometry
-    $W\xi=\xi\otimes v$, $W^*HW=A+b$ and
-    $W^*\lvert\Omega\rangle\langle\Omega\rvert W=\lvert u\rangle\langle u\rvert$,
-    so $W^*GW\ge0$ reads $A-a\ge\Delta(1-\lvert u\rangle\langle u\rvert)$; the
-    same argument applies to $B$. Theorem~\ref{thm:hamiltonians_gapped_unique}
-    turns these inequalities into the gaps and the ground lines.
+    The eigenvalues of $H$ are the sums of an eigenvalue of $A$ and one of $B$, so
+    $E_0=a+b$ with $Au=au$ and $Bv=bv$ for unit vectors $u,v$. Then
+    $H(u\otimes v)=E_0\,u\otimes v$, so $u\otimes v=c\,\Omega$ with $\lvert c\rvert=1$,
+    and replacing $u$ by $c^{-1}u$ gives $\Omega=u\otimes v$. If $A\xi=\mu\xi$ with
+    $\xi\ne0$, then $H(\xi\otimes v)=(\mu+b)\,\xi\otimes v$, so $\mu+b=E_0$ or
+    $\mu+b\ge E_0+\Delta$; that is, $\mu=a$ or $\mu\ge a+\Delta$. If $\mu=a$, then
+    $\xi\otimes v\in\C\,u\otimes v$, so $\xi\in\C u$. The same argument applies to $B$.
 \end{proof}
 
 \begin{theorem}[A gapped unique ground vector of a sum of single-site terms]
@@ -259,7 +248,7 @@ one-dimensional ground space.
     \leanok
     \uses{def:hamiltonians_gap, def:sites_place}
     Let $V$ be a nonempty finite set of sites and, for each $v\in V$, let $H_v$
-    be a Hermitian matrix on $\C^{X_{\{v\}}}$. Let $\Delta>0$ and let $\Omega$ be
+    be a Hermitian matrix on $\C^{X_{\{v\}}}$. Let $\Delta$ be real and let $\Omega$ be
     a unit vector. If $H=\sum_vH_v\otimes1$ is gapped at $E_0$ with gap $\Delta$
     and $\ker(H-E_0)=\C\Omega$, then there are real numbers $a_v$ and unit
     vectors $\omega_v$ with
