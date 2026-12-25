@@ -149,6 +149,7 @@ public import QICLean.Algebra.Module.FinSpanOfFinrank
 public import QICLean.Algebra.Module.PencilKernel
 public import QICLean.Algebra.Module.ProductFunctional
 public import QICLean.Algebra.Module.QuadraticFormRadical
+public import QICLean.Algebra.Module.SchwingerDysonTelescoping
 public import QICLean.Algebra.Module.SectorBlocks
 public import QICLean.Algebra.Module.Subquotient
 public import QICLean.Algebra.Module.WeightVectors
