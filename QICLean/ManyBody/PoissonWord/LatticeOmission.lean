@@ -53,7 +53,7 @@ private theorem norm_toLp_prod_vector {n m : Type*} [Fintype n] [Fintype m]
     Fintype.sum_prod_type, Finset.sum_mul_sum]
   simp [mul_pow]
 
-variable {C μ c α : ℝ} {q : ℕ} [NeZero q] {Λ : Finset (ℤ × ℤ)} {κ : Type*} [Fintype κ]
+variable {C μ c α : ℝ} {q : ℕ} {Λ : Finset (ℤ × ℤ)} {κ : Type*} [Fintype κ]
   {a : κ → ↥Λ} {k : κ → Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ}
   {Aux : Type*} [Fintype Aux] [DecidableEq Aux] {S : Finset ↥Λ}
   {B : Matrix ((↥Λ → Fin q) × Aux) ((↥Λ → Fin q) × Aux) ℂ}
