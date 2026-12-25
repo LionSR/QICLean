@@ -91,8 +91,16 @@ all with three or four type A vertices), it splits into every weak ordering with
 linear programs for weak orderings (run of 2026-12-25, four workers, about 18 minutes). The rule for the sets of vertices a cube can
 produce was checked against all cubes for `n = 3, 4` in 75 random assignments: it never excludes a
 pattern that occurs. Caveats:
-these are floating-point feasibility results, not exact rational certificates, and none of this is
-in Lean.
+these are floating-point feasibility results, and none of this is in Lean.
+
+**Exact rational certificates.** The floating-point solutions were taken from the dual simplex with
+an `ℓ¹` objective, so that they are basic. They were then rounded to rationals with denominators up
+to `10⁶`, `10⁹` or `10¹²` and checked with exact integer arithmetic. 15294 of the 15330 cases (99.8%)
+have an exact certificate this way. The other 36 resist simple rounding. All of them have no
+unrestricted vertex, and their type A vertices form an affine plane or three vertices of one (for
+example the identity ordering with type A vertices `{4, 5, 6, 7}`, or ordering
+`0,1,2,4,7,3,5,6` with type A vertices `{0, 3, 5, 6}`). An exact re-solve on the active set with
+rational Gaussian elimination was too slow here, so these 36 cases remain floating-point only.
 
 ## Only numerical
 
