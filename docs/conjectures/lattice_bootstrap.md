@@ -242,8 +242,9 @@ volume.
   * The rate at finite level `K` as one statement for the lattice. The ingredient
     `SchwingerDyson.norm_truncatedWeight_derivation_le` is proved.
   * The boundedness hypothesis is abstract (a submultiplicative `ν` with `‖ω a‖ ≤ ν a`). For
-    the bootstrap, `ν` is the ℓ¹ norm of the coefficients in a basis of loop products, and
-    `|ω(loop)| ≤ 1` gives `‖ω a‖ ≤ ν a`. The bound is not uniform in the volume.
+    the bootstrap one takes `ν a` = the infimum of the ℓ¹ norms of the coefficients over the
+    ways of writing `a` as a combination of products of entries; this is submultiplicative,
+    and `|ω(product of entries)| ≤ 1` gives `‖ω a‖ ≤ ν a`. The bound is not uniform in the volume.
 * For infinite lattices, steps 4–5 of the first proof would need an Archimedean representation
   theorem and the uniqueness of left-invariant distributions. Neither is in Mathlib; this part
   stays on paper.
