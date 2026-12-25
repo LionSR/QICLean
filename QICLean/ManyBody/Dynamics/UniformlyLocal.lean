@@ -31,8 +31,8 @@ open scoped Matrix.Norms.L2Operator
 
 namespace ManyBody
 
-variable {V n B : Type*} [Fintype V] [DecidableEq V] [Fintype n] [DecidableEq n]
-  [SetLike B (Matrix n n ℂ)] {𝓡 : Finset V → B} {ι : Type*} [Fintype ι] {T : ι → Finset V}
+variable {V n : Type*} [Fintype V] [DecidableEq V] [Fintype n] [DecidableEq n]
+  {𝓡 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)} {ι : Type*} [Fintype ι] {T : ι → Finset V}
 
 /-- **The constants of a family of finite systems.** The supports are nonempty, of graph diameter
 at most `R` and of at most `vR` sites; the norms of the terms at one site sum to at most `b₀`; the

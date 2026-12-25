@@ -84,7 +84,8 @@ theorem exists_interaction_regionCharge_sub_localFluctuation {δ : ℝ} (hδ : 0
         ∀ D : Finset V, Γ₀ ⊆ D → (∀ i ∈ I, graphNeighborhood G (T i) l ⊆ D) →
           ∀ k, Ψ.term k ∈ supportedOperators X D := by
   obtain ⟨C₀, c, hC₀, hc, hloc⟩ :=
-    exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le.{uV, max uV uX, uk} le_rfl hδ R vR b₀ Kg kg
+    exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le.{uV, max uV uX, uk} le_rfl hδ
+      R vR b₀ Kg kg
   set W : ℝ := ∫ t, |spectralFlowKernel 1 δ t| with hW
   have hW0 : 0 ≤ W := MeasureTheory.integral_nonneg fun t ↦ abs_nonneg _
   have hhalf : ((1 : ℕ) : ℝ) / ((1 : ℕ) + 1) = 1 / 2 := by norm_num
