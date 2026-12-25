@@ -1819,6 +1819,7 @@ public import QICLean.ManyBody.Replica.Symbol.RegionPowerSymbol
 public import QICLean.ManyBody.Replica.Symbol.SkewSymbolBound
 public import QICLean.ManyBody.Sites.BinarySpinParity
 public import QICLean.ManyBody.Sites.Block
+public import QICLean.ManyBody.Sites.BlockState
 public import QICLean.ManyBody.Sites.CompressedSiteCoordinates
 public import QICLean.ManyBody.Sites.Config
 public import QICLean.ManyBody.Sites.ConfigurationMap

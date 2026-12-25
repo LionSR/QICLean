@@ -57,7 +57,7 @@ theorem PosSemidef.norm_trace_mul_conjTranspose_mul_le (hR : R.PosSemidef) (P Q 
 
 /-- Left multiplication by `Z` increases the weighted form by at most the factor `‖Z‖²`. -/
 theorem PosSemidef.re_trace_mul_conjTranspose_mul_self_mul_le [DecidableEq m]
-    (hR : R.PosSemidef) {l : Type*} [Fintype l] [DecidableEq l]
+    (hR : R.PosSemidef) {l : Type*} [Fintype l]
     (Z : Matrix l m ℂ) (P : Matrix m n ℂ) :
     (R * ((Z * P)ᴴ * (Z * P))).trace.re ≤ ‖Z‖ ^ 2 * (R * (Pᴴ * P)).trace.re := by
   have h1 : (((‖Z‖ ^ 2 : ℝ) : ℂ) • (1 : Matrix m m ℂ) - Zᴴ * Z).PosSemidef := by

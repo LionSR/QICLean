@@ -221,10 +221,12 @@ theorem norm_rowSlice_le_one {u : a × a → ℂ} {q : ℝ} (hu : star u ⬝ᵥ 
   rw [rowSlice_eq]
   exact l2_opNorm_mul_le_one _ _ (by rwa [l2_opNorm_conjTranspose]) hM
 
+omit [DecidableEq a] in
 /-- Multiplying a part of `M (s ⊗ 1)` by `t` gives the part of `M (s ⊗ t)`. -/
 theorem rowSlice_mul (u : a × a → ℂ) (M : Matrix (a × b) (a × b) ℂ) (s : Matrix a a ℂ)
     (t : Matrix b b ℂ) :
     rowSlice u (M * (s ⊗ₖ (1 : Matrix b b ℂ))) * t = rowSlice u (M * (s ⊗ₖ t)) := by
+  classical
   have h : M * (s ⊗ₖ t) = M * (s ⊗ₖ (1 : Matrix b b ℂ)) * ((1 : Matrix a a ℂ) ⊗ₖ t) := by
     rw [Matrix.mul_assoc, ← mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]
   rw [h]
