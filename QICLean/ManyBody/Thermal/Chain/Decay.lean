@@ -113,6 +113,21 @@ theorem exists_norm_gibbs_covariance_chain_le (β : ℝ) {J : ℝ} (hJ0 : 0 ≤ 
     rwa [mul_add, mul_one] at h1
   have hAn := norm_nonneg A
   have hBn := norm_nonneg B
+  have hrate : Real.exp (-((b' - a' : ℕ) / ξ)) ≤
+      Real.exp (2 / ξ) * Real.exp (-((b - a : ℕ) / (r' * ξ))) := by
+    have h2 : ((b - a : ℕ) : ℝ) ≤ r' * ((b' - a' : ℕ) + 2) := by
+      have h3 : b - a ≤ r' * (b' - a' + 2) := by
+        have h4 : r' * b' ≤ r' * (b' - a' + a') := Nat.mul_le_mul_left _ (by omega)
+        rw [mul_add] at h4 ⊢
+        omega
+      exact_mod_cast h3
+    have h5 : ((b - a : ℕ) : ℝ) / (r' * ξ) ≤ ((b' - a' : ℕ) + 2) / ξ := by
+      rw [← div_div]
+      gcongr
+      exact (div_le_iff₀' (by positivity)).2 h2
+    rw [← Real.exp_add, Real.exp_le_exp]
+    rw [add_div] at h5
+    linarith
   by_cases hab : a' ≤ b'
   · have hA' : A ∈ supportedOperators Y (betweenRegion pos 0 a') :=
       supportedOperators_mono (fun x hx ↦ by
@@ -129,40 +144,14 @@ theorem exists_norm_gibbs_covariance_chain_le (β : ℝ) {J : ℝ} (hJ0 : 0 ≤ 
     rw [gibbs_covariance_eq β hH, norm_div, norm_pow, Complex.norm_real,
       Real.norm_of_nonneg hZ.le, div_le_iff₀ (by positivity)]
     refine h1.trans ?_
-    have h2 : ((b - a : ℕ) : ℝ) ≤ r' * ((b' - a' : ℕ) + 2) := by
-      have h3 : b - a ≤ r' * (b' - a' + 2) := by
-        rw [mul_add, Nat.mul_sub]
-        omega
-      exact_mod_cast h3
-    have h4 : Real.exp (-((b' - a' : ℕ) / ξ)) ≤
-        Real.exp (2 / ξ) * Real.exp (-((b - a : ℕ) / (r' * ξ))) := by
-      rw [← Real.exp_add, Real.exp_le_exp]
-      have h5 : ((b - a : ℕ) : ℝ) / (r' * ξ) ≤ ((b' - a' : ℕ) + 2) / ξ := by
-        rw [div_le_div_iff₀ (by positivity) hξ]
-        calc _ ≤ r' * ((b' - a' : ℕ) + 2) * ξ := by gcongr
-          _ = _ := by ring
-      rw [add_div] at h5
-      linarith
     calc _ ≤ (c + 2) * ‖A‖ * ‖B‖ *
           (Real.exp (2 / ξ) * Real.exp (-((b - a : ℕ) / (r' * ξ)))) *
             (NormedSpace.exp (-(β • Ψ.hamiltonian))).trace.re ^ 2 := by
           gcongr
           linarith
       _ = _ := by ring
-  · have h2 : ((b - a : ℕ) : ℝ) ≤ r' * 2 := by
-      have h4 : r' * (b' + 1) ≤ r' * a' := Nat.mul_le_mul_left _ (by omega)
-      have h3 : b - a ≤ r' * 2 := by
-        rw [mul_add, mul_one] at h4
-        omega
-      exact_mod_cast h3
-    have h3 : 1 ≤ Real.exp (2 / ξ) * Real.exp (-((b - a : ℕ) / (r' * ξ))) := by
-      rw [← Real.exp_add]
-      refine Real.one_le_exp ?_
-      have h5 : ((b - a : ℕ) : ℝ) / (r' * ξ) ≤ 2 / ξ := by
-        rw [div_le_div_iff₀ (by positivity) hξ]
-        calc _ ≤ r' * 2 * ξ := by gcongr
-          _ = _ := by ring
-      linarith
+  · have h3 : 1 ≤ Real.exp (2 / ξ) * Real.exp (-((b - a : ℕ) / (r' * ξ))) := by
+      simpa [Nat.sub_eq_zero_of_le (le_of_not_ge hab)] using hrate
     have hρ := gibbsState_posSemidef β hH
     have hb (M : Matrix (Config Y) (Config Y) ℂ) :
         ‖(gibbsState β Ψ.hamiltonian * M).trace‖ ≤ ‖M‖ := by

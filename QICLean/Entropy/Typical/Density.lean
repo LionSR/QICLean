@@ -57,6 +57,11 @@ OpenAI area-law manuscript, `comparator:typical-set`. -/
 def IsHermitian.spectralRestrictionMass (hρ : ρ.IsHermitian) (E : Finset n) : ℝ :=
   ∑ i ∈ E, hρ.eigenvalues i
 
+/-- A spectral restriction of positive mass retains some eigenvalue. -/
+theorem IsHermitian.nonempty_of_spectralRestrictionMass_pos {hρ : ρ.IsHermitian} {E : Finset n}
+    (h : 0 < hρ.spectralRestrictionMass E) : E.Nonempty :=
+  Finset.ne_empty_iff_nonempty.mp fun he ↦ by simp [he, IsHermitian.spectralRestrictionMass] at h
+
 /-- The selected normalized spectrum, extended by zero on the other eigenspaces.
 OpenAI area-law manuscript, `comparator:typical-set`. -/
 def IsHermitian.normalizedSpectralRestriction (hρ : ρ.IsHermitian) (E : Finset n) :

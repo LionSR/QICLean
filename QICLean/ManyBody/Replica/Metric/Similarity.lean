@@ -559,9 +559,6 @@ theorem exists_norm_markedSimilarity_mulVec_le {t : ℝ} (ht0 : 0 < t) (ht1 : t 
   have hRherm : ∀ Q, (markedRatio (fun v => Fin (n v)) t m Q).IsHermitian := fun Q => by
     rw [markedRatio_eq_hom _ ht0.le]
     exact (isOrthogonalResolution_branch m Q).isHermitian_hom (isHermitian_branch _ m Q) _
-  have hRiherm : ∀ Q, ((markedRatio (fun v => Fin (n v)) t m Q)⁻¹).IsHermitian := fun Q => by
-    rw [markedRatio_inv_eq_hom _ ht0.le]
-    exact (isOrthogonalResolution_branch m Q).isHermitian_hom (isHermitian_branch _ m Q) _
   have hCR0 : 0 ≤ CR := (norm_nonneg _).trans (hCR m P)
   have hstep : ∀ (Q : Finset V) (c : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
       (x : Config (m + 1) (fun v => Fin (n v)) → ℂ),
@@ -593,7 +590,7 @@ theorem exists_norm_markedSimilarity_mulVec_le {t : ℝ} (ht0 : 0 < t) (ht1 : t 
     set RY := markedRatio (fun v => Fin (n v)) t m Y
     have hadj : (RY⁻¹ * siteOp (Fin.last m) (b i) * RY)ᴴ =
         RY * siteOp (Fin.last m) (b i)ᴴ * RY⁻¹ := by
-      rw [conjTranspose_mul, conjTranspose_mul, (hRherm Y).eq, (hRiherm Y).eq,
+      rw [conjTranspose_mul, conjTranspose_mul, (hRherm Y).eq, (hRherm Y).inv.eq,
         conjTranspose_siteOp, mul_assoc]
     rw [← mulVec_mulVec, dotProduct_mulVec, ← conjTranspose_conjTranspose
       (RY⁻¹ * siteOp (Fin.last m) (b i) * RY), ← star_mulVec, hadj]

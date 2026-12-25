@@ -117,12 +117,9 @@ theorem eventually_exists_suppliedSchmidtBell_physicalWitness {S : Type*}
   have hw := eventually_exists_commonLabelCutoff_compressedTypical_bell_vector
     β Ω X E hΩ hz regions hnested hdisjoint ell hmass
   have hb := Matrix.norm_selectedBellVector ΩX E hz
-  obtain ⟨x, _⟩ := Function.ne_iff.mp
-    (fun h : Ω.ofLp = 0 ↦ (norm_ne_zero_iff.mp (hΩ.trans_ne one_ne_zero))
-      ((WithLp.ofLp_eq_zero 2).mp h))
-  have hE : 0 < E.card := Finset.card_pos.mpr
-    (Finset.ne_empty_iff_nonempty.mp fun he ↦ by
-      simp [he, IsHermitian.spectralRestrictionMass] at hz)
+  obtain ⟨x⟩ := ManyBody.nonempty_config_of_norm_eq_one hΩ
+  have hE : 0 < E.card :=
+    Finset.card_pos.mpr (IsHermitian.nonempty_of_spectralRestrictionMass_pos hz)
   refine ⟨(fun
     | none => ⟨⟨0, hE⟩⟩
     | some none => (Finset.card_pos.mp hE).coe_sort
