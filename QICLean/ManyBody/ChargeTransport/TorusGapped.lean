@@ -11,8 +11,7 @@ public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
 import QICLean.Analysis.Exponential.AlmostInvariantProjection
-import QICLean.Analysis.Exponential.ProjectionCompression
-import QICLean.ManyBody.ChargeTransport.PatchIndex
+import QICLean.ManyBody.ChargeTransport.CircleIndex
 import QICLean.ManyBody.Dynamics.RapidDecay
 import QICLean.ManyBody.Hamiltonian.GroundPatch
 
@@ -176,46 +175,12 @@ theorem exists_hasRapidDecay_trace_transportedCharge_torus_of_hasChargeRange (d 
       IsChargeTransport (torusGraph d L) (totalCharge q (halfTorus j)) (torusStrip j 0 (L / 8))
         (torusStrip j ((L / 2 : ℕ) : ZMod L) (L / 8)) f L C P U Tm Tp →
       ∃ k : ℤ, ‖(P * Tm).trace - k‖ ≤ g L := by
-  obtain ⟨F, hF, hFanti, -, -, hfF, -⟩ := hf.exists_antitone_majorant
-  obtain ⟨g, hg, h⟩ := exists_hasRapidDecay_trace_transportedCharge_of_hasChargeRange hγ0 hγ hp1 R
-    vR b₀ (2 ^ d) m d Rq hF (4 ^ d + |C|) d
-  set R' := R + 2 * Rq with hR'
-  refine ⟨fun L ↦ (if L < 16 * (R' + 1) then 1 else 0) + |g (L / 4)|,
-    (hasRapidDecay_ite _).add (hg.div_two_pow 2).abs, ?_⟩
-  intro L _ j X _ _ ι _ T Φ q P U Tm Tp hΦ hHerm hq hqR hm hcons hP hp hU
-  beta_reduce
-  rcases Nat.lt_or_ge L (16 * (R' + 1)) with hL | hL
-  · obtain ⟨k, hk⟩ := exists_int_norm_trace_mul_sub_le_one hP.isStarProjection hU.isHermitian_minus
-    refine ⟨k, hk.trans ?_⟩
-    rw [ite_eq_left hL]
-    linarith [abs_nonneg (g (L / 4))]
-  rw [ite_eq_right (by omega), zero_add]
-  have hwide (a : ZMod L) : torusStrip j a (2 * R') ⊆ torusStrip j a (L / 8) :=
-    torusStrip_subset (by rw [sub_self, ZMod.valMinAbs_zero, Int.natAbs_zero]; omega)
-  have hcard : (Fintype.card (Fin d → ZMod L) : ℝ) ≤ (4 ^ d + |C|) * (1 + (L / 4 : ℕ)) ^ d := by
-    have h1 : (L : ℝ) + 1 ≤ 4 * (1 + (L / 4 : ℕ)) := by
-      exact_mod_cast (show L + 1 ≤ 4 * (1 + L / 4) by omega)
-    calc _ ≤ (4 * (1 + ((L / 4 : ℕ) : ℝ))) ^ d :=
-          (card_finset_torus_le Finset.univ).trans (by gcongr)
-      _ = 4 ^ d * (1 + ((L / 4 : ℕ) : ℝ)) ^ d := mul_pow _ _ _
-      _ ≤ _ := by gcongr; exact le_add_of_nonneg_right (abs_nonneg C)
-  obtain ⟨k, hk⟩ := h (Γ := halfTorus j) (Bm := torusStrip j 0 (L / 8))
-    (Bp := torusStrip j ((L / 2 : ℕ) : ZMod L) (L / 8)) (ℓ := L / 4) hΦ hHerm hq hqR hm hcons hP hp
-    hcard (fun i ↦ by
-      rcases subset_halfTorus_or_subset_torusStrip j
-        (edist_le_of_mem_graphNeighborhood (r := Rq) (hΦ.edist_le i)) with h | h | h | h
-      · exact .inl h
-      · exact .inr (.inl (h.mono_left subset_graphNeighborhood))
-      · exact .inr (.inr (.inl ((subset_graphNeighborhood.trans h).trans (hwide _))))
-      · exact .inr (.inr (.inr ((subset_graphNeighborhood.trans h).trans (hwide _)))))
-    (fun x hx y hy ↦ le_trans (by
-      have := le_natAbs_valMinAbs_sub_of_mem_torusStrip hx hy
-      exact_mod_cast (show L / 4 ≤ _ by omega)) (natAbs_valMinAbs_sub_le_torusGraph_edist j x y))
-    (hU.mono subset_graphNeighborhood subset_graphNeighborhood
-      (fun n ↦ (le_abs_self _).trans (hfF n))
-      ((le_abs_self _).trans ((hfF L).trans (hFanti (Nat.div_le_self L 4))))
-      ((le_abs_self C).trans (le_add_of_nonneg_left (by positivity))))
-  exact ⟨k, hk.trans (le_abs_self _)⟩
+  obtain ⟨g, hg, h⟩ := exists_hasRapidDecay_trace_transportedCharge_circle hγ0 hγ hp1 R vR b₀
+    (2 ^ d) m d Rq hf 1 C d
+  refine ⟨g, hg, fun L _ j X _ _ ι _ T Φ q P U Tm Tp hΦ hHerm hq hqR hm hcons hP hp hU ↦ ?_⟩
+  exact h L (natAbs_valMinAbs_sub_le_torusGraph_edist j)
+    ((card_finset_torus_le Finset.univ).trans_eq (by rw [one_mul, add_comm])) hΦ hHerm hq hqR hm
+    hcons hP hp (by rwa [circleHalf_eq_halfTorus])
 
 /-- **The rational index on the torus.** Fix the dimension of the torus, a gap `γ`, a width `w` with
 `γ > 2 w`, a rank `p ≥ 1`, the constants of a uniformly local interaction, a bound `m` on the
