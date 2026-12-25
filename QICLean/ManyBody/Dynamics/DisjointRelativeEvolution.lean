@@ -157,7 +157,6 @@ theorem disjointProjectedPropagator_spec {m : ℕ}
       rw [mul_sub, ← mul_assoc, SpectralFilter.hermitianUnitaryPath_mul_neg, one_mul]
     _ ≤ _ := hcompare
 
-
 section SupportedGaussianIntegral
 
 open MeasureTheory ProbabilityTheory
@@ -233,7 +232,7 @@ theorem exists_supported_gaussian_integral_of_projection_bounds
     refine (add_le_add (hobs t ht)
       (norm_mul_le_of_le
         (show ‖heisenbergEvolution H' t W‖ ≤ ‖W‖ from
-          (SpectralFilter.norm_hermitianUnitaryPath_conj hH' W t).le)
+          (SpectralFilter.norm_hermitianUnitaryPath_conj hH' hH' W t).le)
         ((norm_sub_rev (U t)
           (Matrix.hermitianUnitaryPath H' t * Matrix.hermitianUnitaryPath H (-t))).trans_le
             (hrelative t ht)))).trans ?_

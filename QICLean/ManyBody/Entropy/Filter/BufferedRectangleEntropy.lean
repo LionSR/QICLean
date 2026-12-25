@@ -14,6 +14,7 @@ import QICLean.Analysis.Real.HarmonicWeights
 import QICLean.Entropy.Surprisal.TailRadiusWeights
 import Mathlib.Analysis.Complex.ExponentialBounds
 import QICLean.ManyBody.Sites.Lattice.SupportCounting
+import QICLean.Analysis.Real.WeightedCesaroMean
 
 /-!
 # Conditional entropy in a buffered rectangle
@@ -59,14 +60,6 @@ open scoped Matrix.Norms.L2Operator
 
 namespace ManyBody
 
-/-- Shifting the index of a finite sum from `0, …, m-1` to `1, …, m`. -/
-theorem sum_range_succ_eq_sum_Icc {M : Type*} [AddCommMonoid M] (f : ℕ → M) (m : ℕ) :
-    ∑ j ∈ Finset.range m, f (j + 1) = ∑ j ∈ Finset.Icc 1 m, f j := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Finset.sum_range_succ, ih, Finset.sum_Icc_succ_top (by omega)]
-
 /-- The dimension `q^{|X|}` of an admissible support is at most `q^{v_R}`,
 `v_R = 1 + 2 R (R + 1)`. -/
 theorem supportDim_le {Λ : Finset (ℤ × ℤ)} {q R : ℕ} (hq : 1 ≤ q) (X : AdmissibleSupport Λ R) :
@@ -75,12 +68,6 @@ theorem supportDim_le {Λ : Finset (ℤ × ℤ)} {q R : ℕ} (hq : 1 ≤ q) (X :
   exact Nat.pow_le_pow_right hq (card_support_le_diamond (G := planeDomainGraph Λ) Subtype.val
     Subtype.val_injective (fun _ _ ↦ latticeL1Distance_le_one_of_planeDomainGraph_adj) X.val R
       X.property.2)
-
-/-- Every admissible support has positive Hilbert-space dimension when the local
-dimension is positive. -/
-theorem one_le_supportDim {Λ : Finset (ℤ × ℤ)} {q R : ℕ} (hq : 1 ≤ q)
-    (X : AdmissibleSupport Λ R) : 1 ≤ Entropy.supportDim (fun _ : ↥Λ ↦ q) X.val :=
-  one_le_supportDim_const hq X.val
 
 /-- The cut parameter of Lemma 3.1 grows at most linearly with the number of crossing
 supports: `ℬ ≤ 1 + |𝒞| log² (e q^{v_R})`. -/
@@ -93,7 +80,7 @@ theorem cutLogBudget_le_card {Λ : Finset (ℤ × ℤ)} {q R : ℕ} (hq : 1 ≤ 
         ≤ Real.log (Real.exp 1 * (q : ℝ) ^ (1 + 2 * R * (R + 1))) ^ 2 := by
     intro X _
     have h1 : (1 : ℝ) ≤ Entropy.supportDim (fun _ : ↥Λ ↦ q) X.val := by
-      exact_mod_cast one_le_supportDim hq X
+      exact_mod_cast one_le_supportDim_const hq X.val
     have h2 : (Entropy.supportDim (fun _ : ↥Λ ↦ q) X.val : ℝ) ≤
         (q : ℝ) ^ (1 + 2 * R * (R + 1)) := by
       exact_mod_cast supportDim_le hq X
@@ -161,7 +148,7 @@ private theorem le_sum_inv_contour {R Cpad r : ℕ} {Zmin : ℝ} (hr : 1 ≤ r) 
       rw [Nat.cast_mul, Nat.cast_sub (by omega), Nat.cast_one] at h3
       linarith)
   have hsum : ∑ j ∈ Finset.Icc 1 m, 1 / (2 * (r : ℝ) + j * D) = Z := by
-    rw [← sum_range_succ_eq_sum_Icc (fun j : ℕ ↦ 1 / (2 * (r : ℝ) + j * D))]
+    rw [WeightedCesaro.sum_Icc_one_eq_sum_range (fun j : ℕ ↦ 1 / (2 * (r : ℝ) + j * D))]
     simp only [hZdef]; push_cast; rfl
   rw [hsum] at hlow
   refine le_trans ?_ hlow

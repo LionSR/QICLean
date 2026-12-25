@@ -19,6 +19,7 @@ import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
 import QICLean.Entropy.Surprisal.MarginalTails
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # Stationarity of the ordered patch objective
@@ -77,21 +78,6 @@ open Filter Topology
 namespace Matrix
 
 variable {k : Type*} [Fintype k] [DecidableEq k]
-
-/-- Real powers of a unitarily diagonalized matrix with nonnegative eigenvalues act on the
-eigenvalues. -/
-theorem rpow_unitary_mul_diagonal_mul {U : Matrix k k ℂ} (hU : Uᴴ * U = 1) (hU' : U * Uᴴ = 1)
-    {d : k → ℝ} (hd : ∀ i, 0 ≤ d i) (r : ℝ) :
-    (U * diagonal (fun i ↦ (d i : ℂ)) * Uᴴ) ^ r =
-      U * diagonal (fun i ↦ ((d i ^ r : ℝ) : ℂ)) * Uᴴ := by
-  have hUu : U ∈ unitary (Matrix k k ℂ) := Unitary.mem_iff.mpr
-    ⟨by simpa [star_eq_conjTranspose] using hU, by simpa [star_eq_conjTranspose] using hU'⟩
-  have hD : (diagonal (fun i ↦ (d i : ℂ))).PosSemidef :=
-    posSemidef_diagonal_iff.mpr fun i ↦ Complex.zero_le_real.mpr (hd i)
-  have h := rpow_conj_unitary hD r ⟨U, hUu⟩
-  simp only [star_eq_conjTranspose] at h
-  rw [h, CFC.rpow_eq_cfc_real hD.nonneg,
-    cfc_diagonal d (fun t : ℝ ↦ t ^ r) ((Set.finite_range d).continuousOn _)]
 
 /-- **Derivative of a shifted power along a commuting direction.** For a positive semidefinite
 `x`, a Hermitian `h` commuting with `x`, and `b > 0`,

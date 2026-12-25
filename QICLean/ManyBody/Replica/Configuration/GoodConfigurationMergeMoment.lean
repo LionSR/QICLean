@@ -17,6 +17,7 @@ import QICLean.Representation.Permutation.MergeExponential
 import QICLean.Representation.Replica.PermutationCovariance
 import QICLean.Analysis.Exponential.KroneckerExponential
 import QICLean.Spectral.Filter.Gaussian.Reindex
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Merge moments in the actual five-factor good density
@@ -137,14 +138,6 @@ private theorem trace_groundRegional {Q T : Type*} [Fintype Q] [Fintype T]
     inner_self_eq_norm_sq_to_K, hΩ]
   norm_num
 
-private theorem trace_vecMulVec_re_norm_sq {X : Type*} [Fintype X] (w : X → ℂ) :
-    (vecMulVec w (star w)).trace.re = ‖WithLp.toLp 2 w‖ ^ 2 := by
-  rw [trace_vecMulVec,
-    ← EuclideanSpace.inner_eq_star_dotProduct (WithLp.toLp 2 w) (WithLp.toLp 2 w),
-    inner_self_eq_norm_sq_to_K]
-  change ((‖WithLp.toLp 2 w‖ : ℂ) ^ 2).re = ‖WithLp.toLp 2 w‖ ^ 2
-  rw [← Complex.ofReal_pow, Complex.ofReal_re]
-
 /-
 Original formalization, no upstream Lean proof text reused.
 Manuscript: September 24, 2026, comparator:merge-moments, lines 520–549.
@@ -205,7 +198,8 @@ theorem replicaGoodRegionalAuxiliaryMarginal_exp_mergeDeficit_le
     rw [replicaGoodRegionalAuxiliaryMarginal_eq Ω hΩ, trace_kronecker,
       trace_piKronecker, trace_groundRegional Ω hΩ, Finset.prod_const_one, one_mul,
       trace_actualGoodAuxiliary]
-  rw [hmass, trace_vecMulVec_re_norm_sq] at h
+  rw [hmass, trace_vecMulVec_self_star (WithLp.toLp 2 _), ← Complex.ofReal_pow,
+    Complex.ofReal_re] at h
   exact h
 end Matrix
 

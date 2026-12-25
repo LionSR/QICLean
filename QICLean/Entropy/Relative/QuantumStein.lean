@@ -349,8 +349,8 @@ theorem exists_quantumSteinError_le_exp {ρ σ : Matrix m m ℂ}
       (lt_mem_nhds (by linarith : D - η < D)))).exists
   have hb_rpos : (0 : ℝ) < (block : ℝ) := Nat.cast_pos.mpr hb_pos
   rw [lt_inv_mul_iff₀ hb_rpos] at hb_lt
-  have hρm := piKronecker_posSemidef (fun _ : Fin block ↦ ρ) (fun _ ↦ hρ)
-  have hσm := piKronecker_posSemidef (fun _ : Fin block ↦ σ) (fun _ ↦ hσ)
+  have hρm := PosSemidef.piKronecker fun _ : Fin block ↦ hρ
+  have hσm := PosSemidef.piKronecker fun _ : Fin block ↦ hσ
   have hρm1 : (piKronecker fun _ : Fin block ↦ ρ).trace = 1 := by simp [trace_piKronecker, hρ1]
   obtain ⟨K₀, hK₀⟩ := exists_effect_of_lt_quantumRelativeEntropy_spectralPinch hρm hρm1 hσm
     (ker_piKronecker_le hρ hσ hsupp block) hb_lt hε.1
@@ -495,7 +495,7 @@ theorem exists_quantumSteinError_eq_zero_of_not_ker_le {ρ σ : Matrix m m ℂ}
   refine ⟨N₀, fun n hn ↦ ?_⟩
   let Qn : Matrix (Fin n → m) (Fin n → m) ℂ := piKronecker fun _ : Fin n ↦ Q
   let Pn : Matrix (Fin n → m) (Fin n → m) ℂ := 1 - Qn
-  have hQn : Qn.PosSemidef := piKronecker_posSemidef (fun _ : Fin n ↦ Q) (fun _ ↦ hQ)
+  have hQn : Qn.PosSemidef := PosSemidef.piKronecker fun _ : Fin n ↦ hQ
   have h1Pn_psd : (1 - Pn).PosSemidef := by simpa [Pn] using hQn
   have hPn_psd : Pn.PosSemidef := by
     have hPn_eq : Pn = Pnᴴ * Pn := by

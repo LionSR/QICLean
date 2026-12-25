@@ -10,6 +10,8 @@ public import QICLean.Algebra.Kronecker.MaximallyEntangled
 public import QICLean.Algebra.Kronecker.PartialTranspose
 import QICLean.Algebra.Combinatorics.FinSum
 import QICLean.Channel.Positive.PositiveSkolemNoether
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Indecomposability of the Breuer-Hall map
@@ -170,14 +172,6 @@ theorem partialTransposeLeft_swapMatrix (d : ℕ) :
   by_cases h1 : p.1 = p.2 <;> by_cases h2 : q.1 = q.2 <;>
     simp [h1, h2, eq_comm]
 
-/-- A general conjugation identity: conjugating a rank-one outer product `v vᴴ` by `M`
-recovers the rank-one outer product of `M *ᵥ v`. -/
-theorem vecMulVec_mulVec_conjTranspose {m n : Type*} [Fintype n]
-    (M : Matrix m n ℂ) (v : n → ℂ) :
-    M * Matrix.vecMulVec v (star v) * Mᴴ =
-      Matrix.vecMulVec (M *ᵥ v) (star (M *ᵥ v)) := by
-  rw [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, Matrix.vecMul_conjTranspose, star_star]
-
 /-- `(Uᵀ ⊗ 1)` applied to the identity-twisted vector `twistedOmegaVec 1` reads off the
 transpose entry `U(k, i)`. -/
 theorem transpose_kronecker_one_mulVec_twistedOmegaVec_one (U : Matrix (Fin d) (Fin d) ℂ) :
@@ -248,7 +242,7 @@ theorem partialTransposeLeft_breuerHallSymmetricWitness {U : Matrix (Fin d) (Fin
   have hB : (Uᵀ ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ)) *
         twistedOmegaProj (1 : Matrix (Fin d) (Fin d) ℂ) * (Uᴴ ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ))
       = -twistedOmegaProj U := by
-    rw [twistedOmegaProj, hMconj', mul_neg, vecMulVec_mulVec_conjTranspose,
+    rw [twistedOmegaProj, hMconj', mul_neg, mul_vecMulVec_mul_conjTranspose,
       transpose_kronecker_one_mulVec_twistedOmegaVec_one_of_antisymmetric hUanti]
     congr 1
     ext p q
@@ -312,15 +306,6 @@ theorem trace_mul_twistedOmegaProj (A : Matrix (Fin d × Fin d) (Fin d × Fin d)
     (A * twistedOmegaProj U).trace = star (twistedOmegaVec U) ⬝ᵥ (A *ᵥ twistedOmegaVec U) := by
   rw [twistedOmegaProj, Matrix.mul_vecMulVec, Matrix.trace_vecMulVec, dotProduct_comm]
 
-/-- Unitarity contracts two columns of `U` to a Kronecker delta. -/
-private theorem unitarity_column_contraction
-    {U : Matrix (Fin d) (Fin d) ℂ} (hUunit : Uᴴ * U = 1) :
-    ∀ i2 j2 : Fin d,
-      ∑ i1 : Fin d, star (U i1 i2) * U i1 j2 = if i2 = j2 then (1 : ℂ) else 0 := by
-  intro i2 j2
-  have heq : (Uᴴ * U) i2 j2 = ∑ i1 : Fin d, star (U i1 i2) * U i1 j2 := rfl
-  rw [← heq, hUunit, Matrix.one_apply]
-
 /-- The quadratic form of `U * Mᵀ * Uᴴ` at two columns of a unitary `U` reads off
 the corresponding transposed entry of `M`. -/
 private theorem unitarity_sandwich_contraction
@@ -340,7 +325,7 @@ private theorem unitarity_sandwich_contraction
     funext k
     change ∑ l : Fin d, Uᴴ k l * U l j2 = _
     simp_rw [Matrix.conjTranspose_apply]
-    exact unitarity_column_contraction hUunit k j2
+    exact sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one U hUunit k j2
   have hstep2 : Mᵀ *ᵥ (fun k => if k = j2 then (1 : ℂ) else 0) = fun a => M j2 a := by
     funext a
     change ∑ l : Fin d, Mᵀ a l * (if l = j2 then (1 : ℂ) else 0) = _
@@ -358,7 +343,7 @@ private theorem unitarity_sandwich_contraction
         (fun a => U i1 a) (fun a => M j2 a)).symm
   simp_rw [hstep3]
   rw [Finset.sum_comm]
-  simp_rw [← Finset.mul_sum, unitarity_column_contraction hUunit]
+  simp_rw [← Finset.mul_sum, sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one U hUunit]
   rw [Finset.sum_eq_single i2]
   · simp
   · intro a _ ha; simp [Ne.symm ha]
@@ -412,7 +397,7 @@ private theorem trace_breuerHall_trace_summand
           ((Matrix.bipartiteSlice ρ i2 j2).trace)
           (fun i1 => star (U i1 i2)) (fun i1 => U i1 j2)
     rw [h1]
-    simp_rw [unitarity_column_contraction hUunit]
+    simp_rw [sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one U hUunit]
     rw [Finset.sum_eq_single i2]
     · simp
     · intro j2 _ hj2; simp [Ne.symm hj2]

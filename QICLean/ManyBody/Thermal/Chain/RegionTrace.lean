@@ -11,6 +11,7 @@ import QICLean.Channel.KrausMap.ConditionNumberInterpolation
 import QICLean.Channel.Schmidt.MaximalOverlap
 import QICLean.Init.EmptyIndex
 import QICLean.ManyBody.Thermal.Clustering
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The normalized trace and the region expectation

@@ -90,19 +90,15 @@
 
 \begin{lemma}[Entries and the operator norm]
     \label{lem:perturbations_matrix_entries}
-    \lean{Matrix.l2_opNorm_le_sum_norm_entry, Matrix.l2_opNorm_entry_le,
-      Matrix.exists_norm_entry_le_mul_l2_opNorm}
+    \lean{Matrix.l2_opNorm_le_sum_norm_entry}
     \leanok
-    For a complex $m\times n$ matrix $X$ with entries $X_{ij}$ and matrix units
-    $E_{ij}$, the operator norm satisfies
-    $\lVert X\rVert\le\sum_{i,j}\lvert X_{ij}\rvert\,\lVert E_{ij}\rVert$.
-    Every entry satisfies $\lvert X_{ij}\rvert\le\lVert X\rVert$.
+    A complex $m\times n$ matrix $X$ with entries $X_{ij}$ satisfies
+    $\lVert X\rVert\le\sum_{i,j}\lvert X_{ij}\rvert$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Write $X=\sum_{i,j}X_{ij}E_{ij}$ and apply the triangle inequality. Each
-    entry is $\langle e_i, X e_j\rangle$, so its modulus is at most $\lVert X\rVert$ by the
-    Cauchy--Schwarz inequality.
+    Write $X=\sum_{i,j}X_{ij}E_{ij}$ with the matrix units $E_{ij}$, which have
+    norm one, and apply the triangle inequality.
 \end{proof}
 
 \begin{lemma}[A Sylvester equation with positive coefficients]

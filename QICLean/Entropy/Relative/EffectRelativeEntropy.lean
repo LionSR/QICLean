@@ -11,6 +11,7 @@ public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Analysis.Isometry.IsometricCompression
 import QICLean.Entropy.Relative.RelativeEntropyDataProcessing
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.Support.MarginalSupport
 
 /-!
 # Relative entropy bounded below by one effect operator

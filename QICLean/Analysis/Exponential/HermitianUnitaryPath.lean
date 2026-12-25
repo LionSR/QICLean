@@ -17,10 +17,11 @@ public import Mathlib.Topology.Instances.Matrix
 public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.Calculus.Deriv.Inverse
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Calculus.Deriv.Add
 
 /-!
 # Hermitian exponential paths
@@ -143,19 +144,6 @@ noncomputable def hermitianUnitaryRepresentation
     apply Subtype.ext
     exact hermitianUnitaryPath_add H s.toAdd t.toAdd
 
-/-- A differentiable curve with nonzero derivative and zero initial value
-is nonzero in a punctured neighborhood of its initial parameter. -/
-private theorem eventually_ne_zero_of_hasDerivAt
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {f : ℝ → E} {v : E} (hf : HasDerivAt f v 0) (hf0 : f 0 = 0) (hv : v ≠ 0) :
-    ∀ᶠ t in 𝓝[≠] (0 : ℝ), f t ≠ 0 := by
-  have hs : ∀ᶠ t in 𝓝[≠] (0 : ℝ), slope f 0 t ≠ 0 :=
-    hf.tendsto_slope (isClosed_singleton.isOpen_compl.mem_nhds hv)
-  filter_upwards [hs] with t ht
-  intro hft
-  apply ht
-  simp [slope, hf0, hft]
-
 /-- A nonscalar matrix exponential remains nonscalar for sufficiently small
 nonzero real parameters. Hermiticity is not needed for this analytic fact. -/
 theorem eventually_hermitianUnitaryPath_nonscalar
@@ -180,7 +168,7 @@ theorem eventually_hermitianUnitaryPath_nonscalar
       (exp ((0 : ℝ) • (Complex.I • K)) * (Complex.I • K)) * B ≠ 0 := by
     simpa only [zero_smul, exp_zero, one_mul, Matrix.mul_smul, smul_mul_assoc,
       ← smul_sub] using smul_ne_zero Complex.I_ne_zero hdiff
-  have hevent := eventually_ne_zero_of_hasDerivAt hderiv (by simp) hderiv_ne
+  have hevent := hderiv.eventually_ne (c := 0) hderiv_ne
   filter_upwards [hevent] with t ht
   intro c hc
   apply ht

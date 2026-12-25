@@ -149,7 +149,7 @@ theorem medStripFun_zero [∀ v, Nonempty (X v)] {A B C : Finset V} (hpart : IsT
   rw [zero_sub, sub_zero, posDefPow_zero, posDefPow_one hω_AB, posDefPow_one hω_BC, Matrix.mul_one,
     place_B_eq_place_AB hpart.disjoint_AB, ← place_mul, trace_place_AB_mul_place_BC hpart,
     ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.disjoint_AB).symm,
-    submatrix_liftRight, partialTraceLeft_one_kronecker_mul, ← hcons_eq,
+    submatrix_liftRight, Matrix.partialTraceLeft_one_kronecker_mul, ← hcons_eq,
     posDefPow_neg_one_mul hω_B, Matrix.one_mul, Matrix.trace_partialTraceLeft,
     Matrix.trace_submatrix_equiv, hcons.1.2]
 
@@ -190,7 +190,7 @@ private theorem medStripFun_deriv_terms [∀ v, Nonempty (X v)] {A B C : Finset 
       place (B ∪ C) ω_BC).trace = -(vonNeumannEntropy ω_B hω_B.isHermitian : ℂ) := by
     rw [place_B_eq_place_AB hpart.disjoint_AB, ← place_mul, trace_place_AB_mul_place_BC hpart,
       ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.disjoint_AB).symm,
-      submatrix_liftRight, partialTraceLeft_one_kronecker_mul, ← hcons_eq,
+      submatrix_liftRight, Matrix.partialTraceLeft_one_kronecker_mul, ← hcons_eq,
       Matrix.mul_assoc (CFC.log ω_B), posDefPow_neg_one_mul hω_B, Matrix.mul_one,
       Matrix.trace_mul_comm, trace_mul_cfc_log_eq_neg_vonNeumannEntropy hω_B.isHermitian]
   have hT2 : (place B (posDefPow ω_B (-1)) * place (A ∪ B) (-(CFC.log ω_AB * ω_AB)) *
@@ -207,7 +207,7 @@ private theorem medStripFun_deriv_terms [∀ v, Nonempty (X v)] {A B C : Finset 
       (vonNeumannEntropy ω_BC hω_BC.isHermitian : ℂ) := by
     rw [place_B_eq_place_AB hpart.disjoint_AB, ← place_mul, trace_place_AB_mul_place_BC hpart,
       ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.disjoint_AB).symm,
-      submatrix_liftRight, partialTraceLeft_one_kronecker_mul, posDefPow_neg_one_mul hω_B,
+      submatrix_liftRight, Matrix.partialTraceLeft_one_kronecker_mul, posDefPow_neg_one_mul hω_B,
       Matrix.one_mul, Matrix.trace_partialTraceRight, Matrix.trace_submatrix_equiv,
       Matrix.trace_neg, Matrix.trace_mul_comm,
       trace_mul_cfc_log_eq_neg_vonNeumannEntropy hω_BC.isHermitian, neg_neg]
@@ -230,7 +230,7 @@ private theorem medStripFun_deriv_terms [∀ v, Nonempty (X v)] {A B C : Finset 
       ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul, Matrix.one_mul,
       mul_posDefPow_neg_one hω_B, Matrix.one_kronecker_one, Matrix.one_mul,
       Matrix.submatrix_mul_equiv, Matrix.trace_submatrix_equiv, trace_place_mul_place,
-      trace_mul_of_isHermitian_eq_ofReal hω_AB.isHermitian hKL_herm]
+      ← hω_AB.isHermitian.trace_mul_eq_ofReal_re hKL_herm]
   have hT3R : (place B (posDefPow ω_B (-1)) * place (A ∪ B) ω_AB * H_R *
       place (B ∪ C) ω_BC).trace =
       (((Fintype.card (ComplConfig X (B ∪ C)) : ℂ)⁻¹ *
@@ -238,10 +238,10 @@ private theorem medStripFun_deriv_terms [∀ v, Nonempty (X v)] {A B C : Finset 
     rw [hKR_eq, Matrix.mul_assoc _ (place (B ∪ C) K_R), ← place_mul,
       place_B_eq_place_AB hpart.disjoint_AB, ← place_mul, trace_place_AB_mul_place_BC hpart,
       ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.disjoint_AB).symm,
-      submatrix_liftRight, partialTraceLeft_one_kronecker_mul, posDefPow_neg_one_mul hω_B,
+      submatrix_liftRight, Matrix.partialTraceLeft_one_kronecker_mul, posDefPow_neg_one_mul hω_B,
       Matrix.one_mul, Matrix.trace_partialTraceRight, Matrix.trace_submatrix_equiv,
       Matrix.trace_mul_comm, trace_place_mul_place,
-      trace_mul_of_isHermitian_eq_ofReal hω_BC.isHermitian hKR_herm]
+      ← hω_BC.isHermitian.trace_mul_eq_ofReal_re hKR_herm]
   have hT3_one : (place B (posDefPow ω_B (-1)) * place (A ∪ B) ω_AB *
       place (B ∪ C) ω_BC).trace = 1 := by
     simpa [medStripFun, medStripLinear, posDefPow_zero, posDefPow_one hω_AB, posDefPow_one hω_BC]
@@ -377,8 +377,8 @@ theorem norm_medStripFun_half_add_im_le [∀ v, Nonempty (X v)] {A B C : Finset 
             rw [trace_place_AB_mul_place_BC hpart,
               ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.disjoint_AB).symm,
               ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.disjoint_BC).symm,
-              submatrix_liftRight, submatrix_liftLeft, partialTraceLeft_mul_one_kronecker,
-              partialTraceRight_mul_kronecker_one, ← hcons_eq]
+              submatrix_liftRight, submatrix_liftLeft, Matrix.partialTraceLeft_mul_one_kronecker,
+              Matrix.partialTraceRight_mul_kronecker_one, ← hcons_eq]
         _ = (posDefPow ω_B (star z + z)).trace := by
             nth_rw 1 [← posDefPow_one hω_B]
             nth_rw 3 [← posDefPow_one hω_B]
@@ -444,7 +444,7 @@ theorem norm_medStripLinear_im_mul_le [∀ v, Nonempty (X v)] {A B C : Finset V}
             Matrix.partialTraceRight (R' * posDefPow ω_BC' (1 - z))).trace := by
           rw [trace_place_AB_mul_place_BC hpart,
             ← Matrix.submatrix_mul_equiv _ _ _ (regionUnionEquiv (β := X) hpart.disjoint_AB).symm,
-            submatrix_liftRight, partialTraceLeft_one_kronecker_mul]
+            submatrix_liftRight, Matrix.partialTraceLeft_one_kronecker_mul]
           exact congrArg Matrix.trace (congrArg₂ (· * ·)
             (congrArg₂ (· * ·) rfl (congrArg Matrix.partialTraceLeft hsubL))
             (congrArg Matrix.partialTraceRight hsubR))
@@ -679,18 +679,6 @@ theorem regularizedState_isHermitian {n : Type*} [Fintype n] [DecidableEq n]
   (hω.smul (IsSelfAdjoint.all (1 - ε))).add
     (Matrix.isHermitian_one.smul (IsSelfAdjoint.all (ε / (Fintype.card n : ℝ))))
 
-private theorem eigenvalues_mem_Icc_of_posSemidef_trace_one {n : Type*} [Fintype n] [DecidableEq n]
-    {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) (i : n) :
-    hρ.isHermitian.eigenvalues i ∈ Set.Icc (0 : ℝ) 1 := by
-  refine ⟨hρ.eigenvalues_nonneg i, ?_⟩
-  have hsum : ∑ j : n, hρ.isHermitian.eigenvalues j = 1 := by
-    have h := hρ.isHermitian.trace_cfc_eq_sum_re id
-    rw [hρ.isHermitian.cfc_id, RCLike.re_eq_complex_re, hρ1, Complex.one_re] at h
-    exact h.symm
-  calc hρ.isHermitian.eigenvalues i ≤ ∑ j : n, hρ.isHermitian.eigenvalues j :=
-        Finset.single_le_sum (fun j _ ↦ hρ.eigenvalues_nonneg j) (Finset.mem_univ i)
-    _ = 1 := hsum
-
 variable {V : Type*} [Fintype V] [DecidableEq V]
   {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
 
@@ -787,8 +775,9 @@ theorem tendsto_medFreeEnergy_regularized [∀ v, Nonempty (X v)] {A B C : Finse
       ContinuousOn (fun ε : ℝ ↦ vonNeumannEntropy (regularizedState ω ε)
         (regularizedState_isHermitian hω.isHermitian ε)) (Set.Icc 0 1) := fun hω hω1 ↦
     Matrix.continuousOn_vonNeumannEntropy _ (hcont_reg _).continuousOn fun ε hε i ↦
-      eigenvalues_mem_Icc_of_posSemidef_trace_one
-        (regularizedState_posSemidef hω hε.1 hε.2) (regularizedState_trace hω1 ε) i
+      ⟨(regularizedState_posSemidef hω hε.1 hε.2).eigenvalues_nonneg i,
+        posSemidef_trace_one_eigenvalues_le_one (regularizedState_posSemidef hω hε.1 hε.2)
+          (regularizedState_trace hω1 ε) i⟩
   have hcont_E : ∀ (R : Finset V) (ω : Matrix (RegionConfig X R) (RegionConfig X R) ℂ)
       (M : Matrix (Config X) (Config X) ℂ),
       Continuous (fun ε : ℝ ↦ ((Fintype.card (ComplConfig X R) : ℂ)⁻¹ *

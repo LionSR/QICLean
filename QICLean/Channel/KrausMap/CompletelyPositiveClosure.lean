@@ -20,7 +20,6 @@ closed set, by the Choi–Jamiołkowski characterization.
 
 ## Main results
 
-* `isCPMap_of_krausMapLM` — finite-indexed square Kraus maps are CP
 * `IsCPMap.pow` — CP maps are closed under powers
 * `Finset.isCPMap_sum` — finite sums of CP maps are CP
 * `isClosed_setOf_isCPMap` — in fixed finite dimension, CP maps form a closed set
@@ -43,24 +42,6 @@ local notation "LM" D:max => Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin 
 section GenericCPClosure
 
 variable {n : Type*} [Fintype n]
-
-/-- Any Kraus map with an arbitrary finite index type is completely positive. -/
-theorem isCPMap_of_krausMapLM {ι : Type*} [Fintype ι]
-    (K : ι → Matrix n n ℂ) :
-    IsCPMap (Kraus.mapLM K) := by
-  classical
-  let e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι
-  refine ⟨Fintype.card ι, fun i => K (e.symm i), ?_⟩
-  intro X
-  calc
-    Kraus.mapLM K X = ∑ j : ι, K j * X * (K j)ᴴ := by
-      simp [Kraus.mapLM_apply, Kraus.map_apply]
-    _ = ∑ i : Fin (Fintype.card ι), K (e.symm i) * X * (K (e.symm i))ᴴ := by
-      simpa using
-        (Fintype.sum_equiv e
-          (fun j : ι => K j * X * (K j)ᴴ)
-          (fun i : Fin (Fintype.card ι) => K (e.symm i) * X * (K (e.symm i))ᴴ)
-          (fun j => by simp))
 
 /-- Completely positive maps are closed under powers. -/
 theorem IsCPMap.pow

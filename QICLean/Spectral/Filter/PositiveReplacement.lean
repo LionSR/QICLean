@@ -275,7 +275,7 @@ theorem positiveConstraint_mulVec_eq_zero (c : ℝ) {M : Matrix n n ℂ} (hM : M
     {v : n → ℂ} (hv : M *ᵥ v = 0) : positiveConstraint c M *ᵥ v = 0 := by
   have habs : CFC.abs M = CFC.sqrt (M * M) := by
     rw [CFC.abs]; congr 1; rw [star_eq_conjTranspose, hM.eq]
-  have hMM : 0 ≤ M * M := CFC.mul_self_nonneg_of_isSelfAdjoint hM
+  have hMM : 0 ≤ M * M := hM.isSelfAdjoint.mul_self_nonneg
   rw [positiveConstraint, Matrix.smul_mulVec, habs,
     sqrt_mulVec_eq_zero hMM (by rw [← Matrix.mulVec_mulVec, hv, Matrix.mulVec_zero]),
     smul_zero]

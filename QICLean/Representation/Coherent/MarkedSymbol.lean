@@ -172,7 +172,7 @@ theorem commute_placeOp_siteOp (ι : Fin m ↪ Fin k) (G : Matrix (Fin m → Ω)
   rw [key, key']
 
 theorem l2_opNorm_oneCopy (a : Matrix Ω Ω ℂ) : ‖oneCopy a‖ = ‖a‖ := by
-  rw [oneCopy, l2_opNorm_reindex_equiv]
+  rw [oneCopy, l2_opNorm_reindex]
 
 /-- **An injection average almost commutes with a one-copy operator**:
 `‖[𝒯_{k,r}(G), a^{(j)}]‖ ≤ 2r ‖G‖ ‖a‖ / k`, since only placements meeting `j` fail to

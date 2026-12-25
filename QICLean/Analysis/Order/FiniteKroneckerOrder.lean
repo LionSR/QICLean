@@ -79,8 +79,7 @@ theorem Matrix.piKronecker_mono
     intro I _ A B hA hAB
     have htail := ih (Fin.tail A) (Fin.tail B)
       (fun i ↦ hA i.succ) (fun i ↦ hAB i.succ)
-    have htailPSD := Matrix.piKronecker_posSemidef
-      (Fin.tail A) (fun i ↦ hA i.succ)
+    have htailPSD := Matrix.PosSemidef.piKronecker (H := Fin.tail A) (fun i ↦ hA i.succ)
     have hB₀ : (B 0).PosSemidef :=
       Matrix.nonneg_iff_posSemidef.mp ((hA 0).nonneg.trans (hAB 0))
     rw [Matrix.le_iff,
@@ -178,7 +177,7 @@ theorem Matrix.piKronecker_add_sub_posSemidef
     intro I _ A B _ _
     have hEq : Matrix.piKronecker B = Matrix.piKronecker A :=
       congrArg Matrix.piKronecker (Subsingleton.elim B A)
-    have hpos := Matrix.piKronecker_posSemidef A (fun i ↦ Fin.elim0 i)
+    have hpos := Matrix.PosSemidef.piKronecker (H := A) (fun i ↦ Fin.elim0 i)
     rw [hEq, sub_self]
     exact ⟨hpos.add hpos, Matrix.PosSemidef.zero⟩
   | succ N ih =>

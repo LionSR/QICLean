@@ -129,7 +129,7 @@ theorem exists_mul_conjTranspose_of_isHermitian_idempotent_rank
   have hp : p.IsSymmetricProjection := by
     constructor
     · change Matrix.toEuclideanLin P * Matrix.toEuclideanLin P = Matrix.toEuclideanLin P
-      rw [Module.End.mul_eq_comp, ← Matrix.toEuclideanLin_mul, hP_idem]
+      rw [Module.End.mul_eq_comp, ← Matrix.toLpLin_mul_same, hP_idem]
     · exact (Matrix.isSymmetric_toEuclideanLin_iff (A := P)).mpr hP
   obtain ⟨horth, hp_eq⟩ :=
     LinearMap.isSymmetricProjection_iff_eq_coe_starProjection_range.mp hp
@@ -221,7 +221,7 @@ theorem exists_isHermitian_idempotent_rank_mul_eq_self
   · exact (Matrix.isSymmetric_toEuclideanLin_iff (A := P)).mp
       (by simpa [P, p] using U.starProjection_isSymmetric)
   · apply Matrix.toEuclideanLin.injective
-    rw [Matrix.toEuclideanLin_mul]
+    rw [Matrix.toLpLin_mul_same]
     have hp : p.IsSymmetricProjection := by
       dsimp [p]
       exact Submodule.isSymmetricProjection_starProjection U
@@ -246,7 +246,7 @@ theorem exists_isHermitian_idempotent_rank_mul_eq_self
         _ = U := by simp [p, Submodule.range_starProjection U]
     rw [hrank_range0, hrange, hUfin]
   · apply Matrix.toEuclideanLin.injective
-    rw [Matrix.toEuclideanLin_mul]
+    rw [Matrix.toLpLin_mul_same]
     ext v
     have hvW : Matrix.toEuclideanLin X v ∈ W := by
       exact ⟨v, rfl⟩
@@ -346,29 +346,6 @@ theorem rightTensorMatrix_mul_choiMatrix_mul_conjTranspose_rectangular
     simp [Ne.symm hx]
   · simp
 
-/-- A right-factor Choi-sandwich quadratic form is the Choi form on the pullback. -/
-theorem rightTensor_choiMatrix_quadraticForm_eq_rectangular
-    (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
-    (X : Matrix (Fin d) (Fin k) ℂ) (η : Fin d' × Fin k → ℂ) :
-    star η ⬝ᵥ
-        ((rightTensorMatrix (d' := d') X * ChoiRectangular.choiMatrix T *
-            (rightTensorMatrix (d' := d') X)ᴴ) *ᵥ η) =
-      star ((rightTensorMatrix (d' := d') X)ᴴ *ᵥ η) ⬝ᵥ
-        (ChoiRectangular.choiMatrix T *ᵥ
-          ((rightTensorMatrix (d' := d') X)ᴴ *ᵥ η)) := by
-  have hmul :
-      ((rightTensorMatrix (d' := d') X * ChoiRectangular.choiMatrix T *
-          (rightTensorMatrix (d' := d') X)ᴴ) *ᵥ η) =
-        rightTensorMatrix (d' := d') X *ᵥ
-          (ChoiRectangular.choiMatrix T *ᵥ
-            ((rightTensorMatrix (d' := d') X)ᴴ *ᵥ η)) := by
-    simp [Matrix.mulVec_mulVec, Matrix.mul_assoc]
-  have hstar :
-      star ((rightTensorMatrix (d' := d') X)ᴴ *ᵥ η) =
-        star η ᵥ* rightTensorMatrix (d' := d') X := by
-    rw [Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose]
-  rw [hmul, Matrix.dotProduct_mulVec, ← hstar]
-
 /-- A right-compression quadratic form is the Choi form on the adjoint pullback. -/
 theorem rightCompression_quadraticForm_eq_choiMatrix_quadraticForm_rectangular
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
@@ -378,7 +355,8 @@ theorem rightCompression_quadraticForm_eq_choiMatrix_quadraticForm_rectangular
         (ChoiRectangular.choiMatrix T *ᵥ
           ((rightTensorMatrix (d' := d') X)ᴴ *ᵥ η)) := by
   rw [← rightTensorMatrix_mul_choiMatrix_mul_conjTranspose_rectangular (T := T) (X := X)]
-  exact rightTensor_choiMatrix_quadraticForm_eq_rectangular T X η
+  rw [Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose, ← Matrix.dotProduct_mulVec,
+    Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc]
 
 /-- The coefficient matrix of an adjoint right-tensor pullback is the compressed
 vector's coefficient matrix times the adjoint right-factor matrix. -/
@@ -612,7 +590,7 @@ theorem isNPositiveMap_of_forall_hasSchmidtRankLE_choiMatrix_quadraticForm_nonne
     IsNPositiveMap k T := by
   rw [isNPositiveMap_iff_forall_rightCompression_posSemidef]
   intro X
-  refine Matrix.posSemidef_of_forall_star_dotProduct_mulVec_nonneg ?_
+  refine Matrix.posSemidef_iff_dotProduct_mulVec_of_complex.mpr ?_
   intro η
   rw [rightCompression_quadraticForm_eq_choiMatrix_quadraticForm_rectangular
     (T := T) (X := X) (η := η)]

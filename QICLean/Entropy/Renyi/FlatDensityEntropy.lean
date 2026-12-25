@@ -75,7 +75,7 @@ lines 2062–2072. -/
 theorem vonNeumannEntropy_of_mul_self_eq_inv_smul {ρ : Matrix ι ι ℂ}
     (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) {r : ℝ}
     (hflat : ρ * ρ = (r : ℂ)⁻¹ • ρ) : vonNeumannEntropy ρ hρ.isHermitian = Real.log r := by
-  have hsum := posSemidef_trace_one_eigenvalues_sum_one hρ htr
+  have hsum := hρ.isHermitian.sum_eigenvalues_eq_one htr
   have hterm (i : ι) :
       Real.negMulLog (hρ.isHermitian.eigenvalues i) =
         hρ.isHermitian.eigenvalues i * Real.log r := by
@@ -95,7 +95,7 @@ theorem trace_cfc_rpow_of_mul_self_eq_inv_smul {ρ : Matrix ι ι ℂ}
     (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) {r α : ℝ} (hr : 0 < r) (hα : 0 < α)
     (hflat : ρ * ρ = (r : ℂ)⁻¹ • ρ) :
     (hρ.isHermitian.cfc (fun x => x ^ α)).trace.re = r ^ (1 - α) := by
-  have hsum := posSemidef_trace_one_eigenvalues_sum_one hρ htr
+  have hsum := hρ.isHermitian.sum_eigenvalues_eq_one htr
   have hterm i : hρ.isHermitian.eigenvalues i ^ α =
       hρ.isHermitian.eigenvalues i * r ^ (1 - α) := by
     rcases hρ.isHermitian.eigenvalues_eq_zero_or_inv_of_mul_self_eq_inv_smul hflat i with hi | hi

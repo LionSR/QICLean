@@ -487,7 +487,7 @@ corrected integral characterization are proved below and recorded in
 \begin{lemma}[Properties of block-diagonal matrices and map assembly]
     \label{lem:sum_block_map_props}
     \lean{Matrix.sumBlockMap_isPositive, Matrix.sumBlockMap_one,
-        Matrix.isHermitian_blockDiagonal, Matrix.cfc_blockDiagonal,
+        Matrix.cfc_blockDiagonal,
         Matrix.spectrum_blockDiagonal_subset, Matrix.sumBlockMap_blockDiagonal}
     \leanok
     \uses{def:sum_block_map, def:positive_map}
@@ -771,22 +771,6 @@ passes to $(0,\infty)$. The converse from Pick analytic continuations uses the
 Poisson formula on the unit disk.
 
 \subsection{Matrix-valued integrals}
-
-\begin{lemma}[Positive matrix-valued integrals]\label{lem:operator_jensen_integral_order}
-    \lean{Matrix.integral_posSemidef_of_ae}
-    \leanok
-    Let $f$ be a function from a measure space to a finite matrix algebra. If
-    $f(x)\ge0$ for almost every $x$, then
-    $\int f(x)\,d\mu(x)\ge0$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    The Loewner order has closed positive cone in finite dimension. Hence the
-    ordered Bochner integral preserves almost-everywhere nonnegativity. The
-    corresponding almost-everywhere monotonicity statement is the general
-    ordered Bochner integral theorem.
-\end{proof}
 
 \begin{lemma}[Ordered integration through a linear map]
 \label{lem:ordered-integral-linear-map}

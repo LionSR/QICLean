@@ -30,7 +30,7 @@ taken over `ℂ` (Mathlib's `spectralRadius`):
   modulus and an eigenvector `u`; the entrywise moduli `|u|` satisfy `M |u| ≥ ρ |u|`, so the
   compact convex set of probability vectors `x` with `M x ≥ ρ x` is nonempty. The map
   `x ↦ (M + 1) x / ∑ ((M + 1) x)_i` sends it into itself, and a Brouwer fixed point
-  (`fixedPoint_of_compact_convex`) is an eigenvector of `M` whose eigenvalue is at
+  (`brouwer_fixedPoint_compactConvex`) is an eigenvector of `M` whose eigenvalue is at
   least `ρ` and at most `ρ`;
 * a positive left eigenvector `δ M = r δ` forces `ρ(M) = r`, by pairing `δ` with the entrywise
   moduli of an arbitrary complex eigenvector;
@@ -56,23 +56,6 @@ open scoped Matrix ENNReal NNReal
 namespace Matrix
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-omit [Fintype ι] [DecidableEq ι] in
-/-- Brouwer's fixed-point theorem on `ι → ℝ`, transported from
-`fixedPoint_of_compact_convex` along the identification with Euclidean space. -/
-theorem exists_fixedPoint_of_compact_convex_pi [Finite ι] {K : Set (ι → ℝ)} (hne : K.Nonempty)
-    (hcomp : IsCompact K) (hconv : Convex ℝ K) {f : (ι → ℝ) → ι → ℝ} (hf : ContinuousOn f K)
-    (hmaps : Set.MapsTo f K K) : ∃ x ∈ K, f x = x := by
-  have := Fintype.ofFinite ι
-  let e : EuclideanSpace ℝ ι ≃L[ℝ] (ι → ℝ) := EuclideanSpace.equiv ι ℝ
-  obtain ⟨y, hy, hfy⟩ := fixedPoint_of_compact_convex (K := e ⁻¹' K)
-    (f := fun y => e.symm (f (e y)))
-    (by obtain ⟨x, hx⟩ := hne; exact ⟨e.symm x, by simpa using hx⟩)
-    (by rw [← e.image_symm_eq_preimage]; exact hcomp.image e.symm.continuous)
-    (hconv.linear_preimage e.toLinearEquiv.toLinearMap)
-    (e.symm.continuous.comp_continuousOn (hf.comp e.continuous.continuousOn fun _ hy => hy))
-    (fun y hy => by simpa using hmaps hy)
-  exact ⟨e y, hy, by simpa using congrArg e hfy⟩
 
 /-- A complex eigenvalue of a real matrix has a complex eigenvector. -/
 theorem exists_eigenvector_of_mem_spectrum {M : Matrix ι ι ℝ} {μ : ℂ}
@@ -179,7 +162,7 @@ theorem exists_nonneg_mulVec_eq_spectralRadius_smul [Nonempty ι] {M : Matrix ι
       simp only [g, Pi.add_apply, Finset.sum_add_distrib, hx.1.2]
     rw [h]
     exact add_pos_of_pos_of_nonneg one_pos (Finset.sum_nonneg fun i _ ↦ hM' hx.1.1 i)
-  obtain ⟨x, hx, hfx⟩ := exists_fixedPoint_of_compact_convex_pi
+  obtain ⟨x, hx, hfx⟩ := brouwer_fixedPoint_compactConvex
     (f := fun x ↦ (g x)⁻¹ • (x + M *ᵥ x)) hK_ne hK_comp hK_conv
     (ContinuousOn.smul (ContinuousOn.inv₀ (Continuous.continuousOn (by fun_prop))
       fun x hx ↦ (hg hx).ne') (continuous_id.add hcont).continuousOn)

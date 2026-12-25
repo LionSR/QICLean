@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import QICLean.Channel.Choi.Rectangular
 import QICLean.Channel.Choi.Jamiolkowski
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Wolf Example 5.3: a Schwarz map which is not completely positive
@@ -77,21 +78,6 @@ theorem wolfExample53_isPositive : IsPositiveMap wolfExample53 := by
 
 private noncomputable def wolfExample53Gap (A : M2) : M2 :=
   wolfExample53 (Aᴴ * A) - wolfExample53 (Aᴴ) * wolfExample53 A
-
-private def wolfExample53J : M2 := ![![0, -1], ![1, 0]]
-
-private lemma trace_smul_one_sub_eq_wolfExample53J_mul_transpose_mul_conjTranspose (M : M2) :
-    Matrix.trace M • (1 : M2) - M = wolfExample53J * Mᵀ * wolfExample53Jᴴ := by
-  ext i j
-  change Matrix.trace M * (if i = j then 1 else 0) - M i j =
-    ∑ x, (∑ y, wolfExample53J i y * M x y) * star (wolfExample53J j x)
-  fin_cases i <;> fin_cases j <;>
-    simp [wolfExample53J, Matrix.trace, Fin.sum_univ_two]
-
-private lemma trace_smul_one_sub_posSemidef_of_posSemidef (M : M2) (hM : M.PosSemidef) :
-    (Matrix.trace M • (1 : M2) - M).PosSemidef := by
-  rw [trace_smul_one_sub_eq_wolfExample53J_mul_transpose_mul_conjTranspose]
-  exact (hM.transpose).mul_mul_conjTranspose_same wolfExample53J
 
 private lemma add_smul_one_mul_add_smul_one (X Y : M2) (a b : ℂ) :
     (X + a • (1 : M2)) * (Y + b • (1 : M2)) =
@@ -192,8 +178,7 @@ private lemma wolfExample53Gap_posSemidef_of_trace_zero (A : M2) (htr : Matrix.t
     (Matrix.posSemidef_conjTranspose_mul_self A).transpose.smul
       (by positivity)
   have h2base : (Matrix.trace (A * Aᴴ) • (1 : M2) - A * Aᴴ).PosSemidef :=
-    trace_smul_one_sub_posSemidef_of_posSemidef (A * Aᴴ)
-      (Matrix.posSemidef_self_mul_conjTranspose A)
+    (Matrix.posSemidef_self_mul_conjTranspose A).trace_smul_one_sub_self_posSemidef
   have htrace : Matrix.trace (Aᴴ * A) = Matrix.trace (A * Aᴴ) := by
     simpa using Matrix.trace_mul_comm Aᴴ A
   have h2 : ((1 / 4 : ℂ) • ((Matrix.trace (Aᴴ * A) • (1 : M2) - A * Aᴴ)ᵀ)).PosSemidef := by

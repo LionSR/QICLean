@@ -27,7 +27,7 @@ It also contains the following results.
 * `Kraus.evalWord_pow_mem_wordSpan`: bounded word powers in a finite Kraus family.
 * `Kraus.exists_nonzero_trace_word_of_wordSpan_eq_top`,
   `Kraus.exists_eigenvector_of_wordSpan_eq_top`: eigenvectors from a full exact word span.
-* `Kraus.pow_single_mem_wordSpan`, `Kraus.exists_rankOne_mem_wordSpan_block`: full rank-one
+* `Kraus.exists_rankOne_mem_wordSpan_block`: full rank-one
   extraction for finite matrix families.
 -/
 
@@ -214,18 +214,6 @@ square matrices whose fixed-length word span is full.
 
 variable {ι : Type*} {D : ℕ}
 
-/-- A power of one matrix in a finite family belongs to the corresponding word span. -/
-theorem pow_single_mem_wordSpan
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i : ι) :
-    (K i) ^ D ∈ wordSpan K D := by
-  have heq : K i = Kraus.evalWord K [i] := by simp [Kraus.evalWord]
-  have hmem :
-      (Kraus.evalWord K [i]) ^ D ∈
-        wordSpan K (D * ([i] : List ι).length) :=
-    evalWord_pow_mem_wordSpan K [i] D
-  rw [show D * ([i] : List ι).length = D from by simp] at hmem
-  rwa [← heq] at hmem
-
 private structure BlockedTensorRangeData
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (L : ℕ)
     (σ₀ τ₀ : Fin L → ι) (φ ψ : Fin D → ℂ) where
@@ -246,8 +234,8 @@ private noncomputable def blockedTensorRangeData
   refine
     { P := (Kraus.block K L σ₀) ^ D
       Q := (Kraus.block K L τ₀) ^ D
-      hP := pow_single_mem_wordSpan (Kraus.block K L) σ₀
-      hQ := pow_single_mem_wordSpan (Kraus.block K L) τ₀
+      hP := pow_mem_wordSpan (Kraus.block K L) σ₀ _
+      hQ := pow_mem_wordSpan (Kraus.block K L) τ₀ _
       hφ_range := ?_
       hψ_range := ?_ }
   · simpa [Kraus.block_apply] using

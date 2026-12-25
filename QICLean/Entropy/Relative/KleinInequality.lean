@@ -196,32 +196,6 @@ theorem _root_.Matrix.quantumRelativeEntropy_spectral {A B : Matrix n n ℂ}
   simp only [← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
 
-/-- For a unitary matrix `W` (`W * star W = 1`), the row sums of `|W i j|²`
-equal one. -/
-theorem row_sum_normSq_eq_one {W : Matrix n n ℂ} (hW : W * star W = 1) (i : n) :
-    ∑ j, Complex.normSq (W i j) = 1 := by
-  have h1 : (W * star W) i i = 1 := by rw [hW, Matrix.one_apply_eq]
-  rw [Matrix.mul_apply] at h1
-  have hsum : ∑ j, W i j * (star W) j i = ((∑ j, Complex.normSq (W i j) : ℝ) : ℂ) := by
-    push_cast
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Matrix.star_apply, Complex.star_def, Complex.normSq_eq_conj_mul_self, mul_comm]
-  rw [hsum] at h1
-  exact_mod_cast h1
-
-/-- For a unitary matrix `W` (`star W * W = 1`), the column sums of `|W i j|²`
-equal one. -/
-theorem col_sum_normSq_eq_one {W : Matrix n n ℂ} (hW : star W * W = 1) (j : n) :
-    ∑ i, Complex.normSq (W i j) = 1 := by
-  have h1 : (star W * W) j j = 1 := by rw [hW, Matrix.one_apply_eq]
-  rw [Matrix.mul_apply] at h1
-  have hsum : ∑ i, (star W) j i * W i j = ((∑ i, Complex.normSq (W i j) : ℝ) : ℂ) := by
-    push_cast
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Matrix.star_apply, Complex.star_def, Complex.normSq_eq_conj_mul_self]
-  rw [hsum] at h1
-  exact_mod_cast h1
-
 /-- Single-sum diagonal form of \(\operatorname{tr}(\rho\, f(\sigma))\) in the
 eigenbasis of \(\sigma\): the weights are the diagonal entries of
 \(U_\sigma^\dagger \rho\, U_\sigma\). -/

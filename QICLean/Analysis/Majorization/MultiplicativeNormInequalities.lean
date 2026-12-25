@@ -376,7 +376,7 @@ private lemma l2_opNorm_conj_rpow_le {n : Type*} [Fintype n] [DecidableEq n]
       simpa only [Algebra.algebraMap_eq_smul_one] using
         (CStarAlgebra.norm_le_iff_le_algebraMap _ hc (hpsd hC.isHermitian hA)).mp le_rfl
     have hA_le : A ≤ c • C ^ (-2 : ℝ) := by
-      have h := hconj (hC.rpow_isHermitian (-1)) hle
+      have h := hconj (isHermitian_rpow C (-1)) hle
       have hlhs : C ^ (-1 : ℝ) * (C * A * C) * C ^ (-1 : ℝ) = A := by
         calc _ = (C ^ (-1 : ℝ) * C ^ (1 : ℝ)) * A * (C ^ (1 : ℝ) * C ^ (-1 : ℝ)) := by
               simp only [hC.rpow_one, Matrix.mul_assoc]
@@ -385,11 +385,11 @@ private lemma l2_opNorm_conj_rpow_le {n : Type*} [Fintype n] [DecidableEq n]
       convert h using 3; norm_num
     have hpow := CFC.rpow_le_rpow ⟨hp0.le, hp1⟩ hA_le
     rw [(hC.rpow _).posSemidef.smul_rpow hc, hC.rpow_rpow] at hpow
-    have h := hconj (hC.rpow_isHermitian p) hpow
+    have h := hconj (isHermitian_rpow C p) hpow
     rw [Matrix.mul_smul, Matrix.smul_mul, hC.rpow_mul_rpow, hC.rpow_mul_rpow,
       show p + -2 * p + p = 0 by ring, hC.rpow_zero] at h
     exact (CStarAlgebra.norm_le_iff_le_algebraMap _ (Real.rpow_nonneg hc p)
-      (hpsd (hC.rpow_isHermitian p) (nonneg_iff_posSemidef.mp CFC.rpow_nonneg))).mpr
+      (hpsd (isHermitian_rpow _ p) (nonneg_iff_posSemidef.mp CFC.rpow_nonneg))).mpr
         (by simpa only [Algebra.algebraMap_eq_smul_one] using h)
   -- Both sides are continuous on the positive semidefinite cone, so shift `B` by `ε > 0`.
   have hshift : Filter.Tendsto (fun ε : ℝ ↦ B + ε • (1 : Matrix n n ℂ)) (𝓝[>] 0)

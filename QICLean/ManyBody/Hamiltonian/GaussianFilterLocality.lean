@@ -136,7 +136,7 @@ theorem norm_commutator_gaussianFilteredTerm_le_mass (q ΔE : ℝ) {H : Matrix n
       rw [GaussianFilter.commutatorCLM_apply]
       calc ‖O * f - f * O‖ ≤ ‖O * f‖ + ‖f * O‖ := norm_sub_le _ _
         _ ≤ ‖O‖ * ‖f‖ + ‖f‖ * ‖O‖ := add_le_add (norm_mul_le _ _) (norm_mul_le _ _)
-        _ = 2 * ‖W‖ * ‖O‖ := by rw [norm_intertwinerIntegrand hH hH W t]; ring
+        _ = 2 * ‖W‖ * ‖O‖ := by rw [SpectralFilter.norm_hermitianUnitaryPath_conj hH hH W t]; ring
   rw [norm_sub_rev]
   simpa only [GaussianFilter.commutatorCLM_apply] using this
 
@@ -171,7 +171,7 @@ theorem norm_sub_regionExpectation_gaussianFilteredTerm_le_mass {V : Type*} [Fin
       calc ‖f - regionExpectation K f‖
           ≤ ‖f‖ + ‖regionExpectation K f‖ := norm_sub_le _ _
         _ ≤ ‖f‖ + ‖f‖ := by gcongr; exact (norm_regionExpectation_le (D := K) f)
-        _ = 2 * ‖W‖ := by rw [norm_intertwinerIntegrand hH hH W t]; ring
+        _ = 2 * ‖W‖ := by rw [SpectralFilter.norm_hermitianUnitaryPath_conj hH hH W t]; ring
   simpa only [hL] using this
 
 /-- **Locality of a filtered term.** If `‖[W(t), O]‖ ≤ ε` for all `|t| ≤ T`, then
@@ -296,7 +296,7 @@ theorem norm_gaussianFilteredTerm_sub_localized_le_mass (q ΔE : ℝ)
     have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := t) (C := c)
       (f := fun s : ℝ => hermitianUnitaryPath H s * (Complex.I • (H * W - W * H)) *
         hermitianUnitaryPath H (-s)) fun s _ => by
-      rw [norm_intertwinerIntegrand hH hH, norm_smul, Complex.norm_I, one_mul]
+      rw [SpectralFilter.norm_hermitianUnitaryPath_conj hH hH, norm_smul, Complex.norm_I, one_mul]
     simpa using this
   have habs : Integrable (fun t : ℝ => |t|) μ :=
     ((memLp_id_gaussianReal (μ := 0) (v := (q / ΔE ^ 2).toNNReal) 1).integrable
@@ -377,7 +377,7 @@ theorem norm_gaussianFilteredTerm_sub_self_le (q ΔE : ℝ) {H : Matrix n n ℂ}
     have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := t) (C := c)
       (f := fun s : ℝ => hermitianUnitaryPath H s * (Complex.I • (H * W - W * H)) *
         hermitianUnitaryPath H (-s)) fun s _ => by
-      rw [norm_intertwinerIntegrand hH hH, norm_smul, Complex.norm_I, one_mul]
+      rw [SpectralFilter.norm_hermitianUnitaryPath_conj hH hH, norm_smul, Complex.norm_I, one_mul]
     simpa using this
   have habs : Integrable (fun t : ℝ => |t|) μ :=
     ((memLp_id_gaussianReal (μ := 0) (v := (q / ΔE ^ 2).toNNReal) 1).integrable

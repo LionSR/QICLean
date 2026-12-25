@@ -466,13 +466,6 @@ theorem Matrix.norm_euclidean_prod_slice_le
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _)
     (by norm_num : 2 ≠ 0)).mp hsingle
 
-/-- Polynomial evaluation commutes with `Matrix.toEuclideanCLM`. -/
-theorem Matrix.aeval_toEuclideanCLM {n : Type*} [Fintype n] [DecidableEq n]
-    (X : Matrix n n ℂ) (Q : Polynomial ℂ) :
-    Polynomial.aeval (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := n) X) Q =
-      Matrix.toEuclideanCLM (𝕜 := ℂ) (n := n) (Polynomial.aeval X Q) :=
-  Polynomial.aeval_algHom_apply (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := n)).toAlgEquiv.toAlgHom X Q
-
 end
 
 end

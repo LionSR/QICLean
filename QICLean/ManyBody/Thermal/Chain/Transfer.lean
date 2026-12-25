@@ -179,6 +179,38 @@ theorem IsRegular.norm_le (hD : ∀ j, ∏ v with pos v = j, Fintype.card (X v) 
         exact h3.trans (by gcongr)
     _ = _ := by ring
 
+omit [Nonempty (Config X)] hΦ hS hJ in
+/-- Let `C` be supported on the positions in `[k, m)`, `W` near the cut at `m` and `G'` on the
+positions in `[k, m + N]`. The partial trace of `C (U G Uᴴ) Cᴴ` onto the positions from `m` on is
+approximated by its restriction to the first `N + 1` of these positions, up to the distance of
+`U G Uᴴ` from `W G' Wᴴ`. -/
+theorem norm_conj_sub_regionExpectation_le {N : ℕ} {C U W G G' : Matrix (Config X) (Config X) ℂ}
+    (hC : C ∈ supportedOperators X (betweenRegion pos k m))
+    (hW : W ∈ supportedOperators X (fromRegion pos k ∩ betweenRegion pos (m - 1 - N) (m + N + 1)))
+    (hG' : G' ∈ supportedOperators X (betweenRegion pos k (m + N + 1)))
+    (hG : G.IsHermitian) (hG'h : G'.IsHermitian) :
+    ‖regionExpectation (fromRegion pos m) (C * (U * G * Uᴴ) * Cᴴ) -
+        regionExpectation (betweenRegion pos m (m + N + 1))
+          (regionExpectation (fromRegion pos m) (C * (U * G * Uᴴ) * Cᴴ))‖ ≤
+      2 * (‖U * G * Uᴴ - W * G' * Wᴴ‖ * normTr (C * Cᴴ)) := by
+  have hW' : W ∈ supportedOperators X (betweenRegion pos k (m + N + 1)) :=
+    supportedOperators_mono (fun v hv ↦ mem_betweenRegion.2
+      ⟨mem_fromRegion.1 (mem_inter.1 hv).1, (mem_betweenRegion.1 (mem_inter.1 hv).2).2⟩) hW
+  have hC' : C ∈ supportedOperators X (betweenRegion pos k (m + N + 1)) :=
+    supportedOperators_mono (betweenRegion_mono (by omega)) hC
+  have hA : regionExpectation (fromRegion pos m) (C * (W * G' * Wᴴ) * Cᴴ) ∈
+      supportedOperators X (betweenRegion pos m (m + N + 1)) :=
+    supportedOperators_mono (fun v hv ↦ mem_betweenRegion.2
+      ⟨mem_fromRegion.1 (mem_inter.1 hv).1, (mem_betweenRegion.1 (mem_inter.1 hv).2).2⟩)
+      (regionExpectation_mem_inter
+        (mul_mem (mul_mem hC' (mul_mem (mul_mem hW' hG') (star_mem hW'))) (star_mem hC')))
+  refine (norm_sub_regionExpectation_le_two_mul_norm_sub _ _ _ hA).trans
+    (mul_le_mul_of_nonneg_left ?_ zero_le_two)
+  have h := norm_regionExpectation_conj_le (C := C) (disjoint_betweenRegion_fromRegion _ _ _)
+    (mul_mem hC (star_mem hC)) ((isHermitian_mul_mul_conjTranspose U hG).sub
+      (isHermitian_mul_mul_conjTranspose W hG'h))
+  rwa [mul_sub, sub_mul, regionExpectation_sub] at h
+
 /-- **One step of the transfer map.** For `m = k + ℓ` there is a map `T` from the operators on the
 positions from `k` on to those from `m` on that preserves the pairing with every operator from `m`
 on. It improves the regularity of an operator up to an additive constant, and the image of a regular
@@ -277,38 +309,22 @@ theorem exists_transfer (hD : ∀ j, ∏ v with pos v = j, Fintype.card (X v) �
       (posSemidef_regionExpectation (nonneg_iff_posSemidef.1 hG.nonneg)).nonneg
     have h1 := hG.approx (ℓ + N) (by omega)
     have h2 := hG.norm_le hΦ hS hJ hD hn
-    set A := regionExpectation R (B * (W * G' * Wᴴ) * Bᴴ)
-    have hA : A ∈ supportedOperators X (betweenRegion pos (k + ℓ) (k + ℓ + N + 1)) := by
-      have hWm' : W ∈ supportedOperators X (betweenRegion pos k (k + ℓ + N + 1)) :=
-        supportedOperators_mono (fun v hv ↦ by
-          have h3 := mem_fromRegion.1 (mem_inter.1 hv).1
-          have h4 := mem_betweenRegion.1 (mem_inter.1 hv).2
-          exact mem_betweenRegion.2 ⟨h3, h4.2⟩) hWm
-      have hBm' : B ∈ supportedOperators X (betweenRegion pos k (k + ℓ + N + 1)) :=
-        supportedOperators_mono (betweenRegion_mono (by omega)) hBm
-      have hGm' : G' ∈ supportedOperators X (betweenRegion pos k (k + ℓ + N + 1)) :=
-        supportedOperators_mono (betweenRegion_mono (by omega))
-          (regionExpectation_mem_supportedOperators _ G)
-      refine supportedOperators_mono (fun v hv ↦ ?_) (regionExpectation_mem_inter (D := R)
-        (mul_mem (mul_mem hBm' (mul_mem (mul_mem hWm' hGm') (star_mem hWm'))) (star_mem hBm')))
-      have h3 := mem_fromRegion.1 (mem_inter.1 hv).1
-      have h4 := mem_betweenRegion.1 (mem_inter.1 hv).2
-      exact mem_betweenRegion.2 ⟨h3, h4.2⟩
-    have hdiff : ‖T G - A‖ ≤ ‖U * G * Uᴴ - W * G' * Wᴴ‖ *
-        (u ^ 2 * (Φ.mass pos k 1 / Φ.mass pos (k + ℓ) 1)) := by
-      have h := hmap (U * G * Uᴴ - W * G' * Wᴴ) ((hherm U G hG.nonneg).sub (hherm W G' hG'))
-      rwa [mul_sub, sub_mul, regionExpectation_sub] at h
+    have hGm' : G' ∈ supportedOperators X (betweenRegion pos k (k + ℓ + N + 1)) :=
+      supportedOperators_mono (betweenRegion_mono (by omega))
+        (regionExpectation_mem_supportedOperators _ G)
     have hY := norm_conj_sub_conj_le (G := G) (G' := G') hUn hWn (hUW θ hθ hθ1)
-    refine (norm_sub_regionExpectation_le_two_mul_norm_sub _ _ A hA).trans ?_
+    refine (norm_conj_sub_regionExpectation_le hBm hWm hGm'
+      (nonneg_iff_posSemidef.1 hG.nonneg).isHermitian
+      (nonneg_iff_posSemidef.1 hG').isHermitian).trans ?_
     rw [hmass]
     set M := windowBound J D (n + 1) + (windowBound J D (n + 1) + 1) * (K * θ ^ n)
     have hκθ := hκ θ
-    calc 2 * ‖T G - A‖ ≤ 2 * ((2 * u * (cutTail J θ * θ ^ N) *
+    calc 2 * (‖U * G * Uᴴ - W * G' * Wᴴ‖ * normTr (B * Bᴴ)) ≤ 2 * ((2 * u * (cutTail J θ * θ ^ N) *
           (M * (Φ.mass pos k G / Φ.mass pos k 1)) +
             u ^ 2 * (K * θ ^ (ℓ + N) * (Φ.mass pos k G / Φ.mass pos k 1))) *
               (u ^ 2 * (Φ.mass pos k 1 / Φ.mass pos (k + ℓ) 1))) := by
-          refine mul_le_mul_of_nonneg_left (hdiff.trans ?_) zero_le_two
-          refine mul_le_mul_of_nonneg_right (hY.trans ?_) (by positivity)
+          refine mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_left hb (norm_nonneg _)).trans
+            (mul_le_mul_of_nonneg_right (hY.trans ?_) (by positivity))) zero_le_two
           gcongr
       _ = _ := by
           rw [pow_add]

@@ -407,7 +407,7 @@ theorem IsPositiveMap.exists_wolf_eq_111_schur_data_with_bound
     calc
       ‖transferMatrixFin (T - T.peripheralWeightedProjection)‖ =
           ‖transferMatrix (T - T.peripheralWeightedProjection)‖ := by
-        rw [transferMatrixFin, Matrix.l2_opNorm_reindex_equiv]
+        rw [transferMatrixFin, Matrix.l2_opNorm_reindex]
       _ = ‖transferMatrix T -
           transferMatrix T.peripheralWeightedProjection‖ := by
         rw [show transferMatrix (T - T.peripheralWeightedProjection) =
@@ -490,7 +490,7 @@ theorem IsPositiveMap.exists_wolf_eq_111
     calc
       ‖transferMatrix (T - T.peripheralWeightedProjection) ^ n‖ =
           ‖transferMatrixFin (T - T.peripheralWeightedProjection) ^ n‖ := by
-        rw [transferMatrixFin_pow, Matrix.l2_opNorm_reindex_equiv]
+        rw [transferMatrixFin_pow, Matrix.l2_opNorm_reindex]
       _ = ‖(Λ + N) ^ n‖ := by
         have hconj : transferMatrixFin (T - T.peripheralWeightedProjection) =
             Unitary.conjStarAlgAut ℂ
@@ -549,7 +549,7 @@ theorem IsPositiveMap.exists_wolf_eq_111_refined
     calc
       ‖transferMatrix (T - T.peripheralWeightedProjection) ^ n‖ =
           ‖transferMatrixFin (T - T.peripheralWeightedProjection) ^ n‖ := by
-        rw [transferMatrixFin_pow, Matrix.l2_opNorm_reindex_equiv]
+        rw [transferMatrixFin_pow, Matrix.l2_opNorm_reindex]
       _ = ‖(Λ + N) ^ n‖ := by
         have hconj : transferMatrixFin (T - T.peripheralWeightedProjection) =
             Unitary.conjStarAlgAut ℂ

@@ -16,6 +16,7 @@ import QICLean.Spectral.Eigenvalue.VariationalBound
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Imaginary-time conjugation for interactions of bounded support and degree
@@ -79,12 +80,6 @@ namespace ManyBody.Interaction
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
   [∀ v, DecidableEq (X v)] {ι : Type*} {T : ι → Finset V}
-
-/-- A positive contraction has norm at most `1`. -/
-private theorem norm_le_one_of_nonneg_le_one {A : Matrix (Config X) (Config X) ℂ} (h0 : 0 ≤ A)
-    (h1 : A ≤ 1) : ‖A‖ ≤ 1 :=
-  (CStarAlgebra.norm_le_norm_of_le_of_nonneg h1 h0).trans
-    (IsStarProjection.norm_le _ (IsStarProjection.one _))
 
 /-- Let the terms of `Φ` be positive and supported on at most `k` sites, and let the norms of
 the terms with index in `s` whose support contains any given site sum to at most `g ≥ 0`. Let
@@ -416,7 +411,7 @@ theorem norm_exp_conjugation_shift_le_two (Φ : Interaction X T) (s : Finset ι)
   have hgw (v : V) : ∑ i ∈ s with v ∈ T i, ‖Φ.term i‖ ≤ g := by
     calc
       _ ≤ ∑ i ∈ s with v ∈ T i, (1 : ℝ) :=
-        Finset.sum_le_sum fun i _ ↦ norm_le_one_of_nonneg_le_one (hpos i) (hle i)
+        Finset.sum_le_sum fun i _ ↦ Matrix.norm_le_one_of_nonneg_of_le_one (hpos i) (hle i)
       _ ≤ g := by simpa using (Nat.cast_le (α := ℝ)).mpr (hg v)
   exact norm_exp_conjugation_shift_le_two_weighted Φ s hpos hk hgw (Nat.cast_nonneg g) hO hS₀ z
     ht0 (by simpa only [Nat.cast_mul] using ht)
@@ -435,14 +430,14 @@ theorem norm_exp_conjugation_shift_sum_le (Φ : Interaction X T) (s J : Finset �
   have hgw (v : V) : ∑ i ∈ s with v ∈ T i, ‖Φ.term i‖ ≤ g := by
     calc
       _ ≤ ∑ i ∈ s with v ∈ T i, (1 : ℝ) :=
-        Finset.sum_le_sum fun i _ ↦ norm_le_one_of_nonneg_le_one (hpos i) (hle i)
+        Finset.sum_le_sum fun i _ ↦ Matrix.norm_le_one_of_nonneg_of_le_one (hpos i) (hle i)
       _ ≤ g := by simpa using (Nat.cast_le (α := ℝ)).mpr (hg v)
   refine (norm_exp_conjugation_shift_sum_le_weighted Φ s J hpos hk hgw (Nat.cast_nonneg g) z ht0
     (by simpa only [Nat.cast_mul] using ht)).trans ?_
   have hsum : ∑ j ∈ J, ‖Φ.term j‖ ≤ (J.card : ℝ) := by
     calc
       _ ≤ ∑ _j ∈ J, (1 : ℝ) :=
-        Finset.sum_le_sum fun j _ ↦ norm_le_one_of_nonneg_le_one (hpos j) (hle j)
+        Finset.sum_le_sum fun j _ ↦ Matrix.norm_le_one_of_nonneg_of_le_one (hpos j) (hle j)
       _ = (J.card : ℝ) := by simp
   linarith
 

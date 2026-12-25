@@ -109,7 +109,7 @@ private theorem cut_transport (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (D i)
     ext a b
     simp [Matrix.sum_apply]
   refine ⟨fun i ↦ (hherm i).submatrix _, fun i ↦ by
-    rw [Matrix.l2_opNorm_reindex_equiv]; exact hnorm i, fun i hi ↦ ?_, fun i _ ↦ ?_,
+    rw [Matrix.l2_opNorm_reindex]; exact hnorm i, fun i hi ↦ ?_, fun i _ ↦ ?_,
     fun i _ ↦ (hsupp i).hasProductDecomposition σ₀ (fun v _ ↦ hn v) (hnorm i),
     by rw [norm_cutVector, hΨ], ?_, ?_⟩
   · simp only [ManyBody.crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and, not_and,

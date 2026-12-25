@@ -143,7 +143,7 @@ theorem mixed_cut_spectral_probability
     vonNeumannEntropy_eq_probabilityEntropy_eigenvalues₀ hρσ.isHermitian, ?_⟩
   · simp_rw [← hdesc]
     rw [Fin.sum_univ_eq_sum_range, hρσ.isHermitian.sum_descEigenvalue_card]
-    exact posSemidef_trace_one_eigenvalues_sum_one hρσ hρσ1
+    exact hρσ.isHermitian.sum_eigenvalues_eq_one hρσ1
   intro δ S R hSR hV
   let eCut : EuclideanSpace ℂ α ≃ₗᵢ[ℂ] EuclideanSpace ℂ (σ × β) :=
     LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ c
@@ -185,7 +185,7 @@ theorem mixed_cut_spectral_probability
   have htraceLower : 1 - δ ≤ (P * ρσ).trace.re := by
     rw [htraceEq, trace_mul_re_eq_sum_eigenbasis_inner hρ.isHermitian]
     calc 1 - δ = ∑ k : α, (1 - δ) * hρ.isHermitian.eigenvalues k := by
-          rw [← Finset.mul_sum, posSemidef_trace_one_eigenvalues_sum_one hρ hρ1, mul_one]
+          rw [← Finset.mul_sum, hρ.isHermitian.sum_eigenvalues_eq_one hρ1, mul_one]
       _ ≤ _ := Finset.sum_le_sum fun k _ ↦ by
         rw [hinnerRe]
         by_cases hk0 : hρ.isHermitian.eigenvalues k = 0
