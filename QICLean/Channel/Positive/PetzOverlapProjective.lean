@@ -22,8 +22,8 @@ Let \(\rho,\sigma\) be density matrices at Hilbert distance \(h\) in the positiv
 cone. For every \(s\in[0,1]\),
 \[\operatorname{tr}(\rho^s\sigma^{1-s})\ge\frac1{\cosh(h/4)}.\]
 This is the inequality conjectured by Reeb, Kastoryano and Wolf, arXiv:1102.5170, in the remark
-after Proposition 21. It contains their Proposition 19 for the fidelity (\(s=1/2\)) and improves
-the bound of their Proposition 21 for the Chernoff exponent from \(h/2\) to \(h/4\).
+after Proposition 20. It contains their Proposition 18 for the fidelity (\(s=1/2\)) and improves
+the bound of their Proposition 20 for the Chernoff exponent from \(h/2\) to \(h/4\).
 
 The proof writes \(\rho=\sigma^{1/2}X\sigma^{1/2}\) and decomposes \(X\) spectrally. Lieb
 concavity reduces the claim to a probability distribution on the spectrum of \(X\) with mean one;
@@ -276,7 +276,7 @@ theorem one_le_cosh_mul_petzOverlap {ρ σ : Matrix (Fin d) (Fin d) ℂ}
 
 /-- The least overlap \(q=\inf_{0\le s\le1}\operatorname{tr}(\rho^s\sigma^{1-s})\) satisfies
 \(\sqrt{1-q^2}\le\tanh(h/4)\), where \(h\) is the Hilbert distance. The bound is one when the
-supports differ. Conjectured in arXiv:1102.5170, in the remark after Proposition 21. -/
+supports differ. Conjectured in arXiv:1102.5170, in the remark after Proposition 20. -/
 theorem sqrt_one_sub_chernoffOverlapInf_sq_le {ρ σ : Matrix (Fin d) (Fin d) ℂ}
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (hρ1 : ρ.trace = 1) (hσ1 : σ.trace = 1) :
     √(1 - chernoffOverlapInf ρ σ ^ 2) ≤
@@ -309,7 +309,7 @@ theorem sqrt_one_sub_chernoffOverlapInf_sq_le {ρ σ : Matrix (Fin d) (Fin d) �
   rw [h₁]
   exact sub_le_sub_left (pow_le_pow_left₀ (inv_nonneg.2 (Real.cosh_pos t).le) hq 2) 1
 
-/-- Reeb–Kastoryano–Wolf, arXiv:1102.5170, Proposition 19: the fidelity satisfies
+/-- Reeb–Kastoryano–Wolf, arXiv:1102.5170, Proposition 18: the fidelity satisfies
 \(\sqrt{1-F(\rho,\sigma)^2}\le\tanh(h/4)\). -/
 theorem sqrt_one_sub_rootFidelity_sq_le {ρ σ : Matrix (Fin d) (Fin d) ℂ}
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (hρ1 : ρ.trace = 1) (hσ1 : σ.trace = 1) :
@@ -324,7 +324,7 @@ theorem sqrt_one_sub_rootFidelity_sq_le {ρ σ : Matrix (Fin d) (Fin d) ℂ}
   rw [CFC.sqrt_eq_rpow, CFC.sqrt_eq_rpow, show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num]
 
 /-- The Chernoff exponent of two density matrices is at most a quarter of their Hilbert
-distance. Reeb–Kastoryano–Wolf, arXiv:1102.5170, Proposition 21, has one half in place of one
+distance. Reeb–Kastoryano–Wolf, arXiv:1102.5170, Proposition 20, has one half in place of one
 quarter. -/
 theorem neg_log_chernoffOverlapInf_le {ρ σ : Matrix (Fin d) (Fin d) ℂ}
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (hρ1 : ρ.trace = 1) (hσ1 : σ.trace = 1)

@@ -504,8 +504,11 @@ public import QICLean.Analysis.Real.BirkhoffSegmentScales
 public import QICLean.Analysis.Real.CentralBinomialBounds
 public import QICLean.Analysis.Real.ChebyshevFilter
 public import QICLean.Analysis.Real.ComplexSqrt
+public import QICLean.Analysis.Real.ConeBaseNorm
+public import QICLean.Analysis.Real.ConeBaseNormContraction
 public import QICLean.Analysis.Real.CycleLaplacianFourier
 public import QICLean.Analysis.Real.Dirichlet
+public import QICLean.Analysis.Real.DistinguishabilityNorm
 public import QICLean.Analysis.Real.EulerAngles
 public import QICLean.Analysis.Real.ExcitationSubsetCounts
 public import QICLean.Analysis.Real.ExplicitThresholds
