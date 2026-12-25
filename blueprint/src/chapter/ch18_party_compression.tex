@@ -214,9 +214,11 @@ keep every other gate whole.
     \lean{QuantumCircuit.Party.SourceCircuit.integral_actualCorrectedSourceTerm_le_lifetime}
     \leanok
     \uses{thm:party_subset_expansion, thm:party_sampled_sources}
-    Under the hypotheses of Theorems~\ref{thm:party_corrected_cost}
-    and~\ref{thm:party_branch_partition}, for the sampled corrections
-    $\Delta=\widehat X-X$,
+    Under the hypotheses of Theorem~\ref{thm:party_branch_partition}, suppose that every
+    party takes part in at most $b$ gates, that every gate has absolute coefficient sum at
+    most $B\ge1$, and that every party has physical dimension at most $D\ge1$. With $Q$
+    as in~(\ref{eq:party_compression_cost}) and $k\ge1$, the sampled corrections
+    $\Delta=\widehat X-X$ satisfy
     \begin{align}
         \mathbb E\lVert\rho_{R,S}[\Delta]\rVert_1 & \le Q^{|S|}k^{-|S|/2}.
         \label{eq:party_corrected_term_error}

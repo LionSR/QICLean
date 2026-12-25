@@ -234,8 +234,8 @@ rows.
     \leanok
     \uses{lem:replica_weight_entropy, lem:hook_formula_entropy,
         lem:subsystem_label_transport, lem:orthogonal_resolution_cfc}
-    Let $t>0$. There is $C$, depending only on $d$ and $t$, such that for every
-    subsystem $Q$ and every $k$,
+    Let $t>0$. There is $C$, depending only on the local spaces and $t$, such that
+    for every subsystem $Q$ and every $k$,
     \[
         (k+2)^{-C}e^{-tF_{Q,k}}\le W_{Q,k}\le(k+2)^Ce^{-tF_{Q,k}}.
     \]
@@ -1003,7 +1003,8 @@ eigenbasis. The following statements show that such averages are central label f
         lem:movement_eta_regional}
     Let $P=P_0P_1$, let $h$ be supported on $P_0x$ with $0\le h\le I$, $d_h=(\dim P_0)(\dim x)$,
     $\eta_\theta=S_\theta(x|P)+S_\theta(x|U)=I_\theta(x:F|U)$, and let $0<a$ with
-    $a\log(ed_h)\le1/8$ and $t=a/2$. Then
+    $a\log(ed_h)\le1/8$ and $t=a/2$. Then, with the universal constant $C$ of
+    Theorem~\ref{thm:conditional_skew},
     $|f_\theta|-\operatorname{Re}f_\theta\le Ca^2\log^4(ed_h)\eta_\theta^{1/8}$ on unit vectors,
     and uniformly in symmetric density matrices $\sigma$,
     \[

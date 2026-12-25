@@ -142,7 +142,7 @@ $\sigma=\operatorname{diag}(s)$.
     Let $\mathsf H=\sum_ih_i$ on $\mathcal H_B\otimes\mathcal H_{B^c}$ with
     Hermitian terms, $\lVert h_i\rVert\le c_0$, $c_0\ge0$, each term acting on one
     factor except the crossing terms $i\in\mathcal I_\times$, each a sum of
-    at most $d_i^2$ products with factor norms at most $c_0$, $d_i\ge1$. Let
+    at most $d_i^2$ products $c\otimes d$ with $\|c\|\,\|d\|\le c_0$, $d_i\ge1$. Let
     $\Psi$ be a unit vector with $\mathsf H\Psi=E_0\Psi$ and
     $\mathsf H-E_0\ge g_0(1-\ket\Psi\bra\Psi)$, $g_0>0$. Let $\rho$ be its
     marginal on $\mathcal H_B$, $p$ the eigenvalues of $\rho$, $S=S(\rho)$,
@@ -462,7 +462,8 @@ depend on the common values there.
     \label{lem:local_lift}
     \lean{ManyBody.IsSupportedOn.mono, ManyBody.IsSupportedOn.mul}
     \leanok
-    \uses{lem:supported_product_decomposition, def:sites_place, def:sites-regional-state}
+    \uses{lem:supported_product_decomposition, def:sites_place, def:sites-regional-state,
+        lem:sites_place_hom, thm:sites_place_range, lem:sites-regional-expectations}
     The lift $K\mapsto K\otimes1$ from a region $D$ is a unital multiplicative
     map compatible with adjoints, and its range is the set of operators
     supported on $D$. The regional pure-state matrix is Hermitian. Support is
@@ -599,9 +600,10 @@ depend on the common values there.
     \leanok
     \uses{lem:local_lift}
     Let $K>0$ on a region $D$ maximize or minimize $\lVert A(K\otimes1)Cw\rVert$ over its
-    unitary orbit, where $A$ is a product of invertible filters on regions
-    containing $D$, each commuting with the regional state of the output
-    $\psi=A(K\otimes1)Cw$ on its region. Then $K$ commutes with $\rho_{\psi,D}$.
+    unitary orbit, where $A=A_1\cdots A_r$ is a product of invertible filters on
+    nested regions $D_1\supseteq\cdots\supseteq D_r\supseteq D$, each commuting
+    with the regional state of the output $\psi=A(K\otimes1)Cw$ on its region. Then $K$
+    commutes with $\rho_{\psi,D}$.
 \end{lemma}
 \begin{proof}\leanok
     Differentiating along $\mathrm e^{tB}K\mathrm e^{-tB}$ with $B^*=-B$ gives
@@ -633,6 +635,8 @@ depend on the common values there.
         Entropy.ratio_le_of_diagonal_max, Entropy.abs_log_rpow_sub_le_of_ratio_le}
     \leanok
     \uses{lem:filter_stationarity, lem:clipped_filter_cost}
+    Let $a>0$, let $A$ be as in Lemma~\ref{lem:filter_stationarity}, and suppose that
+    the output $A(K\otimes1)Cw$ is nonzero.
     Let $K=U\operatorname{diag}(x^{a/2})U^*$ with $x\ge f>0$, $\sum x=1$, maximize
     the output norm among the filters $U\operatorname{diag}(y^{a/2})U^*$ with
     $y\ge f$, $\sum y=1$, and let the regional state of the output be
@@ -741,9 +745,11 @@ depend on the common values there.
     A filter on $D$ is feasible at floor $f>0$ and weight $a>0$ when it is
     $U\operatorname{diag}(y^{a/2})U^*$ with $U$ unitary, $y\ge f$ and $\sum y=1$.
     Let a feasible filter $K$ maximize the output norm of
-    $A(K\otimes1)Cw$ among feasible filters, where $A$ is a product of filters
-    on regions containing $D$, each commuting with its regional state of the
-    output $\psi\ne0$, and let $\#\cdot f<1$. Then $K$ is \emph{clipped with weight $a$}
+    $A(K\otimes1)Cw$ among feasible filters, where $A=A_1\cdots A_r$ is a product
+    of invertible filters on nested regions
+    $D_1\supseteq\cdots\supseteq D_r\supseteq D$, each commuting with the state of
+    the output $\psi\ne0$ on its region, and let $\#\cdot f<1$. Then $K$ is
+    \emph{clipped with weight $a$}
     relative to $\psi$: it commutes with $\rho_{\psi,D}$, and in a common eigenbasis
     $K=W\operatorname{diag}(l)W^*$ with $l>0$,
     $\rho_{\psi,D}=W\operatorname{diag}(q)W^*$ and
@@ -886,7 +892,8 @@ has trace two.
     $M'(v\circ e^{-1})=(Mv)\circ e^{-1}$.
     For the complex configuration vectors of
     Theorem~\ref{thm:region_state_relabel}, the corresponding map $T$
-    also satisfies $\|T\Omega\|=\|\Omega\|$.
+    also satisfies $\|T\Omega\|=\|\Omega\|$ by
+    Lemma~\ref{lem:sites-regional-relabel}.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -1010,8 +1017,9 @@ has trace two.
         Entropy.exists_max_feasible_chain,
         Entropy.toEuclideanLin_liftProd_chainList_ne_zero}
     \leanok
-    Suppose every region $D_j$ carries at least one configuration and
-    $\#\cdot f_j\le 1$. Then the norm $\lVert L_{m-1}\cdots L_0\Omega\rVert$
+    Suppose every region $D_j$ carries at least one configuration, the floors
+    satisfy $f_j\ge0$ and $\#\cdot f_j\le 1$, and the weights satisfy $a_j\ge0$. Then
+    the norm $\lVert L_{m-1}\cdots L_0\Omega\rVert$
     attains its maximum over families of feasible filters. If moreover all floors
     are positive and $\Omega\ne0$, every such product maps $\Omega$ to a nonzero
     vector.

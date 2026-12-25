@@ -611,10 +611,19 @@ and the basis bounds below are the corrected statements under
         LowEnergyBasis.levelPairs,
         LowEnergyBasis.levelGap}
     \leanok
-    The level-$\ell$ class $C_\ell(a)$, the set of pairs separated first at
-    level $\ell$, and the minimal label gap $\delta_\ell$ (with $\delta_\ell=1$
-    when empty).
+    Let $r_\ell(a)\in\R$ be labels for $\ell\ge0$ and $0\le a<n$. The
+    level-$\ell$ class of $a$ is
+    $C_\ell(a)=\{c:r_m(c)=r_m(a)\text{ for all }m<\ell\}$. A pair $(a,b)$ is
+    separated first at level $\ell$ if $b\in C_\ell(a)$ and
+    $r_\ell(a)\ne r_\ell(b)$, and $\delta_\ell$ is the minimum of
+    $|r_\ell(a)-r_\ell(b)|$ over these pairs, with $\delta_\ell=1$ when there
+    are none.
 \end{definition}
+
+In the next three lemmas $v_0,\dots,v_{n-1}$ are orthonormal, the operators
+$A_\ell$, $\ell\ge0$, and $B$ preserve their span, and
+$\langle v_c,A_\ell v_d\rangle=r_\ell(c)\delta_{cd}$ whenever $c$ and $d$ lie in
+one class of level $\ell$.
 
 \begin{lemma}[The bound at the first separating level]
     \label{thm:hastings05_basis_iteration}
@@ -736,9 +745,12 @@ and the basis bounds below are the corrected statements under
         S_{\gamma,k}=\frac{k!\,(2/\gamma)^ke^{\gamma/2}}{1-e^{-\gamma/2}},
         \label{eq:hastings05_oibu}
     \end{align}
-    independently of the number of sites and terms. Consequently, in an
-    eigenbasis of $PM_jP$ with eigenvalues pairwise at least $\delta>0$ apart,
-    $\sum_io(i)$ is at most $(n-1)/\delta$ times this bound. This proves the
+    independently of the number of sites and terms. Consequently, let
+    $M_i=\widetilde{h_i}$ be the filtered terms with $q\ge0$, let
+    $v_0,\dots,v_{n-1}$ be an orthonormal basis of $\operatorname{ran}P$ of
+    eigenvectors of $PM_jP$ with eigenvalues pairwise at least $\delta>0$
+    apart, and let $o(i)=\|o_{PM_iP}\|$ in this basis. Then $\sum_io(i)$ is at most
+    $(n-1)/\delta$ times this bound. This proves the
     size independence of eq.~(oibu) under the additional growth assumption,
     with an explicit constant. The unrestricted claim of
     \cite[lines 1689--1694]{Hastings2006Solving} is false
@@ -1087,7 +1099,7 @@ and the basis bounds below are the corrected statements under
     \uses{def:hastings05_sqrt_decay_kernel}
     If $0\le k\le1$, $k(i,j)=k(j,i)$ and $k(i,j)k(j,l)\le k(i,l)$, the same
     properties hold for every $k_t$. Moreover $k_t\le k_{t+1}$.
-    The graph kernel has these properties, and
+    For $\gamma\ge0$ the graph kernel has these properties, and
     $k_t(i,j)=e^{-\gamma d(i,j)/2^t}$, with value zero at infinite distance.
 \end{lemma}
 \begin{proof}\leanok
@@ -1320,7 +1332,9 @@ and the basis bounds below are the corrected statements under
         ManyBody.LowEnergyExample.energy_eq_groundEnergy_iff,
         ManyBody.LowEnergyExample.hamiltonian_mulVec_eq_iff}
     \leanok
-    The terms acting on site $0$ cancel, and
+    On the sites $0,\dots,m+2$, $m\ge0$, each with a spin $\tfrac12$, let
+    $H_0=S^x_0+S^y_0$, $H_1=-S^x_0-S^z_1$, $H_2=-S^y_0+S^z_2$ and $H_i=S^z_i$
+    for $i\ge3$, and let $H=\sum_iH_i$. The terms acting on site $0$ cancel, and
     $H=-S^z_1+\sum_{i\ge2}S^z_i$. Its least eigenvalue is
     $E_0=-(m+2)/2$, and the eigenspace for $E_0$ is spanned by the two
     configurations with spin $1$ up, every spin $i\ge2$ down and spin $0$
