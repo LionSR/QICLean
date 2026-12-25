@@ -61,7 +61,7 @@ For `L ≥ 16` one has `n₀ ≥ 3`, so this family no longer reaches `n₀`. Th
 
 Float exact diagonalization per fragment: dense eigenvalues for fragments of at most 1500 states,
 shift-invert near `n₀` for larger ones. The multiplicity of `E = n₀` equals the number of bubble
-eigenstates for `L = 16, 18, 20, 22, 24, 26, 28` (16, 60, 5, 55, 210, 26, 196), and every hit lies in a
+eigenstates for `L = 16, 18, 20, 22, 24, 26, 28, 30` (16, 60, 5, 55, 210, 26, 196, 5), and every hit lies in a
 bubble fragment, of size `2^{n₀}`. Up to `L = 20`, the only integer eigenvalues between 1 and `n₀ + 2` that
 non-bubble fragments have are 1 and 2.
 
