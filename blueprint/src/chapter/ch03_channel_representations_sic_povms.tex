@@ -23,10 +23,9 @@
     \]
     Since every summand on the left is non-negative, equality in
     Cauchy--Schwarz holds precisely when every difference $x_i-x_j$ vanishes.
-    This argument also includes the empty and singleton cases.
 \end{proof}
 
-This criterion is the equality condition invoked for the off-diagonal overlaps
+This is the equality condition for the off-diagonal overlaps
 and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
     equations~(2.31)--(2.32)]{Wolf2012Quantum}.
 
@@ -74,10 +73,8 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
 
 \begin{proof}\leanok
     \uses{thm:finite_cauchy_schwarz_equality}
-    Equality holds precisely when all eigenvalues of $Q$ coincide. If their
-    common value is $r$, unitary diagonalization gives
-    $Q=U(r\Id)U^\dagger=r\Id$. The converse follows by direct substitution.
-    When $D=0$, every matrix is the zero matrix, so the same conclusion holds.
+    Equality holds precisely when all eigenvalues of $Q$ coincide, that is, when
+    $Q=U(r\Id)U^\dagger=r\Id$ for their common value $r$.
 \end{proof}
 
 \begin{theorem}[Trace bound at unit purity]
@@ -114,9 +111,8 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
     \end{align*}
     Each $\lambda_i$ lies in $[0,1]$, and
     $\sum_i\lambda_i(1-\lambda_i)=0$. Hence every eigenvalue is either zero
-    or one. Thus $P^2=P$, and its rank equals its trace, namely one. Conversely,
-    a rank-one orthogonal projection has one unit eigenvalue and all remaining
-    eigenvalues zero, so its trace is one.
+    or one. Thus $P^2=P$, and its rank equals its trace, namely one. The
+    converse is clear.
 \end{proof}
 
 \section{The SIC--POVM overlap bound}
@@ -215,8 +211,7 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
 \end{theorem}
 
 \begin{proof}\leanok
-    The unit-purity identity implies $P\ne0$, and a singleton containing a
-    nonzero vector is linearly independent.
+    The unit-purity identity implies $P\ne0$.
 \end{proof}
 
 \section{Symmetric informationally complete measurements}
@@ -314,17 +309,14 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
          & =P_j+\frac1{d+1}\sum_{i\ne j}P_i \\
          & =\frac{d}{d+1}(P_j+\Id).
     \end{align*}
-    The operator-basis property therefore yields
-    \begin{align*}
-        F(X)=\frac{d}{d+1}\left(X+\tr(X)\Id\right)
-    \end{align*}
-    for every $X\in\MN{d}$, that is,
+    The $P_j$ are a basis, so $F(X)=\frac{d}{d+1}\left(X+\tr(X)\Id\right)$ for
+    every $X\in\MN{d}$:
     \begin{tnmath}
         \[ \sum_i\; \tn{ P_i) & (P_i \\ & } = \frac d{d+1} \Bigl(\; \tn{ - \\ - } + \tn{ ) & ( \\ & } \;\Bigr) . \]
     \end{tnmath}
-    Expanding the right-hand side of
-    \eqref{eq:sic_povm_diagonal_representation} and substituting this identity
-    gives $\rho$.
+    With $\sum_iP_i=d\Id$, the right-hand side of
+    \eqref{eq:sic_povm_diagonal_representation} is
+    $\frac{d+1}dF(\rho)-\tr(\rho)\Id=\rho$.
 \end{proof}
 
 \begin{theorem}[SIC Kraus channel]
@@ -335,26 +327,20 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
     \leanok
     \uses{thm:sic_povm_diagonal_representation, thm:sic_povm_normalizations}
     For every $\rho\in\MN{d}$,
-    \begin{align}
+    \begin{align*}
         \frac1d\sum_{i=1}^{d^2}P_i\rho P_i
         =\frac{\Id\tr(\rho)+\rho}{d+1}.
-        \label{eq:sic_povm_kraus_channel}
-    \end{align}
+    \end{align*}
     Equivalently, the left-hand side is the quantum channel with Kraus
     operators $K_i=P_i/\sqrt d$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Rank-one sandwiching gives
-    \begin{align*}
-        P_i\rho P_i=\tr(\rho P_i)P_i,
-    \end{align*}
+    Since $P_i$ has rank one,
     \begin{tnmath}
-        \[ \tn{ P_i & \rho) \\ \bar P_i & } = \tn{ P_i) & (P_i & \rho) \\ & & } . \]
+        \[ P_i\rho P_i = \tn{ P_i & \rho) \\ \bar P_i & } = \tn{ P_i) & (P_i & \rho) \\ & & } = \tr(P_i\rho)P_i , \]
     \end{tnmath}
-    Summing this identity and applying the frame-operator formula in the proof
-    of Theorem~\ref{thm:sic_povm_diagonal_representation} proves
-    \eqref{eq:sic_povm_kraus_channel}. The Kraus normalization in
-    Theorem~\ref{thm:sic_povm_normalizations} proves that this map is a quantum
-    channel.
+    and the sum over $i$ is $F(\rho)$ in the proof of
+    Theorem~\ref{thm:sic_povm_diagonal_representation}. The map is a channel by
+    Theorem~\ref{thm:sic_povm_normalizations}.
 \end{proof}

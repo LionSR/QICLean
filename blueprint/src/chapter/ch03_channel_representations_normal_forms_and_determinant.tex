@@ -26,14 +26,13 @@
     \lean{TracePairingSelfDualBasis}
     \leanok
     A basis $\{\sigma_i\}_i$ of $\MN{D}$ is \emph{trace-self-dual} when
-    its coordinate functionals are given by trace pairing:
-    \begin{align}
-        X &= \sum_i \tr(\sigma_i X)\sigma_i.
-        \label{eq:representations_self_dual}
-    \end{align}
-    Equivalently, $\sum_i\sigma_i\tr(\sigma_i\,\cdot\,)$ is the identity map,
+    its coordinate functionals are given by trace pairing,
+    $X=\sum_i\sigma_i\tr(\sigma_iX)$ for every $X$:
     \begin{tnmath}
-        \[ \sum_i\; \tn{ \sigma_i) & (\sigma_i \\ & } = \tn{ - \\ - } . \]
+        \begin{equation}
+            \tn{ - \\ - } = \sum_i\; \tn{ \sigma_i) & (\sigma_i \\ & } .
+            \label{eq:representations_self_dual}
+        \end{equation}
     \end{tnmath}
 \end{definition}
 
@@ -43,9 +42,8 @@
     \uses{def:trace_pairing_self_dual_basis}
     For a linear map $T : \MN{D} \to \MN{D}$ and a trace-self-dual basis
     $\{\sigma_i\}$, define coefficients
-    $t_{ij}:=\tr(\sigma_i T(\sigma_j))$,
     \begin{tnmath}
-        \[ t_{ij} = \tn{ (\sigma_i & T & \sigma_j) \\ & & } . \]
+        \[ t_{ij} := \tr(\sigma_i T(\sigma_j)) = \tn{ (\sigma_i & T & \sigma_j) \\ & & } . \]
     \end{tnmath}
 \end{definition}
 
@@ -55,25 +53,15 @@
     \uses{def:trace_pairing_self_dual_basis, def:trace_pairing_coeff}
     If $\{\sigma_i\}$ is trace-self-dual, then every linear map
     $T : \MN{D} \to \MN{D}$ admits the expansion
-    \begin{align}
-        T(\rho)
-        &= \sum_i \sum_j t_{ij}\tr(\sigma_j\rho)\sigma_i,
-        \label{eq:representations_trace_expansion}\\
-        t_{ij}
-        &= \tr(\sigma_i T(\sigma_j)).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ T(\rho) = \tn{ T & \rho) \\ & } = \sum_{i,j}\; \tn{ \sigma_i) & (\sigma_i & T & \sigma_j) & (\sigma_j & \rho) \\ & & & & & }
+            = \sum_{i,j} t_{ij}\tr(\sigma_j\rho)\sigma_i . \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Expand $\rho$ and each $T(\sigma_j)$ in the chosen basis and substitute.
-    The trace-self-dual identity (\ref{eq:representations_self_dual}) replaces
-    coordinates by traces, giving the double-sum formula
-    (\ref{eq:representations_trace_expansion}):
-    \begin{tnmath}
-        \[ T(\rho) = \tn{ T & \rho) \\ & } = \sum_{i,j}\; \tn{ \sigma_i) & (\sigma_i & T & \sigma_j) & (\sigma_j & \rho) \\ & & & & & } . \]
-    \end{tnmath}
+    Insert (\ref{eq:representations_self_dual}) on both sides of $T$.
 \end{proof}
 
 %% =========================================================
@@ -81,16 +69,12 @@
 \label{sec:svd_normal_form}
 %% =========================================================
 
-The results in this section are ordinary singular value decompositions in the
-general complex matrix-algebraic setting. They are useful for transfer matrices, but
-they are not the real $3\times3$ singular value decomposition arising from the
-    $\mathrm{SO}(3)$ action on the traceless Pauli block of a qubit channel in
-\cite[Section~2.4]{Wolf2012Quantum}. The Lorentz normal form theorem
-(Theorem~\ref{thm:lorentz_normal_form_qubit}) instead uses general invertible
-Kraus-rank-one completely positive filterings. Its proof requires the
-minimisation argument and Lorentz-orbit analysis in
-\cite[Propositions~2.9 and~2.11]{Wolf2012Quantum}; see
-Section~\ref{sec:lorentz_normal_form}.
+These are ordinary singular value decompositions of complex matrices. The real
+$3\times3$ decomposition that comes from the $\mathrm{SO}(3)$ action on the
+traceless Pauli block of a qubit channel \cite[Section~2.4]{Wolf2012Quantum} is
+a different one, and the Lorentz normal form
+(Theorem~\ref{thm:lorentz_normal_form_qubit}) uses general invertible filterings
+of Kraus rank one \cite[Propositions~2.9 and~2.11]{Wolf2012Quantum}.
 
 \begin{theorem}[SVD for positive semidefinite matrices]
     \label{thm:svd_posSemidef}
@@ -101,10 +85,8 @@ Section~\ref{sec:lorentz_normal_form}.
 \end{theorem}
 
 \begin{proof}\leanok
-    The spectral theorem for Hermitian matrices provides an orthonormal
-    eigenbasis with real eigenvalues. Positive semidefiniteness forces those
-    eigenvalues to be non-negative, and the decomposition is written in SVD
-    form with $U$ the eigenvector unitary and $\sigma$ the eigenvalue sequence.
+    This is the spectral theorem: $U$ has the eigenvectors as its columns, and
+    the eigenvalues $\sigma$ of a positive semidefinite matrix are non-negative.
 \end{proof}
 
 \begin{theorem}[SVD existence for invertible matrices]
@@ -123,12 +105,8 @@ Section~\ref{sec:lorentz_normal_form}.
 \end{proof}
 
 \begin{remark}[Sorted / unique singular values]
-    Theorem~\ref{thm:svd_of_isUnit} produces the singular values as an
-    unordered family, without the usual convention that $\sigma_i$ are sorted
-    in non-increasing order or the statement that they are uniquely determined
-    by $M$. Applications that distinguish individual singular values may also
-    require a non-increasing ordering and uniqueness of the resulting ordered
-    family. These refinements are not part of the present statement.
+    Theorem~\ref{thm:svd_of_isUnit} gives the singular values as an unordered
+    family; it states neither their order nor their uniqueness.
 \end{remark}
 
 %% =========================================================
@@ -136,8 +114,7 @@ Section~\ref{sec:lorentz_normal_form}.
 \label{sec:lorentz_normal_form}
 %% =========================================================
 
-This section states the existence theorems from
-\cite[Section~2.4]{Wolf2012Quantum}.
+The source is \cite[Section~2.4]{Wolf2012Quantum}.
 % The existing Wolf.* declarations referenced in this section live in
 % QICLean/Channel/LorentzNormalForm.lean. The correctly formulated Proposition 2.11
 % has no Lean declaration yet; declaration tags are omitted for pending results.
@@ -609,14 +586,13 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     $LHL^{\mathsf T}=H$ are equivalent.
 \end{theorem}
 \begin{proof}\leanok
-    Set $L=(B^{-1}A)^{\mathsf T}$. The Gram equality gives
-    \begin{align*}
+    Set $L=(B^{-1}A)^{\mathsf T}$. Then $BL^{\mathsf T}=A$ and, by the Gram
+    equality,
+    \[
         L^{\mathsf T}HL
-        &=B^{-1}(AHA^{\mathsf T})B^{-\mathsf T}\\
-        &=B^{-1}(BHB^{\mathsf T})B^{-\mathsf T}
-          =(B^{-1}B)H(B^{-1}B)^{\mathsf T}=H,\\
-        BL^{\mathsf T}&=BB^{-1}A=A.
-    \end{align*}
+        =B^{-1}(AHA^{\mathsf T})B^{-\mathsf T}
+        =B^{-1}(BHB^{\mathsf T})B^{-\mathsf T}=H.
+    \]
     If $H^2=I$ and $L^{\mathsf T}HL=H$, then
     $(HL^{\mathsf T}H)L=H(L^{\mathsf T}HL)=H^2=I$.
     A left inverse of a finite square matrix is also a right inverse,
@@ -659,12 +635,12 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     Let $\sigma_0=\Id,\sigma_1,\sigma_2,\sigma_3$ be the Pauli matrices.  The
     \emph{Pauli transfer matrix} of a linear map
     $T:\MN{2}\to\MN{2}$ is $\widehat T\in M_4(\C)$ with entries
-    \begin{align}
-        \widehat T_{ij}
-        &=\frac12\tr\!\left(\sigma_iT(\sigma_j)\right),
-        \qquad 0\leq i,j\leq3.
-        \label{eq:pauli_transfer_entries}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \widehat T_{ij} = \frac12\tr\!\left(\sigma_iT(\sigma_j)\right) = \frac12\; \tn{ (\sigma_i & T & \sigma_j) \\ & & } , \qquad 0\leq i,j\leq3 .
+            \label{eq:pauli_transfer_entries}
+        \end{equation}
+    \end{tnmath}
     We write
     \begin{align}
         \widehat T
@@ -675,9 +651,8 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         \end{pmatrix},
         \label{eq:pauli_transfer_blocks}
     \end{align}
-    where $\Delta=(\widehat T_{ij})_{i,j=1}^{3}$.  Thus $r^{\mathsf T}$ and
-    $v$ are exactly the two off-diagonal Pauli blocks.  This is the
-    representation used in \cite[Section~2.4, Eq.~(2.39)]{Wolf2012Quantum}.
+    where $\Delta=(\widehat T_{ij})_{i,j=1}^{3}$, as in
+    \cite[Section~2.4, Eq.~(2.39)]{Wolf2012Quantum}.
 \end{definition}
 
 \begin{definition}[Pauli-block diagonal truncation]
@@ -722,17 +697,8 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
             \end{pmatrix}
           =\widehat T_{00}\oplus\Delta.
     \end{align*}
-    Equivalently, entrywise,
-    \begin{align}
-        \widehat{T'}_{ij}
-        &=\begin{cases}
-            \widehat T_{ij},& i=j=0\text{ or }i,j\in\{1,2,3\},\\
-            0,&\text{otherwise}.
-          \end{cases}
-        \label{eq:pauli_block_truncation_entrywise}
-    \end{align}
     If $T$ is positive, then $T'$ is positive.  If $T$ is completely
-    positive, then $T'$ is completely positive.  These are precisely the
+    positive, then $T'$ is completely positive.  These are the
     forward implications proved in
     \cite[Proposition~2.10, Section~2.4]{Wolf2012Quantum}, following
     Eq.~(2.39); the local proof is at
@@ -741,9 +707,8 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 
 \begin{proof}\leanok
     In the Pauli basis, pre- and postcomposition by $\Theta$ multiply the
-    transfer matrix by $D$ on the right and left, respectively.  Averaging
-    with $D\widehat T D$ therefore gives
-    \eqref{eq:pauli_block_truncation_entrywise}.  Time reversal is positive,
+    transfer matrix by $D$ on the right and left, respectively, and averaging
+    with $D\widehat T D$ cancels $r$ and $v$.  Time reversal is positive,
     so $\Theta\circ T\circ\Theta$ is positive whenever $T$ is positive, and
     convexity gives positivity of $T'$.  If
     $T(X)=\sum_iK_iXK_i^\dagger$, then
@@ -764,10 +729,9 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     This map is Hermiticity preserving but not positive, since
     $T(\Id/2)=\diag(3/2,-1/2)$.  Its Pauli-block diagonal truncation is the
     completely depolarizing channel
-    $T'(X)=\tr(X)\Id/2$, which is completely positive.  Thus neither the
-    positivity converse nor the complete-positivity converse is valid.  See
-    \path{docs/paper-gaps/wolf_prop2_10_block_truncation_converse.tex} for the
-    focused source-correction record.
+    $T'(X)=\tr(X)\Id/2$, which is completely positive.  Thus neither converse
+    is valid.  See
+    \path{docs/paper-gaps/wolf_prop2_10_block_truncation_converse.tex}.
 \end{remark}
 
 \begin{definition}[SL-filtering operation]\label{def:sl_filtering}
@@ -811,16 +775,13 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         Wolf.SLFiltering.toInvertibleFilter_map}\leanok
     An \emph{invertible filtering operation} on $\MN{D}$ is a completely
     positive map
-    \begin{align*}
-        \Phi_X(A)=XAX^\dagger,
-        \qquad X\in\GL(D,\C).
-    \end{align*}
-    If $T:\MN{d_1}\to\MN{d_2}$, pre- and postfiltering are written in
-    Wolf's order as $\Phi_2\circ T\circ\Phi_1$.  The matrices $X$ are
-    retained as part of the data; in particular, matrices which differ by a
-    phase are not identified. In pictures,
     \begin{tnmath}
-        \[ \Phi_X(A) = \tn{ X & A) \\ \bar X & } \qquad\qquad \Phi_{X_2}\circ T\circ\Phi_{X_1} = \tn{ X_2 & T & X_1 \\ \bar X_2 & & \bar X_1 } . \]
+        \[ \Phi_X(A) = XAX^\dagger = \tn{ X & A) \\ \bar X & } , \qquad X\in\GL(D,\C) . \]
+    \end{tnmath}
+    The matrix $X$ is part of the data: matrices which differ by a phase are
+    not identified. Pre- and postfiltering of $T:\MN{d_1}\to\MN{d_2}$ is
+    \begin{tnmath}
+        \[ \Phi_{X_2}\circ T\circ\Phi_{X_1} = \tn{ X_2 & T & X_1 \\ \bar X_2 & & \bar X_1 } . \]
     \end{tnmath}
 \end{definition}
 
@@ -837,18 +798,14 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         c^D&=\det X, & X&=cS,\\
         \Phi_X&=|c|^2\Phi_S, & |c|^2&>0.
     \end{align*}
-    Moreover, $\Phi_X$ has Kraus rank exactly one.  The matrix scalar $c$
-    is complex and need not be positive real; positivity applies only to the
-    map scalar $|c|^2$.
+    Moreover, $\Phi_X$ has Kraus rank exactly one.
 \end{lemma}
 
 \begin{proof}\leanok
-    Choose a $D$th root $c$ of $\det X$.  Since $X$ is invertible, both
-    $\det X$ and $c$ are nonzero.  Put $S=c^{-1}X$.  Multiplicativity of the
-    determinant gives $\det S=1$, while direct expansion of
-    $(cS)A(cS)^\dagger$ gives
-    $\Phi_X=|c|^2\Phi_S$.  The displayed nonzero Kraus operator gives Kraus
-    rank at most one, and invertibility excludes Kraus rank zero.
+    Choose a $D$th root $c\neq0$ of $\det X\neq0$ and put $S=c^{-1}X$.  Then
+    $\det S=1$, and $(cS)A(cS)^\dagger=|c|^2SAS^\dagger$.  The single Kraus
+    operator $X$ gives Kraus rank at most one, and invertibility excludes Kraus
+    rank zero.
 \end{proof}
 
 \begin{lemma}[Scalar factors under pre- and postfiltering]
@@ -866,9 +823,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Substitute $\Phi_{X_i}=|c_i|^2\Phi_{S_i}$ and use linearity of $T$ and
-    of the outer filtering operation.  The two real scalars combine as
-    $|c_1|^2|c_2|^2=|c_1c_2|^2$.
+    Substitute $\Phi_{X_i}=|c_i|^2\Phi_{S_i}$ and use linearity.
 \end{proof}
 
 \begin{lemma}[Positive-definite trace lower bound]\label{lem:posdef_trace_lower_bound}
@@ -891,8 +846,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     spectral theorem. Since $X^{\dagger}X$ is also positive semidefinite, the
     trace product
     $\tr\!\left(X^{\dagger}X(M-\lambda_{\min}(M)\Id)\right)$
-    is non-negative. Expanding this expression and cycling the trace gives
-    (\ref{eq:representations_posdef_trace_bound}).
+    is non-negative, which is (\ref{eq:representations_posdef_trace_bound}).
 \end{proof}
 
 \begin{lemma}[Extremal eigenvalue bounds for Hermitian matrices]
@@ -904,10 +858,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     Hermitian matrix $H$ satisfies $H\le\lambda_{\max}(H)\Id$.
 \end{lemma}
 \begin{proof}\leanok
-    Both bounds follow by unitary diagonalization: every eigenvalue of a
-    positive definite matrix is strictly positive, and every eigenvalue of $H$
-    is at most $\lambda_{\max}(H)$, so $\lambda_{\max}(H)\Id-H$ is positive
-    semidefinite.
+    Diagonalize $M$ and $H$ by unitaries.
 \end{proof}
 
 \begin{lemma}[Determinant AM--GM Hilbert--Schmidt bound]
@@ -920,18 +871,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 
 \begin{proof}
     \leanok
-    The matrix $A^{\dagger}A$ is positive semidefinite and has determinant
-    $|\det A|^{2}=1$. Thus the product of its Hermitian eigenvalues is one.
-    Denoting the eigenvalues of $A^{\dagger}A$ by
-    $\lambda_{1},\ldots,\lambda_{D}\geq0$, the arithmetic-geometric mean
-    inequality gives
-    \begin{align*}
-        \frac{\lambda_{1}+\cdots+\lambda_{D}}{D}
-        &\geq(\lambda_{1}\cdots\lambda_{D})^{1/D}
-         =1.
-    \end{align*}
-    Therefore
-    $\tr(A^{\dagger}A)=\lambda_{1}+\cdots+\lambda_{D}\geq D$.
+    The eigenvalues $\lambda_{1},\ldots,\lambda_{D}\geq0$ of $A^{\dagger}A$ have
+    the product $|\det A|^{2}=1$, so by the arithmetic-geometric mean inequality
+    $\tr(A^{\dagger}A)=\lambda_{1}+\cdots+\lambda_{D}
+    \geq D(\lambda_{1}\cdots\lambda_{D})^{1/D}=D$.
 \end{proof}
 
 \begin{lemma}[Kronecker Hilbert--Schmidt trace multiplicativity]
@@ -939,22 +882,17 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \lean{Matrix.trace_conjTranspose_mul_self_kronecker}
     \leanok
     For complex matrices $A$ and $B$ of compatible rectangular sizes,
-    \begin{align}
-        \tr\!\left((A\otimes_{k}B)^{\dagger}
-            (A\otimes_{k}B)\right)
-        &=\tr(A^{\dagger}A)\tr(B^{\dagger}B).
-        \label{eq:representations_kronecker_hs}
-    \end{align}
+    \begin{tnmath}
+        \[ \tr\!\left((A\otimes_{k}B)^{\dagger}(A\otimes_{k}B)\right)
+            = \tn[trace=y]{ A^\dagger : gate, yellow & B^\dagger : gate, yellow \\ A : gate, yellow & B : gate, yellow }
+            = \tr(A^{\dagger}A)\tr(B^{\dagger}B) . \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Use
-    $(A\otimes_{k}B)^{\dagger}=A^{\dagger}\otimes_{k}B^{\dagger}$, the mixed
-    product identity for Kronecker products, and
-    $\tr(C\otimes_{k}D)=\tr(C)\tr(D)$. With
-    $C=A^{\dagger}A$ and $D=B^{\dagger}B$, these identities give
-    (\ref{eq:representations_kronecker_hs}).
+    The two loops are not joined:
+    $(A\otimes_{k}B)^{\dagger}(A\otimes_{k}B)=A^{\dagger}A\otimes_{k}B^{\dagger}B$.
 \end{proof}
 
 % Lean: Wolf.infimum_is_attained
@@ -969,19 +907,16 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
             (S_{2}\otimes_{k}S_{1})^{\dagger}\right]
     \end{align*}
     over $S_{1}\in\MN{d_1}$ and $S_{2}\in\MN{d_2}$ with
-    $\det S_{1}=\det S_{2}=1$ is attained.  The two tensor factors may have
-    different dimensions.
+    $\det S_{1}=\det S_{2}=1$ is attained.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:posdef_trace_lower_bound, lem:det_amgm_hilbert_schmidt_bound,
     lem:kronecker_hilbert_schmidt_trace}
-    Write $X=S_{2}\otimes_{k}S_{1}$.
-    Lemma~\ref{lem:posdef_trace_lower_bound} gives the trace lower bound below.
-    Lemma~\ref{lem:kronecker_hilbert_schmidt_trace} factors the
-    Hilbert--Schmidt trace. For each $i\in\{1,2\}$,
-    Lemma~\ref{lem:det_amgm_hilbert_schmidt_bound} supplies the first row.
-    Together,
+    Write $X=S_{2}\otimes_{k}S_{1}$. By
+    Lemmas~\ref{lem:det_amgm_hilbert_schmidt_bound},
+    \ref{lem:posdef_trace_lower_bound}
+    and~\ref{lem:kronecker_hilbert_schmidt_trace}, for $i\in\{1,2\}$,
     \begin{align*}
         \tr(S_i^\dagger S_i)
         &=\|S_i\|^2\geq d_i,
@@ -1012,22 +947,15 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     For a non-negative family $f_{0},\ldots,f_{D-1}$ of real numbers, or more
     generally for a non-negative family indexed by a finite set with $D$
     elements,
-    \begin{align}
+    \begin{align*}
         D^{D}\prod_{i}f_{i}
         &\leq\left(\sum_{i}f_{i}\right)^{D}.
-        \label{eq:representations_amgm_prod_sum}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
-    Apply the weighted arithmetic--geometric-mean inequality with uniform
-    weights $1/D$:
-    \begin{align*}
-        \left(\prod_{i}f_{i}\right)^{1/D}
-        &\leq\frac{1}{D}\sum_{i}f_{i}.
-    \end{align*}
-    Raising both sides to the $D$-th power gives
-    (\ref{eq:representations_amgm_prod_sum}).
+    This is the $D$-th power of the arithmetic--geometric-mean inequality
+    $\bigl(\prod_{i}f_{i}\bigr)^{1/D}\leq\frac{1}{D}\sum_{i}f_{i}$.
 \end{proof}
 
 % Lean: Matrix.PosSemidef.pow_card_mul_det_re_le_trace_re_pow,
@@ -1053,14 +981,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Both $\det M=\prod_{i}\lambda_{i}$ and
-    $\tr M=\sum_{i}\lambda_{i}$ are expressed through the non-negative
-    eigenvalues $\lambda_i$ of $M$. The bound is the
-    arithmetic--geometric-mean inequality with uniform weights $1/D$, raised
-    to the $D$-th power; for a $D \times D$ matrix, equality holds exactly
-    when all eigenvalues coincide, that is, when $M$ is a scalar matrix.
-    Relabelling along a bijection with the index set of a $D \times D$ matrix
-    carries the inequality to an arbitrary finite index set of $D$ elements.
+    Apply Lemma~\ref{lem:amgm_prod_sum} to the non-negative eigenvalues
+    $\lambda_i$ of $M$, with $\det M=\prod_{i}\lambda_{i}$ and
+    $\tr M=\sum_{i}\lambda_{i}$. Equality holds exactly when all eigenvalues
+    coincide, that is, when $M$ is a scalar matrix.
 \end{proof}
 
 % Lean: Wolf.exists_normal_form_generic_tau
@@ -1078,12 +1002,8 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
           (X_2\otimes X_1)^\dagger\right].
     \end{align*}
     In particular, for
-    \begin{align*}
-        \tau'
-        &:=(S_2\otimes S_1)\tau(S_2\otimes S_1)^\dagger,
-    \end{align*}
     \begin{tnmath}
-        \[ \tau' = \tn{ S_2 & S_1 \\ \tau & \\ S_2^\dagger & S_1^\dagger } , \]
+        \[ \tau' := (S_2\otimes S_1)\tau(S_2\otimes S_1)^\dagger = \tn{ S_2 & S_1 \\ \tau & \\ S_2^\dagger & S_1^\dagger } , \]
     \end{tnmath}
     both partial traces are proportional to the respective identity matrices:
     \begin{align}
@@ -1100,12 +1020,9 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \uses{lem:infimum_is_attained, lem:trace_det_amgm}
     Choose a minimizing pair $(S_1,S_2)$ by
     Lemma~\ref{lem:infimum_is_attained}. Hold $S_2$ fixed and set
-    \begin{align*}
-        \rho_2
-        &:=(S_2\otimes\Id_{d_1})\tau
-          (S_2\otimes\Id_{d_1})^\dagger,
-        &M_1&:=\tr_2[\rho_2].
-    \end{align*}
+    \begin{tnmath}
+        \[ M_1 := \tr_2\bigl[(S_2\otimes\Id_{d_1})\tau(S_2\otimes\Id_{d_1})^\dagger\bigr] = \tn[trace=y_1]{ S_2 & | \\ \tau & \\ S_2^\dagger & | } . \]
+    \end{tnmath}
     Positive-definiteness of $\tau$ and invertibility of $S_2$ imply that
     $M_1$ is positive-definite. The defining minimality of $(S_1,S_2)$ says
     that $S_1$ minimizes $\tr(XM_1X^\dagger)$ over
@@ -1136,7 +1053,6 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \cite[Proposition~2.9]{Wolf2012Quantum}; the rectangular form with
     independent dimensions is
     Theorem~\ref{thm:exists_normal_form_generic_rect}.
-    % See docs/paper-gaps/wolf_prop28_square_case.tex (restriction resolved)
 \end{theorem}
 
 \begin{proof}\leanok
@@ -1159,7 +1075,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     $\tr(SMS^{\dagger})\geq D(\det M)^{1/D}$, with equality at the minimiser;
     by the equality case of Lemma~\ref{lem:trace_det_amgm}, this forces
     $SMS^{\dagger}\propto\Id$, hence both partial traces are proportional to
-    the identity, which is exactly the doubly-stochastic condition.
+    the identity.
 \end{proof}
 
 \begin{definition}[Doubly-stochastic map between matrix algebras]
@@ -1193,16 +1109,15 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     Apply Theorem~\ref{thm:exists_normal_form_generic_tau} to the rectangular
     Choi matrix $\tau$ of $T$, and let $S_1,S_2$ be the resulting
     determinant-one matrices. Define $\Phi_1,\Phi_2$ to be the filterings with
-    matrices $S_1^{\mathsf T}$ and $S_2$, respectively. The Choi matrix of
-    $\Phi_2\circ T\circ\Phi_1$ is then the minimizing representative
-    $(S_2\otimes S_1)\tau(S_2\otimes S_1)^\dagger$, since
-    $S_1^{\mathsf T}$ becomes $S_1$ when its line is bent up: with
-    $T(A)=\sum_iK_iAK_i^\dagger$,
+    matrices $S_1^{\mathsf T}$ and $S_2$, respectively. For
+    $T(A)=\sum_iK_iAK_i^\dagger$ the Choi matrix of
+    $\Phi_2\circ T\circ\Phi_1$ is
     \begin{tnmath}
         \[ \frac1{d_1}\; \tn{ S_2 & \\ K : gate, gray, left=@i & | \\ S_1^{\mathsf T} & | \\ \cup & \\ \cap & \\ \bar S_1 & | \\ K^\dagger : gate, gray, left=@i & | \\ S_2^\dagger & }
             = \frac1{d_1}\; \tn{ S_2 & S_1 \\ K : gate, gray, left=@i & | \\ \cup & \\ \cap & \\ K^\dagger : gate, gray, left=@i & | \\ S_2^\dagger & S_1^\dagger } . \]
     \end{tnmath}
-    Its two partial
+    that is, $(S_2\otimes S_1)\tau(S_2\otimes S_1)^\dagger$, since
+    $S_1^{\mathsf T}$ becomes $S_1$ when its line is bent up. Its two partial
     traces are scalar by
     Equation~\eqref{eq:representations_generic_tau_marginals}, and the
     rectangular Choi identities
@@ -1316,29 +1231,21 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         q_2 & =\frac{1-s_1+s_2-s_3}{4}, &
         q_3 & =\frac{1-s_1-s_2+s_3}{4}.
     \end{align*}
-    Verstraete--Verschelde instead print
-    $1-s_1-s_2-s_3\geq0$ in Theorem~8.  Their preceding Equation~(16) uses
-    $R_\Phi$ as the Bloch transfer matrix, so the identity channel has
-    $R_\Phi=\operatorname{diag}(1,1,1,1)$ and violates the printed inequality.
-    The all-minus sign is therefore inconsistent with their own convention;
-    it is not used in this construction and no silent change of the parameter
-    $s_3$ is made.
-    They sum to one.  If every $q_i$ is nonnegative, put $p_i=\sqrt{q_i}$.
+    They sum to one.  (Verstraete--Verschelde print $1-s_1-s_2-s_3\geq0$ in
+    Theorem~8, which the identity channel violates: in the convention of their
+    Equation~(16) it has $R_\Phi=\operatorname{diag}(1,1,1,1)$.)
+    If every $q_i$ is nonnegative, put $p_i=\sqrt{q_i}$.
     Then the source family
     $\{p_0\sigma_0,p_1\sigma_1,p_2\sigma_2,p_3\sigma_3\}$ from
     \cite[Theorem~8, Eq.~(18)]{VerstraeteVerschelde2002QuantumChannels},
     specialized to $A=B=\Id$, defines a
     bistochastic channel whose Pauli transfer matrix is
     $\operatorname{diag}(1,s_1,s_2,s_3)$.  Its Choi rank is exactly
-    $\#\{i\mid q_i\ne0\}$, so all diagonal rank-drop boundaries are retained.
-    Simultaneous nonnegativity of the four weights is equivalent to
-    nonnegativity of their four displayed numerators.  This construction shows
-    that those inequalities suffice for the displayed Pauli family to be a
-    channel; it makes no converse assertion for a separately specified
-    diagonal map.
+    $\#\{i\mid q_i\ne0\}$.
     Under the ordered convention
     $1\geq s_1\geq s_2\geq\lvert s_3\rvert$, Wolf's
-    $s_1+s_2\leq1+s_3$ from Equation~(2.40) implies all four.
+    $s_1+s_2\leq1+s_3$ from Equation~(2.40) implies that all four weights are
+    nonnegative.
 
     For every $x\in[0,1]$, the three Kraus operators displayed in
     \cite[Theorem~8, Eq.~(19)]{VerstraeteVerschelde2002QuantumChannels}
@@ -1357,24 +1264,17 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \end{align*}
     it has $\Delta=0$, $v=(0,0,1)$, and Choi/Kraus rank $2$.
 
-    These are constructions and rank calculations for the representatives in
-    \cite[Theorem~8, Eqs.~(17)--(19)]{VerstraeteVerschelde2002QuantumChannels}.
-    The diagonal rank formula is the direct Bell-family calculation from
-    Equation~(18).  The non-diagonal and singular rank statements agree with
-    cases 2 and 3 of \cite[Theorem~18]{WolfCirac2008Dividing}.  This does not
-    prove the Lorentz-orbit classification or derive that the non-diagonal
-    parameter must lie in $[0,1]$.
-    The normalized Choi convention is
-    $\tau=\frac14\sum_{ij}\widehat T_{ij}\sigma_i\otimes\sigma_j^{\mathsf T}$;
-    hence its raw Pauli correlation matrix satisfies
-    $R_{\mathrm{raw}}(\tau)=\widehat T\operatorname{diag}(1,1,-1,1)$ because
-    $\sigma_2^{\mathsf T}=-\sigma_2$.  Verstraete--Verschelde define $R_\Phi$
-    only after taking the first-factor partial transpose of their dual state
-    and then use it as the Bloch transfer matrix.  Thus $R_\Phi$ corresponds
-    to $\widehat T$, not to $R_{\mathrm{raw}}(\tau)$; the displayed sign matrix
-    is the explicit bridge.  In particular, the partial-transpose sign has
-    already been absorbed before their Theorem~8 parameters are introduced and
-    cannot account for its printed all-minus constraint.
+    The representatives are those of
+    \cite[Theorem~8, Eqs.~(17)--(19)]{VerstraeteVerschelde2002QuantumChannels};
+    the non-diagonal and singular ranks agree with
+    cases 2 and 3 of \cite[Theorem~18]{WolfCirac2008Dividing}.
+    The normalized Choi matrix is
+    $\tau=\frac14\sum_{ij}\widehat T_{ij}\sigma_i\otimes\sigma_j^{\mathsf T}$,
+    so its Pauli correlation matrix is
+    $\widehat T\operatorname{diag}(1,1,-1,1)$, because
+    $\sigma_2^{\mathsf T}=-\sigma_2$.  The $R_\Phi$ of Verstraete--Verschelde,
+    defined after a partial transpose of the first factor of their dual state,
+    is $\widehat T$.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -1625,15 +1525,11 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \begin{align*}
         M(x)&\longmapsto XM(x)X^\dagger=M(L(X)x).
     \end{align*}
-    Its Pauli-basis entries are
-    \begin{align*}
-        L(X)_{ij}
-        &=\frac12\tr\!\left(\sigma_iX\sigma_jX^\dagger\right).
-    \end{align*}
+    Its Pauli-basis entries are the real numbers
     \begin{tnmath}
-        \[ L(X)_{ij} = \frac12\; \tn{ (\sigma_i : matrix, green & X & \sigma_j) : matrix, green \\ & \bar X & } \]
+        \[ L(X)_{ij} = \frac12\tr\!\left(\sigma_iX\sigma_jX^\dagger\right) = \frac12\; \tn{ (\sigma_i : matrix, green & X & \sigma_j) : matrix, green \\ & \bar X & } . \]
     \end{tnmath}
-    The trace is real.  This is the four-dimensional action in
+    This is the four-dimensional action in
     \cite[Eq.~(2.41)]{Wolf2012Quantum}; it is not the three-dimensional
     adjoint action $M\mapsto UMU^{-1}$ on traceless Pauli matrices.
     The special orthochronous Lorentz group is described, in the row-action
@@ -1845,24 +1741,14 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Expand each matrix in the four-Pauli basis using the trace pairing in
-    Equation~\ref{eq:pauli_transfer_entries}. Postfiltering by $\Phi_{X_2}$
-    multiplies each transfer-matrix column on the left by $L_{2,\C}$, while
-    prefiltering by $\Phi_{X_1}$ multiplies each row on the right by
-    $L_{1,\C}$. Combining these two finite sums gives
-    Equation~\ref{eq:representations_pauli_transfer_spinor_action}, the picture
-    being, with $\tfrac12\sum_k\sigma_k\tr(\sigma_k\,\cdot\,)=\id$ between the
-    maps,
+    Insert $\id=\tfrac12\sum_k\sigma_k\tr(\sigma_k\,\cdot\,)$ on both sides of $T$,
     \begin{tnmath}
         \[ \tn{ X_2 & T & X_1 \\ \bar X_2 & & \bar X_1 } = \frac14\sum_{k,l}\; \tn{ X_2 & \sigma_k) : matrix, green & (\sigma_k : matrix, green & T & \sigma_l) : matrix, green & (\sigma_l : matrix, green & X_1 \\ \bar X_2 & & & & & & \bar X_1 } . \]
     \end{tnmath}
-    For a
-    Hermiticity-preserving map, the trace of the product of the two Hermitian
-    matrices $\sigma_i$ and $T(\sigma_j)$ is real, giving the stated real
-    specialization.
+    and read off the Pauli entries (\ref{eq:pauli_transfer_entries}).
+    For a Hermiticity-preserving map, the trace of the product of the two
+    Hermitian matrices $\sigma_i$ and $T(\sigma_j)$ is real.
 \end{proof}
-
-%% The following sections will not be needed for the fundamental theorem of the matrix product states.
 
 %% =========================================================
 \section{Determinant of a quantum channel}
@@ -1902,10 +1788,9 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Vectorization identifies $T$ with a Kronecker product
-    $\overline{U}\otimes U$,
+    Vectorization turns $T$ into the Kronecker product
     \begin{tnmath}
-        \[ \widehat T = \tn{ U \\ \bar U } , \]
+        \[ \widehat T = \tn{ U \\ \bar U } = \overline U\otimes U , \]
     \end{tnmath}
     whose determinant is
     $\overline{\det U}^{\,D}(\det U)^D=1$.
@@ -1948,14 +1833,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     conjugating the channel matrix entrywise is the same as conjugating the
     map by the pair-swap involution induced by $X\mapsto X^{\mathsf T}$.
     Determinant multiplicativity and involutivity therefore give
-    $\overline{\det T}=\det T$, which is the source's conjugate-pair reality
-    argument in coordinates.
-
-    Every eigenvalue $\mu$ of $T$ satisfies $|\mu|\leq1$
-    (positivity and trace preservation force spectral radius~$\leq1$).
-    Since $\det T$ is the product of the eigenvalues
-    (counted with algebraic multiplicity), the bound
-    $|\det T|=\prod_i|\mu_i|\leq1$ follows by induction.
+    $\overline{\det T}=\det T$. By
+    Theorem~\ref{thm:positive_tp_eigenvalue_disk} every eigenvalue satisfies
+    $|\mu_i|\leq1$, so $|\det T|=\prod_i|\mu_i|\leq1$, counted with algebraic
+    multiplicity.
 \end{proof}
 
 \begin{theorem}[Determinant saturation for positive trace-preserving maps]
@@ -1996,8 +1877,8 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     $T^{n_i-1}(A)$; closedness of the positive-semidefinite cone makes
     $T^{-1}$ positive.
 
-    Thus $T$ maps the positive-semidefinite cone onto itself.  The already
-    formalized cone/rank/Wigner route of Wolf Proposition~3.6 gives
+    Thus $T$ maps the positive-semidefinite cone onto itself, and
+    Theorem~\ref{thm:wolf_prop_3_6}, Wolf's Proposition~3.6, gives
     $T(A)=YAY^\dagger$ or $T(A)=YA^{\mathsf T}Y^\dagger$ with $Y$
     invertible.  Trace preservation and nondegeneracy of the trace pairing
     imply $Y^\dagger Y=\Id$, so $Y$ is unitary.  Conversely, unitary
@@ -2034,9 +1915,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     In the matrix-unit basis, transposition is the permutation that exchanges
     $E_{ij}$ and $E_{ji}$.  It fixes the $D$ diagonal units and partitions the
     remaining $D^2-D$ units into $D(D-1)/2$ transpositions, giving the displayed
-    sign.  Splitting $D$ into its even and odd cases proves that
-    $D(D-1)/2$ and $\lfloor D/2\rfloor$ have the same parity.  The source-facing
-    classifications then follow from determinant saturation and the fact that
+    sign.  For even and for odd $D$, the numbers
+    $D(D-1)/2$ and $\lfloor D/2\rfloor$ have the same parity.  The
+    classifications then follow from determinant saturation
+    (Theorem~\ref{thm:channelDet_norm_eq_one_iff_positive_tp}), since
     every unitary conjugation has determinant one.
 \end{proof}
 
@@ -2053,8 +1935,7 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Rewrite the channel determinant as the determinant of the underlying
-    linear endomorphism and apply multiplicativity of the latter.
+    The determinant of linear endomorphisms is multiplicative.
 \end{proof}
 
 \begin{theorem}[Determinant monotonicity under composition: algebraic part]
@@ -2079,16 +1960,9 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \begin{proof}\leanok
     \uses{thm:channelDet_comp, thm:channelDet_norm_le_one}
     Theorem~\ref{thm:channelDet_comp} gives
-    $|\det(T_1T_2)|=|\det T_1|\,|\det T_2|$.  The determinant bound for
-    $T_2$ proves the inequality.  Cancelling the nonzero factor
-    $|\det T_1|$ proves the equality split; when that factor is zero,
-    equality is automatic.
-
-    The source's further replacement of $|\det T_2|=1$ by ``unitary
-    conjugation or matrix transposition'' is exactly
-    Theorem~\ref{thm:channelDet_norm_eq_one_iff_positive_tp}; the present
-    declaration isolates the algebraic equality split so the saturation
-    classification remains reusable.
+    $|\det(T_1T_2)|=|\det T_1|\,|\det T_2|$, which gives the equality cases, and
+    $|\det T_2|\leq1$ gives the inequality.  The maps with $|\det T_2|=1$ are
+    those of Theorem~\ref{thm:channelDet_norm_eq_one_iff_positive_tp}.
 \end{proof}
 
 \begin{definition}[Inverse of a bijective matrix endomorphism]
@@ -2099,9 +1973,8 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         ChannelDeterminant.Internal.comp_inverseOfBijective,
         ChannelDeterminant.Internal.inverseOfBijective_comp}
     \leanok
-    Let $T:\MN{D}\to\MN{D}$ be a bijective complex-linear map.  Write
-    $T^{-1}$ for the inverse linear map supplied by the associated linear
-    equivalence; it is both a left and a right inverse of $T$.
+    For a bijective complex-linear map $T:\MN{D}\to\MN{D}$, write $T^{-1}$ for
+    its two-sided inverse, which is linear.
 \end{definition}
 
 \begin{theorem}[Trace preservation and positivity of the inverse]
@@ -2143,15 +2016,13 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     For a unitary $U$, the inverse of $A\mapsto UAU^\dagger$ is conjugation
     by $U^{-1}$.  The inverse of
     $A\mapsto UA^{\mathsf T}U^\dagger$ is ordinary transposition after
-    conjugation by $U^{-1}$.  Both inverse maps are positive; the reversed
-    composition order in the transpose branch is essential.
+    conjugation by $U^{-1}$.  Both inverse maps are positive.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:transpose_positive_trace_preserving}
-    Compose the displayed maps directly, using involutivity of ordinary
-    transposition.  Unitary conjugation, transposition, and their compositions
-    preserve the positive-semidefinite cone.
+    Compose the maps.  Unitary conjugation and transposition preserve the
+    positive-semidefinite cone.
 \end{proof}
 
 \begin{theorem}[Positive invertible maps]
@@ -2177,10 +2048,9 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         thm:positive_inverse_standard_forms,
         thm:channelDet_norm_eq_one_iff_positive_tp}
     If $T^{-1}$ is positive, it is automatically trace preserving and the
-    determinant bounds for $T$ and $T^{-1}$ force $|\det T|=1$.  Apply the
-    source-general determinant-saturation classification.  Conversely, use
-    the explicit positive inverse of each standard form above.  This is
-    exactly Wolf's determinant route and retains the transpose branch.
+    determinant bounds for $T$ and $T^{-1}$ force $|\det T|=1$.  Apply
+    Theorem~\ref{thm:channelDet_norm_eq_one_iff_positive_tp}.  The converse is
+    Theorem~\ref{thm:positive_inverse_standard_forms}.
 \end{proof}
 
 \begin{theorem}[Determinant one iff the channel is unitary]
@@ -2240,25 +2110,15 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         thm:channel_det_transfer_matrix}
     By minimality of Kraus rank and zero-padding, write
     $T(X)=AXA^\dagger+BXB^\dagger$, including Kraus ranks zero and one.
-    Wolf writes
-    \begin{align*}
-        \widehat T
-        &=A\otimes\overline A+B\otimes\overline B.
-    \end{align*}
     With the column-stacking convention of
-    Definition~\ref{def:mpu_transfer_matrix}, the two
-    Kronecker factors are swapped, so
-    $\widehat T=\overline A\otimes A+\overline B\otimes B$.
+    Definition~\ref{def:mpu_transfer_matrix},
+    $\widehat T=\overline A\otimes A+\overline B\otimes B$; Wolf has the two
+    Kronecker factors in the other order.
 
-    First suppose $\det A\neq0$ and put $C=A^{-1}B$. Equation~(6.26), in
-    this convention, is the exact factorization
-    \begin{align*}
-        \widehat T
-        &=(\overline A\otimes A)
-        (\Id+\overline C\otimes C),
-    \end{align*}
+    First suppose $\det A\neq0$ and put $C=A^{-1}B$. Then, as in
+    Equation~(6.26),
     \begin{tnmath}
-        \[ \widehat T = \tn{ A \\ \bar A } + \tn{ B \\ \bar B } = \tn{ A \\ \bar A } \Bigl(\; \tn{ - \\ - } + \tn{ C \\ \bar C } \;\Bigr) . \]
+        \[ \widehat T = \tn{ A \\ \bar A } + \tn{ B \\ \bar B } = \tn{ A \\ \bar A } \Bigl(\; \tn{ - \\ - } + \tn{ C \\ \bar C } \;\Bigr) = (\overline A\otimes A)(\Id+\overline C\otimes C) . \]
     \end{tnmath}
     The determinant of the first factor is
     $\overline{(\det A)^d}(\det A)^d\geq0$.
@@ -2272,13 +2132,9 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     Each off-diagonal factor is paired with its complex conjugate, while the
     diagonal factors are $1+|\lambda_i|^2$, so this product is nonnegative.
 
-    To remove the assumption on $A$ without an unproved density assertion,
-    set $\varepsilon_n=1/(n+1)$ and $A_n=A+\varepsilon_n\Id$. If
-    $A=URU^\dagger$ is a unitary Schur decomposition, then
-    $A_n=U(R+\varepsilon_n\Id)U^\dagger$. Every zero diagonal entry of $R$
-    becomes the nonzero number $\varepsilon_n$, while every nonzero diagonal
-    entry remains nonzero for all sufficiently large $n$. Hence
-    $\det A_n\neq0$ eventually. The nonsingular case applies to $(A_n,B)$;
+    For general $A$, set $A_n=A+\frac1{n+1}\Id$. Since $A$ has finitely many
+    eigenvalues, $\det A_n\neq0$ for all sufficiently large $n$. The nonsingular
+    case applies to $(A_n,B)$;
     since $A_n\to A$ and the determinant of
     $\overline{A_n}\otimes A_n+\overline B\otimes B$ is continuous, passing
     to the limit proves the claim.
