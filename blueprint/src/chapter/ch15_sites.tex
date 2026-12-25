@@ -439,8 +439,9 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     \]
     For matrices $K$ and $K'$ on $\C^{X_D}$ and $\C^{Y_D}$, with $D^c=V\setminus D$,
     \begin{tnmath}
-        \[ \tn{ m_D \\ K' } = \tn{ K \\ m_D } \qquad\Longrightarrow\qquad \Bigl(\bigotimes_{v\in V}m_v\Bigr)(K'\otimes1) = \tn{ m_D & m_{D^c} \\ K' & | } = \tn{ K & | \\ m_D & m_{D^c} } = (K\otimes1)\Bigl(\bigotimes_{v\in V}m_v\Bigr)\,. \]
+        \[ \tn{ m_D \\ K' } = \tn{ K \\ m_D }  \qquad\Longrightarrow\qquad \tn{ m_D & m_{D^c} \\ K' & | } = \tn{ K & | \\ m_D & m_{D^c} }\,, \]
     \end{tnmath}
+    that is, $(\bigotimes_vm_v)(K'\otimes1)=(K\otimes1)\bigotimes_vm_v$.
     The product $\bigotimes_vm_v$ vanishes if and only if some $m_v$ does. If $X=Y$
     and $m_v=1$ for $v\notin D$, then $\bigotimes_vm_v=m_D\otimes1$. If $m_{V\setminus D}\neq0$, then
     $(K\otimes1)\bigotimes_vm_v=0$ if and only if $Km_D=0$.

@@ -7,8 +7,6 @@ M.~B. Hastings, \emph{Solving gapped Hamiltonians locally}. A term $W$ is
 replaced by its Heisenberg evolution averaged against a centred Gaussian in
 time; the average is nearly local, nearly preserves the ground space, and is
 approximated by the same average under the terms near the support of $W$.
-The counting results on graphs and lattices that these estimates use close the
-chapter.
 
 \section{Gaussian-filtered terms}
 \label{sec:gaussian_filtered_lemma1}
@@ -211,7 +209,7 @@ chapter.
         (1-P_0)M_i\psi & =0.
     \end{align*}
     In particular, the approximation error in (apb) and the excited
-    component in (facld) both vanish, without a spectral-gap assumption.
+    component in (facld) both vanish.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_single_site_terms_commute, thm:hastings_commuting_filter_exact}
@@ -314,7 +312,7 @@ chapter.
     If $H$ is Hermitian and $\sum_iW_i=H$, then any operators $M_i$ satisfy
     $\|\sum_iM_i-H\|\le\sum_i\|\widetilde W_i-M_i\|$. This is the comparison of
     $H$ with $M=\sum_iM_i$ in~\cite[lines 359--374]{Hastings2006Solving}. The
-    consequence drawn there, that an actual ground state of $M$ has nonzero
+    consequence drawn there, that a ground state of $M$ has nonzero
     projection onto the ground eigenspace of $H$ at a radius of order
     $\log N$, is quantified in
     Lemma~\ref{thm:hastings05_metric_ground_overlap}.
@@ -499,8 +497,6 @@ chapter.
         \qquad \beta=\frac{\mu-\nu}{2}>0.
         \label{eq:hastings05_degree_exponential_tail}
     \end{align}
-    Thus summation over omitted terms requires only bounded local geometry
-    when the spatial decay rate is chosen above the graph growth rate.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_degree_ball, thm:hastings05_weighted_region_budget}
@@ -556,7 +552,7 @@ chapter.
     $\psi=P_0\psi+(1-P_0)\psi$ give the inequality.
 \end{proof}
 
-\begin{lemma}[An actual ground vector of the approximate Hamiltonian]
+\begin{lemma}[A ground vector of the approximate Hamiltonian]
     \label{thm:hastings05_approximate_ground_vector_energy}
     \lean{ManyBody.exists_groundVector_energy_le_of_norm_sub_le}
     \leanok
@@ -569,7 +565,6 @@ chapter.
         \operatorname{Re}\langle\phi,H\phi\rangle-E_0\le2\epsilon.
         \label{eq:hastings05_approximate_ground_vector_energy}
     \end{align}
-    No spectral-gap hypothesis on $M$ is needed.
 \end{lemma}
 \begin{proof}\leanok
     Minimize the Rayleigh quotient of $M$ on the unit sphere. A minimizer
@@ -588,8 +583,8 @@ chapter.
     \uses{thm:hastings05_approximate_ground_vector_energy, thm:hastings05_ground_space_quadratic_gap}
     Under the quadratic gap (\ref{eq:hastings05_ground_space_quadratic_gap})
     and the hypotheses of
-    Lemma~\ref{thm:hastings05_approximate_ground_vector_energy}, an actual
-    unit ground vector of $M$ can be chosen with
+    Lemma~\ref{thm:hastings05_approximate_ground_vector_energy}, a
+    unit ground vector $\phi$ of $M$ can be chosen with
     \begin{align}
         \Delta(1-\|P_0\phi\|^2)\le2\epsilon.
         \label{eq:hastings05_ground_overlap_norm_error}
@@ -617,7 +612,7 @@ chapter.
         \label{eq:hastings05_logarithmic_overlap_radius}
     \end{align}
     then $B e^{-\beta\ell}\le\Delta\tau/4$. Under the original ground-space
-    gap, there is an actual unit ground vector $\phi$ of $M_\ell$ with
+    gap, there is a unit ground vector $\phi$ of $M_\ell$ with
     $P_0\phi\ne0$ and $1-\|P_0\phi\|^2\le\eta$.
 \end{lemma}
 \begin{proof}\leanok
@@ -743,8 +738,6 @@ Lemma~\ref{thm:hastings05_degree_weighted_tail}.
         +2\|W\|e^{-(T\Delta)^2/(2q)}.
         \label{eq:hastings05_weighted_gaussian_truncation}
     \end{align}
-    No cardinality bound is imposed on a region containing the retained
-    interactions.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_anchor_lr, thm:hastings05_termwise_gaussian_truncation}
@@ -1017,8 +1010,7 @@ For $\ell\ge R$ put
     vertex; sum the bound of Lemma~\ref{thm:hastings_connected_set_count_mem}
     over the $N$ vertices.
     For $n\ge1$, $\Delta^{2(n-1)}=(\Delta^2)^{n-1}\le x^{n-1}\le x^n$,
-    since $x\ge1$. This choice also covers $\Delta=0$, when the connected
-    singleton sets would prevent taking $x=0$.
+    since $x\ge1$.
 \end{proof}
 
 

@@ -7,7 +7,7 @@ ground space and bounds the commutators of these compressions by the
 distance between the supports. This chapter chooses a basis of the ground
 space in which the compressions are nearly diagonal, with off-diagonal parts
 summable over the terms. Theorem~\ref{thm:hastings_tree_full_counterexample}
-formalizes the tree counterexample to the unrestricted bound in
+is a counterexample on a tree to the unrestricted bound in
 \cite[Appendix B]{Hastings2006Solving}.
 
 
@@ -792,7 +792,6 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
     \begin{align*}
         |\langle v_a,A_iv_b\rangle|\le D_n(C)\sum_{j\in s}k_{n-1}(i,j).
     \end{align*}
-    No inverse spectral gap or separation of scalar eigenspaces is assumed.
     This constructs the basis in~\cite[lines 1695--1708]{Hastings2006Solving}
     while retaining the compression cross terms~\cite{gap:hastings05_two_dim_ground_basis}.
 \end{lemma}
@@ -843,8 +842,7 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
     \end{align}
     The same basis and bound apply to their Gaussian filters for every
     nonnegative variance. All displayed constants are independent of the
-    number of sites when the sphere-growth constants are fixed; no lower bound
-    on a compressed spectral gap and no separation of eigenvalues is assumed. For
+    number of sites when the sphere-growth constants are fixed. For
     $n=2$ the right-hand side is $\sqrt{C}\,|b_0||K_g|S_{\gamma/2,k_g}$.
     Polynomial sphere growth is additional to the source setting, so this is a
     restricted form of (oibu)~\cite{gap:hastings05_geometric_growth_scope}; the
@@ -880,8 +878,7 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
     additional polynomial sphere bound
     (\ref{eq:hastings05_polynomial_sphere_scope}). Let $W_i$ be local
     observables, with chosen centres $c_i$ in their supports, support diameter
-    at most $R_W$ and support cardinality at most $v_W$. No Hermiticity
-    assumption on the observables is needed. Put
+    at most $R_W$ and support cardinality at most $v_W$. Put
     $\gamma=\gamma(R,v_R,b_0,\Delta E)$ and
     $C_W=C(R,v_W,b_0,|K_g|,k_g)e^{\gamma(2R_W+1)}$.
     Their ground-space compressions satisfy
@@ -935,7 +932,6 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
     If every physical distance between $X$ and $Y$ is at least $l$, then
     (\ref{eq:hastings05_growth_free_blecm_graph}) holds with
     $e^{-\gamma m}$ replaced by $e^{-\lambda l}$.
-    No sphere or volume growth hypothesis is required.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_low_energy_commutator}
@@ -1066,10 +1062,7 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
 The counterexample to (oibu) on trees \cite{gap:hastings05_tree_basis_counterexample}
 uses hard-core qubits: no bosonic commutation relation holds, and the
 many-body estimates below are derived from the qubit lowerings and the
-particle number alone. This section proves the particle-number identity, the
-positivity of the quadratic lift of a coefficient matrix, and the resulting
-energy bound on the sectors with at least two particles; the tree incidence
-matrix and its one-particle bound are not part of these statements.
+particle number alone.
 
 \begin{definition}[Qubit lowering and particle number]
     \label{def:hardcore_number}
