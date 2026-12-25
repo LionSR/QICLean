@@ -283,6 +283,248 @@ theorem re_le_restrict (r : R) : ∀ (n : ℕ) (a : V → ℕ),
       _ ≤ _ := ih a' hsum' ha' hb'
       _ = _ := by rw [hrestr]
 
+omit [Fintype V] [DecidableEq E] [DecidableEq V] in
+theorem restrict_le (r : R) (s : SignType) (a : V → ℕ) (v : V) : restrict g r s a v ≤ a v := by
+  simp only [restrict]; split_ifs <;> omega
+
+omit [Fintype V] [DecidableEq E] [DecidableEq V] in
+theorem restrict_of_ne {r : R} {s : SignType} (a : V → ℕ) {v : V} (h : g.side r (lk v) ≠ s) :
+    restrict g r s a v = 0 := by
+  simp [restrict, h]
+
+omit [Fintype V] [DecidableEq V] [DecidableEq E] in
+theorem side_σ_ne {r : R} {s : SignType} (hs : s ≠ 0) {v : V} (h : g.side r (lk v) = s) :
+    g.side r (lk (g.σ r v)) ≠ s := by
+  rw [g.side_σ, h]; revert hs; cases s <;> decide
+
+omit [DecidableEq V] in
+/-- The two reflected halves have degree at most `d` on every link. -/
+theorem bounded_reflect {r : R} {s : SignType} (hs : s ≠ 0) {a : V → ℕ} (ha : Bounded lk d a) :
+    Bounded lk d (restrict g r s a + restrict g r s a ∘ g.σ r) := by
+  intro e
+  have hb : Bounded lk d (restrict g r s a) := ha.mono lk (restrict_le g r s a)
+  rw [deg_add]
+  by_cases he : g.side r e = s
+  · have : deg lk (restrict g r s a ∘ g.σ r) e = 0 := by
+      refine Finset.sum_eq_zero fun v hv ↦ ?_
+      have hve : lk v = e := (Finset.mem_filter.mp hv).2
+      exact restrict_of_ne g a (side_σ_ne g hs (hve ▸ he))
+    rw [this, add_zero]; exact hb e
+  · have : deg lk (restrict g r s a) e = 0 := by
+      refine Finset.sum_eq_zero fun v hv ↦ ?_
+      have hve : lk v = e := (Finset.mem_filter.mp hv).2
+      exact restrict_of_ne g a (hve ▸ he)
+    rw [this, zero_add]; exact bounded_comp g r hb e
+
+include hRP hrow in
+/-- **The reflected halves of a maximizer are maximizers** (Cauchy–Schwarz for the reflection
+and the deletion of the factors in the fixed planes). -/
+theorem reflect_max (r : R) {m : V → ℕ} (hmB : Bounded lk d m)
+    (hmax : ∀ b, Bounded lk d b → ‖ω b‖ ≤ ‖ω m‖) (s : SignType) (hs : s ≠ 0) :
+    ‖ω (restrict g r s m + restrict g r s m ∘ g.σ r)‖ = ‖ω m‖ := by
+  set mn := restrict g r SignType.neg m
+  set mp := restrict g r SignType.pos m
+  set mz := restrict g r 0 m
+  set F := mn ∘ g.σ r
+  set G := mp + mz
+  have hFσ : F ∘ g.σ r = mn := by funext v; simp [F, g.σ_σ]
+  have hm : m = F ∘ g.σ r + G := by
+    rw [hFσ]; funext v
+    simp only [mn, mp, mz, G, restrict, Pi.add_apply]
+    rcases g.side r (lk v) with _ | _ | _ <;> simp
+  have hF : NonnegSupp g r F := fun v hv h ↦ by
+    have hσv : g.side r (lk (g.σ r v)) = SignType.neg := by
+      by_contra hne; exact hv (restrict_of_ne g m hne)
+    rw [g.side_σ, h] at hσv; exact absurd hσv (by decide)
+  have hG : NonnegSupp g r G := fun v hv h ↦ by
+    apply hv
+    simp [G, mp, mz, restrict, h]
+  have hFB : Bounded lk d F :=
+    bounded_comp g r (hmB.mono lk (restrict_le g r _ m))
+  have hGB : Bounded lk d G := hmB.mono lk fun v ↦ by
+    simp only [G, mp, mz, restrict, Pi.add_apply]
+    rcases g.side r (lk v) with _ | _ | _ <;> simp
+  have hcs := two_mul_norm_le (nonneg_apply g ω d hRP hF hFB) (nonneg_apply g ω d hRP hG hGB)
+    (hRP r F G hF hG hFB hGB)
+  have hstep := re_le_restrict g ω d hRP hrow r _ G rfl hG hGB
+  have hGp : restrict g r SignType.pos G = mp := by
+    funext v; simp only [G, mp, mz, restrict, Pi.add_apply]
+    rcases g.side r (lk v) with _ | _ | _ <;> simp
+  rw [hGp] at hstep
+  rw [← hm] at hcs
+  have h1 : (ω (F ∘ g.σ r + F)).re ≤ ‖ω m‖ := (Complex.re_le_norm _).trans
+    (hmax _ (by rw [hFσ]; exact bounded_reflect g d (by decide) hmB))
+  have h2 : (ω (mp ∘ g.σ r + mp)).re ≤ ‖ω m‖ := (Complex.re_le_norm _).trans
+    (hmax _ (by rw [add_comm]; exact bounded_reflect g d (by decide) hmB))
+  have hn1 : ‖ω (mn + mn ∘ g.σ r)‖ ≤ ‖ω m‖ := hmax _ (bounded_reflect g d (by decide) hmB)
+  have hn2 : ‖ω (mp + mp ∘ g.σ r)‖ ≤ ‖ω m‖ := hmax _ (bounded_reflect g d (by decide) hmB)
+  have hr1 : (ω (F ∘ g.σ r + F)).re ≤ ‖ω (mn + mn ∘ g.σ r)‖ := by
+    rw [hFσ]; exact Complex.re_le_norm _
+  have hr2 : (ω (mp ∘ g.σ r + mp)).re ≤ ‖ω (mp + mp ∘ g.σ r)‖ := by
+    rw [add_comm]; exact Complex.re_le_norm _
+  rcases s with _ | _ | _
+  · exact absurd rfl hs
+  · exact le_antisymm hn1 (by linarith)
+  · exact le_antisymm hn2 (by linarith)
+
+section Counting
+
+variable [Fintype Dir] [DecidableEq Dir] [Fintype P] [DecidableEq P]
+
+/-- The planes of direction `δ` on which the monomial `a` has no factor. -/
+def emptyPlanes (δ : Dir) (a : V → ℕ) : Finset P :=
+  Finset.univ.filter fun t ↦ ∀ v, g.π δ (lk v) = some t → a v = 0
+
+/-- The number of empty planes, over all directions. -/
+def emptyCount (a : V → ℕ) : ℕ := ∑ δ, (emptyPlanes g δ a).card
+
+omit [DecidableEq V] [Fintype Dir] [DecidableEq Dir] [DecidableEq E] in
+theorem emptyPlanes_reflect_other {r : R} {δ : Dir} (hδ : δ ≠ g.dir r) (s : SignType)
+    (m : V → ℕ) :
+    emptyPlanes g δ m ⊆ emptyPlanes g δ (restrict g r s m + restrict g r s m ∘ g.σ r) := by
+  intro t ht
+  simp only [emptyPlanes, Finset.mem_filter, Finset.mem_univ, true_and] at ht ⊢
+  intro v hv
+  have h1 := Nat.le_zero.mp ((restrict_le g r s m v).trans (ht v hv).le)
+  have h2 := Nat.le_zero.mp ((restrict_le g r s m (g.σ r v)).trans
+    (ht _ (by rw [g.plane_σ_other r δ v hδ, hv])).le)
+  simp [h1, h2]
+
+omit [DecidableEq V] [Fintype Dir] [DecidableEq Dir] [DecidableEq E] in
+theorem emptyPlanes_reflect {r : R} {s : SignType} (hs : s ≠ 0) (m : V → ℕ) :
+    (Finset.univ.filter fun t ↦ g.planeSide r t = 0) ∪
+        (emptyPlanes g (g.dir r) m).filter (fun t ↦ g.planeSide r t = s) ∪
+        ((emptyPlanes g (g.dir r) m).filter (fun t ↦ g.planeSide r t = s)).image (g.ρ r) ⊆
+      emptyPlanes g (g.dir r) (restrict g r s m + restrict g r s m ∘ g.σ r) := by
+  intro t ht
+  simp only [emptyPlanes, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and,
+    Finset.mem_image] at ht ⊢
+  intro v hv
+  have hside := g.side_of_plane r v t hv
+  rcases ht with (h0 | ⟨hE, hts⟩) | ⟨t', ⟨hE, hts⟩, rfl⟩
+  · have h1 : restrict g r s m v = 0 := restrict_of_ne g m (by rw [hside, h0]; exact hs.symm)
+    have h2 : restrict g r s m (g.σ r v) = 0 :=
+      restrict_of_ne g m (by rw [g.side_σ, hside, h0]; exact hs.symm)
+    simp [h1, h2]
+  · have h1 := Nat.le_zero.mp ((restrict_le g r s m v).trans (hE v hv).le)
+    have h2 : restrict g r s m (g.σ r v) = 0 :=
+      restrict_of_ne g m (side_σ_ne g hs (by rw [hside, hts]))
+    simp [h1, h2]
+  · have h1 : restrict g r s m v = 0 :=
+      restrict_of_ne g m (by
+        rw [hside, g.planeSide_ρ, hts]; revert hs; cases s <;> decide)
+    have hσv : g.π (g.dir r) (lk (g.σ r v)) = some t' := by
+      rw [g.plane_σ, hv]; simp [g.ρ_ρ]
+    have h2 := Nat.le_zero.mp ((restrict_le g r s m (g.σ r v)).trans (hE _ hσv).le)
+    simp [h1, h2]
+
+omit [DecidableEq V] [Fintype Dir] [DecidableEq Dir] [DecidableEq E] in
+theorem card_emptyPlanes_reflect {r : R} {s : SignType} (hs : s ≠ 0) (m : V → ℕ) :
+    (Finset.univ.filter fun t ↦ g.planeSide r t = 0).card +
+        2 * ((emptyPlanes g (g.dir r) m).filter (fun t ↦ g.planeSide r t = s)).card ≤
+      (emptyPlanes g (g.dir r) (restrict g r s m + restrict g r s m ∘ g.σ r)).card := by
+  set Z := Finset.univ.filter fun t ↦ g.planeSide r t = 0
+  set N := (emptyPlanes g (g.dir r) m).filter (fun t ↦ g.planeSide r t = s)
+  refine le_trans (le_of_eq ?_) (Finset.card_le_card (emptyPlanes_reflect g hs m))
+  have hinj : Function.Injective (g.ρ r) := Function.LeftInverse.injective (g.ρ_ρ r)
+  have hd1 : Disjoint Z N := by
+    rw [Finset.disjoint_left]; intro t h1 h2
+    simp only [Z, N, Finset.mem_filter] at h1 h2
+    exact hs (h2.2 ▸ h1.2)
+  have hd2 : Disjoint (Z ∪ N) (N.image (g.ρ r)) := by
+    rw [Finset.disjoint_left]; intro t h1 h2
+    obtain ⟨t', ht', rfl⟩ := Finset.mem_image.mp h2
+    simp only [N, Finset.mem_filter] at ht'
+    rcases Finset.mem_union.mp h1 with h | h <;>
+      simp only [Z, N, Finset.mem_filter, g.planeSide_ρ, ht'.2] at h
+    all_goals (have := h.2; revert hs this; cases s <;> decide)
+  rw [Finset.card_union_of_disjoint hd2, Finset.card_union_of_disjoint hd1,
+    Finset.card_image_of_injective _ hinj]
+  ring
+
+omit [DecidableEq V] [Fintype Dir] [DecidableEq Dir] [DecidableEq E] in
+theorem card_emptyPlanes_split (r : R) (m : V → ℕ) :
+    (emptyPlanes g (g.dir r) m).card =
+      ((emptyPlanes g (g.dir r) m).filter (fun t ↦ g.planeSide r t = 0)).card +
+      ((emptyPlanes g (g.dir r) m).filter (fun t ↦ g.planeSide r t = SignType.neg)).card +
+      ((emptyPlanes g (g.dir r) m).filter (fun t ↦ g.planeSide r t = SignType.pos)).card := by
+  rw [Finset.card_eq_sum_ones, Finset.card_filter, Finset.card_filter, Finset.card_filter,
+    ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun t _ ↦ ?_
+  rcases g.planeSide r t with _ | _ | _ <;> simp
+
+omit [DecidableEq V] [DecidableEq E] in
+/-- **Counting empty planes:** if neither reflected half of `m` has more empty planes than `m`,
+then the fixed planes of the reflection are empty in `m`. -/
+theorem fixed_mem_emptyPlanes {r : R} {m : V → ℕ}
+    (h1 : emptyCount g (restrict g r SignType.neg m + restrict g r SignType.neg m ∘ g.σ r) ≤
+      emptyCount g m)
+    (h2 : emptyCount g (restrict g r SignType.pos m + restrict g r SignType.pos m ∘ g.σ r) ≤
+      emptyCount g m)
+    {t : P} (ht : g.planeSide r t = 0) : t ∈ emptyPlanes g (g.dir r) m := by
+  have hsplit (x : V → ℕ) : emptyCount g x = (emptyPlanes g (g.dir r) x).card +
+      ∑ δ' ∈ Finset.univ.erase (g.dir r), (emptyPlanes g δ' x).card :=
+    (Finset.add_sum_erase _ _ (Finset.mem_univ _)).symm
+  have hother (s : SignType) : ∑ δ' ∈ Finset.univ.erase (g.dir r), (emptyPlanes g δ' m).card ≤
+      ∑ δ' ∈ Finset.univ.erase (g.dir r), (emptyPlanes g δ'
+        (restrict g r s m + restrict g r s m ∘ g.σ r)).card :=
+    Finset.sum_le_sum fun δ' hδ' ↦ Finset.card_le_card
+      (emptyPlanes_reflect_other g (Finset.ne_of_mem_erase hδ') s m)
+  have c1 := card_emptyPlanes_reflect g (r := r) (s := SignType.neg) (by decide) m
+  have c2 := card_emptyPlanes_reflect g (r := r) (s := SignType.pos) (by decide) m
+  have cs := card_emptyPlanes_split g r m
+  have o1 := hother SignType.neg
+  have o2 := hother SignType.pos
+  rw [hsplit, hsplit] at h1 h2
+  have hZ : (Finset.univ.filter fun t ↦ g.planeSide r t = 0).card ≤
+      ((emptyPlanes g (g.dir r) m).filter (fun t ↦ g.planeSide r t = 0)).card := by omega
+  have hsub : (emptyPlanes g (g.dir r) m).filter (fun t ↦ g.planeSide r t = 0) ⊆
+      Finset.univ.filter fun t ↦ g.planeSide r t = 0 := fun t ht ↦ by
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ht ⊢; exact ht.2
+  have hEq := Finset.eq_of_subset_of_card_le hsub hZ
+  have : t ∈ (emptyPlanes g (g.dir r) m).filter (fun t ↦ g.planeSide r t = 0) := by
+    rw [hEq]; simp [ht]
+  exact (Finset.mem_filter.mp this).1
+
+include hRP hrow in
+/-- **Reflection positivity in the planes of every direction bounds the monomials**: under the
+hypotheses of reflection positivity and of the row identity for a family of reflections with the
+geometry `g`, and `ω 1 = 1`, every monomial of degree at most `d` on every link has
+`|ω a| ≤ 1`. -/
+theorem norm_le_one (hω0 : ω 0 = 1) {a : V → ℕ} (ha : Bounded lk d a) : ‖ω a‖ ≤ 1 := by
+  classical
+  set S : Finset (V → ℕ) := (Finset.univ.image fun f : V → Fin (d + 1) ↦
+    fun v ↦ (f v : ℕ)).filter (Bounded lk d)
+  have memS : ∀ b, Bounded lk d b → b ∈ S := fun b hb ↦ Finset.mem_filter.mpr
+    ⟨Finset.mem_image.mpr ⟨fun v ↦ ⟨b v, Nat.lt_succ_of_le ((le_deg lk b v).trans (hb _))⟩,
+      Finset.mem_univ _, rfl⟩, hb⟩
+  have h0b : Bounded lk d (0 : V → ℕ) := fun e ↦ by simp [deg]
+  obtain ⟨m₀, hm₀S, hm₀⟩ := S.exists_max_image (fun b ↦ ‖ω b‖) ⟨0, memS 0 h0b⟩
+  set K := S.filter fun b ↦ ‖ω b‖ = ‖ω m₀‖
+  obtain ⟨m, hmK, hmT⟩ := K.exists_max_image (emptyCount g)
+    ⟨m₀, Finset.mem_filter.mpr ⟨hm₀S, rfl⟩⟩
+  obtain ⟨hmS, hmM⟩ := Finset.mem_filter.mp hmK
+  have hmB : Bounded lk d m := (Finset.mem_filter.mp hmS).2
+  have hmax : ∀ b, Bounded lk d b → ‖ω b‖ ≤ ‖ω m‖ := fun b hb ↦ hmM ▸ hm₀ b (memS b hb)
+  -- the fixed planes of every reflection are empty in `m`
+  have key (r : R) {t : P} (ht : g.planeSide r t = 0) : t ∈ emptyPlanes g (g.dir r) m := by
+    have hK (s : SignType) (hs : s ≠ 0) :
+        restrict g r s m + restrict g r s m ∘ g.σ r ∈ K :=
+      Finset.mem_filter.mpr ⟨memS _ (bounded_reflect g d hs hmB),
+        (reflect_max g ω d hRP hrow r hmB hmax s hs).trans hmM⟩
+    exact fixed_mem_emptyPlanes g (hmT _ (hK _ (by decide))) (hmT _ (hK _ (by decide))) ht
+  have hm0 : m = 0 := by
+    funext v
+    obtain ⟨δ, t, hvt⟩ := g.cover_links v
+    obtain ⟨r, hr, h0⟩ := g.cover_planes δ t
+    have := key r h0
+    rw [hr] at this
+    exact (Finset.mem_filter.mp this).2 v hvt
+  calc ‖ω a‖ ≤ ‖ω m‖ := hmax a ha
+    _ = 1 := by rw [hm0, hω0, norm_one]
+
+end Counting
+
 end Argument
 
 end ReflectionBound
