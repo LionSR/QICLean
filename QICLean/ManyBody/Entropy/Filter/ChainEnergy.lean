@@ -73,7 +73,7 @@ namespace Entropy
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {n : V → ℕ} {m : ℕ}
 
-theorem liftProdInv_append (l₁ l₂ : List (RegionFilter n)) :
+theorem liftProdInv_append (l₁ l₂ : List (RegionFilter fun v ↦ Fin (n v))) :
     liftProdInv (l₁ ++ l₂) = liftProdInv l₂ * liftProdInv l₁ := by
   simp [liftProdInv]
 
@@ -116,7 +116,8 @@ theorem chainList_eq_split (D : ℕ → Finset V)
     (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ) (j : Fin m) :
     chainList D K (fun _ ↦ True) =
-      chainList D K (j < ·) ++ (⟨D j, K j⟩ : RegionFilter n) :: chainList D K (· < j) := by
+      chainList D K (j < ·) ++ (⟨D j, K j⟩ : RegionFilter fun v ↦ Fin (n v)) ::
+        chainList D K (· < j) := by
   have hsplit := List.eq_filter_lt_append_cons_filter_gt (List.pairwise_lt_finRange m)
     (List.mem_finRange j)
   have htrue : (List.finRange m).filter (fun _ ↦ decide True) = List.finRange m := by simp
@@ -129,7 +130,7 @@ theorem chainList_eq_split (D : ℕ → Finset V)
 theorem liftProd_mul_mul_liftProdInv_of_disjoint {S : Finset V}
     {X : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ} (hX : ManyBody.IsSupportedOn X S)
         (σ₀ : (∀ v, Fin (n v))) :
-    ∀ {l : List (RegionFilter n)}, (∀ p ∈ l, IsUnit p.2.det ∧ Disjoint p.1 S) →
+    ∀ {l : List (RegionFilter fun v ↦ Fin (n v))}, (∀ p ∈ l, IsUnit p.2.det ∧ Disjoint p.1 S) →
       liftProd l * X * liftProdInv l = X
   | [], _ => by simp
   | p :: l, h => by
@@ -305,7 +306,7 @@ private theorem abs_re_inner_sub_chain_conj_le_of_local_bound (D : ℕ → Finse
       ∑ j ∈ splitIndices S D m, bound j := by
   have hnn : ∀ j ∈ splitIndices S D m, 0 ≤ bound j :=
     fun j hj ↦ (abs_nonneg _).trans (hlocal j hj)
-  have hmem : ∀ {P : Fin m → Prop} [DecidablePred P] {p : RegionFilter n},
+  have hmem : ∀ {P : Fin m → Prop} [DecidablePred P] {p : RegionFilter fun v ↦ Fin (n v)},
       p ∈ chainList D K P → ∃ i, P i ∧ p = ⟨D i, K i⟩ := by
     intro P _ p hp
     obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hp

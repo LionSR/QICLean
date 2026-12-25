@@ -1471,9 +1471,8 @@ are embedded.
     $\lvert b\rangle\langle b\rvert$, $b\in B$. The measurement of a region $D$ is
     the layer with no cells, the measurement of the basis at the sites of $D$ and the
     identity elsewhere; its outcomes are the configurations of $D$. The
-    probability of a branch $p$ of a circuit on an input $\rho$ is
-    $\operatorname{tr}(K_p\rho K_p^\dagger)$; for a state $\rho$ and a circuit with
-    trace-preserving gates and onsite families these are probabilities. A readout of a
+    probability of a branch $p$ of a circuit on an input $\rho$ is the number
+    $\operatorname{tr}(K_p\rho K_p^\dagger)$, for any circuit and any matrix $\rho$. A readout of a
     circuit is a map $r$ from its branches to a finite set $\Omega$, and the probability of a value
     $\omega$ is the sum of the probabilities of the branches $p$ with $r(p)=\omega$.
 \end{definition}
@@ -1760,7 +1759,8 @@ The product-formula contribution also depends on $c_L(o)$ and the step count $n$
     $nm$-fold neighbourhood of $R$ in the support geometry, and let
     $M_\partial=\sum_k\|\Phi_k\|$ over the $k$ with $T_k$ meeting $L$ without lying in it.
     Then~(\ref{eq:circuits_restricted_trotter_error}) holds for the full Trotter propagator
-    $U_n(t)$ with $M_\partial$ in place of $M_L$. Here $M_\partial\leq b|\partial L|$, where
+    $U_n(t)$ with $M_\partial$ in place of $M_L$. By
+    Theorem~\ref{thm:dynamics_spatial_truncation_boundary}, $M_\partial\leq b|\partial L|$, where
     $\partial L$ is the set of sites of $L$ lying in such a term, so the truncation
     contribution is controlled independently of the sites outside $L$.
 \end{theorem}

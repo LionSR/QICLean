@@ -279,13 +279,6 @@ theorem selectedBellPost_inverse_norm_le_physical
     simp [he, Matrix.IsHermitian.spectralRestrictionMass] at hz
   let : Nonempty E := ⟨⟨Classical.choose hE, Classical.choose_spec hE⟩⟩
   let : Nonempty (Fin E.card) := ⟨⟨0, Finset.card_pos.mpr hE⟩⟩
-  let : ∀ o, Nonempty (ι₀ o) := fun o ↦ by
-    cases o with
-    | none => exact (inferInstance : Nonempty (Fin E.card))
-    | some o =>
-      cases o with
-      | none => exact (inferInstance : Nonempty E)
-      | some v => exact (inferInstance : Nonempty (β v))
   let b : ManyBody.RegionConfig β X × E → ℂ := selectedBellVector ΩX E
   let J := (addedSiteInsertion (ManyBody.compressedSiteSpace β X (Fin E.card))
     (ManyBody.RegionConfig β X × E) k b).submatrix

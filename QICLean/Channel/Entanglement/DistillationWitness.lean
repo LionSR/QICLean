@@ -262,151 +262,25 @@ theorem isPPT_bipartiteCopies_iff {A B : Type} [Fintype A] [Fintype B]
       (Matrix.partialTransposeLeft ρ).PosSemidef := by
   classical
   rw [partialTransposeLeft_bipartiteCopies]
-  constructor
-  · intro hNppt
-    by_contra hnot
-    obtain ⟨ψ, hψ⟩ :=
-      (not_posSemidef_iff_exists_quadForm_re_neg (partialTransposeLeft_isHermitian hρ.1)).mp hnot
-    have hex_diag : ∃ p : A × B, 0 < (ρ p p).re := by
-      by_contra hno
-      push Not at hno
-      have hle : ρ.trace.re ≤ 0 := by
-        simpa [Matrix.trace, Matrix.diag] using
-          Finset.sum_nonpos fun p (_ : p ∈ Finset.univ) => hno p
-      linarith
-    obtain ⟨⟨a₀, b₀⟩, hdiag⟩ := hex_diag
-    have hdiag_im : (ρ (a₀, b₀) (a₀, b₀)).im = 0 :=
-      (Complex.nonneg_iff.mp (hρ.diag_nonneg : 0 ≤ ρ (a₀, b₀) (a₀, b₀))).2.symm
-    have hdiag_eq : ρ (a₀, b₀) (a₀, b₀) = ((ρ (a₀, b₀) (a₀, b₀)).re : ℂ) :=
-      Complex.ext rfl (by simp [hdiag_im])
-    let i₀ : Fin N := ⟨0, hN⟩
-    let Φ : (Fin N → A) × (Fin N → B) → ℂ := fun ⟨xA, xB⟩ =>
-      ψ (xA i₀, xB i₀) *
-        ∏ k ∈ Finset.univ.erase i₀, if xA k = a₀ ∧ xB k = b₀ then 1 else 0
-    have hquad :
-        star Φ ⬝ᵥ bipartiteCopies N (Matrix.partialTransposeLeft ρ) *ᵥ Φ =
-          (((ρ (a₀, b₀) (a₀, b₀)).re : ℂ) ^ (N - 1)) *
-            (star ψ ⬝ᵥ Matrix.partialTransposeLeft ρ *ᵥ ψ) := by
-      have hterm : ∀ x y : (Fin N → A) × (Fin N → B),
-          star (Φ x) * bipartiteCopies N (Matrix.partialTransposeLeft ρ) x y * Φ y =
-            ∏ k : Fin N,
-              if k = i₀ then
-                star (ψ (x.1 k, x.2 k)) *
-                  Matrix.partialTransposeLeft ρ (x.1 k, x.2 k) (y.1 k, y.2 k) *
-                  ψ (y.1 k, y.2 k)
-              else
-                (if x.1 k = a₀ ∧ x.2 k = b₀ then 1 else 0) *
-                  Matrix.partialTransposeLeft ρ (x.1 k, x.2 k) (y.1 k, y.2 k) *
-                  (if y.1 k = a₀ ∧ y.2 k = b₀ then 1 else 0) := by
-        rintro ⟨xA, xB⟩ ⟨yA, yB⟩
-        rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i₀)]
-        simp only [↓reduceIte, Φ, bipartiteCopies_apply, star_mul', star_prod]
-        rw [← Finset.mul_prod_erase Finset.univ
-          (fun k => Matrix.partialTransposeLeft ρ (xA k, xB k) (yA k, yB k))
-          (Finset.mem_univ i₀)]
-        have hprod :
-            (∏ k ∈ Finset.univ.erase i₀,
-              star (if xA k = a₀ ∧ xB k = b₀ then (1 : ℂ) else 0)) *
-            (∏ k ∈ Finset.univ.erase i₀,
-              Matrix.partialTransposeLeft ρ (xA k, xB k) (yA k, yB k)) *
-            (∏ k ∈ Finset.univ.erase i₀, if yA k = a₀ ∧ yB k = b₀ then 1 else 0) =
-            ∏ k ∈ Finset.univ.erase i₀,
-              if k = i₀ then
-                star (ψ (xA k, xB k)) *
-                  Matrix.partialTransposeLeft ρ (xA k, xB k) (yA k, yB k) *
-                  ψ (yA k, yB k)
-              else
-                (if xA k = a₀ ∧ xB k = b₀ then 1 else 0) *
-                  Matrix.partialTransposeLeft ρ (xA k, xB k) (yA k, yB k) *
-                  (if yA k = a₀ ∧ yB k = b₀ then 1 else 0) := by
-          rw [← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
-          refine Finset.prod_congr rfl fun k hk => ?_
-          have hne : k ≠ i₀ := Finset.ne_of_mem_erase hk
-          simp only [hne, ↓reduceIte]
-          split_ifs <;> simp
-        calc
-          star (ψ (xA i₀, xB i₀)) *
-              (∏ k ∈ Finset.univ.erase i₀,
-                star (if xA k = a₀ ∧ xB k = b₀ then (1 : ℂ) else 0)) *
-              (Matrix.partialTransposeLeft ρ (xA i₀, xB i₀) (yA i₀, yB i₀) *
-                ∏ k ∈ Finset.univ.erase i₀,
-                  Matrix.partialTransposeLeft ρ (xA k, xB k) (yA k, yB k)) *
-              (ψ (yA i₀, yB i₀) *
-                ∏ k ∈ Finset.univ.erase i₀, if yA k = a₀ ∧ yB k = b₀ then 1 else 0)
-            = (star (ψ (xA i₀, xB i₀)) *
-                Matrix.partialTransposeLeft ρ (xA i₀, xB i₀) (yA i₀, yB i₀) *
-                ψ (yA i₀, yB i₀)) *
-              ((∏ k ∈ Finset.univ.erase i₀,
-                  star (if xA k = a₀ ∧ xB k = b₀ then (1 : ℂ) else 0)) *
-                (∏ k ∈ Finset.univ.erase i₀,
-                  Matrix.partialTransposeLeft ρ (xA k, xB k) (yA k, yB k)) *
-                (∏ k ∈ Finset.univ.erase i₀,
-                  if yA k = a₀ ∧ yB k = b₀ then 1 else 0)) := by ring
-          _ = _ := by rw [hprod]
-      let G : (k : Fin N) → ((A × B) × (A × B)) → ℂ := fun k pq =>
-        if k = i₀ then
-          star (ψ pq.1) * Matrix.partialTransposeLeft ρ pq.1 pq.2 * ψ pq.2
-        else
-          (if pq.1.1 = a₀ ∧ pq.1.2 = b₀ then 1 else 0) *
-            Matrix.partialTransposeLeft ρ pq.1 pq.2 *
-            (if pq.2.1 = a₀ ∧ pq.2.2 = b₀ then 1 else 0)
-      let e : (((Fin N → A) × (Fin N → B)) × ((Fin N → A) × (Fin N → B))) ≃
-          (Fin N → (A × B) × (A × B)) :=
-        { toFun := fun xy k => ((xy.1.1 k, xy.1.2 k), (xy.2.1 k, xy.2.2 k))
-          invFun := fun p =>
-            ((fun k => (p k).1.1, fun k => (p k).1.2),
-             (fun k => (p k).2.1, fun k => (p k).2.2))
-          left_inv := fun ⟨⟨_, _⟩, ⟨_, _⟩⟩ => rfl
-          right_inv := fun _ => rfl }
-      have hlhs :
-          star Φ ⬝ᵥ bipartiteCopies N (Matrix.partialTransposeLeft ρ) *ᵥ Φ =
-            ∑ p : Fin N → (A × B) × (A × B), ∏ k : Fin N, G k (p k) := by
-        rw [← Fintype.sum_equiv e (fun xy => ∏ k : Fin N, G k (e xy k))
-          (fun p => ∏ k : Fin N, G k (p k)) (fun _ => rfl)]
-        rw [Fintype.sum_prod_type]
-        simp only [dotProduct, Matrix.mulVec, Pi.star_apply, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
-        rw [← mul_assoc]
-        exact hterm x y
-      rw [hlhs, ← Fintype.prod_sum G, ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i₀)]
-      have hi₀_sum : ∑ pq : (A × B) × (A × B), G i₀ pq =
-          star ψ ⬝ᵥ Matrix.partialTransposeLeft ρ *ᵥ ψ := by
-        rw [Fintype.sum_prod_type]
-        simp only [G, ↓reduceIte, dotProduct, Matrix.mulVec, Pi.star_apply, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => by ring
-      have hother : ∀ k ∈ Finset.univ.erase i₀,
-          (∑ pq : (A × B) × (A × B), G k pq) = ((ρ (a₀, b₀) (a₀, b₀)).re : ℂ) := by
-        intro k hk
-        have hne : k ≠ i₀ := Finset.ne_of_mem_erase hk
-        rw [Fintype.sum_prod_type, Finset.sum_eq_single (a₀, b₀)]
-        · rw [Finset.sum_eq_single (a₀, b₀)]
-          · dsimp only [G]
-            simp only [hne, ↓reduceIte, and_self, one_mul, mul_one,
-              Matrix.partialTransposeLeft_apply]
-            exact hdiag_eq
-          · rintro ⟨q1, q2⟩ _ hq
-            have : ¬(q1 = a₀ ∧ q2 = b₀) := fun ⟨h1, h2⟩ => hq (by rw [h1, h2])
-            dsimp only [G]
-            simp only [hne, this, ↓reduceIte, mul_zero]
-          · simp
-        · rintro ⟨p1, p2⟩ _ hp
-          refine Finset.sum_eq_zero fun q _ => ?_
-          have : ¬(p1 = a₀ ∧ p2 = b₀) := fun ⟨h1, h2⟩ => hp (by rw [h1, h2])
-          dsimp only [G]
-          simp only [hne, this, ↓reduceIte, zero_mul]
-        · simp
-      rw [hi₀_sum, Finset.prod_congr rfl hother, Finset.prod_const, Finset.card_erase_of_mem
-        (Finset.mem_univ i₀), Finset.card_fin, mul_comm]
-    have hge :
-        0 ≤ (star Φ ⬝ᵥ bipartiteCopies N (Matrix.partialTransposeLeft ρ) *ᵥ Φ).re :=
-      (Complex.le_def.mp ((Matrix.posSemidef_iff_dotProduct_mulVec.mp hNppt).2 Φ)).1
-    rw [hquad, ← Complex.ofReal_pow, Complex.re_ofReal_mul] at hge
-    have hneg_prod : ((ρ (a₀, b₀) (a₀, b₀)).re ^ (N - 1)) *
-        (star ψ ⬝ᵥ Matrix.partialTransposeLeft ρ *ᵥ ψ).re < 0 :=
-      mul_neg_of_pos_of_neg (pow_pos hdiag _) hψ
-    linarith
-  · intro hppt
-    exact bipartiteCopies_posSemidef N hppt
+  refine ⟨fun hNppt ↦ ?_, fun hppt ↦ bipartiteCopies_posSemidef N hppt⟩
+  -- discard all copies but one: `σ^{⊗N} ↦ (tr σ)^{N-1} σ`, with `tr σ = tr ρ > 0`
+  set S := keepCopySepOp (⟨0, hN⟩ : Fin N) A B
+  have h : (S.map (bipartiteCopies N (Matrix.partialTransposeLeft ρ))).PosSemidef := by
+    rw [SeparableOperation.map_apply]
+    exact Matrix.posSemidef_sum Finset.univ fun i _ ↦
+      hNppt.mul_mul_conjTranspose_same (S.left i ⊗ₖ S.right i)
+  have htr : (Matrix.partialTransposeLeft ρ).trace = (ρ.trace.re : ℂ) := by
+    have h1 : (Matrix.partialTransposeLeft ρ).trace = ρ.trace := by
+      simp only [Matrix.trace, Matrix.diag, Matrix.partialTransposeLeft]
+    rw [h1]
+    exact Complex.ext rfl (by
+      rw [Complex.ofReal_im]; exact (Complex.nonneg_iff.mp hρ.trace_nonneg).2.symm)
+  rw [keepCopySepOp_map_bipartiteCopies, htr, ← Complex.ofReal_pow] at h
+  have hpos : 0 < ρ.trace.re ^ (N - 1) := pow_pos hρtr _
+  have := h.smul (a := (((ρ.trace.re ^ (N - 1))⁻¹ : ℝ) : ℂ))
+    (Complex.zero_le_real.mpr (inv_nonneg.mpr hpos.le))
+  rwa [smul_smul, ← Complex.ofReal_mul, inv_mul_cancel₀ hpos.ne', Complex.ofReal_one,
+    one_smul] at this
 
 /-- Equivalence identifying `N`-copy local configurations `Fin N → Fin d` with `Fin (d ^ N)`. -/
 noncomputable def copiesFinEquiv (N d : ℕ) : (Fin N → Fin d) ≃ Fin (d ^ N) :=

@@ -11,8 +11,6 @@ public import QICLean.ManyBody.Entropy.Filter.Regularized.Coordinate
 import QICLean.ManyBody.Entropy.Filter.Stationarity
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
-import QICLean.Entropy.Surprisal.MarginalTails
-import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Canonical marginals of regularized patch outputs
@@ -177,127 +175,52 @@ theorem inner_regularizedPatchInsertion_eq_trace_of_outer_commute
     List.pairwise_reverse.mpr (List.pairwise_lt_finRange m)
   have hgreater (k : Fin m) (hk : k ∈ ell.take (ell.idxOf j)) : j < k :=
     hdesc.rel_of_mem_take_of_mem_drop hk (by simp [List.drop_eq_getElem_cons hp])
-  let e (v : V) := Fintype.equivFin (Out v)
-  let F : Fin m → Entropy.RegionFilter (fun v ↦ Fintype.card (Out v)) := fun k ↦
-    ⟨regions k, Matrix.reindexAlgEquiv ℂ ℂ (dependentRegionFinEquiv e (regions k))
-      ((x k + b • 1) ^ (-(a k) / 2))⟩
-  have hdet (k : Fin m) : IsUnit (F k).2.det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp
-      ((((hx k).add_smul_one_posDef hb).rpow (-(a k) / 2)).isUnit.map
-        (Matrix.reindexAlgEquiv ℂ ℂ (dependentRegionFinEquiv e (regions k))))
-  let φ := dependentGlobalFinIsometry e (normalizedRegularizedPatchOutput regions a b Ω x)
-  have hc (k : Fin m) (hjk : j < k) :
-      (F k).2 * ManyBody.regionState φ (regions k) =
-        ManyBody.regionState φ (regions k) * (F k).2 := by
-    simpa only [F, φ, Matrix.coe_reindexAlgEquiv,
-      reindex_normalizedRegularizedPatchMarginal] using
-      ((houter k hjk).map
-        (Matrix.reindexAlgEquiv ℂ ℂ (dependentRegionFinEquiv e (regions k)))).eq
+  let K (k : Fin m) := (x k + b • 1) ^ (-(a k) / 2)
+  have hdet (k : Fin m) : IsUnit (K k).det := (Matrix.isUnit_iff_isUnit_det _).mp
+    (((hx k).add_smul_one_posDef hb).rpow (-(a k) / 2)).isUnit
+  let F (k : Fin m) : Entropy.RegionFilter Out := ⟨regions k, K k⟩
   have hchain_aux : ∀ t : List (Fin m), t.Pairwise (fun k l ↦ l < k) →
-      (∀ k ∈ t, j < k) → Entropy.IsDescendingChain φ (t.map F) :=
+      (∀ k ∈ t, j < k) →
+      Entropy.IsDescendingChain (normalizedRegularizedPatchOutput regions a b Ω x) (t.map F) :=
     List.rec (fun _ _ ↦ True.intro) fun k t ih ht hg ↦
-      ⟨hdet k, hc k (hg k List.mem_cons_self),
+      ⟨hdet k, houter k (hg k List.mem_cons_self),
         fun q hq ↦ (List.mem_map.mp hq).elim fun l hl ↦
           hl.2 ▸ hnested (le_of_lt ((List.pairwise_cons.mp ht).1 l hl.1)),
         ih (List.pairwise_cons.mp ht).2 (fun l hl ↦ hg l (List.mem_cons_of_mem k hl))⟩
   have hchain := hchain_aux (ell.take (ell.idxOf j)) hdesc.take hgreater
-  have hU (M : Matrix ((v : V) → Out v)
-      ((v : V) → Out v) ℂ)
-      (ξ : EuclideanSpace ℂ ((v : V) → Out v)) :
-      dependentGlobalFinIsometry e (WithLp.toLp 2 (M *ᵥ ξ)) =
-        Matrix.toEuclideanLin
-          (Matrix.reindexAlgEquiv ℂ ℂ (Equiv.piCongrRight e) M)
-          (dependentGlobalFinIsometry e ξ) := by
-    ext σ
-    change (M *ᵥ ξ) ((Equiv.piCongrRight e).symm σ) =
-      (M.submatrix (Equiv.piCongrRight e).symm (Equiv.piCongrRight e).symm *ᵥ
-        (fun τ ↦ ξ ((Equiv.piCongrRight e).symm τ))) σ
-    simpa only [Function.comp_def, Equiv.symm_symm, Equiv.symm_apply_apply] using
-      (congrFun (Matrix.submatrix_mulVec_equiv M
-        (fun τ ↦ ξ ((Equiv.piCongrRight e).symm τ))
-        (Equiv.piCongrRight e).symm (Equiv.piCongrRight e).symm) σ).symm
-  have hprod (t : List (Fin m)) :
-      Matrix.reindexAlgEquiv ℂ ℂ (Equiv.piCongrRight e) ((t.map L).prod) =
-        Entropy.liftProd (t.map F) := by
-    simpa only [Entropy.liftProd, List.map_map, Function.comp_def, L,
-      regularizedPatchFilter, Matrix.coe_reindexAlgEquiv,
-      reindex_place, F] using
-      map_list_prod (Matrix.reindexAlgEquiv ℂ ℂ (Equiv.piCongrRight e)) (t.map L)
-  have hinsU (K : Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ) :
-      dependentGlobalFinIsometry e (regularizedPatchInsertion regions a b Ω x j K) =
-        Matrix.toEuclideanLin
-          (Entropy.liftProd ((ell.take (ell.idxOf j)).map F) *
-            ManyBody.place (regions j)
-              (Matrix.reindexAlgEquiv ℂ ℂ (dependentRegionFinEquiv e (regions j)) K) *
-            Entropy.liftProd ((ell.drop (ell.idxOf j + 1)).map F))
-          (dependentGlobalFinIsometry e Ω) := by
-    rw [hins, hU, map_mul (Matrix.reindexAlgEquiv ℂ ℂ (Equiv.piCongrRight e)),
-      map_mul (Matrix.reindexAlgEquiv ℂ ℂ (Equiv.piCongrRight e)), hprod, hprod,
-      Matrix.coe_reindexAlgEquiv, reindex_place,
-      Matrix.coe_reindexAlgEquiv]
-  have houtU := (congrArg (dependentGlobalFinIsometry e)
-    (regularizedPatchInsertion_self regions a b Ω x j)).symm.trans (hinsU _)
-  have hcancel :
-      (H * ((x j + b • 1) ^ (-(a j) / 2))⁻¹) *
-        ((x j + b • 1) ^ (-(a j) / 2)) = H :=
-    Matrix.nonsing_inv_mul_cancel_right _ H
-      ((Matrix.isUnit_iff_isUnit_det _).mp
-        (((hx j).add_smul_one_posDef hb).rpow (-(a j) / 2)).isUnit)
-  have hconj :
-      dependentGlobalFinIsometry e (regularizedPatchInsertion regions a b Ω x j H) =
-        Matrix.toEuclideanLin
-          (Entropy.liftProd ((ell.take (ell.idxOf j)).map F) *
-            ManyBody.place (regions j)
-              (Matrix.reindexAlgEquiv ℂ ℂ (dependentRegionFinEquiv e (regions j))
-                (H * ((x j + b • 1) ^ (-(a j) / 2))⁻¹)) *
-            Entropy.liftProdInv ((ell.take (ell.idxOf j)).map F))
-          (dependentGlobalFinIsometry e (regularizedPatchOutput regions a b Ω x)) := by
-    rw [hinsU, houtU, ← Matrix.toEuclideanLin_mul_apply]
-    apply congrArg (fun M ↦ Matrix.toEuclideanLin M (dependentGlobalFinIsometry e Ω))
-    simp only [Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc
-      (Entropy.liftProdInv ((ell.take (ell.idxOf j)).map F))
-      (Entropy.liftProd ((ell.take (ell.idxOf j)).map F)),
-      Entropy.liftProdInv_mul_liftProd hchain, Matrix.one_mul,
-      ← Matrix.mul_assoc (ManyBody.place (regions j)
-        (Matrix.reindexAlgEquiv ℂ ℂ (dependentRegionFinEquiv e (regions j))
-          (H * ((x j + b • 1) ^ (-(a j) / 2))⁻¹))),
-      ← ManyBody.place_mul,
-      ← map_mul (Matrix.reindexAlgEquiv ℂ ℂ (dependentRegionFinEquiv e (regions j))),
-      hcancel]
-  have hsupport
-      (p : Entropy.RegionFilter (fun v ↦ Fintype.card (Out v)))
-      (hp : p ∈ (ell.take (ell.idxOf j)).map F) :
-      ManyBody.IsSupportedOn
-        (ManyBody.place (regions j)
-          (Matrix.reindexAlgEquiv ℂ ℂ (dependentRegionFinEquiv e (regions j))
-            (H * ((x j + b • 1) ^ (-(a j) / 2))⁻¹))) p.1 :=
+  set A := (ell.take (ell.idxOf j)).map F
+  have hA : ((ell.take (ell.idxOf j)).map L).prod = Entropy.liftProd A := by
+    simp only [A, Entropy.liftProd, List.map_map]
+    rfl
+  -- the insertion is the output with `H (K j)⁻¹` conjugated by the outer filters
+  have hconj : regularizedPatchInsertion regions a b Ω x j H =
+      Matrix.toEuclideanLin (Entropy.liftProd A * ManyBody.place (regions j) (H * (K j)⁻¹) *
+        Entropy.liftProdInv A) (regularizedPatchOutput regions a b Ω x) := by
+    rw [← regularizedPatchInsertion_self regions a b Ω x j, hins, hins, hA]
+    change _ = WithLp.toLp 2 (_ *ᵥ (_ *ᵥ Ω.ofLp))
+    rw [mulVec_mulVec]
+    congr 2
+    rw [show ∀ B C D E G : Matrix ((v : V) → Out v) ((v : V) → Out v) ℂ,
+        B * C * D * (B * E * G) = B * C * (D * B) * E * G by simp only [Matrix.mul_assoc]; simp,
+      Entropy.liftProdInv_mul_liftProd hchain, Matrix.mul_one, Matrix.mul_assoc (Entropy.liftProd A)
+        (ManyBody.place (regions j) (H * (K j)⁻¹)),
+      ← ManyBody.place_mul, Matrix.nonsing_inv_mul_cancel_right _ H (hdet j)]
+  have hsupport (p : Entropy.RegionFilter Out) (hp : p ∈ A) :
+      ManyBody.IsSupportedOn (ManyBody.place (regions j) (H * (K j)⁻¹)) p.1 :=
     (List.mem_map.mp hp).elim fun k hk ↦ hk.2 ▸
       (ManyBody.place_mem_supportedOperators _).mono (hnested (le_of_lt (hgreater k hk.1)))
   by_cases hzero : regularizedPatchOutput regions a b Ω x = 0
   · simp [regularizedPatchObjective, hzero]
-  have hscale :
-      regularizedPatchOutput regions a b Ω x =
-        (regularizedPatchObjective regions a b Ω x : ℂ) •
-          normalizedRegularizedPatchOutput regions a b Ω x := by
-    have hreal : regularizedPatchOutput regions a b Ω x =
-        regularizedPatchObjective regions a b Ω x •
-          normalizedRegularizedPatchOutput regions a b Ω x :=
-      (smul_inv_smul₀ (norm_ne_zero_iff.mpr hzero)
-        (regularizedPatchOutput regions a b Ω x)).symm
-    exact hreal.trans (RCLike.real_smul_eq_coe_smul (K := ℂ) _ _)
-  obtain ⟨σ, -⟩ :=
-    Function.ne_iff.mp ((WithLp.ofLp_injective 2).ne hzero)
-  have hstrip := Entropy.inner_liftProd_conj
-    (Equiv.piCongrRight e σ) hchain hsupport
-  rw [← (dependentGlobalFinIsometry e).inner_map_map, hconj]
+  have hscale : regularizedPatchOutput regions a b Ω x =
+      (regularizedPatchObjective regions a b Ω x : ℂ) •
+        normalizedRegularizedPatchOutput regions a b Ω x :=
+    (smul_inv_smul₀ (norm_ne_zero_iff.mpr hzero) _).symm.trans
+      (RCLike.real_smul_eq_coe_smul (K := ℂ) _ _)
+  obtain ⟨σ, -⟩ := Function.ne_iff.mp ((WithLp.ofLp_injective 2).ne hzero)
+  rw [hconj]
   simp only [hscale, map_smul, inner_smul_left, inner_smul_right, Complex.conj_ofReal]
-  rw [hstrip]
-  simp only [φ, Matrix.coe_reindexAlgEquiv]
-  rw [← dependentGlobalFinIsometry_place,
-    (dependentGlobalFinIsometry e).inner_map_map,
-    inner_normalizedRegularizedPatchOutput_lift_eq_trace]
-  simp only [pow_two, mul_assoc]
+  rw [Entropy.inner_liftProd_conj σ hchain hsupport, ManyBody.inner_place, pow_two, mul_assoc]
+  rfl
 
 end ManyBody
 

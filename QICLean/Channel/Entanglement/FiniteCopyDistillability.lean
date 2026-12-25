@@ -9,6 +9,7 @@ public import QICLean.Channel.Entanglement.BipartiteCopies
 public import QICLean.Algebra.Kronecker.PartialTranspose
 public import QICLean.Algebra.Kronecker.Vectors
 public import QICLean.Channel.Schmidt.Rank
+import QICLean.Channel.Schmidt.Decomposition
 
 /-!
 Adapted from QICLean/Channel/Entanglement/FiniteCopyDistillability.lean in the
@@ -246,6 +247,21 @@ theorem hasSchmidtRankLE_two_of_hasDCLBTwoTermForm [Fintype X] [Fintype Y]
   rw [Matrix.HasSchmidtRankLE, Matrix.schmidtRank, hfac]
   exact (Matrix.rank_mul_le_left P Q).trans (by simpa using Matrix.rank_le_card_width P)
 
+/-- Two distinct vectors of an orthonormal basis of `ℂⁿ`, read on a relabelling of the basis,
+form an orthonormal pair. -/
+private theorem isOrthonormalPair_of_orthonormalBasis {Z : Type*} [Fintype Z] {n : ℕ}
+    (b : OrthonormalBasis (Fin n) ℂ (EuclideanSpace ℂ (Fin n))) (eZ : Z ≃ Fin n)
+    (k : Fin 2 → Fin n) (hk : k 0 ≠ k 1) :
+    IsOrthonormalPair (fun i (z : Z) ↦ b (k i) (eZ z)) := by
+  intro i i'
+  have h := orthonormal_iff_ite.mp b.orthonormal (k i) (k i')
+  have hkk : (k i = k i') ↔ (i = i') := by
+    fin_cases i <;> fin_cases i' <;> simp [hk, hk.symm]
+  simp only [hkk] at h
+  rw [← h, EuclideanSpace.inner_eq_star_dotProduct]
+  simp only [dotProduct, Pi.star_apply]
+  exact (Fintype.sum_equiv eZ _ _ fun z ↦ mul_comm _ _)
+
 /-- Every bipartite vector of exact Schmidt rank `2` admits a DCLB Eq. (3) orthonormal two-term
 decomposition (with positive real Schmidt coefficients). -/
 theorem hasDCLBTwoTermForm_of_schmidtRank_eq_two
@@ -253,163 +269,37 @@ theorem hasDCLBTwoTermForm_of_schmidtRank_eq_two
     {ψ : X × Y → ℂ} (hψ : Matrix.schmidtRank ψ = 2) :
     HasDCLBTwoTermForm ψ := by
   classical
-  let M : Matrix X Y ℂ := Matrix.schmidtCoeffMatrix ψ
-  have hMrank : M.rank = 2 := hψ
-  let H : Matrix X X ℂ := M * Mᴴ
-  have hHpsd : H.PosSemidef := by
-    simpa [H] using Matrix.posSemidef_conjTranspose_mul_self Mᴴ
-  have hH : H.IsHermitian := hHpsd.1
-  let b := hH.eigenvectorBasis
-  let μ : X → ℝ := hH.eigenvalues
-  have hμ_nonneg : ∀ i, 0 ≤ μ i := hHpsd.eigenvalues_nonneg
-  have hmul : ∀ i : X, H *ᵥ (b i : X → ℂ) = (μ i : ℂ) • (b i : X → ℂ) := by
-    intro i
-    simpa only [b, μ, RCLike.real_smul_eq_coe_smul (K := ℂ)] using! hH.mulVec_eigenvectorBasis i
-  have horth : ∀ i j : X, star (b i : X → ℂ) ⬝ᵥ (b j : X → ℂ) = if i = j then 1 else 0 := by
-    intro i j
-    have h := orthonormal_iff_ite.mp b.orthonormal i j
-    simpa [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm] using h
-  let S : Finset X := Finset.univ.filter fun i => μ i ≠ 0
-  have hker : ∀ i : X, i ∉ S → Mᴴ *ᵥ (b i : X → ℂ) = 0 := by
-    intro i hi
-    have hμ0 : μ i = 0 := by simpa [S] using hi
-    have hnorm0 : star (Mᴴ *ᵥ (b i : X → ℂ)) ⬝ᵥ (Mᴴ *ᵥ (b i : X → ℂ)) = 0 := by
-      have h1 : star (Mᴴ *ᵥ (b i : X → ℂ)) ⬝ᵥ (Mᴴ *ᵥ (b i : X → ℂ)) =
-          star (b i : X → ℂ) ⬝ᵥ (H *ᵥ (b i : X → ℂ)) := by
-        simpa [H] using quadForm_conjTranspose_mulVec M (1 : Matrix Y Y ℂ) (b i : X → ℂ)
-      rw [h1, hmul i, hμ0]
-      simp
-    ext y
-    have hre : ∑ y' : Y, Complex.normSq ((Mᴴ *ᵥ (b i : X → ℂ)) y') = 0 := by
-      have hre0 := congrArg Complex.re hnorm0
-      simpa [dotProduct, Complex.mul_re, Complex.normSq_apply, mul_comm] using hre0
-    have hterm : Complex.normSq ((Mᴴ *ᵥ (b i : X → ℂ)) y) = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg (fun y' _ => Complex.normSq_nonneg _)).mp hre y
-        (Finset.mem_univ y)
-    exact Complex.normSq_eq_zero.mp hterm
-  have hM_expand : ∀ x y, M x y = ∑ i ∈ S, (b i : X → ℂ) x * (Mᵀ *ᵥ star (b i : X → ℂ)) y := by
-    intro x y
-    have hcol : (WithLp.toLp 2 (M.col y) : EuclideanSpace ℂ X) =
-        ∑ i : X, inner ℂ (b i) (WithLp.toLp 2 (M.col y)) • b i := by
-      simpa using (b.sum_repr' (WithLp.toLp 2 (M.col y))).symm
-    have hx := congrFun (congrArg WithLp.ofLp hcol) x
-    simp only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply,
-      smul_eq_mul, EuclideanSpace.inner_eq_star_dotProduct] at hx
-    have hinner : ∀ i : X, M.col y ⬝ᵥ star (b i : X → ℂ) = (Mᵀ *ᵥ star (b i : X → ℂ)) y := by
-      intro i
-      simp [dotProduct, Matrix.mulVec, Matrix.col_apply, Matrix.transpose_apply]
-    calc
-      M x y = (WithLp.ofLp (WithLp.toLp 2 (M.col y))) x := rfl
-      _ = ∑ i : X, (Mᵀ *ᵥ star (b i : X → ℂ)) y * (b i : X → ℂ) x := by
-        simpa [hinner] using hx
-      _ = ∑ i : X, (b i : X → ℂ) x * (Mᵀ *ᵥ star (b i : X → ℂ)) y :=
-        Finset.sum_congr rfl fun i _ => mul_comm _ _
-      _ = ∑ i ∈ S, (b i : X → ℂ) x * (Mᵀ *ᵥ star (b i : X → ℂ)) y := by
-        symm
-        refine Finset.sum_subset (Finset.subset_univ S) fun i _ hi => ?_
-        have h0 := congrFun (hker i hi) y
-        have hstar0 : (Mᵀ *ᵥ star (b i : X → ℂ)) y = star ((Mᴴ *ᵥ (b i : X → ℂ)) y) := by
-          simp [Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply, Matrix.transpose_apply,
-            mul_comm]
-        simp [hstar0, h0]
-  have hMleS : M.rank ≤ S.card := by
-    let P : Matrix X S ℂ := Matrix.of fun x i => (b i.val : X → ℂ) x
-    let Q : Matrix S Y ℂ := Matrix.of fun i y => (Mᵀ *ᵥ star (b i.val : X → ℂ)) y
-    have hPQ : M = P * Q := by
-      ext x y
-      rw [hM_expand x y, Matrix.mul_apply]
-      simpa [P, Q, Matrix.of_apply] using (Finset.sum_coe_sort S
-        (fun i => (b i : X → ℂ) x * (Mᵀ *ᵥ star (b i : X → ℂ)) y)).symm
-    rw [hPQ]
-    exact (Matrix.rank_mul_le_left P Q).trans (by simpa using Matrix.rank_le_card_width P)
-  have hSleM : S.card ≤ M.rank := by
-    have hsub : Submodule.span ℂ ((fun i : X => (b i : X → ℂ)) '' (S : Set X)) ≤
-        LinearMap.range M.mulVecLin := by
-      refine Submodule.span_le.mpr ?_
-      rintro _ ⟨i, hi, rfl⟩
-      have hμne : (μ i : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by simpa [S] using hi)
-      refine ⟨(μ i : ℂ)⁻¹ • (Mᴴ *ᵥ (b i : X → ℂ)), ?_⟩
-      change M *ᵥ ((μ i : ℂ)⁻¹ • (Mᴴ *ᵥ (b i : X → ℂ))) = (b i : X → ℂ)
-      rw [Matrix.mulVec_smul, Matrix.mulVec_mulVec]
-      change (μ i : ℂ)⁻¹ • (H *ᵥ (b i : X → ℂ)) = (b i : X → ℂ)
-      rw [hmul i, smul_smul, inv_mul_cancel₀ hμne, one_smul]
-    have hli : LinearIndependent ℂ (fun i : S => (b i.val : X → ℂ)) := by
-      have hli_all : LinearIndependent ℂ (fun i : X => (b i : X → ℂ)) :=
-        b.orthonormal.linearIndependent.map' (WithLp.linearEquiv 2 ℂ (X → ℂ)).toLinearMap
-          (LinearEquiv.ker _)
-      exact hli_all.comp (fun i : S => i.val) Subtype.val_injective
-    have hcard_eq : Module.finrank ℂ
-        (Submodule.span ℂ ((fun i : X => (b i : X → ℂ)) '' (S : Set X))) = S.card := by
-      rw [Set.image_eq_range]
-      simpa [Fintype.card_coe] using finrank_span_eq_card hli
-    rw [← hcard_eq, ← Matrix.finrank_range_mulVecLin]
-    exact Submodule.finrank_mono hsub
-  have hScard : S.card = 2 := by omega
-  obtain ⟨i₀, i₁, hne, hS_eq⟩ := Finset.card_eq_two.mp hScard
-  have hi₀ : i₀ ∈ S := by rw [hS_eq]; simp
-  have hi₁ : i₁ ∈ S := by rw [hS_eq]; simp
-  have hμ₀_pos : 0 < μ i₀ := lt_of_le_of_ne (hμ_nonneg i₀) (Ne.symm (by simpa [S] using hi₀))
-  have hμ₁_pos : 0 < μ i₁ := lt_of_le_of_ne (hμ_nonneg i₁) (Ne.symm (by simpa [S] using hi₁))
-  let idx : Fin 2 → X := fun k => if k = 0 then i₀ else i₁
-  let e : Fin 2 → X → ℂ := fun k => (b (idx k) : X → ℂ)
-  let s : Fin 2 → ℝ := fun k => Real.sqrt (μ (idx k))
-  have hs_pos : ∀ k : Fin 2, 0 < s k := by
-    intro k; fin_cases k
-    · exact Real.sqrt_pos.mpr hμ₀_pos
-    · exact Real.sqrt_pos.mpr hμ₁_pos
-  let f : Fin 2 → Y → ℂ := fun k => ((s k : ℂ)⁻¹) • (Mᵀ *ᵥ star (e k))
-  refine ⟨e, f, (s 0 : ℂ), (s 1 : ℂ), ?_, ?_, ?_⟩
-  · intro k l
-    have hidx : idx k = idx l ↔ k = l := by
-      fin_cases k <;> fin_cases l <;> simp [idx, hne, hne.symm]
-    simpa [e, hidx] using horth (idx k) (idx l)
-  · intro k l
-    have hdot_raw : star (Mᵀ *ᵥ star (e k)) ⬝ᵥ (Mᵀ *ᵥ star (e l)) =
-        (μ (idx k) : ℂ) * (star (e l) ⬝ᵥ e k) := by
-      have h1 : star (Mᵀ *ᵥ star (e k)) = Mᴴ *ᵥ e k := by
-        ext y
-        simp [Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply, Matrix.transpose_apply,
-          mul_comm]
-      have h2 : Mᵀ *ᵥ star (e l) = star (Mᴴ *ᵥ e l) := by
-        ext y
-        simp [Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply, Matrix.transpose_apply,
-          mul_comm]
-      rw [h1, h2, dotProduct_comm, Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose,
-        ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec]
-      change star (e l) ⬝ᵥ H *ᵥ e k = _
-      rw [hmul (idx k), dotProduct_smul, smul_eq_mul]
-    have hsk_ne : (s k : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hs_pos k).ne'
-    have hstar_sk : star ((s k : ℂ)⁻¹) = (s k : ℂ)⁻¹ := by simp [Complex.conj_ofReal]
-    calc
-      star (f k) ⬝ᵥ f l
-          = ((s k : ℂ)⁻¹ * (s l : ℂ)⁻¹) * (star (Mᵀ *ᵥ star (e k)) ⬝ᵥ (Mᵀ *ᵥ star (e l))) := by
-        simp only [f, star_smul, hstar_sk, smul_dotProduct, dotProduct_smul, smul_eq_mul]
-        ring
-      _ = ((s k : ℂ)⁻¹ * (s l : ℂ)⁻¹) * ((μ (idx k) : ℂ) * (star (e l) ⬝ᵥ e k)) := by
-        rw [hdot_raw]
-      _ = if k = l then 1 else 0 := by
-        have hidx : idx l = idx k ↔ k = l := by
-          fin_cases k <;> fin_cases l <;> simp [idx, hne, hne.symm]
-        rw [show star (e l) ⬝ᵥ e k = if k = l then 1 else 0 by
-          simpa [e, hidx] using horth (idx l) (idx k)]
-        by_cases hkl : k = l
-        · subst hkl
-          simp only [↓reduceIte, mul_one]
-          have hsq : (s k : ℂ) * (s k : ℂ) = (μ (idx k) : ℂ) := by
-            rw [← Complex.ofReal_mul, Real.mul_self_sqrt (hμ_nonneg (idx k))]
-          rw [← hsq]
-          field_simp [hsk_ne]
-        · simp [hkl]
-  · ext ⟨x, y⟩
-    have hxy := hM_expand x y
-    rw [hS_eq, Finset.sum_pair hne] at hxy
-    have hs0_ne : (s 0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hs_pos 0).ne'
-    have hs1_ne : (s 1 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hs_pos 1).ne'
-    change M x y = _
-    rw [hxy]
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Matrix.vecKronecker_apply, f, e, idx,
-      ↓reduceIte, Fin.one_eq_zero_iff, Nat.reduceEqDiff]
-    field_simp [hs0_ne, hs1_ne]
+  set eX := Fintype.equivFin X
+  set eY := Fintype.equivFin Y
+  set φ : Fin (Fintype.card X) × Fin (Fintype.card Y) → ℂ :=
+    fun p ↦ ψ (eX.symm p.1, eY.symm p.2)
+  obtain ⟨e, f, lam, hdec⟩ := Matrix.exists_isSchmidtDecomposition φ
+  have hcard : Nat.card {j // lam j ≠ 0} = 2 := by
+    rw [Nat.card_eq_fintype_card, ← hdec.schmidtRank_eq_card_ne_zero, ← hψ]
+    exact Matrix.rank_submatrix (Matrix.schmidtCoeffMatrix ψ) eX.symm eY.symm
+  obtain ⟨j₀, j₁, hne, huniv⟩ := Nat.card_eq_two_iff.mp hcard
+  have hzero (j) (h₀ : j ≠ j₀.val) (h₁ : j ≠ j₁.val) : lam j = 0 := by
+    by_contra hj
+    have : (⟨j, hj⟩ : {j // lam j ≠ 0}) ∈ ({j₀, j₁} : Set _) := huniv ▸ Set.mem_univ _
+    rcases this with h | h
+    exacts [h₀ (congrArg Subtype.val h), h₁ (congrArg Subtype.val h)]
+  have hne' : j₀.val ≠ j₁.val := fun h ↦ hne (Subtype.ext h)
+  let iA (j : Fin (min _ _)) := j.castLE (min_le_left (Fintype.card X) (Fintype.card Y))
+  let iB (j : Fin (min _ _)) := j.castLE (min_le_right (Fintype.card X) (Fintype.card Y))
+  let E : Fin 2 → X → ℂ := ![fun x ↦ e (iA j₀) (eX x), fun x ↦ e (iA j₁) (eX x)]
+  let F : Fin 2 → Y → ℂ := ![fun y ↦ f (iB j₀) (eY y), fun y ↦ f (iB j₁) (eY y)]
+  refine ⟨E, F, (Real.sqrt (lam j₀) : ℂ), (Real.sqrt (lam j₁) : ℂ), ?_, ?_, ?_⟩
+  · convert isOrthonormalPair_of_orthonormalBasis e eX ![iA j₀, iA j₁]
+      (by simpa [iA, Fin.ext_iff] using hne') using 2 with i
+    fin_cases i <;> rfl
+  · convert isOrthonormalPair_of_orthonormalBasis f eY ![iB j₀, iB j₁]
+      (by simpa [iB, Fin.ext_iff] using hne') using 2 with i
+    fin_cases i <;> rfl
+  · funext ⟨x, y⟩
+    have h := hdec.2.1 (eX x) (eY y)
+    simp only [φ, Equiv.symm_apply_apply] at h
+    rw [h, Fintype.sum_eq_add j₀.val j₁.val hne' fun j ⟨h₀, h₁⟩ ↦ by simp [hzero j h₀ h₁]]
+    simp [E, F, vecKronecker_apply, iA, iB, mul_assoc]
 
 end DCLBTwoTermForm
 

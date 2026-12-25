@@ -456,11 +456,15 @@ mean-tree root is the commuting-band factorization of the leaves.
 
 ### Main definitions
 
-* `ManyBody.NormComparison.ComparatorsStatement`: Proposition 8.1, with the data of
-  `QICLean.ManyBody.Replica.NormComparison.Data`.
+* `ManyBody.NormComparison.ComparatorsBounds`: the comparisons for given constants, with the
+  data of `QICLean.ManyBody.Replica.NormComparison.Data`.
+* `ManyBody.NormComparison.ComparatorsStatement`: Proposition 8.1, which asserts that such
+  constants exist.
 
-### Main result
+### Main results
 
+* `ManyBody.NormComparison.comparatorsBounds`: the comparisons hold with `a₀ = 1/10`, `C = 4`,
+  `C' = 4 + 25 C₀` and `c = c₀/10`.
 * `ManyBody.NormComparison.comparatorsStatement`: Proposition 8.1 holds.
 
 ### References
@@ -485,14 +489,15 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι]
 variable (β : ι → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
 
 open Classical in
-/-- **Proposition 8.1** (`prop:comparators`, `07-comparators.tex`, lines 125–214).
+/-- The norm comparisons of Proposition 8.1 (`prop:comparators`, `07-comparators.tex`,
+lines 125–214) for the constants `a₀`, `C` (rough), `C₀, c₀` (moment data), `c` (threshold) and
+`C'` (sharp).
 
-There are an absolute `a₀ > 0` and a universal rough constant `C`, and for all `C₀, c₀ > 0`
-a sharp constant `C'` and a threshold `c > 0`, with the following property. Let `Ω` be the
-unit ground vector, with energy `E₀` and gap `g > 0`, of a positive Hamiltonian `H` on a
-finite product system (lines 15–19), let `X` be a physical target and `E` a typical Schmidt
-set of width `w` (`comparator:typical-set`). Put `d_* = |E|`, `z = ∑_{i ∈ E} p_i` and
-`S' = -∑_{i ∈ E} p'_i log p'_i`. There are common auxiliary labels `λ_k` such that
+Let `Ω` be the unit ground vector, with energy `E₀` and gap `g > 0`, of a positive
+Hamiltonian `H` on a finite product system (lines 15–19), let `X` be a physical target
+and `E` a typical Schmidt set of width `w` (`comparator:typical-set`). Put `d_* = |E|`,
+`z = ∑_{i ∈ E} p_i` and `S' = -∑_{i ∈ E} p'_i log p'_i`. There are common auxiliary labels `λ_k`
+such that
 `pre_k = π_R^{λ_k}(Ω ⊗ Bell_{CR})^{⊗k} ∈ 𝒮_k` is nonzero, has norm at most one, is a
 physical mean-energy eigenvector of eigenvalue `E₀` and has label `λ_k` on both `C` and `R`
 (`comparator:prevector`, lines 131–142). The labels precede the statuses and the weight.
@@ -518,9 +523,7 @@ space and, for the lower bounds, over every symmetric vector `ξ` of norm at mos
 label `λ_k` on both `C` and `R`, which includes `pre_k` (lines 205–213). The maximum
 `g_max` is taken over the bands and the labels occurring at the leaves of the tree; since
 `g^pre ≥ 0`, inserting `0` changes it only for `K = 0`. -/
-def ComparatorsStatement : Prop :=
-  ∃ a₀ : ℝ, 0 < a₀ ∧ ∃ C : ℝ, 0 < C ∧
-  ∀ C₀ c₀ : ℝ, 0 < C₀ → 0 < c₀ → ∃ c C' : ℝ, 0 < c ∧ 0 < C' ∧
+def ComparatorsBounds (a₀ C C₀ c₀ c C' : ℝ) : Prop :=
   ∀ {ι : Type} [Fintype ι] [DecidableEq ι] (β : ι → Type) [∀ v, Fintype (β v)]
     [∀ v, DecidableEq (β v)] (H : Matrix ((v : ι) → β v) ((v : ι) → β v) ℂ)
     (Ω : EuclideanSpace ℂ ((v : ι) → β v)) (E₀ gap : ℝ),
@@ -607,11 +610,18 @@ def ComparatorsStatement : Prop :=
                     C' * (τ * Real.log d + Real.binEntropy τ / a + a * B) -
                     C' * (Edef / τ) * (S' + gmax)) - ρ k ≤ -Real.log (N ^ 2) / k))
 
-/-- **Proposition 8.1** (`prop:comparators`, `07-comparators.tex`, lines 125–214) holds,
-with `a₀ = 1/10`, rough constant `4`, sharp constant `4 + 25 C₀` and threshold `c = c₀/10`. -/
-theorem comparatorsStatement : ComparatorsStatement := by
-  refine ⟨1 / 10, by norm_num, 4, by norm_num, fun C₀ c₀ hC₀ hc₀ ↦
-    ⟨c₀ / 10, 4 + 25 * C₀, by positivity, by positivity, ?_⟩⟩
+/-- **Proposition 8.1** (`prop:comparators`, `07-comparators.tex`, lines 125–214): there are an
+absolute `a₀ > 0` and a universal rough constant `C`, and for all `C₀, c₀ > 0` a sharp constant
+`C'` and a threshold `c > 0`, with the comparisons of `ComparatorsBounds`. -/
+def ComparatorsStatement : Prop :=
+  ∃ a₀ : ℝ, 0 < a₀ ∧ ∃ C : ℝ, 0 < C ∧
+    ∀ C₀ c₀ : ℝ, 0 < C₀ → 0 < c₀ → ∃ c C' : ℝ, 0 < c ∧ 0 < C' ∧ ComparatorsBounds a₀ C C₀ c₀ c C'
+
+/-- The norm comparisons of Proposition 8.1 (`prop:comparators`, `07-comparators.tex`,
+lines 125–214) hold with `a₀ = 1/10`, rough constant `4`, sharp constant `4 + 25 C₀` and
+threshold `c = c₀/10`. -/
+theorem comparatorsBounds {C₀ : ℝ} (c₀ : ℝ) (hC₀ : 0 < C₀) :
+    ComparatorsBounds (1 / 10) 4 C₀ c₀ (c₀ / 10) (4 + 25 * C₀) := by
   intro ι _ _ β _ _ H Ω E₀ gap hHpos hΩ hgap hspan hgap_pos X E w htyp p S z d S' Hbar Psym LC LR
   have hE := ManyBody.mulVec_eq_of_groundSpace_eq_span hspan
   have hgapM := hgap.posSemidef_sub_smul_one hHpos.isHermitian hΩ hspan
@@ -651,6 +661,11 @@ theorem comparatorsStatement : ComparatorsStatement := by
       (by linarith) (by linarith) hmom a ha (by linarith) (by linarith),
     exists_sharp_lower β H Ω E₀ gap hgapM hΩ hgap_pos ell S' hS' hdim X U Y V hfam
       C₀ c₀ B (4 + 25 * C₀) hC₀.le (by linarith) (by linarith) hmom a ha h10 (by linarith)⟩
+
+/-- **Proposition 8.1** (`prop:comparators`, `07-comparators.tex`, lines 125–214) holds. -/
+theorem comparatorsStatement : ComparatorsStatement :=
+  ⟨1 / 10, by norm_num, 4, by norm_num, fun C₀ c₀ hC₀ hc₀ ↦
+    ⟨c₀ / 10, 4 + 25 * C₀, by positivity, by positivity, comparatorsBounds c₀ hC₀⟩⟩
 
 end ManyBody.NormComparison
 

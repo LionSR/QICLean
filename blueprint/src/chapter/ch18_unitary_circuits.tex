@@ -353,8 +353,9 @@ Chapter~\ref{ch:circuits} for these circuits.
     cell $b$ of $\Gamma$ is a product of gates of $\Gamma'$ of cost $f(b)$, the operator of a
     unitary circuit on $\Gamma$ is a product of gates of $\Gamma'$ of cost the sum of $f$ over
     the cells it uses. In particular, if $f(b)\le Cc_b$, a product of gates of cost $K$ on
-    $\Gamma$ is a product of gates of cost $CK$ on $\Gamma'$. The depth admits no such bound:
-    the circuits replacing gates on disjoint cells may use overlapping cells of $\Gamma'$.
+    $\Gamma$ is a product of gates of cost $CK$ on $\Gamma'$. No bound on the depth is
+    asserted, since the circuits replacing gates on disjoint cells may use overlapping cells
+    of $\Gamma'$.
 \end{theorem}
 \begin{proof}\leanok
     Write every layer as in Lemma~\ref{lem:unitary_layer_factorization}; the placed gates are
