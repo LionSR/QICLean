@@ -914,14 +914,37 @@ in the witness criterion of Theorem~\ref{thm:not_has_schmidt_number_le_iff_exist
     Hermitian representing matrix.
 \end{proof}
 
+\begin{theorem}[Separating a Hermitian matrix from a compact convex set]
+    \label{thm:hermitian_trace_separation}
+    \lean{Matrix.exists_isHermitian_trace_separation}
+    \leanok
+    Let $\mathcal K$ be a compact convex set of Hermitian matrices of trace
+    one, and let $\rho\notin\mathcal K$ be a Hermitian matrix of trace one.
+    There is a Hermitian matrix $W$ with
+    \begin{align}
+        \re\tr(W\rho)<0,\qquad
+        \re\tr(WX)>0\quad(X\in\mathcal K).
+        \notag
+    \end{align}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:exists_isHermitian_trace_form_re}
+    The geometric Hahn--Banach theorem gives a real-linear functional $f$ and
+    a constant $c$ with $f(\rho)<c<f(X)$ for every $X\in\mathcal K$. By
+    Theorem~\ref{thm:exists_isHermitian_trace_form_re} there is a Hermitian
+    $H$ with $f(X)=\re\tr(XH)$ for Hermitian $X$. Put $W=H-c\,\Id$. On
+    Hermitian matrices of trace one, $\re\tr(WX)=f(X)-c$.
+\end{proof}
+
 \begin{theorem}[Entanglement witness from a separating hyperplane]
     \label{thm:exists_entanglement_witness}
     \lean{Matrix.exists_isHermitian_witness}
     \leanok
     \uses{def:has_schmidt_number_le, def:schmidt_rank,
         thm:convex_setOf_has_schmidt_number_le,
-        thm:compact_setOf_has_schmidt_number_le_trace_one,
-        thm:exists_isHermitian_trace_form_re}
+        thm:compact_setOf_has_schmidt_number_le_trace_one}
     Let $\rho$ be a trace-one Hermitian bipartite state whose Schmidt number exceeds $n$.
     Then there is a Hermitian operator $W$ such that, for every $\psi$ of Schmidt rank
     at most $n$,
@@ -938,17 +961,14 @@ in the witness criterion of Theorem~\ref{thm:not_has_schmidt_number_le_iff_exist
 
 \begin{proof}
     \leanok
+    \uses{thm:hermitian_trace_separation}
     The set $S_n$ of trace-one states of Schmidt number at most $n$ is convex and
-    compact, and $\rho\notin S_n$. The geometric Hahn--Banach theorem separates the
-    closed convex set $\{\rho\}$ from the compact convex set $S_n$ by a continuous
-    real-linear functional $f$ and a constant $c$ with $f(\rho)<c<f(\sigma)$ for every
-    $\sigma\in S_n$. Representing $f$ as the trace form of a Hermitian $H_0$ and setting
-    $W=H_0-c\,\Id$ gives $\re\tr(W\rho)=f(\rho)-c<0$. For a vector $\psi$
-    of Schmidt rank at most $n$ the projector $\ket{\psi}\bra{\psi}$, after
-    normalization by $\lVert\psi\rVert^2$, is a trace-one state of $S_n$, so its value
-    under $f$ is at least $c$; multiplying back by the squared norm gives
-    $\re\bra{\psi}W\ket{\psi}\ge 0$, with the zero vector giving the value
-    $0$ directly.
+    compact, and $\rho\notin S_n$.
+    Theorem~\ref{thm:hermitian_trace_separation} gives a Hermitian $W$ with
+    $\re\tr(W\rho)<0$ and $\re\tr(W\sigma)>0$ for every $\sigma\in S_n$. For a
+    nonzero vector $\psi$ of Schmidt rank at most $n$ the operator
+    $\ket{\psi}\bra{\psi}/\lVert\psi\rVert^2$ lies in $S_n$, so
+    $\re\bra{\psi}W\ket{\psi}>0$; for $\psi=0$ the value is $0$.
 \end{proof}
 
 \section{Entanglement witnesses and Choi trace pairing}
