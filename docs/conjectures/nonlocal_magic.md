@@ -63,6 +63,35 @@ If these are correct, they contain our class for `n = 3`. For `n ≥ 4` it conta
 there, for instance `n = 4` with twelve equal coefficients followed by further steps at
 ranks 14 and 15.
 
+## Computer-assisted, not in Lean: steps at both `2^k` and `2^n - 2^k`
+
+Claim: for `n_A = n_B = n`, CB optimality holds for every spectrum whose steps `μ_r ≠ μ_{r-1}`,
+`0 < r < 2^n`, lie at ranks `r = 2^k` or `r = 2^n - 2^i` with `i ≤ n - 2`. This class contains the
+two classes proved in Lean.
+
+Argument. As in Lean, the claim reduces to bounding the box weight of eight sets for eight unitary
+matrices. Each set is a subgroup `B_k` (type A) or the complement of `1 + B_i` (type C). Expand the
+type C indicators by inclusion–exclusion. The bound then follows from one pointwise inequality on
+`{0,1}^8`, with equality on the sets of vertices that a cube can produce:
+
+`target ≤ ∑_I c_I 1[I] + ∑_{P,j} z_{P,j} (1[P ∪ j] - x_j 1[P])`.
+
+Here `I` runs over independent sets, whose weights do not depend on the matrices, and `x_j` is the
+density of the set at vertex `j`. The second sum vanishes identically by `boxWeight_plane_add_vertex`.
+The densities `x_j` range over a polytope fixed by the ordering of the levels: A densities are at most
+`1/2`, or the vertex is unrestricted; C densities are at most `1/4`; distinct levels differ by a
+factor of at least 2, and ties are allowed. Choose `c` per vertex of this polytope and one `z` for the
+whole polytope. The inequality is then linear in `x`, so it holds at every admissible `n`.
+
+The script `nonlocal_magic_mixed_lp.py` runs over the 30 orderings up to the affine group, all type
+assignments and all unrestricted top segments. It solves these linear programs with HiGHS in floating
+point. For a strict ordering it uses the polytope with ratio at least 1. Where that fails (270 cases,
+all with three or four type A vertices), it splits into every weak ordering with ratio at least 2.
+**Every case has a certificate**: 15330 cases (ordering, types, unrestricted top segment), with 36480
+linear programs for weak orderings (run of 2026-12-25, four workers, about 18 minutes). Caveats:
+these are floating-point feasibility results, not exact rational certificates, and none of this is
+in Lean.
+
 ## Only numerical
 
 * Monotone ascent over local unitaries from random starts (`d = 4, 8, 16`) found no violation, and none for the stronger
@@ -76,8 +105,17 @@ ranks 14 and 15.
 ## Open
 
 * The general conjecture. The linear program is not sharp for flat rank 5 at `d = 8` (325 against
-  313), so its constraints do not suffice.
-* Steps at both `2^k` and `2^n - 2^k`; the class `2^n - 2^i` at unbalanced cuts.
+  313), so its constraints do not suffice. A targeted search for that case found nothing: about
+  1800 ascent runs over eight independent unitary matrices reached the CB value and never exceeded
+  it. One constraint the linear program does not use: for every frame `f` and its complementary
+  frame, the amplitudes `a(l_f, l_{f^c})` form a unitary matrix, not merely one whose squared moduli
+  are doubly stochastic. A semidefinite relaxation built on this is the next candidate.
+* An exact (rational) version of the certificates above, and their formalization.
+* The class `2^n - 2^i` at unbalanced cuts. By the padding argument of the source this is
+  equivalent to balanced optimality for spectra with steps at `2^m - 2^i` and `2^m` inside `n > m`
+  bits: an ambient-dimension question. Its linear program (three states per vertex, 6561 rows) did
+  not finish in eight minutes per instance; the eight-matrix inequality for `n_A = 3`, `n_B = 4` and
+  three spectra of rank at most seven held in about 70 ascent runs.
 * A tempting induction over qubits fails in its simplest form: if one qubit is split off and the rest of
   the code state is replaced by an arbitrary vector, the comparison with block-diagonal operators in
   fixed bases is violated by about `7 · 10⁻⁵`.
