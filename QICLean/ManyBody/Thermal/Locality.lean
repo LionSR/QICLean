@@ -10,6 +10,7 @@ public import QICLean.Analysis.Norm.SchattenNorm
 public import QICLean.ManyBody.Thermal.Clustering
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 import QICLean.Entropy.Relative.LiebTraceExponential
 import QICLean.ManyBody.Thermal.PerturbationFormula
 import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
@@ -35,11 +36,14 @@ small in the distance between the observable and the boundary of `B`.
 * `ManyBody.Interaction.norm_trace_gibbsState_sub_truncated_le`: the error at high temperature.
 * `ManyBody.Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le`: universal locality at
   high temperature.
+* `ManyBody.Interaction.traceNorm_regionMatrix_gibbsState_sub_le_of_eqOn_of_hasClusterWeight`,
+  `ManyBody.Interaction.traceNorm_regionMatrix_gibbsState_sub_le_of_eqOn`: stability against distant
+  perturbations.
 
 ## References
 
 * M. Kliesch, C. Gogolin, M. J. Kastoryano, A. Riera, J. Eisert, *Locality of temperature*,
-  arXiv:1309.0816, Corollaries `truncation_formula` and `intensivity`.
+  arXiv:1309.0816, Corollaries `truncation_formula` and `intensivity`, Implication `impl:stability`.
 -/
 
 @[expose] public section
@@ -361,6 +365,69 @@ theorem traceNorm_regionMatrix_gibbsState_sub_truncated_le (Φ : Interaction X T
   have h := Φ.traceNorm_regionMatrix_gibbsState_sub_truncated_le_of_hasClusterWeight hΦ hJ0.le hJ
     hα0.le hα (hasClusterWeight_two_copies hJ0.le) hr1 hSB hL1 hL (by rwa [one_mul])
   rwa [mul_one] at h
+
+/-! ### Stability against distant perturbations -/
+
+omit [DecidableEq κ] [∀ v, Nonempty (X v)] in
+private theorem partialHamiltonian_eq_of_eqOn {Φ Ψ : Interaction X T} {B : Finset V}
+    (h : ∀ k, T k ⊆ B → Φ.term k = Ψ.term k) :
+    Φ.partialHamiltonian {k | T k ⊆ B} = Ψ.partialHamiltonian {k | T k ⊆ B} :=
+  sum_congr rfl fun k hk ↦ h k (mem_filter.1 hk).2
+
+/-- **Stability against distant perturbations for a given weight of the clusters**
+(arXiv:1309.0816, Implication `impl:stability`). Let two interactions of strength at most `J` agree
+on all terms inside `B`. Under the conditions of
+`Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le_of_hasClusterWeight` their Gibbs
+states are exponentially close on every region `S ⊆ B` far from the boundary of `B`, whatever the
+terms outside `B` are. -/
+theorem traceNorm_regionMatrix_gibbsState_sub_le_of_eqOn_of_hasClusterWeight
+    (Φ Ψ : Interaction X T) (hΦ : ∀ k, (Φ.term k).IsHermitian) (hΨ : ∀ k, (Ψ.term k).IsHermitian)
+    {J : ℝ} (hJ0 : 0 ≤ J) (hΦJ : ∀ k, ‖Φ.term k‖ ≤ J) (hΨJ : ∀ k, ‖Ψ.term k‖ ≤ J)
+    {α : ℝ} (hα0 : 0 ≤ α) (hα : HasGrowthConstant T α) {β K w : ℝ}
+    (hw : HasClusterWeight T (2 * |β| * J) K w) (hr : α * w < 1) {S B : Finset V} (hSB : S ⊆ B)
+    (h : ∀ k, T k ⊆ B → Φ.term k = Ψ.term k)
+    {L : ℕ} (hL1 : 0 < L) (hL : (L : ℕ∞) ≤ termsDist T S (crossingTerms T B))
+    (hL0 : K * #(crossingTerms T S) * (α * w) ^ L ≤ Real.log 3 * (1 - α * w)) :
+    Matrix.traceNorm (regionMatrix (gibbsState β Φ.hamiltonian) S -
+        regionMatrix (gibbsState β Ψ.hamiltonian) S) ≤
+      2 * (4 * K * #(crossingTerms T S) * #(crossingTerms T B) / Real.log 3 * |β| * J /
+          (1 - α * w) * (α * w) ^ L) := by
+  have h1 := Φ.traceNorm_regionMatrix_gibbsState_sub_truncated_le_of_hasClusterWeight hΦ hJ0 hΦJ
+    hα0 hα hw hr hSB hL1 hL hL0
+  have h2 := Ψ.traceNorm_regionMatrix_gibbsState_sub_truncated_le_of_hasClusterWeight hΨ hJ0 hΨJ
+    hα0 hα hw hr hSB hL1 hL hL0
+  rw [partialHamiltonian_eq_of_eqOn h] at h1
+  rw [Matrix.traceNorm_sub_comm] at h1
+  exact (Matrix.traceNorm_sub_le _ _ _).trans ((add_le_add h1 h2).trans_eq (two_mul _).symm)
+
+omit [DecidableEq κ] in
+/-- **Stability against distant perturbations at high temperature** (arXiv:1309.0816, Implication
+`impl:stability`). Below the critical inverse temperature, two interactions of strength at most `J`
+that agree on all terms inside `B` have Gibbs states that are exponentially close on every region
+`S ⊆ B` far from the boundary of `B`. The constants are those of
+`Interaction.traceNorm_regionMatrix_gibbsState_sub_truncated_le`. -/
+theorem traceNorm_regionMatrix_gibbsState_sub_le_of_eqOn (Φ Ψ : Interaction X T)
+    (hΦ : ∀ k, (Φ.term k).IsHermitian) (hΨ : ∀ k, (Ψ.term k).IsHermitian)
+    {J : ℝ} (hJ0 : 0 < J) (hΦJ : ∀ k, ‖Φ.term k‖ ≤ J) (hΨJ : ∀ k, ‖Ψ.term k‖ ≤ J)
+    {α : ℝ} (hα0 : 0 < α) (hα : HasGrowthConstant T α) {β : ℝ} (hβ0 : β ≠ 0)
+    (hβ : |β| < criticalInverseTemperature α J) {S B : Finset V} (hSB : S ⊆ B)
+    (h : ∀ k, T k ⊆ B → Φ.term k = Ψ.term k)
+    {L : ℕ} (hL1 : 0 < L) (hL : (L : ℕ∞) ≤ termsDist T S (crossingTerms T B))
+    (hL0 : #(crossingTerms T S) * Real.exp (-(L / thermalCorrelationLength α β J)) ≤
+      Real.log 3 * (1 - Real.exp (-(1 / thermalCorrelationLength α β J)))) :
+    Matrix.traceNorm (regionMatrix (gibbsState β Φ.hamiltonian) S -
+        regionMatrix (gibbsState β Ψ.hamiltonian) S) ≤
+      2 * (4 * #(crossingTerms T S) * #(crossingTerms T B) / Real.log 3 * |β| * J /
+          (1 - Real.exp (-(1 / thermalCorrelationLength α β J))) *
+        Real.exp (-(L / thermalCorrelationLength α β J))) := by
+  have h1 := Φ.traceNorm_regionMatrix_gibbsState_sub_truncated_le hΦ hJ0 hΦJ hα0 hα hβ0 hβ hSB
+    hL1 hL hL0
+  have h2 := Ψ.traceNorm_regionMatrix_gibbsState_sub_truncated_le hΨ hJ0 hΨJ hα0 hα hβ0 hβ hSB
+    hL1 hL hL0
+  classical
+  rw [partialHamiltonian_eq_of_eqOn h] at h1
+  rw [Matrix.traceNorm_sub_comm] at h1
+  exact (Matrix.traceNorm_sub_le _ _ _).trans ((add_le_add h1 h2).trans_eq (two_mul _).symm)
 
 end Interaction
 
