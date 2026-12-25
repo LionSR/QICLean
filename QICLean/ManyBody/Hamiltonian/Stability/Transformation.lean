@@ -95,7 +95,7 @@ private theorem isHermitian_smul_sitePart (hΨ : ∀ k, (Ψ.term k).IsHermitian)
 private theorem hamiltonian_append_smul {ι : Type*} [Fintype ι] {T : ι → Finset V}
     (Φ : Interaction X T) (s : ℝ) :
     (Φ.append (s • Ψ)).hamiltonian = Φ.hamiltonian + (s : ℂ) • Ψ.hamiltonian := by
-  rw [Interaction.hamiltonian_append, Interaction.hamiltonian_smul,
+  rw [Interaction.hamiltonian_append, LocalInteraction.hamiltonian_smul,
     RCLike.real_smul_eq_coe_smul (K := ℂ)]
   rfl
 
@@ -204,9 +204,9 @@ private theorem exists_norm_filtered_sitePart_sub_le {p : ℕ} (hp : 1 ≤ p) {�
     rw [abs_of_nonneg (mul_nonneg hs.1 hs₀.1)]
     exact (mul_le_of_le_one_left hs₀.1 hs.2).trans hs₀.2
   have hloc (r : Fin N) (l : ℕ) := hgen G Φ hΦ hΦh N ((s * s₀) • Ψ)
-    (fun k ↦ Interaction.isHermitian_smul_term _ (hΨh k))
+    (fun k ↦ LocalInteraction.isHermitian_smul_term _ (hΨh k))
     (fun k ↦ by
-      rw [Interaction.norm_smul_term]
+      rw [LocalInteraction.norm_smul_term]
       exact (mul_le_of_le_one_left (norm_nonneg _) hss).trans
         ((hΨ k).trans (mul_le_of_le_one_left (hf0 _) hJ1)))
     (graphBall G u r) ((s₀ : ℂ) • Ψ.term (u, r))
@@ -304,7 +304,8 @@ private theorem exists_norm_ballPropagator_sub_regionExpectation_le (Kg : ℝ) (
   · obtain ⟨Cg, cg, hCg, hcg, hgr⟩ := hr
     obtain ⟨C₄, hC₄, hdec⟩ := exists_hasDecayBound_graphBall.{uV} Kg kg hCg hα hα1
       (by positivity : 0 ≤ cg / 4) (two_rpow_mul_quarter_lt hcg hα1)
-    obtain ⟨C₅, hC₅, hprop⟩ := exists_norm_propagator_sub_regionExpectation_le.{uV, uX, uV} Kg kg
+    obtain ⟨C₅, hC₅, hprop⟩ :=
+        exists_norm_propagator_sub_regionExpectation_le.{uV, max uV uX, uV} Kg kg
       C₄ (by positivity : 0 < cg / 4) hα hα1
     have hE : HasStretchedRate (fun l : ℕ ↦ C₄ * (C₅ * Real.exp (-(cg / 4 * (l : ℝ) ^ α)))) α :=
       ((hasStretchedRate_exp_rpow (by positivity) α).const_mul C₅).const_mul C₄
@@ -411,7 +412,7 @@ theorem exists_norm_perturbedFlow_sub_regionExpectation_le {p : ℕ} (hp : 1 ≤
 
 /-- An integral over `[0, 1]` of operators with a uniform localization error has the same
 localization error. -/
-private theorem norm_integral_sub_regionExpectation_le {V : Type*} [Fintype V] [DecidableEq V]
+theorem norm_integral_sub_regionExpectation_le {V : Type*} [Fintype V] [DecidableEq V]
     {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
     {g : ℝ → Matrix (Config X) (Config X) ℂ} (hg : ContinuousOn g (Set.Icc 0 1)) {D : Finset V}
     {B : ℝ} (h : ∀ s ∈ Set.Icc (0 : ℝ) 1, ‖g s - regionExpectation D (g s)‖ ≤ B) :
@@ -437,7 +438,8 @@ there is a unitary `U` with `P(s₀) = U P(0) Uᴴ` that transforms `H₀ + s₀
 Hermitian operator `Y u` commutes with `P(0)`, has norm at most `J g 0`, and is localized on the
 balls `B_r(u)` up to `J g r`. The function `g` does not depend on the system. It decays with the
 given exponent `ν < q - (2 kg + 3)`, and rapidly if `f` does. If `f` decays like a stretched
-exponential with the exponent `α`, so does `g` with the exponent `α p / (p + 1)`. Michalakis and
+exponential with the exponent `α`, so does `g` with the exponent `α p / (p + 1)`. A matrix that
+commutes with `H₀` and with every term of `V` commutes with every `Y u`. Michalakis and
 Zwolak, arXiv:1109.1588, Section `sec:perturbation`. -/
 theorem exists_quasilocal_transformation {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ)
     (b₀ Kg : ℝ) (kg : ℕ) {f : ℕ → ℝ} {q ν : ℝ} (hf : HasPowerDecay f q) (hf0 : ∀ r, 0 ≤ f r)
@@ -459,6 +461,8 @@ theorem exists_quasilocal_transformation {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (h�
         ∃ U ∈ unitaryGroup (Config X) ℂ, ∃ Y : V → Matrix (Config X) (Config X) ℂ,
           P s₀ = U * P 0 * Uᴴ ∧
           Uᴴ * (Φ.hamiltonian + (s₀ : ℂ) • Ψ.hamiltonian) * U = Φ.hamiltonian + ∑ u, Y u ∧
+          (∀ M : Matrix (Config X) (Config X) ℂ, Commute M Φ.hamiltonian →
+            (∀ k, Commute M (Ψ.term k)) → ∀ u, Commute M (Y u)) ∧
           ∀ u, (Y u).IsHermitian ∧ Commute (Y u) (P 0) ∧ ‖Y u‖ ≤ J * g 0 ∧
             ∀ r : ℕ, ‖Y u - regionExpectation (graphBall G u r) (Y u)‖ ≤ J * g r := by
   have hα' : 0 < α * (p / (p + 1)) := mul_pos hα (kernelExponent_pos hp)
@@ -507,9 +511,16 @@ theorem exists_quasilocal_transformation {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (h�
   have h1 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := Set.right_mem_Icc.mpr zero_le_one
   refine ⟨U 1, hUu 1 h1, fun u ↦ ∫ s in (0 : ℝ)..1,
     (U s)ᴴ * filterIntegral p δ (pertPath Ψ Φ s₀ s) ((s₀ : ℂ) • sitePart Ψ u) * U s,
-    by simpa using hPU 1 h1, by simpa [pertPath] using htrans, fun u ↦
+    by simpa using hPU 1 h1, by simpa [pertPath] using htrans, fun M hM hMΨ u ↦ ?_, fun u ↦
     ⟨isHermitian_integral_conj_filterIntegral p δ U (fun s _ ↦ hHh s)
       fun s _ ↦ isHermitian_smul_sitePart Ψ hΨh s₀ u, by simpa using hcomm u, ?_, fun r ↦ ?_⟩⟩
+  · -- the symmetries
+    have hMV : Commute M Ψ.hamiltonian := Commute.sum_right _ _ _ fun k _ ↦ hMΨ k
+    exact commute_integral_conj_filterIntegral_of_commute hp hδ (fun s _ ↦ hHh s)
+      (fun s _ ↦ hasDerivWithinAt_pertPath (Ψ := Ψ) (Φ := Φ) (s₀ := s₀) (Set.Icc 0 1) s)
+      continuousOn_const continuousOn_const hU0 hUu hU
+      (fun s _ ↦ hM.add_right (hMV.smul_right _))
+      fun s _ ↦ (Commute.sum_right _ _ _ fun r _ ↦ hMΨ (u, r)).smul_right _
   · -- the norm
     refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := J * h 0)
       fun s hs ↦ ?_).trans ?_

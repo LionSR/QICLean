@@ -36,9 +36,6 @@ interface used in Wolf's determinant-rigidity argument.
 * `channelDet_eq_linearMap_det` — `channelDet` agrees with `LinearMap.det`.
 * `channelDet_ne_zero_iff_injective`, `channelDet_ne_zero_iff_bijective` —
   determinant nonvanishing is equivalent to invertibility.
-* `unitaryChannel_isPositiveMap`, `unitaryChannel_isCPMap`,
-  `unitaryChannel_isTracePreserving`, `unitaryChannel_isChannel` — the basic
-  positivity and trace-preservation facts for unitary conjugation.
 
 ## References
 

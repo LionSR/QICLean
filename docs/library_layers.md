@@ -212,7 +212,6 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Kraus/Wielandt` | the quantum Wielandt inequality and primitivity criteria |
 | `Kraus/Wielandt/Inequality` | the quantum Wielandt inequality |
 | `Kraus/Wielandt/Primitivity` | primitivity from word spans |
-| `Kraus/Wielandt/RankOne` | rank-one elements in word spans |
 | `Kraus/Wielandt/RectangularSpan` | spans of rectangular products of words |
 | `Kraus/Wielandt/RectangularSpan/UniversalityAux` | rank-one elements and eigenvectors of rectangular spans, the nilpotent index |
 | `Kraus/Wielandt/Shitov` | Shitov's quadratic bound for exact word spans: basic words, their prefixes and periodic continuations |

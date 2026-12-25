@@ -48,8 +48,8 @@ The proofs are written from the paper and the standard theory; no Lean source wa
 * `Partition.orthant d` — Lebesgue measure on the positive orthant.
 * `Partition.integral_monomial`, `Partition.integral_monomial_mul_rpow_sum` — integrals of
   the monomials `∏_i x_i^{u_i} e^{-b x_i}`.
-* `Partition.alternant_shiftedPart_zero` — `a_δ(y) = ε_d V(y)` with `ε_d = ±1`.
-* `Partition.integral_alternant_mul_alternant` — **the gamma integral**.
+* `Partition.alternant_delta_eq` — `a_δ(y) = ε_d V(y)` with `ε_d = ±1`.
+* `Partition.gammaIntegral_eq` — **the gamma integral**.
 -/
 
 @[expose] public section

@@ -117,7 +117,7 @@ theorem norm_commutator_heisenbergEvolution_le_of_truncation (G : SimpleGraph V)
   set τ := heisenbergEvolution Φ.hamiltonian t U
   set τ' := heisenbergEvolution (Φ.restrict p).hamiltonian t U
   have hrH (k : κ) : ((Φ.restrict p).term k).IsHermitian :=
-    Interaction.forall_restrict_term isHermitian_zero (hHerm k)
+    LocalInteraction.forall_restrict_term isHermitian_zero (hHerm k)
   set E := (Real.exp (2 * b * C * |t|) - 1) / C with hE
   have hE0 : 0 ≤ E := div_nonneg (sub_nonneg.mpr (Real.one_le_exp (by positivity))) hC.le
   have hE1 : E ≤ Real.exp (c * j / 2) / C := by
@@ -378,16 +378,16 @@ theorem exists_norm_heisenbergEvolution_sub_restrict_le_of_tail (Kg : ℝ) (kg :
   obtain ⟨hgsum, hgcomm⟩ := hg G hG
   set Φ' := Φ.restrict fun k ↦ rad k ≤ R
   have hrH (k : κ) : (Φ'.term k).IsHermitian :=
-    Interaction.forall_restrict_term isHermitian_zero (hHerm k)
+    LocalInteraction.forall_restrict_term isHermitian_zero (hHerm k)
   -- the remaining interaction satisfies the same hypotheses
   have hdec' (R' : ℕ) : HasDecayBound G T (fun k ↦ ‖(Φ'.restrict fun k ↦ rad k ≤ R').term k‖)
       (stretchedDecayFunction (1 / ((R' : ℝ) + 1)) 1 q) b := fun x y ↦
     (Finset.sum_le_sum fun k _ ↦ by
       by_cases hk : rad k ≤ R'
-      · rw [Interaction.restrict_term_of_pos (Φ := Φ') (p := fun k ↦ rad k ≤ R') hk,
-          Interaction.restrict_term_of_pos (Φ := Φ) (p := fun k ↦ rad k ≤ R') hk]
+      · rw [LocalInteraction.restrict_term_of_pos (Φ := Φ') (p := fun k ↦ rad k ≤ R') hk,
+          LocalInteraction.restrict_term_of_pos (Φ := Φ) (p := fun k ↦ rad k ≤ R') hk]
         exact Φ.norm_restrict_term_le _ k
-      · rw [Interaction.restrict_term_of_neg (Φ := Φ') (p := fun k ↦ rad k ≤ R') hk, norm_zero]
+      · rw [LocalInteraction.restrict_term_of_neg (Φ := Φ') (p := fun k ↦ rad k ≤ R') hk, norm_zero]
         exact norm_nonneg _).trans (hdec R' x y)
   have htail' (R' : ℕ) (y : V) : ∑ k with y ∈ T k ∧ ¬ rad k ≤ R', ‖Φ'.term k‖ ≤ ε R' :=
     (Finset.sum_le_sum fun k _ ↦ Φ.norm_restrict_term_le _ k).trans (htail R' y)

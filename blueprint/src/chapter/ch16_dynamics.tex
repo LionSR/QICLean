@@ -114,21 +114,24 @@ or the local dimensions.
 
 \begin{definition}[Partial Hamiltonians]
     \label{def:dynamics_partial_hamiltonian}
-    \lean{ManyBody.Interaction.partialHamiltonian}
+    \lean{ManyBody.LocalInteraction.partialHamiltonian}
     \leanok
     \uses{def:dynamics_interaction}
     For an interaction $\Phi=(h_i)_{i\in I}$ and a finite set $s\subseteq I$ of indices,
-    the partial Hamiltonian of $s$ is $H_s=\sum_{i\in s}h_i$~\cite{Hastings2007AreaLaw}.
+    the partial Hamiltonian of $s$ is $H_s=\sum_{i\in s}h_i$~\cite{Hastings2007AreaLaw}. This
+    definition, the real multiples and the restrictions below are used for the interactions of any
+    net of matrix algebras, such as the even algebras of lattice fermions.
 \end{definition}
 
 \begin{lemma}[Partial Hamiltonians]
     \label{lem:dynamics_partial_hamiltonian}
-    \lean{ManyBody.Interaction.partialHamiltonian_empty,
-        ManyBody.Interaction.partialHamiltonian_univ,
-        ManyBody.Interaction.partialHamiltonian_filter_add_filter_not,
+    \lean{ManyBody.LocalInteraction.partialHamiltonian_empty,
+        ManyBody.LocalInteraction.partialHamiltonian_univ,
+        ManyBody.LocalInteraction.partialHamiltonian_filter_add_filter_not,
+        ManyBody.LocalInteraction.partialHamiltonian_mem,
         ManyBody.Interaction.partialHamiltonian_mem_supportedOperators,
-        ManyBody.Interaction.isHermitian_partialHamiltonian,
-        ManyBody.Interaction.norm_partialHamiltonian_le}
+        ManyBody.LocalInteraction.isHermitian_partialHamiltonian,
+        ManyBody.LocalInteraction.norm_partialHamiltonian_le}
     \leanok
     \uses{def:dynamics_partial_hamiltonian, def:sites_supported}
     $H_\varnothing=0$, $H_I=H_\Phi$ for finite $I$, and $H_\Phi$ is the sum of the
@@ -145,7 +148,7 @@ or the local dimensions.
 
 \begin{definition}[Real multiples of an interaction]
     \label{def:dynamics_interaction_smul}
-    \lean{ManyBody.Interaction.smul_term}
+    \lean{ManyBody.LocalInteraction.smul_term}
     \leanok
     \uses{def:dynamics_interaction}
     For a real number $c$, the interaction $c\Phi=(ch_i)_{i\in I}$ has the supports of
@@ -154,8 +157,9 @@ or the local dimensions.
 
 \begin{lemma}[Real multiples of an interaction]
     \label{lem:dynamics_interaction_smul}
-    \lean{ManyBody.Interaction.hamiltonian_smul, ManyBody.Interaction.isHermitian_smul_term,
-        ManyBody.Interaction.norm_smul_term}
+    \lean{ManyBody.LocalInteraction.hamiltonian_smul,
+        ManyBody.LocalInteraction.isHermitian_smul_term,
+        ManyBody.LocalInteraction.norm_smul_term}
     \leanok
     \uses{def:dynamics_interaction_smul}
     $H_{c\Phi}=cH_\Phi$; the term $ch_i$ is Hermitian when $h_i$ is, and
@@ -393,8 +397,9 @@ or the local dimensions.
 
 \begin{definition}[Restriction to a set of indices]
     \label{def:dynamics_interaction_restrict}
-    \lean{ManyBody.Interaction.restrict, ManyBody.Interaction.restrict_term,
-        ManyBody.Interaction.restrict_term_of_pos, ManyBody.Interaction.restrict_term_of_neg}
+    \lean{ManyBody.LocalInteraction.restrict, ManyBody.LocalInteraction.restrict_term,
+        ManyBody.LocalInteraction.restrict_term_of_pos,
+        ManyBody.LocalInteraction.restrict_term_of_neg}
     \leanok
     \uses{def:dynamics_interaction_map_term}
     For a property $P$ of the indices, the restriction of $\Phi$ to $P$ is the termwise map
@@ -403,14 +408,15 @@ or the local dimensions.
 
 \begin{lemma}[Restriction to a set of indices]
     \label{lem:dynamics_interaction_restrict}
-    \lean{ManyBody.Interaction.forall_restrict_term,
-        ManyBody.Interaction.partialHamiltonian_restrict,
-        ManyBody.Interaction.hamiltonian_restrict,
-        ManyBody.Interaction.partialHamiltonian_restrict_of_forall,
-        ManyBody.Interaction.partialHamiltonian_restrict_eq_zero,
-        ManyBody.Interaction.isHermitian_restrict_term,
-        ManyBody.Interaction.restrict_term_nonneg, ManyBody.Interaction.restrict_term_le_one,
-        ManyBody.Interaction.norm_restrict_term_le}
+    \lean{ManyBody.LocalInteraction.forall_restrict_term,
+        ManyBody.LocalInteraction.partialHamiltonian_restrict,
+        ManyBody.LocalInteraction.hamiltonian_restrict,
+        ManyBody.LocalInteraction.partialHamiltonian_restrict_of_forall,
+        ManyBody.LocalInteraction.partialHamiltonian_restrict_eq_zero,
+        ManyBody.LocalInteraction.isHermitian_restrict_term,
+        ManyBody.LocalInteraction.restrict_term_nonneg,
+        ManyBody.LocalInteraction.restrict_term_le_one,
+        ManyBody.LocalInteraction.norm_restrict_term_le}
     \leanok
     \uses{def:dynamics_interaction_restrict, def:dynamics_partial_hamiltonian}
     The partial Hamiltonian of the restriction over a finite set $s$ of indices is the
@@ -523,6 +529,14 @@ or the local dimensions.
 \section{The local commutator recursion}
 \label{sec:dynamics_recursion}
 
+In the Lieb--Robinson bounds of this chapter $D\mapsto\mathcal A_D$ may be any observable net of
+$*$-subalgebras of a matrix algebra, with field operators $\mathcal F_D$, in the sense of
+Definition~\ref{def:sites_observable_net}. The terms of an interaction are then observables,
+$h_j\in\mathcal A_{T_j}$. For a system of sites with finite basis types $\mathcal A_D=\mathcal F_D$
+consists of the operators supported on $D$. In the localization theorems $E_D$ denotes localizing
+expectations of the net, Definition~\ref{def:sites_local_expectation}; for a system of sites these
+are the region expectations.
+
 \begin{lemma}[Commutator estimates in a normed ring]
     \label{lem:dynamics_commutator_ring}
     \lean{norm_commutator_le, norm_exp_commutator_eq}
@@ -541,7 +555,7 @@ or the local dimensions.
     \lean{ManyBody.heisenbergCommutatorNorm,
         ManyBody.norm_heisenberg_commutator_le_heisenbergCommutatorNorm}
     \leanok
-    \uses{def:dynamics_heisenberg, thm:sites_supported_subalgebra}
+    \uses{def:dynamics_heisenberg, def:sites_observable_net}
     For operators $H$ and $B$, a region $S$ and $t\in\R$, let $F_S(t)$ be the
     operator norm of the linear map $A\mapsto[\tau_t(A),B]$ on $\mathcal A_S$.
     Thus $\lVert[\tau_t(A),B]\rVert\leq F_S(t)\lVert A\rVert$ for
@@ -561,24 +575,24 @@ or the local dimensions.
     \uses{def:dynamics_commutator_norm, lem:dynamics_time_scaling}
     The function $F_S$ is nonnegative and continuous. Reversing time amounts to
     replacing $H$ by $-H$. At time zero, $F_S(0)\leq2\lVert B\rVert$, and
-    $F_S(0)=0$ when $B$ is supported on a region disjoint from $S$. For
+    $F_S(0)=0$ when $B\in\mathcal F_Y$ for a region $Y$ disjoint from $S$. For
     Hermitian $H$, $F_S(t)\leq2\lVert B\rVert$ at every time.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:dynamics_commutator_ring, lem:sites_supported_commute}
+    \uses{lem:dynamics_commutator_ring, def:sites_observable_net}
     $F_S(t)$ is the norm of a linear map that depends continuously on $t$,
     through $e^{\pm itH}$. Replacing $t$ by $-t$ in $e^{itH}$ is replacing $H$
     by $-H$. At $t=0$ the map is $A\mapsto[A,B]$, whose norm is at most
     $2\lVert B\rVert$ by Lemma~\ref{lem:dynamics_commutator_ring}, and which
-    vanishes on $\mathcal A_S$ when $B$ is supported on a region disjoint from
-    $S$, by Lemma~\ref{lem:sites_supported_commute}.
+    vanishes on $\mathcal A_S$ when $B\in\mathcal F_Y$ with $Y$ disjoint from $S$, by
+    Definition~\ref{def:sites_observable_net}.
 \end{proof}
 
 \begin{theorem}[Local commutator recursion]
     \label{thm:dynamics_recursion}
     \lean{ManyBody.heisenbergCommutatorNorm_le_integral}
     \leanok
-    \uses{def:dynamics_interaction, def:dynamics_commutator_norm}
+    \uses{def:dynamics_interaction, def:dynamics_commutator_norm, def:sites_local_net}
     Let $\Phi=(h_j)_{j\in J}$ be an interaction with finitely many Hermitian
     terms, supports $T_j$ and Hamiltonian $H$. For every operator $B$, region
     $S$ and $t\geq0$,
@@ -588,9 +602,9 @@ or the local dimensions.
     \end{align*}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:dynamics_commutator_ring, lem:sites_supported_commute}
+    \uses{lem:dynamics_commutator_ring, def:sites_local_net}
     Write $H=H_S+H'$, where $H'$ collects the terms with supports disjoint from
-    $S$; by Lemma~\ref{lem:sites_supported_commute}, $H'$ commutes with every
+    $S$; by Definition~\ref{def:sites_local_net}, $H'$ commutes with every
     $A\in\mathcal A_S$. In the interaction picture with respect to $H'$,
     differentiating
     $s\mapsto e^{isH'}[A,e^{-isH}Be^{isH}]e^{-isH'}$ leaves only the
@@ -606,14 +620,14 @@ or the local dimensions.
     \label{thm:dynamics_closed_region}
     \lean{ManyBody.commute_heisenbergEvolution_of_closed}
     \leanok
-    \uses{def:dynamics_interaction, def:dynamics_heisenberg}
+    \uses{def:dynamics_interaction, def:dynamics_heisenberg, def:sites_observable_net}
     Let $\Phi$ be an interaction with finitely many terms, and let $C$ be a
     region such that every support lies in $C$ or is disjoint from $C$. If
-    $A\in\mathcal A_C$ and $B\in\mathcal A_D$ with $D\cap C=\emptyset$, then
+    $A\in\mathcal A_C$ and $B\in\mathcal F_D$ with $D\cap C=\emptyset$, then
     $\tau_t(A)$ commutes with $B$ for every $t$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:sites_supported_commute, lem:sites_supported_mono}
+    \uses{def:sites_observable_net}
     The Hamiltonian splits as $H_C+H_O$, where $H_C\in\mathcal A_C$ collects the
     terms supported in $C$ and $H_O$ commutes with $\mathcal A_C$. Hence
     $e^{itH}=e^{itH_C}e^{itH_O}$, so $\tau_t(A)=e^{itH_C}Ae^{-itH_C}$, which lies
@@ -658,7 +672,7 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     \lean{ManyBody.heisenbergCommutatorNorm_le_graphDistance_of_disjoint,
         ManyBody.norm_heisenberg_commutator_le_graphDistance_of_disjoint}
     \leanok
-    \uses{def:dynamics_interaction, def:dynamics_heisenberg}
+    \uses{def:dynamics_interaction, def:dynamics_heisenberg, def:sites_observable_net}
     Let $\Phi=(h_k)_{k\in J}$ be an interaction with finitely many Hermitian
     terms, where the support $T_k$ has $d_G$-diameter at most $D_k$. Let $\mu\geq0$
     and $s\in\R$ with
@@ -667,7 +681,7 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     \end{align*}
     for every site $x$. Let $S$ and $Y$ be disjoint regions with $d_G(x,y)\geq n$
     for all $x\in S$ and $y\in Y$. If $A\in\mathcal A_S$ and
-    $B\in\mathcal A_Y$, then for every $t\in\R$
+    $B\in\mathcal F_Y$, then for every $t\in\R$
     \begin{align*}
         \lVert[\tau_t(A),B]\rVert\leq2\lvert S\rvert\lVert A\rVert\lVert B\rVert
             e^{-\mu n}\bigl(e^{2s|t|}-1\bigr).
@@ -699,8 +713,8 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
         ManyBody.heisenbergCommutatorNorm_le_graphDistance_finsets_numeric,
         ManyBody.norm_heisenberg_commutator_le_graphDistance_finsets_numeric}
     \leanok
-    \uses{def:dynamics_interaction, def:dynamics_heisenberg}
-    Let $\mu\geq0$, $A\in\mathcal A_{T_i}$, and let $B$ be supported on a site $y$
+    \uses{def:dynamics_interaction, def:dynamics_heisenberg, def:sites_observable_net}
+    Let $\mu\geq0$, $A\in\mathcal A_{T_i}$, and let $B\in\mathcal F_{\{y\}}$ for a site $y$
     with $n\leq d_G(a_i,y)$. Then for every $t\in\R$
     \begin{align*}
         \lVert[\tau_t(A),B]\rVert\leq2e^{\mu R}\lVert A\rVert\lVert B\rVert
@@ -709,7 +723,7 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     For an arbitrary region $S$ with $A\in\mathcal A_S$ and $d_G(x,y)\geq n$ for
     all $x\in S$, the same holds with the prefactor
     $(2+4|b_0|e^{2\mu R})|S|$ and the velocity $2v_R|b_0|e^{2\mu R}+1$. If
-    $B$ is supported on a region $Y$ with $d_G(x,y)\geq n$ for
+    $B\in\mathcal F_Y$ for a region $Y$ with $d_G(x,y)\geq n$ for
     all $x\in S$ and $y\in Y$, then
     $\lVert[\tau_t(A),B]\rVert\leq4|S|\lVert A\rVert\lVert B\rVert
     \exp(4v_R|b_0|e^{2\mu R}|t|-\mu n)$, with no factor depending on $Y$.
@@ -739,8 +753,8 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
         ManyBody.heisenberg_commutator_eq_zero_of_edist_eq_top}
     \leanok
     \uses{def:dynamics_interaction, def:dynamics_heisenberg}
-    If every support has finite diameter, $A\in\mathcal A_S$, $B$ is supported
-    on a site $y$, and no site of $S$ is joined to $y$ by a path in $G$, then
+    If every support has finite diameter, $A\in\mathcal A_S$, $B\in\mathcal F_{\{y\}}$
+    for a site $y$, and no site of $S$ is joined to $y$ by a path in $G$, then
     $[\tau_t(A),B]=0$ for all $t$.
 \end{theorem}
 \begin{proof}\leanok
@@ -755,9 +769,9 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     \leanok
     \uses{def:dynamics_interaction, def:dynamics_heisenberg}
     For given $R$, $v_R$ and $b_0$ there are $C,v,c>0$ such that for every
-    finite graph, every system of sites and every interaction as above,
+    finite graph, every observable net and every interaction as above,
     $\lVert[\tau_t(A),B]\rVert\leq C\lVert A\rVert\lVert B\rVert e^{v|t|-cn}$
-    whenever $A\in\mathcal A_{T_i}$, $B$ is supported on $y$ and
+    whenever $A\in\mathcal A_{T_i}$, $B\in\mathcal F_{\{y\}}$ and
     $n\leq d_G(a_i,y)$, and the commutator vanishes when $d_G(a_i,y)=\infty$.
     This is the form of~\cite[Lemma~4.1]{OpenAI2026AreaLaw}.
 \end{corollary}
@@ -937,7 +951,7 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
         ManyBody.norm_heisenberg_sub_regionExpectation_graphBall_le,
         ManyBody.norm_heisenberg_sub_regionExpectation_graphNeighborhood_le}
     \leanok
-    \uses{def:dynamics_graph_ball, def:sites_region_expectation,
+    \uses{def:dynamics_graph_ball, def:sites_local_expectation,
         def:dynamics_interaction, def:dynamics_heisenberg}
     Assume, in addition to the hypotheses of
     Section~\ref{sec:dynamics_graph}, that at most $K_g(d+1)^k$ sites lie at
@@ -956,10 +970,9 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     For a single support this is~\cite[Lemma~4.1]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:sites_region_expectation_localization, thm:sites_region_expectation,
-        thm:dynamics_lieb_robinson, thm:dynamics_infinite_distance}
+    \uses{def:sites_local_expectation, thm:dynamics_lieb_robinson, thm:dynamics_infinite_distance}
     The bound $2\lVert A\rVert$ holds since $E$ is a contraction and $\tau_t$ an
-    isometry. For the other bound, Theorem~\ref{thm:sites_region_expectation_localization}
+    isometry. For the other bound, Definition~\ref{def:sites_local_expectation}
     reduces the error to the sum over sites $y$ outside the ball of the
     commutators with unitaries at $y$, which
     Theorems~\ref{thm:dynamics_lieb_robinson}
@@ -969,13 +982,47 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     $\sum_{d>l}(d+1)^ke^{-d}\leq C_ke^{-l/2}$.
 \end{proof}
 
+\begin{corollary}[Lattice fermions with even interactions]
+    \label{cor:dynamics_fermions}
+    \lean{ManyBody.norm_fermion_heisenberg_commutator_le_graphDistance,
+        ManyBody.norm_fermion_heisenberg_sub_expectation_graphNeighborhood_le}
+    \leanok
+    \uses{def:dynamics_interaction, def:dynamics_heisenberg, def:sites_even_algebra,
+        def:sites_fermion_expectation, def:dynamics_graph_neighborhood}
+    Let fermionic modes sit at the sites of $G$, any number at each site, and let every term $h_k$
+    of $\Phi$ be an even operator of the modes at the sites of $T_k$.
+    \begin{enumerate}
+        \item Let $S$, $Y$, $\mu$, $s$ and $n$ be as in
+            Theorem~\ref{thm:dynamics_lieb_robinson_hastings_koma}. For every even operator $A$ of the
+            modes of $S$ and every operator $B$ of the modes of $Y$, even or odd,
+            \begin{align*}
+                \lVert[\tau_t(A),B]\rVert\leq2\lvert S\rvert\lVert A\rVert\lVert B\rVert
+                    e^{-\mu n}\bigl(e^{2s|t|}-1\bigr).
+            \end{align*}
+        \item Under the hypotheses of Theorem~\ref{thm:dynamics_localization}, for every even
+            operator $A$ of the modes of $S$ and every natural $l$,
+            \begin{align*}
+                \lVert\tau_t(A)-E_{N_l(S)}(\tau_t(A))\rVert\leq
+                    (2+4|b_0|e^{2R})|S|^2\lVert A\rVert K_gC_ke^{(2v_R|b_0|e^{2R}+1)|t|-l/2},
+            \end{align*}
+            where $E_D$ is the expectation of Definition~\ref{def:sites_fermion_expectation}.
+    \end{enumerate}
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:sites_fermion_expectation, thm:dynamics_lieb_robinson_hastings_koma,
+        thm:dynamics_localization}
+    By Theorem~\ref{thm:sites_fermion_expectation} the even algebras are an observable net with
+    localizing expectations $E_D$, and the field operators of a region are all operators of its
+    modes. The two theorems apply to this net.
+\end{proof}
+
 \begin{lemma}[Lieb--Robinson estimates on a one-dimensional graph]
     \label{thm:dynamics_lieb_robinson_two_spheres}
     \lean{ManyBody.norm_heisenberg_commutator_le_graphDistance_inf,
         ManyBody.norm_heisenberg_sub_regionExpectation_graphNeighborhood_le_of_sphere_le_two}
     \leanok
     \uses{def:dynamics_interaction, def:dynamics_heisenberg, def:dynamics_graph_ball,
-        def:sites_region_expectation}
+        def:sites_local_expectation}
     Let $R\in\mathbb N$, and assume, in addition to the hypotheses of
     Section~\ref{sec:dynamics_graph}, that every support $T_k$ has at most
     $R+1$ sites. Put
@@ -985,8 +1032,8 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
         C'  & =\frac{2C_0e}{1-e^{-1/2}}.\notag
     \end{align}
     For a region $S$ and a site $y$ let $\delta=\inf_{x\in S}d_G(x,y)$, with
-    $\inf\varnothing=\infty$ and $e^{-\infty/2}=0$. For every operator $A$
-    supported on $S$, every $B$ supported on $\{y\}$, and every real $t$,
+    $\inf\varnothing=\infty$ and $e^{-\infty/2}=0$. For every
+    $A\in\mathcal A_S$, every $B\in\mathcal F_{\{y\}}$, and every real $t$,
     \begin{align}
         \|[\tau_t(A),B]\|
         \le C_0|S|\|A\|\|B\|e^{v|t|}e^{-\delta/2}.\notag

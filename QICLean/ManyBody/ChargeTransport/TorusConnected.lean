@@ -197,30 +197,34 @@ theorem subset_torusStrip_or_disjoint_graphNeighborhood {S : Finset (Fin d → Z
     exact graphNeighborhood_torusStrip_subset j a _ _ (mem_graphNeighborhood.mpr
       ⟨x, graphNeighborhood_torusStrip_subset j a _ _ hxD, hS x hx y hy⟩)
 
-/-- A charge-conserving term of diameter at most `L / 64` has no current through the boundary of
-the half torus unless it lies in the strip of half width `2 (L / 64)` around `0` or `L / 2`. -/
+/-- A charge-conserving term of diameter at most `r` has no current through the boundary of
+the half torus unless it lies in the strip of half width `2 r` around `0` or `L / 2`. -/
 theorem chargeCurrent_eq_zero_or_subset_torusStrip (Φ : Interaction X T)
-    (hq : IsOnSiteCharge q) {k : κ} (hcons : Commute (Φ.term k) (regionCharge q Finset.univ))
-    (hk : ∀ x ∈ T k, ∀ y ∈ T k, (torusGraph d L).edist x y ≤ (L / 64 : ℕ)) :
+    (hq : IsOnSiteCharge q) {r : ℕ} {k : κ}
+    (hcons : Commute (Φ.term k) (regionCharge q Finset.univ))
+    (hk : ∀ x ∈ T k, ∀ y ∈ T k, (torusGraph d L).edist x y ≤ r) :
     chargeCurrent Φ (regionCharge q) (halfTorus j) k = 0 ∨
-      T k ⊆ torusStrip j 0 (2 * (L / 64)) ∨
-      T k ⊆ torusStrip j ((L / 2 : ℕ) : ZMod L) (2 * (L / 64)) := by
+      T k ⊆ torusStrip j 0 (2 * r) ∨
+      T k ⊆ torusStrip j ((L / 2 : ℕ) : ZMod L) (2 * r) := by
   rcases subset_halfTorus_or_subset_torusStrip j hk with h | h | h
   · exact .inl (chargeCurrent_eq_zero hq hcons (.inl h))
   · exact .inl (chargeCurrent_eq_zero hq hcons (.inr h))
   · exact .inr h
 
-/-- Inside the strip of half width `L / 8` around `0` or `L / 2`, a charge-conserving term of
-diameter at most `L / 64` with a current lies in the strip of half width `2 (L / 64)`. -/
+/-- Let `2 r ≤ L / 8`. Inside the strip of half width `L / 8` around `0` or `L / 2`, a
+charge-conserving term of diameter at most `r` with a current lies in the strip of half width
+`2 r`. -/
 theorem chargeCurrent_eq_zero_or_subset_torusStrip_of_subset (Φ : Interaction X T)
-    (hq : IsOnSiteCharge q) {k : κ} (hcons : Commute (Φ.term k) (regionCharge q Finset.univ))
+    (hq : IsOnSiteCharge q) {r : ℕ} {k : κ}
+    (hcons : Commute (Φ.term k) (regionCharge q Finset.univ))
     (hT : (T k).Nonempty)
-    (hk : ∀ x ∈ T k, ∀ y ∈ T k, (torusGraph d L).edist x y ≤ (L / 64 : ℕ)) {a : ZMod L}
-    (ha : a = 0 ∨ a = ((L / 2 : ℕ) : ZMod L)) (hkW : T k ⊆ torusStrip j a (L / 8)) :
+    (hk : ∀ x ∈ T k, ∀ y ∈ T k, (torusGraph d L).edist x y ≤ r) {a : ZMod L}
+    (hr : 2 * r ≤ L / 8) (ha : a = 0 ∨ a = ((L / 2 : ℕ) : ZMod L))
+    (hkW : T k ⊆ torusStrip j a (L / 8)) :
     chargeCurrent Φ (regionCharge q) (halfTorus j) k = 0 ∨
-      T k ⊆ torusStrip j a (2 * (L / 64)) := by
-  have hsub (b : ZMod L) : torusStrip j b (2 * (L / 64)) ⊆ torusStrip j b (L / 8) :=
-    torusStrip_subset (by simp; omega)
+      T k ⊆ torusStrip j a (2 * r) := by
+  have hsub (b : ZMod L) : torusStrip j b (2 * r) ⊆ torusStrip j b (L / 8) :=
+    torusStrip_subset (by simpa using hr)
   by_cases hL : 2 ≤ L
   · obtain ⟨x, hx⟩ := hT
     have hdisj := Finset.disjoint_left.mp (disjoint_torusStrip_div_eight j hL)
@@ -233,6 +237,22 @@ theorem chargeCurrent_eq_zero_or_subset_torusStrip_of_subset (Φ : Interaction X
       · exact absurd (hsub _ (h hx)) (hdisj (hkW hx))
       · exact .inr h
   · exact .inl (chargeCurrent_eq_zero hq hcons (.inr (by rw [halfTorus_eq_empty j hL]; simp)))
+
+/-- The current through one boundary of the half torus, for terms of diameter at most `r` with
+`2 r ≤ L / 8`: the terms in the strip of half width `L / 8` carry the same current as those in the
+strip of half width `2 r`. -/
+theorem sum_chargeCurrent_torusStrip [Fintype κ] (Φ : Interaction X T) (hq : IsOnSiteCharge q)
+    {r : ℕ} (hcons : ∀ k, Commute (Φ.term k) (regionCharge q Finset.univ))
+    (hT : ∀ k, (T k).Nonempty)
+    (hk : ∀ k, ∀ x ∈ T k, ∀ y ∈ T k, (torusGraph d L).edist x y ≤ r) {a : ZMod L}
+    (hr : 2 * r ≤ L / 8) (ha : a = 0 ∨ a = ((L / 2 : ℕ) : ZMod L)) :
+    ∑ k with T k ⊆ torusStrip j a (2 * r), chargeCurrent Φ (regionCharge q) (halfTorus j) k =
+      ∑ k with T k ⊆ torusStrip j a (L / 8), chargeCurrent Φ (regionCharge q) (halfTorus j) k :=
+  Finset.sum_subset (Finset.monotone_filter_right _ fun k _ h ↦
+      h.trans (torusStrip_subset (by simpa using hr)))
+    fun k h h' ↦ (chargeCurrent_eq_zero_or_subset_torusStrip_of_subset j Φ hq (hcons k) (hT k)
+      (hk k) hr ha (Finset.mem_filter.mp h).2).resolve_right fun h1 ↦
+        h' (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h1⟩)
 
 end Strips
 
@@ -260,12 +280,13 @@ theorem exists_norm_propagator_mul_sub_regionExpectation_le (Kg : ℝ) (kg : ℕ
         ‖(U s * (U r)ᴴ)ᴴ * A * (U s * (U r)ᴴ) -
             regionExpectation (graphNeighborhood G S l) ((U s * (U r)ᴴ)ᴴ * A * (U s * (U r)ᴴ))‖ ≤
           b * ‖A‖ * S.card * (C * Real.exp (-(c * (l : ℝ) ^ α))) := by
-  obtain ⟨C, hC, hloc⟩ := exists_norm_propagator_sub_regionExpectation_le.{uV, uX, uk} Kg kg b₁
+  obtain ⟨C, hC, hloc⟩ :=
+      exists_norm_propagator_sub_regionExpectation_le.{uV, max uV uX, uk} Kg kg b₁
     hc hα hα1
   refine ⟨C, hC, ?_⟩
   intro V _ _ X _ _ κ _ T G hG Φ β b hb0 hb₁ hHerm hcont hβ hb U hU0 hU S A hA l r s hr hrs hs
   obtain ⟨W, hW0, hW, hWeq⟩ := exists_propagator_shift (G := fun s ↦ (Φ s).hamiltonian)
-    (Interaction.continuousOn_hamiltonian hcont)
+    (LocalInteraction.continuousOn_hamiltonian hcont)
     (fun s hs ↦ Interaction.isHermitian_hamiltonian (hHerm s hs)) hU0 hU hr
   have hmaps (u : ℝ) (hu : u ∈ Icc (0 : ℝ) 1) : min (r + u) 1 ∈ Icc (0 : ℝ) 1 :=
     ⟨le_min (by linarith [hr.1, hu.1]) zero_le_one, min_le_right _ _⟩
@@ -399,11 +420,11 @@ theorem exists_hasRapidDecay_propagatorTransport (d : ℕ) {c α : ℝ} (hc : 0 
     set p : κ → Prop := fun k ↦ T k ⊆ torusStrip j a (L / 8)
     have hcontp (k : κ) : ContinuousOn (fun s ↦ ((Ψ s).restrict p).term k) (Icc 0 1) := by
       by_cases hk : p k
-      · simpa only [Interaction.restrict_term_of_pos hk] using hcont k
-      · simpa only [Interaction.restrict_term_of_neg hk] using continuousOn_const
+      · simpa only [LocalInteraction.restrict_term_of_pos hk] using hcont k
+      · simpa only [LocalInteraction.restrict_term_of_neg hk] using continuousOn_const
     refine (hloc (torusGraph d L) hsph (fun s ↦ (Ψ s).restrict p) β b hb0 hb₁
-      (fun s hs k ↦ Interaction.isHermitian_restrict_term (hHerm s hs k)) hcontp
-      (fun s hs k ↦ (Interaction.norm_restrict_term_le _ p k).trans (hβ s hs k)) hb
+      (fun s hs k ↦ LocalInteraction.isHermitian_restrict_term (hHerm s hs k)) hcontp
+      (fun s hs k ↦ (LocalInteraction.norm_restrict_term_le _ p k).trans (hβ s hs k)) hb
       (Ua a) (hUa a ha).1 (hUa a ha).2 _ B hB (L / 64) r s hr hrs hs).trans ?_
     have := hcard (torusStrip j a (2 * (L / 64)))
     have := hC.le
@@ -419,7 +440,7 @@ theorem exists_hasRapidDecay_propagatorTransport (d : ℕ) {c α : ℝ} (hc : 0 
     have hη0 : 0 ≤ P L ^ 2 * b * E (L / 64) := mul_nonneg (mul_nonneg (by positivity) hb0) hE64.le
     have h1 := norm_propagator_sum_chargeCurrent_sub_le Ψ hHerm hq hNsum hsum
       (fun s hs k hk hkW ↦ chargeCurrent_eq_zero_or_subset_torusStrip_of_subset j (Ψ s) hq
-        (hcons s hs k) (hTne k) (hdiam k hk) ha hkW)
+        (hcons s hs k) (hTne k) (hdiam k hk) (by omega) ha hkW)
       (fun k hk ↦ subset_torusStrip_or_disjoint_graphNeighborhood j (hdiam k hk) a) hθ0 hU0
       (hUa a ha).1 hU (hUa a ha).2
       (fun A hA r s hr hrs hs ↦ (hloc₂ a ha hA hr hrs hs).trans_eq (by ring)) hs
@@ -524,15 +545,15 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Finty
 /-- The terms of `c • Ψ` inside a region are `c` times those of `Ψ`. -/
 theorem Interaction.hamiltonian_restrict_smul (Ψ : Interaction X T) (c : ℝ) (p : κ → Prop)
     [DecidablePred p] : ((c • Ψ).restrict p).hamiltonian = c • (Ψ.restrict p).hamiltonian := by
-  simp only [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian,
-    Interaction.smul_term, Finset.smul_sum]
+  simp only [LocalInteraction.hamiltonian_restrict, LocalInteraction.partialHamiltonian,
+    LocalInteraction.smul_term, Finset.smul_sum]
 
 omit [Fintype κ] in
 /-- The current of a term of `c • Ψ` is `c` times that of `Ψ`. -/
 theorem chargeCurrent_smul (Ψ : Interaction X T) (c : ℝ)
     (Q : Finset V → Matrix (Config X) (Config X) ℂ) (Γ : Finset V) (k : κ) :
     chargeCurrent (c • Ψ) Q Γ k = c • chargeCurrent Ψ Q Γ k := by
-  simp only [chargeCurrent, Interaction.smul_term, smul_mul_assoc, mul_smul_comm, ← smul_sub,
+  simp only [chargeCurrent, LocalInteraction.smul_term, smul_mul_assoc, mul_smul_comm, ← smul_sub,
     smul_comm c (-Complex.I)]
 
 /-- **Unitaries connected to the identity, for a generator independent of time.** Fix the
@@ -594,7 +615,7 @@ theorem exists_hasRapidDecay_regionTransport (d : ℕ) {c α : ℝ} (hc : 0 < c)
     fun a ↦ (Ψ.restrict fun k ↦ T k ⊆ torusStrip j a (L / 8)).hamiltonian with hK
   have hH := Ψ.isHermitian_hamiltonian hHerm
   have hKh (a : ZMod L) : (K a).IsHermitian := Interaction.isHermitian_hamiltonian fun k ↦
-    Interaction.isHermitian_restrict_term (hHerm k)
+    LocalInteraction.isHermitian_restrict_term (hHerm k)
   have hdecay : HasDecayBound (torusGraph d L) T (fun k ↦ |t| * ‖Ψ.term k‖)
       (stretchedDecayFunction c α (d + 2)) (b * |t|) := fun x y ↦ by
     rw [← Finset.mul_sum, mul_comm b, mul_assoc]
@@ -602,13 +623,14 @@ theorem exists_hasRapidDecay_regionTransport (d : ℕ) {c α : ℝ} (hc : 0 < c)
   obtain ⟨h1, h2, h3⟩ := hmain L j (fun _ ↦ (-t) • Ψ) (fun k ↦ |t| * ‖Ψ.term k‖) (b := b * |t|)
     (mul_nonneg hb0 (abs_nonneg t))
     (mul_le_mul hb₁ (ht.trans (le_abs_self τ)) (abs_nonneg t) (hb0.trans hb₁)) hTne
-    (fun _ _ k ↦ Interaction.isHermitian_smul_term (-t) (hHerm k)) (fun _ ↦ continuousOn_const)
-    (fun _ _ k ↦ by rw [Interaction.norm_smul_term, abs_neg]) hdecay hq hm
-    (fun _ _ k ↦ by rw [Interaction.smul_term]; exact (hcons k).smul_left _)
+    (fun _ _ k ↦ LocalInteraction.isHermitian_smul_term (-t) (hHerm k))
+    (fun _ ↦ continuousOn_const)
+    (fun _ _ k ↦ by rw [LocalInteraction.norm_smul_term, abs_neg]) hdecay hq hm
+    (fun _ _ k ↦ by rw [LocalInteraction.smul_term]; exact (hcons k).smul_left _)
     (hermitianUnitaryPath ((-t) • Ψ.hamiltonian)) (fun a ↦ hermitianUnitaryPath ((-t) • K a))
     (hermitianUnitaryPath_zero _)
     (fun s _ ↦ by
-      rw [Interaction.hamiltonian_smul]
+      rw [LocalInteraction.hamiltonian_smul]
       exact hasDerivWithinAt_hermitianUnitaryPath _ _ s)
     (fun a _ ↦ ⟨hermitianUnitaryPath_zero _, fun s _ ↦ by
       rw [Interaction.hamiltonian_restrict_smul]

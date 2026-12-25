@@ -38,8 +38,7 @@ times stand to the right, which is the ordering for which the factorization
   `e^{i(A+B)t} = U(t) e^{iAt}`.
 * `Matrix.norm_hermitianUnitaryPath_mul_sub_le`: the cut-off commutation estimate
   `‖e^{iKt} X - X‖ ≤ |t| ‖K X‖` of lines 878–880.
-* `Matrix.interactionAverage`, `Matrix.norm_interactionAverage_le`: the Gaussian average `P_B`
-  of `U` (lines 891–897), and `‖P_B‖ ≤ 1`.
+* `Matrix.interactionAverage`: the Gaussian average `P_B` of `U` (lines 891–897).
 * `Matrix.norm_interactionAverage_mul_sub_le`: the abstract form of eq. `last`
   (lines 878–890), `‖P_B X - P₀‖ ≤ ‖P_q(A+B) X - P₀‖ + √h ‖A X‖`, where
   `P_q(A+B) = ∫ e^{i(A+B)t} dγ`, and its specialization
@@ -182,15 +181,6 @@ Hastings, arXiv:0705.2024v4, `law16.tex`, lines 891–897. -/
 theorem interactionAverage_eq_integral (h : ℝ≥0) (A B : Matrix n n ℂ) :
     interactionAverage h A B = ∫ t : ℝ, interactionPropagator A B t ∂gaussianReal 0 h := by
   simp [interactionAverage, GaussianFilter.gaussianIntertwiner, interactionPropagator]
-
-/-- For Hermitian `A` and `B`, the average `P_B` is a contraction.
-Hastings, arXiv:0705.2024v4, `law16.tex`, lines 891–897. -/
-theorem norm_interactionAverage_le (h : ℝ≥0) {A B : Matrix n n ℂ}
-    (hA : A.IsHermitian) (hB : B.IsHermitian) :
-    ‖interactionAverage h A B‖ ≤ 1 := by
-  refine (GaussianFilter.norm_gaussianIntertwiner_le h (hA.add hB) hA 1).trans ?_
-  rw [← l2_opNorm_toEuclideanCLM, map_one]
-  exact ContinuousLinearMap.norm_id_le
 
 /-- The abstract form of eq. `last` of Hastings, arXiv:0705.2024v4, `law16.tex`,
 lines 878–890: replacing the Gaussian average `P_q(A+B) = ∫ e^{i(A+B)t} dγ` by
