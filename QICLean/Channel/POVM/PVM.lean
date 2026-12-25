@@ -20,10 +20,12 @@ POVM, and the two effects of the Helstrom measurement form one.
 * `PVM.toPOVM` — the POVM of a projection-valued measure.
 * `POVM.helstromPVM` — the Helstrom measurement as a projection-valued measure.
 
-**Local fix (Definition 1.3):** the notes ask the operators to be positive definite and to
-satisfy $P_iP_j=\delta_{ij}\mathbf 1$. A positive definite projection is the identity, and
-$P_iP_i=\mathbf 1$ with $\sum_iP_i=\mathbf 1$ forces a single outcome; the intended conditions
-are Hermitian projections with $P_iP_j=\delta_{ij}P_i$, which is what is formalized here.
+**Corrected (false-source, Definition 1.3):** the notes ask the operators to be positive
+definite and to satisfy $P_iP_j=\delta_{ij}\mathbf 1$. Then each $P_i$ is the identity and
+$\sum_iP_i=\mathbf 1$ forces a single outcome, which contradicts the notes' use of the Helstrom
+measurement as a projective measurement. The permanent corrected conditions are Hermitian
+operators with $P_iP_j=\delta_{ij}P_i$, which is what is formalized here. Documented in
+`docs/paper-gaps/trivedi26_projective_measurement_and_purified_fidelity.tex`.
 
 Source: Trivedi, NAT3045 (2026), Preliminaries, Definition 1.3.
 -/
@@ -40,7 +42,7 @@ variable {D n : ℕ}
 /-- A **projection-valued measure** with `n` outcomes on `M_D(ℂ)`: Hermitian matrices with
 $P_iP_j=\delta_{ij}P_i$ summing to the identity.
 
-Source: Trivedi, NAT3045 (2026), Preliminaries, Definition 1.3 (with the local fix described
+Source: Trivedi, NAT3045 (2026), Preliminaries, Definition 1.3 (with the correction described
 in the module docstring). -/
 structure PVM (D n : ℕ) where
   /-- The `n` projections. -/

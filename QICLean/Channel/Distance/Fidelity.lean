@@ -194,6 +194,7 @@ semidefinite `σ`, $F(\lvert\psi\rangle\langle\psi\rvert,\sigma)=
 **Local fix (Josza property 5):** the notes print $\sqrt{\langle\psi|\rho|\psi\rangle}$ with
 $\rho=\lvert\psi\rangle\langle\psi\rvert$, which is identically one; the intended quantity,
 used in the sentence after the list, is $\sqrt{\langle\psi|\sigma|\psi\rangle}$.
+Documented in `docs/paper-gaps/trivedi26_pure_state_fidelity_typo.tex`.
 
 Source: Trivedi, NAT3045 (2026), Preliminaries, Remark after Theorem 1.9, item 5. -/
 theorem rootFidelity_pure_left {ψ : n → ℂ} (hψ : star ψ ⬝ᵥ ψ = 1) {σ : Matrix n n ℂ}
@@ -377,11 +378,12 @@ omit [DecidableEq R] in
 /-- **Definition 1.7 and Theorem 1.8**: the root fidelity is the largest modulus of the overlap
 of purifications of `ρ` and `σ` on `A × R`, for any purifying system with `|A| ≤ |R|`.
 
-**Local fix (Definition 1.7):** the notes define the fidelity as the *minimum* of the
-*squared* overlap of purifications. The minimum is `0` whenever purifications exist on a
-purifying system with at least two states (rotate one purification into an orthogonal
-direction), and the square disagrees with Theorem 1.8; the faithful reading is the maximum of
-the unsquared overlap, as here.
+**Corrected (false-source, Definition 1.7):** the notes define the fidelity as the *minimum*
+of the *squared* overlap of purifications, which contradicts Theorem 1.8: for
+`ρ = σ = |0⟩⟨0|` the purifications `|0⟩|0⟩` and `|0⟩|1⟩` are orthogonal, and the maximum of
+the squared overlap is the square of the fidelity. The permanent corrected definition is the
+maximum of the unsquared overlap, as here. Documented in
+`docs/paper-gaps/trivedi26_projective_measurement_and_purified_fidelity.tex`.
 
 Source: Trivedi, NAT3045 (2026), Preliminaries, Definition 1.7 and Theorem 1.8. -/
 theorem isGreatest_norm_star_dotProduct_purification {ρ σ : Matrix A A ℂ}
