@@ -185,17 +185,6 @@ theorem graphChannelEventKernel_nonneg (G : SimpleGraph ι) (a : κ → ι)
   unfold graphChannelEventKernel
   exact mul_nonneg hD (Finset.sum_nonneg fun l _ => by positivity)
 
-omit [DecidableEq ι] in
-private theorem edist_le_two_mul_of_mem_graphBall {G : SimpleGraph ι} {x y z : ι}
-    {l : ℕ} (hy : y ∈ ManyBody.graphBall G x l) (hz : z ∈ ManyBody.graphBall G x l) :
-    G.edist y z ≤ (2 * l : ℕ) := by
-  calc
-    G.edist y z ≤ G.edist y x + G.edist x z := G.edist_triangle
-    _ ≤ (l : ℕ∞) + l := add_le_add
-      (by simpa only [G.edist_comm] using ManyBody.mem_graphBall.mp hy) (ManyBody.mem_graphBall.mp
-          hz)
-    _ = (2 * l : ℕ) := by simp [two_mul]
-
 /-- Distinct graph components have no common ball incidence. In particular,
 the zero convention of natural graph distance never creates a nonzero kernel
 entry between components. Source: area law, `09-amplification.tex`, lines
@@ -209,7 +198,7 @@ theorem graphChannelEventKernel_eq_zero_of_not_reachable
     apply Finset.eq_empty_iff_forall_notMem.mpr
     intro i hi
     obtain ⟨hy, hz⟩ := (Finset.mem_filter.mp hi).2
-    have h := edist_le_two_mul_of_mem_graphBall hy hz
+    have h := ManyBody.edist_le_two_mul_of_mem_graphBall hy hz
     rw [G.edist_eq_top_of_not_reachable hyz] at h
     exact (not_le_of_gt (ENat.natCast_lt_top (2 * l))) h
   simp [graphChannelEventKernel, hempty]
@@ -241,7 +230,7 @@ private theorem weighted_graphBall_term_le (G : SimpleGraph ι)
         Real.exp (b / (2 * (2 : ℝ) ^ α) * (G.dist y z : ℝ) ^ α) ≤
       Real.exp (-(b / 2 * (l : ℝ) ^ α)) := by
   have hdist : G.dist y z ≤ 2 * l := by
-    exact_mod_cast G.natCast_dist_le_edist.trans (edist_le_two_mul_of_mem_graphBall hy hz)
+    exact_mod_cast G.natCast_dist_le_edist.trans (ManyBody.edist_le_two_mul_of_mem_graphBall hy hz)
   have hpow : (G.dist y z : ℝ) ^ α ≤ (2 : ℝ) ^ α * (l : ℝ) ^ α := by
     calc
       _ ≤ (2 * (l : ℝ)) ^ α := Real.rpow_le_rpow (by positivity)

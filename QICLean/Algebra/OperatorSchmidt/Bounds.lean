@@ -484,25 +484,7 @@ noncomputable section
 
 namespace Matrix
 
-open WordMultiplicity (twoMarkerCoefficient)
-
-/-- Coefficientwise transport uses a ring homomorphism, with no commutative
-coefficient-algebra assumption. -/
-private theorem twoMarkerCoefficient_map {R S : Type*} [Semiring R] [Semiring S]
-    (f : R →+* S) (D U V : R) (k i j : ℕ) :
-    f (twoMarkerCoefficient D U V k i j) = twoMarkerCoefficient (f D) (f U) (f V) k i j := by
-  unfold twoMarkerCoefficient
-  dsimp only
-  have hP :
-      (Polynomial.C (Polynomial.C (f D) + Polynomial.C (f V) * Polynomial.X) +
-          Polynomial.C (Polynomial.C (f U)) * Polynomial.X) =
-        (Polynomial.C (Polynomial.C D + Polynomial.C V * Polynomial.X) +
-          Polynomial.C (Polynomial.C U) * Polynomial.X).map
-            (Polynomial.mapRingHom f) := by
-    simp only [Polynomial.map_add, Polynomial.map_C, Polynomial.map_mul,
-      Polynomial.map_X, Polynomial.coe_mapRingHom]
-  rw [hP, ← Polynomial.map_pow]
-  simp only [Polynomial.coeff_map, Polynomial.coe_mapRingHom]
+open WordMultiplicity (twoMarkerCoefficient map_twoMarkerCoefficient)
 
 open Classical in
 /-- The existing one-sided estimate already allows an arbitrary inner
@@ -547,7 +529,7 @@ private theorem rank_twoMarkerCoefficient_reindex_left
   let : Fintype n := Fintype.ofFinite n
   have ht : (twoMarkerCoefficient D U V k i j).reindex e e =
       twoMarkerCoefficient (D.reindex e e) (U.reindex e e) (V.reindex e e) k i j :=
-    twoMarkerCoefficient_map (Matrix.reindexRingEquiv ℂ e).toRingHom D U V k i j
+    map_twoMarkerCoefficient (Matrix.reindexRingEquiv ℂ e).toRingHom D U V k i j
   rw [ht, hD, hV]
   exact rank_twoMarkerCoefficient_left_boundary A B₀ B₁ (U.reindex e e) hU hi
 
@@ -676,7 +658,7 @@ theorem operatorSchmidtRank_middle_coeff_coeff_pow_le
         (V'.reindex b b) ((1 : Matrix n n ℂ) ⊗ₖ U) k j i := by
     have ht : (twoMarkerCoefficient D U' V' k i j).reindex b b =
         twoMarkerCoefficient (D.reindex b b) (U'.reindex b b) (V'.reindex b b) k i j :=
-      twoMarkerCoefficient_map (Matrix.reindexRingEquiv ℂ b).toRingHom D U' V' k i j
+      map_twoMarkerCoefficient (Matrix.reindexRingEquiv ℂ b).toRingHom D U' V' k i j
     change (twoMarkerCoefficient D U' V' k i j).reindex b b = _
     rw [ht]
     have hs :

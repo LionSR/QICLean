@@ -9,6 +9,7 @@ public import Mathlib.Data.Fin.Tuple.Embedding
 public import QICLean.Circuit.Geometry.Ring
 public import QICLean.Circuit.Protocol.Teleportation.Round
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Teleportation chains between distant sites
@@ -297,11 +298,6 @@ variable {N : ℕ} [NeZero N]
 section Offsets
 
 open Fin.NatCast
-
-theorem add_natCast_injective (a : Fin N) {j k : ℕ} (hj : j < N) (hk : k < N)
-    (h : a + (j : Fin N) = a + (k : Fin N)) : j = k := by
-  have := congrArg Fin.val (add_left_cancel h)
-  rwa [Fin.val_cast_of_lt hj, Fin.val_cast_of_lt hk] at this
 
 theorem add_natCast_succ (a : Fin N) (j : ℕ) :
     a + (j : Fin N) + 1 = a + ((j + 1 : ℕ) : Fin N) := by

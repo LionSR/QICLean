@@ -169,6 +169,19 @@ theorem piKronecker_diagonal [∀ k, DecidableEq (ι k)] (f : (k : ν) → ι k 
   ext x y
   simp only [piKronecker_apply, diagonal_apply, Fintype.prod_ite_zero, ← funext_iff]
 
+/-- A standard basis vector of the product is the product of standard basis vectors. -/
+theorem piSingle_eq_prod [DecidableEq ((k : ν) → ι k)] [∀ k, DecidableEq (ι k)]
+    (x : (k : ν) → ι k) :
+    (Pi.single x (1 : ℂ) : ((k : ν) → ι k) → ℂ) =
+      fun z ↦ ∏ k, (Pi.single (x k) (1 : ℂ) : ι k → ℂ) (z k) := by
+  funext z
+  simp only [Pi.single_apply, Finset.prod_boole, Finset.mem_univ, true_implies, funext_iff]
+
+/-- The rank-one matrix of a standard basis vector is a matrix unit. -/
+theorem vecMulVec_piSingle_star {α : Type*} [DecidableEq α] (x : α) :
+    vecMulVec (Pi.single x (1 : ℂ)) (star (Pi.single x (1 : ℂ))) = Matrix.single x x 1 := by
+  rw [← Pi.single_star, star_one, ← single_eq_single_vecMulVec_single]
+
 /-- A Kronecker product vanishes exactly when one of its factors does. -/
 theorem piKronecker_eq_zero_iff (K : (k : ν) → Matrix (ι k) (κ k) ℂ) :
     piKronecker K = 0 ↔ ∃ k, K k = 0 := by
