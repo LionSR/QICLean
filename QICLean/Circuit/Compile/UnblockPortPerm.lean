@@ -172,6 +172,17 @@ def PermCirc.nil (N q d : ℕ) [NeZero d] : PermCirc N q d 0 0 1 :=
    fun ρ ↦ by simp [Circuit.map_done, sitePermOp_one],
    fun ρ ↦ by simp [Circuit.map_done, sitePermOp_one]⟩
 
+/-- The inverse circuit of a `PermCirc` undoes the forward circuit. -/
+theorem PermCirc.bwd_fwd {d dep gc : ℕ} {π : Equiv.Perm (Fin N × Fin (2 * q + 1))}
+    (s : PermCirc N q d dep gc π)
+    (ρ : Matrix (Config (Qudits (Fin N × Fin (2 * q + 1)) d))
+      (Config (Qudits (Fin N × Fin (2 * q + 1)) d)) ℂ) :
+    s.bwd.map KrausGate.ev (s.fwd.map KrausGate.ev ρ) = ρ := by
+  have h := Unitary.star_mul_self_of_mem (sitePermOp_mem_unitary (α := Fin d) π)
+  rw [Matrix.star_eq_conjTranspose] at h
+  rw [s.b_map, s.f_map, Matrix.mul_assoc, Matrix.mul_assoc, h, Matrix.mul_one,
+    ← Matrix.mul_assoc, h, Matrix.one_mul]
+
 /-- Weakens the depth and gate-count bounds and rewrites the permutation of a `PermCirc`. -/
 def PermCirc.weaken {d dep dep' gc gc' : ℕ} {π π' : Equiv.Perm (Fin N × Fin (2 * q + 1))}
     (s : PermCirc N q d dep gc π) (hd : dep ≤ dep') (hg : gc ≤ gc') (hπ : π = π') :

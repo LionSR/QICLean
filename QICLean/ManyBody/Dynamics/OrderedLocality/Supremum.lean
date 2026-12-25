@@ -8,7 +8,6 @@ module
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Identities
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import QICLean.ManyBody.Sites.OrderedNorm
-import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -212,6 +211,26 @@ theorem monotoneOn_orderedLocalitySup {A B C : Finset (integerBox a b)}
   rw [← pieceEvolution_truncateSteps (fun _ ↦ True) β P ht₁ hle]
   exact orderedNorm_pieceEvolution_le_orderedLocalitySup hcover β (truncateSteps P t₁) t₂
 
+/-- The ordered product norm of a Duhamel integral over a schedule is at most `β` times the integral
+of a bound for its integrand. -/
+theorem orderedProductNorm_integral_activeHam_le {R₁ R₂ : Finset (integerBox a b)}
+    (hcover : R₁ ∪ R₂ = Finset.univ) {r_H : ℕ} {J β : ℝ} (hJ : 0 ≤ J) (hβ : 0 ≤ β)
+    (P : List (LocalStep X r_H J)) {t : ℝ} (ht : 0 ≤ t)
+    {F : LocalTermFamily X r_H J → ℝ → Matrix (Config X) (Config X) ℂ}
+    (hF : ∀ K, Continuous (F K)) {g : ℝ → ℝ} (hg : IntervalIntegrable g volume 0 t)
+    (h : ∀ s ∈ Set.Icc 0 t, orderedProductNorm R₁ R₂ (F (activeHam hJ P s) s) ≤ g s) :
+    orderedProductNorm R₁ R₂
+        ((-(Complex.I * (β : ℂ))) • ∫ s in (0 : ℝ)..t, F (activeHam hJ P s) s) ≤
+      β * ∫ s in (0 : ℝ)..t, g s := by
+  rw [orderedProductNorm_smul]
+  have hc : ‖(-(Complex.I * (β : ℂ)))‖ = β := by simp [abs_of_nonneg hβ]
+  rw [hc]
+  gcongr
+  exact (orderedProductNorm_intervalIntegral_le hcover ht (intervalIntegrable_activeHam_comp hJ P ht
+    F fun K ↦ (hF K).continuousOn)).trans (intervalIntegral.integral_mono_on ht
+      (intervalIntegrable_activeHam_comp hJ P ht (fun K s ↦ orderedProductNorm R₁ R₂ (F K s))
+        fun K ↦ ((continuous_orderedProductNorm hcover).comp (hF K)).continuousOn) hg h)
+
 /-! ### Approximate factorization bound (Kim, Eq. 278) -/
 
 /-- **Approximate factorization bound** (Kim, Eq. 278):
@@ -246,48 +265,31 @@ theorem orderedNorm_pieceEvolution_sub_one_le {A B C : Finset (integerBox a b)}
     simp only [orderedNorm]
     rw [orderedProductNorm_mul_unitary_right (hQ_s t) (hQ_u t),
       orderedProductNorm_mul_unitary_left (hUAB_s t) (hUAB_u t)]
-  have hG_int : IntervalIntegrable
-      (fun s ↦ (UAB s)ᴴ * differenceOp B C β P s (KR (activeHam hJ P s)) * (Q s)ᴴ) volume 0 t := by
-    refine intervalIntegrable_activeHam_comp hJ P ht
-      (fun K s ↦ (UAB s)ᴴ * differenceOp B C β P s (KR K) * (Q s)ᴴ) fun K ↦ ?_
-    have h1 : Continuous UAB := continuous_pieceEvolution _ β P
-    have h2 : Continuous U := continuous_pieceEvolution _ β P
-    have h3 : Continuous UB := continuous_pieceEvolution _ β P
-    have h4 : Continuous UBC := continuous_pieceEvolution _ β P
-    have hD : Continuous (fun s ↦ differenceOp B C β P s (KR K)) :=
-      (continuous_const.mul h2).sub
-        (h2.mul (((continuous_star.comp h4).mul continuous_const).mul h4))
-    have hQc : Continuous (fun s ↦ (Q s)ᴴ) := by
-      have : (fun s ↦ (Q s)ᴴ) = fun s ↦ (UBC s)ᴴ * UB s := by
-        funext s; simp [Q, Matrix.conjTranspose_mul]
-      rw [this]; exact (continuous_star.comp h4).mul h3
-    exact (((continuous_star.comp h1).mul hD).mul hQc).continuousOn
-  have hnorm_c : ‖(-(Complex.I * (β : ℂ)))‖ = β := by
-    rw [norm_neg, norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg hβ]
-  have hrew : (UAB t)ᴴ * U t * (Q t)ᴴ = 1 + ((UAB t)ᴴ * U t * (Q t)ᴴ - 1) := by abel
+  have h1 : Continuous UAB := continuous_pieceEvolution _ β P
+  have h2 : Continuous U := continuous_pieceEvolution _ β P
+  have h3 : Continuous UB := continuous_pieceEvolution _ β P
+  have h4 : Continuous UBC := continuous_pieceEvolution _ β P
+  have hD (K : LocalTermFamily X r_H J) : Continuous (fun s ↦ differenceOp B C β P s (KR K)) :=
+    (continuous_const.mul h2).sub
+      (h2.mul (((continuous_star.comp h4).mul continuous_const).mul h4))
+  have hF (K : LocalTermFamily X r_H J) :
+      Continuous (fun s ↦ (UAB s)ᴴ * differenceOp B C β P s (KR K) * (Q s)ᴴ) :=
+    ((continuous_star.comp h1).mul (hD K)).mul
+      (continuous_star.comp ((continuous_star.comp h3).mul h4))
   calc orderedNorm A B C (U t)
-      = orderedNorm A B C (1 + ((UAB t)ᴴ * U t * (Q t)ᴴ - 1)) := by rw [hinv_t, ← hrew]
-    _ ≤ orderedNorm A B C 1 + orderedNorm A B C ((UAB t)ᴴ * U t * (Q t)ᴴ - 1) :=
-        orderedProductNorm_add_le hcov _ _
+      = orderedNorm A B C (1 + ((UAB t)ᴴ * U t * (Q t)ᴴ - 1)) := by rw [hinv_t, add_sub_cancel]
     _ ≤ 1 + orderedNorm A B C ((UAB t)ᴴ * U t * (Q t)ᴴ - 1) :=
-        add_le_add (orderedProductNorm_one_le _ _) le_rfl
-    _ = 1 + β * orderedNorm A B C
-          (∫ s in (0 : ℝ)..t,
-            (UAB s)ᴴ * differenceOp B C β P s (KR (activeHam hJ P s)) * (Q s)ᴴ) := by
-        simp only [orderedNorm]
-        rw [factorization_integral_eq hcover hdist hJ β P ht, orderedProductNorm_smul, hnorm_c]
+        (orderedProductNorm_add_le hcov _ _).trans
+          (add_le_add (orderedProductNorm_one_le _ _) le_rfl)
     _ ≤ 1 + β * ∫ s in (0 : ℝ)..t,
-          orderedNorm A B C ((UAB s)ᴴ * differenceOp B C β P s (KR (activeHam hJ P s)) * (Q s)ᴴ) :=
-        add_le_add le_rfl (mul_le_mul_of_nonneg_left
-          (orderedProductNorm_intervalIntegral_le hcov ht hG_int) hβ)
-    _ = 1 + β * ∫ s in (0 : ℝ)..t,
           orderedNorm A B C (differenceOp B C β P s (KR (activeHam hJ P s))) := by
-        congr 2
-        refine intervalIntegral.integral_congr fun s _ ↦ ?_
-        simp only [orderedNorm]
+        rw [orderedNorm, factorization_integral_eq hcover hdist hJ β P ht]
+        refine add_le_add le_rfl (orderedProductNorm_integral_activeHam_le hcov hJ hβ P ht hF
+          (intervalIntegrable_activeHam_comp hJ P ht (fun K s ↦ orderedNorm A B C
+            (differenceOp B C β P s (KR K))) fun K ↦
+              ((continuous_orderedProductNorm hcov).comp (hD K)).continuousOn) fun s _ ↦ ?_)
         rw [orderedProductNorm_mul_unitary_right (hQ_s s) (hQ_u s),
-          orderedProductNorm_mul_unitary_left (hUAB_s s) (hUAB_u s)]
+          orderedProductNorm_mul_unitary_left (hUAB_s s) (hUAB_u s), orderedNorm]
 
 end LocalitySup
 

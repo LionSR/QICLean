@@ -192,7 +192,8 @@ theorem exists_clipped_of_max_feasible {D : Finset V}
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ} {f a : ℝ} (hf : 0 < f) (ha : 0 < a)
     (hcard : Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) * f < 1)
         (hK : IsFeasibleFilter f a K)
-    {outer : List (RegionFilter n)} (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
+    {outer : List (RegionFilter fun v ↦ Fin (n v))}
+    (C : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
     (w : EuclideanSpace ℂ (∀ v, Fin (n v))) (σ₀ : (∀ v, Fin (n v)))
     (hmax : ∀ K', IsFeasibleFilter f a K' →
       ‖toEuclideanLin (liftProd outer * ManyBody.place D K' * C) w‖ ≤

@@ -528,37 +528,20 @@ theorem exists_norm_covariance_le (hJ0 : 0 ≤ J) (hD0 : 0 < D) :
     calc _ ≤ 2 * (1 - η) ^ n * ‖C‖ * (2 * ‖A‖) * H.trace.re ^ 2 := by gcongr
       _ = _ := by ring
   have hstar : Aᴴ ∈ supportedOperators X (betweenRegion pos 0 a) := star_mem hA
-  have hre := hherm _ (Subalgebra.smul_mem (supportedOperators X _).toSubalgebra
-    (add_mem hA hstar) (1 / 2 : ℂ)) (by
-      rw [IsHermitian, conjTranspose_smul, conjTranspose_add, conjTranspose_conjTranspose, add_comm]
-      norm_num)
-  have him := hherm _ (Subalgebra.smul_mem (supportedOperators X _).toSubalgebra
-    (sub_mem hA hstar) (-Complex.I / 2 : ℂ)) (by
-      rw [IsHermitian, conjTranspose_smul, conjTranspose_sub, conjTranspose_conjTranspose,
-        ← neg_sub A, smul_neg, ← neg_smul]
-      congr 1
-      simp [neg_div])
-  have hsplit : A = (1 / 2 : ℂ) • (A + Aᴴ) + Complex.I • (-Complex.I / 2 : ℂ) • (A - Aᴴ) := by
-    rw [smul_smul, show Complex.I * (-Complex.I / 2) = 1 / 2 by
-      rw [mul_div_assoc', mul_neg, Complex.I_mul_I, neg_neg], ← smul_add]
-    rw [show A + Aᴴ + (A - Aᴴ) = (2 : ℂ) • A by rw [two_smul]; abel, smul_smul]
-    norm_num
-  have hn1 : ‖(1 / 2 : ℂ) • (A + Aᴴ)‖ ≤ ‖A‖ := by
-    rw [norm_smul]
-    have h1 := norm_add_le A Aᴴ
-    rw [l2_opNorm_conjTranspose] at h1
-    norm_num
-    linarith
-  have hn2 : ‖(-Complex.I / 2 : ℂ) • (A - Aᴴ)‖ ≤ ‖A‖ := by
-    rw [norm_smul]
-    have h1 := norm_sub_le A Aᴴ
-    rw [l2_opNorm_conjTranspose] at h1
-    norm_num
-    linarith
+  let 𝓐 := (supportedOperators X (betweenRegion pos 0 a)).toSubalgebra
+  have hre := hherm (realPart A) (by
+    rw [realPart_apply_coe, ← Complex.coe_smul]
+    exact Subalgebra.smul_mem 𝓐 (add_mem hA hstar) _) (realPart A).property
+  have him := hherm (imaginaryPart A) (by
+    rw [imaginaryPart_apply_coe, ← Complex.coe_smul]
+    exact Subalgebra.smul_mem 𝓐 (Subalgebra.smul_mem 𝓐 (sub_mem hA hstar) _) _)
+    (imaginaryPart A).property
+  have hn1 : ‖(realPart A : Matrix (Config X) (Config X) ℂ)‖ ≤ ‖A‖ := realPart.norm_le A
+  have hn2 : ‖(imaginaryPart A : Matrix (Config X) (Config X) ℂ)‖ ≤ ‖A‖ := imaginaryPart.norm_le A
   have hη0 : 0 ≤ (1 - η) ^ n := by positivity
   calc _ = ‖cov A‖ := rfl
-    _ ≤ ‖cov ((1 / 2 : ℂ) • (A + Aᴴ))‖ + ‖cov ((-Complex.I / 2 : ℂ) • (A - Aᴴ))‖ := by
-        nth_rewrite 1 [hsplit]
+    _ ≤ ‖cov (realPart A)‖ + ‖cov (imaginaryPart A)‖ := by
+        nth_rewrite 1 [← realPart_add_I_smul_imaginaryPart A]
         rw [hadd, hsmul Complex.I]
         refine (norm_add_le _ _).trans_eq ?_
         rw [norm_mul, Complex.norm_I, one_mul]

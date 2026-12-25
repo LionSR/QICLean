@@ -1265,7 +1265,8 @@ interactions is imposed.
     avoiding every window, its error $e^{-\beta H}-M$ equals
     (\ref{eq:cluster_window_inclusion_exclusion}).
     If each member $I$ of $\mathcal W$ has a distinct selected label
-    belonging to $I$, then the grouped coefficient
+    belonging to $I$, then, by Lemma~\ref{thm:cluster_union_coefficient_bound},
+    the grouped coefficient satisfies
     \begin{align}
         c_U=\sum_{\substack{\varnothing\ne F\subseteq\mathcal W \\
                 \bigcup F=U}}(-1)^{|F|+1}
@@ -1640,7 +1641,8 @@ the centres of the terms, as in the source.
         \label{eq:hastings_trotter_index_count}
     \end{align}
     elements, $d_j$ being the number of basis labels at $j$. At $n=0$ every index set has one
-    element. If $c_j\le S$, as when the centres are distinct and every radius-$R$ ball of a
+    element. If $d_j\ge1$ and $c_j\le S$, as when the centres are distinct and every
+    radius-$R$ ball of a
     metric lattice contains at most $S$ sites, this is at most $(d_j^2)^{nS}$, the count of at
     most $nS$ components with $d_j^2$ values each asserted in
     \cite[lines 1068--1075]{Hastings2006Solving}.
@@ -1668,8 +1670,8 @@ the centres of the terms, as in the source.
     (\ref{eq:hastings_trotter_product_radius}) has a matrix product form with neighbourhoods
     $N_i$ whose index set at every site $j$ has cardinality $(d_j^2)^{nc_j}$, where
     $c_j=|\{k : j\in X_k\}|$. A zero exponent gives cardinality one, including when
-    $d_j=0$. Hastings' index range follows: if $c_j\le S$ at every site, the index set at
-    $j$ has at most $(d_j^2)^{nS}$ values, as stated in
+    $d_j=0$. Hastings' index range follows: if $d_j\ge1$ and $c_j\le S$ at every
+    site, the index set at $j$ has at most $(d_j^2)^{nS}$ values, as stated in
     \cite[lines 1053--1075]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok

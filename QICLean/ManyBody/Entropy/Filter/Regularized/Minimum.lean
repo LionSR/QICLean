@@ -455,6 +455,7 @@ theorem exists_mem_iSup_dependentRegionCylinder_norm_sub_le
     (regions : Fin m → Finset V) (hregions : Monotone regions)
     (a : Fin m → ℝ) (ha : ∀ j, 0 ≤ a j) {b : ℝ} (hb : 0 < b)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
+    (hΩ : ‖Ω‖ = 1)
     {x : ∀ j, Matrix ((w : regions j) → Out w.val)
       ((w : regions j) → Out w.val) ℂ}
     (hx : x ∈ regularizedPatchDomain (Out := Out) regions) :
@@ -466,135 +467,68 @@ theorem exists_mem_iSup_dependentRegionCylinder_norm_sub_le
       ‖Ω - v‖ ≤ regularizedPatchObjective regions a b Ω x *
         (2 * b) ^ ((∑ j, a j) / 2) := by
   classical
+  let pl (j : Fin m) := ManyBody.place (X := Out) (regions j)
   let H (j : Fin m) := Matrix.shiftedPowerHead (x j) b (a j / 2)
-  let T (j : Fin m) := Matrix.shiftedPowerTail (x j) b (a j / 2)
-  let P (j : Fin m) :=
-    (List.ofFn fun i : Fin j.val ↦
-      ManyBody.subregionPlace
-        (hregions (Fin.le_iff_val_le_val.mpr (Nat.le_of_lt i.isLt)))
-        (T ⟨i.val, Nat.lt_trans i.isLt j.isLt⟩)).prod
-  let S (j : Fin m) := ((P j * H j).mulVecLin).range
-  have hS (j : Fin m) : (Module.finrank ℂ (S j) : ℝ) ≤ 1 / b := by
-    change (Module.finrank ℂ (P j * H j).mulVecLin.range : ℝ) ≤ 1 / b
-    rw [Matrix.finrank_range_mulVecLin]
-    exact (show ((P j * H j).rank : ℝ) ≤ (H j).rank from
-      Nat.cast_le.mpr (Matrix.rank_mul_le_right (P j) (H j))).trans
-        ((hx j).1.rank_shiftedPowerHead_le (hx j).2 hb (a j / 2))
-  let lift (j : Fin m) :
-      Matrix ((w : regions j) → Out w.val) ((w : regions j) → Out w.val) ℂ →*
-        Matrix ((v : V) → Out v)
-          ((v : V) → Out v) ℂ :=
-    { toFun := ManyBody.place (X := Out) (regions j)
-      map_one' := ManyBody.place_one (X := Out)
-      map_mul' := fun K L ↦ ManyBody.place_mul (X := Out) K L }
-  have hP (j : Fin m) : lift j (P j) =
-      (List.ofFn fun i : Fin j.val ↦
-        ManyBody.place (regions ⟨i.val, Nat.lt_trans i.isLt j.isLt⟩)
-          (T ⟨i.val, Nat.lt_trans i.isLt j.isLt⟩)).prod := by
-    simp only [P, map_list_prod, List.map_ofFn, Function.comp_def, lift,
-      MonoidHom.coe_mk, OneHom.coe_mk, ManyBody.place_subregionPlace]
-  have hrange (j : Fin m) : (lift j (P j * H j)).mulVecLin.range =
-      dependentRegionCylinder (Out := Out) (regions j) (S j) :=
-    range_place (Out := Out) (regions j) (P j * H j)
-  have hcancel (j : Fin m) :
-      ManyBody.place (X := Out) (regions j)
-          ((x j + b • 1) ^ (a j / 2)) *
-        regularizedPatchFilter regions a b x j = 1 := by
-    rw [regularizedPatchFilter, ← ManyBody.place_mul, neg_div,
-      (hx j).1.add_smul_one_rpow_mul_neg hb (a j / 2),
-      ManyBody.place_one (X := Out)]
-  let F (j : Fin m) := ManyBody.place (X := Out) (regions j)
-    ((x j + b • 1) ^ (a j / 2))
-  have hcancelList (l : List (Fin m)) : (l.map F).prod *
+  let T (j : Fin m) := pl j (Matrix.shiftedPowerTail (x j) b (a j / 2))
+  let F (j : Fin m) := pl j ((x j + b • 1) ^ (a j / 2))
+  have hsplit (j : Fin m) : pl j (H j) + T j = F j := by
+    rw [eq_comm, ← sub_eq_iff_eq_add, ← ManyBody.place_sub,
+      ← Matrix.shiftedPowerHead_add_shiftedPowerTail, add_sub_cancel_right]
+  -- the tails before `j` act inside the region `j`
+  have hP (j : Fin m) : ∃ P, ((List.ofFn T).take j.val).prod = pl j P := by
+    refine ManyBody.exists_eq_place_of_mem_supportedOperators (list_prod_mem fun M hM ↦ ?_)
+    obtain ⟨i, hi, rfl⟩ := List.mem_take_iff_getElem.mp hM
+    rw [List.getElem_ofFn]
+    exact (ManyBody.place_mem_supportedOperators _).mono (hregions (by
+      rw [Fin.le_iff_val_le_val]; exact (lt_of_lt_of_le hi (min_le_left _ _)).le))
+  choose P hP using hP
+  let G (j : Fin m) := ((List.ofFn F).drop (j.val + 1)).prod
+  have hsum : (List.ofFn F).prod = (∑ j, pl j (P j * H j) * G j) + (List.ofFn T).prod := by
+    have h := prod_ofFn_add_eq_sum_first_head_add_prod (fun j ↦ pl j (H j)) T
+    simpa only [hsplit, hP, pl, ← ManyBody.place_mul] using h
+  -- the positive powers undo the filters
+  have hcancel (l : List (Fin m)) : (l.map F).prod *
       ((l.map (regularizedPatchFilter regions a b x)).reverse).prod = 1 := by
     induction l with
     | nil => simp
     | cons j l ih =>
-      simp only [List.map_cons, List.reverse_cons, List.prod_cons, List.prod_append,
-        List.prod_nil, mul_one]
-      calc
-        _ = F j * ((l.map F).prod *
-            ((l.map (regularizedPatchFilter regions a b x)).reverse).prod) *
-            regularizedPatchFilter regions a b x j := by simp only [mul_assoc]
-        _ = 1 := by rw [ih, mul_one, hcancel]
-  have hundo : (List.ofFn F).prod * regularizedPatchOperator regions a b x = 1 := by
-    simpa only [List.ofFn_eq_map, regularizedPatchOperator] using
-      hcancelList (List.finRange m)
-  have hsplit (j : Fin m) : lift j (H j) + lift j (T j) = F j := by
-    change ManyBody.place (X := Out) (regions j) (H j) +
-      ManyBody.place (X := Out) (regions j) (T j) =
-      ManyBody.place (X := Out) (regions j) _
-    rw [← Matrix.shiftedPowerHead_add_shiftedPowerTail, ← eq_sub_iff_add_eq,
-      ← ManyBody.place_sub, add_sub_cancel_right]
-  have hexpand := prod_ofFn_add_eq_sum_first_head_add_prod
-    (fun j ↦ lift j (H j)) (fun j ↦ lift j (T j))
-  simp only [hsplit] at hexpand
-  have hPtake (j : Fin m) :
-      ((List.ofFn fun i ↦ lift i (T i)).take j.val).prod = lift j (P j) := by
-    rw [hP]
-    congr 1
-    apply List.ext_getElem
-    · simp
-    · intro i hi hi'
-      simp only [List.getElem_take, List.getElem_ofFn]
-      rfl
-  let G (j : Fin m) := lift j (P j * H j) *
-    ((List.ofFn F).drop (j.val + 1)).prod
-  have hsum : (List.ofFn F).prod = (∑ j, G j) +
-      (List.ofFn fun j ↦ lift j (T j)).prod := by
-    simpa only [G, hPtake, map_mul] using hexpand
-  let ξ := regularizedPatchOutput regions a b Ω x
-  let v : EuclideanSpace ℂ ((v : V) → Out v) :=
-    WithLp.toLp 2 ((∑ j, G j) *ᵥ ξ)
-  have hv : (v : (((v : V) → Out v) → ℂ)) ∈
-      (⨆ j, dependentRegionCylinder (Out := Out) (regions j) (S j)) := by
-    change ((∑ j, G j) *ᵥ ξ) ∈ _
+      have hj : F j * regularizedPatchFilter regions a b x j = 1 := by
+        rw [regularizedPatchFilter, ← ManyBody.place_mul, neg_div,
+          (hx j).1.add_smul_one_rpow_mul_neg hb (a j / 2), ManyBody.place_one (X := Out)]
+      rw [List.map_cons, List.map_cons, List.reverse_cons, List.prod_cons, List.prod_append,
+        List.prod_singleton, mul_assoc, ← mul_assoc _ _ (regularizedPatchFilter _ _ _ _ _), ih,
+        one_mul, hj]
+  set ξ := regularizedPatchOutput regions a b Ω x
+  have hrecover : Ω = WithLp.toLp 2 ((List.ofFn F).prod *ᵥ ξ) := by
+    change Ω = WithLp.toLp 2 (_ *ᵥ (regularizedPatchOperator regions a b x *ᵥ Ω))
+    rw [Matrix.mulVec_mulVec, regularizedPatchOperator, List.ofFn_eq_map, List.ofFn_eq_map,
+      hcancel, Matrix.one_mulVec]
+  refine ⟨fun j ↦ (P j * H j).mulVecLin.range,
+    WithLp.toLp 2 ((∑ j, pl j (P j * H j) * G j) *ᵥ ξ), fun j ↦ ?_, ?_, ?_⟩
+  · rw [Matrix.finrank_range_mulVecLin]
+    exact (Nat.cast_le.mpr (Matrix.rank_mul_le_right (P j) (H j))).trans
+      ((hx j).1.rank_shiftedPowerHead_le (hx j).2 hb (a j / 2))
+  · change (∑ j, pl j (P j * H j) * G j) *ᵥ ξ.ofLp ∈ _
     rw [Matrix.sum_mulVec]
-    apply Submodule.sum_mem
-    intro j _
-    apply Submodule.mem_iSup_of_mem j
-    rw [← hrange]
-    refine ⟨((List.ofFn F).drop (j.val + 1)).prod *ᵥ ξ, ?_⟩
-    exact Matrix.mulVec_mulVec _ _ _
-  have hrecover : (Ω : _ → ℂ) = (List.ofFn F).prod *ᵥ ξ := by
-    change (Ω : _ → ℂ) = (List.ofFn F).prod *ᵥ
-      (regularizedPatchOperator regions a b x *ᵥ Ω)
-    rw [Matrix.mulVec_mulVec, hundo, Matrix.one_mulVec]
-  have herr : Ω - v = WithLp.toLp 2
-      ((List.ofFn fun j ↦ lift j (T j)).prod *ᵥ ξ) := by
-    rw [hsum, Matrix.add_mulVec, add_comm] at hrecover
-    ext η
-    exact congrFun (sub_eq_iff_eq_add.mpr hrecover) η
-  have hT (j : Fin m)
-      (ζ : EuclideanSpace ℂ ((v : V) → Out v)) :
-      ‖WithLp.toLp 2 (lift j (T j) *ᵥ ζ)‖ ≤ (2 * b) ^ (a j / 2) * ‖ζ‖ :=
-    (norm_place_mulVec_le (regions j) (T j) ζ).trans
-      (mul_le_mul_of_nonneg_right
-        ((hx j).1.l2_opNorm_shiftedPowerTail_le hb (div_nonneg (ha j) (by positivity)))
-        (norm_nonneg ζ))
-  have htail (l : List (Fin m))
-      (ζ : EuclideanSpace ℂ ((v : V) → Out v)) :
-      ‖WithLp.toLp 2 ((l.map fun j ↦ lift j (T j)).prod *ᵥ ζ)‖ ≤
-        (l.map fun j ↦ (2 * b) ^ (a j / 2)).prod * ‖ζ‖ := by
-    induction l generalizing ζ with
-    | nil => simp
-    | cons j l ih =>
-      calc
-        _ ≤ (2 * b) ^ (a j / 2) *
-            ‖WithLp.toLp 2 ((l.map fun i ↦ lift i (T i)).prod *ᵥ ζ)‖ := by
-          simpa only [List.map_cons, List.prod_cons, ← Matrix.mulVec_mulVec,
-            WithLp.ofLp_toLp] using
-            hT j (WithLp.toLp 2 ((l.map fun i ↦ lift i (T i)).prod *ᵥ ζ))
-        _ ≤ (2 * b) ^ (a j / 2) *
-            ((l.map fun i ↦ (2 * b) ^ (a i / 2)).prod * ‖ζ‖) :=
-          mul_le_mul_of_nonneg_left (ih ζ) (Real.rpow_nonneg (by positivity) _)
-        _ = _ := by simp only [List.map_cons, List.prod_cons, mul_assoc]
-  refine ⟨S, v, hS, hv, ?_⟩
-  rw [herr]
-  have ht := htail (List.finRange m) ξ
-  simp only [← List.ofFn_eq_map, List.prod_ofFn] at ht
-  rw [← Real.rpow_sum_of_pos (show 0 < 2 * b by positivity), ← Finset.sum_div] at ht
-  simpa only [regularizedPatchObjective, ξ, mul_comm] using ht
+    refine Submodule.sum_mem _ fun j _ ↦ Submodule.mem_iSup_of_mem j ?_
+    rw [← range_place (Out := Out) (regions j) (P j * H j)]
+    exact ⟨G j *ᵥ ξ, Matrix.mulVec_mulVec _ _ _⟩
+  · have hne : Nonempty ((v : V) → Out v) := by
+      by_contra h
+      rw [not_nonempty_iff] at h
+      simp [Subsingleton.elim Ω 0] at hΩ
+    have hT : ‖(List.ofFn T).prod‖ ≤ (2 * b) ^ ((∑ j, a j) / 2) := by
+      refine (List.norm_prod_le _).trans ?_
+      rw [List.map_ofFn, List.prod_ofFn, Finset.sum_div,
+        Real.rpow_sum_of_pos (show 0 < 2 * b by positivity)]
+      exact Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun j _ ↦
+        (ManyBody.norm_place_le _).trans
+          ((hx j).1.l2_opNorm_shiftedPowerTail_le hb (div_nonneg (ha j) (by positivity)))
+    have herr : Ω - WithLp.toLp 2 ((∑ j, pl j (P j * H j) * G j) *ᵥ ξ) =
+        WithLp.toLp 2 ((List.ofFn T).prod *ᵥ ξ) := by
+      conv_lhs => rw [hrecover, hsum, Matrix.add_mulVec, WithLp.toLp_add, add_sub_cancel_left]
+    rw [herr, mul_comm]
+    exact (Matrix.l2_opNorm_mulVec _ ξ).trans (mul_le_mul_of_nonneg_right hT (norm_nonneg _))
 
 end ManyBody
 

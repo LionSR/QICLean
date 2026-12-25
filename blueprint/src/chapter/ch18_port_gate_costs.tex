@@ -207,7 +207,8 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
         \item on the port chain, $(1-2\varepsilon)B \le d^{2T}$, and for exact preparation
               ($\varepsilon=0$), $B \le d^{2T}$.
     \end{enumerate}
-    In particular, any fixed-physical-qudit realization of the depth-$1$ $B$-bounded protocol of
+    In particular, for $2\le d\le B$, any fixed-physical-qudit realization of the
+    depth-$1$ $B$-bounded protocol of
     Lemma~\ref{lem:port_bell_depth_one} requires intersite depth $T \ge \frac{1}{4}\log_d B$ on
     the port ring and $T \ge \frac{1}{2}\log_d B$ on the port chain, proving that the
     $2\lceil\log_d B\rceil$ overhead of Theorem~\ref{thm:protocols_port_code} is tight up to a
@@ -934,10 +935,11 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     \leanok
     \uses{def:port_bounded_asymptotic, thm:protocols_port_code, thm:protocols_port_output}
     Let $d\ge2$, and let $(\rho_N),(\sigma_N)$ be families of states on $N$ physical $d$-level
-    qudits connected by a uniform-$B$ bounded asymptotic conversion on the ring. Set
-    $k=\lceil\log_d B\rceil \ge 1$ (independent of $N$), and let $D_N = \{(i,w)\colon w\ne 0\}$
-    be the set of non-port wires on $\Fin{N}\times\Fin{2k+1}$. Then there exist $p\in\N$, $C\ge0$,
-    and $\varepsilon_N\to 0$ such that for all sufficiently large $N$, there is a map $\Phi'_N$
+    qudits connected by a uniformly bounded asymptotic conversion on the ring. Then there is a
+    bound $B$, independent of $N$, with $k=\lceil\log_d B\rceil \ge 1$, such that the following
+    holds with $D_N = \{(i,w)\colon w\ne 0\}$, the set of non-port wires on
+    $\Fin{N}\times\Fin{2k+1}$. There exist $p\in\N$, $C\ge0$, and $\varepsilon_N\to 0$
+    such that for all sufficiently large $N$, there is a map $\Phi'_N$
     with a unitary dilation on the port ring of depth at most $2k T_N$ (where
     $T_N\le C(1+\log(N+1))^p$), environments restricted to $D_N$, and port wire dimension at most
     $d$ throughout, satisfying
@@ -1151,12 +1153,12 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     $N$, some $K$-block $B$-bounded adaptive protocol $\Phi_N$ of quantum depth
     $T_N\le C(1+\log(N+1))^p$ satisfies $\lVert\Phi_N(\rho_N)-\sigma_N\rVert_1\le\varepsilon_N$.
     The same definition applies to protocols over any control family. Such conversions are
-    reflexive on families whose local dimensions eventually lie in $[1,B]$, and compose with
-    bounds $(\max(B_1,B_2), K_1+K_2)$.
+    reflexive on families whose local dimensions eventually lie in $[1,B]$ for some $B$, and are
+    closed under composition, again with uniform bounds.
 
-    Moreover, for $d\ge 2$ and state families on $N$ physical $d$-level qudits, every uniform
-    $(B,K)$-bounded adaptive asymptotic conversion compiles---with $k=\lceil\log_d B\rceil\ge 1$
-    and $K$ both independent of $N$---to $K$-block fixed-physical-qudit adaptive protocols
+    Moreover, for $d\ge 2$ and state families on $N$ physical $d$-level qudits, every uniformly
+    bounded adaptive asymptotic conversion compiles---for some $B$ and $K$ independent of $N$, with
+    $k=\lceil\log_d B\rceil\ge 1$---to $K$-block fixed-physical-qudit adaptive protocols
     $\Phi'_N$ on the port ring with environments only on non-port wires, quantum depth at most
     $2kT_N$ (still polylogarithmic in $N$), and
     \begin{equation}
