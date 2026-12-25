@@ -413,15 +413,6 @@ theorem exists_norm_spectralFlowGenerator_sub_graphNeighborhood_le_of_subset {δ
             Real.exp (-(c * √((Rq + k : ℕ) : ℝ)))) := by positivity
         linarith
 
-omit [Fintype V] in
-/-- The on-site charges, as local charges, have norms at most `|m|` when `‖q_v‖ ≤ m`. -/
-theorem norm_onSiteCharge_le {n : Type*} [Fintype n] [DecidableEq n] {q : V → Matrix n n ℂ}
-    {m : ℝ} (hm : ∀ v, ‖q v‖ ≤ m) (Z : Finset V) : ‖onSiteCharge q Z‖ ≤ |m| := by
-  rcases onSiteCharge_cases q Z with ⟨v, -, h⟩ | h <;> rw [h]
-  · exact (hm v).trans (le_abs_self m)
-  · rw [norm_zero]
-    exact abs_nonneg m
-
 /-- **Local charge fluctuations, for charges of finite range.** For a gap parameter `δ`, the
 constants of a uniformly local interaction, a range `R_q` and a bound `m` on the norms of the
 charges `q_Z` there are `C, c > 0` with the following property. Let `H` be the Hamiltonian of such
