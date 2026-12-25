@@ -444,7 +444,7 @@ integral over $0\leq s_2\leq s_1\leq t$ of the product with two insertions
     \tndeclare{\rho}{matrix, green}
     \tndeclare{\kappa}{matrix, yellow}
     \tndeclare{U}{gate, yellow}
-    \tndeclare{C^T,B^T,B}{gate, orange}
+    \tndeclare{C,B}{gate, orange}
     \tndeclare{\tau_\phi}{gate, gray, wide=2}
 \end{tntensors}
 %% ---------------------------------------------------------
@@ -1003,7 +1003,7 @@ which shows that such generators have the standard Lindblad form.
     Forward: diagonalize $C=B^\dagger B$ and set
     $L_j=\sum_k B_{jk}F_k$, so that the completely positive parts agree,
     \begin{tnmath}
-        \[ \sum_{k,l}C_{lk}F_k\rho F_l^\dagger = \tn{ F & \rho) \\ C^T & \\ \bar F & } = \tn{ F & \rho) \\ B^T & \\ \bar B : gate & \\ \bar F & }
+        \[ \sum_{k,l}C_{lk}F_k\rho F_l^\dagger = \tn{ F & \rho) \\ C & \\ \bar F & } = \tn{ F & \rho) \\ B & \\ B^\dagger & \\ \bar F & }
         = \tn{ L & \rho) \\ \bar L & }\,. \]
     \end{tnmath}
     Reverse: keep the same Hamiltonian and family $F_k=L_k$, and take

@@ -773,7 +773,7 @@ completely positive map.
     The matrix $W$ stands on the line of the Kraus index, and $W^\dagger W=\Id$
     removes it:
     \begin{tnmath}
-        \[ \sum_jK_jXK_j^\dagger = \tn{ K & X) \\ \bar K & } = \tn{ \widetilde K & X) \\ W & \\ \bar W & \\ \bar{\widetilde K} & } = \tn{ \widetilde K & X) \\ \bar{\widetilde K} & } . \]
+        \[ \sum_jK_jXK_j^\dagger = \tn{ K & X) \\ \bar K & } = \tn{ \widetilde K & X) \\ W & \\ W^\dagger & \\ \bar{\widetilde K} & } = \tn{ \widetilde K & X) \\ \bar{\widetilde K} & } . \]
     \end{tnmath}
 \end{proof}
 
@@ -865,7 +865,7 @@ completely positive map.
               $B_\alpha = \sum_j V_{\alpha j} A_j$ for every $\alpha$.
     \end{enumerate}
     \begin{tnmath}
-        \[ (1)\quad \tn{ B & X) \\ \bar B & } = \tn{ A & X) \\ \bar A & } \text{ for all } X \qquad\qquad (2)\quad \tn{ B } = \tn{ A \\ V } , \quad \tn{ V \\ \bar V } = \tn{ | } \]
+        \[ (1)\quad \tn{ B & X) \\ \bar B & } = \tn{ A & X) \\ \bar A & } \text{ for all } X \qquad\qquad (2)\quad \tn{ B } = \tn{ A \\ V } , \quad \tn{ V^\dagger \\ V } = \tn{ | } \]
     \end{tnmath}
 \end{theorem}
 
@@ -875,7 +875,7 @@ completely positive map.
     Theorem~\ref{thm:kraus_rectangular_freedom'}.
     Conversely, by (2),
     \begin{tnmath}
-        \[ \tn{ B & X) \\ \bar B & } = \tn{ A & X) \\ V & \\ \bar V & \\ \bar A & } = \tn{ A & X) \\ \bar A & } . \]
+        \[ \tn{ B & X) \\ \bar B & } = \tn{ A & X) \\ V & \\ V^\dagger & \\ \bar A & } = \tn{ A & X) \\ \bar A & } . \]
     \end{tnmath}
 \end{proof}
 

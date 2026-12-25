@@ -19,7 +19,7 @@ $\bar K$, and a matrix on a bent line belongs to both rows:
     \tndeclare{K}{mps, gray}
     \tndeclare{X,Y}{matrix, yellow}
     \tndeclare{\rho}{gate, green, wide=2}
-    \tndeclare{M}{gate, orange}
+    \tndeclare{M,C}{gate, orange}
 \end{tntensors}
 \begin{tnmath}
     \begin{gather*}
@@ -32,6 +32,12 @@ rows above and the columns below, so that a product is read from above:
 \begin{tnmath}
     \[ \rho_{AB} = \tn{ \rho : up={A,B}, down={A,B} } \qquad (M\otimes\Id)\rho = \tn{ M & | \\ \rho & }
         \qquad \tr_A\rho = \tn[trace=y_1]{ \rho & } \qquad \tr_B\rho = \tn[trace=y_2]{ \rho & } . \]
+\end{tnmath}
+Between a family and its conjugate a matrix takes the index of $K$, its column, to the index
+of $\bar K$, its row, and a product is read from $K$ to $\bar K$:
+\begin{tnmath}
+    \[ \sum_{k,l}C_{lk}\,K_kXK_l^\dagger = \tn{ K & X) \\ C & \\ \bar K & } \qquad\quad
+        \sum_{k,l}(C^\dagger C)_{lk}\,K_kXK_l^\dagger = \tn{ K & X) \\ C & \\ C^\dagger & \\ \bar K & } . \]
 \end{tnmath}
 
 \input{chapter/ch02_channels_positive_map_and_channel_foundations}
