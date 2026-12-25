@@ -65,12 +65,13 @@ additivity of the index), remain stated for spin systems. For lattice fermions t
 Lieb--Robinson bound for even interactions, which the source takes from the literature (Section
 \texttt{sec:setup}, subsection Locality), and the ground-state theory for even interactions.
 
-For spin systems, the index theorem \texttt{thm:Index}, Corollary \texttt{cor: top order} and the
-additivity of the index hold for the charges of finite range of Section \texttt{sec:charge}. The
-Lieb--Schultz--Mattis theorem is stated for on-site charges, for which
-(\ref{eq:bbdf_translation}) holds; for charges of finite range it needs the exact identity
-(\ref{eq:bbdf_translation_range}) and the layer charges $Q'_{[k]}$. The terms of the Hamiltonian are
-assumed to conserve the total charge one by one.
+For spin systems, the index theorem \texttt{thm:Index}, Corollary \texttt{cor: top order}, the
+additivity of the index and the fractional Lieb--Schultz--Mattis theorem (Corollary
+\texttt{cor:LSM} and eq.~\texttt{eq: lsm physical}) hold for the charges of finite range of Section
+\texttt{sec:charge}, with the on-site statements as the case $R_q=0$. The consequences for
+half-odd-integer spins and for a unique ground state (arXiv:1810.07351, Section \texttt{sec: example
+two}) are stated for on-site charges, as in that source. The terms of the Hamiltonian are assumed to
+conserve the total charge one by one.
 
 The commutator recursion of the Lieb--Robinson bound uses only the locality
 (\ref{eq:bbdf_locality}) and norms. The step that localizes an operator onto a region $D$ uses the
@@ -172,7 +173,7 @@ additivity of the index
 \leanid{ManyBody.exists_hasRapidDecay_isTorusTransport_mul_of_hasChargeRange} hold for these
 charges, with the on-site statements as the case $R_q=0$.
 
-The Lieb--Schultz--Mattis theorem is stated for on-site charges. Its proof uses the identity
+The Lieb--Schultz--Mattis theorem of the source uses the identity
 \begin{align}
     \mathbb T^\ast Q\,\mathbb T-Q & =-Q_{[0]}+Q_{[\lceil L_1/2\rceil]}
     \label{eq:bbdf_translation}
@@ -191,7 +192,20 @@ the $q_Z$ with $Z\subseteq\Gamma+1$ meeting the layer $\lceil L_1/2\rceil$. If $
 nonempty $Z$ with $q_Z\ne0$ meets the layer $k$ and lies in $\Gamma+k$ for exactly one $k$, so
 $\sum_kQ'_{[k]}=Q_\Lambda-q_\emptyset$, and translation invariance gives
 $\langle Q'_{[0]}\rangle_P=\langle Q_\Lambda-q_\emptyset\rangle_P/L_1$ in place of the charge per
-layer. This is the route to a statement for charges of finite range; it is not formalized.
+layer. In \doclink{QICLean/ManyBody/ChargeTransport/TorusLayer} the layer $Q'_{[k]}$ is
+\leanid{ManyBody.layerCharge}; (\ref{eq:bbdf_translation_range}) is
+\leanid{ManyBody.conj_totalCharge_halfTorus_sub}, and the sum over the layers is
+\leanid{ManyBody.sum_layerCharge}, for $L\ge4R_q+2$. The fractional Lieb--Schultz--Mattis theorem
+\leanid{ManyBody.exists_hasRapidDecay_trace_layerCharge} and its consequences
+\leanid{ManyBody.exists_forall_trace_layerCharge_eq_mul},
+\leanid{ManyBody.exists_forall_den_dvd_of_filling_of_hasChargeRange},
+\leanid{ManyBody.exists_forall_den_dvd_of_density_of_hasChargeRange} and
+\leanid{ManyBody.exists_int_mul_density_eq_of_hasChargeRange} are stated for $\langle
+Q'_{[0]}\rangle_P$ and $\langle Q_\Lambda-q_\emptyset\rangle_P$. For on-site charges
+$Q'_{[k]}=Q_{[k]}$ when $L\ge2$ and $q_\emptyset=0$, and the on-site statements are the case
+$R_q=0$. The condition $L\ge8(R_q+1)$ of the index theorem and $L\ge4R_q+2$ of the sum over the
+layers are absorbed in the function of rapid decay and in $L_0$; they do not appear in the
+statements.
 
 \section{Applications of the rational index}
 The applications in arXiv:2001.06458 are proved for tori $\mathbb Z_L^d$ with equal side lengths.
@@ -208,8 +222,8 @@ for the factors and $L/8$ for the product.
 \paragraph{The fractional Lieb--Schultz--Mattis theorem.}
 Corollary \texttt{cor:LSM} concerns a product $\mathbb T\,\square\,\Lambda'$ of a circle with an
 arbitrary graph, and its consequence (\texttt{eq: lsm physical}) concerns $L_1\times L_2$ tori. The
-theorems \leanid{ManyBody.exists_hasRapidDecay_trace_sliceCharge} and
-\leanid{ManyBody.exists_int_mul_density_eq} in
+theorems \leanid{ManyBody.exists_hasRapidDecay_trace_layerCharge} and
+\leanid{ManyBody.exists_int_mul_density_eq_of_hasChargeRange} in
 \doclink{QICLean/ManyBody/ChargeTransport/LiebSchultzMattis} treat $\Lambda'=\mathbb Z_L^{d-1}$ and
 $L_1=L_2$. The index theorem \leanid{ManyBody.exists_hasRapidDecay_trace_transportedCharge} holds for
 all graphs, so the restriction is removed by proving the statements on strips and slices for the

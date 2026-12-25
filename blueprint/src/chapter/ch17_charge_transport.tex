@@ -1373,18 +1373,55 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
 \section{The fractional Lieb--Schultz--Mattis theorem}
 \label{sec:charge_transport_fractional_lsm}
 
-The notation is that of Section~\ref{sec:charge_transport_lsm}. In all statements the terms of a
-uniformly local interaction on $\Z_L^d$ commute with the total charge $Q$, its Hamiltonian commutes
-with the translation $W_j$, the on-site charges satisfy $W_jq_vW_j^\dagger=q_{v+e_j}$, and $P$ is a
-low-energy patch of rank $p\ge1$ and width $w$ below a gap $\gamma>0$ with $\gamma>2w$. The constants
-are $d$, $\gamma$, $w$, $p$, the constants of the interaction and the bound $m$ on the on-site
-charges. No assumption is made on the local distinguishability of the states in the range of $P$.
+The notation is that of Section~\ref{sec:charge_transport_lsm}. In all statements the charges
+$q_Z$ have range $R_q$ in the sense of Definition~\ref{def:charge_range} and norm at most $m$, the
+terms of a uniformly local interaction on $\Z_L^d$ commute with the total charge $Q$, its
+Hamiltonian commutes with the translation $W_j$, the charges satisfy $W_jq_ZW_j^\dagger=q_{Z+e_j}$,
+and $P$ is a low-energy patch of rank $p\ge1$ and width $w$ below a gap $\gamma>0$ with
+$\gamma>2w$. The constants are $d$, $\gamma$, $w$, $p$, the constants of the interaction, $R_q$ and
+$m$. No assumption is made on the local distinguishability of the states in the range of $P$. For
+on-site charges, the case $R_q=0$, the layer $Q_{[a]}$ of Lemma~\ref{lem:torus_layer} is the charge
+of the slice $[a]$ and $Q-q_\emptyset=Q$.
+
+\begin{lemma}[Layers of a charge of finite range]
+    \label{lem:torus_layer}
+    \lean{ManyBody.halfTorusFrom, ManyBody.layerCharge, ManyBody.conj_totalCharge_halfTorus_sub,
+        ManyBody.totalCharge_halfTorus_sub_layerCharge, ManyBody.conj_layerCharge,
+        ManyBody.sum_layerCharge, ManyBody.totalCharge_univ_sub, ManyBody.layerCharge_onSiteCharge}
+    \leanok
+    \uses{def:charge_range, lem:torus_translation}
+    Let $\Gamma_a=\{x:0\le x_j-a<\lfloor L/2\rfloor\}$ be the half torus that starts at the slice
+    $[a]$, and let the layer at $[a]$ be
+    \[
+        Q_{[a]}=\sum_{Z\subseteq\Gamma_a,\ Z\cap[a]\ne\emptyset}q_Z .
+    \]
+    Then $Q_{\Gamma_0}-Q_{[0]}$ is the sum of the terms in $\Gamma_0$ that avoid $[0]$, and
+    \[
+        W_jQ_{\Gamma_0}W_j^\dagger-Q_{\Gamma_0}
+            =-Q_{[0]}+\sum_{Z\subseteq\Gamma_1,\ Z\not\subseteq\Gamma_0}q_Z ,
+    \]
+    where every region in the last sum meets the slice $[\lfloor L/2\rfloor]$. Moreover
+    $W_jQ_{[a]}W_j^\dagger=Q_{[a+1]}$, and for $L\ge4R_q+2$
+    \[
+        \sum_{a\in\Z_L}Q_{[a]}=Q-q_\emptyset .
+    \]
+    For on-site charges $Q_{[a]}$ is the charge of $\Gamma_a\cap[a]$, which is $[a]$ for $L\ge2$.
+\end{lemma}
+\begin{proof}\leanok
+    The translation maps $\Gamma_a$ onto $\Gamma_{a+1}$ and $[a]$ onto $[a+1]$, and a site of
+    $\Gamma_0$ lies outside $\Gamma_1$ exactly when it lies in $[0]$. A nonempty region $Z$ of
+    diameter at most $R_q$ has its $j$-th coordinates in an arc of length at most $2R_q$ about any of
+    its sites. If $a$ is the first of them along the arc, then $Z\subseteq\Gamma_a$ and
+    $Z\cap[a]\ne\emptyset$ when $2R_q<\lfloor L/2\rfloor$; two such slices $a\ne b$ would give
+    $(a-b)\bmod L<L/2$ and $(b-a)\bmod L<L/2$, which is impossible.
+\end{proof}
 
 \begin{theorem}[Fractional Lieb--Schultz--Mattis theorem]
     \label{thm:fractional_lsm}
-    \lean{ManyBody.exists_hasRapidDecay_trace_sliceCharge}
+    \lean{ManyBody.exists_hasRapidDecay_trace_layerCharge,
+        ManyBody.exists_hasRapidDecay_trace_sliceCharge}
     \leanok
-    \uses{def:onsite_charge, lem:torus_translation, def:low_energy_patch,
+    \uses{def:charge_range, lem:torus_layer, def:low_energy_patch,
         def:gap_stability_uniformly_local, def:gap_stability_rapid_decay}
     There is a function $g$ of rapid decay, depending only on the constants, such that $\Tr(PQ_{[0]})$
     is within $g(L)$ of an integer for every $L\ge1$. This is the fractional Lieb--Schultz--Mattis
@@ -1392,42 +1429,48 @@ charges. No assumption is made on the local distinguishability of the states in 
     side lengths.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:rational_index_torus, lem:torus_translation}
-    Apply Theorem~\ref{thm:rational_index_torus} to $U=W_j^\dagger$ with $T_-=-Q_{[0]}$ and
-    $T_+=Q_{[\lfloor L/2\rfloor]}$. The operator $Q_\Gamma-Q_{[0]}$ is a sum of on-site charges, so
-    that its eigenvalues are integers. Since $W_j$ commutes with the Hamiltonian, it commutes with the
-    spectral projection $P$.
+    \uses{thm:rational_index_torus, lem:torus_layer}
+    For $L<8(R_q+1)$ the number $\Tr(PQ_{[0]})$ is real, so it is within $1$ of an integer. Otherwise
+    apply Theorem~\ref{thm:rational_index_torus} to $U=W_j^\dagger$ with $T_-=-Q_{[0]}$ and $T_+$ the
+    sum of the terms in $\Gamma_1$ that leave $\Gamma_0$, by Lemma~\ref{lem:torus_layer}. The
+    operator $Q_\Gamma-Q_{[0]}$ is a sum of charges, so that its eigenvalues are integers, and
+    $\|Q_{[0]}\|$ is at most $|m|(1+2^K)|\Z_L^d|$ with $K=(2R_q+1)^d$. Since $W_j$ commutes with
+    the Hamiltonian, it commutes with the spectral projection $P$.
 \end{proof}
 
 \begin{theorem}[Exact filling of a low-energy patch]
     \label{thm:fractional_lsm_exact}
-    \lean{ManyBody.exists_forall_trace_charge_eq_mul}
+    \lean{ManyBody.exists_forall_trace_layerCharge_eq_mul, ManyBody.exists_forall_trace_charge_eq_mul}
     \leanok
-    \uses{def:onsite_charge, lem:torus_translation, def:low_energy_patch,
+    \uses{def:charge_range, lem:torus_layer, def:low_energy_patch,
         def:gap_stability_uniformly_local}
     There is $L_0$, depending only on the constants, such that for $L\ge L_0$ there is an integer $k$
-    with $\Tr(PQ)=Lk$ and $\Tr(PQ_{[a]})=k$ for every slice.
+    with $\Tr(P(Q-q_\emptyset))=Lk$ and $\Tr(PQ_{[a]})=k$ for every layer.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:fractional_lsm}
-    The total charge commutes with $P$ and has integer eigenvalues, so $\Tr(PQ)$ is an integer $N$. By
-    translation invariance $\Tr(PQ_{[a]})=N/L$ for every $a$. The distance from $N/L$ to the integer in
+    \uses{thm:fractional_lsm, lem:torus_layer}
+    The operator $Q-q_\emptyset$ commutes with $P$, since $q_\emptyset$ is a multiple of the identity,
+    and has integer eigenvalues, so $\Tr(P(Q-q_\emptyset))$ is an integer $N$. By
+    Lemma~\ref{lem:torus_layer} and translation invariance $\Tr(PQ_{[a]})=N/L$ for every $a$ and
+    $L\ge4R_q+2$. The distance from $N/L$ to the integer in
     Theorem~\ref{thm:fractional_lsm} is a multiple of $1/L$, and it is smaller than $1/L$ for large
     $L$.
 \end{proof}
 
 \begin{theorem}[Degeneracy at fractional filling]
     \label{thm:fractional_filling_degeneracy}
-    \lean{ManyBody.exists_forall_den_dvd_of_filling, ManyBody.exists_forall_den_dvd_of_density}
+    \lean{ManyBody.exists_forall_den_dvd_of_filling_of_hasChargeRange,
+        ManyBody.exists_forall_den_dvd_of_density_of_hasChargeRange,
+        ManyBody.exists_forall_den_dvd_of_filling, ManyBody.exists_forall_den_dvd_of_density}
     \leanok
-    \uses{def:onsite_charge, lem:torus_translation, def:low_energy_patch,
+    \uses{def:charge_range, lem:torus_layer, def:low_energy_patch,
         def:gap_stability_uniformly_local}
     There is $L_0$, depending only on the constants, such that the following holds for $L\ge L_0$.
     \begin{enumerate}
-        \item If the average charge of a slice is a rational number $\nu$, that is
-            $\Tr(PQ)=p\,L\nu$, then the denominator of $\nu$ divides $p$.
+        \item If the average charge of a layer is a rational number $\nu$, that is
+            $\Tr(P(Q-q_\emptyset))=p\,L\nu$, then the denominator of $\nu$ divides $p$.
         \item If the average charge density is a rational number $\rho$, that is
-            $\Tr(PQ)=p\,L^d\rho$, and the denominator of $\rho$ is coprime to $L^{d-1}$, then it
+            $\Tr(P(Q-q_\emptyset))=p\,L^d\rho$, and the denominator of $\rho$ is coprime to $L^{d-1}$, then it
             divides $p$.
     \end{enumerate}
 \end{theorem}
@@ -1439,12 +1482,12 @@ charges. No assumption is made on the local distinguishability of the states in 
 
 \begin{theorem}[Density of a sequence of two-dimensional systems]
     \label{thm:fractional_density}
-    \lean{ManyBody.exists_int_mul_density_eq}
+    \lean{ManyBody.exists_int_mul_density_eq_of_hasChargeRange, ManyBody.exists_int_mul_density_eq}
     \leanok
-    \uses{def:onsite_charge, lem:torus_translation, def:low_energy_patch,
+    \uses{def:charge_range, lem:torus_layer, def:low_energy_patch,
         def:gap_stability_uniformly_local}
     Let $d=2$, let a system with the same constants be given for every side length $L\ge1$, and let
-    $\rho_L=\Tr(PQ)/(pL^2)$ be its average density. If $L(\rho_L-\rho)\to0$ for a real number $\rho$,
+    $\rho_L=\Tr(P(Q-q_\emptyset))/(pL^2)$ be its average density. If $L(\rho_L-\rho)\to0$ for a real number $\rho$,
     then $p\rho$ is an integer. This is the consequence for the density
     in~\cite{BachmannBolsDeRoeckFraas2020RationalIndices} for tori with equal side lengths.
 \end{theorem}
