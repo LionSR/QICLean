@@ -84,7 +84,7 @@ private theorem sum_gaugeFamily_conjTranspose_mul_self
 `∑ i, B i * (Xᴴ * X) * (B i)ᴴ` and `Xᴴ * X`, whose trace against the invariant weight `ρ`
 vanishes. -/
 private theorem intertwining_of_mixed_eigenvector {m n : Type*} [Fintype m] [DecidableEq m]
-    [Fintype n] [DecidableEq n] {A : ι → Matrix m m ℂ} {B : ι → Matrix n n ℂ}
+    [Fintype n] {A : ι → Matrix m m ℂ} {B : ι → Matrix n n ℂ}
     (hA : ∑ i, A i * (A i)ᴴ = 1) {ρ : Matrix n n ℂ} (hρ : ρ.PosDef)
     (hB : ∑ i, (B i)ᴴ * ρ * B i = ρ) {X : Matrix m n ℂ} {μ : ℂ}
     (hX : ∑ i, A i * X * (B i)ᴴ = μ • X) (hμ : ‖μ‖ = 1) (i : ι) :
