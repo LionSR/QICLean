@@ -978,9 +978,8 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
 
 \begin{corollary}[Lattice fermions with even interactions]
     \label{cor:dynamics_fermions}
-    \lean{ManyBody.isObservableNet_siteEvenAlgebra, ManyBody.isLocalExpectation_fermionExpectation,
-        ManyBody.norm_heisenberg_commutator_le_graphDistance_of_disjoint,
-        ManyBody.norm_heisenberg_sub_regionExpectation_graphNeighborhood_le}
+    \lean{ManyBody.norm_fermion_heisenberg_commutator_le_graphDistance,
+        ManyBody.norm_fermion_heisenberg_sub_expectation_graphNeighborhood_le}
     \leanok
     \uses{def:dynamics_interaction, def:dynamics_heisenberg, def:sites_even_algebra,
         def:sites_fermion_expectation, def:dynamics_graph_neighborhood}
