@@ -192,14 +192,14 @@ Hilbert--Schmidt square.
 \end{theorem}
 
 \begin{proof}\leanok
-    Diagonalize $A^\dagger A$ in an orthonormal basis $v_j$.
-    The trace is a sum of column inner products, each of absolute value at
-    most $\lVert Av_j\rVert\lVert Uv_j\rVert
-        \leq\sqrt{\lambda_j(A^\dagger A)}$.
-    Equality is attained by sending $v_j$ to
-    $Av_j/\sqrt{\lambda_j(A^\dagger A)}$ for positive eigenvalues, and to
-    zero on the kernel. The resulting columns are orthonormal on the
-    positive eigenspaces, so this map is a contraction.
+    Let $A=VP$ be the polar decomposition, with $P=(A^\dagger A)^{1/2}$ and
+    $V^\dagger V$ the projection onto the range of $P$. Then
+    $\lVert A\rVert_1=\tr P$, and for a contraction $U$
+    \[
+        |\tr(A^\dagger U)|=|\tr(P\,V^\dagger U)|
+        \leq\tr(P)\,\lVert V^\dagger U\rVert\leq\tr P .
+    \]
+    For $U=V$ one has $A^\dagger V=PV^\dagger V=P$, so equality is attained.
 \end{proof}
 
 \begin{theorem}[H\"older bound for the rectangular trace norm]
@@ -215,16 +215,16 @@ Hilbert--Schmidt square.
 \end{theorem}
 
 \begin{proof}\leanok
-    Let $v_j$ be an orthonormal eigenbasis of $(AB^T)^\dagger AB^T$, so
-    $\lVert AB^T\rVert_1=\sum_j\lVert AB^Tv_j\rVert$. For each $j$ with
-    $AB^Tv_j\neq0$, put $u_j=AB^Tv_j/\lVert AB^Tv_j\rVert$; these vectors
-    are orthonormal. Then
-    $\lVert AB^Tv_j\rVert=\langle A^\dagger u_j,B^Tv_j\rangle
-        \leq\lVert A^\dagger u_j\rVert\lVert B^Tv_j\rVert$.
-    The Cauchy--Schwarz inequality for the sum, Bessel's inequality
-    $\sum_j\lVert A^\dagger u_j\rVert^2\leq\lVert A\rVert_2^2$, and
-    Parseval's identity $\sum_j\lVert B^Tv_j\rVert^2=\lVert B\rVert_2^2$
-    give the bound.
+    \uses{thm:random_trace_duality}
+    By Theorem~\ref{thm:random_trace_duality} there is a contraction $U$ with
+    \[
+        \lVert AB^T\rVert_1=\tr\bigl((AB^T)^\dagger U\bigr)
+        =\tr\bigl(A^\dagger\,U\overline B\bigr)
+        \leq\lVert A\rVert_2\,\lVert U\overline B\rVert_2
+        \leq\lVert A\rVert_2\,\lVert B\rVert_2 ,
+    \]
+    by the Cauchy--Schwarz inequality for the Hilbert--Schmidt inner product and
+    $U^\dagger U\leq1$.
 \end{proof}
 
 \begin{theorem}[Truncation to the leading singular directions]

@@ -183,21 +183,16 @@ weight can $\rho_1$ carry in a convex decomposition of $\rho$?
 \end{lemma}
 
 \begin{proof}\leanok
-    Write $P$ for the support projection of $A$. The kernel inclusion
-    compresses $B$ onto the range of $A$, so $A^{-1/2}BA^{-1/2}$ lies
-    entirely inside $\mathrm{ran}(P)$, and conjugating by $A^{-1/2}$ and by
-    $A^{1/2}$ give mutually inverse congruences
+    Write $P$ for the support projection of $A$ and $Q=c\,A^{-1/2}BA^{-1/2}\ge0$.
+    The norm condition says that $Q\le1$. The kernel inclusion gives $PBP=B$, so
     \begin{align}
-        A^{-1/2}(A-cB)A^{-1/2} &= P - c\,A^{-1/2}BA^{-1/2},
+        A^{-1/2}(A-cB)A^{-1/2} &= P - Q,
         \notag\\
-        A^{1/2}\bigl(P - c\,A^{-1/2}BA^{-1/2}\bigr)A^{1/2} &= A-cB,
+        A^{1/2}(1 - Q)A^{1/2} &= A-cB.
         \notag
     \end{align}
-    so $A-cB\ge0$ iff $P-c\,A^{-1/2}BA^{-1/2}\ge0$. Since
-    $A^{-1/2}BA^{-1/2}$ is supported on $\mathrm{ran}(P)$, this last
-    inequality is in turn equivalent to $1-c\,A^{-1/2}BA^{-1/2}\ge0$, which
-    by the $C^*$-identity $\|X\|_\infty\le1\iff X\le1$ (for $X\ge0$) holds
-    iff $c\|A^{-1/2}BA^{-1/2}\|_\infty\le1$.
+    If $A-cB\ge0$, then $Q\le P\le1$ by the first identity. If $Q\le1$, then
+    $A-cB\ge0$ by the second.
 \end{proof}
 
 \begin{lemma}[Necessity of the kernel inclusion]

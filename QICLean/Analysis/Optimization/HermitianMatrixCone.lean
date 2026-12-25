@@ -222,154 +222,45 @@ private theorem forall_inner_pos_of_mem_interior {A : HermitianMatrix n}
     (hA : A ∈ interior (psdCone n : Set (HermitianMatrix n))) :
     ∀ B : HermitianMatrix n, B ∈ psdCone n → B ≠ 0 → 0 < inner ℝ B A := by
   intro B hB hBne
-  have hAcone : A ∈ psdCone n := interior_subset hA
-  have hnonneg : 0 ≤ inner ℝ B A :=
-    by simpa [real_inner_comm] using
-      ProperCone.mem_innerDual.mp ((mem_innerDual_psdCone_iff n B).mpr hB) hAcone
-  obtain ⟨ε, hε, hball⟩ :=
-    Metric.mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp hA)
-  by_contra hnot
-  have hzero : inner ℝ B A = 0 := le_antisymm (le_of_not_gt hnot) hnonneg
-  have hBnorm : 0 < ‖B‖ := norm_pos_iff.mpr hBne
-  let δ : ℝ := ε / (2 * ‖B‖)
-  have hδ : 0 < δ := div_pos hε (mul_pos two_pos hBnorm)
-  let A' : HermitianMatrix n := A - δ • B
-  have hdist : dist A' A < ε := by
-    rw [dist_eq_norm]
-    rw [show A' - A = (-δ) • B by dsimp [A']; module]
-    rw [norm_smul, Real.norm_eq_abs, abs_of_neg (neg_lt_zero.mpr hδ), neg_neg]
-    have hδnorm : δ * ‖B‖ = ε / 2 := by
-      dsimp [δ]
-      field_simp [hBnorm.ne']
-      exact div_self hBnorm.ne'
-    rw [hδnorm]
-    linarith
-  have hA' : A' ∈ psdCone n := hball (Metric.mem_ball.mpr hdist)
-  have hinner_nonneg : 0 ≤ inner ℝ B A' :=
-    by simpa [real_inner_comm] using
-      ProperCone.mem_innerDual.mp ((mem_innerDual_psdCone_iff n B).mpr hB) hA'
-  have hinner_neg : inner ℝ B A' < 0 := by
-    rw [show A' = A - δ • B by rfl, inner_sub_right, real_inner_smul_right,
-      hzero, zero_sub]
-    exact neg_lt_zero.mpr (mul_pos hδ (real_inner_self_pos.mpr hBne))
-  exact (not_le_of_gt hinner_neg) hinner_nonneg
+  -- For small `δ > 0` the matrix `A - δ B` stays in the cone.
+  have hev : ∀ᶠ δ : ℝ in nhds 0, A - δ • B ∈ psdCone n :=
+    (show Continuous fun δ : ℝ ↦ A - δ • B by fun_prop).tendsto' 0 A (by simp)
+      (mem_interior_iff_mem_nhds.1 hA)
+  obtain ⟨δ, hδA, hδ⟩ := ((hev.filter_mono nhdsWithin_le_nhds).and
+    (self_mem_nhdsWithin (s := Set.Ioi (0 : ℝ)))).exists
+  have h := ProperCone.mem_innerDual.mp ((mem_innerDual_psdCone_iff n B).mpr hB) hδA
+  have h1 : inner ℝ B (δ • B) = δ * inner ℝ B B := real_inner_smul_right B B δ
+  rw [real_inner_comm, inner_sub_right, h1] at h
+  linarith [mul_pos (Set.mem_Ioi.1 hδ) (real_inner_self_pos.mpr hBne)]
 
-private theorem mem_interior_of_forall_inner_pos [Nonempty n] {A : HermitianMatrix n}
+private theorem mem_interior_of_forall_inner_pos {A : HermitianMatrix n}
     (hA : ∀ B : HermitianMatrix n, B ∈ psdCone n → B ≠ 0 → 0 < inner ℝ B A) :
     A ∈ interior (psdCone n : Set (HermitianMatrix n)) := by
-  classical
-  let S : Set (HermitianMatrix n) :=
-    Metric.sphere 0 1 ∩ (psdCone n : Set (HermitianMatrix n))
-  let f : HermitianMatrix n → ℝ := fun B ↦ inner ℝ B A
-  let I' : HermitianMatrix n := ofMatrix n (1 : Matrix n n ℂ) Matrix.isHermitian_one
-  have hI' : I' ∈ psdCone n := by
-    change (toMatrix n I').PosSemidef
-    simpa [I'] using (Matrix.PosSemidef.one : (1 : Matrix n n ℂ).PosSemidef)
-  have hI'ne : I' ≠ 0 := by
-    intro hzero
-    have hmatrix := congrArg (toMatrix n) hzero
-    have : (1 : Matrix n n ℂ) = 0 := by
-      simp only [I', toMatrix_ofMatrix, toMatrix_zero] at hmatrix
-      exact hmatrix
-    exact one_ne_zero this
-  have hI'norm : 0 < ‖I'‖ := norm_pos_iff.mpr hI'ne
-  let U : HermitianMatrix n := ‖I'‖⁻¹ • I'
-  have hUmem : U ∈ S := by
-    constructor
-    · rw [Metric.mem_sphere, dist_zero_right]
-      change ‖‖I'‖⁻¹ • I'‖ = 1
-      rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hI'norm.le)]
-      exact inv_mul_cancel₀ hI'norm.ne'
-    · exact (psdCone n).smul_mem hI' (inv_nonneg.mpr hI'norm.le)
-  let _ : ProperSpace (HermitianMatrix n) := FiniteDimensional.proper ℝ _
-  have hScompact : IsCompact S :=
-    (isCompact_sphere (0 : HermitianMatrix n) 1).inter_right (psdCone n).isClosed
-  have hfcontinuous : Continuous f := by fun_prop
-  obtain ⟨B₀, hB₀S, hB₀min⟩ :=
-    hScompact.exists_isMinOn ⟨U, hUmem⟩ hfcontinuous.continuousOn
-  let c : ℝ := f B₀
-  have hB₀ne : B₀ ≠ 0 := by
-    intro hzero
-    have := hB₀S.1
-    simp [hzero] at this
-  have hc : 0 < c := hA B₀ hB₀S.2 hB₀ne
-  apply mem_interior_iff_mem_nhds.mpr
-  apply Metric.mem_nhds_iff.mpr
-  refine ⟨c, hc, ?_⟩
-  intro X hX
-  apply (mem_innerDual_psdCone_iff n X).mp
-  apply ProperCone.mem_innerDual.mpr
-  intro B hB
-  by_cases hBzero : B = 0
-  · simp [hBzero]
-  have hBnorm : 0 < ‖B‖ := norm_pos_iff.mpr hBzero
-  let B' : HermitianMatrix n := ‖B‖⁻¹ • B
-  have hB'S : B' ∈ S := by
-    constructor
-    · rw [Metric.mem_sphere, dist_zero_right]
-      change ‖‖B‖⁻¹ • B‖ = 1
-      rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hBnorm.le)]
-      exact inv_mul_cancel₀ hBnorm.ne'
-    · exact (psdCone n).smul_mem hB (inv_nonneg.mpr hBnorm.le)
-  have hc_le : c ≤ inner ℝ B' A := hB₀min hB'S
-  have hdistXA : ‖X - A‖ < c := by
-    simpa [Metric.mem_ball, dist_eq_norm] using hX
-  have hperturb : -(c : ℝ) < inner ℝ B' (X - A) := by
-    have habs := abs_real_inner_le_norm B' (X - A)
-    have hB'norm : ‖B'‖ = 1 := by simpa [Metric.mem_sphere, dist_zero_right] using hB'S.1
-    rw [hB'norm, one_mul] at habs
-    exact lt_of_lt_of_le (neg_lt_neg hdistXA) (neg_le_of_abs_le habs)
-  have hB'X : 0 < inner ℝ B' X := by
-    rw [show X = A + (X - A) by abel, inner_add_right]
-    linarith
-  have hscale : inner ℝ B X = ‖B‖ * inner ℝ B' X := by
-    change inner ℝ B X = ‖B‖ * inner ℝ (‖B‖⁻¹ • B) X
-    rw [real_inner_smul_left]
-    field_simp
-  rw [hscale]
-  exact (mul_pos hBnorm hB'X).le
-
-private theorem interior_psdCone_eq_posDef_of_nonempty [Nonempty n] :
-    interior (psdCone n : Set (HermitianMatrix n)) =
-      {A | (toMatrix n A).PosDef} := by
-  ext A
-  change A ∈ interior (psdCone n : Set (HermitianMatrix n)) ↔ (toMatrix n A).PosDef
-  rw [posDef_iff_forall_inner_pos]
-  exact ⟨forall_inner_pos_of_mem_interior n, mem_interior_of_forall_inner_pos n⟩
-
-private theorem interior_psdCone_eq_posDef_of_isEmpty [IsEmpty n] :
-    interior (psdCone n : Set (HermitianMatrix n)) =
-      {A | (toMatrix n A).PosDef} := by
-  ext A
-  constructor
-  · intro _hA
-    apply Matrix.PosDef.of_dotProduct_mulVec_pos (toMatrix_isHermitian n A)
-    intro x hx
-    exact False.elim (hx (Subsingleton.elim x 0))
-  · intro _hA
-    have hcone : (psdCone n : Set (HermitianMatrix n)) = Set.univ := by
-      ext B
-      constructor
-      · intro _
-        exact Set.mem_univ B
-      · intro _
-        have hzero : toMatrix n B = 0 := Subsingleton.elim _ _
-        change (toMatrix n B).PosSemidef
-        rw [hzero]
-        exact Matrix.PosSemidef.zero
-    rw [hcone]
-    simp
+  have : ProperSpace (HermitianMatrix n) := FiniteDimensional.proper ℝ _
+  -- Near `A` the inner products with the compact set of unit vectors of the cone stay positive.
+  have h := ((isCompact_sphere (0 : HermitianMatrix n) 1).inter_right
+    (psdCone n).isClosed).eventually_forall_of_forall_eventually (x₀ := A)
+    (P := fun X B ↦ 0 < inner ℝ B X) fun B hB ↦
+      (isOpen_lt continuous_const (by fun_prop)).mem_nhds
+        (hA B hB.2 (ne_zero_of_mem_unit_sphere ⟨B, hB.1⟩))
+  refine mem_interior_iff_mem_nhds.2 ?_
+  filter_upwards [h] with X hX
+  refine (mem_innerDual_psdCone_iff n X).mp (ProperCone.mem_innerDual.mpr fun B hB ↦ ?_)
+  rcases eq_or_ne B 0 with rfl | hB₀
+  · simp
+  have hn : 0 < ‖B‖⁻¹ := inv_pos.2 (norm_pos_iff.2 hB₀)
+  have h1 := hX (‖B‖⁻¹ • B) ⟨by simp [norm_smul, hB₀], (psdCone n).smul_mem hB hn.le⟩
+  exact (pos_of_mul_pos_right (h1.trans_eq (real_inner_smul_left B X _)) hn.le).le
 
 /-- The interior of the positive-semidefinite cone is exactly the positive-definite locus,
 including the zero-dimensional Hermitian matrix space. -/
 theorem interior_psdCone_eq_posDef :
     interior (psdCone n : Set (HermitianMatrix n)) =
       {A | (toMatrix n A).PosDef} := by
-  rcases isEmpty_or_nonempty n with hn | hn
-  · let _ := hn
-    exact interior_psdCone_eq_posDef_of_isEmpty n
-  · let _ := hn
-    exact interior_psdCone_eq_posDef_of_nonempty n
+  ext A
+  change A ∈ interior (psdCone n : Set (HermitianMatrix n)) ↔ (toMatrix n A).PosDef
+  rw [posDef_iff_forall_inner_pos]
+  exact ⟨forall_inner_pos_of_mem_interior n, mem_interior_of_forall_inner_pos n⟩
 
 theorem mem_interior_psdCone_iff_posDef (A : HermitianMatrix n) :
     A ∈ interior (psdCone n : Set (HermitianMatrix n)) ↔ (toMatrix n A).PosDef := by

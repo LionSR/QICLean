@@ -23,12 +23,18 @@ For a spectral approximate ground state projection `K = ∑ i, L_i ⊗ A_i ⊗ R
 `U = H_L ⊗ S ⊗ H_R`, the image `K U` lies in `H_L ⊗ V ⊗ H_R` with `V = span {A_i S}`, so `V` is
 `Δ / (1 - δ) ^ 2`-viable by monotonicity of closeness.
 
+The argument also gives a normalized bound: `K U` is `Δ δ / (1 - δ + Δ δ)`-close to `T`, so the
+ratio of error to success contracts by exactly the factor `Δ`. This is useful when the operator is
+applied repeatedly, and it implies the bound `Δ / (1 - δ) ^ 2`.
+
 The nested-target version allows arbitrary spectrum between the lower and upper cutoffs.
 The tensor-product consequences are proved in `ViableSubspaceSpectralProjector.lean`.
 
 ## Main statements
 
 * `Submodule.IsCloseTo.mono`: a larger subspace stays close.
+* `Submodule.IsCloseTo.map_of_nested_contract_sharp`, `Submodule.IsCloseTo.map_of_contract_sharp`:
+  the normalized bound, for nested targets and for one target.
 * `Submodule.IsCloseTo.map_of_contract`: the operator step of Lemma `l:er`.
 * `Submodule.IsCloseTo.map_of_nested_contract`: error reduction between nested targets.
 * `Submodule.IsViable.map_of_nested_tensor_decomposition_sharp`,
@@ -59,118 +65,6 @@ theorem IsCloseTo.mono {δ : ℝ} {U U' T : Submodule 𝕜 E} (h : IsCloseTo δ 
     rw [← this]
     exact U.norm_starProjection_apply_le _
   gcongr
-
-/-- Error reduction between nested targets. If `U` is close to `Tplus`, an operator
-that expands on `T ⊆ Tplus` and contracts `Tplusᗮ` into `Tᗮ` improves closeness to `T`.
-No spectral gap between the two spaces is assumed. This is the operator step in
-ALVV, arXiv:1602.08828v2, Theorem `t:aisgapless`, lines 1037–1041. -/
-theorem IsCloseTo.map_of_nested_contract {δ Δ : ℝ} {U T Tplus : Submodule 𝕜 E}
-    (K : E →L[𝕜] E) (hT : T ≤ Tplus)
-    (h : IsCloseTo δ U Tplus) (hδ : δ < 1) (hΔ : 0 ≤ Δ)
-    (hKT : ∀ t ∈ T, K t ∈ T) (hKTo : ∀ q ∈ Tplusᗮ, K q ∈ Tᗮ)
-    (hlow : ∀ t ∈ T, ‖t‖ ≤ ‖K t‖)
-    (hhigh : ∀ q ∈ Tplusᗮ, ‖K q‖ ^ 2 ≤ Δ * ‖q‖ ^ 2) :
-    IsCloseTo (Δ / (1 - δ) ^ 2) (U.map K.toLinearMap) T := by
-  rw [isCloseTo_iff]
-  intro t ht
-  -- A preimage `r ∈ T` of `t` under `K`.
-  obtain ⟨r, hrT, hKr⟩ : ∃ r ∈ T, K r = t := by
-    let f : T →ₗ[𝕜] T := (K.toLinearMap ∘ₗ T.subtype).codRestrict T fun x => hKT x x.property
-    have hinj : Function.Injective f := by
-      rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-      intro x hx
-      have h0 : K x = 0 := congrArg Subtype.val hx
-      have := hlow x x.property
-      rw [h0, norm_zero] at this
-      exact Subtype.ext (norm_le_zero_iff.mp this)
-    obtain ⟨x, hx⟩ := LinearMap.injective_iff_surjective.mp hinj ⟨t, ht⟩
-    exact ⟨x, x.property, congrArg Subtype.val hx⟩
-  have hr : ‖r‖ ≤ ‖t‖ := hKr ▸ hlow r hrT
-  obtain ⟨u, hu, hPu, hun⟩ := h.exists_mem_starProjection_eq hδ (hT hrT)
-  have h1δ : 0 < 1 - δ := by linarith
-  have hut : ‖u‖ ≤ ‖t‖ / (1 - δ) := hun.trans (div_le_div_of_nonneg_right hr h1δ.le)
-  -- The component `q = u - r` of `u` orthogonal to `Tplus`.
-  set q := u - r with hq_def
-  have hq : q ∈ Tplusᗮ := by
-    rw [hq_def, ← hPu]
-    exact Tplus.sub_starProjection_mem_orthogonal u
-  have hqu : ‖q‖ ^ 2 ≤ ‖u‖ ^ 2 := by
-    have := norm_sq_eq_add_norm_sq_starProjection u Tplus
-    rw [starProjection_orthogonal_val, hPu] at this
-    linarith [sq_nonneg ‖r‖]
-  have hy : ‖K q‖ ^ 2 ≤ Δ / (1 - δ) ^ 2 * ‖t‖ ^ 2 := by
-    calc ‖K q‖ ^ 2 ≤ Δ * ‖q‖ ^ 2 := hhigh q hq
-      _ ≤ Δ * (‖t‖ / (1 - δ)) ^ 2 :=
-        mul_le_mul_of_nonneg_left (hqu.trans (pow_le_pow_left₀ (norm_nonneg _) hut 2)) hΔ
-      _ = Δ / (1 - δ) ^ 2 * ‖t‖ ^ 2 := by rw [div_pow]; ring
-  -- `K u = t + K q` with orthogonal summands.
-  have hKu : K u = t + K q := by
-    rw [hq_def, map_sub, hKr, add_sub_cancel]
-  have horth : ⟪t, K q⟫_𝕜 = 0 := inner_right_of_mem_orthogonal ht (hKTo q hq)
-  have hnKu : ‖K u‖ ^ 2 = ‖t‖ ^ 2 + ‖K q‖ ^ 2 := by
-    rw [hKu, sq, sq, sq]
-    exact norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ horth
-  -- The overlap of `K u ∈ K U` with `t`.
-  set P := (U.map K.toLinearMap).starProjection
-  have hmem : K u ∈ U.map K.toLinearMap := mem_map_of_mem hu
-  have hinner : ⟪K u, P t⟫_𝕜 = (‖t‖ ^ 2 : 𝕜) := by
-    rw [← (U.map K.toLinearMap).inner_starProjection_left_eq_right,
-      (U.map K.toLinearMap).starProjection_eq_self_iff.mpr hmem, hKu, inner_add_left,
-      inner_left_of_mem_orthogonal ht (hKTo q hq), add_zero, inner_self_eq_norm_sq_to_K]
-  have hov : ‖t‖ ^ 2 ≤ ‖K u‖ * ‖P t‖ := by
-    have := norm_inner_le_norm (𝕜 := 𝕜) (K u) (P t)
-    rw [hinner, ← RCLike.ofReal_pow, RCLike.norm_ofReal, abs_of_nonneg (by positivity)] at this
-    exact this
-  have hsq : ‖t‖ ^ 2 * ‖t‖ ^ 2 ≤ (‖t‖ ^ 2 + ‖K q‖ ^ 2) * ‖P t‖ ^ 2 := by
-    rw [← hnKu]
-    have h0 : 0 ≤ ‖t‖ ^ 2 := by positivity
-    linarith [mul_le_mul hov hov h0 (by positivity)]
-  set x := ‖t‖ ^ 2
-  set y := ‖K q‖ ^ 2
-  set p := ‖P t‖ ^ 2
-  have hx : 0 ≤ x := by positivity
-  have hy0 : 0 ≤ y := by positivity
-  have hp : 0 ≤ p := by positivity
-  by_contra hcon
-  push Not at hcon
-  -- `p < x - y`, so `(x + y) p < x ^ 2 - y ^ 2 ≤ x ^ 2`.
-  have hpxy : p < x - y := by linarith
-  rcases hx.eq_or_lt with hx0 | hx0
-  · rw [← hx0] at hcon
-    linarith
-  · nlinarith only [hsq, hy0, mul_lt_mul_of_pos_left hpxy (by linarith : 0 < x + y)]
-
-/-- **The operator step of Lemma `l:er` (error reduction).** Let `K` map `T` and `Tᗮ` into
-themselves, with `‖t‖ ≤ ‖K t‖` on `T` and `‖K q‖ ^ 2 ≤ Δ ‖q‖ ^ 2` on `Tᗮ`. If `U` is `δ`-close
-to `T` with `δ < 1`, then `K U` is `Δ / (1 - δ) ^ 2`-close to `T`. Arad, Landau, Vazirani and
-Vidick, arXiv:1602.08828v2, proof of Lemma `l:er` (lines 606–622). -/
-theorem IsCloseTo.map_of_contract {δ Δ : ℝ} {U T : Submodule 𝕜 E} (K : E →L[𝕜] E)
-    (h : IsCloseTo δ U T) (hδ : δ < 1) (hΔ : 0 ≤ Δ) (hKT : ∀ t ∈ T, K t ∈ T)
-    (hKTo : ∀ q ∈ Tᗮ, K q ∈ Tᗮ) (hlow : ∀ t ∈ T, ‖t‖ ≤ ‖K t‖)
-    (hhigh : ∀ q ∈ Tᗮ, ‖K q‖ ^ 2 ≤ Δ * ‖q‖ ^ 2) :
-    IsCloseTo (Δ / (1 - δ) ^ 2) (U.map K.toLinearMap) T := by
-  exact h.map_of_nested_contract K le_rfl hδ hΔ hKT hKTo hlow hhigh
-
-end Submodule
-
-section ViableSubspaceSharpErrorReduction
-
-/-!
-# Sharp error reduction for close subspaces
-
-The projection argument in ALVV, arXiv:1602.08828v2, Lemma `l:er`, lines 597–622,
-also yields a normalized error bound. Its ratio of error to success contracts by
-exactly the squared-norm contraction factor. This auxiliary estimate is useful
-when the filtering operator is applied repeatedly. The nested version allows
-spectrum between two cutoffs, as in Theorem `t:aisgapless`, lines 1037–1041.
--/
-
-open scoped InnerProductSpace
-
-namespace Submodule
-
-variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
-  [FiniteDimensional 𝕜 E]
 
 /-- Normalized error reduction between nested targets. The stronger projection-preimage
 estimate refines the argument of ALVV, arXiv:1602.08828v2, Lemma `l:er`, lines 597–622,
@@ -254,6 +148,46 @@ theorem IsCloseTo.map_of_nested_contract_sharp {δ Δ : ℝ} {U T Tplus : Submod
     rw [one_div_mul_eq_div, div_le_iff₀ hcoef]
     nlinarith only [hx, hbound]
 
+/-- Error reduction between nested targets. If `U` is close to `Tplus`, an operator
+that expands on `T ⊆ Tplus` and contracts `Tplusᗮ` into `Tᗮ` improves closeness to `T`.
+No spectral gap between the two spaces is assumed. This is the operator step in
+ALVV, arXiv:1602.08828v2, Theorem `t:aisgapless`, lines 1037–1041. -/
+theorem IsCloseTo.map_of_nested_contract {δ Δ : ℝ} {U T Tplus : Submodule 𝕜 E}
+    (K : E →L[𝕜] E) (hT : T ≤ Tplus)
+    (h : IsCloseTo δ U Tplus) (hδ : δ < 1) (hΔ : 0 ≤ Δ)
+    (hKT : ∀ t ∈ T, K t ∈ T) (hKTo : ∀ q ∈ Tplusᗮ, K q ∈ Tᗮ)
+    (hlow : ∀ t ∈ T, ‖t‖ ≤ ‖K t‖)
+    (hhigh : ∀ q ∈ Tplusᗮ, ‖K q‖ ^ 2 ≤ Δ * ‖q‖ ^ 2) :
+    IsCloseTo (Δ / (1 - δ) ^ 2) (U.map K.toLinearMap) T := by
+  -- Closeness with a negative error is closeness with error zero.
+  have h' : IsCloseTo (max δ 0) U Tplus := by
+    rw [isCloseTo_iff] at h ⊢
+    exact fun t ht ↦ (by gcongr; exact le_max_left δ 0 : _ ≤ _).trans (h t ht)
+  have hsharp := h'.map_of_nested_contract_sharp K hT (le_max_right δ 0) (max_lt hδ one_pos) hΔ
+    hKT hKTo hlow hhigh
+  rw [isCloseTo_iff] at hsharp ⊢
+  refine fun t ht ↦ (mul_le_mul_of_nonneg_right (sub_le_sub_left ?_ 1) (sq_nonneg _)).trans
+    (hsharp t ht)
+  have h1δ : 0 < 1 - δ := by linarith
+  rcases le_total δ 0 with hδ0 | hδ0
+  · rw [max_eq_right hδ0, mul_zero, zero_div]
+    positivity
+  · rw [max_eq_left hδ0, div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [mul_nonneg hΔ (mul_nonneg hδ0 h1δ.le), mul_nonneg hΔ (mul_nonneg hΔ hδ0),
+      mul_nonneg hΔ h1δ.le, mul_nonneg (mul_nonneg hΔ (mul_nonneg hδ0 h1δ.le)) hδ0,
+      mul_nonneg hΔ (sq_nonneg (1 - δ))]
+
+/-- **The operator step of Lemma `l:er` (error reduction).** Let `K` map `T` and `Tᗮ` into
+themselves, with `‖t‖ ≤ ‖K t‖` on `T` and `‖K q‖ ^ 2 ≤ Δ ‖q‖ ^ 2` on `Tᗮ`. If `U` is `δ`-close
+to `T` with `δ < 1`, then `K U` is `Δ / (1 - δ) ^ 2`-close to `T`. Arad, Landau, Vazirani and
+Vidick, arXiv:1602.08828v2, proof of Lemma `l:er` (lines 606–622). -/
+theorem IsCloseTo.map_of_contract {δ Δ : ℝ} {U T : Submodule 𝕜 E} (K : E →L[𝕜] E)
+    (h : IsCloseTo δ U T) (hδ : δ < 1) (hΔ : 0 ≤ Δ) (hKT : ∀ t ∈ T, K t ∈ T)
+    (hKTo : ∀ q ∈ Tᗮ, K q ∈ Tᗮ) (hlow : ∀ t ∈ T, ‖t‖ ≤ ‖K t‖)
+    (hhigh : ∀ q ∈ Tᗮ, ‖K q‖ ^ 2 ≤ Δ * ‖q‖ ^ 2) :
+    IsCloseTo (Δ / (1 - δ) ^ 2) (U.map K.toLinearMap) T := by
+  exact h.map_of_nested_contract K le_rfl hδ hΔ hKT hKTo hlow hhigh
+
 /-- Sharp error reduction for a single target. This is the coincident-cutoff case of
 the normalized projection argument refining ALVV, arXiv:1602.08828v2, Lemma `l:er`,
 lines 597–622. -/
@@ -266,8 +200,6 @@ theorem IsCloseTo.map_of_contract_sharp {δ Δ : ℝ} {U T : Submodule 𝕜 E}
   exact h.map_of_nested_contract_sharp K le_rfl hδ0 hδ hΔ hKT hKTo hlow hhigh
 
 end Submodule
-
-end ViableSubspaceSharpErrorReduction
 
 end ViableSubspaceErrorReduction
 
