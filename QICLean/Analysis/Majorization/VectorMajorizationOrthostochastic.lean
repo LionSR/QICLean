@@ -18,9 +18,9 @@ that is, `xᵢ = ∑ⱼ Oᵢⱼ² yⱼ`. This is clause 3 of Wolf's Theorem 8.4.
 
 The proof moves `y` towards `x` by plane rotations. After sorting both vectors decreasingly, let
 `k` be the first coordinate in which the current average `z` of `y` lies below `x`; then `z i > x i`
-for some `i < k`. A rotation of the rows `i` and `k` of `O` moves the two averages towards each other,
-with the same sum, until one of them agrees with `x`. The prefix sums still dominate those of `x`,
-and one more coordinate agrees.
+for some `i < k`. A rotation of the rows `i` and `k` of `O` moves the two averages towards each
+other, with the same sum, until one of them agrees with `x`. The prefix sums still dominate those
+of `x`, and one more coordinate agrees.
 
 ## Main results
 
@@ -143,8 +143,8 @@ private theorem exists_rotate_rows {O : Matrix (Fin d) (Fin d) ℝ}
 
 /-- Horn's theorem for a decreasing vector `x`, starting from any orthostochastic average `z` of
 `y` whose prefix sums dominate those of `x`. If `z ≠ x`, let `k` be the first index with
-`z k < x k`; some `i < k` has `x i < z i`, and a rotation in the coordinates `i` and `k` makes one of
-the two agree with `x`. -/
+`z k < x k`; some `i < k` has `x i < z i`, and a rotation in the coordinates `i` and `k` makes one
+of the two agree with `x`. -/
 private theorem exists_orthostochastic_of_vectorPrefix_le {x y : Fin d → ℝ} (hx : Antitone x)
     {O : Matrix (Fin d) (Fin d) ℝ} (hO : O ∈ orthogonalGroup (Fin d) ℝ) {z : Fin d → ℝ}
     (hz : ∀ i, z i = ∑ j, O i j ^ 2 * y j)
