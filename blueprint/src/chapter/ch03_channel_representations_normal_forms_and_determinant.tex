@@ -100,25 +100,10 @@ Section~\ref{sec:lorentz_normal_form}.
 \end{theorem}
 
 \begin{proof}\leanok
-    Apply the spectral theorem to the positive definite matrix
-    $M^{\dagger}M$ to obtain
-    $M^{\dagger}M=V\diag(\lambda)V^{\dagger}$ with $\lambda_i>0$.
-    Set $\sigma_i:=\sqrt{\lambda_i}$ and $\Sigma:=\diag(\sigma)$; since
-    $\Sigma$ is a real positive diagonal, it is self-adjoint and invertible.
-    Define $U:=MV\Sigma^{-1}$. Then
-    \begin{align}
-        U^{\dagger}U
-        &= \Sigma^{-1}V^{\dagger}(M^{\dagger}M)V\Sigma^{-1}
-         = \Sigma^{-1}\diag(\lambda)\Sigma^{-1}
-         = \Id,
-        \notag\\
-        U\Sigma V^{\dagger}
-        &= MV(\Sigma^{-1}\Sigma)V^{\dagger}
-         = MVV^{\dagger}
-         = M.
-        \notag
-    \end{align}
-    Thus $U$ is unitary and the stated decomposition holds.
+    Write $M=WP$ with $P=(M^{\dagger}M)^{1/2}$. Since $M$ is invertible,
+    $P$ is positive definite and $W$ is unitary. The spectral theorem gives
+    $P=V\diag(\sigma)V^{\dagger}$ with $V$ unitary and $\sigma_i>0$, and
+    $U:=WV$ is the required unitary matrix.
 \end{proof}
 
 \begin{remark}[Sorted / unique singular values]
@@ -398,21 +383,21 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
     Otherwise all eigenvalues of $C$ are real, so by
     Theorem~\ref{thm:minkowski_spectral_reductions} the space $\mathbb R^4$
     splits as a pairwise $M$-orthogonal direct sum of generalized eigenspaces
-    $V_\lambda$. Expanding $e_0$ across this sum gives a unique summand
-    $V_\lambda$ containing a timelike vector. On $V_\lambda$, the nilpotent
-    shift $N=C-\lambda I$ satisfies $N^4=0$ (as $\dim\mathbb R^4=4$) and in
-    fact $N^3=0$: if $N^3x\neq 0$ for some $x\in V_\lambda$, set $u=N^2x$ and
-    $v=N^3x$; then $Nu=v$ and $Nv=0$, so $u,v$ are linearly independent, while
-    $M$-selfadjointness of $N$ yields
-    \begin{align*}
-        \langle u,u\rangle_M&=\langle Nx,Nu\rangle_M=\langle x,Nv\rangle_M=0,
-        &\langle u,v\rangle_M&=\langle Nx,Nv\rangle_M=0,
-        &\langle v,v\rangle_M&=\langle u,Nv\rangle_M=0,
-    \end{align*}
-    contradicting Lemma~\ref{lem:minkowski_signature_geometry}.
-    Selecting a chain of maximal length $m\in\{1,2,3\}$ whose endpoint pairs
-    nondegenerately with the starting vector, normalizing its $M$-Gram matrix
-    to $\pm P_m$, and diagonalizing its negative-definite $M$-orthogonal
+    $V_\lambda$. Expanding $e_0$ across this sum gives a summand $V_\lambda$
+    containing a timelike vector $x$. The nilpotent shift $N=C-\lambda I$
+    satisfies $N^4x=0$, and $M$-selfadjointness gives
+    $\langle N^ix,N^jx\rangle_M=\langle x,N^{i+j}x\rangle_M$. Hence $N^3x=0$:
+    otherwise $N^2x$ and $N^3x$ are linearly independent, isotropic and
+    $M$-orthogonal, contradicting
+    Lemma~\ref{lem:minkowski_signature_geometry}. If $Nx=0$, then $x$ is a
+    timelike eigenvector. If $Nx\neq0$ and $N^2x=0$, then $Nx$ is isotropic, so
+    $\langle x,Nx\rangle_M\neq0$ because every nonzero vector $M$-orthogonal to
+    $x$ is spacelike. If $N^2x\neq0$, then $Nx$ is $M$-orthogonal to the
+    isotropic vector $N^2x$, so it is spacelike and
+    $\langle x,N^2x\rangle_M=\langle Nx,Nx\rangle_M\neq0$. Thus the chain
+    $x,\dots,N^{m-1}x$, $m\in\{1,2,3\}$, has an endpoint that pairs
+    nondegenerately with the starting vector. Normalizing its $M$-Gram matrix
+    to $\pm P_m$ and diagonalizing $C$ on its negative-definite $M$-orthogonal
     complement produces a canonical column basis $S$ satisfying $CS=SJ$ and
     $S^{\mathsf T}MS=N_J$, whence Theorem~\ref{thm:minkowski_spectral_reductions}
     gives $X=S^{-1}$ satisfying $C=X^{-1}JX$ and $XMX^{\mathsf T}=N_J$.
@@ -1898,19 +1883,18 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \label{thm:positive_tp_eigenvalue_disk}
     \lean{IsPositiveMap.eigenvalue_norm_le_one_of_tracePreserving}\leanok
     \uses{def:positive_map, def:trace_preserving}
-    Let $D>0$, and let $T:\MN{D}\to\MN{D}$ be positive and trace-preserving.
+    Let $T:\MN{D}\to\MN{D}$ be positive and trace-preserving.
     If $T(X)=\mu X$ for some nonzero $X$, then $|\mu|\leq1$.
     This is the unit-disk conclusion of
     \cite[Proposition~6.1]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
-    If $\tr(X)\neq0$, trace preservation gives $\mu=1$. Otherwise decompose
-    $X$ into trace-zero Hermitian and skew-Hermitian parts. Each Hermitian
-    part is a scalar multiple of the difference of two density matrices.
-    Positivity and trace preservation keep all iterates of those density
-    matrices in the compact set of density matrices, so the orbit of $X$ is
-    bounded. Since $T^n(X)=\mu^nX$, this is impossible when $|\mu|>1$.
+    The iterates of a positive semidefinite matrix are positive
+    semidefinite with the same trace, so they stay bounded. Positive
+    semidefinite matrices span $\MN{D}$, so the orbit of every matrix is
+    bounded. For an eigenvector $X$ one has $T^n(X)=\mu^nX$, which is
+    unbounded when $|\mu|>1$.
 \end{proof}
 
 \begin{theorem}[Real determinant interval for positive trace-preserving maps]

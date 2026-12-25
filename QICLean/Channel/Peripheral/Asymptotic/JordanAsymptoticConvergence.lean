@@ -402,7 +402,7 @@ zeroes out precisely the peripheral Jordan blocks (`‖a i‖ = 1`) and preserve
 all subperipheral Jordan blocks (`‖a i‖ < 1`).
 Source: Wolf (2012), Chapter 8, proof of Equation (8.108), lines 1248--1250. -/
 theorem IsPositiveMap.transferMatrix_sub_peripheralWeightedProjection_eq_conj_subperipheralJordan
-    [NeZero D] {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+    {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     {K : ℕ} (D_b : Fin K → ℕ) (a : Fin K → ℂ)
     (e : (Fin D × Fin D) ≃ Σ i : Fin K, Fin (D_b i))
@@ -560,7 +560,7 @@ theorem IsPositiveMap.l2_opNorm_pow_sub_peripheralWeightedProjection_jordanCondi
 /-! ### Identification of the maximal subperipheral Jordan block -/
 
 private theorem exists_maximal_subperipheral_block
-    [NeZero D] {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+    {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
     {K : ℕ} (D_b : Fin K → ℕ) (a : Fin K → ℂ)
     (e : (Fin D × Fin D) ≃ Σ i : Fin K, Fin (D_b i))
     (hD_b : ∀ i, 0 < D_b i)

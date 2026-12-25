@@ -385,6 +385,12 @@ and the basis bounds below are the corrected statements under
 \section{Low-energy commutators and ground-space bases}
 \label{sec:low_energy_bases}
 
+Unless stated otherwise, in this section $H$ is Hermitian with least eigenvalue $E_0$, every other
+eigenvalue of $H$ is at least $E_0+\Delta E$ with $\Delta E>0$, and $P$ is the
+orthogonal projection onto the $E_0$-eigenspace. The parameter $q$ is
+nonnegative, and $\widetilde W$ is the filtered operator of
+Definition~\ref{def:hastings_gaussian_filtered_term}.
+
 \begin{lemma}[Low-energy commutators]
     \label{thm:hastings05_low_energy_commutator}
     \lean{ManyBody.groundCompression,
@@ -422,8 +428,8 @@ and the basis bounds below are the corrected statements under
     \leanok
     \uses{thm:hastings05_filtered_approximation_graph}
     In the setting of Lemma~\ref{thm:hastings05_filtered_approximation_graph},
-    if $W$ acts on $S$, $B$ acts on a set disjoint from $N_l(S)$, and $q>0$,
-    then for all $T\ge0$,
+    if $W$ acts on $S$ and $B$ acts on a set disjoint from $N_l(S)$, then for
+    all $T\ge0$,
     \begin{align}
         \|[\widetilde W,B]\|\le2\|B\|\Bigl(C|S|^2\,\|W\|\,K_gT_k\,e^{vT-l/2}
         +2\|W\|\,e^{-(T\Delta E)^2/(2q)}\Bigr)
@@ -1406,8 +1412,8 @@ matrix and its one-particle bound are not part of these statements.
 \begin{proof}\leanok
     \uses{thm:hastings_tree_edge_fibers}
     By Theorem~\ref{thm:hastings_tree_edge_fibers}, the child map bijects edges
-    onto nonroot vertices, so $\sum_v\sum_{c:p(c)=v}V_c=\sum_c V_c=\sum_{v\ne r}V_v$
-    and therefore
+    onto nonroot vertices. Hence $\sum_v\sum_{c:p(c)=v}V_c=\sum_c V_c$, which equals
+    $\sum_{v\ne r}V_v$, and therefore
     \[
         \sum_v T_v=\sum_{v\ne r}V_v-\sum_c V_c=\sum_{v\ne r}V_v-\sum_{v\ne r}V_v=0.
     \]

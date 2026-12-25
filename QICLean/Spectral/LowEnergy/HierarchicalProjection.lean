@@ -403,13 +403,14 @@ theorem windowProjection_eq_zero {M : Matrix ι ι ℂ} {c x : ℝ}
   simp [not_le.mpr (h μ hμ)]
 
 /-- **An eigenvalue in the window**, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 658–667.
-For a Hermitian `M`, `x > 0` and a nonzero vector `ψ` with `‖(M - c) ψ‖ < x ‖ψ‖`, the spectrum
+For a Hermitian `M` and a vector `ψ` with `‖(M - c) ψ‖ < x ‖ψ‖`, the spectrum
 of `M` has a point within `x` of `c`; otherwise the window projection would vanish and move `ψ`
 by `‖ψ‖`. -/
 theorem exists_mem_spectrum_abs_sub_le {M : Matrix ι ι ℂ} (hM : M.IsHermitian) {c x : ℝ}
-    (hx : 0 < x) {ψ : EuclideanSpace ℂ ι}
+    {ψ : EuclideanSpace ℂ ι}
     (h : ‖toEuclideanLin (M - (c : ℂ) • 1) ψ‖ < x * ‖ψ‖) :
     ∃ μ ∈ spectrum ℝ M, |μ - c| ≤ x := by
+  have hx : 0 < x := pos_of_mul_pos_left ((norm_nonneg _).trans_lt h) (norm_nonneg ψ)
   by_contra hne
   simp only [not_exists, not_and, not_le] at hne
   have hle := norm_sub_windowProjection_le hM c hx ψ

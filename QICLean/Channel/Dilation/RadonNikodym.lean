@@ -22,31 +22,21 @@ to a map `T` with a supplied Stinespring representation
 `T(A) = V†(A ⊗ 𝟙_r)V`, then there are PSD operators `Pᵢ` on that same
 dilation space, summing to `𝟙_r`, such that `Tᵢ(A) = V†(A ⊗ Pᵢ)V`.
 Wolf presents this as a simple corollary of the preceding comparison theorem
-for ordered completely positive maps. The proof below follows that route: an
-aggregate outcome-labelled dilation factors through the supplied dilation by
-a contraction, and the residual `𝟙_r - CᴴC` is assigned to one outcome.
+for ordered completely positive maps. The proof below follows that route: the
+concatenated Kraus families of the `Tᵢ` give a dilation on which the maps are
+selected by coordinate projections `Qᵢ`; it factors through the supplied
+dilation by a contraction `C`, so `Tᵢ(A) = V†(A ⊗ CᴴQᵢC)V`, and the residual
+`𝟙_r - CᴴC` is assigned to one outcome.
 
-The file also keeps the earlier binary block-diagonal corollary: for CP maps
-`T₁, T₂`, one may construct a Stinespring matrix for `T₁ + T₂` by
-concatenating Kraus families and take the two block projectors as `P₁, P₂`.
+For two CP maps `T₁, T₂` that concatenated dilation gives the binary form with
+a constructed `V`.
 
 The open-system representation says: every CPTP map `T` can be written as
 `T(ρ) = tr_r(V ρ V†)` for an isometry `V`, i.e. as the reduced unitary
 evolution on a system-plus-environment.
 
-## Main definitions
-
-* `Matrix.blockDiagTopProj r s` — the projector `Cᴴ C` onto the first `r`
-  coordinates of `ℂ^{r+s}` (equals `(blockTopRows r s)ᴴ * blockTopRows r s`).
-* `Matrix.blockDiagBotProj r s` — the complementary projector onto the last
-  `s` coordinates (equals `𝟙 - blockDiagTopProj r s`).
-
 ## Main results
 
-* `Matrix.blockDiagTopProj_add_blockDiagBotProj` — the two projectors sum to
-  the identity: resolution of identity on the dilation space.
-* `Matrix.blockDiagTopProj_posSemidef`,
-  `Matrix.blockDiagBotProj_posSemidef` — both are PSD.
 * `IsCPMap.radon_nikodym_of_stinespring`
   (Wolf, *Quantum Channels & Operations*, Theorem 2.4):
   the exact rectangular Heisenberg form for maps `M_{d'}(ℂ) → M_d(ℂ)` and a
@@ -73,174 +63,60 @@ open Matrix Finset BigOperators
 
 variable {D r : ℕ}
 
-/-! ### Block-diagonal projectors on the dilation space -/
+/-! ### A dilation adapted to a family of maps -/
 
-/-- The **top-block projector** on `ℂ^{r+s}`: projects onto the first `r`
-coordinates. Equals `Cᴴ * C` where `C = blockTopRows r s`. -/
-noncomputable def Matrix.blockDiagTopProj (r s : ℕ) :
-    Matrix (Fin (r + s)) (Fin (r + s)) ℂ :=
-  (Matrix.blockTopRows r s)ᴴ * (Matrix.blockTopRows r s)
+/-- Compressing `A ⊗ diag(w)` by the Stinespring matrix of `K` weights the `j`-th Kraus term
+by `w j`. -/
+private theorem stinespringV_kronecker_diagonal {η α β : Type*} [Fintype η] [DecidableEq η]
+    [Fintype β] (K : η → Matrix β α ℂ) (w : η → ℂ) (A : Matrix β β ℂ) :
+    (stinespringV K)ᴴ * Matrix.kroneckerMap (· * ·) A (diagonal w) * stinespringV K =
+      ∑ j, w j • ((K j)ᴴ * A * K j) := by
+  ext a b
+  simp only [Matrix.mul_apply, conjTranspose_apply, stinespringV_apply, kroneckerMap_apply,
+    diagonal_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Fintype.sum_prod_type,
+    mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  simp only [Finset.mul_sum, Finset.sum_mul]
+  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
-/-- The **bottom-block projector** on `ℂ^{r+s}`: projects onto the last `s`
-coordinates. Equals `𝟙 - blockDiagTopProj r s`. -/
-noncomputable def Matrix.blockDiagBotProj (r s : ℕ) :
-    Matrix (Fin (r + s)) (Fin (r + s)) ℂ :=
-  1 - Matrix.blockDiagTopProj r s
-
-/-- Resolution of identity: `P_top + P_bot = 𝟙`. -/
-theorem Matrix.blockDiagTopProj_add_blockDiagBotProj (r s : ℕ) :
-    Matrix.blockDiagTopProj r s + Matrix.blockDiagBotProj r s = 1 := by
-  simp [Matrix.blockDiagBotProj]
-
-/-- The top-block projector is PSD (it is `CᴴC` for some `C`). -/
-theorem Matrix.blockDiagTopProj_posSemidef (r s : ℕ) :
-    (Matrix.blockDiagTopProj r s).PosSemidef :=
-  Matrix.posSemidef_conjTranspose_mul_self (Matrix.blockTopRows r s)
-
-/-- The bottom-block projector is PSD: `𝟙 - CᴴC ≥ 0` since `CᴴC ≤ 𝟙`. -/
-theorem Matrix.blockDiagBotProj_posSemidef (r s : ℕ) :
-    (Matrix.blockDiagBotProj r s).PosSemidef := by
-  have := Matrix.blockTopRows_conjTranspose_mul_le_one r s
-  rw [Matrix.le_iff] at this
-  exact this
-
-/-! ### The key Kronecker identity: `A ⊗ (CᴴC) = (𝟙 ⊗ C)ᴴ (A ⊗ 𝟙)(𝟙 ⊗ C)` -/
-
-/-- For any matrix `C : Fin r → Fin m` and `A : Fin D → Fin D`,
-  `A ⊗ (Cᴴ * C) = (𝟙 ⊗ C)ᴴ * (A ⊗ 𝟙) * (𝟙 ⊗ C)`.
-This is the Kronecker identity used in the Radon–Nikodym construction: it
-rewrites `V†(A ⊗ P)V` with `P = CᴴC` as `(C' V)† (A ⊗ 𝟙)(C' V)` with
-`C' = 𝟙 ⊗ C`. -/
-theorem Matrix.kroneckerMap_conjTranspose_mul_kroneckerMap
-    {D r m : ℕ} (A : Matrix (Fin D) (Fin D) ℂ)
-    (C : Matrix (Fin r) (Fin m) ℂ) :
-    (Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin D) (Fin D) ℂ) C)ᴴ *
-        Matrix.kroneckerMap (· * ·) A (1 : Matrix (Fin r) (Fin r) ℂ) *
-        Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin D) (Fin D) ℂ) C =
-      Matrix.kroneckerMap (· * ·) A (Cᴴ * C) := by
-  rw [Matrix.conjTranspose_kronecker]
-  rw [show (1 : Matrix (Fin D) (Fin D) ℂ)ᴴ = 1 from Matrix.conjTranspose_one]
-  rw [← Matrix.mul_kronecker_mul (A := (1 : Matrix (Fin D) (Fin D) ℂ)) (B := A)
-      (A' := Cᴴ) (B' := (1 : Matrix (Fin r) (Fin r) ℂ))]
-  rw [← Matrix.mul_kronecker_mul (A := (1 * A : Matrix (Fin D) (Fin D) ℂ))
-      (B := (1 : Matrix (Fin D) (Fin D) ℂ)) (A' := Cᴴ * 1) (B' := C)]
-  simp
-
-/-! ### Weighted Stinespring compression -/
-
-/-- Compressing a `Fin`-indexed rectangular Stinespring matrix by `P = CᴴC`
-gives the Kraus sum for the corresponding linear combinations of its blocks. -/
-theorem weighted_stinespring_eq_kraus_sum_gen
-    {η : Type*} [Fintype η] {d d' : ℕ}
-    (K : Fin r → Matrix (Fin d') (Fin d) ℂ)
-    (C : Matrix η (Fin r) ℂ) (X : Matrix (Fin d') (Fin d') ℂ) :
-    (stinespringV K)ᴴ * Matrix.kroneckerMap (· * ·) X (Cᴴ * C) * stinespringV K =
-      ∑ α : η,
-        (∑ j : Fin r, C α j • K j)ᴴ * X * (∑ j : Fin r, C α j • K j) := by
+/-- A finite family of completely positive maps has a common dilation on which the maps are
+selected by coordinate projections of the ancilla: concatenate their Kraus families. -/
+private theorem exists_labeled_dilation {ι : Type*} [Fintype ι] {d d' : ℕ}
+    (T : ι → Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ)
+    (hT : ∀ i, IsCPMap (T i)) :
+    ∃ (m : ℕ) (K : Fin m → Matrix (Fin d') (Fin d) ℂ) (Q : ι → Matrix (Fin m) (Fin m) ℂ),
+      (∀ i, (Q i).PosSemidef) ∧ ∑ i, Q i = 1 ∧
+      ∀ i A, T i A =
+        (stinespringV K)ᴴ * Matrix.kroneckerMap (· * ·) A (Q i) * stinespringV K := by
   classical
-  rw [← Matrix.kroneckerMap_conjTranspose_mul_kroneckerMap_gen X C]
-  have h_reassoc :
-      (stinespringV K)ᴴ *
-        ((Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin d') (Fin d') ℂ) C)ᴴ *
-          Matrix.kroneckerMap (· * ·) X (1 : Matrix η η ℂ) *
-          Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin d') (Fin d') ℂ) C) *
-        stinespringV K =
-      ((Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin d') (Fin d') ℂ) C) *
-          stinespringV K)ᴴ *
-        Matrix.kroneckerMap (· * ·) X (1 : Matrix η η ℂ) *
-        ((Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin d') (Fin d') ℂ) C) *
-          stinespringV K) := by
-    rw [Matrix.conjTranspose_mul]
-    simp only [Matrix.mul_assoc]
-  rw [h_reassoc]
-  let L : η → Matrix (Fin d') (Fin d) ℂ :=
-    fun α => ∑ j : Fin r, C α j • K j
-  have hlinear : stinespringV L =
-      Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin d') (Fin d') ℂ) C *
-        stinespringV K := by
-    exact stinespringV_linear_combination K C
-  rw [← hlinear]
-  exact stinespring_dual_representation L X
+  choose s B hB using hT
+  let e := (Fintype.equivFin (Σ i, Fin (s i))).symm
+  refine ⟨_, fun α ↦ (B (e α).1 (e α).2)ᴴ, fun i ↦ diagonal fun α ↦ if (e α).1 = i then 1 else 0,
+    fun i ↦ posSemidef_diagonal_iff.mpr fun α ↦ by split_ifs <;> simp, ?_, fun i A ↦ ?_⟩
+  · ext α β
+    simp only [Matrix.sum_apply, diagonal_apply, Matrix.one_apply]
+    split_ifs <;> simp
+  · rw [stinespringV_kronecker_diagonal, hB, e.sum_comp fun x ↦
+      (if x.1 = i then (1 : ℂ) else 0) • ((B x.1 x.2)ᴴᴴ * A * (B x.1 x.2)ᴴ), Fintype.sum_sigma]
+    simp [ite_smul]
 
-/-- The `j`-th ancilla block of a supplied rectangular Stinespring matrix. -/
-def stinespringBlockRectangular {d d' : ℕ}
-    (V : Matrix (Fin d' × Fin r) (Fin d) ℂ) (j : Fin r) :
-    Matrix (Fin d') (Fin d) ℂ :=
-  fun a b => V (a, j) b
-
-/-- Reassembling the ancilla blocks of a supplied rectangular Stinespring matrix
-recovers the original matrix. -/
-theorem stinespringV_stinespringBlockRectangular {d d' : ℕ}
-    (V : Matrix (Fin d' × Fin r) (Fin d) ℂ) :
-    stinespringV (stinespringBlockRectangular (r := r) V) = V := by
-  ext x b
-  rcases x with ⟨a, j⟩
-  rfl
+/-- Compressing `A ⊗ Q` by `(1 ⊗ C) V` is compressing `A ⊗ CᴴQC` by `V`. -/
+private theorem conjTranspose_mul_kronecker_mul_of_factor {α β η κ : Type*} [Fintype β]
+    [DecidableEq β] [Fintype η] [Fintype κ] (V : Matrix (β × κ) α ℂ) (C : Matrix η κ ℂ)
+    (A : Matrix β β ℂ) (Q : Matrix η η ℂ) :
+    (Matrix.kroneckerMap (· * ·) (1 : Matrix β β ℂ) C * V)ᴴ *
+        Matrix.kroneckerMap (· * ·) A Q * (Matrix.kroneckerMap (· * ·) 1 C * V) =
+      Vᴴ * Matrix.kroneckerMap (· * ·) A (Cᴴ * Q * C) * V := by
+  have h : Matrix.kroneckerMap (· * ·) A (Cᴴ * Q * C) =
+      (Matrix.kroneckerMap (· * ·) (1 : Matrix β β ℂ) C)ᴴ *
+        Matrix.kroneckerMap (· * ·) A Q * Matrix.kroneckerMap (· * ·) 1 C := by
+    rw [conjTranspose_kronecker, conjTranspose_one, ← mul_kronecker_mul, ← mul_kronecker_mul,
+      Matrix.one_mul, Matrix.mul_one]
+  rw [h, conjTranspose_mul]
+  simp only [Matrix.mul_assoc]
 
 /-! ### Wolf Theorem 2.4 (finite-family supplied Stinespring form) -/
-
-open scoped Classical in
-private theorem exists_labeled_kraus_family {ι : Type*} [Fintype ι] {d d' : ℕ}
-    {T : Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ}
-    (Tᵢ : ι → Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ)
-    (hTᵢ : ∀ i, IsCPMap (Tᵢ i))
-    (hsum : (∑ i, Tᵢ i) = T) :
-    ∃ (m : ℕ) (label : Fin m → ι) (B : Fin m → Matrix (Fin d) (Fin d') ℂ),
-      (∀ i A, Tᵢ i A = ∑ α : Fin m, if label α = i then B α * A * (B α)ᴴ else 0) ∧
-      (∀ A, ∑ α : Fin m, B α * A * (B α)ᴴ = T A) := by
-  classical
-  let s : ι → ℕ := fun i => Classical.choose (hTᵢ i)
-  let B₀ : (i : ι) → Fin (s i) → Matrix (Fin d) (Fin d') ℂ :=
-    fun i => Classical.choose (Classical.choose_spec (hTᵢ i))
-  have hB₀ : ∀ i A, Tᵢ i A = ∑ a : Fin (s i), B₀ i a * A * (B₀ i a)ᴴ := by
-    intro i
-    exact Classical.choose_spec (Classical.choose_spec (hTᵢ i))
-  let Row := Sigma fun i : ι => Fin (s i)
-  let m := Fintype.card Row
-  let e : Row ≃ Fin m := Fintype.equivFin Row
-  let label : Fin m → ι := fun α => (e.symm α).1
-  let B : Fin m → Matrix (Fin d) (Fin d') ℂ := fun α =>
-    B₀ (e.symm α).1 (e.symm α).2
-  have hComponent : ∀ i A,
-      Tᵢ i A = ∑ α : Fin m, if label α = i then B α * A * (B α)ᴴ else 0 := by
-    intro i A
-    rw [hB₀ i A]
-    calc
-      ∑ a : Fin (s i), B₀ i a * A * (B₀ i a)ᴴ =
-          ∑ x : Row,
-            if x.1 = i then B₀ x.1 x.2 * A * (B₀ x.1 x.2)ᴴ else 0 := by
-        rw [Fintype.sum_sigma]
-        simp
-      _ = ∑ α : Fin m,
-            if (e.symm α).1 = i then
-              B₀ (e.symm α).1 (e.symm α).2 * A *
-                (B₀ (e.symm α).1 (e.symm α).2)ᴴ
-            else 0 := by
-        exact (e.symm.sum_comp fun x : Row =>
-          if x.1 = i then B₀ x.1 x.2 * A * (B₀ x.1 x.2)ᴴ else 0).symm
-  have hTotalKraus : ∀ A, ∑ α : Fin m, B α * A * (B α)ᴴ = T A := by
-    intro A
-    change (∑ α : Fin m,
-      B₀ (e.symm α).1 (e.symm α).2 * A *
-        (B₀ (e.symm α).1 (e.symm α).2)ᴴ) = T A
-    calc
-      ∑ α : Fin m,
-          B₀ (e.symm α).1 (e.symm α).2 * A *
-            (B₀ (e.symm α).1 (e.symm α).2)ᴴ =
-          ∑ x : Row, B₀ x.1 x.2 * A * (B₀ x.1 x.2)ᴴ := by
-        exact e.symm.sum_comp fun x : Row => B₀ x.1 x.2 * A * (B₀ x.1 x.2)ᴴ
-      _ = ∑ i : ι, ∑ a : Fin (s i), B₀ i a * A * (B₀ i a)ᴴ := by
-        rw [Fintype.sum_sigma]
-      _ = ∑ i : ι, Tᵢ i A := by
-        refine Finset.sum_congr rfl ?_
-        intro i _
-        exact (hB₀ i A).symm
-      _ = T A := by
-        have happ := congrArg
-          (fun S : Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ =>
-            S A) hsum
-        simpa [Finset.sum_apply] using happ
-  exact ⟨m, label, B, hComponent, hTotalKraus⟩
 
 /-- **Wolf Theorem 2.4 (rectangular Radon--Nikodym for quantum instruments).**
 
@@ -274,150 +150,46 @@ theorem IsCPMap.radon_nikodym_of_stinespring
   by_cases hd' : d' = 0
   · subst d'
     let i₀ : ι := Classical.choice ‹Nonempty ι›
-    refine ⟨fun i => if i = i₀ then 1 else 0, ?_, ?_, ?_⟩
-    · intro i
-      by_cases hi : i = i₀
-      · simp [hi, Matrix.PosSemidef.one]
-      · simp [hi, Matrix.PosSemidef.zero]
-    · simp [i₀]
-    · intro i A
-      have hA : A = 0 := Subsingleton.elim _ _
-      subst A
-      simp
+    refine ⟨fun i ↦ if i = i₀ then 1 else 0, fun i ↦ ?_, by simp,
+      fun i A ↦ by simp [Subsingleton.elim A 0]⟩
+    dsimp only
+    split_ifs
+    exacts [.one, .zero]
   · let _ : NeZero d' := ⟨hd'⟩
-    obtain ⟨m, label, B, hComponent, hTotalKraus⟩ := exists_labeled_kraus_family Tᵢ hTᵢ hsum
-    let Khat : Fin m → Matrix (Fin d') (Fin d) ℂ := fun α => (B α)ᴴ
-    let Vhat : Matrix (Fin d' × Fin m) (Fin d) ℂ := stinespringV Khat
-    have hTCP : IsCPMap T :=
-      ⟨m, B, fun A => (hTotalKraus A).symm⟩
-    have hVhat : ∀ A : Matrix (Fin d') (Fin d') ℂ,
-        T A = Vhatᴴ * stinespringPi (r := m) A * Vhat := by
+    obtain ⟨m, K, Q, hQ, hQsum, hTQ⟩ := exists_labeled_dilation Tᵢ hTᵢ
+    have hK : ∀ A, T A = (stinespringV K)ᴴ * stinespringPi (r := m) A * stinespringV K := by
       intro A
-      calc
-        T A = ∑ α : Fin m, B α * A * (B α)ᴴ := (hTotalKraus A).symm
-        _ = Vhatᴴ * stinespringPi (r := m) A * Vhat := by
-          rw [stinespringPi, stinespring_dual_representation]
-          simp [Khat]
-    have hV' : ∀ A : Matrix (Fin d') (Fin d') ℂ,
-        T A = Vᴴ * stinespringPi (r := r) A * V := by
-      simpa [stinespringPi] using hV
-    obtain ⟨C, hC, hVfactor, _⟩ :=
-      CPDominates.exists_supplied_stinespring_contraction hTCP hTCP
-        (CPDominates.refl T) Vhat V hVhat hV'
-    let K : Fin r → Matrix (Fin d') (Fin d) ℂ := stinespringBlockRectangular V
-    have hVeq : stinespringV K = V :=
-      stinespringV_stinespringBlockRectangular (r := r) V
-    have hKhat : ∀ α, Khat α = ∑ j : Fin r, C α j • K j := by
-      have hlinear :
-          stinespringV (fun α : Fin m => ∑ j : Fin r, C α j • K j) = Vhat := by
-        calc
-          stinespringV (fun α : Fin m => ∑ j : Fin r, C α j • K j) =
-              Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin d') (Fin d') ℂ) C *
-                stinespringV K := stinespringV_linear_combination K C
-          _ = Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin d') (Fin d') ℂ) C *
-                V := by rw [hVeq]
-          _ = Vhat := hVfactor.symm
-      intro α
-      ext a b
-      have hentry := congr_fun (congr_fun hlinear (a, α)) b
-      simpa only [Vhat, stinespringV_apply] using hentry.symm
-    have hBlinear : ∀ α, (∑ j : Fin r, C α j • K j)ᴴ = B α := by
-      intro α
-      rw [← hKhat α]
-      simp [Khat]
-    let F : ι → Matrix (Fin m) (Fin r) ℂ := fun i α j =>
-      if label α = i then C α j else 0
-    let E : ι → Matrix (Fin r) (Fin r) ℂ := fun i => (F i)ᴴ * F i
-    let R : Matrix (Fin r) (Fin r) ℂ := 1 - Cᴴ * C
-    have hEpos : ∀ i, (E i).PosSemidef := fun i =>
-      Matrix.posSemidef_conjTranspose_mul_self (F i)
-    have hRpos : R.PosSemidef := by
-      change (1 - Cᴴ * C).PosSemidef
-      exact Matrix.le_iff.mp hC
-    have hEcomponent : ∀ i A,
-        Tᵢ i A = Vᴴ * Matrix.kroneckerMap (· * ·) A (E i) * V := by
-      intro i A
-      calc
-        Tᵢ i A = ∑ α : Fin m,
-            if label α = i then B α * A * (B α)ᴴ else 0 := hComponent i A
-        _ = ∑ α : Fin m, (∑ j : Fin r, F i α j • K j)ᴴ * A *
-              (∑ j : Fin r, F i α j • K j) := by
-            refine Finset.sum_congr rfl ?_
-            intro α _
-            by_cases hα : label α = i
-            · have hlin : (∑ j : Fin r, F i α j • K j)ᴴ = B α := by
-                simpa only [F, hα, ite_true] using hBlinear α
-              rw [ite_eq_left hα, ← hlin]
-              simp only [Matrix.conjTranspose_conjTranspose]
-            · have hzero : ∑ j : Fin r, F i α j • K j = 0 := by
-                simp [F, hα]
-              rw [ite_eq_right hα, hzero]
-              simp
-        _ = (stinespringV K)ᴴ * Matrix.kroneckerMap (· * ·) A (E i) *
-              stinespringV K := by
-            change (∑ α : Fin m, (∑ j : Fin r, F i α j • K j)ᴴ * A *
-                (∑ j : Fin r, F i α j • K j)) =
-              (stinespringV K)ᴴ *
-                Matrix.kroneckerMap (· * ·) A ((F i)ᴴ * F i) * stinespringV K
-            rw [weighted_stinespring_eq_kraus_sum_gen]
-        _ = Vᴴ * Matrix.kroneckerMap (· * ·) A (E i) * V := by rw [hVeq]
-    have hsumE : ∑ i, E i = Cᴴ * C := by
-      ext j k
-      simp only [E, Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl ?_
-      intro α _
-      rw [Finset.sum_eq_single (label α)]
-      · simp [F]
-      · intro i _ hi
-        have hne : label α ≠ i := fun h => hi h.symm
-        simp [F, hne]
-      · intro h
-        exact absurd (Finset.mem_univ (label α)) h
-    have htotalC : ∀ A : Matrix (Fin d') (Fin d') ℂ,
-        Vᴴ * Matrix.kroneckerMap (· * ·) A (Cᴴ * C) * V = T A := by
+      have h : stinespringPi (r := m) A = ∑ i, Matrix.kroneckerMap (· * ·) A (Q i) := by
+        ext x y
+        simp only [stinespringPi, ← hQsum, Matrix.sum_apply, kroneckerMap_apply, Finset.mul_sum]
+      simp only [h, Matrix.mul_sum, Matrix.sum_mul, ← hsum, LinearMap.sum_apply, hTQ]
+    have hT : IsCPMap T := ⟨m, fun j ↦ (K j)ᴴ, fun A ↦ by
+      simp only [hK, stinespringPi, stinespring_dual_representation, conjTranspose_conjTranspose]⟩
+    obtain ⟨C, hC, hfactor, -⟩ :=
+      CPDominates.exists_supplied_stinespring_contraction hT hT (CPDominates.refl T)
+        (stinespringV K) V hK hV
+    have hE : ∀ i A, Tᵢ i A = Vᴴ * Matrix.kroneckerMap (· * ·) A (Cᴴ * Q i * C) * V :=
+      fun i A ↦ by rw [hTQ, hfactor, conjTranspose_mul_kronecker_mul_of_factor]
+    have hR : ∀ A : Matrix (Fin d') (Fin d') ℂ,
+        Vᴴ * Matrix.kroneckerMap (· * ·) A (1 - Cᴴ * C) * V = 0 := by
       intro A
-      rw [← Matrix.kroneckerMap_conjTranspose_mul_kroneckerMap_gen A C]
-      rw [show Vᴴ *
-          ((Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin d') (Fin d') ℂ) C)ᴴ *
-            Matrix.kroneckerMap (· * ·) A (1 : Matrix (Fin m) (Fin m) ℂ) *
-            Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin d') (Fin d') ℂ) C) * V =
-          (Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin d') (Fin d') ℂ) C * V)ᴴ *
-            Matrix.kroneckerMap (· * ·) A (1 : Matrix (Fin m) (Fin m) ℂ) *
-            (Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin d') (Fin d') ℂ) C * V) by
-        rw [Matrix.conjTranspose_mul]
-        simp only [Matrix.mul_assoc]]
-      rw [← hVfactor]
-      exact (hVhat A).symm
-    have hResidual : ∀ A : Matrix (Fin d') (Fin d') ℂ,
-        Vᴴ * Matrix.kroneckerMap (· * ·) A R * V = 0 := by
-      intro A
-      have hkron : Matrix.kroneckerMap (· * ·) A R =
-          Matrix.kroneckerMap (· * ·) A (1 : Matrix (Fin r) (Fin r) ℂ) -
-            Matrix.kroneckerMap (· * ·) A (Cᴴ * C) := by
-        ext ⟨a, j⟩ ⟨b, k⟩
-        simp [R, Matrix.kroneckerMap_apply]
-        ring
-      rw [hkron, Matrix.mul_sub, Matrix.sub_mul, ← hV A, htotalC A, sub_self]
+      have h := hK A
+      rw [hfactor, stinespringPi, conjTranspose_mul_kronecker_mul_of_factor, Matrix.mul_one,
+        hV] at h
+      have hsub : Matrix.kroneckerMap (· * ·) A (1 - Cᴴ * C) =
+          Matrix.kroneckerMap (· * ·) A 1 - Matrix.kroneckerMap (· * ·) A (Cᴴ * C) := by
+        ext
+        simp [mul_sub]
+      rw [hsub, Matrix.mul_sub, Matrix.sub_mul, h, sub_self]
     let i₀ : ι := Classical.choice ‹Nonempty ι›
-    let P : ι → Matrix (Fin r) (Fin r) ℂ := fun i =>
-      E i + if i = i₀ then R else 0
-    refine ⟨P, ?_, ?_, ?_⟩
-    · intro i
-      by_cases hi : i = i₀
-      · simpa [P, hi] using (hEpos i).add hRpos
-      · simpa [P, hi] using hEpos i
-    · calc
-        ∑ i, P i = (∑ i, E i) + R := by
-          simp [P, Finset.sum_add_distrib, i₀]
-        _ = Cᴴ * C + (1 - Cᴴ * C) := by rw [hsumE]
-        _ = 1 := by simp
-    · intro i A
-      by_cases hi : i = i₀
-      · rw [show P i = E i + R by simp [P, hi]]
-        rw [Matrix.kroneckerMap_add_right (· * ·) (fun a b c => mul_add a b c)]
-        rw [Matrix.mul_add, Matrix.add_mul, ← hEcomponent i A, hResidual A, add_zero]
-      · simpa [P, hi] using hEcomponent i A
+    refine ⟨fun i ↦ Cᴴ * Q i * C + if i = i₀ then 1 - Cᴴ * C else 0, fun i ↦ ?_, ?_, fun i A ↦ ?_⟩
+    · refine ((hQ i).conjTranspose_mul_mul_same C).add ?_
+      split_ifs
+      exacts [Matrix.le_iff.mp hC, .zero]
+    · rw [Finset.sum_add_distrib, ← Matrix.sum_mul, ← Matrix.mul_sum, hQsum]
+      simp
+    · rw [Matrix.kroneckerMap_add_right _ mul_add, Matrix.mul_add, Matrix.add_mul, ← hE]
+      split_ifs <;> simp [hR]
 
 /-! ### Wolf Theorem 2.4 (Radon–Nikodym, binary form) -/
 
@@ -432,11 +204,7 @@ For completely positive maps `T₁, T₂`, there exist:
 * with `P₁ + P₂ = 𝟙_m`,
 
 such that each `Tᵢ` is recovered by the weighted Stinespring formula
-`Tᵢ(A) = V† (A ⊗ Pᵢ) V`.
-
-In the canonical realization returned below, `K` is the append of the Kraus
-families of `T₁` and `T₂`, and `P₁, P₂` are the orthogonal block projectors
-onto the two halves of the dilation space. -/
+`Tᵢ(A) = V† (A ⊗ Pᵢ) V`. -/
 theorem IsCPMap.exists_radon_nikodym
     {T₁ T₂ : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hT₁ : IsCPMap T₁) (hT₂ : IsCPMap T₂) :
@@ -451,112 +219,9 @@ theorem IsCPMap.exists_radon_nikodym
         (stinespringV K)ᴴ *
           Matrix.kroneckerMap (· * ·) A P₂ *
           stinespringV K) := by
-  -- Heisenberg-form Kraus families for T₁ and T₂.
-  obtain ⟨r₁, K₁, hK₁⟩ := exists_stinespring_dilation T₁ hT₁
-  obtain ⟨s, L, hL⟩ := hT₂
-  -- Convert L to Heisenberg orientation.
-  let Lh : Fin s → Matrix (Fin D) (Fin D) ℂ := fun j => (L j)ᴴ
-  let K : Fin (r₁ + s) → Matrix (Fin D) (Fin D) ℂ := Fin.append K₁ Lh
-  -- T₁(A) = V†(A ⊗ P_top)V.
-  have hT₁_kron (A : Matrix (Fin D) (Fin D) ℂ) : T₁ A =
-      (stinespringV K)ᴴ * Matrix.kroneckerMap (· * ·) A (Matrix.blockDiagTopProj r₁ s) *
-        stinespringV K := by
-    -- Use the Kronecker identity: A ⊗ P_top = (𝟙 ⊗ C)ᴴ (A ⊗ 𝟙)(𝟙 ⊗ C).
-    rw [Matrix.blockDiagTopProj,
-        ← Matrix.kroneckerMap_conjTranspose_mul_kroneckerMap A
-          (Matrix.blockTopRows r₁ s)]
-    -- Reassociate the product so that the outer factors combine into
-    -- `((𝟙 ⊗ C) V)ᴴ` and `(𝟙 ⊗ C) V`.
-    rw [show (stinespringV K)ᴴ *
-        ((Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin D) (Fin D) ℂ)
-            (Matrix.blockTopRows r₁ s))ᴴ *
-          Matrix.kroneckerMap (· * ·) A
-            (1 : Matrix (Fin r₁) (Fin r₁) ℂ) *
-          Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin D) (Fin D) ℂ)
-            (Matrix.blockTopRows r₁ s)) *
-        stinespringV K =
-      ((Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin D) (Fin D) ℂ)
-            (Matrix.blockTopRows r₁ s)) * stinespringV K)ᴴ *
-        Matrix.kroneckerMap (· * ·) A (1 : Matrix (Fin r₁) (Fin r₁) ℂ) *
-        ((Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin D) (Fin D) ℂ)
-            (Matrix.blockTopRows r₁ s)) * stinespringV K) from by
-      rw [Matrix.conjTranspose_mul]
-      simp only [Matrix.mul_assoc]]
-    rw [← stinespringV_eq_kronecker_blockTopRows_mul_append K₁ Lh]
-    -- Now the goal is T₁(A) = (stinespringV K₁)ᴴ * (A ⊗ 𝟙) * (stinespringV K₁).
-    have : (stinespringV K₁)ᴴ *
-        Matrix.kroneckerMap (· * ·) A (1 : Matrix (Fin r₁) (Fin r₁) ℂ) *
-        stinespringV K₁ =
-        (stinespringV K₁)ᴴ * stinespringPi (r := r₁) A * stinespringV K₁ := rfl
-    rw [this, ← hK₁]
-  refine ⟨r₁ + s, K, Matrix.blockDiagTopProj r₁ s, Matrix.blockDiagBotProj r₁ s,
-    Matrix.blockDiagTopProj_posSemidef r₁ s,
-    Matrix.blockDiagBotProj_posSemidef r₁ s,
-    Matrix.blockDiagTopProj_add_blockDiagBotProj r₁ s, hT₁_kron, fun A ↦ ?_⟩
-  -- T₂(A) = V†(A ⊗ P_bot)V.
-  -- Strategy: decompose P_bot = CᴴC where C is the "bottom-block rows" matrix.
-  -- Easier: use the identity A ⊗ P_bot = A ⊗ 𝟙 - A ⊗ P_top, so
-  -- V†(A ⊗ P_bot)V = V†(A ⊗ 𝟙)V - V†(A ⊗ P_top)V = T(A) - T₁(A) = T₂(A).
-  have hT_decomp : ∀ A, T₁ A + T₂ A =
-      (stinespringV K)ᴴ * stinespringPi (r := r₁ + s) A * stinespringV K := by
-    intro A
-    have hK₁_kraus : T₁ A = ∑ i : Fin r₁, (K₁ i)ᴴ * A * (K₁ i) := by
-      rw [hK₁]
-      exact stinespring_dual_representation (K := K₁) (A := A)
-    rw [hK₁_kraus, hL]
-    have hLsum : ∑ j : Fin s, L j * A * (L j)ᴴ =
-        ∑ j : Fin s, (Lh j)ᴴ * A * (Lh j) := by
-      refine Finset.sum_congr rfl ?_
-      intro j _; simp [Lh]
-    rw [hLsum]
-    have hSplit : ∑ j : Fin (r₁ + s), (K j)ᴴ * A * (K j) =
-        (∑ i : Fin r₁, (K₁ i)ᴴ * A * (K₁ i)) +
-        (∑ j : Fin s, (Lh j)ᴴ * A * (Lh j)) := by
-      rw [Fin.sum_univ_add]
-      refine congrArg₂ (· + ·) (Finset.sum_congr rfl ?_) (Finset.sum_congr rfl ?_)
-      · intro i _
-        rw [show K (Fin.castAdd s i) = K₁ i by simp [K, Fin.append_left]]
-      · intro j _
-        rw [show K (Fin.natAdd r₁ j) = Lh j by simp [K, Fin.append_right]]
-    rw [← hSplit]
-    exact (stinespring_dual_representation (K := K) (A := A)).symm
-  -- Now T₂(A) = (T₁+T₂)(A) - T₁(A), and decompose the Kronecker product.
-  have h_bot_decomp :
-      Matrix.kroneckerMap (· * ·) A
-        (Matrix.blockDiagBotProj r₁ s) =
-      Matrix.kroneckerMap (· * ·) A
-        (1 : Matrix (Fin (r₁ + s)) (Fin (r₁ + s)) ℂ) -
-      Matrix.kroneckerMap (· * ·) A
-        (Matrix.blockDiagTopProj r₁ s) := by
-    rw [Matrix.blockDiagBotProj]
-    ext ⟨i, j⟩ ⟨i', j'⟩
-    simp [Matrix.kroneckerMap, Matrix.sub_apply, mul_sub]
-  calc T₂ A
-      = (T₁ A + T₂ A) - T₁ A := by abel
-    _ = (stinespringV K)ᴴ *
-          stinespringPi (r := r₁ + s) A *
-          stinespringV K - T₁ A := by rw [hT_decomp]
-    _ = (stinespringV K)ᴴ *
-          Matrix.kroneckerMap (· * ·) A
-            (1 : Matrix (Fin (r₁ + s)) (Fin (r₁ + s)) ℂ) *
-          stinespringV K -
-        (stinespringV K)ᴴ *
-          Matrix.kroneckerMap (· * ·) A
-            (Matrix.blockDiagTopProj r₁ s) *
-          stinespringV K := by
-        rw [hT₁_kron]
-        rfl
-    _ = (stinespringV K)ᴴ *
-          (Matrix.kroneckerMap (· * ·) A
-            (1 : Matrix (Fin (r₁ + s)) (Fin (r₁ + s)) ℂ) -
-           Matrix.kroneckerMap (· * ·) A
-            (Matrix.blockDiagTopProj r₁ s)) *
-          stinespringV K := by
-        rw [Matrix.mul_sub, Matrix.sub_mul]
-    _ = (stinespringV K)ᴴ *
-          Matrix.kroneckerMap (· * ·) A
-            (Matrix.blockDiagBotProj r₁ s) *
-          stinespringV K := by rw [← h_bot_decomp]
+  obtain ⟨m, K, Q, hQ, hQsum, hT⟩ :=
+    exists_labeled_dilation ![T₁, T₂] (by simp [Fin.forall_fin_two, hT₁, hT₂])
+  exact ⟨m, K, Q 0, Q 1, hQ 0, hQ 1, by simpa using hQsum, hT 0, hT 1⟩
 
 /-! ### Wolf Theorem 2.5 (open-system representation) -/
 

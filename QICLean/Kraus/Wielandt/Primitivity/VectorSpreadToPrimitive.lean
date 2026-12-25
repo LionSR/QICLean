@@ -349,7 +349,7 @@ section UniformPositivity
 /-- If the trace-pairing bilinear form `Q_{E^n}(B)` has strictly positive real
 part for every nonzero `B`, then the word span at length `n` is all of `M_D(ℂ)`. -/
 private theorem wordSpan_eq_top_of_tracePairBilin_re_pos
-    [Fintype ι] [NeZero D]
+    [Fintype ι]
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ)
     (hpos : ∀ B : Matrix (Fin D) (Fin D) ℂ, B ≠ 0 →
       0 < (tracePairBilin (((mapLM K) ^ n : _)) B).re) :

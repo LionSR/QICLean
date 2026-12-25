@@ -77,7 +77,7 @@ theorem projectiveEDist_le_of_tendsto
     hC hui hui₀ hvi hvi₀ ENNReal.toReal_nonneg).1 hdi⟩
 
 private theorem tendsto_add_smul_nhdsWithin_zero {G : Type*} [NormedAddCommGroup G]
-    [NormedSpace ℝ G] (f : E → G) (hf : Continuous f) (p q : E) :
+    (f : E → G) (hf : Continuous f) (p q : E) :
     Tendsto (fun t : ℝ => f (p + t • q)) (𝓝[>] (0 : ℝ)) (𝓝 (f p)) := by
   have hc : Continuous (fun t : ℝ => f (p + t • q)) := by fun_prop
   simpa only [ContinuousWithinAt, zero_smul, add_zero] using

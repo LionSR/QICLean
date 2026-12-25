@@ -156,11 +156,11 @@ theorem tendsto_norm_starProjection_comp_sub_zero_of_supported_factorizations
     {ι : Type*} {l : Filter ι} {𝕜 : Type*} [RCLike 𝕜]
     {E G W F : ι → Type*}
     [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpace 𝕜 (E i)]
-    [∀ i, FiniteDimensional 𝕜 (E i)] [∀ i, CompleteSpace (E i)]
+    [∀ i, FiniteDimensional 𝕜 (E i)]
     [∀ i, NormedAddCommGroup (G i)] [∀ i, InnerProductSpace 𝕜 (G i)]
     [∀ i, FiniteDimensional 𝕜 (G i)] [∀ i, CompleteSpace (G i)]
     [∀ i, NormedAddCommGroup (W i)] [∀ i, InnerProductSpace 𝕜 (W i)]
-    [∀ i, FiniteDimensional 𝕜 (W i)] [∀ i, CompleteSpace (W i)]
+    [∀ i, FiniteDimensional 𝕜 (W i)]
     [∀ i, NormedAddCommGroup (F i)] [∀ i, InnerProductSpace 𝕜 (F i)]
     [∀ i, CompleteSpace (F i)]
     (T : (i : ι) → E i →L[𝕜] F i) (L : (i : ι) → G i →L[𝕜] F i)

@@ -507,62 +507,28 @@ private theorem gram_case_realJordanTwo {R X : Matrix (Fin 4) (Fin 4) ℝ}
     | negative => simp [s] at hs_nn; norm_num at hs_nn
   have hB_eq : B = nonDiagonalGramBlock a d₂ d₃ := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [B, nonDiagonalGramBlock, hs_pos]
-  have ha_nonneg : 0 ≤ a := by
-    by_contra hlt; push Not at hlt
-    let t : ℝ := -1 / a
-    have ht_pos : 0 < t := div_pos_of_neg_of_neg (by norm_num) hlt
-    have h := hBcone ![t + 1, 0, 0, t - 1]
-      (by simp only [Matrix.cons_val_zero]; linarith)
-      (by
-        rw [minkowskiForm_eq]
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
-        linarith)
-    rw [hBquad, hs_pos] at h
-    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] at h
-    have hat : a * t = -1 := mul_div_cancel₀ (-1) hlt.ne
-    linarith
-  have hd₂_le : d₂ ≤ a := by
-    by_contra hlt; push Not at hlt
-    let t : ℝ := 1 / (d₂ - a) + 1
-    have h := hBcone ![t ^ 2 + 1, 2 * t, 0, t ^ 2 - 1]
+  have hle (p q : ℝ) (hpq : p ^ 2 + q ^ 2 = 1) : d₂ * p ^ 2 + d₃ * q ^ 2 ≤ a := by
+    by_contra! hlt
+    set δ : ℝ := d₂ * p ^ 2 + d₃ * q ^ 2 - a with hδ
+    have hδ0 : 0 < δ := sub_pos.mpr hlt
+    let t : ℝ := 1 / δ + 1
+    have h := hBcone ![t ^ 2 + 1, 2 * t * p, 2 * t * q, t ^ 2 - 1]
       (by simp only [Matrix.cons_val_zero]; positivity)
       (by
         rw [minkowskiForm_eq]
         simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
           Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
-        linarith [show (t ^ 2 + 1) * (t ^ 2 + 1) - 2 * t * (2 * t) - 0 * 0 -
-          (t ^ 2 - 1) * (t ^ 2 - 1) = 0 by ring])
+        exact le_of_eq (by linear_combination 4 * t ^ 2 * hpq))
     rw [hBquad, hs_pos] at h
     simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] at h
-    have hdt : (d₂ - a) * t = 1 + (d₂ - a) := by
-      simp only [t]; field_simp [(sub_pos.mpr hlt).ne']
-    have ht_gt : 1 < t := by
-      have : 0 < 1 / (d₂ - a) := div_pos zero_lt_one (sub_pos.mpr hlt)
-      linarith
-    nlinarith only [hlt, h, hdt]
-  have hd₃_le : d₃ ≤ a := by
-    by_contra hlt; push Not at hlt
-    let t : ℝ := 1 / (d₃ - a) + 1
-    have h := hBcone ![t ^ 2 + 1, 0, 2 * t, t ^ 2 - 1]
-      (by simp only [Matrix.cons_val_zero]; positivity)
-      (by
-        rw [minkowskiForm_eq]
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
-        linarith [show (t ^ 2 + 1) * (t ^ 2 + 1) - 0 * 0 - 2 * t * (2 * t) -
-          (t ^ 2 - 1) * (t ^ 2 - 1) = 0 by ring])
-    rw [hBquad, hs_pos] at h
-    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-      Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons] at h
-    have hdt : (d₃ - a) * t = 1 + (d₃ - a) := by
-      simp only [t]; field_simp [(sub_pos.mpr hlt).ne']
-    have ht_gt : 1 < t := by
-      have : 0 < 1 / (d₃ - a) := div_pos zero_lt_one (sub_pos.mpr hlt)
-      linarith
-    nlinarith only [hlt, h, hdt]
+    have hδt : δ * t = 1 + δ := by simp only [t]; field_simp
+    have ht : 1 < t := lt_add_of_pos_left 1 (one_div_pos.mpr hδ0)
+    have h' : 2 * (δ * t) * t ≤ 1 := by rw [hδ]; linarith only [h]
+    rw [hδt] at h'
+    nlinarith only [h', ht, hδ0]
+  have hd₂_le : d₂ ≤ a := by simpa using hle 1 0 (by norm_num)
+  have hd₃_le : d₃ ≤ a := by simpa using hle 0 1 (by norm_num)
   have hAB : (K * R) * minkowskiMetric * (K * R).transpose = B := by
     calc (K * R) * minkowskiMetric * (K * R).transpose
         = K * (R * minkowskiMetric * R.transpose) * K.transpose := by
@@ -581,7 +547,7 @@ private theorem gram_case_realJordanTwo {R X : Matrix (Fin 4) (Fin 4) ℝ}
       (v := ![0, 0, 1, 0]) (by rw [hBquad]; simp; linarith)
       (by simp [B, dotProduct, mulVec, Fin.sum_univ_four])
   obtain ⟨L, hLdet, hLM, hL00, hLG⟩ := upgrade_to_special_orthochronous hK_M hK00 hPinv
-  refine ⟨L, hLdet, hLM, hL00, ha_nonneg, hd₂_nonneg, hd₂_le, hd₃_nonneg, hd₃_le, ?_⟩
+  refine ⟨L, hLdet, hLM, hL00, hd₂_nonneg.trans hd₂_le, hd₂_nonneg, hd₂_le, hd₃_nonneg, hd₃_le, ?_⟩
   calc (L⁻¹ * R) * minkowskiMetric * (L⁻¹ * R).transpose
       = L⁻¹ * (R * minkowskiMetric * R.transpose) * (L⁻¹).transpose := by
           rw [transpose_mul]; simp only [Matrix.mul_assoc]

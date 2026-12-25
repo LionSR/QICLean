@@ -146,110 +146,29 @@ theorem spectralRadius_eq_of_posDef_eigenvector_of_positive
     spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) T) =
       ENNReal.ofReal r := by
+  let Φ : (Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) ≃ₐ[ℂ] MatrixCLM (Fin D) :=
+    Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
   let S : Matrix (Fin D) (Fin D) ℂ := CFC.sqrt X
-  have hS_herm : Sᴴ = S := by
-    simpa [S] using Matrix.conjTranspose_cfc_sqrt (ρ := X)
-  have hS_det : S.det ≠ 0 := by
-    exact (by simpa [S] using hX.isUnit_det_cfc_sqrt.ne_zero)
-  have hS_inv_mul : S⁻¹ * S = 1 :=
-    Matrix.nonsing_inv_mul S (Ne.isUnit hS_det)
-  have hS_mul_inv : S * S⁻¹ = 1 :=
-    Matrix.mul_nonsing_inv S (Ne.isUnit hS_det)
-  have hS_sq : S * S = X := by
-    change CFC.sqrt X * CFC.sqrt X = X
-    exact CFC.sqrt_mul_sqrt_self X hX.posSemidef.nonneg
-  have hr_complex : (r : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
-  let T' : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
-    (r : ℂ)⁻¹ • similarityMap (D := D) S T
-  have hscale_nonneg : (0 : ℂ) ≤ (r : ℂ)⁻¹ := by
-    exact inv_nonneg.mpr (by exact_mod_cast hr.le)
-  have hT'_pos : IsPositiveMap T' := by
-    intro A hA
-    have hsim := hT.similarityMap S A hA
-    simpa only [T', LinearMap.smul_apply] using hsim.smul hscale_nonneg
-  have hT'_one : T' 1 = 1 := by
-    change (r : ℂ)⁻¹ •
-      (S⁻¹ * T (S * (1 : Matrix (Fin D) (Fin D) ℂ) * Sᴴ) * (Sᴴ)⁻¹) = 1
-    rw [Matrix.mul_one, hS_herm, hS_sq, hEig]
-    rw [Matrix.mul_smul, Matrix.smul_mul, smul_smul, inv_mul_cancel₀ hr_complex,
-      one_smul]
-    calc
-      S⁻¹ * X * S⁻¹ = S⁻¹ * (S * S) * S⁻¹ := by rw [hS_sq]
-      _ = (S⁻¹ * S) * (S * S⁻¹) := by simp only [Matrix.mul_assoc]
-      _ = 1 := by rw [hS_inv_mul, hS_mul_inv, Matrix.one_mul]
-  have hrad_T' : spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) T') = 1 :=
-    hT'_pos.spectralRadius_eq_one_of_map_one_eq_one hT'_one
-  have hsim : spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (similarityMap (D := D) S T)) =
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) T) :=
-    spectralRadius_similarityMap_eq (D := D) S hS_det T
-  have hscale : spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) T') =
-      (‖((r : ℂ)⁻¹)‖₊ : ℝ≥0∞) *
-        spectralRadius ℂ
-          ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-            (similarityMap (D := D) S T)) := by
-    have hT'_clm :
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) T') =
-          (r : ℂ)⁻¹ •
-            ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-              (similarityMap (D := D) S T)) := by
-      rfl
-    rw [hT'_clm]
-    simpa only [eNorm_eq_nnNorm] using spectralRadius_smul (r : ℂ)⁻¹
-      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (similarityMap (D := D) S T))
-  have hnorm_inv : (‖((r : ℂ)⁻¹)‖₊ : ℝ≥0∞) = (ENNReal.ofReal r)⁻¹ := by
-    let rInvNN : ℝ≥0 := ⟨r⁻¹, by positivity⟩
-    have hnorm_cast : ‖(r : ℂ)‖ = r := by
-      simp [abs_of_pos hr]
-    have hnorm_nnn : ‖((r : ℂ)⁻¹)‖₊ = rInvNN := by
-      apply NNReal.eq
-      change ‖((r : ℂ)⁻¹)‖ = (rInvNN : ℝ)
-      rw [show (rInvNN : ℝ) = r⁻¹ by rfl, norm_inv]
-      simpa using congrArg Inv.inv hnorm_cast
-    calc
-      (‖((r : ℂ)⁻¹)‖₊ : ℝ≥0∞) = (rInvNN : ℝ≥0∞) :=
-        congrArg (fun x : ℝ≥0 => (x : ℝ≥0∞)) hnorm_nnn
-      _ = ENNReal.ofReal (r⁻¹) := by
-        rw [← ENNReal.ofReal_coe_nnreal]
-        rfl
-      _ = (ENNReal.ofReal r)⁻¹ := by rw [ENNReal.ofReal_inv_of_pos hr]
-  have hscaled_one : (ENNReal.ofReal r)⁻¹ *
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) T) = 1 := by
-    calc
-      (ENNReal.ofReal r)⁻¹ *
-          spectralRadius ℂ
-            ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) T)
-          = (‖((r : ℂ)⁻¹)‖₊ : ℝ≥0∞) *
-              spectralRadius ℂ
-                ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-                  (similarityMap (D := D) S T)) := by rw [hnorm_inv, hsim]
-      _ = spectralRadius ℂ
-            ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) T') :=
-              hscale.symm
-      _ = 1 := hrad_T'
-  have hr_enn_ne_zero : ENNReal.ofReal r ≠ 0 := by
-    intro hzero
-    have hr_nonpos : r ≤ 0 := by
-      simpa [ENNReal.ofReal_eq_zero] using hzero
-    exact (not_le_of_gt hr) hr_nonpos
-  have hr_enn_ne_top : ENNReal.ofReal r ≠ ∞ := ENNReal.ofReal_ne_top
-  calc
-    spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) T)
-        = ENNReal.ofReal r * ((ENNReal.ofReal r)⁻¹ *
-            spectralRadius ℂ
-              ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) T)) := by
-                symm
-                rw [← mul_assoc, ENNReal.mul_inv_cancel hr_enn_ne_zero hr_enn_ne_top,
-                  one_mul]
-    _ = ENNReal.ofReal r * 1 := by rw [hscaled_one]
-    _ = ENNReal.ofReal r := by rw [mul_one]
+  have hS_det : S.det ≠ 0 := hX.isUnit_det_cfc_sqrt.ne_zero
+  have hS_sq : S * S = X := CFC.sqrt_mul_sqrt_self X hX.posSemidef.nonneg
+  have hS_herm : Sᴴ = S := Matrix.conjTranspose_cfc_sqrt (ρ := X)
+  have hr' : (r : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
+  let T₁ : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ := (r : ℂ)⁻¹ • T
+  have hT₁ : IsPositiveMap T₁ := fun A hA ↦
+    (hT A hA).smul (inv_nonneg.mpr (by exact_mod_cast hr.le) : (0 : ℂ) ≤ (r : ℂ)⁻¹)
+  have hunital : similarityMap S T₁ 1 = 1 := by
+    change S⁻¹ * ((r : ℂ)⁻¹ • T (S * 1 * Sᴴ)) * (Sᴴ)⁻¹ = 1
+    rw [Matrix.mul_one, hS_herm, hS_sq, hEig, inv_smul_smul₀ hr', ← hS_sq, ← Matrix.mul_assoc,
+      Matrix.nonsing_inv_mul S (Ne.isUnit hS_det), Matrix.one_mul,
+      Matrix.mul_nonsing_inv S (Ne.isUnit hS_det)]
+  have hone : spectralRadius ℂ (Φ T₁) = 1 :=
+    (spectralRadius_similarityMap_eq S hS_det T₁).symm.trans
+      ((hT₁.similarityMap S).spectralRadius_eq_one_of_map_one_eq_one hunital)
+  have hTT₁ : Φ T = (r : ℂ) • Φ T₁ := by
+    rw [← map_smul, smul_inv_smul₀ hr']
+  change spectralRadius ℂ (Φ T) = _
+  rw [hTT₁, spectralRadius_smul, hone, mul_one, ← ofReal_norm, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_pos hr]
 
 /-- Nonnegative boundary form of the positive-map Perron spectral-radius
 identity.  If `r = 0`, positivity and the positive-definite eigenvector force

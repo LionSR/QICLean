@@ -10,6 +10,7 @@ public import QICLean.Channel.Positive.ClassicalChernoffConverse
 public import QICLean.Channel.Positive.QuantumChernoff
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
 
 /-!
 # Quantum Chernoff converse and asymptotic rate equality
@@ -343,39 +344,11 @@ theorem optimalHypothesisTestError_iid_ge_nussbaumSzkola {ρ σ : Matrix m m ℂ
   let ev₁ : (Fin N → m) → ℝ := fun a ↦ ∏ t : Fin N, hρ.isHermitian.eigenvalues (a t)
   let ev₂ : (Fin N → m) → ℝ := fun b ↦ ∏ t : Fin N, hσ.isHermitian.eigenvalues (b t)
   have hρN_spec : ρN = (UN : Matrix (Fin N → m) (Fin N → m) ℂ) *
-      diagonal (fun a ↦ (ev₁ a : ℂ)) * (UN : Matrix (Fin N → m) (Fin N → m) ℂ)ᴴ := by
-    have h1 : ρ = (hρ.isHermitian.eigenvectorUnitary : Matrix m m ℂ) *
-        diagonal (fun i ↦ (hρ.isHermitian.eigenvalues i : ℂ)) *
-        (hρ.isHermitian.eigenvectorUnitary : Matrix m m ℂ)ᴴ := by
-      conv_lhs => rw [hρ.isHermitian.spectral_theorem]
-      rfl
-    have hev : (fun a : Fin N → m ↦ (ev₁ a : ℂ)) =
-        fun a ↦ ∏ t : Fin N, (hρ.isHermitian.eigenvalues (a t) : ℂ) := by
-      funext a; simp [ev₁]
-    rw [hev, ← piKronecker_diagonal (fun _ : Fin N ↦ fun i ↦ (hρ.isHermitian.eigenvalues i : ℂ))]
-    change piKronecker (fun _ : Fin N ↦ ρ) =
-      (piKronecker fun _ : Fin N ↦ (hρ.isHermitian.eigenvectorUnitary : Matrix m m ℂ)) *
-        (piKronecker fun _ : Fin N ↦ diagonal fun i ↦ (hρ.isHermitian.eigenvalues i : ℂ)) *
-        (piKronecker fun _ : Fin N ↦ (hρ.isHermitian.eigenvectorUnitary : Matrix m m ℂ))ᴴ
-    rw [conjTranspose_piKronecker, piKronecker_mul, piKronecker_mul]
-    exact congrArg piKronecker (funext fun _ ↦ h1)
+      diagonal (fun a ↦ (ev₁ a : ℂ)) * (UN : Matrix (Fin N → m) (Fin N → m) ℂ)ᴴ :=
+    piKronecker_spectral_form fun _ ↦ hρ.isHermitian
   have hσN_spec : σN = (VN : Matrix (Fin N → m) (Fin N → m) ℂ) *
-      diagonal (fun b ↦ (ev₂ b : ℂ)) * (VN : Matrix (Fin N → m) (Fin N → m) ℂ)ᴴ := by
-    have h1 : σ = (hσ.isHermitian.eigenvectorUnitary : Matrix m m ℂ) *
-        diagonal (fun j ↦ (hσ.isHermitian.eigenvalues j : ℂ)) *
-        (hσ.isHermitian.eigenvectorUnitary : Matrix m m ℂ)ᴴ := by
-      conv_lhs => rw [hσ.isHermitian.spectral_theorem]
-      rfl
-    have hev : (fun b : Fin N → m ↦ (ev₂ b : ℂ)) =
-        fun b ↦ ∏ t : Fin N, (hσ.isHermitian.eigenvalues (b t) : ℂ) := by
-      funext b; simp [ev₂]
-    rw [hev, ← piKronecker_diagonal (fun _ : Fin N ↦ fun j ↦ (hσ.isHermitian.eigenvalues j : ℂ))]
-    change piKronecker (fun _ : Fin N ↦ σ) =
-      (piKronecker fun _ : Fin N ↦ (hσ.isHermitian.eigenvectorUnitary : Matrix m m ℂ)) *
-        (piKronecker fun _ : Fin N ↦ diagonal fun j ↦ (hσ.isHermitian.eigenvalues j : ℂ)) *
-        (piKronecker fun _ : Fin N ↦ (hσ.isHermitian.eigenvectorUnitary : Matrix m m ℂ))ᴴ
-    rw [conjTranspose_piKronecker, piKronecker_mul, piKronecker_mul]
-    exact congrArg piKronecker (funext fun _ ↦ h1)
+      diagonal (fun b ↦ (ev₂ b : ℂ)) * (VN : Matrix (Fin N → m) (Fin N → m) ℂ)ᴴ :=
+    piKronecker_spectral_form fun _ ↦ hσ.isHermitian
   have hspec := spectral_proj_error_ge_half_sum_min UN VN ev₁ ev₂
     (fun a ↦ Finset.prod_nonneg fun t _ ↦ hρ.eigenvalues_nonneg _)
     (fun b ↦ Finset.prod_nonneg fun t _ ↦ hσ.eigenvalues_nonneg _)

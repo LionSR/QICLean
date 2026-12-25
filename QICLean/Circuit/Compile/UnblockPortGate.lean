@@ -332,15 +332,10 @@ private theorem exists_unblock_single_region {dep gc : ℕ}
           y' (τ.symm t.val) = e0 x' (τ.symm t.val) then 1 else 0 := by
       simp [Lmid, Layer.single, KrausFamily.map_single, Matrix.single_apply, eq_comm]
     simp_rw [ht]
-    by_cases h : ∀ w, w.1 ≠ p → y (τ.symm w) = e0 x (τ.symm w) ∧
-        y' (τ.symm w) = e0 x' (τ.symm w)
-    · rw [ite_eq_left h]; exact Finset.prod_eq_one fun t _ ↦ ite_eq_left (h t.val fun hp ↦
-        t.property (Finset.mem_biUnion.mpr
-          ⟨inlCell p, Finset.mem_singleton_self _, mem_cell_inlCell.mpr hp⟩))
-    · rw [ite_eq_right h]; push Not at h; obtain ⟨w, hwp, hne⟩ := h
-      refine Finset.prod_eq_zero
-        (Finset.mem_univ ⟨w, by simp [Lmid, Layer.single, mem_cell_inlCell, hwp]⟩)
-        (ite_eq_right fun hc ↦ hne hc.1 hc.2)
+    rw [Fintype.prod_boole]
+    exact if_congr ⟨fun h w hw ↦ h ⟨w, by simp [Lmid, Layer.single, mem_cell_inlCell, hw]⟩,
+      fun h t ↦ h t.val fun hp ↦ t.property (Finset.mem_biUnion.mpr
+        ⟨inlCell p, Finset.mem_singleton_self _, mem_cell_inlCell.mpr hp⟩)⟩ rfl rfl
   have hplace : (Layer.placeFamily R g).map
       (Matrix.single ((blockConfigEquiv Fin.divNat (QSite M q d)).symm x)
         ((blockConfigEquiv Fin.divNat (QSite M q d)).symm x') 1)
@@ -397,26 +392,8 @@ private theorem exists_unblock_single_region {dep gc : ℕ}
           have := (hR _).mpr hm; rw [← hp, Equiv.apply_symm_apply] at this; exact this
         rw [hp]; simpa [e0, portZeroEmbedding_apply] using h1 _ hnr
       else by simpa [e0, portZeroEmbedding_apply, h2] using h0 _ h2⟩⟩
-  by_cases hb : (∀ v : Fin (M * q) × Fin (2 * q + 1), v.2 ≠ 0 → y v = 0 ∧ y' v = 0) ∧
-      (∀ s : Fin (M * q), Fin.divNat s ∉ R → y (s, 0) = x s ∧ y' (s, 0) = x' s)
-  · have ha := hcomb.mpr hb
-    rw [ite_eq_left ha.1, ite_eq_left ha.2, ite_eq_left hb.1, ite_eq_left hb.2, one_mul, mul_one]
-  · have ha := mt hcomb.mp hb
-    have hL0 : (if ∀ w, w.1 = p → (τ.symm w).2 ≠ 0 → y (τ.symm w) = 0 ∧ y' (τ.symm w) = 0 then
-          (1 : ℂ) else 0) *
-        g.map (Matrix.single (fun v : R ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x v.val)
-            (fun v : R ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm x' v.val) 1)
-          (fun v : R ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y (s, 0)) v.val)
-          (fun v : R ↦ (blockConfigEquiv Fin.divNat (QSite M q d)).symm (fun s ↦ y' (s, 0)) v.val) *
-        (if ∀ w, w.1 ≠ p → y (τ.symm w) = e0 x (τ.symm w) ∧
-          y' (τ.symm w) = e0 x' (τ.symm w) then 1 else 0) = 0 := by
-      by_cases h1 : ∀ w, w.1 = p → (τ.symm w).2 ≠ 0 → y (τ.symm w) = 0 ∧ y' (τ.symm w) = 0
-      · rw [ite_eq_right fun h2 ↦ ha ⟨h1, h2⟩, mul_zero]
-      · rw [ite_eq_right h1, zero_mul, zero_mul]
-    rw [hL0]
-    by_cases h1 : ∀ v : Fin (M * q) × Fin (2 * q + 1), v.2 ≠ 0 → y v = 0 ∧ y' v = 0
-    · rw [ite_eq_left h1, ite_eq_right fun h2 ↦ hb ⟨h1, h2⟩, zero_mul]
-    · rw [ite_eq_right h1]
+  rw [mul_right_comm, ite_zero_mul_ite_zero, if_congr hcomb rfl rfl, mul_one, ite_and,
+    ite_mul, zero_mul]
 
 /-- **Direct physical-port compilation of a single one-block gate.** For `q ≥ 1` and a
 trace-preserving channel `g` on block `b`, there is an unbranched trace-preserving circuit on

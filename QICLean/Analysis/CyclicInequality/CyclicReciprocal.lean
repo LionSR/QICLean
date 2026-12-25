@@ -151,42 +151,6 @@ noncomputable def symbol (s : ℝ) (j : ZMod d) : ℂ :=
     ∑ k : Fin m,
       ZMod.stdAddChar (j * ((k.val + 1 : ℕ) : ZMod d))
 
-private theorem norm_weighted_sum_lt_sum_of_ne
-    {I : Type*} [Fintype I] (w : I → ℝ) (z : I → ℂ)
-    (hw : ∀ i, 0 ≤ w i) (hW : 0 < ∑ i, w i)
-    {i j : I} (hij : z i ≠ z j) (hwi : 0 < w i) (hwj : 0 < w j)
-    (hz : ∀ i, ‖z i‖ ≤ 1) :
-    ‖∑ i, (w i : ℂ) * z i‖ < ∑ i, w i := by
-  classical
-  let W : ℝ := ∑ i, w i
-  let w' : I → ℝ := fun i ↦ w i / W
-  have hw' : ∀ k ∈ (Finset.univ : Finset I), 0 ≤ w' k := by
-    intro k _
-    exact div_nonneg (hw k) hW.le
-  have hsum : ∑ k ∈ (Finset.univ : Finset I), w' k = 1 := by
-    simp only [w', div_eq_mul_inv]
-    rw [← Finset.sum_mul]
-    change W * W⁻¹ = 1
-    exact mul_inv_cancel₀ hW.ne'
-  have hstrict := norm_sum_lt_of_strictConvexSpace
-    (t := (Finset.univ : Finset I)) (w := w') (z := z) (r := (1 : ℝ))
-    hw' hsum (Finset.mem_univ i) (Finset.mem_univ j) hij
-    (div_ne_zero hwi.ne' hW.ne') (div_ne_zero hwj.ne' hW.ne')
-    (fun k _ ↦ hz k)
-  have hrewrite :
-      (∑ k, w' k • z k) = (1 / W) • ∑ k, w k • z k := by
-    rw [Finset.smul_sum]
-    refine Finset.sum_congr rfl fun k _ ↦ ?_
-    change (w k / W) • z k = (1 / W) • w k • z k
-    rw [smul_smul]
-    congr 1
-    field_simp
-  rw [hrewrite, norm_smul, Real.norm_eq_abs,
-    abs_of_pos (one_div_pos.mpr hW)] at hstrict
-  have hdiv : ‖∑ k, (w k : ℂ) * z k‖ / W < 1 := by
-    simpa [one_div, div_eq_mul_inv, smul_eq_mul, mul_comm] using hstrict
-  exact (div_lt_one hW).mp hdiv
-
 private theorem finEquiv_apply_natCast (n : ℕ) [NeZero n] (k : Fin n) :
     ZMod.finEquiv n k = (k.val : ZMod n) := by
   apply ZMod.val_injective n
@@ -237,148 +201,64 @@ theorem norm_symbol_sub_half_lt_half
         simpa [e, root, finEquiv_apply_natCast] using he]
       exact hchar_sum
     simpa only [Fin.sum_univ_eq_sum_range] using hfin
+  have hroot_zero : root 0 ≠ 1 := by
+    intro h
+    have h' : ZMod.stdAddChar (j * (1 : ZMod d)) = 1 := by simpa [root] using h
+    rw [← (ZMod.stdAddChar (N := d)).map_zero_eq_one] at h'
+    exact hj (by simpa using ZMod.injective_stdAddChar h')
+  have hpair {x y : ℂ} (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) (hxy : x ≠ y) : ‖x + y‖ < 2 := by
+    have := norm_add_lt_of_not_sameRay ((not_sameRay_iff_of_norm_eq (hx.trans hy.symm)).2 hxy)
+    linarith only [this, hx, hy]
+  have hsum_le (q : ℕ) (g : ℕ → ℕ) : ‖∑ k ∈ Finset.range q, root (g k)‖ ≤ q :=
+    (norm_sum_le _ _).trans_eq (by simp [hroot_norm])
+  -- a window of `q ≤ d / 2` consecutive roots
+  have hwindow (a q : ℕ) (hq : 1 ≤ q) (hqd : 2 * q ≤ d) (hqa : 2 ≤ q ∨ root a ≠ 1) :
+      ‖(((d : ℝ) / 2 - q : ℝ) : ℂ) + ∑ k ∈ Finset.range q, root (a + k)‖ < (d : ℝ) / 2 := by
+    have hqd' : 2 * (q : ℝ) ≤ d := by exact_mod_cast hqd
+    rcases Nat.lt_or_ge q 2 with hq2 | hq2
+    · obtain rfl : q = 1 := by omega
+      have h := hpair norm_one (hroot_norm a) (hqa.resolve_left (by omega)).symm
+      have hd' : (3 : ℝ) ≤ d := by exact_mod_cast hd
+      calc _ = ‖(((d : ℝ) / 2 - 3 / 2 : ℝ) : ℂ) + (1 / 2 : ℝ) • (1 + root a) +
+              (1 / 2 : ℝ) • root a‖ := by
+            congr 1
+            simp only [Finset.sum_range_one, add_zero, Complex.real_smul]
+            push_cast
+            ring
+        _ ≤ ((d : ℝ) / 2 - 3 / 2) + 1 / 2 * ‖1 + root a‖ + 1 / 2 * ‖root a‖ := by
+            refine (norm_add₃_le ..).trans_eq ?_
+            rw [norm_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg (by linarith),
+              Real.norm_of_nonneg (by norm_num)]
+        _ < _ := by rw [hroot_norm]; linarith only [h]
+    · obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le' hq2
+      have h := hpair (hroot_norm (a + r)) (hroot_norm (a + (r + 1))) (hroot_ne _)
+      rw [Finset.sum_range_succ, Finset.sum_range_succ, add_assoc (∑ _ ∈ _, _)]
+      refine ((norm_add_le _ _).trans (add_le_add le_rfl (norm_add_le _ _))).trans_lt ?_
+      have h1 := hsum_le r (a + ·)
+      rw [Complex.norm_real, Real.norm_of_nonneg (by linarith)]
+      push_cast
+      linarith only [h, h1]
   have hbase :
       ‖symbol d m (d : ℝ) j - ((((d : ℝ) / 2 : ℝ)) : ℂ)‖ < (d : ℝ) / 2 := by
+    have hsymbol : symbol d m (d : ℝ) j - ((((d : ℝ) / 2 : ℝ)) : ℂ) =
+        (((d : ℝ) / 2 - m : ℝ) : ℂ) + ∑ k ∈ Finset.range m, root k := by
+      rw [← Fin.sum_univ_eq_sum_range root m]
+      simp only [symbol, root]
+      push_cast
+      ring
+    rw [hsymbol]
     by_cases hlow : 2 * m ≤ d
-    · let A : ℝ := (d : ℝ) / 2 - (m : ℝ)
-      have hAnonneg : 0 ≤ A := by
-        dsimp [A]
-        have hlowR : 2 * (m : ℝ) ≤ (d : ℝ) := by exact_mod_cast hlow
-        linarith
-      let w : Fin (m + 1) → ℝ := Fin.cases A fun _ ↦ 1
-      let z : Fin (m + 1) → ℂ := Fin.cases 1 fun k ↦ root k.val
-      have hw : ∀ k, 0 ≤ w k := by
-        intro k
-        refine Fin.cases hAnonneg (fun _ ↦ zero_le_one) k
-      have hz : ∀ k, ‖z k‖ ≤ 1 := by
-        intro k
-        refine Fin.cases (by change ‖(1 : ℂ)‖ ≤ 1; norm_num) (fun r ↦ ?_) k
-        rw [show z r.succ = root r.val by rfl, hroot_norm]
-      have hsumw : ∑ k, w k = (d : ℝ) / 2 := by
-        rw [Fin.sum_univ_succ]
-        simp only [w, Fin.cases_zero, Fin.cases_succ, Finset.sum_const,
-          Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
-        dsimp [A]
-        ring
-      have hroot_zero_ne_one : root 0 ≠ 1 := by
-        intro h
-        dsimp [root] at h
-        have h' : ZMod.stdAddChar (j * (1 : ZMod d)) = 1 := by
-          simpa using h
-        rw [← (ZMod.stdAddChar (N := d)).map_zero_eq_one] at h'
-        have harg := ZMod.injective_stdAddChar h'
-        exact hj (by simpa using harg)
-      have hstrict :
-          ‖∑ k, (w k : ℂ) * z k‖ < ∑ k, w k := by
-        by_cases hmone : m = 1
-        · let k₀ : Fin m := ⟨0, by omega⟩
-          have hApos : 0 < A := by
-            dsimp [A]
-            have hmR : (m : ℝ) = 1 := by exact_mod_cast hmone
-            have hdR' : (3 : ℝ) ≤ d := by exact_mod_cast hd
-            linarith
-          have hzne : z 0 ≠ z k₀.succ := by
-            simpa [z, k₀] using hroot_zero_ne_one.symm
-          exact norm_weighted_sum_lt_sum_of_ne w z hw
-            (by rw [hsumw]; positivity) hzne (by simpa [w] using hApos)
-            (by simp [w]) hz
-        · have hm₂' : 2 ≤ m := by omega
-          let k₀ : Fin m := ⟨0, by omega⟩
-          let k₁ : Fin m := ⟨1, by omega⟩
-          have hzne : z k₀.succ ≠ z k₁.succ := by
-            simpa [z, k₀, k₁] using hroot_ne 0
-          exact norm_weighted_sum_lt_sum_of_ne w z hw
-            (by rw [hsumw]; positivity) hzne (by simp [w]) (by simp [w]) hz
-      have hrepr :
-          symbol d m (d : ℝ) j - ((((d : ℝ) / 2 : ℝ)) : ℂ) =
-            ∑ k, (w k : ℂ) * z k := by
-        rw [Fin.sum_univ_succ]
-        change
-          symbol d m (d : ℝ) j - ((((d : ℝ) / 2 : ℝ)) : ℂ) =
-            (A : ℂ) * 1 + ∑ k : Fin m, (1 : ℂ) * root k.val
-        simp only [mul_one, one_mul]
-        simp only [symbol]
-        rw [show
-          (∑ k : Fin m,
-              ZMod.stdAddChar (j * ((k.val + 1 : ℕ) : ZMod d))) =
-            ∑ k : Fin m, root k.val by rfl]
-        dsimp [A]
-        push_cast
-        ring
-      rw [hrepr]
-      simpa only [hsumw] using hstrict
-    · have hhigh : d < 2 * m := by omega
-      have hmd : m ≤ d := by omega
-      let q : ℕ := d - m
-      have hq₂ : 2 ≤ q := by omega
-      let B : ℝ := (m : ℝ) - (d : ℝ) / 2
-      have hBpos : 0 < B := by
-        dsimp [B]
-        have hhighR : (d : ℝ) < 2 * (m : ℝ) := by exact_mod_cast hhigh
-        linarith
-      let w : Fin (q + 1) → ℝ := Fin.cases B fun _ ↦ 1
-      let z : Fin (q + 1) → ℂ :=
-        Fin.cases (-1) fun k ↦ -root (m + k.val)
-      let k₀ : Fin q := ⟨0, by omega⟩
-      let k₁ : Fin q := ⟨1, by omega⟩
-      have hw : ∀ k, 0 ≤ w k := by
-        intro k
-        refine Fin.cases ?_ (fun _ ↦ zero_le_one) k
-        exact hBpos.le
-      have hz : ∀ k, ‖z k‖ ≤ 1 := by
-        intro k
-        refine Fin.cases ?_ (fun r ↦ ?_) k
-        · change ‖(-1 : ℂ)‖ ≤ 1
-          norm_num
-        · rw [show z r.succ = -root (m + r.val) by rfl, norm_neg,
-            hroot_norm]
-      have hsumw : ∑ k, w k = (d : ℝ) / 2 := by
-        rw [Fin.sum_univ_succ]
-        simp only [w, Fin.cases_zero, Fin.cases_succ, Finset.sum_const,
-          Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
-        dsimp [B, q]
-        rw [Nat.cast_sub hmd]
-        ring
-      have hzne : z k₀.succ ≠ z k₁.succ := by
-        simpa [z, k₀, k₁, add_assoc] using hroot_ne m
-      have hstrict := norm_weighted_sum_lt_sum_of_ne w z hw
-        (by rw [hsumw]; positivity) hzne (by simp [w]) (by simp [w]) hz
-      have hsplit :
-          (∑ k ∈ Finset.range m, root k) +
-              ∑ k ∈ Finset.range q, root (m + k) = 0 := by
-        rw [← Finset.sum_range_add]
-        have hmq : m + q = d := by omega
-        rw [hmq]
-        exact hfull
-      have hwindow :
-          (∑ k : Fin m, root k.val) = -∑ k : Fin q, root (m + k.val) := by
-        rw [Fin.sum_univ_eq_sum_range root m,
-          Fin.sum_univ_eq_sum_range (fun k : ℕ ↦ root (m + k)) q]
-        exact eq_neg_of_add_eq_zero_left hsplit
-      have hrepr :
-          symbol d m (d : ℝ) j - ((((d : ℝ) / 2 : ℝ)) : ℂ) =
-            ∑ k, (w k : ℂ) * z k := by
-        rw [Fin.sum_univ_succ]
-        change
-          symbol d m (d : ℝ) j - ((((d : ℝ) / 2 : ℝ)) : ℂ) =
-            (B : ℂ) * (-1) +
-              ∑ k : Fin q, (1 : ℂ) * (-root (m + k.val))
-        simp only [mul_neg, mul_one, one_mul, Finset.sum_neg_distrib]
-        rw [← hwindow]
-        simp only [symbol]
-        rw [show
-          (∑ k : Fin m,
-              ZMod.stdAddChar (j * ((k.val + 1 : ℕ) : ZMod d))) =
-            ∑ k : Fin m, root k.val by rfl]
-        change
-          ((((d : ℝ) - (m : ℝ) : ℝ)) : ℂ) +
-                ∑ k : Fin m, root k.val - ((((d : ℝ) / 2 : ℝ)) : ℂ) =
-            -(B : ℂ) + ∑ k : Fin m, root k.val
-        dsimp [B]
-        push_cast
-        ring
-      rw [hrepr]
-      simpa only [hsumw] using hstrict
+    · simpa only [zero_add] using hwindow 0 m hm₁ hlow (Or.inr hroot_zero)
+    · obtain ⟨q, hq⟩ := Nat.exists_eq_add_of_le (show m ≤ d by omega)
+      have hsplit := hfull
+      rw [hq, Finset.sum_range_add] at hsplit
+      have hqR : (d : ℝ) = m + q := by exact_mod_cast hq
+      have h := hwindow m q (by omega) (by omega) (Or.inl (by omega))
+      rw [← norm_neg]
+      refine lt_of_eq_of_lt (congrArg _ ?_) h
+      rw [eq_neg_of_add_eq_zero_left hsplit, hqR]
+      push_cast
+      ring
   have hshift :
       symbol d m s j - ((s / 2 : ℝ) : ℂ) =
         (symbol d m (d : ℝ) j - ((((d : ℝ) / 2 : ℝ)) : ℂ)) +

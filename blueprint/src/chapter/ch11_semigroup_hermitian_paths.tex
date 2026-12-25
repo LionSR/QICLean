@@ -124,6 +124,31 @@
     the same intertwining relation as $Y$.
 \end{proof}
 
+\begin{theorem}[Continuous paths of inner actions]
+    \label{thm:continuous_conjugator_path}
+    \lean{Matrix.exists_continuous_conjugator_path}
+    \leanok
+    \uses{def:matrix_unit_conjugator}
+    Let $D>0$, and for $t\in[0,1]$ let $\alpha_t(M)=Y_tMY_t^{-1}$ with $Y_t$
+    invertible. If $t\mapsto\alpha_t(M)$ is continuous for each $M\in M_D(\C)$,
+    there are invertible matrices $X_t$, continuous in $t$, with
+    $\alpha_t(M)X_t=X_tM$ for all $M$ and $t$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:matrix_unit_conjugator_intertwines}
+    Fix an index $a$. The function
+    \begin{align}
+        q(s,t)=\tr\bigl(\alpha_s(E_{aa})\alpha_t(E_{aa})\bigr)
+        =(Y_s^{-1}Y_t)_{aa}(Y_t^{-1}Y_s)_{aa}
+    \end{align}
+    is continuous on $[0,1]^2$ and equals $1$ on the diagonal. By uniform
+    continuity there is $n$ with $(Y_s^{-1}Y_t)_{aa}\neq0$ whenever
+    $|s-t|\le1/n$. Put $c_k(t)=\min(t,k/n)$ and $P_0(t)=Y_0$, and let $P_{k+1}(t)$
+    be the matrix-unit conjugator of $\alpha_{c_{k+1}(t)}$ and $P_k(t)$. By
+    induction $P_k$ is continuous and $P_k(t)$ is a nonzero multiple of
+    $Y_{c_k(t)}$, since $|c_{k+1}(t)-c_k(t)|\le1/n$. Take $X_t=P_n(t)$.
+\end{proof}
+
 \begin{theorem}[Hermitian generator of a differentiable inner action]
     \label{thm:hermitian_inner_action_derivative}
     \lean{Matrix.exists_hermitian_generator_of_differentiable_innerAction}

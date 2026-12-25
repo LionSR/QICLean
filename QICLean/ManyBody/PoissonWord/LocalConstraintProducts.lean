@@ -158,7 +158,7 @@ integrable, `E‖D_ret - L‖ ≤ A t |S| (1 + r)² e^{-(c/2) r^α}` with
 `A = constraintWordTruncationPrefactor μ C = 2 μ √C`, and every `L(w)` is a
 contraction supported on `N_{2r}(S)`. The source assumes `S`
 nonempty and `r ≥ 1`; neither is needed here. -/
-theorem domainConstraintWord_truncation {C μ c α : ℝ} (hC : 0 ≤ C) (hμ : 0 ≤ μ) {q : ℕ} [NeZero q]
+theorem domainConstraintWord_truncation {C μ c α : ℝ} (hC : 0 ≤ C) (hμ : 0 ≤ μ) {q : ℕ}
     {κ : Type*} [Fintype κ] {a : κ → ↥Λ} {k : κ → Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ}
     (hk₀ : ∀ i, 0 ≤ k i) (hk₁ : ∀ i, k i ≤ 1)
     (hfiber : ∀ x, ((Finset.univ.filter fun i : κ => a i = x).card : ℝ) ≤ μ)
@@ -232,7 +232,7 @@ assumes `S` nonempty and `r ≥ 1`; neither is needed here. -/
 theorem exists_domainLocalConstraintProducts {C μ c α : ℝ} (hC : 0 ≤ C) (hμ : 0 ≤ μ)
     (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1) :
     ∃ A γ v : ℝ, 0 ≤ A ∧ 0 < γ ∧ 0 < v ∧
-      ∀ {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (κ : Type*) [Fintype κ]
+      ∀ {q : ℕ} (Λ : Finset (ℤ × ℤ)) (κ : Type*) [Fintype κ]
         (a : κ → ↥Λ) (k : κ → Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ),
         (∀ i, 0 ≤ k i) → (∀ i, k i ≤ 1) →
         (∀ x, ((Finset.univ.filter fun i : κ => a i = x).card : ℝ) ≤ μ) →
@@ -272,7 +272,7 @@ theorem exists_domainLocalConstraintProducts {C μ c α : ℝ} (hC : 0 ≤ C) (h
     min (c / 2) (channelOmissionExponent c α), channelOmissionRate C 2 μ c α,
     hAt.trans (le_max_left _ _),
     lt_min (half_pos hc) (channelOmissionExponent_pos hc α), channelOmissionRate_pos hμ C 2 c α, ?_⟩
-  intro q _ Λ κ _ a k hk₀ hk₁ hfiber htail S r t P G Gr ret D Dret L
+  intro q Λ κ _ a k hk₀ hk₁ hfiber htail S r t P G Gr ret D Dret L
   classical
   have hDret (w : PoissonWord.Word κ) : contractionWord (fun i : {i // P i} => k i)
       (PoissonWord.partitionWords P w).1.1 (PoissonWord.partitionWords P w).1.2 = Dret w :=

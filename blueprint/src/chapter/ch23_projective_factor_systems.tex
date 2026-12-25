@@ -399,3 +399,44 @@
     $c_g\neq0$, and $\rho(g)\rho(h)=\omega(g,h)\rho(gh)$ applied to $v$ gives
     $\omega(g,h)=c_gc_hc_{gh}^{-1}$, a coboundary.
 \end{proof}
+
+\begin{theorem}[Rigidity of the class of a unitary projective representation]
+    \label{thm:projective_class_rigidity}
+    \lean{ProjectiveRepresentation.H2π_eq_of_norm_sub_smul_le,
+        ProjectiveRepresentation.H2π_eq_of_norm_conj_sub_le}
+    \leanok
+    \uses{def:projective_rep, thm:mpug_h2_trivial_coefficients}
+    Let $U$ and $V$ be unitary projective representations of a group $G$ on
+    $\C^D$, $D\ge1$, and let $\varepsilon<2/(3D)$. Suppose that one of the
+    following holds.
+    \begin{enumerate}
+        \item There are phases $c_g$ with $\|V_g-c_gU_g\|\le\varepsilon$ for all
+              $g\in G$.
+        \item $\|V_gMV_g^\dagger-U_gMU_g^\dagger\|\le\varepsilon\|M\|$ for all
+              $g\in G$ and $M\in M_D(\C)$.
+    \end{enumerate}
+    Then the factor systems of $U$ and $V$ have the same class in
+    $H^2(G,\C^\times)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mpug_h2_trivial_coefficients, thm:stampfli_unconditional_derivation_norm}
+    Assume the first condition and write $V_g=c_gW_gU_g$ with
+    $\|W_g-\Id\|\le\varepsilon$. The eigenvalues of $W_g$ have arguments of modulus
+    at most $\frac{\pi}{2}\varepsilon$. Let $a_g$ be the mean of these arguments, so
+    that $e^{iDa_g}=\det W_g$ and $|a_g|\le\frac{\pi}{2}\varepsilon$. Replace $U_g$
+    by $c_ge^{ia_g}U_g$, which does not change the class of the factor system. Now
+    $\det U_g=\det V_g$ for all $g$, so the $D$-th powers of the two factor systems
+    agree and their ratio at $(g,h)$ is $e^{i\theta}$ with $D\theta\in2\pi\mathbb Z$.
+    Before the change by the phases $e^{ia_g}$ this ratio differs from $1$ by at
+    most $3\varepsilon$, so one can take
+    $|\theta|\le\frac{\pi}{2}(3\varepsilon)+3\cdot\frac{\pi}{2}\varepsilon
+        =3\pi\varepsilon$.
+    Hence $D|\theta|<2\pi$ and $\theta=0$.
+
+    Under the second condition put $W=V_gU_g^\dagger$. Then
+    $\|WR-RW\|\le\varepsilon$ for every unitary $R$. By
+    Theorem~\ref{thm:stampfli_unconditional_derivation_norm} there are a scalar $c$ and a unitary $R$ with
+    $\|WR-RW\|=2\|W-c\Id\|$, so $\|W-c\Id\|\le\varepsilon/2$. Since $\|W\|=1$, also
+    $\bigl|1-|c|\bigr|\le\varepsilon/2$, and
+    $\|W-\frac{c}{|c|}\Id\|\le\varepsilon$. This is the first condition.
+\end{proof}

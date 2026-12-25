@@ -71,7 +71,7 @@ Every strictly positive linear map $T\colon C\setminus\{0\}\to C^\circ$ is a
 uniform contraction for (\ref{eq:wolf_thm819_boundary_metric}) on all of
 $C\setminus\{0\}$. Because the unit section of $C$ in $\mathbb R^3$ is compact
 and maps into the open set $C^\circ$, the interior projective diameter
-$\Delta(T)$ is finite, so $k=\tanh(\Delta(T)/4)<1$. For any
+$\Delta(T)$ is finite, so $k=\max\{\tanh(\Delta(T)/4),\tfrac12\}<1$. For any
 $x,y\in C\setminus\{0\}$, the images $Tx,Ty$ lie in $C^\circ$, hence
 $D'(Tx,Ty)=D(Tx,Ty)$. Also $D(x,y)\le D'(x,y)$ in every case of
 (\ref{eq:wolf_thm819_boundary_metric}). When $D(x,y)<\infty$, Birkhoff's
@@ -81,10 +81,8 @@ gives
     D'(Tx,Ty) = D(Tx,Ty) \le k\,D(x,y) \le k\,D'(x,y).
     \label{eq:wolf_thm819_boundary_contraction}
 \end{align}
-When $D(x,y)=\infty$, we have $D'(x,y)=\infty$. If $k>0$, the right-hand side of
-(\ref{eq:wolf_thm819_boundary_contraction}) is infinite; if $k=0$, then
-$\Delta(T)=0$, and the boundary diameter bound gives $D(Tx,Ty)=0$, so
-(\ref{eq:wolf_thm819_boundary_contraction}) holds in all cases.
+When $D(x,y)=\infty$, we have $D'(x,y)=\infty$, and the right-hand side of
+(\ref{eq:wolf_thm819_boundary_contraction}) is infinite because $k>0$.
 
 Yet $D'$ is not a function of $D$ on $(C\setminus\{0\})\times(C\setminus\{0\})$.
 Consider the interior pair $a_1=(1,1,1)$, $b_1=(1,2,1)\in C^\circ$ and the
