@@ -172,17 +172,6 @@ lemma mul_mem_orth_conjKrausSpan {ι : Type*} (K : ι → Mat)
   rw [Matrix.traceBilinForm_apply] at h ⊢
   rwa [conjTranspose_conjTranspose, Matrix.mul_assoc] at h
 
-/-- Left multiplication by \(B \in S_1(K)\) maps \(S(K)^\perp\) into
-\((S_1(K)^\dagger)^\perp \cap \operatorname{ran}(Z \mapsto B Z)\). -/
-lemma map_mulLeft_orth_le_orth_inf_range {ι : Type*} (K : ι → Mat) {B : Mat}
-    (hB : B ∈ wordSpan K 1) :
-    ((Matrix.traceBilinForm (Fin D)).orthogonal (confusabilitySpan K)).map
-        (LinearMap.mulLeft ℂ B) ≤
-      (Matrix.traceBilinForm (Fin D)).orthogonal (conjKrausSpan K) ⊓
-        LinearMap.range (LinearMap.mulLeft ℂ B) := by
-  rintro _ ⟨Z, hZ, rfl⟩
-  exact ⟨mul_mem_orth_conjKrausSpan K hB hZ, Z, rfl⟩
-
 /-! ### Products of the one-letter span with a fixed matrix -/
 
 /-- **Dimension of \(S_1(K) X\).** For a positivity-improving Kraus family \(K\) on
