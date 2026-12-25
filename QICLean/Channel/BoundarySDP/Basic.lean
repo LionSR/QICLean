@@ -71,6 +71,24 @@ theorem norm_sq_apply_le_re_trace_mul_conjTranspose
       (Finset.single_le_sum (f := fun j' ↦ ∑ i', ‖R i' j'‖ ^ 2)
         (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Finset.mem_univ j))
 
+/-- Entrywise bounds on two square matrices give the corresponding elementary bound
+on every entry of their product. -/
+theorem norm_mul_apply_le_card_mul_of_entry_norm_le
+    {n : Type*} [Fintype n] (A B : Matrix n n ℂ) {α β : ℝ}
+    (hA : ∀ i j, ‖A i j‖ ≤ α) (hB : ∀ i j, ‖B i j‖ ≤ β)
+    (hα : 0 ≤ α) (i j : n) :
+    ‖(A * B) i j‖ ≤ Fintype.card n * α * β := by
+  rw [Matrix.mul_apply]
+  calc
+    ‖∑ k, A i k * B k j‖ ≤ ∑ k, ‖A i k * B k j‖ := norm_sum_le _ _
+    _ ≤ ∑ _k : n, α * β := by
+      exact Finset.sum_le_sum fun k _ ↦ by
+        rw [norm_mul]
+        exact mul_le_mul (hA i k) (hB k j) (norm_nonneg _) hα
+    _ = Fintype.card n * α * β := by
+      simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+      ring
+
 /-- Entrywise bounds on rectangular matrices give the elementary bound on every
 entry of their product. -/
 theorem norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le
@@ -88,15 +106,6 @@ theorem norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le
     _ = Fintype.card n * α * β := by
       simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       ring
-
-/-- Entrywise bounds on two square matrices give the corresponding elementary bound
-on every entry of their product. -/
-theorem norm_mul_apply_le_card_mul_of_entry_norm_le
-    {n : Type*} [Fintype n] (A B : Matrix n n ℂ) {α β : ℝ}
-    (hA : ∀ i j, ‖A i j‖ ≤ α) (hB : ∀ i j, ‖B i j‖ ≤ β)
-    (hα : 0 ≤ α) (i j : n) :
-    ‖(A * B) i j‖ ≤ Fintype.card n * α * β :=
-  norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le A B hA hB hα i j
 
 /-- Entrywise bounds give a quadratic-dimension bound on the trace pairing of two
 square matrices. -/
