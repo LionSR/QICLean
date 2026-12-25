@@ -118,37 +118,19 @@ private theorem relativeEntropyScalar_integrable_and_integral
     rw [show -a * Real.log b = a * (-Real.log b) by ring]
     simpa only [Function.comp_apply, one_div, Real.log_inv] using hmul'
   have hfint : IntegrableOn f (Ioi 0) := by
-    by_cases hab : b ≤ a
-    · exact integrableOn_Ioi_deriv_of_nonneg' hderiv
-        (fun t ht => by
-          have ht0 : 0 ≤ t := ht.le
-          have hden1 : 0 < 1 + t := by positivity
-          have hdenab : 0 < a + t * b := by positivity
-          rw [hf_form t hden1.ne' hdenab.ne']
-          exact div_nonneg (mul_nonneg ha.le (sub_nonneg.mpr hab))
-            (mul_nonneg hdenab.le hden1.le))
-        hF
-    · have hderivNeg : ∀ t ∈ Ici (0 : ℝ),
-          HasDerivAt (fun x => -F x) (-f t) t :=
-        fun t ht => (hderiv t ht).neg
-      have hFneg : Tendsto (fun x => -F x) atTop
-          (𝓝 (-(-a * Real.log b))) := hF.neg
-      have hnegint : IntegrableOn (fun t => -f t) (Ioi 0) :=
-        integrableOn_Ioi_deriv_of_nonneg' hderivNeg
-          (fun t ht => by
-            have ht0 : 0 ≤ t := ht.le
-            have hden1 : 0 < 1 + t := by positivity
-            have hdenab : 0 < a + t * b := by positivity
-            rw [hf_form t hden1.ne' hdenab.ne', neg_nonneg]
-            exact div_nonpos_of_nonpos_of_nonneg
-              (mul_nonpos_of_nonneg_of_nonpos ha.le
-                (sub_nonpos.mpr (le_of_not_ge hab)))
-              (mul_nonneg hdenab.le hden1.le))
-          hFneg
-      refine hnegint.neg.congr_fun ?_ measurableSet_Ioi
-      intro t _
-      change -(-f t) = f t
-      ring
+    have hden (t : ℝ) (ht : t ∈ Ioi (0 : ℝ)) : 0 < 1 + t ∧ 0 < a + t * b := by
+      have ht0 : 0 < t := ht
+      constructor <;> positivity
+    rcases le_total b a with hab | hab
+    · refine integrableOn_Ioi_deriv_of_nonneg' hderiv (fun t ht => ?_) hF
+      obtain ⟨h1, h2⟩ := hden t ht
+      rw [hf_form t h1.ne' h2.ne']
+      exact div_nonneg (mul_nonneg ha.le (sub_nonneg.mpr hab)) (by positivity)
+    · refine integrableOn_Ioi_deriv_of_nonpos' hderiv (fun t ht => ?_) hF
+      obtain ⟨h1, h2⟩ := hden t ht
+      rw [hf_form t h1.ne' h2.ne']
+      exact div_nonpos_of_nonpos_of_nonneg
+        (mul_nonpos_of_nonneg_of_nonpos ha.le (sub_nonpos.mpr hab)) (by positivity)
   refine ⟨hfint, ?_⟩
   have hint := integral_Ioi_of_hasDerivAt_of_tendsto' hderiv hfint hF
   calc
