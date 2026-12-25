@@ -74,8 +74,86 @@ observed numerically. The source does not state the truncation of the `N`-trace 
 is the same `|a₁| + ⋯ + |a_m| ≤ Λ` as for the `(N-1)`-trace ones. Script:
 `lattice_bootstrap_traces.py` (argument `2` or `3`).
 
-## Convergence of the hierarchy (in progress)
+## Convergence of the hierarchy: statement and proof on paper
 
-Planned statement, the standard moment-hierarchy argument applied to the source's hierarchy:
-boundedness from positivity, a convergent subsequence, positivity and Riesz–Markov for the limit,
-and the Schwinger–Dyson equations giving the DLR condition. Not yet written.
+This makes precise the belief of 2404.16925, line 922, for the full Hermitian-positivity
+hierarchy, and proves it by the standard argument for moment hierarchies (Lasserre;
+Schmüdgen, *The Moment Problem*, 2017, Ch. 12). It is not a new idea, only the application.
+
+**Setting.** `G = U(N)` or `SU(N)`, with Lie algebra `𝔤`. `E` is a countable, locally finite
+set of edges with vertex set `V`, and `K = G^E` with the product topology, which is compact and
+metrizable. The gauge group `G^V` acts by `U_e ↦ g_{s(e)} U_e g_{t(e)}^{-1}`. `A` is the
+algebra of complex polynomial functions on `K` in finitely many entries of the `U_e` and
+`U_e†`. `avg : A → A` is the average over the gauge group of finitely many vertices; it preserves
+degree and support up to the neighbouring edges. The action is
+`S = ∑_{X} S_X`, a sum of real gauge-invariant polynomials on finite sets of edges, with every
+edge in finitely many `X` (finite range). Fix finite sets `E₁ ⊆ E₂ ⊆ ⋯` with union `E`, and let
+`A_n` be the polynomials of degree at most `2n` in the edges of `E_n`.
+
+**Hierarchy at level `n`.** `H_n` is the set of real linear functionals `ω` on the
+gauge-invariant elements of `A_n`, extended to all of `A_n` by `ω ∘ avg`, such that:
+
+1. `ω(1) = 1`;
+2. `ω(avg(X_e f + f X_e S)) = 0` for every edge `e ∈ E_n`, every `X ∈ 𝔤` acting as the
+   left-invariant derivative in `U_e`, and every `f` for which the argument lies in `A_n`
+   (Schwinger–Dyson);
+3. `ω(avg |p|²) ≥ 0` for every `p ∈ A` of degree at most `n` in the edges of `E_n` (Hermitian
+   positivity). Equivalently, `ω(tr P†P) ≥ 0` for every gauge-covariant tensor `P`. This
+   contains the `m`-trace conditions `eq: HerPos` of the source.
+
+For a gauge-invariant `W ∈ A` (a Wilson loop, say) let `I_n(W) = {ω(W) : ω ∈ H_n}`.
+
+**Theorem.** Each `I_n(W)` is a compact interval, `I_{n+1}(W) ⊆ I_n(W)` once `W ∈ A_n`, and
+`⋂_n I_n(W) = { E_μ W : μ a gauge-invariant Gibbs (DLR) measure for e^{S} ∏ dU_e }`. This set
+is a compact interval `[min, max]`. In particular the bounds converge to the exact value if and only
+if all gauge-invariant Gibbs measures give `W` the same expectation. This always happens on a
+finite lattice.
+
+**Proof.**
+
+1. *Uniform bound.* Every row of `U_e` satisfies `∑_j |U_{e,ij}|² = 1` on `K`. For a monomial `m`
+   of degree at most `n - 1` and a matrix entry `x = U_{e,ij}`, the function
+   `|m|² - |x m|² = ∑_{j' ≠ j} |U_{e,ij'} m|²` is a sum of squares of degree at most `n`. So
+   `ω(avg|x m|²) ≤ ω(avg|m|²)`, and by induction `ω(avg|m|²) ≤ 1` for all monomials of degree
+   at most `n`. By Cauchy–Schwarz for the positive form `(p, q) ↦ ω(avg(p̄ q))`, we get
+   `|ω(avg m)| ≤ 1` for every monomial of degree at most `2n`. The bound does not depend on `n`.
+2. *Compactness.* `H_n` is a closed bounded convex subset of a finite-dimensional space, so
+   `I_n(W)` is a compact interval. Restricting from `A_{n+1}` to `A_n` maps `H_{n+1}` into `H_n`,
+   because the conditions at level `n` are among those at level `n + 1`. Hence the `I_n` decrease.
+3. *Limit.* Let `x ∈ ⋂ I_n(W)` and choose `ω_n ∈ H_n` with `ω_n(W) = x`. The monomials form a
+   countable set, so by step 1 and a diagonal argument a subsequence converges on every
+   monomial. The limit `ω` is a gauge-invariant state on `A`: linear, `ω(1) = 1`, `ω(|p|²) ≥ 0`
+   for all `p`, and satisfying every Schwinger–Dyson equation.
+4. *Measure.* In `A` the quadratic module of sums of squares is Archimedean, since
+   `1 - |U_{e,ij}|² = ∑_{j' ≠ j} |U_{e,ij'}|²`, and its positivity set is `K`. By the Archimedean
+   representation theorem (Schmüdgen 2017, Thm. 12.36 or Cor. 12.47; equivalently by the GNS
+   construction followed by Gelfand duality), `ω(p) = ∫ p dμ` for a unique Radon probability
+   measure `μ` on `K`. It is gauge invariant because `ω` is.
+5. *DLR.* Fix an edge `e`. Every function `f(U_e) h(U_{E∖e})`, with `f, h` polynomials, satisfies
+   `∫ (X f + f X S) h dμ = 0`. Polynomials are dense in `C(G^{E∖e})`, so for `μ`-almost every
+   outer configuration the conditional law `ν` of `U_e` satisfies `∫ (X f + f X S) dν = 0` for
+   all polynomials `f`, hence for all smooth `f`. Then the distribution `e^{-S} ν` is annihilated
+   by every left-invariant vector field, so it is a constant multiple of Haar measure, because
+   `G` is connected. Hence `ν ∝ e^{S} dU_e`, which is the DLR condition for single edges. That
+   suffices because the specification is a product of single-edge kernels. So `μ` is a Gibbs
+   measure, and `x = ω(W) = E_μ W`.
+6. *Converse.* Every gauge-invariant Gibbs measure satisfies 1–3 at every level, by integration
+   by parts with respect to Haar measure on each edge. Its expectation of `W` therefore lies in
+   every `I_n(W)`. The set of such measures is convex and weak-* compact, so the set of values
+   is a compact interval.
+
+**Remarks.**
+* The theorem concerns the full Hermitian-positivity hierarchy (condition 3). For lattice YM the
+  source imposes positivity only for Wilson lines based at the origin, together with reflection
+  positivity (2404.16925, Sec. `sec: hierachy`). That smaller hierarchy is not covered, and its
+  convergence remains open.
+* For `W` a Wilson loop, `A^{gauge}` is spanned by products of Wilson loops (first fundamental
+  theorem of invariant theory for `U(N)`, `SU(N)`; Procesi). This is needed only to phrase the
+  hierarchy in loop variables, not for the proof.
+* Reflection positivity is not used. Adding it only shrinks each `I_n` and keeps the limit
+  (Gibbs measures that are also reflection positive), but then the converse in step 6 holds only
+  for reflection-positive Gibbs measures.
+
+**Lean status.** Not formalized. Step 4 needs a Positivstellensatz-type representation theorem
+for Archimedean quadratic modules, and step 5 needs the uniqueness of distributions invariant
+under left translation. Neither is in Mathlib. Steps 1–3 are elementary.
