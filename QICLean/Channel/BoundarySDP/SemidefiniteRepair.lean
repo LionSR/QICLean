@@ -240,11 +240,7 @@ theorem exists_finset_density_traceNorm_net
       dsimp only [rep]
       rw [dite_eq_left hgood]
     have hrev : traceNorm (X - rep X) ≤ δ := by
-      rw [hrepdef]
-      have heq : X - Classical.choose hgood =
-          (-1 : ℂ) • (Classical.choose hgood - X) := by module
-      rw [heq, traceNorm_smul]
-      norm_num
+      rw [hrepdef, traceNorm_sub_comm]
       exact hrep
     calc
       traceNorm (σ - rep X) =
@@ -386,11 +382,7 @@ theorem exists_finset_approx_compressed_boundary_minimizer
       Z hσ.1.isHermitian X hX η).mpr
         ⟨_P, _Q, hσ.2.2.1, hσ.2.2.2.1, hσ.2.2.2.2.1, hσ.2.2.2.2.2.1⟩
   obtain ⟨ρ, hρN, hσρ⟩ := hNcover σ hσ.1 hσ.2.1
-  have hρσ : traceNorm (ρ - σ) ≤ 2 * δ := by
-    have heq : ρ - σ = (-1 : ℂ) • (σ - ρ) := by module
-    rw [heq, traceNorm_smul]
-    norm_num
-    exact hσρ
+  have hρσ : traceNorm (ρ - σ) ≤ 2 * δ := traceNorm_sub_comm ρ σ ▸ hσρ
   have hmap : traceNorm
       (compressedBoundaryLM Z ρ - compressedBoundaryLM Z σ) ≤ 2 * δ :=
     (compressedBoundaryLM_distance_le Z hZ σ ρ).trans hρσ

@@ -268,6 +268,7 @@ public import QICLean.Analysis.Exponential.DuhamelDerivative
 public import QICLean.Analysis.Exponential.EntrywiseNonneg
 public import QICLean.Analysis.Exponential.ExpConjugation
 public import QICLean.Analysis.Exponential.ExponentialSeries
+public import QICLean.Analysis.Exponential.HalfExponential
 public import QICLean.Analysis.Exponential.HermitianDilation
 public import QICLean.Analysis.Exponential.HermitianProductFormula
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
@@ -597,6 +598,7 @@ public import QICLean.Analysis.TraceInequality.DeterminantTraceBound
 public import QICLean.Analysis.TraceInequality.EntropyHolder
 public import QICLean.Analysis.TraceInequality.FalkBruch
 public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
+public import QICLean.Analysis.TraceInequality.NormalizedTrace
 public import QICLean.Analysis.TraceInequality.PatchRegulator
 public import QICLean.Analysis.TraceInequality.RestoringCoefficientBound
 public import QICLean.Analysis.TraceInequality.RootFidelity
@@ -684,7 +686,6 @@ public import QICLean.Channel.Convexity.LoewnerTheorem
 public import QICLean.Channel.Convexity.OperatorConvexCounterexamples
 public import QICLean.Channel.Convexity.OperatorConvexIntegral
 public import QICLean.Channel.Convexity.OperatorConvexJensen
-public import QICLean.Channel.Convexity.OperatorJensenAux
 public import QICLean.Channel.Convexity.OperatorMonotoneDual
 public import QICLean.Channel.Convexity.OperatorMonotoneJensen
 public import QICLean.Channel.Convexity.OperatorMonotoneSplitting
@@ -1933,6 +1934,12 @@ public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingSeed
 public import QICLean.ManyBody.Subspace.Sampling.TrimmingMeasurable
 public import QICLean.ManyBody.Subspace.Trimming
 public import QICLean.ManyBody.Thermal.AreaLaw
+public import QICLean.ManyBody.Thermal.Chain.Contraction
+public import QICLean.ManyBody.Thermal.Chain.Cut
+public import QICLean.ManyBody.Thermal.Chain.Decay
+public import QICLean.ManyBody.Thermal.Chain.Mass
+public import QICLean.ManyBody.Thermal.Chain.RegionTrace
+public import QICLean.ManyBody.Thermal.Chain.Transfer
 public import QICLean.ManyBody.Thermal.Clustering
 public import QICLean.ManyBody.Thermal.ConnectingDistance
 public import QICLean.ManyBody.Thermal.GeneralizedCovariance

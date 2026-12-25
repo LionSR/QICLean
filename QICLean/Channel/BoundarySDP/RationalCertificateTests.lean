@@ -273,14 +273,10 @@ theorem firstAcceptedRationalApproxCertificate_complete
 /-- Select an accepted member of a finite set by taking the least natural-number
 encoding among accepted candidates.  Unlike conversion of a finite set to an
 arbitrarily ordered list, this construction is canonical and executable. -/
-def encodableDecidableEq {α : Type*} [Encodable α] : DecidableEq α :=
-  fun a b ↦ decidable_of_iff (Encodable.encode a = Encodable.encode b)
-    Encodable.encode_inj
-
 def firstAcceptedInFinset
     {α : Type*} [Encodable α]
     (candidates : Finset α) (Accepts : α → Prop) [DecidablePred Accepts] : Option α := by
-  let _ : DecidableEq α := encodableDecidableEq
+  let _ : DecidableEq α := Encodable.decidableEqOfEncodable α
   let acceptedCodes := (candidates.filter Accepts).image Encodable.encode
   exact if h : acceptedCodes.Nonempty then Encodable.decode (acceptedCodes.min' h) else none
 
@@ -291,7 +287,7 @@ theorem firstAcceptedInFinset_sound
     (candidates : Finset α) (Accepts : α → Prop) [DecidablePred Accepts]
     {c : α} (hfind : firstAcceptedInFinset candidates Accepts = some c) :
     c ∈ candidates ∧ Accepts c := by
-  let _ : DecidableEq α := encodableDecidableEq
+  let _ : DecidableEq α := Encodable.decidableEqOfEncodable α
   by_cases hnonempty : ((candidates.filter Accepts).image Encodable.encode).Nonempty
   · rw [firstAcceptedInFinset, dite_eq_left hnonempty] at hfind
     have hmin := Finset.min'_mem
@@ -312,7 +308,7 @@ theorem firstAcceptedInFinset_complete
     (candidates : Finset α) (Accepts : α → Prop) [DecidablePred Accepts]
     (hexists : ∃ c ∈ candidates, Accepts c) :
     ∃ c, firstAcceptedInFinset candidates Accepts = some c := by
-  let _ : DecidableEq α := encodableDecidableEq
+  let _ : DecidableEq α := Encodable.decidableEqOfEncodable α
   obtain ⟨d, hd, haccept⟩ := hexists
   have hnonempty : ((candidates.filter Accepts).image Encodable.encode).Nonempty := by
     exact ⟨Encodable.encode d, Finset.mem_image.mpr
