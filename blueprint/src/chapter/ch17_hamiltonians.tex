@@ -979,15 +979,12 @@ kernel, either from the quadratic form or from the norm.
     of~\cite[lines 873--886, 979--1005 and 1010--1024]{Arad2016RigorousRG}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:sites_supported_commute, lem:sites_supported_mono, thm:sites_place_range,
-        lem:sites_place_norm_order, lem:sites_place_hom, thm:hamiltonians_gap_kronecker_sum,
-        thm:hamiltonians_least_eigenvector, thm:hamiltonians_product_vector_inner,
-        thm:partial_clipping_common_vector, thm:partial_clipping_norm_budget,
+    \uses{lem:sites_supported_commute, thm:hamiltonians_disjoint_common_ground,
+        thm:hamiltonians_least_eigenvector, thm:partial_clipping_common_vector, thm:partial_clipping_norm_budget,
         thm:partial_clipping_commutation, thm:partial_clipping_high_projection,
         thm:positive_boundary_ground_energy, thm:normalized_eigenvector_energies}
-    Theorem~\ref{thm:hamiltonians_disjoint_common_ground} gives $e_i$ and $x$.
-    The least eigenvalue of an operator is determined by any unit eigenvector
-    attaining a positive lower bound, so the energies stay the regional minima.
+    Theorem~\ref{thm:hamiltonians_disjoint_common_ground} gives $e_i$ and $x$;
+    $e_i$ is the least eigenvalue of $A_i$.
     Disjoint supports imply commutation. The partial-clipping inequalities of
     Theorems~\ref{thm:partial_clipping_common_vector},
     \ref{thm:partial_clipping_norm_budget}, \ref{thm:partial_clipping_commutation}
