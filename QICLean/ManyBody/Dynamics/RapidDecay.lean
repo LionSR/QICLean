@@ -31,7 +31,7 @@ nonincreasing majorants of the function and of its tail sums.
 * `ManyBody.HasRapidDecay.tendsto_zero` — rapid decay implies convergence to zero.
 * `ManyBody.HasRapidDecay.exists_antitone_majorant` — a nonincreasing majorant.
 * `ManyBody.HasRapidDecay.exists_antitone_tail` — a nonincreasing majorant of the tail sums.
-* `ManyBody.HasStretchedDecay.hasRapidDecay` — stretched-exponential decay is rapid.
+* `ManyBody.HasStretchedRate.hasRapidDecay` — stretched-exponential decay is rapid.
 * `ManyBody.exists_hasRapidDecay_envelope` — bounds by all powers are one bound of rapid decay.
 -/
 
@@ -245,7 +245,8 @@ theorem exists_antitone_majorant (hf : HasRapidDecay f) :
   · exact (le_max_left _ _).trans (le_ciSup (hbdd r) 0)
   · beta_reduce
     rw [abs_of_nonneg (Real.iSup_nonneg fun m ↦ hh0 _)]
-    refine ciSup_le fun m ↦ max_le ((‹HasStretchedDecay _ C c α› _).trans ?_) ?_
+    refine ciSup_le fun m ↦
+      max_le ((‹∀ r : ℕ, |f r| ≤ C * Real.exp (-(c * (r : ℝ) ^ α))› _).trans ?_) ?_
     · gcongr
       · exact le_max_left _ _
       · omega
@@ -291,18 +292,10 @@ theorem exists_antitone_tail (hf : HasRapidDecay f) (hf0 : ∀ r, 0 ≤ f r) :
 
 end HasRapidDecay
 
-/-- A nonnegative function of stretched-exponential decay has a stretched-exponential rate. -/
-theorem HasStretchedDecay.hasStretchedRate {f : ℕ → ℝ} {C c α : ℝ} (hf : HasStretchedDecay f C c α)
-    (hc : 0 < c) (hf0 : ∀ r, 0 ≤ f r) : HasStretchedRate f α := by
-  refine ⟨|C|, c, abs_nonneg C, hc, fun r ↦ ?_⟩
-  beta_reduce
-  rw [abs_of_nonneg (hf0 r)]
-  exact (hf r).trans (by gcongr; exact le_abs_self C)
-
-/-- A nonnegative function of stretched-exponential decay has rapid decay. -/
-theorem HasStretchedDecay.hasRapidDecay {f : ℕ → ℝ} {C c α : ℝ} (hf : HasStretchedDecay f C c α)
-    (hc : 0 < c) (hα : 0 < α) (hf0 : ∀ r, 0 ≤ f r) : HasRapidDecay f :=
-  (hf.hasStretchedRate hc hf0).hasRapidDecay hα
+/-- The stretched exponential `e^{-c r^α}` has the rate `α`. -/
+theorem hasStretchedRate_exp_rpow {c : ℝ} (hc : 0 < c) (α : ℝ) :
+    HasStretchedRate (fun r : ℕ ↦ Real.exp (-(c * (r : ℝ) ^ α))) α :=
+  ⟨1, c, zero_le_one, hc, fun r ↦ by rw [Real.abs_exp, one_mul]⟩
 
 /-- A function that vanishes from some point on decays rapidly. -/
 theorem hasRapidDecay_ite (N : ℕ) : HasRapidDecay fun L ↦ if L < N then (1 : ℝ) else 0 := by
@@ -360,13 +353,11 @@ theorem HasRapidDecay.abs {f : ℕ → ℝ} (hf : HasRapidDecay f) :
 /-- A stretched exponential decays rapidly. -/
 theorem hasRapidDecay_exp_rpow {c α : ℝ} (hc : 0 < c) (hα : 0 < α) :
     HasRapidDecay fun r : ℕ ↦ Real.exp (-(c * (r : ℝ) ^ α)) :=
-  HasStretchedDecay.hasRapidDecay (C := 1) (c := c) (α := α) (fun r ↦ by rw [one_mul]) hc hα
-    fun _ ↦ (Real.exp_pos _).le
+  (hasStretchedRate_exp_rpow hc α).hasRapidDecay hα
 
 /-- Exponential decay is rapid. -/
 theorem hasRapidDecay_exp {c : ℝ} (hc : 0 < c) :
-    HasRapidDecay fun r ↦ Real.exp (-(c * r)) :=
-  HasStretchedDecay.hasRapidDecay (C := 1) (c := c) (α := 1) (fun r ↦ by simp) hc one_pos
-    fun _ ↦ (Real.exp_pos _).le
+    HasRapidDecay fun r ↦ Real.exp (-(c * r)) := by
+  simpa only [Real.rpow_one] using hasRapidDecay_exp_rpow hc one_pos
 
 end ManyBody
