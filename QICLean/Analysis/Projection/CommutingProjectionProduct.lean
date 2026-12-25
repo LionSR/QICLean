@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import Mathlib.Algebra.Order.Star.Basic
 public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.Projection.Geometry
 import Mathlib.Analysis.InnerProductSpace.Semisimple
@@ -20,6 +21,9 @@ directly to cyclic chains of local operators. For the commuting projection terms
 frustration-free Hamiltonian, the product of the complements is the projection onto the
 ground space.
 
+In a star-ordered ring, commuting projections satisfy the union bound `1 - ∏ Pᵢ ≤ ∑ (1 - Pᵢ)`
+(`IsStarProjection.one_sub_list_prod_le`).
+
 Moved from TNLean, `TNLean/Algebra/CommutingProjectionProduct.lean` at commit `414a18fb88`,
 with no change to the statements.
 
@@ -31,6 +35,35 @@ Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Gap/Filtration/FixedAmbient.lea
 
 open scoped BigOperators
 
+namespace IsStarProjection
+
+/-- The product of a list of commuting projections is a projection. -/
+theorem list_prod {R : Type*} [Semiring R] [StarRing R] :
+    ∀ {l : List R}, (∀ P ∈ l, IsStarProjection P) → l.Pairwise Commute → IsStarProjection l.prod
+  | [], _, _ => .one R
+  | P :: l, hl, hc => by
+    rw [List.pairwise_cons] at hc
+    rw [List.prod_cons]
+    exact (hl P List.mem_cons_self).mul (list_prod (fun Q hQ ↦ hl Q (.tail P hQ)) hc.2)
+      (Commute.list_prod_right l P hc.1)
+
+/-- **Union bound for commuting projections**: `1 - ∏ Pᵢ ≤ ∑ (1 - Pᵢ)`. -/
+theorem one_sub_list_prod_le {R : Type*} [Ring R] [StarRing R] [PartialOrder R]
+    [StarOrderedRing R] : ∀ {l : List R}, (∀ P ∈ l, IsStarProjection P) → l.Pairwise Commute →
+      1 - l.prod ≤ (l.map (1 - ·)).sum
+  | [], _, _ => by simp
+  | P :: l, hl, hc => by
+    have hl' := fun Q hQ ↦ hl Q (.tail P hQ)
+    rw [List.pairwise_cons] at hc
+    have h := ((hl P List.mem_cons_self).one_sub.mul (list_prod hl' hc.2).one_sub
+      (((Commute.one_left _).sub_left ((Commute.one_right P).sub_right
+        (Commute.list_prod_right l P hc.1))))).nonneg
+    rw [List.prod_cons, List.map_cons, List.sum_cons]
+    calc 1 - P * l.prod = (1 - P) + (1 - l.prod) - (1 - P) * (1 - l.prod) := by noncomm_ring
+      _ ≤ (1 - P) + (1 - l.prod) := sub_le_self _ h
+      _ ≤ _ := add_le_add_right (one_sub_list_prod_le hl' hc.2) _
+
+end IsStarProjection
 
 namespace LinearMap
 
