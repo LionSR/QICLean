@@ -26,7 +26,7 @@ fewer; the estimates are untested.
 - The chain has nearest-neighbour terms with \(0\le H_i\le1\), as in the source, and any site
   dimension \(q\). \(\epsilon\) is the gap and \(\epsilon_0\) the ground-state energy.
 - "Efficient" in TNLean means a polynomial bound of the declared cost of the queries of a program;
-  see its note `docs/paper-gaps/lvv13_cost_model.tex`. This is not a running time.
+  see <https://sirui-lu.com/TNLean/paper-gaps/lvv13_cost_model.pdf>. This is not a running time.
 - Many steps are shared with Landau, Vazirani and Vidick, arXiv:1307.5143. The formal proof of
   Theorem 1 follows their order of steps and uses the Gaussian filter of the present source.
 
@@ -61,7 +61,7 @@ fewer; the estimates are untested.
 |---|---|---|---|
 | 5.1 | extension of the support set | proved | TNLean: the extension step of `GroundStateAlgorithm/SuccessiveStep` |
 | Lemma 13 | energy after gluing | proved | `re_trace_gluing_le_with_objective_slack` |
-| 5.2.2 | a net of boundary contractions of size independent of \(n\) | narrower | TNLean: `exists_finset_boundary_traceNorm_net`; the net exponent differs, see its note `lvv13_constant_bond` |
+| 5.2.2 | a net of boundary contractions of size independent of \(n\) | narrower | TNLean: `exists_finset_boundary_traceNorm_net`; the net exponent differs, see <https://sirui-lu.com/TNLean/paper-gaps/lvv13_constant_bond.pdf> |
 | Lemma 14 | truncation lemma, \(100\cdot2^{-t/20}\) | proved | `BondInteraction.norm_groundState_highProjection_le_exp` with \(2e^{-(t-20)/8}\); this implies the printed bound for \(t\ge0\) together with the trivial bound 1 |
 | Lemma 15 | a witness of constant rank and small energy on the right | narrower | TNLean: `exists_trimmed_witness_chain`, which gives the rank and the energy; the cutoff of the right energy is used in another form |
 | Lemma 16 | the leading eigenvector is a witness | proved | TNLean: `exists_leading_eigenvector_chain`, `ManyBody.ChainInteraction.exists_boundary_minimizer_leading_vector_of_isViable`; the matrix statement is `PosSemidef.exists_eigenvector_of_re_trace_mul_le` |
