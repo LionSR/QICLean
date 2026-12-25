@@ -6,7 +6,6 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.CyclicInequality.CyclicReciprocal
-public import Mathlib.Topology.Sequences
 public import QICLean.Channel.ChoiTypeMap.Basic
 import QICLean.Analysis.CyclicInequality.SingularBoundary
 import QICLean.Analysis.CyclicInequality.ForwardMatrix
@@ -19,7 +18,7 @@ import QICLean.Analysis.Optimization.ProbabilitySimplex
 This file proves the scalar cyclic inequality used in the middle range of
 Wolf's Choi-type maps.  The argument follows Yamagami's variational route:
 strong induction handles regular boundary points, the simultaneous-singularity
-estimate excludes singular points from a compact superlevel closure, and the
+estimate excludes singular limits of a maximizing sequence, and the
 Fourier--Hessian package together with the finite-coordinate Nowosad theorem
 identifies the remaining positive maximizer.
 
@@ -64,24 +63,6 @@ private theorem tendsto_functional_of_denominators_ne
   unfold functional
   exact tendsto_finsetSum Finset.univ fun i _ ↦
     tendsto_summand_of_denominator_ne m s x a hx i (hden i)
-
-private theorem forwardDenominator_pos_of_positive
-    (N m : ℕ) (hmN : m < N) (x : ZMod N → ℝ)
-    (hx : ∀ i, 0 < x i) (i : ZMod N) :
-    0 < forwardDenominator N m (N : ℝ) x i := by
-  have hcoeff : 0 < (N : ℝ) - (m : ℝ) := by
-    have hmNR : (m : ℝ) < (N : ℝ) := by exact_mod_cast hmN
-    linarith
-  unfold forwardDenominator
-  exact add_pos_of_pos_of_nonneg (mul_pos hcoeff (hx i))
-    (Finset.sum_nonneg fun k _ ↦ (hx _).le)
-
-private theorem continuousAt_functional_of_positive
-    (N m : ℕ) [NeZero N] (hmN : m < N) (x : ZMod N → ℝ)
-    (hx : ∀ i, 0 < x i) :
-    ContinuousAt (functional N m (N : ℝ)) x := by
-  exact tendsto_functional_of_denominators_ne N m (N : ℝ)
-    id x tendsto_id fun i ↦ (forwardDenominator_pos_of_positive N m hmN x hx i).ne'
 
 private theorem functional_le_uniformBound_of_positive
     (N m : ℕ) [NeZero N] (hmN : m < N) (x : ZMod N → ℝ)
@@ -166,128 +147,48 @@ private theorem functional_card_le_one_of_positive
     functional N m (N : ℝ) x ≤ 1 := by
   by_contra hle
   have hxValue : 1 < functional N m (N : ℝ) x := lt_of_not_ge hle
-  have hxsum : 0 < ∑ i, x i :=
-    Finset.sum_pos (fun i _ ↦ hx i) Finset.univ_nonempty
-  let x₀ : ZMod N → ℝ := normalize N x
-  have hx₀Simplex : (∀ i, 0 ≤ x₀ i) ∧ ∑ i, x₀ i = 1 :=
-    normalize_mem_stdSimplex N x (fun i ↦ (hx i).le) hxsum
-  have hx₀Positive : x₀ ∈ positiveInvertibles := by
-    rw [mem_positiveInvertibles]
-    exact fun i ↦ div_pos (hx i) hxsum
-  have hx₀Value :
-      functional N m (N : ℝ) x₀ = functional N m (N : ℝ) x :=
-    functional_normalize N m (N : ℝ) x hxsum.ne'
-  let A : Set (ZMod N → ℝ) :=
-    {y | ((∀ i, 0 ≤ y i) ∧ ∑ i, y i = 1) ∧ y ∈ positiveInvertibles ∧
-      functional N m (N : ℝ) x ≤ functional N m (N : ℝ) y}
-  let K : Set (ZMod N → ℝ) := closure A
-  have hx₀A : x₀ ∈ A := by
-    exact ⟨hx₀Simplex, hx₀Positive, hx₀Value.ge⟩
-  have hKNonempty : K.Nonempty := ⟨x₀, subset_closure hx₀A⟩
-  have hKSimplex : K ⊆ probabilitySimplex (ZMod N) := by
-    exact closure_minimal (fun y hy ↦ hy.1) isCompact_probabilitySimplex.isClosed
-  have hKCompact : IsCompact K :=
-    isCompact_probabilitySimplex.of_isClosed_subset
-      isClosed_closure hKSimplex
   have hmN : m < N := by omega
   have hmNR : (m : ℝ) < (N : ℝ) := by exact_mod_cast hmN
-  have hKPositive : K ⊆ positiveInvertibles := by
-    intro a haK
-    have haSimplex := hKSimplex haK
+  -- A maximizing sequence of positive vectors, normalized to the simplex.
+  let A : Set ℝ := functional N m (N : ℝ) '' {y | ∀ i, 0 < y i}
+  have hAbdd : BddAbove A := ⟨_, by
+    rintro _ ⟨y, hy, rfl⟩
+    exact functional_le_uniformBound_of_positive N m hmN y hy⟩
+  have hxA : functional N m (N : ℝ) x ∈ A := ⟨x, hx, rfl⟩
+  obtain ⟨v, -, hv, hvA⟩ := exists_seq_tendsto_sSup ⟨_, hxA⟩ hAbdd
+  choose y hy hyv using hvA
+  have hysum (n : ℕ) : 0 < ∑ i, y n i :=
+    Finset.sum_pos (fun i _ ↦ hy n i) Finset.univ_nonempty
+  obtain ⟨b, hb, φ, hφ, hlim⟩ := isCompact_probabilitySimplex.tendsto_subseq
+    (x := fun n ↦ normalize N (y n))
+    fun n ↦ normalize_mem_stdSimplex N (y n) (fun i ↦ (hy n i).le) (hysum n)
+  have hpos (n : ℕ) (i : ZMod N) : 0 < normalize N (y (φ n)) i := div_pos (hy _ i) (hysum _)
+  have hval : Tendsto (fun n ↦ functional N m (N : ℝ) (normalize N (y (φ n)))) atTop
+      (𝓝 (sSup A)) := by
+    simp only [functional_normalize N m (N : ℝ) _ (hysum _).ne', hyv]
+    exact hv.comp hφ.tendsto_atTop
+  have hsup : 1 < sSup A := hxValue.trans_le (le_csSup hAbdd hxA)
+  have hb0 : b ≠ 0 := by
+    rintro rfl
+    simpa using hb.2
+  -- The limit is a regular point, it attains the supremum, and it is positive.
+  have hbRegular : ∀ j, forwardDenominator N m (N : ℝ) b j ≠ 0 := by
+    intro j hj
+    have hlimsup := limsup_functional_le_card_ratio_of_singularDenominator
+      m (N : ℝ) _ b hmN hmNR le_rfl hlim (Eventually.of_forall hpos) hb.1 hb0 ⟨j, hj⟩
+    rw [div_self (Nat.cast_ne_zero.mpr (NeZero.ne N))] at hlimsup
+    exact hsup.not_ge (hval.limsup_eq ▸ hlimsup)
+  have hbValue : functional N m (N : ℝ) b = sSup A :=
+    tendsto_nhds_unique
+      (tendsto_functional_of_denominators_ne N m (N : ℝ) _ b hlim hbRegular) hval
+  have hbPositive : b ∈ positiveInvertibles := by
     rw [mem_positiveInvertibles]
-    intro i
-    have haiNonnegative : 0 ≤ a i := haSimplex.1 i
-    by_contra hai
-    have haiZero : a i = 0 :=
-      le_antisymm (not_lt.mp hai) haiNonnegative
-    have haSequence : a ∈ seqClosure A := by
-      rw [seqClosure_eq_closure]
-      exact haK
-    obtain ⟨u, huA, huTendsto⟩ := haSequence
-    have huPositive : ∀ n j, 0 < u n j := by
-      intro n
-      exact mem_positiveInvertibles.mp (huA n).2.1
-    have huLevel : ∀ n,
-        functional N m (N : ℝ) x ≤ functional N m (N : ℝ) (u n) :=
-      fun n ↦ (huA n).2.2
-    have haNonzero : a ≠ 0 := by
-      intro haZero
-      have hone : (0 : ℝ) = 1 := by
-        simpa [haZero] using haSimplex.2
-      norm_num at hone
-    by_cases haSingular : ∃ j, forwardDenominator N m (N : ℝ) a j = 0
-    · have hlimsup := limsup_functional_le_card_ratio_of_singularDenominator
-        m (N : ℝ) u a hmN hmNR le_rfl huTendsto
-          (Eventually.of_forall huPositive) haSimplex.1 haNonzero haSingular
-      have hlimsupOne :
-          limsup (fun n ↦ functional N m (N : ℝ) (u n)) atTop ≤ 1 := by
-        have hNcast : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
-        simpa [hNcast] using hlimsup
-      have huBounded : IsBoundedUnder (· ≤ ·) atTop
-          (fun n ↦ functional N m (N : ℝ) (u n)) :=
-        Filter.isBoundedUnder_of_eventually_le <|
-          Eventually.of_forall fun n ↦
-            functional_le_uniformBound_of_positive N m hmN (u n) (huPositive n)
-      have hxLimsup : functional N m (N : ℝ) x ≤
-          limsup (fun n ↦ functional N m (N : ℝ) (u n)) atTop :=
-        Filter.le_limsup_of_frequently_le
-          (Eventually.frequently (Eventually.of_forall huLevel)) huBounded
-      exact (not_lt_of_ge (hxLimsup.trans hlimsupOne)) hxValue
-    · have haRegular : ∀ j, forwardDenominator N m (N : ℝ) a j ≠ 0 := by
-        intro j hj
-        exact haSingular ⟨j, hj⟩
-      have hfunctionalTendsto := tendsto_functional_of_denominators_ne
-        N m (N : ℝ) u a huTendsto haRegular
-      have hxBoundary : functional N m (N : ℝ) x ≤
-          functional N m (N : ℝ) a :=
-        ge_of_tendsto' hfunctionalTendsto huLevel
-      have haBound := hboundary a haSimplex.1 ⟨i, haiZero⟩
-      exact (not_lt_of_ge (hxBoundary.trans haBound)) hxValue
-  have hKContinuous : ContinuousOn (functional N m (N : ℝ)) K := by
-    intro a haK
-    exact (continuousAt_functional_of_positive N m hmN a
-      (mem_positiveInvertibles.mp (hKPositive haK))).continuousWithinAt
-  obtain ⟨b, hbK, hbMaximum⟩ :=
-    hKCompact.exists_isMaxOn hKNonempty hKContinuous
-  have hbPositive : b ∈ positiveInvertibles := hKPositive hbK
-  have hxb : functional N m (N : ℝ) x ≤
-      functional N m (N : ℝ) b := by
-    calc
-      functional N m (N : ℝ) x = functional N m (N : ℝ) x₀ :=
-        hx₀Value.symm
-      _ ≤ functional N m (N : ℝ) b :=
-        isMaxOn_iff.mp hbMaximum x₀ (subset_closure hx₀A)
-  have hbGlobal :
-      IsMaxOn (functional N m (N : ℝ)) positiveInvertibles b := by
-    rw [isMaxOn_iff]
-    intro y hyPositive
-    by_cases hyLevel : functional N m (N : ℝ) x ≤
-        functional N m (N : ℝ) y
-    · have hy : ∀ i, 0 < y i := mem_positiveInvertibles.mp hyPositive
-      have hysum : 0 < ∑ i, y i :=
-        Finset.sum_pos (fun i _ ↦ hy i) Finset.univ_nonempty
-      have hyNormalizeSimplex :
-          (∀ i, 0 ≤ normalize N y i) ∧ ∑ i, normalize N y i = 1 :=
-        normalize_mem_stdSimplex N y (fun i ↦ (hy i).le) hysum
-      have hyNormalizePositive : normalize N y ∈ positiveInvertibles := by
-        rw [mem_positiveInvertibles]
-        exact fun i ↦ div_pos (hy i) hysum
-      have hyNormalizeValue : functional N m (N : ℝ) (normalize N y) =
-          functional N m (N : ℝ) y :=
-        functional_normalize N m (N : ℝ) y hysum.ne'
-      have hyNormalizeA : normalize N y ∈ A :=
-        ⟨hyNormalizeSimplex, hyNormalizePositive,
-          hyLevel.trans hyNormalizeValue.ge⟩
-      calc
-        functional N m (N : ℝ) y =
-            functional N m (N : ℝ) (normalize N y) := hyNormalizeValue.symm
-        _ ≤ functional N m (N : ℝ) b :=
-          isMaxOn_iff.mp hbMaximum _ (subset_closure hyNormalizeA)
-    · exact (lt_of_not_ge hyLevel).le.trans hxb
+    refine fun i ↦ (hb.1 i).lt_of_ne' fun hi ↦ hsup.not_ge ?_
+    exact hbValue ▸ hboundary b hb.1 ⟨i, hi⟩
   have hlocalFunctional :
       IsLocalMaxOn (functional N m (N : ℝ)) positiveInvertibles b :=
-    (hbGlobal.isLocalMax
-      (isOpen_positiveInvertibles.mem_nhds hbPositive)).isLocalMaxOn positiveInvertibles
+    IsMaxOn.isLocalMaxOn <| isMaxOn_iff.mpr fun z hz ↦
+      hbValue ▸ le_csSup hAbdd ⟨z, mem_positiveInvertibles.mp hz, rfl⟩
   have hS := forwardMatrix_isUnit_det N m hN hm₁ hm₂ (N : ℝ) le_rfl
   have hlocalLambda : IsLocalMaxOn
       (fun z ↦ lambdaT (inverseOperator (forwardMatrix N m (N : ℝ)))
@@ -307,10 +208,9 @@ private theorem functional_card_le_one_of_positive
         (hessianMatrix_forwardMatrix_mulVec_eq_zero_iff_isScalarVector
           N m hN hm₁ hm₂ (N : ℝ) le_rfl z).mp hz)
       hbPositive hlocalLambda
-  have hbValue : 1 < functional N m (N : ℝ) b := hxValue.trans_le hxb
-  rw [functional_eq_one_of_isScalarVector N m b
-    (mem_positiveInvertibles.mp hbPositive) hbScalar] at hbValue
-  exact lt_irrefl 1 hbValue
+  rw [← hbValue, functional_eq_one_of_isScalarVector N m b
+    (mem_positiveInvertibles.mp hbPositive) hbScalar] at hsup
+  exact lt_irrefl 1 hsup
 
 /-- At the stride-one endpoint `m = N - 1` with `s = N`, every forward
 denominator is the total mass `∑ j, x j`. -/
