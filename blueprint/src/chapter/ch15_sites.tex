@@ -1784,12 +1784,10 @@ $D$. This section places a matrix between two such systems.
     between the first $k$ sites and the others is at most two. Then there are
     positive semidefinite matrices $\sigma^{[s]}_{\alpha\beta}$ on the sites
     $s$, with $\alpha,\beta\in\{0,1\}$, such that
-    \[
-        \rho=\sum_{\alpha_0,\dots,\alpha_N\in\{0,1\}}
-        \sigma^{[1]}_{\alpha_0\alpha_1}\otimes
-        \sigma^{[2]}_{\alpha_1\alpha_2}\otimes\cdots\otimes
-        \sigma^{[N]}_{\alpha_{N-1}\alpha_N}.
-    \]
+    \begin{tnmath}
+        \[ \rho = \sum_{\alpha_0,\dots,\alpha_N}\sigma^{[1]}_{\alpha_0\alpha_1}\otimes\cdots\otimes\sigma^{[N]}_{\alpha_{N-1}\alpha_N} = \tn{ : dot, left=none & \sigma^{[1]} : mpo, green & \sigma^{[2]} : mpo, green & \cdots & \sigma^{[N]} : mpo, green & : dot, right=none }\,. \]
+    \end{tnmath}
+    A dot at an end of the line stands for the sum over its index.
     This is stronger than \cite[Theorem~2]{DeLasCuevas2019Separability}, which
     assumes a decomposition of this form with Hermitian factors.
 \end{theorem}
@@ -1801,9 +1799,11 @@ $D$. This section places a matrix between two such systems.
     whose blocks satisfy these bounds. By
     Lemma~\ref{lem:positive_factors_dimension_two} there are
     $\sigma_0,\sigma_1\ge0$ in the space of blocks after the first site,
-    the same for both matrices, with
-    $\rho_\alpha=\sum_\beta\tau_{\alpha\beta}\otimes\sigma_\beta$ and
-    $\tau_{\alpha\beta}\ge0$. Put $\sigma^{[1]}_{\alpha\beta}=\tau_{\alpha\beta}$
+    the same for both matrices, and $\tau_{\alpha\beta}\ge0$ with
+    \begin{tnmath}
+        \[ \rho_\alpha = \sum_\beta\tau_{\alpha\beta}\otimes\sigma_\beta = \tn{ \rho : gate, green, wide=4, left=\alpha & & & } = \tn{ \tau : mpo, green, left=\alpha & \sigma : gate, green, wide=3, left & & }\,. \]
+    \end{tnmath}
+    Put $\sigma^{[1]}_{\alpha\beta}=\tau_{\alpha\beta}$
     and apply the induction hypothesis to the pair $\sigma_0,\sigma_1$ on one
     site less. For a single site take $\sigma^{[1]}_{\alpha0}=\rho_\alpha$ and
     $\sigma^{[1]}_{\alpha1}=0$. The theorem is the case $\rho_0=\rho$,

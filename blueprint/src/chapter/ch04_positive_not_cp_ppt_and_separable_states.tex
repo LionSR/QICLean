@@ -487,10 +487,12 @@ projectors gives, up to normalization, the following equivalent form.
         Matrix.PosSemidef.isSeparable_of_operatorSchmidtRank_le_two}
     \leanok
     \uses{def:bipartite_operator_schmidt_rank,def:is_separable}
-    Let $\rho\ge0$ be a bipartite matrix with
-    $\rho=A_1\otimes B_1+A_2\otimes B_2$ for arbitrary matrices $A_t,B_t$.
-    Then $\rho=\tau_1\otimes\sigma_1+\tau_2\otimes\sigma_2$ with positive
-    semidefinite $\tau_t,\sigma_t$. In particular $\rho$ is separable. This is
+    Let $\rho\ge0$ be a bipartite matrix. Then
+    \begin{tnmath}
+        \[ \tn{ \rho & } = \tn{ A_1 & B_1 } + \tn{ A_2 & B_2 } \qquad\Longrightarrow\qquad \tn{ \rho & } = \tn{ \tau_1 : gate, green & \sigma_1 : gate, green } + \tn{ \tau_2 : gate, green & \sigma_2 : gate, green }\,, \]
+    \end{tnmath}
+    where the matrices $A_t,B_t$ are arbitrary and $\tau_t,\sigma_t$ are positive
+    semidefinite. In particular $\rho$ is separable. This is
     \cite[Theorem~1]{DeLasCuevas2019Separability}.
 \end{theorem}
 \begin{proof}\leanok

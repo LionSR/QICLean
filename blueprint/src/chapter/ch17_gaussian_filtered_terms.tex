@@ -1006,8 +1006,12 @@ For $\ell\ge R$ put
     For $\Delta=1$ or $n\le1$ there is at most one such set by
     Lemma~\ref{thm:hastings_connected_set_count_mem}. Let $\Delta,n\ge2$. Open
     every vertex independently with probability $p$. A connected set
-    $S\ni v$ with outer boundary $\partial S$ consists of open vertices and has
-    a closed boundary with probability $p^{|S|}(1-p)^{|\partial S|}$. These
+    $S\ni v$ (blue) consists of open vertices and has a closed outer boundary
+    $\partial S$ (orange) with probability $p^{|S|}(1-p)^{|\partial S|}$:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ \wire (x,y), (x+1,y) : gray \for x=1..6, y=1..4 \\ \wire (x,y), (x,y+1) : gray \for x=1..7, y=1..3 \\ : point, orange \at (3,1), (4,1), (2,2), (5,2), (2,3), (6,3), (3,4), (4,4), (5,4) \\ : point, blue \at (3,2), (4,2), (3,3), (4,3), (5,3) \\ v : text \at (3.4,2.6) }\,. \]
+    \end{tnmath}
+    These
     events are disjoint for different $S$: a path from $v$ inside a set $S'$ of
     open vertices cannot leave $S$ through a closed boundary. So the
     probabilities have sum at most $1$. Every vertex of $S$ has a neighbour in
