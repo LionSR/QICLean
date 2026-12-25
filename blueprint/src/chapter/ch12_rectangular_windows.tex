@@ -1,6 +1,11 @@
 \section{Products of rectangular channels}
 \label{sec:rectangular_windows}
 
+\begin{tntensors}
+    \tndeclare{A,A_0,A_{n-1},A_a,A_{b-1},A_i}{mps, blue}
+    \tndeclare{X,\sigma_a,\sigma_b}{matrix, green}
+\end{tntensors}
+
 Let $E_i:\MN{D_{i+1}}\to\MN{D_i}$ be completely positive maps.
 The dimensions may vary. Write $R_\rho(X)=\tr(X)\rho$, and normalize
 the output-first Choi matrix by the input dimension:
@@ -19,6 +24,10 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
     $A_i^{s_i}:\mathbb C^{\beta_{i+1}}\to\mathbb C^{\beta_i}$ ($s_i\in\alpha_i$),
     set $A^{\boldsymbol s}=A_0^{s_0}\cdots A_{n-1}^{s_{n-1}}$ and let the chain
     transfer map be the ordered composition of the site Kraus maps.
+    In pictures, with the bond spaces $\beta_0,\ldots,\beta_n$ on the horizontal lines,
+    \begin{tnmath}
+        \[ A^{\boldsymbol s} = \tn{ A_0 : up=s_0 & \cdots & A_{n-1} : up=s_{n-1} }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Composition on the actual matrix spaces]
@@ -57,6 +66,10 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
     products.
     Shifting all cut indices by one common offset shifts the selected interval.
     Identifying equal dimensions does not change the channel property.
+    In pictures, with a joined vertical line for the sum over $s_i$,
+    \begin{tnmath}
+        \[ F_{0:n}(X) = \tn{ A_0 & \cdots & A_{n-1} & X) \\ \bar A_0 & \cdots & \bar A_{n-1} & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     Induct on the right cut, adjoining its channel on the right.
@@ -106,6 +119,10 @@ The norm of a map below is its Hilbert--Schmidt induced operator norm.
     with $\sigma_N=\sigma_0$ under the closing identification and
     $F_{a:b}(\sigma_b)=\sigma_a$ for $a\le b\le N$.
     No faithful density or common stationary matrix is assumed.
+    For Kraus families $A_i$ of the site maps the condition is
+    \begin{tnmath}
+        \[ \tn{ A_a & \cdots & A_{b-1} & \sigma_b) \\ \bar A_a & \cdots & \bar A_{b-1} & } = \tn{ \sigma_a) \\ & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:rectangular_channel_composition}

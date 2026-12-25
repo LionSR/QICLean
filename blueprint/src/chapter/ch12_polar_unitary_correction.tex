@@ -1,6 +1,12 @@
 \section{Unitary polar correction}
 \label{sec:polar_unitary_correction}
 
+\begin{tntensors}
+    \tndeclare{U,U^\dagger}{gate, blue}
+    \tndeclare{D,D^\dagger}{gate, orange}
+    \tndeclare{\phi,\eta}{state, green, wide=2}
+\end{tntensors}
+
 Let $\mathcal H$ be a finite-dimensional complex Hilbert space. All norms
 in this section are vector norms. The operator $D:\mathcal H\to\mathcal H$
 may be singular, and the vectors need not be normalized. The estimates below
@@ -95,6 +101,11 @@ in their September 24, 2026 versions.
     for arbitrary $\psi,\phi,\eta\in\mathcal H\otimes\mathcal K$.
     The same local $U$ is used for every spectator space; the vectors
     need not be product vectors.
+    In pictures, with $\mathcal K$ on the right line, the second estimate bounds the error of
+    the last equation by the sum of the errors of the first two:
+    \begin{tnmath}
+        \[ \tn{ D & | \\ \phi & } \approx \tn{ \eta & }\,, \quad \tn{ D^\dagger & | \\ \eta & } \approx \tn{ \phi & } \qquad\Longrightarrow\qquad \tn{ U & | \\ \phi & } \approx \tn{ \eta & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok

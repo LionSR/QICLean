@@ -1,5 +1,9 @@
 \section{Original marginals in regional coordinates}
 
+\begin{tntensors}
+    \tndeclare{\psi}{state, green, wide=3}
+\end{tntensors}
+
 Let $V$ be a finite set of sites with finite local coordinate sets $\mathcal B_v$.
 For $T\subseteq V$, write $\mathcal B_T=\prod_{v\in T}\mathcal B_v$ and
 $\mathcal H_T=\mathbb C^{\mathcal B_T}$. Let $\Omega$ be an arbitrary vector
@@ -45,6 +49,12 @@ The coordinate sets may be empty, and no normalization is imposed on $\Omega$.
   For the third, they are $\mathcal B_Q\times\mathcal B_Y$, the coordinates
   on $Q\cup Y$. In each case the retained coordinate is unchanged.
   Reindexing the finite sum defining the partial trace proves the equality.
+  In pictures, with $Q$, $Y$ and $(Q\cup Y)^c$ from left to right,
+  \begin{tnmath}
+    \[ \rho_Q = \tn{ | & \cap : wide=4 & & & \\ \psi & & & | & | \\ \bar\psi : down & & & | & | \\ | & \cup : wide=4 & & & }\,, \qquad
+       \rho_Y = \tn{ \cap & & | & \cap & \\ | & \psi & & & | \\ | & \bar\psi : down & & & | \\ \cup & & | & \cup & }\,, \qquad
+       \rho_{(Q\cup Y)^c} = \tn{ \cap : wide=4 & & & & | \\ | & | & \psi & & \\ | & | & \bar\psi : down & & \\ \cup : wide=4 & & & & | }\,. \]
+  \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Preservation of entropy and surprisal moments]

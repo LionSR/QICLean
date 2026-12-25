@@ -1,5 +1,11 @@
 \section{Splitting finite regions by a complement isometry}
 
+\begin{tntensors}
+    \tndeclare{\psi}{state, green, wide=3}
+    \tndeclare{s,s'}{state, green, wide=2}
+    \tndeclare{W}{gate, yellow, wide=2, down_2=none}
+\end{tntensors}
+
 Let $\Lambda$ be a finite set of sites with finite local bases $E_v$, and
 write $E_R=\prod_{v\in R}E_v$. Let $T,E\subseteq\Lambda$ be disjoint,
 put $U=\Lambda\setminus(T\cup E)$, and set $d_T=|E_T|$, $d_E=|E_E|$.
@@ -27,6 +33,10 @@ Empty products have dimension one.
     is $\rho_{TE}=\operatorname{Tr}_U
     |\widetilde\psi\rangle\langle\widetilde\psi|$.
     If $\|\psi\|=1$, then $\|\widetilde\psi\|=1$.
+    In pictures, with $T$, $E$ and $U$ from left to right,
+    \begin{tnmath}
+        \[ \rho_{TE} = \tn{ | & | & \cap & \\ \tilde\psi & & & | \\ \bar{\tilde\psi} : state, green, wide=3, down & & & | \\ | & | & \cup & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     The partial trace sums the same coefficient products over $E_U$ as
@@ -55,6 +65,10 @@ Empty products have dimension one.
     The isometry acts on all of $\mathcal H_U$.
     This is the finite-product form of
     \cite[Lemma~6.4]{OpenAI2026PolynomialPEPS}.
+    In pictures, with the lines $T$, $E$, $\mathcal B_T$ and $\mathcal B_E$ at the top,
+    \begin{tnmath}
+        \[ \tn{ | & | & W & \\ \tilde\psi & & & } \;\approx\; \tn{ | & \times & & | \\ s & & s' & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     The joint marginal is the reduced density of $\widetilde\psi$ by

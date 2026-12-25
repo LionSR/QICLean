@@ -1,5 +1,9 @@
 \section{The original physical marginals and their entropy difference}
 
+\begin{tntensors}
+    \tndeclare{\Omega}{state, green, wide=3}
+\end{tntensors}
+
 Fix finite coordinate sets $I_0,\ldots,I_4$, and put $H_j=\mathbb C^{I_j}$.
 Let $\Omega\in H_0\otimes(H_1\otimes H_2)$. For $j\in\{0,1,2\}$,
 let $e_j$ be the coordinate bijection that separates coordinate $j$
@@ -18,6 +22,10 @@ from the other two coordinates.
       \overline{\Omega(e_j^{-1}(b,y))},
   \end{align*}
   where $y$ ranges over the configurations of the other two factors.
+  In pictures, with the factors $0,1,2$ from left to right and time upwards,
+  \begin{tnmath}
+    \[ \rho_1 = \tn{ \cap & & | & \cap & \\ | & \Omega & & & | \\ | & \bar\Omega : down & & & | \\ \cup & & | & \cup & }\,. \]
+  \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Positivity of the original marginals]

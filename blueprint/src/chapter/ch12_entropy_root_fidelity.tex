@@ -1,5 +1,12 @@
 \section{Root fidelity and purification splitting}
 
+\begin{tntensors}
+    \tndeclare{\psi,\varphi,s,s'}{state, green, wide=2}
+    \tndeclare{\Omega}{state, green, wide=3}
+    \tndeclare{V}{gate, yellow}
+    \tndeclare{\sqrt\rho}{gate, green}
+\end{tntensors}
+
 For positive semidefinite $\rho,\sigma\in\MN{D}$ we use the unsquared
 fidelity $F(\rho,\sigma)=\lVert\sqrt\rho\sqrt\sigma\rVert_{\tr}$. For pure
 states it is the modulus of the overlap of the state vectors.
@@ -186,6 +193,10 @@ states it is the modulus of the overlap of the state vectors.
     $\C^R$. This is the purification clause of
     \cite[Lemma~2.2]{OpenAI2026PolynomialPEPS}; compare
     \cite[Sections~2 and~5]{Uhlmann1976}.
+    In pictures, with $A$ on the left and time upwards, the overlap is
+    \begin{tnmath}
+        \[ \bigl\langle\varphi,(\Id\otimes V)\psi\bigr\rangle = \tn{ \bar\varphi : down & \\ | & V \\ \psi & }\,. \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -292,6 +303,10 @@ states it is the modulus of the overlap of the state vectors.
     regrouped in $(\C^T\otimes\C^E)\otimes(\C^{B_T}\otimes\C^{B_E})$. Its
     reduced state on $\C^T\otimes\C^E$ is the tensor product of the reduced
     states of $s$ and $s'$.
+    In pictures, with a bent line for $\sum_i\ket{ii}$, the canonical purification and the regrouped product, whose lines are $T$, $E$, $B_T$ and $B_E$ from left to right, are
+    \begin{tnmath}
+        \[ \tn{ \sqrt\rho & | \\ \cup & }\,, \qquad\qquad \tn{ | & \times & & | \\ s & & s' & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Splitting a pure state by an isometry]
@@ -312,6 +327,10 @@ states it is the modulus of the overlap of the state vectors.
     \end{align}
     If moreover $L>0$ and $b\le L^{-60}$, the error is at most $L^{-30}$.
     This is \cite[Lemma~6.4]{OpenAI2026PolynomialPEPS}.
+    In pictures, with $T$ and $E$ as the two left lines, the isometry acts on $U$ alone and cuts the state in two parts:
+    \begin{tnmath}
+        \[ \tn{ | & | & V : wide=2, down_2=none & \\ \Omega & & & } \;\approx\; \tn{ | & \times & & | \\ s & & s' & }\,. \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok

@@ -1,6 +1,13 @@
 \section{The physical ground component}
 \label{sec:restoring_ground_component}
 
+\begin{tntensors}
+    \tndeclare{\Omega}{state, green, wide=3}
+    \tndeclare{T}{gate, yellow}
+    \tndeclare{Q}{gate, blue, wide=2}
+    \tndeclare{\rho_{XY}}{gate, green, wide=2}
+\end{tntensors}
+
 Keep the spaces, full coordinate bases, and enlarged coordinate order
 $(((s,e),(x,y)),z)$ of Section~\ref{sec:restoring_vectors}.
 The ground-component estimate in the restoration construction of
@@ -25,6 +32,10 @@ and its reduced density.
     The physical and ancillary factors are reassociated in the stated
     coordinate order. Write
     $M_X=\operatorname{tr}_Y((I_X\otimes T)\rho_{XY}Q)$.
+    In pictures, with $X$, $Y$ and $Z$ from left to right,
+    \begin{tnmath}
+        \[ \rho_{XY} = \tn{ | & | & \cap & \\ \Omega & & & | \\ \bar\Omega : down & & & | \\ | & | & \cup & }\,, \qquad\qquad M_X = \tn{ | & \cap & \\ | & T & | \\ \rho_{XY} & & | \\ Q & & | \\ | & \cup & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Normalization of the physical density and projection]

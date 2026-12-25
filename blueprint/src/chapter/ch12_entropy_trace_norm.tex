@@ -1,5 +1,15 @@
 \section{Trace norm}
 
+In the pictures of this chapter time runs upwards, a tensor product stands side by side, and a closed line is a trace.
+\begin{tntensors}
+    \tndeclare{X,A,B,C,Y,V,M}{gate, green}
+    \tndeclare{P}{gate, green}
+    \tndeclare{\rho,\rho_i,\sigma_i,\tau_i}{gate, green}
+    \tndeclare{E,I-E,F,F_i,\operatorname{diag}(c_i)}{gate, orange}
+    \tndeclare{U,U^\dagger,B^\dagger}{gate, blue}
+    \tndeclare[circuit]{T_s,T_{s+1},T_{s+n-1},T_{s+m-1},T_{s+m},T_{s+m+n-1}}{op, orange}
+\end{tntensors}
+
 \begin{definition}[Trace norm (Schatten one-norm)]\label{def:trace_norm}
     \lean{Matrix.traceNorm}
     \leanok
@@ -400,6 +410,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     a one-dimensional matrix. On a joint input $P$, its amplification,
     with the one-dimensional factor suppressed, is
     $B=\tr_{\mathrm{sys}}[(A\otimes I)P]$.
+    With the system on the left, the reference on the right and time upwards,
+    \begin{tnmath}
+        \[ B = \tn{ \cap & & | \\ | & A & | \\ | & P : wide=2 & \\ \cup & & | }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Reference trace pairings for an amplified scalar functional]
@@ -424,6 +438,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     and $(I\otimes V)(A\otimes I)=A\otimes V$. When $V$ is diagonal,
     expanding the matrix product blockwise over reference coordinates leaves
     only the diagonal blocks $P_{ii}$, giving the sum.
+    In pictures the first equality says that a loop is closed in two steps or at once:
+    \begin{tnmath}
+        \[ \tr(VB) = \tn[trace=y]{ A & V \\ P : wide=2 & } = \tr[(A\otimes V)P]\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Unitary tests for a scalar functional]
@@ -1039,6 +1057,10 @@ Theorem~\ref{thm:trace_norm_abs}.
         T'_Y(X) = \tr[X]\,Y.
         \label{eq:trace_prepare_map}
     \end{align}
+    In pictures, with time upwards,
+    \begin{tnmath}
+        \[ T'_Y(X) = \tn{ | & \cap & \\ Y & X & | \\ | & \cup & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Choi matrix of the trace-prepare map]
@@ -1062,6 +1084,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     is $D^{-1}\delta_{ij}$, and $T'_Y$ multiplies this scalar by $Y$.
     On the other hand, $(Y\otimes\Id)_{(a,i),(b,j)} = Y_{ab}\,\delta_{ij}$,
     so both sides equal $D^{-1}Y_{ab}\,\delta_{ij}$.
+    Without the factor $1/D$, and with a bent line for $\sum_i\ket{ii}$, the computation is
+    \begin{tnmath}
+        \[ \tn{ | & \cap & & | \\ Y & | & \cup & \\ | & | & \cap & \\ | & \cup & & | } = \tn{ Y & | }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Choi-dominated Doeblin contraction]
@@ -4469,6 +4495,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     The readout of an effect family $E_i$ minus replacement by a real
     diagonal $\operatorname{diag}(p)$ is the signed readout of
     $F_i=E_i-p_i I$, also after tensoring with the identity.
+    For the pure outer product, with $v=\sum_a\ket a\otimes B\ket a$ and with $\sum_a\ket{aa}$ drawn as a bent line, the line can be pulled straight:
+    \begin{tnmath}
+        \[ L_{\lvert v\rangle\langle v\rvert}(F_i) = \tn{ \cap & & | \\ | & F_i & B \\ | & \cup & \\ | & \cap & \\ | & | & B^\dagger \\ \cup & & | } = \tn{ B \\ F_i^{\mathsf T} \\ B^\dagger }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Taking the matrix entries of the readout gives the block formula
@@ -4534,6 +4564,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     \[
       T(X)=\tr[(I-E)X]A+\tr[EX]B.
     \]
+    In pictures,
+    \begin{tnmath}
+        \[ T(X) = \tn[trace=y]{ I-E \\ X }\;\tn{ A } \;+\; \tn[trace=y]{ E \\ X }\;\tn{ B }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Channel property and exact output segment]
@@ -4688,6 +4722,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     $\tr[F\rho_{ab}]$, where $\rho_{ab}$ is the input matrix obtained
     by holding the reference indices fixed. Neither $\rho$ nor its
     reference marginal need be invertible or normalized.
+    In pictures,
+    \begin{tnmath}
+        \[ Y = \tn{ \cap & & | \\ | & \rho : wide=2 & \\ | & F & | \\ \cup & & | }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:boundary_trace_norm_algebra}
@@ -5252,6 +5290,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     and the difference for centers $C,D$ has norm $\lVert C-D\rVert_{\tr}$.
     Neither center needs to be Hermitian. The channel and reference
     conventions are those of \cite[Sections~2.3 and 3.3]{Watrous2018TheoryQuantumInformation}.
+    In pictures, with the reference on the right,
+    \begin{tnmath}
+        \[ (R_C\otimes\operatorname{id})(\rho) = \tn{ | & \cap & & | \\ C & | & \rho : wide=2 & \\ | & \cup & & | }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Apply the trace-and-prepare formula to each slice with the two
@@ -5490,6 +5532,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     For terminal time $t$, write $U_t(n)=W(t-n,n)$. When $s\le t$ the
     window $\Phi_{t:s}$ is $W(s,t-s)$; for $s>t$ it is the identity by
     convention, so its values there do not affect a limit at $s\to-\infty$.
+    With time to the right, a window is the chain
+    \begin{tnmath}
+        \[ W(s,n) = \circuit{ T_s & T_{s+1} & \cdots & T_{s+n-1} }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Window splitting and cofinal initial times]
@@ -5517,6 +5563,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     If every map preserves states, every window does. For any observable
     $F$ of a map, convergence of $F(\Phi_{t:s})$ as $s\to-\infty$ is
     equivalent to convergence of $F(U_t(n))$ as $n\to\infty$.
+    The first splitting is
+    \begin{tnmath}
+        \[ \circuit{ T_s & \cdots & T_{s+m-1} & T_{s+m} & \cdots & T_{s+m+n-1} \\ W(s,m) : brace, below \on (1,1)..(3,1) \\ W(s+m,n) : brace, below \on (4,1)..(6,1) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Induct on the length of the later window for the split. The terminal
@@ -6838,6 +6888,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     \]
     The map is the symmetric endpoint of the transpose-depolarizing
     family in \cite[Equations~(5)--(6)]{DattaHolevoSuhov2004TransposeDepolarizing}.
+    With time upwards, and with a transpose drawn by bending the two ends of $A$, the two terms differ only at the lower ends:
+    \begin{tnmath}
+        \[ T_+(A) = q\;\tn{ | & \cap & \\ | & A & | \\ | & \cup & } \;+\; q\;\tn{ | & \cap & \\ | & A & | \\ \cup & & | }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Choi matrix and trace preservation]
@@ -6849,6 +6903,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:symmetric_transpose_depolarizing,def:choi_matrix_rect,thm:choi_rect_cp}
     With $F$ denoting swap, the normalized Choi matrix of $T_+$ is
     $J(T_+)=(q/d)(I+F)$, and $T_+$ is completely positive and trace preserving.
+    In pictures,
+    \begin{tnmath}
+        \[ J(T_+) = \frac qd\left(\;\tn{ | & | } \;+\; \tn{ \times & }\;\right)\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The matrix-unit action is $T_+(E_{ij})=q(\delta_{ij}I+E_{ji})$,
@@ -6994,6 +7052,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     \]
     This is the negative endpoint of the family in
     \cite[Equations~(5)--(6)]{DattaHolevoSuhov2004TransposeDepolarizing}.
+    In pictures,
+    \begin{tnmath}
+        \[ T_-(A) = q\;\tn{ | & \cap & \\ | & A & | \\ | & \cup & } \;-\; q\;\tn{ | & \cap & \\ | & A & | \\ \cup & & | }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{proposition}[Channel property and exact contraction]
@@ -7109,6 +7171,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     \uses{def:flip_operator}
     On $\mathbb C^d\otimes\mathbb C^d$, the swap $F$ has $\tr(F)=d$
     and $I+F$ is positive semidefinite.
+    When the two lines of $F$ are closed they form a single loop:
+    \begin{tnmath}
+        \[ \tr(F) = \tn[trace=y]{ \times & } = \tn{ \cap & \\ \cup & } = d\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The only coordinate vectors fixed by the swap have equal indices,
@@ -7661,6 +7727,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     The map $T_{ij}$ sends $X$ to the one-dimensional matrix with entry
     $X_{ij}$. Its amplification sends a joint matrix to the reference
     block with system row $i$ and system column $j$.
+    In pictures, with the system on the left,
+    \begin{tnmath}
+        \[ T_{ij}(X) = \tn{ X : up=i, down=j }\,, \qquad\qquad (T_{ij}\otimes\operatorname{id})(X) = \tn{ X : wide=2, up={i,}, down={j,} & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Density inputs need not attain the amplified trace norm]
@@ -7720,6 +7790,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     is the reference block associated with outcome $i$.
     See \cite[Section~2.3]{Watrous2018TheoryQuantumInformation}
     for the measurement and preparation conventions.
+    In pictures, with labels at the open ends of the lines,
+    \begin{tnmath}
+        \[ T_\sigma(X) = \sum_i\;\tn{ \sigma_i }\;\tn{ X : up=i, down=i }\,, \qquad\qquad \tn{ \rho_i } = \tn{ \rho : wide=2, up={i,}, down={i,} & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Centering a family in trace norm]
@@ -7889,6 +7963,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     $T(X)=\sum_i\tr(F_iX)\tau_i$. Taking the output matrices to be
     coordinate projections gives the usual diagonal readout
     (cf.~\cite[Section 2.3]{Watrous2018TheoryQuantumInformation}).
+    In pictures,
+    \begin{tnmath}
+        \[ T(X) = \sum_i\;\tn[trace=y]{ F_i \\ X }\;\tn{ \tau_i }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Basis factorization of diagonalized effects]
@@ -7899,6 +7977,10 @@ Theorem~\ref{thm:trace_norm_abs}.
     If $F_i=U\operatorname{diag}(c_i)U^\dagger$, the map is a basis
     measurement after conjugation by $U^\dagger$, with preparation
     $\sigma_j=\sum_i c_i(j)\tau_i$ at basis index $j$.
+    In pictures, with $\operatorname{diag}(c_i)=\sum_j c_i(j)\ketbra jj$,
+    \begin{tnmath}
+        \[ \tn[trace=y]{ F_i \\ X } = \tn[trace=y]{ U \\ \operatorname{diag}(c_i) \\ U^\dagger \\ X } = \sum_j c_i(j)\;\tn{ U^\dagger : up=j \\ X \\ U : down=j }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Cyclically move $U$ around the trace, expand the trace of the product

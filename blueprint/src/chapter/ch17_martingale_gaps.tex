@@ -1206,6 +1206,13 @@ treats the argument for an abstract decreasing family of projections.
     $f(A)$ is supported on $D$.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{S_{am},S_{mb}}{gate, blue, wide=2}
+    \tndeclare{1-h_0,1-h_1}{gate, blue, wide=2}
+    \tndeclare{P,1-P}{gate, green, wide=3}
+    \tndeclare{O_a,O_b}{gate, red}
+\end{tntensors}
+
 \section{Commuting parent Hamiltonians on three regions}
 \label{sec:martingale_commuting_parent}
 
@@ -1294,6 +1301,10 @@ $V\setminus a=m\cup b$. This section restates~\cite[Appendix~D.2, lines
     Let $P$ be an orthogonal projection, and let $\Phi=(h_0,h_1)$ be as in
     Definition~\ref{def:commuting_parent_hamiltonian}. Then
     $(1-h_0)(1-h_1)=P=(1-h_1)(1-h_0)$.
+    With the regions $a$, $m$ and $b$ on the three wires and time upwards,
+    \begin{tnmath}
+        \[ \tn{ 1-h_0 & & | \\ | & 1-h_1 & } = \tn{ P & & } = \tn{ | & 1-h_1 & \\ 1-h_0 & & | }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:hamiltonians_zero_space}
@@ -1342,4 +1353,8 @@ $V\setminus a=m\cup b$. This section restates~\cite[Appendix~D.2, lines
     support projections, hence by their product $P$; conversely, a vector fixed by $P$
     is fixed by each factor, since each factor is idempotent and the factors commute.
     Thus the zero space is $\operatorname{ran}P$.
+    The computation in the first part of the proof is, with the regions $a$, $m$ and $b$ on the three wires,
+    \begin{tnmath}
+        \[ \tn{ P & & \\ O_a & | & | \\ 1-P & & \\ | & | & O_b \\ P & & } = \tn{ S_{am} & & | \\ | & S_{mb} & \\ O_a & | & | \\ 1-P & & \\ | & | & O_b \\ S_{am} & & | \\ | & S_{mb} & } = \tn{ S_{am} & & | \\ O_a & | & | \\ | & S_{mb} & \\ 1-P & & \\ S_{am} & & | \\ | & | & O_b \\ | & S_{mb} & } = 0\,. \]
+    \end{tnmath}
 \end{proof}

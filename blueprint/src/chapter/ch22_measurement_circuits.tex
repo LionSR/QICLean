@@ -12,6 +12,20 @@ is converted deterministically into another when every outcome gives a multiple 
 Conversions compose with additive depths, and a deterministic conversion of unit vectors is an
 adaptive conversion of their density matrices in the sense of Chapter~\ref{ch:protocols}.
 
+In the circuits of this chapter time runs to the right, a wire is a site or a group of sites, and
+double wires carry outcomes.
+
+\begin{tntensors}
+    \tndeclare[circuit]{U,U',u}{op, blue}
+    \tndeclare[circuit]{V,V_{m}}{op, yellow}
+    \tndeclare[circuit]{m}{op, gray}
+    \tndeclare[circuit]{F_B}{op, blue}
+    \tndeclare[circuit]{H_2,X}{op, blue}
+    \tndeclare{\varphi',w}{state, green, wide=2}
+    \tndeclare{M_{\varphi'},M_w}{matrix, green}
+    \tndeclare{J_1,J_2}{gate, yellow}
+\end{tntensors}
+
 \section{Measurement circuits and implementations}
 \label{sec:measurement_model}
 
@@ -28,6 +42,10 @@ adaptive conversion of their density matrices in the sense of Chapter~\ref{ch:pr
     measurement circuit is a circuit of plain gates all of whose gates and onsite families are
     local families of a measurement circuit. Unitary families and the measurement of a basis
     are local families of a measurement circuit.
+    A unitary family $V$ and the measurement of a wire are drawn as
+    \begin{tnmath}
+        \[ \circuit{ & V & }\,, \qquad\qquad \circuit{ & \meter & } = \Bigl\{\;\circuit{ & \langle a| & |f(a)\rangle & }\;\Bigr\}_{a\in\alpha}\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Measurement circuits preserve the trace]
@@ -140,6 +158,12 @@ adaptive conversion of their density matrices in the sense of Chapter~\ref{ch:pr
     $\bigotimes_sV_{m,s}$ chosen by the outcome $m$. Its Kraus operator on a branch with outcome
     $m$ is $(\bigotimes_sV_{m,s})P_m$, with $P_m$ the projection onto $\ket m$ placed on $D$;
     its depth is $0$, and it is a measurement circuit when the $V_{m,s}$ are unitary.
+    With $D$ the two upper sites of four, on the branch of the outcome $m=(m_1,m_2)$,
+    \begin{tnmath}
+        \[ \circuit{ s_{1} : qubit & \meter & V_{m,s_1} & \\ s_{2} : qubit & \meter & V_{m,s_2} & \\ s_{3} : qubit & & V_{m,s_3} & \\ s_{4} : qubit & & V_{m,s_4} & }
+            \;\longmapsto\;
+            \circuit{ s_{1} : qubit & \langle m_1| & |m_1\rangle & V_{m,s_1} & \\ s_{2} : qubit & \langle m_2| & |m_2\rangle & V_{m,s_2} & \\ s_{3} : qubit & & & V_{m,s_3} & \\ s_{4} : qubit & & & V_{m,s_4} & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[A round implementing a matrix]
@@ -272,6 +296,11 @@ adaptive conversion of their density matrices in the sense of Chapter~\ref{ch:pr
     without measurements, as in the preparations of~\cite{Malz2024Preparation}. Any site may be
     measured, in the computational basis, and the corrections are onsite unitaries applied
     once after the measurement.
+    With $D$ the two upper sites of four,
+    \begin{tnmath}
+        \[ \circuit{ \varphi : tall=4, green, left=none & U : tall=4 & \meter & V_{m,s_1} & U' : tall=4 & \\ & & \meter & V_{m,s_2} & & \\ & & & V_{m,s_3} & & \\ & & & V_{m,s_4} & & \\
+                T_1 : note, above \on (2,1)..(2,4) \\ T_2 : note, above \on (5,1)..(5,4) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[One round]
@@ -381,6 +410,10 @@ $N$ in asymptotic phase equivalence.
     followed by an outcome-dependent continuation that is a sequential sitewise subcircuit along
     $(r_1,\dots,r_m)$. Every site in the list is therefore measured at most once, in sequential
     adaptive order.
+    Along the list $(s,r_1,r_2)$, with each layer of onsite unitaries chosen by the outcomes before it,
+    \begin{tnmath}
+        \[ \circuit{ s : qubit & V_{s} & \meter & V'_{s} & & V''_{s} & & V'''_{s} & \\ r_{1} : qubit & V_{r_1} & & V'_{r_1} & \meter & V''_{r_1} & & V'''_{r_1} & \\ r_{2} : qubit & V_{r_2} & & V'_{r_2} & & V''_{r_2} & \meter & V'''_{r_2} & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Properties of sequential sitewise local operations]
@@ -434,6 +467,12 @@ $N$ in asymptotic phase equivalence.
     A $k$-block $\mathrm{QCcc}$ protocol of per-block depth at most $\ell$ is defined inductively
     as the unconditional identity map for $k=0$ and as the composition $\Phi_2\circ\Phi_1$ of a
     single block $\Phi_1$ with a $k$-block protocol $\Phi_2$ for $k+1$ blocks.
+    With the system on the upper line and the environments on the lower one, the block $\Phi$ and
+    a protocol of two blocks are
+    \begin{tnmath}
+        \[ \Phi = \circuit{ \mathcal H_X : qubit & u : tall=2 & m : tall=2 & \mathcal H_Z : qubit \\ |e_0\rangle & & & \ground }\,, \qquad\qquad
+            \Phi_2\circ\Phi_1 = \circuit{ \mathcal H_X : qubit & u_1 : tall=2 & m_1 : tall=2 & & & u_2 : tall=2 & m_2 : tall=2 & \mathcal H_Z : qubit \\ |e_0\rangle & & & \ground & |e'_0\rangle & & & \ground }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Properties of fixed-block protocols]
@@ -688,6 +727,12 @@ $N$ in asymptotic phase equivalence.
     restrict to different configurations on either side, because $b$ is injective at sites $0$ and
     $1$. So $M_{\varphi'}=B^{-1/2}J_1J_2^\dagger$ with isometries $J_1,J_2$, and
     $\lVert M_{\varphi'}\rVert_{\mathrm{op}}^2\le 1/B$.
+    With the sites of $C$ on the left line, the two formulas for the overlap and for
+    $\ket{\varphi'}$ are
+    \begin{tnmath}
+        \[ \braket{\varphi'}{w} = \tn{ \bar\varphi' : down & \\ w & } = \tn[trace]{ M_{\varphi'}^\dagger & M_w }\,, \qquad\qquad
+            \tn{ \varphi' & } = \frac1{\sqrt B}\;\tn{ J_1 & J_2 \\ \cup & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Multi-block $\mathrm{QCcc}$ entanglement-capacity depth lower bounds]
@@ -834,6 +879,13 @@ $N$ in asymptotic phase equivalence.
     \end{enumerate}
     This extends Proposition~2 of~\cite{Piroli2021LOCC} directly to the physical-port ring despite
     its zero-cost within-site cells.
+    For $W=3$ wires and $R$ of two sites, with the wires of a site in one column, the ports
+    in the lowest row joined by the cells of cost one, and $r=1$, the cuts are
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ : region, blue, pale \on (3,1)..(6,3) \\ : region, orange \on (4,1)..(5,3) \\ \wire (x,1), (x+1,1) \for x=1..7 \\ \wire (x,1), (x,3) : gray \for x=1..8 \\
+                : point \for x=1..8, y=1..3 \\
+                C(R) : note, above \on (4,3)..(5,3) \\ C(N_{\mathrm{cyc}}(R,1)) : brace, below \on (3,1)..(6,1) }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:circuits_light_cone, thm:circuits_light_cone_factorization,
@@ -1012,6 +1064,10 @@ $N$ in asymptotic phase equivalence.
     $\varepsilon_N\to0$, then for large $N$ both $2T_N\le\lfloor N/2\rfloor-1$ and
     $\varepsilon_N<\frac{1}{16}$, contradicting Theorem~\ref{thm:qccc_port_ring_light_cone}(3),
     which gives $\frac{1}{4}\le\varepsilon_N(3+\varepsilon_N)<\frac{1}{4}$.
+    The block of~(1) is
+    \begin{tnmath}
+        \[ \circuit{ |0\rangle_{(0,0)} & H_2 & \meter & \bullet & \\ |0\rangle_{(j,0)} & & & X & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Pure-state $\mathrm{GHZ}$ witness and strict separation of $\mathrm{QCcc}$ from non-adaptive phases]
@@ -1276,6 +1332,12 @@ $N$ in asymptotic phase equivalence.
     has cost $0$ on the port ring, so grouping all $W$ wires at each site gives a depth-$0$ layer,
     and local isometric encodings inside each site's wire register yield the depth-$0$
     interconversion dilations.
+    The entry identity of~(3) is the teleportation of a wire of dimension $B$,
+    \begin{tnmath}
+        \[ \circuit{ x : qubit & & M_{\mathrm{Bell}} : tall=2 & \langle a| \\ |0\rangle & U_{\mathrm{Bell}} : tall=2 & & \langle b| \\ |0\rangle & & & k' : qubit }
+            = \frac1B\;\circuit{ x : qubit & F_{\mathrm{Bell}}(a,b) & k' : qubit }\,, \qquad
+            U_{\mathrm{Bell}} = \circuit{ & F_B & \bullet & \\ & & \oplus & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Constant-block physical-port $\mathrm{QCcc}$ compilation of fixed-order bounded adaptive protocols]
@@ -1383,6 +1445,10 @@ $N$ in asymptotic phase equivalence.
               $(\iota_D(\sigma(0)),\dots,\iota_D(\sigma(m-1)))$ and resets qubit $o$ to the final
               outcome, and otherwise resets qubit $o$ to $\ket{0}$.
     \end{enumerate}
+    The adaptive $Z/X$ measurement chain along $(s_0,s_1,s_2)$ to $o$ is
+    \begin{tnmath}
+        \[ \circuit{ s_{0} : qubit & \meter & \bullet : right=none & & & & & \\ s_{1} : qubit & & H_2 & \meter & \bullet : right=none & & & \\ s_{2} : qubit & & & & H_2 & \meter & \bullet : right=none & \\ |0\rangle_o & & & & & & X & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Qubit no-information-gain criterion and closure of sitewise product-LOCC channels]

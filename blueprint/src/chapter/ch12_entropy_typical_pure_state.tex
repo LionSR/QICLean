@@ -1,5 +1,11 @@
 \subsection{Typical Schmidt truncation}
 
+\begin{tntensors}
+    \tndeclare{\psi}{state, green, wide=2}
+    \tndeclare{P,I-P,P_E}{gate, yellow}
+    \tndeclare{\rho_A}{gate, green}
+\end{tntensors}
+
 \begin{definition}[Selected pure vector]
 \label{def:entropy_typical_pure_state}
 \lean{Matrix.leftFilteredVector,Matrix.typicalPureState}
@@ -11,6 +17,10 @@ $P_E$ be the selected spectral projection. The normalized typical truncation is
 \[
  \psi_E=z^{-1/2}(P_E\otimes I_B)\psi.
 \]
+In pictures, with $A$ on the left and time upwards,
+\begin{tnmath}
+    \[ \psi_E = z^{-1/2}\;\tn{ P_E & | \\ \psi & }\,. \]
+\end{tnmath}
 \end{definition}
 
 \begin{lemma}[Physical action and orthogonal marginal decomposition]
@@ -32,6 +42,10 @@ Writing the coefficient matrix as $C$, the action on the first tensor factor
 replaces $C$ by $PC$. Orthogonality gives
 $C^*C=(PC)^*(PC)+((I-P)C)^*((I-P)C)$.
 Taking entrywise complex conjugates gives the complementary-marginal identity.
+In pictures, the mixed terms vanish because the two projections meet on the loop:
+\begin{tnmath}
+    \[ \tn{ \cap & & | \\ | & P & | \\ | & \psi & \\ | & \bar\psi : down & \\ | & I-P & | \\ \cup & & | } = \tn{ \cap & & | \\ | & I-P & | \\ | & P & | \\ | & \psi & \\ | & \bar\psi : down & \\ \cup & & | } = 0\,. \]
+\end{tnmath}
 \end{proof}
 
 \begin{theorem}[Normalization, first marginal, and vector error]
@@ -55,6 +69,10 @@ The first marginal transforms by conjugation with $P_E$ and scaling by $z^{-1}$.
 Its trace is one. Idempotence of $P_E$ gives the overlap $\sqrt z$.
 The norm identity follows by expanding the squared difference of two unit vectors;
 the inequality uses $0<z\le1$.
+In pictures, the first marginal is
+\begin{tnmath}
+    \[ z^{-1}\;\tn{ P_E & \cap & \\ \psi & & | \\ \bar\psi : down & & | \\ P_E & \cup & } = z^{-1}\;\tn{ P_E \\ \rho_A \\ P_E }\,. \]
+\end{tnmath}
 \end{proof}
 
 \begin{theorem}[Complementary marginal estimates]

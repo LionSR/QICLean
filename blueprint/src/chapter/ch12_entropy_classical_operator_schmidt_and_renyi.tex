@@ -352,6 +352,16 @@
 \end{proof}
 \subsection{Operator-Schmidt rank and marginal-support compression}
 
+In the pictures each line is a tensor factor and time runs upwards.
+\begin{tntensors}
+    \tndeclare{M,X,\rho}{gate, green, wide=2}
+    \tndeclare{A_t,L_a,L}{gate, blue}
+    \tndeclare{B_t,R_b,R}{gate, blue}
+    \tndeclare{M_{ab},E_{uv},(B_t)_{uv},Y_a}{gate, orange}
+    \tndeclare{V_A,V_B,V,V_A^\dagger,V_B^\dagger,V^\dagger}{gate, yellow}
+    \tndeclare{A,B,A^\dagger,B^\dagger}{gate, yellow}
+\end{tntensors}
+
 \begin{theorem}[Positivity of the operator-Schmidt rank]
     \label{thm:operator_schmidt_rank_pos}
     \lean{Matrix.operatorSchmidtRank_pos_of_ne_zero}
@@ -472,6 +482,10 @@
     Over $\mathbb C$, this gives the matrix-rank characterization of the
     product-decomposition length in
     \cite[(1)]{DeLasCuevas2019Separability}.
+    In pictures, the two left ends together are the row index and the two right ends the column index:
+    \begin{tnmath}
+        \[ R(M)_{(i,i'),(j,j')} = \tn{ M : up={i,j}, down={i',j'} & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     Sending each operator block $M_{i,i'}$ to its coordinate vector
@@ -542,6 +556,10 @@
     $\operatorname{OSR}_{B\mid C}(N)
         \le\operatorname{OSR}_{AB\mid CD}(M)$.
     Empty retained index sets are permitted.
+    In pictures, the matrix of the particular case is
+    \begin{tnmath}
+        \[ N = \tn{ M : wide=4, up={a_1,,,d_1}, down={a_2,,,d_2} & & & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:bipartite_operator_schmidt_rank}
@@ -600,6 +618,10 @@
         \label{eq:operator_schmidt_inner_exchange}
     \end{align}
     Zero-dimensional factors are included.
+    In pictures, the left side is the operator Schmidt rank between the two left and the two right lines of
+    \begin{tnmath}
+        \[ \tn{ | & \times & & | \\ \rho : wide=4 & & & \\ | & \times & & | }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:operator_schmidt_cut_movement,thm:operator_schmidt_local_reindex}
@@ -709,6 +731,10 @@
     $AB\mid C$. If $E_{uv}$ are the middle-factor matrix units, every block
     across $A\mid BC$ lies in the span of the $r d_B^2$ matrices
     $E_{uv}\otimes B_t$. Apply the same lemma.
+    In pictures, with matrix units $E_{uv}$ on the middle factor, the first inequality is read off from
+    \begin{tnmath}
+        \[ \tn{ X : wide=3 & & } = \sum_{t=1}^r\;\tn{ A_t & B_t : wide=2 & } = \sum_{t=1}^r\sum_{u,v}\;\tn{ A_t & E_{uv} & (B_t)_{uv} }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Middle-versus-exterior operator Schmidt rank]
@@ -746,6 +772,10 @@
     $r_Lr_R$ operators $L_a\otimes R_b$. The finite spanning bound proves
     the inequality. The extension of $\varphi_b$ permits its application to
     every block of $Y_a$; basis reconstruction is used for the actual blocks of $X$.
+    In pictures, with the sums over $a$ and $b$ collected in two horizontal lines of dimensions $r_L$ and $r_R$,
+    \begin{tnmath}
+        \[ \tn{ X : wide=3 & & } = \sum_{a,b}\;\tn{ L_a & M_{ab} & R_b } = \tn{ L : mpo, left=none & M : mpo, orange, wide=1 & R : mpo, right=none }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Operator-Schmidt rank under local isometries]
@@ -774,6 +804,10 @@
     this inequality first to $V_A,V_B$ and then to their adjoints gives the two
     inequalities. The identities $V_A^\dagger V_A=1$ and
     $V_B^\dagger V_B=1$ identify the twice-transformed operator with $X$.
+    In pictures,
+    \begin{tnmath}
+        \[ \tn{ V_A & V_B \\ X & \\ V_A^\dagger & V_B^\dagger } = \sum_{t=1}^r\;\tn{ V_A & V_B \\ A_t & B_t \\ V_A^\dagger & V_B^\dagger }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Rank bound from the two marginals]
@@ -862,6 +896,10 @@
     $B^\dagger B=1$, and hence collapses the two input indices on $H_B$.
     The second identity follows by the same argument with the factors
     interchanged.
+    In pictures, $B^\dagger$ is moved along the loop until it meets $B$:
+    \begin{tnmath}
+        \[ \tn{ | & \cap & \\ A & B & | \\ X & & | \\ A^\dagger & B^\dagger & | \\ | & \cup & } = \tn{ | & \cap & \\ A & B^\dagger & | \\ | & B & | \\ X & & | \\ A^\dagger & | & | \\ | & \cup & } = \tn{ A & \cap & \\ X & & | \\ A^\dagger & \cup & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Faithful marginals after simultaneous support compression]
@@ -995,6 +1033,10 @@
 \begin{proof}\leanok
     Cyclicity of the trace gives
     $\tr(VAV^\dagger)=\tr(V^\dagger VA)=\tr(A)$.
+    In pictures,
+    \begin{tnmath}
+        \[ \tn[trace=y]{ V \\ A : green \\ V^\dagger } = \tn[trace=y]{ V^\dagger \\ V \\ A : green } = \tn[trace=y]{ A : green }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Compression cancels isometric expansion]
@@ -1034,6 +1076,10 @@
     $P_{\supp(\omega)}\rho=\rho$. Substituting
     $VV^\dagger=P_{\supp(\omega)}$ on both sides of $\rho$ proves
     (\ref{eq:mpdo_support_reconstruction}).
+    In pictures,
+    \begin{tnmath}
+        \[ \tn{ V \\ V^\dagger \\ \rho : wide=1 \\ V \\ V^\dagger } = \tn{ P_{\supp(\omega)} : gate, gray \\ \rho : wide=1 \\ P_{\supp(\omega)} : gate, gray } = \tn{ \rho : wide=1 }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Relative entropy under support compression]
@@ -1405,6 +1451,10 @@
         \notag
     \end{align}
     Here $\sigma^T=\sigma$ because the chosen basis diagonalizes $\sigma$.
+    In pictures, with $A$ on the left,
+    \begin{tnmath}
+        \[ W = \tn{ (\sigma^{\mathsf T})^{-1/4} : gate, yellow & \tau^{-1/4} : gate, yellow \\ \rho_{AB} & \\ (\sigma^{\mathsf T})^{-1/4} : gate, yellow & \tau^{-1/4} : gate, yellow }\,. \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -1423,6 +1473,10 @@
     $\diag(p_i^{-1/2})\sigma^{1/4}=\sigma^{-1/4}$, proving the first
     assertion.  The two modular congruences are invertible linear maps, so
     pre- and post-composition by them preserve the range dimension.
+    For a Kraus operator $K$ of $\Phi$ the identity for congruences is, in the upper half of the Choi matrix,
+    \begin{tnmath}
+        \[ \tn{ | & B \\ | & K : gate, blue \\ | & A \\ \cup & } = \tn{ | & B \\ A^{\mathsf T} : gate, yellow & K : gate, blue \\ \cup & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Full-support eigenbasis whitened Choi estimate]

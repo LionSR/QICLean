@@ -14,6 +14,18 @@ unitary is an onsite family and costs nothing. The identity, composition,
 monotonicity and the light cone are the statements of
 Chapter~\ref{ch:circuits} for these circuits.
 
+In the pictures a wire is a site. Time runs upwards where the sites are drawn next to each other, and to the right
+elsewhere.
+
+\begin{tntensors}
+    \tndeclare[circuit]{U}{op, blue}
+    \tndeclare[circuit]{W}{op, blue, wide=2, label=none}
+    \tndeclare[circuit]{U_1,U_2,U_A,U_B,U_A^\dagger,U_B^\dagger,U^\dagger}{op, blue}
+    \tndeclare[circuit]{V}{op, orange}
+    \tndeclare[circuit]{v,w,v^\dagger,w^\dagger,u,vwv^\dagger w^\dagger,J,Z}{op, yellow}
+    \tndeclare[circuit]{A,B}{op, red}
+\end{tntensors}
+
 \section{Graphs and windows}
 \label{sec:unitary_graph_geometry}
 
@@ -32,6 +44,12 @@ Chapter~\ref{ch:circuits} for these circuits.
     pairs $\{p,p+1\}$. The windows of $m$ consecutive sites of this chain are the
     cells $\{p: a\le p<a+m\}$ of cost $1$, one for each $a<n$, cut off at the
     right end of the chain.
+    The cells of the open chain with $n=8$, and three of its windows of $m=3$ sites, the last one cut
+    off:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ \wire (x,1), (x+1,1) \for x=1..7 \\ : point \for x=1..8 }\,, \qquad\qquad
+            \tn[lattice, gap=1.1]{ : region, blue \on (1,1)..(3,1) \\ : region, blue \on (4,1)..(6,1) \\ : region, blue \on (7,1)..(8,1) \\ : point \for x=1..8 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Light cones of a graph and of the open chain]
@@ -185,6 +203,12 @@ Chapter~\ref{ch:circuits} for these circuits.
     cone of $R$ through the circuit; when every cell has positive cost and the depth is
     at most $T$, on the $T$-fold neighbourhood $\mathcal N^T(R)$
     \cite[Theorem~1]{Malz2024Preparation}.
+    For two layers of gates on neighbouring pairs, the gates below $A$ belong to $U$ and those
+    above it to $U^\dagger$, and every gate outside the light cone cancels against its adjoint:
+    \begin{tnmath}
+        \[ \circuit[upward]{ & W & & W & & W & \\ W & & W & & W & & \\ & & & A & & & \\ W & & W & & W & & \\ & W & & W & & W & }
+            = \circuit[upward]{ & W & & W & & & \\ & & W & & & & \\ & & & A & & & \\ & & W & & & & \\ & W & & W & & & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     The Heisenberg picture of the circuit is $A\mapsto U^\dagger AU$; the circuit is
@@ -271,6 +295,10 @@ Chapter~\ref{ch:circuits} for these circuits.
     \cite{Malz2024Preparation}. A product vector is prepared in depth $0$, and a
     circuit of depth $T'$ applied to a vector prepared in depth $T$ gives one prepared
     in depth $T+T'$.
+    For $T=2$ on a chain,
+    \begin{tnmath}
+        \[ \psi = \circuit[upward]{ & W & & W & & W & \\ W & & W & & W & & \\ |v_1\rangle & |v_2\rangle & |v_3\rangle & |v_4\rangle & |v_5\rangle & |v_6\rangle & |v_7\rangle }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Product vectors over disjoint regions]
@@ -317,6 +345,10 @@ Chapter~\ref{ch:circuits} for these circuits.
     Theorem~\ref{thm:unitary_classes_light_cone} the two factors are supported on the
     disjoint neighbourhoods, and Lemma~\ref{lem:unitary_product_vector} applies. On the
     ring, regions at ring distance larger than $2T$ have disjoint balls of radius $T$.
+    For $T=2$, the gates of $U$ on which the two expectation values depend are shaded:
+    \begin{tnmath}
+        \[ \circuit[upward]{ & A & & & & & & B & & \\ W & & W & & W & & W & & W & \\ & W & & W & & W & & W & & \\ |v_1\rangle & |v_2\rangle & |v_3\rangle & |v_4\rangle & |v_5\rangle & |v_6\rangle & |v_7\rangle & |v_8\rangle & |v_9\rangle & |v_{10}\rangle \\ : region, orange \past A \\ : region, orange \past B }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \section{Substituting circuits for gates}
@@ -414,6 +446,11 @@ of two sites is the operator of the transposition of the sites.
     $n$ transpositions by Lemma~\ref{lem:unitary_swap_factors}. The last two statements are
     Theorem~\ref{thm:unitary_gate_substitution}; one-site gates are free, and a window of two
     sites lies in a neighbouring pair.
+    For $j=i+3$, a unitary $V$ on the sites $i$ and $j$ is
+    \begin{tnmath}
+        \[ \circuit{ i : qubit & V : tall=4, in_2=none, in_3=none, out_2=none, out_3=none & \\ i+1 : qubit & & \\ i+2 : qubit & & \\ j : qubit & & }
+            = \circuit{ i : qubit & \times & & & & \times & \\ i+1 : qubit & \times & \times & & \times & \times & \\ i+2 : qubit & & \times & V : tall=2 & \times & & \\ j : qubit & & & & & & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \section{Controlled operations and universality}
@@ -429,6 +466,11 @@ of two sites is the operator of the transposition of the sites.
     $u$ on $\C^{X_t}$ placed at $t$. The controlled operation is
     $C_{R,c,t}(u)=p_{R,c}u_t+(1-p_{R,c})$: it applies $u$ at $t$ when the sites of $R$ are in
     the configuration $c$ \cite{Malz2024Preparation}.
+    For $R$ of two sites, with the dots standing for the condition that these sites are in the
+    configuration $c$,
+    \begin{tnmath}
+        \[ C_{R,c,t}(u) = \circuit{ c_1 : qubit & \bullet : link=1 & \\ c_2 : qubit & \bullet & \\ t : qubit & u & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Algebra of controlled operations]
@@ -456,6 +498,11 @@ of two sites is the operator of the transposition of the sites.
     \end{align}
     The two-level operator between configurations $a$ and $a'$ that differ only at $t$ is
     $C_{V\setminus\{t\},a,t}$ of the two-level operator between the levels $a_t$ and $a'_t$.
+    The last identity reads, for $R$ of one site,
+    \begin{tnmath}
+        \[ \circuit{ R : qubit & \bullet : link=1 & \\ s : qubit & \bullet & \\ t : qubit & vwv^\dagger w^\dagger & }
+            = \circuit{ R : qubit & & \bullet : link=2 & & \bullet : link=2 & \\ s : qubit & \bullet & & \bullet & & \\ t : qubit & w^\dagger & v^\dagger & w & v & }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The projections are diagonal with entries in $\{0,1\}$. The commutator identity is that of
@@ -600,6 +647,10 @@ of two sites is the operator of the transposition of the sites.
     pairs once, so the depth of the merged circuit is at most the larger depth. The operators
     of the two circuits commute, being supported on disjoint regions, so the operator of the
     merge is $U_1U_2$.
+    For $T_1=3$ and $T_2=1$,
+    \begin{tnmath}
+        \[ \circuit[upward]{ & W & & & & \\ W & & & & & \\ & W & & W & & \\ R_1 : brace, below \on (1,1)..(3,1) \\ R_2 : brace, below \on (4,1)..(6,1) }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \section{Placing and relabelling circuits}
@@ -719,6 +770,10 @@ of two sites is the operator of the transposition of the sites.
     initial state, an operator $U$ cleanly implements $Z$ when $UJ=JZ$: it acts as $Z$ on
     every logical input, including inputs entangled with a reference, and returns the
     workspace to its initial state.
+    With the workspace on the lower wire and its initial state $\ket0$,
+    \begin{tnmath}
+        \[ \circuit{ & & U : tall=2 & \\ & |0\rangle & & } = \circuit{ & Z & & \\ & & |0\rangle & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Closure of clean implementations]
@@ -741,6 +796,12 @@ of two sites is the operator of the transposition of the sites.
     $UVJ=UJW=JZW$. From $UJ=JZ$ and $ZZ^\dagger=1$, $U^\dagger J=U^\dagger JZZ^\dagger=
         U^\dagger UJZ^\dagger=JZ^\dagger$. If $J^\dagger J=1$, then
     $Z^\dagger Z=(JZ)^\dagger JZ=(UJ)^\dagger UJ=1$.
+    For a product of two and for a reference $R$ on the upper wire,
+    \begin{tnmath}
+        \[ \circuit{ R : qubit & & & & \\ & & U_1 : tall=2 & U_2 : tall=2 & \\ & |0\rangle & & & }
+            = \circuit{ R : qubit & & & & \\ & Z_1 : op, yellow & & U_2 : tall=2 & \\ & & |0\rangle & & }
+            = \circuit{ R : qubit & & & & \\ & Z_1 : op, yellow & Z_2 : op, yellow & & \\ & & & |0\rangle & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Clean implementations by products of gates]
@@ -784,6 +845,10 @@ of two sites is the operator of the transposition of the sites.
 \begin{proof}\leanok
     $UEE^\dagger U^\dagger$ is the projection onto the image of $UE$, and conjugation by $U$
     commutes with $1-2P$. The global phase is the phase of a circuit, of cost $0$.
+    That is,
+    \begin{tnmath}
+        \[ \circuit{ & 1-2(UE)(UE)^\dagger : op, yellow & } = \circuit{ & U^\dagger & 1-2EE^\dagger : op, yellow & U & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Conversion of encoders through a common seed]
@@ -799,6 +864,10 @@ of two sites is the operator of the transposition of the sites.
 \begin{proof}\leanok
     $U_BU_A^\dagger F-G=U_BU_A^\dagger(F-U_AJ)+(U_BJ-G)$, and $U_BU_A^\dagger$ has norm at
     most $1$.
+    The two encoders have the common part $J$:
+    \begin{tnmath}
+        \[ \circuit{ & J & U_A & U_A^\dagger & U_B & } = \circuit{ & J & U_B & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Preparation from a product basis vector]

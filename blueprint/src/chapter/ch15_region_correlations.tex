@@ -16,6 +16,16 @@ state off such operators.
 Here $\lVert\cdot\rVert$ is the operator norm of a matrix, $\lVert\cdot\rVert_{\tr}$ its trace norm,
 and a contraction is a matrix with $\lVert X\rVert\le1$.
 
+In the pictures time runs upwards for operators on a vector, and to the right in circuits.
+
+\begin{tntensors}
+    \tndeclare{\psi,\varphi}{state, green, wide=2}
+    \tndeclare{U}{gate, blue}
+    \tndeclare{M,N,V}{matrix, green}
+    \tndeclare[circuit]{W,X,Y}{op, blue}
+    \tndeclare[circuit]{A,B}{op, orange}
+\end{tntensors}
+
 \section{Close expectations and nearby unitaries}
 \label{sec:region_correlations_unitary}
 
@@ -74,6 +84,10 @@ and a contraction is a matrix with $\lVert X\rVert\le1$.
     Read $\psi$ and $\varphi$ as matrices $M$ and $N$ from the configurations outside $D$ to those of
     $D$ and apply Theorem~\ref{thm:uhlmann_expectations}. Multiplication by $V$ on the right is the
     action of a unitary supported outside $D$.
+    With $D$ on the left wire, and the sites outside $D$ on the right one, the two readings are
+    \begin{tnmath}
+        \[ \tn{ | & U \\ \psi & }\approx\tn{ \varphi & }\,, \qquad\qquad \tn{ M & V : yellow }\approx\tn{ N }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \section{From product operators to all operators}
@@ -129,6 +143,10 @@ and a contraction is a matrix with $\lVert X\rVert\le1$.
         \lvert\langle\psi,Z\psi\rangle-\langle\varphi,Z\varphi\rangle\rvert
         \le\bigl(D^2\varepsilon+4\sqrt\tau\bigr)\lVert Z\rVert.
     \]
+    The regions $P$ and $Q$ may be far from each other:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ P : region, blue, above \on (2,1)..(4,1) \\ Q : region, blue, above \on (11,1)..(13,1) \\ : point \for x=1..14 }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:product_functional_extension, lem:sites-regional-expectations}
@@ -197,6 +215,10 @@ and a contraction is a matrix with $\lVert X\rVert\le1$.
         \operatorname{Re}\tr\bigl((\rho_a\otimes\rho_b)(W-A\otimes B)^\dagger(W-A\otimes B)\bigr)
         \le2(2\varepsilon+\varepsilon')\Bigl(1+\frac1p\Bigr).
     \]
+    The assumption and the conclusion are, in the states given above,
+    \begin{tnmath}
+        \[ \circuit{ a : qubit & W : tall=3, in_2=none, out_2=none & \\ c : qubit & & \\ b : qubit & & }\approx\circuit{ a : qubit & & X : tall=2 & \\ c : qubit & Y : tall=2 & & \\ b : qubit & & & } \qquad\Longrightarrow\qquad \circuit{ a : qubit & W : tall=2 & \\ b : qubit & & }\approx\circuit{ a : qubit & A & \\ b : qubit & B & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:isometry_product_output, thm:state_weighted_cauchy_schwarz}

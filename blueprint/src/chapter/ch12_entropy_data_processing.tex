@@ -1,5 +1,11 @@
 \section{Data processing under local channels}
 
+\begin{tntensors}
+    \tndeclare{V_A}{gate, yellow, wide=2, down_1=none}
+    \tndeclare{V_A^\dagger}{gate, yellow, wide=2, up_1=none}
+    \tndeclare{\rho_{AB}}{gate, green, wide=2}
+\end{tntensors}
+
 \begin{theorem}[Data processing on the first tensor factor]
     \label{thm:mutual_information_data_processing_left}
     \lean{IsChannel.mutualInformation_tensorMapId_le}
@@ -34,6 +40,10 @@
     $\tr_E(\omega_{A'EB})=(\Phi_A\otimes\id_B)(\rho_{AB})$.
     Strong subadditivity in the form $I(R:A')\leq I(R:A'E)$ proves the stated
     inequality with $R=B$.
+    In pictures, with $E$, $A'$ and $B$ from left to right and time upwards,
+    \begin{tnmath}
+        \[ \omega_{EA'B} = \tn{ V_A & & | \\ & \rho_{AB} & \\ V_A^\dagger & & | }\,, \qquad\qquad (\Phi_A\otimes\id_B)(\rho_{AB}) = \tn{ \cap & & | & | \\ | & V_A & & | \\ | & & \rho_{AB} & \\ | & V_A^\dagger & & | \\ \cup & & | & | }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Data processing on the second tensor factor]

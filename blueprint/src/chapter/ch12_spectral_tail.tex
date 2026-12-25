@@ -165,6 +165,11 @@ These estimates give the finite-dimensional entropy step in
 
 \subsection{Pure marginal approximation}
 
+\begin{tntensors}
+    \tndeclare{\Omega}{state, green, wide=2}
+    \tndeclare{\phi,\eta}{state, green}
+\end{tntensors}
+
 \begin{theorem}[A nearly pure marginal gives a product approximation]
     \label{thm:pure_marginal_product_approximation}
     \lean{Matrix.exists_unit_product_approx_of_pure_marginal}
@@ -181,6 +186,10 @@ These estimates give the finite-dimensional entropy step in
     \end{align}
     The environment space is unchanged, and no strict upper bound on
     $\varepsilon$ is required.
+    In pictures, with $S$ on the left and $E$ on the right,
+    \begin{tnmath}
+        \[ \tn{ | & \cap & \\ \Omega & & | \\ \bar\Omega : down & & | \\ | & \cup & } \approx \tn{ \phi \\ \bar\phi : down } \qquad\Longrightarrow\qquad \tn{ \Omega & } \approx \tn{ \phi & \eta }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok

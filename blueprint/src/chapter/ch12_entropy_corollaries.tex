@@ -13,6 +13,10 @@ follow directly from those definitions. They are listed as separate
 results because each proof requires only unfolding definitions and
 re-indexing finite sums.
 
+\begin{tntensors}
+    \tndeclare{\rho_{ABC}}{gate, green, wide=3}
+\end{tntensors}
+
 %% The A-, C-, and AC-partial-trace identities are stated as a
 %% complete set of standard results. The AC variant is the one
 %% consumed downstream (subadditivity from SSA with trivial middle
@@ -38,6 +42,11 @@ re-indexing finite sums.
         = \tr(\rho_{ABC}).
         \notag
     \end{align}
+    In pictures, with $A$, $B$ and $C$ from left to right, closing the line of $A$ first and
+    then those of $B$ and $C$ closes all three lines:
+    \begin{tnmath}
+        \[ \tr\Biggl( \tn{ \cap & & | & | \\ | & \rho_{ABC} & & \\ \cup & & | & | } \Biggr) = \tn[trace=y]{ \rho_{ABC} & & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 
@@ -60,6 +69,10 @@ re-indexing finite sums.
         = \tr(\rho_{ABC}).
         \notag
     \end{align}
+    In pictures,
+    \begin{tnmath}
+        \[ \tr\Biggl( \tn{ | & | & \cap & \\ \rho_{ABC} & & & | \\ | & | & \cup & } \Biggr) = \tn[trace=y]{ \rho_{ABC} & & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 
@@ -83,6 +96,10 @@ re-indexing finite sums.
         = \tr(\rho_{ABC}).
         \notag
     \end{align}
+    In pictures,
+    \begin{tnmath}
+        \[ \tr\Biggl( \tn{ \cap & & | & \cap & \\ | & \rho_{ABC} & & & | \\ \cup & & | & \cup & } \Biggr) = \tn[trace=y]{ \rho_{ABC} & & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 

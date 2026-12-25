@@ -8,6 +8,16 @@ unitary $U$ enters only through the interpretation of the calls. The inverse Fou
 transform is the adjoint of the circuit of Chapter~\ref{ch:qft}, moved from the $t$
 control qubits to the register that also holds the target.
 
+In the circuits time runs to the right, the first $t$ wires are the control qubits
+$0,\dots,t-1$ and the last wire is the target.
+
+\begin{tntensors}
+    \tndeclare[circuit]{H,F}{op, blue}
+    \tndeclare[circuit]{U}{op, orange}
+    \tndeclare[circuit]{V}{op, orange}
+    \tndeclare[circuit]{\Theta}{op, yellow}
+\end{tntensors}
+
 \section{The circuit}
 \label{sec:phase_estimation_circuit}
 
@@ -52,6 +62,11 @@ control qubits to the register that also holds the target.
     is the adjoint of the circuit of Definition~\ref{def:qft_circuit} on the $t$
     qubits, moved to the register with the target idle, its plain gates included
     among the gates of the register.
+    For $t=3$, with $F$ the Fourier matrix of Definition~\ref{def:qft_gate_table} for $d=2$,
+    \begin{tnmath}
+        \[ \circuit{ |0\rangle & H & & & \bullet & F^\dagger : tall=3 & \meter & x_0 : qubit \\ |0\rangle & H & & \bullet & & & \meter & x_1 : qubit \\
+                |0\rangle & H & \bullet & & & & \meter & x_2 : qubit \\ u : qubit & & U & U^2 & U^4 & & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \section{Success probability and number of calls}
@@ -107,6 +122,11 @@ control qubits to the register that also holds the target.
     norm $\lvert\alpha_k\rvert^2$, and the readout is a bijection from the branches onto
     the outcomes. The sum of the $\lvert\alpha_k\rvert^2$ is $1$ because the Fourier matrix
     is unitary (Lemma~\ref{lem:qft_dft}).
+    In the circuit, for one control qubit $j$ and one call,
+    \begin{tnmath}
+        \[ \circuit{ |1\rangle & \bullet & \\ u : qubit & U & } = e^{2\pi i\varphi}\;\circuit{ |1\rangle & & \\ u : qubit & & }\,, \qquad\qquad
+            \circuit{ |0\rangle & \bullet & \\ u : qubit & U & } = \circuit{ |0\rangle & & \\ u : qubit & & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{corollary}[Exact phases]
@@ -179,6 +199,11 @@ control qubits to the register that also holds the target.
         \notag
     \end{align}
     \cite{GriffithsNiu1996}, \cite[\S4.4]{NielsenChuang2010}.
+    That is, the control may be measured before the gate, which is then applied according to the
+    outcome:
+    \begin{tnmath}
+        \[ \circuit{ & \bullet & \meter & b : qubit \\ & V & & } = \circuit{ & \meter & \bullet & b : qubit \\ & & V & }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Evaluating both products entrywise on $(c,y),(c',x)\in\{0,1\}\times\beta$
@@ -208,6 +233,11 @@ control qubits to the register that also holds the target.
     depends on the outcomes of the earlier layers. It is the first circuit of these
     chapters in which the continuation after a layer depends on its outcome. The
     readout is the integer whose bit at the site $t-1-j$ is $b_j$.
+    For $t=3$, with $\Theta_j=\operatorname{diag}(1,e^{-2\pi i\theta_j})$, the measurements are
+    \begin{tnmath}
+        \[ \circuit{ 0 : qubit & H & \meter & \bullet & & & \bullet & & & b_0 : qubit \\ 1 : qubit & & & \Theta_1 & H & \meter & \bullet : link=1 & & & b_1 : qubit \\
+                2 : qubit & & & & & & \Theta_2 & H & \meter & b_2 : qubit }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[General-input equivalence of semiclassical phase estimation]

@@ -66,6 +66,10 @@ and the basis bounds below are the corrected statements under
     with entries $D_{cv}=\delta_{v,c}-a\delta_{v,p(c)}$.
     Its associated difference is $f(c)-af(p(c))$.
     \cite[Section~2]{gap:hastings05_tree_basis_counterexample}.
+    For $b=2$ and $L=3$ the tree and its depth profile are
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ \wire (0,4), (-4,3) \\ \wire (0,4), (4,3) \\ \wire (4*k,3), (4*k-2,2) \for k=-1..1 \where k*k=1 \\ \wire (4*k,3), (4*k+2,2) \for k=-1..1 \where k*k=1 \\ \wire (4*k-2,2), (4*k-3,1) \for k=-1..2 \\ \wire (4*k-2,2), (4*k-1,1) \for k=-1..2 \\ : point \at (0,4), (-4,3), (4,3) \\ : point \at (4*k-2,2) \for k=-1..2 \\ : point \at (2*k-1,1) \for k=-3..4 \\ 1 : note, right \on (0,4) \\ a : note, right \on (4,3) \\ a^2 : note, right \on (6,2) \\ a^3 : note, right \on (7,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Incidence recurrence and its kernel]

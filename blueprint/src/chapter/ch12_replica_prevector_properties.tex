@@ -1,3 +1,15 @@
+\begin{tntensors}
+    \tndeclare{\Omega^{\otimes k}}{state, green}
+    \tndeclare{\Pi_\lambda}{gate, yellow}
+    \tndeclare{R_d(\sigma)}{gate, blue}
+\end{tntensors}
+In the pictures of this section $d>0$, time runs upwards, and the lines are the $k$ copies of
+the physical system and of the two auxiliary systems $C$ and $R$. With a bent line for
+$\sum_x|x,x\rangle$, the initial vector is
+\begin{tnmath}
+    \[ v_{k,\lambda} = d^{-k/2}\;\tn{ | & | & \Pi_\lambda \\ \Omega^{\otimes k} & \cup & }\,. \]
+\end{tnmath}
+
 \begin{theorem}[Symmetry of the explicit initial vector]
     \label{thm:replica_prevector_symmetry}
     \lean{TensorPower.replicaPrevector_copyPerm_fixed}
@@ -22,6 +34,10 @@
     The central projector $\Pi_\lambda$ commutes with $R_d(\sigma)$.
     Consequently $I_C\otimes\Pi_\lambda$ preserves the invariance of $U_k$,
     and tensoring with $\Omega^{\otimes k}$ gives the asserted identity.
+    In pictures, the matrix $R_d(\sigma)$ is real and orthogonal, and
+    \begin{tnmath}
+        \[ \tn{ R_d(\sigma) & R_d(\sigma) \\ \cup & } = \tn{ | & R_d(\sigma) \\ | & R_d(\sigma)^{\mathsf T} : gate, blue \\ \cup & } = \tn{ \cup & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[The supplied label on both auxiliary systems]
@@ -51,4 +67,8 @@
     Since the two projections commute, this also gives
     $(\Pi_\lambda\otimes I_R)w=w$. Tensoring both identities with
     $\Omega^{\otimes k}$ proves the assertion.
+    In pictures, since $\Pi_\lambda^{\mathsf T}=\Pi_\lambda$,
+    \begin{tnmath}
+        \[ \tn{ \Pi_\lambda & | \\ | & \Pi_\lambda \\ \cup & } = \tn{ | & \Pi_\lambda \\ | & \Pi_\lambda \\ \cup & } = \tn{ | & \Pi_\lambda \\ \cup & }\,. \]
+    \end{tnmath}
 \end{proof}

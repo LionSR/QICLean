@@ -1,6 +1,14 @@
 \section{Restoring operators with singular marginals}
 \label{sec:restoring_operators}
 
+\begin{tntensors}
+    \tndeclare{\lvert x\rangle,\lvert y\rangle,\lvert b\rangle}{state, green}
+    \tndeclare{\langle x\rvert,\langle y\rvert,\langle b\rvert,\langle0_s\rvert,\langle0_X\rvert,\langle0_e\rvert}{state, green, down}
+    \tndeclare{Q}{gate, blue, wide=2}
+    \tndeclare{A,\rho}{gate, green, wide=2}
+    \tndeclare{T}{gate, yellow}
+\end{tntensors}
+
 Let $X,Y$ be finite-dimensional Hilbert spaces. Fix a full orthonormal
 basis $\{|x\rangle\}_{x\in\mathsf X}$ of $X$, with associated real
 numbers $p_x$, and a selected set $E\subseteq\mathsf X$ on which $p_x>0$.
@@ -41,6 +49,14 @@ and $(s\otimes e)\otimes(X\otimes Y)$ for the column operator.
     The second sum in~(\ref{eq:restore_column}) includes every basis
     vector, including those with zero eigenvalue. These are the operators
     in the amplification argument of~\cite{OpenAI2026AreaLaw}.
+    In pictures, with time upwards and with the lines $s,X,Y$ for $R_0$ and $s,e,X,Y$ for $B_0$ from left to right,
+    \begin{tnmath}
+        \begin{gather*}
+            R_0 = \sum_{x\in E}p_x^{-1/2}\;\tn{ \lvert x\rangle & Q & \\ & \lvert x\rangle & T \\ \langle0_s\rvert & \langle0_X\rvert & | }\,, \qquad
+            B_0 = \sum_{x\in E}\sum_{y\in\mathsf X}p_x^{-1/2}\;\tn{ \lvert x\rangle & \lvert y\rangle & Q & \\ & & \lvert x\rangle & T \\ \langle0_s\rvert & \langle0_e\rvert & \langle y\rvert & | }\,, \\
+            B_Y = \sum_{x\in E}p_x^{-1}\;\tn{ \langle x\rvert & T \\ Q & \\ \lvert x\rangle & T }\,.
+        \end{gather*}
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Gram matrices of the restoring operators]
@@ -94,6 +110,10 @@ and $(s\otimes e)\otimes(X\otimes Y)$ for the column operator.
     a positive scalar multiple of the Hermitian congruence
     $T\langle x|Q|x\rangle T$ of the positive compression
     $\langle x|Q|x\rangle$.
+    In pictures, (\ref{eq:restore_block}) is
+    \begin{tnmath}
+        \[ \tn{ \lvert b\rangle & | \\ \langle x\rvert & T \\ Q & \\ Q & \\ \lvert x\rangle & T \\ \langle b\rvert & | } = \tn{ \lvert b\rangle & | \\ \langle x\rvert & T \\ Q & \\ \lvert x\rangle & T \\ \langle b\rvert & | }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \subsection{The reduced matrix}
@@ -118,6 +138,10 @@ and $(s\otimes e)\otimes(X\otimes Y)$ for the column operator.
     \end{align}
     This is the entry on the right. Positivity of the partial trace gives
     $\operatorname{tr}_Y(B-A)\ge0$ whenever $B-A\ge0$.
+    In pictures, $T$ is moved along the loop:
+    \begin{tnmath}
+        \[ \tn{ | & \cap & \\ A & & | \\ | & T & | \\ | & \cup & } = \tn{ | & \cap & \\ | & T & | \\ A & & | \\ | & \cup & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Compression on the discarded factor]
@@ -142,6 +166,10 @@ and $(s\otimes e)\otimes(X\otimes Y)$ for the column operator.
         &\operatorname{tr}_Y(JAJ)&\ge0.
     \end{align}
     This proves the inequality without requiring $A$ to commute with $K$.
+    In pictures, the first identity is
+    \begin{tnmath}
+        \[ \tn{ | & \cap & \\ | & T & | \\ A & & | \\ | & T & | \\ | & \cup & } = \tn{ | & \cap & \\ | & T & | \\ | & T & | \\ A & & | \\ | & \cup & } = \tn{ | & \cap & \\ | & T & | \\ A & & | \\ | & \cup & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Restoring marginal]
@@ -153,6 +181,10 @@ and $(s\otimes e)\otimes(X\otimes Y)$ for the column operator.
         M_X=\operatorname{tr}_Y\bigl((I_X\otimes T)\rho Q\bigr).
         \label{eq:restoring_marginal}
     \end{align}
+    In pictures,
+    \begin{tnmath}
+        \[ M_X = \tn{ | & \cap & \\ | & T & | \\ \rho & & | \\ Q & & | \\ | & \cup & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Order bound for the restoring marginal]

@@ -1,5 +1,9 @@
 \section{Regions of a pure state: zero entropy, perturbations and products}
 
+\begin{tntensors}
+    \tndeclare{\Omega}{state, green, wide=2}
+\end{tntensors}
+
 The following statements concern a unit vector on a finite product of local
 spaces, with regional entropies and mutual information as in
 Definition~\ref{def:finite_product_regional_entropy}. No geometry of the sites
@@ -171,6 +175,11 @@ enters.
     replicas on a region $R$. For $R_0\subseteq R$ and $C_0$ disjoint from $R$, the
     first copies of $R_0$ and $C_0$ have no mutual information in
     $F_R(\Omega\otimes\Omega)$ \cite[Section~2]{OpenAI2026PolynomialPEPS}.
+    In pictures, with the second replica on the right and the region $R$ of both replicas in the middle,
+    \begin{tnmath}
+        \[ F_R(\Omega\otimes\Omega) = \tn{ | & \times & & | \\ \Omega & & \Omega & }\,. \]
+    \end{tnmath}
+    The first copies of $R^c$ and of $R$ are now the two left lines, and they end at different factors.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:sites-regional-relabel, thm:finite_product_sum_sites}

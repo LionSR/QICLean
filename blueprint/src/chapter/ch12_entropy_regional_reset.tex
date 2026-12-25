@@ -1,6 +1,11 @@
 \subsection{The information reset on two replicas}
 \label{sec:gaussian_regional_reset}
 
+\begin{tntensors}
+    \tndeclare{\Omega}{state, green}
+    \tndeclare{U}{gate, blue}
+\end{tntensors}
+
 \begin{theorem}[The two-sided Gaussian filter of the information reset]
     \label{thm:gaussian_regional_filter}
     \lean{GaussianFilter.resetVariance, GaussianFilter.resetCutoff,
@@ -90,6 +95,12 @@
         I_\Omega(R_0:C_0)\le8\sqrt\delta\log\bigl(e\lvert\alpha\rvert^{\lvert R_0\rvert}\bigr)
     \end{align}
     \cite[Lemma~3.3]{OpenAI2026PolynomialPEPS}.
+    In pictures, with the first copies of $C_0$ and $R_0$ on the two left lines, that of the
+    other sites on the third and the second replica on the fourth, $U$ does not touch the two
+    cores:
+    \begin{tnmath}
+        \[ U(\Omega\otimes\Omega) = \tn{ | & | & U : wide=2 & \\ \Omega : wide=3 & & & \Omega }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:finite_product_information_perturbation,

@@ -1,6 +1,12 @@
 \section{Column vectors and the adjoint restoration identity}
 \label{sec:restoring_vectors}
 
+\begin{tntensors}
+    \tndeclare{\Omega}{state, green, wide=3}
+    \tndeclare{0_s,0_e,0_X}{state, gray}
+    \tndeclare{\sqrt p}{gate, yellow}
+\end{tntensors}
+
 Keep the full coordinate basis and the operators of
 Section~\ref{sec:restoring_operators}, and add an arbitrary remote factor $Z$.
 Physical coordinates are $((x,y),z)$, while the enlarged space is ordered as
@@ -33,6 +39,10 @@ All norms in this section are Hilbert-space norms.
     nor do they require $\Omega$ to be normalized or $p$ to be its marginal
     spectrum. In the source application $p$ is the nonnegative marginal
     spectrum; its zero eigenvalues contribute zero to $\eta$.
+    In pictures, with the lines $s,e,x,y,z$ from left to right, with $\sqrt p$ for $\sum_x\sqrt{p_x}\,|x\rangle\langle x|$ and with a bent line for $\sum_x\ket{xx}$,
+    \begin{tnmath}
+        \[ \mathcal R_X\Omega = \tn{ | & \times & & | & | \\ 0_s & 0_X & \Omega & & }\,, \qquad \psi = \tn{ 0_s & 0_e & \Omega & & }\,, \qquad \eta = \tn{ \sqrt p & | & | & | & | \\ \cup & & \Omega & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Actual column-vector identity]

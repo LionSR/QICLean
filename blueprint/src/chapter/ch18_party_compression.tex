@@ -23,6 +23,13 @@ a party and the physical dimensions. The proof has four steps.
           expected error, and some sample does at least as well.
 \end{enumerate}
 
+\begin{tntensors}
+    \tndeclare[circuit]{T_w}{op, blue}
+    \tndeclare[circuit]{\eta_1,\eta_2,\eta_3}{op, green, in=none, tall=2}
+    \tndeclare[circuit]{K_A,K_{\mathrm{ext}}}{op, yellow}
+    \tndeclare{U_j,V_j}{gate, orange}
+\end{tntensors}
+
 \subsection{Physical densities and the reduction to sources}
 
 \begin{definition}[Distributed constructions]
@@ -41,6 +48,10 @@ a party and the physical dimensions. The proof has four steps.
         \rho_w & =\Tr_V\bigl(T_w\ketbra{\psi}{\psi}T_w^\dagger\bigr).
         \label{eq:party_physical_density}
     \end{align}
+    For two parties, with the physical register of each party above its private register,
+    \begin{tnmath}
+        \[ \rho_w = \circuit{ |\phi_1\rangle & T_w : tall=4, in_2=none, in_4=none & & d_1 : qubit \\ & & \ground & \\ |\phi_2\rangle & & & d_2 : qubit \\ & & \ground & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[The physical density is subnormalized]
@@ -135,6 +146,12 @@ $\widehat X_s^{\xi\zeta}$ be the average~(\ref{eq:source_sampled}) of $k$ produc
 $U_j\otimes V_j$ for the weights $\lambda^\xi$ and $\lambda^\zeta$, read in the
 Schmidt vectors. Each product is one operator at each endpoint of $s$.
 
+In a picture, with the endpoints $l$ and $r$ of $s$ on the left and on the right,
+\begin{tnmath}
+    \[ X_s^{\xi\zeta} = \tn{ \eta_s^\xi : state, green, wide=2, up={l,r}, down=none \\ \bar\eta_s^\zeta : state, green, wide=2, down={l,r}, up=none }\,, \qquad\qquad
+        \widehat X_s^{\xi\zeta} = \frac1k\sum_{j=1}^{k}\;\tn{ U_j : up=l, down=l & V_j : up=r, down=r }\,. \]
+\end{tnmath}
+
 \begin{theorem}[The sampled sources are unbiased, with small covariance]
     \label{thm:party_sampled_sources}
     \lean{QuantumCircuit.Party.SourceCircuit.sampledSourceMatrix,
@@ -199,6 +216,11 @@ keep every other gate whole.
     the vectors at the positions of $S$, such that the output of the branch is obtained
     by applying their tensor product to the sources of $S$ and the sources with one
     endpoint in $A$ and the other outside.
+    For one position in $S$ with vector $\eta_1$ and two crossing sources $\eta_2,\eta_3$, with the
+    contractions $K_A$ and $K_{\mathrm{ext}}$ and one physical and one private output on each side, this is
+    \begin{tnmath}
+        \[ \circuit{ & \eta_1 & & K_A : tall=4, out_3=none, out_4=none & A : qubit \\ & & & & \\ & \eta_2 : tall=3, out_2=none & & & \\ & & \eta_3 : tall=3, out_2=none & & \\ & & & K_{\mathrm{ext}} : tall=2 & P\setminus A : qubit \\ & & & & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_op_coarsen, thm:party_source_commutes}

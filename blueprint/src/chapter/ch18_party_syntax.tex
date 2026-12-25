@@ -11,6 +11,17 @@ geometry of all finite sets of parties, and counts their gates. It then
 introduces the gates of the compression argument: pair sources and pair effects,
 their monomials and weighted sums, and words of pair sources.
 
+In the pictures time runs to the right, a wire is the space of a party or one factor of it, and
+the wires of one party are next to each other. A pair source is a box at the start of two wires, a
+pair effect a box at their end.
+
+\begin{tntensors}
+    \tndeclare[circuit]{g,M_g}{op, blue, tall=2}
+    \tndeclare[circuit]{A,A_1,A_2,A_3,A_l,A_r,A_l',A_r',C_p,C_q,C_s,A_p,A_q,A_s,B,B_k}{op, yellow}
+    \tndeclare[circuit]{\eta,\eta_1,\eta_2}{op, green, tall=2, in=none}
+    \tndeclare[circuit]{\eta^\dagger}{op, green, tall=2, out=none}
+\end{tntensors}
+
 \subsection{Party circuits and their operators}
 \label{sec:party_syntax_circuits}
 
@@ -79,6 +90,12 @@ their monomials and weighted sums, and words of pair sources.
     $\mathcal H_X$ to $\mathcal H_Y$, for all systems $Y$, hold for the identity of
     $\mathcal H_X$ and pass from $M$ to $T_sM$ for every party circuit $s$ of one step.
     Then it holds for $T_c$ for every party circuit $c$ from $X$.
+    For three parties, a gate on the first two, a local operation at the second party and local operations
+    at every party are
+    \begin{tnmath}
+        \[ T_g = \circuit{ & M_g & \\ & & \\ & & }\,, \qquad T_A = \circuit{ & & \\ & A & \\ & & }\,, \qquad
+            T_{(A_p)_p} = \circuit{ & A_1 & \\ & A_2 & \\ & A_3 & }\,, \qquad T_{c'\circ c} = \circuit{ & T_c : op, blue & T_{c'} : op, blue & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:circuits_duality, lem:circuits_local_comp, def:circuits_gate_at,
@@ -384,6 +401,11 @@ included, costs $1$ (Definition~\ref{def:circuits_subsets_geometry}).
     \end{align}
     the right side read along the bijections of configurations of
     $Y^{pq}_{\alpha\beta}$ and $Y'^{pq}_{\alpha\beta}$.
+    With one further party $s$ this reads
+    \begin{tnmath}
+        \[ \circuit{ \alpha : qubit & & \\ X_p : qubit & C_p & \\ \beta : qubit & & \\ X_q : qubit & C_q & \\ X_s : qubit & C_s & }
+            = \circuit{ \alpha : qubit & & \\ \beta : qubit & & \\ X_p : qubit & C_p & \\ X_q : qubit & C_q & \\ X_s : qubit & C_s & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:detailed_balance_tensor_norm, thm:sites_product_span}
@@ -490,6 +512,12 @@ and~\ref{def:party_effect_matrices}).
     is allowed when its vector is normalized. A monomial on a finite set $D$ of parties,
     from $X$ to $Y$ with $X,Y$ systems on $D$, is a party circuit on the parties of $D$
     whose gates are pair sources and pair effects.
+    With the two factors of each party side by side, the matrices on the cell of the pair source
+    and of the pair effect of $\eta$ are
+    \begin{tnmath}
+        \[ \circuit{ X_l : qubit & & X_l : qubit \\ & \eta & \alpha : qubit \\ & & \beta : qubit \\ X_r : qubit & & X_r : qubit }\,, \qquad\qquad
+            \circuit{ Y_l : qubit & & Y_l : qubit \\ \alpha : qubit & \eta^\dagger & \\ \beta : qubit & & \\ Y_r : qubit & & Y_r : qubit }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Matrices of pair sources and pair effects]
@@ -578,6 +606,11 @@ and~\ref{def:party_effect_matrices}).
     monomial $M_k$ is allowed: its local operations are contractions and its pair
     sources and pair effects are normalized. An effect circuit is a party circuit whose
     gates are weighted gates, with no further condition.
+    For example, a weighted gate on two parties whose monomials consist of a source with vector $\eta_k$, local operations
+    $A_k$, $B_k$ and an effect with vector $\theta_k$ is
+    \begin{tnmath}
+        \[ \sum_k\lambda_k\;\circuit{ l : qubit & & A_k : tall=2, op, yellow & & \\ & \eta_k : op, green, tall=2, in=none & & \theta_k^\dagger : op, green, tall=2, out=none & \\ & & B_k : tall=2 & & \\ r : qubit & & & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Original gates and original circuits]
@@ -720,6 +753,12 @@ and~\ref{def:party_effect_matrices}).
     parties of $R$, and at every party $s\notin R$ its local operations at every party
     have $Y_s=X_s$ and are the identity. Every word is a monomial with no pair effect,
     each pair source read as a gate of monomials.
+    The first three are, with the operation at $p$ on the first wire of the last two,
+    \begin{tnmath}
+        \[ \circuit{ p : qubit & & \\ & \eta & \\ & & \\ q : qubit & & }\,, \qquad\qquad
+            \circuit{ p : qubit & & \\ & |v\rangle & }\,, \qquad\qquad
+            \circuit{ p : qubit & & \\ & \langle v| & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Operators of words]
@@ -791,6 +830,10 @@ and~\ref{def:party_effect_matrices}).
     where $T_{\mathrm{can},Y}$ is the operator of the canonical source of $\eta$ on
     $\{p,q\}$ from $Y$ to $Y^{pq}_{\alpha\beta}$
     \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
+    For two parties,
+    \begin{tnmath}
+        \[ \circuit{ p : qubit & A_p & & \\ & & \eta & \\ & & & \\ q : qubit & A_q & & } = \circuit{ p : qubit & & A_p & \\ & \eta & & \\ & & & \\ q : qubit & & A_q & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_word_op, thm:party_add_pair_matrix, def:party_effect_matrices}

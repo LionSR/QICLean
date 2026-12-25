@@ -20,6 +20,14 @@ $\eta\in\C^\alpha$, the tensor power $\eta^{\otimes m}\in\C^{\alpha^m}$
 has coefficients $\eta^{\otimes m}_f=\prod_{j=0}^{m-1}\eta_{f(j)}$, and
 $e_*$ is the unit vector of a one-point set.
 
+In the pictures maps act from left to right.
+
+\begin{tntensors}
+    \tndeclare[circuit]{F,F_0,F_1,F_2,F_n}{op, yellow}
+    \tndeclare[circuit]{T_m,P_m}{op, blue}
+    \tndeclare[circuit]{A,B,R_m}{op, blue}
+\end{tntensors}
+
 \subsection{Preparations, effects and insertion matrices}
 \label{sec:party_effect_matrices}
 
@@ -72,6 +80,11 @@ $e_*$ is the unit vector of a one-point set.
               $\lVert\langle\eta|\otimes\mathbf 1_S\rVert\le1$ when
               $\lVert\eta\rVert=1$.
     \end{enumerate}
+    For $e$ the identity, the preparation of $v$ and the effect of $\eta$ are
+    \begin{tnmath}
+        \[ J_e(v) = \circuit{ & |v\rangle & \alpha : qubit \\ N : qubit & & N : qubit }\,, \qquad\qquad
+            \langle\eta|\otimes\mathbf 1_S = \circuit{ \iota : qubit & \langle\eta| & \\ S : qubit & & S : qubit }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Splitting off a Kronecker factor]
@@ -141,6 +154,12 @@ $e_*$ is the unit vector of a one-point set.
     configuration with $i$ at position $k$ and the values of $f$, in
     order, at the other positions \cite[proof of
         Lemma~5.1]{OpenAI2026PolynomialPEPS}.
+    For $m=4$, with the positions $0,\dots,3$ from top to bottom,
+    \begin{tnmath}
+        \[ I_1 = \circuit{ & |\eta\rangle & \\ & & \\ & |\eta\rangle & \\ & |\eta\rangle & }\,, \qquad\qquad
+            P_4 = \circuit{ & & |\eta\rangle & \\ & \langle\eta| & |\eta\rangle & \\ & & |\eta\rangle & \\ & & |\eta\rangle & }\,, \qquad\qquad
+            T_4 = \frac14\sum_{k=0}^{3}I_k\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Norms of the insertion matrices]
@@ -212,6 +231,10 @@ $e_*$ is the unit vector of a one-point set.
     registers for each effect occurrence, and their ideal content is
     $\Gamma_m(M)=\eta_1^{\otimes m}\otimes\cdots\otimes\eta_n^{\otimes m}
         \otimes e_*$.
+    For $n=2$,
+    \begin{tnmath}
+        \[ \operatorname{ev}(M) = \circuit{ & F_0 : tall=2, in_1=none & \langle\eta_1| & F_1 : tall=2, in_1=none & \langle\eta_2| & & \\ X : qubit & & & & & F_2 & Y : qubit }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Replaced effect chain]
@@ -242,6 +265,10 @@ $e_*$ is the unit vector of a one-point set.
     pair bra: it composes the pieces $F_i$ with insertions, which are
     preparations of copies of $\eta_i$ followed by relabellings of the
     stack registers (Definition~\ref{def:party_insertion_matrices}).
+    For $n=2$, with one wire for every stack,
+    \begin{tnmath}
+        \[ R_m(M) = \circuit{ & F_0 : tall=3, in_1=none, in_2=none, out_2=none & T_m & & & & (\alpha_1\times\beta_1)^m : qubit \\ & & & F_1 : tall=2, in_1=none & T_m & & (\alpha_2\times\beta_2)^m : qubit \\ X : qubit & & & & & F_2 & Y : qubit }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Contractivity of effect chains]
@@ -325,6 +352,12 @@ $e_*$ is the unit vector of a one-point set.
     gives $\lVert T_m\rVert\le1$ and
     $\lVert T_m-P_m\rVert\le1/\sqrt m$. With $\lVert F\rVert\le1$ the norm
     is at most $(n-1)/\sqrt m+1/\sqrt m$.
+    In a picture, one step replaces the first effect as follows, up to an error $1/\sqrt m$:
+    \begin{tnmath}
+        \[ \circuit{ & F : tall=2, in_1=none & T_m & & (\alpha\times\beta)^m : qubit \\ X : qubit & & & \operatorname{ev}(M') : op, blue & Y : qubit }
+            \;\approx\;
+            \circuit{ & F : tall=2, in_1=none & \langle\eta| & |\eta^{\otimes m}\rangle & (\alpha\times\beta)^m : qubit \\ X : qubit & & & \operatorname{ev}(M') : op, blue & Y : qubit }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Expansion of a replaced chain]
@@ -402,6 +435,11 @@ $e_*$ is the unit vector of a one-point set.
             R_{m,\kappa}(M)]\bigr)$ for all $\kappa$, followed by the pairs
     $\bigl(c',\Pi'[(\mathbf 1\otimes|\Gamma_m(M)\rangle)Q]\bigr)$ for the
     pairs $(c',Q)$ of the term list of $L$.
+    For $K=2$, up to the order of the output registers,
+    \begin{tnmath}
+        \[ G'_m = c_1\;\circuit{ X : qubit & R_m(M_1) : op, blue, tall=2, in_2=none & Y : qubit \\ & & \Sigma_m(M_1) : qubit \\ & |\Gamma_m(M_2)\rangle & \Sigma_m(M_2) : qubit }
+            \;+\;c_2\;\circuit{ X : qubit & R_m(M_2) : op, blue, tall=2, in_2=none & Y : qubit \\ & & \Sigma_m(M_2) : qubit \\ & |\Gamma_m(M_1)\rangle & \Sigma_m(M_1) : qubit }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Elimination of normalized pair effects without parties]

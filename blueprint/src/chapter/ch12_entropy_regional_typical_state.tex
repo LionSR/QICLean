@@ -1,5 +1,10 @@
 \subsection{Typical truncation on a physical region}
 
+\begin{tntensors}
+    \tndeclare{\psi}{state, green, wide=2}
+    \tndeclare{P_E}{gate, yellow}
+\end{tntensors}
+
 \begin{definition}[Regional typical pure vector]
 \label{def:entropy_regional_typical_state}
 \lean{ManyBody.typicalPureState,ManyBody.split_typicalPureState}
@@ -15,6 +20,10 @@ If $z>0$, the global selected vector is
  \psi_E=z^{-1/2}(P_E\otimes I_{X^c})\psi,
 \end{align}
 expressed in the original product basis. This vector is fixed by $X$ and $E$.
+In pictures, with $X$ on the left and $X^c$ on the right,
+\begin{tnmath}
+    \[ \psi_E = z^{-1/2}\;\tn{ P_E & | \\ \psi & }\,. \]
+\end{tnmath}
 \end{definition}
 
 \begin{theorem}[Normalization and regional marginal]

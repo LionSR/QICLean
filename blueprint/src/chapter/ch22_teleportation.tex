@@ -30,6 +30,17 @@ communication in \cite{Piroli2021LOCC} is the case of one hop.
 
 Throughout, the local labels are $\mathbb Z_d=\{0,\dots,d-1\}$ with $d\ge1$,
 $\zeta=e^{2\pi i/d}$, and $F_{ab}=d^{-1/2}\zeta^{ab}$ is the Fourier matrix.
+In the circuits time runs to the right; a dot with $\oplus$ adds the label at the dot,
+$\ket a\ket b\mapsto\ket a\ket{b+a}$, and a dot with $\ominus$ subtracts it,
+$\ket a\ket b\mapsto\ket a\ket{b-a}$.
+
+\begin{tntensors}
+    \tndeclare[circuit]{F}{op, blue}
+    \tndeclare[circuit]{X,Z,X^{z_e},X^{z_c},Z^{z_c},Z^{z_{c'}},X^{z_{e'}},\Phi_f,\Phi_{f'},\Phi^\dagger}{op, yellow}
+    \tndeclare[circuit]{u}{op, orange, tall=2}
+    \tndefine{\sites}[1]{ : dot, gray, label=none \at (x,1) \for x=1..#1 }   % consecutive sites of the ring
+    \tndefine{\hop}[2]{ \wire (#1,1), (#2,1) : bend=60, ->, red }
+\end{tntensors}
 
 \begin{definition}[Vectors with zero at given sites]
     \label{def:teleport_zero_on}
@@ -99,7 +110,12 @@ $\zeta=e^{2\pi i/d}$, and $F_{ab}=d^{-1/2}\zeta^{ab}$ is the Fourier matrix.
     whose regions are $\{e,f\}$ and $\{c,e\}$. Its first gate $G_1$, on
     $\{e,f\}$, applies $F$ at $e$ and then $\ket a_e\ket b_f\mapsto\ket
         a_e\ket{b+a}_f$; its second gate $G_2$, on $\{c,e\}$, applies $\ket
-        a_c\ket b_e\mapsto\ket a_c\ket{b-a}_e$ and then $F$ at $c$. Both are
+        a_c\ket b_e\mapsto\ket a_c\ket{b-a}_e$ and then $F$ at $c$:
+    \begin{tnmath}
+        \[ \circuit{ c : qubit & & & & \bullet & F & & \meter & z_c : qubit \\ e : qubit & F & \bullet & & \ominus & & & \meter & z_e : qubit \\ f : qubit & & \oplus & & & & & & \\
+                G_1 : region, blue, below \on (2,1)..(3,2) \\ G_2 : region, orange, above \on (5,2)..(6,3) } \]
+    \end{tnmath}
+    Both are
     unitary. For a configuration $z$, the hop before the correction is
     $P_{\{c,e\},z}G_2G_1$, and its frame consists of the one-site unitaries
     $\ket q\mapsto\ket{q+z_c}$ at $c$, $\ket q\mapsto\ket{q+z_e}$ at $e$,
@@ -117,19 +133,32 @@ $\zeta=e^{2\pi i/d}$, and $F_{ab}=d^{-1/2}\zeta^{ab}$ is the Fourier matrix.
         P_{\{c,e\},z}G_2G_1v=\frac1d\Bigl(\bigotimes_i\Phi_i\Bigr)P_{(c\,f)}v,
     \]
     where $\Phi$ is the frame of the hop for $z$ and $(c\,f)$ exchanges $c$
-    and $f$.
+    and $f$: the projection leaves $\ket{z_c}_c\ket{z_e}_e$, and the content of
+    $c$ goes to $f$,
+    \begin{tnmath}
+        \[ \circuit{ c : qubit & & & \bullet & F & \langle z_c| \\ |0\rangle_e & F & \bullet & \ominus & & \langle z_e| \\ |0\rangle_f & & \oplus & & & }
+            = \frac1d\;\circuit{ c : qubit & Z^{z_c} & X^{z_e} & f : qubit }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
-    On $\ket0_e\ket0_f$, the gate $G_1$ prepares
-    $d^{-1/2}\sum_j\ket j_e\ket j_f$, so
-    $(G_1v)(w)=d^{-1/2}v(w[e\mapsto0,f\mapsto w_f-w_e])$. Applying $G_2$ gives
-    $(G_2G_1v)(y)=F_{y_c,\,y_f-y_e}\,d^{-1/2}\,v(y[c\mapsto y_f-y_e,e\mapsto0,f\mapsto0])$.
-    For $(y_c,y_e)=(z_c,z_e)$ the amplitude is
-    $d^{-1}\zeta^{z_c(y_f-z_e)}$, the value read at $c$ is the label $y_f-z_e$
-    carried to $f$, and the right-hand side evaluates to the same; otherwise
-    both sides vanish, the right-hand side because $v$ is read at a
-    configuration with a nonzero label at $e$ or $f$.
+    Let a bent wire stand for $\sum_j\ket j\ket j$ or its transpose
+    $\sum_j\bra j\bra j$. On $\ket0_e\ket0_f$, the gate $G_1$ prepares
+    $d^{-1/2}\sum_j\ket j_e\ket j_f$, and
+    $\bra{z_c}_c\bra{z_e}_eG_2=d^{-1/2}\sum_a\zeta^{z_ca}\bra a_c\bra{a+z_e}_e$:
+    \begin{tnmath}
+        \[ \circuit{ |0\rangle_e & F & \bullet & \\ |0\rangle_f & & \oplus & } = \frac1{\sqrt d}\;\circuit{ ( & \\ & }\,, \qquad\qquad
+            \circuit{ c : qubit & \bullet & F & \langle z_c| \\ e : qubit & \ominus & & \langle z_e| } = \frac1{\sqrt d}\;\circuit{ c : qubit & Z^{z_c} & X^{z_e} & ) \\ e : qubit & & & }\,. \]
+    \end{tnmath}
+    The wire is then pulled straight:
+    \begin{tnmath}
+        \[ \circuit{ c : qubit & & & \bullet & F & \langle z_c| \\ |0\rangle_e & F & \bullet & \ominus & & \langle z_e| \\ |0\rangle_f & & \oplus & & & }
+            = \frac1d\;\circuit{ c : qubit & Z^{z_c} & X^{z_e} & ) \\ ( & & & \\ & & & f : qubit }
+            = \frac1d\;\circuit{ c : qubit & Z^{z_c} & X^{z_e} & f : qubit }\,. \]
+    \end{tnmath}
+    At a configuration $y$ with $(y_c,y_e)\neq(z_c,z_e)$ both sides vanish, the
+    right-hand side because $v$ is read at a configuration with a nonzero label
+    at $e$ or $f$.
 \end{proof}
 
 \begin{definition}[Layers given by lists]
@@ -208,7 +237,14 @@ $\zeta=e^{2\pi i/d}$, and $F_{ab}=d^{-1/2}\zeta^{ab}$ is the Fourier matrix.
     the rest is split into its unitary at $c_1$ and the others; the others
     commute with the operator of $h_1$, the unitary at $c_1$ keeps $\ket0$ on
     $\{e_1,f_1\}$, and Lemma~\ref{lem:teleport_hop} moves it to $f_1$ through
-    the exchange $(c_1\,f_1)$.
+    the exchange $(c_1\,f_1)$. For two hops $c\to f=c'\to f'$, with
+    $\Phi_f=X^{z_e}Z^{z_c}$ and $\Phi_{f'}=X^{z_{e'}}Z^{z_{c'}}$,
+    \begin{tnmath}
+        \[ \circuit{ c : qubit & & & \bullet & F & \langle z_c| \\ |0\rangle_e & F & \bullet & \ominus & & \langle z_e| \\ |0\rangle_f & & \oplus & \bullet & F & \langle z_{c'}| \\
+                |0\rangle_{e'} & F & \bullet & \ominus & & \langle z_{e'}| \\ |0\rangle_{f'} & & \oplus & & & }
+            = \frac1{d^2}\;\circuit{ c : qubit & \Phi_f & ) \\ ( & & \\ & \Phi_{f'} & ) \\ ( & & \\ & & f' : qubit }
+            = \frac1{d^2}\;\circuit{ c : qubit & \Phi_f & \Phi_{f'} & f' : qubit }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Teleportation in one round]
@@ -298,7 +334,12 @@ $\zeta=e^{2\pi i/d}$, and $F_{ab}=d^{-1/2}\zeta^{ab}$ is the Fourier matrix.
     $a$ to $a+2L$ and fixes $a+j$ for $2L<j<N$. The sites $e,f$ of the forward
     chain lie in $\{a+1,\dots,a+2L\}$ and those of the backward chain in
     $\{a,\dots,a+2L-1\}$, and if $v$ has $\ket0$ on $\{a+1,\dots,a+2L\}$, the
-    forward chain moves it to a vector with $\ket0$ on $\{a,\dots,a+2L-1\}$.
+    forward chain moves it to a vector with $\ket0$ on $\{a,\dots,a+2L-1\}$. For
+    $L=3$ the two chains are
+    \begin{tnmath}
+        \[ \tn[gap=1]{ \sites{7} \\ \hop{1}{3} \\ \hop{3}{5} \\ \hop{5}{7} \\ a : note, below \on (1,1) \\ a+2L : note, below \on (7,1) } \qquad\qquad
+            \tn[gap=1]{ \sites{7} \\ \wire (7,1), (5,1) : bend=-60, ->, red \\ \wire (5,1), (3,1) : bend=-60, ->, red \\ \wire (3,1), (1,1) : bend=-60, ->, red \\ a : note, below \on (1,1) \\ a+2L : note, below \on (7,1) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -375,7 +416,12 @@ $\zeta=e^{2\pi i/d}$, and $F_{ab}=d^{-1/2}\zeta^{ab}$ is the Fourier matrix.
     $X$ is. Its stretch is $\{a,\dots,a+2L+2s-1\}$, its zones are
     $Z_t=\{a+t,\dots,a+t+2L-1\}$, $0\le t\le s$, its interior is $Z_s$, and its
     local gate places $X$ along the consecutive sites
-    $a+2L,\dots,a+2L+2s-1$.
+    $a+2L,\dots,a+2L+2s-1$. For $s=2$ and $L=2$,
+    \begin{tnmath}
+        \[ \tn[gap=1]{ \{a,\dots,a+s-1\} : region, orange, label=above \on (1,1)..(2,1) \\ \{a+2L+s,\dots,a+2L+2s-1\} : region, orange, label=above \on (7,1)..(8,1) \\
+                \sites{8} \\ Z_s : brace, below \on (3,1)..(6,1) } \qquad\qquad
+            \tn[gap=1]{ \text{local gate} : region, orange, label=above \on (5,1)..(8,1) \\ \sites{8} \\ Z_0 : brace, below \on (1,1)..(4,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Teleporting registers site by site]
@@ -435,7 +481,13 @@ $\zeta=e^{2\pi i/d}$, and $F_{ab}=d^{-1/2}\zeta^{ab}$ is the Fourier matrix.
     $\bigcup_rZ_{r,0}$; the $s$ backward rounds, for $t=0,\dots,s-1$, form a
     measurement circuit of depth at most $2s$ which implements $P^{-1}$ on the
     vectors with $\ket0$ on $\bigcup_rZ_{r,0}$. The composite $P$ maps the
-    sites of the two registers of $g_r$ to its consecutive sites.
+    sites of the two registers of $g_r$ to its consecutive sites. For $s=2$ and
+    $L=2$ the forward rounds $t=1$ and $t=0$ are
+    \begin{tnmath}
+        \[ \tn[gap=1]{ \sites{8} \\ \hop{2}{4} \\ \hop{4}{6} \\ Z_1 : brace, below \on (2,1)..(5,1) } \qquad\qquad
+            \tn[gap=1]{ \sites{8} \\ \hop{1}{3} \\ \hop{3}{5} \\ Z_0 : brace, below \on (1,1)..(4,1) }\,, \]
+    \end{tnmath}
+    where the braces mark the sites that hold $\ket0$ after the round.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -539,7 +591,15 @@ $\zeta=e^{2\pi i/d}$, and $F_{ab}=d^{-1/2}\zeta^{ab}$ is the Fourier matrix.
     the neighbouring pairs $\{a_r+2L_r,a_r+2L_r+1\}$, and hence a measurement
     circuit of depth at most $4\cdot 1+1=5$ implementing
     $\prod_r(u_r)_{\{a_r,a_r+2L_r+1\}}$ on vectors with $\ket0$ on every
-    interior.
+    interior. For $L=1$, with the correction $\Phi^\dagger$ of each round, the
+    five layers are
+    \begin{tnmath}
+        \[ \circuit{ a : qubit & & & \bullet & F & \meter : right=none & : none & |0\rangle & \oplus & & & \Phi^\dagger & a : qubit \\
+                |0\rangle & F & \bullet & \ominus & & \meter : right=none & |0\rangle & F & \bullet & \ominus & & \meter : right=none & |0\rangle : qubit, left=none \\
+                |0\rangle & & \oplus & & & \Phi^\dagger & u & & & \bullet & F & \meter : right=none & |0\rangle : qubit, left=none \\
+                a+3 : qubit & & & & & & & & & & & & a+3 : qubit }
+            = \circuit{ a : qubit & u & a : qubit \\ a+3 : qubit & & a+3 : qubit }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Circular-arc scheduling on the ring]
@@ -672,6 +732,10 @@ $\zeta=e^{2\pi i/d}$, and $F_{ab}=d^{-1/2}\zeta^{ab}$ is the Fourier matrix.
         &= \prod_r\bigl(P_\sigma(u_r)_{\{a_r^{\mathrm{odd}},a_r+s_r\}}P_\sigma^\dagger\bigr) \\
         &= \prod_r(u_r)_{\{a_r,a_r+s_r\}}.
     \end{align}
+    For even $s_r$ one factor is
+    \begin{tnmath}
+        \[ \circuit{ a_r : qubit & \times & & \times & \\ a_r+1 : qubit & \times & u_r : tall=2 & \times & \\ a_r+s_r : qubit & & & & } = \circuit{ a_r : qubit & u_r : tall=3, in_2=none, out_2=none & \\ a_r+1 : qubit & & \\ a_r+s_r : qubit & & }\,. \]
+    \end{tnmath}
     For sequential layers $\mathcal L_1,\dots,\mathcal L_m$, each earlier layer's
     gate operators are supported outside every later layer's interiors and thus
     preserve $\ket0$ there; Lemma~\ref{lem:measurement_implementation_comp}
@@ -767,7 +831,13 @@ $\zeta=e^{2\pi i/d}$, and $F_{ab}=d^{-1/2}\zeta^{ab}$ is the Fourier matrix.
     geometry whose operator equals $(\prod G_{2,h})(\prod G_{1,h})U$ for a valid
     hop list $\mathcal H$, followed by measurement and frame correction,
     implements $P_{\mathcal H}U$ on vectors with $Uv$ carrying $\ket0$ on the
-    Bell-pair sites of $\mathcal H$.
+    Bell-pair sites of $\mathcal H$. For $s=3$, with the data sites in blue and the
+    bridge cells below,
+    \begin{tnmath}
+        \[ \tn[gap=1.2]{ \sites{10} \\ : dot, blue, label=none \at (3*x-2,1) \for x=1..4 \\ \hop{1}{3} \\ \hop{3}{6} \\ \hop{6}{9} \\
+                : region, orange \on (3,1)..(4,1) \\ : region, orange \on (6,1)..(7,1) \\
+                3a : note, below \on (1,1) \\ 3(a+1) : note, below \on (4,1) \\ 3(a+2) : note, below \on (7,1) \\ 3(a+s) : note, below \on (10,1) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok

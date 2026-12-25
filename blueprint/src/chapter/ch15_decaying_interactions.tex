@@ -15,6 +15,11 @@ neighbourhood of radius $l$ of a region $S$. The spheres of $G$ grow
 polynomially, with constants $K_G\in\R$ and $k\in\N$, when every sphere of
 radius $r$ has at most $K_G(r+1)^k$ sites.
 
+\begin{tntensors}
+    \tndeclare[circuit]{U,U_J,U_{J^c}}{op, blue}
+    \tndeclare[circuit]{K_1}{op, orange}
+\end{tntensors}
+
 \section{Evolutions on a closed interval}
 \label{sec:decaying_evolution}
 
@@ -187,6 +192,10 @@ radius $r$ has at most $K_G(r+1)^k$ sites.
     with the weights $\beta_{i,r}$ have the $F_{c',\alpha,k+2}$-decay bound $C'J$.
     In particular, the balls $N_r(x)$ with weights at most $JC_0e^{-cr^\alpha}$,
     where $J\ge0$, have the decay bound $C'J$.
+    For a chain, $S_i$ of two sites and $r=2$, the region $S_i$ and its neighbourhood are
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ N_r(S_i) : region, orange, below \on (4,1)..(9,1) \\ S_i : region, blue, above \on (6,1)..(7,1) \\ \wire (x,1), (x+1,1) \for x=1..11 \\ : point \for x=1..12 }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:stretched_decay_tail}
@@ -265,6 +274,11 @@ of $U'=iHU$, $U(0)=1$.
     $F=F_{c,\alpha,k+2}$ and $0\le b\le b_1$, the left side with $D=N_l(S)$ is at most
     $b\lVert A\rVert|S|C'e^{-cl^\alpha}$. This is the quasi-locality of the evolution
     in~\cite{BachmannMichalakisNachtergaeleSims2012}.
+    On a square lattice, for $S$ of one site and $l=2$, the ball $D=N_l(S)$ consists of the red and
+    the orange sites:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ : point \for x=-4..4, y=-3..3 \\ : point, orange \for x=-1..1, y=-1..1 \\ : point, orange \at (2,0), (-2,0), (0,2), (0,-2) \\ : point, red \at (0,0) }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:decaying_propagation, thm:stretched_decay_function,
@@ -394,6 +408,11 @@ Section~\ref{sec:decaying_propagation}, and $J$ is a region.
     \end{align}
     The crossing terms near a set $D$ of sites, at radius $m$, are those with
     support in $N_m(D)$.
+    For a chain of ten sites with $J$ the first five of them and $P_2=\emptyset$, the operator
+    $U_0K_1$ that replaces $U$ is, with time upwards and $Z_1$ of four sites,
+    \begin{tnmath}
+        \[ \circuit[upward]{ U : wide=10 & & & & & & & & & }\;\approx\;\circuit[upward]{ U_J : wide=5 & & & & & U_{J^c} : wide=5 & & & & \\ & & & K_1 : wide=4 & & & & & & \\ J : brace, below \on (1,1)..(5,1) \\ J^c : brace, below \on (6,1)..(10,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Properties of the factors]
@@ -578,6 +597,11 @@ Section~\ref{sec:decaying_propagation}, and $J$ is a region.
     \end{align}
     The factors have the supports and the symmetry of
     Theorem~\ref{thm:cut_factorization}.
+    For $N=20$ and $l=2$, with $J$ the upper half of the ring from $a$ to $a'$, and with the sites of
+    $Z_1$ and $Z_2$ in orange:
+    \begin{tnmath}
+        \[ \tn{ \wire (18*k:2.8), (18*k+18:2.8) \for k=0..19 \\ : point \at (18*k:2.8) \for k=0..19 \\ : point, orange \at (18*k:2.8) \for k=-2..2 \\ : point, orange \at (18*k:2.8) \for k=8..12 \\ a : note, right \on (0:2.8) \\ a' : note, left \on (180:2.8) }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:cut_factorization}

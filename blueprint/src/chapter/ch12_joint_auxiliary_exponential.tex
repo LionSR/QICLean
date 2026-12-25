@@ -1,5 +1,10 @@
 \section{The joint good auxiliary exponential}
 
+\begin{tntensors}
+    \tndeclare{P_C,P_R}{gate, yellow}
+    \tndeclare{F_C,F_R}{gate, red}
+\end{tntensors}
+
 The good auxiliary estimate in \cite[Section~8]{OpenAI2026AreaLaw}
 uses the intersection of the two original whole-copy label subspaces.
 All coordinate sets in this section are finite and may be empty.
@@ -53,6 +58,10 @@ $L=I_A\otimes(F_C\otimes I+I\otimes F_R)$. Put
        -r(\log|C|+\log|R|)-2\log\binom{k}{r}.
   \label{eq:joint_auxiliary_floor}
 \end{align}
+In pictures, with $A$, the copies of $C$ and the copies of $R$ from left to right,
+\begin{tnmath}
+  \[ P = \tn{ | & P_C & P_R }\,, \qquad\qquad L = \tn{ | & F_C & | } + \tn{ | & | & F_R }\,. \]
+\end{tnmath}
 
 \begin{theorem}[Joint auxiliary entropy bound]
   \label{thm:joint_auxiliary_entropy_floor}

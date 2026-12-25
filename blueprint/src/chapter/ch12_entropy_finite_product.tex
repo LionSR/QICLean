@@ -1,5 +1,9 @@
 \section{Regional entropy and two ordered families}
 
+\begin{tntensors}
+    \tndeclare{\psi}{state, green, wide=2}
+\end{tntensors}
+
 Let $\Lambda$ be a finite set of sites, with a finite local basis $E_v$ at
 site $v$. For $R\subseteq\Lambda$, write $E_R=\prod_{v\in R}E_v$.
 The empty product has one element.
@@ -17,6 +21,10 @@ The empty product has one element.
     If $\|\psi\|=1$, each $\rho_R$ has trace one. For disjoint $R,T$,
     the entropy combination is the quantum mutual information of the reduced
     state on $R\cup T$.
+    In pictures, with $R$ on the left and $R^c$ on the right,
+    \begin{tnmath}
+        \[ \rho_R = \tn{ | & \cap & \\ \psi & & | \\ \bar\psi : down & & | \\ | & \cup & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Complementary regional entropies]

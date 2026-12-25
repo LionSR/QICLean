@@ -1,5 +1,10 @@
 \section{Von Neumann entropy}
 
+\begin{tntensors}
+    \tndeclare{M,\log\rho,\log\tau}{gate, green}
+    \tndeclare{W_g,W_g^\dagger}{gate, blue}
+\end{tntensors}
+
 \begin{definition}[Von Neumann entropy]\label{def:von_neumann_entropy}
     \lean{vonNeumannEntropy}
     \leanok
@@ -682,6 +687,10 @@
          & =\log\rho\otimes\Id+\Id\otimes\log\tau.
         \label{eq:entropy_log_tensor}
     \end{align}
+    In pictures, with the first factor on the left,
+    \begin{tnmath}
+        \[ \log(\rho\otimes\tau) = \tn{ \log\rho & | } + \tn{ | & \log\tau }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -790,6 +799,10 @@
          & =\frac{\tr M}{d}\Id.
         \label{eq:entropy_weyl_twirl}
     \end{align}
+    In pictures, with $W_g$ running over the $d^2$ Weyl operators,
+    \begin{tnmath}
+        \[ \frac1{d^2}\sum_g\;\tn{ W_g \\ M \\ W_g^\dagger } = \frac1d\;\tn{ | & \cap & \\ | & M & | \\ | & \cup & }\,. \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -847,6 +860,10 @@
          & =(\tr_C M)\otimes(\Id_C/d_C).
         \label{eq:entropy_partial_trace_twirl}
     \end{align}
+    In pictures, with the system $S$ on the left,
+    \begin{tnmath}
+        \[ \frac1{d_C^2}\sum_g\;\tn{ | & W_g \\ M : wide=2 & \\ | & W_g^\dagger } = \frac1{d_C}\;\tn{ | & \cap & & | \\ M : wide=2 & & | & | \\ | & \cup & & | }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

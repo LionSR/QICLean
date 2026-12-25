@@ -73,6 +73,10 @@ filtered operator of Definition~\ref{def:filter_integral}.
     \uses{def:sites_region_expectation, def:dynamics_graph_neighborhood}
     The shells of an operator $A$ about $S\subseteq V$ are
     $\sigma_0(A)=E_{S}(A)$ and $\sigma_{l+1}(A)=E_{N_{l+1}(S)}(A)-E_{N_l(S)}(A)$.
+    On a chain, the regions $S\subseteq N_1(S)\subseteq N_2(S)$ of the first shells are
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ N_2(S) : region, orange, below, pale \on (3,1)..(9,1) \\ N_1(S) : region, orange, above \on (4,1)..(8,1) \\ \wire (x,1), (x+1,1) \for x=1..10 \\ : point \for x=1..11 \\ : point, red \for x=5..7 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Sum and size of the shells]
@@ -213,6 +217,11 @@ $P(s)$ is a continuous family of spectral patches of $H(s)$ with separation $\de
     for $0\le s\le1$. The product $U_0=U_I(s)U_{I^c}(s)$ satisfies~(\ref{eq:quasilocal_flow}) with
     $U_0AU_0^\dagger$ in place of $U(s)^\dagger AU(s)$. A product of on-site unitaries that
     commutes with all $\Phi_i(s)$ commutes with these four unitaries.
+    For $N=20$ and $l=2$, with $I$ the upper half of the ring from $a$ to $a'$, and with the balls $b_a(l)$ and
+    $b_{a'}(l)$ in orange:
+    \begin{tnmath}
+        \[ \tn{ \wire (18*k:2.8), (18*k+18:2.8) \for k=0..19 \\ : point \at (18*k:2.8) \for k=0..19 \\ : point, orange \at (18*k:2.8) \for k=-2..2 \\ : point, orange \at (18*k:2.8) \for k=8..12 \\ a : note, right \on (0:2.8) \\ a' : note, left \on (180:2.8) }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:spectral_flow_interaction, thm:decaying_localization, thm:cut_factorization_ring,

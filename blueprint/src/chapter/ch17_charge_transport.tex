@@ -228,6 +228,10 @@ argument.
     consist of the elements of $\mathcal A(S_j')$ commuting with $Q_m$. Then $\mathcal A_1$ and
     $\mathcal A_2$ are commuting $*$-algebras with $\mathcal A(S_j)\subseteq\mathcal A_j$, and
     $Q_\Gamma=Q_1+Q_m+Q_2$ with $Q_j\in\mathcal A_j$ Hermitian with integer eigenvalues.
+    For on-site charges and $S_j'=S_j$ the three parts of $Q_\Gamma$ are the charges of the following sites:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ \Gamma : region, blue, above \on (4,1)..(13,1) \\ \wire (x,1), (x+1,1) \for x=1..15 \\ : point \for x=1..16 \\ : point, orange \for x=4..5 \\ : point, orange \for x=12..13 \\ Q_1 : brace, below \on (4,1)..(5,1) \\ Q_{\mathrm m} : brace, below \on (6,1)..(11,1) \\ Q_2 : brace, below \on (12,1)..(13,1) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Let $Q_1$ collect the $q_Z$ meeting $S_1$, and $Q_2$ those meeting $S_2$ but not $S_1$. Then
@@ -262,6 +266,10 @@ argument.
     \end{enumerate}
     If $\lVert T_1\rVert,\lVert K_1\rVert\le M$, then $\langle\Omega,T_1\Omega\rangle$ is within
     $125(1+M)(\varepsilon_T+\varepsilon_c+\varepsilon_U+\nu+\kappa+\sqrt\zeta)$ of an integer.
+    For on-site charges on a chain, with $\Gamma$ an interval, charge can move only near the two ends:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ \Gamma : region, blue, above \on (4,1)..(13,1) \\ S_1 : region, orange, below \on (3,1)..(5,1) \\ S_2 : region, orange, below \on (12,1)..(14,1) \\ \wire (x,1), (x+1,1) \for x=1..15 \\ : point \for x=1..16 }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:transport_two_algebras, lem:charge_split}
@@ -299,6 +307,11 @@ argument.
     unit vector. Let $1\le j\le d$. The strip of half width $w$ around $a\in\Z_L$ in the direction
     $j$ is the set of $x$ whose coordinate $x_j$ is at distance at most $w$ from $a$ on the circle
     $\Z_L$. The half torus in the direction $j$ is $\{0\le x_j<L/2\}$.
+    For $d=2$ and $L=12$, with $x_j$ to the right, opposite sides being identified, the half torus and the strips of half
+    width $1$ around $0$ and $L/2$ are
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ : region, blue \on (0,1)..(5,5) \\ : region, orange \on (-1,1)..(1,5) \\ : region, orange \on (5,1)..(7,5) \\ : point \for x=-3..8, y=1..5 \\ 0 : note, below \on (0,1) \\ L/2 : note, below \on (6,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Distances between strips]
@@ -587,6 +600,11 @@ $\{x_j=a\}$ is denoted by $[a]$.
     \[
         W_jQ_\Gamma W_j^\dagger-Q_\Gamma=Q_{[\lfloor L/2\rfloor]}-Q_{[0]} .
     \]
+    The half torus $\Gamma$ is moved to the right by one site. It gains the slice in red and loses the slice in
+    orange:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ \Gamma : region, blue, above \on (0,1)..(5,4) \\ : point \for x=-3..8, y=1..4 \\ : point, orange \for x=0, y=1..4 \\ : point, red \for x=6, y=1..4 \\ 0 : note, below \on (0,1) \\ L/2 : note, below \on (6,1) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The translate of $\{0\le x_j<\lfloor L/2\rfloor\}$ is $\{1\le x_j<\lfloor L/2\rfloor+1\}$.
@@ -800,6 +818,11 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
     \]
     For the projection onto the line through a unit vector $\Omega$ it is
     $i\,\langle\Omega,[K_-^{(j_1)},K_-^{(j_2)}]\Omega\rangle$.
+    For $d=2$ the half tori are bounded by the lines $x_1=0$ and $x_2=0$ and by those at distance about $L/2$. The operators $K_-^{(1)}$ and
+    $K_-^{(2)}$ belong to the two strips around the first two lines, which cross at the origin:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ K_-^{(1)} : region, orange, above \on (-1,-4)..(1,4) \\ K_-^{(2)} : region, blue, right \on (-5,-1)..(5,1) \\ : point \for x=-5..5, y=-4..4 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Almost invariant projections and commutators]

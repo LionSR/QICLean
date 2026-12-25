@@ -43,6 +43,17 @@ bound while acting as the identity on all idle sites; specializing to the port-w
 the ring lifts environment-free ring $\mathrm{QCcc}$ conversions and phase equivalences verbatim to
 the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1$.
 
+In the pictures of the port chain and the port ring the columns are the sites and the points of a column are the
+wires of the site, the port at the bottom. In the circuits time runs to the right, or upwards
+where the ports are drawn next to each other.
+
+\begin{tntensors}
+    \tndeclare[circuit]{U}{op, blue, wide=2, label=none}
+    \tndeclare[circuit]{\Phi_{Q,1},\Phi_{Q,2},\Phi_{Q,3}}{op, blue, tall=3}
+    \tndeclare[circuit]{\Phi_{C,1},\Phi_{C,2}}{op, yellow, tall=3}
+    \tndeclare[circuit]{E}{op, yellow}
+\end{tntensors}
+
 \section{Cut Schmidt-rank light cones on port chains and rings}
 \label{sec:port_light_cones}
 
@@ -64,6 +75,10 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     (Definition~\ref{def:sites_block}), containing all wires of every site in $I$. Prefix and
     interval site cuts are the chain intervals $\{i\in\Fin{N}\colon 0\le i<m\}$ and
     $\{i\in\Fin{N}\colon a\le i<b\}$ of Definition~\ref{def:sites_chain_support}.
+    The chain with $N=8$ and $W=3$, a cut after the fourth site, and the only cell that crosses it:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ \text{ports} : region, orange, left \on (1,1)..(8,1) \\ \wire (x,1), (x+1,1) \for x=1..3 \\ \wire (x,1), (x+1,1) \for x=5..7 \\ \wire (4,1), (5,1) : red \\ \wire (x,1), (x,3) \for x=1..8 \\ : point \for x=1..8, y=1..3 \\ : cut, dashes, gray \on (4.5,.5)..(4.5,3.5) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Per-layer cut Schmidt-rank light cone]
@@ -147,6 +162,11 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     chain and $d^4$ on the ring, and a layer of depth $0$ contributes $1$. Hence $K$ has a
     decomposition with at most $d^{2T}$ terms on the chain and $d^{4T}$ on the ring, which bounds
     the operator-Schmidt rank in~(1) and the growth of the cut rank in~(2).
+    On the ports of a chain with one cut, a circuit of depth $T=4$ crosses the cut in at most one gate
+    in every layer, here in the two shaded gates:
+    \begin{tnmath}
+        \[ \circuit[upward]{ & U & & U & & U & & \\ U & & U & & U & & U & \\ & U & & U & & U & & \\ U & & U & & U & & U & \\ : region, orange \on (4,2)..(5,2) \\ : region, orange \on (4,4)..(5,4) \\ : cut, dashes, gray \on (4.5,1)..(4.5,4) }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \section{Depth lower bounds, compiler tightness, and unbounded-dimension separation}
@@ -170,6 +190,10 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     sitewise injective codes $a_i$ into the wire registers of each site on $\Fin{N}\times\Fin{W}$,
     the \emph{port-encoded pure state} $J_a\ket{\psi}$ is the isometric image of $\ket{\psi}$ in
     the wire Hilbert space.
+    With one wire for every site,
+    \begin{tnmath}
+        \[ \ket{\Phi_B} = \frac1{\sqrt B}\;\circuit{ ( & & 0 : qubit \\ & & 1 : qubit \\ |0\rangle & & 2 : qubit \\ \vdots & & \\ |0\rangle & & N-1 : qubit }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Depth-$1$ enlarged-site preparation of the $B$-dimensional Bell state]
@@ -336,6 +360,15 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     its cardinality is at most the corresponding blocked site dimension, preserving $B$ verbatim.
     For a one-block channel on block $b$, tensoring with the identity on block $b+1$ reduces to
     the two-block statement.
+    For $q=3$, the registers of the two blocks move to the pair of neighbouring sites between them, on which the
+    gate acts, and back:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.3]{ b : region, blue, below \on (1,1)..(3,1) \\ b+1 : region, blue, below \on (4,1)..(6,1) \\ \wire (x,1), (x+1,1) \for x=1..5 \\ : point \for x=1..6 \\ \wire (1,1), (3,1) : bend=50, ->, red \\ \wire (2,1), (3,1) : bend=50, ->, red \\ \wire (6,1), (4,1) : bend=-50, ->, red \\ \wire (5,1), (4,1) : bend=-50, ->, red }
+            \;\longrightarrow\;
+            \tn[lattice, gap=1.3]{ b : region, blue, below \on (1,1)..(3,1) \\ b+1 : region, blue, below \on (4,1)..(6,1) \\ : region, orange \on (3,1)..(4,1) \\ \wire (x,1), (x+1,1) \for x=1..5 \\ : point \for x=1..6 \\ g : note, above \on (3.5,1) }
+            \;\longrightarrow\;
+            \tn[lattice, gap=1.3]{ b : region, blue, below \on (1,1)..(3,1) \\ b+1 : region, blue, below \on (4,1)..(6,1) \\ \wire (x,1), (x+1,1) \for x=1..5 \\ : point \for x=1..6 \\ \wire (3,1), (1,1) : bend=-50, ->, red \\ \wire (3,1), (2,1) : bend=-50, ->, red \\ \wire (4,1), (6,1) : bend=50, ->, red \\ \wire (4,1), (5,1) : bend=50, ->, red }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Parking schedule]
@@ -356,6 +389,12 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     every gate of the layer. Before each layer with a gate, other than the first, park the data as
     that layer requires; a layer without gates serves any parking and needs no change. Each of the
     $T$ layers with gates costs $a$, and the $T-1$ changes of parking between them cost $s$ each.
+    For four blocks of three sites and two layers, the lower one first, with the gates
+    shaded and the sites holding the parked data in red,
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ : region, orange \on (3,1)..(4,1) \\ : region, orange \on (9,1)..(10,1) \\ : region, orange \on (6,2)..(7,2) \\ \wire (x,y), (x+1,y) \for x=1..11, y=1..2 \\ : point, gray \at (1,1), (2,1), (5,1), (6,1), (7,1), (8,1), (11,1), (12,1), (2,2), (3,2), (4,2), (5,2), (8,2), (9,2), (11,2), (12,2) \\ : point, red \at (3,1), (4,1), (9,1), (10,1), (1,2), (6,2), (7,2), (10,2) \\
+                b : brace, below \on (1,1)..(3,1) \\ b+1 : brace, below \on (4,1)..(6,1) \\ b+2 : brace, below \on (7,1)..(9,1) \\ b+3 : brace, below \on (10,1)..(12,1) }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Unblocking layers and protocols on the ring]
@@ -598,6 +637,14 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
               $(jq+(q-1),\,1+r)\mapsto(((j+1)\bmod M)q,\,1+q+r)$ for all $j\in C$ and $r<m$, while
               fixing all other data wires $(s,1+r)$.
     \end{enumerate}
+    For $q=3$, $\delta(j)=1$ and $\delta(j+1)=0$, with the data wires above the ports and the scratch wires above
+    these, the gather in the two blocks is drawn in red and the transfer of block $j$ in blue:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.4]{ \text{ports} : region, orange, left \on (1,1)..(6,1) \\ \text{data} : region, blue, left \on (1,2)..(6,4) \\ \text{scratch} : region, gray, left \on (1,5)..(6,7) \\ : point \for x=1..6, y=1..7 \\
+                \wire (1,2), (3,2) : bend=25, ->, red \\ \wire (2,3), (3,3) : bend=25, ->, red \\ \wire (6,4), (4,4) : bend=-25, ->, red \\ \wire (5,3), (4,3) : bend=-25, ->, red \\
+                \wire (3,2), (4,5) : ->, blue \\ \wire (3,3), (4,6) : ->, blue \\ \wire (3,4), (4,7) : ->, blue \\
+                \text{block }j : brace, below \on (1,1)..(3,1) \\ \text{block }j+1 : brace, below \on (4,1)..(6,1) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:port_unblock_perm_circ, lem:protocols_perm_layer}
@@ -739,6 +786,10 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
               yielding a unitary dilation for every environment set $D$ of intersite depth at most
               $\operatorname{depth}(L)$ and intertwining $\mathcal E_{\mathrm{port}}$ with $L$.
     \end{enumerate}
+    In a diagram, for a single gate,
+    \begin{tnmath}
+        \[ \diagram{ M\text{ blocks} & M\text{ blocks} \\ Mq\text{ sites} & Mq\text{ sites} \\ \text{port ring} & \text{port ring} \\ \Phi_g \wire (1,3), (2,3) \\ \mathcal R_{\mathrm{blk}}\circ\Phi_g\circ\mathcal R_{\mathrm{blk}}^{-1} \wire (1,2), (2,2) \\ \Phi_c : label=below \wire (1,1), (2,1) \\ \mathcal R_{\mathrm{blk}} : label=left \wire (1,3), (1,2) \\ \mathcal R_{\mathrm{blk}} : label=right \wire (2,3), (2,2) \\ \mathcal E_{\mathrm{port}} : label=left \wire (1,2), (1,1) \\ \mathcal E_{\mathrm{port}} : label=right \wire (2,2), (2,1) }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:protocols_perm_layer, thm:protocols_dilation, thm:port_unblock_direct_arith,
@@ -1000,6 +1051,10 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
               \emph{$K$-block bounded adaptive protocols} are those over the class of bounded
               sequential classical controls with full site budget $\Fin{N}$.
     \end{enumerate}
+    A $K$-block protocol with $K=2$ is
+    \begin{tnmath}
+        \[ \circuit{ & \Phi_{Q,1} & \Phi_{C,1} & \Phi_{Q,2} & \Phi_{C,2} & \Phi_{Q,3} & \\ & & & & & & \\ & & & & & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Closure and embedding of bounded adaptive protocols]
@@ -1339,6 +1394,10 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
               $\mathcal E_{\mathrm{port},0}(\rho) = J_{\iota_{\mathrm{port},0}}\rho
                   J_{\iota_{\mathrm{port},0}}^\dagger$.
     \end{enumerate}
+    For $N=2$ and $W=3$ the isometry $J_{\iota_{\mathrm{port},0}}$ is
+    \begin{tnmath}
+        \[ \circuit{ 0 : qubit & & (0{,}0) : qubit \\ & |0\rangle & (0{,}1) : qubit \\ & |0\rangle & (0{,}2) : qubit \\ 1 : qubit & & (1{,}0) : qubit \\ & |0\rangle & (1{,}1) : qubit \\ & |0\rangle & (1{,}2) : qubit }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Port-zero encoding identities]

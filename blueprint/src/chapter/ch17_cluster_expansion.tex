@@ -313,6 +313,13 @@ consists of terms whose supports meet the cluster support
     A \emph{cluster} of $A\subseteq K$ is a $G$-connected subset $C\subseteq A$
     with $A\cap\partial C=\emptyset$. A family $U$ of subsets of $K$ is
     \emph{admissible} if $C\cap\partial C'=\emptyset$ for all $C,C'\in U$.
+    For terms on the edges of a square lattice, two clusters of a set $A$ (red) and the boundary of each of them
+    (orange):
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.4]{ \wire (2,2), (3,2) : red \\ \wire (3,2), (3,3) : red \\ \wire (7,2), (8,2) : red \\
+                \wire (1,2), (2,2) : orange \\ \wire (2,1), (2,2) : orange \\ \wire (2,2), (2,3) : orange \\ \wire (3,1), (3,2) : orange \\ \wire (3,2), (4,2) : orange \\ \wire (2,3), (3,3) : orange \\ \wire (3,3), (4,3) : orange \\ \wire (3,3), (3,4) : orange \\
+                \wire (6,2), (7,2) : orange \\ \wire (7,1), (7,2) : orange \\ \wire (7,2), (7,3) : orange \\ \wire (8,1), (8,2) : orange \\ \wire (8,2), (8,3) : orange \\ \wire (8,2), (9,2) : orange \\ : point \for x=1..9, y=1..4 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Clusters that meet]

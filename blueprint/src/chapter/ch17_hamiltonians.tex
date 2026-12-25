@@ -10,6 +10,15 @@ of the polynomial approximation by projected entangled pair
 states~\cite{OpenAI2026PolynomialPEPS} is shown to be the same as a gap with a
 one-dimensional ground space.
 
+In the pictures of operators each wire is a site or a group of sites and time runs upwards.
+
+\begin{tntensors}
+    \tndeclare{A,B,h}{gate, red}
+    \tndeclare{h_{\mathrm B}}{gate, red, wide=2}
+    \tndeclare{\Omega}{state, green, wide=2}
+    \tndeclare{u,v}{state, green}
+\end{tntensors}
+
 \section{Ground spaces and gaps}
 \label{sec:hamiltonians_gap}
 
@@ -229,6 +238,10 @@ one-dimensional ground space.
     Theorem~\ref{thm:hamiltonians_gap_kronecker_sum}, and the spectral step in
     the reduction to connected domains
     of~\cite[Part~I]{TNLean2026OneDimensional}.
+    In pictures,
+    \begin{tnmath}
+        \[ H = \tn{ A & | } + \tn{ | & B }\,, \qquad\qquad \tn{ \Omega & } = \tn{ u & v }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hamiltonians_gap_kronecker_sum, lem:hamiltonians_gap_reindex,
@@ -289,6 +302,10 @@ one-dimensional ground space.
     $H_\Phi$ is gapped at $E_0$ with gap $\Delta$ and
     $\ker(H_\Phi-E_0)=\C\Omega$, then $S_\Omega(B)=0$
     \cite[Lemma~2.2]{OpenAI2026AreaLaw}.
+    On a chain with the bonds drawn, the region $B$ is such a region:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ B : region, blue, above \on (4,1)..(8,1) \\ \wire (x,1), (x+1,1) \for x=1..2 \\ \wire (x,1), (x+1,1) \for x=4..7 \\ \wire (9,1), (10,1) \\ : point \for x=1..10 }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hamiltonians_kronecker_sum_product_ground, thm:sites_place_range,
@@ -639,6 +656,10 @@ kernel, either from the quadratic form or from the norm.
     interaction of range one: its term on the bond $\{i,i+1\}$ is the bond term, and
     its terms on all other supports of range one, the single sites among them, vanish.
     By Lemma~\ref{lem:dynamics_interaction_extend} it has the same Hamiltonian.
+    For $L=5$, with time upwards, the Hamiltonian is
+    \begin{tnmath}
+        \[ \tn{ h_0 : gate, red, wide=2 & & | & | & | } + \tn{ | & h_1 : gate, red, wide=2 & & | & | } + \tn{ | & | & h_2 : gate, red, wide=2 & & | } + \tn{ | & | & | & h_3 : gate, red, wide=2 & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Padding a bond interaction]
@@ -655,6 +676,10 @@ kernel, either from the quadratic form or from the norm.
     $j+1$~\cite[lines 652--678]{Landau2013PolynomialTime}. For $L\ge1$ the bonds $j\ge L-1$
     are the bonds $\{v-1,v\}$ of the added sites $v\ge L$; for $L=0$ the site $0$ lies on
     no such bond.
+    For $L=4$ and $N=8$, the bonds of $\Phi$ are red and the sites with the terms $p_v$ orange:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ : region, blue \on (1,1)..(4,1) \\ \wire (x,1), (x+1,1) : red \for x=1..3 \\ : point \for x=1..4 \\ : point, orange \for x=5..8 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Padding a bond interaction]
@@ -781,6 +806,10 @@ kernel, either from the quadratic form or from the norm.
     local term~\cite{Landau2013PolynomialTime}, a sum over the natural numbers
     $i<N+1-k$. Terms that vary with the position $i$ form the interaction of operators
     placed along the windows $[i,i+k)$.
+    For $k=3$ and $N=6$,
+    \begin{tnmath}
+        \[ \tn{ h : wide=3 & & & | & | & | } + \tn{ | & h : wide=3 & & & | & | } + \tn{ | & | & h : wide=3 & & & | } + \tn{ | & | & | & h : wide=3 & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[A rectangle interaction on the plane]
@@ -864,6 +893,10 @@ kernel, either from the quadratic form or from the norm.
         A_ix=e_ix,\qquad A_i\ge e_i\qquad(i\in I)
     \]
     \cite[lines 979--1005]{Arad2016RigorousRG}.
+    The regions $R_i$ need not cover all sites:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ R_1 : region, blue, below \on (1,1)..(3,2) \\ R_2 : region, orange, below \on (5,1)..(6,3) \\ R_3 : region, green, below \on (8,1)..(10,1) \\ : point \for x=1..10, y=1..3 }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:sites_supported_mono, thm:sites_place_range, lem:sites_place_hom,
@@ -1382,6 +1415,10 @@ interval.
     the $m$-fold Bell-pair product state
     $\ket{\psi_m}=\ket{\Phi^+}^{\otimes m}$ with amplitudes
     $\psi_m(\sigma)=\prod_{j=0}^{m-1}\Phi^+(\sigma_{2j},\sigma_{2j+1})$.
+    With a bent line for $\ket{00}+\ket{11}$, the state $\ket{\psi_m}$ is, for $m=3$,
+    \begin{tnmath}
+        \[ \ket{\psi_3} = 2^{-3/2}\;\tn{ \cup & & \cup & & \cup & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Bell-dimer bond bounds and Hamiltonian]
@@ -1504,6 +1541,10 @@ interval.
     $\sum_a\lVert P_W\ket{a}\rVert^2=\sum_k\sum_a|\braket{u_k}{a}|^2=\dim_{\C}W$,
     taking squared norms in~(\ref{eq:bell_dimer_bipartite})
     yields~(\ref{eq:bell_dimer_overlap}).
+    For one pair, the partial trace over the odd site straightens the line:
+    \begin{tnmath}
+        \[ \frac12\;\tn{ | & \cap & \\ \cup & & | \\ \cap & & | \\ | & \cup & } = \frac12\;\tn{ | }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Exact even-site viability threshold]

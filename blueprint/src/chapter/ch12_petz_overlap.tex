@@ -1,6 +1,13 @@
 \section{Ordinary Petz overlap under quantum channels}
 \label{sec:petz_overlap}
 
+\begin{tntensors}
+    \tndeclare{\rho^\alpha,\sigma^{1-\alpha},\tau^\alpha,\tau^{1-\alpha},\tau}{gate, green}
+    \tndeclare{X}{gate, orange}
+    \tndeclare{V}{gate, yellow, wide=2, down_1=none}
+    \tndeclare{V^\dagger}{gate, yellow, wide=2, up_1=none}
+\end{tntensors}
+
 \begin{definition}[Ordinary Petz overlap]
     \label{def:petz_overlap}
     \lean{Matrix.petzOverlap}
@@ -45,6 +52,10 @@
     $x^\alpha x^{1-\alpha}=x$ holds for $x\ge0$, including $x=0$.
     Therefore $\tau^\alpha\tau^{1-\alpha}=\tau$, and the tensor trace
     factors with multiplier $\tr\tau=1$.
+    In pictures, with the real part understood, (\ref{eq:petz_overlap_ancilla}) is
+    \begin{tnmath}
+        \[ \tn[trace=y]{ \rho^\alpha & \tau^\alpha \\ \sigma^{1-\alpha} & \tau^{1-\alpha} } = \tn[trace=y]{ \rho^\alpha \\ \sigma^{1-\alpha} } \cdot \tn[trace=y]{ \tau } = \tn[trace=y]{ \rho^\alpha \\ \sigma^{1-\alpha} }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Data processing for the ordinary Petz overlap]
@@ -181,6 +192,10 @@
     \end{align}
     Setting $\alpha=-s$, $\rho=B$, and $\sigma=A$ yields
     (\ref{eq:rpow_one_add_mul_rpow_neg_dpi}) by cyclicity of the trace.
+    In pictures, with $E$ on the left and time upwards, the dilation of $T$ is
+    \begin{tnmath}
+        \[ T(X) = \tn{ \cap & & | \\ | & V & \\ | & & X \\ | & V^\dagger & \\ \cup & & | }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Positive-part trace bound for negative exponents]

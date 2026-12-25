@@ -1,6 +1,11 @@
 \section{The full-system gap on two replicas}
 \label{sec:doubled_system_gap}
 
+\begin{tntensors}
+    \tndeclare{\Omega}{state, green}
+    \tndeclare{H}{gate, red}
+\end{tntensors}
+
 Let $\mathcal H$ have a finite orthonormal basis indexed by $n$.
 For $H\in\mathcal L(\mathcal H)$, $\Omega\in\mathcal H$, and
 $E_0,\Delta\in\R$, write
@@ -25,6 +30,10 @@ residual into positive semidefinite terms.
     $\Psi=\Omega\otimes\Omega$ and
     $\mathbb H=H\otimes I+I\otimes H$. In coordinates,
     $\Psi_{(i,j)}=\Omega_i\Omega_j$.
+    In pictures, with time upwards,
+    \begin{tnmath}
+        \[ \Psi = \tn{ \Omega & \Omega }\,, \qquad\qquad \mathbb H = \tn{ H & | } + \tn{ | & H }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Product projector, normalization, and energy]
@@ -212,6 +221,10 @@ residual into positive semidefinite terms.
     \end{align}
     Both vectors and both Hamiltonians act on the same doubled physical
     space $(\mathcal H_A\otimes\mathcal H_B)^{\otimes2}$.
+    In pictures, with the first replica drawn with $\mathcal H_A$ on its right and the second with $\mathcal H_A$ on its left,
+    \begin{tnmath}
+        \[ \Phi = F\Psi = \tn{ | & \times & & | \\ \Omega : wide=2 & & \Omega : wide=2 & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:physical_buffer_contraction, thm:doubled_vector_properties,

@@ -19,6 +19,13 @@ region $D\subseteq P$ and a matrix $K$ from $\C^{X_D}$ to $\C^{Y_D}$, where $Y$
 agrees with $X$ outside $D$, $K\otimes1$ is its placement between $X$ and $Y$
 (Definition~\ref{def:sites_place_between}).
 
+\begin{tntensors}
+    \tndeclare[circuit]{c}{op, blue}
+    \tndeclare[circuit]{w,w|_S}{op, blue}
+    \tndeclare[circuit]{A,A_1,A_2,B_1,B_2,A_p,A_q}{op, yellow}
+    \tndeclare[circuit]{\eta,\eta_1,\eta_2}{op, green, tall=2, in=none}
+\end{tntensors}
+
 \subsection{Circuits beside spectator factors}
 \label{sec:party_frame}
 
@@ -57,6 +64,11 @@ on a region $D$ are paired with $W_D\times X_D$.
     same cell, a local operation $A$ at $p$ becomes $1_{W_p}\otimes A$ at $p$, local
     operations $A_p$ at every party become $1_{W_p}\otimes A_p$, and a composition
     becomes the composition of the framed circuits.
+    For a source and a local operation at $p$, the circuit and the circuit beside $W$ are
+    \begin{tnmath}
+        \[ \circuit{ X_p : qubit & & A : tall=2 & \\ & \eta & & \\ & & & \\ X_q : qubit & & & }\,, \qquad\qquad
+            \circuit{ W_p : qubit & & & \\ X_p : qubit & & A : tall=2 & \\ & \eta & & \\ & & & \\ X_q : qubit & & & \\ W_q : qubit & & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Framing keeps the syntax]
@@ -145,6 +157,10 @@ on a region $D$ are paired with $W_D\times X_D$.
     $(W\times Y)_P\cong W_P\times Y_P$. In particular this holds for every word.
     If every $W_p$ has one element, then the element of $[c^W]$ at $(y,x)$ is the
     element of $[c]$ at the second components of $y$ and $x$.
+    That is,
+    \begin{tnmath}
+        \[ \circuit{ W_P : qubit & c^W : op, blue, tall=2 & W_P : qubit \\ X_P : qubit & & Y_P : qubit } = \circuit{ W_P : qubit & & W_P : qubit \\ X_P : qubit & c & Y_P : qubit }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_frame_pair_compatible, lem:sites_place_between_products,
@@ -261,6 +277,10 @@ on a region $D$ are paired with $W_D\times X_D$.
     $[c]=c_R\otimes\bigotimes_{p\notin R}c_p$. This is the collection of the local
     maps of a word without pair sources by party in the proof of
     \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
+    For two parties and local operations $A_1$ at $1$, then $A_2$ at $2$, then $(B_1,B_2)$,
+    \begin{tnmath}
+        \[ \circuit{ & A_1 & & B_1 & \\ & & A_2 & B_2 & } = \circuit{ & B_1A_1 : op, yellow & \\ & B_2A_2 : op, yellow & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:party_circuit, def:sites_place_between, thm:sites_product_span,
@@ -345,6 +365,13 @@ on a region $D$ are paired with $W_D\times X_D$.
     the one exterior party $\ast$; thus $\omega_A(p)=\ast$ if and only if
     $p\notin A$. This is the grouping of parties in the proof of
     \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
+    With the parties as points and the pair sources as lines, the owner map contracts the
+    exterior of $A$ to the point $\ast$ and drops the sources inside it:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.3]{ A : region, orange, above \on (3,1)..(4,2) \\ : point \for x=1..6, y=1..2 \\ \wire (1,1), (2,1) \\ \wire (1,2), (2,2) \\ \wire (2,1), (3,1) \\ \wire (2,2), (3,2) \\ \wire (3,1), (3,2) \\ \wire (3,2), (4,2) \\ \wire (4,1), (5,1) \\ \wire (5,2), (6,2) \\ \wire (5,1), (5,2) }
+            \quad\longmapsto\quad
+            \tn[lattice, gap=1.3]{ : region, orange \on (3,1)..(4,2) \\ : point \at (3,1), (3,2), (4,1), (4,2), (5.5,1.5) \\ \wire (3,1), (3,2) \\ \wire (3,2), (4,2) \\ \wire (4,1), (5.5,1.5) \\ \wire (3,1), (5.5,1.5) : bend=-60 \\ \wire (3,2), (5.5,1.5) : bend=60 \\ \ast : note, right \on (5.5,1.5) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Moved lists of pair sources]
@@ -456,6 +483,13 @@ $\gamma_g\colon Y_P\to(\alpha_g\times\beta_g)\times X_P$.
     This is the reading on the affected and exterior systems in the proof of
     \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}, where sources inside one block
     become local preparations.
+    For the blocks $b_1=\{1,2\}$ and $b_2=\{3,4\}$, a source inside a block becomes a local preparation, and a source between
+    two blocks stays a pair source:
+    \begin{tnmath}
+        \[ \circuit{ 1 : qubit & & & \\ & \eta_1 & & \\ & & & \\ 2 : qubit & & & \\ & & \eta_2 & \\ & & & \\ 3 : qubit & & & \\ 4 : qubit & & & }
+            \quad\longmapsto\quad
+            \circuit{ b_1 : qubit & & & \\ & |\eta_1\rangle & & \\ & & \eta_2 & \\ & & & \\ b_2 : qubit & & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[The coarse source on configurations]
@@ -582,6 +616,10 @@ $\gamma_g\colon Y_P\to(\alpha_g\times\beta_g)\times X_P$.
     \end{align}
     the operator of the restricted word placed on $S$ between $X$ and $Y$: the
     registers outside $S$ are untouched \cite[Section~5.1]{OpenAI2026PolynomialPEPS}.
+    That is,
+    \begin{tnmath}
+        \[ \circuit{ S : qubit & w : tall=2 & \\ P\setminus S : qubit & & } = \circuit{ S : qubit & w|_S & \\ P\setminus S : qubit & & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:party_word, lem:sites_place_between_products,

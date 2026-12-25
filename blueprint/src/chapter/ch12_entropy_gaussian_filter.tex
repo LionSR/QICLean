@@ -559,6 +559,12 @@ real for two different vectors.
 
 \subsection{The filter on the original physical buffer}
 
+\begin{tntensors}
+    \tndeclare[circuit]{\Omega}{op, green, tall=3, in=none}
+    \tndeclare[circuit]{\Omega^\dagger}{op, green, tall=3, out=none}
+    \tndeclare[circuit]{W}{op, blue, tall=4, in_{2,3}=none, out_{2,3}=none}
+\end{tntensors}
+
 Let $\mathcal H=\mathcal H_R\otimes\mathcal H_C\otimes\mathcal H_Q$.
 Regroup the two replicas by the permutation unitary $U_e$ defined on
 elementary tensors by
@@ -659,6 +665,11 @@ For an operator $H$ on $\mathcal H$ and a vector $\Omega\in\mathcal H$, set
     \end{align}
     For $h>0$, $2\tau_h(T)=2e^{-T^2/(2h)}$. At $h=0$, the probability
     integral gives $M_0=V$ and the displayed bounds use $2\tau_0(T)=2$.
+    In a circuit, with time to the right and the lines $C,Q,R$ of the first replica above
+    the lines $R,Q,C$ of the second one, the two $R$ lines pass over $W$ and the overlap is
+    \begin{tnmath}
+        \[ z = \langle\Phi,V\Psi\rangle = \circuit{ \Omega & & & \Omega^\dagger \\ & W & & \\ & & \times & \\ \Omega & & \times & \Omega^\dagger \\ & & & \\ & & & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:physical_buffer_controlled_overlap,
