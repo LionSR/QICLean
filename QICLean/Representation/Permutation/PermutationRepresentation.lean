@@ -275,6 +275,11 @@ theorem permOp_mul_symProj (φ : G →* Equiv.Perm X) (g : G) :
   simp_rw [← map_mul]
   exact Fintype.sum_equiv (Equiv.mulLeft g) _ _ (fun _ => rfl)
 
+/-- A matrix commuting with every permutation operator commutes with their average. -/
+theorem commute_symProj_of_forall {φ : G →* Equiv.Perm X} {M : Matrix X X ℂ}
+    (h : ∀ g, Commute (permOp φ g) M) : Commute (symProj φ) M :=
+  (Commute.sum_left _ _ _ fun g _ => h g).smul_left _
+
 theorem symProj_mulVec_mem (φ : G →* Equiv.Perm X) (v : X → ℂ) :
     symProj φ *ᵥ v ∈ invariantSubspace φ := fun g => by
   rw [mulVec_mulVec, permOp_mul_symProj]

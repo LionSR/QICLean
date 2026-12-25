@@ -7,7 +7,7 @@ module
 
 public import QICLean.Channel.Convexity.OperatorConvexJensen
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Analysis.Order.SuperoperatorResolvent
+import QICLean.Analysis.Order.LoewnerInverse
 import QICLean.Channel.Convexity.DividedDifferenceDerivative
 import QICLean.Channel.Convexity.OperatorMonotoneJensen
 import Aesop.Main
@@ -599,11 +599,11 @@ theorem PosDef.rpow_half_mul_rpow_neg_half_contraction {n : Type*} [Fintype n] [
         = B ^ (-(1 / 2 : ℝ)) * B ^ (1 : ℝ) * B ^ (-(1 / 2 : ℝ)) := by rw [hB.rpow_one]
       _ = B ^ (-(1 / 2 : ℝ) + 1 + -(1 / 2 : ℝ)) := by rw [hB.rpow_mul_rpow, hB.rpow_mul_rpow]
       _ = 1 := by norm_num [hB.rpow_zero]
-  rw [conjTranspose_mul, (hA.rpow_isHermitian _).eq, (hB.rpow_isHermitian _).eq,
+  rw [conjTranspose_mul, (isHermitian_rpow _ _).eq, (isHermitian_rpow _ _).eq,
     Matrix.mul_assoc, ← Matrix.mul_assoc (A ^ (1 / 2 : ℝ)), hA.rpow_half_mul_rpow_half,
     ← Matrix.mul_assoc, ← hB_inv, Matrix.le_iff]
   have hconj := (Matrix.le_iff.mp hAB).conjTranspose_mul_mul_same (B ^ (-(1 / 2 : ℝ)))
-  rwa [(hB.rpow_isHermitian _).eq, Matrix.mul_sub, Matrix.sub_mul] at hconj
+  rwa [(isHermitian_rpow _ _).eq, Matrix.mul_sub, Matrix.sub_mul] at hconj
 
 private theorem posDef_rpow_half_mul_cfc_inv_mul {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℂ} (hA : A.PosDef) (h : ℝ → ℝ) :
@@ -645,7 +645,7 @@ theorem IsOperatorMonotoneOn.dual {h : ℝ → ℝ}
       ← posDef_rpow_half_mul_cfc_inv_mul hB h]
     let K : Matrix (Fin m) (Fin m) ℂ := A ^ (1 / 2 : ℝ) * B ^ (-(1 / 2 : ℝ))
     have hKh : Kᴴ = B ^ (-(1 / 2 : ℝ)) * A ^ (1 / 2 : ℝ) := by
-      simp only [K, conjTranspose_mul, (hA.rpow_isHermitian _).eq, (hB.rpow_isHermitian _).eq]
+      simp only [K, conjTranspose_mul, (isHermitian_rpow _ _).eq]
     let T : Matrix (Fin m) (Fin m) ℂ →ₗ[ℂ] Matrix (Fin m) (Fin m) ℂ :=
       { toFun := fun X ↦ Kᴴ * X * K
         map_add' := fun X Y ↦ by rw [Matrix.mul_add, Matrix.add_mul]
@@ -669,7 +669,7 @@ theorem IsOperatorMonotoneOn.dual {h : ℝ → ℝ}
     have hj := hh.jensen_subunital (by rw [hh0]) hT_pos hT_sub hA.inv.posSemidef
     rw [hTAinv] at hj
     have hconj := (Matrix.le_iff.mp hj).conjTranspose_mul_mul_same (B ^ (1 / 2 : ℝ))
-    rw [(hB.rpow_isHermitian _).eq, Matrix.mul_sub, Matrix.sub_mul] at hconj
+    rw [(isHermitian_rpow _ _).eq, Matrix.mul_sub, Matrix.sub_mul] at hconj
     have hL : B ^ (1 / 2 : ℝ) * T (cfc h A⁻¹) * B ^ (1 / 2 : ℝ) =
         A ^ (1 / 2 : ℝ) * cfc h A⁻¹ * A ^ (1 / 2 : ℝ) := by
       change B ^ (1 / 2 : ℝ) * (Kᴴ * cfc h A⁻¹ * K) * B ^ (1 / 2 : ℝ) = _

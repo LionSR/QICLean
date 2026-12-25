@@ -204,7 +204,7 @@ theorem bandRelRatio_eq_eval (hD : D.IsAdmissible) {t : ℝ} (ht : 0 ≤ t) (k :
     posDef_symBandMetric (Move.isPartition_apply (hD.old_isPartition h g) (hD.move_isValid h c g))
       ht k
   have := Matrix.MeanTree.eval_star_conj hB (hA.rpow (-(1 / 2) : ℝ)).isUnit (D.choiceTree h)
-  simp only [hA.star_rpow] at this
+  simp only [star_eq_conjTranspose, (isHermitian_rpow _ _).eq] at this
   exact this.symm
 
 omit [Fintype H] [∀ h, Fintype (C h)] in

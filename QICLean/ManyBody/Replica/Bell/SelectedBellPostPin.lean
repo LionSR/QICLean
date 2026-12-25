@@ -268,16 +268,10 @@ theorem selectedBellPost_inverse_norm_le_physical
         (toEuclideanLin R (selectedBellPost β Ω X E k))‖ ^ 2 ≤
       ‖toEuclideanLin (M ^ (-s)) (toEuclideanLin Zᴴ v)‖ ^ 2 := by
   intro ι₀ z ΩX v W Q F ext A D M N R
-  obtain ⟨x, _⟩ : ∃ x, Ω x ≠ 0 := by
-    by_contra! h
-    have hzero : Ω = 0 := by
-      ext x
-      exact h x
-    simp only [hzero, norm_zero, zero_ne_one] at hΩ
+  obtain ⟨x⟩ := ManyBody.nonempty_config_of_norm_eq_one hΩ
   let : ∀ v, Nonempty (β v) := fun v ↦ ⟨x v⟩
-  have hE : E.Nonempty := Finset.ne_empty_iff_nonempty.symm.mpr fun he ↦ by
-    simp [he, Matrix.IsHermitian.spectralRestrictionMass] at hz
-  let : Nonempty E := ⟨⟨Classical.choose hE, Classical.choose_spec hE⟩⟩
+  have hE : E.Nonempty := Matrix.IsHermitian.nonempty_of_spectralRestrictionMass_pos hz
+  let : Nonempty E := hE.coe_sort
   let : Nonempty (Fin E.card) := ⟨⟨0, Finset.card_pos.mpr hE⟩⟩
   let b : ManyBody.RegionConfig β X × E → ℂ := selectedBellVector ΩX E
   let J := (addedSiteInsertion (ManyBody.compressedSiteSpace β X (Fin E.card))
@@ -294,7 +288,7 @@ theorem selectedBellPost_inverse_norm_le_physical
   have hn := (replicaMetric_bandProduct_bellPin
     β X E (Fin E.card) ht k G U Y hdisj hnest b T).1
   have hnorm := Matrix.norm_projected_le_of_isometric_intertwine
-    (hp.1.rpow_isHermitian (-s)) (hn.rpow_isHermitian (-s))
+    (isHermitian_rpow _ (-s)) (isHermitian_rpow _ (-s))
     (isStarProjection_bellInsertion_symProj β X E (Fin E.card) k b hb)
     hZ (hp.2 (-s)) v
   change ‖toEuclideanLin (N ^ (-s)) (toEuclideanLin P v)‖ ≤
@@ -425,8 +419,7 @@ theorem eventually_suppliedSchmidtBell_sharp_upper
   intro ΩX ψ hmass
   obtain ⟨C, hC, htree⟩ :=
     exists_selectedBellPost_sharp_tree_bounds (K := K) β Ω hΩ X E hz ha har ha1
-  have hE : E.Nonempty := Finset.ne_empty_iff_nonempty.symm.mpr fun he ↦ by
-    simp [he, Matrix.IsHermitian.spectralRestrictionMass] at hz
+  have hE : E.Nonempty := Matrix.IsHermitian.nonempty_of_spectralRestrictionMass_pos hz
   refine ⟨C + (E.card : ℝ) ^ 2 + 1, by positivity,
     (fun G ↦ Real.tendsto_bellOverlapRemainder E.card (C + (E.card : ℝ) ^ 2 + 1) G),
     (hmass.and (eventually_ge_atTop 1)).mono ?_⟩

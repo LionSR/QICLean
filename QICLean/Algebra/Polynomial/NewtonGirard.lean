@@ -149,17 +149,6 @@ private lemma jacobi_formula_charpolyRev (M : Matrix n n R) :
   intro k _
   exact mul_comm _ _
 
-private lemma map_C_pow (M : Matrix n n R) (l : ℕ) :
-    (M.map C) ^ l = (M ^ l).map (C : R → R[X]) := by
-  induction l with
-  | zero => simp [Matrix.map_one]
-  | succ l ih => simp [pow_succ, ih, Matrix.map_mul]
-
-omit [DecidableEq n] in
-private lemma trace_map_C (M : Matrix n n R) :
-    Matrix.trace (M.map (C : R → R[X])) = C (Matrix.trace M) := by
-  simp [Matrix.trace, map_apply, map_sum]
-
 private noncomputable def T_trace (M : Matrix n n R) (l : ℕ) : R[X] :=
   Matrix.trace ((M.map C) ^ l * (1 - (X : R[X]) • M.map C).adjugate)
 
@@ -182,7 +171,7 @@ private lemma T_trace_recursion (M : Matrix n n R) (l : ℕ) :
         simp
   have h_rhs : Matrix.trace (F.det • (M.map C) ^ l) =
       F.det * C (Matrix.trace (M ^ l)) := by
-    rw [Matrix.trace_smul, smul_eq_mul, map_C_pow, trace_map_C]
+    rw [Matrix.trace_smul, smul_eq_mul, ← Matrix.map_pow, ← AddMonoidHom.map_trace C]
   have hf : (M.map C) ^ l * Adj * F =
       (M.map C) ^ l * Adj - (X : R[X]) • ((M.map C) ^ l * Adj * M.map C) := by
     have hFF : F = (1 : Matrix n n R[X]) - (X : R[X]) • M.map C := rfl

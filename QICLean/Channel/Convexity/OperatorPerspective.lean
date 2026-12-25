@@ -115,10 +115,10 @@ private lemma operatorPerspective_kraus_setup {n : Type*} [Fintype n] [Decidable
   intro K X
   have hK0h : (K 0)ᴴ = (Real.sqrt a : ℝ) • (G ^ (-(1 / 2 : ℝ)) * G₁ ^ (1 / 2 : ℝ)) := by
     simp only [K, Matrix.cons_val_zero, conjTranspose_smul, star_trivial, conjTranspose_mul,
-      (hG₁.rpow_isHermitian _).eq, (hG.rpow_isHermitian _).eq]
+      (isHermitian_rpow _ _).eq]
   have hK1h : (K 1)ᴴ = (Real.sqrt b : ℝ) • (G ^ (-(1 / 2 : ℝ)) * G₂ ^ (1 / 2 : ℝ)) := by
     simp only [K, Matrix.cons_val_one, Matrix.cons_val_zero, conjTranspose_smul, star_trivial,
-      conjTranspose_mul, (hG₂.rpow_isHermitian _).eq, (hG.rpow_isHermitian _).eq]
+      conjTranspose_mul, (isHermitian_rpow _ _).eq]
   have hsq_a : Real.sqrt a * Real.sqrt a = a := Real.mul_self_sqrt ha
   have hsq_b : Real.sqrt b * Real.sqrt b = b := Real.mul_self_sqrt hb
   have hK0_mul (M : Matrix n n ℂ) :
@@ -154,7 +154,7 @@ private lemma operatorPerspective_kraus_setup {n : Type*} [Fintype n] [Decidable
         _ = 1 := by rw [hG.rpow_neg_mul_rpow, hG.rpow_mul_rpow_neg, Matrix.mul_one]
     rw [hlhs, ← hrhs, Matrix.le_iff]
     have h := (Matrix.le_iff.mp hG_le).conjTranspose_mul_mul_same (G ^ (-(1 / 2 : ℝ)))
-    rwa [(hG.rpow_isHermitian _).eq, Matrix.mul_sub, Matrix.sub_mul] at h
+    rwa [(isHermitian_rpow _ _).eq, Matrix.mul_sub, Matrix.sub_mul] at h
   · rw [Fin.sum_univ_two, hK0_mul, hK1_mul]
     have h0 : G₁ ^ (1 / 2 : ℝ) * X 0 * G₁ ^ (1 / 2 : ℝ) = H₁ := by
       calc G₁ ^ (1 / 2 : ℝ) * (G₁ ^ (-(1 / 2 : ℝ)) * H₁ * G₁ ^ (-(1 / 2 : ℝ))) *
@@ -228,22 +228,22 @@ theorem convexOn_operatorPerspective_of_antitoneOn_Ici
       G₂ ^ (-(1 / 2 : ℝ)) * H₂ * G₂ ^ (-(1 / 2 : ℝ))]
   have hXpsd : ∀ i : Fin 2, (X i).PosSemidef := fun i ↦ by
     fin_cases i
-    · simpa [X, (hG₁.rpow_isHermitian _).eq] using
+    · simpa [X, (isHermitian_rpow _ _).eq] using
         hH₁.conjTranspose_mul_mul_same (G₁ ^ (-(1 / 2 : ℝ)))
-    · simpa [X, (hG₂.rpow_isHermitian _).eq] using
+    · simpa [X, (isHermitian_rpow _ _).eq] using
         hH₂.conjTranspose_mul_mul_same (G₂ ^ (-(1 / 2 : ℝ)))
   have hL_psd : (G ^ (-(1 / 2 : ℝ)) * H * G ^ (-(1 / 2 : ℝ))).PosSemidef := by
-    simpa [(hG.rpow_isHermitian _).eq] using hH.conjTranspose_mul_mul_same (G ^ (-(1 / 2 : ℝ)))
+    simpa [(isHermitian_rpow _ _).eq] using hH.conjTranspose_mul_mul_same (G ^ (-(1 / 2 : ℝ)))
   have hAvg_psd :
       (G ^ (-(1 / 2 : ℝ)) * (a • H₁ + b • H₂) * G ^ (-(1 / 2 : ℝ))).PosSemidef := by
-    simpa [(hG.rpow_isHermitian _).eq] using
+    simpa [(isHermitian_rpow _ _).eq] using
       ((hH₁.smul ha).add (hH₂.smul hb)).conjTranspose_mul_mul_same (G ^ (-(1 / 2 : ℝ)))
   have hStep1_arg :
       G ^ (-(1 / 2 : ℝ)) * (a • H₁ + b • H₂) * G ^ (-(1 / 2 : ℝ)) ≤
         G ^ (-(1 / 2 : ℝ)) * H * G ^ (-(1 / 2 : ℝ)) := by
     rw [Matrix.le_iff]
     have hconj := (Matrix.le_iff.mp hH_le).conjTranspose_mul_mul_same (G ^ (-(1 / 2 : ℝ)))
-    rwa [(hG.rpow_isHermitian _).eq, Matrix.mul_sub, Matrix.sub_mul] at hconj
+    rwa [(isHermitian_rpow _ _).eq, Matrix.mul_sub, Matrix.sub_mul] at hconj
   have hStep1 :
       cfc f (G ^ (-(1 / 2 : ℝ)) * H * G ^ (-(1 / 2 : ℝ))) ≤
         cfc f (G ^ (-(1 / 2 : ℝ)) * (a • H₁ + b • H₂) * G ^ (-(1 / 2 : ℝ))) :=
@@ -265,7 +265,7 @@ theorem convexOn_operatorPerspective_of_antitoneOn_Ici
         G ^ (1 / 2 : ℝ) * (∑ i : Fin 2, conjMap (K i) (cfc f (X i))) * G ^ (1 / 2 : ℝ) := by
     rw [Matrix.le_iff]
     have hconj := (Matrix.le_iff.mp hMid).conjTranspose_mul_mul_same (G ^ (1 / 2 : ℝ))
-    rwa [(hG.rpow_isHermitian _).eq, Matrix.mul_sub, Matrix.sub_mul] at hconj
+    rwa [(isHermitian_rpow _ _).eq, Matrix.mul_sub, Matrix.sub_mul] at hconj
   rw [hKconj (fun i ↦ cfc f (X i))] at hFinal
   exact hFinal
 
@@ -314,7 +314,7 @@ theorem convexOn_operatorPerspective_of_monotoneOn_Iic
     have hR : (g p.2).PosDef := hg_pos p.2 hp.2
     have hZ : ((g p.2) ^ (-(1 / 2 : ℝ)) * h' p.1 * (g p.2) ^ (-(1 / 2 : ℝ))).IsHermitian := by
       have hpsd := (hh_neg p.1 hp.1).conjTranspose_mul_mul_same ((g p.2) ^ (-(1 / 2 : ℝ)))
-      simpa only [(hR.rpow_isHermitian _).eq] using hpsd.isHermitian
+      simpa only [(isHermitian_rpow _ _).eq] using hpsd.isHermitian
     have hneg : -((g p.2) ^ (-(1 / 2 : ℝ)) * h' p.1 * (g p.2) ^ (-(1 / 2 : ℝ))) =
         (g p.2) ^ (-(1 / 2 : ℝ)) * h p.1 * (g p.2) ^ (-(1 / 2 : ℝ)) := by
       simp [h']
@@ -367,10 +367,10 @@ theorem convexOn_operatorPerspective_of_convexOn
   have hXh : ∀ i : Fin 2, (X i).IsHermitian := fun i ↦ by
     fin_cases i
     · change (G₁ ^ (-(1 / 2 : ℝ)) * H₁ * G₁ ^ (-(1 / 2 : ℝ))).IsHermitian
-      rw [IsHermitian, conjTranspose_mul, conjTranspose_mul, (hG₁.rpow_isHermitian _).eq,
+      rw [IsHermitian, conjTranspose_mul, conjTranspose_mul, (isHermitian_rpow _ _).eq,
         (hh_herm p₁.1 hp₁.1).eq, Matrix.mul_assoc]
     · change (G₂ ^ (-(1 / 2 : ℝ)) * H₂ * G₂ ^ (-(1 / 2 : ℝ))).IsHermitian
-      rw [IsHermitian, conjTranspose_mul, conjTranspose_mul, (hG₂.rpow_isHermitian _).eq,
+      rw [IsHermitian, conjTranspose_mul, conjTranspose_mul, (isHermitian_rpow _ _).eq,
         (hh_herm p₂.1 hp₂.1).eq, Matrix.mul_assoc]
   have hXsp : ∀ i : Fin 2, spectrum ℝ (X i) ⊆ I := fun i ↦ by
     fin_cases i
@@ -388,7 +388,7 @@ theorem convexOn_operatorPerspective_of_convexOn
         G ^ (1 / 2 : ℝ) * (∑ i : Fin 2, conjMap (K i) (cfc f (X i))) * G ^ (1 / 2 : ℝ) := by
     rw [Matrix.le_iff]
     have hconj := (Matrix.le_iff.mp hMid).conjTranspose_mul_mul_same (G ^ (1 / 2 : ℝ))
-    rwa [(hG.rpow_isHermitian _).eq, Matrix.mul_sub, Matrix.sub_mul] at hconj
+    rwa [(isHermitian_rpow _ _).eq, Matrix.mul_sub, Matrix.sub_mul] at hconj
   rw [hKconj (fun i ↦ cfc f (X i))] at hFinal
   change G ^ (1 / 2 : ℝ) *
       cfc f (G ^ (-(1 / 2 : ℝ)) * h (a • p₁.1 + b • p₂.1) * G ^ (-(1 / 2 : ℝ))) *
@@ -411,7 +411,7 @@ theorem convexOn_operatorPerspective_of_convexOn_Ici
     (fun L hL ↦ (hh_psd L hL).isHermitian)
     (fun L hL R hR x hx ↦ by
       have hpsd : ((g R) ^ (-(1 / 2 : ℝ)) * h L * (g R) ^ (-(1 / 2 : ℝ))).PosSemidef := by
-        simpa [((hg_pos R hR).rpow_isHermitian _).eq] using
+        simpa [(isHermitian_rpow _ _).eq] using
           (hh_psd L hL).conjTranspose_mul_mul_same ((g R) ^ (-(1 / 2 : ℝ)))
       exact spectrum_nonneg_of_nonneg hpsd.nonneg hx)
     hf (Set.mem_Ici.mpr le_rfl) hf0
@@ -562,7 +562,7 @@ theorem concaveOn_rpow_conj_rpow_rpow {n : Type*} [Fintype n] [DecidableEq n]
       rw [hR.rpow_rpow]; ring_nf
     have hmid : (p.2 ^ (-(β / 2)) * p.1 ^ γ * p.2 ^ (-(β / 2))).PosSemidef := by
       have hLγ : (p.1 ^ γ).PosSemidef := nonneg_iff_posSemidef.mp (CFC.rpow_nonneg)
-      simpa [(hR.rpow_isHermitian _).eq] using
+      simpa [(isHermitian_rpow _ _).eq] using
         hLγ.conjTranspose_mul_mul_same (p.2 ^ (-(β / 2)))
     simp only [operatorPerspective, h1, h2, cfc_neg, Matrix.mul_neg, Matrix.neg_mul, neg_neg,
       ← CFC.rpow_eq_cfc_real hmid.nonneg]
@@ -826,9 +826,9 @@ theorem concaveOn_piKronecker_rpow {N : ℕ} {I : Fin N → Type*}
     let H₁ := piKronecker (fun j : Fin N ↦ (A₁ j.succ) ^ (y j))
     let H₂ := piKronecker (fun j : Fin N ↦ (A₂ j.succ) ^ (y j))
     let H := piKronecker (fun j : Fin N ↦ ((a • A₁ + (1 - a) • A₂) j.succ) ^ (y j))
-    have hH₁ : H₁.PosSemidef := piKronecker_posSemidef _ fun j ↦
+    have hH₁ : H₁.PosSemidef := PosSemidef.piKronecker fun j ↦
       nonneg_iff_posSemidef.mp (CFC.rpow_nonneg (a := A₁ j.succ) (y := y j))
-    have hH₂ : H₂.PosSemidef := piKronecker_posSemidef _ fun j ↦
+    have hH₂ : H₂.PosSemidef := PosSemidef.piKronecker fun j ↦
       nonneg_iff_posSemidef.mp (CFC.rpow_nonneg (a := A₂ j.succ) (y := y j))
     have hH_comb : a • H₁ + (1 - a) • H₂ ≤ H :=
       hIH.2 (x := Fin.tail A₁) (fun j ↦ hA₁ j.succ) (y := Fin.tail A₂)

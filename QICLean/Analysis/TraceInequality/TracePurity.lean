@@ -13,6 +13,7 @@ import QICLean.Analysis.Projection.PosSemidefSupport
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Matrix.PosDef
+import QICLean.Algebra.Hermitian.EigenvalueTracePower
 
 /-!
 # Trace-square and purity equality criteria

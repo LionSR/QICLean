@@ -119,10 +119,6 @@ def IsTrivialHolonomy (φ : Fin r → X × (Fin r → ZMod 2) → ℂ) (x : X) :
   ∀ (j k : Fin r) (γ : Fin r → ZMod 2),
     φ j (x, γ) * φ k (x, γ + Pi.single j 1) = φ k (x, γ) * φ j (x, γ + Pi.single k 1)
 
-/-- Adding a vector of $\mathbb F_2^r$ to itself gives zero. -/
-theorem add_self_eq_zero_pi_zmod_two (γ : Fin r → ZMod 2) : γ + γ = 0 :=
-  funext fun _ ↦ CharTwo.add_self_eq_zero _
-
 variable [Fintype X] [DecidableEq X]
 
 /-- A vector fixed by every monomial operator along a fiber vanishes on the whole
@@ -140,7 +136,7 @@ theorem eq_zero_of_mem_commonFixedSubmodule_monomial_fiberFlip
     refine hypercube_induction (P := fun δ ↦ v (x, γ₀ + δ) = 0) (by simpa using h0) ?_ δ
     intro j δ hδ
     rw [← add_assoc, hv j x (γ₀ + δ), hδ, mul_zero]
-  simpa [← add_assoc, add_self_eq_zero_pi_zmod_two] using key (γ₀ + γ)
+  simpa [← add_assoc, ZModModule.add_self] using key (γ₀ + γ)
 
 /-- **Monomial fixed-space criterion.** For a family of involutive monomial
 operators whose permutation parts are the coordinate flips of the hypercube

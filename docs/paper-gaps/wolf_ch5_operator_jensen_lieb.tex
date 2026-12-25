@@ -42,7 +42,7 @@ axioms.\footnote{Formal declarations:
 \leanid{posMap_rpow_concave_jensen},
 \leanid{posMap_rpow_convex_jensen},
 \leanid{posMap_log_concave_jensen}, and
-\leanid{lieb_concavity_posDef} in
+\leanid{lieb_concavity_subboundary} in
 \doclink{QICLean/Channel/Convexity/LiebConcavity}.}
 
 \section{Positive-map Jensen inequalities}
@@ -175,11 +175,10 @@ parameterization of items~1--2 were removed as unused.
 
 Both real-power Jensen inequalities are proved under the source hypotheses.
 The logarithmic inequality is proved under the necessary unital correction.
-The concave power proof uses finite-POVM compression, the pointwise resolvent
-inequality, and ordered Bochner integration. The logarithmic proof takes the
-right limit of the concave power theorem. The convex proof uses the
-corresponding convex integrand. The required integral representations are
-present.
+The two power inequalities are the general subunital Jensen theorems applied to
+$x^p$, which is operator monotone for $0\le p\le1$ and operator convex for
+$1\le p\le2$. The logarithmic proof takes the right limit of the concave power
+theorem.
 
 This verdict concerns only these special functions. It does not resolve the
 separate scope question for arbitrary operator-convex and operator-monotone
@@ -190,15 +189,15 @@ functions.
 
 \subsection{The assertion}
 
-Let $s\in[0,1]$, let $K$ be any complex matrix, and let $A,B>0$. Define
+Let $s\in[0,1]$, let $K$ be any complex matrix, and let $A,B\ge0$. Define
 \begin{align}
     F_s(A,B)
         &=\tr\!\left(K^\dagger A^sKB^{1-s}\right).
     \label{eq:wolf_ch5_operator_jensen_lieb_boundary_functional}
 \end{align}
-The formal theorem \leanid{lieb_concavity_posDef}, whose input hypotheses use
-\leanid{Matrix.PosDef}, states that $F_s$ is jointly concave on
-positive-definite pairs. This is the boundary-exponent case of the Ando--Lieb
+The formal theorem \leanid{lieb_concavity_psd}, whose input hypotheses use
+\leanid{Matrix.PosSemidef}, states that $F_s$ is jointly concave on
+positive-semidefinite pairs. This is the boundary-exponent case of the Ando--Lieb
 functional in Wolf's Theorem~5.15
 \cite[Theorem~5.15]{Wolf2012Quantum}.
 
@@ -214,8 +213,7 @@ The declaration \leanid{lieb_concavity_subboundary}, whose input hypotheses use
 \end{align}
 stated in Wolf's Theorem~5.15
 \cite[Theorem~5.15]{Wolf2012Quantum}, on positive-semidefinite inputs.
-The boundary theorem \leanid{lieb_concavity_psd} and the positive-definite
-theorem are its special cases.
+The boundary theorem \leanid{lieb_concavity_psd} is its special case $x+y=1$.
 
 The proof is the trace form of Wolf's Corollary~5.5(1)
 \cite[Corollary~5.5]{Wolf2012Quantum}: the map
@@ -289,12 +287,8 @@ the corresponding resolvent argument. Pairing with $K$ in the
 Hilbert--Schmidt inner product, integrating, and using linearity then proves
 joint concavity.
 
-Mathlib~4.31 contains neither this superoperator integral representation nor
-the required matrix-mean and resolvent-monotonicity interface for the commuting
-pair $(L_A,R_B)$. These ingredients were developed within the formalization.
-The proof proceeds through the scalar boundary integral, the operator integral
-representation on the Kronecker model, concavity of the resolvent integrand,
-and the resulting operator concavity.
+The formal proof does not use this representation; it uses the joint operator
+concavity of the Kronecker product described above.
 
 \subsection{Lieb verdict}
 
@@ -306,12 +300,7 @@ identity that would require $A$ and $B$ to commute.
 The declaration \leanid{lieb_concavity_subboundary} proves the full region in
 Eq.~\ref{eq:wolf_ch5_operator_jensen_lieb_full_exponent_region} on
 positive-semidefinite inputs. The boundary theorem
-\leanid{lieb_concavity_psd}, the positive-definite theorem
-\leanid{lieb_concavity_posDef}, the $K=\Id$ case and separate concavity in each
-argument are its corollaries. The commuting-superoperator integral
-representation above is formalized separately as
-\leanid{superop_lieb_concave}. The former positive-semidefinite and
-sub-boundary restrictions have both been eliminated.
+\leanid{lieb_concavity_psd} is its corollary.
 
 \section{Conclusion}
 

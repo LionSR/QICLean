@@ -189,7 +189,7 @@ theorem skewConst_nonneg : 0 ≤ Entropy.ConditionalSkew.skewConst := by
 /-- The coherent projection onto `𝒮_k` commutes with the copy mean. -/
 theorem commute_symProj_copyMean (k : ℕ) (h : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ) :
     Commute (symProj (copyPerm (∀ v, Fin (n v)) k)) (copyMean n k h) :=
-  commute_symProj_of_forall_commute_permOp fun s => commute_copyPerm_copyMean k h s
+  commute_symProj_of_forall fun s => commute_copyPerm_copyMean k h s
 
 /-- A matrix fixed by `Π` on the left is fixed by every copy permutation. -/
 theorem permOp_mul_of_symProj_mul {k : ℕ}

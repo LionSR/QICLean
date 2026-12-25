@@ -12,6 +12,7 @@ public import QICLean.Algebra.Cohomology.ScalarThreeCocycleInversion
 public import Mathlib.Analysis.Complex.Norm
 import Mathlib.Algebra.Order.Algebra
 import Mathlib.Analysis.Complex.Basic
+import QICLean.Algebra.MonoidAux
 
 /-!
 # Scalar three-cocycles for Z₂
@@ -61,10 +62,6 @@ namespace ScalarCohomology
 
 local notation "s₂" => (Multiplicative.ofAdd 1 : Multiplicative (ZMod 2))
 
-private lemma z2_cases (g : Multiplicative (ZMod 2)) : g = 1 ∨ g = s₂ := by
-  revert g
-  decide
-
 private lemma z2_generator_inv : s₂⁻¹ = s₂ := by
   decide
 
@@ -108,9 +105,9 @@ theorem isMulCoboundary₃_iff_sigma_generator_eq_one
     simp only [sigma, z2_generator_inv] at hsigma
     have hω : ω = 1 := by
       funext ⟨g, h, k⟩
-      rcases z2_cases g with rfl | rfl <;>
-        rcases z2_cases h with rfl | rfl <;>
-          rcases z2_cases k with rfl | rfl
+      rcases Multiplicative.zmod2_cases g with rfl | rfl <;>
+        rcases Multiplicative.zmod2_cases h with rfl | rfl <;>
+          rcases Multiplicative.zmod2_cases k with rfl | rfl
       all_goals simp only [Pi.one_apply, hωn.1, hωn.2.1, hωn.2.2, hsigma]
     rw [hω]
     simpa only [div_self'] using
@@ -178,10 +175,10 @@ theorem cyclicTwoCocycle_isMulCocycle₃ (p : Fin 2) :
   have hs : s₂ * s₂ = 1 := by decide
   have hn : (1 : Multiplicative (ZMod 2)) ≠ s₂ := by decide
   intro a b c d
-  rcases z2_cases a with rfl | rfl <;>
-    rcases z2_cases b with rfl | rfl <;>
-      rcases z2_cases c with rfl | rfl <;>
-        rcases z2_cases d with rfl | rfl <;>
+  rcases Multiplicative.zmod2_cases a with rfl | rfl <;>
+    rcases Multiplicative.zmod2_cases b with rfl | rfl <;>
+      rcases Multiplicative.zmod2_cases c with rfl | rfl <;>
+        rcases Multiplicative.zmod2_cases d with rfl | rfl <;>
           fin_cases p <;> simp [cyclicTwoCocycle, hs, hn]
 
 /-- All values of the representatives are phases. -/

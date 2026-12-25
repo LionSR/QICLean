@@ -220,14 +220,14 @@ theorem IsHermitian.exists_chebyshev_ground_filter
   have hPΓ : toEuclideanLin P Γ = Γ := by
     simp [P, toEuclideanLin_vecMulVec_star_self_apply, inner_self_eq_norm_sq_to_K, hΓ]
   have hKΓ : toEuclideanLin K Γ = Γ := by
-    simpa only [toEuclideanLin_mul, LinearMap.comp_apply, hPΓ] using
+    simpa only [toLpLin_mul_same, LinearMap.comp_apply, hPΓ] using
       congrArg (fun T : Matrix ι ι ℂ ↦ toEuclideanLin T Γ) hKPg
   refine ⟨p, hdegree, hp0, hKΓ, herr, ?_⟩
   intro ψ hψ horth
   have hPψ : toEuclideanLin P ψ = 0 := by
     simp [P, toEuclideanLin_vecMulVec_star_self_apply, horth]
   have hPKψ : ⟪Γ, toEuclideanLin K ψ⟫_ℂ • Γ = 0 := by
-    simpa only [toEuclideanLin_mul, LinearMap.comp_apply, P,
+    simpa only [toLpLin_mul_same, LinearMap.comp_apply, P,
       toEuclideanLin_vecMulVec_star_self_apply, hPψ] using
         congrArg (fun T : Matrix ι ι ℂ ↦ toEuclideanLin T ψ) hPgK
   have hΓne : Γ ≠ 0 := by

@@ -19,6 +19,8 @@ import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Channel.Dilation.Stinespring
 import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Analysis.Support.MarginalSupport
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Reverse data processing for the Petz overlap and Wolf Equation (8.55)
@@ -91,7 +93,7 @@ namespace Matrix
 
 variable {m n : Type} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 
-/-! ### Ancilla invariance and partial-trace helpers -/
+/-! ### Ancilla invariance -/
 
 /-- Tensoring with a positive definite density matrix preserves `petzOverlap α`
 for every real exponent `α`. -/
@@ -103,69 +105,6 @@ theorem petzOverlap_tensor_posDef (α : ℝ) {ρ σ : Matrix m m ℂ}
   rw [hρ.rpow_kronecker hτ.posSemidef, hσ.rpow_kronecker hτ.posSemidef,
     ← mul_kronecker_mul, hτ.rpow_mul_rpow, add_sub_cancel, hτ.rpow_one,
     trace_kronecker, htr, mul_one]
-
-private def liftRightVec {S C : Type} [DecidableEq C] (w : S → ℂ) (c : C) : S × C → ℂ :=
-  fun p ↦ if p.2 = c then w p.1 else 0
-
-private lemma mulVec_liftRightVec_apply {S C : Type} [Fintype S] [Fintype C] [DecidableEq C]
-    (A : Matrix (S × C) (S × C) ℂ) (w : S → ℂ) (s : S) (c : C) :
-    (A *ᵥ liftRightVec w c) (s, c) = ∑ s' : S, A (s, c) (s', c) * w s' := by
-  simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, liftRightVec]
-  rw [Finset.sum_comm]
-  rw [Finset.sum_eq_single c]
-  · simp
-  · intro b _ hbc
-    simp [hbc]
-  · intro hc
-    exact absurd (Finset.mem_univ c) hc
-
-private lemma dotProduct_mulVec_partialTraceRight {S C : Type} [Fintype S] [Fintype C]
-    [DecidableEq C] (A : Matrix (S × C) (S × C) ℂ) (w : S → ℂ) :
-    star w ⬝ᵥ (partialTraceRight A *ᵥ w) =
-      ∑ c : C, star (liftRightVec w c) ⬝ᵥ (A *ᵥ liftRightVec w c) := by
-  have hterm : ∀ c : C,
-      star (liftRightVec w c) ⬝ᵥ (A *ᵥ liftRightVec w c) =
-        ∑ s : S, star (w s) * ∑ s' : S, A (s, c) (s', c) * w s' := by
-    intro c
-    simp only [dotProduct, Pi.star_apply, Fintype.sum_prod_type, liftRightVec]
-    refine Finset.sum_congr rfl fun s _ ↦ ?_
-    rw [Finset.sum_eq_single c]
-    · simp only [↓reduceIte]
-      rw [mulVec_liftRightVec_apply]
-    · intro b _ hbc
-      simp [hbc]
-    · intro hc
-      exact absurd (Finset.mem_univ c) hc
-  simp_rw [hterm]
-  rw [Finset.sum_comm]
-  simp only [dotProduct, Matrix.mulVec, partialTraceRight_apply, Pi.star_apply,
-    Finset.sum_mul, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun s _ ↦ ?_
-  rw [Finset.sum_comm]
-
-private lemma partialTraceRight_ker_le {S C : Type} [Fintype S] [Fintype C]
-    {ρ σ : Matrix (S × C) (S × C) ℂ} (hρ : ρ.PosSemidef)
-    (hsupp : ∀ v : S × C → ℂ, ρ *ᵥ v = 0 → σ *ᵥ v = 0)
-    {w : S → ℂ} (hw : partialTraceRight ρ *ᵥ w = 0) :
-    partialTraceRight σ *ᵥ w = 0 := by
-  classical
-  have hlift : ∀ c : C, ρ *ᵥ liftRightVec w c = 0 := by
-    have hq : star w ⬝ᵥ (partialTraceRight ρ *ᵥ w) = 0 := by rw [hw, dotProduct_zero]
-    rw [dotProduct_mulVec_partialTraceRight] at hq
-    intro c
-    refine (hρ.dotProduct_mulVec_zero_iff (x := liftRightVec w c)).mp ?_
-    exact (Finset.sum_eq_zero_iff_of_nonneg fun b _ ↦
-      hρ.dotProduct_mulVec_nonneg _).mp hq c (Finset.mem_univ c)
-  have hσlift : ∀ c : C, σ *ᵥ liftRightVec w c = 0 := fun c ↦ hsupp _ (hlift c)
-  funext s
-  have hval : (partialTraceRight σ *ᵥ w) s = ∑ c : C, (σ *ᵥ liftRightVec w c) (s, c) := by
-    simp only [Matrix.mulVec, dotProduct, partialTraceRight_apply, Finset.sum_mul]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun c _ ↦ (mulVec_liftRightVec_apply σ w s c).symm
-  rw [hval, Pi.zero_apply]
-  refine Finset.sum_eq_zero fun c _ ↦ ?_
-  rw [hσlift c]
-  rfl
 
 /-! ### Reverse partial-trace monotonicity via Ando–Lieb convexity -/
 
@@ -401,7 +340,7 @@ theorem petzOverlap_partialTraceRight_le_of_ker_le [Nonempty n]
   have hrhs := tendsto_petzOverlap_add_smul_one hα hρ hσ hsupp
   have hmarg_supp :
       ∀ w : m → ℂ, partialTraceRight ρ *ᵥ w = 0 → partialTraceRight σ *ᵥ w = 0 :=
-    fun _ hw ↦ partialTraceRight_ker_le hρ hsupp hw
+    fun _ hw ↦ partialTraceRight_support hρ hsupp hw
   have hlhs_raw := tendsto_petzOverlap_add_smul_one hα
     (partialTraceRightLM_isChannel.map_posSemidef hρ)
     (partialTraceRightLM_isChannel.map_posSemidef hσ) hmarg_supp
@@ -596,7 +535,7 @@ theorem re_trace_posPart_le_rpow_mul_rpow_neg {A B : Matrix m m ℂ}
         single i i 1 * (Uᴴ * X * U) * single i i 1 by simp only [Matrix.mul_assoc]]
     simp
   have hTchannel : IsChannel T := by
-    refine ⟨isCPMap_of_krausMapLM _, fun X ↦ ?_⟩
+    refine ⟨Kraus.isCPMap_mapLM _, fun X ↦ ?_⟩
     rw [hT, trace_diagonal]
     change (Uᴴ * X * U).trace = _
     rw [trace_mul_cycle, hU, Matrix.one_mul]

@@ -8,6 +8,7 @@ module
 public import QICLean.Analysis.Exponential.HermitianUnitaryPath
 public import QICLean.ManyBody.Sites.Support
 public import QICLean.ManyBody.Sites.LocalNet
+public import QICLean.ManyBody.Sites.GraphBall
 import QICLean.Analysis.Exponential.CommutingTransport
 
 /-!
@@ -313,6 +314,116 @@ theorem isLocalCharge_onSiteCharge {region : Finset V → StarSubalgebra ℂ (Ma
     · exact key v w
     · exact Commute.zero_right _
     · exact Commute.zero_left _
+
+/-! ### Charges of finite range -/
+
+omit [Fintype n] [DecidableEq n] in
+/-- The terms of a charge have range `R` in a graph `G`: every nonzero term `q Z` sits on a set of
+diameter at most `R` in the graph distance. Bachmann, Bols, De Roeck and Fraas, arXiv:2001.06458,
+Section `sec:charge` (lines 260–286): `diam(Z) ≤ R_Q` for every `q_Z`. -/
+def HasChargeRange (G : SimpleGraph V) (q : Finset V → Matrix n n ℂ) (R : ℕ) : Prop :=
+  ∀ Z, q Z ≠ 0 → ∀ x ∈ Z, ∀ y ∈ Z, G.edist x y ≤ R
+
+omit [Fintype n] [DecidableEq n] in
+/-- A term of range `R` that meets a region lies in the `R`-neighbourhood of the region. -/
+theorem HasChargeRange.subset_graphNeighborhood [Fintype V] {G : SimpleGraph V}
+    {q : Finset V → Matrix n n ℂ} {R : ℕ} (h : HasChargeRange G q R) {Z S : Finset V}
+    (hZ : q Z ≠ 0) (hZS : ¬Disjoint Z S) :
+    Z ⊆ graphNeighborhood G S R := by
+  obtain ⟨x, hxZ, hxS⟩ := Finset.not_disjoint_iff.mp hZS
+  exact fun y hy ↦ mem_graphNeighborhood.mpr ⟨x, hxS, h Z hZ x hxZ y hy⟩
+
+omit [Fintype n] [DecidableEq n] [DecidableEq V] in
+/-- A term of range `R` lies in the ball of radius `R` about each of its sites. -/
+theorem HasChargeRange.subset_graphBall [Fintype V] {G : SimpleGraph V}
+    {q : Finset V → Matrix n n ℂ} {R : ℕ} (h : HasChargeRange G q R) {Z : Finset V}
+    (hZ : q Z ≠ 0) {x : V} (hx : x ∈ Z) : Z ⊆ graphBall G x R :=
+  fun y hy ↦ mem_graphBall.mpr (h Z hZ x hx y hy)
+
+omit [Fintype n] [DecidableEq n] [DecidableEq V] in
+/-- If the balls of radius `R` have at most `K` sites, so do the supports of the nonzero terms of
+a charge of range `R`. -/
+theorem HasChargeRange.card_le [Fintype V] {G : SimpleGraph V} {q : Finset V → Matrix n n ℂ}
+    {R K : ℕ} (h : HasChargeRange G q R) (hK : ∀ x, (graphBall G x R).card ≤ K) {Z : Finset V}
+    (hZ : q Z ≠ 0) : Z.card ≤ K := by
+  rcases Z.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
+  · exact Nat.zero_le K
+  · exact (Finset.card_le_card (h.subset_graphBall hZ hx)).trans (hK x)
+
+omit [DecidableEq n] [DecidableEq V] in
+/-- If the balls of radius `R` have at most `K` sites, a charge of range `R` has at most
+`1 + |V| 2^K` nonzero terms. -/
+theorem HasChargeRange.card_filter_ne_zero_le [Fintype V] {G : SimpleGraph V}
+    {q : Finset V → Matrix n n ℂ} {R K : ℕ} (h : HasChargeRange G q R)
+    (hK : ∀ x, (graphBall G x R).card ≤ K) (Γ : Finset V) :
+    (Γ.powerset.filter fun Z ↦ q Z ≠ 0).card ≤ 1 + Fintype.card V * 2 ^ K := by
+  classical
+  calc _ ≤ (insert ∅ (Finset.univ.biUnion fun x ↦ (graphBall G x R).powerset)).card := by
+        refine Finset.card_le_card fun Z hZ ↦ ?_
+        rcases Z.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
+        · exact Finset.mem_insert_self _ _
+        · exact Finset.mem_insert_of_mem (Finset.mem_biUnion.mpr ⟨x, Finset.mem_univ x,
+            Finset.mem_powerset.mpr (h.subset_graphBall (Finset.mem_filter.mp hZ).2 hx)⟩)
+    _ ≤ 1 + ∑ x, (graphBall G x R).powerset.card := by
+        rw [add_comm]
+        exact (Finset.card_insert_le _ _).trans (by gcongr; exact Finset.card_biUnion_le)
+    _ ≤ 1 + Fintype.card V * 2 ^ K := by
+        gcongr
+        rw [← smul_eq_mul, ← Finset.card_univ]
+        exact Finset.sum_le_card_nsmul _ _ _ fun x _ ↦ by
+          rw [Finset.card_powerset]
+          exact Nat.pow_le_pow_right two_pos (hK x)
+
+/-- The on-site charges, as local charges, have norms at most `|m|` when `‖q_v‖ ≤ m`. -/
+theorem norm_onSiteCharge_le {q : V → Matrix n n ℂ} {m : ℝ} (hm : ∀ v, ‖q v‖ ≤ m)
+    (Z : Finset V) : ‖onSiteCharge q Z‖ ≤ |m| := by
+  rcases onSiteCharge_cases q Z with ⟨v, -, h⟩ | h <;> rw [h]
+  · exact (hm v).trans (le_abs_self m)
+  · rw [norm_zero]
+    exact abs_nonneg m
+
+omit [DecidableEq V] in
+/-- If the balls of radius `R` have at most `K` sites, the charge of a region is at most
+`m (1 + |V| 2^K)` for a charge of range `R` with `‖q_Z‖ ≤ m`. -/
+theorem HasChargeRange.norm_totalCharge_le [Fintype V] {G : SimpleGraph V}
+    {q : Finset V → Matrix n n ℂ} {R K : ℕ} (h : HasChargeRange G q R)
+    (hK : ∀ x, (graphBall G x R).card ≤ K) {m : ℝ} (hm : ∀ Z, ‖q Z‖ ≤ m) (Γ : Finset V) :
+    ‖totalCharge q Γ‖ ≤ m * (1 + Fintype.card V * 2 ^ K) := by
+  have hm0 : 0 ≤ m := (norm_nonneg _).trans (hm ∅)
+  rw [totalCharge, ← Finset.sum_filter_of_ne (p := fun Z ↦ q Z ≠ 0) fun _ _ h ↦ h]
+  refine (norm_sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ m fun Z _ ↦ hm Z).trans ?_)
+  rw [nsmul_eq_mul, mul_comm]
+  gcongr
+  exact_mod_cast h.card_filter_ne_zero_le hK Γ
+
+omit [Fintype n] [DecidableEq n] in
+/-- On-site charges have range `0`. -/
+theorem hasChargeRange_onSiteCharge (G : SimpleGraph V) (q : V → Matrix n n ℂ) :
+    HasChargeRange G (onSiteCharge q) 0 := by
+  intro Z hZ x hx y hy
+  obtain ⟨v, rfl, -⟩ := (onSiteCharge_cases q Z).resolve_right hZ
+  rw [Finset.mem_singleton.mp hx, Finset.mem_singleton.mp hy, SimpleGraph.edist_self]
+  exact le_rfl
+
+/-- **The splitting for charges of range `R`.** `exists_split` with the enlarged regions
+`S_j' = N_R(S_j)`, the `R`-neighbourhoods of the strips, which are assumed disjoint.
+arXiv:2001.06458, Section `sec: proof index`, eq. `commutations pm` (lines 600–616). -/
+theorem IsLocalCharge.exists_split_of_hasChargeRange [Fintype V]
+    {region : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)} {q : Finset V → Matrix n n ℂ}
+    (hR : IsLocalNet region) (hq : IsLocalCharge region q)
+    {G : SimpleGraph V} {R : ℕ} (hqR : HasChargeRange G q R) {Γ S₁ S₂ : Finset V}
+    (hS : Disjoint (graphNeighborhood G S₁ R) (graphNeighborhood G S₂ R)) :
+    ∃ (𝓐 𝓑 : StarSubalgebra ℂ (Matrix n n ℂ)) (Q₁ Qm Q₂ : Matrix n n ℂ),
+      region S₁ ≤ 𝓐 ∧ 𝓐 ≤ region (graphNeighborhood G S₁ R) ∧ region S₂ ≤ 𝓑 ∧
+      𝓑 ≤ region (graphNeighborhood G S₂ R) ∧
+      (∀ A ∈ 𝓐, ∀ B ∈ 𝓑, Commute A B) ∧ totalCharge q Γ = Q₁ + Qm + Q₂ ∧ Q₁ ∈ 𝓐 ∧ Q₂ ∈ 𝓑 ∧
+      (∀ A ∈ 𝓐, Commute A Qm) ∧ (∀ B ∈ 𝓑, Commute Qm B) ∧
+      Q₁.IsHermitian ∧ Qm.IsHermitian ∧ Q₂.IsHermitian ∧
+      hermitianUnitaryPath Q₁ (2 * Real.pi) = 1 ∧ hermitianUnitaryPath Qm (2 * Real.pi) = 1 ∧
+      hermitianUnitaryPath Q₂ (2 * Real.pi) = 1 :=
+  hq.exists_split hR hS subset_graphNeighborhood subset_graphNeighborhood
+    (fun _ _ hZ hZS ↦ hqR.subset_graphNeighborhood hZ hZS)
+    (fun _ _ hZ hZS ↦ hqR.subset_graphNeighborhood hZ hZS)
 
 end LocalNet
 

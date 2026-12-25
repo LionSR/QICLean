@@ -109,7 +109,7 @@ theorem bipartiteCopies_posSemidef [Finite A] [Finite B] (n : ℕ)
     (bipartiteCopies n ρ).PosSemidef := by
   let := Fintype.ofFinite A
   let := Fintype.ofFinite B
-  exact (Matrix.piKronecker_posSemidef (fun _ : Fin n ↦ ρ) (fun _ ↦ hρ)).submatrix _
+  exact (Matrix.PosSemidef.piKronecker (fun _ ↦ hρ)).submatrix _
 
 /-- The party-major `k`-ebit target state `(|Ω₂⟩⟨Ω₂|)^{⊗ k}` on
 `(Fin k → Fin 2) × (Fin k → Fin 2)`, using the same explicit regrouping as `bipartiteCopies`. -/

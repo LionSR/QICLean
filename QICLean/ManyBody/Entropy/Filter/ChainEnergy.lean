@@ -258,7 +258,7 @@ theorem abs_re_inner_sub_conj_localLift_le_logarithmic {B S : Finset V}
     hX.hasProductDecomposition (B := B) σ₀ (fun v _ ↦ hn v) hXn
   have hlog := log_two_mul_le_two_mul_log hM hdim
   have hcut : ‖ManyBody.cutOperator B X‖ ≤ c₀ := by
-    rw [show ‖ManyBody.cutOperator B X‖ = ‖X‖ from Matrix.l2_opNorm_reindex_equiv _ X]
+    rw [show ‖ManyBody.cutOperator B X‖ = ‖X‖ from Matrix.l2_opNorm_reindex _ _ X]
     exact hXn
   have hW' : W * Wᴴ = 1 := mul_eq_one_comm.mp hW
   have hLinv : L⁻¹ = W * diagonal (fun i ↦ ((l i)⁻¹ : ℂ)) * Wᴴ := by

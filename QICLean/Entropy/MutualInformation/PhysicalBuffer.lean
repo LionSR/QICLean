@@ -44,18 +44,6 @@ It also contains the following results.
 
 section PhysicalBuffer
 
-/-
-Source: peps-02-information-adc7f124.tex, lines 415–421.
-Reuse: Hermitian closure under addition and real scalar multiplication.
-
-Source: peps-02-information-adc7f124.tex, lines 415–425.
-Reuse: local doubled gap, coordinate regrouping, and unitary conjugation.
-
-Source: peps-02-information-adc7f124.tex, lines 402–452.
-Reuse: local physical-buffer overlap, derived ground pair, Gaussian integral estimates,
-and Mathlib contractivity of star-algebra homomorphisms.
--/
-
 open Complex Matrix
 open scoped InnerProductSpace Matrix.Norms.L2Operator NNReal ComplexOrder Kronecker
 

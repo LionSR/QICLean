@@ -225,7 +225,7 @@ theorem isAllowed_chainFormAux : {Z Y : P → Type} → [∀ s, Fintype (Z s)] �
   | _, _, _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ (.inl _), hc, _, hk, _, _, _, _, hw =>
     hk _ (Word.IsAllowed.comp hw hc)
   | _, _, _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ (.inr _), hc, _, hk, _, _, _, _, hw =>
-    ⟨(l2_opNorm_reindex_le _ _ _).trans (PartyCircuit.norm_op_le_one _ hw), hc.2,
+    ⟨(l2_opNorm_reindex _ _ _).le.trans (PartyCircuit.norm_op_le_one _ hw), hc.2,
       hk _ Word.isAllowed_done⟩
   | _, _, _, _, @PartyCircuit.localOp _ _ _ _ _ _ _ _ _, hc, _, hk, _, _, _, _, hw =>
     hk _ (Word.IsAllowed.comp hw hc)

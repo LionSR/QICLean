@@ -83,7 +83,7 @@ theorem tensorMapId_posSemidef_of_commute {n m m' : Type*} [Finite n]
     fun p q ↦ by rw [hstar]; exact hcomm _ _ _ _
   let C (k : m') : Matrix n n ℂ := .of fun i j ↦ c (i, j) k
   have hC (k : m') : (C k).PosSemidef := by
-    refine posSemidef_of_forall_star_dotProduct_mulVec_nonneg fun w ↦ ?_
+    refine posSemidef_iff_dotProduct_mulVec_of_complex.mpr fun w ↦ ?_
     let W : Matrix (m × n) m ℂ := .of fun p b ↦ if p.1 = b then w p.2 else 0
     have hW : Wᴴ * X * W = ∑ i, ∑ j, (star (w i) * w j) • bipartiteSlice X i j := by
       ext a b

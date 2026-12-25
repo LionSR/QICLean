@@ -40,6 +40,7 @@ commuting positive definite matrices.
 * `Matrix.MeanTree.posDef_listProd_ofFn` — an ordered product of pairwise commuting
   positive definite matrices is positive definite.
 * `Matrix.PosSemidef.rpow_intertwine`: rectangular intertwining of real matrix powers.
+* `Matrix.rpow_unitary_mul_diagonal_mul`: real powers of a unitarily diagonalized matrix.
 * `Matrix.PosSemidef.rpow_mulVec_zero`: kernel inclusion under a positive real matrix power.
 * `Matrix.cfc_log_listProd_ofFn`: the logarithm of an ordered commuting product.
 * `Matrix.PosDef.cfc_log_mul`, `Matrix.IsHermitian.cfc_neg_log_eq`: logarithm of a product of
@@ -164,6 +165,11 @@ namespace Matrix
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
+/-- A real power of a matrix is Hermitian: the functional calculus always returns a
+positive semidefinite matrix. -/
+theorem isHermitian_rpow (X : Matrix n n ℂ) (r : ℝ) : (X ^ r).IsHermitian :=
+  (Matrix.nonneg_iff_posSemidef.mp (CFC.rpow_nonneg (a := X) (y := r))).isHermitian
+
 namespace PosDef
 
 variable {A B : Matrix n n ℂ}
@@ -171,15 +177,6 @@ variable {A B : Matrix n n ℂ}
 /-- A real power of a positive definite matrix is positive definite. -/
 theorem rpow (hA : A.PosDef) (r : ℝ) : (A ^ r).PosDef :=
   Matrix.isStrictlyPositive_iff_posDef.mp (IsStrictlyPositive.rpow A r hA.isStrictlyPositive)
-
-/-- A real power of a positive definite matrix is Hermitian. -/
-theorem rpow_isHermitian (hA : A.PosDef) (r : ℝ) : (A ^ r).IsHermitian :=
-  (hA.rpow r).isHermitian
-
-/-- The conjugate transpose of a real power of a positive definite matrix is
-itself. -/
-@[simp] theorem star_rpow (hA : A.PosDef) (r : ℝ) : star (A ^ r) = A ^ r :=
-  (hA.rpow_isHermitian r).eq
 
 /-- The exponent law for real powers of a positive definite matrix. -/
 theorem rpow_mul_rpow (hA : A.PosDef) (r s : ℝ) : A ^ r * A ^ s = A ^ (r + s) :=
@@ -384,5 +381,32 @@ end Matrix
 end
 
 end CfcLogListProduct
+
+section Diagonalized
+
+open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
+
+namespace Matrix
+
+variable {n : Type*} [Fintype n] [DecidableEq n]
+
+/-- Real powers of a unitarily diagonalized matrix with nonnegative eigenvalues act on the
+eigenvalues. -/
+theorem rpow_unitary_mul_diagonal_mul {U : Matrix n n ℂ} (hU : Uᴴ * U = 1) (hU' : U * Uᴴ = 1)
+    {d : n → ℝ} (hd : ∀ i, 0 ≤ d i) (r : ℝ) :
+    (U * diagonal (fun i ↦ (d i : ℂ)) * Uᴴ) ^ r =
+      U * diagonal (fun i ↦ ((d i ^ r : ℝ) : ℂ)) * Uᴴ := by
+  have hUu : U ∈ unitary (Matrix n n ℂ) := Unitary.mem_iff.mpr
+    ⟨by simpa [star_eq_conjTranspose] using hU, by simpa [star_eq_conjTranspose] using hU'⟩
+  have hD : (diagonal (fun i ↦ (d i : ℂ))).PosSemidef :=
+    posSemidef_diagonal_iff.mpr fun i ↦ Complex.zero_le_real.mpr (hd i)
+  have h := rpow_conj_unitary hD r ⟨U, hUu⟩
+  simp only [star_eq_conjTranspose] at h
+  rw [h, CFC.rpow_eq_cfc_real hD.nonneg,
+    cfc_diagonal d (fun t : ℝ ↦ t ^ r) ((Set.finite_range d).continuousOn _)]
+
+end Matrix
+
+end Diagonalized
 
 end MatrixPowers

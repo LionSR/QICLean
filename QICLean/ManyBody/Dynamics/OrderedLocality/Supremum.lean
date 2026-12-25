@@ -322,18 +322,7 @@ theorem localityPartialPoly_anti_dist (r_H : ℕ) {d₁ d₂ : ℕ} (hd : d₁ �
 theorem intervalIntegrable_localityPartialPoly (r_H distA : ℕ) (α : ℝ) (N : ℕ) (s : ℝ) :
     IntervalIntegrable (localityPartialPoly r_H distA α N) volume 0 s := by
   unfold localityPartialPoly
-  have hsum : ∀ T : Finset ℕ, IntervalIntegrable
-      (fun r ↦ ∑ n ∈ T, (α * r) ^ n / (n.factorial : ℝ)) volume 0 s := by
-    intro T; classical
-    induction T using Finset.induction_on with
-    | empty => simp
-    | insert m T hm ih =>
-      simp_rw [Finset.sum_insert hm]
-      exact ((by fun_prop : Continuous fun r ↦ (α * r) ^ m / (m.factorial : ℝ)).intervalIntegrable
-        0 s).add ih
-  exact (hsum _).add
-    ((by fun_prop : Continuous fun r ↦ 2 * ((α * r) ^ N / (N.factorial : ℝ))).intervalIntegrable
-      0 s)
+  exact Continuous.intervalIntegrable (by fun_prop) 0 s
 
 theorem integral_alpha_pow_div_factorial (α : ℝ) (n : ℕ) {s : ℝ} (hs : 0 ≤ s) :
     ∫ r in (0 : ℝ)..s, α * ((α * r) ^ n / (n.factorial : ℝ)) =
@@ -361,79 +350,29 @@ theorem integral_localityPartialPoly_step (r_H distA : ℕ) (α : ℝ) (N : ℕ)
         α * ((if distA ≤ r_H then (1 : ℝ) else 0) +
           localityPartialPoly r_H (distA - r_H) α N r) =
       localityPartialPoly r_H distA α (N + 1) s := by
-  let S := (Finset.Icc 1 N).filter (fun n ↦ distA - r_H ≤ n * r_H)
-  have hrew : (fun r ↦ α * ((if distA ≤ r_H then (1 : ℝ) else 0) +
-        localityPartialPoly r_H (distA - r_H) α N r)) =
-      fun r ↦ (α * (if distA ≤ r_H then (1 : ℝ) else 0)) +
-        ((∑ n ∈ S, α * ((α * r) ^ n / (n.factorial : ℝ))) +
-          2 * (α * ((α * r) ^ N / (N.factorial : ℝ)))) := by
-    funext r
-    simp only [localityPartialPoly, S, mul_add, Finset.mul_sum]
-    ring
-  have hsum_int : ∀ T : Finset ℕ,
-      IntervalIntegrable (fun r ↦ ∑ n ∈ T, α * ((α * r) ^ n / (n.factorial : ℝ))) volume 0 s ∧
-      ∫ r in (0 : ℝ)..s, (∑ n ∈ T, α * ((α * r) ^ n / (n.factorial : ℝ))) =
-        ∑ n ∈ T, (α * s) ^ (n + 1) / ((n + 1).factorial : ℝ) := by
-    intro T
-    classical
-    induction T using Finset.induction_on with
-    | empty => simp
-    | insert a T ha ih =>
-      have ha_int : IntervalIntegrable
-          (fun r ↦ α * ((α * r) ^ a / (a.factorial : ℝ))) volume 0 s :=
-        (by fun_prop : Continuous fun r ↦ α * ((α * r) ^ a / (a.factorial : ℝ))).intervalIntegrable
-          0 s
-      simp_rw [Finset.sum_insert ha]
-      refine ⟨ha_int.add ih.1, ?_⟩
-      rw [intervalIntegral.integral_add ha_int ih.1, integral_alpha_pow_div_factorial α a hs, ih.2]
-  have h1_int : IntervalIntegrable (fun _ : ℝ ↦ α * (if distA ≤ r_H then (1 : ℝ) else 0))
-      volume 0 s := continuous_const.intervalIntegrable 0 s
-  have h3_int : IntervalIntegrable (fun r ↦ 2 * (α * ((α * r) ^ N / (N.factorial : ℝ))))
-      volume 0 s := by
-    have hcont : Continuous (fun r : ℝ ↦ 2 * (α * ((α * r) ^ N / (N.factorial : ℝ)))) := by
-      fun_prop
-    exact hcont.intervalIntegrable 0 s
-  rw [hrew, intervalIntegral.integral_add h1_int ((hsum_int S).1.add h3_int),
-    intervalIntegral.integral_add (hsum_int S).1 h3_int, (hsum_int S).2,
-    intervalIntegral.integral_const, smul_eq_mul, sub_zero,
-    intervalIntegral.integral_const_mul, integral_alpha_pow_div_factorial α N hs]
-  have hset : (Finset.Icc 1 (N + 1)).filter (fun m ↦ distA ≤ m * r_H) =
-      (if distA ≤ r_H then {1} else ∅) ∪ S.image (· + 1) := by
-    ext m
-    simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_union, Finset.mem_image, S]
-    split_ifs with h1
-    · simp only [Finset.mem_singleton]
-      constructor
-      · rintro ⟨⟨hm1, hmN⟩, hdist⟩
-        rcases eq_or_lt_of_le hm1 with rfl | hgt
-        · exact Or.inl rfl
-        · refine Or.inr ⟨m - 1, ⟨⟨by omega, by omega⟩, ?_⟩, by omega⟩
-          have : (m - 1) * r_H + r_H = m * r_H := by rw [← Nat.succ_mul]; congr 1; omega
-          omega
-      · rintro (rfl | ⟨n, ⟨⟨hn1, hnN⟩, hdist⟩, rfl⟩)
-        · exact ⟨⟨le_rfl, Nat.succ_le_succ (Nat.zero_le N)⟩, by simpa using h1⟩
-        · refine ⟨⟨by omega, by omega⟩, ?_⟩
-          rw [Nat.add_mul, one_mul]; omega
-    · simp only [Finset.notMem_empty, false_or]
-      constructor
-      · rintro ⟨⟨hm1, hmN⟩, hdist⟩
-        have hne1 : m ≠ 1 := fun h ↦ h1 (by simpa [h] using hdist)
-        refine ⟨m - 1, ⟨⟨by omega, by omega⟩, ?_⟩, by omega⟩
-        have : (m - 1) * r_H + r_H = m * r_H := by rw [← Nat.succ_mul]; congr 1; omega
-        omega
-      · rintro ⟨n, ⟨⟨hn1, hnN⟩, hdist⟩, rfl⟩
-        refine ⟨⟨by omega, by omega⟩, ?_⟩
-        rw [Nat.add_mul, one_mul]; omega
-  have hdisj : Disjoint (if distA ≤ r_H then ({1} : Finset ℕ) else ∅) (S.image (· + 1)) := by
-    split_ifs
-    · rw [Finset.disjoint_singleton_left]; simp [S]
-    · exact Finset.disjoint_empty_left _
-  unfold localityPartialPoly
-  rw [hset, Finset.sum_union hdisj, Finset.sum_image (fun _ _ _ _ h ↦ Nat.succ.inj h)]
-  have hterm1 : s * (α * (if distA ≤ r_H then (1 : ℝ) else 0)) =
-      ∑ m ∈ (if distA ≤ r_H then ({1} : Finset ℕ) else ∅), (α * s) ^ m / (m.factorial : ℝ) := by
-    split_ifs <;> simp [mul_comm]
-  rw [hterm1, ← add_assoc]
+  have hint (n : ℕ) : IntervalIntegrable (fun r ↦ α * ((α * r) ^ n / (n.factorial : ℝ)))
+      volume 0 s := Continuous.intervalIntegrable (by fun_prop) 0 s
+  have hsum (T : Finset ℕ) : IntervalIntegrable
+      (fun r ↦ ∑ n ∈ T, α * ((α * r) ^ n / (n.factorial : ℝ))) volume 0 s :=
+    Continuous.intervalIntegrable (by fun_prop) 0 s
+  -- the terms of degree at least two are shifted by one
+  have hshift (f : ℕ → ℝ) : ∑ n ∈ Finset.Icc 1 (N + 1), f n =
+      f 1 + ∑ n ∈ Finset.Icc 1 N, f (n + 1) := by
+    induction N with
+    | zero => simp
+    | succ N ih =>
+      rw [Finset.sum_Icc_succ_top (by omega), ih, Finset.sum_Icc_succ_top (by omega), add_assoc]
+  have hdist (n : ℕ) : distA ≤ (n + 1) * r_H ↔ distA - r_H ≤ n * r_H := by
+    rw [add_one_mul, Nat.sub_le_iff_le_add]
+  simp only [localityPartialPoly, mul_add, Finset.mul_sum, mul_left_comm α 2]
+  rw [intervalIntegral.integral_add (by simp)
+      ((hsum _).add ((hint N).const_mul 2)),
+    intervalIntegral.integral_add (hsum _) ((hint N).const_mul 2),
+    intervalIntegral.integral_finsetSum fun n _ ↦ hint n,
+    intervalIntegral.integral_const_mul 2, integral_alpha_pow_div_factorial α N hs,
+    Finset.sum_filter, Finset.sum_filter, hshift]
+  simp only [integral_alpha_pow_div_factorial α _ hs, hdist, intervalIntegral.integral_const]
+  by_cases h : distA ≤ r_H <;> simp [h, Nat.sub_eq_zero_iff_le, mul_comm s, add_assoc]
 
 end PartialPoly
 

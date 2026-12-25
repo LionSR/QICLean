@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Sites.RegionIndependence
 import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Analysis.Norm.RootChannel
@@ -186,6 +187,12 @@ private theorem placePair_sub (h : Disjoint P Q)
     placePair h (K - L) = placePair h K - placePair h L :=
   place_sub _ _
 
+omit [∀ v, Fintype (X v)] in
+private theorem placePair_injective [∀ v, Nonempty (X v)] (h : Disjoint P Q) :
+    Function.Injective (placePair (X := X) h) :=
+  (place_injective _).comp
+    (Matrix.reindex (regionUnionEquiv h).symm (regionUnionEquiv h).symm).injective
+
 /-- The expectation of `Kᴴ K` is the square of the norm. -/
 private theorem re_trace_pairState_mul_conjTranspose_mul (h : Disjoint P Q)
     (ψ : EuclideanSpace ℂ (Config X))
@@ -205,6 +212,16 @@ private theorem norm_trace_mul_sub_trace_mul_le {n : Type*} [Fintype n] [Decidab
   rw [← trace_sub, ← Matrix.sub_mul, mul_comm t]
   exact (norm_trace_mul_le_l2_opNorm_mul_traceNorm _ _).trans (by gcongr)
 
+/-- Replacing a state by a close one in the expectation of `Fᴴ F`. -/
+private theorem abs_re_trace_conjTranspose_mul_sub_le {n : Type*} [Fintype n] [DecidableEq n]
+    {ρ σ F : Matrix n n ℂ} {t : ℝ} (h : traceNorm (ρ - σ) ≤ t) (hF : ‖F‖ ≤ 2) :
+    |(ρ * (Fᴴ * F)).trace.re - (σ * (Fᴴ * F)).trace.re| ≤ t * 4 := by
+  rw [← Complex.sub_re]
+  refine ((Complex.abs_re_le_norm _).trans (norm_trace_mul_sub_trace_mul_le h _)).trans
+    (mul_le_mul_of_nonneg_left ?_ ((traceNorm_nonneg _).trans h))
+  rw [l2_opNorm_conjTranspose_mul_self]
+  nlinarith [norm_nonneg F]
+
 /-- The state of a vector on three disjoint regions, on the product of their configurations. -/
 private noncomputable def tripleState (hab : Disjoint a b) (hc : Disjoint (a ∪ b) c)
     (ψ : EuclideanSpace ℂ (Config X)) :
@@ -213,18 +230,16 @@ private noncomputable def tripleState (hab : Disjoint a b) (hc : Disjoint (a ∪
   (pairState hc ψ).submatrix ((regionUnionEquiv hab).prodCongr (Equiv.refl _)).symm
     ((regionUnionEquiv hab).prodCongr (Equiv.refl _)).symm
 
-private theorem trace_tripleState_mul (hab : Disjoint a b) (hc : Disjoint (a ∪ b) c)
-    (ψ : EuclideanSpace ℂ (Config X))
+/-- The expectation of `Kᴴ K` is the square of the norm. -/
+private theorem re_trace_tripleState_mul_conjTranspose_mul (hab : Disjoint a b)
+    (hc : Disjoint (a ∪ b) c) (ψ : EuclideanSpace ℂ (Config X))
     (K : Matrix ((RegionConfig X a × RegionConfig X b) × RegionConfig X c)
       ((RegionConfig X a × RegionConfig X b) × RegionConfig X c) ℂ) :
-    (tripleState hab hc ψ * K).trace = ⟪ψ, toEuclideanLin (placeTriple hab hc K) ψ⟫_ℂ := by
-  rw [placeTriple, ← trace_pairState_mul, tripleState]
-  set e := (regionUnionEquiv (β := X) hab).prodCongr (Equiv.refl (RegionConfig X c))
-  have h : (pairState hc ψ).submatrix e.symm e.symm * K =
-      (pairState hc ψ * K.submatrix e e).submatrix e.symm e.symm := by
-    rw [← submatrix_mul_equiv _ _ _ e.symm, submatrix_submatrix]
-    simp
-  rw [h, trace_submatrix_equiv]
+    (tripleState hab hc ψ * (Kᴴ * K)).trace.re = ‖toEuclideanLin (placeTriple hab hc K) ψ‖ ^ 2 := by
+  let e := (regionUnionEquiv (β := X) hab).prodCongr (Equiv.refl (RegionConfig X c))
+  rw [placeTriple, ← re_trace_pairState_mul_conjTranspose_mul, tripleState,
+    conjTranspose_submatrix, submatrix_mul_equiv, ← trace_submatrix_equiv e,
+    ← submatrix_mul_equiv _ _ _ e, submatrix_submatrix, Equiv.symm_comp_self, submatrix_id_id]
 
 /-- Small correlations between three regions make the joint state close to the product of the three
 states. -/
@@ -281,30 +296,18 @@ theorem exists_contractions_norm_sub_sq_le (hab : Disjoint a b) (hac : Disjoint 
       ‖toEuclideanLin W ψ - toEuclideanLin (A * B) ψ‖ ^ 2 ≤
         (8 * ε + 20 * D ^ 2 * √η) * (1 + 1 / ‖regionState ψ b‖) := by
   have hc : Disjoint (a ∪ b) c := Finset.disjoint_union_left.mpr ⟨hac, hcb.symm⟩
-  have hne : Nonempty (Config X) := by
-    by_contra h
-    rw [not_nonempty_iff] at h
-    exact one_ne_zero (hψ.symm.trans (by rw [Subsingleton.elim ψ 0, norm_zero]))
+  have hne := nonempty_config_of_norm_eq_one hψ
   have hX (v : V) : Nonempty (X v) := hne.map fun σ ↦ σ v
   obtain ⟨W', -, rfl⟩ := exists_eq_placePair hab hW
   obtain ⟨K', hK', rfl⟩ := exists_eq_placePair hac hK
   obtain ⟨L', hL', rfl⟩ := exists_eq_placePair hcb hL
-  have hWu' : W'ᴴ * W' = 1 := by
-    rw [← placePair_conjTranspose, ← placePair_mul] at hWu
-    have h : (W'ᴴ * W').submatrix (regionUnionEquiv hab) (regionUnionEquiv hab) = 1 :=
-      place_injective (X := X) (a ∪ b) (by rw [place_one]; exact hWu)
-    have h' := congrArg (fun M ↦ M.submatrix (regionUnionEquiv hab).symm
-      (regionUnionEquiv hab).symm) h
-    simpa [submatrix_submatrix] using h'
+  have hWu' : W'ᴴ * W' = 1 := placePair_injective hab (by
+    rw [placePair_mul, placePair_conjTranspose, hWu, placePair, submatrix_one_equiv, place_one])
   have hW1 : ‖W'‖ ≤ 1 := IsIsometry.l2_opNorm_le_one hWu'
   have hρb := regionState_posSemidef b ψ
   have hρb1 : (regionState ψ b).trace = 1 := trace_regionState_eq_one hψ
   obtain ⟨v, hv, hvp⟩ := hρb.exists_star_dotProduct_mulVec_eq_norm
-  have hp : 0 < ‖regionState ψ b‖ := by
-    rw [norm_pos_iff]
-    intro h
-    rw [h, trace_zero] at hρb1
-    exact zero_ne_one hρb1
+  have hp : 0 < ‖regionState ψ b‖ := norm_pos_iff.mpr fun h ↦ by simp [h] at hρb1
   have hD1 : 1 ≤ D := le_trans (by exact_mod_cast Fintype.card_pos) hDa
   have hsq : √η * √η = η := Real.mul_self_sqrt hη
   have hs0 := Real.sqrt_nonneg η
@@ -343,26 +346,12 @@ theorem exists_contractions_norm_sub_sq_le (hab : Disjoint a b) (hac : Disjoint 
       (assocSwap _ _ _)).trans ((l2_opNorm_one_kronecker_le (κ := RegionConfig X a) L').trans
         (hL'.trans hL1))
     linarith [l2_opNorm_mul_le_one _ _ h2 h3]
-  have hsqn {n : Type _} [Fintype n] [DecidableEq n] {M : Matrix n n ℂ} (hM : ‖M‖ ≤ 2) :
-      ‖Mᴴ * M‖ ≤ 4 := by
-    rw [l2_opNorm_conjTranspose_mul_self]
-    nlinarith [norm_nonneg M]
   have hT₁ : (((regionState ψ a ⊗ₖ regionState ψ b) ⊗ₖ regionState ψ c) * (Fᴴ * F)).trace.re ≤
       (ε + 3 * D ^ 2 * √η) ^ 2 := by
-    have h1 := (Complex.abs_re_le_norm _).trans (norm_trace_mul_sub_trace_mul_le ht3 (Fᴴ * F))
+    have h1 := abs_re_trace_conjTranspose_mul_sub_le ht3 hFn
     have h2 : (tripleState hab hc ψ * (Fᴴ * F)).trace.re ≤ ε ^ 2 := by
-      have h3 := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (toEuclideanLin (placeTriple hab hc F) ψ)
-      have h4 : placeTriple hab hc Fᴴ = (placeTriple hab hc F)ᴴ := by
-        rw [placeTriple, placeTriple, ← placePair_conjTranspose, conjTranspose_submatrix]
-      rw [← LinearMap.adjoint_inner_right, ← toEuclideanLin_conjTranspose_eq_adjoint,
-        ← toEuclideanLin_mul_apply, ← h4, ← placeTriple_mul, ← trace_tripleState_mul] at h3
-      have h5 : (tripleState hab hc ψ * (Fᴴ * F)).trace.re =
-          ‖toEuclideanLin (placeTriple hab hc F) ψ‖ ^ 2 := by
-        rw [h3]; norm_cast
-      rw [h5, hFplace, map_sub, LinearMap.sub_apply]
+      rw [re_trace_tripleState_mul_conjTranspose_mul, hFplace, map_sub, LinearMap.sub_apply]
       gcongr
-    rw [Complex.sub_re] at h1
-    have h6 : 2 * D ^ 4 * η * ‖Fᴴ * F‖ ≤ 2 * D ^ 4 * η * 4 := by gcongr; exact hsqn hFn
     have h7 : (ε + 3 * D ^ 2 * √η) ^ 2 =
         ε ^ 2 + 6 * (ε * (D ^ 2 * √η)) + 9 * (D ^ 4 * η) := by
       linear_combination 9 * D ^ 4 * hsq
@@ -408,20 +397,10 @@ theorem exists_contractions_norm_sub_sq_le (hab : Disjoint a b) (hac : Disjoint 
     (trace_regionState_eq_one hφ) hp (by positivity) (by positivity) hb hv hvp hT₁ hT₂
   refine ⟨place a A, place_mem_supportedOperators _, place b B, place_mem_supportedOperators _,
     (norm_place_le _).trans hA, (norm_place_le _).trans hB, ?_⟩
-  have h1 := (Complex.abs_re_le_norm _).trans (norm_trace_mul_sub_trace_mul_le
-    (hpair hab h₁ hDa) ((W' - A ⊗ₖ B)ᴴ * (W' - A ⊗ₖ B)))
-  rw [Complex.sub_re, re_trace_pairState_mul_conjTranspose_mul, placePair_sub, placePair_kronecker,
+  have h1 := abs_re_trace_conjTranspose_mul_sub_le (hpair hab h₁ hDa) (F := W' - A ⊗ₖ B)
+    ((norm_sub_le _ _).trans (by linarith [l2_opNorm_kronecker_le_one hA hB]))
+  rw [re_trace_pairState_mul_conjTranspose_mul, placePair_sub, placePair_kronecker,
     map_sub, LinearMap.sub_apply] at h1
-  have hABn : ‖A ⊗ₖ B‖ ≤ 1 := by
-    have h2 : A ⊗ₖ B = (A ⊗ₖ (1 : Matrix (RegionConfig X b) (RegionConfig X b) ℂ)) *
-        ((1 : Matrix (RegionConfig X a) (RegionConfig X a) ℂ) ⊗ₖ B) := by
-      rw [← mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one]
-    rw [h2]
-    exact l2_opNorm_mul_le_one _ _ ((l2_opNorm_kronecker_one_le A).trans hA)
-      ((l2_opNorm_one_kronecker_le B).trans hB)
-  have h2 : ‖(W' - A ⊗ₖ B)ᴴ * (W' - A ⊗ₖ B)‖ ≤ 4 :=
-    hsqn ((norm_sub_le _ _).trans (by linarith))
-  have h3 : D ^ 2 * η * ‖(W' - A ⊗ₖ B)ᴴ * (W' - A ⊗ₖ B)‖ ≤ D ^ 2 * η * 4 := by gcongr
   have h4 : D ^ 2 * η ≤ D ^ 2 * √η := by
     gcongr
     nlinarith

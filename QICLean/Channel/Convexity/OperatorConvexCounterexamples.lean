@@ -6,7 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Channel.Convexity.OperatorPerspective
-import QICLean.Analysis.Order.SuperoperatorResolvent
+import QICLean.Analysis.Order.LoewnerInverse
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 

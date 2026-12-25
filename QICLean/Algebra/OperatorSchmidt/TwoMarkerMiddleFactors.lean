@@ -111,13 +111,6 @@ private theorem card_filter_comp_cast {α : Type*} {m n : ℕ} (h : m = n)
   subst m
   rfl
 
-/-- Transport along an equality of lengths preserves the sum of the run lengths.
-Supporting algebra for ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
-private theorem sum_comp_cast {m n : ℕ} (h : m = n) (f : Fin n → ℕ) :
-    (∑ k : Fin m, f (Fin.cast h k)) = ∑ k : Fin n, f k := by
-  subst m
-  rfl
-
 /-- An ordered crossing product with an ordinary power in each intervening run.
 Supporting algebra for ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
 private def middleWordProduct {R : Type*} [Monoid R] {n : ℕ}
@@ -198,7 +191,7 @@ private def twoMarkerMiddleIndex_appendLeft {r i j rU rV : ℕ}
   · exact (card_filter_comp_cast hn w₀ (fun x ↦ x.isRight)).trans
       ((card_filter_snoc p.val.1 (Sum.inl s) (fun x ↦ x.isRight)).trans p.property.2.1)
   · have he : (∑ h, (e h).val) = ∑ h, (p.val.2 h).val := by
-      refine (sum_comp_cast hne (fun h ↦ (e₀ h).val)).trans ?_
+      refine (Fin.sum_congr' (fun h ↦ (e₀ h).val) hne).trans ?_
       simp only [e₀, Fin.sum_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last,
         Fin.val_castSucc, Fin.val_zero, Nat.add_zero]
     change (∑ h, (e h).val) + (i + 1) + j ≤ r + 1

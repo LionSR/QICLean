@@ -416,7 +416,7 @@ theorem energy_lower_bound_of_nachtergaele_c1_c3_threshold
           ∑ n ∈ Finset.Ico n₀ N, ∑ m ∈ Finset.Icc (n - l) n,
             ‖G.martingaleDifference m v‖ ^ 2 :=
         Finset.sum_congr rfl fun n _ ↦
-          G.norm_sq_sum_martingaleDifference_finset (Finset.Icc (n - l) n) v
+          G.norm_sq_sum_martingaleDifference (Finset.Icc (n - l) n) v
       _ ≤ ((l : ℝ) + 1) *
             ∑ m ∈ Finset.Ico (n₀ - l) N,
               ‖G.martingaleDifference m v‖ ^ 2 :=

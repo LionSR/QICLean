@@ -104,10 +104,10 @@ theorem exists_int_norm_transportedCharge_sub_le_of_isGapped {δ : ℝ} (hδ : 0
     simp only [I₁, I₂, Finset.mem_filter, Finset.mem_univ, true_and, not_and, not_not] at hi₁ hi₂
     rcases hgeo i with h | h | h | h
     exacts [Or.inl h, Or.inr h, absurd h hi₁, absurd (hi₂ h) hi₁]
-  have hK₁S := localFluctuation_mem (G := G) (Φ := Φ) (q := q) (Γ := Γ) (δ := δ) (l := l)
-    (I := I₁) (B := B₁) fun i hi ↦ (Finset.mem_filter.mp hi).2
-  have hK₂S := localFluctuation_mem (G := G) (Φ := Φ) (q := q) (Γ := Γ) (δ := δ) (l := l)
-    (I := I₂) (B := B₂) fun i hi ↦ (Finset.mem_filter.mp hi).2.1
+  have hK₁S := localFluctuation_mem (G := G) (Φ := Φ) (Q := regionCharge q) (Γ := Γ) (δ := δ)
+    (l := l) (I := I₁) (B := B₁) fun i hi ↦ (Finset.mem_filter.mp hi).2
+  have hK₂S := localFluctuation_mem (G := G) (Φ := Φ) (Q := regionCharge q) (Γ := Γ) (δ := δ)
+    (l := l) (I := I₂) (B := B₂) fun i hi ↦ (Finset.mem_filter.mp hi).2.1
   obtain ⟨R₁, hR₁, hR₁n⟩ := hU₁ _ hK₁S
   obtain ⟨R₂, hR₂, hR₂n⟩ := hU₂ _ hK₂S
   have hS : Disjoint S₁ S₂ := Finset.disjoint_left.mpr fun x hx hx' ↦ by
@@ -116,7 +116,8 @@ theorem exists_int_norm_transportedCharge_sub_le_of_isGapped {δ : ℝ} (hδ : 0
     omega
   have hM0 : 0 ≤ M := (norm_nonneg _).trans hM
   obtain ⟨k, hk⟩ := exists_int_norm_transportedCharge_sub_le hq hS hΩ hU hT₁ hT₂
-    (isHermitian_localFluctuation hHerm hq) (isHermitian_localFluctuation hHerm hq) hT₁S hT₂S
+    (isHermitian_localFluctuation hHerm (hq.isHermitian_regionCharge _))
+    (isHermitian_localFluctuation hHerm (hq.isHermitian_regionCharge _)) hT₁S hT₂S
     (supportedOperators_mono hS₁ hK₁S) (supportedOperators_mono hS₂ hK₂S) hR₁ hR₂
     (M := M + C₁ * Fintype.card V) (hM.trans (le_add_of_nonneg_right (by positivity)))
     ((hKn I₁).trans (le_add_of_nonneg_left hM0))

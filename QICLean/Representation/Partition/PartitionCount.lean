@@ -12,6 +12,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import QICLean.Init.EmptyIndex
 import Mathlib.GroupTheory.Perm.Cycle.PossibleTypes
 import Mathlib.Algebra.Order.Algebra
+import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
 
 /-!
@@ -48,30 +49,6 @@ theorem mem_padded {q k : ℕ} {μ : Fin q → ℕ} : μ ∈ padded q k ↔ Anti
   have := single_le_sum (fun j _ => Nat.zero_le (μ j)) (mem_univ i)
   omega
 
-/-- A weakly decreasing vector takes values `≥ v` exactly on an initial segment. -/
-theorem lt_card_filter_iff {q : ℕ} {μ : Fin q → ℕ} (hμ : Antitone μ) (v : ℕ) (i : Fin q) :
-    v ≤ μ i ↔ (i : ℕ) < #(univ.filter fun j => v ≤ μ j) := by
-  constructor
-  · intro hi
-    have : Iic i ⊆ univ.filter fun j => v ≤ μ j := fun j hj => by
-      simp only [mem_filter, mem_univ, true_and]
-      exact hi.trans (hμ (mem_Iic.mp hj))
-    have := card_le_card this
-    rw [Fin.card_Iic] at this
-    omega
-  · intro hi
-    by_contra hv
-    push Not at hv
-    have : (univ.filter fun j => v ≤ μ j) ⊆ Iio i := fun j hj => by
-      simp only [mem_filter, mem_univ, true_and] at hj
-      rw [mem_Iio]
-      by_contra hji
-      push Not at hji
-      exact absurd (hj.trans (hμ hji)) (not_le.mpr hv)
-    have := card_le_card this
-    rw [Fin.card_Iio] at this
-    omega
-
 /-- Weakly decreasing vectors with the same multiset of nonzero values are equal. -/
 theorem eq_of_filter_eq {q : ℕ} {μ ν : Fin q → ℕ} (hμ : Antitone μ) (hν : Antitone ν)
     (h : (univ.val.map μ).filter (· ≠ 0) = (univ.val.map ν).filter (· ≠ 0)) : μ = ν := by
@@ -84,12 +61,12 @@ theorem eq_of_filter_eq {q : ℕ} {μ ν : Fin q → ℕ} (hμ : Antitone μ) (h
   funext i
   by_contra hne
   rcases lt_or_gt_of_ne hne with hlt | hlt
-  · have h1 := (lt_card_filter_iff hν (ν i) i).mp le_rfl
+  · have h1 := (Tuple.lt_card_ge_iff_apply_ge_of_antitone (a := ν i) (j := i) hν).mpr le_rfl
     rw [← hc (ν i) (by omega)] at h1
-    exact absurd ((lt_card_filter_iff hμ (ν i) i).mpr h1) (not_le.mpr hlt)
-  · have h1 := (lt_card_filter_iff hμ (μ i) i).mp le_rfl
+    exact absurd ((Tuple.lt_card_ge_iff_apply_ge_of_antitone hμ).mp h1) (not_le.mpr hlt)
+  · have h1 := (Tuple.lt_card_ge_iff_apply_ge_of_antitone (a := μ i) (j := i) hμ).mpr le_rfl
     rw [hc (μ i) (by omega)] at h1
-    exact absurd ((lt_card_filter_iff hν (μ i) i).mpr h1) (not_le.mpr hlt)
+    exact absurd ((Tuple.lt_card_ge_iff_apply_ge_of_antitone hν).mp h1) (not_le.mpr hlt)
 
 theorem sum_filter_ne_zero (s : Multiset ℕ) : (s.filter (· ≠ 0)).sum = s.sum := by
   induction s using Multiset.induction_on with

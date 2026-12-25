@@ -202,7 +202,7 @@ theorem exists_centered_norming_pair [Nonempty n] (A : Matrix n n ℂ) :
     ext i j
     simp [A', reindex_apply, submatrix_apply, Matrix.one_apply]
   have hnorm_sub (z : ℂ) : ‖A' - z • 1‖ = ‖A - z • 1‖ := by
-    rw [← hreindex_sub z, l2_opNorm_reindex_equiv]
+    rw [← hreindex_sub z, l2_opNorm_reindex]
   have hEv : E v = v' := E.apply_symm_apply v'
   have hintertwine : toEuclideanLin (A' - c • 1) v' = E (toEuclideanLin (A - c • 1) v) := by
     rw [← hreindex_sub c, ← hEv, toEuclideanLin_reindex_piLpCongrLeft e (A - c • 1) v]

@@ -52,7 +52,7 @@ theorem partialTraceLeft_regionState_union {B C : Finset V} (hBC : Disjoint B C)
     (Ω : EuclideanSpace ℂ (∀ v, Fin (n v))) :
     partialTraceLeft ((ManyBody.regionState Ω (B ∪ C)).submatrix (regionUnionEquiv hBC).symm
       (regionUnionEquiv hBC).symm) = ManyBody.regionState Ω C := by
-  refine eq_of_forall_trace_mul_eq fun N ↦ ?_
+  refine Matrix.ext_iff_trace_mul_right.mpr fun N ↦ ?_
   rw [trace_partialTraceLeft_mul, trace_regionState_submatrix_mul, ← ManyBody.inner_place]
   have h :
       ((1 : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) B)

@@ -11,6 +11,7 @@ public import QICLean.Channel.Entanglement.SchmidtNumber
 import QICLean.Channel.Entanglement.SchmidtNumberCompact
 import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
 import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
 
 /-!
 # Decomposable witnesses and the trace-adjoint Choi bridge
@@ -154,27 +155,6 @@ theorem PosSemidef.hasSchmidtNumberLE_left
   intro i
   simpa [HasSchmidtRankLE] using schmidtRank_le_left (u i)
 
-/-- Positive semidefinite trace-one matrices on a rectangular bipartite index
-space form a compact set. This is the full Schmidt-number section
-`S_d`, since every vector has Schmidt rank at most `d`. -/
-theorem isCompact_setOf_posSemidef_trace_one :
-    IsCompact
-      {X : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ |
-        X.PosSemidef ∧ X.trace = 1} := by
-  have heq :
-      {X : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ |
-          X.PosSemidef ∧ X.trace = 1} =
-        {X : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ |
-          HasSchmidtNumberLE d X ∧ X.trace = 1} := by
-    ext X
-    constructor
-    · intro h
-      exact ⟨h.1.hasSchmidtNumberLE_left, h.2⟩
-    · intro h
-      exact ⟨h.1.posSemidef, h.2⟩
-  rw [heq]
-  exact isCompact_setOf_hasSchmidtNumberLE_trace_one d
-
 /-- A normalized decomposable witness in the form used by
 Lewenstein--Kraus--Cirac--Horodecki, Theorem 3:
 
@@ -206,7 +186,7 @@ theorem isCompact_setOf_isNormalizedDecomposableWitness :
       partialTransposeLeft z.2
   have hD : IsCompact D := by
     simpa only [D] using
-      (isCompact_setOf_posSemidef_trace_one (d := d) (d' := d'))
+      isCompact_setOf_posSemidef_trace_eq_one
   have hK : IsCompact K := (isCompact_Icc.prod hD).prod hD
   have hf : Continuous f := by
     dsimp only [f]

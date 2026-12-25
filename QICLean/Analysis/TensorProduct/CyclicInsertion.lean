@@ -12,6 +12,7 @@ public import QICLean.Init.EmptyIndex
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import QICLean.Analysis.Norm.ExpectationOverlap
 
 /-!
 # Cyclic insertion into a stack of copies of a unit vector
@@ -385,20 +386,6 @@ theorem cyclicInsertion_sub_ideal_apply {η : EuclideanSpace ℂ ι} {m : ℕ} (
       cyclicInsertion η m (v - ⟪η, v⟫_ℂ • η) := by
   rw [map_sub, map_smul, cyclicInsertion_self η hm, sub_apply,
     idealInsertion_apply]
-
-theorem inner_sub_inner_smul_eq_zero {η : EuclideanSpace ℂ ι} (hη : ‖η‖ = 1)
-    (v : EuclideanSpace ℂ ι) : ⟪η, v - ⟪η, v⟫_ℂ • η⟫_ℂ = 0 := by
-  have hηη : ⟪η, η⟫_ℂ = 1 := by
-    rw [inner_self_eq_norm_sq_to_K, hη]; norm_num
-  rw [inner_sub_right, inner_smul_right, hηη, mul_one, sub_self]
-
-theorem norm_sub_inner_smul_le {η : EuclideanSpace ℂ ι} (hη : ‖η‖ = 1)
-    (v : EuclideanSpace ℂ ι) : ‖v - ⟪η, v⟫_ℂ • η‖ ≤ ‖v‖ := by
-  have h0 : ⟪v - ⟪η, v⟫_ℂ • η, ⟪η, v⟫_ℂ • η⟫_ℂ = 0 := by
-    rw [inner_smul_right, inner_eq_zero_symm.1 (inner_sub_inner_smul_eq_zero hη v), mul_zero]
-  have h := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ h0
-  rw [sub_add_cancel] at h
-  nlinarith only [h, norm_nonneg v]
 
 /-- **One-effect estimate.** The cyclic insertion map differs from `|η^{⊗ m}⟩⟨η|` by at
 most `m^{-1/2}` in operator norm.

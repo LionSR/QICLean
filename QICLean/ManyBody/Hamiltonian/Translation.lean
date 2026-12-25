@@ -193,22 +193,17 @@ namespace ManyBody
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : Type*} [CommGroup G] [MulAction G V]
   {α : Type*} [Fintype α] [DecidableEq α]
 
-private theorem toEuclideanLin_apply_eq (A : Matrix (Config fun _ : V ↦ α)
-    (Config fun _ : V ↦ α) ℂ)
-    (v : EuclideanSpace ℂ (Config fun _ : V ↦ α)) :
-    toEuclideanLin A v = WithLp.toLp 2 (A *ᵥ WithLp.ofLp v) := rfl
-
 theorem toEuclideanLin_sitePermOp_toPerm_mul (g h : G) (v : EuclideanSpace ℂ
     (Config fun _ : V ↦ α)) :
     toEuclideanLin (sitePermOp (α := α) (MulAction.toPerm (g * h))) v =
       toEuclideanLin (sitePermOp (α := α) (MulAction.toPerm g)) (toEuclideanLin (sitePermOp
           (MulAction.toPerm h)) v) := by
   rw [sitePermOp_toPerm_mul]
-  simp [toEuclideanLin_apply_eq, mulVec_mulVec]
+  simp [toLpLin_apply, mulVec_mulVec]
 
 theorem toEuclideanLin_sitePermOp_toPerm_one (v : EuclideanSpace ℂ (Config fun _ : V ↦ α)) :
     toEuclideanLin (sitePermOp (α := α) (MulAction.toPerm (1 : G))) v = v := by
-  rw [sitePermOp_toPerm_one, toEuclideanLin_apply_eq]
+  rw [sitePermOp_toPerm_one, toLpLin_apply]
   simp only [one_mulVec, WithLp.toLp_ofLp]
 
 /-- An invariant `H` has its ground space mapped into itself by every site permutation. -/
@@ -219,7 +214,7 @@ theorem mapsTo_groundSpace_sitePermOp {H : Matrix (Config fun _ : V ↦ α)
       (groundSpace H E₀ : Set (EuclideanSpace ℂ (Config fun _ : V ↦ α)))
       (groundSpace H E₀ : Set (EuclideanSpace ℂ (Config fun _ : V ↦ α))) := fun v hv ↦ by
   rw [SetLike.mem_coe, mem_groundSpace_iff_mulVec] at hv ⊢
-  rw [toEuclideanLin_apply_eq, WithLp.ofLp_toLp, mulVec_mulVec, ← (hInv g).eq, ← mulVec_mulVec,
+  rw [toLpLin_apply, WithLp.ofLp_toLp, mulVec_mulVec, ← (hInv g).eq, ← mulVec_mulVec,
     hv, mulVec_smul]
 
 variable (G) in
@@ -279,10 +274,10 @@ theorem iSup_momentumSector {H : Matrix (Config fun _ : V ↦ α) (Config fun _ 
         induction n with
         | zero => simp
         | succ n ih =>
-          rw [pow_succ', mul_apply_eq_comp, hR, ih, pow_succ', toEuclideanLin_apply_eq,
-            toEuclideanLin_apply_eq, toEuclideanLin_apply_eq, WithLp.ofLp_toLp, mulVec_mulVec]
+          rw [pow_succ', mul_apply_eq_comp, hR, ih, pow_succ', toLpLin_apply,
+            toLpLin_apply, toLpLin_apply, WithLp.ofLp_toLp, mulVec_mulVec]
       have hRN : R g ^ N = 1 := LinearMap.ext fun v ↦ Subtype.ext <| by
-        rw [hRpow, hpow, toEuclideanLin_apply_eq, one_mulVec, WithLp.toLp_ofLp]; rfl
+        rw [hRpow, hpow, toLpLin_apply, one_mulVec, WithLp.toLp_ofLp]; rfl
       simp [hRN]
   have htop : ⨆ χ : G → ℂ, ⨅ g, eigenspace (R g) (χ g) = ⊤ := by
     have := iSup_iInf_maxGenEigenspace_eq_top_of_iSup_maxGenEigenspace_eq_top_of_commute R hcomm

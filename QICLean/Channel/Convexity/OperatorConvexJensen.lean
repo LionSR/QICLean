@@ -92,13 +92,6 @@ private lemma spectrum_submatrix_equiv {m n : Type*} [Fintype m] [DecidableEq m]
     (Matrix.reindexAlgEquiv ℂ ℂ e).restrictScalars ℝ
   exact AlgEquiv.spectrum_eq φ A
 
-private lemma spectrum_conj_unitary {k : Type*} [Fintype k] [DecidableEq k]
-    (A : Matrix k k ℂ) (U : unitary (Matrix k k ℂ)) :
-    spectrum ℝ ((U : Matrix k k ℂ) * A * star (U : Matrix k k ℂ)) = spectrum ℝ A := by
-  let φ : Matrix k k ℂ ≃ₐ[ℝ] Matrix k k ℂ :=
-    (Unitary.conjStarAlgAut ℂ (Matrix k k ℂ) U).toAlgEquiv.restrictScalars ℝ
-  exact AlgEquiv.spectrum_eq φ A
-
 /-- Transport operator convexity from `Fin d` to an arbitrary finite index type. -/
 theorem IsOperatorConvexOn.apply {I : Set ℝ} {f : ℝ → ℝ} (hf : IsOperatorConvexOn I f)
     {n : Type*} [Fintype n] [DecidableEq n] {A B : Matrix n n ℂ}
@@ -421,7 +414,8 @@ private lemma reflection_average_le {I : Set ℝ} {f : ℝ → ℝ} (hf : IsOper
   have hUMh : (U * M * U).IsHermitian := by
     rw [IsHermitian, conjTranspose_mul, conjTranspose_mul, hUh.eq, hM.eq, Matrix.mul_assoc]
   have hspUM : spectrum ℝ (U * M * U) ⊆ I := by
-    rw [← hUM_eq]; simpa only using (spectrum_conj_unitary M Uu).symm ▸ hspM
+    rw [← hUM_eq]
+    exact Unitary.spectrum_star_right_conjugate (R := ℝ) (a := M) (U := Uu) ▸ hspM
   refine ⟨(hM.smul (IsSelfAdjoint.all _)).add (hUMh.smul (IsSelfAdjoint.all _)), ?_, ?_⟩
   · have h1U : (1 / 2 : ℝ) • (1 + U) = P := by
       have : (1 : Matrix n n ℂ) + U = (2 : ℝ) • P := by simp only [U]; abel
@@ -776,13 +770,6 @@ theorem sumBlockMap_one {ι m n : Type*} [Fintype ι] [DecidableEq ι] [Decidabl
   refine Finset.sum_congr rfl fun i _ ↦ congrArg (T i) ?_
   ext p q; simp [Matrix.one_apply]
 
-/-- `Matrix.blockDiagonal A` is Hermitian when every `A i` is Hermitian. -/
-theorem isHermitian_blockDiagonal {ι m : Type*} [DecidableEq ι]
-    {A : ι → Matrix m m ℂ} (hA : ∀ i, (A i).IsHermitian) :
-    (Matrix.blockDiagonal A).IsHermitian := by
-  rw [IsHermitian, Matrix.blockDiagonal_conjTranspose]
-  exact congrArg Matrix.blockDiagonal (funext fun i ↦ (hA i).eq)
-
 /-- Functional calculus acts blockwise on `Matrix.blockDiagonal A`. -/
 theorem cfc_blockDiagonal {ι m : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype m] [DecidableEq m] {A : ι → Matrix m m ℂ} (hA : ∀ i, (A i).IsHermitian)
@@ -880,7 +867,7 @@ theorem IsOperatorConvexOn.jensen_sum_subunital {I : Set ℝ} {f : ℝ → ℝ}
     cfc f (∑ i, T i (A i)) ≤ ∑ i, T i (cfc f (A i)) := by
   classical
   have h := hf.jensen_subunital h0 hf0 (sumBlockMap_isPositive hT)
-    (by rwa [sumBlockMap_one]) (isHermitian_blockDiagonal hA)
+    (by rwa [sumBlockMap_one]) (isHermitian_blockDiagonal_iff.mpr hA)
     (spectrum_blockDiagonal_subset hspA)
   rwa [cfc_blockDiagonal hA f, sumBlockMap_blockDiagonal, sumBlockMap_blockDiagonal] at h
 

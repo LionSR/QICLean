@@ -122,30 +122,6 @@ theorem map_posSemidef_supported_on_support_of_map
   exact (le_trace_smul_of_supported hA hρ.isOrthogonalProjection_supportProj hAsupport).trans
     (smul_le_smul_of_nonneg_left hc hA.trace_nonneg)
 
-/-- **Wolf Proposition 6.10, positive-input form.** Let `ρ` be a positive
-semidefinite fixed point of a positive map `T`, and let `Q` be
-the support projection of `ρ`.  If a positive semidefinite matrix `A` is
-supported on `Q`, then `T A` is supported on `Q`.
-
-The proof is purely an order argument.  One has `A ≤ tr(A) Q`, while `Q` is
-bounded above by a positive scalar multiple of `ρ`.  Positivity and `T ρ = ρ`
-therefore place `T A` below a scalar multiple of `ρ`, so the support projection
-of `ρ` absorbs `T A`. Trace preservation is not used in this support
-invariance step.
-
-Source: Wolf, Proposition 6.10; local source
-`Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1241--1258. -/
-theorem map_posSemidef_supported_on_fixedPoint_support
-    {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
-    {ρ A : Mat} (hρ : ρ.PosSemidef) (hρfix : T ρ = ρ)
-    (hA : A.PosSemidef)
-    (hAsupport : hρ.supportProj * A * hρ.supportProj = A) :
-    hρ.supportProj * T A * hρ.supportProj = T A := by
-  apply map_posSemidef_supported_on_support_of_map hT hρ
-  · rw [hρfix, hρ.supportProj_mul_self, hρ.mul_supportProj_self]
-  · exact hA
-  · exact hAsupport
-
 /-- A linear map that preserves the positive semidefinite matrices in the corner of a projection
 preserves the whole corner, since positive semidefinite matrices span. -/
 private theorem map_supported_of_forall_posSemidef {T : Mat →ₗ[ℂ] Mat} {Q X : Mat}
@@ -278,8 +254,8 @@ theorem trace_one_sub_stationaryProj_mul_map_stationaryProj_eq_zero
     let Q := (hσ.1).supportProj
     Matrix.trace ((1 - Q) * T Q) = 0 := by
   have hQ := hσ.1.isOrthogonalProjection_supportProj
-  have h := map_posSemidef_supported_on_fixedPoint_support hT hσ.1 hσfix
-    (isOrthogonalProjection_posSemidef hQ) (by rw [hQ.2, hQ.2])
+  have h := map_supported_on_fixedPoint_support hT hσ.1 hσfix (X := hσ.1.supportProj)
+    (by rw [hQ.2, hQ.2])
   dsimp only
   rw [← h, Matrix.sub_mul, Matrix.one_mul, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hQ.2, sub_self,
     trace_zero]

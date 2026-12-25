@@ -269,7 +269,7 @@ theorem scalarConditionalExpectation_isCPMap
               _ = Matrix.trace (X * σ) := by rw [hSS]
               _ = Matrix.trace (σ * X) := Matrix.trace_mul_comm _ _
   -- The Kraus family yields a CP map.
-  have hcpK : IsCPMap (Kraus.mapLM K) := isCPMap_of_krausMapLM K
+  have hcpK : IsCPMap (Kraus.mapLM K) := Kraus.isCPMap_mapLM K
   -- Rewrite `scalarConditionalExpectation σ` as `(σ.trace.re)⁻¹ • Kraus.mapLM K`.
   have htr_nn : (0 : ℂ) ≤ σ.trace := Matrix.PosSemidef.trace_nonneg hσ
   have htr_re_nn : (0 : ℝ) ≤ σ.trace.re := (RCLike.nonneg_iff.mp htr_nn).1

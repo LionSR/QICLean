@@ -13,6 +13,7 @@ import QICLean.Analysis.TraceInequality.TraceMulBound
 import QICLean.Channel.Schmidt.NumericalRadiusTraceFunctional
 import QICLean.ManyBody.Thermal.Chain.Blocks
 import QICLean.ManyBody.Thermal.Chain.Mass
+import QICLean.Analysis.Norm.NormedRingTelescoping
 
 /-!
 # The Gibbs state of a chain as an ordered product of local operators
@@ -106,13 +107,8 @@ theorem exists_ordered_product_halfExp [Nonempty (Config X)] (hΦ : ∀ i, (Φ.t
         commute_of_mem_supportedOperators_of_disjoint
           (supportedOperators_mono inter_subset_left (hWm k)) (hB 0 k)
           (disjoint_betweenRegion_fromRegion _ _ _).symm
-      have hUU' : U' k * U k = 1 := mul_eq_one_comm.1 (hUU k)
-      have hU'c : Commute (U' k) (halfExp (Φ.betweenHam pos 0 k)) := by
-        set B := halfExp (Φ.betweenHam pos 0 k)
-        calc U' k * B = U' k * (B * U k) * U' k := by
-              rw [mul_assoc, mul_assoc B, hUU, mul_one]
-          _ = U' k * U k * B * U' k := by rw [← hUc.eq]; simp only [mul_assoc]
-          _ = B * U' k := by rw [hUU', one_mul]
+      have hU'c : Commute (U' k) (halfExp (Φ.betweenHam pos 0 k)) :=
+        Commute.units_inv_left (u := ⟨U k, U' k, hUU k, mul_eq_one_comm.1 (hUU k)⟩) hUc
       have hec : Commute e (halfExp (Φ.betweenHam pos 0 k)) := hU'c.mul_left (hWc.sub_left hUc)
       set e' := T' k * e * T k
       have he' : ‖e'‖ ≤ a := by
@@ -265,16 +261,12 @@ theorem exists_ordered_product_gibbsState (β : ℝ) {J : ℝ} (hJ0 : 0 ≤ J) (
       refine le_trans ?_ hN2
       refine mul_le_mul_of_nonneg_left ?_ (by positivity)
       exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-    have h1 : (1 + a) ^ L ≤ Real.exp (L * a) := by
-      rw [Real.exp_natCast_mul]
-      gcongr
-      linarith [Real.add_one_le_exp a]
-    have h2 : |L * a| ≤ 1 := by
-      rw [abs_of_nonneg (by positivity)]
-      linarith
-    have h3 := (abs_le.1 (Real.abs_exp_sub_one_le h2)).2
-    rw [abs_of_nonneg (by positivity : 0 ≤ L * a)] at h3
-    linarith
+    have h2 : Real.exp (L * a) ≤ 2 := by
+      have h3 := Real.exp_bound_div_one_sub_of_interval (by positivity) (by linarith : L * a < 1)
+      exact h3.trans ((div_le_iff₀ (by linarith)).2 (by linarith))
+    have h1 := one_add_pow_sub_one_le_mul_exp (y := a) (by positivity) L
+    have h4 : 0 ≤ L * a := by positivity
+    nlinarith
   have hhalf : halfExp ((2 * β) • Ψ).hamiltonian = NormedSpace.exp (-β • Ψ.hamiltonian) := by
     rw [hamiltonian_smul, halfExp, ← Complex.coe_smul, smul_smul, neg_smul, ← Complex.coe_smul β]
     congr 3
