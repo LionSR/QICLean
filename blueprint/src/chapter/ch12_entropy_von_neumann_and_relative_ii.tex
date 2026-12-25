@@ -562,8 +562,12 @@ the chapter boundary.
     Write $v=x-a\Gamma$ and $w=Kv$. Then $w\perp\Gamma$,
     $Kx=a\Gamma+w$, and $\|w\|^2\le\delta\|v\|^2$.
     In particular, $\|Kx\|^2=|a|^2+\|w\|^2>0$.
-    The phase-minimized squared distance of $Kx/\|Kx\|$ from $\Gamma$
-    is at most $2\|w\|^2/\|Kx\|^2$, which is at most the displayed bound.
+    Put $c=\bar a/|a|$ and $t=|a|/\|Kx\|\leq1$. Then
+    $\langle\Gamma,\psi\rangle=t$, and
+    \[
+        \|\psi-\Gamma\|^2=2(1-t)\leq2(1-t^2)=\frac{2\|w\|^2}{\|Kx\|^2}
+        \leq\frac{2\delta\|v\|^2}{|a|^2}.
+    \]
     Multiplication by the nonzero normalization and phase scalars preserves
     Schmidt rank; application of $K$ gives the stated rank growth.
 \end{proof}

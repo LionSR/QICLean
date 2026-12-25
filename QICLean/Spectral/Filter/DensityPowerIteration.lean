@@ -73,76 +73,58 @@ theorem exists_phase_normalized_filter_output
       ‖ψ‖ = 1 ∧
         ‖ψ - Γ‖ ^ 2 ≤
           2 * δ * ‖x - ⟪Γ, x⟫_ℂ • Γ‖ ^ 2 / ‖⟪Γ, x⟫_ℂ‖ ^ 2 := by
-  let a : ℂ := ⟪Γ, x⟫_ℂ
-  let v := x - a • Γ
-  let w := toEuclideanLin K v
-  let y := toEuclideanLin K x
+  set a : ℂ := ⟪Γ, x⟫_ℂ
+  set v := x - a • Γ with hvdef
+  set w := toEuclideanLin K v
+  set y := toEuclideanLin K x
   have hΓΓ : ⟪Γ, Γ⟫_ℂ = 1 := by simp [inner_self_eq_norm_sq_to_K, hΓ]
   have hv : ⟪Γ, v⟫_ℂ = 0 := by
-    simp only [v, inner_sub_right, inner_smul_right, hΓΓ, mul_one, a, sub_self]
-  obtain ⟨hw, hwbound⟩ := perpendicular_shrinking_homogeneous
-    (toEuclideanLin K) Γ δ hperp v hv
-  change ⟪Γ, w⟫_ℂ = 0 at hw
-  change ‖w‖ ^ 2 ≤ δ * ‖v‖ ^ 2 at hwbound
-  have hdecomp : x = a • Γ + v := by dsimp only [v]; module
+    rw [hvdef, inner_sub_right, inner_smul_right, hΓΓ, mul_one, sub_self]
+  obtain ⟨hw, hwbound⟩ : ⟪Γ, w⟫_ℂ = 0 ∧ ‖w‖ ^ 2 ≤ δ * ‖v‖ ^ 2 :=
+    perpendicular_shrinking_homogeneous (toEuclideanLin K) Γ δ hperp v hv
   have hy : y = a • Γ + w := by
-    dsimp only [y, w]
-    rw [hdecomp, map_add, map_smul, hfix]
-  have hyinner : ⟪Γ, y⟫_ℂ = a := by
+    rw [← hfix, ← map_smul, ← map_add, hvdef, add_sub_cancel]
+  have hyΓ : ⟪Γ, y⟫_ℂ = a := by
     rw [hy, inner_add_right, inner_smul_right, hΓΓ, hw, mul_one, add_zero]
-  have hy0 : y ≠ 0 := by
-    intro hz
-    have hh := hyinner
-    simp only [hz, inner_zero_right] at hh
-    exact hoverlap hh.symm
-  have hanorm : 0 < ‖a‖ ^ 2 := pow_pos (norm_pos_iff.mpr hoverlap) 2
+  have ha : 0 < ‖a‖ := norm_pos_iff.2 hoverlap
   have hynorm : ‖y‖ ^ 2 = ‖a‖ ^ 2 + ‖w‖ ^ 2 := by
     rw [hy]
     simpa only [norm_smul, hΓ, mul_one, pow_two] using
       norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := ℂ)
         (a • Γ) w (by simp only [inner_smul_left, hw, mul_zero])
-  let H : Matrix n n ℂ := 1 - vecMulVec (WithLp.ofLp Γ) (star (WithLp.ofLp Γ))
-  have hgap : (H - (0 : ℂ) • 1 - (1 : ℂ) •
-      (1 - vecMulVec (WithLp.ofLp Γ) (star (WithLp.ofLp Γ)))).PosSemidef := by
-    simp only [H, zero_smul, sub_zero, one_smul, sub_self]
-    exact PosSemidef.zero
-  have hHy : toEuclideanLin H y = w := by
-    simp only [H, map_sub, LinearMap.sub_apply, toLpLin_one, LinearMap.id_apply,
-      toEuclideanLin_vecMulVec_star_self_apply, hyinner]
-    rw [hy]
-    module
-  have henergy : (⟪y, toEuclideanLin H y⟫_ℂ).re = ‖w‖ ^ 2 := by
-    rw [hHy, hy, inner_add_left, inner_smul_left, hw, mul_zero, zero_add,
-      inner_self_eq_norm_sq_to_K]
-    exact RCLike.re_ofReal_pow (K := ℂ) ‖w‖ 2
-  obtain ⟨θ, _hmin, hθ⟩ :=
-    exists_isMinOn_sq_norm_normalize_sub_exp_smul_le_of_posSemidef_gap
-      hgap (by norm_num : (0 : ℝ) < 1) hΓ hy0
-  rw [henergy, sub_zero, div_one] at hθ
-  let c : ℂ := exp ((-θ : ℝ) * I)
-  have hc : ‖c‖ = 1 := norm_exp_ofReal_mul_I _
-  have hcancel : c * exp (θ * I) = 1 := by
-    dsimp only [c]
-    rw [Complex.ofReal_neg, neg_mul, Complex.exp_neg, inv_mul_cancel₀ (exp_ne_zero _)]
-  have hdiff : c • (‖y‖⁻¹ : ℂ) • y - Γ =
-      c • ((‖y‖⁻¹ : ℂ) • y - exp (θ * I) • Γ) := by
-    rw [smul_sub, smul_smul c (exp (θ * I)), hcancel, one_smul]
-  refine ⟨hy0, c, hc, ?_, ?_⟩
-  · rw [norm_smul, hc, one_mul]
-    change ‖(‖y‖⁻¹ : ℂ) • y‖ = 1
-    simp only [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg (norm_nonneg _), inv_mul_cancel₀ (norm_ne_zero_iff.mpr hy0)]
-  · rw [hdiff, norm_smul, hc, one_mul]
-    calc
-      _ ≤ 2 * (‖w‖ ^ 2 / ‖y‖ ^ 2) := hθ
-      _ ≤ 2 * (δ * ‖v‖ ^ 2 / ‖y‖ ^ 2) :=
-        mul_le_mul_of_nonneg_left
-          (div_le_div_of_nonneg_right hwbound (sq_nonneg _)) (by norm_num)
-      _ ≤ 2 * (δ * ‖v‖ ^ 2 / ‖a‖ ^ 2) := by
-        apply mul_le_mul_of_nonneg_left _ (by norm_num)
-        apply div_le_div_of_nonneg_left ((sq_nonneg _).trans hwbound) hanorm
-        linarith [sq_nonneg ‖w‖]
-      _ = _ := by change _ = 2 * δ * ‖v‖ ^ 2 / ‖a‖ ^ 2; ring
+  have hyn : 0 < ‖y‖ := by
+    refine (norm_nonneg y).lt_of_ne' fun h ↦ ?_
+    rw [h] at hynorm
+    nlinarith [sq_nonneg ‖w‖, pow_pos ha 2]
+  -- The phase makes the overlap `⟪Γ, ψ⟫` the positive number `t = ‖a‖ / ‖y‖`.
+  set c : ℂ := star a / ‖a‖
+  have hc : ‖c‖ = 1 := by simp [c, ha.ne']
+  set ψ := c • (‖y‖⁻¹ : ℂ) • y
+  have hψ : ‖ψ‖ = 1 := by simp [ψ, norm_smul, hc, hyn.ne']
+  have hinner : ⟪Γ, ψ⟫_ℂ = ((‖a‖ / ‖y‖ : ℝ) : ℂ) := by
+    have h : star a * a = (‖a‖ : ℂ) ^ 2 := by
+      rw [mul_comm]; exact Complex.mul_conj' a
+    have ha' : (‖a‖ : ℂ) ≠ 0 := ofReal_ne_zero.2 ha.ne'
+    rw [inner_smul_right, inner_smul_right, hyΓ]
+    simp only [c]
+    push_cast
+    field_simp
+    linear_combination h
+  refine ⟨norm_pos_iff.1 hyn, c, hc, hψ, ?_⟩
+  have hdist : ‖ψ - Γ‖ ^ 2 = 2 * (1 - ‖a‖ / ‖y‖) := by
+    rw [norm_sub_sq (𝕜 := ℂ), ← inner_conj_symm, hinner, hψ, hΓ]
+    simp
+    ring
+  -- `2 (1 - t) ≤ 2 (1 - t²) = 2 ‖w‖² / ‖y‖²`.
+  have hay : ‖a‖ ≤ ‖y‖ := by
+    refine le_of_sq_le_sq ?_ hyn.le
+    rw [hynorm]; linarith [sq_nonneg ‖w‖]
+  calc ‖ψ - Γ‖ ^ 2 ≤ 2 * ‖w‖ ^ 2 / ‖y‖ ^ 2 := by
+        rw [hdist, le_div_iff₀ (by positivity), eq_sub_of_add_eq' hynorm.symm]
+        have h : (1 - ‖a‖ / ‖y‖) * ‖y‖ ^ 2 = ‖y‖ ^ 2 - ‖a‖ * ‖y‖ := by field_simp
+        nlinarith
+    _ ≤ 2 * ‖w‖ ^ 2 / ‖a‖ ^ 2 := by gcongr
+    _ ≤ 2 * δ * ‖v‖ ^ 2 / ‖a‖ ^ 2 := by rw [mul_assoc 2 δ]; gcongr
 
 end Matrix
 
