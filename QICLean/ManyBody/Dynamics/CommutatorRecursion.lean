@@ -24,9 +24,9 @@ import QICLean.Analysis.Exponential.MatrixFilter
 /-!
 # The local commutator recursion
 
-Let `Φ` be an interaction on a system of sites `X`, with terms `hⱼ` supported on the regions
-`Tⱼ`, and let `H = ∑ⱼ hⱼ` be its Hamiltonian. For a fixed operator `B`, the norm of the
-commutator map `A ↦ [τ_t(A), B]`, restricted to operators `A` supported on a region `S`,
+Let `Φ` be an interaction on a net `𝓡` of local algebras, with terms `hⱼ` in the algebras of the
+regions `Tⱼ`, and let `H = ∑ⱼ hⱼ` be its Hamiltonian. For a fixed operator `B`, the norm of the
+commutator map `A ↦ [τ_t(A), B]`, restricted to operators `A` in the algebra of a region `S`,
 obeys a Volterra inequality whose coefficients are the norms of the terms meeting `S`. No
 positivity, spectral-gap or ground-energy hypothesis is used, the terms are indexed by an
 arbitrary finite type, and no constant depends on the Hilbert-space dimension.
@@ -42,6 +42,10 @@ is deduced from the estimate for a general unitary evolution; the statements abo
 interaction `Φ : Interaction X T` with supports `T : κ → Finset V` on an arbitrary system of
 sites, in place of a family `h : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ` with supports
 `T : κ → Set ι`, and use `ManyBody.supportedOperators` and `ManyBody.heisenbergEvolution`.
+
+The net is any family of `*`-subalgebras of a matrix algebra with `ManyBody.IsLocalNet`. Where `B`
+is localized as well, it belongs to a second family `𝓕`, `ManyBody.IsObservableNet 𝓡 𝓕`. For a
+system of sites `X` both are `ManyBody.supportedOperators X`, and `Φ : Interaction X T`.
 
 ## Main definitions
 
@@ -160,23 +164,24 @@ open scoped Matrix.Norms.L2Operator
 
 namespace ManyBody
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
-  [∀ v, DecidableEq (X v)]
+variable {V n : Type*} [Fintype n] [DecidableEq n]
+  {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)}
 
 /-- The norm of the Heisenberg commutator map `A ↦ [τ_t(A), B]`, with
-`τ_t(A) = e^{itH} A e^{-itH}`, restricted to operators supported on the region `S`. This is
+`τ_t(A) = e^{itH} A e^{-itH}`, restricted to the operators of `𝓡 S`. This is
 the finite-volume quantity of Hastings–Koma, arXiv:math-ph/0507008, Appendix A, (A.13), and
 the function `F(X, t)` in the proof of OpenAI, *A two-dimensional area law from a global
 spectral gap*, Lemma 4.1 (`03-quasilocal.tex`, lines 70–74). -/
-noncomputable def heisenbergCommutatorNorm (H B : Matrix (Config X) (Config X) ℂ)
+noncomputable def heisenbergCommutatorNorm
+    (𝓡 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)) (H B : Matrix n n ℂ)
     (S : Finset V) (t : ℝ) : ℝ :=
-  supportedCommutatorNorm (Complex.I • H) B (supportedOperators X S).toSubalgebra.toSubmodule t
+  supportedCommutatorNorm (Complex.I • H) B (𝓡 S).toSubalgebra.toSubmodule t
 
 /-- Reversing time is the same as negating the Hamiltonian in the restricted commutator
 norm. -/
-theorem heisenbergCommutatorNorm_neg_time (H B : Matrix (Config X) (Config X) ℂ)
+theorem heisenbergCommutatorNorm_neg_time (H B : Matrix n n ℂ)
     (S : Finset V) (t : ℝ) :
-    heisenbergCommutatorNorm H B S (-t) = heisenbergCommutatorNorm (-H) B S t := by
+    heisenbergCommutatorNorm 𝓡 H B S (-t) = heisenbergCommutatorNorm 𝓡 (-H) B S t := by
   simp only [heisenbergCommutatorNorm, supportedCommutatorNorm, supportedCommutatorMap,
     smul_neg, neg_smul, neg_neg]
 
@@ -184,65 +189,66 @@ theorem heisenbergCommutatorNorm_neg_time (H B : Matrix (Config X) (Config X) �
 as a factor. This is the operator-norm characterization of Hastings–Koma, Appendix A,
 (A.13). -/
 theorem norm_heisenberg_commutator_le_heisenbergCommutatorNorm
-    (H B : Matrix (Config X) (Config X) ℂ) (S : Finset V) (t : ℝ)
-    {A : Matrix (Config X) (Config X) ℂ} (hA : A ∈ supportedOperators X S) :
+    (H B : Matrix n n ℂ) (S : Finset V) (t : ℝ)
+    {A : Matrix n n ℂ} (hA : A ∈ 𝓡 S) :
     ‖heisenbergEvolution H t A * B - B * heisenbergEvolution H t A‖ ≤
-      heisenbergCommutatorNorm H B S t * ‖A‖ :=
+      heisenbergCommutatorNorm 𝓡 H B S t * ‖A‖ :=
   norm_commutator_le_supportedCommutatorNorm (Complex.I • H) B
-    (supportedOperators X S).toSubalgebra.toSubmodule t hA
+    (𝓡 S).toSubalgebra.toSubmodule t hA
 
 /-- A bound on the commutators of the supported observables bounds the restricted commutator
 norm. -/
-theorem heisenbergCommutatorNorm_le_of_forall (H B : Matrix (Config X) (Config X) ℂ)
+theorem heisenbergCommutatorNorm_le_of_forall (H B : Matrix n n ℂ)
     (S : Finset V) (t : ℝ) {M : ℝ} (hM : 0 ≤ M)
-    (h : ∀ A ∈ supportedOperators X S,
+    (h : ∀ A ∈ 𝓡 S,
       ‖heisenbergEvolution H t A * B - B * heisenbergEvolution H t A‖ ≤ M * ‖A‖) :
-    heisenbergCommutatorNorm H B S t ≤ M :=
+    heisenbergCommutatorNorm 𝓡 H B S t ≤ M :=
   (supportedCommutatorMap (Complex.I • H) B
-    (supportedOperators X S).toSubalgebra.toSubmodule t).opNorm_le_bound hM fun A ↦
+    (𝓡 S).toSubalgebra.toSubmodule t).opNorm_le_bound hM fun A ↦
       h A A.property
 
 /-- For a Hermitian generator the restricted commutator norm is at most `2 ‖B‖` at every
 time. -/
-theorem heisenbergCommutatorNorm_le_two_mul {H : Matrix (Config X) (Config X) ℂ}
-    (hH : H.IsHermitian) (B : Matrix (Config X) (Config X) ℂ) (S : Finset V) (t : ℝ) :
-    heisenbergCommutatorNorm H B S t ≤ 2 * ‖B‖ :=
+theorem heisenbergCommutatorNorm_le_two_mul {H : Matrix n n ℂ}
+    (hH : H.IsHermitian) (B : Matrix n n ℂ) (S : Finset V) (t : ℝ) :
+    heisenbergCommutatorNorm 𝓡 H B S t ≤ 2 * ‖B‖ :=
   heisenbergCommutatorNorm_le_of_forall H B S t (by positivity) fun A _ ↦ by
     simpa only [norm_heisenbergEvolution hH] using
       norm_commutator_le (heisenbergEvolution H t A) B
 
 /-- The restricted commutator norm is nonnegative. -/
-theorem heisenbergCommutatorNorm_nonneg (H B : Matrix (Config X) (Config X) ℂ)
-    (S : Finset V) (t : ℝ) : 0 ≤ heisenbergCommutatorNorm H B S t :=
+theorem heisenbergCommutatorNorm_nonneg (H B : Matrix n n ℂ)
+    (S : Finset V) (t : ℝ) : 0 ≤ heisenbergCommutatorNorm 𝓡 H B S t :=
   norm_nonneg _
 
 /-- The restricted commutator norm depends continuously on time. -/
-theorem continuous_heisenbergCommutatorNorm (H B : Matrix (Config X) (Config X) ℂ)
-    (S : Finset V) : Continuous (heisenbergCommutatorNorm H B S) :=
+theorem continuous_heisenbergCommutatorNorm (H B : Matrix n n ℂ)
+    (S : Finset V) : Continuous (heisenbergCommutatorNorm 𝓡 H B S) :=
   (continuous_supportedCommutatorMap (Complex.I • H) B
-    (supportedOperators X S).toSubalgebra.toSubmodule).norm
+    (𝓡 S).toSubalgebra.toSubmodule).norm
 
 /-- The dimension-free local commutator recursion. The terms of `Φ` are Hermitian and may
 have either sign; the index type is arbitrary, so several terms may share a support. No
 spectral-gap assumption is used. Source context: Hastings–Koma, arXiv:math-ph/0507008,
 Appendix A, (A.12)–(A.14); OpenAI area law, Lemma 4.1, `eq:quasilocal-lr-recursion`
 (`03-quasilocal.tex`, lines 75–91). -/
-theorem heisenbergCommutatorNorm_le_integral {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (Φ : Interaction X T) (hHerm : ∀ j, (Φ.term j).IsHermitian)
-    (B : Matrix (Config X) (Config X) ℂ) (S : Finset V) (t : ℝ) (ht : 0 ≤ t) :
-    heisenbergCommutatorNorm Φ.hamiltonian B S t ≤
-      heisenbergCommutatorNorm Φ.hamiltonian B S 0 +
+theorem heisenbergCommutatorNorm_le_integral [DecidableEq V] [IsLocalNet 𝓡]
+    {κ : Type*} [Fintype κ] {T : κ → Finset V}
+    (Φ : LocalInteraction 𝓡 T) (hHerm : ∀ j, (Φ.term j).IsHermitian)
+    (B : Matrix n n ℂ) (S : Finset V) (t : ℝ) (ht : 0 ≤ t) :
+    heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B S t ≤
+      heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B S 0 +
       2 * ∑ j, if Disjoint S (T j) then 0 else
         ‖Φ.term j‖ * ∫ s in (0 : ℝ)..t,
-          heisenbergCommutatorNorm Φ.hamiltonian B (T j) s := by
+          heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B (T j) s := by
   set H := Φ.hamiltonian
-  set U : ℝ → Matrix (Config X) (Config X) ℂ := hermitianUnitaryPath (-H)
-  have hH : H.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
-  have hτ (s : ℝ) (A : Matrix (Config X) (Config X) ℂ) :
+  set U : ℝ → Matrix n n ℂ := hermitianUnitaryPath (-H)
+  have hH : H.IsHermitian := LocalInteraction.isHermitian_hamiltonian hHerm
+  have hτ (s : ℝ) (A : Matrix n n ℂ) :
       (U s)ᴴ * A * U s = heisenbergEvolution H s A := by
     rw [SpectralFilter.hermitianUnitaryPath_conjTranspose hH.neg, heisenbergEvolution_def]
     simp [U, hermitianUnitaryPath]
-  set g : κ → ℝ → ℝ := fun j ↦ heisenbergCommutatorNorm H B (T j)
+  set g : κ → ℝ → ℝ := fun j ↦ heisenbergCommutatorNorm 𝓡 H B (T j)
   have hg (j : κ) : Continuous (g j) := continuous_heisenbergCommutatorNorm H B (T j)
   have hint (j : κ) : 0 ≤ ∫ s in (0 : ℝ)..t, g j s :=
     intervalIntegral.integral_nonneg_of_forall ht fun s ↦ heisenbergCommutatorNorm_nonneg _ _ _ _
@@ -263,7 +269,7 @@ theorem heisenbergCommutatorNorm_le_integral {κ : Type*} [Fintype κ] {T : κ �
         Finset.sum_mul, ← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun j _ ↦ ?_
       split_ifs with hj
-      · rw [((commute_of_mem_supportedOperators_of_disjoint hA (Φ.mem j) hj).neg_right).eq,
+      · rw [((IsLocalNet.commute_of_disjoint hj hA (Φ.mem j)).neg_right).eq,
           sub_self, mul_zero, zero_mul, sub_zero]
       · rfl)
     (continuous_finsetSum _ fun j _ ↦ by
@@ -289,30 +295,30 @@ theorem heisenbergCommutatorNorm_le_integral {κ : Type*} [Fintype κ] {T : κ �
 
 /-- The initial commutator norm is bounded independently of the support size and the
 Hilbert-space dimension. -/
-theorem heisenbergCommutatorNorm_zero_le (H B : Matrix (Config X) (Config X) ℂ)
-    (S : Finset V) : heisenbergCommutatorNorm H B S 0 ≤ 2 * ‖B‖ := by
+theorem heisenbergCommutatorNorm_zero_le (H B : Matrix n n ℂ)
+    (S : Finset V) : heisenbergCommutatorNorm 𝓡 H B S 0 ≤ 2 * ‖B‖ := by
   apply (supportedCommutatorMap (Complex.I • H) B
-    (supportedOperators X S).toSubalgebra.toSubmodule 0).opNorm_le_bound
+    (𝓡 S).toSubalgebra.toSubmodule 0).opNorm_le_bound
   · exact mul_nonneg (by norm_num) (norm_nonneg B)
   · intro A
     rw [supportedCommutatorMap_apply]
-    change _ ≤ 2 * ‖B‖ * ‖(A : Matrix (Config X) (Config X) ℂ)‖
+    change _ ≤ 2 * ‖B‖ * ‖(A : Matrix n n ℂ)‖
     simpa only [zero_smul, neg_zero, exp_zero, one_mul, mul_one] using
-      norm_commutator_le (A : Matrix (Config X) (Config X) ℂ) B
+      norm_commutator_le (A : Matrix n n ℂ) B
 
 /-- Disjoint supports make the initial commutator norm vanish. -/
-theorem heisenbergCommutatorNorm_zero_of_disjoint (H B : Matrix (Config X) (Config X) ℂ)
-    (S Y : Finset V) (hB : B ∈ supportedOperators X Y) (hSY : Disjoint S Y) :
-    heisenbergCommutatorNorm H B S 0 = 0 := by
+theorem heisenbergCommutatorNorm_zero_of_disjoint [IsObservableNet 𝓡 𝓕] (H B : Matrix n n ℂ)
+    (S Y : Finset V) (hB : B ∈ 𝓕 Y) (hSY : Disjoint S Y) :
+    heisenbergCommutatorNorm 𝓡 H B S 0 = 0 := by
   have hMap : supportedCommutatorMap (Complex.I • H) B
-      (supportedOperators X S).toSubalgebra.toSubmodule 0 = 0 := by
+      (𝓡 S).toSubalgebra.toSubmodule 0 = 0 := by
     apply ContinuousLinearMap.ext
     intro A
     rw [supportedCommutatorMap_apply]
     simp only [zero_smul, neg_zero, exp_zero, one_mul, mul_one, zero_apply]
-    exact sub_eq_zero.mpr (commute_of_mem_supportedOperators_of_disjoint A.property hB hSY).eq
+    exact sub_eq_zero.mpr (IsObservableNet.commute_field hSY A.property hB).eq
   change ‖supportedCommutatorMap (Complex.I • H) B
-    (supportedOperators X S).toSubalgebra.toSubmodule 0‖ = 0
+    (𝓡 S).toSubalgebra.toSubmodule 0‖ = 0
   rw [hMap, norm_zero]
 
 end ManyBody
@@ -352,73 +358,37 @@ open scoped Matrix.Norms.L2Operator
 
 namespace ManyBody
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
-  [∀ v, DecidableEq (X v)]
+variable {V n : Type*} [Fintype n] [DecidableEq n]
+  {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)}
 
 /-- If every interaction support lies inside `C` or is disjoint from `C`, the
 Heisenberg evolution of an operator supported on `C` commutes with every operator
 acting on a set disjoint from `C`, at every time. Source: OpenAI area law,
 Lemma 4.1, the exact vanishing at infinite induced-graph distance
 (`03-quasilocal.tex`, lines 63 and 113–114). -/
-theorem commute_heisenbergEvolution_of_closed {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (Φ : Interaction X T) (C D : Finset V) (hClosed : ∀ j, T j ⊆ C ∨ Disjoint (T j) C)
-    (hCD : Disjoint C D) {A B : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X C) (hB : B ∈ supportedOperators X D) (t : ℝ) :
+theorem commute_heisenbergEvolution_of_closed [IsObservableNet 𝓡 𝓕]
+    {κ : Type*} [Fintype κ] {T : κ → Finset V}
+    (Φ : LocalInteraction 𝓡 T) (C D : Finset V) (hClosed : ∀ j, T j ⊆ C ∨ Disjoint (T j) C)
+    (hCD : Disjoint C D) {A B : Matrix n n ℂ}
+    (hA : A ∈ 𝓡 C) (hB : B ∈ 𝓕 D) (t : ℝ) :
     Commute (heisenbergEvolution Φ.hamiltonian t A) B := by
-  let : NormedAlgebra ℚ (Matrix (Config X) (Config X) ℂ) :=
-    .restrictScalars ℚ ℝ (Matrix (Config X) (Config X) ℂ)
+  classical
   let HC := ∑ j, if T j ⊆ C then Φ.term j else 0
   let HO := ∑ j, if T j ⊆ C then 0 else Φ.term j
-  have hHC : HC ∈ supportedOperators X C := by
-    refine sum_mem fun j _ => ?_
+  have hHC : HC ∈ 𝓡 C := sum_mem fun j _ ↦ by
     split_ifs with hj
-    · exact supportedOperators_mono hj (Φ.mem j)
-    · exact zero_mem _
-  have hHOcomm : ∀ M ∈ supportedOperators X C, Commute HO M := by
-    intro M hM
-    refine Commute.sum_left _ _ _ fun j _ => ?_
+    exacts [IsLocalNet.mono hj (Φ.mem j), zero_mem _]
+  have hHO {M} (hM : M ∈ 𝓡 C) : Commute HO M := Commute.sum_left _ _ _ fun j _ ↦ by
     split_ifs with hj
-    · exact Commute.zero_left _
-    · exact commute_of_mem_supportedOperators_of_disjoint (Φ.mem j) hM
-        ((hClosed j).resolve_left hj)
+    exacts [Commute.zero_left _,
+      IsLocalNet.commute_of_disjoint ((hClosed j).resolve_left hj) (Φ.mem j) hM]
   have hSplit : Φ.hamiltonian = HC + HO := by
     rw [LocalInteraction.hamiltonian, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    split_ifs <;> simp
-  have hCO : Commute HC HO := (hHOcomm HC hHC).symm
-  have hexp (s : ℝ) : exp (s • (Complex.I • Φ.hamiltonian)) =
-      exp (s • (Complex.I • HC)) * exp (s • (Complex.I • HO)) := by
-    rw [hSplit, smul_add, smul_add]
-    exact exp_add_of_commute ((hCO.smul_left _).smul_right _ |>.smul_left _ |>.smul_right _)
-  have hOA (s : ℝ) : Commute (exp (s • (Complex.I • HO))) A :=
-    (((hHOcomm A hA).smul_left Complex.I).smul_left s).exp_left
-  have hCB : Commute HC B := commute_of_mem_supportedOperators_of_disjoint hHC hB hCD
-  have hCB' (s : ℝ) : Commute (exp (s • (Complex.I • HC))) B :=
-    ((hCB.smul_left Complex.I).smul_left s).exp_left
-  have hAB : Commute A B := commute_of_mem_supportedOperators_of_disjoint hA hB hCD
-  have hEq : heisenbergEvolution Φ.hamiltonian t A =
-      exp (t • (Complex.I • HC)) * A * exp ((-t) • (Complex.I • HC)) := by
-    rw [heisenbergEvolution_def, hexp, hexp]
-    have hcancel : exp (t • (Complex.I • HO)) * exp ((-t) • (Complex.I • HO)) = 1 := by
-      rw [← exp_add_of_commute (((Commute.refl HO).smul_left Complex.I).smul_right
-        Complex.I |>.smul_left t |>.smul_right (-t))]
-      simp
-    calc
-      exp (t • (Complex.I • HC)) * exp (t • (Complex.I • HO)) * A *
-          (exp ((-t) • (Complex.I • HC)) * exp ((-t) • (Complex.I • HO))) =
-          exp (t • (Complex.I • HC)) * A *
-            (exp (t • (Complex.I • HO)) * exp ((-t) • (Complex.I • HO))) *
-              exp ((-t) • (Complex.I • HC)) := by
-        rw [mul_assoc (exp (t • (Complex.I • HC))), (hOA t).eq]
-        have hc : Commute (exp ((-t) • (Complex.I • HC)))
-            (exp ((-t) • (Complex.I • HO))) :=
-          ((((hCO.smul_left Complex.I).smul_right Complex.I).smul_left (-t)).smul_right
-            (-t)).exp
-        rw [hc.eq]
-        noncomm_ring
-      _ = _ := by rw [hcancel, mul_one]
-  rw [hEq]
-  exact ((hCB' t).mul_left hAB).mul_left (hCB' (-t))
+    exact Finset.sum_congr rfl fun j _ ↦ by split_ifs <;> simp
+  have hCB (s : ℝ) : Commute (exp (s • (Complex.I • HC))) B :=
+    (((IsObservableNet.commute_field hCD hHC hB).smul_left Complex.I).smul_left s).exp_left
+  rw [hSplit, heisenbergEvolution_add_of_commute (hHO hHC).symm (hHO hA), heisenbergEvolution_def]
+  exact ((hCB t).mul_left (IsObservableNet.commute_field hCD hA hB)).mul_left (hCB (-t))
 
 end ManyBody
 

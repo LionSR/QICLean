@@ -43,6 +43,18 @@ variable {F : Type*} [Fintype F] [DecidableEq F]
   [∀ f, Nonempty (ι f)]
 
 omit [Fintype F] in
+/-- The regions of a band and those of a band around it are nested or disjoint. -/
+private theorem subset_or_disjoint_of_union_subset {U Y U' Y' A B : Finset F}
+    (h : U ∪ Y ⊆ U') (hd : Disjoint U' Y') (hA : A = U ∨ A = Y ∨ A = U ∪ Y)
+    (hB : B = U' ∨ B = Y' ∨ B = U' ∪ Y') : A ⊆ B ∨ B ⊆ A ∨ Disjoint A B := by
+  have hA' : A ⊆ U' := by
+    rcases hA with rfl | rfl | rfl
+    exacts [Finset.subset_union_left.trans h, Finset.subset_union_right.trans h, h]
+  rcases hB with rfl | rfl | rfl
+  exacts [Or.inl hA', Or.inr (Or.inr (hd.mono_left hA')),
+    Or.inl (hA'.trans Finset.subset_union_left)]
+
+omit [Fintype F] in
 /-- Successive disjoint bands form a laminar family, including their inner
 regions and inner-region unions.
 
@@ -55,22 +67,8 @@ theorem replicaBandRegions_subset_or_disjoint {K : ℕ} (U Y : Fin K → Finset 
     (hR : R = U g ∨ R = Y g ∨ R = U g ∪ Y g)
     (hS : S = U h ∨ S = Y h ∨ S = U h ∪ Y h) :
     R ⊆ S ∨ S ⊆ R ∨ Disjoint R S := by
-  have hforward {i j : Fin K} {A B : Finset F} (hij : i < j)
-      (hA : A = U i ∨ A = Y i ∨ A = U i ∪ Y i)
-      (hB : B = U j ∨ B = Y j ∨ B = U j ∪ Y j) :
-      A ⊆ B ∨ B ⊆ A ∨ Disjoint A B := by
-    have hAi : A ⊆ U i ∪ Y i := by
-      rcases hA with rfl | rfl | rfl
-      · exact Finset.subset_union_left
-      · exact Finset.subset_union_right
-      · exact Finset.Subset.refl _
-    have hAj := hAi.trans (hnest i j hij)
-    rcases hB with rfl | rfl | rfl
-    · exact Or.inl hAj
-    · exact Or.inr (Or.inr ((hdisj j).mono_left hAj))
-    · exact Or.inl (hAj.trans Finset.subset_union_left)
   rcases lt_trichotomy g h with hgh | rfl | hhg
-  · exact hforward hgh hR hS
+  · exact subset_or_disjoint_of_union_subset (hnest g h hgh) (hdisj h) hR hS
   · rcases hR with rfl | rfl | rfl <;> rcases hS with rfl | rfl | rfl
     all_goals first
       | exact Or.inl (Finset.Subset.refl _)
@@ -80,10 +78,26 @@ theorem replicaBandRegions_subset_or_disjoint {K : ℕ} (U Y : Fin K → Finset 
       | exact Or.inr (Or.inl Finset.subset_union_right)
       | exact Or.inr (Or.inr (hdisj g))
       | exact Or.inr (Or.inr (hdisj g).symm)
-  · rcases hforward hhg hS hR with hSR | hRS | hd
+  · rcases subset_or_disjoint_of_union_subset (hnest h g hhg) (hdisj g) hS hR with
+      hSR | hRS | hd
     · exact Or.inr (Or.inl hSR)
     · exact Or.inl hRS
     · exact Or.inr (Or.inr hd.symm)
+
+/-- The factors of two bands commute when their regions are pairwise nested or disjoint. -/
+private theorem commute_pinnedFactor {t : ℝ} (ht : 0 ≤ t) (k : ℕ) {U Y U' Y' : Finset F}
+    (h : ∀ {A B : Finset F}, A = U ∨ A = Y ∨ A = U ∪ Y → B = U' ∨ B = Y' ∨ B = U' ∪ Y' →
+      A ⊆ B ∨ B ⊆ A ∨ Disjoint A B) :
+    Commute ((replicaMetric ι t k U)⁻¹ * (replicaMetric ι t k (U ∪ Y))⁻¹ * replicaMetric ι t k Y)
+      ((replicaMetric ι t k U')⁻¹ * (replicaMetric ι t k (U' ∪ Y'))⁻¹ *
+        replicaMetric ι t k Y') := by
+  have hinv (Q : Finset F) : (replicaMetric ι t k Q)⁻¹ =
+      labelObservable (subsystemPerm k ι Q) (fun l ↦ (replicaLabelWeight ι t l)⁻¹) :=
+    labelObservable_inv _ (fun l ↦ (replicaLabelWeight_pos ι ht l).ne')
+  simp only [hinv]
+  refine .mul_left (.mul_left ?_ ?_) ?_ <;> refine .mul_right (.mul_right ?_ ?_) ?_ <;>
+    refine commute_labelObservables_subsystemPerm_of_laminar ι k ?_ _ _ <;>
+    exact h (by simp) (by simp)
 
 /-- The actual ordered pinned leaf is positive definite. Positivity of each
 metric, inverse, and product is derived from the replica weights and the
@@ -101,48 +115,21 @@ theorem posDef_replicaPinnedLeaf {t : ℝ} (ht : 0 ≤ t) (k K : ℕ)
           replicaMetric ι t k (Y g)) ^ 2).prod.PosDef := by
   classical
   let W : Finset F → Matrix (Config k ι) (Config k ι) ℂ := replicaMetric ι t k
-  let w : IrrepLabel (Equiv.Perm (Fin k)) → ℝ := replicaLabelWeight ι t
   let root : Fin K → Matrix (Config k ι) (Config k ι) ℂ := fun g ↦
     (W (U g))⁻¹ * (W (U g ∪ Y g))⁻¹ * W (Y g)
-  have hinv (Q : Finset F) : (W Q)⁻¹ =
-      labelObservable (subsystemPerm k ι Q) (fun l ↦ (w l)⁻¹) :=
-    labelObservable_inv _ (fun l ↦ (replicaLabelWeight_pos ι ht l).ne')
-  have hcentral (g h : Fin K) (A B : Finset F)
-      (hA : A = U g ∨ A = Y g ∨ A = U g ∪ Y g)
-      (hB : B = U h ∨ B = Y h ∨ B = U h ∪ Y h)
-      (f f' : IrrepLabel (Equiv.Perm (Fin k)) → ℝ) :
-      Commute (labelObservable (subsystemPerm k ι A) f)
-        (labelObservable (subsystemPerm k ι B) f') :=
-    commute_labelObservables_subsystemPerm_of_laminar ι k
-      (replicaBandRegions_subset_or_disjoint U Y hdisj hnest hA hB) f f'
+  have hrootComm (g h : Fin K) : Commute (root g) (root h) :=
+    commute_pinnedFactor ι ht k (replicaBandRegions_subset_or_disjoint U Y hdisj hnest)
   have hroot (g : Fin K) : (root g).PosDef := by
-    have hU := posDef_replicaMetric ι ht k (U g)
-    have hUY := posDef_replicaMetric ι ht k (U g ∪ Y g)
-    have hY := posDef_replicaMetric ι ht k (Y g)
-    have hAB : Commute (W (U g))⁻¹ (W (U g ∪ Y g))⁻¹ := by
-      rw [hinv, hinv]
-      exact hcentral g g _ _ (Or.inl rfl) (Or.inr (Or.inr rfl)) _ _
-    have hAD : Commute (W (U g))⁻¹ (W (Y g)) := by
-      rw [hinv]
-      exact hcentral g g _ _ (Or.inl rfl) (Or.inr (Or.inl rfl)) _ w
-    have hBD : Commute (W (U g ∪ Y g))⁻¹ (W (Y g)) := by
-      rw [hinv]
-      exact hcentral g g _ _ (Or.inr (Or.inr rfl)) (Or.inr (Or.inl rfl)) _ w
-    exact (hU.inv.mul_of_commute hUY.inv hAB).mul_of_commute hY (hAD.mul_left hBD)
-  have hrootComm (g h : Fin K) : Commute (root g) (root h) := by
-    have hleft (B : Finset F) (hB : B = U h ∨ B = Y h ∨ B = U h ∪ Y h)
-        (f : IrrepLabel (Equiv.Perm (Fin k)) → ℝ) :
-        Commute (root g) (labelObservable (subsystemPerm k ι B) f) := by
-      dsimp only [root]
-      rw [hinv, hinv]
-      exact ((hcentral g h _ B (Or.inl rfl) hB _ f).mul_left
-        (hcentral g h _ B (Or.inr (Or.inr rfl)) hB _ f)).mul_left
-          (hcentral g h _ B (Or.inr (Or.inl rfl)) hB w f)
-    change Commute (root g) ((W (U h))⁻¹ * (W (U h ∪ Y h))⁻¹ * W (Y h))
-    rw [hinv, hinv]
-    exact ((hleft (U h) (Or.inl rfl) _).mul_right
-      (hleft (U h ∪ Y h) (Or.inr (Or.inr rfl)) _)).mul_right
-        (hleft (Y h) (Or.inr (Or.inl rfl)) w)
+    have hinv (Q : Finset F) : (W Q)⁻¹ = labelObservable (subsystemPerm k ι Q)
+        (fun l ↦ (replicaLabelWeight ι t l)⁻¹) :=
+      labelObservable_inv _ (fun l ↦ (replicaLabelWeight_pos ι ht l).ne')
+    refine ((posDef_replicaMetric ι ht k (U g)).inv.mul_of_commute
+      (posDef_replicaMetric ι ht k (U g ∪ Y g)).inv ?_).mul_of_commute
+        (posDef_replicaMetric ι ht k (Y g)) (.mul_left ?_ ?_) <;>
+      simp only [W, hinv] <;>
+        refine commute_labelObservables_subsystemPerm_of_laminar ι k ?_ _ _ <;>
+      exact replicaBandRegions_subset_or_disjoint U Y hdisj hnest (g := g) (h := g)
+        (by simp) (by simp)
   let l := List.ofFn fun g : Fin K ↦ root g ^ 2
   have hpos : ∀ A ∈ l, A.PosSemidef :=
     List.forall_mem_ofFn_iff.mpr fun g ↦ (hroot g).posSemidef.pow 2
@@ -188,58 +175,14 @@ theorem replicaPinnedBands_posDef_commute {t : ℝ} (ht : 0 ≤ t) (k K : ℕ)
       ∀ j j' g h, g ≠ h → Commute (D j g) (D j' h) := by
   classical
   intro D
-  let W : Finset F → Matrix (Config k ι) (Config k ι) ℂ := replicaMetric ι t k
-  let w : IrrepLabel (Equiv.Perm (Fin k)) → ℝ := replicaLabelWeight ι t
-  have hinv (A : Finset F) : (W A)⁻¹ =
-      labelObservable (subsystemPerm k ι A) (fun l ↦ (w l)⁻¹) :=
-    labelObservable_inv _ (fun l ↦ (replicaLabelWeight_pos ι ht l).ne')
-  constructor
-  · intro j g
-    exact posDef_replicaPinnedFactor ι ht k (U j g) (Y j g) (hdisj j g)
-  · have hgeom {j j' : J} {g h : Fin K} {A B : Finset F} (hgh : g < h)
-        (hA : A = U j g ∨ A = Y j g ∨ A = U j g ∪ Y j g)
-        (hB : B = U j' h ∨ B = Y j' h ∨ B = U j' h ∪ Y j' h) :
-        A ⊆ B ∨ B ⊆ A ∨ Disjoint A B := by
-      have hA' : A ⊆ U j g ∪ Y j g := by
-        rcases hA with rfl | rfl | rfl
-        · exact Finset.subset_union_left
-        · exact Finset.subset_union_right
-        · exact Finset.Subset.refl _
-      have hAh := hA'.trans (hnest j j' g h hgh)
-      rcases hB with rfl | rfl | rfl
-      · exact Or.inl hAh
-      · exact Or.inr (Or.inr ((hdisj j' h).mono_left hAh))
-      · exact Or.inl (hAh.trans Finset.subset_union_left)
-    have hforward (j j' : J) (g h : Fin K) (hgh : g < h) :
-        Commute (D j g) (D j' h) := by
-      have hcentral (A B : Finset F)
-          (hA : A = U j g ∨ A = Y j g ∨ A = U j g ∪ Y j g)
-          (hB : B = U j' h ∨ B = Y j' h ∨ B = U j' h ∪ Y j' h)
-          (f f' : IrrepLabel (Equiv.Perm (Fin k)) → ℝ) :
-          Commute (labelObservable (subsystemPerm k ι A) f)
-            (labelObservable (subsystemPerm k ι B) f') :=
-        commute_labelObservables_subsystemPerm_of_laminar ι k (hgeom hgh hA hB) f f'
-      have hleft (B : Finset F)
-          (hB : B = U j' h ∨ B = Y j' h ∨ B = U j' h ∪ Y j' h)
-          (f : IrrepLabel (Equiv.Perm (Fin k)) → ℝ) :
-          Commute ((W (U j g))⁻¹ * (W (U j g ∪ Y j g))⁻¹ * W (Y j g))
-            (labelObservable (subsystemPerm k ι B) f) := by
-        rw [hinv, hinv]
-        exact ((hcentral _ B (Or.inl rfl) hB _ f).mul_left
-          (hcentral _ B (Or.inr (Or.inr rfl)) hB _ f)).mul_left
-            (hcentral _ B (Or.inr (Or.inl rfl)) hB w f)
-      have hc : Commute
-          ((W (U j g))⁻¹ * (W (U j g ∪ Y j g))⁻¹ * W (Y j g))
-          ((W (U j' h))⁻¹ * (W (U j' h ∪ Y j' h))⁻¹ * W (Y j' h)) := by
-        conv_rhs => rw [hinv, hinv]
-        exact ((hleft (U j' h) (Or.inl rfl) _).mul_right
-          (hleft (U j' h ∪ Y j' h) (Or.inr (Or.inr rfl)) _)).mul_right
-            (hleft (Y j' h) (Or.inr (Or.inl rfl)) w)
-      exact (hc.pow_left 2).pow_right 2
-    intro j j' g h hgh
-    rcases lt_or_gt_of_ne hgh with hlt | hgt
-    · exact hforward j j' g h hlt
-    · exact (hforward j' j h g hgt).symm
+  have hforward (j j' : J) (g h : Fin K) (hgh : g < h) : Commute (D j g) (D j' h) :=
+    ((commute_pinnedFactor ι ht k (subset_or_disjoint_of_union_subset (hnest j j' g h hgh)
+      (hdisj j' h))).pow_left 2).pow_right 2
+  refine ⟨fun j g ↦ posDef_replicaPinnedFactor ι ht k (U j g) (Y j g) (hdisj j g),
+    fun j j' g h hgh ↦ ?_⟩
+  rcases lt_or_gt_of_ne hgh with hlt | hgt
+  · exact hforward j j' g h hlt
+  · exact (hforward j' j h g hgt).symm
 
 /-- The original far-region factor and its complementary laminar factor
 have the same action on the actual symmetric space. No relation between Q

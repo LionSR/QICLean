@@ -52,6 +52,8 @@ and `TNLean/Algebra/CompactGapBounds.lean`.
   `ManyBody.isGapped_zero_and_groundSpace_eq_iff_re_inner` — for a positive semidefinite `H`
   and a subspace `U` of its kernel, a positive lower bound on the orthogonal complement of `U`
   is the gap above the kernel together with the identification of the kernel with `U`.
+* `ManyBody.IsGapped.convex_combination` — convex combinations of two gapped positive matrices with
+  one kernel keep the kernel and the smaller gap.
 * `ManyBody.groundSpace_zero_eq_of_le`, `ManyBody.forall_hasEigenvalue_of_le`,
   `ManyBody.IsGapped.of_le` — a larger positive matrix whose kernel contains that of `A` has the
   same kernel and keeps the spectral bound and the gap of `A`.
@@ -233,6 +235,37 @@ theorem isGapped_zero_and_groundSpace_eq_iff_re_inner {H : Matrix n n ℂ} (hH :
     exact ⟨heq ▸ hne, heq, h⟩
   · rintro ⟨hne, heq, h⟩
     exact ⟨⟨heq ▸ hne, h⟩, heq⟩
+
+/-- **The segment between two gapped positive matrices with one ground space is gapped.** If `A`
+and `B` are positive semidefinite with the same kernel and gaps `Δ` and `Δ'`, every convex
+combination has that kernel and the gap `min Δ Δ'`. Michalakis and Zwolak, arXiv:1109.1588, the
+path `(1 - s) H₀ + s H₁` between two frustration-free Hamiltonians after Definition
+`def:local_tqo`. -/
+theorem IsGapped.convex_combination {A B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef)
+    {Δ Δ' : ℝ} (hΔ : 0 < Δ) (hΔ' : 0 < Δ') (h : IsGapped A 0 Δ) (h' : IsGapped B 0 Δ')
+    (heq : groundSpace A 0 = groundSpace B 0) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hab : a + b = 1) :
+    IsGapped ((a : ℂ) • A + (b : ℂ) • B) 0 (min Δ Δ') ∧
+      groundSpace ((a : ℂ) • A + (b : ℂ) • B) 0 = groundSpace A 0 := by
+  have hpos : ((a : ℂ) • A + (b : ℂ) • B).PosSemidef :=
+    (hA.smul (by exact_mod_cast ha)).add (hB.smul (by exact_mod_cast hb))
+  obtain ⟨hne, h1⟩ := (isGapped_zero_and_groundSpace_eq_iff_re_inner hA le_rfl hΔ).mp ⟨h, rfl⟩
+  obtain ⟨-, h2⟩ := (isGapped_zero_and_groundSpace_eq_iff_re_inner hB heq.le hΔ').mp ⟨h', heq.symm⟩
+  refine (isGapped_zero_and_groundSpace_eq_iff_re_inner hpos (fun x hx ↦ ?_)
+    (lt_min hΔ hΔ')).mpr ⟨hne, fun v hv ↦ ?_⟩
+  · have hx' := heq ▸ hx
+    rw [mem_groundSpace_iff_mulVec, Complex.ofReal_zero, zero_smul] at hx hx' ⊢
+    rw [add_mulVec, smul_mulVec, smul_mulVec, hx, hx', smul_zero, smul_zero, add_zero]
+  · rw [map_add, map_smul, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
+      LinearMap.smul_apply, inner_add_right, inner_smul_right, inner_smul_right, Complex.add_re,
+      Complex.re_ofReal_mul, Complex.re_ofReal_mul]
+    calc min Δ Δ' * ‖v‖ ^ 2 = a * (min Δ Δ' * ‖v‖ ^ 2) + b * (min Δ Δ' * ‖v‖ ^ 2) := by
+          rw [← add_mul, hab, one_mul]
+      _ ≤ a * (Δ * ‖v‖ ^ 2) + b * (Δ' * ‖v‖ ^ 2) := by
+          gcongr
+          exacts [min_le_left _ _, min_le_right _ _]
+      _ ≤ _ := add_le_add (mul_le_mul_of_nonneg_left (h1 v hv) ha)
+          (mul_le_mul_of_nonneg_left (h2 v hv) hb)
 
 /-- If `0 ≤ A ≤ C` and the kernel of `A` lies in that of `C`, the two kernels agree. -/
 theorem groundSpace_zero_eq_of_le {A C : Matrix n n ℂ} (hA : A.PosSemidef) (hAC : A ≤ C)

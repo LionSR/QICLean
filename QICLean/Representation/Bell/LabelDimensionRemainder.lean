@@ -205,18 +205,6 @@ theorem tendsto_roughLowerRemainder_of_label_dimension
   tendsto_roughLowerRemainderAtWeight_of_label_dimension
     ell Sent hdim Kband (4 / (Kband : ℝ)) c Cf
 
-/-- If `log dim λ_k = k S + o(k)`, then for every `ε > 0` the rough lower remainder at total
-weight four is below `ε` for all sufficiently large numbers of copies (`08-scanner.tex`,
-lines 755–769). -/
-theorem exists_roughLowerRemainder_threshold
-    (ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k))) (Sent : ℝ)
-    (hdim : Asymptotics.IsLittleO atTop
-      (fun k : ℕ => Real.log (ell k).dim - (k : ℝ) * Sent)
-      (fun k : ℕ => (k : ℝ))) (Kband : ℕ) (c Cf εrep : ℝ) (hεrep : 0 < εrep) :
-    ∃ k₀ : ℕ, ∀ k : ℕ, k₀ ≤ k → roughLowerRemainder Kband c Cf ell Sent k < εrep := by
-  have hlim := tendsto_roughLowerRemainder_of_label_dimension ell Sent hdim Kband c Cf
-  exact eventually_atTop.1 (hlim.eventually (gt_mem_nhds hεrep))
-
 /-- The remainder of the sharp lower comparison at weight `a`, divided by `a k`:
 `(2 |log (k+1) + c log (k+2) + a ε_k| + |log ((k+2)^{-C_f} / 2)| + log 2 + log (3/2)) / (a k)`
 (`07-comparators.tex`, lines 585–651). By the convention for real division it is zero at

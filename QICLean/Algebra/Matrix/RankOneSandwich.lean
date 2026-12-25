@@ -120,6 +120,17 @@ theorem vecMulVec_mul_mul_vecMulVec_eq_trace_smul
     ring
   rw [vecMulVec_mul, vecMulVec_mul_vecMulVec, hscalar, vecMulVec_smul]
 
+/-- For a matrix `P` of rank at most one, `Tr(P A P B) = Tr(P A) Tr(P B)`. Every positive power of
+the projection `P` on a pure state is `P`, so this identity says that the generalized covariance
+`Tr(P^τ A P^{1-τ} B) - Tr(P A) Tr(P B)` of a pure state vanishes for `0 < τ < 1`
+(arXiv:1309.0816, after eq. `def_cov`). -/
+theorem trace_vecMulVec_mul_mul_vecMulVec_mul
+    {n : Type*} [Fintype n] (u v : n → ℂ) (A B : Matrix n n ℂ) :
+    trace (vecMulVec u v * A * vecMulVec u v * B) =
+      trace (vecMulVec u v * A) * trace (vecMulVec u v * B) := by
+  rw [vecMulVec_mul_mul_vecMulVec_eq_trace_smul, smul_mul, trace_smul, smul_eq_mul,
+    trace_mul_comm A]
+
 /-- A vanishing trace through a rank-one matrix gives a zero sandwich. -/
 theorem vecMulVec_mul_mul_vecMulVec_eq_zero_of_trace
     {n : Type*} [Fintype n] (ρ Φ : n → ℂ) (P : Matrix n n ℂ)

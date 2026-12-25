@@ -28,7 +28,7 @@ The graph distance `d_Λ(x, S₀)` from a site to `S₀` is QICLean's `ManyBody.
 ## Main results
 
 * `ManyBody.card_label_shell_le`: the shell count.
-* `ManyBody.exists_norm_sum_truncatedConstraint_sub_le`: the volume-free
+* `ManyBody.norm_sum_truncatedConstraint_sub_le`: the volume-free
   truncation error `eq:quasilocal-volume-free`.
 
 ## References

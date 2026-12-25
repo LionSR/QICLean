@@ -48,8 +48,8 @@ kernel, which is the paper's `L_ρ`.
 * `PermutationRepresentation.posSemidef_labelEntropy` — `0 ≤ F`.
 * `PermutationRepresentation.supportProj_mul_labelEntropy_mul_supportProj_le` —
   `F ≤ L_ρ` on the support of `ρ`.
-* `PermutationRepresentation.re_trace_mul_exp_le_sum_multiplicity` — the moment bound.
-* `TensorPower.re_trace_mul_exp_le` — **Lemma 6.1(5)** on `(ℂ^q)^{⊗k}`.
+* `PermutationRepresentation.re_trace_mul_exp_le_sum_multiplicity` — the moment bound of
+  **Lemma 6.1(5)**.
 * `PermutationRepresentation.labelCutoff_eq_spectralProjectionGE`: the closed spectral cutoff of the
   Schur-label observable.
 * `PermutationRepresentation.labelCutoff`,

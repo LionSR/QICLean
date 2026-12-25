@@ -15,12 +15,13 @@ import Mathlib.Analysis.CStarAlgebra.Spectrum
 /-!
 # The continuity argument for the stability of the gap
 
-Along `H(s) = H₀ + s K` suppose that, as long as the ground space of `H₀` continues to a spectral
-patch with separation `γ / 2`, a unitary carries `H(s)` to `H₀ + W + D + e` with `±W ≤ c H₀` and `D`
-small. Then the energies on the patch are within `η` of `e` and the other energies are at least
-`e + (1 - c) γ - η`, so that the separation is in fact larger than `γ / 2`, and the patch continues
-to `s = 1`. The two sides of the gap are followed as consecutive ordered eigenvalues, which are
-continuous in `s`; the gap can therefore not close before `s = 1`. No sites are involved.
+Along a continuous path `H(s)` of Hermitian matrices with `H(0) = H₀` suppose that, as long as the
+ground space of `H₀` continues to a spectral patch with separation `γ / 2`, a unitary carries `H(s)`
+to `H₀ + W + D + e` with `±W ≤ c H₀` and `D` small. Then the energies on the patch are within `η` of
+`e` and the other energies are at least `e + (1 - c) γ - η`, so that the separation is in fact
+larger than `γ / 2`, and the patch continues to `s = 1`. The two sides of the gap are followed as
+consecutive ordered eigenvalues, which are continuous in `s`; the gap can therefore not close before
+`s = 1`. No sites are involved.
 
 ## Main results
 
@@ -264,32 +265,30 @@ private theorem isSpectralPatch_of_dichotomy {H P : Matrix n n ℂ} {δ a₁ a�
   exact le_trans (by linarith) (le_abs_self _)
 
 /-- **The continuity argument.** Let `P₀` be the projection onto the kernel of `H₀ ≥ γ (1 - P₀)`.
-Suppose that whenever `P₀` continues along `H(s) = H₀ + s K` to a continuous family of spectral
-patches with separation `γ / 2` on `[0, s₀]`, a unitary `U` carries `P₀` to `P(s₀)` and `H(s₀)` to
-`H₀ + W + D + e` with `±W ≤ c H₀` and `‖D‖ ≤ η`, where `c ≤ 1 / 3` and `η ≤ γ / 13`. Then `H₀ + K`
-has a spectral projection `P` of the rank of `P₀` whose energies are within `η` of some `e`, and all
-other energies are at least `e + γ / 2`; moreover, the `i`-th eigenvalue of `H₀ + K` differs from
-`e + λᵢ(H₀)` by at most `c λᵢ(H₀) + η`. Michalakis and Zwolak, arXiv:1109.1588,
-Section `sec:theorem`, with the transformation of Proposition `prop:local_decomposition` as the
-hypothesis `h`. No sites are involved. -/
+Let `H(s)` be a continuous path of Hermitian matrices with `H(0) = H₀`. Suppose that whenever `P₀`
+continues along `H(s)` to a continuous family of spectral patches with separation `γ / 2` on
+`[0, s₀]`, a unitary `U` carries `P₀` to `P(s₀)` and `H(s₀)` to `H₀ + W + D + e` with `±W ≤ c H₀`
+and `‖D‖ ≤ η`, where `c ≤ 1 / 3` and `η ≤ γ / 13`. Then `H(1)` has a spectral projection `P` of the
+rank of `P₀` whose energies are within `η` of some `e`, and all other energies are at least
+`e + γ / 2`; moreover, the `i`-th eigenvalue of `H(1)` differs from `e + λᵢ(H₀)` by at most
+`c λᵢ(H₀) + η`. Michalakis and Zwolak, arXiv:1109.1588, Section `sec:theorem`, for the path
+`H₀ + s K`, with the transformation of Proposition `prop:local_decomposition` as the hypothesis `h`.
+No sites are involved. -/
 theorem exists_gap_of_transformation {n : Type*} [Fintype n] [DecidableEq n]
-    {H₀ K P₀ : Matrix n n ℂ} (hH₀ : H₀.IsHermitian) (hK : K.IsHermitian) {γ : ℝ} (hγ : 0 < γ)
+    {H₀ P₀ : Matrix n n ℂ} (hH₀ : H₀.IsHermitian) {H : ℝ → Matrix n n ℂ}
+    (hH : ∀ s, (H s).IsHermitian) (hHc : Continuous H) (hH0 : H 0 = H₀) {γ : ℝ} (hγ : 0 < γ)
     (hP₀ : IsStarProjection P₀) (hHP : H₀ * P₀ = 0) (hgap : (γ : ℂ) • (1 - P₀) ≤ H₀) {c η : ℝ}
     (hc0 : 0 ≤ c) (hc : c ≤ 1 / 3) (hη : η ≤ γ / 13)
     (h : ∀ s₀ ∈ Set.Icc (0 : ℝ) 1, ∀ P : ℝ → Matrix n n ℂ, ContinuousOn P (Set.Icc 0 s₀) →
-      P 0 = P₀ → (∀ s ∈ Set.Icc (0 : ℝ) s₀, IsSpectralPatch (H₀ + (s : ℂ) • K) (P s) (γ / 2)) →
+      P 0 = P₀ → (∀ s ∈ Set.Icc (0 : ℝ) s₀, IsSpectralPatch (H s) (P s) (γ / 2)) →
       ∃ U ∈ unitaryGroup n ℂ, ∃ (W D : Matrix n n ℂ) (e : ℝ), P s₀ = U * P₀ * Uᴴ ∧
-        Uᴴ * (H₀ + (s₀ : ℂ) • K) * U = H₀ + W + D + (e : ℂ) • 1 ∧
+        Uᴴ * H s₀ * U = H₀ + W + D + (e : ℂ) • 1 ∧
         -((c : ℂ) • H₀) ≤ W ∧ W ≤ (c : ℂ) • H₀ ∧ ‖D‖ ≤ η) :
-    ∃ (P : Matrix n n ℂ) (e : ℝ), IsStarProjection P ∧ Commute (H₀ + K) P ∧
-      P.trace = P₀.trace ∧ ‖(H₀ + K - (e : ℂ) • 1) * P‖ ≤ η ∧
-      ((e + γ / 2 : ℝ) : ℂ) • (1 - P) ≤ (H₀ + K) * (1 - P) ∧
-      ∀ i, |(hH₀.add hK).eigenvalues₀ i - (e + hH₀.eigenvalues₀ i)| ≤
+    ∃ (P : Matrix n n ℂ) (e : ℝ), IsStarProjection P ∧ Commute (H 1) P ∧
+      P.trace = P₀.trace ∧ ‖(H 1 - (e : ℂ) • 1) * P‖ ≤ η ∧
+      ((e + γ / 2 : ℝ) : ℂ) • (1 - P) ≤ H 1 * (1 - P) ∧
+      ∀ i, |(hH 1).eigenvalues₀ i - (e + hH₀.eigenvalues₀ i)| ≤
         c * hH₀.eigenvalues₀ i + η := by
-  set H : ℝ → Matrix n n ℂ := fun s ↦ H₀ + (s : ℂ) • K with hHdef
-  have hH (s : ℝ) : (H s).IsHermitian := hH₀.add (hK.smul (Complex.conj_ofReal s))
-  have hHc : Continuous H := by fun_prop
-  have hH0 : H 0 = H₀ := by simp [hHdef]
   -- the energy estimates at the end of a continuous family of patches
   have hstep : ∀ s₀ ∈ Set.Icc (0 : ℝ) 1, ∀ P : ℝ → Matrix n n ℂ, ContinuousOn P (Set.Icc 0 s₀) →
       P 0 = P₀ → (∀ s ∈ Set.Icc (0 : ℝ) s₀, IsSpectralPatch (H s) (P s) (γ / 2)) →
@@ -377,14 +376,9 @@ theorem exists_gap_of_transformation {n : Type*} [Fintype n] [DecidableEq n]
     obtain ⟨P, hPc, hP0, hP⟩ := hpatch 1 zero_le_one fun s hs ↦ (hopen s hs).le
     exact ⟨P, hPc, hP0, fun s hs ↦ (hP s hs).1⟩
   have h11 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
-  have hH1 : H 1 = H₀ + K := by simp [hHdef]
   obtain ⟨e, htr, h1, h2, h3⟩ := hstep 1 h11 P hPc hP0 hP
   have hp := hP 1 h11
-  rw [hH1] at h1 h2 hp
   have hη0 : 0 ≤ η := (norm_nonneg _).trans h1
-  have h4 {M : Matrix n n ℂ} (hM : M.IsHermitian) (hMH : M = H₀ + K) :
-      hM.eigenvalues₀ = (hH₀.add hK).eigenvalues₀ := by subst hMH; rfl
-  rw [h4 (hH 1) hH1] at h3
   refine ⟨P 1, e, hp.isStarProjection, hp.commute, htr, h1, le_trans ?_ h2, h3⟩
   rw [Matrix.le_iff, ← sub_smul, ← Complex.ofReal_sub]
   exact hp.isStarProjection.one_sub.nonneg.posSemidef.smul (Complex.zero_le_real.mpr (by linarith))

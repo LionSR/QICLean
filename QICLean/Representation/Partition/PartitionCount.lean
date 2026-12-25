@@ -28,7 +28,7 @@ appended"). This file counts them for `q = k` and counts the conjugacy classes o
 
 * `Partition.padded q k` — the finite set of padded partitions.
 * `Partition.card_padded_self` — `#padded k k = #(Nat.Partition k)`.
-* `Equiv.Perm.card_conjClasses` — the conjugacy classes of `Perm α` correspond to the
+* `Equiv.Perm.nat_card_conjClasses` — the conjugacy classes of `Perm α` correspond to the
   partitions of `card α`.
 -/
 

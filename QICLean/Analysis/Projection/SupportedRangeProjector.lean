@@ -21,7 +21,6 @@ For three maps with a common factorization `T J₁ = C = L J₂`, the product of
 projections minus the third factors through an exact mixed-Gram residual,
 `P_T P_L - P_C = T H_T R H_L L†`. Its norm is at most `‖T‖ ‖H_T‖ ‖H_L‖ ‖L‖ ‖R‖`, so uniformly
 bounded maps and supported inverses turn a vanishing residual into a vanishing projection defect.
-This extends `ContinuousLinearMap.injectiveRangeProjector_comp_sub_of_factorizations`.
 
 These are algebraic identities and norm consequences reconstructed for the projector comparison
 in Nachtergaele, arXiv:cond-mat/9410110, Lemma `commutation` (ii), lines 2442--2531.

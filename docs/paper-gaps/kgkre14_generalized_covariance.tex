@@ -1,0 +1,85 @@
+\documentclass{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+\providecommand{\gapnote}[2]{\par\noindent\textbf{Verdict:} #1 (#2).\par}
+\providecommand{\leanid}[1]{\textsf{\detokenize{#1}}}
+\title{Bound and Convexity of the Generalized Covariance in ``Locality of Temperature''}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{The source statements}
+Kliesch, Gogolin, Kastoryano, Riera and Eisert, \emph{Locality of
+temperature}~\cite{Kliesch2014Locality},
+\href{https://arxiv.org/abs/1309.0816}{arXiv:1309.0816}, define
+\begin{align}
+  \operatorname{cov}^\tau_\rho(A,A')
+  =\operatorname{Tr}(\rho^\tau A\rho^{1-\tau}A')
+  -\operatorname{Tr}(\rho A)\operatorname{Tr}(\rho A')
+  \notag
+\end{align}
+and state, in the section on the generalized covariance:
+\begin{enumerate}
+\item $|\operatorname{cov}^\tau_\rho(A,A')|\le\|A\|\,\|A'\|$;
+\item the function $\tau\mapsto\operatorname{cov}^\tau_\rho(A,A)$ is convex;
+\item it is unclear whether $\tau\mapsto|\operatorname{cov}^\tau_\rho(A,A')|$
+is convex.
+\end{enumerate}
+
+\section{The bound}
+The printed proof replaces $A$ by $\bar A=A-\operatorname{Tr}(\rho A)$, applies
+H\"older's inequality, and uses $\|\bar A\|=\|A\|$. This equality fails: for
+$\rho=\operatorname{diag}(\epsilon,1-\epsilon)$ and
+$A=\operatorname{diag}(1,-1)$ the left side is $2-2\epsilon$ and the right side
+is $1$. The bound itself is true. The form
+\begin{align}
+  \langle X,Y\rangle=\operatorname{Tr}(\rho^\tau X^\dagger\rho^{1-\tau}Y)
+  \notag
+\end{align}
+is positive semidefinite, $\langle\mathbf 1,\mathbf 1\rangle=1$, and
+$\operatorname{cov}^\tau_\rho(A,A')
+=\langle A^\dagger-c\mathbf 1,A'\rangle$ with
+$c=\langle\mathbf 1,A^\dagger\rangle$. Removing the component along $\mathbf 1$
+does not increase the length, so the Cauchy--Schwarz inequality gives
+$|\operatorname{cov}^\tau_\rho(A,A')|^2\le
+\langle A^\dagger,A^\dagger\rangle\langle A',A'\rangle$, and H\"older's
+inequality gives $\langle X,X\rangle\le\|X\|^2$.
+
+\section{Convexity}
+In an eigenbasis of $\rho$, with eigenvalues $p_i$,
+\begin{align}
+  \operatorname{cov}^\tau_\rho(A,A)
+  =\sum_{i,j}p_i^\tau p_j^{1-\tau}A_{ij}A_{ji}-\operatorname{Tr}(\rho A)^2.
+  \notag
+\end{align}
+For Hermitian $A$ the weights $A_{ij}A_{ji}=|A_{ij}|^2$ are nonnegative and the
+function is convex. The source does not state that $A$ is Hermitian. Without
+this condition the assertion fails: for a two-level system with
+$p_1\ne p_2$, $A_{12}=1$, $A_{21}=-1$ and $A_{11}=A_{22}=0$ the function is
+$-(p_1^\tau p_2^{1-\tau}+p_2^\tau p_1^{1-\tau})$, which is strictly concave.
+
+The answer to the third point is no. For $\rho=\operatorname{diag}(4/5,1/5)$,
+$A=5\sigma_z+\sigma_x$ and $A'=5\sigma_z-\sigma_x$,
+\begin{align}
+  \operatorname{cov}^\tau_\rho(A,A')
+  =16-\bigl((4/5)^\tau(1/5)^{1-\tau}+(1/5)^\tau(4/5)^{1-\tau}\bigr)>0,
+  \notag
+\end{align}
+which equals $15$ at $\tau=0$ and $\tau=1$, and $76/5$ at $\tau=1/2$. The
+clustering theorem of the source therefore cannot be reduced to the end points
+$\tau\in\{0,1\}$ by convexity.
+
+\section{Formalization}
+The bound is \leanid{ManyBody.norm_generalizedCovariance_le}, the convexity for
+Hermitian observables is \leanid{ManyBody.convexOn_re_generalizedCovariance_self},
+and the example is
+\leanid{ManyBody.exists_not_convexOn_norm_generalizedCovariance}. No other
+statement of the source depends on these points.
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

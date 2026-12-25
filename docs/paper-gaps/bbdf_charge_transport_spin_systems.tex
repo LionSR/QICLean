@@ -51,31 +51,60 @@ side length need not be even. The operators $T_\pm$ of hypothesis (ii) are assum
     \|e^{2\pi i(Q+T_-)}-1\| & \le f(L), & \|T_-\| & \le C|\Lambda| ,
     \label{eq:bbdf_choice}
 \end{align}
-as in the source. The first condition in (\ref{eq:bbdf_choice}) can always be achieved for spin
-systems by moving a constant in $[0,1]$ from $T_-$ to $T_+$, by
-\leanid{ManyBody.exists_real_norm_hermitianUnitaryPath_sub_one_le}; this uses the expectation onto
-a region and is proved for spin systems only.
+as in the source. The first condition in (\ref{eq:bbdf_choice}) can always be achieved, by
+moving a constant in $[0,1]$ from $T_-$ to $T_+$
+(\leanid{ManyBody.exists_real_norm_hermitianUnitaryPath_sub_one_le} in
+\doclink{QICLean/ManyBody/ChargeTransport/Index}). This uses expectations onto the regions and is
+proved for every net which has them, in particular for spin systems and for lattice fermions, and
+for charges of finite range.
 
 \section{What remains}
 The restriction to spin systems is removed for Theorem \texttt{thm:main}. The theorems built on
-the dynamics of a Hamiltonian, which use the Lieb--Robinson bounds of
-\doclink{QICLean/ManyBody/Dynamics} and the ground-state theory of spin interactions (gapped
-ground states, Bloch's theorem, the Lieb--Schultz--Mattis theorem, the Hall conductance and the
-additivity of the index), remain stated for spin systems. For lattice fermions they need the
-Lieb--Robinson bound for even interactions, which the source takes from the literature (Section
-\texttt{sec:setup}, subsection Locality), and the ground-state theory for even interactions.
+the dynamics of a Hamiltonian (gapped ground states and low-energy patches, Bloch's theorem, the
+Lieb--Schultz--Mattis theorem, the Hall conductance and the additivity of the index) remain stated
+for spin systems.
 
-For spin systems, the index theorem \texttt{thm:Index}, Corollary \texttt{cor: top order} and the
-additivity of the index hold for the charges of finite range of Section \texttt{sec:charge}. The
-Lieb--Schultz--Mattis theorem is stated for on-site charges, for which
-(\ref{eq:bbdf_translation}) holds; for charges of finite range it needs the exact identity
-(\ref{eq:bbdf_translation_range}) and the layer charges $Q'_{[k]}$. The terms of the Hamiltonian are
-assumed to conserve the total charge one by one.
+The locality estimates behind them, which the source takes from the literature (Section
+\texttt{sec:setup}, subsection Locality), are proved for a net of observables
+$D\mapsto\mathcal A(D)$ together with a family of field operators $D\mapsto\mathcal F(D)$ such that
+$\mathcal A(D)$ commutes with $\mathcal F(D')$ for disjoint $D$ and $D'$
+(\leanid{ManyBody.IsObservableNet} in \doclink{QICLean/ManyBody/Sites/LocalNet}). These are the
+Lieb--Robinson bounds, the localization of the dynamics onto neighbourhoods, exponential clustering
+in ground states and in low-energy patches, and the locality of the generator of the spectral flow,
+all for interactions of bounded range. For lattice fermions $\mathcal A(D)$ is the even part of the
+algebra $\mathcal F(D)$ of the modes of $D$. The localization also uses maps onto the algebras of
+the regions with the error bound described below (\leanid{ManyBody.IsLocalExpectation} in
+\doclink{QICLean/ManyBody/Sites/LocalExpectation}). For spin systems they are the normalized
+partial traces, and for lattice fermions they are constructed as described below
+(\leanid{ManyBody.isLocalExpectation_fermionExpectation} in
+\doclink{QICLean/ManyBody/Sites/FermionExpectation}). So these locality estimates hold for lattice
+fermions with even interactions of bounded range. The propagation bound and the localization of the
+evolution by a time-dependent interaction with a decay bound
+(\doclink{QICLean/ManyBody/Dynamics/DecayPropagationLocalization}) hold for the same nets. The local fluctuation operators $K_\pm$ of the
+charge, with their distance from the generator $D(H,-i[H,Q_\Gamma])$ and the bound on the variance of
+$Q_\Gamma-K_--K_+$ in a unique gapped ground state (Proposition \texttt{prop:Ks}), are constructed for
+the same nets, in \doclink{QICLean/ManyBody/ChargeTransport/Fluctuations}. The generator of flux
+threading (arXiv:1810.07351, eq. \texttt{Hall G}) is a charge-conserving interaction with a decay
+bound on these nets, in \doclink{QICLean/ManyBody/ChargeTransport/FluxGenerator}. The index theorems for
+Hamiltonians are not yet restated for a net.
+
+For spin systems, the index theorem \texttt{thm:Index}, Corollary \texttt{cor: top order}, the
+additivity of the index and the fractional Lieb--Schultz--Mattis theorem (Corollary
+\texttt{cor:LSM} and eq.~\texttt{eq: lsm physical}) hold for the charges of finite range of Section
+\texttt{sec:charge}, with the on-site statements as the case $R_q=0$. The consequences for
+half-odd-integer spins and for a unique ground state (arXiv:1810.07351, Section \texttt{sec: example
+two}) are stated for on-site charges, as in that source. The terms of the Hamiltonian are assumed to
+conserve the total charge one by one.
+
+Proposition \texttt{prop:Nu if connected to 1} holds for generators that depend on time.
+Corollary \texttt{cor: u connected} is proved only for terms with a pairwise
+stretched-exponential decay bound, not under the average tail condition of the source; see the
+section on unitary operators connected to the identity.
 
 The commutator recursion of the Lieb--Robinson bound uses only the locality
 (\ref{eq:bbdf_locality}) and norms. The step that localizes an operator onto a region $D$ uses the
 expectation onto $D$, the normalized partial trace, which has no counterpart in the even algebras
-of lattice fermions as a tensor factor. A replacement is the average of the conjugations by all
+of lattice fermions as a tensor factor. The replacement is the average of the conjugations by all
 Majorana monomials of the modes outside $D$, odd ones included. An even element of the algebra of
 $D$ commutes with every such monomial, so it is fixed. Averaging over the even monomials alone is
 not enough: the parity $P_{D^c}$ of the complement is even and commutes with the whole algebra of
@@ -91,19 +120,36 @@ systems, and the whole algebra generated by the modes of $D^c$ for fermions.
 Proposition \texttt{prop:Nu if connected to 1} and Corollary \texttt{cor: u connected} of the source
 concern the unitary $U$ at the end of the evolution
 \begin{align}
-    -i\,\partial_sU(s) & =G(s)U(s), \qquad U(0)=1 ,
+    i\,\partial_sU(s) & =G(s)U(s), \qquad U(0)=1 ,
     \label{eq:bbdf_flow}
 \end{align}
 where $G(s)$ is a local charge-conserving Hamiltonian that may depend on $s$. The theorem
-\leanid{ManyBody.exists_hasRapidDecay_regionTransport} in
-\doclink{QICLean/ManyBody/ChargeTransport/TorusConnected} treats a generator that does not depend on
-$s$, so that $U(s)$ in (\ref{eq:bbdf_flow}) is an exponential. This case suffices for Bloch's
-theorem, \leanid{ManyBody.exists_hasRapidDecay_current}, and for the Hall conductance,
-\leanid{ManyBody.exists_hasRapidDecay_hallConductance}, whose generators are constant in the source as
-well. Generators that depend on time occur in the Thouless pump, Example 4 of the source. Their
-treatment needs the Lieb--Robinson bound for the flow (\ref{eq:bbdf_flow}) in place of the bound for
-an exponential; the rest of the argument is the comparison of two flows by Duhamel's formula and does
-not change.
+\leanid{ManyBody.exists_hasRapidDecay_propagatorTransport} in
+\doclink{QICLean/ManyBody/ChargeTransport/TorusConnected} proves them for a family $G(s)$ that is
+continuous on $[0,1]$, with a decay bound of stretched-exponential type uniform in $s$, at every
+time $t\in[0,1]$. Its flow is written $\partial_sU(s)=iG(s)U(s)$, which is (\ref{eq:bbdf_flow}) for
+the family $-G(s)$; this family has the same norms, supports and charge conservation. The source
+requires a finite range $R$, which the decay bound covers. Corollary \texttt{cor: u connected}
+allows terms of every diameter and asks only that
+$|\Lambda|^{-1}\sum_{\operatorname{diam}X\ge R}\lVert\Phi_X(s)\rVert=\mathcal O(R^{-\infty})$; the
+pairwise bound is stronger, so the corollary is proved only under it. A proof of the corollary in
+the form of the source would truncate the terms at $R=L^\varepsilon$, bound the norm of the tail by
+$|\Lambda|\,\mathcal O(L^{-\infty})$, and apply the Lieb--Robinson bound to the truncated family. It
+needs a bound on the strength of the truncated family, for instance
+$\sum_{X\ni x}\lVert\Phi_X(s)\rVert\le m$ uniformly in $x$, $s$ and $L$; the source does not say how
+the strength may depend on $R$, so this bound would be a reading of the source. The locality of the flow between two times $r\le t$ is
+the Lieb--Robinson bound of \doclink{QICLean/ManyBody/Dynamics/DecayPropagationLocalization} for the
+generator shifted in time, $u\mapsto G(\min(r+u,1))$, whose solution is $U(r+u)U(r)^\dagger$ by the
+uniqueness of solutions of linear differential equations. The comparison of two flows by Duhamel's
+formula is \leanid{ManyBody.norm_propagator_conj_sub_le} in
+\doclink{QICLean/ManyBody/ChargeTransport/ConnectedTransport}.
+
+The theorem \leanid{ManyBody.exists_hasRapidDecay_regionTransport} is the case of a generator that
+does not depend on $s$, derived from the general theorem. It suffices for Bloch's theorem,
+\leanid{ManyBody.exists_hasRapidDecay_current}, and for the Hall conductance,
+\leanid{ManyBody.exists_hasRapidDecay_hallConductance}, whose generators are constant in the source
+as well. Generators that depend on time occur in the Thouless pump, Example 4 of the source, whose
+formalization is not yet written.
 
 \section{The rational index}
 For a Hamiltonian whose $p$ lowest eigenvalues are separated from the others by a gap, the trace of
@@ -166,13 +212,16 @@ Corollary \texttt{cor: top order} holds for these charges as well:
 used for the nonempty regions of diameter at most $R_q$, that is, with the constant $C=R_q+1$ of
 the source. The on-site statement
 \leanid{ManyBody.exists_hasRapidDecay_transportedCharge_of_topologicalOrder} is the case $R_q=0$,
-where these regions are the sites. On the torus, the index theorem
-\leanid{ManyBody.exists_hasRapidDecay_trace_transportedCharge_torus_of_hasChargeRange} and the
-additivity of the index
-\leanid{ManyBody.exists_hasRapidDecay_isTorusTransport_mul_of_hasChargeRange} hold for these
-charges, with the on-site statements as the case $R_q=0$.
+where these regions are the sites. The index theorem on the torus,
+\leanid{ManyBody.exists_hasRapidDecay_trace_transportedCharge_torus_of_hasChargeRange}, its form
+for a graph with a map to a circle,
+\leanid{ManyBody.exists_hasRapidDecay_trace_transportedCharge_circle}, and the
+additivity of the index, \leanid{ManyBody.exists_hasRapidDecay_isChargeTransport_mul}, hold for these
+charges; the on-site statements are the case $R_q=0$. The assumptions on $U$ and $T_\pm$ in all these
+theorems are \leanid{ManyBody.IsChargeTransport} in
+\doclink{QICLean/ManyBody/ChargeTransport/Transport}.
 
-The Lieb--Schultz--Mattis theorem is stated for on-site charges. Its proof uses the identity
+The Lieb--Schultz--Mattis theorem of the source uses the identity
 \begin{align}
     \mathbb T^\ast Q\,\mathbb T-Q & =-Q_{[0]}+Q_{[\lceil L_1/2\rceil]}
     \label{eq:bbdf_translation}
@@ -191,29 +240,61 @@ the $q_Z$ with $Z\subseteq\Gamma+1$ meeting the layer $\lceil L_1/2\rceil$. If $
 nonempty $Z$ with $q_Z\ne0$ meets the layer $k$ and lies in $\Gamma+k$ for exactly one $k$, so
 $\sum_kQ'_{[k]}=Q_\Lambda-q_\emptyset$, and translation invariance gives
 $\langle Q'_{[0]}\rangle_P=\langle Q_\Lambda-q_\emptyset\rangle_P/L_1$ in place of the charge per
-layer. This is the route to a statement for charges of finite range; it is not formalized.
+layer. In \doclink{QICLean/ManyBody/ChargeTransport/CircleLayer} the layer $Q'_{[k]}$ is
+\leanid{ManyBody.layerCharge}; (\ref{eq:bbdf_translation_range}) is
+\leanid{ManyBody.IsCircleTranslation.conj_totalCharge_circleHalf_sub}, and the sum over the layers is
+\leanid{ManyBody.sum_layerCharge}, for $L\ge4R_q+2$. The fractional Lieb--Schultz--Mattis theorem
+\leanid{ManyBody.exists_hasRapidDecay_trace_layerCharge} and its consequences
+\leanid{ManyBody.exists_forall_trace_layerCharge_eq_mul},
+\leanid{ManyBody.exists_forall_den_dvd_of_filling_of_hasChargeRange},
+\leanid{ManyBody.exists_forall_den_dvd_of_density_of_hasChargeRange} and
+\leanid{ManyBody.exists_int_mul_density_eq_of_hasChargeRange} are stated for $\langle
+Q'_{[0]}\rangle_P$ and $\langle Q_\Lambda-q_\emptyset\rangle_P$. For on-site charges
+$Q'_{[k]}=Q_{[k]}$ when $L\ge2$ and $q_\emptyset=0$, and the on-site statements are the case
+$R_q=0$. The lower bounds on $L$ in the index theorem and in the sum over the layers are absorbed in
+the function of rapid decay and in $L_0$; they do not appear in the
+statements.
 
 \section{Applications of the rational index}
-The applications in arXiv:2001.06458 are proved for tori $\mathbb Z_L^d$ with equal side lengths.
+The additivity of the index and the fractional Lieb--Schultz--Mattis theorem are proved for the graphs
+of the source. The quantization of the Hall conductance is proved for the tori $\mathbb Z_L^d$ with
+equal side lengths, the spatial setting of arXiv:1810.07351; arXiv:2001.06458 refers to that paper for
+it.
 
 \paragraph{Additivity.}
 Proposition \texttt{Prop:Additivity} is
-\leanid{ManyBody.exists_hasRapidDecay_isTorusTransport_mul_of_hasChargeRange} in
-\doclink{QICLean/ManyBody/ChargeTransport/Additivity}, for charges of range $R_q$; the on-site
-statement \leanid{ManyBody.exists_hasRapidDecay_isTorusTransport_mul} is the case $R_q=0$. The transported charge of $U_1U_2$ is
-$U_2^\dagger T_{1,-}U_2+T_{2,-}$ up to a rapidly decaying error. The source works with supports up to
-such errors; the formal statement has strictly supported operators, in strips of half width $L/16$
-for the factors and $L/8$ for the product.
+\leanid{ManyBody.exists_hasRapidDecay_isChargeTransport_mul} in
+\doclink{QICLean/ManyBody/ChargeTransport/Additivity}, for charges of range $R_q$ on graphs whose
+spheres and whose number of sites grow polynomially. The transported charge of $U_1U_2$ is
+$U_2^\dagger T_{1,-}U_2+T_{2,-}$ up to a rapidly decaying error. The source writes the product as
+$U_2U_1$, but computes with $U_2^\dagger U_1^\dagger QU_1U_2$, which is the conjugation by $U_1U_2$.
+It works with supports up to rapidly decaying errors; the formal statement has strictly supported
+operators, in regions $S_\pm$ at distance at least $3\ell$ for the factors and in their
+$\ell$-neighbourhoods for the product.
 
 \paragraph{The fractional Lieb--Schultz--Mattis theorem.}
-Corollary \texttt{cor:LSM} concerns a product $\mathbb T\,\square\,\Lambda'$ of a circle with an
-arbitrary graph, and its consequence (\texttt{eq: lsm physical}) concerns $L_1\times L_2$ tori. The
-theorems \leanid{ManyBody.exists_hasRapidDecay_trace_sliceCharge} and
-\leanid{ManyBody.exists_int_mul_density_eq} in
-\doclink{QICLean/ManyBody/ChargeTransport/LiebSchultzMattis} treat $\Lambda'=\mathbb Z_L^{d-1}$ and
-$L_1=L_2$. The index theorem \leanid{ManyBody.exists_hasRapidDecay_trace_transportedCharge} holds for
-all graphs, so the restriction is removed by proving the statements on strips and slices for the
-product graph $\mathbb T\,\square\,\Lambda'$ instead of the torus.
+Corollary \texttt{cor:LSM} concerns a product $\mathbb T\,\square\,\Lambda'$ of a circle of length
+$L_1$ with an arbitrary graph, where $L_1\ge cL$ for the diameter $L$ of the product. It is
+\leanid{ManyBody.exists_hasRapidDecay_trace_sliceCharge_boxProd} in
+\doclink{QICLean/ManyBody/ChargeTransport/LiebSchultzMattis}, where the diameter of $\Lambda'$ is at
+most $CL_1$ and the error decays rapidly in $L_1$. It is a case of
+\leanid{ManyBody.exists_hasRapidDecay_trace_layerCharge}, which holds for charges of finite range on
+every graph with a coordinate $\pi$ in $\mathbb Z_{L_1}$ that changes by at most one along an edge, a
+permutation $s$ of the sites that moves each site by at most one step and satisfies
+$\pi(s(x))=\pi(x)+1$ (\leanid{ManyBody.IsCircleTranslation}), and a number of sites that is at most
+polynomial in $L_1$. For the product this bound follows from the finite dimension of the graph
+(\leanid{ManyBody.card_boxProd_le}). Only
+the Hamiltonian, not each of its terms, is assumed to be translation invariant, as in the source.
+
+The consequence for the density (\texttt{eq: lsm physical}) on $L_1\times L_2$ tori is
+\leanid{ManyBody.exists_int_mul_density_eq}. The source takes a sequence indexed by the diameter
+$L=\lfloor(L_1+L_2)/2\rfloor$ in which $L_1$ and $L_2$ are proportional to $L$, and assumes
+$L(\rho-\rho_L)\to0$. The theorem assumes $L_2\le CL_1$ and $L_2(\rho-\rho_n)\to0$, which are weaker,
+and that $L_2$ takes every positive integer value along the sequence. Some condition on the values of
+$L_2$ is necessary: let $L_2$ be even for every system, and let the ground state be the product of the
+singlets of two spins $\tfrac12$ on the pairs $\{(x_1,2k),(x_1,2k+1)\}$. It is unique, with a uniform
+gap, and invariant under the translation of $x_1$, so $p=1$, while the density of the charge
+$S^z_v+\tfrac12$ is $\tfrac12$.
 
 \paragraph{The Hall conductance.}
 The source states that the index of the unitary operator threading a flux through the torus is the
@@ -257,13 +338,14 @@ statement has to fix these choices.
 \begin{enumerate}
     \item The parallel transport is the flow of the quasi-adiabatic generators
         $A_\Phi=\int W(t)e^{itH_\Phi}\dot H_\Phi e^{-itH_\Phi}\,dt$, which depend on $\Phi$. Its locality
-        and the splitting of the charge it transports need the results of the section on unitary
-        operators connected to the identity for a time-dependent generator (\ref{eq:bbdf_flow}).
+        and the splitting of the charge it transports follow from the theorem on unitary operators
+        connected to the identity for a time-dependent generator (\ref{eq:bbdf_flow}), once the
+        decay of $A_\Phi$ and its continuity in $\Phi$ are proved.
     \item The covariance $F(\Phi,\Phi')\Theta=\Theta F(\Phi+\phi,\Phi'+\phi)$ follows from the
         uniqueness of the solution of a linear differential equation.
     \item Given these, (\ref{eq:bbdf_adz}) with the choices above follows from additivity and the index
-        theorem for $U$. The strips widen in every composition, so the additivity theorem has to be
-        stated for strips whose half width is an arbitrary fraction of $L$.
+        theorem for $U$. The strips widen in every composition; the additivity theorem allows this,
+        since its length $\ell$ may be any fraction of the distance of the two boundaries.
 \end{enumerate}
 
 \bibliographystyle{plain}

@@ -82,7 +82,8 @@ theorem mem_ker_toEuclideanLin_hamiltonian_restrict_iff {Φ : Interaction X T}
     {v : EuclideanSpace ℂ (Config X)} :
     v ∈ LinearMap.ker (toEuclideanLin (Φ.restrict p).hamiltonian) ↔
       ∀ i, p i → toEuclideanLin (Φ.term i) v = 0 := by
-  rw [mem_ker_toEuclideanLin_hamiltonian_iff fun i ↦ forall_restrict_term PosSemidef.zero (hΦ i)]
+  rw [mem_ker_toEuclideanLin_hamiltonian_iff fun i ↦
+    LocalInteraction.forall_restrict_term PosSemidef.zero (hΦ i)]
   refine forall_congr' fun i ↦ ?_
   by_cases hi : p i <;> simp [hi]
 
@@ -284,18 +285,6 @@ theorem continuous_hamiltonian_chainTranslates (R N : ℕ) :
   exact (placeAlongHom (X := fun _ : Fin N ↦ α) _).toAlgHom.toLinearMap
     |>.continuous_of_finiteDimensional
 
-/-- For a local matrix on no sites, every term of the open-chain translates is the scalar entry
-of the matrix times the identity. -/
-theorem chainTranslates_fin_zero_term {N : ℕ} (K : Matrix (Fin 0 → α) (Fin 0 → α) ℂ)
-    (i : Fin (N + 1 - 0)) : (chainTranslates 0 N K).term i = K default default • 1 := by
-  have hK : K = K default default • 1 := by
-    ext a b
-    rw [Subsingleton.elim a default, Subsingleton.elim b default]
-    simp
-  rw [chainTranslates, ofPlaceAlong_term]
-  conv_lhs => rw [hK]
-  rw [placeAlong_smul, placeAlong_one]
-
 /-- **The counting bound of condition C1.** On the open chain, each window of `R` sites lies in
 at most `W - R + 1` of the intervals `[n - W, n)`, `W ≤ n ≤ N`; summing the Hamiltonians of the
 restrictions of the translates of a positive matrix to the windows inside these intervals gives
@@ -306,7 +295,7 @@ theorem sum_hamiltonian_restrict_chainTranslates_le {R W : ℕ} (hRW : R ≤ W)
     ∑ n ∈ Finset.Icc W N, ((chainTranslates R N h).restrict
         fun i ↦ n - W ≤ i.val ∧ i.val + R ≤ n).hamiltonian ≤
       ((W - R + 1 : ℕ) : ℂ) • (chainTranslates R N h).hamiltonian := by
-  simp only [LocalInteraction.hamiltonian, restrict_term]
+  simp only [LocalInteraction.hamiltonian, LocalInteraction.restrict_term]
   rw [Finset.sum_comm, Finset.smul_sum]
   refine Finset.sum_le_sum fun i _ ↦ ?_
   rw [← Finset.sum_filter, Finset.sum_const, Nat.cast_smul_eq_nsmul]

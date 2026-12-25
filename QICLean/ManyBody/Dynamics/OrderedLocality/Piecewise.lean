@@ -17,6 +17,8 @@ import Aesop.Main
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import QICLean.ManyBody.Sites.Placement.Basic
+import Mathlib.MeasureTheory.Integral.DivergenceTheorem
+import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!
 # Piecewise-constant local Hamiltonians and piecewise calculus
@@ -592,18 +594,10 @@ theorem hasDerivAt_stepEvolution_conjTranspose (p : Finset (integerBox a b) → 
     [DecidablePred p] (K : LocalTermFamily X r_H J) (β s : ℝ) :
     HasDerivAt (fun r ↦ (stepEvolution p K β r)ᴴ)
       ((Complex.I * (β : ℂ)) • ((stepEvolution p K β s)ᴴ * K.hamOf p)) s := by
-  have hfun : (fun r ↦ (stepEvolution p K β r)ᴴ) =
-      (fun u : ℝ ↦ exp (u • (Complex.I • K.hamOf p))) ∘ (fun r : ℝ ↦ β * r) := by
-    funext r
-    rw [stepEvolution_conjTranspose, stepEvolution, Matrix.hermitianUnitaryPath, mul_neg, neg_neg]
-    rfl
-  rw [hfun]
-  have h1 : HasDerivAt (fun r : ℝ ↦ β * r) β s := by
-    simpa using (hasDerivAt_id s).const_mul β
-  have h2 := (hasDerivAt_exp_smul_const (𝕂 := ℝ) (Complex.I • K.hamOf p) (β * s)).scomp s h1
-  refine h2.congr_deriv ?_
-  rw [stepEvolution_conjTranspose, stepEvolution, Matrix.hermitianUnitaryPath, mul_neg, neg_neg,
-    ← Complex.coe_smul, Matrix.mul_smul, smul_smul, mul_comm (β : ℂ) Complex.I]
+  refine (hasDerivAt_stepEvolution p K β s).star.congr_deriv ?_
+  rw [star_smul, star_mul, star_eq_conjTranspose, star_eq_conjTranspose,
+    (K.isHermitian_hamOf p).eq]
+  simp
 
 theorem hasDerivAt_pieceEvolution (p : Finset (integerBox a b) → Prop) [DecidablePred p]
     (hJ : 0 ≤ J) (β : ℝ) (P : List (LocalStep X r_H J)) {s : ℝ}
@@ -640,31 +634,10 @@ theorem hasDerivAt_pieceEvolution_conjTranspose (p : Finset (integerBox a b) →
     (hs : s ∉ stepBreakpoints P 0) :
     HasDerivAt (fun r ↦ (pieceEvolution p β P r)ᴴ)
       ((Complex.I * (β : ℂ)) • ((pieceEvolution p β P s)ᴴ * (activeHam hJ P s).hamOf p)) s := by
-  induction P generalizing s with
-  | nil =>
-    simpa [pieceEvolution, activeHam] using hasDerivAt_const s (1 : Matrix (Config X) (Config X) ℂ)
-  | cons step rest ih =>
-    simp only [stepBreakpoints, Finset.mem_insert, zero_add, not_or] at hs
-    rcases lt_or_gt_of_ne hs.1 with hlt | hgt
-    · have hev : (fun r ↦ (pieceEvolution p β (step :: rest) r)ᴴ) =ᶠ[𝓝 s]
-          fun r ↦ (stepEvolution p step.ham β r)ᴴ := by
-        filter_upwards [Iio_mem_nhds hlt] with r hr
-        simp [pieceEvolution, le_of_lt (Set.mem_Iio.mp hr)]
-      have hd := (hasDerivAt_stepEvolution_conjTranspose p step.ham β s).congr_of_eventuallyEq hev
-      simpa [pieceEvolution, activeHam, le_of_lt hlt] using hd
-    · have hs' : s - step.duration ∉ stepBreakpoints rest 0 := by
-        rw [← mem_stepBreakpoints_shift]; exact hs.2
-      have hev : (fun r ↦ (pieceEvolution p β (step :: rest) r)ᴴ) =ᶠ[𝓝 s]
-          fun r ↦ (stepEvolution p step.ham β step.duration)ᴴ *
-            (pieceEvolution p β rest (r - step.duration))ᴴ := by
-        filter_upwards [Ioi_mem_nhds hgt] with r hr
-        simp [pieceEvolution, not_le.mpr (Set.mem_Ioi.mp hr), Matrix.conjTranspose_mul]
-      have hcomp := (ih hs').scomp s ((hasDerivAt_id s).sub_const step.duration)
-      have hmul := hcomp.const_mul (stepEvolution p step.ham β step.duration)ᴴ
-      have hd := hmul.congr_of_eventuallyEq hev
-      refine hd.congr_deriv ?_
-      simp only [pieceEvolution, activeHam, not_le.mpr hgt, ↓reduceIte, one_smul,
-        Matrix.conjTranspose_mul, Matrix.mul_smul, Matrix.mul_assoc]
+  refine (hasDerivAt_pieceEvolution p hJ β P hs).star.congr_deriv ?_
+  rw [star_smul, star_mul, star_eq_conjTranspose, star_eq_conjTranspose,
+    ((activeHam hJ P s).isHermitian_hamOf p).eq]
+  simp
 
 /-- Any function built continuously from `activeHam hJ P s` and `s` is interval-integrable
 on `[0, t]`. -/
@@ -709,7 +682,8 @@ theorem intervalIntegrable_activeHam_comp
         simp [activeHam, not_le.mpr hs.1]
       exact hleft.trans hright
 
-/-- Piecewise Fundamental Theorem of Calculus along the breakpoints of `P`. -/
+/-- The fundamental theorem of calculus for a function that is differentiable away from the
+breakpoints of `P`. -/
 theorem intervalIntegral_eq_sub_of_piecewise_hasDerivAt
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     (P : List (LocalStep X r_H J)) {t : ℝ} (ht : 0 ≤ t)
@@ -717,63 +691,9 @@ theorem intervalIntegral_eq_sub_of_piecewise_hasDerivAt
     (hF_cont : ContinuousOn F (Set.Icc 0 t))
     (hF_deriv : ∀ s ∈ Set.Ioo 0 t, s ∉ stepBreakpoints P 0 → HasDerivAt F (F' s) s)
     (hF'_int : IntervalIntegrable F' volume 0 t) :
-    ∫ s in (0 : ℝ)..t, F' s = F t - F 0 := by
-  induction P generalizing t F F' with
-  | nil =>
-    exact intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht hF_cont
-      (fun s hs ↦ hF_deriv s hs (by simp [stepBreakpoints])) hF'_int
-  | cons step rest ih =>
-    by_cases hle : t ≤ step.duration
-    · refine intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht hF_cont (fun s hs ↦ ?_) hF'_int
-      refine hF_deriv s hs fun hmem ↦ ?_
-      have hge : step.duration ≤ s := by
-        simp only [stepBreakpoints, Finset.mem_insert, zero_add] at hmem
-        rcases hmem with rfl | hmem'
-        · exact le_rfl
-        · exact le_of_mem_stepBreakpoints rest hmem'
-      linarith [hs.2]
-    · have hd_lt : step.duration < t := not_le.mp hle
-      have hI1 : ∫ s in (0 : ℝ)..step.duration, F' s = F step.duration - F 0 := by
-        refine intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le step.duration_nonneg
-          (hF_cont.mono (Set.Icc_subset_Icc_right hd_lt.le)) (fun s hs ↦ ?_)
-          (hF'_int.mono_set (Set.uIcc_subset_uIcc_left
-            (Set.mem_uIcc.mpr (Or.inl ⟨step.duration_nonneg, hd_lt.le⟩))))
-        refine hF_deriv s ⟨hs.1, hs.2.trans hd_lt⟩ fun hmem ↦ ?_
-        have hge : step.duration ≤ s := by
-          simp only [stepBreakpoints, Finset.mem_insert, zero_add] at hmem
-          rcases hmem with rfl | hmem'
-          · exact le_rfl
-          · exact le_of_mem_stepBreakpoints rest hmem'
-        linarith [hs.2]
-      have hint_r : IntervalIntegrable F' volume step.duration t :=
-        hF'_int.mono_set (Set.uIcc_subset_uIcc_right
-          (Set.mem_uIcc.mpr (Or.inl ⟨step.duration_nonneg, hd_lt.le⟩)))
-      have hI2 : ∫ s in step.duration..t, F' s = F t - F step.duration := by
-        have hshift := intervalIntegral.integral_comp_add_right F' step.duration
-          (a := 0) (b := t - step.duration)
-        simp only [zero_add, sub_add_cancel] at hshift
-        rw [← hshift]
-        have hih := ih (sub_nonneg.mpr hd_lt.le) (F := fun u ↦ F (u + step.duration))
-          (F' := fun u ↦ F' (u + step.duration))
-          (hF_cont.comp (continuous_id.add continuous_const).continuousOn fun u hu ↦
-            ⟨by linarith [hu.1, step.duration_nonneg], by linarith [hu.2]⟩)
-          (fun u hu hu_bp ↦ by
-            have hnot : u + step.duration ∉ stepBreakpoints (step :: rest) 0 := by
-              simp only [stepBreakpoints, Finset.mem_insert, zero_add, not_or]
-              refine ⟨by linarith [hu.1], fun hmem ↦ hu_bp ?_⟩
-              simpa [add_sub_cancel_right] using
-                (mem_stepBreakpoints_shift rest step.duration _).mp hmem
-            have hd := (hF_deriv (u + step.duration)
-              ⟨by linarith [hu.1, step.duration_nonneg], by linarith [hu.2]⟩ hnot).scomp u
-                ((hasDerivAt_id u).add_const step.duration)
-            simpa [Function.comp_def] using hd)
-          (by simpa [zero_add, sub_add_cancel] using hint_r.comp_add_right step.duration)
-        simpa [zero_add, sub_add_cancel] using hih
-      have hadd := intervalIntegral.integral_add_adjacent_intervals
-        (hF'_int.mono_set (Set.uIcc_subset_uIcc_left
-          (Set.mem_uIcc.mpr (Or.inl ⟨step.duration_nonneg, hd_lt.le⟩)))) hint_r
-      rw [← hadd, hI1, hI2]
-      abel
+    ∫ s in (0 : ℝ)..t, F' s = F t - F 0 :=
+  MeasureTheory.integral_eq_of_hasDerivAt_off_countable_of_le F F' ht
+    (stepBreakpoints P 0).countable_toSet hF_cont (fun s hs ↦ hF_deriv s hs.1 hs.2) hF'_int
 
 end PiecewiseSchedule
 

@@ -436,9 +436,7 @@ control the full exponential weight. Supporting ALVV, arXiv:1602.08828v2,
 `lem:exp-approx`, lines 1195–1255.
 
 The map into the high spectral range is retained because the weighted Sylvester
-estimate constructs that map together with its norm bound. TNLean's
-`RegionalExponentialMoment` and `PhysicalScaledSoftTruncationReverse` apply this
-result directly to `exists_nearestNeighbour_weighted_low_restriction`.
+estimate constructs that map together with its norm bound.
 The isometric inclusion transfers its norm to the ambient restriction. -/
 lemma norm_exp_domRestrict_le_of_high_restriction
     {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ)

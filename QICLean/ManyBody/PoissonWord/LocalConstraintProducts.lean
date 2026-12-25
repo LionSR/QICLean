@@ -283,20 +283,10 @@ theorem exists_domainLocalConstraintProducts {C μ c α : ℝ} (hC : 0 ≤ C) (h
       (PoissonWord.partitionWords P w).1.1 (PoissonWord.partitionWords P w).1.2 = L w :=
     contractionWord_partitionWords_fst P
       (fun i => ManyBody.regionExpectation (graphBall (planeDomainGraph Λ) (a i) r) (k i)) w
-  have e : (fun w : PoissonWord.Word κ => ‖Dret w - L w‖) = fun w =>
-      ‖contractionWord (fun i : {i // P i} => k i)
-          (PoissonWord.partitionWords P w).1.1 (PoissonWord.partitionWords P w).1.2 -
-        contractionWord
-          (fun i : {i // P i} => ManyBody.regionExpectation (graphBall (planeDomainGraph Λ) (a i)
-              r) (k
-              i))
-          (PoissonWord.partitionWords P w).1.1 (PoissonWord.partitionWords P w).1.2‖ :=
-    funext fun w => by rw [hDret, hLw]
   obtain ⟨hint, hle, hL⟩ := domainConstraintWord_truncation hC hμ hk₀ hk₁ hfiber htail S r t
-  refine ⟨⟨by rw [e]; exact hint, ?_⟩, fun w => by rw [← hLw]; exact hL w, ?_⟩
-  · rw [e]
-    refine hle.trans ?_
-    gcongr
+  simp only [P, hDret, hLw] at hint hle hL
+  refine ⟨⟨hint, hle.trans ?_⟩, hL, ?_⟩
+  · gcongr
     · exact le_max_left _ _
     · exact min_le_left _ _
   intro Ω hΩ hkΩ Aux _ _ B hB ξ hξ F

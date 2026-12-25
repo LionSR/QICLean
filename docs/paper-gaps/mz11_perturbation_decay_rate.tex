@@ -20,16 +20,25 @@ the authors leave its rate open. In a remark before the theorem they say that on
 $\mathbb Z^d$ a polynomial decay faster than $(1+r)^{-(d+2)}$ suffices.
 
 \section{What is proved}
-The theorem \leanid{ManyBody.exists_gap_stability} in
-\doclink{QICLean/ManyBody/Hamiltonian/Stability/GapStability} assumes that $f$
-decays faster than every power:
-\begin{align*}
-    f\ge0,\qquad \sup_r\,(r+1)^qf(r)<\infty\quad\text{for every }q\in\mathbb N .
-\end{align*}
-This is the theorem of the source with ``rapidly decaying'' in the usual sense. The
-error of the local topological quantum order has the same decay, and the local gaps
-may close polynomially, as in the source. Only the remark on power laws is not
-proved.
+Let the spheres of radius $r$ of the graph have at most $K(r+1)^{D-1}$ sites, so that $D$ is the
+dimension for $\mathbb Z^D$ and the balls have at most $K(r+1)^D$ sites, and let the system have
+at most $K(M+1)^D$ sites. For the radii up to $M$ let the Hamiltonian of a ball of radius $r$ have
+the gap $g_0(r+1)^{-m}$ above its kernel, and let local topological quantum order hold with the
+error $\Delta$. The theorem \leanid{ManyBody.exists_gap_stability_of_hasPowerDecay} proves the
+stability of the gap if, for some constant $C$ and all $r$,
+\begin{align}\label{eq:powers}
+    0\le f(r)     & \le C(r+1)^{-q},      & q      & >D+m+1,\notag\\
+    |\Delta(r)| & \le C(r+1)^{-\omega}, & \omega & >2(D+m).
+\end{align}
+The threshold for $J$ and the bound on the width of the patch depend only on these constants, on
+those of the uniformly local interaction, and on the gap. The theorem
+\leanid{ManyBody.exists_band_stability_of_hasPowerDecay} also compares all eigenvalues. Both are in
+\doclink{QICLean/ManyBody/Hamiltonian/Stability/GapStability}.
+
+The theorem \leanid{ManyBody.exists_gap_stability} assumes that $f$ and $\Delta$ decay
+faster than every power. This is the theorem of the source with ``rapidly decaying'' in the usual
+sense, and it follows from the theorem for powers. For $m\le1$ the condition \eqref{eq:powers} on $f$
+is implied by $q>D+2$, the exponent of the remark. For $m>1$ that exponent is not reached.
 
 \section{The remark in the source}
 The source gives no proof of the remark. It refers to the requirement that $f$
@@ -37,215 +46,73 @@ decay fast enough for a Lieb--Robinson bound, and its appendix on these bounds
 treats exponentially decaying interactions. The later steps of the proof use that
 the profiles of the transformed operators again decay rapidly, without an exponent.
 
-\section{A sufficient power}\label{sec:sufficient}
-The statement below is a corrected target for power laws. It is proved here on paper
-and is not formalized.
-
-\paragraph{Setting.} Let the spheres of radius $r$ of the graph have at most
-$K(r+1)^{D-1}$ sites, so that $D$ is the dimension for $\mathbb Z^D$ and the balls
-$B_r(u)$ have at most $K(r+1)^D$ sites. The Hamiltonian $H_0$ is the sum of a uniformly
-local frustration-free interaction with positive semidefinite terms and a gap $\gamma$.
-For all radii up to a scale $M$ with $|\Lambda|\le K(M+1)^D$, the Hamiltonian of a ball of
-radius $r$ has the gap $g_0(r+1)^{-m}$ above its kernel, and local topological quantum
-order holds with the error $\Delta(l)$.
-
-\paragraph{Claim.} Let $\|V_u(r)\|\le J(r+1)^{-q}$ and $\Delta(l)\le K(l+1)^{-\omega}$ with
-\begin{align}\label{eq:powers}
-    q>3D+m+1,\qquad \omega>2(D+m).
-\end{align}
-Then the conclusion of \leanid{ManyBody.exists_gap_stability} holds, with $J_0$ and
-$M_0$ depending only on the constants above.
-
-\paragraph{Conventions.} $C$ and $c>0$ are constants that depend only on the data in the
-claim and on parameters $\eta,\epsilon\in(0,1)$ chosen below, and may change from line to
-line. We take $J\le1$. A function $s$ is a \emph{fast term} if
-$s(l)\le Ce^{-cl^{c}}$. Radii such as $l^{1-\eta}$ or $l/2$ are rounded down. For a
-region $S$ let $S_l$ be its neighbourhood of radius $l$ and $E_S$ the normalized partial
-trace onto $S$; it is a contraction, and $\|X-E_SX\|\le2\|X-Z\|$ for every $Z$ supported
-on $S$. We also use
-\begin{align}\label{eq:sites}
-    \|X-E_SX\|\le\sum_{x\notin S}\ \sup_{U}\|[X,U]\|,
-\end{align}
-where $U$ runs over the unitaries at the site $x$. The bounds are expressed by the tail
+\section{Differences from the proof in the source}
+The source follows the spectral flow along the path $H_0+sV$. The transformed perturbation is a sum of
+operators $Y_u$ about the sites. With explicit exponents, this path gives $Y_u$ a localization error on
+the ball of radius $r$ of the order $(r+1)^{-\nu}$ for $\nu<q-2D-1$ only, and hence the condition
+$q>3D+m+1$. Two powers of $D$ are avoided by another path. Write
 \begin{align*}
-    F(R)=\sum_{r>R}(r+1)^Df(r),\qquad f(r)=(r+1)^{-q}.
+    H(s)=H_0+\sum_{u,r}\chi_r(s)V_u(r),
 \end{align*}
-The terms of $V$ of radius greater than $R$ that contain a given site have total norm at
-most $KJF(R)$, and $F(R)\le C(R+1)^{-a}$ with $a=q-D-1>2D+m$.
-
-\subsection*{Step 1. The filtered terms of the perturbation}
-Let $H=H_0+sV$ with $0\le s\le1$, let $H^R$ be $H$ without the terms of radius greater
-than $R$, and let $\tau_t$ and $\tau^R_t$ be the two evolutions. Since $a>D+\epsilon$ for small
-$\epsilon$, the norms of the terms of $H^R$ that contain two sites $x,y$ sum to at most
-$C(d(x,y)+1)^{-(D+\epsilon)}e^{-d(x,y)/(R+1)}$. The Lieb--Robinson bound for this decay
-function gives a velocity $v$ that does not depend on $R$, and for $A$ supported on $S$
-\begin{align}\label{eq:truncated}
-    \|\tau^R_t(A)-E_{S_l}\tau^R_t(A)\|\le C\|A\|\,|S|\,e^{v|t|-l/(R+1)}.
-\end{align}
-
-\emph{First pass.} Let $g_t(j)$ be the supremum of $\|[\tau^{R'}_t(U_x),U_y]\|$ over all
-$R'$, all sites with $d(x,y)=j$ and all unitaries at these sites. We claim that
-\begin{align}\label{eq:weights}
-    \sum_{y}g_t(d(x,y))\le C(1+|t|)^{C}\qquad\text{for every site }x.
-\end{align}
-Let $j\ge1$ and $R=(j-1)^{1-\eta}$. For $R'\le R$ the bound \eqref{eq:truncated} applies
-to $\tau^{R'}_t$. For $R'>R$ remove the terms of radius between $R$ and $R'$. By
-Duhamel's formula this changes $\tau_t^{R'}(U_x)$ by at most the integral over the time of
-$\sum_k\|[h_k,\tau^R_s(U_x)]\|$, where $h_k$ runs over these terms. The terms that
-meet the ball of radius $j$ about $x$ contribute at most $C(j+1)^DF(R)$. By the commutator
-form of \eqref{eq:truncated} the others contribute at most
-$CF(R)e^{v|s|}\sum_{d(x,y)>j}(d(x,y)+1)^{-(D+\epsilon)}e^{-d(x,y)/(R+1)}$, which is
-smaller if $v|t|\le j/(R+1)$. Hence there is a constant $c$ such that
-\begin{align*}
-    g_t(j)\le Ce^{-cj^\eta}+C|t|(j+1)^DF((j-1)^{1-\eta})\qquad\text{if }|t|\le cj^\eta.
-\end{align*}
-There are at most $K(j+1)^{D-1}$ sites at distance $j$, and
-$\sum_j(j+1)^{2D-1}F((j-1)^{1-\eta})<\infty$ if $(1-\eta)a>2D$. This holds for small
-$\eta$. The sites with $j<(|t|/c)^{1/\eta}$ contribute at most $2K((|t|/c)^{1/\eta}+1)^{D}$.
-This proves \eqref{eq:weights}.
-
-\emph{Second pass.} Let $A$ be supported on $S$ and $B$ on a region $T$ disjoint from $S$. Since
-$A$ commutes with $E_{\Lambda\setminus S}\tau^R_{-t}(B)$, two applications of
-\eqref{eq:sites} give
-\begin{align}\label{eq:pairs}
-    \|[\tau^R_t(A),B]\|\le4\|A\|\|B\|\sum_{x\in S}\sum_{y\in T}g_t(d(x,y)).
-\end{align}
-If $T$ meets $S$, the commutator is at most $2\|A\|\|B\|$. So in all cases it is at most
-$4\|A\|\|B\|\sum_{y\in T}w_t(y)$ with $w_t(y)=1$ for $y\in S$ and
-$w_t(y)=\sum_{x\in S}g_t(d(x,y))$ otherwise. By \eqref{eq:weights},
-$\sum_yw_t(y)\le C|S|(1+|t|)^C$. Let $h_k$ be the terms of radius greater than $R$, with supports
-$T_k$. Duhamel's formula and an exchange of the sums over $k$ and $y$ give
-\begin{align}
-    \|\tau_t(A)-\tau^R_t(A)\|&\le4\|A\|\int_0^{|t|}\sum_y\Big(\sum_{k:\,y\in T_k}\|h_k\|\Big)
-    w_{\pm t'}(y)\,dt'\notag\\
-    &\le C\|A\|\,|S|\,F(R)(1+|t|)^C .\label{eq:removed}
-\end{align}
-Unlike in the first pass, the number of sites of the ball of radius $l$ does not occur.
-
-\emph{Average.} The generator of the spectral flow and the filter are averages
-$\int W(t)\tau_t(A)\,dt$ with $|W(t)|\le Ce^{-c|t|^\beta}$, $\beta>0$. Take $R=l^{1-\eta}$,
-and use \eqref{eq:truncated} for $|t|\le cl^\eta$ and the decay of $W$ for the other
-times. With \eqref{eq:removed} the average has on $S_l$ the localization error
-\begin{align}\label{eq:G}
-    C\|A\|(|S|+1)\,G(l),\qquad G(l)=F(l^{1-\eta})+s(l),
-\end{align}
-with a fast term $s$. We may take $G$ nonincreasing.
-
-\subsection*{Step 2. Terms on balls}
-For a site $u$ let $D_u$ be the average of $V_u=\sum_rV_u(r)$. The average of $V_u(r)$ has
-norm at most $CJf(r)$, and by \eqref{eq:G} its localization error on $B_{r+l}(u)$ is at most
-$CJ(r+1)^Df(r)G(l)$. Use the second bound for $r\le\rho/2$ and the first for larger $r$.
-Since $\sum_{r>\rho/2}f(r)\le F(\rho/2)$ and $\sum_r(r+1)^Df(r)<\infty$,
-\begin{align}\label{eq:Du}
-    \|D_u-E_{B_\rho(u)}D_u\|\le CJG(\rho/2).
-\end{align}
-Put $\Delta_{u,0}=E_{B_1(u)}D_u$ and $\Delta_{u,j}=(E_{B_{2^j}(u)}-E_{B_{2^{j-1}}(u)})D_u$ for
-$j\ge1$. Then $D_u=\sum_j\Delta_{u,j}$, the operator $\Delta_{u,j}$ acts on $B_{2^j}(u)$, and
-$\|\Delta_{u,j}\|\le CJG(2^{j-2})$ for $j\ge2$. Radii that are powers of two avoid the loss of one
-power that a sum over all radii would cause. The terms $\Delta_{u,j}$ with $2^j>R$ that contain a given site
-have total norm at most $CJF_1(R)$, where
-\begin{align*}
-    F_1(R)=\sum_{2^j>R}(2^j+1)^DG(2^{j-2})\le C(R+1)^{-a_1},\qquad a_1=(1-\eta)a-D,
-\end{align*}
-and $a_1>D+m$ for small $\eta$, since $a>2D+m$.
-
-\subsection*{Step 3. The flow}
-The unitaries $U(s)$ of the spectral flow, $0\le s\le1$, are generated by $\sum_{u,j}\Delta_{u,j}$,
-which depends on $s$. Let $U^R$ be generated by the terms with $2^j\le R$. Because $a_1>D$, the norms of
-these terms that contain $x$ and $y$ sum to at most
-$C(d(x,y)+1)^{-(D+\epsilon)}e^{-d(x,y)/(R+1)}$ for small $\epsilon$. As the flow time is at most
-one, the Lieb--Robinson bound shows that $(U^R)^*AU^R$ has on $S_l$ the error
-$C\|A\||S|e^{-l/(R+1)}$. The commutator of a removed term on $T$ with $A$, evolved by the
-truncated flow between two times, is at most
-$C\|A\|\|\Delta\|\sum_{y\in T}w(y)$, where $w=1$ on $S$ and
-$w(y)=\sum_{x\in S}(d(x,y)+1)^{-(D+\epsilon)}$ elsewhere. Here $\sum_yw(y)\le C|S|$, so no
-second pass is needed. As in \eqref{eq:removed}, the removed terms change
-$U^*AU$ by at most $C\|A\||S|F_1(R)$. With $R=l^{1-\eta}$,
-\begin{align}\label{eq:G1}
-    \|U^*AU-E_{S_l}(U^*AU)\|\le C\|A\||S|\,G_1(l),\qquad G_1(l)=F_1(l^{1-\eta})+s_1(l),
-\end{align}
-with a fast term $s_1$.
-
-\subsection*{Step 4. The transformed perturbation}
-The transformed Hamiltonian is $H_0+\sum_uY_u$, where $Y_u$ is an integral over the flow time
-of $U^*W_uU$ and $W_u$ is the filtered $V_u$. The operator $Y_u$ commutes with the
-ground projection $P_0$ of $H_0$. As in Step 2, $W_u=\sum_j\Delta'_{u,j}$ with the same
-supports and bounds. To localize $U^*W_uU$ on $B_\rho(u)$, apply \eqref{eq:G1} with
-$l=\rho/2$ to the terms with $2^j\le\rho/2$, and estimate the sum of the others by \eqref{eq:Du}:
-\begin{align}\label{eq:G2}
-    \|Y_u-E_{B_\rho(u)}Y_u\|\le CJ\Big(G_1(\rho/2)\sum_j(2^j+1)^DG(2^{j-2})+G(\rho/8)\Big)
-    \le CJG_2(\rho),
-\end{align}
-with $G_2(\rho)=G_1(\rho/2)+G(\rho/8)$. The sum over $j$ is finite because $a_1>0$. Hence
-$G_2(\rho)\le C(\rho+1)^{-(1-\eta)a_1}$, and the conjugation costs no further power.
-
-\subsection*{Step 5. The block decomposition}
-Let $P_\rho$ be the ground projection of $B_\rho(u)$ and $S_\rho=E_{B_\rho(u)}Y_u$. By topological order
-at the distance $M/2$ there is a real number $e$ with
-$\|P_0(S_{M/2}-e)P_0\|\le CJ\Delta(M/2)$. As $Y_u$ commutes with $P_0$, the operator
-$A_\rho=S_\rho-e$ satisfies $\|A_\rho P_0\|\le CJ(G_2(\rho)+G_2(M/2)+\Delta(M/2))$. Topological order for
-$A_{\rho/2}^*A_{\rho/2}$ gives
-$\|A_{\rho/2}P_\rho\|^2\le\|A_{\rho/2}P_0\|^2+CJ^2\Delta(\rho/2)$. With $\|S_\rho-S_{\rho/2}\|\le CJG_2(\rho/2)$ we
-obtain, for $\rho\le M$ and with $\Delta$ and $G_2$ nonincreasing,
-\begin{align*}
-    \|A_\rho P_\rho\|\le CJ\beta(\rho),\qquad \beta(\rho)=G_2(\rho/2)+\Delta(\rho/2)^{1/2}.
-\end{align*}
-Let $\rho_0=1$, $\rho_j=\min(2^j,M)$ and $Q_j=(1-P_{\rho_j})A_{\rho_j}(1-P_{\rho_j})$, and let $W_0=Q_0$,
-$W_j=Q_j-Q_{j-1}$. Since $P_{\rho_j}\le P_{\rho_{j-1}}$, the operator $W_j$ acts on $B_{\rho_j}(u)$
-and annihilates $P_{\rho_j}$, and
-$\|W_j\|\le\|A_{\rho_j}-A_{\rho_{j-1}}\|+2\|A_{\rho_{j-1}}P_{\rho_{j-1}}\|\le CJ\beta(\rho_{j-1})$. Finally
-$Y_u=e+\sum_jW_j+R_u$ with $\|R_u\|\le CJ\beta(M)$.
-
-\subsection*{Step 6. The relative bound}
-From $W_jP_{\rho_j}=0$ and the local gap, $\pm W_{u,j}\le\|W_{u,j}\|g_0^{-1}(\rho_j+1)^mH_{B_{\rho_j}(u)}$.
-A term of $H_0$ lies in at most $K(\rho_j+1)^D$ of these balls. Therefore
-\begin{align*}
-    \pm\sum_{u,j}W_{u,j}&\le CJ\sum_j(2^j+1)^{D+m}\beta(2^{j-1})\,H_0,\\
-    \Big\|\sum_uR_u\Big\|&\le CJ(M+1)^D\beta(M).
-\end{align*}
-The sum over $j$ is finite if $(1-\eta)a_1>D+m$ and $\omega/2>D+m$. The first inequality
-holds for small $\eta$, because $a_1\to a-D=q-2D-1>D+m$ as $\eta\to0$. Then also the remainder
-tends to zero with $M$. For small $J$ the perturbation is thus
-bounded by a small multiple of $H_0$ up to a constant and a small remainder. The continuity
-argument in \leanid{ManyBody.exists_gap_of_transformation} uses only this and gives the claim.
-
-\section{Rapid decay and stretched exponentials}
-All bounds above are explicit in $F$ and $\Delta$. If $f$ and $\Delta$ decay
-faster than every power, then so do $F,G,F_1,G_1,G_2,\beta$ with one fixed $\eta$. The
-threshold $J_0$ depends only on the powers in \eqref{eq:powers}, so the theorem for rapid
-decay is a corollary. For stretched exponentials, the removal of terms of large radius in Steps 1 and 3
-does not give the exponent of the formal theorem. There the propagation bound with
-a stretched-exponential decay function has to be used directly. The other steps take
-an arbitrary localization profile.
+where $\chi_r$ grows smoothly from $0$ to $1$ between the times $\tau_r$ and $\tau_{2r+1}$, with
+$\tau_r=1-(r+1)^{-\sigma}$ and a small $\sigma>0$. The terms are switched on in the order of their radii.
+Until the terms of radius $r$ are switched on, only terms of radius at most $2r+1$ are present. All
+coefficients lie in $[0,1]$, so the bounds on the perturbation hold along the whole path with the same
+constants, and $\lvert\chi_r'\rvert$ is at most a constant times $(r+1)^\sigma$.
+\begin{enumerate}
+    \item \emph{The propagation bound.} A Lieb--Robinson bound in terms of the distance of two sites
+          needs that the total norm of the terms containing both is summable over one of them. This
+          total norm is of the order $(d+1)^{D-p}$ if the terms about a site of radius at least $r$ have
+          total norm $(r+1)^{-p}$, so the condition is $p>2D$. The condition $p>D$ is reached by
+          an induction on the largest radius $R$. The terms of radius above $\rho=(R+1)^\gamma$, with
+          $D/p<\gamma<1$, are written in the interaction picture of the others. Their total norm
+          $(\rho+1)^{-p}$ about a site is small compared with $(R+1)^{-D}$, so that they are localized at
+          the length $R+1$ for times of order one. The result is an evolution at the time $t$ that is
+          localized up to a polynomial in $|t|$ times $((R+1)^{1+\epsilon}/(l+1))^P$, for every
+          $\epsilon>0$ and $P\ge0$. It is proved in
+          \doclink{QICLean/ManyBody/Dynamics/MultiscalePropagation}.
+    \item \emph{The filtered terms.} The terms of $V$ about a site of radius at least $r$ have total
+          norm of the order $(r+1)^{1-q}$, so the propagation bound applies for $q>D+1$. While the terms
+          of radius $r$ are switched on, a filtered term of radius $r$ is therefore localized on the
+          ball of radius $\rho$ about its centre up to a constant times its norm times
+          $((r+1)^{1+\epsilon}/(\rho+1))^P$.
+    \item \emph{The generator of the flow.} For every centre $u$ the sum of the filtered terms is
+          decomposed into terms on the balls about $u$ whose radii are powers of two. If only radii up
+          to $R$ have occurred, the error on the ball of radius $\rho$ is at most a constant times the
+          minimum of $(\rho+1)^{-\nu}$ and $(R+1)^{(1+\epsilon)\mu}(\rho+1)^{-\mu}$, for every $\nu<q-1$
+          and every $\mu$. The first bound with $\nu>D$ gives constants of the flow that do not
+          depend on $R$. The second one localizes the flow up to a power of $R^{1+\epsilon}/l$ of every
+          given order.
+    \item \emph{The conjugated terms.} The part $Y_{u,r}$ of $Y_u$ that comes from $V_u(r)$ involves
+          the flow only up to times at which the radii are at most $2r+1$. It is again localized as in
+          the first step, with $2\epsilon$ in place of $\epsilon$. The sum over $r$ of
+          $(r+1)^{\sigma-q}\,((r+1)^{1+2\epsilon}/(\rho+1))^{\nu}$ is of the order $(\rho+1)^{-\nu}$ if
+          $\nu<q-1$ and $\sigma$ and $\epsilon$ are small. No factor of the volume is lost.
+    \item \emph{The block decomposition.} The operators $Y_u$ commute with the ground projection.
+          Again with radii that are powers of two, $Y_u$ is a sum of a constant, a remainder, and
+          operators on balls that annihilate the ground projections of these balls. The exponent of
+          their norms is the smaller one of $\nu$ and $\omega/2$; the square root comes from
+          topological order applied to $A^*A$.
+    \item \emph{The relative bound.} The local gaps and the number of balls that contain a term of
+          $H_0$ cost $D+m$ powers. The sum over the radii is finite for $\nu>D+m$, which is possible
+          under \eqref{eq:powers}, and the remainders, summed over at most $K(M+1)^D$ sites, tend to
+          zero.
+\end{enumerate}
+The path is constructed in
+\doclink{QICLean/ManyBody/Hamiltonian/Stability/OrderedTransformation}. For a rapidly decaying $f$ the
+path $H_0+sV$ of the source is kept.
 
 \section{What is missing for the remark}
-The exponent $q>D+2$ of the remark is not reached, for two reasons.
-
-\emph{Two factors of the volume.} The total norm at one site of the terms of $V$ of radius
-greater than $R$ is of the order $R^{D+1-q}$. The generator $D_u$ has the same tail. In Step 2
-the sum over the centres $u$ of the balls that contain a site multiplies it by $R^D$, and
-in Step 6 the sum over the centres multiplies the result by another $R^D$. For the first factor,
-note that a term of $V$ of radius $R$ fails to commute with the $V_u$ for all centres $u$ in a
-ball of radius of the order $R$. An estimate by norms therefore counts it that many
-times. To avoid this one would have to use cancellations between
-these commutators, or another method.
-
-\emph{The local gaps.} Suppose that the perturbation is already a sum of operators
-$W_u(r)$ that annihilate the ground projections of their balls, with
-$\|W_u(r)\|\le J(r+1)^{-q}$. Then no transformation is needed, but Step 6 still requires
-$\sum_r(r+1)^{D+m-q}<\infty$, that is $q>D+m+1$. For $m\ge1$ this is stronger than the condition in the
-remark, which does not mention the rate of the local gaps. This is a limit of the method and
-not a counterexample.
+For $m\le1$, that is for local gaps of order $(r+1)^{-1}$ or larger, the exponent of the remark is
+proved. For $m>1$ the condition \eqref{eq:powers} is $q>D+m+1$ in place of $q>D+2$. Suppose that the
+perturbation is already a sum of operators $W_u(r)$ that annihilate the ground projections of their
+balls, with $\|W_u(r)\|\le J(r+1)^{-q}$. Then no transformation is needed, but the relative bound
+still requires $\sum_r(r+1)^{D+m-q}<\infty$, that is $q>D+m+1$. The remark does not mention the rate
+of the local gaps. This is a limit of the method and not a counterexample.
 
 \section{Removing the restriction}
-The formal proof loses more powers than the argument above. It removes the terms of radius greater
-than $\sqrt l$ instead of $l^{1-\eta}$, multiplies by the number of sites of the ball of radius $l$ in the
-localization of the generator and again in the conjugation, uses a weaker propagation
-bound for the flow, and sums over all radii instead of powers of two. The plan is to
-state its steps with the explicit bounds of Section~\ref{sec:sufficient} in terms of $F$, and
-to substitute the power law, rapid decay and stretched exponentials only at the end. The note stays open until
-the theorem for the powers in \eqref{eq:powers} is formalized; the exponent of the remark would
-then remain as the only difference from the source.
+The note stays open until the exponent of the remark is proved or refuted for $m>1$. A proof would
+have to replace the relative bound.
 
 \bibliographystyle{plain}
 \bibliography{references}

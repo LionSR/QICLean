@@ -39,10 +39,9 @@ Moved from TNLean, `TNLean/Lattice/BufferedRectangleEntropy.lean`. Changes: name
 
 ## Main results
 
-* `ManyBody.condEntropy_le_initialBufferConst`: the integer-clearance specialization at the
-  named constants `initialPaddingScale`, `initialPaddingConst` and `initialBufferConst`.
-* `ManyBody.exists_condEntropy_le_initialBuffer`: the integer-clearance specialization of
-  Lemma 3.2 (`lem:initial-buffer`).
+* `ManyBody.condEntropy_le_initialBufferConst`: the integer-clearance specialization of Lemma 3.2
+  (`lem:initial-buffer`) at the named constants `initialPaddingScale`, `initialPaddingConst` and
+  `initialBufferConst`.
 * `ManyBody.cutLogBudget_stripInterval_le`: the cut budget of a column interval of a rectangle,
   linear in its width.
 
@@ -482,35 +481,6 @@ theorem condEntropy_le_initialBufferConst (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ
   exact condEntropy_le_initialBuffer_of_constants hq hJ hΔ (le_max_left _ _)
     ((le_max_left _ _).trans (le_max_right _ _)) ((le_max_right _ _).trans (le_max_right _ _))
     hCR hCZ (by omega) h hh hhJ hΩ hgap hspan hsafe hr hQ₀ hpad
-
-/-- **Integer-clearance specialization of Lemma 3.2: conditional entropy in a buffered
-rectangle** (area-law manuscript,
-`lem:initial-buffer`, `02-initial.tex`, lines 240–256). For local dimension `q ≥ 1`, range
-`R`, term norm bound `J ≥ 0` and gap `Δ > 0` there are an integer `C_pad ≥ 1` and a constant
-`C_buf ≥ 0` with the following property, for every natural safety parameter `D₀ > 2R + 10`.
-Let `Ω` be a gapped ground vector of a finite-range Hamiltonian on a finite domain, `A` a cut,
-`Q` a safe rectangle, `r ≥ 1`, and `Q₀` a rectangle of size at most `r` with `Q₀^{+C_pad r} ⊆ Q`.
-Then for `X = A ∩ Q₀` and `T = (A ∩ Q₀^{+C_pad r}) \ X`,
-`S(X | T) = S(X ∪ T) - S(T) ≤ S(X)/2 + C_buf r`. -/
-theorem exists_condEntropy_le_initialBuffer (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 ≤ J)
-    (hΔ : 0 < Δ) :
-    ∃ Cpad : ℕ, 1 ≤ Cpad ∧ ∃ Cbuf : ℝ, 0 ≤ Cbuf ∧
-      ∀ D₀ : ℕ, 2 * R + 10 < D₀ →
-      ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-          (_ : ∀ X, ‖h.term X‖ ≤ J) (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-      ∀ (A : Finset (↥Λ)) (Q : IntRect), IsSafe Λ A D₀ Q →
-      ∀ r : ℕ, 1 ≤ r → ∀ Q₀ : IntRect, Q₀.size ≤ r →
-        (Q₀.dilate (Cpad * r)).toFinset ⊆ Q.toFinset →
-        ManyBody.regionEntropy Ω (rectRegion A Q₀ ∪
-            (rectRegion A (Q₀.dilate (Cpad * r)) \ rectRegion A Q₀)) -
-          ManyBody.regionEntropy Ω (rectRegion A (Q₀.dilate (Cpad * r)) \ rectRegion A Q₀) ≤
-        ManyBody.regionEntropy Ω (rectRegion A Q₀) / 2 + Cbuf * r :=
-  ⟨initialPaddingConst q R J Δ, one_le_initialPaddingConst q R J Δ, initialBufferConst q R J Δ,
-    initialBufferConst_nonneg q R hJ hΔ,
-        fun _ hD₀ _ h hh hhJ _ _ hΩ hgap hspan _ _ hsafe _ hr _ hQ₀ hpad ↦
-      condEntropy_le_initialBufferConst q R hq hJ hΔ hD₀ h hh hhJ hΩ hgap hspan hsafe hr hQ₀ hpad⟩
 
 /-- The width coefficient of the strip logarithmic cut budget. -/
 noncomputable def stripBudgetConst (q R : ℕ) : ℝ :=

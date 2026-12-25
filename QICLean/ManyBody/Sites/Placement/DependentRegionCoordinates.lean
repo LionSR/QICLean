@@ -92,55 +92,8 @@ theorem inner_place_eq_trace_reducedPure (R : Finset V)
     (K : Matrix ((v : R) → Out v.val) ((v : R) → Out v.val) ℂ)
     (ξ : EuclideanSpace ℂ ((v : V) → Out v)) :
     inner ℂ ξ (WithLp.toLp 2 (ManyBody.place R K *ᵥ ξ)) =
-      Matrix.trace (ManyBody.regionState ξ R * K) := by
-  classical
-  let e := ManyBody.cutEquiv Out R
-  let P := Matrix.vecMulVec (WithLp.ofLp ξ) (star (WithLp.ofLp ξ))
-  let Y := P.submatrix e.symm e.symm
-  have hρ : ManyBody.regionState ξ R = Matrix.partialTraceRight Y := rfl
-  have hpair : Matrix.trace (Matrix.partialTraceRight Y * K) =
-      Matrix.trace (Y * (K ⊗ₖ 1)) := by
-    let s := Equiv.prodComm (ManyBody.ComplConfig Out R)
-      (ManyBody.RegionConfig Out R)
-    have hswap : (K ⊗ₖ (1 : Matrix (ManyBody.ComplConfig Out R)
-        (ManyBody.ComplConfig Out R) ℂ)).submatrix s s = 1 ⊗ₖ K := by
-      ext p q
-      exact mul_comm _ _
-    calc
-      _ = Matrix.trace (Matrix.partialTraceLeft (Y.submatrix s s) * K) := rfl
-      _ = Matrix.trace (Y.submatrix s s * (1 ⊗ₖ K)) :=
-        Matrix.trace_partialTraceLeft_mul K _
-      _ = Matrix.trace ((Y * (K ⊗ₖ 1)).submatrix s s) := by
-        rw [← hswap, Matrix.submatrix_mul_equiv]
-      _ = Matrix.trace (Y * (K ⊗ₖ 1)) := Matrix.trace_submatrix_equiv s _
-  have hLift : (ManyBody.place R K).submatrix e.symm e.symm = K ⊗ₖ 1 := by
-    ext ⟨a, c⟩ ⟨b, f⟩
-    simp only [Matrix.submatrix_apply, ManyBody.place_apply, Matrix.kroneckerMap_apply,
-      Matrix.one_apply]
-    have hR (x : ManyBody.RegionConfig Out R) (y : ManyBody.ComplConfig Out R) :
-        (fun v : {v // v ∈ R} ↦ e.symm (x, y) v) = x :=
-      funext fun v ↦ ManyBody.cutEquiv_symm_apply_mem x y v.property
-    rw [hR, hR]
-    have hC : (∀ v ∉ R, e.symm (a, c) v = e.symm (b, f) v) ↔ c = f := by
-      constructor
-      · intro h
-        funext v
-        have := h v v.property
-        simpa [e, ManyBody.cutEquiv_symm_apply_not_mem _ _ v.property, v.property] using this
-      · rintro rfl v hv
-        simp [e, ManyBody.cutEquiv_symm_apply_not_mem _ _ hv]
-    by_cases h : c = f
-    · rw [ite_eq_left (hC.mpr h), ite_eq_left h, mul_one]
-    · rw [ite_eq_right (fun h' ↦ h (hC.mp h')), ite_eq_right h, mul_zero]
-  rw [hρ, hpair]
-  calc
-    _ = Matrix.trace (P * ManyBody.place R K) := by
-      rw [Matrix.trace_mul_comm, Matrix.mul_vecMulVec, Matrix.trace_vecMulVec]
-      exact EuclideanSpace.inner_eq_star_dotProduct ξ _
-    _ = Matrix.trace ((P * ManyBody.place R K).submatrix e.symm e.symm) :=
-      (Matrix.trace_submatrix_equiv e.symm _).symm
-    _ = Matrix.trace (Y * (K ⊗ₖ 1)) := by
-      rw [← Matrix.submatrix_mul_equiv P (ManyBody.place R K) e.symm e.symm e.symm, hLift]
+      Matrix.trace (ManyBody.regionState ξ R * K) :=
+  ManyBody.inner_place K ξ
 
 variable {n : V → ℕ}
 
