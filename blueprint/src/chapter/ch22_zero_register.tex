@@ -260,11 +260,12 @@ This reflects the zero data configuration and returns the scratch to zero on eve
     \leanok
     \uses{thm:zero_register_reflection, lem:zero_register_step_support,
         lem:zero_register_region_unitary, thm:unitary_swap_routing}
-    Let $d\geq2$ and $a\geq1$. With pairs of cost $1$, each conjunction step is a product of at
-    most $6(d^3)^4$ gates on sites and ordered pairs, the conjunction of the first $k$ steps of
-    at most $6k(d^3)^4$, and the zero-register reflection of at most $12(d^3)^4a$. On the open
-    chain of the $2a$ sites the reflection is a product of at most $2\cdot2a\cdot12(d^3)^4a$
-    gates on neighbouring sites.
+    Let $d\geq2$ and $a\geq1$. Gates on one site have cost $0$ and gates on pairs cost $1$. Each
+    conjunction step is a product of gates on sites and ordered pairs of total cost at most
+    $6(d^3)^4$, the conjunction of the first $k$ steps of total cost at most $6k(d^3)^4$, and the
+    zero-register reflection of total cost at most $12(d^3)^4a$. On the open chain of the $2a$
+    sites the reflection is a product of gates on single and neighbouring sites of total cost at
+    most $2\cdot2a\cdot12(d^3)^4a$.
 \end{theorem}
 \begin{proof}\leanok
     A step is supported on at most three sites, and the universality count of three sites of
@@ -286,11 +287,12 @@ This reflects the zero data configuration and returns the scratch to zero on eve
         lem:zero_register_flag_projection, thm:unitary_relabel, thm:unitary_swap_routing,
         def:unitary_clean_implementation}
     Let $d\geq2$, let $s$ be an injective family of $a$ sites of a register of $n$ sites,
-    and append a pool of $A\geq a$ sites. With pairs of cost $1$, the zero-register reflection on
-    the selected sites is a product of at most $12(d^3)^4a$ gates on sites and ordered pairs of
-    the $n+A$ sites, and of at most $2(n+A)\cdot12(d^3)^4a$ gates on neighbouring sites of the
-    open chain. Hence a product of at most that many neighbouring gates implements the
-    selected-flags reflection $Z_s=\mathbf 1-2E_sE_s^\dagger$ with the whole pool as clean
+    and append a pool of $A\geq a$ sites. With gates on one site of cost $0$ and gates on pairs of
+    cost $1$, the zero-register reflection on the selected sites is a product of gates on sites
+    and ordered pairs of the $n+A$ sites of total cost at most $12(d^3)^4a$, and of gates on
+    single and neighbouring sites of the open chain of total cost at most
+    $2(n+A)\cdot12(d^3)^4a$. Hence a product of the latter kind, of at most that cost, implements
+    the selected-flags reflection $Z_s=\mathbf 1-2E_sE_s^\dagger$ with the whole pool as clean
     workspace; for $a=0$ the global phase $-\mathbf 1$ does so at no cost.
 \end{theorem}
 \begin{proof}\leanok
