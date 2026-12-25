@@ -75,7 +75,7 @@ filtered operator of Definition~\ref{def:filter_integral}.
     $\sigma_0(A)=E_{S}(A)$ and $\sigma_{l+1}(A)=E_{N_{l+1}(S)}(A)-E_{N_l(S)}(A)$.
     On a chain, the regions $S\subseteq N_1(S)\subseteq N_2(S)$ of the first shells are
     \begin{tnmath}
-        \[ \tn[lattice, gap=1.2]{ N_2(S) : region, orange, below, pale \on (3,1)..(9,1) \\ N_1(S) : region, orange, above \on (4,1)..(8,1) \\ \wire (x,1), (x+1,1) \for x=1..10 \\ : point \for x=1..11 \\ : point, red \for x=5..7 }\,. \]
+        \[ \tn[lattice, gap=1.2]{ N_2(S) : region, orange, right, pale \on (3,1)..(9,1) \\ N_1(S) : region, orange, below \on (4,1)..(8,1) \\ S : region, red, above \on (5,1)..(7,1) \\ \wire (x,1), (x+1,1) \for x=1..10 \\ : point \for x=1..11 \\ : point, red \for x=5..7 }\,. \]
     \end{tnmath}
 \end{definition}
 
@@ -217,10 +217,9 @@ $P(s)$ is a continuous family of spectral patches of $H(s)$ with separation $\de
     for $0\le s\le1$. The product $U_0=U_I(s)U_{I^c}(s)$ satisfies~(\ref{eq:quasilocal_flow}) with
     $U_0AU_0^\dagger$ in place of $U(s)^\dagger AU(s)$. A product of on-site unitaries that
     commutes with all $\Phi_i(s)$ commutes with these four unitaries.
-    For $N=20$ and $l=2$, with $I$ the upper half of the ring from $a$ to $a'$, and with the balls $b_a(l)$ and
-    $b_{a'}(l)$ in orange:
+    For $N=20$ and $l=2$ the regions, with the operators that they carry, are
     \begin{tnmath}
-        \[ \tn{ \wire (18*k:2.8), (18*k+18:2.8) \for k=0..19 \\ : point \at (18*k:2.8) \for k=0..19 \\ : point, orange \at (18*k:2.8) \for k=-2..2 \\ : point, orange \at (18*k:2.8) \for k=8..12 \\ a : note, right \on (0:2.8) \\ a' : note, left \on (180:2.8) }\,. \]
+        \[ \tn{ \wire (18*k:2.8), (18*k+18:2.8) : blue \for k=0..9 \\ \wire (18*k:2.8), (18*k+18:2.8) \for k=10..19 \\ : point \at (18*k:2.8) \for k=0..19 \\ : point, orange \at (18*k:2.8) \for k=-2..2 \\ : point, orange \at (18*k:2.8) \for k=8..12 \\ "$a$" \at (0:2.2) \\ "$a'$" \at (180:2.2) \\ "$I$, $U_I$" \at (0,1.6) \\ "$I^c$, $U_{I^c}$" \at (0,-1.6) \\ "$b_a(l)$, $K_1$" : right \on (0:2.8) \\ "$b_{a'}(l)$, $K_2$" : left \on (180:2.8) }\,. \]
     \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
