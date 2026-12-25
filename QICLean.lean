@@ -289,6 +289,7 @@ public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
 public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 public import QICLean.Analysis.Exponential.UnitaryEvolution
 public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
+public import QICLean.Analysis.Exponential.UnitaryLogarithm
 public import QICLean.Analysis.Exponential.VectorVariance
 public import QICLean.Analysis.FilterFunction.Cutoff
 public import QICLean.Analysis.FilterFunction.Decay
