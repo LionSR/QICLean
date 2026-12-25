@@ -1095,9 +1095,13 @@ Theorem~\ref{thm:yamagami_cardinal_cyclic}.
 \begin{proof}
     \leanok
     The complete root sum and Ha's exponent-collision identity give the
-    entry formula for each $A_r$, hence for $A_\gamma^{T_2}$. Evaluating the
-    projectors in~(\ref{eq:ha_block_transpose_decomposition}) gives the same
-    entry formula. This proves the displayed identity. Each of $u_i$, $v_i$,
+    entry formula for each $A_r$, hence for $A_\gamma^{T_2}$. For real $x,y$
+    the projector onto $x\,e_a\otimes e_b+y\,e_b\otimes e_a$ has diagonal
+    entries $x^2,y^2$ and off-diagonal entries $xy$ on the two pairs
+    $(a,b),(b,a)$. Every pair $(a,b)$ is diagonal, or a pair of cyclic
+    neighbours, or one of the remaining pairs indexing the $\beta_{i,j}$, so
+    summing the projectors in~(\ref{eq:ha_block_transpose_decomposition})
+    gives the same entry formula. This proves the displayed identity. Each of $u_i$, $v_i$,
     $\alpha_i$, and $\beta_{i,j}$ has Schmidt rank at most two, so every
     summand belongs to $V_2$ and therefore so does the finite sum.
 \end{proof}
