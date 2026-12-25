@@ -1,20 +1,15 @@
 \section{Stampfli's unconditional derivation norm theorem}
 \label{sec:stampfli_derivation_norm}
 
-Combining the Gram-eigenspace range of a right-variance maximizer
-(Theorem~\ref{thm:matrix_right_variance_norming_range}), support
-compression of norming vectors
-(Theorem~\ref{thm:matrix_density_support_lifts_norming_vectors}), and
-pure-state attainment of density expectations from the
+The range of a density matrix that maximizes the right variance consists of
+norming vectors (Theorem~\ref{thm:matrix_right_variance_norming_range}), and the
 Toeplitz--Hausdorff theorem
-(Theorem~\ref{thm:matrix_numerical_range_density_image}) constructs a
-centered norming unit vector for every nonempty finite complex square
-matrix. Feeding this vector into the reflection certificates of
-Theorem~\ref{thm:matrix_commutator_centered_norming} and
-Corollary~\ref{cor:matrix_commutator_reference_reflection} establishes
-Stampfli's unconditional derivation norm theorem
+(Theorem~\ref{thm:matrix_numerical_range_density_image}) finds a centered one
+among them. With the reflection of
+Theorem~\ref{thm:matrix_commutator_centered_norming} this gives Stampfli's
+derivation norm theorem
 \cite[Lemma~2, Theorem~2, Lemma~3, and Theorem~4]{Stampfli1970NormDerivation}
-and discharges the centered-norming hypothesis
+without the centered-norming hypothesis
 \cite{gap:stampfli70_centered_norming}.
 
 \begin{theorem}[Pure-state centered norming vectors and variance attainment]
@@ -56,18 +51,17 @@ and discharges the centered-norming hypothesis
     $0\in W(U^\dagger BU)$, so there is a unit vector $w\in\C^r$ with
     $w^\dagger(U^\dagger BU)w=0$. Its lift $v=Uw$ satisfies
     $\langle v,Bv\rangle=0$, $\|Bv\|=\|B\|$, and
-    \begin{align}
+    \begin{align*}
         V_A(vv^\dagger)
          & =V_B(vv^\dagger)
         =E_B(vv^\dagger)-|\tr(Bvv^\dagger)|^2
         =\|Bv\|^2=\|B\|^2=V_A(\rho),
-    \end{align}
+    \end{align*}
     using Lemma~\ref{lem:matrix_right_variance_centering} and
     Theorem~\ref{thm:matrix_right_variance_scalar_certificate}.
     Choosing a maximizer $\rho$ from
-    Lemma~\ref{lem:matrix_right_variance_peak} and noting that
-    $\langle v,(A-cI)v\rangle=0$ gives $\langle v,Av\rangle=c$ yields the
-    unconditional pure-state variance maximizer.
+    Lemma~\ref{lem:matrix_right_variance_peak}, and using
+    $\langle v,Av\rangle=c$, gives the last assertion.
 \end{proof}
 
 \begin{theorem}[Unconditional existence of a centered norming pair]

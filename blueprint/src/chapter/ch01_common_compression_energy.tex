@@ -29,7 +29,6 @@
         \le\operatorname{Re}\langle v,Bv\rangle
             +2\|A\|\|v\|\|Qv\|.
     \end{align*}
-    No upper bound on $\|H\|$ or $\|B\|$ is assumed.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -57,13 +56,12 @@
         \|Qv\|&\le\sqrt{e/t}, &
         \operatorname{Re}\langle Pv,HPv\rangle&\le e+2\|A\|\sqrt{e/t}.
     \end{align*}
-    These are abstract estimates for the common-compression argument of
-    \cite[Lemma~6.5]{Arad2013AreaLaw}. A block-truncation application must
-    derive the displayed compression identities and energy floor from its operators.
+    These are the estimates of the common-compression argument of
+    \cite[Lemma~6.5]{Arad2013AreaLaw}.
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{thm:common_compression_high_mass,thm:common_compression_projected_energy}
-    The first theorem gives $\|Qv\|^2\le e/t$.
-    Taking square roots and substituting into the second theorem proves both estimates.
+    Theorem~\ref{thm:common_compression_high_mass} gives $\|Qv\|^2\le e/t$;
+    insert this into Theorem~\ref{thm:common_compression_projected_energy}.
 \end{proof}

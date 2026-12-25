@@ -1,8 +1,8 @@
-\section{Weighted projections and actual range restrictions}
+\section{Weighted projections and range restrictions}
 
 The algebraic identities in this section hold in any unital ring. The
 subsequent restrictions are bounded linear maps on the stated normed spaces.
-They are supporting identities for the weighted truncation argument
+They support the weighted truncation argument
 of~\cite[lines 1010--1024]{Arad2016RigorousRG}.
 
 \begin{theorem}[Cancellation on the retained range]
@@ -26,7 +26,6 @@ of~\cite[lines 1010--1024]{Arad2016RigorousRG}.
         WQY(1-Q)R=(QWYW_-)(W(1-Q)R).
         \label{eq:weighted_forcing_factorization}
     \end{align}
-    The elements $Q,R$ need not be idempotent for this identity.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -54,14 +53,12 @@ of~\cite[lines 1010--1024]{Arad2016RigorousRG}.
         X_UZ-ZB   & =-VZ-F.
         \label{eq:weighted_range_sylvester}
     \end{align}
-    Orthogonality of $Q,R$ is not required.
 \end{theorem}
 \begin{proof}
     \leanok
     The commutations in~(\ref{eq:weighted_range_commutations}) imply that
     $X+Y$ preserves $G$ and $X$ preserves $U$. The ranges of $WQ$, $J$
-    and $L$ lie in $U$. Restrict these actual maps. Before restriction,
-    associativity, idempotence and the commutations give
+    and $L$ lie in $U$. Before restriction, associativity, idempotence and the commutations give
     \begin{align}
         X(WQR)-(WQR)(X+Y)=-J(WQR)-LR.
         \label{eq:weighted_ambient_sylvester}
@@ -79,7 +76,6 @@ of~\cite[lines 1010--1024]{Arad2016RigorousRG}.
     There is a bounded map $X_U:U\to U$, with $U=\operatorname{ran}Q$,
     such that $\iota_U X_U=X|_U$ and
     $u\|y\|^2\le\operatorname{Re}\langle y,X_Uy\rangle$ for every $y\in U$.
-    The idempotent $Q$ need not be orthogonal.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -97,8 +93,7 @@ of~\cite[lines 1010--1024]{Arad2016RigorousRG}.
 \end{theorem}
 \begin{proof}
     \leanok
-    The inclusion $\iota_U$ is isometric, and restriction to $G$ cannot
-    increase the operator norm. This also covers zero-dimensional subspaces.
+    The inclusion $\iota_U$ is isometric, and restriction to $G$ cannot increase the operator norm.
 \end{proof}
 
 \begin{theorem}[Order under the Euclidean matrix action]
@@ -108,7 +103,7 @@ of~\cite[lines 1010--1024]{Arad2016RigorousRG}.
     \leanok
     Complex square matrices satisfy $A\le B$ exactly when their actions on the
     corresponding finite-dimensional Euclidean space, as linear or as bounded
-    operators, satisfy $A\le B$ in the operator order. The index set may be empty.
+    operators, satisfy $A\le B$ in the operator order.
 \end{theorem}
 \begin{proof}
     \leanok

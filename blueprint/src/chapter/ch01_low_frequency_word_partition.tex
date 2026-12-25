@@ -28,8 +28,7 @@
          & =\sum_{t\in B_k}
         \sum_{\substack{\alpha\in E_r \\\lambda(\alpha)=t}}C_{r,\alpha}.
     \end{align*}
-    The selectors precede $H$, $k$, and $r$. The windows may overlap, and
-    $r=0$ is allowed. This is the common-cutoff form of the finite partition
+    The selectors precede $H$, $k$, and $r$. This is the common-cutoff form of the finite partition
     used in \cite[Lemma~4.2]{Arad2013AreaLaw} and
     \cite[Proposition~5.7]{Arad2016RigorousRG}.
 \end{theorem}
@@ -45,7 +44,7 @@
     $\alpha(u_\alpha)\le\lfloor k/|L|\rfloor$ and
     $\alpha(v_\alpha)\le\lfloor k/|R|\rfloor$.
     Thus $\lambda(\alpha)\in B_k$, and summing by the fibers of
-    $\lambda$ proves the formula. The factors in each word retain their order.
+    $\lambda$ proves the formula.
 \end{proof}
 
 \begin{theorem}[One-window partition with a common cutoff]
@@ -66,7 +65,6 @@
         \sum_{\substack{\beta:I\to\mathbb N \\\sum_a\beta(a)=d\\
                 u_\beta=u,\ \beta(u)=k}} C_{d,\beta}.
     \end{align*}
-    Zero degrees and cancellations between coefficient operators are allowed.
     This is the one-window partition in \cite[Lemma~4.2]{Arad2013AreaLaw}.
 \end{theorem}
 \begin{proof}
@@ -76,6 +74,5 @@
     Use the first of the two local selectors with both windows equal to $S$.
     Group the ordered words by their full occurrence vector. Each resulting
     vector has total $d\le\ell$, so its selected count lies in the displayed
-    range. Group these same coefficients once more by the selected index and
-    its count. Every coefficient appears in exactly one part.
+    range. Group these coefficients once more by the selected index and its count.
 \end{proof}
