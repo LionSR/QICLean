@@ -55,6 +55,14 @@ A proof leaves the list when its statement changes or when a new general lemma a
   composition rules for conjugated schedules cancel the unitaries by one identity.
 - `ManyBody/Subspace/Sampling/StoppedHalfSamplingProbability`: the bounds on the half-sampling event
   are preimages under evaluation, and the joint failure bound uses the existing event.
+- `Circuit/Gate/Givens`: the phase is absorbed into the elimination word, so the last step is the
+  unitarity of one matrix whose column at `a` is a basis vector.
+- `Circuit/Compile/QCccAdaptiveBlockCompile`: the environments before and after the first layer are
+  two cases of one construction, with one pair of wire equivalences.
+- `Circuit/Compile/UnblockPortGate`: the conditions on the wires are compared after substituting the
+  wire permutation.
+- `ManyBody/Sites/EndFactorization`: the expectation of `Fᴴ F` in two close states is compared by one
+  lemma, used for the defect and for the final operator.
 
 ## Long proofs that stay, with the reason
 
@@ -87,6 +95,8 @@ A proof leaves the list when its statement changes or when a new general lemma a
 - `orderedNorm_differenceOp_KR_le`, `log_orderedNorm_pieceEvolution_le_linear` and
   `orderedNorm_duhamel_term_le`: the Duhamel step over a schedule and the Gronwall inequality are
   already lemmas; the three proofs bound different integrands.
+- `IsQCccBlock.exists_mapSites`: the preparation and the trace on the enlarged system are compared
+  entry by entry at each site; the two computations have different index types.
 - `exists_markedRatio_inv_sub_clipped_sq_le`: the estimates above and below the clipping value are
   different, and the scalar inequalities are already lemmas.
 
@@ -103,14 +113,8 @@ A proof leaves the list when its statement changes or when a new general lemma a
 
 **`Circuit/Compile`**
 
-- `QCccAdaptiveBlockCompile`: `IsUniformNormalControl.exists_portRing_isQCccBlock_zero`, `exists_leaf_block`, `exists_sequential_teleportation_block`
-- `QCccMapSites`: `IsQCccBlock.exists_mapSites`
+- `QCccAdaptiveBlockCompile`: `exists_leaf_block`
 - `UnblockPort`: `IsBoundedProtocol.unblock_portRing_direct`
-- `UnblockPortGate`: `exists_unblock_single_region`
-
-**`Circuit/Gate`**
-
-- `Givens`: `isTwoLevelWord_of_fixesOutside`
 
 **`Circuit/Model`**
 
@@ -194,7 +198,6 @@ A proof leaves the list when its statement changes or when a new general lemma a
 
 **`ManyBody/Sites`**
 
-- `EndFactorization`: `exists_contractions_norm_sub_sq_le`
 - `Lattice/ChainCut`: `exists_interval_subset_boundaryEdges_sdiff_ssubset`
 - `Lattice/TorusConnection`: `exists_gauge_eq_one_of_isFlatAt`
 - `Template/DyadicRows`: `Template.card_mixedDyadicIndices_sample_dilation_le`
