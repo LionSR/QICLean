@@ -4,7 +4,7 @@
 Let $I$ and $Y$ be finite sets, with an extended pseudometric
 $\delta$ on $Y$.  Write $\mathcal W_I$ for the finite words in $I$,
 $\varnothing$ for the empty word, and $u[i]$ for appending $i$ on
-the right.  Let $\mu_{I,t}$ be the actual Poisson word probability
+the right.  Let $\mu_{I,t}$ be the Poisson word probability
 measure of Definition~\ref{def:poisson_word_measure}.
 For an arbitrary $S\subseteq Y$, use its extended distance $D_S$
 and the profile $r_{S,a,\alpha}$ of
@@ -47,7 +47,7 @@ integrable with respect to $\mu_{I,t}$, and
 \end{align}
 At finite distance from $S$, the right side is
 $C e^{vt-a(D_S(y)_{\mathbb R})^\alpha}$; at infinite distance it is
-zero.  The initial bound uses the actual indicator of $S$, and the
+zero.  The initial bound uses the indicator of $S$, and the
 increment hypothesis sums all right-appended letters.  No uniform
 bound on $f$ is required.
 \end{theorem}
@@ -113,7 +113,5 @@ because $D_{\varnothing}(y)=\infty$ for every $y$.
 
 These statements allow an empty alphabet, an empty target set, and
 time zero.  They prove the spatial estimate under the displayed
-kernel and append-increment hypotheses.  Constructing the physical
-oscillation kernel, verifying those hypotheses for the induced-graph
-application, and identifying the word law with independent
-chronological clocks remain separate tasks.
+kernel and append-increment hypotheses; nothing is asserted here about
+particular observables or about clock processes.

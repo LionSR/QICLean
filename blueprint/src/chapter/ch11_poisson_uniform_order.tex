@@ -13,7 +13,7 @@ count-and-order description relevant to \cite{OpenAI2026AreaLaw},
 PoissonWord.cond_countEvent_of_pos}
 \leanok
 \uses{def:poisson_word_measure, def:poisson_word_count_vector}
-If $\mu_t(C_n)\ne0$, then the actual conditional word law is
+If $\mu_t(C_n)\ne0$, then the conditional word law is
 \begin{align}
  \mu_t(\,\cdot\mid C_n)&=\operatorname{Unif}(C_n).
  \label{eq:poisson_conditional_order}
@@ -44,18 +44,20 @@ At $t=0$, every $n\ne0$ satisfies
  \mu_0(C_n)&=0,& \mu_0(\,\cdot\mid C_n)&=0.
  \label{eq:poisson_null_count_conditioning}
 \end{align}
-The second equality uses the totalized conditional-measure convention in
-Lean: conditioning on a null event gives the zero measure.
-For $n=0$, the fiber consists only of the empty word and has mass one,
-so the conditional law is its point mass.
+Here the conditional measure given a null event is, by convention, the zero
+measure.
 \end{lemma}
 \begin{proof}
 \leanok
 \uses{lem:poisson_word_normalization, def:poisson_word_count_vector}
 At zero time $\mu_0$ is the point mass at the empty word, whose count vector
 is zero. Thus $C_n$ has zero mass when $n\ne0$; the definition of conditioning
-then gives the zero measure. A word with zero total count has length zero.
+then gives the zero measure.
 \end{proof}
+
+For $n=0$ the event $C_0$ consists only of the empty word and has mass one at
+time zero, so Theorem~\ref{thm:poisson_conditional_order} gives the point mass at
+the empty word.
 
 \begin{definition}[Count-and-order sampler]
 \label{def:poisson_counts_then_uniform}

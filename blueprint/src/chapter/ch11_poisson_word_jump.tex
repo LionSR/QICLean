@@ -184,7 +184,7 @@ for every $u,i$.  Then
 \leanok
 \uses{thm:poisson_word_prefix_increment,
 lem:poisson_word_bounded_signed, thm:poisson_word_real_prefix}
-Sum the increment bounds along the actual prefixes of a fixed word.
+Sum the increment bounds along the prefixes of a fixed word.
 The telescope~(\ref{eq:poisson_jump_telescope}) gives
 $f(w)-f(\varnothing)\leq\sum_{j<|w|}G(w_{<j},w_j)$.
 Both sides are integrable: $f$ is bounded, and the right side is at most
@@ -196,5 +196,3 @@ $f(\varnothing)$.
 All identities include $T=0$ and the empty alphabet.  The word and time
 integrability needed in~(\ref{eq:poisson_jump_formula}) follows from
 the bound $2C$ and Theorem~\ref{thm:poisson_word_signed_integrability}.
-Identification with clock paths, spatial estimates on the increments,
-and a subsequent Gronwall bound require separate arguments.
