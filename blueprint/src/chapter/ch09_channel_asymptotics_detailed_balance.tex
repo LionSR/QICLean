@@ -175,7 +175,9 @@
     \leanok
     \uses{lem:rectangular_l2_norm_attainment, thm:detailed_balance_tensor_norm,
       lem:kronecker_vectors}
-    The known upper bound applies to all sizes. If an input space is zero,
+    Writing $A\otimes B=(A\otimes\Id)(\Id\otimes B)$ gives
+    $\lVert A\otimes B\rVert_\infty\le\lVert A\rVert_\infty\lVert B\rVert_\infty$
+    in all sizes. If an input space is zero,
     the corresponding factor is zero. Otherwise the factorwise action
     and the product-vector norm give
     \begin{align}
@@ -199,7 +201,10 @@
 \begin{proof}
     \leanok
     \uses{thm:rectangular_kronecker_norm_exact}
-    The identity has norm one.
+    By Theorem~\ref{thm:rectangular_kronecker_norm_exact},
+    $\lVert A\otimes\Id\rVert_\infty=\lVert A\rVert_\infty\lVert\Id\rVert_\infty$,
+    and $\lVert\Id\rVert_\infty=1$ on a nonzero space. The other order is the
+    same.
 \end{proof}
 
 \begin{lemma}[Operator norm under rectangular relabelling]
@@ -290,8 +295,9 @@
     The diagonalizing basis $P=S^{1/2}U$ is admissible, so the infimum
     is at most $\lVert P\rVert_\infty\lVert P^{-1}\rVert_\infty
     =\sqrt{\kappa(S)}$.
-    For the specialization put $R=\sqrt\sigma$. The verified representation
-    is $\widehat\Sigma=R^{\mathsf T}\otimes R$ and its inverse is
+    For the specialization put $R=\sqrt\sigma$. By
+    Theorem~\ref{thm:sigma_sandwich_transfer_matrix}, the transfer matrix is
+    $\widehat\Sigma=R^{\mathsf T}\otimes R$ and its inverse is
     $(R^{-1})^{\mathsf T}\otimes R^{-1}$. Thus
     \begin{align}
       \kappa(\widehat\Sigma)

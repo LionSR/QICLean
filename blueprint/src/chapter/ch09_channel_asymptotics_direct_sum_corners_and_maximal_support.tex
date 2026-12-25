@@ -71,22 +71,6 @@ To apply the support-corner structure to the full fixed-point set, one exhibits 
 fixed point whose support carries every fixed point. The first ingredient is
 that Loewner domination transfers the support.
 
-\begin{lemma}[The transfer map of a trace-preserving family is a channel]%
-    \label{lem:kraus_map_is_channel}
-    \leanok
-    \uses{def:channel, def:tp_kraus}
-    Let $K_0,\ldots,K_{d-1}$ be a trace-preserving Kraus family. The map
-    $E(X)=\sum_iK_iXK_i^\dagger$ is a quantum channel. This is
-    Theorem~\ref{thm:transfer_channel}.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:transfer_channel}
-    The transfer-map formula is the finite Kraus map. Its Kraus form is
-    completely positive, while the normalization
-    $\sum_iK_i^\dagger K_i=\Id$ gives $\tr(E(X))=\tr(X)$. Hence $E$ is a
-    channel.
-\end{proof}
 
 \begin{lemma}[Scalar Loewner domination transfers the support]%
     \label{lem:stationaryProj_absorb_of_le}
@@ -169,8 +153,9 @@ that Loewner domination transfers the support.
     \leanok
     \uses{thm:positive_trace_preserving_mean_ergodic_projection,
         thm:maximalSupport_fixedPoint_of_bounded_orbits}
-    Theorem~\ref{thm:positive_trace_preserving_mean_ergodic_projection}
-    gives bounded orbits. Apply
+    For $A\succeq0$, positivity and trace preservation give $T^n(A)\succeq0$ and
+    $\tr T^n(A)=\tr A$, so $\{T^n(A)\}_n$ is bounded; since positive semidefinite
+    matrices span $\MN{D}$, the map $T$ has bounded orbits. Now apply
     Theorem~\ref{thm:maximalSupport_fixedPoint_of_bounded_orbits}.
 \end{proof}
 
@@ -366,6 +351,3 @@ that Loewner domination transfers the support.
     $T(VYV^*)=V\widetilde T(Y)V^*=VYV^*$. These two implications prove
     (\ref{eq:spectral_ds_compression_fixed}).
 \end{proof}
-
-The next three theorems are generic finite-matrix facts. They do not depend
-on positive maps, fixed points, or Theorem~6.14 of~\cite{Wolf2012Quantum}.

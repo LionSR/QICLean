@@ -88,31 +88,6 @@ form $\MN{d_k}\otimes\Id_{m_k}$ of
     This is (\ref{eq:spectral_adapted_action}).
 \end{proof}
 
-\begin{theorem}[Spatial tensor factorization of the isotypic components]%
-    \label{thm:starSubalgebra_isotypic_tensor_factorization}
-    \lean{StarSubalgebra.exists_isotypic_tensor_factorization}
-    \leanok
-    \uses{thm:starSubalgebra_orthogonal_isotypic_decomposition,
-        thm:starSubalgebra_adapted_orthonormal_basis} Let $S$ be a $*$-subalgebra of $\MN{D}$. Then $\C^D$ is the supremum
-    of a finite family of pairwise orthogonal isotypic components, and each component carries an orthonormal basis $(f_{i,j})$, indexed by a
-    multiplicity index $i<m$ and an irreducible index $j<d$, such that every $A\in S$ acts by
-    \begin{align}
-        A f_{i,j}
-        &=\sum_{j'=0}^{d-1}B_{j'j}f_{i,j'}
-        \notag
-    \end{align}
-    for a matrix $B\in\MN{d}$ depending only on $A$ and the component. In the adapted bases, the action of $S$ on each component is by
-    matrix-times-identity blocks, the form $\MN{d_k}\otimes\Id_{m_k}$ of~\cite[Theorem~6.14]{Wolf2012Quantum}.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:starSubalgebra_orthogonal_isotypic_decomposition,
-        thm:starSubalgebra_adapted_orthonormal_basis} Theorem~\ref{thm:starSubalgebra_orthogonal_isotypic_decomposition}
-    writes $\C^D$ as the supremum of finitely many pairwise orthogonal components, each the supremum of a finite, nonempty class of pairwise
-    orthogonal irreducible pieces of one type. Applying Theorem~\ref{thm:starSubalgebra_adapted_orthonormal_basis} to each class
-    equips each component with its adapted orthonormal basis.
-\end{proof}
 
 The adapted orthonormal bases of the pairwise orthogonal isotypic components concatenate into a single orthonormal basis of $\C^D$, indexed by a
 component index $k$, a multiplicity index $i$, and an irreducible index $j$. In this basis every member of $S$ acts block-diagonally, one
@@ -178,8 +153,7 @@ blockwise on the basis to a block-diagonal matrix.
     Let $(f_{k,i,j})_{k<K,\,i<m_k,\,j<d_k}$ be an orthonormal basis of
     $\C^D$. There are an identification of the index set of triples
     $(k,i,j)$ with $\{0,\ldots,D-1\}$, realizing
-    $\sum_kd_km_k=D$, and a unitary $U\in\MN{D}$ whose columns are the
-    basis vectors, such that every matrix $A\in\MN{D}$ acting on the basis
+    $\sum_kd_km_k=D$, and a unitary $U\in\MN{D}$ such that every matrix $A\in\MN{D}$ acting on the basis
     by
     \begin{align}
         A f_{k,i,j}
@@ -234,7 +208,9 @@ blockwise on the basis to a block-diagonal matrix.
     \cite[Theorem~6.14]{Wolf2012Quantum}: $S$ is carried by $U$ into the
     block algebra $\bigoplus_k\Id_{m_k}\otimes\MN{d_k}$. Equality, including
     the reverse inclusion, is
-    Theorem~\ref{thm:starSubalgebra_unitary_block_diagonal_iff}.
+    Theorem~\ref{thm:starSubalgebra_unitary_block_diagonal_iff}; without it the
+    statement is weak, since the single block $d_0=D$, $m_0=1$ contains every
+    $*$-subalgebra.
 \end{theorem}
 
 \begin{proof}
@@ -468,9 +444,7 @@ equals the block algebra $\bigoplus_k\Id_{m_k}\otimes\MN{d_k}$.
     \end{align}
     This is the block-diagonal realization needed for the fixed-point and
     classification arguments in
-    \cite[Appendix~C.4, lines~1980--2003]{Cirac2016MPDO_arXiv}. It is only
-    an auxiliary construction: it does not assert the classification
-    conclusion of that passage.
+    \cite[Appendix~C.4, lines~1980--2003]{Cirac2016MPDO_arXiv}.
 \end{definition}
 
 \begin{theorem}[Embedding and compression for the canonical extension]
@@ -523,14 +497,11 @@ equals the block algebra $\bigoplus_k\Id_{m_k}\otimes\MN{d_k}$.
     identity.
 \end{proof}
 
-Definition~\ref{def:direct_sum_full_matrix_extension} and the trace-adjoint
-laws in Lemma~\ref{lem:direct_sum_rectangular_trace_adjoint} provide
-supporting facts for the classification argument. By themselves, they do
-not prove Schwarz equality or multiplicativity.
-Theorem~\ref{thm:direct_sum_inverse_cptp_star_equiv} supplies those two
-conclusions; relabeling and dimension matching of the simple summands, and
-implementation on each summand by unitary conjugation, remain outside the
-present result.
+The next lemma collects the laws of the trace adjoint. They are used in
+Theorem~\ref{thm:direct_sum_inverse_cptp_star_equiv}, which shows that mutually
+inverse completely positive trace-preserving maps are $*$-isomorphisms.
+Theorem~\ref{thm:direct_sum_star_equiv_block_unitary} then describes these as
+block permutations followed by unitary conjugations.
 
 \begin{lemma}[Trace-adjoint laws for two finite sums of matrix algebras]%
     \label{lem:direct_sum_rectangular_trace_adjoint}
@@ -562,9 +533,7 @@ present result.
     $T^*(\Id_{\mathcal B})=\Id_{\mathcal A}$. If $\widehat T$ admits a
     Kraus representation, then so does $\widehat{T^*}$; in particular, both
     $T$ and $T^*$ send families of positive semidefinite matrices to
-    positive semidefinite families. These statements are only the adjoint
-    and positivity part of the classification argument; none of its
-    multiplicative or blockwise conclusions is asserted here.
+    positive semidefinite families.
 \end{lemma}
 
 \begin{proof}
@@ -656,9 +625,18 @@ present result.
         \notag
     \end{align}
     Block-diagonal embedding is a positive algebra homomorphism and converts
-    the sum of the block traces into the full trace. It follows that
-    positivity, both stated Schwarz implications, and trace preservation
-    pass to $\widehat T$. The embedding and compression satisfy
+    the sum of the block traces into the full trace. Hence positivity and trace
+    preservation pass to $\widehat T$. For the Schwarz inequality write
+    $A=\pi(X)$. By the display and the positivity of $T$,
+    \begin{align}
+        T(\pi(X^*X))
+        &\succeq T(A^*A)
+          \succeq T(A)^*T(A),
+        \notag
+    \end{align}
+    and applying $\iota$ gives
+    $\widehat T(X^*X)\succeq\widehat T(X)^*\widehat T(X)$. The same argument
+    applies to $T^*$, which is positive because $T$ is. The embedding and compression satisfy
     \begin{align}
         \tr(\iota(A)X)
         &=\sum_k\tr(A_k\pi(X)_k).

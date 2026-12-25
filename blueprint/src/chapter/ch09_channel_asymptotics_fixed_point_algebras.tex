@@ -133,10 +133,11 @@
     $*$-subalgebra.
 \end{proof}
 
-\begin{remark}\leanok
-    In the trace-preserving Heisenberg picture, applying
-    Theorem~\ref{thm:fixedPoints_in_multiplicativeDomain} to the unital
-    adjoint map places every adjoint fixed point in its multiplicative domain.
+\begin{remark}
+    Let $E$ be a trace-preserving Kraus map with a positive definite fixed
+    point. Then $E^*$ is unital and satisfies the Schwarz inequality, and
+    Theorem~\ref{thm:fixedPoints_in_multiplicativeDomain}, applied to $E^*$,
+    places every fixed point of $E^*$ in the multiplicative domain of $E^*$.
 \end{remark}
 
 \begin{theorem}[Projected elements lie in the multiplicative domain]
@@ -195,8 +196,10 @@ Theorems~\ref{thm:choi_effros_left}, \ref{thm:choi_effros_right}, and
 
 \begin{proof}\leanok
     \uses{thm:fixedPointsStarSubalgebra}
-    Apply Theorem~\ref{thm:fixedPointsStarSubalgebra} to the adjoint
-    family $\{K_i^\dagger\}$.
+    The map $E^*$ is completely positive, and it is unital because
+    $\sum_iK_i^\dagger K_i=\Id$; hence it satisfies the Schwarz inequality. Its
+    trace adjoint is $E$, which has the positive definite fixed point $\rho$.
+    Theorem~\ref{thm:fixedPointsStarSubalgebra} therefore applies to $E^*$.
 \end{proof}
 
 \begin{definition}[Kraus commutant]\label{def:kraus_commutant}
@@ -211,6 +214,34 @@ Theorems~\ref{thm:choi_effros_left}, \ref{thm:choi_effros_right}, and
     It is a $*$-subalgebra of $\MN{D}$.
 \end{definition}
 
+\begin{theorem}[The Kraus commutant is the largest algebra of adjoint fixed points]
+    \label{thm:kraus_commutant_greatest}
+    \lean{Kraus.fixedPoint_commutes_kraus,
+        Kraus.krausCommutantStarSubalgebra_isGreatest_adjointFixedPointStarSubalgebras}
+    \leanok
+    \uses{def:adjoint_fixed_points, def:kraus_commutant, def:tp_kraus}
+    Let $\sum_iK_i^\dagger K_i=\Id$. If $X$ and $X^\dagger X$ both lie in
+    $\Fix(E^*)$, then $XK_i=K_iX$ for every $i$. Consequently the Kraus
+    commutant is the largest $*$-subalgebra of $\MN{D}$ contained in
+    $\Fix(E^*)$. No fixed point of $E$ is assumed. This is
+    \cite[Theorem~6.13]{Wolf2012Quantum}.
+\end{theorem}
+
+\begin{proof}\leanok
+    With $[X,K_i]=XK_i-K_iX$ one has
+    \begin{align}
+        \sum_i[X,K_i]^\dagger[X,K_i]
+         & =E^*(X^\dagger X)-E^*(X)^\dagger X-X^\dagger E^*(X)+X^\dagger X,
+        \notag
+    \end{align}
+    which vanishes when $X$ and $X^\dagger X$ are fixed by $E^*$. Every summand
+    on the left is positive semidefinite, so $[X,K_i]=0$. If
+    $\mathcal S\subseteq\Fix(E^*)$ is a $*$-subalgebra and $X\in\mathcal S$,
+    this applies to $X$ and to $X^\dagger$, so $X$ lies in the commutant.
+    Conversely, if $X$ commutes with all $K_i$ and $K_i^\dagger$, then
+    $E^*(X)=\sum_iK_i^\dagger XK_i=X\sum_iK_i^\dagger K_i=X$.
+\end{proof}
+
 \begin{theorem}[Adjoint fixed points equal the Kraus commutant]
     \label{thm:adjointFixedPoints_eq_krausCommutant}
     \lean{Kraus.adjointFixedPointsStarSubalgebra_eq_krausCommutantStarSubalgebra}\leanok
@@ -222,33 +253,13 @@ Theorems~\ref{thm:choi_effros_left}, \ref{thm:choi_effros_right}, and
          & =\{K_i,K_i^\dagger\}'.
         \label{eq:channel_adjoint_fix_commutant}
     \end{align}
-    This is \cite[Theorem~6.13]{Wolf2012Quantum}.
+    This combines Theorems~6.12 and~6.13 of~\cite{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:adjointFixedPointsStarSubalgebra}
-    For the inclusion ``$\supseteq$'', if $X$ commutes with all $K_i$ and
-    $K_i^\dagger$, then
-    $E^*(X)=\sum_iK_i^\dagger XK_i
-        =X\sum_iK_i^\dagger K_i=X$ by trace preservation.
-    For the inclusion ``$\subseteq$'', any $*$-subalgebra inside
-    $\Fix(E^*)$ lies in the Kraus commutant, because for
-    $X\in\Fix(E^*)$ with $X^\dagger X\in\Fix(E^*)$ the
-    Kadison--Schwarz gap vanishes. This forces
-    $XK_i=K_iX$ and $XK_i^\dagger=K_i^\dagger X$.
-\end{proof}
-
-\begin{theorem}[Kraus commutant inside the adjoint fixed points]
-    \label{thm:kraus_commutant_greatest}
-    \lean{Kraus.krausCommutantStarSubalgebra_isGreatest_adjointFixedPointStarSubalgebras}
-    \leanok
-    \uses{thm:adjointFixedPoints_eq_krausCommutant}
-    Under the hypotheses above, the Kraus commutant is the largest
-    $*$-subalgebra contained in the adjoint fixed-point set.
-\end{theorem}
-
-\begin{proof}\leanok
-    By Theorem~\ref{thm:adjointFixedPoints_eq_krausCommutant}, every
-    $*$-subalgebra inside the adjoint fixed points is contained in the Kraus
-    commutant, while the Kraus commutant itself is such a $*$-subalgebra.
+    \uses{thm:adjointFixedPointsStarSubalgebra, thm:kraus_commutant_greatest}
+    By Theorem~\ref{thm:adjointFixedPointsStarSubalgebra}, $\Fix(E^*)$ is itself
+    a $*$-subalgebra, so it is the largest $*$-subalgebra contained in
+    $\Fix(E^*)$. By Theorem~\ref{thm:kraus_commutant_greatest} this is the Kraus
+    commutant.
 \end{proof}

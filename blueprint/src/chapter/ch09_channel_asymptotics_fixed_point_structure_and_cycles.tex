@@ -40,7 +40,7 @@
     \label{thm:posdef_left_kronecker_trace_one}
     \lean{Matrix.PosDef.left_of_kronecker_of_trace_eq_one}
     \leanok
-    Let $I$ and $J$ be nonempty finite index sets, with
+    Let $I$ and $J$ be finite index sets with $J$ nonempty, and let
     $A\in\C^{I\times I}$ and $B\in\C^{J\times J}$. If $A\otimes B>0$ and
     $\tr(A)=1$, then $A>0$.
 \end{theorem}
@@ -101,9 +101,11 @@
         thm:mean_ergodic_projection_density_block_form}
     Let $T:\MN{D}\to\MN{D}$ be positive and trace preserving, and suppose
     that $T^*$ satisfies the Schwarz inequality. Set
-    $\rho_0=T_\infty(\Id)$, and let $V:\mathcal H\to\C^D$ be an isometry
-    onto the support of $\rho_0$. Then
-    $\widetilde T(Y)=V^*T(VYV^*)V$ has a positive definite fixed point.
+    $\rho_0=T_\infty(\Id)$. There are a finite-dimensional Hilbert space
+    $\mathcal H$ and an isometry $V:\mathcal H\to\C^D$ onto the support of
+    $\rho_0$ such that $\widetilde T(Y)=V^*T(VYV^*)V$ has a positive definite
+    fixed point. Its trace adjoint is $\widetilde T^*(A)=V^*T^*(VAV^*)V$, and it
+    satisfies the Schwarz inequality.
     Moreover, $T(B)=B$ if and only if there is a fixed point $Y$ of
     $\widetilde T$ such that $B=VYV^*$. There are positive integers
     $d_k,m_k$, a unitary $U$ on $\mathcal H$, and positive definite
@@ -395,13 +397,11 @@ are recorded first.
     $\rho_0$.
 \end{proof}
 
-\section{Further irreducibility and primitivity equivalences}
+\section{Word spans of a Kraus family}
 
-This section collects criteria and equivalences from
-\cite[Theorems~6.7 and~6.8]{Wolf2012Quantum} that are used later. The
-positive-map characterization in Wolf's Theorem~6.2 appears in
-Theorem~\ref{thm:wolf_6_2}; its exponential clause is also stated separately
-in Theorem~\ref{thm:wolf_6_2_item_3}.
+Once the span of the Kraus words of a fixed length is the full matrix algebra,
+the same holds for all larger lengths. This is used with the primitivity criteria
+of \cite[Theorems~6.7 and~6.8]{Wolf2012Quantum}.
 
 \begin{definition}[Exact Kraus word spans]
     \label{def:kraus_exact_word_span}
@@ -581,8 +581,7 @@ for $T^*$, which covers all quantum channels; see
     \begin{align}
         T(X) & =UXU^\dagger.
     \end{align}
-    This is the final classification step at lines 1660--1663 of Wolf's proof
-    of Theorem~6.16.
+    This is the last step in the proof of \cite[Theorem~6.16]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}

@@ -14,7 +14,7 @@ uniform in $h$.
 \begin{definition}[Conditional expectation]\label{def:is_conditional_expectation}
     \lean{Kraus.IsConditionalExpectation}
     \leanok
-    Given a $*$-subalgebra $S\subseteq\MN{D}$, a linear map
+    Given a $*$-subalgebra $S\subseteq\MN{D}$ containing $\Id$, a linear map
     $P:\MN{D}\to\MN{D}$ is a conditional expectation onto $S$ if it is
     positive, idempotent, and unital, has range contained in $S$, and
     satisfies $P(X)=X$ for every $X\in S$.
@@ -214,12 +214,10 @@ following~\cite[Section~6.4, Propositions~6.9--6.11]{Wolf2012Quantum}.
 
 \begin{remark}[Stationary-support formulations]%
     \label{rem:stationary_support_todo}
-    Wolf's Proposition~6.9 is the maximal-support theorem formalized in
-    Theorem~\ref{thm:maximalSupport_fixedPoint}; Propositions~6.10 and~6.11
-    are Theorems~\ref{thm:wolf_stationary_subspaces}
-    and~\ref{thm:wolf_stationary_subspaces_ii}. Thus no converse
-    irreducibility statement or ``minimal stationary support'' statement is
-    attributed to these proposition numbers.
+    Wolf's Proposition~6.9 is
+    Theorem~\ref{thm:maximalSupport_fixedPoint}, and Propositions~6.10
+    and~6.11 are Theorems~\ref{thm:wolf_stationary_subspaces}
+    and~\ref{thm:wolf_stationary_subspaces_ii}.
 \end{remark}
 
 \subsection{Faithful compression onto the support sector}
@@ -348,8 +346,8 @@ sector is positive definite.
     \leanok
     \uses{lem:supportProj_mulVec_eq_zero_of_mulVec_eq_zero}
     Let $\rho\succeq0$ on $\C^D$, with support projection
-    $P=\supp(\rho)$, and let $V:\C^D\to\C^k$ be a compression isometry
-    satisfying $VV^\dagger=\Id_k$ and $V^\dagger V=P$. Then
+    $P=\supp(\rho)$, and let $V:\C^D\to\C^k$ be a co-isometry,
+    $VV^\dagger=\Id_k$, with $V^\dagger V=P$. Then
     $V\rho V^\dagger\in\MN{k}$ is positive definite.
 \end{theorem}
 
@@ -378,10 +376,9 @@ sector is positive definite.
         \{Y\in Q\MN{D}Q\mid QT^*(Y)Q=Y\}
         \label{eq:spectral_corner_fixed_set}
     \end{align}
-    is a $*$-subalgebra of the corner algebra $Q\MN{D}Q$. Wolf chooses a
-    maximum-rank fixed point; the formal theorem strengthens the support
-    choice to an arbitrary PSD fixed point while retaining exactly the
-    source assumptions on $T$. This is
+    is a $*$-subalgebra of the corner algebra $Q\MN{D}Q$. Wolf takes $\rho$ of
+    maximal rank; the statement holds for every positive semidefinite fixed
+    point. This is
     \cite[Corollary~6.6 and Equation~(6.61)]{Wolf2012Quantum}.
 \end{theorem}
 
@@ -419,7 +416,8 @@ algebras over an algebraically closed field.
 The algebraic core is the semisimplicity of an arbitrary $*$-subalgebra of a
 complex matrix algebra, from which the abstract Wedderburn--Artin
 decomposition follows. The fixed-point algebra of a trace-preserving Kraus
-map is the special case used in this section.
+map is the special case used in this section. Throughout, a $*$-subalgebra of
+$\MN{D}$ contains the identity matrix.
 
 \begin{lemma}[A $*$-subalgebra of a matrix algebra is semisimple]%
     \label{lem:starSubalgebra_isSemisimpleRing}
@@ -443,9 +441,9 @@ map is the special case used in this section.
     \lean{StarSubalgebra.exists_algEquiv_pi_matrix}
     \leanok
     \uses{lem:starSubalgebra_isSemisimpleRing}
-    There exist $n\in\N$ and dimensions $d_1,\ldots,d_n\geq1$ such that
-    every $*$-subalgebra of $\MN{D}$ is $\C$-algebra isomorphic to
-    $\prod_{k=1}^n\MN{d_k}$.
+    Let $S$ be a $*$-subalgebra of $\MN{D}$. There exist $n\in\N$ and
+    dimensions $d_1,\ldots,d_n\geq1$, depending on $S$, such that $S$ is
+    isomorphic, as a $\C$-algebra, to $\prod_{k=1}^n\MN{d_k}$.
 \end{theorem}
 
 \begin{proof}

@@ -10,6 +10,9 @@
     $\{f^n x:n\in\N\}$ is bounded.
 \end{definition}
 
+For $N\geq1$ write
+$A_N(x)=\frac1N\sum_{n=0}^{N-1}f^nx$ for the Ces\`aro averages of $f$.
+
 \begin{lemma}[Ces\`aro averages of range elements]
     \label{lem:mean_ergodic_range_limit}
     \lean{LinearMap.HasBoundedOrbits.tendsto_birkhoffAverage_of_mem_range_sub_one}
@@ -146,20 +149,10 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    For $X\succeq0$, positivity and unitality give, by induction on $n$,
-    \[
-        T^n(X)\preceq(\tr X)\cdot\Id,
-    \]
-    since $X\preceq(\tr X)\cdot\Id$ for $X\succeq0$ and $T$ is order-preserving
-    with $T(\Id)=\Id$. Taking traces bounds $\tr(T^n(X))$ by $D\cdot\tr(X)$,
-    so the orbit again lies in a bounded trace section of the positive cone.
-    Apply this to the positive and negative parts of a Hermitian matrix, and
-    then write an arbitrary matrix as a complex linear combination of two
-    Hermitian matrices. This is the same uniform bound
-    $\tr[A\,T(B)]\leq\|A\|_\infty\|B\|_\infty\tr[1\,T(1)]$ that gives
-    Theorem~\ref{thm:positive_trace_nonincreasing_bounded_orbits} in the
-    trace-nonincreasing case, specialized to $\tr[1\,T(1)]=\tr[1]=D$ via
-    $T(1)=1$ instead of via trace preservation.
+    For $X\succeq0$ one has $X\preceq(\tr X)\Id$. Since $T$ preserves the order
+    and $T(\Id)=\Id$, induction gives $0\preceq T^n(X)\preceq(\tr X)\Id$ for
+    every $n$, so the orbit is bounded. A general matrix is a linear combination
+    of four positive semidefinite matrices.
 \end{proof}
 
 \begin{theorem}[Positive trace-preserving mean-ergodic projection]

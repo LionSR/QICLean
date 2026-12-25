@@ -101,9 +101,9 @@
     adjoints; the left lift preserves finite sums and complex scalar
     multiplication, and the right lift preserves finite sums.  The right lift
     of $U_B\otimes\Id_C$ is
-    $\Id_A\otimes U_B\otimes\Id_C$.  If $X_{AB}$ is supported on a middle
-    projection $P$ from the right, $Y_{BC}$ is supported on a middle projection
-    $Q$ from the left, and $PQ=0$, then their overlapping lifts have zero
+    $\Id_A\otimes U_B\otimes\Id_C$.  If matrices $P,Q$ on $H_B$
+    satisfy $X_{AB}(\Id_A\otimes P)=X_{AB}$, $(Q\otimes\Id_C)Y_{BC}=Y_{BC}$ and
+    $PQ=0$, then the overlapping lifts of $X_{AB}$ and $Y_{BC}$ have zero
     product.  Finally, positivity of either lifted operator implies positivity
     of the corresponding local operator whenever the complementary factor is
     nonempty.
@@ -112,7 +112,7 @@
 \begin{proof}
     \leanok
     Product, adjoint, sum, and scalar identities follow entrywise from the
-    Kronecker formulas.  Insert the two middle support projections and use
+    Kronecker formulas.  Insert the matrices $P$ and $Q$ and use
     $PQ=0$ for the annihilation statement.  For positivity reflection, compress
     the lifted matrix to a principal submatrix obtained by fixing one basis
     vector in the complementary factor.
@@ -127,7 +127,8 @@
     $Y_{BC}\in\mathbf L(H_B\otimes H_C)$, with $Y_{BC}$ Hermitian, and
     suppose $[X_{AB}\otimes\Id_C,\Id_A\otimes Y_{BC}]=0$. There is an
     orthonormal decomposition
-    $H_B\cong\bigoplus_{q=0}^{K-1}H_{q,r}\otimes H_{q,l}$ such that all
+    $H_B\cong\bigoplus_{q=0}^{K-1}H_{q,r}\otimes H_{q,l}$, with every $H_{q,r}$
+    and $H_{q,l}$ nonzero, such that all
     middle-factor coefficients $X_{aa'}$ act only on $H_{q,l}$, while all
     middle-factor coefficients $Y_{cc'}$ act only on $H_{q,r}$. More
     precisely, in an orthonormal basis $(e_{q,r,s})$ adapted to this
@@ -139,6 +140,7 @@
          & =\sum_{r'}(C^{cc'}_q)_{r'r}e_{q,r',s}.
         \label{eq:spectral_overlap_coeff_actions}
     \end{align}
+    Hermiticity of $Y_{BC}$ enters through $Y_{cc'}^*=Y_{c'c}$.
     The source lemma assumes that both overlapping operators are Hermitian;
     the coefficient conclusion requires Hermiticity only for $Y_{BC}$.
     This is the middle-space coefficient form of
