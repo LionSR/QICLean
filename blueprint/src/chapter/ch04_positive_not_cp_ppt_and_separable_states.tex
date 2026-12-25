@@ -364,7 +364,7 @@ projectors gives, up to normalization, the following equivalent form.
     \leanok
     \uses{def:is_separable,def:reduction_map,thm:reduction_map_one_positive}
     Applying the first-level reduction $T_1(X)=\tr(X) I-X$ to either
-    nonzero factor of a separable matrix preserves separability. In
+    factor of a separable matrix preserves separability. In
     particular, the residuals in \cite[Eqs.~(9)--(10)]{Horodecki1999Reduction},
     $I\otimes\rho_2-\rho$ and
     $\rho_1\otimes I-\rho$ are separable, hence positive semidefinite.
@@ -418,8 +418,8 @@ projectors gives, up to normalization, the following equivalent form.
         Matrix.isEntanglementBreaking_iff_isSeparable_choiMatrix}
     \leanok
     \uses{def:entanglement_breaking_map,def:choi_matrix_rect}
-    For nonzero input dimension $d$, a linear map breaks entanglement
-    exactly when its normalized Choi matrix is separable.
+    A linear map on $\MN{d}$ breaks entanglement exactly when its
+    normalized Choi matrix is separable.
     This is the Choi criterion of
     \cite[Theorem~4]{HorodeckiShorRuskai2003EntanglementBreaking}.
 \end{theorem}
@@ -427,6 +427,8 @@ projectors gives, up to normalization, the following equivalent form.
     \uses{thm:choi_rect_mutual_inverse,lem:choi_rect_linear,
         thm:partial_trace_left_pos,thm:is_separable_kronecker,
         thm:is_separable_add,thm:is_separable_smul}
+    If $d=0$, the Choi matrix and every joint output vanish, so both
+    conditions hold. Let $d\ge1$.
     By the entrywise inverse Choi map, a product Choi summand $A\otimes B$ is $d^{-1}$ times
     the map $Y\mapsto dA\tr(B^{\mathsf T}Y)$. With $K=\sqrt{B^{\mathsf T}}$,
     so that $K^\dagger K=B^{\mathsf T}$, it contributes
@@ -603,7 +605,8 @@ projectors gives, up to normalization, the following equivalent form.
     symmetric endpoint of
     \cite[Theorem~II.9]{PandeyPaulsenPrakashRahaman2018EBRank}.
     Nonetheless no dimension-uniform reference replacement bound tending
-    to zero with $\kappa$ holds for all entanglement-breaking channels.
+    to zero with $\kappa$ holds for all entanglement-breaking channels
+    on $\MN{d}$, $d\ge2$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:symmetric_transpose_depolarizing_choi,lem:fourth_phase_swap_decomposition,

@@ -30,8 +30,7 @@ Schmidt rank at most $n$.
     \leanok
     \uses{def:schmidt_rank_le_expectations}
     Assume $D',D\ge1$. For $n\ge1$ the set $E_n(\tau)$ is nonempty, and for
-    Hermitian $\tau$ it is bounded below by the least eigenvalue $\nu_{\min}$ of
-    $\tau$; the expectation of $\tau$ in any normalized vector of Schmidt rank at
+    Hermitian $\tau$ it is bounded below; the expectation of $\tau$ in any normalized vector of Schmidt rank at
     most $n$ is one of its elements. Hence $\inf E_n(\tau)$ exists.
 \end{lemma}
 
@@ -39,7 +38,8 @@ Schmidt rank at most $n$.
     \leanok
     \uses{thm:schmidt_rank_basic_bounds, thm:spectral_bound_schmidt_rank_top}
     A normalized product vector has Schmidt rank one, hence Schmidt rank at
-    most $n$, so $E_n(\tau)$ is nonempty. For the lower bound,
+    most $n$, so $E_n(\tau)$ is nonempty. For the lower bound, let
+    $\nu_{\min}$ be the least eigenvalue of $\tau$.
     Theorem~\ref{thm:spectral_bound_schmidt_rank_top} gives
     $\nu_{\min}\le\bra{\psi}\tau\ket{\psi}$ for every normalized $\psi$.
 \end{proof}
@@ -107,16 +107,12 @@ Schmidt rank at most $n$.
     \lean{Matrix.IsHermitian.sInf_schmidtRankLEExpectations_top}
     \leanok
     \uses{def:schmidt_rank_le_expectations}
-    Assume $D',D\ge1$. Once the Schmidt-rank bound reaches the dimension $D'$ of
+    Assume $D',D\ge1$ and let $\nu_{\min}$ be the least eigenvalue of the
+    Hermitian operator $\tau$. Once the Schmidt-rank bound reaches the dimension $D'$ of
     the first tensor factor the constraint is vacuous, and for $n\ge D'$
     \[
         \inf E_n(\tau)=\nu_{\min}.
     \]
-    At these indices $\|\rho_i\|_{(n)}=\tr\rho_i=1$. The right-hand side of~(3.8)
-    is then $\nu_-=\nu_{\min}$, so~(3.8) is an equality. The left-hand side
-    of~(\ref{eq:channel_spectral_infimum_lower}) can be strictly smaller than
-    $\nu_{\min}$: for the spectrum $(-2,-1,3)$ with $\nu_0=3$ it is $-6$ while
-    $\nu_{\min}=-2$.
 \end{theorem}
 
 \begin{proof}
@@ -128,3 +124,11 @@ Schmidt rank at most $n$.
     $E_n(\tau)$ is the set of expectations in all normalized vectors, whose
     minimum is $\nu_{\min}$ by Theorem~\ref{thm:spectral_bound_schmidt_rank_top}.
 \end{proof}
+
+\begin{remark}
+    For $n\ge D'$ one has $\|\rho_i\|_{(n)}=\tr\rho_i=1$. The right-hand side
+    of~(3.8) is then $\nu_-=\nu_{\min}$, so~(3.8) is an equality. The left-hand
+    side of~(\ref{eq:channel_spectral_infimum_lower}) can be strictly smaller
+    than $\nu_{\min}$: for the spectrum $(-2,-1,3)$ with $\nu_0=3$ it is $-6$
+    while $\nu_{\min}=-2$.
+\end{remark}

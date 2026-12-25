@@ -342,11 +342,16 @@ of rank equal to the Schmidt rank of ψ, the ampliation is the right-factor Choi
 compression of `T` by `X`.  Its quadratic form on any vector is the Choi quadratic
 form of `T` on a vector of Schmidt rank at most the rank of `X`, hence at most `n`;
 the `n`-positivity of `T` makes that form nonnegative. -/
-theorem tensorMapId_posSemidef_of_hasSchmidtRankLE [NeZero d] {n : ℕ}
+theorem tensorMapId_posSemidef_of_hasSchmidtRankLE {n : ℕ}
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
     (hTpos : IsNPositiveMap n T) {ψ : Fin d × Fin D → ℂ} (hψ : HasSchmidtRankLE n ψ) :
     (tensorMapId T (vecMulVec ψ (star ψ))).PosSemidef := by
   classical
+  -- For `d = 0` the input vanishes.
+  rcases eq_or_ne d 0 with rfl | hd
+  · rw [Subsingleton.elim (vecMulVec ψ (star ψ)) 0, ← tensorMapIdLM_apply, map_zero]
+    exact PosSemidef.zero
+  have : NeZero d := ⟨hd⟩
   -- Express ψ as a rectangular compression of the maximally entangled vector.
   obtain ⟨X, hXvec, hXrank⟩ :=
     ChoiJamiolkowski.exists_compression_of_vector ψ
@@ -378,7 +383,7 @@ The state is a finite sum of pure-state projectors of Schmidt rank at most `n`; 
 ampliation is linear, the rectangular pure-state step makes each summand positive
 semidefinite, and a finite sum of positive semidefinite matrices is positive
 semidefinite. -/
-theorem HasSchmidtNumberLE.tensorMapId_posSemidef [NeZero d] {n : ℕ}
+theorem HasSchmidtNumberLE.tensorMapId_posSemidef {n : ℕ}
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
     (hTpos : IsNPositiveMap n T)
     {ρ : Matrix (Fin d × Fin D) (Fin d × Fin D) ℂ} (hρ : HasSchmidtNumberLE n ρ) :
@@ -391,12 +396,16 @@ theorem HasSchmidtNumberLE.tensorMapId_posSemidef [NeZero d] {n : ℕ}
 /-- **Step 1 of Wolf's reduction criterion (eq. (3.18)).** A bipartite state on
 `ℂ^d ⊗ ℂ^{d'}` of Schmidt number at most `n`, with `n ≥ 1`, has
 `(T_n ⊗ id)(ρ) ≥ 0`. -/
-theorem HasSchmidtNumberLE.tensorMapId_reductionMap_posSemidef [NeZero d] {n : ℕ}
+theorem HasSchmidtNumberLE.tensorMapId_reductionMap_posSemidef {n : ℕ}
     (hn : 1 ≤ n) {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ}
     (hρ : HasSchmidtNumberLE n ρ) :
-    (tensorMapId (reductionMap d (n : ℝ)) ρ).PosSemidef :=
+    (tensorMapId (reductionMap d (n : ℝ)) ρ).PosSemidef := by
+  rcases eq_or_ne d 0 with rfl | hd
+  · rw [Subsingleton.elim (tensorMapId _ ρ) 0]
+    exact PosSemidef.zero
+  have : NeZero d := ⟨hd⟩
   -- `T_n` is `n`-positive (Wolf eq. (3.11)); the general only-if direction applies.
-  hρ.tensorMapId_posSemidef (isNPositiveMap_reductionMap_of_le (by positivity) le_rfl)
+  exact hρ.tensorMapId_posSemidef (isNPositiveMap_reductionMap_of_le (by positivity) le_rfl)
 
 /-! ## The full reduction criterion (Wolf eq. (3.18)) -/
 
@@ -404,7 +413,7 @@ theorem HasSchmidtNumberLE.tensorMapId_reductionMap_posSemidef [NeZero d] {n : �
 premise.** A bipartite state on `ℂ^d ⊗ ℂ^{d'}` of Schmidt number at most `n`, with
 `n ≥ 1`, satisfies `n • (1 ⊗ ρ₂) ≥ ρ`, where `ρ₂ = partialTraceLeft ρ` is the
 reduced density on the second factor. No relation is imposed between `n`, `d` and `d'`. -/
-theorem reductionCriterion_left_of_hasSchmidtNumberLE [NeZero d] {n : ℕ}
+theorem reductionCriterion_left_of_hasSchmidtNumberLE {n : ℕ}
     (hn : 1 ≤ n) {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ}
     (hρ : HasSchmidtNumberLE n ρ) :
     ρ ≤ (n : ℂ) • ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ partialTraceLeft ρ) :=
@@ -419,7 +428,7 @@ The factor swap of a state of Schmidt number at most `n` again has Schmidt numbe
 most `n`, since the swap reindexes each pure summand to a vector with the transposed
 coefficient matrix, of the same rank. Applying step 1 to the swapped state supplies
 the symmetric hypothesis of the operator-implication lemma. -/
-theorem reductionCriterion_right_of_hasSchmidtNumberLE [NeZero d'] {n : ℕ}
+theorem reductionCriterion_right_of_hasSchmidtNumberLE {n : ℕ}
     (hn : 1 ≤ n) {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ}
     (hρ : HasSchmidtNumberLE n ρ) :
     ρ ≤ (n : ℂ) • (partialTraceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ)) := by

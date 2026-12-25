@@ -52,9 +52,10 @@
     \label{thm:borel_viability_matrix_range}
     \lean{Submodule.measurableSet_isCloseTo_prodExt_map_range}
     \leanok
-    Let $P(x)$ be a Borel family of square matrices, let $I$ be a fixed
-    unitary coordinate identification, and fix a target subspace $T$ of
-    the tensor product with a finite exterior space. For every real
+    Let $P(x)$ be a Borel family of $d\times d$ matrices, let $I$ be the
+    relabelling of coordinates induced by a bijection from
+    $\{1,\dots,d\}$ onto a finite set $X$, and fix a target subspace $T$ of
+    the tensor product of $\C^X$ with a finite-dimensional exterior space. For every real
     $\delta$, the event that $I(\operatorname{ran}P(x))$ is
     $\delta$-viable for $T$ is Borel measurable.
 \end{theorem}

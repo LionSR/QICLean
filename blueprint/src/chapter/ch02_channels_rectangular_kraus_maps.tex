@@ -454,7 +454,7 @@ $\tr_B$.
     Every linear map $T:\MN{d}\to\MN{d'}$ is a complex linear combination of
     four completely positive maps. If $T$ is Hermitian, that is
     $T(B^\dagger)=T(B)^\dagger$ for every $B\in\MN{d}$, then $T$ is a real
-    linear combination of two of them. This is
+    linear combination of two completely positive maps. This is
     \cite[Proposition~2.2]{Wolf2012Quantum}.
 \end{theorem}
 
@@ -523,7 +523,10 @@ $\tr_B$.
     \leanok
     \uses{def:cp_map, def:choi_matrix_rect}
     A map $T:\MN{d}\to\MN{d'}$ has \emph{Kraus cardinality} $r$ if it has an
-    exact $r$-operator Kraus representation. Its \emph{Kraus rank} (Choi
+    exact $r$-operator Kraus representation. Such a map also has Kraus
+    cardinality $s$ for every $s\ge r$, by adding zero operators. It has Kraus
+    rank at most $r$ if it has Kraus cardinality $s$ for some $s\le r$. Its
+    \emph{Kraus rank} (Choi
     rank) is the rank of its Choi matrix, $r=\operatorname{rank}(\tau)$;
     following \cite[Theorem~2.1, footnote]{Wolf2012Quantum}, this is
     distinguished from the rank of $T$ as a linear map.
@@ -592,8 +595,10 @@ $\tr_B$.
     Two sets of Kraus operators $\{K_j\}$ and $\{\widetilde{K}_\ell\}$
     represent the same completely positive map if and only if there is a
     unitary $U$ with $K_j=\sum_\ell U_{j\ell}\widetilde{K}_\ell$, where the
-    smaller set is padded with zero operators; equivalently, after padding,
-    the families are related by an isometry $V$ with $V^\dagger V=\Id$.
+    smaller set is padded with zero operators. Equivalently, if $\{K_j\}$ has
+    at least as many elements as $\{\widetilde K_\ell\}$, then without padding
+    $K_j=\sum_\ell V_{j\ell}\widetilde K_\ell$ for a rectangular matrix $V$
+    with $V^\dagger V=\Id$ (Theorem~\ref{thm:kraus_isometry_freedom_iff}).
     This is item~4 of \cite[Theorem~2.1]{Wolf2012Quantum}.
 \end{theorem}
 
@@ -701,7 +706,8 @@ $\tr_B$.
     \lean{Matrix.flaggedDefectCompletion}
     \leanok
     \uses{def:kraus_flagged_operations, def:trace_pairing_adjoint, def:trace_prepare_map, def:mpdo_single_kraus_map}
-    Given a linear map $S$ and a matrix $\tau$ in its output algebra, put
+    Given a linear map $S$ with $S^*(I)\le I$ and a matrix $\tau$ in its
+    output algebra, put
     $B=(I-S^*(I))^{1/2}$ and define
     \[
         \Phi(X)=\Phi_{S,F}(X),\qquad
@@ -739,7 +745,8 @@ $\tr_B$.
     \leanok
     \uses{def:kraus_flagged_defect_completion, def:cp_map, def:channel}
     Let $T$ be completely positive and let $E=T^*(I)\ne0$.
-    With $c=\|E\|_\infty^{-1}$, the square completion with $S=cT$ is
+    Put $c=\|E\|_\infty^{-1}$. If the input and output algebras agree, the
+    square completion with $S=cT$ is
     completely positive and trace-preserving. For arbitrary input and output
     dimensions, and any output density matrix $\tau$, there is a channel
     $\Phi$ such that whenever $T(X)=rY$ with $r>0$ and $\tr(Y)=1$,

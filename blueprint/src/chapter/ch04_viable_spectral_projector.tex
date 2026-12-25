@@ -32,7 +32,8 @@
 \end{tntensors}
 Let $\mathcal H=\mathcal H_L\otimes\mathcal H_M\otimes\mathcal H_R$ and let
 $b_j$ be an orthonormal basis of common eigenvectors of a Hamiltonian $H$ and
-an operator $K$, with $Hb_j=h_jb_j$ and $Kb_j=k_jb_j$. The low-energy space is
+an operator $K$, with $Hb_j=h_jb_j$ and $Kb_j=k_jb_j$ for real numbers
+$h_j,k_j$. The low-energy space is
 $T=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
 
 \begin{definition}[Spectral projector]
@@ -43,7 +44,9 @@ $T=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
     parameter $\Delta$ if $h_j\le\eta_0$ implies $k_j\ge1$ and $h_j\ge\eta_1$
     implies $k_j^2\le\Delta$. This is Definition~def:spectral-AGSP
     of~\cite[lines 570--581]{Arad2016RigorousRG} with closed spectral
-    conditions and without positivity of $K$; with the printed open
+    conditions, without positivity of $K$, and without the decomposition
+    $K=\sum_{i=1}^{D^2}L_i\otimes A_i\otimes R_i$, which is a separate
+    hypothesis of Theorem~\ref{thm:viable_spectral_projector}; with the printed open
     conditions the lemma below fails at the eigenvalue
     $\eta_0$~\cite{gap:alvv16_spectral_projector_boundary}.
 \end{definition}

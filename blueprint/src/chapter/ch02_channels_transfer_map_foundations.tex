@@ -188,7 +188,8 @@
     \lean{Kraus.trace_mul_mapLM_adjoint}
     \leanok
     \uses{def:kraus_map}
-    For matrices $\rho$ and $X$ and a finite family $(K_i)_i$,
+    For $\rho\in\MN{m}$, $X\in\MN{n}$ and a finite family $(K_i)_i$ in
+    $\C^{m\times n}$,
     \begin{tnmath}
         \[ \tr\Bigl(\rho\sum_iK_iXK_i^\dagger\Bigr) = \tn{ (\rho & K & X) \\ & \bar K & } = \tr\Bigl(\sum_iK_i^\dagger\rho K_i\,X\Bigr) . \]
     \end{tnmath}
@@ -200,32 +201,18 @@
     map determined by $(K_i)_i$.
 \end{proof}
 
-\begin{lemma}[Trace adjointness of a transfer map]
-    \label{lem:trace_mul_transfer_map_adjoint}
-    \leanok
-    \uses{def:transfer_map, thm:trace_mul_kraus_map_adjoint}
-    The trace-adjoint identity of
-    Theorem~\ref{thm:trace_mul_kraus_map_adjoint}
-    holds when the Kraus family is the family of matrices of an MPS tensor and
-    the two Kraus maps are written as transfer maps.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:trace_mul_kraus_map_adjoint}
-    A transfer map is the Kraus map of its family.
-\end{proof}
-
 \begin{lemma}[Left-canonical transfer maps preserve trace]
     \label{lem:trace_transfer_map_left_canonical}
     \lean{Kraus.isTracePreservingMap_mapLM_of_isTP}
     \leanok
     \uses{def:transfer_map}
-    If $A$ is left canonical, then $\tr(\E_A(X))=\tr(X)$ for every bond matrix
-    $X$.
+    Let $(A^i)_{i\in I}$ be a finite family in $\C^{m\times n}$ with
+    $\sum_i(A^i)^\dagger A^i=\Id_n$. Then $\tr(\E_A(X))=\tr(X)$ for every
+    $X\in\MN{n}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:trace_mul_transfer_map_adjoint}
+    \uses{thm:trace_mul_kraus_map_adjoint}
     \begin{tnmath}
         \[ \tr(\E_A(X)) = \tn{ ( & A & X) \\ & \bar A & } = \tn{ ( & X) \\ & } = \tr(X) , \qquad\text{as}\qquad \tn{ ( & A \\ & \bar A } = \tn{ ( \\ } . \]
     \end{tnmath}

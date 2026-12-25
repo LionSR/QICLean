@@ -300,8 +300,9 @@ for the sum introduced in Definition~\ref{def:ky_fan_norm}.
 
 \begin{proof}\leanok
     \uses{def:ky_fan_norm}
-    Conjugating $P$ by $U$ gives an orthogonal projection $Q$ of the same
-    rank, and $\re\tr(PA)=\sum_iw_i\lambda_i$, where $w_i$ are the diagonal
+    Let $U$ be a unitary whose columns are eigenvectors of $A$ for
+    $\lambda_1\ge\cdots\ge\lambda_D$. Then $Q=U^\dagger PU$ is an orthogonal
+    projection of the same rank, and $\re\tr(PA)=\sum_iw_i\lambda_i$, where $w_i$ are the diagonal
     entries of $Q$. Each $w_i$ lies in $[0,1]$ and the weights sum to
     $\tr(P)=k$. With the threshold $c=\lambda_{\min(k+1,D)}$,
     \begin{align}
@@ -644,13 +645,14 @@ $\C^{d'}\otimes\C^k$.
 \section{Closure properties of $k$-positive maps}
 \label{sec:app_positive_not_cp_k_positive_closure}
 
-The $k$-positive maps form closed convex cones that decrease with $k$.
+The $k$-positive maps form closed convex cones that decrease with $k$. In this
+section all maps are linear maps $\MN{D}\to\MN{D'}$, and $k\ge0$.
 
 \begin{theorem}[$(k\!+\!1)$-positive implies $k$-positive]
     \label{thm:k_positive_mono_succ}
     \lean{IsNPositiveMap.mono}
     \leanok
-    Positivity under amplification is monotone in $k$.
+    Every $(k+1)$-positive map is $k$-positive.
 \end{theorem}
 
 \begin{proof}
@@ -763,14 +765,15 @@ hyperplane of Theorem~\ref{thm:not_has_schmidt_number_le_iff_exists_witness}.
     \lean{Matrix.convex_setOf_hasSchmidtNumberLE}
     \leanok
     \uses{def:has_schmidt_number_le}
-    For each $n$ the set $S_n$ of bipartite states of Schmidt number at most $n$ is
-    convex.
+    For each $n$ the set of bipartite matrices of Schmidt number at most $n$,
+    without normalization of the trace, is convex.
 \end{theorem}
 
 \begin{proof}
     \leanok
     The bound is preserved under non-negative scaling and addition
-    (Theorem~\ref{thm:has_schmidt_number_le_basic}).
+    (Theorem~\ref{thm:has_schmidt_number_le_basic}). Hence the subset
+    $\tr\rho=1$ is convex as well.
 \end{proof}
 
 \begin{theorem}[Compactness of the Schmidt-number state set]

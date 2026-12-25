@@ -49,6 +49,7 @@
     \label{def:id_tensor_map}
     \lean{Matrix.idTensorMap}
     \leanok
+    \uses{def:tensor_map_id}
     For a linear map $\Psi_B$ and a bipartite matrix $\rho_{AB}$, define
     \begin{align}
         (\id_A\otimes\Psi_B)(\rho_{AB})
@@ -68,7 +69,7 @@
     \label{def:tensor_map_both}
     \lean{Matrix.tensorMapBoth}
     \leanok
-    \uses{def:id_tensor_map}
+    \uses{def:tensor_map_id, def:id_tensor_map}
     For linear maps $\Phi_A$ and $\Psi_B$, set
     \begin{align}
         (\Phi_A\otimes\Psi_B)(\rho)
@@ -85,9 +86,11 @@
 
 \begin{lemma}[Positivity under a map on the first tensor factor]
     \label{lem:tensor_map_id_pos}
-    \lean{IsChannel.tensorMapId_posSemidef}
+    \lean{Matrix.tensorMapId_posSemidef_of_isCPMap,
+        IsChannel.tensorMapId_posSemidef}
     \leanok
-    If $\Phi_A$ is trace-preserving completely positive and
+    \uses{def:tensor_map_id, def:cp_map}
+    If $\Phi_A$ is completely positive and
     $\rho_{AB}\geq0$, then
     $(\Phi_A\otimes\id_B)(\rho)\geq0$.
 \end{lemma}
@@ -103,15 +106,17 @@
 
 \begin{lemma}[Positivity under a map on the second tensor factor]
     \label{lem:id_tensor_map_pos}
-    \lean{IsChannel.idTensorMap_posSemidef}
+    \lean{Matrix.idTensorMap_posSemidef_of_isCPMap,
+        IsChannel.idTensorMap_posSemidef}
     \leanok
-    \uses{def:id_tensor_map, lem:tensor_map_id_pos}
-    If $\Psi_B$ is trace-preserving completely positive and
+    \uses{def:id_tensor_map, def:cp_map}
+    If $\Psi_B$ is completely positive and
     $\rho_{AB}\geq0$, then
     $(\id_A\otimes\Psi_B)(\rho)\geq0$.
 \end{lemma}
 
 \begin{proof}\leanok
+    \uses{lem:tensor_map_id_pos}
     Exchange the two tensor factors, apply Lemma~\ref{lem:tensor_map_id_pos},
     and exchange the output factors. Both exchanges are unitary.
 \end{proof}
@@ -134,9 +139,9 @@
     \lean{Matrix.controlledPartialTraceRightLM}
     \leanok
     Let $H=\bigoplus_{i\in I}(A_i\otimes B_i)$ and $K=\bigoplus_{i\in I}A_i$.
-    The controlled dependent partial trace $\mathcal C_{\tr}$, from matrices on
-    $H$ to matrices on $K$, discards the off-diagonal blocks
-    between distinct $i$ and applies $\tr_{B_i}$ to the $i$th diagonal block.
+    The controlled dependent partial trace $\mathcal C_{\tr}$ maps matrices on
+    $H$ to block-diagonal matrices on $K$: it discards the blocks between
+    distinct $i$ and applies $\tr_{B_i}$ to the $i$th diagonal block.
 \end{definition}
 
 \begin{theorem}[Diagonal blocks of the controlled dependent partial trace]

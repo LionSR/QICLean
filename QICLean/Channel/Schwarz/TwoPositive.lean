@@ -32,7 +32,7 @@ the existing result which is restricted to completely positive maps.
 
 * `IsCPMap.isNPositiveMap` — CP maps are n-positive for all n
 * `isNPositiveMap_one_iff_isPositiveMap` — 1-positive maps are exactly positive maps
-* `isCPMap_iff_isNPositiveMap_card` — on `M_D`, `D`-positive maps are exactly CP maps
+* `isCPMap_iff_isNPositiveMap_card` — for input `M_D`, `D`-positive maps are exactly CP maps
 * `IsPositiveMap.traceAdjointMap` — the trace-pairing adjoint of a positive map is positive
 * `isCPMap_traceAdjointMap_iff` — complete positivity is invariant under the
   trace-pairing adjoint
@@ -485,9 +485,9 @@ theorem IsCPMap.isNPositiveMap {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ}
     fun a _ => hX.mul_mul_conjTranspose_same (L a)
 
 omit [DecidableEq n] [Fintype n] in
-/-- On `M_D(ℂ)`, a `D`-positive map is completely positive. -/
-theorem IsNPositiveMap.isCPMap_of_card {D : ℕ}
-    {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
+/-- A `D`-positive map on `M_D(ℂ)`, with any output dimension, is completely positive. -/
+theorem IsNPositiveMap.isCPMap_of_card {D D' : ℕ}
+    {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D') (Fin D') ℂ}
     (hE : IsNPositiveMap D E) : IsCPMap E := by
   refine (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef E).mpr ?_
   have hΩ : (Matrix.omegaProj D).PosSemidef := by
@@ -498,9 +498,10 @@ theorem IsNPositiveMap.isCPMap_of_card {D : ℕ}
   rfl
 
 omit [DecidableEq n] [Fintype n] in
-/-- On `M_D(ℂ)`, complete positivity is equivalent to `D`-positivity. -/
-theorem isCPMap_iff_isNPositiveMap_card {D : ℕ}
-    {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ} :
+/-- For maps `M_D(ℂ) → M_{D'}(ℂ)`, complete positivity is equivalent to `D`-positivity,
+with `D` the input dimension: `T_cp = T_D` in Wolf Chapter 3, Section 3.1. -/
+theorem isCPMap_iff_isNPositiveMap_card {D D' : ℕ}
+    {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D') (Fin D') ℂ} :
     IsCPMap E ↔ IsNPositiveMap D E := by
   constructor
   · intro hE
@@ -514,7 +515,7 @@ omit [DecidableEq n] [Fintype n] in
 This is a basic structural property of the n-positivity hierarchy. If this
 were not provable, the definition of `IsNPositiveMap` would be wrong.
 The proof embeds `M_n ⊗ M_k ↪ M_n ⊗ M_{k+1}` via padding with zeros. -/
-theorem IsNPositiveMap.mono {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} {k : ℕ}
+theorem IsNPositiveMap.mono {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ} {k : ℕ}
     (h : IsNPositiveMap (k + 1) E) : IsNPositiveMap k E := by
   intro X hX
   let e : n × Fin (k + 1) ≃ (n × Fin k) ⊕ n :=
@@ -536,7 +537,7 @@ theorem IsNPositiveMap.mono {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} {k :
       posSemidef_fromBlocks_zero_zero hX
     simpa [X', Matrix.reindex_apply] using hdiag.submatrix e
   have hY' := h X' hX'
-  let emb : n × Fin k → n × Fin (k + 1) := fun ip => (ip.1, Fin.castSucc ip.2)
+  let emb : n' × Fin k → n' × Fin (k + 1) := fun ip => (ip.1, Fin.castSucc ip.2)
   convert hY'.submatrix emb using 1
   ext ip jq
   simp [emb, X', Matrix.reindex_apply, he_castSucc]
@@ -547,7 +548,7 @@ omit [DecidableEq n] [Fintype n] in
 This is the inclusion direction in Wolf Chapter 3, Equation (3.3):
 the cones of positive maps become larger as the amplification dimension
 decreases. -/
-theorem IsNPositiveMap.mono_of_le {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} {m k : ℕ}
+theorem IsNPositiveMap.mono_of_le {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ} {m k : ℕ}
     (hmk : m ≤ k) (h : IsNPositiveMap k E) : IsNPositiveMap m E := by
   exact Nat.le_induction (motive := fun k _ => IsNPositiveMap k E → IsNPositiveMap m E)
     (fun h => h)
@@ -556,16 +557,16 @@ theorem IsNPositiveMap.mono_of_le {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ
 omit [DecidableEq n] [Fintype n] in
 /-- The zero map is `k`-positive. -/
 theorem IsNPositiveMap.zero (k : ℕ) :
-    IsNPositiveMap k (0 : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) := by
+    IsNPositiveMap k (0 : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ) := by
   intro X hX
-  convert (Matrix.PosSemidef.zero : (0 : Matrix (n × Fin k) (n × Fin k) ℂ).PosSemidef)
+  convert (Matrix.PosSemidef.zero : (0 : Matrix (n' × Fin k) (n' × Fin k) ℂ).PosSemidef)
     using 1
   ext ip jq
   simp
 
 omit [DecidableEq n] [Fintype n] in
 /-- The sum of two `k`-positive maps is `k`-positive. -/
-theorem IsNPositiveMap.add {E F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} {k : ℕ}
+theorem IsNPositiveMap.add {E F : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ} {k : ℕ}
     (hE : IsNPositiveMap k E) (hF : IsNPositiveMap k F) : IsNPositiveMap k (E + F) := by
   intro X hX
   convert Matrix.PosSemidef.add (hE X hX) (hF X hX) using 1
@@ -574,7 +575,7 @@ theorem IsNPositiveMap.add {E F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} {k 
 
 omit [DecidableEq n] [Fintype n] in
 /-- A nonnegative real multiple of a `k`-positive map is `k`-positive. -/
-theorem IsNPositiveMap.smul_nonneg {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} {k : ℕ}
+theorem IsNPositiveMap.smul_nonneg {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ} {k : ℕ}
     {c : ℝ} (hc : 0 ≤ c) (hE : IsNPositiveMap k E) : IsNPositiveMap k ((c : ℂ) • E) := by
   intro X hX
   have hcC : 0 ≤ (c : ℂ) := by
@@ -590,14 +591,14 @@ Wolf Chapter 3, §3.1, lines 75--79 of
 `Notes/WolfNoteTexSource/ch03_positive_not_completely.tex`, treats the
 `k`-positive maps as closed convex cones.  This proves the closedness part for
 the topology inherited from the finite-dimensional space of linear maps. -/
-theorem isClosed_setOf_isNPositiveMap [Finite n] (k : ℕ) :
-    IsClosed {E : Matrix n n ℂ →L[ℂ] Matrix n n ℂ |
+theorem isClosed_setOf_isNPositiveMap [Finite n] [Finite n'] (k : ℕ) :
+    IsClosed {E : Matrix n n ℂ →L[ℂ] Matrix n' n' ℂ |
       IsNPositiveMap k E.toLinearMap} := by
   classical
   let ampEval (X : Matrix (n × Fin k) (n × Fin k) ℂ) :
-      (Matrix n n ℂ →L[ℂ] Matrix n n ℂ) →ₗ[ℂ]
-        Matrix (n × Fin k) (n × Fin k) ℂ :=
-    { toFun := fun E => Matrix.of fun (ip : n × Fin k) (jq : n × Fin k) =>
+      (Matrix n n ℂ →L[ℂ] Matrix n' n' ℂ) →ₗ[ℂ]
+        Matrix (n' × Fin k) (n' × Fin k) ℂ :=
+    { toFun := fun E => Matrix.of fun (ip : n' × Fin k) (jq : n' × Fin k) =>
         (E (Matrix.of fun i j => X (i, ip.2) (j, jq.2))) ip.1 jq.1
       map_add' := by
         intro E F
@@ -608,7 +609,7 @@ theorem isClosed_setOf_isNPositiveMap [Finite n] (k : ℕ) :
         ext ip jq
         simp }
   have hset :
-      {E : Matrix n n ℂ →L[ℂ] Matrix n n ℂ |
+      {E : Matrix n n ℂ →L[ℂ] Matrix n' n' ℂ |
         IsNPositiveMap k E.toLinearMap}
         = ⋂ (X : Matrix (n × Fin k) (n × Fin k) ℂ),
           ⋂ (_hX : X.PosSemidef), {E | (ampEval X E).PosSemidef} := by

@@ -38,11 +38,12 @@ Vidick~\cite[lines 297--317]{Landau2013PolynomialTime}.
             \bigl(1-\lvert\langle v',w\rangle\rvert^2\bigr)}.
         \label{eq:overlap_through_common_vector}
     \end{align}
-    If moreover $0\le\delta,\delta'\le1$,
+    If $\delta,\delta'\in\R$ satisfy
     $\lvert\langle v,w\rangle\rvert\ge1-\delta$ and
     $\lvert\langle v',w\rangle\rvert\ge1-\delta'$, then
     $\lvert\langle v,v'\rangle\rvert\ge1-2(\delta+\delta')$. This is
-    Lemma~claim:overlap of~\cite[lines 307--317]{Landau2013PolynomialTime}.
+    Lemma~claim:overlap of~\cite[lines 307--317]{Landau2013PolynomialTime},
+    without its assumption $0\le\delta,\delta'\le1$.
 \end{theorem}
 
 \begin{proof}
@@ -55,6 +56,9 @@ Vidick~\cite[lines 297--317]{Landau2013PolynomialTime}.
     $\lVert u'\rVert^2=1-\lvert\beta\rvert^2$, and the Cauchy--Schwarz
     inequality for $\langle u,u'\rangle$ gives
     (\ref{eq:overlap_through_common_vector}). For the second statement,
+    $\delta,\delta'\ge0$ because overlaps of unit vectors are at most one, and
+    if $\delta$ or $\delta'$ exceeds one, the claimed lower bound is negative.
+    Otherwise
     $1-\lvert\langle v,w\rangle\rvert^2\le1-(1-\delta)^2\le2\delta$ and
     likewise for $v'$, so the square root is at most
     $2\sqrt{\delta\delta'}\le\delta+\delta'$, while the product of the overlaps

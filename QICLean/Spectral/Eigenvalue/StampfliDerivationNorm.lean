@@ -108,7 +108,7 @@ produces a unit vector in the support that is centered for `A - tr(A ρ) I`, nor
 and attains the same maximal right variance as a pure state. This is the finite-dimensional
 support-compression step behind Stampfli, *The norm of a derivation*, Lemma 2. -/
 theorem exists_pureState_centered_norming_of_rightVariance_maximizer
-    {d : ℕ} (hd : 0 < d) (A : Matrix (Fin d) (Fin d) ℂ) {ρ : Matrix (Fin d) (Fin d) ℂ}
+    {d : ℕ} (A : Matrix (Fin d) (Fin d) ℂ) {ρ : Matrix (Fin d) (Fin d) ℂ}
     (hρ : ρ ∈ densityMatrices d)
     (hmax : ∀ σ ∈ densityMatrices d, rightVariance A σ ≤ rightVariance A ρ) :
     let c := (A * ρ).trace
@@ -122,7 +122,7 @@ theorem exists_pureState_centered_norming_of_rightVariance_maximizer
   let c : ℂ := (A * ρ).trace
   let B : Matrix (Fin d) (Fin d) ℂ := A - c • 1
   have hG : (Bᴴ * B) * ρ = ((‖B‖ ^ 2 : ℝ) : ℂ) • ρ :=
-    (rightVariance_maximizer_iff_centered_gram_mul hd A hρ).mp hmax
+    (rightVariance_maximizer_iff_centered_gram_mul A hρ).mp hmax
   obtain ⟨D, U, hD, hDtr, -, -, -, htr, hlift⟩ :=
     exists_density_compression_lifting_norming_vectors B hρ.1 hρ.2 hG
   have hDmem : D ∈ densityMatrices ρ.rank := ⟨hD.posSemidef, hDtr⟩
@@ -150,7 +150,7 @@ theorem exists_pureState_centered_norming_of_rightVariance_maximizer
     rw [← rightVariance_sub_scalar A hPv c, rightVariance, rightEnergy_pureStateProj_eq_norm_sq,
       hBpureTr, norm_zero, zero_pow two_ne_zero, sub_zero,
       show ‖toEuclideanLin B v‖ = ‖B‖ from hvNorm,
-      (rightVariance_scalar_certificate hd A hρ hmax).1]
+      (rightVariance_scalar_certificate A hρ hmax).1]
   exact ⟨v, hv, hvZero, hvNorm, hPv, hvar⟩
 
 /-- Every complex matrix in positive dimension attains its maximal right variance over all density
@@ -167,11 +167,11 @@ theorem exists_pureState_rightVariance_maximizer {d : ℕ} (hd : 0 < d)
         rightVariance A (pureStateProj v.ofLp) := by
   obtain ⟨ρ, hρ, hmax⟩ := exists_rightVariance_maximizer hd A
   obtain ⟨v, hv, hvZero, -, hPv, hvar⟩ :=
-    exists_pureState_centered_norming_of_rightVariance_maximizer hd A hρ hmax
+    exists_pureState_centered_norming_of_rightVariance_maximizer A hρ hmax
   have hexp : ⟪v, toEuclideanLin A v⟫_ℂ = (A * ρ).trace :=
     inner_toEuclideanLin_eq_of_sub_scalar_zero A hv hvZero
   refine ⟨v, hv, hPv, fun σ hσ ↦ (hmax σ hσ).trans_eq hvar.symm, ?_⟩
-  rw [hexp, hvar, (rightVariance_scalar_certificate hd A hρ hmax).1]
+  rw [hexp, hvar, (rightVariance_scalar_certificate A hρ hmax).1]
 
 section ArbitraryFiniteIndex
 
@@ -193,9 +193,9 @@ theorem exists_centered_norming_pair [Nonempty n] (A : Matrix n n ℂ) :
   let A' : Matrix (Fin (Fintype.card n)) (Fin (Fintype.card n)) ℂ := reindex e e A
   have hd : 0 < Fintype.card n := Fintype.card_pos
   obtain ⟨ρ, hρ, hmax⟩ := exists_rightVariance_maximizer hd A'
-  obtain ⟨heq, hquad⟩ := rightVariance_scalar_certificate hd A' hρ hmax
+  obtain ⟨heq, hquad⟩ := rightVariance_scalar_certificate A' hρ hmax
   obtain ⟨v', hv', hv'Zero, hv'Norm, -, -⟩ :=
-    exists_pureState_centered_norming_of_rightVariance_maximizer hd A' hρ hmax
+    exists_pureState_centered_norming_of_rightVariance_maximizer A' hρ hmax
   let c : ℂ := (A' * ρ).trace
   let v : EuclideanSpace ℂ n := E.symm v'
   have hreindex_sub (z : ℂ) : reindex e e (A - z • 1) = A' - z • 1 := by

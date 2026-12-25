@@ -16,7 +16,7 @@ misses~\cite{gap:alvv16_low_density_sampling}.
     $\log D_j\ge100$ and
     $\log D_{j+1}\le(13/6)\log D_j$.
     Suppose $\dim M\le rD_j^3$ for some finite index $j$.
-    For each $j$, suppose there are $D_j^2$ regional operators $A_i$,
+    For each $j$, suppose there are $D_j^2$ linear operators $A_i$ on $M$,
     targets $T_-,T_+$ and $\Delta_j\ge0$ such that $T_{j+1}$ is
     $1/200$-close to $T_+$, $T_-$ is $1/200$-close to $T_j$, and
     $D_j^{12}\Delta_j\le10^{-5}$. Suppose also that for every
@@ -44,7 +44,7 @@ misses~\cite{gap:alvv16_low_density_sampling}.
     \label{thm:viable_dyadic_filter_minimum_bound}
     \lean{Submodule.exists_isViable_finrank_le_of_dyadic_filter_families}
     \leanok
-    Fix $C\ge100$, $v>0$ and an integer $m\ge2$ with $\log m\ge100$.
+    Fix $C\ge100$, $v>0$ and an integer $m\ge1$ with $\log m\ge100$.
     Define $g_j,u_j,\ell_j,D_j$ as in
     Theorem~\ref{thm:dyadic_filter_count_finite_index}.
     Suppose $r\ge1$, the targets $T_j$ increase, $\dim T_j\le r$,

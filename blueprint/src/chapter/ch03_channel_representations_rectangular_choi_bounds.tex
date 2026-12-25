@@ -23,7 +23,7 @@
     \label{def:rectangular_choi}
     \lean{Matrix.rectangularChoi}
     \leanok
-    \uses{def:linear_map_matrix}
+    \uses{def:linear_map_matrix, def:choi_matrix_rect}
     For a complex-linear map $\mathcal L:\MN{d}\to\MN{e}$, its unnormalized
     rectangular Choi matrix $J(\mathcal L)\in\MN{de}$ is the same tensor as
     $C(\mathcal L)$, read from below to above instead of from right to left,
@@ -34,8 +34,10 @@
             \label{eq:rectangular_choi_entries}
         \end{equation}
     \end{tnmath}
-    When $d=e$, this is $d$ times the normalized Choi matrix convention in
-    \cite[Proposition~2.1]{Wolf2012Quantum}.
+    Here the input factor comes first. For $d\geq1$, the normalized Choi
+    matrix $\tau$ of \cite[Proposition~2.1]{Wolf2012Quantum}
+    (Definition~\ref{def:choi_matrix_rect}) has the output factor first, and
+    $J(\mathcal L)_{(i,a),(j,b)}=d\,\tau_{(a,i),(b,j)}$.
 \end{definition}
 
 \begin{theorem}[Frobenius norm under rectangular Choi reshaping]

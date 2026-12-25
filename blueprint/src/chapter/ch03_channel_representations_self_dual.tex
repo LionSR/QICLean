@@ -172,9 +172,8 @@ Hermitian exactly when $T$ is self-dual. The families are not assumed Hermitian.
     \lean{exists_hermitian_kraus_of_self_dual}
     \leanok
     Suppose $T(X)=\sum_j K_j X K_j^\dagger$ and also
-    $T(X)=\sum_j K_j^\dagger X K_j$. Then $T$ has a family of Hermitian Kraus
-    operators, namely $\tfrac12(K_j+K_j^\dagger)$ and
-    $\tfrac{i}{2}(K_j-K_j^\dagger)$.
+    $T(X)=\sum_j K_j^\dagger X K_j$. Then $T$ has a finite family of Hermitian
+    Kraus operators.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -185,8 +184,8 @@ Hermitian exactly when $T$ is self-dual. The families are not assumed Hermitian.
         &= \frac12\sum_j\bigl(K_jXK_j^\dagger+K_j^\dagger XK_j\bigr)
          = \sum_j\bigl(A_jXA_j+B_jXB_j\bigr),
     \end{align*}
-    because the mixed terms cancel. The last sum does not depend on the sign of
-    $B_j$.
+    because the mixed terms cancel. The matrices $A_j$ and $B_j$ are the
+    required family.
 \end{proof}
 
 \begin{lemma}[Self-duality against Hermiticity of the transfer matrix]
@@ -269,9 +268,10 @@ Hermitian exactly when $T$ is self-dual. The families are not assumed Hermitian.
     \label{lem:transfer_matrix_units_hermitian_iff}
     \lean{transferMatrix_isHermitian_iff_traceAdjointMap_eq_self}
     \leanok
-    \uses{def:cp_map, def:trace_pairing_adjoint, def:mpu_transfer_matrix}
-    Let $T:\MN{d}\to\MN{d}$ be completely positive and let $\widehat T$ be its
-    transfer matrix in the matrix units. Then
+    \uses{def:trace_pairing_adjoint, def:mpu_transfer_matrix}
+    Let $T:\MN{d}\to\MN{d}$ be a linear map with $T(X^\dagger)=T(X)^\dagger$
+    for all $X$, for instance a completely positive map, and let $\widehat T$
+    be its transfer matrix in the matrix units. Then
     \begin{align*}
         \widehat T=\widehat T^\dagger
         &\iff T=T^*.
@@ -279,10 +279,9 @@ Hermitian exactly when $T$ is self-dual. The families are not assumed Hermitian.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:transfer_matrix_of_basis_dual, lem:trace_adjoint_of_kraus,
+    \uses{lem:transfer_matrix_of_basis_dual,
         thm:mpu_transfer_matrix_vectorization}
-    Complete positivity gives $T(X^\dagger)=T(X)^\dagger$
-    (Lemma~\ref{lem:trace_adjoint_of_kraus}), so
+    Since $T(X^\dagger)=T(X)^\dagger$, one has
     $\widehat T^\dagger=\widehat{T^*}$ for the matrix-unit transfer matrix as
     well (Lemma~\ref{lem:transfer_matrix_of_basis_dual}). By
     Theorem~\ref{thm:mpu_transfer_matrix_vectorization},

@@ -108,8 +108,8 @@ with `u, u'` orthogonal to `w`, one has `⟨v, v'⟩ = conj ⟨w, v⟩ ⟨w, v'�
 
 * `norm_inner_ge_mul_sub_sqrt`: for unit vectors `v, v', w`,
   `|⟨v, v'⟩| ≥ |⟨v, w⟩| |⟨v', w⟩| - √((1 - |⟨v, w⟩|²)(1 - |⟨v', w⟩|²))`.
-* `one_sub_two_mul_add_le_norm_inner`: if `|⟨v, w⟩| ≥ 1 - δ` and `|⟨v', w⟩| ≥ 1 - δ'` with
-  `0 ≤ δ, δ' ≤ 1`, then `|⟨v, v'⟩| ≥ 1 - 2(δ + δ')`.
+* `one_sub_two_mul_add_le_norm_inner`: if `|⟨v, w⟩| ≥ 1 - δ` and `|⟨v', w⟩| ≥ 1 - δ'`,
+  then `|⟨v, v'⟩| ≥ 1 - 2(δ + δ')`.
 
 The statement is the source's. Its printed proof writes `Γ` for the common vector `w`, and
 its second line is an inequality rather than an equality; neither affects the statement.
@@ -172,26 +172,31 @@ theorem norm_inner_ge_mul_sub_sqrt {v v' w : E} (hv : ‖v‖ = 1) (hv' : ‖v'�
     _ ≤ ‖(starRingEnd 𝕜) α * β + ⟪u, u'⟫_𝕜‖ := norm_sub_le_norm_add _ _
 
 /-- **Lemma `claim:overlap`** of Landau, Vazirani and Vidick, arXiv:1307.5143v1,
-`algo53.tex`, lines 307–317. Let `v`, `v'` and `w` be unit vectors and `0 ≤ δ, δ' ≤ 1`. If
-`|⟨v, w⟩| ≥ 1 - δ` and `|⟨v', w⟩| ≥ 1 - δ'`, then `|⟨v, v'⟩| ≥ 1 - 2(δ + δ')`. -/
+`algo53.tex`, lines 307–317. Let `v`, `v'` and `w` be unit vectors. If
+`|⟨v, w⟩| ≥ 1 - δ` and `|⟨v', w⟩| ≥ 1 - δ'`, then `|⟨v, v'⟩| ≥ 1 - 2(δ + δ')`. The source also
+assumes `0 ≤ δ, δ' ≤ 1`, which is not needed. -/
 theorem one_sub_two_mul_add_le_norm_inner {v v' w : E} (hv : ‖v‖ = 1) (hv' : ‖v'‖ = 1)
-    (hw : ‖w‖ = 1) {δ δ' : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (hδ0' : 0 ≤ δ') (hδ1' : δ' ≤ 1)
+    (hw : ‖w‖ = 1) {δ δ' : ℝ}
     (h : 1 - δ ≤ ‖⟪v, w⟫_𝕜‖) (h' : 1 - δ' ≤ ‖⟪v', w⟫_𝕜‖) :
     1 - 2 * (δ + δ') ≤ ‖⟪v, v'⟫_𝕜‖ := by
+  have ha' : ‖⟪v, w⟫_𝕜‖ ≤ 1 := by simpa [hv, hw] using norm_inner_le_norm (𝕜 := 𝕜) v w
+  have hb' : ‖⟪v', w⟫_𝕜‖ ≤ 1 := by simpa [hv', hw] using norm_inner_le_norm (𝕜 := 𝕜) v' w
+  -- The overlaps are at most one, so `δ, δ' ≥ 0`; the claim is trivial when `δ > 1` or `δ' > 1`.
+  have hδ0 : 0 ≤ δ := by linarith
+  have hδ0' : 0 ≤ δ' := by linarith
+  by_cases hδ : δ ≤ 1 ∧ δ' ≤ 1
+  swap
+  · have : 1 < δ ∨ 1 < δ' := by simpa only [not_and_or, not_le] using hδ
+    rcases this with h1 | h1 <;> linarith [norm_nonneg ⟪v, v'⟫_𝕜]
+  obtain ⟨hδ1, hδ1'⟩ := hδ
   refine le_trans ?_ (norm_inner_ge_mul_sub_sqrt hv hv' hw)
   set a := ‖⟪v, w⟫_𝕜‖
   set b := ‖⟪v', w⟫_𝕜‖
   -- `1 - a² ≤ 2δ` and `1 - b² ≤ 2δ'`, since `a ≥ 1 - δ ≥ 0`.
   have ha : 1 - a ^ 2 ≤ 2 * δ := by nlinarith only [hδ0, h]
   have hb : 1 - b ^ 2 ≤ 2 * δ' := by nlinarith only [hδ0', h']
-  have ha1 : a ^ 2 ≤ 1 := by
-    have := norm_inner_le_norm (𝕜 := 𝕜) v w
-    rw [hv, hw, one_mul] at this
-    nlinarith only [hδ1, h, this]
-  have hb1 : b ^ 2 ≤ 1 := by
-    have := norm_inner_le_norm (𝕜 := 𝕜) v' w
-    rw [hv', hw, one_mul] at this
-    nlinarith only [hδ1', h', this]
+  have ha1 : a ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg _) ha'
+  have hb1 : b ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg _) hb'
   -- `√((1 - a²)(1 - b²)) ≤ 2 √δ √δ' ≤ δ + δ'`.
   have hsq : √((1 - a ^ 2) * (1 - b ^ 2)) ≤ δ + δ' := by
     calc √((1 - a ^ 2) * (1 - b ^ 2)) ≤ √((2 * δ) * (2 * δ')) :=

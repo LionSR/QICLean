@@ -15,7 +15,7 @@
         p_a&\ge0, & \sum_a p_a&=1, & S(\rho)&=H(p).
     \end{align*}
     This single distribution has the following property for every real
-    $\delta<1$, every subspace $S\subseteq\C^\sigma$, and every integer $R\ge0$:
+    $\delta$, every subspace $S\subseteq\C^\sigma$, and every integer $R\ge0$:
     if $\dim S\le R$ and $S$ is $\delta$-viable for $UG$, then
     \begin{align}
         \sum_{\substack{0\le a<|\sigma|\\R\le a}}p_a&\le\delta.
@@ -54,9 +54,10 @@
     $\C^\beta\otimes\C^\sigma$ by separating the exterior coordinates,
     and then with $\C^\sigma\otimes\C^\beta$ by exchanging tensor factors.
     For an arbitrary vector $\psi$, let $C$ be its coefficient matrix in
-    these coordinates, and let $\rho_J=\tr_{J^c}\ketbra{\psi}{\psi}$. Then
-    $C_{ab}=\psi(a\cup b)$, where $a\cup b$ is the full configuration with
-    restrictions $a,b$, and
+    these coordinates, that is, $C_{ab}=\psi(a\cup b)$ by
+    Theorem~\ref{thm:tensor_exchange_product_coordinates}, where $a\cup b$ is the
+    full configuration with restrictions $a,b$. With
+    $\rho_J=\tr_{J^c}\ketbra{\psi}{\psi}$,
     \begin{tnmath}
         \begin{equation} \psi = \tn[up={a,b}]{ \psi & } = \tn[up={a,b}]{ C & | \\ \cup & } , \qquad
             CC^\dagger = \tn{ C \\ C^\dagger } = \tn[trace=y_2]{ \psi & \\ \bar\psi & } = \rho_J , \qquad S(CC^\dagger)=S(\rho_J) . \label{eq:actual_region_split_entropy} \end{equation}

@@ -39,15 +39,17 @@ commuting Hermitian operator to be at least two-fold degenerate
         =\overline\lambda T\ket{\psi}
         =\lambda T\ket{\psi}.
     \end{align}
-    Here $T\ket{\psi}\ne0$, and the two eigenvectors are
+    The vectors $\ket{\psi}$ and $T\ket{\psi}$ are
     linearly independent: if $T\ket{\psi}=a\ket{\psi}$, then
     \begin{align}
         -\ket{\psi}=T^2\ket{\psi}
         =T\bigl(a\ket{\psi}\bigr)
         =\overline a a\ket{\psi},
     \end{align}
-    which is impossible because $\overline a a=|a|^2\geq0$.  Apply
-    Lemma~\ref{lem:eigenspace_dim_of_independent_pair}.
+    which is impossible because $\overline a a=|a|^2\geq0$.  Hence the
+    eigenspace of $\lambda$ has dimension at least two by
+    Lemma~\ref{lem:eigenspace_dim_of_independent_pair}.  Of antiunitarity
+    the argument uses only that $T$ is anti-linear.
 \end{proof}
 
 Writing $T=\Gamma V$ with $\Gamma$ complex conjugation and $V$ unitary, the

@@ -283,14 +283,27 @@ A state is distillable from $N$ copies when $(\rho^{\otimes N})^{T_1}$ is negati
 
 \begin{theorem}[Bell-fraction characterization and two-qubit recurrence]
   \label{thm:two_qubit_bell_fraction_recurrence}
-  \lean{QuantumInfo.isNDistillable_iff_exists_localFilter_normalized_bellOverlap_gt_half, QuantumInfo.exists_iterate_qubitRecurrence_gt, QuantumInfo.exists_separableOperation_bellFraction_gt_of_isNDistillable}
+  \lean{QuantumInfo.isNDistillable_iff_exists_localFilter_normalized_bellOverlap_gt_half, QuantumInfo.isNDistillable_iff_exists_localFilter_bellOverlap_gt_half_trace, QuantumInfo.recurrenceStep_map_isotropicState2, QuantumInfo.iterate_qubitRecurrence_odds_ge, QuantumInfo.exists_iterate_qubitRecurrence_gt, QuantumInfo.exists_separableOperation_bellFraction_gt_of_isNDistillable}
   \uses{thm:finite_copy_filter_criterion, thm:finite_copy_tensor_operation}
   \leanok
-  Let $\rho$ be a positive semidefinite bipartite operator and $N > 0$. Then $\rho$ is $N$-copy distillable if and only if there exist local filters $A, B$ into $\C^2$ such that $\tau = (A \otimes B)\rho^{\otimes N}(A \otimes B)^\dagger$ satisfies $\re\tr(\tau) > 0$ and $\re\tr(\Omega_2 \tau) / \re\tr(\tau) > 1/2$, where $\Omega_2 = \ket{\Omega_2}\bra{\Omega_2}$ is the maximally entangled two-qubit projector. Moreover, under the $12$-element finite isotropic twirl and bilateral even-parity filtering, the isotropic fidelity obeys $g(f) = (f^2 + ((1-f)/3)^2) / (f^2 + 2f(1-f)/3 + 5((1-f)/3)^2)$, whose iterates converge to $1$ for every $f \in (1/2, 1]$, driving the normalized singlet fraction arbitrarily close to $1$ by separable operations.
+  Let $\rho$ be a positive semidefinite bipartite operator and $N > 0$. Then $\rho$ is $N$-copy distillable if and only if there exist local filters $A, B$ into $\C^2$ such that $\tau = (A \otimes B)\rho^{\otimes N}(A \otimes B)^\dagger$ satisfies $\re\tr(\tau) > 0$ and $\re\tr(\Omega_2 \tau) / \re\tr(\tau) > 1/2$, where $\Omega_2 = \ket{\Omega_2}\bra{\Omega_2}$ is the maximally entangled two-qubit projector. If $\rho$ is only Hermitian, the same equivalence holds with the condition on $\tau$ replaced by $\re\tr(\Omega_2 \tau) > \frac{1}{2}\re\tr(\tau)$.
+
+  For $f \in \R$ let $\rho_f = f\,\Omega_2 + \frac{1-f}{3}(\Id - \Omega_2)$ and
+  \begin{align}
+    g(f) & = \frac{f^2 + ((1-f)/3)^2}{f^2 + 2f(1-f)/3 + 5((1-f)/3)^2}
+           = \frac{10f^2 - 2f + 1}{8f^2 - 4f + 5}.
+    \notag
+  \end{align}
+  Applying the local filter $\ketbra{0}{00} + \ketbra{1}{11}$ on each side to two copies of $\rho_f$, followed by the unnormalized $12$-element isotropic twirl, gives $\frac{2}{3}(8f^2 - 4f + 5)\,\rho_{g(f)}$. For $f \in (1/2, 1)$ and $k \in \N$ the $k$-th iterate $g^k(f)$ satisfies
+  \begin{align}
+    \frac{g^k(f) - 1/2}{1 - g^k(f)} & \ge \Bigl(\frac{6}{5}\Bigr)^k\,\frac{f - 1/2}{1 - f},
+    \notag
+  \end{align}
+  and for every $f \in (1/2, 1]$ and $c < 1$ some iterate exceeds $c$. Consequently, if $\rho$ is positive semidefinite and $N$-copy distillable, then for every $c < 1$ there are $M > 0$ and a finite product Kraus map $\Lambda(\sigma) = \sum_i (A_i \otimes B_i)\sigma(A_i \otimes B_i)^\dagger$ from $M$ copies into $\C^2 \otimes \C^2$, not necessarily trace-preserving, with $\re\tr(\Lambda(\rho^{\otimes M})) > 0$ and $\re\tr(\Omega_2\Lambda(\rho^{\otimes M})) / \re\tr(\Lambda(\rho^{\otimes M})) > c$.
 \end{theorem}
 \begin{proof}
   \leanok
-  For a two-qubit operator $\tau$, the identity $\Id - F = 2\ket{\psi^-}\bra{\psi^-}$ links $\re\tr(\Omega_2 \tau) > \re\tr(\tau)/2$ to a negative expectation of $\tau^{T_1}$ on $\ket{\psi^-}$, which is equivalent to non-positivity of $\tau^{T_1}$ after local $\C^2$ filtering. The finite twirl formed by the $4$-element Pauli group and $3$-element tetrahedral subgroup projects any two-qubit state onto the isotropic line, and one bilateral even-parity step maps two copies of an isotropic state of fidelity $f$ to a scalar multiple of the isotropic state of fidelity $g(f)$. For $f \in (1/2, 1)$, the odds ratio $(g(f) - 1/2)/(1 - g(f))$ grows by a factor exceeding $1$, so iteration exceeds every $c < 1$.
+  For a two-qubit operator $\tau$, the identity $\Id - F = 2\ket{\psi^-}\bra{\psi^-}$ links $\re\tr(\Omega_2 \tau) > \re\tr(\tau)/2$ to a negative expectation of $\tau^{T_1}$ on $\ket{\psi^-}$, which is equivalent to non-positivity of $\tau^{T_1}$ after local $\C^2$ filtering. The finite twirl formed by the $4$-element Pauli group and $3$-element tetrahedral subgroup projects any two-qubit state onto the isotropic line, and one bilateral even-parity step maps two copies of an isotropic state of fidelity $f$ to a scalar multiple of the isotropic state of fidelity $g(f)$. For $f \in (1/2, 1)$, the odds ratio $(g(f) - 1/2)/(1 - g(f))$ is at least $\frac{6}{5}$ times $(f - 1/2)/(1 - f)$, so iteration exceeds every $c < 1$; for $f = 1$ one has $g(1) = 1$. Filtering $N$ copies of $\rho$ to a two-qubit operator of Bell fraction above $1/2$, twirling $2^k$ copies of it, and applying $k$ rounds of the recurrence on a binary tree gives $\Lambda$ with $M = 2^k N$.
 \end{proof}
 
 \begin{theorem}[Bipartite Choi isomorphism for separable and completely PPT-preserving maps]
@@ -323,8 +336,8 @@ A state is distillable from $N$ copies when $(\rho^{\otimes N})^{T_1}$ is negati
   \begin{enumerate}
     \item $W_X \ge 0$ if and only if $X$ is PPT, and $W_X$ is a decomposable witness ($W_X = R + Q^{T_A}$ with $R, Q \ge 0$) if and only if $W_X \ge 0$;
     \item for every $N > 0$ and Hermitian $\rho$, $\rho$ is $N$-copy distillable if and only if $\re\tr(W_{\rho^{\otimes N}} \ket{\psi}\bra{\psi}) < 0$ for some product vector $\psi$;
-    \item for every $N > 0$ and positive semidefinite $\rho$, $\rho$ is $N$-activable by a PPT state $\sigma$ (meaning $\rho^{\otimes N} \boxtimes \sigma$ is $1$-distillable) if and only if $W_{\rho^{\otimes N}}$ is not a decomposable witness;
-    \item consequently, whenever $\rho \ge 0$ has positive trace, is NPPT, and is $N$-copy undistillable, $W_{\rho^{\otimes N}}$ is a non-decomposable entanglement witness and there exists a PPT entangled state $\sigma$ such that $\rho^{\otimes N} \boxtimes \sigma$ is $1$-distillable.
+    \item for every $N > 0$ and density operator $\rho$ ($\rho \ge 0$, $\tr(\rho) = 1$), $\rho$ is $N$-activable by a PPT state $\sigma$ (meaning $\rho^{\otimes N} \boxtimes \sigma$ is $1$-distillable) if and only if $W_{\rho^{\otimes N}}$ is not a decomposable witness;
+    \item consequently, whenever $N > 0$ and a density operator $\rho$ is NPPT and $N$-copy undistillable, $W_{\rho^{\otimes N}}$ is a non-decomposable entanglement witness and there exists a PPT entangled state $\sigma$ such that $\rho^{\otimes N} \boxtimes \sigma$ is $1$-distillable.
   \end{enumerate}
 \end{theorem}
 \begin{proof}
@@ -332,10 +345,24 @@ A state is distillable from $N$ copies when $(\rho^{\otimes N})^{T_1}$ is negati
   Since $\Omega_2 \ge 0$ is rank one, positivity of $W_X = \Omega_2 \boxtimes X^{T_A}$ is equivalent to positivity of $X^{T_A}$. If $W_X = R + Q^{T_A}$ with $R, Q \ge 0$, then $W_X^{T_A} = \frac{1}{2} F \boxtimes X$ vanishes on every product vector $(e \otimes g) \otimes (e' \otimes f)$ with $\langle e, e' \rangle = 0$; since $R^{T_A}$ is nonnegative on product vectors, $Q$ annihilates these vectors, whose linear span is the whole space, forcing $Q = 0$ and $W_X = R \ge 0$. Trace duality $\tr(\Omega_2^{T_B} \Phi(\rho^{\otimes N})) = \tr(W_{\rho^{\otimes N}} E_\Phi^{T_B})$ translates two-qubit filtering and PPT-assisted activation via Theorem~\ref{thm:bipartite_choi_cdkl} into negative pairing of $W_{\rho^{\otimes N}}$ against separable or PPT Choi operators, while the Hahn--Banach separation theorem characterizes decomposable witnesses as the dual cone of PPT operators.
 \end{proof}
 
+\begin{definition}[Bipartite protocol classes and distillable entanglement]
+  \label{def:protocol_classes_distillable_entanglement}
+  \lean{QuantumCircuit.BipartiteProtocolClass, QuantumCircuit.ClassLe, QuantumCircuit.IsBipartiteFiniteRoundLOCC, QuantumCircuit.IsSeparableTPChannel, QuantumCircuit.ClosureClass, QuantumCircuit.IsBipartiteLOCCClosure, QuantumCircuit.IsSeparableTPChannelClosure, QuantumCircuit.minDistillationError, QuantumCircuit.IsOperationallyDistillable, QuantumCircuit.IsAchievableDistillationRate, QuantumCircuit.distillableEntanglement}
+  \leanok
+  \uses{def:maximally_entangled}
+  A \emph{bipartite protocol class} $\mathcal{P}$ is a property of linear maps $\C^{(A \times B) \times (A \times B)} \to \C^{(A' \times B') \times (A' \times B')}$, for all finite sets $A, B, A', B'$; inclusion of classes is implication for all such sets.
+  \begin{enumerate}
+    \item $\mathrm{LOCC}_{\mathbb{N}}$ consists of the maps of circuits with finitely many rounds, in each of which both parties apply local trace-preserving finite Kraus families that may depend on all earlier outcomes of both parties; $\mathrm{SEP}$ consists of the trace-preserving maps $\sigma \mapsto \sum_i (K_i \otimes R_i)\sigma(K_i \otimes R_i)^\dagger$ with finitely many terms.
+    \item The closure $\overline{\mathcal{P}}$ consists of the maps $\Phi$ for which there are $\Phi_m \in \mathcal{P}$ between the same spaces with $\Phi_m(X) \to \Phi(X)$ for every $X$.
+    \item An operator $\rho$ on $\C^A \otimes \C^B$ is \emph{operationally distillable} under $\mathcal{P}$ if for every $\varepsilon > 0$ there is $N > 0$ with $\inf_{\Lambda \in \mathcal{P}} \|\Lambda(\rho^{\otimes N}) - \Omega_2\|_1 < \varepsilon$, the infimum being over maps into $\C^2 \otimes \C^2$ and equal to $\infty$ over the empty set.
+    \item A rate $r \in [0, \infty)$ is \emph{achievable} for $\rho$ under $\mathcal{P}$ if there are linear maps $\Lambda_n$ from $n$ copies to $\lfloor r n \rfloor$ qubit pairs, in $\mathcal{P}$ for all large $n$, with $\|\Lambda_n(\rho^{\otimes n}) - \Omega_2^{\otimes \lfloor r n \rfloor}\|_1 \to 0$. The \emph{distillable entanglement} $E_D^{\mathcal{P}}(\rho) \in [0, \infty]$ is the supremum of the achievable rates, equal to $0$ if there are none.
+  \end{enumerate}
+\end{definition}
+
 \begin{theorem}[Operational LOCC distillability equivalence and zero-rate obstructions]
   \label{thm:operational_locc_distillability}
-  \lean{Matrix.traceNorm_sub_omegaProj_le_two_sqrt, QuantumCircuit.IsOperationallyDistillable, QuantumCircuit.exists_finiteRoundLOCC_isotropic_gt_of_isNDistillable, QuantumCircuit.isOperationallyDistillable_isBipartiteFiniteRoundLOCC_iff_isFiniteCopyDistillable, QuantumCircuit.isOperationallyDistillable_isBipartiteLOCCClosure_iff_isFiniteCopyDistillable, QuantumCircuit.isOperationallyDistillable_isSeparableTPChannel_iff_isFiniteCopyDistillable, QuantumCircuit.isOperationallyDistillable_isSeparableTPChannelClosure_iff_isFiniteCopyDistillable, QuantumCircuit.distillableEntanglement_isBipartiteLOCCClosure_eq_zero_of_uniformBellOverlapCap, QuantumCircuit.distillableEntanglement_eq_zero_of_isFiniteCopyUndistillable}
-  \uses{def:finite_copy_distillability, thm:two_qubit_bell_fraction_recurrence}
+  \lean{Matrix.traceNorm_sub_omegaProj_le_two_sqrt, QuantumCircuit.exists_finiteRoundLOCC_isotropic_gt_of_isNDistillable, QuantumCircuit.isOperationallyDistillable_iff_isFiniteCopyDistillable_of_sandwiched, QuantumCircuit.isOperationallyDistillable_iff_forall_maxEntangledOverlap_gt_of_sandwiched, QuantumCircuit.isOperationallyDistillable_isBipartiteFiniteRoundLOCC_iff_isFiniteCopyDistillable, QuantumCircuit.isOperationallyDistillable_isBipartiteLOCCClosure_iff_isFiniteCopyDistillable, QuantumCircuit.isOperationallyDistillable_isSeparableTPChannel_iff_isFiniteCopyDistillable, QuantumCircuit.isOperationallyDistillable_isSeparableTPChannelClosure_iff_isFiniteCopyDistillable, QuantumCircuit.distillableEntanglement_closure_eq_zero_of_uniformBellOverlapCap, QuantumCircuit.distillableEntanglement_isBipartiteLOCCClosure_eq_zero_of_uniformBellOverlapCap, QuantumCircuit.distillableEntanglement_eq_zero_of_isFiniteCopyUndistillable}
+  \uses{def:finite_copy_distillability, def:protocol_classes_distillable_entanglement, thm:two_qubit_bell_fraction_recurrence}
   \leanok
   For every bipartite density operator $\rho$ and every protocol class $\mathcal{P}$ lying between finite-round adaptive LOCC ($\mathrm{LOCC}_{\mathbb{N}}$) and the topological closure of trace-preserving separable operations ($\overline{\mathrm{SEP}}$)---in particular for $\mathrm{LOCC}_{\mathbb{N}}$, $\overline{\mathrm{LOCC}}$, $\mathrm{SEP}$, and $\overline{\mathrm{SEP}}$---the following are equivalent:
   \begin{enumerate}
@@ -343,7 +370,7 @@ A state is distillable from $N$ copies when $(\rho^{\otimes N})^{T_1}$ is negati
     \item $\rho$ is operationally distillable under $\mathcal{P}$, meaning that for every $\varepsilon > 0$ there exists $N > 0$ such that the minimum single-pair distillation trace-norm error $\inf_{\Lambda \in \mathcal{P}} \|\Lambda(\rho^{\otimes N}) - \Omega_2\|_1$ is strictly less than $\varepsilon$;
     \item for every $c < 1$ there exist $N > 0$ and $\Lambda \in \mathcal{P}$ with $\re\tr(\Omega_2 \Lambda(\rho^{\otimes N})) > c$.
   \end{enumerate}
-  In particular, every finite-copy undistillable state---and every state whose separable two-qubit outputs have Bell overlap uniformly bounded away from $1$---has zero distillable entanglement $E_D^{\mathcal{P}}(\rho) = 0$ under every $\mathcal{P} \subseteq \overline{\mathrm{SEP}}$, including $\overline{\mathrm{LOCC}}$.
+  Moreover, for every $\mathcal{P} \subseteq \overline{\mathrm{SEP}}$, including $\overline{\mathrm{LOCC}}$, one has $E_D^{\mathcal{P}}(\rho) = 0$ if $\rho$ is a finite-copy undistillable density operator, and also if $\tr(\rho) = 1$ and there is $c < 1$ such that $\re\tr(\Omega_2\Lambda(\rho^{\otimes n})) \le c\,\re\tr(\Lambda(\rho^{\otimes n}))$ for every $n \ge 1$ and every finite product Kraus map $\Lambda$, not necessarily trace-preserving, from $n$ copies into $\C^2 \otimes \C^2$.
 \end{theorem}
 \begin{proof}
   \leanok
@@ -392,6 +419,7 @@ A state is distillable from $N$ copies when $(\rho^{\otimes N})^{T_1}$ is negati
   \label{thm:distillable_entanglement_pos_iff}
   \lean{QuantumCircuit.distillableEntanglement_pos_iff}
   \leanok
+  \uses{def:protocol_classes_distillable_entanglement}
   Let $A, B$ be finite index sets, $\mathcal{P}$ a bipartite protocol class, and $\rho \in \C^{(A \times B) \times (A \times B)}$. In $[0, \infty]$, one has $0 < E_D^{\mathcal{P}}(\rho)$ if and only if there exists an operationally achievable rate $r \in [0, \infty)$ for $\rho$ under $\mathcal{P}$ with $0 < r$, meaning a sequence of bipartite linear maps $\Lambda_n$ eventually in $\mathcal{P}$ such that $\|\Lambda_n(\rho^{\otimes n}) - \Omega_2^{\otimes \lfloor r n \rfloor}\|_1 \to 0$ as $n \to \infty$.
 \end{theorem}
 \begin{proof}
@@ -468,11 +496,12 @@ A state is distillable from $N$ copies when $(\rho^{\otimes N})^{T_1}$ is negati
   \lean{QuantumInfo.finiteCopyUndistillable_of_choiWitness}
   \uses{def:cp_map, def:rectangular_choi, def:choi_witness, def:finite_copy_distillability}
   \leanok
-  Let $A, B, D, E$ be finite index sets, let $\mathcal{L} \colon \C^{A \times A} \to \C^{D \times D}$ and $\mathcal{M} \colon \C^{B \times B} \to \C^{E \times E}$ be completely positive maps in rectangular Kraus form, and let $\mathcal{C} \colon \C^{(A \times B) \times (A \times B)} \to \C^{(D \times E) \times (D \times E)}$ be a complex-linear map satisfying $\mathcal{C}(X \otimes Y) = \mathcal{L}(X) \otimes \mathcal{M}(Y)$ for all $X, Y$. If $Q$ is a Choi witness for $(J(\mathcal{C}), u)$ at $u \in \C^{A \times B}$ and $\rho = c\,\mathcal{C}(\ketbra{u}{u})$ with $c \in \R$, $c \ge 0$, and $\rho \ge 0$, then $\rho$ is finite-copy undistillable.
+  Let $A, B, D, E$ be finite index sets, let $\mathcal{L} \colon \C^{A \times A} \to \C^{D \times D}$ and $\mathcal{M} \colon \C^{B \times B} \to \C^{E \times E}$ be completely positive maps in rectangular Kraus form, and let $\mathcal{C} \colon \C^{(A \times B) \times (A \times B)} \to \C^{(D \times E) \times (D \times E)}$ be a complex-linear map satisfying $\mathcal{C}(X \otimes Y) = \mathcal{L}(X) \otimes \mathcal{M}(Y)$ for all $X, Y$. If $Q$ is a Choi witness for $(J(\mathcal{C}), u)$ at $u \in \C^{A \times B}$ and $\rho = c\,\mathcal{C}(\ketbra{u}{u})$ with $c \in \R$ and $c \ge 0$, then $\rho\ge0$ and $\rho$ is finite-copy undistillable.
 \end{theorem}
 \begin{proof}
   \leanok
   \uses{thm:bell_overlap_choi_witness, thm:two_qubit_bell_fraction_recurrence}
+  Since $J(\mathcal{C}) \pm Q \ge 0$, one has $J(\mathcal{C}) \ge 0$, so $\mathcal{C}$ is completely positive and $\rho \ge 0$.
   If $\rho$ were $N$-copy distillable for some $N > 0$, Theorem~\ref{thm:two_qubit_bell_fraction_recurrence} would produce $n > 0$ and a finite product Kraus operation $\Lambda$ into $\C^2 \otimes \C^2$ satisfying $\re\tr(\Lambda(\rho^{\otimes n})) > 0$ and $\re\tr(\Omega_2\,\Lambda(\rho^{\otimes n})) / \re\tr(\Lambda(\rho^{\otimes n})) > \frac{1 + \sqrt{2}}{4}$, since $\frac{1 + \sqrt{2}}{4} < 1$. Multiplying by $\re\tr(\Lambda(\rho^{\otimes n}))$ contradicts Theorem~\ref{thm:bell_overlap_choi_witness}.
 \end{proof}
 

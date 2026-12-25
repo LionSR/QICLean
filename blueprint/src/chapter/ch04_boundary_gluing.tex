@@ -375,16 +375,21 @@ $v$ of Schmidt rank $B$.
     For any square complex matrix $A$, its Hermitian part
     $A_{\mathrm H}=\tfrac12(A+A^\dagger)$ is Hermitian, satisfies
     $A=A_{\mathrm H}+i(-iA)_{\mathrm H}$, $\|A_{\mathrm H}\|_1\le\|A\|_1$,
-    and $\|A-A_{\mathrm H}\|_1\le\|A-X\|_1$ for every Hermitian matrix $X$.
+    and $\|X-A_{\mathrm H}\|_1\le\|X-A\|_1$ for every Hermitian matrix $X$.
     \begin{enumerate}
         \item If $A\ge0$, then $\|A\|_1=\operatorname{Re}\operatorname{tr}A$,
               so any two density matrices $A,B$ satisfy $\|A-B\|_1\le 2$,
-              and normalizing a nonzero positive matrix $A$ near a trace-one
-              matrix changes it in trace norm by at most twice its trace
-              defect; in particular, any matrix close to a density matrix
-              admits a nearby density matrix, and compressed energy
-              expectations change by at most the operator norm times the
-              trace-norm distance.
+              and normalizing a nonzero positive matrix $A$ to trace one
+              changes it in trace norm by exactly
+              $\lvert1-\operatorname{tr}A\rvert$. If
+              $\|\sigma-\tau\|_1\le\varepsilon$, then
+              $\lvert\operatorname{tr}\sigma-\operatorname{tr}\tau\rvert
+              \le\varepsilon$ and
+              $\lvert\operatorname{Re}\operatorname{tr}(\sigma K)
+              -\operatorname{Re}\operatorname{tr}(\tau K)\rvert
+              \le\|K\|\varepsilon$ for every matrix $K$. If moreover
+              $\sigma\ge0$ and $\operatorname{tr}\tau=1$, there is a density
+              matrix $\sigma_0$ with $\|\sigma_0-\tau\|_1\le2\varepsilon$.
         \item For a Hermitian matrix $H$,
               $\|H\|_1\le\eta$ if and only if there exist positive
               semidefinite matrices $P,N$ with $H=P-N$ and
@@ -397,6 +402,12 @@ $v$ of Schmidt rank $B$.
     The Hermitian-part bounds follow from $\|A^\dagger\|_1=\|A\|_1$ and the
     triangle inequality. For $A\ge0$, singular values coincide with
     eigenvalues, giving $\|A\|_1=\operatorname{Re}\operatorname{tr}A$.
+    If $\operatorname{tr}A>0$, then $A/\operatorname{tr}A-A$ is a real
+    multiple of $A$ with trace $1-\operatorname{tr}A$, which gives the
+    normalization identity. The trace and energy bounds are
+    $\lvert\operatorname{tr}(YK)\rvert\le\|K\|\,\|Y\|_1$ with
+    $Y=\sigma-\tau$, and normalizing $\sigma$ costs at most a further
+    $\lvert1-\operatorname{tr}\sigma\rvert\le\varepsilon$.
     Decomposing a Hermitian matrix $H=H_+-H_-$ into positive and negative
     spectral parts gives the characterization via $P,N\ge0$. Contractivity
     of $\operatorname{tr}_{\mathcal A}$ follows from contractivity of the
@@ -416,15 +427,19 @@ $v$ of Schmidt rank $B$.
     compressed density matrix with expansion $\widetilde\sigma=Z\sigma Z^\dagger$.
     Then $\operatorname{tr}\widetilde\sigma=\operatorname{tr}\sigma$,
     $\operatorname{Re}\operatorname{tr}(\widetilde\sigma H)
-    =\operatorname{Re}\operatorname{tr}(\sigma Z^\dagger HZ)$, and mapping a
-    vector $u$ to $Zu$ preserves eigenvectors and eigenresidual norms between
-    $\sigma$ and $\widetilde\sigma$. Moreover, Theorem~\ref{thm:leading_eigenvector_gluing}
+    =\operatorname{Re}\operatorname{tr}(\sigma Z^\dagger HZ)$, and
+    $\|\widetilde\sigma Zv-\mu Zv\|=\|\sigma v-\mu v\|$ for every vector $v$
+    and $\mu\in\mathbb C$. If $\widetilde\sigma u=\mu u$ and $ZZ^\dagger u=u$,
+    then $v=Z^\dagger u$ satisfies $Zv=u$, $\|v\|=\|u\|$ and $\sigma v=\mu v$.
+    Moreover, Theorem~\ref{thm:leading_eigenvector_gluing}
     extends to any density matrix $\sigma$ whose left energy exceeds that of
-    $\ketbra{x}{x}$ by at most an objective slack $\varepsilon_{\mathrm{obj}}\ge0$:
-    when $4(e+\varepsilon_{\mathrm{obj}}+\|K\|\tau)<\Delta$, $\sigma$ has a
-    dominant unit eigenvector with eigenvalue exceeding $1/2$ (and in fact
-    bounded below explicitly by the energy slack) whose glued extension
-    satisfies the corresponding energy and ground-state overlap bounds.
+    $\ketbra{x}{x}$ by at most an objective slack $\varepsilon_{\mathrm{obj}}\ge0$.
+    Put $e'=e+\varepsilon_{\mathrm{obj}}+\|K\|\tau$. When $4e'<\Delta$,
+    $\sigma$ has a unit eigenvector $u$ with eigenvalue exceeding $1/2$ whose
+    glued extension $u'=(1\otimes W)u$ has energy at most $E_0+2e'$ and
+    satisfies $\lvert\langle\Gamma,u'\rangle\rvert\ge1-2e'/\Delta$. Without
+    this smallness condition, the largest eigenvalue of $\sigma$ is at least
+    $1-e'/\Delta$.
 \end{lemma}
 \begin{proof}\leanok
     Cyclicity of the trace and $Z^\dagger Z=I$ give the trace, energy,
@@ -432,5 +447,10 @@ $v$ of Schmidt rank $B$.
     objective-slack variant, add $\varepsilon_{\mathrm{obj}}$ to the energy
     budget $e+\|K\|\tau$ in the proof of
     Theorem~\ref{thm:leading_eigenvector_gluing} and apply
-    Theorem~\ref{thm:dominant_low_energy_eigenvector}.
+    Theorem~\ref{thm:dominant_low_energy_eigenvector}. For the bound on the
+    largest eigenvalue, $\sigma'=(1\otimes W)\sigma(1\otimes W)^\dagger$ has
+    energy at most $E_0+e'$, so the gap inequality gives
+    $\langle\Gamma,\sigma'\Gamma\rangle\ge1-e'/\Delta$. The largest eigenvalue
+    of $\sigma'$ is at least this number, and every nonzero eigenvalue of
+    $\sigma'$ is an eigenvalue of $\sigma$.
 \end{proof}

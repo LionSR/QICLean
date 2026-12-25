@@ -271,13 +271,13 @@ theorem transferMatrix_conjTranspose_eq_traceAdjointMap
   rw [hswap]
   simp
 
-/-- **Wolf Proposition 2.6, conditions 1 and 2 in matrix units**: a completely positive
-map equals its dual exactly when its matrix-unit transfer matrix is Hermitian. -/
+/-- **Wolf Proposition 2.6, conditions 1 and 2 in matrix units**: a map with
+`T Xᴴ = (T X)ᴴ`, in particular a completely positive one, equals its dual exactly when its
+matrix-unit transfer matrix is Hermitian. -/
 theorem transferMatrix_isHermitian_iff_traceAdjointMap_eq_self
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hT : IsCPMap T) :
+    (hHP : ∀ X, T Xᴴ = (T X)ᴴ) :
     (transferMatrix T).IsHermitian ↔ Matrix.traceAdjointMap T = T := by
   change (transferMatrix T)ᴴ = transferMatrix T ↔ _
-  rw [transferMatrix_conjTranspose_eq_traceAdjointMap T
-    (IsPositiveMap.map_conjTranspose hT.isPositiveMap)]
+  rw [transferMatrix_conjTranspose_eq_traceAdjointMap T hHP]
   exact ⟨fun h => transferMatrix_injective h, fun h => by rw [h]⟩

@@ -25,7 +25,7 @@
     \lean{Matrix.reductionMap_one_isPositiveMap}
     \leanok
     \uses{def:positive_map, def:reduction_map}
-    For $D\ge 1$, the map $T_1(X)=\tr(X)\Id-X$ on $\MN{D}$ is positive.
+    The map $T_1(X)=\tr(X)\Id-X$ on $\MN{D}$ is positive.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -376,9 +376,10 @@ $k\le\eta$.
     \label{cor:positivity_chain_strict}
     \lean{Matrix.exists_isNPositiveMap_not_succ}
     \leanok
-    \uses{thm:reduction_map_threshold}
-    Let $1\le k<D$. The reduction map $T_k$ on $\MN{D}$ is $k$-positive but not
-    $(k+1)$-positive. Hence every inclusion in Wolf's chain
+    \uses{thm:reduction_map_threshold, thm:k_positive_mono,
+        thm:d_positive_iff_completely_positive}
+    Let $1\le k<D$. There is a linear map on $\MN{D}$ that is $k$-positive but
+    not $(k+1)$-positive, namely the reduction map $T_k$. Hence every inclusion in Wolf's chain
     $T_{\mathrm{cp}}=T_D\subsetneq\cdots\subsetneq T_1$ of cones of positive maps
     is strict.
 \end{corollary}
@@ -386,7 +387,9 @@ $k\le\eta$.
 \begin{proof}
     \leanok
     The threshold equivalence holds at $k$ and at $k+1\le D$, and
-    $k\le\eta<k+1$ for $\eta=k$.
+    $k\le\eta<k+1$ for $\eta=k$. The inclusions of the chain are
+    Theorem~\ref{thm:k_positive_mono}, and $T_{\mathrm{cp}}=T_D$ is
+    Theorem~\ref{thm:d_positive_iff_completely_positive}.
 \end{proof}
 
 \section{The reduction criterion}

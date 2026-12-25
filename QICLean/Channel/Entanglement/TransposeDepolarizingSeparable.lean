@@ -263,17 +263,18 @@ theorem symmetricTransposeDepolarizing_isEntanglementBreaking :
     isSeparable_choiMatrix_symmetricTransposeDepolarizing
 
 /-- Even on entanglement-breaking channels there is no dimension-uniform
-reference-extended replacement modulus tending to zero with trace memory. -/
+reference-extended replacement modulus tending to zero with trace memory, already in the
+dimensions `d ≥ 2`. -/
 theorem not_exists_referenceReplacementBound_modulus_entanglementBreaking :
     ¬ ∃ f : ℝ → ℝ, Tendsto f (𝓝 0) (𝓝 0) ∧
-      ∀ (d : ℕ) (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ),
+      ∀ (d : ℕ), 2 ≤ d → ∀ (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ),
         IsChannel T → IsEntanglementBreaking T →
           IsReferenceReplacementBound T (f (traceMemoryCoefficient T)) := by
   rintro ⟨f, hf, hbound⟩
   apply not_exists_referenceReplacementBound_modulus
   refine ⟨f, hf, fun n hn => ?_⟩
   let : NeZero n := ⟨by omega⟩
-  exact hbound n _ symmetricTransposeDepolarizing_isChannel
+  exact hbound n hn _ symmetricTransposeDepolarizing_isChannel
     symmetricTransposeDepolarizing_isEntanglementBreaking
 
 end Matrix

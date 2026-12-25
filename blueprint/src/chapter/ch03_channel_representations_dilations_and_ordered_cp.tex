@@ -55,7 +55,7 @@ index.
     \uses{def:stinespring_v}
     The Stinespring matrix satisfies
     \begin{tnmath}
-        \[ V^\dagger V = \tn{ V^\dagger \\ V } = \tn{ K^\dagger : right=@j \\ K : right=@j } = \sum_{j=0}^{r-1}K_j^\dagger K_j . \]
+        \[ V^\dagger V = \tn{ V^\dagger \\ V } = \tn{ K^\dagger : right=@j \\ K : right=@j } = \sum_{j\in J}K_j^\dagger K_j . \]
     \end{tnmath}
 \end{theorem}
 
@@ -117,12 +117,10 @@ index.
     \lean{stinespringV_isometry_iff_kraus_normalized}
     \leanok
     \uses{def:stinespring_v, def:trace_preserving}
-    In the square specialization
-    $d_{\mathrm{in}}=d_{\mathrm{out}}=D$, one has
-    $V^\dagger V=\Id_D$ if and only if
-    $\sum_j K_j^\dagger K_j=\Id_D$.
-    In particular, $V$ is an isometry precisely when the Kraus map is
-    trace-preserving.
+    One has $V^\dagger V=\Id_{d_{\mathrm{in}}}$ if and only if
+    $\sum_j K_j^\dagger K_j=\Id_{d_{\mathrm{in}}}$. By
+    Theorem~\ref{thm:kraus_rect_normalization}, $V$ is therefore an isometry
+    precisely when the Kraus map is trace-preserving.
 \end{theorem}
 
 \begin{proof}
@@ -158,15 +156,20 @@ index.
     \lean{exists_stinespring_dilation}
     \leanok
     \uses{def:cp_map, def:stinespring_v}
-    Every completely positive map admits an ancilla dimension $r$, Kraus operators
-    $\{K_j\}_{j=0}^{r-1}$, and the concrete representation
-    $\pi(A)=A\otimes\Id_r$ such that $E(A)=V^\dagger\pi(A)V$.
+    Every completely positive map $E:\MN{D}\to\MN{D}$ admits an ancilla
+    dimension $r$ and matrices $K_0,\dots,K_{r-1}\in\MN{D}$ with Stinespring
+    matrix $V=\sum_jK_j\otimes\ket{j}$ such that, for every $A\in\MN{D}$,
+    \begin{align}
+        E(A)&=V^\dagger(A\otimes\Id_r)V=\sum_jK_j^\dagger AK_j.
+        \notag
+    \end{align}
+    Thus the adjoints $K_j^\dagger$ are Kraus operators of $E$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Choose a Kraus representation of $E$ and apply
-    Theorem~\ref{thm:stinespring_dual_representation} to the adjoints of its
-    operators.
+    \uses{thm:stinespring_dual_representation}
+    Write $E(A)=\sum_jL_jAL_j^\dagger$, put $K_j=L_j^\dagger$, and apply
+    Theorem~\ref{thm:stinespring_dual_representation}.
 \end{proof}
 
 \begin{theorem}[CPTP maps admit isometric Stinespring dilations]
@@ -174,8 +177,10 @@ index.
     \lean{exists_stinespring_isometry_of_cptp}
     \leanok
     \uses{def:channel, def:stinespring_v}
-    Every quantum channel admits a Stinespring dilation whose matrix $V$ is an
-    isometry, equivalently $V^\dagger V=\Id$.
+    Every quantum channel $E:\MN{D}\to\MN{D}$ has a Kraus family whose
+    Stinespring matrix $V:\C^D\to\C^D\otimes\C^r$ satisfies $V^\dagger V=\Id_D$
+    and $E(\rho)=\tr_r(V\rho V^\dagger)$ for every $\rho\in\MN{D}$. The
+    rectangular form is Theorem~\ref{thm:stinespring_rectangular}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -365,6 +370,7 @@ by domination or decomposition have a common dilation space.
             \label{eq:ordered_cp_w_definition}
         \end{equation}
     \end{tnmath}
+    For $d'=0$ the matrix $W$ is empty.
 \end{definition}
 
 \begin{lemma}[The $V$--$W$ correspondence]
@@ -472,9 +478,9 @@ by domination or decomposition have a common dilation space.
         Matrix.PosSemidef.exists_common_rank_gram_effects}
     \leanok
     \uses{lem:compact_spectral_isometry,thm:gram_effect_interval}
-    For any positive $\rho$ there is a Gram factor $B$ with
-    $B^\dagger B=\rho$ and a right inverse with exactly $\rank\rho$
-    rows in $B$. This is the least possible number of rows. For any
+    For any positive semidefinite $\rho$ there is a matrix $B$ with exactly
+    $\rank\rho$ rows such that $B^\dagger B=\rho$ and $BR=I$ for some matrix
+    $R$. This is the least possible number of rows. For any
     family $0\le W_i\le\rho$, there is a unique corresponding
     family of effects on these rows for the chosen factor. No
     invertibility of $\rho$ or sum constraint on the family is assumed.
@@ -490,7 +496,8 @@ by domination or decomposition have a common dilation space.
     bounded by the rank of each factor, which in turn is at most
     the row count of $B$. By the order isomorphism of
     Theorem~\ref{thm:gram_effect_interval}, each $W_i$ corresponds to a
-    unique effect on these rows.
+    unique effect on these rows. If $\sum_iW_i=\rho$, the effects sum to $I$ by
+    the last part of Theorem~\ref{thm:gram_effect_interval}.
 \end{proof}
 
 \begin{theorem}[Compact convex shared-density test families]
@@ -569,8 +576,9 @@ by domination or decomposition have a common dilation space.
 \end{theorem}
 
 \begin{proof}\leanok
-    Complete positivity of $T_2-T_1$ and the Choi correspondence give
-    $\tau_1\leq\tau_2$. By
+    If $d'=0$, take $C=0$; here $\rank(\tau_2)=0$, so in the minimal case
+    $r_2=0$ and $C$ is unique. Let $d'>0$. Complete positivity of $T_2-T_1$
+    and the Choi correspondence give $\tau_1\leq\tau_2$. By
     Lemma~\ref{lem:ordered_cp_stinespring_w_gram},
     \[
         W_1^\dagger W_1=\tau_1\leq\tau_2=W_2^\dagger W_2,
@@ -731,9 +739,6 @@ by domination or decomposition have a common dilation space.
     positive, their sum is $\Id_r$, and
     (\ref{eq:representations_radon_residual_invisible}) shows that their
     Stinespring compressions still give the maps $T_i$.
-
-    If $d'=0$, every matrix $A\in\MN{0}$ is zero. Choose $i_0\in I$, set
-    $P_{i_0}=\Id_r$ and $P_i=0$ for $i\ne i_0$, and use linearity.
 \end{proof}
 
 \begin{theorem}[Binary Radon--Nikodym theorem for CP maps]
@@ -795,8 +800,9 @@ by domination or decomposition have a common dilation space.
     \lean{IsChannel.exists_stinespring_open_system_traceRight}
     \leanok
     \uses{def:channel, def:stinespring_v, def:partial_trace}
-    Every quantum channel $T$ admits an isometric Stinespring dilation
-    $V$ such that $T(\rho)=\tr_E(V\rho V^\dagger)$.
+    Every quantum channel $T:\MN{D}\to\MN{D}$ admits an isometric Stinespring
+    dilation $V$ such that $T(\rho)=\tr_E(V\rho V^\dagger)$ for every
+    $\rho\in\MN{D}$.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -1397,9 +1403,11 @@ by domination or decomposition have a common dilation space.
     \leanok
     \uses{thm:naimark_isometry_isometry, thm:naimark_projection_axioms,
         thm:naimark_recovers_povm}
-    A \emph{Naimark dilation} of a POVM $\{E_i\}$ consists of an isometry
-    $V$ into a larger Hilbert space together with a projective measurement
-    $\{P_i\}$ there such that $E_i=V^\dagger P_iV$ for all $i$.
+    A \emph{Naimark dilation} of a POVM $\{E_i\}_{i=0}^{n-1}$ on $\C^D$
+    consists of an isometry $V:\C^D\to\C^D\otimes\C^r$, for some $r$, and
+    orthogonal projections $P_0,\dots,P_{n-1}$ on $\C^D\otimes\C^r$ with
+    $P_iP_j=0$ for $i\ne j$ and $\sum_iP_i=\Id$, such that
+    $E_i=V^\dagger P_iV$ for all $i$.
 \end{definition}
 
 \begin{theorem}[Canonical dilation satisfies the Naimark dilation axioms]
