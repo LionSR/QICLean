@@ -1,8 +1,9 @@
 \section{Supporting results for the Wielandt bound}
 \label{ch:wielandt_supporting_results}
-This section collects exact-word, cumulative-span, augmentation, blocking,
-complementary-gap, and one-step padding results used by the main
-quantitative argument earlier in this chapter.
+The following sections collect the results on exact words, eigenvectors and
+blocked families used by the quantitative arguments earlier in this chapter,
+and end with an example in which cumulative spanning does not give exact
+spanning.
 
 \section{Exact-word and block-injectivity support}
 \label{sec:app_wielandt_exact_word_support}
@@ -54,15 +55,18 @@ quantitative argument earlier in this chapter.
 \section{Cumulative-span and spectral linear algebra}
 \label{sec:app_wielandt_cumulative_support}
 
-The next two lemmas connect irreducible matrix actions with the cumulative word
-span used throughout Chapter~\ref{ch:wielandt}.
+Eigenvector spreading starts from a word with a nonzero eigenvalue. This
+section extracts such an eigenvalue from a nonzero trace, and splits an
+endomorphism into its nilpotent and invertible parts, as needed when that word
+is not invertible.
 
 \begin{definition}[Fitting decomposition]\label{def:fitting_decomp}
     \lean{Wielandt.FittingDecomposition}
     \leanok
     A \emph{Fitting decomposition} of a linear endomorphism
     $f:V\to V$ on a finite-dimensional vector space over an
-    algebraically closed field consists of:
+    algebraically closed field is its splitting into generalized eigenspaces
+    with the following properties:
     \begin{enumerate}
         \item $f$ is nilpotent on the generalized $0$-eigenspace,
         \item $f$ is invertible on each generalized $\mu$-eigenspace
@@ -120,9 +124,6 @@ span used throughout Chapter~\ref{ch:wielandt}.
     Choosing a nonzero vector $\varphi\in\ker(M-\mu\Id)$ gives
     $M\varphi=\mu\varphi$.
 \end{proof}
-
-\section{One-step augmentation}
-\label{sec:app_wielandt_augmentation}
 
 \section{Blocking and fixed-length spanning}
 \label{sec:app_wielandt_blocking_support}
@@ -195,14 +196,11 @@ span used throughout Chapter~\ref{ch:wielandt}.
     $\sum_i K_i\,\E_{K^{[L]}}(X)\,K_i^\dagger$.
 \end{proof}
 
-\section{Complementary-gap consequences}
-\label{sec:app_wielandt_complementary_gap}
-
-\section{Identity in the one-step span}
+\section{Cumulative spanning without exact spanning}
 \label{sec:app_wielandt_identity_in_span}
 
 \begin{remark}[Counterexample: cumulative spanning does not imply normality]%
-    \label{rem:cumspan_counterexample}\leanok
+    \label{rem:cumspan_counterexample}
     In $\MN{2}$, let $A^0=E_{12}$ and $A^1=E_{21}$ be the off-diagonal
     matrix units.
     Then $\algspn(A)=\MN{2}$ and $T_2(A)=\MN{2}$, but the word spans

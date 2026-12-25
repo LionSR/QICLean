@@ -1,11 +1,14 @@
 \chapter{The quantum Wielandt bound}\label{ch:wielandt}
 
 This chapter proves the quantum Wielandt bounds of
-\cite{Sanz2010Quantum}. For a primitive normalized tensor, it compares the
-uniform vector-spreading index $q(\E_A)$ with the first exact word length
-$\iota(A)$ satisfying $S_{\iota(A)}(A)=\MN{D}$ and proves
-$\iota(A)\le(D^2-\krausrk(A)+1)D^2$. The cumulative bound
-$T_{D^2}(A)=\MN{D}$ is an intermediate step in the proof of Lemma~1.
+\cite{Sanz2010Quantum}. For a trace-preserving Kraus family $K$ on $\MN{D}$
+whose channel is irreducible with $1$ as its only peripheral eigenvalue, let
+$q(\E_K)$ be the first length at which the words $K^w\varphi$ span $\C^D$ for
+every $\varphi\neq0$, and let $i(K)$ be the first length from which the words
+$K^w$ span $\MN{D}$. The chapter proves
+$q(\E_K)\le i(K)\le(D^2-\krausrk(K)+1)D^2$, deduces a dichotomy for zero-error
+transmission by the powers of $\E_K$, and proves the quadratic bound
+$i(K)\le D^2+2D-3$ of \cite{Shitov2026Growth}.
 
 \input{chapter/ch10_wielandt_cumulative_bound}
 \input{chapter/ch10_wielandt_shitov}
