@@ -1724,6 +1724,44 @@ $D$. This section places a matrix between two such systems.
     and $\tau$ differ outside $D$, and depends only on the values on $D$ otherwise.
 \end{proof}
 
+\section{Operator-Schmidt rank two at every cut}
+
+\begin{theorem}[Positive factors along a chain]
+    \label{thm:sites_rank_two_positive_factors}
+    \lean{ManyBody.exists_posSemidef_factors_of_cutRank_le_two}
+    \leanok
+    \uses{def:bipartite_operator_schmidt_rank}
+    Let $\rho\ge0$ be a matrix on sites $1,\dots,N$ with $N\ge1$ and arbitrary
+    finite local dimensions. Suppose that for $0<k<N$ its operator-Schmidt rank
+    between the first $k$ sites and the others is at most two. Then there are
+    positive semidefinite matrices $\sigma^{[s]}_{\alpha\beta}$ on the sites
+    $s$, with $\alpha,\beta\in\{0,1\}$, such that
+    \[
+        \rho=\sum_{\alpha_0,\dots,\alpha_N\in\{0,1\}}
+        \sigma^{[1]}_{\alpha_0\alpha_1}\otimes
+        \sigma^{[2]}_{\alpha_1\alpha_2}\otimes\cdots\otimes
+        \sigma^{[N]}_{\alpha_{N-1}\alpha_N}.
+    \]
+    This is stronger than \cite[Theorem~2]{DeLasCuevas2019Separability}, which
+    assumes a decomposition of this form with Hermitian factors.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:positive_factors_dimension_two}
+    Let $V_k$ be the span of the blocks of $\rho$ on the sites after the first
+    $k$. Then $V_k\subseteq\MN{d_{k+1}}\otimes V_{k+1}$, and $\dim V_k\le2$
+    for $0<k<N$. More generally, consider a pair $\rho_0,\rho_1\ge0$ in a space
+    whose blocks satisfy these bounds. By
+    Lemma~\ref{lem:positive_factors_dimension_two} there are
+    $\sigma_0,\sigma_1\ge0$ in the space of blocks after the first site,
+    the same for both matrices, with
+    $\rho_\alpha=\sum_\beta\tau_{\alpha\beta}\otimes\sigma_\beta$ and
+    $\tau_{\alpha\beta}\ge0$. Put $\sigma^{[1]}_{\alpha\beta}=\tau_{\alpha\beta}$
+    and apply the induction hypothesis to the pair $\sigma_0,\sigma_1$ on one
+    site less. For a single site take $\sigma^{[1]}_{\alpha0}=\rho_\alpha$ and
+    $\sigma^{[1]}_{\alpha1}=0$. The theorem is the case $\rho_0=\rho$,
+    $\rho_1=0$.
+\end{proof}
+
 \section{Two replicas}
 
 \begin{definition}[Two replicas and the exchange of two copies]
