@@ -383,40 +383,17 @@ private theorem exists_initial [Nonempty (Config X)] (h : Φ.IsLayered pos J D) 
     rw [pairing, mul_one (E * _ * E), mul_one (Qᴴ * Q)] at h1
     rw [hmA, mass, normTr, h1, normTr]
   rw [hmG]
-  set A := regionExpectation R (Q * B * (W * 1 * Wᴴ) * (Q * B)ᴴ)
-  have hA : A ∈ supportedOperators X (betweenRegion pos m (m + N + 1)) := by
-    have hWm' : W ∈ supportedOperators X (betweenRegion pos 0 (m + N + 1)) :=
-      supportedOperators_mono (fun v hv ↦ by
-        have h4 := mem_betweenRegion.1 (mem_inter.1 hv).2
-        exact mem_betweenRegion.2 ⟨Nat.zero_le _, h4.2⟩) hWm
-    have hB' : Q * B ∈ supportedOperators X (betweenRegion pos 0 (m + N + 1)) :=
-      supportedOperators_mono (betweenRegion_mono (by omega)) hQB
-    refine supportedOperators_mono (fun v hv ↦ ?_) (regionExpectation_mem_inter (D := R)
-      (mul_mem (mul_mem hB' (mul_mem (mul_mem hWm' (one_mem _)) (star_mem hWm'))) (star_mem hB')))
-    have h3 := mem_fromRegion.1 (mem_inter.1 hv).1
-    have h4 := mem_betweenRegion.1 (mem_inter.1 hv).2
-    exact mem_betweenRegion.2 ⟨h3, h4.2⟩
   have hb : normTr (Q * B * (Q * B)ᴴ) ≤ u ^ 2 * (Φ.mass pos 0 (Qᴴ * Q) / Φ.mass pos m 1) := by
     rw [normTr_mul_comm, conjTranspose_mul, hBh, ← mul_div_assoc]
     refine (le_div_iff₀ hwm).2 ?_
     have h1 := hcutA.1
     rwa [show B * (Qᴴ * Q) * B = B * Qᴴ * (Q * B) by simp only [mul_assoc]] at h1
-  have hherm (U : Matrix (Config X) (Config X) ℂ) : (U * 1 * Uᴴ).IsHermitian :=
-    isHermitian_mul_mul_conjTranspose U isHermitian_one
   have hY := norm_conj_sub_conj_le (G := 1) (G' := 1) hUn hWn (hUW θ hθ hθ1)
   rw [sub_self, norm_zero, mul_zero, add_zero, norm_one, mul_one (2 * u * _)] at hY
-  have hdiff : ‖regionExpectation R (Q * B * (U * 1 * Uᴴ) * (Q * B)ᴴ) - A‖ ≤
-      2 * u * (cutTail J θ * θ ^ N) *
-        (u ^ 2 * (Φ.mass pos 0 (Qᴴ * Q) / Φ.mass pos m 1)) := by
-    have h1 := norm_regionExpectation_conj_le (C := Q * B) hd (mul_mem hQB (star_mem hQB))
-      ((hherm U).sub (hherm W))
-    rw [mul_sub, sub_mul, regionExpectation_sub] at h1
-    have := hκ θ
-    have h2 : 0 ≤ normTr (Q * B * (Q * B)ᴴ) := normTr_nonneg (mul_star_self_nonneg (Q * B))
-    have h3 : 0 ≤ 2 * u * (cutTail J θ * θ ^ N) := by positivity
-    exact h1.trans (mul_le_mul hY hb h2 h3)
-  refine (norm_sub_regionExpectation_le_two_mul_norm_sub _ _ A hA).trans ?_
-  refine (mul_le_mul_of_nonneg_left hdiff zero_le_two).trans_eq ?_
+  have := hκ θ
+  refine (norm_conj_sub_regionExpectation_le hQB hWm (one_mem _) isHermitian_one
+    isHermitian_one).trans ((mul_le_mul_of_nonneg_left (mul_le_mul hY hb
+      (normTr_nonneg (mul_star_self_nonneg (Q * B))) (by positivity)) zero_le_two).trans_eq ?_)
   ring
 
 /-- **Exponential decay of correlations in one dimension**, for interactions between neighbouring
