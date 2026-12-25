@@ -1,0 +1,318 @@
+# Audit: long proofs without a shorter argument
+
+**Date:** 2026-12-25
+**Scope:** proofs of at least 80 lines in `QICLean/ManyBody/` and `QICLean/Circuit/`, and a
+selection of long proofs in the other directories
+
+## Summary
+
+- Each proof listed below was read with one question: is there a shorter argument, a result of
+  Mathlib or of this library that replaces a part of it, or a step repeated elsewhere? For the
+  listed proofs the answer was no, or the saving was too small to be worth a change. The list is
+  kept so that they need not be read again for this purpose.
+- The proofs in `ManyBody/ChargeTransport` were not read.
+- The list does not cover proofs under 80 lines systematically.
+
+A proof leaves the list when its statement changes or when a new general lemma applies to it.
+
+## Shortened in this pass
+
+- `ManyBody/Sites/SupportedDecomposition`: `IsSupportedOn.hasProductDecomposition_inner` bounds the
+  norms of the factors as norms of submatrices, instead of through two auxiliary isometries.
+- `ManyBody/Replica/BandMetric/RelativePinBound`: the two directions of the moving case in
+  `relativePinBoundAt` are one estimate, and the case without a move uses that the projection onto a
+  unit vector is a star projection.
+- `ManyBody/Thermal/Chain`: `norm_conj_sub_regionExpectation_le` states once the approximation of a
+  partial trace by its restriction to a window, which `exists_transfer` and `exists_initial` both
+  proved.
+
+## Possible small savings, not carried out
+
+- `ManyBody/Hamiltonian/PatchClustering`, `exists_shifted_filter`: a shorter proof changes a
+  definition that TNLean uses.
+- `ManyBody/Replica/Bell`: four proofs on selected Bell states begin with the same four lines on
+  nonempty index types.
+- `ManyBody/Replica/Symbol/MarkedSimilaritySymbol`: about 20 lines, by grouping the norm estimates
+  that precede `norm_pairing_approx_le`.
+- `Entropy/Conditional/RelativeLogMoments` and `Entropy/Conditional/UnitaryCovariance`: about 20
+  lines of a common computation.
+
+## ManyBody and Circuit
+
+**`Circuit/Compile`**
+
+- `QCccAdaptiveBlockCompile`: `IsUniformNormalControl.exists_portRing_isQCccBlock_zero`, `exists_leaf_block`, `exists_sequential_teleportation_block`
+- `QCccMapSites`: `IsQCccBlock.exists_mapSites`
+- `UnblockPort`: `IsBoundedProtocol.unblock_portRing_direct`
+- `UnblockPortGate`: `exists_unblock_single_region`
+
+**`Circuit/Gate`**
+
+- `Givens`: `isTwoLevelWord_of_fixesOutside`
+
+**`Circuit/Model`**
+
+- `BellHashing`: `card_hash_collision_le`
+- `FlagSelectionCircuit`: `toSeparableOperation_map_flag01HeraldedCircuit_flaggedHalf`
+- `HashingDistillation`: `exists_hashingCircuit_traceNorm_le`
+
+**`Circuit/Party`**
+
+- `Compression/CorrectedSources/BranchOutput`: `hasSchmidtOutput_partialSchmidtOutput`
+- `Monomial/Stack`: `op_insWord`
+
+**`Circuit/Protocol`**
+
+- `QCccLightConeSeparation`: `exists_isQCccBlock_depth_zero_correlated_portRing`
+- `Teleportation/Hop`: `pre_mulVec`
+
+**`ManyBody/Dynamics`**
+
+- `BoundedDegreeImaginaryTime`: `exists_commutator_iterate_decomposition`
+- `CutPropagatorDecay`: `exists_norm_propagator_sub_cut_le`
+- `DecayFunction/Neighborhoods`: `exists_hasDecayBound_graphNeighborhood`
+- `DecayPropagation`: `norm_commutator_propagator_le`
+- `DisjointRelativeEvolution`: `disjointProjectedPropagator_spec`, `exists_supported_gaussian_integral_graphNeighborhood`, `exists_supported_gaussian_integral_of_projection_bounds`
+- `GraphPropagation`: `heisenbergCommutatorNorm_le_graph_of_nonneg`, `heisenbergCommutatorNorm_le_of_disjoint_of_nonneg`
+- `OrderedLocality/Bounds`: `log_orderedLocalitySup_le_shortTime`, `log_orderedNorm_pieceEvolution_le_linear`, `orderedNorm_differenceOp_KR_le`
+
+**`ManyBody/Entropy`**
+
+- `Filter/BufferDiscount`: `neg_two_mul_log_le_entropy`
+- `Filter/BufferedRectangleEntropy`: `condEntropy_le_initialBuffer_of_constants`
+- `Filter/Regularized/ListCoordinates`: `PosSemidef.exists_unitary_diagonal_clipped_of_forall_density`
+- `Filter/Regularized/RadiusDerivative`: `exists_hasDerivAt_log_regularizedPatchObjective_exp_neg_uniform`
+- `GibbsMarkov/GlobalMarkov`: `med_freeEnergy_gap_le_explicit`, `sinh_integral_locality_le`
+- `GibbsMarkov/StripFunction`: `medStripFun_deriv_terms`
+- `InformationReset`: `information_reset_of_supported_localization`
+- `MixedRegionEntropy`: `mixed_cut_spectral_probability`
+
+**`ManyBody/Hamiltonian`**
+
+- `Chain/GapUpperBound`: `BondInteraction.pow_le_finrank_ground_of_lt_gap`
+- `ClusterExpansion/ProductForm`: `sum_prod_clusterCoeff`
+- `DisjointRegionalGround`: `exists_region_hard_truncation_residuals`
+- `GaussianFilterMetric`: `exists_metric_truncated_filter_budget`
+- `Martingale/NachtergaeleFullRangeEstimate`: `energy_lower_bound_of_nachtergaele_c1_c3_threshold`
+- `Martingale/NachtergaeleLowerEndpoint`: `not_unrestrictedNachtergaeleEstimate`
+- `NegativeFrequency`: `norm_commutator_gaussianNegativeFrequencyOperator_le`
+- `PatchClustering`: `exists_shifted_filter`, `norm_patch_entry_le`
+- `SpectralFlow/RapidDecayLocality`: `exists_norm_heisenbergAverage_sub_le_of_hasRapidDecay`
+- `Stability/BlockDecomposition`: `exists_local_block_decomposition`
+- `Stability/CommutingPauli`: `exists_compression_eq_smul_of_pauli`
+- `Stability/Continuity`: `exists_gap_of_transformation`
+- `Stability/Transformation`: `exists_quasilocal_transformation`
+- `TranslationCommutator`: `norm_groundCompression_commutator_le_finite_translation_exp`
+
+**`ManyBody/PoissonWord`**
+
+- `SpatialOmission`: `graph_integrable_and_integral_channelWordOmissionDefect_le`
+
+**`ManyBody/ReflectionPositivity`**
+
+- `GaussianDomination`: `pairOperator_eq`
+- `LongRangeOrder`: `orderParameter_neighbour_ge'`
+
+**`ManyBody/Replica`**
+
+- `BandMetric/Energy`: `exists_energy_le_of_splitSkewBoundAt`
+- `BandMetric/EntropyGain`: `exists_entropyGain_le_exactDerivative_of_relativePinBoundAt`
+- `Bell/PinnedSharpLeaf`: `exists_log_re_inner_replicaPinnedFactor_post_le`
+- `Bell/PinnedSharpTree`: `exists_selectedBellPost_sharp_tree_bounds`
+- `Bell/PinnedTreeAction`: `exists_replicaPinnedLeaf_expectation_le`
+- `Bell/SchmidtBellPhysicalWitness`: `eventually_exists_suppliedSchmidtBell_physicalWitness`
+- `Bell/SelectedBellPostPin`: `eventually_suppliedSchmidtBell_sharp_upper`, `selectedBellPost_inverse_norm_le_physical`
+- `Configuration/GoodConfigurationSharpMoment`: `replicaGoodConfigurationMarginal_exp_merge_sub_physical_sharp_le`
+- `LowDefect/RegionalRoughLowerNorm`: `exists_replicaMetric_symProj_bandProduct_lower_norm`
+- `LowDefect/RegionalSharpLowerNorm`: `exists_replicaMetric_symProj_bandProduct_sharp_lower_norm`
+- `Metric/MarkedRatioInverse`: `exists_markedRatio_inv_sub_clipped_sq_le`
+- `Metric/Similarity`: `exists_norm_markedSimilarity_mulVec_le`
+- `NormComparison/Bounds`: `exists_sharp_lower`
+- `RelativePin`: `relativePin_explicit`
+- `Symbol/MarkedSimilaritySymbol`: `hasCoherentSymbol_markedSimilarity`, `norm_markedSimilarity_sub_polyWord_le`
+
+**`ManyBody/Sites`**
+
+- `EndFactorization`: `exists_contractions_norm_sub_sq_le`
+- `Lattice/ChainCut`: `exists_interval_subset_boundaryEdges_sdiff_ssubset`
+- `Lattice/TorusConnection`: `exists_gauge_eq_one_of_isFlatAt`
+- `Template/DyadicRows`: `Template.card_mixedDyadicIndices_sample_dilation_le`
+
+**`ManyBody/Subspace`**
+
+- `Sampling/StoppedHalfSamplingProbability`: `canonicalHalfSamplingParent_joint_probability_of_threshold`, `exists_measurable_half_sample_reference_trim_event`, `exists_measurable_randomRangeSubspace_half_trim_event`, `joint_failure_le_of_step`
+- `Trimming`: `isCloseTo_prodExt_trimSubspace`
+
+**`ManyBody/Thermal`**
+
+- `Chain/Contraction`: `exists_contraction_step`, `exists_norm_covariance_le`
+- `Chain/Cut`: `exists_cut`
+- `Chain/Decay`: `exists_norm_gibbs_covariance_chain_le`
+- `Chain/OrderedProduct`: `exists_ordered_product_gibbsState`, `exists_ordered_product_halfExp`
+- `Chain/Transfer`: `exists_transfer`
+- `ProductApproximation`: `Interaction.exists_productForm_traceNorm_gibbsState_sub_le`
+
+## Other directories
+
+**`Algebra/Kronecker`**
+
+- `KroneckerFactorPositivity`: `exists_pi_smul_posSemidef_of_piKronecker_posSemidef`
+
+**`Algebra/Matrix`**
+
+- `MinkowskiCanonicalPairExistence`: `exists_minkowskiCanonicalPair_of_nonreal`
+
+**`Algebra/Nilpotent`**
+
+- `SubspaceThreeGrading`: `exists_grading_of_isNilpotent_submodule_fin_three`
+
+**`Algebra/StarSubalgebra`**
+
+- `BlockDiagonal`: `exists_adapted_orthonormalBasis`
+- `IsotypicDecomp`: `exists_adapted_orthonormal_family_of_sameIsotype`
+
+**`Algebra/Word`**
+
+- `FunctionalWordComparison`: `map_list_prod_eq_pow_mul_of_length_three`
+
+**`Analysis/Calculus`**
+
+- `SinhRatioFourier`: `rectBoundaryIntegral_fourierIntegrand`
+- `SinhRatioShift`: `integral_exp_mul_sinhRatioDensity_shift`
+
+**`Analysis/ClusterExpansion`**
+
+- `ClusterPart`: `norm_trace_mul_list_prod_clusterPart_le_pow`
+
+**`Analysis/Complex`**
+
+- `StripPoisson`: `strip_poisson_damped_bound`
+
+**`Analysis/Exponential`**
+
+- `TraceExpAlternatingSum`: `norm_trace_altSum_step_le`
+
+**`Analysis/Majorization`**
+
+- `ConcaveNormInequalities`: `PosSemidef.vectorPrefix_cfc_hinge_add_le`
+- `SchattenAndRussoDye`: `schattenNorm_lt_iff_two_le_rank`
+
+**`Analysis/Norm`**
+
+- `IdempotentTracePerturbation`: `exists_norm_trace_prod_sub_one_le_sq`
+
+**`Analysis/Order`**
+
+- `LowEnergyPerturbation`: `isCloseTo_spectralSpanLE_of_perturbation`
+
+**`Analysis/Parameter`**
+
+- `InterleavedOutputPolynomialBound`: `exists_interleaved_output_polynomial_bound_with_constants`
+- `InterleavedPolynomialCoefficient`: `log_interleavedOutputPolynomialCoefficient_le`
+
+**`Analysis/Real`**
+
+- `ChebyshevFilter`: `exists_interval_shrinking_polynomial_one_sub_le`
+- `EulerAngles`: `so3_euler_decomp`
+
+**`Analysis/Resolvent`**
+
+- `PhaseBound`: `integral_sqrtRatio_le`
+
+**`Analysis/Support`**
+
+- `ProjectionOrder`: `exists_pos_sub_smul_posSemidef_of_isCompact_of_common_kernel`
+
+**`Analysis/TraceInequality`**
+
+- `ProductFactorization`: `exists_contractions_re_trace_sub_kronecker_le`
+
+**`Channel/BoundarySDP`**
+
+- `ApproximateCertificates`: `IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_explicit_primary_search`
+- `SearchCompleteness`: `exists_accepted_rational_code_of_grid_certificate`
+
+**`Channel/Choi`**
+
+- `OperatorNormFrobenius`: `norm_le_of_mul_add_mul_eq_mul`
+
+**`Channel/Convexity`**
+
+- `LoewnerTheorem`: `hasCompactLoewnerRep_dilation_of_pick`
+- `OperatorPerspective`: `rpow_kronecker_rpow_concave_general`
+
+**`Channel/Entanglement`**
+
+- `PPTIndecomposable`: `IsIndecomposablePositiveMap.exists_isPPT_not_isSeparable`
+- `Superactivation`: `isNActivable_iff_exists_isCompletelyPPTPreserving_trace_omegaProjPT_neg`
+
+**`Channel/KrausMap`**
+
+- `ConditionNumberInterpolation`: `exists_isCPMap_unital_map_smul_iff_conditionNumber_le`
+
+**`Channel/LorentzNormalForm`**
+
+- `Infimum`: `infimum_is_attained`
+
+**`Channel/OperatorMean`**
+
+- `EnergyBlock`: `exists_auxBlock`
+
+**`Channel/PSDConeAutomorphism`**
+
+- `CyclicCornerPerturbation`: `exists_anticommuting_two_corner_perturbation`
+
+**`Channel/Schmidt`**
+
+- `AGSPGeometricTails`: `sum_eigenvalues_geometric_tail_of_operatorSchmidtRank`
+
+**`Entropy/Conditional`**
+
+- `MarginalPhaseSingular`: `norm_phaseDifference_le`
+- `MovementEstimate`: `conditionalMovement_norm_le_explicit`
+- `UnitaryCovariance`: `one_copy_move_cfc`
+
+**`Entropy/Markov`**
+
+- `AmbientMarkovBipartiteBlockForm`: `exists_ambientMarkovBipartiteBlockForm`
+- `MarkovDilationBlockForm`: `exists_markovDilationBlockForm_of_ambientBipartiteBlockForm`
+
+**`Entropy/StrongSubadditivity`**
+
+- `MarkovChain`: `hayashi_ssa_equality_characterization_forward`
+- `PositiveOverlappingProduct`: `exists_unitary_positive_blockProduct_of_overlappingLifts_commute`, `nonempty_quantumMarkovDecomposition_of_positive_blockProduct`
+
+**`Kraus/Wielandt`**
+
+- `ZeroErrorDichotomy`: `forall_hasOneShotZeroErrorBit_or_isNormal`
+
+**`Representation/Partition`**
+
+- `ReplicaWeight`: `exists_abs_log_replicaWeight_add_le`
+
+**`Representation/SchurWeyl`**
+
+- `WeylDimension`: `multiplicity_eq_weylFormula`
+
+**`Representation/YoungSubgroup`**
+
+- `GroupedCopies`: `dim_le_index_mul_of_compatible`
+
+**`Spectral/Eigenvalue`**
+
+- `SupportCompressionNorming`: `exists_kraus_state_effect_coupling_max_rank`
+
+**`Spectral/Filter`**
+
+- `PhysicalPowerFilterLowerGap`: `power_filter_exp_spec_of_posSemidef_terms`
+- `PositiveReplacement`: `filterIntegral_mulVec_of_posSemidef_gap`
+
+**`Spectral/LowEnergy`**
+
+- `Basis/Recursive`: `exists_orthonormalBasis_uniform_kernel_aux`
+- `WeightedLowRestriction`: `exists_weighted_low_restriction_of_conjugation_le`
+
+The long proofs of these modules were read as well: `Entropy/Classical/TailEntropy`,
+`Analysis/Complex/SkewFromPhases`, `Analysis/TraceInequality/TraceHolderSchatten`,
+`Channel/LorentzNormalForm/LorentzSVD`, `Spectral/Gap/FiniteRangeKnabe` and
+`Kraus/Wielandt/ConfusabilityDeterminantalBound`.

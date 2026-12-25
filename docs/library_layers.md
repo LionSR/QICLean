@@ -204,7 +204,6 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Channel/TransferMatrix` | the transfer matrix of a map, its singular value decomposition, self-duality and detailed balance |
 | `Channel/Twirl` | Weyl twirls |
 | `Channel/Wigner` | Wigner's theorem, rank preservers of the positive cone |
-| `Channel/Wigner/Upstream` | rigidity of maps of projective space that preserve transition probabilities |
 | `Kraus` | words, word spans, transfer maps, blocking, injectivity |
 | `Kraus/MixedMap` | mixed transfer maps of two families and their gaps |
 | `Kraus/PrimitiveFixedPoint` | fixed points of primitive families |
