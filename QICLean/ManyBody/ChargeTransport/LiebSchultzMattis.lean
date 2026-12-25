@@ -10,7 +10,7 @@ public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
 public import QICLean.ManyBody.Sites.Relabel
-import QICLean.Analysis.Exponential.ApproximateEigenvector
+import QICLean.Analysis.Exponential.AlmostInvariantProjection
 import QICLean.Analysis.Exponential.MatrixFilter
 import QICLean.Analysis.Exponential.ProjectionCompression
 import QICLean.Analysis.Norm.ContractionChain
@@ -209,50 +209,53 @@ theorem exists_hasRapidDecay_trace_sliceCharge (d : ℕ) {w γ : ℝ} (hγ0 : 0 
     hcomm.symm
   have hslice := hq.isHermitian_regionCharge (torusSlice j 0)
   obtain ⟨k, hk⟩ := h L j (U := Wᴴ) (Tm := -regionCharge q (torusSlice j 0))
-    (Tp := regionCharge q (torusSlice j ((L / 2 : ℕ) : ZMod L))) hΦ hHerm hq hm hcons hP hp hWU
-    (fun S A hA n ↦ by
-      rw [conjTranspose_conjTranspose]
-      have h1 := sitePermOp_mul_mul_conjTranspose_mem_supportedOperators (torusShift L j) hA
-      rcases Nat.eq_zero_or_pos n with rfl | hn
-      · rcases S.eq_empty_or_nonempty with rfl | hS
-        · exact ⟨_, by simpa using h1, by simp [hW]⟩
-        · refine ⟨0, zero_mem _, ?_⟩
-          rw [sub_zero, hW, norm_sitePermOp_mul_mul_conjTranspose, ite_eq_left one_pos, one_mul]
-          exact le_mul_of_one_le_right (norm_nonneg _) (by exact_mod_cast hS.card_pos)
-      · refine ⟨_, supportedOperators_mono ((image_torusShift_subset j S).trans
-          (graphNeighborhood_mono _ _ hn)) h1, ?_⟩
-        rw [hW, sub_self, norm_zero, ite_eq_right (by omega)]
-        simp)
-    hslice.neg (hq.isHermitian_regionCharge _)
-    (neg_mem (supportedOperators_mono (torusSlice_subset_torusStrip j 0 _)
-      (hq.regionCharge_mem _)))
-    (supportedOperators_mono (torusSlice_subset_torusStrip j _ _) (hq.regionCharge_mem _))
-    (by
-      rw [conjTranspose_conjTranspose, conj_sum hcov, sum_halfTorus_torusShift, hf]
-      refine le_of_eq (norm_eq_zero.mpr ?_)
-      simp only [regionCharge]
-      abel)
-    (by
-      rw [hf]
-      refine le_of_eq (norm_eq_zero.mpr (sub_eq_zero.mpr ?_))
-      have h1 := hermitianUnitaryPath_add_of_commute _ _
-        ((hq.commute_regionCharge (halfTorus j) (torusSlice j 0)).neg_right) (2 * Real.pi)
-      have h2 : hermitianUnitaryPath (-regionCharge q (torusSlice j 0)) (2 * Real.pi) = 1 := by
-        have h3 := SpectralFilter.hermitianUnitaryPath_mul_neg
-          (regionCharge q (torusSlice j 0)) (2 * Real.pi)
-        rw [hq.hermitianUnitaryPath_two_pi, one_mul] at h3
-        rw [← h3]
-        simp [hermitianUnitaryPath]
-      rw [h1, h2, hq.hermitianUnitaryPath_two_pi, one_mul])
-    (by
-      rw [norm_neg]
-      refine (norm_regionCharge_le (fun v ↦ (hm v).trans (le_abs_self m)) _).trans ?_
-      rw [mul_comm]
-      gcongr
-      exact Finset.card_le_univ _)
-    (by
-      rw [hf]
-      exact (norm_eq_zero.mpr (sub_eq_zero.mpr hWP.eq)).le)
+    (Tp := regionCharge q (torusSlice j ((L / 2 : ℕ) : ZMod L))) hΦ hHerm hq hm hcons hP hp
+    { mem_unitaryGroup := hWU
+      exists_norm_conj_sub_le := fun S A hA n ↦ by
+        rw [conjTranspose_conjTranspose]
+        have h1 := sitePermOp_mul_mul_conjTranspose_mem_supportedOperators (torusShift L j) hA
+        rcases Nat.eq_zero_or_pos n with rfl | hn
+        · rcases S.eq_empty_or_nonempty with rfl | hS
+          · exact ⟨_, by simpa using h1, by simp [hW]⟩
+          · refine ⟨0, zero_mem _, ?_⟩
+            rw [sub_zero, hW, norm_sitePermOp_mul_mul_conjTranspose, ite_eq_left one_pos, one_mul]
+            exact le_mul_of_one_le_right (norm_nonneg _) (by exact_mod_cast hS.card_pos)
+        · refine ⟨_, supportedOperators_mono ((image_torusShift_subset j S).trans
+            (graphNeighborhood_mono _ _ hn)) h1, ?_⟩
+          rw [hW, sub_self, norm_zero, ite_eq_right (by omega)]
+          simp
+      isHermitian_minus := hslice.neg
+      isHermitian_plus := hq.isHermitian_regionCharge _
+      minus_mem := neg_mem (supportedOperators_mono (torusSlice_subset_torusStrip j 0 _)
+        (hq.regionCharge_mem _))
+      plus_mem := supportedOperators_mono (torusSlice_subset_torusStrip j _ _)
+        (hq.regionCharge_mem _)
+      norm_conj_sub_le := by
+        rw [conjTranspose_conjTranspose, conj_sum hcov, sum_halfTorus_torusShift, hf]
+        refine le_of_eq (norm_eq_zero.mpr ?_)
+        simp only [regionCharge]
+        abel
+      norm_exp_sub_one_le := by
+        rw [hf]
+        refine le_of_eq (norm_eq_zero.mpr (sub_eq_zero.mpr ?_))
+        have h1 := hermitianUnitaryPath_add_of_commute _ _
+          ((hq.commute_regionCharge (halfTorus j) (torusSlice j 0)).neg_right) (2 * Real.pi)
+        have h2 : hermitianUnitaryPath (-regionCharge q (torusSlice j 0)) (2 * Real.pi) = 1 := by
+          have h3 := SpectralFilter.hermitianUnitaryPath_mul_neg
+            (regionCharge q (torusSlice j 0)) (2 * Real.pi)
+          rw [hq.hermitianUnitaryPath_two_pi, one_mul] at h3
+          rw [← h3]
+          simp [hermitianUnitaryPath]
+        rw [h1, h2, hq.hermitianUnitaryPath_two_pi, one_mul]
+      norm_minus_le := by
+        rw [norm_neg]
+        refine (norm_regionCharge_le (fun v ↦ (hm v).trans (le_abs_self m)) _).trans ?_
+        rw [mul_comm]
+        gcongr
+        exact Finset.card_le_univ _
+      norm_commutator_le := by
+        rw [hf]
+        exact (norm_eq_zero.mpr (sub_eq_zero.mpr hWP.eq)).le }
   refine ⟨-k, ?_⟩
   rw [mul_neg, trace_neg] at hk
   rw [← norm_neg]

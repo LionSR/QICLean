@@ -9,7 +9,7 @@ public import QICLean.ManyBody.ChargeTransport.Torus
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
-import QICLean.Analysis.Exponential.ApproximateEigenvector
+import QICLean.Analysis.Exponential.AlmostInvariantProjection
 import QICLean.Analysis.Exponential.ProjectionCompression
 import QICLean.ManyBody.ChargeTransport.PatchIndex
 import QICLean.ManyBody.Dynamics.RapidDecay
@@ -24,6 +24,11 @@ half width `2 R` around its boundaries. For a low-energy patch `P` of a charge-c
 Hamiltonian of this kind, an almost local unitary operator that almost commutes with `P` moves a
 charge `T₋` through a boundary for which `tr(P T₋)` is close to an integer. A unique gapped ground
 state is the case of rank one.
+
+## Main definitions
+
+* `ManyBody.IsTorusTransport` — the assumptions on the unitary operator and on the transported
+  charges.
 
 ## Main results
 
@@ -173,16 +178,57 @@ private theorem HasRapidDecay.div_sixteen {f : ℕ → ℝ} (hf : HasRapidDecay 
   have h := hf.half.half.half.half
   simpa only [Nat.div_div_eq_div_mul] using h
 
+/-- **Charge transport on the torus.** The unitary operator `U` moves charge through the two
+boundaries of the half torus `{0 ≤ x_j < L / 2}` by `T₋` and `T₊`, with errors measured by the
+function `f` and almost preserving the range of the projection `P`:
+
+* `U` is almost local: an observable on `S` is mapped to one within distance `n` of `S`, up to
+  `f(n)`;
+* the transported charge `Uᴴ Q U - Q` is, up to `f(L)`, the sum of `T₋` and `T₊`, supported in the
+  strips of half width `r` around the two boundaries;
+* `T₋` is normalized by `e^{2πi(Q + T₋)} = 1` up to `f(L)`, and `‖T₋‖ ≤ C L^d`;
+* `U` commutes with `P` up to `f(L)`.
+
+Bachmann, Bols, De Roeck and Fraas, arXiv:2001.06458, Assumption `ass: unitary` with eqs.
+`eq: splitting` and `choice of T-`. -/
+structure IsTorusTransport [NeZero L] {X : (Fin d → ZMod L) → Type*} [∀ v, Fintype (X v)]
+    [∀ v, DecidableEq (X v)] (q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ) (j : Fin d)
+    (r : ℕ) (f : ℕ → ℝ) (C : ℝ) (P U Tm Tp : Matrix (Config X) (Config X) ℂ) : Prop where
+  /-- The operator `U` is unitary. -/
+  mem_unitaryGroup : U ∈ unitaryGroup (Config X) ℂ
+  /-- The operator `U` is almost local. -/
+  exists_norm_conj_sub_le : ∀ S, ∀ A ∈ supportedOperators X S, ∀ n : ℕ,
+    ∃ A' ∈ supportedOperators X (graphNeighborhood (torusGraph d L) S n),
+      ‖Uᴴ * A * U - A'‖ ≤ f n * ‖A‖ * S.card
+  /-- The charge transported through the first boundary is Hermitian. -/
+  isHermitian_minus : Tm.IsHermitian
+  /-- The charge transported through the second boundary is Hermitian. -/
+  isHermitian_plus : Tp.IsHermitian
+  /-- The operator `T₋` is supported near the first boundary. -/
+  minus_mem : Tm ∈ supportedOperators X (torusStrip j 0 r)
+  /-- The operator `T₊` is supported near the second boundary. -/
+  plus_mem : Tp ∈ supportedOperators X (torusStrip j ((L / 2 : ℕ) : ZMod L) r)
+  /-- The transported charge splits into the contributions of the two boundaries. -/
+  norm_conj_sub_le :
+    ‖Uᴴ * regionCharge q (halfTorus j) * U - regionCharge q (halfTorus j) - Tm - Tp‖ ≤ f L
+  /-- The additive constant in `T₋` is fixed by the integrality of the spectrum of `Q + T₋`. -/
+  norm_exp_sub_one_le :
+    ‖hermitianUnitaryPath (regionCharge q (halfTorus j) + Tm) (2 * Real.pi) - 1‖ ≤ f L
+  /-- The transported charge is at most proportional to the volume. -/
+  norm_minus_le : ‖Tm‖ ≤ C * Fintype.card (Fin d → ZMod L)
+  /-- The operator `U` almost preserves the range of `P`. -/
+  norm_commutator_le : ‖U * P - P * U‖ ≤ f L
+
 /-- **The rational index on the torus.** Fix the dimension of the torus, a gap `γ`, a width `w` with
 `γ > 2 w`, a rank `p ≥ 1`, the constants of a uniformly local interaction, a bound `m` on the
 on-site charges, a function `f` of rapid decay and a constant `C`. There is a function `g` of rapid
 decay such that the following holds for every side length `L`, every direction `j` and every spin
 system on the torus `ℤ_L^d`. Let `P` be a low-energy patch of rank `p` and width `w` below the gap
 `γ` of the Hamiltonian of such an interaction with Hermitian terms, each conserving the total
-charge. Let `Q` be the charge of the half torus, and let `U` be a unitary operator that is almost
-local, almost commutes with `P`, and transports charge through the two boundaries of the half torus
-by `T₋` and `T₊`. Then `tr(P T₋)` is within `g(L)` of an integer. Bachmann, Bols, De Roeck and
-Fraas, arXiv:2001.06458, Theorem `thm:Index`, for the torus.
+charge. Let `U` be a unitary operator that is almost local, almost commutes with `P`, and transports
+charge through the two boundaries of the half torus by `T₋` and `T₊`, see `IsTorusTransport`. Then
+`tr(P T₋)` is within `g(L)` of an integer. Bachmann, Bols, De Roeck and Fraas, arXiv:2001.06458,
+Theorem `thm:Index`, for the torus.
 
 The constants `2^d` and `d` in the uniform locality are those of the growth of the torus, see
 `card_edist_eq_torusGraph_le`.
@@ -201,17 +247,8 @@ theorem exists_hasRapidDecay_trace_transportedCharge_torus (d : ℕ) {w γ : ℝ
       IsUniformlyLocal (torusGraph d L) Φ R vR b₀ (2 ^ d) d → (∀ i, (Φ.term i).IsHermitian) →
       IsOnSiteCharge q → (∀ v, ‖q v‖ ≤ m) →
       (∀ i, Commute (Φ.term i) (regionCharge q Finset.univ)) →
-      IsLowEnergyPatch Φ.hamiltonian P w γ → P.trace = p → U ∈ unitaryGroup (Config X) ℂ →
-      (∀ S, ∀ A ∈ supportedOperators X S, ∀ n : ℕ,
-        ∃ A' ∈ supportedOperators X (graphNeighborhood (torusGraph d L) S n),
-          ‖Uᴴ * A * U - A'‖ ≤ f n * ‖A‖ * S.card) →
-      Tm.IsHermitian → Tp.IsHermitian →
-      Tm ∈ supportedOperators X (torusStrip j 0 (L / 8)) →
-      Tp ∈ supportedOperators X (torusStrip j ((L / 2 : ℕ) : ZMod L) (L / 8)) →
-      ‖Uᴴ * regionCharge q (halfTorus j) * U - regionCharge q (halfTorus j) - Tm - Tp‖ ≤ f L →
-      ‖hermitianUnitaryPath (regionCharge q (halfTorus j) + Tm) (2 * Real.pi) - 1‖ ≤ f L →
-      ‖Tm‖ ≤ C * Fintype.card (Fin d → ZMod L) →
-      ‖U * P - P * U‖ ≤ f L →
+      IsLowEnergyPatch Φ.hamiltonian P w γ → P.trace = p →
+      IsTorusTransport q j (L / 8) f C P U Tm Tp →
       ∃ k : ℤ, ‖(P * Tm).trace - k‖ ≤ g L := by
   obtain ⟨C₀, c, hC₀, hc, hidx⟩ :=
     exists_int_norm_trace_transportedCharge_sub_le_of_isLowEnergyPatch hγ0 hγ R vR b₀ (2 ^ d)
@@ -231,8 +268,8 @@ theorem exists_hasRapidDecay_trace_transportedCharge_torus (d : ℕ) {w γ : ℝ
   refine ⟨fun L ↦ (if L < 128 * (R + 1) then 1 else 0) + C₀ * (p ! * p ^ 2) * (1 + |C|) * 4 *
     (P L * (P L * (P L * F L))), (hasRapidDecay_ite _).add
       ((((hFrapid.pow_mul d).pow_mul d).pow_mul d).const_mul _), ?_⟩
-  intro L _ j X _ _ ι _ T Φ q Pr U Tm Tp hΦ hHerm hq hm hcons hPr hp hU hloc hTm hTp hTmS hTpS hT
-    hexp hTmn hvar
+  intro L _ j X _ _ ι _ T Φ q Pr U Tm Tp hΦ hHerm hq hm hcons hPr hp
+    ⟨hU, hloc, hTm, hTp, hTmS, hTpS, hT, hexp, hTmn, hvar⟩
   have hF0 : 0 ≤ F L := by
     have := hP1 L
     positivity
@@ -343,13 +380,20 @@ theorem exists_hasRapidDecay_transportedCharge_of_isGapped (d : ℕ) {δ : ℝ} 
     hTpS hT hexp hTmn hvar
   obtain ⟨k, hk⟩ := h L j hΦ hHerm hq hm hcons
     (hgap.isLowEnergyPatch_vecMulVec (Φ.isHermitian_hamiltonian hHerm) hΩ hline)
-    ((trace_vecMulVec_star_self hΩ).trans Nat.cast_one.symm) hU
-    (fun S A hA n ↦ by
-      obtain ⟨A', hA', h'⟩ := hloc S A hA n
-      exact ⟨A', hA', h'.trans (by gcongr; exact hle n)⟩)
-    hTm hTp hTmS hTpS (hT.trans (hle L)) (hexp.trans (hle L)) hTmn
-    ((norm_commutator_vecMulVec_le hΩ hU (hvar.trans (le_abs_self _))).trans
-      (le_add_of_nonneg_left (abs_nonneg _)))
+    ((trace_vecMulVec_star_self hΩ).trans Nat.cast_one.symm)
+    { mem_unitaryGroup := hU
+      exists_norm_conj_sub_le := fun S A hA n ↦ by
+        obtain ⟨A', hA', h'⟩ := hloc S A hA n
+        exact ⟨A', hA', h'.trans (by gcongr; exact hle n)⟩
+      isHermitian_minus := hTm
+      isHermitian_plus := hTp
+      minus_mem := hTmS
+      plus_mem := hTpS
+      norm_conj_sub_le := hT.trans (hle L)
+      norm_exp_sub_one_le := hexp.trans (hle L)
+      norm_minus_le := hTmn
+      norm_commutator_le := (norm_commutator_vecMulVec_le hΩ hU
+        (hvar.trans (le_abs_self _))).trans (le_add_of_nonneg_left (abs_nonneg _)) }
   exact ⟨k, by rwa [trace_vecMulVec_star_mul] at hk⟩
 
 end ManyBody

@@ -260,7 +260,7 @@ public import QICLean.Analysis.CyclicInequality.Recursion
 public import QICLean.Analysis.CyclicInequality.SingularBoundary
 public import QICLean.Analysis.CyclicInequality.TwoMaxima
 public import QICLean.Analysis.CyclicInequality.Yamagami
-public import QICLean.Analysis.Exponential.ApproximateEigenvector
+public import QICLean.Analysis.Exponential.AlmostInvariantProjection
 public import QICLean.Analysis.Exponential.CommutingTransport
 public import QICLean.Analysis.Exponential.CommutingTransportTrace
 public import QICLean.Analysis.Exponential.ContinuousSemigroup
@@ -285,6 +285,7 @@ public import QICLean.Analysis.Exponential.ReflectionPositiveTrace
 public import QICLean.Analysis.Exponential.RelativeExponential
 public import QICLean.Analysis.Exponential.TraceExpAlternatingSum
 public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+public import QICLean.Analysis.Exponential.TransportComposition
 public import QICLean.Analysis.Exponential.UnitaryEvolution
 public import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
 public import QICLean.Analysis.Exponential.VectorVariance
@@ -1456,6 +1457,7 @@ public import QICLean.Kraus.Wielandt.ZeroErrorDichotomy
 public import QICLean.Kraus.Word
 public import QICLean.Kraus.WordCompression
 public import QICLean.Kraus.WordSpan
+public import QICLean.ManyBody.ChargeTransport.Additivity
 public import QICLean.ManyBody.ChargeTransport.Bloch
 public import QICLean.ManyBody.ChargeTransport.Charge
 public import QICLean.ManyBody.ChargeTransport.ConnectedTransport

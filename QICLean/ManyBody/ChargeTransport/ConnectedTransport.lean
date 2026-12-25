@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.ChargeTransport.Fluctuations
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 public import QICLean.ManyBody.Dynamics.InteractionOperations
+import QICLean.Analysis.Exponential.AlmostInvariantProjection
 import QICLean.Analysis.Exponential.CommutingTransport
 import QICLean.ManyBody.Dynamics.TruncatedEvolution
 import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
@@ -32,8 +33,8 @@ is that of `Q`, so that the choice of `T_j` is the natural one in the index theo
   interaction and of its restriction.
 * `ManyBody.norm_heisenbergEvolution_regionCharge_sub_le` — the transported charge splits into the
   contributions of the two boundaries.
-* `ManyBody.norm_inner_regionTransport_add_le` — the expectation of the transported charge in a
-  stationary state is time multiplied by current.
+* `ManyBody.norm_trace_regionTransport_add_le` — the average transported charge in a stationary
+  state is time multiplied by current.
 
 ## References
 
@@ -44,7 +45,7 @@ is that of `Q`, so that the choice of `T_j` is the natural one in the index theo
 @[expose] public section
 
 open Matrix
-open scoped Matrix.Norms.L2Operator InnerProductSpace
+open scoped Matrix.Norms.L2Operator
 
 namespace ManyBody
 
@@ -276,36 +277,30 @@ theorem norm_heisenbergEvolution_sum_chargeCurrent_sub_le (hΨ : ∀ k, (Ψ.term
     _ ≤ 2 * (h * θ + η) * (2 * M * h) * τ + 2 * (2 * M * η) := by gcongr
     _ = _ := by ring
 
-/-- **Transported charge and current.** If the expectation of the evolved current through the
-boundary inside `W` is close to a constant `a` at all times up to `τ`, then the expectation of the
-charge transported by the terms inside `W` in time `t` is close to `-t a`. Bachmann, Bols, De Roeck
-and Fraas, arXiv:1810.07351, the display after eq. `BlochBeginning`. -/
-theorem norm_inner_regionTransport_add_le {e ε : ℝ} {Ω : EuclideanSpace ℂ (Config X)}
-    (hΩ : ‖Ω‖ = 1) {a : ℂ}
+/-- **Transported charge and current.** Let `P` be a projection of trace `p`. If the trace against
+`P` of the evolved current through the boundary inside `W` is close to a constant `a` at all times
+up to `τ`, then the trace against `P` of the charge transported by the terms inside `W` in time `t`
+is close to `-t a`. Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, the display after eq.
+`BlochBeginning`, where `P` is the projection onto the ground state. -/
+theorem norm_trace_regionTransport_add_le {e ε : ℝ} {P : Matrix (Config X) (Config X) ℂ} {p : ℕ}
+    (hP : IsStarProjection P) (hp : P.trace = p) {a : ℂ}
     (he : ∀ s : ℝ, |s| ≤ τ → ‖heisenbergEvolution (Ψ.restrict fun k ↦ T k ⊆ W).hamiltonian s
         (∑ k with T k ⊆ W, chargeCurrent Ψ q Γ k) -
       heisenbergEvolution Ψ.hamiltonian s (∑ k with T k ⊆ W, chargeCurrent Ψ q Γ k)‖ ≤ e)
-    (ha : ∀ s : ℝ, |s| ≤ τ → ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ) (heisenbergEvolution Ψ.hamiltonian s
-      (∑ k with T k ⊆ W, chargeCurrent Ψ q Γ k)) Ω⟫_ℂ - a‖ ≤ ε) {t : ℝ} (ht : |t| ≤ τ) :
-    ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ) (regionTransport Ψ q Γ W t) Ω⟫_ℂ + t * a‖ ≤ (e + ε) * |t| := by
+    (ha : ∀ s : ℝ, |s| ≤ τ → ‖(P * heisenbergEvolution Ψ.hamiltonian s
+      (∑ k with T k ⊆ W, chargeCurrent Ψ q Γ k)).trace - a‖ ≤ ε) {t : ℝ} (ht : |t| ≤ τ) :
+    ‖(P * regionTransport Ψ q Γ W t).trace + t * a‖ ≤ (p * e + ε) * |t| := by
   set K := (Ψ.restrict fun k ↦ T k ⊆ W).hamiltonian
   set J := ∑ k with T k ⊆ W, chargeCurrent Ψ q Γ k
   let φ : Matrix (Config X) (Config X) ℂ →ₗ[ℂ] ℂ :=
-    { toFun := fun A ↦ ⟪Ω, toEuclideanCLM (𝕜 := ℂ) A Ω⟫_ℂ
-      map_add' := fun A A' ↦ by rw [map_add, _root_.add_apply, inner_add_right]
-      map_smul' := fun c A ↦ by rw [map_smul, _root_.smul_apply, inner_smul_right]; rfl }
+    traceLinearMap (Config X) ℂ ℂ ∘ₗ LinearMap.mulLeft ℂ P
   have hφ (A : Matrix (Config X) (Config X) ℂ) :
-      LinearMap.toContinuousLinearMap φ A = ⟪Ω, toEuclideanCLM (𝕜 := ℂ) A Ω⟫_ℂ := rfl
-  have hφn (A : Matrix (Config X) (Config X) ℂ) : ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ) A Ω⟫_ℂ‖ ≤ ‖A‖ := by
-    refine (norm_inner_le_norm _ _).trans ?_
-    rw [hΩ, one_mul]
-    exact ((toEuclideanCLM (𝕜 := ℂ) A).le_opNorm Ω).trans_eq (by rw [hΩ, mul_one]; rfl)
+      LinearMap.toContinuousLinearMap φ A = (P * A).trace := rfl
   have hcont : Continuous fun s ↦ -heisenbergEvolution K s J :=
     (continuous_heisenbergEvolution K J).neg
-  have h1 : ⟪Ω, toEuclideanCLM (𝕜 := ℂ) (regionTransport Ψ q Γ W t) Ω⟫_ℂ + t * a =
-      ∫ s in (0 : ℝ)..t, (⟪Ω, toEuclideanCLM (𝕜 := ℂ) (-heisenbergEvolution K s J) Ω⟫_ℂ + a) := by
-    have h2 : IntervalIntegrable
-        (fun s ↦ ⟪Ω, toEuclideanCLM (𝕜 := ℂ) (-heisenbergEvolution K s J) Ω⟫_ℂ)
+  have h1 : (P * regionTransport Ψ q Γ W t).trace + t * a =
+      ∫ s in (0 : ℝ)..t, ((P * -heisenbergEvolution K s J).trace + a) := by
+    have h2 : IntervalIntegrable (fun s ↦ (P * -heisenbergEvolution K s J).trace)
         MeasureTheory.volume 0 t :=
       ((LinearMap.toContinuousLinearMap φ).continuous.comp hcont).intervalIntegrable _ _
     rw [intervalIntegral.integral_add h2 intervalIntegrable_const, intervalIntegral.integral_const,
@@ -314,20 +309,20 @@ theorem norm_inner_regionTransport_add_le {e ε : ℝ} {Ω : EuclideanSpace ℂ 
         (hcont.intervalIntegrable _ _)]
     rfl
   rw [h1]
-  refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := e + ε) fun s hs ↦ ?_).trans_eq
-    (by rw [sub_zero])
+  refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := p * e + ε) fun s hs ↦
+    ?_).trans_eq (by rw [sub_zero])
   have hs' : |s| ≤ τ := by
     have h2 := Set.abs_sub_left_of_mem_uIcc (Set.uIoc_subset_uIcc hs)
     simp only [sub_zero] at h2
     exact h2.trans ht
-  have h2 : ⟪Ω, toEuclideanCLM (𝕜 := ℂ) (-heisenbergEvolution K s J) Ω⟫_ℂ + a =
-      -(⟪Ω, toEuclideanCLM (𝕜 := ℂ) (heisenbergEvolution K s J -
-        heisenbergEvolution Ψ.hamiltonian s J) Ω⟫_ℂ +
-        (⟪Ω, toEuclideanCLM (𝕜 := ℂ) (heisenbergEvolution Ψ.hamiltonian s J) Ω⟫_ℂ - a)) := by
-    rw [map_neg, map_sub, _root_.neg_apply, _root_.sub_apply, inner_neg_right, inner_sub_right]
+  have h2 : (P * -heisenbergEvolution K s J).trace + a =
+      -((P * (heisenbergEvolution K s J - heisenbergEvolution Ψ.hamiltonian s J)).trace +
+        ((P * heisenbergEvolution Ψ.hamiltonian s J).trace - a)) := by
+    rw [mul_neg, trace_neg, mul_sub, trace_sub]
     ring
   rw [h2, norm_neg]
-  exact (norm_add_le _ _).trans (add_le_add ((hφn _).trans (he s hs')) (ha s hs'))
+  exact (norm_add_le _ _).trans (add_le_add ((norm_trace_mul_le hP hp _).trans
+    (mul_le_mul_of_nonneg_left (he s hs') (Nat.cast_nonneg p))) (ha s hs'))
 
 end Boundary
 

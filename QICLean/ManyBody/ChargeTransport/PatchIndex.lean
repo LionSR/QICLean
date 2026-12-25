@@ -142,7 +142,7 @@ end OneSystem
 /-- The part of a Hermitian operator `Q` which is resolved by its commutator with `H` carries all of
 the commutator of `Q` with a spectral patch, so an approximation `K₁ + K₂` of this part does so up
 to an error. Bachmann, Bols, De Roeck and Fraas, arXiv:2001.06458, eq. `QbarP`. -/
-private theorem norm_commutator_sub_le_of_isSpectralPatch {n : Type*} [Fintype n] [DecidableEq n]
+theorem norm_commutator_sub_le_of_isSpectralPatch {n : Type*} [Fintype n] [DecidableEq n]
     {δ : ℝ} (hδ : 0 < δ) {H P Q K₁ K₂ : Matrix n n ℂ} (hH : H.IsHermitian)
     (hP : IsSpectralPatch H P δ) {ε : ℝ}
     (h : ‖spectralFlowGenerator 1 δ H (-Complex.I • (H * Q - Q * H)) - (K₁ + K₂)‖ ≤ ε) :

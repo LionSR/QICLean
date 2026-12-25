@@ -9,24 +9,29 @@ public import QICLean.ManyBody.ChargeTransport.Fluctuations
 public import QICLean.ManyBody.ChargeTransport.Torus
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 public import QICLean.ManyBody.Dynamics.InteractionOperations
-import QICLean.Analysis.Exponential.ApproximateEigenvector
+public import QICLean.ManyBody.Hamiltonian.PatchClustering
+import QICLean.Analysis.Exponential.AlmostInvariantProjection
 import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Analysis.Exponential.ProjectionCompression
 import QICLean.ManyBody.ChargeTransport.FluxGenerator
+import QICLean.ManyBody.ChargeTransport.PatchIndex
 import QICLean.ManyBody.ChargeTransport.TorusConnected
 import QICLean.ManyBody.ChargeTransport.TorusGapped
 import QICLean.ManyBody.Dynamics.RapidDecay
 import QICLean.ManyBody.Hamiltonian.ExponentialClustering
+import QICLean.ManyBody.Hamiltonian.GroundPatch
 
 /-!
 # Quantization of the Hall conductance
 
-Let `Ω` be the unique gapped ground state of a charge-conserving Hamiltonian on the torus `ℤ_L^d`.
-For a direction `j` let `K^{(j)}` be the local fluctuation operator of the charge of the half torus
-`{0 ≤ x_j < L / 2}` at its boundary `{x_j = 0}`. The Hall conductance for the directions `j₁` and
-`j₂` is `κ = i ⟨Ω, [K^{(j₁)}, K^{(j₂)}] Ω⟩`. The unitary operator `e^{-2πi (Q^{(j₂)} - K^{(j₂)})}`,
-with `Q^{(j₂)}` the charge in a strip around the same boundary, threads one unit of flux through
-the torus. It transports the charge `2πκ` in the direction `j₁`, so that `2πκ` is close to an
-integer by the index theorem.
+Let `P` be the projection onto `p` low-energy states below a gap of a charge-conserving Hamiltonian
+on the torus `ℤ_L^d`. For a direction `j` let `K^{(j)}` be the local fluctuation operator of the
+charge of the half torus `{0 ≤ x_j < L / 2}` at its boundary `{x_j = 0}`. The Hall conductance for
+the directions `j₁` and `j₂` is `σ = i tr(P [K^{(j₁)}, K^{(j₂)}]) / p`. The unitary operator
+`e^{-2πi (Q^{(j₂)} - K^{(j₂)})}`, with `Q^{(j₂)}` the charge in a strip around the same boundary,
+threads one unit of flux through the torus. It transports the average charge `2πσ` in the direction
+`j₁`, so that `2πpσ` is close to an integer by the index theorem. For a unique gapped ground state
+`p = 1`.
 
 ## Main definitions
 
@@ -35,7 +40,9 @@ integer by the index theorem.
 
 ## Main results
 
-* `ManyBody.exists_hasRapidDecay_hallConductance` — quantization of the Hall conductance.
+* `ManyBody.exists_hasRapidDecay_mul_hallConductance` — fractional quantization of the Hall
+  conductance in a low-energy patch.
+* `ManyBody.exists_hasRapidDecay_hallConductance` — quantization for a unique gapped ground state.
 
 ## References
 
@@ -117,14 +124,26 @@ noncomputable def torusFluctuation (Φ : Interaction X T)
   localFluctuation (torusGraph d L) Φ q (halfTorus j) δ (L / 16)
     {i | T i ⊆ torusStrip j 0 (2 * R)}
 
-/-- **The Hall conductance** `κ = i ⟨Ω, [K^{(j₁)}, K^{(j₂)}] Ω⟩` for the directions `j₁` and `j₂`.
-Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, eq. `curvature`. -/
+/-- **The Hall conductance** `σ = i ⟨[K^{(j₁)}, K^{(j₂)}]⟩_P` for the directions `j₁` and `j₂`,
+where `⟨A⟩_P = tr(P A) / tr P` is the average expectation in the range of the projection `P`. For
+the projection onto a unit vector `Ω` it is `i ⟨Ω, [K^{(j₁)}, K^{(j₂)}] Ω⟩`, see
+`hallConductance_vecMulVec`. Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, eq. `curvature`.
+-/
 noncomputable def hallConductance (Φ : Interaction X T)
     (q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ) (δ : ℝ) (R : ℕ) (j₁ j₂ : Fin d)
-    (Ω : EuclideanSpace ℂ (Config X)) : ℂ :=
-  Complex.I * ⟪Ω, toEuclideanCLM (𝕜 := ℂ)
-    (torusFluctuation Φ q δ R j₁ * torusFluctuation Φ q δ R j₂ -
-      torusFluctuation Φ q δ R j₂ * torusFluctuation Φ q δ R j₁) Ω⟫_ℂ
+    (P : Matrix (Config X) (Config X) ℂ) : ℂ :=
+  Complex.I * (P * (torusFluctuation Φ q δ R j₁ * torusFluctuation Φ q δ R j₂ -
+    torusFluctuation Φ q δ R j₂ * torusFluctuation Φ q δ R j₁)).trace / P.trace
+
+/-- The Hall conductance in a unit vector. -/
+theorem hallConductance_vecMulVec (Φ : Interaction X T)
+    (q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ) (δ : ℝ) (R : ℕ) (j₁ j₂ : Fin d)
+    {Ω : EuclideanSpace ℂ (Config X)} (hΩ : ‖Ω‖ = 1) :
+    hallConductance Φ q δ R j₁ j₂ (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) =
+      Complex.I * ⟪Ω, toEuclideanCLM (𝕜 := ℂ)
+        (torusFluctuation Φ q δ R j₁ * torusFluctuation Φ q δ R j₂ -
+          torusFluctuation Φ q δ R j₂ * torusFluctuation Φ q δ R j₁) Ω⟫_ℂ := by
+  rw [hallConductance, trace_vecMulVec_star_mul, trace_vecMulVec_star_self hΩ, div_one]
 
 theorem torusFluctuation_mem (Φ : Interaction X T)
     (q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ) (δ : ℝ) (R : ℕ) (j : Fin d) :
@@ -135,20 +154,21 @@ theorem torusFluctuation_mem (Φ : Interaction X T)
 /-- The Hall conductance is a real number. -/
 theorem exists_real_hallConductance {Φ : Interaction X T}
     {q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ} (hΦ : ∀ i, (Φ.term i).IsHermitian)
-    (hq : IsOnSiteCharge q) (δ : ℝ) (R : ℕ) (j₁ j₂ : Fin d) (Ω : EuclideanSpace ℂ (Config X)) :
-    ∃ x : ℝ, hallConductance Φ q δ R j₁ j₂ Ω = x := by
+    (hq : IsOnSiteCharge q) (δ : ℝ) (R : ℕ) (j₁ j₂ : Fin d) {P : Matrix (Config X) (Config X) ℂ}
+    (hP : IsStarProjection P) : ∃ x : ℝ, hallConductance Φ q δ R j₁ j₂ P = x := by
   have h₁ : (torusFluctuation Φ q δ R j₁).IsHermitian := isHermitian_localFluctuation hΦ hq
   have h₂ : (torusFluctuation Φ q δ R j₂).IsHermitian := isHermitian_localFluctuation hΦ hq
+  rw [hallConductance]
   set K₁ := torusFluctuation Φ q δ R j₁
   set K₂ := torusFluctuation Φ q δ R j₂
   have h : (Complex.I • (K₁ * K₂ - K₂ * K₁)).IsHermitian := by
     rw [IsHermitian, conjTranspose_smul, conjTranspose_sub, conjTranspose_mul, conjTranspose_mul,
       h₁.eq, h₂.eq, Complex.star_def, Complex.conj_I, neg_smul, ← smul_neg, neg_sub]
-  refine ⟨_, Eq.symm (Eq.trans
-    ((isSymmetric_toEuclideanLin_iff.mpr h).coe_re_inner_self_apply Ω) ?_)⟩
-  change ⟪Ω, toEuclideanCLM (𝕜 := ℂ) (Complex.I • (K₁ * K₂ - K₂ * K₁)) Ω⟫_ℂ = _
-  rw [map_smul, _root_.smul_apply, inner_smul_right]
-  rfl
+  obtain ⟨x, hx⟩ := exists_real_trace_mul hP h
+  obtain ⟨y, hy⟩ := exists_real_trace_mul hP isHermitian_one
+  rw [mul_one] at hy
+  rw [mul_smul_comm, trace_smul, smul_eq_mul] at hx
+  exact ⟨x / y, by rw [hx, hy, Complex.ofReal_div]⟩
 
 omit [NeZero L] in
 /-- The commutator with a charge does not enlarge the support. -/
@@ -166,35 +186,52 @@ theorem commutator_regionCharge_mem {V : Type*} [Fintype V] [DecidableEq V] {X :
   rw [h1, mul_add, add_mul, h2, add_sub_add_right_eq_sub]
   exact sub_mem (mul_mem hA hQ) (mul_mem hQ hA)
 
-/-- The Hall conductance is real, so `2π κ` is within one of an integer in every system. -/
+/-- The Hall conductance is real, so `2π p σ` is within one of an integer in every system. -/
 private theorem exists_int_norm_hallConductance_sub_le_one {Φ : Interaction X T}
     {q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ} (hΦ : ∀ i, (Φ.term i).IsHermitian)
-    (hq : IsOnSiteCharge q) (δ : ℝ) (R : ℕ) (j₁ j₂ : Fin d) (Ω : EuclideanSpace ℂ (Config X)) :
-    ∃ k : ℤ, ‖2 * Real.pi * hallConductance Φ q δ R j₁ j₂ Ω - k‖ ≤ 1 := by
-  obtain ⟨x, hx⟩ := exists_real_hallConductance hΦ hq δ R j₁ j₂ Ω
-  refine ⟨round (2 * Real.pi * x), ?_⟩
+    (hq : IsOnSiteCharge q) (δ : ℝ) (R : ℕ) (j₁ j₂ : Fin d) {P : Matrix (Config X) (Config X) ℂ}
+    (hP : IsStarProjection P) (p : ℕ) :
+    ∃ k : ℤ, ‖2 * Real.pi * (p * hallConductance Φ q δ R j₁ j₂ P) - k‖ ≤ 1 := by
+  obtain ⟨x, hx⟩ := exists_real_hallConductance hΦ hq δ R j₁ j₂ hP
+  refine ⟨round (2 * Real.pi * (p * x)), ?_⟩
   rw [hx]
-  have h1 : (2 * Real.pi * (x : ℂ) - (round (2 * Real.pi * x) : ℤ) : ℂ) =
-      ((2 * Real.pi * x - (round (2 * Real.pi * x) : ℤ) : ℝ) : ℂ) := by push_cast; ring
+  have h1 : (2 * Real.pi * (p * (x : ℂ)) - (round (2 * Real.pi * (p * x)) : ℤ) : ℂ) =
+      ((2 * Real.pi * (p * x) - (round (2 * Real.pi * (p * x)) : ℤ) : ℝ) : ℂ) := by
+    push_cast; ring
   rw [h1, Complex.norm_real, Real.norm_eq_abs]
-  linarith [abs_sub_round (2 * Real.pi * x)]
+  linarith [abs_sub_round (2 * Real.pi * (p * x))]
 
 /-- The error in the quantization of the Hall conductance decays rapidly. -/
-private theorem hasRapidDecay_hall_error (d : ℕ) {f e₁ e₃ : ℕ → ℝ} (hf : HasRapidDecay f)
+private theorem hasRapidDecay_hall_error (d p : ℕ) {f e₁ e₃ : ℕ → ℝ} (hf : HasRapidDecay f)
     (h₁ : HasRapidDecay e₁) (h₃ : HasRapidDecay e₃) (CK CG m : ℝ) :
     HasRapidDecay fun L ↦
-      2 * Real.pi * (2 * (CK * ((L : ℝ) + 1) ^ d * e₁ L) *
+      2 * Real.pi * (p * (2 * (CK * ((L : ℝ) + 1) ^ d * e₁ L) *
           (((L : ℝ) + 1) ^ d * CG + ((L : ℝ) + 1) ^ d * m) +
-        2 * ((((L : ℝ) + 1) ^ d) ^ 2 * CG * e₃ L) * (CK * ((L : ℝ) + 1) ^ d)) +
-      (f L + 2 * (2 * Real.pi) * (CK * ((L : ℝ) + 1) ^ d * e₁ L) *
+        2 * ((((L : ℝ) + 1) ^ d) ^ 2 * CG * e₃ L) * (CK * ((L : ℝ) + 1) ^ d))) +
+      (p * f L + 2 * p * (2 * Real.pi * (CK * ((L : ℝ) + 1) ^ d * e₁ L)) *
         (2 * (((L : ℝ) + 1) ^ d * CG) * (((L : ℝ) + 1) ^ d * m))) * (2 * Real.pi) := by
   have h1 := (h₁.pow_mul d).pow_mul d
-  refine (((h1.const_mul (2 * Real.pi * (2 * CK * (CG + m)))).add
-    (((h₃.pow_mul d).pow_mul d).pow_mul d |>.const_mul (2 * Real.pi * (2 * CG * CK)))).add
-    ((hf.const_mul (2 * Real.pi)).add ((h1.pow_mul d).const_mul
-      (2 * (2 * Real.pi) * CK * 2 * CG * m * (2 * Real.pi))))).mono fun L ↦ le_of_eq ?_
+  refine (((h1.const_mul (2 * Real.pi * p * (2 * CK * (CG + m)))).add
+    (((h₃.pow_mul d).pow_mul d).pow_mul d |>.const_mul (2 * Real.pi * p * (2 * CG * CK)))).add
+    ((hf.const_mul (2 * Real.pi * p)).add ((h1.pow_mul d).const_mul
+      (2 * p * (2 * Real.pi) * CK * 2 * CG * m * (2 * Real.pi))))).mono fun L ↦ le_of_eq ?_
   congr 1
   ring
+
+/-- The clustering bound for the exponentials of two Hermitian operators. -/
+private theorem correlation_bound_le {n : Type*} [Fintype n] [DecidableEq n] {G G' : Matrix n n ℂ}
+    {p : ℕ} {c e N s t : ℝ} (hc : 0 ≤ c) (he : 0 ≤ e) (hs : s ≤ N) (hN : 1 ≤ N)
+    (hG' : G'.IsHermitian) (hG : G.IsHermitian) :
+    (p : ℝ) ^ 2 * (c * (s + 1) * e * (‖hermitianUnitaryPath G' t‖ * ‖hermitianUnitaryPath G t‖)) ≤
+      2 * p ^ 2 * c * (N * e) := by
+  have hN0 : 0 ≤ N := zero_le_one.trans hN
+  calc _ ≤ (p : ℝ) ^ 2 * (c * (N + N) * e * (1 * 1)) := by
+        gcongr
+        exacts [CStarRing.norm_le_one_of_mem_unitary
+            (SpectralFilter.hermitianUnitaryPath_mem_unitary hG' _),
+          CStarRing.norm_le_one_of_mem_unitary
+            (SpectralFilter.hermitianUnitaryPath_mem_unitary hG _)]
+    _ = _ := by ring
 
 /-- The square of the error in the fluctuations decays rapidly. -/
 private theorem hasRapidDecay_sq_error (d : ℕ) {e : ℕ → ℝ} (h : HasRapidDecay e)
@@ -239,28 +276,28 @@ private theorem disjoint_torusStrip_eighth (hL : 2 ≤ L) (j : Fin d) :
     omega
 
 /-- **The fluctuations on the torus.** The norm of `K^{(j)}`, and a complementary operator `K'` at
-the other boundary such that `Q - K - K'` has small variance in the ground state. -/
-private theorem exists_torusFluctuation_bounds (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ)
+the other boundary such that `Q - K - K'` almost commutes with a low-energy patch. -/
+private theorem exists_torusFluctuation_bounds (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (w : ℝ) (R vR : ℕ)
     (b₀ m : ℝ) :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ {L : ℕ} [NeZero L], 64 * R + 1 ≤ L →
       ∀ {X : (Fin d → ZMod L) → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
       {ι : Type*} [Fintype ι] {T : ι → Finset (Fin d → ZMod L)} {Φ : Interaction X T}
       {q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ}
-      {E : ℝ} {Ω : EuclideanSpace ℂ (Config X)},
+      {P : Matrix (Config X) (Config X) ℂ},
       IsUniformlyLocal (torusGraph d L) Φ R vR b₀ (2 ^ d) d → (∀ i, (Φ.term i).IsHermitian) →
       IsOnSiteCharge q → (∀ v, ‖q v‖ ≤ m) →
       (∀ i, Commute (Φ.term i) (regionCharge q Finset.univ)) →
-      ‖Ω‖ = 1 → IsGapped Φ.hamiltonian E δ →
-      groundSpace Φ.hamiltonian E = Submodule.span ℂ {Ω} → ∀ j : Fin d,
+      IsLowEnergyPatch Φ.hamiltonian P w δ → ∀ j : Fin d,
       ‖torusFluctuation Φ q δ R j‖ ≤ C * ((L : ℝ) + 1) ^ d ∧
       ∃ K' : Matrix (Config X) (Config X) ℂ, K'.IsHermitian ∧
         K' ∈ supportedOperators X (torusStrip j ((L / 2 : ℕ) : ZMod L) (L / 8)) ∧
-        vectorVariance Ω (regionCharge q (halfTorus j) - torusFluctuation Φ q δ R j - K') ≤
-          (C * ((L : ℝ) + 1) ^ d * Real.exp (-(c * √(L / 16 : ℕ)))) ^ 2 := by
+        ‖(regionCharge q (halfTorus j) - torusFluctuation Φ q δ R j - K') * P -
+          P * (regionCharge q (halfTorus j) - torusFluctuation Φ q δ R j - K')‖ ≤
+          C * ((L : ℝ) + 1) ^ d * Real.exp (-(c * √(L / 16 : ℕ))) := by
   obtain ⟨C, c, hC, hc, h⟩ :=
-    exists_vectorVariance_sub_localFluctuation_le hδ R vR b₀ (2 ^ d) m d
-  refine ⟨C, c, hC, hc, ?_⟩
-  intro L _ hL X _ _ ι _ T Φ q E Ω hΦ hHerm hq hm hcons hΩ hgap hline j
+    exists_norm_spectralFlowGenerator_sub_localFluctuation_le hδ R vR b₀ (2 ^ d) m d
+  refine ⟨2 * C, c, by positivity, hc, ?_⟩
+  intro L _ hL X _ _ ι _ T Φ q P hΦ hHerm hq hm hcons hP j
   classical
   have hV : (Fintype.card (Fin d → ZMod L) : ℝ) ≤ ((L : ℝ) + 1) ^ d :=
     card_finset_torus_le Finset.univ
@@ -271,15 +308,18 @@ private theorem exists_torusFluctuation_bounds (d : ℕ) {δ : ℝ} (hδ : 0 < �
   have hmem (i : ι) : i ∈ I ↔ T i ⊆ torusStrip j 0 (2 * R) := by simp [hI]
   have hmem' (i : ι) : i ∈ I' ↔ ¬ T i ⊆ torusStrip j 0 (2 * R) ∧
       T i ⊆ torusStrip j ((L / 2 : ℕ) : ZMod L) (2 * R) := by simp [hI']
-  refine ⟨(hn I).trans (by gcongr),
+  refine ⟨(hn I).trans (by gcongr; linarith),
     localFluctuation (torusGraph d L) Φ q (halfTorus j) δ (L / 16) I',
     isHermitian_localFluctuation hHerm hq, ?_, ?_⟩
   · refine supportedOperators_mono ((graphNeighborhood_torusStrip_subset j _ (2 * R) _).trans
       (torusStrip_subset ?_)) (localFluctuation_mem fun i hi ↦ ((hmem' i).mp hi).2)
     simp only [sub_self, ZMod.valMinAbs_zero, Int.natAbs_zero]
     omega
-  · refine (hv hΩ hgap hline (I₁ := I) (I₂ := I') (Finset.disjoint_left.mpr fun i hi hi' ↦
-      ((hmem' i).mp hi').1 ((hmem i).mp hi)) fun i hi hi' ↦ ?_).trans (by gcongr)
+  · refine (norm_commutator_sub_le_of_isSpectralPatch hδ (Φ.isHermitian_hamiltonian hHerm)
+      hP.isSpectralPatch (hv (I₁ := I) (I₂ := I') (Finset.disjoint_left.mpr fun i hi hi' ↦
+        ((hmem' i).mp hi').1 ((hmem i).mp hi)) fun i hi hi' ↦ ?_)).trans (by
+      rw [← mul_assoc, ← mul_assoc]
+      gcongr)
     rcases subset_halfTorus_or_subset_torusStrip j (hΦ.edist_le i) with h | h | h | h
     · exact .inl h
     · exact .inr h
@@ -287,9 +327,9 @@ private theorem exists_torusFluctuation_bounds (d : ℕ) {δ : ℝ} (hδ : 0 < �
     · exact absurd ((hmem' i).mpr ⟨fun h' ↦ hi ((hmem i).mpr h'), h⟩) hi'
 
 /-- **The generator of flux threading.** Let `G = Q₋ - K` be the part at the first boundary of
-`Q - K - K'`. The remaining part commutes with all operators at the first boundary, and the variance
-of `e^{-2πi G}` is small as soon as its expectation factorizes from that of `e^{-2πi G'}`, where
-`G'` is the part at the other boundary. -/
+`Q - K - K'`. The remaining part commutes with all operators at the first boundary, and
+`e^{-2πi G}` almost commutes with `P` as soon as its correlations through the complement of `P` with
+the exponentials of `G'` are small, where `G'` is the part at the other boundary. -/
 private theorem exists_flux_decomposition (hL : 2 ≤ L) {X : (Fin d → ZMod L) → Type*}
     [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
     {q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ} (hq : IsOnSiteCharge q) (j : Fin d)
@@ -297,17 +337,16 @@ private theorem exists_flux_decomposition (hL : 2 ≤ L) {X : (Fin d → ZMod L)
     (hK'mem : K' ∈ supportedOperators X (torusStrip j ((L / 2 : ℕ) : ZMod L) (L / 8)))
     (hGh : G.IsHermitian) (hGmem : G ∈ supportedOperators X (torusStrip j 0 (L / 8)))
     (hG : G = regionCharge q (halfTorus j ∩ torusStrip j 0 (L / 8)) - K)
-    {Ω : EuclideanSpace ℂ (Config X)} (hΩ : ‖Ω‖ = 1) {ε : ℝ} (hε : 0 ≤ ε)
-    (hvar : vectorVariance Ω (regionCharge q (halfTorus j) - K - K') ≤ ε ^ 2) :
+    {P : Matrix (Config X) (Config X) ℂ} (hP : IsStarProjection P) {ε : ℝ}
+    (hvar : ‖(regionCharge q (halfTorus j) - K - K') * P -
+      P * (regionCharge q (halfTorus j) - K - K')‖ ≤ ε) :
     ∃ M G' : Matrix (Config X) (Config X) ℂ, regionCharge q (halfTorus j) - K - K' = G + M ∧
       (∀ A ∈ supportedOperators X (torusStrip j 0 (L / 8)), Commute A M) ∧ G'.IsHermitian ∧
       G' ∈ supportedOperators X (torusStrip j ((L / 2 : ℕ) : ZMod L) (L / 8)) ∧
-      ∀ ζ : ℝ, ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ) (hermitianUnitaryPath G (-(2 * Real.pi)) *
-          hermitianUnitaryPath G' (-(2 * Real.pi))) Ω⟫_ℂ -
-        ⟪Ω, toEuclideanCLM (𝕜 := ℂ) (hermitianUnitaryPath G (-(2 * Real.pi))) Ω⟫_ℂ *
-          ⟪Ω, toEuclideanCLM (𝕜 := ℂ) (hermitianUnitaryPath G' (-(2 * Real.pi))) Ω⟫_ℂ‖ ≤ ζ →
-        vectorVariance Ω (hermitianUnitaryPath G (-(2 * Real.pi))) ≤
-          (2 * Real.pi * ε) ^ 2 + 2 * ζ := by
+      ∀ ζ : ℝ, (∀ t : ℝ, ‖P * hermitianUnitaryPath G' t * (1 - P) * hermitianUnitaryPath G t * P‖ ≤
+          ζ) →
+        ‖hermitianUnitaryPath G (-(2 * Real.pi)) * P -
+          P * hermitianUnitaryPath G (-(2 * Real.pi))‖ ≤ 2 * √((2 * Real.pi * ε) ^ 2 + 2 * ζ) := by
   have hdisj := disjoint_torusStrip_eighth hL j
   set Qm := regionCharge q (halfTorus j \ (torusStrip j 0 (L / 8) ∪
     torusStrip j ((L / 2 : ℕ) : ZMod L) (L / 8))) with hQm
@@ -333,16 +372,17 @@ private theorem exists_flux_decomposition (hL : 2 ≤ L) {X : (Fin d → ZMod L)
     (commute_of_mem_supportedOperators_of_disjoint hA (hq.regionCharge_mem _) hdQm).add_right
       (commute_of_mem_supportedOperators_of_disjoint hA hG'mem hdisj)
   exact ⟨Qm + G', G', hA₂, fun A hA ↦ hcomm hA, hG'h, hG'mem, fun ζ hζ ↦
-    vectorVariance_hermitianUnitaryPath_two_pi_le hΩ hGh (hq.isHermitian_regionCharge _) hG'h
+    norm_commutator_hermitianUnitaryPath_two_pi_le hP hGh (hq.isHermitian_regionCharge _) hG'h
       (commute_of_mem_supportedOperators_of_disjoint hGmem (hq.regionCharge_mem _) hdQm)
       (commute_of_mem_supportedOperators_of_disjoint hGmem hG'mem hdisj)
       (commute_of_mem_supportedOperators_of_disjoint (hq.regionCharge_mem _) hG'mem hdQm')
-      (hq.hermitianUnitaryPath_two_pi _) hε (hA₂ ▸ hvar) hζ⟩
+      (hq.hermitianUnitaryPath_two_pi _) (hA₂ ▸ hvar) hζ⟩
 
 /-- **The current and the Hall conductance.** Let `Ψ` be an interaction whose Hamiltonian generates
-the threading of flux in the direction `j₂`. The expectation of its charge current through a
-boundary in the direction `j₁` is close to `-κ`: only the corner of the two boundaries contributes.
-Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, the proof of Theorem `thm: hall`. -/
+the threading of flux in the direction `j₂`. The trace against `P` of its charge current through a
+boundary in the direction `j₁` is close to `-p σ`: only the corner of the two boundaries
+contributes. Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, the proof of Theorem `thm: hall`.
+-/
 private theorem norm_hallConductance_add_current_le (hL : 128 * (R + 1) ≤ L)
     {X : (Fin d → ZMod L) → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
     {ι κ : Type*} [Fintype ι] [Fintype κ] {T : ι → Finset (Fin d → ZMod L)}
@@ -350,19 +390,19 @@ private theorem norm_hallConductance_add_current_le (hL : 128 * (R + 1) ≤ L)
     {q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ} (hq : IsOnSiteCharge q) {δ : ℝ}
     {j₁ j₂ : Fin d} {K' : Matrix (Config X) (Config X) ℂ}
     (hK'mem : K' ∈ supportedOperators X (torusStrip j₁ ((L / 2 : ℕ) : ZMod L) (L / 8)))
-    (hAh : (regionCharge q (halfTorus j₁) - torusFluctuation Φ q δ R j₁ - K').IsHermitian)
-    {Ω : EuclideanSpace ℂ (Config X)} (hΩ : ‖Ω‖ = 1) {ε η : ℝ} (hε : 0 ≤ ε)
-    (hvar : vectorVariance Ω (regionCharge q (halfTorus j₁) - torusFluctuation Φ q δ R j₁ - K') ≤
-      ε ^ 2)
+    {P : Matrix (Config X) (Config X) ℂ} (hP : IsStarProjection P) {p : ℕ} (hp : P.trace = p)
+    (hp1 : 1 ≤ p) {ε η : ℝ}
+    (hvar : ‖(regionCharge q (halfTorus j₁) - torusFluctuation Φ q δ R j₁ - K') * P -
+      P * (regionCharge q (halfTorus j₁) - torusFluctuation Φ q δ R j₁ - K')‖ ≤ ε)
     (hΨham : Ψ.hamiltonian = regionCharge q (halfTorus j₂ ∩ torusStrip j₂ 0 (L / 8)) -
       torusFluctuation Φ q δ R j₂) {N : Finset κ}
     (hNmem : ∀ k ∉ N, ∀ x ∈ S k, ∀ y ∈ S k, (torusGraph d L).edist x y ≤ (L / 64 : ℕ))
     (hN : ∑ k ∈ N, ‖Ψ.term k‖ ≤ η) :
-    ‖hallConductance Φ q δ R j₁ j₂ Ω + ⟪Ω, toEuclideanCLM (𝕜 := ℂ)
-        (∑ k with S k ⊆ torusStrip j₁ 0 (L / 8), chargeCurrent Ψ q (halfTorus j₁) k) Ω⟫_ℂ‖ ≤
-      2 * ε * (‖(Ψ.restrict fun k ↦ S k ⊆ torusStrip j₁ 0 (L / 8)).hamiltonian‖ +
+    ‖p * hallConductance Φ q δ R j₁ j₂ P +
+        (P * ∑ k with S k ⊆ torusStrip j₁ 0 (L / 8), chargeCurrent Ψ q (halfTorus j₁) k).trace‖ ≤
+      p * (2 * ε * (‖(Ψ.restrict fun k ↦ S k ⊆ torusStrip j₁ 0 (L / 8)).hamiltonian‖ +
         ‖regionCharge q (halfTorus j₂ ∩ torusStrip j₂ 0 (L / 8) ∩ torusStrip j₁ 0 (L / 8))‖) +
-        2 * η * ‖torusFluctuation Φ q δ R j₁‖ := by
+        2 * η * ‖torusFluctuation Φ q δ R j₁‖) := by
   have hsub (j : Fin d) (a : ZMod L) (w w' : ℕ) (hw : w ≤ w') :
       torusStrip j a w ⊆ torusStrip j a w' := torusStrip_subset (by simpa using hw)
   have hdisj := disjoint_torusStrip_eighth (by omega : 2 ≤ L) j₁
@@ -382,12 +422,12 @@ private theorem norm_hallConductance_add_current_le (hL : 128 * (R + 1) ≤ L)
         refine graphNeighborhood_torusStrip_subset j₁ 0 _ _
           (mem_graphNeighborhood.mpr ⟨x, hxD, hNmem k hk x hx y hy⟩))
     hKmem
-  have hcorner := norm_inner_commutator_sub_commutator_le hΩ
+  have hcorner := norm_trace_commutator_sub_commutator_le hP hp
     (K₂ := torusFluctuation Φ q δ R j₂) (G₁ := GW)
     (G₂ := Ψ.hamiltonian - GW)
     (Q₂ := regionCharge q (halfTorus j₂ ∩ torusStrip j₂ 0 (L / 8) ∩ torusStrip j₁ 0 (L / 8)))
     (Q₂' := regionCharge q ((halfTorus j₂ ∩ torusStrip j₂ 0 (L / 8)) \ torusStrip j₁ 0 (L / 8)))
-    hAh hε hvar
+    hvar
     (by
       rw [add_sub_cancel, hΨham, ← regionCharge_union _ (Finset.disjoint_sdiff_inter _ _).symm,
         Finset.union_comm, Finset.sdiff_union_inter])
@@ -398,46 +438,49 @@ private theorem norm_hallConductance_add_current_le (hL : 128 * (R + 1) ≤ L)
     (commute_of_mem_supportedOperators_of_disjoint (hq.regionCharge_mem _) (supportedOperators_mono
         (hsub _ _ _ _ (by omega)) hKmem)
       Finset.sdiff_disjoint) hζ
-  have h1 : hallConductance Φ q δ R j₁ j₂ Ω + ⟪Ω, toEuclideanCLM (𝕜 := ℂ) J Ω⟫_ℂ =
-      -Complex.I * (⟪Ω, toEuclideanCLM (𝕜 := ℂ) (GW * regionCharge q (halfTorus j₁) -
-        regionCharge q (halfTorus j₁) * GW) Ω⟫_ℂ -
-        ⟪Ω, toEuclideanCLM (𝕜 := ℂ) (torusFluctuation Φ q δ R j₁ * torusFluctuation Φ q δ R j₂ -
-          torusFluctuation Φ q δ R j₂ * torusFluctuation Φ q δ R j₁) Ω⟫_ℂ) := by
-    rw [hJeq, map_smul, _root_.smul_apply, inner_smul_right, hallConductance]
+  have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast (show p ≠ 0 by omega)
+  have h1 : p * hallConductance Φ q δ R j₁ j₂ P + (P * J).trace =
+      -Complex.I * ((P * (GW * regionCharge q (halfTorus j₁) -
+        regionCharge q (halfTorus j₁) * GW)).trace -
+        (P * (torusFluctuation Φ q δ R j₁ * torusFluctuation Φ q δ R j₂ -
+          torusFluctuation Φ q δ R j₂ * torusFluctuation Φ q δ R j₁)).trace) := by
+    rw [hJeq, mul_smul_comm, trace_smul, smul_eq_mul, hallConductance, hp, mul_div_cancel₀ _ hp0]
     ring
   rw [h1, norm_mul, norm_neg, Complex.norm_I, one_mul]
   exact hcorner
 
-/-- **Quantization of the Hall conductance.** Fix the dimension of the torus, a gap `δ`, the
-constants of a uniformly local interaction and a bound `m` on the on-site charges. There is a
-function `g` of rapid decay such that the following holds for every side length `L`, all directions
-`j₁` and `j₂` and every spin system on the torus `ℤ_L^d`. Let `Ω` be the unique ground state, with a
-gap at least `δ`, of the Hamiltonian of such an interaction with Hermitian terms, each conserving
-the total charge. Then `2π κ` is within `g(L)` of an integer, where `κ` is the Hall conductance for
-the directions `j₁` and `j₂`. Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351, Theorem
-`thm: hall`: the integrality of `2π κ`, there for `d = 2`, `j₁ = 1` and `j₂ = 2`. -/
-theorem exists_hasRapidDecay_hallConductance (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ)
-    (b₀ m : ℝ) :
+/-- **Fractional quantization of the Hall conductance.** Fix the dimension of the torus, a gap `δ`,
+a width `w` with `δ > 2 w`, a rank `p ≥ 1`, the constants of a uniformly local interaction and a
+bound `m` on the on-site charges. There is a function `g` of rapid decay such that the following
+holds for every side length `L`, all directions `j₁` and `j₂` and every spin system on the torus
+`ℤ_L^d`. Let `P` be a low-energy patch of rank `p` and width `w` below the gap `δ` of the
+Hamiltonian of such an interaction with Hermitian terms, each conserving the total charge. Then `2π
+p σ` is within `g(L)` of an integer, where `σ` is the average Hall conductance in the range of `P`
+for the directions `j₁` and `j₂`. This is the rational index of Bachmann, Bols, De Roeck and Fraas,
+arXiv:2001.06458, Theorem `thm:Index`, for the unitary operator that threads one quantum of flux
+through the torus; see Section `sec: flux threading` there, and arXiv:1810.07351, Theorem `thm:
+hall`, for `p = 1`. -/
+theorem exists_hasRapidDecay_mul_hallConductance (d : ℕ) {w δ : ℝ} (hδ : 0 < δ) (hw : 2 * w < δ)
+    {p : ℕ} (hp1 : 1 ≤ p) (R vR : ℕ) (b₀ m : ℝ) :
     ∃ g : ℕ → ℝ, HasRapidDecay g ∧ ∀ (L : ℕ) [NeZero L] (j₁ j₂ : Fin d)
       {X : (Fin d → ZMod L) → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
       {ι : Type*} [Fintype ι] {T : ι → Finset (Fin d → ZMod L)} {Φ : Interaction X T}
       {q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ}
-      {E : ℝ} {Ω : EuclideanSpace ℂ (Config X)},
+      {P : Matrix (Config X) (Config X) ℂ},
       IsUniformlyLocal (torusGraph d L) Φ R vR b₀ (2 ^ d) d → (∀ i, (Φ.term i).IsHermitian) →
       IsOnSiteCharge q → (∀ v, ‖q v‖ ≤ m) →
       (∀ i, Commute (Φ.term i) (regionCharge q Finset.univ)) →
-      ‖Ω‖ = 1 → IsGapped Φ.hamiltonian E δ →
-      groundSpace Φ.hamiltonian E = Submodule.span ℂ {Ω} →
-      ∃ k : ℤ, ‖2 * Real.pi * hallConductance Φ q δ R j₁ j₂ Ω - k‖ ≤ g L := by
+      IsLowEnergyPatch Φ.hamiltonian P w δ → P.trace = p →
+      ∃ k : ℤ, ‖2 * Real.pi * (p * hallConductance Φ q δ R j₁ j₂ P) - k‖ ≤ g L := by
   obtain ⟨CK, cK, hCK, hcK, hfl⟩ :=
-    exists_torusFluctuation_bounds d hδ R vR b₀ m
+    exists_torusFluctuation_bounds d hδ w R vR b₀ m
   obtain ⟨CG, cG, hCG, hcG, hgen⟩ :=
     exists_interaction_regionCharge_sub_localFluctuation hδ R vR b₀ (2 ^ d) m d
   obtain ⟨f, hf, hf0, hconn⟩ := exists_hasRapidDecay_regionTransport d hcG
     (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num) CG m (2 * Real.pi)
-  obtain ⟨Cc, cc, hCc, hcc, hcl⟩ := exists_norm_ground_correlation_le hδ R vR b₀
-  set P : ℕ → ℝ := fun L ↦ ((L : ℝ) + 1) ^ d with hP
-  have hP1 (L : ℕ) : 1 ≤ P L := one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) L])
+  obtain ⟨Cc, cc, hCc, hcc, hcl⟩ := exists_norm_patch_correlation_le hw R vR b₀
+  set N : ℕ → ℝ := fun L ↦ ((L : ℝ) + 1) ^ d with hN
+  have hN1 (L : ℕ) : 1 ≤ N L := one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) L])
   -- the three small quantities
   set e₁ : ℕ → ℝ := fun L ↦ Real.exp (-(cK * √(L / 16 : ℕ))) with he₁
   set e₂ : ℕ → ℝ := fun L ↦ Real.exp (-(cc * (L / 16 : ℕ))) with he₂
@@ -451,44 +494,46 @@ theorem exists_hasRapidDecay_hallConductance (d : ℕ) {δ : ℝ} (hδ : 0 < δ)
   have he₂0 (L : ℕ) : 0 < e₂ L := Real.exp_pos _
   have he₃0 (L : ℕ) : 0 < e₃ L := Real.exp_pos _
   have he₁1 (L : ℕ) : e₁ L ≤ 1 := Real.exp_le_one_iff.mpr (neg_nonpos.mpr (by positivity))
-  set ε : ℕ → ℝ := fun L ↦ CK * P L * e₁ L with hε
-  have hε0 (L : ℕ) : 0 ≤ ε L := by have := hP1 L; have := he₁0 L; positivity
-  -- the bound on the variance of the unitary operator
-  set F : ℕ → ℝ := fun L ↦ f L + ((2 * Real.pi * ε L) ^ 2 +
-    4 * Cc * (P L * e₂ L)) with hF
-  have hFr : HasRapidDecay F := hf.add
-    ((hasRapidDecay_sq_error d he₁r he₁0 he₁1 CK (2 * Real.pi)).add ((he₂r.pow_mul d).const_mul _))
-  have hF0 (L : ℕ) : 0 ≤ (2 * Real.pi * ε L) ^ 2 +
-      4 * Cc * (P L * e₂ L) := by
-    have := hP1 L; have := he₁0 L; have := he₂0 L; positivity
-  have hfF (L : ℕ) : f L ≤ F L := le_add_of_nonneg_right (hF0 L)
-  obtain ⟨g₀, hg₀, hidx⟩ := exists_hasRapidDecay_transportedCharge_of_isGapped d hδ R vR b₀ m hFr
-    (2 * |m|)
+  set ε : ℕ → ℝ := fun L ↦ CK * N L * e₁ L with hε
+  have hε0 (L : ℕ) : 0 ≤ ε L := by have := hN1 L; have := he₁0 L; positivity
+  -- the bound on the commutator of the unitary operator with the projection
+  set S₀ : ℕ → ℝ := fun L ↦ (2 * Real.pi * ε L) ^ 2 + 4 * p ^ 2 * Cc * (N L * e₂ L) with hS₀
+  have hS₀r : HasRapidDecay S₀ :=
+    (hasRapidDecay_sq_error d he₁r he₁0 he₁1 CK (2 * Real.pi)).add ((he₂r.pow_mul d).const_mul _)
+  have hS₀0 (L : ℕ) : 0 ≤ S₀ L := by
+    have := hN1 L; have := he₁0 L; have := he₂0 L; positivity
+  set F : ℕ → ℝ := fun L ↦ f L + 2 * √(S₀ L) with hF
+  have hFr : HasRapidDecay F := hf.add (hS₀r.sqrt.const_mul 2)
+  have hfF (L : ℕ) : f L ≤ F L := le_add_of_nonneg_right (by positivity)
+  obtain ⟨g₀, hg₀, hidx⟩ := exists_hasRapidDecay_trace_transportedCharge_torus d hδ hw hp1 R vR b₀ m
+    hFr (2 * |m|)
   set B : ℕ → ℝ := fun L ↦
-    2 * Real.pi * (2 * ε L * (P L * CG + P L * |m|) + 2 * (P L ^ 2 * CG * e₃ L) * (CK * P L)) +
-    (f L + 2 * (2 * Real.pi) * ε L * (2 * (P L * CG) * (P L * |m|))) * (2 * Real.pi) with hB
+    2 * Real.pi * (p * (2 * ε L * (N L * CG + N L * |m|) +
+      2 * (N L ^ 2 * CG * e₃ L) * (CK * N L))) +
+    (p * f L + 2 * p * (2 * Real.pi * ε L) * (2 * (N L * CG) * (N L * |m|))) * (2 * Real.pi) with hB
   have hB0 (L : ℕ) : 0 ≤ B L := by
-    have := hP1 L; have := hε0 L; have := he₃0 L; have := hf0 L; positivity
-  have hBr : HasRapidDecay B := hasRapidDecay_hall_error d hf he₁r he₃r CK CG |m|
+    have := hN1 L; have := hε0 L; have := he₃0 L; have := hf0 L; positivity
+  have hBr : HasRapidDecay B := hasRapidDecay_hall_error d p hf he₁r he₃r CK CG |m|
   refine ⟨fun L ↦ (if L < 128 * (R + 1) then 1 else 0) + (B L + |g₀ L|),
     (hasRapidDecay_ite _).add (hBr.add hg₀.abs), ?_⟩
-  intro L _ j₁ j₂ X _ _ ι _ T Φ q E Ω hΦ hHerm hq hm hcons hΩ hgap hline
+  intro L _ j₁ j₂ X _ _ ι _ T Φ q P hΦ hHerm hq hm hcons hP hp
   classical
   beta_reduce
   rcases Nat.lt_or_ge L (128 * (R + 1)) with hL | hL
-  · obtain ⟨k, hk⟩ := exists_int_norm_hallConductance_sub_le_one hHerm hq δ R j₁ j₂ Ω
+  · obtain ⟨k, hk⟩ := exists_int_norm_hallConductance_sub_le_one hHerm hq δ R j₁ j₂
+      hP.isStarProjection p
     refine ⟨k, hk.trans ?_⟩
     rw [ite_eq_left hL]
     linarith [hB0 L, abs_nonneg (g₀ L)]
   rw [ite_eq_right (by omega), zero_add]
   have hpi := Real.pi_pos
-  have hP0 : 0 ≤ P L := zero_le_one.trans (hP1 L)
-  have hcard (S : Finset (Fin d → ZMod L)) : (S.card : ℝ) ≤ P L := card_finset_torus_le S
-  have hV : (Fintype.card (Fin d → ZMod L) : ℝ) ≤ P L := hcard Finset.univ
+  have hN0 : 0 ≤ N L := zero_le_one.trans (hN1 L)
+  have hcard (S : Finset (Fin d → ZMod L)) : (S.card : ℝ) ≤ N L := card_finset_torus_le S
+  have hV : (Fintype.card (Fin d → ZMod L) : ℝ) ≤ N L := hcard Finset.univ
   have hlV : L / 16 ≤ Fintype.card (Fin d → ZMod L) := by
     rw [Fintype.card_fun, ZMod.card, Fintype.card_fin]
     exact (Nat.div_le_self _ _).trans (Nat.le_self_pow (Fin.pos j₁).ne' L)
-  have hQn (D : Finset (Fin d → ZMod L)) : ‖regionCharge q D‖ ≤ P L * |m| :=
+  have hQn (D : Finset (Fin d → ZMod L)) : ‖regionCharge q D‖ ≤ N L * |m| :=
     (norm_regionCharge_le_card_univ hm D).trans (by gcongr)
   -- the strips
   have hsub (j : Fin d) (a : ZMod L) (w w' : ℕ) (hw : w ≤ w') :
@@ -497,7 +542,7 @@ theorem exists_hasRapidDecay_hallConductance (d : ℕ) {δ : ℝ} (hδ : 0 < δ)
   set K : Fin d → Matrix (Config X) (Config X) ℂ := torusFluctuation Φ q δ R with hK
   have hKh (j : Fin d) : (K j).IsHermitian := isHermitian_localFluctuation hHerm hq
   choose hKn K' hK'h hK'mem hvar using
-    hfl (by omega) hΦ hHerm hq hm hcons hΩ hgap hline
+    hfl (by omega) hΦ hHerm hq hm hcons hP
   have hAh (j : Fin d) : (regionCharge q (halfTorus j) - K j - K' j).IsHermitian :=
     ((hq.isHermitian_regionCharge _).sub (hKh j)).sub (hK'h j)
   -- the generator of flux threading in the direction `j₂`
@@ -513,34 +558,30 @@ theorem exists_hasRapidDecay_hallConductance (d : ℕ) {δ : ℝ} (hδ : 0 < δ)
     sum_mem fun k _ ↦ hΨS k
   have hGh := Ψ.isHermitian_hamiltonian hΨh
   obtain ⟨M, G', hA₂, hcomm, hG'h, hG'mem, hflux⟩ := exists_flux_decomposition (by omega) hq j₂
-    (hK'h j₂) (hK'mem j₂) hGh hGmem hΨham hΩ (hε0 L) (hvar j₂)
+    (hK'h j₂) (hK'mem j₂) hGh hGmem hΨham hP.isStarProjection
+    (hvar j₂)
   -- the unitary operator that threads a unit of flux
   set U := hermitianUnitaryPath Ψ.hamiltonian (-(2 * Real.pi)) with hU
-  set U' := hermitianUnitaryPath G' (-(2 * Real.pi)) with hU'
   have hUU : U ∈ unitaryGroup (Config X) ℂ := SpectralFilter.hermitianUnitaryPath_mem_unitary hGh _
-  have hUU' : U' ∈ unitaryGroup (Config X) ℂ :=
-    SpectralFilter.hermitianUnitaryPath_mem_unitary hG'h _
   have hUH : Uᴴ = hermitianUnitaryPath Ψ.hamiltonian (2 * Real.pi) := by
     rw [hU, SpectralFilter.hermitianUnitaryPath_conjTranspose hGh, neg_neg]
-  have hnorm1 {W : Matrix (Config X) (Config X) ℂ} (hW : W ∈ unitaryGroup (Config X) ℂ) :
-      ‖W‖ ≤ 1 := CStarRing.norm_le_one_of_mem_unitary hW
-  have hvarU : vectorVariance Ω U ≤ F L := by
-    have h1 := hcl hΦ hHerm hΩ hgap hline
-      (fun _ hx _ hy ↦ le_edist_of_mem_torusStrip_eighth j₂ hx hy)
-      (hermitianUnitaryPath_mem_supportedOperators hGmem (-(2 * Real.pi)))
-      (hermitianUnitaryPath_mem_supportedOperators hG'mem (-(2 * Real.pi)))
-    have h2 : Cc * ((torusStrip j₂ (0 : ZMod L) (L / 8)).card + 1) *
-        Real.exp (-(cc * (L / 16 : ℕ))) * (‖U‖ * ‖U'‖) ≤ 2 * Cc * (P L * e₂ L) := by
-      have := he₂0 L
-      calc _ ≤ Cc * (P L + P L) * e₂ L * (1 * 1) := by
-            gcongr
-            exacts [hcard _, hP1 L, hnorm1 hUU, hnorm1 hUU']
-        _ = _ := by ring
-    have h3 := hflux _ (h1.trans h2)
-    refine h3.trans ?_
-    have := hf0 L
-    simp only [hF]
-    linarith
+  have hvarU : ‖U * P - P * U‖ ≤ F L := by
+    have h1 (t : ℝ) : ‖P * hermitianUnitaryPath G' t * (1 - P) *
+        hermitianUnitaryPath Ψ.hamiltonian t * P‖ ≤ 2 * p ^ 2 * Cc * (N L * e₂ L) := by
+      have h2 := hcl hΦ hHerm hP (r := L / 16) (by omega) (fun x hx y hy ↦ by
+        rw [SimpleGraph.edist_comm]
+        exact le_edist_of_mem_torusStrip_eighth j₂ hy hx)
+        (hermitianUnitaryPath_mem_supportedOperators hG'mem t)
+        (hermitianUnitaryPath_mem_supportedOperators hGmem t)
+      rw [hp, Complex.natCast_re] at h2
+      exact h2.trans (correlation_bound_le hCc.le (he₂0 L).le (hcard _) (hN1 L) hG'h hGh)
+    refine (hflux _ h1).trans ?_
+    have h3 : (2 * Real.pi * (CK * N L * e₁ L)) ^ 2 + 2 * (2 * p ^ 2 * Cc * (N L * e₂ L)) =
+        S₀ L := by
+      simp only [hS₀, hε]
+      ring
+    rw [h3]
+    exact le_add_of_nonneg_left (hf0 L)
   -- the transported charge is close to an integer
   have hconn' := hconn L j₁ (q := q) hCG.le le_rfl hSne hΨh hΨdec hq hm hΨc
   have h2pi : |2 * Real.pi| ≤ 2 * Real.pi := (abs_of_pos (by positivity)).le
@@ -549,18 +590,22 @@ theorem exists_hasRapidDecay_hallConductance (d : ℕ) {δ : ℝ} (hδ : 0 < δ)
     (Tm := regionTransport Ψ q (halfTorus j₁) (torusStrip j₁ 0 (L / 8)) (2 * Real.pi))
     (Tp := regionTransport Ψ q (halfTorus j₁) (torusStrip j₁ ((L / 2 : ℕ) : ZMod L) (L / 8))
       (2 * Real.pi))
-    hΦ hHerm hq hm hcons hΩ hgap hline hUU
-    (fun S A hA n ↦ ⟨_, regionExpectation_mem_supportedOperators _ _, by
-      rw [hUH]
-      exact (hloc S A hA n).trans (by gcongr; exact hfF n)⟩)
-    (isHermitian_regionTransport hΨh hq _ _ _) (isHermitian_regionTransport hΨh hq _ _ _)
-    (regionTransport_mem hΨh hq _ _ _) (regionTransport_mem hΨh hq _ _ _)
-    (by rw [hUH]; exact hT.trans (hfF L))
-    (by rw [hermitianUnitaryPath_add_regionTransport hΨh hq, sub_self, norm_zero]
-        exact (hf0 L).trans (hfF L))
-    ((norm_regionTransport_le hΨh _ _ _).trans (by
-      linarith [norm_regionCharge_le_card_univ hm (halfTorus (L := L) j₁)]))
-    hvarU
+    hΦ hHerm hq hm hcons hP hp
+    { mem_unitaryGroup := hUU
+      exists_norm_conj_sub_le := fun S A hA n ↦ ⟨_, regionExpectation_mem_supportedOperators _ _, by
+        rw [hUH]
+        exact (hloc S A hA n).trans (by gcongr; exact hfF n)⟩
+      isHermitian_minus := isHermitian_regionTransport hΨh hq _ _ _
+      isHermitian_plus := isHermitian_regionTransport hΨh hq _ _ _
+      minus_mem := regionTransport_mem hΨh hq _ _ _
+      plus_mem := regionTransport_mem hΨh hq _ _ _
+      norm_conj_sub_le := by rw [hUH]; exact hT.trans (hfF L)
+      norm_exp_sub_one_le := by
+        rw [hermitianUnitaryPath_add_regionTransport hΨh hq, sub_self, norm_zero]
+        exact (hf0 L).trans (hfF L)
+      norm_minus_le := (norm_regionTransport_le hΨh _ _ _).trans (by
+        linarith [norm_regionCharge_le_card_univ hm (halfTorus (L := L) j₁)])
+      norm_commutator_le := hvarU }
   -- the current through the boundary
   set GW := (Ψ.restrict fun k ↦ S k ⊆ torusStrip j₁ 0 (L / 8)).hamiltonian with hGW
   set J := ∑ k with S k ⊆ torusStrip j₁ 0 (L / 8), chargeCurrent Ψ q (halfTorus j₁) k with hJ
@@ -571,48 +616,47 @@ theorem exists_hasRapidDecay_hallConductance (d : ℕ) {δ : ℝ} (hδ : 0 < δ)
   have hJmem : J ∈ supportedOperators X (torusStrip j₂ 0 (L / 8)) := by
     rw [hJeq]
     exact SMulMemClass.smul_mem _ (commutator_regionCharge_mem hq hGW₂ _)
-  have hGWn : ‖GW‖ ≤ P L * CG := by
+  have hGWn : ‖GW‖ ≤ N L * CG := by
     refine (norm_sum_le_of_le _ fun k _ ↦ Ψ.norm_restrict_term_le _ k).trans
       ((hΨdec.sum_norm_term_le hcG.le hCG.le hSne).trans ?_)
     gcongr
-  have hJn : ‖J‖ ≤ 2 * (P L * CG) * (P L * |m|) := by
+  have hJn : ‖J‖ ≤ 2 * (N L * CG) * (N L * |m|) := by
     refine (hJeq ▸ norm_neg_I_smul_commutator_le GW _).trans ?_
     gcongr
     exact hQn _
-  -- the expectation of the current hardly changes in time
+  -- the trace of the current hardly changes in time
   have hstat (s : ℝ) (hs : |s| ≤ 2 * Real.pi) :
-      ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ) (heisenbergEvolution Ψ.hamiltonian s J) Ω⟫_ℂ -
-        ⟪Ω, toEuclideanCLM (𝕜 := ℂ) J Ω⟫_ℂ‖ ≤
-        2 * (2 * Real.pi) * ε L * (2 * (P L * CG) * (P L * |m|)) := by
+      ‖(P * heisenbergEvolution Ψ.hamiltonian s J).trace - (P * J).trace‖ ≤
+        2 * p * (2 * Real.pi * ε L) * (2 * (N L * CG) * (N L * |m|)) := by
     rw [← heisenbergEvolution_add_of_commute (hcomm _ hGmem) (hcomm _ hJmem).symm s, ← hA₂]
-    refine (norm_inner_conj_hermitianUnitaryPath_sub_le hΩ (hAh j₂) (hε0 L) (hvar j₂) J s).trans ?_
+    refine (norm_trace_conj_hermitianUnitaryPath_sub_le hP.isStarProjection hp (hAh j₂) (hvar j₂)
+      J s).trans ?_
     have := hε0 L
     gcongr
-  have hcur := norm_inner_regionTransport_add_le (Ψ := Ψ) (q := q) (Γ := halfTorus j₁)
-    (W := torusStrip j₁ 0 (L / 8)) (τ := 2 * Real.pi) (e := f L) hΩ
-    (a := ⟪Ω, toEuclideanCLM (𝕜 := ℂ) J Ω⟫_ℂ)
-    (fun s hs ↦ (hconn' s hs).2.2 0 (.inl rfl)) hstat h2pi
-  -- the expectation of the current is the Hall conductance
-  have hhall : ‖hallConductance Φ q δ R j₁ j₂ Ω + ⟪Ω, toEuclideanCLM (𝕜 := ℂ) J Ω⟫_ℂ‖ ≤
-      2 * ε L * (P L * CG + P L * |m|) + 2 * (P L ^ 2 * CG * e₃ L) * (CK * P L) := by
+  have hcur := norm_trace_regionTransport_add_le (Ψ := Ψ) (q := q) (Γ := halfTorus j₁)
+    (W := torusStrip j₁ 0 (L / 8)) (τ := 2 * Real.pi) (e := f L) hP.isStarProjection hp
+    (a := (P * J).trace) (fun s hs ↦ (hconn' s hs).2.2 0 (.inl rfl)) hstat h2pi
+  -- the trace of the current is the Hall conductance
+  have hhall : ‖p * hallConductance Φ q δ R j₁ j₂ P + (P * J).trace‖ ≤
+      p * (2 * ε L * (N L * CG + N L * |m|) + 2 * (N L ^ 2 * CG * e₃ L) * (CK * N L)) := by
     have := he₃0 L
-    refine (norm_hallConductance_add_current_le hL hq (hK'mem j₁) (hAh j₁) hΩ (hε0 L) (hvar j₁)
-      hΨham (N := {k | ∃ x ∈ S k, ∃ y ∈ S k,
+    refine (norm_hallConductance_add_current_le hL hq (hK'mem j₁) hP.isStarProjection hp hp1
+      (hvar j₁) hΨham (N := {k | ∃ x ∈ S k, ∃ y ∈ S k,
         ((L / 64 : ℕ) : ℕ∞) ≤ (torusGraph d L).edist x y}) (fun k hk x hx y hy ↦ by
           by_contra h
           exact hk (Finset.mem_filter.mpr ⟨Finset.mem_univ _, x, hx, y, hy, (not_le.mp h).le⟩))
       ((hΨdec.sum_norm_term_of_lt_edist_le hcG.le (by norm_num) hCG.le fun k hk ↦
-        (Finset.mem_filter.mp hk).2).trans (?_ : _ ≤ P L ^ 2 * CG * e₃ L))).trans ?_
+        (Finset.mem_filter.mp hk).2).trans (?_ : _ ≤ N L ^ 2 * CG * e₃ L))).trans ?_
     · gcongr
     · have := hε0 L
       gcongr
       exacts [hQn _, hKn _]
   refine ⟨k, ?_⟩
-  set tr := ⟪Ω, toEuclideanCLM (𝕜 := ℂ) (regionTransport Ψ q (halfTorus j₁)
-    (torusStrip j₁ 0 (L / 8)) (2 * Real.pi)) Ω⟫_ℂ
-  set y := ⟪Ω, toEuclideanCLM (𝕜 := ℂ) J Ω⟫_ℂ
-  have h1 : 2 * Real.pi * hallConductance Φ q δ R j₁ j₂ Ω - k =
-      ((2 * Real.pi : ℝ) : ℂ) * (hallConductance Φ q δ R j₁ j₂ Ω + y) -
+  set tr := (P * regionTransport Ψ q (halfTorus j₁) (torusStrip j₁ 0 (L / 8))
+    (2 * Real.pi)).trace
+  set y := (P * J).trace
+  have h1 : 2 * Real.pi * (p * hallConductance Φ q δ R j₁ j₂ P) - k =
+      ((2 * Real.pi : ℝ) : ℂ) * (p * hallConductance Φ q δ R j₁ j₂ P + y) -
         (tr + ((2 * Real.pi : ℝ) : ℂ) * y) + (tr - k) := by
     push_cast
     ring
@@ -622,5 +666,37 @@ theorem exists_hasRapidDecay_hallConductance (d : ℕ) {δ : ℝ} (hδ : 0 < δ)
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity : 0 < 2 * Real.pi)]
   rw [abs_of_pos (by positivity : 0 < 2 * Real.pi)] at hcur
   exact add_le_add (mul_le_mul_of_nonneg_left hhall (by positivity)) hcur
+
+/-- **Quantization of the Hall conductance** for a unique gapped ground state. Fix the dimension of
+the torus, a gap `δ`, the constants of a uniformly local interaction and a bound `m` on the on-site
+charges. There is a function `g` of rapid decay such that the following holds for every side length
+`L`, all directions `j₁` and `j₂` and every spin system on the torus `ℤ_L^d`. Let `Ω` be the unique
+ground state, with a gap at least `δ`, of the Hamiltonian of such an interaction with Hermitian
+terms, each conserving the total charge. Then `2π σ` is within `g(L)` of an integer, where `σ` is
+the Hall conductance for the directions `j₁` and `j₂`. Bachmann, Bols, De Roeck and Fraas,
+arXiv:1810.07351, Theorem `thm: hall`: the integrality of `2π σ`, there for `d = 2`, `j₁ = 1` and
+`j₂ = 2`. -/
+theorem exists_hasRapidDecay_hallConductance (d : ℕ) {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ)
+    (b₀ m : ℝ) :
+    ∃ g : ℕ → ℝ, HasRapidDecay g ∧ ∀ (L : ℕ) [NeZero L] (j₁ j₂ : Fin d)
+      {X : (Fin d → ZMod L) → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+      {ι : Type*} [Fintype ι] {T : ι → Finset (Fin d → ZMod L)} {Φ : Interaction X T}
+      {q : (Fin d → ZMod L) → Matrix (Config X) (Config X) ℂ}
+      {E : ℝ} {Ω : EuclideanSpace ℂ (Config X)},
+      IsUniformlyLocal (torusGraph d L) Φ R vR b₀ (2 ^ d) d → (∀ i, (Φ.term i).IsHermitian) →
+      IsOnSiteCharge q → (∀ v, ‖q v‖ ≤ m) →
+      (∀ i, Commute (Φ.term i) (regionCharge q Finset.univ)) →
+      ‖Ω‖ = 1 → IsGapped Φ.hamiltonian E δ →
+      groundSpace Φ.hamiltonian E = Submodule.span ℂ {Ω} →
+      ∃ k : ℤ, ‖2 * Real.pi * hallConductance Φ q δ R j₁ j₂
+        (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) - k‖ ≤ g L := by
+  obtain ⟨g, hg, h⟩ := exists_hasRapidDecay_mul_hallConductance d hδ (w := 0) (by rwa [mul_zero])
+    le_rfl R vR b₀ m
+  refine ⟨g, hg, ?_⟩
+  intro L _ j₁ j₂ X _ _ ι _ T Φ q E Ω hΦ hHerm hq hm hcons hΩ hgap hline
+  obtain ⟨k, hk⟩ := h L j₁ j₂ hΦ hHerm hq hm hcons
+    (hgap.isLowEnergyPatch_vecMulVec (Φ.isHermitian_hamiltonian hHerm) hΩ hline)
+    ((trace_vecMulVec_star_self hΩ).trans Nat.cast_one.symm)
+  exact ⟨k, by rwa [Nat.cast_one, one_mul] at hk⟩
 
 end ManyBody
