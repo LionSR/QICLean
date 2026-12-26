@@ -546,6 +546,75 @@ theorem tendsto_gibbs_torus_of_reflection (hD : 2 ≤ D)
     intro k r F Q hF hQ
     exact hRP k r F Q hF hQ
 
+/-- The site reflection of an `SU(N)` configuration on the torus. -/
+def reflectConfigSU (r : Fin D × ZMod (2 * h)) (x : Link D h → specialUnitaryGroup n ℂ) :
+    Link D h → specialUnitaryGroup n ℂ :=
+  fun l ↦ if l.2 = r.1 then star (x (reflectLink r l)) else x (reflectLink r l)
+
+/-- The end `x + e_μ` of the link `(x, μ)` of the torus. -/
+def linkTarget (l : Link D h) : Site D h := l.1 + Pi.single l.2 1
+
+/-- **The gauge-invariant bootstrap with site-reflection positivity alone converges on the torus,
+`SU(N)` links**: the setting of arXiv:2404.16925 (Sec. 2; site reflection positivity, lines
+622–655; line 924). The functionals `ω_k` live on the gauge-invariant polynomial functions, with
+`ω_k 1 = 1`, the gauge-averaged Schwinger–Dyson equations at level `k`, and the gauge-averaged
+site-reflection positivity `ω_k (P (Θ F · F)) ≥ 0` for every combination `F` of monomials of a
+closed half with degree at most `k` on every link. No Hermitian-conjugation positivity is assumed.
+Then `ω_k f → ∫ f e^S / ∫ e^S` for every gauge-invariant `f`. The torus has even period `2h`
+and dimension `D ≥ 2`. -/
+theorem tendsto_gibbs_torus_of_reflection_gaugeInvariant [Nonempty n] (hD : 2 ≤ D)
+    (S : polynomialFunctions (linkRepSU (Link D h) n))
+    (ω : ℕ → GroupAverage.invariants (linkRepSU (Link D h) n)
+      (gaugeActSU Prod.fst linkTarget) →ₗ[ℂ] ℂ)
+    (hω1 : ∀ k, ω k 1 = 1)
+    (hRP : ∀ k r (F Q : polynomialFunctions (linkRepSU (Link D h) n)),
+      F ∈ Submodule.span ℂ (monomial (fun x l ↦ (x l).val) (fun _ ↦ rfl) ''
+        halfMonomials D h n hD r k) →
+      (Q : (Link D h → specialUnitaryGroup n ℂ) → ℂ) =
+        Θ reflectConfigSU r (F : (Link D h → specialUnitaryGroup n ℂ) → ℂ) * F →
+      0 ≤ ω k (gaugeExpectationSU Prod.fst linkTarget Q))
+    (hSD : ∀ k i (g : polynomialFunctions (linkRepSU (Link D h) n)),
+      (g : (Link D h → specialUnitaryGroup n ℂ) → ℂ) ∈ degreeLE (linkRepSU (Link D h) n) k →
+        ω k (gaugeExpectationSU Prod.fst linkTarget
+          (linkDerivationSU i g + g * linkDerivationSU i S)) = 0) :
+    ∫ x, Complex.exp ((S : (Link D h → specialUnitaryGroup n ℂ) → ℂ) x)
+        ∂(Measure.pi fun _ ↦ specialUnitaryHaar n) ≠ 0 ∧
+      ∀ f : GroupAverage.invariants (linkRepSU (Link D h) n) (gaugeActSU Prod.fst linkTarget),
+      Tendsto (fun k ↦ ω k f) atTop
+        (𝓝 ((∫ x, ((f : polynomialFunctions (linkRepSU (Link D h) n)) :
+            (Link D h → specialUnitaryGroup n ℂ) → ℂ) x *
+          Complex.exp ((S : _ → ℂ) x) ∂(Measure.pi fun _ ↦ specialUnitaryHaar n)) /
+          ∫ x, Complex.exp ((S : (Link D h → specialUnitaryGroup n ℂ) → ℂ) x)
+            ∂(Measure.pi fun _ ↦ specialUnitaryHaar n))) := by
+  set P := gaugeExpectationSU (n := n) (Prod.fst : Link D h → Site D h) linkTarget
+  have hP : ∀ b : GroupAverage.invariants (linkRepSU (Link D h) n)
+      (gaugeActSU Prod.fst linkTarget), P b = b :=
+    GroupAverage.conditionalExpectation_of_mem _ _ _ _ _ _ _
+  have h1 (k : ℕ) : (ω k ∘ₗ P) 1 = 1 := by
+    rw [LinearMap.comp_apply, show (1 : MatrixCoefficient.polynomialFunctions
+      (linkRepSU (Link D h) n)) = ((1 : GroupAverage.invariants (linkRepSU (Link D h) n)
+        (gaugeActSU Prod.fst linkTarget)) : MatrixCoefficient.polynomialFunctions _) from rfl,
+      hP, hω1]
+  have hrefl : ∀ (r : Fin D × ZMod (2 * h)) (x : Link D h → specialUnitaryGroup n ℂ)
+      (l : Link D h), ((reflectConfigSU r x l : specialUnitaryGroup n ℂ) : Matrix n n ℂ) =
+      if l.2 = r.1 then star ((x (reflectLink r l)).val) else (x (reflectLink r l)).val := by
+    intro r x l; unfold reflectConfigSU; split_ifs <;> rfl
+  obtain ⟨hZ, hlim⟩ := tendsto_gibbs (ρ := linkRepSU (Link D h) n)
+    (Measure.pi fun _ : Link D h ↦ specialUnitaryHaar n)
+    (ι := Link D h × {X : Matrix n n ℂ // Xᴴ = -X ∧ X.trace = 0})
+    (γ := fun i ↦ linkCurveSU i.1 i.2) (hγ := fun i ↦ linkCurveSU_add i.1 i.2)
+    (X := fun i ↦ blockDiagonal (Pi.single i.1 i.2.val))
+    (hX := hasDerivAt_linkRepSU_linkCurveSU) (continuous_linkRepSU (Link D h) n)
+    closure_linkCurveSU S (fun k ↦ ω k ∘ₗ P) h1 (by
+      refine eventually_norm_le_one (D := D) (h := h) (n := n)
+        (G := Link D h → specialUnitaryGroup n ℂ) (ρ := linkRepSU (Link D h) n)
+        (fun x l ↦ (x l).val) (fun _ ↦ rfl) reflectConfigSU hrefl hD
+        (fun x l ↦ (mem_specialUnitaryGroup_iff.mp (x l).property).1) _ h1 ?_
+      intro k r F Q hF hQ
+      exact hRP k r F Q hF hQ) hSD
+  refine ⟨hZ, fun f ↦ ?_⟩
+  simpa [hP] using hlim f
+
 end Torus
 
 end SchwingerDyson
