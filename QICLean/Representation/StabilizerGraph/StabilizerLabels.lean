@@ -81,7 +81,7 @@ theorem symp_eq_zero_of_mem {ψ : (V → ZMod 2) → ℂ} (hψ : ψ ≠ 0)
     rw [show a + a = 0 from funext fun v ↦ CharTwo.add_self_eq_zero (a v),
       show b + b = 0 from funext fun v ↦ CharTwo.add_self_eq_zero (b v), pauliString_zero,
       one_mulVec] at h2
-    exact hψ ((smul_eq_zero.mp h2).resolve_left (bitSign_ne_zero _))
+    exact hψ ((smul_eq_zero.mp h2).resolve_left (by unfold bitSign; split_ifs <;> norm_num))
   have hc := pauliString_mul_comm x.fst x.snd y.fst y.snd
   have h := congrArg (· *ᵥ ψ) hc
   simp only [← mulVec_mulVec, hw, hz, mulVec_smul, smul_mulVec, smul_smul] at h

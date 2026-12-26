@@ -118,7 +118,7 @@ of the vector. -/
 theorem hasSchmidtRankLE_col_pairMatrix [Finite T] [Finite B] {r : ℕ} {ψ : (S × A) × (T × B) → ℂ}
     (hψ : HasSchmidtRankLE r ψ) (s : A × B) : HasSchmidtRankLE r (fun p ↦ pairMatrix ψ p s) := by
   change ((schmidtCoeffMatrix ψ).submatrix (fun x ↦ (x, s.1)) fun y ↦ (y, s.2)).rank ≤ r
-  exact (rank_submatrix_le _ _ _).trans hψ
+  exact (rank_submatrix_le_of_finite_width _ _ _).trans hψ
 
 end Tensor
 
@@ -284,7 +284,7 @@ theorem one_sub_div_mul_le_quadForm_one_sub_omegaProj (hd : 0 < d) {r : ℕ}
     rw [op_smul_eq_mul, Complex.star_def, mul_comm, Complex.mul_conj, Complex.ofReal_re]
   have htr : ‖(schmidtCoeffMatrix φ).trace‖ ^ 2 ≤ r * (star φ ⬝ᵥ φ).re := by
     have hrank : ((schmidtCoeffMatrix φ).rank : ℝ) ≤ r := Nat.cast_le.mpr hφ
-    rw [star_dotProduct_self_eq_trace_conjTranspose_mul] at hw ⊢
+    rw [star_dotProduct_eq_trace_conjTranspose_mul] at hw ⊢
     exact (norm_trace_sq_le_rank_mul _).trans (mul_le_mul_of_nonneg_right hrank hw)
   rw [Matrix.sub_mulVec, one_mulVec, dotProduct_sub, Complex.sub_re, hΩ,
     norm_star_omegaVec_dotProduct_sq, sub_mul, one_mul, div_mul_eq_mul_div, div_eq_inv_mul]

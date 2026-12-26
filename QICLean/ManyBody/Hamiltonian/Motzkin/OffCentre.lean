@@ -268,8 +268,7 @@ theorem sum_stackAt_eq {N a b : ℕ} (hN : N = a + b) (Q : List Bool → Prop) [
       omega
     rw [Finset.sum_eq_single_of_mem s.length hm]
     · rw [Finset.sum_eq_single fun i : Fin s.length ↦ s[i]]
-      · have : List.ofFn (fun i : Fin s.length ↦ s[i]) = s := List.ofFn_getElem
-        simp [this]
+      · simp
       · intro x _ hx
         have : s ≠ List.ofFn x := by
           intro h

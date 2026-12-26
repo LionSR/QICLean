@@ -465,7 +465,7 @@ theorem RankTwoBound.tensor (hd : 2 ≤ d) {c : ℝ} {ρ : Matrix (α × β) (α
 /-- The squared norm of the vector with coefficient matrix `M Nᴴ`. -/
 theorem star_pairVec_dotProduct_self (M : Matrix α (Fin 2) ℂ) (N : Matrix β (Fin 2) ℂ) :
     star (pairVec M N) ⬝ᵥ pairVec M N = ((Mᴴ * M) * (Nᴴ * N)).trace := by
-  have h := star_dotProduct_self_eq_trace_conjTranspose_mul (pairVec M N)
+  have h := star_dotProduct_eq_trace_conjTranspose_mul (pairVec M N) (pairVec M N)
   have h' : schmidtCoeffMatrix (pairVec M N) = M * Nᴴ := rfl
   rw [h, h', conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc,
     Matrix.trace_mul_comm N]

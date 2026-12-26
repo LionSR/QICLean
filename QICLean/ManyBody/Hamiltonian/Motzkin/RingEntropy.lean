@@ -273,6 +273,57 @@ theorem two_pow_mul_sum_layerWord_le {k : ℕ} (layer : Bool) (x : Fin (ringLeng
 
 /-! ### The entropy bound -/
 
+private theorem sum_ringAmp_sq (x : Fin (ringLength p)) :
+    ∑ u : Fin (ringLength p) → Letter × Letter,
+      ringAmp x (fun v ↦ (u v).1) (fun v ↦ (u v).2) ^ 2 =
+        wordMass (ringLength p) * wordMass (ringLength p) := by
+  rw [← (Equiv.arrowProdEquivProdArrow (Fin (ringLength p)) (fun _ ↦ Letter)
+    (fun _ ↦ Letter)).symm.sum_comp, Fintype.sum_prod_type]
+  calc _ = ∑ a : Fin (ringLength p) → Letter, ∑ b : Fin (ringLength p) → Letter,
+        amp [] (List.ofFn (readFrom (layerStart true x) a)) ^ 2 *
+          amp [] (List.ofFn (readFrom x b)) ^ 2 :=
+        Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ mul_pow _ _ _
+    _ = _ := by
+        rw [← Finset.sum_mul_sum,
+          sum_readFrom (layerStart true x) fun w ↦ amp [] (List.ofFn w) ^ 2,
+          sum_readFrom x fun w ↦ amp [] (List.ofFn w) ^ 2]
+        rfl
+
+private theorem not_middleSite_of_wall (hp : 1 ≤ p) {side : Bool} {z : Fin (ringLength p)}
+    (hin : Inside p side z.val) {v : Fin (ringLength p)} (hv : v = z - 1 ∨ v = z) :
+    ¬ MiddleSite p side v := by
+  have hzlt := z.isLt
+  have hz1 : (z - 1).val + 1 = z.val := by
+    have h3 := val_add_one_sub (two_le_ringLength hp) (z - 1) 0
+    simp only [sub_add_cancel, sub_zero] at h3
+    have h4 : z.val ≠ 0 := by
+      cases side <;> simp only [Inside, ite_true, ite_false, Bool.false_eq_true] at hin <;> omega
+    split_ifs at h3 with h5
+    · omega
+    · exact absurd h3 h4
+  rcases hv with rfl | rfl <;> rw [MiddleSite] <;> cases side <;>
+    simp only [Inside, ite_true, ite_false, Bool.false_eq_true] at hin ⊢ <;> omega
+
+private theorem exists_ringAmp_factor
+    {Ω : EuclideanSpace ℂ (Config fun _ : Fin (ringLength p) ↦ RingSite)}
+    (h : ∀ e : Fin (ringLength p) → RingLabel,
+      (∃ x, IsTagged e x ∧ ∀ a b : Fin (ringLength p) → Letter,
+        Ω (fun v ↦ ((a v, b v), e v)) = ringAmp x a b * Ω fun v ↦ ((flat, flat), e v)) ∨
+      ∀ u : Fin (ringLength p) → Letter × Letter, Ω (fun v ↦ (u v, e v)) = 0) :
+    ∃ (X : (Fin (ringLength p) → RingLabel) → Fin (ringLength p))
+      (φ : (Fin (ringLength p) → RingLabel) → ℂ),
+      (∀ e (u : Fin (ringLength p) → Letter × Letter), Ω (fun v ↦ (u v, e v)) =
+        ringAmp (X e) (fun v ↦ (u v).1) (fun v ↦ (u v).2) * φ e) ∧
+      ∀ e, φ e ≠ 0 → IsTagged e (X e) := by
+  have h' (e : Fin (ringLength p) → RingLabel) : ∃ (x : Fin (ringLength p)) (z : ℂ),
+      (∀ u : Fin (ringLength p) → Letter × Letter, Ω (fun v ↦ (u v, e v)) =
+        ringAmp x (fun v ↦ (u v).1) (fun v ↦ (u v).2) * z) ∧ (z ≠ 0 → IsTagged e x) := by
+    rcases h e with ⟨x, hx, h1⟩ | h1
+    · exact ⟨x, _, fun u ↦ h1 (fun v ↦ (u v).1) fun v ↦ (u v).2, fun _ ↦ hx⟩
+    · exact ⟨0, 0, fun u ↦ by rw [h1, mul_zero], fun h0 ↦ absurd rfl h0⟩
+  choose X φ hXφ using h'
+  exact ⟨X, φ, fun e ↦ (hXφ e).1, fun e ↦ (hXφ e).2⟩
+
 open Classical in
 /-- **Extensive entropy of the zero modes of the ring.** Let `2 k + 1 ≤ p`, and let a unit vector on
 the ring of `6 p + 1` sites be, at labels tagged by `x`, the product of the two Motzkin
@@ -286,21 +337,7 @@ theorem regionEntropy_ring_ge {k : ℕ} (hk : 2 * k + 1 ≤ p)
       ∀ u : Fin (ringLength p) → Letter × Letter, Ω (fun v ↦ (u v, e v)) = 0) :
     (k - 8 : ℝ) * Real.log 2 ≤ regionEntropy Ω (interval (ringLength p) 0 (3 * p)) := by
   have hp : 1 ≤ p := by omega
-  have hL : ringLength p = 6 * p + 1 := rfl
-  -- the wall position, and the vector in the form `ringAmp x a b * φ e`
-  obtain ⟨X, φ, hform, htag⟩ : ∃ (X : (Fin (ringLength p) → RingLabel) → Fin (ringLength p))
-      (φ : (Fin (ringLength p) → RingLabel) → ℂ),
-      (∀ e (u : Fin (ringLength p) → Letter × Letter), Ω (fun v ↦ (u v, e v)) =
-        ringAmp (X e) (fun v ↦ (u v).1) (fun v ↦ (u v).2) * φ e) ∧
-      ∀ e, φ e ≠ 0 → IsTagged e (X e) := by
-    have h' (e : Fin (ringLength p) → RingLabel) : ∃ (x : Fin (ringLength p)) (z : ℂ),
-        (∀ u : Fin (ringLength p) → Letter × Letter, Ω (fun v ↦ (u v, e v)) =
-          ringAmp x (fun v ↦ (u v).1) (fun v ↦ (u v).2) * z) ∧ (z ≠ 0 → IsTagged e x) := by
-      rcases h e with ⟨x, hx, h1⟩ | h1
-      · exact ⟨x, _, fun u ↦ h1 (fun v ↦ (u v).1) fun v ↦ (u v).2, fun _ ↦ hx⟩
-      · exact ⟨0, 0, fun u ↦ by rw [h1, mul_zero], fun h0 ↦ absurd rfl h0⟩
-    choose X φ hXφ using h'
-    exact ⟨X, φ, fun e ↦ (hXφ e).1, fun e ↦ (hXφ e).2⟩
+  obtain ⟨X, φ, hform, htag⟩ := exists_ringAmp_factor h
   choose T hT using fun e ↦ exists_fits hk (X e)
   -- the word and the lengths of its parts
   set W : Bool × Bool × Bool → (Fin (ringLength p) → RingSite) → Fin (ringLength p) → Letter :=
@@ -358,26 +395,10 @@ theorem regionEntropy_ring_ge {k : ℕ} (hk : 2 * k + 1 ≤ p)
     obtain ⟨hf, ht, ha, -⟩ := hne i σ h1
     obtain ⟨hf', ht', ha', -⟩ := hne i τ h2
     obtain ⟨⟨layer, side, dir⟩, g⟩ := i
-    have hin := hf.1
-    simp only at hin heq
-    have hwall : ∀ v, v = layerStart layer (X fun v ↦ (σ v).2) - 1 ∨
-        v = layerStart layer (X fun v ↦ (σ v).2) → ¬ MiddleSite p side v := by
-      set z := layerStart layer (X fun v ↦ (σ v).2) with hz
-      have hzlt := z.isLt
-      have hz1 : (z - 1).val + 1 = z.val := by
-        have h3 := val_add_one_sub (two_le_ringLength hp) (z - 1) 0
-        simp only [sub_add_cancel, sub_zero] at h3
-        have h4 : z.val ≠ 0 := by
-          cases side <;> simp only [Inside, ite_true, ite_false, Bool.false_eq_true] at hin <;>
-            omega
-        split_ifs at h3 with h5
-        · omega
-        · exact absurd h3 h4
-      rintro v (rfl | rfl) <;> rw [MiddleSite] <;> cases side <;>
-        simp only [Inside, ite_true, ite_false, Bool.false_eq_true] at hin ⊢ <;> omega
     have hXeq : X (fun v ↦ (σ v).2) = X fun v ↦ (τ v).2 :=
       ht.eq_of_wall hp ht' layer
-        (by rw [heq _ (hwall _ (Or.inl rfl))]) (by rw [heq _ (hwall _ (Or.inr rfl))])
+        (by rw [heq _ (not_middleSite_of_wall hp hf.1 (Or.inl rfl))])
+        (by rw [heq _ (not_middleSite_of_wall hp hf.1 (Or.inr rfl))])
     cases g with
     | false => simp [hκ]
     | true =>
@@ -401,24 +422,10 @@ theorem regionEntropy_ring_ge {k : ℕ} (hk : 2 * k + 1 ≤ p)
       (u : Fin (ringLength p) → Letter × Letter) : ‖Ω (fun v ↦ (u v, e v))‖ ^ 2 =
       ringAmp (X e) (fun v ↦ (u v).1) (fun v ↦ (u v).2) ^ 2 * ‖φ e‖ ^ 2 := by
     rw [hform, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-  have hampsum (x : Fin (ringLength p)) : ∑ u : Fin (ringLength p) → Letter × Letter,
-      ringAmp x (fun v ↦ (u v).1) (fun v ↦ (u v).2) ^ 2 =
-        wordMass (ringLength p) * wordMass (ringLength p) := by
-    rw [← (Equiv.arrowProdEquivProdArrow (Fin (ringLength p)) (fun _ ↦ Letter)
-      (fun _ ↦ Letter)).symm.sum_comp, Fintype.sum_prod_type]
-    calc _ = ∑ a : Fin (ringLength p) → Letter, ∑ b : Fin (ringLength p) → Letter,
-          amp [] (List.ofFn (readFrom (layerStart true x) a)) ^ 2 *
-            amp [] (List.ofFn (readFrom x b)) ^ 2 :=
-          Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ mul_pow _ _ _
-      _ = _ := by
-          rw [← Finset.sum_mul_sum,
-            sum_readFrom (layerStart true x) fun w ↦ amp [] (List.ofFn w) ^ 2,
-            sum_readFrom x fun w ↦ amp [] (List.ofFn w) ^ 2]
-          rfl
   have hnorm : wordMass (ringLength p) * wordMass (ringLength p) * ∑ e, ‖φ e‖ ^ 2 = 1 := by
     have h1 : ∑ σ, ‖Ω σ‖ ^ 2 = 1 := by rw [← EuclideanSpace.norm_sq_eq, hΩ, one_pow]
     rw [hsumσ] at h1
-    simp only [hval, ← Finset.sum_mul, hampsum] at h1
+    simp only [hval, ← Finset.sum_mul, sum_ringAmp_sq] at h1
     rw [← h1, Finset.mul_sum]
   have hweight (i s) : ∑ σ, (if κ i σ = s then ‖Φ i σ‖ ^ 2 else 0) ≤ (2 ^ k)⁻¹ := by
     obtain ⟨t, g⟩ := i

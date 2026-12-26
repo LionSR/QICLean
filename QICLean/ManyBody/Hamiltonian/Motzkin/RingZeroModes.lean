@@ -257,7 +257,7 @@ theorem exists_isTagged_of_ringEnergy_eq_zero (hp : 1 ≤ p)
   have h1 := congrArg (fun P : Polynomial ℂ ↦ P.coeff 1) h
   have h2 := congrArg (fun P : Polynomial ℂ ↦ P.coeff 2) h
   simp only [ringEnergy, Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
-    Polynomial.coeff_zero, mul_one, OfNat.one_ne_ofNat, ite_false,
+    Polynomial.coeff_zero, mul_one, OfNat.one_ne_ofNat, show (2 : ℕ) ≠ 1 by decide, ite_false,
     mul_zero, add_zero, Polynomial.coeff_X, ite_true, zero_add,
     div_eq_zero_iff, hL, or_false, Int.cast_eq_zero] at h1 h2
   obtain ⟨hs, x, hx⟩ := tags_of_ringEnergy_eq_zero hp (sub_eq_zero.mp h1) (sub_eq_zero.mp h2)
