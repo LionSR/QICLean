@@ -150,8 +150,8 @@ That document covers:
    naming, and definitions-vs-theorems.
 
 These rules apply to ALL reader-facing text — blueprint `.tex` files AND Lean
-docstrings, sectioning comments, and `section`/`namespace` names — and are
-enforced by the dedicated `Blueprint Sync & Prose Review` CI workflow.
+docstrings, sectioning comments, and `section`/`namespace` names. No CI workflow
+checks them.
 
 ## `\uses` Dependency Guidelines
 - **Statement `\uses`**: list only what's needed to *state* the result (typically definitions of the objects involved). Keep minimal — transitive deps are automatic.
