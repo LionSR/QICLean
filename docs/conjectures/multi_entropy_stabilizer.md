@@ -1,7 +1,7 @@
 # Genuine multi-entropy of qubit stabilizer states at Rényi index 3
 
-**Status.** A paper proof, not formalized, with one step (positivity of the replica contraction) checked
-only numerically. Every step was checked numerically with exact arithmetic on random graph states.
+**Status.** A complete paper proof, not formalized. Every step was checked numerically with exact
+arithmetic on random graph states.
 
 ## The source
 
@@ -43,19 +43,28 @@ at most three groups of parties.
 
 ## The proof
 
-1. `Z_3 = ⟨Φ|U Φ⟩` with `Φ = ψ^{⊗27}` and `U` the permutation of the copies. Both `Φ` and `UΦ` are stabilizer
-   states, so `|Z_3|² = 2^{-27N} |S_Φ ∩ S_{UΦ}|`.
-2. The intersection is the space of maps `f : Z_3^{q-1} → S` with `τ f ∈ S^{Z_3^{q-1}}`, where `τ` shifts the
-   copies of the qubits of party `p` by `e_p`. Since `|Z_3^{q-1}|` is odd, `F_2[Z_3^{q-1}]` is semisimple.
-   Over `F_4` the space splits by characters `χ = ω^{k·(·)}`: for `f = χ s` the condition becomes
-   `ω s|_{T_1} + ω² s|_{T_2} ∈ S ⊗ F_4`.
-3. The dimension of this space is invariant under Clifford unitaries within each group and additive
-   under tensor products. On the normal form it is `1` per qubit of a local factor, `0` per Bell pair between
-   different groups, and `1` per GHZ triple. Hence it equals `N - (S(T_1) + S(T_2) + S(T_0)) + g`.
-4. Summing over the 27 characters and taking logarithms gives the theorem, provided `Z_3 > 0`.
-
-**Gap.** Positivity of `Z_3` is checked numerically in every case (the Gauss sum always has sign `+1`), but
-not proved. `Z_3` is real, because the relabelling `r ↦ -r` of the copies conjugates `U` to `U⁻¹`.
+1. Local Clifford unitaries, applied in the same way to every copy of a qubit, commute with the
+   permutation of the copies. Every stabilizer state is locally Clifford equivalent to a graph state,
+   so it suffices to take a graph state `ψ(x) = 2^{-N/2} (-1)^{Σ_{uv ∈ E} x_u x_v}`.
+2. With `x_u ∈ F_2^Γ` the values of qubit `u` on the copies `Γ = Z_3^{q-1}`, one has
+   `Z_3 = 2^{-27N} Σ_x (-1)^{f(x)}`, where `f(x) = Σ_{uv ∈ E} ⟨x_u, (1 + τ_{d_{uv}}) x_v⟩`,
+   `d_{uv} = e_{p(v)} - e_{p(u)}`, `τ` is a translation and `⟨,⟩` is the standard form on `F_2^Γ`.
+3. Since `|Γ|` is odd, the Fourier transform `x ↦ (x̂(χ))_χ` identifies `F_2^Γ` with
+   `F_2 × F_4^{(|Γ|-1)/2}`: one coordinate for the trivial character, and one `a = x̂(χ) ∈ F_4` for each
+   pair `{χ, χ̄}`, with `x̂(χ̄) = ā`. The trivial coordinate drops out of `f`. Each pair contributes
+   `h_χ(a, a)`, where `h_χ` is the Hermitian form on `F_4^N` with entries `A_{uv} (1 + ω^{k_{p(v)} - k_{p(u)}})`.
+   So `Z_3 = 2^{-27N} 2^N ∏_{pairs} G(h_χ)`.
+4. The Gauss sum of a Hermitian form of rank `r` on `F_4^N` is `G = (-2)^r 4^{N-r}` (diagonalize; each
+   nondegenerate line gives `1 + 3·(-1) = -2`).
+5. **The rank.** `r_χ = S(T_1) + S(T_2) + S(T_0) - g(T_1, T_2, T_0)`. This follows by comparing `|Z_3|²` with
+   the overlap formula for stabilizer states: the χ-part of `S_Φ ∩ S_{UΦ}` is
+   `{s ∈ S ⊗ F_4 : ω s|_{T_1} + ω² s|_{T_2} ∈ S ⊗ F_4}`. Its dimension is invariant under local Cliffords and
+   additive, and the normal form of Bravyi, Fattal and Gottesman gives
+   `1` per local qubit, `0` per Bell pair between different groups, and `1` per GHZ triple.
+6. **The sign.** In the normal form, `S(T_1) + S(T_2) + S(T_0) = 2E + 3g`, with `E` the number of Bell pairs
+   between different groups. Hence `r_χ = 2E + 2g` is even, every `G(h_χ)` is positive, and
+   `Z_3 = 2^{-Σ_{pairs} r_χ} > 0`.
+7. Taking logarithms gives the theorem. The corollary is the formal cancellation.
 
 ## Checks
 
@@ -65,3 +74,7 @@ not proved. `Z_3` is real, because the relabelling `r ↦ -r` of the copies conj
   source: `F_2[Z_4^3]` is not semisimple. For qutrits it fails by arXiv:2612.15680: `F_3[Z_3^3]` is not
   semisimple.
 * The cancellation of `g` was checked with exact rational arithmetic.
+* Step 5 was compared character by character on 800 random graph states and assignments `k`, with no
+  mismatch. Over `F_4` the rank was even in all 3000 cases tried.
+* `Z_3 > 0` in about 32,000 random and structured cases (cycles, complete bipartite graphs, stars) with
+  `q = 3, 4, 5` and up to 11 qubits.
