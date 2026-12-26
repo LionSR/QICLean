@@ -1,0 +1,55 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{command}
+\title{The Genuine Multi-Entropy at R\'enyi Index Three: Graph States}
+\author{}
+\date{2026-12-26}
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{The source}
+
+Akella, Iizuka and Miyata,
+\href{https://arxiv.org/abs/2607.06050}{arXiv:2607.06050v1}, define the
+R\'enyi-$n$ multi-entropy of a pure state of $q$ parties by a replica
+contraction of $n^{q-1}$ copies (Appendix \texttt{app:Mdefinition}), the genuine
+four-partite multi-entropy $\mathrm{GM}^{(4)}_n(a)$
+(\texttt{eq:GM4\_definition}) and the R\'enyi tripartite information $I_{3,n}$
+(\texttt{eq:I3n\_definition}). For stabilizer states they report, from a
+numerical test on random graph states, that
+$\mathrm{GM}^{(4)}_3(a)=-(a-\tfrac19)I_3$ (\texttt{eq:GMn3}), and they leave a
+counting argument for it as an open question (Discussions).
+
+\section{The formalized statement}
+
+The formal theorem\footnote{\leanid{MultiEntropy.genuineMultiEntropy_three_graphState}
+    in \doclink{QICLean/Entropy/MultiEntropy/GenuineMultiEntropy}, with the
+    general formula \leanid{MultiEntropy.multiEntropy_three_graphState} in
+    \doclink{QICLean/Entropy/MultiEntropy/RenyiThree}.}
+proves the identity for every graph state
+$2^{-N/2}(-1)^{\sum_{uv\in E}x_ux_v}$ and every distribution of its qubits over
+the four parties. It also proves, for graph states and any number $q$ of parties,
+\begin{align}
+    S_3^{(q)}=\frac{\log 2}{4\cdot 3^{q-2}}\sum_{k\in\mathbb{Z}_3^{q-1}}
+    \operatorname{rank}_{\mathbb{F}_2}A_k,
+\end{align}
+where $A_k$ is the adjacency matrix restricted to the edges between qubits whose
+parties carry different labels $k$.
+
+\section{The missing reduction}
+
+The source states the identity for all stabilizer states. Every stabilizer state
+is carried to a graph state by a product of single-qubit Clifford unitaries
+(Van den Nest, Dehaene and De Moor, \emph{Phys.\ Rev.\ A} 69, 022316, 2004), and
+the replica contraction does not change when the same single-qubit unitary is
+applied to every copy of a qubit, because such a unitary commutes with the
+permutation of the copies. The formal development does not contain the first of
+these two facts. Elimination: formalize the local Clifford equivalence of
+stabilizer and graph states, or compute the replica contraction directly from
+the stabilizer group.
+
+\end{document}
