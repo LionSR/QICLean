@@ -126,6 +126,7 @@ public import QICLean.Algebra.Matrix.MinkowskiForm
 public import QICLean.Algebra.Matrix.MinkowskiReduction
 public import QICLean.Algebra.Matrix.MonomialFixedSubspace
 public import QICLean.Algebra.Matrix.MonomialMatrix
+public import QICLean.Algebra.Matrix.OrthogonalRowSupport
 public import QICLean.Algebra.Matrix.RankOneFactorization
 public import QICLean.Algebra.Matrix.RankOneSandwich
 public import QICLean.Algebra.Matrix.SkewSymmetricMatrix
