@@ -165,6 +165,17 @@ theorem cell_add_single {A : Finset (Fin m)} {a : Fin m} (ha : a ∉ A) (r : Fin
     · exact (mem_supp_add_single r a i).mpr ⟨fun _ e ↦ ha (e ▸ hi), fun _ ↦ h hi⟩
   simp only [cell, this]
 
+/-- Translation by `e_a` with `a ∈ A` does not change `supp r ⊆ A`. -/
+theorem supp_add_single_subset_iff {A : Finset (Fin m)} {a : Fin m} (ha : a ∈ A)
+    {r : Fin m → ZMod 2} : supp (r + Pi.single a 1) ⊆ A ↔ supp r ⊆ A := by
+  refine ⟨fun h i hi ↦ ?_, fun h i hi ↦ ?_⟩
+  · by_cases hia : i = a
+    · exact hia ▸ ha
+    · exact h ((mem_supp_add_single r a i).mpr ⟨fun _ ↦ hia, fun _ ↦ hi⟩)
+  · by_cases hia : i = a
+    · exact hia ▸ ha
+    · exact h (((mem_supp_add_single r a i).mp hi).mpr hia)
+
 /-- **Invariant functions have vanishing coefficients** on the sets containing the direction of the
 translation. -/
 theorem mobius_eq_zero_of_invariant {f : (Fin m → ZMod 2) → ZMod 2} {a : Fin m}
@@ -173,14 +184,7 @@ theorem mobius_eq_zero_of_invariant {f : (Fin m → ZMod 2) → ZMod 2} {a : Fin
   unfold mobius
   refine Finset.sum_involution (fun r _ ↦ r + Pi.single a 1) (fun r _ ↦ ?_) (fun r _ _ ↦ ?_)
     (fun r _ ↦ Finset.mem_univ _) (fun r _ ↦ ?_)
-  · have hs : supp (r + Pi.single a 1) ⊆ A ↔ supp r ⊆ A := by
-      refine ⟨fun h i hi ↦ ?_, fun h i hi ↦ ?_⟩
-      · by_cases hia : i = a
-        · exact hia ▸ ha
-        · exact h ((mem_supp_add_single r a i).mpr ⟨fun _ ↦ hia, fun _ ↦ hi⟩)
-      · by_cases hia : i = a
-        · exact hia ▸ ha
-        · exact h (((mem_supp_add_single r a i).mp hi).mpr hia)
+  · have hs := supp_add_single_subset_iff (r := r) ha
     simp only [hs, hf]
     split_ifs <;> exact CharTwo.add_self_eq_zero _
   · intro h
