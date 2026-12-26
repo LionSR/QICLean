@@ -83,21 +83,18 @@ product is the identity matrix.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:kraus_map_iterate_word_expansion,
         thm:choi_kraus_outer_product,
         thm:finite_frame_posdef}
-    The Kraus operators of $E^m$ are the matrices $K_\sigma$ with
-    $\sigma\in I^m$. Hence, by Theorem~\ref{thm:choi_kraus_outer_product}, with
-    $(v_\sigma)_{(a,b)}=D^{-1/2}(K_\sigma)_{ab}$,
+    The Kraus operators of $E^m$ are the $K_\sigma$, $\sigma\in I^m$. By
+    Theorem~\ref{thm:choi_kraus_outer_product}, with $(v_\sigma)_{(a,b)}=D^{-1/2}(K_\sigma)_{ab}$,
     \begin{tnmath}
         \[ \bigl(\tau_{E^m}\bigr)_{(a,b),(a',b')} = \frac1D\; \tn{ K : left=a & K & \cdots & K : right=b \\ \bar K : left=a' & \bar K & \cdots & \bar K : right=b' }
             = \sum_{\sigma\in I^m}(v_\sigma)_{(a,b)}\overline{(v_\sigma)_{(a',b')}} . \]
     \end{tnmath}
-    By the finite-frame criterion, Theorem~\ref{thm:finite_frame_posdef}, this
-    is positive definite exactly when the vectors $v_\sigma$ span
-    $\C^{D\times D}$, that is, when the matrices $K_\sigma$ span $\MN{D}$.
+    By Theorem~\ref{thm:finite_frame_posdef} this is positive definite exactly when the $v_\sigma$, that is
+    the $K_\sigma$, span.
 \end{proof}
 
 \begin{theorem}[Choi matrix of a trace-factorized map]
@@ -173,27 +170,20 @@ product is the identity matrix.
     \cite[Theorem~6.8(1,3,4)]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{cor:kraus_iterate_eventual_choi_posdef}
-    Irreducibility gives a positive-definite density matrix $\rho$ fixed by
-    $E$. Put $P_\rho(X)=\operatorname{tr}(X)\rho$ and $N=E-P_\rho$. The trivial
-    peripheral spectrum implies $N^m\to0$, while $E^m=P_\rho+N^m$ for
-    $m\geq1$, because $P_\rho N=NP_\rho=0$. So
+    Let $\rho>0$ be the density matrix fixed by $E$, $P_\rho(X)=\operatorname{tr}(X)\rho$ and $N=E-P_\rho$. As
+    $P_\rho N=NP_\rho=0$, $E^m=P_\rho+N^m$, and $N^m\to0$ by the trivial peripheral spectrum:
     \begin{tnmath}
         \[ E^m = \tn{ K & K & \cdots & K \\ \bar K & \bar K & \cdots & \bar K } \longrightarrow \tn{ \rho) & ( \\ & } = P_\rho . \]
     \end{tnmath}
-    The Choi matrix depends linearly, hence continuously, on the map, so
+    So
     \begin{align}
         \tau_{E^m}&\longrightarrow\tau_{P_\rho}
         =\tfrac1D\,\rho\otimes\Id>0.
         \notag
     \end{align}
-    The matrices $\tau_{E^m}$ are Hermitian, and Hermitian matrices close to a
-    positive-definite matrix are positive definite. Thus $\tau_{E^m}>0$ for
-    every sufficiently large $m$, and
-    Corollary~\ref{cor:kraus_iterate_eventual_choi_posdef} gives
-    $\mathcal S_m=\MN{D}$.
+    Hence $\tau_{E^m}>0$ for large $m$; use Corollary~\ref{cor:kraus_iterate_eventual_choi_posdef}.
 \end{proof}
 
 \begin{theorem}[Eventual Choi positivity gives eventual vector spread]

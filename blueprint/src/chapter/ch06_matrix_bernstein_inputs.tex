@@ -33,16 +33,11 @@ $A\le B$ is the order of Hermitian matrices.
     $e^{\theta x}\le1+\theta x+g(\theta)x^{2}$.
 \end{theorem}
 \begin{proof}\leanok
-    This is the scalar inequality in the proof
-    of~\cite[Lemma~6.7]{Tropp2012User}. If $0\le x\le R$, write $x=sR$ with
-    $0\le s\le1$. The exponential series gives
+    As in the proof of~\cite[Lemma~6.7]{Tropp2012User}, for $x=sR$, $0\le s\le1$,
     $e^{\theta x}-1-\theta x=\sum_{q\ge2}s^{q}(\theta R)^{q}/q!
-        \le s^{2}\sum_{q\ge2}(\theta R)^{q}/q!=g(\theta)x^{2}$,
-    since $s^{q}\le s^{2}$ and $\theta R\ge0$. If $x<0$, then
-    $u=\theta x\le0$ and $e^{u}\le1+u+u^{2}/2$, because
-    $1+u+u^{2}/2-e^{u}$ has derivative $1+u-e^{u}\le0$ and vanishes at $u=0$.
-    Finally $\theta^{2}/2\le g(\theta)$, since
-    $e^{v}\ge1+v+v^{2}/2$ for $v=\theta R\ge0$.
+    \le s^{2}\sum_{q\ge2}(\theta R)^{q}/q!=g(\theta)x^{2}$. For $x<0$ and $u=\theta x$,
+    $e^{u}\le1+u+u^{2}/2$, because $1+u+u^{2}/2-e^{u}$ vanishes at $0$ with derivative $1+u-e^{u}\le0$, and
+    $\theta^{2}/2\le g(\theta)$, as $e^{v}\ge1+v+v^{2}/2$ for $v=\theta R\ge0$.
 \end{proof}
 
 \begin{theorem}[Bernstein estimate of the function $g$]
@@ -76,14 +71,11 @@ $A\le B$ is the order of Hermitian matrices.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bernstein_function_estimate}
-    This is the choice of parameter in the proof
-    of~\cite[Theorem~6.6.1]{Tropp2015Introduction}. If $t=0$ both sides vanish.
-    Let $t>0$ and $D=\sigma^{2}+Rt/3>0$. If $\sigma^{2}=0$, then
-    $\theta=3/R$ and the left side is $-3t/R\le-3t/(2R)$. If $\sigma^{2}>0$, then
-    $\theta R<3$ and $1-\theta R/3=\sigma^{2}/D$, so
-    Theorem~\ref{thm:bernstein_function_estimate} gives
-    $g(\theta)\sigma^{2}\le\theta^{2}D/2=t^{2}/(2D)$, and
-    $-\theta t+t^{2}/(2D)=-t^{2}/(2D)$.
+    As in the proof of~\cite[Theorem~6.6.1]{Tropp2015Introduction}, let $t>0$ and
+    $D=\sigma^{2}+Rt/3$. If $\sigma^{2}=0$, then $\theta=3/R$ and $-3t/R\le-3t/(2R)$. If $\sigma^{2}>0$,
+    then $\theta R<3$ and $1-\theta R/3=\sigma^{2}/D$, so
+    $g(\theta)\sigma^{2}\le\theta^{2}D/2=t^{2}/(2D)$ by Theorem~\ref{thm:bernstein_function_estimate}, and
+    $\theta t=t^{2}/D$.
 \end{proof}
 
 \subsection{Matrix inequalities}
@@ -98,10 +90,8 @@ $A\le B$ is the order of Hermitian matrices.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:scalar_bernstein_bound}
-    Every eigenvalue of $Y$ is at most $R$. Both sides are functions of $Y$, so
-    Theorem~\ref{thm:scalar_bernstein_bound} applied to each eigenvalue gives the
-    claim by the functional calculus, as in the proof
-    of~\cite[Lemma~6.7]{Tropp2012User}.
+    As in the proof of~\cite[Lemma~6.7]{Tropp2012User}, apply Theorem~\ref{thm:scalar_bernstein_bound} to
+    the eigenvalues of $Y$, which are at most $R$.
 \end{proof}
 
 \begin{theorem}[Logarithm of a perturbed identity]
@@ -235,13 +225,7 @@ $A\le B$ is the order of Hermitian matrices.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:rayleigh_trace_exp}
-    If $Z=0$ the right side is $d_1+d_2\ge1$. Otherwise $\|Z^{*}Z\|=\|Z\|^{2}$ is
-    an eigenvalue of the positive semidefinite matrix $Z^{*}Z$; let $v$ be a unit
-    eigenvector and $x=(Zv,\|Z\|v)$. Then
-    $\mathcal{D}(Z)x=(\|Z\|Zv,\|Z\|^{2}v)$, so
-    $\langle x,\theta\mathcal{D}(Z)x\rangle=2\theta\|Z\|^{3}$ and
-    $\langle x,x\rangle=2\|Z\|^{2}$. Theorem~\ref{thm:rayleigh_trace_exp} applied
-    to $\theta\mathcal{D}(Z)$ and $x$ gives the claim. With
-    Theorem~\ref{thm:trace_exp_eigenvalue_tail} this is the step from the
-    Hermitian to the rectangular case in~\cite[Theorem~1.6]{Tropp2012User}.
+    If $Z=0$, the right side is $d_1+d_2\ge1$. Otherwise let $v$ be a unit eigenvector of $Z^{*}Z$ for
+    $\|Z\|^{2}$ and $x=(Zv,\|Z\|v)$. Then $\mathcal{D}(Z)x=\|Z\|x$; apply
+    Theorem~\ref{thm:rayleigh_trace_exp}, as in~\cite[Theorem~1.6]{Tropp2012User}.
 \end{proof}

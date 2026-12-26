@@ -39,11 +39,8 @@ to which $G$ is close.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:projection_quadratic_bounds,lem:projected_positive_energy}
-    Decompose $t=P_Gt+(t-P_Gt)$ and apply the weighted positive-form
-    inequality. The first term has energy at most $E_0\|t\|^2$,
-    since $P_G$ is a contraction. The second has energy at most
-    $A\delta\|t\|^2$ by the projection-error bound. Multiplication by
-    the two positive weights gives the assertion.
+    Apply the weighted positive-form inequality to $t=P_Gt+(t-P_Gt)$. The first term has energy at most
+    $E_0\|t\|^2$, the second at most $A\delta\|t\|^2$.
 \end{proof}
 
 These estimates are used for the soft target in

@@ -19,19 +19,13 @@ For $p\in\mathbb N$ and $c,\alpha>0$, write
     For every $p\in\mathbb N$, $c>0$, and $\alpha>0$, the series
     in~(\ref{eq:stretched_moment}) is summable.
 \end{theorem}
-\begin{proof}
-    \leanok
-    The exponential $e^{-ct}$ decays faster than the power
-    $t^{(-p-2)/\alpha}$ as $t\to\infty$.  Substitute $t=n^\alpha$;
-    since $\alpha>0$, this tends to infinity and gives
-    $e^{-cn^\alpha}\leq n^{-p-2}$ for all sufficiently large $n$.
-    For these $n$, also require $n\geq1$.  Then
+\begin{proof}\leanok
+    As $e^{-ct}$ decays faster than $t^{(-p-2)/\alpha}$, $t=n^\alpha$ gives $e^{-cn^\alpha}\leq n^{-p-2}$ for
+    large $n$, and then
     \begin{align}
         (1+n)^p e^{-cn^\alpha}
          & \leq (2n)^p n^{-p-2}=2^p n^{-2}.
         \label{eq:stretched_moment_comparison}
     \end{align}
-    The summands are nonnegative, and $\sum_{n\geq1}n^{-2}$ converges.
-    Comparison outside a finite initial segment proves the claim.
 \end{proof}
 

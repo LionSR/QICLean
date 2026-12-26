@@ -48,12 +48,10 @@ $\C^I$. For $b>0$, real powers of $x+b\Id$ are taken on the full space.
     $x\mapsto(x+b\Id)^r$ is continuous on the positive semidefinite cone.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:positive_identity_shift}
-    The affine map $x\mapsto x+b\Id$ is continuous and, by
-    Theorem~\ref{thm:positive_identity_shift}, takes the positive
-    semidefinite cone into the strictly positive matrices. Continuous functional calculus makes $y\mapsto y^r$ continuous on that set.
+    The affine map $x\mapsto x+b\Id$ takes the cone into the strictly positive matrices
+    (Theorem~\ref{thm:positive_identity_shift}), where $y\mapsto y^r$ is continuous.
 \end{proof}
 
 \begin{theorem}[Spectrum of a shifted density matrix]
@@ -64,16 +62,10 @@ $\C^I$. For $b>0$, real powers of $x+b\Id$ are taken on the full space.
     $\spec(x+b\Id)\subseteq[b,1+b]$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:positive_identity_shift}
-    Positivity and the trace condition give
-    $\|x\|\le\tr(x)=1$, hence $0\le x\le\Id$.
-    Adding $b\Id$ yields
-    $b\Id\le x+b\Id\le(1+b)\Id$.
-    The matrix $x+b\Id$ is Hermitian by
-    Theorem~\ref{thm:positive_identity_shift}, so these order inequalities
-    give the corresponding lower and upper bounds on its spectrum.
+    As $\|x\|\le\tr(x)=1$, $b\Id\le x+b\Id\le(1+b)\Id$, and $x+b\Id$ is Hermitian by
+    Theorem~\ref{thm:positive_identity_shift}.
 \end{proof}
 
 \begin{theorem}[Norm bounds for shifted density powers]
@@ -86,13 +78,8 @@ $\C^I$. For $b>0$, real powers of $x+b\Id$ are taken on the full space.
     If $r\ge0$, then $\|(x+b\Id)^r\|\le(1+b)^r$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:positive_identity_shift, thm:shifted_density_spectrum}
-    The norm estimate for continuous functional calculus bounds
-    $\|(x+b\Id)^r\|$ by any uniform bound on $|t^r|$ over
-    $t\in\spec(x+b\Id)$. By
-    Theorem~\ref{thm:shifted_density_spectrum}, $b\le t\le1+b$.
-    The function $t\mapsto t^r$ is decreasing for $r\le0$ and increasing for
-    $r\ge0$, so its bounds are $b^r$ and $(1+b)^r$.
+    The norm is at most the largest $t^r$ on $b\le t\le1+b$ (Theorem~\ref{thm:shifted_density_spectrum}),
+    which is $b^r$ for $r\le0$ and $(1+b)^r$ for $r\ge0$.
 \end{proof}

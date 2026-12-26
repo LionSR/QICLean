@@ -58,32 +58,19 @@
     \uses{def:density_matrix_majorization, def:density_unitary_mixture,
         lem:density_unitary_stochastic, thm:vector_majorization_equivalences,
         thm:birkhoff_doubly_stochastic}
-    Choose spectral decompositions
-    $\rho=V_\rho\operatorname{diag}(\lambda^\rho)V_\rho^\dagger$ and
-    $\sigma=V_\sigma\operatorname{diag}(\lambda^\sigma)V_\sigma^\dagger$.
-    Every function on the finite spectra admits functional calculus, and
-    $\operatorname{Re}\tr f(\rho)=\sum_j f(\lambda^\rho_j)$, with the
-    analogous identity for $\sigma$. The convex trace characterization
-    therefore follows from vector majorization.
-
-    If $\rho\succ\sigma$, vector majorization gives a doubly stochastic
-    matrix $M$ with $\lambda^\sigma=M\lambda^\rho$.
-    Write $M=\sum_\tau p_\tau P_\tau$ by Birkhoff's theorem, with
-    $p_\tau\geq0$ and $\sum_\tau p_\tau=1$.
-    Conjugating the resulting diagonal-matrix identity gives
-    (\ref{eq:density_unitary_mixture}) with
-    $U_\tau=V_\sigma P_\tau V_\rho^\dagger$.
-
-    Conversely, suppose (\ref{eq:density_unitary_mixture}) holds and set
-    $W_i=V_\sigma^\dagger U_iV_\rho$.
-    Conjugating the mixture by $V_\sigma^\dagger$ and comparing diagonal
-    entries gives
+    Diagonalize $\rho=V_\rho\operatorname{diag}(\lambda^\rho)V_\rho^\dagger$ and
+    $\sigma=V_\sigma\operatorname{diag}(\lambda^\sigma)V_\sigma^\dagger$. As
+    $\operatorname{Re}\tr f(\rho)=\sum_j f(\lambda^\rho_j)$, (1)$\Leftrightarrow$(2) is vector majorization.
+    If $\rho\succ\sigma$, then $\lambda^\sigma=M\lambda^\rho$ with $M$ doubly stochastic, so
+    $M=\sum_\tau p_\tau P_\tau$ by Birkhoff's theorem, and $U_\tau=V_\sigma P_\tau V_\rho^\dagger$ gives
+    (\ref{eq:density_unitary_mixture}). Conversely, given (\ref{eq:density_unitary_mixture}), put
+    $W_i=V_\sigma^\dagger U_iV_\rho$. The diagonal entries give
     \begin{align}
         \lambda^\sigma_k&=\sum_l M_{kl}\lambda^\rho_l,
-        &M_{kl}&=\sum_i p_i |(W_i)_{kl}|^2.
+        &M_{kl}&=\sum_i p_i |(W_i)_{kl}|^2
         \label{eq:density_mixture_stochastic}
     \end{align}
-    By Lemma~\ref{lem:density_unitary_stochastic} the mixture $M$ is doubly stochastic, so $\rho\succ\sigma$.
+    and $M$ is doubly stochastic by Lemma~\ref{lem:density_unitary_stochastic}.
 \end{proof}
 
 \begin{lemma}[Positive dimension of a density matrix]

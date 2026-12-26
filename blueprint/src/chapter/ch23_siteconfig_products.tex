@@ -46,13 +46,10 @@ algebra of operators supported on a region $D$.
     product vector with $\ket{\phi^v}$ replaced by $c\ket{\phi^v}$ at one site,
     and $\bigotimes_v c_v\ket{\phi^v}=(\prod_v c_v)\bigotimes_v\ket{\phi^v}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     The coefficient of $(\bigotimes_v m_v)\ket\pi$ at $\sigma$ is
-    $\sum_\tau\prod_v (m_v)_{\sigma(v)\tau(v)}\phi^v_{\tau(v)}$, and the sum of
-    a product over all configurations is the product of the sums over each
-    site. The expectation is the same computation for the dot product, and the
-    scalar identities are distributivity of the product.
+    $\sum_\tau\prod_v (m_v)_{\sigma(v)\tau(v)}\phi^v_{\tau(v)}$, the product of the sums over each site. The
+    expectation is the same computation.
 \end{proof}
 
 \begin{lemma}[Diagonal entries of disjointly supported products]
@@ -121,12 +118,9 @@ otherwise.
         \[ \iota_{e_1}(X_1)\,\iota_{e_2}(X_2) = \tn{ | & X_1 & & | & | \\ | & | & | & X_2 & } = \tn{ | & | & | & X_2 & \\ | & X_1 & & | & | } = \tn{ | & X_1 & & X_2 & }\,. \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Induct on $K$. Adding the operator $\iota_{e_a}(X_a)$, the sum over the
-    intermediate configuration collapses to the configuration equal to $y$ on
-    $e_a(J_a)$ and to $x$ elsewhere, since the entries of $\iota_{e_a}(X_a)$
-    vanish unless its two configurations agree outside $e_a(J_a)$.
+\begin{proof}\leanok
+    Induct on $K$: in the product with $\iota_{e_a}(X_a)$ only the intermediate configuration equal to $y$ on
+    $e_a(J_a)$ and to $x$ elsewhere contributes.
 \end{proof}
 
 \begin{lemma}[Products of matrices placed on disjoint windows]
@@ -213,13 +207,9 @@ otherwise.
         \[ \tn{ | & X & & | & | \\ v_1 : state, green & z & z & v_4 : state, green & v_5 : state, green }\,. \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
-    By Lemma~\ref{lem:siteconfig_placed_products} the entry of the product at
-    $(x,y)$ is
-    $\prod_k\delta_{y|_{S_k},f_k(x|_{S_k})}$ when $x$ and $y$ agree outside
-    $\bigcup_k S_k$, and $0$ otherwise, which is $\delta_{y,\rho(x)}$. For a
-    single placed operator, only the input configuration equal to
-    $(z,\dots,z)$ on $S$ and to $y$ outside $S$ contributes to
-    $(\iota_e(X)\ket\pi)(y)$.
+\begin{proof}\leanok
+    By Lemma~\ref{lem:siteconfig_placed_products} the entry at $(x,y)$ is
+    $\prod_k\delta_{y|_{S_k},f_k(x|_{S_k})}$ if $x=y$ outside $\bigcup_k S_k$ and $0$ otherwise, that is,
+    $\delta_{y,\rho(x)}$. In $(\iota_e(X)\ket\pi)(y)$ only the input $(z,\dots,z)$ on $S$ and $y$ outside
+    contributes.
 \end{proof}

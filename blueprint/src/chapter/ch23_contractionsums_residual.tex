@@ -24,16 +24,10 @@
     \end{align*}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Apply Theorem~\ref{thm:regional_truncation_low_from_conjugation} with
-    $r=c-u$ and the cutoff $p+T$: the hard excess
-    $A-\min(A,p+T)$ has norm at most
-    $e^{-s(p+T-c)-1}s^{-1}C/(u-E-C)$ on $G$. The positive matrix $A-pI$
-    obeys the soft--hard restricted comparison with error $(t/m)(T/t)^m$,
-    and the scalar shift identity gives
-    $(A-pI)-\min(A-pI,T)=A-\min(A,p+T)$. This is the estimate
-    of~\cite[lemma on the exponential approximation, lines 1195--1255]{Arad2016RigorousRG},
-    with the conjugation bound
-    of~\cite[Theorem \texttt{lowspec}]{Arad2014Connecting} as a hypothesis.
+\begin{proof}\leanok
+    By Theorem~\ref{thm:regional_truncation_low_from_conjugation} with $r=c-u$ and cutoff $p+T$, the hard
+    excess $A-\min(A,p+T)=(A-pI)-\min(A-pI,T)$ has norm at most $e^{-s(p+T-c)-1}s^{-1}C/(u-E-C)$ on $G$. The
+    soft--hard comparison for $A-pI\ge0$ adds $(t/m)(T/t)^m$. This is the estimate
+    of~\cite[lemma on the exponential approximation, lines 1195--1255]{Arad2016RigorousRG}, with the
+    conjugation bound of~\cite[Theorem \texttt{lowspec}]{Arad2014Connecting} as a hypothesis.
 \end{proof}

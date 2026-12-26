@@ -70,27 +70,20 @@ propagation argument in \cite{OpenAI2026AreaLaw},
     (\ref{eq:poisson_shell_expectation}) is
     $M e^{vt-a(D_S(y)_{\mathbb R})^\alpha}$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:stretched_ball_half_rate, lem:stretched_ball_nonneg,
         lem:stretched_ball_zero, thm:poisson_word_spatial_expectation,
         thm:poisson_word_spatial_zero}
-    Apply Theorem~\ref{thm:stretched_ball_half_rate} to
-    (\ref{eq:poisson_shell_counts}).  It gives $a>0$ and, for every
-    $y\in Y$,
+    Theorem~\ref{thm:stretched_ball_half_rate} and (\ref{eq:poisson_shell_counts}) give $a>0$ and
     \begin{align}
         \sum_{z\in Y}A_{C,c,\alpha}(y,z)
         e^{a(\delta(y,z)_{\mathbb R})^\alpha}
          & \leq v.
         \label{eq:poisson_shell_row}
     \end{align}
-    Clearly $v\geq0$. By Lemmas~\ref{lem:stretched_ball_nonneg}
-    and~\ref{lem:stretched_ball_zero}, $A_{C,c,\alpha}\geq0$, and it vanishes where
-    $\delta(y,z)=\infty$. With~(\ref{eq:poisson_shell_increment}) and
-    (\ref{eq:poisson_shell_row}) these are the hypotheses
-    of Theorem~\ref{thm:poisson_word_spatial_expectation}, with $M$ for $C$, and of
-    Theorem~\ref{thm:poisson_word_spatial_zero}, which gives the vanishing when
-    $D_S(y)=\infty$.
+    By Lemmas~\ref{lem:stretched_ball_nonneg} and~\ref{lem:stretched_ball_zero}, $A_{C,c,\alpha}\geq0$
+    vanishes where $\delta(y,z)=\infty$. So Theorem~\ref{thm:poisson_word_spatial_expectation} applies, with $M$
+    for $C$, and Theorem~\ref{thm:poisson_word_spatial_zero} when $D_S(y)=\infty$.
 \end{proof}
 
 The rates~(\ref{eq:poisson_shell_rates}) depend only on $C,c,\alpha,B,V$ and

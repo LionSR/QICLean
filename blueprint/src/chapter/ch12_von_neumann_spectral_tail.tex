@@ -16,11 +16,9 @@
   Empty sums vanish, and $\log0=0$.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{thm:entropy_concentration}
-  Apply the finite probability entropy bound to the first $\min(n,D)$
-  eigenvalues. Their complement has mass at most $\varepsilon$.
-  The logarithm of the retained cardinality is at most $\log D$;
-  when that cardinality is zero, use $\log0=0\le\log D$.
+    \uses{thm:entropy_concentration}
+    Apply the finite probability entropy bound to the first $\min(n,D)$ eigenvalues; the others have mass at
+    most $\varepsilon$.
 \end{proof}
 
 \begin{theorem}[Auxiliary entropy bound from low-rank approximation]

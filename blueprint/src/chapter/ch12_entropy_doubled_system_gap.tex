@@ -208,14 +208,10 @@ residual into positive semidefinite terms.
 \begin{proof}\leanok
     \uses{thm:physical_buffer_contraction, thm:doubled_vector_properties,
         thm:doubled_lower_gap, thm:doubled_unitary_transport}
-    The partial swap is unitary by
-    Theorem~\ref{thm:physical_buffer_contraction}.
-    Apply Theorem~\ref{thm:doubled_vector_properties} to obtain the
-    normalized vector $\Psi$ and its eigenvalue $2E_0$.
-    Theorem~\ref{thm:doubled_lower_gap} gives
-    (\ref{eq:doubled_gap_bound}), and
-    Theorem~\ref{thm:doubled_unitary_transport}, with $U=F$ on the
-    doubled space, gives~(\ref{eq:doubled_swap_conclusions}).
+    The partial swap is unitary (Theorem~\ref{thm:physical_buffer_contraction}).
+    Theorem~\ref{thm:doubled_vector_properties} gives $\|\Psi\|=1$ and the eigenvalue $2E_0$,
+    Theorem~\ref{thm:doubled_lower_gap} gives (\ref{eq:doubled_gap_bound}), and
+    Theorem~\ref{thm:doubled_unitary_transport} with $U=F$ transports them.
 \end{proof}
 
 If $\Delta>0$ in Theorem~\ref{thm:doubled_partial_swap_gap}, then
@@ -286,8 +282,7 @@ at $E_0$ has dimension two.
     $H-E_0I\ge\Delta(I-\ketbra{\Omega}{\Omega})$.
 \end{theorem}
 \begin{proof}\leanok
-    The eigenvalue $E_0$ is simple, so $\Omega$ is, up to a phase, its vector in
-    an orthonormal eigenbasis of $H$. In this basis
-    $H-E_0I-\Delta(I-\ketbra{\Omega}{\Omega})$ is diagonal, with entry $0$ at
-    $\Omega$ and entries $\lambda-E_0-\Delta\ge0$ at the other eigenvectors.
+    As $E_0$ is simple, $\Omega$ is, up to a phase, in an orthonormal eigenbasis of $H$. There
+    $H-E_0I-\Delta(I-\ketbra{\Omega}{\Omega})$ is diagonal, with entry $0$ at $\Omega$ and
+    $\lambda-E_0-\Delta\ge0$ elsewhere.
 \end{proof}

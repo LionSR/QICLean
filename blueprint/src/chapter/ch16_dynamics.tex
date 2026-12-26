@@ -59,12 +59,9 @@ a site.
             $D\cap T_i\neq\varnothing$, then $a$ commutes with $H_\Phi$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The first statement and the last item are sums of commutation relations of the
-    terms, and the terms with $T_i\cap D=\varnothing$ commute with $a$ because the
-    operators of disjoint regions commute. Item 1 holds since
-    $h_i\in\mathcal A(T_i)\subseteq\mathcal A(D)$.
+\begin{proof}\leanok
+    The terms with $T_i\cap D=\varnothing$ commute with $a$, since operators of disjoint regions commute.
+    Item 1 is $h_i\in\mathcal A(T_i)\subseteq\mathcal A(D)$. Sum over the terms.
 \end{proof}
 
 \begin{definition}[Interaction]
@@ -593,12 +590,9 @@ are the region expectations.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:dynamics_commutator_ring, def:sites_observable_net}
-    $F_S(t)$ is the norm of a linear map that depends continuously on $t$,
-    through $e^{\pm itH}$. Replacing $t$ by $-t$ in $e^{itH}$ is replacing $H$
-    by $-H$. At $t=0$ the map is $A\mapsto[A,B]$, whose norm is at most
-    $2\lVert B\rVert$ by Lemma~\ref{lem:dynamics_commutator_ring}, and which
-    vanishes on $\mathcal A_S$ when $B\in\mathcal F_Y$ with $Y$ disjoint from $S$, by
-    Definition~\ref{def:sites_observable_net}.
+    $F_S(t)$ is the norm of a linear map continuous in $t$ through $e^{\pm itH}$. At $t=0$ this is
+    $A\mapsto[A,B]$, of norm at most $2\lVert B\rVert$ by Lemma~\ref{lem:dynamics_commutator_ring}, and
+    zero on $\mathcal A_S$ for $B\in\mathcal F_Y$ by Definition~\ref{def:sites_observable_net}.
 \end{proof}
 
 \begin{theorem}[Local commutator recursion]
@@ -616,19 +610,14 @@ are the region expectations.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:dynamics_commutator_ring, def:sites_local_net}
-    Write $H=H_S+H'$, where $H'$ collects the terms with supports disjoint from
-    $S$; by Definition~\ref{def:sites_local_net}, $H'$ commutes with every
-    $A\in\mathcal A_S$. In the interaction picture with respect to $H'$,
-    differentiating
-    $s\mapsto e^{isH'}[A,e^{-isH}Be^{isH}]e^{-isH'}$ leaves only the
-    commutator with $H_S$, and integrating from $0$ to $t$ gives
+    Write $H=H_S+H'$, where $H'$ collects the terms disjoint from $S$, which commute with every
+    $A\in\mathcal A_S$ (Definition~\ref{def:sites_local_net}). The derivative of
+    $s\mapsto e^{isH'}[A,e^{-isH}Be^{isH}]e^{-isH'}$ has only the commutator with $H_S$, so
     $\lVert[A,\tau_{-t}(B)]\rVert\leq\lVert[A,B]\rVert+2\lVert A\rVert
-    \int_0^t\lVert[H_S,\tau_{-s}(B)]\rVert\,ds$. Expanding $H_S$ into its terms
-    and bounding each term by $\lVert h_j\rVert F_{T_j}(s)$ proves the claim;
-    this is the argument of~\cite[Appendix~A]{HastingsKoma2006SpectralGap}.
+    \int_0^t\lVert[H_S,\tau_{-s}(B)]\rVert\,ds$. Bound each term of $H_S$ by
+    $\lVert h_j\rVert F_{T_j}(s)$, as in~\cite[Appendix~A]{HastingsKoma2006SpectralGap}.
     % Hastings--Koma, arXiv:math-ph/0507008, Appendix A, (A.12)--(A.14).
-    For nearest-neighbour terms on a square lattice, the supports $T_j$ that meet a region $S$ of two sites are the
-    red bonds:
+    For nearest-neighbour terms on a square lattice the $T_j$ that meet $S$ are red:
     \begin{tnmath}
         \[ \tn[lattice, gap=1.2]{ S : region, blue, below \on (3,2)..(4,2) \\ \wire (x,2), (x+1,2) : red \for x=2..4 \\ \wire (x,y), (x,y+1) : red \for x=3..4, y=1..2 \\ \wire (x,1), (x+1,1) : gray \for x=1..5 \\ \wire (x,3), (x+1,3) : gray \for x=1..5 \\ \wire (1,2), (2,2) : gray \\ \wire (5,2), (6,2) : gray \\ \wire (x,y), (x,y+1) : gray \for x=1..2, y=1..2 \\ \wire (x,y), (x,y+1) : gray \for x=5..6, y=1..2 \\ : point \for x=1..6, y=1..3 }\,. \]
     \end{tnmath}
@@ -682,11 +671,9 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     that generators with the same index are counted separately.
 \end{lemma}
 \begin{proof}\leanok
-    The maximum of $f_i/w_i$ satisfies the scalar inequality
-    $M(t)\leq c+v\int_0^tM$, to which Gr\"onwall's inequality applies. For
-    $b_i=0$, integrate the first bound once more. With a separate index set for
-    the generators, summing $a_{ik}$ over the generators $k$ with $e(k)=j$
-    reduces the system to the first form.
+    Apply Gr\"onwall's inequality to $M=\max_if_i/w_i$, for which $M(t)\leq c+v\int_0^tM$. For $b_i=0$,
+    integrate the first bound once more. With a separate index set, sum $a_{ik}$ over the $k$ with
+    $e(k)=j$.
 \end{proof}
 
 \begin{theorem}[Lieb--Robinson bound of Hastings and Koma]
@@ -719,16 +706,13 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
 \begin{proof}\leanok
     \uses{thm:dynamics_recursion, lem:dynamics_volterra, lem:dynamics_commutator_norm,
         thm:dynamics_closed_region}
-    If $S$ is empty, $A$ is a multiple of the identity. Otherwise let $t\geq0$
-    and $s>0$, and index the recursion of
-    Theorem~\ref{thm:dynamics_recursion} by the nonempty regions $Z$, with weights
+    If $S=\emptyset$, $A$ is a multiple of the identity. Let $S\ne\emptyset$, $t\geq0$ and $s>0$; for $s=0$ let $s$ decrease to $0$, for $t<0$ use $-\Phi$.
+    In the recursion of Theorem~\ref{thm:dynamics_recursion} give a region $Z$ the weight
     $w_Z=\lvert Z\rvert e^{-\mu\min(n,d_G(Z,Y))}$. If $T_k$ meets $Z$, then
-    $d_G(Z,Y)\leq d_G(T_k,Y)+D_k$, so $w_{T_k}\leq\lvert T_k\rvert e^{\mu D_k}
-    e^{-\mu\min(n,d_G(Z,Y))}$, and summing over the sites of $Z$ gives the row
-    bound of Lemma~\ref{lem:dynamics_volterra} with $v=2s$. The initial values
-    are at most $2\lVert B\rVert w_Z$ and vanish at $Z=S$, so the last bound of
-    that lemma applies. The case $s=0$ follows by letting $s$ decrease to $0$,
-    and $t<0$ by applying the result to $-\Phi$.
+    $d_G(Z,Y)\leq d_G(T_k,Y)+D_k$, so
+    $w_{T_k}\leq\lvert T_k\rvert e^{\mu D_k}e^{-\mu\min(n,d_G(Z,Y))}$. Hence
+    Lemma~\ref{lem:dynamics_volterra} applies with $v=2s$. The initial values are at most
+    $2\lVert B\rVert w_Z$ and vanish at $Z=S$.
 \end{proof}
 
 \begin{theorem}[Lieb--Robinson bound in graph distance]
@@ -761,17 +745,12 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
 \begin{proof}\leanok
     \uses{thm:dynamics_recursion, lem:dynamics_volterra, lem:dynamics_commutator_norm,
         thm:dynamics_lieb_robinson_hastings_koma}
-    For $t\geq0$ apply Theorem~\ref{thm:dynamics_recursion} to every support
-    $T_k$. Supports that meet have anchors at distance at most $2R$, so the
-    weights $w_k=e^{-\mu\min(n,d_G(a_k,Y))}$ satisfy the row bound of
-    Lemma~\ref{lem:dynamics_volterra} with $v=2v_Rb_0e^{2\mu R}$, and the
-    initial values are at most $2\lVert B\rVert e^{\mu R}w_k$. For $t<0$ apply
-    the result to $-\Phi$. For general regions $S$ and $Y$, if they meet then
-    $n=0$ and $F_S(t)\leq2\lVert B\rVert$; otherwise
-    Theorem~\ref{thm:dynamics_lieb_robinson_hastings_koma} with $D_k=R$ and
-    $s=v_R|b_0|e^{\mu R}$ gives
-    $2\lvert S\rvert\lVert B\rVert e^{2v_R|b_0|e^{\mu R}|t|-\mu n}$, which is at
-    most both stated bounds.
+    Let $t\geq0$; otherwise use $-\Phi$. Anchors of supports that meet have distance at most $2R$, so the
+    weights $w_k=e^{-\mu\min(n,d_G(a_k,Y))}$ satisfy the row bound of Lemma~\ref{lem:dynamics_volterra}
+    with $v=2v_Rb_0e^{2\mu R}$ for the recursion of Theorem~\ref{thm:dynamics_recursion}, whose initial
+    values are at most $2\lVert B\rVert e^{\mu R}w_k$. If $S\cap Y\neq\emptyset$, then $n=0$ and
+    $F_S(t)\leq2\lVert B\rVert$; otherwise use
+    Theorem~\ref{thm:dynamics_lieb_robinson_hastings_koma} with $D_k=R$ and $s=v_R|b_0|e^{\mu R}$.
 \end{proof}
 
 \begin{theorem}[Exact vanishing at infinite distance]
@@ -834,10 +813,7 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     $a$, the ball $N_l(a)$ is the set of sites joined to $a$ by a path.
 \end{lemma}
 \begin{proof}\leanok
-    Monotonicity and the exclusion of infinite distances are immediate from
-    $d_G(a,x)\leq l$. A site joined to $a$ has finite distance, at most the
-    largest finite distance from $a$, hence at most $l$; conversely a site at
-    finite distance is joined to $a$.
+    A site is joined to $a$ exactly when its distance is finite, and then the distance is at most $l$.
 \end{proof}
 
 \begin{definition}[Distance to a region]
@@ -862,9 +838,7 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     when $x\in S$.
 \end{lemma}
 \begin{proof}\leanok
-    The minimum over a nonempty finite set is attained, and the minimum over
-    the empty set is infinite. The distance between two sites vanishes only
-    when they are equal.
+    A minimum over a nonempty finite set is attained; over the empty set it is infinite.
 \end{proof}
 
 \begin{definition}[Neighbourhood of a region]
@@ -906,11 +880,8 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     $N_l(S)$~\cite{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
-    The set identities follow from the definition as a union of balls. For the
-    composition, a site within $m$ of a site within $l$ of $S$ is within $l+m$
-    of $S$ by the triangle inequality. Conversely, the last step of a walk of
-    length at most $l+1$ from $S$ starts at a site within $l$ of $S$. The counts
-    bound a union by the sum of the sizes of its members.
+    The inclusion $N_m(N_l(S))\subseteq N_{l+m}(S)$ is the triangle inequality. The last step of a walk of
+    length at most $l+1$ from $S$ starts within $l$ of $S$. The counts are union bounds.
 \end{proof}
 
 \begin{definition}[Separated regions]
@@ -977,15 +948,10 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:dynamics_graph_ball}
-    A site outside $D$ at distance at most $m\leq w$ from $x$ would violate the
-    margin. For the second statement, let $a\in R_0\cup C_0$ lie within
-    distance $\ell$ of $z$. Every site within distance $R$ of $z$ lies in
-    $N_{\ell+R}(a)$, hence in $D$ or in $C$, according as $a\in R_0$ or
-    $a\in C_0$. If $z\notin D\cup C$ this already fails for $z$ itself. If
-    $z\in X_k$ with $X_k$ crossing $D$, then $X_k$ has a site outside $D$ and a
-    site in $D$, both within distance $R$ of $z$: the first contradicts
-    $a\in R_0$, and the second, lying in $C$ as well, contradicts the
-    disjointness of $D$ and $C$ when $a\in C_0$.
+    Let $a\in R_0$ lie within $\ell$ of $z$; $a\in C_0$ is similar. The sites within $R$ of $z$ lie in
+    $N_{\ell+R}(a)\subseteq D$, so $z\in D\cup C$. If $z\in X_k$ with $X_k$ crossing $D$, then $X_k$ has
+    sites inside and outside $D$, all within $R$ of $z$. The outer one contradicts $a\in R_0$, and the
+    inner one contradicts $a\in C_0$, as $D\cap C=\emptyset$.
 \end{proof}
 
 \begin{theorem}[Localization onto graph balls]
@@ -1015,15 +981,11 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:sites_local_expectation, thm:dynamics_lieb_robinson, thm:dynamics_infinite_distance}
-    The bound $2\lVert A\rVert$ holds since $E$ is a contraction and $\tau_t$ an
-    isometry. For the other bound, Definition~\ref{def:sites_local_expectation}
-    reduces the error to the sum over sites $y$ outside the ball of the
-    commutators with unitaries at $y$, which
-    Theorems~\ref{thm:dynamics_lieb_robinson}
-    and~\ref{thm:dynamics_infinite_distance} bound by
-    $2e^R\lVert A\rVert e^{v|t|-d_G(a_i,y)}$. Grouping the sites by their
-    distance and using the growth bound,
-    $\sum_{d>l}(d+1)^ke^{-d}\leq C_ke^{-l/2}$.
+    By Definition~\ref{def:sites_local_expectation} the error is at most the sum over
+    $y\notin N_l(a_i)$ of commutators with unitaries at $y$, each bounded by
+    $2e^R\lVert A\rVert e^{v|t|-d_G(a_i,y)}$ (Theorems~\ref{thm:dynamics_lieb_robinson}
+    and~\ref{thm:dynamics_infinite_distance}), and $\sum_{d>l}(d+1)^ke^{-d}\leq C_ke^{-l/2}$. The constant
+    $2$ holds as $E$ and $\tau_t$ are contractions.
 \end{proof}
 
 \begin{corollary}[Lattice fermions with even interactions]
@@ -1055,9 +1017,8 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
 \begin{proof}\leanok
     \uses{thm:sites_fermion_expectation, thm:dynamics_lieb_robinson_hastings_koma,
         thm:dynamics_localization}
-    By Theorem~\ref{thm:sites_fermion_expectation} the even algebras are an observable net with
-    localizing expectations $E_D$, and the field operators of a region are all operators of its
-    modes. The two theorems apply to this net.
+    Apply both theorems to the net of even algebras (Theorem~\ref{thm:sites_fermion_expectation}), with all
+    operators of its modes as the field operators of a region.
 \end{proof}
 
 \begin{lemma}[Lieb--Robinson estimates on a one-dimensional graph]
@@ -1092,26 +1053,18 @@ $\sum_{k:\,x\in T_k}\lVert h_k\rVert\leq b_0$ for every site $x$.
     This is the lemma ``Lieb--Robinson bound on a chain'' in Part~II
     of~\cite{TNLean2026OneDimensional}, on a general finite graph.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:dynamics_lieb_robinson, thm:dynamics_infinite_distance,
         thm:dynamics_localization}
-    For finite $\delta$, the arbitrary-support commutator estimate of
-    Theorem~\ref{thm:dynamics_lieb_robinson} with $\mu=1$, $v_R=R+1$ and
-    $n=\delta$ gives the stronger decay $e^{-\delta}\le e^{-\delta/2}$. For
-    infinite $\delta$, every $x\in S$ has $d_G(x,y)=\infty$, so
-    $[\tau_t(A),B]=0$ by Theorem~\ref{thm:dynamics_infinite_distance}.
-
-    For localization put $m=\lfloor\ell\rfloor$. Theorem~\ref{thm:dynamics_localization}
-    applies with sphere coefficient $K_g=2$ and growth exponent $k=0$. The tail
-    constant and the rounding bound are
+    For $\delta<\infty$, Theorem~\ref{thm:dynamics_lieb_robinson} with $\mu=1$, $v_R=R+1$ and $n=\delta$
+    gives even $e^{-\delta}$. For $\delta=\infty$ the commutator vanishes by
+    Theorem~\ref{thm:dynamics_infinite_distance}. For localization take $K_g=2$, $k=0$ and
+    $l=m=\lfloor\ell\rfloor$ in Theorem~\ref{thm:dynamics_localization}, where
     \begin{align}
         C_0'     & =\frac{e^{1/2}}{1-e^{-1/2}},\notag \\
         e^{-m/2} & \le e^{1/2}e^{-\ell/2}.\notag
     \end{align}
-    Thus the graph coefficient $2C_0C_0'$, multiplied by the rounding factor
-    $e^{1/2}$, is $C'$. Empty unions and the zero factor $|S|^2$ cover
-    $S=\varnothing$.
+    Then $2C_0C_0'e^{1/2}=C'$.
 \end{proof}
 
 \section{Relative evolutions localized on regions}
@@ -1138,14 +1091,10 @@ $e^{itH'}e^{-itH}$.
     \uses{thm:projected_evolution_comparison, thm:sites_region_expectation,
         cor:sites_commutant, thm:unitary_evolution_commutes,
         thm:projected_generator_hermitian, lem:sites_supported_commute}
-    The region expectation is linear, maps Hermitian operators to Hermitian
-    operators and is a contraction, so
-    Theorem~\ref{thm:projected_evolution_comparison} applies with $P=E_K$ and
-    gives existence, unitarity, uniqueness and the estimate. Every
-    $B\in\mathcal A_{V\setminus K}$ commutes with the generator
-    $E_K(G(t))\in\mathcal A_K$, hence with $U(t)$ by
-    Theorem~\ref{thm:unitary_evolution_commutes}; by
-    Corollary~\ref{cor:sites_commutant}, $U(t)\in\mathcal A_K$.
+    Use Theorem~\ref{thm:projected_evolution_comparison} with the contraction $P=E_K$, which preserves
+    Hermitian operators. Every $B\in\mathcal A_{V\setminus K}$ commutes with $E_K(G(t))$, hence with
+    $U(t)$ by Theorem~\ref{thm:unitary_evolution_commutes}, so $U(t)\in\mathcal A_K$ by
+    Corollary~\ref{cor:sites_commutant}.
 \end{proof}
 
 \begin{theorem}[Products of evolutions on disjoint regions]
@@ -1174,14 +1123,11 @@ $e^{itH'}e^{-itH}$.
 \begin{proof}\leanok
     \uses{thm:dynamics_projected_relative, thm:ordered_product_evolution,
         thm:unitary_evolution_error, lem:sites_supported_commute}
-    Each $U_j(t)$ lies in $\mathcal A_{K_j}$ and the generator
-    $E_{K_k}(\tau_t(B_k))$ in $\mathcal A_{K_k}$, so they commute for $j\neq k$.
-    By Theorem~\ref{thm:ordered_product_evolution} the ordered product is
-    generated by $\sum_jE_{K_j}(\tau_t(B_j))$, while
-    $e^{itA}e^{-it(A-\sum_jB_j)}$ is generated by $\tau_t(\sum_jB_j)$. The two
-    generators differ by at most $\sum_j\varepsilon_j$, and
-    Theorem~\ref{thm:unitary_evolution_error} compares the evolutions; multiplying
-    by the unitary $e^{-itA}$ does not change the norm.
+    For $j\neq k$ the evolution $U_j(t)\in\mathcal A_{K_j}$ commutes with
+    $E_{K_k}(\tau_t(B_k))\in\mathcal A_{K_k}$, so by Theorem~\ref{thm:ordered_product_evolution} the
+    product has the generator $\sum_jE_{K_j}(\tau_t(B_j))$. It is within $\sum_j\varepsilon_j$ of the
+    generator $\tau_t(\sum_jB_j)$ of $e^{itA}e^{-it(A-\sum_jB_j)}$. Use
+    Theorem~\ref{thm:unitary_evolution_error}.
 \end{proof}
 
 \begin{theorem}[Supported Gaussian averages]
@@ -1210,14 +1156,9 @@ $e^{itH'}e^{-itH}$.
 \begin{proof}\leanok
     \uses{thm:dynamics_projected_relative, thm:sites_region_expectation,
         thm:projected_generator_bound, lem:sites_supported_mono}
-    At each time,
-    $\lVert E_{B_{\mathrm{obs}}}(\tau_t(W))U(t)-e^{itH'}We^{-itH}\rVert$ is at
-    most the observable error plus $\lVert W\rVert$ times
-    $\lVert U(t)-e^{itH'}e^{-itH}\rVert\leq\varepsilon_{\mathrm{gen}}|t|$.
-    Integrating against a probability measure preserves the bound. Each integrand
-    lies in $\mathcal A_{B_{\mathrm{out}}}$, so it is fixed by
-    $E_{B_{\mathrm{out}}}$, which commutes with the integral; and each integrand
-    has norm at most $\lVert W\rVert$.
+    The difference $\lVert E_{B_{\mathrm{obs}}}(\tau_t(W))U(t)-e^{itH'}We^{-itH}\rVert$ is at most the
+    observable error plus $\lVert W\rVert\varepsilon_{\mathrm{gen}}|t|$. Integrate over the probability
+    measure; the expectation $E_{B_{\mathrm{out}}}$ fixes the integrands and commutes with the integral.
 \end{proof}
 
 \section{Product formulas}
@@ -1258,9 +1199,8 @@ nested-commutator bound.
     when $\lVert1\rVert=1$.
 \end{lemma}
 \begin{proof}\leanok
-    $a^{m+1}-b^{m+1}=a^m(a-b)+(a^m-b^m)b$, and induction. The exponential of a
-    sum of commuting elements is the product of the exponentials. The norm of
-    the exponential series is at most the scalar series of the norm.
+    Use $a^{m+1}-b^{m+1}=a^m(a-b)+(a^m-b^m)b$ and induction. Exponentials of commuting elements multiply,
+    and the last bound is that of the series.
 \end{proof}
 
 \begin{lemma}[One step for two elements]
@@ -1283,19 +1223,14 @@ nested-commutator bound.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    For the first bound let $F(s)=e^{sx}e^{sy}e^{(1-s)(x+y)}$, so that $F(1)$
-    and $F(0)$ are the two sides. Its derivative is
-    $e^{sx}[x,e^{sy}]e^{(1-s)(x+y)}$. The commutator $[x,e^{sy}]$ is the integral
-    over $u\in[0,s]$ of $e^{(s-u)y}[x,y]e^{uy}$, so it has norm at most
-    $M^2\lVert[x,y]\rVert s$; integrating $M^4\lVert[x,y]\rVert s$ over $[0,1]$
-    gives the bound. For the second, write $h=x/2$ and
+    The function $F(s)=e^{sx}e^{sy}e^{(1-s)(x+y)}$ has $F'(s)=e^{sx}[x,e^{sy}]e^{(1-s)(x+y)}$, where
+    $[x,e^{sy}]=\int_0^se^{(s-u)y}[x,y]e^{uy}\,du$ has norm at most $M^2\lVert[x,y]\rVert s$. Integrate
+    $M^4\lVert[x,y]\rVert s$ over $[0,1]$. For the second bound let $h=x/2$ and
     $F(s)=e^{sh}e^{sy}e^{sh}e^{(1-s)(x+y)}$, with derivative
-    $e^{sh}\bigl([h,e^{sy}]e^{sh}+e^{sy}[y,e^{sh}]\bigr)e^{(1-s)(x+y)}$. Up to
-    the second order in $s$, $[h,e^{sy}]=s[h,y]$ and $[y,e^{sh}]=-s[h,y]$, so the
-    first-order terms cancel and the bracket has norm at most
-    $3M^3\lVert[h,y]\rVert(\lVert h\rVert+\lVert y\rVert)s^2$. Integrating
-    gives $M^5\lVert[h,y]\rVert(\lVert h\rVert+\lVert y\rVert)$, at most the
-    stated bound.
+    $e^{sh}\bigl([h,e^{sy}]e^{sh}+e^{sy}[y,e^{sh}]\bigr)e^{(1-s)(x+y)}$. The first-order terms $s[h,y]$ and
+    $-s[h,y]$ cancel, so the bracket has norm at most
+    $3M^3\lVert[h,y]\rVert(\lVert h\rVert+\lVert y\rVert)s^2$. The integral is at most
+    $M^5\lVert[h,y]\rVert(\lVert h\rVert+\lVert y\rVert)$.
 \end{proof}
 
 \begin{theorem}[Lie and Strang product formulas]
@@ -1326,16 +1261,13 @@ nested-commutator bound.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:product_formula_telescoping, lem:product_formula_two}
-    Induction on $o$. Write $o=(o_1,o')$ and $B$ for the sum along $o'$. Then
-    $S_1(z)-e^{zA}=(S_1'(z)-e^{zB})e^{zA_{o_1}}+(e^{zB}e^{zA_{o_1}}-e^{z(B+A_{o_1})})$;
-    the second term is bounded by Lemma~\ref{lem:product_formula_two}, with
-    $\lVert[B,A_{o_1}]\rVert\leq\sum_{j\geq2}\lVert[A_{o_1},A_{o_j}]\rVert$. The
-    symmetric step is $e^{zA_{o_1}/2}S_2'(z)e^{zA_{o_1}/2}$, and the same argument
-    applies with the symmetric two-element bound. The factors have norm at most
-    $M$, so $\lVert S_1(z)\rVert\leq M^N$ and $\lVert S_2(z)\rVert\leq M^{2N}$;
-    Lemma~\ref{lem:product_formula_telescoping} with $e^{zA}=(e^{zA/n})^n$
-    multiplies the one-step error at $z/n$ by $nM^{N(n-1)}$, respectively
-    $nM^{2N(n-1)}$.
+    Induct on $o=(o_1,o')$. With $B$ the sum along $o'$,
+    $S_1(z)-e^{zA}=(S_1'(z)-e^{zB})e^{zA_{o_1}}+(e^{zB}e^{zA_{o_1}}-e^{z(B+A_{o_1})})$, and
+    Lemma~\ref{lem:product_formula_two} bounds the second term, as
+    $\lVert[B,A_{o_1}]\rVert\leq\sum_{j\geq2}\lVert[A_{o_1},A_{o_j}]\rVert$. The step
+    $e^{zA_{o_1}/2}S_2'(z)e^{zA_{o_1}/2}$ is similar. Since $\lVert S_1(z)\rVert\leq M^N$ and
+    $\lVert S_2(z)\rVert\leq M^{2N}$, Lemma~\ref{lem:product_formula_telescoping} multiplies the error at
+    $z/n$ by $nM^{N(n-1)}$ or $nM^{2N(n-1)}$.
 \end{proof}
 
 \begin{definition}[Trotter propagators]
@@ -1387,12 +1319,9 @@ nested-commutator bound.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:product_formula}
-    The exponentials $e^{-ist B}$ of Hermitian $B$ are unitary, so
-    Theorem~\ref{thm:product_formula} applies with $M=1$, and multiplying the
-    elements by $i$ leaves $c(o)$ and $a(o)$ unchanged. For unitaries $U$ and
-    $W$, $U^*AU-W^*AW=U^*A(U-W)+(U-W)^*AW$ has norm at most
-    $2\lVert A\rVert\lVert U-W\rVert$, and $e^{itH}Ae^{-itH}=W^*AW$ for
-    $W=e^{-itH}$.
+    Theorem~\ref{thm:product_formula} applies with $M=1$, as the exponentials are unitary. For unitaries
+    $U$ and $W=e^{-itH}$, $U^*AU-W^*AW=U^*A(U-W)+(U-W)^*AW$ has norm at most
+    $2\lVert A\rVert\lVert U-W\rVert$.
 \end{proof}
 
 \section{Comparison with a spatially truncated Hamiltonian}
@@ -1416,13 +1345,8 @@ nested-commutator bound.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Apply the product rule to the two exponentials and the middle factor.
-    To prove~(\ref{eq:dynamics_relative_derivative}), apply
-    (\ref{eq:dynamics_conjugation_derivative}) twice, using that $K$
-    commutes with its exponential. Writing $B=\tau^K_s(A)$, combine the terms by
-    \begin{align}
-        i[K,B]-i[H,B]&=i[K-H,B].\notag
-    \end{align}
+    Use the product rule. It gives (\ref{eq:dynamics_relative_derivative}) by two applications
+    of~(\ref{eq:dynamics_conjugation_derivative}), as $i[K,B]-i[H,B]=i[K-H,B]$ for $B=\tau^K_s(A)$.
 \end{proof}
 
 \begin{theorem}[Finite Hamiltonian comparison]
@@ -1444,13 +1368,9 @@ nested-commutator bound.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:dynamics_relative_derivative}
-    Unitary conjugation by $H$ gives
-    $\|F'(s)\|=\|[K-H,\tau^K_s(A)]\|$.
-    The normed-space mean value inequality on the closed interval with
-    endpoints $0,t$ yields $\|F(t)-F(0)\|\leq\varepsilon|t|$.
-    Since $F(0)=A$, conjugating by $\tau^H_t$ gives the claimed difference.
-    For the finite-sum version, expand the commutator and apply the triangle
-    inequality: $\|[\sum_j B_j,\tau^K_s(A)]\|\leq\sum_j\varepsilon_j$.
+    Since $\|F'(s)\|=\|[K-H,\tau^K_s(A)]\|\leq\varepsilon$, the mean value inequality gives
+    $\|F(t)-F(0)\|\leq\varepsilon|t|$ with $F(0)=A$; conjugate by $\tau^H_t$. For the sum,
+    $\|[\sum_jB_j,\tau^K_s(A)]\|\leq\sum_j\varepsilon_j$.
 \end{proof}
 
 \begin{theorem}[Finite spatial truncation error]
@@ -1483,7 +1403,7 @@ nested-commutator bound.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:dynamics_hamiltonian_comparison, thm:dynamics_lieb_robinson}
-    For every $s$ between $0$ and $t$, the two-region commutator estimate gives
+    For $s$ between $0$ and $t$ the commutator estimate for two regions gives
     \begin{align}
         \label{eq:dynamics_deleted_commutator}
         \|[\tau^K_s(A),\Phi_j]\|
@@ -1492,13 +1412,8 @@ nested-commutator bound.
         &\leq4|S|\|A\|\|\Phi_j\|
         e^{4v_R|b|e^{2\mu R}|t|-\mu d}.
     \end{align}
-    Sum~(\ref{eq:dynamics_deleted_commutator}) in
-    Theorem~\ref{thm:dynamics_hamiltonian_comparison}.
-    For spatial truncation, choose $z\in T_j\setminus L$ for each deleted term.
-    For $y\in T_j$ the triangle inequality yields
-    $d+R\leq d_G(x,z)\leq d_G(x,y)+R$, hence $d\leq d_G(x,y)$,
-    also when the latter distance is infinite. The kept sum is Hermitian,
-    and partitioning the terms gives the required Hamiltonian difference.
+    Sum this in Theorem~\ref{thm:dynamics_hamiltonian_comparison}. For the truncation to $L$ choose
+    $z\in T_j\setminus L$; then $d+R\leq d_G(x,z)\leq d_G(x,y)+R$ for $y\in T_j$.
 \end{proof}
 
 The sum $M_D$ over all deleted terms is not bounded uniformly in the sites outside $L$; evolving
@@ -1527,14 +1442,12 @@ under the kept terms instead, only the terms crossing the boundary of $L$ enter.
 \begin{proof}\leanok
     \uses{thm:dynamics_hamiltonian_comparison, thm:dynamics_lieb_robinson,
         lem:sites_supported_commute}
-    Apply Theorem~\ref{thm:dynamics_hamiltonian_comparison} with the evolution under the
-    kept terms, an interaction with the same supports and site budget $b$. Since $A$ and
-    $H_L$ are supported on $L$, so is $\tau^{H_L}_s(A)$, which therefore commutes with every
-    deleted term disjoint from $L$. A crossing term is at distance at least $d$ from $S$, as in
-    Theorem~\ref{thm:dynamics_spatial_truncation}, and the two-region commutator estimate for
-    the kept interaction bounds its commutator. Every crossing term meets $\partial L$, and the
-    norms of the terms through each site sum to at most $b$, so
-    Theorem~\ref{thm:bounded_degree_commutator_growth} gives $M_\partial\leq b|\partial L|$.
+    Use Theorem~\ref{thm:dynamics_hamiltonian_comparison} with the evolution $\tau^{H_L}$, whose
+    interaction has the same supports and bound $b$. As $\tau^{H_L}_s(A)$ is supported on $L$, only
+    crossing terms contribute. Their distance from $S$ is at least $d$, as in
+    Theorem~\ref{thm:dynamics_spatial_truncation}; apply the commutator estimate for two regions. They meet
+    $\partial L$, so Theorem~\ref{thm:bounded_degree_commutator_growth} gives
+    $M_\partial\leq b|\partial L|$.
 \end{proof}
 
 \section{Imaginary-time conjugation for bounded support and degree}
@@ -1572,17 +1485,14 @@ $2\sum_{j\in J}\lVert h_j\rVert$ (specializing to $2|J|$ for positive contractio
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    Left and right multiplication by $H$ commute, so the exponential of
-    $t\operatorname{ad}_H$ is the conjugation by $e^{tH}$, and
+    Left and right multiplication by $H$ commute, so
     \begin{align}
         e^{tH}Oe^{-tH}=\sum_{m=0}^{\infty}\frac{t^m}{m!}\operatorname{ad}_H^m(O).
     \end{align}
-    With $r=R/a$ the terms have norm at most
-    $\lVert O\rVert\,r(r+1)\cdots(r+m-1)(at)^m/m!$, and the binomial series gives
-    $\sum_m r(r+1)\cdots(r+m-1)x^m/m!=(1-x)^{-r}$ for $\lvert x\rvert<1$. For the
-    second bound, if $O=0$ or $t=0$ there is nothing to prove; otherwise the bound at
-    $m=1$ gives $a\ge0$, and $b=1/(2t)\ge a$ has $a^m\,m!\le\prod_{j<m}(b+jb)$, so the
-    first bound with $R=b$ gives $(1-bt)^{-1}=2$.
+    With $r=R/a$ the norms of the terms are at most $\lVert O\rVert\,r(r+1)\cdots(r+m-1)(at)^m/m!$, the
+    binomial series of $(1-at)^{-r}$. For the second bound let $O\ne0$ and $t>0$. The case $m=1$ gives
+    $a\ge0$, and $b=1/(2t)\ge a$ has $a^m\,m!\le\prod_{j<m}(b+jb)$. The first bound with $R=b$ is
+    $(1-bt)^{-1}=2$.
 \end{proof}
 
 \begin{theorem}[Commutators with a positive matrix]
@@ -1626,18 +1536,11 @@ $2\sum_{j\in J}\lVert h_j\rVert$ (specializing to $2|J|$ for positive contractio
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:sites_supported_mono, lem:sites_supported_commute}
-    Every index whose support meets $S$ has a site of $S$ in its support, and the
-    norms of the terms through each site of $S$ sum to at most $g$. Induct on $m$,
-    writing $\operatorname{ad}_H^m(A)$ as a sum of nested commutators
-    $Y=\lbrack h_{X_m},\lbrack\cdots,\lbrack h_{X_1},A\rbrack\rbrack\rbrack$, each attached to the union $S_Y$ of the
-    supports $T_{X_j}$, of at most $mk$ sites. A term with index outside $E$ and
-    support disjoint from $S_Y$ commutes with $A$ and with every $h_{X_j}$, hence with
-    $Y$. So $[H,Y]$ is the sum of $[h_i,Y]$ over the $i\in s$ in $E$ or with $T_i$
-    meeting $S_Y$, whose norms sum to at most $R+mgk$, and
-    $\lVert[h_i,Y]\rVert\le\lVert h_i\rVert\,\lVert Y\rVert$ by
-    Theorem~\ref{thm:positive_contraction_commutator}. For the second bound take for
-    $E$ the indices with $T_i$ meeting the support of $O$: then $R\le gk$, and
-    $\prod_{j<m}(gk+jgk)=(gk)^m\,m!$.
+    $\operatorname{ad}_H^m(A)$ is a sum of nested commutators $Y=[h_{X_m},[\cdots,[h_{X_1},A]]]$, whose terms act
+    on at most $mk$ sites. Only the $h_i$ with $i\in E$ or $T_i$ meeting these sites contribute to $[H,Y]$; their
+    total norm is at most $R+mgk$. Induct with $\lVert[h_i,Y]\rVert\le\lVert h_i\rVert\,\lVert Y\rVert$
+    (Theorem~\ref{thm:positive_contraction_commutator}). For $O$ let $E$ be the $i$ with $T_i$ meeting its
+    support; then $R\le gk$ and $\prod_{j<m}(gk+jgk)=(gk)^m\,m!$.
 \end{proof}
 
 \begin{theorem}[Conjugation in the interaction picture]
@@ -1724,9 +1627,7 @@ $2\sum_{j\in J}\lVert h_j\rVert$ (specializing to $2|J|$ for positive contractio
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bounded_degree_commutator_growth, thm:factorial_growth_rate_conjugation}
-    The scalar shift does not change commutators. Apply
-    Theorem~\ref{thm:factorial_growth_rate_conjugation} with $a=gk$ and the factorial
-    growth bound of Theorem~\ref{thm:bounded_degree_commutator_growth}, and apply the
-    triangle inequality to $\sum_{j\in J}h_j$ with $|T_j|\le k$. For positive
-    contractions, $\lVert h_j\rVert\le1$ yields the count-degree specialization.
+    Take $a=gk$ in Theorem~\ref{thm:factorial_growth_rate_conjugation}, by
+    Theorem~\ref{thm:bounded_degree_commutator_growth}; the shift by $z$ cancels. Sum over $j\in J$, with
+    $|T_j|\le k$.
 \end{proof}

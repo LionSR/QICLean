@@ -57,14 +57,13 @@ If also $\|\psi\|=1$, then
  \|\psi-\psi_E\|^2=2(1-\sqrt z)\le2(1-z).
 \end{align*}
 \end{theorem}
-\begin{proof}
-\leanok
-The first marginal is
-\begin{tnmath}
+\begin{proof}\leanok
+    The first marginal is
+    \begin{tnmath}
     \[ \operatorname{tr}_B|\psi_E\rangle\langle\psi_E| = z^{-1}\;\tn[trace=y_2]{ P_E & | \\ \psi & \\ \bar\psi : down & \\ P_E & | } = z^{-1}\;\tn{ P_E \\ \rho_A \\ P_E }\,, \]
-\end{tnmath}
-with trace one. Idempotence of $P_E$ gives the overlap $\sqrt z$.
-Expand the squared difference of two unit vectors, and use $0<z\le1$ for the inequality.
+    \end{tnmath}
+    with trace one. The overlap is $z^{-1/2}\|(P_E\otimes I_B)\psi\|^2=\sqrt z$, so
+    $\|\psi-\psi_E\|^2=2-2\sqrt z$ for unit vectors, where $z\le1$.
 \end{proof}
 
 \begin{theorem}[Complementary marginal estimates]
@@ -86,12 +85,10 @@ If $\|\psi\|=1$, then $S(\rho_{\psi_E,B})\le S(\rho_B)/z$.
 These are the marginal estimates for the typical Schmidt truncation
 in \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-The two terms in the decomposition are positive. Dividing by $z$ gives the
-operator inequality. Entropy concavity gives the entropy inequality, after
-discarding the nonnegative entropy of the normalized remainder.
-For a unit input vector, when $z=1$, the zero remainder requires no normalization.
+\begin{proof}\leanok
+    Both terms of the decomposition are positive; divide by $z$. By concavity of the entropy,
+    $S(\rho_B)\ge zS(\rho_{\psi_E,B})$, dropping the entropy of the normalized remainder, which is absent
+    if $z=1$.
 \end{proof}
 
 
@@ -117,11 +114,7 @@ If $\|\psi\|=1$, then $S(\rho_{\psi_E,B})\le S(\rho_B)/z$.
 This proves the estimates in \cite[Section~8]{OpenAI2026AreaLaw}
 for every subsystem disjoint from the projected region.
 \end{theorem}
-\begin{proof}
-\leanok
-Take the partial trace over $C$ of the decomposition on $BC$.
-The resulting selected and discarded terms are positive, and their traces
-are $z$ and $1-z$ for a unit input vector. Positivity gives the operator
-inequality, and entropy concavity gives the entropy inequality.
-The discarded term remains unnormalized when its trace is zero.
+\begin{proof}\leanok
+    Trace out $C$ in the decomposition on $BC$. Both terms are positive, with traces $z$ and $1-z$ for a
+    unit vector; the entropy inequality is concavity.
 \end{proof}

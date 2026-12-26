@@ -125,17 +125,13 @@
     and $\mc{A}_L(E)$ are unital subalgebras of $\MN{D}$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:abstract_one_sided_multiplicative_domains}
-    Closure under addition and scalar multiplication follows from linearity
-    of $E$, and $\Id\in\mc{A}_R(E)\cap\mc{A}_L(E)$ follows from $E(\Id)=\Id$.
-    For closure under multiplication, if $A,B\in\mc{A}_R(E)$, then for every
-    $X\in\MN{D}$,
+    If $A,B\in\mc{A}_R(E)$, then
     \begin{align}
-        E(X(AB)) & =E((XA)B)=E(XA)E(B)=E(X)E(A)E(B)=E(X)E(AB), \notag
+        E(X(AB)) & =E((XA)B)=E(XA)E(B)=E(X)E(A)E(B)=E(X)E(AB). \notag
     \end{align}
-    and the $\mc{A}_L(E)$ case is symmetric.
+    The case $\mc{A}_L(E)$ is symmetric, and both contain $\Id$ as $E(\Id)=\Id$.
 \end{proof}
 
 \begin{theorem}[Multiplicative domain is a $*$-subalgebra]
@@ -150,15 +146,11 @@
     This is the algebraic content of \cite[Theorem~5.7]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:one_sided_md_subalgebras, def:positive_map}
-    Positivity implies $E(Y^\dagger)=E(Y)^\dagger$ for every $Y\in\MN{D}$.
-    If $A\in\mc{A}_L(E)$, then taking adjoints of
-    $E(AX^\dagger)=E(A)E(X^\dagger)$ yields $E(XA^\dagger)=E(X)E(A^\dagger)$,
-    so $A^\dagger\in\mc{A}_R(E)$, and symmetrically $A\in\mc{A}_R(E)$ implies
-    $A^\dagger\in\mc{A}_L(E)$. Thus $\mc{A}(E)$ is closed under adjoints and,
-    by Theorem~\ref{thm:one_sided_md_subalgebras}, forms a $*$-subalgebra.
+    Positivity gives $E(Y^\dagger)=E(Y)^\dagger$. The adjoint of $E(AX^\dagger)=E(A)E(X^\dagger)$ is
+    $E(XA^\dagger)=E(X)E(A^\dagger)$, so $A\in\mc{A}_L(E)$ gives $A^\dagger\in\mc{A}_R(E)$, and conversely.
+    Use Theorem~\ref{thm:one_sided_md_subalgebras}.
 \end{proof}
 
 \begin{theorem}[Restriction to multiplicative domain is a $*$-homomorphism]
@@ -251,23 +243,13 @@
     used immediately before Proposition~5.3.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Let $S$ and $T$ be the symmetric endomorphisms associated with $A$ and
-    $B$. Fix $j$, let $P$ be the span of the first $j+1$ eigenvectors of
-    $S$, and let $Q$ be the span of the last $d-j$ eigenvectors of $T$.
-    Since $\dim P+\dim Q=d+1$, there is a nonzero vector
-    $x\in P\cap Q$. The two ordered spectral expansions and positivity of
-    $T-S$ give
-    \begin{align}
-        \lambda_j^\downarrow(A)\lVert x\rVert^2
-         & \leq \operatorname{Re}\langle Sx,x\rangle
-          \leq \operatorname{Re}\langle Tx,x\rangle
-          \leq \lambda_j^\downarrow(B)\lVert x\rVert^2.
-        \notag
-    \end{align}
-    Division by $\lVert x\rVert^2>0$ proves
-    (\ref{eq:schwarz_weyl_monotonicity}).
+\begin{proof}\leanok
+    The span of the first $j+1$ eigenvectors of $A$ and that of the last $d-j$ of $B$ have dimensions
+    adding to $d+1$, so they share some $x\ne0$, and
+    \[
+    \lambda_j^\downarrow(A)\lVert x\rVert^2\leq\langle x,Ax\rangle\leq\langle x,Bx\rangle
+    \leq\lambda_j^\downarrow(B)\lVert x\rVert^2.
+    \]
 \end{proof}
 
 \begin{theorem}[Unitary comparison for non-decreasing functions]
@@ -289,21 +271,17 @@
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:weyl_monotonicity_loewner}
-    Choose unitary eigenvector matrices $V_A,V_B$ in decreasing eigenvalue
-    order and set $U=V_AV_B^\dagger$. By
-    (\ref{eq:schwarz_weyl_monotonicity}) and monotonicity of $f$,
+    For unitary eigenvector matrices $V_A,V_B$ in decreasing eigenvalue order put $U=V_AV_B^\dagger$. By
+    (\ref{eq:schwarz_weyl_monotonicity})
     \begin{align}
         f\bigl(\lambda_j^\downarrow(A)\bigr)
          &\leq f\bigl(\lambda_j^\downarrow(B)\bigr)
         \qquad (0\leq j<d).
         \notag
     \end{align}
-    Hence the corresponding diagonal matrices are ordered. Conjugating this
-    inequality by $V_A$ and using $U=V_AV_B^\dagger$ gives
-    (\ref{eq:schwarz_unitary_comparison}).
+    Conjugate the diagonal matrices by $V_A$.
 \end{proof}
 
 \begin{remark}[Necessity of the order hypothesis]
@@ -356,13 +334,9 @@
     Example~\ref{def:wolf_example53}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Write the Schwarz gap as $F(A)$.
-    One checks that $F(A + \lambda \Id) = F(A)$ for every scalar $\lambda$,
-    so it is enough to treat the case $\tr(A) = 0$.
-    In that case a direct $2 \times 2$ computation shows that
-    $F(A)$ dominates $\frac{1}{2} (A^\dagger A)^T$, hence is positive semidefinite.
+\begin{proof}\leanok
+    The Schwarz gap $F(A)$ satisfies $F(A+\lambda\Id)=F(A)$, so let $\tr(A)=0$. Then a direct computation
+    gives $F(A)\ge\frac{1}{2}(A^\dagger A)^T\ge0$.
 \end{proof}
 
 \begin{theorem}[The transpose-trace map is not completely positive]\label{thm:wolf_example53_not_cp}
@@ -411,20 +385,12 @@
     $w = E(B^\dagger B)^{+}E(B^\dagger A)\,v$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-
-    Write $C$ for the horizontal concatenation $[A\;B]$.
-    The block matrix $C^\dagger C$ is positive semidefinite.
-    Applying the $2$-positive ampliation entrywise yields the PSD block matrix
-    $\bigl[\begin{smallmatrix}
-        E(A^\dagger A) & E(A^\dagger B)\\
-        E(B^\dagger A) & E(B^\dagger B)
-    \end{smallmatrix}\bigr]$.
-    Evaluating the PSD quadratic form on the vector $(v,-w)$ and using
-    the side condition $E(B^\dagger B)w = E(B^\dagger A)v$ to cancel the
-    off-diagonal and diagonal terms yields
-    $v^\dagger E(A^\dagger A)v - v^\dagger E(A^\dagger B)w \ge 0$.
+\begin{proof}\leanok
+    For $C=[A\;B]$, $C^\dagger C\ge0$, so $2$-positivity gives $\bigl[\begin{smallmatrix}
+    E(A^\dagger A) & E(A^\dagger B)\\
+    E(B^\dagger A) & E(B^\dagger B)
+    \end{smallmatrix}\bigr]\ge0$. As $E(B^\dagger B)w=E(B^\dagger A)v$, its quadratic form at $(v,-w)$ is
+    $v^\dagger E(A^\dagger A)v-v^\dagger E(A^\dagger B)w$.
 \end{proof}
 
 \begin{theorem}[Conjugate-transpose identity]
@@ -459,15 +425,11 @@
 
 \begin{proof}\leanok
     \uses{thm:map_EBA_eq_conjTranspose_EAB, lem:two_variable_operator_schwarz_conditional}
-    Rewrite $E(B^\dagger A)$ as $E(A^\dagger B)^\dagger$
-    (Lemma~\ref{thm:map_EBA_eq_conjTranspose_EAB}) in the ampliated PSD
-    block matrix $\bigl[\begin{smallmatrix}
-        E(A^\dagger A) & E(A^\dagger B)\\
-        E(B^\dagger A) & E(B^\dagger B)
-    \end{smallmatrix}\bigr]$ from the proof of
-    Lemma~\ref{lem:two_variable_operator_schwarz_conditional}: if
-    $E(B^\dagger B)y=0$ then testing the PSD quadratic form on $(0,y)$
-    forces $E(A^\dagger B)y=0$.
+    By Lemma~\ref{thm:map_EBA_eq_conjTranspose_EAB} the block matrix in the proof of
+    Lemma~\ref{lem:two_variable_operator_schwarz_conditional} is $\bigl[\begin{smallmatrix}
+    E(A^\dagger A) & E(A^\dagger B)\\
+    E(A^\dagger B)^\dagger & E(B^\dagger B)
+    \end{smallmatrix}\bigr]\ge0$. If $E(B^\dagger B)y=0$, it annihilates $(0,y)$, so $E(A^\dagger B)y=0$.
 \end{proof}
 
 \begin{theorem}[Pseudoinverse range-inclusion witness]
@@ -485,11 +447,8 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The kernel inclusion $\ker(E(B^\dagger B))\subseteq\ker(E(A^\dagger B))$
-    (Lemma~\ref{thm:ker_EBB_le_ker_EAB}) gives, after taking adjoints, that
-    the support projection of $E(B^\dagger B)$ absorbs $E(B^\dagger A)$ on
-    the left. Since $E(B^\dagger B)E(B^\dagger B)^{+}$ is exactly that
-    support projection, the displayed identity follows.
+    $E(B^\dagger B)E(B^\dagger B)^{+}$ is the support projection of $E(B^\dagger B)$, which absorbs
+    $E(B^\dagger A)$ on the left by Lemma~\ref{thm:ker_EBB_le_ker_EAB}.
 \end{proof}
 
 \begin{theorem}[Rectangular two-variable operator Schwarz inequality]
@@ -591,10 +550,8 @@
 
 \begin{proof}\leanok
     \uses{thm:eq_zero_of_forall_quadratic_posSemidef}
-    Write $Q(U,V) = E(U^\dagger V) - E(U^\dagger B)E(B^\dagger B)^+E(B^\dagger
-    V)$; the per-$B$ hypothesis is $Q(U,U)\ge0$ for every $U$, and
-    $A\in\mc{A}_B$ means $Q(A,A)=0$. Applying the hypothesis to
-    $A + cX$ for $c\in\mathbb C$ and expanding bilinearly gives
+    Let $Q(U,V)=E(U^\dagger V)-E(U^\dagger B)E(B^\dagger B)^+E(B^\dagger V)$. Then $Q(U,U)\ge0$ for every
+    $U$ and $Q(A,A)=0$, so for $c\in\mathbb C$
     \begin{align}
         Q(A+cX,A+cX)
          & = c\,Q(A,X) + \overline{c}\,Q(X,A) + \overline{c}c\,Q(X,X)

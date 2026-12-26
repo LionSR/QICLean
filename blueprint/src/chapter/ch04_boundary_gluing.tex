@@ -70,31 +70,27 @@ $v$ of Schmidt rank $B$.
     $K=H_i+H_R$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The first part holds because $W^\dagger W=1$:
+\begin{proof}\leanok
+    As $W^\dagger W=1$,
     \begin{tnmath}
         \[ \operatorname{tr}_{\mathcal R}\sigma' = \tn[trace=y_3]{ | & | & W \\ \sigma & & \\ | & | & W^\dagger }
             = \tn[trace=y_3]{ \sigma & & } = \operatorname{tr}_{\mathbb C^B}\sigma . \]
     \end{tnmath}
-    For any matrix $X$, the loop over $\mathcal A$ does not meet $W$:
+    The loop over $\mathcal A$ does not meet $W$:
     \begin{tnmath}
         \[ \operatorname{tr}_{\mathcal A}\bigl((1\otimes W)X(1\otimes W)^\dagger\bigr) = \tn[trace=y_1]{ | & | & W \\ X & & \\ | & | & W^\dagger }
             = (1\otimes W)(\operatorname{tr}_{\mathcal A}X)(1\otimes W)^\dagger . \]
     \end{tnmath}
-    Take $X=\sigma-\lvert x\rangle\langle x\rvert$; conjugation by an isometry
-    preserves the trace norm, which is the second part. For the third, $(1\otimes W)^\dagger(H_L\otimes1)(1\otimes W)
-        =H_L\otimes1$. In
+    For $X=\sigma-\lvert x\rangle\langle x\rvert$ this is the second part. For the third,
+    $(1\otimes W)^\dagger(H_L\otimes1)(1\otimes W)=H_L\otimes1$, and the left loop in
     \begin{tnmath}
         \[ \operatorname{tr}\bigl(\sigma'(1\otimes K)\bigr) = \tn[trace=y]{ | & | & W \\ \sigma & & \\ | & | & W^\dagger \\ | & K & } \]
     \end{tnmath}
-    the loop on the left is the partial trace over $\mathcal A$, so
-    $\operatorname{tr}(\sigma'(1\otimes K))
-        -\langle v,(1\otimes K)v\rangle
-        =\operatorname{tr}\bigl((\operatorname{tr}_{\mathcal A}\sigma'
-        -\operatorname{tr}_{\mathcal A}\lvert v\rangle\langle v\rvert)K\bigr)$,
-    whose modulus is at most $\lVert K\rVert$ times the trace norm of the
-    difference, which is the quantity of the second part.
+    is the partial trace over $\mathcal A$. So
+    $\operatorname{tr}(\sigma'(1\otimes K))-\langle v,(1\otimes K)v\rangle
+    =\operatorname{tr}\bigl((\operatorname{tr}_{\mathcal A}\sigma'
+    -\operatorname{tr}_{\mathcal A}\lvert v\rangle\langle v\rvert)K\bigr)$
+    has modulus at most $\lVert K\rVert$ times the norm in the second part.
 \end{proof}
 
 \begin{theorem}[A dominant low-energy eigenvector]
@@ -111,16 +107,11 @@ $v$ of Schmidt rank $B$.
     $\lvert\langle\Gamma,v\rangle\rvert\ge1-2e/\Delta$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Write $\sigma=\sum_k\lambda_k\lvert v_k\rangle\langle v_k\rvert$, so that
-    $\sum_k\lambda_k(\langle v_k,Hv_k\rangle-E_0)\le e$ with every term
-    nonnegative. The eigenvectors of energy above $E_0+2e$ therefore carry total
-    weight less than $\tfrac12$. Each eigenvector of energy at most $E_0+2e$ has
-    $\lvert\langle\Gamma,v_k\rangle\rvert^2\ge1-2e/\Delta>\tfrac12$, and since
-    $\sum_k\lvert\langle\Gamma,v_k\rangle\rvert^2=1$ there is at most one of
-    them; its eigenvalue exceeds $\tfrac12$, and the overlap is at least its
-    square.
+\begin{proof}\leanok
+    Write $\sigma=\sum_k\lambda_k\lvert v_k\rangle\langle v_k\rvert$. As
+    $\sum_k\lambda_k(\langle v_k,Hv_k\rangle-E_0)\le e$, the $v_k$ of energy above $E_0+2e$ have weight less than
+    $\tfrac12$. The others have $\lvert\langle\Gamma,v_k\rangle\rvert^2\ge1-2e/\Delta>\tfrac12$, so there is only
+    one, with eigenvalue above $\tfrac12$.
 \end{proof}
 
 \begin{theorem}[A unit eigenvector for the largest density eigenvalue]
@@ -135,11 +126,7 @@ $v$ of Schmidt rank $B$.
     in~\cite[Lemma~2.5, source lines 493--505]{Landau2013PolynomialTime}.
 \end{theorem}
 \begin{proof}\leanok
-    Trace one excludes the zero-dimensional space. Order the eigenvalues
-    decreasingly, and take $u$ to be the first vector of the corresponding
-    orthonormal eigenbasis. Its eigenvalue $\lambda$ bounds every other
-    eigenvalue by the ordering. The eigenvalues are nonnegative and sum
-    to one, so at least one is positive and hence $\lambda>0$.
+    Let $\lambda$ be the largest eigenvalue. The eigenvalues are nonnegative with sum one, so $\lambda>0$.
 \end{proof}
 
 \begin{theorem}[Uniqueness of an eigenvector above one half]
@@ -159,16 +146,10 @@ $v$ of Schmidt rank $B$.
     in~\cite[Lemma~2.5, source lines 493--505]{Landau2013PolynomialTime}.
 \end{theorem}
 \begin{proof}\leanok
-    Let $a$ be a unit vector with $\sigma a=\alpha a$. The matrix
-    $\sigma-\alpha\lvert a\rangle\langle a\rvert
-        =(1-\lvert a\rangle\langle a\rvert)\sigma(1-\lvert a\rangle\langle a\rvert)$
-    is positive semidefinite with trace $1-\alpha$, so its norm is at most $1-\alpha$, and it
-    agrees with $\sigma$ on $a^\perp$. Hence $\lVert\sigma w\rVert\le(1-\alpha)\lVert w\rVert$ for
-    $w\perp a$. If also $\sigma w=\beta w$ and $\alpha,\beta>1/2$, then
-    $\beta\lVert w\rVert\le(1-\alpha)\lVert w\rVert$ with $1-\alpha<\beta$, so $w=0$.
-    If $\mu\ne\nu$, then $v\perp u$, and $v=0$, a contradiction. Thus $\mu=\nu$, and
-    $w=v-\langle u,v\rangle u$ is orthogonal to $u$ with $\sigma w=\mu w$, so $w=0$ and
-    $v=zu$ with $z=\langle u,v\rangle$. The unit norms give $|z|=1$.
+    Let $\sigma a=\alpha a$ with $\lVert a\rVert=1$. Then $\sigma-\alpha\lvert a\rangle\langle a\rvert\ge0$ has trace
+    $1-\alpha$ and agrees with $\sigma$ on $a^\perp$, so $\lVert\sigma w\rVert\le(1-\alpha)\lVert w\rVert$ for
+    $w\perp a$. For $a=u$, no eigenvector in $u^\perp$ has an eigenvalue above $1/2$. So $\mu=\nu$, and then
+    $v-\langle u,v\rangle u=0$.
 \end{proof}
 
 \begin{theorem}[The leading eigenvector of a near-optimal left state]
@@ -203,15 +184,11 @@ $v$ of Schmidt rank $B$.
     in~\cite{gap:lvv13_trimming_energy}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    By Theorem~\ref{thm:boundary_gluing} and the left-energy bound,
-    $\sigma'=(1\otimes W)\sigma(1\otimes W)^\dagger$ has energy at most
-    $E_0+e+\lVert K\rVert\tau$, and it is a density matrix. Theorem~\ref{thm:dominant_low_energy_eigenvector}
-    gives an eigenvector $v'$ of $\sigma'$ with eigenvalue $\mu>\tfrac12$. Since
-    $\mu\ne0$, $v'=\mu^{-1}\sigma'v'$ lies in the range of $1\otimes W$, so
-    $u=(1\otimes W)^\dagger v'$ satisfies $(1\otimes W)u=v'$ and
-    $\sigma u=\mu u$.
+\begin{proof}\leanok
+    By Theorem~\ref{thm:boundary_gluing}, $\sigma'=(1\otimes W)\sigma(1\otimes W)^\dagger$ has energy at most
+    $E_0+e+\lVert K\rVert\tau$, so Theorem~\ref{thm:dominant_low_energy_eigenvector} gives an eigenvector $v'$
+    with eigenvalue $\mu>\tfrac12$. As $v'=\mu^{-1}\sigma'v'$ lies in the range of $1\otimes W$, take
+    $u=(1\otimes W)^\dagger v'$.
 \end{proof}
 
 \begin{theorem}[Bounds for every dominant eigenvector of the left state]
@@ -258,11 +235,8 @@ $v$ of Schmidt rank $B$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:random_trace_duality}
-    By Theorem~\ref{thm:random_trace_duality}, the inequality
-    $\lVert A\rVert_1\le c$ is equivalent to
-    $|\operatorname{tr}(A^\dagger U)|\le c$ for every contraction $U$.
-    Each trace pairing is continuous, so these inequalities define closed
-    sets. Their intersection is closed.
+    By Theorem~\ref{thm:random_trace_duality}, $\lVert A\rVert_1\le c$ means
+    $|\operatorname{tr}(A^\dagger U)|\le c$ for every contraction $U$, and each condition is closed.
 \end{proof}
 
 \begin{theorem}[A minimum over feasible density matrices]
@@ -287,13 +261,8 @@ $v$ of Schmidt rank $B$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:density_finite_index_compact,thm:trace_norm_sublevel_closed}
-    The constraints $Q\rho=\rho$ and
-    $\lVert\operatorname{tr}_{\mathcal A}\rho-X\rVert_1\le\eta$ are closed,
-    since matrix multiplication and the partial trace are continuous and
-    Theorem~\ref{thm:trace_norm_sublevel_closed} applies. Their intersection
-    with the compact set of density matrices is compact.
-    The continuous function $E$ therefore attains a minimum on
-    $\mathcal F$.
+    By Theorem~\ref{thm:trace_norm_sublevel_closed} the constraints define a closed subset of the compact
+    set of density matrices, on which $E$ is continuous.
 \end{proof}
 
 \begin{theorem}[A minimizing left density matrix]
@@ -401,19 +370,11 @@ $v$ of Schmidt rank $B$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    The Hermitian-part bounds follow from $\|A^\dagger\|_1=\|A\|_1$ and the
-    triangle inequality. For $A\ge0$, singular values coincide with
-    eigenvalues, giving $\|A\|_1=\operatorname{Re}\operatorname{tr}A$.
-    If $\operatorname{tr}A>0$, then $A/\operatorname{tr}A-A$ is a real
-    multiple of $A$ with trace $1-\operatorname{tr}A$, which gives the
-    normalization identity. The trace and energy bounds are
-    $\lvert\operatorname{tr}(YK)\rvert\le\|K\|\,\|Y\|_1$ with
-    $Y=\sigma-\tau$, and normalizing $\sigma$ costs at most a further
-    $\lvert1-\operatorname{tr}\sigma\rvert\le\varepsilon$.
-    Decomposing a Hermitian matrix $H=H_+-H_-$ into positive and negative
-    spectral parts gives the characterization via $P,N\ge0$. Contractivity
-    of $\operatorname{tr}_{\mathcal A}$ follows from contractivity of the
-    left partial trace after reassociating $(\mathcal A\otimes\mathcal S)\otimes\mathcal C$.
+    For the Hermitian part use $\|A^\dagger\|_1=\|A\|_1$. If $A\ge0$ and $\operatorname{tr}A>0$, then
+    $A/\operatorname{tr}A-A$ is a multiple of $A$ with trace $1-\operatorname{tr}A$. For $Y=\sigma-\tau$ use
+    $\lvert\operatorname{tr}(YK)\rvert\le\|K\|\,\|Y\|_1$; normalizing $\sigma$ costs at most
+    $\lvert1-\operatorname{tr}\sigma\rvert\le\varepsilon$ more. For the second part take $H=H_+-H_-$, for the
+    third the contractivity of the left partial trace.
 \end{proof}
 
 \begin{lemma}[Isometric density expansion and leading eigenvectors with objective slack]
@@ -444,15 +405,8 @@ $v$ of Schmidt rank $B$.
     $1-e'/\Delta$.
 \end{lemma}
 \begin{proof}\leanok
-    Cyclicity of the trace and $Z^\dagger Z=I$ give the trace, energy,
-    coordinate, and residual identities for $Z\sigma Z^\dagger$. For the
-    objective-slack variant, add $\varepsilon_{\mathrm{obj}}$ to the energy
-    budget $e+\|K\|\tau$ in the proof of
-    Theorem~\ref{thm:leading_eigenvector_gluing} and apply
-    Theorem~\ref{thm:dominant_low_energy_eigenvector}. For the bound on the
-    largest eigenvalue, $\sigma'=(1\otimes W)\sigma(1\otimes W)^\dagger$ has
-    energy at most $E_0+e'$, so the gap inequality gives
-    $\langle\Gamma,\sigma'\Gamma\rangle\ge1-e'/\Delta$. The largest eigenvalue
-    of $\sigma'$ is at least this number, and every nonzero eigenvalue of
-    $\sigma'$ is an eigenvalue of $\sigma$.
+    The identities follow from $Z^\dagger Z=I$. For the slack, add $\varepsilon_{\mathrm{obj}}$ to
+    $e+\|K\|\tau$ in the proof of Theorem~\ref{thm:leading_eigenvector_gluing}. In any case
+    $\sigma'=(1\otimes W)\sigma(1\otimes W)^\dagger$ has energy at most $E_0+e'$, so its largest eigenvalue,
+    shared by $\sigma$, is at least $\langle\Gamma,\sigma'\Gamma\rangle\ge1-e'/\Delta$.
 \end{proof}

@@ -20,6 +20,7 @@ import QICLean.ManyBody.Dynamics.CommutatorRecursion
 import QICLean.ManyBody.Dynamics.RapidDecay
 import QICLean.ManyBody.Hamiltonian.ExponentialClustering
 import QICLean.ManyBody.Hamiltonian.GroundPatch
+import QICLean.ManyBody.Hamiltonian.SpectralFlow.Generator
 
 /-!
 # Quantization of the Hall conductance

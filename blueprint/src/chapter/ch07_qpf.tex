@@ -32,39 +32,11 @@ and~\cite{Evans1978Spectral}.
 \end{theorem}
 
 \begin{proof}\leanok
-    Set $S(B)=B+E(B)$ for nonzero $B\geq0$. Always
-    $\ker S(B)\subseteq\ker B$: if $v\in\ker S(B)$, then
-    \begin{align}
-        0
-         & =v^\dagger Bv+v^\dagger E(B)v,
-        \notag
-    \end{align}
-    and both terms are non-negative, so $v^\dagger Bv=0$ and hence $Bv=0$.
-    If $B$ is not positive definite, irreducibility forces
-    \begin{align}
-        \dim\ker S(B)
-         & <\dim\ker B.
-        \notag
-    \end{align}
-    Indeed, equality of the kernel dimensions would turn the inclusion above
-    into $\ker B\subseteq\ker E(B)$. Let $Q$ be the support projection of
-    $B$. The latter inclusion places $E(B)$ in the corner $Q\MN{D}Q$.
-    Every Hermitian element of this corner lies between two real multiples
-    of~$B$. Positivity and order preservation therefore place its image under
-    $E$ in the same corner; the Hermitian decomposition gives this for every
-    element of $Q\MN{D}Q$. Thus $Q$ is an invariant projection.
-    Irreducibility gives $Q=0$ or $Q=\Id$, and $B\neq0$ excludes the first
-    case. Hence equality of the kernels would force $B>0$.
-
-    We prove by induction on $n$ that every nonzero $B\geq0$ with
-    $\dim\ker B\leq n$ satisfies $S^n(B)>0$. For $n=0$, the kernel is
-    trivial, so $B>0$. Suppose the claim holds for $n$ and let
-    $\dim\ker B\leq n+1$. If $B>0$, then $S(B)=B+E(B)>0$, and every
-    subsequent iterate remains positive definite. Otherwise the strict
-    kernel decrease gives $\dim\ker S(B)\leq n$; the induction hypothesis
-    applied to $S(B)$ yields
-    $S^n(S(B))=S^{n+1}(B)>0$. Since $A\neq0$, rank--nullity gives
-    $\dim\ker A\leq D-1$, which proves (\ref{eq:qpf_growth_pd}).
+    For nonzero $B\geq0$ and $S(B)=B+E(B)$, $\ker S(B)=\ker B\cap\ker E(B)$. This is smaller than $\ker B$
+    unless $B>0$: if $\ker B\subseteq\ker E(B)$, let $Q$ be the support projection of $B$. Every Hermitian
+    element of $Q\MN{D}Q$ lies between two real multiples of $B$, so $E$ preserves this corner, and $Q=\Id$ by
+    irreducibility. So $\dim\ker$, at first at most $D-1$, drops at each step until it is $0$, and stays $0$,
+    as $S(B)\geq B$.
 \end{proof}
 
 \begin{theorem}[Kernel inclusion forces positive definiteness]
@@ -82,14 +54,9 @@ and~\cite{Evans1978Spectral}.
     then $\rho$ is positive definite.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Let $Q$ be the support projection of $\rho$. The kernel inclusion and
-    positivity place $E(\rho)$ in $Q\MN{D}Q$. The same two-sided order
-    argument as in Theorem~\ref{thm:growth_pd_irred} shows that $E$ maps the
-    whole corner $Q\MN{D}Q$ into itself. Irreducibility forces
-    $Q\in\{0,\Id\}$, while $\rho\neq0$ rules out $Q=0$. Thus $Q=\Id$, so
-    $\rho>0$.
+\begin{proof}\leanok
+    Let $Q$ be the support projection of $\rho$. Then $E(\rho)\in Q\MN{D}Q$, and as for
+    Theorem~\ref{thm:growth_pd_irred} $E$ preserves this corner. By irreducibility and $\rho\neq0$, $Q=\Id$.
 \end{proof}
 
 \begin{theorem}[PSD eigenvectors are positive definite]
@@ -149,13 +116,9 @@ and~\cite{Evans1978Spectral}.
     for every $i$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The matrices $Q$ and $\rho$ have the same kernel. For a vector in the
-    orthogonal complement of the range of $Q$, the fixed-point identity writes
-    its zero quadratic form against $\rho$ as a sum of nonnegative quadratic
-    forms. Each summand vanishes, so $QK_i^\dagger(\Id-Q)=0$. Taking adjoints
-    gives $(\Id-Q)K_iQ=0$.
+\begin{proof}\leanok
+    For $v\in\ker Q=\ker\rho$, $0=v^\dagger\rho v=\sum_iv^\dagger K_i\rho K_i^\dagger v$ has nonnegative
+    summands, so $QK_i^\dagger(\Id-Q)=0$. Take adjoints.
 \end{proof}
 
 \begin{theorem}[Vanishing lower corners imply invariant compression]
@@ -196,21 +159,18 @@ and~\cite{Evans1978Spectral}.
     for every $X\in\MN{D}$, then $(\Id-Q)K_iQ=0$ for every $i$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Set $M_i=(\Id-Q)K_iQ$. Multiplying the compression identity by $\Id-Q$
-    on the left gives the first equality below. Taking $X=\Id$, multiplying on
-    the right by $\Id-Q$, and expanding the Kraus sum gives the second:
+\begin{proof}\leanok
+    Multiply by $\Id-Q$ on the left, then take $X=\Id$ and multiply by $\Id-Q$ on the right. With
+    $M_i=(\Id-Q)K_iQ$,
     \begin{align}
         (\Id-Q)E(QXQ)
          & =0,
         \notag                       \\
         (\Id-Q)E(Q)(\Id-Q)
-         & =\sum_i M_iM_i^\dagger=0.
+         & =\sum_i M_iM_i^\dagger=0,
         \notag
     \end{align}
-    Each matrix $M_iM_i^\dagger$ is positive semidefinite. Hence every term in
-    the vanishing sum is zero, and therefore $M_i=0$ for every $i$.
+    so every $M_i=0$.
 \end{proof}
 
 \begin{theorem}[Invariant support compression for a CP fixed point]
@@ -276,26 +236,16 @@ and~\cite{Evans1978Spectral}.
     $\tr(BE^t(A)) > 0$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:growth_pd_irred}
-    Theorem~\ref{thm:growth_pd_irred} gives
-    $(\Id + E)^{D-1}(A) > 0$.
-    Since $B \ge 0$ is nonzero,
-    $\tr(B(\Id + E)^{D-1}(A)) > 0$.
-    Expanding by the binomial theorem gives
+    By Theorem~\ref{thm:growth_pd_irred} $(\id+E)^{D-1}(A)>0$, so
     \begin{align}
         \tr\!\left(B\sum_{k=0}^{D-1}\binom{D-1}{k}E^k(A)\right)
-         & > 0.
+         & > 0,
         \notag
     \end{align}
-    Each term $\tr(BE^k(A))$ is non-negative since both factors are
-    positive semidefinite.
-    The $k = 0$ term vanishes by the hypothesis $\tr(BA) = 0$.
-    Hence at least one $k \in \{1,\ldots,D-1\}$ contributes
-    a strictly positive term.
-    This proves the implication (2)$\Rightarrow$(4) in
-    \cite[Theorem~6.2(4)]{Wolf2012Quantum}.
+    as $B\ge0$ is nonzero. The terms are nonnegative and the one for $k=0$ vanishes, so another is positive.
+    This is (2)$\Rightarrow$(4) in \cite[Theorem~6.2(4)]{Wolf2012Quantum}.
 \end{proof}
 
 \section{Uniqueness}
@@ -310,10 +260,8 @@ and~\cite{Evans1978Spectral}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Write $\rho=SS^\dagger$ with $S$ invertible and set
-    $H=S^{-1}\sigma(S^\dagger)^{-1}$. Take $c$ to be the smallest eigenvalue
-    of $H$. Then $H-c\Id$ is positive semidefinite and singular. Congruence by
-    $S$ gives the corresponding assertions for $\sigma-c\rho$.
+    With $\rho=SS^\dagger$ let $c$ be the smallest eigenvalue of $H=S^{-1}\sigma(S^\dagger)^{-1}>0$. Then
+    $H-c\Id\ge0$ is singular; conjugate by $S$.
 \end{proof}
 
 \begin{theorem}[Fixed-point proportionality from boundary definiteness]
@@ -328,10 +276,8 @@ and~\cite{Evans1978Spectral}.
 
 \begin{proof}\leanok
     \uses{lem:critical_scalar_posdef}
-    Apply Lemma~\ref{lem:critical_scalar_posdef} to choose $c>0$ for which
-    $\sigma-c\rho$ is positive semidefinite but not positive definite. This
-    difference is fixed by $E$. If it were nonzero, the hypothesis would make
-    it positive definite, a contradiction. Hence $\sigma-c\rho=0$.
+    For $c$ from Lemma~\ref{lem:critical_scalar_posdef}, the fixed point $\sigma-c\rho\ge0$ is not positive
+    definite, so it is zero.
 \end{proof}
 
 \begin{theorem}[Irreducible eigenvector uniqueness for positive maps]
@@ -346,13 +292,10 @@ and~\cite{Evans1978Spectral}.
 
 \begin{proof}\leanok
     \uses{lem:critical_scalar_posdef, thm:growth_pd_irred}
-    Split $Z$ into its Hermitian and skew-Hermitian parts; positivity keeps both
-    in the $r$-eigenspace. For each Hermitian eigenvector $H$, choose $b>0$ so
-    that $\sigma=bX+H>0$, and apply Lemma~\ref{lem:critical_scalar_posdef} to
-    obtain $c>0$ for which $W=\sigma-cX$ is positive semidefinite and singular.
-    If $W\neq 0$, then Theorem~\ref{thm:growth_pd_irred} makes
-    $(\Id+T)^{D-1}(W)=(1+r)^{D-1}W$ positive definite, contradicting
-    singularity of~$W$. Thus $W=0$, so $H=(c-b)X$.
+    The Hermitian and skew-Hermitian parts of $Z$ are eigenvectors too. For Hermitian $H$ with $T(H)=rH$ choose
+    $b>0$ with $\sigma=bX+H>0$ and, by Lemma~\ref{lem:critical_scalar_posdef}, $c>0$ with
+    $W=\sigma-cX\ge0$ singular. If $W\neq0$, then $(\Id+T)^{D-1}(W)=(1+r)^{D-1}W>0$ by
+    Theorem~\ref{thm:growth_pd_irred}, a contradiction. So $H=(c-b)X$.
 \end{proof}
 
 \begin{tntensors}
@@ -369,19 +312,14 @@ and~\cite{Evans1978Spectral}.
     nonzero with $T(Y) = \lambda Y$ for $\lambda > 0$. Then $\lambda = r$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:trace_adjoint_irreducible_positive}
-    By Theorem~\ref{thm:trace_adjoint_irreducible_positive}, the trace-pairing
-    adjoint $T^*$ is irreducible and positive, so it admits a positive definite
-    eigenvector $X_0 > 0$ with $T^*(X_0) = rX_0$. The trace-pairing identity
-    then gives
+    By Theorem~\ref{thm:trace_adjoint_irreducible_positive}, $T^*$ is irreducible and positive, with an
+    eigenvector $X_0>0$, $T^*(X_0)=rX_0$. Hence
     \begin{tnmath}
-        \[ r\tr(X_0 Y) = \tr(T^*(X_0)Y) = \tn{ (X_0 & T & Y) \\ & & } = \tr(X_0 T(Y)) = \lambda\tr(X_0 Y) . \]
+        \[ r\tr(X_0 Y) = \tr(T^*(X_0)Y) = \tn{ (X_0 & T & Y) \\ & & } = \tr(X_0 T(Y)) = \lambda\tr(X_0 Y)  \]
     \end{tnmath}
-    Since $X_0 > 0$ and $Y \ge 0$, $Y \neq 0$, one has $\tr(X_0 Y) > 0$,
-    forcing $\lambda = r$. This is
-    \cite[Theorem~6.3(3)]{Wolf2012Quantum}, Equation~(6.33).
+    and $\tr(X_0Y)>0$, so $\lambda=r$. This is \cite[Theorem~6.3(3)]{Wolf2012Quantum}, Equation~(6.33).
 \end{proof}
 
 \section{Right- and left-canonical gauges}
@@ -453,17 +391,11 @@ and~\cite{Evans1978Spectral}.
     Then $E'$ is also irreducible.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:irreducible_cp}
-    Suppose $Q\neq0,\Id$ is an invariant projection for $E'$.
-    Thus $E'(Q\MN{D}Q)\subseteq Q\MN{D}Q$.
-    Setting $R = CQC^\dagger$, the support projection~$P$ of $R$
-    is an invariant projection for $E$.
-    Irreducibility of $E$ forces $P = 0$ or $P = \Id$.
-    The invertibility of $C$ then forces $Q = 0$ or $Q = \Id$,
-    a contradiction.
-    This is~\cite[Proposition~6.6]{Wolf2012Quantum}, stated there for positive maps.
+    If $Q$ is an invariant projection for $E'$, the support projection $P$ of $CQC^\dagger$ is one for $E$, so
+    $P\in\{0,\Id\}$, and $Q\in\{0,\Id\}$, as $C$ is invertible.
+    See~\cite[Proposition~6.6]{Wolf2012Quantum}, stated for positive maps.
 \end{proof}
 
 
@@ -556,14 +488,9 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
 \begin{proof}\leanok
     \uses{thm:positive_trace_nonincreasing_bounded_orbits,
         thm:positive_unital_bounded_orbits}
-    If a rank-$2$ generalized eigenvector existed, the binomial expansion
-    $T^n X=\lambda^n X+n\lambda^{n-1}(T-\lambda)X$ (when
-    $(T-\lambda)^2X=0$) would make $\|T^nX\|$ grow linearly with $n$.  This
-    contradicts the bounded-orbit theorem, which holds under either
-    hypothesis: trace preservation or unitality each give
-    $\tr[1\,T(1)]=D$, and positivity turns this into a uniform bound on
-    $\tr[A\,T^n(B)]$ over all powers of $T$.  The rank-$k$ case reduces to
-    rank~$2$ by induction.
+    If $(T-\lambda)^2X=0$, then $T^nX=\lambda^nX+n\lambda^{n-1}(T-\lambda)X$, and bounded orbits force
+    $(T-\lambda)X=0$; induct on $k$. Orbits are bounded, as either hypothesis gives $\tr[1\,T(1)]=D$, and
+    positivity then bounds $\tr[A\,T^n(B)]$ uniformly.
 \end{proof}
 
 \section{The Collatz--Wielandt argument for irreducible positive maps}
@@ -641,11 +568,7 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
 \end{theorem}
 
 \begin{proof}\leanok
-    If $a\in L_T(X)$ and $b\in U_T(X)$, adding the two positive
-    semidefinite residuals gives $(b-a)X\geq0$. Since $X\geq0$ is nonzero,
-    $\tr X>0$; taking traces therefore gives $a\leq b$. Taking the supremum
-    over $a$ and the infimum over $b$ proves
-    (\ref{eq:qpf_cw_pointwise_order}).
+    For $a\in L_T(X)$ and $b\in U_T(X)$ the residuals add up to $(b-a)X\geq0$, so $a\leq b$, as $\tr X>0$.
 \end{proof}
 
 \begin{theorem}[Collatz--Wielandt equality at a positive eigenvector]
@@ -682,20 +605,15 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
 \end{theorem}
 
 \begin{proof}\leanok
-    Suppose $P$ is an invariant projection for $T^*$. Its complementary
-    leakage vanishes, and trace duality gives
+    If $P$ is invariant for $T^*$, then
     \begin{align}
         0
          & =\tr\!\left((\Id-P)T^*(P)\right)
-        =\tr\!\left(P T(\Id-P)\right).
+        =\tr\!\left(P T(\Id-P)\right),
         \label{eq:qpf_trace_adjoint_leakage}
     \end{align}
-    Positivity turns the final scalar equality into the assertion that
-    $T(\Id-P)$ is supported on $\Id-P$. Two-sided order domination then
-    shows that $T$ preserves the whole corner
-    $(\Id-P)\MN{D}(\Id-P)$. Irreducibility of $T$ makes $\Id-P$, and hence
-    $P$, trivial. Applying the same implication to $T^*$ and using
-    $(T^*)^*=T$ proves the converse.
+    so $T(\Id-P)$ is supported on $\Id-P$ by positivity, and by order domination $T$ preserves the corner of
+    $\Id-P$. If $T$ is irreducible, $P$ is trivial. For the converse use $(T^*)^*=T$.
 \end{proof}
 
 \begin{theorem}[Spectral radius of irreducible positive maps]
@@ -737,49 +655,27 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
         thm:collatz_wielandt_eigenvector,
         thm:trace_adjoint_irreducible_positive,
         thm:spectral_radius_pf_irred}
-    First maximize the lower functional, in the order used by Wolf. On density
-    matrices, lower feasibility implies
-    $a\leq\operatorname{Re}\tr(T(X))$. The latter continuous function has a
-    maximum. Since $0$ is feasible and every negative candidate is below it,
-    the search for a maximum may be restricted to a compact interval
-    $0\leq a\leq M$. Hence there is a lower maximizer $(X,r)$ with $r\geq0$.
-    Upper feasible values are automatically nonnegative: positivity gives
-    $\tr T(X)\geq0$, while tracing $aX-T(X)\geq0$ gives
-    $a\geq\tr T(X)$.
-
-    Put $S=(\id+T)^{D-1}$ and $R=T(X)-rX\geq0$. The polynomial identity
+    At density matrices $X$ lower feasible values satisfy $a\leq\operatorname{Re}\tr(T(X))$, so by compactness
+    there is a lower maximizer $(X,r)$, $r\geq0$. Put $S=(\id+T)^{D-1}$ and $R=T(X)-rX\geq0$. Then
     \begin{align}
         S\bigl(T-r\id\bigr)(X)
          & =\bigl(T-r\id\bigr)S(X)
         \tag{6.31}\label{eq:qpf_cw_commutation}
     \end{align}
-    is Wolf's Equation~(6.31). Theorem~\ref{thm:growth_pd_irred} gives
-    $S(X)>0$. If $R\neq0$, it also gives $S(R)>0$; subtracting a sufficiently
-    small positive multiple of $S(X)$ from $S(R)$ would make a value larger
-    than $r$ lower feasible at the normalized matrix $S(X)$. This contradicts
-    maximality. Thus $R=0$, so $T(X)=rX$ and $X>0$.
+    and $S(X)>0$ by Theorem~\ref{thm:growth_pd_irred}. If $R\neq0$, also $S(R)>0$, and a value above $r$ is
+    feasible at the normalized $S(X)$, a contradiction. So $T(X)=rX$ and $X>0$.
 
-    For geometric non-degeneracy, split a complex $r$-eigenvector into its
-    Hermitian and skew-Hermitian parts. If a Hermitian part $H$ is not a
-    scalar multiple of $X$, choose a real boundary perturbation
-    $W=X+cH\geq0$ which is nonzero and singular. It is still an
-    $r$-eigenvector, whence
+    (2) The Hermitian and skew-Hermitian parts of an $r$-eigenvector are $r$-eigenvectors. If a Hermitian one
+    $H$ is not a multiple of $X$, some $W=X+cH\geq0$, $c\in\R$, is nonzero and singular, against
     \begin{align}
         0<S(W)
          & =(1+r)^{D-1}W.
         \tag{6.32}\label{eq:qpf_cw_boundary}
     \end{align}
-    This is impossible because a positive multiple of a singular matrix is
-    singular. Both Hermitian parts are therefore proportional to $X$, proving
-    that the ordinary eigenspace is $\C X$.
 
-    If $r=0$, positivity and $X>0$ imply $T=0$, so the remaining conclusions
-    follow directly. Hence suppose $r>0$. By
-    Theorem~\ref{thm:trace_adjoint_irreducible_positive}, the trace adjoint
-    $T^*$ is again irreducible and positive. The preceding construction gives
-    $X_0>0$ with $T^*(X_0)=rX_0$; the trace pairing first identifies its
-    Perron value with $r$. For any nonzero $Y\geq0$ satisfying
-    $T(Y)=\lambda Y$, one then has Wolf's Equation~(6.33):
+    If $r=0$, then $T=0$, as $X>0$. Let $r>0$. By Theorem~\ref{thm:trace_adjoint_irreducible_positive} $T^*$ has
+    an eigenvector $X_0>0$, with eigenvalue $r$ by pairing with $X$. For nonzero $Y\geq0$ with
+    $T(Y)=\lambda Y$
     \begin{align}
         r\tr(X_0Y)
          & =\tr\!\left(T^*(X_0)Y\right)
@@ -787,27 +683,17 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
         =\lambda\tr(X_0Y).
         \tag{6.33}\label{eq:qpf_cw_trace_pairing}
     \end{align}
-    Since $\tr(X_0Y)>0$, this gives $\lambda=r$. Pairing $X_0$ instead with
-    the upper residual $aY-T(Y)\geq0$ from~(\ref{eq:qpf_cw_sets}) shows that
-    every upper feasible value is at least $r$. Together with feasibility of
-    the Perron pair, this proves the corrected global maximum--minimum
-    equality.
-
-    Finally set
+    and $\tr(X_0Y)>0$, so $\lambda=r$. Pairing $X_0$ with $aY-T(Y)\geq0$ from~(\ref{eq:qpf_cw_sets}) gives
+    $a\geq r$ for every upper feasible $a$. Finally
     \begin{align}
         T'(A)
-         & =r^{-1}X^{-1/2}T\!\left(X^{1/2}AX^{1/2}\right)X^{-1/2}.
+         & =r^{-1}X^{-1/2}T\!\left(X^{1/2}AX^{1/2}\right)X^{-1/2}
         \label{eq:qpf_cw_unital_similarity}
     \end{align}
-    When $r>0$, this map is positive and unital. Its spectral radius is one by
-    Theorem~\ref{thm:positive_unital_spectral_radius}; similarity and scalar
-    rescaling give $\varrho(T)=r$.
+    is positive and unital, so its spectral radius is one by
+    Theorem~\ref{thm:positive_unital_spectral_radius}, and $\varrho(T)=r$ by similarity.
 
-    The local source at lines~617--619 prints the upper global quantity as a
-    second supremum and then states the reversed inequality
-    $r\geq\widetilde r$. The valid statement proved here is the minimum of the
-    upper feasible values, equal to the lower maximum by the trace-adjoint
-    argument above.
+    The source, lines~617--619, prints the minimum of the upper values as a supremum.
 \end{proof}
 
 \begin{theorem}[Spectral radius from a positive-definite eigenvector]
@@ -823,10 +709,8 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
 
 \begin{proof}\leanok
     \uses{thm:positive_unital_spectral_radius}
-    Apply the construction~(\ref{eq:qpf_cw_unital_similarity}) to the supplied
-    pair $(X,r)$. The resulting map is positive and unital, so
-    Theorem~\ref{thm:positive_unital_spectral_radius} gives spectral radius
-    one. Similarity invariance and the scalar rule give $\varrho(T)=r$.
+    The map~(\ref{eq:qpf_cw_unital_similarity}) for $(X,r)$ is positive and unital, so it has spectral radius
+    one by Theorem~\ref{thm:positive_unital_spectral_radius}, and it is similar to $r^{-1}T$.
 \end{proof}
 
 \begin{theorem}[Eigenvalue $1$ for positive trace-preserving maps]
@@ -859,12 +743,9 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
 
 \begin{proof}\leanok
     \uses{thm:positive_unital_spectral_radius}
-    Put $U(A)=X^{-1/2}T(X^{1/2}AX^{1/2})X^{-1/2}$. This map is positive,
-    has the same spectrum as $T$, and satisfies $0\leq U(\Id)\leq a\Id$.
-    Every eigenvalue $\mu$ of a positive map obeys $|\mu|\leq\|U(\Id)\|$
-    by the Russo--Dye estimate behind
-    Theorem~\ref{thm:positive_unital_spectral_radius}, and
-    $\|U(\Id)\|\leq a$.
+    $U(A)=X^{-1/2}T(X^{1/2}AX^{1/2})X^{-1/2}$ is positive, similar to $T$, and $0\leq U(\Id)\leq a\Id$. By the
+    Russo--Dye estimate behind Theorem~\ref{thm:positive_unital_spectral_radius} its eigenvalues satisfy
+    $|\mu|\leq\|U(\Id)\|\leq a$.
 \end{proof}
 
 \begin{theorem}[Spectral radius and positive eigenvectors]
@@ -882,19 +763,13 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
 \begin{proof}\leanok
     \uses{thm:pf_eigenvector_existence,
         thm:upper_collatz_wielandt_spectral_radius_bound}
-    For $\varepsilon>0$ set
-    $T_\varepsilon(Y)=T(Y)+\varepsilon\tr(Y)\Id/D$. It maps density matrices to
-    positive definite matrices, so
-    Theorem~\ref{thm:pf_eigenvector_existence} gives a density matrix
-    $X_\varepsilon>0$ with $T_\varepsilon(X_\varepsilon)=r_\varepsilon X_\varepsilon$
-    and $r_\varepsilon=\tr T(X_\varepsilon)+\varepsilon$. Since
+    For $\varepsilon>0$, $T_\varepsilon(Y)=T(Y)+\varepsilon\tr(Y)\Id/D$ maps density matrices to positive
+    definite ones, so by Theorem~\ref{thm:pf_eigenvector_existence}
+    $T_\varepsilon(X_\varepsilon)=r_\varepsilon X_\varepsilon$ for a density matrix $X_\varepsilon>0$ and
+    $r_\varepsilon=\tr T(X_\varepsilon)+\varepsilon$. As
     $r_\varepsilon X_\varepsilon-T(X_\varepsilon)=\varepsilon\Id/D\geq0$,
-    Theorem~\ref{thm:upper_collatz_wielandt_spectral_radius_bound} gives
-    $\varrho(T)\leq r_\varepsilon$. Along a sequence $\varepsilon_n\to0$,
-    compactness of the density matrices gives a subsequence with
-    $X_{\varepsilon_n}\to X$, and then $r_{\varepsilon_n}\to r=\tr T(X)$ and
-    $T(X)=rX$. Hence $\varrho(T)\leq r$, while $r\leq\varrho(T)$ because $r$
-    is an eigenvalue.
+    $\varrho(T)\leq r_\varepsilon$ by Theorem~\ref{thm:upper_collatz_wielandt_spectral_radius_bound}. A
+    subsequence $X_{\varepsilon_n}\to X$, $\varepsilon_n\to0$, gives $T(X)=rX$ with $r=\tr T(X)\geq\varrho(T)$.
 \end{proof}
 
 
@@ -987,25 +862,17 @@ $T^m$: with $m$ tensors in each row,
     % project's spectral IsPrimitive predicate.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:wolf_6_8_eventual_thresholds,
         thm:kraus_primitive_irreducible_eventual_span_choi,
         thm:kraus_iterate_choi_posdef_iff_word_span,
         thm:kraus_vector_spread_of_word_span,
         thm:kraus_irreducible_from_spreading,
         thm:kraus_primitive_from_tp_spreading}
-    Primitivity gives full $K_m$ for all sufficiently large $m$ by the
-    established positive-definite-fixed-point and nonperipheral-decay
-    argument. At every fixed length, cutting the vertical lines of $\tau_m$
-    leaves the words of $K_m$ as vectors, so $\tau_m>0$ exactly when they span
-    $\MN{D}$, and items~3 and~4 are equivalent with the same
-    $q$. A full matrix word span sends every nonzero vector onto all of
-    $\C^D$, proving item~2 from item~3 at the same threshold;
-    conversely, evaluating item~2 at $m=n$ gives irreducibility and trivial
-    peripheral spectrum. Thus all four clauses are equivalent. The pointwise
-    word-span--Choi equivalence makes their admissible $q$-sets equal, and a
-    word threshold is also a vector threshold, so minimality gives $n\leq q$.
+    Primitivity gives $K_m=\MN{D}$ for large $m$, by the positive definite fixed point and nonperipheral decay.
+    Cutting the vertical lines of $\tau_m$ leaves the words of $K_m$ as vectors, so $\tau_m>0$ exactly when they
+    span $\MN{D}$. If they do, $K_m\ket{\psi}=\C^D$ for $\psi\neq0$, so $n\leq q$. Item~2 at $m=n$ gives
+    irreducibility and trivial peripheral spectrum.
 \end{proof}
 
 \section{General Brouwer and stationary states}
@@ -1027,15 +894,9 @@ $T^m$: with $m$ tensors in each row,
     including the case $n=0$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:brouwer_compact_retract}
-    Choose a nearest point in $S$ by minimizing squared distance. The
-    first-order variational inequality for this minimizer shows that the
-    metric projection is $1$-Lipschitz and is the identity on $S$. It is thus
-    a continuous retraction of the ambient Euclidean space onto $S$, and a
-    linear coordinate equivalence carries it to any other norm, so
-    Theorem~\ref{thm:brouwer_compact_retract} applies.
+    In Euclidean coordinates the variational inequality for the nearest point shows that the metric projection onto $S$ is $1$-Lipschitz, hence a continuous retraction. Apply Theorem~\ref{thm:brouwer_compact_retract}.
 \end{proof}
 
 \begin{theorem}[Stationary states --- nonlinear]\label{thm:stationary_states}
@@ -1094,9 +955,8 @@ $T^m$: with $m$ tensors in each row,
 
 \begin{proof}\leanok
     \uses{def:positive_map, thm:positive_fixedpoint_parts}
-    For a Hermitian fixed point this is the orthogonality argument with the support
-    projection (equations~(6.46)--(6.47) in the source). Apply it to the Hermitian and
-    skew-Hermitian parts.
+    Apply the orthogonality argument with the support projection, (6.46)--(6.47) in the source, to the
+    Hermitian and skew-Hermitian parts.
 \end{proof}
 
 \begin{corollary}[Linearly independent stationary states]\label{cor:stationary_density_span}
@@ -1120,11 +980,8 @@ $T^m$: with $m$ tensors in each row,
 
 \begin{proof}\leanok
     \uses{thm:positive_fixedpoint_decomp}
-    By Theorem~\ref{thm:positive_fixedpoint_decomp}, every fixed point is a
-    $\mathbb C$-linear combination of four positive-semidefinite fixed points.
-    Each nonzero positive-semidefinite fixed point can be scaled to a stationary
-    density matrix, so the stationary density matrices span~$\mathcal F_E$ and contain
-    a basis.
+    By Theorem~\ref{thm:positive_fixedpoint_decomp} the positive semidefinite fixed points span $\mathcal F_E$.
+    Normalize them and choose a basis.
 \end{proof}
 
 \input{chapter/ch07_qpf_irreducibility_and_ergodicity}

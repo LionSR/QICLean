@@ -46,21 +46,14 @@
     This identifies the compressed matrices used in
     \cite[Section~8, lines~80--110, 283--308 and~370--381]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:subsystem_local_coordinate_change,lem:subsystem_label_transport}
-    The one-copy configuration bijection preserves the full dimension,
-    hence the label weights. It intertwines every subsystem copy action,
-    so $W^D_{Q,k}(x,y)=W^E_{Q,k}(e_kx,e_ky)$.
-    Inverse, ordered multiplication and squaring preserve this identity.
-    With the permutation matrix $T$ of $e_k$, $(Tf)(x)=f(e_kx)$, we have
-    $Z_D=TZ_E$ and $A^D=TA^ET^*$ for $A^\sigma=A^\sigma_{j,g}$, and
-    therefore
+    The bijection $e_k$ preserves the dimension, hence the label weights, and intertwines the copy
+    actions. With its permutation matrix $T$, $(Tf)(x)=f(e_kx)$, therefore $Z_D=TZ_E$, $A^D=TA^ET^*$, and
     \begin{tnmath}
         \[ \tn{ Z_D^* & A^D & Z_D } = \tn{ Z_E^* & T^* & T & A^E & T^* & T & Z_E } = \tn{ Z_E^* & A^E & Z_E }\,. \]
     \end{tnmath}
-    Equal leaf inputs give equal evaluations of the same tree, and then
-    equal ordered products.
+    Both trees have the same leaves.
 \end{proof}
 
 \begin{theorem}[The compressed original prevector]

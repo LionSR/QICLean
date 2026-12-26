@@ -30,14 +30,9 @@ space, before tensoring with an identity on any other space.
     $\Pi^*=\Pi$, $\Pi^2=\Pi$, and $A\Pi=\Pi A$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The spectrum of $A$ is finite, so its indicator is continuous on that
-    spectrum. The functional calculus preserves real-valued functions and
-    products. The scalar identities $\mathbf1_{[b,\infty)}^2=
-        \mathbf1_{[b,\infty)}$ and
-    $t\mathbf{1}_{\lbrack b,\infty)}(t)=\mathbf{1}_{\lbrack b,\infty)}(t)t$
-    give the assertions.
+\begin{proof}\leanok
+    The indicator is continuous on the finite spectrum of $A$, real, and
+    $\mathbf1_{[b,\infty)}^2=\mathbf1_{[b,\infty)}$. Functions of $A$ commute.
 \end{proof}
 
 \begin{definition}[Head and tail of a shifted power]
@@ -123,14 +118,10 @@ space, before tensoring with an identity on any other space.
     $H\ge0$, $T\ge0$, and $HT=TH=0$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:shifted_power_truncated_functions}
-    On the spectrum of $A$, $\lambda+b>0$. Thus both functions in
-    (\ref{eq:shifted_power_head_function}) and
-    (\ref{eq:shifted_power_tail_function}) are nonnegative, and their
-    pointwise product is zero. The functional calculus gives positivity
-    and $HT=0$. Taking adjoints gives $TH=0$.
+    As $\lambda+b>0$ on the spectrum, the functions (\ref{eq:shifted_power_head_function}) and
+    (\ref{eq:shifted_power_tail_function}) are nonnegative, with product zero.
 \end{proof}
 
 \begin{theorem}[Inverse shifted powers]
@@ -176,18 +167,14 @@ space, before tensoring with an identity on any other space.
     $b\operatorname{rank}\Pi\le\operatorname{Re}\tr A$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:closed_threshold_projection}
-    The rank of an orthogonal projection equals its trace. If
-    $\lambda_i$ are the eigenvalues of $A$, then
+    With the eigenvalues $\lambda_i\ge0$ of $A$, as $b\mathbf1_{[b,\infty)}(\lambda_i)\le\lambda_i$,
     \begin{align*}
         b\operatorname{rank}\Pi
         =\sum_{i\in I}b\mathbf1_{[b,\infty)}(\lambda_i)
         \le\sum_{i\in I}\lambda_i=\operatorname{Re}\tr A.
     \end{align*}
-    Each scalar inequality follows from $b\le\lambda_i$ on the selected
-    spectrum and $0\le\lambda_i$ on its complement.
 \end{proof}
 
 \begin{theorem}[Head rank for a density matrix]
@@ -214,13 +201,9 @@ space, before tensoring with an identity on any other space.
     If $A\ge0$, $b>0$, and $r\ge0$, then $\|T\|\le(2b)^r$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:shifted_power_truncated_functions}
-    The tail function vanishes for $\lambda\ge b$. For the remaining
-    spectral values, $0\le\lambda<b$, so $0<\lambda+b<2b$ and
-    $(\lambda+b)^r\le(2b)^r$ by monotonicity for $r\ge0$.
-    The norm estimate for functional calculus gives the result.
+    The tail function vanishes for $\lambda\ge b$, and is $(\lambda+b)^r\le(2b)^r$ for $0\le\lambda<b$.
 \end{proof}
 
 In blocks for $\C^I=\operatorname{ran}\Pi\oplus\ker\Pi$, with $F_{\ge b}$ and
@@ -265,12 +248,8 @@ threshold. It is Borel measurable nevertheless.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:closed_threshold_ramp,def:closed_threshold_projection}
-    For $x\ge a$ the approximant is one. For $x<a$, take
-    $k\ge\lceil1/(a-x)\rceil$; then $1+k(x-a)\le0$, so it is zero.
-    There are only finitely many spectral values, hence a common threshold
-    for all of them. Functional calculus gives the exact matrix identity.
-    The last assertion is continuity of functional calculus for the
-    continuous scalar function $f_{a,k}$.
+    For $x\ge a$ the approximant is one. For $x<a$ it is zero when $k\ge\lceil1/(a-x)\rceil$. The finitely
+    many spectral values have a common threshold. The rest is continuity of functional calculus.
 \end{proof}
 
 \begin{lemma}[Borel closed spectral cutoff]
@@ -285,10 +264,8 @@ threshold. It is Borel measurable nevertheless.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:closed_threshold_finite_stabilization}
-    The continuous matrix approximants converge pointwise, indeed they
-    stabilize at each input. Pointwise sequential limits of maps into a
-    finite-dimensional matrix space are Borel. The Hermitian matrices
-    form a closed set, so extension by zero preserves Borel measurability.
+    By Lemma~\ref{lem:closed_threshold_finite_stabilization} the map is a pointwise sequential limit of
+    continuous ones. The Hermitian matrices are closed.
 \end{proof}
 
 \begin{lemma}[Borel orthogonal range projection]
@@ -308,10 +285,8 @@ threshold. It is Borel measurable nevertheless.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:borel_closed_spectral_cutoff}
-    The product on the right is the projection onto the zero eigenspace:
-    its scalar multiplier is one precisely when both $x\ge0$ and $-x\ge0$.
-    Functional calculus proves the identity. Matrix multiplication,
-    subtraction and negation preserve Borel measurability.
+    The product is the projection onto the zero eigenspace, as $x\ge0$ and $-x\ge0$ only for $x=0$. Use
+    Lemma~\ref{lem:borel_closed_spectral_cutoff}.
 \end{proof}
 
 These facts enter the measurable collective trimming in
@@ -345,10 +320,8 @@ These facts enter the measurable collective trimming in
 \begin{proof}\leanok
     \uses{def:finite_family_column_support,lem:borel_closed_spectral_cutoff,
         lem:borel_hermitian_range_projection}
-    The Gram map is a finite matrix polynomial in entries and their
-    conjugates. Its value is positive semidefinite, so the Hermitian
-    support identity of Lemma~\ref{lem:borel_hermitian_range_projection} applies,
-    and the closed cutoffs are Borel on the whole matrix space.
+    The Gram map is a polynomial in entries and their conjugates, with positive semidefinite values;
+    apply Lemma~\ref{lem:borel_hermitian_range_projection}.
 \end{proof}
 
 \begin{lemma}[Range of the joint column support]
@@ -365,11 +338,8 @@ These facts enter the measurable collective trimming in
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:finite_family_column_support}
-    Absorption $Q_AC_A=C_A$ proves one inclusion. Since $Q_A$ projects onto
-    $\operatorname{ran}G_A$, there is a matrix $T$
-    with $Q_A=G_AT=C_A(C_A^*T)$, proving the other.
-    The columns of $C_A$ are precisely the union of the columns of the
-    $A_i$, whose span is the sum of their ranges.
+    One inclusion is $Q_AC_A=C_A$. As $Q_A$ projects onto $\operatorname{ran}G_A$, $Q_A=G_AT=C_A(C_A^*T)$ for
+    some $T$, the other. The columns of $C_A$ are those of the $A_i$.
 \end{proof}
 
 \begin{lemma}[A Borel projector for a finite sum of operator images]

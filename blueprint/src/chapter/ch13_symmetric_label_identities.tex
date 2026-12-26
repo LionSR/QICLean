@@ -37,18 +37,12 @@ in~\cite[Lemma~6.1(2)]{OpenAI2026AreaLaw}.
 \end{theorem}
 
 \begin{proof}\leanok
-    Disjointness gives
-    $U_{A\cup B}(\sigma)=U_A(\sigma)U_B(\sigma)$.
-    If $v$ belongs to the range of $\Pi_{A\cup B,k}$, then
-    $U_B(\sigma)v=U_A(\sigma^{-1})v$. For a cyclic permutation of three
-    copies, with the copies of $A$ on the left,
+    On the range of $\Pi_{A\cup B,k}$, $U_A(\sigma)U_B(\sigma)v=v$, so
+    $U_B(\sigma)v=U_A(\sigma^{-1})v$; for three copies,
     \begin{tnmath}
         \[ \tn[up={A,A,A,B,B,B}]{ : perm={2,3,1} & & & : perm={2,3,1} & & \\ v & & & & & } = \tn[up={A,A,A,B,B,B}]{ v & & & & & }\,,\qquad \tn[up={A,A,A,B,B,B}]{ | & | & | & : perm={2,3,1} & & \\ v & & & & & } = \tn[up={A,A,A,B,B,B}]{ : perm={3,1,2} & & & | & | & | \\ v & & & & & }\,. \]
     \end{tnmath}
-    The coefficients of $e_\lambda$ are invariant under inversion in
-    $S_k$. Summing the last identity with these coefficients gives
-    $\pi^\lambda_{B,k}v=\pi^\lambda_{A,k}v$.
-    Apply this equality to every column of $\Pi_{A\cup B,k}$.
+    Sum with the coefficients of $e_\lambda$, which are invariant under inversion.
 \end{proof}
 
 \begin{theorem}[Complementary logarithmic labels inside a union]
@@ -83,14 +77,8 @@ in~\cite[Lemma~6.1(2)]{OpenAI2026AreaLaw}.
 \end{theorem}
 
 \begin{proof}\leanok
-    For each $\sigma\in S_k$, nesting gives
-    $U_B(\sigma)=U_A(\sigma)U_{B\setminus A}(\sigma)$.
-    The image of the central idempotent $e_\lambda$ commutes with
-    $U_A(\sigma)$, while disjointness of $A$ and $B\setminus A$ makes it
-    commute with $U_{B\setminus A}(\sigma)$.
-    Thus $\pi^\lambda_{A,k}$ commutes with every $U_B(\sigma)$.
-    Sum first over $\sigma$ to obtain commutation with $\Pi_{B,k}$,
-    and then over $\lambda$ with coefficients $f(\lambda)$.
+    Here $U_B(\sigma)=U_A(\sigma)U_{B\setminus A}(\sigma)$, and $\pi^\lambda_{A,k}$, the image of the
+    central $e_\lambda$, commutes with both factors. Sum over $\sigma$ and over $\lambda$.
 \end{proof}
 
 
@@ -209,18 +197,11 @@ in~\cite[Lemma~6.1(2)]{OpenAI2026AreaLaw}.
     The filtering is that of~\cite[Proposition~7.4]{OpenAI2026AreaLaw}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:transport_input_singleton_label_commutation,
         lem:replica_symmetric_metric,thm:mean_tree_properties,
         lem:transport_states_commutant}
-    The terminal inputs are positive definite. Put
-    $X=\pi^\lambda_{\{a\},k}$. Terminal commutation gives $XA_j=A_jX$,
-    and commutation passes through each weighted geometric mean of the
-    same tree. Hence $XM(p)=M(p)X$. Functional calculus gives
-    \begin{align*}
-        XM(p)^{-1/4}x & =M(p)^{-1/4}Xx=M(p)^{-1/4}x.
-    \end{align*}
-    Multiplication by the scalar normalization preserves this equality,
-    including when $x=0$.
+    The positive definite inputs $A_j$ commute with $\pi^\lambda_{\{a\},k}$, hence so do the weighted
+    geometric means of the tree, its root $M(p)$ and $M(p)^{-1/4}$. Apply this to
+    $\pi^\lambda_{\{a\},k}x=x$.
 \end{proof}

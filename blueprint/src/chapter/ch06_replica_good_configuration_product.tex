@@ -79,15 +79,10 @@ the whole auxiliary marginal in place of $\eta_G$.
 This is the product decomposition used in
 \cite[Section~8, lines~520--560]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:replica_good_copy_product_density,thm:replica_good_configuration_successive_traces,thm:partial_trace_along_tensor_factor}
-Every good physical copy of the excitation component equals $\Omega$.
-Taking the partial trace of its vector density over the bad physical
-copies gives the pure physical tensor power times the whole
-auxiliary marginal. The partial trace over the bad auxiliary copies
-preserves this product. Both traces and the coordinate changes preserve
-the total trace.
+\begin{proof}\leanok
+    \uses{thm:replica_good_copy_product_density,thm:replica_good_configuration_successive_traces,thm:partial_trace_along_tensor_factor}
+    Every good physical copy of $w$ is $\Omega$, so tracing the bad physical copies leaves the pure power times
+    the auxiliary marginal; then trace the bad auxiliary copies. The trace stays $\|w\|^2$.
 \end{proof}
 
 \begin{theorem}[Physical expectations of a good-copy density]

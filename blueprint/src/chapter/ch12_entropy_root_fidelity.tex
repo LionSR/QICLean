@@ -91,14 +91,9 @@ The fidelity here is the unsquared one. For pure
     \uses{thm:trace_spectral_functions_double_sum,
         lem:quantum_relative_entropy_trace_split,
         thm:root_fidelity_variational}
-    Use the spectral decompositions of
-    Theorem~\ref{thm:trace_spectral_functions_double_sum} and put
-    $w_{ij}=p_i|\langle i|j'\rangle|^2$. These weights are nonnegative and
-    sum to one, since the rows of the unitary $V_\rho^\dagger V_\sigma$ have
-    unit norm and $\tr\rho=1$. If $q_j=0$, then $|j'\rangle\in\ker\sigma
-        \subseteq\ker\rho$, so $w_{ij}=0$. Splitting the relative entropy by
-    Lemma~\ref{lem:quantum_relative_entropy_trace_split} and applying
-    Theorem~\ref{thm:trace_spectral_functions_double_sum} twice gives
+    With the spectral decompositions of Theorem~\ref{thm:trace_spectral_functions_double_sum}, the weights
+    $w_{ij}=p_i|\langle i|j'\rangle|^2$ sum to $\tr\rho=1$, and $w_{ij}=0$ if $q_j=0$, as $\ker\sigma\subseteq\ker\rho$. By
+    Lemma~\ref{lem:quantum_relative_entropy_trace_split} and Theorem~\ref{thm:trace_spectral_functions_double_sum},
     \begin{align}
         D(\rho\Vert\sigma)
          & =\sum_{i,j}w_{ij}\bigl(\log p_i-\log q_j\bigr),
@@ -107,8 +102,7 @@ The fidelity here is the unsquared one. For pure
          & =\sum_{i,j}\sqrt{p_iq_j}\,|\langle i|j'\rangle|^2.
         \notag
     \end{align}
-    Convexity of the exponential with respect to the weights $w_{ij}$
-    gives
+    By convexity of the exponential,
     \begin{align}
         e^{-D(\rho\Vert\sigma)/2}
          & \le\sum_{i,j}w_{ij}
@@ -116,10 +110,7 @@ The fidelity here is the unsquared one. For pure
         \le\tr\sqrt\rho\sqrt\sigma,
         \notag
     \end{align}
-    where each term with $w_{ij}>0$ equals
-    $\sqrt{p_iq_j}\,|\langle i|j'\rangle|^2$ and the others vanish.
-    Theorem~\ref{thm:root_fidelity_variational} bounds the trace by
-    $F(\rho,\sigma)$.
+    and Theorem~\ref{thm:root_fidelity_variational} bounds the trace by $F(\rho,\sigma)$.
 \end{proof}
 
 \begin{definition}[Relative entropy with infinite value]
@@ -165,11 +156,8 @@ The fidelity here is the unsquared one. For pure
 
 \begin{proof}\leanok
     \uses{lem:exists_unitary_mul_eq_of_gram_eq}
-    Since $m'\le m$, a coordinate inclusion $E\in\MN{m,m'}$ satisfies
-    $E^\dagger E=\Id$. Then $B$ and $EA$ have the same Gram matrix, so
-    Lemma~\ref{lem:exists_unitary_mul_eq_of_gram_eq} gives a unitary $U$
-    with $B=UEA$, and $T=UE$ is an isometry. The second form is the first
-    applied to $X^\dagger$ and $Y^\dagger$.
+    Take a coordinate inclusion $E\in\MN{m,m'}$. As $B$ and $EA$ have the same Gram matrix, $B=UEA$ with $U$ unitary by
+    Lemma~\ref{lem:exists_unitary_mul_eq_of_gram_eq}; put $T=UE$. The second form is the adjoint.
 \end{proof}
 
 \begin{theorem}[Uhlmann's theorem in isometry form]
@@ -193,22 +181,11 @@ The fidelity here is the unsquared one. For pure
 \begin{proof}\leanok
     \uses{def:schmidt_rank, thm:gram_equal_isometry,
         thm:root_fidelity_variational}
-    Let $C_\psi$ and $C_\varphi$ be the coefficient matrices, so that
-    $C_\psi C_\psi^\dagger=\rho$ and $C_\varphi C_\varphi^\dagger=\sigma$,
-    and the coefficient matrix of $(\Id\otimes V)\psi$ is
-    $C_\psi V^{\mathsf T}$. Since $\dim\C^S\ge\dim\C^A$,
-    Theorem~\ref{thm:gram_equal_isometry} gives
-    $C_\varphi=\sqrt\sigma\,T_1^\dagger$ for an isometry
-    $T_1:\C^A\to\C^S$. Choose a unitary $U$ with
-    $\tr[(\sqrt\rho\sqrt\sigma)^\dagger U]=F(\rho,\sigma)$ by
-    Theorem~\ref{thm:root_fidelity_variational}, and put
-    $X_0=\sqrt\rho\,U\,T_1^\dagger$. Then
-    $X_0X_0^\dagger=\rho=C_\psi C_\psi^\dagger$, so
-    Theorem~\ref{thm:gram_equal_isometry} with $\dim\C^S\ge\dim\C^R$
-    gives $X_0=C_\psi T_2^\dagger$ for an isometry $T_2:\C^R\to\C^S$.
-    The entrywise complex conjugate $V=\overline{T_2}$ is an isometry with
-    $V^{\mathsf T}=T_2^\dagger$. Using $T_1^\dagger T_1=\Id$ and
-    cyclicity of the trace,
+    Let $C_\psi,C_\varphi$ be the coefficient matrices, with $C_\psi C_\psi^\dagger=\rho$ and
+    $C_\varphi C_\varphi^\dagger=\sigma$. Theorem~\ref{thm:root_fidelity_variational} gives a unitary $U$ with
+    $\tr[(\sqrt\rho\sqrt\sigma)^\dagger U]=F(\rho,\sigma)$. By Theorem~\ref{thm:gram_equal_isometry} and the dimension
+    conditions there are isometries $T_1:\C^A\to\C^S$ and $T_2:\C^R\to\C^S$ with $C_\varphi=\sqrt\sigma\,T_1^\dagger$ and
+    $\sqrt\rho\,U\,T_1^\dagger=C_\psi T_2^\dagger$. Put $V=\overline{T_2}$:
     \begin{align}
         \bigl\langle\varphi,(\Id\otimes V)\psi\bigr\rangle
          & =\tr\bigl[C_\varphi^\dagger C_\psi V^{\mathsf T}\bigr]
@@ -237,9 +214,8 @@ The fidelity here is the unsquared one. For pure
 
 \begin{proof}\leanok
     \uses{thm:uhlmann_isometry}
-    The added summands contribute nothing to the partial trace. The
-    enlarged purifying space has dimension at least $\dim\C^A$ and at
-    least $\dim\C^R$, so Theorem~\ref{thm:uhlmann_isometry} applies.
+    The zero extension keeps the partial trace, and the enlarged space has dimension at least $\dim\C^A$ and
+    $\dim\C^R$. Apply Theorem~\ref{thm:uhlmann_isometry}.
 \end{proof}
 
 \begin{theorem}[Purification distance from relative entropy]
@@ -265,15 +241,9 @@ The fidelity here is the unsquared one. For pure
 
 \begin{proof}\leanok
     \uses{thm:uhlmann_isometry, thm:root_fidelity_relative_entropy}
-    Take $V$ from Theorem~\ref{thm:uhlmann_isometry}. Since
-    $\Id\otimes V$ is an isometry, $(\Id\otimes V)\psi$ is a unit vector,
-    and its overlap with $\varphi$ is the real number $F=F(\rho,\sigma)$.
-    Hence
-    $\lVert(\Id\otimes V)\psi-\varphi\rVert^2=2(1-F)$, and
-    Theorem~\ref{thm:root_fidelity_relative_entropy} gives
-    $F\ge e^{-D(\rho\Vert\sigma)/2}$. The zero extension is a unit
-    purification of $\sigma$ whose purifying space satisfies both
-    dimension conditions.
+    For the $V$ of Theorem~\ref{thm:uhlmann_isometry} the unit vectors $(\Id\otimes V)\psi$ and $\varphi$ have overlap
+    $F=F(\rho,\sigma)$, so $\lVert(\Id\otimes V)\psi-\varphi\rVert^2=2(1-F)$, and $F\ge e^{-D(\rho\Vert\sigma)/2}$ by
+    Theorem~\ref{thm:root_fidelity_relative_entropy}. The zero extension satisfies both dimension conditions.
 \end{proof}
 
 \begin{definition}[Canonical and product purifications]
@@ -327,18 +297,11 @@ The fidelity here is the unsquared one. For pure
     \uses{thm:relative_entropy_product_marginals,
         lem:product_marginal_support,
         thm:purification_distance_relative_entropy}
-    Let $s$ be the canonical purification of $\rho_T$ and $s'$ the zero
-    extension of the canonical purification of $\rho_E$; then $s\otimes s'$
-    is a unit purification of $\rho_T\otimes\rho_E$. By
-    Lemma~\ref{lem:product_marginal_support} the support condition
-    $\ker(\rho_T\otimes\rho_E)\subseteq\ker\rho_{TE}$ holds, and the
-    purifying space $\C^T\otimes(\C^E\oplus\C^U)$ has room for both
-    $\C^T\otimes\C^E$ and $\C^U$ because $\Omega\ne0$ forces
-    $\dim\C^T\ge1$. Theorem~\ref{thm:purification_distance_relative_entropy}
-    gives the first bound with $b=D(\rho_{TE}\Vert\rho_T\otimes\rho_E)$,
-    and Theorem~\ref{thm:relative_entropy_product_marginals} identifies
-    this relative entropy with $I(T{:}E)$. The second bound is
-    $2(1-e^{-b/2})\le b$, from $e^x\ge1+x$. Finally
+    Let $s$ be the canonical purification of $\rho_T$ and $s'$ the zero extension of that of $\rho_E$. By
+    Lemma~\ref{lem:product_marginal_support}, $\ker(\rho_T\otimes\rho_E)\subseteq\ker\rho_{TE}$, and
+    $\C^T\otimes(\C^E\oplus\C^U)$ is large enough, as $\dim\C^T\ge1$.
+    Theorems~\ref{thm:purification_distance_relative_entropy} and~\ref{thm:relative_entropy_product_marginals},
+    $D(\rho_{TE}\Vert\rho_T\otimes\rho_E)=b$, give the first bound. The others are $2(1-e^{-b/2})\le b$ and
     $\sqrt{L^{-60}}=L^{-30}$.
 \end{proof}
 
@@ -376,16 +339,9 @@ The fidelity here is the unsquared one. For pure
         thm:relative_entropy_product_marginals,
         thm:uhlmann_isometry_padded,
         thm:purification_splitting_mutual_information}
-    The inequality in~(\ref{eq:fidelity_information}) is
-    Theorem~\ref{thm:root_fidelity_extended_relative_entropy}, and the
-    identity is Theorem~\ref{thm:relative_entropy_product_marginals}, which
-    holds for every positive semidefinite $\rho_{AC}$. The purification
-    clause is Theorem~\ref{thm:uhlmann_isometry_padded}. For the final
-    clause, Theorem~\ref{thm:purification_splitting_mutual_information}
-    gives the error bound $\sqrt{I(A{:}C)}\le\sqrt\delta$, and its proof
-    takes $s$ to be the canonical purification of $\rho_A$ and $s'$ the
-    zero extension of the canonical purification of $\rho_C$, which purify
-    these marginals by Definition~\ref{def:canonical_product_purification}.
-    Since $V$ is an isometry, $(\Id_{AC}\otimes V)\Omega$ is again a
-    purification of $\rho_{AC}$.
+    (\ref{eq:fidelity_information}) is Theorems~\ref{thm:root_fidelity_extended_relative_entropy}
+    and~\ref{thm:relative_entropy_product_marginals}, and the purification clause
+    Theorem~\ref{thm:uhlmann_isometry_padded}. Theorem~\ref{thm:purification_splitting_mutual_information} gives the last
+    bound, $\sqrt{I(A{:}C)}\le\sqrt\delta$, with $s$ the canonical purification of $\rho_A$ and $s'$ the zero extension of
+    that of $\rho_C$ (Definition~\ref{def:canonical_product_purification}).
 \end{proof}

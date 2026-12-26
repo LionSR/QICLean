@@ -27,14 +27,12 @@ group $G$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The map $\sigma$ is the average of the conjugation action
-    $X\mapsto U_gXU_g^{-1}$, so it is a projection onto the operators fixed
-    by every conjugation, and these are the operators commuting with every
-    $U_g$. For a unitary representation,
+    The average of the conjugations projects onto the operators that they fix, those commuting with every
+    $U_g$. For unitary $U$,
     \begin{tnmath}
         \[ \tr[Y^\dagger\sigma(X)] = \frac1{|G|}\sum_g\tn[trace]{ Y^\dagger & U_g & X & U_g^\dagger } = \frac1{|G|}\sum_g\tn[trace]{ U_g^\dagger & Y^\dagger & U_g & X } = \tr[\sigma(Y)^\dagger X]\,, \]
     \end{tnmath}
-    where the last sum is taken with $g$ replaced by $g^{-1}$.
+    with $g\mapsto g^{-1}$ in the last sum.
 \end{proof}
 
 \begin{definition}[Isotypic projectors and the operator $\Delta$]%
@@ -80,15 +78,10 @@ group $G$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The operator $\sum_g\chi_i(g^{-1})D^j(g)$ commutes with every $D^j(h)$,
-    because characters are constant on conjugacy classes, so by Schur's lemma
-    it is a multiple of the identity; its trace is
-    $\sum_g\chi_i(g^{-1})\chi_j(g)$, which orthogonality of characters
-    evaluates. By Maschke's theorem $U$ is a direct sum of irreducible
-    subrepresentations. On each summand the projectors act as just
-    described, which gives $\sum_iP_i=\Id$, and the trace of
-    $U_kP_i$ is the sum of $\chi_i(k)$ over the summands with character
-    $\chi_i$. Orthogonality of characters counts these summands as $m_i$.
+    Characters are class functions, so by Schur's lemma $\sum_g\chi_i(g^{-1})D^j(g)$ is a scalar;
+    orthogonality of characters gives its trace. By Maschke's theorem $U$ is a direct sum of irreducible
+    representations, on which $P_i$ acts as described; $m_i$ of them have character $\chi_i$, by
+    orthogonality.
 \end{proof}
 
 \begin{lemma}[Equality on irreducible summands]
@@ -104,9 +97,7 @@ group $G$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Maschke's theorem expresses the representation space as an internal
-    direct sum of irreducible subrepresentations. Agreement on these
-    summands implies agreement on their span, which is the whole space.
+    By Maschke's theorem the irreducible subrepresentations span the representation space.
 \end{proof}
 
 \begin{lemma}[Scalar calculus of character projectors]
@@ -125,11 +116,8 @@ group $G$.
 \end{lemma}
 
 \begin{proof}\leanok
-    On the summand with character $\psi$, the projector $P_\chi$ is the
-    identity if $\chi=\psi$ and zero otherwise. Thus only the weight of
-    $\psi$ survives. Each summand is preserved by the group action,
-    which commutes with scalar multiplication. The irreducible summands
-    span the whole representation space.
+    On a summand with character $\psi$ only $P_\psi$ survives, as the identity, so $A_f$ is the scalar
+    $f(\psi)$. The irreducible summands are invariant and span the space.
 \end{proof}
 
 \begin{lemma}[Block form of $\Delta$]%
@@ -212,13 +200,9 @@ group $G$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The dimensions and multiplicities of the occurring summands are
-    positive. On each irreducible summand the two coefficients multiply
-    to one:
-    $[d_\chi/(|G|m_\chi)][|G|m_\chi/d_\chi]=1$.
-    Hence $\Delta^{-1}\Delta=\Id$ on their direct sum. In finite dimension
-    a left inverse is also a right inverse. Commutation follows from
-    the scalar calculus of the character projectors.
+    On each irreducible summand the two positive coefficients multiply to one:
+    $[d_\chi/(|G|m_\chi)][|G|m_\chi/d_\chi]=1$. Commutation is the scalar calculus of the character
+    projectors.
 \end{proof}
 
 \begin{lemma}[Adjoints, inversion, and unitary characters]
@@ -264,11 +248,9 @@ group $G$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Unitarity gives $\chi(g^{-1})=\overline{\chi(g)}$. Hence the character
-    projectors of the occurring summands are self-adjoint. They are also
-    idempotent, so they are positive. The coefficients
-    $d_\chi/(|G|m_\chi)$ are positive. Their weighted sum is therefore
-    positive; its invertibility makes it positive definite.
+    Since $\chi(g^{-1})=\overline{\chi(g)}$, the character projectors are self-adjoint idempotents, hence
+    positive. The coefficients $d_\chi/(|G|m_\chi)$ are positive, and $\Delta$ is invertible, hence
+    positive definite.
 \end{proof}
 
 \begin{definition}[Fourth-root isotypic weights]%
@@ -294,9 +276,7 @@ group $G$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Each isotypic projector is the identity on its own irreducible summands
-    and zero on the others. The weighted sum retains precisely the coefficient
-    of the given character.
+    On a summand of character $\chi_i$ its isotypic projector is the identity and the others vanish.
 \end{proof}
 
 \begin{lemma}[Fourth power and symmetry of the weight operator]%
@@ -314,10 +294,8 @@ group $G$.
 \end{lemma}
 
 \begin{proof}\leanok
-    On every irreducible summand, the fourth power of the positive real root
-    is $d_i/m_i$, while $\Delta$ acts by $d_i/(m_i|G|)$.
-    Complete reducibility gives the operator identity. Each weighted isotypic
-    sum commutes with the representation.
+    By complete reducibility compare on an irreducible summand, where $\Theta^4$ is $d_i/m_i$ and $\Delta$ is
+    $d_i/(m_i|G|)$. Isotypic projectors commute with the representation.
 \end{proof}
 
 \begin{lemma}[The square of the fourth-root weights]%
@@ -333,9 +311,7 @@ group $G$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The operator $\Theta$ acts by $(d_i/m_i)^{1/4}$ on the summand.
-    Applying it twice squares this positive real fourth root and gives
-    $\sqrt{d_i/m_i}$. Set $m_i=1$ for the second assertion.
+    The square of $(d_i/m_i)^{1/4}$, by which $\Theta$ acts, is $\sqrt{d_i/m_i}$.
 \end{proof}
 
 \begin{lemma}[Translated irreducible character pairings]
@@ -360,12 +336,9 @@ group $G$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Change variables from $g$ to $ag$. Apply character-weighted Schur
-    orthogonality to $\sum_g\chi_\sigma(g^{-1})\tau(g)$, multiply by
-    $\tau(ba^{-1})$, and take the trace. The sum is $|G|/d_\sigma$ times the
-    identity when the irreducible representations are equivalent, and zero
-    otherwise. Equality of irreducible characters is equivalent to equivalence
-    of their representations.
+    After $g\mapsto a^{-1}g$ the sum is the trace of $\tau(ba^{-1})\sum_g\chi_\sigma(g^{-1})\tau(g)$, where
+    character-weighted Schur orthogonality evaluates the sum over $g$. Irreducible representations with
+    equal characters are equivalent.
 \end{proof}
 
 \begin{lemma}[Orthogonality and norm of translated characters]
@@ -393,7 +366,6 @@ group $G$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Replace the conjugated character by its value at the inverse group
-    element. For the norm, put $\tau=\sigma$ and $b=a$; the factor
-    $\chi_\sigma(1)=d_\sigma$ cancels the irreducible dimension.
+    By unitarity $\overline{\chi_\sigma(ag)}=\chi_\sigma((ag)^{-1})$. For the norm, $\tau=\sigma$ and
+    $b=a$, with $\chi_\sigma(1)=d_\sigma$.
 \end{proof}

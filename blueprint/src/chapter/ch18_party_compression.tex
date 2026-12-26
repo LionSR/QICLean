@@ -84,14 +84,10 @@ registers it creates are kept to the end and traced out with the private ones.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_pair_effect_elimination, def:party_rescale}
-    A replaced gate is within $\delta$ of the original gate followed by a fixed unit
-    vector in the additional registers. Dividing it by $1+\delta$ makes it a
-    contraction and at most doubles the error. The errors of successive contractions
-    add, so the output vectors differ by at most $2M\delta$. A partial trace
-    contracts the trace norm, and
-    $\lVert\ketbra{x}{x}-\ketbra{y}{y}\rVert_1\le2\lVert x-y\rVert$ for vectors of norm
-    at most one. This gives $4M\delta\le\epsilon/2$. The fixed unit vector does not
-    change the partial trace.
+    Divided by $1+\delta$, a replaced gate is a contraction within $2\delta$ of the original gate followed
+    by a fixed unit vector in the additional registers, which the partial trace ignores. So the outputs
+    differ by at most $2M\delta$ and the densities by $4M\delta\le\epsilon/2$, since
+    $\lVert\ketbra{x}{x}-\ketbra{y}{y}\rVert_1\le2\lVert x-y\rVert$ for norms at most one.
 \end{proof}
 
 \subsection{Corrections on sets of source positions}
@@ -157,9 +153,8 @@ $\lambda^\xi$ and $\lambda^\zeta$, read in the Schmidt vectors,
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:source_unbiased, thm:random_gaussian_slots}
-    For one position this is Theorem~\ref{thm:source_unbiased}, carried to the slot
-    by the isometries of Schmidt vectors. Fixed labels at different positions select
-    independent samples, so the moments multiply over $S$.
+    For one position this is Theorem~\ref{thm:source_unbiased} in Schmidt coordinates. Different positions
+    have independent samples, so the moments multiply.
 \end{proof}
 
 \subsection{One set of corrected positions}
@@ -183,9 +178,8 @@ keep every other gate whole.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    At most $b|A|\le2b|S|$ gates are expanded. Their coefficient sums multiply, once
-    for the ket and once for the bra, which gives $B^{4b|S|}$. The product of the
-    squared dimensions is at most $D^{2|A|}\le D^{4|S|}$.
+    At most $b|A|\le2b|S|$ gates are expanded. Their coefficient sums, for ket and bra, multiply to at
+    most $B^{4b|S|}$, and the squared dimensions to at most $D^{2|A|}\le D^{4|S|}$.
 \end{proof}
 
 \begin{theorem}[The affected parties and the exterior]
@@ -206,11 +200,8 @@ keep every other gate whole.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_op_coarsen, thm:party_source_commutes}
-    Prepare all sources first; this is possible because a fresh source commutes with
-    the operations on the old registers. A source whose endpoints lie on the same side
-    of $A$ is prepared by an isometry of that side. The remaining operations are the
-    local operations, the local parts of the expanded gates, and the gates that were
-    not expanded; the latter act outside $A$. Hence each of them acts on one side.
+    Prepare all sources first. Those with both endpoints on one side of $A$ belong to that side, and so do
+    the local operations, the local parts of the expanded gates and, outside $A$, the other gates.
 \end{proof}
 
 \begin{theorem}[Expected error of one set]
@@ -232,17 +223,11 @@ keep every other gate whole.
 \begin{proof}\leanok
     \uses{thm:party_corrected_cost, thm:party_branch_partition,
         thm:source_covariance_error}
-    Fix a ket branch, a bra branch and physical indices $x,y$ of the affected parties.
-    Tracing the private registers of $A$ pairs the two affected contractions of
-    Theorem~\ref{thm:party_branch_partition} into one contraction $O$ between the free
-    source registers. The exterior contractions and the exterior partial trace do not
-    increase the trace norm. What remains is the operator $Z$ of
-    Theorem~\ref{thm:source_covariance_error}, whose weights $\tau,\widetilde\tau$ are
-    the squared Schmidt coefficients of the crossing sources and whose random
-    coefficients have the covariance~(\ref{eq:party_correction_covariance}). So its
-    expected trace norm is at most $k^{-|S|/2}$, whatever the private dimensions are.
-    Summing over the $\prod_{p\in A}d_p^2$ pairs $(x,y)$ and over the branches gives the
-    factor $Q^{|S|}$ of Theorem~\ref{thm:party_corrected_cost}.
+    Fix ket and bra branches and physical indices $x,y$ of $A$, and trace out the private registers of
+    $A$ in Theorem~\ref{thm:party_branch_partition} and the exterior. What remains is the operator of
+    Theorem~\ref{thm:source_covariance_error} for the squared Schmidt coefficients of the crossing sources and the
+    covariance~(\ref{eq:party_correction_covariance}), of expected trace norm at most $k^{-|S|/2}$. Sum by
+    Theorem~\ref{thm:party_corrected_cost}.
 \end{proof}
 
 \subsection{Choosing one sample}
@@ -263,10 +248,8 @@ keep every other gate whole.
 \begin{proof}\leanok
     \uses{thm:party_subset_expansion, thm:party_corrected_term_error,
         thm:random_sample_count, thm:random_expected_corrections}
-    By~(\ref{eq:party_subset_expansion}) and~(\ref{eq:party_corrected_term_error}) the
-    expected error is at most
-    $\sum_{S\neq\varnothing}(Q/\sqrt k)^{|S|}=(1+Q/\sqrt k)^N-1$, which is at most
-    $\epsilon/4$ by the choice of $k$. Some sample is at most the expectation.
+    By~(\ref{eq:party_subset_expansion}) and~(\ref{eq:party_corrected_term_error}) the expected error is
+    at most $\sum_{S\neq\varnothing}(Q/\sqrt k)^{|S|}=(1+Q/\sqrt k)^N-1\le\epsilon/4$ by the choice of $k$.
 \end{proof}
 
 \begin{theorem}[Compression of an original circuit]
@@ -288,10 +271,8 @@ keep every other gate whole.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_source_only_density, thm:party_source_sampling}
-    The replacement keeps the participation of every party, and the absolute
-    coefficient sums stay at most $B$. Add the error $\epsilon/2$ of
-    Theorem~\ref{thm:party_source_only_density} and the error $\epsilon/4$ of
-    Theorem~\ref{thm:party_source_sampling}.
+    The replacement keeps the participation of every party and the bound $B$. Add the errors $\epsilon/2$
+    and $\epsilon/4$ of Theorems~\ref{thm:party_source_only_density} and~\ref{thm:party_source_sampling}.
 \end{proof}
 
 \begin{theorem}[Compression with approximate gate expansions]
@@ -310,9 +291,8 @@ keep every other gate whole.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_compression_sampling}
-    Rescaling an expansion within $\delta$ of a contraction by $(1+\delta)^{-1}$ gives a
-    contraction within $2\delta$ of it. As in the proof of
-    Theorem~\ref{thm:party_source_only_density}, the physical densities differ by at most
+    An expansion within $\delta$ of a contraction, times $(1+\delta)^{-1}$, is a contraction within
+    $2\delta$ of it. As for Theorem~\ref{thm:party_source_only_density} the densities differ by at most
     $4M\delta\le\epsilon/4$. Add~(\ref{eq:party_compression_error}).
 \end{proof}
 

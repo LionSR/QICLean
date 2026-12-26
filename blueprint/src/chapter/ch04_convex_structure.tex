@@ -119,12 +119,9 @@ This chapter follows the convex-optimization framework of
     $\{\langle b|y\rangle:y\in\mathcal F_d\}$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The embedding $\R\to\overline{\R}$ preserves and reflects order.  Thus
-    the defining extended-real infimum is $p\in\R$ exactly when $p$ is a
-    lower bound of all real objective values and every other real lower bound
-    is at most $p$.  The supremum statement is the order-dual argument.
+\begin{proof}\leanok
+    The embedding $\R\to\overline{\R}$ preserves and reflects order, so the extended-real infimum is $p$
+    exactly when $p$ is the greatest real lower bound. The supremum is dual.
 \end{proof}
 
 \begin{theorem}[Corrected Slater strong duality]
@@ -150,40 +147,26 @@ This chapter follows the convex-optimization framework of
     optimizer $x^0\in\mathcal F_p$ with $\langle c|x^0\rangle=C_p$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:conic_weak_duality, thm:conic_finite_value_extrema}
-    Write the primal problem in the form
-    $\inf\{\langle d|x\rangle:x\in C,\ A(x)=r\}=p$ and consider the convex
-    set
+    Write the primal problem as $\inf\{\langle d|x\rangle:x\in C,\ A(x)=r\}=p$. The convex cone
     \begin{align*}
         D=\{(A(x),\langle d|x\rangle+s):x\in C,\ s\geq0\}
-        \subseteq\operatorname{ran}(A)\times\R.
+        \subseteq\operatorname{ran}(A)\times\R
     \end{align*}
-    The map $(x,s)\mapsto(A(x),\langle d|x\rangle+s)$ onto
-    $\operatorname{ran}(A)\times\R$ is open.  Strict feasibility therefore
-    gives $D$ nonempty interior.  The greatest-lower-bound property places
-    $(r,p)$ in $\overline D\setminus\operatorname{int}D$, so there is a linear
-    functional $f$ with $f<f(r,p)$ on $\operatorname{int}D$.  Hence
-    $f\leq f(r,p)$ on $\overline D$, and since $\overline D$ is a cone
-    containing $(r,p)$, $f(r,p)=0$ and $f\leq0$ on $D$.  Let $x_0$ be the
-    strictly feasible point.  Then $(r,\langle d|x_0\rangle+1)$ is an interior
-    point of $D$, so $\alpha=f(0,1)$ satisfies
-    $\alpha(\langle d|x_0\rangle+1-p)<0$, and $\langle d|x_0\rangle\ge p$ gives
-    $\alpha<0$.  Normalization by $-\alpha$ gives $y$ such that,
-    for every $x\in C$,
+    has interior points by strict feasibility, and $(r,p)$ lies on its boundary. So some linear $f$ has
+    $f(r,p)=0$, $f\leq0$ on $D$ and $f<0$ on $\operatorname{int}D$. For the strictly feasible $x_0$,
+    $(r,\langle d|x_0\rangle+1)$ is interior, so $\alpha=f(0,1)<0$. Dividing by $-\alpha$ gives $y$ such that,
+    for $x\in C$,
     \begin{align}
         \langle A(x)|y\rangle & \leq\langle d|x\rangle, \notag \\
         \langle r|y\rangle    & =p.
         \label{eq:conic_slater_separator}
     \end{align}
-    For $C=K$, $A=T$, $d=c$, and $r=b$,
-    (\ref{eq:conic_slater_separator}) is dual feasibility and dual attainment.
-    For the converse direction, write the dual as a primal problem on
-    $V'\times K^*$ with equality map $(y,z)\mapsto T^*(y)+z$ and objective
-    $\langle-b|y\rangle$.  The same separation argument gives $x$ with
-    $T(-x)=b$ and $-x\in K^{**}=K$, hence a primal optimizer.  Weak duality
-    then gives equality of the two extended-real values in both cases.
+    For $C=K$, $A=T$, $d=c$ and $r=b$ this is dual feasibility and attainment; equality is weak duality.
+
+    The dual is a primal problem on $V'\times K^*$ with map $(y,z)\mapsto T^*(y)+z$ and objective
+    $\langle-b|y\rangle$, which gives $x$ with $T(-x)=b$ and $-x\in K^{**}=K$.
 \end{proof}
 
 \begin{definition}[Hermitian trace space and the positive-semidefinite cone]
@@ -270,14 +253,11 @@ This chapter follows the convex-optimization framework of
     correction required for the unqualified printed claim at lines~100--105.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:hermitian_psd_cone, thm:conic_weak_duality,
         thm:conic_corrected_slater}
-    Self-duality of $K_{\mathrm{psd}}$ and the adjoint identity turn the
-    displayed trace conditions into the primal and dual feasible sets of
-    Definition~\ref{def:conic_programs}.  Apply Theorems~\ref{thm:conic_weak_duality} and
-    \ref{thm:conic_corrected_slater}.
+    As $K_{\mathrm{psd}}$ is self-dual, these are programs of Definition~\ref{def:conic_programs}. Apply
+    Theorems~\ref{thm:conic_weak_duality} and~\ref{thm:conic_corrected_slater}.
 \end{proof}
 
 \begin{theorem}[Complementary slackness]
@@ -307,21 +287,12 @@ This chapter follows the convex-optimization framework of
     stated at lines~113--116.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:conic_zero_gap_optimizers}
-    The equality constraints and equality of the objectives give
-    $\tr((F_0-\sum_i y_i^0F_i)X^0)=0$.  If two positive semidefinite matrices
-    have zero real trace pairing, their trace pairing is zero because it is
-    real and nonnegative. The product of their positive square roots has
-    zero Hilbert--Schmidt norm; hence their product and the product of their
-    support projections vanish.  This proves
-    (\ref{eq:semidefinite_complementary_slackness}) and the support statement.
-    For the optimizer characterization, choose a primal optimizer.  Equality
-    of the two values identifies its objective with that of every dual
-    optimizer, so complementary slackness applies.  Conversely, the vanishing
-    product forces the trace pairing, hence the objective gap, to vanish;
-    pointwise weak duality then makes both feasible points optimizers.
+    Equality of the objectives gives $\tr(SX^0)=0$ for $S=F_0-\sum_i y_i^0F_i$. As $S,X^0\ge0$, this is
+    $\|S^{1/2}(X^0)^{1/2}\|_2^2=0$, so $SX^0=0$ and the supports are orthogonal. If the values agree, this
+    applies to any primal and any dual optimizer. Conversely, $SX^0=0$ closes the objective gap, and weak
+    duality makes both points optimal.
 \end{proof}
 
 \subsection{Minimax for compact families of tests}
@@ -354,12 +325,9 @@ This chapter follows the convex-optimization framework of
     exactly when $p$ is supported on coordinates with the highest score. A point mass at a
     highest-scoring coordinate attains equality. The function $d$ is concave.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The gap $f(p,z)-d(z)$ is $\sum_i p_i(\max_j s_j-s_i)$, a sum of
-    nonnegative terms. This proves the support condition and gives the
-    minimizing point mass. The pointwise infimum of the affine functions
-    $f(p,\cdot)$ is concave.
+\begin{proof}\leanok
+    The gap $f(p,z)-d(z)=\sum_i p_i(\max_j s_j-s_i)$ has nonnegative terms, and $d$ is an infimum of affine
+    functions.
 \end{proof}
 
 \begin{theorem}[Attained simplex minimax for compact convex tests]
@@ -382,14 +350,10 @@ This chapter follows the convex-optimization framework of
     functions on a real topological vector space, restricted to a nonempty
     compact convex subset, an optimal test can be selected in that subset.
 \end{theorem}
-\begin{proof}
-    \leanok
-    The payoff is separately affine and continuous. Apply the saddle-point
-    form of \cite[Theorem~3.4]{Sion1958Minimax}, then evaluate the best reply
-    to the optimal test using Lemma~\ref{lem:simplex_affine_best_reply}.
-    Conversely the two certificate conditions imply the saddle inequalities.
-    For the affine parameterization use its compact convex image, and pull
-    back the maximizing point.
+\begin{proof}\leanok
+    By \cite[Theorem~3.4]{Sion1958Minimax} the separately affine, continuous payoff has a saddle point; use
+    Lemma~\ref{lem:simplex_affine_best_reply}. The certificate conditions are the saddle inequalities. An
+    affine parameterization has a compact convex image.
 \end{proof}
 
 \begin{theorem}[Trace-tester minimax]
@@ -414,12 +378,7 @@ This chapter follows the convex-optimization framework of
     The minimizing probability vector and the maximizing tester both exist.
     
 \end{theorem}
-\begin{proof}
-    \leanok
-    Use the continuous linear map sending $W$ to the scores
-    $s_i=\operatorname{Re}\tr W_i$ and offset
-    $b=\sum_i\operatorname{Re}\tr(H_iW_i)$.
-    The affine payoff becomes the shifted trace pairing by linearity of the
-    trace. Theorem~\ref{thm:simplex_affine_compact_minimax} gives the two
-    optimizers with $W$ in the original feasible set.
+\begin{proof}\leanok
+    Apply Theorem~\ref{thm:simplex_affine_compact_minimax} to the scores $s_i=\operatorname{Re}\tr W_i$ and
+    the offset $b=\sum_i\operatorname{Re}\tr(H_iW_i)$.
 \end{proof}

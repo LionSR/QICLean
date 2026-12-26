@@ -25,14 +25,10 @@
     The empty word contributes the identity. This is the distinguished-letter family
     in the proof of~\cite[Lemma~4.2]{Arad2013AreaLaw}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:finite_sum_power_ordered_words,def:poisson_word_count_vector}
-    Expand the power into ordered words. A word contributes
-    $X^{n_\ast(w)}$ times its unchanged ordered operator product, multiplied by
-    $\prod_i z_i^{n_i(w)}$. Taking the coefficient of $X^k$ retains precisely
-    the words with $n_\ast(w)=k$. Their ordinary-letter counts sum to $m$.
-    Group the words by those counts.
+    In the expanded power a word contributes $X^{n_\ast(w)}\prod_i z_i^{n_i(w)}O(w)$. For $n_\ast(w)=k$ group
+    the words by the other counts, which sum to $m$.
 \end{proof}
 
 \begin{definition}[Full-frequency word coefficients]
@@ -81,13 +77,8 @@
     This is the coefficient family of
     \cite[Lemma~4.2]{Arad2013AreaLaw}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:full_word_coefficient,def:insert_marker_frequency}
-    The bijection $O\sqcup\{*\}\to I$ sends $*$ to $u$ and fixes every
-    ordinary letter. It gives a bijection of the words in the two coefficient
-    sums, preserving their ordered products and all occurrence counts.
-    Insertion of the distinguished count is a bijection from $E_m^O$ to the
-    full-frequency slice. Summing the coefficient identity along this bijection
-    gives the weighted identity.
+    The bijection $O\sqcup\{*\}\to I$ with $*\mapsto u$ identifies the words of the two coefficient sums, with
+    their products and counts, and $\iota_{u,k}$ is a bijection from $E_m^O$ to the full-frequency slice.
 \end{proof}

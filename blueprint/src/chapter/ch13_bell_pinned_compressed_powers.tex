@@ -58,23 +58,15 @@
         thm:replica_symmetric_band_mean_roots,thm:mean_intertwiner_root,
         thm:mean_intertwiner_power,thm:mean_tree_properties,
         thm:matrix_ordered_product_intertwining,lem:trivial_label}
-    The band factors, their matrix means and their ordered products intertwine
-    with their compressions through $Z$.
-    The compressed band roots are positive and commute across different
-    bands, so $M$ is positive definite. The exterior product $N$ is also
-    positive definite.
-
-    Full copy symmetry contains the inserted symmetric range, hence
-    $ZZ^*P_k=P_k$. For one factor $A$ and its exterior factor $D$ this gives,
-    with $AP_k=P_kD$,
+    The compressed band roots are positive and commute across bands, so $M$ is positive definite, as is $N$.
+    Since $ZZ^*P_k=P_k$, a factor $A$ and its exterior factor $D$ with $AP_k=P_kD$ satisfy
     \begin{tnmath}
         \[ \tn{ Z^* & A & Z & Z^* & P_k } = \tn{ Z^* & A & P_k } = \tn{ Z^* & P_k & D }\,. \]
     \end{tnmath}
-    In the same way $M(Z^*P_k)=(Z^*P_k)N$, and functional calculus gives this
-    equality for every real power. Hence
+    Means and ordered products preserve this, so $M(Z^*P_k)=(Z^*P_k)N$, and by functional calculus
     \begin{tnmath}
         \[ \tn{ Z & M^s & Z^* & P_k } = \tn{ Z & Z^* & P_k & N^s } = \tn{ P_k & N^s }\,. \]
     \end{tnmath}
-    These are the fixed symmetric coordinates used in
+    These coordinates are used in
     \cite[\texttt{07-comparators.tex}, lines 80--110, 299--308 and 370--381]{OpenAI2026AreaLaw}.
 \end{proof}

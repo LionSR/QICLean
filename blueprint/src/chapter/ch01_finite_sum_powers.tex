@@ -82,21 +82,15 @@ there.
     and~\cite[proof of Proposition~5.7]{Arad2016RigorousRG}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:finite_sum_power_ordered_words}
-    Give each letter the scalar weight $\omega_a=z_a$ on $O$ and
-    $\omega_u=\omega_v=1$. Its polynomial is
-    $P_a=\omega_aH_aX^{\mathbf1_{a=u}}Y^{\mathbf1_{a=v}}$, so that
-    $\sum_aP_a=F$. By Theorem~\ref{thm:finite_sum_power_ordered_words},
-    $F^k$ is the sum of the ordered products of the $P_a$. For each word,
+    With $\omega_a=z_a$ on $O$ and $\omega_u=\omega_v=1$, put
+    $P_a=\omega_aH_aX^{\mathbf1_{a=u}}Y^{\mathbf1_{a=v}}$, so $\sum_aP_a=F$. By
+    Theorem~\ref{thm:finite_sum_power_ordered_words}, $F^k$ is the sum over all words of
     \begin{align*}
         P_{w(0)}\cdots P_{w(k-1)}
          & =\left(\prod_{a\in O}z_a^{n_w(a)}\right)
         H_{w(0)}\cdots H_{w(k-1)}X^{n_w(u)}Y^{n_w(v)}.
     \end{align*}
-    Extracting the two coefficients retains exactly the words with
-    $n_w(u)=i$ and $n_w(v)=j$. Since $\sum_a n_w(a)=k$, grouping these
-    words by the same full frequency function $\alpha=n_w$ gives
-    (\ref{eq:two_marker_full_counts}).
+    The two coefficients keep the words with $n_w(u)=i$, $n_w(v)=j$; group these by $\alpha=n_w\in E_k$.
 \end{proof}

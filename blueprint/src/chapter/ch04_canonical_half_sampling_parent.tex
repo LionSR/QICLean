@@ -149,32 +149,18 @@ recorded in~\cite{gap:alvv16_bootstrap_constants}.
         thm:terminal_family_original_reference_trim,
         lem:native_family_terminal_trim_identity,
         lem:borel_canonical_half_sampling_parent,
-        lem:native_family_terminal_dimensions}
-    Put $\beta=\eta/(N+2)^a$. At any active input, the sampling estimate at its
-    actual rank and the hypothesis on $K$ bound the failure of the output for the
-    original target by $\beta$. The rectangular family identity and basis
-    independence of collective trimming identify that output with the literal
-    stopped step.
+        lem:native_family_terminal_dimensions, thm:finite_product_update_sections}
+    Put $\beta=\eta/(N+2)^a$. By the sampling estimate and the choice of $K$, an active step fails for the
+    original target with probability at most $\beta$. The rectangular family identity and basis independence of
+    collective trimming identify its output with the stopped step.
 
-    For each $i<R$, guard failure of the next $3/200$-viability condition
-    by current $0.04$-viability and activity. This is a Borel event.
-    Replacing only the $i$th seed fixes its input. Its section is empty
-    if either guard is false; otherwise the fixed-input estimate bounds
-    its measure by $\beta$. The finite product section bound and union
-    subadditivity give at most $R\beta$ for the union of these events. Outside
-    this union, induction preserves $0.04$-viability: active outputs have
-    error $3/200<0.04$, while inactive steps retain their input. Hence
-    $\nu_R(E^{\mathrm c})\le R\beta$.
+    For $i<R$ consider the Borel event that the state is active and $0.04$-viable but the next one is not
+    $3/200$-viable. The $i$th seed does not change its input, so its measure is at most $\beta$
+    (Theorem~\ref{thm:finite_product_update_sections}). Outside these events all states are $0.04$-viable, as
+    $3/200<0.04$, so $\nu_R(E^{\mathrm c})\le R\beta$.
 
-    On $E$ the state at round $R$ is $0.04$-viable, and
-    Theorem~\ref{thm:terminal_family_original_reference_trim} applies to its
-    native range; basis independence identifies the image and trim there with
-    $Y_{Q_R}$ and $\mathcal P(P,\omega)$. The failure set of the parent is
-    therefore contained in $E^{\mathrm c}$. It is Borel because it is the
-    preimage of the parent viability event under the finite-seed extension.
+    On $E$ apply Theorem~\ref{thm:terminal_family_original_reference_trim} at round $R$; the parent fails only
+    in $E^{\mathrm c}$.
 
-    Independently of viability, active steps halve the rank and inactive steps
-    retain it, so the rank never increases, and
-    $\operatorname{rank}P\le d\le2^R$ gives $\operatorname{rank}Q_R<h$. The
-    unconditional dimension estimate applies to the same terminal matrix.
+    Active steps halve the rank, so $\operatorname{rank}P\le2^R$ gives $\operatorname{rank}Q_R<h$.
 \end{proof}

@@ -62,13 +62,10 @@ the section \emph{Amplifying the collar estimate} of
         A_0^{\mathcal K}(\xi)&=\|\xi\|^2,\qquad A_m^{\mathcal K}(0)=0.\notag
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:contraction_spectator_slices}
-    Use $(AB)\otimes I=(A\otimes I)(B\otimes I)$ for the recurrence.
-    Apply~(\ref{eq:contraction_spectator_slices}) to each word and
-    interchange the word and spectator sums. At length zero the word
-    product is $I$, and every product sends zero to zero.
+    Use $(AB)\otimes I=(A\otimes I)(B\otimes I)$, apply~(\ref{eq:contraction_spectator_slices}) to each word,
+    and interchange the sums.
 \end{proof}
 
 \begin{theorem}[Dimension-free finite-word bound]
@@ -136,11 +133,8 @@ the section \emph{Amplifying the collar estimate} of
     $((I-|\Omega\rangle\langle\Omega|)\otimes I_{\mathcal K})\zeta=0$
     for every $\zeta$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:contraction_word_decay,thm:contraction_spectator_projection}
-    For each excited slice $v=\xi_r$, the one-step inequality gives
-    $0\le\sum_i\|\sqrt{I-k_i}v\|^2\le(N-g)\|v\|^2$.
-    Since $g>N$, this forces $v=0$. Thus every joint coordinate is zero. For the projected
-    statement, normalization gives the required slice orthogonality.
+    For a slice $v=\xi_r\perp\Omega$, $0\le\sum_i\|\sqrt{I-k_i}v\|^2\le(N-g)\|v\|^2$ forces $v=0$. If
+    $\|\Omega\|=1$, the projected vector has such slices.
 \end{proof}

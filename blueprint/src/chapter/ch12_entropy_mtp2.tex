@@ -32,12 +32,9 @@
     $1-\sum_x\sqrt{\mu(x)\nu(x)}\le\nu(R)-\mu(R)$.
 \end{theorem}
 \begin{proof}\leanok
-    Shift the test functions by the same constant to make them nonnegative.
-    The four-functions inequality for $\mu f,\nu,\mu,\nu g$ proves
-    the expectation comparison. A separating functional if $(\mu,\nu)$
-    lay outside the convex hull of ordered pairs of point masses would
-    contradict this comparison. Apply it also to
-    $R+1_{\{\mu>\nu\}}$ and use $\min(u,v)\le\sqrt{uv}$.
+    Up to a constant, the comparison is the four-functions inequality for $\mu f,\nu,\mu,\nu g$. It excludes a functional
+    separating $(\mu,\nu)$ from the convex hull of ordered pairs of point masses. Apply it also to
+    $R+1_{\{\mu>\nu\}}$, with $\min(u,v)\le\sqrt{uv}$.
 \end{proof}
 
 \begin{theorem}[Splitting the covariance]\label{thm:mtp2_split}
@@ -58,13 +55,10 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:mtp2_coupling}
-    Sum over the discarded coordinates by the four-functions theorem.
-    A meet and join preserve ordered bit values, giving the cross
-    inequality of the preceding theorem. The difference between the
-    covariance and its conditional average is
-    $a_0a_1(p_1(U)-p_0(U))(p_1(r)-p_0(r))\ge0$.
-    A deterministic bit contributes zero. The last identity follows
-    by summation over the second register.
+    Marginals are the four-functions theorem. Meet and join preserve ordered bits, which is the cross inequality of the
+    preceding theorem. The covariance exceeds its conditional average by
+    $a_0a_1(p_1(U)-p_0(U))(p_1(r)-p_0(r))\ge0$; a deterministic bit contributes zero. Sum over the second register for
+    the last identity.
 \end{proof}
 
 \begin{definition}[Binary entropy bound and real ensembles]\label{def:mtp2_cap}
@@ -96,12 +90,9 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:conditional_entropy_mixture, thm:entropy_add_le}
-    Apply concavity of conditional entropy to the binary block matrices
-    with blocks $aP_{u_i},bP_{v_i}$. For each pair,
-    $aP_u+bP_v=P_{au+bv}+P_{\sqrt{ab}(u-v)}$. The second trace is
-    $e=2ab(1-\langle u,v\rangle)$, so entropy subadditivity for sums
-    bounds the entropy by $h(e)$. Average by concavity of the capped
-    function. With $\eta(s)=-s\log s$, use
+    Apply concavity of conditional entropy to the block matrices with blocks $aP_{u_i},bP_{v_i}$. In
+    $aP_u+bP_v=P_{au+bv}+P_{\sqrt{ab}(u-v)}$ the second trace is $e=2ab(1-\langle u,v\rangle)$, so subadditivity bounds
+    the entropy by $h(e)$. Average by concavity of the capped function. With $\eta(s)=-s\log s$, use
     $\eta(s)=2\sqrt{s}\eta(\sqrt{s})$ and $\eta(t)\le1-t$.
 \end{proof}
 
@@ -123,15 +114,10 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:mtp2_binary, thm:mtp2_split, thm:mtp2_coupling}
-    The second marginal mixes the unit vectors $\sqrt{q_x}$ on positive
-    rows. Since the $T_j$ separate, $R=\sum_j T_j$ increases by at least
-    one at every strict comparison. For $x\le x'$ the overlap deficit
-    is at most $r(x')-r(x)$ for $r(x)=q_x(R)$. Split on one $S_i$ and
-    couple the complete labels of the two branches in increasing order.
-    The mean overlap deficit times $a_0a_1$ is at most
-    $\operatorname{Cov}(S_i,r)$. Apply the binary bound and induct on
-    the remaining observations using concavity and the covariance
-    inequality. A complete record leaves a pure state.
+    As the $T_j$ separate, $R=\sum_j T_j$ increases by at least one at strict comparisons. So for $x\le x'$ the unit
+    vectors $\sqrt{q_x}$, which the second marginal mixes, have overlap deficit at most $r(x')-r(x)$, $r(x)=q_x(R)$.
+    Split on one $S_i$. By an ordered coupling of the branches the mean deficit times $a_0a_1$ is at most
+    $\operatorname{Cov}(S_i,r)$; apply the binary bound. Induct by concavity and the covariance inequality.
 \end{proof}
 
 \begin{definition}[Log-supermodular kernels]\label{def:mtp2_kernel}
@@ -159,11 +145,7 @@
     with generator $-H$ the ground projection is such a kernel.
 \end{theorem}
 \begin{proof}\leanok
-    Sum over the intermediate index by the four-functions theorem.
-    The remaining closure statements follow from the defining
-    inequalities. For $G(0)=I$ and $G'(0)=L$, kernels $G(s)$ at
-    sufficiently small nonnegative times give
-    $\exp(tL)=\lim_n G(t/n)^n$. Use Euler steps or products of
-    exponentials. Subtract the least energy from $H$ before taking
-    the limit as $t\to\infty$.
+    Products are the four-functions theorem for the intermediate index; the other closures hold by definition. Kernels
+    $G(s)$, small $s\ge0$, with $G(0)=I$ and $G'(0)=L$ give $\exp(tL)=\lim_n G(t/n)^n$; take Euler steps or
+    products of exponentials. For the ground projection subtract the least energy and let $t\to\infty$.
 \end{proof}

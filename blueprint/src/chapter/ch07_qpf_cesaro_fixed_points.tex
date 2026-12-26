@@ -90,9 +90,7 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The maximal generalized eigenspaces form a direct sum of the whole
-    space. Partitioning the eigenvalues according to whether their modulus
-    equals one gives the two complementary summands.
+    The maximal generalized eigenspaces decompose the space; group them by whether $|\mu|=1$.
 \end{proof}
 
 \begin{lemma}[Powers vanish on the non-peripheral subspace]
@@ -110,18 +108,15 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Every non-peripheral eigenvalue $\mu$ has modulus strictly below one.
-    On the corresponding maximal generalized eigenspace write
-    $T=\mu\Id+N$ with $N^{\ell}=0$; the binomial expansion gives
+    The non-peripheral subspace is the sum of the generalized eigenspaces for $|\mu|<1$. There $T=\mu\Id+N$
+    with $N^{\ell}=0$, and
     \begin{align}
         (\mu\Id+N)^{n}
         &=\sum_{m=0}^{\ell-1}\binom{n}{m}\mu^{n-m}N^{m}
         \longrightarrow0,
         \label{eq:non_peripheral_jordan_decay}
     \end{align}
-    since each summand carries the factor $\mu^{n}\to0$ against a polynomial
-    in $n$. The non-peripheral subspace is the sum of these eigenspaces, and
-    convergence to zero is preserved by finite sums.
+    as $\mu^n$ decays faster than polynomials grow.
 \end{proof}
 
 \begin{theorem}[Powers on an eigenspace]
@@ -195,10 +190,8 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The peripheral projection is the identity on the peripheral summand
-    and zero on its complement. Both summands are invariant under $T$,
-    so the projection commutes with $T$. Multiplication by $T$ gives the
-    weighted projection and acts by $\mu$ on each peripheral $\mu$-eigenvector.
+    $T_\phi$ is the identity on the peripheral summand and zero on its complement. Both are invariant under
+    $T$, so $T_\phi$ commutes with $T$.
 \end{proof}
 
 \begin{theorem}[Recurrent subsequence and peripheral projection]
@@ -224,20 +217,14 @@
         lem:non_peripheral_pow_vanishing,
         thm:peripheral_jordan_trivial,
         thm:positive_trace_preserving_mean_ergodic_projection}
-    Bounded forward orbits imply that every eigenvalue has modulus at most
-    one. On a non-peripheral generalized eigenspace, write the corresponding
-    Jordan block as $\mu\Id+N$, where $N^\ell=0$. Then
+    Bounded orbits give $|\mu|\leq1$ for every eigenvalue. On a non-peripheral Jordan block $\mu\Id+N$,
+    $N^\ell=0$,
     \begin{align}
         (\mu\Id+N)^n
         =\sum_{m=0}^{\ell-1}\binom{n}{m}\mu^{n-m}N^m,
     \end{align}
-    and every summand tends to zero because $|\mu|<1$.
-    Theorem~\ref{thm:peripheral_jordan_trivial} removes nilpotent parts on the
-    peripheral subspace, while the simultaneous recurrence corollary chooses a
-    common subsequence on which all peripheral
-    phases tend to one. The complementary splitting gives pointwise
-    convergence, which is equivalent to operator-norm convergence in finite
-    dimension.
+    tends to zero, as $|\mu|<1$. By Theorem~\ref{thm:peripheral_jordan_trivial} the peripheral blocks are
+    trivial, and by simultaneous recurrence all their phases tend to one along a common subsequence.
 \end{proof}
 
 \begin{theorem}[Recurrent vectors and the peripheral range]
@@ -259,18 +246,11 @@
         thm:peripheral_spectral_projection_properties,
         lem:non_peripheral_pow_vanishing,
         thm:positive_trace_preserving_mean_ergodic_projection}
-    If $X$ lies in the range of $T_\phi$, then $T_\phi(X)=X$, so the
-    recurrent subsequence of
-    Theorem~\ref{thm:peripheral_projection_recurrent_subsequence} gives the
-    required positive exponents. Conversely, put
-    $Y=X-T_\phi(X)$. Commutation of $T_\phi$ with $T$ transfers every
-    sufficiently close return of $X$ to a close return of~$Y$, while
-    Lemma~\ref{lem:non_peripheral_pow_vanishing} gives $T^n(Y)\to0$.
-    If a positive power fixed $Y$, then all of its multiples would fix $Y$,
-    contradicting this limit unless $Y=0$. The finitely many remaining small
-    powers therefore stay a positive distance from~$Y$, and all sufficiently
-    large powers stay close to zero. Arbitrarily close returns are possible
-    only when $Y=0$, hence $X=T_\phi(X)$.
+    If $T_\phi(X)=X$, use Theorem~\ref{thm:peripheral_projection_recurrent_subsequence}. Conversely, let
+    $Y=X-T_\phi(X)$, which recurs with $X$, as $T_\phi$ commutes with $T$, while $T^n(Y)\to0$ by
+    Lemma~\ref{lem:non_peripheral_pow_vanishing}. If $Y\neq0$, no $T^n$ with $n\geq1$ fixes $Y$, since
+    $T^{kn}$ would too. So $T^n(Y)$ keeps a positive distance from $Y$ for large $n$ and for the finitely many
+    others, a contradiction.
 \end{proof}
 
 \begin{corollary}[Channel structure of the peripheral projections]
@@ -296,10 +276,8 @@
 
 \begin{proof}\leanok
     \uses{thm:peripheral_projection_recurrent_subsequence}
-    Every power of $T$ preserves positivity and trace, and every power of a
-    completely positive map is completely positive. These properties are
-    closed under the operator-norm limit. Composition with $T$ gives the
-    assertion for $T_\varphi$.
+    Powers of $T$ are positive and trace-preserving, and completely positive if $T$ is. This passes to the
+    limit $T_\phi$ and to $T_\varphi=T\circ T_\phi$.
 \end{proof}
 
 \begin{lemma}[Pointwise limits of endomorphisms in finite dimension]
@@ -329,10 +307,8 @@ the endomorphisms of $E$ onto $E^m$, continuous in both directions.
 
 \begin{proof}\leanok
     \uses{def:cp_map, def:choi_matrix_rect, thm:choi_rect_cp}
-    By Theorem~\ref{thm:choi_rect_cp} a map is completely positive
-    precisely when its Choi matrix is positive semidefinite. The Choi matrix
-    depends linearly, hence continuously, on the map, and the positive
-    semidefinite matrices are closed.
+    By Theorem~\ref{thm:choi_rect_cp} they are the preimage of the closed positive semidefinite cone under the
+    linear Choi map.
 \end{proof}
 
 \begin{corollary}[Channel structure of the mean-ergodic projection]
@@ -363,15 +339,12 @@ the endomorphisms of $E$ onto $E^m$, continuous in both directions.
         thm:trace_preserving_mean_ergodic_projection,
         lem:tendsto_clm_of_tendsto_apply,
         lem:cp_maps_closed}
-    Let $D>0$. The Ces\`aro averages $S_N=\frac{1}{N}\sum_{n=0}^{N-1}T^n$ are completely
-    positive, and converge to $T_\infty$ pointwise by
-    (\ref{eq:channel_mean_ergodic_limit}), hence in the operator norm by
-    Lemma~\ref{lem:tendsto_clm_of_tendsto_apply}. So $T_\infty$ is completely positive by
-    Lemma~\ref{lem:cp_maps_closed}. Trace preservation of $T_\infty$ is
-    Theorem~\ref{thm:trace_preserving_mean_ergodic_projection}, and the
-    bounded orbits it requires come from
+    The averages $S_N=\frac{1}{N}\sum_{n=0}^{N-1}T^n$ are completely positive and converge to $T_\infty$ by
+    (\ref{eq:channel_mean_ergodic_limit}), in norm by Lemma~\ref{lem:tendsto_clm_of_tendsto_apply}; use
+    Lemma~\ref{lem:cp_maps_closed}. For the trace use
+    Theorem~\ref{thm:trace_preserving_mean_ergodic_projection}, with bounded orbits by
     Theorem~\ref{thm:positive_trace_preserving_mean_ergodic_projection}.
-    \end{proof}
+\end{proof}
 
     \begin{theorem}[Peripheral absorption of the mean-ergodic projection]
     \label{thm:peripheral_mean_ergodic_absorption}
@@ -396,9 +369,8 @@ the endomorphisms of $E$ onto $E^m$, continuous in both directions.
         def:mean_ergodic_projection,
         thm:mean_ergodic_bounded_orbits,
         thm:positive_trace_preserving_mean_ergodic_projection}
-    The range of $T_\infty$ consists of fixed points of~$T$, hence every power
-    of $T$ fixes this range. Passing to the recurrent-subsequence limit shows
-    that $T_\phi$ also fixes it pointwise.
+    The range of $T_\infty$ consists of fixed points of $T$, hence of its powers and of $T_\phi$, the limit of a
+    subsequence of them.
 \end{proof}
 
 \begin{theorem}[Asymptotic image]
@@ -435,15 +407,10 @@ the endomorphisms of $E$ onto $E^m$, continuous in both directions.
         thm:peripheral_jordan_trivial,
         cor:peripheral_projection_channel,
         cor:stationary_density_span}
-    Write $V_\mu=\ker(T-\mu)$, so that $\mathcal X_T=\sum_{|\mu|=1}V_\mu$. The range of
-    $T_\phi$ is the peripheral subspace, whose Jordan blocks are trivial
-    (Theorem~\ref{thm:peripheral_jordan_trivial}); so it is $\mathcal X_T$.
-
-    The projection $T_\phi$ is itself positive and trace-preserving, so its
-    fixed-point space $\mathcal X_T$ is spanned by its stationary density matrices
-    (Corollary~\ref{cor:stationary_density_span}).
-
-    Finally $T(V_\mu)=\mu V_\mu=V_\mu$, since $\mu\neq0$; sum over $\mu$.
+    The peripheral Jordan blocks are trivial (Theorem~\ref{thm:peripheral_jordan_trivial}), so the range of
+    $T_\phi$ is $\mathcal X_T=\sum_{|\mu|=1}V_\mu$, $V_\mu=\ker(T-\mu)$. As $T_\phi$ is positive and
+    trace-preserving, its fixed points $\mathcal X_T$ are spanned by density matrices
+    (Corollary~\ref{cor:stationary_density_span}). Finally $T(V_\mu)=\mu V_\mu=V_\mu$.
 \end{proof}
 
 \begin{theorem}[Ces\`aro fixed-point theorem]\label{thm:cesaro_fixedpoint}
@@ -455,25 +422,18 @@ the endomorphisms of $E$ onto $E^m$, continuous in both directions.
     $\rho\geq0$, $\rho\neq0$, with $E(\rho)=\rho$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:density_nonempty, lem:cesaro_mean_density,
         thm:cesaro_telescope}
-    Start with any $\rho_0\in\mc{D}_D$
-    (Theorem~\ref{thm:density_nonempty}).
-    Lemma~\ref{lem:cesaro_mean_density} keeps every $\sigma_N$, $N\geq1$,
-    in the compact set $\mc{D}_D$, so a subsequence converges to some
-    $\rho\in\mc{D}_D$. The telescope identity
-    (\ref{eq:channel_cesaro_telescope}) gives
+    For $\rho_0\in\mc{D}_D$ (Theorem~\ref{thm:density_nonempty}) the $\sigma_N$ stay in the compact set
+    $\mc{D}_D$ by Lemma~\ref{lem:cesaro_mean_density}, so a subsequence tends to some $\rho\in\mc{D}_D$.
+    By~(\ref{eq:channel_cesaro_telescope})
     \begin{align}
         \lVert E(\sigma_N)-\sigma_N\rVert
          & =\frac{1}{N}\lVert E^N(\rho_0)-\rho_0\rVert
         \longrightarrow0,
         \notag
     \end{align}
-    because the iterates $E^N(\rho_0)$ lie in the compact set
-    $\mc{D}_D$ and are therefore uniformly bounded. Along the convergent
-    subsequence, continuity of $E$ now gives $E(\rho)=\rho$.
-    In~\cite[Theorem~6.11]{Wolf2012Quantum}, existence is proved
-    via Brouwer's fixed-point theorem.
+    as $\mc{D}_D$ is bounded, so $E(\rho)=\rho$. In~\cite[Theorem~6.11]{Wolf2012Quantum} this is proved via
+    Brouwer's theorem.
 \end{proof}

@@ -63,17 +63,11 @@
             satisfies $\nu_T(\lambda)\le d_\mu(T)$, and $1\le d_\mu(T)$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:wolf_subperipheral_modulus, def:wolf_subperipheral_max_jordan_dim}
-    When $\operatorname{spec}_{<1}(T)$ is empty, both suprema over the empty
-    set vanish, giving (1) by contraposition and (2) directly. When
-    $\operatorname{spec}_{<1}(T)$ is nonempty, finiteness makes the subset
-    $S=\{\lambda\in\operatorname{spec}_{<1}(T):|\lambda|=\mu(T)\}$ finite and
-    nonempty, so $\nu_T$ attains its maximum $d_\mu(T)$ on $S$. For an
-    attaining eigenvalue $\lambda\in S$, $\nu_T(\lambda)=0$ would force
-    $\ker(T-\lambda I)\subseteq\ker(T-\lambda I)^0=\{0\}$, contradicting that
-    $\lambda$ is an eigenvalue; hence $1\le d_\mu(T)$.
+    If $\operatorname{spec}_{<1}(T)=\varnothing$, both suprema vanish, which gives (1) and~(2). Otherwise $\nu_T$ attains
+    its maximum $d_\mu(T)$ on the finite nonempty set $\{\lambda\in\operatorname{spec}_{<1}(T):|\lambda|=\mu(T)\}$, and
+    $\nu_T(\lambda)\ge1$, as $\ker(T-\lambda I)\neq\{0\}$.
 \end{proof}
 
 \begin{lemma}[Similarity comparison for powers]
@@ -90,17 +84,14 @@
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    First prove $X^n=AJ^nB$ and $J^n=BX^nA$ from the two inverse identities.
-    Apply submultiplicativity to both equalities.  The factor
-    $\lVert A\rVert_\infty\lVert B\rVert_\infty$ is positive because it is at
-    least the norm of $AB=I$.
+\begin{proof}\leanok
+    Apply submultiplicativity to $X^n=AJ^nB$ and $J^n=BX^nA$. The factor
+    $\lVert A\rVert_\infty\lVert B\rVert_\infty\ge\lVert I\rVert_\infty$ is positive.
 
-% This is Equation (8.108) for a chosen basis; passage to Wolf's infimum
-% \kappa_T via Jordan uniqueness is proved in
-% thm:wolf_jordan_power_norm_invariance and
-% thm:wolf_eq_108_subperipheral_jordan_similarity.
+    % This is Equation (8.108) for a chosen basis; passage to Wolf's infimum
+    % \kappa_T via Jordan uniqueness is proved in
+    % thm:wolf_jordan_power_norm_invariance and
+    % thm:wolf_eq_108_subperipheral_jordan_similarity.
 \end{proof}
 
 \begin{theorem}[Single-block polynomial scaling prerequisite]
@@ -123,20 +114,15 @@
     the zeroth power and hence equals one.  
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:jordan_block_power_norm}
-    In the lower half of Equation~(8.104), take $k_0=D-1$ and use
-    $\binom{n}{k_0}\ge(n/k_0)^{k_0}$.  For the upper half, each of the $D$
-    summands is at most
-    $|\lambda|^{n-D+1}n^{D-1}$: monotonicity in the exponent uses
-    $|\lambda|\le1$, and $\binom nk\le n^k\le n^{D-1}$.  Finally factor
-    $|\lambda|^{n-D+1}=|\lambda|^{-(D-1)}|\lambda|^n$.
+    For the first bound take $k_0=D-1$ in Equation~(8.104), with $\binom{n}{k_0}\ge(n/k_0)^{k_0}$. For the second, each of
+    the $D$ summands is at most $|\lambda|^{n-D+1}n^{D-1}$, as $|\lambda|\le1$ and $\binom nk\le n^k\le n^{D-1}$.
 
-% This single-block prerequisite is combined with Jordan normal form existence
-% (thm:wolf_jordan_normal_form_existence) and the passage to Wolf's infimum
-% \kappa_T (thm:wolf_eq_108_subperipheral_jordan_similarity) in
-% thm:wolf_asymptotic_convergence_i.
+    % This single-block prerequisite is combined with Jordan normal form existence
+    % (thm:wolf_jordan_normal_form_existence) and the passage to Wolf's infimum
+    % \kappa_T (thm:wolf_eq_108_subperipheral_jordan_similarity) in
+    % thm:wolf_asymptotic_convergence_i.
 \end{proof}
 
 \begin{theorem}[Finite block-diagonal norm maximum]
@@ -157,12 +143,9 @@
     direct-sum norm. For a nonempty family the maximum is attained.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The dependent block-diagonal inclusion is an injective nonunital star
-    algebra homomorphism of complex C-star algebras, hence isometric for
-    the finite product norm. That product norm is the finite maximum of
-    the individual operator norms, including zero for an empty family.
+\begin{proof}\leanok
+    The block-diagonal inclusion is an injective $*$-homomorphism of $C^*$-algebras, hence isometric for the product norm,
+    which is the maximum of the block norms.
 \end{proof}
 
 \begin{theorem}[Principal Jordan powers and compression]
@@ -174,13 +157,10 @@
     $J_D(a)^n$ whenever $D\le E$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:jordan_block_power,lem:principal_submatrix_norm}
-    The binomial expansion gives an entry formula depending only on the
-    row and column numbers, not the ambient dimension. A coordinate
-    inclusion $V$ satisfies $V^\dagger V=I$ and has norm at most one;
-    submultiplicativity bounds the compression $V^\dagger A V$ by $\lVert A\rVert_\infty$.
+    By the binomial expansion the entries depend only on the row and column numbers. For the coordinate inclusion $V$,
+    $\lVert V^\dagger AV\rVert_\infty\le\lVert A\rVert_\infty$.
 \end{proof}
 
 \begin{theorem}[Phase invariance and dimension monotonicity]
@@ -198,13 +178,10 @@
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:wolf_jordan_principal_power_compression}
-    The diagonal unitary with entries $u^i$ intertwines $J_D(ua)$ with
-    $uJ_D(a)$, so all power norms agree. Normalize each nonzero eigenvalue
-    to its modulus; at zero the claim is immediate. Finally compress the
-    larger Jordan power to its leading principal block.
+    The diagonal unitary with entries $u^i$ intertwines $J_D(ua)$ with $uJ_D(a)$. So we may assume $a=b\geq0$, and then
+    $J_D(a)^n$ is the leading principal block of $J_E(b)^n$.
 \end{proof}
 
 \begin{theorem}[Eventual strict comparison of Jordan blocks]
@@ -219,15 +196,12 @@
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:wolf_single_jordan_block_polynomial_scaling, thm:jordan_block_power_norm,
       thm:wolf_finite_jordan_sum_nilpotence}
-    For $0<|a|\le1$, reuse the single-block upper estimate. For $|a|\ge1$,
-    Equation~(8.104) bounds the norm by $D|a|^n n^{D-1}$ once $n\ge D-1$.
-    In either case $n^{D-1}|a|^n=o(|b|^n)$, whereas Equation~(8.104)
-    bounds $\lVert J_E(b)^n\rVert_\infty$ below by $|b|^n>0$.
-    If $a=0$, its block instead vanishes from exponent $D$ onward.
+    For $0<|a|\le1$ by the single-block estimate, and for $|a|\ge1$, $n\ge D-1$ by Equation~(8.104),
+    $\lVert J_D(a)^n\rVert_\infty\le Cn^{D-1}|a|^n=o(|b|^n)$; for $a=0$ it is zero from $n=D$ on. By Equation~(8.104)
+    $\lVert J_E(b)^n\rVert_\infty\ge|b|^n>0$.
 \end{proof}
 
 \begin{definition}[Finite genuine Jordan sum]
@@ -262,14 +236,11 @@
     This is the direct-sum step in Wolf's Chapter~8, lines~1255--1263.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:wolf_finite_jordan_sum, thm:wolf_jordan_eventual_strict_comparison,
       thm:wolf_jordan_phase_dimension_comparison, thm:wolf_finite_block_diagonal_norm_maximum}
-    Each block of smaller modulus is eventually strictly smaller. Every
-    block tied in modulus is bounded by the selected block at every
-    exponent by dimension monotonicity. Intersect the finitely many
-    eventual ranges and apply the exact norm maximum.
+    Blocks of smaller modulus are eventually strictly smaller, and by dimension monotonicity those of equal modulus never
+    exceed the selected one. Apply the exact norm maximum.
 \end{proof}
 
 \begin{theorem}[Zero-modulus finite Jordan sum]
@@ -310,18 +281,14 @@
     upper constant valid for every positive exponent $n$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:wolf_single_jordan_block_polynomial_scaling,
       thm:wolf_finite_jordan_sum_eventual_maximum, thm:wolf_finite_block_diagonal_norm_maximum}
-    Apply the existing single-block bounds to the eventual equality.
-    For the lower estimate every block norm is bounded by the direct sum,
-    so no waiting is needed. For the upper estimate enlarge the constant
-    to cover the finitely many initial positive powers; their scale
-    $\mu^n n^{d-1}$ is strictly positive.
-% This finite Jordan-sum estimate is lifted to the channel transfer matrix and
-% Wolf's condition-number infimum \kappa_T in
-% thm:wolf_asymptotic_convergence_i.
+    Use the eventual equality and the single-block bounds; the lower one holds for $n\ge d-1$, as block norms are at most
+    that of the sum. For all $n\geq1$ enlarge the upper constant, as $\mu^nn^{d-1}>0$.
+    % This finite Jordan-sum estimate is lifted to the channel transfer matrix and
+    % Wolf's condition-number infimum \kappa_T in
+    % thm:wolf_asymptotic_convergence_i.
 \end{proof}
 
 \begin{theorem}[Noncommutative upper-triangular word bound]
@@ -342,15 +309,10 @@
     \cite[Chapter~8, Equation~(8.105)]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Expand $(\Lambda+N)^n$ over all ordered words of length $n$ in the two
-    letters $\Lambda$ and $N$.  Along a nonzero product of entries $\Lambda$
-    preserves the index and $N$ increases it, so every word with at least $D$
-    copies of $N$ vanishes.  There are $\binom{n}{k}$ words containing
-    exactly $k$ copies of $N$.  Subadditivity and submultiplicativity of $\nu$
-    bound every such word by $\nu(N)^k\nu(\Lambda)^{n-k}$, giving the stated
-    sum.  The word without $N$ contributes $\nu(\Lambda^n)$.
+\begin{proof}\leanok
+    Expand $(\Lambda+N)^n$ in words. As $\Lambda$ preserves the index and $N$ increases it, words with at least $D$ letters
+    $N$ vanish. Each of the $\binom{n}{k}$ words with $k$ letters $N$ is bounded by $\nu(N)^k\nu(\Lambda)^{n-k}$, and for
+    $k=0$ the word is $\Lambda^n$.
 \end{proof}
 
 \begin{theorem}[Upper-triangular power estimate]
@@ -371,15 +333,14 @@
     $(D-1)\binom{n}{D-1}$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:wolf_upper_triangular_word_bound}
     Apply Theorem~\ref{thm:wolf_upper_triangular_word_bound}.  For
     $1\le k\le\min\{n,D-1\}$, bound $\binom{n}{k}$ by $n^{D-1}$ and bound
     $\nu(N)^k$ by $\max\{\nu(N),\nu(N)^{D-1}\}$.  Since
     $0\le\nu(\Lambda)\le1$ and $n-k\ge n-D+1$,
     \begin{align}
-      \nu(\Lambda)^{n-k}\le\nu(\Lambda)^{n-D+1}.
+      \nu(\Lambda)^{n-k}\le\nu(\Lambda)^{n-D+1},
     \end{align}
     There are at most $D-1$ possible values of $k$, which gives the first
     constant.  If $2(D-1)\le n$, the binomial coefficients are increasing for
@@ -416,21 +377,12 @@
     $R_{ii}=z$ for some $i$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    In positive dimension, choose an eigenvector of the adjoint of $A$ and
-    place its normalization last in an orthonormal basis.  Its orthogonal
-    complement is invariant under $A$.  Induction on that complement gives
-    an orthonormal basis in which the restricted matrix is upper triangular;
-    adjoining the normalized eigenvector therefore gives an upper-triangular
-    matrix $R$ for $A$.  The change of orthonormal basis is unitary and has
-    the displayed conjugation order.  The zero-dimensional case uses the
-    empty orthonormal basis.  Finally,
+\begin{proof}\leanok
+    Let $D>0$ and let $u$ be a unit eigenvector of $A^\dagger$. Then $u^\perp$ is invariant under $A$, and by induction it
+    has an orthonormal basis in which $A$ is upper triangular; add $u$ at the end. The eigenvalues are the $R_{ii}$, as
     \begin{align}
-      \chi_A(X)=\chi_R(X)=\prod_i(X-R_{ii}),
+      \chi_A(X)=\chi_R(X)=\prod_i(X-R_{ii}).
     \end{align}
-    so the roots of the characteristic polynomial are precisely the diagonal
-    entries of $R$.
 \end{proof}
 
 \begin{theorem}[Schur-form spectral-radius estimate]
@@ -482,21 +434,17 @@
     At $n=0$ the left-hand sides are zero and the right-hand sides the identity.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:mpu_transfer_matrix,
       thm:peripheral_spectral_projection_properties}
-    Put $P=T_\phi$.  Since $P^2=P$, $TP=PT$, and
-    $T_\varphi=TP$, positivity of $n$ gives
+    For $P=T_\phi$, $P^2=P$ and $TP=PT$, so for $n\ge1$
     \begin{align}
       T_\varphi^n=T^nP,
       \qquad
       (T-T_\varphi)^n
         =\bigl(T(I-P)\bigr)^n=T^n(I-P).
     \end{align}
-    Subtracting the first identity from $T^n$ proves the endomorphism
-    statement.  Linearity of the transfer-matrix representation and its
-    compatibility with products and powers give the second statement.
+    Subtract the first from $T^n$. The transfer matrix is linear and multiplicative.
 \end{proof}
 
 \begin{theorem}[Asymptotic convergence II]
@@ -548,27 +496,17 @@
     right-hand side is undefined.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:unitary_schur_triangularization,
       thm:wolf_schur_form_spectral_radius_estimate,
       lem:wolf_positive_power_nonperipheral_identity}
-    Apply unitary Schur triangularization to
-    $\widehat{T-T_\varphi}$.  The eigenvalues of $T-T_\varphi$ are precisely
-    zero and the eigenvalues of $T$ in the open unit disc.  Indeed, applying
-    $T_\phi$ to a nonzero-eigenvalue eigenvector removes its peripheral
-    component; conversely, every subperipheral generalized eigenspace lies
-    in the kernel of $T_\phi$.  A stationary state supplies the zero
-    eigenvalue.  Thus the diagonal part has norm $\mu$.
+    Apply unitary Schur triangularization to $\widehat{T-T_\varphi}$. The map $T-T_\varphi$ is zero on the peripheral
+    subspace, which contains a stationary state, and $T$ on the other generalized eigenspaces. So
+    $\lVert\Lambda\rVert_\infty=\mu$.
 
-    A positive trace-preserving map has Hilbert--Schmidt operator norm at
-    most $\sqrt d$.  On Hermitian inputs this follows from trace-norm
-    contractivity and
-    $\lVert X\rVert_1\le\sqrt d\,\lVert X\rVert_2$; the decomposition
-    $X=H+iK$ and orthogonality of the Hermitian and anti-Hermitian parts give
-    the estimate for arbitrary inputs.  The same bound applies to
-    $T_\varphi$, since $T_\varphi$ is again positive and trace preserving.
-    Unitary invariance and the triangle inequality therefore give
+    The positive trace-preserving maps $T$ and $T_\varphi$ have Hilbert--Schmidt operator norm at most $\sqrt d$, by
+    trace-norm contractivity and $\lVert X\rVert_1\le\sqrt d\,\lVert X\rVert_2$ for Hermitian $X$, and by
+    orthogonality of the two parts of $X=H+iK$. Hence
     \begin{align}
       \lVert N\rVert_\infty
       \le \lVert\Lambda\rVert_\infty

@@ -41,27 +41,20 @@
     \end{align*}
     Empty band products and zero copies are included.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:replica_pinned_tree_inverse_overlap,thm:bell_compressed_band_product_powers,
         thm:projection_intertwining_norm,thm:bell_symmetric_pin_projection}
-    Apply Theorem~\ref{thm:replica_pinned_tree_inverse_overlap}, the exterior cutoff estimate, to $\varphi$ and
-    $Pu$. The map $B\mapsto E(B)$ preserves unions, inclusions
-    and disjointness, so its hypotheses hold, and its constant depends only on the
-    replica family and $t$.
-
-    Write $N$ for the ordered exterior product. The real-power identity
-    in Theorem~\ref{thm:bell_compressed_band_product_powers}, evaluated at
-    $-s$, gives
+    As $B\mapsto E(B)$ preserves unions, inclusions and disjointness,
+    Theorem~\ref{thm:replica_pinned_tree_inverse_overlap} applies to $\varphi$ and $Pu$, with a constant that
+    depends only on the replica family and $t$. For the ordered exterior product $N$
+    Theorem~\ref{thm:bell_compressed_band_product_powers} at $-s$ gives
     \begin{align*}
-        (ZM^{-s}Z^*)P=PN^{-s}.
+        (ZM^{-s}Z^*)P=PN^{-s}
     \end{align*}
-    Both powers are Hermitian and $P$ is an orthogonal projection, so
-    Theorem~\ref{thm:projection_intertwining_norm} gives
+    and by Theorem~\ref{thm:projection_intertwining_norm}
     \begin{align*}
         \|N^{-s}Pu\|\le\|M^{-s}Z^*u\|.
     \end{align*}
-    Substitution into the exterior cutoff estimate proves the result.
     This is the inverse-power step in
     \cite[\texttt{07-comparators.tex}, lines 299--308 and 370--381]{OpenAI2026AreaLaw}.
 \end{proof}

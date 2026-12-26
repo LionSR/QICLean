@@ -60,11 +60,9 @@ its region among the exterior sites. With the physical sites in a row,
 \begin{proof}\leanok
     \uses{thm:bell_insertion_isometry_symmetry,thm:bell_insertion_label_intertwining,
         thm:schur_label_commutation,thm:central_label_full_symmetry}
-    The insertion intertwines the original and exterior symmetry
-    projections. On the original symmetric subspace, the complementary
-    regions $F(U)$ and $P(U)$ have the same label projectors.
-    Theorem~\ref{thm:bell_insertion_label_intertwining} changes the $P(U)$ label
-    to the exterior $E(U)$ label, which commutes with $\Pi_E$.
+    On the original symmetric subspace $F(U)$ and its complement $P(U)$ have the same label projectors. By
+    Theorem~\ref{thm:bell_insertion_label_intertwining} the $P(U)$ label becomes the $E(U)$ label, which
+    commutes with $\Pi_E$.
 \end{proof}
 
 \begin{theorem}[The pinned metric factor]
@@ -87,13 +85,9 @@ its region among the exterior sites. With the physical sites in a row,
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bell_far_label_on_symmetric_range,thm:bell_insertion_label_intertwining}
-    The original replica weights are strictly positive, so the inverse
-    metric is the central label observable with reciprocal original
-    weights. Apply the insertion identities to the first and third
-    factors, and the preceding complementary-label identity to the
-    second factor. The corresponding exterior observables commute with
-    $\Pi_E$. Thus each factor intertwines
-    through $K_k$; multiply the three identities and square.
+    The inverse metric is the central label observable with reciprocal weights. The first and third factors
+    intertwine through $K_k$ by the insertion identities, the second by
+    Theorem~\ref{thm:bell_far_label_on_symmetric_range}.
 \end{proof}
 
 \begin{theorem}[Positivity of the Bell metric factors]
@@ -114,12 +108,8 @@ its region among the exterior sites. With the physical sites in a row,
 \begin{proof}\leanok
     \uses{thm:bell_actual_pinned_metric_factor,thm:positive_laminar_replica_product,
         thm:laminar_subsystem_label_commutation}
-    The regions $P(U)$, $F(U\cup Y)$ and $E(Y)$ are pairwise disjoint.
-    Their replica metrics are positive definite and commute, so $A$ is
-    positive definite. For $D$, the regions
-    $E(U)$ and $E(Y)$ are disjoint and
-    $E(U\cup Y)=E(U)\cup E(Y)$; apply Theorem~\ref{thm:positive_laminar_replica_product} to this single band. The
-    weights are those of
+    As $P(U)$, $F(U\cup Y)$ and $E(Y)$ are disjoint, their positive definite metrics commute. For $D$ apply
+    Theorem~\ref{thm:positive_laminar_replica_product} to the band $E(U)$, $E(Y)$. The weights are those of
     \cite[\texttt{07-comparators.tex}, lines 299--308,
     \texttt{comparator:pinned-metric}]{OpenAI2026AreaLaw}.
 \end{proof}
@@ -166,13 +156,12 @@ In the following identities the inserted vector is arbitrary, and
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bell_insertion_label_intertwining,thm:central_label_full_symmetry}
-    The insertion does not meet the wires of $Q\setminus X$, where $L=L_{E(Q)}(f)$ acts, and
-    $L$ commutes with $\Pi_E$ by Theorem~\ref{thm:central_label_full_symmetry}. With the
-    other exterior sites on the right,
+    The insertion does not meet the wires of $L=L_{E(Q)}(f)$, which commutes with $\Pi_E$ by
+    Theorem~\ref{thm:central_label_full_symmetry}:
     \begin{tnmath}
         \[ \tn[up={X\cup C,E(Q),}]{ | & L & | \\ b^{\otimes k} & | & | \\ & \Pi_E : wide=2 & \\ \bar b^{\otimes k} & | & | } = \tn{ b^{\otimes k} & | & | \\ & L & | \\ & \Pi_E : wide=2 & \\ \bar b^{\otimes k} & | & | } = \tn{ b^{\otimes k} & | & | \\ & \Pi_E : wide=2 & \\ & L & | \\ \bar b^{\otimes k} & | & | } = \tn{ b^{\otimes k} & | & | \\ & \Pi_E : wide=2 & \\ \bar b^{\otimes k} & | & | \\ | & L & | }\,. \]
     \end{tnmath}
-    This invariance of the pin is used in the proof of the pinned metric in
+    This is used in
     \cite[\texttt{07-comparators.tex}, lines 291--308,
     \texttt{comparator:pinned-metric}]{OpenAI2026AreaLaw}.
 \end{proof}
@@ -198,12 +187,9 @@ In the following identities the inserted vector is arbitrary, and
 \begin{proof}\leanok
     \uses{thm:exterior_labels_bell_pin,thm:bell_actual_pinned_metric_factor,
         thm:bell_metric_factor_positivity}
-    Theorem~\ref{thm:exterior_labels_bell_pin}, applied to the original replica weights and their
-    reciprocals, shows that $D$ commutes with $P_k$.
-    Theorem~\ref{thm:bell_actual_pinned_metric_factor}, multiplied on the right by $J_k^*$,
-    gives $AP_k=DP_k$. Since $A$, $D$ and $P_k$ are
-    self-adjoint, taking adjoints yields the remaining equality. This is
-    the factor restriction in
+    By Theorem~\ref{thm:exterior_labels_bell_pin} $D$ commutes with $P_k$, and
+    Theorem~\ref{thm:bell_actual_pinned_metric_factor}, multiplied by $J_k^*$, gives $AP_k=DP_k$. Take
+    adjoints. This is the factor restriction in
     \cite[\texttt{07-comparators.tex}, lines 299--308]{OpenAI2026AreaLaw}.
 \end{proof}
 
@@ -223,10 +209,7 @@ In the following identities the inserted vector is arbitrary, and
 \begin{proof}\leanok
     \uses{thm:bell_metric_factors_pin_action,thm:bell_metric_factor_positivity,
         thm:mean_intertwiner_root,thm:mean_intertwiner_power,thm:mean_tree_properties}
-    Each factor is positive definite. The weighted mean preserves
-    a common intertwining, so the identities of
-    Theorem~\ref{thm:bell_metric_factors_pin_action} pass through every node of the
-    tree. Functional calculus then gives every real power. This is the single-band restriction
-    used before the product of band roots in
+    Weighted means preserve a common intertwining, so Theorem~\ref{thm:bell_metric_factors_pin_action} passes
+    through the tree; use functional calculus for the powers. This is the single-band restriction in
     \cite[\texttt{07-comparators.tex}, lines 370--381]{OpenAI2026AreaLaw}.
 \end{proof}

@@ -29,11 +29,8 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Applying the spectral decomposition in each block writes every state as
-    a convex combination of one-block rank-one states, with total weight the
-    sum of the block traces. For the converse, a convex decomposition of a
-    one-block state has zero positive summands in every other block; the
-    occupied block is rigid by
+    By spectral decomposition in each block a state is a convex combination of one-block rank-one states.
+    Conversely, if such a state is decomposed, the summands vanish in the other blocks; use
     Theorem~\ref{thm:extreme_density_matrices}.
 \end{proof}
 
@@ -97,49 +94,32 @@
 
 \begin{proof}\leanok
     \uses{thm:kadison_schwarz}
-    Choose a Kraus family $K_{i,r}$ for the map on the $i$-th paired
-    summand. The canonical extension of the coordinatewise map is the
-    controlled Kraus map
+    Let $K_{i,r}$ be Kraus operators of the $i$-th map, supported on the paired summands. The extension is
     \begin{align}
         \widehat T(X)
         &=\sum_{i,r}K_{i,r}XK_{i,r}^*.
         \notag
     \end{align}
-    Each $K_{i,r}$ is supported on its paired input and output summands, so
-    the sum retains precisely the diagonal input blocks.
-
-    Since $\pi_{\mathcal B}\iota_{\mathcal B}=\id_{\mathcal B}$,
-    $\widehat S\,\widehat T
-        =\iota_{\mathcal C}S\pi_{\mathcal B}\iota_{\mathcal B}T\pi_{\mathcal A}
-        =\widehat{S\circ T}$, and the products $L_jK_i$ of Kraus operators of
-    $\widehat S$ and $\widehat T$ are Kraus operators of $\widehat{S\circ T}$. For $Y=\iota_{\mathcal A}(X)$, the $i$-th diagonal block of
-    (\ref{eq:spectral_ds_extension_schwarz}) is
+    As $\pi_{\mathcal B}\iota_{\mathcal B}=\id_{\mathcal B}$, $\widehat S\,\widehat T
+    =\iota_{\mathcal C}S\pi_{\mathcal B}\iota_{\mathcal B}T\pi_{\mathcal A}
+    =\widehat{S\circ T}$, with Kraus operators $L_jK_i$. For $Y=\iota_{\mathcal A}(X)$ the diagonal blocks
+    of~(\ref{eq:spectral_ds_extension_schwarz}) are
     \begin{align}
         \left[\widehat T(Y^*Y)
             -\widehat T(Y^*)\widehat T(Y)\right]_i
          & =(T(X^*X))_i-(T(X^*))_i(T(X))_i
-        \succeq0,
+        \succeq0.
         \notag
     \end{align}
-    which proves the descent assertion. If $F$ preserves the total trace, then $\widehat F$ preserves the ordinary trace, so $(\widehat F)^*$ is
-    unital. The adjoint $(\widehat F)^*$ is again a Kraus map, so the
-    Kraus-form Kadison--Schwarz inequality gives
-    \begin{align}
-        (\widehat F)^*(Y^*Y)
-        -(\widehat F)^*(Y^*)(\widehat F)^*(Y)
-         & \succeq0.
-        \notag
-    \end{align}
-    For $Y=\iota_{\mathcal A}(X)$, use $(\widehat F)^*=\widehat{F^*}$ and project this inequality onto the
-    $i$-th diagonal summand. The resulting block identity is
+    If $F$ preserves the total trace, $(\widehat F)^*=\widehat{F^*}$ is a unital Kraus map, and its
+    Kadison--Schwarz inequality at $Y=\iota_{\mathcal A}(X)$ has the diagonal blocks
     \begin{align}
         \left[\widehat{F^*}(Y^*Y)
             -\widehat{F^*}(Y^*)\widehat{F^*}(Y)\right]_i
          & =(F^*(X^*X))_i-(F^*(X^*))_i(F^*(X))_i
-        \succeq0,
+        \succeq0.
         \notag
     \end{align}
-    which is (\ref{eq:spectral_ds_adjoint_schwarz}).
 \end{proof}
 
 \begin{theorem}[Schwarz maps with a Schwarz inverse]
@@ -158,13 +138,9 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    A positive element is a sum of squares, and $F(X^*X)\ge F(X)^*F(X)\ge0$;
-    hence $F$ is monotone. A self-adjoint $X$ satisfies
-    $4X=(X+1)^2-(X-1)^2$, so $F(X)$ is a difference of positive elements and
-    is self-adjoint; by linearity $F$ preserves adjoints. Let $G=F^{-1}$. The
-    inequality for $G$ at $F(X)$ is $X^*X\le G(F(X)^*F(X))$, and applying $F$
-    gives $F(X^*X)\le F(X)^*F(X)$. Thus $F(X^*X)=F(X)^*F(X)$ for all $X$, and
-    polarization gives $F(X^*Y)=F(X)^*F(Y)$.
+    As $F(X^*X)\ge F(X)^*F(X)\ge0$, $F$ is monotone. For self-adjoint $X$, $4X=(X+1)^2-(X-1)^2$, so $F(X)$ is
+    self-adjoint. The inequality for $G=F^{-1}$ at $F(X)$ is $X^*X\le G(F(X)^*F(X))$, and applying $F$,
+    $F(X^*X)\le F(X)^*F(X)$. So $F(X^*X)=F(X)^*F(X)$; polarize.
 \end{proof}
 
 \begin{theorem}[Inverse maps with Schwarz trace adjoints]
@@ -187,17 +163,11 @@
         lem:direct_sum_block_unitary_trace_preserving,
         lem:direct_sum_trace_adjoint_star_equiv_inverse,
         lem:direct_sum_rectangular_trace_adjoint}
-    The trace adjoints are mutually inverse, so
-    Theorem~\ref{thm:schwarz_isomorphism} shows that $T^*$ and $S^*$ are
-    $*$-algebra isomorphisms. They preserve the total trace by
-    Lemma~\ref{lem:direct_sum_block_unitary_trace_preserving}, and then
-    Lemma~\ref{lem:direct_sum_trace_adjoint_star_equiv_inverse} gives
-    $T=(T^*)^*=(T^*)^{-1}=S^*$. If $T$ is completely positive and trace
-    preserving, then $T^*$ is completely positive and unital, and the
-    Kadison--Schwarz inequality is the hypothesis.
-
-    This is an algebraic route to the block-classification step for which
-    \cite[Appendix~C.4, line~1997]{Cirac2016MPDO_arXiv} cites
+    By Theorem~\ref{thm:schwarz_isomorphism} the mutually inverse $T^*$ and $S^*$ are $*$-isomorphisms. They
+    preserve the trace by Lemma~\ref{lem:direct_sum_block_unitary_trace_preserving}, so
+    $T=(T^*)^*=(T^*)^{-1}=S^*$ by Lemma~\ref{lem:direct_sum_trace_adjoint_star_equiv_inverse}. If $T$ is
+    completely positive and trace preserving, $T^*$ is unital, and the hypothesis is the Kadison--Schwarz
+    inequality. For this step \cite[Appendix~C.4, line~1997]{Cirac2016MPDO_arXiv} cites
     \cite[Theorem~8]{WolfPerezGarcia2010Inverse}.
 \end{proof}
 
@@ -233,12 +203,8 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    A star-algebra isomorphism permutes the minimal nonzero central
-    idempotents, inducing an equivalence $\sigma:I\simeq J$ between the
-    summands. Its restriction to matched ideals is a complex-linear bijection
-    between full matrix algebras. Comparing complex dimensions gives
-    $D_i^2=E_{\sigma(i)}^2$, and positivity of the block dimensions gives
-    $D_i=E_{\sigma(i)}$.
+    The isomorphism permutes the minimal central idempotents, which gives $\sigma$. The dimensions of matched
+    ideals give $D_i^2=E_{\sigma(i)}^2$.
 \end{proof}
 
 \begin{theorem}[Paired component maps are bijections]
@@ -269,10 +235,8 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The matching hypothesis forces elements supported in the $i$-th block to
-    remain supported in the $\sigma(i)$-th block. Injectivity follows from
-    injectivity of $T$. The forward block equalities and bijectivity of $T$
-    give the corresponding equalities for $T^{-1}$, which yield surjectivity.
+    The map is the restriction of $T$ to $I_i\to J_{\sigma(i)}$. It is injective as $T$ is, and surjective, as
+    $T^{-1}(J_{\sigma(i)})=I_i$.
 \end{proof}
 
 
@@ -301,11 +265,8 @@
 
 \begin{proof}\leanok
     \uses{thm:skolem_noether}
-    By Skolem--Noether, there is an invertible matrix $P$ such that
-    $\Phi(X)=PXP^{-1}$. Preservation of the adjoint implies that $P^*P$
-    commutes with every matrix, hence $P^*P=c\Id$ for a scalar $c$.
-    Positivity and invertibility give $c>0$. Therefore $U=c^{-1/2}P$ is
-    unitary and implements the same automorphism.
+    By Skolem--Noether $\Phi(X)=PXP^{-1}$ with $P$ invertible. As $\Phi$ preserves adjoints, $P^*P$ commutes with
+    every matrix, so $P^*P=c\Id$, $c>0$. Take $U=c^{-1/2}P$.
 \end{proof}
 
 \begin{theorem}[Star isomorphisms of direct sums of matrix algebras]%
@@ -339,12 +300,9 @@
 \begin{proof}\leanok
     \uses{thm:unitary_skolem_noether_matrix, thm:dim_preserved,
         thm:component_map_bijective}
-    Theorem~\ref{thm:dim_preserved} matches the block ideals and their
-    dimensions. The restriction of $\Phi$ to a matched block is a
-    $*$-algebra isomorphism, which after reindexing is an automorphism of a
-    full matrix algebra and hence conjugation by a unitary
-    (Theorem~\ref{thm:unitary_skolem_noether_matrix}). Applying $\Phi$ to the
-    asserted formula for $\Phi^{-1}$ proves it.
+    Theorem~\ref{thm:dim_preserved} matches the blocks. On a matched block $\Phi$ is, after reindexing, an
+    automorphism of a full matrix algebra, hence conjugation by a unitary
+    (Theorem~\ref{thm:unitary_skolem_noether_matrix}). Invert.
 \end{proof}
 
 \begin{lemma}[Star isomorphisms preserve the total trace]
@@ -411,27 +369,20 @@
     \cite[Theorem~6.14]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:positive_unital_adjoint_mean_ergodic_retraction,
         thm:fixedPointsStarSubalgebra,
         thm:positive_retraction_finite_star_algebra}
-    The map $P_T^*$ is a positive unital idempotent map whose range is
-    $\Fix(T^*)$. For $A\in\Fix(T^*)$, the Schwarz inequality gives
-    $T^*(A^*A)\geq T^*(A)^*T^*(A)=A^*A$, while
+    $P_T^*$ is a positive unital idempotent map onto $\Fix(T^*)$. For $A\in\Fix(T^*)$ the Schwarz inequality is
+    $T^*(A^*A)\geq A^*A$, with equality by
     \begin{align}
         \tr\!\left(\rho T^*(A^*A)\right)
          & =\tr\!\left(T(\rho)A^*A\right)
-        =\tr(\rho A^*A).
+        =\tr(\rho A^*A)
         \notag
     \end{align}
-    Since $\rho$ is positive definite, these relations imply
-    $T^*(A^*A)=A^*A$. Hence $\Fix(T^*)$ is a $*$-subalgebra, and $P_T^*$ is
-    a positive retraction onto it. The blockwise classification of positive
-    retractions gives the unitary, the matrix dimensions, the density
-    matrices $\sigma_k$, and
-    (\ref{eq:spectral_ds_adjoint_fixed_blocks})--%
-    (\ref{eq:spectral_ds_adjoint_projection}).
+    and $\rho>0$. So $\Fix(T^*)$ is a $*$-subalgebra, and the blockwise classification of positive retractions
+    gives (\ref{eq:spectral_ds_adjoint_fixed_blocks})--(\ref{eq:spectral_ds_adjoint_projection}).
 \end{proof}
 
 % Scope restriction and factor-order convention documented in
@@ -459,8 +410,7 @@
     \cite[Theorem~6.14]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:adjoint_mean_ergodic_projection_weighted_block_form}
     For one summand,
     \begin{align}
@@ -469,14 +419,11 @@
             \tr_{m_k}((\sigma_k\otimes\Id_{d_k})A)\bigr)\right),
         \notag
     \end{align}
-    because both sides are the trace over $\C^{d_k}$ of
+    as both sides are the trace over $\C^{d_k}$ of
     \begin{tnmath}
         \[ \tn[trace=y_1]{ B & } \cdot \tn[trace=y_1]{ \sigma_k & | \\ A & } . \]
     \end{tnmath}
-    Summing over the diagonal summands and applying the unitary change of
-    basis proves (\ref{eq:spectral_ds_density_projection}) by
-    nondegeneracy of the trace pairing. Its range is
-    (\ref{eq:spectral_ds_density_fixed_blocks}) because
+    Sum over $k$ and conjugate by $U$. The range is~(\ref{eq:spectral_ds_density_fixed_blocks}), as
     $\tr_{m_k}(\sigma_k\otimes X)=X$.
 \end{proof}
 
@@ -508,14 +455,11 @@
     support.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:direct_sum_full_matrix_extension_compatibility,
         thm:mean_ergodic_projection_density_block_form}
-    Extend $T$ by diagonal compression and block-diagonal embedding. The
-    canonical extension is positive and trace preserving, its trace adjoint
-    satisfies the Schwarz inequality, and the embedded family $\iota(\rho)$
-    is a positive-definite fixed point. Apply
+    The canonical extension of $T$ to the full matrix algebra is positive and trace preserving, its adjoint is
+    Schwarz, and $\iota(\rho)>0$ is fixed. Apply
     Theorem~\ref{thm:mean_ergodic_projection_density_block_form}.
 \end{proof}
 
@@ -565,17 +509,11 @@ adjoints.
     of $S$ consists of the multiples of the unit. Then $S$ is a simple ring.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:starSubalgebra_wedderburnArtin}
-    By Theorem~\ref{thm:starSubalgebra_wedderburnArtin} there is an
-    isomorphism $S\cong\prod_{k=1}^{m}\MN{d_k}$ with every $d_k\geq1$. The
-    element that is the unit in the $k$-th coordinate and zero elsewhere is
-    central, hence a multiple $\lambda$ of the unit. If $m\geq2$, comparing
-    the $k$-th coordinate with another one gives $\lambda=1$ and $\lambda=0$,
-    which is impossible. If $m=0$ the product is trivial, whereas $S$ contains
-    the unit of $\MD$, which is nonzero because $D\geq1$. So $m=1$ and
-    $S\cong\MN{d_1}$ is simple.
+    By Theorem~\ref{thm:starSubalgebra_wedderburnArtin} $S\cong\prod_{k=1}^{m}\MN{d_k}$, $d_k\geq1$, and
+    $m\geq1$, as $S$ contains the unit. The unit of the $k$-th coordinate is central, hence $\lambda$ times the
+    unit. If $m\geq2$, two coordinates give $\lambda=1$ and $\lambda=0$. So $m=1$.
 \end{proof}
 
 \begin{theorem}[A $*$-subalgebra with scalar centre is a full matrix algebra]%
@@ -588,15 +526,12 @@ adjoints.
     $*$-isomorphism $S\cong\MN{r}$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:starSubalgebra_isSimpleRing_of_isCentral,
         thm:abstract_star_upgrade_matrix}
-    By Theorem~\ref{thm:starSubalgebra_isSimpleRing_of_isCentral} the ring $S$
-    is simple, so the Wedderburn theorem for simple algebras over the
-    algebraically closed field $\C$ gives $r\geq1$ and an isomorphism of
-    $\C$-algebras $S\cong\MN{r}$. It preserves adjoints after the correction
-    of Theorem~\ref{thm:abstract_star_upgrade_matrix}.
+    By Theorem~\ref{thm:starSubalgebra_isSimpleRing_of_isCentral} and Wedderburn's theorem over $\C$ there is an
+    algebra isomorphism $S\cong\MN{r}$, $r\geq1$; Theorem~\ref{thm:abstract_star_upgrade_matrix} corrects it to a
+    $*$-isomorphism.
 \end{proof}
 
 \begin{lemma}[Dimension of a subalgebra presented as a full matrix algebra]%

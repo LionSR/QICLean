@@ -469,7 +469,7 @@
     For $s\in[0,1)$ put
     \begin{align}
         g_s(\rho,\sigma)
-         & =\frac{\tr\rho-\re\tr(\rho^s\sigma^{1-s})}{1-s}.
+         & =\frac{\tr\rho-\re\tr(\rho^s\sigma^{1-s})}{1-s}
         \label{eq:entropy_convex_approximant}
     \end{align}
     The trace is linear and $\re\tr(\rho^s\sigma^{1-s})$ is jointly concave by the
@@ -621,8 +621,7 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The cyclic shift is the permutation matrix of a cyclic permutation. The
-    clock operator is diagonal, with powers of $\zeta$, of modulus one, on the diagonal.
+    The shift is a permutation matrix, and the clock operator is diagonal with entries of modulus one.
 \end{proof}
 
 \begin{theorem}[Weyl-operator unitary 1-design twirl]
@@ -644,13 +643,10 @@
 
 \begin{proof}\leanok
     \uses{lem:root_of_unity_orthogonality}
-    The clock average $\sum_bZ^bM(Z^b)^\dagger$ multiplies the entry
-    $M_{ij}$ by $\sum_b\zeta^{bi}\overline{\zeta^{bj}}$, which by
-    Lemma~\ref{lem:root_of_unity_orthogonality} is $d$ when $i=j$ and $0$
-    otherwise; the result is $d$ times the diagonal part of $M$. The shift
-    average $\sum_aX^a(\diag v)(X^a)^\dagger$
-    cyclically permutes the diagonal entries, so each diagonal position receives
-    $\sum_kv_k$. For $v=d\,(M_{kk})_k$ and with the prefactor $d^{-2}$ this is $(\tr M/d)\Id$.
+    By Lemma~\ref{lem:root_of_unity_orthogonality},
+    $\sum_b\zeta^{bi}\overline{\zeta^{bj}}=d\,\delta_{ij}$, so $\sum_bZ^bM(Z^b)^\dagger$ is $d$ times the
+    diagonal part of $M$. The shifts permute its entries cyclically, so their sum gives
+    $d\,(\tr M)\Id$.
 \end{proof}
 
 \begin{lemma}[The Fourier matrix]
@@ -671,12 +667,9 @@
 
 \begin{proof}\leanok
     \uses{lem:root_of_unity_orthogonality}
-    The entry of $FF^\dagger$ at $(a,b)$ is
-    $d^{-1}\sum_c\zeta^{ca}\overline{\zeta^{cb}}$, which is $\delta_{ab}$ by
-    Lemma~\ref{lem:root_of_unity_orthogonality}. The entry of $FX$ at $(a,b)$ is
-    $F_{a,b-1}=\zeta^{a(b-1)}/\sqrt d$, and that of $Z(\zeta^{-1})F$ is
-    $\zeta^{-a}\zeta^{ab}/\sqrt d$; they agree because $\zeta^d=1$, so powers of
-    $\zeta$ depend only on the exponent modulo $d$.
+    By Lemma~\ref{lem:root_of_unity_orthogonality},
+    $(FF^\dagger)_{ab}=d^{-1}\sum_c\zeta^{ca}\overline{\zeta^{cb}}=\delta_{ab}$. Both sides of
+    (\ref{eq:entropy_weyl_fourier_shift}) have the entries $\zeta^{a(b-1)}/\sqrt d$, as $\zeta^d=1$.
 \end{proof}
 
 \begin{lemma}[Twirl as partial trace tensored with the maximally mixed ancilla]
@@ -695,8 +688,7 @@
 
 \begin{proof}\leanok
     \uses{thm:weyl_twirl}
-    Conjugation by $\Id_S\otimes W_g$ acts on each block of $M$, indexed by the first factor, as conjugation by
-    $W_g$. By Theorem~\ref{thm:weyl_twirl} the average replaces the block by its
+    By Theorem~\ref{thm:weyl_twirl} the average replaces each block of $M$, indexed by $\mc H_S$, by its
     trace, an entry of $\tr_C M$, times $\Id_C/d_C$.
 \end{proof}
 

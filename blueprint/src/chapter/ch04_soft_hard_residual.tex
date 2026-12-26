@@ -39,10 +39,8 @@ and Vidick~\cite[lines 1178--1185 and 1195--1255]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:scalar_soft_truncation_monotone}
-    Every term of the finite defining series is increasing for $x\geq0$.
-    The soft truncation lies below its input. If $x\leq T$, its existing
-    polynomial remainder bound is at most $E_{m,t}(T)$. If $x\geq T$,
-    monotonicity gives
+    On $x\geq0$, $h_{m,t}$ is increasing and $h_{m,t}(x)\leq x$. For $x\leq T$ the polynomial remainder
+    bound is at most $E_{m,t}(T)$. For $x\geq T$,
     \begin{align}
         x-h_{m,t}(x)\leq x-T+T-h_{m,t}(T)
         \leq x-T+E_{m,t}(T).
@@ -61,11 +59,8 @@ and Vidick~\cite[lines 1178--1185 and 1195--1255]{Arad2016RigorousRG}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Apply Lemma~\ref{lem:positive_cfc_vector_norm_domination} with
-    $f(x)=x-h_{m,t}(x)$ and $g(x)=x-\min\{x,T\}+E_{m,t}(T)$.
-    The scalar comparison proves its hypotheses on the nonnegative
-    spectrum of $A$. Separate the constant term by functional calculus
-    and apply the triangle inequality.
+    By the scalar comparison Lemma~\ref{lem:positive_cfc_vector_norm_domination} applies to
+    $f(x)=x-h_{m,t}(x)$ and $g(x)=x-\min\{x,T\}+E_{m,t}(T)$. Use the triangle inequality.
 \end{proof}
 
 Thus a hard residual of at most $\rho\|v\|$ on a subspace gives a soft
@@ -84,9 +79,8 @@ $E_{4,t}(T)=T^4/(4t^3)$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    For $v\in V$, bound the hard residual by its restricted operator
-    norm times $\|v\|$ in Lemma~\ref{lem:soft_hard_vector_residual}.
-    Taking the supremum over unit vectors of $V$ gives the assertion.
+    For $v\in V$ the hard residual in Lemma~\ref{lem:soft_hard_vector_residual} is at most its restricted
+    norm times $\|v\|$.
 \end{proof}
 
 
@@ -123,12 +117,8 @@ $E_{4,t}(T)=T^4/(4t^3)$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    The polynomial remainder at $R$ gives $h_{m,t}(R)\geq b(R)$.
-    Monotonicity gives the same lower bound above $R$.
-    On the spectrum of $A$, apply the scalar comparison to $x-e$ when
-    $x\geq e+R$, and use $h_{m,t}(x-e)\geq0$ otherwise.
-    Functional calculus and Lemma~\ref{lem:cfc_scalar_translation}
-    give the projection order.
+    The polynomial remainder gives $h_{m,t}(R)\geq b(R)$, and $h_{m,t}$ increases. On the spectrum of $A$
+    use this if $x-e\geq R$ and $h_{m,t}(x-e)\geq0$ otherwise, with Lemma~\ref{lem:cfc_scalar_translation}.
 \end{proof}
 
 \begin{lemma}[A positive denominator for a reverse comparison]
@@ -278,30 +268,25 @@ one integer $u$. This replaces the printed fourth-order choice of
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:soft_affine_log_threshold, def:soft_family_threshold}
-    Take $u=\max\{2,\lceil S(q,g,a,b,c)\rceil\}$ for existence.
-    For every $u$ meeting the same lower bounds, $k/\ell=u^8$ and direct logarithmic estimates give
+    Take $u\ge\max\{2,S(q,g,a,b,c)\}$. As $k/\ell=u^8$,
     \begin{align}
         \log D & \le u^8(\log2+40\log q+666\log u),      \\
         M+R    & \le u^{10}(47+R+90\log u)\qquad(R\ge0).
     \end{align}
-    Apply Lemma~\ref{lem:soft_affine_log_threshold} to $52+g+90\log u$
-    with $(\varepsilon,p)=(1,2)$ and to $A+B\log u$ with
-    $(\varepsilon,p)=(1/64,1)$. The first two terms in the maximum
-    defining $S$ supply the respective hypotheses. This gives
+    By the first two terms of $S$, Lemma~\ref{lem:soft_affine_log_threshold} applies to $52+g+90\log u$
+    with $(\varepsilon,p)=(1,2)$ and to $A+B\log u$ with $(\varepsilon,p)=(1/64,1)$:
     \begin{align}
         M+5+g & \le u^{12},        \\
         (a+12)\log D+(b+c)\log M
         +200+g+\left|\log\frac{g}{2000000}\right|
               & \le\frac{u^9}{64}.
     \end{align}
-    The other terms in $S$ give the cutoff conditions, $gu^2\ge1$ and
-    $\log u\ge1$. Exponentiating the second inequality
-    bounds the exponential residuals and $9(3u)^{-m}$. The first
-    inequality and $gu^2\ge1$ imply
+    The others give the cutoff conditions, $gu^2\ge1$ and $\log u\ge1$. The second inequality bounds the
+    exponential residuals and $9(3u)^{-m}$; the first gives
     \begin{align}
         u^9\le4u^{16}\sqrt{\frac{g/2}{M+\xi+4+g}},
     \end{align}
-    which proves the squared shrinking bound at the same count.
+    and so the squared shrinking bound.
 \end{proof}
 
 Theorem~\ref{thm:soft_family_calibration} serves the soft estimates of

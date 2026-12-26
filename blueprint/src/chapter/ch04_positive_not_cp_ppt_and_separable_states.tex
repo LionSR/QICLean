@@ -138,15 +138,13 @@ break positivity. It does not do so on separable states: a negative partial tran
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    A matrix that multiplies the first factor from the right stands transposed
-    on the lower line. The two inner matrices move through the crossing:
+\begin{proof}\leanok
+    A matrix on the right of the first factor stands transposed on the lower line, and the inner matrices
+    move through the crossing:
     \begin{tnmath}
         \[ \tn{ U & \times : tall=2 & V & \rho \\ V^{\mathsf T} & & U^{\mathsf T} & } = \tn{ U & U^{\mathsf T} & \times : tall=2 & \rho \\ V^{\mathsf T} & V & & } . \]
     \end{tnmath}
-    The upper line now carries $UU^{\mathsf T}$ and the lower line
-    $(V^{\mathsf T}V)^{\mathsf T}=V^{\mathsf T}V$.
+    Here $(V^{\mathsf T}V)^{\mathsf T}=V^{\mathsf T}V$.
 \end{proof}
 
 \begin{theorem}[Conjugation invariance of the partial transpose]
@@ -341,18 +339,16 @@ projectors gives, up to normalization, the following equivalent form.
 \begin{proof}\leanok
     \uses{thm:tensor_map_id_sum,thm:is_separable_kronecker,
         thm:is_separable_pos_semidef}
-    As in \cite[Eq.~(6)]{Horodecki1999Reduction}, for a decomposition
-    $\rho=\sum_i A_i\otimes B_i$ into positive product terms,
+    As in \cite[Eq.~(6)]{Horodecki1999Reduction}, for $\rho=\sum_i A_i\otimes B_i$ with positive factors,
     \begin{tnmath}
         \[ (T\otimes\id)(\rho) = \sum_i\; \tn{ T & A_i) : matrix & (B_i^{\mathsf T} \\ & & } = \sum_i T(A_i)\otimes B_i , \]
     \end{tnmath}
-    and every factor remains positive. Conversely, for a positive input $A$ the output on
-    $A\otimes I$ is positive and has the principal submatrix
+    with positive factors. Conversely, for $A\ge0$ the positive output on $A\otimes I$ has the principal
+    submatrix
     \[
         [(T\otimes\id)(A\otimes I)]_{(i,k),(j,k)}=T(A)_{ij},
     \]
-    for any fixed coordinate $k$ of the unchanged factor. Thus $T(A)$
-    is positive. For a map on the second factor exchange the two factors.
+    for any $k$. The second factor is symmetric.
 \end{proof}
 
 \begin{theorem}[Reduction map at the first level on a separable state]
@@ -427,18 +423,13 @@ projectors gives, up to normalization, the following equivalent form.
     \uses{thm:choi_rect_mutual_inverse,lem:choi_rect_linear,
         thm:partial_trace_left_pos,thm:is_separable_kronecker,
         thm:is_separable_add,thm:is_separable_smul}
-    If $d=0$, the Choi matrix and every joint output vanish, so both
-    conditions hold. Let $d\ge1$.
-    By the entrywise inverse Choi map, a product Choi summand $A\otimes B$ is $d^{-1}$ times
-    the map $Y\mapsto dA\tr(B^{\mathsf T}Y)$. With $K=\sqrt{B^{\mathsf T}}$,
-    so that $K^\dagger K=B^{\mathsf T}$, it contributes
+    For $d=0$ everything vanishes. A product summand $A\otimes B$ of the Choi matrix contributes, with
+    $K=\sqrt{B^{\mathsf T}}$,
     \begin{tnmath}
         \[ dA\otimes\tr_1\bigl[(B^{\mathsf T}\otimes I)X\bigr] = d\; \tn{ A) & (B^{\mathsf T} & X \\ & & } = d\; \tn{ A) & ( & K & X \\ & & \bar K & } \]
     \end{tnmath}
-    to the joint output. The second factor is
-    $\tr_1[(K\otimes I)X(K\otimes I)^\dagger]\ge0$, so each summand is
-    separable. Conversely the normalized Choi matrix
-    is the joint output on the maximally entangled projector.
+    to the joint output, where $\tr_1[(K\otimes I)X(K\otimes I)^\dagger]\ge0$. Conversely the normalized Choi
+    matrix is the joint output on the maximally entangled projector.
 \end{proof}
 
 \begin{lemma}[Two positive factors for a space of dimension two]
@@ -453,34 +444,22 @@ projectors gives, up to normalization, the following equivalent form.
     $\tau_0,\tau_1$.
 \end{lemma}
 \begin{proof}\leanok
-    First describe the cone of the positive semidefinite matrices in $V$.
-    Suppose there is $G$ in it with $Z=\tr(Z)\,G$ for every $Z$ in the cone.
-    Then take $\sigma_0=G$ and $\sigma_1=0$. Otherwise there are $G\ge0$ in
-    $V$ of trace one and $Z_0\ge0$ in $V$ such that $X=Z_0-\tr(Z_0)G$ is
-    nonzero. The matrix $X$ is Hermitian and traceless, and $G,X$ is a basis
-    of $V$. As $X$ is not semidefinite, the real $x$ with $G+xX\ge0$ form a
-    bounded closed interval $[-a,b]$ containing $0$. The matrix $Z_0$ shows
-    that $b>0$. Put
+    If all $Z\ge0$ in $V$ are multiples of one $G\ge0$, take $\sigma_0=G$ and $\sigma_1=0$. Otherwise $V$
+    has a basis $G,G+X$ of positive matrices of trace one. The real $x$ with $G+xX\ge0$ form an interval
+    $[-a,b]$, bounded as $\tr X=0$, with $a\ge0$ and $b\ge1$. Put
     \[
         \sigma_0=G-aX,\qquad \sigma_1=G+bX.
     \]
-    If $Z=rG+sX\ge0$, then $r=\tr Z\ge0$, $s$ is real, and
-    $-ar\le s\le br$: for $r>0$ divide by $r$, and for $r=0$ the matrix $Z$
-    has trace zero, so $s=0$. Hence
+    If $Z=rG+sX\ge0$, then $r=\tr Z$ and $-ar\le s\le br$, so
     \[
         Z=\frac{br-s}{a+b}\,\sigma_0+\frac{ar+s}{a+b}\,\sigma_1
     \]
-    with nonnegative coefficients. In both cases there are linear
-    functionals $\varphi_0,\varphi_1$ with $\varphi_t(Z)\ge0$ and
-    $Z=\sum_t\varphi_t(Z)\sigma_t$ for all $Z\ge0$ in $V$.
+    with nonnegative coefficients. In both cases $Z=\sum_t\varphi_t(Z)\sigma_t$ with linear functionals
+    $\varphi_t$ that are nonnegative on $Z\ge0$.
 
-    Now let $\rho=\sum_{i,j}\ket{i}\bra{j}\otimes\rho_{ij}\ge0$ with
-    $\rho_{ij}\in V$, and let $(\tau_t)_{ij}=\varphi_t(\rho_{ij})$. For
-    $w\in\C^m$ the matrix $C_w=\sum_{i,j}\overline{w_i}w_j\rho_{ij}$ is
-    positive semidefinite and lies in $V$. So
-    $\langle w,\tau_tw\rangle=\varphi_t(C_w)\ge0$. Moreover, $\rho$ and
-    $\sum_t\tau_t\otimes\sigma_t$ have the same matrices $C_w$ for all $w$.
-    By polarization they are equal.
+    For $\rho=\sum_{i,j}\ket{i}\bra{j}\otimes\rho_{ij}\ge0$ let $(\tau_t)_{ij}=\varphi_t(\rho_{ij})$. For $w\in\C^m$,
+    $C_w=\sum_{i,j}\overline{w_i}w_j\rho_{ij}\ge0$ lies in $V$, so
+    $\langle w,\tau_tw\rangle=\varphi_t(C_w)\ge0$, and $\rho=\sum_t\tau_t\otimes\sigma_t$ by polarization.
 \end{proof}
 
 \begin{theorem}[Operator-Schmidt rank two implies separability]
@@ -515,10 +494,8 @@ projectors gives, up to normalization, the following equivalent form.
 \begin{proof}\leanok
     \uses{thm:operator_schmidt_rank_two_separable,thm:entanglement_breaking_separable_choi,
         thm:operator_schmidt_prescribed_factors}
-    The Choi matrix is positive semidefinite. Its blocks in the output factor
-    are multiples of the images of matrix units, so its operator-Schmidt rank
-    is at most the dimension of the image. By
-    Theorem~\ref{thm:operator_schmidt_rank_two_separable} it is separable.
+    The output blocks of the Choi matrix are multiples of images of matrix units, so its operator-Schmidt
+    rank is at most two. Use Theorem~\ref{thm:operator_schmidt_rank_two_separable}.
 \end{proof}
 
 \begin{corollary}[Nonnegative factors in rank two]
@@ -531,11 +508,9 @@ projectors gives, up to normalization, the following equivalent form.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:operator_schmidt_rank_two_separable}
-    Let $\rho$ be the diagonal bipartite matrix with entries
-    $\rho_{(i,j),(i,j)}=M_{ij}$. Its blocks are the diagonal matrices of the
-    rows of $M$, so its operator-Schmidt rank is at most two. Apply
-    Theorem~\ref{thm:operator_schmidt_rank_two_separable} and read off the
-    diagonal entries of the factors.
+    The diagonal matrix with entries $\rho_{(i,j),(i,j)}=M_{ij}$ has the rows of $M$ as its blocks, so its
+    operator-Schmidt rank is at most two. Read off the diagonals in
+    Theorem~\ref{thm:operator_schmidt_rank_two_separable}.
 \end{proof}
 
 \begin{definition}[Phase Gram matrices and coordinate correction]
@@ -563,19 +538,14 @@ projectors gives, up to normalization, the following equivalent form.
 \begin{proof}\leanok
     \uses{thm:is_separable_kronecker,thm:is_separable_smul,
         thm:is_separable_add,lem:coordinate_density_matrices}
-    The $(i,k),(j,l)$ entry of $G_z\otimes G_z$ is
-    $z_i z_k\overline{z_jz_l}$. If the two index multisets match, the
-    entry is one. Otherwise, at an index $x$ with unequal multiplicities
-    $p,q\in\{0,1,2\}$, rotating only $z_x$ by $\mathrm{i}$ permutes the
-    sum and multiplies it by $\mathrm{i}^p(-\mathrm{i})^q\ne1$:
+    The $(i,k),(j,l)$ entry of $G_z\otimes G_z$ is $z_i z_k\overline{z_jz_l}$, which is one if the index
+    multisets agree. Otherwise rotate $z_x$ by $\mathrm{i}$ at an index $x$ with multiplicities $p\ne q$:
     \[
         \sum_z z_i z_k\overline{z_jz_l}
-        =\mathrm{i}^p(-\mathrm{i})^q\sum_z z_i z_k\overline{z_jz_l}.
+        =\mathrm{i}^p(-\mathrm{i})^q\sum_z z_i z_k\overline{z_jz_l},
     \]
-    Hence that sum vanishes. The direct and swapped matches coincide
-    only when all four indices are equal, and $D$ counts
-    those entries a second time, as $I+F$ does. The Gram matrices and
-    coordinate projectors are positive, so $I+F$ is separable.
+    so the sum vanishes. $I+F$ counts direct and swapped matches, and $D$ supplies the second count for four
+    equal indices. All factors are positive.
 \end{proof}
 
 \begin{lemma}[The swap is nonnegative on separable matrices]
@@ -612,13 +582,11 @@ projectors gives, up to normalization, the following equivalent form.
     \uses{lem:symmetric_transpose_depolarizing_choi,lem:fourth_phase_swap_decomposition,
         thm:entanglement_breaking_separable_choi,thm:transpose_depolarizing_reference_replacement,
         cor:no_reference_replacement_modulus}
-    The normalized Choi state is $(I+F)/(d(d+1))$, hence separable.
-    For the symmetric channels $T_+$, as $d$ increases,
+    The normalized Choi state $(I+F)/(d(d+1))$ is separable. For the symmetric channels $T_+$
     \[
         \kappa(T_+)=\frac{1}{d+1}\longrightarrow0,
         \qquad
         1-\frac{1}{d}\ge\frac{1}{2}\quad(d\ge2),
     \]
     where $1-1/d$ is the least reference-extended replacement error.
-    This excludes a vanishing modulus.
 \end{proof}

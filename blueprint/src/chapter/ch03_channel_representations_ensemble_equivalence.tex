@@ -98,18 +98,12 @@ removes both restrictions. With the padded vectors as the columns of matrices,
     $\Psi_k = \sum_\ell U_{k\ell}\Phi_\ell$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:exists_isometric_mixing_of_pureEnsembleDensity_eq,
         thm:pureEnsembleDensity_eq_of_isometric_mixing}
-    By hypothesis, the assertion concerns
-    $\sum_k \ketbra{\Psi_k}{\Psi_k} = \sum_k \ketbra{\Phi_k}{\Phi_k}$, where both
-    families have the same finite index set. If it holds,
-    Theorem~\ref{thm:exists_isometric_mixing_of_pureEnsembleDensity_eq}
-    gives $U \in \C^{\iota\times\iota}$ with $U^\dagger U = \Id$ and
-    $\Psi_k = \sum_\ell U_{k\ell}\Phi_\ell$, and a square isometry is unitary.
-    The converse is
-    Theorem~\ref{thm:pureEnsembleDensity_eq_of_isometric_mixing}.
+    The two sums are those of $\Psi$ and $\Phi$.
+    Theorem~\ref{thm:exists_isometric_mixing_of_pureEnsembleDensity_eq} gives a square isometry, hence a
+    unitary. The converse is Theorem~\ref{thm:pureEnsembleDensity_eq_of_isometric_mixing}.
 \end{proof}
 
 \begin{theorem}[Equivalence of ensembles]

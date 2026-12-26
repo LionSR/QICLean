@@ -98,10 +98,8 @@ of Kraus rank one \cite[Propositions~2.9 and~2.11]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
-    Write $M=WP$ with $P=(M^{\dagger}M)^{1/2}$. Since $M$ is invertible,
-    $P$ is positive definite and $W$ is unitary. The spectral theorem gives
-    $P=V\diag(\sigma)V^{\dagger}$ with $V$ unitary and $\sigma_i>0$, and
-    $U:=WV$ is the required unitary matrix.
+    Write $M=WP$ with $P=(M^{\dagger}M)^{1/2}>0$ and $W$ unitary, and diagonalize
+    $P=V\diag(\sigma)V^{\dagger}$. Take $U=WV$.
 \end{proof}
 
 \begin{remark}[Sorted / unique singular values]
@@ -170,11 +168,9 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
 \end{theorem}
 
 \begin{proof}\leanok
-    For a real-eigenvalue block, reversal changes the first superdiagonal
-    of $J_n(a)$ into the first subdiagonal of $J_n(a)^{\mathsf T}$; the
-    scalar sign multiplies both sides.  For a conjugate pair, simultaneous
-    reversal of the chain and realification coordinates also changes
-    $B(a,\tau)$ into $B(a,\tau)^{\mathsf T}$, giving the unsigned identity.
+    Reversal changes the superdiagonal of $J_n(a)$ into the subdiagonal of $J_n(a)^{\mathsf T}$. For a
+    conjugate pair, reversal of the chain and realification coordinates also changes $B(a,\tau)$ into
+    $B(a,\tau)^{\mathsf T}$.
 \end{proof}
 
 \begin{definition}[Four-dimensional Minkowski selfadjointness]
@@ -265,26 +261,18 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
 \end{lemma}
 
 \begin{proof}\leanok
-    For (1), $\langle u,u\rangle_M>0$ implies $u_0\neq 0$, and $v\neq 0$ with
-    $u_0v_0=\sum_{r=1}^3 u_rv_r$ implies $v_1^2+v_2^2+v_3^2>0$. Expanding by
-    Lagrange's identity gives
+    For (1), $u_0\neq0$, and $u_0v_0=\sum_{r=1}^3u_rv_r$ with $v\neq0$ gives $v_1^2+v_2^2+v_3^2>0$. By
+    Lagrange's identity
     \begin{align*}
         u_0^2\bigl(v_1^2+v_2^2+v_3^2-v_0^2\bigr)
         &=\langle u,u\rangle_M\bigl(v_1^2+v_2^2+v_3^2\bigr)
           +\sum_{1\le r<s\le 3}(u_rv_s-u_sv_r)^2>0,
     \end{align*}
-    so $\langle v,v\rangle_M<0$. For (2), the linear combination
-    $w=v_0u-u_0v$ has $w_0=0$, so $0\le\langle w,w\rangle_M=-(w_1^2+w_2^2+w_3^2)$
-    forces $w=0$. Linear independence yields $u_0=v_0=0$, whence
-    $0\le\langle u,u\rangle_M=-(u_1^2+u_2^2+u_3^2)$ forces $u=0$, a
-    contradiction; the isotropic-plane statement is the special case
-    $\langle u,u\rangle_M=\langle u,v\rangle_M=\langle v,v\rangle_M=0$.
-    For (3), the linear map $\varphi:\mathbb R^4\to\mathbb R^k$ defined by
-    $\varphi(x)_i=\langle v_i,x\rangle_M$ has kernel
-    $\{v_1,\dots,v_k\}^{\perp_M}$ and is surjective because
-    $\varphi\bigl(\sum_{j=1}^k (G^{-1}y)_jv_j\bigr)=y$ for every
-    $y\in\mathbb R^k$; rank--nullity yields
-    $\dim\{v_1,\dots,v_k\}^{\perp_M}=4-k$.
+    so $\langle v,v\rangle_M<0$. For (2), $w=v_0u-u_0v$ has $w_0=0$, so
+    $0\le\langle w,w\rangle_M=-(w_1^2+w_2^2+w_3^2)$ forces $w=0$, and $u_0=v_0=0$ by independence. Then
+    $0\le\langle u,u\rangle_M=-(u_1^2+u_2^2+u_3^2)$ forces $u=0$, a contradiction. For (3),
+    $\{v_1,\dots,v_k\}^{\perp_M}$ is the kernel of $\varphi(x)_i=\langle v_i,x\rangle_M$, which is onto
+    $\mathbb R^k$ since $\varphi\bigl(\sum_{j=1}^k (G^{-1}y)_jv_j\bigr)=y$.
 \end{proof}
 
 \begin{theorem}[Spectral reductions and column-basis conversion for $M$-selfadjoint matrices]
@@ -317,25 +305,11 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
 \end{theorem}
 
 \begin{proof}\leanok
-    For (1), Gram--Schmidt with respect to the positive-definite inner product
-    $-\langle\cdot,\cdot\rangle_M$ on $W$ produces a basis $e_1,\dots,e_k$ of
-    $W$ with $\langle e_i,e_j\rangle_M=-\delta_{ij}$. In this basis $C|_W$ is
-    represented by the real symmetric matrix $A_{ij}=-\langle e_i,Ce_j\rangle_M$,
-    whose orthonormal eigenvector matrix transforms $(e_i)$ into a real
-    $M$-orthonormal eigenbasis of $C$ on $W$. For (2), induction on $m$ and $n$
-    applies the induction hypothesis to $(C-aI)x$ and $(C-bI)y$ together with
-    $\langle Cx,y\rangle_M=\langle x,Cy\rangle_M$ to obtain
-    $(b-a)\langle x,y\rangle_M=0$, hence $\langle x,y\rangle_M=0$. For (3),
-    every $x\in\mathbb R^4\subseteq\mathbb C^4$ decomposes as a sum of
-    generalized eigenvectors $w_\mu$ of $C_{\mathbb C}$; each nonzero $w_\mu$
-    generates an eigenvector for $\mu$, so $\mu\in\mathbb R$ by hypothesis, and
-    taking real parts yields $x=\sum_\mu \operatorname{Re}(w_\mu)$ with
-    $\operatorname{Re}(w_\mu)$ in the real generalized eigenspace for $\mu$.
-    For (4), the matrix $S$ with columns $v_0,\dots,v_3$ satisfies
-    $S^{\mathsf T}MS=N_J$ and $CS=SJ$. Since $N_J$ is invertible, $S$ is
-    invertible; setting $X=S^{-1}$ gives $C=X^{-1}JX$, and multiplying the
-    identity $(S^{\mathsf T}MS)(S^{-1}MS^{-\mathsf T})=I_4$ on the left by
-    $N_J$ (using $N_J^2=I_4$) yields $XMX^{\mathsf T}=N_J$.
+    For (1), $-\langle\cdot,\cdot\rangle_M$ is an inner product on $W$ for which $C|_W$ is symmetric. For
+    (2), induction on $m$ and $n$ gives $\langle(C-aI)x,y\rangle_M=\langle x,(C-bI)y\rangle_M=0$, so
+    $(b-a)\langle x,y\rangle_M=0$. For (3), decompose $x\in\mathbb R^4$ into generalized eigenvectors of
+    $C_{\mathbb C}$ and take real parts. For (4), the matrix $S$ with columns $v_j$ satisfies $CS=SJ$ and
+    $S^{\mathsf T}MS=N_J$. Put $X=S^{-1}$ and invert the second identity, with $N_J^2=I_4$.
 \end{proof}
 
 \begin{theorem}[Four-dimensional real Minkowski canonical-pair existence]
@@ -365,35 +339,16 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
 \end{theorem}
 
 \begin{proof}\leanok
-    Consider the complexified operator $C_{\mathbb C}$ on $\mathbb C^4$.
-    If $C_{\mathbb C}$ has a non-real eigenvalue $\mu=a+i\tau$ ($\tau\neq0$),
-    its real and imaginary eigenvector components span a two-dimensional
-    $C$-invariant plane on which $M$ has signature $(1,1)$; its
-    $M$-orthogonal complement is negative definite by
-    Lemma~\ref{lem:minkowski_signature_geometry} and yields two real
-    $M$-orthonormal eigenvectors by Theorem~\ref{thm:minkowski_spectral_reductions},
-    realizing the conjugate-pair pattern.
-    Otherwise all eigenvalues of $C$ are real, so by
-    Theorem~\ref{thm:minkowski_spectral_reductions} the space $\mathbb R^4$
-    splits as a pairwise $M$-orthogonal direct sum of generalized eigenspaces
-    $V_\lambda$. Expanding $e_0$ across this sum gives a summand $V_\lambda$
-    containing a timelike vector $x$. The nilpotent shift $N=C-\lambda I$
-    satisfies $N^4x=0$, and $M$-selfadjointness gives
-    $\langle N^ix,N^jx\rangle_M=\langle x,N^{i+j}x\rangle_M$. Hence $N^3x=0$:
-    otherwise $N^2x$ and $N^3x$ are linearly independent, isotropic and
-    $M$-orthogonal, contradicting
-    Lemma~\ref{lem:minkowski_signature_geometry}. If $Nx=0$, then $x$ is a
-    timelike eigenvector. If $Nx\neq0$ and $N^2x=0$, then $Nx$ is isotropic, so
-    $\langle x,Nx\rangle_M\neq0$ because every nonzero vector $M$-orthogonal to
-    $x$ is spacelike. If $N^2x\neq0$, then $Nx$ is $M$-orthogonal to the
-    isotropic vector $N^2x$, so it is spacelike and
-    $\langle x,N^2x\rangle_M=\langle Nx,Nx\rangle_M\neq0$. Thus the chain
-    $x,\dots,N^{m-1}x$, $m\in\{1,2,3\}$, has an endpoint that pairs
-    nondegenerately with the starting vector. Normalizing its $M$-Gram matrix
-    to $\pm P_m$ and diagonalizing $C$ on its negative-definite $M$-orthogonal
-    complement produces a canonical column basis $S$ satisfying $CS=SJ$ and
-    $S^{\mathsf T}MS=N_J$, whence Theorem~\ref{thm:minkowski_spectral_reductions}
-    gives $X=S^{-1}$ satisfying $C=X^{-1}JX$ and $XMX^{\mathsf T}=N_J$.
+    If $C_{\mathbb C}$ has a non-real eigenvalue, the real and imaginary parts of an eigenvector span an
+    invariant plane of signature $(1,1)$, and $C$ has an eigenbasis on its negative definite complement
+    (Lemma~\ref{lem:minkowski_signature_geometry}, Theorem~\ref{thm:minkowski_spectral_reductions}).
+
+    Otherwise that theorem splits $\mathbb R^4$ into $M$-orthogonal generalized eigenspaces, and some
+    component $x\in V_\lambda$ of $e_0$ is timelike. Let $N=C-\lambda I$ and let $m$ be least with $N^mx=0$.
+    Then $m\le3$, as otherwise $N^2x$ and $N^3x$ span an isotropic plane. For $m=2$, $Nx$ is isotropic, so
+    $\langle x,Nx\rangle_M\ne0$; for $m=3$, $Nx$ is orthogonal to the isotropic $N^2x$, so
+    $\langle x,N^2x\rangle_M=\langle Nx,Nx\rangle_M<0$. Normalize the Gram matrix of the chain to $\pm P_m$ and
+    diagonalize $C$ on its negative definite complement.
 \end{proof}
 
 \begin{theorem}[Cone-positivity reduction of Minkowski Gram matrices]
@@ -428,52 +383,29 @@ characteristic of Gohberg--Lancaster--Rodman, Theorem~5.3.
 \end{theorem}
 
 \begin{proof}\leanok
-    By Theorem~\ref{thm:minkowski_gram_selfadjoint}, $C=MRMR^{\mathsf T}$ is
-    $M$-selfadjoint, so Theorem~\ref{thm:four_dimensional_minkowski_canonical_pair}
-    provides $(J,N_J)$ and invertible $X$ with $C=X^{-1}JX$ and
-    $XMX^{\mathsf T}=N_J$. For each canonical pattern, choosing a fixed real
-    matrix $O$ with $ON_JO^{\mathsf T}=M$ and choosing the sign $\pm OX$ so
-    that $K\in\mathrm{O}^+(1,3)$ transports $G=RMR^{\mathsf T}=MC$ to a
-    future-cone-nonnegative form $B=KGK^{\mathsf T}=O(N_JJ)O^{\mathsf T}$,
-    allowing direct light-cone tests:
+    By Theorems~\ref{thm:minkowski_gram_selfadjoint} and~\ref{thm:four_dimensional_minkowski_canonical_pair},
+    $MRMR^{\mathsf T}=X^{-1}JX$ with $XMX^{\mathsf T}=N_J$. Choose $O$ with $ON_JO^{\mathsf T}=M$ and the sign of
+    $K=\pm OX\in\mathrm{O}^+(1,3)$. Then $B=KRMR^{\mathsf T}K^{\mathsf T}=O(N_JJ)O^{\mathsf T}$ is nonnegative on the
+    future cone.
     \begin{itemize}
-        \item For a conjugate-pair block ($\sigma\pm i\tau$, $\tau\neq 0$),
-              taking $O=\operatorname{diag}\bigl(\tfrac{1}{\sqrt 2}
-              \bigl(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\bigr),1,1\bigr)$
-              yields top-left $2\times 2$ block
-              $\bigl(\begin{smallmatrix}\sigma&-\tau\\-\tau&-\sigma\end{smallmatrix}\bigr)$
-              in $B$. Evaluating $v^{\mathsf T}Bv\ge 0$ on the future null
-              vectors $v=(1,1,0,0)^{\mathsf T}$ and $v=(1,-1,0,0)^{\mathsf T}$
-              gives $-2\tau\ge 0$ and $2\tau\ge 0$, contradicting $\tau\neq 0$.
-        \item For a size-$3$ real Jordan block with eigenvalue $a$, rotating
-              the $(0,2)$ reversal metric by $\tfrac{1}{\sqrt 2}
-              \bigl(\begin{smallmatrix}1&-1\\1&1\end{smallmatrix}\bigr)$ yields
-              top-left $3\times 3$ block
-              $\bigl(\begin{smallmatrix}a&r&0\\r&-a&-r\\0&-r&-a\end{smallmatrix}\bigr)$
-              in $B$ with $r=1/\sqrt 2$. Evaluating on the future null vector
-              $v=(1,-1,0,0)^{\mathsf T}$ gives $v^{\mathsf T}Bv=-2r=-\sqrt 2<0$,
-              a contradiction.
-        \item For a size-$2$ real Jordan block with sign characteristic
-              $s\in\{\pm 1\}$, rotating the $(0,1)$ reversal metric into
-              coordinates $(0,3)$ gives
-              $v^{\mathsf T}Bv=(a+\tfrac{s}{2})v_0^2-sv_0v_3+(-a+\tfrac{s}{2})v_3^2-d_2v_1^2-d_3v_2^2$.
-              Testing $v=(1,0,0,-1)^{\mathsf T}$ yields $v^{\mathsf T}Bv=2s\ge 0$,
-              ruling out $s=-1$ and forcing $s=+1$.
+    \item A conjugate pair $\sigma\pm i\tau$, with $O=\operatorname{diag}\bigl(\tfrac{1}{\sqrt 2}
+    \bigl(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\bigr),1,1\bigr)$, gives $B$ the block
+    $\bigl(\begin{smallmatrix}\sigma&-\tau\\-\tau&-\sigma\end{smallmatrix}\bigr)$, and
+    $(1,\pm1,0,0)^{\mathsf T}$ give $\mp2\tau\ge0$, against $\tau\neq0$.
+    \item A Jordan block of size $3$, with the $(0,2)$ reversal metric rotated by $\tfrac{1}{\sqrt 2}
+    \bigl(\begin{smallmatrix}1&-1\\1&1\end{smallmatrix}\bigr)$, gives
+    $\bigl(\begin{smallmatrix}a&r&0\\r&-a&-r\\0&-r&-a\end{smallmatrix}\bigr)$, $r=1/\sqrt 2$, and
+    $(1,-1,0,0)^{\mathsf T}$ gives $-2r<0$.
+    \item A Jordan block of size $2$ with sign $s$, in the coordinates $(0,3)$, gives
+    $v^{\mathsf T}Bv=(a+\tfrac{s}{2})v_0^2-sv_0v_3+(-a+\tfrac{s}{2})v_3^2-d_2v_1^2-d_3v_2^2$, and
+    $(1,0,0,-1)^{\mathsf T}$ gives $2s\ge0$, so $s=1$.
     \end{itemize}
-    In the diagonalizable case, adjusting determinant and time orientation
-    gives $L\in\mathrm{SO}^+(1,3)$ diagonalizing $G$; the cone inequality on
-    $e_0\pm e_k$ gives $d_0\ge 0$ and $d_k\le d_0$, and when $d_0>0$,
-    signature $(1,3)$ prevents any second positive diagonal entry because
-    $RMR^{\mathsf T}$ has at most one positive eigenvalue. In the remaining
-    size-$2$ Jordan case with $s=+1$, adjusting spatial parity produces
-    $L\in\mathrm{SO}^+(1,3)$ with Gram matrix $G(a,d_2,d_3)$. Testing
-    $v=(t+1,0,0,t-1)^{\mathsf T}$ ($t>0$) gives $4at+2\ge 0$, forcing
-    $a\ge 0$; testing the future null vectors
-    $v=(t^2+1,2t,0,t^2-1)^{\mathsf T}$ and $v=(t^2+1,0,2t,t^2-1)^{\mathsf T}$
-    gives $4(a-d_k)t^2+2\ge 0$, forcing $d_2,d_3\le a$; and since
-    $(1,0,0,-1)^{\mathsf T}$ already achieves $v^{\mathsf T}Bv=2>0$, signature
-    $(1,3)$ rules out a second positive direction $e_1$ or $e_2$, forcing
-    $d_2,d_3\ge 0$.
+    Adjust determinant and orientation for $L\in\mathrm{SO}^+(1,3)$. In the diagonal case $e_0$ and
+    $e_0\pm e_k$ give $d_0\ge0$ and $d_k\le d_0$. In the Jordan case $(t+1,0,0,t-1)^{\mathsf T}$,
+    $(t^2+1,2t,0,t^2-1)^{\mathsf T}$ and $(t^2+1,0,2t,t^2-1)^{\mathsf T}$, $t>0$, give $4at+2\ge0$ and
+    $4(a-d_k)t^2+2\ge0$, so $0\le a$ and $d_k\le a$. As $RMR^{\mathsf T}$ has at most one positive
+    eigenvalue, $d_k\ge0$ in the diagonal case if $d_0>0$, and in the Jordan case, where
+    $(1,0,0,-1)^{\mathsf T}$ is a positive direction.
 \end{proof}
 
 For real square matrices $H$ and $C$ of the same size, $C$ is
@@ -493,16 +425,13 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     $A^{\mathsf T}H=HA$, then $AH=HA^{\mathsf T}$.
 \end{theorem}
 \begin{proof}\leanok
-    Using $H^{\mathsf T}=H$ and $H^2=I$, we obtain
+    Since $H^2=I$,
     \begin{align*}
         (HAHA^{\mathsf T})^{\mathsf T}H
         &=AHA^{\mathsf T}H^2=AHA^{\mathsf T}\\
         &=H^2AHA^{\mathsf T}=H(HAHA^{\mathsf T}).
     \end{align*}
-    Specializing to $H=M$ and $A=R$ proves the Minkowski case.
-    For the final assertion, multiplication of $A^{\mathsf T}H=HA$
-    on the left and right by $H$ gives
-    $HA^{\mathsf T}H^2=H^2AH$, hence $HA^{\mathsf T}=AH$.
+    Take $H=M$ and $A=R$. For the last claim multiply $A^{\mathsf T}H=HA$ by $H$ on both sides.
 \end{proof}
 
 \begin{theorem}[Transpose and reversal of a given canonical pair]
@@ -586,19 +515,14 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     $LHL^{\mathsf T}=H$ are equivalent.
 \end{theorem}
 \begin{proof}\leanok
-    Set $L=(B^{-1}A)^{\mathsf T}$. Then $BL^{\mathsf T}=A$ and, by the Gram
-    equality,
+    Set $L=(B^{-1}A)^{\mathsf T}$. Then $BL^{\mathsf T}=A$ and
     \[
         L^{\mathsf T}HL
         =B^{-1}(AHA^{\mathsf T})B^{-\mathsf T}
         =B^{-1}(BHB^{\mathsf T})B^{-\mathsf T}=H.
     \]
-    If $H^2=I$ and $L^{\mathsf T}HL=H$, then
-    $(HL^{\mathsf T}H)L=H(L^{\mathsf T}HL)=H^2=I$.
-    A left inverse of a finite square matrix is also a right inverse,
-    so $L(HL^{\mathsf T}H)=I$. Multiplication on the right by $H$ gives
-    $LHL^{\mathsf T}H^2=H$, hence $LHL^{\mathsf T}=H$.
-    Apply the same argument to $L^{\mathsf T}$ for the converse.
+    If $H^2=I$ and $L^{\mathsf T}HL=H$, then $(HL^{\mathsf T}H)L=I$, so $L(HL^{\mathsf T}H)=I$, which is
+    $LHL^{\mathsf T}=H$. For the converse exchange $L$ and $L^{\mathsf T}$.
 \end{proof}
 
 \begin{theorem}[Decomposition with supplied canonical data and invertible square root]
@@ -618,11 +542,9 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \begin{proof}\leanok
     \uses{thm:canonical_pair_normalization, thm:gram_of_normalized_similarity,
         thm:right_isometry_invertible_gram}
-    Set $Y=OX$ and $L_1=Y^{\mathsf T}$. Normalize the given canonical
-    pair and apply the Gram identity to obtain
-    $RHR^{\mathsf T}=(L_1\Sigma)H(L_1\Sigma)^{\mathsf T}$.
-    The factor $L_1\Sigma$ is invertible, so the right-isometry theorem
-    supplies $L_2$. The two isometry orientations agree because $H^2=I$.
+    For $L_1=(OX)^{\mathsf T}$ the hypotheses give $RHR^{\mathsf T}=(L_1\Sigma)H(L_1\Sigma)^{\mathsf T}$ with
+    $L_1\Sigma$ invertible. Theorem~\ref{thm:right_isometry_invertible_gram} gives $L_2$ and exchanges the
+    two isometry conditions.
 \end{proof}
 
 % These implications do not establish GLR existence, inertia exhaustiveness,
@@ -706,15 +628,9 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \end{theorem}
 
 \begin{proof}\leanok
-    In the Pauli basis, pre- and postcomposition by $\Theta$ multiply the
-    transfer matrix by $D$ on the right and left, respectively, and averaging
-    with $D\widehat T D$ cancels $r$ and $v$.  Time reversal is positive,
-    so $\Theta\circ T\circ\Theta$ is positive whenever $T$ is positive, and
-    convexity gives positivity of $T'$.  If
-    $T(X)=\sum_iK_iXK_i^\dagger$, then
-    $\Theta\circ T\circ\Theta$ has Kraus operators
-    $\sigma_2\overline{K_i}\sigma_2$.  Hence the same averaging also
-    preserves complete positivity.
+    In the Pauli basis composition with $\Theta$ on either side multiplies $\widehat T$ by $D$, and the
+    average with $D\widehat T D$ cancels $r$ and $v$. Time reversal is positive, and
+    $\Theta\circ T\circ\Theta$ has the Kraus operators $\sigma_2\overline{K_i}\sigma_2$ if $T$ has $K_i$.
 \end{proof}
 
 \begin{remark}[Source correction: the converse fails]
@@ -802,10 +718,8 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Choose a $D$th root $c\neq0$ of $\det X\neq0$ and put $S=c^{-1}X$.  Then
-    $\det S=1$, and $(cS)A(cS)^\dagger=|c|^2SAS^\dagger$.  The single Kraus
-    operator $X$ gives Kraus rank at most one, and invertibility excludes Kraus
-    rank zero.
+    Let $c^D=\det X$ and $S=c^{-1}X$. The Kraus rank of $\Phi_X$ is at most one, and not zero since $X$ is
+    invertible.
 \end{proof}
 
 \begin{lemma}[Scalar factors under pre- and postfiltering]
@@ -913,10 +827,8 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \begin{proof}\leanok
     \uses{lem:posdef_trace_lower_bound, lem:det_amgm_hilbert_schmidt_bound,
     lem:kronecker_hilbert_schmidt_trace}
-    Write $X=S_{2}\otimes_{k}S_{1}$. By
-    Lemmas~\ref{lem:det_amgm_hilbert_schmidt_bound},
-    \ref{lem:posdef_trace_lower_bound}
-    and~\ref{lem:kronecker_hilbert_schmidt_trace}, for $i\in\{1,2\}$,
+    Let $X=S_{2}\otimes_{k}S_{1}$. By Lemmas~\ref{lem:det_amgm_hilbert_schmidt_bound},
+    \ref{lem:posdef_trace_lower_bound} and~\ref{lem:kronecker_hilbert_schmidt_trace}, for $i\in\{1,2\}$,
     \begin{align*}
         \tr(S_i^\dagger S_i)
         &=\|S_i\|^2\geq d_i,
@@ -930,13 +842,8 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
         &\geq\lambda_{\min}(\tau)\,d_j\,\|S_i\|^2
           \qquad (j\neq i).
     \end{align*}
-    Hence any point
-    whose value is at most the value at the identity lies in a fixed
-    Frobenius ball $\{\,\|S\|\leq C\,\}$. Intersecting with the closed set
-    $\det S=1$ produces a compact set, on which the continuous trace
-    functional attains its minimum by the extreme-value theorem. A point
-    outside the sublevel set has value larger than the value at the identity,
-    so the minimiser on the compact set is a global minimiser.
+    So the points whose value is at most that at the identity lie in the compact set given by
+    $\det S_i=1$ and $\|S_i\|\leq C$, where the minimum is attained.
 \end{proof}
 
 % Lean: pow_card_mul_prod_le_sum_pow, pow_card_mul_prod_le_sum_pow'
@@ -1018,24 +925,17 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 
 \begin{proof}\leanok
     \uses{lem:infimum_is_attained, lem:trace_det_amgm}
-    Choose a minimizing pair $(S_1,S_2)$ by
-    Lemma~\ref{lem:infimum_is_attained}. Hold $S_2$ fixed and set
+    Let $(S_1,S_2)$ be a minimizing pair (Lemma~\ref{lem:infimum_is_attained}) and
     \begin{tnmath}
         \[ M_1 := \tr_2\bigl[(S_2\otimes\Id_{d_1})\tau(S_2\otimes\Id_{d_1})^\dagger\bigr] = \tn[trace=y_1]{ S_2 & | \\ \tau & \\ S_2^\dagger & | } . \]
     \end{tnmath}
-    Positive-definiteness of $\tau$ and invertibility of $S_2$ imply that
-    $M_1$ is positive-definite. The defining minimality of $(S_1,S_2)$ says
-    that $S_1$ minimizes $\tr(XM_1X^\dagger)$ over
-    $X\in\mathrm{SL}(d_1,\C)$. A determinant-one whitening of $M_1$ attains
-    the trace--determinant arithmetic--geometric-mean bound, while its equality
-    case in Lemma~\ref{lem:trace_det_amgm} forces
-    $S_1M_1S_1^\dagger$ to be a scalar matrix. This matrix is
-    $\tr_2[\tau']$:
+    Then $M_1>0$, and $S_1$ minimizes $\tr(XM_1X^\dagger)$ over $\mathrm{SL}(d_1,\C)$. A determinant-one
+    whitening of $M_1$ attains the bound of Lemma~\ref{lem:trace_det_amgm}, whose equality case makes
+    $S_1M_1S_1^\dagger$ scalar:
     \begin{tnmath}
         \[ S_1M_1S_1^\dagger = \tn{ S_1 \\ M_1 \\ S_1^\dagger } = \tn[trace=y_1]{ S_2 & S_1 \\ \tau & \\ S_2^\dagger & S_1^\dagger } = \tr_2[\tau'] . \]
     \end{tnmath}
-    Holding $S_1$ fixed and interchanging the two tensor
-    factors gives $\tr_1[\tau']\propto\Id_{d_2}$ in the same way.
+    The other marginal is symmetric.
 \end{proof}
 
 \begin{definition}[Doubly-stochastic map between matrix algebras]
@@ -1066,23 +966,16 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 
 \begin{proof}\leanok
     \uses{thm:exists_normal_form_generic_tau}
-    Apply Theorem~\ref{thm:exists_normal_form_generic_tau} to the rectangular
-    Choi matrix $\tau$ of $T$, and let $S_1,S_2$ be the resulting
-    determinant-one matrices. Define $\Phi_1,\Phi_2$ to be the filterings with
-    matrices $S_1^{\mathsf T}$ and $S_2$, respectively. For
-    $T(A)=\sum_iK_iAK_i^\dagger$ the Choi matrix of
-    $\Phi_2\circ T\circ\Phi_1$ is
+    Let $S_1,S_2$ be as in Theorem~\ref{thm:exists_normal_form_generic_tau} for the Choi matrix $\tau$ of
+    $T(A)=\sum_iK_iAK_i^\dagger$. For the filterings with matrices $S_1^{\mathsf T}$ and $S_2$ the Choi
+    matrix of $\Phi_2\circ T\circ\Phi_1$ is
     \begin{tnmath}
         \[ \frac1{d_1}\; \tn{ S_2 & \\ K : gate, gray, left=@i & | \\ S_1^{\mathsf T} & | \\ \cup & \\ \cap & \\ \bar S_1 & | \\ K^\dagger : gate, gray, left=@i & | \\ S_2^\dagger & }
             = \frac1{d_1}\; \tn{ S_2 & S_1 \\ K : gate, gray, left=@i & | \\ \cup & \\ \cap & \\ K^\dagger : gate, gray, left=@i & | \\ S_2^\dagger & S_1^\dagger }\,, \]
     \end{tnmath}
-    that is, $(S_2\otimes S_1)\tau(S_2\otimes S_1)^\dagger$, since
-    $S_1^{\mathsf T}$ becomes $S_1$ when its line is bent up. Its two partial
-    traces are scalar by
-    Equation~\eqref{eq:representations_generic_tau_marginals}, and the
-    rectangular Choi identities
-    $\tr_B(\tau)=T(\Id)/d_1$ and $\tr_A(\tau)=(T^{*}(\Id))^{\mathsf T}/d_1$
-    give the doubly-stochastic condition.
+    that is, $(S_2\otimes S_1)\tau(S_2\otimes S_1)^\dagger$. Its partial traces are scalar by
+    \eqref{eq:representations_generic_tau_marginals}; use $\tr_B(\tau)=T(\Id)/d_1$ and
+    $\tr_A(\tau)=(T^{*}(\Id))^{\mathsf T}/d_1$.
 \end{proof}
 
 \begin{definition}[Diagonal Lorentz normal form]\label{def:lorentz_diagonal}
@@ -1238,16 +1131,10 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Pauli conjugation acts diagonally on the Pauli basis, with a sign
-    change on the two anticommuting basis matrices. This gives the four
-    linear equations for the weights. The Choi rank is the dimension of
-    the span of the Kraus operators. The nonzero Pauli operators in the
-    weighted family are independent. In the non-diagonal family the two
-    diagonal operators are independent for $x<1$, and the off-diagonal
-    operator adds one dimension. At $x=1$ the second diagonal operator
-    vanishes, leaving two independent operators. For the singular family
-    the operators $\ketbra{0}{0}$ and $\ketbra{0}{1}$ are independent and
-    their Kraus sum is $X\mapsto\tr(X)\ketbra{0}{0}$.
+    Pauli conjugation is diagonal in the Pauli basis, with sign $-1$ on the two anticommuting matrices. The
+    Choi rank is the dimension of the span of the Kraus operators. The non-diagonal family has an
+    off-diagonal one and two diagonal ones, independent for $x<1$, the second zero at $x=1$; the singular
+    family is $\ketbra{0}{0}$, $\ketbra{0}{1}$.
 \end{proof}
 
 \begin{theorem}[Future-cone Gram positivity and Lorentz frame assembly]
@@ -1284,22 +1171,15 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \end{theorem}
 
 \begin{proof}\leanok
-    By Theorem~\ref{thm:pauli_minkowski_determinant}, $x,y\in\mathcal C_+$
-    gives $M(x),M(y)\ge 0$. Positivity of $T$ implies $T(M(y))\ge 0$, so
+    By Theorem~\ref{thm:pauli_minkowski_determinant}, $M(x),M(y)\ge 0$ for $x,y\in\mathcal C_+$, so
     \begin{align*}
         2\,\langle x,\widehat T y\rangle
         &=\Re\tr\!\bigl(M(x)T(M(y))\bigr)\ge 0.
     \end{align*}
-    Since $\mathcal C_+$ is self-dual under the Euclidean inner product on
-    $\R^4$, this shows $\widehat T^{\mathsf T}v\in\mathcal C_+$ for every
-    $v\in\mathcal C_+$, hence
-    $v^{\mathsf T}(\widehat T M\widehat T^{\mathsf T})v
-    =q(\widehat T^{\mathsf T}v)\ge 0$. For frame assembly, applying the
-    inverse of the pure boost mapping $e_0$ to $u_0$ sends $v_1,v_2,v_3$ into
-    the Euclidean spatial hyperplane $\{0\}\times\R^3$, where completing
-    pairwise orthogonal vectors to an orthonormal basis in $\mathrm{SO}(3)$
-    and adjusting the last sign by $\diag(-1,1,-1)\in\mathrm{SO}(3)$ yields
-    $L\in\mathrm{SO}^+(1,3)$.
+    As $\mathcal C_+$ is self-dual, $\widehat T^{\mathsf T}$ preserves it, and
+    $v^{\mathsf T}(\widehat T M\widehat T^{\mathsf T})v=q(\widehat T^{\mathsf T}v)\ge 0$. For the frame, the
+    inverse of the boost $e_0\mapsto u_0$ sends $v_1,v_2,v_3$ into $\{0\}\times\R^3$. Complete them to an
+    orthonormal basis in $\mathrm{SO}(3)$, adjusting the last sign by $\diag(-1,1,-1)$.
 \end{proof}
 
 \begin{theorem}[Lorentz singular value decomposition of qubit transfer matrices]
@@ -1336,27 +1216,18 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Theorem~\ref{thm:lorentz_frame_and_cone_positivity} verifies future-cone
-    positivity of $\widehat T M\widehat T^{\mathsf T}$, so
-    Theorem~\ref{thm:lorentz_gram_normal_form_of_cone_nonneg} supplies
-    $L\in\mathrm{SO}^+(1,3)$ putting $A=L^{-1}\widehat T$ into either the
-    diagonal Gram form or the $(0,3)$ Jordan-2 Gram form $G(a,d_2,d_3)$.
-    In the diagonal case, trace preservation ($\widehat T_{0j}=\delta_{0j}$)
-    forces $d_0>0$; normalizing the first row $r_0$ of $A$ to $u_0=d_0^{-1/2}r_0$
-    and invoking Theorem~\ref{thm:lorentz_frame_and_cone_positivity} constructs
-    $L_2=ML_{20}M\in\mathrm{SO}^+(1,3)$ diagonalizing $d_0^{-1/2}AL_2$.
-    In the $(0,3)$ Jordan-2 case with $a=0$, we have $d_2=d_3=0$, the row
-    combination $r_0-r_3$ is future timelike, and $M$-orthogonality forces
-    $r_0+r_3=r_1=r_2=0$; boosting $u_0=\sqrt{2}\,r_0$ and applying a
-    $\pi$-rotation around the $x$-axis gives the singular form.
-    When $a>0$, applying a $z$-axis Lorentz boost with parameter
-    $t=(2\sqrt{a})^{-1}$ followed by the $x$-axis $\pi$-rotation produces
-    rows $r'_0,r'_3$ with Gram entries $(3a,2a,a)$; setting
-    $s=\sqrt{3a}$, $u_0=s^{-1}r'_0$, and
-    $u_3=3(s^{-1}r'_3-\tfrac23 u_0)$ gives an $M$-orthonormal pair
-    $M$-orthogonal to $r'_1,r'_2$, and Theorem~\ref{thm:lorentz_frame_and_cone_positivity}
-    constructs $L_2\in\mathrm{SO}^+(1,3)$ yielding the non-diagonal $(2/3,1/3)$
-    transfer matrix.
+    By Theorems~\ref{thm:lorentz_frame_and_cone_positivity}
+    and~\ref{thm:lorentz_gram_normal_form_of_cone_nonneg} some $L\in\mathrm{SO}^+(1,3)$ gives
+    $A=L^{-1}\widehat T$, with rows $r_i$, a diagonal Gram matrix or $G(a,d_2,d_3)$. If it is diagonal,
+    $\widehat T_{0j}=\delta_{0j}$ forces $d_0>0$, and the frame of the first theorem for
+    $u_0=d_0^{-1/2}r_0$ gives $L_2=ML_{20}M$.
+
+    If $a=0$, then $d_2=d_3=0$, and orthogonality gives $r_0+r_3=r_1=r_2=0$, with $r_0-r_3$ future timelike; boost
+    $u_0=\sqrt{2}\,r_0$ and rotate by $\pi$ about the $x$-axis.
+
+    If $a>0$, the $z$-boost with $t=(2\sqrt{a})^{-1}$ and this rotation give Gram entries $(3a,2a,a)$ for
+    $r'_0,r'_3$. With $s=\sqrt{3a}$ use the frame of the $M$-orthonormal vectors
+    $u_0=s^{-1}r'_0$ and $u_3=3(s^{-1}r'_3-\tfrac23 u_0)$.
 \end{proof}
 
 \begin{theorem}[Lorentz normal form for qubit channels]\label{thm:lorentz_normal_form_qubit}
@@ -1384,27 +1255,13 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \end{theorem}
 
 \begin{proof}\leanok
-    By Theorem~\ref{thm:lorentz_svd_qubit_transfer}, there exist
-    $L_1,L_2\in\mathrm{SO}^+(1,3)$ and $s>0$ bringing
-    $s^{-1}L_1\widehat T L_2$ to the diagonal, non-diagonal $(2/3,1/3)$, or
-    singular $(1,0)$ transfer matrix. Surjectivity of the spinor cover
-    $\SL(2,\C)\to\mathrm{SO}^+(1,3)$ lifts $L_1,L_2$ to matrices
-    $X_2,X_1\in\SL(2,\C)$, and scaling $X_2$ by $s^{-1/2}$ produces invertible
-    Kraus-rank-one filters $\Phi_1,\Phi_2$ whose filtered map
-    $T'=\Phi_2\circ T\circ\Phi_1$ is completely positive and has real Pauli
-    transfer matrix $s^{-1}L_1\widehat T L_2$.
-    In the diagonal case, positive semidefiniteness of the Choi matrix of $T'$
-    evaluated on the four Bell vectors proves that all four Bell-diagonal
-    weights are nonnegative. In the non-diagonal case, positive
-    semidefiniteness of the Choi matrix forces $\alpha=\beta$ (since the
-    $(1,0),(1,0)$ entry vanishes while the $(0,1),(1,0)$ entry is
-    $(\alpha-\beta)/4$) and the principal $\{(0,0),(1,1)\}$ minor yields
-    $|\alpha|\le 1/\sqrt{3}$; post-multiplying $L_2$ by the $z$-axis
-    $\pi$-rotation when $\alpha<0$ sets $x=\sqrt{3}|\alpha|\in[0,1]$.
-    In all three cases, injectivity of the Pauli transfer map identifies $T'$
-    with the corresponding canonical representative of
-    Theorem~\ref{thm:lorentz_displayed_qubit_representatives}, giving the
-    canonical-form predicate and exact Choi rank.
+    Lift $L_1,L_2$ of Theorem~\ref{thm:lorentz_svd_qubit_transfer} to $X_2,X_1\in\SL(2,\C)$ and scale $X_2$ by
+    $s^{-1/2}$. Then $T'$ has the Pauli transfer matrix $s^{-1}L_1\widehat T L_2$.
+    In the diagonal case evaluate the Choi matrix on the Bell vectors.
+
+    In the non-diagonal case its $(1,0),(1,0)$ entry vanishes, hence also its $(0,1),(1,0)$ entry
+    $(\alpha-\beta)/4$, and the $\{(0,0),(1,1)\}$ minor gives $|\alpha|\le 1/\sqrt{3}$. Put
+    $x=\sqrt{3}|\alpha|$, after a $\pi$-rotation about the $z$-axis if $\alpha<0$.
 \end{proof}
 
 \begin{definition}[Pauli--Minkowski identification]
@@ -1462,12 +1319,8 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \end{theorem}
 
 \begin{proof}\leanok
-    The first identity follows by substituting the four Pauli matrices into
-    the determinant of a $2\times2$ matrix. For the second, a positive
-    semidefinite Hermitian matrix has nonnegative trace and determinant, which
-    give $x_0\geq0$ and $q(x)\geq0$. Conversely, the two real eigenvalues of
-    $M(x)$ have sum $2x_0\geq0$ and product $q(x)\geq0$, so both are
-    nonnegative.
+    The first identity is a $2\times2$ determinant. The eigenvalues of $M(x)$ have sum $2x_0$ and product
+    $q(x)$, so they are nonnegative exactly when $x_0\geq0$ and $q(x)\geq0$.
 \end{proof}
 
 \begin{definition}[Spinor action on Minkowski space]
@@ -1529,15 +1382,9 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 
 \begin{proof}\leanok
     \uses{thm:pauli_minkowski_determinant}
-    Congruence by $X$ preserves the determinant because $\det X=1$;
-    polarization then gives preservation of the Minkowski bilinear form.
-    It preserves the future cone because congruence by an invertible matrix
-    preserves positive semidefiniteness.  Moreover,
-    $L(X)_{00}=\tr(XX^\dagger)/2>0$.  The determinant of $L(X)$ is a real
-    multiplicative character of $\SL(2,\C)$ and is therefore trivial because
-    $\SL(2,\C)$ equals its commutator subgroup.  Associativity of congruence
-    gives multiplicativity, and the two scalar signs cancel in
-    $(-X)M(-X)^\dagger$.
+    As $\det X=1$, congruence by $X$ preserves $\det M(x)=q(x)$, hence the bilinear form, and it preserves
+    positivity, hence the cone. Moreover $L(X)_{00}=\tr(XX^\dagger)/2>0$. The character $\det L(X)$ is
+    trivial, since $\SL(2,\C)$ equals its commutator subgroup.
 \end{proof}
 
 \begin{definition}[Spinor covering homomorphism]
@@ -1587,21 +1434,13 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 
 \begin{proof}\leanok
     \uses{thm:spinor_image_special_orthochronous, thm:pauli_minkowski_determinant}
-    Given $L\in\mathrm{SO}^+(1,3)$, set $u=Le_0$.  The Lorentz identities
-    give $q(u)=1$ and $u_0>0$.  The canonical boost $B_u$, whose first column
-    is $u$, has the positive-definite spinor lift
-    $P_u=(M(u)+I)/\sqrt{2(1+u_0)}>0$.  This is the $P>0$ condition in Wolf's
-    polar decomposition immediately before \cite[Eq.~(2.44)]{Wolf2012Quantum}.
-    The matrix $B_u^{-1}L$ fixes $e_0$;
-    its Lorentz equations force the block form $1\oplus R$ with
-    $R\in\mathrm{SO}(3)$.  Lift $R$ to $U\in\mathrm{SU}(2)$.  Multiplicativity
-    then gives $\Lambda(P_uU)=B_u(1\oplus R)=L$.
+    For $L\in\mathrm{SO}^+(1,3)$ and $u=Le_0$, $q(u)=1$ and $u_0>0$. The boost $B_u$ with first column $u$
+    lifts to $P_u=(M(u)+I)/\sqrt{2(1+u_0)}>0$, as before \cite[Eq.~(2.44)]{Wolf2012Quantum}. The matrix
+    $B_u^{-1}L$ fixes $e_0$, so it is $1\oplus R$ with $R\in\mathrm{SO}(3)$. Lift $R$ to
+    $U\in\mathrm{SU}(2)$; then $\Lambda(P_uU)=L$.
 
-    If $\Lambda(X)=I$, congruence applied to $M=I$ gives $XX^\dagger=I$.
-    Congruence applied to the Pauli basis then makes $X$ commute with every
-    Pauli matrix, so $X$ is scalar.  The equation $\det X=1$ gives
-    $X=\pm I$.  Applying this kernel computation to $XY^{-1}$ proves
-    (\ref{eq:representations_spinor_two_point_fibres}).
+    If $\Lambda(X)=I$, then $XX^\dagger=I$ and $X$ commutes with every Pauli matrix, so $X=\pm I$. Apply this
+    to $XY^{-1}$.
 \end{proof}
 
 \begin{theorem}[Boost and rotation spinor exponentials]
@@ -1653,16 +1492,9 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \end{theorem}
 
 \begin{proof}\leanok
-    The Pauli contraction satisfies $(n\cdot\sigma)^2=I$, the boost generator
-    satisfies $(n\cdot B)^3=n\cdot B$, and the rotation generator satisfies
-    $(n\cdot R)^3=-n\cdot R$.  Splitting each exponential series into its even
-    and odd terms gives the four closed forms in
-    (\ref{eq:representations_spinor_exponential_closed_forms}).  Direct
-    substitution of $u(n,t)$ into the canonical boost gives
-    $B_{u(n,t)}=\exp(t\,n\cdot B)$.  The two half-parameter matrices have
-    determinant one, and evaluating their Pauli congruence entries with the
-    double-angle identities gives
-    (\ref{eq:representations_spinor_exponential_map}).
+    Use $(n\cdot\sigma)^2=I$, $(n\cdot B)^3=n\cdot B$ and $(n\cdot R)^3=-n\cdot R$ in the exponential series,
+    and substitute $u(n,t)$ into the canonical boost. The Pauli congruence entries of the half-parameter
+    matrices, with the double-angle identities, give (\ref{eq:representations_spinor_exponential_map}).
 \end{proof}
 
 \begin{theorem}[Pauli transfer matrix under two-sided filtering]
@@ -1704,9 +1536,8 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \begin{tnmath}
         \[ \tn{ X_2 & T & X_1 \\ \bar X_2 & & \bar X_1 } = \frac14\sum_{k,l}\; \tn{ X_2 & \sigma_k) : matrix, green & (\sigma_k : matrix, green & T & \sigma_l) : matrix, green & (\sigma_l : matrix, green & X_1 \\ \bar X_2 & & & & & & \bar X_1 }\,, \]
     \end{tnmath}
-    and read off the Pauli entries (\ref{eq:pauli_transfer_entries}).
-    For a Hermiticity-preserving map, the trace of the product of the two
-    Hermitian matrices $\sigma_i$ and $T(\sigma_j)$ is real.
+    and read off the entries (\ref{eq:pauli_transfer_entries}). They are real if $T$ preserves
+    Hermiticity.
 \end{proof}
 
 %% =========================================================
@@ -1766,11 +1597,8 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \end{theorem}
 
 \begin{proof}\leanok
-    The iterates of a positive semidefinite matrix are positive
-    semidefinite with the same trace, so they stay bounded. Positive
-    semidefinite matrices span $\MN{D}$, so the orbit of every matrix is
-    bounded. For an eigenvector $X$ one has $T^n(X)=\mu^nX$, which is
-    unbounded when $|\mu|>1$.
+    The orbit of a positive matrix is positive with constant trace, hence bounded, and positive matrices
+    span $\MN{D}$. But $T^n(X)=\mu^nX$ is unbounded when $|\mu|>1$.
 \end{proof}
 
 \begin{theorem}[Real determinant interval for positive trace-preserving maps]
@@ -1788,14 +1616,9 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 
 \begin{proof}\leanok
     \uses{thm:positive_tp_eigenvalue_disk}
-    Positivity implies Hermiticity preservation.  In the matrix-unit basis,
-    conjugating the channel matrix entrywise is the same as conjugating the
-    map by the pair-swap involution induced by $X\mapsto X^{\mathsf T}$.
-    Determinant multiplicativity and involutivity therefore give
-    $\overline{\det T}=\det T$. By
-    Theorem~\ref{thm:positive_tp_eigenvalue_disk} every eigenvalue satisfies
-    $|\mu_i|\leq1$, so $|\det T|=\prod_i|\mu_i|\leq1$, counted with algebraic
-    multiplicity.
+    As $T$ preserves Hermiticity, conjugating its matrix in the matrix units entrywise is conjugating it by
+    the pair swap, so $\det T$ is real. By Theorem~\ref{thm:positive_tp_eigenvalue_disk}
+    $|\det T|=\prod_i|\mu_i|\leq1$.
 \end{proof}
 
 \begin{theorem}[Determinant saturation for positive trace-preserving maps]
@@ -1828,21 +1651,11 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \uses{thm:positive_tp_eigenvalue_disk,
         thm:peripheral_projection_recurrent_subsequence, thm:wolf_prop_3_6,
         thm:channel_det_unitary_eq_one}
-    Saturation forces every eigenvalue to have modulus one, so the peripheral
-    subspace is all of $\MN{D}$ and the peripheral projection $T_\phi$ is the
-    identity.  Along Wolf's Dirichlet recurrent subsequence,
-    $T^{n_i}\to T_\phi=\id$.  Since $T$ is bijective, the preimage $X$ of a
-    positive matrix $A$ is the limit of the positive matrices
-    $T^{n_i-1}(A)$; closedness of the positive-semidefinite cone makes
-    $T^{-1}$ positive.
-
-    Thus $T$ maps the positive-semidefinite cone onto itself, and
-    Theorem~\ref{thm:wolf_prop_3_6}, Wolf's Proposition~3.6, gives
-    $T(A)=YAY^\dagger$ or $T(A)=YA^{\mathsf T}Y^\dagger$ with $Y$
-    invertible.  Trace preservation and nondegeneracy of the trace pairing
-    imply $Y^\dagger Y=\Id$, so $Y$ is unitary.  Conversely, unitary
-    conjugation has determinant one, while transposition is an involution and
-    hence has determinant of modulus one.
+    If $|\det T|=1$, every eigenvalue has modulus one, so $T^{n_i}\to\id$ along Wolf's Dirichlet subsequence,
+    and $T^{-1}=\lim_iT^{n_i-1}$ is positive. So $T$ maps the positive cone onto itself, and
+    Theorem~\ref{thm:wolf_prop_3_6} gives $T(A)=YAY^\dagger$ or $T(A)=YA^{\mathsf T}Y^\dagger$, with
+    $Y^\dagger Y=\Id$ by trace preservation. Conversely, unitary conjugation has determinant one, and
+    transposition is an involution.
 \end{proof}
 
 \begin{theorem}[Sign of transposition and the extremal negative determinant]
@@ -1871,14 +1684,9 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 \end{theorem}
 
 \begin{proof}\leanok
-    In the matrix-unit basis, transposition is the permutation that exchanges
-    $E_{ij}$ and $E_{ji}$.  It fixes the $D$ diagonal units and partitions the
-    remaining $D^2-D$ units into $D(D-1)/2$ transpositions, giving the displayed
-    sign.  For even and for odd $D$, the numbers
-    $D(D-1)/2$ and $\lfloor D/2\rfloor$ have the same parity.  The
-    classifications then follow from determinant saturation
-    (Theorem~\ref{thm:channelDet_norm_eq_one_iff_positive_tp}), since
-    every unitary conjugation has determinant one.
+    Transposition fixes the $D$ diagonal matrix units and exchanges the others in $D(D-1)/2$ pairs, and
+    this number has the parity of $\lfloor D/2\rfloor$. Unitary conjugations have determinant one; use
+    Theorem~\ref{thm:channelDet_norm_eq_one_iff_positive_tp}.
 \end{proof}
 
 \begin{theorem}[Determinant under composition]
@@ -1955,12 +1763,8 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
 
 \begin{proof}\leanok
     \uses{thm:channelDet_norm_le_one, thm:channelDet_comp}
-    For $X=T^{-1}(Y)$, trace preservation of $T$ gives
-    $\tr(T^{-1}(Y))=\tr(Y)$.  Positivity of the inverse is equivalent to
-    positivity of the unique preimage of every positive-semidefinite matrix.
-    Finally,
-    $\det(T)\det(T^{-1})=1$, while the determinant bound places both moduli
-    at most one, so both moduli equal one.
+    For $X=T^{-1}(Y)$, $\tr(X)=\tr(T(X))=\tr(Y)$. The inverse is positive exactly when every positive matrix
+    has a positive preimage. As $\det(T)\det(T^{-1})=1$ and both moduli are at most one, both are one.
 \end{proof}
 
 \begin{theorem}[Explicit inverses of the standard forms]
@@ -2027,21 +1831,13 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     genuinely transpose-type branch.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:channelDet_norm_le_one, thm:channel_det_unitary_eq_one}
-    Reverse direction is Theorem~\ref{thm:channel_det_unitary_eq_one}.
-    Forward direction: $|\det T|=1$ together with $|\mu|\leq1$ for every
-    eigenvalue $\mu$ (from trace preservation and positivity) forces every
-    eigenvalue to satisfy $|\mu|=1$. Determinant saturation transfers to the
-    unital Heisenberg dual $T^*(Y)=\sum_iK_i^\dagger YK_i$. The
-    determinant--Hilbert--Schmidt bound and a trace-summing argument then force
-    equality in the Kadison--Schwarz inequality on the standard matrix basis.
-    The resulting Kraus commutation relations make $T^*$ multiplicative on all
-    matrices, hence a $*$-automorphism of $\MN{D}$. By the Skolem--Noether
-    theorem it is inner, and therefore
-    $T(\rho)=U\rho U^\dagger$ for some unitary $U$. Kraus freedom then gives
-    $K_i=c_iU$ with $\sum_i|c_i|^2=1$.
+    The converse is Theorem~\ref{thm:channel_det_unitary_eq_one}. If $|\det T|=1$, the same holds for
+    $T^*(Y)=\sum_iK_i^\dagger YK_i$, and the determinant--Hilbert--Schmidt bound, summed over the matrix
+    units, forces equality in the Kadison--Schwarz inequality. So $T^*$ is multiplicative, hence inner by
+    the Skolem--Noether theorem, and $T(\rho)=U\rho U^\dagger$. By Kraus freedom $K_i=c_iU$ with
+    $\sum_i|c_i|^2=1$.
 \end{proof}
 
 \begin{theorem}[Positive determinant for small Kraus rank]
@@ -2062,39 +1858,20 @@ $H$-selfadjoint when $C^{\mathsf T}H=HC$.
     \cite[Chapter~6, Equation~(6.26)]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:kraus_rect_rank_minimal,
         thm:transfer_matrix_kraus,
         thm:channel_det_transfer_matrix}
-    By minimality of Kraus rank and zero-padding, write
-    $T(X)=AXA^\dagger+BXB^\dagger$, including Kraus ranks zero and one.
-    With the column-stacking convention of
-    Definition~\ref{def:mpu_transfer_matrix},
-    $\widehat T=\overline A\otimes A+\overline B\otimes B$; Wolf has the two
-    Kronecker factors in the other order.
-
-    First suppose $\det A\neq0$ and put $C=A^{-1}B$. Then, as in
-    Equation~(6.26),
+    Write $T(X)=AXA^\dagger+BXB^\dagger$. If $\det A\neq0$ and $C=A^{-1}B$, column stacking
+    (Definition~\ref{def:mpu_transfer_matrix}; Wolf has the other order) gives
     \begin{tnmath}
         \[ \widehat T = \tn{ A \\ \bar A } + \tn{ B \\ \bar B } = \tn{ A \\ \bar A } \Bigl(\; \tn{ - \\ - } + \tn{ C \\ \bar C } \;\Bigr) = (\overline A\otimes A)(\Id+\overline C\otimes C) . \]
     \end{tnmath}
-    The determinant of the first factor is
-    $\overline{(\det A)^d}(\det A)^d\geq0$.
-    For the second factor, take a unitary Schur decomposition
-    $C=URU^\dagger$ with diagonal entries $\lambda_i=R_{ii}$. Unitary
-    similarity reduces its determinant to
+    Its determinant is $|\det A|^{2d}$ times, for the eigenvalues $\lambda_i$ of $C$,
     \begin{align*}
         \prod_{i,j}
         \bigl(1+\overline{\lambda_i}\lambda_j\bigr).
     \end{align*}
-    Each off-diagonal factor is paired with its complex conjugate, while the
-    diagonal factors are $1+|\lambda_i|^2$, so this product is nonnegative.
-
-    For general $A$, set $A_n=A+\frac1{n+1}\Id$. Since $A$ has finitely many
-    eigenvalues, $\det A_n\neq0$ for all sufficiently large $n$. The nonsingular
-    case applies to $(A_n,B)$;
-    since $A_n\to A$ and the determinant of
-    $\overline{A_n}\otimes A_n+\overline B\otimes B$ is continuous, passing
-    to the limit proves the claim.
+    The off-diagonal factors come in conjugate pairs, and the others are $1+|\lambda_i|^2$. In general
+    approximate $A$ by $A+\frac1{n+1}\Id$.
 \end{proof}

@@ -34,16 +34,13 @@ Suppose $x,\rho\in\C^{I\times I}$ are positive semidefinite and commute.
 Let $b>0$ and assume $\rho\le x+b\Id$. Then the matrix
 $T=b\rho(x+b\Id)^{-1}$ satisfies $0\le T\le b\Id$ and $T\le\rho$.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:positive_identity_shift}
-Set $K=x+b\Id$. The matrices $K$ and $K^{-1}$ are positive definite,
-and $\rho$ and $x$ commute with $K^{-1}$. Thus $T\ge0$, and
-\begin{align*}
+\begin{proof}\leanok
+    \uses{thm:positive_identity_shift}
+    With $K=x+b\Id$, products of commuting positive matrices give $T\ge0$ and
+    \begin{align*}
  b\Id-T&=b(K-\rho)K^{-1}\ge0,\\
  \rho-T&=\rho xK^{-1}\ge0.
-\end{align*}
-Each product on the right consists of commuting positive matrices.
+    \end{align*}
 \end{proof}
 
 \begin{theorem}[A uniform small-regulator bound]
@@ -87,22 +84,12 @@ Consequently the regulator $b\rho_j(x_j+b\Id)^{-1}$ satisfies the bounds of
 Theorem~\ref{thm:patch_regulator_order}. This is the descending stationarity
 step in the proof of \cite[Proposition~4.1]{OpenAI2026PolynomialPEPS}.
 \end{theorem}
-\begin{proof}
-\leanok
-Proceed from the largest region inward. When the filters $L_k$ with $k>j$
-already commute with $\rho_k$, conjugating $x_j$ by a unitary keeps it a
-density matrix, and Lemma~\ref{lem:filter_stationarity} applied to the minimum
-shows that $L_j$, and hence $x_j$, commutes with $\rho_j$.
-
-For the order, set $G=\rho_j(x_j+b\Id)^{-1}$, which is positive and commutes
-with $x_j$. For a density matrix $y$ commuting with $x_j$, the segment
-$x_j+s(y-x_j)$ stays feasible for $0\le s\le1$. Its one-sided derivative at
-$s=0$, after the outer filters are removed by the descending trace argument, is
-$-\tfrac{a_j}{2}\operatorname{Re}\Tr(G(y-x_j))$, so minimality gives
-$\operatorname{Re}\Tr(Gy)\le\lambda:=\operatorname{Re}\Tr(Gx_j)$. Testing
-$y$ on rank-one projections of a common eigenbasis of $G$ and $x_j$
-(Lemma~\ref{lem:commuting_hermitian}) gives $G\le\lambda\Id$. Since
-$\lambda=\Tr\rho_j-b\Tr G\le1$, we get $\rho_j\le\lambda(x_j+b\Id)\le x_j+b\Id$.
+\begin{proof}\leanok
+    Go inward from the largest region, so that the outer filters drop out of the first variation in $x_j$.
+    The unitary conjugates of $x_j$ give $x_j\rho_j=\rho_jx_j$ (Lemma~\ref{lem:filter_stationarity}), so
+    $G=\rho_j(x_j+b\Id)^{-1}\ge0$. The density matrices $y$ that commute with $x_j$ give
+    $\Tr(Gy)\le\lambda:=\Tr(Gx_j)$. Hence $G\le\lambda\Id$ (Lemma~\ref{lem:commuting_hermitian}) with
+    $\lambda=\Tr\rho_j-b\Tr G\le1$, and $\rho_j\le\lambda(x_j+b\Id)\le x_j+b\Id$.
 \end{proof}
 
 \begin{theorem}[First-order inequalities for normalized patch outputs]
@@ -126,23 +113,16 @@ Then, for every $j$ and every density matrix $y$ on $X_j$ commuting with $x_j$,
 This is the first-order inequality used in
 \cite[Section~4, first-order patch inequalities]{OpenAI2026PolynomialPEPS}.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{lem:filter_stationarity}
-Write $\Psi=M\Omega$, and let $\sigma_j$ be the reduced matrix of
-$\ketbra{\Psi}{\Psi}$ on $X_j$. The descending stationarity argument gives
-commutation of each outer filter with the corresponding reduced matrix.
-The segment $x_j+t(y-x_j)$ is feasible for $0\le t\le1$.
-Differentiating at $t=0$ and removing the outer filters gives
-\begin{align}
+\begin{proof}\leanok
+    \uses{lem:filter_stationarity}
+    Let $\sigma_j$ be the reduced matrix of $\Psi=M\Omega$. By descending stationarity the outer filters
+    commute with their reduced matrices, and the derivative along $x_j+t(y-x_j)$ at $t=0$ gives
+    \begin{align}
  \operatorname{Re}\tr\bigl(\sigma_j(x_j+b\Id)^{-1}y\bigr)
  &\le \operatorname{Re}\tr\bigl(\sigma_j(x_j+b\Id)^{-1}x_j\bigr).
  \label{eq:patch_unnormalized_variation}
-\end{align}
-Set $c=\lVert\Psi\rVert^{-2}$ when $\Psi\ne0$, and $c=0$ otherwise.
-Then $c\ge0$ and $\rho_j=c\sigma_j$. Multiplying
-(\ref{eq:patch_unnormalized_variation}) by $c$ proves
-(\ref{eq:patch_normalized_variation}), including the case $\Psi=0$.
+    \end{align}
+    Multiply by $c=\lVert\Psi\rVert^{-2}$, or $c=0$ if $\Psi=0$; then $\rho_j=c\sigma_j$.
 \end{proof}
 
 \begin{theorem}[Clipped joint eigenvalues]
@@ -163,19 +143,12 @@ $s_i+b=\max\{p_i/\lambda,b\}$ for every $i\in I$.
 This is the consequence of the first-order inequalities used in
 \cite[Section~4, clipped eigenvalues]{OpenAI2026PolynomialPEPS}.
 \end{theorem}
-\begin{proof}
-\uses{lem:commuting_hermitian,thm:rpow_conj_unitary}
-\leanok
-Simultaneous diagonalization gives $s_i,p_i\ge0$ and
-$\sum_i s_i=\sum_i p_i=1$. Set $g_i=p_i/(s_i+b)$ and
-$\lambda=\sum_i s_i g_i$. Testing (\ref{eq:shifted_density_variation})
-on each rank-one projection in this basis gives $g_i\le\lambda$.
-Since $\sum_i s_i g_i=\sum_i s_i\lambda$, equality holds in each
-inequality $s_i g_i\le s_i\lambda$. Thus $g_i=\lambda$ when $s_i>0$.
-Some $p_i$ is positive, so $\lambda>0$. Also
-$s_i g_i\le(s_i+b)g_i=p_i$, and summation gives $\lambda\le1$.
-If $s_i=0$, then $p_i=g_i b\le\lambda b$; if $s_i>0$, then
-$p_i=\lambda(s_i+b)$. These two cases give the stated maximum.
+\begin{proof}\leanok
+    \uses{lem:commuting_hermitian,thm:rpow_conj_unitary}
+    Diagonalize simultaneously, and set $g_i=p_i/(s_i+b)$ and $\lambda=\sum_i s_i g_i$. Rank-one projections
+    in (\ref{eq:shifted_density_variation}) give $g_i\le\lambda$, with equality when $s_i>0$, as
+    $\sum_i s_i(\lambda-g_i)=0$. Some $p_i$ is positive, so $\lambda>0$, and $s_i g_i\le p_i$ gives
+    $\lambda\le1$. If $s_i=0$, then $p_i=g_i b\le\lambda b$; if $s_i>0$, then $p_i=\lambda(s_i+b)$.
 \end{proof}
 
 \begin{theorem}[Inverse-power filters with clipped eigenvalues]
@@ -204,15 +177,9 @@ $p_i=\lambda(s_i+b)$. These two cases give the stated maximum.
     This gives the logarithmic bound for inverse-power filters in
     \cite[Section~4, clipped eigenvalues]{OpenAI2026PolynomialPEPS}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:rpow_conj_unitary,lem:clipped_filter_cost}
-    Put $g_i=s_i+b=\max\{p_i/\lambda,b\}>0$. Functional calculus in the
-    supplied unitary basis gives $L=U\operatorname{diag}(g_i^{-a/2})U^*$.
-    The two diagonal matrices commute, so their conjugates $L$ and $\rho$
-    commute. Choose $W=U$, $\ell_i=g_i^{-a/2}$ and $q_i=p_i$.
-    Lemma~\ref{lem:clipped_filter_cost} bounds the logarithmic differences
-    of $g_i^{a/2}$ by $(a/2)|\log p_i-\log p_k|$ whenever $p_i,p_k>0$.
-    Since $\log(g_i^{-a/2})=-\log(g_i^{a/2})$, the absolute difference is
-    unchanged.
+    Let $g_i=s_i+b=\max\{p_i/\lambda,b\}>0$. Then $L=U\operatorname{diag}(g_i^{-a/2})U^*$; take $W=U$,
+    $\ell_i=g_i^{-a/2}$ and $q_i=p_i$. By Lemma~\ref{lem:clipped_filter_cost},
+    $|\log g_i^{a/2}-\log g_k^{a/2}|\le\tfrac a2|\log p_i-\log p_k|$ when $p_i,p_k>0$.
 \end{proof}

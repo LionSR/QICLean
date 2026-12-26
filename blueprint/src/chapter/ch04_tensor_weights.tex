@@ -16,16 +16,10 @@
     the proof of Lemma~l:rs of~\cite[lines 539--541]{Arad2016RigorousRG}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Write $w=\sum_jx_j\otimes e_j$ along an orthonormal basis $e_j$ of $F$;
-    then $x_j\in W$ and $\lVert P_{W'\otimes F}w\rVert^2
-    =\sum_j\lVert P_{W'}x_j\rVert^2$. Let $f_k$ be an orthonormal eigenbasis
-    of $G=\sum_j\lvert x_j\rangle\langle x_j\rvert$ on $W$, with eigenvalues
-    $\mu_k\ge0$, and let $B$ be the compression of $P_{W'}$ to $W$, so that
-    $\langle a,Ba\rangle=\lVert P_{W'}a\rVert^2$ for $a\in W$. Computing
-    $\operatorname{tr}(BG)$ from the definition of $G$ and in the basis $f_k$
-    gives $\sum_j\lVert P_{W'}x_j\rVert^2=\operatorname{tr}(BG)
-    =\sum_k\mu_k\lVert P_{W'}f_k\rVert^2$. Taking $W'=W$ gives the sum of
-    the weights.
+\begin{proof}\leanok
+    Write $w=\sum_jx_j\otimes e_j$, $x_j\in W$, in an orthonormal basis of $F$. Let $f_k$ be an orthonormal
+    eigenbasis of $G=\sum_j\lvert x_j\rangle\langle x_j\rvert$ on $W$, $Gf_k=\mu_kf_k$, and $B$ the
+    compression of $P_{W'}$ to $W$. Then $\lVert P_{W'\otimes F}w\rVert^2
+    =\sum_j\lVert P_{W'}x_j\rVert^2=\operatorname{tr}(BG)=\sum_k\mu_k\lVert P_{W'}f_k\rVert^2$; take
+    $W'=W$.
 \end{proof}

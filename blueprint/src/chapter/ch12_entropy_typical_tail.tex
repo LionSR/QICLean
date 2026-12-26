@@ -24,12 +24,11 @@ $\sigma=z^{-1}P_E\rho P_E$ is positive semidefinite with trace one and
 This is a finite-dimensional consequence of the typical-set estimates in
 \cite[Section~8]{OpenAI2026AreaLaw}, conditional on a spectral tail bound.
 \end{theorem}
-\begin{proof}
-\leanok
-The typical mass is at least one minus the tail. Every selected weight lies
-between $e^{-S-w}$ and $e^{-S+w}$ and is positive. Apply the normalized spectral
-restriction estimates. Since $1-\delta\le z\le1$, one has
-$|\log z|\le-\log(1-\delta)$.
+\begin{proof}\leanok
+    \uses{thm:entropy_typical_centered}
+    Here $z\ge1-\delta$ and $e^{-S-w}\le p_i\le e^{-S+w}$ on $E$. Apply
+    Theorems~\ref{thm:entropy_typical_density_spectrum} and~\ref{thm:entropy_typical_centered} with
+    $|\log z|\le-\log(1-\delta)$.
 \end{proof}
 
 \begin{theorem}[Actual typical pure state from a spectral tail]
@@ -48,10 +47,8 @@ $\psi_E=z^{-1/2}(P_E\otimes I_B)\psi$ be the selected vector. Then
  |S(\rho_{\psi_E,A})-S|&\le w-\log(1-\delta).
 \end{align}
 \end{theorem}
-\begin{proof}
-\leanok
-The preceding theorem gives positive selected mass. The selected vector is
-unit, and its first marginal is $z^{-1}P_E\rho_AP_E$. This identifies its
-rank and entropy. The squared distance is at most $2(1-z)\le2\delta$.
+\begin{proof}\leanok
+    The preceding theorem gives $z\ge1-\delta>0$ and treats the first marginal
+    $z^{-1}P_E\rho_AP_E$ of $\psi_E$. The squared distance is at most $2(1-z)\le2\delta$.
 \end{proof}
 

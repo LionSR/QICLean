@@ -69,23 +69,20 @@ $R_j=A((w_{<j})_S)x$. Then
 The sum is over positions, so repeated letters contribute separately.
 \end{theorem}
 \begin{proof}\leanok
-\uses{thm:poisson_partition_letters, def:poisson_word_split}
-Put $H_j=A(w_{\geq j})R_j$. The endpoint identities are
-$H_0=A(w)x$ and $H_m=A(w_S)x$. If $p(i_j)$ holds, then
-$R_{j+1}=E_{i_j}R_j$ and $H_j-H_{j+1}=0$. Otherwise,
-$R_{j+1}=R_j$, and linearity gives
-\begin{align}
+    \uses{thm:poisson_partition_letters, def:poisson_word_split}
+    Put $H_j=A(w_{\geq j})R_j$, so that $H_0=A(w)x$ and $H_m=A(w_S)x$. If $p(i_j)$ holds, then
+    $R_{j+1}=E_{i_j}R_j$ and $H_{j+1}=H_j$. Otherwise $R_{j+1}=R_j$ and
+    \begin{align}
  H_j-H_{j+1}
  &=A(w_{\geq j+1})(E_{i_j}R_j-R_j).
-\end{align}
-Summing these consecutive differences proves the identity. For $m=5$, when $p$ fails exactly for the letters $i_1$
-and $i_3$, it reads
-\begin{tnmath}
+    \end{align}
+    Sum over $j$. For $m=5$, when $p$ fails exactly for $i_1$ and $i_3$, this reads
+    \begin{tnmath}
     \begin{gather*}
     \tn{ E_{i_4} & E_{i_3} & E_{i_2} & E_{i_1} & E_{i_0} & x } - \tn{ E_{i_4} & E_{i_2} & E_{i_0} & x } \\
     {}= \tn{ E_{i_4} & E_{i_3} & E_{i_2} & E_{i_1}-1 & E_{i_0} & x } + \tn{ E_{i_4} & E_{i_3}-1 & E_{i_2} & E_{i_0} & x }\,.
     \end{gather*}
-\end{tnmath}
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Norm bound for omitted letters]

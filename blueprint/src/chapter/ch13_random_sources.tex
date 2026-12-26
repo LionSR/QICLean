@@ -64,11 +64,8 @@ Hilbert--Schmidt square.
 \end{theorem}
 
 \begin{proof}\leanok
-    Conjugation commutes with the finite product, so the integrand is
-    $\prod_s(f_s(\omega_s)\overline{g_s(\omega_s)})$.
-    The finite-product integral formula gives
-    (\ref{eq:random_product_moments}); its integrability statement applies to
-    the same individual factors.
+    The integrand is $\prod_s(f_s(\omega_s)\overline{g_s(\omega_s)})$; apply the finite-product integral
+    formula and its integrability statement.
 \end{proof}
 
 \begin{theorem}[Diagonal moments of tensor coefficients]\label{thm:random_tensor_moments}
@@ -112,13 +109,10 @@ Hilbert--Schmidt square.
 
 \begin{proof}\leanok
     \uses{thm:random_product_moments}
-    Apply (\ref{eq:random_product_moments}) and substitute
-    (\ref{eq:random_slot_moments}). A product of Kronecker deltas is one
-    precisely when both complete multiindices agree, and is zero otherwise.
-    The nonnegative-weight identity
-    $\prod_s\sqrt{p_s(i_s)q_s(l_s)}=\sqrt{p_i\widetilde p_l}$
-    gives (\ref{eq:random_weighted_moments}). Finally, finite distributivity
-    gives $\sum_i\prod_s p_s(i_s)=\prod_s\sum_a p_s(a)=1$.
+    Insert (\ref{eq:random_slot_moments}) into (\ref{eq:random_product_moments}); the product of Kronecker
+    deltas compares the complete multiindices. Moreover
+    $\prod_s\sqrt{p_s(i_s)q_s(l_s)}=\sqrt{p_i\widetilde p_l}$ and
+    $\sum_i\prod_s p_s(i_s)=\prod_s\sum_a p_s(a)=1$.
 \end{proof}
 
 \begin{theorem}[Gaussian coefficients on independent slots]
@@ -164,16 +158,12 @@ Hilbert--Schmidt square.
 
 \begin{proof}\leanok
     \uses{thm:random_product_moments, thm:random_tensor_moments}
-    The centered Gaussian pairing formula gives
+    By the centered Gaussian pairing formula
     $\mathbb E[(g_\alpha\overline{g_\beta}-\delta_{\alpha\beta})
-                \overline{(g_\gamma\overline{g_\delta}-\delta_{\gamma\delta})}]
-        =\delta_{\alpha\gamma}\delta_{\beta\delta}$.
-    Distinct sample coordinates remove the off-diagonal sample terms, so
-    the slot covariance is $k^{-1}$ times its quarter-weight square.
-    Theorem~\ref{thm:random_tensor_moments} gives the full covariance.
-    The Gaussian coefficients belong to $L^2$, which gives the required
-    product integrability. Finite-product factorization gives the zero
-    mean for nonempty $S$, and finite distributivity gives normalization.
+    \overline{(g_\gamma\overline{g_\delta}-\delta_{\gamma\delta})}]
+    =\delta_{\alpha\gamma}\delta_{\beta\delta}$. Distinct samples are uncorrelated, so a slot has covariance
+    $k^{-1}$ times the squared quarter weight. The coefficients are in $L^2$; apply
+    Theorem~\ref{thm:random_tensor_moments}. Means factorize.
 \end{proof}
 
 \subsection{Rectangular trace-norm comparisons}
@@ -195,14 +185,13 @@ Hilbert--Schmidt square.
 \end{theorem}
 
 \begin{proof}\leanok
-    Let $A=VP$ be the polar decomposition, with $P=(A^\dagger A)^{1/2}$ and
-    $V^\dagger V$ the projection onto the range of $P$. Then
-    $\lVert A\rVert_1=\tr P$, and for a contraction $U$
+    Let $A=VP$ be the polar decomposition, with $V^\dagger V$ projecting onto the range of
+    $P=(A^\dagger A)^{1/2}$. As $\lVert A\rVert_1=\tr P$,
     \[
         |\tr(A^\dagger U)|=|\tr(P\,V^\dagger U)|
-        \leq\tr(P)\,\lVert V^\dagger U\rVert\leq\tr P .
+        \leq\tr(P)\,\lVert V^\dagger U\rVert\leq\tr P ,
     \]
-    For $U=V$ one has $A^\dagger V=PV^\dagger V=P$, so equality is attained.
+    with equality for $U=V$, as $A^\dagger V=P$.
 \end{proof}
 
 \begin{theorem}[H\"older bound for the rectangular trace norm]
@@ -246,13 +235,10 @@ Hilbert--Schmidt square.
 \end{theorem}
 
 \begin{proof}\leanok
-    Let $s_0\geq s_1\geq\cdots$ be the singular values of $M$, with right
-    singular vectors $v_j$, and project onto the first $\min(k,n)$ of
-    them, where $n$ is the dimension of the domain. By Parseval's identity,
-    $\lVert M-MP\rVert_2^2=\sum_{j\geq k}s_j^2$. Each term is at most
-    $s_ks_j$, so the tail is at most $s_k\lVert M\rVert_1$. Monotonicity
-    gives $(k+1)s_k\leq s_0+\cdots+s_k\leq\lVert M\rVert_1$, and
-    multiplying the two bounds gives the claim.
+    Let $s_0\geq s_1\geq\cdots$ be the singular values of $M$, and project onto the first $\min(k,n)$ right
+    singular vectors, $n$ the dimension of the domain. Then
+    $\lVert M-MP\rVert_2^2=\sum_{j\geq k}s_j^2\le s_k\lVert M\rVert_1$ by Parseval, and
+    $(k+1)s_k\leq s_0+\cdots+s_k\leq\lVert M\rVert_1$.
 \end{proof}
 
 \begin{theorem}[Two-weight quarter-power comparisons]
@@ -282,16 +268,11 @@ Hilbert--Schmidt square.
 
 \begin{proof}\leanok
     \uses{thm:random_trace_duality}
-    A contraction's squared column sums and squared row sums are at most
-    one. Cauchy--Schwarz with the two probability weights therefore gives
-    $\lVert\tau^{1/4}U\widetilde\tau^{1/4}\rVert_2\leq1$.
-    Pull the half-weights into the trace pairing and apply
-    Hilbert--Schmidt Cauchy--Schwarz against $U$; attained duality gives
-    (\ref{eq:random_quarter_comparison}). For general positive matrices,
-    diagonalize each in its own orthonormal basis and conjugate $O$ by
-    the corresponding unitaries. Hilbert--Schmidt norm and the
-    contraction bound are preserved, reducing
-    (\ref{eq:random_dimension_free}) to the diagonal calculation.
+    A contraction $U$ has squared row and column sums at most one, so
+    $\lVert\tau^{1/4}U\widetilde\tau^{1/4}\rVert_2\leq1$ by Cauchy--Schwarz with the two probability weights.
+    Pull the half-weights into the trace pairing with $U$; use Cauchy--Schwarz and
+    Theorem~\ref{thm:random_trace_duality}. For (\ref{eq:random_dimension_free}) diagonalize $R$ and
+    $\widetilde R$ by unitaries.
 \end{proof}
 
 \begin{theorem}[Exterior contractions and discarded registers]
@@ -316,15 +297,12 @@ Hilbert--Schmidt square.
 
 \begin{proof}\leanok
     \uses{thm:random_trace_duality, thm:root_channel}
-    Pair the reduced matrix with a physical test contraction $M$:
+    For a contraction $M$ on the physical space
     \begin{tnmath}
-        \[ \tr\bigl(M\Tr_{\mathrm{discard}}(KZ\widetilde K^\dagger)\bigr) = \tn[trace=y]{ M & | \\ K & \\ Z & \\ \widetilde K^\dagger & } = \tr\bigl(\widetilde K^\dagger(M\otimes\Id)K\,Z\bigr)\,. \]
+        \[ \tr\bigl(M\Tr_{\mathrm{discard}}(KZ\widetilde K^\dagger)\bigr) = \tn[trace=y]{ M & | \\ K & \\ Z & \\ \widetilde K^\dagger & } = \tr\bigl(\widetilde K^\dagger(M\otimes\Id)K\,Z\bigr)\, \]
     \end{tnmath}
-    The operator norm of $\widetilde K^\dagger(M\otimes\Id)K$ is at most one,
-    since tensoring with the identity preserves that norm bound.
-    Trace-norm duality gives (\ref{eq:random_exterior_contraction}).
-    Taking only the corresponding part of this calculation gives the
-    separate multiplication and partial-trace bounds.
+    and $\lVert\widetilde K^\dagger(M\otimes\Id)K\rVert\le1$. Apply Theorem~\ref{thm:random_trace_duality}. Parts
+    of this give the separate bounds.
 \end{proof}
 
 \begin{lemma}[Trace-norm contraction under completely positive maps]
@@ -342,14 +320,12 @@ Hilbert--Schmidt square.
 \end{lemma}
 
 \begin{proof}\leanok
-    The matrix $B$ with rows indexed by pairs $(b,\omega)$ and entries
-    $B_{(b,\omega),a}=(K_\omega)_{ba}$ satisfies
-    $B^\dagger B=\sum_\omega K_\omega^\dagger K_\omega=1$, so it is a contraction, and
-    with $\omega$ on the closed wire
+    For $B_{(b,\omega),a}=(K_\omega)_{ba}$, $B^\dagger B=\sum_\omega K_\omega^\dagger K_\omega=1$, and with
+    $\omega$ on the closed wire
     \begin{tnmath}
         \[ \sum_\omega K_\omega XK_\omega^\dagger = \tn[trace=y_2]{ B & \\ X : gate, wide=2, up*1, down*1 & \\ B^\dagger & }\,. \]
     \end{tnmath}
-    Theorem~\ref{thm:random_exterior_contraction} applies with $K=\widetilde K=B$.
+    Apply Theorem~\ref{thm:random_exterior_contraction} with $K=\widetilde K=B$.
 \end{proof}
 
 \subsection{Rectangular matrix second moments}
@@ -388,16 +364,9 @@ Hilbert--Schmidt square.
 \end{theorem}
 
 \begin{proof}\leanok
-    Expand $|\sum_j z_j a_j|^2$ into the finite sum
-    $\sum_{i,j}z_i\overline{z_j}a_i\overline{a_j}$.
-    Pair-product integrability permits integration term by term, and the
-    diagonal moment identity removes every term with $i\neq j$.
-    Apply (\ref{eq:random_scalar_moment}) to each matrix entry and sum over
-    rows and columns to obtain (\ref{eq:random_matrix_moment}).
-    On a probability space, the nonnegative variance of
-    $f=\lVert\sum_j z_j A_j\rVert_2$ gives
-    $(\mathbb E f)^2\leq\mathbb E(f^2)$, which implies
-    (\ref{eq:random_mean_norm}).
+    Integrate $|\sum_j z_j a_j|^2=\sum_{i,j}z_i\overline{z_j}a_i\overline{a_j}$ termwise, and sum
+    (\ref{eq:random_scalar_moment}) over the matrix entries. On a probability space use
+    $(\mathbb E f)^2\leq\mathbb E(f^2)$ with $f=\lVert\sum_j z_j A_j\rVert_2$.
 \end{proof}
 
 \subsection{Correction sums and deterministic realizations}
@@ -429,12 +398,8 @@ Hilbert--Schmidt square.
 \end{theorem}
 
 \begin{proof}\leanok
-    Finite distributivity gives
-    $\sum_{U\subseteq T}a^{|U|}=(1+a)^N$; remove the empty subset's contribution
-    one. The square-root identity $k^{-n/2}=(\sqrt{k})^{-n}$ gives the
-    sampling form. The inequality $1+a\leq e^a$ gives the exponential
-    estimate. Finally, $|e^t-1|\leq2|t|$ for $|t|\leq1$, applied to
-    $t=\epsilon/8$, gives the quarter-accuracy estimate.
+    Expand $(1+a)^N=\sum_{U\subseteq T}a^{|U|}$ and remove $U=\varnothing$. Moreover
+    $k^{-n/2}=(\sqrt{k})^{-n}$, $1+a\leq e^a$, and $|e^t-1|\leq2|t|$ for $|t|\leq1$, used at $t=\epsilon/8$.
 \end{proof}
 
 \begin{theorem}[A positive sample count with quarter accuracy]
@@ -468,12 +433,8 @@ Hilbert--Schmidt square.
 
 \begin{proof}\leanok
     \uses{thm:random_binomial_cost}
-    The ceiling inequalities give the three bounds on
-    (\ref{eq:random_sample_count}). If $N=0$, the error is zero.
-    Otherwise, the sample-count hypothesis gives
-    $8NQ/\epsilon\leq\sqrt{k}$, hence $NQ/\sqrt{k}\leq\epsilon/8$.
-    Apply the exponential and quarter-accuracy estimates of
-    Theorem~\ref{thm:random_binomial_cost}.
+    The ceiling gives the bounds on $k$. For $N=0$ the error is zero; otherwise $8NQ/\epsilon\leq\sqrt{k}$, so
+    $NQ/\sqrt{k}\leq\epsilon/8$, and Theorem~\ref{thm:random_binomial_cost} applies.
 \end{proof}
 
 \begin{theorem}[Expected error of correction sums]\label{thm:random_expected_corrections}
@@ -503,10 +464,8 @@ Hilbert--Schmidt square.
 
 \begin{proof}\leanok
     \uses{thm:random_binomial_cost}
-    Apply the triangle inequality pointwise, integrate the finite sum, and
-    substitute the individual integral bounds. Formula
-    (\ref{eq:random_binomial_cost}) evaluates their sum. For a real error,
-    integral monotonicity replaces the triangle inequality.
+    Integrate the triangle inequality, or for a real error the given one, and use
+    (\ref{eq:random_binomial_cost}).
 \end{proof}
 
 \begin{theorem}[A deterministic realization with half accuracy]
@@ -532,11 +491,9 @@ Hilbert--Schmidt square.
 
 \begin{proof}\leanok
     \uses{thm:random_sample_count, thm:random_expected_corrections}
-    There is a point outside the exceptional null set of $V$ at which
-    $e\leq\mathbb E e$. Theorem~\ref{thm:random_sample_count} bounds this
-    expectation by $\epsilon/4\leq\epsilon/2$.
-    For correction sums, Theorem~\ref{thm:random_expected_corrections}
-    supplies the required expectation bound.
+    Outside the exceptional null set some point has $e\leq\mathbb E e\le\epsilon/4$ by
+    Theorem~\ref{thm:random_sample_count}. For correction sums use
+    Theorem~\ref{thm:random_expected_corrections}.
 \end{proof}
 
 \begin{lemma}[Partial trace over the left factor contracts trace norm]
@@ -549,10 +506,8 @@ Hilbert--Schmidt square.
     $\|\operatorname{tr}_{\mathcal A}X\|_1\le\|X\|_1$.
 \end{lemma}
 \begin{proof}\leanok
-    Exchanging the two tensor factors turns the left partial trace into the right one:
+    Exchange the factors by a coordinate permutation, which preserves the trace norm:
     \begin{tnmath}
         \[ \operatorname{tr}_{\mathcal A}X = \tn[trace=y_1]{ X & } = \tn[trace=y_2]{ \times & \\ X & \\ \times & }\,. \]
     \end{tnmath}
-    The exchange conjugates $X$ by a coordinate permutation, which preserves the
-    trace norm.
 \end{proof}

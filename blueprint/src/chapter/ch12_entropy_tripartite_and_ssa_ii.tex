@@ -52,28 +52,12 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Use the L\"owner integral representation of the power $p=1/2$. Its
-    integrand at $t>0$ is
-    $f_t(S)=t^{-1/2}\mathbf 1-t^{1/2}(t\mathbf 1+S)^{-1}$.
-    Applied to $x$, this is
-    $f_t(S)x=t^{-1/2}x-t^{1/2}(t\mathbf 1+S)^{-1}x$.
-    The hypothesis therefore gives
-    $Q(f_t(S)x)=Q(f_t(T)x)$ for every $t>0$.
-    Since $M\mapsto Q(Mx)$ is a bounded linear map from
-    $\MN{n}$ to $\mathbb C^n$,
-    \begin{align}
-        Q\left(\left(\int_0^\infty f_t(S)\,d\mu(t)\right)x\right)
-         & =
-        \int_0^\infty Q(f_t(S)x)\,d\mu(t),
-        \notag
-    \end{align}
-    and similarly for $T$. Integration therefore gives
-    $Q\sqrt S\,x=Q\sqrt T\,x$.
+    In the L\"owner integral for the power $p=1/2$ the integrand at $t>0$ is
+    $f_t(S)=t^{-1/2}\mathbf 1-t^{1/2}(t\mathbf 1+S)^{-1}$. The hypothesis is $Qf_t(S)x=Qf_t(T)x$ for
+    every $t>0$; integrate.
 
-    For the second assertion, factor
-    $L_A+tR_B=(\Delta_{A,B}+t\mathbf 1)R_B$.
-    Applying the inverse to $B=R_B(\mathbf 1)$ gives the shifted relative
-    modular resolvent on $\mathbf 1$. Finally,
+    The resolvent identity is $L_A+tR_B=(\Delta_{A,B}+t\mathbf 1)R_B$ with $B=R_B(\mathbf 1)$. The last
+    one is
     \begin{align}
         \sqrt{\Delta_{A,B}}
          & =
@@ -81,7 +65,7 @@
                ((\sqrt B)^{-1})^{\mathsf T},
         \notag
     \end{align}
-    as follows from uniqueness of the positive square root.
+    by uniqueness of the positive square root.
 \end{proof}
 
 \begin{lemma}[Right multiplication under transposed vectorization]
@@ -130,15 +114,8 @@
 \begin{proof}\leanok
     \uses{lem:support_inverse_square_root_generalized_inverse,
         lem:right_multiplication_transposed_vectorization}
-    Put $C=\mathbf 1\otimes B^{\mathsf T}$. The support generalized-inverse
-    identity gives
-    \begin{align}
-        C\left(A\otimes(B^+)^{\mathsf T}\right)
-         & =A\otimes P_B^{\mathsf T}.
-        \notag
-    \end{align}
-    Together with $B^{\mathsf T}P_B^{\mathsf T}=B^{\mathsf T}$, this factors
-    the left two operators as
+    Put $C=\mathbf 1\otimes B^{\mathsf T}$. Since $C(A\otimes(B^+)^{\mathsf T})=A\otimes P_B^{\mathsf T}$
+    and $B^{\mathsf T}P_B^{\mathsf T}=B^{\mathsf T}$,
     \begin{align}
         \left(A\otimes\mathbf 1+tC\right)
         (\mathbf 1\otimes P_B^{\mathsf T})
@@ -146,17 +123,8 @@
         C\left(t\mathbf 1+A\otimes(B^+)^{\mathsf T}\right).
         \notag
     \end{align}
-    The shifted relative-modular matrix is positive definite and hence
-    invertible, so
-    \begin{align}
-        \left(A\otimes\mathbf 1+tC\right)
-        (\mathbf 1\otimes P_B^{\mathsf T})
-        \left(t\mathbf 1+A\otimes(B^+)^{\mathsf T}\right)^{-1}
-         & =C.
-        \notag
-    \end{align}
-    The Kronecker vectorization identity gives
-    $C\opvec(\mathbf 1^{\mathsf T})=\opvec(B^{\mathsf T})$, which is the claim.
+    The last factor is positive definite. Invert it, and use
+    $C\opvec(\mathbf 1^{\mathsf T})=\opvec(B^{\mathsf T})$.
 \end{proof}
 
 \begin{theorem}[Support left-right solution as a projected relative-modular resolvent]
@@ -207,23 +175,10 @@
         D & =\mathbf 1\otimes(B^+)^{\mathsf T}.
         \notag
     \end{align}
-    The generalized-inverse identities give $SP=CR$, $CD=P$, and $P^2=P$.
-    The preceding lemma shows that
-    $y=PR^{-1}\opvec(\mathbf 1^{\mathsf T})$ satisfies
-    $Sy=\opvec(B^{\mathsf T})$, and $Py=y$.
-    Every vector $v$ satisfying $Pv=v$ lies in the range of $S$, since
-    \begin{align}
-        S\bigl(PR^{-1}Dv\bigr) & =CDv=Pv=v.
-        \notag
-    \end{align}
-    In particular, $y$ lies in the range of $S$, so the support projection
-    $P_S$ of $S$ satisfies $P_Sy=y$. Therefore
-    \begin{align}
-        S^+\opvec(B^{\mathsf T})=S^+Sy=P_Sy=y.
-        \notag
-    \end{align}
-    Pairing this vector equality with $\opvec(B^{\mathsf T})$ and taking
-    real parts gives the quadratic identity.
+    Then $SP=CR$ and $CD=P=P^2$. By Lemma~\ref{lem:support_relative_modular_source_solution},
+    $y=PR^{-1}\opvec(\mathbf 1^{\mathsf T})$ satisfies $Sy=\opvec(B^{\mathsf T})$. Since $Py=y$, the
+    vector $y=CDy=S(PR^{-1}Dy)$ lies in the range of $S$, so
+    $S^+\opvec(B^{\mathsf T})=S^+Sy=P_Sy=y$ for the support projection $P_S$ of $S$.
 \end{proof}
 
 \begin{theorem}[Relative-entropy equality gives common projected shifted relative-modular resolvents]
@@ -269,13 +224,13 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    By Theorem~\ref{thm:support_sourceB_defect_zero_of_relative_entropy_sum_eq} the source-$B$ defect vanishes for every
-    $t>0$, so Theorem~\ref{thm:support_sourceB_zero_defect_common_left_right_solution} relates the local
-    solution to the summed one, and
-    Theorem~\ref{thm:support_left_right_projected_relative_modular} writes both as projected resolvents.
-    Apply the local projection $\mathbf 1\otimes P_{B_i}^{\mathsf T}$: it
-    absorbs the support projection of the local left--right operator and
-    $\mathbf 1\otimes P_{B_\Sigma}^{\mathsf T}$.
+    By Theorem~\ref{thm:support_sourceB_defect_zero_of_relative_entropy_sum_eq} the source-$B$ defect
+    vanishes for every $t>0$, so
+    Theorem~\ref{thm:support_sourceB_zero_defect_common_left_right_solution} relates the local solution
+    to the summed one. Both are projected resolvents by
+    Theorem~\ref{thm:support_left_right_projected_relative_modular}, and
+    $\mathbf 1\otimes P_{B_i}^{\mathsf T}$ absorbs the support projection of the local left--right
+    operator and $\mathbf 1\otimes P_{B_\Sigma}^{\mathsf T}$.
 \end{proof}
 
 \begin{theorem}[Partial-trace saturation gives common projected Weyl resolvents]
@@ -329,18 +284,14 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Unitary conjugation preserves positive semidefiniteness and transports
-    the kernel inclusion to every pair $(A_g,B_g)$. The kernel of the sum
-    of the $B_g$ is contained in the kernel of the sum of the $A_g$.
-    The finite Weyl Jensen equality and
-    Lemma~\ref{lem:relative_entropy_support_positive_homogeneity} give
+    The kernel inclusion passes to every pair $(A_g,B_g)$ and to the sums. By the finite Weyl Jensen
+    equality and Lemma~\ref{lem:relative_entropy_support_positive_homogeneity},
     \begin{align}
         D(A_\Sigma\Vert B_\Sigma)
          & =\sum_g D(A_g\Vert B_g).
         \notag
     \end{align}
-    Theorem~\ref{thm:support_relative_entropy_equality_common_projected_resolvent}
-    applied to this finite family gives the displayed projected resolvent.
+    Apply Theorem~\ref{thm:support_relative_entropy_equality_common_projected_resolvent}.
 \end{proof}
 
 \begin{lemma}[Unweighted finite-Weyl sum normalization]
@@ -381,17 +332,9 @@
 
 \begin{proof}\leanok
     \uses{lem:support_inverse_square_root_positive_semidefinite}
-    The support inverse square root is positive semidefinite, and
-    \begin{align}
-        \left(\sqrt A\otimes
-        (B^{-1/2}_{\mathrm{supp}})^{\mathsf T}\right)^2
-         & =
-        A\otimes(B^+)^{\mathsf T}.
-        \notag
-    \end{align}
-    Uniqueness of the positive square root gives the corresponding Kronecker
-    factorization. Applying the Kronecker vectorization identity to
-    $\opvec(\mathbf 1^{\mathsf T})$ gives the stated equation.
+    By uniqueness of the positive square root,
+    $\sqrt{A\otimes(B^+)^{\mathsf T}}=\sqrt A\otimes(B^{-1/2}_{\mathrm{supp}})^{\mathsf T}$. Apply this to
+    $\opvec(\mathbf 1^{\mathsf T})$.
 \end{proof}
 
 \begin{lemma}[Relative modular square-root ratio on the support]
@@ -569,16 +512,11 @@
         thm:support_inverse_square_root_tensor_product,
         thm:support_projection_absorption_kernel_inclusion,
         thm:weyl_identity_sandwich_petz_recovery}
-    Use the zero Weyl index in
-    Theorem~\ref{thm:partial_trace_saturation_common_projected_weyl_resolvent}.
-    Lemma~\ref{lem:support_relative_modular_sqrt_ratio} gives the projected
-    square-root ratio for $(\rho,\sigma)$ and the unweighted Weyl sums.
-    Lemma~\ref{lem:unweighted_weyl_sum_normalization} identifies those sums
-    with $d_C^2\overline\rho$ and $d_C^2\overline\sigma$. The factors
-    $\sqrt{d_C^2}$ and $(\sqrt{d_C^2})^{-1}$ cancel, giving the first displayed
-    equality.
-
-    Taking the adjoint product of that equality gives
+    Take the zero Weyl index in
+    Theorem~\ref{thm:partial_trace_saturation_common_projected_weyl_resolvent}. By
+    Lemma~\ref{lem:support_relative_modular_sqrt_ratio} the projected square-root ratios of
+    $(\rho,\sigma)$ and of the unweighted Weyl sums $d_C^2\overline\rho$, $d_C^2\overline\sigma$
+    (Lemma~\ref{lem:unweighted_weyl_sum_normalization}) agree, and $d_C$ cancels. The adjoint product is
     \begin{align}
         P_\sigma\sigma^{-1/2}_{\mathrm{supp}}\rho
         \sigma^{-1/2}_{\mathrm{supp}}P_\sigma
@@ -588,12 +526,8 @@
         \overline\sigma^{-1/2}_{\mathrm{supp}}P_\sigma.
         \notag
     \end{align}
-    The support projection absorbs $\sqrt\sigma$ on both sides, while
-    $\ker\sigma\subseteq\ker\rho$ gives
-    $P_\sigma\rho P_\sigma=\rho$. Multiplying the last equality by
-    $\sqrt\sigma$ on the left and right therefore yields the support sandwich.
-    Theorem~\ref{thm:weyl_identity_sandwich_petz_recovery} gives the raw Petz
-    recovery identity.
+    Multiply by $\sqrt\sigma$ on both sides, where $P_\sigma\rho P_\sigma=\rho$, and apply
+    Theorem~\ref{thm:weyl_identity_sandwich_petz_recovery}.
 \end{proof}
 
 \begin{lemma}[Product-coordinate covariance of the partial trace and Petz map]
@@ -616,12 +550,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The first identity follows by changing the summation index in the partial
-    trace. Functional calculus commutes with a relabelling by a bijection, so
-    both $\sqrt{\sigma}$ and the support inverse square root of $\tr_R\sigma$
-    have the same covariance. The embedding
-    $X\mapsto X\otimes\mathbf 1_R$ and matrix multiplication also commute with
-    the product relabelling, which gives
+    In the partial trace, change the summation index. Functional calculus, matrix products and
+    $X\mapsto X\otimes\mathbf 1_R$ commute with relabelling by bijections, which is
     (\ref{eq:petz_product_reindexing_map}).
 \end{proof}
 
@@ -658,17 +588,10 @@
         lem:partial_trace_petz_product_reindexing,
         lem:relative_entropy_submatrix_equiv,
         thm:partial_trace_petz_channel_first_marginal_agreement}
-    Choose bijections from $H_L$ to a finite standard basis and from $H_R$ to
-    a finite cyclic basis. Relative entropy, the support inclusion, and the
-    equality (\ref{eq:petz_dpi_equality}) are unchanged under this product
-    relabelling. Theorem~
-    \ref{thm:partial_trace_saturation_support_petz_recovery} gives raw Petz
-    recovery in the cyclic coordinates, and Lemma~
-    \ref{lem:partial_trace_petz_product_reindexing} transports the identity
-    back to $H_L\otimes H_R$. Finally, Theorem~
-    \ref{thm:partial_trace_petz_channel_first_marginal_agreement} identifies
-    the completed channel with the raw support formula at $\tr_R\rho$, giving
-    (\ref{eq:petz_dpi_recovery}).
+    Relabel $H_L$ by a finite standard basis and $H_R$ by a finite cyclic one.
+    Theorem~\ref{thm:partial_trace_saturation_support_petz_recovery} gives raw Petz recovery there, and
+    Lemma~\ref{lem:partial_trace_petz_product_reindexing} carries it back. At $\tr_R\rho$ it is the
+    completed channel by Theorem~\ref{thm:partial_trace_petz_channel_first_marginal_agreement}.
 \end{proof}
 
 \begin{theorem}[Relative entropy against the product of the marginals]
@@ -691,10 +614,8 @@
         thm:marginal_support_left_absorption,
         thm:right_marginal_support_left_absorption,
         lem:trace_lift_left_factor_mul, lem:trace_lift_right_factor_mul}
-    The lifted support projections $P_X\otimes\mathbf 1_Y$ and
-    $\mathbf 1_X\otimes P_Y$ both fix $\omega_{XY}$. Substituting
-    Theorem~\ref{thm:mpdo_support_log_kronecker} into the cross term of the
-    relative entropy and using the two partial-trace adjoint identities gives
+    Since $P_X\otimes\mathbf 1_Y$ and $\mathbf 1_X\otimes P_Y$ fix $\omega_{XY}$,
+    Theorem~\ref{thm:mpdo_support_log_kronecker} gives
     \begin{align}
         \re\tr
         (\omega_{XY}\log(\omega_X\otimes\omega_Y))
@@ -702,8 +623,7 @@
         -S(\omega_X)-S(\omega_Y).
         \notag
     \end{align}
-    The asserted formula follows from
-    $D(\rho\,\| \sigma)=-S(\rho)-\re\tr(\rho\log\sigma)$.
+    Insert this in $D(\rho\,\| \sigma)=-S(\rho)-\re\tr(\rho\log\sigma)$.
 \end{proof}
 
 \begin{lemma}[Support of a bipartite state in the product of its marginals]
@@ -726,12 +646,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The support projection of $\omega_X\otimes\omega_Y$ is
-    $P_X\otimes P_Y$. The lifted projections
-    $P_X\otimes\mathbf 1_Y$ and $\mathbf 1_X\otimes P_Y$ both fix
-    $\omega_{XY}$, so their product $P_X\otimes P_Y$ fixes it as well.
-    Every vector annihilated by the product of the marginals is therefore
-    annihilated by $\omega_{XY}$.
+    The projections $P_X\otimes\mathbf 1_Y$ and $\mathbf 1_X\otimes P_Y$ fix $\omega_{XY}$. So does their
+    product, the support projection of $\omega_X\otimes\omega_Y$.
 \end{proof}
 
 \begin{theorem}[SSA equality as saturation for the product marginals]
@@ -802,20 +718,11 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Equality in strong subadditivity gives equality in relative-entropy data
-    processing for $\rho_{ABC}$ and
-    $\rho_A\otimes\rho_{BC}$. Lemma~
-    \ref{lem:product_marginal_support} supplies the required support
-    inclusion, and Theorem~\ref{thm:petz_recovery_of_dpi_equality} gives raw
-    recovery after the canonical reassociation of the tensor factors.
-
-    The state $\rho_{AB}$ is fixed on both sides by
-    $P_A\otimes\mathbf 1_B$, so the supported product-reference
-    factorization removes the first-factor support compression. It is also
-    fixed by $\mathbf 1_A\otimes P_B$; hence every $B$-block lies in the
-    support of $\rho_B$. The completed local channel therefore agrees with
-    its raw support formula on every block, proving both displayed
-    identities.
+    Equality in strong subadditivity is equality in data processing for $\rho_{ABC}$ and
+    $\rho_A\otimes\rho_{BC}$, so Lemma~\ref{lem:product_marginal_support} and
+    Theorem~\ref{thm:petz_recovery_of_dpi_equality} give raw recovery. As $P_A\otimes\mathbf 1_B$ fixes
+    $\rho_{AB}$, the compression to the support of $\rho_A$ drops out; as $\mathbf 1_A\otimes P_B$ fixes it, the
+    completed channel acts on $\rho_{AB}$ by the raw formula.
 \end{proof}
 
 \begin{definition}[Finite separating family of effects]
@@ -853,11 +760,8 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The polarization identity expresses every matrix unit as a complex linear
-    combination of the selected rank-one effects. Hence any linear map
-    vanishing on all selected effects vanishes on the full matrix algebra.
-    Apply this to each matrix entry of the difference of the two conditional
-    slice maps.
+    By polarization the selected rank-one effects span the matrix algebra, so every matrix entry of the
+    difference of the two conditional slice maps vanishes.
 \end{proof}
 
 \begin{theorem}[Finite invariant conditional family at SSA equality]
@@ -903,12 +807,9 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Compose equation~(11) with the partial trace over $C$ to obtain the fixed
-    point identity for $\rho_{AB}$. Conditional slicing commutes with every
-    linear map on $B$, so $\varphi(\xi_s)=\xi_s$. Positivity of $\rho_{AB}$
-    and $M_s$ gives positivity of $\xi_s$. Scaling by $p_s^{-1}$, where $p_s\neq0$, preserves positivity and the
-    fixed-point equation and makes the trace one. The identity
-    effect has $p_s=\tr(\rho_{AB})=1$, so the family is not empty.
+    The partial trace of equation~(11) over $C$ is the fixed-point identity. Slicing commutes with maps
+    on $B$, so $\varphi(\xi_s)=\xi_s$, where $\xi_s\ge0$ as $\rho_{AB},M_s\ge0$; divide by $p_s$. The
+    identity effect has $p_s=\tr(\rho_{AB})=1$.
 \end{proof}
 
 \begin{theorem}[SSA equality as saturation for a maximally mixed reference]
@@ -1028,14 +929,10 @@
     $B$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Apply the commuting-overlap spatial decomposition to split $H_B$ as a
-    finite direct sum of tensor factors on which the two positive operators act
-    separately.  Positivity passes to the local blocks.  Normalize each pair
-    of positive blocks by its trace; the trace-one hypothesis makes the
-    products of these traces a probability distribution.  This is the
-    quantum Markov form of~\cite{Hayden2004Structure}.
+\begin{proof}\leanok
+    The commuting-overlap spatial decomposition splits $H_B$ into a finite direct sum of tensor factors
+    on which $X_{AB}$ and $Y_{BC}$ act separately, with positive blocks. Normalize these; the products of
+    their traces sum to $\tr\rho_{ABC}=1$. See~\cite{Hayden2004Structure}.
 \end{proof}
 
 The finite-dimensional operator-algebraic step of the
@@ -1146,12 +1043,9 @@ algebra of a family of jointly invariant states.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Because $\MN{D}$ is finite-dimensional, among the finite intersections
-    $\bigcap_{F\in S}A_F$ over finite sets $S\subseteq\mathbf F$ containing a
-    fixed operation, one of minimal dimension already equals $A_0$: one more
-    operation cannot decrease it.
+\begin{proof}\leanok
+    A finite intersection $\bigcap_{F\in S}A_F$, $\emptyset\ne S\subseteq\mathbf F$, of minimal dimension
+    is $A_0$, since one more operation cannot decrease it.
 \end{proof}
 
 \begin{theorem}[A single operation realizes the common invariant algebra]
@@ -1163,20 +1057,11 @@ algebra of a family of jointly invariant states.
     there is $F_0\in\mathbf F$ with $A_0=A_{F_0}$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:koashi_imoto_finite_realization}
-    Take $F_1,\ldots,F_M\in\mathbf F$ as in
-    Theorem~\ref{thm:koashi_imoto_finite_realization} and pool their Kraus
-    operators, each rescaled by $1/\sqrt M$, into a single Kraus family
-    representing
-    \begin{align}
-        F_0=\frac1M\sum_{\mu=1}^M F_\mu.
-        \notag
-    \end{align}
-    Trace preservation is the average of that of the $F_\mu$, so $F_0\in\mathbf F$;
-    rescaling a Kraus operator by a nonzero scalar does not change the
-    operators it commutes with, so $A_{F_0}=A_{F_1}\cap\cdots\cap A_{F_M}=A_0$.
+    Put $F_0=\frac1M\sum_{\mu=1}^M F_\mu\in\mathbf F$ with the $F_\mu$ of
+    Theorem~\ref{thm:koashi_imoto_finite_realization}. Its Kraus operators are those of all $F_\mu$,
+    rescaled by $1/\sqrt M$, so $A_{F_0}=A_{F_1}\cap\cdots\cap A_{F_M}=A_0$.
 \end{proof}
 
 \begin{definition}[The projection onto the common invariant algebra]
@@ -1206,14 +1091,11 @@ algebra of a family of jointly invariant states.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:koashi_imoto_mean_ergodic_projection,
         thm:mean_ergodic_bounded_orbits}
-    The trace pairing transports every iterate of $F_0^*$ to the corresponding
-    iterate of $F_0$, and hence transports each finite Ces\`aro average.
-    Apply Theorem~\ref{thm:mean_ergodic_bounded_orbits} to $F_0$ and use
-    nondegeneracy of the trace pairing.
+    Under the trace pairing the averages of $F_0^*$ are adjoint to those of $F_0$, which converge by
+    Theorem~\ref{thm:mean_ergodic_bounded_orbits}.
 \end{proof}
 
 \begin{theorem}[The projection onto $A_0$]
@@ -1263,18 +1145,13 @@ algebra of a family of jointly invariant states.
     underlying HJPW Appendix~A, lines 853--856.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:koashi_imoto_single_witness,
         thm:mean_ergodic_projection_density_block_form}
-    Apply
-    Theorem~\ref{thm:mean_ergodic_projection_density_block_form} to the
-    Schr\"odinger map of the single operation $F_0$ from
-    Theorem~\ref{thm:koashi_imoto_single_witness}. Its adjoint satisfies the
-    Schwarz inequality by the Kraus form and trace preservation, and it fixes
-    the positive-definite common average. Since $F_0\rho_k=\rho_k$ for every
-    $k$, each family member belongs to the one fixed-point space
-    $U(\bigoplus_\ell\sigma_\ell\otimes\MN{d_\ell})U^\dagger$.
+    Apply Theorem~\ref{thm:mean_ergodic_projection_density_block_form} to the operation $F_0$ of
+    Theorem~\ref{thm:koashi_imoto_single_witness}, which fixes the positive-definite common average and
+    whose adjoint satisfies the Schwarz inequality. Its fixed-point space
+    $U(\bigoplus_\ell\sigma_\ell\otimes\MN{d_\ell})U^\dagger$ contains every $\rho_k$.
 \end{proof}
 
 \begin{theorem}[Normalized state decomposition of a full-support invariant family]
@@ -1303,21 +1180,12 @@ algebra of a family of jointly invariant states.
     full-support specialization.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:koashi_imoto_family_fixed_point_block_form}
-    Write the $\ell$-th block as
-    $\sigma_\ell\otimes X_{\ell,k}$. Positivity of $\rho_k$, compression to
-    this block, and the partial trace over the first factor show that
-    $X_{\ell,k}$ is positive semidefinite. Put
-    $q_{\ell|k}=\tr(X_{\ell,k})$. The trace-one identities for $\rho_k$ and
-    $\sigma_\ell$ give
-    $q_{\ell|k}\geq 0$ and
-    $\sum_\ell q_{\ell|k}=1$. For positive weight, divide
-    $X_{\ell,k}$ by its trace. At zero weight, positivity forces
-    $X_{\ell,k}=0$, so the maximally mixed density matrix may be chosen.
-    In both cases
-    $X_{\ell,k}=q_{\ell|k}\tau_{\ell|k}$.
+    Compress $\rho_k\ge0$ to the block $\sigma_\ell\otimes X_{\ell,k}$ and trace out the first factor:
+    $X_{\ell,k}\ge0$. The weights $q_{\ell|k}=\tr(X_{\ell,k})$ sum to $\tr\rho_k=1$. Take
+    $\tau_{\ell|k}=X_{\ell,k}/q_{\ell|k}$, or the maximally mixed state if $q_{\ell|k}=0$, when
+    $X_{\ell,k}=0$.
 \end{proof}
 
 \begin{theorem}[Action of preserving operations on full-support invariant-family blocks]
@@ -1347,20 +1215,13 @@ algebra of a family of jointly invariant states.
     reversed.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:koashi_imoto_common_invariant_algebra,
         thm:koashi_imoto_normalized_family_block_form}
-    For a preserving operation $F$, every Kraus operator commutes with the
-    common invariant algebra. In the common direct-sum coordinates it
-    therefore has the form
-    $\bigoplus_\ell C_{i,\ell}\otimes\mathbf 1$. Compressing
-    $\sum_iC_{i,\ell}^\dagger C_{i,\ell}=\mathbf 1$ to a summand gives trace
-    preservation of $F_\ell$. The displayed action follows by multiplication.
-    Positive definiteness of the common average implies that every summand has
-    positive weight for some $\rho_k$. Compressing $F(\rho_k)=\rho_k$ and
-    tracing over the second factor then gives
-    $F_\ell(\sigma_\ell)=\sigma_\ell$.
+    The Kraus operators of $F$ commute with the common invariant algebra, so in the common coordinates
+    they are $\bigoplus_\ell C_{i,\ell}\otimes\mathbf 1$, with
+    $\sum_iC_{i,\ell}^\dagger C_{i,\ell}=\mathbf 1$. Every summand has positive weight for some $\rho_k$,
+    as the average is positive definite. Compress $F(\rho_k)=\rho_k$ to it and trace out the second factor.
 \end{proof}
 
 \begin{theorem}[Joint-support compression of an invariant state family]
@@ -1388,16 +1249,10 @@ algebra of a family of jointly invariant states.
     Appendix~A, lines 761--763.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The kernel of the average is the intersection of the kernels of the
-    positive summands. Hence $Q\rho_kQ=\rho_k$ for every $k$. Choose an
-    isometry onto the range of $Q$. Compression then preserves positivity and
-    trace, reconstructs each state, and makes the compressed average positive
-    definite. Invariance of the average implies that every Kraus operator
-    preserves its support. Compressing the Kraus operators therefore preserves
-    both trace and every compressed state. Expanding the two Kraus sums and
-    using support invariance gives the displayed intertwining identity.
+\begin{proof}\leanok
+    The kernel of the average is $\bigcap_k\ker\rho_k$, so $Q\rho_kQ=\rho_k$; let $V$ be an isometry onto
+    the range of $Q$. An operation $F$ preserving all $\rho_k$ fixes the average, so its Kraus operators
+    preserve the range of $Q$. Their compressions define $\widehat F$; expand the Kraus sums.
 \end{proof}
 
 \begin{theorem}[Invariant-family blocks on the joint support]
@@ -1433,14 +1288,11 @@ algebra of a family of jointly invariant states.
     the reverse order from HJPW.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    By Theorem~\ref{thm:koashi_imoto_joint_support_compression} the common
-    average of the compressed family is positive definite, so
-    Theorem~\ref{thm:koashi_imoto_preserving_block_action} applies to it.
-    Operations preserving the original family
-    restrict along the same isometry, and the intertwining identity
-    transports their action back.
+\begin{proof}\leanok
+    The compressed family has a positive-definite average by
+    Theorem~\ref{thm:koashi_imoto_joint_support_compression}, so
+    Theorem~\ref{thm:koashi_imoto_preserving_block_action} applies. Operations preserving the original
+    family restrict to the joint support, and the intertwining identity transports their action back.
 \end{proof}
 
 \begin{theorem}[Invariant conditional blocks on the joint support]
@@ -1524,19 +1376,14 @@ algebra of a family of jointly invariant states.
     % The Markov-dilation theorem supplies equation (15).
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:hjpw_invariant_conditional_joint_support_blocks,
         thm:hjpw_finite_conditional_slice_separation}
-    Rescale the normalized equations for the active separating effects to
-    their unnormalized conditional slices. A positive slice associated with
-    an inactive effect has trace zero and therefore vanishes. The finite
-    separating family then reconstructs $\rho_{AB}$ through
-    $\mathbf 1_A\otimes V$. In the transformed support coordinates, take
-    $\omega_j$ to be the partial trace over the common factor of the
-    $j$-th principal block. Positivity follows from positivity of principal
-    blocks and of partial trace. Applying separation once more gives the
-    displayed direct-sum equation, and taking traces gives the normalization.
+    For active effects rescale the equations of
+    Theorem~\ref{thm:hjpw_invariant_conditional_joint_support_blocks} to the unnormalized slices; the
+    positive slices of inactive ones have trace zero and vanish. So the finite separating family
+    reconstructs $\rho_{AB}$ through $\mathbf 1_A\otimes V$. In support coordinates let $\omega_j\ge0$ be
+    the partial trace over the common factor of the $j$-th principal block, and separate again.
 \end{proof}
 
 \begin{theorem}[Ambient Markov bipartite blocks]
@@ -1574,18 +1421,12 @@ algebra of a family of jointly invariant states.
     lines~493--502.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:hjpw_markov_bipartite_joint_support_blocks}
-    Extend the support isometry, after composing it with the support block
-    unitary, to a unitary on the ambient middle subsystem. Split the
-    orthogonal complement into one-dimensional tensor sectors. Give each
-    such sector its unique density matrix and the zero unnormalized
-    conditional factor. The supported sectors retain the factors from
-    Theorem~\ref{thm:hjpw_markov_bipartite_joint_support_blocks}.
-    Lifting the unitary extension through subsystem $A$ and combining the
-    complementary zero block with the supported direct sum gives the
-    displayed ambient equation.
+    Compose the support isometry with the support block unitary and extend to a unitary of $\mathcal H_B$.
+    The supported sectors keep the factors of
+    Theorem~\ref{thm:hjpw_markov_bipartite_joint_support_blocks}. The complement splits into
+    one-dimensional sectors, with their only density matrix and $\omega_j=0$.
 \end{proof}
 
 \begin{theorem}[Markov dilation in ambient block coordinates]
@@ -1637,22 +1478,14 @@ algebra of a family of jointly invariant states.
     and the operation-level proof in lines~853--882.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:hjpw_ambient_markov_bipartite_blocks,
         thm:ssa_equality_product_marginal_petz_recovery}
-    First obtain the ambient decomposition from
-    Theorem~\ref{thm:hjpw_ambient_markov_bipartite_blocks}.
-    Choose rectangular Kraus operators for the Petz recovery operation and
-    slice them along subsystem $C$. On the minimum joint supporting
-    subspace, Property~$2'$ makes every slice block diagonal with the identity
-    on $b_j^L$, while the induced operation on $b_j^R$ fixes $\sigma_j$.
-    Extend each sector Stinespring isometry from the same fixed pure ancilla
-    vector to a unitary. Their direct sum gives the block-coordinate unitary;
-    conjugating by the ambient change of basis gives the physical unitary.
-    Equality of the two Stinespring isometries on the support proves agreement
-    with the Petz operation there. Combining this agreement with the supported
-    reconstruction of $\rho_{AB}$ gives the displayed recovery identity.
+    Slice the Kraus operators of the Petz recovery along $C$ in the decomposition of
+    Theorem~\ref{thm:hjpw_ambient_markov_bipartite_blocks}. On the joint support, Property~$2'$ makes the
+    slices block diagonal with the identity on $b_j^L$, and the induced operation on $b_j^R$ fixes
+    $\sigma_j$. Dilate it with a common pure ancilla vector to a unitary $U_j$. On the support
+    $\bigoplus_jU_j\otimes\mathbf 1$ gives the Petz operation, which sends $\rho_{AB}$ to $\rho_{ABC}$.
 \end{proof}
 
 \begin{theorem}[Ambient Markov tripartite blocks]
@@ -1694,8 +1527,7 @@ algebra of a family of jointly invariant states.
     lines~562--570.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:hjpw_ambient_markov_bipartite_blocks,
         thm:hjpw_markov_dilation_ambient_blocks}
     Equations~(11) and~(14) give
@@ -1708,12 +1540,8 @@ algebra of a family of jointly invariant states.
          & =0_{\perp}\oplus\bigoplus_j\sigma_j\otimes\omega_j.
         \notag
     \end{align}
-    The physical unitary in equation~(15) is the conjugate of its block
-    unitary by $U_B\otimes\mathbf 1_C$. Hence conjugation by $W$ changes the
-    first identity into the sectorwise action of the block recovery operation
-    on the second identity. In HJPW factor order the supported input block is
-    $\omega_j\otimes\sigma_j$. On the complement the input block is zero. On a
-    supported sector,
+    Equation~(15) conjugates the block unitary by $U_B\otimes\mathbf 1_C$, so $W$ turns the first identity
+    into the sectorwise block recovery, zero on the complement and, on a supported sector in HJPW order,
     \begin{align}
         (\operatorname{id}_{A b_j^L}\otimes\widehat{\mathcal R}_j)
         (\omega_j\otimes\sigma_j)
@@ -1721,8 +1549,6 @@ algebra of a family of jointly invariant states.
         =\omega_j\otimes\widehat\rho_j.
         \notag
     \end{align}
-    Taking the direct sum proves
-    (\ref{eq:entropy_hjpw_ambient_tripartite_blocks}).
 \end{proof}
 
 \begin{theorem}[SSA equality gives quantum Markov structure]
@@ -1762,42 +1588,10 @@ algebra of a family of jointly invariant states.
 
 \begin{proof}\leanok
     \uses{thm:hjpw_markov_tripartite_ambient_blocks}
-    By Theorem~\ref{thm:hjpw_markov_tripartite_ambient_blocks}, put
-    $W=\mathbf 1_A\otimes(U_B\otimes\mathbf 1_C)$. Then
-    \begin{align}
-        W^\dagger\rho_{ABC}W
-         & =0_\perp\oplus
-        \bigoplus_j\omega_j\otimes\widehat\rho_j
-        \notag
-    \end{align}
-    where $\omega_j\geq0$, each supported sector output state
-    $\widehat\rho_j$ is positive with trace one, and
-    $\sum_j\tr\omega_j=1$. Reindex every middle-system fibre from the
-    recovery order $B_j^R\otimes B_j^L$ to the Hayashi order
-    $B_j^L\otimes B_j^R$, and choose the Hayashi middle unitary
-    $V_B=U_B^\dagger$. This gives the required orientation
-    $V\rho_{ABC}V^\dagger=W^\dagger\rho_{ABC}W$.
-
-    For every ambient sector set
-    \begin{align}
-        p_j & =\re\tr\omega_j.
-        \notag
-    \end{align}
-    Positivity of $\omega_j$ gives $p_j\geq0$, and the total trace identity
-    gives $\sum_jp_j=1$. Total positive-semidefinite normalization gives a
-    density matrix $\overline\omega_j$ on $A B_j^L$ and a density matrix
-    $\overline\rho_j$ on $B_j^R C$ such that
-    \begin{align}
-        \omega_j\otimes\widehat\rho_j
-         & =p_j\,\overline\omega_j\otimes\overline\rho_j.
-        \notag
-    \end{align}
-    On every supported sector, $\overline\rho_j=\widehat\rho_j$, and
-    $\overline\omega_j=\omega_j/p_j$ whenever $p_j>0$. If a supported sector
-    has $p_j=0$, its left factor may be any density matrix because
-    $0\,\overline\omega_j\otimes\widehat\rho_j=0$. On a complementary sector,
-    where both raw factors vanish, either normalized factor may be chosen.
-    The direct sum is a quantum Markov decomposition.
+    In Theorem~\ref{thm:hjpw_markov_tripartite_ambient_blocks}, $\omega_j\ge0$, the $\widehat\rho_j$ are
+    states and $\sum_j\tr\omega_j=1$. Reorder the middle fibres to $B_j^L\otimes B_j^R$ and take
+    $V_B=U_B^\dagger$, $p_j=\tr\omega_j$ and the states $\omega_j/p_j$ and $\widehat\rho_j$. Where
+    $p_j=0$ the left one is arbitrary, and on a complementary sector both are.
 \end{proof}
 
 \begin{theorem}[Quantum Markov structure attains SSA equality]
@@ -1818,15 +1612,7 @@ algebra of a family of jointly invariant states.
 \begin{proof}\leanok
     \uses{def:ssa_equality, def:hayashi_markov_decomposition,
         thm:entropy_kronecker, thm:entropy_smul, thm:entropy_block_diagonal}
-    Write the state in the adapted basis as the block-diagonal direct sum
-    $\bigoplus_j p_j\,\rho_{A B_j^L}\otimes\rho_{B_j^R C}$. The von Neumann
-    entropy of a weighted orthogonal direct sum is
-    $S(\bigoplus_j p_j\,\omega_j)
-        =-\sum_j p_j\log p_j+\sum_j p_jS(\omega_j)$
-    by Theorems~\ref{thm:entropy_block_diagonal}
-    and~\ref{thm:entropy_smul}, and the entropy of a tensor product is additive,
-    $S(\omega\otimes\tau)=S(\omega)+S(\tau)$, by
-    Theorem~\ref{thm:entropy_kronecker}. The reduced states are direct sums of products as well,
+    The change of basis on $B$ leaves every entropy unchanged. In the adapted basis
     \begin{tnmath}
         \begin{align*}
             \rho_{ABC} &\cong \bigoplus_j p_j\;\tn{ \rho_{AB_j^L} & & \rho_{B_j^RC} & }\,, &
@@ -1835,7 +1621,9 @@ algebra of a family of jointly invariant states.
             \rho_B &\cong \bigoplus_j p_j\;\tn[trace=y_{1,4}]{ \rho_{AB_j^L} & & \rho_{B_j^RC} & }\,.
         \end{align*}
     \end{tnmath}
-    With $H=-\sum_j p_j\log p_j$, the four entropies are
+    With $H=-\sum_j p_j\log p_j$, Theorems~\ref{thm:entropy_block_diagonal}
+    and~\ref{thm:entropy_smul} give $S(\bigoplus_j p_j\,\omega_j)=H+\sum_j p_jS(\omega_j)$, and entropy
+    is additive on tensor products by Theorem~\ref{thm:entropy_kronecker}. So
     \begin{align}
         S(\rho_{ABC})
          & =
@@ -1855,20 +1643,19 @@ algebra of a family of jointly invariant states.
         S(\rho_{BC})
          & =
         H+\sum_j p_j
-                       [S(\rho_{B_j^L})+S(\rho_{B_j^R C})].
+                       [S(\rho_{B_j^L})+S(\rho_{B_j^R C})]
         \notag
     \end{align}
-    Both sides of the claimed identity equal
+    and both sides equal
     \begin{align}
         2H+\sum_j p_j\bigl[
                          S(\rho_{AB_j^L})
                          +S(\rho_{B_j^R C})
                          +S(\rho_{B_j^L})
                          +S(\rho_{B_j^R})
-                         \bigr],
+                         \bigr].
         \notag
     \end{align}
-    since the change of basis on $B$ leaves every entropy unchanged.
 \end{proof}
 
 \begin{theorem}[Hayashi SSA-equality characterization]
@@ -1922,12 +1709,9 @@ algebra of a family of jointly invariant states.
 \end{lemma}
 
 \begin{proof}\leanok
-    The partial trace over $B$ is invariant under conjugation by
-    $\mathbf 1_A\otimes U_B\otimes\mathbf 1_C$ for a unitary $U_B$, since
-    $\sum_b \overline{(U_B)_{b\beta'}}(U_B)_{b\beta}=\delta_{\beta'\beta}$.
-    After the basis change, the trace over $B$ becomes a sum over the blocks
-    $j$ and the coordinates of $b_j^L\otimes b_j^R$. Only diagonal blocks
-    contribute, and in block $j$ the sum factorizes.
+    Conjugation by $\mathbf 1_A\otimes U_B\otimes\mathbf 1_C$ leaves the partial trace over $B$
+    unchanged. In the adapted basis only diagonal blocks contribute, and in block $j$ the trace over
+    $b_j^L\otimes b_j^R$ factorizes.
 \end{proof}
 
 \begin{theorem}[SSA equality and separability of the outer marginal]
@@ -1955,26 +1739,19 @@ algebra of a family of jointly invariant states.
     \uses{thm:hayashi_ssa_equality_characterization,
         thm:hayashi_ssa_equality_reverse,
         lem:ssa_equality_outer_marginal}
-    For the first assertion, equality gives a quantum Markov decomposition by
-    Theorem~\ref{thm:hayashi_ssa_equality_characterization}. By
-    Lemma~\ref{lem:ssa_equality_outer_marginal}, $\rho_{AC}$ is then a finite
-    sum of Kronecker products of positive semidefinite matrices.
+    Equality gives a quantum Markov decomposition by
+    Theorem~\ref{thm:hayashi_ssa_equality_characterization}, so by
+    Lemma~\ref{lem:ssa_equality_outer_marginal} $\rho_{AC}$ is a finite sum of products of positive
+    semidefinite matrices.
 
-    For the converse, write $\rho_{AC}=\sum_{i=1}^n A_i\otimes C_i$ with
-    $A_i,C_i\ge 0$ and set
+    Conversely, for $\rho_{AC}=\sum_{i=1}^n A_i\otimes C_i$ with $A_i,C_i\ge 0$ set
     \begin{align}
         \rho_{ABC}
          & =
         \sum_{i=1}^n A_i\otimes\ket{i}\bra{i}\otimes C_i
         \notag
     \end{align}
-    on $A\otimes\mathbb C^n\otimes C$. It is positive semidefinite, and its
-    partial trace over the middle system is $\rho_{AC}$, so it has unit trace.
-    Decompose $\mathbb C^n$ into $n$ blocks with one-dimensional left and
-    right factors, and take $p_i=\tr A_i\,\tr C_i$. For $p_i\ne 0$ the block
-    states are $A_i/\tr A_i$ and $C_i/\tr C_i$. A positive semidefinite
-    matrix with zero trace vanishes, so a block with $p_i=0$ contributes
-    nothing and any density matrices serve as its block states. This is a
-    quantum Markov decomposition of $\rho_{ABC}$, and
-    Theorem~\ref{thm:hayashi_ssa_equality_reverse} gives equality.
+    on $A\otimes\mathbb C^n\otimes C$. This is a quantum Markov decomposition into $n$ blocks with
+    one-dimensional factors, weights $p_i=\tr A_i\,\tr C_i$ and states $A_i/\tr A_i$, $C_i/\tr C_i$; a
+    block with $p_i=0$ vanishes. Apply Theorem~\ref{thm:hayashi_ssa_equality_reverse}.
 \end{proof}

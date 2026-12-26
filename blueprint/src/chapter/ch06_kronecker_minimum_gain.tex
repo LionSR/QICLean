@@ -73,14 +73,12 @@
     Matrices $A,B$ of the same size satisfy
     $|g(A)-g(B)|\le\lVert A-B\rVert_\infty$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:rectangular_l2_min_gain_attainment, def:rectangular_l2_min_gain,
       lem:rectangular_action_on_vectors}
-    If there is a unit input, choose a unit minimizer $x$ for $B$ and use
-    $g(A)\le\lVert Ax\rVert\le\lVert A-B\rVert_\infty+\lVert Bx\rVert$.
-    Exchange $A$ and $B$ for the other direction. Both gains vanish in
-    zero input dimension.
+    For a unit minimizer $x$ of $B$,
+    $g(A)\le\lVert Ax\rVert\le\lVert A-B\rVert_\infty+\lVert Bx\rVert$; exchange $A$ and $B$. In zero input
+    dimension both gains vanish.
 \end{proof}
 
 \begin{lemma}[Lower bounds on arbitrary tensor inputs]
@@ -97,18 +95,15 @@
     $a$ and $b$, and $(A\otimes B)$ has lower bound $ab$ even on inputs
     that are not product vectors.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:matrix_euclidean_action}
-    For $A\otimes I$, fix the identity coordinate $j$ and write $z_j$
-    for the slice of $z$ along that coordinate. The squared norm is
+    For the slices $z_j$ of $z$ along the identity coordinate,
     \begin{align}
       \lVert(A\otimes I)z\rVert^2
       &=\sum_j\lVert Az_j\rVert^2
-      \ge a^2\sum_j\lVert z_j\rVert^2=a^2\lVert z\rVert^2. \notag
+      \ge a^2\sum_j\lVert z_j\rVert^2=a^2\lVert z\rVert^2 \notag
     \end{align}
-    The other amplification uses slices in the opposite order.
-    Factor $A\otimes B=(A\otimes I)(I\otimes B)$ and compose the two bounds:
+    and likewise for $I\otimes B$. Compose:
     \begin{tnmath}
         \[ \tn{ A & B \\ z & } = \tn{ A & | \\ | & B \\ z & }\,. \]
     \end{tnmath}
@@ -122,15 +117,13 @@
     If both input spaces are nonzero, a minimizing unit input for the
     product can be chosen as a product of minimizing unit inputs.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:rectangular_l2_min_gain, thm:rectangular_l2_min_gain_attainment,
       lem:kronecker_action_lower_gain, lem:kronecker_vectors, lem:rectangular_action_on_vectors}
-    The lower bound on arbitrary inputs gives one inequality. For the other,
-    choose unit minimizers $x,y$ and use (\ref{eq:kronecker_action_product_vector})
-    with $\lVert Ax\otimes By\rVert=\lVert Ax\rVert\lVert By\rVert$.
-    If an input space is zero, the product input is zero and both sides of
-    the gain formula vanish by convention.
+    Lemma~\ref{lem:kronecker_action_lower_gain} gives $\ge$. For unit minimizers $x,y$,
+    (\ref{eq:kronecker_action_product_vector}) and
+    $\lVert Ax\otimes By\rVert=\lVert Ax\rVert\lVert By\rVert$ give $\le$. If an input space is zero, both
+    sides vanish by convention.
 \end{proof}
 
 \begin{corollary}[Identity amplification preserves minimum gain]

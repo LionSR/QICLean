@@ -31,13 +31,10 @@ spectral projection of $A$ onto eigenvalues at least $\tau$.
     then $\varepsilon I\le\tilde A$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    All four operators are functions of $A$. The first identity is the
-    pointwise identity $\min(t,\tau)=t\,\mathbf 1_{t<\tau}+\tau\,\mathbf
-        1_{t\ge\tau}$. The order bounds follow from $\min(t,\tau)\le t$,
-    $\min(t,\tau)\le\tau$ and $\varepsilon\le\min(t,\tau)$ on the spectrum, by
-    monotonicity of the functional calculus.
+\begin{proof}\leanok
+    All four operators are functions of $A$. On the spectrum
+    $\min(t,\tau)=t\,\mathbf 1_{t<\tau}+\tau\,\mathbf 1_{t\ge\tau}$, $\min(t,\tau)\le t$,
+    $\min(t,\tau)\le\tau$ and $\varepsilon\le\min(t,\tau)$.
 \end{proof}
 
 \subsection{Centered partial clipping of a finite family}
@@ -82,12 +79,10 @@ non-Hermitian matrix.
     Then $X_T(t)+Y\ge0$, $X_T(t)+Y\le b_T(t)\Id$, and
     $\|X_T(t)+Y\|\le b_T(t)$. The vectors $x_i$ need not agree.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:energy_truncation, thm:normalized_eigenvector_energies}
-    Each $e_i$ is nonnegative. A clipped centered term lies between zero
-    and $t\Id$, while an unclipped centered term lies between zero and $c_i\Id$.
-    Add these bounds and the bound for $Y$; positivity then gives the norm estimate.
+    As $e_i\ge0$, a centered term lies between $0$ and $t\Id$ if clipped, and $0$ and $c_i\Id$ if not. Add
+    these bounds and $0\le Y\le C\Id$.
 \end{proof}
 
 \begin{theorem}[Commutation of a partially clipped sum]
@@ -237,37 +232,24 @@ non-Hermitian matrix.
 \end{theorem}
 
 \begin{proof}\leanok
-    The first item is the operator form of the quadratic inequality, since
-    $K_t(L,M,R)$ is Hermitian.
-
-    For the second item let $Q=\mathbf1_{[t,\infty)}(L+N+R)$, $P=\Id-Q$,
-    $p=Px$ and $q=Qx$, where $x\perp\Omega$. The three commuting positive
-    matrices have a joint spectral resolution. On $P$ no clipping occurs, so
-    $Kp=Hp$; on $Q$ the clipped sum is at least $t$, so
-    $\langle q,Kq\rangle\ge t\|q\|^2$; and
-    $\langle p,Kq\rangle=\langle p,Aq\rangle$ has modulus at most
-    $2\|p\|\|q\|$. Since
-    $|\langle\Omega,p\rangle|=|\langle\Omega,q\rangle|\le\|q\|$,
-    the gap of $H$ gives
-    $\langle p,Kp\rangle\ge(e+g)\|p\|^2-g\|q\|^2$. Finally
-    $4\|p\|\|q\|\le\tfrac g2\|p\|^2+\tfrac8g\|q\|^2$, and therefore
+    (2) For $x\perp\Omega$ write $x=p+q$ with $q=\mathbf1_{[t,\infty)}(L+N+R)x$. Nothing is clipped on $p$, so $Kp=Hp$; moreover
+    $\langle q,Kq\rangle\ge t\|q\|^2$ and
+    $|\langle p,Kq\rangle|=|\langle p,Aq\rangle|\le2\|p\|\|q\|\le\tfrac g4\|p\|^2+\tfrac4g\|q\|^2$. The gap of
+    $H$ and $|\langle\Omega,p\rangle|=|\langle\Omega,q\rangle|\le\|q\|$ give
+    $\langle p,Kp\rangle\ge(e+g)\|p\|^2-g\|q\|^2$. So
     \begin{align}
         \langle x,Kx\rangle
         \ge\bigl(e+\tfrac g2\bigr)\|p\|^2
         +\bigl(t-g-\tfrac8g\bigr)\|q\|^2
         \ge\bigl(e+\tfrac g2\bigr)\|x\|^2.
     \end{align}
-    Moreover $0\le K\le H$, so $\langle\Omega,K\Omega\rangle\le e$. Hence $K$
-    has a unit ground vector $\varphi$ of energy $e'\in[0,e]$, and the lower
-    bound on the hyperplane $\Omega^\perp$ forces every other
-    eigenvalue, counted with multiplicity, to be at least $e+g/2$.
+    As $0\le K\le H$, the least eigenvalue of $K$ lies in $[0,e]$, and the others are at least $e+g/2$.
 
-    For the third item, $P_t$ commutes with $B$, so
+    (3) As $P_t$ commutes with $B$,
     \begin{align}
         KP_t\Omega-eP_t\Omega
         =\bigl((B+A)P_t-P_t(B+A)\bigr)\Omega
-        =Q_tAP_t\Omega-P_tAQ_t\Omega.
+        =Q_tAP_t\Omega-P_tAQ_t\Omega
     \end{align}
-    Write $P_t=P_u+P_tQ_u$ in the first term and use $\|Q_tAP_u\|\le\delta$
-    and $\|A\|\le2$.
+    and $P_t=P_u+P_tQ_u$ in the first term.
 \end{proof}

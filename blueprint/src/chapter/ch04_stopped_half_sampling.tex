@@ -112,8 +112,6 @@ described in \cite{Arad2016RigorousRG}, whose displayed procedure samples once
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:half_sampling_raw_good,thm:borel_viability_matrix_range}
-    Each $P_j$ is jointly measurable in $P$ and $\omega$. The viability tests with
-    errors $0.04$ and $3/200$ are measurable by
-    Theorem~\ref{thm:borel_viability_matrix_range}, and so is
-    $h\le\operatorname{rank}P_j$. The event is a finite Boolean combination of these.
+    The event is a finite Boolean combination of $h\le\rank P_j$ and viability tests with errors $0.04$,
+    $3/200$, measurable in $(P,\omega)$ by Theorem~\ref{thm:borel_viability_matrix_range}.
 \end{proof}

@@ -267,8 +267,7 @@ and~\ref{sec:app_positive_not_cp_ky_fan}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:ky_fan_upper_bound}
-    Let $P$ be the orthogonal projection onto the column space of $B$.
-    Then $PB=B$ and $\rank P=\rank B\le k$. Cauchy--Schwarz gives
+    With the projection $P$ onto the column space of $B$, as in \cite[Lemma~3.1]{Wolf2012Quantum},
     \begin{align}
         |\tr(C^\dagger B)|^2
          & =|\tr((PC)^\dagger B)|^2                 \\
@@ -276,11 +275,8 @@ and~\ref{sec:app_positive_not_cp_ky_fan}.
          & \le\|CC^\dagger\|_{(k)}\tr(B^\dagger B),
         \notag
     \end{align}
-    where the last step is Theorem~\ref{thm:ky_fan_upper_bound}, since the sums
-    $\|CC^\dagger\|_{(r)}$ increase with $r$. This is the upper-bound argument for
-    \cite[Lemma~3.1]{Wolf2012Quantum}. For the vector form, take $C=C_\Gamma$ and $B=C_\chi$ and use
-    $\tr(C^\dagger B)=\langle\Gamma,\chi\rangle$ and
-    $\tr(B^\dagger B)=\|\chi\|^2$.
+    by Cauchy--Schwarz and Theorem~\ref{thm:ky_fan_upper_bound}, as $\rank P\le k$ and
+    $\|CC^\dagger\|_{(r)}$ increases with $r$. Then take $C=C_\Gamma$, $B=C_\chi$.
 \end{proof}
 
 \begin{theorem}[Maximal overlap with a fixed Schmidt rank]
@@ -304,38 +300,25 @@ and~\ref{sec:app_positive_not_cp_ky_fan}.
     is vacuous and the value is $\tr\rho=1$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ky_fan_achievability, thm:homogeneous_overlap_ky_fan}
-    Write $C$ for the coefficient matrix of $\phi$, so that
-    $\rho=CC^\dagger$ and the overlap with a vector $\psi$ of coefficient
-    matrix $B$ is the Frobenius pairing
-    $\braket{\phi}{\psi}=\tr(C^\dagger B)$; normalization reads
-    $\tr(B^\dagger B)=1$ and the Schmidt-rank constraint reads
-    $\rank(B)\le n$.
-
-    The upper bound is Theorem~\ref{thm:homogeneous_overlap_ky_fan} for
-    $\tr(B^\dagger B)=1$.
-
-    For the converse, let $P_n$ be the eigenprojection of $\rho$ onto its $n$
-    largest eigenvalues, so $\tr(P_n\rho)=\|\rho\|_{(n)}$, and set
+    For the coefficient matrices $C$ of $\phi$ and $B$ of $\psi$, $\rho=CC^\dagger$,
+    $\braket{\phi}{\psi}=\tr(C^\dagger B)$, $\tr(B^\dagger B)=1$ and $\rank B\le n$, so
+    Theorem~\ref{thm:homogeneous_overlap_ky_fan} gives the upper bound. To attain it, let $P_n$ be the
+    eigenprojection of $\rho$ for its $n$ largest eigenvalues, so
+    $\tr(P_n\rho)=\|\rho\|_{(n)}\ge\|\rho\|_{(1)}>0$, and set
     \begin{align}
         B
          & =\|\rho\|_{(n)}^{-1/2}P_nC.
         \label{eq:schwarz_schmidt_overlap_witness}
     \end{align}
-    Then $\rank(B)\le\rank(P_n)\le n$ and
-    $\tr(B^\dagger B)=\|\rho\|_{(n)}^{-1}\tr(P_n\rho)=1$, while
+    Then $\rank B\le n$, $\tr(B^\dagger B)=1$ and
     \begin{align}
         |\tr(C^\dagger B)|^2
          & =\|\rho\|_{(n)}^{-1}|\tr(P_n\rho)|^2
         =\|\rho\|_{(n)}.
         \notag
     \end{align}
-    Thus the bound is attained. For a normalized $\phi$ with $1\le n$, one
-    has $\|\rho\|_{(n)}\ge\|\rho\|_{(1)}>0$, since $\tr\rho=1$, which
-    justifies the normalization in
-    (\ref{eq:schwarz_schmidt_overlap_witness}).
 \end{proof}
 
 \begin{definition}[Trimming projection]
@@ -403,23 +386,17 @@ and~\ref{sec:app_positive_not_cp_ky_fan}.
     $D/\varepsilon$ does not suffice \cite{gap:lvv13_trimming_radius}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Write $C$ and $B$ for the coefficient matrices of $u$ and $v$, put
-    $\rho=CC^\dagger$, and let $T$ be the orthogonal projection onto the
-    range of $(I-P)B$. Then $T$ has rank at most $D$, $PT=0$, and the
-    Cauchy--Schwarz inequality gives
-    $|\langle u-\operatorname{trim}_k u,v\rangle|^2\le
-        \tr(T\rho)\,\|v\|^2$. Applying Theorem~\ref{thm:ky_fan_upper_bound}
-    to the projection $P+T$ of rank at most $k+D$, with eigenvalues
-    $\mu_1\ge\mu_2\ge\cdots$ of $\rho$, gives
+\begin{proof}\leanok
+    Let $u,v$ have the coefficient matrices $C,B$, let $\mu_1\ge\mu_2\ge\cdots$ be the eigenvalues of
+    $\rho=CC^\dagger$, and $T$ the projection onto the range of $(I-P)B$. Then $\rank T\le D$, $PT=0$ and
+    $|\langle u-\operatorname{trim}_k u,v\rangle|^2\le\tr(T\rho)\,\|v\|^2$. As $\rank(P+T)\le k+D$,
+    Theorem~\ref{thm:ky_fan_upper_bound} gives
     \begin{align}
         \tr(T\rho) & \le\sum_{i=k+1}^{k+D}\mu_i\le D\mu_{k+1}
         \le\frac{D}{k+1}\tr\rho=\frac{D}{k+1}\|u\|^2.
         \label{eq:trimming_error_ky_fan}
     \end{align}
-    When $k+D$ reaches the dimension, the same bound follows from
-    $\tr((P+T)\rho)\le\tr\rho$.
+    If $k+D$ reaches the dimension, use $\tr((P+T)\rho)\le\tr\rho$.
 \end{proof}
 
 \begin{theorem}[Trace-maximizing projections commute]
@@ -431,15 +408,10 @@ and~\ref{sec:app_positive_not_cp_ky_fan}.
     $\tr R=\tr P$. Then $P\rho=\rho P$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    It suffices that $P\rho(I-P)=0$: then $P\rho=P\rho P$ is Hermitian, so
-    $\rho P=(P\rho)^\dagger=P\rho$. Suppose $P\rho(I-P)v\ne0$, and put
-    $z=(I-P)v$ and $y=P\rho z\ne0$, so that $Py=y$, $Pz=0$ and
-    $\langle y,\rho z\rangle=\|y\|^2$. For real $t$ let $w=y+tz$, and let
-    $R$ be $P$ with the projection onto $y$ replaced by the projection
-    onto $w$. Since $w$ is orthogonal to the range of $P$ minus the line
-    through $y$, $R$ is an orthogonal projection with $\tr R=\tr P$, and
+\begin{proof}\leanok
+    If $P\rho(I-P)=0$, then $P\rho=P\rho P$ is Hermitian and equals $\rho P$. Otherwise some $z$ with
+    $Pz=0$ has $y=P\rho z\ne0$, and $\langle y,\rho z\rangle=\|y\|^2$. Replacing in $P$ the projection
+    onto $y$ by that onto $y+tz$ gives a projection $R$ with $\tr R=\tr P$ and
     \begin{align}
         \tr(R\rho)-\tr(P\rho) & =
         \frac{t\bigl(2\|y\|^4+t(\|y\|^2\langle z,\rho z\rangle
@@ -473,20 +445,14 @@ and~\ref{sec:app_positive_not_cp_ky_fan}.
     \cite[Lemma~l:trim2]{Landau2013PolynomialTime}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The squared norm of the trimmed vector is $\|\rho\|_{(D)}\le\tr\rho
-        =\|\psi\|^2$. Every orthogonal projection $R$ with $\tr R=\tr P$ has
-    rank $\operatorname{rank}P\le D$, so
-    $\tr(R\rho)\le\|\rho\|_{(D)}=\tr(P\rho)$ by
-    Theorem~\ref{thm:ky_fan_upper_bound}, and $P$ commutes with $\rho$ by
-    Theorem~\ref{thm:trace_maximizing_projection_commutes}. Let
-    $Q^{\mathsf T}$ be the support projection of $C^\dagger PC$, whose rank
-    is $\operatorname{rank}(PC)\le\operatorname{rank}P$. It fixes the rows
-    of $PC$, so $PCQ^{\mathsf T}=PC$. Its range lies in the range of
-    $C^\dagger P$, and $(I-P)CC^\dagger P=(I-P)P\rho=0$, so
-    $(I-P)CQ^{\mathsf T}=0$. Adding the two identities gives
-    $CQ^{\mathsf T}=PC$.
+\begin{proof}\leanok
+    Here $\|\operatorname{trim}_D\psi\|^2=\|\rho\|_{(D)}\le\tr\rho=\|\psi\|^2$. A projection $R$ with
+    $\tr R=\tr P\le D$ has $\tr(R\rho)\le\|\rho\|_{(D)}=\tr(P\rho)$ by
+    Theorem~\ref{thm:ky_fan_upper_bound}, so $P\rho=\rho P$ by
+    Theorem~\ref{thm:trace_maximizing_projection_commutes}. Let $Q^{\mathsf T}$ be the support projection
+    of $C^\dagger PC$, with $\rank Q=\operatorname{rank}(PC)\le\rank P$ and $PCQ^{\mathsf T}=PC$. Its range
+    lies in that of $C^\dagger P$, and $(I-P)CC^\dagger P=(I-P)P\rho=0$, so
+    $CQ^{\mathsf T}=PCQ^{\mathsf T}=PC$.
 \end{proof}
 
 \begin{theorem}[Trimming through an isometry on the second factor]
@@ -508,15 +474,10 @@ and~\ref{sec:app_positive_not_cp_ky_fan}.
     the boundary contractions of \cite{Landau2013PolynomialTime}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Diagonalize $Q$ by a unitary; its eigenvalues are $0$ and $1$, and the
-    eigenvectors of eigenvalue $1$ form the columns of $W$, so $W^\dagger
-        W=I$ and $WW^\dagger=Q$. The rank of $Q=WW^\dagger$ is the rank of
-    $W^\dagger W=I_k$, which is $k$. For the trimmed vector take $Q$ from
-    Theorem~\ref{thm:trimming_second_factor}: the coefficient matrix of
-    $(I\otimes W)(I\otimes W^\dagger)\psi$ is
-    $C\,\overline{W}\,W^{\mathsf T}=C(WW^\dagger)^{\mathsf T}=CQ^{\mathsf T}=PC$.
+\begin{proof}\leanok
+    Orthonormal eigenvectors of $Q$ for the eigenvalue $1$ are the columns of $W$. With $Q$ from
+    Theorem~\ref{thm:trimming_second_factor}, $(I\otimes W)(I\otimes W^\dagger)\psi$ has the coefficient
+    matrix $C\,\overline{W}\,W^{\mathsf T}=C(WW^\dagger)^{\mathsf T}=CQ^{\mathsf T}=PC$.
 \end{proof}
 
 \begin{theorem}[No cross terms after trimming]
@@ -539,15 +500,11 @@ and~\ref{sec:app_positive_not_cp_ky_fan}.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Write $\rho=CC^\dagger$. The cross term of $A\otimes I$ is
-    $\tr(PA(I-P)\rho)$, which vanishes because $P$ commutes with $\rho$ and
-    $(I-P)P=0$; the other cross term of $A\otimes I$ is $\tr((I-P)AP\rho)=0$
-    for the same reason. The cross terms of $I\otimes B$ are
-    $\tr(C^\dagger P(I-P)CB^{\mathsf T})$ and
-    $\tr(C^\dagger(I-P)PCB^{\mathsf T})$, both zero, and the overlap of
-    $w_0$ with $w_1$ is $\tr(P(I-P)\rho)=0$.
+\begin{proof}\leanok
+    As $P$ commutes with $\rho=CC^\dagger$ and $P(I-P)=0$, all these vanish: the overlap
+    $\tr(P(I-P)\rho)$ of $w_0$ with $w_1$ and the cross terms $\tr(PA(I-P)\rho)$, $\tr((I-P)AP\rho)$ of
+    $A\otimes I$ and $\tr(C^\dagger P(I-P)CB^{\mathsf T})$, $\tr(C^\dagger(I-P)PCB^{\mathsf T})$ of
+    $I\otimes B$.
 \end{proof}
 
 \begin{theorem}[Energy after trimming]
@@ -580,21 +537,13 @@ and~\ref{sec:app_positive_not_cp_ky_fan}.
     \cite{gap:lvv13_trimming_energy}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    By Theorem~\ref{thm:trimming_no_cross_terms} applied to
-    $X=A\otimes I+I\otimes B$ and the expansion of $\langle\psi,K\psi\rangle$
-    along $\psi=w_0+w_1$,
+\begin{proof}\leanok
+    By Theorem~\ref{thm:trimming_no_cross_terms} for $A\otimes I+I\otimes B$,
     $\langle w_0,Hw_0\rangle=\langle\psi,H\psi\rangle-\langle w_1,Hw_1\rangle
-        -2\operatorname{Re}\langle w_0,Kw_1\rangle$. Here
-    $\langle w_1,Hw_1\rangle\ge E_0t$. The Cauchy--Schwarz inequality for the
-    positive form of $K$, obtained from the discriminant of
-    $s\mapsto\langle w_0+sw_1,K(w_0+sw_1)\rangle\ge0$, together with $K\le I$,
-    gives $|\operatorname{Re}\langle w_0,Kw_1\rangle|\le\|w_0\|\|w_1\|\le\sqrt t$.
-    This proves (\ref{eq:trimming_energy_unnormalized}). Dividing by
-    $\|w_0\|^2=1-t$ gives (\ref{eq:trimming_energy_normalized}); since the
-    energy bound forces $\delta\ge0$, the last bound follows from
-    $1/(1-t)\le2$.
+    -2\operatorname{Re}\langle w_0,Kw_1\rangle$. Here $\langle w_1,Hw_1\rangle\ge E_0t$, and
+    $|\operatorname{Re}\langle w_0,Kw_1\rangle|\le\|w_0\|\|w_1\|\le\sqrt t$ by Cauchy--Schwarz for the
+    positive form of $K\le I$. Divide by $\|w_0\|^2=1-t$; as $\delta\ge0$, $1/(1-t)\le2$ gives the last
+    bound.
 \end{proof}
 
 \begin{theorem}[Trimmed mass from an overlap]
@@ -608,14 +557,11 @@ and~\ref{sec:app_positive_not_cp_ky_fan}.
     $\|\psi-\operatorname{trim}_D\psi\|^2\le2\eta$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     By Theorem~\ref{thm:eckart_young_trimming},
-    $\|\operatorname{trim}_D\psi\|\ge|\langle u,\psi\rangle|\ge1-\eta$. If
-    $\eta\le1$, squaring gives $\|\operatorname{trim}_D\psi\|^2\ge
-        (1-\eta)^2\ge1-2\eta$, and the orthogonality of
-    Theorem~\ref{thm:trimming_no_cross_terms} gives the claim. If $\eta>1$
-    the claim holds since the left side is at most $1$.
+    $\|\operatorname{trim}_D\psi\|\ge|\langle u,\psi\rangle|\ge1-\eta$. For $\eta\le1$,
+    Theorem~\ref{thm:trimming_no_cross_terms} bounds the left side by $1-(1-\eta)^2\le2\eta$; it is always
+    at most $1$.
 \end{proof}
 
 \begin{theorem}[Energy after trimming, from an overlap]
@@ -698,17 +644,13 @@ and~\ref{sec:app_positive_not_cp_ky_fan}.
     \cite{gap:lvv13_trimming_energy}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Let $w$ be the normalized trimming of $\psi$ to $D$ terms; it is nonzero
-    because the discarded part has squared norm at most $2\eta<1$. Its energy is
-    Theorem~\ref{thm:trimming_energy_overlap}. The trimmed vector is
-    $(1\otimes Q)\psi$ for a projection $Q$, which commutes with
-    $\Pi_V\otimes1$, so it stays in $V\otimes\mathbb C^n$.
-    Theorem~\ref{thm:trimming_isometric_factorization} writes it as
-    $(1\otimes W)(1\otimes W^\dagger)\psi$, and
-    $x=\lVert\cdot\rVert^{-1}(1\otimes W^\dagger)\psi$ is again in
-    $V\otimes\mathbb C^k$.
+\begin{proof}\leanok
+    The discarded part has squared norm at most $2\eta<1$; put
+    $w=\operatorname{trim}_D\psi/\lVert\operatorname{trim}_D\psi\rVert$, with energy bounded by
+    Theorem~\ref{thm:trimming_energy_overlap}. By Theorem~\ref{thm:trimming_isometric_factorization}
+    $\operatorname{trim}_D\psi=(1\otimes W)(1\otimes W^\dagger)\psi$; take
+    $x=\lVert\operatorname{trim}_D\psi\rVert^{-1}(1\otimes W^\dagger)\psi$. Both keep the left factor in
+    $V$.
 \end{proof}
 
 \begin{definition}[Reduced density of an eigenvector]
@@ -744,29 +686,20 @@ and~\ref{sec:app_positive_not_cp_ky_fan}.
     lower bound of \cite[Chapter~3, Proposition~3.2]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:eigenbasis_rayleigh, lem:eigenbasis_parseval,
         thm:maximal_overlap_schmidt_rank}
-    By (\ref{eq:schwarz_eigenbasis_rayleigh}),
-    $\bra{\psi}\tau\ket{\psi}
-        =\sum_i\nu_i|\braket{\phi_i}{\psi}|^2$, while
-    (\ref{eq:schwarz_eigenbasis_parseval}) gives
-    $\sum_i|\braket{\phi_i}{\psi}|^2=\|\psi\|^2=1$. Subtracting $\nu_0$
-    times the latter from the former gives
+    Subtract $\nu_0$ times (\ref{eq:schwarz_eigenbasis_parseval}) from
+    (\ref{eq:schwarz_eigenbasis_rayleigh}):
     \begin{align}
         \bra{\psi}\tau\ket{\psi}
          & =\nu_0+\sum_i(\nu_i-\nu_0)
         |\braket{\phi_i}{\psi}|^2.
         \label{eq:schwarz_spectral_lower_expansion}
     \end{align}
-    For an eigenvalue $\nu_i>0$, the factor $\nu_i-\nu_0$ is non-negative, so
-    those terms only increase the sum and may be dropped. For an eigenvalue
-    $\nu_i\le0$, the factor $\nu_i-\nu_0$ is nonpositive, and
-    Theorem~\ref{thm:maximal_overlap_schmidt_rank} gives
-    $|\braket{\phi_i}{\psi}|^2\le\|\rho_i\|_{(n)}$. Multiplication by the
-    nonpositive factor reverses the inequality, which gives
-    (\ref{eq:schwarz_spectral_schmidt_lower}).
+    Drop the terms with $\nu_i>0$, which are nonnegative. For $\nu_i\le0$ the factor $\nu_i-\nu_0$ is
+    nonpositive and $|\braket{\phi_i}{\psi}|^2\le\|\rho_i\|_{(n)}$ by
+    Theorem~\ref{thm:maximal_overlap_schmidt_rank}.
 \end{proof}
 
 \begin{theorem}[Spectral upper bound for the Schmidt-rank expectation]
@@ -790,26 +723,13 @@ and~\ref{sec:app_positive_not_cp_ky_fan}.
     \cite[Chapter~3, Proposition~3.2]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:eigenbasis_rayleigh, lem:eigenbasis_parseval,
         thm:maximal_overlap_schmidt_rank}
-    Replacing $\nu_0$ by $\nu$ in
-    (\ref{eq:schwarz_spectral_lower_expansion}) gives
-    \begin{align}
-        \bra{\psi}\tau\ket{\psi}
-         & =\nu+\sum_i(\nu_i-\nu)|\braket{\phi_i}{\psi}|^2.
-        \notag
-    \end{align}
-    Every factor $\nu_i-\nu$ is nonpositive, so all terms are nonpositive and
-    keeping only the $i=j$ term gives
-    $\bra{\psi}\tau\ket{\psi}
-        \le\nu+(\nu_j-\nu)|\braket{\phi_j}{\psi}|^2$.
-    Theorem~\ref{thm:maximal_overlap_schmidt_rank} supplies a normalized
-    $\psi$ of Schmidt rank at most $n$ attaining
-    $|\braket{\phi_j}{\psi}|^2=\|\rho_j\|_{(n)}$; at that vector the
-    right-hand side is the expression in
-    (\ref{eq:schwarz_spectral_schmidt_upper}).
+    In (\ref{eq:schwarz_spectral_lower_expansion}) with $\nu$ for $\nu_0$ all terms are nonpositive. Keep
+    $i=j$: $\bra{\psi}\tau\ket{\psi}\le\nu+(\nu_j-\nu)|\braket{\phi_j}{\psi}|^2$. By
+    Theorem~\ref{thm:maximal_overlap_schmidt_rank} some $\psi$ attains
+    $|\braket{\phi_j}{\psi}|^2=\|\rho_j\|_{(n)}$.
 \end{proof}
 
 \begin{theorem}[Least eigenvalue as the minimal expectation]
@@ -982,19 +902,16 @@ $k$; the source wording is analyzed in
     $T$ by $X$ is positive semidefinite.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The forward direction applies the rank-one $k$-positivity test to the
-    vector $\psi_X$ in (\ref{eq:schwarz_compressed_omega}), then uses
-    Lemma~\ref{lem:rank_one_ampliation_choi_compression} in the form
+\begin{proof}\leanok
+    By Lemma~\ref{lem:rank_one_ampliation_choi_compression}, the vectors $\psi_X$
+    of~(\ref{eq:schwarz_compressed_omega}) satisfy
     \begin{align}
         (T\otimes\id_k)(\ketbra{\psi_X}{\psi_X})
          & =C_T(X).
         \label{eq:schwarz_ampliation_compression}
     \end{align}
-    Conversely, every vector $\psi$ on the ampliated space is $\psi_X$ for
-    $X_{a,p}=d^{1/2}\psi_{(a,p)}$, so positivity of all $C_T(X)$ is the rank-one
-    test for $k$-positivity.
+    Every vector $\psi$ is $\psi_X$ for $X_{a,p}=d^{1/2}\psi_{(a,p)}$, so this is the rank-one test for
+    $k$-positivity.
 \end{proof}
 
 \begin{theorem}[Right tensor Choi sandwiches of a $k$-positive map]
@@ -1192,11 +1109,8 @@ Section~\ref{sec:app_positive_not_cp_k_positive_closure}.
     equivalent to $D$-positivity, where $D$ is the input dimension.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Complete positivity implies $k$-positivity for every $k$. Conversely,
-    if $D=0$ then $E=0$ is completely positive. Let $D\ge 1$. If $E$ is $D$-positive, apply $E\otimes\id_D$ to the
-    maximally entangled projector $\ketbra{\Omega}{\Omega}$. The result is
-    the Choi matrix of $E$, hence it is positive semidefinite. Choi's theorem
-    then gives complete positivity.
+\begin{proof}\leanok
+    If $D\ge1$ and $E$ is $D$-positive, its Choi matrix $(E\otimes\id_D)(\ketbra{\Omega}{\Omega})$ is
+    positive semidefinite, and Choi's theorem applies. For $D=0$, $E=0$. The converse holds for every
+    $k$-positivity.
 \end{proof}

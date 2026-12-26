@@ -28,6 +28,10 @@ div.corollary_thmcontent {
 	border-left: .1rem solid black;
 }
 
+div.conjecture_thmcontent {
+	border-left: .15rem dashed black;
+}
+
 div.proof_content {
 	border-left: .08rem solid grey;
 }

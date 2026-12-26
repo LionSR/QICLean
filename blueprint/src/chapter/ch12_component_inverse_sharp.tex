@@ -46,16 +46,11 @@ $d_Q,d_Y,d_V,d_C,d_R$. The bounds are the component estimates in
   This includes $w=0$ and $m=0$.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{thm:physical_merge_holder,thm:replica_good_configuration_individual_merge_moments,
+    \uses{thm:physical_merge_holder,thm:replica_good_configuration_individual_merge_moments,
     thm:replica_good_configuration_signed_singleton_moments,thm:five_moment_common_mass}
-  Apply the five-factor trace inequality at parameter $a$. Its factors
-  are the two merge moments, the negative physical moments for $Q$ and
-  $V$, and the positive physical moment for $Y$, all at parameter $5a$.
-  Apply the separate merge bounds and the signed singleton bounds.
-  Each factor has mass $\|w\|^2$, so the product of their fifth
-  roots has it once. In the exponent, the two negative moments each contribute
-  $2mK(5a)^2$ and the positive one $mK(5a)^2$;
-  a fifth of their sum is $25mKa^2$.
+    In the five-factor trace inequality at $a$ all moments have parameter $5a$, and the fifth roots of the masses
+    multiply to $\|w\|^2$. Use the merge bounds and the signed singleton bounds. The negative moments, for $Q$ and
+    $V$, contribute $2mK(5a)^2$ each and the positive one, for $Y$, $mK(5a)^2$; a fifth of the sum is $25mKa^2$.
 \end{proof}
 
 \begin{theorem}[Sharp inverse bound for the original component]
@@ -84,11 +79,8 @@ $d_Q,d_Y,d_V,d_C,d_R$. The bounds are the component estimates in
   The vector $u$ and its component may be unnormalized or zero.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{thm:actual_component_inverse_good_expectation,
+    \uses{thm:actual_component_inverse_good_expectation,
     thm:replica_good_configuration_exponential_expectation,
     thm:actual_good_configuration_sharp_moment}
-  The inverse-to-good-expectation comparison bounds the left side by a quadratic
-  form, a trace in the good-copy density. Apply the
-  preceding theorem to it with $a=2t$; the two restrictions on $20t$ are
-  its hypotheses on $10a$.
+    Combine the inverse-to-good-expectation comparison with the preceding theorem for $a=2t$, where $10a=20t$.
 \end{proof}

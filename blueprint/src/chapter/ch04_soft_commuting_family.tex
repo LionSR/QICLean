@@ -28,16 +28,11 @@ in \cite[lines 1373--1392]{Arad2016RigorousRG}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    The matrix $X=A-pI$ is positive. Its soft function is positive and
-    lies below $X$. Moreover,
+    For $X=A-pI\geq0$, $0\leq h_{m,t}(X)\leq X$, which gives the upper bound. As $p-e+10\geq0$,
     \begin{align}
         F+10I=h_{m,t}(X)+(p-e+10)I,
     \end{align}
-    whose scalar correction is nonnegative. This proves positivity
-    and transfers the high-energy floor from $h_{m,t}(X)$.
-    The upper bound follows from $h_{m,t}(X)\leq X$.
-    Scalar translation in the functional calculus expresses the soft
-    term as a function of $A$, which proves commutant preservation.
+    is positive and inherits the high-energy floor of $h_{m,t}(X)$. Finally, $F$ is a function of $A$.
 \end{proof}
 
 \begin{lemma}[Simultaneous estimated-center replacements]
@@ -68,10 +63,7 @@ in \cite[lines 1373--1392]{Arad2016RigorousRG}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Put $K_i=F_i+10I$ for $i\in S$ and $K_i=F_i$ otherwise.
-    Lemma~\ref{lem:soft_estimated_center_order} and the lower regional
-    bounds give $K_i\geq0$, and their sum is $B+DI$. The upper bounds add.
-    Each $F_i$ commutes with every $A_j$. The projection of $A_j$ is bounded by
-    $K_j$, and
-    $K_j\leq\sum_iK_i$.
-    \end{proof}
+    Put $K_i=F_i+10I$ for $i\in S$, else $K_i=F_i$. By Lemma~\ref{lem:soft_estimated_center_order},
+    $K_i\geq0$ and the projection of $A_j$ is bounded by $K_j\leq\sum_iK_i=B+DI$. The upper bounds add,
+    and $F_iA_j=A_jF_i$.
+\end{proof}

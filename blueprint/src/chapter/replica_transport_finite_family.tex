@@ -24,17 +24,9 @@
 \begin{proof}\leanok
     \uses{thm:replica_transport, lem:replica_entropy_gain_integrable,
         cor:replica_transport_integrated}
-    For each round $j$, choose the sequences $\beta_{j,k}$ and $r_{j,k}$ from
-    Theorem~\ref{thm:replica_transport}, before fixing a replica count or input vector.
-    Set $\beta_k=\sum_j|\beta_{j,k}|$ and $r_k=\sum_j|r_{j,k}|$.
-    Both sequences are nonnegative and dominate the corresponding signed error
-    in every round. Finite sums preserve convergence to zero and the logarithmic
-    asymptotic bound. Since $\log(k+2)\ge\log2>0$, one can enlarge its coefficient
-    to absorb the finitely many initial indices, even when $\beta_0\ne0$.
-    The derivative identity is unchanged. Subtracting the larger entropy error
-    gives the common pointwise bound; adding the larger energy remainder gives
-    the common energy bound. Finally, the entropy gain is integrable by
-    Lemma~\ref{lem:replica_entropy_gain_integrable}, so
-    Corollary~\ref{cor:replica_transport_integrated} applies with the common error,
-    including both endpoints.
+    Before fixing a replica count or input vector, take $\beta_{j,k}$ and $r_{j,k}$ from
+    Theorem~\ref{thm:replica_transport} for each round $j$. Then $\beta_k=\sum_j|\beta_{j,k}|$ and
+    $r_k=\sum_j|r_{j,k}|$ dominate the errors of every round, and $r_k\to0$. As $\log(k+2)\ge\log2>0$, a larger
+    coefficient absorbs the finitely many initial indices. The entropy gain is integrable
+    (Lemma~\ref{lem:replica_entropy_gain_integrable}), so Corollary~\ref{cor:replica_transport_integrated} applies.
 \end{proof}

@@ -54,11 +54,7 @@ $k\in\{0,\ldots,m\}$ through
  \label{eq:poisson_word_split_maps}
 \end{align}
 \end{lemma}
-\begin{proof}
-\leanok
-Splitting a word at position $k$ and concatenating the two parts returns
-the original word.  Conversely, if $uv=w$, then $|u|\leq m$,
-and splitting $w$ at $|u|$ returns $u$ and $v$.  The prefix of the split
-at $k\leq m$ has length $k$, so the maps
-in~(\ref{eq:poisson_word_split_maps}) are inverse.
+\begin{proof}\leanok
+    Splitting $w$ at $k\le m$ gives a prefix of length $k$ and two parts that concatenate to $w$; if $uv=w$,
+    splitting at $|u|$ returns $u$ and $v$.
 \end{proof}
