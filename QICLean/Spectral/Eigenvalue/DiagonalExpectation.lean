@@ -36,17 +36,9 @@ open Finset
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-private lemma unitary_mul_star_eq_one (U : unitaryGroup ι ℂ) :
-    (U : Matrix ι ι ℂ) * star (U : Matrix ι ι ℂ) = 1 :=
-  (Unitary.mem_iff.mp U.property).2
-
-private lemma unitary_star_mul_eq_one (U : unitaryGroup ι ℂ) :
-    star (U : Matrix ι ι ℂ) * (U : Matrix ι ι ℂ) = 1 :=
-  (Unitary.mem_iff.mp U.property).1
-
 private lemma trace_star_mul_unitary_mul (U : unitaryGroup ι ℂ) (ρ : Matrix ι ι ℂ) :
     (star (U : Matrix ι ι ℂ) * ρ * U).trace = ρ.trace := by
-  rw [trace_mul_cycle, unitary_mul_star_eq_one, one_mul]
+  rw [trace_mul_cycle, Unitary.mul_star_self_of_mem U.property, one_mul]
 
 private lemma trace_conj_diagonal_mul (U : unitaryGroup ι ℂ) (ev : ι → ℂ) (ρ : Matrix ι ι ℂ) :
     ((U : Matrix ι ι ℂ) * diagonal ev * star (U : Matrix ι ι ℂ) * ρ).trace =
@@ -89,7 +81,7 @@ theorem trace_mul_eq_sum_diagonalWeights_of_unitary (U : unitaryGroup ι ℂ)
 private lemma star_dotProduct_mulVec_unitary (U : unitaryGroup ι ℂ) (v w : ι → ℂ) :
     star ((U : Matrix ι ι ℂ) *ᵥ v) ⬝ᵥ ((U : Matrix ι ι ℂ) *ᵥ w) = star v ⬝ᵥ w := by
   rw [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, ← star_eq_conjTranspose,
-    unitary_star_mul_eq_one, one_mulVec]
+    Unitary.star_mul_self_of_mem U.property, one_mulVec]
 
 /-- Every probability distribution in a chosen unitary basis is realized by one unit
 vector in that basis, including distributions with zero weights. -/
@@ -104,9 +96,9 @@ theorem exists_unit_vector_with_unitary_diagonalWeights (U : unitaryGroup ι ℂ
     simp only [dotProduct, Pi.star_apply, hw]
     exact_mod_cast hs
   refine ⟨(U : Matrix ι ι ℂ) *ᵥ w, by rw [star_dotProduct_mulVec_unitary, huw], fun i => ?_⟩
-  rw [mul_vecMulVec, mulVec_mulVec, unitary_star_mul_eq_one, one_mulVec,
+  rw [mul_vecMulVec, mulVec_mulVec, Unitary.star_mul_self_of_mem U.property, one_mulVec,
     vecMulVec_mul, star_mulVec, vecMul_vecMul, ← star_eq_conjTranspose,
-    unitary_star_mul_eq_one, vecMul_one, vecMulVec_apply]
+    Unitary.star_mul_self_of_mem U.property, vecMul_one, vecMulVec_apply]
   exact (mul_comm _ _).trans (hw i)
 
 /-- The set of trace pairings with density matrices is exactly the set of probability
@@ -156,7 +148,7 @@ theorem l2_opNorm_unitary_diagonal_sub_scalar (U : unitaryGroup ι ℂ)
     ext i j
     by_cases h : i = j <;> simp [h]
   have hc : (U : Matrix ι ι ℂ) * diagonal (fun _ => c) * star (U : Matrix ι ι ℂ) = c • 1 := by
-    rw [hd, Matrix.mul_smul, Matrix.smul_mul, mul_one, unitary_mul_star_eq_one]
+    rw [hd, Matrix.mul_smul, Matrix.smul_mul, mul_one, Unitary.mul_star_self_of_mem U.property]
   rw [← hc, ← sub_mul, ← mul_sub, diagonal_sub ev (fun _ => c), ← Unitary.coe_star,
     CStarRing.norm_mul_coe_unitary, CStarRing.norm_coe_unitary_mul, l2_opNorm_diagonal]
 

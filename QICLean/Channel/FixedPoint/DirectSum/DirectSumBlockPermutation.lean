@@ -51,11 +51,6 @@ variable [Finite ι] [DecidableEq ι] [Finite κ] [DecidableEq κ]
 variable {d : ι → ℕ} {e : κ → ℕ}
 variable [∀ i, NeZero (d i)] [∀ j, NeZero (e j)]
 
-local instance matrixFin_isSimpleRing (n : ℕ) [NeZero n] :
-    IsSimpleRing (Matrix (Fin n) (Fin n) ℂ) := by
-  have : Nonempty (Fin n) := Fin.pos_iff_nonempty.mp (NeZero.pos n)
-  exact IsSimpleRing.matrix (Fin n) ℂ
-
 /-- The linear map from one source summand to its paired target summand.
 
 This is the linear restriction used to compare summand dimensions in

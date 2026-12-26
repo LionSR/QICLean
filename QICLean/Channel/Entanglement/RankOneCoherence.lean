@@ -65,10 +65,6 @@ open scoped BigOperators ComplexOrder MatrixOrder Kronecker
 
 section ScalarCompression
 
-private theorem dotProduct_sumElim {β : Type*} [Fintype β] (u₁ u₂ v₁ v₂ : β → ℂ) :
-    Sum.elim u₁ u₂ ⬝ᵥ Sum.elim v₁ v₂ = u₁ ⬝ᵥ v₁ + u₂ ⬝ᵥ v₂ := by
-  simp [dotProduct, Fintype.sum_sum_type]
-
 /-- **Scalar 2×2 compression bound.** If the block matrix `[[G₁₁, G₁₂], [G₂₁, G₂₂]]`
 is positive semidefinite, then for any vectors `x, y : β → ℂ` (including zero),
 `‖⟨x | G₁₂ | y⟩‖ ≤ √(Re ⟨x | G₁₁ | x⟩ · Re ⟨y | G₂₂ | y⟩)`. -/
@@ -95,7 +91,7 @@ theorem Matrix.norm_quad_le_sqrt_of_fromBlocks_posSemidef
       ext p; cases p <;> simp
     have heq : star (Sum.elim x (0 : β → ℂ)) ⬝ᵥ
         Matrix.fromBlocks G₁₁ G₁₂ G₂₁ G₂₂ *ᵥ Sum.elim x (0 : β → ℂ) = a := by
-      rw [hstar, Matrix.fromBlocks_mulVec, dotProduct_sumElim]
+      rw [hstar, Matrix.fromBlocks_mulVec, sumElim_dotProduct_sumElim]
       simp [a]
     rwa [heq] at h0
   have hd0_nonneg : 0 ≤ d := by
@@ -104,7 +100,7 @@ theorem Matrix.norm_quad_le_sqrt_of_fromBlocks_posSemidef
       ext p; cases p <;> simp
     have heq : star (Sum.elim (0 : β → ℂ) y) ⬝ᵥ
         Matrix.fromBlocks G₁₁ G₁₂ G₂₁ G₂₂ *ᵥ Sum.elim (0 : β → ℂ) y = d := by
-      rw [hstar, Matrix.fromBlocks_mulVec, dotProduct_sumElim]
+      rw [hstar, Matrix.fromBlocks_mulVec, sumElim_dotProduct_sumElim]
       simp [d]
     rwa [heq] at h0
   have ha_nonneg : 0 ≤ a.re := (Complex.nonneg_iff.mp ha0_nonneg).1
@@ -137,7 +133,7 @@ theorem Matrix.norm_quad_le_sqrt_of_fromBlocks_posSemidef
         ext p
         cases p <;>
           simp [z, Matrix.fromBlocks_mulVec, Matrix.mulVec_smul, Matrix.mulVec_neg]
-      rw [hstar, hmul, dotProduct_sumElim]
+      rw [hstar, hmul, sumElim_dotProduct_sumElim]
       simp only [dotProduct_add, smul_dotProduct, dotProduct_smul, smul_eq_mul]
       have ha' : star x ⬝ᵥ G₁₁ *ᵥ x = a := rfl
       have hb' : star x ⬝ᵥ G₁₂ *ᵥ y = b := rfl
