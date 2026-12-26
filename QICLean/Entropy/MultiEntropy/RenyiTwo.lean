@@ -82,7 +82,7 @@ omit [LinearOrder V] in
 theorem purity_pos (A : Finset (Fin m)) : 0 < purity G p A :=
   div_pos (by exact_mod_cast natCard_Lsp_pos G p A) (by exact_mod_cast natCard_Ihat_pos p A)
 
-private theorem bitSign_eq_sgn' (t : ZMod 2) : bitSign t = ((BinaryGaussSum.sgn t : ℤ) : ℂ) := by
+theorem bitSign_eq_sgn' (t : ZMod 2) : bitSign t = ((BinaryGaussSum.sgn t : ℤ) : ℂ) := by
   rcases zmod_two_cases t with rfl | rfl <;> simp [BinaryGaussSum.sgn]
 
 /-- **The Rényi-2 replica contraction of a graph state** is the product of the purity factors. -/

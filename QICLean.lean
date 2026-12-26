@@ -1335,6 +1335,7 @@ public import QICLean.Entropy.MultiEntropy.RenyiTwo
 public import QICLean.Entropy.MultiEntropy.RenyiTwoDecomp
 public import QICLean.Entropy.MultiEntropy.RenyiTwoPerp
 public import QICLean.Entropy.MultiEntropy.RenyiTwoPhase
+public import QICLean.Entropy.MultiEntropy.RenyiTwoRank
 public import QICLean.Entropy.MultiEntropy.RenyiTwoSign
 public import QICLean.Entropy.MultiEntropy.Replica
 public import QICLean.Entropy.MultiEntropy.ReplicaMobius
