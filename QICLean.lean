@@ -1889,6 +1889,7 @@ public import QICLean.ManyBody.Sites.Lattice.ClosedSquare
 public import QICLean.ManyBody.Sites.Lattice.Diamond
 public import QICLean.ManyBody.Sites.Lattice.Edge
 public import QICLean.ManyBody.Sites.Lattice.IntegerBox
+public import QICLean.ManyBody.Sites.Lattice.IntegerBoxGraph
 public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 public import QICLean.ManyBody.Sites.Lattice.LabelPaths
 public import QICLean.ManyBody.Sites.Lattice.Line

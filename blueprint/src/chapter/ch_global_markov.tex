@@ -380,6 +380,25 @@ nearest-neighbor ($\ell^1$) graph metric
     and exchanging sums yields (\ref{eq:gm_crossing_weight_sum}).
 \end{proof}
 
+\begin{theorem}[Graph distance in a finite box]
+    \label{thm:gm_box_graph}
+    \lean{ManyBody.integerBoxGraph, ManyBody.integerBoxGraph.edist,
+        ManyBody.integerBoxGraph.connected, ManyBody.integerBoxGraph.card_sphere_le}
+    \leanok
+    \uses{def:gm_integer_box}
+    Join sites of $\Lambda$ at $\ell^1$ distance one. Graph distance equals
+    $\ell^1$ distance. Thus each nonempty box is connected, and a sphere of
+    radius $r$ has at most $2^D(r+1)^D$ sites.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:gm_box_boundary_geodesic,thm:gm_ball_card_and_crossing}
+    Apply the geodesic boundary theorem to the complement of the destination.
+    It gives an adjacent penultimate site whose distance from the starting
+    site is one smaller. Induct on distance and use the triangle inequality
+    for the converse. The ball bound gives the sphere estimate.
+\end{proof}
+
 \begin{theorem}[Exponential decay sum bounds on integer boxes]
     \label{thm:gm_exp_decay_sums}
     \lean{ManyBody.sum_exp_neg_l1Dist_le,
