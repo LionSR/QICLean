@@ -1973,6 +1973,9 @@ public import QICLean.Probability.Gaussian.ProductSource
 public import QICLean.Probability.Gaussian.ProductSourceTransport
 public import QICLean.Probability.Gaussian.RatioTail
 public import QICLean.Probability.Gaussian.SourceError
+public import QICLean.Probability.Gibbs.FlipEquations
+public import QICLean.Probability.Gibbs.Z2Gauge
+public import QICLean.Probability.Gibbs.Z2GaugeLoops
 public import QICLean.Probability.Haar.CanonicalSampleProjectionMeasurable
 public import QICLean.Probability.Haar.Projection
 public import QICLean.Probability.Haar.SchwingerDysonLattice
