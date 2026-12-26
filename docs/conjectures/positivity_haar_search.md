@@ -194,6 +194,28 @@ states (line 1121) that in three or more dimensions the condition "is no longer 
 gauge exists there, and that imposing it in the 3D and 4D bootstrap "yields inconsistency". It gives no
 explicit violating expectation values.
 
+**Exact definitions** (source lines 1086–1110; the macros are defined at lines 67, 171, 178, 348, 353
+and 419 of the tex file).
+
+- Paths. `\WPa` (line 348) is the empty path at the origin, the identity matrix `1`. `\WPb{midarrow}`
+  (line 353) is the open path `0 → (1,0) → (1,1) → (0,1) → 0`; call its holonomy `U1`, the
+  counterclockwise plaquette of the quadrant `(+,+)` based at the origin. `\WPb{midreversearrow}` is the
+  same path reversed, `U1⁻¹`. So the source's set is `𝒪₊ = {1, U1, U1⁻¹}`.
+- Twist. `Θ_t[U(x,y,z)] = U†(−x,−y,z)` (line 1090) rotates the path by π about the `z` axis and reverses
+  it. With `U2` the counterclockwise plaquette of the quadrant `(−,−)` based at the origin,
+  `0 → (−1,0) → (−1,−1) → (0,−1) → 0`, this gives `Θ_t[U1] = U2⁻¹` and `Θ_t[U1⁻¹] = U2`. The source's
+  `\WPj{midarrow}` (line 419) is drawn as the square `[0,1]²` with endpoints at its corner `(1,1)`,
+  traversed `(1,1) → (1,0) → (0,0) → (0,1) → (1,1)`. Moved so that this corner is the origin, it is
+  `0 → (0,−1) → (−1,−1) → (−1,0) → 0`, which is `U2⁻¹`. So `𝒪₊^{R_t} = {1, U2⁻¹, U2}`.
+- Matrix. `M_{ij} = ⟨½ tr Θ_t[O_i] O_j⟩`, with `O = (1, U1, U1⁻¹)`. This gives:
+  - the entries `\WLa` (one plaquette): `w = ⟨½tr U1⟩ = ⟨½tr U1⁻¹⟩`;
+  - the diagonal `\WLl` (line 171, figure eight with the two lobes traversed oppositely):
+    `⟨½tr U2⁻¹U1⟩ = X`;
+  - the off-diagonal `\WLm` (line 178, both lobes traversed the same way): `⟨½tr U2⁻¹U1⁻¹⟩ = Y`.
+- Positivity form. Because `Θ_t` is antilinear, for `F = Σ v_j O_j`,
+  `Σ v̄_i v_j M_{ij} = ⟨½ tr Θ_t[F] F⟩`. The witness `v = (0,1,−1)` is `F = U1 − U1⁻¹ = 2i a·σ` and
+  `Θ_t[F] = U2⁻¹ − U2 = −2i b·σ`, so `½ tr Θ_t[F] F = 4 a·b` and `v†Mv = 2(X − Y) = 4⟨a·b⟩`.
+
 **The 3×3 matrix** (the display after line 1097). For SU(2), let `U1` be the counterclockwise plaquette in
 the quadrant `(+,+)` of the `xy` plane and `U2` the counterclockwise plaquette in the quadrant `(-,-)`, both
 based at the origin. Write
@@ -290,24 +312,66 @@ to `X − Y`, and the others contribute nothing.
   small β > 0 the twist-RP matrix of the source has the negative eigenvalue `X − Y`, with eigenvector
   `(0,1,−1)`. This gives an explicit witness for line 1121 of the source.
 
+**Machine check of the order** (`twist_order12.py`, `twist_cumulants.py`).
+
+Write `⟨a·b⟩_β = Σ_k (β^k/k!) Σ_{p_1…p_k} κ(a·b, cos θ_{p_1}, …, cos θ_{p_k})`, a sum of joint cumulants
+under the product Haar measure. This covers every representation and every branched configuration,
+since powers of `cos θ_p` are allowed. Proved on paper, by elementary Haar arguments, a cumulant
+vanishes unless its support `S` satisfies:
+
+- (i) every link of a plaquette of `S` lies in another plaquette of `S` or in the observable; otherwise
+  that holonomy is Haar and independent of the rest;
+- (ii) every link of the lobe `P1` lies in a plaquette other than `P1` itself, and likewise for `P2`;
+  otherwise `U1` is Haar and independent of everything except class functions of itself, and
+  `E[a f(tr U1)] = 0`;
+- (iii) the corners at the origin link the two lobes; otherwise conjugating the links of one corner
+  component at the origin rotates `a` alone;
+- (iv) every link has even total multiplicity (center symmetry `U_ℓ → −U_ℓ`).
+
+The procedure:
+
+1. Integer programming, with exact no-good cuts in the box `[−3,3)³`, lists all supports of size at
+   most 12 satisfying (i)–(iii): 12 supports, of sizes 10 (the two pairs of caps above or below `P1`
+   and `P2`, which share the vertical link at the origin), 11 and 12.
+2. Ten of them admit multiplicities of total at most 12 satisfying (iv).
+3. For each of these, with every admissible multiplicity pattern, `κ` is computed exactly. Each link
+   carries the Haar projector onto the invariants of `(ℂ²)^{⊗m}`, and the network is contracted. All
+   moments `E[a·b · X_B]` over sub-multisets `B` are evaluated.
+
+Results:
+
+- **Pairs of caps.** At order 10, and at order 12 with one plaquette taken three times, every moment
+  containing `a·b` vanishes, so `κ = 0`.
+- **Size-11 supports.** At order 12, `κ = 0`.
+- **The four tubes.** Only the full moment is nonzero:
+  `κ = E[a·b ∏ cos θ_p] = −(3/4)·4⁻¹²` for each tube.
+
+Hence, exactly,
+
+  `X − Y = −6 (β/4)¹² + O(β¹³)`,
+
+the β¹² coefficient computed as `−3.5762786865234364e−7` against `−6/4¹² = −3.5762786865234375e−7`. This
+agrees with `−6t¹²`, since `t = β/4 + O(β³)`.
+
 **What is not checked.**
 
-- **Lower orders.** I did not check by machine that configurations with higher representations, or with
-  branched surfaces (links in three or more faces), cannot enter `X − Y` below order 12. The argument on
-  paper: a `j = 1` plaquette costs `β²`; a linking configuration must contain origin corners other than
-  those of `P1`, `P2`; and closing such a configuration off the plane costs at least the 12 plaquettes of
-  the tube.
+- **Proof status.** The vanishing rules (i)–(iv) are proved on paper, not in Lean. The search is
+  confined to the box `[−3,3)³`, which contains every connected support of at most 12 plaquettes
+  touching the two lobes.
 - **Comparison with Monte Carlo.** At β = 3 the leading term −6t¹² = −0.0068 has the right sign but is
   about twice the measured −0.0030. The expansion is not converged there: the 44 surfaces of order 16
   weigh about as much as the four of order 12. The leading-order prediction `X + Y − 2w² ≈ 2t¹² = 0.0023`
-  is not seen at β = 3, where Monte Carlo gives zero within 1e−4. The quantitative check of the expansion
-  is the exact 2D torus, not the 3D Monte Carlo. In 3D only the sign is checked against Monte Carlo.
+  is not seen at β = 3, where Monte Carlo gives zero within 1e−4. The quantitative checks of the
+  expansion are the exact 2D torus and the exact cumulants above. In 3D only the sign is checked against
+  Monte Carlo.
 
 **Status.**
 
 - **Lean:** nothing.
 - **On paper:** the source's 2D proof needs a tree gauge on the line `x = 0`; it holds on the plane and on
   open lattices and fails on the torus. The strong-coupling rule `Y_S = 4C_S` for linking surfaces, and
-  `X − Y = −6t¹² + O(t¹³)` in 3D, modulo the completeness caveat above.
+  the cumulant vanishing rules (i)–(iv).
+- **Exact computation:** `X − Y = −6(β/4)¹² + O(β¹³)` in 3D, from the exact Haar cumulants of all
+  candidates up to order 12.
 - **Exact numerics:** the 2D torus, `L = 2, 3, 4`, and the coefficient −3/8.
 - **Monte Carlo:** 3D at β = 3, 4, with `L = 6, 8`.
