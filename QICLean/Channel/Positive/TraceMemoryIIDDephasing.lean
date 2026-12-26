@@ -235,10 +235,10 @@ theorem ae_eventually_qubitBasisDephasing_eq_replacement_iid (hind : iIndepFun b
     refine ENNReal.add_lt_top.2 ⟨?_, ?_⟩
     · refine (tsum_le_tsum (fun n => ?_)).trans_lt
         (tsum_geometric_lt_top.mpr (ENNReal.ofReal_lt_one.mpr hp₁))
-      exact pow_le_pow_right_of_le_one' (ENNReal.ofReal_lt_one.mpr hp₁).le (Nat.le_succ n)
+      exact pow_le_pow_right_of_le_one (ENNReal.ofReal_lt_one.mpr hp₁).le (Nat.le_succ n)
     · have hq : ENNReal.ofReal (1 - p) < 1 := ENNReal.ofReal_lt_one.mpr (by linarith)
       refine (tsum_le_tsum (fun n => ?_)).trans_lt (tsum_geometric_lt_top.mpr hq)
-      exact pow_le_pow_right_of_le_one' hq.le (Nat.le_succ n)
+      exact pow_le_pow_right_of_le_one hq.le (Nat.le_succ n)
   refine (ae_eventually_notMem hsum.ne).mono ?_
   intro ω hω
   obtain ⟨N, hN⟩ := eventually_atTop.1 hω

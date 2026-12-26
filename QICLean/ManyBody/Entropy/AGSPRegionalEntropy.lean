@@ -182,7 +182,7 @@ private theorem Matrix.vonNeumannEntropy_le_four_log_of_geometric_eigenvalue_tai
       Fintype.card m = 1 * Fintype.card m := (one_mul _).symm
       _ ≤ D * Fintype.card m := Nat.mul_le_mul_right _ (by omega)
       _ ≤ D ^ Fintype.card m := Nat.mul_le_pow (by omega) _
-      _ ≤ D ^ (2 + Fintype.card m) := pow_le_pow_right' (by omega) (by omega)
+      _ ≤ D ^ (2 + Fintype.card m) := pow_le_pow_right (by omega) (by omega)
   case hsum =>
     simpa [htr] using hρ.isHermitian.sum_eigenvalues₀_filter_le 0
   case hp =>
@@ -382,7 +382,7 @@ private theorem entropy_le_of_actual_product_overlap
       (Nat.pow_le_pow_left (by omega : 2 ≤ D) _)
   have hraw := Entropy.probabilityEntropy_le_of_rankTailBounds
     (M := Fintype.card m) p (fun i ↦ D ^ i) (fun i ↦ min 1 (A * δ ^ i)) hp hsum
-    (by simp) (fun i _ ↦ pow_le_pow_right' (by omega) (Nat.le_succ i))
+    (by simp) (fun i _ ↦ pow_le_pow_right (by omega) (Nat.le_succ i))
     hcover (fun i _ ↦ htail i)
   have hDreal : 0 < (D : ℝ) := by exact_mod_cast (by omega : 0 < D)
   have hratio (i : ℕ) :

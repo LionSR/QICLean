@@ -69,6 +69,6 @@ theorem exists_finiteMeasure_tendsto_integral {β : Type*} [TopologicalSpace β]
     (isCompact_setOfPred_finiteMeasure_le_of_compactSpace β C).ultrafilter_le_nhds'
       ((hyperfilter ℕ).map ρ) (Ultrafilter.mem_map.mpr (univ_mem' hC))
   exact ⟨σ, hyperfilter ℕ, Nat.hyperfilter_le_atTop, fun k hk ↦
-    ((FiniteMeasure.continuous_integral_continuousMap (⟨k, hk⟩ : C(β, ℝ))).tendsto σ).comp hσ⟩
+    ((FiniteMeasure.continuous_integral_of_compactSpace (⟨k, hk⟩ : C(β, ℝ))).tendsto σ).comp hσ⟩
 
 end MeasureTheory

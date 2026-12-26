@@ -414,7 +414,7 @@ theorem IsCPMap.isNPositiveMap {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ}
     rw [hK, Matrix.sum_apply, Matrix.sum_apply]
     refine Finset.sum_congr rfl fun a _ => ?_
     simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Fintype.sum_prod_type]
-    simp [L, apply_ite (starRingEnd ℂ)]
+    simp [L]
   change (Matrix.tensorMapId E X).PosSemidef
   rw [hEq]
   exact Matrix.posSemidef_sum (s := Finset.univ) (x := fun a => L a * X * (L a)ᴴ)

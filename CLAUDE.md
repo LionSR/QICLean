@@ -8,7 +8,7 @@ QICLean is a Lean 4 formalization of finite-dimensional **quantum-channel
 theory** (following Wolf's *Quantum Channels & Operations*), **quantum
 Wielandt theory**, and the **spectral / quantum Perron-Frobenius (QPF)
 theory** that channel irreducibility and primitivity rest on. Built on
-Mathlib v4.37.0-rc2.
+Mathlib v4.38.0-rc1.
 
 QICLean was extracted from TNLean (the tensor-network / matrix-product-state
 library), which formalizes the fundamental theorem of matrix product states
@@ -58,9 +58,9 @@ lake-manifest revisions in the same PR. See
 
 ## Lean Toolchain & Dependencies
 
-- **Lean**: v4.37.0-rc2 (pinned in `lean-toolchain`; TNLean follows the released
+- **Lean**: v4.38.0-rc1 (pinned in `lean-toolchain`; TNLean follows the released
   upgrade according to `docs/UPGRADE_RUNBOOK.md`)
-- **Mathlib**: v4.37.0-rc2
+- **Mathlib**: v4.38.0-rc1
 - **checkdecls**: Blueprint declaration checker (PatrickMassot/checkdecls)
 
 ### Lean Options (lakefile.toml)

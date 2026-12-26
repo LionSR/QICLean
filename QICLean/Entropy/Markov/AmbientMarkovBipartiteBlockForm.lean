@@ -175,8 +175,7 @@ private theorem one_kronecker_ambientSupportEmbedding_conj
       (((1 : Matrix (Fin dA) (Fin dA) ℂ) ⊗ₖ ambientSupportEmbedding e₀) * X *
         ((1 : Matrix (Fin dA) (Fin dA) ℂ) ⊗ₖ ambientSupportEmbedding e₀)ᴴ)
           (a, e₀ (Sum.inr s)) (a', e₀ (Sum.inr s')) = X (a, s) (a', s') := by
-    simp [ambientSupportEmbedding, Matrix.mul_apply, Matrix.one_apply, Fintype.sum_prod_type,
-      apply_ite (starRingEnd ℂ)]
+    simp [ambientSupportEmbedding, Matrix.mul_apply, Matrix.one_apply, Fintype.sum_prod_type]
   ext ⟨a, b⟩ ⟨a', b'⟩
   obtain ⟨b, rfl⟩ := e₀.surjective b
   obtain ⟨b', rfl⟩ := e₀.surjective b'

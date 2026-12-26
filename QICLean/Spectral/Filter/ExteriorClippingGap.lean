@@ -665,8 +665,8 @@ theorem IsHermitian.norm_lowProjection_residual_le {n : Type*} [Fintype n] [Deci
   let Qt := spectralProjectionGE B t
   let Pu := 1 - spectralProjectionGE B u
   let Qu := spectralProjectionGE B u
-  have hQnorm : ‖Qt‖ ≤ 1 := (hB.isStarProjection_spectralProjectionGE t).norm_le _
-  have hPnorm : ‖Pt‖ ≤ 1 := (hB.isStarProjection_spectralProjectionGE t).one_sub.norm_le _
+  have hQnorm : ‖Qt‖ ≤ 1 := (hB.isStarProjection_spectralProjectionGE t).norm_le
+  have hPnorm : ‖Pt‖ ≤ 1 := (hB.isStarProjection_spectralProjectionGE t).one_sub.norm_le
   have hPA : ‖Pt * A‖ ≤ 2 :=
     (norm_mul_le _ _).trans ((mul_le_mul hPnorm hA (norm_nonneg _) zero_le_one).trans (by norm_num))
   have hQA : ‖Qt * A‖ ≤ 2 :=

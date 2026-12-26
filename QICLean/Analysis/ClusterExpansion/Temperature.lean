@@ -687,7 +687,7 @@ theorem norm_trace_sub_le_of_re_trace_sqrt_sub_le {ρ σ : Matrix n n ℂ} {ε :
     (h : (CFC.sqrt ((ρ - σ)ᴴ * (ρ - σ))).trace.re ≤ ε * ρ.trace.re) :
     ‖σ.trace - ρ.trace‖ ≤ ε * ρ.trace.re := by
   have h1 : ‖(1 : Matrix n n ℂ)‖ ≤ 1 :=
-    IsStarProjection.norm_le _ (IsStarProjection.one _)
+    IsStarProjection.norm_le (IsStarProjection.one _)
   calc ‖σ.trace - ρ.trace‖ = ‖(ρ - σ).trace‖ := by
         rw [← norm_neg, neg_sub, Matrix.trace_sub]
     _ = ‖((ρ - σ) * 1).trace‖ := by rw [Matrix.mul_one]

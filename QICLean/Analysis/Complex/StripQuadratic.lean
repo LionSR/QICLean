@@ -16,6 +16,7 @@ import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Calculus.Deriv.Star
 import Mathlib.Analysis.Normed.Module.HahnBanach
 import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 /-!
 # Quadratic real-part estimates for entire functions bounded on strips

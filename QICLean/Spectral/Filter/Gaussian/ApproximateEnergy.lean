@@ -148,7 +148,7 @@ theorem norm_gaussianIntertwiner_shift_sub_rankOne_le (h : ℝ≥0)
       linarith
     have hsq : (Δ / 2) ^ 2 ≤ (hH.eigenvalues k - E) ^ 2 :=
       pow_le_pow_left₀ (by positivity) hdist 2
-    have hmul := mul_le_mul_of_nonneg_left hsq h.property
+    have hmul := mul_le_mul_of_nonneg_left hsq h.val_nonneg
     simp only [f, g, hthreshold, ite_true, sub_self, mul_zero, sub_zero,
       Real.norm_of_nonneg (Real.exp_pos _).le]
     apply Real.exp_le_exp.mpr

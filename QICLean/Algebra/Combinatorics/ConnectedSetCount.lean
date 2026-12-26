@@ -192,8 +192,8 @@ theorem card_connected_induce_le_exponential {Δ : ℕ} (hΔ : ∀ v, G.degree v
       Fintype.card V * (max 1 (Δ ^ 2)) ^ n := by
   refine (card_connected_induce_le G hΔ n).trans (Nat.mul_le_mul_left _ ?_)
   rw [pow_mul]
-  exact (pow_le_pow_left' (le_max_right 1 (Δ ^ 2)) (n - 1)).trans
-    (pow_le_pow_right' (le_max_left 1 (Δ ^ 2)) (Nat.sub_le n 1))
+  exact (pow_le_pow_left (le_max_right 1 (Δ ^ 2)) (n - 1)).trans
+    (pow_le_pow_right (le_max_left 1 (Δ ^ 2)) (Nat.sub_le n 1))
 
 /-! ### Counting by site percolation -/
 

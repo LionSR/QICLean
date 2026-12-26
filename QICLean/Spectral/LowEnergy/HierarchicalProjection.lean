@@ -169,7 +169,7 @@ theorem norm_sub_mul_sq_le_of_isStarProjection {P : Matrix ι ι ℂ} (hP : IsSt
       ← toEuclideanLin_mul_apply, hP.isIdempotentElem.eq, sub_self, inner_zero_left]
   have hcontr : ‖toEuclideanLin P w‖ ≤ ‖w‖ :=
     (Matrix.norm_toEuclideanLin_apply_le P w).trans
-      (mul_le_of_le_one_left (norm_nonneg _) (IsStarProjection.norm_le P hP))
+      (mul_le_of_le_one_left (norm_nonneg _) (IsStarProjection.norm_le hP))
   rw [hsplit, ← sq_abs, abs_norm, sq, norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _
     horth]
   have := pow_le_pow_left₀ (norm_nonneg _) hcontr 2
@@ -432,7 +432,7 @@ theorem norm_sub_ofReal_smul_one_le (M : Matrix ι ι ℂ) (c : ℝ) :
     ‖M - (c : ℂ) • 1‖ ≤ ‖M‖ + |c| := by
   refine (norm_sub_le _ _).trans (add_le_add_right ?_ _)
   rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
-  exact mul_le_of_le_one_right (abs_nonneg c) (IsStarProjection.norm_le _ (IsStarProjection.one _))
+  exact mul_le_of_le_one_right (abs_nonneg c) (IsStarProjection.norm_le (IsStarProjection.one _))
 
 /-- `‖M - c‖ ≤ 2 ‖M‖` when `|c| ≤ ‖M‖`, as for `c = ⟨ψ, M ψ⟩` with a unit vector `ψ`
 (`abs_re_inner_toEuclideanLin_le`). The source's perturbation term `2 b₁ J l_proj`
@@ -477,7 +477,7 @@ theorem norm_toEuclideanLin_compress_sub_le {Q : Matrix ι ι ℂ} (hQ : IsStarP
       toEuclideanLin_mul_apply, toEuclideanLin_one_apply, hφ]
   rw [h]
   exact (Matrix.norm_toEuclideanLin_apply_le Q _).trans
-    (mul_le_of_le_one_left (norm_nonneg _) (IsStarProjection.norm_le Q hQ))
+    (mul_le_of_le_one_left (norm_nonneg _) (IsStarProjection.norm_le hQ))
 
 /-- The spectral window inside the preceding subspace moves a vector in that subspace by
 at most its uncompressed residual divided by the window radius. Hastings,
