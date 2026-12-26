@@ -1,0 +1,77 @@
+\chapter{The genuine multi-entropy of graph states at R\'enyi index three}
+\label{ch:multi_entropy_graph_states}
+
+The R\'enyi multi-entropy of a pure state of $q$ parties is defined by a contraction of $n^{q-1}$
+copies of the state~\cite{Akella2026Toric}. For stabilizer states the source observes numerically
+that the genuine four-partite multi-entropy at R\'enyi index three is a multiple of the tripartite
+information, and leaves a counting argument for this as an open question. This chapter proves the
+identity for graph states of qubits. Every stabilizer state is carried to a graph state by local
+Clifford unitaries, which do not change the multi-entropies; this reduction is not formalized, so
+the results below are stated for graph states only.
+
+\section{Definitions}
+
+\begin{definition}[Replica contraction and multi-entropy]
+  \label{def:replica_multi_entropy}
+  \lean{MultiEntropy.replicaContraction, MultiEntropy.multiEntropy,
+    MultiEntropy.tripartiteInformation, MultiEntropy.genuineMultiEntropy}
+  \leanok
+  Let $\psi$ be a pure state of sites distributed over parties $A_1,\dots,A_q$. Label $n^{q-1}$
+  copies by $\mathbb{Z}_n^{q-1}$, let party $i<q$ act by the shift of the $i$-th coordinate and
+  party $q$ trivially, and let $Z_n^{(q)}$ be the overlap of $\psi^{\otimes n^{q-1}}$ with its image
+  under these permutations. The R\'enyi multi-entropy is
+  $S_n^{(q)}=\frac1{1-n}\,n^{2-q}\log\bigl(Z_n^{(q)}/(Z_1^{(q)})^{n^{q-1}}\bigr)$. The tripartite
+  information $I_{3,n}$ and the genuine four-partite multi-entropy $\mathrm{GM}^{(4)}_n(a)$ are the
+  combinations of multi-entropies of $A:B:C:D$ and of its coarsenings given in the source.
+\end{definition}
+
+\begin{definition}[Cut matrices]
+  \label{def:graph_cut_matrix}
+  \lean{MultiEntropy.graphState, MultiEntropy.cutMatrix}
+  \leanok
+  For a finite simple graph on $N$ qubits the graph state is
+  $2^{-N/2}(-1)^{\sum_{uv\in E}x_ux_v}$. For $k\in\mathbb{Z}_3^{q-1}$, give party $i<q$ the label $k_i$ and
+  party $q$ the label $0$; the cut matrix $A_k$ is the adjacency matrix restricted to the edges whose
+  ends lie in parties with different labels, a matrix over $\mathbb{F}_2$.
+\end{definition}
+
+\section{Results}
+
+\begin{theorem}[R\'enyi index three]
+  \label{thm:renyi_three_graph_state}
+  \lean{MultiEntropy.multiEntropy_three_graphState,
+    MultiEntropy.replicaContraction_three_graphState}
+  \uses{def:replica_multi_entropy, def:graph_cut_matrix}
+  \leanok
+  For a graph state distributed over $q$ parties, with $r=\sum_k\operatorname{rank}A_k$,
+  \[
+    Z_3^{(q)}=2^{-r/2},\qquad
+    S_3^{(q)}=\frac{\log2}{4\cdot3^{q-2}}\sum_{k\in\mathbb{Z}_3^{q-1}}\operatorname{rank}A_k .
+  \]
+\end{theorem}
+\begin{proof}
+  \leanok
+  $Z_3^{(q)}$ is $2^{-N3^{q-1}}$ times a Gauss sum of a binary quadratic function on the copies. The
+  translations of the copies form a $3$-group whose fixed configurations are constant, where the
+  function vanishes, so the Gauss sum is $2^N$ modulo $3$ and is not zero. Its square is the number
+  of configurations times the size of the radical, the kernel of a circulant block matrix. Over the
+  field with four elements the character table of $\mathbb{Z}_3^{q-1}$ makes this matrix block diagonal,
+  and the blocks are conjugate to the cut matrices. A symmetric binary matrix with zero diagonal has
+  even rank, and $A_k=A_{-k}$, so $4\mid r$; the residue modulo $3$ fixes the sign.
+\end{proof}
+
+\begin{theorem}[Genuine multi-entropy of graph states]
+  \label{thm:genuine_multi_entropy_graph_state}
+  \lean{MultiEntropy.genuineMultiEntropy_three_graphState}
+  \uses{thm:renyi_three_graph_state}
+  \leanok
+  For every graph state of qubits and every distribution of the qubits over four parties,
+  $\mathrm{GM}^{(4)}_3(a)=\bigl(\tfrac19-a\bigr)I_{3,3}$.
+\end{theorem}
+\begin{proof}
+  \leanok
+  By Theorem~\ref{thm:renyi_three_graph_state} each multi-entropy in $\mathrm{GM}^{(4)}_3$ and in
+  $I_{3,3}$ is a combination of the ranks of cut matrices, and a cut matrix depends only on which of
+  the four parties share a label. Collecting the coefficients of the fifteen patterns gives the
+  identity.
+\end{proof}
