@@ -13,6 +13,7 @@ complete. Claims held by other sessions are left out.
 | The stabilizer entropy gap of a gauge-invariant subspace is nonzero for nonabelian gauge groups: "We expect non-abelianity of the gauge group directly affects the computational cost in terms of non-stabilizer resource" | arXiv:2601.15842, conclusions | An expectation; a precise form is **proved in Lean** for groups of odd order and **refuted in Lean** for even order, see [`gauge_stabilizer_gap.md`](gauge_stabilizer_gap.md) |
 | The ground space of the doubled Fibonacci string-net model on the torus has no orthogonal basis of states with quantized mutual information | arXiv:2605.22424, section on the Fibonacci string-net model | **Proved** in Lean, in the stronger form that no two such states are orthogonal; see [`fibonacci_mutual_information.md`](fibonacci_mutual_information.md) |
 | The Wigner distance of an `n`-qubit GHZ phase state to the stabilizer polytope is `2^{⌊n/2⌋-1}(|sin φ| + |cos φ| - 1)` for every `n ≥ 2` | arXiv:2603.20792, `conj:ghz_parity` | **Proved** in Lean, see [`ghz_wigner_distance.md`](ghz_wigner_distance.md) |
+| For stabilizer states, `GM_3^{(4)}(a) = (1/9 - a) I_3`; "Whether there is a similar counting argument for n = 3 case is an open question" | arXiv:2607.06050 (open for qubits also in arXiv:2612.15680) | **Proved** in Lean for graph states, on paper for all stabilizer states; see [`multi_entropy_stabilizer.md`](multi_entropy_stabilizer.md) |
 
 ## Considered
 

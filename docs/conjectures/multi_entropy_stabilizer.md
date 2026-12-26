@@ -1,7 +1,29 @@
 # Genuine multi-entropy of qubit stabilizer states at Rényi index 3
 
-**Status.** A complete paper proof, not formalized. Every step was checked numerically with exact
-arithmetic on random graph states.
+**Status.** Proved in Lean for graph states, without `sorry`; the reduction from stabilizer states to
+graph states (local Clifford equivalence) is a paper step, recorded as a scope restriction in
+`docs/paper-gaps/multi_entropy_graph_states.tex`. The full paper proof below covers all qubit stabilizer
+states.
+
+## In Lean
+
+`QICLean/Entropy/MultiEntropy/`, namespace `MultiEntropy`. The definitions follow the source's
+Appendix A for an arbitrary state; graph states enter only in the theorems.
+
+| Statement | Declaration |
+|---|---|
+| `Z_n^{(q)}`, `S_n^{(q)}`, `I_{3,n}`, `GM_n^{(4)}(a)` | `replicaContraction`, `multiEntropy`, `tripartiteInformation`, `genuineMultiEntropy` |
+| For a graph state, `S_3^{(q)} = (log 2 / (4 · 3^{q-2})) Σ_k rank_{F_2}(cut matrix of k)` | `multiEntropy_three_graphState` |
+| `GM_3^{(4)}(a) = (1/9 - a) I_{3,3}` for every graph state and four-party map | `genuineMultiEntropy_three_graphState` |
+
+The Lean proof does not use the normal form of Bravyi, Fattal and Gottesman. The Gauss sum of the replica
+phase is `2^N` modulo `3` (the translations of the copies form a `3`-group whose fixed configurations
+are constant), so it does not vanish; its square is `|W| |R|`; the radical is the kernel of a circulant
+matrix whose rank splits over the field with four elements into the ranks of cut matrices
+(`BinaryGaussSum`, `CubeRootFourier`, `GraphStatePolar`, `RenyiThree`). The four-party identity is then
+a cancellation among the ranks of the cut matrices of the 15 equality patterns of the labels. The
+statement does not need the sign of `Z_3`, since the definition takes the logarithm of its absolute
+value; positivity is proved on paper below but not in Lean.
 
 ## The source
 
