@@ -2159,6 +2159,7 @@ public import QICLean.Spectral.Eigenvalue.CompactSVD
 public import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
 public import QICLean.Spectral.Eigenvalue.ConstantTracePowers
 public import QICLean.Spectral.Eigenvalue.DiagonalExpectation
+public import QICLean.Spectral.Eigenvalue.Diamagnetic
 public import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
 public import QICLean.Spectral.Eigenvalue.EigenspaceMap
 public import QICLean.Spectral.Eigenvalue.GlobalGap
