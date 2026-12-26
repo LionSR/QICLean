@@ -562,3 +562,22 @@ The source's own 2D `ℤ₂` system is just the plaquette equation, which positi
 
 The same snake argument needs, in place of finite-dimensionality, the truncated SD equations on
 trigonometric polynomials of the snake. This is not done.
+
+### Lean status of the 2D results
+
+- **U(1)**, the source's own system (eqs. `lpeq2d` and `sqmatrix2d`):
+  `QICLean/Probability/Gibbs/U1PlaneBootstrap.lean`. The exact moments are feasible
+  (`isFeasible_wstar`), and every feasible point has
+  `|w_1 − w*_1| ≤ 2/((n−1)! λ^{n−1})` (`abs_sub_wstar_le`). The reduction of the infinite 2D
+  lattice to the one-plaquette law (temporal gauge, tex lines 655–671) is taken as the definition
+  of `w*`.
+- **`ℤ₂`, chain core:** `QICLean/Probability/Gibbs/PlaquetteChain.lean`,
+  `abs_sub_tanh_pow_le`. A linear functional on functions of `n` plaquette signs with `ω 1 = 1`,
+  the adjacent pair-flip equations and `|ω(∏ q)| ≤ 1` has
+  `|ω(∏_A q) − tanh(J)^{|A|}| ≤ |tanh J|^{n−|A|}/(1 − |tanh J|^n)`.
+  - The engine gives constancy of the density on parity classes
+    (`FlipEquations.single_div_eq_of_reflTransGen`).
+  - Connectivity within a parity class is `reflTransGen_pairFlip`.
+  - Not formalized: the passage from the square-lattice Wilson-loop bootstrap to this functional
+    (the strip characters as Wilson loops of length `≤ 6n`, and `σ_ℓ w_ℓ = q_k + q_{k+1}`).
+- **U(1) full loop bootstrap in 2D** (without the source's gauge fixing): open.

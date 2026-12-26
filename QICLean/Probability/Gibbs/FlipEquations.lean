@@ -76,6 +76,38 @@ theorem apply_eq_sum [DecidableEq Ω] (ω : (Ω → ℝ) →ₗ[ℝ] ℝ) (F : �
   conv_lhs => rw [hF]
   simp [map_sum, map_smul]
 
+omit [Fintype Ω] in
+/-- Under the flip equation of a move `T`, the density `ω(δ_σ)/ρ(σ)` takes the same value at
+`σ` and `T σ`. -/
+theorem single_div_eq_of_satisfiesFlip [DecidableEq Ω] {ρ : Ω → ℝ} (hρ : ∀ σ, 0 < ρ σ)
+    {T : Ω ≃ Ω} {ω : (Ω → ℝ) →ₗ[ℝ] ℝ} (hω : SatisfiesFlip ρ T ω) (σ : Ω) :
+    ω (Pi.single (T σ) 1) / ρ (T σ) = ω (Pi.single σ 1) / ρ σ := by
+  have h := hω (Pi.single (T σ) 1)
+  have hfun : (fun τ ↦ (Pi.single (T σ) (1 : ℝ) : Ω → ℝ) (T τ) * (ρ (T τ) / ρ τ)) =
+      (ρ (T σ) / ρ σ) • (Pi.single σ (1 : ℝ) : Ω → ℝ) := by
+    ext τ
+    by_cases hτ : τ = σ
+    · subst hτ; simp
+    · have : T τ ≠ T σ := fun h ↦ hτ (T.injective h)
+      simp [hτ, this]
+  rw [hfun, map_smul, smul_eq_mul] at h
+  rw [h]
+  have := (hρ σ).ne'; have := (hρ (T σ)).ne'
+  field_simp
+
+omit [Fintype Ω] in
+/-- The density `ω(δ_σ)/ρ(σ)` is constant along any chain of moves whose flip equations hold. -/
+theorem single_div_eq_of_reflTransGen [DecidableEq Ω] {ρ : Ω → ℝ} (hρ : ∀ σ, 0 < ρ σ)
+    {ω : (Ω → ℝ) →ₗ[ℝ] ℝ} {R : Ω → Ω → Prop}
+    (hR : ∀ a b, R a b → ∃ T : Ω ≃ Ω, SatisfiesFlip ρ T ω ∧ T a = b) {σ τ : Ω}
+    (h : Relation.ReflTransGen R σ τ) :
+    ω (Pi.single τ 1) / ρ τ = ω (Pi.single σ 1) / ρ σ := by
+  induction h with
+  | refl => rfl
+  | tail _ hbc ih =>
+    obtain ⟨T, hT, rfl⟩ := hR _ _ hbc
+    rw [single_div_eq_of_satisfiesFlip hρ hT, ih]
+
 /-- **Uniqueness from the flip equations.** If the moves `T i` connect any two configurations, a
 linear functional satisfying all their flip equations is `ω 1` times the Gibbs expectation. -/
 theorem eq_smul_gibbs {ι : Type*} {ρ : Ω → ℝ} (hρ : ∀ σ, 0 < ρ σ) (T : ι → Ω ≃ Ω)
