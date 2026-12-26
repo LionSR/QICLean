@@ -21,8 +21,9 @@ Request changes for:
 - **Duplication.** A result that Mathlib or this library already has, or one stated in a
   narrower form than its proof gives.
 - **Prose** in the blueprint and docstrings that breaks the prose rules: Lean or software
-  jargon, or a proof sketch in words where the argument rests on an identity, limit or
-  inequality that should be displayed.
+  jargon, a proof in words where the argument rests on an identity, limit or inequality
+  that should be displayed, or a proof that retells the verification (more than about 60
+  words beside its formulas; see "Proofs Are Short" in `docs/blueprint_style_guide.md`).
 - **Paper-gap notes** that do not meet `docs/paper-gaps/policy.tex`.
 - **Breaking changes** to a declaration TNLean uses, without the coordination described in
   `CLAUDE.md`.
