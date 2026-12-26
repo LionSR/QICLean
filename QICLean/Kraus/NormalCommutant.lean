@@ -13,7 +13,6 @@ public import Mathlib.Algebra.Module.Submodule.Range
 public import Mathlib.Data.Matrix.Basis
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.LinearAlgebra.UnitaryGroup
-import QICLean.Algebra.Unitary.MatrixGramConjugation
 import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Analysis.CStarAlgebra.Classes
@@ -60,96 +59,6 @@ theorem IsNormal.eq_smul_one_of_commute
   obtain ⟨c, hc⟩ := Matrix.isScalar_of_commute_span_eq_top S hN hwords
   refine ⟨c, ?_⟩
   rw [hc, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-
-/-- **Relative equation eq3:proof.IV.12.** If two invertible Gram matrices
-induce the same conjugation on every letter of a normal finite Kraus family,
-then one Gram matrix is a positive real multiple of the other:
-$X^\dagger X=\omega Y^\dagger Y$ with $\omega>0$.
-
-This is the conclusion drawn from the second displayed diagram in the proof
-of Proposition 4.13 of arXiv:1606.00608, lines 1914--1921.  It compares the
-sector $k$ directly with the distinguished sector $1$ and does not assume that
-the matrices of the representative family are self-adjoint. -/
-theorem IsNormal.gram_eq_pos_smul_gram_of_gram_conj_eq
-    {A : ι → Matrix (Fin D) (Fin D) ℂ} (hA : Kraus.IsNormal A)
-    {X Y : Matrix (Fin D) (Fin D) ℂ} (hX : IsUnit X.det) (hY : IsUnit Y.det)
-    (hgram : ∀ i,
-      Xᴴ * X * A i * (Xᴴ * X)⁻¹ = Yᴴ * Y * A i * (Yᴴ * Y)⁻¹) :
-    ∃ ω : ℝ, 0 < ω ∧ Xᴴ * X = (ω : ℂ) • (Yᴴ * Y) := by
-  have hGY : IsUnit (Yᴴ * Y).det := by
-    rw [Matrix.det_mul, Matrix.det_conjTranspose]
-    exact hY.star.mul hY
-  have hcomm : ∀ i, (Yᴴ * Y)⁻¹ * (Xᴴ * X) * A i =
-      A i * ((Yᴴ * Y)⁻¹ * (Xᴴ * X)) := fun i =>
-    Matrix.commute_gram_ratio_of_gram_conj_eq hX hY (hgram i)
-  obtain ⟨c, hc⟩ := hA.eq_smul_one_of_commute hcomm
-  have hcGram : Xᴴ * X = c • (Yᴴ * Y) := by
-    calc
-      Xᴴ * X = (Yᴴ * Y) * ((Yᴴ * Y)⁻¹ * (Xᴴ * X)) := by
-        rw [← Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hGY, Matrix.one_mul]
-      _ = (Yᴴ * Y) * (c • 1) := by rw [hc]
-      _ = c • (Yᴴ * Y) := by
-        rw [Matrix.mul_smul, Matrix.mul_one]
-  rcases Nat.eq_zero_or_pos D with hD | hD
-  · subst D
-    refine ⟨1, by positivity, ?_⟩
-    ext i
-    exact i.elim0
-  · let i : Fin D := ⟨0, hD⟩
-    have hGXpd : (Xᴴ * X).PosDef :=
-      Matrix.PosDef.conjTranspose_mul_self X
-        (Matrix.mulVec_injective_of_det_ne_zero hX.ne_zero)
-    have hGYpd : (Yᴴ * Y).PosDef :=
-      Matrix.PosDef.conjTranspose_mul_self Y
-        (Matrix.mulVec_injective_of_det_ne_zero hY.ne_zero)
-    have hcEntry : (Xᴴ * X) i i = c * (Yᴴ * Y) i i := by
-      simpa [Matrix.smul_apply] using congr_fun (congr_fun hcGram i) i
-    have hcPos : (0 : ℂ) < c := by
-      apply pos_of_mul_pos_left
-      · rw [← hcEntry]
-        exact hGXpd.diag_pos
-      · exact hGYpd.diag_pos.le
-    obtain ⟨hcRe, hcIm⟩ := Complex.pos_iff.mp hcPos
-    refine ⟨c.re, hcRe, ?_⟩
-    rw [hcGram]
-    congr 1
-    exact (Complex.ext (Complex.ofReal_re c.re)
-      (by rw [Complex.ofReal_im]; exact hcIm)).symm
-
-/-- **Equation eq3 with the distinguished gauge fixed to the identity.**
-If an invertible gauge's Gram conjugation fixes every member of a normal finite
-Kraus family, then its Gram matrix is a positive real multiple of the identity.
-
-Source: arXiv:1606.00608, proof of Proposition 4.13, lines 1903--1921. -/
-theorem IsNormal.gram_eq_pos_smul_one_of_gram_conj_eq
-    {A : ι → Matrix (Fin D) (Fin D) ℂ} (hA : Kraus.IsNormal A)
-    {X : Matrix (Fin D) (Fin D) ℂ} (hX : IsUnit X.det)
-    (hgram : ∀ i, Xᴴ * X * A i * (Xᴴ * X)⁻¹ = A i) :
-    ∃ ω : ℝ, 0 < ω ∧ Xᴴ * X = (ω : ℂ) • 1 := by
-  have hOne : IsUnit (1 : Matrix (Fin D) (Fin D) ℂ).det := by
-    simp
-  obtain ⟨ω, hω, hGram⟩ :=
-    hA.gram_eq_pos_smul_gram_of_gram_conj_eq hX hOne (fun i => by
-      simpa using hgram i)
-  exact ⟨ω, hω, by simpa using hGram⟩
-
-/-- **Conditional relative equation eq3 from a common dressed target.** If two
-invertible gauges dress every member of a normal finite Kraus family to the
-same target, then their Gram matrices differ by a positive real scalar. The
-target may depend on the letter.
-
-This is an algebraic consequence of the Figure 8 equality in
-arXiv:1606.00608, proof of Proposition 4.13, lines 1909--1921.  It is not the
-source-facing reflected marked-chain statement. -/
-theorem IsNormal.gram_eq_pos_smul_gram_of_common_dressed_target
-    {A C : ι → Matrix (Fin D) (Fin D) ℂ} (hA : Kraus.IsNormal A)
-    {X Y : Matrix (Fin D) (Fin D) ℂ} (hX : IsUnit X.det) (hY : IsUnit Y.det)
-    (hdX : ∀ i, X * A i * X⁻¹ = X⁻¹ᴴ * C i * Xᴴ)
-    (hdY : ∀ i, Y * A i * Y⁻¹ = Y⁻¹ᴴ * C i * Yᴴ) :
-    ∃ ω : ℝ, 0 < ω ∧ Xᴴ * X = (ω : ℂ) • (Yᴴ * Y) :=
-  hA.gram_eq_pos_smul_gram_of_gram_conj_eq hX hY fun i =>
-    Matrix.gram_conj_eq_gram_conj_of_common_dressed_target
-      hX hY (hdX i) (hdY i)
 
 /-- **Equation eq3:proof.IV.12 in the normalization $X_{\alpha,1} = \Id$.**
 If $X \ne 0$ and the Gram matrix $X^\dagger X$ commutes with every matrix of

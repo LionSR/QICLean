@@ -59,8 +59,7 @@ theorem exists_eval_one_eq_sum (n : ℕ) {δ : ℝ} (hδ : 0 < δ) :
     have h : δ * (j + 2) = δ * (i + 2) := (div_eq_div_iff hi.ne' hj.ne').1 hij
     exact Fin.ext (by exact_mod_cast (add_right_cancel (mul_left_cancel₀ hδ.ne' h)).symm)
   refine ⟨fun i ↦ (Lagrange.basis Finset.univ τ i).eval 1, τ, fun i ↦ ⟨by positivity, ?_⟩, ?_⟩
-  · have hi : (0 : ℝ) ≤ (i : ℕ) := Nat.cast_nonneg _
-    exact div_lt_self hδ (by linarith)
+  · exact div_lt_self hδ (by linarith)
   · intro P hP
     have hdeg : P.degree < (Finset.univ : Finset (Fin (n + 1))).card := by
       rw [Finset.card_univ, Fintype.card_fin]

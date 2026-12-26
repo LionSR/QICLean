@@ -339,7 +339,7 @@ theorem norm_placeBetween_le [∀ v, Fintype (X v)] [∀ v, Fintype (Y v)]
     (hXY : ∀ v ∉ D, Y v = X v) (K : Matrix (RegionConfig Y D) (RegionConfig X D) ℂ) :
     ‖placeBetween D hXY K‖ ≤ ‖K‖ := by
   classical
-  refine (l2_opNorm_reindex_le _ _ _).trans ?_
+  refine (l2_opNorm_reindex _ _ _).le.trans ?_
   rw [l2_opNorm_kronecker]
   exact mul_le_of_le_one_right (norm_nonneg K) (l2_opNorm_toMatrix_toPEquiv_le _)
 
@@ -357,7 +357,7 @@ theorem norm_submatrix_singleton_le [∀ v, Fintype (X v)] [∀ v, Fintype (Y v)
         Subtype.ext (Finset.mem_singleton.mp v.property)
       exact h,
     fun a ↦ ⟨fun v ↦ cast (congrArg T (Finset.mem_singleton.mp v.property).symm) a, rfl⟩⟩
-  exact l2_opNorm_reindex_le (Equiv.ofBijective _ (hb Y)).symm (Equiv.ofBijective _ (hb X)).symm A
+  exact (l2_opNorm_reindex (Equiv.ofBijective _ (hb Y)).symm (Equiv.ofBijective _ (hb X)).symm A).le
 
 /-- **A placed product operator is a product operator**: placing `⊗_{w ∈ D} K w` between two
 systems is the product of the `K w` on `D` and of the identifications of the equal bases outside
@@ -439,7 +439,7 @@ theorem norm_subregionPlaceBetween_le [∀ v, Fintype (X v)] [∀ v, Fintype (Y 
     (K : Matrix (RegionConfig Y D) (RegionConfig X D) ℂ) :
     ‖subregionPlaceBetween hDU hXY K‖ ≤ ‖K‖ := by
   classical
-  exact (norm_placeBetween_le _ _).trans (l2_opNorm_reindex_le _ _ K)
+  exact (norm_placeBetween_le _ _).trans (l2_opNorm_reindex _ _ K).le
 
 /-- **Nested placement between two systems.** Placing the extension of `K` from `D` to `U`
 gives the placement of `K`. -/

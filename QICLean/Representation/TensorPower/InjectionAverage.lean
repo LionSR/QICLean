@@ -110,7 +110,7 @@ theorem placeOp_one (ι : Fin m ↪ Fin k) : placeOp ι (1 : Matrix (Fin m → �
 /-- `‖G_ι‖ ≤ ‖G‖` in the operator norm. -/
 theorem l2_opNorm_placeOp_le (ι : Fin m ↪ Fin k) (G : Matrix (Fin m → Ω) (Fin m → Ω) ℂ) :
     ‖placeOp ι G‖ ≤ ‖G‖ := by
-  rw [placeOp, l2_opNorm_reindex_equiv]
+  rw [placeOp, l2_opNorm_reindex]
   exact l2_opNorm_kronecker_one_le G
 
 /-- **Injection average** (`05-replicas.tex`, lines 714–716): `𝒯_{k,m}(G)` is the average of `G_ι`

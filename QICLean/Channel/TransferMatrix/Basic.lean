@@ -52,8 +52,6 @@ with composition. We also relate it to the Kraus representation.
 * `transferMatrix_hasEigenvalue_iff`: a map and its transfer matrix have the same eigenvalues
 * `transferMatrix_kraus`: for a Kraus map `T(X) = ∑ᵢ Kᵢ X Kᵢ†`, the transfer
   matrix is `∑ᵢ K'ᵢ ⊗ₖ Kᵢ`
-* `IsPositiveMap.comp_unitaryConjLM`: positive maps remain positive after
-  precomposition with a conjugation map
 * `trace_comp_unitaryConjLM_of_conj_traceAdjointMap_one`,
   `comp_unitaryConjLM_positive_tracePreserving_of_conj_traceAdjointMap_one`,
   `comp_unitaryConjLM_inv_cfc_sqrt_traceAdjointMap_one`, and

@@ -8,7 +8,6 @@ module
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Identities
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import QICLean.ManyBody.Sites.OrderedNorm
-import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -212,6 +211,26 @@ theorem monotoneOn_orderedLocalitySup {A B C : Finset (integerBox a b)}
   rw [← pieceEvolution_truncateSteps (fun _ ↦ True) β P ht₁ hle]
   exact orderedNorm_pieceEvolution_le_orderedLocalitySup hcover β (truncateSteps P t₁) t₂
 
+/-- The ordered product norm of a Duhamel integral over a schedule is at most `β` times the integral
+of a bound for its integrand. -/
+theorem orderedProductNorm_integral_activeHam_le {R₁ R₂ : Finset (integerBox a b)}
+    (hcover : R₁ ∪ R₂ = Finset.univ) {r_H : ℕ} {J β : ℝ} (hJ : 0 ≤ J) (hβ : 0 ≤ β)
+    (P : List (LocalStep X r_H J)) {t : ℝ} (ht : 0 ≤ t)
+    {F : LocalTermFamily X r_H J → ℝ → Matrix (Config X) (Config X) ℂ}
+    (hF : ∀ K, Continuous (F K)) {g : ℝ → ℝ} (hg : IntervalIntegrable g volume 0 t)
+    (h : ∀ s ∈ Set.Icc 0 t, orderedProductNorm R₁ R₂ (F (activeHam hJ P s) s) ≤ g s) :
+    orderedProductNorm R₁ R₂
+        ((-(Complex.I * (β : ℂ))) • ∫ s in (0 : ℝ)..t, F (activeHam hJ P s) s) ≤
+      β * ∫ s in (0 : ℝ)..t, g s := by
+  rw [orderedProductNorm_smul]
+  have hc : ‖(-(Complex.I * (β : ℂ)))‖ = β := by simp [abs_of_nonneg hβ]
+  rw [hc]
+  gcongr
+  exact (orderedProductNorm_intervalIntegral_le hcover ht (intervalIntegrable_activeHam_comp hJ P ht
+    F fun K ↦ (hF K).continuousOn)).trans (intervalIntegral.integral_mono_on ht
+      (intervalIntegrable_activeHam_comp hJ P ht (fun K s ↦ orderedProductNorm R₁ R₂ (F K s))
+        fun K ↦ ((continuous_orderedProductNorm hcover).comp (hF K)).continuousOn) hg h)
+
 /-! ### Approximate factorization bound (Kim, Eq. 278) -/
 
 /-- **Approximate factorization bound** (Kim, Eq. 278):
@@ -246,48 +265,31 @@ theorem orderedNorm_pieceEvolution_sub_one_le {A B C : Finset (integerBox a b)}
     simp only [orderedNorm]
     rw [orderedProductNorm_mul_unitary_right (hQ_s t) (hQ_u t),
       orderedProductNorm_mul_unitary_left (hUAB_s t) (hUAB_u t)]
-  have hG_int : IntervalIntegrable
-      (fun s ↦ (UAB s)ᴴ * differenceOp B C β P s (KR (activeHam hJ P s)) * (Q s)ᴴ) volume 0 t := by
-    refine intervalIntegrable_activeHam_comp hJ P ht
-      (fun K s ↦ (UAB s)ᴴ * differenceOp B C β P s (KR K) * (Q s)ᴴ) fun K ↦ ?_
-    have h1 : Continuous UAB := continuous_pieceEvolution _ β P
-    have h2 : Continuous U := continuous_pieceEvolution _ β P
-    have h3 : Continuous UB := continuous_pieceEvolution _ β P
-    have h4 : Continuous UBC := continuous_pieceEvolution _ β P
-    have hD : Continuous (fun s ↦ differenceOp B C β P s (KR K)) :=
-      (continuous_const.mul h2).sub
-        (h2.mul (((continuous_star.comp h4).mul continuous_const).mul h4))
-    have hQc : Continuous (fun s ↦ (Q s)ᴴ) := by
-      have : (fun s ↦ (Q s)ᴴ) = fun s ↦ (UBC s)ᴴ * UB s := by
-        funext s; simp [Q, Matrix.conjTranspose_mul]
-      rw [this]; exact (continuous_star.comp h4).mul h3
-    exact (((continuous_star.comp h1).mul hD).mul hQc).continuousOn
-  have hnorm_c : ‖(-(Complex.I * (β : ℂ)))‖ = β := by
-    rw [norm_neg, norm_mul, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_nonneg hβ]
-  have hrew : (UAB t)ᴴ * U t * (Q t)ᴴ = 1 + ((UAB t)ᴴ * U t * (Q t)ᴴ - 1) := by abel
+  have h1 : Continuous UAB := continuous_pieceEvolution _ β P
+  have h2 : Continuous U := continuous_pieceEvolution _ β P
+  have h3 : Continuous UB := continuous_pieceEvolution _ β P
+  have h4 : Continuous UBC := continuous_pieceEvolution _ β P
+  have hD (K : LocalTermFamily X r_H J) : Continuous (fun s ↦ differenceOp B C β P s (KR K)) :=
+    (continuous_const.mul h2).sub
+      (h2.mul (((continuous_star.comp h4).mul continuous_const).mul h4))
+  have hF (K : LocalTermFamily X r_H J) :
+      Continuous (fun s ↦ (UAB s)ᴴ * differenceOp B C β P s (KR K) * (Q s)ᴴ) :=
+    ((continuous_star.comp h1).mul (hD K)).mul
+      (continuous_star.comp ((continuous_star.comp h3).mul h4))
   calc orderedNorm A B C (U t)
-      = orderedNorm A B C (1 + ((UAB t)ᴴ * U t * (Q t)ᴴ - 1)) := by rw [hinv_t, ← hrew]
-    _ ≤ orderedNorm A B C 1 + orderedNorm A B C ((UAB t)ᴴ * U t * (Q t)ᴴ - 1) :=
-        orderedProductNorm_add_le hcov _ _
+      = orderedNorm A B C (1 + ((UAB t)ᴴ * U t * (Q t)ᴴ - 1)) := by rw [hinv_t, add_sub_cancel]
     _ ≤ 1 + orderedNorm A B C ((UAB t)ᴴ * U t * (Q t)ᴴ - 1) :=
-        add_le_add (orderedProductNorm_one_le _ _) le_rfl
-    _ = 1 + β * orderedNorm A B C
-          (∫ s in (0 : ℝ)..t,
-            (UAB s)ᴴ * differenceOp B C β P s (KR (activeHam hJ P s)) * (Q s)ᴴ) := by
-        simp only [orderedNorm]
-        rw [factorization_integral_eq hcover hdist hJ β P ht, orderedProductNorm_smul, hnorm_c]
+        (orderedProductNorm_add_le hcov _ _).trans
+          (add_le_add (orderedProductNorm_one_le _ _) le_rfl)
     _ ≤ 1 + β * ∫ s in (0 : ℝ)..t,
-          orderedNorm A B C ((UAB s)ᴴ * differenceOp B C β P s (KR (activeHam hJ P s)) * (Q s)ᴴ) :=
-        add_le_add le_rfl (mul_le_mul_of_nonneg_left
-          (orderedProductNorm_intervalIntegral_le hcov ht hG_int) hβ)
-    _ = 1 + β * ∫ s in (0 : ℝ)..t,
           orderedNorm A B C (differenceOp B C β P s (KR (activeHam hJ P s))) := by
-        congr 2
-        refine intervalIntegral.integral_congr fun s _ ↦ ?_
-        simp only [orderedNorm]
+        rw [orderedNorm, factorization_integral_eq hcover hdist hJ β P ht]
+        refine add_le_add le_rfl (orderedProductNorm_integral_activeHam_le hcov hJ hβ P ht hF
+          (intervalIntegrable_activeHam_comp hJ P ht (fun K s ↦ orderedNorm A B C
+            (differenceOp B C β P s (KR K))) fun K ↦
+              ((continuous_orderedProductNorm hcov).comp (hD K)).continuousOn) fun s _ ↦ ?_)
         rw [orderedProductNorm_mul_unitary_right (hQ_s s) (hQ_u s),
-          orderedProductNorm_mul_unitary_left (hUAB_s s) (hUAB_u s)]
+          orderedProductNorm_mul_unitary_left (hUAB_s s) (hUAB_u s), orderedNorm]
 
 end LocalitySup
 
@@ -320,18 +322,7 @@ theorem localityPartialPoly_anti_dist (r_H : ℕ) {d₁ d₂ : ℕ} (hd : d₁ �
 theorem intervalIntegrable_localityPartialPoly (r_H distA : ℕ) (α : ℝ) (N : ℕ) (s : ℝ) :
     IntervalIntegrable (localityPartialPoly r_H distA α N) volume 0 s := by
   unfold localityPartialPoly
-  have hsum : ∀ T : Finset ℕ, IntervalIntegrable
-      (fun r ↦ ∑ n ∈ T, (α * r) ^ n / (n.factorial : ℝ)) volume 0 s := by
-    intro T; classical
-    induction T using Finset.induction_on with
-    | empty => simp
-    | insert m T hm ih =>
-      simp_rw [Finset.sum_insert hm]
-      exact ((by fun_prop : Continuous fun r ↦ (α * r) ^ m / (m.factorial : ℝ)).intervalIntegrable
-        0 s).add ih
-  exact (hsum _).add
-    ((by fun_prop : Continuous fun r ↦ 2 * ((α * r) ^ N / (N.factorial : ℝ))).intervalIntegrable
-      0 s)
+  exact Continuous.intervalIntegrable (by fun_prop) 0 s
 
 theorem integral_alpha_pow_div_factorial (α : ℝ) (n : ℕ) {s : ℝ} (hs : 0 ≤ s) :
     ∫ r in (0 : ℝ)..s, α * ((α * r) ^ n / (n.factorial : ℝ)) =
@@ -359,79 +350,29 @@ theorem integral_localityPartialPoly_step (r_H distA : ℕ) (α : ℝ) (N : ℕ)
         α * ((if distA ≤ r_H then (1 : ℝ) else 0) +
           localityPartialPoly r_H (distA - r_H) α N r) =
       localityPartialPoly r_H distA α (N + 1) s := by
-  let S := (Finset.Icc 1 N).filter (fun n ↦ distA - r_H ≤ n * r_H)
-  have hrew : (fun r ↦ α * ((if distA ≤ r_H then (1 : ℝ) else 0) +
-        localityPartialPoly r_H (distA - r_H) α N r)) =
-      fun r ↦ (α * (if distA ≤ r_H then (1 : ℝ) else 0)) +
-        ((∑ n ∈ S, α * ((α * r) ^ n / (n.factorial : ℝ))) +
-          2 * (α * ((α * r) ^ N / (N.factorial : ℝ)))) := by
-    funext r
-    simp only [localityPartialPoly, S, mul_add, Finset.mul_sum]
-    ring
-  have hsum_int : ∀ T : Finset ℕ,
-      IntervalIntegrable (fun r ↦ ∑ n ∈ T, α * ((α * r) ^ n / (n.factorial : ℝ))) volume 0 s ∧
-      ∫ r in (0 : ℝ)..s, (∑ n ∈ T, α * ((α * r) ^ n / (n.factorial : ℝ))) =
-        ∑ n ∈ T, (α * s) ^ (n + 1) / ((n + 1).factorial : ℝ) := by
-    intro T
-    classical
-    induction T using Finset.induction_on with
-    | empty => simp
-    | insert a T ha ih =>
-      have ha_int : IntervalIntegrable
-          (fun r ↦ α * ((α * r) ^ a / (a.factorial : ℝ))) volume 0 s :=
-        (by fun_prop : Continuous fun r ↦ α * ((α * r) ^ a / (a.factorial : ℝ))).intervalIntegrable
-          0 s
-      simp_rw [Finset.sum_insert ha]
-      refine ⟨ha_int.add ih.1, ?_⟩
-      rw [intervalIntegral.integral_add ha_int ih.1, integral_alpha_pow_div_factorial α a hs, ih.2]
-  have h1_int : IntervalIntegrable (fun _ : ℝ ↦ α * (if distA ≤ r_H then (1 : ℝ) else 0))
-      volume 0 s := continuous_const.intervalIntegrable 0 s
-  have h3_int : IntervalIntegrable (fun r ↦ 2 * (α * ((α * r) ^ N / (N.factorial : ℝ))))
-      volume 0 s := by
-    have hcont : Continuous (fun r : ℝ ↦ 2 * (α * ((α * r) ^ N / (N.factorial : ℝ)))) := by
-      fun_prop
-    exact hcont.intervalIntegrable 0 s
-  rw [hrew, intervalIntegral.integral_add h1_int ((hsum_int S).1.add h3_int),
-    intervalIntegral.integral_add (hsum_int S).1 h3_int, (hsum_int S).2,
-    intervalIntegral.integral_const, smul_eq_mul, sub_zero,
-    intervalIntegral.integral_const_mul, integral_alpha_pow_div_factorial α N hs]
-  have hset : (Finset.Icc 1 (N + 1)).filter (fun m ↦ distA ≤ m * r_H) =
-      (if distA ≤ r_H then {1} else ∅) ∪ S.image (· + 1) := by
-    ext m
-    simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_union, Finset.mem_image, S]
-    split_ifs with h1
-    · simp only [Finset.mem_singleton]
-      constructor
-      · rintro ⟨⟨hm1, hmN⟩, hdist⟩
-        rcases eq_or_lt_of_le hm1 with rfl | hgt
-        · exact Or.inl rfl
-        · refine Or.inr ⟨m - 1, ⟨⟨by omega, by omega⟩, ?_⟩, by omega⟩
-          have : (m - 1) * r_H + r_H = m * r_H := by rw [← Nat.succ_mul]; congr 1; omega
-          omega
-      · rintro (rfl | ⟨n, ⟨⟨hn1, hnN⟩, hdist⟩, rfl⟩)
-        · exact ⟨⟨le_rfl, Nat.succ_le_succ (Nat.zero_le N)⟩, by simpa using h1⟩
-        · refine ⟨⟨by omega, by omega⟩, ?_⟩
-          rw [Nat.add_mul, one_mul]; omega
-    · simp only [Finset.notMem_empty, false_or]
-      constructor
-      · rintro ⟨⟨hm1, hmN⟩, hdist⟩
-        have hne1 : m ≠ 1 := fun h ↦ h1 (by simpa [h] using hdist)
-        refine ⟨m - 1, ⟨⟨by omega, by omega⟩, ?_⟩, by omega⟩
-        have : (m - 1) * r_H + r_H = m * r_H := by rw [← Nat.succ_mul]; congr 1; omega
-        omega
-      · rintro ⟨n, ⟨⟨hn1, hnN⟩, hdist⟩, rfl⟩
-        refine ⟨⟨by omega, by omega⟩, ?_⟩
-        rw [Nat.add_mul, one_mul]; omega
-  have hdisj : Disjoint (if distA ≤ r_H then ({1} : Finset ℕ) else ∅) (S.image (· + 1)) := by
-    split_ifs
-    · rw [Finset.disjoint_singleton_left]; simp [S]
-    · exact Finset.disjoint_empty_left _
-  unfold localityPartialPoly
-  rw [hset, Finset.sum_union hdisj, Finset.sum_image (fun _ _ _ _ h ↦ Nat.succ.inj h)]
-  have hterm1 : s * (α * (if distA ≤ r_H then (1 : ℝ) else 0)) =
-      ∑ m ∈ (if distA ≤ r_H then ({1} : Finset ℕ) else ∅), (α * s) ^ m / (m.factorial : ℝ) := by
-    split_ifs <;> simp [mul_comm]
-  rw [hterm1, ← add_assoc]
+  have hint (n : ℕ) : IntervalIntegrable (fun r ↦ α * ((α * r) ^ n / (n.factorial : ℝ)))
+      volume 0 s := Continuous.intervalIntegrable (by fun_prop) 0 s
+  have hsum (T : Finset ℕ) : IntervalIntegrable
+      (fun r ↦ ∑ n ∈ T, α * ((α * r) ^ n / (n.factorial : ℝ))) volume 0 s :=
+    Continuous.intervalIntegrable (by fun_prop) 0 s
+  -- the terms of degree at least two are shifted by one
+  have hshift (f : ℕ → ℝ) : ∑ n ∈ Finset.Icc 1 (N + 1), f n =
+      f 1 + ∑ n ∈ Finset.Icc 1 N, f (n + 1) := by
+    induction N with
+    | zero => simp
+    | succ N ih =>
+      rw [Finset.sum_Icc_succ_top (by omega), ih, Finset.sum_Icc_succ_top (by omega), add_assoc]
+  have hdist (n : ℕ) : distA ≤ (n + 1) * r_H ↔ distA - r_H ≤ n * r_H := by
+    rw [add_one_mul, Nat.sub_le_iff_le_add]
+  simp only [localityPartialPoly, mul_add, Finset.mul_sum, mul_left_comm α 2]
+  rw [intervalIntegral.integral_add (by simp)
+      ((hsum _).add ((hint N).const_mul 2)),
+    intervalIntegral.integral_add (hsum _) ((hint N).const_mul 2),
+    intervalIntegral.integral_finsetSum fun n _ ↦ hint n,
+    intervalIntegral.integral_const_mul 2, integral_alpha_pow_div_factorial α N hs,
+    Finset.sum_filter, Finset.sum_filter, hshift]
+  simp only [integral_alpha_pow_div_factorial α _ hs, hdist, intervalIntegral.integral_const]
+  by_cases h : distA ≤ r_H <;> simp [h, Nat.sub_eq_zero_iff_le, mul_comm s, add_assoc]
 
 end PartialPoly
 

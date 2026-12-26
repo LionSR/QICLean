@@ -119,7 +119,6 @@ private theorem choose_mul_centralProb {i a : ℕ} (ha : a ≤ i) :
     rw [Nat.add_sub_cancel_left] at h
     exact_mod_cast h
   rw [Nat.add_sub_cancel_left, centralProb, centralProb, centralProb, pow_add]
-  have ha : (0 : ℝ) < a.factorial := by positivity
   have hb : (0 : ℝ) < b.factorial := by positivity
   field_simp
   refine mul_right_cancel₀ (by positivity : ((a.factorial : ℝ) ^ 2 * (b.factorial : ℝ) ^ 2) ≠ 0) ?_

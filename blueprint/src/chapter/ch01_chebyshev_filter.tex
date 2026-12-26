@@ -5,10 +5,9 @@
     \lean{Polynomial.Chebyshev.half_exp_sqrt_le_eval_T}\leanok
     For every natural number $n$ and every real $x\ge1$, the Chebyshev
     polynomial of the first kind satisfies
-    \begin{align}
+    \begin{align*}
         T_n(x) & \ge\frac12\exp\left(2n\sqrt{\frac{x-1}{x+1}}\right).
-        \label{eq:chebyshev_half_exp_sqrt}
-    \end{align}
+    \end{align*}
     This is the scalar estimate used in
     \cite{Arad2013AreaLaw,Arad2016RigorousRG}.
 \end{theorem}
@@ -17,14 +16,12 @@
     $\cosh(\log((1+r)/(1-r)))=x$. The logarithmic inequality
     $r\le\tfrac12\log((1+r)/(1-r))$ gives $2r\le\operatorname{arcosh}x$.
     Therefore
-    \begin{align}
+    \begin{align*}
         T_n(x) & =\cosh(n\operatorname{arcosh}x)
         \ge\tfrac12\exp(n\operatorname{arcosh}x)
-        \ge\tfrac12\exp(2nr).\notag
-    \end{align}
-    These identities also apply when $n=0$ or $x=1$.
+        \ge\tfrac12\exp(2nr).
+    \end{align*}
 \end{proof}
-
 
 \begin{theorem}[Normalized polynomial on an isolated spectral interval]
     \label{thm:chebyshev_interval_polynomial}
@@ -38,16 +35,15 @@
         \label{eq:chebyshev_interval_polynomial}
     \end{align}
     This is the scalar polynomial construction in
-    \cite{Arad2013AreaLaw,Arad2016RigorousRG}, including degree zero and
-    a singleton upper interval.
+    \cite{Arad2013AreaLaw,Arad2016RigorousRG}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:chebyshev_half_exp_sqrt}
     First suppose $b<u$. Put
-    \begin{align}
-        f(x) & =\frac{u+b-2x}{u-b},\notag          \\
-        p(x) & =\frac{T_n(f(x))}{T_n(f(a))}.\notag
-    \end{align}
+    \begin{align*}
+        f(x) & =\frac{u+b-2x}{u-b},          \\
+        p(x) & =\frac{T_n(f(x))}{T_n(f(a))}.
+    \end{align*}
     The affine map $f$ takes $[b,u]$ into $[-1,1]$, while $f(a)>1$.
     Thus $|T_n(f(x))|\le1$ on $[b,u]$ and $T_n(f(a))\ge1$.
     Theorem~\ref{thm:chebyshev_half_exp_sqrt} and
@@ -59,11 +55,9 @@
     $p(x)\ge1$ for $x\le a$.
 
     If $b=u$, use $p(x)=((u-x)/(u-a))^n$.
-    It has degree $n$, takes value one at $a$ and is at least one to the left.
     For $n>0$ it vanishes on the upper interval $\{u\}$; for $n=0$ it is
-    the constant one and the required upper bound is two.
+    the constant one, below the bound two.
 \end{proof}
-
 
 \begin{theorem}[A tangent bound for Chebyshev polynomials]
     \label{thm:chebyshev_tangent_bound}
@@ -81,10 +75,10 @@
     $\sinh(ns)\sinh t\le\sinh(nt)\sinh s$. Hence the function
     $x\mapsto n\sinh(nt)\cosh x-\sinh t\cosh(nx)$ has nonnegative derivative
     on $[0,t]$, and comparing its values at $s$ and $t$ gives
-    \begin{align}
+    \begin{align*}
         \sinh t\,\bigl(\cosh(nt)-\cosh(ns)\bigr)
-         & \le n\sinh(nt)\,(\cosh t-\cosh s).\notag
-    \end{align}
+         & \le n\sinh(nt)\,(\cosh t-\cosh s).
+    \end{align*}
     Since $\sinh t=\sqrt{y_0^2-1}$, $T_n(\cosh x)=\cosh(nx)$ and
     $\sinh(nt)\le\cosh(nt)$, this is (\ref{eq:chebyshev_tangent_bound}).
 \end{proof}
@@ -106,7 +100,7 @@
     loss carries an additional factor $\sqrt\Delta$, exponentially small in
     $n$, and $\gamma\|H\|$ in place of $\sqrt{\gamma(\|H\|-\eta_0)}$;
     Theorem~\ref{thm:chebyshev_printed_slope_fails} shows that the printed
-    form fails.
+    form fails; see \cite{gap:alvv16_chebyshev_near_ground_slope}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:chebyshev_interval_polynomial, thm:chebyshev_tangent_bound}
@@ -114,10 +108,10 @@
     (\ref{eq:chebyshev_interval_polynomial_near}) is at most one, and
     $p(x)\ge1$. Let $a\le x\le b$. If $b<u$, then $p(x)=T_n(f(x))/T_n(f(a))$
     with $f(x)=(u+b-2x)/(u-b)$, so $1\le f(x)\le f(a)$. Moreover
-    \begin{align}
-        f(a)-f(x)       & =\frac{2(x-a)}{u-b},\notag             \\
-        \sqrt{f(a)^2-1} & =\frac{2\sqrt{(b-a)(u-a)}}{u-b},\notag
-    \end{align}
+    \begin{align*}
+        f(a)-f(x)       & =\frac{2(x-a)}{u-b},             \\
+        \sqrt{f(a)^2-1} & =\frac{2\sqrt{(b-a)(u-a)}}{u-b},
+    \end{align*}
     and Theorem~\ref{thm:chebyshev_tangent_bound} with $y=f(x)$, $y_0=f(a)$
     gives (\ref{eq:chebyshev_interval_polynomial_near}) after division by
     $T_n(f(a))>0$. If $b=u$, then $p(x)=(1-t)^n$ with
@@ -129,25 +123,24 @@
     \label{thm:chebyshev_printed_slope_fails}
     \lean{Polynomial.Chebyshev.eval_T_div_eval_T_le_two_mul_exp}\leanok
     Let $\eta_0<\eta_1<u$, $\gamma=\eta_1-\eta_0$ and $k\ge1$, and put
-    \begin{align}
+    \begin{align*}
         P_k(x) & =\frac{T_k\bigl(2(x-\eta_1)/(u-\eta_1)-1\bigr)}
                   {T_k\bigl(2(\eta_0-\eta_1)/(u-\eta_1)-1\bigr)},
-        \label{eq:chebyshev_source_polynomial}
-    \end{align}
+    \end{align*}
     the polynomial of Definition~def:Cheby-AGSP
     of~\cite[lines 795--801]{Arad2016RigorousRG} with $u=\|H\|$. Then
-    \begin{align}
+    \begin{align*}
         P_k\left(\eta_0+\frac\gamma k\right)
          & \le2\exp\left(-\sqrt{\frac{\gamma}{u-\eta_0}}\right).
-        \label{eq:chebyshev_printed_slope_fails}
-    \end{align}
+    \end{align*}
     The right side does not depend on $k$ and is below one when
     $\gamma/(u-\eta_0)>(\log2)^2$, for instance for $\eta_0=0$, $\eta_1=1$,
     $u=2$. The printed lower bound
     $1-O\bigl(k\lvert\lambda-\eta_0\rvert\sqrt\Delta/(\gamma\|H\|)\bigr)$ at
     $\lambda=\eta_0+\gamma/k$, with
     $\sqrt\Delta=2\exp(-2k\sqrt{\gamma/(u-\eta_0)})$, tends to one as
-    $k\to\infty$, so it fails for every implied constant.
+    $k\to\infty$, so it fails for every implied constant
+    \cite{gap:alvv16_chebyshev_near_ground_slope}.
 \end{theorem}
 \begin{proof}\leanok
     For $x\le\eta_1$, parity of $T_k$ gives $P_k(x)=T_k(f(x))/T_k(f(\eta_0))$
@@ -170,10 +163,10 @@
     There is one polynomial $p$ satisfying
     Theorem~\ref{thm:chebyshev_interval_polynomial} such that $K=p(H)$
     is Hermitian, commutes with $H$, and obeys
-    \begin{align}
-        P_-KP_-  & \ge P_-,\notag   \\
-        \|KP_+\| & \le\delta,\notag
-    \end{align}
+    \begin{align*}
+        P_-KP_-  & \ge P_-,   \\
+        \|KP_+\| & \le\delta,
+    \end{align*}
     where $P_-=\mathbf1_{(-\infty,a]}(H)$ and
     $P_+=\mathbf1_{[b,\infty)}(H)$.
     These are the spectral estimates used in
@@ -183,14 +176,12 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:chebyshev_interval_polynomial}
-    Choose the scalar polynomial once. Functional calculus preserves its
-    Hermiticity and commutation with $H$.
+    Functional calculus makes $K=p(H)$ Hermitian and commuting with $H$.
     The function $\mathbf1_{t\le a}p(t)\mathbf1_{t\le a}-\mathbf1_{t\le a}$
     is nonnegative, giving the low-energy order inequality.
     On the spectrum, $|p(t)\mathbf1_{b\le t}|\le\delta$, since retained
     spectral values belong to $[b,u]$. Isometric functional calculus gives
-    the operator norm bound. Every function on the finite real spectrum
-    is continuous there, including these threshold functions.
+    the operator norm bound.
 \end{proof}
 
 \begin{theorem}[Approximation of an isolated-energy projection]
@@ -202,11 +193,11 @@
     where $a<b\le u$, and let $n\in\mathbb N$.
     There is a polynomial $p$ of degree exactly $n$, normalized by $p(a)=1$,
     such that for $K=p(H)$ and the spectral projection $P$ at $a$,
-    \begin{align}
-        KP      & =P=PK,\notag                                          \\
-        \|K-P\| & \le2\exp\left(-2n\sqrt{\frac{b-a}{u-a}}\right).\notag
-    \end{align}
-    The multiplicity of $a$ is unrestricted; if $a$ is absent, $P=0$.
+    \begin{align*}
+        KP      & =P=PK,                                          \\
+        \|K-P\| & \le2\exp\left(-2n\sqrt{\frac{b-a}{u-a}}\right).
+    \end{align*}
+    If $a$ is not in the spectrum, $P=0$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:chebyshev_spectral_filter}

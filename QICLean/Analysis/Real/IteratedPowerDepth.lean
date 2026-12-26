@@ -29,7 +29,8 @@ manuscript. They do not construct either recursion.
 
 * `log_iterate_le_of_le_rpow`: `log f^[i] S ≤ ρ ^ i log S` along nonterminal generations.
 * `exists_iterate_depth_bound`: at most `C + C log log (S + e)` generations.
-* `exists_iterate_generation_count_bound`: `∑_{j ≤ m} b ^ j ≤ C (log (S + e)) ^ C`.
+* `sum_pow_le_iterateGenerationCountConstant`: `∑_{j ≤ m} b ^ j ≤ C (log (S + e)) ^ C` with the
+  explicit constant `C = iterateGenerationCountConstant ρ S_* b`.
 * `mul_rpow_le_max_mul_rpow`: change of the logarithmic size measure in such a count.
 * `forall_le_iterate_of_le_iterate`: for a globally contracting map, a generation
   above the stopping scale has only ancestors above it.
@@ -194,7 +195,7 @@ theorem sum_pow_le_iterateGenerationCountConstant
   set K : ℝ := B ^ (C₁ + 1) with hK_def
   have hK : 0 < K := by positivity
   change _ ≤ max K p * _ ^ max K p
-  set x : ℝ := Real.log (S + Real.exp 1) with hx_def
+  set x : ℝ := Real.log (S + Real.exp 1)
   have hx1 : 1 ≤ x := one_le_log_add_exp_one hS.le
   have hx0 : 0 < x := by linarith
   have hsum : ∑ j ∈ Finset.range (m + 1), b ^ j ≤ B ^ (m + 1) := by
@@ -224,23 +225,6 @@ theorem sum_pow_le_iterateGenerationCountConstant
     _ ≤ max K p * x ^ max K p := by
         gcongr
         exact le_max_left _ _
-
-/-- **Generation count of a power-contracting recursion.** Under the hypotheses of
-`exists_iterate_depth_bound`, for a branching bound `b ≥ 0` there is a constant
-`C > 0` such that, whenever the generations `0, …, m - 1` from a positive scale
-`S` are nonterminal, the at most `b ^ j` members of each generation `j ≤ m`
-number in total at most `C (log (S + e)) ^ C`. One may take
-`C = iterateGenerationCountConstant ρ S_* b`
-(`sum_pow_le_iterateGenerationCountConstant`).
-Source: area-law Section 11, `10-geometry.tex`, lines 676–682; polynomial-PEPS
-Lemma 3.2, `02-information.tex`, lines 302–311. -/
-theorem exists_iterate_generation_count_bound
-    (hf : ∀ u, Sstar ≤ u → 0 < f u ∧ f u ≤ u ^ ρ) (hρ : 0 < ρ) (hρ1 : ρ < 1)
-    (hSstar : 1 < Sstar) {b : ℝ} (hb : 0 ≤ b) :
-    ∃ C : ℝ, 0 < C ∧ ∀ S : ℝ, 0 < S → ∀ m : ℕ, (∀ i < m, Sstar ≤ f^[i] S) →
-      ∑ j ∈ Finset.range (m + 1), b ^ j ≤ C * Real.log (S + Real.exp 1) ^ C :=
-  ⟨_, iterateGenerationCountConstant_pos ρ Sstar hb,
-    sum_pow_le_iterateGenerationCountConstant hf hρ hρ1 hSstar hb⟩
 
 /-- A bound `C x ^ C` with `0 ≤ x ≤ 2 y` and `y ≥ 1` is a bound of the same form in `y`,
 with the constant `max (C 2 ^ C) C`. Used to pass from `log (S + e)` to another

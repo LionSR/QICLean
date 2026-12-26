@@ -117,40 +117,39 @@ theorem sum_admissible_setPart_eq_zero [AddCommGroup M]
 
 open Classical in
 /-- **The sum of the parts over nonempty families.** If the part of every nonempty admissible family
-`U` of large connected sets is at most `K ∏_{C ∈ U} w^{|C|}` in norm, then their sum is at most
-`K (exp(∑_C w^{|C|}) - 1)`, with `C` over the large connected sets. -/
+`U` of large connected sets is at most `K ∏_{C ∈ U} f C` in norm, with nonnegative weights `f`,
+then their sum is at most `K (exp(∑_C f C) - 1)`, with `C` over the large connected sets. -/
 theorem norm_sum_nonempty_admissible_le [SeminormedAddCommGroup M] {F : Finset (Finset κ) → M}
-    {K w : ℝ} (hK : 0 ≤ K) (hw : 0 ≤ w)
-    (hF : ∀ U ⊆ largeConnected G large, IsAdmissible G U → ‖F U‖ ≤ K * w ^ #(U.biUnion id)) :
+    {K : ℝ} (hK : 0 ≤ K) {f : Finset κ → ℝ} (hf : ∀ C, 0 ≤ f C)
+    (hF : ∀ U ⊆ largeConnected G large, IsAdmissible G U → ‖F U‖ ≤ K * ∏ C ∈ U, f C) :
     ‖∑ U ∈ (largeConnected G large).powerset with IsAdmissible G U ∧ U.Nonempty, F U‖ ≤
-      K * (Real.exp (∑ C ∈ largeConnected G large, w ^ #C) - 1) := by
+      K * (Real.exp (∑ C ∈ largeConnected G large, f C) - 1) := by
   calc _ ≤ ∑ U ∈ (largeConnected G large).powerset with IsAdmissible G U ∧ U.Nonempty,
-        K * ∏ C ∈ U, w ^ #C := by
+        K * ∏ C ∈ U, f C := by
         refine (norm_sum_le _ _).trans (sum_le_sum fun U hU ↦ ?_)
         obtain ⟨hU, hadm, -⟩ := mem_filter.mp hU
-        have hU := mem_powerset.mp hU
-        rw [prod_pow_eq_pow_sum, ← card_biUnion_of_admissible G hadm
-          fun C hC ↦ ((mem_largeConnected G).1 (hU hC)).1]
-        exact hF U hU hadm
-    _ ≤ ∑ U ∈ (largeConnected G large).powerset.erase ∅, K * ∏ C ∈ U, w ^ #C := by
+        exact hF U (mem_powerset.mp hU) hadm
+    _ ≤ ∑ U ∈ (largeConnected G large).powerset.erase ∅, K * ∏ C ∈ U, f C := by
         refine sum_le_sum_of_subset_of_nonneg (fun U hU ↦ ?_) fun U _ _ ↦
-          mul_nonneg hK (prod_nonneg fun _ _ ↦ pow_nonneg hw _)
+          mul_nonneg hK (prod_nonneg fun C _ ↦ hf C)
         obtain ⟨hU, -, hne⟩ := mem_filter.mp hU
         exact mem_erase.mpr ⟨hne.ne_empty, hU⟩
     _ ≤ _ := by
         rw [← mul_sum]
         exact mul_le_mul_of_nonneg_left
-          (sum_nonempty_powerset_prod_le_exp fun _ _ ↦ pow_nonneg hw _) hK
+          (sum_nonempty_powerset_prod_le_exp fun C _ ↦ hf C) hK
 
 /-- **The bound by large clusters.** Let `g` vanish on every set of terms without a large cluster,
-let largeness pass to larger sets, and let the part of `g` at every cluster `C` with any disjoint
-boundary be at most `K w^{|C|}`. Then `‖g univ‖ ≤ K (exp(∑_C w^{|C|}) - 1)`, with `C` over the
-large connected sets of terms. -/
+let largeness pass to larger sets, and let the part of `g` at the union of every admissible family
+`U` of large connected sets be at most `K ∏_{C ∈ U} f C`, with nonnegative weights `f`. Then
+`‖g univ‖ ≤ K (exp(∑_C f C) - 1)`, with `C` over the large connected sets of terms. -/
 theorem norm_le_exp_sum_largeConnected_sub_one [SeminormedAddCommGroup M]
     (hlarge : ∀ C C', C ⊆ C' → large C → large C') {g : Finset κ → M}
-    (hg : ∀ D, NoLargeCluster G large D → g D = 0) {K w : ℝ} (hK : 0 ≤ K) (hw : 0 ≤ w)
-    (hpart : ∀ B C, Disjoint B C → ‖setPart g B C‖ ≤ K * w ^ #C) :
-    ‖g univ‖ ≤ K * (Real.exp (∑ C ∈ largeConnected G large, w ^ #C) - 1) := by
+    (hg : ∀ D, NoLargeCluster G large D → g D = 0) {K : ℝ} (hK : 0 ≤ K)
+    {f : Finset κ → ℝ} (hf : ∀ C, 0 ≤ f C)
+    (hpart : ∀ U ⊆ largeConnected G large, IsAdmissible G U →
+      ‖setPart g (U.biUnion (boundary G)) (U.biUnion id)‖ ≤ K * ∏ C ∈ U, f C) :
+    ‖g univ‖ ≤ K * (Real.exp (∑ C ∈ largeConnected G large, f C) - 1) := by
   classical
   have h := sum_admissible_setPart_eq_zero G hlarge hg
   rw [← sum_filter_add_sum_filter_not _ (fun U : Finset (Finset κ) ↦ U.Nonempty), filter_filter,
@@ -164,8 +163,8 @@ theorem norm_le_exp_sum_largeConnected_sub_one [SeminormedAddCommGroup M]
   rw [hempty, sum_singleton, card_empty, pow_zero, one_smul, biUnion_empty, biUnion_empty, h0,
     add_comm, add_eq_zero_iff_eq_neg] at h
   rw [h, norm_neg]
-  refine norm_sum_nonempty_admissible_le G hK hw fun U _ hadm ↦ ?_
+  refine norm_sum_nonempty_admissible_le G hK hf fun U hU hadm ↦ ?_
   rcases neg_one_pow_eq_or ℤ #U with hs | hs <;>
-    simpa only [hs, neg_smul, one_smul, norm_neg] using hpart _ _ hadm
+    simpa only [hs, neg_smul, one_smul, norm_neg] using hpart U hU hadm
 
 end ClusterExpansion

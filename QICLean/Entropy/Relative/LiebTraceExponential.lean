@@ -72,8 +72,8 @@ theorem re_trace_sub_re_trace_le_quantumRelativeEntropy {X Y : Matrix n n ℂ}
     (X.trace).re - (Y.trace).re ≤ quantumRelativeEntropy X Y := by
   rcases isEmpty_or_nonempty n with hn | hn
   · simp [quantumRelativeEntropy, Matrix.trace]
-  set a := (X.trace).re with ha_def
-  set b := (Y.trace).re with hb_def
+  set a := (X.trace).re
+  set b := (Y.trace).re
   have hXtr := Complex.pos_iff.mp hX.trace_pos
   have hYtr := Complex.pos_iff.mp hY.trace_pos
   have ha : 0 < a := hXtr.left

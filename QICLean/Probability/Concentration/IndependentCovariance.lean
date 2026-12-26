@@ -110,13 +110,7 @@ theorem tensor_covariance_of_diagonal
   rw [integral_product_mul_conj]
   simp_rw [hcov]
   rw [Fintype.prod_ite_zero]
-  have hdiag : (∀ s, i s = i' s ∧ l s = l' s) ↔ i = i' ∧ l = l' := by
-    constructor
-    · intro h
-      exact ⟨funext (fun s ↦ (h s).1), funext (fun s ↦ (h s).2)⟩
-    · rintro ⟨rfl, rfl⟩
-      simp
-  simp only [hdiag]
+  simp only [forall_and, ← funext_iff]
 
 /-- Product square-root slot weights are the square root of the two tensor weights.
 Source: Theorem 5.2, `eq:compression-product-covariance`, `04-compression.tex:390--403`.

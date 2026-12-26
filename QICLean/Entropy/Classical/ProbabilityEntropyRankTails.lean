@@ -536,7 +536,7 @@ theorem probabilityEntropy_le_of_geometricRankTailBounds
     (by simpa only [Nat.add_zero] using pow_pos hDpos a)
     (by
       intro i _hi
-      exact pow_le_pow_right' hD (Nat.add_le_add_left (Nat.le_succ i) a))
+      exact pow_le_pow_right hD (Nat.add_le_add_left (Nat.le_succ i) a))
     hcover htail
   change probabilityEntropy p ≤
     Real.log (((D ^ (a + 0)) : ℕ) : ℝ) + Real.log 2 * (1 + s) +
@@ -606,7 +606,6 @@ private theorem exists_cubic_dyadic_rank_majorant
       1 + log ((q * 2 ^ i : ℕ) : ℝ) + log (1 / g) ≤
         u * ((i : ℝ) + 1) := by
     rw [hlogbase]
-    have hi : 0 ≤ (i : ℝ) := Nat.cast_nonneg i
     dsimp only [u] at hu ⊢
     nlinarith
   have hlogDi (i : ℕ) : log (D i : ℝ) ≤

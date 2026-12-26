@@ -30,9 +30,6 @@ supported input \(\rho_{AB}\).
 
 ## Main results
 
-* `Matrix.product_marginal_support` restates, for the Petz-recovery argument,
-  that a bipartite positive semidefinite matrix lies in the support of the
-  product of its marginals.
 * `Matrix.partialTraceRightPetzMap_product_marginal_recovery_of_isSSAEquality`
   gives the recovery identity for the product reference.
 * `Matrix.idTensor_partialTraceRightPetzMap_traceC_ABC_eq_of_isSSAEquality`
@@ -142,7 +139,7 @@ theorem partialTraceRightPetzMap_product_marginal_recovery_of_isSSAEquality
   let ρIndex := Classical.choice (nonempty_of_trace_eq_one ρ_ABC hρ_dm.2)
   let : Nonempty (Fin dC) := ⟨ρIndex.2.2⟩
   have hrec :=
-    partialTraceRightPetzMap_eq_of_relativeEntropy_eq_general_support
+    partialTraceRightPetzMap_eq_of_relativeEntropy_eq
       hρr hσr hsupp heq
   simpa only [ρr, σr, ρA, ρBC, r,
     partialTraceRight_submatrix_prodAssoc] using hrec

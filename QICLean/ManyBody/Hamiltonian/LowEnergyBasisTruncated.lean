@@ -7,7 +7,7 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.LowEnergyCommutatorSum
 public import QICLean.Spectral.LowEnergy.Basis.Recursive
-import QICLean.ManyBody.Hamiltonian.LowEnergyBasisUniform
+import QICLean.ManyBody.Hamiltonian.LowEnergyBasis
 import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
 
 /-!
@@ -25,7 +25,7 @@ Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, eqs. `mid`, `apb` and `oibu`
 **Scope restriction (polynomial growth):** both theorems assume the polynomial growth `hGrowth`
 of the spheres of `G`. Hastings' lines 169–190 assume only finite-range local bounds and a metric,
 which do not imply polynomial growth, and the unrestricted metric-lattice assertion is false;
-the correction, with the retained cross terms and weakened rate of `LowEnergyBasisUniform`, is
+the correction, with the retained cross terms and weakened rate of `LowEnergyBasis`, is
 recorded in `docs/paper-gaps/hastings05_two_dim_ground_basis.tex`.
 
 Moved from TNLean (`e113e005`): `TNLean/Lattice/LowEnergyBasisTruncatedUniform.lean` and the

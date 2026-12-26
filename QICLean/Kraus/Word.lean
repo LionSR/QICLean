@@ -102,6 +102,13 @@ lemma evalWord_append (K : ι → Matrix n n ℂ) :
   | nil => simp [evalWord]
   | cons i w₁ ih => simp [evalWord, ih, Matrix.mul_assoc]
 
+/-- Evaluating a repeated single-letter word gives a matrix power. -/
+lemma evalWord_replicate (K : ι → Matrix n n ℂ) (i : ι) (L : ℕ) :
+    evalWord K (List.replicate L i) = K i ^ L := by
+  induction L with
+  | zero => simp
+  | succ L ih => rw [List.replicate_succ, evalWord_cons, ih, pow_succ']
+
 /-- If $P$ commutes with every letter of $K$, then it commutes with every evaluated word. -/
 lemma commutes_evalWord_of_commutes_letters
     (P : Matrix n n ℂ) (K : ι → Matrix n n ℂ)
@@ -139,13 +146,6 @@ theorem evalWord_reindexPhysical (f : ι' → ι) (K : ι → Matrix n n ℂ) (w
   induction w with
   | nil => simp
   | cons i w ih => simp [evalWord, reindexPhysical, ih]
-
-/-- Cyclicity of trace gives invariance under similarity. -/
-lemma trace_conj_eq (X : GL n ℂ) (M : Matrix n n ℂ) :
-    Matrix.trace ((X : Matrix n n ℂ) * M * ((X⁻¹ : GL n ℂ) : Matrix n n ℂ)) =
-      Matrix.trace M := by
-  simpa [Matrix.mul_assoc] using Matrix.trace_mul_cycle
-      (X : Matrix n n ℂ) M ((X⁻¹ : GL n ℂ) : Matrix n n ℂ)
 
 /-- Transposing a word product reverses the word. -/
 theorem evalWord_transpose (K : ι → Matrix n n ℂ) :

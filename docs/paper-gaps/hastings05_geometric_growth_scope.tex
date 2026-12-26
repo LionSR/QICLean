@@ -22,11 +22,10 @@ distance $R$ of each site. It does not assume polynomial growth of balls or
 spheres. A spectral gap and a bounded ground-space dimension do not imply
 such geometric growth either.
 
-Two distinct uses of growth must be separated. The earlier proof of the
-exponential form of the truncated approximation, eq.~(facld), assumes a
-polynomial bound on the omitted shell. A weighted-tail argument now removes
-that assumption and proves this conclusion on the source's arbitrary finite
-metric spaces. In contrast, the summed basis estimate,
+Two distinct uses of growth must be separated. The exponential form of the
+truncated approximation, eq.~(facld), holds on the source's arbitrary finite
+metric spaces, by a weighted-tail argument in place of a count of the omitted
+shell. In contrast, the summed basis estimate,
 eq.~(oibu), is proved under the uniform sphere bound
 \begin{equation}
  \#\{y:d_G(x,y)=r\}\le K_g(r+1)^k.
@@ -99,8 +98,8 @@ but every basis has $\sum_i o(M_i)\ge2^{L-2}$. The actual localized terms
 equal the interaction terms at $l_{\rm proj}=R=1$. Its complete mathematical
 proof is in
 \href{https://sirui-lu.com/QICLean/paper-gaps/hastings05_tree_basis_counterexample.pdf}
-{the tree counterexample note}. That family and its gap proof have not
-been formalized in Lean.
+{the tree counterexample note}, and its formalization is
+\leanid{ManyBody.HardCore.RootedTree.hastings_tree_counterexample}.
 
 \section{Current scope and elimination plan}
 
@@ -112,10 +111,8 @@ direct estimate for the actual truncated terms also fixes their support
 parameters. The perturbative estimate permits growing supports when the
 total truncation error stays bounded; its original-term basis estimate
 still assumes \eqref{eq:hastings05_geometric_growth_scope_spheres}.
-The earlier pairwise observable-decay estimate carries the same growth
-hypothesis because it uses partial-trace localization. The direct numerical
-finite-support propagation estimate removes that hypothesis for individual
-pairs: \path{LowEnergyMetricCommutator.lean} proves eq.~(blecm) for the
+The pairwise estimate, eq.~(blecm), needs no growth hypothesis:
+\path{QICLean/ManyBody/Hamiltonian/LowEnergyCommutator.lean} proves it for the
 actual truncated operators on every finite metric space, with the explicit
 support cardinality prescribed in the source. This pointwise conclusion
 does not justify a uniform sum over all sites. None of the summed estimates
@@ -125,8 +122,8 @@ unrestricted assertion, not merely a hypothesis awaiting removal.
 
 \subsection{The general metric truncation estimate}
 
-The general metric form of eq.~(facld) is now proved in
-\path{GaussianFilteredMetricTruncation.lean}. The constants are chosen before
+The general metric form of eq.~(facld) is proved in
+\path{QICLean/ManyBody/Hamiltonian/GaussianFilterMetric.lean}. The constants are chosen before
 the finite metric space and Hamiltonian. Here is the argument and one explicit
 choice of constants. Let $R>0$, $J\ge0$ and $\Delta>0$. Join two distinct sites
 when their physical distance is at most $R$. The resulting graph $G$ has degree

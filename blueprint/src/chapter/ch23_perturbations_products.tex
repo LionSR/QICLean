@@ -11,10 +11,10 @@ All products below are ordered with increasing index from left to right.
     Let $X_j,Y_j$ lie in a normed ring. Suppose every contiguous product of
     the $Y_j$, including the empty product, has norm at most $c$, and
     $\|X_j-Y_j\|\le\eta$. Then
-    \begin{align}
+    \begin{align*}
         \left\|\prod_{j=0}^{M-1}X_j-\prod_{j=0}^{M-1}Y_j\right\|
         \le c\bigl((1+c\eta)^M-1\bigr).
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Telescoping the difference into an initial segment from $X$, one
@@ -28,12 +28,15 @@ All products below are ordered with increasing index from left to right.
     \lean{prod_range_sub_pow_eq_sum_mul_sub_mul}
     \leanok
     In any ring, for a sequence $X_j$, an element $e$, and $M\ge0$,
-    \begin{align}
-        \prod_{j=0}^{M-1}X_j-e^M
-         & =\sum_{j=0}^{M-1}
-        \left(\prod_{i=0}^{j-1}X_i\right)(X_j-e)e^{M-1-j}.
-        \label{eq:ldp_ordered_telescoping_identity}
-    \end{align}
+    \begin{tntensors}
+        \tndeclare{X}{matrix, orange}
+        \tndeclare{e}{matrix, gray}
+    \end{tntensors}
+    \begin{tnmath}
+        \begin{equation*}
+            \prod_{j=0}^{M-1}X_j-e^M = \sum_{j=0}^{M-1}\;\tn{ X_0 & \cdots & X_{j-1} & X_j-e : yellow & e & \cdots & e \\ M-1-j : brace, below \on (5,1)..(7,1) }\,.
+        \end{equation*}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     This is the case $Y_j=e$ of the telescoping identity in the proof of
@@ -159,13 +162,11 @@ All products below are ordered with increasing index from left to right.
     $Z_j$ satisfies $eZ_je=0$ and
     $\lVert fZ_je\rVert,\lVert eZ_jf\rVert,\lVert fZ_jf\rVert\le z\le1/2$.
     For every $M\ge2$,
-    \begin{align}
+    \begin{align*}
         \left|\tau\left(\prod_{j=0}^{M-1}(e+Z_j)\right)-\tau(e)\right|
          & \le K(\lVert e\rVert+3\lVert f\rVert)
         (2Mz^2)e^{2Mz^2}.
-        \label{eq:ldp_ordered_quadratic_trace}
-    \end{align}
-    No commutation between distinct factors is assumed.
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     With $P_m=\prod_{j=0}^{m-1}(e+Z_j)$ and $W_j=fZ_jf$, for $a=e,f$,
@@ -199,11 +200,10 @@ All products below are ordered with increasing index from left to right.
     There is $C>0$, depending only on these data, with the following
     property. For any sequences $T_j\in\mathcal A$, $\alpha_j\in\mathbb C$,
     real $\delta$, and integer $M\ge2$, suppose
-    \begin{align}
-        eT_je      & =\alpha_je, & \lVert T_j-e\rVert & \le\delta, \notag \\
+    \begin{align*}
+        eT_je      & =\alpha_je, & \lVert T_j-e\rVert & \le\delta, \\
         |\alpha_j| & \le1,       & |1-\alpha_j|       & \le\delta^2.
-        \label{eq:ldp_ordered_scalar_compression}
-    \end{align}
+    \end{align*}
     If $CM\delta^2<1$, then
     $\left|\tau(\prod_{j=0}^{M-1}T_j)-1\right|
         \le CM\delta^2e^{CM\delta^2}$.

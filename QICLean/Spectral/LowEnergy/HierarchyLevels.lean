@@ -194,7 +194,6 @@ theorem hierarchyMajorant_le {e s : ℝ} (he0 : 0 < e) (he1 : e ≤ 1) (hs0 : 0 
     rw [hierarchyMajorant_succ]
     refine Real.sqrt_le_iff.mpr ⟨?_, ?_⟩
     · have : (1 : ℝ) ≤ 3 ^ (m + 1) := one_le_pow₀ (by norm_num)
-      have := Real.rpow_pos_of_pos he0 (s ^ (m + 1))
       nlinarith
     · have h3' := pow_le_pow_left₀ hβ h3 2
       have h2' := pow_le_pow_left₀ hpow h2 2
@@ -325,13 +324,13 @@ theorem abs_re_inner_sub_re_inner_le (M : Matrix ι ι ℂ) {φ ψ : EuclideanSp
     rw [inner_sub_left, map_sub, inner_sub_right]; ring
   have h1 : ‖⟪φ - ψ, toEuclideanLin M φ⟫_ℂ‖ ≤ ‖M‖ * ‖φ - ψ‖ := by
     refine (norm_inner_le_norm _ _).trans ?_
-    have := Entropy.norm_toEuclideanLin_le M φ
+    have := Matrix.norm_toEuclideanLin_apply_le M φ
     rw [hφ, mul_one] at this
     nlinarith only [this, norm_nonneg (φ - ψ)]
   have h2 : ‖⟪ψ, toEuclideanLin M (φ - ψ)⟫_ℂ‖ ≤ ‖M‖ * ‖φ - ψ‖ := by
     refine (norm_inner_le_norm _ _).trans ?_
     rw [hψ, one_mul]
-    exact Entropy.norm_toEuclideanLin_le M _
+    exact Matrix.norm_toEuclideanLin_apply_le M _
   rw [← Complex.sub_re, e]
   calc |(⟪φ - ψ, toEuclideanLin M φ⟫_ℂ + ⟪ψ, toEuclideanLin M (φ - ψ)⟫_ℂ).re|
       ≤ ‖⟪φ - ψ, toEuclideanLin M φ⟫_ℂ + ⟪ψ, toEuclideanLin M (φ - ψ)⟫_ℂ‖ :=

@@ -10,12 +10,11 @@ public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.Analysis.Order.LowEnergyPerturbation
 public import QICLean.Spectral.LowEnergy.HierarchicalProjection
-import QICLean.Entropy.Surprisal.MarginalTails
-import QICLean.ManyBody.Sites.SupportedDecomposition
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Spectral.LowEnergy.Coordinates
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import QICLean.Spectral.Eigenvalue.GlobalGap
-import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Upper bounds for the gap of an open chain
@@ -28,14 +27,14 @@ and local dimension at least two. For positive bond terms of norm at most one on
 changes, by at most one, and the gap is at most one.
 
 For positive bond terms of norm at most one and a ground space `G` of any dimension, the argument
-is variational. Write the chain as its first `L - m` sites and its last `m` sites. Some slice `φ`
-of a ground vector along a configuration of the last `m` sites has energy at most the ground
-energy for the bonds inside the first `L - m` sites; every product `φ ⊗ χ` then has energy at
-most the ground energy plus `m`, since at most `m` bonds meet the last `m` sites. These products
-form a space of dimension `q ^ m`; were it larger than `G`, it would contain a nonzero vector
-orthogonal to `G`, of energy at least the ground energy plus `γ`. Hence `q ^ m ≤ dim G` for every
-natural `m < γ`, and `γ ≤ 1 + log (dim G) / log q`; a ground space of dimension less than `q`,
-in particular a unique ground vector, has `γ ≤ 1`.
+is variational. Write the chain as its first `L - m` sites and its last `m` sites. Let `φ` be an
+eigenvector for the least eigenvalue of the bonds inside the first `L - m` sites. That eigenvalue
+is at most the ground energy, since the other bonds are positive; every product `φ ⊗ χ` then has
+energy at most the ground energy plus `m`, since at most `m` bonds meet the last `m` sites. These
+products form a space of dimension `q ^ m`; were it larger than `G`, it would contain a nonzero
+vector orthogonal to `G`, of energy at least the ground energy plus `γ`. Hence `q ^ m ≤ dim G` for
+every natural `m < γ`, and `γ ≤ 1 + log (dim G) / log q`; a ground space of dimension less than
+`q`, in particular a unique ground vector, has `γ ≤ 1`.
 
 ## Main results
 
@@ -47,9 +46,8 @@ in particular a unique ground vector, has `γ ≤ 1`.
   norm at most one.
 * `ManyBody.BondInteraction.pow_le_finrank_ground_of_lt_gap` — `m < γ` implies `m < L` and
   `q ^ m ≤ dim G`.
-* `ManyBody.BondInteraction.gap_le_one_of_finrank_lt`,
-  `ManyBody.BondInteraction.gap_le_one_add_log_div_log` — `γ ≤ 1` when `dim G < q`, and
-  `γ ≤ 1 + log (dim G) / log q`.
+* `ManyBody.BondInteraction.gap_le_one_add_log_div_log` — `γ ≤ 1 + log (dim G) / log q`; in
+  particular `γ ≤ 1` for a unique ground state.
 
 ## References
 
@@ -96,7 +94,7 @@ theorem Interaction.gap_le_sum_of_mem {V : Type*} [Fintype V] [DecidableEq V] {X
     simpa only [K, place_mul, place_conjTranspose, place_one] using
       congrArg (place (X := X) {x}) hUunit
   have hφ : ‖toEuclideanLin K Ω‖ = 1 :=
-    (Entropy.norm_toEuclideanLin_of_conjTranspose_mul_self hK Ω).trans hΩ
+    (Matrix.norm_toEuclideanLin_of_conjTranspose_mul_self hK Ω).trans hΩ
   have horth : ⟪Ω, toEuclideanLin K Ω⟫_ℂ = 0 := by
     simpa only [K, inner_place] using hU
   have hgap : Δ ≤
@@ -117,7 +115,7 @@ theorem Interaction.gap_le_sum_of_mem {V : Type*} [Fintype V] [DecidableEq V] {X
       (place_mem_supportedOperators (X := X) (U : Matrix _ _ ℂ)) (Φ.mem i)
       (Finset.disjoint_singleton_left.mpr hi)
     rw [← LinearMap.adjoint_inner_right, ← toEuclideanLin_conjTranspose_eq_adjoint,
-      ← Entropy.toEuclideanLin_mul_apply, ← Entropy.toEuclideanLin_mul_apply, Matrix.mul_assoc,
+      ← Matrix.toEuclideanLin_mul_apply, ← Matrix.toEuclideanLin_mul_apply, Matrix.mul_assoc,
       ← hc.eq, ← Matrix.mul_assoc, hK, Matrix.one_mul]
   have hsum := Finset.sum_le_sum (s := Finset.univ) (f := fun i ↦
       (⟪toEuclideanLin K Ω, toEuclideanLin (Φ.term i) (toEuclideanLin K Ω)⟫_ℂ).re -
@@ -212,13 +210,6 @@ end TrialVector
 
 section GroundDimension
 
-/-- A nearest-neighbour term has the stated support. -/
-private theorem interval_subset_interval_zero {L c : ℕ} {i : ℕ} (hi : i + 2 ≤ c) :
-    interval L i (i + 2) ⊆ interval L 0 c := by
-  intro v hv
-  rw [mem_interval] at hv ⊢
-  omega
-
 /-- At most `L - c` of the nearest-neighbour terms meet the last `L - c` sites. -/
 private theorem card_filter_not_le_le (L c : ℕ) (hc : c ≤ L) :
     (Finset.univ.filter fun i : Fin (L - 1) ↦ ¬ i.val + 2 ≤ c).card ≤ L - c := by
@@ -230,8 +221,6 @@ private theorem card_filter_not_le_le (L c : ℕ) (hc : c ≤ L) :
       rw [Finset.mem_coe, Finset.mem_filter] at hi
       rw [Finset.mem_coe, Finset.mem_range]
       change i.val + 1 - c < L - c
-      have := i.isLt
-      have hi' := hi.2
       omega)
     (by
       intro i hi j hj hij
@@ -239,6 +228,41 @@ private theorem card_filter_not_le_le (L c : ℕ) (hc : c ≤ L) :
       have hval : i.val + 1 - c = j.val + 1 - c := hij
       exact Fin.ext (by omega))
   simpa using h
+
+/-- An eigenvector `u` of `K` on the region `B` gives the eigenvectors `u ⊗ χ` of `K ⊗ 1`, one for
+every vector `χ` on the complement of `B`. -/
+private theorem exists_card_le_finrank_eigenspace_place {V : Type*} [Fintype V] [DecidableEq V]
+    {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] {B : Finset V}
+    {K : Matrix (RegionConfig X B) (RegionConfig X B) ℂ} {a : ℝ} {u : RegionConfig X B → ℂ}
+    (hu0 : u ≠ 0) (hu : K *ᵥ u = (a : ℂ) • u) :
+    Fintype.card (ComplConfig X B) ≤ Module.finrank ℂ (groundSpace (place B K) a) := by
+  let T : (ComplConfig X B → ℂ) →ₗ[ℂ] EuclideanSpace ℂ (Config X) :=
+    { toFun χ := WithLp.toLp 2 fun x ↦ u (cutEquiv X B x).1 * χ (cutEquiv X B x).2
+      map_add' _ _ := by ext x; simp [mul_add]
+      map_smul' _ _ := by ext x; simp [mul_left_comm] }
+  have hT (χ) (p) : T χ ((cutEquiv X B).symm p) = u p.1 * χ p.2 := by
+    change u (cutEquiv X B ((cutEquiv X B).symm p)).1 *
+      χ (cutEquiv X B ((cutEquiv X B).symm p)).2 = _
+    rw [Equiv.apply_symm_apply]
+  have hinj : Function.Injective T := (injective_iff_map_eq_zero T).mpr fun χ hχ ↦ by
+    obtain ⟨a₀, ha₀⟩ := Function.ne_iff.mp hu0
+    funext y
+    have h := hT χ (a₀, y)
+    rw [hχ] at h
+    exact (mul_eq_zero.mp h.symm).resolve_left ha₀
+  rw [← Module.finrank_fintype_fun_eq_card (R := ℂ), ← LinearMap.finrank_range_of_inj hinj]
+  refine Submodule.finrank_mono ?_
+  rintro _ ⟨χ, rfl⟩
+  rw [mem_groundSpace_iff_mulVec]
+  funext x
+  obtain ⟨p, rfl⟩ := (cutEquiv X B).symm.surjective x
+  have h := congrFun hu p.1
+  simp only [mulVec, dotProduct, Pi.smul_apply, smul_eq_mul] at h
+  rw [place_mulVec_apply, Pi.smul_apply, smul_eq_mul, hT, ← mul_assoc, ← h, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun b _ ↦ ?_
+  rw [Equiv.apply_symm_apply, hT, ← mul_assoc]
+  congr 3
+  exact congrArg Prod.fst ((cutEquiv X B).apply_symm_apply p)
 
 /-- **The gap is at most logarithmic in the ground-space dimension.** For a
 nearest-neighbour chain of `L` sites with terms `0 ≤ h_i ≤ 1`, a gap `γ` above
@@ -260,7 +284,7 @@ theorem BondInteraction.pow_le_finrank_ground_of_lt_gap :
   intro L q Φ h0 h1 mu nu gamma H hH hmu hnu hmunu hgap G
   have hq : 2 ≤ q :=
     hH.two_le_local_dimension_of_two_spectral_values hmu hnu (ne_of_lt hmunu)
-  set Hc := (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) H).toLinearMap
+  have : Nonempty (Fin q) := ⟨⟨0, by omega⟩⟩
   -- The ground space misses an eigenvector at `nu`, so it is proper.
   have hGlt : Module.finrank ℂ G < q ^ L := by
     obtain ⟨j, hj⟩ := hH.spectrum_real_eq_range_eigenvalues ▸ hnu
@@ -271,148 +295,70 @@ theorem BondInteraction.pow_le_finrank_ground_of_lt_gap :
     have hne : G ≠ ⊤ := fun htop ↦ hnot (htop ▸ Submodule.mem_top)
     have := Submodule.finrank_lt hne
     simpa [finrank_euclideanSpace, Fintype.card_fun, Fintype.card_fin] using this
+  have hform {A A' : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ} (h : A ≤ A')
+      (x : EuclideanSpace ℂ (Fin L → Fin q)) :
+      (⟪x, toEuclideanLin A x⟫_ℂ).re ≤ (⟪x, toEuclideanLin A' x⟫_ℂ).re := by
+    simpa [inner_sub_right] using
+      (isPositive_toEuclideanLin_iff.mpr (Matrix.le_iff.mp h)).re_inner_nonneg_right x
+  have hsq (x : EuclideanSpace ℂ (Fin L → Fin q)) (a : ℝ) :
+      (⟪x, (a : ℂ) • x⟫_ℂ).re = a * ‖x‖ ^ 2 := by
+    rw [inner_smul_right, Complex.re_ofReal_mul]
+    exact congrArg (a * ·) (inner_self_eq_norm_sq (𝕜 := ℂ) x)
   -- The main estimate for cuts with `m ≤ L`.
   have hmain : ∀ m : ℕ, m ≤ L → (m : ℝ) < gamma → q ^ m ≤ Module.finrank ℂ G := by
     intro m hmL hmγ
-    set c := L - m with hc
-    set B : Finset (Fin L) := interval L 0 c
-    set e := cutEquiv (fun _ ↦ Fin q) B
-    set S : Finset (Fin (L - 1)) := Finset.univ.filter fun i ↦ i.val + 2 ≤ c
-    let cut : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ →
-        Matrix ((({v // v ∈ B}) → Fin q) × (({v // v ∉ B}) → Fin q))
-          ((({v // v ∈ B}) → Fin q) × (({v // v ∉ B}) → Fin q)) ℂ :=
-      fun X ↦ cutOperator (X := fun _ ↦ Fin q) B X
-    have hcut_sum : ∀ (s : Finset (Fin (L - 1))),
-        cut (Φ.partialHamiltonian s) = ∑ i ∈ s, cut (Φ.term i) := by
-      intro s
-      exact map_sum (reindexLinearEquiv ℂ ℂ e e) _ s
-    have hcut_psd : ∀ X : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ, X.PosSemidef →
-        (cut X).PosSemidef := fun X hX ↦ hX.submatrix _
-    have hcut_one : cut 1 = 1 := submatrix_one_equiv e.symm
-    obtain ⟨σ₀⟩ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
-    set y₀ := (e σ₀).2
-    -- Left part in Kronecker form.
-    set M := ∑ i ∈ S, fun x x' ↦ cut (Φ.term i) (x, y₀) (x', y₀)
-    have hleft : cut (Φ.partialHamiltonian S) = M ⊗ₖ (1 : Matrix _ _ ℂ) := by
-      rw [hcut_sum]
-      have hterm : ∀ i ∈ S, cut (Φ.term i) =
-          (fun x x' ↦ cut (Φ.term i) (x, y₀) (x', y₀)) ⊗ₖ (1 : Matrix _ _ ℂ) := by
-        intro i hi
-        exact IsSupportedOn.cutOperator_eq_kronecker_one (Φ.mem i)
-          (interval_subset_interval_zero (Finset.mem_filter.mp hi).2) y₀
-      rw [Finset.sum_congr rfl hterm]
-      ext p p'
-      simp only [kroneckerMap, Matrix.of_apply, Matrix.sum_apply, M, Finset.sum_apply,
-        Finset.sum_mul]
-    -- Right part bounded by the number of right terms.
-    set N := cut (Φ.partialHamiltonian Sᶜ)
-    have hN0 : N.PosSemidef :=
-      hcut_psd _ (Matrix.nonneg_iff_posSemidef.mp (Finset.sum_nonneg fun i _ ↦ h0 i))
-    have hcard : (Sᶜ).card ≤ m := by
-      have := card_filter_not_le_le L c (by omega)
-      rw [Finset.compl_filter]
-      omega
-    have hNle : ∑ i ∈ Sᶜ, Φ.term i ≤ ((m : ℝ) : ℂ) • (1 : Matrix (Fin L → Fin q) _ ℂ) := by
-      calc ∑ i ∈ Sᶜ, Φ.term i ≤ ∑ _i ∈ Sᶜ, (1 : Matrix (Fin L → Fin q) _ ℂ) :=
-            Finset.sum_le_sum fun i _ ↦ h1 i
-        _ = ((Sᶜ).card : ℂ) • (1 : Matrix (Fin L → Fin q) _ ℂ) := by
-            rw [Finset.sum_const, ← Nat.cast_smul_eq_nsmul ℂ]
-        _ ≤ ((m : ℝ) : ℂ) • (1 : Matrix (Fin L → Fin q) _ ℂ) := by
-            rw [Matrix.le_iff, ← sub_smul]
-            refine Matrix.PosSemidef.one.smul ?_
-            have : ((Sᶜ).card : ℝ) ≤ m := by exact_mod_cast hcard
-            rw [show ((m : ℝ) : ℂ) - ((Sᶜ).card : ℂ) = (((m : ℝ) - (Sᶜ).card : ℝ) : ℂ) by
-              push_cast; ring]
-            exact Complex.zero_le_real.mpr (by linarith)
-    have hN1 : (((m : ℝ) : ℂ) • (1 : Matrix _ _ ℂ) - N).PosSemidef := by
-      have h' := hcut_psd _ (Matrix.le_iff.mp hNle)
-      have hlin : cut (((m : ℝ) : ℂ) • (1 : Matrix (Fin L → Fin q) _ ℂ) - ∑ i ∈ Sᶜ, Φ.term i) =
-          ((m : ℝ) : ℂ) • cut 1 - N :=
-        rfl
-      rwa [hlin, hcut_one] at h'
-    have hHc : cut H = M ⊗ₖ (1 : Matrix _ _ ℂ) + N := by
-      rw [← hleft]
-      change cut (∑ i, Φ.term i) = cut (∑ i ∈ S, Φ.term i) + cut (∑ i ∈ Sᶜ, Φ.term i)
-      rw [← Finset.sum_add_sum_compl S Φ.term]
-      exact map_add (reindexLinearEquiv ℂ ℂ e e) _ _
-    -- A nonzero ground vector and its energy.
-    have hGne : G ≠ ⊥ := hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl
-    obtain ⟨ψ, hψG, hψ0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hGne
-    have hψE : (inner ℂ ψ (Hc ψ)).re ≤ mu * ‖ψ‖ ^ 2 :=
-      Submodule.re_inner_apply_le_of_mem_spectralSpanLE hH.eigenvectorBasis hH.eigenvalues Hc
-        (fun j ↦ hH.toEuclideanCLM_eigenvectorBasis j) mu hψG
-    -- Quadratic forms in cut coordinates.
-    have hform : ∀ x : EuclideanSpace ℂ (Fin L → Fin q),
-        (inner ℂ x (Hc x)).re =
-          (star (fun p ↦ x (e.symm p)) ⬝ᵥ (cut H *ᵥ fun p ↦ x (e.symm p))).re := by
-      intro x
-      have h' := Entropy.inner_cutOperator (n := fun _ : Fin L ↦ q) B H x
-      have hl : inner ℂ x (Hc x) = inner ℂ x (toEuclideanLin H x) := rfl
-      rw [hl, ← h', EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
-      rfl
-    have hnormc : ∀ x : EuclideanSpace ℂ (Fin L → Fin q),
-        ‖x‖ ^ 2 = (star (fun p ↦ x (e.symm p)) ⬝ᵥ fun p ↦ x (e.symm p)).re := by
-      intro x
-      rw [← norm_cutVector (X := fun _ : Fin L ↦ Fin q) B x, @norm_sq_eq_re_inner ℂ,
-        EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
-      rfl
-    set Ψ : _ → ℂ := fun p ↦ ψ (e.symm p)
-    have hΨ0 : Ψ ≠ 0 := by
-      intro hzero
-      apply hψ0
-      ext x
-      simpa [Ψ] using congrFun hzero (e x)
-    have hΨE : (star Ψ ⬝ᵥ ((M ⊗ₖ (1 : Matrix _ _ ℂ) + N) *ᵥ Ψ)).re ≤
-        mu * (star Ψ ⬝ᵥ Ψ).re := by
-      rw [← hHc, ← hform, ← hnormc]
-      exact hψE
-    obtain ⟨φ, hφ0, hφ⟩ := Matrix.exists_slice_product_energy_le M N hN0 hN1 Ψ hΨ0 hΨE
-    -- The product space in the original coordinates.
-    let T : ((({v // v ∉ B}) → Fin q) → ℂ) →ₗ[ℂ] EuclideanSpace ℂ (Fin L → Fin q) :=
-      { toFun := fun χ ↦ WithLp.toLp 2 fun x ↦ φ (e x).1 * χ (e x).2
-        map_add' := by
-          intro χ χ'
-          ext x
-          simp [mul_add]
-        map_smul' := by
-          intro t χ
-          ext x
-          simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, PiLp.smul_apply]
-          ring }
-    have hT : ∀ χ, (fun p ↦ T χ (e.symm p)) = fun p ↦ φ p.1 * χ p.2 := by
-      intro χ
-      funext p
-      simp [T]
-    have hTinj : Function.Injective T := by
-      rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
-      intro χ hχ
-      rw [LinearMap.mem_ker] at hχ
-      obtain ⟨a₀, ha₀⟩ := Function.ne_iff.mp hφ0
-      funext y
-      have h' := congrFun (hT χ) (a₀, y)
-      rw [hχ] at h'
-      simp only [PiLp.zero_apply, Pi.zero_apply] at h' ⊢
-      exact (mul_eq_zero.mp h'.symm).resolve_left ha₀
-    have hrange : Module.finrank ℂ (LinearMap.range T) = q ^ m := by
-      rw [LinearMap.finrank_range_of_inj hTinj, Module.finrank_fintype_fun_eq_card,
-        Fintype.card_pi]
-      simp only [Fintype.card_fin, Finset.prod_const, Finset.card_univ]
-      congr 1
-      rw [Fintype.card_subtype_compl, Fintype.card_coe, Fintype.card_fin]
-      have hB : B.card = c := by
-        have : B = Finset.univ.filter fun i : Fin L ↦ i.val < c := by
-          ext i
-          simp [B, mem_interval]
-        rw [this, Fin.card_filter_val_lt]
+    set B : Finset (Fin L) := interval L 0 (L - m)
+    set S : Finset (Fin (L - 1)) := Finset.univ.filter fun i ↦ i.val + 2 ≤ L - m
+    have hsplit : H = Φ.partialHamiltonian S + Φ.partialHamiltonian Sᶜ :=
+      (Finset.sum_add_sum_compl S Φ.term).symm
+    have hR0 : 0 ≤ Φ.partialHamiltonian Sᶜ := Finset.sum_nonneg fun i _ ↦ h0 i
+    have hR1 : Φ.partialHamiltonian Sᶜ ≤ (m : ℂ) • 1 := by
+      have hcard : (Sᶜ).card ≤ m := by
+        have := card_filter_not_le_le L (L - m) (by omega)
+        rw [Finset.compl_filter]
         omega
-      omega
-    rw [← hrange]
-    refine Submodule.finrank_le_finrank_of_quadratic_window Hc G (LinearMap.range T)
-      (μ := mu) (c := m) hmγ
-      (fun w hw ↦ hH.mul_norm_sq_le_re_inner_of_mem_orthogonal_ground hgap hw) ?_
-    rintro _ ⟨χ, rfl⟩
-    rw [hform, hnormc, hT, hHc]
-    exact hφ χ
+      calc Φ.partialHamiltonian Sᶜ ≤ ∑ _i ∈ Sᶜ, 1 := Finset.sum_le_sum fun i _ ↦ h1 i
+        _ = ((Sᶜ).card : ℂ) • 1 := by rw [Finset.sum_const, ← Nat.cast_smul_eq_nsmul ℂ]
+        _ ≤ (m : ℂ) • 1 := smul_le_smul_of_nonneg_right (by exact_mod_cast hcard) zero_le_one
+    -- the bonds inside the first `L - m` sites and their least eigenvalue `a`
+    obtain ⟨K, hK⟩ := exists_eq_place_of_mem_supportedOperators
+      (A := Φ.partialHamiltonian S) (D := B) (sum_mem fun i hi ↦ supportedOperators_mono
+        (fun v hv ↦ by
+          have := (Finset.mem_filter.mp hi).2
+          rw [mem_interval] at hv ⊢
+          omega) (Φ.mem i))
+    have hKh : K.IsHermitian := place_injective B (by
+      rw [place_conjTranspose, ← hK]
+      exact (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian)
+    obtain ⟨a, u, hu, hu1, hKa⟩ := exists_unit_eigenvector_minEigenvalue hKh
+    have hlow : (a : ℂ) • 1 ≤ H := by
+      have h2 : (a : ℂ) • 1 ≤ Φ.partialHamiltonian S := by
+        rw [hK, Matrix.le_iff, ← place_one (D := B), ← place_smul, ← place_sub]
+        exact posSemidef_place hKa
+      exact h2.trans (by rw [hsplit]; exact le_add_of_nonneg_right hR0)
+    have ha : a ≤ mu := by
+      obtain ⟨j, rfl⟩ := hH.spectrum_real_eq_range_eigenvalues ▸ hmu
+      have h := hform hlow (hH.eigenvectorBasis j)
+      rw [mem_groundSpace_iff.mp (eigenvectorBasis_mem_groundSpace hH rfl), hsq] at h
+      rw [map_smul, toLpLin_one, LinearMap.smul_apply, LinearMap.id_apply, hsq] at h
+      simpa using h
+    have hcard : q ^ m ≤ Module.finrank ℂ (groundSpace (place B K) a) := by
+      refine le_of_eq_of_le ?_ (exists_card_le_finrank_eigenspace_place
+        (fun h ↦ by simp [h] at hu1) hu)
+      rw [Fintype.card_pi, Finset.prod_const, Fintype.card_fin, Finset.card_univ,
+        Fintype.card_subtype_compl, Fintype.card_coe, Fintype.card_fin, card_interval_zero,
+        min_eq_right (Nat.sub_le L m), Nat.sub_sub_self hmL]
+    refine hcard.trans (Submodule.finrank_le_finrank_of_quadratic_window
+      (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) H).toLinearMap G _ (μ := mu) (c := m) hmγ
+      (fun w hw ↦ hH.mul_norm_sq_le_re_inner_of_mem_orthogonal_ground hgap hw) fun v hv ↦ ?_)
+    have h := hform (add_le_add_right hR1 (Φ.partialHamiltonian S)) v
+    rw [← hsplit, map_add, LinearMap.add_apply, inner_add_right, hK,
+      mem_groundSpace_iff.mp hv, Complex.add_re, hsq] at h
+    refine h.trans ?_
+    have h1 : toEuclideanLin ((m : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)) v =
+        ((m : ℝ) : ℂ) • v := by simp [toLpLin_one]
+    rw [h1, hsq, ← add_mul]
+    gcongr
   intro m hmγ
   have hmL : m < L := by
     by_contra hLm
@@ -421,27 +367,6 @@ theorem BondInteraction.pow_le_finrank_ground_of_lt_gap :
     have := hmain L le_rfl hLγ
     omega
   exact ⟨hmL, hmain m hmL.le hmγ⟩
-
-/-- **A ground space of dimension below the local dimension has gap at most
-one.** In particular a unique ground state has gap at most one.
-Arad–Landau–Vazirani–Vidick, arXiv:1602.08828v2, Assumption (DG), lines 275–279. -/
-theorem BondInteraction.gap_le_one_of_finrank_lt (L q : ℕ)
-    (Φ : BondInteraction L q)
-    (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) (mu nu gamma : ℝ) :
-    let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
-    let hH : H.IsHermitian :=
-      (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-    mu ∈ spectrum ℝ H → nu ∈ spectrum ℝ H → mu < nu →
-    (∀ z ∈ spectrum ℝ H, z = mu ∨ mu + gamma ≤ z) →
-    let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
-    Module.finrank ℂ G < q → gamma ≤ 1 := by
-  intro H hH hmu hnu hmunu hgap G hlt
-  by_contra hγ
-  push Not at hγ
-  have := (BondInteraction.pow_le_finrank_ground_of_lt_gap L q Φ h0 h1 mu nu gamma hmu hnu
-    hmunu hgap 1 (by exact_mod_cast hγ)).2
-  rw [pow_one] at this
-  exact (not_le.mpr hlt) this
 
 /-- **Logarithmic gap bound.** The gap above the ground space of dimension `r`
 satisfies `γ ≤ 1 + log r / log q`. Arad–Landau–Vazirani–Vidick, arXiv:1602.08828v2,

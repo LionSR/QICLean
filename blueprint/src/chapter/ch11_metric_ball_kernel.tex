@@ -3,13 +3,13 @@
 
 Let $I$ be a finite set of labels, let $Y$ be an extended
 pseudometric space with distance $\delta$, and fix anchor positions
-$i\mapsto x_i$ in $Y$.  The map need not be injective: different
-labels at the same position are counted separately.
+$i\mapsto x_i$ in $Y$; different labels at the same position are counted
+separately.
 For a finite nonnegative radius $r\in\mathbb R_{\geq0}$, write
 $N_r(x)=\{z\in Y:\delta(z,x)\leq r\}$.
 For an extended nonnegative real number $e$, write $e_{\mathbb R}$
 for its real value when finite, with $\infty_{\mathbb R}=0$.
-The estimates below isolate the ball-counting argument in
+The estimates below are the ball-counting argument in
 \cite{OpenAI2026AreaLaw}, \texttt{09-amplification.tex},
 lines 141--159.
 % Source revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
@@ -24,8 +24,12 @@ lines 141--159.
         K_r(y,z) & =\sum_{i\in I}\mathbf 1_{\{y,z\in N_r(x_i)\}}.
         \label{eq:ball_incidence_kernel}
     \end{align}
-    Thus $K_r(y,z)$ is the number of anchor labels whose radius-$r$
-    balls contain both sites.
+    It counts the labels whose balls contain both $y$ and $z$; on a chain with unit
+    spacing and for $r=3$,
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1]{ N_r(x_i) : region, blue, above \on (3,1)..(9,1) \\ \wire (x,1), (x+1,1) \for x=1..10 \\
+        : point \for x=1..11 \\ x_i : note, below \on (6,1) \\ y : note, below \on (4,1) \\ z : note, below \on (8,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Nonnegativity of ball incidence]
@@ -60,8 +64,6 @@ lines 141--159.
     \leanok
     The extended triangle inequality gives
     $\delta(y,z)\leq\delta(y,x)+\delta(z,x)\leq r+r<\infty$.
-    This establishes finite distance before passing to real values.
-    The resulting real inequality is $\delta(y,z)_{\mathbb R}\leq2r$.
 \end{proof}
 
 \begin{lemma}[Vanishing at infinite pair distance]
@@ -75,12 +77,10 @@ lines 141--159.
 \begin{proof}
     \leanok
     \uses{def:ball_incidence_kernel, lem:ball_pair_distance}
-    By Lemma~\ref{lem:ball_pair_distance}, no finite-radius anchor
-    ball can contain both $y$ and $z$.  Every indicator
-    in~(\ref{eq:ball_incidence_kernel}) is therefore zero.
+    By Lemma~\ref{lem:ball_pair_distance} no ball contains both $y$ and $z$.
 \end{proof}
 
-\begin{lemma}[Entry bound by the actual label count]
+\begin{lemma}[Entry bound by the label count]
     \label{lem:ball_incidence_label_bound}
     \lean{Metric.ballIncidenceKernel_le_card_labels}
     \leanok
@@ -90,15 +90,11 @@ lines 141--159.
         K_r(y,z) & \leq\bigl|\{i\in I:\delta(y,x_i)\leq r\}\bigr|.
         \label{eq:ball_incidence_label_bound}
     \end{align}
-    The set on the right is a set of labels, including all multiplicities
-    of the anchor positions.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:ball_incidence_kernel}
-    For each $i$, the indicator that both sites belong to $N_r(x_i)$
-    is at most the indicator that $y$ belongs to $N_r(x_i)$.
-    Sum over $I$; the latter sum is the displayed cardinality.
+    The right side counts the labels with $y\in N_r(x_i)$.
 \end{proof}
 
 \begin{theorem}[Single-radius weighted row estimate]
@@ -108,7 +104,7 @@ lines 141--159.
     \uses{def:ball_incidence_kernel}
     Suppose also that $Y$ is finite.  Let $r\in\mathbb R_{\geq0}$,
     $a,\alpha,B,V\geq0$, and fix $y\in Y$.
-    Assume the following bounds on the actual finite sets, with the
+    Assume the following bounds on the finite sets, with the
     second bound holding for every $i\in I$:
     \begin{align}
         \begin{aligned}
@@ -123,20 +119,15 @@ lines 141--159.
          & \leq BV e^{a(2r)^\alpha}.
         \label{eq:ball_incidence_weighted_row}
     \end{align}
-    The radius factor in the exponent is exactly $2r$.
-    Both $a=0$ and $\alpha=0$ are allowed, with the nonnegative
-    real-power convention $s^0=1$, including $s=0$.
+    Here $s^0=1$ for every $s\geq0$.
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{def:ball_incidence_kernel, lem:ball_pair_distance}
     Put $E=e^{a(2r)^\alpha}>0$.
-    For $y,z\in N_r(x_i)$, Lemma~\ref{lem:ball_pair_distance}
-    first gives finite pair distance and then
-    $\delta(y,z)_{\mathbb R}\leq2r$.
-    Since $a,\alpha\geq0$, it follows that
+    For $y,z\in N_r(x_i)$, Lemma~\ref{lem:ball_pair_distance} gives
     $e^{a(\delta(y,z)_{\mathbb R})^\alpha}\leq E$.
-    Exchange the two finite sums and count sites inside each ball:
+    Exchange the two sums and count the sites inside each ball:
     \begin{align}
         \begin{aligned}
             \sum_{z\in Y}K_r(y,z)e^{a(\delta(y,z)_{\mathbb R})^\alpha}
@@ -144,15 +135,11 @@ lines 141--159.
             \sum_{z\in N_r(x_i)}e^{a(\delta(y,z)_{\mathbb R})^\alpha} \\
              & \leq\sum_{\substack{i\in I                             \\y\in N_r(x_i)}}|N_r(x_i)|E\\
              & \leq\bigl|\{i\in I:y\in N_r(x_i)\}\bigr|VE
-            \leq BVE.
+            \leq BVE
         \end{aligned}
         \label{eq:ball_row_counting}
     \end{align}
-    The last two inequalities use~(\ref{eq:ball_row_counts}) and
-    $V,E\geq0$.
+    by~(\ref{eq:ball_row_counts}).
 \end{proof}
 
-These bounds allow zero radius, repeated anchor positions, and an
-empty label set.  When the site set is empty, the row statement has
-no site at which it must be checked.  The estimate involves the
-local label and site counts $B,V$, without a factor of $|I|$ or $|Y|$.
+The bound involves the local counts $B,V$, and no factor $|I|$ or $|Y|$.

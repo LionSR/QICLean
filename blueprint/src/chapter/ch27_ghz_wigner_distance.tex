@@ -28,9 +28,10 @@ strings.
   For $\alpha=(q_k,p_k)_{k\le n}$ with $q_k,p_k\in\{0,1\}$ let $A_\alpha$ be the tensor product of the
   matrices $\frac12(1+(-1)^{p_k}X+(-1)^{q_k+p_k}Y+(-1)^{q_k}Z)$, and let
   $W_\rho(\alpha)=2^{-n}\tr(\rho A_\alpha)$. The \emph{Wigner distance} is
-  \[
-    C(\rho)=\min_\sigma\sum_\alpha|W_\rho(\alpha)-W_\sigma(\alpha)|
-  \]
+  \begin{align}
+    C(\rho) &= \min_\sigma\sum_\alpha|W_\rho(\alpha)-W_\sigma(\alpha)|
+    \label{eq:ch27_wigner_distance}
+  \end{align}
   over the convex hull of the pure stabilizer states. The \emph{robustness} $\Gamma(\rho)$ is the least
   value of $\sum_i|x_i|$ over the decompositions $\rho=\sum_ix_i\sigma_i$ with $x_i\in\R$ and pure
   stabilizer states $\sigma_i$.
@@ -76,7 +77,7 @@ strings.
 
 \section{GHZ phase states}
 
-\begin{theorem}[Conjecture \texttt{conj:ghz\_parity} of~\cite{DuttaTushar2026Wigner}]
+\begin{theorem}[Wigner distance and robustness of GHZ phase states]
   \label{thm:ghz_wigner_distance}
   \lean{StabilizerPolytope.isLeast_wignerDistances_ghzPhaseState,
     StabilizerPolytope.wignerDistance_ghzPhaseState,
@@ -85,12 +86,14 @@ strings.
   \uses{lem:stabilizer_corner, lem:phase_point_corner, def:wigner_distance}
   \leanok
   Let $n\ge2$ and let $\Phi_\phi$ be the state $(\ket{0\cdots0}+e^{i\phi}\ket{1\cdots1})/\sqrt2$. Then
-  \[
-    C(\Phi_\phi)=2^{\lfloor n/2\rfloor-1}\bigl(|\sin\phi|+|\cos\phi|-1\bigr),\qquad
-    \Gamma(\Phi_\phi)=|\sin\phi|+|\cos\phi| .
-  \]
+  \begin{align}
+    C(\Phi_\phi) &= 2^{\lfloor n/2\rfloor-1}\bigl(|\sin\phi|+|\cos\phi|-1\bigr), &
+    \Gamma(\Phi_\phi) &= |\sin\phi|+|\cos\phi| .
+    \label{eq:ch27_ghz_wigner_distance}
+  \end{align}
   If $\Phi_\phi$ is not a stabilizer state, then
-  $(\Gamma(\Phi_\phi)-1)/C(\Phi_\phi)=2^{1-\lfloor n/2\rfloor}$.
+  $(\Gamma(\Phi_\phi)-1)/C(\Phi_\phi)=2^{1-\lfloor n/2\rfloor}$. This proves the GHZ parity
+  conjecture of~\cite{DuttaTushar2026Wigner}.
 \end{theorem}
 \begin{proof}
   \leanok

@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.ClusterExpansion.ThermalCovariance
+public import QICLean.ManyBody.Thermal.ClusterWeight
 public import QICLean.ManyBody.Thermal.ConnectingDistance
 public import QICLean.ManyBody.Thermal.GeneralizedCovariance
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
@@ -21,12 +22,21 @@ growth constant at most `α`, the generalized covariance of two observables deca
 the distance of their supports as soon as `|β| < β*(α, J)`. The inverse temperature `β*` and the
 correlation length depend only on `α` and `J`, not on the number of sites.
 
+The cluster expansion enters through the weight of a cluster (`ManyBody.HasClusterWeight`). The
+decay is proved for every weight `w` with `α w < 1`; the statement with `β*(α, J)` is the case of
+the weight `e^{4|β|J} - 1`, which needs no further information on the supports. For supports of
+bounded size and bounded multiplicity, `ManyBody.hasClusterWeight_of_degree_le` gives another
+weight.
+
 ## Main definitions and results
 
 * `ManyBody.thermalCovarianceNumerator_eq_zero_of_noLargeCluster`: the covariance vanishes when the
   terms split into two groups on disjoint regions, one containing each observable.
 * `ManyBody.clusteringRatio`: the ratio `r = α (e^{4|β|J} - 1)` of the decay.
 * `ManyBody.criticalInverseTemperature`, `ManyBody.thermalCorrelationLength`: `β*` and `ξ(β)`.
+* `ManyBody.Interaction.norm_generalizedCovariance_le_exp_sub_one_of_hasClusterWeight`,
+  `ManyBody.Interaction.norm_generalizedCovariance_le_of_hasClusterWeight`: the decay for a given
+  weight of the clusters.
 * `ManyBody.Interaction.norm_generalizedCovariance_le_exp_sub_one`: the bound at every distance.
 * `ManyBody.Interaction.norm_generalizedCovariance_le`: the exponential decay in the form of
   arXiv:1309.0816, Theorem `clustering`.
@@ -46,15 +56,6 @@ namespace ManyBody
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
   [∀ v, DecidableEq (X v)]
-
-/-- On disjoint regions the normalized trace is multiplicative: `Tr(M N) Tr 1 = Tr M Tr N`. -/
-theorem trace_mul_mul_trace_one_of_disjoint {R R' : Finset V} (hR : Disjoint R R')
-    {M N : Matrix (Config X) (Config X) ℂ} (hM : M ∈ supportedOperators X R)
-    (hN : N ∈ supportedOperators X R') :
-    (M * N).trace * (1 : Matrix (Config X) (Config X) ℂ).trace = M.trace * N.trace := by
-  have h := trace_piKronecker_mul_mul_mul_trace hR
-    (fun v : V ↦ (1 : Matrix (X v) (X v) ℂ)) hM hN
-  rwa [Matrix.piKronecker_one, Matrix.one_mul, Matrix.one_mul, Matrix.one_mul] at h
 
 /-- **The covariance of independent parts vanishes.** If `Y = Y₁ + Y₂`, where `A` and `Y₁` act on a
 region `R` and `B` and `Y₂` act on a region `R'` disjoint from `R`, then
@@ -214,7 +215,87 @@ theorem exp_neg_div_thermalCorrelationLength {α β J : ℝ} (h0 : 0 < clusterin
   congr 1
   ring
 
+omit [Fintype V] in
+/-- For two copies of the system, the shift that makes the terms positive gives the weight
+`e^{4|β|J} - 1` of `clusteringRatio`. -/
+theorem hasClusterWeight_two_copies {β J : ℝ} (hJ : 0 ≤ J) :
+    HasClusterWeight T (2 * |β| * J) 1 (Real.exp (4 * |β| * J) - 1) := by
+  convert hasClusterWeight_shifted T (b := 2 * |β| * J) (by positivity) using 3
+  ring
+
 variable [∀ v, Nonempty (X v)]
+
+/-- **Decay of the generalized covariance for a given weight of the clusters.** Let the terms of a
+Hermitian interaction have norm at most `J`, let its supports have growth constant at most `α`, and
+let terms of norm at most `2|β|J` with these supports have cluster weight `w` with constant `K`,
+where `r = α w < 1`. For `A` and `B` on disjoint regions of distance at least `L` and every
+`τ ∈ [0, 1]`,
+`|cov_ρ^τ(A, B)| ≤ 2 ‖A‖ ‖B‖ (exp(K a r^L / (1 - r)) - 1)`,
+where `a` is the smaller number of terms crossing the boundary of one of the two regions. -/
+theorem Interaction.norm_generalizedCovariance_le_exp_sub_one_of_hasClusterWeight
+    (Φ : Interaction X T) (hΦ : ∀ k, (Φ.term k).IsHermitian) {J : ℝ} (hJ0 : 0 ≤ J)
+    (hJ : ∀ k, ‖Φ.term k‖ ≤ J) {α : ℝ} (hα0 : 0 ≤ α) (hα : HasGrowthConstant T α) {β K w : ℝ}
+    (hw : HasClusterWeight T (2 * |β| * J) K w) (hr : α * w < 1)
+    {SA SB : Finset V} (hAB : Disjoint SA SB) {A B : Matrix (Config X) (Config X) ℂ}
+    (hA : A ∈ supportedOperators X SA) (hB : B ∈ supportedOperators X SB)
+    {L : ℕ} (hL : (L : ℕ∞) ≤ connectingDist T SA SB) {τ : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1) :
+    ‖generalizedCovariance (gibbsState β Φ.hamiltonian) τ A B‖ ≤
+      2 * ‖A‖ * ‖B‖ *
+        (Real.exp (K * ((min #(crossingTerms T SA) #(crossingTerms T SB) : ℕ) *
+          ((α * w) ^ L / (1 - α * w)))) - 1) := by
+  classical
+  obtain ⟨hK0, hw0, s, hs0, hsb, hweight⟩ := hw
+  set b := |β| * J with hb
+  have hb0 : 0 ≤ b := by positivity
+  have hbs : s ≤ 2 * b := by rw [hb, ← mul_assoc]; exact hsb
+  -- The terms `-β h_k + s/2`, at least `-(|β| J - s/2)` and of norm at most `|β| J + s/2`.
+  let y : κ → Matrix (Config X) (Config X) ℂ := fun k ↦ -β • Φ.term k + (s / 2) • 1
+  have hnorm : ∀ k, ‖-β • Φ.term k‖ ≤ b := fun k ↦ by
+    rw [norm_smul, Real.norm_eq_abs, abs_neg]
+    exact mul_le_mul_of_nonneg_left (hJ k) (abs_nonneg β)
+  have hyh : ∀ k, (y k).IsHermitian := fun k ↦ ((hΦ k).smul (IsSelfAdjoint.all (-β))).add
+    (Matrix.isHermitian_one.smul (IsSelfAdjoint.all (s / 2)))
+  have hy0 : ∀ k, 0 ≤ y k + (b - s / 2) • 1 := fun k ↦ by
+    rw [add_assoc, ← add_smul, add_sub_cancel]
+    exact nonneg_add_smul_one_of_norm_le ((hΦ k).smul (IsSelfAdjoint.all (-β))) (hnorm k)
+  have hyn : ∀ k, ‖y k‖ ≤ b + s / 2 := fun k ↦ by
+    refine (norm_add_le _ _).trans (add_le_add (hnorm k) ?_)
+    rw [norm_smul, Real.norm_of_nonneg (by positivity), norm_one, mul_one]
+  have hymem : ∀ k, y k ∈ supportedOperators X (T k) := fun k ↦
+    add_mem (Submodule.smul_of_tower_mem (Subalgebra.toSubmodule
+      (supportedOperators X (T k)).toSubalgebra) (-β) (Φ.mem k))
+      (Submodule.smul_of_tower_mem (Subalgebra.toSubmodule
+        (supportedOperators X (T k)).toSubalgebra) (s / 2) (one_mem (supportedOperators X (T k))))
+  have hsum : -β • Φ.hamiltonian + (Fintype.card κ * (s / 2)) • 1 = ∑ k, y k := by
+    rw [sum_add_distrib, ← smul_sum, sum_const, card_univ, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul]
+    rfl
+  have hY : (∑ k, y k).IsHermitian :=
+    isSelfAdjoint_sum _ fun k _ ↦ (hyh k).isSelfAdjoint
+  have hZ : 0 < (NormedSpace.exp (∑ k, y k)).trace.re :=
+    (Complex.pos_iff.mp hY.posDef_exp.trace_pos).1
+  have hcov := norm_thermalCovarianceNumerator_le (overlapGraph T)
+    (large := fun C ↦ (∃ k ∈ C, (T k ∩ SA).Nonempty) ∧ ∃ k ∈ C, (T k ∩ SB).Nonempty)
+    (fun C C' h ↦ And.imp (Exists.imp fun _ ↦ And.imp_left (@h _))
+      (Exists.imp fun _ ↦ And.imp_left (@h _)))
+    hyh (by linarith) hy0 (by positivity) hyn (sub_nonneg.2 hτ1) hτ0 (sub_add_cancel 1 τ) A B
+    fun D hD ↦ thermalCovarianceNumerator_eq_zero_of_noLargeCluster hAB hA hB hymem
+      (sub_add_cancel 1 τ) hD
+  have hS := sum_connects_pow_le hα0 hα hw0 hr hAB hL (F := largeConnected (overlapGraph T)
+      fun C ↦ (∃ k ∈ C, (T k ∩ SA).Nonempty) ∧ ∃ k ∈ C, (T k ∩ SB).Nonempty)
+    fun C hC ↦ (mem_largeConnected _).1 hC
+  have hsumw := (sum_le_sum (s := largeConnected (overlapGraph T)
+    fun C ↦ (∃ k ∈ C, (T k ∩ SA).Nonempty) ∧ ∃ k ∈ C, (T k ∩ SB).Nonempty)
+      fun C hC ↦ hweight C ((mem_largeConnected _).1 hC).1).trans_eq
+    (mul_sum _ _ _).symm
+  rw [show 2 * |β| * J + s = 2 * (b + s / 2) by rw [hb]; ring,
+    show 2 * |β| * J - s = 2 * (b - s / 2) by rw [hb]; ring] at hsumw
+  have hbound := hsumw.trans (mul_le_mul_of_nonneg_left hS hK0)
+  rw [thermalCovarianceNumerator] at hcov
+  rw [generalizedCovariance_gibbsState_eq β _ (Φ.isHermitian_hamiltonian hΦ) hsum, norm_div,
+    norm_pow, Complex.norm_real, Real.norm_of_nonneg hZ.le, div_le_iff₀ (by positivity)]
+  refine hcov.trans ?_
+  rw [mul_right_comm]
+  gcongr
 
 omit [DecidableEq κ] in
 /-- **Decay of the generalized covariance, before the exponential is expanded.** Let the terms of a
@@ -234,53 +315,9 @@ theorem Interaction.norm_generalizedCovariance_le_exp_sub_one (Φ : Interaction 
         (Real.exp ((min #(crossingTerms T SA) #(crossingTerms T SB) : ℕ) *
           (clusteringRatio α β J ^ L / (1 - clusteringRatio α β J))) - 1) := by
   classical
-  set b := |β| * J with hb
-  have hb0 : 0 ≤ b := by positivity
-  -- The terms `-β h_k + |β| J`, which are positive and of norm at most `2 |β| J`.
-  let y : κ → Matrix (Config X) (Config X) ℂ := fun k ↦ -β • Φ.term k + b • 1
-  have hnorm : ∀ k, ‖-β • Φ.term k‖ ≤ b := fun k ↦ by
-    rw [norm_smul, Real.norm_eq_abs, abs_neg]
-    exact mul_le_mul_of_nonneg_left (hJ k) (abs_nonneg β)
-  have hy0 : ∀ k, 0 ≤ y k := fun k ↦
-    nonneg_add_smul_one_of_norm_le ((hΦ k).smul (IsSelfAdjoint.all (-β))) (hnorm k)
-  have hyn : ∀ k, ‖y k‖ ≤ 2 * b := fun k ↦ by
-    refine (norm_add_le _ _).trans ?_
-    have : ‖b • (1 : Matrix (Config X) (Config X) ℂ)‖ ≤ b := by
-      rw [norm_smul, Real.norm_of_nonneg hb0, norm_one, mul_one]
-    linarith [hnorm k]
-  have hymem : ∀ k, y k ∈ supportedOperators X (T k) := fun k ↦
-    add_mem (Submodule.smul_of_tower_mem (Subalgebra.toSubmodule
-      (supportedOperators X (T k)).toSubalgebra) (-β) (Φ.mem k))
-      (Submodule.smul_of_tower_mem (Subalgebra.toSubmodule
-        (supportedOperators X (T k)).toSubalgebra) b (one_mem (supportedOperators X (T k))))
-  have hsum : -β • Φ.hamiltonian + (Fintype.card κ * b) • 1 = ∑ k, y k := by
-    rw [sum_add_distrib, ← smul_sum, sum_const, card_univ, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul]
-    rfl
-  have hY : (∑ k, y k).IsHermitian :=
-    isSelfAdjoint_sum _ fun k _ ↦ (Matrix.nonneg_iff_posSemidef.mp (hy0 k)).1.isSelfAdjoint
-  have hZ : 0 < (NormedSpace.exp (∑ k, y k)).trace.re :=
-    (Complex.pos_iff.mp hY.posDef_exp.trace_pos).1
-  have hcov := norm_thermalCovarianceNumerator_le (overlapGraph T)
-    (large := fun C ↦ (∃ k ∈ C, (T k ∩ SA).Nonempty) ∧ ∃ k ∈ C, (T k ∩ SB).Nonempty)
-    (fun C C' h ↦ And.imp (Exists.imp fun _ ↦ And.imp_left (@h _))
-      (Exists.imp fun _ ↦ And.imp_left (@h _)))
-    hy0 (by positivity) hyn (sub_nonneg.2 hτ1) hτ0 (sub_add_cancel 1 τ) A B
-    fun D hD ↦ thermalCovarianceNumerator_eq_zero_of_noLargeCluster hAB hA hB hymem
-      (sub_add_cancel 1 τ) hD
-  have hr' : clusteringRatio α β J = α * (Real.exp (2 * (2 * b)) - 1) := by
-    rw [clusteringRatio, hb]; ring_nf
-  have hS := sum_connects_pow_le hα0 hα
-    (w := Real.exp (2 * (2 * b)) - 1) (sub_nonneg.2 (Real.one_le_exp (by positivity)))
-    (hr' ▸ hr) hAB hL (F := largeConnected (overlapGraph T)
-      fun C ↦ (∃ k ∈ C, (T k ∩ SA).Nonempty) ∧ ∃ k ∈ C, (T k ∩ SB).Nonempty)
-    fun C hC ↦ (mem_largeConnected _).1 hC
-  rw [← hr'] at hS
-  rw [thermalCovarianceNumerator] at hcov
-  rw [generalizedCovariance_gibbsState_eq β _ (Φ.isHermitian_hamiltonian hΦ) hsum, norm_div,
-    norm_pow, Complex.norm_real, Real.norm_of_nonneg hZ.le, div_le_iff₀ (by positivity)]
-  refine hcov.trans ?_
-  rw [mul_right_comm]
-  gcongr
+  have h := Φ.norm_generalizedCovariance_le_exp_sub_one_of_hasClusterWeight hΦ hJ0 hJ hα0 hα
+    (hasClusterWeight_two_copies hJ0) hr hAB hA hB hL hτ0 hτ1
+  rwa [one_mul] at h
 
 /-- `e^x - 1 ≤ (2 / ln 3) x` for `0 ≤ x ≤ ln 3`, by convexity. -/
 private theorem exp_sub_one_le {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ Real.log 3) :
@@ -294,6 +331,35 @@ private theorem exp_sub_one_le {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ Real.log 3) 
   calc _ ≤ (1 - x / Real.log 3 + x / Real.log 3 * 3) - 1 := by linarith
     _ = _ := by ring
 
+/-- **Clustering of correlations for a given weight of the clusters.** Under the hypotheses of
+`Interaction.norm_generalizedCovariance_le_exp_sub_one_of_hasClusterWeight`, if moreover
+`K a r^L ≤ ln 3 (1 - r)`, then `|cov_ρ^τ(A, B)| ≤ 4 K a ‖A‖ ‖B‖ / (ln 3 (1 - r)) r^L`. -/
+theorem Interaction.norm_generalizedCovariance_le_of_hasClusterWeight (Φ : Interaction X T)
+    (hΦ : ∀ k, (Φ.term k).IsHermitian) {J : ℝ} (hJ0 : 0 ≤ J) (hJ : ∀ k, ‖Φ.term k‖ ≤ J)
+    {α : ℝ} (hα0 : 0 ≤ α) (hα : HasGrowthConstant T α) {β K w : ℝ}
+    (hw : HasClusterWeight T (2 * |β| * J) K w) (hr : α * w < 1)
+    {SA SB : Finset V} (hAB : Disjoint SA SB) {A B : Matrix (Config X) (Config X) ℂ}
+    (hA : A ∈ supportedOperators X SA) (hB : B ∈ supportedOperators X SB)
+    {L : ℕ} (hL : (L : ℕ∞) ≤ connectingDist T SA SB)
+    (hL0 : K * (min #(crossingTerms T SA) #(crossingTerms T SB) : ℕ) * (α * w) ^ L ≤
+      Real.log 3 * (1 - α * w))
+    {τ : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1) :
+    ‖generalizedCovariance (gibbsState β Φ.hamiltonian) τ A B‖ ≤
+      4 * K * (min #(crossingTerms T SA) #(crossingTerms T SB) : ℕ) * ‖A‖ * ‖B‖ /
+          (Real.log 3 * (1 - α * w)) * (α * w) ^ L := by
+  have h1r : 0 < 1 - α * w := sub_pos.2 hr
+  have hK0 := hw.1
+  have hr0 : 0 ≤ α * w := mul_nonneg hα0 hw.2.1
+  refine (Φ.norm_generalizedCovariance_le_exp_sub_one_of_hasClusterWeight hΦ hJ0 hJ hα0 hα hw hr
+    hAB hA hB hL hτ0 hτ1).trans ?_
+  have hx := exp_sub_one_le (x := K * ((min #(crossingTerms T SA) #(crossingTerms T SB) : ℕ) *
+    ((α * w) ^ L / (1 - α * w)))) (by positivity)
+    (by rwa [← mul_assoc, ← mul_div_assoc, div_le_iff₀ h1r])
+  refine (mul_le_mul_of_nonneg_left hx (by positivity)).trans_eq ?_
+  have hl : Real.log 3 ≠ 0 := (Real.log_pos (by norm_num)).ne'
+  field_simp
+  ring
+
 omit [DecidableEq κ] in
 /-- **Clustering of correlations at high temperature** (arXiv:1309.0816, Theorem `clustering`).
 Let the terms of a Hermitian interaction have norm at most `J > 0`, and let its supports have growth
@@ -306,7 +372,9 @@ distance of the regions, with `a e^{-L/ξ} ≤ ln 3 (1 - e^{-1/ξ})`. Then for e
 **Scope restriction (constants):** the source states the theorem with the larger
 `β* = ln((1 + √(1 + 4/α))/2) / (2J)` and with `ξ = |ln(α e^{2|β|J}(e^{2|β|J} - 1))|⁻¹`. Its proof
 omits a factor for the terms on the boundary of each cluster, and the constants proved here pay for
-it. See `docs/paper-gaps/kgkre14_cluster_boundary_cost.tex`. -/
+it. `Interaction.norm_generalizedCovariance_le_of_hasClusterWeight` with
+`hasClusterWeight_of_degree_le` has the printed ratio for two-site terms on a chain. See
+`docs/paper-gaps/kgkre14_cluster_boundary_cost.tex`. -/
 theorem Interaction.norm_generalizedCovariance_le (Φ : Interaction X T)
     (hΦ : ∀ k, (Φ.term k).IsHermitian) {J : ℝ} (hJ0 : 0 < J) (hJ : ∀ k, ‖Φ.term k‖ ≤ J)
     {α : ℝ} (hα0 : 0 < α) (hα : HasGrowthConstant T α) {β : ℝ} (hβ0 : β ≠ 0)
@@ -328,18 +396,8 @@ theorem Interaction.norm_generalizedCovariance_le (Φ : Interaction X T)
     mul_pos hα0 (sub_pos.2 (Real.one_lt_exp_iff.2 (by positivity)))
   rw [exp_neg_one_div_thermalCorrelationLength hr0 hr1,
     exp_neg_div_thermalCorrelationLength hr0 hr1] at *
-  have h1r : 0 < 1 - clusteringRatio α β J := sub_pos.2 hr1
-  refine (Φ.norm_generalizedCovariance_le_exp_sub_one hΦ hJ0.le hJ hα0.le hα hr1 hAB hA hB hL
-    hτ0 hτ1).trans ?_
-  have hx := exp_sub_one_le (x := (min #(crossingTerms T SA) #(crossingTerms T SB) : ℕ) *
-    (clusteringRatio α β J ^ L / (1 - clusteringRatio α β J))) (by positivity)
-    (by rwa [← mul_div_assoc, div_le_iff₀ h1r])
-  calc _ ≤ 2 * ‖A‖ * ‖B‖ * (2 / Real.log 3 *
-        ((min #(crossingTerms T SA) #(crossingTerms T SB) : ℕ) *
-          (clusteringRatio α β J ^ L / (1 - clusteringRatio α β J)))) := by gcongr
-    _ = _ := by
-      have hl : Real.log 3 ≠ 0 := (Real.log_pos (by norm_num)).ne'
-      field_simp
-      ring
+  have h := Φ.norm_generalizedCovariance_le_of_hasClusterWeight hΦ hJ0.le hJ hα0.le hα
+    (hasClusterWeight_two_copies hJ0.le) hr1 hAB hA hB hL (by rwa [one_mul]) hτ0 hτ1
+  rwa [mul_one] at h
 
 end ManyBody

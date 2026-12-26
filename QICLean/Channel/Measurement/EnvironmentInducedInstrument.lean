@@ -292,14 +292,13 @@ such that
 for every `i` and `X`, and
 `Channel.choiRank (Tᵢ i) ≤ (P.ops i).rank`.
 
-The explicit trace-preservation hypothesis records Wolf's channel assumption;
-the steering argument itself only uses complete positivity, the decomposition,
-and the supplied representation. -/
+The hypothesis that `T` is a channel records Wolf's assumption; its complete
+positivity also follows from that of the summands. -/
 theorem exists_environment_povm_of_sum_eq_stinespring [NeZero d]
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
     (Tᵢ : Fin n →
       Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
-    (hT : IsCPMap T)
+    (_hT : IsCPMap T)
     (hTP : IsTracePreservingMap T)
     (hTᵢ : ∀ i, IsCPMap (Tᵢ i))
     (hsum : ∑ i, Tᵢ i = T)
@@ -318,8 +317,6 @@ theorem exists_environment_povm_of_sum_eq_stinespring [NeZero d]
     have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
     exact hd (by simpa using htrace.symm)⟩
   let C := choiPurificationCoeff V
-  have hTchoi : (ChoiRectangular.choiMatrix T).PosSemidef :=
-    (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef T).mp hT
   have hTᵢchoi : ∀ i, (ChoiRectangular.choiMatrix (Tᵢ i)).PosSemidef := fun i =>
     (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef (Tᵢ i)).mp (hTᵢ i)
   have hC : C * Cᴴ = ChoiRectangular.choiMatrix T := by
@@ -339,7 +336,7 @@ theorem exists_environment_povm_of_sum_eq_stinespring [NeZero d]
     rw [← ChoiRectangular.choiMatrix_sum Finset.univ Tᵢ]
     simpa using congrArg ChoiRectangular.choiMatrix hsum
   obtain ⟨P, hP⟩ := Matrix.exists_povm_of_sum_posSemidef
-    (ρ := ChoiRectangular.choiMatrix T) hTchoi (C := C) hC
+    (ρ := ChoiRectangular.choiMatrix T) (C := C) hC
     (fun i => ChoiRectangular.choiMatrix (Tᵢ i)) hTᵢchoi hchoiSum
   refine ⟨P, ?_, ?_⟩
   · intro i X

@@ -304,13 +304,6 @@ theorem hasSum_expSemigroup
   simp only [map_smul, map_pow, expSemigroup_toCLM]
   exact NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) ((t : ℂ) • endEquiv L)
 
-/-- The exponential series of a semigroup at a matrix. -/
-theorem hasSum_expSemigroup_apply
-    (L : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) (t : ℝ)
-    (X : Matrix (Fin D) (Fin D) ℂ) :
-    HasSum (fun n : ℕ ↦ (n.factorial : ℂ)⁻¹ • (((t : ℂ) • L) ^ n) X) (expSemigroup L t X) :=
-  (ContinuousLinearMap.apply ℂ (Matrix (Fin D) (Fin D) ℂ) X).hasSum (hasSum_expSemigroup L t)
-
 /-- A genuine eigenvector of the generator stays an eigenvector for the whole semigroup. -/
 theorem expSemigroup_apply_eigenvector
     (L : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
@@ -514,24 +507,14 @@ theorem generator_unique
     exact this
   -- Both have derivatives at 0
   have hd1 : HasDerivWithinAt
-      (fun t : ℝ => expSemigroupCLM (endEquiv L) t) (endEquiv L) (Set.Ici 0) 0 := by
-    exact @HasDerivAt.hasDerivWithinAt ℝ _ (MatrixCLM (Fin D))
-      ContinuousLinearMap.toNormedAddCommGroup
-      (ContinuousLinearMap.toNormedSpace : NormedSpace ℝ (MatrixCLM (Fin D)))
-      (f := fun t : ℝ => expSemigroupCLM (endEquiv L) t)
-      (f' := endEquiv L) (x := 0) (s := Set.Ici 0)
-      (hasDerivAt_expSemigroupCLM_zero (endEquiv L))
+      (fun t : ℝ => expSemigroupCLM (endEquiv L) t) (endEquiv L) (Set.Ici 0) 0 :=
+    (hasDerivAt_expSemigroupCLM_zero (endEquiv L)).hasDerivWithinAt
   -- Congr: since the functions agree on Ici 0, f₂ also has derivative L within Ici 0
   have hd2 : HasDerivWithinAt (fun t : ℝ => expSemigroupCLM (endEquiv L) t) (endEquiv L')
       (Set.Ici 0) 0 := by
     have hd2' : HasDerivWithinAt
-        (fun t : ℝ => expSemigroupCLM (endEquiv L') t) (endEquiv L') (Set.Ici 0) 0 := by
-      exact @HasDerivAt.hasDerivWithinAt ℝ _ (MatrixCLM (Fin D))
-        ContinuousLinearMap.toNormedAddCommGroup
-        (ContinuousLinearMap.toNormedSpace : NormedSpace ℝ (MatrixCLM (Fin D)))
-        (f := fun t : ℝ => expSemigroupCLM (endEquiv L') t)
-        (f' := endEquiv L') (x := 0) (s := Set.Ici 0)
-        (hasDerivAt_expSemigroupCLM_zero (endEquiv L'))
+        (fun t : ℝ => expSemigroupCLM (endEquiv L') t) (endEquiv L') (Set.Ici 0) 0 :=
+      (hasDerivAt_expSemigroupCLM_zero (endEquiv L')).hasDerivWithinAt
     exact hd2'.congr (fun x hx => hCLM x hx) (by simpa using hCLM 0 (by simp))
   -- Ici 0 has unique differentials at 0
   exact (uniqueDiffWithinAt_Ici 0).eq_deriv _ hd1 hd2

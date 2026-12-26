@@ -119,7 +119,7 @@ on the finite-dimensional state space (source lines 47--50 and 133--140).
 Source: Wolf, *Quantum Channels & Operations: Guided Tour*, Corollary 7.1;
 `Notes/WolfNoteTexSource/ch07_semigroup_structure.tex`, lines 133--140. -/
 theorem perturbation_bound_of_duhamel
-    {A : Type*} [NormedRing A] [NormedSpace ℝ A] [CompleteSpace A]
+    {A : Type*} [NormedRing A] [NormedSpace ℝ A]
     (T T' : ℝ → A) (Δ : A) (t M M' : ℝ) (ht : 0 ≤ t)
     (hduhamel : T' t - T t =
       ∫ s in Set.Icc 0 t, T (t - s) * Δ * T' s)

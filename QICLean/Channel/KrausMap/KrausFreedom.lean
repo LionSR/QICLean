@@ -8,9 +8,7 @@ module
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import QICLean.Init.EmptyIndex
-import QICLean.Algebra.Combinatorics.FinSum
 import QICLean.Algebra.Unitary.MatrixGramUnitary
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
 import Mathlib.Analysis.Matrix.Order
 
 /-!
@@ -35,14 +33,9 @@ development is the specialization `d = d'`.
 
 ## Proof outline (Wolf Theorem 2.1 item 4)
 
-The proof establishes that equal completely positive maps force equal Gram
-structures on the vectorised Kraus operators, from which a rectangular isometry
-is extracted via inner product preservation and isometry extension.
-
-Concretely:
-1. Map equality ⟹ entry-wise inner product equality for the "Stinespring vectors"
-2. Inner product preservation ⟹ well-defined partial isometry on the span
-3. Partial isometry extension to a full isometry (using `Fintype.card` ≤ constraint)
+Equal completely positive maps have equal Gram matrices of the vectorized Kraus operators, by
+evaluation on matrix units; two matrices with the same Gram matrix differ by an isometry
+(`Matrix.exists_isIsometry_mul_eq_of_conjTranspose_mul_eq`).
 
 ## References
 
@@ -106,107 +99,16 @@ theorem kraus_conjTranspose_mul_eq_of_map_eq
 /-! ### Rectangular Kraus freedom -/
 
 /-- **Rectangular Kraus freedom** (Wolf Theorem 2.1 item 4, necessary direction):
-if two Kraus families of sizes `r₁` and `r₂` define the same CPM, then the
-first family is a linear combination of the second via a rectangular isometry
-`V : r₁ × r₂` with `V†V = 1`.
+if two finite Kraus families define the same completely positive map and the second is no
+larger than the first, then the first is a linear combination of the second via an isometry
+`V` with `V†V = 1`.
 
-Concretely: if `∑α Bα X Bα† = ∑j Aj X Aj†` for all `X` and `r₂ ≤ r₁`, then
-there exists `V` with `V†V = 1` and `Bα = ∑j Vαj • Aj` for all `α`. The Kraus
-operators are rectangular (`Matrix (Fin d') (Fin d) ℂ`), covering maps
+The Kraus operators are rectangular (`Matrix (Fin d') (Fin d) ℂ`), covering maps
 `M_d(ℂ) → M_{d'}(ℂ)`; the square form is the specialization `d = d'`.
 
-**Proof**: The map equality forces the "Stinespring vectors"
-`f(a,b)_j = (Aj)_{ab}` and `g(a,b)_α = (Bα)_{ab}` to have equal Gram matrices.
-The linear map `f(a,b) ↦ g(a,b)` therefore preserves inner products on the span
-of `{f(a,b)}`. The hypothesis `r₂ ≤ r₁` ensures that this partial isometry
-extends to a full isometry `V : ℂ^{r₂} → ℂ^{r₁}` whose matrix satisfies
-`V†V = 1`. -/
-theorem kraus_rectangular_freedom
-    {r₁ r₂ : ℕ}
-    (B : Fin r₁ → Matrix (Fin d') (Fin d) ℂ)
-    (A : Fin r₂ → Matrix (Fin d') (Fin d) ℂ)
-    (h : ∀ X : Matrix (Fin d) (Fin d) ℂ,
-      ∑ α : Fin r₁, B α * X * (B α)ᴴ =
-      ∑ j : Fin r₂, A j * X * (A j)ᴴ)
-    (hCard : r₂ ≤ r₁) :
-    ∃ V : Matrix (Fin r₁) (Fin r₂) ℂ,
-      V.conjTranspose * V = 1 ∧
-      ∀ α : Fin r₁, B α = ∑ j : Fin r₂, V α j • A j := by
-  -- ===== Phase 1: Pad A to size r₁ =====
-  let A' : Fin r₁ → Matrix (Fin d') (Fin d) ℂ :=
-    fun α => if hlt : α.val < r₂ then A ⟨α.val, hlt⟩ else 0
-  -- B and A' define the same CPM
-  have hBA' : ∀ X, ∑ α : Fin r₁, B α * X * (B α)ᴴ =
-      ∑ α : Fin r₁, A' α * X * (A' α)ᴴ := by
-    intro X; rw [h X]
-    rw [Fin.sum_castLE_extend_zero (fun j => A j * X * (A j)ᴴ) hCard]
-    apply Finset.sum_congr rfl; intro α _
-    simp only [A']; split_ifs <;> simp
-  -- Dual map equality
-  have hdual := kraus_dual_eq_of_map_eq B A' hBA'
-  -- ===== Phase 2: Gram matrix equality =====
-  let MB : Matrix (Fin r₁) (Fin d' × Fin d) ℂ := fun α x => B α x.1 x.2
-  let MA' : Matrix (Fin r₁) (Fin d' × Fin d) ℂ := fun α x => A' α x.1 x.2
-  have hGram : MBᴴ * MB = MA'ᴴ * MA' := by
-    ext ⟨a, b⟩ ⟨c, e⟩
-    simp only [MB, MA']
-    -- Use dual map equality at single a c 1
-    have h_entry := congr_fun (congr_fun (hdual (Matrix.single a c 1)) b) e
-    simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      Matrix.single_apply] at h_entry
-    -- Collapse the inner sum (over x₂) using sum_eq_single
-    have collapse : ∀ (K : Fin r₁ → Matrix (Fin d') (Fin d) ℂ),
-        (∑ α, ∑ x₁, (∑ x₂, star (K α x₂ b) *
-          (if a = x₂ ∧ c = x₁ then (1 : ℂ) else 0)) * K α x₁ e) =
-        ∑ α, star (K α a b) * K α c e := by
-      intro K
-      apply Finset.sum_congr rfl; intro α _
-      have step₁ : ∀ x₁, (∑ x₂, star (K α x₂ b) *
-          (if a = x₂ ∧ c = x₁ then (1 : ℂ) else 0)) * K α x₁ e =
-          if c = x₁ then star (K α a b) * K α x₁ e else 0 := by
-        intro x₁
-        have h_inner : (∑ x₂, star (K α x₂ b) *
-            (if a = x₂ ∧ c = x₁ then (1 : ℂ) else 0)) =
-            if c = x₁ then star (K α a b) else 0 := by
-          rw [Finset.sum_eq_single a (fun x _ hx => by simp [Ne.symm hx])
-              (fun h => absurd (Finset.mem_univ _) h)]
-          simp
-        rw [h_inner]; split_ifs <;> simp
-      simp_rw [step₁]; simp [Finset.sum_ite_eq, Finset.mem_univ]
-    rw [collapse, collapse] at h_entry
-    exact h_entry
-  -- ===== Phase 3: Extract the ambient unitary from Gram equality =====
-  obtain ⟨U, hU⟩ := Matrix.exists_unitary_mul_eq_of_conjTranspose_mul_eq
-    (B := MB) (A := MA') hGram
-  have hU_unitary :
-      (U : Matrix (Fin r₁) (Fin r₁) ℂ)ᴴ *
-          (U : Matrix (Fin r₁) (Fin r₁) ℂ) = 1 := by
-    simpa [Matrix.star_eq_conjTranspose] using Matrix.UnitaryGroup.star_mul_self U
-  have hU_mat_eq : (U : Matrix (Fin r₁) (Fin r₁) ℂ) * MA' = MB := hU.symm
-  -- Define V as first r₂ columns of U_mat
-  refine ⟨fun α j => (U : Matrix (Fin r₁) (Fin r₁) ℂ) α (Fin.castLE hCard j), ?_, ?_⟩
-  · -- V†V = 1
-    ext j k
-    change ((U : Matrix (Fin r₁) (Fin r₁) ℂ)ᴴ * (U : Matrix (Fin r₁) (Fin r₁) ℂ))
-      (Fin.castLE hCard j) (Fin.castLE hCard k) = (1 : Matrix (Fin r₂) (Fin r₂) ℂ) j k
-    rw [hU_unitary]
-    simp only [Matrix.one_apply, (Fin.castLE_injective hCard).eq_iff]
-  · -- B α = ∑ j, V(α,j) • A j
-    intro α; ext a b
-    have h_entry : (B α) a b =
-        ∑ β : Fin r₁, (U : Matrix (Fin r₁) (Fin r₁) ℂ) α β * (A' β) a b := by
-      change (B α) a b = ((U : Matrix (Fin r₁) (Fin r₁) ℂ) * MA') α (a, b)
-      exact (congr_fun (congr_fun hU_mat_eq α) (a, b)).symm
-    rw [h_entry]; simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
-    rw [Fin.sum_castLE_extend_zero
-      (fun j => (U : Matrix (Fin r₁) (Fin r₁) ℂ) α (Fin.castLE hCard j) *
-        (A j) a b) hCard]
-    apply Finset.sum_congr rfl; intro β _
-    simp only [A']; split_ifs with hlt
-    · simp only [Fin.eta, Fin.castLE]
-    · simp only [Matrix.zero_apply, mul_zero]
-
-/-- Variant of `kraus_rectangular_freedom` with general index types. -/
+**Proof**: evaluating the map on matrix units shows that the vectorized families, written as
+matrices with rows indexed by the Kraus index, have the same Gram matrix. Hence they differ by
+an isometry. -/
 theorem kraus_rectangular_freedom'
     {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂] [DecidableEq ι₂]
     (B : ι₁ → Matrix (Fin d') (Fin d) ℂ)
@@ -218,36 +120,35 @@ theorem kraus_rectangular_freedom'
     ∃ V : Matrix ι₁ ι₂ ℂ,
       V.conjTranspose * V = 1 ∧
       ∀ α, B α = ∑ j, V α j • A j := by
-  -- Reindex to Fin using Fintype.equivFin
-  let e₁ : ι₁ ≃ Fin (Fintype.card ι₁) := Fintype.equivFin ι₁
-  let e₂ : ι₂ ≃ Fin (Fintype.card ι₂) := Fintype.equivFin ι₂
-  let B' : Fin (Fintype.card ι₁) → Matrix (Fin d') (Fin d) ℂ := B ∘ e₁.symm
-  let A' : Fin (Fintype.card ι₂) → Matrix (Fin d') (Fin d) ℂ := A ∘ e₂.symm
-  have h' : ∀ X : Matrix (Fin d) (Fin d) ℂ,
-      ∑ α : Fin (Fintype.card ι₁), B' α * X * (B' α)ᴴ =
-      ∑ j : Fin (Fintype.card ι₂), A' j * X * (A' j)ᴴ := by
-    intro X
-    change ∑ α, B (e₁.symm α) * X * (B (e₁.symm α))ᴴ =
-      ∑ j, A (e₂.symm j) * X * (A (e₂.symm j))ᴴ
-    rw [e₁.symm.sum_comp (fun i => B i * X * (B i)ᴴ),
-        e₂.symm.sum_comp (fun j => A j * X * (A j)ᴴ)]
-    exact h X
-  obtain ⟨V', hV'_iso, hV'_decomp⟩ := kraus_rectangular_freedom B' A' h' hCard
-  -- Transform V back to the original index types
-  refine ⟨fun α j => V' (e₁ α) (e₂ j), ?_, ?_⟩
-  · -- V†V = 1
-    ext j k
-    change (∑ x : ι₁, star (V' (e₁ x) (e₂ j)) * V' (e₁ x) (e₂ k)) =
-      if j = k then 1 else 0
-    rw [show ∑ x : ι₁, star (V' (e₁ x) (e₂ j)) * V' (e₁ x) (e₂ k) =
-        ∑ β, star (V' β (e₂ j)) * V' β (e₂ k) from
-      e₁.sum_comp (fun β => star (V' β (e₂ j)) * V' β (e₂ k))]
-    have h_entry := Matrix.sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one
-      V' hV'_iso (e₂ j) (e₂ k)
-    simpa only [e₂.injective.eq_iff] using h_entry
-  · -- B α = ∑ j, V(α,j) • A j
-    intro α
-    have := hV'_decomp (e₁ α)
-    simp only [B', A', Function.comp, Equiv.symm_apply_apply] at this
-    rw [this, ← e₂.sum_comp (fun β => V' (e₁ α) β • A (e₂.symm β))]
-    simp [Equiv.symm_apply_apply]
+  have hentry (K : Matrix (Fin d') (Fin d) ℂ) (a c : Fin d') (b e : Fin d) :
+      (K * Matrix.single e b (1 : ℂ) * Kᴴ) c a = star (K a b) * K c e := by
+    rw [Matrix.mul_apply, Finset.sum_eq_single b, Matrix.mul_single_apply_same,
+      Matrix.conjTranspose_apply, mul_one, mul_comm]
+    · intro x _ hx
+      rw [Matrix.mul_single_apply_of_ne _ _ _ _ _ hx, zero_mul]
+    · simp
+  obtain ⟨V, hV, hBA⟩ := Matrix.exists_isIsometry_mul_eq_of_conjTranspose_mul_eq
+    (Matrix.of fun α (x : Fin d' × Fin d) ↦ B α x.1 x.2)
+    (Matrix.of fun j (x : Fin d' × Fin d) ↦ A j x.1 x.2) (by
+      ext ⟨a, b⟩ ⟨c, e⟩
+      have hX := congrFun (congrFun (h (Matrix.single e b 1)) c) a
+      simp only [Matrix.sum_apply, hentry] at hX
+      simpa only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply] using hX) hCard
+  refine ⟨V, hV, fun α ↦ ?_⟩
+  ext a b
+  simpa only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply,
+    Matrix.of_apply] using congrFun (congrFun hBA α) (a, b)
+
+/-- `kraus_rectangular_freedom'` for families indexed by `Fin r₁` and `Fin r₂`. -/
+theorem kraus_rectangular_freedom
+    {r₁ r₂ : ℕ}
+    (B : Fin r₁ → Matrix (Fin d') (Fin d) ℂ)
+    (A : Fin r₂ → Matrix (Fin d') (Fin d) ℂ)
+    (h : ∀ X : Matrix (Fin d) (Fin d) ℂ,
+      ∑ α : Fin r₁, B α * X * (B α)ᴴ =
+      ∑ j : Fin r₂, A j * X * (A j)ᴴ)
+    (hCard : r₂ ≤ r₁) :
+    ∃ V : Matrix (Fin r₁) (Fin r₂) ℂ,
+      V.conjTranspose * V = 1 ∧
+      ∀ α : Fin r₁, B α = ∑ j : Fin r₂, V α j • A j :=
+  kraus_rectangular_freedom' B A h (by simpa only [Fintype.card_fin] using hCard)

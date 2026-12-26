@@ -43,7 +43,7 @@ The predicate "uses only the parties of `R`" is the one of every gate family
 
 * `QuantumCircuit.Party.Monomial.op_eq_placeBetween_restrict` — the factorization.
 * `QuantumCircuit.Party.Monomial.isAllowed_restrict`, `numGates_restrict`,
-  `effectCount_restrict`, `sourceCount_restrict`, `sources_restrict`.
+  `effectCount_restrict`, `sourceCount_restrict`.
 * `QuantumCircuit.Party.WeightedGate.length_terms_restrict`, `map_fst_terms_restrict`,
   `exists_mem_terms_of_mem_restrict`, `isAllowed_restrict`, `ev_eq_subregionPlaceBetween_restrict`,
   `op_gate_restrict`.
@@ -173,20 +173,8 @@ variable {D S : Finset P} (hSD : S ⊆ D) {E : Finset ↥D} {A B : ↥D → Type
 same pair data, the cell read on `S`. -/
 def restrictSubset (g : PairEffectGate E A B) (hE : ∀ v ∈ E, v.val ∈ S) :
     PairEffectGate (subsetCell hSD E) (fun s ↦ A ⟨s.val, hSD s.property⟩) (fun s ↦
-      B ⟨s.val, hSD s.property⟩) where
-  left := ⟨g.left.val, hE _ g.left_mem⟩
-  right := ⟨g.right.val, hE _ g.right_mem⟩
-  distinct h := g.distinct (Subtype.ext (congrArg (fun s : ↥S ↦ s.val) h))
-  leftBasis := g.leftBasis
-  rightBasis := g.rightBasis
-  vector := g.vector
-  cell_eq := by
-    ext s
-    rw [mem_subsetCell, Finset.ext_iff.mp g.cell_eq]
-    simp only [Finset.mem_insert, Finset.mem_singleton, Subtype.ext_iff]
-  leftEquiv := g.leftEquiv
-  rightEquiv := g.rightEquiv
-  outside s hs := g.outside _ fun h ↦ hs ((mem_subsetCell hSD).mpr h)
+      B ⟨s.val, hSD s.property⟩) :=
+  (g.toSourceGate.restrictSubset hSD hE).toPairEffectGate
 
 end PairEffectGate
 
@@ -272,46 +260,6 @@ private theorem length_filterMap_chainEffect?_restrict : {A B : ↥D → Type} �
     rw [List.filterMap_append, List.filterMap_append, List.length_append, List.length_append,
       length_filterMap_chainEffect?_restrict M h.1, length_filterMap_chainEffect?_restrict M' h.2]
 
-/-- The restriction keeps the number of pair sources along the gates. -/
-private theorem length_filterMap_chainSource?_restrict : {A B : ↥D → Type} →
-    (M : Monomial D A B) → (h : M.UsesOnly S) →
-      ((restrict S hSD M h).gates.filterMap chainSource?).length =
-        (M.gates.filterMap chainSource?).length
-  | _, _, .done _, _ => rfl
-  | _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ (.inl _), _ => rfl
-  | _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ (.inr _), _ => rfl
-  | _, _, @PartyCircuit.localOp _ _ _ _ _ _ _ _ _, _ => rfl
-  | _, _, @PartyCircuit.localOps _ _ _ _ _ _ _, _ => rfl
-  | _, _, @PartyCircuit.comp _ _ _ _ _ _ _ M M', h => by
-    change (((restrict S hSD M h.1).gates ++ (restrict S hSD M' h.2).gates).filterMap
-        chainSource?).length = ((M.gates ++ M'.gates).filterMap chainSource?).length
-    rw [List.filterMap_append, List.filterMap_append, List.length_append, List.length_append,
-      length_filterMap_chainSource?_restrict M h.1, length_filterMap_chainSource?_restrict M' h.2]
-
-/-- The pair sources of the restriction, their endpoints read in `D`, are those of the monomial,
-along the gates. -/
-private theorem mapOwner_filterMap_chainSource?_restrict : {A B : ↥D → Type} →
-    (M : Monomial D A B) → (h : M.UsesOnly S) →
-      SourceInventory.mapOwner (fun s ↦ (⟨s.val, hSD s.property⟩ : ↥D))
-          ((restrict S hSD M h).gates.filterMap chainSource?) = M.gates.filterMap chainSource?
-  | _, _, .done _, _ => rfl
-  | _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ (.inl g), _ => by
-    change SourceInventory.mapOwner _ [(g.restrictSubset hSD _).toPairSource] = [g.toPairSource]
-    rw [SourceInventory.mapOwner_cons, SourceInventory.mapOwner_nil, PairSource.mapOwner]
-    split_ifs with hd
-    · exact absurd hd g.distinct
-    · rfl
-  | _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ (.inr _), _ => rfl
-  | _, _, @PartyCircuit.localOp _ _ _ _ _ _ _ _ _, _ => rfl
-  | _, _, @PartyCircuit.localOps _ _ _ _ _ _ _, _ => rfl
-  | _, _, @PartyCircuit.comp _ _ _ _ _ _ _ M M', h => by
-    change SourceInventory.mapOwner _ (((restrict S hSD M h.1).gates ++
-        (restrict S hSD M' h.2).gates).filterMap chainSource?) =
-          (M.gates ++ M'.gates).filterMap chainSource?
-    rw [List.filterMap_append, List.filterMap_append, SourceInventory.mapOwner_append,
-      mapOwner_filterMap_chainSource?_restrict M h.1,
-      mapOwner_filterMap_chainSource?_restrict M' h.2]
-
 variable {A B : ↥D → Type}
 
 /-- The restriction keeps the number of pair effects. -/
@@ -319,23 +267,12 @@ variable {A B : ↥D → Type}
     (restrict S hSD M h).effectCount = M.effectCount :=
   length_filterMap_chainEffect?_restrict S hSD M h
 
-/-- **The pair sources of the restriction** are those of the monomial, their endpoints read on the
-parties of `S`. -/
-theorem sources_restrict (M : Monomial D A B) (h : M.UsesOnly S) :
-    SourceInventory.mapOwner (fun s ↦ (⟨s.val, hSD s.property⟩ : ↥D)) (restrict S hSD M h).sources =
-      M.sources := by
-  change SourceInventory.mapOwner _ ((restrict S hSD M h).gates.filterMap chainSource?).reverse =
-    (M.gates.filterMap chainSource?).reverse
-  rw [SourceInventory.mapOwner, List.filterMap_reverse]
-  exact congrArg List.reverse (mapOwner_filterMap_chainSource?_restrict S hSD M h)
-
 /-- The restriction keeps the number of pair sources. -/
 @[simp] theorem sourceCount_restrict (M : Monomial D A B) (h : M.UsesOnly S) :
     (restrict S hSD M h).sourceCount = M.sourceCount := by
-  change ((restrict S hSD M h).gates.filterMap chainSource?).reverse.length =
-    (M.gates.filterMap chainSource?).reverse.length
-  rw [List.length_reverse, List.length_reverse]
-  exact length_filterMap_chainSource?_restrict S hSD M h
+  have h₁ := effectCount_add_sourceCount (restrict S hSD M h)
+  rw [effectCount_restrict, numGates_restrict, ← effectCount_add_sourceCount M] at h₁
+  exact Nat.add_left_cancel h₁
 
 /-- The restriction of an allowed monomial is allowed. -/
 theorem isAllowed_restrict : {A B : ↥D → Type} → [∀ s, Fintype (A s)] →
@@ -345,7 +282,7 @@ theorem isAllowed_restrict : {A B : ↥D → Type} → [∀ s, Fintype (A s)] �
   | _, _, _, _, .done _, _, _ => trivial
   | _, _, _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ g, h, hw =>
     ⟨(congrArg norm (g.chainEv_restrictSubset hSD fun _ hv ↦ h hv)).trans_le
-      ((l2_opNorm_reindex_le _ _ _).trans hw.1), g.isAllowed_restrictSubset hSD _ hw.2⟩
+      ((l2_opNorm_reindex _ _ _).le.trans hw.1), g.isAllowed_restrictSubset hSD _ hw.2⟩
   | _, _, _, _, @PartyCircuit.localOp _ _ _ _ _ _ _ _ _, _, hw => hw
   | _, _, _, _, @PartyCircuit.localOps _ _ _ _ _ _ _, _, hw => fun _ ↦ hw _
   | _, _, _, _, @PartyCircuit.comp _ _ _ _ _ _ _ _ _, h, hw =>

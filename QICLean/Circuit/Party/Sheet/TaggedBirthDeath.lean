@@ -21,7 +21,7 @@ can be entangled with the sites.
 
 Source: polynomial-PEPS, Lemma 6.5, `05-frames.tex`, lines 396–446.
 
-Also includes the merged declarations for: The memory of several sheets.
+The module also treats: The memory of several sheets.
 -/
 
 @[expose] public section

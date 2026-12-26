@@ -9,32 +9,23 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.CStarAlgebra.Hom
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import QICLean.Algebra.Matrix.KroneckerEmbed
 import QICLean.Analysis.Norm.L2OpNormReindex
 import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Operator norm after tensoring with an identity
 
-Tensoring a square complex matrix with the identity of a nonempty finite space
-preserves its Euclidean operator norm. The matrix space itself may have dimension zero.
-
-The conclusion strengthens the reverse inequality proved in
-`TNLean/MPS/AreaLaw/ViableSet/Gluing.lean`, commit
-`111c9fe461af184e1aa20be8091ec1d1a775a68a`. The proof uses the existing
-Kronecker star-algebra homomorphism and Mathlib's isometry theorem for injective
-complex C-star-algebra homomorphisms, instead of extracting an isometric corner.
-
-For rectangular matrices, tensoring with an identity on either side does not increase the
-operator norm, and the operator norm is multiplicative for Kronecker products, with no
-nonemptiness hypothesis. `Matrix.l2_opNorm_one_kronecker_le` is taken from TNLean,
+For rectangular complex matrices, tensoring with an identity on either side does not increase
+the operator norm, and the operator norm is multiplicative for Kronecker products, with no
+nonemptiness hypothesis. Tensoring with the identity of a nonempty space preserves the norm.
+`Matrix.l2_opNorm_one_kronecker_le` is taken from TNLean,
 `TNLean/Algebra/MatrixKroneckerContraction.lean` at commit `868d2c9`, where it is
 `l2_opNorm_one_kronecker_rect_le`.
 
 ## Main results
 
-* `Matrix.l2_opNorm_one_kronecker`, `Matrix.l2_opNorm_kronecker_one` — equality for a square
-  matrix and a nonempty identity.
+* `Matrix.l2_opNorm_one_kronecker`, `Matrix.l2_opNorm_kronecker_one` — equality for a nonempty
+  identity.
 * `Matrix.l2_opNorm_one_kronecker_le` — `‖1 ⊗ B‖ ≤ ‖B‖`.
 * `Matrix.exists_unit_toEuclideanLin_norm_eq_l2_opNorm` — attainment on a unit vector.
 * `Matrix.l2_opNorm_kronecker` — `‖A ⊗ B‖ = ‖A‖ ‖B‖`.
@@ -46,18 +37,6 @@ open scoped Kronecker Matrix.Norms.L2Operator
 
 namespace Matrix
 
-/-- Tensoring a complex matrix with an identity on a nonempty finite space preserves
-its Euclidean operator norm, including when the matrix has no rows or columns. -/
-theorem l2_opNorm_one_kronecker {X Y : Type*} [Fintype X] [Fintype Y]
-    [DecidableEq X] [DecidableEq Y] [Nonempty X] (K : Matrix Y Y ℂ) :
-    ‖(1 : Matrix X X ℂ) ⊗ₖ K‖ = ‖K‖ := by
-  change ‖rightKroneckerEmbed (m := X) K‖ = ‖K‖
-  apply NonUnitalStarAlgHom.norm_map
-  intro A B h
-  ext i j
-  simpa using congrFun (congrFun h (Classical.choice ‹Nonempty X›, i))
-    (Classical.choice ‹Nonempty X›, j)
-
 /-- Transposition preserves the Hilbert-space operator norm of a square complex matrix. -/
 theorem l2_opNorm_transpose {X : Type*} [Fintype X] [DecidableEq X]
     (A : Matrix X X ℂ) : ‖Aᵀ‖ = ‖A‖ := by
@@ -67,17 +46,6 @@ theorem l2_opNorm_transpose {X : Type*} [Fintype X] [DecidableEq X]
         apply MulOpposite.unop_injective
         rfl }
   exact NonUnitalStarAlgHom.norm_map f (transposeAlgEquiv X ℂ ℂ).injective A
-
-/-- Tensoring with an identity on the right preserves the operator norm. -/
-theorem l2_opNorm_kronecker_one {X Y : Type*} [Fintype X] [Fintype Y]
-    [DecidableEq X] [DecidableEq Y] [Nonempty Y] (K : Matrix X X ℂ) :
-    ‖K ⊗ₖ (1 : Matrix Y Y ℂ)‖ = ‖K‖ := by
-  change ‖leftKroneckerEmbed (n := Y) K‖ = ‖K‖
-  apply NonUnitalStarAlgHom.norm_map
-  intro A B h
-  ext i j
-  simpa using congrFun (congrFun h (i, Classical.choice ‹Nonempty Y›))
-    (j, Classical.choice ‹Nonempty Y›)
 
 /-- Tensoring a rectangular matrix with an identity on the left does not increase its
 operator norm. -/
@@ -89,7 +57,7 @@ theorem l2_opNorm_one_kronecker_le {m n κ : Type*} [Fintype m] [Fintype n] [Fin
     ext ⟨i, j⟩ ⟨k, l⟩
     simp [kroneckerMap_apply, mul_comm]
   rw [h]
-  exact (l2_opNorm_reindex_le _ _ _).trans (l2_opNorm_kronecker_one_le B)
+  exact (l2_opNorm_reindex _ _ _).le.trans (l2_opNorm_kronecker_one_le B)
 
 /-- Every rectangular matrix with a nonempty input space attains its Euclidean
 operator norm at a unit vector, even if the matrix or output space is zero. -/
@@ -155,6 +123,20 @@ theorem l2_opNorm_kronecker {m n p q : Type*} [Fintype m] [Fintype n] [Fintype p
   rw [happly, norm_toLp_prod (toEuclideanLin A x) (toEuclideanLin B y), hxA, hyB, hxy,
     mul_one] at h
   exact h
+
+/-- Tensoring a rectangular matrix on the left with the identity of a nonempty space preserves
+its operator norm. -/
+theorem l2_opNorm_one_kronecker {m n κ : Type*} [Fintype m] [Fintype n] [Fintype κ]
+    [DecidableEq n] [DecidableEq κ] [Nonempty κ] (B : Matrix m n ℂ) :
+    ‖(1 : Matrix κ κ ℂ) ⊗ₖ B‖ = ‖B‖ := by
+  rw [l2_opNorm_kronecker, CStarRing.norm_one, one_mul]
+
+/-- Tensoring a rectangular matrix on the right with the identity of a nonempty space preserves
+its operator norm. -/
+theorem l2_opNorm_kronecker_one {m n κ : Type*} [Fintype m] [Fintype n] [Fintype κ]
+    [DecidableEq n] [DecidableEq κ] [Nonempty κ] (A : Matrix m n ℂ) :
+    ‖A ⊗ₖ (1 : Matrix κ κ ℂ)‖ = ‖A‖ := by
+  rw [l2_opNorm_kronecker, CStarRing.norm_one, mul_one]
 
 end Matrix
 

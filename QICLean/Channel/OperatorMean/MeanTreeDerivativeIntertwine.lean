@@ -73,12 +73,12 @@ theorem leafMap_intertwine
     T.leafMap A j (J * H * Jᴴ) = J * T.leafMap B j H * Jᴴ := by
   simp only [leafMap, normalizedDerivMap, _root_.smul_apply,
     ContinuousLinearMap.comp_apply, sandwichL_apply]
-  rw [((hA j).rpow_isHermitian _).sandwich_intertwine
-    ((hB j).rpow_isHermitian _) J
+  rw [(isHermitian_rpow _ _).sandwich_intertwine
+    (isHermitian_rpow _ _) J
     ((hA j).posSemidef.rpow_intertwine (hB j).posSemidef J (hJ j) _) H]
   rw [derivLabel_intertwine hA hB J hJ T j,
-    ((posDef_eval hA T).rpow_isHermitian _).sandwich_intertwine
-      ((posDef_eval hB T).rpow_isHermitian _) J
+    (isHermitian_rpow _ _).sandwich_intertwine
+      (isHermitian_rpow _ _) J
       ((posDef_eval hA T).posSemidef.rpow_intertwine (posDef_eval hB T).posSemidef
         J (eval_intertwine hA hB J hJ T) _)]
   simp only [Matrix.mul_smul, Matrix.smul_mul]

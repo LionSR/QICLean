@@ -788,7 +788,7 @@ theorem norm_trace_mul_sum_powerset_exp_le (S : Finset κ)
       have h2 := hY.neg.re_trace_exp_nonneg
       have h3 : 0 ≤ ∏ i ∈ S, (Real.exp ‖h i‖ - 1) := Finset.prod_nonneg fun i _ ↦ by simp
       gcongr
-      exact mul_le_of_le_one_right (norm_nonneg _) l2_opNorm_one_le)
+      exact mul_le_of_le_one_right (norm_nonneg _) (IsStarProjection.one _).norm_le)
 
 private theorem prod_exp_mul_norm_sub_one_le_pow (S : Finset κ) (h : κ → Matrix ι ι ℂ) {q J : ℝ}
     (hq : 0 ≤ q) (hJ : ∀ i ∈ S, ‖h i‖ ≤ J) :
@@ -855,7 +855,7 @@ theorem norm_trace_mul_exp_mul_sum_powerset_exp_mul_exp_le (S : Finset κ)
       ⟨1, X, r, false⟩] ≤
       ‖O‖ * (NormedSpace.exp (-X)).trace.re ^ (p + r) *
         (NormedSpace.exp (-Y)).trace.re ^ q := by
-    have h1 : ‖(1 : Matrix ι ι ℂ)‖ ≤ 1 := l2_opNorm_one_le
+    have h1 : ‖(1 : Matrix ι ι ℂ)‖ ≤ 1 := (IsStarProjection.one _).norm_le
     have a1 := Real.rpow_nonneg htY q
     have a2 := Real.rpow_nonneg htX r
     simp only [listBound, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil,

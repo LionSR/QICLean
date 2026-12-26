@@ -12,6 +12,7 @@ import QICLean.Analysis.Resolvent.Defect
 import QICLean.Algebra.Matrix.MatrixAux
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import QICLean.Analysis.TraceNorm.TraceDistance
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # The scalar function of the conditional skew estimate
@@ -257,10 +258,6 @@ end Powers
 
 section Values
 
-theorem star_dotProduct_mulVec_eq {n : Type*} [Fintype n] (M : Matrix n n ℂ) (x y : n → ℂ) :
-    star x ⬝ᵥ (M *ᵥ y) = star (Mᴴ *ᵥ x) ⬝ᵥ y := by
-  rw [star_mulVec, conjTranspose_conjTranspose, dotProduct_mulVec]
-
 variable (θ : (P₀ × P₁) × ((X × U) × F) → ℂ) (h : Matrix (P₀ × X) (P₀ × X) ℂ)
 
 /-- `f(0) = ⟨θ, h θ⟩`.  Area-law manuscript, `04-conditional.tex`, line 510. -/
@@ -268,9 +265,9 @@ theorem skewFun_zero : skewFun θ h 0 = star θ ⬝ᵥ (liftH h *ᵥ θ) := by
   have hP := (posSemidef_margP θ)
   have hY := (posSemidef_margY θ)
   rw [skewFun, neg_zero, ← mulVec_mulVec, liftY_supp_zero_mulVec, ← mulVec_mulVec,
-    liftP_supp_zero_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, star_dotProduct_mulVec_eq,
+    liftP_supp_zero_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, star_dotProduct_mulVec,
     conjTranspose_liftP, conjTranspose_suppPow hP, map_zero, liftP_supp_zero_mulVec,
-    star_dotProduct_mulVec_eq, conjTranspose_liftY, conjTranspose_suppPow hY, map_zero,
+    star_dotProduct_mulVec, conjTranspose_liftY, conjTranspose_suppPow hY, map_zero,
     liftY_supp_zero_mulVec]
 
 theorem conj_ofReal_mul_I (y : ℝ) : starRingEnd ℂ ((y : ℂ) * Complex.I) = -((y : ℂ) * Complex.I)
@@ -288,7 +285,7 @@ theorem skewFun_imag (y : ℝ) :
   have hP := (posSemidef_margP θ)
   have hY := (posSemidef_margY θ)
   rw [skewFun, ← mulVec_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, ← mulVec_mulVec,
-    star_dotProduct_mulVec_eq, star_dotProduct_mulVec_eq, conjTranspose_liftP,
+    star_dotProduct_mulVec, star_dotProduct_mulVec, conjTranspose_liftP,
     conjTranspose_suppPow hP, conj_ofReal_mul_I, conjTranspose_liftY, conjTranspose_suppPow hY,
     map_neg, conj_ofReal_mul_I, neg_neg, mulVec_mulVec, ← liftP_liftY_comm, ← mulVec_mulVec]
 
@@ -333,15 +330,6 @@ theorem posSemidef_liftH {h : Matrix (P₀ × X) (P₀ × X) ℂ} (hh : h.PosSem
     (liftH (P₁ := P₁) (U := U) (F := F) h).PosSemidef :=
   (hh.kronecker PosSemidef.one).submatrix _
 
-theorem norm_le_one_of_nonneg_le_one {a : ℂ} (h0 : 0 ≤ a) (h1 : a ≤ 1) : ‖a‖ ≤ 1 := by
-  rw [Complex.nonneg_iff] at h0
-  rw [Complex.le_def] at h1
-  have him : a.im = 0 := h0.2.symm
-  rw [Complex.norm_eq_sqrt_sq_add_sq, him]
-  simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero]
-  rw [Real.sqrt_sq h0.1]
-  simpa using h1.1
-
 /-- `|f(iy)| ≤ 1` for `0 ≤ h ≤ 1` and a unit vector `θ`.  Area-law manuscript,
 `04-conditional.tex`, lines 531–532. -/
 theorem norm_skewFun_imag_le (hθ : star θ ⬝ᵥ θ = 1) (hh0 : 0 ≤ h) (hh1 : h ≤ 1) (y : ℝ) :
@@ -354,7 +342,7 @@ theorem norm_skewFun_imag_le (hθ : star θ ⬝ᵥ θ = 1) (hh0 : 0 ≤ h) (hh1 
   have hH1 : liftH (P₁ := P₁) (U := U) (F := F) h ≤ 1 := by
     rw [le_iff, ← liftH_one, ← liftH_sub]
     exact posSemidef_liftH (le_iff.1 hh1)
-  refine norm_le_one_of_nonneg_le_one (hH0.dotProduct_mulVec_nonneg v) ?_
+  refine (CStarAlgebra.norm_le_one_iff_of_nonneg _ (hH0.dotProduct_mulVec_nonneg v)).mpr ?_
   simpa only [one_mulVec, hv] using Matrix.dotProduct_mulVec_le_of_le hH1 v
 
 /-- `f(0) = ⟨θ, h θ⟩ ≥ 0`. -/

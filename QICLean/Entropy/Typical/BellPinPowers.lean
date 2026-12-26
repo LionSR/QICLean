@@ -47,15 +47,6 @@ private theorem star_dotProduct_prod {k : ℕ} {I : Type*} [Fintype I]
   simp only [dotProduct, Pi.star_apply, star_prod, ← Finset.prod_mul_distrib]
   exact (Fintype.prod_sum fun (j : Fin k) (a : I) ↦ star (v j a) * v j a).symm
 
-private theorem piKronecker_vecMulVec {k : ℕ} {I : Type*}
-    (v : Fin k → I → ℂ) :
-    piKronecker (fun j ↦ vecMulVec (v j) (star (v j))) =
-      vecMulVec (fun x : Fin k → I ↦ ∏ j, v j (x j))
-        (star (fun x : Fin k → I ↦ ∏ j, v j (x j))) := by
-  ext x y
-  simp only [piKronecker_apply, vecMulVec_apply, Pi.star_apply, star_prod,
-    Finset.prod_mul_distrib]
-
 private theorem piKronecker_kronecker_one_group {k : ℕ} {L R : Type*}
     [DecidableEq R] (P : Matrix L L ℂ) :
     let e := Equiv.arrowProdEquivProdArrow (Fin k) (fun _ ↦ L) (fun _ ↦ R)
@@ -172,7 +163,7 @@ omit [DecidableEq B] in
 OpenAI area-law manuscript, `comparator:bell-pin`, lines 283–298. -/
 theorem isStarProjection_piKronecker_selectedBellProjection (k : ℕ) (hz : 0 < zE) :
     IsStarProjection (piKronecker fun _ : Fin k ↦ selectedBellProjection ψ E) := by
-  simp only [selectedBellProjection, piKronecker_vecMulVec, isStarProjection_iff']
+  simp only [selectedBellProjection, ← vecMulVec_piProd_star, isStarProjection_iff']
   constructor
   · simp [vecMulVec_mul_vecMulVec, prod_selectedBellVector_star_dotProduct_self ψ E k hz]
   · simp [Matrix.star_eq_conjTranspose, conjTranspose_vecMulVec]

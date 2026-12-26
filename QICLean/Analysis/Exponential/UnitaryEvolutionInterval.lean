@@ -10,6 +10,7 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.ODE.ExistUnique
+import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-!
@@ -30,6 +31,8 @@ generator is only continuous, and only on the interval.
 * `MatrixEvolution.exists_unitary_solution_Icc`: its existence.
 * `MatrixEvolution.commute_of_hasDerivWithinAt_Icc`: a matrix commuting with the generator at all
   times commutes with the solution.
+* `MatrixEvolution.mem_of_hasDerivWithinAt_Icc`: the solution lies in every subalgebra that contains
+  the generator at all times.
 * `MatrixEvolution.norm_sub_le_of_hasDerivWithinAt_Icc`: Duhamel's bound for two generators.
 * `MatrixEvolution.norm_le_of_hasDerivWithinAt_commutator_add`: along `C' = i [C, G] + r` the norm
   grows at most by the integral of a bound on `‖r‖`.
@@ -286,6 +289,47 @@ theorem commute_of_hasDerivWithinAt_Icc (hGc : ContinuousOn G (Icc 0 T)) (hU0 : 
       rw [mul_smul_comm, ← mul_assoc, (hW s hs).eq, mul_assoc]))
     (fun s hs ↦ ((hU s hs).mul_const W).congr_deriv (by rw [smul_mul_assoc, mul_assoc])) ht
 
+/-- **The evolution stays in the algebra of its generator.** If the generator lies in a
+subalgebra at all times, so does the evolution. -/
+theorem mem_of_hasDerivWithinAt_Icc (S : Subalgebra ℂ (Matrix n n ℂ))
+    (hGc : ContinuousOn G (Icc 0 T)) (hGS : ∀ t ∈ Icc 0 T, G t ∈ S) (hU0 : U 0 = 1)
+    (hU : ∀ t ∈ Icc 0 T, HasDerivWithinAt U (Complex.I • (G t * U t)) (Icc 0 T) t) {t : ℝ}
+    (ht : t ∈ Icc 0 T) : U t ∈ S := by
+  obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hGc
+  obtain ⟨P₀, hP₀⟩ := (Subalgebra.toSubmodule S).subtype.exists_leftInverse_of_injective
+    (Submodule.ker_subtype _)
+  -- a projection of the matrices onto the subalgebra
+  let P : Matrix n n ℂ →L[ℝ] Matrix n n ℂ := (LinearMap.toContinuousLinearMap
+    ((Subalgebra.toSubmodule S).subtype ∘ₗ P₀)).restrictScalars ℝ
+  have hPS (A : Matrix n n ℂ) : P A ∈ S := (P₀ A).property
+  have hPid {A : Matrix n n ℂ} (hA : A ∈ S) : P A = A :=
+    congrArg Subtype.val (LinearMap.congr_fun hP₀ ⟨A, hA⟩)
+  have hd (s : ℝ) (hs : s ∈ Icc 0 T) := (hU s hs).sub
+    (P.hasFDerivAt.comp_hasDerivWithinAt s (hU s hs))
+  have h := eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right (f := fun s ↦ U s - P (U s))
+    (K := (1 + ‖P‖) * M) (fun s hs ↦ (hd s hs).continuousWithinAt)
+    (fun s hs ↦ (hd s ⟨hs.1, hs.2.le⟩).mono_of_mem_nhdsWithin (Filter.mem_of_superset
+      (Icc_mem_nhdsGE hs.2) (Icc_subset_Icc_left hs.1)))
+    (by simp [hU0, hPid S.one_mem]) (fun s hs ↦ ?_) t ht
+  · rw [sub_eq_zero.mp h]
+    exact hPS _
+  · have hs' : s ∈ Icc 0 T := ⟨hs.1, hs.2.le⟩
+    set D := Complex.I • (G s * (U s - P (U s))) with hD
+    have hin : Complex.I • (G s * P (U s)) ∈ S := S.smul_mem (S.mul_mem (hGS s hs') (hPS _)) _
+    have h1 : Complex.I • (G s * U s) - P (Complex.I • (G s * U s)) = D - P D := by
+      have h2 : Complex.I • (G s * U s) = D + Complex.I • (G s * P (U s)) := by
+        rw [hD, mul_sub, smul_sub, sub_add_cancel]
+      rw [h2, map_add, hPid hin, add_sub_add_right_eq_sub]
+    have hDn : ‖D‖ ≤ M * ‖U s - P (U s)‖ := by
+      rw [hD, norm_smul, Complex.norm_I, one_mul]
+      exact (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (hM s hs') (norm_nonneg _))
+    calc _ = ‖D - P D‖ := congrArg norm h1
+      _ ≤ ‖D‖ + ‖P‖ * ‖D‖ := (norm_sub_le _ _).trans (add_le_add le_rfl (P.le_opNorm D))
+      _ = (1 + ‖P‖) * ‖D‖ := by ring
+      _ ≤ _ := by
+        rw [mul_assoc]
+        exact mul_le_mul_of_nonneg_left hDn (by positivity)
+
 /-- **Duhamel's bound on a closed interval.** The evolutions of two Hermitian generators whose
 difference is bounded by `ε` differ by at most `ε t`. -/
 theorem norm_sub_le_of_hasDerivWithinAt_Icc (hG : ∀ t ∈ Icc 0 T, (G t).IsHermitian)
@@ -313,7 +357,7 @@ theorem norm_sub_le_of_hasDerivWithinAt_Icc (hG : ∀ t ∈ Icc 0 T, (G t).IsHer
 /-- **The norm along a commutator equation.** If `C' = i [C, G] + r` with a continuous Hermitian
 `G` and `‖r‖ ≤ φ`, then `‖C(t)‖ ≤ ‖C(0)‖ + ∫₀ᵗ φ`: the commutator term is removed by a unitary
 conjugation. This is the norm-preservation step of the proofs of propagation bounds,
-Nachtergaele, Sims and Young, arXiv:1810.02428, Section 3. -/
+Nachtergaele, Sims and Young, arXiv:1810.02428, Lemma `lem:normbd`. -/
 theorem norm_le_of_hasDerivWithinAt_commutator_add (hGc : ContinuousOn G (Icc 0 T))
     (hG : ∀ t ∈ Icc 0 T, (G t).IsHermitian) {C r : ℝ → Matrix n n ℂ} {φ : ℝ → ℝ}
     (hC : ∀ t ∈ Icc 0 T, HasDerivWithinAt C
@@ -341,7 +385,7 @@ theorem norm_le_of_hasDerivWithinAt_commutator_add (hGc : ContinuousOn G (Icc 0 
 of `B` with the evolved `K` are bounded by `φ`, then
 `‖[U(t)ᴴ A U(t), B]‖ ≤ ‖[A, B]‖ + ∫₀ᵗ 2 ‖A‖ φ`. In a propagation bound `K` is the sum of the terms
 of the Hamiltonian that meet the support of `A`. Nachtergaele, Sims and Young, arXiv:1810.02428,
-Section 3. -/
+Lemma `lem:normpresapp`. -/
 theorem norm_commutator_le_add_integral {K : ℝ → Matrix n n ℂ} {A B : Matrix n n ℂ}
     (hG : ∀ t ∈ Icc 0 T, (G t).IsHermitian) (hKc : ContinuousOn K (Icc 0 T))
     (hK : ∀ t ∈ Icc 0 T, (K t).IsHermitian) (hU0 : U 0 = 1)

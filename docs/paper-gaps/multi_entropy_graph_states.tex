@@ -3,7 +3,11 @@
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{2em}
-\input{command}
+\input{./command}
+\providecommand{\gapnote}[2]{\par\noindent\textbf{Verdict:} #1 (#2).\par}
+\providecommand{\leanid}[1]{\textsf{\detokenize{#1}}}
+\providecommand{\doclink}[1]{%
+    \href{https://sirui-lu.com/QICLean/docs/#1.html}{\path{#1}}}
 \title{The Genuine Multi-Entropy at R\'enyi Index Three: Graph States}
 \author{}
 \date{2026-12-26}
@@ -36,6 +40,7 @@ the four parties. It also proves, for graph states and any number $q$ of parties
 \begin{align}
     S_3^{(q)}=\frac{\log 2}{4\cdot 3^{q-2}}\sum_{k\in\mathbb{Z}_3^{q-1}}
     \operatorname{rank}_{\mathbb{F}_2}A_k,
+    \label{eq:multi_entropy_renyi3}
 \end{align}
 where $A_k$ is the adjacency matrix restricted to the edges between qubits whose
 parties carry different labels $k$.

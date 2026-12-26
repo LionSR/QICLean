@@ -12,6 +12,7 @@ import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.CStarAlgebra.Classes
 import QICLean.Analysis.Projection.PhaseError
 import QICLean.Analysis.Projection.ProductOverlapReplacement
+import QICLean.Analysis.Norm.ExpectationOverlap
 
 /-!
 # Normalized approximations of a unit target
@@ -30,7 +31,7 @@ approximate projector; its construction is separate.
 
 ## Main results
 
-* `inner_sub_inner_smul_unit_eq_zero`, `exists_phase_normalized_of_decomposition`: the
+* `exists_phase_normalized_of_decomposition`: the
   normalization of a vector with a nonzero target component.
 * `Matrix.schmidtRank_phase_normalized_eq`: normalization and a unit phase preserve Schmidt
   rank.
@@ -44,14 +45,6 @@ approximate projector; its construction is separate.
 open scoped InnerProductSpace
 
 noncomputable section
-
-/-- Subtracting the component along a unit vector leaves an orthogonal
-vector. This is the decomposition used in AKLV, Lemmas 6.3 and 7.1. -/
-theorem inner_sub_inner_smul_unit_eq_zero
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    (φ ψ : E) (hφ : ‖φ‖ = 1) : ⟪φ, ψ - ⟪φ, ψ⟫_ℂ • φ⟫_ℂ = 0 := by
-  rw [inner_sub_right, inner_smul_right, inner_self_eq_one_of_norm_eq_one hφ,
-    mul_one, sub_self]
 
 /-- Normalization and a unit phase convert an orthogonal decomposition into
 a squared-distance bound. Auxiliary to AKLV, Lemma 6.3. -/
@@ -136,7 +129,7 @@ theorem exists_normalized_approximation_step
       ‖χ‖ = 1 ∧ ‖φ - χ‖ ^ 2 ≤ 4 * δ * r := by
   let a : ℂ := ⟪φ, ψ⟫_ℂ
   let v := ψ - a • φ
-  have hv : ⟪φ, v⟫_ℂ = 0 := inner_sub_inner_smul_unit_eq_zero φ ψ hφ
+  have hv : ⟪φ, v⟫_ℂ = 0 := inner_sub_inner_smul_eq_zero hφ ψ
   have hdec : ψ = a • φ + v := by dsimp only [v]; abel
   have ha1 : ‖a‖ ≤ 1 := by
     simpa only [a, hφ, hψ, one_mul] using norm_inner_le_norm (𝕜 := ℂ) φ ψ
@@ -191,7 +184,7 @@ theorem exists_filtered_approximation_of_overlap
         ((‖Matrix.toEuclideanLin K ξ‖ : ℂ)⁻¹ • Matrix.toEuclideanLin K ξ) := by
   let a := ⟪φ, ξ⟫_ℂ
   let v := ξ - a • φ
-  have hv : ⟪φ, v⟫_ℂ = 0 := inner_sub_inner_smul_unit_eq_zero φ ξ hφ
+  have hv : ⟪φ, v⟫_ℂ = 0 := inner_sub_inner_smul_eq_zero hφ ξ
   have hdec : ξ = a • φ + v := by dsimp only [v]; abel
   have ha : a ≠ 0 := by
     intro hz

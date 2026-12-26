@@ -1,11 +1,9 @@
 \section{Numerical estimates for nested targets}
 \label{sec:nested_sampling_parameters}
 
-The low-density argument compares two different low-energy targets.
-The following numerical lemmas concern the sampling expression alone.
-They are numerical estimates used in the low-density bootstrapping
-argument of~\cite[lines 1112--1128]{Arad2016RigorousRG}; the construction of the
-physical targets and the minimal-dimension argument are separate.
+The low-density bootstrapping
+argument of~\cite[lines 1112--1128]{Arad2016RigorousRG} compares two
+low-energy targets. The numerical lemmas concern its sampling expression.
 The exponent below is twice the complex target dimension, in accordance
 with~\cite{gap:alvv16_random_sampling_net_count}.
 
@@ -139,7 +137,7 @@ with~\cite{gap:alvv16_random_sampling_net_count}.
     The failure and error lemmas therefore apply.
 \end{proof}
 
-\subsection{The natural quotient and the actual sample}
+\subsection{The integer sample}
 
 The integer sample used in the low-density argument is
 $s=\lfloor p/(2D^2)\rfloor$. This gives strict dimension decrease after
@@ -213,9 +211,9 @@ in the chosen orthonormal coordinates of $W$.
         \left(1+\frac2{\sqrt\alpha}\right)^{2\dim T_{\rm hi}}Qe^{-s/16}<1,
         \qquad \Delta/\alpha^2\le1/400.
     \]
-    There is a unitary whose actual sample $S\subseteq W$ has dimension
+    There is a unitary whose sample $S\subseteq W$ has dimension
     exactly $s$ and is $(1-\alpha)$-viable for $T_{\rm hi}$.
-    Its actual image $V=\operatorname{span}_i A_iS$ satisfies
+    Its image $V=\operatorname{span}_i A_iS$ satisfies
     \[
         \dim V\le\lfloor p/2\rfloor,
         \qquad V\text{ is }2(\Delta/\alpha^2+1/200)\text{-viable for }G_-.
@@ -225,7 +223,7 @@ in the chosen orthonormal coordinates of $W$.
 \begin{proof}\leanok
     The input $W$ is $1/25$-viable for $T_{\rm hi}$ by closeness.
     The strict failure bound supplies a successful unitary.
-    Apply the improving family to that actual sample, transfer its image
+    Apply the improving family to that sample, transfer its image
     to $G_-$, and use $D^2s\le\lfloor p/2\rfloor$.
 \end{proof}
 
@@ -242,11 +240,11 @@ in the chosen orthonormal coordinates of $W$.
         \quad rD^3<p\le Q\le r(D')^3,
     \]
     and $D^{12}\Delta\le10^{-5}$.
-    One actual sample and its image have all the conclusions of the
-    preceding lemma and, moreover, $\dim V<p$.
+        One sample and its image have all the conclusions of
+    Lemma~\ref{lem:nested_actual_sample} and, moreover, $\dim V<p$.
 \end{lemma}
 \begin{proof}\leanok
-    The natural sample theorem establishes both numerical premises.
-    The same unitary and image therefore work. Since $p>0$,
+        Lemma~\ref{lem:nested_sampling_natural_conditions} gives both numerical
+    premises. Since $p>0$,
     $\dim V\le\lfloor p/2\rfloor<p$.
 \end{proof}

@@ -104,7 +104,7 @@ theorem ptrL_reshuffle_unitary (C : Matrix (X × Y) (P × F) ℂ)
     (K : Matrix (X × Y) (X × Y) ℂ), hk, Matrix.one_mul]
 
 omit [DecidableEq F] in
-theorem conditional_reshuffle_modulus [Nonempty X] [Nonempty P]
+theorem conditional_reshuffle_modulus [Nonempty X]
     (C : Matrix (X × Y) (P × F) ℂ) (hC : frobeniusNormSq C = 1)
     (K : unitary (Matrix (X × Y) (X × Y) ℂ)) (e : ℝ)
     (he : frobeniusNormSq ((K : Matrix (X × Y) (X × Y) ℂ) * C - C) ≤ e) :

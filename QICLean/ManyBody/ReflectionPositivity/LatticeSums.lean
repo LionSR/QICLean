@@ -205,7 +205,6 @@ private theorem eventually_weightedSum_le (hd : 2 ≤ d) {j : ℕ} {μ : ℕ →
       ∑ k : Torus d (2 * m), |meanCos k| ^ (j + 2 * i) ≤ ((2 * m : ℕ) : ℝ) ^ d * (μ i + ε))
     {S a : ℝ} (hS : ∀ M, ∑ i ∈ Finset.range M, centralProb i * μ i ≤ S) (ha : S < a) :
     ∀ᶠ m : ℕ in atTop, ∀ [NeZero m], weightedSum d m j ≤ a := by
-  have : NeZero d := ⟨by omega⟩
   obtain ⟨C, hC0, hC⟩ := exists_sum_one_sub_meanCos_rpow_le (d := d) (p := 3 / 4) (by norm_num)
     (by have : (2 : ℝ) ≤ d := by exact_mod_cast hd
         linarith)

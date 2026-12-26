@@ -10,6 +10,8 @@ public import Mathlib.Analysis.Convex.Jensen
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.Matrix.PosDef
 public import QICLean.Algebra.Kronecker.MaximallyEntangled
+import Mathlib.Analysis.Convex.Continuous
+import Mathlib.Analysis.Convex.Deriv
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Channel.Choi.Jamiolkowski
@@ -189,90 +191,50 @@ theorem sum_convex_measurement_le {d m : ℕ} (P : Fin m → Matrix (Fin d) (Fin
     {ρ : Matrix (Fin d) (Fin d) ℂ} (hρ : ρ.PosSemidef)
     {f : ℝ → ℝ} (hf : ConvexOn ℝ Set.univ f) (hf0 : f 0 ≤ 0 ∨ m = d) :
     ∑ i, f ((P i * ρ).trace.re) ≤ (cfc f ρ).trace.re := by
-  classical
-  have hH := hρ.isHermitian
-  let U : Matrix (Fin d) (Fin d) ℂ := hH.eigenvectorUnitary
-  let lam := hH.eigenvalues
-  have hUU : Uᴴ * U = 1 := by
-    have := (Matrix.mem_unitaryGroup_iff').mp hH.eigenvectorUnitary.prop
-    simpa [U, Matrix.star_eq_conjTranspose] using this
-  have hρU : ρ = U * diagonal (fun k ↦ (lam k : ℂ)) * Uᴴ := by
-    have := hH.spectral_theorem
-    rw [Unitary.conjStarAlgAut_apply] at this
-    simpa [U, lam, Function.comp_def, Matrix.star_eq_conjTranspose] using this
-  let a : Fin m → Fin d → ℝ := fun i k ↦ ((Uᴴ * P i * U) k k).re
-  have ha0 : ∀ i k, 0 ≤ a i k := fun i k ↦ by
-    have hpsd := (hP i).conjTranspose_mul_mul_same U
-    exact (Complex.nonneg_iff.mp hpsd.diag_nonneg).1
-  have hp : ∀ i, (P i * ρ).trace.re = ∑ k, a i k * lam k := by
-    intro i
-    have h1 : (P i * ρ).trace = (Uᴴ * P i * U * diagonal (fun k ↦ (lam k : ℂ))).trace := by
-      rw [hρU, ← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.trace_mul_cycle, Matrix.mul_assoc]
-      simp only [Matrix.mul_assoc]
-    rw [h1, Matrix.trace]
-    simp only [diag_apply, mul_diagonal, Complex.re_sum, a]
-    exact Finset.sum_congr rfl fun k _ ↦ by simp [Complex.mul_re]
-  have hcol : ∀ k, ∑ i, a i k = 1 := by
-    intro k
-    have h : ∑ i, Uᴴ * P i * U = 1 := by
-      rw [← Finset.sum_mul, ← Finset.mul_sum, hsum, Matrix.mul_one, hUU]
-    have := congrArg (fun M : Matrix (Fin d) (Fin d) ℂ ↦ (M k k).re) h
-    simpa [a, Matrix.sum_apply] using this
-  have hrow : ∀ i, ∑ k, a i k = (d : ℝ) / m := by
-    intro i
-    have h : (Uᴴ * P i * U).trace = (P i).trace := by
-      have hUU' : U * Uᴴ = 1 := by
-        have := (Matrix.mem_unitaryGroup_iff).mp hH.eigenvectorUnitary.prop
-        simpa [U, Matrix.star_eq_conjTranspose] using this
-      rw [Matrix.trace_mul_cycle, hUU', Matrix.one_mul]
-    have hre : ((d : ℂ) / m).re = (d : ℝ) / m := by
-      rw [← Complex.ofReal_natCast, ← Complex.ofReal_natCast, ← Complex.ofReal_div,
-        Complex.ofReal_re]
-    have := congrArg Complex.re (h.trans (htr i))
-    rw [hre] at this
-    simpa [a, Matrix.trace] using this
-  have hw1 : (0 : ℝ) ≤ 1 - (d : ℝ) / m := by
-    rcases Nat.eq_zero_or_pos m with hm | hm
-    · simp [hm]
-    · rw [sub_nonneg, div_le_one (by exact_mod_cast hm)]
-      exact_mod_cast hdm
-  -- Jensen's inequality in each row, with the remaining weight on `0`.
-  have hJ : ∀ i, f ((P i * ρ).trace.re) ≤ ∑ k, a i k * f (lam k) + (1 - (d : ℝ) / m) * f 0 := by
-    intro i
-    have hw : ∀ j ∈ (Finset.univ : Finset (Option (Fin d))),
-        0 ≤ Option.elim j (1 - (d : ℝ) / m) (fun k ↦ a i k) := by
-      intro j _; cases j with
-      | none => exact hw1
-      | some k => exact ha0 i k
-    have hsum1 : ∑ j : Option (Fin d), Option.elim j (1 - (d : ℝ) / m) (fun k ↦ a i k) = 1 := by
-      simp [Fintype.sum_option, hrow i]
-    have hJ := hf.map_sum_le (t := Finset.univ)
-      (w := fun j : Option (Fin d) ↦ Option.elim j (1 - (d : ℝ) / m) (fun k ↦ a i k))
-      (p := fun j : Option (Fin d) ↦ Option.elim j 0 lam) hw hsum1 (fun _ _ ↦ Set.mem_univ _)
-    rw [hp i]
-    simpa [Fintype.sum_option, smul_eq_mul, add_comm] using hJ
-  have htrf : (cfc f ρ).trace.re = ∑ k, f (lam k) := by
-    rw [hH.cfc_eq]
-    simpa using hH.trace_cfc_eq_sum_re f
-  rw [htrf]
-  calc ∑ i, f ((P i * ρ).trace.re)
-      ≤ ∑ i, (∑ k, a i k * f (lam k) + (1 - (d : ℝ) / m) * f 0) :=
+  have hH := hρ.isHermitian.isSelfAdjoint
+  have hfc : Continuous f := continuousOn_univ.1 (hf.continuousOn isOpen_univ)
+  have hdm' : (d : ℝ) / m ≤ 1 := div_le_one_of_le₀ (by exact_mod_cast hdm) (Nat.cast_nonneg m)
+  have hre (i) : (P i).trace.re = (d : ℝ) / m := by
+    rw [htr i, ← Complex.ofReal_natCast, ← Complex.ofReal_natCast, ← Complex.ofReal_div,
+      Complex.ofReal_re]
+  -- A supporting line `s t + b` of `f` at `p = tr(Pᵢ ρ)` lies below `f` on the spectrum and at `0`.
+  have hJ (i) : f ((P i * ρ).trace.re) ≤ (P i * cfc f ρ).trace.re + (1 - (d : ℝ) / m) * f 0 := by
+    set p := (P i * ρ).trace.re
+    obtain ⟨s, hs⟩ : ∃ s : ℝ, ∀ t, s * t + (f p - s * p) ≤ f t := by
+      refine ⟨derivWithin f (Set.Ioi p) p, fun t ↦ ?_⟩
+      have hp : p ∈ interior (Set.univ : Set ℝ) := by simp
+      rcases lt_trichotomy t p with h | rfl | h
+      · have h1 := (hf.slope_le_leftDeriv_of_mem_interior (Set.mem_univ t) hp h).trans
+          (hf.leftDeriv_le_rightDeriv_of_mem_interior hp)
+        rw [slope_def_field, div_le_iff₀ (sub_pos.2 h)] at h1
+        linarith
+      · linarith
+      · have h1 := hf.rightDeriv_le_slope_of_mem_interior hp (Set.mem_univ t) h
+        rw [slope_def_field, le_div_iff₀ (sub_pos.2 h)] at h1
+        linarith
+    have hle : s • ρ + (f p - s * p) • 1 ≤ cfc f ρ := by
+      have h : s • ρ + (f p - s * p) • 1 = cfc (fun t ↦ s * t + (f p - s * p)) ρ := by
+        rw [cfc_add_const _ _ _, cfc_const_mul_id s ρ, Algebra.algebraMap_eq_smul_one]
+      rw [h]
+      exact cfc_mono fun t _ ↦ hs t
+    have h := (Complex.nonneg_iff.1 ((hP i).trace_mul_nonneg (Matrix.le_iff.1 hle))).1
+    have h0 := mul_le_mul_of_nonneg_left (hs 0) (sub_nonneg.2 hdm')
+    simp only [Matrix.mul_sub, Matrix.mul_add, trace_sub, trace_add, Matrix.mul_smul, trace_smul,
+      Matrix.mul_one, Complex.sub_re, Complex.add_re, Complex.smul_re, hre, smul_eq_mul] at h
+    linear_combination h + h0
+  calc _ ≤ ∑ i, ((P i * cfc f ρ).trace.re + (1 - (d : ℝ) / m) * f 0) :=
         Finset.sum_le_sum fun i _ ↦ hJ i
-    _ = ∑ k, f (lam k) + (m - d) * f 0 := by
-        rw [Finset.sum_add_distrib, Finset.sum_comm]
-        simp only [← Finset.sum_mul, hcol, one_mul, Finset.sum_const, Finset.card_univ,
-          Fintype.card_fin, nsmul_eq_mul]
-        congr 1
-        rcases Nat.eq_zero_or_pos m with hm | hm
-        · have : d = 0 := by omega
-          simp [hm, this]
-        · field_simp
-    _ ≤ ∑ k, f (lam k) := by
-        have hmd : (0 : ℝ) ≤ (m : ℝ) - d := by
-          have : (d : ℝ) ≤ m := by exact_mod_cast hdm
-          linarith
+    _ = (cfc f ρ).trace.re + (m - d) * f 0 := by
+        rw [Finset.sum_add_distrib, ← Complex.re_sum, ← trace_sum, ← Finset.sum_mul, hsum,
+          Matrix.one_mul]
+        rcases Nat.eq_zero_or_pos m with rfl | hm
+        · obtain rfl : d = 0 := by omega
+          simp
+        · simp; field_simp
+    _ ≤ _ := by
+        have : (0 : ℝ) ≤ m - d := sub_nonneg.2 (by exact_mod_cast hdm)
         rcases hf0 with h | h
-        · nlinarith only [hmd, h]
+        · linarith [mul_nonpos_of_nonneg_of_nonpos this h]
         · simp [h]
 
 end Matrix

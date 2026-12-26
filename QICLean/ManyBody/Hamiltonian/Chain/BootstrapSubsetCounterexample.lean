@@ -13,6 +13,7 @@ public import QICLean.ManyBody.Sites.RegionState
 import QICLean.ManyBody.Sites.Product.ProductVector
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.ManyBody.Hamiltonian.KroneckerSum
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Bell-pair counterexample to arbitrary-subset bootstrapping on a chain
@@ -108,7 +109,7 @@ private theorem bellUnitary_conj_siteBasisPenalty :
 
 /-- The Bell state `|Φ⁺⟩` is a unit vector. -/
 theorem norm_bellPair : ‖bellPair‖ = 1 := by
-  have h := Entropy.norm_toEuclideanLin_of_conjTranspose_mul_self
+  have h := Matrix.norm_toEuclideanLin_of_conjTranspose_mul_self
     (mem_unitaryGroup_iff'.mp bellUnitary_mem_unitaryGroup)
     (EuclideanSpace.single (0 : Fin 2 → Fin 2) (1 : ℂ))
   have heq : toEuclideanLin bellUnitary (EuclideanSpace.single (0 : Fin 2 → Fin 2) (1 : ℂ)) =
@@ -177,7 +178,7 @@ theorem bellDimerInteraction_term_le_one (m : ℕ) (i : Fin (2 * m - 1)) :
     (bellDimerInteraction m).term i ≤ 1 := by
   dsimp only [bellDimerInteraction]; split_ifs
   · rw [← placeAlong_one (X := fun _ : Fin (2 * m) ↦ Fin 2)
-      (chainWindow (k := 2) i.val (by have := i.isLt; omega))]
+      (chainWindow (k := 2) i.val (by omega))]
     exact placeAlong_le_placeAlong _ bellPairPenalty_le_one
   · exact zero_le_one
 
@@ -291,7 +292,7 @@ private theorem toEuclideanLin_bellProductUnitary_single (m : ℕ) :
 
 /-- The `m`-fold Bell-pair state `|ψ_m⟩` is a unit vector. -/
 theorem norm_bellDimerState (m : ℕ) : ‖bellDimerState m‖ = 1 := by
-  have h := Entropy.norm_toEuclideanLin_of_conjTranspose_mul_self
+  have h := Matrix.norm_toEuclideanLin_of_conjTranspose_mul_self
     (mem_unitaryGroup_iff'.mp (bellProductUnitary_mem_unitaryGroup m))
     (EuclideanSpace.single (0 : Fin m → Fin 2 → Fin 2) (1 : ℂ))
   rw [toEuclideanLin_bellProductUnitary_single, LinearIsometryEquiv.norm_map] at h

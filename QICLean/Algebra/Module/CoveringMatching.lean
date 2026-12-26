@@ -216,7 +216,7 @@ theorem jump_spec (c : CoveringChain α r) (c' : CoveringChain α r') (k : Fin r
 /-- The matched step is the only step `j` of `c'` at which the chain
 `c.toFun k ⊔ (c.toFun (k + 1) ⊓ c'.toFun j)` increases strictly (blueprint
 `prop:asym_uniq_matching`, *The matching*). -/
-theorem jump_unique [IsModularLattice α] (c : CoveringChain α r) (c' : CoveringChain α r')
+theorem jump_unique (c : CoveringChain α r) (c' : CoveringChain α r')
     (k : Fin r) {j : Fin r'}
     (hj : c.toFun k.castSucc ⊔ (c.toFun k.succ ⊓ c'.toFun j.castSucc) <
       c.toFun k.castSucc ⊔ (c.toFun k.succ ⊓ c'.toFun j.succ)) : j = jump c c' k := by

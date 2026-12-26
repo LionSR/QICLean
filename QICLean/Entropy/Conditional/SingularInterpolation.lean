@@ -103,7 +103,7 @@ open scoped Topology
 open Filter Set
 
 omit [DecidableEq F] in
-theorem one_copy_interpolation [Nonempty X] [Nonempty P]
+theorem one_copy_interpolation [Nonempty X]
     (W : Matrix Y (X × (P × F)) ℂ) (r : Y → ℝ) (hr : ∀ i, 0 ≤ r i)
     (hW : W * W.conjTranspose = diagonal (fun y => (r y : ℂ))) (hrsum : ∑ i, r i = 1)
     (p : P → ℝ) (hp : ∀ i, 0 ≤ p i) (hpsum : ∑ i, p i = 1)
@@ -162,7 +162,7 @@ open scoped Topology
 open Filter Set
 
 omit [DecidableEq F] in
-theorem one_copy_move_schmidt [Nonempty X] [Nonempty P]
+theorem one_copy_move_schmidt [Nonempty X]
     (W : Matrix Y (X × (P × F)) ℂ) (r : Y → ℝ) (hr : ∀ i, 0 ≤ r i)
     (hW : W * W.conjTranspose = diagonal (fun y => (r y : ℂ))) (hrsum : ∑ i, r i = 1)
     (p : P → ℝ) (hp : ∀ i, 0 ≤ p i) (hpsum : ∑ i, p i = 1)

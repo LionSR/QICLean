@@ -206,28 +206,6 @@ theorem phase_le_gap (b t z : ℝ) (hb : 0 < b) (hb1 : b ≤ 1 / 4) :
       _ ≤ 16 * gap b z := by linarith only [hsq4, hh]
       _ ≤ _ := mul_le_mul_of_nonneg_right (by nlinarith only [hcommon.1, hcommon.2]) hg
 
-theorem weighted_phase_le {ι : Type*} [Fintype ι]
-    (w z : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (hs : ∑ i, w i = 1)
-    (he : ∑ i, w i * Real.exp (-z i) ≤ 1) (b t : ℝ)
-    (hb : 0 < b) (hb1 : b ≤ 1 / 4) :
-    ∑ i, w i * ‖Complex.exp (Complex.I * (t * z i : ℝ)) - 1‖ ^ 2 ≤
-      36 * (1 + |t| / b + t ^ 2 / b) * (1 - ∑ i, w i * Real.exp (-b * z i)) := by
-  have hv : ∑ i, w i * gap b (z i) ≤ 1 - ∑ i, w i * Real.exp (-b * z i) := by
-    simp only [gap, mul_sub, mul_add, mul_one, Finset.sum_sub_distrib,
-      Finset.sum_add_distrib, ← Finset.sum_mul, hs, one_mul]
-    have hh := mul_le_mul_of_nonneg_right he (le_of_lt hb)
-    have heq : ∑ i, w i * (b * Real.exp (-z i)) = (∑ i, w i * Real.exp (-z i)) * b := by
-      rw [Finset.sum_mul]; apply Finset.sum_congr rfl; intros; ring
-    rw [heq]
-    linarith
-  calc
-    _ ≤ ∑ i, w i * (36 * (1 + |t| / b + t ^ 2 / b) * gap b (z i)) :=
-      Finset.sum_le_sum (fun i hi => mul_le_mul_of_nonneg_left
-        (phase_le_gap b t (z i) hb hb1) (hw i))
-    _ = 36 * (1 + |t| / b + t ^ 2 / b) * (∑ i, w i * gap b (z i)) := by
-      rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intros; ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left hv (by positivity)
-
 end RenyiSlack
 
 namespace RenyiSlack

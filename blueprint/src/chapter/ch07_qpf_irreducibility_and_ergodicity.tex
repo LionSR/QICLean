@@ -15,7 +15,7 @@
         \label{eq:qpf_exp_positive}
     \end{align}
     This is the forward implication in
-    \cite[Theorem~6.2(3)]{Wolf2012Quantum}. Complete positivity is not used.
+    \cite[Theorem~6.2(3)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -38,8 +38,7 @@
     irreducible if and only if, for every $t>0$ and every nonzero
     $A\geq0$, one has $\exp(tE)(A)>0$.
     This is the equivalence in
-    \cite[Theorem~6.2(3)]{Wolf2012Quantum};
-    Theorem~\ref{thm:exp_pd_irred} is its forward implication.
+    \cite[Theorem~6.2(3)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -81,8 +80,7 @@
               there is an integer $t\in\{1,\ldots,D-1\}$ such that
               $\tr(BE^t(A))>0$.
     \end{enumerate}
-    This is \cite[Theorem~6.2]{Wolf2012Quantum}, with the source's positive-map
-    hypothesis and without a Kraus or complete-positivity assumption.
+    This is \cite[Theorem~6.2]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -182,14 +180,11 @@
           =\frac{1}{N}\sum_{n=0}^{N-1}T^n(T(\rho)).
         \label{eq:qpf_time_average_reindexing}
     \end{align}
-    Thus Wolf's time average is exactly the Birkhoff average with initial
-    matrix $T(\rho)$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Reindex the interval $1\leq t\leq N$ by $t=n+1$ and use
-    $T^{n+1}(\rho)=T^n(T(\rho))$.
+    Put $t=n+1$.
 \end{proof}
 
 \begin{theorem}[Time-average and ergodicity]
@@ -260,9 +255,7 @@
         \label{eq:qpf_wolf_spectral_eigenvectors}
     \end{align}
     and the ordinary complex eigenspace $\ker(T-r\Id)$ has dimension one.
-    Here $T^*$ is the adjoint for the bilinear trace pairing.  The last clause
-    is geometric nondegeneracy; it is not restricted to positive semidefinite
-    eigenvectors and does not assert algebraic simplicity.
+    Here $T^*$ is the adjoint for the bilinear trace pairing.
 \end{definition}
 
 \begin{theorem}[Irreducibility gives the Wolf spectral properties]
@@ -343,7 +336,8 @@
     \leanok
     \uses{thm:wolf_spectral_properties_irred_positive,
         thm:irred_from_wolf_spectral_properties}
-    Combine the preceding two theorems.
+    Theorems~\ref{thm:wolf_spectral_properties_irred_positive}
+    and~\ref{thm:irred_from_wolf_spectral_properties}.
 \end{proof}
 
 \subsection{Direct positive-map criteria for irreducibility}

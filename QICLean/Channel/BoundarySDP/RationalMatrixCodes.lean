@@ -139,12 +139,6 @@ end RationalComplexCode
   | empty => simp
   | insert a s ha => simp [*]
 
-@[simp] theorem decodeRationalComplex_fintype_sum
-    {α : Type*} [Fintype α] (f : α → ℚ × ℚ) :
-    decodeRationalComplex (∑ x, f x) =
-      ∑ x, decodeRationalComplex (f x) := by
-  exact decodeRationalComplex_finset_sum Finset.univ f
-
 /-- Real norm bounds on the Gaussian-rational residuals imply exact rational
 acceptance.  This is the completeness counterpart to the numerical soundness theorem. -/
 theorem RationalApproxCertificateTestValues.accepts_of_norm_bounds

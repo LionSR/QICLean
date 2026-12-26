@@ -75,7 +75,7 @@ variable {X Y P F : Type*} [Fintype X] [Fintype Y] [Fintype P] [Fintype F]
   [DecidableEq X] [DecidableEq Y] [DecidableEq P] [DecidableEq F]
 
 omit [DecidableEq F] in
-theorem opposite_entropy_absorbed [Nonempty X] [Nonempty P]
+theorem opposite_entropy_absorbed [Nonempty X]
     (W : Matrix Y (X × (P × F)) ℂ) (r : Y → ℝ) (hr : ∀ y, 0 ≤ r y)
     (hW : W * W.conjTranspose = diagonal (fun y => (r y : ℂ))) (hsum : ∑ y, r y = 1)
     (V : unitary (Matrix (X × Y) (X × Y) ℂ)) (s : (X × Y) → ℝ)

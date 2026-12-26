@@ -17,6 +17,7 @@ import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Circuit.Model.Conversion
 import QICLean.Circuit.Model.QCccOneRound
 import QICLean.ManyBody.Sites.Lattice.Ring
+import QICLean.Analysis.TraceNorm.SubmatrixTraceNorm
 
 /-!
 # Classical-feedforward light-cone violations and `QCcc` phase separation
@@ -62,27 +63,6 @@ private theorem trace_single_diag_mul {α : Type*} [Fintype α] [DecidableEq α]
   rw [Finset.sum_eq_single x (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h])
     (fun h ↦ (h (Finset.mem_univ _)).elim), Finset.sum_eq_single x (fun _ _ h ↦ by simp [Ne.symm h])
     (fun h ↦ (h (Finset.mem_univ _)).elim)]; simp
-
-private theorem piSingle_eq_prod {S : Type} [Fintype S] {Y : S → Type} [∀ s, DecidableEq (Y s)]
-    (x : Config Y) : (Pi.single x (1 : ℂ) : Config Y → ℂ) =
-      fun z ↦ ∏ s, (Pi.single (x s) (1 : ℂ) : Y s → ℂ) (z s) := by
-  classical
-  funext z; simp only [Pi.single_apply, Finset.prod_boole, Finset.mem_univ, true_implies]
-  exact if_congr ⟨fun h s ↦ congrFun h s, fun h ↦ funext h⟩ rfl rfl
-
-private theorem vecMulVec_piSingle_eq_single {α : Type*} [DecidableEq α] (x : α) :
-    vecMulVec (Pi.single x (1 : ℂ)) (star (Pi.single x (1 : ℂ))) = Matrix.single x x 1 := by
-  ext a b; simp only [vecMulVec_apply, Pi.star_apply, Pi.single_apply, Matrix.single_apply]
-  by_cases ha : a = x
-  · subst ha; by_cases hb : b = a <;> simp [hb, Ne.symm]
-  · simp [ha, Ne.symm ha]
-
-private theorem traceNorm_single_diag {α : Type*} [Fintype α] [DecidableEq α]
-    (x : α) : traceNorm (Matrix.single x x (1 : ℂ)) = 1 := by
-  have hpsd : (Matrix.single x x (1 : ℂ)).PosSemidef := by
-    rw [← vecMulVec_piSingle_eq_single]; exact Matrix.posSemidef_vecMulVec_self_star _
-  rw [traceNorm_eq_re_trace_of_posSemidef hpsd, Matrix.trace_single_eq_same,
-    Complex.one_re]
 
 private theorem place_singleton_single_zero_eq_diagonal {S : Type} [Fintype S] [DecidableEq S]
     {d : ℕ} [NeZero d] (s₀ : S) :
@@ -308,7 +288,7 @@ private theorem map_step_singleSiteMeasure_superposition {S : Type} [Fintype S] 
         vecMulVec (c • (Pi.single b 1 : Config Y → ℂ)) (star (c • (Pi.single b 1 : Config Y → ℂ))) =
           (c * star c) • Matrix.single b b (1 : ℂ) := by
       rw [star_smul, Matrix.smul_vecMulVec, Matrix.vecMulVec_smul, smul_smul,
-        vecMulVec_piSingle_eq_single]
+        vecMulVec_piSingle_star]
     dsimp only [g]
     by_cases hu₀ : y₀ s₀ = singleSiteMeasureLayerIndexEquiv s₀ i
     · rw [ite_eq_left hu₀, ite_eq_left hu₀, ite_eq_right fun h ↦ hne (hu₀.trans h.symm), add_zero,
@@ -414,11 +394,11 @@ theorem exists_isQCccBlock_depth_zero_correlated_portRing {N W d : ℕ} (hN : 2 
         (Matrix.single y0 y0 1) =
         vecMulVec (Complex.invSqrtTwo • (Pi.single y0 1 + Pi.single y1 1))
           (star (Complex.invSqrtTwo • (Pi.single y0 1 + Pi.single y1 1))) := by
-      rw [onsiteUnitaryLayer, Circuit.map_ofLayer_ofOnsite_single, ← vecMulVec_piSingle_eq_single,
+      rw [onsiteUnitaryLayer, Circuit.map_ofLayer_ofOnsite_single, ← vecMulVec_piSingle_star,
         Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, ← Matrix.star_mulVec,
         piKronecker_onsiteAt_hadamardOnTwo_mulVec_single hd s₀ y0 rfl]
     have hhalf : Complex.invSqrtTwo * star Complex.invSqrtTwo = (1 : ℂ) / 2 := by
-      rw [Complex.star_def, Complex.conj_invSqrtTwo, Complex.invSqrtTwo_mul_self, one_div]
+      rw [Complex.star_def, Complex.conj_invSqrt, Complex.invSqrtTwo_mul_self, one_div]
     rw [show ρ₀ = Matrix.single cfg0 cfg0 1 from piKronecker_single_zero]
     simp only [Φ, LinearMap.comp_apply, Circuit.map_done, LinearMap.id_apply]
     rw [map_qcccPrepare_unit_single, hc, Circuit.map_comp, LinearMap.comp_apply, hL1,
@@ -528,7 +508,7 @@ theorem exists_isQCccAsymptoticConversion_not_tendsto_connectedCorrelation_portR
       (fun _ ↦ Matrix.trace_single_eq_same _ _) hconv
       (fun x hx y hy ↦ lt_of_le_of_lt (Nat.cast_le.mpr (by omega : 2 * T ≤ N / 2 - 1))
         (hsep x hx y hy)) hA hB
-    rw [hcorr, piKronecker_single_zero, traceNorm_single_diag] at hbd
+    rw [hcorr, piKronecker_single_zero, traceNorm_single_one_eq_one] at hbd
     have hε0 : 0 ≤ ε N := by
       obtain ⟨_, -, herr⟩ := hconv; exact (traceNorm_nonneg _).trans herr
     exact absurd_quarter_le_approx_bound hε0 hεN hAn (norm_nonneg _) hBn
@@ -575,7 +555,7 @@ private theorem norm_withZeroAncillas_ghzState {M : ℕ} [NeZero M] :
       EuclideanSpace ℂ (Fin (M * 2) → Fin 2))‖ = 1 := by
   have hab : star Complex.invSqrtTwo * Complex.invSqrtTwo +
       star Complex.invSqrtTwo * Complex.invSqrtTwo = 1 := by
-    rw [Complex.star_def, Complex.conj_invSqrtTwo, Complex.invSqrtTwo_mul_self]; norm_num
+    rw [Complex.star_def, Complex.conj_invSqrt, Complex.invSqrtTwo_mul_self]; norm_num
   have hghz_sq := congrArg (· ^ 2) (norm_ghzState_two (N := M) hab)
   rw [EuclideanSpace.norm_sq_eq, one_pow] at hghz_sq
   refine (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).mp ?_
@@ -612,7 +592,7 @@ theorem exists_isQCccBlock_withZeroAncillas_ghzState {M : ℕ} [NeZero M] :
   have hprod_eq : (fun σ : Fin (M * 2) → Fin 2 ↦
       ∏ s, (Pi.single (0 : Fin 2) (1 : ℂ) : Fin 2 → ℂ) (σ s)) =
       Pi.single (fun _ ↦ (0 : Fin 2)) 1 :=
-    (piSingle_eq_prod (Y := Qudits (Fin (M * 2)) 2) (fun _ ↦ 0)).symm
+    (piSingle_eq_prod (ι := Qudits (Fin (M * 2)) 2) (fun _ ↦ 0)).symm
   let φ₀ : EuclideanSpace ℂ (Config (Qudits (Fin (M * 2)) 2)) :=
     WithLp.toLp 2 (Pi.single (fun _ : Fin (M * 2) ↦ (0 : Fin 2)) (1 : ℂ))
   let ψE : EuclideanSpace ℂ (Config (Qudits (Fin (M * 2)) 2)) := WithLp.toLp 2 ψ
@@ -641,7 +621,7 @@ theorem exists_isQCccBlock_withZeroAncillas_ghzState {M : ℕ} [NeZero M] :
     (fun _ _ ↦ by simp [Qudits])
   rw [show WithLp.ofLp φ₀ = Pi.single (fun _ : Fin (M * 2) ↦ (0 : Fin 2)) (1 : ℂ) from rfl,
     show WithLp.ofLp ψE = ψ from rfl] at hmap
-  exact ⟨Φ, hΦ, by rw [piKronecker_single_zero, ← vecMulVec_piSingle_eq_single]; exact hmap⟩
+  exact ⟨Φ, hΦ, by rw [piKronecker_single_zero, ← vecMulVec_piSingle_star]; exact hmap⟩
 
 /-- **Pure-state `k = 1, ℓ = 2` `QCcc` violation of light-cone correlation factorization.**
 For every `M ≥ 3`, the `1`-block depth-`2` `QCcc` channel on `Geometry.ring (M * 2)` (`D = ∅`,
@@ -716,11 +696,11 @@ theorem exists_isQCccProtocol_ghzState_connectedCorrelation {M : ℕ} (hM : 3 �
       ⟨⟨M - 1, by omega⟩, by simp [Fin.ext_iff]; omega⟩
     have hab : star Complex.invSqrtTwo * Complex.invSqrtTwo +
         star Complex.invSqrtTwo * Complex.invSqrtTwo = 1 := by
-      rw [Complex.star_def, Complex.conj_invSqrtTwo, Complex.invSqrtTwo_mul_self]; norm_num
+      rw [Complex.star_def, Complex.conj_invSqrt, Complex.invSqrtTwo_mul_self]; norm_num
     rw [covariance_ghzState_two hdisj hcover hab
       (place_mem_supportedOperators _) (place_mem_supportedOperators _), hA₀_eq, hB₀_eq]
     simp only [Matrix.diagonal_apply_eq, ite_true, show (1 : Fin 2) ≠ 0 by decide, ite_false,
-      sub_zero, mul_one, Complex.star_def, Complex.conj_invSqrtTwo, Complex.invSqrtTwo_mul_self]
+      sub_zero, mul_one, Complex.star_def, Complex.conj_invSqrt, Complex.invSqrtTwo_mul_self]
     norm_num
   have hsep : IsGraphSeparated (SimpleGraph.cycleGraph (M * 2)) {i0} {i1} (2 * (M / 2) - 1) := by
     have hi0v : i0.val = 0 := rfl
@@ -791,7 +771,7 @@ theorem not_isAsymptoticConversion_zero_withZeroAncillas_ghzState :
     (fun _ ↦ Matrix.trace_single_eq_same _ _) hconv
     (fun x hx y hy ↦ lt_of_le_of_lt (Nat.cast_le.mpr (by omega : 2 * T ≤ 2 * (M / 2) - 1))
       (hsep x hx y hy)) hA hB
-  rw [hcorr, piKronecker_single_zero, traceNorm_single_diag] at hbd
+  rw [hcorr, piKronecker_single_zero, traceNorm_single_one_eq_one] at hbd
   have hε0 : 0 ≤ ε M := by
     obtain ⟨_, -, herr⟩ := hconv; exact (traceNorm_nonneg _).trans herr
   exact absurd_quarter_le_approx_bound hε0 hεM hAn (norm_nonneg _) hBn

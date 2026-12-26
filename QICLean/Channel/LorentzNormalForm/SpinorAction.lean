@@ -12,6 +12,7 @@ public import QICLean.Channel.LorentzNormalForm.QubitNormalForm
 public import Mathlib.Algebra.Star.Module
 public import Mathlib.GroupTheory.Abelianization.Defs
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The spinor action on qubit Pauli coordinates
@@ -168,14 +169,6 @@ theorem posSemidef_pauliMatrixOfMinkowski_iff (x : MinkowskiSpace) :
 /-- The real vector space of Hermitian qubit matrices. -/
 abbrev HermitianQubitMatrix := selfAdjoint (Matrix (Fin 2) (Fin 2) ℂ)
 
-/-- The trace pairing of two Hermitian matrices is real. -/
-theorem trace_mul_eq_ofReal_re_of_isHermitian
-    {A B : Matrix (Fin 2) (Fin 2) ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
-    (((A * B).trace).re : ℂ) = (A * B).trace := by
-  rw [← Complex.conj_eq_iff_re, starRingEnd_apply,
-    ← Matrix.trace_conjTranspose,
-    Matrix.conjTranspose_mul, hA.eq, hB.eq, Matrix.trace_mul_comm]
-
 /-- The `i`-th real Pauli coordinate
 `xᵢ = (1/2) tr(σᵢ M)` of a Hermitian qubit matrix. -/
 def pauliMinkowskiCoordinate (M : HermitianQubitMatrix) (i : Fin 4) : ℝ :=
@@ -197,7 +190,7 @@ theorem coe_pauliMinkowskiCoordinate (M : HermitianQubitMatrix) (i : Fin 4) :
     (pauliMinkowskiCoordinate M i : ℂ) =
       Matrix.trace (pauliMatrices i * (M : Matrix (Fin 2) (Fin 2) ℂ)) / 2 := by
   rw [pauliMinkowskiCoordinate, Complex.ofReal_div]
-  rw [trace_mul_eq_ofReal_re_of_isHermitian (pauliMatrices_isHermitian i) M.property]
+  rw [← (pauliMatrices_isHermitian i).trace_mul_eq_ofReal_re M.property]
   norm_num
 
 /-- Reassembling the real Pauli coordinates of a Hermitian qubit matrix
@@ -597,7 +590,7 @@ theorem coe_spinorMatrix_apply (X : SL(2, ℂ)) (i j : Fin 4) :
       Matrix.trace (pauliMatrices i *
         (X.val * pauliMatrices j * X.valᴴ)) / 2 := by
   rw [spinorMatrix_apply, Complex.ofReal_div]
-  rw [trace_mul_eq_ofReal_re_of_isHermitian (pauliMatrices_isHermitian i)
+  rw [← (pauliMatrices_isHermitian i).trace_mul_eq_ofReal_re
     (Matrix.isHermitian_mul_mul_conjTranspose X.val
       (pauliMatrices_isHermitian j))]
   norm_num
@@ -690,7 +683,7 @@ theorem coe_pauliTransferMatrixReal_of_preservesHermiticity
     (i j : Fin 4) :
     (pauliTransferMatrixReal T i j : ℂ) = pauliTransferMatrix T i j := by
   simp only [pauliTransferMatrixReal, pauliTransferMatrix, pauliTransferEntry]
-  rw [← trace_mul_eq_ofReal_re_of_isHermitian (pauliMatrices_isHermitian i)
+  rw [(pauliMatrices_isHermitian i).trace_mul_eq_ofReal_re
     (hT (pauliMatrices j) (pauliMatrices_isHermitian j))]
   norm_num
 

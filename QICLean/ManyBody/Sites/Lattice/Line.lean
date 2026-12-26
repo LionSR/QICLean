@@ -94,7 +94,7 @@ theorem sub_le_sitePos_sub {i j : Fin Λ.card} (hij : i ≤ j) :
     subst this
     simp
   | succ k ih =>
-    have hlt : i.val + k < Λ.card := by have := j.isLt; omega
+    have hlt : i.val + k < Λ.card := by omega
     have h1 := ih (j := ⟨i.val + k, hlt⟩) (Fin.mk_le_mk.mpr (by omega)) (by simp) rfl
     have h2 : sitePos Λ ⟨i.val + k, hlt⟩ < sitePos Λ j :=
       (sitePos Λ).strictMono (Fin.mk_lt_of_lt_val (by omega))

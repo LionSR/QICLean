@@ -25,7 +25,8 @@ strictly greater than `1/2`. Tensor powers and explicit copy regrouping pull
 this amplification back through any initial finite-copy separable filter.
 
 In addition, we record exact unitarity of the 4 Pauli matrices and 3 tetrahedral
-axis-rotation matrices (`pauliMatrix_unitary`, `tetraMatrix_unitary`), as well as the
+axis-rotation matrices (`pauliMatrix_conjTranspose_mul_self`,
+`tetraMatrix_conjTranspose_mul_self`), as well as the
 exact complementary odd-parity filter `oddParityLocal` (`evenParityLocalᴴ * evenParityLocal +
 oddParityLocalᴴ * oddParityLocal = 1`), so that both the twirl and the parity filter lift
 directly to trace-preserving finite-round LOCC instruments in

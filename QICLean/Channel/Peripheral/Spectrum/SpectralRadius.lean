@@ -152,7 +152,7 @@ input matrix is its trace-adjoint counterpart divided by `tr(T 1)`.
 This is the rank-one projection decomposition used in
 finite-dimensional transfer-map arguments. -/
 theorem exists_posSemidef_trace_factors_of_finrank_range_eq_one_of_idempotent
-    {D : ℕ} [NeZero D]
+    {D : ℕ}
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (hT : IsPositiveMap T)
     (hrank : Module.finrank ℂ (LinearMap.range T) = 1)

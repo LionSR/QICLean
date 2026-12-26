@@ -165,16 +165,6 @@ variable [Fintype m] [Fintype n]
 local instance : ContinuousENorm (Matrix m n ℂ) :=
   SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm
 
-private theorem integrable_matrix_entries {Ω : Type*} [MeasurableSpace Ω]
-    (ν : Measure Ω) (f : Ω → Matrix m n ℂ)
-    (hf : ∀ a b, Integrable (fun ω ↦ f ω a b) ν) : Integrable f ν := by
-  have hpi : Integrable (fun ω ↦ ((fun a b ↦ f ω a b) : m → n → ℂ)) ν :=
-    Integrable.of_eval fun a ↦ Integrable.of_eval fun b ↦ hf a b
-  have hMatrix : AEStronglyMeasurable f ν :=
-    (show Continuous (Matrix.of (m := m) (n := n) (α := ℂ)) from
-      continuous_id.matrixOf).comp_aestronglyMeasurable hpi.aestronglyMeasurable
-  exact hpi.congr'_eNorm hMatrix (Filter.Eventually.of_forall fun _ ↦ rfl)
-
 omit [Fintype m] [Fintype n] in
 private theorem integrable_corrected_entry (k : ℕ) (hk : 0 < k) (σ : (p : P) → B p)
     (lam : (p : P) → A p (σ p) → ℝ) (mu : (p : P) → C p (σ p) → ℝ)
@@ -198,7 +188,7 @@ theorem integrable_correctedGaussianSourceContraction (k : ℕ) (hk : 0 < k)
     (coeff : ((p : P) → (A p (σ p) × A p (σ p)) × (C p (σ p) × C p (σ p))) →
       Matrix m n ℂ) (S : Finset P) :
     Integrable (correctedGaussianSourceContraction k σ lam mu coeff S) (globalBranchLaw k A C) := by
-  exact integrable_matrix_entries _ _
+  exact integrable_matrix_of_entries _ _
     (integrable_corrected_entry k hk σ lam mu hlam hmu coeff S)
 
 /-- Every nonempty actual corrected-position contraction has zero global expectation.
@@ -257,7 +247,7 @@ theorem integrable_gaussianSourceContraction (k : ℕ) (hk : 0 < k) (σ : (p : P
     (coeff : ((p : P) → (A p (σ p) × A p (σ p)) × (C p (σ p) × C p (σ p))) →
       Matrix m n ℂ) :
     Integrable (gaussianSourceContraction k σ lam mu coeff) (globalBranchLaw k A C) := by
-  exact integrable_matrix_entries _ _ (integrable_gaussian_entry k hk σ lam mu hlam hmu coeff)
+  exact integrable_matrix_of_entries _ _ (integrable_gaussian_entry k hk σ lam mu hlam hmu coeff)
 
 /-- The actual sampled contraction is globally unbiased for the exact Schmidt-source contraction.
 Source: Theorem 5.2, `eq:compression-random-source` and `eq:compression-subset-expansion`,

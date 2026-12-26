@@ -33,10 +33,12 @@ Shor~\cite{MovassaghShor2016}.
 
     A function $g$ of the words of length $N$ satisfies the local relations when, for all words
     $u,v$ of suitable lengths and all colours $c\ne d$,
-    \begin{align*}
-        g(u\,(_c0\,v)&=2g(u\,0(_c\,v), & g(u\,0)_c\,v)&=2g(u\,)_c0\,v),\\
+    \begin{align}
+        g(u\,(_c0\,v)&=2g(u\,0(_c\,v), & g(u\,0)_c\,v)&=2g(u\,)_c0\,v),
+        \label{eq:ch24_motzkin_slide}\\
         g(u\,(_c)_c\,v)&=2g(u\,00\,v), & g(u\,(_c)_d\,v)&=0,
-    \end{align*}
+        \label{eq:ch24_motzkin_pair}
+    \end{align}
     and $g$ vanishes on words that start with a closing or end with an opening bracket.
 \end{definition}
 
@@ -168,10 +170,11 @@ Shor~\cite{MovassaghShor2016}.
     \uses{thm:motzkin_kernel}
     Each of the sites $0,\dots,2n-1$ carries a letter, a sign $s=\pm1$, a bit $r$ and a free qubit.
     For $t\in\R$ the term on the bond $\{j,j+1\}$ is
-    \begin{align*}
+    \begin{align}
         \delta_{s_j,s_{j+1}}s_jh_j+t^{\ell_j+1}k_j(s_j,r_j;s_{j+1},r_{j+1}),
         \qquad \ell_j=\min(j,2n-2-j).
-    \end{align*}
+        \label{eq:ch24_signed_bond}
+    \end{align}
     Here $k_j=0$ if $(s_j,r_j)=(s_{j+1},r_{j+1})$, and $k_j=3s_j$ if only the bits differ. If the
     signs differ, $k_j=s_j$ for $j<n-1$, $k_j=-s_j$ for $j>n-1$, and at the centre $j=n-1$ the value
     is $s_j$ or $-s_j$ according to whether the bits agree or differ.
@@ -259,10 +262,11 @@ removes both features.
     \uses{thm:motzkin_kernel}
     Let $p\ge1$ and $N=6p+1$. A site carries two letters $a,b$, a sign $s=\pm1$, a type
     $d\in\{0,1\}$ and a bit $q\in\{0,1\}$. For $t\in\R$, the operator on two neighbouring sites is
-    \begin{align*}
+    \begin{align}
         h=\delta_{s,s'}\,s\,(1+q+q')\,(A_{d,d'}+B_{d,d'})
         +\tfrac12\bigl(f(s,d)+f(s',d')\bigr)+\delta_{s,s'}\,(1-\delta_{d,d'})\,s\,w .
-    \end{align*}
+        \label{eq:ch24_ring_bond}
+    \end{align}
     Here $A_{d,d'}$ acts on the letters $a$ by the sum of $\ketbra vv$ over the vectors of
     Theorem~\ref{thm:motzkin_kernel}, except for $(d,d')=(0,1)$, when it is the sum of the
     projections onto an opening bracket at the first and onto a closing bracket at the second site.
@@ -304,9 +308,10 @@ removes both features.
     \uses{thm:motzkin_kernel, thm:signed_chain_zero_modes}
     Let $D_0,D_1$ be the sums of the signs over the sites of type $0$ and $1$, and $W$ the sum of
     the signs over the bonds with equal signs and different types. The diagonal energy is
-    \begin{align*}
+    \begin{align}
         \frac{(2D_0-2pW)\,t+(2D_1-(4p+1)W)\,t^2}{2N}.
-    \end{align*}
+        \label{eq:ch24_ring_diag}
+    \end{align}
     If it vanishes identically, then $2(D_0+D_1)=NW$. Since $N$ is odd, $W$ is even and
     $D_0+D_1$ is a multiple of $N$ of absolute value at most $N$. It is odd, hence not zero, so all
     signs agree, there are $2p$ sites of type $0$, and the type changes twice. The other labels are

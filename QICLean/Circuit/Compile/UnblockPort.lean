@@ -580,6 +580,16 @@ private theorem gather_unpacked_eq_parked (hq : 1 ≤ q) (dir : Fin M → Bool)
       · rfl
     exact hL.trans hR.symm
 
+private theorem gather_map_unpacked (hq : 1 ≤ q) (δ : Fin M → Bool)
+    {U : Fin M → Type} [∀ j, Fintype (U j)] [∀ j, DecidableEq (U j)]
+    (e : ∀ j, U j ↪ Fin q → Fin d) (ρ : Matrix (∀ j, U j) (∀ j, U j) ℂ) :
+    (gatherRec hq d Finset.univ δ).2.1.fwd.map KrausGate.ev
+        (basisInclusion (unpackedWireEmb (d := d) hq e) * ρ *
+          (basisInclusion (unpackedWireEmb (d := d) hq e))ᴴ) =
+      parkedCodeMap (d := d) hq δ e ρ := by
+  rw [PermCirc.f_map, parkedCodeMap_apply, ← gather_unpacked_eq_parked hq δ e]
+  simp only [conjTranspose_mul, Matrix.mul_assoc]
+
 private theorem exists_port_shuttle (hq : 1 ≤ q) (d₁ d₂ : Fin M → Bool)
     {U : Fin M → Type} [∀ j, Fintype (U j)] [∀ j, DecidableEq (U j)]
     (e : ∀ j, U j ↪ Fin q → Fin d) (D : Finset (Fin (M * q) × Fin (2 * q + 1))) :
@@ -590,25 +600,11 @@ private theorem exists_port_shuttle (hq : 1 ≤ q) (d₁ d₂ : Fin M → Bool)
   · subst heq; exact ⟨LinearMap.id, (isUnitaryDilation_id fun s _ ↦ card_qudits_port s).mono
       le_rfl (by simp), LinearMap.id_comp _⟩
   · let g₁ := gatherRec hq d Finset.univ d₁; let g₂ := gatherRec hq d Finset.univ d₂
-    have hPP : (sitePermOp (α := Fin d) g₁.1)ᴴ * sitePermOp (α := Fin d) g₁.1 = 1 := by
-      rw [← Matrix.star_eq_conjTranspose]
-      exact Unitary.star_mul_self_of_mem (sitePermOp_mem_unitary _)
-    have h1 : sitePermOp (α := Fin d) g₁.1 * basisInclusion (unpackedWireEmb (d := d) hq e) =
-        basisInclusion (parkedWireEmb (d := d) hq d₁ e) := gather_unpacked_eq_parked hq d₁ e
-    have h2 : sitePermOp (α := Fin d) g₂.1 * basisInclusion (unpackedWireEmb (d := d) hq e) =
-        basisInclusion (parkedWireEmb (d := d) hq d₂ e) := gather_unpacked_eq_parked hq d₂ e
     refine ⟨g₂.2.1.fwd.map KrausGate.ev ∘ₗ g₁.2.1.bwd.map KrausGate.ev,
       ((g₁.2.1.dil_bwd D).comp (g₂.2.1.dil_fwd D)).mono le_rfl (by
         rw [ite_eq_right heq, ← two_mul, two_mul_half_mul_pred]), LinearMap.ext fun ρ ↦ ?_⟩
-    simp only [LinearMap.comp_apply, g₁.2.1.b_map, g₂.2.1.f_map, parkedCodeMap_apply, ← h1, ← h2]
-    let P₁ := sitePermOp (α := Fin d) g₁.1
-    let P₂ := sitePermOp (α := Fin d) g₂.1
-    let J := basisInclusion (unpackedWireEmb (d := d) hq e)
-    have hL : P₁ᴴ * (P₁ * J) = J := by rw [← Matrix.mul_assoc, hPP, Matrix.one_mul]
-    calc P₂ * (P₁ᴴ * ((P₁ * J) * ρ * (P₁ * J)ᴴ) * P₁) * P₂ᴴ
-        = P₂ * ((P₁ᴴ * (P₁ * J)) * ρ * (P₁ᴴ * (P₁ * J))ᴴ) * P₂ᴴ := by
-          simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
-      _ = _ := by rw [hL]; simp only [conjTranspose_mul, Matrix.mul_assoc]; rfl
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, ← gather_map_unpacked, PermCirc.bwd_fwd,
+      gather_map_unpacked]
 
 private theorem exists_port_parked_layer (hM : 2 ≤ M) (hq : 1 ≤ q)
     {U V : Fin M → Type} [∀ j, Fintype (U j)] [∀ j, DecidableEq (U j)] [∀ j, Nonempty (U j)]
@@ -762,66 +758,24 @@ theorem IsBoundedProtocol.unblock_portRing_direct {B T : ℕ} (hM : 2 ≤ M) (hq
   obtain ⟨Ψ₂, hΨ₂, hmΨ₂⟩ := exists_portRing_recode (N := M * q) (k := q) (d := d)
     (fun s ↦ (eZ s).trans (slotEmbedding hq d s)) b D hD
   let g₁ := gatherRec hq d Finset.univ d₁; let g₂ := gatherRec hq d Finset.univ d₂
-  have hG_inter : g₁.2.1.fwd.map KrausGate.ev ∘ₗ
-      ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (QWire M q d))).toLinearMap ∘ₗ
-        (encodeCircuit (Geometry.ring (M * q))
-          (fun s ↦ (eX s).trans (slotEmbedding hq d s))).map KrausGate.ev) =
-      parkedCodeMap (d := d) hq d₁ (mkBlk eX) ∘ₗ
-        (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat X).symm).toLinearMap :=
-    LinearMap.ext fun ρ ↦ by
-      have hJ : sitePermOp (α := Fin d) g₁.1 *
-            basisInclusion (unpackedWireEmb (d := d) hq (mkBlk eX)) =
-          basisInclusion (parkedWireEmb (d := d) hq d₁ (mkBlk eX)) :=
-        gather_unpacked_eq_parked hq d₁ (mkBlk eX)
-      simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, g₁.2.1.f_map,
-        parkedCodeMap_apply]
-      rw [reindex_map_encodeCircuit, hslot_eq eX, ← basisInclusion_mul_basisInclusion,
-        reindexAlgEquiv_eq_basisInclusion_mul]
-      let P₁ := sitePermOp (α := Fin d) g₁.1
-      let JX := basisInclusion (unpackedWireEmb (d := d) hq (mkBlk eX))
-      let EX := basisInclusion (blockConfigEquiv Fin.divNat X).symm.toEmbedding
-      calc P₁ * ((JX * EX) * ρ * (JX * EX)ᴴ) * P₁ᴴ
-          = (P₁ * JX) * (EX * ρ * EXᴴ) * (P₁ * JX)ᴴ := by
-            simp only [conjTranspose_mul, Matrix.mul_assoc]
-        _ = _ := by rw [hJ]
-  have hS_inter : g₂.2.1.bwd.map KrausGate.ev ∘ₗ parkedCodeMap (d := d) hq d₂ (mkBlk eZ) =
-      ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (QWire M q d))).toLinearMap ∘ₗ
-        (encodeCircuit (Geometry.ring (M * q))
-          (fun s ↦ (eZ s).trans (slotEmbedding hq d s))).map KrausGate.ev) ∘ₗ
-        (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat Z)).toLinearMap :=
-    LinearMap.ext fun ρ ↦ by
-      have hPP : (sitePermOp (α := Fin d) g₂.1)ᴴ * sitePermOp (α := Fin d) g₂.1 = 1 := by
-        rw [← Matrix.star_eq_conjTranspose]
-        exact Unitary.star_mul_self_of_mem (sitePermOp_mem_unitary _)
-      have hJ : sitePermOp (α := Fin d) g₂.1 *
-            basisInclusion (unpackedWireEmb (d := d) hq (mkBlk eZ)) =
-          basisInclusion (parkedWireEmb (d := d) hq d₂ (mkBlk eZ)) :=
-        gather_unpacked_eq_parked hq d₂ (mkBlk eZ)
-      have hJ' : (sitePermOp (α := Fin d) g₂.1)ᴴ *
-            basisInclusion (parkedWireEmb (d := d) hq d₂ (mkBlk eZ)) =
-          basisInclusion (unpackedWireEmb (d := d) hq (mkBlk eZ)) := by
-        rw [← hJ, ← Matrix.mul_assoc, hPP, Matrix.one_mul]
-      simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, g₂.2.1.b_map,
-        parkedCodeMap_apply]
-      rw [reindex_map_encodeCircuit, hslot_eq eZ, reindexAlgEquiv_eq_basisInclusion_mul]
-      have hbi : basisInclusion ((blockConfigEquiv Fin.divNat Z).symm.toEmbedding.trans
-            (unpackedWireEmb (d := d) hq (mkBlk eZ))) *
-          basisInclusion (blockConfigEquiv Fin.divNat Z).toEmbedding =
-          basisInclusion (unpackedWireEmb (d := d) hq (mkBlk eZ)) := by
-        rw [basisInclusion_mul_basisInclusion]; congr 1
-        exact Function.Embedding.ext fun z ↦ by simp [Function.Embedding.trans_apply]
-      let P₂ := sitePermOp (α := Fin d) g₂.1
-      let JP := basisInclusion (parkedWireEmb (d := d) hq d₂ (mkBlk eZ))
-      let JZ := basisInclusion (unpackedWireEmb (d := d) hq (mkBlk eZ))
-      calc P₂ᴴ * (JP * ρ * JPᴴ) * P₂
-          = (P₂ᴴ * JP) * ρ * (P₂ᴴ * JP)ᴴ := by
-            simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
-        _ = JZ * ρ * JZᴴ := by rw [hJ']
-        _ = _ := by
-            rw [show JZ = basisInclusion ((blockConfigEquiv Fin.divNat Z).symm.toEmbedding.trans
-                (unpackedWireEmb (d := d) hq (mkBlk eZ))) *
-              basisInclusion (blockConfigEquiv Fin.divNat Z).toEmbedding from hbi.symm]
-            simp only [conjTranspose_mul, Matrix.mul_assoc]
+  -- the sitewise code is the unpacked block code, and gathering the wires parks it
+  have hcode {W : Fin (M * q) → Type} [∀ s, Fintype (W s)] [∀ s, DecidableEq (W s)]
+      [∀ s, Nonempty (W s)] (eW : ∀ s, W s ↪ Fin d)
+      (ρ : Matrix (Config (blockSystem Fin.divNat W)) (Config (blockSystem Fin.divNat W)) ℂ) :
+      reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (QWire M q d))
+        ((encodeCircuit (Geometry.ring (M * q))
+          (fun s ↦ (eW s).trans (slotEmbedding hq d s))).map KrausGate.ev
+            (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat W) ρ)) =
+        basisInclusion (unpackedWireEmb (d := d) hq (mkBlk eW)) * ρ *
+          (basisInclusion (unpackedWireEmb (d := d) hq (mkBlk eW)))ᴴ := by
+    have hbi : basisInclusion ((blockConfigEquiv Fin.divNat W).symm.toEmbedding.trans
+          (unpackedWireEmb (d := d) hq (mkBlk eW))) *
+        basisInclusion (blockConfigEquiv Fin.divNat W).toEmbedding =
+        basisInclusion (unpackedWireEmb (d := d) hq (mkBlk eW)) := by
+      rw [basisInclusion_mul_basisInclusion]; congr 1
+      exact Function.Embedding.ext fun z ↦ by simp [Function.Embedding.trans_apply]
+    rw [reindex_map_encodeCircuit, hslot_eq eW, reindexAlgEquiv_eq_basisInclusion_mul, ← hbi]
+    simp only [conjTranspose_mul, Matrix.mul_assoc]
   refine ⟨Ψ₂ ∘ₗ g₂.2.1.bwd.map KrausGate.ev ∘ₗ ΦP ∘ₗ g₁.2.1.fwd.map KrausGate.ev ∘ₗ Ψ₁,
     ((((hΨ₁.comp (g₁.2.1.dil_fwd D)).comp hΦP).comp (g₂.2.1.dil_bwd D)).comp hΨ₂).mono le_rfl ?_,
     LinearMap.ext fun ρ ↦ ?_⟩
@@ -834,15 +788,17 @@ theorem IsBoundedProtocol.unblock_portRing_direct {B T : ℕ} (hM : 2 ≤ M) (hq
         rw [← mul_pred_add_two_mul_eq hq]
         simp only [hk, Nat.add_sub_cancel_left]; ring
       exact le_max_of_le_right (by have := Nat.mul_le_mul_left (q ^ 2 + q) hcT; omega)
-  · have h1 := LinearMap.congr_fun hmΨ₁ ρ; have h2 := LinearMap.congr_fun hG_inter ρ
-    have h3 := LinearMap.congr_fun hmP
-      ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat X).symm) ρ)
-    have h4 := LinearMap.congr_fun hS_inter
-      (c.map KrausGate.ev ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat X).symm) ρ))
-    have h5 := LinearMap.congr_fun hmΨ₂ ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat Z))
-      (c.map KrausGate.ev ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat X).symm) ρ)))
-    simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply] at h1 h2 h3 h4 h5 ⊢
-    rw [h1, h2, h3, h4, h5]
+  · obtain ⟨ρ, rfl⟩ := (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat X)).surjective ρ
+    have h1 := LinearMap.congr_fun hmΨ₁ (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat X) ρ)
+    have h3 := LinearMap.congr_fun hmP ρ
+    have h5 := LinearMap.congr_fun hmΨ₂
+      (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat Z) (c.map KrausGate.ev ρ))
+    simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply] at h1 h3 h5 ⊢
+    rw [h1, hcode eX, gather_map_unpacked, h3, ← gather_map_unpacked, PermCirc.bwd_fwd,
+      ← hcode eZ, h5]
+    exact congrArg (fun σ ↦ reindexAlgEquiv ℂ ℂ _ (Circuit.map _ _ (reindexAlgEquiv ℂ ℂ _
+      (c.map KrausGate.ev σ))))
+      ((reindexAlgEquiv ℂ ℂ (blockConfigEquiv Fin.divNat X)).symm_apply_apply ρ).symm
 
 /-- **Single-block physical-port `QCcc` compilation of a bounded blocked protocol**
 (arXiv:2103.13367v3, Supplemental Material, `main.tex`, lines 287–289; Prop. 2, p. 8). -/

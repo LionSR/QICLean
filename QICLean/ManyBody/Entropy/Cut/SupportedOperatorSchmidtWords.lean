@@ -30,7 +30,7 @@ printed at LVV line 584 would have rank at most one; the correction and a
 positive-contraction example are recorded in
 `docs/paper-gaps/lvv13_paired_matrix_decomposition.tex`.
 
-Also includes the merged declarations for: Tensor coordinates of two disjoint regions.
+The module also treats: Tensor coordinates of two disjoint regions.
 -/
 
 @[expose] public section

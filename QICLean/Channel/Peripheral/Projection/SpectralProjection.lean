@@ -319,7 +319,7 @@ eigenspace (peripheral Jordan blocks are one-dimensional).
 
 Source: Wolf, Proposition 6.2; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 181--224. -/
-theorem maxGenEigenspace_eq_eigenspace_of_norm_eq_one [NeZero D]
+theorem maxGenEigenspace_eq_eigenspace_of_norm_eq_one
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T) {μ : ℂ} (hμ : ‖μ‖ = 1) :
     T.maxGenEigenspace μ = T.eigenspace μ := by
   apply le_antisymm _ Module.End.eigenspace_le_maxGenEigenspace
@@ -331,7 +331,7 @@ theorem maxGenEigenspace_eq_eigenspace_of_norm_eq_one [NeZero D]
 
 /-- **Wolf Equation (6.65) for positive trace-preserving maps**: the
 peripheral spectral subspace is the span of the peripheral eigenspaces. -/
-theorem peripheralSubspace_eq_iSup_eigenspace [NeZero D]
+theorem peripheralSubspace_eq_iSup_eigenspace
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T) :
     T.peripheralSubspace = ⨆ μ ∈ peripheralEigenvalues T, T.eigenspace μ := by
   rw [Module.End.peripheralSubspace]

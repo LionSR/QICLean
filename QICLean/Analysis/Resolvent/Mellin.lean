@@ -262,7 +262,6 @@ theorem integrableOn_rpow_mul_abs_inv_sub {l : ℝ} (hl : 0 < l) :
       rw [show (1 : ℂ) + v = ((1 + v : ℝ) : ℂ) by push_cast; ring, norm_real, Real.norm_eq_abs,
         abs_of_pos (by linarith)]
     rw [hn]
-    have hp : 0 < v ^ (-(1 / 2 : ℝ)) := Real.rpow_pos_of_pos hv' _
     rw [show v ^ (-(1 / 2 : ℝ)) * (|1 - l| / ((l + v) * (1 + v))) =
         |1 - l| * (v ^ (-(1 / 2 : ℝ)) / (1 + v)) / (l + v) by field_simp,
       show |1 - l| / l * (v ^ (-(1 / 2 : ℝ)) / (1 + v)) =

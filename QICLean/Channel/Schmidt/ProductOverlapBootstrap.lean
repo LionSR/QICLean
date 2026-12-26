@@ -105,7 +105,7 @@ private theorem exists_unit_rank_one_top
   have hρ := posSemidef_self_mul_conjTranspose C
   have hΓraw := EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hΓ
   have htrace : ((C * Cᴴ).trace).re = 1 := by
-    rw [trace_mul_comm, ← star_dotProduct_self_eq_trace_conjTranspose_mul]
+    rw [trace_mul_comm, ← star_dotProduct_eq_trace_conjTranspose_mul]
     rw [hΓraw, Complex.one_re]
   have hpos : 0 < hρ.isHermitian.kyFanNorm 1 :=
     hρ.zero_lt_kyFanNorm_of_one_le le_rfl (by rw [htrace]; norm_num)

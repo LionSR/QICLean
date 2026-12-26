@@ -13,11 +13,12 @@ two orthogonal states have this property.
 \section{States and frames}
 
 Let $\varphi=(1+\sqrt5)/2$ and
-\[
-  S=\frac1{1+\varphi^2}\begin{pmatrix}1&\varphi&\varphi&\varphi^2\\ \varphi&-1&\varphi^2&-\varphi\\
-  \varphi&\varphi^2&-1&-\varphi\\ \varphi^2&-\varphi&-\varphi&1\end{pmatrix},\qquad
-  T=\operatorname{diag}(1,e^{4\pi i/5},e^{-4\pi i/5},1).
-\]
+\begin{align}
+  S&=\frac1{1+\varphi^2}\begin{pmatrix}1&\varphi&\varphi&\varphi^2\\ \varphi&-1&\varphi^2&-\varphi\\
+  \varphi&\varphi^2&-1&-\varphi\\ \varphi^2&-\varphi&-\varphi&1\end{pmatrix}, &
+  T&=\operatorname{diag}(1,e^{4\pi i/5},e^{-4\pi i/5},1).
+  \label{eq:ch26_modular_st}
+\end{align}
 
 \begin{definition}
   \label{def:quantized_mutual_information}
@@ -71,10 +72,11 @@ Let $\varphi=(1+\sqrt5)/2$ and
   $X=2\psi_1\psi_2+\frac12(\psi_3-\psi_0)^2$. The sums and differences of the weights of $ST^j\psi$ are
   trigonometric polynomials of degree at most two in the angle $4\pi j/5$. The harmonics of order one
   to four have vanishing sum over $j$, so
-  \[
+  \begin{align}
     \sum_M\Bigl(\tfrac12-\sum_a|(M\psi)_a|^4\Bigr)
-    =2ab+\tfrac15b^2+\tfrac35|X|^2-2\re\bar s^2X,
-  \]
+    &= 2ab+\tfrac15b^2+\tfrac35|X|^2-2\re\bar s^2X,
+    \label{eq:ch26_frame_avg}
+  \end{align}
   where $M$ runs over the six matrices. Since $|X|\le2|\psi_1||\psi_2|+\frac12|\psi_3-\psi_0|^2\le b$,
   the right side is at least $\frac15b^2$. By assumption the left side is at most zero, so $b=0$.
 \end{proof}
@@ -87,9 +89,10 @@ Let $\varphi=(1+\sqrt5)/2$ and
   \leanok
   Let $\delta,\mu,\nu\in\R$, let $c_j=\cos(\nu+4\pi j/5)$ and $s_j=\sin(\nu+4\pi j/5)$, and put
   $E_j=\sin^2\delta+c_j\sin\delta\sin\mu-c_j^2$ and
-  \[
-    F_j=\tfrac45\cos^2\!\mu\,(c_j^2\cos^2\!\delta+s_j^2\sin^2\!\delta)-\tfrac12+\tfrac8{25}E_j^2 .
-  \]
+  \begin{align}
+    F_j &= \tfrac45\cos^2\!\mu\,(c_j^2\cos^2\!\delta+s_j^2\sin^2\!\delta)-\tfrac12+\tfrac8{25}E_j^2 .
+    \label{eq:ch26_pentagon_fj}
+  \end{align}
   Suppose that for every $j$ either $F_j\ge0$, or $E_j=0$, $c_j\cos\delta\cos\mu=0$ and
   $s_j\sin\delta\cos\mu=0$. Then $\cos\mu=0$, $\sin^2\delta=\frac14$, and $E_j=-\frac54$ for some $j$.
 \end{lemma}

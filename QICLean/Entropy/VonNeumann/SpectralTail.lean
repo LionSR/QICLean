@@ -243,7 +243,7 @@ theorem PosSemidef.vonNeumannEntropy_le_log_rank_add_tail
   have hsum : ∑ i, p i = 1 := by
     simp_rw [← hdesc]
     rw [Fin.sum_univ_eq_sum_range, hρ.isHermitian.sum_descEigenvalue_card]
-    exact posSemidef_trace_one_eigenvalues_sum_one hρ hρ1
+    exact hρ.isHermitian.sum_eigenvalues_eq_one hρ1
   let s := Finset.univ.filter (fun i : Fin (Fintype.card ι) => i.val < D)
   have ht : ∑ i ∈ sᶜ, p i ≤ ε := by
     simp only [s, Finset.compl_filter, not_lt]

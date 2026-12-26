@@ -106,15 +106,16 @@ vector. Suppose that every Pauli string on a ball of radius at most `M` that com
 generators is a product of generators, and that a product of generators on a ball of radius `r ≤ M`
 is a product of generators in the ball of radius `r + w`, up to phases. Under every perturbation on
 balls with terms of norm at most `J f r`, `J ≤ J₀`, the `i`-th eigenvalue of `H₀` becomes `e + λᵢ`,
-up to an error `J c₁ λᵢ + ε M` with `ε M ≤ C e^{-c M^β}`, and the states that come from the ground
-space are separated by `1 / 2` from the rest of the spectrum. Bravyi, Hastings and Michalakis,
-arXiv:1001.0344, Theorem `thm:main` with Section `subs:stabilizer`. The source works on a lattice,
-with cubes in place of the balls of a graph of polynomial growth, exponential decay, `α = 1`, and
-the exponent `β = 3 / 8`. -/
+up to an error `J c₁ λᵢ + ε M`, where `ε` decays faster than every power, as `f` does, and
+`ε M ≤ C e^{-c M^β}` if `f` decays like a stretched exponential with an exponent `α > β`. The states
+that come from the ground space are separated by `1 / 2` from the rest of the spectrum. Bravyi,
+Hastings and Michalakis, arXiv:1001.0344, Theorem `thm:main` with Section `subs:stabilizer`. The
+source works on a lattice, with cubes in place of the balls of a graph of polynomial growth,
+exponential decay, `α = 1`, and the exponent `β = 3 / 8`. -/
 theorem exists_band_stability_of_stabilizer (R vR w : ℕ) (b₀ Kg : ℝ) (kg : ℕ) {f : ℕ → ℝ}
-    {Cf cf α β : ℝ} (hcf : 0 < cf) (hβ : 0 < β) (hβα : β < α) (hα1 : α ≤ 1)
-    (hf : HasStretchedDecay f Cf cf α) (hf0 : ∀ r, 0 ≤ f r) :
-    ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ c₁ : ℝ, 0 ≤ c₁ ∧ ∃ ε : ℕ → ℝ, HasStretchedRate ε β ∧ ∃ M₀ : ℕ,
+    (hf : HasRapidDecay f) (hf0 : ∀ r, 0 ≤ f r) {α β : ℝ} (hβ : 0 < β) (hβα : β < α) (hα1 : α ≤ 1) :
+    ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ c₁ : ℝ, 0 ≤ c₁ ∧ ∃ ε : ℕ → ℝ, HasRapidDecay ε ∧
+      (HasStretchedRate f α → HasStretchedRate ε β) ∧ ∃ M₀ : ℕ,
       ∀ {V : Type uV} [Fintype V] [DecidableEq V] {ι : Type uk} [Fintype ι] {T : ι → Finset V}
         (G : SimpleGraph V) (Φ : Interaction (fun _ : V ↦ ZMod 2) T),
         IsUniformlyLocal G Φ R vR b₀ Kg kg → Φ.zeroSpace ≠ ⊥ →
@@ -143,9 +144,9 @@ theorem exists_band_stability_of_stabilizer (R vR w : ℕ) (b₀ Kg : ℝ) (kg :
           ∀ (h₀ : Φ.hamiltonian.IsHermitian) (h : (Φ.hamiltonian + Ψ.hamiltonian).IsHermitian) i,
             |h.eigenvalues₀ i - (e + h₀.eigenvalues₀ i)| ≤
               J * c₁ * h₀.eigenvalues₀ i + ε M := by
-  obtain ⟨J₀, hJ₀, c₁, hc₁, ε, hε, M₀, h⟩ := exists_band_stability_of_commute.{uV, 0, uk} R vR
-    (R + w) b₀ Kg kg hcf hβ hβα hα1 hf hf0
-  refine ⟨J₀, hJ₀, c₁, hc₁, ε, hε, M₀, ?_⟩
+  obtain ⟨J₀, hJ₀, c₁, hc₁, ε, hε, hεr, M₀, h⟩ := exists_band_stability_of_commute.{uV, 0, uk} R vR
+    (R + w) b₀ Kg kg hf hf0 hβ hβα hα1
+  refine ⟨J₀, hJ₀, c₁, hc₁, ε, hε, hεr, M₀, ?_⟩
   intro V _ _ ι _ T G Φ hloc hne x z c hterm hΦ hT hcomm M hM hcard hdist hgen
   refine h G Φ hloc (fun i ↦ nonneg_iff_posSemidef.mp (hΦ i).nonneg)
     (fun i ↦ (hΦ i).isIdempotentElem.eq.ge) (fun i j ↦ ?_) hne M hM hcard

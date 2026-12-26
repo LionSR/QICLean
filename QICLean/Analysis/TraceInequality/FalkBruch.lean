@@ -255,7 +255,7 @@ private theorem re_trace_doubleCommutator (hH : H.IsHermitian) (A : Matrix n n �
     (doubleCommutator H A * NormedSpace.exp (-H)).trace.re =
       ∑ i, ∑ j, ‖coord hH A i j‖ ^ 2 * ((hH.eigenvalues j - hH.eigenvalues i) *
         (Real.exp (-hH.eigenvalues i) - Real.exp (-hH.eigenvalues j))) := by
-  set E := NormedSpace.exp (-H) with hE
+  set E := NormedSpace.exp (-H)
   have h : (doubleCommutator H A * E).trace = (E * Aᴴ * H * A).trace -
       ((H * E) * Aᴴ * 1 * A).trace - (1 * Aᴴ * (E * H) * A).trace + (H * Aᴴ * E * A).trace := by
     have h1 : (Aᴴ * (H * A) * E).trace = (E * Aᴴ * H * A).trace := by

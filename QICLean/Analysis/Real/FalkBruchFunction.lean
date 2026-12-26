@@ -68,9 +68,6 @@ theorem hasSum_coth_sub_inv {u : ℝ} (hu : 0 < u) :
     linear_combination (Complex.cosh u * u - Complex.sinh u) * Complex.I_sq
   have hterm : ∀ n : ℕ, cotTerm x n =
       -Complex.I * π * ((2 * u / (u ^ 2 + (n + 1) ^ 2 * π ^ 2) : ℝ) : ℂ) := fun n ↦ by
-    have hd : ((u : ℂ) ^ 2 + (n + 1) ^ 2 * π ^ 2) ≠ 0 := by
-      have : (0 : ℝ) < u ^ 2 + (n + 1) ^ 2 * π ^ 2 := by positivity
-      exact_mod_cast this.ne'
     have hprod : (x + (n + 1)) * (x - (n + 1)) = -(u ^ 2 + (n + 1) ^ 2 * π ^ 2) / π ^ 2 := by
       rw [hx]; field_simp; linear_combination (u : ℂ) ^ 2 * Complex.I_sq
     rw [cotTerm_identity hxZ, hprod, hx]

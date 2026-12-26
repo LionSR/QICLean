@@ -102,10 +102,8 @@ theorem productVector_pi_smul (c : V → ℂ) (φ : (v : V) → X v → ℂ) :
 rank-one outer products. -/
 theorem vecMulVec_productVector (φ : (v : V) → X v → ℂ) :
     vecMulVec (productVector φ) (star (productVector φ)) =
-      piKronecker fun v ↦ vecMulVec (φ v) (star (φ v)) := by
-  ext x y
-  simp only [vecMulVec_apply, piKronecker_apply, productVector, Pi.star_apply, star_prod,
-    ← Finset.prod_mul_distrib]
+      piKronecker fun v ↦ vecMulVec (φ v) (star (φ v)) :=
+  vecMulVec_piProd_star φ
 
 /-- The inner product of two product vectors is the product of the on-site inner products. -/
 theorem star_productVector_dotProduct [DecidableEq V] [∀ v, Fintype (X v)]

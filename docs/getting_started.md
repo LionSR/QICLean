@@ -96,7 +96,7 @@ this branch.
 | Fixed points / irreducibility | `QICLean/Channel/Irreducible/Basic.lean` | `IsIrreducibleMap`, unique-fixed-point results; the entry point to the quantum Perron-Frobenius layer (Wolf Ch. 6) |
 | GKSL semigroups | `QICLean/Channel/Semigroup/Basic.lean` | Dynamical semigroups and their generators (Wolf Ch. 7, Prop. 7.1) |
 | Entropy | `QICLean/Entropy/VonNeumann/Entropy.lean` | Von Neumann entropy |
-| Quantum Wielandt theory | `QICLean/Kraus/Wielandt/` | Span growth, rank-one extraction, rectangular span, and the quantum Wielandt inequality, over finite Kraus families (Wolf Ch. 6; Sanz-Pérez-García-Wolf-Cirac, arXiv:0909.5347) |
+| Quantum Wielandt theory | `QICLean/Kraus/Wielandt/` | Span growth, rectangular span, and the quantum Wielandt inequality, over finite Kraus families (Wolf Ch. 6; Sanz-Pérez-García-Wolf-Cirac, arXiv:0909.5347) |
 
 The [blueprint](../blueprint/) is the mathematical map of the library: it
 states every definition and theorem in ordinary mathematical language and

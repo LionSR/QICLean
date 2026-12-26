@@ -39,7 +39,7 @@ total weight at most `b (|D₁| + |D₂|) M e^{-c'' m^α}`. The other crossing t
 ## References
 
 * Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.0842, Theorems `thm:lrbtdints` and
-  `thm:lrbpe`; Nachtergaele, Sims and Young, arXiv:1810.02428, Section 3.
+  `thm:lrbpe`; Nachtergaele, Sims and Young, arXiv:1810.02428, Theorem `thm:lrb`.
 -/
 
 @[expose] public section
@@ -72,17 +72,17 @@ theorem norm_partialHamiltonian_sub_regionExpectation_le (G : SimpleGraph V) {F 
         regionExpectation Z ((U t)ᴴ * Ψ.partialHamiltonian P * U t)‖ ≤
       2 * ((Real.exp (2 * b * C * t) - 1) / C) *
         (b * F 0 * ∑ x ∈ N, ∑ y ∈ Zᶜ, F (G.edist x y)) := by
-  set E := (Real.exp (2 * b * C * t) - 1) / C with hE
+  set E := (Real.exp (2 * b * C * t) - 1) / C
   have hE0 : 0 ≤ E := by
     have := ht.1
     exact div_nonneg (sub_nonneg.mpr (Real.one_le_exp (by positivity))) hC.le
   have hβ0 (k : κ) : 0 ≤ β k := (norm_nonneg _).trans (hΨ k)
-  set g : V → ℝ := fun x ↦ ∑ y ∈ Zᶜ, F (G.edist x y) with hg
+  set g : V → ℝ := fun x ↦ ∑ y ∈ Zᶜ, F (G.edist x y)
   have hg0 (x : V) : 0 ≤ g x := Finset.sum_nonneg fun y _ ↦ hF.nonneg _
   have hsplit : (U t)ᴴ * Ψ.partialHamiltonian P * U t -
       regionExpectation Z ((U t)ᴴ * Ψ.partialHamiltonian P * U t) =
         ∑ k ∈ P, ((U t)ᴴ * Ψ.term k * U t - regionExpectation Z ((U t)ᴴ * Ψ.term k * U t)) := by
-    simp only [Interaction.partialHamiltonian, Matrix.mul_sum, Matrix.sum_mul,
+    simp only [LocalInteraction.partialHamiltonian, Matrix.mul_sum, Matrix.sum_mul,
       ← regionExpectationCLM_apply, map_sum, Finset.sum_sub_distrib]
   rw [hsplit]
   calc _ ≤ ∑ k ∈ P, 2 * β k * E * ∑ x ∈ T k, g x := by
@@ -195,7 +195,7 @@ theorem exists_norm_propagator_sub_cut_le (Kg : ℝ) (kg : ℕ) (b₁ : ℝ) {c 
     (Finset.filter_subset _ _) (Finset.filter_subset _ _)
   have hsplit (Ψ : Interaction X T) : Ψ.partialHamiltonian (crossingTerms T I) =
       Ψ.partialHamiltonian P₁ + Ψ.partialHamiltonian P₂ + Ψ.partialHamiltonian R := by
-    unfold Interaction.partialHamiltonian
+    unfold LocalInteraction.partialHamiltonian
     rw [← Finset.sum_union hPdisj, add_comm, Finset.sum_sdiff hPsub]
   -- the crossing terms near neither part of the boundary
   have hRest : ∑ k ∈ R, β k ≤
@@ -223,8 +223,9 @@ theorem exists_norm_propagator_sub_cut_le (Kg : ℝ) (kg : ℕ) (b₁ : ℝ) {c 
           (Φ s).partialHamiltonian (nearCrossingTerms G T I D m) * (UI s * UC s))‖ ≤
         b * (D.card * (L * Real.exp (-(2 ^ α * c' * (m : ℝ) ^ α)))) := by
     refine (norm_partialHamiltonian_sub_regionExpectation_le G (hF G hG c α hc0 hα hα1) hC₀ Φ₀ β
-      hb0 (fun r hr k ↦ Interaction.isHermitian_restrict_term (hHerm r hr k))
-      (fun k ↦ ?_) (fun r hr k ↦ (Interaction.norm_restrict_term_le _ _ k).trans (hβ r hr k)) hb
+      hb0 (fun r hr k ↦ LocalInteraction.isHermitian_restrict_term (hHerm r hr k))
+      (fun k ↦ ?_)
+      (fun r hr k ↦ (LocalInteraction.norm_restrict_term_le _ _ k).trans (hβ r hr k)) hb
       (fun s ↦ UI s * UC s) (by simp [hK.inside_zero, hK.outside_zero]) hU₀
       (N := graphNeighborhood G D m) (fun k hk ↦ (Finset.mem_filter.mp hk).2)
       ((graphNeighborhood_mono G D (by omega)).trans hDZ) (Φ s) (hβ s hs) hs).trans ?_
@@ -237,18 +238,14 @@ theorem exists_norm_propagator_sub_cut_le (Kg : ℝ) (kg : ℕ) (b₁ : ℝ) {c 
     have hsum : ∑ x ∈ graphNeighborhood G D m, ∑ y ∈ Zᶜ, F (G.edist x y) ≤
         D.card * (|Kg| * ((m : ℝ) + 1) ^ (kg + 1)) *
           (2 * |Kg| * Real.exp (-(c * (m : ℝ) ^ α))) := by
-      refine (Finset.sum_le_card_nsmul _ _ (2 * |Kg| * Real.exp (-(c * (m : ℝ) ^ α)))
-        fun x hx ↦ sum_stretchedDecayFunction_le_exp hc0 hα.le hG x fun y hy ↦ ?_).trans ?_
-      · by_contra hlt
-        refine Finset.mem_compl.mp hy (hDZ (graphNeighborhood_mono G D hml ?_))
-        exact graphBall_subset_graphNeighborhood_add hx m (mem_graphBall.mpr (not_le.mp hlt).le)
-      · rw [nsmul_eq_mul]
-        gcongr
-        calc ((graphNeighborhood G D m).card : ℝ) ≤ ∑ x ∈ D, ((graphBall G x m).card : ℝ) := by
-              exact_mod_cast Finset.card_biUnion_le
-          _ ≤ D.card • (|Kg| * ((m : ℝ) + 1) ^ (kg + 1)) := Finset.sum_le_card_nsmul _ _ _
-              fun x _ ↦ card_graphBall_le_of_card_sphere_le hG x m
-          _ = _ := nsmul_eq_mul _ _
+      have hsub : Zᶜ ⊆ (graphNeighborhood G (graphNeighborhood G D m) m)ᶜ :=
+        Finset.compl_subset_compl.mpr (graphNeighborhood_graphNeighborhood_subset.trans
+          ((graphNeighborhood_mono G D hml).trans hDZ))
+      refine (Finset.sum_le_sum fun x _ ↦ Finset.sum_le_sum_of_subset_of_nonneg hsub
+        fun y _ _ ↦ hFnn _).trans
+        ((sum_stretchedDecayFunction_neighborhood_le hc0 hα.le hG _ m).trans ?_)
+      gcongr
+      exact card_graphNeighborhood_le_of_card_sphere_le hG D m
     calc _ ≤ 2 * (2 * b * Real.exp (2 * b₁ * C₀)) * (|b₁| * 1 *
           (D.card * (|Kg| * ((m : ℝ) + 1) ^ (kg + 1)) *
             (2 * |Kg| * Real.exp (-(c * (m : ℝ) ^ α))))) := by
@@ -368,15 +365,16 @@ theorem exists_norm_cut_conj_sub_regionExpectation_le (Kg : ℝ) (kg : ℕ) (b�
         ‖UI t * UC t * A * (UI t * UC t)ᴴ -
             regionExpectation (graphNeighborhood G S l) (UI t * UC t * A * (UI t * UC t)ᴴ)‖ ≤
           b * ‖A‖ * S.card * (C * Real.exp (-(c * (l : ℝ) ^ α))) := by
-  obtain ⟨C, hC, h⟩ := exists_norm_inverse_propagator_sub_regionExpectation_le.{uV, uX, uk} Kg kg
+  obtain ⟨C, hC, h⟩ :=
+      exists_norm_inverse_propagator_sub_regionExpectation_le.{uV, max uV uX, uk} Kg kg
     b₁ hc hα hα1
   refine ⟨C, hC, ?_⟩
   intro V _ _ X _ _ κ _ T G hG Φ β b hb0 hb₁ hHerm hcont hβ hb I P₁ P₂ Z₁ Z₂ UI UC K₁ K₂ hK S A hA
     l t ht
   classical
   refine h G hG (fun s ↦ (Φ s).restrict (· ∉ crossingTerms T I)) β b hb0 hb₁
-    (fun r hr k ↦ Interaction.isHermitian_restrict_term (hHerm r hr k)) (fun k ↦ ?_)
-    (fun r hr k ↦ (Interaction.norm_restrict_term_le _ _ k).trans (hβ r hr k)) hb
+    (fun r hr k ↦ LocalInteraction.isHermitian_restrict_term (hHerm r hr k)) (fun k ↦ ?_)
+    (fun r hr k ↦ (LocalInteraction.norm_restrict_term_le _ _ k).trans (hβ r hr k)) hb
     (fun s ↦ UI s * UC s) (by simp [hK.inside_zero, hK.outside_zero])
     (fun s hs ↦ hK.hasDerivWithinAt_mul_restrict hcont hs) S A hA l t ht
   by_cases hk : k ∈ crossingTerms T I

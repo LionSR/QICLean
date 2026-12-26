@@ -154,9 +154,6 @@ section Attainment
 
 variable {P : Matrix n n ℂ} (hP : P.PosSemidef)
 
-private theorem spectrum_finite (P : Matrix n n ℂ) : (spectrum ℝ P).Finite :=
-  Matrix.finite_real_spectrum
-
 /-- For `P ≥ 0`, `g ≥ 0` on the eigenvalues and `U` unitary, `|U g(P)| = g(P)`. -/
 private theorem abs_unitary_mul_cfc {U : Matrix n n ℂ} (hU : U ∈ unitaryGroup n ℂ)
     (g : ℝ → ℝ) (hg : ∀ i, 0 ≤ g (hP.isHermitian.eigenvalues i)) :
@@ -171,16 +168,16 @@ private theorem abs_unitary_mul_cfc {U : Matrix n n ℂ} (hU : U ∈ unitaryGrou
 private theorem re_trace_rpow_cfc (g : ℝ → ℝ) {q : ℝ} :
     (cfc (fun x : ℝ ↦ x ^ q) (cfc g P)).trace.re =
       ∑ i, g (hP.isHermitian.eigenvalues i) ^ q := by
-  rw [← cfc_comp' (fun x : ℝ ↦ x ^ q) g P ((spectrum_finite _).image _ |>.continuousOn _)
-    ((spectrum_finite _).continuousOn _), hP.isHermitian.re_trace_cfc]
+  rw [← cfc_comp' (fun x : ℝ ↦ x ^ q) g P (Matrix.finite_real_spectrum.image _ |>.continuousOn _)
+    (Matrix.finite_real_spectrum.continuousOn _), hP.isHermitian.re_trace_cfc]
 
 /-- `tr[P g(P)] = ∑ᵢ λᵢ g(λᵢ)`. -/
 private theorem trace_mul_cfc (g : ℝ → ℝ) :
     (P * cfc g P).trace = ((∑ i, hP.isHermitian.eigenvalues i *
       g (hP.isHermitian.eigenvalues i) : ℝ) : ℂ) := by
   have h : P * cfc g P = cfc (fun x ↦ x * g x) P := by
-    rw [cfc_mul (fun x : ℝ ↦ x) g P ((spectrum_finite _).continuousOn _)
-      ((spectrum_finite _).continuousOn _), cfc_id' ℝ P]
+    rw [cfc_mul (fun x : ℝ ↦ x) g P (Matrix.finite_real_spectrum.continuousOn _)
+      (Matrix.finite_real_spectrum.continuousOn _), cfc_id' ℝ P]
   rw [h, hP.isHermitian.cfc_eq, hP.isHermitian.trace_cfc_eq_sum]
   push_cast
   rfl
@@ -336,7 +333,7 @@ theorem l2_opNorm_eq_sSup_norm_inner (A : Matrix n n ℂ) :
   have hT : ‖A‖ = ‖T‖ := rfl
   have hTφ : ∀ φ, T φ = toEuclideanLin A φ := fun _ ↦ rfl
   set Sset := {r | ∃ ψ φ : EuclideanSpace ℂ n, ‖ψ‖ = 1 ∧ ‖φ‖ = 1 ∧
-      r = ‖⟪ψ, toEuclideanLin A φ⟫_ℂ‖} with hSset
+      r = ‖⟪ψ, toEuclideanLin A φ⟫_ℂ‖}
   rcases isEmpty_or_nonempty n with hn | hn
   · rw [Subsingleton.elim A 0, norm_zero]
     refine (sSup_eq_zero_of_subset ?_).symm
@@ -435,7 +432,6 @@ theorem isGreatest_re_trace_mul_sub_schattenNorm_rpow {P : Matrix n n ℂ} (hP :
     simp only [div_eq_mul_inv]
     linear_combination S * this
   · rintro r ⟨X, hX, rfl⟩
-    have hXabs : CFC.abs X = X := CFC.abs_of_nonneg X hX.nonneg
     have hhold := norm_trace_conjTranspose_mul_le_schattenNorm P X hpq
     rw [hP.isHermitian.eq] at hhold
     have hyoung := Real.young_inequality_of_nonneg (schattenNorm_nonneg P p)

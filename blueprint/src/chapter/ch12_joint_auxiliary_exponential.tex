@@ -1,5 +1,10 @@
 \section{The joint good auxiliary exponential}
 
+\begin{tntensors}
+    \tndeclare{P_C,P_R}{gate, yellow}
+    \tndeclare{F_C,F_R}{gate, red}
+\end{tntensors}
+
 The good auxiliary estimate in \cite[Section~8]{OpenAI2026AreaLaw}
 uses the intersection of the two original whole-copy label subspaces.
 All coordinate sets in this section are finite and may be empty.
@@ -19,10 +24,7 @@ as $(Q\times Y\times V)^k\times(C^k\times R^k)$.
 \begin{proof}
   \leanok
   \uses{def:five_factor_copies_equiv}
-  The coordinate bijection retains the physical configuration and
-  rearranges the auxiliary coordinates. Applying either permutation
-  before or after this rearrangement gives the same coordinate tuple.
-  The corresponding permutation matrix entries therefore agree.
+  Applying either permutation before or after the rearrangement $\eta$ gives the same coordinate tuple.
 \end{proof}
 
 \begin{theorem}[Auxiliary group-algebra actions]
@@ -33,7 +35,6 @@ as $(Q\times Y\times V)^k\times(C^k\times R^k)$.
   $a=\sum_h a_hh\in\mathbb C[H]$. The auxiliary action of $a$ on $C$
   becomes $I\otimes((\sum_h a_hU_C(\theta(h)))\otimes I)$ under $\eta$.
   On $R$ it becomes $I\otimes(I\otimes\sum_h a_hU_R(\theta(h)))$.
-  The sums are finite; injectivity of $\theta$ is not required.
 \end{theorem}
 \begin{proof}
   \leanok
@@ -46,8 +47,10 @@ Specify good and bad groups of $m,r$ copies, with $m+r=k$.
 Let $P_C,P_R$ be the projections onto original whole-copy labels
 $\lambda_C,\lambda_R$, and let $F_C,F_R$ be their good-copy label
 observables. For an arbitrary finite spectator register $A$, set
-$P=I_A\otimes(P_C\otimes P_R)$ and
-$L=I_A\otimes(F_C\otimes I+I\otimes F_R)$. Put
+\begin{tnmath}
+  \[ P = \tn{ | : down=A & P_C : down=C^k & P_R : down=R^k }\,, \qquad\qquad L = \tn{ | : down=A & F_C : down=C^k & | : down=R^k } + \tn{ | : down=A & | : down=C^k & F_R : down=R^k }\,. \]
+\end{tnmath}
+Put
 \begin{align}
   b={}&\log\dim\lambda_C+\log\dim\lambda_R
        -r(\log|C|+\log|R|)-2\log\binom{k}{r}.
@@ -66,9 +69,8 @@ $L=I_A\otimes(F_C\otimes I+I\otimes F_R)$. Put
   Apply the good auxiliary bound separately to $C$ and $R$.
   Tensor each positive difference with the other positive label
   projection and with $I_A$, then add. Their two scalar floors sum
-  to~(\ref{eq:joint_auxiliary_floor}). The label projections are
-  orthogonal and each commutes with its own good-copy observable,
-  which also proves the stated projection and commutation identities.
+  to~(\ref{eq:joint_auxiliary_floor}). Each label projection commutes with its own good-copy observable,
+  so $LP=PL$.
 \end{proof}
 
 \begin{theorem}[Joint auxiliary exponential bound]
@@ -128,18 +130,16 @@ for a whole-copy label projection. Define
   comparison with generators $-a(G-L_0)$ and $-aL_0$.
 \end{proof}
 
-\begin{theorem}[Joint auxiliary removal for the actual excitation component]
+\begin{theorem}[Joint auxiliary removal for the excitation component]
   \label{thm:excitation_joint_auxiliary_removal}
   \lean{Matrix.replicaExcitationComponent_exp_good_le_without_auxiliary}
   \leanok
   Let $\Omega$ be a physical one-copy vector and let $B$ be a subset of
   the $k$ copies. Suppose a vector $u$ is fixed separately by the two
-  original auxiliary label projections. Form its actual excitation
+  original auxiliary label projections. Form its excitation
   component $w=(E_B(\Omega)\otimes I)u$ and express it as $f=w\circ\eta$
   in five-factor coordinates. With $r=|B|$ and the good group $B^c$,
   inequality~(\ref{eq:joint_auxiliary_removal}) holds for $f$.
-  Neither $u$ nor $\Omega$ needs normalization, and no symmetry of $u$
-  is assumed.
 \end{theorem}
 \begin{proof}
   \leanok

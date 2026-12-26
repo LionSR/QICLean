@@ -330,30 +330,13 @@ private theorem toSeparableOperation_map_repeatUntilSuccess {A B : Type}
     rw [toSeparableOperation_map_comp, toSeparableOperation_map_bipartiteReindexCircuit,
       bipartiteCopies_splitFirstBlock, toSeparableOperation_map_append]
     set firstBlock := bipartiteTensorRight circ (Fin (R * M) → A) (Fin (R * M) → B)
-    let eIdx := bipartiteTensorRightIndexEquiv circ (Fin (R * M) → A) (Fin (R * M) → B)
-    have hbranch : ∀ q : firstBlock.Index,
-        ((if succ (eIdx q) then
-              discardRightBipartiteCircuit (Fin 2) (Fin 2) (Fin (R * M) → A) (Fin (R * M) → B)
-            else
-              (discardLeftCircuit (Fin 2) (Fin 2) (Fin (R * M) → A) (Fin (R * M) → B)).comp
-                (repeatUntilSuccess circ succ R)).toSeparableOperation KrausGate.ev).map
-          (((firstBlock.partyKraus KrausGate.ev q false :
-                Matrix (Fin 2 × (Fin (R * M) → A)) ((Fin M → A) × (Fin (R * M) → A)) ℂ) ⊗ₖ
-              (firstBlock.partyKraus KrausGate.ev q true :
-                Matrix (Fin 2 × (Fin (R * M) → B)) ((Fin M → B) × (Fin (R * M) → B)) ℂ)) *
-            bipartiteTensor (bipartiteCopies M ρ) (bipartiteCopies (R * M) ρ) *
-            ((firstBlock.partyKraus KrausGate.ev q false :
-                Matrix (Fin 2 × (Fin (R * M) → A)) ((Fin M → A) × (Fin (R * M) → A)) ℂ) ⊗ₖ
-              (firstBlock.partyKraus KrausGate.ev q true :
-                Matrix (Fin 2 × (Fin (R * M) → B)) ((Fin M → B) × (Fin (R * M) → B)) ℂ))ᴴ) =
-        if succ (eIdx q) then
-          br (eIdx q)
-        else
-          (br (eIdx q)).trace •
-            ((repeatUntilSuccess circ succ R).toSeparableOperation KrausGate.ev).map
-              (bipartiteCopies (R * M) ρ) := by
-      intro q
-      rw [branchMap_bipartiteTensorRight]
+    set eIdx := bipartiteTensorRightIndexEquiv circ (Fin (R * M) → A) (Fin (R * M) → B)
+    refine Eq.trans (b := ∑ q : firstBlock.Index,
+        if succ (eIdx q) then br (eIdx q)
+        else (br (eIdx q)).trace •
+          ((repeatUntilSuccess circ succ R).toSeparableOperation KrausGate.ev).map
+            (bipartiteCopies (R * M) ρ)) (Finset.sum_congr rfl fun q _ ↦ ?_) ?_
+    · rw [branchMap_bipartiteTensorRight]
       by_cases hq : succ (eIdx q)
       · simp only [hq, ↓reduceIte]
         rw [toSeparableOperation_map_discardRightBipartiteCircuit,
@@ -361,7 +344,6 @@ private theorem toSeparableOperation_map_repeatUntilSuccess {A B : Type}
       · simp only [hq, ↓reduceIte]
         rw [toSeparableOperation_map_comp, toSeparableOperation_map_discardLeftCircuit,
           LinearMap.map_smul]
-    refine Eq.trans (Finset.sum_congr rfl fun q _ ↦ hbranch q) ?_
     rw [← eIdx.symm.sum_comp]
     simp only [Equiv.apply_symm_apply]
     rw [Finset.sum_ite, ← Finset.sum_smul, ← Matrix.trace_sum]

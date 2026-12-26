@@ -12,6 +12,7 @@ import QICLean.Analysis.TraceNorm.JordanSupport
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Analysis.TraceNorm.TraceNormAbs
 import Mathlib.Analysis.Normed.Lp.lpSpace
+import QICLean.Algebra.Hermitian.EigenvalueTracePower
 
 /-!
 # Trace-norm contraction coefficient
@@ -62,15 +63,6 @@ lemma eigenvectorUnitary_areOrthogonal_of_mul_eq_zero
   rw [hPφ, dotProduct_zero, hPeig, star_smul, smul_dotProduct] at hsymm
   have hiC : (hP.1.eigenvalues i : ℂ) ≠ 0 := by exact_mod_cast hi
   exact (mul_eq_zero.mp hsymm.symm).resolve_left (star_ne_zero.mpr hiC)
-
-/-- The eigenvalues of a positive semidefinite matrix of trace one sum to one. -/
-lemma PosSemidef.sum_eigenvalues_eq_one {A : Matrix (Fin D) (Fin D) ℂ}
-    (hA : A.PosSemidef) (htr : A.trace = 1) : ∑ i, hA.1.eigenvalues i = 1 := by
-  have hc : ∑ i, (hA.1.eigenvalues i : ℂ) = 1 := by
-    calc
-      ∑ i, (hA.1.eigenvalues i : ℂ) = A.trace := hA.1.trace_eq_sum_eigenvalues.symm
-      _ = 1 := htr
-  exact_mod_cast hc
 
 /-- The difference of two trace-one positive semidefinite matrices is a product-weighted
 sum of differences of their eigenprojectors. -/
@@ -169,8 +161,8 @@ theorem traceNorm_map_sub_le_of_orthogonal_density
   let m : Fin D → ℝ := hQ.1.eigenvalues
   have hl : ∀ i, 0 ≤ l i := hP.eigenvalues_nonneg
   have hm : ∀ j, 0 ≤ m j := hQ.eigenvalues_nonneg
-  have hlsum : ∑ i, l i = 1 := hP.sum_eigenvalues_eq_one hPtr
-  have hmsum : ∑ j, m j = 1 := hQ.sum_eigenvalues_eq_one hQtr
+  have hlsum : ∑ i, l i = 1 := hP.1.sum_eigenvalues_eq_one hPtr
+  have hmsum : ∑ j, m j = 1 := hQ.1.sum_eigenvalues_eq_one hQtr
   have hdiff : P - Q = ∑ x : Fin D × Fin D,
       (l x.1 * m x.2 : ℂ) • (pureStateProj (p x.1) - pureStateProj (q x.2)) := by
     simpa only [l, m, p, q] using hP.sub_eq_sum_product_eigenprojectors hQ hPtr hQtr

@@ -97,6 +97,19 @@ theorem finiteProjectiveDistance_le_of_sandwich {C : ProperCone ℝ E}
       rw [← div_eq_mul_inv, Real.log_div hl.ne' hu.ne', Real.log_div hu.ne' hl.ne']
       ring
 
+/-- The optimal order scales of two comparable nonzero cone vectors: the lower scale is the lower
+ratio, and the logarithm of the ratio of the scales is the projective distance. -/
+theorem exists_upperScale_log_div_lowerRatio {C : ProperCone ℝ E}
+    (hs : (C : ConvexCone ℝ E).Salient) {x y : E} (hx : x ∈ C) (hy : y ∈ C)
+    (hx₀ : x ≠ 0) (hy₀ : y ≠ 0) (hr : 0 < C.lowerRatio y x) :
+    ∃ M : ℝ, C.lowerRatio x y ≤ M ∧ x - C.lowerRatio x y • y ∈ C ∧ M • y - x ∈ C ∧
+      Real.log (M / C.lowerRatio x y) = C.finiteProjectiveDistance x y := by
+  refine ⟨(C.lowerRatio y x)⁻¹, ?_, (lowerRatio_mem_of_salient hs hx hy hy₀).2,
+    (inv_lowerRatio_isLeast_upperScale_of_salient hs hx hy hx₀ hr).1.2, ?_⟩
+  · rw [← one_div]
+    exact (le_div_iff₀ hr).2 (lowerRatio_mul_le_one_of_salient hs hx hy hx₀ hy₀)
+  · rw [div_eq_mul_inv, ← mul_inv_rev, Real.log_inv, finiteProjectiveDistance]
+
 private theorem lowerRatio_zero_zero (K : ProperCone ℝ F) :
     K.lowerRatio 0 0 = 0 := by
   apply Real.sSup_of_not_bddAbove
@@ -127,18 +140,10 @@ theorem finiteProjectiveDistance_map_le_tanh_mul {C : ProperCone ℝ E} {K : Pro
   have hx₀ : x ≠ 0 := fun h ↦ hTx₀ (by rw [h, map_zero])
   have hy₀ : y ≠ 0 := fun h ↦ hTy₀ (by rw [h, map_zero])
   let m := C.lowerRatio x y
-  let r := C.lowerRatio y x
-  let M := r⁻¹
   have hm : 0 < m := lowerRatio_pos_of_mem_interior hC hx hyC hy₀
-  have hr : 0 < r := lowerRatio_pos_of_mem_interior hC hy hxC hx₀
-  have hM : 0 < M := inv_pos.mpr hr
-  have hmM : m ≤ M := by
-    change m ≤ r⁻¹
-    rw [← one_div]
-    exact (le_div_iff₀ hr).2 (lowerRatio_mul_le_one_of_salient hC hxC hyC hx₀ hy₀)
-  have hlo : x - m • y ∈ C := (lowerRatio_mem_of_salient hC hxC hyC hy₀).2
-  have hhi : M • y - x ∈ C :=
-    (inv_lowerRatio_isLeast_upperScale_of_salient hC hxC hyC hx₀ hr).1.2
+  obtain ⟨M, hmM, hlo, hhi, hDxy⟩ := exists_upperScale_log_div_lowerRatio hC hxC hyC hx₀ hy₀
+    (lowerRatio_pos_of_mem_interior hC hy hxC hx₀)
+  have hM : 0 < M := hm.trans_le hmM
   let e (n : ℕ) : ℝ := (m / 2) * (1 / ((n : ℝ) + 1))
   have he (n : ℕ) : 0 < e n := by dsimp only [e]; positivity
   have hem (n : ℕ) : e n < m := by
@@ -157,10 +162,6 @@ theorem finiteProjectiveDistance_map_le_tanh_mul {C : ProperCone ℝ E} {K : Pro
     have h₂ : Tendsto (fun n ↦ m - e n) atTop (𝓝 m) := by
       simpa only [sub_zero] using tendsto_const_nhds.sub hlim
     exact h₁.div h₂ hm.ne'
-  have hDxy : Real.log (M / m) = C.finiteProjectiveDistance x y := by
-    rw [finiteProjectiveDistance]
-    change Real.log (r⁻¹ / m) = -Real.log (m * r)
-    rw [div_eq_mul_inv, ← mul_inv_rev, Real.log_inv]
   rw [← hDxy]
   apply ge_of_tendsto' ((hratio.log (div_ne_zero hM.ne' hm.ne')).const_mul (Real.tanh (Δ / 4)))
   intro n
@@ -173,23 +174,12 @@ theorem finiteProjectiveDistance_map_le_tanh_mul {C : ProperCone ℝ E} {K : Pro
   have hTvC : T v ∈ K := hT _ (interior_subset hv)
   have hTu₀ := map_ne_zero_of_mem_interior hK hT₀ hT hu
   have hTv₀ := map_ne_zero_of_mem_interior hK hT₀ hT hv
-  let a := K.lowerRatio (T u) (T v)
-  let b := K.lowerRatio (T v) (T u)
   obtain ⟨ha, hb, hres⟩ := hD u hu v hv
-  have hab : a ≤ b⁻¹ := by
-    rw [← one_div]
-    exact (le_div_iff₀ hb).2 (lowerRatio_mul_le_one_of_salient hK hTuC hTvC hTu₀ hTv₀)
-  have hα : T u - a • T v ∈ K :=
-    (lowerRatio_mem_of_salient hK hTuC hTvC hTv₀).2
-  have hβ : b⁻¹ • T v - T u ∈ K :=
-    (inv_lowerRatio_isLeast_upperScale_of_salient hK hTuC hTvC hTu₀ hb).1.2
-  have hLog : Real.log (b⁻¹ / a) ≤ Δ := by
-    rw [div_eq_mul_inv, ← mul_inv_rev, Real.log_inv]
-    exact hres
+  obtain ⟨b, hab, hα, hβ, hLog⟩ := exists_upperScale_log_div_lowerRatio hK hTuC hTvC hTu₀ hTv₀ hb
   have hmlMu : ml ≤ Mu := by dsimp only [ml, Mu]; linarith [he n]
   obtain ⟨L, U, hL, hLU, hlo', hhi', hlog⟩ :=
     K.exists_birkhoff_order_sandwich (x := T x) (y := T y) (m := ml) (M := Mu)
-      (α := a) (β := b⁻¹) ha hab (hpos n) hmlMu hLog
+      (α := K.lowerRatio (T u) (T v)) (β := b) ha hab (hpos n) hmlMu (hLog.trans_le hres)
       (by simpa only [u, v, map_sub, map_smul] using hα)
       (by simpa only [u, v, map_sub, map_smul] using hβ)
   exact (finiteProjectiveDistance_le_of_sandwich hK (hT _ hxC) (hT _ hyC)

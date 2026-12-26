@@ -72,6 +72,8 @@ Extracted from various files for reusability.
 - `Matrix.exists_diagonal_ne_zero_of_trace_eq_one`: a trace-one matrix has a
   nonzero diagonal entry
 - `Continuous.matrix_kronecker`: joint continuity of the Kronecker product in both factors
+- `Matrix.mul_eq_mul_mul_of_one_sub_mul_mul_eq_zero`: a vanishing block `(1 - P) A P` in the
+  form `A P = P A P`
 -/
 
 @[expose] public section
@@ -79,6 +81,13 @@ Extracted from various files for reusability.
 open scoped Matrix BigOperators ComplexOrder Kronecker Matrix.Norms.Frobenius MatrixOrder
 
 namespace Matrix
+
+/-- A matrix sends the span of `s` into a submodule `p` as soon as it sends every element
+of `s` into `p`. -/
+theorem mulVec_mem_of_mem_span {R m n : Type*} [CommSemiring R] [Fintype n] {M : Matrix m n R}
+    {s : Set (n → R)} {p : Submodule R (m → R)} (h : ∀ x ∈ s, M *ᵥ x ∈ p) {w : n → R}
+    (hw : w ∈ Submodule.span R s) : M *ᵥ w ∈ p :=
+  (Submodule.span_le (p := p.comap M.mulVecLin)).mpr h hw
 
 /-! ## Hermitian matrix action -/
 
@@ -95,6 +104,30 @@ theorem star_dotProduct_mulVec {m n : Type*} [Fintype m] [Fintype n]
     (A : Matrix m n ℂ) (x : m → ℂ) (y : n → ℂ) :
     star x ⬝ᵥ (A *ᵥ y) = star (Aᴴ *ᵥ x) ⬝ᵥ y := by
   rw [star_mulVec, conjTranspose_conjTranspose, ← Matrix.dotProduct_mulVec]
+
+/-- The same identity with the matrix on the conjugated side. -/
+theorem star_mulVec_dotProduct {m n : Type*} [Fintype m] [Fintype n]
+    (A : Matrix m n ℂ) (x : n → ℂ) (y : m → ℂ) :
+    star (A *ᵥ x) ⬝ᵥ y = star x ⬝ᵥ (Aᴴ *ᵥ y) := by
+  rw [star_mulVec, ← Matrix.dotProduct_mulVec]
+
+/-- Conjugating a rank-one outer product `|z⟩⟨u|` by a rectangular matrix `A` produces
+`|A z⟩⟨A u|`. -/
+theorem mul_vecMulVec_mul_conjTranspose {m n : Type*} [Fintype n]
+    (A : Matrix m n ℂ) (z u : n → ℂ) :
+    A * vecMulVec z (star u) * Aᴴ = vecMulVec (A *ᵥ z) (star (A *ᵥ u)) := by
+  rw [mul_vecMulVec, vecMulVec_mul, ← star_mulVec]
+
+/-- The trace of a Hermitian matrix is real. -/
+theorem IsHermitian.trace_eq_ofReal_re {n : Type*} [Fintype n] {A : Matrix n n ℂ}
+    (hA : A.IsHermitian) : A.trace = (A.trace.re : ℂ) :=
+  (Complex.conj_eq_iff_re.mp ((trace_conjTranspose A).symm.trans (congrArg trace hA.eq))).symm
+
+/-- The trace of a product of two Hermitian matrices is real. -/
+theorem IsHermitian.trace_mul_eq_ofReal_re {n : Type*} [Fintype n] {A B : Matrix n n ℂ}
+    (hA : A.IsHermitian) (hB : B.IsHermitian) : (A * B).trace = ((A * B).trace.re : ℂ) :=
+  (Complex.conj_eq_iff_re.mp <| (trace_conjTranspose (A * B)).symm.trans <| by
+    rw [conjTranspose_mul, hA.eq, hB.eq, trace_mul_comm]).symm
 
 /-! ## Euclidean norms and the L² operator norm -/
 
@@ -117,18 +150,6 @@ theorem l2_opNorm_le_of_forall {m n : Type*} [Fintype m] [Fintype n] [DecidableE
   refine ContinuousLinearMap.opNorm_le_bound _ hr fun x ↦ ?_
   exact h x.ofLp
 
-/-- The modulus of an entry is at most the operator norm. -/
-theorem l2_opNorm_entry_le {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
-    (A : Matrix m n ℂ) (i : m) (j : n) : ‖A i j‖ ≤ ‖A‖ := by
-  have h1 := A.l2_opNorm_mulVec (EuclideanSpace.single j (1 : ℂ))
-  have hsing : ‖(EuclideanSpace.single j (1 : ℂ) : EuclideanSpace ℂ n)‖ = 1 := by simp
-  rw [hsing, mul_one] at h1
-  have h2 : A i j = ((EuclideanSpace.equiv m ℂ).symm
-      (A *ᵥ (EuclideanSpace.single j (1 : ℂ)).ofLp)) i := by
-    simp only [PiLp.coe_symm_continuousLinearEquiv, WithLp.ofLp_toLp, mulVec, dotProduct]
-    rw [Finset.sum_eq_single j (fun k _ hk ↦ by simp [EuclideanSpace.single, hk]) (by simp)]; simp
-  rw [h2]; exact (PiLp.norm_apply_le _ i).trans h1
-
 /-- The squared Euclidean mass of one column is bounded by the squared L² operator norm. -/
 theorem sum_column_norm_sq_le_norm_sq {α : Type*} [Fintype α] [DecidableEq α]
     (A : Matrix α α ℂ) (j : α) :
@@ -146,21 +167,7 @@ theorem norm_trace_le_card_mul_norm {n : Type*} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℂ) :
     ‖A.trace‖ ≤ (Fintype.card n : ℝ) * ‖A‖ :=
   (norm_sum_le _ _).trans <|
-    (Finset.sum_le_sum fun i _ ↦ l2_opNorm_entry_le A i i).trans_eq (by simp)
-
-/-- The quadratic form of `Kᴴ * K` is bounded by the squared L² operator norm
-of `K` times the self-pairing. -/
-theorem re_star_dotProduct_mulVec_le_opNorm_sq {m n : Type*} [Fintype m] [Fintype n]
-    [DecidableEq n] (K : Matrix m n ℂ) (v : n → ℂ) :
-    RCLike.re (star (K *ᵥ v) ⬝ᵥ (K *ᵥ v)) ≤
-      ‖K‖ ^ 2 * RCLike.re (star v ⬝ᵥ v) := by
-  rw [re_star_dotProduct_self_eq_norm_sq, re_star_dotProduct_self_eq_norm_sq]
-  have h := l2_opNorm_mulVec K ((EuclideanSpace.equiv n ℂ).symm v)
-  rw [PiLp.coe_symm_continuousLinearEquiv, WithLp.ofLp_toLp] at h
-  calc ‖(EuclideanSpace.equiv m ℂ).symm (K *ᵥ v)‖ ^ 2
-      ≤ (‖K‖ * ‖(EuclideanSpace.equiv n ℂ).symm v‖) ^ 2 :=
-        pow_le_pow_left₀ (norm_nonneg _) h _
-    _ = ‖K‖ ^ 2 * ‖(EuclideanSpace.equiv n ℂ).symm v‖ ^ 2 := mul_pow _ _ _
+    (Finset.sum_le_sum fun i _ ↦ norm_apply_le_l2_opNorm A i i).trans_eq (by simp)
 
 /-! ## Matrix action on product vectors -/
 
@@ -673,79 +680,32 @@ theorem eq_nonneg_smul_vecMulVec_of_le_smul_vecMulVec
     {c : ℂ} (ψ : Fin D → ℂ)
     (hdom : A ≤ c • Matrix.vecMulVec ψ (star ψ)) :
     ∃ a : ℂ, 0 ≤ a ∧ A = a • Matrix.vecMulVec ψ (star ψ) := by
-  classical
-  rcases eq_or_ne ψ 0 with hψ | hψ
-  · subst ψ
-    have hA0 : A = 0 := le_antisymm (by simpa using hdom) hA.nonneg
-    refine ⟨0, le_rfl, ?_⟩
-    simp [hA0]
-  · let s : ℂ := star ψ ⬝ᵥ ψ
-    let P : Matrix (Fin D) (Fin D) ℂ := Matrix.vecMulVec ψ (star ψ)
-    let Q : Matrix (Fin D) (Fin D) ℂ := s⁻¹ • P
-    have hspos : 0 < s := Matrix.dotProduct_star_self_pos_iff.mpr hψ
-    have hs0 : s ≠ 0 := ne_of_gt hspos
-    have hP : P.PosSemidef := by
-      exact Matrix.posSemidef_vecMulVec_self_star ψ
-    have hQ : Q.PosSemidef := by
-      exact hP.smul (le_of_lt (inv_pos.mpr hspos))
-    have hQid : Q * Q = Q := by
-      have hdot0 : star ψ ⬝ᵥ ψ ≠ 0 := by simpa [s] using hs0
-      simp only [Q, P, Matrix.smul_mul, Matrix.mul_smul,
-        Matrix.vecMulVec_mul_vecMulVec]
-      ext i j
-      simp [Matrix.vecMulVec_apply, s]
-      field_simp [hdot0]
-      simp
-    let B : Matrix (Fin D) (Fin D) ℂ := c • P - A
-    have hB : B.PosSemidef := by
-      simpa only [B, P] using Matrix.le_iff.mp hdom
-    have hsum : A + B = c • P := by
-      simp [B]
-    have hQcomp : Q * (1 - Q) = 0 := by
-      rw [Matrix.mul_sub, Matrix.mul_one, hQid, sub_self]
-    have hP_eq_smul_Q : P = s • Q := by
-      simp only [Q, smul_smul]
-      field_simp [hs0]
-      simp
-    have hPcomp : P * (1 - Q) = 0 := by
-      rw [hP_eq_smul_Q, Matrix.smul_mul, hQcomp, smul_zero]
-    have hArcomp : A * (1 - Q) = 0 := by
-      rw [Matrix.ext_iff_mulVec]
-      intro v
-      rw [Matrix.zero_mulVec, ← Matrix.mulVec_mulVec]
-      apply hA.mulVec_eq_zero_left hB
-      rw [Matrix.mulVec_mulVec, hsum, Matrix.smul_mul, hPcomp, smul_zero,
-        Matrix.zero_mulVec]
-    have hAright : A = A * Q := by
-      rw [Matrix.mul_sub, Matrix.mul_one, sub_eq_zero] at hArcomp
-      exact hArcomp
-    have hAlcomp : (1 - Q) * A = 0 := by
-      simpa [Matrix.conjTranspose_mul, hA.isHermitian.eq, hQ.isHermitian.eq] using
-        congrArg Matrix.conjTranspose hArcomp
-    have hAleft : A = Q * A := by
-      rw [Matrix.sub_mul, Matrix.one_mul, sub_eq_zero] at hAlcomp
-      exact hAlcomp
-    let t : ℂ := star ψ ⬝ᵥ (A *ᵥ ψ)
-    have hPAP : P * A * P = t • P := by
-      dsimp only [P]
-      rw [Matrix.vecMulVec_mul, Matrix.vecMulVec_mul_vecMulVec]
-      rw [← Matrix.dotProduct_mulVec]
-      ext i j
-      simp [Matrix.vecMulVec_apply, t, mul_comm, mul_assoc]
-    let a : ℂ := s⁻¹ * s⁻¹ * t
-    have ht : 0 ≤ t := hA.dotProduct_mulVec_nonneg ψ
-    have ha : 0 ≤ a := by
-      exact mul_nonneg (mul_nonneg (le_of_lt (inv_pos.mpr hspos))
-        (le_of_lt (inv_pos.mpr hspos))) ht
-    refine ⟨a, ha, ?_⟩
-    calc
-      A = Q * A := hAleft
-      _ = Q * (A * Q) := by rw [← hAright]
-      _ = Q * A * Q := (Matrix.mul_assoc Q A Q).symm
-      _ = a • P := by
-        simp only [Q, Matrix.smul_mul, Matrix.mul_smul, hPAP, smul_smul]
-        simp [a, mul_assoc]
-      _ = a • Matrix.vecMulVec ψ (star ψ) := rfl
+  rcases eq_or_ne ψ 0 with rfl | hψ
+  · exact ⟨0, le_rfl, by simpa using le_antisymm (by simpa using hdom) hA.nonneg⟩
+  set s : ℂ := star ψ ⬝ᵥ ψ
+  set P := vecMulVec ψ (star ψ) with hPdef
+  have hs : 0 < s := dotProduct_star_self_pos_iff.2 hψ
+  -- `A` vanishes on the range of `s - P`, which `P` annihilates.
+  have hAP : A * P = s • A := by
+    have h : A * (s • 1 - P) = 0 := Matrix.ext_iff_mulVec.2 fun v ↦ by
+      rw [← mulVec_mulVec, zero_mulVec]
+      refine hA.mulVec_eq_zero_left (B := c • P - A) (Matrix.le_iff.1 hdom) _ ?_
+      rw [add_sub_cancel, mulVec_mulVec, Matrix.smul_mul, Matrix.mul_sub, Matrix.mul_smul,
+        Matrix.mul_one, hPdef, vecMulVec_mul_vecMulVec]
+      simp [s]
+    rw [Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one, sub_eq_zero] at h
+    exact h.symm
+  have hPA : P * A = s • A := by
+    have h := congrArg Matrix.conjTranspose hAP
+    rwa [conjTranspose_mul, hA.isHermitian.eq, conjTranspose_smul, hA.isHermitian.eq,
+      (posSemidef_vecMulVec_self_star ψ).isHermitian.eq, (IsSelfAdjoint.of_nonneg hs.le).star_eq]
+      at h
+  have h : (s * s) • A = (star ψ ⬝ᵥ A *ᵥ ψ) • P := by
+    rw [mul_smul, ← hAP, ← Matrix.smul_mul, ← hPA, hPdef, vecMulVec_mul, vecMulVec_mul_vecMulVec,
+      ← dotProduct_mulVec, vecMulVec_smul]
+  refine ⟨(s * s)⁻¹ * (star ψ ⬝ᵥ A *ᵥ ψ),
+    mul_nonneg (inv_nonneg.2 (mul_nonneg hs.le hs.le)) (hA.dotProduct_mulVec_nonneg ψ), ?_⟩
+  rw [mul_smul, ← h, inv_smul_smul₀ (mul_ne_zero hs.ne' hs.ne')]
 
 end Matrix.PosSemidef
 
@@ -769,3 +729,8 @@ theorem Matrix.commute_sub_smul_one {n : Type*} [Fintype n] [DecidableEq n]
     Commute (X - (x : ℂ) • 1) (Y - (y : ℂ) • 1) :=
   (hXY.sub_left ((Commute.one_left Y).smul_left (x : ℂ))).sub_right
     ((Commute.one_right _).smul_right (y : ℂ))
+
+/-- A matrix whose block below `P` vanishes, `(1 - P) A P = 0`, maps `P` into itself. -/
+theorem Matrix.mul_eq_mul_mul_of_one_sub_mul_mul_eq_zero {n R : Type*} [Fintype n] [DecidableEq n]
+    [Ring R] {P A : Matrix n n R} (h : (1 - P) * A * P = 0) : A * P = P * A * P := by
+  rwa [Matrix.sub_mul, Matrix.one_mul, Matrix.sub_mul, sub_eq_zero] at h

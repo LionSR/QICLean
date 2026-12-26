@@ -33,7 +33,7 @@ $\mu(\Pi)$ is the mean over $\psi=VUe_1$ with $U$ Haar distributed.
     m(A)={}&|\tr A|^4+4|\tr A|^2\tr AA^\dagger+2\re(\tr A^2)(\overline{\tr A})^2+2(\tr AA^\dagger)^2
     \notag\\
     &+|\tr A^2|^2+8\re\tr A\,\tr AA^\dagger A^\dagger+2\tr(AA^\dagger)^2+4\tr A^2A^{\dagger2}.
-    \notag
+    \label{eq:ch25_fourth_moment}
   \end{align}
 \end{lemma}
 \begin{proof}
@@ -51,9 +51,10 @@ $\mu(\Pi)$ is the mean over $\psi=VUe_1$ with $U$ Haar distributed.
   \leanok
   Let $P$ be unitary, $V$ an isometry from $\C^D$, and $A=V^\dagger PV$. With $T=\tr A$,
   $S=\tr AA^\dagger$ and $T_2=\tr V^\dagger P^2V$,
-  \[
-    m(A)+|T|^2(D^2-|T|^2)\le(D^2+6D+8)|T|^2+(2D+6)S+|T_2|^2 .
-  \]
+  \begin{align}
+    m(A)+|T|^2(D^2-|T|^2) &\le (D^2+6D+8)|T|^2+(2D+6)S+|T_2|^2 .
+    \label{eq:ch25_compression_bound}
+  \end{align}
 \end{lemma}
 \begin{proof}
   \leanok
@@ -190,9 +191,10 @@ product $(c,a,b)(c',a',b')=(c+c'+a\cdot b',a+a',b+b')$. It has order $2^{2n+1}$ 
   Let $Y$ be a finite abelian group in which every element has order at most two, $M=|Y|$, and
   $X=\Z/2\times Y$. The mean stabilizer purity of the span of the vectors
   $\kappa_y=(e_{(0,y)}+e_{(1,y)})/\sqrt2$, $y\in Y$, and $\eta=(e_{(0,0)}-e_{(1,0)})/\sqrt2$ is
-  \[
-    \frac{4(M^3+3M^2+14M+6)}{(M+1)(M+2)(M+3)(M+4)} .
-  \]
+  \begin{align}
+    \mu(\Pi) &= \frac{4(M^3+3M^2+14M+6)}{(M+1)(M+2)(M+3)(M+4)} .
+    \label{eq:ch25_central_pair_purity}
+  \end{align}
 \end{lemma}
 \begin{proof}
   \leanok
@@ -215,9 +217,10 @@ product $(c,a,b)(c',a',b')=(c+c'+a\cdot b',a+a',b+b')$. It has order $2^{2n+1}$ 
   Let $\Gamma$ be the graph with one vertex and one loop and label the configurations over $G_n$, $n\ge1$,
   by the group $\Z/2\times(\Z/2)^n\times(\Z/2)^n$ through the coordinates $(c,a,b)$. With $M=4^n$ the gap
   of the gauge-invariant subspace is
-  \[
+  \begin{align}
     -\frac{M(M-2)(M-7)}{(M+1)(M+2)(M+3)(M+4)}
-  \]
+    \label{eq:ch25_extraspecial_gap}
+  \end{align}
   for every choice of the abelian group of order $D$. It is negative for every $n\ge2$.
 \end{theorem}
 \begin{proof}

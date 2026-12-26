@@ -32,8 +32,8 @@ function of the gate alone, while here the new expansion is chosen per occurrenc
 ## Main results
 
 * `QuantumCircuit.Party.EffectCircuit.evalWithGateMaps_reexpand`.
-* `QuantumCircuit.Party.EffectCircuit.participants_reexpand`, `gateCells_reexpand`,
-  `numGates_reexpand`, `participationCount_reexpand`.
+* `QuantumCircuit.Party.EffectCircuit.participants_reexpand`, `numGates_reexpand`,
+  `participationCount_reexpand`.
 
 ## References
 
@@ -84,14 +84,6 @@ def reexpandGateMaps : {X Y : P → Type} → (c : EffectCircuit X Y) → (lists
   | _, _, PartyCircuit.comp c c', lists, G =>
     (reexpandGateMaps c lists.1 G.1, reexpandGateMaps c' lists.2 G.2)
 
-section Rules
-
-variable {X Y Z : P → Type}
-
-variable [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-
-end Rules
-
 /-- **The circuit of the gate maps does not depend on the gate expansions.** Source: Theorem 5.2,
 `04-compression.tex`, lines 590–598. -/
 theorem evalWithGateMaps_reexpand [Fintype P] : {X Y : P → Type} → [∀ p, Fintype (X p)] →
@@ -129,17 +121,6 @@ theorem participants_reexpand : {X Y : P → Type} → (c : EffectCircuit X Y) �
   | _, _, PartyCircuit.comp c c', lists, g => by
     rcases g with g | g
     exacts [participants_reexpand c lists.1 g, participants_reexpand c' lists.2 g]
-
-/-- The reexpansion has the cells of the circuit, in chronological order. Source: Theorem 5.2,
-`04-compression.tex`, lines 25–27 and 590–598. -/
-theorem gateCells_reexpand : {X Y : P → Type} → (c : EffectCircuit X Y) →
-    (lists : c.GateLists) → (c.reexpand lists).gateCells = c.gateCells
-  | _, _, PartyCircuit.done _, _ => rfl
-  | _, _, PartyCircuit.gate _ _ _, _ => rfl
-  | _, _, PartyCircuit.localOp _ _ _, _ => rfl
-  | _, _, PartyCircuit.localOps _, _ => rfl
-  | _, _, PartyCircuit.comp c c', lists =>
-    congrArg₂ (· ++ ·) (gateCells_reexpand c lists.1) (gateCells_reexpand c' lists.2)
 
 /-- The reexpansion neither adds nor removes gates, every gate counted. Source: Theorem 5.2,
 `04-compression.tex`, lines 137, 199–202 and 590–598. -/

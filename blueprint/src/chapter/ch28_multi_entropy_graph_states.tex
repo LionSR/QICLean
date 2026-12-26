@@ -43,10 +43,11 @@ stabilizer states and graph states, for all stabilizer states of qubits.
   \uses{def:replica_multi_entropy, def:graph_cut_matrix}
   \leanok
   For a graph state distributed over $q$ parties, with $r=\sum_k\operatorname{rank}A_k$,
-  \[
-    Z_3^{(q)}=2^{-r/2},\qquad
-    S_3^{(q)}=\frac{\log2}{4\cdot3^{q-2}}\sum_{k\in\mathbb{Z}_3^{q-1}}\operatorname{rank}A_k .
-  \]
+  \begin{align}
+    Z_3^{(q)} &= 2^{-r/2}, &
+    S_3^{(q)} &= \frac{\log2}{4\cdot3^{q-2}}\sum_{k\in\mathbb{Z}_3^{q-1}}\operatorname{rank}A_k .
+    \label{eq:ch28_renyi_three}
+  \end{align}
 \end{theorem}
 \begin{proof}
   \leanok
@@ -85,10 +86,11 @@ stabilizer states and graph states, for all stabilizer states of qubits.
   \uses{thm:renyi_three_graph_state}
   \leanok
   For a graph state distributed over $q$ parties,
-  \[
-    S_3^{(q)}=\frac1{4\cdot3^{q-2}}\sum_{k\in\mathbb{Z}_3^{q-1}}
+  \begin{align}
+    S_3^{(q)} &= \frac1{4\cdot3^{q-2}}\sum_{k\in\mathbb{Z}_3^{q-1}}
     \Bigl(6S_3^{(3)}(\pi_k)-2\sum_{j\in\mathbb{Z}_3}S_3^{(2)}(\pi_{k,j})\Bigr),
-  \]
+    \label{eq:ch28_coarsenings}
+  \end{align}
   where $\pi_k$ groups the parties into the three classes of the labels $k_i$ and $\pi_{k,j}$
   separates the class $j$ from the rest. Hence every linear combination of R\'enyi-three
   multi-entropies of coarsenings of the parties, in particular every genuine multi-entropy, is a
@@ -137,10 +139,11 @@ For graph states we prove it for every $q$.
   \uses{def:replica_multi_entropy}
   \leanok
   Let $\psi$ be a graph state of qubits distributed over $q$ parties. Then
-  \[
-    Z_2^{(q)}=\prod_{(R,\hat R)}\operatorname{tr}\rho_R^2,\qquad
-    S_2^{(q)}=2^{2-q}\sum_{(R,\hat R)}S_2(R),
-  \]
+  \begin{align}
+    Z_2^{(q)} &= \prod_{(R,\hat R)}\operatorname{tr}\rho_R^2, &
+    S_2^{(q)} &= 2^{2-q}\sum_{(R,\hat R)}S_2(R),
+    \label{eq:ch28_renyi_two}
+  \end{align}
   the product and the sum running over the bipartitions of the parties, each counted once, and
   $S_2(R)$ being the R\'enyi-two entropy of $R$. This is the conjecture of~\cite{Akella2026Multi}
   restricted to graph states.
