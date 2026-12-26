@@ -373,59 +373,22 @@ theorem commute_heisenbergEvolution_of_closed [IsObservableNet 𝓡 𝓕]
     (hA : A ∈ 𝓡 C) (hB : B ∈ 𝓕 D) (t : ℝ) :
     Commute (heisenbergEvolution Φ.hamiltonian t A) B := by
   classical
-  let : NormedAlgebra ℚ (Matrix n n ℂ) :=
-    .restrictScalars ℚ ℝ (Matrix n n ℂ)
   let HC := ∑ j, if T j ⊆ C then Φ.term j else 0
   let HO := ∑ j, if T j ⊆ C then 0 else Φ.term j
-  have hHC : HC ∈ 𝓡 C := by
-    refine sum_mem fun j _ => ?_
+  have hHC : HC ∈ 𝓡 C := sum_mem fun j _ ↦ by
     split_ifs with hj
-    · exact IsLocalNet.mono hj (Φ.mem j)
-    · exact zero_mem _
-  have hHOcomm : ∀ M ∈ 𝓡 C, Commute HO M := by
-    intro M hM
-    refine Commute.sum_left _ _ _ fun j _ => ?_
+    exacts [IsLocalNet.mono hj (Φ.mem j), zero_mem _]
+  have hHO {M} (hM : M ∈ 𝓡 C) : Commute HO M := Commute.sum_left _ _ _ fun j _ ↦ by
     split_ifs with hj
-    · exact Commute.zero_left _
-    · exact IsLocalNet.commute_of_disjoint ((hClosed j).resolve_left hj) (Φ.mem j) hM
+    exacts [Commute.zero_left _,
+      IsLocalNet.commute_of_disjoint ((hClosed j).resolve_left hj) (Φ.mem j) hM]
   have hSplit : Φ.hamiltonian = HC + HO := by
     rw [LocalInteraction.hamiltonian, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    split_ifs <;> simp
-  have hCO : Commute HC HO := (hHOcomm HC hHC).symm
-  have hexp (s : ℝ) : exp (s • (Complex.I • Φ.hamiltonian)) =
-      exp (s • (Complex.I • HC)) * exp (s • (Complex.I • HO)) := by
-    rw [hSplit, smul_add, smul_add]
-    exact exp_add_of_commute ((hCO.smul_left _).smul_right _ |>.smul_left _ |>.smul_right _)
-  have hOA (s : ℝ) : Commute (exp (s • (Complex.I • HO))) A :=
-    (((hHOcomm A hA).smul_left Complex.I).smul_left s).exp_left
-  have hCB : Commute HC B := IsObservableNet.commute_field hCD hHC hB
-  have hCB' (s : ℝ) : Commute (exp (s • (Complex.I • HC))) B :=
-    ((hCB.smul_left Complex.I).smul_left s).exp_left
-  have hAB : Commute A B := IsObservableNet.commute_field hCD hA hB
-  have hEq : heisenbergEvolution Φ.hamiltonian t A =
-      exp (t • (Complex.I • HC)) * A * exp ((-t) • (Complex.I • HC)) := by
-    rw [heisenbergEvolution_def, hexp, hexp]
-    have hcancel : exp (t • (Complex.I • HO)) * exp ((-t) • (Complex.I • HO)) = 1 := by
-      rw [← exp_add_of_commute (((Commute.refl HO).smul_left Complex.I).smul_right
-        Complex.I |>.smul_left t |>.smul_right (-t))]
-      simp
-    calc
-      exp (t • (Complex.I • HC)) * exp (t • (Complex.I • HO)) * A *
-          (exp ((-t) • (Complex.I • HC)) * exp ((-t) • (Complex.I • HO))) =
-          exp (t • (Complex.I • HC)) * A *
-            (exp (t • (Complex.I • HO)) * exp ((-t) • (Complex.I • HO))) *
-              exp ((-t) • (Complex.I • HC)) := by
-        rw [mul_assoc (exp (t • (Complex.I • HC))), (hOA t).eq]
-        have hc : Commute (exp ((-t) • (Complex.I • HC)))
-            (exp ((-t) • (Complex.I • HO))) :=
-          ((((hCO.smul_left Complex.I).smul_right Complex.I).smul_left (-t)).smul_right
-            (-t)).exp
-        rw [hc.eq]
-        noncomm_ring
-      _ = _ := by rw [hcancel, mul_one]
-  rw [hEq]
-  exact ((hCB' t).mul_left hAB).mul_left (hCB' (-t))
+    exact Finset.sum_congr rfl fun j _ ↦ by split_ifs <;> simp
+  have hCB (s : ℝ) : Commute (exp (s • (Complex.I • HC))) B :=
+    (((IsObservableNet.commute_field hCD hHC hB).smul_left Complex.I).smul_left s).exp_left
+  rw [hSplit, heisenbergEvolution_add_of_commute (hHO hHC).symm (hHO hA), heisenbergEvolution_def]
+  exact ((hCB t).mul_left (IsObservableNet.commute_field hCD hA hB)).mul_left (hCB (-t))
 
 end ManyBody
 

@@ -251,11 +251,6 @@ section RegionalMED
 variable {V : Type*} [Fintype V] [DecidableEq V]
   {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
 
-/-- The regional reduction of `place R ω` onto `R` scales `ω` by the complement dimension. -/
-theorem regionMatrix_place (R : Finset V) (ω : Matrix (RegionConfig X R) (RegionConfig X R) ℂ) :
-    regionMatrix (place R ω) R = (Fintype.card (ComplConfig X R) : ℂ) • ω := by
-  ext a b; simp [regionMatrix_apply, place_apply_cutEquiv_symm]
-
 /-- The full trace `Tr(ρ · place R K)` equals the regional trace `Tr(ρ_R · K)`. -/
 theorem trace_mul_place (ρ : Matrix (Config X) (Config X) ℂ) (R : Finset V)
     (K : Matrix (RegionConfig X R) (RegionConfig X R) ℂ) :

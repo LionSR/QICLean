@@ -9,6 +9,7 @@ public import QICLean.Channel.Entanglement.ChoiCertificate
 public import QICLean.Channel.Entanglement.FiniteCopyDistillability
 public import QICLean.Channel.Entanglement.MaxEntangledOverlap
 import QICLean.Channel.Entanglement.BellOverlapBound
+import QICLean.Channel.Entanglement.ReverseBlockCriterion
 import QICLean.Channel.Entanglement.TwoQubitDistillability
 
 /-!
@@ -62,8 +63,19 @@ theorem finiteCopyUndistillable_of_choiWitness
     (hL : IsCPMap L) (hM : IsCPMap M)
     (hC : ∀ X Y, C (X ⊗ₖ Y) = L X ⊗ₖ M Y)
     (hc : 0 ≤ c) (hρ : ρ = (c : ℂ) • C (vecMulVec u (star u)))
-    (hQ : ChoiWitness (rectangularChoi C) Q u) (hpos : ρ.PosSemidef) :
+    (hQ : ChoiWitness (rectangularChoi C) Q u) :
     IsFiniteCopyUndistillable ρ := by
+  -- `J(C) = ((J(C) + Q) + (J(C) - Q)) / 2 ≥ 0`, so `C` is completely positive.
+  have hJ : (rectangularChoi C).PosSemidef := by
+    have h := (hQ.add_pos.add hQ.sub_pos).smul (show (0 : ℝ) ≤ 1 / 2 by norm_num)
+    have heq : (1 / 2 : ℝ) • (rectangularChoi C + Q + (rectangularChoi C - Q)) =
+        rectangularChoi C := by
+      module
+    rwa [heq] at h
+  have hpos : ρ.PosSemidef := by
+    rw [hρ]
+    exact (((isCPMap_iff_rectangularChoi_posSemidef C).mpr hJ).map_posSemidef
+      (posSemidef_vecMulVec_self_star u)).smul (by exact_mod_cast hc)
   apply isFiniteCopyUndistillable_of_uniform_bellOverlap_cap hpos
     (c := (1 + Real.sqrt 2) / 4)
   · nlinarith only [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]

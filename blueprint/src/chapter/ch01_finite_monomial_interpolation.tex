@@ -9,38 +9,33 @@
     with only finitely many nonzero exponents for each $\alpha\in S$.
     There exist points $z_0,\ldots,z_{t-1}\in\mathbb C^\sigma$ and complex
     coefficients $c_{\alpha r}$, depending only on $S$, such that
-    \begin{align}
+    \begin{align*}
         \sum_{r=0}^{t-1}c_{\alpha r}m_\beta(z_r)
-         & =\begin{cases}1,&\alpha=\beta,\\0,&\alpha\ne\beta.\end{cases}\notag
-    \end{align}
+         & =\begin{cases}1,&\alpha=\beta,\\0,&\alpha\ne\beta.\end{cases}
+    \end{align*}
     For every complex vector space $V$ and family $(f_\beta)_{\beta\in S}$ in $V$,
     put
     \begin{align*}
         P_f(z)=\sum_{\beta\in S}m_\beta(z)f_\beta.
     \end{align*}
     The same points and coefficients satisfy
-    \begin{align}
-        f_\alpha & =\sum_{r=0}^{t-1}c_{\alpha r}P_f(z_r).\notag
-    \end{align}
-    Empty $S$ and dependent or zero coefficient vectors are allowed.
+    \begin{align*}
+        f_\alpha & =\sum_{r=0}^{t-1}c_{\alpha r}P_f(z_r).
+    \end{align*}
     This is the interpolation step in \cite[Lemma~4.2]{Arad2013AreaLaw}.
     The spanning-family interpretation and a separate correction to the
     subsequent word count are recorded in
     \cite{gap:aklv13_interpolation_and_word_count}.
 \end{theorem}
 \begin{proof}\leanok
-    Scalar polynomial evaluation is injective over the infinite field
-    $\mathbb C$. The monomial basis therefore gives linear independence of
-    the functions $z\mapsto m_\beta(z)$.
-    Consequently the evaluation vectors
+    Over the infinite field $\mathbb C$ the functions $z\mapsto m_\beta(z)$ are
+    linearly independent. Consequently the evaluation vectors
     $E_z=(m_\beta(z))_{\beta\in S}$ span $\mathbb C^S$.
     Choose $t$ of them spanning this $t$-dimensional space.
     Expressing each coordinate vector as a linear combination of those
     evaluations gives the coefficients $c_{\alpha r}$.
-    For vector coefficients, distribute scalar multiplication and interchange
-    the two finite sums; the scalar recovery identity leaves precisely $f_\alpha$.
+    For vector coefficients, interchange the two finite sums.
 \end{proof}
-
 
 \begin{theorem}[Weighted recovery from prescribed interpolation data]
     \label{thm:fixed_weighted_monomial_recovery}
@@ -59,13 +54,12 @@
         =\sum_{r=0}^{t-1}\gamma_r P_f(z_r).
     \end{align*}
     The coefficients $\gamma_r$ depend only on the prescribed interpolation
-    data and weights. Empty $S$ and dependent coefficient vectors
-    are included. This is the finite linear-combination step in
+    data and weights. This is the finite linear-combination step in
     \cite[Lemma~4.2]{Arad2013AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:finite_monomial_interpolation}
-    Distribute scalar multiplication and interchange the finite sums:
+    Interchange the finite sums:
     \begin{align*}
         \sum_{r=0}^{t-1}\gamma_r P_f(z_r)
          & =\sum_{\alpha\in S}w_\alpha
@@ -90,9 +84,7 @@
     \end{align*}
     for every family $(f_\alpha)_{\alpha\in S}$ in $V$.
     Thus the points are chosen before the scalar weights, and the recovery
-    coefficients before the vector family. Empty $S$ and dependent
-    coefficient vectors are allowed. This is a finite linear-combination
-    consequence of the interpolation argument in
+    coefficients before the vector family. This follows from the interpolation argument in
     \cite[Lemma~4.2]{Arad2013AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
@@ -121,21 +113,18 @@
     \begin{align*}
         \operatorname{OSR}\!\left(\sum_{\alpha\in U}f_\alpha\right)\le |S|r.
     \end{align*}
-    Empty supports, empty subsets, and dependent coefficient operators are allowed.
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{thm:finite_monomial_interpolation, thm:operator_schmidt_rank_algebra}
-    Choose the $t=|S|$ recovery points and coefficients from $S$ before
-    choosing the operator family or the selected subset. Summing the recovery
+    With $t=|S|$ and the points and coefficients of
+    Theorem~\ref{thm:finite_monomial_interpolation}, summing the recovery
     formulas over $U$ gives
     \begin{align*}
         \sum_{\alpha\in U}f_\alpha
         =\sum_{j=0}^{t-1}\left(\sum_{\alpha\in U}c_{\alpha j}\right)P_f(z_j).
     \end{align*}
-    Scalar multiplication does not increase operator Schmidt rank, and the
-    rank of a sum is at most the sum of the ranks. The right side therefore
-    has rank at most $tr$.
+    Each term on the right has rank at most $r$, and the rank is subadditive.
 \end{proof}
 
 \begin{theorem}[Rank of a weighted coefficient sum]
@@ -152,7 +141,6 @@
         \operatorname{OSR}\!\left(\sum_{\alpha\in T}\lambda_\alpha C_\alpha\right)
         \le |T|r.
     \end{align*}
-    Zero and linearly dependent coefficient operators are allowed.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -165,7 +153,7 @@
         =\sum_{j=0}^{|T|-1}\left(\sum_{\alpha\in T}
         \lambda_\alpha c_{\alpha j}\right)P(z_j).
     \end{align*}
-    The scalar and finite-sum rank inequalities give the assertion.
+    Subadditivity of the rank gives the assertion.
 \end{proof}
 
 For a rectangular family of monomials, the evaluation points in
@@ -208,7 +196,6 @@ product grid. This gives an explicit choice for the scalar interpolation in
         \sum_{g\in G}C_{\alpha g}F(g) & =f_\alpha.
     \end{align*}
     The points and recovery matrices depend only on $O$ and $K$.
-    These formulas include empty $O$ and $K=0$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:integer_grid_matrices}
@@ -223,8 +210,7 @@ product grid. This gives an explicit choice for the scalar interpolation in
          & =\prod_{a\in O}\delta_{\alpha_a,\beta_a}
         =\delta_{\alpha,\beta}.
     \end{align*}
-    By (\ref{eq:integer_grid_inverse}), distributivity and interchange of the
-    two finite sums yield
+    By (\ref{eq:integer_grid_inverse}),
     \begin{align*}
         \sum_{g\in G}C_{\alpha g}F(g)
          & =\sum_{\beta\in G}(CV)_{\alpha\beta}f_\beta
@@ -247,13 +233,11 @@ product grid. This gives an explicit choice for the scalar interpolation in
         A(z)=\sum_{r=0}^d\lambda_r(z)A(r).
     \]
     The nodes and scalar weights are common to every entry and every
-    matrix satisfying the degree bound. No independence of its coefficient
-    matrices is required. This is an algebraic auxiliary for the common
+    matrix satisfying the degree bound. This supports the common
     polynomial families in \cite[Proposition~5.7]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
     Characteristic zero makes the $d+1$ integer nodes distinct.
     Apply Lagrange interpolation to each entry, whose degree is less
-    than the number of nodes, and evaluate at $z$. The resulting scalar
-    identities are precisely the entries of the displayed matrix identity.
+    than the number of nodes, and evaluate at $z$.
 \end{proof}

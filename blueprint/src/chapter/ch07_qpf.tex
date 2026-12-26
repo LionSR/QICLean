@@ -1,17 +1,9 @@
 \chapter{Fixed points and the Perron--Frobenius theorem}\label{ch:qpf}
 
-This chapter opens with the finite-dimensional mean-ergodic theorem for
-bounded linear dynamics and its specialization to positive trace-preserving
-maps: the Ces\`aro averages of the powers converge to a projection onto the
-fixed points. It then establishes elementary fixed-point existence for quantum channels
-and the Perron--Frobenius theory: existence, positive definiteness, and uniqueness
-of fixed points and eigenvectors for irreducible positive maps, canonical
-gauge constructions, and the
-spectral-radius identification of Perron eigenvalues.
-The ergodicity of irreducible channels and the CP-map
-irreducibility criterion modeled on Wolf's spectral characterization appear
-later in this chapter.
-The conceptual source is Wolf's treatment of irreducible positive
+The Ces\`aro averages of the powers of a positive trace-preserving map converge to a
+projection onto its fixed points. An irreducible positive map and its adjoint each
+have one positive definite eigenvector, at the spectral radius, and the two
+properties together characterize irreducibility. The source is Wolf's treatment of irreducible positive
 maps~\cite[Chapter~6, especially Theorems~6.2--6.5 and Corollary~6.3]{Wolf2012Quantum}
 and~\cite{Evans1978Spectral}.
 
@@ -36,7 +28,7 @@ and~\cite{Evans1978Spectral}.
         \label{eq:qpf_growth_pd}
     \end{align}
     This is the implication (1)$\Rightarrow$(2) in
-    \cite[Theorem~6.2]{Wolf2012Quantum}. Complete positivity is not assumed.
+    \cite[Theorem~6.2]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -114,10 +106,8 @@ and~\cite{Evans1978Spectral}.
 \begin{proof}
     \leanok
     \uses{thm:kernel_inclusion_pd_irred}
-    The eigenvector equation gives
-    $\ker\rho\subseteq\ker E(\rho)$, including when $\lambda=0$.
-    Theorem~\ref{thm:kernel_inclusion_pd_irred} then forces $\rho$ to be
-    positive definite.
+    $\ker\rho\subseteq\ker E(\rho)$; apply
+    Theorem~\ref{thm:kernel_inclusion_pd_irred}.
 \end{proof}
 
 \begin{definition}[Support projection]\label{def:support_proj}
@@ -138,6 +128,11 @@ and~\cite{Evans1978Spectral}.
     where $\mathbf{1}_{\lambda_j>0}$ is $1$ if $\lambda_j>0$ and $0$ otherwise.
 \end{definition}
 
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{X}{matrix, yellow}
+    \tndeclare{Q}{matrix, violet}
+\end{tntensors}
 \begin{theorem}[Vanishing complementary Kraus corners]
     \label{thm:kraus_fixed_support_lower_zero}
     \lean{Kraus.lowerZero_of_posSemidef_fixedPoint}
@@ -180,10 +175,10 @@ and~\cite{Evans1978Spectral}.
 
 \begin{proof}
     \leanok
-    The lower-corner identity gives $K_iQ=QK_iQ$; taking adjoints gives
-    $QK_i^\dagger=QK_i^\dagger Q$. Substituting these two equalities in every
-    summand of the Kraus representation of $E(QXQ)$ proves the compression
-    identity.
+    Since $K_iQ=QK_iQ$,
+    \begin{tnmath}
+        \[ E(QXQ) = \tn{ K & Q & X) \\ \bar K & \bar Q & } = \tn{ Q & K & Q & X) \\ \bar Q & \bar K & \bar Q & } = QE(QXQ)Q . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Invariant compression implies vanishing lower corners]
@@ -228,7 +223,7 @@ and~\cite{Evans1978Spectral}.
     orthogonal projection and
     \begin{align}
         QE(QXQ)Q
-         & =E(QXQ).
+         & =E(QXQ)
         \label{eq:cp_fixed_support_invariant}
     \end{align}
     for every $X\in\MN{D}$.
@@ -238,9 +233,8 @@ and~\cite{Evans1978Spectral}.
     \leanok
     \uses{thm:kraus_fixed_support_lower_zero,
         thm:kraus_lower_zero_invariant_compression}
-    The fixed-point equation makes the complementary Kraus corners vanish,
-    $(\Id-Q)K_iQ=0$. Expanding the Kraus sum then gives
-    Equation~(\ref{eq:cp_fixed_support_invariant}).
+    Theorems~\ref{thm:kraus_fixed_support_lower_zero}
+    and~\ref{thm:kraus_lower_zero_invariant_compression}.
 \end{proof}
 
 \begin{theorem}[Nonzero matrix has nonzero support]
@@ -267,8 +261,7 @@ and~\cite{Evans1978Spectral}.
 
 \begin{proof}
     \leanok
-    The support is the orthogonal complement of the kernel. Thus full support
-    makes the kernel trivial, so $\rho$ is invertible and positive definite.
+    The support is the orthogonal complement of the kernel.
 \end{proof}
 
 \begin{theorem}[Orthogonal trace condition]\label{thm:orthogonal_trace_cond}
@@ -302,9 +295,7 @@ and~\cite{Evans1978Spectral}.
     Hence at least one $k \in \{1,\ldots,D-1\}$ contributes
     a strictly positive term.
     This proves the implication (2)$\Rightarrow$(4) in
-    \cite[Theorem~6.2(4)]{Wolf2012Quantum} by a binomial expansion and
-    positivity. Complete positivity is not used; the former completely
-    positive declaration is retained as a direct specialization.
+    \cite[Theorem~6.2(4)]{Wolf2012Quantum}.
 \end{proof}
 
 \section{Uniqueness}
@@ -364,6 +355,10 @@ and~\cite{Evans1978Spectral}.
     singularity of~$W$. Thus $W=0$, so $H=(c-b)X$.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{T}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{X_0,Y}{matrix, green}
+\end{tntensors}
 \begin{theorem}[Uniqueness of positive eigenvalue for irreducible positive maps]%
     \label{thm:eigenvalue_unique_irred}
     \lean{positive_eigenvalue_eq_perron_of_irreducible_positive}
@@ -381,13 +376,9 @@ and~\cite{Evans1978Spectral}.
     adjoint $T^*$ is irreducible and positive, so it admits a positive definite
     eigenvector $X_0 > 0$ with $T^*(X_0) = rX_0$. The trace-pairing identity
     then gives
-    \begin{align}
-        r\tr(X_0 Y)
-         & = \tr(T^*(X_0)Y)
-        = \tr(X_0 T(Y))
-        = \lambda\tr(X_0 Y).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ r\tr(X_0 Y) = \tr(T^*(X_0)Y) = \tn{ (X_0 & T & Y) \\ & & } = \tr(X_0 T(Y)) = \lambda\tr(X_0 Y) . \]
+    \end{tnmath}
     Since $X_0 > 0$ and $Y \ge 0$, $Y \neq 0$, one has $\tr(X_0 Y) > 0$,
     forcing $\lambda = r$. This is
     \cite[Theorem~6.3(3)]{Wolf2012Quantum}, Equation~(6.33).
@@ -395,25 +386,31 @@ and~\cite{Evans1978Spectral}.
 
 \section{Right- and left-canonical gauges}
 
+\begin{tntensors}
+    \tndeclare{A,A'}{mps, gray}
+    \tndeclare{S,S^{-1}}{matrix, yellow}
+    \tndeclare{\rho,\sigma}{matrix, green}
+    \end{tntensors}
 \begin{theorem}[Right-canonical (unital) gauge]\label{thm:right_canonical_gauge}
     \lean{Kraus.gauged_isUnital_of_map_fixedPoint}
     \uses{def:unital_kraus}
     \leanok
     Let $\E_A(\rho) = \rho$ and let $S$ be an invertible matrix with
     $SS^\dagger = \rho$.
-    Define the gauged operators $A'^i = S^{-1}A^iS$.
+    Define the gauged operators $A'^i = S^{-1}A^iS$:
+    \begin{tnmath}
+        \[ \tn{ A' } = \tn{ S^{-1} & A & S } \]
+    \end{tnmath}
     Then $\sum_i A'^i(A'^i)^\dagger = \Id$, i.e.\ the gauged
     Kraus map is unital. This is the right-canonical normalization.
 \end{theorem}
 
 \begin{proof}\leanok
-    Conjugating each summand gives
-    $(S^{-1}A^iS)(S^{-1}A^iS)^\dagger
-        =S^{-1}A^i\rho(A^i)^\dagger(S^\dagger)^{-1}$.
-    The substitution $\E_A(\rho)=\rho$ leaves
-    $S^{-1}\rho(S^\dagger)^{-1}$, and $\rho=SS^\dagger$ cancels the
-    outer factors. The term-by-term calculation is in
-    Section~\ref{sec:app_qpf_gauge}.
+    By $SS^\dagger=\rho$ and then $\E_A(\rho)=\rho$,
+    \begin{tnmath}
+        \[ \sum_iA'^i(A'^i)^\dagger = \tn{ S^{-1} & A & S & ) \\ \bar S^{-1} & \bar A & \bar S & } = \tn{ S^{-1} & A & \rho) \\ \bar S^{-1} & \bar A & } = \tn{ S^{-1} & \rho) \\ \bar S^{-1} & }
+            = S^{-1}\rho(S^\dagger)^{-1} = \Id . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Left-canonical (trace-preserving) gauge]\label{thm:left_canonical_gauge}
@@ -430,13 +427,11 @@ and~\cite{Evans1978Spectral}.
 \end{theorem}
 
 \begin{proof}\leanok
-    Conjugating each summand gives
-    $(SA^iS^{-1})^\dagger(SA^iS^{-1})
-        =(S^\dagger)^{-1}(A^i)^\dagger\sigma A^iS^{-1}$.
-    The adjoint fixed-point substitution leaves
-    $(S^\dagger)^{-1}\sigma S^{-1}$, and $\sigma=S^\dagger S$ cancels
-    the outer factors. See Section~\ref{sec:app_qpf_gauge} for the full
-    calculation.
+    By $S^\dagger S=\sigma$ and then the adjoint fixed-point equation,
+    \begin{tnmath}
+        \[ \sum_i(A'^i)^\dagger A'^i = \tn{ ( & S & A & S^{-1} \\ & \bar S & \bar A & \bar S^{-1} } = \tn{ (\sigma & A & S^{-1} \\ & \bar A & \bar S^{-1} } = \tn{ (\sigma & S^{-1} \\ & \bar S^{-1} }
+            = (S^\dagger)^{-1}\sigma S^{-1} = \Id . \]
+    \end{tnmath}
 \end{proof}
 
 \section{Similarity preserves irreducibility}
@@ -446,7 +441,7 @@ and~\cite{Evans1978Spectral}.
     \lean{isIrreducibleMap_full_similarity}
     \leanok
     \uses{def:irreducible_cp}
-    Let $E$ be an irreducible completely positive map on $\MN{D}$,
+    Let $E$ be an irreducible linear map on $\MN{D}$,
     let $C \in \MN{D}$ be invertible, with $\det C \neq 0$, and let
     $c > 0$.
     Define the similarity-transformed map by
@@ -462,17 +457,14 @@ and~\cite{Evans1978Spectral}.
     \leanok
     \uses{def:irreducible_cp}
     Suppose $Q\neq0,\Id$ is an invariant projection for $E'$.
-    Thus $(\Id-Q)E'(QXQ)Q=0$ for every $X$.
+    Thus $E'(Q\MN{D}Q)\subseteq Q\MN{D}Q$.
     Setting $R = CQC^\dagger$, the support projection~$P$ of $R$
     is an invariant projection for $E$.
     Irreducibility of $E$ forces $P = 0$ or $P = \Id$.
     The invertibility of $C$ then forces $Q = 0$ or $Q = \Id$,
     a contradiction.
-    This is the completely positive specialization of the similarity result
-    in~\cite[Proposition~6.6]{Wolf2012Quantum}; the scalar case $C=\Id$
-    gives the scaling result stated next.
+    This is~\cite[Proposition~6.6]{Wolf2012Quantum}, stated there for positive maps.
 \end{proof}
-
 
 
 \begin{theorem}[Scaling preserves irreducibility]%
@@ -482,24 +474,20 @@ and~\cite{Evans1978Spectral}.
     \uses{def:irreducible_cp}
     If $E$ is an irreducible map and $c \neq 0$, then $cE$
     is also irreducible.
-    For positive real $c$, this is the scalar completely positive case of
-    \cite[Proposition~6.6]{Wolf2012Quantum}; the abstract irreducibility
-    statement above also allows any nonzero complex $c$.
+    For positive real $c$, this is the scalar case $C=\Id$ of
+    \cite[Proposition~6.6]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
-    An invariant projection for $cE$ is an invariant projection
-    for $E$, since the nonzero constant may be removed from the invariance
-    relation.
+    $cE$ and $E$ have the same invariant projections.
 \end{proof}
 
 \section{Perron--Frobenius eigenvector existence}%
 \label{sec:pf_eigenvector}
 
-This section establishes the existence of a positive definite
-eigenvector for the adjoint transfer map of an irreducible MPS
-tensor, and uses it to construct a TP-gauge normalization.
-The PSD-eigenvector step corresponds to~\cite[Theorem~6.5]{Wolf2012Quantum}
+A positive map has a positive semidefinite eigenvector, which for the adjoint
+transfer map gives the trace-preserving gauge.
+The eigenvector step corresponds to~\cite[Theorem~6.5]{Wolf2012Quantum}
 (general positive maps) and~\cite{Evans1978Spectral}; the upgrade to positive
 definiteness uses the irreducible-map theory of~\cite[Theorem~6.3]{Wolf2012Quantum}.
 The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
@@ -518,8 +506,7 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
         \label{eq:qpf_general_psd_eigenvector}
     \end{align}
     This is the eigenvector-existence part of
-    \cite[Theorem~6.5]{Wolf2012Quantum}. It does not by itself identify $r$
-    with the spectral radius.
+    \cite[Theorem~6.5]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -551,10 +538,7 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     \end{align}
     Positivity and the nonvanishing hypothesis make this a continuous
     self-map. Theorem~\ref{thm:brouwer_density_matrices} gives a fixed point
-    $\rho$. Clearing the positive denominator yields
-    $E(\rho)=r\rho$ with $r=\tr(E(\rho))>0$. Thus this theorem is the
-    positive-eigenvalue specialization of
-    Theorem~\ref{thm:pf_eigenvector_existence_general}.
+    $\rho$, that is $E(\rho)=r\rho$ with $r=\tr(E(\rho))>0$.
 \end{proof}
 
 \begin{theorem}[Trivial Jordan blocks for peripheral eigenvalues]
@@ -661,8 +645,7 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     semidefinite residuals gives $(b-a)X\geq0$. Since $X\geq0$ is nonzero,
     $\tr X>0$; taking traces therefore gives $a\leq b$. Taking the supremum
     over $a$ and the infimum over $b$ proves
-    (\ref{eq:qpf_cw_pointwise_order}), including the cases in which either
-    set has an infinite extremum.
+    (\ref{eq:qpf_cw_pointwise_order}).
 \end{proof}
 
 \begin{theorem}[Collatz--Wielandt equality at a positive eigenvector]
@@ -734,8 +717,7 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
               Thus $r$ is the global maximum of the lower values and the
               global minimum of the upper values.
         \item The ordinary complex eigenspace at $r$ is $\C X$, and hence has
-              dimension one. No assertion about the generalized eigenspace is
-              made.
+              dimension one.
         \item If $Y\geq0$ is nonzero, $\lambda>0$, and
               $T(Y)=\lambda Y$, then $\lambda=r$.
         \item The spectral radius satisfies $\varrho(T)=r$.
@@ -825,8 +807,7 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     second supremum and then states the reversed inequality
     $r\geq\widetilde r$. The valid statement proved here is the minimum of the
     upper feasible values, equal to the lower maximum by the trace-adjoint
-    argument above. No arbitrary pointwise equality
-    $r(Y)=\widetilde r(Y)$ is used.
+    argument above.
 \end{proof}
 
 \begin{theorem}[Spectral radius from a positive-definite eigenvector]
@@ -836,8 +817,7 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     \uses{def:positive_map}
     Let $D\geq1$, let $T:\MN{D}\to\MN{D}$ be positive, and suppose
     $X>0$ and $T(X)=rX$ with $r>0$. Then $\varrho(T)=r$.
-    Irreducibility and complete positivity are not needed once this Perron
-    pair is supplied. This is the final similarity argument in
+    This is the final similarity argument in
     \cite[Theorem~6.3(4)]{Wolf2012Quantum}.
 \end{theorem}
 
@@ -918,22 +898,19 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
 \end{proof}
 
 
-
 \section{Completely positive primitive maps}
 
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+\end{tntensors}
 Let $D\geq1$ and let $T:\MN{D}\to\MN{D}$ have the Kraus decomposition
-$T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
-\begin{align}
-    K_m
-    :=\operatorname{span}\left\{
-    \prod_{k=1}^{m}K_{i_k}:i_1,\ldots,i_m
-    \right\},
-    \qquad
-    \tau_m
-    :=(T^m\otimes\operatorname{id}_D)
-    (\ketbra{\Omega}{\Omega}).
-    \notag
-\end{align}
+$T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let $K_m$ be the
+span of the words of length $m$ and
+$\tau_m=(T^m\otimes\operatorname{id}_D)(\ketbra{\Omega}{\Omega})$ the Choi matrix of
+$T^m$: with $m$ tensors in each row,
+\begin{tnmath}
+    \[ K_m = \operatorname{span}_{i_1,\ldots,i_m} \tn{ K : up=i_1 & K : up=i_2 & \cdots & K : up=i_m } , \qquad (\tau_m)_{(a,b),(a',b')} = \frac1D\; \tn{ K : left=a & K & \cdots & K : right=b \\ \bar K : left=a' & \bar K & \cdots & \bar K : right=b' } . \]
+\end{tnmath}
 
 \begin{definition}[The three Kraus threshold clauses]
     \label{def:wolf_6_8_explicit_thresholds}
@@ -981,8 +958,7 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
 
 \begin{proof}
     \leanok
-    In each case, ``for every sufficiently large $m$'' means exactly that
-    there is a lower threshold beyond which the property holds.
+    This is the meaning of ``for every sufficiently large $m$''.
 \end{proof}
 
 \begin{theorem}[Completely positive primitive maps]
@@ -1021,8 +997,9 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
         thm:kraus_primitive_from_tp_spreading}
     Primitivity gives full $K_m$ for all sufficiently large $m$ by the
     established positive-definite-fixed-point and nonperipheral-decay
-    argument. At every fixed length, vectorization identifies $K_m$ with the
-    span generating $\tau_m$, so items~3 and~4 are equivalent with the same
+    argument. At every fixed length, cutting the vertical lines of $\tau_m$
+    leaves the words of $K_m$ as vectors, so $\tau_m>0$ exactly when they span
+    $\MN{D}$, and items~3 and~4 are equivalent with the same
     $q$. A full matrix word span sends every nonzero vector onto all of
     $\C^D$, proving item~2 from item~3 at the same threshold;
     conversely, evaluating item~2 at $m=n$ gives irreducibility and trivial
@@ -1058,8 +1035,7 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
     metric projection is $1$-Lipschitz and is the identity on $S$. It is thus
     a continuous retraction of the ambient Euclidean space onto $S$, and a
     linear coordinate equivalence carries it to any other norm, so
-    Theorem~\ref{thm:brouwer_compact_retract} applies. Wolf states the theorem
-    without supplying a proof.
+    Theorem~\ref{thm:brouwer_compact_retract} applies.
 \end{proof}
 
 \begin{theorem}[Stationary states --- nonlinear]\label{thm:stationary_states}
@@ -1072,14 +1048,7 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
     Then $T$ has at least one stationary state: a density matrix $\rho$
     such that $T(\rho)=\rho$.
 
-    This matches Wolf Theorem~6.11 exactly: the hypotheses are continuity,
-    positivity ($X\geq0\Rightarrow T(X)\geq0$), and trace preservation
-    ($\tr(T(X))=\tr(X)$).  Linearity is not assumed.
-
-    The proof is Wolf's argument: positivity and trace preservation imply that
-    $T$ restricts to a continuous self-map of the compact convex set of
-    density matrices; the density-matrix version of Brouwer
-    (Theorem~\ref{thm:brouwer_density_matrices}) then yields a fixed point.
+    This is Wolf Theorem~6.11.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -1100,8 +1069,8 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:stationary_states}
-    A linear map on this finite-dimensional space is continuous, so the
-    nonlinear stationary-state theorem applies.
+    A linear map on this finite-dimensional space is continuous. Apply
+    Theorem~\ref{thm:stationary_states}.
 \end{proof}
 
 \section{Fixed-point decomposition and span}
@@ -1116,9 +1085,7 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
     Decompose $X$ into Hermitian and anti-Hermitian parts and then each into
     orthogonal positive and negative parts, yielding four positive
     semidefinite operators $P_1,\dots,P_4$.
-    Then $E(P_j)=P_j$ for $j=1,\dots,4$;
-    in other words, every fixed point is a $\mathbb C$-linear combination
-    of four positive-semidefinite fixed points. In particular, if
+    Then $E(P_j)=P_j$ for $j=1,\dots,4$. In particular, if
     $H=H^\dagger$ is fixed by $E$, then there are
     positive-semidefinite fixed points $Q_1,Q_2$ such that $H=Q_1-Q_2$.
 
@@ -1127,11 +1094,9 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
 
 \begin{proof}\leanok
     \uses{def:positive_map, thm:positive_fixedpoint_parts}
-    The proof follows Wolf: first handle Hermitian fixed points by the
-    orthogonality argument using the support projection (equation~(6.46)--(6.47)
-    in the source). This gives the two-part decomposition for a Hermitian
-    channel fixed point. Decompose an arbitrary fixed point into Hermitian and
-    skew-Hermitian parts and apply the Hermitian case to each.
+    For a Hermitian fixed point this is the orthogonality argument with the support
+    projection (equations~(6.46)--(6.47) in the source). Apply it to the Hermitian and
+    skew-Hermitian parts.
 \end{proof}
 
 \begin{corollary}[Linearly independent stationary states]\label{cor:stationary_density_span}
@@ -1158,10 +1123,8 @@ $T(X)=\sum_i K_iXK_i^\dagger$. Following Wolf, for $m\in\mathbb N$ let
     By Theorem~\ref{thm:positive_fixedpoint_decomp}, every fixed point is a
     $\mathbb C$-linear combination of four positive-semidefinite fixed points.
     Each nonzero positive-semidefinite fixed point can be scaled to a stationary
-    density matrix, so the stationary density matrices span~$\mathcal F_E$.
-    Since $\mathcal F_E$ is finite-dimensional, the spanning set contains a
-    basis; extracting one yields $r$ linearly independent stationary density
-    matrices.
+    density matrix, so the stationary density matrices span~$\mathcal F_E$ and contain
+    a basis.
 \end{proof}
 
 \input{chapter/ch07_qpf_irreducibility_and_ergodicity}

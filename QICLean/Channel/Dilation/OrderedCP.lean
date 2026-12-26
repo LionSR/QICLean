@@ -10,10 +10,11 @@ public import QICLean.Channel.KrausMap.KrausRank
 public import QICLean.Channel.Dilation.Stinespring
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
-import QICLean.Algebra.Unitary.MatrixGramUnitary
 import QICLean.Analysis.Order.ProjectionQuadraticBound
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.Support.InverseSandwich
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.KrausMap.KrausRectangular
 
 /-!
 # Ordered completely positive maps (Wolf Section 2.1, Theorem 2.3)
@@ -92,74 +93,33 @@ theorem Matrix.exists_contraction_mul_of_conjTranspose_mul_le
     ∃ C : Matrix r₁ r₂ ℂ, Cᴴ * C ≤ 1 ∧ A = C * B := by
   classical
   let _ : Fintype n := Fintype.ofFinite n
-  let P : Matrix n n ℂ := Bᴴ * B - Aᴴ * A
-  have hP : P.PosSemidef := hAB
-  let S : Matrix n n ℂ := hP.isHermitian.cfc Real.sqrt
-  have hS_herm : Sᴴ = S := hP.cfc_sqrt_isHermitian.eq
-  have hSS : Sᴴ * S = P := by
-    rw [hS_herm]
-    exact hP.cfc_sqrt_mul_self
-  let Abar : Matrix (Sum r₁ (Sum n r₂)) n ℂ := fun x j =>
-    match x with
-    | Sum.inl a => A a j
-    | Sum.inr (Sum.inl i) => S i j
-    | Sum.inr (Sum.inr _) => 0
-  let Bbar : Matrix (Sum r₁ (Sum n r₂)) n ℂ := fun x j =>
-    match x with
-    | Sum.inl _ => 0
-    | Sum.inr (Sum.inl _) => 0
-    | Sum.inr (Sum.inr b) => B b j
-  have hGram : Abarᴴ * Abar = Bbarᴴ * Bbar := by
-    ext i j
-    rw [Matrix.mul_apply, Matrix.mul_apply]
-    rw [Fintype.sum_sum_type, Fintype.sum_sum_type,
-      Fintype.sum_sum_type, Fintype.sum_sum_type]
-    simp_rw [Matrix.conjTranspose_apply]
-    simp only [Abar, Bbar, star_zero, zero_mul, Finset.sum_const_zero, zero_add]
-    simp only [add_zero]
-    have hSSij := congr_fun (congr_fun hSS i) j
-    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply] at hSSij
-    change (∑ x : r₁, star (A x i) * A x j) +
-        ∑ x : n, star (S x i) * S x j =
-      ∑ x : r₂, star (B x i) * B x j
-    rw [hSSij]
-    simp [P, Matrix.mul_apply]
-  obtain ⟨U, hU⟩ :=
-    Matrix.exists_unitary_mul_eq_of_conjTranspose_mul_eq Abar Bbar hGram
-  let C : Matrix r₁ r₂ ℂ := fun a b =>
-    (U : Matrix (Sum r₁ (Sum n r₂)) (Sum r₁ (Sum n r₂)) ℂ)
-      (Sum.inl a) (Sum.inr (Sum.inr b))
-  have hfactor : A = C * B := by
-    ext a j
-    have hentry := congr_fun (congr_fun hU (Sum.inl a)) j
-    rw [Matrix.mul_apply] at hentry
-    rw [Fintype.sum_sum_type, Fintype.sum_sum_type] at hentry
-    simp only [Abar, Bbar] at hentry
-    rw [Matrix.mul_apply]
-    simpa [C] using hentry
-  let R : Matrix (Sum n r₂) r₂ ℂ := fun x b =>
-    (U : Matrix (Sum r₁ (Sum n r₂)) (Sum r₁ (Sum n r₂)) ℂ)
-      (Sum.inr x) (Sum.inr (Sum.inr b))
-  have hU_iso :
-      (U : Matrix (Sum r₁ (Sum n r₂)) (Sum r₁ (Sum n r₂)) ℂ)ᴴ *
-          (U : Matrix (Sum r₁ (Sum n r₂)) (Sum r₁ (Sum n r₂)) ℂ) = 1 := by
-    simpa [Matrix.star_eq_conjTranspose] using Matrix.UnitaryGroup.star_mul_self U
-  have hsplit : (1 : Matrix r₂ r₂ ℂ) - Cᴴ * C = Rᴴ * R := by
-    ext b c
-    have hentry := congr_fun
-      (congr_fun hU_iso (Sum.inr (Sum.inr b))) (Sum.inr (Sum.inr c))
-    rw [Matrix.mul_apply, Fintype.sum_sum_type] at hentry
-    simp only [Matrix.conjTranspose_apply,
-      Matrix.one_apply, Sum.inr.injEq] at hentry
-    rw [Matrix.sub_apply, Matrix.mul_apply, Matrix.mul_apply, Fintype.sum_sum_type]
-    simp_rw [Matrix.conjTranspose_apply]
-    simp only [Matrix.one_apply, C, R]
-    rw [← hentry]
-    ring_nf
-    rw [Fintype.sum_sum_type]
-  refine ⟨C, ?_, hfactor⟩
-  rw [Matrix.le_iff, hsplit]
-  exact Matrix.posSemidef_conjTranspose_mul_self R
+  have hG : (Bᴴ * B).PosSemidef := posSemidef_conjTranspose_mul_self B
+  set R := hG.supportInv
+  have hR : Rᴴ = R := hG.supportInv_isHermitian.eq
+  have hRG : R * (Bᴴ * B) * R = R := by
+    rw [hG.supportInv_mul_self]
+    exact hG.supportProj_mul_supportInv
+  -- `B R Bᴴ` is the projection onto the range of `B`.
+  have hQ : IsStarProjection (B * R * Bᴴ) := by
+    refine ⟨?_, ?_⟩
+    · change B * R * Bᴴ * (B * R * Bᴴ) = _
+      calc _ = B * (R * (Bᴴ * B) * R) * Bᴴ := by simp only [Matrix.mul_assoc]
+        _ = _ := by rw [hRG]
+    · change (B * R * Bᴴ)ᴴ = _
+      simp only [conjTranspose_mul, conjTranspose_conjTranspose, hR, Matrix.mul_assoc]
+  refine ⟨A * R * Bᴴ, le_trans ?_ hQ.le_one, ?_⟩
+  · have h := (Matrix.le_iff.1 hAB).mul_mul_conjTranspose_same (B * R)
+    rw [Matrix.le_iff]
+    convert h using 1
+    rw [Matrix.mul_sub, Matrix.sub_mul]
+    congr 1
+    · conv_lhs => rw [← hRG]
+      simp only [conjTranspose_mul, hR, Matrix.mul_assoc]
+    · simp only [conjTranspose_mul, conjTranspose_conjTranspose, hR, Matrix.mul_assoc]
+  · rw [Matrix.mul_assoc, Matrix.mul_assoc, hG.supportInv_mul_self]
+    refine (hG.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le fun v hv ↦ ?_).symm
+    exact (conjTranspose_mul_self_mulVec_eq_zero A v).1
+      ((posSemidef_conjTranspose_mul_self A).mulVec_eq_zero_of_le hAB v hv)
 
 /-- Quadratic Gram domination is Wolf's squared norm comparison. -/
 theorem Matrix.sqNorm_mulVec_le_of_conjTranspose_mul_le
@@ -392,7 +352,7 @@ and minimality makes the supplied `W₂` surjective, which gives uniqueness.
 The complete-positivity assumptions are retained exactly as in Wolf's
 statement, although each is also forced by its supplied Stinespring identity. -/
 theorem CPDominates.exists_supplied_stinespring_contraction
-    {d d' r₁ r₂ : ℕ} [NeZero d']
+    {d d' r₁ r₂ : ℕ}
     {T₁ T₂ : Matrix (Fin d') (Fin d') ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ}
     (_hT₁ : IsCPMap T₁) (_hT₂ : IsCPMap T₂)
     (hdom : CPDominates T₂ T₁)
@@ -409,6 +369,14 @@ theorem CPDominates.exists_supplied_stinespring_contraction
         ∀ C' : Matrix (Fin r₁) (Fin r₂) ℂ,
           V₁ = Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin d') (Fin d') ℂ) C' * V₂ →
           C' = C) := by
+  rcases Nat.eq_zero_or_pos d' with rfl | hd'
+  · refine ⟨0, by simp, by ext i; exact i.1.elim0, fun hr C' _ ↦ ?_⟩
+    have h0 := ChoiRectangular.choiRank_le_mul T₂
+    rw [← hr] at h0
+    obtain rfl : r₂ = 0 := by simpa using h0
+    ext i j
+    exact j.elim0
+  have : NeZero d' := ⟨hd'.ne'⟩
   have hChoiSub : ChoiRectangular.choiMatrix (T₂ - T₁) =
       ChoiRectangular.choiMatrix T₂ - ChoiRectangular.choiMatrix T₁ := by
     exact (ChoiRectangular.choiMatrixLinearMap (d := d') (d' := d)).map_sub T₂ T₁

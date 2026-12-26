@@ -1,20 +1,27 @@
 \section{Transfer-matrix identities}
 
+\begin{tntensors}
+    \tndeclare{S,T}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{U}{matrix, violet}
+\end{tntensors}
+
+As a matrix, $\widehat T$ is the tensor with the entries of $T$ on matrix units,
+read from the pair of lines on the right to the pair on the left.
+
+
 \begin{theorem}[Functoriality of transfer matrices]
     \label{thm:transfer_matrix_functoriality}
     \lean{transferMatrix_id,transferMatrix_comp}
     \leanok
     For linear maps $S,T:M_D(\mathbb C)\to M_D(\mathbb C)$,
-    \begin{align}
-        \widehat{\operatorname{id}} & =\Id,                    \\
-        \widehat{S\circ T}          & =\widehat S\,\widehat T.
-    \end{align}
+    \begin{tnmath}
+        \[ \widehat{\id} = \tn{ - \\ - } = \Id \qquad\qquad \widehat{S\circ T} = \tn{ S & T \\ & } = \widehat S\,\widehat T . \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
-    Expand both sides on matrix units.  The identity formula is immediate,
-    while the composition formula follows by summing over the intermediate
-    row and column indices.
+    Expand $T(E_{k\ell})$ in matrix units and apply $S$: the two lines between
+    $S$ and $T$ are the sums over the row and the column index of $T(E_{k\ell})$.
 \end{proof}
 
 
@@ -24,23 +31,17 @@
     \leanok
     If $T:M_D(\mathbb C)\to M_D(\mathbb C)$ preserves trace and
     $(\Phi\rvert=\operatorname{vec}(\Id)^{\mathsf T}$, then
-    \begin{align}
-        (\Phi\rvert\widehat T & =(\Phi\rvert.
-    \end{align}
+    \begin{tnmath}
+        \[ (\Phi\rvert\,\widehat T = \tn{ ( & T \\ & } = \tn{ ( \\ } = (\Phi\rvert . \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
-
-    On the column indexed by the matrix unit $E_{k\ell}$,
-    \begin{align}
-        \bigl((\Phi\rvert\widehat T\bigr)_{(\ell,k)}
-         & =\operatorname{vec}(\Id)\mathbin{\boldsymbol\cdot}
-        \operatorname{vec}(T(E_{k\ell}))                      \\
-         & =\tr(T(E_{k\ell}))
-        =\tr(E_{k\ell})
-        =\delta_{k\ell}.
-    \end{align}
-    These are precisely the coordinates of $(\Phi\rvert$.
+    For every $X$,
+    \begin{tnmath}
+        \[ \tr(T(X)) = \tn{ ( & T & X) \\ & & } = \tn{ ( & X) \\ & } = \tr(X) , \]
+    \end{tnmath}
+    and the matrix units $X=E_{k\ell}$ give the coordinates of the two row vectors.
 \end{proof}
 
 \begin{theorem}[Powers and traces of transfer matrices]
@@ -48,11 +49,10 @@
     \lean{transferMatrix_pow,trace_transferMatrix_eq_linearMap_trace}
     \leanok
     For every nonnegative integer $N$,
-    \begin{align}
-        \widehat{T^N}   & =(\widehat T)^N,       \\
-        \tr(\widehat T) & =\operatorname{Tr}(T),
-    \end{align}
-    where the second trace is the operator trace of the endomorphism of
+    \begin{tnmath}
+        \[ \widehat{T^N} = \tn{ T & T & \cdots & T \\ & & \cdots & } = (\widehat T)^N \qquad\qquad \tr(\widehat T) = \tn[trace]{ T \\ } = \operatorname{Tr}(T) , \]
+    \end{tnmath}
+    where $\operatorname{Tr}(T)$ is the trace of the endomorphism $T$ of
     $M_D(\mathbb C)$.
 \end{theorem}
 
@@ -80,6 +80,10 @@
               $\widehat T_{(j,i),(k,l)}=\overline{\widehat T_{(i,j),(l,k)}}$ for all
               $i,j,k,l$.
     \end{enumerate}
+    The first two conditions are
+    \begin{tnmath}
+        \[ \tn{ ( & T \\ & } = \tn{ ( \\ }\,, \qquad\qquad \tn{ T & ) \\ & } = \tn{ ) \\ }\,. \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -96,9 +100,9 @@
     \uses{thm:transfer_matrix_functoriality}
     For $U_1,U_2\in M_D(\mathbb C)$ and
     $S(X)=U_1\,T(U_2XU_2^\dagger)\,U_1^\dagger$,
-    \begin{align}
-        \widehat S & =(\overline{U_1}\otimes U_1)\,\widehat T\,(\overline{U_2}\otimes U_2).
-    \end{align}
+    \begin{tnmath}
+        \[ \widehat S = \tn{ U_1 & T & U_2 \\ \bar U_1 & & \bar U_2 } = (\overline{U_1}\otimes U_1)\,\widehat T\,(\overline{U_2}\otimes U_2)\,. \]
+    \end{tnmath}
     For qubits, in the Pauli basis in place of the matrix units, this is the action of
     rotations on the transfer matrix in~\cite[Section~2.4]{Wolf2012Quantum}.
 \end{theorem}

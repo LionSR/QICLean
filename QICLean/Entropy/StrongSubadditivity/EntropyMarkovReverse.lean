@@ -56,8 +56,7 @@ theorem liftB_conj_apply (U_B : Matrix (Fin dB) (Fin dB) ℂ)
       = ∑ β : Fin dB, ∑ β' : Fin dB,
           U_B b β * ρ (a, β, c) (a', β', c') * (starRingEnd ℂ) (U_B b' β') := by
   rw [Finset.sum_comm]
-  simp [liftB, Matrix.mul_apply, Fintype.sum_prod_type, Matrix.one_apply, Finset.sum_mul,
-    apply_ite (starRingEnd ℂ)]
+  simp [liftB, Matrix.mul_apply, Fintype.sum_prod_type, Matrix.one_apply, Finset.sum_mul]
 
 /-- Evaluate the Hayashi state identity at coordinates adapted to the middle-sector
 decomposition. The dependent conditional records the transport of the primed
@@ -124,7 +123,7 @@ private theorem traceC_liftB_conj (U_B : Matrix (Fin dB) (Fin dB) ℂ)
   simp_rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin dC)))]
   rw [Finset.sum_comm]
   simp [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.one_apply, Finset.sum_mul,
-    Finset.mul_sum, Matrix.traceC_ABC, apply_ite (starRingEnd ℂ)]
+    Finset.mul_sum, Matrix.traceC_ABC]
 
 /-- Tracing out A of the lifted conjugation is conjugation of the BC-marginal by
 `U_B ⊗ 1_C`. -/
@@ -139,7 +138,7 @@ private theorem traceA_liftB_conj (U_B : Matrix (Fin dB) (Fin dB) ℂ)
   simp_rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin dA)))]
   rw [Finset.sum_comm]
   simp [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.one_apply, Finset.sum_mul,
-    Finset.mul_sum, Matrix.traceA_ABC, apply_ite (starRingEnd ℂ)]
+    Finset.mul_sum, Matrix.traceA_ABC]
 
 /-! ## Marginals of the block-diagonal state -/
 

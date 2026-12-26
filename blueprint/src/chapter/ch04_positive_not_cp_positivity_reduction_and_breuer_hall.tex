@@ -1,24 +1,23 @@
 \section{Elementary positive-map examples}
 
-The reduction map and the automorphisms of the positive semidefinite cone are
-basic structural examples of positive maps. The reduction map has a simple
-trace form and an explicit Choi matrix; the automorphisms preserve the order
-cone and map it onto itself.
-
 \subsection{The reduction map}
 
+\begin{tntensors}
+    \tndeclare{T_\eta,T_0,T_1,T_{\mathrm{BH}}}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{\rho}{gate, green, wide=2}
+    \tndeclare{\sigma,\sigma^{T_1}}{gate, green, wide=2}
+    \tndeclare{U,U^\dagger}{gate, blue}
+    \tndeclare{C,C^\dagger}{matrix, yellow}
+\end{tntensors}
 \begin{definition}[Reduction map]
     \label{def:reduction_map}
     \lean{Matrix.reductionMap}
     \leanok
-    For a real parameter $\eta$, the reduction map on $\MN{D}$ is
-    \begin{align}
-        T_\eta(X)
-         & =\tr(X)\Id-\eta^{-1}X,
-        \label{eq:channel_reduction_map}
-    \end{align}
-    with the convention $T_0(X)=\tr(X)\Id$. This is
-    \cite[Equation~(3.11)]{Wolf2012Quantum}.
+    For a real parameter $\eta$, the reduction map $X\mapsto\tr(X)\Id-\eta^{-1}X$ on $\MN{D}$ is
+    \begin{tnmath}
+        \begin{equation} \tn{ T_\eta \\ } = \tn{ ) & ( \\ & } - \eta^{-1}\; \tn{ - \\ - } , \label{eq:channel_reduction_map} \end{equation}
+    \end{tnmath}
+    with the convention $T_0(X)=\tr(X)\Id$ \cite[Equation~(3.11)]{Wolf2012Quantum}.
 \end{definition}
 
 \begin{theorem}[The first reduction map is positive]
@@ -26,14 +25,12 @@ cone and map it onto itself.
     \lean{Matrix.reductionMap_one_isPositiveMap}
     \leanok
     \uses{def:positive_map, def:reduction_map}
-    For $D\ge 1$, the map $T_1(X)=\tr(X)\Id-X$ on $\MN{D}$ is positive.
+    The map $T_1(X)=\tr(X)\Id-X$ on $\MN{D}$ is positive.
 \end{theorem}
 
 \begin{proof}\leanok
-    If $X\ge 0$, diagonalize $X$. Its eigenvalues
-    $\lambda_1,\ldots,\lambda_D$ are non-negative, and each satisfies
-    $\lambda_j\le \sum_{i=1}^D\lambda_i=\tr(X)$. Therefore all eigenvalues
-    of $\tr(X)\Id-X$ are non-negative.
+    Each eigenvalue of $X\ge0$ satisfies
+    $\lambda_j\le \sum_{i=1}^D\lambda_i=\tr(X)$.
 \end{proof}
 
 \begin{theorem}[Self-duality of the reduction map]
@@ -42,17 +39,12 @@ cone and map it onto itself.
     \leanok
     \uses{def:reduction_map}
     The reduction map is self-dual for the trace pairing:
-    \begin{align}
-        \tr(T_\eta(\rho)X)
-         & =\tr(\rho T_\eta(X)).
-        \label{eq:channel_reduction_self_dual}
-    \end{align}
+    $\tr(T_\eta(\rho)X)=\tr(\rho T_\eta(X))$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Expanding both sides of (\ref{eq:channel_reduction_self_dual}) using
-    (\ref{eq:channel_reduction_map}) and bilinearity of the trace gives
-    $\tr(\rho)\tr(X)-\eta^{-1}\tr(\rho X)$ in each case.
+    By (\ref{eq:channel_reduction_map}) both sides are
+    $\tr(\rho)\tr(X)-\eta^{-1}\tr(\rho X)$.
 \end{proof}
 
 \begin{theorem}[Choi matrix of the reduction map]
@@ -62,21 +54,19 @@ cone and map it onto itself.
     \leanok
     \uses{def:reduction_map}
     For $D\ge 1$, the Choi matrix of the reduction map is
-    \begin{align}
-        \tau(T_\eta)
-         & =D^{-1}\Id-\eta^{-1}\ket{\Omega}\bra{\Omega}.
-        \label{eq:channel_reduction_choi}
-    \end{align}
+    \[
+        \tau(T_\eta)=D^{-1}\Id-\eta^{-1}\ket{\Omega}\bra{\Omega}.
+    \]
     At $\eta=n\in\N$ this is the entanglement witness $W_n$ of
     \cite[Chapter~3, Example~3.1]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
-    The trace term sends the $(a,b)$ slice of
-    $\ket{\Omega}\bra{\Omega}$ to its trace times the identity, giving
-    the contribution $D^{-1}\Id$. The second term is the Choi matrix of
-    $\eta^{-1}$ times the identity map, namely
-    $\eta^{-1}\ket{\Omega}\bra{\Omega}$.
+    Bend the legs of the map upwards and downwards:
+    \begin{tnmath}
+        \[ \tau(T_\eta) = \frac1D\; \tn{ T_\eta : left={i_1,j_1}, right={i_2,j_2} \\ }
+            = \frac1D\; \tn[up={i_1,i_2}, down={j_1,j_2}]{ | & | } - \frac{\eta^{-1}}{D}\; \tn[up={i_1,i_2}, down={j_1,j_2}]{ \cup & \\ \cap & } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Complete copositivity of the first reduction map]
@@ -89,7 +79,7 @@ cone and map it onto itself.
     \uses{def:reduction_map, def:decomposable_positive_map,
         thm:choi_rect_cp}
     For $D\ge1$, the map $T_1(X)=\tr(X)\Id-X$ is completely copositive and
-    hence decomposable. More precisely, the Choi matrix of
+    hence decomposable. The Choi matrix of
     $T_1\circ\theta$, where $\theta$ is transposition, is
     \begin{align}
         \tau(T_1\circ\theta) & =D^{-1}(\Id-F)\ge0,
@@ -99,17 +89,17 @@ cone and map it onto itself.
 \end{theorem}
 
 \begin{proof}\leanok
+    The trace of a transposed matrix is its trace, so
+    \begin{tnmath}
+        \[ \tn{ T_1 & \times : tall=2 \\ & } = \tn{ ) & ( & \times : tall=2 \\ & & } - \tn{ \times : tall=2 \\ } = \tn{ ) & ( \\ & } - \tn{ \times : tall=2 \\ } , \]
+    \end{tnmath}
+    and the two terms are $D$ times the Choi matrices $D^{-1}\Id$ and $D^{-1}F$.
     The operator $\Id-F$ is twice the orthogonal projector onto the
-    antisymmetric subspace, so it is positive semidefinite. The Choi criterion
-    therefore shows that $T_1\circ\theta$ is completely positive, which means
-    that $T_1$ is completely copositive. Taking the completely positive
-    summand to be zero gives a decomposable representation of $T_1$.
+    antisymmetric subspace, so $T_1\circ\theta$ is completely positive by the Choi criterion, and
+    $T_1=0+T_1$ is decomposable.
 \end{proof}
 
 \subsection{Automorphisms of the positive semidefinite cone}
-
-Invertible conjugations, with or without transposition, do more than preserve
-positivity: they are surjective on the positive semidefinite cone.
 
 \begin{definition}[Maps preserving the positive semidefinite cone]
     \label{def:maps_psd_cone_onto}
@@ -122,14 +112,10 @@ positivity: they are surjective on the positive semidefinite cone.
     (1) of \cite[Proposition~3.6]{Wolf2012Quantum}.
 \end{definition}
 
-For a positive semidefinite matrix $P$, Wolf introduces the cone $C(P)$ in the
-proof of the implication (1) $\Rightarrow$ (2) of
-\cite[Proposition~3.6]{Wolf2012Quantum}. Equation~\eqref{eq:psd_cone_face}
-is the definition of $C(P)$ below; it is not one of the standard-form equations
-for a positive map.
-The next results identify its linear span and compute its dimension. They
-supply the cone-dimension step used in the formalization of the full
-equivalence in Proposition~3.6 below.
+The cone $C(P)$ of a positive semidefinite $P$ serves in the
+proof of (1) $\Rightarrow$ (2) of
+\cite[Proposition~3.6]{Wolf2012Quantum}: a map that carries cones onto cones preserves the dimension of
+their spans, hence the rank of $P$.
 
 \begin{definition}[Wolf's cone $C(P)$]
     \label{def:psd_cone_face}
@@ -140,7 +126,7 @@ equivalence in Proposition~3.6 below.
         C(P)
          & :=\{A\in\MN{D}\mid \text{there is a real }c>0
              \text{ such that }P\ge cA\ge0\}.
-        \tag{3.42}\label{eq:psd_cone_face}
+        \tag{3.42}
     \end{align}
 \end{definition}
 
@@ -186,13 +172,9 @@ equivalence in Proposition~3.6 below.
 
 \begin{proof}\leanok
     \uses{lem:psd_cone_face_mem_iff}
-    The support-corner characterization gives the inclusion from left to right.
-    For the reverse inclusion, use that the positive semidefinite matrices span
-    $\MN{D}$ over $\C$. Compress such a spanning expression by $Q$. Every
-    compressed positive semidefinite matrix $QBQ$ is positive semidefinite and
-    supported on $Q$, hence belongs to $C(P)$ by
-    Lemma~\ref{lem:psd_cone_face_mem_iff}. Every matrix in the corner is equal
-    to its compression, which proves the reverse inclusion.
+    Lemma~\ref{lem:psd_cone_face_mem_iff} gives the inclusion from left to right.
+    Conversely, a matrix $A=QAQ$ is a combination of positive semidefinite matrices $B$, hence of the
+    $QBQ$, which belong to $C(P)$ by the same lemma.
 \end{proof}
 
 \begin{corollary}[Dimension of the cone span]
@@ -210,11 +192,8 @@ equivalence in Proposition~3.6 below.
 
 \begin{proof}\leanok
     \uses{thm:psd_cone_face_span}
-    By Theorem~\ref{thm:psd_cone_face_span}, the span is the matrix corner
-    supported on $Q=\supp(P)$. This corner is linearly equivalent to
-    $\MN{r}$, where $r=\rank(Q)$. The support projection has
-    $\rank(Q)=\rank(P)$, equivalently $\tr(Q)=\rank(P)$, so the corner has
-    complex dimension $r^2=\rank(P)^2$.
+    By Theorem~\ref{thm:psd_cone_face_span}, the span is the corner $Q\MN{D}Q\simeq\MN{r}$ with
+    $r=\rank(Q)=\rank(P)$.
 \end{proof}
 
 \begin{theorem}[Positive Hermitian-rank preservers]
@@ -240,7 +219,7 @@ equivalence in Proposition~3.6 below.
         T(X) & =YX^{\mathsf T}Y^\dagger
         \notag
     \end{align}
-    for every $X\in\MN{D}$. This is precisely the implication
+    for every $X\in\MN{D}$. This is the implication
     (2) $\Rightarrow$ (3) of \cite[Proposition~3.6]{Wolf2012Quantum}.
 \end{theorem}
 
@@ -265,18 +244,12 @@ equivalence in Proposition~3.6 below.
         \iff \lambda\in\sigma(H).
         \notag
     \end{align}
-    Thus $\widetilde T$ preserves the spectrum of every Hermitian matrix.
     Theorem~\ref{thm:hermitian_spectrum_preserver_classification} yields a
     unitary $U$ such that $\widetilde T(X)=UXU^\dagger$ for all $X$, or
     $\widetilde T(X)=UX^{\mathsf T}U^\dagger$ for all $X$. Since
-    $T(X)=S\widetilde T(X)S$, either formula has the required form with the
-    corrected denormalization factor
-    \begin{align}
-        Y & =\sqrt{T(\Id)}\,U.
-        \notag
-    \end{align}
-    This factor, rather than $U(T(\Id))^{-1/2}$ printed in the final line of
-    the cited proof, undoes the displayed normalization.
+    $T(X)=S\widetilde T(X)S$, either formula has the required form with
+    $Y=\sqrt{T(\Id)}\,U$; the final line of the cited proof prints
+    $U(T(\Id))^{-1/2}$ instead.
 \end{proof}
 
 \begin{theorem}[Conjugations preserve the positive semidefinite cone]
@@ -292,16 +265,11 @@ equivalence in Proposition~3.6 below.
 \end{theorem}
 
 \begin{proof}\leanok
-    Conjugation by any matrix preserves positive semidefiniteness. Moreover,
-    if $W=C^\dagger C$, then
-    $W^T=C^T\overline C=\overline C^\dagger\overline C\geq0$;
-    hence transposition also preserves positive semidefiniteness, and both maps
-    send the cone into itself. For surjectivity onto the cone, given
-    a positive semidefinite $A$, set
-    $W=Y^{-1}A(Y^{-1})^\dagger$, which is again positive semidefinite. Then
-    $YWY^\dagger=A$ proves the conjugation case, and
-    $Y(W^T)^TY^\dagger=A$ proves the transpose case, with $W$ and $W^T$
-    positive semidefinite.
+    Conjugation preserves positive semidefiniteness, and so does transposition: if $W=C^\dagger C$, then
+    $W^T=C^T\overline C=\overline C^\dagger\overline C\geq0$. For $A\ge0$ set
+    $W=Y^{-1}A(Y^{-1})^\dagger\ge0$. Then
+    $YWY^\dagger=A$ and
+    $Y(W^T)^TY^\dagger=A$, so both maps are onto the cone.
 \end{proof}
 
 \begin{theorem}[Automorphisms and rank-preserving maps]
@@ -347,16 +315,12 @@ equivalence in Proposition~3.6 below.
 
 \section{Positivity hierarchy and two-positive maps}
 
-The following family exhibits the strict hierarchy of positivity conditions
-and supplies the threshold statements used in the reduction criterion below.
-
 \subsection{The threshold of the reduction map and strictness of the chain}
 
 The cones of $k$-positive maps form a decreasing chain from the completely
-positive maps, at the top amplification dimension, down to the merely positive
-maps. This subsection shows that every inclusion between consecutive
-dimensions is strict. The witnesses are reduction maps, whose positivity
-threshold is the parameter itself.
+positive maps down to the positive
+maps. Every inclusion is strict, because the reduction map $T_\eta$ is $k$-positive exactly for
+$k\le\eta$.
 
 \begin{lemma}[Trace against rank]
     \label{lem:trace_sq_le_rank}
@@ -397,11 +361,10 @@ threshold is the parameter itself.
     the Choi quadratic form on all vectors $\psi$ of Schmidt rank at most $k$.
     Let $C$ be the coefficient matrix of $\psi$. Since
     $\braket{\Omega}{\psi}=D^{-1/2}\tr C$, the Choi matrix of $T_\eta$ gives
-    \begin{align}
-        \bra{\psi}\tau(T_\eta)\ket{\psi}
-         & =D^{-1}\bigl(\tr(C^\dagger C)-\eta^{-1}|\tr C|^2\bigr).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \bra{\psi}\tau(T_\eta)\ket{\psi} = \frac1D\Bigl( \tn[trace]{ C^\dagger & C } - \eta^{-1}\; \tn[trace]{ C^\dagger }\;\tn[trace]{ C } \Bigr)
+            = D^{-1}\bigl(\tr(C^\dagger C)-\eta^{-1}|\tr C|^2\bigr) . \]
+    \end{tnmath}
     If $\rank(C)\le k\le\eta$, Lemma~\ref{lem:trace_sq_le_rank} makes the right
     side non-negative. Conversely let $1\le k\le D$ and let $C$ be the projection
     onto the first $k$ coordinates. Then $\tr(C^\dagger C)=\tr C=k$, and the
@@ -413,9 +376,10 @@ threshold is the parameter itself.
     \label{cor:positivity_chain_strict}
     \lean{Matrix.exists_isNPositiveMap_not_succ}
     \leanok
-    \uses{thm:reduction_map_threshold}
-    Let $1\le k<D$. The reduction map $T_k$ on $\MN{D}$ is $k$-positive but not
-    $(k+1)$-positive. Hence every inclusion in Wolf's chain
+    \uses{thm:reduction_map_threshold, thm:k_positive_mono,
+        thm:d_positive_iff_completely_positive}
+    Let $1\le k<D$. There is a linear map on $\MN{D}$ that is $k$-positive but
+    not $(k+1)$-positive, namely the reduction map $T_k$. Hence every inclusion in Wolf's chain
     $T_{\mathrm{cp}}=T_D\subsetneq\cdots\subsetneq T_1$ of cones of positive maps
     is strict.
 \end{corollary}
@@ -423,14 +387,12 @@ threshold is the parameter itself.
 \begin{proof}
     \leanok
     The threshold equivalence holds at $k$ and at $k+1\le D$, and
-    $k\le\eta<k+1$ for $\eta=k$.
+    $k\le\eta<k+1$ for $\eta=k$. The inclusions of the chain are
+    Theorem~\ref{thm:k_positive_mono}, and $T_{\mathrm{cp}}=T_D$ is
+    Theorem~\ref{thm:d_positive_iff_completely_positive}.
 \end{proof}
 
 \section{The reduction criterion}
-
-The reduction map gives the operator inequality
-\cite[Equation~(3.18)]{Wolf2012Quantum} that constrains the reduced densities
-of a bipartite state whose Schmidt number is at most $n$.
 
 \begin{theorem}[Reduction-criterion identity]
     \label{thm:tensor_map_id_reduction}
@@ -447,27 +409,11 @@ of a bipartite state whose Schmidt number is at most $n$.
 
 \begin{proof}
     \leanok
-    Fix block indices $i_2,j_2$ on the second factor and write $\rho^{(i_2,j_2)}$
-    for the $D\times D$ slice $\rho^{(i_2,j_2)}_{i_1 j_1}=\rho_{(i_1,i_2),(j_1,j_2)}$
-    on the first factor. Its trace is the corresponding entry of $\rho_2$:
-    \begin{align}
-        \tr(\rho^{(i_2,j_2)})
-         & =\sum_{i_1}\rho_{(i_1,i_2),(i_1,j_2)}
-        =(\rho_2)_{i_2 j_2}.
-        \notag
-    \end{align}
-    Applying $T_\eta$ entry by entry gives
-    \begin{align}
-        ((T_\eta\otimes\id)(\rho))_{(i_1,i_2),(j_1,j_2)}
-         & =\tr(\rho^{(i_2,j_2)}) \delta_{i_1 j_1}
-        -\eta^{-1}\rho_{(i_1,i_2),(j_1,j_2)}
-        \notag                                     \\
-         & =(\rho_2)_{i_2 j_2} \delta_{i_1 j_1}
-        -\eta^{-1}\rho_{(i_1,i_2),(j_1,j_2)},
-        \notag
-    \end{align}
-    and the first term is exactly the $(i_1,i_2),(j_1,j_2)$ entry of
-    $\Id\otimes\rho_2$.
+    \begin{tnmath}
+        \[ (T_\eta\otimes\id)(\rho) = \tn{ T_\eta & \rho : block, wide=1, tall=2, left*2, right*2 \\ & }
+            \by{\eqref{eq:channel_reduction_map}} \tn{ ) & ( & \rho : block, wide=1, tall=2, left*2, right*2 \\ & & } - \eta^{-1}\; \tn{ \rho : block, wide=1, tall=2, left*2, right*2 \\ }
+            = \tn[trace=y_2]{ | & \rho & } - \eta^{-1}\; \tn{ \rho } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Reduction on the second factor]
@@ -481,19 +427,11 @@ of a bipartite state whose Schmidt number is at most $n$.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    Write $B^{(i_1,j_1)}$ for the second-factor block with entries
-    $B^{(i_1,j_1)}_{i_2 j_2}=\rho_{(i_1,i_2),(j_1,j_2)}$. Its trace is
-    \[
-        \tr(B^{(i_1,j_1)})
-        =\sum_{k_2}\rho_{(i_1,k_2),(j_1,k_2)}
-        =(\rho_1)_{i_1 j_1}.
-    \]
-    Applying $T_\eta$ to that block gives
-    \[
-        ((\id\otimes T_\eta)(\rho))_{(i_1,i_2),(j_1,j_2)}
-        =(\rho_1)_{i_1 j_1}\delta_{i_2 j_2}
-            -\eta^{-1}\rho_{(i_1,i_2),(j_1,j_2)}.
-    \]
+    \begin{tnmath}
+        \[ (\id\otimes T_\eta)(\rho) = \tn{ \rho : block, wide=1, tall=2, left*2, right*2 & T_\eta \\ & }
+            \by{\eqref{eq:channel_reduction_map}} \tn{ \rho : block, wide=1, tall=2, left*2, right*2 & ) & ( \\ & & } - \eta^{-1}\; \tn{ \rho : block, wide=1, tall=2, left*2, right*2 \\ }
+            = \tn[trace=y_2]{ \rho & & | } - \eta^{-1}\; \tn{ \rho } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Operator-implication step of the reduction criterion]
@@ -501,82 +439,53 @@ of a bipartite state whose Schmidt number is at most $n$.
     \lean{Matrix.reductionCriterion_left, Matrix.reductionCriterion_right}
     \leanok
     \uses{def:reduction_map, thm:tensor_map_id_reduction}
-    Let $n\ge 1$ and let $\rho$ be a bipartite matrix, with $\rho^{F}$ its image
-    under the factor swap $\rho^{F}_{(i_2,i_1),(j_2,j_1)}=\rho_{(i_1,i_2),(j_1,j_2)}$.
+    Let $n\ge 1$ and let $\rho$ be a bipartite matrix, with reduced densities $\rho_1$ and $\rho_2$ on
+    the first and second factors and with image under the factor swap
+    \begin{tnmath}
+        \[ \rho^F = \tn{ \times & \\ \rho & \\ \times & } . \]
+    \end{tnmath}
     If $(T_n\otimes\id)(\rho)\ge0$ then
     $n\,\Id\otimes\rho_2\ge\rho$, and if
     $(T_n\otimes\id)(\rho^{F})\ge0$ then
-    $n\,\rho_1\otimes\Id\ge\rho$, where $\rho_1$ and $\rho_2$ are the reduced
-    densities of $\rho$ on the first and second factors. Because the factor
-    swap is a unitary reindexing,
+    $n\,\rho_1\otimes\Id\ge\rho$. The second hypothesis is Wolf's
+    symmetric condition, since
     $(\id\otimes T_n)(\rho)\ge0
-        \iff(T_n\otimes\id)(\rho^{F})\ge0$, so the second hypothesis is Wolf's
-    symmetric condition
-    $(\id\otimes T_n)(\rho)\ge0$ expressed through the swap.
-
-    This is the second step of Wolf's two-step argument for
-    \cite[Equation~(3.18)]{Wolf2012Quantum}. The source states the inequalities
-    under the premise that $\rho$ has Schmidt number at most $n$, and reaches
-    $(T_n\otimes\id)(\rho)\ge0$ from that premise by the $n$-positivity of
-    $T_n$; that first step is taken here as the hypothesis rather than derived.
-    The first step and the composed full criterion with the Schmidt-number
-    premise are
+        \iff(T_n\otimes\id)(\rho^{F})\ge0$.
+    This is the second step of Wolf's argument for
+    \cite[Equation~(3.18)]{Wolf2012Quantum}; the first, from Schmidt number at most $n$ to
+    $(T_n\otimes\id)(\rho)\ge0$, is in
     Theorem~\ref{thm:reduction_criterion_of_schmidt_number}.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    By the reduction-criterion identity, $(T_n\otimes\id)(\rho)$ equals
-    $\Id\otimes\rho_2-n^{-1}\rho$. Scaling a positive semidefinite operator by
-    $n>0$ preserves positivity, so $n\,\Id\otimes\rho_2-\rho\ge0$, which is the
-    first inequality. For the second, the factor swap $F$ satisfies $F^2=\id$
-    and is a unitary reindexing, so it preserves positive semidefiniteness and
-    the order, and it exchanges the reduced densities and the two tensor slots:
-    $(\rho^{F})_2=\rho_1$ and
-    $(\Id\otimes(\rho^{F})_2-n^{-1}\rho^{F})^{F}
-        =\rho_1\otimes\Id-n^{-1}\rho$.
-    Applying the first form to $\rho^{F}$ gives
-    $n\,\Id\otimes(\rho^{F})_2-\rho^{F}\ge0$; conjugating by $F$ turns this into
+    By Theorem~\ref{thm:tensor_map_id_reduction}, $(T_n\otimes\id)(\rho)=\Id\otimes\rho_2-n^{-1}\rho$; multiply by
+    $n>0$. For $\rho^F$ in place of $\rho$ this is $n\,\Id\otimes\rho_1-\rho^{F}\ge0$, as
+    $(\rho^{F})_2=\rho_1$, and conjugation by the unitary $F$ gives
     $n\,\rho_1\otimes\Id-\rho\ge0$.
 \end{proof}
 
 \section{The Breuer--Hall map}
 
-Wolf defines the Breuer--Hall map in
-\cite[Chapter~3, Example~3.1]{Wolf2012Quantum} for an antisymmetric contraction
-$U$ on $\C^{D}$, namely $U^{\mathsf T}=-U$ and
-$U^{\dagger}U\le\Id$:
-\begin{align}
-    T_{\mathrm{BH}}(X)=\tr(X)\Id-X-U X^{\mathsf T}U^{\dagger}.
-    \notag
-\end{align}
-The contraction hypotheses are used for positivity. Wolf's subsequent
-indecomposability assertion is stated only for antisymmetric unitaries. The
-formalization preserves this distinction: positivity holds for antisymmetric
-contractions, while indecomposability is proved for antisymmetric unitaries in
-dimension $D>2$.
-
-Neither restriction may be discarded. At $D=2$, every antisymmetric unitary is
-a phase multiple of
-$J=\bigl(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\bigr)$, and
-$JX^{\mathsf T}J^{\dagger}=\tr(X)\Id-X$, so $T_{\mathrm{BH}}$ is the zero map.
-Moreover, the unitary hypothesis cannot be replaced by contractivity in the
-indecomposability conclusion: $U=0$ is an antisymmetric contraction and gives
-$T_{\mathrm{BH}}=T_1$, which is completely copositive and decomposable by
-Theorem~\ref{thm:reduction_map_one_completely_copositive}. This counterexample
-only refutes the unrestricted contraction generalization; no sharper
-classification of antisymmetric contractions is asserted here.
+For an antisymmetric contraction $U$ on $\C^{D}$, $U^{\mathsf T}=-U$ and
+$U^{\dagger}U\le\Id$, the Breuer--Hall map of \cite[Chapter~3, Example~3.1]{Wolf2012Quantum} is positive. For an
+antisymmetric unitary and $D>2$ it is also indecomposable, and neither restriction may be dropped.
 
 \begin{definition}[Breuer--Hall map]
     \label{def:breuer_hall_map}
     \lean{Matrix.breuerHallMap}
     \leanok
-    For a matrix $U$ on $\MN{D}$, the Breuer--Hall map on $\MN{D}$ is
-    \begin{align}
-        T_{\mathrm{BH}}(X) & =\tr(X) \Id-X-U\,X^{\mathsf T}U^{\dagger}.
-        \notag
-    \end{align}
+    For a matrix $U$ in $\MN{D}$, the Breuer--Hall map on $\MN{D}$ is
+    \begin{tnmath}
+        \[ \tn{ T_{\mathrm{BH}} \\ } = \tn{ ) & ( \\ & } - \tn{ - \\ - } - \tn{ U : matrix & \times : tall=2 \\ \bar U : matrix & }\,. \]
+    \end{tnmath}
 \end{definition}
+
+At $D=2$ every antisymmetric unitary is a phase multiple of
+$J=\bigl(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\bigr)$, and
+$JX^{\mathsf T}J^{\dagger}=\tr(X)\Id-X$, so $T_{\mathrm{BH}}=0$. The contraction $U=0$ gives
+$T_{\mathrm{BH}}=T_1$, which is decomposable by
+Theorem~\ref{thm:reduction_map_one_completely_copositive}.
 
 \begin{lemma}[The Breuer--Hall map on rank-one operators]
     \label{lem:breuer_hall_rankone}
@@ -584,14 +493,13 @@ classification of antisymmetric contractions is asserted here.
     \leanok
     \uses{def:breuer_hall_map}
     If $U$ is antisymmetric, $U^{\mathsf T}=-U$, and a contraction,
-    $U^{\dagger}U\le\Id$, then for every vector $v$ the image
-    $T_{\mathrm{BH}}(\ket{v}\bra{v})$ of the rank-one operator $\ket{v}\bra{v}$ is
-    positive semidefinite.
+    $U^{\dagger}U\le\Id$, then
+    $T_{\mathrm{BH}}(\ket{v}\bra{v})\ge0$ for every vector $v$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{def:breuer_hall_map}
+    \uses{def:breuer_hall_map, thm:gram_operator_bound}
     On $\ket{v}\bra{v}$ the image is
     \begin{align}
         T_{\mathrm{BH}}(\ket{v}\bra{v})
@@ -609,16 +517,16 @@ classification of antisymmetric contractions is asserted here.
         \notag
     \end{align}
     hence $\braket{v}{U\overline{v}}=0$. The contraction bound gives
-    $\lVert U\overline{v}\rVert\le\lVert v\rVert$. For any
-    $w$ the quadratic form is
-    $\lVert v\rVert^{2}\lVert w\rVert^{2}
-        -\lvert\braket{v}{w}\rvert^{2}
-        -\lvert\braket{U\overline{v}}{w}\rvert^{2}$,
-    which is non-negative because the two-vector Bessel inequality for the
-    orthogonal pair $v$, $U\overline{v}$ with
-    $\lVert U\overline{v}\rVert\le\lVert v\rVert$ gives
-    $\lvert\braket{v}{w}\rvert^{2} +\lvert\braket{U\overline{v}}{w}\rvert^{2}
-        \le\lVert v\rVert^{2}\lVert w\rVert^{2}$.
+    $\lVert U\overline{v}\rVert\le\lVert v\rVert$. Let $T$ be the matrix with
+    columns $v$ and $U\overline{v}$. Its Gram matrix is
+    $T^\dagger T=\operatorname{diag}(\lVert v\rVert^2,\lVert U\overline{v}\rVert^2)
+        \le\lVert v\rVert^2\Id$, so by Theorem~\ref{thm:gram_operator_bound}
+    \begin{align}
+        \ket{v}\bra{v}+\ket{U\overline{v}}\bra{U\overline{v}}
+         & =TT^\dagger\le\lVert v\rVert^2\Id,
+        \notag
+    \end{align}
+    which is the claim.
 \end{proof}
 
 \begin{theorem}[The Breuer--Hall map is positive]
@@ -634,11 +542,8 @@ classification of antisymmetric contractions is asserted here.
 \begin{proof}
     \leanok
     \uses{lem:breuer_hall_rankone}
-    A positive semidefinite matrix is a sum of rank-one operators
-    $\ket{v}\bra{v}$. By Lemma~\ref{lem:breuer_hall_rankone} the Breuer--Hall map
-    sends each such operator to a positive semidefinite matrix, and a sum of
-    positive semidefinite matrices is positive semidefinite, so $T_{\mathrm{BH}}$
-    is positive.
+    A positive semidefinite matrix is a sum of operators
+    $\ket{v}\bra{v}$, to which Lemma~\ref{lem:breuer_hall_rankone} applies.
 \end{proof}
 
 \begin{theorem}[The contraction generalization of indecomposability is false]
@@ -658,8 +563,7 @@ classification of antisymmetric contractions is asserted here.
 \end{theorem}
 
 \begin{proof}\leanok
-    Substitute $U=0$ into the defining formula. The twisted-transpose term
-    vanishes, leaving the first reduction map. Apply
+    For $U=0$ the last term of $T_{\mathrm{BH}}$ vanishes. Apply
     Theorem~\ref{thm:reduction_map_one_completely_copositive}.
 \end{proof}
 
@@ -683,7 +587,11 @@ classification of antisymmetric contractions is asserted here.
     indecomposability, write $F$ for the swap operator on
     $\C^{D}\otimes\C^{D}$ and $\ket{\Psi}$ for the $U$-twisted maximally
     entangled vector, $\Psi(i,k)=U(i,k)$, with unnormalized projector
-    $P_{0}=\ket{\Psi}\bra{\Psi}$. The witness is the bipartite state
+    $P_{0}=\ket{\Psi}\bra{\Psi}$:
+    \begin{tnmath}
+        \[ \ket\Psi = \tn{ U & | \\ \cup & } \qquad\qquad P_0 = \tn{ U & | \\ \cup & \\ \cap & \\ U^\dagger & | } \]
+    \end{tnmath}
+    The witness is the bipartite state
     \begin{align}
         \rho & =(\Id+F)+P_{0},
         \notag
@@ -698,16 +606,25 @@ classification of antisymmetric contractions is asserted here.
     where $P_{1}$ is the untwisted maximally entangled projector: the partial
     transpose of $\Id+F$ is $\Id+P_{1}$, and antisymmetry together with
     unitarity of $U$ gives
-    $P_{0}^{T_{1}}=(U^{\dagger}\otimes\Id)(\Id+F)(U\otimes\Id)-\Id$, so the
-    identity summands cancel and $\rho^{T_{1}}$ is again a sum of positive
-    semidefinite terms. Hence $\rho$ has the PPT property. The carrying
-    identity, valid for every bipartite $\sigma$ and proved by expanding all
-    tensor indices and contracting against $U^{\dagger}U=\Id$, is
+    \begin{tnmath}
+        \[ P_0^{T_1} = \tn{ \times : tall=2 & U : matrix \\ & \bar U : matrix } = \tn{ \bar U : matrix & \times : tall=2 \\ U : matrix & }
+            = (\bar U\otimes\Id)F(U^{\mathsf T}\otimes\Id) = (U^{\dagger}\otimes\Id)(\Id+F)(U\otimes\Id)-\Id , \]
+    \end{tnmath}
+    so $\rho^{T_{1}}\ge0$ and $\rho$ has the PPT property. For every bipartite $\sigma$,
     \begin{align}
         \tr\!\big[(T_{\mathrm{BH}}\otimes\id)(\sigma)\,P_{0}\big]
-         & =\tr(\sigma)-\tr(\sigma P_{0})-\tr(F\sigma).
+         & =\tr(\sigma)-\tr(\sigma P_{0})-\tr(F\sigma),
         \notag
     \end{align}
+    since the three terms of $T_{\mathrm{BH}}$ between $\bra{\Psi}$ and
+    $\ket{\Psi}$ are, by $U^{\dagger}U=\Id$ in the first and the last,
+    \begin{tnmath}
+        \begin{gather*}
+            \bra\Psi\,\Id\otimes\sigma_2\ket\Psi = \tr(\sigma_2) = \tr(\sigma) , \qquad\quad \bra\Psi\sigma\ket\Psi = \tr(\sigma P_0) , \\
+            \tn{ \cap & \\ U^\dagger & | \\ U & | \\ \sigma^{T_1} & \\ U^\dagger & | \\ U & | \\ \cup & } = \tn{ \cap & \\ \sigma^{T_1} & \\ \cup & }
+                = \tn[trace=y]{ \times & \\ \sigma & } = \tr(F\sigma) .
+        \end{gather*}
+    \end{tnmath}
     At $\sigma=\rho$ the three traces evaluate to $\tr(\rho)=D^{2}+2D$,
     $\tr(\rho P_{0})=D^{2}$, and $\tr(F\rho)=D^{2}$ --- the last two because
     antisymmetry gives $F\ket{\Psi}=-\ket{\Psi}$ --- and therefore
@@ -716,9 +633,8 @@ classification of antisymmetric contractions is asserted here.
          & =D(2-D)<0.
         \notag
     \end{align}
-    So the quadratic form of $(T_{\mathrm{BH}}\otimes\id)(\rho)$ at
-    $\ket{\Psi}$ is negative and $(T_{\mathrm{BH}}\otimes\id)(\rho)$ is not
-    positive semidefinite. By
+    So $(T_{\mathrm{BH}}\otimes\id)(\rho)$ is not
+    positive semidefinite, and by
     Theorem~\ref{thm:indecomposable_of_ppt_witness}, $T_{\mathrm{BH}}$ is not
     decomposable.
 \end{proof}

@@ -1,14 +1,12 @@
 \section{Supporting results for the Perron--Frobenius theorem}
 \label{ch:qpf_supporting_results}
-This section supplies the compactness, gauge, similarity, and finite-sum
-calculations used earlier in this chapter.
+Compactness, gauge, similarity, and finite-sum calculations of this chapter.
 
 \section{Density matrices, Brouwer's theorem, and Ces\`aro limits}
 \label{sec:app_qpf_density}
 
 Write $\mc{D}_D$ for the density matrices of
-Definition~\ref{def:density_matrices}. The next results provide the compact
-convex domain and the limit argument used for channel fixed points.
+Definition~\ref{def:density_matrices}.
 
 \begin{theorem}[Density matrices are compact]\label{thm:density_compact}
     \lean{densityMatrices_isCompact}
@@ -168,59 +166,12 @@ convex domain and the limit argument used for channel fixed points.
 \section{Canonical-gauge algebra}
 \label{sec:app_qpf_gauge}
 
-For the right-canonical gauge in
-Theorem~\ref{thm:right_canonical_gauge}, each summand becomes
-\begin{align}
-    (S^{-1}A^iS)(S^{-1}A^iS)^\dagger
-     & =S^{-1}A^iSS^\dagger(A^i)^\dagger(S^\dagger)^{-1}
-    \notag                                               \\
-     & =S^{-1}A^i\rho(A^i)^\dagger(S^\dagger)^{-1}.
-    \notag
-\end{align}
-Hence
-\begin{align}
-    \sum_iA'^i(A'^i)^\dagger
-     & =S^{-1}\E_A(\rho)(S^\dagger)^{-1}
-    =S^{-1}\rho(S^\dagger)^{-1}
-    =\Id.
-    \notag
-\end{align}
-For the left-canonical gauge in Theorem~\ref{thm:left_canonical_gauge},
-\begin{align}
-    (SA^iS^{-1})^\dagger(SA^iS^{-1})
-     & =(S^\dagger)^{-1}(A^i)^\dagger S^\dagger SA^iS^{-1}
-    \notag                                                 \\
-     & =(S^\dagger)^{-1}(A^i)^\dagger\sigma A^iS^{-1},
-    \notag
-\end{align}
-and therefore
-\begin{align}
-    \sum_i(A'^i)^\dagger A'^i
-     & =(S^\dagger)^{-1}
-    \left(\sum_i(A^i)^\dagger\sigma A^i\right)S^{-1}
-    =(S^\dagger)^{-1}\sigma S^{-1}
-    =\Id.
-    \notag
-\end{align}
-
-\begin{align}
-    (B^i)^\dagger B^i
-     & =\sigma^{-1/2}(A^i)^\dagger
-    \sigma^{1/2}\sigma^{1/2}A^i\sigma^{-1/2}
-    \notag                                                 \\
-     & =\sigma^{-1/2}(A^i)^\dagger\sigma A^i\sigma^{-1/2}.
-    \notag
-\end{align}
-Summing, substituting the adjoint fixed-point equation, and cancelling the
-outer square-root factors yields
-\begin{align}
-    \sum_i(B^i)^\dagger B^i
-     & =\sigma^{-1/2}
-    \left(\sum_i(A^i)^\dagger\sigma A^i\right)\sigma^{-1/2}
-    =\sigma^{-1/2}\sigma\sigma^{-1/2}
-    =\Id.
-    \notag
-\end{align}
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{\rho,\rho^{1/2},\rho^{-1/2}}{matrix, green}
+    \end{tntensors}
+    The Hermitian choice $S=\sigma^{1/2}$ in Theorem~\ref{thm:left_canonical_gauge} gives
+    $B^i=\sigma^{1/2}A^i\sigma^{-1/2}$ and $\sum_i(B^i)^\dagger B^i=\Id$.
 
 \begin{theorem}[Trace-preserving gauge from an adjoint fixed point, Kraus form]%
     \label{thm:kraus_tp_gauge_from_adjoint_fixed}
@@ -235,24 +186,16 @@ outer square-root factors yields
 
 \begin{proof}\leanok
     \uses{thm:left_canonical_gauge}
-    Self-adjointness of $\rho^{1/2}$ gives
-    \begin{align}
-        B_i^\dagger B_i
-         & =\rho^{-1/2}K_i^\dagger\rho^{1/2}\rho^{1/2}K_i\rho^{-1/2}
-          =\rho^{-1/2}K_i^\dagger\rho K_i\rho^{-1/2}.
-        \notag
-    \end{align}
-    Summing, substituting the adjoint fixed-point equation, and cancelling the
-    outer square-root factors yields
-    \begin{align}
-        \sum_iB_i^\dagger B_i
-         & =\rho^{-1/2}\Big(\sum_iK_i^\dagger\rho K_i\Big)\rho^{-1/2}
-          =\rho^{-1/2}\rho\rho^{-1/2}
-          =\Id.
-        \notag
-    \end{align}
+    By $\rho^{1/2}\rho^{1/2}=\rho$ and the adjoint fixed-point equation,
+    \begin{tnmath}
+        \[ \sum_iB_i^\dagger B_i = \tn{ ( & \rho^{1/2} & K & \rho^{-1/2} \\ & \bar\rho^{1/2} & \bar K & \bar\rho^{-1/2} } = \tn{ (\rho & K & \rho^{-1/2} \\ & \bar K & \bar\rho^{-1/2} } = \tn{ (\rho & \rho^{-1/2} \\ & \bar\rho^{-1/2} } = \Id . \]
+    \end{tnmath}
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{L,R}{matrix, green}
+\end{tntensors}
 \begin{theorem}[Left fixed point and gauge of a trace-factorized map]%
     \label{thm:qpf_trace_factor_gauge}
     \lean{Kraus.mapLM_conjTranspose_eq_self_of_eq_trace_smul,
@@ -269,13 +212,10 @@ outer square-root factors yields
 
 \begin{proof}\leanok
     \uses{thm:kraus_tp_gauge_from_adjoint_fixed}
-    For every $X\in\MN{D}$, trace duality gives
-    \begin{align}
-        \tr(E^*(L)X)
-         & =\tr(LE(X))=\tr(LX)\tr(LR)=\tr(LX).
-        \notag
-    \end{align}
-    Nondegeneracy of the trace pairing gives $E^*(L)=L$.
+    Close the hypothesis with $L$ on the left:
+    \begin{tnmath}
+        \[ \tn{ A \\ \bar A } = \tn{ R) & (L \\ & } \qquad\Longrightarrow\qquad E^*(L) = \tn{ (L & A \\ & \bar A } = \tn{ (L & R) & (L \\ & & } = \tr(LR)\,L = L . \]
+    \end{tnmath}
     When $L$ is positive definite,
     Theorem~\ref{thm:kraus_tp_gauge_from_adjoint_fixed} applies.
 \end{proof}
@@ -283,6 +223,11 @@ outer square-root factors yields
 \section{Similarity bookkeeping}
 \label{sec:app_qpf_similarity}
 
+\begin{tntensors}
+    \tndeclare{E}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{C,C^{-1}}{matrix, yellow}
+    \tndeclare{X}{matrix, green}
+\end{tntensors}
 \begin{lemma}[Similarity is an involution]%
     \label{lem:similarity_involution}
     \lean{similarityMap_similarityMap_inv}
@@ -291,21 +236,13 @@ outer square-root factors yields
     write $S_C(E)(X)=C^{-1}E(CXC^\dagger)(C^\dagger)^{-1}$ for the
     similarity transform by $C$. The transforms by $C$ and $C^{-1}$ compose
     to the identity:
-    \begin{align}
-        S_{C^{-1}}(S_C(E))(X)
-         & =C\left[C^{-1}E\!\left(C(C^{-1}X(C^\dagger)^{-1})C^\dagger\right)
-                 (C^\dagger)^{-1}\right]C^\dagger \notag \\
-         & =E(X).
-        \label{eq:qpf_similarity_involution}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} S_{C^{-1}}(S_C(E))(X) = \tn{ C & C^{-1} & E & C & C^{-1} & X) \\ \bar C & \bar C^{-1} & & \bar C & \bar C^{-1} & } = \tn{ E & X) \\ & } = E(X) . \label{eq:qpf_similarity_involution} \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    Direct computation: the inner conjugation
-    $C(C^{-1}X(C^\dagger)^{-1})C^\dagger$ collapses to $X$
-    using $CC^{-1} = \Id$ and $(C^\dagger)^{-1}C^\dagger = \Id$, and the
-    outer conjugation by $C(\,\cdot\,)C^\dagger$ then cancels the inner
-    $C^{-1}(\,\cdot\,)(C^\dagger)^{-1}$ on $E(X)$ for the same reason.
+    $CC^{-1}=\Id$ on both sides of $E$.
 \end{proof}
 
 \begin{lemma}[Irreducibility is invariant under similarity]%
@@ -321,12 +258,8 @@ outer square-root factors yields
 
 \begin{proof}\leanok
     \uses{lem:similarity_irred, lem:similarity_involution}
-    The forward direction follows from Lemma~\ref{lem:similarity_irred}
-    applied with the inverse $C^{-1}$, whose determinant is also nonzero:
-    if the similarity transform of $E$ by $C$ is irreducible, then so is its
-    similarity transform by $C^{-1}$, which equals $E$ by
-    (\ref{eq:qpf_similarity_involution}). The reverse direction is
-    Lemma~\ref{lem:similarity_irred} itself with $c = 1$.
+    Lemma~\ref{lem:similarity_irred} with $c=1$ for $E$ and $C$, and for the transform
+    of $E$ by $C$ and $C^{-1}$, by (\ref{eq:qpf_similarity_involution}).
 \end{proof}
 
 \section{Auxiliary Perron reductions}
@@ -403,7 +336,7 @@ outer square-root factors yields
         \label{eq:qpf_exp_truncation}
     \end{align}
     This is the finite-sum core of
-    \cite[Theorem~6.2(3)]{Wolf2012Quantum}. Complete positivity is not used.
+    \cite[Theorem~6.2(3)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}

@@ -1,8 +1,5 @@
 \section{Supporting results for the Wielandt bound}
 \label{ch:wielandt_supporting_results}
-This section collects exact-word, cumulative-span, augmentation, blocking,
-complementary-gap, and one-step padding results used by the main
-quantitative argument earlier in this chapter.
 
 \section{Exact-word and block-injectivity support}
 \label{sec:app_wielandt_exact_word_support}
@@ -15,20 +12,14 @@ quantitative argument earlier in this chapter.
     Let $K=(K_i)_{i=0}^{d-1}$ be a family in $\MN{D}$ and let $L\geq0$.
     The length-$L$ products of the adjoint family $(K_i^\dagger)_i$ span
     $\MN{D}$ if and only if the length-$L$ products of $K$ span $\MN{D}$.
-    This includes $L=0$, $d=0$, and $D=0$.
 \end{theorem}
 
 \begin{proof}\leanok
     For $w=(i_1,\ldots,i_L)$, conjugate transposition gives
     $(K_{i_1}^\dagger\cdots K_{i_L}^\dagger)^\dagger
-    =K_{i_L}\cdots K_{i_1}$.
-    Reversal permutes the length-$L$ words. Induction on linear combinations,
-    using $(aX)^\dagger=\overline aX^\dagger$ and
-    $(X+Y)^\dagger=X^\dagger+Y^\dagger$, therefore sends the span for the
-    adjoint family into the span for $K$.
-    If the former is full, apply this inclusion to $X^\dagger$ to obtain
-    every $X\in\MN{D}$ in the latter. Applying the same argument to the
-    adjoint family proves the converse because $(K_i^\dagger)^\dagger=K_i$.
+    =K_{i_L}\cdots K_{i_1}$, and reversal permutes the words of length $L$. So
+    $X\mapsto X^\dagger$, which maps $\MN{D}$ onto itself, exchanges the two
+    spans.
 \end{proof}
 
 \begin{lemma}[Two-sided span from one nonzero matrix]
@@ -54,8 +45,6 @@ quantitative argument earlier in this chapter.
 \section{Cumulative-span and spectral linear algebra}
 \label{sec:app_wielandt_cumulative_support}
 
-The next two lemmas connect irreducible matrix actions with the cumulative word
-span used throughout Chapter~\ref{ch:wielandt}.
 
 \begin{theorem}[Fitting decomposition]\label{thm:fitting_decomp}
     \lean{Wielandt.isNilpotent_restrict_maxGenEigenspace_zero,
@@ -73,12 +62,10 @@ span used throughout Chapter~\ref{ch:wielandt}.
     Invertibility on nonzero generalized eigenspaces follows
     because $f-\mu$ is nilpotent there, so
     $f=\mu(1-(1-f/\mu))$ is invertible.
-    Over an algebraically closed field the generalized eigenspaces are
-    independent and span $V$, so these are the two parts of the Fitting
-    decomposition of $f$.
-    In~\cite{Sanz2010Quantum} and \cite[Lemma~6.3(b)]{Wolf2012Quantum},
-    the Jordan normal form is used directly.
-    The argument is phrased in terms of generalized eigenspaces instead.
+    Over an algebraically closed field the generalized eigenspaces are independent
+    and span $V$, so these are the two parts of the Fitting decomposition of $f$.
+    The Jordan normal form is used in the same place
+    in~\cite{Sanz2010Quantum} and \cite[Lemma~6.3(b)]{Wolf2012Quantum}.
 \end{proof}
 
 \begin{theorem}[Nilpotent power bound]\label{thm:nilpotent_pow_bound}
@@ -115,6 +102,10 @@ span used throughout Chapter~\ref{ch:wielandt}.
 \label{sec:app_wielandt_blocking_support}
 \label{sec:rectangular_span}
 
+\begin{tntensors}
+    \tndeclare{K,K^{[L]}}{mps, gray}
+    \tndeclare{X}{matrix, yellow}
+\end{tntensors}
 \begin{definition}[Blocked family]
     \label{def:kraus_block}
     \lean{Kraus.block}
@@ -122,8 +113,10 @@ span used throughout Chapter~\ref{ch:wielandt}.
     \uses{def:kraus_eval_word}
     Let $K=\{K_i\}_{i\in I}$ be a family of matrices on~$\C^n$ and $L\geq0$.
     The \emph{blocked family} $K^{[L]}$ is indexed by the words
-    $w=(w_0,\ldots,w_{L-1})\in I^L$ of length~$L$, with
-    $K^{[L]}_w=K_{w_0}\cdots K_{w_{L-1}}$.
+    $w=(w_0,\ldots,w_{L-1})\in I^L$ of length~$L$:
+    \begin{tnmath}
+        \[ \tn{ K^{[L]} : up[heavy]=w } = \tn{ K : up=w_0 & K : up=w_1 & \cdots & K : up=w_{L-1} } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Words of blocks]
@@ -135,13 +128,12 @@ span used throughout Chapter~\ref{ch:wielandt}.
     \uses{def:kraus_block}
     A word of blocks $(w^1,\ldots,w^N)$ evaluates under $K^{[L]}$ to the
     evaluation under~$K$ of the concatenated word $w^1\cdots w^N$ of
-    length~$NL$; in particular $(K^{[L]})^{[M]}=K^{[ML]}$ once a word of
+    length~$NL$. In particular $(K^{[L]})^{[M]}=K^{[ML]}$, where a word of
     $M$ blocks of length~$L$ is read as a word of length~$ML$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Induction on the number of blocks, using that word evaluation sends
-    concatenation to multiplication.
+    Word evaluation sends concatenation to multiplication.
 \end{proof}
 
 \begin{theorem}[Blocking identities for exact word spans]
@@ -177,9 +169,10 @@ span used throughout Chapter~\ref{ch:wielandt}.
 \end{theorem}
 
 \begin{proof}\leanok
-    Induction on~$L$: splitting a word of length $L+1$ into its first letter
-    and the rest writes $\E_{K^{[L+1]}}(X)$ as
-    $\sum_i K_i\,\E_{K^{[L]}}(X)\,K_i^\dagger$.
+    A sum over words of length $L$ is a sum over each of their letters:
+    \begin{tnmath}
+        \[ \E_{K^{[L]}}(X) = \sum_{|w|=L}K_wXK_w^\dagger = \tn{ K & K & \cdots & K & X) \\ \bar K & \bar K & \cdots & \bar K & } = (\E_K)^L(X) . \]
+    \end{tnmath}
 \end{proof}
 
 \section{Complementary-gap consequences}

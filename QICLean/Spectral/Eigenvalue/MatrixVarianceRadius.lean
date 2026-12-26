@@ -198,15 +198,22 @@ theorem exists_rightVariance_maximizer (hd : 0 < d) (A : Mat) :
     densityMatrices_isCompact.exists_isMaxOn (densityMatrices_nonempty hd) hc.continuousOn
   exact ⟨ρ, hρ, fun σ hσ => hmax hσ⟩
 
+/-- The empty matrix has trace zero, so a density matrix has positive dimension. -/
+private theorem nonempty_fin_of_mem_densityMatrices {ρ : Mat} (hρ : ρ ∈ densityMatrices d) :
+    Nonempty (Fin d) := by
+  by_contra h
+  rw [not_nonempty_iff] at h
+  exact zero_ne_one ((Matrix.trace_eq_zero_of_isEmpty ρ).symm.trans hρ.2)
+
 /-- The expectation at a maximizing density matrix gives the best scalar. Its
 squared approximation error is the maximal variance, and the squared error at
 any competing scalar increases by at least the squared displacement. -/
-theorem rightVariance_scalar_certificate (hd : 0 < d) (A : Mat) {ρ : Mat}
+theorem rightVariance_scalar_certificate (A : Mat) {ρ : Mat}
     (hρ : ρ ∈ densityMatrices d)
     (hmax : ∀ σ ∈ densityMatrices d, rightVariance A σ ≤ rightVariance A ρ) :
     ‖A - (A * ρ).trace • 1‖ ^ 2 = rightVariance A ρ ∧
       ∀ z : ℂ, rightVariance A ρ + ‖(A * ρ).trace - z‖ ^ 2 ≤ ‖A - z • 1‖ ^ 2 := by
-  let : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  have := nonempty_fin_of_mem_densityMatrices hρ
   let B : Mat := A - (A * ρ).trace • 1
   have hρ' : rightEnergy B ρ = rightVariance A ρ := by
     simp [B, rightEnergy_sub_scalar_eq_rightVariance_add A hρ]
@@ -218,25 +225,25 @@ theorem rightVariance_scalar_certificate (hd : 0 < d) (A : Mat) {ρ : Mat}
 
 /-- A density state maximizes right variance exactly when it attains the squared
 operator norm after shifting by its own expectation. -/
-theorem rightVariance_maximizer_iff (hd : 0 < d) (A : Mat) {ρ : Mat}
+theorem rightVariance_maximizer_iff (A : Mat) {ρ : Mat}
     (hρ : ρ ∈ densityMatrices d) :
     (∀ σ ∈ densityMatrices d, rightVariance A σ ≤ rightVariance A ρ) ↔
       ‖A - (A * ρ).trace • 1‖ ^ 2 = rightVariance A ρ := by
-  refine ⟨fun hmax => (rightVariance_scalar_certificate hd A hρ hmax).1, ?_⟩
+  refine ⟨fun hmax => (rightVariance_scalar_certificate A hρ hmax).1, ?_⟩
   intro hc σ hσ
-  let : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  have := nonempty_fin_of_mem_densityMatrices hρ
   have hb := rightEnergy_le_sq_l2_opNorm (A - (A * ρ).trace • 1) hσ
   rw [rightEnergy_sub_scalar_eq_rightVariance_add A hσ, hc] at hb
   linarith [sq_nonneg ‖(A * σ).trace - (A * ρ).trace‖]
 
 /-- A maximizing density has its range in the norming eigenspace of the centered
 Gram matrix. Conversely, this range condition for its own center implies maximality. -/
-theorem rightVariance_maximizer_iff_centered_gram_mul (hd : 0 < d) (A : Mat) {ρ : Mat}
+theorem rightVariance_maximizer_iff_centered_gram_mul (A : Mat) {ρ : Mat}
     (hρ : ρ ∈ densityMatrices d) :
     (∀ σ ∈ densityMatrices d, rightVariance A σ ≤ rightVariance A ρ) ↔
       let B := A - (A * ρ).trace • 1
       (Bᴴ * B) * ρ = ((‖B‖ ^ 2 : ℝ) : ℂ) • ρ := by
-  let : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  have := nonempty_fin_of_mem_densityMatrices hρ
   let B : Mat := A - (A * ρ).trace • 1
   let G : Mat := ((‖B‖ ^ 2 : ℝ) : ℂ) • 1 - Bᴴ * B
   have hB := posSemidef_conjTranspose_mul_self B
@@ -256,7 +263,7 @@ theorem rightVariance_maximizer_iff_centered_gram_mul (hd : 0 < d) (A : Mat) {ρ
   have hmul : G * ρ = ((‖B‖ ^ 2 : ℝ) : ℂ) • ρ - (Bᴴ * B) * ρ := by
     rw [show G = ((‖B‖ ^ 2 : ℝ) : ℂ) • 1 - Bᴴ * B from rfl, sub_mul,
       Matrix.smul_mul, one_mul]
-  rw [rightVariance_maximizer_iff hd A hρ]
+  rw [rightVariance_maximizer_iff A hρ]
   constructor
   · intro heq
     have hre : (G * ρ).trace.re = 0 := by
@@ -276,7 +283,7 @@ matrix in operator norm, including nonnormal matrices. -/
 theorem existsUnique_min_rightVariance_scalar (hd : 0 < d) (A : Mat) :
     ∃! c : ℂ, ∀ z : ℂ, ‖A - c • 1‖ ≤ ‖A - z • 1‖ := by
   obtain ⟨ρ, hρ, hmax⟩ := exists_rightVariance_maximizer hd A
-  obtain ⟨heq, hs⟩ := rightVariance_scalar_certificate hd A hρ hmax
+  obtain ⟨heq, hs⟩ := rightVariance_scalar_certificate A hρ hmax
   refine ⟨(A * ρ).trace, fun z => ?_, fun z hz => ?_⟩
   · have hb := hs z
     rw [← heq] at hb

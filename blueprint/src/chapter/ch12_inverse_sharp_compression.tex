@@ -12,8 +12,7 @@ densities and put
 For $j\in\{Q,Y,V\}$, define
 $M_j(v)=\sum_\ell p_{j,\ell}\exp(-v\log p_{j,\ell})$,
 where $p_{j,\ell}$ are the eigenvalues of $\rho_j$ and zero
-eigenvalues contribute zero. The moment assumptions below are explicit;
-their derivation from the Hamiltonian is a separate result.
+eigenvalues contribute zero.
 
 \begin{theorem}[One sharp rate for all retained components]
   \label{thm:actual_component_inverse_sharp_uniform}
@@ -43,7 +42,7 @@ their derivation from the Hamiltonian is a separate result.
   \end{align}
   Then $\operatorname{Re}\langle f,A_k^{-1}f\rangle\leq c_k\|w\|^2$.
   The constant is chosen before all state, label, copy, moment and
-  cutoff data. The vector $u$ and its component may be zero.
+  cutoff data.
 \end{theorem}
 \begin{proof}
   \leanok
@@ -57,6 +56,5 @@ their derivation from the Hamiltonian is a separate result.
   permits replacing it by $k$ in the quadratic loss.
   All three binomial factors are bounded using
   $\log\binom{k}{|B|}\leq kh(\tau)$.
-  Multiplication by the nonnegative squared component norm proves
-  the assertion, including when that norm vanishes.
+  Multiply by the squared component norm.
 \end{proof}

@@ -507,24 +507,14 @@ theorem generator_unique
     exact this
   -- Both have derivatives at 0
   have hd1 : HasDerivWithinAt
-      (fun t : ℝ => expSemigroupCLM (endEquiv L) t) (endEquiv L) (Set.Ici 0) 0 := by
-    exact @HasDerivAt.hasDerivWithinAt ℝ _ (MatrixCLM (Fin D))
-      ContinuousLinearMap.toNormedAddCommGroup
-      (ContinuousLinearMap.toNormedSpace : NormedSpace ℝ (MatrixCLM (Fin D)))
-      (f := fun t : ℝ => expSemigroupCLM (endEquiv L) t)
-      (f' := endEquiv L) (x := 0) (s := Set.Ici 0)
-      (hasDerivAt_expSemigroupCLM_zero (endEquiv L))
+      (fun t : ℝ => expSemigroupCLM (endEquiv L) t) (endEquiv L) (Set.Ici 0) 0 :=
+    (hasDerivAt_expSemigroupCLM_zero (endEquiv L)).hasDerivWithinAt
   -- Congr: since the functions agree on Ici 0, f₂ also has derivative L within Ici 0
   have hd2 : HasDerivWithinAt (fun t : ℝ => expSemigroupCLM (endEquiv L) t) (endEquiv L')
       (Set.Ici 0) 0 := by
     have hd2' : HasDerivWithinAt
-        (fun t : ℝ => expSemigroupCLM (endEquiv L') t) (endEquiv L') (Set.Ici 0) 0 := by
-      exact @HasDerivAt.hasDerivWithinAt ℝ _ (MatrixCLM (Fin D))
-        ContinuousLinearMap.toNormedAddCommGroup
-        (ContinuousLinearMap.toNormedSpace : NormedSpace ℝ (MatrixCLM (Fin D)))
-        (f := fun t : ℝ => expSemigroupCLM (endEquiv L') t)
-        (f' := endEquiv L') (x := 0) (s := Set.Ici 0)
-        (hasDerivAt_expSemigroupCLM_zero (endEquiv L'))
+        (fun t : ℝ => expSemigroupCLM (endEquiv L') t) (endEquiv L') (Set.Ici 0) 0 :=
+      (hasDerivAt_expSemigroupCLM_zero (endEquiv L')).hasDerivWithinAt
     exact hd2'.congr (fun x hx => hCLM x hx) (by simpa using hCLM 0 (by simp))
   -- Ici 0 has unique differentials at 0
   exact (uniqueDiffWithinAt_Ici 0).eq_deriv _ hd1 hd2

@@ -2,8 +2,7 @@
 
 The low-density argument of~\cite[Proposition~prop:albootstrap-ld,
     lines 1112--1128]{Arad2016RigorousRG} uses the least dimension of a
-viable subspace for each spectral target. The following results concern
-these natural minima and the scalar count used in the argument.
+viable subspace for each spectral target.
 
 \begin{theorem}[Restriction of a viable target]
     \label{thm:viable_target_restriction}
@@ -33,9 +32,8 @@ these natural minima and the scalar count used in the argument.
 \end{theorem}
 \begin{proof}
     \leanok
-    The set of dimensions of viable subspaces is a nonempty subset of
-    the natural numbers: it contains $\dim M$, since $M$ is viable.
-    Its least member is the dimension of an actual viable subspace.
+    $M$ itself is viable, so the set of dimensions of viable subspaces is a nonempty
+    set of natural numbers.
 \end{proof}
 
 \begin{theorem}[Increasing minima for increasing targets]
@@ -51,9 +49,8 @@ these natural minima and the scalar count used in the argument.
 \begin{proof}
     \leanok
     \uses{thm:viable_minimum,thm:viable_target_restriction}
-    Choose an attained minimum for each target. The space $W_{j+1}$
-    is also viable for $T_j$, so the minimum property gives
-    $p_j\le\dim W_{j+1}=p_{j+1}$.
+    Choose a minimum for each target. The space $W_{j+1}$ is viable for $T_j$ as well,
+    so $p_j\le p_{j+1}$.
 \end{proof}
 
 \begin{theorem}[A finite index exceeding a prescribed dimension]

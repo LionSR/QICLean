@@ -6,10 +6,10 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
 import QICLean.Algebra.Matrix.MatrixAux
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 
 /-!
 # Dropping a nonnegative spectral term from a commuting exponential
@@ -32,18 +32,19 @@ and both merge moments are separate mathematical inputs to that estimate.
 
 section
 
-open scoped ComplexOrder MatrixOrder Matrix.Norms.Operator
+open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 namespace Matrix
-variable {n I : Type*} [Fintype n] [DecidableEq n] [Fintype I] [DecidableEq I]
+variable {n : Type*} [Fintype n] [DecidableEq n]
 
-private theorem exp_smul_hom_real {P : I → Matrix n n ℂ}
-    (hP : IsOrthogonalResolution P) (a : ℝ) (x : I → ℝ) :
-    NormedSpace.exp ((a : ℂ) • hP.hom (fun i => (x i : ℂ))) =
-      hP.hom (fun i => (Real.exp (a * x i) : ℂ)) := by
-  rw [← map_smul, hP.exp_hom]
-  congr 1
-  funext i
-  simp only [Pi.smul_apply, smul_eq_mul, ← Complex.ofReal_mul, Complex.ofReal_exp]
+/-- Real scalar exponentials expressed in the functional calculus of their
+Hermitian generator. Auxiliary to AKLV, Lemma 6.6(2). -/
+theorem IsHermitian.exp_real_smul_eq_cfc {B : Matrix n n ℂ}
+    (hB : B.IsHermitian) (s : ℝ) :
+    NormedSpace.exp ((s : ℂ) • B) = cfc (fun x : ℝ ↦ Real.exp (s * x)) B := by
+  rw [Complex.coe_smul, ← CFC.real_exp_eq_normedSpace_exp
+    ((IsSelfAdjoint.all s).smul hB.isSelfAdjoint),
+    ← cfc_comp_const_mul s Real.exp B Real.continuous_exp.continuousOn
+      hB.isSelfAdjoint]
 
 /-- Spectral compression drops the nonnegative part of a commuting exponent.
 Auxiliary to OpenAI area-law Section 7, lines 553–555. -/
@@ -52,60 +53,34 @@ theorem spectralProjectionGE_exp_smul_sub_le {G H : Matrix n n ℂ}
     {a : ℝ} (ha : 0 ≤ a) :
     spectralProjectionGE G 0 * NormedSpace.exp ((a : ℂ) • (H - G)) *
       spectralProjectionGE G 0 ≤ NormedSpace.exp ((a : ℂ) • H) := by
-  classical
-  have hc (g : hG.eigenvalueSet) (h : hH.eigenvalueSet) :
-      Commute (hG.spectralProj g) (hH.spectralProj h) :=
-    (hH.commute_spectralProj (hG.commute_spectralProj hGH g).symm h).symm
-  let R := hG.isOrthogonalResolution_spectralProj.prod
-    hH.isOrthogonalResolution_spectralProj hc
-  have hE (p : hG.eigenvalueSet × hH.eigenvalueSet) :
-      (hG.spectralProj p.1 * hH.spectralProj p.2).IsHermitian :=
-    ((hG.isHermitian_spectralProj p.1).commute_iff
-      (hH.isHermitian_spectralProj p.2)).mp (hc p.1 p.2)
-  have hmG : R.hom (fun p => ((p.1 : ℝ) : ℂ)) = G :=
-    (hG.isOrthogonalResolution_spectralProj.prod_hom_fst
-      hH.isOrthogonalResolution_spectralProj R _).trans hG.eq_hom.symm
-  have hmH : R.hom (fun p => ((p.2 : ℝ) : ℂ)) = H :=
-    (hG.isOrthogonalResolution_spectralProj.prod_hom_snd
-      hH.isOrthogonalResolution_spectralProj R _).trans hH.eq_hom.symm
-  have hmJ : R.hom (fun p => ((if 0 ≤ (p.1 : ℝ) then 1 else 0 : ℝ) : ℂ)) =
-      spectralProjectionGE G 0 :=
-    (hG.isOrthogonalResolution_spectralProj.prod_hom_fst
-      hH.isOrthogonalResolution_spectralProj R _).trans
-        (hG.spectralProjectionGE_eq_cfc 0 |>.trans
-          (hG.cfc_eq_hom (fun t => if 0 ≤ t then 1 else 0))).symm
-  have hmHG : R.hom (fun p => (((p.2 : ℝ) - (p.1 : ℝ) : ℝ) : ℂ)) = H - G := by
-    calc
-      _ = R.hom (fun p => ((p.2 : ℝ) : ℂ)) -
-          R.hom (fun p => ((p.1 : ℝ) : ℂ)) := by
-        rw [← map_sub]
-        congr 1
-        funext p
-        simp only [Pi.sub_apply, Complex.ofReal_sub]
-      _ = _ := by rw [hmG, hmH]
-  have hExpHG : NormedSpace.exp ((a : ℂ) • (H - G)) =
-      R.hom (fun p => (Real.exp (a * ((p.2 : ℝ) - (p.1 : ℝ))) : ℂ)) :=
-    (congrArg (fun M => NormedSpace.exp ((a : ℂ) • M)) hmHG).symm.trans
-      (exp_smul_hom_real R a _)
-  have hExpH : NormedSpace.exp ((a : ℂ) • H) =
-      R.hom (fun p => (Real.exp (a * (p.2 : ℝ)) : ℂ)) :=
-    (congrArg (fun M => NormedSpace.exp ((a : ℂ) • M)) hmH).symm.trans
-      (exp_smul_hom_real R a _)
-  rw [← hmJ, hExpHG, hExpH, ← map_mul, ← map_mul, Matrix.le_iff, ← map_sub]
-  have hfun : ((fun p : hG.eigenvalueSet × hH.eigenvalueSet =>
-        (Real.exp (a * (p.2 : ℝ)) : ℂ)) -
-      (fun p => ((if 0 ≤ (p.1 : ℝ) then 1 else 0 : ℝ) : ℂ)) *
-        (fun p => (Real.exp (a * ((p.2 : ℝ) - (p.1 : ℝ))) : ℂ)) *
-          (fun p => ((if 0 ≤ (p.1 : ℝ) then 1 else 0 : ℝ) : ℂ))) =
-      fun p => ((Real.exp (a * (p.2 : ℝ)) -
-        if 0 ≤ (p.1 : ℝ) then Real.exp (a * ((p.2 : ℝ) - (p.1 : ℝ))) else 0 : ℝ) : ℂ) := by
-    funext p
-    by_cases hg : 0 ≤ (p.1 : ℝ) <;> simp [hg]
-  rw [hfun]
-  refine R.posSemidef_hom hE fun p => ?_
-  split_ifs with hg
-  · exact sub_nonneg.mpr (Real.exp_le_exp.mpr (by linarith [mul_nonneg ha hg]))
-  · simpa only [sub_zero] using (Real.exp_pos _).le
+  have hcont (f : ℝ → ℝ) : ContinuousOn f (spectrum ℝ G) := G.finite_real_spectrum.continuousOn f
+  set J := spectralProjectionGE G 0
+  set R := NormedSpace.exp (((a / 2 : ℝ) : ℂ) • H)
+  set V := NormedSpace.exp (((-a : ℝ) : ℂ) • G) with hV
+  have hR : Rᴴ = R := by
+    rw [← exp_conjTranspose, conjTranspose_smul, hH.eq, Complex.star_def, Complex.conj_ofReal]
+  have hRR : R * R = NormedSpace.exp ((a : ℂ) • H) := by
+    rw [← exp_add_of_commute _ _ (Commute.refl _), ← add_smul, ← Complex.ofReal_add, add_halves]
+  have hRG : Commute G R := (hGH.smul_right _).exp_right
+  have hRJ : Commute J R := hRG.cfc_real _
+  have hRV : Commute V R := (hRG.smul_left _).exp_left
+  have hexp : NormedSpace.exp ((a : ℂ) • (H - G)) = R * V * R := by
+    rw [mul_assoc, hRV.eq, ← mul_assoc, hRR, ← exp_add_of_commute _ _
+      ((hGH.symm.smul_left _).smul_right _), Complex.ofReal_neg, neg_smul, smul_sub, sub_eq_add_neg]
+  -- on the retained subspace `e^{-aG}` is at most the identity
+  have hJV : J * V * J ≤ 1 := by
+    rw [hV, hG.exp_real_smul_eq_cfc, show J = cfc _ G from rfl, ← cfc_mul _ _ G (hcont _) (hcont _),
+      ← cfc_mul _ _ G (hcont _) (hcont _)]
+    refine cfc_le_one _ G fun x _ ↦ ?_
+    split_ifs with hx
+    · simpa using mul_nonneg ha hx
+    · simp
+  have h := star_right_conjugate_le_conjugate hJV R
+  rw [star_eq_conjTranspose, hR, mul_one, hRR] at h
+  rw [hexp]
+  convert h using 1
+  simp only [mul_assoc]
+  rw [← hRJ.eq, ← mul_assoc J R, hRJ.eq, mul_assoc]
 
 /-- A supported positive trace weight may drop the nonnegative spectral term.
 Auxiliary to OpenAI area-law Section 7, lines 553–555. -/
@@ -148,16 +123,6 @@ open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 namespace Matrix
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
-
-/-- Real scalar exponentials expressed in the functional calculus of their
-Hermitian generator. Auxiliary to AKLV, Lemma 6.6(2). -/
-theorem IsHermitian.exp_real_smul_eq_cfc {B : Matrix n n ℂ}
-    (hB : B.IsHermitian) (s : ℝ) :
-    NormedSpace.exp ((s : ℂ) • B) = cfc (fun x : ℝ ↦ Real.exp (s * x)) B := by
-  rw [Complex.coe_smul, ← CFC.real_exp_eq_normedSpace_exp
-    ((IsSelfAdjoint.all s).smul hB.isSelfAdjoint),
-    ← cfc_comp_const_mul s Real.exp B Real.continuous_exp.continuousOn
-      hB.isSelfAdjoint]
 
 /-- The inverse exponential suppresses the high-energy subspace.
 Auxiliary to AKLV, arXiv:1301.1162v1, Lemmas 6.6 and 6.7. -/

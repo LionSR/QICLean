@@ -23,18 +23,13 @@ Local source: `Notes/WolfNoteTexSource/ch01_deconstructing_quantum.tex`,
 lines 600--614 (proposition, proof, and the licensing remark discussed
 below).
 
-**Scope restriction**: Wolf's Proposition 1.6 is stated for a positive map
-`T : 𝒜 → ℬ` between *unital $C^*$-algebras*, with the hypothesis "`𝒜` or `ℬ`
-is commutative" read as commutativity of the whole algebra. Wolf's own proof
-is given only in finite dimensions and only ever uses that the *outputs of
-`T` involved in the argument* commute pairwise (his remark after the proof:
-"the algebra structure of `𝒜` was never used, so complete positivity also
-holds for positive maps which map an operator system to any commutative
-$C^*$-algebra"). `HasCommutingRange` below formalizes exactly this weaker,
-range-only hypothesis, which is what the proof actually establishes; it is
-implied by (not equivalent to) "the codomain is commutative" when `T`'s
-domain and codomain are both taken to be the *full* matrix algebra `M_D(ℂ)`,
-since `M_D(ℂ)` itself is commutative only for `D ≤ 1`. Documented in
+Wolf's proposition concerns a positive map `T : 𝒜 → ℬ` between unital
+$C^*$-algebras, one of them commutative, and he proves it in finite
+dimensions. The statements here concern maps between full matrix algebras and
+use only `HasCommutingRange`, the property of the codomain on which Wolf's
+argument rests (his remark after the proof: "the algebra structure of `𝒜` was
+never used"). The proposition for unital `*`-subalgebras of matrix algebras
+follows in `QICLean/Channel/ConditionalExpectation/CommutativeSubalgebra.lean`. See
 `docs/paper-gaps/wolf_prop16_cp_positivity_commutative_side.tex`.
 
 ## Main definitions

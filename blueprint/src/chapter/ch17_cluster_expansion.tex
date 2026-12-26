@@ -313,6 +313,13 @@ consists of terms whose supports meet the cluster support
     A \emph{cluster} of $A\subseteq K$ is a $G$-connected subset $C\subseteq A$
     with $A\cap\partial C=\emptyset$. A family $U$ of subsets of $K$ is
     \emph{admissible} if $C\cap\partial C'=\emptyset$ for all $C,C'\in U$.
+    For terms on the edges of a square lattice, two clusters of a set $A$ (red) and the boundary of each of them
+    (orange):
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.4]{ \wire (2,2), (3,2) : red \\ \wire (3,2), (3,3) : red \\ \wire (7,2), (8,2) : red \\
+                \wire (1,2), (2,2) : orange \\ \wire (2,1), (2,2) : orange \\ \wire (2,2), (2,3) : orange \\ \wire (3,1), (3,2) : orange \\ \wire (3,2), (4,2) : orange \\ \wire (2,3), (3,3) : orange \\ \wire (3,3), (4,3) : orange \\ \wire (3,3), (3,4) : orange \\
+                \wire (6,2), (7,2) : orange \\ \wire (7,1), (7,2) : orange \\ \wire (7,2), (7,3) : orange \\ \wire (8,1), (8,2) : orange \\ \wire (8,2), (8,3) : orange \\ \wire (8,2), (9,2) : orange \\ : point \for x=1..9, y=1..4 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Clusters that meet]
@@ -718,9 +725,7 @@ cluster expansion. The first turns its bound on expectation values into a bound
 in trace norm. The second extends the expansion to every temperature by taking an
 even power of the high-temperature operator, eq.~(mplt) of
 \cite[lines 1303--1317]{Hastings2006Solving}. This section proves the first step
-and the positivity of the even power for general operators. The truncated
-density matrix $\rho(\beta,l_{\mathrm{proj}})$ of the cluster expansion enters
-only through the hypotheses. Its error bound at every temperature
+and the positivity of the even power; the error bound at every temperature
 \cite[lines 1322--1349]{Hastings2006Solving} is proved in
 Section~\ref{sec:hastings_temperature_error}. The trace norm of a square matrix $D$ is
 $\|D\|_1=\operatorname{Tr}\sqrt{D^\dagger D}$, and $\|O\|$ is the operator norm.
@@ -1156,8 +1161,6 @@ obstructions are recorded in~\cite{gap:alvv16_cluster_approximation}.
         \leq(e^\beta-1)^{|U|}.
         \label{eq:mandatory_cluster_part_norm}
     \end{align}
-    The real number $\lambda$ is any supplied lower energy. The background
-    $H$ need not be the sum of the selected terms.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:hastings_cluster_part}
@@ -1184,17 +1187,14 @@ obstructions are recorded in~\cite{gap:alvv16_cluster_approximation}.
     At each word length, partition the words containing $U$ according to
     their exact letter set $A$. The possible sets $A$ form a finite
     family. Summing their convergent word series gives
-    (\ref{eq:mandatory_cluster_part_support_sum}). Word order and repeated
-    occurrences of a label are retained in this partition.
+    (\ref{eq:mandatory_cluster_part_support_sum}).
 \end{proof}
 
 
 \subsection{A normalized tail for an interaction-label cutoff}
 
-The cutoff in this subsection counts interaction labels. It differs from
-both physical-site support and the unrestricted estimate discussed
-in~\cite{gap:alvv16_cluster_approximation}. No positivity of the individual
-interactions is imposed.
+The cutoff in this subsection counts interaction labels, not sites, unlike the
+unrestricted estimate discussed in~\cite{gap:alvv16_cluster_approximation}.
 
 \begin{definition}[Intervals of interaction labels]
     \label{def:cluster_label_intervals}
@@ -1336,8 +1336,6 @@ interactions is imposed.
         \leq\exp(N^2b^r)-1.
         \label{eq:normalized_cluster_label_tail}
     \end{align}
-    The number $\lambda$ is any lower energy. No commutation of the terms
-    is required for this estimate.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:mandatory_cluster_part_norm, thm:cluster_label_window_geometry,
@@ -1355,7 +1353,6 @@ interactions is imposed.
     \end{align}
     This changes both the normalization and the cutoff of the printed
     estimate in~\cite[lines 1270--1291 and 1935--1968]{Arad2016RigorousRG}.
-    It does not assert that estimate or a matrix product representation.
 \end{proof}
 
 
@@ -1369,8 +1366,6 @@ For a fixed criterion of large components, write
             A\text{ has no large component}}}E_A.
     \label{eq:retained_allowed_labels}
 \end{align}
-Every operator in (\ref{eq:retained_allowed_labels}) is a finite sum of
-the existing exact-label coefficients.
 
 \begin{lemma}[Clusters of separated supports]
     \label{thm:clusters_separated_supports}
@@ -1457,7 +1452,10 @@ the existing exact-label coefficients.
         \label{eq:cluster_path_exterior_sides}
     \end{align}
     The exterior $K\setminus(C\cup\partial C)$ equals $L(C)\cup R(C)$,
-    and these sets are disjoint and have no edge between them.
+    and these sets are disjoint and have no edge between them:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ L(C) : region, blue, below \on (1,1)..(4,1) \\ C : region, red, below \on (6,1)..(9,1) \\ R(C) : region, blue, below \on (11,1)..(13,1) \\ \wire (x,1), (x+1,1) \for x=1..12 \\ : point \for x=1..13 \\ : point, orange \at (5,1), (10,1) \\ \partial C : note, above \on (5,1) \\ \partial C : note, above \on (10,1) }\,. \]
+    \end{tnmath}
     Similarly, deleting a single label $p$ leaves the separated sets
     $L_p=\{j:j<p\}$ and $R_p=\{j:p<j\}$.
 \end{lemma}
@@ -1496,8 +1494,7 @@ For the density matrix at nonzero temperature, \cite[lines
 every site carries one index, every site carries an operator acting on it
 alone, and the coefficients are products of functions of finite range. Every
 Trotter product of the terms of an interaction has this form exactly, with
-indices only on the supports of its factors. The error between a Trotter
-product and the Gibbs operator is not estimated here. The neighbourhoods are
+indices only on the supports of its factors. The neighbourhoods are
 arbitrary; on a finite metric lattice they are the balls of radius $R$ about
 the centres of the terms, as in the source.
 
@@ -1543,7 +1540,6 @@ the centres of the terms, as in the source.
     $X\subseteq N_{i_0}$.
     Every operator supported on $X$ has a matrix product form with these
     coefficient neighborhoods.
-    The centre need not belong to $X$, and $X$ may be empty.
     This is the supported-factor expansion
     in~\cite[lines 1053--1061]{Hastings2006Solving}.
 \end{lemma}
@@ -1606,8 +1602,7 @@ the centres of the terms, as in the source.
         \label{eq:hastings_trotter_product_radius}
         \Bigl[\prod_{j=1}^m\exp\bigl(\tfrac zn H_{k_j}\bigr)\Bigr]^n
     \end{align}
-    has a matrix product form with the neighbourhoods $N_i$. Neither Hermiticity nor
-    nonempty supports are required. On a finite metric lattice with $N_i$ the
+    has a matrix product form with the neighbourhoods $N_i$. On a finite metric lattice with $N_i$ the
     radius-$R$ ball about $i$ and $z=-\beta$, this is the radius-based construction
     of~\cite[lines 1053--1077]{Hastings2006Solving}: the Trotter product has a matrix
     product form of range $R$.
@@ -1733,7 +1728,7 @@ form \cite[lines 1256--1320]{Hastings2006Solving}.
     than $l$. Then the truncated operator $\rho(\beta,l)$ is in matrix product
     form of range $l$. This is the matrix product form at high temperature
     of~\cite[lines 1256--1279]{Hastings2006Solving}, on every finite metric
-    lattice. The local index count is given below.
+    lattice.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -1774,7 +1769,7 @@ form \cite[lines 1256--1320]{Hastings2006Solving}.
     \begin{align*}
         M_i=\#\{k:d(i,c_k)\le l+R\}.
     \end{align*}
-    The actual diameter-truncated operator $\rho(\beta,l)$ has a matrix
+    The diameter-truncated operator $\rho(\beta,l)$ has a matrix
     product form of range $l$ with site index sets satisfying
     \begin{align*}
         |\mathcal A_i|\le d_i^2(1+2^{M_i}).
@@ -1818,9 +1813,7 @@ form \cite[lines 1256--1320]{Hastings2006Solving}.
     eq.~(mplt) of \cite[lines 1303--1317]{Hastings2006Solving}, with positive
     semidefiniteness in place of the source's positive definiteness, which
     would need $\rho(\beta/m,l_{\mathrm{proj}})$ to be
-    invertible~\cite{gap:hastings05_mplt_positivity}. The local index ranges
-    and their growth under powers are proved in
-    Lemma~\ref{thm:hastings_truncated_index_count}.
+    invertible~\cite{gap:hastings05_mplt_positivity}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hastings_product_form_mul}
@@ -1879,17 +1872,13 @@ every cut \cite[lines 1298--1303 and 1971--2013]{Arad2016RigorousRG}.
     $r\geq1$ and a label $p$, corresponding to the physical cut after
     site $p$. In (\ref{eq:retained_allowed_labels}), retain supports
     whose label components have fewer than $r$ labels. For every real
-    $\beta$, their actual selected expansion satisfies
+    $\beta$, their selected expansion satisfies
     \begin{align}
         M_r=F(L_p)F(R_p)+
         \sum_{\substack{C\text{ an interval of labels} \\p\in C,\ |C|<r}}
         E_C\bigl(F(L(C))F(R(C))\bigr).
         \label{eq:physical_cluster_crossing_decomposition}
     \end{align}
-    All factors are the finite sums in
-    (\ref{eq:retained_allowed_labels}). Neither Hermiticity nor
-    positivity of the interactions is needed for this identity.
-    When $r=1$ the sum over crossing components is empty.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:retained_crossing_component_sum,
@@ -1964,14 +1953,12 @@ every cut \cite[lines 1298--1303 and 1971--2013]{Arad2016RigorousRG}.
         ManyBody.ClusterExpansion.operatorSchmidtRank_truncatedExp_nearestNeighbor_le}
     \leanok
     \uses{def:hastings_truncated_expansion}
-    Let $r\geq1$, $q\geq1$, and let the interactions have the actual
-    designated nearest-neighbour supports. For every real $\beta$,
+    Let $r\geq1$, $q\geq1$, and let the interactions have the designated nearest-neighbour supports. For every real $\beta$,
     at an interior cut the selected operator satisfies
     \begin{align}
         \operatorname{OSR}(M_r)
         \leq1+(r-1)^2q^r\leq r^2q^r.\notag
     \end{align}
-    No Hermiticity or positivity is required.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_cluster_crossing_decomposition,

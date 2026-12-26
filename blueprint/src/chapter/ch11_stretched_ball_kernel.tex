@@ -26,9 +26,8 @@ lines 141--159.
         \label{eq:stretched_ball_kernel}
     \end{align}
     Every radius $n$ is regarded as a finite nonnegative real radius.
-    The sum is the real infinite sum, with value zero if the series
-    does not converge.  Theorem~\ref{thm:stretched_ball_summable}
-    establishes convergence under the counting hypotheses used below.
+    The value is zero if the series does not converge; it converges under the counting hypotheses of
+    Theorem~\ref{thm:stretched_ball_summable}.
 \end{definition}
 
 \begin{lemma}[Nonnegativity of the shell kernel]
@@ -76,8 +75,6 @@ lines 141--159.
     \end{align}
     Then the series
     $\sum_{n=0}^{\infty}C e^{-cn^\alpha}K_n(y,z)$ is summable.
-    No finiteness of $Y$, site-count bound, or separate sign assumption
-    on $B$ is required; the $n=0$ label bound already implies $B\geq0$.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -94,9 +91,7 @@ lines 141--159.
     \end{align}
     The right side is summable by
     Theorem~\ref{thm:stretched_moment_summable} with $p=2$,
-    followed by multiplication by $CB$.
-    Comparison of norms proves convergence.  In particular, this is
-    absolute convergence of the actual shell series.
+    followed by multiplication by $CB$. By comparison the series converges absolutely.
 \end{proof}
 
 \begin{theorem}[Uniform weighted row bound]
@@ -126,9 +121,7 @@ lines 141--159.
         \end{aligned}
         \label{eq:stretched_ball_weighted_row}
     \end{align}
-    The remaining decay rate is exactly $c-a2^\alpha$.
-    The fourth moment is finite, and no assumption $\alpha\leq1$
-    is needed.
+    The fourth moment is finite.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -156,13 +149,10 @@ lines 141--159.
         \end{aligned}
         \label{eq:stretched_ball_shell_bound}
     \end{align}
-    The equality uses $(2n)^\alpha=2^\alpha n^\alpha$ for
-    nonnegative bases, including $n=0$.
     The majorant is summable by
     Theorem~\ref{thm:stretched_moment_summable} with $p=4$ and
     rate $\eta>0$.  Sum~(\ref{eq:stretched_ball_shell_bound}) over
-    $n$ using the established convergence, then factor out $CBV$.
-    This gives~(\ref{eq:stretched_ball_weighted_row}).
+    $n$ to get~(\ref{eq:stretched_ball_weighted_row}).
 \end{proof}
 
 \begin{theorem}[Explicit half-rate choice of the spatial weight]
@@ -187,19 +177,11 @@ lines 141--159.
 \begin{proof}
     \leanok
     \uses{thm:stretched_ball_weighted_row}
-    Since $2^\alpha>0$ and $c>0$, the chosen $a$ is positive.
-    Direct cancellation gives
-    $c-\bigl(c/(2\cdot2^\alpha)\bigr)2^\alpha=c/2>0$.
-    Apply Theorem~\ref{thm:stretched_ball_weighted_row} with this
-    value of $a$.
+    Apply Theorem~\ref{thm:stretched_ball_weighted_row}; here $c-a2^\alpha=c/2>0$.
 \end{proof}
 
 The constant in~(\ref{eq:stretched_ball_half_rate}) uses the moment
 $M_4(c/2,\alpha)$, which is at least $1$, the term $n=0$.  It depends only on
-$C,B,V,c,\alpha$; there is no factor involving the total number of
-labels or sites.  Thus fixed quadratic counting constants give
-a bound uniform over finite domains.  Repeated anchor positions
-are retained in the label counts.  By
-Lemma~\ref{lem:stretched_ball_zero}, all entries at infinite pair
-distance vanish before the real-distance convention is used in
-the row weights.
+    $C,B,V,c,\alpha$, so the bound is uniform over finite domains with the same quadratic counting constants.
+    Repeated anchor positions are counted with their multiplicity.  By
+    Lemma~\ref{lem:stretched_ball_zero}, entries at infinite distance vanish, whatever their weight.

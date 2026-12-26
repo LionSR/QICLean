@@ -10,6 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Matrix.Order
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Mathlib.LinearAlgebra.ExteriorPower.Basis
 
 /-!
 # Compound matrices and weak log-majorization
@@ -82,138 +83,34 @@ def compoundMatrix (k : ℕ) (A : Matrix (Fin d) (Fin d) ℂ) :
     Matrix (CompoundIndex d k) (CompoundIndex d k) ℂ :=
   fun I J ↦ (A.submatrix (compoundEmb I) (compoundEmb J)).det
 
-/-- Every injective function `Fin k → Fin d` factors uniquely as a `k`-element subset paired with
-a permutation of `Fin k`. -/
-private def injEquivCompoundProdPerm (k d : ℕ) :
-    {f : Fin k → Fin d // Function.Injective f} ≃ CompoundIndex d k × Equiv.Perm (Fin k) where
-  toFun f :=
-    let s : Finset (Fin d) := Finset.univ.image f.val
-    have hs : s.card = k := by
-      rw [Finset.card_image_of_injective _ f.property, Finset.card_fin]
-    let K : CompoundIndex d k := ⟨s, hs⟩
-    let σ : Fin k ≃ Fin k := Equiv.ofBijective
-      (fun r ↦ (s.orderIsoOfFin hs).symm
-        ⟨f.val r, Finset.mem_image_of_mem f.val (Finset.mem_univ r)⟩)
-      (by
-        rw [Fintype.bijective_iff_injective_and_card]
-        refine ⟨fun r₁ r₂ h ↦ ?_, rfl⟩
-        have h' : (s.orderIsoOfFin hs
-            ((s.orderIsoOfFin hs).symm ⟨f.val r₁,
-                Finset.mem_image_of_mem f.val (Finset.mem_univ r₁)⟩)
-            : Fin d) =
-            (s.orderIsoOfFin hs
-            ((s.orderIsoOfFin hs).symm ⟨f.val r₂,
-                Finset.mem_image_of_mem f.val (Finset.mem_univ r₂)⟩)
-            : Fin d) := congrArg (fun j ↦ (s.orderIsoOfFin hs j : Fin d)) h
-        simp only [OrderIso.apply_symm_apply] at h'
-        exact f.property h')
-    (K, σ)
-  invFun p := ⟨fun r ↦ compoundEmb p.1 (p.2 r), (compoundEmb p.1).injective.comp p.2.injective⟩
-  left_inv f := by
-    refine Subtype.ext (funext fun r ↦ ?_)
-    change ((Finset.univ.image f.val).orderIsoOfFin
-        (by rw [Finset.card_image_of_injective _ f.property, Finset.card_fin])
-      (((Finset.univ.image f.val).orderIsoOfFin
-        (by rw [Finset.card_image_of_injective _ f.property, Finset.card_fin])).symm
-        ⟨f.val r, Finset.mem_image_of_mem f.val (Finset.mem_univ r)⟩) : Fin d) = f.val r
-    simp only [OrderIso.apply_symm_apply]
-  right_inv p := by
-    rcases p with ⟨K, σ⟩
-    have hinj : Function.Injective (fun r ↦ compoundEmb K (σ r)) :=
-      (compoundEmb K).injective.comp σ.injective
-    have hs : Finset.univ.image (fun r ↦ compoundEmb K (σ r)) = K.val := by
-      rw [← compoundEmb_map_univ K]
-      ext x
-      simp only [Finset.mem_image, Finset.mem_map, Finset.mem_univ, true_and,
-        RelEmbedding.coe_toEmbedding]
-      exact ⟨fun ⟨r, hr⟩ ↦ ⟨σ r, hr⟩, fun ⟨r, hr⟩ ↦ ⟨σ.symm r, by simp [hr]⟩⟩
-    have hcard : (Finset.univ.image (fun r ↦ compoundEmb K (σ r))).card = k := by
-      rw [Finset.card_image_of_injective _ hinj, Finset.card_fin]
-    have hK : (⟨Finset.univ.image (fun r ↦ compoundEmb K (σ r)), hcard⟩ : CompoundIndex d k) = K :=
-      Subtype.ext hs
-    apply Prod.ext hK
-    refine Equiv.ext fun r ↦ ?_
-    apply (compoundEmb K).injective
-    let s := Finset.univ.image (fun j ↦ compoundEmb K (σ j))
-    have h1 := congrArg (fun L : CompoundIndex d k ↦ compoundEmb L
-      ((s.orderIsoOfFin hcard).symm
-        ⟨compoundEmb K (σ r), Finset.mem_image_of_mem _ (Finset.mem_univ r)⟩)) hK
-    have h2 : compoundEmb ⟨s, hcard⟩
-        ((s.orderIsoOfFin hcard).symm
-          ⟨compoundEmb K (σ r), Finset.mem_image_of_mem _ (Finset.mem_univ r)⟩) =
-        compoundEmb K (σ r) := by
-      change (s.orderIsoOfFin hcard ((s.orderIsoOfFin hcard).symm
-        ⟨compoundEmb K (σ r), Finset.mem_image_of_mem _ (Finset.mem_univ r)⟩) : Fin d) = _
-      simp only [OrderIso.apply_symm_apply]
-    simpa [Equiv.ofBijective_apply, s] using h1.symm.trans h2
+/-- The compound matrix is the matrix of the `k`-th exterior power of `A` in the basis of wedge
+products of the standard basis. -/
+private lemma compoundMatrix_apply_eq_toMatrix (k : ℕ) (A : Matrix (Fin d) (Fin d) ℂ)
+    (I J : Set.powersetCard (Fin d) k) :
+    compoundMatrix k A I J =
+      LinearMap.toMatrix ((Pi.basisFun ℂ (Fin d)).exteriorPower k)
+        ((Pi.basisFun ℂ (Fin d)).exteriorPower k) (exteriorPower.map k A.mulVecLin) I J := by
+  rw [LinearMap.toMatrix_apply, exteriorPower.basis_apply, exteriorPower.basis_repr_apply,
+    exteriorPower.ιMulti_family, exteriorPower.map_apply_ιMulti,
+    exteriorPower.ιMultiDual_apply_ιMulti, ← det_transpose]
+  change det _ = det _
+  congr 1
+  ext r c
+  simp [compoundEmb, Set.powersetCard.ofFinEmbEquiv_symm_apply]
 
 /-- **Cauchy--Binet theorem:** the `k`-th compound matrix is multiplicative. -/
 theorem compoundMatrix_mul (k : ℕ) (A B : Matrix (Fin d) (Fin d) ℂ) :
     compoundMatrix k (A * B) = compoundMatrix k A * compoundMatrix k B := by
-  classical
+  have h (I J : Set.powersetCard (Fin d) k) : compoundMatrix k (A * B) I J =
+      ∑ K : Set.powersetCard (Fin d) k, compoundMatrix k A I K * compoundMatrix k B K J := by
+    simp only [compoundMatrix_apply_eq_toMatrix, ← Matrix.mul_apply, mulVecLin_mul,
+      exteriorPower.map_comp]
+    rw [LinearMap.toMatrix_comp _ ((Pi.basisFun ℂ (Fin d)).exteriorPower k)]
   ext I J
-  simp only [compoundMatrix, Matrix.mul_apply]
-  have h1 : ((A * B).submatrix (compoundEmb I) (compoundEmb J)).det =
-      ∑ f : Fin k → Fin d,
-        (∏ r : Fin k, A (compoundEmb I r) (f r)) * (B.submatrix f (compoundEmb J)).det := by
-    have hrow : (A * B).submatrix (compoundEmb I) (compoundEmb J) =
-        fun r ↦ ∑ l, A (compoundEmb I r) l • fun c ↦ B l (compoundEmb J c) := by
-      ext r c; simp [Matrix.mul_apply, Finset.sum_apply]
-    rw [hrow]
-    exact (detRowAlternating.toMultilinearMap.map_sum _).trans
-      (Finset.sum_congr rfl fun f _ ↦ detRowAlternating.toMultilinearMap.map_smul_univ _ _)
-  rw [h1]
-  have hdrop :
-      ∑ f : Fin k → Fin d,
-          (∏ r : Fin k, A (compoundEmb I r) (f r)) * (B.submatrix f (compoundEmb J)).det =
-        ∑ f : {f : Fin k → Fin d // Function.Injective f},
-          (∏ r : Fin k, A (compoundEmb I r) (f.val r)) *
-            (B.submatrix f.val (compoundEmb J)).det := by
-    let F : (Fin k → Fin d) → ℂ := fun f ↦
-      (∏ r : Fin k, A (compoundEmb I r) (f r)) * (B.submatrix f (compoundEmb J)).det
-    change ∑ f : Fin k → Fin d, F f = ∑ f : {f : Fin k → Fin d // Function.Injective f}, F f.val
-    rw [← Finset.sum_subtype (Finset.univ.filter fun f : Fin k → Fin d ↦ Function.Injective f)
-      (fun _ ↦ by simp)]
-    symm
-    refine Finset.sum_subset (Finset.filter_subset _ _) fun f _ hf ↦ ?_
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hf
-    rw [Function.Injective] at hf
-    push Not at hf
-    obtain ⟨r₁, r₂, hfr, hne⟩ := hf
-    have hdet : (B.submatrix f (compoundEmb J)).det = 0 :=
-      Matrix.det_zero_of_row_eq hne (funext fun c ↦ by simp [hfr])
-    simp only [F, hdet, mul_zero]
-  rw [hdrop]
-  have hfac := Fintype.sum_equiv (injEquivCompoundProdPerm k d)
-    (fun f : {f : Fin k → Fin d // Function.Injective f} ↦
-      (∏ r : Fin k, A (compoundEmb I r) (f.val r)) * (B.submatrix f.val (compoundEmb J)).det)
-    (fun p : CompoundIndex d k × Equiv.Perm (Fin k) ↦
-      (∏ r : Fin k, A (compoundEmb I r) (compoundEmb p.1 (p.2 r))) *
-        (B.submatrix (fun r ↦ compoundEmb p.1 (p.2 r)) (compoundEmb J)).det)
-    (fun f ↦ by
-      have hval : (fun r ↦ compoundEmb (injEquivCompoundProdPerm k d f).1
-          ((injEquivCompoundProdPerm k d f).2 r)) = f.val :=
-        congrArg Subtype.val ((injEquivCompoundProdPerm k d).left_inv f)
-      have hpt : ∀ r, compoundEmb (injEquivCompoundProdPerm k d f).1
-          ((injEquivCompoundProdPerm k d f).2 r) = f.val r := congrFun hval
-      simp_rw [hpt])
-  rw [hfac, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun K _ ↦ ?_
-  have hperm (σ : Equiv.Perm (Fin k)) :
-      (B.submatrix (fun r ↦ compoundEmb K (σ r)) (compoundEmb J)).det =
-        (Equiv.Perm.sign σ : ℂ) * (B.submatrix (compoundEmb K) (compoundEmb J)).det := by
-    have hsub : B.submatrix (fun r ↦ compoundEmb K (σ r)) (compoundEmb J) =
-        (B.submatrix (compoundEmb K) (compoundEmb J)).submatrix σ id := rfl
-    rw [hsub, Matrix.det_permute]
-  simp_rw [hperm]
-  have hdetA : (A.submatrix (compoundEmb I) (compoundEmb K)).det =
-      ∑ σ : Equiv.Perm (Fin k),
-        (Equiv.Perm.sign σ : ℂ) * ∏ r : Fin k, A (compoundEmb I r) (compoundEmb K (σ r)) := by
-    rw [← Matrix.det_transpose, Matrix.det_apply]
-    refine Finset.sum_congr rfl fun σ _ ↦ ?_
-    simp only [transpose_apply, submatrix_apply, Units.smul_def, zsmul_eq_mul]
-  rw [hdetA, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun σ _ ↦ by ring
+  refine (h I J).trans ?_
+  change _ = ∑ K : CompoundIndex d k, compoundMatrix k A I K * compoundMatrix k B K J
+  congr
+  exact Subsingleton.elim _ _
 
 private lemma exists_not_mem_of_ne {k : ℕ} {I J : CompoundIndex d k} (hIJ : I ≠ J) :
     ∃ r : Fin k, ∀ c : Fin k, compoundEmb I r ≠ compoundEmb J c := by

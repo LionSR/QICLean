@@ -16,6 +16,7 @@ import Mathlib.Analysis.InnerProductSpace.TensorProduct
 import Mathlib.LinearAlgebra.TensorProduct.Matrix
 import QICLean.Entropy.Surprisal.MarginalTails
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Projection.CommutingProjectionProduct
 
 /-! # A common Schur cutoff on the symmetric subspace
 
@@ -50,37 +51,21 @@ namespace Matrix
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-/-- A finite commuting product is a projection onto the common ranges. -/
-private theorem projection_prod_spec (l : List (Matrix n n ℂ))
+/-- A finite commuting product is absorbed by each of its factors. -/
+private theorem mul_projection_prod {l : List (Matrix n n ℂ)}
     (hproj : ∀ P ∈ l, IsStarProjection P) (hcomm : l.Pairwise Commute) :
-    IsStarProjection l.prod ∧ ∀ P ∈ l, P * l.prod = l.prod := by
+    ∀ P ∈ l, P * l.prod = l.prod := by
   induction l with
   | nil => simp
   | cons P l ih =>
     rw [List.pairwise_cons] at hcomm
-    have hP := hproj P List.mem_cons_self
-    have htail := ih (fun Q hQ ↦ hproj Q (List.mem_cons_of_mem P hQ)) hcomm.2
-    have hPl := Commute.list_prod_right l P hcomm.1
-    refine ⟨by simpa only [List.prod_cons] using hP.mul htail.1 hPl, ?_⟩
     intro Q hQ
     rcases List.mem_cons.mp hQ with rfl | hQ
-    · simp only [List.prod_cons, ← mul_assoc, hP.isIdempotentElem.eq]
+    · simp only [List.prod_cons, ← mul_assoc, (hproj Q List.mem_cons_self).isIdempotentElem.eq]
     · rw [List.prod_cons, ← mul_assoc, (hcomm.1 Q hQ).symm.eq, mul_assoc,
-        htail.2 Q hQ]
+        ih (fun Q hQ ↦ hproj Q (List.mem_cons_of_mem P hQ)) hcomm.2 Q hQ]
 
-/-- Orthogonal projection separates the squared norm into the retained and
-removed components. -/
-private theorem projection_norm_split {P : Matrix n n ℂ} (hP : IsStarProjection P)
-    (ψ : EuclideanSpace ℂ n) :
-    ‖toEuclideanLin P ψ‖ ^ 2 + ‖toEuclideanLin (1 - P) ψ‖ ^ 2 = ‖ψ‖ ^ 2 := by
-  have hp : ‖toEuclideanLin P ψ‖ ^ 2 = (⟪ψ, toEuclideanLin P ψ⟫_ℂ).re := by
-    rw [Entropy.norm_toEuclideanLin_sq, ← star_eq_conjTranspose, hP.isSelfAdjoint.star_eq,
-      hP.isIdempotentElem.eq]
-  have hc : toEuclideanLin (1 - P) ψ = ψ - toEuclideanLin P ψ := by
-    simp
-  rw [hc, norm_sub_sq (𝕜 := ℂ), RCLike.re_to_complex, ← hp]
-  ring
-
+open scoped MatrixOrder in
 /-- The loss under commuting projections is at most the sum of their individual
 losses on the original vector, even after an additional commuting projection. -/
 private theorem projection_union_bound (l : List (Matrix n n ℂ))
@@ -90,31 +75,32 @@ private theorem projection_union_bound (l : List (Matrix n n ℂ))
     ‖toEuclideanLin Q ψ‖ ^ 2 -
         (l.map fun P ↦ ‖toEuclideanLin (1 - P) ψ‖ ^ 2).sum ≤
       ‖toEuclideanLin (l.prod * Q) ψ‖ ^ 2 := by
-  induction l with
-  | nil => simp
-  | cons P l ih =>
-    rw [List.pairwise_cons] at hcomm
-    have hP := hproj P List.mem_cons_self
-    have htail := fun T hT ↦ hproj T (List.mem_cons_of_mem P hT)
-    have hauxTail := fun T hT ↦ haux T (List.mem_cons_of_mem P hT)
-    have hind := ih htail hcomm.2 hauxTail
-    have hprod := (projection_prod_spec l htail hcomm.2).1
-    have hprodQ := hprod.mul hQ
-      ((Commute.list_prod_right l Q fun T hT ↦ (hauxTail T hT).symm).symm)
-    have hPprod := (Commute.list_prod_right l P hcomm.1).mul_right
-      (haux P List.mem_cons_self)
-    have hcomp : Commute (1 - P) (l.prod * Q) :=
-      (Commute.one_left _).sub_left hPprod
-    have hnorm : ‖toEuclideanLin (1 - P) (toEuclideanLin (l.prod * Q) ψ)‖ ≤
-        ‖toEuclideanLin (1 - P) ψ‖ := by
-      rw [← Matrix.toEuclideanLin_mul_apply, hcomp.eq, Matrix.toEuclideanLin_mul_apply]
-      exact Entropy.norm_toEuclideanLin_le_of_proj hprodQ.isSelfAdjoint.star_eq
-        hprodQ.isIdempotentElem.eq _
-    have hsplit := projection_norm_split hP (toEuclideanLin (l.prod * Q) ψ)
-    have hnormsq := pow_le_pow_left₀ (norm_nonneg _) hnorm 2
-    simp only [List.map_cons, List.sum_cons, List.prod_cons, mul_assoc]
-    rw [Matrix.toEuclideanLin_mul_apply]
-    linarith
+  set φ := toEuclideanLin Q ψ with hφ
+  let f : Matrix n n ℂ →+ ℝ :=
+    { toFun M := (⟪φ, toEuclideanLin M φ⟫_ℂ).re
+      map_zero' := by simp
+      map_add' M N := by simp [inner_add_right] }
+  have hf {P : Matrix n n ℂ} (hP : IsStarProjection P) :
+      ‖toEuclideanLin P φ‖ ^ 2 = f P := by
+    rw [Entropy.norm_toEuclideanLin_sq, ← star_eq_conjTranspose, hP.isSelfAdjoint.star_eq,
+      hP.isIdempotentElem.eq]
+    rfl
+  have hle : 0 ≤ f ((l.map (1 - ·)).sum - (1 - l.prod)) := by
+    have h := (toEuclideanLin_le_toEuclideanLin_iff.mpr
+      (IsStarProjection.one_sub_list_prod_le hproj hcomm)).re_inner_nonneg_right φ
+    rwa [← map_sub] at h
+  have hsum : f (l.map (1 - ·)).sum ≤ (l.map fun P ↦ ‖toEuclideanLin (1 - P) ψ‖ ^ 2).sum := by
+    rw [map_list_sum, List.map_map]
+    refine List.sum_le_sum fun P hP ↦ ?_
+    rw [Function.comp_apply, ← hf (hproj P hP).one_sub, hφ, ← toEuclideanLin_mul_apply,
+      ((Commute.one_left Q).sub_left (haux P hP)).eq, toEuclideanLin_mul_apply]
+    gcongr
+    exact Entropy.norm_toEuclideanLin_le_of_proj hQ.isSelfAdjoint.star_eq
+      hQ.isIdempotentElem.eq _
+  have hone : f 1 = ‖φ‖ ^ 2 := by simpa using (hf (.one _)).symm
+  rw [toEuclideanLin_mul_apply, ← hφ, hf (.list_prod hproj hcomm)]
+  rw [map_sub, map_sub, hone] at hle
+  linarith
 
 end Matrix
 
@@ -225,7 +211,7 @@ theorem exists_commonLabelCutoff_vector (regions : List (Finset F))
   let P := l.prod
   let Q := labelProj (subsystemPerm k ι A) ell
   have hs := cutoffList_spec ι k regions hnested a A hdisjoint ell
-  have hprod := Matrix.projection_prod_spec l hs.1 hs.2.1
+  have hP : IsStarProjection P := .list_prod hs.1 hs.2.1
   have hQ : IsStarProjection Q :=
     ⟨labelProj_mul_self _ _, (isHermitian_labelProj _ _).isSelfAdjoint⟩
   have hPQ : Commute P Q :=
@@ -243,13 +229,14 @@ theorem exists_commonLabelCutoff_vector (regions : List (Finset F))
       hQ.isIdempotentElem.eq]
   have hPv : toEuclideanLin P v = v := by
     dsimp only [v]
-    rw [← Matrix.toEuclideanLin_mul_apply, ← mul_assoc, hprod.1.isIdempotentElem.eq]
+    rw [← Matrix.toEuclideanLin_mul_apply, ← mul_assoc, hP.isIdempotentElem.eq]
   have hcutv (B : Finset F) (hB : B ∈ regions) :
       toEuclideanLin (labelCutoff (subsystemPerm k ι B) (a B)) v = v := by
     have hm : labelCutoff (subsystemPerm k ι B) (a B) ∈ l :=
       List.mem_map.mpr ⟨B, hB, rfl⟩
     dsimp only [v]
-    rw [← Matrix.toEuclideanLin_mul_apply, ← mul_assoc, hprod.2 _ hm]
+    rw [← Matrix.toEuclideanLin_mul_apply, ← mul_assoc,
+      Matrix.mul_projection_prod hs.1 hs.2.1 _ hm]
   have hfull (σ : Equiv.Perm (Fin k)) :
       Commute (P * Q) (permOp (copyPerm ((f : F) → ι f) k) σ) := by
     have hcut : ∀ T ∈ l, Commute T (permOp (copyPerm ((f : F) → ι f) k) σ) := by
@@ -276,7 +263,7 @@ theorem exists_commonLabelCutoff_vector (regions : List (Finset F))
       rw [← Matrix.toEuclideanLin_mul_apply]
     have hi := LinearMap.adjoint_inner_left (toEuclideanLin P) (toEuclideanLin Q ψ) v
     rw [← toEuclideanLin_conjTranspose_eq_adjoint, ← star_eq_conjTranspose,
-      hprod.1.isSelfAdjoint.star_eq,
+      hP.isSelfAdjoint.star_eq,
       hPv, hrep] at hi
     have hn : ‖⟪φ, toEuclideanLin Q ψ⟫_ℂ‖ = ‖v‖ := by
       calc

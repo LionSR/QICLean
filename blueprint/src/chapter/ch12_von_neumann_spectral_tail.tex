@@ -13,8 +13,7 @@
     \label{eq:von_neumann_spectral_tail}
     S(\rho)&\le\log D+\varepsilon\log n+\log2.
   \end{align}
-  Empty sums vanish, and $\log0=0$. In particular, no restriction
-  $0<D\le n$ is required.
+  Empty sums vanish, and $\log0=0$.
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:entropy_concentration}
@@ -35,14 +34,13 @@
     \label{eq:von_neumann_low_rank_error}
     S(\rho)&\le\log D+\delta\log n+\log2.
   \end{align}
-  Neither positivity nor normalization of $\sigma$ is required.
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:von_neumann_spectral_tail,thm:spectral_tail_trace_norm}
-  The discarded spectral mass is at most $\|\rho-\sigma\|_1$ by the
-  support-projection and Ky Fan estimate. Apply the preceding theorem.
+  By Theorem~\ref{thm:spectral_tail_trace_norm} the discarded spectral mass is at most
+  $\|\rho-\sigma\|_1$. Apply Theorem~\ref{thm:von_neumann_spectral_tail}.
 \end{proof}
 
-This is an auxiliary bound for the entropy obstruction discussed in
-\cite{Schuch2008EntropyScaling}, lines 278--305 of the source.
-It does not assert the sharper coefficient $\delta/2$ claimed in that passage.
+This bound serves the entropy obstruction of
+\cite{Schuch2008EntropyScaling}, lines 278--305 of the source, which claims the
+sharper coefficient $\delta/2$.

@@ -3,8 +3,7 @@
 
 Let $I$ and $J$ be disjoint tagged alphabets. For $t\geq 0$, write
 $\mu_{I,t}$ for the Poissonized word measure of
-Definition~\ref{def:poisson_word_measure}. The following coupling concerns
-the retained and omitted ordered words from one sample at a fixed time.
+Definition~\ref{def:poisson_word_measure}.
 
 \begin{definition}[The two filtered words]
     \label{def:poisson_word_filters}
@@ -29,15 +28,22 @@ the retained and omitted ordered words from one sample at a fixed time.
     \uses{def:poisson_word_filters}
     For any alphabets $I,J$, the set $E(u,v)$ is finite. Every member has
     length $|u|+|v|$, and $|E(u,v)|=\binom{|u|+|v|}{|u|}$.
-    This formula allows repeated letters in either prescribed word.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{lem:tagged_interleavings_filter, lem:tagged_interleavings_count,
         lem:tagged_interleavings_length}
-    The words in $E(u,v)$ are precisely the tagged interleavings of $u$ and $v$.
-    Their duplicate-free enumeration has $\binom{|u|+|v|}{|u|}$ members.
-    The two filters partition the positions of each member.
+    The words in $E(u,v)$ are the interleavings of $u$ and $v$, one for each choice
+    of the $|u|$ positions of the letters of $u$. For $|u|=4$ and $|v|=2$, a member of $E(u,v)$ and its two
+    filtered words are
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1]{ w : note, left \on (.6,2.6) \\
+        : blue \wire (1,2.6), (1,1) \\ : blue \wire (2,2.6), (2,1) \\ : blue \wire (4,2.6), (3,1) \\ : blue \wire (6,2.6), (4,1) \\
+        : orange \wire (3,2.6), (6,1) \\ : orange \wire (5,2.6), (7,1) \\
+        u : brace, below, blue \on (1,1)..(4,1) \\ v : brace, below, orange \on (6,1)..(7,1) \\
+        : point, blue \at (1,2.6), (2,2.6), (4,2.6), (6,2.6), (1,1), (2,1), (3,1), (4,1) \\
+        : point, orange \at (3,2.6), (5,2.6), (6,1), (7,1) }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Joint filtered-word masses]
@@ -60,8 +66,7 @@ the retained and omitted ordered words from one sample at a fixed time.
     \uses{lem:poisson_thinning_fiber, lem:poisson_word_normalization}
     Sum the singleton masses over $E(u,v)$. The factorial identity
     $\binom{m+n}{m}m!n!=(m+n)!$, exponential addition, and
-    $t^{m+n}=t^mt^n$ give (\ref{eq:poisson_thinning_mass}). Only positive
-    factorials are canceled, so the calculation also applies at $t=0$.
+    $t^{m+n}=t^mt^n$ give (\ref{eq:poisson_thinning_mass}).
 \end{proof}
 
 \begin{theorem}[Independent ordered-word thinning]
@@ -82,8 +87,6 @@ the retained and omitted ordered words from one sample at a fixed time.
 \begin{proof}
     \leanok
     \uses{lem:poisson_thinning_mass, lem:poisson_word_normalization}
-    The set of pairs of finite words is countable. Equality of its singleton
-    masses in (\ref{eq:poisson_thinning_mass}) proves
-    (\ref{eq:poisson_thinning_law}). The coordinate projections give the two
-    marginals, and the product joint law gives independence.
+    By (\ref{eq:poisson_thinning_mass}) the two laws agree on the singletons of the
+    countable set of pairs of words.
 \end{proof}

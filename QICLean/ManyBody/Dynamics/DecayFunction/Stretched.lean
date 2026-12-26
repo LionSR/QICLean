@@ -31,7 +31,7 @@ power `p = kg + 2` is the usual choice.
 
 * Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.0842, eqs. `eq:uniint` and `eq:convc`
   and the remarks after eq. `eq:Fgrowth`; Nachtergaele, Sims and Young, arXiv:1810.02428,
-  Section 3.
+  Appendix, Sections `sec:2_comm_ex` and `sec:3_common_weights`.
 -/
 
 @[expose] public section

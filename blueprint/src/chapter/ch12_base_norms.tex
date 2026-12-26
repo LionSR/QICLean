@@ -1,0 +1,637 @@
+\section{Base norms and Hilbert's projective metric}
+
+This section follows Reeb, Kastoryano and Wolf
+\cite{ReebKastoryanoWolf2011Hilbert}. Let $V$ be a real normed space,
+$C\subset V$ a closed convex cone, and $e$ a continuous linear functional.
+The statements on attained extrema assume that $V$ has finite dimension.
+We write $\mathfrak h_C$ for the extended projective distance $\overline D_C$,
+$\Delta_*(T)$ for the diameter over all nonzero inputs, and
+$\tau(x)=\tanh(x/4)$ with $\tau(\infty)=1$.
+The standing assumptions are
+\begin{align}
+    \operatorname{int}C\neq\emptyset,\qquad
+    e(x)>0\quad\text{for }x\in C\setminus\{0\}.
+    \label{eq:base_norm_standing_assumptions}
+\end{align}
+The base of $C$ is $B=\{x\in C:e(x)=1\}$.
+
+\begin{definition}[Negativity and base norm]
+    \label{def:cone_base_norm}
+    \lean{ProperCone.negativity, ProperCone.baseNorm}
+    \leanok
+    For $v\in V$ set
+    \begin{align}
+        N(v)&=\inf\{e(c):c\in C,\ v+c\in C\},
+        &\lVert v\rVert_B&=e(v)+2N(v).
+    \end{align}
+    These are \cite[Equations~(16)--(18)]{ReebKastoryanoWolf2011Hilbert}.
+\end{definition}
+
+\begin{theorem}[Elementary properties of the base norm]
+    \label{thm:cone_base_norm_properties}
+    \lean{ProperCone.isLeast_baseNorm, ProperCone.baseNorm_le_iff_mem_smul_convexHull,
+        ProperCone.negativity_eq_zero_iff, ProperCone.baseNorm_eq_iff,
+        ProperCone.baseNorm_neg, ProperCone.baseNorm_eq_zero_iff,
+        ProperCone.baseNorm_add_le, ProperCone.baseNorm_smul,
+        ProperCone.continuous_baseNorm}
+    \leanok
+    \uses{def:cone_base_norm}
+    Let $V$ have finite dimension and assume
+    (\ref{eq:base_norm_standing_assumptions}).
+    \begin{enumerate}
+        \item The number $\lVert v\rVert_B$ is the least value of $e(c_+)+e(c_-)$
+        over the decompositions $v=c_+-c_-$ with $c_\pm\in C$.
+        \item If $V\ne0$ and $r>0$, then $\lVert v\rVert_B\le r$ if and only if
+        $v\in r\operatorname{conv}(B\cup-B)$.
+        \item One has $N(v)=0$ if and only if $v\in C$, and
+        $\lVert v\rVert_B=e(v)$ if and only if $v\in C$.
+        \item The function $\lVert\cdot\rVert_B$ is a continuous norm.
+    \end{enumerate}
+    See \cite[Equations~(15)--(18)]{ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    The sublevel sets of $e$ on $C$ are bounded, so the infimum is attained by
+    compactness. The interior of $C$ makes $C$ generating, which gives
+    finiteness. Write $c_\pm=\lambda_\pm b_\pm$ with $b_\pm\in B$ to pass
+    between decompositions and convex combinations. The remaining claims
+    follow from an optimal decomposition.
+\end{proof}
+
+\begin{theorem}[The trace norm is a base norm]
+    \label{thm:trace_norm_is_base_norm}
+    \lean{SemidefiniteProgram.HermitianMatrix.negativity_psdCone,
+        SemidefiniteProgram.HermitianMatrix.baseNorm_psdCone}
+    \leanok
+    \uses{def:cone_base_norm,def:hermitian_psd_cone}
+    For the cone of positive semidefinite matrices and $e=\operatorname{tr}$, a
+    Hermitian matrix $A$ with negative part $A_-$ satisfies
+    $N(A)=\operatorname{tr}A_-$ and $\lVert A\rVert_B=\lVert A\rVert_{\tr}$.
+\end{theorem}
+\begin{proof}\leanok
+    The decomposition $A=A_+-A_-$ gives one inequality. If $A+B\ge0$ and
+    $B\ge0$, let $P$ be the projection onto the orthogonal complement of the
+    range of $A_+$. Then
+    $\operatorname{tr}A_-=-\operatorname{tr}(PA)\le\operatorname{tr}(PB)
+    \le\operatorname{tr}B$. Finally
+    $\lVert A\rVert_{\tr}=\operatorname{tr}A_++\operatorname{tr}A_-$.
+\end{proof}
+
+\begin{theorem}[Differences of cone elements]
+    \label{thm:negativity_hilbert_distance}
+    \lean{ProperCone.negativity_sub_le, ProperCone.negativity_sub_le_of_base,
+        ProperCone.baseNorm_sub_le}
+    \leanok
+    \uses{def:cone_base_norm,def:extended_projective_distance,def:lower_cone_ratio}
+    Assume that $e$ is positive on $C\setminus\{0\}$.
+    \begin{enumerate}
+        \item If $a,b\in C$ and $e(b)\le e(a)$, then
+        $N(a-b)\le e(b)\,\tau(\mathfrak h_C(a,b))$.
+        \item If in addition $a-b\notin C$, then
+        $\lVert a-b\rVert_B\le(e(a)+e(b))\,\tau(2\mathfrak h_C(a,b))$.
+        \item For $b_1,b_2\in B$ let $\lambda=\inf(b_1/b_2)$ and
+        $\mu=\inf(b_2/b_1)$. Then
+        \begin{align}
+            \tfrac12\lVert b_1-b_2\rVert_B=N(b_1-b_2)
+             &\le\frac{(1-\lambda)(1-\mu)}{1-\lambda\mu}
+              \le\frac1{1+\lambda}-\frac{\mu}{1+\mu}.
+        \end{align}
+    \end{enumerate}
+    This is \cite[Proposition~7 and Equations~(28)--(30)]
+    {ReebKastoryanoWolf2011Hilbert}; the second item is the case of two vectors
+    in Proposition~10 there.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:lower_cone_ratio}
+    Put $\lambda=\inf(a/b)$ and $\mu=\inf(b/a)$. If $\lambda\ge1$ then $a-b\in C$.
+    Otherwise $c=(1-\lambda)(b-\mu a)/(1-\lambda\mu)$ lies in $C$, and
+    \begin{align}
+        a-b+c&=\frac{(1-\mu)(a-\lambda b)}{1-\lambda\mu}\in C .
+    \end{align}
+    Hence $N(a-b)\le e(c)$. The arithmetic-geometric mean inequality for
+    $\lambda,\mu$ with $\lambda\mu=e^{-\mathfrak h_C(a,b)}$ bounds the
+    result by the hyperbolic tangents.
+\end{proof}
+
+\begin{theorem}[Contraction of negativities and base norms]
+    \label{thm:base_norm_contraction}
+    \lean{ProperCone.negativity_map_le, ProperCone.baseNorm_map_le,
+        ProperCone.baseNorm_map_le_of_notMem}
+    \leanok
+    \uses{def:cone_base_norm,def:projective_diameter_nonzero_inputs}
+    Let $C,C'$ satisfy (\ref{eq:base_norm_standing_assumptions}) with
+    functionals $e,e'$, and let $T$ be linear with $T(B)\subseteq B'$.
+    \begin{enumerate}
+        \item If $e(v)\ge0$, then
+        $N(Tv)\le N(v)\,\tau(\Delta_*(T))$.
+        \item If $e(v)=0$, then
+        $\lVert Tv\rVert_{B'}\le\lVert v\rVert_B\,\tau(\Delta_*(T))$.
+        \item If $e(v)\ge0$ and $Tv\notin C'$, then
+        $\lVert Tv\rVert_{B'}\le\lVert v\rVert_B\,\tau(2\Delta_*(T))$.
+    \end{enumerate}
+    These are \cite[Propositions~8 and~10, Corollary~9]
+    {ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:negativity_hilbert_distance}
+    For any decomposition $v=c_+-c_-$ apply
+    Theorem~\ref{thm:negativity_hilbert_distance} to $Tc_+$ and $Tc_-$, whose
+    distance is at most $\Delta_*(T)$, and take the infimum.
+\end{proof}
+
+\begin{theorem}[Iteration into the cone]
+    \label{thm:base_norm_finite_time}
+    \lean{ProperCone.pow_apply_mem_of_baseNorm_mul_pow_le,
+        ProperCone.pow_apply_mem_of_log_le}
+    \leanok
+    \uses{def:cone_base_norm,def:projective_diameter_nonzero_inputs}
+    Let $V$ have finite dimension, assume
+    (\ref{eq:base_norm_standing_assumptions}), and let $T(B)\subseteq B$.
+    If $e(v)=1$, $\Delta=\Delta_*(T)<\infty$, and $n$ satisfies one of
+    \begin{align}
+        n\ge\frac{\log\lVert v\rVert_B}{-\log\tanh(\Delta/2)},
+        \qquad
+        n\ge\tfrac12e^{\Delta}\log\lVert v\rVert_B,
+    \end{align}
+    then $T^nv\in B$. For $\Delta=0$ the first condition is read as
+    $\log\lVert v\rVert_B\le0$. This is
+    \cite[Corollary~11]{ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:base_norm_contraction,thm:cone_base_norm_properties}
+    If $T^nv\notin C$, then no earlier iterate lies in $C$, and the third item of
+    Theorem~\ref{thm:base_norm_contraction} gives
+    $1<\lVert T^nv\rVert_B\le\lVert v\rVert_B\tanh(\Delta/2)^n$. The second
+    condition implies the first because $\tanh(x/2)\le\exp(-2e^{-x})$.
+\end{proof}
+
+\begin{theorem}[Base norm contraction coefficient]
+    \label{thm:base_norm_contraction_coefficient}
+    \lean{ProperCone.baseNorm_contraction_tfae}
+    \leanok
+    \uses{def:cone_base_norm}
+    Let $V,V'$ have finite dimension with cones as in
+    (\ref{eq:base_norm_standing_assumptions}), let $T:V\to V'$ be any linear map
+    and $\kappa\ge0$. The following are equivalent:
+    $\lVert Tv\rVert_{B'}\le\kappa\lVert v\rVert_B$ whenever $e(v)=0$;
+    the same for $v=b_1-b_2$ with $b_1,b_2\in B$;
+    $\lVert Tb_1-Tb_2\rVert_{B'}\le2\kappa$ for all $b_1,b_2\in B$; and the last
+    condition for extreme points $b_1,b_2$ of $B$ only.
+    This is \cite[Proposition~12]{ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cone_base_norm_properties}
+    A vector with $e(v)=0$ is $\tfrac12\lVert v\rVert_B(b_1-b_2)$ with
+    $b_1,b_2\in B$. The function
+    $(b_1,b_2)\mapsto\lVert Tb_1-Tb_2\rVert_{B'}$ is convex in each variable,
+    and $B$ is the convex hull of its extreme points.
+\end{proof}
+
+\begin{theorem}[Negativity under operations that may fail]
+    \label{thm:negativity_nondeterministic}
+    \lean{ProperCone.sum_mul_negativity_le, ProperCone.sum_negativity_map_le}
+    \leanok
+    \uses{def:cone_base_norm,def:projective_diameter_nonzero_inputs}
+    Let $T_i:V\to V_i$ be finitely many cone-preserving linear maps with
+    $\sum_ie_i(T_ib)\le1$ for $b\in B$. Let $p_i=e_i(T_iv)\ge0$, and let
+    $T_iv=p_i\rho_i$ whenever $p_i>0$. Then
+    \begin{align}
+        \sum_ip_iN_i(\rho_i)\le N(v)\,\tau\bigl(\max_i\Delta_*(T_i)\bigr).
+    \end{align}
+    This is \cite[Proposition~13]{ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:negativity_hilbert_distance}
+    For $v=c_+-c_-$ the first item of
+    Theorem~\ref{thm:negativity_hilbert_distance} bounds $N_i(T_iv)$ by
+    $e_i(T_ic_-)\,\tau(\Delta_*(T_i))$. Sum over $i$ and take the infimum.
+\end{proof}
+
+\begin{theorem}[Optimality of the contraction factors]
+    \label{thm:base_norm_contraction_optimal}
+    \lean{ProperCone.exists_negativity_map_eq_tanh, ProperCone.exists_lt_baseNorm_map}
+    \leanok
+    \uses{def:cone_base_norm,def:projective_diameter_nonzero_inputs}
+    Let $V,V'$ have finite dimension with cones as in
+    (\ref{eq:base_norm_standing_assumptions}), whose bases each contain at least
+    two points, and let $\Delta\in(0,\infty)$.
+    \begin{enumerate}
+        \item There are a linear map $T$ with $T(B)\subseteq B'$ and
+        $\Delta_*(T)=\Delta$, and $b_1,b_2\in B$, with
+        $\mathfrak h_{C'}(Tb_1,Tb_2)=\Delta$, $N(b_1-b_2)=1$ and
+        $N(Tb_1-Tb_2)=\tanh(\Delta/4)$.
+        \item For every $q<\tanh(\Delta/2)$ there are such a map $T$ with
+        $\Delta_*(T)=\Delta$ and a vector $v$ with $e(v)\ge0$, $Tv\notin C'$ and
+        $\lVert Tv\rVert_{B'}>q\lVert v\rVert_B$.
+    \end{enumerate}
+    This is the optimality shown in
+    \cite[Appendix~C]{ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:negativity_hilbert_distance,thm:base_norm_duality}
+    By duality there are $b_1,b_2\in B$ and a functional $0\le f\le e$ with
+    $f(b_1)=1$ and $f(b_2)=0$; choose $b_1',b_2',f'$ in the same way for $C'$.
+    For $0<m<1<M$ map the base into the segment between $b_1'$ and $b_2'$ so that
+    the images of $b_1,b_2$ have ratios $m$ and $M$ and $T$ depends on $v$ only
+    through $e(v),f(v)$. On the segment the lower ratios are explicit, which gives
+    $\Delta_*(T)=\log(M/m)$, and
+    \begin{align}
+        N\bigl(T(\alpha b_1-\beta b_2)\bigr)
+          &\ge\frac{(\beta-\alpha m)(M-1)}{M-m}.
+    \end{align}
+    The symmetric choice $Mm=1$ with $\alpha=\beta=1$ proves the first item.
+    For the second put $r=e^{-\Delta/2}$, take $\rho\in(r,1)$, $m=r\rho$,
+    $M=\rho/r$, $\alpha=1$ and $\beta=\rho^2$, and let $\rho\to r$.
+\end{proof}
+
+\begin{theorem}[Monotonicity in the cones]
+    \label{thm:projective_diameter_cone_monotone}
+    \lean{ProperCone.projectiveEDist_le_of_le,
+        ProperCone.projectiveDiameterNonzeroInputs_le_of_le}
+    \leanok
+    \uses{def:extended_projective_distance,def:projective_diameter_nonzero_inputs}
+    Let $L\subseteq C$ be closed convex cones, $C$ salient. For $x,y\in L$ one has
+    $\mathfrak h_C(x,y)\le\mathfrak h_L(x,y)$. Consequently the projective
+    diameter of a linear map does not increase when the input cone is
+    restricted, and does not decrease when the output cone is restricted to a
+    smaller cone that still contains the images.
+    This is stated in \cite[Section~4]{ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:lower_cone_ratio}
+    Each lower ratio is a supremum over a set that grows with the cone.
+\end{proof}
+
+\section{Distinguishability norms}
+
+\begin{definition}[Effects and distinguishability norm]
+    \label{def:distinguishability_norm}
+    \lean{ProperCone.effectInterval, ProperCone.distinguishabilityNorm}
+    \leanok
+    The effects of $C$ are the functionals in
+    $\widetilde M=\{f:0\le f\le e\text{ on }C\}$.
+    For a set $M$ of functionals let
+    \begin{align}
+        \lVert v\rVert_{(M)}=\sup_{f\in M}\bigl(2f(v)-e(v)\bigr).
+    \end{align}
+    See \cite[Equations~(49) and~(50)]{ReebKastoryanoWolf2011Hilbert}.
+\end{definition}
+
+\begin{theorem}[Duality of distinguishability and base norms]
+    \label{thm:base_norm_duality}
+    \lean{ProperCone.isGreatest_baseNorm, ProperCone.distinguishabilityNorm_le_baseNorm,
+        ProperCone.distinguishabilityNorm_effectInterval,
+        ProperCone.isGreatest_effectInterval_apply,
+        ProperCone.exists_functional_eq_neg_negativity}
+    \leanok
+    \uses{def:cone_base_norm,def:distinguishability_norm}
+    Assume (\ref{eq:base_norm_standing_assumptions}).
+    If $\emptyset\ne M\subseteq\widetilde M$, then
+    $\lVert v\rVert_{(M)}\le\lVert v\rVert_B$. In finite dimension
+    \begin{align}
+        \lVert v\rVert_{(\widetilde M)}=\lVert v\rVert_B,\qquad
+        \max_{f\in\widetilde M}f(v)=\tfrac12\bigl(\lVert v\rVert_B+e(v)\bigr).
+    \end{align}
+    This is \cite[Theorem~14]{ReebKastoryanoWolf2011Hilbert} under the
+    hypothesis that $C$ has an interior, which has to be added there
+    \cite{gap:rkw11_distinguishability_cone}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cone_base_norm_properties}
+    If $v+c\in C$ with $c\in C$ and $0\le f\le e$, then
+    $f(v)\le f(v+c)\le e(v)+e(c)$, which gives the inequality.
+    For the converse, $N$ is subadditive and positively homogeneous. The
+    Hahn--Banach theorem gives a linear $g\le N$ with $g(v)=N(v)$. For $c\in C$
+    one has $N(c)=0$ and $N(-c)\le e(c)$, hence $0\le-g\le e$ on $C$.
+    The functional $f=e+g$ attains the value $2f(v)-e(v)=\lVert v\rVert_B$.
+\end{proof}
+
+\begin{theorem}[Distinguishability and Hilbert's metric]
+    \label{thm:distinguishability_hilbert}
+    \lean{ProperCone.distinguishabilityNorm_sub_le, ProperCone.distinguishabilityNorm_map_le,
+        ProperCone.distinguishabilityNorm_map_le_of_effectInterval}
+    \leanok
+    \uses{def:distinguishability_norm,def:extended_projective_distance,
+        def:projective_diameter_nonzero_inputs}
+    Assume (\ref{eq:base_norm_standing_assumptions}) for the cones involved, and
+    let $M\subseteq\widetilde M$ and $M'\subseteq\widetilde M'$ be nonempty.
+    \begin{enumerate}
+        \item For $b_1,b_2\in B$ one has
+        $\tfrac12\lVert b_1-b_2\rVert_{(M)}\le\tau(\mathfrak h_C(b_1,b_2))$, and
+        also the first bound of Theorem~\ref{thm:negativity_hilbert_distance}(3).
+        \item If $f\circ T\in M$ for $f\in M'$ and $e'\circ T=e$, then
+        $\lVert Tv\rVert_{(M')}\le\lVert v\rVert_{(M)}$.
+        \item If the dimensions are finite, $T(B)\subseteq B'$, $e(v)=0$ and
+        $M=\widetilde M$, then
+        $\lVert Tv\rVert_{(M')}\le\lVert v\rVert_{(M)}\,\tau(\Delta_*(T))$.
+    \end{enumerate}
+    These are \cite[Corollary~15 and Proposition~16]
+    {ReebKastoryanoWolf2011Hilbert}, with the same added hypothesis.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:base_norm_duality,thm:negativity_hilbert_distance,thm:base_norm_contraction}
+    Combine the duality theorem with the bounds for base norms. The second
+    item follows from
+    $2f(Tv)-e'(Tv)=2(f\circ T)(v)-e(v)$.
+\end{proof}
+
+\begin{lemma}[Maps and their duals]
+    \label{lem:cone_maps_and_duals}
+    \lean{ProperCone.map_mem_iff_comp_nonneg, ProperCone.comp_eq_iff_forall_eq_one,
+        ProperCone.forall_base_map_iff, ProperCone.comp_mem_effectInterval}
+    \leanok
+    \uses{def:distinguishability_norm}
+    Let $T$ be a continuous linear map.
+    It maps $C$ into $C'$ if and only if $f\circ T\ge0$ on $C$ for every
+    $f\ge0$ on $C'$. If $e\ne0$, then $e'\circ T=e$ if and only if $T$ maps
+    $\{e=1\}$ into $\{e'=1\}$. Under
+    (\ref{eq:base_norm_standing_assumptions}), $T(B)\subseteq B'$ if and only if
+    $T(C)\subseteq C'$ and $e'\circ T=e$; such a map satisfies
+    $f\circ T\in\widetilde M$ for $f\in\widetilde M'$.
+    See \cite[Lemma~17(a), (c), (d), (f)]{ReebKastoryanoWolf2011Hilbert}.
+\end{lemma}
+\begin{proof}\leanok
+    The first claim is the bipolar theorem. The others follow from the
+    definitions, since $C$ spans $V$.
+\end{proof}
+
+\section{Fidelity, Chernoff exponent and Hilbert's metric}
+
+\begin{theorem}[Overlaps are bounded below by the Hilbert distance]
+    \label{thm:petz_overlap_hilbert_lower}
+    \lean{Matrix.one_le_cosh_mul_petzOverlap, Matrix.sqrt_one_sub_chernoffOverlapInf_sq_le,
+        Matrix.neg_log_chernoffOverlapInf_le, Matrix.sqrt_one_sub_rootFidelity_sq_le}
+    \leanok
+    \uses{def:petz_overlap,def:chernoff_overlap_inf,def:root_fidelity,
+        def:psd_matrix_extended_projective_distance}
+    Let $\rho,\sigma$ be density matrices with Hilbert distance $\mathfrak h$ for
+    the positive semidefinite cone, and let
+    $q=\inf_{0\le s\le1}\operatorname{tr}(\rho^s\sigma^{1-s})$. Then
+    \begin{align}
+        \sqrt{1-q^2}\le\tau(\mathfrak h),\qquad
+        \sqrt{1-F(\rho,\sigma)^2}\le\tau(\mathfrak h).
+    \end{align}
+    If $\mathfrak h<\infty$, then
+    $\operatorname{tr}(\rho^s\sigma^{1-s})\ge1/\cosh(\mathfrak h/4)$ for
+    $s\in[0,1]$, and $-\log q\le\mathfrak h/4$.
+    The bound for $F$ is \cite[Proposition~18]{ReebKastoryanoWolf2011Hilbert}. The
+    bound for $q$ is conjectured there after Proposition~20, which states
+    $-\log q\le\mathfrak h/2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:petz_overlap_superadditive,thm:root_fidelity_variational}
+    For finite distance write $\sigma=SS^\dagger$ and $\rho=SXS^\dagger$ with the
+    spectrum of $X$ in $[m,M]$ and $\log(M/m)=\mathfrak h$. Decompose
+    $X=\sum_ix_iP_i$ into eigenprojections and set
+    $q_i=\operatorname{tr}(SP_iS^\dagger)$. Superadditivity of the overlap gives
+    \begin{align}
+        \operatorname{tr}(\rho^s\sigma^{1-s})
+          \ge\sum_i\operatorname{tr}\bigl((x_iSP_iS^\dagger)^s
+             (SP_iS^\dagger)^{1-s}\bigr)
+          =\sum_iq_ix_i^s,
+    \end{align}
+    where $\sum_iq_i=\sum_iq_ix_i=1$. Concavity of $x\mapsto x^s$ reduces the
+    right side to two points $m,M$. With $a=\log M$, $b=-\log m$ and
+    $t=s-\tfrac12$ the required bound becomes
+    \begin{align}
+        2\sinh\frac{a+b}4\le e^{ta}\sinh\frac b2+e^{-tb}\sinh\frac a2 .
+    \end{align}
+    Replace the arguments $\frac{a+b}4,\frac b2,\frac a2$ by
+    $\frac{a+b}2u,bu,au$. Equality holds at $u=0$. The derivative in $u$ of the
+    right side is at least $(a+b)\cosh(\kappa u)$ with
+    $\kappa=\frac{a^2+b^2}{a+b}\ge\frac{a+b}2$ by weighted convexity of the
+    exponential function, so it dominates that of the left side. The fidelity is at least the overlap at
+    $s=\tfrac12$. Now use $1-\cosh^{-2}x=\tanh^2x$ and
+    $\log\cosh x\le x$ for $x\ge0$. For infinite distance the right side is one.
+\end{proof}
+
+\begin{lemma}[Superadditivity of the overlap]
+    \label{lem:petz_overlap_superadditive}
+    \lean{Matrix.petzOverlap_concave, Matrix.petzOverlap_add_le, Matrix.sum_petzOverlap_le}
+    \leanok
+    \uses{def:petz_overlap}
+    For $s\in[0,1]$ the map $(A,B)\mapsto\operatorname{tr}(A^sB^{1-s})$ on pairs of
+    positive semidefinite matrices is jointly concave, and
+    \begin{align}
+        \sum_i\operatorname{tr}(A_i^sB_i^{1-s})
+          \le\operatorname{tr}\Bigl(\bigl(\textstyle\sum_iA_i\bigr)^s
+             \bigl(\textstyle\sum_iB_i\bigr)^{1-s}\Bigr).
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:lieb_concavity_psd}
+    Joint concavity is Theorem~\ref{thm:lieb_concavity_psd}. The map is
+    homogeneous of degree one, so concavity gives superadditivity.
+\end{proof}
+
+\begin{theorem}[Fuchs--van de Graaf inequalities]
+    \label{thm:fuchs_van_de_graaf}
+    \lean{Matrix.one_sub_rootFidelity_le_traceDistance,
+        Matrix.traceDistance_le_sqrt_one_sub_rootFidelity_sq,
+        POVM.isLeast_bhattacharyya_outcomeProb}
+    \leanok
+    \uses{def:root_fidelity,def:trace_distance}
+    Density matrices satisfy
+    \begin{align}
+        1-F(\rho,\sigma)\le\tfrac12\lVert\rho-\sigma\rVert_{\tr}
+          \le\sqrt{1-F(\rho,\sigma)^2}.
+    \end{align}
+    Moreover $F(\rho,\sigma)$ is the least value of
+    $\sum_i\sqrt{\operatorname{tr}(E_i\rho)\operatorname{tr}(E_i\sigma)}$ over all
+    finite measurements $(E_i)$.
+    See \cite[Equation~(67)]{ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:root_fidelity_variational,lem:classical_fidelity_total_variation}
+    A measurement does not decrease the fidelity, and a measurement in an
+    eigenbasis of the operator geometric mean attains it. With this measurement
+    the lower bound follows from
+    Lemma~\ref{lem:classical_fidelity_total_variation}. For the upper bound
+    choose purifications whose overlap is $F(\rho,\sigma)$. Two unit vectors
+    with overlap $F$ have trace distance $\sqrt{1-F^2}$, and the partial trace
+    does not increase it.
+\end{proof}
+
+\begin{lemma}[Fidelity of probability distributions]
+    \label{lem:classical_fidelity_total_variation}
+    \lean{Real.one_sub_fidelity_le_and_le_sqrt, Real.one_le_cosh_mul_fidelity}
+    \leanok
+    Let $p,q$ be probability distributions on a finite set and
+    $F=\sum_i\sqrt{p_iq_i}$. Then
+    $1-F\le\tfrac12\sum_i\lvert p_i-q_i\rvert\le\sqrt{1-F^2}$. If
+    $\lambda q\le p$ and $\mu p\le q$ with $\lambda,\mu>0$, then
+    $F\ge1/\cosh(\tfrac14\log\tfrac1{\lambda\mu})$.
+\end{lemma}
+\begin{proof}\leanok
+    For the first chain use
+    $(\sqrt{p_i}-\sqrt{q_i})^2\le\lvert p_i-q_i\rvert
+     =\lvert\sqrt{p_i}-\sqrt{q_i}\rvert(\sqrt{p_i}+\sqrt{q_i})$ and the
+    Cauchy--Schwarz inequality. For the second write $p_i=x_iq_i$ with
+    $x_i\in[\lambda,\mu^{-1}]$ and use the inequality for mean-one
+    distributions in the proof of Theorem~\ref{thm:petz_overlap_hilbert_lower}
+    with $s=\tfrac12$.
+\end{proof}
+
+\begin{definition}[Fidelity for a set of measurements]
+    \label{def:measurement_fidelity}
+    \lean{ProperCone.measurementFidelity, ProperCone.groupedEffects}
+    \leanok
+    Let $\mathbb M$ be a set of finite families $(E_i)$ of functionals with
+    $\sum_iE_i=e$. Put
+    $F_{\mathbb M}(a,b)=\inf_{(E_i)\in\mathbb M}\sum_i\sqrt{E_i(a)E_i(b)}$, and
+    let $M$ be the closed convex hull of all sums $\sum_{i\in J}E_i$ of members of
+    the families in $\mathbb M$.
+    See \cite[Equations~(76) and~(77)]{ReebKastoryanoWolf2011Hilbert}.
+\end{definition}
+
+\begin{theorem}[Measurement fidelity and Hilbert's metric]
+    \label{thm:measurement_fidelity_hilbert}
+    \lean{ProperCone.distinguishabilityNorm_groupedEffects,
+        ProperCone.one_sub_measurementFidelity_le}
+    \leanok
+    \uses{def:measurement_fidelity,def:distinguishability_norm,def:extended_projective_distance}
+    Let $C$ be salient, let $\mathbb M\ne\emptyset$, and let all functionals of
+    $\mathbb M$ be nonnegative on $C$. For $a,b\in B$
+    \begin{align}
+        1-F_{\mathbb M}(a,b)\le\tfrac12\lVert a-b\rVert_{(M)}
+          \le\sqrt{1-F_{\mathbb M}(a,b)^2}\le\tau(\mathfrak h_C(a,b)),
+    \end{align}
+    and $\lVert v\rVert_{(M)}=\sup_{(E_i)\in\mathbb M}\sum_i\lvert E_i(v)\rvert$
+    whenever the right side is finite. This is
+    \cite[Equation~(78) and Proposition~19]{ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:classical_fidelity_total_variation}
+    A linear functional has the same supremum on a set and on its closed convex
+    hull, and the best group consists of the outcomes with $E_i(v)>0$. This gives
+    the formula for the norm. Apply
+    Lemma~\ref{lem:classical_fidelity_total_variation} to the distributions
+    $E_i(a)$ and $E_i(b)$, whose ratios are bounded by those of $a$ and $b$.
+\end{proof}
+
+\section{Pairs of states with unequal supports}
+
+\begin{theorem}[Converse of Birkhoff's theorem]
+    \label{thm:birkhoff_converse_supports}
+    \lean{Matrix.exists_isCPMap_map_pair_smul_iff_of_supports}
+    \leanok
+    \uses{def:psd_matrix_extended_projective_distance,def:density_matrices,def:cp_map}
+    Let $\rho_1,\rho_2\in\MN{d}$ and $\rho_1',\rho_2'\in\MN{d'}$ be density
+    matrices such that $\ker\rho_2\subseteq\ker\rho_1$ implies
+    $\ker\rho_2'\subseteq\ker\rho_1'$, and the same with the indices exchanged.
+    There is a completely positive map $T$ with $T(\rho_i)=p_i\rho_i'$ for some
+    $p_1,p_2>0$ if and only if
+    $\mathfrak h(\rho_1',\rho_2')\le\mathfrak h(\rho_1,\rho_2)$.
+    This is \cite[Theorem~21]{ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cp_two_state_projective_interpolation}
+    Equal kernels are Theorem~\ref{thm:cp_two_state_projective_interpolation}.
+    Otherwise the distance of the inputs is infinite and a map has to be
+    constructed. If neither kernel contains the other, choose $\varphi$ with
+    $\rho_2\varphi=0$, $\rho_1\varphi\ne0$ and $\psi$ with
+    $\rho_1\psi=0$, $\rho_2\psi\ne0$, and take
+    $T(X)=\langle\varphi,X\varphi\rangle\rho_1'
+        +\langle\psi,X\psi\rangle\rho_2'$.
+    If $\ker\rho_2\subsetneq\ker\rho_1$, choose $r>0$ with
+    $\rho_1'\le(r+1)\rho_2'$ and $\psi$ with $\rho_1\psi=0$,
+    $\rho_2\psi\ne0$, and take
+    \begin{align}
+        T(X)=\frac{\operatorname{tr}X}{r+1}\,\rho_1'
+          +\frac{\langle\psi,X\psi\rangle}{\langle\psi,\rho_2\psi\rangle}
+            \Bigl(\rho_2'-\frac{\rho_1'}{r+1}\Bigr).
+    \end{align}
+    The remaining case is symmetric.
+\end{proof}
+
+\begin{proposition}[Success with a flag]
+    \label{prop:cp_map_success_flag}
+    \lean{Matrix.exists_isCPMap_trace_smul_add_eq}
+    \leanok
+    \uses{def:cp_map}
+    Let $T:\MN{d}\to\MN{d'}$ be completely positive, $d'\ge1$. There are $c>0$ and
+    a completely positive $R:\MN{d}\to\MN{d'}$ with
+    $\operatorname{tr}(cT(X))+\operatorname{tr}R(X)=\operatorname{tr}X$ for all
+    $X$. Thus $T$ is, up to the factor $c$, the successful branch of a
+    trace-preserving operation, as in the discussion after
+    \cite[Theorem~21]{ReebKastoryanoWolf2011Hilbert}.
+\end{proposition}
+\begin{proof}\leanok
+    Let $P=T^*(\Id)\ge0$ and $c=(\lVert P\rVert+1)^{-1}$. Then
+    $\Id-cP=B^\dagger B$ for some $B$. Take
+    $R(X)=\operatorname{tr}(BXB^\dagger)\,\tau$ with a density matrix $\tau$.
+\end{proof}
+
+\section{Hilbert's metric for qubits}
+
+\begin{definition}[Hermitian matrices of Minkowski and Bloch vectors]
+    \label{def:pauli_bloch_hermitian}
+    \lean{Wolf.pauliHermitian, Wolf.lorentzGap, Wolf.blochCoordinates, Wolf.blochHermitian}
+    \leanok
+    \uses{def:hermitian_psd_cone}
+    For $x\in\mathbb R^4$ let $X(x)=\sum_{\mu=0}^3x_\mu\sigma_\mu$, and for
+    $\vec r\in\mathbb R^3$ let
+    $\rho(\vec r)=\tfrac12(\Id+\vec r\cdot\vec\sigma)$. With the Minkowski form
+    $\langle x,y\rangle=x_0y_0-\sum_{i=1}^3x_iy_i$ put
+    \begin{align}
+        g(x,y)=\sqrt{\langle x,y\rangle^2-\langle x,x\rangle\langle y,y\rangle}.
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Hilbert distance of qubit matrices]
+    \label{thm:qubit_hilbert_distance}
+    \lean{Wolf.pauliHermitian_mem_iff, Wolf.lowerRatio_pauliHermitian,
+        Wolf.projectiveEDist_pauliHermitian, Wolf.projectiveEDist_blochHermitian,
+        Wolf.projectiveEDist_blochHermitian_zero, Wolf.projectiveEDist_blochHermitian_eq_top}
+    \leanok
+    \uses{def:pauli_bloch_hermitian,def:extended_projective_distance}
+    The matrix $X(x)$ is positive semidefinite if and only if $x$ lies in the
+    closed future cone. For $x,y$ in the open future cone
+    \begin{align}
+        \mathfrak h(X(x),X(y))
+          &=\log\frac{\langle x,y\rangle+g(x,y)}{\langle x,y\rangle-g(x,y)}.
+    \end{align}
+    In particular, for $\lvert\vec r\rvert,\lvert\vec t\rvert<1$ and
+    $w=1-\vec r\cdot\vec t$,
+    \begin{align}
+        \mathfrak h(\rho(\vec r),\rho(\vec t))
+          &=\log\frac{w+\sqrt{w^2-(1-\vec r^{\,2})(1-\vec t^{\,2})}}
+            {w-\sqrt{w^2-(1-\vec r^{\,2})(1-\vec t^{\,2})}},
+        &\mathfrak h(\rho(\vec r),\rho(0))
+          &=\log\frac{1+\lvert\vec r\rvert}{1-\lvert\vec r\rvert}.
+    \end{align}
+    If $\lvert\vec r\rvert=1$, $\lvert\vec t\rvert\le1$ and $\vec r\ne\vec t$, the
+    distance is infinite.
+    This is \cite[Equation~(A1)]{ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{def:lower_cone_ratio,thm:pauli_minkowski_determinant}
+    The largest $t\ge0$ with $x-ty$ in the closed future cone is the smaller root
+    of $\langle x-ty,x-ty\rangle=0$, which is
+    $(\langle x,y\rangle-g(x,y))/\langle y,y\rangle$. Multiply the two lower
+    ratios.
+\end{proof}
+
+\begin{theorem}[Trace-norm contraction and projective diameter for qubits]
+    \label{thm:qubit_contraction_equality}
+    \lean{Wolf.traceDistance_blochHermitian, Wolf.norm_le_projectiveContractionFactor,
+        Wolf.opNorm_le_projectiveContractionFactor_and_eq_iff}
+    \leanok
+    \uses{def:pauli_bloch_hermitian,def:projective_diameter_nonzero_inputs,def:trace_distance}
+    The trace distance of $\rho(\vec r)$ and $\rho(\vec t)$ is
+    $\tfrac12\lvert\vec r-\vec t\rvert$. Let $T$ be a positive linear map of
+    Hermitian qubit matrices with
+    $T(\rho(\vec r))=\rho(\Lambda\vec r+\vec v)$. Then
+    $\lVert\Lambda\rVert\le\tau(\Delta_*(T))$, with equality if and only if
+    $\vec v=0$ or $\Lambda=0$.
+    This is \cite[Proposition~22]{ReebKastoryanoWolf2011Hilbert}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:qubit_hilbert_distance}
+    Write two Bloch vectors in the ball as $\vec v\pm\vec a$. The formula for the
+    distance gives $\lvert\vec a\rvert\le\tau(\mathfrak h)$, strictly when both
+    $\vec v$ and $\vec a$ are nonzero. Apply this to a maximizing unit vector
+    $\vec u$ of $\Lambda$ and its negative, where
+    $\vec a=\Lambda\vec u$. If $\vec v=0$, then any two points of the image have
+    norm at most $\lVert\Lambda\rVert$, and the triangle inequality through the
+    origin gives $\mathfrak h\le2\log\frac{1+\lVert\Lambda\rVert}{1-\lVert\Lambda\rVert}$.
+\end{proof}

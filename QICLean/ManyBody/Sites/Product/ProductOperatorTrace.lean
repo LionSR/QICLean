@@ -8,7 +8,8 @@ module
 public import QICLean.Algebra.Kronecker.PiKronecker
 public import QICLean.ManyBody.Sites.Support
 import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import Mathlib.LinearAlgebra.Complex.Module
+import Mathlib.LinearAlgebra.Multilinear.Basis
 
 /-!
 # Linear maps and traces against product operators
@@ -30,6 +31,8 @@ Hermitian factors is moved from TNLean,
   equal.
 * `ManyBody.trace_piKronecker_mul_mul_mul_trace` — product operators factorize traces of
   products of operators supported on disjoint regions.
+* `ManyBody.trace_mul_mul_trace_one_of_disjoint` — the normalized trace is multiplicative on
+  disjoint regions.
 * `ManyBody.exists_isHermitian_piKronecker_ne_zero` — a nonzero linear functional on the
   operators of `n` sites is nonzero at a product of Hermitian one-site matrices.
 
@@ -85,6 +88,15 @@ theorem trace_piKronecker_mul_mul_mul_trace {S S' : Finset V} (hSS' : Disjoint S
   · simp [hm' i (Finset.disjoint_left.mp hSS' hi), mul_comm]
   · simp [hm i hi]
 
+/-- On disjoint regions the normalized trace is multiplicative: `Tr(M N) Tr 1 = Tr M Tr N`. -/
+theorem trace_mul_mul_trace_one_of_disjoint {R R' : Finset V} (hR : Disjoint R R')
+    {M N : Matrix (Config X) (Config X) ℂ} (hM : M ∈ supportedOperators X R)
+    (hN : N ∈ supportedOperators X R') :
+    (M * N).trace * (1 : Matrix (Config X) (Config X) ℂ).trace = M.trace * N.trace := by
+  have h := trace_piKronecker_mul_mul_mul_trace hR
+    (fun v : V ↦ (1 : Matrix (X v) (X v) ℂ)) hM hN
+  rwa [Matrix.piKronecker_one, Matrix.one_mul, Matrix.one_mul, Matrix.one_mul] at h
+
 /-- A linear functional on the operators of `n` sites of dimension `d` that does not vanish
 identically does not vanish at some product `⊗ᵢ pᵢ` of Hermitian one-site matrices. -/
 theorem exists_isHermitian_piKronecker_ne_zero
@@ -93,69 +105,17 @@ theorem exists_isHermitian_piKronecker_ne_zero
     ∃ p : Fin n → Matrix (Fin d) (Fin d) ℂ,
       (∀ i, (p i).IsHermitian) ∧ f (Matrix.piKronecker p) ≠ 0 := by
   classical
-  have hunit : ∃ σ τ : Fin n → Fin d, f (Matrix.single σ τ 1) ≠ 0 := by
-    by_contra! h
-    have hf : f = 0 := by
-      apply Matrix.ext_linearMap
-      intro σ τ
-      apply LinearMap.ext
-      intro c
-      change f (Matrix.single σ τ c) = 0
-      have hs : Matrix.single σ τ c = c • Matrix.single σ τ (1 : ℂ) := by simp
-      rw [hs, map_smul, h σ τ, smul_zero]
-    exact hX (by rw [hf]; rfl)
-  obtain ⟨σ, τ, hστ⟩ := hunit
-  let p₀ : Fin n → Matrix (Fin d) (Fin d) ℂ := fun i => Matrix.single (σ i) (τ i) 1
-  have hp₀ : Matrix.piKronecker p₀ = Matrix.single σ τ 1 := by
-    ext a b
-    simp only [Matrix.piKronecker_apply, p₀, Matrix.single_apply]
-    rw [Finset.prod_boole]
-    congr 1
-    apply propext
-    simp only [Finset.mem_univ, true_implies]
-    constructor
-    · intro h
-      exact ⟨funext fun i => (h i).1, funext fun i => (h i).2⟩
-    · rintro ⟨rfl, rfl⟩
-      simp
-  let k : MultilinearMap (RingHom.id ℂ) (fun _ : Fin n => Matrix (Fin d) (Fin d) ℂ)
+  by_contra! h
+  -- the product operators as a multilinear function of the factors
+  let k : MultilinearMap (RingHom.id ℂ) (fun _ : Fin n ↦ Matrix (Fin d) (Fin d) ℂ)
       (Matrix (Fin n → Fin d) (Fin n → Fin d) ℂ) :=
-    MultilinearMap.pi fun a => MultilinearMap.pi fun b =>
-      (MultilinearMap.mkPiAlgebra ℂ (Fin n) ℂ).compLinearMap
-        (fun i => (LinearMap.proj (b i) : (Fin d → ℂ) →ₗ[ℂ] ℂ).comp
-          (LinearMap.proj (a i) : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] (Fin d → ℂ)))
-  let F := f.compMultilinearMap k
-  have hF (p : Fin n → Matrix (Fin d) (Fin d) ℂ) :
-      F p = f (Matrix.piKronecker p) := rfl
-  have hpartial : ∀ S : Finset (Fin n),
-      ∃ p : Fin n → Matrix (Fin d) (Fin d) ℂ,
-        (∀ i ∈ S, (p i).IsHermitian) ∧ F p ≠ 0 := by
-    intro S
-    induction S using Finset.induction_on with
-    | empty =>
-        exact ⟨p₀, by simp, by simpa [hF, hp₀] using hστ⟩
-    | @insert i S hi ih =>
-        obtain ⟨p, hp, hpne⟩ := ih
-        obtain ⟨H, K, hH, hK, hpi⟩ := Matrix.exists_isHermitian_eq_add_smul_I (p i)
-        have heq : F p = F (Function.update p i H) +
-            Complex.I * F (Function.update p i K) := by
-          conv_lhs => rw [← Function.update_eq_self i p]
-          rw [hpi, F.map_update_add, F.map_update_smul, RingHom.id_apply, smul_eq_mul]
-        have hchoose : ∃ M : Matrix (Fin d) (Fin d) ℂ,
-            M.IsHermitian ∧ F (Function.update p i M) ≠ 0 := by
-          by_cases hz : F (Function.update p i H) = 0
-          · refine ⟨K, hK, ?_⟩
-            intro hzero
-            exact hpne (by rw [heq, hz, hzero, mul_zero, add_zero])
-          · exact ⟨H, hH, hz⟩
-        obtain ⟨M, hM, hMne⟩ := hchoose
-        refine ⟨Function.update p i M, ?_, hMne⟩
-        intro j hj
-        rcases Finset.mem_insert.mp hj with rfl | hj
-        · simpa using hM
-        · have hji : j ≠ i := by intro h; exact hi (h ▸ hj)
-          simpa [Function.update_of_ne hji] using hp j hj
-  obtain ⟨p, hp, hpne⟩ := hpartial Finset.univ
-  exact ⟨p, fun i => hp i (Finset.mem_univ i), hpne⟩
+    MultilinearMap.pi fun a ↦ MultilinearMap.pi fun b ↦
+      (MultilinearMap.mkPiAlgebra ℂ (Fin n) ℂ).compLinearMap fun i ↦
+        Matrix.entryLinearMap ℂ ℂ (a i) (b i)
+  let b := Module.Basis.ofSpan (span_selfAdjoint (A := Matrix (Fin d) (Fin d) ℂ)).ge
+  have hk : f.compMultilinearMap k = 0 := Module.Basis.ext_multilinear (fun _ ↦ b) fun v ↦
+    h (fun i ↦ b (v i)) fun i ↦ Module.Basis.ofSpan_subset _ (Set.mem_range_self (v i))
+  refine hX (LinearMap.congr_fun (ManyBody.linearMap_ext_piKronecker f 0 fun m ↦ ?_) X)
+  exact MultilinearMap.congr_fun hk m
 
 end ManyBody

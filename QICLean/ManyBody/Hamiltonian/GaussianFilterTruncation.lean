@@ -18,6 +18,7 @@ import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.ManyBody.Dynamics.GraphPropagation
 import QICLean.ManyBody.Sites.Twirl
 import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.ManyBody.Dynamics.LocalInteractionOperations
 
 /-!
 # Gaussian-filtered terms under truncated dynamics
@@ -234,21 +235,14 @@ theorem norm_commutator_sub_truncated_le [∀ v, Nonempty (X v)] [DecidableEq κ
       2 * vR * (2 + 4 * |b₀| * Real.exp (2 * μ * R)) * (S.card : ℝ) * ‖W‖ *
         (∑ k ∈ sᶜ.filter (fun k => ¬Disjoint (T k) K), ‖Φ.term k‖) *
         Real.exp ((2 * vR * |b₀| * Real.exp (2 * μ * R) + 1) * |u| - μ * m) := by
-  let Φ' : Interaction X T := ⟨fun k => if k ∈ s then Φ.term k else 0, fun k => by
-    split_ifs
-    exacts [Φ.mem k, zero_mem _]⟩
+  let Φ' := Φ.restrict (· ∈ s)
   have hsum : Φ'.hamiltonian = ∑ k ∈ s, Φ.term k := by
-    simp only [LocalInteraction.hamiltonian, Φ']
-    rw [Finset.sum_ite_mem, Finset.univ_inter]
-  have hHerm' (k : κ) : (Φ'.term k).IsHermitian := by
-    simp only [Φ']
-    split_ifs
-    exacts [hHerm k, isHermitian_zero]
-  have hBudget' (x : V) : ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j), ‖Φ'.term j‖ ≤ b₀ := by
-    refine le_trans (Finset.sum_le_sum fun j _ => ?_) (hBudget x)
-    simp only [Φ']
-    split_ifs
-    exacts [le_rfl, by simp]
+    rw [LocalInteraction.hamiltonian_restrict, Finset.filter_univ_mem]
+    rfl
+  have hHerm' (k : κ) : (Φ'.term k).IsHermitian :=
+    LocalInteraction.isHermitian_restrict_term (hHerm k)
+  have hBudget' (x : V) : ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j), ‖Φ'.term j‖ ≤ b₀ :=
+    (Finset.sum_le_sum fun j _ => Φ.norm_restrict_term_le _ j).trans (hBudget x)
   have hHsK : (∑ k ∈ s, Φ.term k) ∈ supportedOperators X K :=
     sum_mem fun k hk =>
       supportedOperators_mono (Finset.coe_subset.mpr (hsK k hk)) (Φ.mem k)

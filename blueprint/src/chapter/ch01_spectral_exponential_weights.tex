@@ -32,10 +32,9 @@ in~\cite[lines 1102--1168]{Arad2014Connecting} and
     Let $Q$ be an orthogonal projection and $W,Y,W_-$ arbitrary square
     complex matrices. Then $\|QWYW_-Q\|\le\|WYW_-\|$.
     If $WQ=QW$ and $W_-W=\Id$, then also
-    \begin{align}
+    \begin{align*}
         \|WQY(1-Q)\|\le\|WYW_-\|\,\|W(1-Q)\|.
-        \label{eq:weighted_forcing_norm}
-    \end{align}
+    \end{align*}
 \end{theorem}
 \begin{proof}
     \leanok
@@ -50,10 +49,9 @@ in~\cite[lines 1102--1168]{Arad2014Connecting} and
     \lean{Real.sub_mul_exp_weight_le, Real.posPart_sub_mul_exp_weight_le}
     \leanok
     For $s>0$ and arbitrary $x,t,u\in\R$,
-    \begin{align}
+    \begin{align*}
         (x-t)e^{-s(x-u)}\le\frac{e^{-s(t-u)-1}}s.
-        \label{eq:linear_exponential_weight}
-    \end{align}
+    \end{align*}
     The same estimate holds with $x-t$ replaced by $\max(x-t,0)$.
 \end{theorem}
 \begin{proof}
@@ -63,7 +61,7 @@ in~\cite[lines 1102--1168]{Arad2014Connecting} and
     the positive part of the left factor preserves the bound.
 \end{proof}
 
-\begin{theorem}[Truncation excess on an actual weighted restriction]
+\begin{theorem}[Truncation excess on a weighted restriction]
     \label{thm:excess_actual_weighted_restriction}
     \lean{Matrix.IsHermitian.norm_excess_domRestrict_le_actual_weighted_map}
     \leanok
@@ -72,12 +70,10 @@ in~\cite[lines 1102--1168]{Arad2014Connecting} and
     $W=e^{s(A-u\Id)}$ and $Q=\mathbf1_{\{x\ge u\}}(A)$.
     Let $G,U$ be arbitrary subspaces of the Euclidean space. If a linear
     map $Z:G\to U$ satisfies $\iota_UZ=(WQ)|_G$, then
-    \begin{align}
+    \begin{align*}
         \|(A-\min(A,t))|_G\|
         \le\frac{e^{-s(t-u)-1}}s\,\|Z\|.
-        \label{eq:excess_weighted_restriction}
-    \end{align}
-    In particular, no norm estimate for $Z$ is assumed in this assertion.
+    \end{align*}
 \end{theorem}
 \begin{proof}
     \leanok
@@ -86,5 +82,5 @@ in~\cite[lines 1102--1168]{Arad2014Connecting} and
     Since $u\le t$, functional calculus gives $D(1-Q)=0$.
     The scalar estimate bounds $\|DW_-\|$ by $e^{-s(t-u)-1}/s$.
     The cancellation identity gives $(DW_-)(WQ)=D$.
-    Restrict to $G$, substitute the actual embedding of $Z$, and take norms.
+    Restrict to $G$, substitute $\iota_UZ$, and take norms.
 \end{proof}

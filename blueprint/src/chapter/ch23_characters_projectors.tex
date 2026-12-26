@@ -3,6 +3,12 @@
 
 Throughout, $U$ is a finite-dimensional complex representation of a finite
 group $G$.
+\begin{tntensors}
+    \tndeclare{U}{matrix, orange}
+    \tndeclare{X,Y,Y^\dagger}{matrix, yellow}
+    \tndeclare{\Delta}{matrix, green}
+    \tndeclare{D^i(g),D^i(k)}{gate, orange}
+\end{tntensors}
 
 \begin{lemma}[Group averaging]%
     \label{thm:peps_group_averaging}
@@ -25,9 +31,10 @@ group $G$.
     $X\mapsto U_gXU_g^{-1}$, so it is a projection onto the operators fixed
     by every conjugation, and these are the operators commuting with every
     $U_g$. For a unitary representation,
-    $\tr[Y^\dagger U_gXU_g^\dagger]=\tr[(U_g^\dagger YU_g)^\dagger X]$, and
-    summing over $g$, with $g$ replaced by $g^{-1}$, gives the symmetry of
-    $\sigma$.
+    \begin{tnmath}
+        \[ \tr[Y^\dagger\sigma(X)] = \frac1{|G|}\sum_g\tn[trace]{ Y^\dagger & U_g & X & U_g^\dagger } = \frac1{|G|}\sum_g\tn[trace]{ U_g^\dagger & Y^\dagger & U_g & X } = \tr[\sigma(Y)^\dagger X]\,, \]
+    \end{tnmath}
+    where the last sum is taken with $g$ replaced by $g^{-1}$.
 \end{proof}
 
 \begin{definition}[Isotypic projectors and the operator $\Delta$]%
@@ -133,10 +140,9 @@ group $G$.
     On every irreducible subrepresentation of $U$ with character $\chi_i$,
     $\Delta$ acts as the scalar $\frac{d_i}{m_i|G|}$. Thus, in a basis in which
     $U_g\cong\bigoplus_iD^i(g)\otimes\Id_{m_i}$,
-    \begin{align*}
-        \Delta\cong\frac{1}{|G|}\bigoplus_i\frac{d_i}{m_i}\,
-        \Id_{d_i}\otimes\Id_{m_i}
-    \end{align*}
+    \begin{tnmath}
+        \[ U_g\cong\bigoplus_i\;\tn{ D^i(g) : up=d_i & | : up=m_i }\,, \qquad\qquad \Delta\cong\frac1{|G|}\bigoplus_i\frac{d_i}{m_i}\;\tn{ | : up=d_i & | : up=m_i } \]
+    \end{tnmath}
     \cite[Lemma~4.4]{Schuch2010PEPS}.
 \end{lemma}
 
@@ -167,13 +173,10 @@ group $G$.
     By the trace formula for the projectors,
     $\tr[U_k\Delta]=\frac{1}{|G|}\sum_i d_i\chi_i(k)$, so
     $\sum_k\tr[U_{k^{-1}}\Delta]U_k=\sum_iP_i=\Id$. Substituting
-    $h=kg$ gives
-    \[
-        \sum_h\tr[U_{gh^{-1}}\Delta]U_h
-        =\Bigl(\sum_k\tr[U_{k^{-1}}\Delta]U_k\Bigr)U_g=U_g,
-    \]
-    and the first expression equals the second by cyclicity of
-    the trace.
+    $h=kg$ and using the cyclicity of the trace,
+    \begin{tnmath}
+        \[ \sum_h\;\tn[trace]{ U_{h^{-1}} & \Delta & U_g }\;\;\tn{ U_h } = \sum_k\;\tn[trace]{ U_{k^{-1}} & \Delta }\;\;\tn{ U_k & U_g } = \tn{ U_g }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Reciprocal weighted trace operator]
@@ -205,9 +208,7 @@ group $G$.
     The operator in (\ref{eq:peps_delta_inverse}) is the two-sided inverse
     of $\Delta$. On a summand with character $\chi$, it acts by
     $|G|m_\chi/d_\chi$. Both $\Delta$ and its inverse commute with every
-    group operator. These assertions hold without semi-regularity or
-    unitarity, for every finite-dimensional complex representation of a
-    finite group.
+    group operator.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -306,8 +307,7 @@ group $G$.
     \uses{thm:peps_representation_theta_scalar, thm:peps_delta_block_form,
         thm:peps_weighted_character_projectors}
     The weight operator commutes with the representation and satisfies
-    $\Theta^4=|G|\Delta$. These algebraic identities require neither unitarity
-    nor semi-regularity. The factor $|G|$ corrects the printed equality
+    $\Theta^4=|G|\Delta$. The factor $|G|$ corrects the printed equality
     in \cite[Section~7]{Schuch2010PEPS}, because its Lemma~4.4 includes
     $|G|^{-1}$ in the definition of $\Delta$; see
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
@@ -390,7 +390,6 @@ group $G$.
     \[
         \sum_{g\in G}|\chi_\sigma(ag)|^2=|G|.
     \]
-    Translates of the same irreducible character need not be orthogonal.
 \end{lemma}
 
 \begin{proof}\leanok

@@ -270,7 +270,7 @@ theorem norm_gaussianTimeAverage_mul_sub_groundProjector_le {M H O : Matrix n n 
   have hfirst : ‖(GaussianFilter.gaussianTimeAverage q ΔE M - P₀) * O‖ ≤
       Real.exp (-q / 2) + Real.sqrt q / ΔE * δ := by
     refine (norm_mul_le _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
-      (IsStarProjection.norm_le O hO)).trans ?_)
+      (IsStarProjection.norm_le hO)).trans ?_)
     refine (ManyBody.norm_gaussianTimeAverage_sub_groundProjector_le_add hM hH hΩ
       hgap hspan hΔ q).trans ?_
     gcongr

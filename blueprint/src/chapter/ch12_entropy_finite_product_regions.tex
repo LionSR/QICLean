@@ -1,9 +1,13 @@
 \section{Regions of a pure state: zero entropy, perturbations and products}
 
-The following statements concern a unit vector on a finite product of local
-spaces, with regional entropies and mutual information as in
-Definition~\ref{def:finite_product_regional_entropy}. No geometry of the sites
-enters.
+\begin{tntensors}
+    \tndeclare{\Omega}{state, green, wide=2}
+    \tndeclare{f}{state, green, wide=2}
+    \tndeclare{g}{state, blue, wide=2}
+\end{tntensors}
+
+Regional entropies and mutual information are those of
+Definition~\ref{def:finite_product_regional_entropy}.
 
 \begin{theorem}[Araki--Lieb inequality and the dimension bound]
     \label{thm:finite_product_araki_lieb}
@@ -121,45 +125,36 @@ enters.
     $f\otimes g$ be their product on the sites $A\sqcup B$. Write $\rho^f_R$ for the
     reduction of $f$ to $R$. For $R\subseteq A$ and $T\subseteq B$, identifying a
     configuration of $R\sqcup T$ with a pair of configurations of $R$ and of $T$,
-    \[
+    \begin{align*}
         \rho^{f\otimes g}_{R\sqcup T}=\rho^f_R\otimes\rho^g_T,\qquad
         \lVert f\otimes g\rVert=\lVert f\rVert\,\lVert g\rVert .
-    \]
+    \end{align*}
     For unit vectors $f$ and $g$,
-    \[
+    \begin{align*}
         S_{f\otimes g}(R\sqcup T)=S_f(R)+S_g(T),\qquad
         I_{f\otimes g}(R:T')=I_f(R:T'),\qquad
         I_{f\otimes g}(T:R)=0
-    \]
+    \end{align*}
     for regions $R,T'\subseteq A$ and $T\subseteq B$
     \cite[Proposition~10.2]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:entropy_kronecker}
-    The complement of $R\sqcup T$ is $R^c\sqcup T^c$, so a configuration of it is a
-    pair $(y,y')$ with $y$ on $A\setminus R$ and $y'$ on $B\setminus T$, and
-    $(f\otimes g)(x\,x',y\,y')=f(x,y)\,g(x',y')$. Hence
-    \[
-        \rho^{f\otimes g}_{R\sqcup T}\bigl((x,x'),(z,z')\bigr)
-        =\sum_{y,y'}f(x,y)g(x',y')\overline{f(z,y)g(z',y')}
-        =\rho^f_R(x,z)\,\rho^g_T(x',z').
-    \]
-    A configuration of $A\sqcup B$ is a pair $(u,u')$ of configurations of $A$ and
-    of $B$, so
-    \[
-        \lVert f\otimes g\rVert^2=\sum_{u,u'}\lvert f(u)\rvert^2\lvert g(u')\rvert^2
-        =\lVert f\rVert^2\lVert g\rVert^2 .
-    \]
+    The complement of $R\sqcup T$ is $R^c\sqcup T^c$, and
+    \begin{tnmath}
+        \[ \rho^{f\otimes g}_{R\sqcup T} = \tn[trace=y_{2,4}]{ f : up_1=R & & g : up_1=T & \\ \bar f : down & & \bar g : down & } = \rho^f_R\otimes\rho^g_T. \]
+    \end{tnmath}
+    With $R$ and $T$ empty all lines are closed, and this is $\lVert f\otimes g\rVert^2=\lVert f\rVert^2\lVert g\rVert^2$.
     The entropy of a Kronecker product of density matrices is the sum of their
     entropies, which gives the entropy identity. The empty region of a unit vector
     has entropy zero, so with $T=\emptyset$
-    \[
+    \begin{align*}
         I_{f\otimes g}(R:T')=S_f(R)+S_f(T')-S_f(R\cup T')=I_f(R:T'),
-    \]
+    \end{align*}
     and with $R\sqcup\emptyset$ and $\emptyset\sqcup T$
-    \[
+    \begin{align*}
         I_{f\otimes g}(T:R)=S_g(T)+S_f(R)-\bigl(S_f(R)+S_g(T)\bigr)=0 .
-    \]
+    \end{align*}
 \end{proof}
 
 \begin{theorem}[The cores of the exchanged doubled vector are uncorrelated]
@@ -171,6 +166,10 @@ enters.
     replicas on a region $R$. For $R_0\subseteq R$ and $C_0$ disjoint from $R$, the
     first copies of $R_0$ and $C_0$ have no mutual information in
     $F_R(\Omega\otimes\Omega)$ \cite[Section~2]{OpenAI2026PolynomialPEPS}.
+    The two lines of the first copy end at different factors:
+    \begin{tnmath}
+        \[ F_R(\Omega\otimes\Omega) = \tn{ | : up=R^c_1 & \times : up={R_1,R_2} & & | : up=R^c_2 \\ \Omega & & \Omega & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:sites-regional-relabel, thm:finite_product_sum_sites}

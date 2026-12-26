@@ -18,6 +18,20 @@ weighted binary GHZ vector the connected correlation of operators on disjoint re
 one site unobserved is bounded by the product of the two sector weights, before and after a
 shallow circuit.
 
+\begin{tntensors}
+    \tndeclare{\alpha}{matrix, green, left=none}
+    \tndeclare{A}{gate, orange}
+    \tndefine{\ket}[1]{|#1\rangle : up, left=none, right=none}
+    \tndefine{\bra}[1]{\langle#1| : down, left=none, right=none}
+    \tndefine{\cp}{\bullet : left, right, up, down=none}          % equal labels, legs upwards
+    \tndefine{\cpend}{\bullet : left, right=none, up, down=none}
+    \tndefine{\cq}{\bullet : left, right, down, up=none}
+    \tndefine{\cqend}{\bullet : left, right=none, down, up=none}
+    \tndeclare[circuit]{U}{op, blue, wide=2, label=none}
+    \tndeclare[circuit]{A,B}{op, orange}
+    \tndeclare[circuit]{X^{p_1},X^{p_2},X^{-m_0},X^{-m_1}}{op, yellow}
+\end{tntensors}
+
 \begin{definition}[GHZ-type states]
     \label{def:ghz_state}
     \lean{QuantumCircuit.ghzState, QuantumCircuit.ghzState_apply,
@@ -25,8 +39,10 @@ shallow circuit.
     \leanok
     For a finite set of sites $I$, a finite basis $\beta$ at every site and $\alpha\in\C^\beta$,
     the \emph{GHZ-type state} on $I$ is
-    $\ket{\chi}=\sum_{j\in\beta}\alpha_j\ket{j}^{\otimes I}$, the weighted sum of the constant
-    configurations; it is linear in $\alpha$. For a site $i_0$, $\chi(s)=\alpha_{s_{i_0}}$ if
+    \begin{tnmath}
+        \[ \ket\chi = \sum_{j\in\beta}\alpha_j\,|j\rangle^{\otimes I} = \tn{ \alpha & \cp & \cp & \cdots & \cpend }\,. \]
+    \end{tnmath}
+    It is linear in $\alpha$. For a site $i_0$, $\chi(s)=\alpha_{s_{i_0}}$ if
     all the values $s_k$ are equal and $\chi(s)=0$ otherwise.
 \end{definition}
 
@@ -57,8 +73,17 @@ shallow circuit.
     is nonzero since $\alpha\neq0$. The layer of shifts
     $\ket k_{2n}\ket a_{2n+1}\mapsto\ket k_{2n}\ket{a+k}_{2n+1}$ and then the layer
     $\ket a_{2n+1}\ket k_{2n+2}\mapsto\ket{a-k}_{2n+1}\ket k_{2n+2}$, both for $0\le n<M-1$,
-    act on the cells $\{k,k+1\}$ of the ring, each layer on pairwise disjoint cells; they are
-    permutations of the configurations and produce
+    act on the cells $\{k,k+1\}$ of the ring, each layer on pairwise disjoint cells. With
+    $\ket\alpha=\sum_i\alpha_i\ket i$ and $\ket s=\sum_i\ket i$, the circuit for $M=3$ is
+    \begin{tnmath}
+        \[ \circuit{ 0 : qubit, right=none & |\alpha\rangle & \bullet & & & & \\
+            1 : qubit, right=none & |0\rangle & \oplus & \ominus & \meter : note=m_0 & X^{-m_0} & |0\rangle \\
+            2 : qubit, right=none & |s\rangle & \bullet & \bullet & & X^{p_1} & \\
+            3 : qubit, right=none & |0\rangle & \oplus & \ominus & \meter : note=m_1 & X^{-m_1} & |0\rangle \\
+            4 : qubit, right=none & |s\rangle & & \bullet & & X^{p_2} & \\
+            5 : qubit, right=none & |0\rangle & & & & & |0\rangle } \]
+    \end{tnmath}
+    The two layers are permutations of the configurations and produce
     \begin{align}
         \sum_{k\in\beta^M}\alpha_{k_0}\bigotimes_{n=0}^{M-1}\ket{k_n}_{2n}
         \bigotimes_{n=0}^{M-2}\ket{k_n-k_{n+1}}_{2n+1}\otimes\ket{0}_{2M-1}.\notag
@@ -82,10 +107,13 @@ shallow circuit.
 \end{lemma}
 \begin{proof}
     \leanok
-    Expanding $\ket\chi=\sum_j\alpha_j\ket{j^I}$ gives
-    $\bra\chi A\ket\chi=\sum_{i,j}\bar\alpha_i\alpha_j\bra{i^I}A\ket{j^I}$. For $i\neq j$ the
-    two constant configurations differ at every site, in particular at the unobserved site
-    outside the support of $A$, or at any site for a diagonal $A$, so the cross terms vanish.
+    Two different constant configurations $i^I$ and $j^I$ differ at every site, in particular at
+    the unobserved site outside the support of $A$, or at any site for a diagonal $A$, so the
+    cross terms vanish:
+    \begin{tnmath}
+        \[ \bra\chi A\ket\chi = \tn{ \bar\alpha & \cq & \cq & \cqend \\ & A : wide=2 & & | \\ \alpha & \cp & \cp & \cpend }
+            = \sum_j|\alpha_j|^2\;\tn{ \bra{j} & \bra{j} & \bra{j} \\ A : wide=2 & & | \\ \ket{j} & \ket{j} & \ket{j} }\,. \]
+    \end{tnmath}
     The norm is the case $D=\mathbf 1$.
 \end{proof}
 
@@ -128,5 +156,9 @@ shallow circuit.
     The correlations in $U\chi$ are those of $U^\dagger AU$ and $U^\dagger BU$ in $\chi$, and
     $U^\dagger ABU=(U^\dagger AU)(U^\dagger BU)$. By the light cone, $U^\dagger AU$ and
     $U^\dagger BU$ are unitaries supported on the $T$-fold neighbourhoods of the supports of
-    $A$ and $B$, and Lemma~\ref{lem:ghz_weighted_covariance} applies.
+    $A$ and $B$, and Lemma~\ref{lem:ghz_weighted_covariance} applies. For cells of two
+    neighbouring sites and $T=2$, with the two neighbourhoods shaded,
+    \begin{tnmath}
+        \[ \circuit[upward]{ & A & & & & & & B & & \\ U & & U & & U & & U & & U & \\ & U & & U & & U & & U & & \\ : region, orange \past A \\ : region, orange \past B } \]
+    \end{tnmath}
 \end{proof}

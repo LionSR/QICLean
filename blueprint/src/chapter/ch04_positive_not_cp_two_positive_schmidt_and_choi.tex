@@ -1,22 +1,31 @@
 \section{$k$-positive maps, Schmidt rank, and Choi compression}
 
-This section develops the $k$-positive-map criteria of
-\cite[Chapter~3]{Wolf2012Quantum}. Schmidt-rank bounds convert positivity of
-ampliations into quadratic-form conditions on the Choi matrix, while Ky
-Fan's maximum principle controls the extremal overlap with vectors of bounded
-Schmidt rank. The right-factor compression criteria give rectangular and
-rank-$k$ projection forms of the same condition.
+This section follows \cite[Chapter~3]{Wolf2012Quantum}: a map is $k$-positive
+exactly when its Choi matrix has nonnegative expectation in every vector of
+Schmidt rank at most $k$.
 
 \subsection{Two-positive maps and the generalized Schwarz inequality}
 
+\begin{tntensors}
+    \tndeclare{E}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{X}{block, green, tall=2, left*2, right*2}
+    \tndeclare{C_\psi,C}{matrix, yellow}
+    \tndeclare{\psi}{state, green, wide=2}
+    \tndeclare{\bar\psi}{state, green, down, wide=2}
+    \tndeclare{P}{gate, violet}
+    \tndeclare{Q,W,W^\dagger}{gate, violet}
+\end{tntensors}
 \begin{definition}[$k$-positive map]\label{def:k_positive_map}
     \lean{IsNPositiveMap}
     \leanok
     A linear map
     $E : \MN{D_{\rm in}} \to \MN{D_{\rm out}}$ is $k$-positive if
-    $E \otimes \id_{k}$ is positive from
-    $\MN{D_{\rm in}} \otimes \MN{k}$ to
-    $\MN{D_{\rm out}} \otimes \MN{k}$.
+    $E \otimes \id_{k}:\MN{D_{\rm in}} \otimes \MN{k}\to
+        \MN{D_{\rm out}} \otimes \MN{k}$,
+    \begin{tnmath}
+        \[ (E\otimes\id_k)(X) = \tn{ E & X \\ & } , \]
+    \end{tnmath}
+    is positive.
 \end{definition}
 
 \begin{definition}[Two-positive map]
@@ -36,30 +45,34 @@ rank-$k$ projection forms of the same condition.
 
 \begin{proof}
     \leanok
-    If $X\geq0$, then $X\otimes E_{11}\geq0$ in
-    $\MN{D}\otimes\MN{2}$. Two-positivity gives
-    \[
-        (E\otimes\id_2)(X\otimes E_{11})=E(X)\otimes E_{11}\geq0.
-    \]
-    Its $(1,1)$ corner is $E(X)$, hence $E(X)\geq0$. Therefore $E$ is
-    positive.
+    If $X\geq0$, then $X\otimes E_{11}\geq0$, so
+    $(E\otimes\id_2)(X\otimes E_{11})=E(X)\otimes E_{11}\geq0$, whose $(1,1)$
+    corner is $E(X)$.
 \end{proof}
 
 \begin{theorem}[Kadison--Schwarz for unital two-positive maps]\label{thm:kadison_schwarz_2positive}
     \lean{kadison_schwarz_2positive}
     \leanok
     \uses{def:k_positive_map}
-    If $E$ is unital ($E(\Id)=\Id$) and two-positive, then for all $X\in\MN{D}$,
+    If $E:\MN{D}\to\MN{D}$ is unital ($E(\Id)=\Id$) and two-positive, then for all $X\in\MN{D}$,
     $E(X^\dagger X)\ge E(X)^\dagger E(X)$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Form the $2\times 2$ block matrix
-    $(\begin{smallmatrix} \Id & X \\ X^\dagger & X^\dagger X \end{smallmatrix})\ge0$.
-    Apply $E\otimes\id_{2}$ (positive by $2$-positivity) and take the Schur
-    complement of the top-left identity block:
-    $E(X^\dagger X)-E(X)^\dagger E(X)\ge0$.
+    The $2\times 2$ block matrix
+    $(\begin{smallmatrix} X^\dagger X & X^\dagger \\ X & \Id \end{smallmatrix})
+        =(\begin{smallmatrix} X^\dagger \\ \Id \end{smallmatrix})
+        (\begin{smallmatrix} X & \Id \end{smallmatrix})$
+    is positive. Apply $E\otimes\id_{2}$, which is positive by $2$-positivity,
+    and conjugate the result by the column
+    $W=(\begin{smallmatrix} \Id \\ -E(X) \end{smallmatrix})$:
+    \begin{align}
+        W^\dagger
+        \begin{pmatrix} E(X^\dagger X) & E(X)^\dagger \\ E(X) & \Id \end{pmatrix}
+        W=E(X^\dagger X)-E(X)^\dagger E(X)\ge0.
+        \notag
+    \end{align}
 \end{proof}
 
 \begin{theorem}[$k$-positivity as positivity of the ampliation]
@@ -72,7 +85,6 @@ rank-$k$ projection forms of the same condition.
 
 \begin{proof}
     \leanok
-    This is precisely the definition of the tensor extension
     Definition~\ref{def:tensor_map_id}.
 \end{proof}
 
@@ -83,6 +95,9 @@ rank-$k$ projection forms of the same condition.
     matrix $C_\psi\in \MN{D,k}(\C)$. Its Schmidt rank is
     $\SR(\psi)=\rank(C_\psi)$. We write $\SR(\psi)\le r$ for the corresponding
     bounded-rank condition.
+    \begin{tnmath}
+        \[ \psi = \tn[up={i,p}]{ C_\psi : gate & | \\ \cup & } \qquad\qquad C_\psi = \tn{ C_\psi : left=i, right=p } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Basic bounds for Schmidt rank]\label{thm:schmidt_rank_basic_bounds}
@@ -100,13 +115,8 @@ rank-$k$ projection forms of the same condition.
 
 \begin{proof}
     \leanok
-    The zero-vector claim is $\rank(0)=0$. For the dimension bounds,
-    $\SR(\psi)=\rank(C_\psi)\le D$ and
-    $\SR(\psi)=\rank(C_\psi)\le k$ follow from the row-rank and
-    column-rank bounds on a $D\times k$ matrix, hence
-    $\SR(\psi)\le \min(D,k)$. For a product vector, each column
-    of $C_{u\otimes v}$ is a scalar multiple of $u$, so the column span has
-    dimension at most one.
+    $C_\psi$ is a $D\times k$ matrix, a scalar factor does not raise its rank, and
+    each column of $C_{u\otimes v}$ is a multiple of $u$.
 \end{proof}
 
 \begin{definition}[Schmidt singular values]\label{def:schmidt_singular_values}
@@ -134,19 +144,15 @@ rank-$k$ projection forms of the same condition.
 
 \begin{proof}
     \leanok
-    For a finite-dimensional linear map, the support of the singular-value
-    sequence is the initial interval whose length is the dimension of the
-    range. The coefficient matrix $C_\psi$ represents the corresponding map
-    $\C^k\to\C^D$, and this range dimension is $\rank(C_\psi)$.
+    The number of nonzero singular values of $C_\psi$ is $\rank(C_\psi)$, and
+    they come first.
 \end{proof}
 
 \subsection{Schmidt rank and maximal overlap}
 
-The monotonicity, rank-factorization, reduced-density, Rayleigh, and Parseval
-steps used below are proved in
-Section~\ref{sec:app_positive_not_cp_schmidt_rank}. The two extremal
-projection bounds behind Ky Fan's maximum principle are proved in
-Section~\ref{sec:app_positive_not_cp_ky_fan}.
+The elementary steps used below are proved in
+Sections~\ref{sec:app_positive_not_cp_schmidt_rank}
+and~\ref{sec:app_positive_not_cp_ky_fan}.
 
 
 \begin{definition}[Sum of the largest eigenvalues]
@@ -167,12 +173,10 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     $D$.
 
     The \emph{Ky-Fan $k$-norm} $\|A\|_{(k)}$ is by definition the sum of the
-    $k$ largest \emph{singular values} of $A$. It agrees with $S_k(A)$ exactly
-    when $A$ is positive semidefinite, where eigenvalues and singular values
-    coincide; for an indefinite Hermitian $A$ the two differ. For
-    $A=\diag(1,-2)$, one has $S_1(A)=1$ but $\|A\|_{(1)}=2$. The results below
-    concern $S_k(A)$ for arbitrary Hermitian $A$, so on the
-    positive-semidefinite cone they are statements about the Ky-Fan norm.
+    $k$ largest \emph{singular values} of $A$. It agrees with $S_k(A)$ for
+    every $k$ exactly when $A$ is positive semidefinite, where eigenvalues and
+    singular values coincide; if $A$ has a negative eigenvalue, the two differ
+    at $k=D$. For $A=\diag(1,-2)$, one has $S_1(A)=1$ but $\|A\|_{(1)}=2$.
 \end{definition}
 
 \begin{theorem}[Sum of the remaining eigenvalues]
@@ -187,14 +191,11 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
          & =\re\tr(A)-S_k(A).
         \label{eq:ky_fan_eigenvalue_tail}
     \end{align}
-    If $k\ge D$, the sum on the left is empty and both sides vanish.
-    No positivity assumption on $A$ is required.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{def:ky_fan_norm}
-    The sum of all eigenvalues is $\re\tr(A)$. Subtract the first $k$
-    eigenvalues, with the sum understood to stop at $D$.
+    The sum of all eigenvalues is $\re\tr(A)$.
 \end{proof}
 
 \begin{theorem}[Ky Fan's maximum principle]
@@ -219,10 +220,8 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
 
 \begin{proof}\leanok
     \uses{thm:ky_fan_achievability, thm:ky_fan_upper_bound}
-    Theorem~\ref{thm:ky_fan_achievability} provides a rank-$k$ projection
-    whose trace against $A$ equals $S_k(A)$, so the value is attained.
-    Theorem~\ref{thm:ky_fan_upper_bound} shows that no rank-$k$ projection
-    exceeds it. Hence $S_k(A)$ is the maximum.
+    The value is attained by Theorem~\ref{thm:ky_fan_achievability}, and no
+    rank-$k$ projection exceeds it by Theorem~\ref{thm:ky_fan_upper_bound}.
 \end{proof}
 
 \begin{theorem}[Trace of a unit vector's reduced density matrix]
@@ -235,14 +234,9 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     $\tr(C_\Gamma C_\Gamma^\dagger)=1$.
 \end{theorem}
 \begin{proof}\leanok
-    Trace cyclicity and the Euclidean norm give
-    \begin{align}
-        \tr(C_\Gamma C_\Gamma^\dagger)
-         & =\tr(C_\Gamma^\dagger C_\Gamma)
+    $\tr(C_\Gamma C_\Gamma^\dagger)
         =\sum_{i\in I}\sum_{j\in J}|(C_\Gamma)_{ij}|^2
-        =\|\Gamma\|^2=1.
-        \notag
-    \end{align}
+        =\|\Gamma\|^2=1$.
 \end{proof}
 
 \begin{theorem}[Homogeneous overlap bound]
@@ -259,7 +253,6 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
          & \le \|CC^\dagger\|_{(k)}\tr(B^\dagger B).
         \notag
     \end{align}
-    No normalization of either matrix is required.
     Equivalently, let $\Gamma,\chi\in\C^d\otimes\C^e$, and let
     $C_\Gamma$ be the coefficient matrix of $\Gamma$. If $\SR(\chi)\le k$,
     then
@@ -280,14 +273,12 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
         |\tr(C^\dagger B)|^2
          & =|\tr((PC)^\dagger B)|^2                 \\
          & \le\tr(PCC^\dagger)\tr(B^\dagger B)      \\
-         & \le\|CC^\dagger\|_{(k)}\tr(B^\dagger B).
+         & \le\|CC^\dagger\|_{(k)}\tr(B^\dagger B),
         \notag
     \end{align}
-    The final inequality is the positive-semidefinite form of Ky Fan's
-    maximum principle: its largest-eigenvalue sums increase with the allowed
-    rank. This is the homogeneous form of the upper-bound argument for
-    \cite[Lemma~3.1]{Wolf2012Quantum}.
-    For the vector form, take $C=C_\Gamma$ and $B=C_\chi$ and use
+    where the last step is Theorem~\ref{thm:ky_fan_upper_bound}, since the sums
+    $\|CC^\dagger\|_{(r)}$ increase with $r$. This is the upper-bound argument for
+    \cite[Lemma~3.1]{Wolf2012Quantum}. For the vector form, take $C=C_\Gamma$ and $B=C_\chi$ and use
     $\tr(C^\dagger B)=\langle\Gamma,\chi\rangle$ and
     $\tr(B^\dagger B)=\|\chi\|^2$.
 \end{proof}
@@ -308,8 +299,7 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
          & =\|\rho\|_{(n)}.
         \label{eq:schwarz_maximal_schmidt_overlap}
     \end{align}
-    Because $\rho$ is positive semidefinite, this norm is the sum of its $n$
-    largest eigenvalues, which coincide there with its singular values. This is
+    This is
     \cite[Lemma~3.1]{Wolf2012Quantum}. For $n\ge D$ the Schmidt-rank constraint
     is vacuous and the value is $\tr\rho=1$.
 \end{theorem}
@@ -350,7 +340,8 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
 
 \begin{definition}[Trimming projection]
     \label{def:trimming_projection}
-    \lean{Matrix.IsTrimmingProjection, Matrix.leftApply}
+    \lean{Matrix.IsTrimmingProjection, Matrix.leftApply,
+        Matrix.exists_isTrimmingProjection}
     \leanok
     \uses{def:ky_fan_norm}
     Let $\psi\in\mathbb C^m\otimes\mathbb C^n$ have coefficient matrix $C$
@@ -379,8 +370,7 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
         |\langle w,\psi\rangle|
         \label{eq:eckart_young_trimming}
     \end{align}
-    for every unit vector $w$ of Schmidt rank at most $D$. No normalization
-    of $\psi$ is required. This is \cite[Lemma~lem:eckart]{Landau2013PolynomialTime}.
+    for every unit vector $w$ of Schmidt rank at most $D$. This is \cite[Lemma~lem:eckart]{Landau2013PolynomialTime}.
 \end{theorem}
 
 \begin{proof}
@@ -410,8 +400,7 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     trimming to $k+1\ge D/\varepsilon^2$ terms costs at most $\varepsilon$
     in overlap. This corrects
     \cite[Lemma~l:trim1]{Landau2013PolynomialTime}, whose printed radius
-    $D/\varepsilon$ does not suffice; the printed statement is not
-    formalized \cite{gap:lvv13_trimming_radius}.
+    $D/\varepsilon$ does not suffice \cite{gap:lvv13_trimming_radius}.
 \end{theorem}
 
 \begin{proof}
@@ -477,10 +466,9 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     with $\rho$, and there is an orthogonal projection $Q$ on
     $\mathbb C^n$ of rank at most $\operatorname{rank}P\le D$ with
     $PC=CQ^{\mathsf T}$, that is
-    \begin{align}
-        \operatorname{trim}_D\psi & =(P\otimes I)\psi=(I\otimes Q)\psi.
-        \label{eq:trimming_second_factor}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \operatorname{trim}_D\psi = \tn{ P & | \\ \psi & } = \tn{ | & Q \\ \psi & } . \label{eq:trimming_second_factor} \end{equation}
+    \end{tnmath}
     This is the form of the trimmed vector used in the proof of
     \cite[Lemma~l:trim2]{Landau2013PolynomialTime}.
 \end{theorem}
@@ -512,11 +500,9 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     $k=\operatorname{rank}Q$. Consequently, for a trimming projection of
     $\psi$ at $D$ there is an isometry $W\colon\mathbb C^k\to\mathbb C^n$
     with $k\le\min(D,n)$ and
-    \begin{align}
-        \operatorname{trim}_D\psi & =(I\otimes W)\,x,
-                                  & x                 & =(I\otimes W^\dagger)\psi.
-        \label{eq:trimming_isometric_factorization}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \operatorname{trim}_D\psi = \tn{ P & | \\ \psi & } = \tn{ | & W \\ | & W^\dagger \\ \psi & \\ x : region, right \on (1,1)..(2,2) } , \qquad x=(I\otimes W^\dagger)\psi . \label{eq:trimming_isometric_factorization} \end{equation}
+    \end{tnmath}
     The isometry sends the $j$-th basis vector to the $j$-th kept right
     Schmidt vector, and $x$ is the left state of the trimmed vector, as in
     the boundary contractions of \cite{Landau2013PolynomialTime}.
@@ -650,8 +636,8 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     trimmed ground state and Theorem~\ref{thm:overlap_through_common_vector}
     gives $\eta=2\delta(1+1/\varepsilon)$, where $\varepsilon$ is the
     spectral gap. The resulting bound depends on $1/\varepsilon$; the bound
-    $E_0+6\sqrt\delta$ stated there does not follow from its argument and is
-    not formalized here \cite{gap:lvv13_trimming_energy}.
+    $E_0+6\sqrt\delta$ stated there does not follow from its argument
+    \cite{gap:lvv13_trimming_energy}.
 \end{theorem}
 
 \begin{proof}
@@ -659,6 +645,35 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     Theorem~\ref{thm:trimming_mass} gives $t\le2\eta<1$, so
     (\ref{eq:trimming_energy_normalized}) applies, and its right side
     increases with $t$ because $\delta\ge0$.
+\end{proof}
+
+\begin{theorem}[Energy after trimming at the rank of an approximate ground vector]
+    \label{thm:trimming_energy_ground_rank}
+    \lean{Matrix.IsTrimmingProjection.re_inner_normalized_le_twentyFive_mul_sqrt}
+    \leanok
+    \uses{thm:trimming_energy, thm:eckart_young_trimming,
+        thm:overlap_through_common_vector}
+    Let $H=A\otimes1+1\otimes B+K$ with $0\le K\le1$ and $H\ge E_0$, and let
+    $\Omega$ be a unit vector with
+    $H-E_0\ge\Delta(1-\lvert\Omega\rangle\langle\Omega\rvert)$, where
+    $0<\Delta\le1$. Let $0\le\eta\le1/10$, let $u$ be a unit vector of Schmidt
+    rank at most $D$ with $|\langle u,\Omega\rangle|\ge1-\eta$, and let $\psi$
+    be a unit vector of energy at most $E_0+\eta\Delta$. Then the normalized
+    vector $\operatorname{trim}_D\psi/\|\operatorname{trim}_D\psi\|$ has energy
+    at most $E_0+25\sqrt\eta$. This is~\cite[Lemma~12]{Huang2014PolynomialTime},
+    where $u$ is the trimmed ground vector and $D$ comes from the area law.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    The gap gives $|\langle\psi,\Omega\rangle|\ge1-\eta$, so
+    Theorem~\ref{thm:overlap_through_common_vector} gives
+    $|\langle u,\psi\rangle|\ge1-4\eta$, and by
+    Theorem~\ref{thm:eckart_young_trimming}
+    $\|\operatorname{trim}_D\psi\|\ge1-4\eta$. Hence the discarded part has
+    squared norm at most $1-(1-4\eta)^2\le8\eta$, and
+    Theorem~\ref{thm:trimming_energy} gives the excess energy
+    $(\eta\Delta+2\sqrt{8\eta})/(1-4\eta)^2\le25\sqrt\eta$.
 \end{proof}
 
 \begin{theorem}[A trimmed low-energy witness on a subspace]
@@ -716,7 +731,7 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     eigenvalues $\nu_i$ and normalized eigenvectors $\phi_i$, and write
     $\rho_i=\tr_2\ketbra{\phi_i}{\phi_i}$ for the reduced density operator of
     $\phi_i$ on the first factor. Let $n\ge1$ and let $\nu_0\ge 0$ be a
-    lower bound for the positive eigenvalues (the smallest positive
+    lower bound for the positive eigenvalues (for example the smallest positive
     eigenvalue). Then every normalized vector $\psi$ of Schmidt rank at most
     $n$ satisfies
     \begin{align}
@@ -803,7 +818,8 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
         Matrix.IsHermitian.exists_spectral_lower_bound_top}
     \leanok
     \uses{lem:eigenbasis_rayleigh, lem:eigenbasis_parseval}
-    Every normalized $\psi$ satisfies
+    Let $\tau$ be a Hermitian operator on a nonzero finite-dimensional space,
+    with least eigenvalue $\nu_{\min}$. Every normalized $\psi$ satisfies
     $\nu_{\min}\le\bra{\psi}\tau\ket{\psi}$, and a normalized eigenvector for the
     least eigenvalue attains equality:
     \begin{align}
@@ -842,16 +858,13 @@ Section~\ref{sec:app_positive_not_cp_ky_fan}.
     \begin{align}
         E^{(k)}\!\left(\sum_i\ketbra{\phi_i}{\phi_i}\right)
          & =\sum_iE^{(k)}(\ketbra{\phi_i}{\phi_i})\ge0.
-        \notag
+    \notag
     \end{align}
-    by linearity of $E^{(k)}$, the hypothesis, and closure of the positive
-    semidefinite cone under finite sums.
 \end{proof}
 
 \subsection{Choi compression criteria}
 
-The right-tensor identities, parametrizations of bounded Schmidt rank, and
-projection factorizations used in this subsection are proved in
+The identities used here are proved in
 Section~\ref{sec:app_positive_not_cp_choi_compression}.
 Wolf states item~3 of Proposition~3.1 using Schmidt rank exactly $k$.
 Under the stated assumption $k\le d$, that test set is empty when $k>d'$.
@@ -859,6 +872,15 @@ The dimension-generic criterion below therefore uses Schmidt rank at most
 $k$; the source wording is analyzed in
 \cite{gap:wolf_prop3_1_exact_schmidt_rank_scope}.
 
+\begin{tntensors}
+    \tndeclare{\tau}{gate, green, wide=2}
+    \tndeclare{X^{\mathsf T},\bar X,V^{\mathsf T},\bar V}{gate, yellow}
+    \tndeclare{K,K^\dagger}{gate, gray}
+    \tndeclare{Y}{gate, green, wide=2}
+    \tndeclare{E}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{\rho,X}{block, green, tall=2, left*2, right*2}
+    \tndeclare{T}{block, orange, tall=2, left*2, right*2}
+\end{tntensors}
 \begin{definition}[Right compression of the Choi matrix]\label{def:choi_right_compression}
     \lean{ChoiJamiolkowski.rightCompression,
         ChoiJamiolkowski.rightCompression_apply,
@@ -867,15 +889,11 @@ $k$; the source wording is analyzed in
     \uses{def:tensor_map_id}
     Let $T:\MN{d}\to\MN{d'}$ have Choi matrix $\tau$ on
     $\C^{d'}\otimes\C^d$. For $X\in M_{d\times k}(\C)$, the right-factor
-    compression is the matrix on $\C^{d'}\otimes\C^k$ with entries
-    \begin{align}
-        C_{(i,p),(j,q)}
-         & =\sum_{a,b}X_{a,p}\tau_{(i,a),(j,b)}
-        \overline{X_{b,q}}.
-        \label{eq:schwarz_right_choi_compression}
-    \end{align}
-    The associated vector on $\C^d\otimes\C^k$ has coefficients
-    $d^{-1/2}X_{a,p}$.
+    compression $C$ is a matrix on $\C^{d'}\otimes\C^k$, and the associated vector
+    $\psi_X\in\C^d\otimes\C^k$ has the coefficients $d^{-1/2}X_{a,p}$:
+    \begin{tnmath}
+        \begin{equation} C_{(i,p),(j,q)} = \tn[up={i,p}, down={j,q}]{ | & X^{\mathsf T} \\ \tau & \\ | & \bar X } , \qquad\qquad \psi_X = \frac1{\sqrt d}\; \tn[up={a,p}]{ | & X^{\mathsf T} \\ \cup & } . \label{eq:schwarz_right_choi_compression} \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Right tensor factor for Choi compression]
@@ -884,11 +902,9 @@ $k$; the source wording is analyzed in
     \leanok
     For $X\in M_{d\times k}(\C)$, let $R_X$ be the matrix from
     $\C^{d'}\otimes\C^d$ to $\C^{d'}\otimes\C^k$ with entries
-    \begin{align}
-        (R_X)_{(i,p),(j,a)}
-         & =\delta_{i,j}X_{a,p}.
-        \label{eq:schwarz_right_tensor_factor}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} (R_X)_{(i,p),(j,a)} = \tn[up={i,p}, down={j,a}]{ | & X^{\mathsf T} } = \delta_{i,j}X_{a,p} . \label{eq:schwarz_right_tensor_factor} \end{equation}
+    \end{tnmath}
 \end{definition}
 \begin{theorem}[Rectangular Schmidt-rank Choi expectation from $k$-positivity]
     \label{thm:k_positive_schmidt_rank_choi_expectation}
@@ -923,23 +939,19 @@ $k$; the source wording is analyzed in
     Assume $d>0$. Let $T:\MN{d}\to\MN{d'}$. If
     $\langle\psi,\tau_T\psi\rangle\ge0$ for every
     $\psi\in\C^{d'}\otimes\C^d$ with $\SR(\psi)\le k$, then $T$ is
-    $k$-positive. This includes $k=0$ and imposes no nonemptiness assumption
-    on the output factor.
+    $k$-positive.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    By Theorem~\ref{thm:k_positive_iff_right_choi_compressions}, it is enough
-    to prove that $C_T(X)$ is positive semidefinite for each
-    $X\in M_{d\times k}(\C)$. For any $\eta$,
-    (\ref{eq:schwarz_right_compression_quadratic}) identifies
-    $\langle\eta,C_T(X)\eta\rangle$ with
-    $\langle R_X^\dagger\eta,\tau_T R_X^\dagger\eta\rangle$, and
-    Lemma~\ref{lem:right_tensor_adjoint_schmidt_rank} gives
-    $\SR(R_X^\dagger\eta)\le k$. Thus every quadratic form of $C_T(X)$ is
-    non-negative. Over a complex finite-dimensional space, polarization
-    recovers Hermiticity from this real non-negative quadratic-form condition,
-    so $C_T(X)$ is positive semidefinite.
+    By (\ref{eq:schwarz_right_compression_quadratic}),
+    $\langle\eta,C_T(X)\eta\rangle
+        =\langle R_X^\dagger\eta,\tau_T R_X^\dagger\eta\rangle$ for every
+    $X\in M_{d\times k}(\C)$ and $\eta$, and
+    $\SR(R_X^\dagger\eta)\le k$ by
+    Lemma~\ref{lem:right_tensor_adjoint_schmidt_rank}. So $C_T(X)$ has a real
+    non-negative quadratic form and, by polarization, is positive semidefinite.
+    Apply Theorem~\ref{thm:k_positive_iff_right_choi_compressions}.
 \end{proof}
 
 \begin{theorem}[Rectangular Schmidt-rank Choi criterion]
@@ -955,8 +967,8 @@ $k$; the source wording is analyzed in
 
 \begin{proof}
     \leanok
-    Combine Theorem~\ref{thm:k_positive_schmidt_rank_choi_expectation} with
-    Theorem~\ref{thm:schmidt_rank_choi_test_converse}.
+    Theorems~\ref{thm:k_positive_schmidt_rank_choi_expectation}
+    and~\ref{thm:schmidt_rank_choi_test_converse}.
 \end{proof}
 \begin{theorem}[Rectangular Choi-compression test for $k$-positivity]
     \label{thm:k_positive_iff_right_choi_compressions}
@@ -980,14 +992,9 @@ $k$; the source wording is analyzed in
          & =C_T(X).
         \label{eq:schwarz_ampliation_compression}
     \end{align}
-    Conversely, given a vector $\psi$ on the ampliated space, take
-    $X_{a,p}=d^{1/2}\psi_{(a,p)}$. Since $d>0$, this choice satisfies
-    $d^{-1/2}X_{a,p}=\psi_{(a,p)}$. Substituting this vector in
-    (\ref{eq:schwarz_ampliation_compression}) gives
-    $(T\otimes\id_k)(\ketbra{\psi}{\psi})=C_T(X)$.
-    Positivity of $C_T(X)$ is therefore positivity of the ampliation on the
-    rank-one matrix $\ketbra{\psi}{\psi}$, and the rank-one test gives
-    $k$-positivity.
+    Conversely, every vector $\psi$ on the ampliated space is $\psi_X$ for
+    $X_{a,p}=d^{1/2}\psi_{(a,p)}$, so positivity of all $C_T(X)$ is the rank-one
+    test for $k$-positivity.
 \end{proof}
 
 \begin{theorem}[Right tensor Choi sandwiches of a $k$-positive map]
@@ -1009,10 +1016,8 @@ $k$; the source wording is analyzed in
 
 \begin{proof}
     \leanok
-    By Theorem~\ref{thm:k_positive_iff_right_choi_compressions},
-    $C_T(X)\ge0$ for every $X\in M_{d\times k}(\C)$. The sandwich formula
-    (\ref{eq:schwarz_right_tensor_sandwich}) identifies
-    $R_X\tau R_X^\dagger$ with $C_T(X)$.
+    $R_X\tau R_X^\dagger=C_T(X)$ by (\ref{eq:schwarz_right_tensor_sandwich}), and
+    $C_T(X)\ge0$ by Theorem~\ref{thm:k_positive_iff_right_choi_compressions}.
 \end{proof}
 \begin{theorem}[Rank-$k$ input projections in the rectangular Choi criterion]
     \label{thm:rank_k_right_projection_choi_sandwich_forward}
@@ -1030,7 +1035,7 @@ $k$; the source wording is analyzed in
 \begin{proof}
     \leanok
     By Lemma~\ref{lem:rank_k_hermitian_projection_factorization}, write
-    $P=VV^\dagger$ with $V\in M_{d\times k}(\C)$. The conclusion is then exactly
+    $P=VV^\dagger$ with $V\in M_{d\times k}(\C)$ and apply
     Theorem~\ref{thm:factorized_right_projection_choi_sandwich}.
 \end{proof}
 
@@ -1049,14 +1054,11 @@ $k$; the source wording is analyzed in
 
 \begin{proof}
     \leanok
-    By Theorem~\ref{thm:k_positive_iff_right_choi_compressions}, it is enough
-    to prove positivity of the right-factor compression by an arbitrary
-    $X\in M_{d\times k}(\C)$. Choose a rank-$k$ Hermitian projection $P$ with
-    $PX=X$ using
-    Lemma~\ref{lem:rank_k_projection_fixing_rectangular_factor}. The assumed
-    positivity of $R_P\tau R_P^\dagger$, together with
-    Lemma~\ref{lem:square_sandwich_fixed_rectangular_compression}, gives
-    positivity of the rectangular compression by $X$.
+    For $X\in M_{d\times k}(\C)$ choose a rank-$k$ Hermitian projection $P$ with
+    $PX=X$ by Lemma~\ref{lem:rank_k_projection_fixing_rectangular_factor}. Then
+    the compression by $X$ is positive by
+    Lemma~\ref{lem:square_sandwich_fixed_rectangular_compression}, and
+    Theorem~\ref{thm:k_positive_iff_right_choi_compressions} applies.
 \end{proof}
 
 \begin{theorem}[Rank-$k$ input-projection form of the rectangular Choi criterion]
@@ -1075,20 +1077,23 @@ $k$; the source wording is analyzed in
 
 \begin{proof}
     \leanok
-    The forward direction is
-    Theorem~\ref{thm:rank_k_right_projection_choi_sandwich_forward}. The
-    reverse direction is
-    Theorem~\ref{thm:rank_k_right_projection_choi_sandwich_converse}.
+    Theorems~\ref{thm:rank_k_right_projection_choi_sandwich_forward}
+    and~\ref{thm:rank_k_right_projection_choi_sandwich_converse}.
 \end{proof}
 
 \section{Trace adjoints and the positivity hierarchy}
 
-The trace-pairing adjoint was introduced in
-Definition~\ref{def:trace_pairing_adjoint}. Its compatibility with
-ampliation makes $k$-positivity invariant under trace adjoints and identifies
-the endpoints of the positivity hierarchy. Routine closure properties of the
-cones of $k$-positive maps are collected in
+The trace-pairing adjoint of Definition~\ref{def:trace_pairing_adjoint} commutes
+with ampliation, so it preserves $k$-positivity. Closure properties of the cones
+of $k$-positive maps are in
 Section~\ref{sec:app_positive_not_cp_k_positive_closure}.
+
+\begin{tntensors}
+    \tndeclare{E}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{\rho^{\mathsf T},X}{block, green, tall=2, left*2, right*2}
+    \tndeclare{Y}{gate, green, wide=2}
+    \tndeclare{K,K^\dagger}{gate, gray}
+\end{tntensors}
 
 \begin{theorem}[Trace-pairing adjoint of an ampliation]
     \label{thm:trace_pairing_adjoint_ampliation}
@@ -1096,8 +1101,8 @@ Section~\ref{sec:app_positive_not_cp_k_positive_closure}.
     \leanok
     \uses{def:tensor_map_id, def:trace_pairing_adjoint,
         thm:trace_pairing_adjoint_identity}
-    For every linear map $E : \MN{D}\to\MN{D}$, the trace-pairing adjoint
-    commutes with ampliation:
+    For every linear map $E : \MN{D}\to\MN{D'}$ and every $k\ge0$, the
+    trace-pairing adjoint commutes with ampliation:
     \begin{align}
         (E^{(k)})^*
          & =(E^*)^{(k)}.
@@ -1107,18 +1112,12 @@ Section~\ref{sec:app_positive_not_cp_k_positive_closure}.
 
 \begin{proof}
     \leanok
-    For block matrices write $\rho_{pq}$ and $X_{pq}$ for their
-    $\MN{D}$-valued blocks. Expanding the trace by blocks and applying
-    (\ref{eq:schwarz_trace_adjoint_pairing}) gives
-    \begin{align}
-        \tr((E^*)^{(k)}(\rho)X)
-         & =\sum_{p,q}\tr(E^*(\rho_{pq})X_{qp})
-        =\sum_{p,q}\tr(\rho_{pq}E(X_{qp}))
-        =\tr(\rho E^{(k)}(X)).
-        \notag
-    \end{align}
-    Nondegeneracy of the trace pairing identifies the two adjoints, proving
-    (\ref{eq:schwarz_trace_adjoint_ampliation}).
+    By (\ref{eq:schwarz_trace_adjoint_pairing}), $E$ read to the right is $E^*$, and
+    the legs of $\C^k$ pass by:
+    \begin{tnmath}
+        \[ \tr\bigl((E^*)^{(k)}(\rho)\,X\bigr) = \tn[trace]{ \rho^{\mathsf T} & E & X \\ & & \\ (E^*)^{(k)}(\rho)^{\mathsf T} : brace, below \on (1,1)..(2,2) } = \tn[trace]{ \rho^{\mathsf T} & E & X \\ & & \\ E^{(k)}(X) : brace, below \on (2,1)..(3,2) } = \tr\bigl(\rho\,E^{(k)}(X)\bigr) . \]
+    \end{tnmath}
+    The trace pairing is nondegenerate.
 \end{proof}
 
 \begin{theorem}[Trace-pairing adjoint of a $k$-positive map]
@@ -1132,10 +1131,9 @@ Section~\ref{sec:app_positive_not_cp_k_positive_closure}.
 
 \begin{proof}
     \leanok
-    Since $E$ is $k$-positive, its ampliation $E^{(k)}$ is positive. The
-    trace-pairing adjoint of this positive map is positive, and
-    (\ref{eq:schwarz_trace_adjoint_ampliation}) identifies that adjoint with
-    $(E^*)^{(k)}$.
+    $(E^*)^{(k)}$ is the adjoint (\ref{eq:schwarz_trace_adjoint_ampliation}) of the
+    positive map $E^{(k)}$, hence positive by
+    Theorem~\ref{thm:trace_pairing_adjoint_positive}.
 \end{proof}
 
 \begin{theorem}[$k$-positivity is trace-adjoint invariant]
@@ -1150,10 +1148,8 @@ Section~\ref{sec:app_positive_not_cp_k_positive_closure}.
 
 \begin{proof}
     \leanok
-    One direction is
-    Theorem~\ref{thm:k_positive_trace_pairing_adjoint}. The other follows by
-    applying the same theorem to $E^*$ and using
-    Theorem~\ref{thm:trace_pairing_adjoint_involutive}.
+    Apply Theorem~\ref{thm:k_positive_trace_pairing_adjoint} to $E$ and to $E^*$,
+    with Theorem~\ref{thm:trace_pairing_adjoint_involutive}.
 \end{proof}
 
 \begin{theorem}[Completely positive maps are $k$-positive]
@@ -1169,13 +1165,9 @@ Section~\ref{sec:app_positive_not_cp_k_positive_closure}.
     \leanok
     Choose a Kraus representation $E(X)=\sum_i K_iXK_i^\dagger$. For every
     $Y\succeq0$ in $\MN{n}\otimes\MN{k}$,
-    \begin{align}
-        (E\otimes\id_k)(Y)
-         & =\sum_i (K_i\otimes\Id_k)Y(K_i\otimes\Id_k)^\dagger
-        \succeq0.
-        \notag
-    \end{align}
-    Thus every ampliation $E\otimes\id_k$ is positive.
+    \begin{tnmath}
+        \[ (E\otimes\id_k)(Y) = \tn{ K : left=@i & | \\ Y & \\ K^\dagger : left=@i & | } = \sum_i (K_i\otimes\Id_k)Y(K_i\otimes\Id_k)^\dagger \succeq 0 . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[One-positive maps are positive]
@@ -1188,24 +1180,22 @@ Section~\ref{sec:app_positive_not_cp_k_positive_closure}.
 
 \begin{proof}
     \leanok
-    The ampliation by $\MN{1}$ is identified with the original matrix algebra:
-    all block indices have the unique value, so positivity of
-    $E\otimes\id_1$ is exactly positivity of $E$.
+    $\MN{D}\otimes\MN{1}=\MN{D}$ and $E\otimes\id_1=E$.
 \end{proof}
 
-\begin{theorem}[$D$-positive maps on nonzero $\MN{D}$ are completely positive]
+\begin{theorem}[$D$-positive maps on $\MN{D}$ are completely positive]
     \label{thm:d_positive_iff_completely_positive}
     \lean{isCPMap_iff_isNPositiveMap_card}
     \leanok
     \uses{def:k_positive_map, def:cp_map, thm:choi_rect_cp}
-    For maps $E:\MN{D}\to\MN{D}$ with $D\ge 1$, complete positivity is
-    equivalent to $D$-positivity.
+    For linear maps $E:\MN{D}\to\MN{D'}$, complete positivity is
+    equivalent to $D$-positivity, where $D$ is the input dimension.
 \end{theorem}
 
 \begin{proof}
     \leanok
     Complete positivity implies $k$-positivity for every $k$. Conversely,
-    assume $D\ge 1$. If $E$ is $D$-positive, apply $E\otimes\id_D$ to the
+    if $D=0$ then $E=0$ is completely positive. Let $D\ge 1$. If $E$ is $D$-positive, apply $E\otimes\id_D$ to the
     maximally entangled projector $\ketbra{\Omega}{\Omega}$. The result is
     the Choi matrix of $E$, hence it is positive semidefinite. Choi's theorem
     then gives complete positivity.

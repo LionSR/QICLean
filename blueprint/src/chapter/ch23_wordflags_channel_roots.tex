@@ -1,12 +1,9 @@
 \section{Channel roots, sparse couplings and face perturbations}
 
-This section collects the matrix and channel tools supporting root-rank
-bounds in the converse of \cite[Theorem~4.1]{DeLasCuevas2017Irreducible}:
-Choi-rank monotonicity under unital channels and projected Markovian
-semigroups, trace and unitality rigidity for roots of irreducible powers,
-sparse Kraus couplings of positive marginals, word-space and orthogonal
-noise decompositions, and power-preserving corner and positive-pencil
-boundary perturbations.
+This section bounds the Choi rank of a root of a channel, as needed for the converse of
+\cite[Theorem~4.1]{DeLasCuevas2017Irreducible}: the rank grows under unital channels and
+projected Markovian semigroups, and it can be lowered along perturbations that keep every power
+from the second on.
 
 \begin{lemma}[Rank under an identity- and trace-preserving positive map]
     \label{lem:periodic_unital_positive_rank}
@@ -15,7 +12,6 @@ boundary perturbations.
     Let $T$ be a positive endomorphism of a finite complex matrix algebra
     satisfying $T(\Id)=\Id$ and $\tr T(X)=\tr X$.
     For every $X\ge0$, one has $\operatorname{rank}X\le\operatorname{rank}T(X)$.
-    The map need not be injective.
 \end{lemma}
 
 \begin{proof}
@@ -39,7 +35,6 @@ boundary perturbations.
         \operatorname{rank}C_{\mathcal F\circ\mathcal G}$.
     Consequently, for every $p>0$,
     $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
-    The maps may be singular.
 \end{lemma}
 
 \begin{proof}
@@ -84,7 +79,6 @@ boundary perturbations.
         \label{eq:periodic_root_linearization_zero}
     \end{align}
     then $\tr H(X)=0$ for every $X\in\MN{D}$.
-    No assumption of Hermiticity preservation on $H$ is required.
 \end{lemma}
 
 \begin{proof}
@@ -108,7 +102,6 @@ boundary perturbations.
     Let $\mathcal F$ be a channel and suppose that $\mathcal F^p$ is
     irreducible and unital. Then $\mathcal F(\Id)=\Id$. If $p>0$, then
     $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
-    The dimension is arbitrary and the power may be singular.
 \end{lemma}
 
 \begin{proof}
@@ -134,7 +127,6 @@ boundary perturbations.
     and let $\mathcal P$ be any completely positive map. If $0\le s\le t$,
     then $\operatorname{rank}C_{\mathcal S_s\circ\mathcal P}\le
         \operatorname{rank}C_{\mathcal S_t\circ\mathcal P}$.
-    The map $\mathcal P$ may be singular and nonunital.
 \end{lemma}
 
 \begin{proof}
@@ -158,7 +150,6 @@ boundary perturbations.
     $\mathcal F^p=\mathcal S_t\circ\mathcal P$ and
     $\operatorname{rank}C_{\mathcal F}\le
         \operatorname{rank}C_{\mathcal S_t\circ\mathcal P}$.
-    No unitality, irreducibility, or invertibility of the target is assumed.
 \end{lemma}
 
 \begin{proof}
@@ -226,7 +217,6 @@ boundary perturbations.
     There exist $r\le\operatorname{rank}A+\operatorname{rank}B-1$
     matrices $K_i\in M_{n,m}(\C)$ satisfying
     $\sum_iK_i\rho K_i^\dagger=A$ and $\sum_iK_i^\dagger K_i=B$.
-    Trace one is not required of $\rho$.
 \end{lemma}
 
 \begin{proof}
@@ -426,11 +416,16 @@ boundary perturbations.
     $H(P(V^\dagger XV))$. Thus $K^2=0$ follows from $H^2=0$.
     The branch identities~(\ref{eq:periodic_two_corner_branch_identities})
     applied to~(\ref{eq:periodic_two_corner_direction}) give
-    \begin{align}
-        F(K(X))   & =UQ(H(P(V^\dagger XV)))U^\dagger=-K(F(X)), \notag \\
+    \begin{align*}
+        F(K(X))   & =UQ(H(P(V^\dagger XV)))U^\dagger=-K(F(X)), \\
         F^2(K(X)) & =\tr(Q(H(P(V^\dagger XV))))\sigma=0.
-        \label{eq:periodic_two_corner_cancellation}
-    \end{align}
+    \end{align*}
+    On the corners of $V$, $W$ and $U$, with $F$ horizontal and $K$ vertical, the square
+    \begin{tnmath}
+        \[ \diagram{ \MN{a} & \MN{b} \\ \MN{b} & \MN{c} \\ P \wire (1,2), (2,2) \\ HP : left \wire (1,2), (1,1) \\
+        -QH : right \wire (2,2), (2,1) \\ Q : below \wire (1,1), (2,1) } \]
+    \end{tnmath}
+    anticommutes.
     On an input $WYW^\dagger$, the $U$ compression of $K$ recovers
     $-Q(H(Y))$, so $QH\ne0$ gives $K\ne0$. Cyclicity of trace and
     Hermitian congruence give the remaining properties. Apply
@@ -461,16 +456,14 @@ boundary perturbations.
     interior of the positive semidefinite cone in the Hermitian space.
     Its rank is therefore smaller. If $V^\dagger V=\Id_r$, then
     $B\succeq0$ implies $VBV^\dagger\succeq0$, and
-    \begin{align}
+    \begin{align*}
         V^\dagger(VBV^\dagger)V & =B.
-        \label{eq:periodic_positive_face_recovery}
-    \end{align}
+    \end{align*}
     Consequently
-    \begin{align}
+    \begin{align*}
         \operatorname{rank}B\le\operatorname{rank}(VBV^\dagger)
         \le\operatorname{rank}B,
-        \label{eq:periodic_positive_face_rank}
-    \end{align}
+    \end{align*}
     which transports the rank decrease to the ambient face.
 \end{proof}
 
@@ -496,25 +489,22 @@ boundary perturbations.
     \uses{thm:periodic_positive_pencil_boundary,
         thm:periodic_annihilating_power_perturbation}
     For real $t$,
-    \begin{align}
+    \begin{align*}
         \tr((\mathcal F+t\mathcal K)(X))
         =\tr\mathcal F(X)+t\tr\mathcal K(X)=\tr X.
-        \label{eq:periodic_supported_choi_trace_preservation}
-    \end{align}
+    \end{align*}
     Thus $\tr C_{\mathcal F+\mathcal K}=\tr C_{\mathcal F}=1$, and
-    \begin{align}
+    \begin{align*}
         \tr J=\tr(JV^\dagger V)=\tr(VJV^\dagger)
         =\tr C_{\mathcal K}
         =\tr C_{\mathcal F+\mathcal K}-\tr C_{\mathcal F}=0.
-        \label{eq:periodic_supported_choi_direction_trace}
-    \end{align}
+    \end{align*}
     Apply Lemma~\ref{thm:periodic_positive_pencil_boundary} to $G+tJ$.
     Since
-    \begin{align}
+    \begin{align*}
         C_{\mathcal F+t\mathcal K}
         =C_{\mathcal F}+tC_{\mathcal K}=V(G+tJ)V^\dagger,
-        \label{eq:periodic_supported_choi_endpoint}
-    \end{align}
+    \end{align*}
     the endpoint gives complete positivity and the strict Choi-rank
     decrease. The identities
     $\mathcal F(t\mathcal K)=(t\mathcal K)\mathcal F=(t\mathcal K)^2=0$
@@ -544,28 +534,25 @@ boundary perturbations.
         thm:periodic_square_preserving_power_perturbation}
     The zero-output-trace condition gives
     $\tr C_{\mathcal F+\mathcal K}=\tr C_{\mathcal F}=1$ and
-    \begin{align}
+    \begin{align*}
         \tr J=\tr(JV^\dagger V)=\tr(VJV^\dagger)
         =\tr C_{\mathcal K}
         =\tr C_{\mathcal F+\mathcal K}-\tr C_{\mathcal F}=0.
-        \label{eq:periodic_coupled_choi_direction_trace}
-    \end{align}
+    \end{align*}
     Apply Lemma~\ref{thm:periodic_positive_pencil_boundary} to $G+tJ$.
     The identity
-    \begin{align}
+    \begin{align*}
         C_{\mathcal F+t\mathcal K}=V(G+tJ)V^\dagger
-        \label{eq:periodic_coupled_choi_endpoint}
-    \end{align}
+    \end{align*}
     gives complete positivity and the Choi-rank comparison, while
     $\tr((\mathcal F+t\mathcal K)(X))=\tr X$ gives trace preservation.
     Finally,
-    \begin{align}
+    \begin{align*}
         \mathcal F(t\mathcal K)+(t\mathcal K)\mathcal F
-        =t(\mathcal F\mathcal K+\mathcal K\mathcal F)=0, \notag \\
-        (t\mathcal K)^2=t^2\mathcal K^2=0, \notag               \\
+        =t(\mathcal F\mathcal K+\mathcal K\mathcal F)=0, \\
+        (t\mathcal K)^2=t^2\mathcal K^2=0,               \\
         \mathcal F^2(t\mathcal K)=t\mathcal F^2\mathcal K=0.
-        \label{eq:periodic_coupled_scaled_direction}
-    \end{align}
+    \end{align*}
     Apply Lemma~\ref{thm:periodic_square_preserving_power_perturbation}.
 \end{proof}
 

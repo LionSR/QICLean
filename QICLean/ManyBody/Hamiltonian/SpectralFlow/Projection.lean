@@ -56,68 +56,59 @@ theorem commute_filterIntegral (hp : 1 ≤ p) (hδ : 0 < δ) {H P : Matrix n n �
     (hH : H.IsHermitian) (hP : IsSpectralPatch H P δ) (K : Matrix n n ℂ) :
     Commute (filterIntegral p δ H K) P := by
   have hPh : P.IsHermitian := hP.isStarProjection.isSelfAdjoint
-  obtain ⟨U, a, b, hU, hU', hHd, hPd⟩ : ∃ (U : Matrix n n ℂ) (a b : n → ℝ), Uᴴ * U = 1 ∧
-      U * Uᴴ = 1 ∧ H = U * diagonal (fun j ↦ (a j : ℂ)) * Uᴴ ∧
-        P = U * diagonal (fun j ↦ (b j : ℂ)) * Uᴴ := by
-    obtain ⟨U, c, hU, hU', h⟩ := exists_unitary_diagonal_of_pairwise_commute
-      (fun i : Bool ↦ if i then H else P) (by rintro (_ | _) <;> simpa)
-      (by
-        rintro (_ | _) (_ | _)
-        exacts [Commute.refl _, hP.commute.symm, hP.commute, Commute.refl _])
-    exact ⟨U, c true, c false, hU, hU', h true, h false⟩
+  obtain ⟨U, c, hU, hU', h⟩ := exists_unitary_diagonal_of_pairwise_commute
+    (fun i : Bool ↦ if i then H else P) (by rintro (_ | _) <;> simpa)
+    (by
+      rintro (_ | _) (_ | _)
+      exacts [Commute.refl _, hP.commute.symm, hP.commute, Commute.refl _])
   -- The columns of `U` are common eigenvectors.
-  have hcol {M : Matrix n n ℂ} {c : n → ℝ} (hM : M = U * diagonal (fun j ↦ (c j : ℂ)) * Uᴴ)
-      (k : n) : M *ᵥ U.col k = (c k : ℂ) • U.col k := by
-    have h1 : M * U = U * diagonal (fun j ↦ (c j : ℂ)) := by rw [hM, mul_assoc, hU, mul_one]
-    ext i
-    have h2 := congrFun (congrFun h1 i) k
+  have hcol (i : Bool) (k : n) : (if i then H else P) *ᵥ U.col k = (c i k : ℂ) • U.col k := by
+    have h1 : (if i then H else P) * U = U * diagonal (fun j ↦ (c i j : ℂ)) := by
+      rw [h i, mul_assoc, hU, mul_one]
+    ext j
+    have h2 := congrFun (congrFun h1 j) k
     rw [mul_diagonal, mul_comm] at h2
     exact h2
-  have hne (k : n) : U.col k ≠ 0 := by
-    intro h0
-    have h1 := congrFun (congrFun hU k) k
-    rw [Matrix.mul_apply, one_apply_eq] at h1
-    refine zero_ne_one (α := ℂ) (Eq.trans (Finset.sum_eq_zero fun i _ ↦ ?_).symm h1)
-    rw [show U i k = 0 from congrFun h0 i, mul_zero]
+  have hH' := hcol true
+  have hP' := hcol false
+  set a := c true
+  set b := c false
+  simp only [Bool.false_eq_true, ↓reduceIte] at hH' hP'
+  have hunit (k : n) : star (U.col k) ⬝ᵥ U.col k = 1 :=
+    (congrFun (congrFun hU k) k).trans (one_apply_eq k)
+  have hne (k : n) : U.col k ≠ 0 := fun h0 ↦ by simpa [h0] using hunit k
   have hb (k : n) : b k = 0 ∨ b k = 1 := by
     have h1 : P *ᵥ P *ᵥ U.col k = P *ᵥ U.col k := by
       rw [mulVec_mulVec, hP.isStarProjection.isIdempotentElem.eq]
-    rw [hcol hPd, mulVec_smul, hcol hPd, smul_smul] at h1
-    have h2 := smul_left_injective ℂ (hne k) h1
-    have h3 : b k * b k = b k := by exact_mod_cast h2
-    rcases eq_or_ne (b k) 0 with h | h
-    · exact Or.inl h
-    · exact Or.inr (mul_left_cancel₀ h (h3.trans (mul_one _).symm))
+    rw [hP', mulVec_smul, hP', smul_smul] at h1
+    have h3 : b k * b k = b k := by exact_mod_cast smul_left_injective ℂ (hne k) h1
+    exact (IsIdempotentElem.iff_eq_zero_or_one).mp h3
   set F := filterIntegral p δ H K
   -- In the common eigenbasis `F` vanishes between the two sides of the patch.
-  have hF (k l : n) (hkl : b k ≠ b l) : (Uᴴ * F * U) k l = 0 := by
-    have h1 : (Uᴴ * F * U) k l = star (U.col k) ⬝ᵥ (F *ᵥ U.col l) := star_mul_mul_apply U F k l
-    have hsep : δ ≤ |a k - a l| := by
-      rcases hb k with hk | hk <;> rcases hb l with hl | hl
-      · exact absurd (hk.trans hl.symm) hkl
-      · rw [abs_sub_comm]
-        exact hP.separated _ _ _ _ (hne l) (hne k) (hcol hHd l) (by simp [hcol hPd, hl])
-          (hcol hHd k) (by simp [hcol hPd, hk])
-      · exact hP.separated _ _ _ _ (hne k) (hne l) (hcol hHd k) (by simp [hcol hPd, hk])
-          (hcol hHd l) (by simp [hcol hPd, hl])
-      · exact absurd (hk.trans hl.symm) hkl
-    rw [h1, dotProduct_filterIntegral_mulVec hp hδ hH K (hcol hHd k) (hcol hHd l),
-      spectralCutoff_eq_zero_of_le_abs p hsep, Complex.ofReal_zero, zero_mul]
-  have hcomm : (Uᴴ * F * U) * diagonal (fun j ↦ (b j : ℂ)) =
-      diagonal (fun j ↦ (b j : ℂ)) * (Uᴴ * F * U) := by
+  have hF (k l : n) : (b l - b k : ℂ) * (star (U.col k) ⬝ᵥ F *ᵥ U.col l) = 0 := by
+    rw [dotProduct_filterIntegral_mulVec hp hδ hH K (hH' k) (hH' l)]
+    rcases hb k with hk | hk <;> rcases hb l with hl | hl
+    · simp [hk, hl]
+    · rw [spectralCutoff_eq_zero_of_le_abs p (abs_sub_comm (a l) _ ▸ hP.separated _ _ _ _ (hne l)
+        (hne k) (hH' l) (by simp [hP', hl]) (hH' k) (by simp [hP', hk]))]
+      simp
+    · rw [spectralCutoff_eq_zero_of_le_abs p (hP.separated _ _ _ _ (hne k) (hne l) (hH' k)
+        (by simp [hP', hk]) (hH' l) (by simp [hP', hl]))]
+      simp
+    · simp [hk, hl]
+  have h0 : star U * (F * P - P * F) * U = 0 := by
     ext k l
-    rw [mul_diagonal, diagonal_mul]
-    by_cases hkl : b k = b l
-    · rw [hkl, mul_comm]
-    · rw [hF k l hkl, zero_mul, mul_zero]
-  have hFU : F = U * (Uᴴ * F * U) * Uᴴ := by
-    rw [show U * (Uᴴ * F * U) * Uᴴ = (U * Uᴴ) * F * (U * Uᴴ) by simp only [mul_assoc], hU',
-      one_mul, mul_one]
-  have hconj (A B : Matrix n n ℂ) : (U * A * Uᴴ) * (U * B * Uᴴ) = U * (A * B) * Uᴴ := by
-    rw [show (U * A * Uᴴ) * (U * B * Uᴴ) = U * A * (Uᴴ * U) * B * Uᴴ by simp only [mul_assoc], hU,
-      mul_one, mul_assoc U A B]
-  change F * P = P * F
-  rw [hFU, hPd, hconj, hconj, hcomm]
+    have hPk : star (U.col k) ᵥ* P = (b k : ℂ) • star (U.col k) := by
+      simpa [star_mulVec, hPh.eq] using congrArg star (hP' k)
+    rw [star_mul_mul_apply]
+    change star (U.col k) ⬝ᵥ (F * P - P * F) *ᵥ U.col l = 0
+    rw [sub_mulVec, ← mulVec_mulVec, ← mulVec_mulVec, hP', dotProduct_sub, mulVec_smul,
+      dotProduct_smul, dotProduct_mulVec _ P, hPk, smul_dotProduct, ← sub_smul, smul_eq_mul, hF]
+  have h1 := congrArg (fun M ↦ U * M * Uᴴ) h0
+  rw [star_eq_conjTranspose] at h1
+  simp only [← mul_assoc, hU', one_mul, mul_zero, zero_mul] at h1
+  rw [mul_assoc, hU', mul_one] at h1
+  exact sub_eq_zero.mp h1
 
 omit [DecidableEq n] in
 /-- A matrix that commutes with `H` commutes with every spectral patch of `H`. -/

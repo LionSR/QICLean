@@ -1,6 +1,12 @@
 \section{Unitary polar correction}
 \label{sec:polar_unitary_correction}
 
+\begin{tntensors}
+    \tndeclare{U,U^\dagger}{gate, blue}
+    \tndeclare{D,D^\dagger}{gate, orange}
+    \tndeclare{\phi,\eta}{state, green, wide=2}
+\end{tntensors}
+
 Let $\mathcal H$ be a finite-dimensional complex Hilbert space. All norms
 in this section are vector norms. The operator $D:\mathcal H\to\mathcal H$
 may be singular, and the vectors need not be normalized. The estimates below
@@ -76,8 +82,6 @@ in their September 24, 2026 versions.
         \le\|P\phi-\xi\|+\|P\xi-\phi\|
         =\|D\phi-\eta\|+\|D^\dagger\eta-\phi\|.
     \end{align}
-    Only positivity of $P$ and unitarity of $U$ enter this argument;
-    neither an inverse of $D$ nor a larger Hilbert space is required.
 \end{proof}
 
 \begin{theorem}[A fixed polar unitary with arbitrary spectators]
@@ -93,8 +97,10 @@ in their September 24, 2026 versions.
         \|V\phi-\eta\| & \le\|E\phi-\eta\|+\|E^\dagger\eta-\phi\|
     \end{align}
     for arbitrary $\psi,\phi,\eta\in\mathcal H\otimes\mathcal K$.
-    The same local $U$ is used for every spectator space; the vectors
-    need not be product vectors.
+    The second estimate bounds the error of the last equation by the sum of the errors of the first two:
+    \begin{tnmath}
+        \[ \tn{ D & | : up=\mathcal K \\ \phi & } \approx \tn{ \eta & }\,, \quad \tn{ D^\dagger & | : up=\mathcal K \\ \eta & } \approx \tn{ \phi & } \qquad\Longrightarrow\qquad \tn{ U & | : up=\mathcal K \\ \phi & } \approx \tn{ \eta & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok

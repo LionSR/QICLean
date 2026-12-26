@@ -46,7 +46,7 @@ on expectations in `ψ`, and a unitary matrix with small variance in `ψ` almost
 
 @[expose] public section
 
-open scoped Matrix.Norms.L2Operator InnerProductSpace MatrixOrder
+open scoped Matrix.Norms.L2Operator InnerProductSpace MatrixOrder ComplexOrder
 
 namespace Matrix
 

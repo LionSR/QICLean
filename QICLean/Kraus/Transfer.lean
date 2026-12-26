@@ -143,8 +143,8 @@ section TracePairing
 /-!
 ## Trace-pairing identity for finite Kraus families
 
-This file proves the trace identity used in the full-word-span consequence of
-primitive irreducible Kraus maps.
+The traces of `B†` against the words of length `n`, computed from the `n`-th power
+of the transfer map.
 -/
 
 open scoped Matrix BigOperators ComplexConjugate ComplexOrder NNReal
@@ -159,8 +159,7 @@ variable {ι : Type*} [Fintype ι] {D : ℕ}
 The sum of squared absolute traces `∑_σ |tr(B† A_σ)|²` equals the `.re` of a
 bilinear form in `B` built from the iterated transfer map and matrix units.
 
-This is the core algebraic identity used in the proof of
-**Proposition 3(c)→(b)** of arXiv:0909.5347 (the "quantum Wielandt" paper). -/
+This identity is used in the proof of Proposition 3(c)→(b) of arXiv:0909.5347. -/
 theorem sum_normSq_trace_conjTranspose_mul_evalWord
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ)
     (B : Matrix (Fin D) (Fin D) ℂ) :
@@ -293,12 +292,14 @@ end Matrix
 
 namespace Kraus
 
+open Matrix
+
 variable {ι : Type*} [Fintype ι] {D : ℕ}
 
 /-- A Kraus family whose transfer matrix is a rank-one matrix `|ρ)(Φ|` with
 `(Φ|ρ) = 1` has transfer map `X ↦ tr(L X) R` with positive semidefinite
-`L` and `R`. The factors are `R = T(1) = ∑ₐ Aₐ Aₐ†` and
-`L = tr(R)⁻¹ ∑ₐ Aₐ† Aₐ`.
+`L` and `R`. The factors are `L = ∑ₐ Aₐ† Aₐ` and
+`R = tr(L)⁻¹ T(1) = tr(L)⁻¹ ∑ₐ Aₐ Aₐ†`.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 747--752. -/
 theorem exists_posSemidef_trace_pair_of_transferMatrix_eq_vecMulVec
@@ -307,68 +308,41 @@ theorem exists_posSemidef_trace_pair_of_transferMatrix_eq_vecMulVec
     (hpair : Φ ⬝ᵥ ρ = 1) :
     ∃ L R : Matrix (Fin D) (Fin D) ℂ, L.PosSemidef ∧ R.PosSemidef ∧
       ∀ X, mapLM A X = Matrix.trace (L * X) • R := by
-  classical
-  set T := mapLM A with hTdef
-  have hvec : ∀ X : Matrix (Fin D) (Fin D) ℂ, (T X).vec = (Φ ⬝ᵥ X.vec) • ρ := by
-    intro X
-    rw [← transferMatrix_mulVec_eq, hE, Matrix.vecMulVec_mulVec]
-    simp only [op_smul_eq_smul]
-  set R := T 1 with hRdef
-  have hRsum : R = ∑ a, A a * (A a)ᴴ := by
-    simp only [hRdef, hTdef, transferMap_apply, Matrix.mul_one]
-  have hRpsd : R.PosSemidef := by
-    rw [hRsum]
-    exact Matrix.posSemidef_sum _ fun a _ => Matrix.posSemidef_self_mul_conjTranspose (A a)
-  -- the matrix whose vectorization is `ρ`
-  let X₀ : Matrix (Fin D) (Fin D) ℂ := Matrix.of fun i j => ρ (j, i)
-  have hX₀ : X₀.vec = ρ := by
-    ext ⟨j, i⟩
+  -- With `ρ = vec X₀` the map is `X ↦ (Φ ⬝ᵥ vec X) • X₀`.
+  let X₀ : Matrix (Fin D) (Fin D) ℂ := of fun i j ↦ ρ (j, i)
+  have hX (X) : mapLM A X = (Φ ⬝ᵥ X.vec) • X₀ := vec_inj.1 <| by
+    rw [← transferMatrix_mulVec_eq, hE, vecMulVec_mulVec, op_smul_eq_smul]
     rfl
-  have hRne : R ≠ 0 := by
-    intro hR0
-    have hA0 : ∀ a, A a = 0 :=
-      Matrix.eq_zero_of_sum_mul_conjTranspose_eq_zero A (hRsum ▸ hR0)
-    have hT0 : T X₀ = 0 := by
-      simp [hTdef, hA0]
-    have h := hvec X₀
-    rw [hT0, hX₀, hpair, one_smul] at h
-    have : Φ ⬝ᵥ ρ = 0 := by
-      rw [← h]
-      simp
-    rw [hpair] at this
-    exact one_ne_zero this
-  have htrR : 0 < Matrix.trace R := by
-    refine lt_of_le_of_ne hRpsd.trace_nonneg (Ne.symm ?_)
-    intro h
-    exact hRne ((hRpsd.trace_eq_zero_iff).mp h)
-  have hc : Φ ⬝ᵥ (1 : Matrix (Fin D) (Fin D) ℂ).vec ≠ 0 := by
+  have hX₀ : mapLM A X₀ = X₀ := by
+    rw [hX, show X₀.vec = ρ from rfl, hpair, one_smul]
+  -- Taking traces, `(Φ ⬝ᵥ vec X) tr X₀ = tr (L X)` for `L = ∑ Aᵢᴴ Aᵢ`.
+  set L := ∑ a, (A a)ᴴ * A a
+  have hL : L.PosSemidef := posSemidef_sum _ fun a _ ↦ posSemidef_conjTranspose_mul_self (A a)
+  have htr (X) : (Φ ⬝ᵥ X.vec) * X₀.trace = (L * X).trace := by
+    rw [← smul_eq_mul, ← trace_smul, ← hX, transferMap_apply, trace_sum, Finset.sum_mul, trace_sum]
+    exact Finset.sum_congr rfl fun a _ ↦ by rw [trace_mul_comm, ← Matrix.mul_assoc]
+  -- If `tr L = 0`, then `L = 0`, so every `Aᵢ` and hence `X₀` vanishes.
+  have hne : L.trace ≠ 0 := by
     intro h0
-    apply hRne
-    apply Matrix.vec_inj.mp
-    rw [hRdef, hvec, h0, zero_smul]
-    rfl
-  set c := Φ ⬝ᵥ (1 : Matrix (Fin D) (Fin D) ℂ).vec with hcdef
-  have hscalar : ∀ X, T X = ((Φ ⬝ᵥ X.vec) * c⁻¹) • R := by
-    intro X
-    apply Matrix.vec_inj.mp
-    rw [Matrix.vec_smul, hvec, hRdef, hvec, ← hcdef, smul_smul, inv_mul_cancel_right₀ hc]
-  have htrT : ∀ X, Matrix.trace (T X) = Matrix.trace ((∑ a, (A a)ᴴ * A a) * X) := by
-    intro X
-    simp only [hTdef, transferMap_apply, Matrix.trace_sum, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc]
-  refine ⟨(Matrix.trace R)⁻¹ • ∑ a, (A a)ᴴ * A a, R, ?_, hRpsd, ?_⟩
-  · exact (Matrix.posSemidef_sum _ fun a _ =>
-      Matrix.posSemidef_conjTranspose_mul_self (A a)).smul
-      (RCLike.inv_pos_of_pos htrR).le
-  · intro X
-    have hsX := hscalar X
-    have htr := congrArg Matrix.trace hsX
-    rw [Matrix.trace_smul, htrT, smul_eq_mul] at htr
-    have hs : (Φ ⬝ᵥ X.vec) * c⁻¹ =
-        Matrix.trace ((∑ a, (A a)ᴴ * A a) * X) * (Matrix.trace R)⁻¹ := by
-      rw [htr, mul_inv_cancel_right₀ htrR.ne']
-    rw [hsX, hs, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul, mul_comm]
+    have hA (a) : A a = 0 := conjTranspose_eq_zero.1 <|
+      Matrix.eq_zero_of_sum_mul_conjTranspose_eq_zero (fun a ↦ (A a)ᴴ)
+        (by simpa only [conjTranspose_conjTranspose] using hL.trace_eq_zero_iff.1 h0) a
+    have h : X₀ = 0 := by
+      rw [← hX₀]
+      simp [hA]
+    have hρ : ρ = 0 := congrArg vec h
+    simp [hρ] at hpair
+  refine ⟨L, L.trace⁻¹ • mapLM A 1, hL, ?_, fun X ↦ ?_⟩
+  · refine PosSemidef.smul ?_ (inv_nonneg.2 hL.trace_nonneg)
+    rw [transferMap_apply]
+    exact posSemidef_sum _ fun a _ ↦ by simpa using posSemidef_self_mul_conjTranspose (A a)
+  · have h1 := htr 1
+    rw [Matrix.mul_one] at h1
+    rw [hX, hX 1, smul_smul, smul_smul, ← htr]
+    congr 1
+    field_simp
+    rw [← h1]
+    ring
 
 end Kraus
 

@@ -316,7 +316,7 @@ theorem integral_abs_gaussianReal_le (h : ℝ≥0) :
     ∫ t, |t| ∂gaussianReal 0 h ≤ Real.sqrt h := by
   exact (integral_abs_gaussianReal_le_sqrt_two_mul_div_pi h).trans (Real.sqrt_le_sqrt
     ((div_le_iff₀ Real.pi_pos).2 (by
-      simpa [mul_comm] using mul_le_mul_of_nonneg_right Real.two_le_pi h.property)))
+      simpa [mul_comm] using mul_le_mul_of_nonneg_right Real.two_le_pi h.val_nonneg)))
 
 end FirstMoment
 

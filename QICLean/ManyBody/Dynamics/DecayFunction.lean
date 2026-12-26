@@ -33,7 +33,8 @@ supports contain two sites `x` and `y` sum to at most `b F(d(x, y))`. The consta
 ## References
 
 * Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.0842, eqs. `eq:uniint`, `eq:convc` and
-  `Fnorm`; Nachtergaele, Sims and Young, arXiv:1810.02428, Section 3.
+  `Fnorm`; Nachtergaele, Sims and Young, arXiv:1810.02428, eqs. `F:int`,
+  `F:conv` and `intnorm`.
 -/
 
 @[expose] public section

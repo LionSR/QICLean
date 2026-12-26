@@ -7,6 +7,12 @@
 \section{A compactly supported spectral filter}
 \label{ch:spectral_filter}
 
+\begin{tntensors}
+    \tndeclare{A,B}{gate, orange} \tndeclare{G,K}{gate, yellow}
+    \tndeclare{e^{itH},e^{-itH}}{gate, blue}
+    \tndeclare{\Omega,v,w}{state, green} \tndeclare{\bar v}{state, green, down}
+\end{tntensors}
+
 Quasi-local spectral filters remove the matrix elements of an operator
 between the ground space and the excited states of a gapped Hamiltonian
 exactly, while their time kernel decays fast enough to be combined with
@@ -243,7 +249,15 @@ Throughout, $p\ge1$ is an integer, $\alpha=p/(p+1)$, and $\delta>0$.
     The exponential series gives $e^{-itH}w=e^{-itE'}w$ and
     $\langle v,e^{itH}y\rangle=e^{itE}\langle v,y\rangle$, so the integrand
     has matrix element $f(t)e^{it(E-E')}\langle v,Aw\rangle$, and Fourier
-    inversion (Theorem~\ref{thm:quasilocal_filter}) evaluates the integral.
+    inversion (Theorem~\ref{thm:quasilocal_filter}) evaluates the integral:
+    \begin{tnmath}
+        \[
+            \langle v,\mathcal F_H(A)w\rangle
+            =\int_{\R}f(t)\;\tn{ \bar v \\ e^{itH} \\ A \\ e^{-itH} \\ w }\;dt
+            =\int_{\R}f(t)e^{it(E-E')}\,dt\;\;\tn{ \bar v \\ A \\ w }
+            =\chi(E-E')\;\tn{ \bar v \\ A \\ w }\,.
+        \]
+    \end{tnmath}
     For the last claim, $\chi(0)=1$ and $\chi$ vanishes outside
     $(-\delta,\delta)$, so the coefficients of $\mathcal F_H(A)w$ in the
     eigenbasis are $\langle u_k,Aw\rangle$ when $\lambda_k=E'$ and zero
@@ -357,7 +371,12 @@ $P_\Omega=|\Omega\rangle\langle\Omega|$.
     if $k\Omega=0$, then $K\Omega=0$
     and $G\Omega=\Omega$. The map $\mathcal E(B)=GBG+KBK$ is unital and
     completely positive, and for every finite auxiliary system the extension
-    $\mathcal E\otimes\mathrm{id}$ is a contraction in operator norm.
+    \begin{tnmath}
+        \[
+            (\mathcal E\otimes\mathrm{id})\bigl(\tn{ B : wide=2 & }\bigr)=\tn{ G & | \\ B : wide=2 & \\ G & | }+\tn{ K & | \\ B : wide=2 & \\ K & | }
+        \]
+    \end{tnmath}
+    is a contraction in operator norm.
     Moreover, uniformly in the auxiliary dimension,
     \[
         \|(\mathcal E-\mathcal E')\otimes\mathrm{id}\|
@@ -392,13 +411,15 @@ $P_\Omega=|\Omega\rangle\langle\Omega|$.
         (\mathcal E_{i_m}\circ\cdots\circ\mathcal E_{i_1})(B)\Omega
          & =G_{i_m}\cdots G_{i_1}B\Omega.
     \end{align}
-    No normalization of $\Omega$ is required. Repeated letters and the empty
-    word are allowed, with both sides equal to $B\Omega$ for the empty word.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:root_channel}
     The identities $K_i\Omega=0$ and $G_i\Omega=\Omega$ give
-    $G_iBG_i\Omega+K_iBK_i\Omega=G_iB\Omega$.
+    \begin{tnmath}
+        \[
+            \mathcal E_i(B)\Omega=\tn{ G_i \\ B \\ G_i \\ \Omega }+\tn{ K_i \\ B \\ K_i \\ \Omega }=\tn{ G_i \\ B \\ \Omega }=G_iB\Omega\,.
+        \]
+    \end{tnmath}
     Iterating this equality in the order of the word proves the assertion;
     each later contraction acts on the left.
 \end{proof}
@@ -408,8 +429,7 @@ $P_\Omega=|\Omega\rangle\langle\Omega|$.
 This is the finite-dimensional channel identity used in the amplification
 argument of \cite{OpenAI2026AreaLaw}.
 For lifted constraints $k_i\otimes I$, take $\Omega\otimes\xi$ with arbitrary
-auxiliary vector $\xi$; the same identity applies on the enlarged Hilbert space.
-The identity supplies no estimate for spatial localization or omitted channels.
+auxiliary vector $\xi$.
 
 \subsection{Locality of the positive constraints}
 \label{sec:positive_locality}

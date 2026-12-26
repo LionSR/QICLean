@@ -13,8 +13,7 @@ map $T$.
     \leanok
     Let $E$ be a finite-dimensional Hilbert space, $F$ a Hilbert space, and
     $T_x\colon E\to F$ a family of bounded maps continuous at $x_0$, with
-    $T_{x_0}$ injective. Then $x\mapsto P_{T_x}$ is continuous at $x_0$; no
-    injectivity of $T_x$ for $x\neq x_0$ is assumed. In particular, for a
+    $T_{x_0}$ injective. Then $x\mapsto P_{T_x}$ is continuous at $x_0$. In particular, for a
     continuous family of injective maps, the orthogonal projection
     $T_x(T_x^\dagger T_x)^{-1}T_x^\dagger$ onto the range of $T_x$ depends
     continuously on $x$. A family of maps out of $\C^I$, for a finite set $I$,
@@ -116,13 +115,12 @@ map $T$.
     \leanok
     For bounded linear operators $A,a:G\to W$, $B,b:F\to G$, and
     $C,c:E\to F$ between normed spaces,
-    \begin{align}
+    \begin{align*}
         \|ABC-abc\|\le
         \|A-a\|\|B\|\|C\|+
         \|a\|\|B-b\|\|C\|+
         \|a\|\|b\|\|C-c\|.
-    \end{align}
-    No finite-dimensional or completeness hypothesis is required.
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Use $ABC-abc=(A-a)BC+a(B-b)C+ab(C-c)$, the triangle inequality,
@@ -152,9 +150,9 @@ map $T$.
     \leanok
     Let $U,V,W$ be closed subspaces of a Hilbert space and let $F$ be a
     surjective linear isometry to another Hilbert space. Then
-    \begin{align}
+    \begin{align*}
         \|P_{FU}P_{FV}-P_{FW}\|=\|P_W-P_VP_U\|.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Orthogonal projections are conjugated by $F$, and conjugation by a
@@ -172,13 +170,12 @@ map $T$.
     $e_U=\|P_U-\sum_iP_{S_i}\|$,
     $e_V=\|P_V-\sum_iP_{T_i}\|$, and
     $e_W=\|\sum_iP_{C_i}-P_W\|$. Then
-    \begin{align}
+    \begin{align*}
         \|P_UP_V-P_W\|
         \leq e_U+|I|e_V+
         \sum_{i,j\in I}\|P_{S_i}P_{T_j}-\delta_{ij}P_{C_i}\|+e_W.
-    \end{align}
-    No orthogonality of the sector subspaces is required.
-    This finite-sum estimate assembles the projection comparisons in
+    \end{align*}
+    This assembles the projection comparisons in
     \cite[Lemmas~commutation(ii) and disjoint]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
