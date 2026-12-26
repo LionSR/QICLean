@@ -181,3 +181,133 @@
   * `C_3 = 16/9` is **not** proved: the Gaussian approximation is a heuristic. Making it rigorous
     needs local limit theorems, with tail control, for both `P_N` and `P_H` on the 4-dimensional
     lattice. The numerical agreement is to `10⁻⁵`.
+
+## 3. Twist-reflection positivity in lattice gauge theory
+
+**Source.** arXiv:2502.14421 (SU(3) positivity bootstrap), Sec. "Twist RP", lines 1030–1135 of
+`BootstrapSU3_JHEP_v2.tex`. The twist reflection is `R_t(x,y,z) = (-x,-y,z)`, with
+`Θ_t[U(x,y,z)] = U†(-x,-y,z)`. The source proves positivity of `⟨P Θ_t[P]⟩` in two dimensions
+(eq. `2DRPequation`), from the gauge condition `U_{0+} = U_{0-} = 1` on the line `x = 0`, which it calls
+"easy to achieve as a sub-condition of gauge choices such as maximal-tree or temporal gauge" (line 1078).
+It names no boundary condition. It compares its 2D bounds with the infinite-volume analytic values. It
+states (line 1121) that in three or more dimensions the condition "is no longer true", because no such
+gauge exists there, and that imposing it in the 3D and 4D bootstrap "yields inconsistency". It gives no
+explicit violating expectation values.
+
+**The 3×3 matrix** (the display after line 1097). For SU(2), let `U1` be the counterclockwise plaquette in
+the quadrant `(+,+)` of the `xy` plane and `U2` the counterclockwise plaquette in the quadrant `(-,-)`, both
+based at the origin. Write
+
+- `w = ⟨½ tr U1⟩`;
+- `X = ⟨½ tr U1 U2⁻¹⟩` (diagonal entry, opposite lobes);
+- `Y = ⟨½ tr U1 U2⟩` (off-diagonal entry).
+
+Since `χ(U) = χ(U⁻¹)` for SU(2), the matrix is `M = [[1,w,w],[w,X,Y],[w,Y,X]]`. The vector `(0,1,-1)` is an
+eigenvector of `M` with eigenvalue `X − Y`, and `M ⪰ 0` iff `X ≥ Y` and `X + Y ≥ 2w²`. From
+`tr A tr B = tr AB + tr AB⁻¹`, with `C = ⟨½tr U1 · ½tr U2⟩`:
+
+- `X + Y = 2C`;
+- `X − Y = 2(C − Y) = 2⟨a·b⟩`, where `U1 = a₀ + i a·σ` and `U2 = b₀ + i b·σ`.
+
+On the infinite plane the plaquette variables are independent, so `X = Y = w²` and `M` has rank one; the
+source's 2D theorem holds there.
+
+### 3.1 Periodic 2D lattice: the condition fails (exact)
+
+On the `L × L` torus the line `x = 0` is a circle, which carries a holonomy, so the gauge condition of the
+source cannot be imposed. The joint density of `(U1, U2)` is
+`∝ f(U1) f(U2) Σ_j (f̂_j/d_j)^{L²-2} χ_j(U1U2)/d_j`, with `f̂_j/d_j = 2 I_{2j+1}(β)/β`. Quadrature
+(`twist_torus2d.py`) gives the least eigenvalue `X − Y`:
+
+| L | β = 0.5 | β = 1 | β = 2 | β = 4 |
+|---|---|---|---|---|
+| 2 | −5.62e−3 | −1.99e−2 | −5.22e−2 | −7.06e−2 |
+| 3 | | | | −8.54e−3 |
+| 4 | | | | −4.63e−4 |
+
+At `L = 2, β = 4` the values are `w = 0.678662`, `X = 0.427681`, `Y = 0.498288`. Metropolis on the same
+lattice (`twist_mc2x2.py`) gives `X − Y = −0.076 ± 0.017`.
+
+The strong-coupling count of §3.3 gives `X − Y = −(3/8) t^{L²−2} (1 + O(β))`, with `t = I₂(β)/I₁(β)`. The
+exact values of `(X − Y)/t^{L²−2}` at `L = 3, 4` are −0.373 at β = 0.25, −0.367 at 0.5 and −0.346 at 1.
+The covariance coefficient `(X + Y − 2w²)/t^{L²−2}` tends to the predicted 1/8 (0.123 at β = 0.25)
+(`twist_torus_check.py`).
+
+So the source's condition is false on every periodic 2D lattice tested (`L = 2, 3, 4`), at every β tested,
+with witness `(0,1,−1)`. It holds on the infinite plane and on open lattices, where a tree gauge on the line
+`x = 0` exists. A bootstrap or Monte Carlo study on a torus must not impose it.
+
+### 3.2 Three dimensions: Monte Carlo
+
+Setup (`twist_mc3d.py`): SU(2) Wilson action, periodic `L³`, checkerboard Metropolis. Measurements average
+over all planes and sites, with the twist acting as rotation by π in the plane of `U1`. Errors are from
+10 blocks.
+
+| L | β | sweeps | X − Y | X + Y − 2w² |
+|---|---|---|---|---|
+| 6 | 3.0 | 30000 (seed 11) | −0.00295 ± 0.00026 | 0.00004 ± 0.00005 |
+| 6 | 3.0 | 30000 (seed 12) | −0.00310 ± 0.00034 | 0.00001 ± 0.00011 |
+| 8 | 3.0 | 20000 | −0.00302 ± 0.00023 | 0.00001 ± 0.00008 |
+| 6 | 4.0 | 30000 | −0.00750 ± 0.00022 | 0.00006 ± 0.00004 |
+| 6 | 2.0 | 2300 | 0.0005 ± 0.0015 | −0.0003 ± 0.0007 |
+
+The values at `L = 6` and `L = 8` agree, so the violation at β = 3 is not a wrap-around effect (at `L = 2`
+it is: `X − Y = −0.071 ± 0.007` at β = 4). The source's own 3×3 matrix therefore has a negative eigenvalue,
+with eigenvector `(0,1,−1)`, in the 3D theory at β = 3 and β = 4.
+
+### 3.3 Three dimensions: strong coupling, on paper
+
+Expand `e^{(β/2) tr U} ∝ 1 + 2t χ_{1/2}(U) + …`, with `t = I₂(β)/I₁(β) = β/4 + O(β³)`. Consider a
+configuration of fundamental plaquettes `S` with `S + P1 + P2` a closed surface, every link in exactly two
+faces. Integrating the links gives:
+
+- for `⟨tr …⟩`, the value `(2t)^n (1/2)^E 2^V`, where `E` counts glued links and `V` counts index loops,
+  that is, vertices of the glued surface;
+- for `C`, the observable consists of the two faces `P1`, `P2`;
+- for `Y`, it is one figure-eight face.
+
+The two cases differ only at the origin, where the figure-eight swaps the corner pairings of the two lobes.
+If the corners at the origin of the two lobes lie on different corner cycles, then `V_Y = V_C − 1` and
+`Y_S = C_S`. If they lie on the same cycle (the surface *links* the lobes at the origin), then
+`V_Y = V_C + 1` and `Y_S = 4 C_S`. Hence every linking configuration contributes `2(C_S − Y_S) = −6 C_S < 0`
+to `X − Y`, and the others contribute nothing.
+
+- **2D torus.** The only linking surface is the complement of `P1, P2`. It has `C_S = t^{L²−2}/16`, giving
+  the coefficient −3/8 above, which matches the exact values.
+- **3D, minimal configurations.** An exhaustive search over cube sets of up to four cubes in `[−2,2)³`
+  (`twist_minlink.py`, `twist_weights.py`) finds the minimal linking surfaces. They have 12 plaquettes:
+  the boundary of an L-shaped tube of three cubes around the vertical link at the origin, minus the
+  bottoms of `P1` and `P2`. There are four (up or down, through the quadrant `(+,−)` or `(−,+)`). Each has
+  `V_C = 16`, `E = 28`, so `C_S = t¹²/4` and `Y_S = t¹²`. The next linking orders are 14 (two surfaces, the
+  2×2×1 boxes) and 16 (44 surfaces).
+- **Result.**
+
+  `X − Y = −6 t¹² + O(t¹³)`, with `t = I₂(β)/I₁(β)`,
+
+  on the infinite 3D lattice and on `L³` tori with `L` large.
+
+  The strong-coupling expansion converges for small β (Osterwalder–Seiler), so for all sufficiently
+  small β > 0 the twist-RP matrix of the source has the negative eigenvalue `X − Y`, with eigenvector
+  `(0,1,−1)`. This gives an explicit witness for line 1121 of the source.
+
+**What is not checked.**
+
+- **Lower orders.** I did not check by machine that configurations with higher representations, or with
+  branched surfaces (links in three or more faces), cannot enter `X − Y` below order 12. The argument on
+  paper: a `j = 1` plaquette costs `β²`; a linking configuration must contain origin corners other than
+  those of `P1`, `P2`; and closing such a configuration off the plane costs at least the 12 plaquettes of
+  the tube.
+- **Comparison with Monte Carlo.** At β = 3 the leading term −6t¹² = −0.0068 has the right sign but is
+  about twice the measured −0.0030. The expansion is not converged there: the 44 surfaces of order 16
+  weigh about as much as the four of order 12. The leading-order prediction `X + Y − 2w² ≈ 2t¹² = 0.0023`
+  is not seen at β = 3, where Monte Carlo gives zero within 1e−4. The quantitative check of the expansion
+  is the exact 2D torus, not the 3D Monte Carlo. In 3D only the sign is checked against Monte Carlo.
+
+**Status.**
+
+- **Lean:** nothing.
+- **On paper:** the source's 2D proof needs a tree gauge on the line `x = 0`; it holds on the plane and on
+  open lattices and fails on the torus. The strong-coupling rule `Y_S = 4C_S` for linking surfaces, and
+  `X − Y = −6t¹² + O(t¹³)` in 3D, modulo the completeness caveat above.
+- **Exact numerics:** the 2D torus, `L = 2, 3, 4`, and the coefficient −3/8.
+- **Monte Carlo:** 3D at β = 3, 4, with `L = 6, 8`.
