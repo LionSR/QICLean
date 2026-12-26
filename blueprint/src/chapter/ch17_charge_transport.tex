@@ -638,6 +638,26 @@ and its ground space is spanned by a unit vector $\Omega$.
     Theorem~\ref{thm:rational_index_finite}.
 \end{proof}
 
+\begin{lemma}[Rectangular periodic geometry]
+    \label{lem:rectangular_torus_geometry}
+    \lean{ManyBody.rectangularTorusGraph, ManyBody.rectangularTorusGraph.connected,
+        ManyBody.rectangularTorusGraph.adj_isNear, ManyBody.card_isNear_le,
+        ManyBody.rectangularTorusGraph.card_graphBall_le,
+        ManyBody.rectangularTorusGraph.card_sphere_le}
+    \leanok
+    On $\prod_{i=1}^{d}\Z_{L_i}$ with positive periods, join distinct sites
+    that differ by a unit step along one axis. The graph is connected.
+    Each ball of radius $r$ has at most $(2r+1)^d$ points, so a sphere
+    of that radius has at most $2^d(r+1)^d$ points.
+\end{lemma}
+\begin{proof}\leanok
+    Add a representative of each coordinate difference by successive
+    positive unit steps. A collapsed direction needs no step. Each step
+    changes a given circular coordinate by at most one. A ball therefore
+    lies inside the product of the images of $d$ integer intervals of
+    length $2r$, each with at most $2r+1$ points.
+\end{proof}
+
 \begin{lemma}[Interactions on the torus]
     \label{lem:torus_interactions}
     \lean{ManyBody.card_graphBall_torusGraph_le, ManyBody.card_edist_eq_torusGraph_le,
@@ -651,7 +671,7 @@ and its ground space is spanned by a unit vector $\Omega$.
     strips of half width $2R$ around $0$ and $\lfloor L/2\rfloor$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:torus_strips}
+    \uses{lem:torus_strips, lem:rectangular_torus_geometry}
     Every coordinate moves by at most the graph distance. If $0\le a<\lfloor L/2\rfloor\le b<L$ and
     $a$ and $b$ are at distance at most $R$ on the circle, then $a$ is within $R$ of $0$ or of
     $\lfloor L/2\rfloor$.

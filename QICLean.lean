@@ -1900,6 +1900,7 @@ public import QICLean.ManyBody.Sites.Lattice.RangeNestedPatches
 public import QICLean.ManyBody.Sites.Lattice.Rectangle
 public import QICLean.ManyBody.Sites.Lattice.RectangleChildren
 public import QICLean.ManyBody.Sites.Lattice.RectangleColumns
+public import QICLean.ManyBody.Sites.Lattice.RectangularTorus
 public import QICLean.ManyBody.Sites.Lattice.Ring
 public import QICLean.ManyBody.Sites.Lattice.RingBlocks
 public import QICLean.ManyBody.Sites.Lattice.RingDistance
