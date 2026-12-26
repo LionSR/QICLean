@@ -296,7 +296,32 @@ volume.
   * The converse, "a bounded solution exists iff `Z ≠ 0`": the Gibbs functional satisfies the
     growth bound and, by integration by parts, the equations. Paper only.
 
-## Reflection positivity alone (torus), on paper
+## Reflection positivity alone (torus)
+
+**In Lean.** Standard axioms only.
+* `ReflectionBound.norm_le_one` (`QICLean/Analysis/Norm/ReflectionPositivityBound.lean`). This is
+  the combinatorial core, on exponent vectors. Its hypotheses are reflection positivity on
+  combinations of two monomials, the row identity for links in the fixed planes, and an abstract
+  geometry of reflections and planes. The proof chooses, among the maximizers, one with the most
+  empty planes summed over all directions. One potential replaces the two-stage argument (3)–(4)
+  below, since a reflection in direction `ν` keeps the empty planes of the other directions.
+* `ReflectionTorus.geometry` (`QICLean/Analysis/Norm/ReflectionTorus.lean`) checks this geometry
+  on the torus `(ℤ_{2h})^D` with `D ≥ 2`, including the reversal of `ν`-links.
+* `ReflectionTorus.norm_monomial_le_one` and `eventually_norm_le_one`
+  (`QICLean/Analysis/Norm/ReflectionPositivityMonomial.lean`). The hypothesis is the function-level
+  statement `ω(Θ F · F) ≥ 0` for every combination `F` of monomials of the closed half `Λ₊` with
+  degree `≤ k` on every link, where `ΘF(x) = conj(F(θx))`. The file proves `Θ X^a = X^{a∘σ}` and
+  the row identity.
+* On the lattice:
+  * `SchwingerDyson.tendsto_gibbs_torus_of_reflection`: `U(N)` links, all polynomial functions.
+  * `SchwingerDyson.tendsto_gibbs_torus_of_reflection_gaugeInvariant`: `SU(N)` links, functionals
+    on gauge-invariant functions, with `ω_k(P(Θ F · F)) ≥ 0` and the averaged equations. This is
+    the source's setting.
+  * In both, the Schwinger–Dyson equations and site-reflection positivity at level `k` give
+    convergence to the Gibbs state, with no Hermitian-conjugation positivity.
+* Credit: the maximizer argument is the chessboard estimate.
+
+**On paper.**
 
 The source says, after eq. 2.11: "The convergence of the bootstrap based on the reflection
 positivity is also non-conclusive". On a torus the monomial bound, and hence convergence, follows
