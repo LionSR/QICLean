@@ -128,6 +128,18 @@
   * The bound is nearly attained at `(3, 12)`, with `R = 1.99451`.
   * Along `k = 3` the ratio is not monotone: it rises to its maximum at `t = 12` and then
     decreases. The limit `C_3 = lim_t R(3,t)` in the conjecture is therefore below the maximum.
+* **Literature check.**
+  * Already in the source: the symmetry `k ↔ t` (arXiv:2104.06423, Theorem `thm:comb` and
+    Corollary "Moment-size duality", lines 214–228, in the form
+    `Σ_{r_i ∈ R, c_i ∈ C} δ(r_1 c_1 r_2 c_2, e)`), and exact values for `t = 3, k ≤ 100` and
+    `t = 4, k ≤ 10` (line 174). So the proof below and the exact `k = 3` values up to 100 are not
+    new.
+  * Not found anywhere: the values of `C_k`. The source only conjectures `C_k ≤ 2` and
+    `C_k → C_∞`.
+  * arXiv:2607.22088 (weak anticoncentration) and arXiv:2607.20329 (anticoncentration through a
+    Laplace-order comparison with the Study determinant) prove anticoncentration statements and
+    give no upper bounds on the high moments. The moment papers they cite (Nezami 2021;
+    Lundow–Markström 2022; Koehler–Leung 2026) do not settle the conjecture either.
 * **Symmetry `k ↔ t` (proof).** Let `n = kt`, and let `R` and `C` be the row and column groups of
   the `k × t` rectangle inside `S_n`.
   1. Wick's theorem counts triples (permutations `π_1..π_t`, permutations `τ_1..τ_t`, matching
@@ -166,3 +178,6 @@
     `R(3,t) ≤ 16/9 + K/t` with explicit `K < 28`. That is analysis with explicit Stirling and
     lattice-sum error terms, not done here (time-boxed).
   * The general conjecture, with the sharp constant 2 nearly attained at `(3,12)`, stays open.
+  * `C_3 = 16/9` is **not** proved: the Gaussian approximation is a heuristic. Making it rigorous
+    needs local limit theorems, with tail control, for both `P_N` and `P_H` on the 4-dimensional
+    lattice. The numerical agreement is to `10⁻⁵`.
