@@ -40,6 +40,21 @@ the four parties. It also proves, for graph states and any number $q$ of parties
 where $A_k$ is the adjacency matrix restricted to the edges between qubits whose
 parties carry different labels $k$.
 
+\section{R\'enyi index two}
+
+The same scope restriction applies to the factorization at $n=2$ conjectured by
+Akella, Gadde and Pandey,
+\href{https://arxiv.org/abs/2601.16258}{arXiv:2601.16258} (equation
+\texttt{eq:bipartitions}, Section \texttt{subsec:conjecture}): for a stabilizer
+state of $q$ parties the multi-invariant $Z_2^{(q)}$ squared is
+$\prod_{(R,\hat R)}|G_R|\,|G_{\hat R}|/|G|$. The source proves this for $q=2,3$.
+The formal theorem\footnote{\leanid{MultiEntropy.RenyiTwo.replicaContraction_two_eq_prod}
+    and \leanid{MultiEntropy.RenyiTwo.multiEntropy_two_eq_sum} in
+    \doclink{QICLean/Entropy/MultiEntropy/RenyiTwo}.}
+proves $Z_2^{(q)}=\prod_{(R,\hat R)}\operatorname{tr}\rho_R^2$ for every graph
+state and every $q$; since $|G_R|\,|G_{\hat R}|/|G|=(\operatorname{tr}\rho_R^2)^2$
+for a stabilizer state, this is the conjecture for graph states.
+
 \section{Qubits}
 
 The statement is about qubits. For qutrit stabilizer states the identity fails:

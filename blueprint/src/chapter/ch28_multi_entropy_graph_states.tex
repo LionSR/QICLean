@@ -119,3 +119,58 @@ the results below are stated for graph states only.
   \leanok
   As for Theorem~\ref{thm:genuine_multi_entropy_graph_state}, with the patterns of five labels.
 \end{proof}
+
+\section{R\'enyi index two}
+
+At $n=2$ the replica contraction is the Coxeter multi-invariant of the diagram with $q$ isolated
+nodes. For stabilizer states it is conjectured in~\cite{Akella2026Multi} that its square is the
+product, over the bipartitions $(R,\hat R)$ of the parties counted once, of
+$|G_R|\,|G_{\hat R}|/|G|$, where $G_R$ is the subgroup of the stabilizer group supported on $R$.
+Since $|G_R|\,|G_{\hat R}|/|G|=(\operatorname{tr}\rho_R^2)^2$, the conjecture says that the
+contraction is the product of the purities of the bipartitions. The source proves it for $q=2,3$.
+For graph states we prove it for every $q$.
+
+\begin{theorem}[Bipartitions at R\'enyi index two]
+  \label{thm:renyi_two_bipartitions}
+  \lean{MultiEntropy.RenyiTwo.replicaContraction_two_eq_prod,
+    MultiEntropy.RenyiTwo.multiEntropy_two_eq_sum,
+    MultiEntropy.RenyiTwo.replicaContraction_two_graphState}
+  \uses{def:replica_multi_entropy}
+  \leanok
+  Let $\psi$ be a graph state of qubits distributed over $q$ parties. Then
+  \[
+    Z_2^{(q)}=\prod_{(R,\hat R)}\operatorname{tr}\rho_R^2,\qquad
+    S_2^{(q)}=2^{2-q}\sum_{(R,\hat R)}S_2(R),
+  \]
+  the product and the sum running over the bipartitions of the parties, each counted once, and
+  $S_2(R)$ being the R\'enyi-two entropy of $R$. This is the conjecture of~\cite{Akella2026Multi}
+  restricted to graph states.
+\end{theorem}
+\begin{proof}
+  \leanok
+  Index the copies by $r\in\mathbb{F}_2^{q-1}$ and write $e(v)$ for the shift of the party of the
+  qubit $v$. The contraction is $2^{-N2^{q-1}}\sum_x(-1)^{Q(x)}$. Here $x$ assigns a configuration
+  to every copy and $Q(x)=\sum_r\varphi(x_r)+\varphi(x_{r+e(\cdot)})$, with $\varphi$ the phase of
+  the graph state.
+  \begin{enumerate}
+    \item With $\delta x_r(v)=x_{r+e(v)}(v)-x_r(v)$ and the adjacency matrix $\Gamma$, one has
+      $Q(x)=\sum_r\varphi(\delta x_r)+x_r\cdot\Gamma\delta x_r$.
+    \item The configurations with $\delta k=0$ form a subgroup $K$ on which $Q$ vanishes.
+      Averaging over translations by $K$, the Gauss sum equals the number of configurations
+      orthogonal to $K$ for the polar of $Q$, provided $Q$ vanishes on them.
+    \item Möbius inversion in $r$ writes every configuration uniquely as $k+\sum_A D_A(d_A)$.
+      Here $k\in K$, $A$ runs over the subsets of the first $q-1$ parties,
+      $D_A(d)_r(v)=[A\subseteq\operatorname{supp}r]\,[\text{party of }v\in\operatorname{supp}r]\,d(v)$,
+      and $d_A$ vanishes on the qubits whose party lies in $A$ or is the last one.
+    \item The orthogonal configurations are those for which $\Gamma d_A$ also vanishes on these
+      qubits.
+    \item The number of $r$ with $J\subseteq\operatorname{supp}r$ is odd only when $J$ contains
+      every direction. Hence $Q(D_A(d))$ and the polar of $D_A(d)$ and $D_B(d')$ reduce to sums
+      $d\cdot\Gamma d'$ that appear twice or vanish, so $Q$ vanishes on the orthogonal
+      configurations.
+  \end{enumerate}
+  Counting both sides of the decomposition gives the contraction as the product over $A$ of the
+  ratio of the numbers of admissible $d_A$ with and without the condition on $\Gamma d_A$. This
+  ratio is the contraction for the bipartition that puts the parties in $A$ together with the last
+  one.
+\end{proof}

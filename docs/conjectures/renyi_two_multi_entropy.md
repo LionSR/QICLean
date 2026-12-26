@@ -1,8 +1,30 @@
 # The Rényi-2 multi-entropy of stabilizer states is a sum over bipartitions
 
-**Status.** Proved on paper for qubit graph states, and through the local Clifford equivalence for all
-qubit stabilizer states. The Lean formalization for graph states is in progress. Numerically checked
-exactly on 290 random graph states with up to seven parties.
+**Status.** Proved in Lean for graph states of qubits and every number of parties, without `sorry` and with
+the standard axioms only. The reduction from stabilizer states to graph states (local Clifford
+equivalence) is a paper step, recorded as a scope restriction in
+`docs/paper-gaps/multi_entropy_graph_states.tex`. Numerically checked exactly on 290 random graph
+states with up to seven parties.
+
+## In Lean
+
+`QICLean/Entropy/MultiEntropy/`, namespace `MultiEntropy.RenyiTwo`. The contraction is the source's
+`Z_2^{(q)}`, `MultiEntropy.replicaContraction 2`.
+
+| Statement | Declaration |
+|---|---|
+| `Z_2^{(q)} = ∏_{(R, R̂)} tr ρ_R²` (`eq:bipartitions`; `tr ρ_R²` is the contraction of the coarsening into two parties) | `replicaContraction_two_eq_prod` |
+| `S_2^{(q)} = 2^{2-q} Σ_{(R, R̂)} S_2(R)` | `multiEntropy_two_eq_sum` |
+| `Z_2^{(q)} = ∏_A |L_A| / |Ihat_A|`, positive | `replicaContraction_two_graphState`, `replicaContraction_two_graphState_re_pos` |
+| Gauss sum over the orthogonal of an isotropic subgroup | `BinaryGaussSum.sum_sgn_eq_card_perp` (`IsotropicGaussSum`) |
+| Möbius inversion over `F_2^m`, the parity count | `ReplicaMobius.sum_cell_mul_mobius`, `ReplicaMobius.sum_cell` |
+| The decomposition `x = k + Σ_A D_A(d_A)` and the orthogonal configurations | `RenyiTwo.decompEquiv`, `RenyiTwo.mem_perp_iff`, `RenyiTwo.perpEquiv` |
+| `Q` vanishes on the orthogonal configurations (step 6 below) | `RenyiTwo.twoPhase_eq_zero_of_mem_perp` |
+
+The Lean proof follows steps 1–7 below, with one change: instead of summing over the fibres of
+`x ↦ δx`, it uses that `Q` vanishes on the subgroup `{δk = 0}`, so the Gauss sum equals the number of
+configurations orthogonal to it once `Q` is shown to vanish there; that number is
+`|{δk = 0}| ∏_A |L_A|`.
 
 ## The source
 
