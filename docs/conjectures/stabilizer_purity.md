@@ -50,6 +50,10 @@ arXiv:2609.03944.
 * A local minimization over `Λ_n` with linear programs (about 9000 starts for `n = 2`, 1100 for `n = 3`) found
   the minimum `0` of `f + CF` for `C = 1, 3, 10` (`n = 2`) and `C = 2, 10` (`n = 3`). For `C = 0` the minimum
   is negative.
+* For `n = 4` (36720 stabilizer states, 255 variables; about 25 minutes of CPU time for each search, so only
+  12 to 28 local searches each): the least values found were `0` for `F`, `0` for `f + 2F`, and the largest
+  value of `tr A²` was `2`. Each was reached at points with `tr A² = 2`, up to rounding. This is weak
+  evidence because there were few starts.
 * `A = 1/d` shows that (3) needs `C ≥ 2` for large `d`.
 
 ## Cases that are not useful
