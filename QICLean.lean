@@ -1974,6 +1974,7 @@ public import QICLean.Probability.Gaussian.ProductSourceTransport
 public import QICLean.Probability.Gaussian.RatioTail
 public import QICLean.Probability.Gaussian.SourceError
 public import QICLean.Probability.Gibbs.FlipEquations
+public import QICLean.Probability.Gibbs.U1PlaneBootstrap
 public import QICLean.Probability.Gibbs.Z2Gauge
 public import QICLean.Probability.Gibbs.Z2GaugeBootstrap
 public import QICLean.Probability.Gibbs.Z2GaugeLoops
