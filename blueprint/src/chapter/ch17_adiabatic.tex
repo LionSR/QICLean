@@ -1,0 +1,452 @@
+\chapter{Adiabatic evolution along gapped paths}
+\label{chap:adiabatic}
+
+Let $G(s)$, $0\le s\le1$, be a path of Hermitian operators with a
+one-dimensional kernel and a gap above it. This chapter proves that a solution
+of $\psi'=-i\tau G\psi$ that starts in the kernel ends near the kernel, with an
+error that decays almost exponentially in the runtime $\tau$ when all
+derivatives of $G$ vanish at both ends and $G$ is of Gevrey class. It also
+proves that a local change of a frustration-free Hamiltonian may be carried out
+with the terms near the change only, and that the errors of a sequence of such
+evolutions add up. The source is the Supplemental Material of
+\cite{Ge2016Rapid}; the argument there follows Nenciu and Hagedorn--Joye. For a
+path with two derivatives only, the chapter proves the bound of Jansen, Ruskai
+and Seiler~\cite{Jansen2007Bounds}, whose error is of order $1/\tau$ with explicit
+powers of the gap, and extends it to paths that are only close to a gapped path
+with a one-dimensional kernel.
+
+\section{Paths of Gevrey class}
+\label{sec:adiabatic_gevrey}
+
+For $\alpha\ge0$ put
+\begin{align}
+    w_\alpha(k)=\frac{(k!)^{1+\alpha}}{(k+1)^2}.
+    \label{eq:adiabatic_weight}
+\end{align}
+A smooth path $G$ on $[0,1]$ is of Gevrey class $1+\alpha$ with constants
+$K,c$ if $\|G^{(k)}(s)\|\le Kc^kw_\alpha(k)$ for $k\ge1$.
+
+\begin{lemma}[Derivatives of the reduced resolvent]
+    \label{lem:adiabatic_reduced_resolvent}
+    \lean{Gevrey.exists_isJet_reducedResolvent,
+        Gevrey.IsReducedResolvent.circleAverage_eq}
+    \leanok
+    Let $G(s)$ be a path in a complex Banach algebra of Gevrey class $1+\alpha$
+    with constants $K,c$, let $0$ be an isolated point of the spectrum with
+    spectral projection $P(s)$, and let $Q(s)$ satisfy $GQ=QG=1-P$ and
+    $PQ=QP=0$. Suppose that $\|Q\|\le1/\Delta$, that
+    $\|(G-z)^{-1}\|\le2/\Delta$ for $|z|=\Delta/2$, and that
+    $\Delta\le\frac{8\pi^2}3K$. Then $Q$ is smooth and, for every $k\ge0$,
+    \begin{align}
+        \|Q^{(k)}(s)\|\le\frac2\Delta
+            \Big(\frac{8\pi^2cK}{3\Delta}\Big)^kw_\alpha(k).
+        \label{eq:adiabatic_reduced_resolvent}
+    \end{align}
+    This is Lemma~5 of the Supplemental Material
+    of~\cite{Ge2016Rapid}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The Leibniz rule for $(G-z)(G-z)^{-1}=1$ and the convolution estimate for
+    the weights~(\ref{eq:adiabatic_weight}) give the bound for the resolvent by
+    induction on $k$. By the mean value property $Q$ is the average of
+    $(G-z)^{-1}$ over the circle $|z|=\Delta/2$, and averages preserve the
+    bound.
+\end{proof}
+
+\begin{lemma}[A Gevrey reparametrization]
+    \label{lem:adiabatic_reparametrization}
+    \lean{Gevrey.exists_reparametrization, Gevrey.exists_bound_bumpDeriv}
+    \leanok
+    For $\alpha>0$ let $f_\alpha(t)=\exp(-((1-t)t)^{-1/\alpha})$ on $(0,1)$ and
+    $f(s)=\int_0^sf_\alpha/\int_0^1f_\alpha$. Then $f$ maps $[0,1]$ into itself,
+    $f(0)=0$, $f(1)=1$, all derivatives of $f$ vanish at $0$ and $1$, and $f$
+    is of Gevrey class $1+\alpha$. This function is used in the main text
+    of~\cite{Ge2016Rapid}, after Eq.~(9).
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    On a disc of radius proportional to $t(1-t)$ around $t$ the holomorphic
+    extension of $f_\alpha$ is bounded by $\exp(-\frac12(t(1-t))^{-1/\alpha})$.
+    Cauchy's inequalities on this disc bound the $k$-th derivative by
+    $k!\,(\kappa t(1-t))^{-k}\exp(-\frac12(t(1-t))^{-1/\alpha})$, and the maximum
+    over $t$ is at most $D^kw_\alpha(k)$ for some $D$.
+\end{proof}
+
+\begin{lemma}[Interpolated inverses]
+    \label{lem:adiabatic_interpolated_inverse}
+    \lean{Gevrey.exists_isJet_interpolated}
+    \leanok
+    Let $f:[0,1]\to[0,1]$ be of Gevrey class $1+\alpha$, let $\|N\|\le1$, and
+    suppose that $1-uN$ has an inverse of norm at most $\rho$ for $0\le u\le1$.
+    Then $s\mapsto C+(1-f(s)N)^{-1}D(1-f(s)N)^{-1}$ is of Gevrey class
+    $1+\alpha$, with constants that depend only on $\|D\|$, $\rho$ and the
+    constants of $f$, and its derivatives vanish where those of $f$ vanish.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The Leibniz rule bounds the derivatives of the inverse as in
+    Lemma~\ref{lem:adiabatic_reduced_resolvent}, and those of the product
+    follow from the convolution estimate for the weights.
+\end{proof}
+
+\section{The adiabatic theorem}
+\label{sec:adiabatic_theorem}
+
+\begin{lemma}[The adiabatic expansion]
+    \label{lem:adiabatic_expansion}
+    \lean{Adiabatic.GappedPath.exists_groundPath, Adiabatic.GevreyPath.bound_coeff}
+    \leanok
+    Let $G$ be as in Theorem~\ref{thm:adiabatic_gevrey}, with reduced resolvent
+    $Q$. There is a smooth unit vector $\phi(s)$ in the kernel of $G(s)$ with
+    $\langle\phi,\phi'\rangle=0$. Define $\phi_0=\phi$ and
+    \begin{align}
+        \phi_{j+1}(s)=\beta_{j+1}(s)\phi(s)+iQ(s)\phi_j'(s),\qquad
+        \beta_{j+1}(s)=i\int_0^s\langle\phi',Q\phi_j'\rangle.
+        \label{eq:adiabatic_recursion}
+    \end{align}
+    There are explicit $A_1$, $A_2=A_2(K,c,\Delta)$ and $A_3=A_3(K,c,\Delta)$ with
+    $\|\phi_j^{(k)}(s)\|\le A_1A_2^jA_3^k\,w_\alpha(j+k)$ for all $j,k\ge0$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:adiabatic_reduced_resolvent}
+    The vector $\phi$ solves the linear equation $\phi'=-QG'\phi$. The bound for
+    $j=0$ follows from this equation by induction on $k$, and the induction on
+    $j$ uses~(\ref{eq:adiabatic_recursion}),
+    Lemma~\ref{lem:adiabatic_reduced_resolvent} and the convolution estimate.
+\end{proof}
+
+\begin{theorem}[Adiabatic theorem with almost exponential error decay]
+    \label{thm:adiabatic_gevrey}
+    \lean{Adiabatic.exists_phase_norm_sub_le,
+        Adiabatic.exists_phase_norm_sub_le_max}
+    \leanok
+    Let $G(s)$ be a smooth path of Hermitian operators on a finite-dimensional
+    Hilbert space, of Gevrey class $1+\alpha$ with constants $K,c$. Suppose that
+    all derivatives of $G$ vanish at $s=0$ and $s=1$, that the kernel of $G(s)$
+    is spanned by a unit vector $\phi(s)$, and that $\|G(s)x\|\ge\Delta\|x\|$ for
+    $x\perp\phi(s)$, with $\Delta>0$. Suppose also that
+    \begin{align}
+        \Delta\le\frac{8\pi^2}3K,\qquad2\Delta\le cK.
+        \label{eq:adiabatic_conditions}
+    \end{align}
+    If $\psi'=-i\tau G\psi$ with $\tau>0$ and $\psi(0)=\phi(0)$, there is a real
+    $\theta$ with
+    \begin{align}
+        \|\psi(1)-e^{i\theta}\phi(1)\|\le8ce\frac K\Delta
+            \Big(\frac{4\pi^2}3\Big)^3\exp\Big\{-\Big(\frac1{4ec^2}
+            \Big(\frac3{4\pi^2}\Big)^5\tau\frac{\Delta^3}{K^2}
+            \Big)^{1/(1+\alpha)}\Big\}.
+        \label{eq:adiabatic_bound}
+    \end{align}
+    Without~(\ref{eq:adiabatic_conditions}) the bound holds with $K$ and $c$
+    replaced by $\max(K,\Delta)$ and $\max(c,2)$. This is Theorem~1
+    of the Supplemental Material
+    of~\cite{Ge2016Rapid}, which omits the conditions; they cannot be dropped
+    \cite{gap:gmc15_gevrey_constants}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:adiabatic_expansion}
+    The sum $\chi_n=\sum_{j\le n}\tau^{-j}\phi_j$ satisfies
+    $\chi_n'=-i\tau G\chi_n+\tau^{-n}\phi_n'$. The evolution is unitary, so
+    $\|\psi-\chi_n\|\le\tau^{-n}\sup\|\phi_n'\|$ up to the choice of the initial
+    vector. Since all derivatives of $G$ vanish at both ends, every $\phi_j(0)$
+    and $\phi_j(1)$ is a multiple of $\phi(0)$ and $\phi(1)$. The error is
+    therefore at most $2\tau^{-n}\sup\|\phi_n'\|$ up to a phase, and
+    Lemma~\ref{lem:adiabatic_expansion} with the best $n$
+    gives~(\ref{eq:adiabatic_bound}).
+\end{proof}
+
+\begin{corollary}[Sufficient runtime]
+    \label{cor:adiabatic_runtime}
+    \lean{Adiabatic.exists_phase_norm_sub_le_of_runtime}
+    \leanok
+    In Theorem~\ref{thm:adiabatic_gevrey}, without the
+    conditions~(\ref{eq:adiabatic_conditions}), put $K'=\max(K,\Delta)$ and
+    $c'=\max(c,2)$. For $0<\varepsilon\le1$ the error is at most $\varepsilon$ if
+    \begin{align}
+        \tau\ge4ec'^2\Big(\frac{4\pi^2}3\Big)^5\frac{K'^2}{\Delta^3}
+            \log^{1+\alpha}\Big(\frac{8c'eK'}{\varepsilon\Delta}
+            \Big(\frac{4\pi^2}3\Big)^3\Big).
+        \label{eq:adiabatic_runtime}
+    \end{align}
+    This is Eq.~(11) of~\cite{Ge2016Rapid} with explicit constants.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:adiabatic_gevrey}
+    Solve~(\ref{eq:adiabatic_bound}) for $\tau$.
+\end{proof}
+
+\begin{lemma}[The gap under an expanding congruence]
+    \label{lem:adiabatic_congruence_gap}
+    \lean{Adiabatic.gap_of_expanding_congruence}
+    \leanok
+    Let $H_0$ be Hermitian with $H_0v_0=0$, $\|v_0\|=1$, and
+    $\langle y,H_0y\rangle\ge\delta\|y\|^2$ for $y\perp v_0$. Let
+    $\|Ry\|\ge\|y\|$ for all $y$, $Rw=v_0$ and
+    $q^2\langle Rx,H_0Rx\rangle\le\langle x,Hx\rangle$ for all $x$. Then
+    $\langle x,Hx\rangle\ge q^2\delta\|x\|^2$ for $x\perp w$. This is the step
+    from $s=0$ to all $s$ in the section on relaxations of the gap assumption in
+    the Supplemental Material of~\cite{Ge2016Rapid}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Write $Rx=av_0+y$ with $y\perp v_0$. Then $x-aw$ is mapped to $y$, so
+    $\|y\|\ge\|x-aw\|\ge\|x\|$, and
+    $\langle Rx,H_0Rx\rangle=\langle y,H_0y\rangle\ge\delta\|y\|^2$.
+\end{proof}
+
+\section{Quadratic bounds in the gap}
+\label{sec:adiabatic_gap_bound}
+
+The theorem which~\cite{Ge2016Rapid} compares with, and uses for a runtime
+polynomial in the number of sites, is due to Jansen, Ruskai and
+Seiler~\cite{Jansen2007Bounds}. It needs two derivatives only, and allows a band
+of several eigenvalues. Let $H(s)$, $0\le s\le1$, be a twice continuously
+differentiable path of bounded self-adjoint operators on a Hilbert space, and let
+$a<b$ be continuous functions such that $a(s)$ and $b(s)$ stay at a positive
+distance from the spectrum of $H(s)$. Suppose that $[a(s),b(s)]$ contains $m(s)$
+points of the spectrum, at distance at least $g(s)>0$ from the rest. Let $P(s)$ be
+the spectral projection of $[a(s),b(s)]$ and $Q=1-P$. Let $U'=-i\tau HU$, $U(0)=1$,
+with $\tau>0$, and $P_\tau(s)=U(s)P(0)U(s)^*$.
+
+\begin{lemma}[Commutator equations across the gap]
+    \label{lem:adiabatic_band_commutator}
+    \lean{Adiabatic.IsBand.norm_le_of_commutator,
+        Adiabatic.IsBand.blockSolve_spec, Adiabatic.IsBand.norm_blockSolve_le}
+    \leanok
+    Let $h$ be a self-adjoint element of a $C^*$-algebra with a band of $m$ points
+    of the spectrum, separated by $g$ from the rest, and let $p$ be its spectral
+    projection. For every $x$ there is $z=(1-p)zp$ with $hz-zh=(1-p)xp$, and every
+    such $z$ satisfies
+    \begin{align}
+        \|z\|\le\frac{\sqrt m}g\|(1-p)xp\|.
+        \label{eq:adiabatic_band_commutator}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Let $p_j$ be the spectral projection of the $j$-th point $\lambda_j$ of the
+    band. Then $zp_j=r_j(1-p)xp_j$, where $r_j$ is the inverse of $h-\lambda_j$ on
+    the range of $1-p$ and $\|r_j\|\le1/g$. The $C^*$-identity and the
+    orthogonality of the $p_j$ give
+    $\|z\|^2=\|\sum_jzp_jz^*\|\le mg^{-2}\|(1-p)xp\|^2$.
+\end{proof}
+
+\begin{lemma}[Derivatives of the spectral projection]
+    \label{lem:adiabatic_band_derivative}
+    \lean{Adiabatic.BandPath.contDiffOn_proj₁,
+        Adiabatic.BandPath.norm_proj₁_le,
+        Adiabatic.BandPath.norm_block_proj₂_le,
+        Adiabatic.BandPath.contDiffOn_potential,
+        Adiabatic.BandPath.norm_potential_le,
+        Adiabatic.BandPath.norm_block_potential₁_le}
+    \leanok
+    The projection $P$ is twice continuously differentiable, and
+    \begin{align}
+        \|P'\|\le\frac{\sqrt m}g\|H'\|,\qquad
+        \|QP''P\|\le\frac{\sqrt m}g\|H''\|+\frac{4m}{g^2}\|H'\|^2.
+        \label{eq:adiabatic_band_derivative}
+    \end{align}
+    The solution $Z=QZP$ of $HZ-ZH=QP'P$ is continuously differentiable, and
+    \begin{align}
+        \|Z\|\le\frac{\sqrt m}g\|P'\|,\qquad
+        \|QZ'P\|\le\frac{\sqrt m}g\|QP''P\|+\frac{2m}{g^2}\|H'\|\|P'\|.
+        \label{eq:adiabatic_band_potential}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:adiabatic_band_commutator}
+    The projection is continuous, because near each point it is one fixed
+    continuous function of $H$. For $s$ and $t$ close,
+    $H(t)Y-YH(s)=Q(t)(H(t)-H(s))P(s)$ for $Y=Q(t)P(s)$, and the inverse of this
+    equation is continuous in $s$ and $t$. This gives the derivative of $P$ as
+    $-(W+W^*)$ with $W=QWP$ and $HW-WH=QH'P$. The right side is continuously
+    differentiable once $P$ is. The bounds follow
+    from~(\ref{eq:adiabatic_band_commutator}), applied to the derivatives of
+    $HP=PH$ and of $HZ-ZH=QP'P$.
+\end{proof}
+
+\begin{theorem}[Adiabatic theorem of Jansen, Ruskai and Seiler]
+    \label{thm:adiabatic_gap_bound}
+    \lean{Adiabatic.BandPath.norm_evolved_proj_sub_le,
+        Adiabatic.BandPath.norm_evolved_proj_sub_le',
+        Adiabatic.BandPath.bound_le,
+        Adiabatic.BandPath.transition_le,
+        Adiabatic.BandPath.exists_propagator}
+    \leanok
+    Put $f|_{0,s}=f(0)+f(s)$. For $0\le s\le1$,
+    \begin{align}
+        \|P_\tau(s)-P(s)\|&\le A(s),\qquad
+        |\langle U(s)\psi,Q(s)U(s)\psi\rangle|\le A(s)^2
+        \label{eq:adiabatic_gap_bound}
+    \end{align}
+    for every unit vector $\psi$ in the range of $P(0)$, where
+    \begin{align}
+        A(s)&=\frac1\tau\frac{\sqrt m\|P'\|}g\Big|_{0,s}
+            +\frac1\tau\int_0^s\Big(\sqrt m\frac{\|QP''P\|+\|P'\|^2}g
+            +2m\frac{\|H'\|\|P'\|}{g^2}\Big)\notag\\
+        &\le\frac1\tau\frac{m\|H'\|}{g^2}\Big|_{0,s}
+            +\frac1\tau\int_0^s\Big(\frac{m\|H''\|}{g^2}
+            +7m\sqrt m\frac{\|H'\|^2}{g^3}\Big),
+        \label{eq:adiabatic_gap_bound_value}
+    \end{align}
+    whenever the integrands are integrable. This is Theorem~3
+    of~\cite{Jansen2007Bounds}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:adiabatic_band_derivative}
+    Let $\psi$ solve $\psi'=-i\tau H\psi$ with $\psi(0)$ in the range of $P(0)$, and
+    put $x=Q\psi+(i\tau)^{-1}Z\psi$. The equation for $Z$ cancels the term
+    $QP'P\psi$ in the derivative, and
+    \begin{align}
+        x'=\big(-i\tau H+[P',P]\big)x+\frac1{i\tau}\big(QZ'P+ZP'Q\big)\psi.
+        \label{eq:adiabatic_gap_bound_equation}
+    \end{align}
+    The generator in brackets is anti-Hermitian, so $\|x\|$ grows by at most the
+    integral of the last term, and
+    \begin{align}
+        \|Q(s)\psi(s)\|\le\frac1\tau\Big(\|Z\|\Big|_{0,s}
+            +\int_0^s\big(\|QZ'P\|+\|Z\|\|P'\|\big)\Big)\|\psi(0)\|.
+        \notag
+    \end{align}
+    This bounds $QP_\tau$, and the same argument with $P$ and $Q$ exchanged and
+    $Z$ replaced by $Z^*$ bounds $PU(s)Q(0)U(s)^*$. The norm of the difference of
+    two projections is the larger of the two. Now
+    insert~(\ref{eq:adiabatic_band_potential})
+    and~(\ref{eq:adiabatic_band_derivative}). For the transition probability use
+    $QU(s)\psi=(P_\tau-P)U(s)\psi$.
+\end{proof}
+
+\begin{corollary}[Order of the error and sufficient runtime]
+    \label{cor:adiabatic_gap_bound_constant}
+    \lean{Adiabatic.BandPath.exists_norm_evolved_proj_sub_le,
+        Adiabatic.BandPath.norm_evolved_proj_sub_le_of_gap}
+    \leanok
+    There is a constant $C$, which does not depend on $\tau$ and $s$, with
+    $\|P_\tau(s)-P(s)\|\le C/\tau$; for bounded operators this is Theorem~1
+    of~\cite{Jansen2007Bounds}. If $m(s)\le m$, $g(s)\ge\Delta>0$, $\|H'\|\le B_1$ and
+    $\|H''\|\le B_2$, then one may take
+    \begin{align}
+        C=\frac{2mB_1+mB_2}{\Delta^2}+\frac{7m\sqrt mB_1^2}{\Delta^3}.
+        \label{eq:adiabatic_gap_bound_constant}
+    \end{align}
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:adiabatic_gap_bound}
+    The functions $\|Z\|$, $\|QZ'P\|$ and $\|P'\|$ are continuous on $[0,1]$, hence
+    bounded. The second claim is~(\ref{eq:adiabatic_gap_bound_value}).
+\end{proof}
+
+\begin{theorem}[Evolution near a gapped path]
+    \label{thm:adiabatic_near_ground}
+    \lean{Adiabatic.IsGroundVector,
+        Adiabatic.IsGroundVector.residual,
+        Adiabatic.IsGroundVector.exists_phase,
+        Adiabatic.eigenvalue_near,
+        Adiabatic.exists_isBand_of_near,
+        Adiabatic.exists_phase_norm_sub_le_of_near}
+    \leanok
+    Let $v(s)$, $0\le s\le1$, be unit vectors on a finite-dimensional space with
+    $K(s)v(s)=0$ and $\|K(s)y\|\ge\delta\|y\|$ for $y\perp v(s)$, where $\delta>0$.
+    Let $G$ be a $C^2$ path of Hermitian operators with
+    $\|G(s)-K(s)\|\le\eta\le\delta/16$, $\|G'\|\le B_1$ and $\|G''\|\le B_2$, and let
+    $\phi_0$ be a unit vector with $G(0)\phi_0=0$. Let $\psi$ solve
+    $\psi'=-i\tau G\psi$, $\psi(0)=\phi_0$, with $\tau>0$, and suppose that
+    \begin{align}
+        q=\frac1\tau\Big(\frac{8B_1+4B_2}{\delta^2}+\frac{56B_1^2}{\delta^3}\Big)
+            +\frac{3\eta}{\delta}
+        \label{eq:adiabatic_near_ground}
+    \end{align}
+    is at most $1$. Then $\|\psi(1)-e^{i\theta}v(1)\|\le2q$ for some real $\theta$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{cor:adiabatic_gap_bound_constant}
+    Every eigenvalue of $G(s)$ is within $\delta/8$ of $0$ or at least
+    $3\delta/4$ in absolute value, and the eigenspace for the former is
+    one-dimensional and close to $v(s)$. Apply
+    Corollary~\ref{cor:adiabatic_gap_bound_constant} to this spectral band with the
+    gap $\delta/2$, and compare its projection at $s=1$ with the projection on
+    $v(1)$. A unit vector within $q\le1$ of the line of $v(1)$ is within $2q$ of
+    $e^{i\theta}v(1)$ for some $\theta$.
+\end{proof}
+
+\section{Local changes and sequences of evolutions}
+\label{sec:adiabatic_local}
+
+\begin{theorem}[Localization of a local change]
+    \label{thm:adiabatic_localization}
+    \lean{ManyBody.norm_localized_path_sub_le,
+        LinearEvolution.norm_apply_le_of_commutator}
+    \leanok
+    Let $\widetilde G(s)=\sum_ig_i(s)$ be Hermitian local terms on a graph, with
+    supports of diameter at most $R$ and at most $V_R$ sites, and
+    $\sum_{i:x\in\operatorname{supp}g_i}\|g_i(0)\|\le b_0$ for every site $x$.
+    Suppose that $\widetilde G(s)-\widetilde G(0)$ is supported on a region $Y$
+    and has norm at most $f$, that the terms outside a set $M$ do not depend on
+    $s$ and lie at distance at least $n$ from $Y$, and that every $g_i(0)$
+    annihilates $\phi$. Let $\psi_1$ and $\psi_2$ solve $\psi'=-i\tau H\psi$ with
+    $\psi(0)=\phi$ for $H=\widetilde G$ and $H=\sum_{i\in M}g_i$. Then, for
+    $\mu,\tau\ge0$,
+    \begin{align}
+        \|\psi_1(1)-\psi_2(1)\|\le4V_Rf\Big(\sum_{i\notin M}\|g_i(0)\|\Big)\tau^2
+            \exp\big(4V_Rb_0e^{2\mu R}\tau-\mu n\big)\|\phi\|.
+        \label{eq:adiabatic_localization}
+    \end{align}
+    This is Theorem~8 of the Supplemental Material
+    of~\cite{Ge2016Rapid}, with a prefactor linear in the omitted terms.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:dynamics_lieb_robinson}
+    For an omitted term $g$ let $A(t)$ be its Heisenberg evolution under
+    $\sum_{i\in M}g_i(0)$. Then $A(t)\phi=0$ for all $t$, and differentiating
+    $A(\tau(t-s))\psi_2(s)$ in $s$ leaves the commutator of $A$ with
+    $\sum_{i\in M}(g_i(s)-g_i(0))$, which is supported on $Y$ and is small by the
+    Lieb--Robinson bound
+    (Theorem~\ref{thm:dynamics_lieb_robinson}). This bounds $\|g\psi_2(t)\|$, and
+    the sum over the omitted terms bounds the source term of the equation for
+    $\psi_1-\psi_2$.
+\end{proof}
+
+\begin{lemma}[Accumulation of errors]
+    \label{lem:adiabatic_sequential}
+    \lean{Adiabatic.exists_phase_norm_sequential_sub_le,
+        Adiabatic.log_rpow_le_of_error,
+        Adiabatic.exists_localization_constant}
+    \leanok
+    Let $\psi_0,\dots,\psi_{N-1}$ solve $\psi_n'=-i\tau G_n\psi_n$ with
+    $\psi_{n+1}(0)=\psi_n(1)$ and $\psi_0(0)=\Phi_0$. If the $n$-th evolution
+    carries $\Phi_n$ to $\Phi_{n+1}$ up to a phase and an error $\eta$, then the
+    whole sequence carries $\Phi_0$ to $\Phi_N$ up to a phase and an error
+    $N\eta$. For $\eta=\varepsilon/N$ the runtime~(\ref{eq:adiabatic_runtime}) is
+    $O(\log^{1+\alpha}(N/\varepsilon))$, where the logarithm is read as
+    $1+\log(N/\varepsilon)$, and a localization radius $\chi\tau$ with constant
+    $\chi$ makes~(\ref{eq:adiabatic_localization}) at most $\varepsilon/(2N)$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The evolutions are isometries, so the errors add; the remaining claims are
+    elementary estimates of logarithms and exponentials.
+\end{proof}
