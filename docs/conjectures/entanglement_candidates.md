@@ -14,6 +14,7 @@ complete. Claims held by other sessions are left out.
 | The ground space of the doubled Fibonacci string-net model on the torus has no orthogonal basis of states with quantized mutual information | arXiv:2605.22424, section on the Fibonacci string-net model | **Proved** in Lean, in the stronger form that no two such states are orthogonal; see [`fibonacci_mutual_information.md`](fibonacci_mutual_information.md) |
 | The Wigner distance of an `n`-qubit GHZ phase state to the stabilizer polytope is `2^{⌊n/2⌋-1}(|sin φ| + |cos φ| - 1)` for every `n ≥ 2` | arXiv:2603.20792, `conj:ghz_parity` | **Proved** in Lean, see [`ghz_wigner_distance.md`](ghz_wigner_distance.md) |
 | For stabilizer states, `GM_3^{(4)}(a) = (1/9 - a) I_3`; "Whether there is a similar counting argument for n = 3 case is an open question" | arXiv:2607.06050 (open for qubits also in arXiv:2612.15680) | **Proved** in Lean for graph states, on paper for all stabilizer states; see [`multi_entropy_stabilizer.md`](multi_entropy_stabilizer.md) |
+| For `q`-partite stabilizer states the Rényi-2 multi-invariant factorizes over bipartitions, `Z_cox² = ∏_R |G_R||G_{R̂}|/|G|`; proved there for `q = 2, 3` only | arXiv:2601.16258, `eq:bipartitions` (lines 562–589); open for general `q` per arXiv:2612.15680 | **Proved** on paper for graph states and, through local Clifford equivalence, for stabilizer states; Lean in progress; see [`renyi_two_multi_entropy.md`](renyi_two_multi_entropy.md) |
 
 ## Considered
 
