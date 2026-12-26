@@ -258,7 +258,8 @@ theorem integrable_fourierWeight_mul_trace_transportState {m : Type*} [Fintype m
     refine Continuous.matrix_mul (hL.comp ?_) continuous_const
     exact Continuous.matrix_vecMulVec (continuous_id.matrix_mulVec continuous_const)
       ((continuous_id.matrix_mulVec continuous_const).star)
-  obtain ⟨c, hc⟩ := (isCompact_unitaryGroup m).exists_bound_of_continuousOn hG.continuousOn
+  obtain ⟨c, hc⟩ :=
+    (Matrix.isCompact_unitary (n := m) (𝕜 := ℂ)).exists_bound_of_continuousOn hG.continuousOn
   have hpath : Continuous fun u => Transport.imagPow (T'.eval A) u :=
     (continuous_hermitianUnitaryPath _).comp continuous_neg
   have hmem : ∀ u, Transport.imagPow (T'.eval A) u ∈ unitaryGroup m ℂ := fun u =>

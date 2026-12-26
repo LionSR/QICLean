@@ -15,6 +15,7 @@ public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Algebra.Unitary.MatrixGramUnitary
 import Mathlib.Analysis.Matrix.Order
+import Mathlib.Algebra.Star.PartialIsometry
 
 /-!
 # A unitary dilation of a partial isometry
@@ -56,17 +57,9 @@ Source: the unitary merging construction in Section 5 of
 TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem partialIsometryDilation_mem_unitaryGroup (A : Matrix n n ℂ)
     (hA : A * Aᴴ * A = A) : partialIsometryDilation A ∈ unitaryGroup (n ⊕ n) ℂ := by
-  have hP : IsIdempotentElem (Aᴴ * A) := by
-    change (Aᴴ * A) * (Aᴴ * A) = Aᴴ * A
-    calc
-      (Aᴴ * A) * (Aᴴ * A) = Aᴴ * (A * Aᴴ * A) := by simp only [Matrix.mul_assoc]
-      _ = Aᴴ * A := by rw [hA]
-  have hQ : IsIdempotentElem (A * Aᴴ) := by
-    change (A * Aᴴ) * (A * Aᴴ) = A * Aᴴ
-    calc
-      (A * Aᴴ) * (A * Aᴴ) = (A * Aᴴ * A) * Aᴴ := by
-        simp only [Matrix.mul_assoc]
-      _ = A * Aᴴ := by rw [hA]
+  have hA' : IsStarPartialIsometry A := isStarPartialIsometry_iff.mpr hA
+  have hP : IsIdempotentElem (Aᴴ * A) := hA'.isStarProjection_star_mul_self.isIdempotentElem
+  have hQ : IsIdempotentElem (A * Aᴴ) := hA'.isStarProjection_mul_star_self.isIdempotentElem
   rw [mem_unitaryGroup_iff']
   simp only [partialIsometryDilation, star_eq_conjTranspose, fromBlocks_conjTranspose,
     conjTranspose_sub, conjTranspose_one, conjTranspose_mul,

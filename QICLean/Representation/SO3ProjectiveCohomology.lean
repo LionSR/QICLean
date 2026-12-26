@@ -72,12 +72,6 @@ private local instance instIsTopologicalGroupSU (D : ℕ) : IsTopologicalGroup (
     |>.matrix_mul (continuous_subtypeVal.comp continuous_snd))
   continuous_inv := continuous_induced_rng.mpr continuous_subtypeVal.star
 
-private local instance instCompactSpaceSU (D : ℕ) : CompactSpace (SU(D)) :=
-  isCompact_iff_compactSpace.mp <| (Matrix.isCompact_unitaryGroup (Fin D)).of_isClosed_subset
-    ((isClosed_unitary (R := Matrix (Fin D) (Fin D) ℂ)).inter
-      (isClosed_singleton.preimage continuous_id.matrix_det))
-    Matrix.specialUnitaryGroup_le_unitaryGroup
-
 /-- The canonical inclusion homomorphism `SU(D) →* U(D)`. -/
 def suToU (D : ℕ) : SU(D) →* UGroup(D) := ⟨⟨fun U => ⟨U.val, U.property.1⟩, rfl⟩, fun _ _ => rfl⟩
 
