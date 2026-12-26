@@ -65,7 +65,7 @@ theorem norm_commutator_evolve_le [Fintype V] [DecidableEq V] [∀ v, Fintype (X
       2 * S.card * ‖A‖ * ‖B‖ * Real.exp (-(μ * n)) * (Real.exp (2 * s * |t|) - 1) := by
   let Φ : ManyBody.Interaction X T := ⟨h, hSupp⟩
   have hev : evolve (∑ k, h k) t A = ManyBody.heisenbergEvolution Φ.hamiltonian t A := by
-    rw [ManyBody.heisenbergEvolution_def, evolve, ManyBody.Interaction.hamiltonian,
+    rw [ManyBody.heisenbergEvolution_def, evolve, ManyBody.LocalInteraction.hamiltonian,
       ← Complex.coe_smul, ← Complex.coe_smul, smul_smul, smul_smul, Complex.ofReal_neg]
   rw [hev]
   exact ManyBody.norm_heisenberg_commutator_le_graphDistance_of_disjoint G Φ hHerm diam hDiam μ hμ

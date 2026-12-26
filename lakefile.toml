@@ -47,4 +47,15 @@ globs = ["Solution"]
 name = "QICLeanComparator"
 srcDir = "comparator"
 roots = []
-globs = ["QICLeanComparator.+"]
+globs = [
+  "QICLeanComparator.GKSL.Challenge",
+  "QICLeanComparator.GKSL.Solution",
+  "QICLeanComparator.GlobalMarkov.Challenge",
+  "QICLeanComparator.GlobalMarkov.Solution",
+  "QICLeanComparator.LiebRobinson.Challenge",
+  "QICLeanComparator.LiebRobinson.Solution",
+  "QICLeanComparator.StrongSubadditivity.Challenge",
+  "QICLeanComparator.StrongSubadditivity.Solution",
+  "QICLeanComparator.Wielandt.Challenge",
+  "QICLeanComparator.Wielandt.Solution",
+]
