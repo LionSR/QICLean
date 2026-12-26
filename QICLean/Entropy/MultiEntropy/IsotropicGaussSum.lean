@@ -84,4 +84,39 @@ theorem sum_sgn_eq_card_perp (hQ : ∀ x y z, polar Q x (y + z) = polar Q x y + 
       _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
   exact mul_left_cancel₀ hcard.ne' key
 
+omit [Fintype W] in
+/-- If `Q` vanishes on each vector of a family and the polar vanishes on every pair, then `Q`
+vanishes on the sum. -/
+theorem eq_zero_sum {ι : Type*} (hQ : ∀ x y z, polar Q x (y + z) = polar Q x y + polar Q x z)
+    (s : Finset ι) (y : ι → W) (h0 : ∀ i ∈ s, Q (y i) = 0)
+    (h1 : ∀ i ∈ s, ∀ j ∈ s, polar Q (y i) (y j) = 0) : Q (∑ i ∈ s, y i) = 0 := by
+  classical
+  have hpol0 (x : W) : polar Q x 0 = 0 := by
+    have h := hQ x 0 0
+    simp only [add_zero] at h
+    have h2 (t : ZMod 2) : t = t + t → t = 0 := by revert t; decide
+    exact h2 _ h
+  induction s using Finset.induction_on with
+  | empty => simpa using Q_zero (Q := Q) hQ
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha]
+    have hs : Q (∑ i ∈ s, y i) = 0 :=
+      ih (fun i hi ↦ h0 i (Finset.mem_insert_of_mem hi))
+        (fun i hi j hj ↦ h1 i (Finset.mem_insert_of_mem hi) j (Finset.mem_insert_of_mem hj))
+    have hp : polar Q (y a) (∑ i ∈ s, y i) = 0 := by
+      have : ∀ t : Finset ι, t ⊆ s → polar Q (y a) (∑ i ∈ t, y i) = 0 := by
+        intro t
+        induction t using Finset.induction_on with
+        | empty => intro _; simpa using hpol0 (y a)
+        | insert b t hb ih' =>
+          intro ht
+          rw [Finset.sum_insert hb, hQ, ih' ((Finset.subset_insert b t).trans ht),
+            h1 a (Finset.mem_insert_self a s) b
+              (Finset.mem_insert_of_mem (ht (Finset.mem_insert_self b t))), add_zero]
+      exact this s (Finset.Subset.refl s)
+    have : Q (y a + ∑ i ∈ s, y i) =
+        polar Q (y a) (∑ i ∈ s, y i) + Q (y a) + Q (∑ i ∈ s, y i) := by
+      simp only [polar]; ring
+    rw [this, hp, h0 a (Finset.mem_insert_self a s), hs]; simp
+
 end BinaryGaussSum
