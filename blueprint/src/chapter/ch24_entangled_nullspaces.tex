@@ -29,7 +29,22 @@ Shor~\cite{MovassaghShor2016}.
     bracket removes the innermost open bracket, which must have the same colour. For a word
     $w=w_1\cdots w_N$ that starts and ends with the empty stack, let
     $a(w)=2^{h_0+h_1+\dots+h_{N-1}}$, where $h_i$ is the height of the stack after $i$ letters.
-    For all other words $a(w)=0$.
+    For all other words $a(w)=0$. A word is a path, and $h_0+\dots+h_{N-1}$ is the area below it.
+    Every opening bracket is joined to the closing bracket that removes it, and the lines across a cut
+    are the stack there:
+    \begin{tnmath}
+        \[
+            \graph[gap=1.5]{ : face \face (0,0), (2,2), (3,2), (4,3), (5,2), (6,3), (7,3), (9,1), (10,1), (11,0) \\
+                \wire (.5,.5), (10.5,.5) : blue \\ \wire (1.5,1.5), (8.5,1.5) : orange \\
+                \wire (3.5,2.5), (4.5,2.5) : blue \\ \wire (5.5,2.5), (7.5,2.5) : orange \\
+                \wire (0,0), (2,2), (3,2), (4,3), (5,2), (6,3), (7,3), (9,1), (10,1), (11,0), (12,0) : heavy \\
+                \wire (6,-.2), (6,3.5) : dashes \\
+                "$(_1$" : text \at (.5,-.5) \\ "$(_2$" : text \at (1.5,-.5) \\ 0 : text \at (2.5,-.5) \\
+                "$(_1$" : text \at (3.5,-.5) \\ "$)_1$" : text \at (4.5,-.5) \\ "$(_2$" : text \at (5.5,-.5) \\
+                0 : text \at (6.5,-.5) \\ "$)_2$" : text \at (7.5,-.5) \\ "$)_2$" : text \at (8.5,-.5) \\
+                0 : text \at (9.5,-.5) \\ "$)_1$" : text \at (10.5,-.5) \\ 0 : text \at (11.5,-.5) }
+        \]
+    \end{tnmath}
 
     A function $g$ of the words of length $N$ satisfies the local relations when, for all words
     $u,v$ of suitable lengths and all colours $c\ne d$,
@@ -51,9 +66,18 @@ Shor~\cite{MovassaghShor2016}.
     $g=g(0\cdots0)\,a$.
 \end{lemma}
 \begin{proof}\leanok
-    A direct computation gives the first statement. By linearity it is enough that a solution with
-    $g(0\cdots0)=0$ vanishes. The relations show that two words related by a move vanish together.
-    Consider words $(_{c_1}\cdots(_{c_m}0^k\,r$ and argue by induction on the length of $r$.
+    The function $a$ satisfies the relations because every move lowers the area by one:
+    \begin{tnmath}
+        \[
+            \graph[gap=1.1]{ : face \face (0,0), (1,1), (2,1), (2,0) \\ \wire (0,0), (1,1), (2,1) : heavy }
+            =2\;\graph[gap=1.1]{ : face \face (1,0), (2,1), (2,0) \\ \wire (0,0), (1,0), (2,1) : heavy }\,,\qquad
+            \graph[gap=1.1]{ : face \face (0,0), (1,1), (2,0) \\ \wire (0,0), (1,1), (2,0) : heavy }
+            =2\;\graph[gap=1.1]{ \wire (0,0), (1,0), (2,0) : heavy }\,.
+        \]
+    \end{tnmath}
+    By linearity it is enough that a solution with $g(0\cdots0)=0$ vanishes. Two words related by a
+    move vanish together. Consider words $(_{c_1}\cdots(_{c_m}0^k\,r$ and argue by induction on the
+    length of $r$.
     A first letter $0$ of $r$ joins the zeros, and an opening bracket slides to the left over the
     zeros. A closing bracket slides to the left until it meets $(_{c_m}$; the pair is replaced
     by $00$ if the colours agree, and $g=0$ if they differ or if $m=0$. If $r$ is empty and
@@ -71,14 +95,15 @@ Shor~\cite{MovassaghShor2016}.
 \end{lemma}
 \begin{proof}\leanok
     Define $V_0(m)=\delta_{m,0}$ and
-    $V_{k+1}(m)=4^m\bigl(V_k(m)+2V_k(m+1)+V_k(m-1)\bigr)$, with $V_k(-1)=0$. Reading a letter at the
-    end of the first half, or at the beginning of the second half, gives this recursion for the
-    weights of the two halves, and $P(s)=4^{-m}V_n(m)^2$ for a stack of height $m$. Thus $P(s)$
-    depends only on $m$. By induction on $k$, $V_k(m)=0$ for $m>k$ and $2V_k(m)\le V_k(m+1)$ for
-    $m<k$: if the claim holds for $k$, then $V_{k+1}(m+1)\ge4^{m+1}(V_k(m+1)+V_k(m))$, while
-    $2V_{k+1}(m)\le2\cdot4^m(2V_k(m)+2V_k(m+1))$. Hence $4^{-m}V_n(m)^2$ is largest at
-    $m=n$. There are $2^n$ stacks of height $n$, all with this weight, and their weights add up to
-    at most $\sum_wa(w)^2$.
+    $V_{k+1}(m)=4^m\bigl(V_k(m)+2V_k(m+1)+V_k(m-1)\bigr)$, with $V_k(-1)=0$. This is the recursion for
+    the weights of the two halves when one letter is read next to the cut, so $P(s)=4^{-m}V_n(m)^2$
+    for a stack of height $m$. By induction on $k$, $V_k(m)=0$ for $m>k$ and $2V_k(m)\le V_k(m+1)$ for
+    $m<k$: from $k$ to $k+1$,
+    \begin{align}
+        V_{k+1}(m+1)\ge4^{m+1}\bigl(V_k(m+1)+V_k(m)\bigr)\ge2V_{k+1}(m).
+        \notag
+    \end{align}
+    Hence $P(s)$ is largest at $m=n$. There are $2^n$ stacks of height $n$, all with this weight.
 \end{proof}
 
 \section{Entropy of a blocked cut}
@@ -98,8 +123,7 @@ Shor~\cite{MovassaghShor2016}.
 \end{lemma}
 \begin{proof}\leanok
     The state on $D$ is block diagonal with respect to $\kappa$, and the trace of the block of $s$
-    is the sum in the hypothesis. Every eigenvalue is at most the trace of a block, hence at most
-    $\varepsilon$, and $-\sum_i\lambda_i\log\lambda_i\ge-\sum_i\lambda_i\log\varepsilon$.
+    is the sum in the hypothesis. So every eigenvalue is at most $\varepsilon$.
 \end{proof}
 
 \begin{theorem}[Extensive entropy with spectators]
@@ -135,8 +159,8 @@ Shor~\cite{MovassaghShor2016}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:motzkin_unique}
-    All terms are positive semidefinite, so a vector in the kernel of the sum is in the kernel of
-    each term. This is the statement that its coefficients satisfy the local relations.
+    All terms are positive semidefinite, so a vector is in the kernel of the sum if and only if each
+    term annihilates it. These are the local relations for its coefficients.
 \end{proof}
 
 \begin{theorem}[A nullspace without weakly entangled states]
@@ -177,7 +201,17 @@ Shor~\cite{MovassaghShor2016}.
     \end{align}
     Here $k_j=0$ if $(s_j,r_j)=(s_{j+1},r_{j+1})$, and $k_j=3s_j$ if only the bits differ. If the
     signs differ, $k_j=s_j$ for $j<n-1$, $k_j=-s_j$ for $j>n-1$, and at the centre $j=n-1$ the value
-    is $s_j$ or $-s_j$ according to whether the bits agree or differ.
+    is $s_j$ or $-s_j$ according to whether the bits agree or differ. Two bonds at equal distance from
+    the centre have the same power of $t$:
+    \begin{tnmath}
+        \[
+            \tn[lattice, gap=1.6]{ t : blue, heavy \wire (1,1), (2,1) \\ t^2 : green, heavy \wire (2,1), (3,1) \\
+                t^3 : violet, heavy \wire (3,1), (4,1) \\ t^4 : red, heavy \wire (4,1), (5,1) \\
+                t^3 : violet, heavy \wire (5,1), (6,1) \\ t^2 : green, heavy \wire (6,1), (7,1) \\
+                t : blue, heavy \wire (7,1), (8,1) \\ : point \for x=1..8 \\ 0 : note, below \on (1,1) \\
+                n-1 : note, below \on (4,1) \\ n : note, below \on (5,1) \\ 2n-1 : note, below \on (8,1) }\,.
+        \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Symmetries of the signed chain]
@@ -214,9 +248,8 @@ Shor~\cite{MovassaghShor2016}.
     $k$ on two bonds at equal distance from the centre. If their inner ends carry the same pair
     $(s,r)$, this sum vanishes only if both outer ends carry the same pair as well. By
     induction all pairs $(s_j,r_j)$ are equal. If they are not all equal, $p_e$ is therefore not
-    constant, and $-p_e(t)$ is an eigenvalue of $A_e$ for finitely many $t$ only. Choose $t$
-    outside these finite sets for all $e$. Then a zero mode vanishes at every $e$ whose pairs are
-    not all equal. At the other $e$, the Hamiltonian is $\pm\sum_jh_j$, and
+    constant, and $-p_e(t)$ is an eigenvalue of $A_e$ for finitely many $t$ only. Outside these $t$ a
+    zero mode vanishes at $e$. At the other $e$, the Hamiltonian is $\pm\sum_jh_j$, and
     Theorem~\ref{thm:motzkin_kernel} applies.
 \end{proof}
 
@@ -241,8 +274,7 @@ Shor~\cite{MovassaghShor2016}.
     Take the signed chain with $t$ from Theorem~\ref{thm:signed_chain_zero_modes}, and relabel the
     basis of each site of the right half by the one-site part of the reflection in
     Lemma~\ref{lem:signed_chain_symmetries}. The reflection then becomes the reversal of the
-    sites, and the flip of the signs remains a product of one-site permutations. Relabelling
-    changes neither norms, nor the dimension of the kernel, nor entropies. The functions
+    sites, and the flip of the signs remains a product of one-site permutations. The functions
     $a(w)\varphi(e)$ with $\varphi$ supported where all signs are $+1$ and all bits are $0$ give
     the lower bound for the dimension, and Theorem~\ref{thm:motzkin_spectator_entropy} gives the entropy.
 \end{proof}
@@ -302,7 +334,15 @@ removes both features.
     mode vanishes unless all signs agree and the sites of type $0$ are the $2p$ sites
     $x,\dots,x+2p-1$ for some $x$. At such labels it is a function of the labels times
     $a(w)a(w')$, where $w$ is the word of the first layer read from $x+2p$ and $w'$ the word of the
-    second layer read from $x$.
+    second layer read from $x$. For $p=2$, with the $2p$ sites of type $0$ in gray, the first layer
+    (blue) is open at one end of these sites and the second (orange) at the other:
+    \begin{tnmath}
+        \[
+            \graph[let={a=360/13}]{ \wire {(90-a*k:2) \for k=4..16} : blue \\ \wire {(90-a*k:2.5) \for k=0..12} : orange \\
+                \bullet : gray \at (90-a*k:r) \for k=0..3, r=2,2.5 \\ \bullet \at (90-a*k:r) \for k=4..12, r=2,2.5 \\
+                x : note \on (90:2.5) \\ x+2p : note, right \on (90-4*a:2.5) }
+        \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:motzkin_kernel, thm:signed_chain_zero_modes}
@@ -317,7 +357,7 @@ removes both features.
     signs agree, there are $2p$ sites of type $0$, and the type changes twice. The other labels are
     excluded as in Theorem~\ref{thm:signed_chain_zero_modes}. At the remaining labels the
     Hamiltonian is plus or minus a sum of positive multiples of positive semidefinite operators,
-    whose kernel does not depend on the multiples. Each layer is a Motzkin chain opened at one bond.
+    whose kernel does not depend on the multiples, and each layer is a Motzkin chain.
     The bits $q$ are arbitrary, which gives the dimension.
 \end{proof}
 
@@ -338,7 +378,19 @@ removes both features.
 \begin{proof}\leanok
     \uses{lem:motzkin_block_weight}
     The stack after $v$ has height at most $\gamma$, so $v$ closes the top $k$ brackets of the stack
-    after $u_1$. The weight of a stack of height $m$ after $\alpha$ letters is
+    after $u_1$ (coloured, $k=2$):
+    \begin{tnmath}
+        \[
+            \graph[gap=1.2]{ : face \face (0,0), (2,2), (3,2), (6,5), (8,3), (9,3), (10,2), (12,0) \\
+                \wire (.5,.5), (11.5,.5) : gray \\ \wire (1.5,1.5), (10.5,1.5) : gray \\ \wire (3.5,2.5), (9.5,2.5) : gray \\
+                \wire (4.5,3.5), (7.5,3.5) : blue, heavy \\ \wire (5.5,4.5), (6.5,4.5) : orange, heavy \\
+                \wire (0,0), (2,2), (3,2), (6,5), (8,3), (9,3), (10,2), (12,0) : heavy \\
+                \wire (6,-.2), (6,5.4) : dashes \\ \wire (10,-.2), (10,5.4) : dashes \\
+                u_1 : brace, below \on (0,-.3)..(6,-.3) \\ v : brace, below \on (6,-.3)..(10,-.3) \\
+                u_2 : brace, below \on (10,-.3)..(12,-.3) }
+        \]
+    \end{tnmath}
+    The weight of a stack of height $m$ after $\alpha$ letters is
     $4^{-m}V_\alpha(m)V_{\beta+\gamma}(m)$. It increases with $m$, and there are $2^m$ such stacks.
 \end{proof}
 
@@ -359,11 +411,19 @@ removes both features.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:motzkin_two_cuts, lem:blocked_cut_entropy}
-    The ends of the interval divide the word of a layer into three parts. The outer parts have
-    nearly equal lengths only if the wall of the layer is close to the centre of the interval or of
-    its complement. The two walls are $2p$ sites apart, so for every $x$ one layer has outer parts whose
-    lengths differ by at least $p-1\ge2k$. Split the zero mode into sixteen vectors, according to
-    this layer, the side of the cut that contains its wall, the longer outer part, and whether the
+    The ends of the interval (dashed) divide the word of a layer into three parts. The outer parts have
+    nearly equal lengths only if the opening of the layer is close to the centre of the interval or of
+    its complement. The two openings are $2p$ sites apart, so for every $x$ one layer has outer parts
+    whose lengths differ by at least $p-1\ge2k$:
+    \begin{tnmath}
+        \[
+            \graph[let={a=360/13}]{ \wire (180-a*(6*k-1/2):1.4), (180-a*(6*k-1/2):3.1) : dashes \for k=0..1 \\
+                \wire {(180-a*k:2) \for k=7..19} : blue \\ \wire {(180-a*k:2.5) \for k=3..15} : orange \\
+                \bullet : gray \at (180-a*k:r) \for k=3..6, r=2,2.5 \\ \bullet \at (180-a*k:r) \for k=7..15, r=2,2.5 }
+        \]
+    \end{tnmath}
+    Split the zero mode into sixteen vectors, according to
+    this layer, the side of the cut that contains its opening, the longer outer part, and whether the
     stack in Lemma~\ref{lem:motzkin_two_cuts} is high. In each of them the top $k$ colours are
     determined by the restriction to either side, and the blocks have weight at most $2^{-k}$. As in
     Lemma~\ref{lem:blocked_cut_entropy}, the largest eigenvalue of the state is at most

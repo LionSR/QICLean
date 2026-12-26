@@ -18,7 +18,15 @@ stabilizer states and graph states, for all stabilizer states of qubits.
   Let $\psi$ be a pure state of sites distributed over parties $A_1,\dots,A_q$. Label $n^{q-1}$
   copies by $\mathbb{Z}_n^{q-1}$, let party $i<q$ act by the shift of the $i$-th coordinate and
   party $q$ trivially, and let $Z_n^{(q)}$ be the overlap of $\psi^{\otimes n^{q-1}}$ with its image
-  under these permutations. The R\'enyi multi-entropy is
+  under these permutations. For $q=n=3$ every dot is one copy of $\psi$ and its conjugate, joined along
+  $A_3$; the lines of $A_1$ (blue) and $A_2$ (orange) go to the next copy and close cyclically:
+  \begin{tnmath}
+    \[
+      Z_3^{(3)}=\;\graph[gap=1.5]{ \wire (.4,y), (3.6,y) : blue \for y=1..3 \\ \wire (x,.4), (x,3.6) : orange \for x=1..3 \\
+        \bullet \at (x,y) \for x=1..3, y=1..3 }\,.
+    \]
+  \end{tnmath}
+  The R\'enyi multi-entropy is
   $S_n^{(q)}=\frac1{1-n}\,n^{2-q}\log\bigl(Z_n^{(q)}/(Z_1^{(q)})^{n^{q-1}}\bigr)$. The tripartite
   information $I_{3,n}$ and the genuine four-partite multi-entropy $\mathrm{GM}^{(4)}_n(a)$ are the
   combinations of multi-entropies of $A:B:C:D$ and of its coarsenings given in the source.
@@ -31,7 +39,18 @@ stabilizer states and graph states, for all stabilizer states of qubits.
   For a finite simple graph on $N$ qubits the graph state is
   $2^{-N/2}(-1)^{\sum_{uv\in E}x_ux_v}$. For $k\in\mathbb{Z}_3^{q-1}$, give party $i<q$ the label $k_i$ and
   party $q$ the label $0$; the cut matrix $A_k$ is the adjacency matrix restricted to the edges whose
-  ends lie in parties with different labels, a matrix over $\mathbb{F}_2$.
+  ends lie in parties with different labels, a matrix over $\mathbb{F}_2$. For $q=4$ and $k=(1,1,2)$ the
+  edges inside $A\cup B$ and inside $C$ (dashed) are left out:
+  \begin{tnmath}
+    \[
+      \graph[gap=1.4]{ A : region, blue, above \on (0,2)..(1,3) \\ B : region, blue, above \on (3,2)..(4,3) \\
+        C : region, orange, below \on (0,-1)..(1,0) \\ D : region, gray, below \on (3,-1)..(4,0) \\
+        \wire (0,2), (1,3) : gray, dashes \\ \wire (1,3), (3,2) : gray, dashes \\ \wire (3,2), (4,3) : gray, dashes \\
+        \wire (0,-1), (1,0) : gray, dashes \\ \wire (0,2), (0,-1) : heavy \\ \wire (1,0), (3,2) : heavy \\
+        \wire (1,0), (3,-1) : heavy \\ \wire (4,3), (4,0) : heavy \\
+        \bullet \at (0,2), (1,3), (3,2), (4,3), (0,-1), (1,0), (3,-1), (4,0) }
+    \]
+  \end{tnmath}
 \end{definition}
 
 \section{Results}
@@ -145,8 +164,25 @@ For graph states we prove it for every $q$.
     \label{eq:ch28_renyi_two}
   \end{align}
   the product and the sum running over the bipartitions of the parties, each counted once, and
-  $S_2(R)$ being the R\'enyi-two entropy of $R$. This is the conjecture of~\cite{Akella2026Multi}
-  restricted to graph states.
+  $S_2(R)$ being the R\'enyi-two entropy of $R$. For three parties, drawn as in
+  Definition~\ref{def:replica_multi_entropy}, this is
+  \begin{tnmath}
+    \[
+      \graph[gap=1.8]{ \wire (0,y), (1,y) : blue \for y=0..1 \\ \wire (0,y), (1,y) : blue \for y=0..1 \\
+        \wire (x,0), (x,1) : orange \for x=0..1 \\ \wire (x,0), (x,1) : orange \for x=0..1 \\
+        \bullet \at (0,0), (1,0), (0,1), (1,1) }
+      \;=\;
+      \graph[gap=1.8]{ \wire (0,0), (1,0) : blue \\ \wire (0,0), (1,0) : blue \\ \wire (0,0), (0,0) : orange \\
+        \wire (1,0), (1,0) : orange \\ \bullet \at (0,0), (1,0) }
+      \;\cdot\;
+      \graph[gap=1.8]{ \wire (0,0), (1,0) : orange \\ \wire (0,0), (1,0) : orange \\ \wire (0,0), (0,0) : blue \\
+        \wire (1,0), (1,0) : blue \\ \bullet \at (0,0), (1,0) }
+      \;\cdot\;
+      \graph[gap=1.8]{ \wire (0,0), (1,0) : blue, bend=20 \\ \wire (0,0), (1,0) : blue, bend=-20 \\
+        \wire (0,0), (1,0) : orange, bend=50 \\ \wire (0,0), (1,0) : orange, bend=-50 \\ \bullet \at (0,0), (1,0) }\,.
+    \]
+  \end{tnmath}
+  This is the conjecture of~\cite{Akella2026Multi} restricted to graph states.
 \end{theorem}
 \begin{proof}
   \leanok
@@ -205,7 +241,13 @@ For graph states we prove it for every $q$.
   \leanok
   Every stabilizer state of qubits is, up to a phase, a product of single-qubit unitaries applied
   to a graph state (Van den Nest, Dehaene and De Moor, Theorem 1); the unitaries are products of
-  Hadamard, phase and Pauli $Z$ gates.
+  Hadamard, phase and Pauli $Z$ gates. For the triangle:
+  \begin{tnmath}
+    \[
+      \circuit{ |+\rangle & \bullet & & \bullet & U_1 & \\ |+\rangle & \bullet & \bullet & & U_2 & \\
+        |+\rangle & & \bullet & \bullet : link=-2 & U_3 & }
+    \]
+  \end{tnmath}
 \end{theorem}
 \begin{proof}
   \leanok
@@ -230,8 +272,10 @@ For graph states we prove it for every $q$.
 \end{theorem}
 \begin{proof}
   \leanok
-  In the sum over configurations, the unitary at a site enters every copy once with its conjugate
-  in the partner copy, and $\sum_t\overline{U_{ta}}\,U_{tb}=\delta_{ab}$.
+  On every line the unitary of one copy meets the conjugate one of its partner:
+  \begin{tnmath}
+    \[ \tn{ U^\dagger \\ U }=\tn{ | }\,. \]
+  \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Stabilizer states]

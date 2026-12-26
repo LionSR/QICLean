@@ -3,7 +3,16 @@
 
 A network of quantum rotors carries a phase on each link of a finite graph. In the basis of charges,
 the sign problem of the network is controlled by the fluxes of these phases through the loops of the
-graph~\cite{Acharya2026Rotor}. The source proves that the basis of charges can be made free of signs
+graph~\cite{Acharya2026Rotor}:
+
+\begin{tnmath}
+  \[
+    \graph[gap=2.2]{ \theta_1 \wire (0,0), (1,0) : -> \\ \theta_2 \wire (1,0), (.5,.866) : -> \\ \theta_3 \wire (.5,.866), (0,0) : -> \\
+      \bullet \at (0,0), (1,0), (.5,.866) \\ \Phi : text \at (.5,.29) }
+    \qquad \Phi=\theta_1+\theta_2+\theta_3 .
+  \]
+\end{tnmath}
+The source proves that the basis of charges can be made free of signs
 exactly when every loop flux vanishes. From exact diagonalization it also reads off that the average
 sign $Z(\theta)/Z(0)$ never exceeds one, and that the frustration rate
 $\Delta_0(\theta)=E_0(\theta)-E_0(0)$ is positive away from vanishing fluxes. This chapter proves
@@ -131,6 +140,13 @@ of matrices whose off-diagonal entries differ by phases.
 \end{proof}
 
 The source also states that on a lattice with two loops the frustration rate rises to its maximum at
-fluxes $(\pi,\pi)$. This is not a property of the model: on two triangles sharing an edge with
-$E_e=1$, $n_g=0$ and small $E_C$, the maximum of the numerically computed rate lies off $(\pi,\pi)$.
-That is a numerical finding and is not formalized here.
+fluxes $(\pi,\pi)$. This is not a property of the model. On the two triangles
+
+\begin{tnmath}
+  \[
+    \graph[gap=2]{ \wire (0,0), (1,0), (.5,.866), (0,0) \\ \wire (1,0), (1.5,.866), (.5,.866) \\
+      \bullet \at (0,0), (1,0), (.5,.866), (1.5,.866) \\ \Phi_1 : text \at (.5,.29) \\ \Phi_2 : text \at (1,.577) }
+  \]
+\end{tnmath}
+with $E_e=1$, $n_g=0$ and small $E_C$, the maximum of the numerically computed rate lies off
+$(\Phi_1,\Phi_2)=(\pi,\pi)$. That is a numerical finding and is not formalized here.

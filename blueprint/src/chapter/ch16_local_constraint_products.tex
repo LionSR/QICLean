@@ -14,6 +14,11 @@ all its blocks in the basis of $\mathcal K$ are supported on $S$. The estimates 
 this section are the propagation argument in the proof
 of~\cite[Lemma~10.1]{OpenAI2026AreaLaw}, on a general graph.
 
+\begin{tntensors}
+    \tndeclare{B}{gate, blue, wide=2}
+    \tndeclare{\Omega,\xi}{state, green}
+\end{tntensors}
+
 \begin{definition}[Root channels and their words]
     \label{def:root_channel_word}
     \lean{ManyBody.spectatorRootChannel, ManyBody.localRootChannel,
@@ -23,10 +28,13 @@ of~\cite[Lemma~10.1]{OpenAI2026AreaLaw}, on a general graph.
     \leanok
     \uses{thm:root_channel, def:sites_region_expectation}
     For an operator $0\leq k\leq1$ on the sites put $G_k=\sqrt{1-k}$, $K_k=\sqrt k$ and
-    \begin{align}
-        \mathcal E_k(B)=\widehat{G_k}B\widehat{G_k}+\widehat{K_k}B\widehat{K_k}.
-        \label{eq:spectator_root_channel}
-    \end{align}
+    \begin{tnmath}
+        \begin{align}
+            \mathcal E_k(B)=\widehat{G_k}B\widehat{G_k}+\widehat{K_k}B\widehat{K_k}
+            =\tn{ G_k & | \\ B & \\ G_k & | }+\tn{ K_k & | \\ B & \\ K_k & | }\,.
+            \label{eq:spectator_root_channel}
+        \end{align}
+    \end{tnmath}
     The channel localized on a region $R$ is $\mathcal E_{E_R(k)}$. For a family
     $(k_i)_{i\in I}$ of such operators and a word $w=(i_1,\dots,i_m)$ put
     $\mathcal E_w=\mathcal E_{k_{i_m}}\circ\dots\circ\mathcal E_{k_{i_1}}$, the
@@ -62,13 +70,10 @@ of~\cite[Lemma~10.1]{OpenAI2026AreaLaw}, on a general graph.
     \uses{thm:root_channel, thm:sites_region_expectation, cor:sites_cfc_support,
         lem:sites_supported_commute}
     The region expectation is positive and unital, so $0\leq E_R(k)\leq1$, and the
-    first two assertions are Theorem~\ref{thm:root_channel}; for a word, apply the
-    contraction once per letter. The roots of $E_R(k)$ and $1-E_R(k)$ lie in
-    $\mathcal A_R$. If $B$ commutes with these
-    roots $G,K$, then
+    first two assertions are Theorem~\ref{thm:root_channel}. The roots $G,K$ of
+    $1-E_R(k)$ and $E_R(k)$ lie in $\mathcal A_R$. If $B$ commutes with them, then
     $\mathcal E_{E_R(k)}(B)=\widehat{G}^2B+\widehat{K}^2B=B$. An operator
-    $\widehat U$ with $U$ supported outside $R$ commutes with both roots and can be
-    moved through the two terms of the channel.
+    $\widehat U$ supported outside $R$ commutes with them.
 \end{proof}
 
 \begin{lemma}[Root channels on a ground vector]
@@ -96,10 +101,15 @@ of~\cite[Lemma~10.1]{OpenAI2026AreaLaw}, on a general graph.
 \begin{proof}\leanok
     \uses{thm:root_channel}
     By Theorem~\ref{thm:root_channel}, $K_{k_i}\Omega=0$ and
-    $G_{k_i}\Omega=\Omega$. So in $\mathcal E_{k_i}(X)(\Omega\otimes\xi)$ the second
-    term vanishes and the first is $\widehat{G_{k_i}}X(\Omega\otimes\xi)$.
+    $G_{k_i}\Omega=\Omega$, so
+    \begin{tnmath}
+        \[
+            \tn{ G_{k_i} & | \\ B & \\ G_{k_i} & | \\ \Omega & \xi }
+            +\tn{ K_{k_i} & | \\ B & \\ K_{k_i} & | \\ \Omega & \xi }
+            =\tn{ G_{k_i} & | \\ B & \\ \Omega & \xi }\,.
+        \]
+    \end{tnmath}
     Induction on the length of the word gives~(\ref{eq:root_channel_ground_vector}).
-    The last bound is the definition of the operator norm.
 \end{proof}
 
 \begin{lemma}[One root channel with a localization tail]
@@ -144,7 +154,15 @@ of~\cite[Lemma~10.1]{OpenAI2026AreaLaw}, on a general graph.
     Write $\mathcal E^{(l)}$ for the channel localized on $N_l(a)$, and put
     $\Delta_0=\mathcal E^{(0)}-\mathrm{id}$ and
     $\Delta_l=\mathcal E^{(l)}-\mathcal E^{(l-1)}$ for $l\geq1$. Then
-    $\mathcal E_k-\mathrm{id}=\Delta_0+\dots+\Delta_n$. By
+    $\mathcal E_k-\mathrm{id}=\Delta_0+\dots+\Delta_n$, one term for each shell round $a$:
+    \begin{tnmath}
+        \[
+            \tn[lattice, gap=1.1]{ : region, gray \on (1,1)..(9,1) \\ : region, orange \on (3,1)..(7,1) \\
+                : region, blue \on (4,1)..(6,1) \\ \wire (x,1), (x+1,1) \for x=1..11 \\ : point \for x=1..12 \\
+                : point, red \at (5,1) \\ a : note, below \on (5,1) \\ y : note, below \on (11,1) }\,.
+        \]
+    \end{tnmath}
+    By
     Lemma~\ref{lem:root_channel_localization}, $\lVert\Delta_0\rVert\leq2$ and
     $\lVert\Delta_l\rVert\leq
     4\sqrt C\,(e^{-(c/2)l^\alpha}+e^{-(c/2)(l-1)^\alpha})$. Since
@@ -157,12 +175,11 @@ of~\cite[Lemma~10.1]{OpenAI2026AreaLaw}, on a general graph.
     $A_0e^{-(c/2)l^\alpha}$ times this sum, and summing over $l$
     proves~(\ref{eq:root_channel_defect}).
 
-    If $y\notin N_l(a)$, a unitary at $y$ passes through $\mathcal E^{(l)}$ by the
-    last part of Lemma~\ref{lem:root_channel_localization}, so
-    $d_y(\mathcal E^{(l)}(B))\leq d_y(B)$. Start from the largest $l\leq n$ with
-    this property, if there is one, and otherwise from $B$. Each further shell
-    changes the oscillation at $y$ by at most $2\lVert\Delta_l(B)\rVert$, which
-    gives~(\ref{eq:root_channel_oscillation}).
+    If $y\notin N_l(a)$, a unitary at $y$ passes through $\mathcal E^{(l)}$ by
+    Lemma~\ref{lem:root_channel_localization}, so
+    $d_y(\mathcal E^{(l)}(B))\leq d_y(B)$. Start from the largest such $l\leq n$, or
+    from $B$ if there is none. Each further shell adds at most
+    $2\lVert\Delta_l(B)\rVert$, which gives~(\ref{eq:root_channel_oscillation}).
 \end{proof}
 
 \begin{definition}[Event kernel]
@@ -177,6 +194,14 @@ of~\cite[Lemma~10.1]{OpenAI2026AreaLaw}, on a general graph.
         \lvert\{i\in I:y,z\in N_l(a_i)\}\rvert.
         \label{eq:channel_event_kernel}
     \end{align}
+    It counts the balls that reach both sites:
+    \begin{tnmath}
+        \[
+            \tn[lattice, gap=1.1]{ N_l(a_i) : region, orange, above \on (3,1)..(9,1) \\
+                \wire (x,1), (x+1,1) \for x=1..10 \\ : point \for x=1..11 \\ : point, orange \at (6,1) \\
+                a_i : note, below \on (6,1) \\ y : note, below \on (4,1) \\ z : note, below \on (9,1) }\,.
+        \]
+    \end{tnmath}
     For $C,K,\mu,c,\alpha$ put, with $A_0=2+8\sqrt C\,e^{c/2}$,
     \begin{align}
         v_0=2A_0\,\mu K^2\sum_{l=0}^{\infty}(1+l)^4e^{-(c/4)l^\alpha}.
@@ -221,8 +246,8 @@ of~\cite[Lemma~10.1]{OpenAI2026AreaLaw}, on a general graph.
 \begin{proof}\leanok
     \uses{lem:root_channel_tail, thm:stretched_moment_summable}
     Two sites of one ball lie in one component. The second assertion is the sum of
-    (\ref{eq:root_channel_oscillation}) over $i$, with the sums over labels and
-    sites exchanged. For the third, let $y,z\in N_l(a_i)$. Then $d(y,z)\leq2l$, so
+    (\ref{eq:root_channel_oscillation}) over $i$. For the third, let
+    $y,z\in N_l(a_i)$. Then $d(y,z)\leq2l$, so
     $e^{-(c/2)l^\alpha}e^{\beta d(y,z)^\alpha}\leq e^{-(c/4)l^\alpha}$. At most
     $\mu K(l+1)^2$ labels have $y\in N_l(a_i)$, since their anchors lie in
     $N_l(y)$, and for each of them there are at most $K(l+1)^2$ sites $z$. Summing
@@ -285,8 +310,16 @@ of~\cite[Lemma~10.1]{OpenAI2026AreaLaw}, on a general graph.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:stretched_moment_summable}
-    If $z\in N_l(a_i)$ and $d_G(z,S)<\infty$, then $r<l+d_G(z,S)$, so
-    $r^\alpha\leq l^\alpha+d_G(z,S)^\alpha$. Half of both exponents therefore
+    If $z\in N_l(a_i)$ and $d_G(z,S)<\infty$, then $r<l+d_G(z,S)$:
+    \begin{tnmath}
+        \[
+            \tn[lattice, gap=1.1]{ S : region, blue, above \on (1,1)..(3,1) \\
+                N_l(a_i) : region, orange, above \on (6,1)..(12,1) \\ \wire (x,1), (x+1,1) \for x=1..11 \\
+                : point \for x=1..12 \\ : point, orange \at (9,1) \\ a_i : note, below \on (9,1) \\
+                z : note, below \on (7,1) }\,.
+        \]
+    \end{tnmath}
+    So $r^\alpha\leq l^\alpha+d_G(z,S)^\alpha$. Half of both exponents therefore
     supplies the factor $e^{-\frac12\min\{b,\beta\}r^\alpha}$, and
     $e^{-(b/2)l^\alpha}r_{S,\beta/2,\alpha}(z)$ remains. For fixed $l$ and $z$ at
     most $\mu K(l+1)^2$ labels have $z\in N_l(a_i)$; their sum over $l$ gives
@@ -363,7 +396,15 @@ and~\ref{def:dynamics_graph_neighborhood}, and $E_D$ is the region expectation
 of Definition~\ref{def:sites_region_expectation}. Consider finitely many
 positive contractions $k_i$, $i\in I$, that are almost localized near sites
 $a_i\in\Lambda$. Along a random word of labels the product of the roots
-$(1-k_i)^{1/2}$ is compared with a product of localized roots near a region.
+$(1-k_i)^{1/2}$ is compared with a product of localized roots near a region $S$.
+Letters whose anchor lies in $N_r(S)$ are kept (blue), the others (gray) are left out:
+
+\begin{tnmath}
+    \[
+        \circuit[upward]{ : op, blue, wide=3 \at (5,2), (7,3), (4,4) \\ : op, gray, wide=3 \at (11,2), (1,3), (10,4) \\
+            B : op, orange, wide=3 \at (6,1) \\ S : brace, below \on (6,1)..(8,1) }\,.
+    \]
+\end{tnmath}
 
 \begin{theorem}[Local constraint products]
     \label{thm:local_constraint_products}
@@ -432,7 +473,7 @@ $(1-k_i)^{1/2}$ is compared with a product of localized roots near a region.
     \emph{Truncation.} By Theorem~\ref{thm:root_channel}
     and~(\ref{eq:local_constraint_tails}), replacing $k_i$ by $E_{N_r(a_i)}(k_i)$
     changes the root by at most $\sqrt C\,e^{-(c/2)r^\alpha}$ in norm. All roots
-    are contractions, so changing the factors one at a time gives
+    are contractions, so
     $\lVert D_{w_{\mathrm r}}-L_w\rVert\leq\lvert w_{\mathrm r}\rvert\sqrt C\,e^{-(c/2)r^\alpha}$. By
     Theorem~\ref{thm:poisson_word_partition} the word $w_{\mathrm r}$ has the Poisson word
     law over the retained labels, so its expected length is $t$ times their

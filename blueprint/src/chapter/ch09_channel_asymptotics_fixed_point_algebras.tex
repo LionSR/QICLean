@@ -207,7 +207,9 @@ Theorems~\ref{thm:choi_effros_left}, \ref{thm:choi_effros_right}, and
     $\mathcal S\subseteq\Fix(E^*)$ is a $*$-subalgebra and $X\in\mathcal S$,
     this applies to $X$ and to $X^\dagger$, so $X$ lies in the commutant.
     Conversely, if $X$ commutes with all $K_i$ and $K_i^\dagger$, then
-    $E^*(X)=\sum_iK_i^\dagger XK_i=X\sum_iK_i^\dagger K_i=X$.
+    \begin{tnmath}
+        \[ E^*(X)=\tn{ (X & K \\ & \bar K }=\tn{ ( & K & X \\ & \bar K & }=\tn{ ( & X \\ & }=X. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Adjoint fixed points equal the Kraus commutant]

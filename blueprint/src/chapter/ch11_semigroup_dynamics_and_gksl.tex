@@ -271,7 +271,13 @@ $\End_{\C}(\MN{D})$ induced by the maximal absolute row-sum norm on $\MN{D}$.
         \label{eq:semigroup_dyson_recursion}
     \end{align}
     where the integral is zero for $t<0$. This is the recursion of
-    \cite[Equation~(7.13)]{Wolf2012Quantum}.
+    \cite[Equation~(7.13)]{Wolf2012Quantum}. For $t\geq0$ and $n=2$ it gives
+    \begin{tnmath}
+        \[
+            \widetilde T^{(2)}_t=\int_{0\leq s_2\leq s_1\leq t}
+            \tn{ e^{(t-s_1)L} & \Delta & e^{(s_1-s_2)L} & \Delta & e^{s_2L} }\,ds_2\,ds_1 .
+        \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Factorial norm bound for Dyson iterates]
