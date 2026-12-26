@@ -5,6 +5,10 @@ in each plane around every site (twist = rotation by pi in the plane of P)."""
 import numpy as np, sys
 rng = np.random.default_rng(int(sys.argv[4]) if len(sys.argv) > 4 else 0)
 L = int(sys.argv[1]); beta = float(sys.argv[2]); nsweep = int(sys.argv[3]); D = 3
+if L <= 0 or L % 2 != 0:
+    raise ValueError(
+        f"Checkerboard updates on a periodic L^3 lattice require a positive even L (got L={L})"
+    )
 def mul(p, q):
     a0, a1, a2, a3 = p; b0, b1, b2, b3 = q
     return np.stack([a0*b0 - a1*b1 - a2*b2 - a3*b3, a0*b1 + a1*b0 - a2*b3 + a3*b2,
