@@ -21,10 +21,10 @@ On the square lattice the `U(1)` lattice gauge theory with action
 gauge, to independent plaquette angles with density proportional to `e^{(2/λ) cos θ}`
 (tex lines 655–671). Every Wilson loop is then a product of the moments
 `w_m = ⟨𝒲_{P^m}⟩ = I_m(2/λ)/I_0(2/λ)` of a single plaquette traversed `m` times
-(tex line 719, and eq. `wlthetap`, tex line 663). The printed eq. `factorize` (tex line 715) has the exponent
-`|m_i|` on each factor `I_{m_i}/I_0`, which contradicts line 719 and eq. `wlthetap`; the factors
-carry no exponent. The source's two-dimensional bootstrap (Section 4.2) has one unknown, `w_1`, and the
-constraints
+(tex line 719, and eq. `wlthetap`, tex line 663). The printed eq. `factorize` (tex line 715)
+has the exponent `|m_i|` on each factor `I_{m_i}/I_0`, which contradicts line 719 and eq.
+`wlthetap`; the factors carry no exponent. The source's two-dimensional bootstrap (Section 4.2)
+has one unknown, `w_1`, and the constraints
 
 * the loop equations `w_m - w_{m-2} + (m-1) λ w_{m-1} = 0` for `m ≥ 2`, `w_0 = 1`
   (eq. `lpeq2d`, tex line 729), here imposed for `m ≤ n`;
@@ -44,9 +44,9 @@ definition; it is not formalized.
   converge superexponentially in `n` (`U1PlaneBootstrap.abs_sub_wstar_le`).
 
 The bound is not uniform in `λ`: at weak coupling it is vacuous at the source's cutoffs (for
-`λ = 0.1`, `n = 15`, i.e. `L_max = 60`, the width bound is about `4.6 · 10³`). It proves convergence for each
-fixed coupling but does not explain the precision the source reports there; the source's
-exponential law in `L_max` concerns the maximum of the width over `λ`.
+`λ = 0.1`, `n = 15`, i.e. `L_max = 60`, the width bound is about `4.6 · 10³`). It proves
+convergence for each fixed coupling but does not explain the precision the source reports
+there; the source's exponential law in `L_max` concerns the maximum of the width over `λ`.
 
 The mechanism: the difference of two solutions of the recursion is `(w_1 - v_1) d_m` with
 `(-1)^{m-1} d_m ≥ (m-1)! λ^{m-1}`, while the `2 × 2` principal minors of the Toeplitz matrix give
@@ -311,8 +311,8 @@ theorem isFeasible_wstar {lam : ℝ} (hlam : lam ≠ 0) (n : ℕ) : IsFeasible l
   ⟨isLoopSolution_wstar hlam n, isToeplitzPSD_wstar lam n⟩
 
 /-- **For fixed `λ`, the bootstrap bounds converge superexponentially.** Every feasible point at
-cutoff `n ≥ 1` has `|w_1 - w*_1| ≤ 2 / ((n-1)! λ^{n-1})`; the feasible interval for `w_1` contains `w*_1` and
-has width at most `4 / ((n-1)! λ^{n-1})`. -/
+cutoff `n ≥ 1` has `|w_1 - w*_1| ≤ 2 / ((n-1)! λ^{n-1})`; the feasible interval for `w_1`
+contains `w*_1` and has width at most `4 / ((n-1)! λ^{n-1})`. -/
 theorem abs_sub_wstar_le {lam : ℝ} (hlam : 0 < lam) {n : ℕ} (hn : 1 ≤ n) {w : ℕ → ℝ}
     (hw : IsFeasible lam n w) :
     |w 1 - wstar lam 1| ≤ 2 / ((n - 1).factorial * lam ^ (n - 1)) :=
