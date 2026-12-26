@@ -1979,6 +1979,7 @@ public import QICLean.Probability.Gibbs.U1PlaneBootstrap
 public import QICLean.Probability.Gibbs.Z2Gauge
 public import QICLean.Probability.Gibbs.Z2GaugeBootstrap
 public import QICLean.Probability.Gibbs.Z2GaugeLoops
+public import QICLean.Probability.Gibbs.Z2GaugeStrip
 public import QICLean.Probability.Haar.CanonicalSampleProjectionMeasurable
 public import QICLean.Probability.Haar.Projection
 public import QICLean.Probability.Haar.SchwingerDysonLattice

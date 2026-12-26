@@ -390,4 +390,65 @@ theorem abs_sub_tanh_pow_le (hn : 1 ≤ n) (J : ℝ) (ω : ((Fin n → ℤˣ) �
         · exact herr (-1)
     _ = |u| ^ (n - A.card) / (1 - |u| ^ n) := by rw [← add_mul, ha1, one_mul]
 
+/-! ### Characters span all functions of the chain -/
+
+theorem sum_chi_mul_chi (q q' : Fin n → ℤˣ) :
+    ∑ A : Finset (Fin n), chi A q * chi A q' = if q = q' then 2 ^ n else 0 := by
+  have hprod : ∑ A : Finset (Fin n), chi A q * chi A q' = ∏ k, (v (q k) * v (q' k) + 1) := by
+    rw [Finset.prod_add, ← Finset.powerset_univ]
+    refine sum_congr rfl fun A _ ↦ ?_
+    simp [chi, prod_mul_distrib]
+  rw [hprod]
+  split_ifs with h
+  · subst h
+    simp only [v_mul_self]
+    norm_num [prod_const, card_univ]
+  · obtain ⟨k, hk⟩ := Function.ne_iff.mp h
+    refine prod_eq_zero (mem_univ k) ?_
+    rcases Int.units_eq_one_or (q k) with h1 | h1 <;>
+      rcases Int.units_eq_one_or (q' k) with h2 | h2 <;> simp_all [v]
+
+/-- The character coefficient `Ĝ(A) = 2^{-n} ∑_q G(q) χ_A(q)`. -/
+noncomputable def coeff (G : (Fin n → ℤˣ) → ℝ) (A : Finset (Fin n)) : ℝ :=
+  (∑ q, G q * chi A q) / 2 ^ n
+
+theorem eq_sum_coeff_smul_chi (G : (Fin n → ℤˣ) → ℝ) : G = ∑ A, coeff G A • chi A := by
+  funext q'
+  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, coeff, div_mul_eq_mul_div, ← sum_div,
+    sum_mul]
+  rw [sum_comm]
+  simp only [mul_assoc, ← mul_sum, sum_chi_mul_chi, mul_ite, mul_zero]
+  rw [sum_ite_eq' univ q']
+  simp only [mem_univ, ↓reduceIte]
+  field_simp
+
+/-- Flipping the pair `k, k+1` multiplies the weight by `exp (-2J (q_k + q_{k+1}))`. -/
+theorem weight_pairFlip (J : ℝ) {k : ℕ} (hk : k + 1 < n) (q : Fin n → ℤˣ) :
+    weight J (pairFlip k q) / weight J q =
+      Real.exp (-2 * J * (v (q ⟨k, by omega⟩) + v (q ⟨k + 1, hk⟩))) := by
+  rw [weight, weight, ← Real.exp_sub]
+  congr 1
+  have : ∑ j, v (pairFlip k q j) =
+      ∑ j, v (q j) - 2 * (v (q ⟨k, by omega⟩) + v (q ⟨k + 1, hk⟩)) := by
+    have hsplit : ∀ j : Fin n, v (pairFlip k q j) = v (q j) -
+        2 * ((if (j : ℕ) = k then v (q j) else 0) + (if (j : ℕ) = k + 1 then v (q j) else 0)) := by
+      intro j
+      rw [pairFlip_apply]
+      by_cases h1 : (j : ℕ) = k
+      · have : (j : ℕ) ≠ k + 1 := by omega
+        simp [h1, v_neg]; ring
+      · by_cases h2 : (j : ℕ) = k + 1
+        · simp [h2, v_neg]; ring
+        · simp [h1, h2]
+    have hk1 : ∑ j : Fin n, (if (j : ℕ) = k then v (q j) else 0) = v (q ⟨k, by omega⟩) := by
+      rw [sum_eq_single ⟨k, by omega⟩ (fun j _ hj ↦ by
+        exact ite_eq_right_iff.mpr fun h ↦ absurd (Fin.ext h) hj) (by simp)]
+      simp
+    have hk2 : ∑ j : Fin n, (if (j : ℕ) = k + 1 then v (q j) else 0) = v (q ⟨k + 1, hk⟩) := by
+      rw [sum_eq_single ⟨k + 1, hk⟩ (fun j _ hj ↦ by
+        exact ite_eq_right_iff.mpr fun h ↦ absurd (Fin.ext h) hj) (by simp)]
+      simp
+    simp only [hsplit, sum_sub_distrib, ← mul_sum, sum_add_distrib, hk1, hk2]
+  rw [this]; ring
+
 end PlaquetteChain

@@ -578,6 +578,15 @@ trigonometric polynomials of the snake. This is not done.
   - The engine gives constancy of the density on parity classes
     (`FlipEquations.single_div_eq_of_reflTransGen`).
   - Connectivity within a parity class is `reflTransGen_pairFlip`.
-  - Not formalized: the passage from the square-lattice Wilson-loop bootstrap to this functional
-    (the strip characters as Wilson loops of length `≤ 6n`, and `σ_ℓ w_ℓ = q_k + q_{k+1}`).
+  - The passage from the Wilson-loop bootstrap on the square-lattice torus to this functional is
+    `QICLean/Probability/Gibbs/Z2GaugeStrip.lean`, `Z2Gauge.abs_bootstrap_strip_sub_le`.
+    - The setting is `(ℤ/L)²`, a strip of `1 ≤ n < L` plaquettes, and a feasible point at cutoff
+      `m ≥ 12n` (the flip equations and square positivity of `Z2GaugeBootstrap`).
+    - The conclusion is `|ω(∏_A σ_P) − tanh(J)^{|A|}| ≤ |tanh J|^{n−|A|}/(1 − |tanh J|^n)`,
+      uniformly in `L`.
+    - The ingredients are: the strip characters are Wilson loops of length `≤ 6n`
+      (`wilson_stripLoop`); `σ_ℓ w_ℓ = σ_{P_k} + σ_{P_{k+1}}` (`sv_mul_staple_stripLink`); and the
+      2×2 square-positivity minor of the strip loop.
+    - The infinite plane `ℤ²` is not formalized; it would need a `ℤ²` copy of the `Z2Gauge`
+      definitions.
 - **U(1) full loop bootstrap in 2D** (without the source's gauge fixing): open.
