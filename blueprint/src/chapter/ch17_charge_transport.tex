@@ -1475,13 +1475,15 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
     \label{lem:ground_state_patch}
     \lean{ManyBody.IsGapped.isLowEnergyPatch, ManyBody.trace_groundProjection,
         ManyBody.IsGapped.isLowEnergyPatch_vecMulVec, Matrix.trace_vecMulVec_star_mul,
+        ManyBody.kernelProjection_eq_vecMulVec_of_groundSpace_eq_span,
+        ManyBody.IsGapped.groundProjection_eq_vecMulVec,
         Matrix.norm_commutator_vecMulVec_le}
     \leanok
     \uses{def:low_energy_patch, def:hamiltonians_gap, def:vector_variance}
     If $H$ is Hermitian and gapped with gap $\delta$, the projection onto its ground space is a
     low-energy patch of width zero below the gap $\delta$, and its rank is the dimension of the ground
     space. If this space is the line through a unit vector $\Omega$ and $P$ is the projection onto it,
-    then $\Tr(PA)=\langle\Omega,A\Omega\rangle$, and
+    then $P=\lvert\Omega\rangle\langle\Omega\rvert$ and $\Tr(PA)=\langle\Omega,A\Omega\rangle$, and
     $\lVert[U,P]\rVert\le2\sqrt{\operatorname{Var}_\Omega(U)}$ for unitary $U$.
 \end{lemma}
 \begin{proof}\leanok
