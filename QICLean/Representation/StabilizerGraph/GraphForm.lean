@@ -38,7 +38,7 @@ theorem bitSign_dotProduct_add (c x y : V → ZMod 2) :
     bitSign (c ⬝ᵥ (x + y)) = bitSign (c ⬝ᵥ x) * bitSign (c ⬝ᵥ y) := by
   rw [dotProduct_add, bitSign_add]
 
-omit [LinearOrder V] in
+omit [DecidableEq V] [LinearOrder V] in
 /-- A function `μ : F_2^V → ℂ` with `μ(0) = 1` and `μ(x + y) = μ(x) μ(y)` is `(-1)^{c · x}`. -/
 theorem exists_eq_bitSign_of_mul {μ : (V → ZMod 2) → ℂ} (h0 : μ 0 = 1)
     (hmul : ∀ x y, μ (x + y) = μ x * μ y) : ∃ c : V → ZMod 2, ∀ x, μ x = bitSign (c ⬝ᵥ x) := by

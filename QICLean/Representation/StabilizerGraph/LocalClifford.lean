@@ -81,8 +81,7 @@ theorem hadamardOne_unitary : hadamardOneᴴ * hadamardOne = 1 := by
     rw [← mul_inv, ← ofReal_mul, Real.mul_self_sqrt (by norm_num)]; norm_num
   ext s t
   rcases zmod_two_cases' s with rfl | rfl <;> rcases zmod_two_cases' t with rfl | rfl <;>
-    simp [hadamardOne, Matrix.mul_apply, sum_zmod_two, bitSign, conj_ofReal] <;>
-    rw [hs] <;> norm_num
+    norm_num [hadamardOne, Matrix.mul_apply, sum_zmod_two, bitSign, conj_ofReal, hs]
 
 theorem phaseOne_unitary : phaseOneᴴ * phaseOne = 1 := by
   ext s t

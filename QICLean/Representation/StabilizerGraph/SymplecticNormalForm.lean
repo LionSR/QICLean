@@ -80,11 +80,13 @@ theorem symp_hadamardTwist (T : Finset V) (x y : (V → ZMod 2) × (V → ZMod 2
 /-- The restriction of a binary vector to a set of coordinates. -/
 def restrict (T : Finset V) (z : V → ZMod 2) : T → ZMod 2 := fun t ↦ z t
 
+omit [Fintype V] [DecidableEq V] in
 /-- **Information sets.** For every subgroup `Z` of binary vectors there is a set `T` of
 coordinates such that the restriction to `T` is a bijection from `Z` onto all vectors on `T`. -/
-theorem exists_restrict_bijective (Z : AddSubgroup (V → ZMod 2)) :
+theorem exists_restrict_bijective [Finite V] (Z : AddSubgroup (V → ZMod 2)) :
     ∃ T : Finset V, Function.Bijective (fun z : Z ↦ restrict T z.val) := by
   classical
+  have := Fintype.ofFinite V
   let good : Finset (Finset V) :=
     univ.filter fun T ↦ Function.Injective (fun z : Z ↦ restrict T z.val)
   have hgood : (univ : Finset V) ∈ good := by
@@ -100,10 +102,10 @@ theorem exists_restrict_bijective (Z : AddSubgroup (V → ZMod 2)) :
     have hnot : ¬ Function.Injective (fun z : Z ↦ restrict (T.erase t) z.val) := by
       intro h
       have := hmin (T.erase t) (by simpa [good] using h)
-      exact absurd this (not_le.mpr (Finset.card_erase_lt_of_mem t.2))
+      exact absurd this (not_le.mpr (Finset.card_erase_lt_of_mem t.property))
     simp only [Function.Injective, not_forall] at hnot
     obtain ⟨z₁, z₂, h, hne⟩ := hnot
-    refine ⟨z₁.val - z₂.val, Z.sub_mem z₁.2 z₂.2, funext fun s ↦ ?_⟩
+    refine ⟨z₁.val - z₂.val, Z.sub_mem z₁.property z₂.property, funext fun s ↦ ?_⟩
     by_cases hs : s = t
     · subst hs
       have hdiff : restrict T (z₁.val - z₂.val) ≠ 0 := by
@@ -114,7 +116,7 @@ theorem exists_restrict_bijective (Z : AddSubgroup (V → ZMod 2)) :
         have := congrFun h0 u
         simpa [restrict, sub_eq_zero] using this
       have hzero (u : T) (hu : u ≠ s) : (z₁.val - z₂.val) u = 0 := by
-        have := congrFun h ⟨u, Finset.mem_erase.mpr ⟨fun e ↦ hu (Subtype.ext e), u.2⟩⟩
+        have := congrFun h ⟨u, Finset.mem_erase.mpr ⟨fun e ↦ hu (Subtype.ext e), u.property⟩⟩
         simpa [restrict, sub_eq_zero] using this
       have hval : (z₁.val - z₂.val) s ≠ 0 := by
         intro h0
@@ -125,7 +127,7 @@ theorem exists_restrict_bijective (Z : AddSubgroup (V → ZMod 2)) :
         · exact hzero u hu
       have h2 (x : ZMod 2) : x ≠ 0 → x = 1 := by revert x; decide
       simpa [restrict] using h2 _ hval
-    · have := congrFun h ⟨s, Finset.mem_erase.mpr ⟨fun e ↦ hs (Subtype.ext e), s.2⟩⟩
+    · have := congrFun h ⟨s, Finset.mem_erase.mpr ⟨fun e ↦ hs (Subtype.ext e), s.property⟩⟩
       simp only [restrict] at this ⊢
       rw [Pi.single_eq_of_ne hs, Pi.sub_apply, this, sub_self]
   choose zt hzt hzt' using hunit
@@ -158,7 +160,7 @@ theorem exists_twist_bijective (L : AddSubgroup ((V → ZMod 2) × (V → ZMod 2
     intro x y hxy
     -- the difference `w = x - y` has vanishing twisted `X` part
     set w := x.val - y.val with hw
-    have hwL : w ∈ L := L.sub_mem x.2 y.2
+    have hwL : w ∈ L := L.sub_mem x.property y.property
     have h0 (v : V) : (hadamardTwist T w).fst v = 0 := by
       have := congrFun hxy v
       simp only [hadamardTwist] at this ⊢
@@ -195,7 +197,7 @@ theorem exists_twist_bijective (L : AddSubgroup ((V → ZMod 2) × (V → ZMod 2
     have hb : w.snd = 0 := by
       have := hTinj (a₁ := ⟨w.snd, hwz⟩) (a₂ := 0) (funext fun t ↦ by
         have := h0 t
-        simp only [hadamardTwist, t.2, ite_true] at this
+        simp only [hadamardTwist, t.property, ite_true] at this
         simpa [restrict] using this)
       exact congrArg Subtype.val this
     have : w = 0 := Prod.ext ha hb

@@ -18,9 +18,10 @@ The proof follows the binary picture of the source. The labels `(a, b)` of the P
 stabilizing `ψ` form an isotropic subgroup `L` with `2^{|V|}` elements.
 1. Hadamard gates on a suitable set `T` of qubits make `L = {(a, M a)}` (`exists_twist_bijective`),
    with `M` additive and symmetric.
-2. Phase gates on the qubits with `M_{vv} = 1` remove the diagonal, leaving `{(a, Γ a)}` with `Γ` the
-   adjacency matrix of a graph `G`.
-3. The resulting state is then `(-1)^{c · x}` times the graph state (`eq_smul_graphState_of_isEigen`).
+2. Phase gates on the qubits with `M_{vv} = 1` remove the diagonal, leaving `{(a, Γ a)}` with
+   `Γ` the adjacency matrix of a graph `G`.
+3. The resulting state is then `(-1)^{c · x}` times the graph state
+   (`eq_smul_graphState_of_isEigen`).
 
 We record the conclusion as a product `⊗_v U_v` of single-qubit unitaries, each `U_v` a product of
 Hadamard, phase and Pauli `Z` gates and their adjoints, applied to the graph state, up to a phase.
@@ -82,7 +83,8 @@ theorem exists_localUnitary_graphState {ψ : (V → ZMod 2) → ℂ} (hψ : IsSt
   have hpre' (a : V → ZMod 2) : hadamardTwist T (pre a).val = (a, M a) := Prod.ext (hpre a) rfl
   have hMadd (a b : V → ZMod 2) : M (a + b) = M a + M b := by
     have : pre (a + b) = pre a + pre b := hT.injective (by
-      change (hadamardTwist T (pre (a + b)).val).fst = (hadamardTwist T ((pre a).val + (pre b).val)).fst
+      change (hadamardTwist T (pre (a + b)).val).fst =
+        (hadamardTwist T ((pre a).val + (pre b).val)).fst
       rw [hadamardTwist_add, hpre', hpre', hpre']; rfl)
     change (hadamardTwist T (pre (a + b)).val).snd = _
     rw [this]
@@ -93,7 +95,8 @@ theorem exists_localUnitary_graphState {ψ : (V → ZMod 2) → ℂ} (hψ : IsSt
     rw [add_zero] at this
     exact (add_eq_left.mp this.symm)
   have hMsym (u v : V) : M (Pi.single v 1) u = M (Pi.single u 1) v := by
-    have h := symp_eq_zero_of_mem hne (pre (Pi.single u 1)).2 (pre (Pi.single v 1)).2
+    have h := symp_eq_zero_of_mem hne (pre (Pi.single u 1)).property
+      (pre (Pi.single v 1)).property
     rw [← symp_hadamardTwist T, hpre', hpre'] at h
     simp only [symp, single_one_dotProduct] at h
     rw [← dotProduct_comm, single_one_dotProduct] at h
@@ -139,7 +142,7 @@ theorem exists_localUnitary_graphState {ψ : (V → ZMod 2) → ℂ} (hψ : IsSt
       (fun v a b ↦ if v ∈ T then bitSign (a * b) else 1) (fun v a b ↦ by
         by_cases hv : v ∈ T
         · simp only [U₁, hv, ite_true]; exact pauliOne_mul_hadamardOne a b
-        · simp [U₁, hv]) (pre a).2
+        · simp [U₁, hv]) (pre a).property
     convert this using 1
     rw [← hpre' a]
     ext v <;> by_cases hv : v ∈ T <;> simp [hadamardTwist, hv]
@@ -175,8 +178,8 @@ theorem exists_localUnitary_graphState {ψ : (V → ZMod 2) → ℂ} (hψ : IsSt
     rw [← Matrix.mul_assoc (U₁ v) (U₁ v)ᴴ, unitary_mul_comm (hU₁ v), Matrix.one_mul,
       ← Matrix.mul_assoc (U₂ v) (U₂ v)ᴴ, unitary_mul_comm (hU₂ v), Matrix.one_mul, zSign_unitary]
   have hψeq : ψ = κ • (piKronecker U *ᵥ graphState G) := by
-    rw [hback, hκ, mulVec_smul, mulVec_smul, mulVec_mulVec, mulVec_mulVec, conjTranspose_piKronecker,
-      conjTranspose_piKronecker, piKronecker_mul, piKronecker_mul]
+    rw [hback, hκ, mulVec_smul, mulVec_smul, mulVec_mulVec, mulVec_mulVec,
+      conjTranspose_piKronecker, conjTranspose_piKronecker, piKronecker_mul, piKronecker_mul]
     simp only [U, Matrix.mul_assoc]
   refine ⟨G, inferInstance, U, κ, hU, ?_, hψeq⟩
   -- the phase has modulus one

@@ -13,8 +13,8 @@ public import QICLean.Representation.StabilizerPolytope.StabilizerState
 
 The Pauli strings `X^a Z^b` having a nonzero vector `ψ` as an eigenvector form a group up to signs:
 their labels `(a, b)` form a subgroup, on which the symplectic product vanishes since two Pauli
-strings with a common eigenvector commute. For a stabilizer state (`IsStabilizerState`: a unit vector
-that is an eigenvector of `2^{|V|}` Pauli strings) this subgroup has `2^{|V|}` elements.
+strings with a common eigenvector commute. For a stabilizer state (`IsStabilizerState`: a unit
+vector that is an eigenvector of `2^{|V|}` Pauli strings) this subgroup has `2^{|V|}` elements.
 
 ## Main definitions
 
