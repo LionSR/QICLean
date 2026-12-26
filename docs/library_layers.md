@@ -233,6 +233,7 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Probability` | conditioning of finite uniform laws |
 | `Probability/Concentration` | matrix Bernstein, second moments, covariances |
 | `Probability/Gaussian` | complex Gaussian vectors and matrices |
+| `Probability/Gibbs` | Gibbs states of finite configuration spaces, flip equations, the `ℤ₂` lattice gauge field on a torus and its Wilson loops |
 | `Probability/Haar` | Haar random unitaries and subspaces, their sample projections |
 | `Probability/Measurable` | measurability of matrix-valued maps |
 | `Probability/Measure` | product measures |

@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Init.EmptyIndex
 public import Mathlib.Algebra.BigOperators.Pi
 public import Mathlib.Algebra.Module.LinearMap.Defs
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
