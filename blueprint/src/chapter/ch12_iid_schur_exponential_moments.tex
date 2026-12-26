@@ -24,9 +24,7 @@
   of \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{thm:iid_signed_schur_moments,thm:hermitian_centered_exponential_cfc}
-  For a Hermitian matrix $A$ and real $a,s$, continuous functional calculus
-  gives $e^{aA}=e^{as}e^{a(A-sI)}$ from the corresponding scalar identity.
-  Apply this with $A=F_k$, $s=kS$, and $a=\pm u$, and
-    exponentiate the two centered logarithmic bounds.
+    \uses{thm:iid_signed_schur_moments,thm:hermitian_centered_exponential_cfc}
+    Exponentiate the bounds of Theorem~\ref{thm:iid_signed_schur_moments}, with
+    $e^{\pm uF_k}=e^{\pm ukS}e^{\pm u(F_k-kSI)}$.
 \end{proof}

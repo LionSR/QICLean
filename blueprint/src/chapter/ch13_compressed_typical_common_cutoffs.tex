@@ -45,12 +45,8 @@ $d\ge0$ be an integer. For all sufficiently large integers $k$,
 \end{align}
 The set $I$ may be empty.
 \end{theorem}
-\begin{proof}
-    \leanok
-If $I$ is empty, the left side is zero. Otherwise write $m=|I|>0$.
-For each $i$, exponential decay gives
-$m e^{-c_i k}\le 1/(4(k+1)^d)$ eventually. Sum these finitely many
-inequalities and cancel $m$.
+\begin{proof}\leanok
+    For $m=|I|>0$ eventually $m e^{-c_i k}\le 1/(4(k+1)^d)$ for every $i$. Sum over $i$.
 \end{proof}
 
 \begin{theorem}[Retention of half the original mass]
@@ -70,13 +66,12 @@ Then, for all sufficiently large $k$,
  &r_k&\ge\frac{1}{4(k+1)^d}.
 \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
-Intersect the finitely many eventual tail bounds and apply Theorem~\ref{thm:finite_exponential_polynomial_absorption}. Thus, with $t_k=1/(4(k+1)^d)$, the total loss is eventually at
-most $t_k$, while $q_k\ge2t_k$. The retained-mass inequality gives
-\begin{align}
+\begin{proof}\leanok
+    With $t_k=1/(4(k+1)^d)$ the total loss is eventually at most $t_k$ by
+    Theorem~\ref{thm:finite_exponential_polynomial_absorption}, while $q_k\ge2t_k$, so
+    \begin{align}
  r_k&\ge q_k-t_k\ge q_k/2\ge t_k.
-\end{align}
+    \end{align}
 \end{proof}
 
 \section{Functional calculus of the finite-spectrum surprisal}
@@ -103,9 +98,8 @@ identified also for singular densities.
     $A$ of the function $u\mapsto\mathbf1_{\{a<-\ell(u)\}}$.
 \end{theorem}
 \begin{proof}\leanok
-    Every function on the finite spectrum of $A$ is continuous in its
-    relative topology, and the same holds on its image under $-\ell$.
-    The composition rule for spectral functional calculus therefore applies.
+    Every function is continuous on the finite spectrum of $A$ and its image under $-\ell$, so the composition
+    rule applies.
 \end{proof}
 
 \section{Exponential upper tails of finite-copy surprisal}
@@ -131,20 +125,18 @@ weight does not affect any probability or trace below.
     Tuples containing a zero weight contribute zero to the sum.
 \end{theorem}
 \begin{proof}\leanok
-    Set $d_i=-\log p_i-H-1$ when $p_i>0$ and $\varphi(s)=\sum_{i:\,p_i>0} p_ie^{sd_i}$.
-    Then $\varphi(0)=1$ and $\varphi'(0)=\sum_ip_id_i=-1$, so
-    $0<\varphi(s)<1$ for some $s>0$. On every tuple of positive weight,
+    Set $d_i=-\log p_i-H-1$ when $p_i>0$ and $\varphi(s)=\sum_{i:\,p_i>0} p_ie^{sd_i}$. As $\varphi(0)=1$ and
+    $\varphi'(0)=\sum_ip_id_i=-1$, some $s>0$ has $0<\varphi(s)<1$. On the event
     \begin{align*}
         \sum_{j=0}^{k-1}d_{x_j}
          & =-\log\prod_{j=0}^{k-1}p_{x_j}-k(H+1),
     \end{align*}
-    which is positive on the event in the statement. The left side of the
-    claim is therefore at most
+    is positive, so the left side is at most
     \begin{align*}
         \sum_{x}\prod_{j=0}^{k-1}p_{x_j}e^{sd_{x_j}}
          & =\varphi(s)^k.
     \end{align*}
-    Thus $c=-\log\varphi(s)$ is admissible.
+    Take $c=-\log\varphi(s)$.
 \end{proof}
 
 \begin{theorem}[The upper tail of a density matrix]
@@ -165,10 +157,8 @@ weight does not affect any probability or trace below.
     The matrix $\rho$ may be singular.
 \end{theorem}
 \begin{proof}\leanok
-    The eigenvalues of $\rho$ form a finite probability distribution whose
-    entropy is $S$. The product spectral distribution identifies the trace
-    with the finite-product tail of Theorem~\ref{thm:iid_surprisal_exponential_finite_law};
-    zero eigenvalues have zero trace weight.
+    The eigenvalues of $\rho$ form a probability distribution with entropy $S$, and the trace is the tail in
+    Theorem~\ref{thm:iid_surprisal_exponential_finite_law}.
 \end{proof}
 
 \section{A common upper cutoff for the Schur labels}
@@ -219,21 +209,17 @@ $Q=P_R^\lambda$. Then every vector $\psi$ satisfies
  &\ge \|Q\psi\|^2-\sum_{j=1}^m\|(I-C_j)\psi\|^2.
 \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:gap_commuting_projection_union_bound}
-Nestedness makes the $C_j$ commute, and disjointness makes each $C_j$
-commute with $Q$. For $B_1\subseteq B_2$, with the remaining sites on the right,
-\begin{tnmath}
+    Nestedness and disjointness make the $C_j$ commute with one another and $Q$. For $B_1\subseteq B_2$
+    \begin{tnmath}
     \[ CQ\psi = \tn[up={B_1,B_2\setminus B_1,R,}]{ C_1 & | & | & | \\ C_2 : wide=2 & & | & | \\ | & | & Q & | \\ \psi : wide=4 & & & } = \tn{ | & | & Q & | \\ C_1 & | & | & | \\ C_2 : wide=2 & & | & | \\ \psi : wide=4 & & & }\,. \]
-\end{tnmath}
-By Lemma~\ref{lem:gap_commuting_projection_union_bound},
-$C$ is a projection and $I-C\le\sum_j(I-C_j)$. Evaluating both sides at
-$Q\psi$ gives
-\[
- \|Q\psi\|^2-\|CQ\psi\|^2\le\sum_{j=1}^m\|(I-C_j)Q\psi\|^2.
-\]
-Finally $\|(I-C_j)Q\psi\|=\|Q(I-C_j)\psi\|\le\|(I-C_j)\psi\|$.
+    \end{tnmath}
+    By Lemma~\ref{lem:gap_commuting_projection_union_bound} $C$ is a projection and $I-C\le\sum_j(I-C_j)$, so
+    \[
+ \|Q\psi\|^2-\|CQ\psi\|^2\le\sum_{j=1}^m\|(I-C_j)Q\psi\|^2
+    \]
+    and $\|(I-C_j)Q\psi\|=\|Q(I-C_j)\psi\|\le\|(I-C_j)\psi\|$.
 \end{proof}
 
 \begin{theorem}[Normalized symmetric common projection]
@@ -253,14 +239,10 @@ $j$, and
  |\langle\varphi,Q\psi\rangle|^2&=\|CQ\psi\|^2\ge q.
 \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
-Set $v=CQ\psi$. Theorem~\ref{thm:schur-common-cutoff-mass} gives
-$v\ne0$, so take $\varphi=v/\|v\|$. The commuting projection
-identities imply the range conditions. Each subsystem central projection
-commutes with simultaneous copy permutations, which preserves the symmetry.
-Since $C$ is an orthogonal projection,
-$\langle v,Q\psi\rangle=\langle v,v\rangle$; normalization gives the overlap.
+\begin{proof}\leanok
+    By Theorem~\ref{thm:schur-common-cutoff-mass} $v=CQ\psi\ne0$; take $\varphi=v/\|v\|$. The projections
+    commute with one another and with simultaneous copy permutations, and
+    $\langle v,Q\psi\rangle=\langle v,v\rangle$.
 \end{proof}
 
 \begin{theorem}[Preservation of the selected Bell range]
@@ -291,15 +273,12 @@ with the exterior copy space, such that
 After the canonical identification of copies of a product with the product
 of copy spaces, $\Phi$ is invariant under simultaneous copy permutations.
 \end{theorem}
-\begin{proof}
-\leanok
-Take $\Phi=\beta_E^{\otimes k}\otimes\varphi$, where $\varphi$ is given
-by Theorem~\ref{thm:schur-common-cutoff-vector}. Positive spectral mass
-implies $E\ne\varnothing$, hence $\|\beta_E\|=1$. The range conditions and
-the symmetry hold for each tensor factor, and
-\begin{tnmath}
+\begin{proof}\leanok
+    Take $\Phi=\beta_E^{\otimes k}\otimes\varphi$ with $\varphi$ from
+    Theorem~\ref{thm:schur-common-cutoff-vector}. As $E\ne\varnothing$, $\|\beta_E\|=1$, and
+    \begin{tnmath}
     \[ \langle\Phi,\beta_E^{\otimes k}\otimes Q\psi\rangle = \tn{ \bar\beta_E^{\otimes k} & \bar\varphi \\ | & Q \\ \beta_E^{\otimes k} & \psi } = \tn{ \bar\varphi \\ Q \\ \psi } = \langle\varphi,Q\psi\rangle\,. \]
-\end{tnmath}
+    \end{tnmath}
 \end{proof}
 
 \section{Physical regions and the prescribed compressed-state thresholds}
@@ -546,13 +525,11 @@ Then, for all sufficiently large $k$,
 Here $q_k$, $\ell_k$ and $r_k$ are those of (\ref{eq:compressed_common_masses}).
 \end{theorem}
 \begin{proof}\leanok
-For each fixed list position, Theorem~\ref{thm:compressed_typical_regional_exponential_tail}
-bounds its loss by $e^{-c_jk}$ for some $c_j>0$ and every $k\ge1$.
-Theorem~\ref{thm:half_mass_after_finite_exponential_losses} gives the two
-bounds on $q_k-\ell_k$, and its lower bound is strictly positive.
-The lifted regions remain nested and avoid the auxiliary site by
-Theorem~\ref{thm:lifted_physical_regions_nested}. Thus the finite projection
-union bound gives $q_k-\ell_k\le r_k$, proving the remaining inequalities.
+    Region $j$ loses at most $e^{-c_jk}$, $c_j>0$, by
+    Theorem~\ref{thm:compressed_typical_regional_exponential_tail}; apply
+    Theorem~\ref{thm:half_mass_after_finite_exponential_losses}. By
+    Theorem~\ref{thm:lifted_physical_regions_nested} the lifted regions are nested and avoid the auxiliary
+    site, so the projection union bound gives $q_k-\ell_k\le r_k$.
 \end{proof}
 
 \begin{theorem}[A Bell vector with the same common-cutoff mass]
@@ -583,13 +560,9 @@ The eventual threshold may depend on the original state, selection,
 region list, and prescribed label sequence.
 \end{theorem}
 \begin{proof}\leanok
-Theorem~\ref{thm:compressed_typical_common_retained_mass} makes
-$q_k-\ell_k$ eventually positive and gives the bounds on $r_k$.
-The vector $\Psi_k$ is symmetric by
-Theorem~\ref{thm:compressed_site_product_symmetry}. Apply
-Theorem~\ref{thm:schur-common-cutoff-bell} to it
-with the label $\lambda_k$; the overlap there is $r_k$ of
-(\ref{eq:compressed_common_masses}).
+    By Theorem~\ref{thm:compressed_typical_common_retained_mass} eventually $q_k-\ell_k>0$, and $\Psi_k$ is
+    symmetric by Theorem~\ref{thm:compressed_site_product_symmetry}. Apply
+    Theorem~\ref{thm:schur-common-cutoff-bell} with $\lambda_k$; the overlap is $r_k$.
 \end{proof}
 
 \section{The same auxiliary-label mass after regrouping}
@@ -753,11 +726,9 @@ $\widehat B$. Then
  &\le\frac{S(\rho_B^\Omega)}{z}.
 \end{align}
 \end{theorem}
-\begin{proof}
-\leanok
-By Theorem~\ref{thm:compressed_site_actual_regional_marginal} the left side is the
-entropy of the marginal of the selected physical vector on $B$. The selected-state
-entropy inequality bounds it by $S(\rho_B^\Omega)/z$.
+\begin{proof}\leanok
+    By Theorem~\ref{thm:compressed_site_actual_regional_marginal} this is the entropy of the selected marginal
+    on $B$; use the selected-state entropy inequality.
 \end{proof}
 
 \begin{theorem}[Exponential loss of a regional Schur cutoff]
@@ -779,15 +750,10 @@ $k\ge1$,
 The rate may depend on the fixed original state, selection, and region.
 The region may be empty and its marginal may be singular.
 \end{theorem}
-\begin{proof}
-\leanok
-The regional marginal of $\chi_{\mathrm{site}}$ is positive
-and has trace one by Theorem~\ref{thm:compressed_typical_site_norm}.
-Its entropy is bounded by Theorem~\ref{thm:compressed_typical_site_entropy}.
-Apply Theorem~\ref{thm:iid_schur_label_exponential} with
-$s=S(\rho_B^\Omega)/z$, then use
-Theorem~\ref{thm:subsystem_label_cutoff_regional_trace} to identify the trace
-tail with the squared cutoff failure norm of $\chi_{\mathrm{site}}^{\otimes k}$.
+\begin{proof}\leanok
+    By Theorems~\ref{thm:compressed_typical_site_norm} and~\ref{thm:compressed_typical_site_entropy} the
+    regional marginal has trace one and entropy at most $s=S(\rho_B^\Omega)/z$. Apply
+    Theorems~\ref{thm:iid_schur_label_exponential} and~\ref{thm:subsystem_label_cutoff_regional_trace}.
 \end{proof}
 
 \section{The compressed vector as a family of physical sites}
@@ -847,11 +813,8 @@ $e$ gives
 On the right, the union joins the physical configurations on $B$ and
 $(X\cup B)^c$ to a configuration on $X^c$.
 \end{theorem}
-\begin{proof}
-\leanok
-At the auxiliary site, both sides have value $a$. At a physical site in
-$B$, both have the value prescribed by $b$; at every other site of $X^c$,
-both have the value prescribed by $d$.
+\begin{proof}\leanok
+    Both sides are $a$ at the auxiliary site, given by $b$ on $B$ and by $d$ elsewhere.
 \end{proof}
 
 \begin{theorem}[The selected marginal in exterior-site coordinates]
@@ -910,12 +873,9 @@ $b,b'\in B$,
 That is, the matrix in product coordinates is
 $I_A\otimes\pi_\beta(h)$. The group $G$ and the set $A$ may be infinite.
 \end{theorem}
-\begin{proof}
-    \leanok
-For a single group element, the permutation-matrix entry at $(x,y)$ is
-one precisely when $\alpha(g)y=x$, that is, by equivariance, when the first
-coordinates agree and $\beta(g)$ maps the second coordinate of $y$ to that of
-$x$. Extend by linearity over the finite support of $h$.
+\begin{proof}\leanok
+    For one $g$ the entry at $(x,y)$ is one exactly if $\alpha(g)y=x$, that is, $x_A=y_A$ and
+    $\beta(g)y_B=x_B$. Extend linearly.
 \end{proof}
 
 \section{Exponential upper tails of the copy labels}
@@ -946,20 +906,15 @@ $c>0$ such that, for every integer $k\ge1$,
 \end{align}
 Singular density matrices are included.
 \end{theorem}
-\begin{proof}
-\leanok
-The tensor power $\rho_k=\rho^{\otimes k}$ is positive, has
-trace one, and commutes with all copy permutations.
-Theorem~\ref{thm:schur_label_tail_surprisal} therefore bounds its removed label mass at threshold $a$ by
-\begin{align}
+\begin{proof}\leanok
+    As $\rho_k=\rho^{\otimes k}$ commutes with copy permutations, Theorem~\ref{thm:schur_label_tail_surprisal}
+    bounds its removed label mass at threshold $a$ by
+    \begin{align}
  \operatorname{Re}\operatorname{Tr}\!\left(
    \rho_k\mathbf1_{(a,\infty)}(-\log\rho_k)\right),
-\end{align}
-where the logarithm is zero on the kernel
-(Theorem~\ref{thm:surprisal_functional_calculus}). Since
-$k(S(\rho)+1)\le k(s+1)$, the tail at the latter threshold
-is contained in that at the former, and the eigenvalue weights are
-nonnegative. Apply Theorem~\ref{thm:iid_surprisal_exponential_density}.
+    \end{align}
+    with logarithm zero on the kernel (Theorem~\ref{thm:surprisal_functional_calculus}). As
+    $k(s+1)\ge k(S(\rho)+1)$, apply Theorem~\ref{thm:iid_surprisal_exponential_density}.
 \end{proof}
 
 \section{Spectral cutoffs of the label observable}
@@ -1017,13 +972,9 @@ The following statements express the supported tail comparison used in
     The logarithm is assigned value zero on the kernel of $\rho$.
 \end{theorem}
 \begin{proof}\leanok
-    Use the joint orthogonal decomposition for $\rho$ and the label
-    projectors. On a nonzero joint subspace with eigenvalue $u>0$ and label
-    $\lambda$, the trace-one condition gives $u d_\lambda\le1$.
-    Consequently $\log d_\lambda\le-\log u$, so the event
-    $\log d_\lambda>a$ is contained in $-\log u>a$.
-    Multiply this scalar comparison by $u$ and sum the traces of the joint
-    projections. Subspaces with $u=0$ contribute zero to both sides.
+    On a nonzero joint subspace of $\rho$ and the label projectors, with eigenvalue $u>0$ and label $\lambda$,
+    trace one gives $u d_\lambda\le1$. So $\log d_\lambda>a$ implies $-\log u>a$. Multiply by $u$ and sum the
+    traces.
 \end{proof}
 
 \section{Regional copy coordinates and cutoff mass}
@@ -1116,14 +1067,12 @@ regional marginal. For every $k\ge0$ and $a\in\mathbb R$,
     \rho_B^{\otimes k}(I-P^{\mathrm{reg}}_B(a))\right).
 \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
-The complement of the cutoff is an orthogonal projection, and in the split coordinates
-it is $I\otimes(I-P)$ with $P=P^{\mathrm{reg}}_B(a)$. With the copies of
-$B^c$ on the left,
-\begin{tnmath}
+\begin{proof}\leanok
+    In split coordinates the complement of the cutoff is the projection $I\otimes(I-P)$ with
+    $P=P^{\mathrm{reg}}_B(a)$:
+    \begin{tnmath}
     \[ \bigl\|(I-P_B(a))\psi^{\otimes k}\bigr\|^2 = \tn{ \bar\psi^{\otimes k} : wide=2 & \\ | & I-P \\ \psi^{\otimes k} : wide=2 & } = \tn[trace=y]{ I-P \\ \rho_B^{\otimes k} }\,,\qquad \rho_B = \tn[trace=y_1]{ \psi : wide=2 & \\ \bar\psi : wide=2 & }\,. \]
-\end{tnmath}
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Regional exponential expectations]
@@ -1149,19 +1098,15 @@ $B^c$ on the left,
     This is the regional trace identity used in the sharp upper comparison of
     \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:subsystem_label_projection_coordinates,thm:pure_tensor_power_marginal}
-    Expand the exponential in the orthogonal label projections and apply
-    Theorem~\ref{thm:subsystem_label_projection_coordinates}. This gives
+    By Theorem~\ref{thm:subsystem_label_projection_coordinates}
     \begin{align}
         T_B e^{uF_{B,k}}T_B^*
          & =I_{\Omega_{B^c}^k}\otimes e^{uF^{\mathrm{reg}}_{B,k}}.
     \end{align}
-    Put $\xi=T_B\psi^{\otimes k}$. By
-    Theorem~\ref{thm:pure_tensor_power_marginal}, tracing the complementary
-    copies of $|\xi\rangle\langle\xi|$ gives $\rho_B^{\otimes k}$, and
-    with $F=F^{\mathrm{reg}}_{B,k}$
+    With $\xi=T_B\psi^{\otimes k}$ and $F=F^{\mathrm{reg}}_{B,k}$ Theorem~\ref{thm:pure_tensor_power_marginal}
+    gives
     \begin{tnmath}
         \[ \langle\psi^{\otimes k},e^{uF_{B,k}}\psi^{\otimes k}\rangle = \tn{ \bar\xi : wide=2 & \\ | & e^{uF} : gate, orange \\ \xi : wide=2 & } = \tn[trace=y]{ e^{uF} : gate, orange \\ \rho_B^{\otimes k} }\,. \]
     \end{tnmath}
@@ -1196,24 +1141,19 @@ $B^c$ on the left,
     This is the compressed-state expectation identity used in the sharp
     upper comparison of \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:subsystem_label_exponential_regional_trace,thm:compressed_site_actual_regional_marginal}
-    Theorem~\ref{thm:subsystem_label_exponential_regional_trace} expresses
-    the left side as the trace against the tensor power of the
-    compressed regional marginal $\widehat\sigma_Q$. Let $T_k$ be the
-    unitary induced, in each copy, by the regional coordinate bijection.
-    Theorem~\ref{thm:compressed_site_actual_regional_marginal} and the
-    covariance of the copy action give, with $\widehat F^{\mathrm{reg}}_{Q,k}$
-    the label entropy on the compressed regional copy space,
+    By Theorem~\ref{thm:subsystem_label_exponential_regional_trace} the left side is the trace for the
+    compressed marginal $\widehat\sigma_Q$ and its label entropy $\widehat F^{\mathrm{reg}}_{Q,k}$. For the
+    unitary $T_k$ of the regional coordinate bijection,
+    Theorem~\ref{thm:compressed_site_actual_regional_marginal} gives
     \begin{align}
         T_k\widehat\sigma_Q^{\otimes k}T_k^*
          & =\sigma_Q^{\otimes k},   \\
         T_k\widehat F^{\mathrm{reg}}_{Q,k}T_k^*
-         & =F^{\mathrm{reg}}_{Q,k}.
+         & =F^{\mathrm{reg}}_{Q,k},
     \end{align}
-    For the second identity, the same central group-algebra element
-    defines both label entropies. The trace is invariant under the conjugation.
+    as one central element defines both label entropies.
 \end{proof}
 
 \begin{theorem}[Exponential moments after spectral selection]
@@ -1238,19 +1178,13 @@ $B^c$ on the left,
     This is the selected-marginal estimate
     used in the sharp upper comparison of \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:compressed_typical_exponential_regional_trace,thm:finite_kronecker_order}
-    Let $\sigma_Q$ be the marginal of the same selected physical vector.
-    Since $Q$ is disjoint from the region of spectral selection, the
-    original marginal is the sum of $z\sigma_Q$ and a positive
-    semidefinite remainder. Hence $0\le\sigma_Q\le z^{-1}\rho_Q$.
-    Theorem~\ref{thm:finite_kronecker_order} gives
+    As $Q$ and $X$ are disjoint, $\rho_Q=z\sigma_Q+R$ with $R\ge0$ and the marginal $\sigma_Q$ of the selected
+    vector. So $0\le\sigma_Q\le z^{-1}\rho_Q$, and by Theorem~\ref{thm:finite_kronecker_order}
     \begin{align}
         \sigma_Q^{\otimes k} & \le z^{-k}\rho_Q^{\otimes k}.
     \end{align}
-    The label entropy is Hermitian, so its exponential
-    $e^{uF^{\mathrm{reg}}_{Q,k}}$ is positive for every real $u$.
-    Take the trace of the inequality against it and use
+    Take the trace against $e^{uF^{\mathrm{reg}}_{Q,k}}\ge0$ and use
     Theorem~\ref{thm:compressed_typical_exponential_regional_trace}.
 \end{proof}

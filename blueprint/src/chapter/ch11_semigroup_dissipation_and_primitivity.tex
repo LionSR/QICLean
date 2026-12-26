@@ -150,13 +150,10 @@
     $T_t=e^{t\mathcal L_{a,b}}$ at every non-negative time.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:two_pauli_generator_scalar_kernel}
-    The defining formula gives $\mathcal L_{a,b}(\tau_1)=0$.
-    Theorem~\ref{thm:two_pauli_generator_scalar_kernel} identifies its kernel,
-    and exponentiating a kernel vector leaves it fixed. Conversely, a vector
-    fixed for every non-negative time lies in the generator kernel.
+    By definition $\mathcal L_{a,b}(\tau_1)=0$. Theorem~\ref{thm:two_pauli_generator_scalar_kernel} gives the
+    kernel, which is the set of matrices fixed at all times $t\ge0$.
 \end{proof}
 
 \begin{theorem}[Conditional logarithmic-time trace-norm estimate]
@@ -193,18 +190,14 @@
     estimate, its tensorization, and quantum Pinsker remain hypotheses here.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Entropy decay and Pinsker first give
+\begin{proof}\leanok
+    Entropy decay and Pinsker give
     \begin{align}
         \lVert\rho_t-\omega\rVert_1^2
-        &\le 2N\log2\,e^{-\gamma_*t/2}.
+        &\le 2N\log2\,e^{-\gamma_*t/2}
         \notag
     \end{align}
-    The time hypothesis (\ref{eq:semigroup_mixing_time}) implies
-    $e^{-\gamma_*t/2}\le N^{-2p}/(2N\log2)$, so the squared trace norm is at
-    most $N^{-2p}$. Both sides are non-negative, and taking square roots gives
-    the result.
+    and $e^{-\gamma_*t/2}\le N^{-2p}/(2N\log2)$ by (\ref{eq:semigroup_mixing_time}).
 \end{proof}
 
 %% ---------------------------------------------------------
@@ -263,11 +256,8 @@
     $\lambda=e^{t\mu}$ for an eigenvalue $\mu$ of $L$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The $\lambda$-eigenspace of $e^{tL}$ is nonzero and invariant under $L$.
-    The restriction of $L$ to this finite-dimensional complex space has an
-    eigenvector, which is a common eigenvector of $L$ and $e^{tL}$.
+\begin{proof}\leanok
+    The $\lambda$-eigenspace of $e^{tL}$ is invariant under $L$, so it contains an eigenvector of $L$.
 \end{proof}
 
 \begin{theorem}[Reverse fixed-space resonance]
@@ -278,13 +268,9 @@
     eigenvalue $\mu$ satisfying $e^{t\mu}=1$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Put $P_t=\int_0^t e^{sL}\,ds$.  The factorization
-    $e^{tL}-\Id=P_tL$ puts the nonzero vector $L(X)$ in $\ker P_t$.
-    Since $P_t$ commutes with $L$, this kernel contains an eigenvector of $L$.
-    Its eigenvalue is nonzero because $P_t$ acts as multiplication by $t$ on
-    $\ker L$.
+\begin{proof}\leanok
+    Put $P_t=\int_0^t e^{sL}\,ds$. As $e^{tL}-\Id=P_tL$, $0\neq L(X)\in\ker P_t$. This $L$-invariant kernel
+    contains an eigenvector of $L$, with nonzero eigenvalue because $P_t=t$ on $\ker L$.
 \end{proof}
 
 \begin{theorem}[Rational phases are not roots of unity]
@@ -338,13 +324,10 @@
     irreducible for some $t_0>0$. Then $L$ has a simple faithful kernel.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Let $\sigma$ be the unique fixed density of $T_{t_0}$; it is positive
-    definite. By commutativity, $T_u(\sigma)$ is a fixed density of $T_{t_0}$
-    for every $u\ge0$, hence $T_u(\sigma)=\sigma$, and therefore
-    $L(\sigma)=0$. Conversely, every element of $\ker L$ is a fixed point of the
-    irreducible channel $T_{t_0}$, hence a multiple of $\sigma$.
+\begin{proof}\leanok
+    The unique fixed density $\sigma$ of $T_{t_0}$ is positive definite. For $u\ge0$, $T_u(\sigma)$ is fixed by
+    $T_{t_0}$ too, so $T_u(\sigma)=\sigma$ and $L(\sigma)=0$. Conversely, $T_{t_0}$ fixes $\ker L$, so
+    $\ker L=\C\sigma$.
 \end{proof}
 
 \begin{theorem}[No imaginary generator eigenvalues]
@@ -362,22 +345,16 @@
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:small_time_fixed_space_eq_generator_kernel_ch12,
         thm:rational_phase_not_root_of_unity_ch12,
         thm:peripheral_roots_irreducible_channel}
-    In the first statement $\sigma$ is a positive-definite fixed point of $T_t$
-    and every fixed point is a multiple of it, so $T_t$ is irreducible.
+    In~(1), the fixed points of $T_t$ are the multiples of $\sigma>0$, so $T_t$ is irreducible.
 
-    For the second, let $\mu=i\theta$ with $\theta\ne0$. By
-    Theorem~\ref{thm:small_time_fixed_space_eq_generator_kernel_ch12} the first
-    statement applies to $T_u$ for all sufficiently small $u>0$. Choose such a
-    $u$ for which $u|\theta|$ is rational. Then $e^{iu\theta}$ is a peripheral
-    eigenvalue of the irreducible channel $T_u$, hence a root of unity by
-    Theorem~\ref{thm:peripheral_roots_irreducible_channel}. This contradicts
-    Theorem~\ref{thm:rational_phase_not_root_of_unity_ch12}. Wolf compares two
-    small times with irrational ratio instead.
+    In~(2), let $\mu=i\theta$ with $\theta\ne0$. By
+    Theorem~\ref{thm:small_time_fixed_space_eq_generator_kernel_ch12} and~(1), $T_u$ is irreducible for
+    small $u>0$. For $u|\theta|\in\mathbb Q$ Theorem~\ref{thm:peripheral_roots_irreducible_channel} makes $e^{iu\theta}$ a root
+    of unity, against Theorem~\ref{thm:rational_phase_not_root_of_unity_ch12}. Wolf uses two times with irrational ratio.
 \end{proof}
 
 \begin{theorem}[An irreducible semigroup is primitive]
@@ -396,16 +373,11 @@
         thm:no_imaginary_eigenvalue_simple_kernel_ch12,
         thm:reverse_spectral_mapping_exp_ch12,
         thm:reverse_fixed_space_resonance_ch12}
-    By Theorem~\ref{thm:simple_kernel_of_irreducible_time_ch12} it suffices to
-    treat the first case. Let $t>0$. An eigenvalue of $T_t$ of modulus one has the
-    form $e^{t\mu}$ with $\mu$ an eigenvalue of $L$
-    (Theorem~\ref{thm:reverse_spectral_mapping_exp_ch12}), and
-    $|e^{t\mu}|=1$ gives $\operatorname{Re}\mu=0$, so $\mu=0$ by
-    Theorem~\ref{thm:no_imaginary_eigenvalue_simple_kernel_ch12}. Hence $1$ is the
-    only peripheral eigenvalue of $T_t$. A fixed point of $T_t$ outside $\ker L$
-    would give, by Theorem~\ref{thm:reverse_fixed_space_resonance_ch12}, a nonzero
-    eigenvalue $\mu$ of $L$ with $e^{t\mu}=1$, which is again excluded. Thus all
-    fixed points of $T_t$ lie in $\ker L$, and $T_t$ is irreducible.
+    By Theorem~\ref{thm:simple_kernel_of_irreducible_time_ch12} assume the first case. Eigenvalues of
+    $T_t$ of modulus one are $e^{t\mu}$ with $\mu$ an eigenvalue of $L$
+    (Theorem~\ref{thm:reverse_spectral_mapping_exp_ch12}) and $\operatorname{Re}\mu=0$, so $\mu=0$ by
+    Theorem~\ref{thm:no_imaginary_eigenvalue_simple_kernel_ch12}. So $e^{t\mu}\ne1$ for $\mu\neq0$, the fixed
+    points lie in $\ker L$ by Theorem~\ref{thm:reverse_fixed_space_resonance_ch12}, and $T_t$ is irreducible.
 \end{proof}
 
 \begin{theorem}[Irreducibility implies primitivity]
@@ -436,22 +408,14 @@
         thm:irreducible_semigroup_implies_primitive,
         thm:primitive_channel_pow_tendsto_zero_ch12,
         thm:isIrreducibleMap_fixed_density_posDef}
-    Condition~1 implies condition~5 by
-    Theorem~\ref{thm:simple_kernel_of_irreducible_time_ch12}, and condition~5
-    implies conditions~2 and~3 by
-    Theorem~\ref{thm:irreducible_semigroup_implies_primitive}; each of these
-    contains condition~1.
+    (1)$\Rightarrow$(5) is Theorem~\ref{thm:simple_kernel_of_irreducible_time_ch12}, and
+    (5)$\Rightarrow$(2),(3) Theorem~\ref{thm:irreducible_semigroup_implies_primitive}; both contain~(1).
 
-    Let condition~5 hold and let $\rho$ be a density matrix. The powers of the
-    primitive channel $T_1$ send $\rho-\rho_\infty$ to zero
-    (Theorem~\ref{thm:primitive_channel_pow_tendsto_zero_ch12}). Writing
-    $t=\lfloor t\rfloor+(t-\lfloor t\rfloor)$ and using the uniform bound on
-    $T_s$ for $s\in[0,1]$ gives condition~4.
+    (5)$\Rightarrow$(4): the powers of the primitive channel $T_1$ send $\rho-\rho_\infty$ to zero
+    (Theorem~\ref{thm:primitive_channel_pow_tendsto_zero_ch12}), and $T_s$ is bounded uniformly on $[0,1]$.
 
-    Let condition~4 hold. A fixed density of $T_1$ is fixed at every integer time,
-    so it equals the positive-definite limit $\rho_\infty$. By
-    Theorem~\ref{thm:isIrreducibleMap_fixed_density_posDef} the channel $T_1$ is
-    irreducible, which is condition~1.
+    (4)$\Rightarrow$(1): a fixed density of $T_1$ is fixed at integer times, so it is $\rho_\infty>0$, and $T_1$
+    is irreducible by Theorem~\ref{thm:isIrreducibleMap_fixed_density_posDef}.
 \end{proof}
 
 %% ---------------------------------------------------------

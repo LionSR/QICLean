@@ -64,12 +64,8 @@ norms.
 \end{theorem}
 
 \begin{proof}\leanok
-    A product-basis coordinate is the product of the two endpoint coordinates,
-    which gives the Kronecker formula for the change of basis. Multiplication
-    by that matrix sends $[z]_{XD}$ to $[z]_{YE}$, proving
-    (\ref{eq:physical_trace_rank_one_coordinates}). Distribute the coordinate
-    changes through the finite sum and apply
-    Theorem~\ref{thm:physical_trace_isometries}.
+    Product-basis coordinates are products of endpoint coordinates, so $C_{YX}\otimes C_{ED}$ is the change of
+    basis and sends $[z]_{XD}$ to $[z]_{YE}$. Sum, and apply Theorem~\ref{thm:physical_trace_isometries}.
 \end{proof}
 
 \begin{theorem}[Reconstruction from rectangular blocks]
@@ -138,11 +134,8 @@ norms.
 \end{theorem}
 
 \begin{proof}\leanok
-    The sum of the block norms is integrable and dominates the nonnegative
-    full trace norm by (\ref{eq:physical_trace_block_bound}). If the latter
-    is integrable, integrate this inequality and exchange the finite sum
-    with the integral. Otherwise the left side is zero by the stated
-    convention, whereas the right side is nonnegative.
+    Integrate (\ref{eq:physical_trace_block_bound}), whose right side is integrable. If $\|M(\omega)\|_1$ is
+    not integrable, the left side is zero by convention.
 \end{proof}
 
 \begin{theorem}[Integrability of finite matrix combinations]
@@ -159,17 +152,10 @@ norms.
 \end{theorem}
 
 \begin{proof}\leanok
-    The diagonal product hypothesis gives $|z_j|^2\in L^1$.
-    Taking its square root gives measurability of $|z_j|$, and finiteness
-    of the measure then gives $|z_j|\in L^1$.
-    The Gram matrix of $\sum_jz_jA_j$ depends only on the measurable pair
-    products. Its positive square root therefore shows that the trace norm
-    is measurable. The pointwise bound
+    As $|z_j|^2\in L^1$ and $\mu$ is finite, $|z_j|\in L^1$. The Gram matrix of $\sum_jz_jA_j$ depends only on
+    the measurable products $z_i\overline{z_j}$, so the trace norm is measurable, and it is integrable by
     \begin{align}
-        \left\|\sum_j z_jA_j\right\|_1\leq\sum_j|z_j|\,\|A_j\|_1
+        \left\|\sum_j z_jA_j\right\|_1\leq\sum_j|z_j|\,\|A_j\|_1.
     \end{align}
-    gives integrability by domination.
-    Finally, if all coefficients are square-integrable, complex conjugation
-    preserves that property and Cauchy--Schwarz gives the required pairwise
-    integrability.
+    For $z_j\in L^2$ use Cauchy--Schwarz.
 \end{proof}

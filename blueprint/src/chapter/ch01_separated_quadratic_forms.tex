@@ -19,17 +19,12 @@
     This estimate supports the weighted comparison
     in~\cite[lines 1010--1024]{Arad2016RigorousRG}.
 \end{theorem}
-\begin{proof}
-    \leanok
-    The result is immediate for $T=0$. Otherwise choose a unit vector $x$
-    attaining $\|T\|$ with $T^*Tx=\|T\|^2x$, and put $y=Tx$.
-    The quadratic bounds give
+\begin{proof}\leanok
+    Let $T\ne0$, let the unit vector $x$ satisfy $T^*Tx=\|T\|^2x$, and put $y=Tx$. Then
     \begin{align*}
         (u-e)\|T\|^2
          & \le\operatorname{Re}\langle y,(AT-TB)x\rangle
         \le\|T\|\,\|AT-TB\|.
     \end{align*}
-    Divide by $\|T\|>0$. Under~(\ref{eq:sylvester_perturbed_equation}),
-    the right side of the resulting bound is at most $D+C\|T\|$.
-    Rearrange and divide by $u-e-C>0$.
+    Divide by $\|T\|$. Under~(\ref{eq:sylvester_perturbed_equation}), $\|AT-TB\|\le D+C\|T\|$; rearrange.
 \end{proof}

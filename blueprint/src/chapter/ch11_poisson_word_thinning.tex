@@ -29,13 +29,11 @@ Definition~\ref{def:poisson_word_measure}.
     For any alphabets $I,J$, the set $E(u,v)$ is finite. Every member has
     length $|u|+|v|$, and $|E(u,v)|=\binom{|u|+|v|}{|u|}$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:tagged_interleavings_filter, lem:tagged_interleavings_count,
         lem:tagged_interleavings_length}
-    The words in $E(u,v)$ are the interleavings of $u$ and $v$, one for each choice
-    of the $|u|$ positions of the letters of $u$. For $|u|=4$ and $|v|=2$, a member of $E(u,v)$ and its two
-    filtered words are
+    The words in $E(u,v)$ are the interleavings of $u$ and $v$, given by the $|u|$ positions of $u$. For
+    $|u|=4$ and $|v|=2$, for example,
     \begin{tnmath}
         \[ \tn[lattice, gap=1]{ w : note, left \on (.6,2.6) \\
         : blue \wire (1,2.6), (1,1) \\ : blue \wire (2,2.6), (2,1) \\ : blue \wire (4,2.6), (3,1) \\ : blue \wire (6,2.6), (4,1) \\

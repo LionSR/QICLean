@@ -79,13 +79,9 @@ $(A,B)\mapsto A^x\otimes B^y$ for $x,y\ge0$ with $x+y\le1$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Set $C=A^{2-x}$, $E=B^{-y}$, and $H=A^{x-1}KB^y$.
-    The exponent identities give $CHE=AK$ and
-    $\tr(H^\dagger CHE)=\tr(K^\dagger A^xKB^y)$.
-    Expand the nonnegative quantity
-    $\Re\tr((X-H)^\dagger C(X-H)E)$. The two mixed terms have
-    the same real part, giving (\ref{eq:opconv_lieb_variational}).
-    At $X=H$ the squared term vanishes.
+    For $C=A^{2-x}$, $E=B^{-y}$ and $H=A^{x-1}KB^y$, $CHE=AK$ and
+    $\tr(H^\dagger CHE)=\tr(K^\dagger A^xKB^y)$, so (\ref{eq:opconv_lieb_variational}) is
+    $\Re\tr((X-H)^\dagger C(X-H)E)\ge0$, with equality at $X=H$.
 \end{proof}
 
 \begin{theorem}[Ando--Lieb joint convexity]
@@ -110,13 +106,11 @@ $(A,B)\mapsto A^x\otimes B^y$ for $x,y\ge0$ with $x+y\le1$.
 
 \begin{proof}\leanok
     \uses{thm:lieb_concavity_subboundary, thm:lieb_convexity_variational_le}
-    Set $p=2-x$ and $q=-y$. Then $p,q\geq0$ and $p+q\leq1$.
-    For fixed $X$, Theorem~\ref{thm:lieb_concavity_subboundary} makes
-    $\Re\tr(X^\dagger A^pXB^q)$ jointly concave. Therefore
-    $2\Re\tr(X^\dagger AK)-\Re\tr(X^\dagger A^pXB^q)$ is jointly convex.
-    Evaluate at $X=A_t^{x-1}KB_t^y$, which attains equality in
-    (\ref{eq:opconv_lieb_variational}) at the mixed pair, and apply that bound
-    at each original pair. This proves (\ref{eq:opconv_lieb_joint_convexity}).
+    For fixed $X$, $\Re\tr(X^\dagger A^pXB^q)$ is jointly concave by
+    Theorem~\ref{thm:lieb_concavity_subboundary}, as $p=2-x$, $q=-y\geq0$ and $p+q\leq1$. So
+    $2\Re\tr(X^\dagger AK)-\Re\tr(X^\dagger A^pXB^q)$ is jointly convex. By
+    (\ref{eq:opconv_lieb_variational}) it is at most $F_{x,y}(A,B)$, with equality at $(A_t,B_t)$ for
+    $X=A_t^{x-1}KB_t^y$.
 \end{proof}
 
 \section{Inversion and the Loewner order}
@@ -129,9 +123,7 @@ $(A,B)\mapsto A^x\otimes B^y$ for $x,y\ge0$ with $x+y\le1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Compare the two Schur complements of the block matrix
-    $\begin{psmallmatrix}A^{-1}&\Id\\\Id&B\end{psmallmatrix}$. Complementing its
-    $(1,1)$ block gives $B-(A^{-1})^{-1}=B-A\ge0$, so the block matrix is
-    positive semidefinite; complementing the $(2,2)$ block of the same matrix
-    gives $A^{-1}-B^{-1}$, which is therefore positive semidefinite as well.
+    In $\begin{psmallmatrix}A^{-1}&\Id\\\Id&B\end{psmallmatrix}$ the Schur complement of $A^{-1}$ is
+    $B-A\ge0$, so the matrix is positive semidefinite, and so is the Schur complement $A^{-1}-B^{-1}$ of
+    $B$.
 \end{proof}

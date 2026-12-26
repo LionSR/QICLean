@@ -23,12 +23,8 @@ in~\cite{gap:alvv16_cluster_approximation}.
     Then $|c_U|\leq2^{|U|}$.
 \end{lemma}
 \begin{proof}\leanok
-    Put $V_U=\{I\in W:I\subseteq U\}$. The restriction of $\mu$ is an
-    injection from $V_U$ into $U$, so $|V_U|\leq|U|$. Every family
-    contributing to~(\ref{eq:cluster_union_coefficient}) is a subset of
-    $V_U$. Its number is therefore at most $2^{|V_U|}\leq2^{|U|}$.
-    Each summand has absolute value one, and the triangle inequality
-    proves the result.
+    The map $\mu$ embeds $V_U=\{I\in W:I\subseteq U\}$ into $U$, so $|V_U|\leq|U|$,
+    and~(\ref{eq:cluster_union_coefficient}) has at most $2^{|V_U|}$ summands $\pm1$.
 \end{proof}
 
 For windows that are intervals of one fixed positive length, $\mu$ takes the

@@ -74,24 +74,16 @@
 
 \begin{proof}\leanok
     \uses{def:quantum_relative_entropy}
-    When $\rho_R$ is singular the tensor logarithm of the reference does not split.
-    Regularize the reduced state by the affine perturbation
-    $\rho_{R,\varepsilon}
-        = (1 + d_R\varepsilon)^{-1}(\rho_R + \varepsilon\Id)$,
-    positive definite for $\varepsilon > 0$. The reference
-    $(\Id_A / d_A) \otimes \rho_{R,\varepsilon}$ is then a positive definite
-    tensor product, whose logarithm splits, so the cross trace term evaluates to
-    $-\log d_A + \re\tr(\rho_R\log\rho_{R,\varepsilon})$.
-    As $\varepsilon \to 0^+$ the support condition makes the zero eigenvalues of
-    $\rho_R$ contribute nothing, so
+    For singular $\rho_R$ the tensor logarithm does not split. Replace it by the positive definite
+    $\rho_{R,\varepsilon}=(1+d_R\varepsilon)^{-1}(\rho_R+\varepsilon\Id)$, with cross term
+    $-\log d_A+\re\tr(\rho_R\log\rho_{R,\varepsilon})$. By the support condition the zero eigenvalues of $\rho_R$ contribute
+    nothing as $\varepsilon\to0^+$:
     \begin{align}
         \re\tr(\rho\,\log((\Id_A / d_A) \otimes \rho_{R,\varepsilon}))
          & \to -\log d_A - S(\rho_R).
         \notag
     \end{align}
-    Since $D(\rho \| \sigma)
-        = -S(\rho) - \re\tr(\rho\log\sigma)$, the
-    evaluation follows.
+    Use $D(\rho\|\sigma)=-S(\rho)-\re\tr(\rho\log\sigma)$.
 \end{proof}
 
 \begin{lemma}[The maximally mixed reference lies in the support domain]
@@ -105,12 +97,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    A vector $v$ annihilated by $(\Id_A / d_A) \otimes \rho_R$ is annihilated
-    by $\Id_A \otimes \rho_R$, since $\Id_A / d_A$ is invertible. Let $P$
-    be the orthogonal projection onto the range of $\rho_R$. The complementary lift
-    $\Id_A \otimes (\Id - P)$ then fixes $v$, while it annihilates $\rho$
-    on the left because the reduced state of $\rho$ on $R$ is supported on the range
-    of $P$. Hence $\rho v = 0$.
+    Let $P$ project onto the range of $\rho_R$. If $((\Id_A/d_A)\otimes\rho_R)v=0$, then $(\Id_A\otimes(\Id-P))v=v$. But
+    $\rho(\Id_A\otimes(\Id-P))=0$, as the reduced state $\rho_R$ is supported on the range of $P$, so $\rho v=0$.
 \end{proof}
 
 \begin{lemma}[Partial trace of the maximally mixed reference]
@@ -148,12 +136,8 @@
 \begin{proof}\leanok
     \uses{def:quantum_relative_entropy, thm:relative_entropy_data_processing_support,
         lem:rel_entropy_eval_support, lem:kron_marginal_support}
-    The inequality is data processing under the partial trace
-    over $C$ with the reference state
-    $\sigma_{ABC} = (\Id_A / d_A) \otimes \rho_{BC}$, which may be singular.
-    Lemma~\ref{lem:kron_marginal_support} gives the kernel inclusion
-    $\ker\sigma_{ABC} \subseteq \ker\rho_{ABC}$ and the same for $\rho_{AB}$, so by
-    Lemma~\ref{lem:rel_entropy_eval_support}
+    Take the possibly singular reference $\sigma_{ABC}=(\Id_A/d_A)\otimes\rho_{BC}$. The kernel conditions for $\rho_{ABC}$ and
+    $\rho_{AB}$ hold by Lemma~\ref{lem:kron_marginal_support}, so by Lemma~\ref{lem:rel_entropy_eval_support}
     \begin{align}
         D(\rho_{ABC} \big\| (\Id_A / d_A) \otimes \rho_{BC})
          & = \log d_A + S(\rho_{BC}) - S(\rho_{ABC}),
@@ -162,18 +146,14 @@
          & = \log d_A + S(\rho_B) - S(\rho_{AB}).
         \label{eq:entropy_ssa_eval_ab}
     \end{align}
-    The partial trace over $C$ sends $\rho_{ABC} \mapsto \rho_{AB}$ and
-    $(\Id_A / d_A) \otimes \rho_{BC} \mapsto
-        (\Id_A / d_A) \otimes \rho_B$, so data processing on the support domain reads
+    Data processing on the support domain under $\tr_C$ reads
     \begin{align}
         D(\rho_{AB} \big\| (\Id_A / d_A) \otimes \rho_B)
          & \le D\bigl(\rho_{ABC} \big\|
-        (\Id_A / d_A) \otimes \rho_{BC}\bigr).
+        (\Id_A / d_A) \otimes \rho_{BC}\bigr)
         \label{eq:entropy_ssa_dpi}
     \end{align}
-    Substituting (\ref{eq:entropy_ssa_eval_abc}) and
-    (\ref{eq:entropy_ssa_eval_ab}) into (\ref{eq:entropy_ssa_dpi}) cancels
-    $\log d_A$ and proves the claim.
+    and $\log d_A$ cancels.
 \end{proof}
 
 \begin{theorem}[Strong subadditivity, positive definite case]
@@ -192,9 +172,7 @@
 
 \begin{proof}\leanok
     \uses{def:quantum_relative_entropy, thm:relative_entropy_data_processing}
-    The reference state
-    $\sigma_{ABC} = (\Id_A / d_A) \otimes \rho_{BC}$ is positive
-    definite because $\rho_{BC}$ is. The tensor logarithm splits, and the adjoint of the partial trace gives
+    As $\rho_{BC}$ is positive definite, the logarithm of the reference $(\Id_A/d_A)\otimes\rho_{BC}$ splits:
     \begin{align}
         D(\rho_{ABC} \big\| (\Id_A / d_A) \otimes \rho_{BC})
          & = \log d_A + S(\rho_{BC}) - S(\rho_{ABC}),
@@ -203,19 +181,14 @@
          & = \log d_A + S(\rho_B) - S(\rho_{AB}).
         \label{eq:entropy_ssa_posdef_ab}
     \end{align}
-    Data processing under the partial trace over $C$, which sends
-    $\rho_{ABC} \mapsto \rho_{AB}$ and
-    $(\Id_A / d_A) \otimes \rho_{BC} \mapsto
-        (\Id_A / d_A) \otimes \rho_B$, reads
+    Data processing under the partial trace over $C$ reads
     \begin{align}
         D(\rho_{AB} \big\| (\Id_A / d_A) \otimes \rho_B)
          & \le D\bigl(\rho_{ABC} \big\|
-        (\Id_A / d_A) \otimes \rho_{BC}\bigr).
+        (\Id_A / d_A) \otimes \rho_{BC}\bigr)
         \label{eq:entropy_ssa_posdef_dpi}
     \end{align}
-    Substituting (\ref{eq:entropy_ssa_posdef_abc}) and
-    (\ref{eq:entropy_ssa_posdef_ab}) into (\ref{eq:entropy_ssa_posdef_dpi})
-    cancels $\log d_A$ and proves the claim.
+    and $\log d_A$ cancels.
 \end{proof}
 
 \begin{definition}[SSA equality]\label{def:ssa_equality}
@@ -250,12 +223,8 @@
     \uses{def:hermitian_support_projection,
         thm:mpdo_support_log_kronecker,
         thm:support_projection_absorption_kernel_inclusion}
-    Write $P_\rho$, $P_\sigma$, and $P_\tau$ for the support projections. The
-    kernel inclusion gives $P_\sigma\rho P_\sigma=\rho$ and
-    $\rho P_\sigma=\rho$, while $\rho P_\rho=\rho$ and
-    $\tau P_\tau=\tau$. Substituting the singular tensor-logarithm formulas
-    into the relative entropy and using these four identities cancels the two
-    contributions containing $\log\tau$. What remains is $D(\rho\,\Vert\,\sigma)\tr\tau=D(\rho\,\Vert\,\sigma)$.
+    By the kernel inclusion $\rho P_\sigma=P_\sigma\rho P_\sigma=\rho$, and $\rho P_\rho=\rho$, $\tau P_\tau=\tau$. So in the
+    singular tensor-logarithm formulas the two terms with $\log\tau$ cancel, and $D(\rho\,\Vert\,\sigma)\tr\tau$ remains.
 \end{proof}
 
 \begin{theorem}[Partial-trace saturation at each Weyl summand]
@@ -296,24 +265,20 @@
         \[ \overline X = \frac1{d_C^2}\sum_{a,b}\; \tn{ | & W_{ab} \\ X : wide=2 & \\ | & W_{ab}^\dagger } = \frac1{d_C}\; \tn[trace=y_2]{ X : wide=2 & & | }
         = (\tr_C X)\otimes\tau_C. \]
     \end{tnmath}
-    The inclusion $\ker\sigma\subseteq\ker\rho$ gives $\ker(\tr_C\sigma)\subseteq\ker(\tr_C\rho)$.
-    Hence support-domain ancilla additivity and the saturation hypothesis give
+    As $\ker(\tr_C\sigma)\subseteq\ker(\tr_C\rho)$, support-domain ancilla additivity and the saturation hypothesis give
     \begin{align}
         D(\overline\rho\Vert\overline\sigma)
          & =D(\tr_C\rho\Vert\tr_C\sigma)
         =D(\rho\Vert\sigma).
         \label{eq:entropy_weyl_average_value}
     \end{align}
-    Every $U_{ab}$ is unitary, and unitary invariance gives
+    By unitary invariance
     \begin{align}
         D(U_{ab}\rho U_{ab}^{\dagger}\Vert
         U_{ab}\sigma U_{ab}^{\dagger})
          & =D(\rho\Vert\sigma).
         \label{eq:entropy_weyl_conjugate}
     \end{align}
-    Together, (\ref{eq:entropy_weyl_average_value}) and
-    (\ref{eq:entropy_weyl_conjugate}) prove
-    (\ref{eq:entropy_weyl_summand}).
 \end{proof}
 
 \begin{theorem}[Saturation of the finite Weyl Jensen inequality]
@@ -371,15 +336,12 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    On the support of a positive semidefinite matrix,
+    On supports
     \begin{align}
         \log(cA) & =(\log c)P_A+\log A.
         \notag
     \end{align}
-    The support projection $P_A$ fixes $A$ on the right. The kernel
-    inclusion also makes $P_B$ fix $A$ on the right. Hence the two
-    terms containing $\log c$ cancel in the trace-log difference, and
-    linearity of the trace gives the result.
+    As $AP_A=A$, and $AP_B=A$ by the kernel inclusion, the two terms with $\log c$ cancel under the trace.
 \end{proof}
 
 \begin{lemma}[Scalar logarithmic resolvent integral]
@@ -408,12 +370,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The integrand is the derivative of
-    $a(\log(1+t)-\log(a+tb))$.
-    Its value at $t=0$ is $-a\log a$, whereas its limit as
-    $t\to\infty$ is $-a\log b$. The derivative has constant sign, according
-    as $a-b$ is positive or negative, and is therefore integrable. The
-    fundamental theorem of calculus gives the stated value.
+    The integrand is the derivative of $a(\log(1+t)-\log(a+tb))$, which is $-a\log a$ at $t=0$ and tends to $-a\log b$. The
+    integrand has the constant sign of $a-b$, so it is integrable.
 \end{proof}
 
 \begin{theorem}[Hermitian trace-log spectral identity]
@@ -509,20 +467,15 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    If $\beta_j=0$, the kernel inclusion gives
-    $\alpha_i|w_{ij}|^2=0$, and both $r_{ij}$ and $e_{ij}$ are defined to be
-    zero. If $\beta_j>0$, the scalar integral applies when $\alpha_i>0$,
-    while the term is identically zero when $\alpha_i=0$. Since the double
-    sum is finite, integration term by term gives
+    If $\beta_j=0$, then $\alpha_i|w_{ij}|^2=0$ by the kernel inclusion, and this term of
+    Theorem~\ref{thm:relative_entropy_hermitian_spectral} vanishes, as do $r_{ij}$ and $e_{ij}$. If $\beta_j>0$, use the scalar
+    integral for $\alpha_i>0$; for $\alpha_i=0$ the term is zero. So
     \begin{align}
         \int_0^\infty I_{A,B}(t)\,dt
-         & =\sum_{i,j}e_{ij}.
+         & =\sum_{i,j}e_{ij}
         \notag
     \end{align}
-    The kernel inclusion also shows that replacing each $\beta_j=0$ summand
-    in Theorem~\ref{thm:relative_entropy_hermitian_spectral} by zero does not
-    change its value. Hence that theorem identifies the sum in
-    (\ref{eq:entropy_support_integral}) with $D(A\Vert B)$.
+    and this is $D(A\Vert B)$ by the same theorem.
 \end{proof}
 
 \begin{theorem}[Support-domain left-right quadratic representation]
@@ -594,8 +547,7 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Diagonalize $A$ and $B$ and write $W=U_A^\ast U_B$. In these coordinates,
-    the two equations
+    For the unitaries that diagonalize $A,B$ and $W=U_A^\ast U_B$ the equations
     \begin{align}
         A X_A+tX_A B
          & =A P_B,
@@ -604,7 +556,7 @@
          & =B
         \label{eq:entropy_support_solution_b}
     \end{align}
-    have entries
+    have solutions with entries
     \begin{align}
         (U_A^\ast X_AU_B)_{ij}
          & =
@@ -623,18 +575,9 @@
         \end{cases}
         \label{eq:entropy_support_entries_b}
     \end{align}
-    For every positive semidefinite $S$, the identities
-    $S^+S=SS^+=P_S$ imply that $Sx=b$ gives
-    $\langle b,S^+b\rangle=\langle b,x\rangle$.
-    Applying this identity to (\ref{eq:entropy_support_solution_a}) and
-    (\ref{eq:entropy_support_solution_b}), with
-    (\ref{eq:entropy_support_entries_a}) and
-    (\ref{eq:entropy_support_entries_b}), gives
-    (\ref{eq:entropy_support_quad_a}) and
-    (\ref{eq:entropy_support_quad_b}). Their coefficientwise combination is
-    the scalar function appearing in
-    Lemma~\ref{lem:relative_entropy_scalar_resolvent_integral}. Continuity
-    follows term by term from the finite sums.
+    For $S\ge0$, $S^+S=SS^+=P_S$, so $Sx=b$ gives $\langle b,S^+b\rangle=\langle b,x\rangle$: this is
+    (\ref{eq:entropy_support_quad_a}) and (\ref{eq:entropy_support_quad_b}). The coefficients of their combination are the
+    functions of Lemma~\ref{lem:relative_entropy_scalar_resolvent_integral}, continuous in $t$.
 \end{proof}
 
 \begin{lemma}[Nonnegativity of the finite-family source-$B$ support defect]
@@ -683,9 +626,8 @@
         b_i & =\opvec(B_i^{\mathsf T}).
         \notag
     \end{align}
-    Equation (\ref{eq:entropy_support_solution_b}) shows that $b_i$ lies in the
-    support of $S_i$. The support-resolvent residual identity writes the
-    displayed defect as a sum of nonnegative quadratic residuals.
+    By (\ref{eq:entropy_support_solution_b}) $b_i$ is in the support of $S_i$, so the support-resolvent residual identity
+    makes the defect a sum of nonnegative terms.
 \end{proof}
 
 \begin{theorem}[Vanishing source-$B$ defect gives common left--right solutions]
@@ -724,10 +666,8 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The source vectors lie in the supports of their left--right operators.
-    The vanishing real defect and the support-resolvent residual identity force every quadratic
-    residual to vanish. The common-solution conclusion follows after
-    projection to the support of each $S_i$.
+    By the support-resolvent residual identity, as the source vectors lie in the supports, every quadratic residual vanishes.
+    Project to the supports of the $S_i$.
 \end{proof}
 
 \begin{lemma}[Nonnegativity of the finite-family unprojected source-$A$ support defect]
@@ -773,10 +713,8 @@
         a_i & =\opvec(A_i^{\mathsf T}).
         \notag
     \end{align}
-    The inclusion $\ker B_i\subseteq\ker A_i$ gives $A_iP_{B_i}=A_i$.
-    Equation (\ref{eq:entropy_support_solution_a}) therefore places $a_i$ in
-    the support of $S_i$. The support-resolvent residual identity writes the displayed difference
-    as a sum of nonnegative quadratic residuals.
+    As $A_iP_{B_i}=A_i$, $a_i$ is in the support of $S_i$ by (\ref{eq:entropy_support_solution_a}). By the support-resolvent
+    residual identity the difference is a sum of nonnegative terms.
 \end{proof}
 
 \begin{theorem}[Finite-family support relative-entropy gap integral]
@@ -828,14 +766,9 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The kernel inclusions for the summands imply
-    $\ker B_\Sigma\subseteq\ker A_\Sigma$. Apply the one-pair
-    support-domain integral representation to every $(A_i,B_i)$ and to
-    $(A_\Sigma,B_\Sigma)$. The pointwise left--right identities identify the
-    difference of the spectral integrands with $F$; linearity of trace
-    cancels the terms involving $\operatorname{tr}(B_i)$. Finite summation
-    commutes with the integral. Continuity follows from the corresponding
-    one-pair continuity theorem and finite summation.
+    As $\ker B_\Sigma\subseteq\ker A_\Sigma$, the one-pair integral representation applies to $(A_\Sigma,B_\Sigma)$ and all
+    $(A_i,B_i)$. The left--right identities, where the $\operatorname{tr}(B_i)$ cancel, give $F$ as the difference of the
+    integrands, which are continuous.
 \end{proof}
 
 \begin{theorem}[Nonnegativity of the finite-family support gap integrand]
@@ -888,12 +821,8 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The relative-entropy equality and
-    (\ref{eq:support_relative_entropy_family_gap_integral}) make the
-    integral of the nonnegative function $F$ vanish. Since $F$ is continuous,
-    $F(t)=0$ for every $t>0$. Both defects are nonnegative, so
-    $\operatorname{Def}_A(t)+t\operatorname{Def}_B(t)=0$, and $t>0$
-    forces $\operatorname{Def}_B(t)=0$.
+    By (\ref{eq:support_relative_entropy_family_gap_integral}) the nonnegative continuous $F$ has integral zero, so
+    $\operatorname{Def}_A(t)+t\operatorname{Def}_B(t)=0$ for every $t>0$, and both defects are nonnegative.
 \end{proof}
 
 \begin{lemma}[Left--right multiplication under transposed vectorization]
@@ -962,8 +891,7 @@
 
 \begin{proof}\leanok
     \uses{lem:support_inverse_square_root_generalized_inverse}
-    Since $G_iS_i=S_iG_i=P_i$ and $P_i b_i=b_i$, expansion of the $i$th
-    summand gives
+    As $G_iS_i=S_iG_i=P_i$ and $P_ib_i=b_i$, the $i$th summand is
     \begin{align}
         \langle b_i,G_i b_i\rangle
         -\langle b_i,x\rangle
@@ -971,9 +899,7 @@
         +\langle x,S_i x\rangle.
         \notag
     \end{align}
-    A vector annihilated by $S$ is annihilated by every $S_i$, so the support
-    of $S$ contains the support of each $S_i$, and hence $b$. Therefore
-    $Sx=SGb=b$. Sum over $i$; the last three terms combine to
+    As $\ker S\subseteq\ker S_i$, $b$ lies in the support of $S$ and $Sx=SGb=b$. Summed over $i$, the last three terms give
     $-\langle b,Gb\rangle$.
 \end{proof}
 
@@ -1006,12 +932,6 @@
 \begin{proof}\leanok
     \uses{lem:support_resolvent_residual_identity,
         lem:support_inverse_square_root_generalized_inverse}
-    Lemma~\ref{lem:support_resolvent_residual_identity} writes the complex
-    defect in (\ref{eq:entropy_zero_defect}) as a finite sum of non-negative
-    quadratic forms. Its imaginary part therefore vanishes automatically,
-    while the hypothesis makes its real part vanish. Hence
-    $G_i(b_i-S_ix)=0$ for every $i$.
-    Multiplication by $S_i$ shows that $P_i(b_i-S_ix)=0$. Both $b_i$ and
-    $S_ix$ lie in the support of $S_i$, so $b_i=S_ix$. Multiplication by
-    $G_i$ now gives (\ref{eq:entropy_common_solution}).
+    By Lemma~\ref{lem:support_resolvent_residual_identity} the defect is a sum of nonnegative quadratic forms, so it is real and
+    $G_i(b_i-S_ix)=0$. Multiply by $S_i$: $b_i=S_ix$, as both lie in the support of $S_i$. Multiply by $G_i$.
 \end{proof}

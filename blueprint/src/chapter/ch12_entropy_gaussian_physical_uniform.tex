@@ -66,21 +66,13 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gaussian_parameters, thm:physical_buffer_gaussian_filter}
-    The first condition forces $a>0$. The constants $a,T_0$ are fixed before the
-    Hilbert spaces, $H,\Omega,E_0,b$, or $L$ are specified.
-    Theorem~\ref{thm:physical_buffer_gaussian_filter} then provides $W,z$
-    before the variance and cutoff are specified.
-
-    For $L\ge1$, one has $B_*\ge1$, so $h=aB_*>0$ and $T=T_0B_*\ge0$.
-    Theorem~\ref{thm:physical_buffer_gaussian_filter} gives
-    $\|M_L\|\le1$ and bounds each residual in
-    (\ref{eq:physical_uniform_forward}) and
-    (\ref{eq:physical_uniform_reverse}) by
+    The first condition forces $a>0$, so $h>0$. Theorem~\ref{thm:physical_buffer_gaussian_filter} gives $W,z$ before
+    $h,T$ are chosen, $\|M_L\|\le1$, and for both residuals the bound
     \begin{align}
         e^{-h\Delta^2/2}+2e^{-T^2/(2h)}
         &\le e^{-10b}L^{-r}+2e^{-10b}L^{-r}
-         =3e^{-10b}L^{-r}.
+         =3e^{-10b}L^{-r},
         \label{eq:physical_uniform_error_sum}
     \end{align}
-    The scalar inequality is Theorem~\ref{thm:gaussian_parameters}.
+    with the inequality from Theorem~\ref{thm:gaussian_parameters}.
 \end{proof}

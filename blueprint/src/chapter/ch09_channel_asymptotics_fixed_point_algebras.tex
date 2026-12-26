@@ -28,19 +28,13 @@
 
 \begin{proof}\leanok
     \uses{lem:posDef_weighted_trace_faithful, thm:abstract_md_characterization}
-    Positivity gives $E(X^\dagger)=E(X)^\dagger=X^\dagger$ for every fixed
-    point $X$, and the Schwarz inequality makes the gap
-    $\Delta_X=E(X^\dagger X)-E(X^\dagger)E(X)=E(X^\dagger X)-X^\dagger X$
-    positive semidefinite. By $E^*(\rho)=\rho$,
+    Let $E(X)=X$. Then $E(X^\dagger)=X^\dagger$, and $\Delta_X=E(X^\dagger X)-X^\dagger X\succeq0$ is the Schwarz
+    gap. As $E^*(\rho)=\rho$,
     \begin{tnmath}
-        \[ \tr(\rho\,\Delta_X) = \tn{ (\rho & E & X^\dagger X) \\ & & } - \tn{ (\rho & X^\dagger X) \\ & } = 0 . \]
+        \[ \tr(\rho\,\Delta_X) = \tn{ (\rho & E & X^\dagger X) \\ & & } - \tn{ (\rho & X^\dagger X) \\ & } = 0 , \]
     \end{tnmath}
-    Lemma~\ref{lem:posDef_weighted_trace_faithful} therefore forces
-    $\Delta_X=0$, i.e., $E(X^\dagger X)=E(X)^\dagger E(X)$. Replacing $X$
-    by the fixed point $X^\dagger$ gives the symmetric equality
-    $E(XX^\dagger)=E(X)E(X)^\dagger$, so
-    Theorem~\ref{thm:abstract_md_characterization} places $X$ in the
-    multiplicative domain of $E$.
+    so $\Delta_X=0$ by Lemma~\ref{lem:posDef_weighted_trace_faithful}. The same holds for $X^\dagger$; use
+    Theorem~\ref{thm:abstract_md_characterization}.
 \end{proof}
 
 \begin{theorem}[Fixed-point algebra after choosing a faithful invariant weight]
@@ -67,11 +61,8 @@
 
 \begin{proof}\leanok
     \uses{thm:abstract_md_characterization}
-    Positivity gives $E(X^\dagger)=E(X)^\dagger$, so fixed points are closed
-    under adjoints. By Theorem~\ref{thm:fixedPoints_in_multiplicativeDomain} they lie in
-    the multiplicative domain, so for fixed points $X,Y$,
-    $E(XY)=E(X)E(Y)=XY$. Linearity and unitality supply the remaining
-    subalgebra axioms.
+    As $E(X^\dagger)=E(X)^\dagger$, adjoints of fixed points are fixed, and so are products:
+    $E(XY)=E(X)E(Y)=XY$ by Theorem~\ref{thm:fixedPoints_in_multiplicativeDomain}.
 \end{proof}
 
 \begin{theorem}[Structure of fixed points for unital Schwarz maps]
@@ -101,16 +92,10 @@
     \uses{thm:fixedPointsStarSubalgebra, thm:maximalSupport_fixedPoint,
         lem:positive_map_traceAdjointMap,
         thm:starSubalgebra_unitary_block_diagonal_iff}
-    The trace adjoint $T=E^*$ is positive, and it is trace preserving since
-    its own trace adjoint $E$ is unital. By
-    Theorem~\ref{thm:maximalSupport_fixedPoint}, $T$ has a positive
-    semidefinite fixed point $\rho_0$ whose support projection $Q$ satisfies
-    $QXQ=X$ for every fixed point $X$ of $T$. For the full-rank fixed point
-    $\rho$ this gives $\det Q\det(\rho Q)=\det\rho\ne0$, so the idempotent $Q$ is
-    invertible and $Q=\Id$. Hence $\rho_0>0$, and
-    Theorem~\ref{thm:fixedPointsStarSubalgebra} applies. The block form is
-    Theorem~\ref{thm:starSubalgebra_unitary_block_diagonal_iff} for this
-    $*$-subalgebra.
+    $T=E^*$ is positive, and trace preserving, as $E$ is unital. Let $\rho_0\succeq0$ be its fixed point from
+    Theorem~\ref{thm:maximalSupport_fixedPoint}, with support projection $Q$. The full-rank fixed point satisfies
+    $\rho=Q\rho Q$, so $Q=\Id$ and $\rho_0>0$. Apply Theorems~\ref{thm:fixedPointsStarSubalgebra}
+    and~\ref{thm:starSubalgebra_unitary_block_diagonal_iff}.
 \end{proof}
 
 \begin{remark}\leanok
@@ -210,16 +195,12 @@ Theorems~\ref{thm:choi_effros_left}, \ref{thm:choi_effros_right}, and
 
 \begin{proof}\leanok
     \uses{thm:adjointFixedPointsStarSubalgebra}
-    For the inclusion ``$\supseteq$'', if $X$ commutes with all $K_i$ and
-    $K_i^\dagger$, it moves through $K$, and trace preservation gives
+    If $X$ commutes with all $K_i$ and $K_i^\dagger$, trace preservation gives
     \begin{tnmath}
         \[ E^*(X) = \tn{ (X & K \\ & \bar K } = \tn{ ( & K & X \\ & \bar K & } = \tn{ ( & X \\ & } = X . \]
     \end{tnmath}
-    For the inclusion ``$\subseteq$'', any $*$-subalgebra inside
-    $\Fix(E^*)$ lies in the Kraus commutant, because for
-    $X\in\Fix(E^*)$ with $X^\dagger X\in\Fix(E^*)$ the
-    Kadison--Schwarz gap vanishes. This forces
-    $XK_i=K_iX$ and $XK_i^\dagger=K_i^\dagger X$.
+    Conversely, for $X\in\Fix(E^*)$ also $X^\dagger X\in\Fix(E^*)$, a $*$-subalgebra, so the Kadison--Schwarz gap
+    vanishes, which forces $XK_i=K_iX$ and $XK_i^\dagger=K_i^\dagger X$.
 \end{proof}
 
 \begin{theorem}[Kraus commutant inside the adjoint fixed points]

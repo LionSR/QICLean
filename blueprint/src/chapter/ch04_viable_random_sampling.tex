@@ -49,16 +49,11 @@ up to the associator and the exchange of the first two factors.
     $e^{-s/16}$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The basis isometry carries projections onto subspaces of
-    $\mathbb C^\iota$ to projections onto their images, so the event is the
-    event that the projection of a unit vector of $\mathbb C^\iota$ onto
-    $U$ applied to the coordinate subspace of $A$ has squared norm at most
-    $s/(2q)$. Its probability is the probability that
-    $\sum_{i\in A}\lvert g_i\rvert^2\le\frac{s}{2q}\sum_i\lvert g_i\rvert^2$
-    for independent standard complex Gaussians $g_i$, which is at most
-    $e^{-s/16}$.
+\begin{proof}\leanok
+    By the basis isometry the event is $\lVert P_{UE_A}x\rVert^2\le s/(2q)$ for a unit vector
+    $x\in\mathbb C^\iota$ and the coordinate subspace $E_A$ of $A$. Its probability is that of
+    $\sum_{i\in A}\lvert g_i\rvert^2\le\frac{s}{2q}\sum_i\lvert g_i\rvert^2$ for independent standard
+    complex Gaussians, at most $e^{-s/16}$.
 \end{proof}
 
 \begin{theorem}[Random sampling]
@@ -85,20 +80,13 @@ up to the associator and the exchange of the first two factors.
     $2r$~\cite{gap:alvv16_random_sampling_net_count}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    If $\delta'\le0$ every subspace is $(1-\delta')$-viable. Otherwise choose a
-    $\nu$-net $C$ of the unit sphere of $T$ with at most $(1+2/\nu)^{2r}$
-    points. For $v\in C$ let $w$ be the projection of $v$ onto $W\otimes F$,
-    so $\lVert w\rVert^2\ge1-\delta$ and
-    $P_{W'_U\otimes F}v=P_{W'_U\otimes F}w$. Write
-    $\lVert P_{W'_U\otimes F}w\rVert^2=\sum_k\mu_k\lVert P_{W'_U}f_k\rVert^2$
-    along the weights of $w$. Outside the union of the events
-    $\lVert P_{W'_U}f_k\rVert^2\le s/(2q)$, over $v\in C$ and the $q$ basis
-    vectors $f_k$, every net point satisfies
-    $\lVert P_{W'_U\otimes F}v\rVert^2\ge\frac{s}{2q}(1-\delta)=4\delta'$,
-    and the net step gives $(1-\delta')$-viability. The union has
-    probability at most $\lvert C\rvert qe^{-s/16}\le\eta$.
+\begin{proof}\leanok
+    Let $\delta'>0$ and let $C$ be a $\nu$-net of the unit sphere of $T$ with
+    $\lvert C\rvert\le(1+2/\nu)^{2r}$. For $v\in C$, $w=P_{W\otimes F}v$ has $\lVert w\rVert^2\ge1-\delta$,
+    and along its weights $\lVert P_{W'_U\otimes F}v\rVert^2=\lVert P_{W'_U\otimes F}w\rVert^2
+    =\sum_k\mu_k\lVert P_{W'_U}f_k\rVert^2\ge\frac{s}{2q}(1-\delta)=4\delta'$ unless
+    $\lVert P_{W'_U}f_k\rVert^2\le s/(2q)$ for some $k$. This happens for some $v$ with probability at most
+    $\lvert C\rvert qe^{-s/16}\le\eta$; otherwise apply the net step.
 \end{proof}
 
 \begin{theorem}[Existence of a viable sample]
@@ -146,11 +134,8 @@ up to the associator and the exchange of the first two factors.
     For $Q\le s$ the sample is $W$ for every unitary.
 \end{lemma}
 \begin{proof}\leanok
-    A full coordinate sample has dimension $Q$ and is contained in $W$.
-    In the other case take the complement of a measurable hull of the
-    bad set in the corrected sampling estimate. The hull has the same
-    measure as the bad set, and its complement consists of successful
-    samples.
+    For $Q\le s$ the sample is $W$. For $s<Q$ take the complement of a measurable hull, of the same
+    measure, of the bad set in the corrected sampling estimate.
 \end{proof}
 
 
@@ -171,17 +156,12 @@ up to the associator and the exchange of the first two factors.
     $N^a\min\{s,Q\}$, provided $s\ge1$, $W\ne0$ and $\delta<1$.
 \end{lemma}
 \begin{proof}\leanok
-    Write $F_1,\dots,F_N$ for the operators and
-    $F_w=F_{w_1}\cdots F_{w_a}$ for a word $w$ of length $a$. On the
-    success event the sample $S$ is $(1-c)$-viable with $1-c<1$, so the
-    assumed improvement hypothesis, applied with $\delta$ replaced by
-    $1-c$, shows that $V_a=\sum_wF_wS$ is
-    $\Delta^a/(1-(1-c))^2=\Delta^a/c^2$-viable for $T'$. For the dimension,
+    On the success event the sample $S$ is $(1-c)$-viable with $c>0$. Apply the hypothesis with $1-c$ for
+    $\delta$ to $V_a=\sum_wF_wS$, $F_w=F_{w_1}\cdots F_{w_a}$. For the $N^a$ words,
     \[
         \dim(F_wS)\le\dim S=\min\{s,Q\},\qquad
-        \dim V_a\le\sum_w\dim(F_wS)\le N^a\min\{s,Q\},
+        \dim V_a\le\sum_w\dim(F_wS)\le N^a\min\{s,Q\}.
     \]
-    since there are $N^a$ ordered words of length $a$.
 \end{proof}
 
 
@@ -218,15 +198,13 @@ up to the associator and the exchange of the first two factors.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    The ceiling estimate gives $\log s\le13A$.
-    When $Q>s$, the net factor is at most $16\sqrt Q$, so
+    Here $\log s\le13A$. If $Q>s$, the net factor is at most $16\sqrt Q$, so
     \[
         \log\eta_Q
         \le32r\log D+12r\log s-s/16
-        \le188rA-s/16\le-s/64.
+        \le188rA-s/16\le-s/64
     \]
-    Also $s/64\ge\log(1/\beta)$. For $Q\le s$ the failure bound is
-    zero because the whole input is retained.
+    and $s/64\ge\log(1/\beta)$. If $Q\le s$, the failure bound is zero.
 \end{proof}
 
 
@@ -262,14 +240,12 @@ up to the associator and the exchange of the first two factors.
     $x\mapsto(\|y_i\|^{-1}y_i)_{i<n}$, with the convention $0^{-1}=0$.
 \end{lemma}
 \begin{proof}\leanok
-    Induct over the finite ordered indices in
+    Induct in
     \[
         y_i=x_i-\sum_{j<i}
           \frac{\langle y_j,x_i\rangle}{\|y_j\|^2}y_j.
     \]
-    Each term is Borel because scalar products, finite sums and scalar
-    multiplication are continuous, and reciprocation extended by zero
-    is Borel.
+    Scalar products and sums are continuous, and reciprocation extended by zero is Borel.
 \end{proof}
 
 
@@ -298,11 +274,9 @@ up to the associator and the exchange of the first two factors.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:finite_ordered_orthonormal_frame,lem:borel_gram_schmidt}
-    The nonzero normalized Gram--Schmidt vectors form an orthonormal family
-    with the original span, so their number is $r$. Their increasing
-    enumeration gives the claimed frame. The domain is the finite union of the Borel
-    sets on which a given subset of these vectors is nonzero, and on each of them the
-    frame is a coordinate restriction of the Borel normalized Gram--Schmidt map.
+    The nonzero normalized Gram--Schmidt vectors are orthonormal with the original span. On each of the
+    finitely many Borel sets where they have given indices, $\mathcal F_r$ is a coordinate restriction of
+    the Borel normalized Gram--Schmidt map.
 \end{proof}
 
 \begin{lemma}[Borel orthonormal matrix-range frame]
@@ -351,10 +325,8 @@ up to the associator and the exchange of the first two factors.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:viable_random_subspace}
-    The two linear images in the existing sampler take its coordinate
-    span to the displayed span. The rotated and embedded full family is
-    orthonormal. Its retained subfamily is an orthonormal basis of that
-    span, so its rank-one sum is the ambient orthogonal projection.
+    The vectors $E_bUe_j$ are orthonormal, and those with $j\in I$ span the sampler, whose projection is
+    therefore their rank-one sum.
 \end{proof}
 
 \begin{lemma}[The canonical basis gives the sampled projector]
@@ -372,10 +344,8 @@ up to the associator and the exchange of the first two factors.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:canonical_range_sampling_basis,lem:existing_sampler_rank_one_projection}
-    Restricting the frame to its exact range preserves each ambient
-    coordinate. Expand $Ue_j$ in the coordinate basis and apply the
-    finite basis expansion for $E_{b_P}$. The preceding projector identity
-    gives the stated matrix Gram sum.
+    Restricting the frame to its range keeps the ambient coordinates. Expand $Ue_j$ in the coordinate basis
+    and use Lemma~\ref{lem:existing_sampler_rank_one_projection}.
 \end{proof}
 
 \begin{lemma}[A joint Borel projector for the canonical-frame sampler]
@@ -391,11 +361,9 @@ up to the associator and the exchange of the first two factors.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:borel_matrix_range_frame,lem:canonical_sampler_projector_formula}
-    The frame coordinates are Borel and the unitary entries are continuous.
-    Their finite linear combinations are therefore jointly Borel. Each
-    entry of the projector Gram sum is a finite sum of products of a
-    coordinate and a conjugate coordinate, and hence is Borel.
-    \end{proof}
+    The $z_j$ and the entries of the Gram sum are polynomials in the frame coordinates, which are Borel,
+    the unitary entries, and their conjugates.
+\end{proof}
 
 \subsection{A common finite unitary space for varying ranks}
 
@@ -408,10 +376,8 @@ up to the associator and the exchange of the first two factors.
     $\{x:\operatorname{rank}P(x)=r\}$, then $f$ is Borel on $X$.
 \end{lemma}
 \begin{proof}\leanok
-    Matrix rank is lower semicontinuous. Its level sets are therefore
-    Borel and form a countable partition. The inverse image of each
-    measurable subset of $Y$ is the union of its inverse images in the
-    rank strata.
+    Rank is lower semicontinuous, so its level sets form a countable Borel partition. Preimages under $f$
+    are unions over it.
 \end{proof}
 
 \begin{definition}[The canonical sample on a common unitary space]
@@ -435,9 +401,8 @@ up to the associator and the exchange of the first two factors.
 \begin{proof}\leanok
     \uses{def:canonical_variable_rank_sample,lem:borel_matrix_rank_gluing,
         lem:joint_borel_canonical_sample_projector}
-    On the rank-$r$ stratum the sample is exactly the preceding
-    fixed-rank canonical sample, evaluated at the $r$th unitary coordinate.
-    Coordinate evaluation is continuous. Apply Lemma~\ref{lem:borel_matrix_rank_gluing}.
+    On the rank-$r$ stratum this is the fixed-rank canonical sample, which is Borel, at the $r$th unitary coordinate
+    $\omega_r$, a continuous function of $\omega$. Apply Lemma~\ref{lem:borel_matrix_rank_gluing}.
 \end{proof}
 
 \begin{lemma}[Borel improving-family images of the canonical sample]
@@ -501,10 +466,8 @@ These statements concern the sampler in
 \begin{proof}\leanok
     \uses{def:canonical_collective_trim_matrix_range,
         lem:borel_range_frame_prescribed_coordinates,lem:borel_matrix_rank_gluing}
-    On each rank stratum the frame is Borel and its collective trim has
-    a Borel orthogonal projection. Glue these maps along the rank strata.
-    Restrict the frame to its span to obtain an orthonormal basis, then
-    apply the basis invariance of the original collective trim.
+    On each rank stratum the frame, hence the projection of its collective trim, is Borel; glue. The frame
+    is an orthonormal basis of its span, and the trim is basis invariant.
 \end{proof}
 
 \begin{lemma}[The sample, family image and trim are jointly Borel]
@@ -612,8 +575,7 @@ of \cite[lines 433--440 and 500--523]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:canonical_variable_rank_sample}
-    The retained rotated coordinates are orthonormal, so their span has precisely the retained coordinate count. Linear maps do
-    not increase the dimension of a subspace.
+    The retained rotated coordinates are $\min(s,\operatorname{rank}P)$ orthonormal vectors.
 \end{proof}
 
 \begin{lemma}[Sampling at a size determined by the input rank]
@@ -644,11 +606,8 @@ of \cite[lines 433--440 and 500--523]{Arad2016RigorousRG}.
         lem:borel_matrix_rank_gluing,
         lem:borel_canonical_collective_trim_matrix_range,
         lem:borel_true_regional_viability_event}
-    On the stratum $\operatorname{rank}P=Q$, the requested size is the
-    fixed integer $s(Q)$. The existing canonical sample therefore has
-    a Borel projection there. Joining the rank strata gives the first
-    assertion. Apply the fixed operator family and the collective
-    trim, then the true viability test for the fixed target.
+    On the stratum $\operatorname{rank}P=Q$ the size $s(Q)$ is fixed and the canonical sample Borel; glue.
+    Compose with the operator family, the collective trim and the viability test.
 \end{proof}
 
 This permits, for example, the quotient

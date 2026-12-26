@@ -32,12 +32,10 @@ estimate in \cite[Section~8]{OpenAI2026AreaLaw}.
       \operatorname{Re}\langle f,e^{-2tG_g}f\rangle.
   \end{align}
 \end{theorem}
-\begin{proof}
-  \leanok
-  \uses{thm:grouped_replica_inverse,thm:actual_component_bad_exponential_removal,
+\begin{proof}\leanok
+    \uses{thm:grouped_replica_inverse,thm:actual_component_bad_exponential_removal,
     thm:excitation_joint_auxiliary_removal}
-  Evaluate the whole-space inverse comparison, whose constant depends only on $t$ and the five spaces, on $f$.
-  The symmetry that the excitation component inherits removes the bad-copy
-  contribution, and its two auxiliary labels allow the joint auxiliary
-  comparison, with the summed entropy floor $b$.
+    Evaluate the whole-space inverse comparison, whose constant depends only on $t$ and the five spaces, on $f$.
+    The copy symmetry of $w$ removes the bad-copy contribution, and the two auxiliary labels of $w$ allow the joint auxiliary
+    comparison with entropy floor $b$.
 \end{proof}

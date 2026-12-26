@@ -74,22 +74,17 @@
 
 \begin{proof}\leanok
     \uses{thm:mpug_kronecker_identity_factors}
-    The isometry identity for $K^\dagger\otimes K$ gives
+    The isometry identity is
     \begin{align*}
         (KK^\dagger)\otimes(K^\dagger K) & =I_{M\times N}.
     \end{align*}
-    By Lemma~\ref{thm:mpug_kronecker_identity_factors}, there is a
-    nonzero $c\in\C$ with $KK^\dagger=cI_M$ and
-    $K^\dagger K=c^{-1}I_N$. Consequently,
+    By Lemma~\ref{thm:mpug_kronecker_identity_factors}, $KK^\dagger=cI_M$ and $K^\dagger K=c^{-1}I_N$, so
     \begin{align*}
         (KK^\dagger)^2
          & =K(K^\dagger K)K^\dagger
         =c^{-1}KK^\dagger=I_M.
     \end{align*}
-    For any $i\in M$, the $(i,i)$ entry gives $c^2=1$, while positivity
-    of the Gram matrix gives $c=(KK^\dagger)_{ii}\geq0$.
-    Thus $c=1$, and the two scalar Gram identities become
-    $K^\dagger K=I_N$ and $KK^\dagger=I_M$.
+    Hence $c^2=1$, and $c=(KK^\dagger)_{ii}\geq0$ gives $c=1$.
 \end{proof}
 
 \begin{lemma}[Unitary factors of a unitary Kronecker product]
@@ -114,18 +109,12 @@
 
 \begin{proof}\leanok
     \uses{thm:mpug_kronecker_identity_factors}
-    Unitarity gives
+    By unitarity
     \begin{align*}
-        (K_1^\dagger K_1)\otimes(K_2^\dagger K_2)=\mathbf 1.
+        (K_1^\dagger K_1)\otimes(K_2^\dagger K_2)=\mathbf 1,
     \end{align*}
-    Lemma~\ref{thm:mpug_kronecker_identity_factors} gives a nonzero
-    $c\in\C$ such that
-    $K_1^\dagger K_1=c\mathbf 1$ and
-    $K_2^\dagger K_2=c^{-1}\mathbf 1$. Positivity of the first Gram matrix
-    makes $c$ a positive real number. Taking $\delta=\sqrt c$ shows directly
-    that $\delta^{-1}K_1$ and $\delta K_2$ have identity Gram matrices; these
-    are $W_1$ and $W_2$ in
-    (\ref{eq:mpug_unitary_kronecker_factors}).
+    so by Lemma~\ref{thm:mpug_kronecker_identity_factors} $K_1^\dagger K_1=c\mathbf 1$ and
+    $K_2^\dagger K_2=c^{-1}\mathbf 1$, where $c>0$ by positivity. Take $\delta=\sqrt c$.
 \end{proof}
 
 \begin{lemma}[Comparison of factorizations from one-sided inverses]
@@ -240,10 +229,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    In product coordinates the swap matrix has entries
-    $\mathbb S_{(i,j),(k,l)}=\delta_{i,l}\delta_{j,k}$, so at row $(i_1,i_2)$ and column
-    $(j_1,j_2)$ both sides of the first identity are $A_{i_2,j_1}B_{i_1,j_2}$.
-    Exchanging $A$ and $B$ gives the second.
+    With $\mathbb S_{(i,j),(k,l)}=\delta_{i,l}\delta_{j,k}$, both sides of the first identity are
+    $A_{i_2,j_1}B_{i_1,j_2}$ at row $(i_1,i_2)$ and column $(j_1,j_2)$. Exchange $A$ and $B$ for the second.
 \end{proof}
 
 \begin{lemma}[Swap contraction of a scaled unitary Kronecker product]
@@ -327,17 +314,9 @@
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    An isomorphism from the scalar division ring to the one-dimensional range
-    of $f$ sends $1$ to a nonzero vector $y$, while its inverse composed with
-    $f$ defines $\varphi$.  For any preimage $x$ of $y$, this construction
-    gives $\varphi(x)=1$, $f(x)=y$, and $f(z)=\varphi(z)y$.
-
-    In standard bases this factorization is an outer product of two nonzero
-    coordinate vectors; when the index set is $D_B\times D_A$, reshaping the
-    left vector as a $D_B\times D_A$ matrix $W$ and the right vector as a
-    $D_A\times D_B$ matrix $V$ preserves the displayed index order.
+\begin{proof}\leanok
+    Let $y\ne0$ span the range, define $\varphi$ by $f(z)=\varphi(z)y$, and let $f(x)=y$. In standard bases
+    this is an outer product of nonzero vectors; for the index set $D_B\times D_A$ read them as $W$ and $V$.
 \end{proof}
 
 \begin{lemma}[Realignment of a bipartite matrix]
@@ -368,11 +347,8 @@
 
 \begin{proof}\leanok
     \uses{thm:rank_one_factorizations}
-    The first two identities are entrywise computations. If $R(M)$ has rank
-    one, it is an outer product $wv^{\mathsf T}$ of nonzero vectors, and
-    reading $w$ and $v$ as matrices $A$ and $B$ gives $M=A\otimes B$.
-    Conversely, $R(A\otimes B)$ is the outer product of the nonzero vectors
-    $\operatorname{vec}A$ and $\operatorname{vec}B$, which has rank one.
+    The two identities are entrywise computations. If $R(M)=wv^{\mathsf T}$ has rank one, reading $w$ and
+    $v$ as matrices $A$ and $B$ gives $M=A\otimes B$; the converse is the first identity.
 \end{proof}
 
 \begin{lemma}[Rank from a factorization and an identity minor]
@@ -386,9 +362,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The factorization bounds the rank by the rank of $A$, which is at most
-    $|k|$. A submatrix has rank at most that of $M$, and the identity
-    submatrix has rank $|k|$.
+    The rank of $M$ is at most that of $A$, hence $|k|$, and at least that of its identity submatrix,
+    $|k|$.
 \end{proof}
 
 \begin{lemma}[Support under a permutation of sites]
@@ -402,9 +377,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Relabelling the configurations along $p$ is the case of identical sites
-    and identical labels of the covariance of supported operators under
-    relabelling of sites and labels.
+    This is the covariance of supported operators under relabelling, for identical sites and labels.
 \end{proof}
 
 \begin{lemma}[Vanishing two-by-two minors of matrices of rank at most one]

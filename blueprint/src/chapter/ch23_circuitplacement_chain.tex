@@ -30,16 +30,12 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Every gate of the short chain acts on two neighbouring sites $p,p+1$, so its
-    placement acts on the two distinct sites $w(p),w(p+1)$ of the long chain.
-    By swap routing, a unitary $G$ on two sites at distance $j$ is a product of at
-    most $2j-1\leq 2N$ gates on neighbouring sites; for $j=3$ it is
+    A placed gate acts on the sites $w(p),w(p+1)$. By swap routing, a unitary $G$ on two sites at distance
+    $j$ is a product of at most $2j-1\leq 2N$ gates on neighbouring sites; for $j=3$,
     \begin{tnmath}
         \[ \circuit{ G : tall=4, in_{2..3}=none, out_{2..3}=none & \\ & \\ & \\ & } = \circuit{ & \times & & & & \times & \\ & \times & \times & & \times & \times & \\ & & \times & G : tall=2 & \times & & \\ & & & & & & }\,. \]
     \end{tnmath}
-    When $w$ carries
-    neighbouring sites to neighbouring sites, the placed gates are already gates
-    on neighbouring sites, and relabelling the sites preserves the gate count.
+    If $w$ carries neighbours to neighbours, no routing is needed.
 \end{proof}
 
 \begin{definition}[Placement of a register with its workspace]
@@ -82,12 +78,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    On a configuration whose scratch part vanishes, the placed matrix acts by
-    $U$ on the restriction to the placed sites and by the identity elsewhere,
-    and the restriction of such a configuration has a vanishing scratch part. So
-    the entries of both sides of the placed identity are the entries of the
-    local clean identity, multiplied by the condition that the two
-    configurations agree off the placed sites and vanish on the scratch sites
-    outside the image of $t$. The gate count is the first part of
-    Lemma~\ref{lem:chain_circuit_placement}.
+    On vanishing scratch parts the placed matrix is $U$ on the placed sites, and both sides have the entries of
+    the local identity if the configurations agree elsewhere and vanish on the scratch sites outside the image
+    of $t$. The gate count is Lemma~\ref{lem:chain_circuit_placement}.
 \end{proof}

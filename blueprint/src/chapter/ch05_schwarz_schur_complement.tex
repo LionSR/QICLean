@@ -25,18 +25,11 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Positivity forces both kernel inclusions by varying one coordinate
-    against a vector in the kernel of the other diagonal block.
-    Under $\ker(R)\subseteq\ker(Q)$, the quadratic form splits as the form
-    of $P-QR^+Q^\dagger$ on the first coordinate and the form of $R$ on
-    the second coordinate shifted by $R^+Q^\dagger$ applied to the first.
-    This gives the second criterion. With both kernel inclusions, restrict
-    to the supports of $P$ and $R$ and conjugate by their inverse square
-    roots there. The diagonal blocks become identities and the off-diagonal
-    block is $K=P^{-1/2}QR^{-1/2}$. Completing the square gives positivity exactly when
-    $K^\dagger K\leq\Id$. Without the inclusion at $P$, the scalar example
-    $P=0$, $Q=R=1$ has $K=0$ but the original block form takes a negative
-    value on $(1,-1)$.
+    Varying one coordinate against a kernel vector of the other diagonal block gives both kernel
+    inclusions. If $\ker(R)\subseteq\ker(Q)$, the quadratic form at $(x,y)$ is
+    $x^\dagger(P-QR^+Q^\dagger)x+z^\dagger Rz$, $z=y+R^+Q^\dagger x$. With both inclusions, conjugation by $P^{-1/2}\oplus R^{-1/2}$ on the supports of $P$ and $R$ gives $\bigl(\begin{smallmatrix}\Id&K\\K^\dagger&\Id\end{smallmatrix}\bigr)$,
+    $K=P^{-1/2}QR^{-1/2}$, which is positive exactly when $K^\dagger K\leq\Id$. If $P=0$ and $Q=R=1$, then
+    $K=0$, but the form is negative at $(1,-1)$.
 \end{proof}
 
 \begin{definition}[Block matrix]\label{def:blockMatrix}

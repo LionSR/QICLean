@@ -30,12 +30,10 @@ Hermitian matrix $A$ with eigenvalues $\lambda_i$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The parts satisfy $(\rho-\sigma)^++(\rho-\sigma)^-=\lvert\rho-\sigma\rvert$
-    and $(\rho-\sigma)^+-(\rho-\sigma)^-=\rho-\sigma$, whose trace vanishes.
-    With $\Pi$ the support projection of $(\rho-\sigma)^+$,
-    $\delta=\tr\Pi\rho-\tr\Pi\sigma\le\tr\rho=1$. For the partial trace,
-    pair the positive part of the reduced difference with $\Pi'\otimes1$,
-    where $\Pi'$ is its support projection, and use $0\le\Pi'\otimes1\le1$.
+    The parts have sum $\lvert\rho-\sigma\rvert$ and difference $\rho-\sigma$ of trace zero. With $\Pi$ the
+    support projection of $(\rho-\sigma)^+$, $\delta=\tr\Pi\rho-\tr\Pi\sigma\le\tr\rho=1$. For the partial trace,
+    pair $\rho-\sigma$ with $\Pi'\otimes1\le1$, $\Pi'$ the support projection of the positive part of the reduced
+    difference.
 \end{proof}
 
 \begin{theorem}[Subadditivity of unnormalized entropy]
@@ -50,11 +48,8 @@ Hermitian matrix $A$ with eigenvalues $\lambda_i$.
 \end{theorem}
 
 \begin{proof}\leanok
-    For positive definite $A,B$, operator monotonicity of the logarithm gives
-    $\log A\le\log(A+B)$ and $\log B\le\log(A+B)$; pairing with $A$ and $B$
-    yields $S(A+B)\le S(A)+S(B)$. The positive semidefinite case follows by
-    replacing $A,B$ by $A+t\,1,B+t\,1$ and letting $t\to0^+$, and the finite
-    case by induction.
+    For $A,B>0$, operator monotonicity of the logarithm gives $\log A,\log B\le\log(A+B)$; pair with
+    $A$ and $B$. For $A,B\geq0$ add $t\,1$ and let $t\to0^+$. Then induct.
 \end{proof}
 
 \begin{theorem}[Strong subadditivity for unnormalized matrices]
@@ -72,12 +67,9 @@ Hermitian matrix $A$ with eigenvalues $\lambda_i$.
 
 \begin{proof}\leanok
     \uses{thm:strong_subadditivity}
-    Normalize by the trace and apply strong subadditivity; the scaling law
-    $S(c\,\omega)=cS(\omega)+\eta(c)\tr\omega$ contributes the same correction
-    to both sides. Subadditivity is the case of a one-dimensional middle
-    system. For the triangle inequality, write $\omega=CC^\dagger$, exchange
-    the roles of $B$ and the purifying system, apply subadditivity, and use
-    that $XX^\dagger$ and $X^\dagger X$ have the same entropy.
+    By $S(c\,\omega)=cS(\omega)+\eta(c)\tr\omega$, normalizing gives both sides of strong subadditivity the same
+    correction. For subadditivity, the middle system is one-dimensional. For the triangle inequality, write
+    $\omega=CC^\dagger$, exchange $B$ and the purifying system, and use $S(XX^\dagger)=S(X^\dagger X)$.
 \end{proof}
 
 \begin{definition}[Conditional entropy]\label{def:conditional_entropy}
@@ -110,18 +102,11 @@ Hermitian matrix $A$ with eigenvalues $\lambda_i$.
 
 \begin{proof}\leanok
     \uses{thm:ssa_unnormalized, thm:entropy_add_le}
-    Strong subadditivity for the block-diagonal matrix
-    $\sum_jA_j\otimes\lvert j\rangle\langle j\rvert$ on
-    $D\otimes E\otimes J$ shows that conditioning on the register $J$
-    decreases the conditional entropy, which is the lower bound
-    in~(\ref{eq:conditional_entropy_mixture_unnormalized}). The upper
-    bound combines $S(A)\le\sum_jS(A_j)$ on $D\otimes E$ with the concavity
-    $\sum_j\bigl(S(B_j)-\eta(\tr B_j)\bigr)\le S(B)-\eta(\tr B)$ of the entropy
-    on $E$, where $B_j=\tr_DA_j$ and $B=\sum_jB_j$. The concavity is
-    subadditivity for $\sum_jB_j\otimes\lvert j\rangle\langle j\rvert$.
-    For $A_j=p_j\tau_j$ one has
-    $S(D|E)_{p_j\tau_j}=p_jS(D|E)_{\tau_j}$, $\tr A_j=p_j$ and $\eta(1)=0$,
-    which gives~(\ref{eq:conditional_entropy_mixture}).
+    The lower bound in~(\ref{eq:conditional_entropy_mixture_unnormalized}) is strong subadditivity for
+    $\sum_jA_j\otimes\lvert j\rangle\langle j\rvert$. The upper bound combines $S(A)\le\sum_jS(A_j)$ with the
+    concavity $\sum_j\bigl(S(B_j)-\eta(\tr B_j)\bigr)\le S(B)-\eta(\tr B)$ on $E$, where $B_j=\tr_DA_j$ and
+    $B=\sum_jB_j$, which is subadditivity for $\sum_jB_j\otimes\lvert j\rangle\langle j\rvert$. For $A_j=p_j\tau_j$,
+    $S(D|E)_{p_j\tau_j}=p_jS(D|E)_{\tau_j}$ and $\eta(1)=0$ give~(\ref{eq:conditional_entropy_mixture}).
 \end{proof}
 
 \begin{lemma}[Dimension bound for conditional entropy]
@@ -160,15 +145,12 @@ Hermitian matrix $A$ with eigenvalues $\lambda_i$.
 \begin{proof}\leanok
     \uses{lem:trace_distance_jordan, lem:conditional_entropy_mixture,
       lem:conditional_entropy_dimension}
-    Let $P,N$ be the positive and negative parts of $\rho-\sigma$; both have
-    trace $\delta$ and $\rho+N=\sigma+P$. The bounds~(\ref{eq:conditional_entropy_mixture_unnormalized})
-    applied to both decompositions of this matrix, together with
-    $\lvert S(D|E)_P\rvert,\lvert S(D|E)_N\rvert\le\delta\log d_D$, give
-    (\ref{eq:conditional_entropy_continuity}) in the form $2\delta\log d_D+\eta(\delta)-\eta(1+\delta)$,
-    which equals the stated one. For~(\ref{eq:conditional_entropy_continuity_sqrt}),
-    $\eta(\delta)-\eta(1+\delta)=\log(1+\delta)+\delta\log(1+1/\delta)
-    \le4\sqrt\delta$ by $\log(1+x)\le2\sqrt x$, and $\delta\le\sqrt\delta$
-    because $\delta\le1$.
+    The positive and negative parts $P,N$ of $\rho-\sigma$ have trace $\delta$, and $\rho+N=\sigma+P$. The
+    bounds~(\ref{eq:conditional_entropy_mixture_unnormalized}) for both decompositions and
+    $\lvert S(D|E)_P\rvert,\lvert S(D|E)_N\rvert\le\delta\log d_D$ give (\ref{eq:conditional_entropy_continuity}) in
+    the form $2\delta\log d_D+\eta(\delta)-\eta(1+\delta)$. By $\log(1+x)\le2\sqrt x$,
+    $\eta(\delta)-\eta(1+\delta)=\log(1+\delta)+\delta\log(1+1/\delta)\le4\sqrt\delta$, and
+    $\delta\le\sqrt\delta$, which is~(\ref{eq:conditional_entropy_continuity_sqrt}).
 \end{proof}
 
 \begin{corollary}[Continuity of entropy and mutual information]

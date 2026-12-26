@@ -49,21 +49,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Choosing $U$ unitary with
-    $\lVert\ket u\bra v\rVert_1=\operatorname{tr}(\ket v\bra u U)
-        =\lvert\braket{u|Uv}\rvert\leq\lVert u\rVert\,\lVert v\rVert$ gives the
-    first bound. With $\ket{\varphi'}=c\ket\varphi$, $\lvert c\rvert=1$ and
-    $\braket{\psi|\varphi'}=\lvert\braket{\psi|\varphi}\rvert$,
-    \begin{align}
-        \ket\psi\bra\psi-\ket\varphi\bra\varphi
-         & =\ket{\psi-\varphi'}\bra\psi+\ket{\varphi'}\bra{\psi-\varphi'},\notag
-    \end{align}
-    so the triangle inequality gives the bound
-    $2\lVert\psi-\varphi'\rVert=2\sqrt{2(1-\lvert\braket{\psi|\varphi}\rvert)}$.
-    Alternatively, the trace norm equals
-    $2\sqrt{1-\lvert\braket{\psi|\varphi}\rvert^2}$ by
-    Lemma~\ref{lem:pure_trace_distance}, and $1-t^2\leq2(1-t)$ for
-    $0\leq t\leq1$.
+    For some unitary $U$, $\lVert\ket u\bra v\rVert_1=\operatorname{tr}(\ket v\bra u U)
+    =\lvert\braket{u|Uv}\rvert\leq\lVert u\rVert\,\lVert v\rVert$. By
+    Lemma~\ref{lem:pure_trace_distance} the second trace norm is $2\sqrt{1-t^2}$ with
+    $t=\lvert\braket{\psi|\varphi}\rvert\le1$, and $1-t^2\leq2(1-t)$.
 \end{proof}
 
 \begin{definition}[Asymptotic preparation with measurements]

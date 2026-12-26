@@ -113,8 +113,7 @@ In the pictures maps act from left to right.
 
 \begin{proof}\leanok
     \uses{thm:finite_rectangular_kronecker_norm}
-    The exact norm formula gives the stated upper bound. For contractions,
-    each factor norm lies in $[0,1]$, so their product is at most one.
+    This is the exact norm formula; a product of numbers in $[0,1]$ is at most one.
 \end{proof}
 
 \begin{definition}[Insertion matrices]
@@ -166,11 +165,8 @@ In the pictures maps act from left to right.
 
 \begin{proof}\leanok
     \uses{thm:peps_cyclic_insertion_basic, thm:peps_one_effect_estimate}
-    The operator norm of a matrix equals the operator norm of the linear map
-    it represents. Each insertion of a unit vector is an isometry, and the
-    bounds for $T_m$ and $T_m-P_m$ are
-    Lemmas~\ref{thm:peps_cyclic_insertion_basic}
-    and~\ref{thm:peps_one_effect_estimate}.
+    Each insertion of a unit vector is an isometry. For $T_m$ and $T_m-P_m$ use
+    Lemmas~\ref{thm:peps_cyclic_insertion_basic} and~\ref{thm:peps_one_effect_estimate}.
 \end{proof}
 
 \subsection{Effect chains and the telescoping bound}
@@ -262,13 +258,9 @@ In the pictures maps act from left to right.
     \uses{def:party_effect_matrices, thm:party_insertion_matrix_norms,
         lem:kronecker_vectors, thm:detailed_balance_tensor_norm,
         def:construction_idle_gates}
-    By induction on the chain. The operator norm is submultiplicative,
-    $\lVert\langle\eta|\otimes\mathbf 1_S\rVert\le1$ for a unit vector
-    $\eta$, the vectors $\eta^{\otimes m}$ and $e_*$ are unit vectors and
-    $\lVert x\otimes y\rVert=\lVert x\rVert\,\lVert y\rVert$, tensoring with
-    an identity and relabelling rows do not increase the operator norm, and
-    $\lVert T_m\rVert\le1$ and $\lVert I_k\rVert\le1$ by
-    Theorem~\ref{thm:party_insertion_matrix_norms}.
+    Induct on the chain: $\langle\eta|\otimes\mathbf 1_S$, $T_m$ and $I_k$ are contractions
+    (Theorem~\ref{thm:party_insertion_matrix_norms}), $\eta^{\otimes m}$ and $e_*$ unit vectors, and
+    tensoring with an identity and relabelling rows do not increase the norm.
 \end{proof}
 
 \begin{theorem}[Telescoping bound for one monomial]
@@ -296,27 +288,18 @@ In the pictures maps act from left to right.
     \uses{def:party_effect_matrices, thm:party_effect_chain_contraction,
         thm:party_insertion_matrix_norms, thm:detailed_balance_tensor_norm,
         def:construction_idle_gates}
-    The effects are replaced one at a time; each replacement costs
-    $\lVert T_m-P_m\rVert\le1/\sqrt m$, and everything around it is a contraction.
-    The identity~(\ref{eq:party_chain_ideal}) is the definition of $\Gamma_m(M)$ and
-    $\operatorname{ev}(M)$. The bound is proved
-    by induction on the chain; for a chain without effects both sides
-    of~(\ref{eq:party_chain_error}) vanish. For $M=(F,\eta,M')$ write
-    $A=R_m(M')$ and
-    $B=(\mathbf 1_Y\otimes|\Gamma_m(M')\rangle)\operatorname{ev}(M')$. By
-    (\ref{eq:party_replace}) and~(\ref{eq:party_chain_ideal}), the
+    Replace the effects one at a time, by induction on the chain. For $M=(F,\eta,M')$ let $A=R_m(M')$ and
+    $B=(\mathbf 1_Y\otimes|\Gamma_m(M')\rangle)\operatorname{ev}(M')$. By (\ref{eq:party_replace})
+    and~(\ref{eq:party_chain_ideal}), the definition of $\Gamma_m(M)$ and $\operatorname{ev}(M)$, the
     difference in~(\ref{eq:party_chain_error}) is
     \begin{tnmath}
         \[ \Pi\left[\;\circuit{ & F : tall=2, in_1=none & T_m & & (\alpha\times\beta)^m : qubit \\ X : qubit & & & A-B : op, red, tall=2, in_2=none & Y : qubit \\ & & & & \Sigma_m(M') : qubit }
             \;+\;
             \circuit{ & F : tall=2, in_1=none & T_m-P_m : op, red & & (\alpha\times\beta)^m : qubit \\ X : qubit & & & B : tall=2, in_2=none & Y : qubit \\ & & & & \Sigma_m(M') : qubit }\;\right]. \]
     \end{tnmath}
-    The induction hypothesis gives $\lVert A-B\rVert\le(n-1)/\sqrt m$,
-    Theorem~\ref{thm:party_effect_chain_contraction} gives
-    $\lVert B\rVert\le1$, and Theorem~\ref{thm:party_insertion_matrix_norms}
-    gives $\lVert T_m\rVert\le1$ and
-    $\lVert T_m-P_m\rVert\le1/\sqrt m$. With $\lVert F\rVert\le1$ the norm
-    is at most $(n-1)/\sqrt m+1/\sqrt m$.
+    By induction $\lVert A-B\rVert\le(n-1)/\sqrt m$, and $F$, $B$, $T_m$ and $\sqrt m(T_m-P_m)$ are
+    contractions (Theorems~\ref{thm:party_effect_chain_contraction}
+    and~\ref{thm:party_insertion_matrix_norms}).
 \end{proof}
 
 \begin{theorem}[Expansion of a replaced chain]
@@ -335,12 +318,8 @@ In the pictures maps act from left to right.
 
 \begin{proof}\leanok
     \uses{def:party_insertion_matrices}
-    By induction on the chain. For $M=(F,\eta,M')$, substitute
-    $T_m=m^{-1}\sum_kI_k$ and the expansion of $R_m(M')$
-    into~(\ref{eq:party_replace}), expand by bilinearity of the tensor
-    product and linearity of the relabelling $\Pi$, and index the double
-    sum over $(k,\kappa')$ by the single map $\kappa$ with $\kappa(0)=k$
-    and $(\kappa(1),\dots,\kappa(n-1))=\kappa'$.
+    Induct on the chain: substitute $T_m=m^{-1}\sum_kI_k$ and the expansion of $R_m(M')$ over $\kappa'$
+    into~(\ref{eq:party_replace}), and let $\kappa=(k,\kappa')$.
 \end{proof}
 
 \subsection{Gate expansions and the replaced gate}
@@ -430,24 +409,11 @@ In the pictures maps act from left to right.
     \uses{thm:party_effect_chain_replace, thm:party_effect_chain_expansion,
         thm:party_effect_chain_contraction, def:party_effect_matrices,
         lem:kronecker_vectors}
-    The error adds over the monomials, because the only operations around a replaced chain are
-    preparations of unit vectors, which are contractions.
-    Every clause is proved by induction on the list. The vector $\Gamma_m$
-    is a tensor product of the unit vectors $\Gamma_m(M_\xi)$ of
-    Theorem~\ref{thm:party_effect_chain_contraction}. In
-    $G'_m-(\mathbf 1\otimes|\Gamma_m\rangle)G$ the two boxes
-    of~(\ref{eq:party_replace_gate}) become
-    $R_m(M)-(\mathbf 1\otimes|\Gamma_m(M)\rangle)\operatorname{ev}(M)$ and
-    $G'_m(L)-(\mathbf 1\otimes|\Gamma_m(L)\rangle)G(L)$.
-    Theorem~\ref{thm:party_effect_chain_replace} bounds the first by
-    $n(M)/\sqrt m\le r/\sqrt m$ and the induction hypothesis
-    bounds the second. The expansion follows from
-    Theorem~\ref{thm:party_effect_chain_expansion} and linearity. A
-    monomial with $n\le r$ effects contributes $m^n\le m^r$ pairs, each with
-    coefficient of absolute value $|c|m^{-n}$, so their absolute values sum
-    to $|c|$. Each matrix of the term list is a preparation of a unit vector
-    applied to a term $R_{m,\kappa}(M)$ or to an earlier matrix, hence a
-    contraction by Theorem~\ref{thm:party_effect_chain_contraction}.
+    The vectors $\Gamma_m(M_\xi)$ and $\Gamma_m$ are unit vectors
+    (Theorem~\ref{thm:party_effect_chain_contraction}), so their preparation does not change norms, and by
+    Theorem~\ref{thm:party_effect_chain_replace} each $M_\xi$ adds at most $|c_\xi|r/\sqrt m$ to the error. The
+    expansion is Theorem~\ref{thm:party_effect_chain_expansion}: a monomial with $n\le r$ effects gives
+    $m^n\le m^r$ contractions with coefficients of absolute value $|c|m^{-n}$.
 \end{proof}
 
 \begin{definition}[Stack length for a target error]
@@ -497,11 +463,7 @@ In the pictures maps act from left to right.
 \begin{proof}\leanok
     \uses{thm:party_replace_gate, lem:rescaled_contraction,
         def:party_stack_length, def:party_effect_matrices}
-    The matrix $B_m$ is a contraction, as the preparation of the unit
-    vector $\Gamma_m$ applied to $G$. The bound~(\ref{eq:party_gate_error})
-    gives $\lVert G'_m-B_m\rVert\le\delta$, and
-    Lemma~\ref{lem:rescaled_contraction} gives the other three bounds. For
-    $m=m(r,S,\delta)$,
-    $(r/\sqrt m)\sum_\xi|c_\xi|\le rS/\sqrt m\le\delta$ by
-    Definition~\ref{def:party_stack_length}.
+    The matrix $B_m$ is a contraction, and $\lVert G'_m-B_m\rVert\le\delta$
+    by~(\ref{eq:party_gate_error}). Apply Lemma~\ref{lem:rescaled_contraction}. For $m=m(r,S,\delta)$,
+    $(r/\sqrt m)\sum_\xi|c_\xi|\le rS/\sqrt m\le\delta$ by Definition~\ref{def:party_stack_length}.
 \end{proof}

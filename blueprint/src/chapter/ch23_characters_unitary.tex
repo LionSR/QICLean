@@ -33,16 +33,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $U(g)^*=U(g^{-1})$, closure under adjoints introduces no new
-    generators. Invariance and intertwining extend from the generators
-    by sums, products, and scalar multiples. Thus the two notions have
-    identical invariant subspaces. Irreducibility is minimality among
-    nonzero invariant subspaces, or equivalently the atom condition for
-    the lattice of subrepresentations. A nonzero intertwiner between
-    irreducible subspaces is an isomorphism; conversely, extending an
-    isomorphism of the restricted representations to the ambient space
-    by first projecting orthogonally onto its source subspace produces an
-    algebra intertwiner.
+    Since $U(g)^*=U(g^{-1})$, the $U(g)$ generate $\mathcal A_U$ without adjoints, so both have the same
+    invariant subspaces and intertwiners. Irreducibility is minimality among nonzero invariant subspaces.
+    A nonzero intertwiner of irreducible subspaces is an isomorphism; conversely, precede an isomorphism
+    by the orthogonal projection onto its source.
 \end{proof}
 
 \begin{lemma}[Orthonormal irreducible matrix blocks]
@@ -64,12 +58,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Applying the orthonormal adapted-basis decomposition of a
-    finite-dimensional star algebra to $\mathcal A_U$, the preceding
-    correspondence identifies its irreducible rows and distinct isotypes with
-    irreducible group representations and distinct characters, and its common
-    matrix action on the multiplicity rows gives
-    (\ref{eq:peps_unitary_irreducible_rows}).
+    Take the orthonormal adapted basis of the star algebra $\mathcal A_U$; by the preceding correspondence
+    its irreducible rows and isotypes are those of the group.
 \end{proof}
 
 \begin{lemma}[Character multiplicities of orthonormal rows]
@@ -85,14 +75,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Map the basis of one row to another row of the same component.
-    The common matrix action makes this a group intertwiner, so those
-    rows have the same character. Rows of different components have
-    distinct characters. The character projector onto component $i$
-    therefore fixes exactly its $m_id_i$ orthonormal basis vectors.
-    Its trace is $m_id_i$. The character trace identity gives the same
-    trace as $m_{\chi_i}d_i$. Since $d_i>0$, cancellation gives
-    $m_{\chi_i}=m_i$.
+    The common matrix action intertwines the rows of one component, so they have one character, which no
+    other component has. So its projector fixes exactly $m_id_i$ basis vectors and has trace
+    $m_{\chi_i}d_i=m_id_i$.
 \end{proof}
 
 \begin{lemma}[Regular representations in relative coordinates]%
@@ -129,10 +114,6 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The inverse change of coordinates is $(a,(c_i)_i)\mapsto
-        (a,(a^{-1}c_i)_i)$. Thus simultaneous multiplication by $g$ sends
-    $(a,(ab_i)_i)$ to $(ga,(gab_i)_i)$, and in relative coordinates only
-    the first label changes. The permutation matrices are unitary, and
-    the matrix of a product permutation is the Kronecker product of the
-    factor matrices.
+    Multiplication by $g$ sends $(a,(ab_i)_i)$ to $(ga,(gab_i)_i)$, so after the inverse change of
+    coordinates $(a,(c_i)_i)\mapsto(a,(a^{-1}c_i)_i)$ only the first label changes.
 \end{proof}

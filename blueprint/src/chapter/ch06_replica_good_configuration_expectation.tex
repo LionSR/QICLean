@@ -34,11 +34,9 @@ $\rho_G$ satisfies
 \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
-\uses{def:bad_configuration_trace_equiv,def:grouped_configuration_equiv}
-The good coordinates in the two descriptions coincide. The bad
-coordinates differ exactly by the equivalence in
-Definition~\ref{def:bad_configuration_trace_equiv}, a change of the
-summation variable in the partial trace.
+    \uses{def:bad_configuration_trace_equiv,def:grouped_configuration_equiv}
+    The good coordinates coincide; the bad ones differ by the equivalence of
+    Definition~\ref{def:bad_configuration_trace_equiv}, which reindexes the partial trace.
 \end{proof}
 
 \begin{theorem}[Good-subgroup exponential expectations]
@@ -67,14 +65,11 @@ for every real $a$, as used in
 \cite[Section~8, lines~454--560]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
-\uses{thm:replica_good_configuration_grouped_density,thm:grouped_configuration_exponential}
-In the grouped coordinates the full exponential is
-$X=\exp\bigl(\sum_ja_jF_{S_j,m}\bigr)$ on the good copies and the identity on the
-bad ones, so
-\begin{tnmath}
+    \uses{thm:replica_good_configuration_grouped_density,thm:grouped_configuration_exponential}
+    In grouped coordinates the exponential is $X\otimes\Id$, where $X=\exp\bigl(\sum_ja_jF_{S_j,m}\bigr)$ acts
+    on the good copies, so
+    \begin{tnmath}
     \[ \tn{ \bar f : down & \\ X & | \\ f & } = \tn[trace=y]{ X \\ \rho_G }\,. \]
-\end{tnmath}
-Apply it to the five
-regions $QC,VR,Y,C,R$ with coefficients $-a,-a,a,a,a$ and cancel
-the $Q,V$ singleton terms to obtain the second.
+    \end{tnmath}
+    For the second take $QC,VR,Y,C,R$ with coefficients $-a,-a,a,a,a$.
 \end{proof}

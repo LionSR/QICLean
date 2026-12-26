@@ -51,18 +51,13 @@ holds equally with unit-circle coefficients.
     % Source anchor: arXiv:2502.20257, lemma:h1h2 and eq:h1h2, lines 7028--7042.
 \end{lemma}
 \begin{proof}\leanok
-    Transitivity gives one element carrying $x_0$ to each $x$, with the
-    identity chosen at $x=x_0$. Acting with (\ref{eq:mpug_stabilizer_transition})
-    on $x_0$ gives
-    $k_{gx}^{-1}g(k_xx_0)=k_{gx}^{-1}(gx)=x_0$. In the diagram
+    By transitivity choose $k_x$ with $k_xx_0=x$ and $k_{x_0}=e$. Then $k_{gx}^{-1}gk_xx_0=x_0$. In
     \begin{tnmath}
         \[ \diagram{ x_0 & x_0 & x_0 \\ x & g_2x & g_1g_2x \\ t_k(g_2,x) \wire (1,2), (2,2) \\ t_k(g_1,g_2x) \wire (2,2), (3,2) \\
         k_x : left \wire (1,2), (1,1) \\ k_{g_2x} : right \wire (2,2), (2,1) \\ k_{g_1g_2x} : right \wire (3,2), (3,1) \\
         g_2 : below \wire (1,1), (2,1) \\ g_1 : below \wire (2,1), (3,1) } \]
     \end{tnmath}
-    each square commutes in $G$ by the definition of $t_k$, and the outer rectangle is the square of $g_1g_2$,
-    which is (\ref{eq:mpug_stabilizer_transition_product}). The formulas for
-    $h_1$ and $h_2$ are specializations.
+    each square commutes by definition of $t_k$, and the outer rectangle is the square of $g_1g_2$.
 \end{proof}
 
 \begin{lemma}[Permutation two-cocycle induced by a stabilizer cocycle]
@@ -107,15 +102,11 @@ holds equally with unit-circle coefficients.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_permutation_differentials, thm:mpug_stabilizer_transition}
-    With $a=t_k(g,hkx)$, $b=t_k(h,kx)$, and $c=t_k(k,x)$,
-    (\ref{eq:mpug_stabilizer_transition_product}) gives $t_k(gh,kx)=ab$ and
-    $t_k(hk,x)=bc$, turning $L[\psi]\in Z^2(G,A)$ into the $2$-cocycle
-    equation for $\psi$. Since $k_{x_0}=e$, $t_k(p,x_0)=p$ for $p\in H$,
-    proving (\ref{eq:mpug_induced_stabilizer_base}). For the coboundary
-    equivalence, substituting $\gamma^x_g=\varphi(t_k(g,x))^{-1}$ into
-    (\ref{eq:mpug_perm_d12}) gives $L[\psi_1]=L[\psi_2]-d^1c$; conversely,
-    evaluating $L[\psi_1]-L[\psi_2]=d^1c$ at $x_0$ and $a,b\in H$ shows that
-    $\psi_1/\psi_2$ is the $2$-coboundary of $a\mapsto c(a)(ax_0)=c(a)(x_0)$.
+    With $a=t_k(g,hkx)$, $b=t_k(h,kx)$ and $c=t_k(k,x)$, (\ref{eq:mpug_stabilizer_transition_product}) gives
+    $t_k(gh,kx)=ab$ and $t_k(hk,x)=bc$, so $L[\psi]\in Z^2(G,A)$ is the cocycle equation of $\psi$. As
+    $k_{x_0}=e$, $t_k(p,x_0)=p$ for $p\in H$. Insert $\gamma^x_g=\varphi(t_k(g,x))^{-1}$ into
+    (\ref{eq:mpug_perm_d12}). Conversely, $L[\psi_1]-L[\psi_2]=d^1c$ at $x_0$ and $a,b\in H$ makes
+    $\psi_1/\psi_2$ the coboundary of $a\mapsto c(a)(x_0)$.
 \end{proof}
 
 \begin{lemma}[Reconstruction of stabilizer L-symbols]
@@ -158,23 +149,17 @@ holds equally with unit-circle coefficients.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_stabilizer_transition, thm:mpug_stabilizer_cocycle_l_symbol}
-    Formula (\ref{eq:mpug_stabilizer_reconstruction}) splits additively as
-    $F_{\omega,1}+L[\psi]$. By Lemma~\ref{thm:mpug_stabilizer_cocycle_l_symbol}
-    and linearity of $d^2$, it suffices to treat $\psi=1$. For fixed $x$ and
-    $g,h,k$, with $p=k_x$, $a=t_k(k,x)$, $b=t_k(h,kx)$, and $c=t_k(g,hkx)$, we
-    have $k_{kx}=kpa^{-1}$ and, by
-    (\ref{eq:mpug_stabilizer_transition_product}), $t_k(hk,x)=ba$ and
-    $t_k(gh,kx)=cb$. The equation $d^2F_{\omega,1}=\operatorname{const}(\omega)$
-    then follows from the $3$-cocycle equation at the four quadruples
+    As $F_{\omega,\psi}=F_{\omega,1}+L[\psi]$, Lemma~\ref{thm:mpug_stabilizer_cocycle_l_symbol} reduces this to
+    $\psi=1$. Put $p=k_x$, $a=t_k(k,x)$, $b=t_k(h,kx)$, $c=t_k(g,hkx)$. Then $k_{kx}=kpa^{-1}$, and
+    $t_k(hk,x)=ba$ and $t_k(gh,kx)=cb$ by (\ref{eq:mpug_stabilizer_transition_product}). Use the $3$-cocycle
+    equation at
     \begin{align*}
          & (g,h,k,p),\quad (g,h,kp,a^{-1}),\quad (g,hkp,a^{-1},b^{-1}),\quad
         (ghkp,a^{-1},b^{-1},c^{-1}),
     \end{align*}
-    together with $\omega(a^{-1},b^{-1},c^{-1})=1$. At $x_0$ and $a,b\in H$
-    every argument of $\omega$ in (\ref{eq:mpug_stabilizer_reconstruction})
-    lies in $H$, giving $L^{x_0}_{a,b}=\psi(a,b)$. If $\omega|_H=d\beta_0$,
-    extending $\beta_0^{-1}$ by one outside $H\times H$ cancels $\omega$ on
-    $H^3$, and adding $\operatorname{const}(\beta^{-1})$ cancels $d\beta$.
+    and $\omega(a^{-1},b^{-1},c^{-1})=1$. At $x_0$ and $a,b\in H$ every argument of $\omega$ lies in $H$. If
+    $\omega|_H=d\beta_0$, extend $\beta_0^{-1}$ by one to $G\times G$; adding $\operatorname{const}(\beta^{-1})$
+    cancels $d\beta$.
 \end{proof}
 
 \begin{lemma}[Classification and torsor of stabilizer L-symbols]
@@ -226,20 +211,14 @@ holds equally with unit-circle coefficients.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_stabilizer_reconstruction, thm:mpug_stabilizer_cocycle_l_symbol}
-    For the first item, evaluating $R\in Z^2(G,A)$ at $x_0$ with arguments
-    $(g,h,k_x)$, $(g,k_{hx},t_k(h,x))$, and $(k_{ghx},t_k(g,hx),t_k(h,x))$
-    combines the three cocycle identities into $R-L[\psi]=d^1c$ with
-    $c^x_g=R^{x_0}_{g,k_x}/R^{x_0}_{k_{gx},t_k(g,x)}$, and restriction to
-    $x_0$ and $H$ is the $2$-cocycle equation for $\psi$.
+    For~(1), the cocycle identities of $R$ at $x_0$ and $(g,h,k_x)$, $(g,k_{hx},t_k(h,x))$,
+    $(k_{ghx},t_k(g,hx),t_k(h,x))$ combine to $R-L[\psi]=d^1c$ with
+    $c^x_g=R^{x_0}_{g,k_x}/R^{x_0}_{k_{gx},t_k(g,x)}$; on $H$ they are the cocycle equation of $\psi$.
 
-    For the third item, $d^2F=d^2F_0$ means $F-F_0\in Z^2(G,A)$, so the first
-    item applies; conversely $d^2(F_0+L[\psi]+d^1c)=d^2F_0$. Cancelling $F_0$
-    reduces freeness to (\ref{eq:mpug_induced_cohomology_iff}). The second
-    item takes $F_0=F_{\omega,1}$ from
-    Lemma~\ref{thm:mpug_stabilizer_reconstruction}. For the last item,
-    $[\psi_1]+[\psi_2]=[\psi_1\psi_2]$ and
-    $L[\psi_1\psi_2]=L[\psi_1]+L[\psi_2]$ make the action well defined and
-    additive, and its orbit map at $F_0$ is the bijection of the third item.
+    For~(3), $d^2F=d^2F_0$ means $F-F_0\in Z^2(G,A)$, so~(1) applies; conversely
+    $d^2(F_0+L[\psi]+d^1c)=d^2F_0$. Freeness is (\ref{eq:mpug_induced_cohomology_iff}). For~(2) take
+    $F_0=F_{\omega,1}$ from Lemma~\ref{thm:mpug_stabilizer_reconstruction}. In~(4),
+    $L[\psi_1\psi_2]=L[\psi_1]+L[\psi_2]$ gives an action, whose orbit map at $F_0$ is the bijection of~(3).
 \end{proof}
 
 \begin{lemma}[Explicit gauge from a stabilizer cocycle extension]
@@ -276,17 +255,13 @@ holds equally with unit-circle coefficients.
     \cite{FrancoRubio2025MPUGauging}.
 \end{lemma}
 \begin{proof}\leanok
-    With $a=k_{g_1g_2x}$, $b=k_{g_2x}$, $c_0=k_x$, $u=g_1$, and $v=g_2$,
-    the cocycle equation gives $\Psi(z,e)=\Psi(e,z)=\Psi(e,e)$ and
-    $\Psi(b^{-1},b)=\Psi(b,b^{-1})$. Applying it successively to the triples
+    With $a=k_{g_1g_2x}$, $b=k_{g_2x}$, $c_0=k_x$, $u=g_1$ and $v=g_2$, the cocycle equation gives
+    $\Psi(z,e)=\Psi(e,z)=\Psi(e,e)$ and $\Psi(b^{-1},b)=\Psi(b,b^{-1})$. Use it at
     \begin{align*}
          & (a^{-1}ub,b^{-1},vc_0),\quad (a^{-1}ub,b^{-1},b),\quad
         (a^{-1},u,vc_0),\quad (a^{-1},u,b),\quad (u,v,c_0)
     \end{align*}
-    and solving for the factors of $\Psi(a^{-1}ub,b^{-1}vc_0)$ yields
-    (\ref{eq:mpug_extension_identity}) with (\ref{eq:mpug_extension_gamma}),
-    which is $L[\psi]=\operatorname{const}(\Psi)-d^1c$. Adding
-    $\operatorname{const}(\Psi^{-1})-d^1(-c)$ gives zero.
+    and solve for the factors of $\Psi(a^{-1}ub,b^{-1}vc_0)$.
 \end{proof}
 
 \begin{lemma}[Exact extension from trivializing scalar gauges]
@@ -318,14 +293,10 @@ holds equally with unit-circle coefficients.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_stabilizer_cocycle_l_symbol, thm:mpug_l_gauge_preservation, thm:mpug_h2_exact_extension}
-    Applying $d^2$ to $L[\psi]+\operatorname{const}(\beta)-d^1c=0$ uses
-    $d^2L[\psi]=0$ and $d^2d^1c=0$ to give $\operatorname{const}(d\beta)=0$,
-    hence $d\beta=1$, which is the two-cocycle equation for $\beta$. Setting
-    $\varphi(g)=\gamma^{x_0}_{g}$, formula
-    (\ref{eq:mpug_trivializing_extension}) is $\Psi=d\varphi\,\beta^{-1}$,
-    hence a two-cocycle. For $a,b\in H$, $bx_0=x_0$ and $k_{x_0}=e$ identify
-    $L[\psi]^{x_0}_{a,b}$ with $\psi(a,b)$, so evaluating the trivializing
-    identity at $(x_0,a,b)$ gives $\Psi(a,b)=\psi(a,b)$.
+    As $d^2L[\psi]=0$ and $d^2d^1c=0$, $\operatorname{const}(d\beta)=0$, so $\beta$ is a cocycle, and so is
+    $\Psi=d\varphi\,\beta^{-1}$ with $\varphi(g)=\gamma^{x_0}_{g}$. For $a,b\in H$,
+    $L[\psi]^{x_0}_{a,b}=\psi(a,b)$ and $bx_0=x_0$, so the hypothesis at $(x_0,a,b)$ is
+    $\Psi(a,b)=\psi(a,b)$.
 \end{proof}
 
 \begin{lemma}[Block independence extends the stabilizer cocycle]
@@ -375,14 +346,10 @@ holds equally with unit-circle coefficients.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_block_independence_four_forms, lem:mpug_trivializing_extension, thm:mpug_stabilizer_extension_gauge, thm:mpug_h2_exact_extension}
-    By Lemma~\ref{thm:mpug_block_independence_four_forms}, scalar block
-    independence is equivalent to the existence of a trivializing joint scalar
-    gauge. Lemma~\ref{lem:mpug_trivializing_extension} constructs an exact
-    extension from such a gauge, and
-    Lemma~\ref{thm:mpug_stabilizer_extension_gauge} constructs a trivializing
-    gauge from an exact extension. Finally,
-    Lemma~\ref{thm:mpug_h2_exact_extension} identifies exact extension of
-    $\psi$ with membership of $[\psi]$ in the image of restriction.
+    By Lemma~\ref{thm:mpug_block_independence_four_forms}, (1) means that a joint scalar gauge trivializes
+    $L[\psi]$. Such a gauge gives an exact extension by Lemma~\ref{lem:mpug_trivializing_extension}, and
+    conversely by Lemma~\ref{thm:mpug_stabilizer_extension_gauge}. For (2) and~(3) use
+    Lemma~\ref{thm:mpug_h2_exact_extension}.
 \end{proof}
 
 \begin{lemma}[Scalar block independence with circle coefficients]
@@ -414,15 +381,8 @@ holds equally with unit-circle coefficients.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:mpug_scalar_bi_restriction, thm:mpug_circle_complex_units_h2, thm:mpug_l_gauge_preservation}
-    Both composites of restriction and inclusion are induced by the same
-    homomorphism $S\to G$ and the same coefficient map
-    $U(1)\to\C^\times$, so they agree. If $c=\operatorname{res}(a)$, then
-    the image of $c$ is the restriction of the image of $a$. Conversely, if
-    the image of $c$ is $\operatorname{res}(b)$, surjectivity of inclusion
-    for the finite group $G$ writes $b$ as the image of some $a$; then $c$
-    and $\operatorname{res}(a)$ have the same image, and inclusion is
-    injective for every group. Gauge invariance follows from adding and
-    subtracting joint gauges. By Lemma~\ref{thm:mpug_circle_complex_units_h2}
-    the class of the phase of $\psi$ maps to $[\psi]$, and
-    Lemma~\ref{lem:mpug_scalar_bi_restriction} finishes the proof.
+    Restriction and inclusion commute. By Lemma~\ref{thm:mpug_circle_complex_units_h2} the inclusion is injective
+    on $H^2$, bijective for finite groups, and maps the class of $\psi/|\psi|$ to $[\psi]$. So if the image of $c$
+    is $\operatorname{res}(b)$, then $b$ is the image of some $a$, and $c=\operatorname{res}(a)$. Joint gauges
+    add. Apply Lemma~\ref{lem:mpug_scalar_bi_restriction}.
 \end{proof}

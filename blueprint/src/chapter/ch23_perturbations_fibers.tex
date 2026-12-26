@@ -68,18 +68,15 @@ otherwise.
     with equality whenever $S$ is nonempty. Conjugation by a surjective linear
     isometry preserves the operator norm.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Linearity, composition and identities are checked on each fiber. Splitting
-    the coordinate sums over $I\times S$ by $s$ gives the inner-product and
-    norm identities; the adjoint formula follows from them by applying the
-    adjoint identity of $G$ in each fiber. Then
+\begin{proof}\leanok
+    For the inner products and norms split the coordinate sums over $I\times S$ by $s$; the rest is checked on
+    each fiber. Then
     \begin{align*}
         \lVert(G\otimes\Id_S)x\rVert^2
          & =\sum_{s\in S}\lVert Gx_s\rVert^2
         \leq\lVert G\rVert^2\sum_{s\in S}\lVert x_s\rVert^2,
     \end{align*}
-    and for nonempty $S$ the vectors $\iota_su$ give the reverse inequality.
+    and for nonempty $S$ the vectors $\iota_su$ give the reverse inequality of the norms.
 \end{proof}
 
 \begin{lemma}[Operator order after adjoining spectator coordinates]
@@ -96,14 +93,10 @@ otherwise.
     $V$ is a unitary identification of two spaces, then
     $VGV^{-1}\le VHV^{-1}$ if and only if $G\le H$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    By the inner-product identity of
-    Lemma~\ref{thm:euclidean_fiberwise_operator},
-    $\langle(G\otimes\Id_S)x,y\rangle=\sum_s\langle Gx_s,y_s\rangle$, so
-    symmetry and positivity hold term by term, and idempotence holds on each
-    fiber. Applying positivity to $H-G$ gives the order assertion. Unitary
-    conjugation preserves and reflects positivity, hence the order.
+\begin{proof}\leanok
+    By Lemma~\ref{thm:euclidean_fiberwise_operator},
+    $\langle(G\otimes\Id_S)x,y\rangle=\sum_s\langle Gx_s,y_s\rangle$, so symmetry, idempotence and positivity
+    hold fiberwise; for the order take $H-G$. Unitary conjugation preserves and reflects positivity.
 \end{proof}
 
 \begin{lemma}[Kernels and ranges of fiberwise operators]
@@ -126,16 +119,11 @@ otherwise.
         \notag
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The kernel characterization follows by evaluating each coordinate, and
-    the range characterization by choosing a preimage in each fiber; the
-    adjoint acts fiberwise, which gives the orthogonal-range criterion. The
-    operator $P\otimes\Id_S$ is an orthogonal projection by
-    Lemma~\ref{thm:ph_spectator_operator_order} whose range consists of the
-    vectors with fibers in the range of $P$; orthogonal projections with the
-    same range are equal. The orthogonal complement of the kernel is the
-    kernel of $P_{\ker G}^\perp\otimes\Id_S$.
+\begin{proof}\leanok
+    The operator and its adjoint act on each fiber, which gives the kernel, the range and its complement. By
+    Lemma~\ref{thm:ph_spectator_operator_order}, $P\otimes\Id_S$ is the orthogonal projection onto the
+    vectors with fibers in the range of $P$, and
+    $(\ker(G\otimes\Id_S))^\perp=\ker(P_{\ker G}\otimes\Id_S)$.
 \end{proof}
 
 \begin{lemma}[Joint ranges of fiberwise operators]
@@ -164,11 +152,8 @@ otherwise.
     \cite[Lemma~commutation(i)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    For a joint span, orthogonality to every summand and membership of every
-    fiber commute as universal quantifiers, and taking orthogonal complements
-    again proves the joint-range identity. The estimate follows from linearity
-    of $G\mapsto G\otimes\Id_S$ and the norm
-    bound~(\ref{eq:spectator_fiberwise_norm_le}).
+    A vector is orthogonal to all ranges exactly when its fibers are; take orthogonal complements. The estimate
+    is linearity and~(\ref{eq:spectator_fiberwise_norm_le}).
 \end{proof}
 
 \begin{lemma}[Gaps of fiberwise operators]
@@ -207,16 +192,10 @@ otherwise.
     of $H$ other than $0$ is at least $\kappa$, then every eigenvalue of $G$ other than
     $0$ is at least $\kappa$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    By Lemma~\ref{lem:gap_isometric_conjugation}, $U$ conjugates the projection onto
-    $\ker G$ to the projection onto $\ker(H\otimes\Id_S)$, which is the extension of
-    the projection onto $\ker H$; hence $UP_GU^{-1}=P_H\otimes\Id_S$. Extending
-    $\kappa P_H\le H$ over the fibers gives $\kappa P_H\otimes\Id_S\le H\otimes\Id_S$,
-    and conjugating back by $U$ gives $\kappa P_G\le G$. For the second claim,
-    Lemma~\ref{lem:gap_operator_form} turns the eigenvalue bound of $H$ into
-    $\kappa P_H\le H$, and the bound $\kappa P_G\le G$ back into the eigenvalue
-    bound of $G$.
+\begin{proof}\leanok
+    By Lemma~\ref{lem:gap_isometric_conjugation}, $U$ conjugates the projection onto $\ker G$ to the projection onto
+    $\ker(H\otimes\Id_S)$, so $UP_GU^{-1}=P_H\otimes\Id_S$. Extend $\kappa P_H\le H$ to the fibers and
+    conjugate back. Lemma~\ref{lem:gap_operator_form} translates the eigenvalue bounds.
 \end{proof}
 
 \begin{lemma}[Quadratic-form bound on fibers]
@@ -373,12 +352,9 @@ otherwise.
     $v\in\ker P$ exactly when $(Uv)_{q,s}\in\ker P_q$ for every $q,s$,
     then $UPU^{-1}=\bigoplus_q(P_q\otimes\Id_{S_q})$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The inner product is the sum of the fiber inner products, so symmetry
-    and idempotence hold on each fiber. The two conjugated projections
-    have the same kernel, hence the same range, the orthogonal complement
-    of that kernel. Orthogonal projections with the same range are equal.
+\begin{proof}\leanok
+    The first claim holds on each fiber. The two conjugated orthogonal projections have the same kernel, so
+    they are equal.
 \end{proof}
 
 \begin{definition}[Euclidean extension by zero]
@@ -430,9 +406,7 @@ otherwise.
         \[ (H\otimes\Id_T)E_{e\times g} = \tn{ H & | \\ E_e & E_g } = \tn{ E_e & E_g \\ G & | } = E_{e\times g}(G\otimes\Id_S)\,. \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The fiber at $g(s)$ of an extended vector is the extension of its fiber at
-    $s$, and the fibers outside $g(S)$ vanish. Apply the intertwining relation
-    to the first fibers and linearity to the zero fibers.
+\begin{proof}\leanok
+    The fiber of an extended vector at $g(s)$ is the extension of its fiber at $s$, to which $HE_e=E_eG$
+    applies; the fibers outside $g(S)$ vanish.
 \end{proof}

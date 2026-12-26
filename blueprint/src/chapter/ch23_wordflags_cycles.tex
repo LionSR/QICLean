@@ -18,10 +18,9 @@
     choice with all $\varphi_k$ again of unit modulus.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Set $\varphi_k=(\kappa_0\cdots\kappa_{k-1})^{-1}$, with the empty product
-    equal to $1$. Every arrow of the cycle, here for $n=3$, is to carry the quotient of its two ends:
+\begin{proof}\leanok
+    Set $\varphi_k=(\kappa_0\cdots\kappa_{k-1})^{-1}$. Every arrow of the cycle, here for $n=3$, is to carry the
+    quotient of its two ends:
     \begin{tnmath}
         \[ \diagram{ \varphi_0 & \varphi_1 \\ \varphi_3 & \varphi_2 \\ \kappa_0 \wire (1,2), (2,2) \\ \kappa_1 : right \wire (2,2), (2,1) \\
         \kappa_2 : below \wire (2,1), (1,1) \\ \kappa_3 : left \wire (1,1), (1,2) } \]
@@ -32,10 +31,9 @@
          & =
         (\kappa_0\cdots\kappa_{k-1})^{-1}
         (\kappa_0\cdots\kappa_k)
-        =\kappa_k. \notag
+        =\kappa_k \notag
     \end{align}
-    Separating the final factor in the product-one hypothesis gives
-    $(\kappa_0\cdots\kappa_{n-1})\kappa_n=1$, which gives
+    and as $\prod_k\kappa_k=1$,
     \begin{align}
         \varphi_n\varphi_0^{-1}
         =
@@ -43,7 +41,6 @@
         =
         \kappa_n. \notag
     \end{align}
-    For unit phases the same construction runs in the circle group.
 \end{proof}
 
 \begin{lemma}[Coordinates for a cyclic step]
@@ -58,16 +55,11 @@
     preserves $\alpha$ and increments $k$ by one modulo $m/r$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    If two such expressions agree modulo $m$, reduction modulo $r$
-    identifies their representatives $\alpha$. Cancelling that common
-    representative gives $pk=pk'\pmod m$, hence $k=k'\pmod{m/r}$.
-    Their bounds imply $k=k'$. There are $r(m/r)=m$ pairs of coordinates,
-    so this injective map to the $m$ residues is also surjective.
-    Since $m$ divides $p(m/r)$, reducing $k+1$ modulo $m/r$ does not
-    change $\alpha+p(k+1)$ modulo $m$. For $m=6$ and $p=4$, with $\alpha=0,1$ in the rows, $k=0,1,2$ in the columns, and arrows
-    that add $p$,
+\begin{proof}\leanok
+    If $\alpha+pk=\alpha'+pk'\pmod m$, then $\alpha=\alpha'\pmod r$, so $\alpha=\alpha'$ and
+    $k=k'\pmod{m/r}$. There are $r(m/r)=m$ pairs, so every residue occurs. As $m$ divides $p(m/r)$, $k+1$ may be
+    reduced modulo $m/r$. For $m=6$ and $p=4$, with $\alpha=0,1$ in the rows, $k=0,1,2$ in the columns, and
+    arrows that add $p$,
     \begin{tnmath}
         \[ \diagram{ 0 & 4 & 2 \\ 1 & 5 & 3 \\ \wire (1,2), (2,2) \\ \wire (2,2), (3,2) \\ : bend=-30 \wire (3,2), (1,2) \\
         \wire (1,1), (2,1) \\ \wire (2,1), (3,1) \\ : bend=30 \wire (3,1), (1,1) } \]
@@ -139,20 +131,10 @@
     $s_N=\#\{a:w(a,a)>0\}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For a sufficiently large $N$, the sums at lengths $N$,
-    $N+1$, and $N(N+1)$ share their common eventual value. Repeating each
-    ordered $N$-cycle $N+1$ times gives an injection into the cycles of length
-    $N(N+1)$, while repeating each ordered $(N+1)$-cycle $N$ times gives a
-    second injection. Comparison of the three weighted sums shows first that
-    every positive cyclic weight is one. Both injections must then be
-    exhaustive. Hence a cycle at the common length has periods $N$ and
-    $N+1$; comparison of adjacent entries gives period one. Repeating an
-    arbitrary shorter cycle to a sufficiently large length proves that it is
-    constant. The only surviving ordered cycles at any positive length are
-    therefore the constant words supported on positive loops, each of weight
-    one.
+\begin{proof}\leanok
+    For large $N$, $s_N=s_{N+1}=s_{N(N+1)}$. Repetition embeds the positive cycles of lengths $N$ and $N+1$ into
+    those of length $N(N+1)$, so all their weights are one and both embeddings are onto. A cycle of length
+    $N(N+1)$ thus has periods $N$ and $N+1$, hence period one. Repeat a shorter cycle to a large length.
 \end{proof}
 
 \begin{lemma}[Factor scalars from a product tensor identity]
@@ -183,18 +165,11 @@
     of \cite[Appendix~A, lines~1072--1080]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For each position choose the coordinate functional at the nonzero
-    reference entry and normalize it so that it takes the value $1$ on
-    $B_v^{i_v}$. Applying the tensor product of these functionals to the
-    reference identity gives $\prod_v\kappa_v=z$. To prove the
-    proportionality at position $v$, replace only the $v$-th functional by the
-    coordinate functional at an arbitrary entry $(r,c)$ and apply the
-    identity with $\sigma_v=i$ and all other letters fixed at their
-    references. The product over the other positions is nonzero because its
-    product with $\kappa_v$ is $z$, so cancellation gives
-    $(A_v^i)_{r,c}=(\kappa_v B_v^i)_{r,c}$ for every entry.
+\begin{proof}\leanok
+    Let $f_v$ be the coordinate functional at $(r_v,c_v)$, normalized to $1$ on $B_v^{i_v}$, and
+    $\kappa_v=f_v(A_v^{i_v})$. Then $\bigotimes_vf_v$ on the reference identity gives $\prod_v\kappa_v=z$. At
+    position $v$ replace $i_v$ by $i$ and $f_v$ by the coordinate at an arbitrary entry $(r,c)$. The factor
+    $\prod_{u\ne v}\kappa_u\neq0$ cancels and leaves $(A_v^i)_{r,c}=(\kappa_v B_v^i)_{r,c}$.
 \end{proof}
 
 \begin{lemma}[Product-one factor scalars after choosing a root]
@@ -244,12 +219,9 @@
     $\dim_{\C}S$, including when $D=0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For $D>0$, let $C$ have columns equal to the vectorized Kraus operators,
-    multiplied by the common nonzero normalization of the Choi matrix. That
-    matrix is $CC^*$, whose rank is the rank of $C$. Vectorization preserves
-    the dimension of the Kraus span. For $D=0$, both ranks are zero.
+\begin{proof}\leanok
+    For $D>0$ the Choi matrix is $CC^*$, where the columns of $C$ are the vectorized Kraus operators times a
+    common nonzero constant, and $\rank CC^*=\rank C=\dim S$. For $D=0$ both are zero.
 \end{proof}
 
 \begin{lemma}[Matrix rank comparison under reindexing]
@@ -284,14 +256,10 @@
     If $A\ge0$, then $\operatorname{rank}A\le\operatorname{rank}\Phi(A)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:periodic_rank_comparison_reindex}
-    The positive matrices bounded above by a positive multiple of $A$
-    span the matrix algebra on its support. Positivity carries this span
-    into the analogous span for $\Phi(A)$. Their complex dimensions are
-    $(\operatorname{rank}A)^2$ and $(\operatorname{rank}\Phi(A))^2$,
-    respectively, so injectivity gives the inequality.
+    The positive matrices below a multiple of $A$ span the matrix algebra on its support, of dimension
+    $(\operatorname{rank}A)^2$. By positivity $\Phi$ maps it into the one for $\Phi(A)$; compare dimensions.
 \end{proof}
 
 \begin{lemma}[Choi rank under injective composition]

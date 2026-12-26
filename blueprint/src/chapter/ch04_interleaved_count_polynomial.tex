@@ -17,12 +17,8 @@ and the rank of the ground space.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    Since $1+w\le2w$, one has
-    $\log(1+w)\le1+16w^{1/16}$. Also $w^{1/16}\ge1$, so the first
-    inequality follows. Raise it to the seventh power and use
-    $w^{7/16}\le w$. For the last inequality, raise it to the fourth
-    power and multiply by $\sqrt w$; the resulting power is
-    $w^{1/2+4/16}=w^{3/4}\le w$.
+    As $1+w\le2w$, $\log(1+w)\le1+16w^{1/16}$, which is the first bound since $w^{1/16}\ge1$. Take powers,
+    with $w^{7/16}\le w$ and $w^{1/2+4/16}\le w$.
 \end{proof}
 
 \begin{lemma}[Linear logarithmic count and polynomial sampling bounds]
@@ -47,11 +43,9 @@ and the rank of the ground space.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:interleaved_count_logarithmic_powers}
-    Divide the two power estimates by the positive denominators and add.
-    For the size scale, take logarithms of $rl\le Z$ and use $\log r\ge0$.
-    The count bound is $\log D\le K+2K\log Z$; exponentiate and round the
-    exponent upward. The sample bound follows from
-    $\log D+w\le(K+1)w\le2(K+1)Z$ and $r\le Z$.
+    Divide the bounds of Lemma~\ref{lem:interleaved_count_logarithmic_powers} by $g$ and $\sqrt g$ and add.
+    Next take logarithms in $rl\le Z$. The count is $\log D\le K+2K\log Z$, and the sample bound follows
+    from $\log D+w\le(K+1)w\le2(K+1)Z$ and $r\le Z$.
 \end{proof}
 
 \begin{lemma}[Polynomial clipping and common-radius costs]
@@ -118,16 +112,11 @@ and the rank of the ground space.
     \uses{lem:interleaved_count_sample_polynomial,lem:interleaved_inverse_polynomial_costs,
         lem:reference_accuracy_log_profile,lem:reference_profile_polynomial,
         lem:viable_refinement_costs_le_polynomial,lem:viable_refinement_error_parameters}
-    The count and sample bounds give $D\le C_DZ^p$, $s\le C_sZ^2$.
-    The inverse clipping cost has degree $24p+20$, and
-    $\varepsilon^{-1}$ has degree four. Put $Q=24p+21$ and apply the
-    shared logarithmic-profile estimate at $Y=Z^Q$. Both references then
-    satisfy $B_{\rm t},B_{\rm f}\le C_BZ^{P_B}$, where the constants and
-    $P_B$ depend only on the fixed data.
-
-    The common-radius ceiling has degree $12p+10$, hence $E$ has degree
-    $P_B+12p+12$. The final ceiling has degree $12p+3$ and $M$ has degree
-    $6p+6$. Multiply these bounds to obtain degree $2P_B+60p+43$.
+    By Lemma~\ref{lem:interleaved_count_sample_polynomial}, $D\le C_DZ^p$ and $s\le C_sZ^2$. The inverse
+    clipping cost has degree $24p+20$ and $\varepsilon^{-1}$ degree four, so the logarithmic-profile
+    estimate at $Y=Z^{24p+21}$ gives $B_{\rm t},B_{\rm f}\le C_BZ^{P_B}$. The common-radius ceiling has degree
+    $12p+10$, so the degrees of $E$, $N$ and $M$ are $P_B+12p+12$, $12p+3$ and $6p+6$, in total
+    $2P_B+60p+43$.
 \end{proof}
 
 These are numerical consequences of the reference bounds in
@@ -161,12 +150,9 @@ These are numerical consequences of the reference bounds in
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:interleaved_output_degree}
-    Since $g\le\sqrt g$, $U+17\le18U$ and $U^4\le U^7$, the count
-    coefficient has the displayed bound. The ceiling inequalities and
-    $g^{-1/4}\le g^{-1}$ give
-    $p\le(2C_D+1)U^7/g$ and $p_0\le(6K+1)U^3/g$.
-    Both scale factors are at least one. Substitute these estimates in
-    (\ref{eq:interleaved_output_exact_degree}) and collect terms.
+    The count bound uses $g\le\sqrt g$, $U+17\le18U$ and $U^4\le U^7$. With $g^{-1/4}\le g^{-1}$ the ceilings
+    satisfy $p\le(2C_D+1)U^7/g$ and $p_0\le(6K+1)U^3/g$. Substitute in
+    (\ref{eq:interleaved_output_exact_degree}).
 \end{proof}
 
 \begin{definition}[The selected polynomial coefficient]
@@ -210,12 +196,8 @@ These are numerical consequences of the reference bounds in
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:interleaved_output_coefficient}
-    Apply $\log(1+x)\le1+\log x$ for $x\ge1$ to the four sums in the
-    coefficient. Use $\log(K_D+1)\le K_D$ and
-    $\log\max\{C_t,196608J^3\}\le\log C_t+\log(196608J^3)$.
-    These give the factored bound, with the displayed coarse constant.
-    Finally $\log J\le1+\log(1/g)\le1+U$,
-    $u^3/g+5g^{-1/4}u+1\le7U^3/g$ and
-    $1+K_D+\log(1/g)+\log J\le(C_D'+4)U^7/g$.
-    Multiply the last two inequalities.
+    Apply $\log(1+x)\le1+\log x$, $x\ge1$, to the four sums in the coefficient, with $\log(K_D+1)\le K_D$ and
+    $\log\max\{C_t,196608J^3\}\le\log C_t+\log(196608J^3)$. For the second bound multiply
+    $u^3/g+5g^{-1/4}u+1\le7U^3/g$ and $1+K_D+\log(1/g)+\log J\le(C_D'+4)U^7/g$, where
+    $\log J\le1+\log(1/g)\le1+U$.
 \end{proof}

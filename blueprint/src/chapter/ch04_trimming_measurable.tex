@@ -35,16 +35,12 @@ physical vectors varies.
 \begin{proof}\leanok
     \uses{thm:continuous_trimming_gram,thm:trimming_reduced_gram,
         lem:borel_closed_spectral_cutoff}
-    Induct on $k$. The initial product is the constant identity.
-    If $Q_j$ is Borel measurable, then so is the next cut marginal
+    Induct from $Q_0=I$. If $Q_j$ is Borel measurable, so is
     \begin{tnmath}
         \[ \rho_{j,D_j} = \tn[trace=y_2, up={D_j,}]{ Q_j & \\ \rho_u & \\ Q_j^* & } , \]
     \end{tnmath}
-    since $\rho_u$ is continuous in the family.
-    The closed spectral cutoff at $\xi^2$ is Borel measurable, so
-    $P^{j+1}=1_{[\xi^2,\infty)}(\rho_{j,D_j})$ is measurable.
-    Its lift is continuous in the regional matrix. Multiplication by
-    $Q_j$ gives the next product and completes the induction.
+    as $\rho_u$ is continuous in the family, then $P^{j+1}=1_{[\xi^2,\infty)}(\rho_{j,D_j})$, by the closed
+    spectral cutoff, and $Q_{j+1}$, its lift times $Q_j$.
 \end{proof}
 
 The products are those of \cite[lines 648--655]{Arad2016RigorousRG}.

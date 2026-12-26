@@ -59,13 +59,10 @@ vanishes.
     action on $\{0,\ldots,d-1\}^k$, and $\Pi_{\{r\},\lambda}$ acts on the
     auxiliary exterior site.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:schmidt_bell_site_coordinates,thm:compressed_site_label_projection_coordinates}
-    In each Bell factor, enumeration followed by its inverse returns the
-    original selected index. The identity on the exterior factors remains
-    the identity under the bijection. The second equality is the auxiliary
-    copy-action identity, with the auxiliary and physical factors interchanged.
+    In each Bell factor the enumeration cancels its inverse. The second equality is the auxiliary
+    copy-action identity, with the factors interchanged.
 \end{proof}
 
 \begin{theorem}[The selected product vector in exterior-site coordinates]
@@ -110,18 +107,13 @@ vanishes.
     \cite[Section~8]{OpenAI2026AreaLaw}, equation
     \textup{(comparator:bell-pin)}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:schmidt_bell_prevector_pin,thm:schmidt_bell_site_projections,thm:schmidt_bell_site_post}
-    For one copy, the selected Bell identity joins the wire of $B$ to that
-    of $R$. With $\Omega$ on $B$ and $A$, the vector
-    $u=d^{-1/2}\sum_s|s\rangle|s\rangle$ on $C$ and $R$, and the selected
-    spectral isometry $J$ in $\beta=d^{-1/2}\sum_s(J|s\rangle)\otimes|s\rangle$,
+    For one copy, with $\Omega$ on $B$ and $A$, the vector $u=d^{-1/2}\sum_s|s\rangle|s\rangle$ on $C$ and
+    $R$, and the spectral isometry $J$ in $\beta=d^{-1/2}\sum_s(J|s\rangle)\otimes|s\rangle$,
     \begin{tnmath}
         \[ \tn[up={B,A,C,R}]{ | & \beta & & | \\ | & \bar\beta & & | \\ \Omega & & u : state, orange, wide=2 & } = \frac1d\;\tn[up={B,A,C,R}]{ | & \beta & & | \\ | & \cap & & | \\ | & J^* & | & | \\ \Omega & & \cup & } = \frac1d\;\tn[up={B,A,C,R}]{ | & \beta & & | \\ | & & & J^* \\ \Omega : wide=4, up_{2,3}=none & & & } = \frac{\sqrt z}d\;\tn[up={B,A,C,R}]{ | & \beta & & | \\ \chi : wide=4, up_{2,3}=none & & & }\,. \]
     \end{tnmath}
-    The projection $\Pi_\lambda$ acts on the $k$ copies of $R$ only.
-    Apply $U_k$ to the selected Bell identity and substitute the two
-    projection identities and the product-vector identity. The coordinate
-    change preserves both the label and the scalar $(\sqrt z/d)^k$.
+    The projection $\Pi_\lambda$ acts on $R$ only. Apply $U_k$, with the projection and product-vector
+    identities.
 \end{proof}

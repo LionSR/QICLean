@@ -33,14 +33,11 @@ quadratic-form bounds and does not need self-adjoint operators.
     $\lVert X\rVert\le \lVert Y\rVert/(u-e)$. In particular the solution
     map has norm at most $1/(u-e)$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:separated_quadratic_sylvester}
-    The separated quadratic-form estimate gives
-    $(u-e)\lVert X\rVert\le\lVert S_{A,B}(X)\rVert$. Positivity of $u-e$
-    makes the kernel zero. The map is a linear endomorphism in finite
-    dimension, so injectivity implies surjectivity. Apply the same
-    estimate to the inverse image of $Y$.
+    Theorem~\ref{thm:separated_quadratic_sylvester} gives
+    $(u-e)\lVert X\rVert\le\lVert S_{A,B}(X)\rVert$, so the endomorphism $S_{A,B}$ is injective, hence
+    bijective, and its inverse satisfies the bound.
 \end{proof}
 
 \begin{lemma}[Rank-one endpoint data]
@@ -58,16 +55,14 @@ quadratic-form bounds and does not need self-adjoint operators.
     Theorem~\ref{thm:sylvester_positive_quadratic_gap_inverse} hold, then
     the inverse maps $T$ to $(u-e)^{-1}T$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:sylvester_positive_quadratic_gap_inverse}
-    The actions of $A$ on $y$ and $B^\dagger$ on $x$ give
+    By $Ay=uy$ and $B^\dagger x=ex$,
     \begin{align*}
       (AT-TB)z &=u\langle x,z\rangle y-\langle B^\dagger x,z\rangle y
       =(u-e)\langle x,z\rangle y.
     \end{align*}
-    The rank-one norm is $\lVert x\rVert\lVert y\rVert$. In the invertible
-    case apply the inverse to the rank-one identity to obtain
+    The norm of $T$ is $\lVert x\rVert\lVert y\rVert$. In the invertible case
     \begin{align*}
         T &=(u-e)S_{A,B}^{-1}(T), \\
         S_{A,B}^{-1}(T) &=(u-e)^{-1}T .
@@ -93,13 +88,10 @@ quadratic-form bounds and does not need self-adjoint operators.
     $B^\dagger$ share a real eigenvalue with unit eigenvectors, the
     Sylvester map is not injective, regardless of the quadratic bounds.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:separated_quadratic_sylvester, lem:sylvester_rank_one_endpoint}
-    The separated estimate gives the lower bound. The norm-one endpoint
-    map has image norm $u-e$, so it attains the bound. If both eigenvalues
-    equal the same real number, the associated rank-one map is a nonzero
-    kernel element.
+    The lower bound is Theorem~\ref{thm:separated_quadratic_sylvester}; the map of
+    Lemma~\ref{lem:sylvester_rank_one_endpoint} attains it, and is in the kernel for a common eigenvalue.
 \end{proof}
 
 \begin{theorem}[Sharp ordered Sylvester inverse]
@@ -115,13 +107,11 @@ quadratic-form bounds and does not need self-adjoint operators.
     $B$, then this formula holds with $u$ the least unit expectation of $A$
     and $e$ the greatest unit expectation of $B$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:sylvester_positive_quadratic_gap_inverse,
       lem:sylvester_rank_one_endpoint, thm:gap_perturbation}
-    The rank-one datum gives the lower norm bound matching the general
-    upper bound. In the self-adjoint case, use a minimizing unit eigenvector
-    of $A$ and one of $-B$. Their eigenvalues give the endpoints and the
-    assumed strict ordering gives $e<u$. For interlaced spectra the constant fails
+    The datum of Lemma~\ref{lem:sylvester_rank_one_endpoint} attains the bound of
+    Theorem~\ref{thm:sylvester_positive_quadratic_gap_inverse}. In the self-adjoint case take extremal unit
+    eigenvectors; the assumed ordering gives $e<u$. For interlaced spectra the constant fails
     (Theorem~\ref{thm:interlaced_sylvester_opnorm}).
 \end{proof}

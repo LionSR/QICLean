@@ -34,14 +34,10 @@ Schmidt rank at most $n$.
     most $n$ is one of its elements. Hence $\inf E_n(\tau)$ exists.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:schmidt_rank_basic_bounds, thm:spectral_bound_schmidt_rank_top}
-    A normalized product vector has Schmidt rank one, hence Schmidt rank at
-    most $n$, so $E_n(\tau)$ is nonempty. For the lower bound, let
-    $\nu_{\min}$ be the least eigenvalue of $\tau$.
-    Theorem~\ref{thm:spectral_bound_schmidt_rank_top} gives
-    $\nu_{\min}\le\bra{\psi}\tau\ket{\psi}$ for every normalized $\psi$.
+    Normalized product vectors have Schmidt rank one. By
+    Theorem~\ref{thm:spectral_bound_schmidt_rank_top} the least eigenvalue of $\tau$ is a lower bound.
 \end{proof}
 
 \begin{theorem}[Lower bound on the Schmidt-rank infimum]
@@ -63,13 +59,10 @@ Schmidt rank at most $n$.
     This is \cite[Chapter~3, equation~(3.7)]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:spectral_lower_bound_schmidt_rank,
         lem:schmidt_rank_le_expectations_inf_exists}
-    Theorem~\ref{thm:spectral_lower_bound_schmidt_rank} bounds
-    $\bra{\psi}\tau\ket{\psi}$ below by the left-hand side at every normalized
-    $\psi$ of Schmidt rank at most $n$, that is, every element of the nonempty set
+    By Theorem~\ref{thm:spectral_lower_bound_schmidt_rank} the left-hand side is a lower bound for
     $E_n(\tau)$.
 \end{proof}
 
@@ -115,14 +108,12 @@ Schmidt rank at most $n$.
     \]
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:spectral_bound_schmidt_rank_top,
         thm:schmidt_rank_basic_bounds,
         lem:schmidt_rank_le_expectations_inf_exists}
-    Every vector has Schmidt rank at most $D'$, so for $n\ge D'$ the set
-    $E_n(\tau)$ is the set of expectations in all normalized vectors, whose
-    minimum is $\nu_{\min}$ by Theorem~\ref{thm:spectral_bound_schmidt_rank_top}.
+    For $n\ge D'$, $E_n(\tau)$ consists of the expectations in all normalized vectors. Use
+    Theorem~\ref{thm:spectral_bound_schmidt_rank_top}.
 \end{proof}
 
 \begin{remark}

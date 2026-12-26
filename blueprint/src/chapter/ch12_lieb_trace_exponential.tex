@@ -32,20 +32,16 @@ trace normalization.
 
 \begin{proof}\leanok
     \uses{thm:klein_inequality, thm:relative_entropy_scale_reference}
-    On the zero-dimensional space both sides vanish. Otherwise $a=\tr X$ and
-    $b=\tr Y$ are positive, and $\rho=X/a$, $\sigma=Y/b$ are positive definite
-    density matrices. Since $Y=(b/a)\,a\sigma$,
-    Theorem~\ref{thm:relative_entropy_scale_reference} gives the first equality
-    below, and $\log(a\rho)-\log(a\sigma)=\log\rho-\log\sigma$ gives the
-    second:
+    Let $D>0$, $a=\tr X$, $b=\tr Y$, $\rho=X/a$ and $\sigma=Y/b$. By
+    Theorem~\ref{thm:relative_entropy_scale_reference} and
+    $\log(a\rho)-\log(a\sigma)=\log\rho-\log\sigma$,
     \begin{align}
         D(X\Vert Y)
          & =D\bigl(a\rho\Vert a\sigma\bigr)-a\log\frac{b}{a}
         =aD(\rho\Vert\sigma)-a\log\frac{b}{a}.
         \notag
     \end{align}
-    Klein's inequality (Theorem~\ref{thm:klein_inequality}) gives
-    $D(\rho\Vert\sigma)\ge0$, and $\log(b/a)\le b/a-1$ gives
+    Here $D(\rho\Vert\sigma)\ge0$ by Theorem~\ref{thm:klein_inequality}, and
     $-a\log(b/a)\ge a-b$.
 \end{proof}
 
@@ -71,17 +67,14 @@ trace normalization.
 
 \begin{proof}\leanok
     \uses{thm:klein_inequality_unnormalized}
-    Put $M=H+\log A$, a Hermitian matrix, and $Y=e^M$, which is positive
-    definite with $\log Y=M$. Expanding the trace,
+    Put $Y=e^{H+\log A}$. Then
     \begin{align}
         D(X\Vert Y)
          & =\re\tr X\log X-\re\tr XH-\re\tr X\log A
         =D(X\Vert A)-\re\tr XH.
         \notag
     \end{align}
-    The inequality is therefore Theorem~\ref{thm:klein_inequality_unnormalized}
-    for the pair $(X,Y)$. At $X=Y$ the display reads
-    $0=D(Y\Vert A)-\re\tr YH$, which is the equality case.
+    Apply Theorem~\ref{thm:klein_inequality_unnormalized} to $(X,Y)$. For $X=Y$ the left side is $0$.
 \end{proof}
 
 \begin{theorem}[Lieb's concavity theorem for the trace exponential]
@@ -96,13 +89,9 @@ trace normalization.
 
 \begin{proof}\leanok
     \uses{thm:trace_exp_variational, thm:relative_entropy_joint_convexity}
-    Write $f(A)=\re\tr e^{H+\log A}$ and
-    $\varphi(X,A)=\re\tr XH-D(X\Vert A)+\re\tr X$. Let $A_1,A_2$ be positive
-    definite, $a,b\ge0$ with $a+b=1$, and $A=aA_1+bA_2$. Put
-    $X_i=e^{H+\log A_i}$ and $X=aX_1+bX_2$; these are positive definite. The
-    first and last terms of $\varphi$ are real-linear in $X$, and $D$ is jointly
-    convex (Theorem~\ref{thm:relative_entropy_joint_convexity}), so $\varphi$ is
-    jointly concave. By Theorem~\ref{thm:trace_exp_variational},
+    Write $f(A)=\re\tr e^{H+\log A}$ and $\varphi(X,A)=\re\tr XH-D(X\Vert A)+\re\tr X$, which is jointly
+    concave by Theorem~\ref{thm:relative_entropy_joint_convexity}. For $A=aA_1+bA_2$, $a+b=1$,
+    $X_i=e^{H+\log A_i}$ and $X=aX_1+bX_2$, Theorem~\ref{thm:trace_exp_variational} gives
     \begin{align}
         f(A)
          & \ge\varphi(X,A)

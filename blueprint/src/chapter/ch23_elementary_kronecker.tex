@@ -50,18 +50,15 @@ All matrices in this section are complex and indexed by finite sets.
     of its factors does.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Distributing finite products over sums gives
+\begin{proof}\leanok
+    Distributing products over sums gives
     \begin{align}
         \sum_{r}\prod_k(K_k)_{x_k,r_k}(L_k)_{r_k,y_k}
          & =\prod_k\sum_{j}(K_k)_{x_k,j}(L_k)_{j,y_k}.
         \notag
     \end{align}
-    The remaining identities are entrywise computations with
-    $\prod_k\delta_{x_k,y_k}=\delta_{x,y}$. If every factor is nonzero, the
-    entry at a choice of nonzero entries of the factors is a product of
-    nonzero numbers.
+    The other identities are entrywise, with $\prod_k\delta_{x_k,y_k}=\delta_{x,y}$. A product of nonzero
+    entries of the factors is a nonzero entry.
 \end{proof}
 
 \begin{lemma}[A scalar at one site]
@@ -154,17 +151,11 @@ All matrices in this section are complex and indexed by finite sets.
     \cite[eq.~(19)]{Malz2024Preparation}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Multiplication and adjoints are taken factorwise, so
-    $(\bigotimes_kE_k)^\dagger\bigotimes_kE_k=\bigotimes_kE_k^\dagger E_k=\Id$
-    for isometries, and the inner product identity is
-    $(\bigotimes_kW_k)^\dagger\bigotimes_kW'_k=\bigotimes_kW_k^\dagger W'_k$.
-    If every $W_k^\dagger W_k$ is idempotent, then
-    $\Pi=\bigotimes_kW_k^\dagger W_k$ is a Hermitian idempotent, so
-    $\Id-\Pi\geq0$ and
-    $\lVert\psi\rVert^2-\lVert(\bigotimes_kW_k)\psi\rVert^2
-        =\braket{\psi}{(\Id-\Pi)\psi}\geq0$.
+\begin{proof}\leanok
+    Factorwise $(\bigotimes_kW_k)^\dagger\bigotimes_kW'_k=\bigotimes_kW_k^\dagger W'_k$, which is $\Id$ for
+    $W_k=W'_k$ isometric. If every $W_k^\dagger W_k$ is idempotent, $\Pi=\bigotimes_kW_k^\dagger W_k$ is a
+    Hermitian idempotent, so $\lVert\psi\rVert^2-\lVert(\bigotimes_kW_k)\psi\rVert^2
+    =\braket{\psi}{(\Id-\Pi)\psi}\geq0$.
 \end{proof}
 
 \begin{lemma}[Products and powers of finite tensor products]
@@ -191,12 +182,9 @@ All matrices in this section are complex and indexed by finite sets.
     and right-associated triples.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Multiplicativity and the identity are
-    Lemma~\ref{lem:elementary_finite_tensor_product_algebra}; induct over the
-    list. The remaining identities follow from the factorwise adjoint and
-    transpose and from the entries $\prod_k(K_k)_{x_k,y_k}$.
+\begin{proof}\leanok
+    Induct over the list with Lemma~\ref{lem:elementary_finite_tensor_product_algebra}; the other
+    identities are seen on the entries $\prod_k(K_k)_{x_k,y_k}$.
 \end{proof}
 
 \begin{lemma}[Inner products after matrices on the sites, in coordinates]
@@ -224,15 +212,12 @@ All matrices in this section are complex and indexed by finite sets.
     in~\cite[Supplemental Material, proof of Lemma~1]{Malz2024Preparation}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Summing over the configurations between $W_k^\dagger$ and $W_k$ leaves the entries of the
-    Gram matrices $W_k^\dagger W_k$; for three sites
+\begin{proof}\leanok
+    The inner sums leave the Gram matrices $W_k^\dagger W_k$; for three sites
     \begin{tnmath}
         \[ \tn{ \bar\psi : down, wide=3 & & \\ W_1^\dagger : up=\tau_1 & W_2^\dagger : up=\tau_2 & W_3^\dagger : up=\tau_3 \\ W_1 : down=\tau'_1 & W_2 : down=\tau'_2 & W_3 : down=\tau'_3 \\ \varphi : wide=3 & & }\,. \]
     \end{tnmath}
-    For a projection onto the coordinates of $S_k$, only
-    $\tau=\tau'$ with every $\tau_k\in S_k$ contributes.
+    For the projections only $\tau=\tau'$ with every $\tau_k\in S_k$ contributes.
 \end{proof}
 
 \begin{lemma}[Multilinear trace expansion and flattened Kronecker families]
@@ -255,8 +240,6 @@ All matrices in this section are complex and indexed by finite sets.
     $M_j$ with $\sum_a c_a\sum_i M_{a,i}\otimes W_{a,i}=\sum_j M_j\otimes W_j$.
 \end{lemma}
 \begin{proof}\leanok
-    The trace identity follows by expanding the product of finite sums and
-    using linearity of matrix multiplication and the trace. For the
-    flattening, reindex the disjoint union $\bigsqcup_a\{0,\dots,n_a-1\}$ by
-    $\{0,\dots,N-1\}$ and absorb $c_a$ into the left Kronecker factor $M_{a,i}$.
+    Expand the product of sums. For the flattening, enumerate $\bigsqcup_a\{0,\dots,n_a-1\}$ by
+    $\{0,\dots,N-1\}$ and absorb $c_a$ into $M_{a,i}$.
 \end{proof}

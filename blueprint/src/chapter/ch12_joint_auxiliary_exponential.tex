@@ -63,14 +63,11 @@ Put
   \leanok
   The matrix $P$ is an orthogonal projection, $LP=PL$, and $bP\leq PLP$.
 \end{theorem}
-\begin{proof}
-  \leanok
-  \uses{thm:good_auxiliary_label_compression}
-  Apply the good auxiliary bound separately to $C$ and $R$.
-  Tensor each positive difference with the other positive label
-  projection and with $I_A$, then add. Their two scalar floors sum
-  to~(\ref{eq:joint_auxiliary_floor}). Each label projection commutes with its own good-copy observable,
-  so $LP=PL$.
+\begin{proof}\leanok
+    \uses{thm:good_auxiliary_label_compression}
+    Tensor the good auxiliary bounds for $C$ and $R$ with the other label projection and $I_A$, and add; the
+    floors sum to~(\ref{eq:joint_auxiliary_floor}). Label projections commute with their good-copy
+    observables.
 \end{proof}
 
 \begin{theorem}[Joint auxiliary exponential bound]
@@ -121,13 +118,10 @@ for a whole-copy label projection. Define
     \label{eq:joint_auxiliary_removal}
   \end{align}
 \end{theorem}
-\begin{proof}
-  \leanok
-  \uses{thm:five_factor_joint_auxiliary_floor,thm:invariant_range_negative_exp,thm:fixed_vector_exp_comparison}
-  Nesting and disjointness of the indicated factors imply that $G-L_0$
-  commutes with both $P_0$ and $L_0$. The auxiliary floor gives
-  $P_0e^{-aL_0}P_0\leq e^{-ab}P_0$. Apply the fixed-vector exponential
-  comparison with generators $-a(G-L_0)$ and $-aL_0$.
+\begin{proof}\leanok
+    \uses{thm:five_factor_joint_auxiliary_floor,thm:invariant_range_negative_exp,thm:fixed_vector_exp_comparison}
+    As the factors are nested or disjoint, $G-L_0$ commutes with $P_0$ and $L_0$. By the auxiliary floor
+    $P_0e^{-aL_0}P_0\leq e^{-ab}P_0$. Apply the fixed-vector exponential comparison.
 \end{proof}
 
 \begin{theorem}[Joint auxiliary removal for the excitation component]
@@ -141,12 +135,8 @@ for a whole-copy label projection. Define
   in five-factor coordinates. With $r=|B|$ and the good group $B^c$,
   inequality~(\ref{eq:joint_auxiliary_removal}) holds for $f$.
 \end{theorem}
-\begin{proof}
-  \leanok
-  \uses{thm:replica_excitation_preserves_fixed,thm:five_factor_auxiliary_group_algebra,thm:five_factor_joint_auxiliary_removal}
-  The two original label equations imply the equation for their
-  product. Acting only on the physical factors, $E_B(\Omega)\otimes I$
-  preserves this equation. The coordinate identities then give
-  $P_0f=f$. Apply Theorem~\ref{thm:five_factor_joint_auxiliary_removal}
-  with the specified good/bad split.
+\begin{proof}\leanok
+    \uses{thm:replica_excitation_preserves_fixed,thm:five_factor_auxiliary_group_algebra,thm:five_factor_joint_auxiliary_removal}
+    As $E_B(\Omega)\otimes I$ acts on the physical factors only, $w$ keeps both label equations, so
+    $P_0f=f$. Apply Theorem~\ref{thm:five_factor_joint_auxiliary_removal}.
 \end{proof}

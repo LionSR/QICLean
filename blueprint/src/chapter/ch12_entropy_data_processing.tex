@@ -16,18 +16,14 @@
     $I(A':B)_{(\Phi_A\otimes\id_B)(\rho)}\leq I(A:B)_\rho$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:tensor_map_id_pos}
-    Choose a rectangular Stinespring isometry $V_A$ for $\Phi_A$ and put
+    Take a Stinespring isometry $V_A$ for $\Phi_A$ and
     \begin{tnmath}
         \[ \omega_{EA'B} = \tn{ V_A : up_1=E, up_2=A' & & | : up=B \\ & \rho_{AB} & \\ V_A^\dagger & & | }\,, \qquad\qquad (\Phi_A\otimes\id_B)(\rho_{AB}) = \tn[trace=y_1]{ V_A : up_2=A' & & | : up=B \\ & \rho_{AB} & \\ V_A^\dagger & & | }\,. \]
     \end{tnmath}
-    Since $V_A^\dagger V_A=\id_A$, the marginals are $\omega_{A'E}=V_A\rho_A V_A^\dagger$ and
-    $\omega_B=\rho_B$. Isometries preserve entropy, so
-    $S(\omega_{A'EB})=S(\rho_{AB})$, $S(\omega_{A'E})=S(\rho_A)$, $S(\omega_B)=S(\rho_B)$, and
-    $I(A'E:B)_\omega=I(A:B)_\rho$.
-    Strong subadditivity in the form $I(B:A')\leq I(B:A'E)$ proves the inequality.
+    As $V_A$ preserves entropy, $I(A'E:B)_\omega=I(A:B)_\rho$, and strong subadditivity gives
+    $I(B:A')\leq I(B:A'E)$.
 \end{proof}
 
 \begin{theorem}[Data processing on the second tensor factor]

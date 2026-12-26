@@ -73,13 +73,9 @@
     Here the real logarithm is assigned the value zero at zero.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:scalar_floor_filtered_norm}
-    If $\xi=0$, then $N=0$, and the right-hand side is nonnegative.
-    Otherwise $N>0$, since $M^{-1/4}$ is invertible. The squared-norm
-    bound gives $N^2\le(r^{-C})^{-1/2}\|\xi\|^2\le r^{C/2}$.
-    Taking logarithms and using $\log(r^{C/2})=(C/2)\log r$ gives the result.
+    For $\xi=0$, $N=0$. Otherwise $0<N^2\le(r^{-C})^{-1/2}\|\xi\|^2\le r^{C/2}$; take logarithms.
 \end{proof}
 
 
@@ -108,14 +104,10 @@
     The history and choice sets need not be finite.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:replica_symmetric_product_mean_floor}
-    The validity of the moves ensures that every terminal triple is a
-    partition. The commutation assumption, applied with the same terminal
-    label on both sides, gives pairwise commutation within each product
-    $A_j$. Apply Theorem~\ref{thm:replica_symmetric_product_mean_floor} to
-    these partitions and the given tree $\mathcal T_{\bar q}$.
+    Valid moves make every terminal triple a partition, and by assumption the factors of $A_j$ commute. Apply
+    Theorem~\ref{thm:replica_symmetric_product_mean_floor} to these partitions and $\mathcal T_{\bar q}$.
 \end{proof}
 
 
@@ -134,13 +126,9 @@
     The real logarithm is assigned the value zero at zero.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:replica_transport_root_floor, thm:polynomial_floor_filtered_log,
         thm:mean_tree_properties}
-    Choose $C_0$ from Theorem~\ref{thm:replica_transport_root_floor}.
-    Every terminal input is positive definite, and so is its mean-tree
-    root $M(q)$. Since $C_0K\ge0$ and $k+2\ge1$, the scalar floor
-    $(k+2)^{-C_0K}I\le M(q)$ satisfies the hypotheses of
-    Theorem~\ref{thm:polynomial_floor_filtered_log}, which gives the bound.
+    With $C_0$ from Theorem~\ref{thm:replica_transport_root_floor}, apply
+    Theorem~\ref{thm:polynomial_floor_filtered_log} to $M(q)\ge(k+2)^{-C_0K}I$.
 \end{proof}

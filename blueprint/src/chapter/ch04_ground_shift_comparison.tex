@@ -27,23 +27,10 @@ compare the low spectral spaces in both directions.
     
 \end{lemma}
 \begin{proof}\leanok
-    The unit vector $x$ belongs to $T_B(\mu+\eta)$.
-    Lemma~\ref{lem:ground_energy_restricted_residual} gives
-    $e-\mu\leq\xi_B$; the other inequality is an assumption.
-    The lower matrix bounds imply that every eigenvalue of $A$ is
-    at least $e$, and every eigenvalue of $B$ is at least $\mu$.
-
-    Apply Theorem~\ref{thm:spectral_span_close_of_perturbation} to
-    the first restriction, using lower endpoint $e-h$ and source
-    cutoff $e+\eta$. The count is exactly
-    $\lceil((e+\eta)-(e-h))/(2h)\rceil=k$.
-    The target cutoff exceeds the source cutoff by at least $w$,
-    because $e-\mu\leq\xi_B$. The squared denominator in the
-    window estimate is therefore at least $(w+h)^2$.
-    Reverse the two matrices for the second comparison, using lower
-    endpoint $\mu-h$. Its target cutoff exceeds its source cutoff
-    by at least $w$, because $\mu\leq e$.
-    The same count and denominator bound give $\delta_B$.
+    As $x\in T_B(\mu+\eta)$, Lemma~\ref{lem:ground_energy_restricted_residual} gives $e-\mu\leq\xi_B$, so
+    $\mu+\eta+\xi_B+w\geq e+\eta+w$. Apply Theorem~\ref{thm:spectral_span_close_of_perturbation} with lower
+    endpoint $e-h$ and source cutoff $e+\eta$, so with count $k$. For the second comparison exchange the
+    matrices, with lower endpoint $\mu-h$ and $\mu\leq e$.
 \end{proof}
 
 This corrects
