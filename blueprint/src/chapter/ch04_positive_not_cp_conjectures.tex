@@ -169,13 +169,11 @@ that one copy suffices for distillation.
 \end{lemma}
 \begin{proof}
     \leanok
-    Take $\beta=\tfrac12$, so that the matrix
-    in~(\ref{eq:werner_qutrit_family}) is
-    $\Id-\tfrac12F=\tfrac12\Id+\tfrac12(\Id-F)$. It is positive semidefinite,
-    because $\Id-F$ is. Its partial transpose is $\Id-\tfrac32P$, whose
-    expectation in the vector $\sum_i\ket{ii}$ of squared norm $3$ is
-    $3-\tfrac92=-\tfrac32$. Hence the partial transpose is not positive
-    semidefinite.
+    Take $\beta=\tfrac12$. The matrix $\Id-\tfrac12F=\tfrac12\Id+\tfrac12(\Id-F)$ is positive semidefinite. As
+    \begin{tnmath}
+        \[ F = \tn{ \times } , \qquad F^{T_1} = \tn{ \cup & \\ \cap & } , \qquad \tn{ \cap & \\ \cup & } = 3 , \]
+    \end{tnmath}
+    the expectation of its partial transpose $\Id-\tfrac12F^{T_1}$ in $\sum_i\ket{ii}$ is $3-\tfrac92=-\tfrac32$.
 \end{proof}
 
 \subsection{Status}\label{subsec:ppt_conjectures_status}
