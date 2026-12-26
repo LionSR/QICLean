@@ -148,6 +148,15 @@ theorem traceNorm_smul (c : ℂ) (A : Matrix m n ℂ) :
   rw [traceNorm_eq_re_trace_sqrt_gram, traceNorm_eq_re_trace_sqrt_gram, hsqrt, trace_smul,
     Complex.real_smul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
 
+/-- The trace norm is invariant under negation. -/
+@[simp]
+theorem traceNorm_neg (A : Matrix m n ℂ) : traceNorm (-A) = traceNorm A := by
+  rw [← neg_one_smul ℂ A, traceNorm_smul, norm_neg, norm_one, one_mul]
+
+/-- The trace-norm distance is symmetric. -/
+theorem traceNorm_sub_comm (A B : Matrix m n ℂ) : traceNorm (A - B) = traceNorm (B - A) := by
+  rw [← neg_sub, traceNorm_neg]
+
 omit [Fintype m] in
 /-- Left multiplication by a unitary does not change the absolute value. -/
 theorem abs_unitary_mul {U : Matrix n n ℂ} (hU : U ∈ unitaryGroup n ℂ)

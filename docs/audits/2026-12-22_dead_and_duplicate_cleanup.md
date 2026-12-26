@@ -26,6 +26,19 @@
 
 Results with independent content that merely lack a user were kept; see the last section.
 
+## Finding unused declarations
+
+A search for the name misses lemmas that a tactic applies through an attribute (`@[simp]`, `@[grind]`,
+`@[ext]`), and the constants of a proof term miss simp lemmas that hold by `rfl`. So:
+
+- take the constants of all compiled proofs, and count the generated copies of a lemma, such as
+  `isNear_zero._simp_1`, as uses of the lemma;
+- also search the text of this library, the blueprint, the documentation and the libraries that
+  depend on this one;
+- keep a lemma with such an attribute when a dependent library uses the definitions in its
+  statement, unless that library has been built without it;
+- build the whole library after the deletion.
+
 ## Weakened hypotheses
 
 The statements of all surviving declarations were compared with the previous ones: none
@@ -609,3 +622,26 @@ metrics. No statement that is kept gained a hypothesis.
 
 - Named results of cited papers and the endpoints of a development, such as the Nowosad and
   Yamagami estimates for Choi-type maps.
+
+## Later removal of the zero-error case analysis
+
+The modules `Kraus/Wielandt/Confusability*` named in the sections above, other than
+`ConfusabilitySpan`, `ConfusabilityDeterminantalBound`, `ConfusabilityHigherCodim`,
+`ConfusabilityMultiShotBound` and `ConfusabilityKrausRankBound`, were later removed (47 files,
+20,783 lines). They held the case analysis for dimensions 6 and 8 of the open zero-error question
+in `docs/paper-gaps/spwc10_zero_error_capacity.tex`, which closed no dimension and had no other
+users. `Kraus.exists_isTracePreserving_same_zeroError_of_isPositivityImproving` moved from
+`ConfusabilityDualCompression` to `ConfusabilityKrausRankBound`. The removed modules remain in the
+history at commit `fe90125`.
+
+## Spin statements replaced by statements for observable nets
+
+With the generator of flux threading for observable nets (2026-12-25), these spin statements were
+replaced by the statements for a net with localizing expectations and removed:
+
+- `ManyBody.regionExpectation_mul_comm`: `ManyBody.IsLocalExpectation.mul_comm_of_disjoint`.
+- `ManyBody.regionExpectation_mem_of_mem`: `ManyBody.IsLocalExpectation.mem_inter`.
+- `ManyBody.commute_regionExpectation_regionCharge`: `ManyBody.commute_expectation_regionCharge`.
+- `ManyBody.regionShell_mem_supportedOperators`: `ManyBody.regionShell_mem`.
+- `ManyBody.commute_chargeCurrent`: a step in the proof of
+  `ManyBody.exists_localInteraction_regionCharge_sub_localFluctuation`, its only use.

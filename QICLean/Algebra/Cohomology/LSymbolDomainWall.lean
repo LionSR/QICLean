@@ -67,7 +67,6 @@ theorem prod_div_eq_inv_cyclicInvariant {F : G × G → representation G X ℂˣ
     have h' := congrArg Units.val h
     simp only [Units.val_mul] at h'
     simp only [Units.val_mul, Units.val_div_eq_div_val, Units.val_inv_eq_inv_val]
-    have h1 := (twoCochainEquiv.symm F (g • x) g (g ^ k)).ne_zero
     have h2 := (twoCochainEquiv.symm F x g (g ^ k)).ne_zero
     have h3 := (twoCochainEquiv.symm F x (g ^ k) g).ne_zero
     have h4 := (twoCochainEquiv.symm F x (g ^ (k + 1)) g).ne_zero

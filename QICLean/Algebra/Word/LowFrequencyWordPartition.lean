@@ -156,38 +156,6 @@ theorem Fintype.exists_two_window_word_coefficient_partition_of_le
       Finset.mem_product.mpr
         ⟨(right α).property, Finset.mem_range.mpr (Nat.lt_succ_of_le hright)⟩⟩
 
-open Classical in
-/-- Partition the actual full-frequency coefficients by one common pair of
-selected indices and their frequencies. This is an auxiliary algebraic step
-in AKLV, arXiv:1301.1162v1, Lemma l:agsp, lines 604–625, and ALVV,
-arXiv:1602.08828v2, prop:Cheby-AGSP-eff, lines 1323–1326.
--/
-theorem Fintype.exists_two_window_word_coefficient_partition
-    {ι 𝓡 : Type*} [Fintype ι] [Semiring 𝓡]
-    (L R : Finset ι) (hL : L.Nonempty) (hR : R.Nonempty) :
-    ∃ pickL : (↥L → ℕ) → ↥L,
-      ∃ pickR : (↥R → ℕ) → ↥R,
-        (∀ (f : ι → ℕ) (k : ℕ), (∑ a, f a) ≤ k →
-          f (pickL (fun u : ↥L ↦ f u)) ≤ k / L.card ∧
-          f (pickR (fun v : ↥R ↦ f v)) ≤ k / R.card) ∧
-        ∀ (H : ι → 𝓡) (k : ℕ),
-          let E := Finset.piAntidiag (Finset.univ : Finset ι) k
-          let B := (L.product (Finset.range (k / L.card + 1))).product
-            (R.product (Finset.range (k / R.card + 1)))
-          let left : (ι → ℕ) → ↥L := fun a ↦ pickL (fun u : ↥L ↦ a u)
-          let right : (ι → ℕ) → ↥R := fun a ↦ pickR (fun v : ↥R ↦ a v)
-          let label : (ι → ℕ) → (ι × ℕ) × (ι × ℕ) := fun a ↦
-            (((left a : ι), a (left a)), ((right a : ι), a (right a)))
-          let coefficient : (ι → ℕ) → 𝓡 := fun a ↦
-            ∑ w ∈ (Finset.univ : Finset (Fin k → ι)).filter
-                (fun w ↦ (WordMultiplicity.countsFinsupp w : ι → ℕ) = a),
-              (List.ofFn (fun p ↦ H (w p))).prod
-          (∑ x, H x) ^ k =
-            ∑ t ∈ B, ∑ a ∈ E with label a = t, coefficient a := by
-  obtain ⟨pickL, pickR, hpick, hpartition⟩ :=
-    Fintype.exists_two_window_word_coefficient_partition_of_le (𝓡 := 𝓡) L R hL hR
-  exact ⟨pickL, pickR, hpick, fun H k ↦ hpartition H k k (le_refl k)⟩
-
 end LowFrequencyWordPartition
 
 section OneWindowWordPartition

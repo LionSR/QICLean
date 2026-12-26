@@ -2,8 +2,7 @@
 
 Let $A$ and $B$ be finite complex Hermitian matrices, with sizes that
 need not agree. The rectangular Sylvester map sends $X$ to $AX-XB$.
-Both its input and its output are equipped with the Euclidean operator
-norm. The results here give the Hermitian case of the norm problem in
+Both sides carry the Euclidean operator norm. The results here give the Hermitian case of the norm problem in
 \href{https://doi.org/10.2140/pjm.1970.33.737}{Stampfli's Section~3,
 Theorem~8}, and identify the spectral endpoints and a rank-one test
 that attains the norm.
@@ -99,5 +98,6 @@ that attains the norm.
     The midpoint shift gives the upper bound. Testing the two
     opposite endpoint pairs gives both lower bounds; choose the
     pair with the larger separation for the attaining dyad.
-    Every other complex shift is bounded below by the Sylvester norm.
+    Lemma~\ref{lem:matrix_sylvester_shift} bounds every other complex shift below
+    by the Sylvester norm.
 \end{proof}

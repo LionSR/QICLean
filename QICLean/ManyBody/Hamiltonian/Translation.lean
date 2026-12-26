@@ -14,6 +14,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Pi
 import Mathlib.LinearAlgebra.Eigenspace.Semisimple
 import QICLean.Algebra.Combinatorics.ZModDisplacement
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Translations, momentum sectors and supercells
@@ -193,22 +194,17 @@ namespace ManyBody
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : Type*} [CommGroup G] [MulAction G V]
   {α : Type*} [Fintype α] [DecidableEq α]
 
-private theorem toEuclideanLin_apply_eq (A : Matrix (Config fun _ : V ↦ α)
-    (Config fun _ : V ↦ α) ℂ)
-    (v : EuclideanSpace ℂ (Config fun _ : V ↦ α)) :
-    toEuclideanLin A v = WithLp.toLp 2 (A *ᵥ WithLp.ofLp v) := rfl
-
 theorem toEuclideanLin_sitePermOp_toPerm_mul (g h : G) (v : EuclideanSpace ℂ
     (Config fun _ : V ↦ α)) :
     toEuclideanLin (sitePermOp (α := α) (MulAction.toPerm (g * h))) v =
       toEuclideanLin (sitePermOp (α := α) (MulAction.toPerm g)) (toEuclideanLin (sitePermOp
           (MulAction.toPerm h)) v) := by
   rw [sitePermOp_toPerm_mul]
-  simp [toEuclideanLin_apply_eq, mulVec_mulVec]
+  simp [toLpLin_apply, mulVec_mulVec]
 
 theorem toEuclideanLin_sitePermOp_toPerm_one (v : EuclideanSpace ℂ (Config fun _ : V ↦ α)) :
     toEuclideanLin (sitePermOp (α := α) (MulAction.toPerm (1 : G))) v = v := by
-  rw [sitePermOp_toPerm_one, toEuclideanLin_apply_eq]
+  rw [sitePermOp_toPerm_one, toLpLin_apply]
   simp only [one_mulVec, WithLp.toLp_ofLp]
 
 /-- An invariant `H` has its ground space mapped into itself by every site permutation. -/
@@ -219,7 +215,7 @@ theorem mapsTo_groundSpace_sitePermOp {H : Matrix (Config fun _ : V ↦ α)
       (groundSpace H E₀ : Set (EuclideanSpace ℂ (Config fun _ : V ↦ α)))
       (groundSpace H E₀ : Set (EuclideanSpace ℂ (Config fun _ : V ↦ α))) := fun v hv ↦ by
   rw [SetLike.mem_coe, mem_groundSpace_iff_mulVec] at hv ⊢
-  rw [toEuclideanLin_apply_eq, WithLp.ofLp_toLp, mulVec_mulVec, ← (hInv g).eq, ← mulVec_mulVec,
+  rw [toLpLin_apply, WithLp.ofLp_toLp, mulVec_mulVec, ← (hInv g).eq, ← mulVec_mulVec,
     hv, mulVec_smul]
 
 variable (G) in
@@ -279,10 +275,10 @@ theorem iSup_momentumSector {H : Matrix (Config fun _ : V ↦ α) (Config fun _ 
         induction n with
         | zero => simp
         | succ n ih =>
-          rw [pow_succ', mul_apply_eq_comp, hR, ih, pow_succ', toEuclideanLin_apply_eq,
-            toEuclideanLin_apply_eq, toEuclideanLin_apply_eq, WithLp.ofLp_toLp, mulVec_mulVec]
+          rw [pow_succ', mul_apply_eq_comp, hR, ih, pow_succ', toLpLin_apply,
+            toLpLin_apply, toLpLin_apply, WithLp.ofLp_toLp, mulVec_mulVec]
       have hRN : R g ^ N = 1 := LinearMap.ext fun v ↦ Subtype.ext <| by
-        rw [hRpow, hpow, toEuclideanLin_apply_eq, one_mulVec, WithLp.toLp_ofLp]; rfl
+        rw [hRpow, hpow, toLpLin_apply, one_mulVec, WithLp.toLp_ofLp]; rfl
       simp [hRN]
   have htop : ⨆ χ : G → ℂ, ⨅ g, eigenspace (R g) (χ g) = ⊤ := by
     have := iSup_iInf_maxGenEigenspace_eq_top_of_iSup_maxGenEigenspace_eq_top_of_commute R hcomm
@@ -524,32 +520,11 @@ theorem groundTranslationConjugation_pow_compression
   simpa only [M, sitePermOp_toPerm_one, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one,
     smul_eq_mul, mul_one] using h
 
-
 end ManyBody
 
 open Matrix
 
-
-
 namespace ManyBody
-
-/-- The coordinate of a site of the ring, as a residue: subtraction of sites is subtraction of
-residues. -/
-private theorem natCast_val_sub {n : ℕ} [NeZero n] (u v : Fin n) :
-    (((v - u : Fin n) : ℕ) : ZMod n) = ((v : ℕ) : ZMod n) - ((u : ℕ) : ZMod n) := by
-  rw [Fin.val_sub, ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub u.isLt.le, ZMod.natCast_self]
-  ring
-
-/-- Every edge of the ring joins residues at circular distance one. -/
-private theorem natAbs_valMinAbs_sub_le_one_of_adj_cycleGraph {n : ℕ} [NeZero n] (u v : Fin n)
-    (h : (SimpleGraph.cycleGraph n).Adj u v) :
-    (((v : ℕ) : ZMod n) - ((u : ℕ) : ZMod n)).valMinAbs.natAbs ≤ 1 := by
-  have hone : ((1 : ZMod n)).valMinAbs.natAbs ≤ 1 := by
-    rw [ZMod.valMinAbs_natAbs_eq_min]
-    exact (min_le_left _ _).trans (by rw [ZMod.val_one_eq_one_mod]; exact Nat.mod_le 1 n)
-  rcases SimpleGraph.cycleGraph_adj'.mp h with h | h
-  · rw [← neg_sub, ZMod.natAbs_valMinAbs_neg, ← natCast_val_sub, h, Nat.cast_one]; exact hone
-  · rw [← natCast_val_sub, h, Nat.cast_one]; exact hone
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : Type*} [CommGroup G] [MulAction G V]
   {α : Type*} [Fintype α] [DecidableEq α]

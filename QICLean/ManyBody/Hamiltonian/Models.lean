@@ -310,8 +310,8 @@ theorem BondInteraction.forall_padded_term {P : Matrix (Fin N → Fin q) (Fin N 
 theorem BondInteraction.hamiltonian_padded :
     (Φ.padded hi p).hamiltonian = placeAlong (Fin.castLEEmb hi) Φ.hamiltonian +
       ∑ v : Fin N with max L 1 ≤ v.val, placeAt (X := fun _ : Fin N ↦ Fin q) v (p v) := by
-  rw [Interaction.hamiltonian, ← Finset.sum_filter_add_sum_filter_not Finset.univ
-    (fun j : Fin (N - 1) ↦ j.val < L - 1), Interaction.hamiltonian, placeAlong_sum]
+  rw [LocalInteraction.hamiltonian, ← Finset.sum_filter_add_sum_filter_not Finset.univ
+    (fun j : Fin (N - 1) ↦ j.val < L - 1), LocalInteraction.hamiltonian, placeAlong_sum]
   congr 1
   · refine Finset.sum_bij' (fun j hj ↦ ⟨j.val, (Finset.mem_filter.mp hj).2⟩)
       (fun i _ ↦ ⟨i.val, by omega⟩) (fun _ _ ↦ Finset.mem_univ _)
@@ -471,7 +471,7 @@ commutes with the rotation of the ring: conjugating it by the rotation leaves it
 theorem sitePermOp_finRotate_mul_hamiltonian_translationInvariant :
     sitePermOp (finRotate N) * (translationInvariant N h).hamiltonian *
         (sitePermOp (finRotate N))ᴴ = (translationInvariant N h).hamiltonian := by
-  simp only [hamiltonian, Finset.mul_sum, Finset.sum_mul,
+  simp only [LocalInteraction.hamiltonian, Finset.mul_sum, Finset.sum_mul,
     ← Interaction.translationInvariant_term_add_one]
   exact Fintype.sum_equiv (Equiv.addRight 1) _ _ fun _ ↦ rfl
 

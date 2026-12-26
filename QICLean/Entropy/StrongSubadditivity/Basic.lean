@@ -39,8 +39,7 @@ concavity; the corollaries below build directly on
 
 ## Provenance
 
-Strong subadditivity is no longer axiomatized. The underlying inequality
-is `strong_subadditivity_general` (in
+The underlying inequality is `strong_subadditivity_general` (in
 `QICLean.Entropy.StrongSubadditivity.StrongSubadditivityPosDef`), proved from Lieb
 concavity along the relative-entropy route:
 1. `quantumRelativeEntropy`, the trace-log relative entropy

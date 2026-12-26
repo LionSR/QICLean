@@ -9,6 +9,7 @@ public import QICLean.Representation.Permutation.JointIsotypic
 public import Mathlib.GroupTheory.Index
 public import Mathlib.GroupTheory.NoncommCoprod
 public import Mathlib.GroupTheory.Perm.Fin
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Labels of grouped copies
@@ -234,34 +235,28 @@ theorem dim_le_index_mul_of_compatible {α : IrrepLabel H₁} {β : IrrepLabel H
   have hpair_T : ∀ (c : G ⧸ K) {w : X → ℂ}, w ∈ pairBlockSpan φ₁ φ₂ α β z →
       permOp φ c.out *ᵥ w ∈ T := by
     intro c w hw
-    refine Submodule.span_induction (fun x hx => ?_) (by simp) (fun x y _ _ hx hy => ?_)
-      (fun a x _ hx => ?_) hw
-    · obtain ⟨pq, rfl⟩ := hx
-      exact Submodule.subset_span ⟨(c, pq), rfl⟩
-    · rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-    · rw [mulVec_smul]; exact Submodule.smul_mem _ _ hx
+    refine mulVec_mem_of_mem_span (fun x hx => ?_) hw
+    obtain ⟨pq, rfl⟩ := hx
+    exact Submodule.subset_span ⟨(c, pq), rfl⟩
   have hTinv : ∀ g, ∀ w ∈ T, permOp φ g *ᵥ w ∈ T := by
     intro g w hw
-    refine Submodule.span_induction (fun x hx => ?_) (by simp) (fun x y _ _ hx hy => ?_)
-      (fun a x _ hx => ?_) hw
-    · obtain ⟨⟨c, p, q⟩, rfl⟩ := hx
-      set c' : G ⧸ K := (QuotientGroup.mk (g * c.out) : G ⧸ K)
-      have hk : c'.out⁻¹ * (g * c.out) ∈ K := by
-        rw [← QuotientGroup.eq]
-        simp [c']
-      obtain ⟨⟨h₁, h₂⟩, hk'⟩ := hk
-      simp only [MonoidHom.noncommCoprod_apply] at hk'
-      have hdecomp : g * c.out = c'.out * (ι₁ h₁ * ι₂ h₂) := by
-        rw [hk', mul_inv_cancel_left]
-      simp only [f]
-      rw [mulVec_mulVec, ← map_mul, hdecomp, map_mul, map_mul, ← mulVec_mulVec,
-        ← mulVec_mulVec]
-      refine hpair_T c' ?_
-      refine permOp_mulVec_mem_pairBlockSpan_left φ₁ φ₂ α β z h₁ ?_
-      refine permOp_mulVec_mem_pairBlockSpan_right hc α β z h₂ ?_
-      exact Submodule.subset_span ⟨(p, q), rfl⟩
-    · rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-    · rw [mulVec_smul]; exact Submodule.smul_mem _ _ hx
+    refine mulVec_mem_of_mem_span (fun x hx => ?_) hw
+    obtain ⟨⟨c, p, q⟩, rfl⟩ := hx
+    set c' : G ⧸ K := (QuotientGroup.mk (g * c.out) : G ⧸ K)
+    have hk : c'.out⁻¹ * (g * c.out) ∈ K := by
+      rw [← QuotientGroup.eq]
+      simp [c']
+    obtain ⟨⟨h₁, h₂⟩, hk'⟩ := hk
+    simp only [MonoidHom.noncommCoprod_apply] at hk'
+    have hdecomp : g * c.out = c'.out * (ι₁ h₁ * ι₂ h₂) := by
+      rw [hk', mul_inv_cancel_left]
+    simp only [f]
+    rw [mulVec_mulVec, ← map_mul, hdecomp, map_mul, map_mul, ← mulVec_mulVec,
+      ← mulVec_mulVec]
+    refine hpair_T c' ?_
+    refine permOp_mulVec_mem_pairBlockSpan_left φ₁ φ₂ α β z h₁ ?_
+    refine permOp_mulVec_mem_pairBlockSpan_right hc α β z h₂ ?_
+    exact Submodule.subset_span ⟨(p, q), rfl⟩
   have hTne : T ≠ ⊥ := by
     intro hbot
     have hmem : f ((QuotientGroup.mk 1 : G ⧸ K), oα, oβ) ∈ T := Submodule.subset_span ⟨_, rfl⟩

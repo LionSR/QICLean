@@ -60,11 +60,11 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {n : V → ℕ} {m : ℕ}
 noncomputable def chainList (D : ℕ → Finset V)
     (K : (i : Fin m) → Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i))
         (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (D i)) ℂ)
-    (P : Fin m → Prop) [DecidablePred P] : List (RegionFilter n) :=
+    (P : Fin m → Prop) [DecidablePred P] : List (RegionFilter fun v ↦ Fin (n v)) :=
   (((List.finRange m).filter fun i ↦ decide (P i)).reverse).map
-    fun i : Fin m ↦ (⟨D i, K i⟩ : RegionFilter n)
+    fun i : Fin m ↦ (⟨D i, K i⟩ : RegionFilter fun v ↦ Fin (n v))
 
-theorem liftProd_append (l₁ l₂ : List (RegionFilter n)) :
+theorem liftProd_append (l₁ l₂ : List (RegionFilter fun v ↦ Fin (n v))) :
     liftProd (l₁ ++ l₂) = liftProd l₁ * liftProd l₂ := by
   simp [liftProd]
 
@@ -109,7 +109,7 @@ theorem isDescendingChain_map {φ : EuclideanSpace ℂ (∀ v, Fin (n v))} (D : 
     (hunit : ∀ i, IsUnit (K i).det) :
     ∀ {L : List (Fin m)}, L.Pairwise (· > ·) →
       (∀ i ∈ L, K i * ManyBody.regionState φ (D i) = ManyBody.regionState φ (D i) * K i) →
-      IsDescendingChain φ (L.map fun i : Fin m ↦ (⟨D i, K i⟩ : RegionFilter n))
+      IsDescendingChain φ (L.map fun i : Fin m ↦ (⟨D i, K i⟩ : RegionFilter fun v ↦ Fin (n v)))
   | [], _, _ => trivial
   | i :: L, hp, hc => by
     rw [List.pairwise_cons] at hp
@@ -189,7 +189,6 @@ theorem forall_clipped_of_max (D : ℕ → Finset V) (hD : ∀ i j : Fin m, i �
     induction h : m - j.val using Nat.strong_induction_on generalizing j with
     | _ d ih =>
       refine (step j fun i hij ↦ ih (m - i.val) ?_ i rfl).1
-      have := i.isLt
       omega
   exact step j fun i _ ↦ hcomm i
 

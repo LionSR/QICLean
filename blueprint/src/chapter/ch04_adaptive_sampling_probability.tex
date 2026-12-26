@@ -1,9 +1,7 @@
 \section{Integrating a conditional sampling error}
 
-Let $A$ denote the earlier successful histories and $E$ the actual
-failure relation between a history and a fresh sampling variable.
-A measurable relation can be integrated directly; a measurable choice
-of auxiliary success sets for varying histories is unnecessary.
+Let $A$ be the set of earlier successful histories and $E$ the failure
+relation between a history and a fresh sampling variable.
 
 \begin{lemma}[Uniform section bounds]
     \label{lem:guarded_sampling_sections}
@@ -30,21 +28,16 @@ of auxiliary success sets for varying histories is unnecessary.
 \end{lemma}
 \begin{proof}\leanok
     By Tonelli's theorem, the first measure is the integral of the
-    measures of its sections. Its integrand is bounded by
-    $\varepsilon\mathbf1_A$. For the second assertion, split the
-    failure set into the earlier-failure cylinder and the new failure
-    over $A$. The cylinder has measure $\mu(A^{\mathrm c})$ and the
-    first assertion bounds the remaining part. Finally $\mu(A)\le1$
+    measures of its sections, which are at most
+    $\varepsilon\mathbf1_A$. In the second assertion the set is the union of
+    the cylinder $\pi_X^{-1}(A^{\mathrm c})$, of measure $\mu(A^{\mathrm c})$,
+    and of $E\cap\pi_X^{-1}(A)$. Finally $\mu(A)\le1$
     for a probability measure.
 \end{proof}
 
 These inequalities apply to the fixed-input estimates of
 \cite[Lemma \texttt{l:rs}, lines 530--558, and merge analysis,
-    lines 1777--1817]{Arad2016RigorousRG}. Application to a complete
-randomized interval tree additionally requires the measurable actual
-parent operation and its uniform section estimate on earlier
-successful histories.
-
+    lines 1777--1817]{Arad2016RigorousRG}.
 
 \begin{lemma}[Combining the errors at a binary merge]
     \label{lem:binary_sampling_sections}
@@ -57,17 +50,17 @@ successful histories.
     $E\subseteq(X\times Y)\times Z$ be the measurable parent failure
     relation. Suppose that $\rho(E_{(x,y)})\le\varepsilon$ whenever
     $(x,y)\in A\times B$. Then
-    \begin{align}
+    \begin{align*}
         ((\mu\otimes\nu)\otimes\rho)
         \bigl(\pi_{X\times Y}^{-1}((A\times B)^{\mathrm c})\cup E\bigr)
         \le \mu(A^{\mathrm c})+\nu(B^{\mathrm c})+\varepsilon.
-    \end{align}
+    \end{align*}
     Without any measurability assumption on $A$ and $B$, their outer
     measures satisfy
-    \begin{align}
+    \begin{align*}
         (\mu\otimes\nu)((A\times B)^{\mathrm c})
         \le\mu(A^{\mathrm c})+\nu(B^{\mathrm c}).
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:guarded_sampling_sections}
@@ -76,7 +69,6 @@ successful histories.
     Subadditivity gives the second assertion. Apply the uniform section
     bound to the successful set $A\times B$ to obtain the first.
 \end{proof}
-
 
 \begin{lemma}[A uniform section bound in a finite product]
     \label{lem:finite_product_sampling_sections}
@@ -92,10 +84,9 @@ successful histories.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:guarded_sampling_sections}
-    Separate the $i$th coordinate from the remaining product. The
-    canonical rearrangement preserves the product probability law.
-    Apply the uniform section bound with all remaining-coordinate
-    histories as the successful set, whose measure is one.
+    Separate the $i$th coordinate from the remaining product, which
+    preserves the product law, and apply the uniform section bound with
+    $A=\prod_{j\ne i}X_j$, whose measure is one.
 \end{proof}
 
 \begin{theorem}[Uniform sections at any finite coordinate]
@@ -108,22 +99,18 @@ successful histories.
     $E\subseteq\prod_{j\in I}X_j$. For a whole tuple $\omega$, write
     $\omega[i\leftarrow u]$ for the tuple obtained by replacing its
     $i$th coordinate by $u$. If every whole tuple satisfies
-    \begin{align}
+    \begin{align*}
         \mu_i\{u:\omega[i\leftarrow u]\in E\}\le\varepsilon,
-    \end{align}
+    \end{align*}
     then $(\bigotimes_{j\in I}\mu_j)(E)\le\varepsilon$.
-    No nonemptiness assumption on the $X_j$ is needed.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:finite_product_sampling_sections}
-    Since $i\in I$, enumerate $I$ by $\{0,\ldots,n\}$ for some $n$.
-    This coordinate rearrangement preserves the product law. Every
-    coordinate space is nonempty because it carries a probability
-    measure. Thus a tuple of the remaining coordinates can be filled
-    at coordinate $i$ to give a whole tuple $\omega$. Replacing that
-    entry by $u$ gives precisely the section in the hypothesis.
-    Apply Lemma~\ref{lem:finite_product_sampling_sections} and transport
-    the resulting measure bound back through the enumeration.
+    Enumerate $I$ by $\{0,\ldots,n\}$, which preserves the product law.
+    Since $X_i$ carries a probability measure it is nonempty, so a tuple of
+    the remaining coordinates extends to a whole tuple $\omega$, and its
+    section is that of the hypothesis. Apply
+    Lemma~\ref{lem:finite_product_sampling_sections}.
 \end{proof}
 
 \begin{theorem}[A finite list of coordinate failures]
@@ -136,14 +123,14 @@ successful histories.
     each label, and let $E_a\subseteq\prod_{j\in I}X_j$ be measurable
     for each label occurring in $l$. Suppose that each listed label
     and every whole tuple $\omega$ satisfy
-    \begin{align}
+    \begin{align*}
         \mu_{c(a)}\{u:\omega[c(a)\leftarrow u]\in E_a\}\le\beta.
-    \end{align}
+    \end{align*}
     Then
-    \begin{align}
+    \begin{align*}
         \left(\bigotimes_{j\in I}\mu_j\right)
         \left(\bigcup_{a\in l}E_a\right)\le |l|\beta.
-    \end{align}
+    \end{align*}
     Repeated labels are permitted and are counted in the list length
     $|l|$. The empty list is included.
 \end{theorem}
@@ -151,6 +138,5 @@ successful histories.
     \uses{thm:finite_product_update_sections}
     Theorem~\ref{thm:finite_product_update_sections} bounds each listed
     event by $\beta$. Induction on the list and the inequality
-    $\mu(A\cup B)\le\mu(A)+\mu(B)$ give the bound, counting every
-    occurrence whether or not its event appeared earlier.
+    $\mu(A\cup B)\le\mu(A)+\mu(B)$ give the bound.
 \end{proof}

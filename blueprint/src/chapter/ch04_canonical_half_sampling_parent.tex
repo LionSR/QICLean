@@ -1,8 +1,7 @@
 \section{The complete native parent after stopped resampling}
 
-The construction below retains the actual stopped iteration and its
-terminal full-family image and collective trim. Its deterministic and Borel
-properties do not supply a loop success event. The correction to the
+The stopped iteration is followed by one image under the full family and one
+collective trim. The correction to the
 sample-once Figure of~\cite[lines 1664--1673]{Arad2016RigorousRG} is
 recorded in~\cite{gap:alvv16_bootstrap_constants}.
 
@@ -27,12 +26,11 @@ recorded in~\cite{gap:alvv16_bootstrap_constants}.
     \uses{def:native_family_image_trim, thm:family_image_prescribed_coordinates,
         thm:trimming_basis_invariance}
     The terminal map $V_Q$ is exactly the existing collective trim of the
-    standard orthonormal basis of $Y_Q$. No projection hypothesis on $Q$
-    is required, and zero ranges are included.
+    standard orthonormal basis of $Y_Q$. 
 \end{lemma}
 \begin{proof}\leanok
-    The range of the same joint column support is $Y_Q$. Apply basis
-    independence to that actual range.
+    The joint column support has range $Y_Q$, and the trim does not depend on its
+    orthonormal basis.
 \end{proof}
 
 \begin{lemma}[Borel terminal output projection]
@@ -40,7 +38,7 @@ recorded in~\cite{gap:alvv16_bootstrap_constants}.
     \lean{Entropy.measurable_projectionMatrix_nativeFamilyTrimSpace}\leanok
     \uses{def:native_family_image_trim}
     The actual orthogonal projection onto $V_Q$ is Borel in the arbitrary
-    input matrix $Q$. No varying arbitrary basis is assumed measurable.
+    input matrix $Q$.
 \end{lemma}
 \begin{proof}\leanok
     Compose the fixed rectangular-family support map with the existing
@@ -58,8 +56,7 @@ recorded in~\cite{gap:alvv16_bootstrap_constants}.
     \[
         \mathcal P(P,\omega)=V_{Q_R(P,\omega)}.
     \]
-    Thus the same family is used throughout the iteration and the terminal
-    full-image step, without another sample or another trim construction.
+    
 \end{definition}
 
 \begin{lemma}[Borel parent projection and true viability event]
@@ -93,62 +90,11 @@ recorded in~\cite{gap:alvv16_bootstrap_constants}.
     full-family image and trim dimension bound on this same space.
 \end{proof}
 
-\begin{lemma}[All-seed initial and stopping ceilings]
-    \label{lem:canonical_half_sampling_parent_dimensions}
-    \lean{Entropy.finrank_canonicalHalfSamplingParent_le_threshold,
-        Entropy.finrank_canonicalHalfSamplingParent_le_initial}\leanok
-    \uses{lem:native_family_terminal_dimensions,
-        lem:canonical_half_sampling_initial_rank_ceiling,
-        lem:canonical_half_sampling_rank_stops}
-    Suppose $|I|\le D^2$. On every seed sequence, both the last untrimmed
-    image and the complete parent have dimension at most
-    $|I|\operatorname{rank}P$.
-    If the stopping threshold is $h\ge2$ and
-    $\operatorname{rank}P\le2^R$, then
-    $\operatorname{rank}Q_R<h$, and both dimensions are also at most $|I|h$.
-    These assertions have no viability or sampling-success premise.
-\end{lemma}
-\begin{proof}\leanok
-    Apply the unconditional initial-rank and stopped-halving estimates to
-    the literal iterate, followed by the native terminal dimension bound.
-\end{proof}
-
-\begin{theorem}[Terminal improvement for the same native output]
-    \label{thm:native_family_terminal_improvement}
-    \lean{Entropy.isCloseTo_nativeFamilyTrimSpace}\leanok
-    \uses{lem:native_family_terminal_trim_identity,
-        thm:terminal_family_original_reference_trim}
-    Fix an original target $G$ and a nonempty family $(T_x)$, each mutually
-    $1/200$-close to $G$. The same native family, of size at most
-    $D^2$, improves every input error $\delta<1$ to
-    $\Delta/(1-\delta)^2$ for every $T_x$. Assume $D\ge2$ and
-    $D^{12}\Delta\le10^{-5}$, with no sign condition on $\Delta$.
-    Fix an original-target reference of two-sided error
-    $0\le\varepsilon_R\le10^{-5}$, whose vectors have Schmidt rank at most
-    $b$ at each of the increasing $k$ cuts. Choose $\xi>0$ and require the
-    exact budget $\xi\sqrt{kb}\le10^{-3}$.
-
-    For any $Q$ such that $W_Q$ is $0.04$-viable for $G$, its same last
-    untrimmed image $Y_Q$ is $\Delta/(91/100)^2$-viable for every $T_x$
-    and $27/2500$-viable for $G$. Its actual terminal output $V_Q$ is
-    $3/200$-viable for $G$. In particular the conclusion applies to the
-    same complete parent when the actual terminal iterate has the stated
-    $0.04$-viability; preservation of that condition along the random loop
-    is a separate probability theorem.
-\end{theorem}
-\begin{proof}\leanok
-    Apply the deterministic terminal full-family theorem to $W_Q$. The
-    actual range identity and basis independence identify its image and
-    trim with the same $Y_Q$ and $V_Q$.
-\end{proof}
-
 \begin{theorem}[True probability for the same complete native parent]
     \label{thm:canonical_half_sampling_parent_probability}
     \lean{Entropy.canonicalHalfSamplingParent_joint_probability_of_threshold}\leanok
-    \uses{thm:stopped_half_sampling_fixed_threshold,
-        thm:native_family_terminal_improvement,
-        lem:borel_canonical_half_sampling_parent,
-        lem:native_family_terminal_dimensions}
+    \uses{def:canonical_half_sampling_parent, def:half_sampling_raw_good,
+        def:finite_half_sampling_seed}
     Fix $D\ge2$, $a\in\mathbb N$, $\eta>0$ and $K\ge1$ such that, for
     all $r,N,q\in\mathbb N$,
     \[
@@ -160,8 +106,9 @@ recorded in~\cite{gap:alvv16_bootstrap_constants}.
     spaces by Theorem~\ref{thm:bootstrap_failure_polynomial_threshold}.
 
     Take the common family and original-target reference hypotheses of
-    Theorem~\ref{thm:native_family_terminal_improvement}, with the stronger
-    original-to-improving-target error
+    Theorem~\ref{thm:terminal_family_original_reference_trim} for the original
+    target $T_0=G$, with the closeness of $G$ to every $T_x$ strengthened
+    from $1/200$ to $\varepsilon$, where
     \[
         \varepsilon\le(0.03/D^2)^2/100.
     \]
@@ -189,17 +136,45 @@ recorded in~\cite{gap:alvv16_bootstrap_constants}.
         \dim Y_{Q_R},\quad\dim\mathcal P(P,\omega)
         \le |I|\operatorname{rank}Q_R.
     \]
-    No intersection of events over the improving-target parameters is
-    asserted Borel. The result concerns one actual parent; a joint statement
-    for a recursively assembled tree and any running-time estimate are
-    separate conclusions.
+    
 \end{theorem}
 \begin{proof}\leanok
-    Apply the fixed-coefficient stopped-loop theorem once. Its same event
-    supplies $0.04$-viability at round $R$. The deterministic terminal
-    theorem applies to that exact state. The true complete-parent failure
-    set is contained in $E^{\mathrm c}$. Its Borel property follows by
-    pulling back the actual parent projection along the actual finite-seed
-    extension. The unconditional dimension estimate applies to the same
-    terminal matrix.
+    \uses{thm:rank_product_half_sample_reference_trim,
+        thm:finite_half_sampling_seed_update,
+        thm:borel_viability_matrix_range,
+        thm:family_image_prescribed_coordinates,
+        lem:stopped_half_sampling_raw_joint_measurable,
+        lem:canonical_half_sampling_initial_rank_ceiling,
+        lem:canonical_half_sampling_rank_stops,
+        thm:terminal_family_original_reference_trim,
+        lem:native_family_terminal_trim_identity,
+        lem:borel_canonical_half_sampling_parent,
+        lem:native_family_terminal_dimensions}
+    Put $\beta=\eta/(N+2)^a$. At any active input, the sampling estimate at its
+    actual rank and the hypothesis on $K$ bound the failure of the output for the
+    original target by $\beta$. The rectangular family identity and basis
+    independence of collective trimming identify that output with the literal
+    stopped step.
+
+    For each $i<R$, guard failure of the next $3/200$-viability condition
+    by current $0.04$-viability and activity. This is a Borel event.
+    Replacing only the $i$th seed fixes its input. Its section is empty
+    if either guard is false; otherwise the fixed-input estimate bounds
+    its measure by $\beta$. The finite product section bound and union
+    subadditivity give at most $R\beta$ for the union of these events. Outside
+    this union, induction preserves $0.04$-viability: active outputs have
+    error $3/200<0.04$, while inactive steps retain their input. Hence
+    $\nu_R(E^{\mathrm c})\le R\beta$.
+
+    On $E$ the state at round $R$ is $0.04$-viable, and
+    Theorem~\ref{thm:terminal_family_original_reference_trim} applies to its
+    native range; basis independence identifies the image and trim there with
+    $Y_{Q_R}$ and $\mathcal P(P,\omega)$. The failure set of the parent is
+    therefore contained in $E^{\mathrm c}$. It is Borel because it is the
+    preimage of the parent viability event under the finite-seed extension.
+
+    Independently of viability, active steps halve the rank and inactive steps
+    retain it, so the rank never increases, and
+    $\operatorname{rank}P\le d\le2^R$ gives $\operatorname{rank}Q_R<h$. The
+    unconditional dimension estimate applies to the same terminal matrix.
 \end{proof}

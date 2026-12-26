@@ -93,10 +93,22 @@ two cases:
     \label{eq:wolf_prop16_cp_positivity_commutative_side_either_side_theorem}
 \end{align}
 
+The declaration
+\leanid{PositiveOnAbelian.exists_isCPMap_extension_of_commute} returns to the
+source statement. Let $\mathcal A\subseteq M_D(\mathbb C)$ and
+$\mathcal B\subseteq M_{D'}(\mathbb C)$ be unital $*$-subalgebras, one of them
+commutative, and let $S:\mathcal A\to\mathcal B$ be positive. Then $S$ is the
+restriction of a completely positive map
+$M_D(\mathbb C)\to M_{D'}(\mathbb C)$. The map is $S\circ E$, where $E$ is the
+trace-preserving conditional expectation onto $\mathcal A$: its range lies in
+$\mathcal B$, and the range of its trace adjoint lies in $\mathcal A$, because $E$ is
+its own trace adjoint.
+
 \section{Classification}
 
-The difference between
-Eqs.~\ref{eq:wolf_prop16_cp_positivity_commutative_side_source_statement} and
+Every finite-dimensional $C^*$-algebra is isomorphic to a unital $*$-subalgebra of
+a matrix algebra, so the last declaration is the finite-dimensional proposition. The
+difference between Eqs.~\ref{eq:wolf_prop16_cp_positivity_commutative_side_source_statement} and
 \ref{eq:wolf_prop16_cp_positivity_commutative_side_either_side_theorem} is not
 mathematical. It concerns how to express a commutative domain or codomain when the
 ambient algebras are full matrix algebras. The commuting-range formulation adds no

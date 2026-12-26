@@ -34,9 +34,9 @@ of \(\{A C B\}\) the numbers \(m\) and \(n\) are replaced by the ranks of \(A\) 
 * `Kraus.finrank_le_mul_sub_of_forall_rank_gt`: the determinantal bound.
 * `Kraus.finrank_le_mul_sub_of_le_range_rectTwoSidedMul`,
   `Kraus.finrank_le_mul_sub_of_le_range_mulLeft_mulRight`: the bound for subspaces of
-  \(\{A C B\}\); `Kraus.exists_rank_le_of_lt_finrank_of_le_range_rectTwoSidedMul` is the resulting
-  existence of a nonzero matrix of small rank.
-* `Kraus.finrank_le_finrank_inf_ker_mulRight_add`: a lower bound on right kernels.
+  \(\{A C B\}\).
+* `Kraus.rank_mul_rank_le_of_rank_gt`: the two bounds together on the two parts of the
+  rank--nullity identity, the rank product bound for split zero-error witnesses.
 
 ## References
 
@@ -70,36 +70,6 @@ def rectTwoSidedMul {p q r s : Type*} [Fintype q] [Fintype r]
 theorem mulLeft_comp_mulRight_eq_rectTwoSidedMul {D : ℕ} (A B : Matrix (Fin D) (Fin D) ℂ) :
     (LinearMap.mulLeft ℂ A).comp (LinearMap.mulRight ℂ B) = rectTwoSidedMul A B :=
   LinearMap.ext fun C ↦ by simp [rectTwoSidedMul, Matrix.mul_assoc]
-
-/-- The elements of a subspace \(S\) with \(A C B = 0\) and \((1 - A) C B = 0\) are those with
-\(C B = 0\). -/
-lemma inf_ker_rectTwoSidedMul_compl_left {D : ℕ}
-    (S : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) (A B : Matrix (Fin D) (Fin D) ℂ) :
-    S ⊓ LinearMap.ker (rectTwoSidedMul A B) ⊓ LinearMap.ker (rectTwoSidedMul (1 - A) B) =
-      S ⊓ LinearMap.ker (LinearMap.mulRight ℂ B) := by
-  rw [inf_assoc]
-  congr 1
-  ext C
-  change A * C * B = 0 ∧ (1 - A) * C * B = 0 ↔ C * B = 0
-  rw [Matrix.sub_mul, Matrix.sub_mul, Matrix.one_mul]
-  refine ⟨fun ⟨h₁, h₂⟩ ↦ by rwa [h₁, sub_zero] at h₂, fun h ↦ ?_⟩
-  rw [Matrix.mul_assoc, h, Matrix.mul_zero, sub_zero]
-  exact ⟨rfl, rfl⟩
-
-/-- The elements of a subspace \(S\) with \(A C B = 0\) and \(A C (1 - B) = 0\) are those with
-\(A C = 0\). -/
-lemma inf_ker_rectTwoSidedMul_compl_right {D : ℕ}
-    (S : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) (A B : Matrix (Fin D) (Fin D) ℂ) :
-    S ⊓ LinearMap.ker (rectTwoSidedMul A B) ⊓ LinearMap.ker (rectTwoSidedMul A (1 - B)) =
-      S ⊓ LinearMap.ker (LinearMap.mulLeft ℂ A) := by
-  rw [inf_assoc]
-  congr 1
-  ext C
-  change A * C * B = 0 ∧ A * C * (1 - B) = 0 ↔ A * C = 0
-  rw [Matrix.mul_sub, Matrix.mul_one]
-  refine ⟨fun ⟨h₁, h₂⟩ ↦ by rwa [h₁, sub_zero] at h₂, fun h ↦ ?_⟩
-  rw [h, Matrix.zero_mul, sub_zero]
-  exact ⟨rfl, rfl⟩
 
 lemma finrank_range_rectTwoSidedMul {p q r s : ℕ}
     (A : Matrix (Fin p) (Fin q) ℂ) (B : Matrix (Fin r) (Fin s) ℂ) :
@@ -597,7 +567,7 @@ theorem finrank_le_mul_sub_of_forall_rank_gt {m n r : ℕ}
     exact h.trans htot
   let b : Module.Basis (Fin s) ℂ V := Module.finBasis ℂ V
   let L : Fin s → (Matrix (Fin m) (Fin n) ℂ →ₗ[ℂ] ℂ) := fun t ↦
-    (Finsupp.lapply t).comp (b.repr.toLinearMap.comp U.mkQ)
+    (FunLike.evalLinearMap _ _ t).comp (b.repr.toLinearMap.comp U.mkQ)
   let ℓ : Fin s → MvPolynomial (Fin m × Fin n) ℂ := fun t ↦
     ∑ i : Fin m, ∑ j : Fin n,
       MvPolynomial.C (L t (Matrix.single i j (1 : ℂ))) * MvPolynomial.X (i, j)
@@ -817,17 +787,28 @@ theorem finrank_le_mul_sub_of_le_range_rectTwoSidedMul {p q r s t : ℕ}
   rw [← hVfin]
   exact finrank_le_mul_sub_of_forall_rank_gt V hVrank
 
-/-- **Low-rank elements of large rectangular slices.** A subspace of the matrices \(A C B\) of
-dimension greater than \((\operatorname{rank}(A) - t)_+ (\operatorname{rank}(B) - t)_+\) contains
-a nonzero matrix of rank at most \(t\). -/
-theorem exists_rank_le_of_lt_finrank_of_le_range_rectTwoSidedMul {p q r s t : ℕ}
-    {A : Matrix (Fin p) (Fin q) ℂ} {B : Matrix (Fin r) (Fin s) ℂ}
-    {U : Submodule ℂ (Matrix (Fin p) (Fin s) ℂ)}
-    (hU_le : U ≤ LinearMap.range (rectTwoSidedMul A B))
-    (hU : (A.rank - t) * (B.rank - t) < Module.finrank ℂ U) :
-    ∃ M ∈ U, M ≠ 0 ∧ M.rank ≤ t := by
-  by_contra! h
-  exact absurd (finrank_le_mul_sub_of_le_range_rectTwoSidedMul hU_le h) (not_le.mpr hU)
+/-- **Rank product bound from the two halves of a reshaped witness.** Let
+\(X, Y \in M_{m \times n}(\mathbb{C})\) and \(S \subseteq M_m(\mathbb{C})\). If every nonzero
+\(Y^\dagger A X\) with \(A \in S\) has rank greater than \(s\), and every nonzero element of
+\(S^\perp\) of the form \(X C Y^\dagger\) has rank greater than \(t\), then
+\(xy \le (x - s)(y - s) + (x - t)(y - t)\) for \(x = \operatorname{rank}(X)\) and
+\(y = \operatorname{rank}(Y)\). -/
+theorem rank_mul_rank_le_of_rank_gt {m n s t : ℕ}
+    (S : Submodule ℂ (Matrix (Fin m) (Fin m) ℂ)) (X Y : Matrix (Fin m) (Fin n) ℂ)
+    (h₁ : ∀ A ∈ S, Yᴴ * A * X ≠ 0 → s < (Yᴴ * A * X).rank)
+    (h₂ : ∀ Z ∈ (Matrix.traceBilinForm (Fin m)).orthogonal S,
+      Z ∈ LinearMap.range (rectTwoSidedMul X Yᴴ) → Z ≠ 0 → t < Z.rank) :
+    X.rank * Y.rank ≤ (X.rank - s) * (Y.rank - s) + (X.rank - t) * (Y.rank - t) := by
+  have hsum := finrank_map_add_finrank_inf_range_rect_eq S X Y
+  have hY : Yᴴ.rank = Y.rank := Matrix.rank_conjTranspose Y
+  have hW₁ := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (t := s)
+    (U := S.map (rectTwoSidedMul Yᴴ X)) (by rintro _ ⟨A, _, rfl⟩; exact ⟨A, rfl⟩)
+    (by rintro _ ⟨A, hA, rfl⟩ hne; exact h₁ A hA hne)
+  have hW₂ := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (t := t) inf_le_right
+    fun Z hZ hne ↦ h₂ Z hZ.1 hZ.2 hne
+  rw [hY] at hW₁ hW₂
+  simp only at hsum
+  nlinarith [Nat.mul_comm (Y.rank - s) (X.rank - s)]
 
 variable {D : ℕ}
 
@@ -870,23 +851,6 @@ theorem finrank_le_mul_sub_of_le_range_mulLeft_mulRight {A B : Mat} {r : ℕ}
     Module.finrank ℂ U ≤ (A.rank - r) * (B.rank - r) := by
   rw [mulLeft_comp_mulRight_eq_rectTwoSidedMul] at hU_le
   exact finrank_le_mul_sub_of_le_range_rectTwoSidedMul hU_le hU_rank
-
-/-- **Large right kernels.** If every nonzero product \(A P\) with \(A\) in the subspace \(U\) has
-rank greater than \(t\), then
-\(\dim_{\mathbb{C}} U \le \dim_{\mathbb{C}}\{A \in U : A P = 0\} +
-(D - t)_+ (\operatorname{rank}(P) - t)_+\). -/
-theorem finrank_le_finrank_inf_ker_mulRight_add {P : Mat} {t : ℕ} (U : Submodule ℂ Mat)
-    (hU : ∀ A ∈ U, A * P ≠ 0 → t < (A * P).rank) :
-    Module.finrank ℂ U ≤
-      Module.finrank ℂ (U ⊓ LinearMap.ker (LinearMap.mulRight ℂ P) : Submodule ℂ Mat) +
-        (D - t) * (P.rank - t) := by
-  have h := finrank_le_mul_sub_of_le_range_rectTwoSidedMul (A := (1 : Mat)) (B := P) (t := t)
-    (U := U.map (LinearMap.mulRight ℂ P))
-    (by rintro _ ⟨A, _, rfl⟩; exact ⟨A, by simp [rectTwoSidedMul]⟩)
-    (by rintro _ ⟨A, hA, rfl⟩ hne; exact hU A hA hne)
-  rw [Matrix.rank_one, Fintype.card_fin] at h
-  have := finrank_map_add_inf_ker U (LinearMap.mulRight ℂ P)
-  omega
 
 end Kraus
 

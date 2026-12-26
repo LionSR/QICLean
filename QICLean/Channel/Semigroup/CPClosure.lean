@@ -28,7 +28,7 @@ The exponential `exp(tL)` of a completely positive generator `L` is completely p
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 7][Wolf2012Quantum]
 
-Also includes the merged declarations for:
+The module also treats:
 Generator Definitions for Quantum Dynamical Semigroups.
 -/
 

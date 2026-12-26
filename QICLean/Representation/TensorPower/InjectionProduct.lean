@@ -102,7 +102,7 @@ theorem copyKronecker_apply (G : Matrix (Fin m → Ω) (Fin m → Ω) ℂ)
 /-- `‖G ⊗ H‖ ≤ ‖G‖ ‖H‖`. -/
 theorem l2_opNorm_copyKronecker_le (G : Matrix (Fin m → Ω) (Fin m → Ω) ℂ)
     (H : Matrix (Fin n → Ω) (Fin n → Ω) ℂ) : ‖copyKronecker G H‖ ≤ ‖G‖ * ‖H‖ := by
-  rw [copyKronecker, l2_opNorm_reindex_equiv]
+  rw [copyKronecker, l2_opNorm_reindex]
   have : G ⊗ₖ H = (G ⊗ₖ (1 : Matrix (Fin n → Ω) (Fin n → Ω) ℂ)) *
       ((1 : Matrix (Fin m → Ω) (Fin m → Ω) ℂ) ⊗ₖ H) := by
     rw [← mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]

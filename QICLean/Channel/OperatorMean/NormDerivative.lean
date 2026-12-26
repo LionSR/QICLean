@@ -216,7 +216,7 @@ theorem integrable_fourierWeight_mul_quadForm {M : Matrix n n ℂ} (hM : M.IsHer
 theorem filteredNormSq_eq {M : Matrix n n ℂ} (hM : M.PosDef) (pre : n → ℂ) :
     filteredNormSq M pre = (star pre ⬝ᵥ (M ^ (-(1 / 2) : ℝ) *ᵥ pre)).re := by
   unfold filteredNormSq filteredRaw
-  rw [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, (hM.rpow_isHermitian _).eq,
+  rw [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, (isHermitian_rpow _ _).eq,
     hM.rpow_mul_rpow]
   norm_num
 
@@ -317,7 +317,6 @@ theorem star_dotProduct_filteredVector {M : Matrix n n ℂ} (hM : M.PosDef) {pre
   simp only [smul_eq_mul, Complex.star_def, map_inv₀, Complex.conj_ofReal]
   rw [← Complex.ofReal_inv, ← Complex.ofReal_mul, ← Complex.ofReal_mul, ← mul_assoc,
     ← mul_inv, Real.mul_self_sqrt hN.le, inv_mul_cancel₀ hN.ne', Complex.ofReal_one]
-
 
 /-- Conjugating a sum `G' M G + G D G + G M G' = 0` into the eigenbasis of `M`. -/
 theorem relation_eigen {M G' D : Matrix n n ℂ} (hM : M.PosDef)
@@ -523,7 +522,6 @@ theorem filteredNormSq_le_of_scalar_floor {M : Matrix ι ι ℂ} (hM : M.PosDef)
       (hM.rpow_le_smul_one_of_scalar_floor hb (by norm_num : (-(1 / 2) : ℝ) ≤ 0) hfloor)
       pre
 
-
 /-- A polynomial scalar metric floor gives a logarithmic filtered-norm bound
 for every prevector of norm at most one, including the zero prevector.
 Auxiliary logarithmic estimate for OpenAI, `07-comparators.tex`, lines 603--621. -/
@@ -551,7 +549,6 @@ theorem log_filteredNormSq_le_of_rpow_floor {M : Matrix ι ι ℂ} (hM : M.PosDe
             (Real.rpow_nonneg (le_trans zero_le_one hx) (-C)) (-(1 / 2) : ℝ)))
     simpa only [Real.log_rpow (zero_lt_one.trans_le hx)] using
       Real.log_le_log (filteredNormSq_pos hM hzero) hbound
-
 
 end Matrix.Transport
 

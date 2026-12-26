@@ -24,9 +24,16 @@
     $T_-=T_+=T$.
 \end{proof}
 
+\begin{tntensors}
+\tndeclare{L}{gate, orange, right*1}
+\tndeclare{A}{gate, orange, left*1, right*1}
+\tndeclare{R}{gate, orange, left*1}
+\tndeclare{l,s,r}{state, green}
+\end{tntensors}
 Let $\mathcal H=\mathcal H_L\otimes\mathcal H_M\otimes\mathcal H_R$ and let
 $b_j$ be an orthonormal basis of common eigenvectors of a Hamiltonian $H$ and
-an operator $K$, with $Hb_j=h_jb_j$ and $Kb_j=k_jb_j$. The low-energy space is
+an operator $K$, with $Hb_j=h_jb_j$ and $Kb_j=k_jb_j$ for real numbers
+$h_j,k_j$. The low-energy space is
 $T=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
 
 \begin{definition}[Spectral projector]
@@ -37,7 +44,9 @@ $T=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
     parameter $\Delta$ if $h_j\le\eta_0$ implies $k_j\ge1$ and $h_j\ge\eta_1$
     implies $k_j^2\le\Delta$. This is Definition~def:spectral-AGSP
     of~\cite[lines 570--581]{Arad2016RigorousRG} with closed spectral
-    conditions and without positivity of $K$; with the printed open
+    conditions, without positivity of $K$, and without the decomposition
+    $K=\sum_{i=1}^{D^2}L_i\otimes A_i\otimes R_i$, which is a separate
+    hypothesis of Theorem~\ref{thm:viable_spectral_projector}; with the printed open
     conditions the lemma below fails at the eigenvalue
     $\eta_0$~\cite{gap:alvv16_spectral_projector_boundary}.
 \end{definition}
@@ -83,10 +92,12 @@ $T=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
     $A_iS$. By the previous theorem, $K$ satisfies the hypotheses of the
     error reduction by a contraction, so
     $K(\mathcal H_L\otimes S\otimes\mathcal H_R)$ is
-    $\Delta/(1-\delta)^2$-close to $T$. Each
-    $K((l\otimes s)\otimes r)=\sum_i(L_il\otimes A_is)\otimes R_ir$ lies in
-    $\mathcal H_L\otimes V\otimes\mathcal H_R$, and closeness passes to the
-    larger subspace.
+    $\Delta/(1-\delta)^2$-close to $T$. It lies in
+    $\mathcal H_L\otimes V\otimes\mathcal H_R$, since
+    \begin{tnmath}
+        \[ K(l\otimes s\otimes r) = \tn{ L & A & R \\ l & s & r } = \sum_iL_il\otimes A_is\otimes R_ir , \]
+    \end{tnmath}
+    and closeness passes to the larger subspace.
 \end{proof}
 
 \begin{theorem}[Dimension of a finite sum of linear images]
@@ -100,20 +111,14 @@ $T=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
     \begin{align}
         \dim_{\mathbb K}V\le |I|\dim_{\mathbb K}S.\notag
     \end{align}
-    The spaces $E,F$ need not be finite-dimensional or complete, and $I$ may be empty.
     This is the dimension estimate used in
     \cite[Lemma~2.9 and Proposition~4.10]{Arad2016RigorousRG}.
 \end{theorem}
 \begin{proof}
     \leanok
-    Each restriction $A_i|_S$ has image of dimension at most
-    $\dim_{\mathbb K}S$. The dimension of a finite sum of subspaces is at most
-    the sum of their dimensions, so
-    \begin{align}
-        \dim_{\mathbb K}V
+    $\dim_{\mathbb K}V
         \le\sum_{i\in I}\dim_{\mathbb K}(A_iS)
-        \le |I|\dim_{\mathbb K}S.\notag
-    \end{align}
+        \le |I|\dim_{\mathbb K}S$.
 \end{proof}
 
 \section{Distinct lower and upper targets}
@@ -136,10 +141,10 @@ $T=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
 \begin{proof}\leanok
     \uses{thm:subspace_close_nested_contract, thm:subspace_close_mono,
         thm:finite_image_span_dimension, lem:tensor_family_image_containment}
-    Apply nested-target error reduction to $S\otimes\mathcal H_R$.
-    The identity $K(s\otimes r)=\sum_i A_is\otimes R_ir$ places its
-    image in $V\otimes\mathcal H_R$. Closeness passes to this larger
-    space, and the dimension bound follows by summing the image dimensions.
+    Apply nested-target error reduction to $S\otimes\mathcal H_R$. By
+    Lemma~\ref{lem:tensor_family_image_containment} its image lies in
+    $V\otimes\mathcal H_R$, and closeness passes to this larger
+    space. The dimension bound is Theorem~\ref{thm:finite_image_span_dimension}.
 \end{proof}
 
 \begin{theorem}[Contraction at distinct spectral cutoffs]
@@ -190,7 +195,6 @@ $T=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
     then $V=\sum_{i\in I}A_iS$ has dimension at most $|I|\dim S$ and
     is $\Delta/(1-\delta)^2$-viable for
     $T_-=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
-    No absence of spectrum in $(\eta_0,\eta_1)$ is assumed.
     This gives the error-reduction step of
     \cite[Theorem~4.8, lines 1027--1041]{Arad2016RigorousRG}
     for a supplied finite tensor decomposition.
@@ -224,8 +228,6 @@ $T=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
     $\delta<1$, then $\dim V\le N\dim S$ and $V$ is
     $\Delta/(1-\delta)^2$-viable for $T_a$, where
     $\Delta=4\exp(-4n\sqrt{(b-a)/(u-a)})$.
-    The polynomial decompositions are explicit assumptions of this
-    auxiliary statement; no spectral gap between $a$ and $b$ is assumed.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:chebyshev_spectral_projector, thm:viable_spectral_distinct_cutoffs}
@@ -236,6 +238,11 @@ $T=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
     spectral error reduction between the two cutoffs.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A}{gate, orange, right*1}
+    \tndeclare{B}{gate, orange, left*1}
+    \tndeclare{s,f}{state, green}
+\end{tntensors}
 \begin{lemma}[The image of a finite tensor family]
     \label{lem:tensor_family_image_containment}
     \lean{Submodule.tmul_mem_tensorProd, Submodule.tensorProd_le_iff,
@@ -249,10 +256,11 @@ $T=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
     \cite[Lemma~l:er, lines 606--622]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
-    A tensor product of subspaces lies in a subspace precisely when all
-    its elementary tensors do. For $s\in S$ and $f\in F$,
-    $K(s\otimes f)=\sum_i A_is\otimes B_if$, and every summand belongs
-    to $V\otimes F$.
+    For $s\in S$ and $f\in F$,
+    \begin{tnmath}
+        \[ K(s\otimes f) = \tn{ A : right=@i & B : left=@i \\ s & f } = \sum_i A_is\otimes B_if \in V\otimes F , \]
+        \end{tnmath}
+        and elementary tensors span $S\otimes F$.
 \end{proof}
 
 \begin{lemma}[Normalized reduction by a finite tensor family]
@@ -269,8 +277,6 @@ $T=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
     $0\le\delta<1$, then $V=\sum_iA_iS$ has dimension at most
     $|I|\dim S$ and is $\Delta\delta/(1-\delta+\Delta\delta)$-viable
     for $T$. In particular this holds with $T_+=T$.
-    The low-band operator need not be the identity or have a constant
-    eigenvalue on $T$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:subspace_nested_error_reduction_sharp,

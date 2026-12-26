@@ -9,7 +9,9 @@ public import QICLean.Entropy.Surprisal.GapSurprisal
 public import QICLean.Algebra.PartialTrace
 public import QICLean.Entropy.VonNeumann.Entropy
 public import QICLean.Spectral.Eigenvalue.KyFanNorm
+import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Analysis.Norm.ContractionChain
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Marginal moment and tail bounds under a global spectral gap
@@ -57,15 +59,9 @@ section Unitary
 
 variable {m : Type*} [Fintype m] [DecidableEq m]
 
-theorem norm_le_one_of_conjTranspose_mul_self {V : Matrix m m ℂ} (hV : Vᴴ * V = 1) :
-    ‖V‖ ≤ 1 := by
-  have h := l2_opNorm_conjTranspose_mul_self V
-  rw [hV] at h
-  nlinarith [norm_nonneg V, Matrix.l2_opNorm_one_le (n := m)]
-
 theorem norm_mul_mul_conjTranspose_le {V : Matrix m m ℂ} (hV : Vᴴ * V = 1)
     (X : Matrix m m ℂ) : ‖V * X * Vᴴ‖ ≤ ‖X‖ := by
-  have h1 := norm_le_one_of_conjTranspose_mul_self hV
+  have h1 := l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hV
   have h2 : ‖Vᴴ‖ ≤ 1 := by rw [l2_opNorm_conjTranspose]; exact h1
   calc ‖V * X * Vᴴ‖ ≤ ‖V‖ * ‖X‖ * ‖Vᴴ‖ := by
         refine (l2_opNorm_mul _ _).trans ?_
@@ -73,16 +69,6 @@ theorem norm_mul_mul_conjTranspose_le {V : Matrix m m ℂ} (hV : Vᴴ * V = 1)
         exact l2_opNorm_mul _ _
     _ ≤ 1 * ‖X‖ * 1 := by gcongr
     _ = ‖X‖ := by ring
-
-theorem norm_toEuclideanLin_of_conjTranspose_mul_self {V : Matrix m m ℂ} (hV : Vᴴ * V = 1)
-    (x : EuclideanSpace ℂ m) : ‖toEuclideanLin V x‖ = ‖x‖ := by
-  have h : ⟪toEuclideanLin V x, toEuclideanLin V x⟫_ℂ = ⟪x, x⟫_ℂ := by
-    rw [← LinearMap.adjoint_inner_right, ← toEuclideanLin_conjTranspose_eq_adjoint]
-    congr 1
-    simp only [toLpLin_apply, mulVec_mulVec, hV, one_mulVec]
-  rw [inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K] at h
-  have h2 : ‖toEuclideanLin V x‖ ^ 2 = ‖x‖ ^ 2 := by exact_mod_cast h
-  exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp h2
 
 end Unitary
 
@@ -162,11 +148,6 @@ theorem schmidtRow_cutBasisChange_inner {Ψ : EuclideanSpace ℂ (α × β)} {ρ
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun a' _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
   ring
-
-theorem toEuclideanLin_mul_apply {m : Type*} [Fintype m] [DecidableEq m] (A B : Matrix m m ℂ)
-    (x : EuclideanSpace ℂ m) :
-    toEuclideanLin (A * B) x = toEuclideanLin A (toEuclideanLin B x) := by
-  simp [toLpLin_apply, mulVec_mulVec]
 
 end Transport
 

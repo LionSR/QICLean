@@ -234,7 +234,7 @@ private theorem error_le {y : ℝ} (hy : y ≤ 1 / 5) : y ^ 1 / (1 - y) ≤ 1 / 
 
 include hP in
 omit [Fintype κ] [DecidableEq κ] [Fintype M] [DecidableEq M] in
-private theorem norm_proj_le (μ : M) : ‖P.term μ‖ ≤ 1 := IsStarProjection.norm_le _ (hP μ)
+private theorem norm_proj_le (μ : M) : ‖P.term μ‖ ≤ 1 := IsStarProjection.norm_le (hP μ)
 
 include hΦ1 hP ht hΔ hy in
 /-- The parent terms are close to the projections. -/

@@ -9,8 +9,7 @@
 
 \begin{proof}
     \leanok
-    The adjoint of a permutation matrix is the matrix of its inverse permutation.
-    Their product is the identity matrix.
+    Its adjoint is the matrix of the inverse permutation.
 \end{proof}
 
 \begin{theorem}[Vanishing trace pairing with a unitary matrix]
@@ -28,5 +27,12 @@
     Let $P$ be the permutation matrix of a cyclic permutation of the $d$
     coordinates. Since $d\ge2$, this permutation has no fixed point, so every
     diagonal entry of $P$ vanishes. The matrix $U=VPV^*$ is unitary, and
-    $\operatorname{tr}(AU)=\operatorname{tr}(DP)=0$.
+    \begin{tntensors}
+        \tndeclare{D}{matrix, gray}
+        \tndeclare{P}{matrix, yellow}
+        \tndeclare{V,V^*}{matrix, violet}
+    \end{tntensors}
+    \begin{tnmath}
+        \[ \operatorname{tr}(AU) = \tn[trace]{ V & D & V^* & V & P & V^* } = \tn[trace]{ D & P } = \sum_iD_{ii}P_{ii} = 0 . \]
+    \end{tnmath}
 \end{proof}

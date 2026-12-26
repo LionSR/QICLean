@@ -8,6 +8,7 @@ module
 public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Analysis.Norm.KroneckerNormExact
 import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # The operator norm of a Kronecker product of a finite family
@@ -53,12 +54,12 @@ theorem l2_opNorm_piKronecker [∀ k, Fintype (ι k)] [∀ k, Fintype (κ k)] [�
         (1 : Matrix Unit Unit ℂ) := by
       ext x y
       simp
-    rw [e, l2_opNorm_reindex_rect, CStarRing.norm_one, Finset.univ_eq_empty, Finset.prod_empty]
+    rw [e, l2_opNorm_reindex, CStarRing.norm_one, Finset.univ_eq_empty, Finset.prod_empty]
   | succ k ih =>
     obtain ⟨v⟩ : Nonempty ν := Fintype.card_pos_iff.mp (h ▸ Nat.succ_pos k)
     have hcard : Fintype.card {j // j ≠ v} = k := by
       rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq, h, Nat.add_sub_cancel]
-    rw [piKronecker_eq_reindex_kronecker K v, l2_opNorm_reindex_rect, l2_opNorm_kronecker,
+    rw [piKronecker_eq_reindex_kronecker K v, l2_opNorm_reindex, l2_opNorm_kronecker,
       ih (fun j : {j // j ≠ v} ↦ K j) hcard, Fintype.prod_eq_mul_prod_subtype_ne _ v]
 
 /-- The operator norm of a Kronecker product is bounded by the product of its factor norms. -/

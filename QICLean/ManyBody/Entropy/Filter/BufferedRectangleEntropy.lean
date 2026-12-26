@@ -14,6 +14,7 @@ import QICLean.Analysis.Real.HarmonicWeights
 import QICLean.Entropy.Surprisal.TailRadiusWeights
 import Mathlib.Analysis.Complex.ExponentialBounds
 import QICLean.ManyBody.Sites.Lattice.SupportCounting
+import QICLean.Analysis.Real.WeightedCesaroMean
 
 /-!
 # Conditional entropy in a buffered rectangle
@@ -38,10 +39,9 @@ Moved from TNLean, `TNLean/Lattice/BufferedRectangleEntropy.lean`. Changes: name
 
 ## Main results
 
-* `ManyBody.condEntropy_le_initialBufferConst`: the integer-clearance specialization at the
-  named constants `initialPaddingScale`, `initialPaddingConst` and `initialBufferConst`.
-* `ManyBody.exists_condEntropy_le_initialBuffer`: the integer-clearance specialization of
-  Lemma 3.2 (`lem:initial-buffer`).
+* `ManyBody.condEntropy_le_initialBufferConst`: the integer-clearance specialization of Lemma 3.2
+  (`lem:initial-buffer`) at the named constants `initialPaddingScale`, `initialPaddingConst` and
+  `initialBufferConst`.
 * `ManyBody.cutLogBudget_stripInterval_le`: the cut budget of a column interval of a rectangle,
   linear in its width.
 
@@ -59,14 +59,6 @@ open scoped Matrix.Norms.L2Operator
 
 namespace ManyBody
 
-/-- Shifting the index of a finite sum from `0, …, m-1` to `1, …, m`. -/
-theorem sum_range_succ_eq_sum_Icc {M : Type*} [AddCommMonoid M] (f : ℕ → M) (m : ℕ) :
-    ∑ j ∈ Finset.range m, f (j + 1) = ∑ j ∈ Finset.Icc 1 m, f j := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Finset.sum_range_succ, ih, Finset.sum_Icc_succ_top (by omega)]
-
 /-- The dimension `q^{|X|}` of an admissible support is at most `q^{v_R}`,
 `v_R = 1 + 2 R (R + 1)`. -/
 theorem supportDim_le {Λ : Finset (ℤ × ℤ)} {q R : ℕ} (hq : 1 ≤ q) (X : AdmissibleSupport Λ R) :
@@ -75,12 +67,6 @@ theorem supportDim_le {Λ : Finset (ℤ × ℤ)} {q R : ℕ} (hq : 1 ≤ q) (X :
   exact Nat.pow_le_pow_right hq (card_support_le_diamond (G := planeDomainGraph Λ) Subtype.val
     Subtype.val_injective (fun _ _ ↦ latticeL1Distance_le_one_of_planeDomainGraph_adj) X.val R
       X.property.2)
-
-/-- Every admissible support has positive Hilbert-space dimension when the local
-dimension is positive. -/
-theorem one_le_supportDim {Λ : Finset (ℤ × ℤ)} {q R : ℕ} (hq : 1 ≤ q)
-    (X : AdmissibleSupport Λ R) : 1 ≤ Entropy.supportDim (fun _ : ↥Λ ↦ q) X.val :=
-  one_le_supportDim_const hq X.val
 
 /-- The cut parameter of Lemma 3.1 grows at most linearly with the number of crossing
 supports: `ℬ ≤ 1 + |𝒞| log² (e q^{v_R})`. -/
@@ -93,7 +79,7 @@ theorem cutLogBudget_le_card {Λ : Finset (ℤ × ℤ)} {q R : ℕ} (hq : 1 ≤ 
         ≤ Real.log (Real.exp 1 * (q : ℝ) ^ (1 + 2 * R * (R + 1))) ^ 2 := by
     intro X _
     have h1 : (1 : ℝ) ≤ Entropy.supportDim (fun _ : ↥Λ ↦ q) X.val := by
-      exact_mod_cast one_le_supportDim hq X
+      exact_mod_cast one_le_supportDim_const hq X.val
     have h2 : (Entropy.supportDim (fun _ : ↥Λ ↦ q) X.val : ℝ) ≤
         (q : ℝ) ^ (1 + 2 * R * (R + 1)) := by
       exact_mod_cast supportDim_le hq X
@@ -161,7 +147,7 @@ private theorem le_sum_inv_contour {R Cpad r : ℕ} {Zmin : ℝ} (hr : 1 ≤ r) 
       rw [Nat.cast_mul, Nat.cast_sub (by omega), Nat.cast_one] at h3
       linarith)
   have hsum : ∑ j ∈ Finset.Icc 1 m, 1 / (2 * (r : ℝ) + j * D) = Z := by
-    rw [← sum_range_succ_eq_sum_Icc (fun j : ℕ ↦ 1 / (2 * (r : ℝ) + j * D))]
+    rw [WeightedCesaro.sum_Icc_one_eq_sum_range (fun j : ℕ ↦ 1 / (2 * (r : ℝ) + j * D))]
     simp only [hZdef]; push_cast; rfl
   rw [hsum] at hlow
   refine le_trans ?_ hlow
@@ -370,7 +356,6 @@ theorem condEntropy_le_initialBuffer_of_constants {q R : ℕ} (hq : 1 ≤ q) {J 
   have hE : ∑ j ∈ Finset.range m, 4 * a j ^ 2 *
       ∑ i ∈ ManyBody.crossingTerms S (X ∪ T j),
         (Entropy.supportDim (fun _ : ↥Λ ↦ q) (S i) : ℝ) ^ 2 * J ≤ Δ / 2 := by
-    have hqJ : 0 ≤ (q : ℝ) ^ (2 * v) * J := by positivity
     have hterm : ∀ j ∈ Finset.range m, 4 * a j ^ 2 *
         ∑ i ∈ ManyBody.crossingTerms S (X ∪ T j),
           (Entropy.supportDim (fun _ : ↥Λ ↦ q) (S i) : ℝ) ^ 2 * J ≤
@@ -387,7 +372,6 @@ theorem condEntropy_le_initialBuffer_of_constants {q R : ℕ} (hq : 1 ≤ q) {J 
         _ = _ := by ring
     refine (Finset.sum_le_sum hterm).trans ?_
     rw [← Finset.mul_sum, hcost]
-    have hnum : 0 ≤ 4 * K * ((q : ℝ) ^ (2 * v) * J) := by positivity
     have h1 : 32 * K * (q : ℝ) ^ (2 * v) * J ≤ Zmin * Δ := (div_le_iff₀ hΔ).mp hZE
     rw [mul_div_assoc', div_le_div_iff₀ hZpos two_pos]
     nlinarith
@@ -423,7 +407,6 @@ theorem condEntropy_le_initialBuffer_of_constants {q R : ℕ} (hq : 1 ≤ q) {J 
   change 2 * (ManyBody.regionEntropy Ω (X ∪ Tbuf) - ManyBody.regionEntropy Ω Tbuf) ≤
     ManyBody.regionEntropy Ω X + _ - _ at key
   rw [sub_eq_add_neg] at key
-  have := add_le_add herr hlog
   linarith
 
 /-! ### The constants of Lemma 3.2 -/
@@ -498,35 +481,6 @@ theorem condEntropy_le_initialBufferConst (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ
   exact condEntropy_le_initialBuffer_of_constants hq hJ hΔ (le_max_left _ _)
     ((le_max_left _ _).trans (le_max_right _ _)) ((le_max_right _ _).trans (le_max_right _ _))
     hCR hCZ (by omega) h hh hhJ hΩ hgap hspan hsafe hr hQ₀ hpad
-
-/-- **Integer-clearance specialization of Lemma 3.2: conditional entropy in a buffered
-rectangle** (area-law manuscript,
-`lem:initial-buffer`, `02-initial.tex`, lines 240–256). For local dimension `q ≥ 1`, range
-`R`, term norm bound `J ≥ 0` and gap `Δ > 0` there are an integer `C_pad ≥ 1` and a constant
-`C_buf ≥ 0` with the following property, for every natural safety parameter `D₀ > 2R + 10`.
-Let `Ω` be a gapped ground vector of a finite-range Hamiltonian on a finite domain, `A` a cut,
-`Q` a safe rectangle, `r ≥ 1`, and `Q₀` a rectangle of size at most `r` with `Q₀^{+C_pad r} ⊆ Q`.
-Then for `X = A ∩ Q₀` and `T = (A ∩ Q₀^{+C_pad r}) \ X`,
-`S(X | T) = S(X ∪ T) - S(T) ≤ S(X)/2 + C_buf r`. -/
-theorem exists_condEntropy_le_initialBuffer (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 ≤ J)
-    (hΔ : 0 < Δ) :
-    ∃ Cpad : ℕ, 1 ≤ Cpad ∧ ∃ Cbuf : ℝ, 0 ≤ Cbuf ∧
-      ∀ D₀ : ℕ, 2 * R + 10 < D₀ →
-      ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-          (_ : ∀ X, ‖h.term X‖ ≤ J) (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-      ∀ (A : Finset (↥Λ)) (Q : IntRect), IsSafe Λ A D₀ Q →
-      ∀ r : ℕ, 1 ≤ r → ∀ Q₀ : IntRect, Q₀.size ≤ r →
-        (Q₀.dilate (Cpad * r)).toFinset ⊆ Q.toFinset →
-        ManyBody.regionEntropy Ω (rectRegion A Q₀ ∪
-            (rectRegion A (Q₀.dilate (Cpad * r)) \ rectRegion A Q₀)) -
-          ManyBody.regionEntropy Ω (rectRegion A (Q₀.dilate (Cpad * r)) \ rectRegion A Q₀) ≤
-        ManyBody.regionEntropy Ω (rectRegion A Q₀) / 2 + Cbuf * r :=
-  ⟨initialPaddingConst q R J Δ, one_le_initialPaddingConst q R J Δ, initialBufferConst q R J Δ,
-    initialBufferConst_nonneg q R hJ hΔ,
-        fun _ hD₀ _ h hh hhJ _ _ hΩ hgap hspan _ _ hsafe _ hr _ hQ₀ hpad ↦
-      condEntropy_le_initialBufferConst q R hq hJ hΔ hD₀ h hh hhJ hΩ hgap hspan hsafe hr hQ₀ hpad⟩
 
 /-- The width coefficient of the strip logarithmic cut budget. -/
 noncomputable def stripBudgetConst (q R : ℕ) : ℝ :=

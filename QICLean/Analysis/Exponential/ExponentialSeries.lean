@@ -8,6 +8,7 @@ module
 public import QICLean.Init.EmptyIndex
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # The exponential series in a complex Banach algebra
@@ -29,6 +30,7 @@ gives the action of the exponential of an operator on an eigenvector.
 * `ContinuousLinearMap.hasSum_exp_apply`: `exp T v = ∑ T ^ n v / n!`.
 * `ContinuousLinearMap.exp_apply_mem_of_forall_apply_mem`: closed `T`-invariant subspaces are
   invariant under `exp T`.
+* `Matrix.continuous_exp`: the matrix exponential is continuous.
 -/
 
 @[expose] public section
@@ -51,6 +53,13 @@ theorem exp_algebraMap_add {A : Type*} [NormedRing A] [NormedAlgebra ℂ A] [Com
   let : NormedAlgebra ℚ A := .restrictScalars ℚ ℂ A
   rw [exp_add_of_commute (Algebra.commutes c x), ← algebraMap_exp_comm, ← Complex.exp_eq_exp_ℂ,
     ← Algebra.smul_def]
+
+open scoped Matrix.Norms.L2Operator in
+/-- The matrix exponential is continuous. -/
+theorem Matrix.continuous_exp {n : Type*} [Fintype n] [DecidableEq n] :
+    Continuous (NormedSpace.exp : Matrix n n ℂ → Matrix n n ℂ) := by
+  let _ : NormedAlgebra ℚ (Matrix n n ℂ) := NormedAlgebra.restrictScalars ℚ ℂ _
+  exact NormedSpace.exp_continuous
 
 namespace ContinuousLinearMap
 

@@ -25,7 +25,6 @@ endomorphism, together with two facts about congruence by an invertible matrix.
   spanning matrix family gives invariance under every matrix.
 - `Matrix.injective_of_ker_all`: a nonzero matrix whose kernel is invariant under every
   endomorphism has trivial kernel.
-- `Matrix.span_range_gauge_eq_top`: an invertible similarity preserves the span of a family.
 - `Matrix.ungauge_scalar_of_conjugated_scalar`: an invertible congruence can be cancelled
   from a scalar matrix identity.
 -/
@@ -106,39 +105,6 @@ theorem injective_of_ker_all
     rw [← this]
     exact congr_fun h_ej i
   exact hX h_X_zero
-
-/-- Similarity by a matrix with nonzero determinant preserves the span of a matrix family. -/
-theorem span_range_gauge_eq_top {ι : Type*}
-    (T : ι → Matrix (Fin n) (Fin n) ℂ)
-    (hT : Submodule.span ℂ (Set.range T) = ⊤)
-    (S : Matrix (Fin n) (Fin n) ℂ) (hS : S.det ≠ 0) :
-    Submodule.span ℂ (Set.range fun i => S⁻¹ * T i * S) = ⊤ := by
-  let φ : Matrix (Fin n) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin n) (Fin n) ℂ :=
-    (LinearMap.mulLeft ℂ S⁻¹).comp (LinearMap.mulRight ℂ S)
-  have hφ_surj : Function.Surjective φ := by
-    intro N
-    refine ⟨S * N * S⁻¹, ?_⟩
-    simp only [φ, LinearMap.comp_apply, LinearMap.mulRight_apply, LinearMap.mulLeft_apply,
-      Matrix.mul_assoc]
-    rw [Matrix.nonsing_inv_mul _ (Ne.isUnit hS), mul_one,
-      Matrix.nonsing_inv_mul_cancel_left _ _ (Ne.isUnit hS)]
-  have himage : (⇑φ '' Set.range T) = Set.range fun i => S⁻¹ * T i * S := by
-    ext Y
-    constructor
-    · rintro ⟨X, ⟨i, rfl⟩, rfl⟩
-      refine ⟨i, ?_⟩
-      simp only [φ, LinearMap.comp_apply, LinearMap.mulRight_apply,
-        LinearMap.mulLeft_apply, Matrix.mul_assoc]
-    · rintro ⟨i, rfl⟩
-      refine ⟨T i, ⟨i, rfl⟩, ?_⟩
-      simp only [φ, LinearMap.comp_apply, LinearMap.mulRight_apply,
-        LinearMap.mulLeft_apply, Matrix.mul_assoc]
-  calc
-    Submodule.span ℂ (Set.range fun i => S⁻¹ * T i * S) =
-        Submodule.map φ (Submodule.span ℂ (Set.range T)) := by
-      simpa [himage] using (Submodule.map_span (f := φ) (s := Set.range T)).symm
-    _ = Submodule.map φ ⊤ := by rw [hT]
-    _ = ⊤ := by rw [Submodule.map_top]; exact LinearMap.range_eq_top.2 hφ_surj
 
 /-- Cancel an invertible matrix from a scalar congruence identity. -/
 theorem ungauge_scalar_of_conjugated_scalar

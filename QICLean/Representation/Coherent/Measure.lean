@@ -14,6 +14,7 @@ import QICLean.Representation.Permutation.TrivialLabel
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Analysis.Matrix.Order
+import QICLean.Representation.Permutation.IsotypicDimension
 
 /-!
 # The coherent measure of a symmetric density matrix
@@ -107,8 +108,7 @@ theorem trace_symProj_ne_zero (a : Ω) : (symProj (copyPerm Ω k)).trace ≠ 0 :
   obtain ⟨l₀, hl₀⟩ := exists_labelProj_eq_symProj (G := Equiv.Perm (Fin k)) (X := Fin k → Ω)
   have hzero : symProj (copyPerm Ω k) = 0 := by
     rw [← hl₀] at h0 ⊢
-    exact eq_zero_of_isHermitian_of_mul_self_of_trace (isHermitian_labelProj _ l₀)
-      (labelProj_mul_self _ l₀) h0
+    exact eq_zero_of_mul_self_of_trace_eq_zero (labelProj_mul_self _ l₀) h0
   have hv := symProj_mulVec_of_mem (copyPerm Ω k)
     (tensorVec_mem_symmetricSubspace (k := k) (Pi.single a (1 : ℂ)))
   rw [hzero, zero_mulVec] at hv

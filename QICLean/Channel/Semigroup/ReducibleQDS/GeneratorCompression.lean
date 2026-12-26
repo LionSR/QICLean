@@ -140,7 +140,7 @@ theorem generator_preserves_compression_of_blockUpperTriangular
     GeneratorPreservesCompression F.toLinearMap P := by
   -- Right multiplication by `P` of a block-upper-triangular matrix, and its adjoint.
   have hright {A : Mat} (hA : (1 - P) * A * P = 0) : A * P = P * A * P :=
-    sub_eq_zero.1 (by simpa only [sub_mul, one_mul] using hA)
+    mul_eq_mul_mul_of_one_sub_mul_mul_eq_zero hA
   have hleft {A : Mat} (hA : (1 - P) * A * P = 0) : P * Aᴴ = P * Aᴴ * P := by
     simpa only [conjTranspose_mul, hP.1.eq, Matrix.mul_assoc] using
       congrArg conjTranspose (hright hA)

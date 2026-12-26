@@ -67,7 +67,7 @@ def frame (g : OriginalGate D X Y) : OriginalGate D (fun p ↦ W p × X p) (fun 
   ofWeightedGate (GateFrame.frame W g.toWeightedGate) g.card_ne_one
     (WeightedGate.isAllowed_frame g.monomials_allowed)
     ((congrArg norm (WeightedGate.isCompatible_frame g.toWeightedGate ())).trans_le
-      ((l2_opNorm_reindex_le _ _ _).trans
+      ((l2_opNorm_reindex _ _ _).le.trans
         ((l2_opNorm_one_kronecker_le _).trans g.norm_ev_le_one)))
 
 /-- The gate expansion of a framed original gate is the framed gate expansion. -/

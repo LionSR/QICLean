@@ -69,24 +69,6 @@ theorem sourceContraction_apply_apply
     coeff x a b * (∏ p, X p (x p).1 (x p).2)
   exact mul_comm _ _
 
-/-- Expand corrections at a specified finite set of positions, leaving every other
-source exact. This is an identity of actual matrix contractions. -/
-theorem sourceContraction_piecewise_add
-    (coeff : ((p : P) → R p × C p) → Matrix m n ℂ)
-    (X E : (p : P) → Matrix (R p) (C p) ℂ) (T : Finset P) :
-    sourceContraction coeff (T.piecewise (E + X) X) =
-      ∑ S ∈ T.powerset, sourceContraction coeff (S.piecewise E X) :=
-  (sourceContraction coeff).map_piecewise_add E X T
-
-/-- Replacing every source by an exact source plus a correction expands over the
-subsets of positions, independently of the number of branch labels. -/
-theorem sourceContraction_add
-    (coeff : ((p : P) → R p × C p) → Matrix m n ℂ)
-    (X E : (p : P) → Matrix (R p) (C p) ℂ) :
-    sourceContraction coeff (E + X) =
-      ∑ S : Finset P, sourceContraction coeff (S.piecewise E X) :=
-  (sourceContraction coeff).map_add_univ E X
-
 /-- Subtracting the exact contraction removes exactly the empty correction subset. -/
 theorem sourceContraction_piecewise_sub
     (coeff : ((p : P) → R p × C p) → Matrix m n ℂ)
@@ -94,7 +76,7 @@ theorem sourceContraction_piecewise_sub
     sourceContraction coeff (T.piecewise (E + X) X) - sourceContraction coeff X =
       ∑ S ∈ T.powerset.erase ∅, sourceContraction coeff (S.piecewise E X) := by
   classical
-  rw [sourceContraction_piecewise_add]
+  rw [(sourceContraction coeff).map_piecewise_add E X T]
   simp
 
 /-- The complete sampled-minus-exact contraction is its nonempty-position expansion. -/

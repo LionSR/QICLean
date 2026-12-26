@@ -72,7 +72,7 @@ theorem isStarProjection {a : ι} (ha : a ∈ I) : IsStarProjection (f a a) :=
 theorem norm_le_one {a b : ι} (ha : a ∈ I) (hb : b ∈ I) : ‖f a b‖ ≤ 1 := by
   have h1 : ‖f a b‖ * ‖f a b‖ = ‖f b b‖ := by
     rw [← l2_opNorm_conjTranspose_mul_self, hf.conjTranspose, hf.mul_same b a b ha]
-  have h2 := IsStarProjection.norm_le _ (hf.isStarProjection hb)
+  have h2 := IsStarProjection.norm_le (hf.isStarProjection hb)
   nlinarith [norm_nonneg (f a b)]
 
 end IsMatrixUnits
@@ -287,7 +287,7 @@ theorem norm_amplify_mul_sub_le {Q W Y : Matrix n n ℂ} (U : Matrix n n ℂ)
     cases isEmpty_or_nonempty n
     · rw [Subsingleton.elim W 0, norm_zero]; exact zero_le_one
     · exact (CStarRing.norm_of_mem_unitary hW).le
-  have hQn : ‖Q‖ ≤ 1 := IsStarProjection.norm_le _ hQ
+  have hQn : ‖Q‖ ≤ 1 := IsStarProjection.norm_le hQ
   rw [hexp, show Y * Q + W * (1 - Yᴴ * Y) * Q - U * Q = (Y - U) * Q + W * (1 - Yᴴ * Y) * Q by
     noncomm_ring]
   refine (norm_add_le _ _).trans (add_le_add ?_ ?_)

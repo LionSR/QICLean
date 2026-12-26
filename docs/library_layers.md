@@ -38,15 +38,19 @@ flowchart BT
   RE["Representation<br/>group actions on tensor powers, Schur–Weyl, characters"]
   S["ManyBody/Sites, Dynamics, Hamiltonian<br/>docs/import_structure.md"]
   ME["ManyBody/Entropy<br/>entropy of regions, filters on regions, regional typical states"]
+  RP["ManyBody/ReflectionPositivity<br/>quantum spin systems on the torus, infrared bounds, long-range order"]
   MS["ManyBody/Subspace<br/>viable subspaces of a many-body system and their sampling"]
   MR["ManyBody/Replica<br/>copies of a many-body system: metrics, labels, Bell insertions"]
+  MT["ManyBody/Thermal<br/>correlations and local approximation of Gibbs states"]
   MP["ManyBody/PoissonWord<br/>Poisson words of local channels on a many-body system"]
   C["Circuit<br/>docs/import_structure.md"]
   AL --> AN --> SP --> CH --> KR --> EN --> PR --> RE
   EN --> S
   S --> ME
+  ME --> RP
   ME --> MS
   ME --> MR
+  ME --> MT
   PR --> MS
   RE --> MR
   S --> MP
@@ -73,8 +77,10 @@ import the single-system layers up to `Entropy` and `ManyBody/Sites`; the party 
 | `Probability` | measures, random variables, Haar and Gaussian random matrices and subspaces, Poisson words, concentration, measurability | the layers above |
 | `Representation` | permutation and unitary group actions, Schur–Weyl duality, characters, Young diagrams, coherent states, copies of a system | the layers above |
 | `ManyBody/Entropy` | entropy and information of regions, filters supported on regions, typical states of regions, cuts of the regional tensor product | single systems up to Entropy, Sites, Dynamics, Hamiltonian |
+| `ManyBody/ReflectionPositivity` | quantum spin systems on the torus: reflections, Gaussian domination, infrared bounds, long-range order | as ManyBody/Entropy, with ManyBody/Entropy |
 | `ManyBody/Subspace` | viable subspaces of a many-body system, their trimming and sampling | as ManyBody/Entropy, with Probability and ManyBody/Entropy |
 | `ManyBody/Replica` | copies of a many-body system: replica metrics, labels of subsystems, Bell insertions, band metrics | as ManyBody/Entropy, with Probability, Representation and ManyBody/Entropy |
+| `ManyBody/Thermal` | Gibbs states of a many-body system: their mutual information, decay of correlations and local approximation | as ManyBody/Entropy, with ManyBody/Entropy |
 | `ManyBody/PoissonWord` | words of local channels on a many-body system under Poisson clocks: their thinning, omission of far events, spatial growth and local constraint products | single systems up to Entropy, Probability, Sites, Dynamics, Hamiltonian |
 
 ### Kraus and Channel
@@ -119,7 +125,7 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Analysis` | the fixed ray of a projective contraction |
 | `Analysis/Calculus` | derivatives and integrals of scalar and matrix functions, Fourier transforms, the Neumann series of an inverse |
 | `Analysis/ClusterExpansion` | the cluster expansion of the exponential of a sum of matrices |
-| `Analysis/Cohomology` | circle coefficients in degree two, rigidity of projective classes, twisted regular matrices |
+| `Analysis/Cohomology` | circle coefficients in degree two, unitary projective representations, twisted regular matrices |
 | `Analysis/Complex` | holomorphic functions on strips, interpolation |
 | `Analysis/Convexity` | operator convexity and concavity, Lieb's integrals, Jensen's inequality |
 | `Analysis/CyclicInequality` | cyclic functionals of positive vectors (Nowosad, Yamagami) |
@@ -130,7 +136,7 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Analysis/Isometry` | isometries, compressions by isometries, polar corrections |
 | `Analysis/Logarithm` | matrix logarithms |
 | `Analysis/Majorization` | majorization of vectors and spectra, doubly stochastic matrices |
-| `Analysis/Metric` | ball kernels and distance profiles in metric spaces |
+| `Analysis/Metric` | ball kernels, distance profiles and nets in metric spaces; short chains of points along a continuous path |
 | `Analysis/Norm` | operator, Frobenius and Schatten norms, contractions |
 | `Analysis/OperatorMean` | operator means and mean trees |
 | `Analysis/Optimization` | semidefinite and conic programs, duality |
@@ -164,6 +170,7 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Channel/Convexity` | Lieb concavity and convexity proved with positive maps, the operator Jensen inequality |
 | `Channel/Determinant` | the determinant of a positive trace-preserving map, its bounds and saturation |
 | `Channel/Dilation` | Stinespring and environment dilations, open systems |
+| `Channel/Distance` | the induced trace norm and the diamond norm of maps, fidelity over purifications |
 | `Channel/Entanglement` | entanglement witnesses, the maximally entangled vector, PPT |
 | `Channel/FixedPoint/Algebra` | the fixed-point algebra of a Schwarz map, its block form and conditional expectation |
 | `Channel/FixedPoint/DensityBlock` | the density-block form of the fixed points (Wolf Theorem 6.14) |
@@ -180,7 +187,7 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Channel/Measurement` | effects and instruments |
 | `Channel/OperatorMean` | derivatives of operator means, which are n-positive maps, and transport along mean trees |
 | `Channel/OperatorSystem` | operator systems and their extensions |
-| `Channel/POVM` | measurements with values in positive operators, instruments, the Naimark dilation, symmetric informationally complete measurements, replacement radii |
+| `Channel/POVM` | measurements with values in positive operators, instruments, the Naimark dilation, symmetric informationally complete measurements, replacement radii, projection-valued measures, the Holevo–Helstrom theorems, the fidelity as the least Bhattacharyya coefficient of a measurement (Fuchs–Caves) |
 | `Channel/PSDConeAutomorphism` | rank under positive maps, automorphisms of the positive cone, roots of irreducible positive maps, rank reduction under linear constraints |
 | `Channel/PartialTrace` | marginals: supports, ranks and contractions under the partial trace |
 | `Channel/Peripheral/Asymptotic` | the asymptotic image and the convergence of states, the inverse on it and the structure of cycles (Wolf Theorem 6.16), positive maps of determinant of modulus one |
@@ -198,7 +205,6 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Channel/TransferMatrix` | the transfer matrix of a map, its singular value decomposition, self-duality and detailed balance |
 | `Channel/Twirl` | Weyl twirls |
 | `Channel/Wigner` | Wigner's theorem, rank preservers of the positive cone |
-| `Channel/Wigner/Upstream` | rigidity of maps of projective space that preserve transition probabilities |
 | `Kraus` | words, word spans, transfer maps, blocking, injectivity |
 | `Kraus/MixedMap` | mixed transfer maps of two families and their gaps |
 | `Kraus/PrimitiveFixedPoint` | fixed points of primitive families |
@@ -206,7 +212,6 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Kraus/Wielandt` | the quantum Wielandt inequality and primitivity criteria |
 | `Kraus/Wielandt/Inequality` | the quantum Wielandt inequality |
 | `Kraus/Wielandt/Primitivity` | primitivity from word spans |
-| `Kraus/Wielandt/RankOne` | rank-one elements in word spans |
 | `Kraus/Wielandt/RectangularSpan` | spans of rectangular products of words |
 | `Kraus/Wielandt/RectangularSpan/UniversalityAux` | rank-one elements and eigenvectors of rectangular spans, the nilpotent index |
 | `Kraus/Wielandt/Shitov` | Shitov's quadratic bound for exact word spans: basic words, their prefixes and periodic continuations |
@@ -231,7 +236,7 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Probability/Measure` | product measures |
 | `Probability/PoissonWord` | the Poisson word law and its counts |
 | `Probability/Sampling` | random sampling of subspaces and images, products of Haar unitaries of given ranks |
-| `Representation` | representations of `ZMod 2`, projective representations of `SO(3)`, the class of a unitary completion, Gauss operators |
+| `Representation` | representations of `ZMod 2`, projective representations of `SO(3)`, rigidity of projective classes, the class of a unitary completion, Gauss operators |
 | `Representation/Bell` | Schur labels on tensor powers of the maximally entangled pair |
 | `Representation/Character` | characters, irreducible labels, regular trace |
 | `Representation/Coherent` | coherent states, Husimi functions, symbols |
@@ -252,6 +257,7 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `ManyBody/Entropy/Template` | entropy of an ordered decomposition of a region |
 | `ManyBody/Entropy/Typical` | typical projections of regional states |
 | `ManyBody/PoissonWord` | words of local channels under Poisson clocks: omission of distant events, local constraint products, retained channels |
+| `ManyBody/ReflectionPositivity` | spin Hamiltonians on the torus, reflection positivity, infrared bounds and long-range order |
 | `ManyBody/Replica` | `AddedSite`, `BandMetric`, `Bell`, `CompressedSite`, `Configuration`, `Label`, `LowDefect`, `Metric`, `Symbol` |
 | `ManyBody/Replica/AddedSite` | inserting a tensor power at an additional site |
 | `ManyBody/Replica/BandMetric` | metrics of nested bands and the transport estimate: entropy gain, coherent integrals, energy |
@@ -265,3 +271,4 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `ManyBody/Replica/Symbol` | coherent symbols of operators on copies |
 | `ManyBody/Subspace` | viable subspaces and their trimming; `Sampling` |
 | `ManyBody/Subspace/Sampling` | random coordinate restriction of viable subspaces, its trimming and measurability |
+| `ManyBody/Thermal` | Gibbs states: mutual information, decay of correlations, local approximation |

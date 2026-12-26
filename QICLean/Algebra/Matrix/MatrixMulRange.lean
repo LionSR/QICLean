@@ -163,25 +163,6 @@ theorem finrank_range_mulLeft
     _ = D * Matrix.rank P := by
           rw [Matrix.finrank_range_mulVecLin]
 
-/-- A rank-one matrix belongs to the range of two-sided multiplication when its defining
-vectors belong to the corresponding one-sided ranges. -/
-theorem vecMulVec_mem_range_mulLeft_mulRight
-    (P Q : Matrix (Fin D) (Fin D) ℂ)
-    (φ ψ : Fin D → ℂ)
-    (hφ : φ ∈ LinearMap.range (P.mulVecLin))
-    (hψ : ψ ∈ LinearMap.range Q.vecMulLinear) :
-    Matrix.vecMulVec φ ψ ∈
-      LinearMap.range ((LinearMap.mulLeft ℂ P).comp (LinearMap.mulRight ℂ Q)) := by
-  rcases (LinearMap.mem_range).1 hφ with ⟨y, hy⟩
-  rcases (LinearMap.mem_range).1 hψ with ⟨z, hz⟩
-  have hy' : P *ᵥ y = φ := by
-    simpa [Matrix.mulVecLin_apply] using hy
-  have hz' : z ᵥ* Q = ψ := by
-    simpa [Matrix.vecMulLinear_apply] using hz
-  simpa [LinearMap.comp_apply, Matrix.vecMulVec_mul, Matrix.mul_vecMulVec, hy', hz'] using
-    LinearMap.mem_range_self
-      ((LinearMap.mulLeft ℂ P).comp (LinearMap.mulRight ℂ Q)) (Matrix.vecMulVec y z)
-
 end Matrix
 
 section

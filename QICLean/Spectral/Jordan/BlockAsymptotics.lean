@@ -123,59 +123,20 @@ theorem l2_opNorm_jordanBlock_pow_le_polynomial (D : ℕ) [NeZero D]
     ‖jordanBlock D a ^ n‖ ≤
       (D : ℝ) * (‖a‖⁻¹) ^ (D - 1) * ‖a‖ ^ n *
         (n : ℝ) ^ (D - 1) := by
-  let kTop := D - 1
-  have hD : kTop + 1 = D := by
-    have := NeZero.pos D
-    omega
-  have hmin : min n (D - 1) = kTop := by simp [kTop, hn]
   have hsum := l2_opNorm_jordanBlock_pow_le D a n
-  rw [hmin] at hsum
-  have hterm : ∀ k ∈ Finset.range (kTop + 1),
-      ‖a‖ ^ (n - k) * (n.choose k : ℝ) ≤
-        ‖a‖ ^ (n - kTop) * (n : ℝ) ^ kTop := by
-    intro k hk
-    have hkTop : k ≤ kTop := by
-      rw [Finset.mem_range] at hk
-      omega
-    have hpowNorm : ‖a‖ ^ (n - k) ≤ ‖a‖ ^ (n - kTop) := by
-      exact pow_le_pow_of_le_one (norm_nonneg a) ha1 (by omega)
-    have hchoose : (n.choose k : ℝ) ≤ (n : ℝ) ^ k := by
-      exact_mod_cast Nat.choose_le_pow n k
-    have hpowNat : (n : ℝ) ^ k ≤ (n : ℝ) ^ kTop := by
-      by_cases hkTop0 : kTop = 0
-      · have hk0 : k = 0 := by omega
-        subst k
-        simp [hkTop0]
-      · have hn1 : 1 ≤ n := by omega
-        exact pow_right_mono₀ (by exact_mod_cast hn1) hkTop
-    exact mul_le_mul hpowNorm (hchoose.trans hpowNat)
-      (Nat.cast_nonneg _) (pow_nonneg (norm_nonneg a) _)
-  have hsumBound :
-      (∑ k ∈ Finset.range (kTop + 1), ‖a‖ ^ (n - k) * (n.choose k : ℝ)) ≤
-        (D : ℝ) * (‖a‖ ^ (n - kTop) * (n : ℝ) ^ kTop) := by
-    calc
-      (∑ k ∈ Finset.range (kTop + 1), ‖a‖ ^ (n - k) * (n.choose k : ℝ)) ≤
-          ∑ _k ∈ Finset.range (kTop + 1),
-            ‖a‖ ^ (n - kTop) * (n : ℝ) ^ kTop :=
-        Finset.sum_le_sum fun k hk ↦ hterm k hk
-      _ = (D : ℝ) * (‖a‖ ^ (n - kTop) * (n : ℝ) ^ kTop) := by
-        simp [hD]
-  have hpow : ‖a‖ ^ n = ‖a‖ ^ (n - kTop) * ‖a‖ ^ kTop := by
-    rw [← pow_add, Nat.sub_add_cancel hn]
-  have hfactor : (‖a‖⁻¹) ^ kTop * ‖a‖ ^ n = ‖a‖ ^ (n - kTop) := by
-    rw [hpow]
-    calc
-      (‖a‖⁻¹) ^ kTop * (‖a‖ ^ (n - kTop) * ‖a‖ ^ kTop) =
-          ‖a‖ ^ (n - kTop) * ((‖a‖⁻¹) ^ kTop * ‖a‖ ^ kTop) := by ring
-      _ = ‖a‖ ^ (n - kTop) := by
-        rw [← mul_pow, inv_mul_cancel₀ ha.ne', one_pow, mul_one]
-  calc
-    ‖jordanBlock D a ^ n‖ ≤
-        ∑ k ∈ Finset.range (kTop + 1), ‖a‖ ^ (n - k) * (n.choose k : ℝ) := hsum
-    _ ≤ (D : ℝ) * (‖a‖ ^ (n - kTop) * (n : ℝ) ^ kTop) := hsumBound
-    _ = (D : ℝ) * (‖a‖⁻¹) ^ kTop * ‖a‖ ^ n * (n : ℝ) ^ kTop := by
-      rw [← hfactor]
-      ring
+  rw [min_eq_right hn, Nat.sub_add_cancel NeZero.one_le] at hsum
+  have hterm (k : ℕ) (hk : k ∈ Finset.range D) :
+      ‖a‖ ^ (n - k) * (n.choose k : ℝ) ≤ ‖a‖ ^ (n - (D - 1)) * (n : ℝ) ^ (D - 1) := by
+    rw [Finset.mem_range] at hk
+    gcongr ?_ * ?_
+    · exact pow_le_pow_of_le_one ha.le ha1 (by omega)
+    · refine (by exact_mod_cast Nat.choose_le_pow n k : (n.choose k : ℝ) ≤ (n : ℝ) ^ k).trans ?_
+      rcases Nat.eq_zero_or_pos n with rfl | hn0
+      · rw [show k = D - 1 by omega]
+      · exact pow_le_pow_right₀ (by exact_mod_cast hn0) (by omega)
+  refine (hsum.trans (Finset.sum_le_card_nsmul _ _ _ hterm)).trans_eq ?_
+  rw [Finset.card_range, nsmul_eq_mul, pow_sub₀ _ ha.ne' hn, inv_pow]
+  ring
 
 /-- Two-sided polynomial-exponential scaling for one positive-modulus Jordan
 block.  This is the single-block prerequisite used in Wolf's proof of

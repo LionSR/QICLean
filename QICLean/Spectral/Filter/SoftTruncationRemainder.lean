@@ -124,6 +124,6 @@ lemma norm_softTruncation_remainder_domRestrict_le_exp_weight
         ‖(Matrix.toEuclideanCLM (𝕜 := ℂ) (n := n)
           (NormedSpace.exp ((1 / 8 : ℝ) • A))).domRestrict G‖ := by
   exact norm_softTruncation_remainder_domRestrict_le_exp_weight_of_scale_le A hA m hm
-    (m : ℝ) (Nat.cast_pos.mpr hm) (by have h := Nat.cast_nonneg (α := ℝ) m; linarith) G
+    (m : ℝ) (Nat.cast_pos.mpr hm) (by linarith) G
 
 end Matrix

@@ -42,10 +42,7 @@ If $\rho\ge0$ and $\operatorname{tr}\rho=1$, then $z\le1$.
 In the eigenbasis, $P_E$ is diagonal with entries zero or one, and
 $P_E\rho P_E$ is diagonal with entries $p_i$ on $E$ and zero elsewhere.
 When $z\ne0$, the normalized eigenvalues sum to $z/z=1$.
-When $\rho\ge0$ and $z>0$, the retained normalized eigenvalues are nonnegative
-and sum to one. Their unnormalized sum is at most the sum of all nonnegative
-eigenvalues, which is
-$\operatorname{tr}\rho$.
+When $\rho\ge0$, all $p_i\ge0$, so $\rho_E\ge0$ for $z>0$, and $z\le\sum_ip_i=\operatorname{tr}\rho$.
 \end{proof}
 
 \begin{theorem}[Rank and entropy of a spectral restriction]
@@ -78,9 +75,8 @@ $e^{-S-w}\le p_i\le e^{-S+w}$ for every $i\in E$. Then
  |S(\rho_E)-S(\rho)|&\le w+|\log z|.
  \label{eq:entropy_typical_density_bound}
 \end{align}
-This gives the typical-Schmidt entropy estimates for actual reduced density
-matrices \cite[Section~8]{OpenAI2026AreaLaw}; zero eigenvalues outside $E$ are
-permitted.
+These are the typical-Schmidt entropy estimates for reduced density
+matrices \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}
 \leanok

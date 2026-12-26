@@ -14,6 +14,8 @@ import QICLean.Analysis.Real.SinhIntegral
 import Mathlib.Analysis.Complex.Hadamard
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.Calculus.FDeriv.Pow
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Strip Poisson kernel, Hirschman bound, and derivative limit
@@ -576,7 +578,6 @@ theorem strip_deriv_le_sinh_integral {f : ℂ → ℂ} {g : ℝ → ℝ} {d : �
           exact mul_le_mul_of_nonneg_right (stripPoissonKernel_div_x_le hx.1 ht) (hg_nonneg t))
       (integrable_pi_div_sinh_sq_mul hg_cont hg_nonneg hg_bdd hg_quad) ?_
     filter_upwards [hne] with t ht
-    have hsp := (sq_pos_of_ne_zero (mul_ne_zero Real.pi_pos.ne' ht)).trans_le (sq_le_sinh_sq _)
     have hsin : Tendsto (fun x : ℝ ↦ Real.sin (2 * π * x) / x) (𝓝[>] 0) (𝓝 (2 * π)) := by
       have hd0 : HasDerivAt (fun x : ℝ ↦ Real.sin (2 * π * x)) (2 * π) 0 := by
         simpa using ((hasDerivAt_id (0 : ℝ)).const_mul (2 * π)).sin

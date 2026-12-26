@@ -1,8 +1,7 @@
 \section{Regional entropy under a change of pure state}
 
-The continuity estimate for the entropy of a fixed region involves the
-dimension of that region. The trace distance may be taken on the complete
-finite system, by contraction under the partial trace.
+The entropy of a region is continuous in the state of the whole system, with a constant that knows only the
+dimension of the region.
 
 \begin{theorem}[Continuity of regional entropy]
   \label{thm:finite_product_entropy_continuity}
@@ -20,17 +19,12 @@ finite system, by contraction under the partial trace.
     \le 4\sqrt\delta\,\log(e\dim\mathcal H_R).
   \end{align*}
   This is the regional form of Lemma~2.1 used in the scanner argument
-  of \cite[Section~9]{OpenAI2026AreaLaw}. The two vectors and the region
-  are supplied to the estimate; no further choice is made.
+  of \cite[Section~9]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}
   \leanok
   \uses{cor:entropy_mutual_information_continuity,lem:trace_distance_jordan}
-  Split the original coordinates into the region and its complement.
-  The two regional densities are positive semidefinite with trace one.
-  Apply the square-root continuity estimate to these densities. Partial
-  trace contracts their trace distance, and relabeling the original
-  coordinates leaves the full trace distance unchanged. The regional
-  dimension is positive because its density has trace one, so the
-  logarithmic factor is nonnegative and the stated bound follows.
+  Apply the square-root continuity estimate to the two regional densities. The partial
+  trace over $V\setminus R$ contracts the trace distance, so theirs is at most $\delta$, and the
+  logarithmic factor is nonnegative because $\dim\mathcal H_R\ge1$.
 \end{proof}

@@ -1,9 +1,9 @@
 \section{Attained energies from restricted residuals}
 \label{sec:ground_energy_residual}
 
-A normalized eigenvector of the perturbed operator belongs to its actual
-low-energy span. The restricted residual therefore bounds its energy
-below a lower energy of the original operator, without a gap assumption.
+A normalized eigenvector of the perturbed operator lies in its low-energy
+span, so the residual restricted to that span bounds how far its energy lies
+below that of the original operator.
 
 \begin{lemma}[An eigenvector below the cutoff]
     \label{lem:eigenvector_mem_low_span}
@@ -35,19 +35,19 @@ below a lower energy of the original operator, without a gap assumption.
     Suppose moreover that $A,B$ are continuous linear maps and $B$
     has a finite complete orthonormal eigenbasis with real eigenvalues.
     For every $c\geq\mu$,
-    \begin{align}
+    \begin{align*}
         e-\mu\leq\|(A-B)|_{T_B(c)}\|.
-    \end{align}
+    \end{align*}
     For finite complex matrices, the same assertion follows from
     $A-eI\geq0$ in place of the quadratic-form lower bound.
 \end{lemma}
 \begin{proof}\leanok
     Since $\operatorname{Re}\langle x,Bx\rangle=\mu$,
-    \begin{align}
+    \begin{align*}
         e-\mu
         \leq\operatorname{Re}\langle x,Ax-Bx\rangle
         \leq\|x\|\,\|Ax-Bx\|\leq\xi.
-    \end{align}
+    \end{align*}
     For the restricted assertion,
     Lemma~\ref{lem:eigenvector_mem_low_span} gives $x\in T_B(c)$.
     The operator norm of the restriction bounds its value at this
@@ -55,8 +55,6 @@ below a lower energy of the original operator, without a gap assumption.
     quadratic-form inequality in the matrix case.
 \end{proof}
 
-These are auxiliary estimates for the soft-truncation spectral
+These estimates are used for the soft-truncation spectral
 comparison in
 \cite[lines 1195--1255 and 1373--1392]{Arad2016RigorousRG}.
-No residual bound or spectral gap is inferred without the corresponding
-hypotheses or physical construction.

@@ -13,6 +13,7 @@ import Aesop.Main
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import QICLean.Representation.TensorPower.SchurLabelCommutation
+import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
 
 /-!
 # Band metrics on the symmetric subspace
@@ -69,14 +70,6 @@ theorem commute_permOp_bandMetric (t : ℝ) (k : ℕ) (π : PYF V) (s : Equiv.Pe
   exact ((((commute_inv_right (hW _)).mul_right (commute_inv_right (hW _))).mul_right
     (hW _)).pow_right 2)
 
-/-- A matrix commuting with every copy permutation commutes with the projection onto `𝒮_k`. -/
-theorem commute_symProj_of_forall_commute_permOp {k : ℕ}
-    {M : Matrix (Config k fun v => Fin (n v)) (Config k fun v => Fin (n v)) ℂ}
-    (h : ∀ s, Commute (permOp (copyPerm (∀ v, Fin (n v)) k) s) M) :
-    Commute (symProj (copyPerm (∀ v, Fin (n v)) k)) M := by
-  rw [symProj]
-  exact (Commute.sum_left _ _ _ fun s _ => h s).smul_left _
-
 /-- The projection onto `𝒮_k` commutes with every copy permutation. -/
 theorem commute_permOp_symProj (k : ℕ) (s : Equiv.Perm (Fin k)) :
     Commute (permOp (copyPerm (∀ v, Fin (n v)) k) s) (symProj (copyPerm (∀ v, Fin (n v)) k)) := by
@@ -88,7 +81,7 @@ theorem commute_permOp_symProj (k : ℕ) (s : Equiv.Perm (Fin k)) :
 /-- Band metrics commute with the projection onto `𝒮_k`. -/
 theorem commute_symProj_bandMetric (t : ℝ) (k : ℕ) (π : PYF V) :
     Commute (symProj (copyPerm (∀ v, Fin (n v)) k)) (bandMetric n t k π) :=
-  commute_symProj_of_forall_commute_permOp fun s => commute_permOp_bandMetric t k π s
+  commute_symProj_of_forall fun s => commute_permOp_bandMetric t k π s
 
 /-- A band metric of a partition is positive definite (`06-transport.tex` line 256). -/
 theorem posDef_bandMetric [∀ v, NeZero (n v)] {π : PYF V} (hπ : π.IsPartition) {t : ℝ}
@@ -141,7 +134,7 @@ theorem commute_symBandMetric_of_commute {t : ℝ} {k : ℕ} {π : PYF V}
     {X : Matrix (Config k fun v => Fin (n v)) (Config k fun v => Fin (n v)) ℂ}
     (hX : ∀ s, Commute (permOp (copyPerm (∀ v, Fin (n v)) k) s) X)
     (hAX : Commute (bandMetric n t k π) X) : Commute (symBandMetric n t k π) X :=
-  commute_proj_mul_add_one_sub (commute_symProj_of_forall_commute_permOp hX) hAX
+  commute_proj_mul_add_one_sub (commute_symProj_of_forall hX) hAX
 
 /-- Two band metrics commute on `𝒮_k` exactly when their extensions commute. -/
 theorem commute_symBandMetric_iff (t : ℝ) (k : ℕ) (π π' : PYF V) :
@@ -212,7 +205,6 @@ theorem proj_mul_skewSquare_extension {P A X : Matrix m m ℂ} (hA : A.PosDef)
     (hP : P.IsHermitian) (hPP : P * P = P) (hPA : Commute P A) (hPX : Commute P X) :
     P * Transport.skewSquare (P * A + (1 - P)) X = P * Transport.skewSquare A X := by
   set E := P * A + (1 - P)
-  have hE : E.PosDef := hA.proj_mul_add_one_sub hP hPP hPA
   have hPE : Commute P E := (Commute.refl P).mul_right hPA |>.add_right
     ((Commute.one_right P).sub_right (Commute.refl P))
   have hPr : ∀ r : ℝ, Commute P (A ^ r) := fun r => by
@@ -288,7 +280,7 @@ theorem mul_skewSquare_symBandMetric [∀ v, NeZero (n v)] {π : PYF V} (hπ : �
     ρ * Transport.skewSquare (symBandMetric n t k π) X =
       ρ * Transport.skewSquare (bandMetric n t k π) X :=
   mul_skewSquare_extension (posDef_bandMetric hπ ht k) isHermitian_symProj symProj_mul_symProj
-    (commute_symProj_bandMetric t k π) (commute_symProj_of_forall_commute_permOp hX) hρ hPρ
+    (commute_symProj_bandMetric t k π) (commute_symProj_of_forall hX) hρ hPρ
 
 namespace TransportData
 
@@ -325,17 +317,6 @@ namespace TensorPower.ReplicaTransport
 section NestedPartitions
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {n : V → ℕ}
-
-private theorem product_mul_projection_congr {ι : Type*} [Fintype ι]
-    {A A' B B' E : Matrix ι ι ℂ} (hA : A * E = A' * E)
-    (hB : B * E = B' * E) (hB' : Commute E B') :
-    (A * B) * E = (A' * B') * E := by
-  calc
-    (A * B) * E = A * (B * E) := mul_assoc _ _ _
-    _ = A * (B' * E) := by rw [hB]
-    _ = (A * E) * B' := by rw [← hB'.eq, mul_assoc]
-    _ = (A' * E) * B' := by rw [hA]
-    _ = (A' * B') * E := by rw [mul_assoc, hB'.eq, mul_assoc]
 
 variable [∀ v, NeZero (n v)] {t : ℝ}
 
@@ -396,25 +377,9 @@ theorem bandMetric_commute_on_symmetric_of_nested (ht : 0 ≤ t) (k : ℕ)
     exact ((hP.mul_left hF).mul_left hY).pow_left 2
   have heq : bandMetric n t k π * symProj (copyPerm (∀ v, Fin (n v)) k) =
       bandMetric n t k πm * symProj (copyPerm (∀ v, Fin (n v)) k) := by
-    have hi := labelObservable_subsystemPerm_mul_symProj_compl (fun v => Fin (n v)) k π.F
-      (fun l => (replicaLabelWeight (fun v => Fin (n v)) t l)⁻¹)
-    have hroot : leafRoot n t k π.P π.Y π.F * symProj (copyPerm (∀ v, Fin (n v)) k) =
-        leafRoot n t k π.P π.Y π.Fᶜ * symProj (copyPerm (∀ v, Fin (n v)) k) := by
-      unfold leafRoot
-      simp only [replicaMetric_inv_eq ht]
-      exact product_mul_projection_congr
-        (product_mul_projection_congr rfl hi
-          (commute_labelObservable_symProj (fun v => Fin (n v)) k _ _).symm)
-        rfl (commute_labelObservable_symProj (fun v => Fin (n v)) k _ _).symm
-    have hc : Commute (symProj (copyPerm (∀ v, Fin (n v)) k))
-        (leafRoot n t k π.P π.Y π.Fᶜ) := by
-      unfold leafRoot
-      simp only [replicaMetric_inv_eq ht]
-      exact (((commute_labelObservable_symProj (fun v => Fin (n v)) k _ _).symm).mul_right
-        (commute_labelObservable_symProj (fun v => Fin (n v)) k _ _).symm).mul_right
-        (commute_labelObservable_symProj (fun v => Fin (n v)) k _ _).symm
-    simpa only [bandMetric, leafMetric, πm, pow_two] using
-      product_mul_projection_congr hroot hroot hc
+    obtain ⟨-, hD, hA⟩ := replicaMetric_factors_symProj (fun v => Fin (n v)) ht k π.P π.Y
+    rw [← hD.eq, ← hFc, compl_compl] at hA
+    exact hA
   intro w hw
   have hwE := symProj_mulVec_of_mem (copyPerm (∀ v, Fin (n v)) k) hw
   have hc := commute_symProj_bandMetric (n := n) t k π'
@@ -422,13 +387,8 @@ theorem bandMetric_commute_on_symmetric_of_nested (ht : 0 ≤ t) (k : ℕ)
       symProj (copyPerm (∀ v, Fin (n v)) k) =
       (bandMetric n t k π' * bandMetric n t k π) *
         symProj (copyPerm (∀ v, Fin (n v)) k) := by
-    calc
-      _ = (bandMetric n t k πm * bandMetric n t k π') *
-          symProj (copyPerm (∀ v, Fin (n v)) k) :=
-        product_mul_projection_congr heq rfl hc
-      _ = (bandMetric n t k π' * bandMetric n t k πm) *
-          symProj (copyPerm (∀ v, Fin (n v)) k) := by rw [hcomm.eq]
-      _ = _ := by rw [mul_assoc, ← heq, mul_assoc]
+    rw [mul_assoc, ← hc.eq, ← mul_assoc, heq, mul_assoc, hc.eq, ← mul_assoc, hcomm.eq,
+      mul_assoc, ← heq, mul_assoc]
   have hv := congrArg (fun M => M *ᵥ w) hright
   simpa only [← Matrix.mulVec_mulVec, hwE] using hv
 

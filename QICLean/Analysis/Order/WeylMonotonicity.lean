@@ -368,6 +368,16 @@ theorem eigenvalues₀_add_algebraMap (hA : A.IsHermitian) (r : ℝ)
   simpa only [heq] using hA.eigenvalues₀_cfc_monotone (fun x ↦ x + r)
     (fun _ _ h ↦ by dsimp; linarith) i
 
+/-- Conjugation by a unitary preserves the ordered eigenvalues. -/
+theorem eigenvalues₀_conjTranspose_mul_mul (hA : A.IsHermitian) {U : Matrix n n ℂ}
+    (hU : U ∈ unitaryGroup n ℂ) (hUA : (Uᴴ * A * U).IsHermitian) :
+    hUA.eigenvalues₀ = hA.eigenvalues₀ := by
+  have hc : (Uᴴ * A * U).charpoly = A.charpoly := by
+    rw [Matrix.charpoly_mul_comm, ← Matrix.mul_assoc,
+      show U * Uᴴ = 1 from mem_unitaryGroup_iff.mp hU, Matrix.one_mul]
+  refine List.ofFn_injective ?_
+  rw [← sort_roots_charpoly_eq_eigenvalues₀, ← sort_roots_charpoly_eq_eigenvalues₀, hc]
+
 /-- A nonnegative scalar multiplies the ordered eigenvalues term by term. -/
 theorem eigenvalues₀_smul (hA : A.IsHermitian) {r : ℝ} (hr : 0 ≤ r)
     (i : Fin (Fintype.card n)) :

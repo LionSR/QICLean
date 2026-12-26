@@ -142,7 +142,7 @@ theorem isNPositiveMap_reductionMap_of_le [NeZero D] {η : ℝ} (hη : 0 < η) {
   have hrank : ((schmidtCoeffMatrix ψ).rank : ℝ) ≤ η := (Nat.cast_le.mpr hψ).trans hk
   have hw : 0 ≤ (star ψ ⬝ᵥ ψ).re := by rw [dotProduct_star_self_re]; positivity
   have htr : ‖(schmidtCoeffMatrix ψ).trace‖ ^ 2 ≤ η * (star ψ ⬝ᵥ ψ).re := by
-    rw [star_dotProduct_self_eq_trace_conjTranspose_mul] at hw ⊢
+    rw [star_dotProduct_eq_trace_conjTranspose_mul] at hw ⊢
     exact (norm_trace_sq_le_rank_mul _).trans (mul_le_mul_of_nonneg_right hrank hw)
   have hD : (0 : ℝ) ≤ (D : ℝ)⁻¹ := by positivity
   have h := mul_le_mul_of_nonneg_left ((inv_mul_le_iff₀ hη).mpr htr) hD
@@ -176,7 +176,7 @@ theorem isNPositiveMap_reductionMap_iff [NeZero D] {η : ℝ} (hη : 0 < η) {k 
     exact (Finset.card_le_card fun i hi ↦ by simpa using hi).trans hs.le
   have h := hpos _ hrank
   rw [choiMatrix_reductionMap_quadraticForm, ← Complex.ofReal_zero, Complex.real_le_real,
-    norm_star_omegaVec_dotProduct_sq, star_dotProduct_self_eq_trace_conjTranspose_mul,
+    norm_star_omegaVec_dotProduct_sq, star_dotProduct_eq_trace_conjTranspose_mul,
     show schmidtCoeffMatrix (fun p : Fin D × Fin D ↦ C p.1 p.2) = C from rfl, hCC, hCtr,
     Complex.natCast_re, Complex.norm_natCast] at h
   have hD : (0 : ℝ) < (D : ℝ)⁻¹ := inv_pos.mpr (by exact_mod_cast Nat.pos_of_neZero D)

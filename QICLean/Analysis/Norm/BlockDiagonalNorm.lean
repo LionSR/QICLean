@@ -71,10 +71,4 @@ theorem exists_l2_opNorm_blockDiagonal'_eq [Nonempty ι]
     Finset.univ_nonempty
   exact ⟨i, l2_opNorm_blockDiagonal'_eq_of_max B i (fun j ↦ hi j (Finset.mem_univ j))⟩
 
-/-- An empty family has norm zero; there is no selected maximizing block. -/
-theorem l2_opNorm_blockDiagonal'_of_isEmpty [IsEmpty ι]
-    (B : ∀ i, Matrix (dim i) (dim i) ℂ) : ‖blockDiagonal' B‖ = 0 := by
-  rw [l2_opNorm_blockDiagonal', Pi.norm_def]
-  simp
-
 end Matrix

@@ -28,8 +28,9 @@ argument.
 
 * `Wolf.kron_one_conj_entry`, `Wolf.one_kron_conj_entry` — entry formulas for
   conjugation by `A ⊗ₖ 1` and `1 ⊗ₖ B` on possibly different tensor factors
-* `Wolf.traceLeft_one_kron_conj`, `Wolf.traceRight_kron_one_conj` — the
-  partial traces commute with one-sided conjugation
+* `Wolf.traceLeft_one_kron_conj` — the partial trace over the first factor commutes
+  with conjugation of the second; the mirror statement is
+  `Matrix.partialTraceRight_kronecker_one_mul_mul`
 * `Wolf.choiMatrixRect_unitaryConj_comp`, `Wolf.choiMatrixRect_comp_unitaryConj`
   — the rectangular Choi matrix of a conjugated map
 
@@ -166,29 +167,6 @@ lemma traceLeft_one_kron_conj {dOut dIn : ℕ} (X : Matrix (Fin dIn) (Fin dIn) �
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun b _ => ?_
-  rw [Finset.mul_sum, Finset.sum_mul]
-
-/-- `tr_B` commutes with conjugation by `X ⊗ₖ 1` (acting on the first factor):
-`tr_B((X ⊗ 1) ρ (X ⊗ 1)†) = X (tr_B ρ) X†`. -/
-lemma traceRight_kron_one_conj {dOut dIn : ℕ} (X : Matrix (Fin dOut) (Fin dOut) ℂ)
-    (ρ : Matrix (Fin dOut × Fin dIn) (Fin dOut × Fin dIn) ℂ) :
-    Matrix.partialTraceRight ((X ⊗ₖ (1 : Matrix (Fin dIn) (Fin dIn) ℂ)) * ρ *
-        (X ⊗ₖ (1 : Matrix (Fin dIn) (Fin dIn) ℂ))ᴴ)
-      = X * Matrix.partialTraceRight ρ * Xᴴ := by
-  ext i j
-  rw [Matrix.partialTraceRight_apply]
-  have hRHS : (X * Matrix.partialTraceRight ρ * Xᴴ) i j
-      = ∑ c, ∑ d, X i c * (∑ k, ρ (c, k) (d, k)) * star (X j d) := by
-    rw [Matrix.mul_apply]
-    simp_rw [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.partialTraceRight_apply,
-      Finset.sum_mul]
-    rw [Finset.sum_comm]
-  rw [hRHS]
-  simp_rw [kron_one_conj_entry X ρ]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun c _ => ?_
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun d _ => ?_
   rw [Finset.mul_sum, Finset.sum_mul]
 
 /-- Conjugating a matrix unit by `B` spreads it over all matrix units:

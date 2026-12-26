@@ -14,13 +14,11 @@ condition of \cite[Definition \texttt{d:close}, lines 469--474]
     \begin{align}
         \bigl\{P:QPQ-(1-\delta)Q\ge0\bigr\}
     \end{align}
-    is closed in the space of square matrices. No symmetry or projection
-    assumption on the fixed matrix $Q$ is needed for this assertion.
+    is closed in the space of square matrices.
 \end{theorem}
 \begin{proof}\leanok
-    The cone of positive-semidefinite matrices is closed. Take its
-    inverse image under the continuous affine map
-    $P\mapsto QPQ-(1-\delta)Q$.
+    It is the inverse image of the closed cone of positive semidefinite matrices under
+    the continuous affine map $P\mapsto QPQ-(1-\delta)Q$.
 \end{proof}
 
 \begin{theorem}[Exact matrix form of subspace closeness]
@@ -28,18 +26,15 @@ condition of \cite[Definition \texttt{d:close}, lines 469--474]
     \lean{Submodule.isCloseTo_iff_compressed_posSemidef}
     \leanok
     \uses{def:subspace_close}
-    Let $P$ and $Q$ be the actual orthogonal projection matrices onto
+    Let $P$ and $Q$ be the orthogonal projection matrices onto
     subspaces $U$ and $T$, respectively. Then $U$ is $\delta$-close to $T$
     if and only if $QPQ-(1-\delta)Q$ is positive semidefinite.
 \end{theorem}
 \begin{proof}\leanok
-    The standard matrix representation preserves multiplication,
-    subtraction, scalar multiplication and positivity of operators.
-    Thus the inequality is exactly the defining condition
-    $(1-\delta)P_T\le P_TP_UP_T$.
+    This is the defining condition $(1-\delta)P_T\le P_TP_UP_T$ in matrices.
 \end{proof}
 
-\begin{theorem}[Projection matrices and actual ranges]
+\begin{theorem}[Projection matrices and ranges]
     \label{thm:projection_matrix_range}
     \lean{Matrix.range_toEuclideanLin_eq_map_range_mulVecLin,
         Matrix.projectionMatrix_range_of_isStarProjection}
@@ -47,8 +42,7 @@ condition of \cite[Definition \texttt{d:close}, lines 469--474]
     Let $A:\C^n\to\C^m$ be a rectangular matrix. The standard coordinate
     identification carries its ordinary column range exactly to the range
     of its Euclidean-space action. If $P$ is an orthogonal projection
-    matrix, then the matrix of the orthogonal projection onto its actual
-    range is $P$ itself.
+    matrix, then the matrix of the orthogonal projection onto its range is $P$ itself.
 \end{theorem}
 \begin{proof}\leanok
     The standard coordinate equivalences intertwine both actions of $A$,
@@ -57,7 +51,7 @@ condition of \cite[Definition \texttt{d:close}, lines 469--474]
     equality through the same standard matrix representation.
 \end{proof}
 
-\begin{theorem}[The actual success set and its complement]
+\begin{theorem}[The success set and its complement]
     \label{thm:closed_closeness_success}
     \lean{Submodule.isClosed_setOf_isCloseTo_projectionRange}
     \leanok
@@ -68,19 +62,11 @@ condition of \cite[Definition \texttt{d:close}, lines 469--474]
         \bigl\{P\in\mathcal P:
         \operatorname{range}P\text{ is }\delta\text{-close to }T\bigr\}
     \end{align}
-    is closed. Hence this success set and its true failure complement
-    are Borel measurable. Zero-rank candidates and the zero target are
-    included.
+    is closed. Hence it and its complement are Borel measurable.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:closed_compressed_positivity,thm:closeness_compressed_matrix,
         thm:projection_matrix_range}
-    An orthogonal projection is exactly the orthogonal projection onto
-    its actual range. The matrix criterion therefore applies with the
-    candidate matrix $P$ itself. Restricting the closed matrix set to
-    $\mathcal P$ gives the result.
-\end{proof}
-
-No measurable choice of a comparison subspace is used. To apply the result
-to an actual random output, one must separately prove that its orthogonal
-projection is a measurable function of the sampling variables.
+    $P\in\mathcal P$ is the projection onto its range, so
+    Theorem~\ref{thm:closeness_compressed_matrix} applies to $P$ itself.
+    \end{proof}

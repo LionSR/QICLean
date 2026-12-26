@@ -33,9 +33,6 @@ positive-dimensional isometric parametrization of its joint column support.
   under closure of the family span under conjugate transpose.
 * `Matrix.familySupportProj_mul_eq_self_of_forall_mul_eq`: minimality of the
   joint column support.
-* `Matrix.exists_familySupport_isometry_of_exists_ne_zero`: a
-  positive-dimensional isometric parametrization for a nonzero `Fin`-indexed
-  family.
 -/
 
 @[expose] public section
@@ -145,23 +142,5 @@ theorem familySupportProj_ne_zero_of_exists_ne_zero
   have hAbsorb := familySupportProj_mul A a
   rw [hzero, Matrix.zero_mul] at hAbsorb
   exact hAbsorb.symm
-
-/-- A nonzero `Fin`-indexed matrix family has a positive-dimensional isometric
-parametrization of its joint column support. -/
-theorem exists_familySupport_isometry_of_exists_ne_zero
-    {r p q : ℕ} (A : Fin r → Matrix (Fin p) (Fin q) ℂ)
-    (hA : ∃ a, A a ≠ 0) :
-    ∃ (s : ℕ) (V : Matrix (Fin p) (Fin s) ℂ),
-      0 < s ∧ Vᴴ * V = 1 ∧ V * Vᴴ = familySupportProj A := by
-  obtain ⟨s, V, hIsometry, hRange⟩ :=
-    (isOrthogonalProjection_familySupportProj A).exists_range_isometry
-  have hs : 0 < s := by
-    apply Nat.pos_of_ne_zero
-    intro hs
-    subst s
-    have hVzero : V = 0 := Subsingleton.elim _ _
-    apply familySupportProj_ne_zero_of_exists_ne_zero A hA
-    rw [← hRange, hVzero, Matrix.zero_mul]
-  exact ⟨s, V, hs, hIsometry, hRange⟩
 
 end Matrix

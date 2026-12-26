@@ -121,24 +121,17 @@ theorem snoc_comp_decomp_some (y : Fin m → Fin q) (c : Fin q) (j : Fin m)
     · rw [Equiv.swap_apply_of_ne_of_ne (fun e => h (Fin.castSucc_injective m e))
         (Fin.castSucc_ne_last _), Fin.snoc_castSucc, Function.update_of_ne h]
 
-theorem snoc_eq_snoc_iff {a b : Fin m → Fin q} {c d : Fin q} :
-    (Fin.snoc a c : Fin (m + 1) → Fin q) = Fin.snoc b d ↔ a = b ∧ c = d := by
-  constructor
-  · intro h
-    exact ⟨by simpa using congrArg Fin.init h, by simpa using congrFun h (Fin.last m)⟩
-  · rintro ⟨rfl, rfl⟩; rfl
-
 theorem fixCount_decomp_none (σ : Equiv.Perm (Fin m)) :
     fixCount q (decomp none σ) = q * fixCount q σ := by
   rw [fixCount, card_filter_snoc]
-  simp only [decomp, Option.elim_none, one_mul, snoc_comp_firstCopies, snoc_eq_snoc_iff,
+  simp only [decomp, Option.elim_none, one_mul, snoc_comp_firstCopies, Fin.snoc_inj,
     and_true]
   simp [fixCount]
 
 theorem fixCount_decomp_some (j : Fin m) (σ : Equiv.Perm (Fin m)) :
     fixCount q (decomp (some j) σ) = fixCount q σ := by
   rw [fixCount, card_filter_snoc]
-  simp only [snoc_comp_decomp_some, snoc_eq_snoc_iff]
+  simp only [snoc_comp_decomp_some, Fin.snoc_inj]
   have : ∀ c : Fin q, (univ.filter fun y : Fin m → Fin q =>
       Function.update y j c ∘ σ = y ∧ y j = c) =
       (univ.filter fun y : Fin m → Fin q => y ∘ σ = y ∧ y j = c) := by

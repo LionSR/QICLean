@@ -8,9 +8,11 @@ module
 public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
 import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
 import QICLean.Analysis.Subspace.ViableSubspaceMeasurable
+import QICLean.Probability.Measurable.MatrixRangeFrameMeasurable
 
 /-!
 # True viability events in tensor projection coordinates
@@ -96,6 +98,35 @@ theorem projectionMatrix_map_piLpCongrLeft (e : σ ≃ β)
     LinearIsometryEquiv.coe_coe''] at h'
   rw [← LinearIsometryEquiv.piLpCongrLeft_symm (p := 2) (𝕜 := ℂ) (E := ℂ) e] at h'
   simpa only [LinearIsometryEquiv.apply_symm_apply, Matrix.reindex_apply] using h'.symm
+
+/-- The matrix of a projection in relabeled coordinates has the dimension of the subspace as its
+rank, and its range is the subspace after undoing the relabeling. -/
+theorem map_range_projectionMatrix_reindex {d : ℕ} (e : Fin d ≃ σ)
+    (W : Submodule ℂ (EuclideanSpace ℂ σ)) :
+    let P := ((Matrix.toEuclideanCLM (n := σ) (𝕜 := ℂ)).symm W.starProjection).reindex
+      e.symm e.symm
+    P.rank = Module.finrank ℂ W ∧
+    (Matrix.toEuclideanLin P).range.map
+      (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap = W := by
+  intro P
+  let I := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e
+  have hproj : P = (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ)).symm
+      (W.map I.symm.toLinearMap).starProjection := by
+    simpa only [P, I, LinearIsometryEquiv.piLpCongrLeft_symm] using
+      (projectionMatrix_map_piLpCongrLeft e.symm W).symm
+  have hrange : (Matrix.toEuclideanLin P).range = W.map I.symm.toLinearMap := by
+    rw [hproj]
+    change ((Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ)) ((Matrix.toEuclideanCLM (n := Fin d)
+      (𝕜 := ℂ)).symm (W.map I.symm.toLinearMap).starProjection)).toLinearMap.range = _
+    rw [StarAlgEquiv.apply_symm_apply, range_starProjection]
+  have hmap : (Matrix.toEuclideanLin P).range.map I.toLinearMap = W := by
+    rw [hrange, ← map_comp]
+    have hid : I.toLinearMap.comp I.symm.toLinearMap = LinearMap.id :=
+      LinearMap.ext fun x ↦ I.apply_symm_apply x
+    rw [hid, map_id]
+  have hdim := Module.finrank_eq_card_basis (Matrix.rangeOrthonormalBasis ⟨P, rfl⟩).toBasis
+  rw [hrange, I.symm.toLinearEquiv.finrank_map_eq] at hdim
+  exact ⟨by simpa only [Fintype.card_fin] using hdim.symm, hmap⟩
 
 /-- A fixed finite relabeling preserves Borel dependence of the actual
 orthogonal projection of a constructed subspace. -/

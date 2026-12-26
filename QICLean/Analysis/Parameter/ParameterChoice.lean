@@ -43,20 +43,6 @@ reused.
 
 @[expose] public section
 
-/-
-Source: peps-02-information-adc7f124.tex, lines 443–452.
-Reuse: Mathlib positive square root and ordered-field arithmetic.
-
-Source: peps-02-information-adc7f124.tex, lines 443–452.
-Reuse: Mathlib exponential monotonicity and positive-base real powers.
-
-Source: peps-02-information-adc7f124.tex, lines 443–452.
-Reuse: explicit fixed constants and scalar error bounds in this module.
-
-Source: peps-02-information-adc7f124.tex, lines 425–452.
-Reuse: the uniform parameter theorem with the manuscript exponent `2 * p + 10`.
--/
-
 namespace GaussianFilter
 
 /-- The fixed constants required in `02-information.tex`, `lem:reset`, lines
@@ -142,22 +128,5 @@ theorem exists_gaussian_parameters {Δ r : ℝ} (hΔ : 0 < Δ) (hr : 0 ≤ r) :
   obtain ⟨A, T₀, hA, hT₀, hgap, htail⟩ := exists_gaussian_parameter_constants hΔ hr
   exact ⟨A, T₀, hA, hT₀, hgap, htail, fun _ _ hb hL ↦
     gaussian_error_bounds_of_parameter_constants hA hT₀.le hr hgap htail hb hL⟩
-
-/-- The source's choice `r = 2 * p + 10`, with constants independent of the
-buffer and system size; see `02-information.tex`, `lem:reset`, lines 425–452. -/
-theorem exists_gaussian_parameters_of_polynomial_exponent {Δ p : ℝ}
-    (hΔ : 0 < Δ) (hp : 0 ≤ p) :
-    ∃ A T₀ : ℝ, 0 < A ∧ 0 < T₀ ∧
-      30 + (2 * p + 10) ≤ A * Δ ^ 2 / 2 ∧
-      30 + (2 * p + 10) ≤ T₀ ^ 2 / (2 * A) ∧
-      ∀ b L : ℝ, 0 ≤ b → 1 ≤ L →
-        let B := 1 + b + Real.log L
-        let h := A * B
-        let T := T₀ * B
-        0 < h ∧ 0 ≤ T ∧
-          Real.exp (-h * Δ ^ 2 / 2) ≤ Real.exp (-10 * b) * L ^ (-(2 * p + 10)) ∧
-          2 * Real.exp (-T ^ 2 / (2 * h)) ≤
-            2 * Real.exp (-10 * b) * L ^ (-(2 * p + 10)) :=
-  exists_gaussian_parameters hΔ (by linarith)
 
 end GaussianFilter

@@ -11,9 +11,7 @@ truncation at the energy $s$, defined by functional calculus.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:energy_truncation}
-    The scalar inequality $\min\{x,s\}\leq\min\{x,t\}$ holds at every
-    spectral value of $A$. Apply order preservation of the functional
-    calculus for this fixed matrix.
+    $\min\{x,s\}\leq\min\{x,t\}$ at every eigenvalue $x$ of $A$.
 \end{proof}
 
 \begin{lemma}[Translation of the hard cutoff]
@@ -28,7 +26,6 @@ truncation at the energy $s$, defined by functional calculus.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:energy_truncation}
-    Composition of the functional calculus reduces the assertion to
     $\min\{x-r,t\}=\min\{x,r+t\}-r$.
 \end{proof}
 
@@ -80,14 +77,12 @@ complementary Hamiltonian; they are not subtracted from this threshold.
         u\,\mathbf1_{[e_j+u,\infty)}(A_j) & \le X+\alpha I.
         \label{eq:soft_truncation_centered_coercivity}
     \end{align}
-    Neither commutativity of the family nor attainment of the lower bounds
-    is required for these order inequalities.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:soft_hard_truncation_energy_shift,
         thm:partial_clipping_high_projection}
     The shifted comparison gives $T_{e_j+\tau}(A_j)-\alpha I\le F$.
-    Adding the unchanged centered terms shows that the actual centered hard
+    Adding the unchanged centered terms shows that the centered hard
     sum is at most $X+\alpha I$. The hard high-projection bound applies at
     $u$ and at zero. These give both assertions in
     (\ref{eq:soft_truncation_centered_coercivity}).
@@ -123,8 +118,7 @@ complementary Hamiltonian; they are not subtracted from this threshold.
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    The scalar matrix commutes with $A$, so the two exponentials differ by
-    the positive scalar factor $e^{s(r+u-\varepsilon)}$.
+    The two exponentials differ by the factor $e^{s(r+u-\varepsilon)}$.
 \end{proof}
 
 \begin{lemma}[A soft remainder restricted to an arbitrary subspace]
@@ -137,13 +131,10 @@ complementary Hamiltonian; they are not subtracted from this threshold.
         \|d_m(A)|_G\|
         \le16e^{-m/16}\|e^{A/8}|_G\|.
     \end{align*}
-    This matrix estimate does not assume or establish a physical
-    exponential-moment bound.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:soft_truncation_scaled_matrix_remainder}
-    Specialize the scaled matrix remainder bound to $t=m$, which satisfies
-    $0<t\le4m$.
+    Lemma~\ref{thm:soft_truncation_scaled_matrix_remainder} with $t=m$.
 \end{proof}
 
 \section{Spectral windows relative to their own ground energies}
@@ -155,7 +146,6 @@ complementary Hamiltonian; they are not subtracted from this threshold.
     Let $A,B$ be finite Hermitian matrices with least energies $a,b$.
     Let $\eta\ge0$ and $G_B=\mathbf1_{(-\infty,b+\eta]}(B)\mathcal H$.
     If $\|(A-B)|_{G_B}\|\le\xi$, then $a-b\le\xi$.
-    No spectral gap or order relation between the two matrices is required.
 \end{lemma}
 \begin{proof}\leanok
     A unit ground eigenvector $v$ of $B$ belongs to $G_B$. Positivity of
@@ -172,7 +162,7 @@ complementary Hamiltonian; they are not subtracted from this threshold.
     \leanok
     Let $A,B$ have least energies $a,b$, and suppose $\eta>0$,
     $0<\xi\le1$, $w\ge0$, $\xi\le w/2$ and $\delta\ge0$. Suppose the
-    restrictions of $A-B$ to the actual windows below $a+\eta$ and
+    restrictions of $A-B$ to the windows below $a+\eta$ and
     $b+\eta$, respectively, both have norm at most $\xi$. If
     \begin{align*}
         2(\eta+2)\xi\le\delta w^2,
@@ -236,7 +226,6 @@ complementary Hamiltonian; they are not subtracted from this threshold.
         m/2                                                     & \ge17+\eta+\alpha, &
         80\exp\left(\frac{17+\eta+\alpha}{8}-\frac m{16}\right) & \le\rho.
     \end{align*}
-    This order depends only on the bandwidth and requested residual budget.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:soft_truncation_scaled_order_bounds}
@@ -272,7 +261,6 @@ complementary Hamiltonian; they are not subtracted from this threshold.
         \|(U-h_{m,t}(U))e^{-U/8}\|\leq16e^{-t/16}.
     \end{align*}
     Multiply by $e^{U/8}$ and restrict the product to $G$.
-    No physical exponential moment is assumed in this matrix lemma.
 \end{proof}
 
 \begin{lemma}[The reverse cutoff at independent scale]
@@ -287,10 +275,8 @@ complementary Hamiltonian; they are not subtracted from this threshold.
         u\leq7+\eta+\alpha,\qquad
         u-(E+\alpha+\eta)-C=1.
     \end{align*}
-    In particular the last difference is positive.
 \end{lemma}
 \begin{proof}\leanok
-    Substitute the definition of $u$. The upper bound on $E$ and
-    $C$ gives $u\leq7+\eta+\alpha$, and the scale condition then
-    gives $u\leq t/2-10$. The other assertions follow directly.
+    The bounds on $E$ and $C$ give $0\leq u\leq7+\eta+\alpha$, and the scale
+    condition gives $u\leq t/2-10$.
 \end{proof}

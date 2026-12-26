@@ -15,6 +15,7 @@ import QICLean.Analysis.Projection.PosSemidefSupport
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Trimming a bipartite vector to its leading Schmidt terms

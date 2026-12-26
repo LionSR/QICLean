@@ -13,10 +13,8 @@ public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
 public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Analysis.Cohomology.CircleCohomology
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Direct sums with a common projective factor system
@@ -35,7 +33,6 @@ Source: arXiv:1010.3732, Section II.F.2, `eq:1d-sym:jointsym`.
 Moved from TNLean, `TNLean/MPS/Symmetry/Projective/ProjectiveDirectSum.lean`,
 `TNLean/MPS/Symmetry/Projective/ProjectiveRephasing.lean`,
 `TNLean/MPS/Symmetry/Projective/UnitModulusProjectiveFactor.lean`,
-`TNLean/MPS/Symmetry/Projective/ProjectiveHomConjugation.lean`,
 `TNLean/MPS/Symmetry/ContinuousFamily/VaryingSupportPhaseInvariance.lean`,
 `TNLean/MPS/Symmetry/OnSite/ProjectiveGaugeTransport.lean`,
 `TNLean/MPS/Symmetry/SPTClassification/CohomologousFixedPointPath.lean` at commit `021ba0bd19`
@@ -223,230 +220,11 @@ end
 
 section
 
-open scoped Matrix Kronecker
-
-namespace ProjectiveRepresentation
-
-variable {G : Type} [Group G] {D₀ D₁ : ℕ}
-
-variable {ω₀ ω₁ : ScalarCocycle G}
-
-/-- The factor of a unitary projective representation cancels with its
-complex conjugate. The bond dimension must be nonzero. -/
-theorem factor_mul_star_eq_one_of_unitary [NeZero D₀]
-    (ρ : ProjectiveRepresentation (D := D₀) ω₀)
-    (hρ : ∀ g, (ρ.X g : Matrix (Fin D₀) (Fin D₀) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
-    (g h : G) : (ω₀ (g, h) : ℂ) * star (ω₀ (g, h) : ℂ) = 1 := by
-  change (ω₀ (g, h) : ℂ) * (starRingEnd ℂ) (ω₀ (g, h) : ℂ) = 1
-  rw [Complex.mul_conj', ρ.norm_factor_eq_one_of_unitary hρ g h,
-    Complex.ofReal_one, one_pow]
-
-/-- The projective matrix acting on vectorized intertwiners. -/
-def homMatrix
-    (ρ₀ : ProjectiveRepresentation (D := D₀) ω₀)
-    (ρ₁ : ProjectiveRepresentation (D := D₁) ω₁) (g : G) :
-    Matrix (Fin D₀ × Fin D₁) (Fin D₀ × Fin D₁) ℂ :=
-  (ρ₀.X g : Matrix (Fin D₀) (Fin D₀) ℂ).map star ⊗ₖ
-    (ρ₁.X g : Matrix (Fin D₁) (Fin D₁) ℂ)
-
-/-- The projective matrix on the intertwiner space is unitary. -/
-theorem homMatrix_mem_unitaryGroup
-    (ρ₀ : ProjectiveRepresentation (D := D₀) ω₀)
-    (ρ₁ : ProjectiveRepresentation (D := D₁) ω₁)
-    (h₀ : ∀ g, (ρ₀.X g : Matrix (Fin D₀) (Fin D₀) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
-    (h₁ : ∀ g, (ρ₁.X g : Matrix (Fin D₁) (Fin D₁) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
-    (g : G) : homMatrix ρ₀ ρ₁ g ∈ Matrix.unitaryGroup _ ℂ :=
-  Matrix.kronecker_mem_unitary (Matrix.map_star_mem_unitaryGroup_iff.mpr (h₀ g)) (h₁ g)
-
-/-- The factor on the intertwiner space is the complex conjugate of the
-first factor multiplied by the second. -/
-theorem homMatrix_mul
-    (ρ₀ : ProjectiveRepresentation (D := D₀) ω₀)
-    (ρ₁ : ProjectiveRepresentation (D := D₁) ω₁) (g h : G) :
-    homMatrix ρ₀ ρ₁ g * homMatrix ρ₀ ρ₁ h =
-      (star (ω₀ (g, h) : ℂ) * (ω₁ (g, h) : ℂ)) • homMatrix ρ₀ ρ₁ (g * h) := by
-  simp only [homMatrix]
-  rw [← Matrix.mul_kronecker_mul]
-  have hMap :
-      (ρ₀.X g : Matrix (Fin D₀) (Fin D₀) ℂ).map star *
-        (ρ₀.X h : Matrix (Fin D₀) (Fin D₀) ℂ).map star =
-      (((ρ₀.X g : Matrix (Fin D₀) (Fin D₀) ℂ) *
-        (ρ₀.X h : Matrix (Fin D₀) (Fin D₀) ℂ)).map star) := by
-    exact (Matrix.map_mul (f := starRingEnd ℂ)).symm
-  rw [hMap, ρ₀.map_mul, ρ₁.map_mul,
-    Matrix.map_smulₛₗ star star _ (fun _ => star_smul _ _),
-    Matrix.smul_kronecker, Matrix.kronecker_smul, smul_smul]
-
-private theorem homFactor_mul_star_eq_one [NeZero D₀] [NeZero D₁]
-    (ρ₀ : ProjectiveRepresentation (D := D₀) ω₀)
-    (ρ₁ : ProjectiveRepresentation (D := D₁) ω₁)
-    (h₀ : ∀ g, (ρ₀.X g : Matrix (Fin D₀) (Fin D₀) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
-    (h₁ : ∀ g, (ρ₁.X g : Matrix (Fin D₁) (Fin D₁) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
-    (g h : G) :
-    (star (ω₀ (g, h) : ℂ) * (ω₁ (g, h) : ℂ)) *
-      star (star (ω₀ (g, h) : ℂ) * (ω₁ (g, h) : ℂ)) = 1 := by
-  simp only [star_mul, star_star]
-  calc
-    (star (ω₀ (g, h) : ℂ) * (ω₁ (g, h) : ℂ)) *
-        (star (ω₁ (g, h) : ℂ) * (ω₀ (g, h) : ℂ)) =
-        ((ω₀ (g, h) : ℂ) * star (ω₀ (g, h) : ℂ)) *
-          ((ω₁ (g, h) : ℂ) * star (ω₁ (g, h) : ℂ)) := by ac_rfl
-    _ = 1 := by
-      rw [ρ₀.factor_mul_star_eq_one_of_unitary h₀,
-        ρ₁.factor_mul_star_eq_one_of_unitary h₁, mul_one]
-
-/-- Although the matrices on the intertwiner space are projective, their
-conjugations compose exactly. -/
-theorem homMatrix_conjugation_mul [NeZero D₀] [NeZero D₁]
-    (ρ₀ : ProjectiveRepresentation (D := D₀) ω₀)
-    (ρ₁ : ProjectiveRepresentation (D := D₁) ω₁)
-    (h₀ : ∀ g, (ρ₀.X g : Matrix (Fin D₀) (Fin D₀) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
-    (h₁ : ∀ g, (ρ₁.X g : Matrix (Fin D₁) (Fin D₁) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
-    (g h : G) (X : Matrix (Fin D₀ × Fin D₁) (Fin D₀ × Fin D₁) ℂ) :
-    homMatrix ρ₀ ρ₁ g * (homMatrix ρ₀ ρ₁ h * X * (homMatrix ρ₀ ρ₁ h)ᴴ) *
-        (homMatrix ρ₀ ρ₁ g)ᴴ =
-      homMatrix ρ₀ ρ₁ (g * h) * X * (homMatrix ρ₀ ρ₁ (g * h))ᴴ := by
-  calc
-    homMatrix ρ₀ ρ₁ g * (homMatrix ρ₀ ρ₁ h * X * (homMatrix ρ₀ ρ₁ h)ᴴ) *
-        (homMatrix ρ₀ ρ₁ g)ᴴ =
-        (homMatrix ρ₀ ρ₁ g * homMatrix ρ₀ ρ₁ h) * X *
-          (homMatrix ρ₀ ρ₁ g * homMatrix ρ₀ ρ₁ h)ᴴ := by
-      simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-    _ = homMatrix ρ₀ ρ₁ (g * h) * X * (homMatrix ρ₀ ρ₁ (g * h))ᴴ := by
-      rw [homMatrix_mul, Matrix.conjTranspose_smul]
-      simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-      rw [mul_comm, homFactor_mul_star_eq_one ρ₀ ρ₁ h₀ h₁ g h, one_smul]
-
-end ProjectiveRepresentation
-
-end
-
-section
-
 open scoped Matrix
 
-section VaryingSupportPhaseInvariance
-
-namespace Matrix
-
-/-- Isometric compression is multiplicative when the first matrix
-preserves the compressed subspace. Source context: arXiv:1010.3732,
-Appendix C, lines 2712–2717. -/
-theorem isometry_compression_mul_of_commute {D r : ℕ}
-    (J : Matrix (Fin D) (Fin r) ℂ) (hJ : J.IsIsometry)
-    (X Y : Matrix (Fin D) (Fin D) ℂ) (hX : Commute X (J * Jᴴ)) :
-    (Jᴴ * X * J) * (Jᴴ * Y * J) = Jᴴ * (X * Y) * J := by
-  calc
-    (Jᴴ * X * J) * (Jᴴ * Y * J) = Jᴴ * (X * (J * Jᴴ)) * Y * J := by
-      simp only [Matrix.mul_assoc]
-    _ = Jᴴ * ((J * Jᴴ) * X) * Y * J := by rw [hX.eq]
-    _ = (Jᴴ * J) * Jᴴ * (X * Y) * J := by simp only [Matrix.mul_assoc]
-    _ = Jᴴ * (X * Y) * J := by rw [show Jᴴ * J = 1 from hJ, Matrix.one_mul]
-
-/-- A unitary matrix remains unitary on an invariant isometrically
-included subspace. Source context: arXiv:1010.3732, Appendix C,
-lines 2712–2717. -/
-theorem isometry_compression_mem_unitaryGroup {D r : ℕ}
-    (J : Matrix (Fin D) (Fin r) ℂ) (hJ : J.IsIsometry)
-    (X : Matrix (Fin D) (Fin D) ℂ) (hX : X ∈ Matrix.unitaryGroup _ ℂ)
-    (hComm : Commute X (J * Jᴴ)) :
-    Jᴴ * X * J ∈ Matrix.unitaryGroup _ ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose]
-  have hXX : X * Xᴴ = 1 := by
-    simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp hX
-  have heq : Jᴴ * (X * Xᴴ) * J = 1 := by
-    simpa only [hXX, Matrix.mul_one] using (show Jᴴ * J = 1 from hJ)
-  simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-    Matrix.mul_assoc] using (isometry_compression_mul_of_commute J hJ X Xᴴ hComm).trans heq
-
-end Matrix
-
-/-- Restriction of a unitary projective representation to a nonzero
-invariant single-bond subspace retains its factor system and unitarity.
-The isometric inclusion is supplied here, not derived from a physical
-path. Source: arXiv:1010.3732, Appendix C, lines 2712–2717. -/
-theorem ProjectiveRepresentation.exists_unitary_compression
-    {G : Type} [Group G] {D r : ℕ} {ω : ScalarCocycle G}
-    (ρ : ProjectiveRepresentation (D := D) ω)
-    (J : Matrix (Fin D) (Fin r) ℂ) (hJ : J.IsIsometry)
-    (hUnitary : ∀ g, (ρ.X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
-    (hComm : ∀ g, Commute (ρ.X g : Matrix (Fin D) (Fin D) ℂ) (J * Jᴴ)) :
-    ∃ σ : ProjectiveRepresentation (D := r) ω,
-      (∀ g, (σ.X g : Matrix (Fin r) (Fin r) ℂ) =
-        Jᴴ * (ρ.X g : Matrix (Fin D) (Fin D) ℂ) * J) ∧
-      ∀ g, (σ.X g : Matrix (Fin r) (Fin r) ℂ) ∈ Matrix.unitaryGroup _ ℂ := by
-  have hW (g : G) : Jᴴ * (ρ.X g : Matrix (Fin D) (Fin D) ℂ) * J ∈
-      Matrix.unitaryGroup _ ℂ :=
-    Matrix.isometry_compression_mem_unitaryGroup J hJ _ (hUnitary g) (hComm g)
-  let X (g : G) : GL (Fin r) ℂ := {
-    val := Jᴴ * (ρ.X g : Matrix (Fin D) (Fin D) ℂ) * J
-    inv := star (Jᴴ * (ρ.X g : Matrix (Fin D) (Fin D) ℂ) * J)
-    val_inv := (hW g).2
-    inv_val := (hW g).1
-  }
-  let σ : ProjectiveRepresentation (D := r) ω := {
-    X := X
-    map_mul' := by
-      intro g h
-      change (Jᴴ * (ρ.X g : Matrix (Fin D) (Fin D) ℂ) * J) *
-        (Jᴴ * (ρ.X h : Matrix (Fin D) (Fin D) ℂ) * J) =
-        (ω (g, h) : ℂ) • (Jᴴ * (ρ.X (g * h) : Matrix (Fin D) (Fin D) ℂ) * J)
-      rw [Matrix.isometry_compression_mul_of_commute J hJ _ _ (hComm g), ρ.map_mul]
-      simp only [Matrix.mul_smul, Matrix.smul_mul]
-  }
-  exact ⟨σ, fun _ => rfl, hW⟩
-
-end VaryingSupportPhaseInvariance
-
-section ContinuousInvariantCompression
-
-/-- Continuous local compression to a nonzero invariant projection range
-preserves the factor system exactly. Source context: arXiv:1010.3732,
-Appendix C, lines 2653–2717. -/
-theorem ProjectiveRepresentation.exists_local_continuous_unitary_compression
-    {T : Type*} {G : Type} [TopologicalSpace T] [Group G] {D r : ℕ}
-    (ω : T → ScalarCocycle G) (ρ : ∀ t, ProjectiveRepresentation (D := D) (ω t))
-    (hρ : ∀ g, Continuous fun t => ((ρ t).X g : Matrix (Fin D) (Fin D) ℂ))
-    (hUnitary : ∀ t g, ((ρ t).X g : Matrix (Fin D) (Fin D) ℂ) ∈ Matrix.unitaryGroup _ ℂ)
-    (P : T → Matrix (Fin D) (Fin D) ℂ) (hP : Continuous P)
-    (hHerm : ∀ t, (P t).IsHermitian) (hid : ∀ t, P t * P t = P t)
-    (hrank : ∀ t, (P t).rank = r)
-    (hComm : ∀ t g, Commute ((ρ t).X g : Matrix (Fin D) (Fin D) ℂ) (P t))
-    (t₀ : T) (J₀ : Matrix (Fin D) (Fin r) ℂ) (hJ₀ : J₀.IsIsometry)
-    (hbase : P t₀ = J₀ * J₀ᴴ) :
-    ∃ S : Set T, IsOpen S ∧ t₀ ∈ S ∧
-      ∃ σ : ∀ t : S, ProjectiveRepresentation (D := r) (ω t),
-        (∀ g, Continuous fun t : S => ((σ t).X g : Matrix (Fin r) (Fin r) ℂ)) ∧
-        (∀ t g, ((σ t).X g : Matrix (Fin r) (Fin r) ℂ) ∈ Matrix.unitaryGroup _ ℂ) ∧
-        ∀ t g, ((σ t).X g : Matrix (Fin r) (Fin r) ℂ) =
-          (Matrix.polarIso (P t * J₀))ᴴ *
-            ((ρ t).X g : Matrix (Fin D) (Fin D) ℂ) * Matrix.polarIso (P t * J₀) := by
-  classical
-  obtain ⟨S, hS, ht₀, hcont, hFrame⟩ :=
-    Matrix.exists_local_continuous_projection_frame P hP hHerm hid
-      (fun t => by simpa using hrank t) t₀ J₀ hJ₀ hbase
-  have hcomp (t : S) : ∃ σ : ProjectiveRepresentation (D := r) (ω t),
-      (∀ g, (σ.X g : Matrix (Fin r) (Fin r) ℂ) =
-        (Matrix.polarIso (P t * J₀))ᴴ *
-          ((ρ t).X g : Matrix (Fin D) (Fin D) ℂ) * Matrix.polarIso (P t * J₀)) ∧
-      ∀ g, (σ.X g : Matrix (Fin r) (Fin r) ℂ) ∈ Matrix.unitaryGroup _ ℂ := by
-    apply (ρ t).exists_unitary_compression _ (hFrame t t.property).1 (hUnitary t)
-    intro g
-    rw [(hFrame t t.property).2]
-    exact hComm t g
-  choose σ hσ hσUnitary using hcomp
-  refine ⟨S, hS, ht₀, σ, ?_, hσUnitary, hσ⟩
-  intro g
-  have hJ : Continuous fun t : S => Matrix.polarIso (P t * J₀) :=
-    continuousOn_iff_continuous_domRestrict.mp hcont
-  have h := (hJ.matrix_conjTranspose.matrix_mul
-    ((hρ g).comp continuous_subtypeVal)).matrix_mul hJ
-  exact h.congr (fun t => (hσ t g).symm)
-
 /-- A continuous projective matrix family of positive fixed dimension has
-continuous factors. Hence the unchanged factors of an invariant local
-compression are continuous as well. Source context: arXiv:1010.3732,
-Section II.F.2, lines 1000–1029, and Appendix C, lines 2653–2717. -/
+continuous factors. Source context: arXiv:1010.3732, Section II.F.2,
+lines 1000–1029. -/
 theorem ProjectiveRepresentation.continuous_factor_family
     {T : Type*} {G : Type} [TopologicalSpace T] [Group G] {D : ℕ} (hD : 0 < D)
     (ω : T → ScalarCocycle G) (ρ : ∀ t, ProjectiveRepresentation (D := D) (ω t))
@@ -463,8 +241,6 @@ theorem ProjectiveRepresentation.continuous_factor_family
     (hρ (g * h)).matrix_adjugate).matrix_elem i i).div
       (hρ (g * h)).matrix_det (fun t => ((ρ t).X (g * h)).det_ne_zero)
   exact hc.congr (fun t => (hformula t).symm)
-
-end ContinuousInvariantCompression
 
 end
 

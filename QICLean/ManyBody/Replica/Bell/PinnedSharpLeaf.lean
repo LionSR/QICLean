@@ -458,21 +458,12 @@ theorem exists_log_re_inner_replicaPinnedFactor_post_le
           ((Fintype.card (ManyBody.RegionConfig β Y) : ℝ) ^ 2 / 6) *
             Real.log ((k : ℝ) + 1) := by
   classical
-  obtain ⟨x, _⟩ : ∃ x, Ω x ≠ 0 := by
-    by_contra! h; simp [show Ω = 0 from PiLp.ext h] at hΩ
+  obtain ⟨x⟩ := ManyBody.nonempty_config_of_norm_eq_one hΩ
   let : ∀ v, Nonempty (β v) := fun v ↦ ⟨x v⟩
-  have hE : E.Nonempty := Finset.ne_empty_iff_nonempty.mp fun he ↦ by
-    simp [he, Matrix.IsHermitian.spectralRestrictionMass] at hz
-  let : Nonempty E := ⟨⟨Classical.choose hE, Classical.choose_spec hE⟩⟩
+  have hE : E.Nonempty := Matrix.IsHermitian.nonempty_of_spectralRestrictionMass_pos hz
+  let : Nonempty E := hE.coe_sort
   let : Nonempty (Fin E.card) := ⟨⟨0, Finset.card_pos.mpr hE⟩⟩
   let ι₀ := addedSiteSpace (addedSiteSpace β E) (Fin E.card)
-  let : ∀ v, Nonempty (ι₀ v) := fun v ↦ by
-    cases v with
-    | none => exact (inferInstance : Nonempty (Fin E.card))
-    | some v =>
-      cases v with
-      | none => exact (inferInstance : Nonempty E)
-      | some v => exact (inferInstance : Nonempty (β v))
   obtain ⟨C, hC, hweight⟩ := exists_replicaPinnedFactor_le_exp ι₀
     (show 0 < a / 2 from div_pos ha (by norm_num))
   refine ⟨C, hC, ?_⟩
@@ -484,15 +475,9 @@ theorem exists_log_re_inner_replicaPinnedFactor_post_le
   have hJ : Jᴴ * J = 1 := isIsometry_bellInsertion β X E (Fin E.card) k b hb
   have hextunion : ext (U ∪ Y) = ext U ∪ ext Y := by
     simp only [ext, Finset.union_sdiff_distrib, Finset.image_union]
-  have hextdisj : Disjoint (ext U) (ext Y) := by
-    apply Finset.disjoint_left.mpr
-    intro v hvU hvY
-    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hvU
-    obtain ⟨y, hy, hyu⟩ := Finset.mem_image.mp hvY
-    have hyu' : y = u := Option.some.inj (Option.some.inj hyu)
-    subst y
-    exact Finset.disjoint_left.mp hUY (Finset.mem_sdiff.mp hu).1
-      (Finset.mem_sdiff.mp hy).1
+  have hextdisj : Disjoint (ext U) (ext Y) :=
+    (Finset.disjoint_image ((Option.some_injective _).comp (Option.some_injective _))).2
+      (hUY.mono Finset.sdiff_subset Finset.sdiff_subset)
   let ρ := Matrix.vecMulVec (WithLp.ofLp p) (star (WithLp.ofLp p))
   have hρ : ρ.PosSemidef := Matrix.posSemidef_vecMulVec_self_star _
   let L := fun Q : Finset V ↦ labelEntropy (subsystemPerm k ι₀ (ext Q))

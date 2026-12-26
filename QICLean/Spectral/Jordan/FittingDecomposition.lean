@@ -26,7 +26,6 @@ proof (arXiv:0909.5347, Lemma 2(b)).
 - `isNilpotent_restrict_maxGenEigenspace_zero` : f is nilpotent on V₀
 - `isUnit_restrict_maxGenEigenspace_of_ne_zero` : f is invertible on V_μ (μ≠0)
 - `nilpotent_pow_eq_zero_of_finrank` : nilpotent f^(dim V) = 0
-- `FittingDecomposition` : the combined decomposition structure
 
 ### Nilpotent index and range stabilization (Part 6)
 - `nilpIndex` : the nilpotent index (Mathlib's `maxGenEigenspaceIndex f 0`)
@@ -118,33 +117,10 @@ theorem nilpotent_pow_eq_zero_of_finrank
   have hCH := LinearMap.aeval_self_charpoly f
   rw [hchar, map_pow, aeval_X] at hCH; exact hCH
 
-/-! ### Part 4–5: Eigenspace decomposition and structure -/
-
-structure FittingDecomposition
-    {K : Type*} {V : Type*}
-    [Field K] [AddCommGroup V] [Module K V]
-    [IsAlgClosed K] [FiniteDimensional K V]
-    (f : End K V) : Prop where
-  hNilpNilpotent : IsNilpotent (f.restrict (mapsTo_maxGenEigenspace_self f 0))
-  hInvertible : ∀ (μ : K), μ ≠ 0 →
-    IsUnit (f.restrict (mapsTo_maxGenEigenspace_self f μ))
-  hSpan : ⨆ μ, f.maxGenEigenspace μ = ⊤
-  hIndep : iSupIndep f.maxGenEigenspace
-
-theorem fittingDecomposition
-    {K : Type*} {V : Type*}
-    [Field K] [AddCommGroup V] [Module K V]
-    [IsAlgClosed K] [FiniteDimensional K V]
-    (f : End K V) : FittingDecomposition f where
-  hNilpNilpotent := isNilpotent_restrict_maxGenEigenspace_zero f
-  hInvertible μ hμ := isUnit_restrict_maxGenEigenspace_of_ne_zero f μ hμ
-  hSpan := End.iSup_maxGenEigenspace_eq_top f
-  hIndep := End.independent_maxGenEigenspace f
-
 theorem nilpotent_pow_eq_zero_on_maxGenEigenspace_zero
     {K : Type*} {V : Type*}
     [Field K] [AddCommGroup V] [Module K V]
-    [IsAlgClosed K] [FiniteDimensional K V]
+    [FiniteDimensional K V]
     (f : End K V) :
     (f.restrict (mapsTo_maxGenEigenspace_self f 0)) ^
       (finrank K ↥(f.maxGenEigenspace 0)) = 0 :=
@@ -211,7 +187,7 @@ theorem range_pow_antitone
 theorem range_pow_eq_of_nilpIndex_le
     {K : Type*} {V : Type*}
     [Field K] [AddCommGroup V] [Module K V]
-    [IsAlgClosed K] [FiniteDimensional K V]
+    [FiniteDimensional K V]
     (f : End K V) {k : ℕ} (hk : nilpIndex f ≤ k) :
     LinearMap.range (f ^ k) = LinearMap.range (f ^ nilpIndex f) := by
   apply Submodule.eq_of_le_of_finrank_eq
@@ -225,7 +201,7 @@ theorem range_pow_eq_of_nilpIndex_le
 theorem nilpIndex_pos_of_not_isUnit
     {K : Type*} {V : Type*}
     [Field K] [AddCommGroup V] [Module K V]
-    [IsAlgClosed K] [FiniteDimensional K V]
+    [FiniteDimensional K V]
     (f : End K V) (hf : ¬IsUnit f) :
     0 < nilpIndex f := by
   by_contra h
@@ -244,7 +220,7 @@ theorem nilpIndex_pos_of_not_isUnit
 theorem finrank_range_pow_nilpIndex_add
     {K : Type*} {V : Type*}
     [Field K] [AddCommGroup V] [Module K V]
-    [IsAlgClosed K] [FiniteDimensional K V]
+    [FiniteDimensional K V]
     (f : End K V) :
     finrank K ↥(LinearMap.range (f ^ nilpIndex f)) +
       finrank K ↥(f.maxGenEigenspace 0) = finrank K V := by
@@ -259,7 +235,7 @@ to show the kernel sequence stabilizes by dimension `s = dim(V₀)`. -/
 theorem nilpIndex_le_finrank_maxGenEigenspace_zero
     {K : Type*} {V : Type*}
     [Field K] [AddCommGroup V] [Module K V]
-    [IsAlgClosed K] [FiniteDimensional K V]
+    [FiniteDimensional K V]
     (f : End K V) :
     nilpIndex f ≤ finrank K ↥(f.maxGenEigenspace 0) := by
   set s := finrank K ↥(f.maxGenEigenspace 0)

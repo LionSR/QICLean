@@ -67,17 +67,13 @@ theorem measurable_familySupportProj :
     Measurable (familySupportProj : (ι → Matrix m n ℂ) → Matrix m m ℂ) := by
   let : DecidableEq ι := Classical.decEq ι
   let : DecidableEq n := Classical.decEq n
-  have heq : (familySupportProj : (ι → Matrix m n ℂ) → Matrix m m ℂ) =
-      (fun A ↦ 1 - spectralProjectionGE (familyColumnGram A) 0 *
-        spectralProjectionGE (-familyColumnGram A) 0) := by
-    funext A
-    exact familySupportProj_eq_one_sub_spectralProjectionGE_mul A
-  rw [heq]
+  have h : (familySupportProj : (ι → Matrix m n ℂ) → Matrix m m ℂ) = fun A ↦
+      (⟨familyColumnGram A, (familyColumnGram_posSemidef A).isHermitian⟩ :
+        {B : Matrix m m ℂ // B.IsHermitian}).property.supportProj := rfl
   have hGram : Measurable (familyColumnGram : (ι → Matrix m n ℂ) → Matrix m m ℂ) :=
     (continuous_familyColumnGram (ι := ι) (m := m) (n := n)).measurable
-  exact measurable_const.sub (((measurable_spectralProjectionGE 0).comp hGram).mul
-    ((measurable_spectralProjectionGE 0).comp hGram.neg))
-
+  rw [h]
+  exact measurable_supportProj_hermitian.comp hGram.subtype_mk
 
 omit [DecidableEq ι] [DecidableEq n] in
 /-- The existing joint support has exactly the range of the actual matrix

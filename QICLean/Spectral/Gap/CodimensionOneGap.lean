@@ -27,7 +27,6 @@ Theorem 6.1(b).
 
 ## Main results
 
-* `ContinuousLinearMap.re_inner_lower_of_unit_orthogonal_lower`: the homogeneous lower bound.
 * `ContinuousLinearMap.exists_ground_gap_of_orthogonal_lower`: the gap of the minimizing
   eigenvector.
 * `ContinuousLinearMap.norm_orthogonal_component_le_residual`,
@@ -44,32 +43,6 @@ open Complex
 open scoped InnerProductSpace
 
 noncomputable section
-
-/-- A homogeneous quadratic lower bound follows from the unit-vector
-bound. Auxiliary to the min--max step of AKLV, Theorem 6.1(a). -/
-theorem re_inner_lower_of_unit_orthogonal_lower {E : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    (K : E →L[ℂ] E) (Ω : E) (a : ℝ)
-    (h : ∀ x : E, ‖x‖ = 1 → ⟪Ω, x⟫_ℂ = 0 → a ≤ (⟪x, K x⟫_ℂ).re) :
-    ∀ x : E, ⟪Ω, x⟫_ℂ = 0 → a * ‖x‖ ^ 2 ≤ (⟪x, K x⟫_ℂ).re := by
-  intro x hx
-  by_cases hx0 : x = 0
-  · simp [hx0]
-  have hn : ‖x‖ ≠ 0 := norm_ne_zero_iff.mpr hx0
-  let y := ((‖x‖⁻¹ : ℝ) : ℂ) • x
-  have hy : ‖y‖ = 1 := by simp [y, norm_smul, hn]
-  have horth : ⟪Ω, y⟫_ℂ = 0 := by
-    change ⟪Ω, ((‖x‖⁻¹ : ℝ) : ℂ) • x⟫_ℂ = 0
-    rw [inner_smul_right, hx, mul_zero]
-  have hlow := h y hy horth
-  have hscale : (⟪y, K y⟫_ℂ).re = (‖x‖⁻¹) ^ 2 * (⟪x, K x⟫_ℂ).re := by
-    rw [show y = ((‖x‖⁻¹ : ℝ) : ℂ) • x from rfl, map_smul, inner_smul_left,
-      inner_smul_right, conj_ofReal, ← mul_assoc, ← ofReal_mul, re_ofReal_mul, sq]
-  rw [hscale] at hlow
-  have hmul := mul_le_mul_of_nonneg_right hlow (sq_nonneg ‖x‖)
-  calc
-    _ ≤ ((‖x‖⁻¹) ^ 2 * (⟪x, K x⟫_ℂ).re) * ‖x‖ ^ 2 := hmul
-    _ = _ := by field_simp
 
 /-- A codimension-one quadratic lower bound separates the actual lowest
 eigenvector from all excited directions. This is the min--max step in

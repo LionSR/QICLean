@@ -96,6 +96,18 @@ theorem exists_unitary_mul_diagonal_singularValues_mul (A : Matrix (Fin d) (Fin 
   simp only [Matrix.mul_assoc]
   rfl
 
+open scoped Matrix.Norms.L2Operator in
+/-- Every singular value is at most the operator norm. -/
+theorem singularValues_le_l2_opNorm (A : Matrix (Fin d) (Fin d) ℂ) (i : Fin d) :
+    singularValues A i ≤ ‖A‖ := by
+  obtain ⟨U, hU, V, hV, hSVD⟩ := exists_unitary_mul_diagonal_singularValues_mul A
+  have hnorm : ‖A‖ = ‖fun j ↦ (singularValues A j : ℂ)‖ := by
+    conv_lhs => rw [hSVD]
+    rw [CStarRing.norm_mul_mem_unitary _ hV, CStarRing.norm_mem_unitary_mul _ hU,
+      l2_opNorm_diagonal]
+  simpa [hnorm, abs_of_nonneg (singularValues_nonneg A i)] using
+    norm_le_pi_norm (fun j ↦ (singularValues A j : ℂ)) i
+
 namespace IsUnitarilyInvariantNorm
 
 variable {N : Matrix (Fin d) (Fin d) ℂ → ℝ} (hN : IsUnitarilyInvariantNorm N)

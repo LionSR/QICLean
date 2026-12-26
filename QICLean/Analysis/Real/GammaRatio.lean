@@ -173,7 +173,6 @@ private theorem image_betaSub : betaSub '' (Ioi (0 : ℝ)) = Ioo (0 : ℝ) 1 := 
   · intro ⟨hx0, hx1⟩
     refine ⟨x / (1 - x), by have : (0 : ℝ) < 1 - x := by linarith
                             positivity, ?_⟩
-    have h1x : (0 : ℝ) < 1 - x := by linarith
     have hden : (1 : ℝ) + x / (1 - x) = 1 / (1 - x) := by field_simp; ring
     rw [hden]; field_simp
 

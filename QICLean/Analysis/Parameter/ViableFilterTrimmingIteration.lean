@@ -40,26 +40,6 @@ theorem normalized_filter_error_le {c δ : ℝ} (hc : 0 < c) (hc1 : c ≤ 1)
     linarith [mul_nonneg hc.le hδ0]
   linarith
 
-/-- A quadratic trimming budget gives a linear error recurrence after normalized
-filtering. This auxiliary estimate controls the repeated operations in ALVV,
-arXiv:1602.08828v2, Algorithm `t:alg1`, lines 1634–1640. -/
-theorem filter_trim_error_le {c δ ε η : ℝ} (hc : 0 < c) (hc1 : c ≤ 1)
-    (hδ0 : 0 ≤ δ) (hδ : δ ≤ 1 / 2) (hη : 0 ≤ η)
-    (hε : ε ≤ c ^ 2 * η / 40) :
-    (1 + c / 4) * ((1 - c) * δ / (1 - δ + (1 - c) * δ)) +
-        (1 + 4 / c) * ε ≤ (1 - c / 4) * δ + c * η / 8 := by
-  have hfilter := normalized_filter_error_le hc hc1 hδ0 hδ
-  have heps : (1 + 4 / c) * ε ≤ c * η / 8 := by
-    have hcoef : 0 ≤ 1 + 4 / c := by positivity
-    calc
-      _ ≤ (1 + 4 / c) * (c ^ 2 * η / 40) := mul_le_mul_of_nonneg_left hε hcoef
-      _ = c * η * (c + 4) / 40 := by field_simp
-      _ ≤ c * η / 8 := by nlinarith only [hc1, mul_nonneg hc.le hη]
-  have hscale := mul_le_mul_of_nonneg_left hfilter (by positivity : 0 ≤ 1 + c / 4)
-  have hdecrease : (1 + c / 4) * ((1 - c / 2) * δ) ≤ (1 - c / 4) * δ := by
-    linarith [mul_nonneg (sq_nonneg c) hδ0]
-  linarith
-
 /-- A nearby Schmidt-rank reference and the actual collective trimming increment
 fit the stable recurrence. The free robustness weight is `c/16`. This is an
 auxiliary estimate for the reference-space argument in ALVV,
@@ -121,21 +101,5 @@ theorem filter_trim_iterate_le {c η : ℝ} (hc : 0 < c) (hc1 : c ≤ 1)
     have hh := mul_le_mul_of_nonneg_left ih hq
     rw [pow_succ]
     linarith
-
-/-- Every positive target error is reached after finitely many stable filter-and-trim
-steps. This auxiliary estimate concerns the recurrence in ALVV,
-arXiv:1602.08828v2, Algorithm `t:alg1`, lines 1634–1640; it does not supply the
-physical trimming subspaces or the final compressed spectral subspace. -/
-theorem exists_filter_trim_iteration {c η : ℝ} (hc : 0 < c) (hc1 : c ≤ 1)
-    (hη0 : 0 < η) (hη : η ≤ 1) (u : ℕ → ℝ) (hu : u 0 ≤ 1 / 2)
-    (hstep : ∀ n, u n ≤ 1 / 2 → u (n + 1) ≤ (1 - c / 4) * u n + c * η / 8) :
-    ∃ n, u n ≤ η := by
-  have hb := (filter_trim_iterate_le hc hc1 hη0.le hη u hu hstep).2
-  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (by positivity : 0 < η / 2)
-    (by linarith : 1 - c / 4 < 1)
-  refine ⟨n, ?_⟩
-  have hh : (1 - c / 4) ^ n * u 0 ≤ (1 - c / 4) ^ n := by
-    exact mul_le_of_le_one_right (pow_nonneg (by linarith) _) (by linarith)
-  linarith [hb n]
 
 end Real

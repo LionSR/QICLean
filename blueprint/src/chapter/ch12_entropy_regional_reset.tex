@@ -1,6 +1,11 @@
 \subsection{The information reset on two replicas}
 \label{sec:gaussian_regional_reset}
 
+\begin{tntensors}
+    \tndeclare{\Omega}{state, green}
+    \tndeclare{U}{gate, blue}
+\end{tntensors}
+
 \begin{theorem}[The two-sided Gaussian filter of the information reset]
     \label{thm:gaussian_regional_filter}
     \lean{GaussianFilter.resetVariance, GaussianFilter.resetCutoff,
@@ -84,7 +89,10 @@
     \uses{def:sites-replica-swap, def:finite_product_regional_entropy}
     Let $\Omega$ be a unit vector on the sites $V$ with alphabet $\alpha$, let
     $R_0\subseteq D$ and $C_0$ disjoint from $D$, and let $U$ be a unitary on the two
-    replicas supported on a region disjoint from the first copies of $R_0$ and $C_0$.
+    replicas supported on a region disjoint from the first copies of $R_0$ and $C_0$,
+    \begin{tnmath}
+        \[ U(\Omega\otimes\Omega) = \tn{ | : up=C_0 & | : up=R_0 & U : wide=2 & \\ \Omega : wide=3 & & & \Omega }\,. \]
+    \end{tnmath}
     If $\lVert U(\Omega\otimes\Omega)-F_D(\Omega\otimes\Omega)\rVert\le\delta$, then
     \begin{align}
         I_\Omega(R_0:C_0)\le8\sqrt\delta\log\bigl(e\lvert\alpha\rvert^{\lvert R_0\rvert}\bigr)

@@ -83,7 +83,7 @@ theorem Template.latticeRow_dilation_succ_bounds {Ctpl : ℝ} {n s₀ : ℕ}
     · exact T.latticeRow_nonempty_between i ⟨ao, hao⟩ ⟨an, han⟩
         hbetween.1 hbetween.2
   obtain ⟨a', ha', hna₀, hna₁⟩ :=
-    T.exists_nearby_sample_in_row i (mem_latticeRow.mp han) hnear hzrow
+    T.exists_sample_in_row_within i (mem_latticeRow.mp han) hnear hzrow
   have hl : a' - r ∈ latticeRow (ambientDilation (T.sample i) r) y := by
     apply mem_latticeRow_ambientDilation.mpr
     exact ⟨z, Finset.mem_Icc.mpr hz, a', mem_latticeRow.mpr ha',

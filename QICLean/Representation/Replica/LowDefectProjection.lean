@@ -147,30 +147,37 @@ theorem isStarProjection_replicaLowDefectProjection
     lowDefect_factors (C := C) (R := R) Ω hΩ k ellC ellR τ
   exact (hQ.mul hL hQL).mul hS (hQS.mul_left hLS)
 
+/-- The vector `u` is fixed by simultaneous permutations of the copies and lies in
+the two whole-copy auxiliary label spaces `ellC` and `ellR`.
+Source: `07-comparators.tex`, lines 421–456. -/
+structure IsReplicaLabelSector {k : ℕ} (ellC ellR : IrrepLabel (Equiv.Perm (Fin k)))
+    (u : (Fin k → A) × ((Fin k → C) × (Fin k → R)) → ℂ) : Prop where
+  symm (σ : Equiv.Perm (Fin k)) :
+    (permOp (copyPerm A k) σ ⊗ₖ
+      (permOp (copyPerm C k) σ ⊗ₖ permOp (copyPerm R k) σ)) *ᵥ u = u
+  labelC : ((1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
+    (labelProj (copyPerm C k) ellC ⊗ₖ (1 : Matrix (Fin k → R) (Fin k → R) ℂ))) *ᵥ u = u
+  labelR : ((1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
+    ((1 : Matrix (Fin k → C) (Fin k → C) ℂ) ⊗ₖ labelProj (copyPerm R k) ellR)) *ᵥ u = u
+
 /-- On a vector with the two original labels and simultaneous symmetry,
 the full low-defect projection acts exactly as its physical cutoff.
 Source: `07-comparators.tex`, lines 421–443. -/
 theorem replicaLowDefectProjection_mulVec_of_sector
     (Ω : A → ℂ) (k : ℕ) (ellC ellR : IrrepLabel (Equiv.Perm (Fin k))) (τ : ℝ)
     (u : (Fin k → A) × ((Fin k → C) × (Fin k → R)) → ℂ)
-    (hu : ∀ σ : Equiv.Perm (Fin k),
-      (permOp (copyPerm A k) σ ⊗ₖ
-        (permOp (copyPerm C k) σ ⊗ₖ permOp (copyPerm R k) σ)) *ᵥ u = u)
-    (huC : ((1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
-      (labelProj (copyPerm C k) ellC ⊗ₖ (1 : Matrix (Fin k → R) (Fin k → R) ℂ))) *ᵥ u = u)
-    (huR : ((1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
-      ((1 : Matrix (Fin k → C) (Fin k → C) ℂ) ⊗ₖ labelProj (copyPerm R k) ellR)) *ᵥ u = u) :
+    (hu : IsReplicaLabelSector ellC ellR u) :
     replicaLowDefectProjection Ω k ellC ellR τ *ᵥ u =
       (cfc (fun x : ℝ => if x ≤ τ * k then 1 else 0) (replicaDefectCount Ω k) ⊗ₖ
         (1 : Matrix ((Fin k → C) × (Fin k → R)) ((Fin k → C) × (Fin k → R)) ℂ)) *ᵥ u := by
   have hS : symProj (replicaJointCopyPerm A C R k) *ᵥ u = u :=
-    symProj_mulVec_of_mem _ fun σ => by rw [permOp_replicaJointCopyPerm]; exact hu σ
+    symProj_mulVec_of_mem _ fun σ => by rw [permOp_replicaJointCopyPerm]; exact hu.symm σ
   have hL : ((1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
       (labelProj (copyPerm C k) ellC ⊗ₖ labelProj (copyPerm R k) ellR)) *ᵥ u = u := by
     have h := congrArg (fun v => ((1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
-      (labelProj (copyPerm C k) ellC ⊗ₖ (1 : Matrix (Fin k → R) (Fin k → R) ℂ))) *ᵥ v) huR
+      (labelProj (copyPerm C k) ellC ⊗ₖ (1 : Matrix (Fin k → R) (Fin k → R) ℂ))) *ᵥ v) hu.labelR
     rw [mulVec_mulVec] at h
-    simpa only [← mul_kronecker_mul, one_mul, mul_one, huC] using h
+    simpa only [← mul_kronecker_mul, one_mul, mul_one, hu.labelC] using h
   rw [replicaLowDefectProjection, ← mulVec_mulVec, hS, ← mulVec_mulVec, hL]
 
 /-- The range of the actual low-defect projection lies in the physical
@@ -184,13 +191,7 @@ theorem replicaLowDefectProjection_fixed_conditions
     (hu : replicaLowDefectProjection Ω k ellC ellR τ *ᵥ u = u) :
     (cfc (fun x : ℝ => if x ≤ τ * k then 1 else 0) (replicaDefectCount Ω k) ⊗ₖ
       (1 : Matrix ((Fin k → C) × (Fin k → R)) ((Fin k → C) × (Fin k → R)) ℂ)) *ᵥ u = u ∧
-    (((1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
-      (labelProj (copyPerm C k) ellC ⊗ₖ (1 : Matrix (Fin k → R) (Fin k → R) ℂ))) *ᵥ u = u) ∧
-    (((1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
-      ((1 : Matrix (Fin k → C) (Fin k → C) ℂ) ⊗ₖ labelProj (copyPerm R k) ellR)) *ᵥ u = u) ∧
-    (∀ σ : Equiv.Perm (Fin k),
-      (permOp (copyPerm A k) σ ⊗ₖ
-        (permOp (copyPerm C k) σ ⊗ₖ permOp (copyPerm R k) σ)) *ᵥ u = u) := by
+    IsReplicaLabelSector ellC ellR u := by
   let Q := cfc (fun x : ℝ => if x ≤ τ * k then 1 else 0) (replicaDefectCount Ω k) ⊗ₖ
     (1 : Matrix ((Fin k → C) × (Fin k → R)) ((Fin k → C) × (Fin k → R)) ℂ)
   let L := (1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
@@ -217,29 +218,15 @@ theorem replicaLowDefectProjection_fixed_conditions
     calc
       M *ᵥ u = M *ᵥ (P *ᵥ u) := by rw [hu']
       _ = u := by rw [mulVec_mulVec, hMP, hu']
-  have hLu : L *ᵥ u = u := hfixed L hLP
-  refine ⟨hfixed Q hQP, ?_, ?_, ?_⟩
-  · let LC := (1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
-      (labelProj (copyPerm C k) ellC ⊗ₖ (1 : Matrix (Fin k → R) (Fin k → R) ℂ))
-    have hLCL : LC * L = L := by
-      simp only [LC, L, ← mul_kronecker_mul, one_mul, labelProj_mul_self]
-    change LC *ᵥ u = u
-    calc
-      LC *ᵥ u = LC *ᵥ (L *ᵥ u) := by rw [hLu]
-      _ = u := by rw [mulVec_mulVec, hLCL, hLu]
-  · let LR := (1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
-      ((1 : Matrix (Fin k → C) (Fin k → C) ℂ) ⊗ₖ labelProj (copyPerm R k) ellR)
-    have hLRL : LR * L = L := by
-      simp only [LR, L, ← mul_kronecker_mul, one_mul, labelProj_mul_self]
-    change LR *ᵥ u = u
-    calc
-      LR *ᵥ u = LR *ᵥ (L *ᵥ u) := by rw [hLu]
-      _ = u := by rw [mulVec_mulVec, hLRL, hLu]
-  · intro σ
-    rw [← permOp_replicaJointCopyPerm]
-    have hs := symProj_mulVec_mem (replicaJointCopyPerm A C R k) u σ
-    simpa only [show symProj (replicaJointCopyPerm A C R k) *ᵥ u = u from
-      hfixed S hSP] using hs
+  have hsym (σ : Equiv.Perm (Fin k)) :
+      permOp (replicaJointCopyPerm A C R k) σ *ᵥ u = u := by
+    simpa only [show symProj (replicaJointCopyPerm A C R k) *ᵥ u = u from hfixed S hSP] using
+      symProj_mulVec_mem (replicaJointCopyPerm A C R k) u σ
+  have hfixedL {M} (hML : M * L = L) : M *ᵥ u = u :=
+    hfixed M (by rw [← hLP, ← mul_assoc, hML])
+  refine ⟨hfixed Q hQP, fun σ => permOp_replicaJointCopyPerm A C R k σ ▸ hsym σ,
+    hfixedL ?_, hfixedL ?_⟩ <;>
+  simp only [L, ← mul_kronecker_mul, one_mul, labelProj_mul_self]
 
 /-- The original physical gap gives the required retained mass for the
 actual symmetric, fixed-label low-defect projection.
@@ -251,18 +238,12 @@ theorem replicaLowDefectProjection_gap_mass_ge
     (hΩ : ‖WithLp.toLp 2 Ω‖ = 1) (hg : 0 < g) {k : ℕ} (hk : 0 < k)
     (ellC ellR : IrrepLabel (Equiv.Perm (Fin k))) {τ : ℝ} (hτ : 0 < τ)
     (v : EuclideanSpace ℂ ((Fin k → A) × ((Fin k → C) × (Fin k → R)))) (hv : ‖v‖ = 1)
-    (hsym : ∀ σ : Equiv.Perm (Fin k),
-      (permOp (copyPerm A k) σ ⊗ₖ
-        (permOp (copyPerm C k) σ ⊗ₖ permOp (copyPerm R k) σ)) *ᵥ v = v)
-    (hC : ((1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
-      (labelProj (copyPerm C k) ellC ⊗ₖ (1 : Matrix (Fin k → R) (Fin k → R) ℂ))) *ᵥ v = v)
-    (hR : ((1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
-      ((1 : Matrix (Fin k → C) (Fin k → C) ℂ) ⊗ₖ labelProj (copyPerm R k) ellR)) *ᵥ v = v) :
+    (hsector : IsReplicaLabelSector ellC ellR v) :
     1 - ((star v ⬝ᵥ (((((k : ℝ)⁻¹) • replicaHamiltonian H k) ⊗ₖ
       (1 : Matrix ((Fin k → C) × (Fin k → R))
         ((Fin k → C) × (Fin k → R)) ℂ)) *ᵥ v)).re - E₀) / g / τ ≤
       (star v ⬝ᵥ (replicaLowDefectProjection Ω k ellC ellR τ *ᵥ v)).re := by
-  rw [replicaLowDefectProjection_mulVec_of_sector Ω k ellC ellR τ v hsym hC hR]
+  rw [replicaLowDefectProjection_mulVec_of_sector Ω k ellC ellR τ v hsector]
   exact spectralCutoff_replica_gap_mass_ge hgap hΩ hg hk hτ v hv
 
 /-- Uniform bounds on the actual excitation components of original
@@ -279,15 +260,7 @@ theorem replicaLowDefectProjection_compression_le_of_component_bounds
       ((Fin k → A) × ((Fin k → C) × (Fin k → R))) ℂ}
     (hH : H.PosSemidef)
     (hcomponent : ∀ u : (Fin k → A) × ((Fin k → C) × (Fin k → R)) → ℂ,
-      (∀ σ : Equiv.Perm (Fin k),
-        (permOp (copyPerm A k) σ ⊗ₖ
-          (permOp (copyPerm C k) σ ⊗ₖ permOp (copyPerm R k) σ)) *ᵥ u = u) →
-      (((1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
-        (labelProj (copyPerm C k) ellC ⊗ₖ
-          (1 : Matrix (Fin k → R) (Fin k → R) ℂ))) *ᵥ u = u) →
-      (((1 : Matrix (Fin k → A) (Fin k → A) ℂ) ⊗ₖ
-        ((1 : Matrix (Fin k → C) (Fin k → C) ℂ) ⊗ₖ
-          labelProj (copyPerm R k) ellR)) *ᵥ u = u) →
+      IsReplicaLabelSector ellC ellR u →
       ∀ B : Finset (Fin k), (B.card : ℝ) ≤ τ * k →
         let w := (replicaExcitationProjection Ω k B ⊗ₖ
           (1 : Matrix ((Fin k → C) × (Fin k → R)) ((Fin k → C) × (Fin k → R)) ℂ)) *ᵥ u
@@ -307,9 +280,8 @@ theorem replicaLowDefectProjection_compression_le_of_component_bounds
       (by rw [mulVec_mulVec, hP.isIdempotentElem.eq])).1
   apply compression_le_of_replicaExcitationComponent_bounds Ω hΩ k
     hτ hτhalf hc hH hP hcut
-  intro u hu B hB
-  obtain ⟨_, huC, huR, hsym⟩ :=
-    replicaLowDefectProjection_fixed_conditions Ω hΩ k ellC ellR τ u hu
-  exact hcomponent u hsym huC huR B hB
+  intro u hu
+  exact hcomponent u
+    (replicaLowDefectProjection_fixed_conditions Ω hΩ k ellC ellR τ u hu).2
 
 end Matrix

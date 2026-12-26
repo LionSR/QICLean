@@ -291,13 +291,10 @@ span at energy `0` is that line, provided no eigenvalue lies strictly between `0
 positive `γ`. Arad, Landau, Vazirani and Vidick, arXiv:1602.08828v2, Theorem `t:unique`,
 lines 1829–1855. -/
 theorem spectralSpanLE_zero_eq_span_singleton {σ : Type*} [Fintype σ] [DecidableEq σ]
-    {H : Matrix σ σ ℂ} (hH : H.IsHermitian) {gamma : ℝ} (hgamma : 0 < gamma)
+    {H : Matrix σ σ ℂ} (hH : H.IsHermitian) (hlow : ∀ z ∈ spectrum ℝ H, (0 : ℝ) ≤ z)
     (Γ : EuclideanSpace ℂ σ) (hΓ : H *ᵥ Γ.ofLp = 0)
-    (huniq : ∀ x : EuclideanSpace ℂ σ, H *ᵥ x.ofLp = 0 → x ∈ ℂ ∙ Γ)
-    (hgap : ∀ z ∈ spectrum ℝ H, z = 0 ∨ gamma ≤ z) :
+    (huniq : ∀ x : EuclideanSpace ℂ σ, H *ᵥ x.ofLp = 0 → x ∈ ℂ ∙ Γ) :
     Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues 0 = ℂ ∙ Γ := by
-  have hlow : ∀ z ∈ spectrum ℝ H, (0 : ℝ) ≤ z := fun z hz ↦
-    (hgap z hz).elim (fun h ↦ h.ge) (fun h ↦ hgamma.le.trans h)
   apply le_antisymm
   · intro x hx
     apply huniq
@@ -313,32 +310,18 @@ theorem spectralSpanLE_zero_eq_span_singleton {σ : Type*} [Fintype σ] [Decidab
     · apply WithLp.ofLp_injective 2
       simp [Matrix.ofLp_toLpLin, hΓ]
 
-/-- A nonzero vector of the kernel of a gapped positive Hermitian matrix puts `0` in its real
-spectrum. Arad, Landau, Vazirani and Vidick, arXiv:1602.08828v2, Theorem `t:unique`,
+/-- A nonzero kernel vector of a complex square matrix puts `0` in its real spectrum.
+Arad, Landau, Vazirani and Vidick, arXiv:1602.08828v2, Theorem `t:unique`,
 lines 1829–1855. -/
-theorem zero_mem_spectrum_of_mulVec_eq_zero {σ : Type*} [Fintype σ] [DecidableEq σ]
-    {H : Matrix σ σ ℂ} (hH : H.IsHermitian) {gamma : ℝ} (hgamma : 0 < gamma)
-    (Γ : EuclideanSpace ℂ σ) (hΓ0 : Γ ≠ 0) (hΓ : H *ᵥ Γ.ofLp = 0)
-    (hgap : ∀ z ∈ spectrum ℝ H, z = 0 ∨ gamma ≤ z) :
+theorem _root_.Matrix.zero_mem_spectrum_of_mulVec_eq_zero {σ : Type*} [Fintype σ]
+    [DecidableEq σ] {H : Matrix σ σ ℂ}
+    (Γ : EuclideanSpace ℂ σ) (hΓ0 : Γ ≠ 0) (hΓ : H *ᵥ Γ.ofLp = 0) :
     (0 : ℝ) ∈ spectrum ℝ H := by
-  by_contra hnot
-  have hpos : ∀ j, 0 < hH.eigenvalues j := fun j ↦ by
-    rcases hgap _ (hH.eigenvalues_mem_spectrum_real j) with h | h
-    · exact absurd (h ▸ hH.eigenvalues_mem_spectrum_real j) hnot
-    · exact hgamma.trans_le h
-  have hmem : Γ ∈ Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues 0 := by
-    refine Submodule.mem_spectralSpanLE_of_eigenvector hH.eigenvectorBasis hH.eigenvalues
-      (Matrix.toEuclideanLin H) (fun j ↦ ?_) Γ 0 0 ?_ le_rfl
-    · apply WithLp.ofLp_injective 2
-      simp [Matrix.ofLp_toLpLin, hH.mulVec_eigenvectorBasis]
-    · apply WithLp.ofLp_injective 2
-      simp [Matrix.ofLp_toLpLin, hΓ]
-  have hempty : {j | hH.eigenvalues j ≤ 0} = ∅ :=
-    Set.eq_empty_of_forall_notMem fun j hj ↦ (hpos j).not_ge hj
-  have hbot : Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues 0 = ⊥ := by
-    rw [Submodule.spectralSpanLE, hempty, Set.image_empty, Submodule.span_empty]
-  rw [hbot, Submodule.mem_bot] at hmem
-  exact hΓ0 hmem
+  rw [spectrum.zero_mem_iff]
+  intro hunit
+  apply hΓ0
+  apply WithLp.ofLp_injective 2
+  exact Matrix.mulVec_injective_of_isUnit hunit (by simpa using hΓ)
 
 end Matrix.IsHermitian
 

@@ -70,6 +70,11 @@ arbitrary system of sites in place of a family of terms on `ι → Fin q`; the s
 `T`, are regions `Finset V`; the time-reversed family is `-Φ`; the region closed under the
 interaction in the exact-vanishing argument is a `Finset`.
 
+The results hold for every observable net `𝓡` with field operators `𝓕`,
+`ManyBody.IsObservableNet 𝓡 𝓕`: "supported on `S`" means `A ∈ 𝓡 S` for the evolved operator and
+`B ∈ 𝓕 S` for the other one. An `Interaction X T` on a system of sites is the case
+`𝓡 = 𝓕 = supportedOperators X`.
+
 ## Main results
 
 * `ManyBody.norm_heisenberg_commutator_le_graphDistance`: the explicit
@@ -128,20 +133,16 @@ private theorem toNat_min_le_toNat_min_add (n r : ℕ) (a b : ℕ∞) (h : a ≤
       rw [toNat_min_natCast, toNat_min_natCast]
       omega
 
-private theorem toNat_min_le_of_le (n r : ℕ) (a : ℕ∞) (h : a ≤ r) :
-    (min (n : ℕ∞) a).toNat ≤ r :=
-  ENat.toNat_le_of_le_natCast ((min_le_right _ _).trans h)
-
 private theorem toNat_min_eq_of_le (n : ℕ) (a : ℕ∞) (h : (n : ℕ∞) ≤ a) :
     (min (n : ℕ∞) a).toNat = n := by
   rw [min_eq_left h, ENat.toNat_natCast]
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
-  [∀ v, DecidableEq (X v)]
+variable {V n : Type*} [Finite V] [DecidableEq V] [Fintype n] [DecidableEq n]
+  {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)} [IsObservableNet 𝓡 𝓕]
 
 /-! ### The weighted estimate for nonnegative time -/
 
-omit [Fintype V] in
+omit [Finite V] in
 /-- A sum over the terms meeting `S` is at most the sum, over the sites of `S`, of the terms
 containing that site, for nonnegative summands. -/
 private theorem sum_meeting_le_sum_sites
@@ -163,12 +164,13 @@ private theorem sum_meeting_le_sum_sites
       rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun x _ => (Finset.sum_filter _ _).symm
 
+omit [Finite V] in
 /-- Finite-support interaction count: the norms of the terms meeting a finite set
 `S` sum to at most `|S| b₀`. Source: OpenAI area law, `eq:quasilocal-budget`
 and the bound `κ = v_R b₀` (`03-quasilocal.tex`, lines 31–37 and 94–96). -/
 private theorem sum_norm_meeting_le
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (Φ : Interaction X T)
+    (Φ : LocalInteraction 𝓡 T)
     (b₀ : ℝ)
     (hBudget : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j), ‖Φ.term j‖ ≤ b₀)
     (S : Finset V) :
@@ -178,7 +180,7 @@ private theorem sum_norm_meeting_le
     ((Finset.sum_le_sum fun x _ => hBudget x).trans_eq
       (by rw [Finset.sum_const, nsmul_eq_mul]))
 
-omit [Fintype V] [DecidableEq V] in
+omit [Finite V] [DecidableEq V] in
 /-- Distance to a finite set obeys the triangle bound, including the empty set. -/
 private theorem edist_finset_inf_le_add (G : SimpleGraph V) (Y : Finset V)
     (x z : V) (r : ℕ) (h : G.edist x z ≤ r) :
@@ -195,7 +197,7 @@ private theorem edist_finset_inf_le_add (G : SimpleGraph V) (Y : Finset V)
 
 /-! ### The Hastings–Koma form -/
 
-omit [Fintype V] [DecidableEq V] in
+omit [Finite V] [DecidableEq V] in
 /-- The distance from a set `Z` to `Y` exceeds the distance from a set `W` meeting `Z` by at
 most the diameter of `W`. -/
 private theorem inf_inf_edist_le_add (G : SimpleGraph V) (Y Z W : Finset V) (r : ℕ)
@@ -210,15 +212,15 @@ private theorem inf_inf_edist_le_add (G : SimpleGraph V) (Y Z W : Finset V) (r :
 Source: Hastings–Koma, arXiv:math-ph/0507008, Appendix A, Theorem A.2 and (A.12)–(A.16). -/
 private theorem heisenbergCommutatorNorm_le_of_disjoint_of_nonneg
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T) (hHerm : ∀ k, (Φ.term k).IsHermitian)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T) (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (diam : κ → ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ diam k)
     (μ : ℝ) (hμ : 0 ≤ μ) (s : ℝ) (hs0 : 0 < s)
     (hs : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j),
       (T j).card * ‖Φ.term j‖ * Real.exp (μ * diam j) ≤ s)
-    (B : Matrix (Config X) (Config X) ℂ) (Y : Finset V) (hB : B ∈ supportedOperators X Y)
+    (B : Matrix n n ℂ) (Y : Finset V) (hB : B ∈ 𝓕 Y)
     (S : Finset V) (hS : S.Nonempty) (hSY : Disjoint S Y) (n : ℕ)
     (hn : ∀ x ∈ S, ∀ y ∈ Y, (n : ℕ∞) ≤ G.edist x y) (t : ℝ) (ht : 0 ≤ t) :
-    heisenbergCommutatorNorm Φ.hamiltonian B S t ≤
+    heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B S t ≤
       2 * ‖B‖ * S.card * Real.exp (-(μ * n)) * (Real.exp (2 * s * t) - 1) := by
   classical
   let ι := {Z : Finset V // Z.Nonempty}
@@ -226,7 +228,7 @@ private theorem heisenbergCommutatorNorm_le_of_disjoint_of_nonneg
   let δ (Z : Finset V) : ℕ∞ := Z.inf (fun z => Y.inf (G.edist z))
   let D (Z : Finset V) : ℕ := (min (n : ℕ∞) (δ Z)).toNat
   let w (Z : ι) : ℝ := Z.val.card * Real.exp (-(μ * D Z.val))
-  let f (r : ℝ) (Z : ι) : ℝ := heisenbergCommutatorNorm Φ.hamiltonian B Z.val r
+  let f (r : ℝ) (Z : ι) : ℝ := heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B Z.val r
   let coeff (Z : ι) (j : κ) : ℝ := if Disjoint Z.val (T j) then 0 else 2 * ‖Φ.term j‖
   let b (Z : ι) : ℝ := f 0 Z
   have hf : Continuous f := continuous_pi fun Z => continuous_heisenbergCommutatorNorm _ B _
@@ -306,7 +308,7 @@ private theorem heisenbergCommutatorNorm_le_of_disjoint_of_nonneg
     have hRec := heisenbergCommutatorNorm_le_integral Φ hHerm B Z.val r hr.1
     have hEq : 2 * ∑ j, (if Disjoint Z.val (T j) then 0 else
         ‖Φ.term j‖ * ∫ u in (0 : ℝ)..r,
-          heisenbergCommutatorNorm Φ.hamiltonian B (T j) u) =
+          heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B (T j) u) =
         ∑ j, coeff Z j * ∫ u in (0 : ℝ)..r, f u (e j) := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
@@ -324,56 +326,46 @@ private theorem heisenbergCommutatorNorm_le_of_disjoint_of_nonneg
   simp only [f, w, hDS] at hMain
   exact hMain.trans (le_of_eq (by ring))
 
-/-- The weighted commutator estimate for nonnegative time. Source: OpenAI area
-law, Lemma 4.1 (`03-quasilocal.tex`, lines 70–112), generalized to a finite
-second support as in Hastings arXiv:0705.2024, eq. `lrb`. -/
-private theorem heisenbergCommutatorNorm_le_graph_finset_right_of_nonneg
+omit [Finite V] in
+/-- The weighted commutator estimate for nonnegative time, in terms of the distance `n` of the
+support `T i` from the support `Y` of `B`. Source: OpenAI area law, Lemma 4.1
+(`03-quasilocal.tex`, lines 70–112), generalized to a finite second support as in Hastings
+arXiv:0705.2024, eq. `lrb`. -/
+private theorem heisenbergCommutatorNorm_le_graph_of_nonneg
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T) (a : κ → V) (ha : ∀ k, a k ∈ T k)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T)
     (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
     (vR : ℕ) (hCard : ∀ k, (T k).card ≤ vR)
     (b₀ : ℝ) (hb₀ : 0 ≤ b₀)
     (hBudget : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j), ‖Φ.term j‖ ≤ b₀)
-    (B : Matrix (Config X) (Config X) ℂ) (Y : Finset V)
-    (hB : B ∈ supportedOperators X Y)
+    (B : Matrix n n ℂ) (Y : Finset V)
+    (hB : B ∈ 𝓕 Y)
     (μ : ℝ) (hμ : 0 ≤ μ) (n : ℕ) (i : κ)
-    (hn : ∀ y ∈ Y, (n : ℕ∞) ≤ G.edist (a i) y)
+    (hn : ∀ x ∈ T i, ∀ y ∈ Y, (n : ℕ∞) ≤ G.edist x y)
     (t : ℝ) (ht : 0 ≤ t) :
-    heisenbergCommutatorNorm Φ.hamiltonian B (T i) t ≤
-      2 * ‖B‖ * Real.exp (μ * R) * Real.exp (-(μ * n)) *
-        Real.exp (2 * vR * b₀ * Real.exp (2 * μ * R) * t) := by
+    heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B (T i) t ≤
+      2 * ‖B‖ * Real.exp (-(μ * n)) * Real.exp (2 * vR * b₀ * Real.exp (μ * R) * t) := by
   classical
-  let δ (x : V) : ℕ∞ := Y.inf (G.edist x)
-  let D (x : V) : ℕ := (min (n : ℕ∞) (δ x)).toNat
-  let w (k : κ) : ℝ := Real.exp (-(μ * D (a k)))
-  let f (s : ℝ) (k : κ) : ℝ := heisenbergCommutatorNorm Φ.hamiltonian B (T k) s
+  let D (k : κ) : ℕ := (min (n : ℕ∞) ((T k).inf fun z => Y.inf (G.edist z))).toNat
+  let w (k : κ) : ℝ := Real.exp (-(μ * D k))
+  let f (s : ℝ) (k : κ) : ℝ := heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B (T k) s
   let coeff (k j : κ) : ℝ :=
     if Disjoint (T k) (T j) then 0 else 2 * ‖Φ.term j‖
-  let c : ℝ := 2 * ‖B‖ * Real.exp (μ * R)
-  let v : ℝ := 2 * vR * b₀ * Real.exp (2 * μ * R)
+  let v : ℝ := 2 * vR * b₀ * Real.exp (μ * R)
   have hf : Continuous f := continuous_pi fun k => continuous_heisenbergCommutatorNorm _ B _
   have hCoeff : ∀ k j, 0 ≤ coeff k j := fun k j => by
     dsimp only [coeff]; split_ifs
     · exact le_rfl
     · positivity
   have hw : ∀ k, 0 < w k := fun k => Real.exp_pos _
-  have hc : 0 ≤ c := by positivity
   have hv : 0 ≤ v := by positivity
   -- Neighbouring supports have comparable weights.
-  have hWeight : ∀ k j, ¬Disjoint (T k) (T j) →
-      w j ≤ Real.exp (2 * μ * R) * w k := by
+  have hWeight : ∀ k j, ¬Disjoint (T k) (T j) → w j ≤ Real.exp (μ * R) * w k := by
     intro k j hkj
-    obtain ⟨x, hxk, hxj⟩ := Finset.not_disjoint_iff.mp hkj
-    have hdist : G.edist (a k) (a j) ≤ ((2 * R : ℕ) : ℕ∞) := by
-      calc
-        G.edist (a k) (a j) ≤ G.edist (a k) x + G.edist x (a j) := G.edist_triangle
-        _ ≤ R + R := add_le_add (hDiam k _ (ha k) _ hxk) (hDiam j _ hxj _ (ha j))
-        _ = ((2 * R : ℕ) : ℕ∞) := by push_cast; ring
-    have hD : D (a k) ≤ D (a j) + 2 * R := by
-      apply toNat_min_le_toNat_min_add
-      exact edist_finset_inf_le_add G Y (a k) (a j) (2 * R) hdist
-    have hD' : (D (a k) : ℝ) ≤ D (a j) + 2 * R := by exact_mod_cast hD
+    have hD : D k ≤ D j + R := toNat_min_le_toNat_min_add _ _ _ _
+      (inf_inf_edist_le_add G Y (T k) (T j) R (hDiam j) hkj)
+    have hD' : (D k : ℝ) ≤ D j + R := by exact_mod_cast hD
     dsimp only [w]
     rw [← Real.exp_add]
     apply Real.exp_le_exp.mpr
@@ -382,7 +374,7 @@ private theorem heisenbergCommutatorNorm_le_graph_finset_right_of_nonneg
     intro k
     calc
       ∑ j, coeff k j * w j ≤
-          ∑ j, (2 * Real.exp (2 * μ * R) * w k) *
+          ∑ j, (2 * Real.exp (μ * R) * w k) *
             (if Disjoint (T k) (T j) then 0 else ‖Φ.term j‖) := by
         refine Finset.sum_le_sum fun j _ => ?_
         dsimp only [coeff]
@@ -391,41 +383,34 @@ private theorem heisenbergCommutatorNorm_le_graph_finset_right_of_nonneg
         · have := hWeight k j hkj
           have hn0 := norm_nonneg (Φ.term j)
           nlinarith
-      _ = (2 * Real.exp (2 * μ * R) * w k) *
+      _ = (2 * Real.exp (μ * R) * w k) *
           ∑ j, (if Disjoint (T k) (T j) then 0 else ‖Φ.term j‖) :=
         (Finset.mul_sum _ _ _).symm
-      _ ≤ (2 * Real.exp (2 * μ * R) * w k) * (vR * b₀) := by
+      _ ≤ (2 * Real.exp (μ * R) * w k) * (vR * b₀) := by
         apply mul_le_mul_of_nonneg_left _ (by positivity)
         refine (sum_norm_meeting_le Φ b₀ hBudget (T k)).trans ?_
         exact mul_le_mul_of_nonneg_right (by exact_mod_cast hCard k) hb₀
       _ = v * w k := by dsimp only [v]; ring
-  have hInit : ∀ k, f 0 k ≤ c * w k := by
+  have hInit : ∀ k, f 0 k ≤ 2 * ‖B‖ * w k := by
     intro k
     by_cases hdis : Disjoint (T k) Y
     · rw [show f 0 k = 0 from heisenbergCommutatorNorm_zero_of_disjoint _ B _ _ hB hdis]
-      exact mul_nonneg hc (hw k).le
+      positivity
     · obtain ⟨y, hyk, hyY⟩ := Finset.not_disjoint_iff.mp hdis
-      have hDk : D (a k) ≤ R := toNat_min_le_of_le n R _
-        ((Finset.inf_le (Finset.mem_coe.mp hyY)).trans (hDiam k _ (ha k) _ hyk))
-      have hDk' : (D (a k) : ℝ) ≤ R := by exact_mod_cast hDk
-      have hexp : 1 ≤ Real.exp (μ * R) * w k := by
-        dsimp only [w]
-        rw [← Real.exp_add]
-        exact Real.one_le_exp (by nlinarith)
-      calc
-        f 0 k ≤ 2 * ‖B‖ := heisenbergCommutatorNorm_zero_le _ B _
-        _ ≤ 2 * ‖B‖ * (Real.exp (μ * R) * w k) :=
-          le_mul_of_one_le_right (by positivity) hexp
-        _ = c * w k := by dsimp only [c]; ring
+      have hD : D k = 0 := by
+        have h0 : (T k).inf (fun z => Y.inf (G.edist z)) = 0 := le_antisymm
+          ((Finset.inf_le hyk).trans ((Finset.inf_le hyY).trans (by simp))) bot_le
+        simp [D, h0]
+      simpa [w, hD] using heisenbergCommutatorNorm_zero_le Φ.hamiltonian B (T k)
   have hNonneg : ∀ s ∈ Icc 0 t, ∀ k, 0 ≤ f s k := fun s _ k =>
     heisenbergCommutatorNorm_nonneg _ B _ s
   have hBound : ∀ s ∈ Icc 0 t, ∀ k,
-      f s k ≤ c * w k + ∑ j, coeff k j * ∫ u in (0 : ℝ)..s, f u j := by
+      f s k ≤ 2 * ‖B‖ * w k + ∑ j, coeff k j * ∫ u in (0 : ℝ)..s, f u j := by
     intro s hs k
     have hRec := heisenbergCommutatorNorm_le_integral Φ hHerm B (T k) s hs.1
     have hEq : 2 * ∑ j, (if Disjoint (T k) (T j) then 0 else
         ‖Φ.term j‖ * ∫ u in (0 : ℝ)..s,
-          heisenbergCommutatorNorm Φ.hamiltonian B (T j) u) =
+          heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B (T j) u) =
         ∑ j, coeff k j * ∫ u in (0 : ℝ)..s, f u j := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
@@ -433,81 +418,79 @@ private theorem heisenbergCommutatorNorm_le_graph_finset_right_of_nonneg
       split_ifs <;> ring
     rw [hEq] at hRec
     exact hRec.trans (add_le_add_left (hInit k) _)
-  have hMain := finite_volterra_le_weight_mul_exp f hf coeff hCoeff w hw c v t hc hv hRow
-    hNonneg hBound t ⟨ht, le_rfl⟩ i
+  have hMain := finite_volterra_le_weight_mul_exp f hf coeff hCoeff w hw (2 * ‖B‖) v t
+    (by positivity) hv hRow hNonneg hBound t ⟨ht, le_rfl⟩ i
   have hwi : w i = Real.exp (-(μ * n)) := by
     dsimp only [w, D]
-    rw [toNat_min_eq_of_le n _ (Finset.le_inf hn)]
+    rw [toNat_min_eq_of_le n _
+      (Finset.le_inf fun x hx => Finset.le_inf fun y hy => hn x hx y hy)]
   rw [hwi] at hMain
   exact hMain
 
-/-- The weighted commutator estimate for nonnegative time. Source: OpenAI area
-law, Lemma 4.1 (`03-quasilocal.tex`, lines 70–112). -/
-private theorem heisenbergCommutatorNorm_le_graph_of_nonneg
-    {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T) (a : κ → V) (ha : ∀ k, a k ∈ T k)
-    (hHerm : ∀ k, (Φ.term k).IsHermitian)
-    (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
-    (vR : ℕ) (hCard : ∀ k, (T k).card ≤ vR)
-    (b₀ : ℝ)
-    (hBudget : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j), ‖Φ.term j‖ ≤ b₀)
-    (B : Matrix (Config X) (Config X) ℂ) (y : V)
-    (hB : B ∈ supportedOperators X ({y} : Finset V))
-    (μ : ℝ) (hμ : 0 ≤ μ) (n : ℕ) (i : κ) (hn : (n : ℕ∞) ≤ G.edist (a i) y)
-    (t : ℝ) (ht : 0 ≤ t) :
-    heisenbergCommutatorNorm Φ.hamiltonian B (T i) t ≤
-      2 * ‖B‖ * Real.exp (μ * R) * Real.exp (-(μ * n)) *
-        Real.exp (2 * vR * b₀ * Real.exp (2 * μ * R) * t) := by
-  have hb₀ : 0 ≤ b₀ :=
-    (Finset.sum_nonneg fun j _ => norm_nonneg (Φ.term j)).trans (hBudget y)
-  exact heisenbergCommutatorNorm_le_graph_finset_right_of_nonneg G Φ a ha hHerm
-    R hDiam vR hCard b₀ hb₀ hBudget B {y} (by simpa using hB) μ hμ n i (by simpa) t ht
-
 /-! ### Main estimates -/
 
+omit [Finite V] in
 /-- The restricted commutator norm on an interaction support satisfies the
 graph-distance estimate at every real time. Source: OpenAI, *A two-dimensional
 area law from a global spectral gap*, Lemma 4.1, `eq:quasilocal-lr`
 (`03-quasilocal.tex`, lines 52–116). -/
 theorem heisenbergCommutatorNorm_le_graphDistance
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T) (a : κ → V) (ha : ∀ k, a k ∈ T k)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T)
     (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
     (vR : ℕ) (hCard : ∀ k, (T k).card ≤ vR)
     (b₀ : ℝ)
     (hBudget : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j), ‖Φ.term j‖ ≤ b₀)
-    (B : Matrix (Config X) (Config X) ℂ) (y : V)
-    (hB : B ∈ supportedOperators X ({y} : Finset V))
-    (μ : ℝ) (hμ : 0 ≤ μ) (n : ℕ) (i : κ) (hn : (n : ℕ∞) ≤ G.edist (a i) y)
+    (B : Matrix n n ℂ) (y : V)
+    (hB : B ∈ 𝓕 ({y} : Finset V))
+    (μ : ℝ) (hμ : 0 ≤ μ) (n : ℕ) {i : κ} {a : V} (ha : a ∈ T i) (hn : (n : ℕ∞) ≤ G.edist a y)
     (t : ℝ) :
-    heisenbergCommutatorNorm Φ.hamiltonian B (T i) t ≤
+    heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B (T i) t ≤
       2 * ‖B‖ * Real.exp (μ * R) * Real.exp (-(μ * n)) *
         Real.exp (2 * vR * b₀ * Real.exp (2 * μ * R) * |t|) := by
-  rcases le_or_gt 0 t with ht | ht
-  · rw [abs_of_nonneg ht]
-    exact heisenbergCommutatorNorm_le_graph_of_nonneg G Φ a ha hHerm R hDiam
-      vR hCard b₀ hBudget B y hB μ hμ n i hn t ht
-  · have hBound := heisenbergCommutatorNorm_le_graph_of_nonneg G (-Φ) a ha
-      (fun k => (hHerm k).neg) R hDiam vR hCard b₀
-      (by simpa only [Interaction.neg_term, norm_neg] using hBudget) B y hB μ hμ n i hn (-t)
-      (by linarith)
-    rw [Interaction.hamiltonian_neg, ← heisenbergCommutatorNorm_neg_time, neg_neg] at hBound
-    rwa [abs_of_neg ht]
+  have hb₀ : 0 ≤ b₀ :=
+    (Finset.sum_nonneg fun j _ => norm_nonneg (Φ.term j)).trans (hBudget y)
+  -- Every site of `T i` is at distance at least `n - R` from `y`.
+  have hdist : ∀ x ∈ T i, ∀ z ∈ ({y} : Finset V), ((n - R : ℕ) : ℕ∞) ≤ G.edist x z := by
+    intro x hx z hz
+    rw [Finset.mem_singleton.mp hz, ENat.natCast_sub]
+    exact tsub_le_iff_left.mpr
+      (hn.trans (G.edist_triangle.trans (add_le_add_left (hDiam i a ha x hx) _)))
+  have hmain : heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B (T i) t ≤
+      2 * ‖B‖ * Real.exp (-(μ * (n - R : ℕ))) *
+        Real.exp (2 * vR * b₀ * Real.exp (μ * R) * |t|) := by
+    rcases le_or_gt 0 t with ht | ht
+    · rw [abs_of_nonneg ht]
+      exact heisenbergCommutatorNorm_le_graph_of_nonneg G Φ hHerm R hDiam vR hCard b₀ hb₀
+        hBudget B {y} hB μ hμ _ i hdist t ht
+    · have hBound := heisenbergCommutatorNorm_le_graph_of_nonneg G (-Φ)
+        (fun k => (hHerm k).neg) R hDiam vR hCard b₀ hb₀
+        (by simpa only [LocalInteraction.neg_term, norm_neg] using hBudget) B {y} hB μ hμ _ i
+        hdist (-t) (by linarith)
+      rw [LocalInteraction.hamiltonian_neg, ← heisenbergCommutatorNorm_neg_time,
+        neg_neg] at hBound
+      rwa [abs_of_neg ht]
+  refine hmain.trans ?_
+  rw [mul_assoc (2 * ‖B‖) (Real.exp (μ * R)), ← Real.exp_add]
+  have hn' : (n : ℝ) ≤ (n - R : ℕ) + R := by exact_mod_cast le_tsub_add
+  have hR : μ * R ≤ 2 * μ * R := by nlinarith only [mul_nonneg hμ (Nat.cast_nonneg (α := ℝ) R)]
+  gcongr
+  nlinarith only [mul_le_mul_of_nonneg_left hn' hμ]
 
 /-- The Hastings–Koma estimate for nonnegative time. Source: Hastings–Koma,
 arXiv:math-ph/0507008, Appendix A, Theorem A.2. -/
 private theorem heisenbergCommutatorNorm_le_of_disjoint_of_time_nonneg
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T) (hHerm : ∀ k, (Φ.term k).IsHermitian)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T) (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (diam : κ → ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ diam k)
     (μ : ℝ) (hμ : 0 ≤ μ) (s : ℝ)
     (hs : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j),
       (T j).card * ‖Φ.term j‖ * Real.exp (μ * diam j) ≤ s)
-    (B : Matrix (Config X) (Config X) ℂ) (Y : Finset V) (hB : B ∈ supportedOperators X Y)
+    (B : Matrix n n ℂ) (Y : Finset V) (hB : B ∈ 𝓕 Y)
     (S : Finset V) (hSY : Disjoint S Y) (n : ℕ)
     (hn : ∀ x ∈ S, ∀ y ∈ Y, (n : ℕ∞) ≤ G.edist x y) (t : ℝ) (ht : 0 ≤ t) :
-    heisenbergCommutatorNorm Φ.hamiltonian B S t ≤
+    heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B S t ≤
       2 * ‖B‖ * S.card * Real.exp (-(μ * n)) * (Real.exp (2 * s * t) - 1) := by
   classical
   rcases S.eq_empty_or_nonempty with rfl | hS
@@ -537,15 +520,15 @@ Source: Hastings–Koma, arXiv:math-ph/0507008, Appendix A, Theorem A.2, for a f
 the velocity is `2 s`. -/
 theorem heisenbergCommutatorNorm_le_graphDistance_of_disjoint
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T) (hHerm : ∀ k, (Φ.term k).IsHermitian)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T) (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (diam : κ → ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ diam k)
     (μ : ℝ) (hμ : 0 ≤ μ) (s : ℝ)
     (hs : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j),
       (T j).card * ‖Φ.term j‖ * Real.exp (μ * diam j) ≤ s)
-    (B : Matrix (Config X) (Config X) ℂ) (Y : Finset V) (hB : B ∈ supportedOperators X Y)
+    (B : Matrix n n ℂ) (Y : Finset V) (hB : B ∈ 𝓕 Y)
     (S : Finset V) (hSY : Disjoint S Y) (n : ℕ)
     (hn : ∀ x ∈ S, ∀ y ∈ Y, (n : ℕ∞) ≤ G.edist x y) (t : ℝ) :
-    heisenbergCommutatorNorm Φ.hamiltonian B S t ≤
+    heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B S t ≤
       2 * ‖B‖ * S.card * Real.exp (-(μ * n)) * (Real.exp (2 * s * |t|) - 1) := by
   rcases le_or_gt 0 t with ht | ht
   · simpa only [abs_of_nonneg ht] using
@@ -553,9 +536,9 @@ theorem heisenbergCommutatorNorm_le_graphDistance_of_disjoint
         B Y hB S hSY n hn t ht
   · have hBound := heisenbergCommutatorNorm_le_of_disjoint_of_time_nonneg G (-Φ)
       (fun k => (hHerm k).neg) diam hDiam μ hμ s
-      (by simpa only [Interaction.neg_term, norm_neg] using hs) B Y hB S hSY n hn (-t)
+      (by simpa only [LocalInteraction.neg_term, norm_neg] using hs) B Y hB S hSY n hn (-t)
       (le_of_lt (neg_pos.mpr ht))
-    simpa only [Interaction.hamiltonian_neg, ← heisenbergCommutatorNorm_neg_time, neg_neg,
+    simpa only [LocalInteraction.hamiltonian_neg, ← heisenbergCommutatorNorm_neg_time, neg_neg,
       abs_of_neg ht] using hBound
 
 /-- **The Lieb–Robinson bound in Hastings–Koma form**, for observables: with the hypotheses
@@ -566,20 +549,20 @@ Source: Hastings–Koma, arXiv:math-ph/0507008, Appendix A, Theorem A.2, for a f
 graph. -/
 theorem norm_heisenberg_commutator_le_graphDistance_of_disjoint
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T) (hHerm : ∀ k, (Φ.term k).IsHermitian)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T) (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (diam : κ → ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ diam k)
     (μ : ℝ) (hμ : 0 ≤ μ) (s : ℝ)
     (hs : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j),
       (T j).card * ‖Φ.term j‖ * Real.exp (μ * diam j) ≤ s)
-    (S : Finset V) {A B : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X S) (Y : Finset V) (hB : B ∈ supportedOperators X Y)
+    (S : Finset V) {A B : Matrix n n ℂ}
+    (hA : A ∈ 𝓡 S) (Y : Finset V) (hB : B ∈ 𝓕 Y)
     (hSY : Disjoint S Y) (n : ℕ)
     (hn : ∀ x ∈ S, ∀ y ∈ Y, (n : ℕ∞) ≤ G.edist x y) (t : ℝ) :
     ‖heisenbergEvolution Φ.hamiltonian t A * B -
         B * heisenbergEvolution Φ.hamiltonian t A‖ ≤
       2 * S.card * ‖A‖ * ‖B‖ * Real.exp (-(μ * n)) * (Real.exp (2 * s * |t|) - 1) := by
   calc
-    _ ≤ heisenbergCommutatorNorm Φ.hamiltonian B S t * ‖A‖ :=
+    _ ≤ heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B S t * ‖A‖ :=
       norm_heisenberg_commutator_le_heisenbergCommutatorNorm _ B _ t hA
     _ ≤ (2 * ‖B‖ * S.card * Real.exp (-(μ * n)) * (Real.exp (2 * s * |t|) - 1)) * ‖A‖ :=
       mul_le_mul_of_nonneg_right
@@ -592,16 +575,16 @@ the Hastings–Koma estimate gives `2 |S| ‖B‖ e^{2 v_R |b₀| e^{μR} |t| - 
 `Y` the bound `2 ‖B‖` is enough. -/
 private theorem heisenbergCommutatorNorm_le_graphDistance_uniform
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T) (hHerm : ∀ k, (Φ.term k).IsHermitian)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T) (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
     (vR : ℕ) (hCard : ∀ k, (T k).card ≤ vR)
     (b₀ : ℝ)
     (hBudget : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j), ‖Φ.term j‖ ≤ b₀)
-    (B : Matrix (Config X) (Config X) ℂ) (Y : Finset V)
-    (hB : B ∈ supportedOperators X Y)
+    (B : Matrix n n ℂ) (Y : Finset V)
+    (hB : B ∈ 𝓕 Y)
     (S : Finset V) (μ : ℝ) (hμ : 0 ≤ μ) (n : ℕ)
     (hn : ∀ x ∈ S, ∀ y ∈ Y, (n : ℕ∞) ≤ G.edist x y) (t : ℝ) :
-    heisenbergCommutatorNorm Φ.hamiltonian B S t ≤
+    heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B S t ≤
       2 * (S.card : ℝ) * ‖B‖ *
         Real.exp (2 * vR * |b₀| * Real.exp (μ * R) * |t| - μ * n) := by
   by_cases hSY : Disjoint S Y
@@ -645,14 +628,13 @@ private theorem heisenbergCommutatorNorm_le_graphDistance_uniform
       exact Real.one_le_exp (by simp only [Nat.cast_zero, mul_zero, sub_zero]; positivity)
     calc
       _ ≤ 2 * ‖B‖ := heisenbergCommutatorNorm_le_two_mul
-        (Interaction.isHermitian_hamiltonian hHerm) B S t
+        (LocalInteraction.isHermitian_hamiltonian hHerm) B S t
       _ = 2 * ‖B‖ * 1 := by ring
       _ ≤ 2 * ‖B‖ * ((S.card : ℝ) *
           Real.exp (2 * vR * |b₀| * Real.exp (μ * R) * |t| - μ * n)) :=
         mul_le_mul_of_nonneg_left (by nlinarith) (by positivity)
       _ = _ := by ring
 
-omit [Fintype V] [DecidableEq V] [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] in
 /-- Enlarging the prefactor and the exponent enlarges the bound. -/
 private theorem two_mul_exp_le {c C x x' : ℝ} (hc : 0 ≤ c) (hC : 2 ≤ C) (hx : x ≤ x') :
     2 * c * Real.exp x ≤ C * c * Real.exp x' :=
@@ -665,17 +647,17 @@ one-dimensional note, Lemma `lem:LR` (`part2a_mps_information.tex`, lines 267–
 It follows from `heisenbergCommutatorNorm_le_graphDistance_of_disjoint`. -/
 theorem heisenbergCommutatorNorm_le_graphDistance_finset
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T)
     (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
     (vR : ℕ) (hCard : ∀ k, (T k).card ≤ vR)
     (b₀ : ℝ)
     (hBudget : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j), ‖Φ.term j‖ ≤ b₀)
-    (B : Matrix (Config X) (Config X) ℂ) (y : V)
-    (hB : B ∈ supportedOperators X ({y} : Finset V))
+    (B : Matrix n n ℂ) (y : V)
+    (hB : B ∈ 𝓕 ({y} : Finset V))
     (S : Finset V) (μ : ℝ) (hμ : 0 ≤ μ) (n : ℕ)
     (hn : ∀ x ∈ S, (n : ℕ∞) ≤ G.edist x y) (t : ℝ) :
-    heisenbergCommutatorNorm Φ.hamiltonian B S t ≤
+    heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B S t ≤
       (2 + 4 * |b₀| * Real.exp (2 * μ * R)) * (S.card : ℝ) * ‖B‖ *
         Real.exp ((2 * vR * |b₀| * Real.exp (2 * μ * R) + 1) * |t| - μ * n) := by
   have hR : Real.exp (μ * R) ≤ Real.exp (2 * μ * R) :=
@@ -702,15 +684,15 @@ of its diameter. Source: TNLean one-dimensional note, Lemma `lem:LR`
 (`part2a_mps_information.tex`, lines 267–309). -/
 theorem norm_heisenberg_commutator_le_graphDistance_finset
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T)
     (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
     (vR : ℕ) (hCard : ∀ k, (T k).card ≤ vR)
     (b₀ : ℝ)
     (hBudget : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j), ‖Φ.term j‖ ≤ b₀)
-    (S : Finset V) {A B : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X S) (y : V)
-    (hB : B ∈ supportedOperators X ({y} : Finset V))
+    (S : Finset V) {A B : Matrix n n ℂ}
+    (hA : A ∈ 𝓡 S) (y : V)
+    (hB : B ∈ 𝓕 ({y} : Finset V))
     (μ : ℝ) (hμ : 0 ≤ μ) (n : ℕ)
     (hn : ∀ x ∈ S, (n : ℕ∞) ≤ G.edist x y) (t : ℝ) :
     ‖heisenbergEvolution Φ.hamiltonian t A * B -
@@ -718,7 +700,7 @@ theorem norm_heisenberg_commutator_le_graphDistance_finset
       (2 + 4 * |b₀| * Real.exp (2 * μ * R)) * (S.card : ℝ) * ‖A‖ * ‖B‖ *
         Real.exp ((2 * vR * |b₀| * Real.exp (2 * μ * R) + 1) * |t| - μ * n) := by
   calc
-    _ ≤ heisenbergCommutatorNorm Φ.hamiltonian B S t * ‖A‖ :=
+    _ ≤ heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B S t * ‖A‖ :=
       norm_heisenberg_commutator_le_heisenbergCommutatorNorm _ B _ t hA
     _ ≤ ((2 + 4 * |b₀| * Real.exp (2 * μ * R)) * (S.card : ℝ) * ‖B‖ *
         Real.exp ((2 * vR * |b₀| * Real.exp (2 * μ * R) + 1) * |t| - μ * n)) * ‖A‖ :=
@@ -734,17 +716,17 @@ this is the finite-graph propagation estimate, not the chain source-pair identif
 It follows from `heisenbergCommutatorNorm_le_graphDistance_of_disjoint`. -/
 theorem heisenbergCommutatorNorm_le_graphDistance_finsets_numeric
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T)
     (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
     (vR : ℕ) (hCard : ∀ k, (T k).card ≤ vR)
     (b₀ : ℝ)
     (hBudget : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j), ‖Φ.term j‖ ≤ b₀)
-    (B : Matrix (Config X) (Config X) ℂ) (Y : Finset V)
-    (hB : B ∈ supportedOperators X Y)
+    (B : Matrix n n ℂ) (Y : Finset V)
+    (hB : B ∈ 𝓕 Y)
     (S : Finset V) (μ : ℝ) (hμ : 0 ≤ μ) (n : ℕ)
     (hn : ∀ x ∈ S, ∀ y ∈ Y, (n : ℕ∞) ≤ G.edist x y) (t : ℝ) :
-    heisenbergCommutatorNorm Φ.hamiltonian B S t ≤
+    heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B S t ≤
       4 * (S.card : ℝ) * ‖B‖ *
         Real.exp ((4 * vR * |b₀| * Real.exp (2 * μ * R)) * |t| - μ * n) := by
   have hR : Real.exp (μ * R) ≤ Real.exp (2 * μ * R) :=
@@ -774,15 +756,15 @@ the smaller rate `2 v_R |b₀| e^{2μR} + 1` in place of `4 v_R |b₀| e^{2μR}`
 other. -/
 theorem norm_heisenberg_commutator_le_graphDistance_finsets_numeric
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T)
     (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
     (vR : ℕ) (hCard : ∀ k, (T k).card ≤ vR)
     (b₀ : ℝ)
     (hBudget : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j), ‖Φ.term j‖ ≤ b₀)
-    (S : Finset V) {A B : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X S) (Y : Finset V)
-    (hB : B ∈ supportedOperators X Y)
+    (S : Finset V) {A B : Matrix n n ℂ}
+    (hA : A ∈ 𝓡 S) (Y : Finset V)
+    (hB : B ∈ 𝓕 Y)
     (μ : ℝ) (hμ : 0 ≤ μ) (n : ℕ)
     (hn : ∀ x ∈ S, ∀ y ∈ Y, (n : ℕ∞) ≤ G.edist x y) (t : ℝ) :
     ‖heisenbergEvolution Φ.hamiltonian t A * B -
@@ -790,7 +772,7 @@ theorem norm_heisenberg_commutator_le_graphDistance_finsets_numeric
       4 * (S.card : ℝ) * ‖A‖ * ‖B‖ *
         Real.exp ((4 * vR * |b₀| * Real.exp (2 * μ * R)) * |t| - μ * n) := by
   calc
-    _ ≤ heisenbergCommutatorNorm Φ.hamiltonian B S t * ‖A‖ :=
+    _ ≤ heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B S t * ‖A‖ :=
       norm_heisenberg_commutator_le_heisenbergCommutatorNorm _ B _ t hA
     _ ≤ (4 * (S.card : ℝ) * ‖B‖ *
         Real.exp ((4 * vR * |b₀| * Real.exp (2 * μ * R)) * |t| - μ * n)) * ‖A‖ :=
@@ -799,36 +781,37 @@ theorem norm_heisenberg_commutator_le_graphDistance_finsets_numeric
           R hDiam vR hCard b₀ hBudget B Y hB S μ hμ n hn t) (norm_nonneg A)
     _ = _ := by ring
 
+omit [Finite V] in
 /-- **Graph-distance propagation**, explicit form. For an interaction family
 on a finite graph with support diameter at most `R`, at most `v_R` sites per
 support, and per-site interaction budget `b₀`, an operator `A` acting on the
 support `T i` and an on-site operator `B` at `y` satisfy
 `‖[τ_t(A), B]‖ ≤ 2 e^{μR} ‖A‖ ‖B‖ exp(2 v_R b₀ e^{2μR} |t| - μ n)` for every
-`μ ≥ 0` and every `n ≤ d_G(a i, y)`.
+`μ ≥ 0`, every anchor `a ∈ T i` and every `n ≤ d_G(a, y)`.
 
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 Lemma 4.1, `eq:quasilocal-lr` (`03-quasilocal.tex`, lines 52–116), stated for a
 general finite graph and a general bounded-range interaction family. -/
 theorem norm_heisenberg_commutator_le_graphDistance
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T) (a : κ → V) (ha : ∀ k, a k ∈ T k)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T)
     (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
     (vR : ℕ) (hCard : ∀ k, (T k).card ≤ vR)
     (b₀ : ℝ)
     (hBudget : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j), ‖Φ.term j‖ ≤ b₀)
-    (i : κ) {A B : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X (T i)) (y : V)
-    (hB : B ∈ supportedOperators X ({y} : Finset V))
-    (μ : ℝ) (hμ : 0 ≤ μ) (n : ℕ) (hn : (n : ℕ∞) ≤ G.edist (a i) y) (t : ℝ) :
+    {i : κ} {a : V} (ha : a ∈ T i) {A B : Matrix n n ℂ}
+    (hA : A ∈ 𝓡 (T i)) (y : V)
+    (hB : B ∈ 𝓕 ({y} : Finset V))
+    (μ : ℝ) (hμ : 0 ≤ μ) (n : ℕ) (hn : (n : ℕ∞) ≤ G.edist a y) (t : ℝ) :
     ‖heisenbergEvolution Φ.hamiltonian t A * B -
         B * heisenbergEvolution Φ.hamiltonian t A‖ ≤
       2 * Real.exp (μ * R) * ‖A‖ * ‖B‖ *
         Real.exp (2 * vR * b₀ * Real.exp (2 * μ * R) * |t| - μ * n) := by
-  have hNorm := heisenbergCommutatorNorm_le_graphDistance G Φ a ha hHerm
-    R hDiam vR hCard b₀ hBudget B y hB μ hμ n i hn t
+  have hNorm := heisenbergCommutatorNorm_le_graphDistance G Φ hHerm
+    R hDiam vR hCard b₀ hBudget B y hB μ hμ n ha hn t
   calc
-    _ ≤ heisenbergCommutatorNorm Φ.hamiltonian B (T i) t * ‖A‖ :=
+    _ ≤ heisenbergCommutatorNorm 𝓡 Φ.hamiltonian B (T i) t * ‖A‖ :=
       norm_heisenberg_commutator_le_heisenbergCommutatorNorm _ B _ t hA
     _ ≤ (2 * ‖B‖ * Real.exp (μ * R) * Real.exp (-(μ * n)) *
         Real.exp (2 * vR * b₀ * Real.exp (2 * μ * R) * |t|)) * ‖A‖ :=
@@ -837,6 +820,7 @@ theorem norm_heisenberg_commutator_le_graphDistance
       rw [sub_eq_add_neg, Real.exp_add]
       ring
 
+omit [DecidableEq V] in
 /-- Exact commutation when every initial site is at infinite graph distance from `y`.
 This is the disconnected-domain extension of the TNLean one-dimensional note,
 `part2a_mps_information.tex`, Lemma `lem:LR`, lines 267–309; the closed-region argument
@@ -844,15 +828,16 @@ is the exact-vanishing step of OpenAI, *A two-dimensional area law from a global
 spectral gap*, Lemma 4.1, `03-quasilocal.tex`, lines 63 and 113–114. -/
 theorem heisenberg_commutator_eq_zero_of_forall_edist_eq_top
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T)
     (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
-    (S : Finset V) {A B : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X S) (y : V)
-    (hB : B ∈ supportedOperators X ({y} : Finset V))
+    (S : Finset V) {A B : Matrix n n ℂ}
+    (hA : A ∈ 𝓡 S) (y : V)
+    (hB : B ∈ 𝓕 ({y} : Finset V))
     (hy : ∀ x ∈ S, G.edist x y = ⊤) (t : ℝ) :
     heisenbergEvolution Φ.hamiltonian t A * B -
       B * heisenbergEvolution Φ.hamiltonian t A = 0 := by
   classical
+  have := Fintype.ofFinite V
   let C : Finset V := Finset.univ.filter fun x ↦ ¬G.Reachable x y
   have hReach : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.Reachable x z :=
     fun k x hx z hz ↦ SimpleGraph.reachable_of_edist_ne_top
@@ -869,8 +854,9 @@ theorem heisenberg_commutator_eq_zero_of_forall_edist_eq_top
     Finset.disjoint_singleton_right.mpr fun hyC ↦
       (Finset.mem_filter.mp hyC).2 (SimpleGraph.Reachable.refl y)
   exact sub_eq_zero.mpr (commute_heisenbergEvolution_of_closed Φ C {y} hClosed hCy
-    (supportedOperators_mono hSC hA) hB t).eq
+    (IsLocalNet.mono hSC hA) hB t).eq
 
+omit [DecidableEq V] in
 /-- **Exact vanishing at infinite graph distance.** If the anchor of the
 support of `A` and the site `y` lie in different connected components of the
 graph, then `τ_t(A)` commutes with every on-site operator at `y`, for all
@@ -880,18 +866,18 @@ Source: OpenAI area law, Lemma 4.1: "The commutator is zero when
 `d_Λ(a_i, y) = ∞`" (`03-quasilocal.tex`, lines 63 and 113–114). -/
 theorem heisenberg_commutator_eq_zero_of_edist_eq_top
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T) (a : κ → V) (ha : ∀ k, a k ∈ T k)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T)
     (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
-    (i : κ) {A B : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X (T i)) (y : V)
-    (hB : B ∈ supportedOperators X ({y} : Finset V))
-    (hy : G.edist (a i) y = ⊤) (t : ℝ) :
+    {i : κ} {a : V} (ha : a ∈ T i) {A B : Matrix n n ℂ}
+    (hA : A ∈ 𝓡 (T i)) (y : V)
+    (hB : B ∈ 𝓕 ({y} : Finset V))
+    (hy : G.edist a y = ⊤) (t : ℝ) :
     heisenbergEvolution Φ.hamiltonian t A * B -
       B * heisenbergEvolution Φ.hamiltonian t A = 0 := by
   have hNo (x : V) (hx : x ∈ T i) : G.edist x y = ⊤ := by
     by_contra hxy
-    have hax : G.Reachable (a i) x := SimpleGraph.reachable_of_edist_ne_top
-      (ne_top_of_le_ne_top (ENat.natCast_ne_top R) (hDiam i (a i) (ha i) x hx))
+    have hax : G.Reachable a x := SimpleGraph.reachable_of_edist_ne_top
+      (ne_top_of_le_ne_top (ENat.natCast_ne_top R) (hDiam i a ha x hx))
     exact (SimpleGraph.edist_ne_top_iff_reachable.mpr
       (hax.trans (SimpleGraph.reachable_of_edist_ne_top hxy))) hy
   exact heisenberg_commutator_eq_zero_of_forall_edist_eq_top
@@ -901,39 +887,39 @@ theorem heisenberg_commutator_eq_zero_of_edist_eq_top
 support diameter `R`, support size `v_R` and per-site budget `b₀`, there are
 positive constants `C, v, c` such that for every finite graph, every
 Hermitian interaction family with these bounds, every support `T i` with
-anchor `a i`, every `A` acting on `T i`, every site `y`, every on-site `B` at
+anchor `a ∈ T i`, every `A` acting on `T i`, every site `y`, every on-site `B` at
 `y`, and every time `t`: `‖[τ_t(A), B]‖ ≤ C ‖A‖ ‖B‖ e^{v|t| - c n}` for every
-`n ≤ d_G(a i, y)`, and the commutator vanishes when `d_G(a i, y) = ∞`.
+`n ≤ d_G(a, y)`, and the commutator vanishes when `d_G(a, y) = ∞`.
 
 Source: OpenAI area law, Lemma 4.1 (`03-quasilocal.tex`, lines 52–64), with the
 constants independent of the domain as stated at lines 38–40. -/
 theorem exists_graph_lieb_robinson (R vR : ℕ) (b₀ : ℝ) :
     ∃ C v c : ℝ, 0 < C ∧ 0 < v ∧ 0 < c ∧
-      ∀ {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
-        [∀ v, DecidableEq (X v)]
-    {κ : Type*} [Fintype κ] {T : κ → Finset V}
-        (G : SimpleGraph V) (Φ : Interaction X T) (a : κ → V), (∀ k, a k ∈ T k) →
+      ∀ {V n : Type*} [Finite V] [DecidableEq V] [Fintype n] [DecidableEq n]
+        {𝓡 𝓕 : Finset V → StarSubalgebra ℂ (Matrix n n ℂ)} [IsObservableNet 𝓡 𝓕]
+        {κ : Type*} [Fintype κ] {T : κ → Finset V}
+        (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T),
         (∀ k, (Φ.term k).IsHermitian) →
         (∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R) →
         (∀ k, (T k).card ≤ vR) →
         (∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j), ‖Φ.term j‖ ≤ b₀) →
-        ∀ (i : κ) (A B : Matrix (Config X) (Config X) ℂ),
-        A ∈ supportedOperators X (T i) → ∀ y : V,
-        B ∈ supportedOperators X ({y} : Finset V) → ∀ t : ℝ,
-        (∀ n : ℕ, (n : ℕ∞) ≤ G.edist (a i) y →
+        ∀ (i : κ), ∀ a ∈ T i, ∀ A B : Matrix n n ℂ,
+        A ∈ 𝓡 (T i) → ∀ y : V,
+        B ∈ 𝓕 ({y} : Finset V) → ∀ t : ℝ,
+        (∀ n : ℕ, (n : ℕ∞) ≤ G.edist a y →
           ‖heisenbergEvolution Φ.hamiltonian t A * B -
               B * heisenbergEvolution Φ.hamiltonian t A‖ ≤
             C * ‖A‖ * ‖B‖ * Real.exp (v * |t| - c * n)) ∧
-        (G.edist (a i) y = ⊤ →
+        (G.edist a y = ⊤ →
           heisenbergEvolution Φ.hamiltonian t A * B -
             B * heisenbergEvolution Φ.hamiltonian t A = 0) := by
   refine ⟨2 * Real.exp R, 2 * vR * |b₀| * Real.exp (2 * R) + 1, 1, by positivity,
     by positivity, one_pos, ?_⟩
-  intro V _ _ X _ _ κ _ T G Φ a ha hHerm hDiam hCard hBudget i A B hA y hB t
+  intro V n _ _ _ _ 𝓡 𝓕 _ κ _ T G Φ hHerm hDiam hCard hBudget i a ha A B hA y hB t
   refine ⟨fun n hn => ?_, fun hy =>
-    heisenberg_commutator_eq_zero_of_edist_eq_top G Φ a ha R hDiam i hA y hB hy t⟩
-  have hBound := norm_heisenberg_commutator_le_graphDistance G Φ a ha hHerm R
-    hDiam vR hCard b₀ hBudget i hA y hB 1 zero_le_one n hn t
+    heisenberg_commutator_eq_zero_of_edist_eq_top G Φ R hDiam ha hA y hB hy t⟩
+  have hBound := norm_heisenberg_commutator_le_graphDistance G Φ hHerm R
+    hDiam vR hCard b₀ hBudget ha hA y hB 1 zero_le_one n hn t
   refine hBound.trans ?_
   have hexp : 2 * vR * b₀ * Real.exp (2 * 1 * R) * |t| - 1 * n ≤
       (2 * vR * |b₀| * Real.exp (2 * R) + 1) * |t| - 1 * n := by
@@ -958,15 +944,15 @@ Moved from TNLean, `TNLean/MPS/AreaLaw/LiebRobinson.lean` at commit `414a18fb88`
 interaction `Φ` in place of the family of terms `h` and their supports. -/
 theorem norm_heisenberg_commutator_le_graphDistance_inf
     {κ : Type*} [Fintype κ] {T : κ → Finset V}
-    (G : SimpleGraph V) (Φ : Interaction X T)
+    (G : SimpleGraph V) (Φ : LocalInteraction 𝓡 T)
     (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (R : ℕ) (hDiam : ∀ k, ∀ x ∈ T k, ∀ z ∈ T k, G.edist x z ≤ R)
     (hCard : ∀ k, (T k).card ≤ R + 1)
     (b₀ : ℝ)
     (hBudget : ∀ x, ∑ j ∈ Finset.univ.filter (fun j => x ∈ T j), ‖Φ.term j‖ ≤ b₀)
-    (S : Finset V) {A B : Matrix (Config X) (Config X) ℂ}
-    (hA : A ∈ supportedOperators X S) (y : V)
-    (hB : B ∈ supportedOperators X ({y} : Finset V)) (t : ℝ) :
+    (S : Finset V) {A B : Matrix n n ℂ}
+    (hA : A ∈ 𝓡 S) (y : V)
+    (hB : B ∈ 𝓕 ({y} : Finset V)) (t : ℝ) :
     let δ : ℕ∞ := S.inf (fun x ↦ G.edist x y)
     ‖heisenbergEvolution Φ.hamiltonian t A * B -
         B * heisenbergEvolution Φ.hamiltonian t A‖ ≤

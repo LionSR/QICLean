@@ -152,7 +152,7 @@ theorem norm_localized_path_sub_le {κ : Type*} [Fintype κ] [DecidableEq κ] {T
     { term := fun k ↦ if k ∈ M then (Φ 0).term k else 0
       mem := fun k ↦ by split_ifs; exacts [(Φ 0).mem k, zero_mem _] }
   have hΨH : Ψ.hamiltonian = ∑ k ∈ M, (Φ 0).term k := by
-    simp [Interaction.hamiltonian, Ψ, Finset.sum_ite_mem]
+    simp [LocalInteraction.hamiltonian, Ψ, Finset.sum_ite_mem]
   have hsplit : ∀ s, (Φ s).hamiltonian = ∑ k ∈ M, (Φ s).term k + ∑ k ∈ Mᶜ, (Φ s).term k :=
     fun s ↦ (Finset.sum_add_sum_compl M _).symm
   have hdiff : ∀ s ∈ Icc (0 : ℝ) 1, ∑ k ∈ M, (Φ s).term k - Ψ.hamiltonian =

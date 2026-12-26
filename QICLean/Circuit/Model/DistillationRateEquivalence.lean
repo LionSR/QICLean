@@ -262,8 +262,7 @@ theorem isFiniteCopyUndistillable_flagLeft {A B C D : Type} [Fintype A] [Fintype
     ext ⟨x, y⟩ ⟨x', y'⟩
     rcases x with x | x <;> rcases y with y | y <;> rcases x' with x' | x' <;>
       rcases y' with y' | y' <;>
-      simp [flagLeft, VA, VB, Matrix.mul_apply, Matrix.one_apply, Fintype.sum_prod_type,
-        apply_ite (starRingEnd ℂ)]
+      simp [flagLeft, VA, VB, Matrix.mul_apply, Matrix.one_apply, Fintype.sum_prod_type]
   refine hundist ⟨K, hK.of_localFilter hK.1 hρ.1 (flagLeft_posSemidef hρ).1 one_pos
     (Matrix.piKronecker fun _ ↦ VA) (Matrix.piKronecker fun _ ↦ VB) ?_⟩
   simpa only [hflag, SeparableOperation.map_apply, SeparableOperation.tensorCopies,

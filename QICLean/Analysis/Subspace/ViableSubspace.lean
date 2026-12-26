@@ -148,8 +148,7 @@ theorem IsCloseTo.exists_mem_starProjection_eq_and_norm_sq_le
     rcases eq_or_lt_of_le (norm_nonneg (r : E)) with hzero | hpos
     · rw [← hzero, zero_mul]
       exact norm_nonneg _
-    · have hb : (1 - δ) * ‖(r : E)‖ ^ 2 ≤ ‖t‖ * ‖(r : E)‖ := h1.trans h2
-      nlinarith only [h1, h2, hpos]
+    · nlinarith only [h1, h2, hpos]
   refine ⟨S.starProjection r, S.starProjection_apply_mem _, hrt,
     (S.norm_starProjection_apply_le _).trans hr_bound, ?_⟩
   calc
@@ -253,7 +252,7 @@ theorem starProjection_inf_of_commute {U₁ U₂ : Submodule 𝕜 E}
 `U_k = S_k ⊗ H_{rest}` have commuting projections and
 `U₁ ⊓ U₂ = (S₁ ⊗ S₂) ⊗ H_{rest}`, so `S₁ ⊗ S₂` is `(δ₁ + δ₂)`-viable. Arad, Landau, Vazirani
 and Vidick, arXiv:1602.08828v2, proof of Lemma `l:t` (lines 506–523); the tensor-product
-statement itself is not formalized here. -/
+statement itself is `Submodule.IsViable.tensorProd`. -/
 theorem IsCloseTo.inf_of_commute {δ₁ δ₂ : ℝ} {U₁ U₂ T : Submodule 𝕜 E}
     (h₁ : IsCloseTo δ₁ U₁ T) (h₂ : IsCloseTo δ₂ U₂ T)
     (hc : Commute U₁.starProjection U₂.starProjection) :

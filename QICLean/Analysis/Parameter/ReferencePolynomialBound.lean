@@ -151,4 +151,66 @@ theorem viable_refinement_costs_le_polynomial {A gamma eta Z : ℝ}
       _ ≤ 98304 * ((1 + 1 / gamma) * Z) ^ 3 * (2 * Z) := by gcongr
       _ = _ := by ring
 
+/-- A polynomial inverse-accuracy budget bounds the actual logarithmic reference
+profile above and below. This numerical estimate supports ALVV,
+arXiv:1602.08828v2, proof of `t:alg1`, lines 1801–1817. -/
+theorem reference_accuracy_log_profile_bounds
+    {g K Z r l epsilon : ℝ} (hg : 0 < g) (hg1 : g ≤ 1)
+    (hK : 1 ≤ K) (hZ : 1 ≤ Z) (hr : 1 ≤ r) (hl : 1 ≤ l)
+    (hrl : r * l ≤ Z) (hepsilon : 0 < epsilon) (hepsilon1 : epsilon ≤ 1)
+    (hcost : 1 / epsilon ≤ K * Z ^ 4) :
+    let b := 16 + log (1 / g) + log (32 * r * l / epsilon)
+    let b0 := 16 + log (1 / g) + log (32 * K)
+    1 ≤ b ∧ b ≤ b0 + log (Z ^ 5) := by
+  intro b b0
+  have hgInv : 1 ≤ 1 / g := (le_div_iff₀ hg).mpr (by simpa using hg1)
+  have hrl1 : 1 ≤ r * l := one_le_mul_of_one_le_of_one_le hr hl
+  have harg : 1 ≤ 32 * r * l / epsilon := by
+    apply (le_div_iff₀ hepsilon).mpr
+    linarith only [hrl1, hepsilon1]
+  have hupper : 32 * r * l / epsilon ≤ 32 * K * Z ^ 5 := by
+    calc
+      _ = 32 * (r * l) * (1 / epsilon) := by ring
+      _ ≤ 32 * Z * (K * Z ^ 4) := by gcongr
+      _ = _ := by ring
+  have hlog : log (32 * r * l / epsilon) ≤ log (32 * K * Z ^ 5) :=
+    log_le_log (by positivity) hupper
+  have hsplit : log (32 * K * Z ^ 5) = log (32 * K) + log (Z ^ 5) :=
+    log_mul (by positivity) (by positivity)
+  refine ⟨?_, ?_⟩
+  · dsimp only [b]
+    linarith [log_nonneg hgInv, log_nonneg harg]
+  · dsimp only [b, b0]
+    rw [hsplit] at hlog
+    linarith only [hlog]
+
+/-- A monotone logarithmic reference profile gives one explicit natural-power
+bound on the reference bond. The coefficient and exponent precede the
+accuracy factor. Supporting ALVV, arXiv:1602.08828v2, proof of `t:alg1`,
+lines 1801–1817. -/
+theorem reference_profile_polynomial_bound
+    {K0 K a0 a1 b b0 B X : ℝ} (hK0 : 0 ≤ K0) (hK : K0 ≤ K)
+    (ha0 : 0 ≤ a0) (ha1 : 0 ≤ a1) (hb : 1 ≤ b) (hb0 : 1 ≤ b0)
+    (hB : 0 < B) (hX : 1 ≤ X) (hbx : b ≤ b0 + log X)
+    (hlog : log B ≤ K0 * (a0 + a1 * b ^ (3 / 4 : ℝ)) * (1 + log b)) :
+    B ≤ exp (K * (a0 + 5 * a1) * b0) * X ^ Nat.ceil (K * (a0 + 5 * a1)) := by
+  have hK' : 0 ≤ K := hK0.trans hK
+  apply reference_bound_le_nat_power hK' ha0 ha1 hb0 hB hX
+  have hbpos : 0 < b := by linarith only [hb]
+  have hpow : b ^ (3 / 4 : ℝ) ≤ (b0 + log X) ^ (3 / 4 : ℝ) :=
+    rpow_le_rpow hbpos.le hbx (by norm_num)
+  have hlg : log b ≤ log (b0 + log X) := log_le_log hbpos hbx
+  have hP : a0 + a1 * b ^ (3 / 4 : ℝ) ≤
+      a0 + a1 * (b0 + log X) ^ (3 / 4 : ℝ) :=
+    _root_.add_le_add (le_refl a0) (mul_le_mul_of_nonneg_left hpow ha1)
+  have hL : 1 + log b ≤ 1 + log (b0 + log X) := _root_.add_le_add (le_refl 1) hlg
+  have hP0 : 0 ≤ a0 + a1 * b ^ (3 / 4 : ℝ) := by positivity
+  have hL0 : 0 ≤ 1 + log b := by linarith only [log_nonneg hb]
+  have hPmax0 : 0 ≤ a0 + a1 * (b0 + log X) ^ (3 / 4 : ℝ) := hP0.trans hP
+  calc
+    _ ≤ K0 * (a0 + a1 * b ^ (3 / 4 : ℝ)) * (1 + log b) := hlog
+    _ ≤ K * (a0 + a1 * b ^ (3 / 4 : ℝ)) * (1 + log b) :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hK hP0) hL0
+    _ ≤ _ := mul_le_mul (mul_le_mul_of_nonneg_left hP hK') hL hL0 (mul_nonneg hK' hPmax0)
+
 end Real

@@ -34,7 +34,7 @@ Moved from TNLean, `TNLean/Lattice/RegionalReset.lean` at commit `e41c3b63`
 * OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*, September 24,
   2026, proof of Lemma 3.3 (`lem:reset`), `02-information.tex`, lines 612–630.
 
-Also includes the merged declarations for:
+The module also treats:
 Finite exponential losses below a retained polynomial mass.
 -/
 

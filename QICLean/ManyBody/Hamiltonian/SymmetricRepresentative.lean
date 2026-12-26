@@ -121,7 +121,7 @@ theorem hamiltonian_translationInvariant_piKronecker_conj {h : Matrix (Fin k →
   have h1 : (piKronecker fun _ : Fin N ↦ u) * (translationInvariant N h).hamiltonian =
       (translationInvariant N ((piKronecker fun _ : Fin k ↦ u) * h *
         (piKronecker fun _ : Fin k ↦ u)ᴴ)).hamiltonian * piKronecker fun _ : Fin N ↦ u := by
-    rw [hamiltonian, hamiltonian, Finset.sum_mul, Finset.mul_sum]
+    rw [LocalInteraction.hamiltonian, LocalInteraction.hamiltonian, Finset.sum_mul, Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ ↦ piKronecker_mul_translationInvariant_term ?_ i
     rw [mul_assoc, ← star_eq_conjTranspose, Unitary.star_mul_self_of_mem hk, mul_one]
   rw [h1, mul_assoc (translationInvariant N _).hamiltonian,

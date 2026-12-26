@@ -10,6 +10,7 @@ public import QICLean.Circuit.Core.Qudit
 public import QICLean.ManyBody.Sites.Product.ProductVector
 public import QICLean.Circuit.Compile.PortAdaptive
 import QICLean.Channel.KrausMap.ProjectiveResolution
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Sitewise product-LOCC channels and qubit no-information-gain primitives
@@ -49,11 +50,6 @@ section LOCCBase
 
 /-! ### Elementary `2 × 2` no-information-gain and pure-product lemmas -/
 
-theorem star_mulVec_dotProduct {α β : Type} [Fintype α] [Fintype β]
-    (A : Matrix β α ℂ) (u : α → ℂ) (w : β → ℂ) :
-    star (A *ᵥ u) ⬝ᵥ w = star u ⬝ᵥ (Aᴴ *ᵥ w) := by
-  rw [star_mulVec, dotProduct_mulVec]
-
 /-- **No-information-gain lemma for a qubit:** if `Kᴴ * K` has vanishing off-diagonal entry in both
 the `Z` basis and the `X` (Hadamard) basis, then `Kᴴ * K = c • 1` for some real `c ≥ 0`. -/
 theorem conjTranspose_mul_self_eq_smul_one {α : Type} [Fintype α]
@@ -83,18 +79,13 @@ theorem conjTranspose_mul_self_eq_smul_one {α : Type} [Fintype α]
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.smul_apply, hZ, h10, ← hdiag, h00]
 
-theorem singleKrausMap_vecMulVec {α β : Type} [Fintype α]
-    (K : Matrix β α ℂ) (u : α → ℂ) :
-    K * vecMulVec u (star u) * Kᴴ = vecMulVec (K *ᵥ u) (star (K *ᵥ u)) := by
-  rw [mul_vecMulVec, vecMulVec_mul, ← star_mulVec]
-
 private theorem sum_kraus_vecMulVec_diag {α β : Type} [Fintype α] {k : ℕ}
     (A : Fin k → Matrix β α ℂ) (u : α → ℂ) (z : β) :
     (∑ a, A a * vecMulVec u (star u) * (A a)ᴴ) z z =
       ((∑ a, Complex.normSq ((A a *ᵥ u) z) : ℝ) : ℂ) := by
   rw [Matrix.sum_apply, Complex.ofReal_sum]
   exact Finset.sum_congr rfl fun a _ ↦ by
-    rw [singleKrausMap_vecMulVec, vecMulVec_apply, Pi.star_apply, Complex.star_def,
+    rw [mul_vecMulVec_mul_conjTranspose, vecMulVec_apply, Pi.star_apply, Complex.star_def,
       Complex.mul_conj]
 
 theorem isChannel_vecMulVec_diag {α β : Type} [Fintype α] [Fintype β]
@@ -323,9 +314,17 @@ def chainKet {N : ℕ} {Y : Fin N → Type}
     else if s ∈ tail then V s *ᵥ ψ s
     else φ_bg s
 
-/-- Inductive invariant expressing that `Φ` realizes the `Z`/`X` measurement chain `sHead :: tail`
-with output register `out` (`out ∉ sHead :: tail`) and distinguishable output basis markers
-`zbit s 0 ≠ zbit s 1` at each site `s`. -/
+/-- Necessary conditions for `Φ` to realize the `Z`/`X` measurement chain `sHead :: tail`, in which
+the outcome at each site selects the basis measured at the next one, with output register `out`
+(`out ∉ sHead :: tail`) and distinguishable output basis markers `zbit s 0 ≠ zbit s 1` at each
+site `s`.
+
+Only three kinds of product inputs are tested: `out_last` and `site_Z` vary the state of one site
+with every selecting bit `0`, and `site_X` varies the state of one site in the Hadamard basis with
+only the bit before it equal to `1`. Nothing is required of inputs with several bits `1` or of
+superposed selecting bits, so these conditions do not determine `Φ` and do not imply that it is
+the measurement chain. They are hypotheses of an impossibility theorem
+(`QCccAdaptiveObstruction`), which is the stronger for assuming less. -/
 structure RealizesChain {N : ℕ} {Y Z : Fin N → Type}
     [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
     [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]

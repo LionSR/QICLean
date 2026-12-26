@@ -96,7 +96,7 @@ this branch.
 | Fixed points / irreducibility | `QICLean/Channel/Irreducible/Basic.lean` | `IsIrreducibleMap`, unique-fixed-point results; the entry point to the quantum Perron-Frobenius layer (Wolf Ch. 6) |
 | GKSL semigroups | `QICLean/Channel/Semigroup/Basic.lean` | Dynamical semigroups and their generators (Wolf Ch. 7, Prop. 7.1) |
 | Entropy | `QICLean/Entropy/VonNeumann/Entropy.lean` | Von Neumann entropy |
-| Quantum Wielandt theory | `QICLean/Kraus/Wielandt/` | Span growth, rank-one extraction, rectangular span, and the quantum Wielandt inequality, over finite Kraus families (Wolf Ch. 6; Sanz-Pérez-García-Wolf-Cirac, arXiv:0909.5347) |
+| Quantum Wielandt theory | `QICLean/Kraus/Wielandt/` | Span growth, rectangular span, and the quantum Wielandt inequality, over finite Kraus families (Wolf Ch. 6; Sanz-Pérez-García-Wolf-Cirac, arXiv:0909.5347) |
 
 The [blueprint](../blueprint/) is the mathematical map of the library: it
 states every definition and theorem in ordinary mathematical language and
@@ -168,8 +168,10 @@ shortened module path with the `QICLean/` prefix dropped — for example
 **What CI runs**, under `.github/workflows/`:
 
 - `pr-ci.yml`, on every pull request: the source policies (`scripts/check_policies.sh`: the root
-  import file, the import layers, at most 1000 lines per file), the declarations cited in the
-  blueprint and the paper-gap notes (`scripts/blueprint_decls.py`), and the changed modules, which
+  import file, the import layers, at most 1000 lines per file, braces around macros in subscripts
+  and superscripts), the declarations cited in the blueprint and the paper-gap notes
+  (`scripts/blueprint_decls.py`), the names, verdicts and references of the paper-gap notes
+  (`texra-blueprint paper-gaps check`), and the changed modules, which
   must compile without a warning and in less than 50 seconds each (`scripts/build_changed.sh`,
   stopped after 25 minutes). It neither rebuilds the modules that import the changed ones nor
   compiles TeX.

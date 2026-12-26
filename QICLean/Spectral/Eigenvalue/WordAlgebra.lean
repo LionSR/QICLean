@@ -120,9 +120,6 @@ lemma aug_mul_right {p : WordAlgebra ι} (hp : aug p = 0) (q : WordAlgebra ι) :
     aug (p * q) = 0 := by
   rw [map_mul, hp, zero_mul]
 
-lemma aug_pow {p : WordAlgebra ι} (hp : aug p = 0) {n : ℕ} (hn : 0 < n) : aug (p ^ n) = 0 := by
-  rw [map_pow, hp, zero_pow hn.ne']
-
 /-- A linear functional is determined on the kernel of the augmentation by its values on the
 nonempty words: the difference of two functionals agreeing there is a multiple of the
 augmentation. -/
@@ -374,7 +371,6 @@ theorem exists_smul_eq_of_isSimpleModule (g : Q →ₗ[ℂ] Q) :
     IsSimpleModule.algebraMap_end_bijective_of_isAlgClosed (k := ℂ) (A := R) (V := Q)
   -- `Q` is finite over its commutant, which consists of scalars.
   have : Module.Finite (Module.End R Q) Q := by
-    have : RingHomSurjective (algebraMap ℂ (Module.End R Q)) := ⟨hSchur.2⟩
     let f : Q →ₛₗ[algebraMap ℂ (Module.End R Q)] Q :=
       LinearMap.mk (toAddHom := AddMonoidHom.id Q) (map_smul' := by
         intro c v

@@ -11,6 +11,7 @@ import QICLean.Channel.Schmidt.MaximalOverlap
 import QICLean.Channel.TraceNormContractivity
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # State-level Markov–Dobrushin minorization

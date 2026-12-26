@@ -10,6 +10,10 @@ of every cut. For a chain
 $\mathcal H_A=\mathcal H_A^1\otimes\cdots\otimes\mathcal H_A^\ell$ the region
 $D_j$ consists of the first $j+1$ factors, and there are $\ell-1$ cuts.
 
+\begin{tntensors}
+    \tndeclare{P}{gate, violet}
+    \tndeclare{\psi}{state, green, wide=5}
+    \end{tntensors}
 \begin{definition}[Trimming]
     \label{def:viable_trimming}
     \lean{Entropy.stackVector, Entropy.trimProj, Entropy.trimStep,
@@ -23,6 +27,10 @@ $D_j$ consists of the first $j+1$ factors, and there are $\ell-1$ cuts.
     $Q_{j+1}=Q_j(P^{j+1}\otimes I)$. The trimmed subspace after $m$ cuts is
     $\operatorname{Trim}_\xi(S)=\operatorname{span}\{Q_mu_i\}$. This is
     Definition~def:trimming of~\cite[lines 642--656]{Arad2016RigorousRG}.
+    For a chain of four factors and three cuts,
+    \begin{tnmath}
+        \[ (Q_3\otimes I)\psi = \tn{ P^1 & | & | & | & | \\ P^2 : wide=2 & & | & | & | \\ P^3 : wide=3 & & & | & | \\ \psi & & & & } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Nesting of the trimming projections]
@@ -50,6 +58,12 @@ $D_j$ consists of the first $j+1$ factors, and there are $\ell-1$ cuts.
     identity.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{\bar t,\bar w}{state, green, down, wide=2}
+    \tndeclare{\psi}{state, green, wide=2}
+    \tndeclare{\Delta}{gate, violet}
+    \tndeclare{C}{gate, yellow}
+\end{tntensors}
 \begin{theorem}[Trimming]
     \label{thm:viable_trimming}
     \lean{Matrix.inner_leftApply_left, Matrix.inner_rightApply_left,
@@ -78,11 +92,16 @@ $D_j$ consists of the first $j+1$ factors, and there are $\ell-1$ cuts.
 
 \begin{proof}
     \leanok
-    For $t\in T$ let $w=\sum_iu_i\otimes c_i$ be its projection onto
-    $S\otimes\mathbb C^\beta$. The part of $w$ removed at the cut $j$ pairs with
-    $t$ as the discarded part of $\psi$ at that cut pairs with
-    $W=(I\otimes C^\dagger)w_j$, where $w_j$ is the piece of $t$ removed at the
-    cut and $C=(c_i(b))$. The vector $W$ has Schmidt rank at most $b$ and norm
+    For $t\in T$ let $w=\sum_iu_i\otimes c_i=(I\otimes C)\psi$, with
+    $C|i\rangle=c_i$, be its projection onto $S\otimes\mathbb C^\beta$. Put
+    $\Delta_j=Q_j-Q_{j+1}$, $w_j=(\Delta_j\otimes I)t$ and
+    $\psi_j=(\Delta_j\otimes I)\psi$, the part of $\psi$ discarded at the cut $j$. As
+    $\Delta_j$ is a projection and does not meet $C$,
+    \begin{tnmath}
+        \[ \langle t,(\Delta_j\otimes I)w\rangle = \tn{ \bar t & \\ \Delta_j & C \\ \psi & } = \tn{ \bar w_j & \\ | & C \\ \psi_j & }
+            = \langle W,\psi_j\rangle , \qquad W=(I\otimes C^\dagger)w_j . \]
+    \end{tnmath}
+    The vector $W$ has Schmidt rank at most $b$ and norm
     at most $\|w\|\,\|w_j\|$, so the pairing is at most
     $\xi\sqrt b\,\|w\|\,\|w_j\|$. Write $Q=Q_m\otimes I$, $q=\|(1-Q)t\|$ and
     $\varepsilon=\xi\sqrt{mb}$. Since $\sum_j\|w_j\|^2=q^2$, the removed part
@@ -154,7 +173,7 @@ $D_j$ consists of the first $j+1$ factors, and there are $\ell-1$ cuts.
         \varepsilon\le c^2\eta/1024,\qquad
         \xi>0,\qquad \xi\sqrt{mb}\le c\eta/48,
     \]
-    then the actual collective trim of $S$, extended by $\mathcal H_B$,
+    then the collective trim of $S$, extended by $\mathcal H_B$,
     is $((1-c/4)\delta+c\eta/8)$-close to $T$.
 \end{lemma}
 \begin{proof}\leanok

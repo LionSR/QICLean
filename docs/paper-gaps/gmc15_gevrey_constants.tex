@@ -13,11 +13,9 @@
 
 \section{The printed statement}
 
-Ge--Moln\'ar--Cirac,
-\href{https://arxiv.org/abs/1508.00570}{arXiv:1508.00570v2}, Supplemental
-Material, Theorem \texttt{thm:AT\_Gevrey}, considers a smooth path $G(s)$,
-$s\in[0,1]$, with a one-dimensional kernel, gap at least $\Delta$, all
-derivatives zero at $s=0$ and $s=1$, and
+Ge, Moln\'ar and Cirac~\cite[Supplemental Material, Theorem~1]{Ge2016Rapid}
+consider a smooth path $G(s)$, $s\in[0,1]$, with a one-dimensional kernel, gap
+at least $\Delta$, all derivatives zero at $s=0$ and $s=1$, and
 \begin{align}
     \|G^{(k)}(s)\|&\le Kc^k\frac{(k!)^{1+\alpha}}{(k+1)^2}\qquad(k\ge1).
     \label{eq:gmc_gevrey}
@@ -41,11 +39,12 @@ is of order $K\exp(-\mathrm{const}\cdot K^{-2/(1+\alpha)})$ and is therefore
 violated for small $K$.
 
 The proof uses the missing relations at two places. Put $S=4\pi^2/3$. The
-induction for the reduced resolvent (Lemma \texttt{lem:inverse}) starts from
+induction for the reduced resolvent
+\cite[Supplemental Material, Lemma~5]{Ge2016Rapid} starts from
 $\|(G-z)^{-1}\|\le2/\Delta$ and absorbs a term without the factor $K/\Delta$;
 this needs $\Delta\le2SK$. The induction for the expansion coefficients
-(Lemma \texttt{lem:derivative\_bound}) absorbs the phase coefficients in the
-same way and needs $2\Delta\le cK$.
+\cite[Supplemental Material, Lemma~7]{Ge2016Rapid} absorbs the phase
+coefficients in the same way and needs $2\Delta\le cK$.
 
 \section{The corrected statement}
 
@@ -57,8 +56,8 @@ The theorem holds as printed under the two additional conditions
 Without them, (\ref{eq:gmc_gevrey}) remains true when $K$ and $c$ are
 replaced by $\max(K,\Delta)$ and $\max(c,2)$, and these satisfy
 (\ref{eq:gmc_conditions}). Thus (\ref{eq:gmc_bound}) holds for every path
-with the enlarged constants. Eq.~(11) of the paper is unaffected, since there
-$K\ge\Delta$ up to a constant.
+with the enlarged constants. Equation~(11) of~\cite{Ge2016Rapid} is
+unaffected, since there $K\ge\Delta$ up to a constant.
 
 \section{The order of the expansion}
 
@@ -73,9 +72,11 @@ $y\ge3$.
 \section{Formal statements}
 
 The theorem with the conditions (\ref{eq:gmc_conditions}) is
-\texttt{Adiabatic.exists\_phase\_norm\_sub\_le}; the statement without
-conditions is \texttt{Adiabatic.exists\_phase\_norm\_sub\_le\_max}; the
+\leanid{Adiabatic.exists_phase_norm_sub_le}; the statement without
+conditions is \leanid{Adiabatic.exists_phase_norm_sub_le_max}; the
 sufficient runtime is
-\texttt{Adiabatic.exists\_phase\_norm\_sub\_le\_of\_runtime}.
+\leanid{Adiabatic.exists_phase_norm_sub_le_of_runtime}.
 
+\bibliographystyle{alpha}
+\bibliography{references}
 \end{document}
