@@ -74,22 +74,28 @@ $K=\sum_{X\notin E_A}h_X$. The printed hypothesis says exactly that $[K,A]=0$.
 Fix $s$ and let
 \begin{align}
     F(u)=e^{(s-u)K}e^{uH}Ae^{-uH}e^{-(s-u)K},\qquad 0\le u\le s.
+    \label{eq:akl14_hadamard_interpolant}
 \end{align}
-Then $F(0)=A$, $F(s)=e^{sH}Ae^{-sH}$ and
+From (\ref{eq:akl14_hadamard_interpolant}), $F(0)=A$, $F(s)=e^{sH}Ae^{-sH}$, and
 $F'(u)=\bigl[e^{(s-u)K}Pe^{-(s-u)K},F(u)\bigr]$. For $X\in E_A$ the operator
 $B_X=h_X-\frac12\lVert h_X\rVert$ has norm at most $\frac12\lVert h_X\rVert$, and
 the terms of $K$ not commuting with $B_X$ meet $X$, so their norms sum to at most
 $gk$. The case of commuting terms, applied to $K$ and $B_X$, gives
 \begin{align}
     \lVert e^{tK}B_Xe^{-tK}\rVert\le\tfrac12\lVert h_X\rVert\,(1-gkt)^{-1}.
+    \label{eq:akl14_hadamard_conjugation}
 \end{align}
 The scalar $\frac12\lVert h_X\rVert$ does not contribute to a commutator, so
+(\ref{eq:akl14_hadamard_conjugation}) yields
 $\lVert F'(u)\rVert\le R\,(1-gk(s-u))^{-1}\lVert F(u)\rVert$, and by
 Gr\"onwall's inequality
 \begin{align}
     \lVert F(s)\rVert\le\lVert A\rVert\exp\int_0^s\frac{R}{1-gkt}\,\mathrm{d}t
     =\lVert A\rVert\,(1-gks)^{-R/(gk)}.
+    \label{eq:akl14_hadamard_gronwall}
 \end{align}
+Evaluating (\ref{eq:akl14_hadamard_gronwall}) via (\ref{eq:akl14_hadamard_interpolant})
+gives (\ref{eq:akl14_hadamard_bound}).
 
 \section{The short imaginary-time form and hard truncation}
 
