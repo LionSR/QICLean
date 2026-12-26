@@ -1329,6 +1329,7 @@ public import QICLean.Entropy.MultiEntropy.GenuineMultiEntropyFive
 public import QICLean.Entropy.MultiEntropy.GraphStatePolar
 public import QICLean.Entropy.MultiEntropy.GraphStateReplica
 public import QICLean.Entropy.MultiEntropy.IsotropicGaussSum
+public import QICLean.Entropy.MultiEntropy.LocalUnitary
 public import QICLean.Entropy.MultiEntropy.RenyiThree
 public import QICLean.Entropy.MultiEntropy.RenyiTwo
 public import QICLean.Entropy.MultiEntropy.RenyiTwoDecomp
