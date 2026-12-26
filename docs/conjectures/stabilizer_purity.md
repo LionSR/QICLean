@@ -36,7 +36,7 @@ Consequences, by induction on `n`:
 
       (3)  f + C F ≥ 0 on Λ_n for every n,
 
-  because then `(1 + C/d) F ≥ 0`. The start `n = 1` is elementary.
+  because then `(1 + C/d) F ≥ 0`. The constant may depend on `n`. The start `n = 1` is elementary.
 
 Equality holds in all of these for the vertices with `tr A² = 2` (a code state of `n - 1` qubits times a
 phase point operator of one qubit).
@@ -51,6 +51,14 @@ arXiv:2609.03944.
   the minimum `0` of `f + CF` for `C = 1, 3, 10` (`n = 2`) and `C = 2, 10` (`n = 3`). For `C = 0` the minimum
   is negative.
 * `A = 1/d` shows that (3) needs `C ≥ 2` for large `d`.
+
+## Cases that are not useful
+
+* `A` diagonal in a stabilizer basis: the basis states themselves give `A_{xx} ≥ 0`, so
+  `tr A² ≤ (tr A)²` at once. This case says nothing about the conjecture.
+* A certificate of degree three: a nonnegative combination of products `tr(Aσ₁) tr(Aσ₂) tr(Aσ₃)`,
+  averaged over the Clifford group, does not give `F ≥ 0` even for two qubits; the best such
+  combination is `F + 3/2`. The bookkeeping of this test was not checked independently.
 
 ## What is missing
 
