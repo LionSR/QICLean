@@ -1,13 +1,17 @@
 \section{Thinning by a subset of the alphabet}
 \label{sec:poisson_word_partition}
+\begin{tntensors}
+    \tndeclare{E}{matrix, blue}
+    \tndeclare{E_{i_1}-1,E_{i_3}-1}{matrix, orange}
+    \tndeclare{x}{end, green}
+\end{tntensors}
 
 % Derived supporting identities for the label selection in
 % 09-amplification.tex at adc7f1241b42e322a6451854ab7e4b4c146bf78a,
 % lines 49--54 and 237--253; not separately stated theorems in that source.
-The retained and omitted label words associated with a subset of the
-alphabet satisfy the following fixed-time identities. The retained labels
-in the local constraint products of \cite{OpenAI2026AreaLaw}, in the section
-``Amplifying the collar estimate,'' are an example of such a subset.
+A subset of the alphabet splits a word into its retained and its omitted
+letters, as in the local constraint products of \cite{OpenAI2026AreaLaw},
+section ``Amplifying the collar estimate.''
 
 \begin{definition}[Partitioning a word]
 \label{def:poisson_word_partition}
@@ -41,10 +45,8 @@ where both lists retain increasing order of the original positions.
 \leanok
 \uses{def:poisson_word_partition, def:poisson_word_filters,
 def:poisson_word_relabel}
-For each letter $i$, the left filter retains $c(i)$ exactly when $p(i)$
-holds, and the right filter retains it exactly when $\neg p(i)$ holds.
-In either case the inclusion into $I$ returns $i$. Applying this identity
-at every position proves both equalities, preserving the original order.
+The left filter retains $c(i)$ exactly when $p(i)$ holds, the right filter
+otherwise, and both preserve the order.
 \end{proof}
 
 \begin{theorem}[Omitted-letter telescoping]
@@ -76,7 +78,14 @@ $R_{j+1}=R_j$, and linearity gives
  H_j-H_{j+1}
  &=A(w_{\geq j+1})(E_{i_j}R_j-R_j).
 \end{align}
-Summing these consecutive differences proves the identity.
+Summing these consecutive differences proves the identity. For $m=5$, when $p$ fails exactly for the letters $i_1$
+and $i_3$, it reads
+\begin{tnmath}
+    \begin{gather*}
+    \tn{ E_{i_4} & E_{i_3} & E_{i_2} & E_{i_1} & E_{i_0} & x } - \tn{ E_{i_4} & E_{i_2} & E_{i_0} & x } \\
+    {}= \tn{ E_{i_4} & E_{i_3} & E_{i_2} & E_{i_1}-1 & E_{i_0} & x } + \tn{ E_{i_4} & E_{i_3}-1 & E_{i_2} & E_{i_0} & x }\,.
+    \end{gather*}
+\end{tnmath}
 \end{proof}
 
 \begin{theorem}[Norm bound for omitted letters]
@@ -97,10 +106,8 @@ Then
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:poisson_word_omission_telescope}
-Every chronological composition of the maps is contractive: the inequality
-$\|y\|\leq\|x\|$ is preserved at each step starting from $x$.
-Apply the triangle inequality to the telescoping sum, and then use
-contractivity of each full suffix on its corresponding defect.
+Apply the triangle inequality to~(\ref{eq:poisson_word_omission_telescope});
+each $A(w_{\geq j+1})$ is a contraction.
 \end{proof}
 
 \begin{theorem}[Independent subset thinning]
@@ -130,6 +137,5 @@ Applying the joint filtered-word law to this measure gives
   =(L,R)_*\mu_{S\sqcup T,t}
   =\mu_{S,t}\otimes\mu_{T,t}.
 \end{align}
-Both factors have mass one, so coordinate projections give the stated
-marginals. Their product is the joint law, which proves independence.
+Both factors have mass one, so they are the marginals.
 \end{proof}

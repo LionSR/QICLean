@@ -1,5 +1,13 @@
 \section{Irreducibility}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{X}{matrix, yellow}
+    \tndeclare{P,P^\perp,Q}{matrix, violet}
+    \tndeclare{U}{matrix, yellow, taper-left}
+    \tndeclare{U^\dagger}{matrix, yellow, taper-right}
+\end{tntensors}
+
 \begin{definition}[Orthogonal projection]
     \label{def:orthogonal_projection_channel}
     \lean{IsOrthogonalProjection}
@@ -18,8 +26,7 @@
     $E(P \MN{D} P) \subseteq P \MN{D} P$,
     then $P = 0$ or $P = \Id$.
     This is \cite[Theorem~6.2(1)]{Wolf2012Quantum}.
-    The definition applies to any linear map; complete positivity
-    is not required.
+
 \end{definition}
 
 \begin{theorem}[Orthogonal projections and involutive-algebra projections]
@@ -33,9 +40,7 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Since the involution on $\MN{D}$ is conjugate transpose,
-    $P^*=P^\dagger$. Therefore $P^\dagger=P$, $P^2=P$ if and only if
-    $P^*=P$, $P^2=P$.
+    The involution on $\MN{D}$ is the conjugate transpose, $P^*=P^\dagger$.
 \end{proof}
 
 \begin{theorem}[Coisometric transport of a star projection]
@@ -48,16 +53,10 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Self-adjointness follows from
-    $(U^\dagger Q U)^\dagger=U^\dagger Q^\dagger U=U^\dagger Q U$.
-    Idempotence follows from
-    \begin{align}
-        (U^\dagger Q U)^2
-         & =U^\dagger Q(UU^\dagger)QU
-        =U^\dagger Q^2U
-        =U^\dagger Q U.
-        \notag
-    \end{align}
+    $(U^\dagger Q U)^\dagger=U^\dagger Q U$, and by $UU^\dagger=\Id$ and $Q^2=Q$
+    \begin{tnmath}
+        \[ \tn{ U^\dagger & Q & U & U^\dagger & Q & U } = \tn{ U^\dagger & Q & Q & U } = \tn{ U^\dagger & Q & U } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Vectorized identity realizes the trace pairing]
@@ -65,20 +64,13 @@
     \lean{Matrix.vec_one_dotProduct_vec_eq_trace}
     \leanok
     For every square complex matrix $X$,
-    \begin{align}
-        \operatorname{vec}(\Id)\mathbin{\boldsymbol\cdot}
-            \operatorname{vec}(X)&=\tr(X).
-    \end{align}
+    \begin{tnmath}
+        \[ \operatorname{vec}(\Id)\mathbin{\boldsymbol\cdot}\operatorname{vec}(X) = \tn{ ( & X) \\ & } = \tn[trace]{ X } = \tr(X) . \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
-    Expanding column stacking gives
-    \begin{align}
-        \sum_{i,j}(\Id)_{ij}X_{ij}
-        &=\sum_{i,j}\delta_{ij}X_{ij}
-         =\sum_iX_{ii}
-         =\tr(X).
-    \end{align}
+    $\sum_{i,j}\delta_{ij}X_{ij}=\sum_iX_{ii}$.
 \end{proof}
 
 \begin{lemma}[Pairwise orthogonality from a projection resolution]
@@ -115,17 +107,8 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    In the involutive algebra $\MN{D}$, $P$ satisfies $P^\dagger=P$ and
-    $P^2=P$. Hence $(\Id-P)^\dagger=\Id-P$ and
-    $(\Id-P)^2=\Id-2P+P^2=\Id-P$. Thus $\Id-P$ is an orthogonal projection.
+    $(\Id-P)^\dagger=\Id-P$ and $(\Id-P)^2=\Id-2P+P^2=\Id-P$.
 \end{proof}
-
-The transfer map and injectivity predicate below are relocated here from
-the matrix-product-vector chapter: both are stated for an arbitrary finite
-matrix family (a family indexed by an arbitrary set, with no
-tensor-network content of its own), and the peripheral-spectrum and
-Perron--Frobenius theorems of later chapters cite them
-across the chapter boundary.
 
 \begin{definition}[Transfer map]\label{def:transfer_map}
     \lean{Kraus.mapLM}
@@ -133,11 +116,9 @@ across the chapter boundary.
     The \emph{Kraus} (or \emph{transfer}) \emph{map} associated to a finite family
     $A=\{A^i\}_{i\in I}$ of rectangular matrices $A^i\in\C^{m\times n}$ (with $n$ finite)
     is the linear map $\E_A\colon\MN{n}\to\MN{m}$ defined by
-    \begin{align}
-        \E_A(X)
-        &= \sum_{i\in I} A^i X (A^i)^\dagger.
-        \label{eq:mps_transfer_map}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \E_A(X) = \tn{ A & X) \\ \bar A & } . \label{eq:mps_transfer_map} \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Injectivity]\label{def:injective}
@@ -157,7 +138,11 @@ across the chapter boundary.
     For a family $A=\{A^i\}_{i\in I}$ of matrices on~$\C^n$ the following are
     equivalent: $A$ is injective; the words of length one span $\MN{n}$; the
     linear map $X\mapsto(\operatorname{tr}(A^iX))_{i\in I}$ from $\MN{n}$ to
-    $\C^I$ is injective.
+    $\C^I$,
+    \begin{tnmath}
+        \[ \tn{ X } \longmapsto \tn[trace]{ A : up=i & X } , \]
+    \end{tnmath}
+    is injective.
 \end{lemma}
 
 \begin{proof}
@@ -182,23 +167,32 @@ across the chapter boundary.
 
 \begin{proof}
     \leanok
-    If $P$ is an invariant projection for $\E_A$, then
-    $(\Id-P)A^iP=0$ for all~$i$. Since the $\{A^i\}$ span $\MN{D}$,
-    $(\Id-P)MP=0$ for all~$M$, so $P=0$ or $P=\Id$.
+    If $P$ is an invariant projection for $\E_A$ and $P^\perp=\Id-P$, then
+    \begin{tnmath}
+        \[ \tn{ P^\perp & A & P } = 0 . \]
+    \end{tnmath}
+    Since the $A^i$ span $\MN{D}$, $P^\perp MP=0$ for all~$M$, so $P=0$ or
+    $P=\Id$.
 \end{proof}
 
 \section{Transfer maps}
+
+\begin{tntensors}
+    \tndeclare{K,A}{mps, gray}
+    \tndeclare{X}{matrix, yellow}
+    \tndeclare{\rho}{matrix, green}
+\end{tntensors}
 
 \begin{theorem}[Trace adjointness of a Kraus map]
     \label{thm:trace_mul_kraus_map_adjoint}
     \lean{Kraus.trace_mul_mapLM_adjoint}
     \leanok
     \uses{def:kraus_map}
-    For matrices $\rho$ and $X$ and a finite family $(K_i)_i$,
-    \begin{align}
-        \tr\!\left(\rho\sum_i K_iXK_i^\dagger\right)
-        &=\tr\!\left(\left(\sum_iK_i^\dagger\rho K_i\right)X\right).
-    \end{align}
+    For $\rho\in\MN{m}$, $X\in\MN{n}$ and a finite family $(K_i)_i$ in
+    $\C^{m\times n}$,
+    \begin{tnmath}
+        \[ \tr\Bigl(\rho\sum_iK_iXK_i^\dagger\Bigr) = \tn{ (\rho & K & X) \\ & \bar K & } = \tr\Bigl(\sum_iK_i^\dagger\rho K_i\,X\Bigr) . \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -207,44 +201,21 @@ across the chapter boundary.
     map determined by $(K_i)_i$.
 \end{proof}
 
-\begin{lemma}[Trace adjointness of a transfer map]
-    \label{lem:trace_mul_transfer_map_adjoint}
-    \leanok
-    \uses{def:transfer_map, thm:trace_mul_kraus_map_adjoint}
-    The trace-adjoint identity of
-    Theorem~\ref{thm:trace_mul_kraus_map_adjoint}
-    holds when the Kraus family is the family of matrices of an MPS tensor and
-    the two Kraus maps are written as transfer maps.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:trace_mul_kraus_map_adjoint}
-    Apply the Kraus-map trace identity directly, since transfer-map notation
-    abbreviates the finite Kraus maps of the two matrix families.
-\end{proof}
-
 \begin{lemma}[Left-canonical transfer maps preserve trace]
     \label{lem:trace_transfer_map_left_canonical}
     \lean{Kraus.isTracePreservingMap_mapLM_of_isTP}
     \leanok
     \uses{def:transfer_map}
-    If $A$ is left canonical, then, for every bond matrix $X$,
-    \begin{align}
-        \tr(\E_A(X))&=\tr(X).
-        \notag
-    \end{align}
+    Let $(A^i)_{i\in I}$ be a finite family in $\C^{m\times n}$ with
+    $\sum_i(A^i)^\dagger A^i=\Id_n$. Then $\tr(\E_A(X))=\tr(X)$ for every
+    $X\in\MN{n}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:trace_mul_transfer_map_adjoint}
-    Cyclicity of trace gives
-    \begin{align}
-        \tr(\E_A(X))
-        &=\tr\!\left(\left(\sum_i(A^i)^\dagger A^i\right)X\right)
-         =\tr(X),
-        \notag
-    \end{align}
-    since left canonicity makes the sum in parentheses equal to the identity.
+    \uses{thm:trace_mul_kraus_map_adjoint}
+    \begin{tnmath}
+        \[ \tr(\E_A(X)) = \tn{ ( & A & X) \\ & \bar A & } = \tn{ ( & X) \\ & } = \tr(X) , \qquad\text{as}\qquad \tn{ ( & A \\ & \bar A } = \tn{ ( \\ } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Transfer map is a channel]\label{thm:transfer_channel}
@@ -252,18 +223,16 @@ across the chapter boundary.
     \leanok
     \uses{def:transfer_map, def:channel}
     Let $\{A^i\}_{i\in I}$ be a finite family of rectangular matrices
-    $A^i\in\C^{m\times n}$. If $\sum_i(A^i)^\dagger A^i=\Id_n$, then the Kraus
-    map $\E_A(X)=\sum_i A^iX(A^i)^\dagger$ is a quantum channel (CPTP).
+    $A^i\in\C^{m\times n}$ with
+    \begin{tnmath}
+        \[ \tn{ ( & A \\ & \bar A } = \tn{ ( \\ } , \qquad\text{that is,}\qquad \sum_i(A^i)^\dagger A^i=\Id_n . \]
+    \end{tnmath}
+    Then the Kraus map $\E_A$ is a quantum channel.
 \end{theorem}
 
 \begin{proof}\leanok\uses{thm:kraus_map_cp}
-    Complete positivity is Theorem~\ref{thm:kraus_map_cp}. Trace preservation
-    follows by cyclicity and the normalization hypothesis:
-    \begin{align}
-        \tr(\E_A(X))
-         & =\sum_i\tr(A^iX(A^i)^\dagger)
-        =\tr\!\left(\left(\sum_i(A^i)^\dagger A^i\right)X\right)
-        =\tr(X).
-        \notag
-    \end{align}
+    Complete positivity is Theorem~\ref{thm:kraus_map_cp}, and
+    \begin{tnmath}
+        \[ \tr(\E_A(X)) = \tn{ ( & A & X) \\ & \bar A & } = \tn{ ( & X) \\ & } = \tr(X) . \]
+    \end{tnmath}
 \end{proof}

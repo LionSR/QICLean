@@ -18,10 +18,8 @@ mutual information in quantum Gibbs states (Theorem~\ref{thm:gm_cmi_gibbs}).
 \section{Strip Poisson kernel, Hirschman bound, and Gr\"onwall inequality}
 \label{sec:gm_strip_poisson}
 
-This section collects the complex-analytic and real-analytic estimates on the
-vertical strip $\{z \in \C : 0 < \re z < 1/2\}$ used to convert boundary
-modulus bounds into a derivative estimate at $z = 0$, together with
-Gr\"onwall's inequality for a function that is only integrable.
+On the vertical strip $\{z \in \C : 0 < \re z < 1/2\}$, bounds on the modulus of a function at
+the boundary give an estimate of its derivative at $z = 0$.
 
 \begin{theorem}[Hyperbolic-sine integral bounds]
     \label{thm:gm_sinh_integrals}
@@ -66,10 +64,9 @@ Gr\"onwall's inequality for a function that is only integrable.
     \leanok
     For $x, t \in \R$, the left-edge Poisson kernel on the strip
     $0 < \re z < 1/2$ is defined by
-    \begin{align}
+    \begin{align*}
         P_x(t) = \frac{\sin(2\pi x)}{\cosh(2\pi t) - \cos(2\pi x)}.
-        \label{eq:gm_strip_poisson_kernel}
-    \end{align}
+    \end{align*}
     For $0 < x < 1/2$ and every $t \in \R$, we have $\sin(2\pi x) > 0$ and
     $\cosh(2\pi t) \ge 1 > \cos(2\pi x)$, hence $P_x(t) > 0$.
 \end{definition}
@@ -208,9 +205,14 @@ Gr\"onwall's inequality for a function that is only integrable.
 \section{Finite integer boxes, boundaries, and exponential sums}
 \label{sec:gm_integer_box}
 
-To formalize finite lattice spin systems in $D$ spatial dimensions, we work on
-rectangular boxes in $\Z^D$ endowed with the nearest-neighbor ($\ell^1$) graph
-metric, inner boundaries, and exponential-decay sum estimates
+\begin{tntensors}
+    \tndeclare{L,R,M,X,Y,P,Q}{gate, orange} \tndeclare{u}{gate, yellow}
+    \tndeclare{U,U^\dagger}{gate, yellow}
+    \tndeclare{\omega,\sigma,\tau}{gate, green}
+\end{tntensors}
+
+The spin systems of this chapter live on rectangular boxes in $\Z^D$ with the
+nearest-neighbor ($\ell^1$) graph metric
 \cite[Sections~2, 4, and~5]{Kim2026GlobalMarkov}.
 
 \begin{definition}[Finite integer box, $\ell^1$ metric, and inner boundary]
@@ -235,7 +237,16 @@ metric, inner boundaries, and exponential-decay sum estimates
     $y \in \Lambda$, the region distance $\operatorname{dist}(A, C)$ and
     site-to-region distance $\operatorname{dist}(A, y)$ are the minima of
     $d_1(x, y)$ over $(x, y) \in A \times C$ and $x \in A$, respectively (and
-    $0$ when the relevant set is empty).
+    $0$ when the relevant set is empty). For $D = 2$ and a region $A$ at the side of
+    $\Lambda$,
+    \begin{tnmath}
+        \[
+            \tn[lattice, gap=1.2]{ A : region, blue, below \on (3,1)..(7,3) \\
+                \wire (x,y), (x+1,y) : gray \for x=1..9, y=1..5 \\ \wire (x,y), (x,y+1) : gray \for x=1..10, y=1..4 \\
+                : point \for x=1..10, y=1..5 \\
+        : point, red \for x=3..7, y=3 \\ : point, red \for x=3..7..4, y=1..2 \\ "$\partial A$" : red \at (7.5,3.5) }\,.
+        \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Region distance and diameter separation]
@@ -261,6 +272,14 @@ metric, inner boundaries, and exponential-decay sum estimates
         disjoint from $C$. In particular, if $A \cup B \cup C = \Lambda$, then
         $Z \subseteq A \cup B$ or $Z \subseteq B \cup C$.
     \end{enumerate}
+    For $\operatorname{dist}(A, C) = 6$ and two sets $Z$ of $\ell^1$-diameter $r_H = 3$, in red,
+    \begin{tnmath}
+        \[
+            \tn[lattice, gap=1.2]{ A : region, blue, above \on (1,1)..(3,4) \\ B : region, orange, above, pale \on (4,1)..(8,4) \\ C : region, gray, above \on (9,1)..(11,4) \\
+                : region, red \on (3,3)..(5,4) \\ : region, red \on (7,2)..(9,3) \\
+                : point \for x=1..11, y=1..4 \\ \operatorname{dist}(A,C) : span, below \on (3,0)..(9,0) }\,.
+        \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -294,6 +313,16 @@ metric, inner boundaries, and exponential-decay sum estimates
         contains sites $x \in A$ and $y \in \Lambda \setminus A$, then there
         exists $w \in \partial A$ with $d_1(x, w) \le r_H$.
     \end{enumerate}
+    A shortest path from $x$ to $y$ leaves $A$ through a site $w$ of $\partial A$:
+    \begin{tnmath}
+        \[
+            \tn[lattice, gap=1.2]{ A : region, blue, left \on (1,1)..(5,4) \\
+                : point \for x=1..10, y=1..5 \\
+                \wire (x,2), (x+1,2) : red \for x=2..3 \\ \wire (4,2), (4,3) : red \\ \wire (x,3), (x+1,3) : red \for x=4..7 \\ \wire (8,3), (8,4) : red \\
+                : point, red \at (2,2) \\ : point, red \at (5,3) \\ : point, red \at (8,4) \\
+                x : note, below \on (2,2) \\ w : note, below \on (5,3) \\ y : note, above \on (8,4) }\,.
+        \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -329,6 +358,15 @@ metric, inner boundaries, and exponential-decay sum estimates
         w_i \le (2 r_H + 1)^D J\,|\partial A|.
         \label{eq:gm_crossing_weight_sum}
     \end{align}
+    Counted are the sets that cross the boundary of $A$, here red:
+    \begin{tnmath}
+        \[
+            \tn[lattice, gap=1.2]{ A : region, blue, below \on (3,1)..(8,3) \\
+                : region, red \on (2,2)..(3,2) \\ : region, red \on (5,3)..(6,4) \\ : region, red \on (8,1)..(9,1) \\
+                : region, gray \on (5,1)..(6,1) \\ : region, gray \on (10,3)..(11,4) \\
+                : point \for x=1..11, y=1..5 }\,.
+        \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -412,7 +450,15 @@ disjoint regions~\cite[Sections~2--4]{Kim2026GlobalMarkov}.
     such decomposition. For regions
     $A, B, C \subseteq V$, the three-region ordered norm is
     $\|M\|_{A:C|B} = \|M\|_{A \cup B : B \cup C}$, and the bipartition norm
-    across $A$ is $\|M\|_{A : A^c}$.
+    across $A$ is $\|M\|_{A : A^c}$. For disjoint $A$, $B$, $C$ with union $V$ the
+    decompositions admitted in the two norms are
+    \begin{tnmath}
+        \[
+            \tn[up={A,B,C}]{ M : wide=3 & & }=\sum_j\;\tn[up={A,B,C}]{ L_j : wide=2 & & | \\ | & R_j : wide=2 & }
+            \qquad\text{and}\qquad
+            \tn[up={A,A^c}]{ M : wide=2 & }=\sum_j\;\tn[up={A,A^c}]{ L_j & R_j }\,.
+        \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Norm axioms, equivalence, and integral convexity]
@@ -512,7 +558,18 @@ disjoint regions~\cite[Sections~2--4]{Kim2026GlobalMarkov}.
     decomposition cost because $\|U L_j\| = \|L_j\|$; applying the same map
     with $U^\dagger$ gives equality. When
     $U \in \mc{A}_{R_1^c} \cap \mc{A}_{R_2}$, $U$ commutes with every
-    $L_j \in \mc{A}_{R_1}$ and is absorbed into $R_j$. Right multiplication
+    $L_j \in \mc{A}_{R_1}$ and is absorbed into $R_j$. For $R_1 = A \cup B$ and
+    $R_2 = B \cup C$ the two cases are
+    \begin{tnmath}
+        \[
+            \tn[up={A,B,C}]{ U : wide=2 & & | \\ L_j : wide=2 & & | \\ | & R_j : wide=2 & }
+            =\tn[up={A,B,C}]{ UL_j : wide=2, orange & & | \\ | & R_j : wide=2 & }\,,\qquad
+            \tn[up={A,B,C}]{ | & | & U \\ L_j : wide=2 & & | \\ | & R_j : wide=2 & }
+            =\tn[up={A,B,C}]{ L_j : wide=2 & & | \\ | & | & U \\ | & R_j : wide=2 & }
+            =\tn[up={A,B,C}]{ L_j : wide=2 & & | \\ | & UR_j : wide=2, orange & }\,.
+        \]
+    \end{tnmath}
+    Right multiplication
     follows from adjoint symmetry. For a product of on-site unitaries with
     $R_1 \cup R_2 = V$, every site lies in $R_1$ or in $R_1^c \cap R_2$, so
     induction on the list $\ell$ gives the claim.
@@ -548,9 +605,14 @@ disjoint regions~\cite[Sections~2--4]{Kim2026GlobalMarkov}.
     yields $|\ell(M)| \le \sum_j \|L_j\|\,\|R_j\|$, and taking the infimum
     proves the dual bound. When $R_1 \cap R_2 = \emptyset$, every
     $R_i \in \mc{A}_{R_2}$ commutes with every $L'_j \in \mc{A}_{R_1}$, so
-    multiplying two decompositions $M = \sum_i L_i R_i$ and
-    $N = \sum_j L'_j R'_j$ rearranges into
-    $\sum_{i,j} (L_i L'_j)(R_i R'_j)$ of cost at most the product of costs.
+    two decompositions $M = \sum_i L_i R_i$ and
+    $N = \sum_j L'_j R'_j$ give one of $MN$, of cost at most the product of the costs:
+    \begin{tnmath}
+        \[
+            MN=\sum_{i,j}\;\tn[up={R_1,R_2}]{ L_i & | \\ | & R_i \\ L'_j & | \\ | & R'_j }
+            =\sum_{i,j}\;\tn[up={R_1,R_2}]{ L_i & | \\ L'_j & | \\ | & R_i \\ | & R'_j }\,.
+        \]
+    \end{tnmath}
     Taking infima over both decompositions proves submultiplicativity, and the
     bipartition inequalities follow by setting $R_1 = A$, $R_2 = A^c$ and
     using monotonicity from Theorem~\ref{thm:gm_ordered_norm_axioms}.
@@ -564,14 +626,16 @@ disjoint regions~\cite[Sections~2--4]{Kim2026GlobalMarkov}.
     \leanok
     \uses{def:gm_ordered_norm}
     Assume every local space $X_v$ is nonempty. Every operator $M \in \mc{A}_Z$
-    supported on a region $Z \subseteq V$ admits a finite expansion
-    \begin{align}
-        M = \sum_{k=0}^{n-1} c_k \prod_{v \in Z} u_{k, v},
-        \qquad
-        \sum_{k=0}^{n-1} |c_k| \le \left(\prod_{v \in Z} |X_v|^2\right) \|M\|,
-        \label{eq:gm_onsite_expansion}
-    \end{align}
-    where each $u_{k, v} \in \mc{A}_{\{v\}}$ is an on-site unitary.
+    supported on a region $Z \subseteq V$ admits a finite expansion in products of on-site
+    unitaries $u_{k, v} \in \mc{A}_{\{v\}}$, $v \in Z = \{v_1, \ldots, v_m\}$,
+    \begin{tnmath}
+        \begin{equation}
+            M = \sum_{k=0}^{n-1} c_k\;\tn{ u_{k,v_1} & u_{k,v_2} & \cdots & u_{k,v_m} }\,,
+            \qquad
+            \sum_{k=0}^{n-1} |c_k| \le \Bigl(\prod_{v \in Z} |X_v|^2\Bigr) \|M\|\,.
+            \label{eq:gm_onsite_expansion}
+        \end{equation}
+    \end{tnmath}
     Consequently, whenever $R_1 \cup R_2 = V$, every operator $N$ satisfies
     \begin{align}
         \|MN\|_{R_1 : R_2},\; \|NM\|_{R_1 : R_2}
@@ -603,7 +667,7 @@ Following~\cite[Section~4]{Kim2026GlobalMarkov}, we study unitary evolutions
 generated by finite piecewise-constant schedules of local Hermitian Hamiltonians
 on a finite box $\Lambda \subseteq \Z^D$. This class is closed under freezing
 evolution at a time $t_1$ and under post-time conjugation by products of
-on-site unitaries, enabling a self-contained Duhamel recursion for the
+on-site unitaries, which gives a Duhamel recursion for the
 difference operator and a short-time Gronwall bound on the ordered norm.
 
 \begin{definition}[Local Hermitian Hamiltonian family]
@@ -756,10 +820,16 @@ difference operator and a short-time Gronwall bound on the ordered norm.
     $\tau_s^Y(M) = U_Y(s)^\dagger M U_Y(s)$, the commutator
     $[M, N] = MN - NM$, and Kim's difference operator
     \cite[Section~4]{Kim2026GlobalMarkov}
-    \begin{align}
+    \begin{align*}
         D_M(s) = M U(s) - U(s)\,\tau_s^{B \cup C}(M).
-        \label{eq:gm_difference_op}
-    \end{align}
+    \end{align*}
+    For $M \in \mc{A}_{B \cup C}$ and disjoint regions $A$, $B$, $C$ with union $\Lambda$ this is
+    \begin{tnmath}
+        \[
+            D_M(s)=\tn[up={A,B,C}]{ | & M : wide=2 & \\ U(s) : wide=3 & & }
+            \;-\;\tn[up={A,B,C}]{ U(s) : wide=3 & & \\ | & U_{B\cup C}(s)^\dagger : wide=2 & \\ | & M : wide=2 & \\ | & U_{B\cup C}(s) : wide=2 & }\,.
+        \]
+    \end{tnmath}
     The map $M \mapsto D_M(s)$ is $\C$-linear, $\tau_s^Y$ is multiplicative,
     and $D_M(s)$ satisfies the product (Leibniz) rule
     \begin{align}
@@ -787,6 +857,13 @@ difference operator and a short-time Gronwall bound on the ordered norm.
             D_{K_R(u)}(u)\,Q(u)^\dagger\,du.
             \label{eq:gm_factorization_integral}
         \end{align}
+        For disjoint $A$, $B$, $C$ the product on the left is
+        \begin{tnmath}
+            \[
+                U_{A\cup B}(t)^\dagger U(t)Q(t)^\dagger
+                =\tn[up={A,B,C}]{ U_{A\cup B}(t)^\dagger : wide=2 & & | \\ U(t) : wide=3 & & \\ | & U_{B\cup C}(t)^\dagger : wide=2 & \\ | & U_B(t) & | }\,.
+            \]
+        \end{tnmath}
         \item For every operator $M$, with $K_{BC}(r) = K_P(r)_{Z \subseteq B \cup C}$
         and $K_{\neg BC}(r) = K_P(r)_{Z \not\subseteq B \cup C}$,
         \begin{align}
@@ -839,15 +916,14 @@ difference operator and a short-time Gronwall bound on the ordered norm.
     \uses{def:gm_integer_box}
     For $D, d, r_H \in \N$, define the explicit $(D, d, r_H)$-dependent
     constants
-    \begin{align}
+    \begin{align*}
         V_0 &= (2 r_H + 1)^D, &
         M_0 &= (\max(d, 1))^{2 V_0}, &
-        a_0 &= 2 V_0 M_0, \notag \\
+        a_0 &= 2 V_0 M_0, \\
         v_0 &= a_0 e^2, &
         C_0 &= \max\!\left(1,
         \left(\frac{1 + e^{-1/\max(r_H, 1)}}{1 - e^{-1/\max(r_H, 1)}}\right)^D\right).
-        \label{eq:gm_locality_constants}
-    \end{align}
+    \end{align*}
     We have $V_0 \ge 1$, $M_0 \ge 1$, $a_0 \ge 2$, $v_0 \ge 1$, and
     $C_0 \ge 1$. For $r_H \ge 1$, $\beta J > 0$, and
     $\mu = (2 + \log(1 + (\beta J)^{-1}))/r_H$, the velocity-matching identity
@@ -868,11 +944,10 @@ difference operator and a short-time Gronwall bound on the ordered norm.
     \uses{def:gm_ordered_norm, def:gm_piecewise_evolution}
     For regions $A, B, C \subseteq \Lambda$ covering $\Lambda$ and parameters
     $r_H, J, \beta, t$, define~\cite[Section~4]{Kim2026GlobalMarkov}
-    \begin{align}
+    \begin{align*}
         G_{A:C|B}(t)
         = \sup_{P} \|U_{\mathrm{all}}(P; t)\|_{A:C|B},
-        \label{eq:gm_locality_sup}
-    \end{align}
+    \end{align*}
     where the supremum runs over all finite piecewise-constant local
     Hamiltonian schedules $P$ of range $r_H$ and site budget $J$. By
     Theorem~\ref{thm:gm_ordered_norm_axioms}, $G_{A:C|B}(t)$ is bounded above
@@ -921,12 +996,11 @@ difference operator and a short-time Gronwall bound on the ordered norm.
         ManyBody.integral_localityPartialPoly_step}
     \leanok
     For $r_H, d_A, N \in \N$ and $\alpha, s \in \R$, define
-    \begin{align}
+    \begin{align*}
         \Pi_{r_H, d_A, \alpha, N}(s)
         = \sum_{\substack{1 \le n \le N \\ d_A \le n r_H}} \frac{(\alpha s)^n}{n!}
         + 2\,\frac{(\alpha s)^N}{N!}.
-        \label{eq:gm_partial_poly}
-    \end{align}
+    \end{align*}
     For $\alpha, s \ge 0$, $\Pi_{r_H, d_A, \alpha, N}(s)$ is nonnegative,
     antitone in $d_A$, interval-integrable, and satisfies the exact integral
     recursion
@@ -1083,7 +1157,8 @@ difference operator and a short-time Gronwall bound on the ordered norm.
     Theorem~\ref{thm:gm_exp_decay_sums} with $\mu = \eta + 1/r_H$ yields the
     integral inequality
     $G_{A:C|B}(s) \le 1 + \int_0^s \varphi(u) G_{A:C|B}(u)\,du$ for
-    $\varphi(u) = \frac{1}{2} B_D |\partial A| e^{-\eta\operatorname{dist}(A, C)} v^2 u e^{vu}$.
+    $\varphi(u) = \frac{1}{2} B_D |\partial A| e^{-\eta\operatorname{dist}(A, C)} v^2 u e^{vu}$, where
+    $B_D=\bigl((1+e^{-1/r_H})/(1-e^{-1/r_H})\bigr)^D\le C_0$.
     Applying Theorem~\ref{thm:gm_integral_gronwall} and integrating
     $\varphi$ gives (\ref{eq:gm_short_time}).
 
@@ -1140,9 +1215,8 @@ difference operator and a short-time Gronwall bound on the ordered norm.
 \section{Quantum Gibbs states, Markov entropy decomposition, and strip functional}
 \label{sec:gm_strip_functional}
 
-This section introduces the variational free-energy formulation, the Markov
-entropy decomposition (MED) over consistent marginal pairs, the complex matrix
-powers and tripartition trace identities, and the holomorphic strip function
+This section introduces the Markov
+entropy decomposition (MED) over consistent marginal pairs and the holomorphic strip function
 used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
 
 \begin{definition}[Tripartitions, local Hamiltonians, Gibbs states, and MED free energy]
@@ -1165,7 +1239,15 @@ used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
     \uses{def:gm_integer_box, def:dynamics_interaction,
         def:von_neumann_entropy, thm:sites_supported_subalgebra}
     A tripartition $(A, B, C)$ of a finite site set $V$ consists of pairwise
-    disjoint subsets $A, B, C \subseteq V$ with $A \cup B \cup C = V$. On a
+    disjoint subsets $A, B, C \subseteq V$ with $A \cup B \cup C = V$; for
+    example, $B$ may surround $A$:
+    \begin{tnmath}
+        \[
+            \tn[lattice, gap=1.2]{ C : region, gray, above \on (1,1)..(12,7) \\ B : region, orange, above \on (3,2)..(10,6) \\ A : region, blue, above \on (6,4)..(7,4) \\
+                : point \for x=1..12, y=1..7 }\,.
+        \]
+    \end{tnmath}
+    On a
     finite integer box $\Lambda \subseteq \Z^D$, a local Hamiltonian of range
     $r_H$ and on-site interaction strength $J$ is an interaction
     $\Phi$ whose terms are Hermitian, have support $\ell^1$-diameter at most
@@ -1184,9 +1266,13 @@ used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
         \notag
     \end{align}
     A pair $(\omega_{AB}, \omega_{BC})$ of density matrices on $A \cup B$ and
-    $B \cup C$ is consistent when their $B$-marginals
-    $\omega_{AB}|_B = \tr_A(\omega_{AB})$ and
-    $\omega_{BC}|_B = \tr_C(\omega_{BC})$ agree (denoted $\omega_B$). Given
+    $B \cup C$ is consistent when their marginals on $B$ agree:
+    \begin{tnmath}
+        \[
+            \tn[trace=y_1, up=B]{ \omega_{AB} : wide=2 & }=\tn[up=B]{ \omega_B }=\tn[trace=y_2, up=B]{ \omega_{BC} : wide=2 & }\,.
+        \]
+    \end{tnmath}
+    Given
     $H_L \in \mc{A}_{A \cup B}$ and $H_R \in \mc{A}_{B \cup C}$, denoting by
     $\omega(O) = |\mathrm{Config}_{R^c}|^{-1} \re\tr(\operatorname{place}_R(\omega) O)$
     the regional expectation on $R$, the MED free energy is
@@ -1240,7 +1326,7 @@ used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
 
 \begin{theorem}[Markov entropy decomposition reduction]
     \label{thm:gm_med_reduction}
-    \lean{ManyBody.GlobalMarkov.regionMatrix_place,
+    \lean{ManyBody.regionMatrix_place,
         ManyBody.GlobalMarkov.trace_mul_place,
         ManyBody.GlobalMarkov.trace_place_mul_place,
         ManyBody.GlobalMarkov.trace_place_mul_of_mem_supportedOperators,
@@ -1321,7 +1407,13 @@ used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
     \leanok
     \uses{thm:gm_gibbs_variational, thm:gm_med_reduction}
     Let $\sigma_A = \tr_B(\omega_{AB})$ and test $F^\star \le F(\tau)$ against
-    the product state $\tau = \sigma_A \otimes \omega_{BC}$. By additivity of
+    the product state
+    \begin{tnmath}
+        \[
+            \tau=\sigma_A\otimes\omega_{BC}=\tn[trace=y_2, up={A,B,C}]{ \omega_{AB} : wide=2 & & \omega_{BC} : wide=2 & }\,.
+        \]
+    \end{tnmath}
+    By additivity of
     entropy on product states and subadditivity
     $S(\omega_{AB}) \le S(\sigma_A) + S(\omega_B)$, the entropy of $\tau$ is at
     least $S(\omega_{AB}) + S(\omega_{BC}) - S(\omega_B)$. A term $h_i$ that does
@@ -1408,14 +1500,14 @@ used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
     product space $\alpha \times \beta$ with reduced states
     $\omega_\beta = \tr_\alpha(\omega)$ and $\omega_\alpha = \tr_\beta(\omega)$.
     For every $t \in \R$ and arbitrary operators $L, R$ on $\alpha \times \beta$,
-    \begin{align}
-        \bigl\|\omega_\beta^{-1/2} \tr_\alpha(\omega^{1 - it} L)\bigr\|_F^2
-        &\le \|L\|^2,
-        \label{eq:gm_hs_left} \\
-        \bigl\|\tr_\beta(R \omega^{1 - it}) \omega_\alpha^{-1/2}\bigr\|_F^2
-        &\le \|R\|^2,
-        \label{eq:gm_hs_right}
-    \end{align}
+    \begin{tnmath}
+        \begin{align}
+            \left\|\;\tn[trace=y_1, up=\beta]{ | & \omega_\beta^{-1/2} \\ \omega^{1-it} : wide=2 & \\ L : wide=2 & }\;\right\|_F^2 &\le \|L\|^2\,,
+            \label{eq:gm_hs_left} \\
+            \left\|\;\tn[trace=y_2, up=\alpha]{ R : wide=2 & \\ \omega^{1-it} : wide=2 & \\ \omega_\alpha^{-1/2} & | }\;\right\|_F^2 &\le \|R\|^2\,,
+            \label{eq:gm_hs_right}
+        \end{align}
+    \end{tnmath}
     where $\|\cdot\|_F$ denotes the Frobenius (Hilbert--Schmidt) norm.
     In addition, the four-factor trace
     $w \mapsto \tr(A^{w-1} B^{1-w} C^w D^{1-w})$ is differentiable at $w = 0$
@@ -1430,8 +1522,15 @@ used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
     $P = \omega_\beta^{-1/2} \tr_\alpha(\omega^{1 - it} L)$,
     $W = \omega^{1/2}(1_\alpha \otimes \omega_\beta^{-1/2} P)$, and
     $D = \omega^{1/2 - it} L$. Pulling $1_\alpha \otimes (\cdot)$ out of
-    $\tr_\alpha$ gives $\|W\|_F^2 = \|P\|_F^2$ and
-    $\|P\|_F^2 = \re\tr(W^\dagger D)$. By the Frobenius Cauchy--Schwarz
+    $\tr_\alpha$ gives $\|W\|_F^2 = \|P\|_F^2$,
+    \begin{tnmath}
+        \[
+            \|W\|_F^2=\tn[trace=y]{ | & P^\dagger \\ | & \omega_\beta^{-1/2} \\ \omega : wide=2 & \\ | & \omega_\beta^{-1/2} \\ | & P }
+            =\tn[trace=y]{ P^\dagger \\ \omega_\beta^{-1/2} \\ \omega_\beta \\ \omega_\beta^{-1/2} \\ P }
+            =\tn[trace=y]{ P^\dagger \\ P }=\|P\|_F^2\,,
+        \]
+    \end{tnmath}
+    and likewise $\|P\|_F^2 = \re\tr(W^\dagger D)$. By the Frobenius Cauchy--Schwarz
     inequality, $\|P\|_F^2 \le \|W\|_F \|D\|_F = \|P\|_F \|D\|_F$, whence
     $\|P\|_F^2 \le \|D\|_F^2 = \tr(\omega L L^\dagger) \le \|L\|^2$. The bound
     (\ref{eq:gm_hs_right}) is proved symmetrically. The four-factor derivative
@@ -1448,9 +1547,13 @@ used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
     \leanok
     \uses{thm:sites_supported_subalgebra}
     For disjoint regions $A, B$ and $B, C$, the lift maps embed an operator $M$
-    on $B$ into $A \cup B$ as $1_A \otimes M$ and into $B \cup C$ as
-    $M \otimes 1_C$ (modulo the canonical coordinate bijections), preserving
-    global placement onto the full system.
+    on $B$ into $A \cup B$ and into $B \cup C$ (modulo the canonical coordinate bijections),
+    preserving global placement onto the full system:
+    \begin{tnmath}
+        \[
+            1_A\otimes M=\tn[up={A,B}]{ | & M }\,,\qquad M\otimes1_C=\tn[up={B,C}]{ M & | }\,.
+        \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Tripartition trace factorization]
@@ -1459,13 +1562,14 @@ used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
     \leanok
     \uses{def:gm_gibbs_and_med, def:gm_region_lifts}
     For any tripartition $(A, B, C)$ of $V$ and any operators $X_{AB}$ on
-    $A \cup B$ and $Y_{BC}$ on $B \cup C$,
-    \begin{align}
-        \tr\bigl(\operatorname{place}_{A \cup B}(X_{AB})
-        \operatorname{place}_{B \cup C}(Y_{BC})\bigr)
-        = \tr_B\bigl(\tr_A(X_{AB})\,\tr_C(Y_{BC})\bigr).
-        \label{eq:gm_tripart_trace}
-    \end{align}
+    $A \cup B$ and $Y_{BC}$ on $B \cup C$, with $A$, $B$, $C$ from left to right,
+    \begin{tnmath}
+        \begin{equation}
+            \tn[trace=y]{ X_{AB} : wide=2 & & | \\ | & Y_{BC} : wide=2 & }
+            =\tn[trace=y]{ \tr_A(X_{AB}) : orange \\ \tr_C(Y_{BC}) : orange }\,.
+            \label{eq:gm_tripart_trace}
+        \end{equation}
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
@@ -1487,14 +1591,12 @@ used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
     \uses{def:gm_gibbs_and_med, def:gm_complex_power}
     For a tripartition $(A, B, C)$ and matrices $\omega_{AB}$ on $A \cup B$ and
     $\omega_{BC}$ on $B \cup C$ with $\omega_B = \tr_A(\omega_{AB})$, define
-    for $z \in \C$ the linear functional
-    \begin{align}
-        \ell_z(Y)
-        = \tr\bigl(\operatorname{place}_B(\omega_B^{z - 1})
-        \operatorname{place}_{A \cup B}(\omega_{AB}^{1 - z})\,Y\,
-        \operatorname{place}_{B \cup C}(\omega_{BC}^{1 - z})\bigr)
-        \label{eq:gm_strip_linear}
-    \end{align}
+    for $z \in \C$ the linear functional, with $A$, $B$, $C$ from left to right,
+    \begin{tnmath}
+        \begin{equation*}
+            \ell_z(Y)=\tn[trace=y]{ | & \omega_B^{z-1} & | \\ \omega_{AB}^{1-z} : wide=2 & & | \\ Y : wide=3 & & \\ | & \omega_{BC}^{1-z} : wide=2 & }\,,
+        \end{equation*}
+    \end{tnmath}
     and the holomorphic strip function $f(z) = \ell_z(\sigma_\beta(H)^z)$
     \cite[Section~3]{Kim2026GlobalMarkov}.
 \end{definition}
@@ -1534,14 +1636,18 @@ used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
         def:gm_complex_power, thm:gm_frob_and_partial_trace,
         def:gm_region_lifts, thm:gm_tripartition_trace_factorization,
         def:gm_strip_functional}
-    Imaginary powers of states are unitary, so only the real parts of the exponents matter. On the
-    right edge $f$ is the inner product of two matrices of Frobenius norm one. On the left edge it
+    On the right edge $f$ is the inner product of two matrices of Frobenius norm one. On the left edge it
     is the value at $e^{-i\beta tH}$, up to a phase, of a functional of dual ordered norm at most
     one.
     Entirety and strip boundedness follow from the corresponding properties of
-    complex powers in Definition~\ref{def:gm_complex_power}. Applying
-    Theorem~\ref{thm:gm_tripartition_trace_factorization} at $z = 0$ simplifies
-    $f(0)$ to $\tr_B(\omega_B^{-1} \omega_B \omega_B) = \tr(\omega_B) = 1$, and
+    complex powers in Definition~\ref{def:gm_complex_power}. By Theorem~\ref{thm:gm_tripartition_trace_factorization},
+    \begin{tnmath}
+        \[
+            f(0)=\tn[trace=y]{ | & \omega_B^{-1} & | \\ \omega_{AB} : wide=2 & & | \\ | & \omega_{BC} : wide=2 & }
+            =\tn[trace=y]{ \omega_B^{-1} \\ \omega_B \\ \omega_B }=\tn[trace=y]{ \omega_B }=1\,,
+        \]
+    \end{tnmath}
+    and
     evaluating the four derivative terms of
     Theorem~\ref{thm:gm_frob_and_partial_trace} using
     $\log \sigma = F^\star \cdot 1 - \beta(H_L + H_R)$ and
@@ -1551,9 +1657,16 @@ used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
     On the right edge $z = 1/2 + it$, we have $z + \bar{z} = 1$. Writing
     $f(z) = \tr(M \sigma^z)$ with
     $M = \operatorname{place}_{B \cup C}(\omega_{BC}^{1-z}) \operatorname{place}_B(\omega_B^{z-1}) \operatorname{place}_{A \cup B}(\omega_{AB}^{1-z})$,
-    direct calculation via
-    Theorem~\ref{thm:gm_tripartition_trace_factorization} gives
-    $\|M\|_F^2 = \|\sigma^z\|_F^2 = 1$, so Frobenius Cauchy--Schwarz yields
+    cyclicity of the trace and
+    Theorem~\ref{thm:gm_tripartition_trace_factorization} give
+    \begin{tnmath}
+        \[
+            \|M\|_F^2=\tn[trace=y]{ | & \omega_{BC} : wide=2 & \\ | & \omega_B^{-1/2+it} & | \\ \omega_{AB} : wide=2 & & | \\ | & \omega_B^{-1/2-it} & | }
+            =\tn[trace=y]{ \omega_B \\ \omega_B^{-1/2+it} \\ \omega_B \\ \omega_B^{-1/2-it} }
+            =\tn[trace=y]{ \omega_B }=1
+        \]
+    \end{tnmath}
+    and $\|\sigma^z\|_F^2 = \tr(\sigma) = 1$, so Frobenius Cauchy--Schwarz yields
     $|f(1/2 + it)| \le 1$.
 
     On the left edge $z = it$, for $L \in \mc{A}_{A \cup B}$ and
@@ -1561,7 +1674,16 @@ used to prove Proposition~1 of~\cite[Section~3]{Kim2026GlobalMarkov}.
     Theorem~\ref{thm:gm_tripartition_trace_factorization} rewrites
     $\ell_{it}(LR) = \tr(\omega_B^{it} P Q)$ with
     $P = \omega_B^{-1/2}\tr_A(\omega_{AB}^{1-it} L_{\mathrm{loc}})$ and
-    $Q = \tr_C(R_{\mathrm{loc}} \omega_{BC}^{1-it})\omega_B^{-1/2}$. Unitary
+    $Q = \tr_C(R_{\mathrm{loc}} \omega_{BC}^{1-it})\omega_B^{-1/2}$:
+    \begin{tnmath}
+        \[
+            \ell_{it}(LR)=\tn[trace=y]{ | & \omega_B^{it-1} & | \\ \omega_{AB}^{1-it} : wide=2 & & | \\ L_{\mathrm{loc}} : wide=2 & & | \\ | & R_{\mathrm{loc}} : wide=2 & \\ | & \omega_{BC}^{1-it} : wide=2 & }
+            =\tn[trace=y]{ \omega_B^{it} \\ P \\ Q }\,,\qquad
+            P=\tn[trace=y_1, up=B]{ | & \omega_B^{-1/2} \\ \omega_{AB}^{1-it} : wide=2 & \\ L_{\mathrm{loc}} : wide=2 & }\,,\qquad
+            Q=\tn[trace=y_2, up=B]{ R_{\mathrm{loc}} : wide=2 & \\ \omega_{BC}^{1-it} : wide=2 & \\ \omega_B^{-1/2} & | }\,.
+        \]
+    \end{tnmath}
+    Unitary
     invariance of the Frobenius norm, Cauchy--Schwarz, and
     (\ref{eq:gm_hs_left})--(\ref{eq:gm_hs_right}) give
     $|\ell_{it}(LR)| \le \|L\|\,\|R\|$. Combining this dual bound
@@ -1696,13 +1818,12 @@ Theorems~1--3 of~\cite{Kim2026GlobalMarkov}.
     In terms of the locality constants $v_0, C_0$ of
     Definition~\ref{def:gm_locality_constants}, define the positive universal
     constants depending only on $(D, d, r_H)$:
-    \begin{align}
+    \begin{align*}
         c(D, d, r_H) &= \frac{1}{4 \max(r_H, 1)\,v_0},
-        \notag \\
+ \\
         M(D, d, r_H) &= \max\!\left(22 C_0 v_0,\;
         2(2 r_H + 1)^D e^{1/2}\right).
-        \label{eq:gm_universal_constants}
-    \end{align}
+    \end{align*}
     When $r_H \ge 1$, we have $c(D, d, r_H) > 0$, $M(D, d, r_H) > 0$, and
     $c(D, d, r_H)\,r_H \le 1$.
 \end{definition}
@@ -1813,12 +1934,11 @@ Theorems~1--3 of~\cite{Kim2026GlobalMarkov}.
         def:gm_global_markov_constants}
     Under the hypotheses of Theorem~\ref{thm:gm_cmi_arbitrary}, the quantum
     Gibbs state $\sigma = \sigma_\beta(H_\Phi)$ satisfies
-    \begin{align}
+    \begin{align*}
         I(A : C \mid B)_\sigma
         \le M (1 + \beta J)\,|\partial A|
         \left(\frac{\beta J}{1 + \beta J}\right)^{c\,\operatorname{dist}(A, C)},
-        \label{eq:gm_thm_1}
-    \end{align}
+    \end{align*}
     for constants $M, c > 0$ depending only on $(D, d, r_H)$. This is Theorem~1
     of~\cite[Section~1]{Kim2026GlobalMarkov}.
 \end{theorem}

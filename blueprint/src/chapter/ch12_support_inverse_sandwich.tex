@@ -17,10 +17,9 @@ $MP_\rho=P_\rho M=M$.
 \end{theorem}
 \begin{proof}
 \leanok
-For $\rho v=0$, positivity gives
-$0\le\langle v,Mv\rangle\le\langle v,\rho v\rangle=0$.
-For a positive-semidefinite operator, a zero quadratic form implies
-$Mv=0$. Hence $M(I-P_\rho)=0$, and taking adjoints gives left absorption.
+If $\rho v=0$, then
+$0\le\langle v,Mv\rangle\le\langle v,\rho v\rangle=0$, so
+$Mv=0$ by positivity. Hence $M(I-P_\rho)=0$, and taking adjoints gives left absorption.
 \end{proof}
 
 \begin{theorem}[Normalization below the support projection]
@@ -39,8 +38,7 @@ $(\rho^+)^{1/2}\rho(\rho^+)^{1/2}=P_\rho$.
 \label{thm:support_inverse_sandwich}
 \lean{Matrix.PosSemidef.sub_mul_supportInv_mul_eq, Matrix.PosSemidef.sub_mul_supportInv_mul_posSemidef, Matrix.PosSemidef.mul_supportInv_mul_le}
 \leanok
-If $0\le M\le\rho$, then $M\rho^+M\le M$, even when $\rho$ is singular
-or $M$ and $\rho$ do not commute.
+If $0\le M\le\rho$, then $M\rho^+M\le M$.
 \end{theorem}
 \begin{proof}
 \leanok

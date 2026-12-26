@@ -58,17 +58,8 @@
 \begin{proof}\leanok
     Let $k=\lvert\{z\in Z:p_z\neq0\}\rvert$. Jensen's inequality for the
     concave function $h$, with uniform weights on the support, gives
-    \begin{align}
-        \frac{1}{k}\sum_{\substack{z\in Z \\p_z\neq0}}h(p_z)
-         & \leq
-        h\left(\frac{1}{k}
-        \sum_{\substack{z\in Z            \\p_z\neq0}}p_z\right)
-        =h\left(\frac{1}{k}\right)
-        =\frac{\log k}{k}.
-        \notag
-    \end{align}
-    Multiplication by $k$ proves the result, since values outside the support
-    contribute $h(0)=0$.
+    $\frac1k\sum_{p_z\neq0}h(p_z)\leq h(\frac1k\sum_{p_z\neq0}p_z)=h(\frac1k)=\frac{\log k}k$,
+    and values outside the support contribute $h(0)=0$.
 \end{proof}
 
 \begin{theorem}[Entropy of a distribution uniform on its support]
@@ -81,16 +72,8 @@
     or $p_z=r^{-1}$, then $H(p)=\log r$.
 \end{theorem}
 \begin{proof}\leanok
-    For every $z\in Z$, the assumption $p_z\in\{0,r^{-1}\}$ gives
-    $-p_z\log p_z=-p_z\log(r^{-1})$, using $0\log 0=0$. Summing over $z\in Z$
-    yields
-    \begin{align}
-        H(p)
-         & =-\Bigl(\sum_{z\in Z}p_z\Bigr)\log(r^{-1})
-        =-\log(r^{-1})
-        =\log r.
-        \notag
-    \end{align}
+    Since $p_z\in\{0,r^{-1}\}$ and $0\log0=0$, every term is
+    $-p_z\log p_z=-p_z\log(r^{-1})$. Sum over $z\in Z$ with $\sum_zp_z=1$.
 \end{proof}
 
 \begin{theorem}[Entropy contribution of a finite set]
@@ -130,7 +113,7 @@
 \begin{proof}\leanok
     \uses{thm:entropy_mass_card}
     Apply (\ref{eq:entropy_mass_card}) to the two parts, whose masses are
-    $1-\tau$ and $\tau$, and add the resulting inequalities.
+    $1-\tau$ and $\tau$, and add.
 \end{proof}
 
 \begin{theorem}[Entropy bound from concentration]
@@ -151,7 +134,6 @@
     In (\ref{eq:entropy_binary_partition}), use $H_2(\tau)\le\log2$,
     $(1-\tau)\log|s|\le\log|s|$, and
     $\tau\log|Z\setminus s|\le\varepsilon\log|Z|$.
-    If $Z\setminus s$ is empty, its logarithm is zero under the stated convention.
 \end{proof}
 
 \begin{theorem}[Entropy from rank-tail bounds]
@@ -207,7 +189,7 @@
         \notag
     \end{align}
     Minimality gives $i<j(a)$ precisely when $R_i\leq a$, for $i<M$.
-    A single telescoping identity therefore gives
+    By telescoping,
     \begin{align}
         -\log w_a
          & =\log2+\log R_0
@@ -255,15 +237,13 @@
     $(1-\theta)s=\theta(1-\theta^M)\leq\theta$,
     hence $s\leq\theta/(1-\theta)$.
     Since $\log2+\log D\geq0$,
-    \begin{align}
+    \begin{align*}
         H(p)
-         & \leq a\log D+\log2+s(\log2+\log D) \notag \\
-         & \leq a\log D+\log2
-        +\frac{\theta}{1-\theta}(\log2+\log D)
-        =a\log D+\frac{\log2+\theta\log D}{1-\theta}.
-        \label{eq:probability_geometric_tail_sum}
-    \end{align}
-    Thus~(\ref{eq:probability_geometric_tail_sum}) proves~(\ref{eq:probability_geometric_tail_entropy}).
+         & \leq a\log D+\log2+s(\log2+\log D)
+        \leq a\log D+\log2
+        +\frac{\theta}{1-\theta}(\log2+\log D),
+    \end{align*}
+    which is~(\ref{eq:probability_geometric_tail_entropy}).
 \end{proof}
 
 \begin{lemma}[Leading weights of a distribution with bounded entropy]
@@ -320,17 +300,9 @@
     nonzero rows exceeds the ordinary real rank, choose a nontrivial real
     linear relation among those rows. Nonnegativity forces the relation to
     have coefficients of both signs. Rescaling each row by
-    $1+\varepsilon\beta_x$ gives two endpoint distributions. For every
-    $y\in Y$, the row relation gives
-    \begin{align}
-        \sum_x(1+\varepsilon\beta_x)P_{x,y}
-         & =\sum_xP_{x,y}
-        +\varepsilon\underbrace{\sum_x\beta_xP_{x,y}}_{=0}
-        =\sum_xP_{x,y}.
-        \notag
-    \end{align}
-    Thus each endpoint preserves every column marginal, removes at least one
-    row, and has no larger rank.
+    $1+\varepsilon\beta_x$ gives two endpoint distributions. The relation $\sum_x\beta_xP_{x,y}=0$ for every $y\in Y$ shows that each endpoint preserves every
+    column marginal; it removes at least one
+    row and has no larger rank.
     Write $h(t)=-t\log t$ for $t>0$, with $h(0)=0$, and put
     $m=\min_x\beta_x<0<M=\max_x\beta_x$. Then
     \begin{align}
@@ -342,15 +314,24 @@
         \notag
     \end{align}
     If $S(\beta)\geq0$, choose $\varepsilon=-m^{-1}\geq0$; otherwise choose
-    $\varepsilon=-M^{-1}\leq0$. In either case
-    $\varepsilon S(\beta)\geq0$, so the selected endpoint has mutual
-    information no smaller than the original distribution.
+    $\varepsilon=-M^{-1}\leq0$. Then
+    $\varepsilon S(\beta)\geq0$, and the mutual
+    information does not decrease.
     Repeating the construction leaves at most
     $\rank_{\R}P$ nonzero rows. Finally,
     $I(X:Y)\leq H(X)$, and the entropy of a distribution supported on $k$
     points is at most $\log k$.
 \end{proof}
 \subsection{Operator-Schmidt rank and marginal-support compression}
+
+\begin{tntensors}
+    \tndeclare{M,X,Y,\rho}{gate, green, wide=2}
+    \tndeclare{A_t,A_i,C_j,L_a,L}{gate, blue}
+    \tndeclare{B_t,B_i,D_j,R_b,R}{gate, blue}
+    \tndeclare{M_{ab},E_{uv},(B_t)_{uv},Y_a}{gate, orange}
+    \tndeclare{V_A,V_B,V,V_A^\dagger,V_B^\dagger,V^\dagger}{gate, yellow}
+    \tndeclare{A,B,A^\dagger,B^\dagger}{gate, yellow}
+\end{tntensors}
 
 \begin{theorem}[Positivity of the operator-Schmidt rank]
     \label{thm:operator_schmidt_rank_pos}
@@ -362,8 +343,6 @@
         0 & <\operatorname{OSR}(X).
         \notag
     \end{align}
-    This includes zero-dimensional factors, where the nonzero hypothesis is
-    impossible.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -389,15 +368,9 @@
 \end{theorem}
 \begin{proof}\leanok
 
-    The minimality theorem at the preceding definition proves that the range
-    dimension $\dim\range\mathcal R_\rho$ is the least admissible
-    product-decomposition length: it is itself an admissible length and no
-    shorter length suffices. Since the operator-Schmidt rank is defined as the
-    least such length, uniqueness of the least integer identifies the two, giving
-    the first equality $\operatorname{OSR}(\rho)=\dim\range\mathcal R_\rho$. For
-    the second equality, $\mathcal R_\rho$ is the linear combination map sending
-    a coefficient matrix $X$ to $\sum_{i,j}X_{ij}\rho_{ij}$, so its range is
-    exactly the span of the operator blocks $\rho_{ij}$.
+    By the minimality theorem at the preceding definition, $\dim\range\mathcal R_\rho$ is the least length of
+    a product decomposition, which is $\operatorname{OSR}(\rho)$. The range of
+    $X\mapsto\sum_{i,j}X_{ij}\rho_{ij}$ is the span of the blocks $\rho_{ij}$.
 \end{proof}
 
 \begin{theorem}[Algebraic bounds for operator-Schmidt rank]
@@ -420,7 +393,6 @@
         \operatorname{OSR}(XY)
                                & \le\operatorname{OSR}(X)\operatorname{OSR}(Y).\notag
     \end{align}
-    The spaces may have dimension zero and the family may be empty.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -431,12 +403,10 @@
     Concatenating the two families gives $r+s$ terms for $X+Y$.
     Replacing $A_i$ by $cA_i$ gives $r$ terms for $cX$.
     The finite-sum bound follows by induction, starting from the empty
-    decomposition of the zero operator. Finally,
-    \begin{align}
-        XY & =\sum_{i<r}\sum_{j<s}(A_iC_j)\otimes(B_iD_j),\notag
-    \end{align}
-    which has $rs$ terms. Minimality of operator-Schmidt rank gives each
-    inequality.
+    decomposition of the zero operator. The product has $rs$ terms,
+    \begin{tnmath}
+        \[ \tn{ X & \\ Y & } = \sum_{i<r}\sum_{j<s}\;\tn{ A_i & B_i \\ C_j & D_j }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[A finite spanning bound for operator blocks]
@@ -463,23 +433,18 @@
     \leanok
     Let $\mathbb F$ be a field and let $I,J$ be finite sets. For a matrix
     $M$ with row and column indices in $I\times J$, form the matrix $R(M)$
-    by pairing the two indices of each tensor factor:
-    \begin{align}
-        R(M)_{(i,i'),(j,j')}
-         & =M_{(i,j),(i',j')}. \notag
-    \end{align}
+    by pairing the two indices of each tensor factor,
+    \begin{tnmath}
+        \[ R(M)_{(i,i'),(j,j')} = \tn{ M : up={i,j}, down={i',j'} & }\,. \]
+    \end{tnmath}
     Then $\operatorname{OSR}_{\mathbb F}(M)=\operatorname{rank}_{\mathbb F}R(M)$.
     Over $\mathbb C$, this gives the matrix-rank characterization of the
     product-decomposition length in
     \cite[(1)]{DeLasCuevas2019Separability}.
 \end{theorem}
 \begin{proof}\leanok
-    Sending each operator block $M_{i,i'}$ to its coordinate vector
-    identifies its span with the row span of $R(M)$. The coordinate map
-    is a linear isomorphism. Hence the dimension of the operator-block
-    span, which is the rank of the coefficient map over $\mathbb F$,
-    equals the matrix rank. This coefficient-map rank is the operator
-    Schmidt rank over $\mathbb F$.
+    The block $M_{i,i'}$ has as coordinates the row $(i,i')$ of $R(M)$. So the span of the blocks, whose
+    dimension is $\operatorname{OSR}_{\mathbb F}(M)$, is isomorphic to the row span of $R(M)$.
 \end{proof}
 
 \begin{theorem}[Product decompositions retaining prescribed factors]
@@ -503,17 +468,11 @@
     \begin{align}
         M & =\sum_{t\in T}D_t\otimes B_t. \notag
     \end{align}
-    Neither linear independence of the prescribed family nor finiteness
-    of $I,J$ is required. The prescribed factors themselves are retained.
 \end{theorem}
 \begin{proof}\leanok
     Write each block as $M_{i,i'}=\sum_{t\in T}c_{i,i',t}C_t$ and set
-    $(A_t)_{i,i'}=c_{i,i',t}$. Evaluating the resulting finite sum at
-    $((i,j),(i',j'))$ gives the first decomposition. For the second,
-    choose coefficients in the same way for $M^{j,j'}$ and place them
-    in the entries of $B_t$. Commutativity of complex multiplication
-    gives the displayed tensor order. If $T$ is empty, the span
-    hypothesis forces every relevant block, and hence $M$, to vanish.
+    $(A_t)_{i,i'}=c_{i,i',t}$. For the second decomposition,
+    the coefficients of $M^{j,j'}$ are the entries of $B_t$.
 \end{proof}
 
 \begin{theorem}[Local coordinate maps do not increase operator Schmidt rank]
@@ -529,28 +488,23 @@
          & =M_{(r_L(u),r_R(v)),(c_L(u'),c_R(v'))}. \notag
     \end{align}
     Then $\operatorname{OSR}(N)\le\operatorname{OSR}(M)$.
-    The maps need not be injective.
 
     In particular, let $M$ be indexed by $(A\times B)\times(C\times D)$
     for finite sets $A,B,C,D$. Fix $a_1,a_2\in A$ and $d_1,d_2\in D$.
-    The matrix on $B\times C$ defined by
-    \begin{align}
-        N_{(b,c),(b',c')}
-         & =M_{((a_1,b),(c,d_1)),((a_2,b'),(c',d_2))} \notag
-    \end{align}
+    The matrix on $B\times C$
+    \begin{tnmath}
+        \[ N_{(b,c),(b',c')} = \tn{ M : wide=4, up={a_1,b,c,d_1}, down={a_2,b',c',d_2} & & & } \]
+    \end{tnmath}
     satisfies
     $\operatorname{OSR}_{B\mid C}(N)
         \le\operatorname{OSR}_{AB\mid CD}(M)$.
-    Empty retained index sets are permitted.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:bipartite_operator_schmidt_rank}
     Choose a shortest product decomposition
     $M=\sum_{t<r}A_t\otimes B_t$. Restrict the row and column indices
     of each $A_t$ along $r_L,c_L$, and those of each $B_t$ along
-    $r_R,c_R$. Their tensor products give a decomposition of $N$
-    with the same $r$ terms, so its operator Schmidt rank is at most
-    $r$. The particular case uses the four maps
+    $r_R,c_R$; this decomposes $N$ into $r$ terms. The particular case uses the four maps
     $b\mapsto(a_1,b)$, $b'\mapsto(a_2,b')$,
     $c\mapsto(c,d_1)$, and $c'\mapsto(c',d_2)$.
 \end{proof}
@@ -569,7 +523,6 @@
         \label{eq:operator_schmidt_local_coordinates}
     \end{align}
     Then $\operatorname{OSR}(\rho')=\operatorname{OSR}(\rho)$.
-    The finite sets may be empty.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:bipartite_operator_schmidt_rank}
@@ -580,8 +533,7 @@
     Substitution in~(\ref{eq:operator_schmidt_local_coordinates}) gives
     $\rho'=\sum_{t<r}A'_t\otimes B'_t$, so
     $\operatorname{OSR}(\rho')\le r$.
-    Applying this inequality to $\rho'$ with the inverse bijections gives
-    $\operatorname{OSR}(\rho)\le\operatorname{OSR}(\rho')$ and proves equality.
+    The inverse bijections give the other inequality.
 \end{proof}
 
 \begin{theorem}[Interchanging factors across an operator Schmidt cut]
@@ -594,12 +546,13 @@
     and put $d_B=\dim\mathcal H_B$ and $d_C=\dim\mathcal H_C$.
     With the canonical interchange
     $(a\otimes b)\otimes(c\otimes d)\mapsto(a\otimes c)\otimes(b\otimes d)$,
-    \begin{align}
-        \operatorname{OSR}_{AC\mid BD}(\rho)
-         & \le d_B^2d_C^2\operatorname{OSR}_{AB\mid CD}(\rho).
-        \label{eq:operator_schmidt_inner_exchange}
-    \end{align}
-    Zero-dimensional factors are included.
+    \begin{tnmath}
+        \begin{equation}
+            \operatorname{OSR}_{AC\mid BD}\Bigl(\; \tn{ | : up=A & \times : up={C,B} & & | : up=D \\ \rho : wide=4 & & & \\ | & \times & & | } \;\Bigr)
+            \le d_B^2d_C^2\operatorname{OSR}_{AB\mid CD}(\rho).
+            \label{eq:operator_schmidt_inner_exchange}
+        \end{equation}
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:operator_schmidt_cut_movement,thm:operator_schmidt_local_reindex}
@@ -607,10 +560,9 @@
     bounds the new rank by $d_B^2\operatorname{OSR}_{AB\mid CD}(\rho)$.
     On the right side, identify $B\otimes(C\otimes D)$ with
     $C\otimes(B\otimes D)$. Theorem~\ref{thm:operator_schmidt_local_reindex}
-    leaves the rank unchanged. Now move $C$ to the left side, using
-    Theorem~\ref{thm:operator_schmidt_cut_movement} again; this costs at most
-    $d_C^2$. The composite identification is precisely the interchange in
-    the statement. Multiplying the two bounds gives~(\ref{eq:operator_schmidt_inner_exchange}).
+    leaves the rank unchanged. Now move $C$ to the left side, again by
+    Theorem~\ref{thm:operator_schmidt_cut_movement}; this costs at most
+    $d_C^2$. The product of the two bounds is~(\ref{eq:operator_schmidt_inner_exchange}).
 \end{proof}
 
 \begin{theorem}[Comparison of two finite partitions]
@@ -629,21 +581,17 @@
         \operatorname{OSR}_P(M).
         \label{eq:operator_schmidt_partition_cost}
     \end{align}
-    Both $V$ and $A$ may be empty. In particular, $A^\varnothing$ is a
-    singleton even when $A=\varnothing$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:operator_schmidt_local_reindex,thm:operator_schmidt_four_factor_movement}
     Put $U=P\cap Q$, $X=P\setminus Q$, $Y=Q\setminus P$ and
-    $W=V\setminus(P\cup Q)$. Restriction of functions gives the four factors
-    $A^U,A^X,A^Y,A^W$. For the $P$ partition they are grouped as
-    $(A^U\times A^X)\mid(A^Y\times A^W)$; for the $Q$ partition they are
-    grouped as $(A^U\times A^Y)\mid(A^X\times A^W)$.
-    The two identifications agree on each restricted function.
+    $W=V\setminus(P\cup Q)$. The partition of $P$ groups the four factors as
+    $(A^U\times A^X)\mid(A^Y\times A^W)$, that of $Q$ as
+    $(A^U\times A^Y)\mid(A^X\times A^W)$.
     Theorem~\ref{thm:operator_schmidt_local_reindex} preserves the rank under
-    the separate coordinate changes on either side of each partition.
-    Applying Theorem~\ref{thm:operator_schmidt_four_factor_movement} to the
-    four factors gives~(\ref{eq:operator_schmidt_partition_cost}).
+    coordinate changes on either side of a partition, and
+    Theorem~\ref{thm:operator_schmidt_four_factor_movement} for these
+    four factors is~(\ref{eq:operator_schmidt_partition_cost}).
 \end{proof}
 
 \begin{theorem}[Rank bound by the symmetric difference]
@@ -658,24 +606,16 @@
          & \le q^{2|S\mathbin{\triangle}T|}\operatorname{OSR}_S(M).
         \label{eq:operator_schmidt_changed_sites}
     \end{align}
-    Empty site sets and $q=0$ are included, with $0^0=1$.
+    Here $0^0=1$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:operator_schmidt_partition_comparison,thm:operator_schmidt_coefficient_space,
         thm:operator_schmidt_local_reindex}
-    The configuration spaces on $S\setminus T$ and $T\setminus S$ have
-    dimensions $q^{|S\setminus T|}$ and $q^{|T\setminus S|}$.
-    These two regions are disjoint and their union is
-    $S\mathbin{\triangle}T$. Hence the product of their squared dimensions
-    equals $q^{2|S\mathbin{\triangle}T|}$, including when $q=0$.
-    Substitution in~(\ref{eq:operator_schmidt_partition_cost}) gives
-    (\ref{eq:operator_schmidt_changed_sites}). The operator-block-span
-    characterization gives the same rank for either enumeration of the
-    finite bases.
-    The complement predicate and the complementary finite set are related
-    by a change of coordinates on the right of the partition.
-    Theorem~\ref{thm:operator_schmidt_local_reindex} preserves the rank
-    under this identification.
+    The set $S\mathbin{\triangle}T$ is the disjoint union of $S\setminus T$ and $T\setminus S$, so
+    (\ref{eq:operator_schmidt_partition_cost}) is
+    (\ref{eq:operator_schmidt_changed_sites}). By
+    Theorems~\ref{thm:operator_schmidt_coefficient_space} and~\ref{thm:operator_schmidt_local_reindex} the rank
+    does not depend on the enumeration of the bases.
 \end{proof}
 
 \begin{theorem}[Movement of an operator Schmidt cut]
@@ -692,21 +632,22 @@
         \operatorname{OSR}_{A\mid BC}(X)
             &\le d_B^2\operatorname{OSR}_{AB\mid C}(X).
     \end{align*}
-    Zero-dimensional factors are included. These inequalities give the
-    linear-algebraic cut comparison used in
+    This is the cut comparison used in
     \cite[Lemma~4.2]{Arad2013AreaLaw}.
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{lem:operator_schmidt_block_span_bound, def:bipartite_operator_schmidt_rank}
     Choose a shortest decomposition $X=\sum_{t=1}^{r}A_t\otimes B_t$ across
-    $A\mid BC$. For middle-factor indices $u,v$, let $(B_t)_{uv}$ be the
-    corresponding operator block on $\mathcal H_C$. Every block of $X$
-    across $AB\mid C$ is a linear combination of these $r d_B^2$ matrices.
-    The preceding lemma proves the first inequality.
+    $A\mid BC$ and expand it in the matrix units $E_{uv}$ of the middle factor,
+    \begin{tnmath}
+        \[ \tn{ X : wide=3 & & } = \sum_{t=1}^r\;\tn{ A_t & B_t : wide=2 & } = \sum_{t=1}^r\sum_{u,v}\;\tn{ A_t & E_{uv} & (B_t)_{uv} }\,. \]
+    \end{tnmath}
+    Every block of $X$ across $AB\mid C$ is a linear combination of the $r d_B^2$ matrices $(B_t)_{uv}$, and
+    Lemma~\ref{lem:operator_schmidt_block_span_bound} proves the first inequality.
 
     For the reverse inequality choose a shortest decomposition across
-    $AB\mid C$. If $E_{uv}$ are the middle-factor matrix units, every block
+    $AB\mid C$. Every block
     across $A\mid BC$ lies in the span of the $r d_B^2$ matrices
     $E_{uv}\otimes B_t$. Apply the same lemma.
 \end{proof}
@@ -722,7 +663,7 @@
             \le \operatorname{OSR}_{L\mid MR}(X)
                 \operatorname{OSR}_{LM\mid R}(X).
     \end{align*}
-    Zero-dimensional factors are included. This is the simultaneous-cut
+    This is the simultaneous-cut
     algebra used in the proof of~\cite[Proposition~5.7]{Arad2016RigorousRG}.
 \end{theorem}
 \begin{proof}
@@ -733,19 +674,14 @@
     Choose a minimal decomposition $X=\sum_{a=1}^{r_L}L_a\otimes Y_a$.
     Let $R_1,\ldots,R_{r_R}$ be a basis of the span of the right operator
     blocks of $X$, and extend its coordinate functionals $\varphi_b$ linearly
-    to all operators on $\mathcal H_R$. For middle indices $i,j$, define
-    \begin{align*}
-        (M_{ab})_{ij}=\varphi_b\bigl((Y_a)_{ij}\bigr).
-    \end{align*}
-    Apply the coordinate functionals to the right blocks of $X$ and reconstruct
-    those blocks in the chosen basis. Linearity gives
-    \begin{align*}
-        X=\sum_{a=1}^{r_L}\sum_{b=1}^{r_R}L_a\otimes M_{ab}\otimes R_b.
-    \end{align*}
-    Across $M\mid LR$, the exterior blocks therefore lie in the span of the
-    $r_Lr_R$ operators $L_a\otimes R_b$. The finite spanning bound proves
-    the inequality. The extension of $\varphi_b$ permits its application to
-    every block of $Y_a$; basis reconstruction is used for the actual blocks of $X$.
+    to all operators on $\mathcal H_R$. For middle indices $i,j$, put
+    $(M_{ab})_{ij}=\varphi_b\bigl((Y_a)_{ij}\bigr)$.
+    Each right block of $X$ is $\sum_b\varphi_b(\,\cdot\,)R_b$, and by linearity
+    \begin{tnmath}
+        \[ \tn{ X : wide=3 & & } = \sum_{a=1}^{r_L}\sum_{b=1}^{r_R}\;\tn{ L_a & M_{ab} & R_b }\,. \]
+    \end{tnmath}
+    Across $M\mid LR$, the exterior blocks lie in the span of the
+    $r_Lr_R$ operators $L_a\otimes R_b$, and Lemma~\ref{lem:operator_schmidt_block_span_bound} applies.
 \end{proof}
 
 \begin{theorem}[Operator-Schmidt rank under local isometries]
@@ -764,16 +700,15 @@
          & =\operatorname{OSR}(X).
         \notag
     \end{align}
-    This remains valid when one or more of the spaces have dimension zero.
-\end{theorem}
+    \end{theorem}
 \begin{proof}\leanok
     \uses{thm:operator_schmidt_coefficient_space}
-    More generally, multiplying on the left and right by product matrices
-    cannot increase operator-Schmidt rank: apply the four local matrices to
-    the two factors in each term of a shortest product decomposition. Applying
-    this inequality first to $V_A,V_B$ and then to their adjoints gives the two
-    inequalities. The identities $V_A^\dagger V_A=1$ and
-    $V_B^\dagger V_B=1$ identify the twice-transformed operator with $X$.
+    Product matrices on the left and right cannot increase the operator-Schmidt rank,
+    \begin{tnmath}
+        \[ \tn{ V_A & V_B \\ X & \\ V_A^\dagger & V_B^\dagger } = \sum_{t=1}^r\;\tn{ V_A & V_B \\ A_t & B_t \\ V_A^\dagger & V_B^\dagger }\,. \]
+    \end{tnmath}
+    Apply this to $V_A,V_B$ and then to their adjoints; since $V_A^\dagger V_A=1$ and
+    $V_B^\dagger V_B=1$, the second step returns to $X$.
 \end{proof}
 
 \begin{theorem}[Rank bound from the two marginals]
@@ -786,7 +721,6 @@
         \operatorname{rank}\rho_{AB}
          & \le\operatorname{rank}\rho_A\,\operatorname{rank}\rho_B.
     \end{align}
-    No trace normalization is required, and either factor may have dimension zero.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:product_marginal_support}
@@ -813,8 +747,6 @@
                          & \operatorname{OSR}(\rho_c) & =\operatorname{OSR}(\rho).
         \notag
     \end{align}
-    No marginal is required to be faithful, and zero-dimensional coordinate
-    spaces are permitted.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:operator_schmidt_rank_local_isometry}
@@ -824,15 +756,10 @@
                              & \rho(P_A\otimes P_B) & =\rho.
         \notag
     \end{align}
-    Since $WW^\dagger=P_A\otimes P_B$, associativity yields
-    \begin{align}
-        W\rho_cW^\dagger
-         & =(WW^\dagger)\rho(WW^\dagger)=\rho.
-        \notag
-    \end{align}
-    The local-isometry theorem applied to $\rho_c$ gives
-    $\operatorname{OSR}(W\rho_cW^\dagger)=\operatorname{OSR}(\rho_c)$.
-    Substitution of the reconstruction identity proves the rank equality.
+    Since $WW^\dagger=P_A\otimes P_B$, this is
+    $W\rho_cW^\dagger=(WW^\dagger)\rho(WW^\dagger)=\rho$, and
+    Theorem~\ref{thm:operator_schmidt_rank_local_isometry} gives
+    $\operatorname{OSR}(\rho_c)=\operatorname{OSR}(W\rho_cW^\dagger)=\operatorname{OSR}(\rho)$.
 \end{proof}
 
 \begin{lemma}[Partial traces under product isometries]
@@ -842,26 +769,18 @@
     \leanok
     Let $A:H_A\to K_A$ and $B:H_B\to K_B$ be linear maps between
     finite-dimensional complex spaces, and let $X$ be an operator on
-    $H_A\otimes H_B$. If $B^\dagger B=1$, then
-    \begin{align}
-        \tr_{K_B}\!\left((A\otimes B)X(A\otimes B)^\dagger\right)
-         & =A(\tr_{H_B}X)A^\dagger.
-        \notag
-    \end{align}
-    If $A^\dagger A=1$, then, symmetrically,
-    \begin{align}
-        \tr_{K_A}\!\left((A\otimes B)X(A\otimes B)^\dagger\right)
-         & =B(\tr_{H_A}X)B^\dagger.
-        \notag
-    \end{align}
-    The identities include zero-dimensional spaces.
+    $H_A\otimes H_B$. If $B^\dagger B=1$, then the first identity holds, and if $A^\dagger A=1$, the second:
+    \begin{tnmath}
+        \[ \tn[trace=y_2]{ A & B \\ X & \\ A^\dagger & B^\dagger } = \tn[trace=y_2]{ A & | \\ X & \\ A^\dagger & | }\,,\qquad
+           \tn[trace=y_1]{ A & B \\ X & \\ A^\dagger & B^\dagger } = \tn[trace=y_1]{ | & B \\ X & \\ | & B^\dagger }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Expand the matrix entries in orthonormal bases. In the first identity, the
-    sum over the traced output basis gives the matrix entries of
-    $B^\dagger B=1$, and hence collapses the two input indices on $H_B$.
-    The second identity follows by the same argument with the factors
-    interchanged.
+    Move $B^\dagger$ along the loop until it meets $B$,
+    \begin{tnmath}
+        \[ \tn[trace=y_2]{ A & B \\ X & \\ A^\dagger & B^\dagger } = \tn[trace=y_2]{ A & B^\dagger \\ | & B \\ X & \\ A^\dagger & | }\,, \]
+    \end{tnmath}
+    where $B^\dagger B=1$. The second identity is the mirror image.
 \end{proof}
 
 \begin{theorem}[Faithful marginals after simultaneous support compression]
@@ -882,16 +801,14 @@
          & =V_B^\dagger(\tr_{H_A}\rho)V_B.
         \notag
     \end{align}
-    Both compressed marginals are positive definite, including when one of
-    their spaces has dimension zero.
+    Both compressed marginals are positive definite.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:partial_trace_product_isometry, thm:operator_schmidt_rank_marginal_support_compression}
     Insert the reconstruction $\rho=W\rho_cW^\dagger$ into the two covariance
     identities of Lemma~\ref{lem:partial_trace_product_isometry}, and multiply
-    by the corresponding adjoint isometries. Each displayed marginal is the
-    compression of a positive semidefinite matrix to its support, so its
-    positive definiteness follows from
+    by the corresponding adjoint isometries. Each marginal is the
+    compression of a positive semidefinite matrix to its support, hence positive definite by
     Theorem~\ref{thm:compression_on_support_posDef}.
 \end{proof}
 
@@ -993,8 +910,10 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Cyclicity of the trace gives
-    $\tr(VAV^\dagger)=\tr(V^\dagger VA)=\tr(A)$.
+    The trace is a closed line, on which $V^\dagger$ meets $V$:
+    \begin{tnmath}
+        \[ \tn[trace=y]{ V \\ A : green \\ V^\dagger } = \tn[trace=y]{ V^\dagger \\ V \\ A : green } = \tn[trace=y]{ A : green }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Compression cancels isometric expansion]
@@ -1010,7 +929,6 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Associativity and $V^\dagger V=\Id_k$ reduce the left-hand side to
     $(V^\dagger V)A(V^\dagger V)=A$.
 \end{proof}
 
@@ -1025,15 +943,16 @@
         V(V^\dagger\rho V)V^\dagger & =\rho.
         \label{eq:mpdo_support_reconstruction}
     \end{align}
-    No condition on $V^\dagger V$ is needed for this identity.
 \end{theorem}
 
 \begin{proof}\leanok
     The kernel inclusion and positivity give
     $\rho P_{\supp(\omega)}=\rho$; taking adjoints also gives
-    $P_{\supp(\omega)}\rho=\rho$. Substituting
-    $VV^\dagger=P_{\supp(\omega)}$ on both sides of $\rho$ proves
-    (\ref{eq:mpdo_support_reconstruction}).
+    $P_{\supp(\omega)}\rho=\rho$. This is
+    (\ref{eq:mpdo_support_reconstruction}):
+    \begin{tnmath}
+        \[ \tn{ V \\ V^\dagger \\ \rho : wide=1 \\ V \\ V^\dagger } = \tn{ P_{\supp(\omega)} : gate, gray \\ \rho : wide=1 \\ P_{\supp(\omega)} : gate, gray } = \tn{ \rho : wide=1 }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Relative entropy under support compression]
@@ -1090,17 +1009,14 @@
         \sqrt{A^T} & =(\sqrt A)^T.
         \label{eq:mpdo_power_sqrt_transpose}
     \end{align}
-    These identities include singular matrices and matrices whose index set is
-    empty. They are project-derived rather than statements of CPSV16.
 \end{theorem}
 
 \begin{proof}\leanok
     For a Hermitian matrix, transpose is entrywise complex conjugation.
     Apply covariance of the continuous functional calculus under this real
-    star-algebra automorphism. Continuity of $f$ is needed only on the finite
-    spectrum of $A$, where it is automatic. The logarithm, real-power, and
-    square-root identities follow by specialization. For the support
-    projection, specialize to $f(x)=1$ for $x\neq0$ and $f(0)=0$.
+    star-algebra automorphism; every $f$ is continuous on the finite
+    spectrum of $A$. The support
+    projection is the case $f(x)=1$ for $x\neq0$ and $f(0)=0$.
 \end{proof}
 
 
@@ -1168,8 +1084,7 @@
         \notag
     \end{align}
     Scalar concavity of the logarithm on $(0,\infty)$ now gives
-    (\ref{eq:mpdo_support_log_jensen}). No concavity assertion at zero and no
-    positive-definiteness of $A$ are used.
+    (\ref{eq:mpdo_support_log_jensen}).
 \end{proof}
 
 \begin{definition}[Order-two sandwiched trace functional]
@@ -1223,7 +1138,7 @@
 \begin{proof}\leanok
     Combine the two adjacent inverse quarter-powers by
     $\omega^{-1/4}\omega^{-1/4}=\omega^{-1/2}$ and rotate the factors under
-    the trace. No Hermiticity assumption on $\rho$ is needed.
+    the trace.
 \end{proof}
 
 \begin{theorem}[Relative entropy bounded by the faithful order-two functional]
@@ -1237,7 +1152,6 @@
         D(\rho\Vert\omega) & \leq\log Q_2(\rho,\omega).
         \label{eq:mpdo_relative_q2_posdef}
     \end{align}
-    No normalization of $\omega$ is required.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -1267,9 +1181,8 @@
     Indeed, $T$ is positive definite, so $P_{\supp(T)}=1$, while the support
     projection of $R^T$ fixes $R^T$ and hence
     $R P_{\supp(R^T)}^T=R$. The column-stacking identity
-    (\ref{eq:mpdo_column_vec_kronecker}) proves the displayed equality. This
-    support condition is essential when $\rho$ is singular: it removes the
-    zero spectral weights before Jensen's inequality is applied.
+    (\ref{eq:mpdo_column_vec_kronecker}) proves the displayed equality. For singular $\rho$ this
+    removes the zero spectral weights before Jensen's inequality is applied.
 
     Theorem~\ref{thm:mpdo_support_log_kronecker},
     \ref{thm:log_sqrt_possemidef}, \ref{thm:log_rpow_posdef}, and
@@ -1294,9 +1207,7 @@
 
     The auxiliary divergence and its vector-state Jensen argument are adapted
     from \cite[arXiv:1306.3142v4, Definition~5 and Lemma~19, used in the proof
-        of Theorem~7]{MullerLennert2013Renyi}.  Only the direct order-two endpoint
-    is used here; the final Cauchy--Schwarz estimate is not an application of
-    Beigi's interpolation theorem.
+        of Theorem~7]{MullerLennert2013Renyi}.
 \end{proof}
 
 \begin{theorem}[Order-two sandwiched functional under support compression]
@@ -1339,9 +1250,8 @@
         D(\rho\Vert\omega) & \leq\log Q_2(\rho,\omega).
         \label{eq:mpdo_singular_relative_q2_comparison}
     \end{align}
-    Thus this theorem reduces the singular-reference case to the faithful
-    comparison. Theorem~\ref{thm:relative_entropy_q2_posdef} supplies the
-    hypothesis in~(\ref{eq:mpdo_faithful_relative_q2_hypothesis}).
+    Theorem~\ref{thm:relative_entropy_q2_posdef} supplies the
+    hypothesis~(\ref{eq:mpdo_faithful_relative_q2_hypothesis}).
 \end{theorem}
 
 \begin{proof}\leanok
@@ -1374,8 +1284,6 @@
     \uses{thm:relative_entropy_q2_posdef, thm:relative_entropy_q2_faithful_reduction}
     Apply Theorem~\ref{thm:relative_entropy_q2_faithful_reduction} with the
     faithful comparison from Theorem~\ref{thm:relative_entropy_q2_posdef}.
-    Compression to the support of $\omega$ preserves both entropy functionals
-    and both trace normalizations, and makes the reference positive definite.
 \end{proof}
 \subsection{Whitened Choi estimates and sandwiched R\'enyi bounds}
 
@@ -1391,13 +1299,10 @@
     $\sigma=\diag(p_1,\ldots,p_{d_A})>0$.  Suppose also that the second
     marginal $\tau$ is positive definite.  For the supported-marginal channel
     $\Phi_\rho$, set
-    \begin{align}
-        L(X) & =\tau^{-1/4}
-        \Phi_\rho(\sigma^{1/4}X\sigma^{1/4})\tau^{-1/4}, \\
-        W    & =(\sigma^T\otimes\tau)^{-1/4}\rho_{AB}
-        (\sigma^T\otimes\tau)^{-1/4}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ L(X) = \tau^{-1/4}\Phi_\rho(\sigma^{1/4}X\sigma^{1/4})\tau^{-1/4},\qquad
+           W = \tn{ (\sigma^{\mathsf T})^{-1/4} : gate, yellow & \tau^{-1/4} : gate, yellow \\ \rho_{AB} & \\ (\sigma^{\mathsf T})^{-1/4} : gate, yellow & \tau^{-1/4} : gate, yellow }\,. \]
+    \end{tnmath}
     Then
     \begin{align}
         W & =J(L),
@@ -1409,14 +1314,12 @@
 
 \begin{proof}\leanok
     \uses{thm:supported_marginal_channel}
-    For arbitrary congruence matrices $A$ and $B$, the matrix-unit convention
-    for the Choi matrix gives
-    \begin{align}
-        J(\Gamma_B\circ\Phi\circ\Gamma_A)
-         & =\Gamma_{A^T\otimes B}(J(\Phi)).
-        \notag
-    \end{align}
-    Apply this identity to the inverse-square-root scaling in
+    For congruences by arbitrary matrices $A$ and $B$,
+    $J(\Gamma_B\circ\Phi\circ\Gamma_A)=\Gamma_{A^T\otimes B}(J(\Phi))$, since for a Kraus operator $K$ of $\Phi$
+    \begin{tnmath}
+        \[ \tn{ | & B \\ | & K : gate, blue \\ | & A \\ \cup & } = \tn{ | & B \\ A^{\mathsf T} : gate, yellow & K : gate, blue \\ \cup & }\,. \]
+    \end{tnmath}
+    Apply this to the inverse-square-root scaling in
     $\Phi_\rho$ and to the two fourth-root factors defining $L$.
     Entrywise diagonal functional calculus gives
     $\sigma^{1/4}=\diag(p_i^{1/4})$ and
@@ -1434,13 +1337,7 @@
     \uses{thm:full_support_eigenbasis_whitening_choi, thm:rectangular_choi_rank_bound}
     Under the hypotheses of
     Theorem~\ref{thm:full_support_eigenbasis_whitening_choi},
-    the matrix
-    \begin{align}
-        W=(\sigma^T\otimes\tau)^{-1/4}\rho_{AB}
-        (\sigma^T\otimes\tau)^{-1/4}
-        \notag
-    \end{align}
-    is positive semidefinite, and
+    the matrix $W$ is positive semidefinite, and
     \begin{align}
         \tr(W^2)=\|W\|_F^2
          & \leq \operatorname{OSR}(\rho_{AB}).
@@ -1573,8 +1470,7 @@
          & \leq\operatorname{OSR}(\rho_{AB}).
         \label{eq:mpdo_faithful_q2_osr}
     \end{align}
-    No trace normalization is required.
-\end{theorem}
+    \end{theorem}
 
 \begin{proof}\leanok
     \uses{lem:partial_trace_product_isometry, thm:operator_schmidt_rank_local_isometry, thm:full_support_eigenbasis_whitened_choi_bound, thm:rpow_kronecker_possemidef, thm:rpow_neg_quarter_inv_sqrt_sqrt, thm:sandwiched_renyi_two_unitary_invariance}
@@ -1605,17 +1501,13 @@
          & \leq\operatorname{OSR}(\rho_{AB}).
         \label{eq:mpdo_support_q2_osr}
     \end{align}
-    No trace normalization or positive-dimension hypothesis is required. The
-    statement includes the cases in which either marginal support has
-    dimension zero.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:sandwiched_renyi_two_osr_faithful, thm:sandwiched_renyi_two_support_compression, lem:product_marginal_support, thm:operator_schmidt_rank_marginal_support_compression, thm:faithful_marginals_support_compression}
     Compress both factors simultaneously to the supports of $\rho_A$ and
     $\rho_B$. The compressed marginals are positive definite by
-    Theorem~\ref{thm:faithful_marginals_support_compression}, even when a
-    support coordinate space has dimension zero. The order-two functional is
+    Theorem~\ref{thm:faithful_marginals_support_compression}. The order-two functional is
     unchanged by
     Theorem~\ref{thm:sandwiched_renyi_two_support_compression}, and the
     ordinary operator-Schmidt rank is unchanged by
@@ -1624,21 +1516,12 @@
     operator.
 \end{proof}
 
-The sandwiched R\'enyi comparison also uses the following unnormalized
-trace term.  For trace-one $\rho$ and $\alpha>1$, it is the quantity inside the
-logarithm of the sandwiched R\'enyi divergence
-\cite[Equation~(3)]{Beigi2013Sandwiched}
-\cite[Definition~2]{MullerLennert2013Renyi} whenever
-$\rho,\omega\geq0$ and $\ker\omega\subseteq\ker\rho$.  This includes singular
-$\omega$, with negative powers interpreted as the generalized inverse on its
-support.  In this regime, finiteness of the divergence requires the support
-inclusion.  The present application uses $1<\alpha\leq2$; the order-one case is
-the Umegaki endpoint.  The statements below concern only this algebraic
-expression.  They are not assertions of
-\cite[Proposition~4.5]{Cirac2016MPDO_arXiv}, and they do not establish
-continuity or monotonicity in the order, interpolation between the endpoints,
-differentiability at order one, a limit to Umegaki relative entropy, a
-logarithmic divergence, or a comparison with relative entropy.
+For trace-one $\rho$ and $\alpha>1$, the following trace is the quantity inside the
+    logarithm of the sandwiched R\'enyi divergence
+    \cite[Equation~(3)]{Beigi2013Sandwiched}
+    \cite[Definition~2]{MullerLennert2013Renyi} whenever
+    $\rho,\omega\geq0$ and $\ker\omega\subseteq\ker\rho$. The application, a bound behind
+    \cite[Proposition~4.5]{Cirac2016MPDO_arXiv}, uses $1<\alpha\leq2$.
 
 \begin{definition}[Total sandwiched R\'enyi trace]
     \label{def:sandwiched_renyi_trace}
@@ -1655,13 +1538,8 @@ logarithmic divergence, or a comparison with relative entropy.
         \label{eq:sandwiched_renyi_trace}
     \end{align}
     Real powers are defined by continuous functional calculus, with negative
-    powers equal to zero on the zero eigenspace.  Thus
-    $\widetilde Q_\alpha$ is total even when $\alpha=0$ or $\omega$ is singular.
-    For $\alpha>1$, on positive semidefinite inputs satisfying
-    $\ker\omega\subseteq\ker\rho$, this convention gives the finite
-    sandwiched R\'enyi trace term.  In this regime, if the support inclusion
-    fails, the totalized value remains finite but is not the divergence trace
-    term.
+    powers equal to zero on the zero eigenspace, so $\widetilde Q_\alpha$ is finite for all inputs. If
+    $\alpha>1$ and $\ker\omega\not\subseteq\ker\rho$, it is not the trace of the divergence, which is infinite.
 \end{definition}
 
 \begin{theorem}[Nonnegativity on the faithful domain]
@@ -1733,8 +1611,6 @@ logarithmic divergence, or a comparison with relative entropy.
         \leq \log\operatorname{OSR}(\rho_{AB}).
         \notag
     \end{align}
-    No positive-dimension or faithful-marginal hypothesis is required. The
-    operator-Schmidt rank is the ordinary operator-Schmidt rank.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:product_marginal_support, thm:sandwiched_renyi_two_submatrix_equiv, thm:relative_entropy_q2_support, thm:sandwiched_renyi_two_nonneg, thm:sandwiched_renyi_two_osr_support, thm:operator_schmidt_rank_pos}
@@ -1759,11 +1635,9 @@ logarithmic divergence, or a comparison with relative entropy.
     Theorem~\ref{thm:sandwiched_renyi_two_osr_support}. Since
     $\tr\rho_{AB}=1$, the operator is nonzero, and
     Theorem~\ref{thm:operator_schmidt_rank_pos} gives
-    $\operatorname{OSR}(\rho_{AB})>0$. This positive integer is at least one,
-    so its logarithm is nonnegative. If $q=0$, the totalized convention
+    $\operatorname{OSR}(\rho_{AB})\geq1$. If $q=0$, the convention
     $\log0=0$ gives $I(A:B)_\rho\leq0\leq\log\operatorname{OSR}(\rho_{AB})$.
-    If $q>0$, monotonicity of the logarithm gives
-    $\log q\leq\log\operatorname{OSR}(\rho_{AB})$.
+    If $q>0$, the logarithm is monotone.
 \end{proof}
 
 \begin{lemma}[A finite quadratic dyadic moment]
@@ -1849,8 +1723,8 @@ logarithmic divergence, or a comparison with relative entropy.
     \leanok
     \uses{def:operator_right_contraction}
     Choose a basis of the span of the right matrix blocks of $K$.
-    Extend its coordinate functionals to all operators on the right space.
-    Expanding each block in this basis gives the asserted identity.
+    Extend its coordinate functionals to all operators on the right space, and
+    expand each block in this basis.
 \end{proof}
 
 \begin{theorem}[Contractions preserve earlier cut bounds]
@@ -1871,9 +1745,10 @@ logarithmic divergence, or a comparison with relative entropy.
 \begin{proof}
     \leanok
     \uses{def:operator_right_contraction}
-    Write $K=\sum_{j=1}^r X_j\otimes Y_j$ across $U:VW$.
-    Contraction gives $C_\varphi(K)=\sum_{j=1}^r
-        X_j\otimes C_\varphi(Y_j)$, with at most $r$ terms.
+    Write $K=\sum_{j=1}^r X_j\otimes Y_j$ across $U:VW$ and $\varphi(Z)=\tr(FZ)$. Then
+    \begin{tnmath}
+        \[ C_\varphi(K) = \tn[trace=y_3]{ | & | & F : gate, orange \\ K : gate, green, wide=3 & & } = \sum_{j=1}^r\; \tn[trace=y_3]{ | & | & F : gate, orange \\ X_j : wide=1, blue & Y_j : wide=2, blue & }\,. \]
+    \end{tnmath}
     For nested regions use the three factors $A$, $B\setminus A$, and
     the exterior of $B$.
 \end{proof}

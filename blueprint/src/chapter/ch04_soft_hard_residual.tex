@@ -1,11 +1,9 @@
 \section{Controlling a soft residual by a hard residual}
 \label{sec:soft_hard_residual}
 
-The residual estimate below concerns two functions of the same positive
-matrix. It requires no small global norm of the truncation error. It is
-an auxiliary to the soft-truncation argument of Arad, Landau, Vazirani
+Where the hard truncation of a positive matrix leaves a small residual, so does
+the soft one, as in the soft-truncation argument of Arad, Landau, Vazirani
 and Vidick~\cite[lines 1178--1185 and 1195--1255]{Arad2016RigorousRG}.
-The scale and Taylor order remain independent.
 
 \begin{lemma}[Norm domination for positive spectral functions]
     \label{lem:positive_cfc_vector_norm_domination}
@@ -17,22 +15,19 @@ The scale and Taylor order remain independent.
     \begin{align}
         \|f(A)v\|\leq\|g(A)v\|.
     \end{align}
-    Neither function is required to be operator monotone.
 \end{lemma}
 \begin{proof}\leanok
     On the spectrum put $r(x)=f(x)/g(x)$, with $r(x)=0$ when $g(x)=0$.
     The hypotheses give $0\leq r(x)\leq1$ and $f(x)=r(x)g(x)$.
     Functional calculus therefore gives $f(A)=r(A)g(A)$ and
-    $\|r(A)\|\leq1$, which proves the assertion. All functions on the
-    finite spectrum are continuous.
+    $\|r(A)\|\leq1$.
 \end{proof}
 
 \begin{lemma}[Scalar residual comparison at an arbitrary hard cutoff]
     \label{lem:soft_hard_scalar_residual}
     \lean{Real.softTruncation_remainder_le_hard_remainder}
     \leanok
-    Let $t>0$ and $m\geq1$. The function $h_{m,t}$ is increasing on
-    $[0,\infty)$. For $T,x\geq0$, set
+    Let $t>0$ and $m\geq1$. For $T,x\geq0$, set
     \begin{align}
         E_{m,t}(T)=\frac{t}{m}\left(\frac{T}{t}\right)^m.
     \end{align}
@@ -52,8 +47,6 @@ The scale and Taylor order remain independent.
         x-h_{m,t}(x)\leq x-T+T-h_{m,t}(T)
         \leq x-T+E_{m,t}(T).
     \end{align}
-    This uses the actual remainder bound below $T$, rather than inferring
-    monotonicity of the remainder from monotonicity of the soft function.
 \end{proof}
 
 \begin{lemma}[Vector-norm comparison of the residuals]
@@ -66,7 +59,6 @@ The scale and Taylor order remain independent.
         \|(A-h_{m,t}(A))v\|
         \leq\|(A-\min\{A,T\})v\|+E_{m,t}(T)\|v\|.
     \end{align}
-    The assertion includes $T=0$ and the zero-dimensional space.
 \end{lemma}
 \begin{proof}\leanok
     Apply Lemma~\ref{lem:positive_cfc_vector_norm_domination} with
@@ -78,10 +70,7 @@ The scale and Taylor order remain independent.
 
 Thus a hard residual of at most $\rho\|v\|$ on a subspace gives a soft
 residual of at most $(\rho+E_{m,t}(T))\|v\|$ there. In particular,
-$E_{4,t}(T)=T^4/(4t^3)$, with no substitution $t=m$. The substitution
-of actual regional matrices and their physical hard-tail estimates is
-a separate step. No reverse soft-to-original comparison, uniform energy
-estimate or complete efficient-filter theorem is asserted here.
+$E_{4,t}(T)=T^4/(4t^3)$.
 
 \begin{lemma}[Residuals restricted to an arbitrary subspace]
     \label{lem:soft_hard_restricted_residual}
@@ -114,10 +103,7 @@ estimate or complete efficient-filter theorem is asserted here.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    The functional calculus of $x\mapsto x-e$ is $A-eI$.
-    Apply composition in the continuous functional calculus; every
-    function on the finite spectrum and its translated image is
-    continuous there.
+    The functional calculus of $x\mapsto x-e$ is $A-eI$; compose with $g$.
 \end{proof}
 
 \begin{lemma}[The soft function above a high-energy threshold]
@@ -135,7 +121,6 @@ estimate or complete efficient-filter theorem is asserted here.
         b(R)\,\mathbf1_{[e+R,\infty)}(A)
         \leq h_{m,t}(A-eI).
     \end{align}
-    The floor $b(R)$ need not be positive for this order comparison.
 \end{lemma}
 \begin{proof}\leanok
     The polynomial remainder at $R$ gives $h_{m,t}(R)\geq b(R)$.
@@ -173,15 +158,6 @@ estimate or complete efficient-filter theorem is asserted here.
     Subtracting $\mu+\eta\leq2+\eta$ and $2c\leq4$ leaves at least
     two.
 \end{proof}
-
-The last lemma is a scalar parameter estimate. A physical reverse
-comparison must construct the soft Hamiltonian, derive the bound on
-its actual ground energy and the cardinality of its actual boundary,
-and only then substitute them for $\mu$ and $c$. No reverse residual
-or spectral gap is assumed or concluded here. Requiring only a
-relative half-threshold error allows fixed Taylor order and scale
-linear in the energy width; an absolute unit-error requirement would
-be unnecessarily stronger when the width grows.
 
 
 \subsection{Parameters for arbitrarily small residuals}
@@ -230,7 +206,6 @@ be unnecessarily stronger when the width grows.
              +\frac{t}{m}\left(\frac{T}{t}\right)^m\right]
          & \le\frac{\tau g}{10^6}.
     \end{align}
-    Both truncation residuals can therefore use the same cutoff.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:soft_residual_parameter_existence}
@@ -240,11 +215,8 @@ be unnecessarily stronger when the width grows.
 
 \subsection{A simultaneous count and residual calibration}
 
-The preceding choice of $m$ depends on a prescribed residual tolerance.
-It cannot by itself be substituted when that tolerance is later defined
-from a count depending on $m$. The next theorem makes all choices from
-one natural parameter and verifies the resulting inequalities together.
-It is a sufficient calibration, not the printed fourth-order choice of
+If the residual tolerance itself depends on $m$, all parameters are chosen from
+one integer $u$. This replaces the printed fourth-order choice of
 \cite[lines 1373--1420]{Arad2016RigorousRG}.
 
 \begin{lemma}[An explicit affine-logarithm bound]
@@ -303,7 +275,6 @@ It is a sufficient calibration, not the printed fourth-order choice of
          & \le D^{-12}M^{-c}.
     \end{align}
     Every natural $u\ge2$ with $u\ge S(q,g,a,b,c)$ satisfies these bounds.
-    In particular the scale can be chosen before any volume or target dimension.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:soft_affine_log_threshold, def:soft_family_threshold}
@@ -333,7 +304,6 @@ It is a sufficient calibration, not the printed fourth-order choice of
     which proves the squared shrinking bound at the same count.
 \end{proof}
 
-Theorem~\ref{thm:soft_family_calibration} is a new sufficient scalar choice for the soft estimates of
+Theorem~\ref{thm:soft_family_calibration} serves the soft estimates of
 \cite[lines 1262--1268 and 1373--1420]{Arad2016RigorousRG}.
-It does not assert the printed fourth-order choice, a bound on the bond dimension of a chain, or a running-time bound.
 

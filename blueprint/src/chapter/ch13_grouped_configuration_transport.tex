@@ -1,6 +1,10 @@
 \section{Observables after splitting the copies}
 \label{sec:grouped_configuration_transport}
 
+\begin{tntensors}
+    \tndefine{\copies}[2]{ : point \for x=1..#1, y=1..#2 }   % a column for every copy, a row for every site
+\end{tntensors}
+
 \begin{definition}[The two groups of configurations]
 \label{def:grouped_configuration_equiv}
 \lean{TensorPower.groupedConfigurationEquiv}
@@ -8,7 +12,10 @@
 A fixed division $[k]\simeq[m]\sqcup[r]$ of the copies induces
 the coordinate decomposition of the full configuration space into
 the configurations on the first and second groups. All physical
-and auxiliary factors use this same division.
+and auxiliary factors use this same division:
+\begin{tnmath}
+    \[ \tn[lattice, gap=1.2]{ : region, blue \on (1,1)..(5,4) \\ : region, orange \on (6,1)..(8,4) \\ \copies{8}{4} \\ {\text{factors}} : brace, left \on (1,1)..(1,4) \\ {[m]} : brace, below \on (1,1)..(5,1) \\ {[r]} : brace, below \on (6,1)..(8,1) }\,. \]
+\end{tnmath}
 \end{definition}
 
 \begin{theorem}[Subgroup actions and label observables]
@@ -24,7 +31,11 @@ holds for every real label observable.
 \leanok
 \uses{def:grouped_configuration_equiv}
 The subgroup permutes precisely its specified copies and fixes every
-other coordinate. Extend the identity from permutations to their
+other coordinate:
+\begin{tnmath}
+    \[ \tn[lattice, gap=1.2]{ S : region, gray, left \on (1,2)..(8,3) \\ "permuted" : region, red, above \on (1,2)..(5,3) \\ \copies{8}{4} \\ {[m]} : brace, below \on (1,1)..(5,1) \\ {[r]} : brace, below \on (6,1)..(8,1) }\,. \]
+\end{tnmath}
+Extend the identity from permutations to their
 group algebra, and then to the central label observables.
 \end{proof}
 
@@ -39,8 +50,7 @@ space, the same coordinates give
  \exp\Bigl(\sum_j a_jF_{S_j,G}\Bigr)
  \simeq \exp\Bigl(\sum_j a_jF_{S_j,m}\Bigr)\otimes I.
 \end{align*}
-No disjointness of the subsystems is required. This is a coordinate
-identity, as used in
+This identity is used in
 \cite[Section~8, lines~454--560]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}

@@ -1,16 +1,8 @@
 \section{Supporting results on fixed-point algebras}
 \label{ch:channel_asymptotics_supporting_results}
-This section proves the positivity, trace-preservation, unitality, and
-trace-adjoint properties of the mean-ergodic projections used in
-Chapter~\ref{ch:qpf} and earlier in this chapter, together with the weighted-trace and idempotent-retraction results
-used for fixed-point algebras and Choi--Effros absorption. It also records
-the zero-extension consequence of the Gram-matrix unitary criterion for the
-fixed-point decomposition.
 
 \section{Preservation under the mean-ergodic projection}
 
-This section proves the positivity, trace-preservation, and unitality assertions
-used in Theorem~\ref{thm:positive_trace_preserving_mean_ergodic_projection}.
 For a bounded-orbit endomorphism $T$, let $P_T$ denote the mean-ergodic
 projection of Definition~\ref{def:mean_ergodic_projection}.
 
@@ -60,16 +52,11 @@ projection of Definition~\ref{def:mean_ergodic_projection}.
     of the mean-ergodic projection gives the conclusion.
 \end{proof}
 
-These three preservation statements give the corresponding properties of the
-Ces\`aro projection in
-Theorem~\ref{thm:positive_trace_preserving_mean_ergodic_projection}.
 
 \section{Trace adjoints of ergodic projections}
 
-This section proves the two adjoint facts used in
-Theorem~\ref{thm:positive_unital_adjoint_mean_ergodic_retraction}. For a linear
-map $S$, write $S^*$ for its adjoint with respect to the trace pairing; for a
-bounded-orbit map $T$, write $P_T$ for its mean-ergodic projection.
+For a linear map $S$, write $S^*$ for its adjoint with respect to the trace
+pairing.
 
 \begin{theorem}[Trace preservation and the trace adjoint]
     \label{thm:trace_preserving_iff_trace_adjoint_unital}
@@ -106,7 +93,7 @@ bounded-orbit map $T$, write $P_T$ for its mean-ergodic projection.
     $P_T$. Then
     \begin{align}
         (P_T^*)^2     & =P_T^*, \notag  \\
-        \range(P_T^*) & =\ker(T^*-\Id).
+        \range(P_T^*) & =\ker(T^*-\Id)
         \label{eq:channel_adjoint_mean_ergodic}
     \end{align}
     and $P_T^*(Y)=Y$ if and only if $T^*(Y)=Y$.
@@ -124,38 +111,16 @@ bounded-orbit map $T$, write $P_T$ for its mean-ergodic projection.
         \notag
     \end{align}
     Nondegeneracy of the trace pairing gives $P_T^*(Y)=Y$. Conversely,
-    $P_TT=P_T$ implies $T^*P_T^*=P_T^*$, so every fixed point of $P_T^*$ is a
-    fixed point of $T^*$:
-    \begin{align}
-        P_T^*(Y)=Y
-         & \quad\Longrightarrow\quad
-        T^*(Y)=T^*(P_T^*(Y))=P_T^*(Y)=Y.
-        \notag
-    \end{align}
-    Hence
-    \begin{align}
-        Y\in\range(P_T^*)
-         & \quad\Longleftrightarrow\quad P_T^*(Y)=Y
-        \quad\Longleftrightarrow\quad T^*(Y)=Y
-        \quad\Longleftrightarrow\quad Y\in\ker(T^*-\Id).
-        \notag
-    \end{align}
-    The first equivalence uses idempotence, and the second is the fixed-point
-    equivalence proved above. This proves
-    (\ref{eq:channel_adjoint_mean_ergodic}).
-\end{proof}
+    $P_TT=P_T$ gives $T^*P_T^*=P_T^*$, so every fixed point of $P_T^*$ is a
+    fixed point of $T^*$. The range of the idempotent $P_T^*$ is its set of
+    fixed points, which proves (\ref{eq:channel_adjoint_mean_ergodic}).
+    \end{proof}
 
-The first theorem gives unitality of $P_T^*$ from trace preservation of $P_T$;
-the second identifies its range and fixed points, completing the adjoint
-retraction argument in
-Theorem~\ref{thm:positive_unital_adjoint_mean_ergodic_retraction}.
 
 \section{Weighted traces and idempotent retractions}
 
-This section proves the weighted-trace lemma used in
-Theorem~\ref{thm:fixedPointsStarSubalgebra} and the three absorption identities
-complementing Theorem~\ref{thm:choi_effros_sandwich}. In the absorption
-statements, $E$ is an idempotent positive Schwarz map whose trace-pairing
+In the absorption statements below, which complement
+Theorem~\ref{thm:choi_effros_sandwich}, $E$ is an idempotent positive Schwarz map whose trace-pairing
 adjoint has a positive definite fixed point, as in
 Theorem~\ref{thm:map_mem_multiplicativeDomain_of_idempotent}.
 
@@ -169,9 +134,7 @@ Theorem~\ref{thm:map_mem_multiplicativeDomain_of_idempotent}.
     Write $\rho=S^\dagger S$ with $S$ invertible. The matrix
     $SMS^\dagger$ is positive semidefinite and
     $\tr(SMS^\dagger)=\tr(S^\dagger SM)=\tr(\rho M)=0$.
-    A positive semidefinite matrix of trace zero vanishes, so
-    $SMS^\dagger=0$. Since $S$ and $S^\dagger$ are invertible,
-    $SMS^\dagger=0$ implies $MS^\dagger=0$, and hence $M=0$.
+    Hence $SMS^\dagger=0$, and $M=0$ because $S$ is invertible.
 \end{proof}
 
 \begin{theorem}[Choi--Effros left absorption]
@@ -186,9 +149,8 @@ Theorem~\ref{thm:map_mem_multiplicativeDomain_of_idempotent}.
     \uses{thm:map_mem_multiplicativeDomain_of_idempotent}
     Theorem~\ref{thm:map_mem_multiplicativeDomain_of_idempotent} places
     $E(X)$ in the multiplicative domain, so
-    $E(E(X)Y)=E(E(X))E(Y)=E(X)E(Y)$.
-    Applying the same multiplicativity to $E(X)$ and $E(Y)$ gives
-    $E(E(X)E(Y))=E(E(X))E(E(Y))=E(X)E(Y)$ by idempotence.
+    $E(E(X)Y)=E(E(X))E(Y)=E(X)E(Y)$ for every $Y$. With $E(Y)$ in place of
+    $Y$ the right-hand side is the same, because $E^2=E$.
 \end{proof}
 
 \begin{theorem}[Choi--Effros right absorption]
@@ -203,9 +165,8 @@ Theorem~\ref{thm:map_mem_multiplicativeDomain_of_idempotent}.
     \uses{thm:map_mem_multiplicativeDomain_of_idempotent}
     Theorem~\ref{thm:map_mem_multiplicativeDomain_of_idempotent} places
     $E(Y)$ in the multiplicative domain, so
-    $E(XE(Y))=E(X)E(E(Y))=E(X)E(Y)$.
-    Applying the same multiplicativity to $E(X)$ and $E(Y)$ gives
-    $E(E(X)E(Y))=E(E(X))E(E(Y))=E(X)E(Y)$ by idempotence.
+    $E(XE(Y))=E(X)E(E(Y))=E(X)E(Y)$ for every $X$. With $E(X)$ in place of
+    $X$ the right-hand side is the same, because $E^2=E$.
 \end{proof}
 
 \begin{theorem}[Choi--Effros symmetric absorption]
@@ -223,19 +184,9 @@ Theorem~\ref{thm:map_mem_multiplicativeDomain_of_idempotent}.
     $E(E(X)E(Y))$.
 \end{proof}
 
-The left and right identities identify both absorbed products with the
-projected product, and the symmetric identity equates them.
 
 \section{Unitary extensions for fixed-point decompositions}
 
-The fixed-point decomposition uses an ambient unitary to identify an isometric
-support inclusion with a standard direct summand. The Gram-matrix criterion
-of Lemma~\ref{lem:exists_unitary_mul_eq_of_gram_eq} supplies this unitary and
-also serves the Stinespring-unitary construction in
-Chapter~\ref{ch:channel_representations},
-Theorem~\ref{thm:channel_exists_stinespring_open_system_unitary}. Its
-zero-extension consequence completes the fixed-point decomposition in
-Theorem~\ref{thm:wolf_6_14}.
 
 \begin{lemma}[Rectangular Gram equality gives a unitary]
     \label{lem:exists_unitary_mul_eq_of_gram_eq}
@@ -298,12 +249,13 @@ Theorem~\ref{thm:wolf_6_14}.
     $JAJ^\dagger=0_{D-n}\oplus A$.
 \end{proof}
 
-Equality of the two inclusion Gram matrices therefore supplies exactly the
-unitary conjugation used to adjoin the complementary zero block in
-Theorem~\ref{thm:wolf_6_14}.
 
 \section{Rank-one positive projections}
 
+\begin{tntensors}
+    \tndeclare{T}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{L,R}{matrix, green}
+\end{tntensors}
 \begin{theorem}[Positive factorization of a rank-one projection]
     \label{thm:rank_one_positive_projection_factors}
     \lean{IsPositiveMap.exists_posSemidef_trace_factors_of_finrank_range_eq_one_of_idempotent}
@@ -311,9 +263,10 @@ Theorem~\ref{thm:wolf_6_14}.
     \uses{def:positive_map}
     Let $D>0$, and let $T:\MN{D}\to\MN{D}$ be a positive linear map
     with one-dimensional range and $T^2=T$. There are positive semidefinite
-    matrices $L,R\in\MN{D}$ such that $\tr(LR)=1$ and
-    $T(X)=\tr(LX)R$ for every $X\in\MN{D}$. The conclusion applies, in
-    particular, when $T$ is completely positive.
+    matrices $L,R\in\MN{D}$ such that
+    \begin{tnmath}
+        \[ \tn{ T \\ } = \tn{ R) & (L \\ & } \qquad\qquad \tn{ (L & R) \\ & } = 1 . \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -337,7 +290,7 @@ Let $E_K(X)=\sum_i K_iXK_i^\dagger$ for a finite family of square matrices.
     \lean{Kraus.left_absorption_of_map_one}\leanok
     \uses{def:kraus_map}
     If a matrix $P$ satisfies $P E_K(\Id)=E_K(\Id)$, then
-    $PK_i=K_i$ for every $i$. No projection condition on $P$ is needed.
+    $PK_i=K_i$ for every $i$.
 \end{lemma}
 
 \begin{proof}\leanok

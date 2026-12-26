@@ -12,6 +12,14 @@ two results are the matrix steps in the decomposition of a gate of constant
 size into elementary gates in~\cite[caption of Fig.~1 and paragraph ``The
 sequential-RG circuit'']{Malz2024Preparation}.
 
+\begin{tntensors}
+    \tndeclare[circuit]{v,v',w,w',x,y,xy,vwv',vwv'w'}{op, yellow}
+    \tndeclare[circuit]{\mathcal D_A,R_t}{op, blue}
+    \tndeclare[circuit]{A,P,G}{op, orange}
+    \tndeclare[circuit]{V}{op, yellow}
+    \tndeclare[circuit]{R_P,-R_{VV^\dagger}}{op, blue}
+\end{tntensors}
+
 \section{Real square roots in the complex numbers}
 \label{sec:gate_complex_sqrt}
 
@@ -476,10 +484,21 @@ sequential-RG circuit'']{Malz2024Preparation}.
     \leanok
     \uses{def:gate_ctrl_elem}
     Let $p,q,p_1,p_2,x,y,v,v',w$ be elements of a ring.
+    Draw $C(p,x)$ as a dot on a wire $p$ joined to $x$, as if $p$ were the projection onto the
+    label $1$ of a control wire, and a product $xy$ as $y$ followed by $x$.
     \begin{enumerate}
-        \item $C(p,1)=1$ and $C(p_1,C(p_2,w))=C(p_1p_2,w)$.
-        \item If $p^2=p$ and $px=xp$, then $C(p,x)C(p,y)=C(p,xy)$.
-        \item If $pv=vp$ and $vv'=1$, then $vC(p,w)v'=C(p,vwv')$.
+        \item $C(p,1)=1$ and
+              \begin{tnmath}
+                  \[ \circuit{ p_1 : qubit & \bullet : link=1 & \\ p_2 : qubit & \bullet & \\ & w & } = C(p_1,C(p_2,w)) = C(p_1p_2,w)\,. \]
+              \end{tnmath}
+        \item If $p^2=p$ and $px=xp$, then
+              \begin{tnmath}
+                  \[ \circuit{ p : qubit & \bullet & \bullet & \\ & y & x & } = \circuit{ p : qubit & \bullet & \\ & xy & }\,. \]
+              \end{tnmath}
+        \item If $pv=vp$ and $vv'=1$, then
+              \begin{tnmath}
+                  \[ \circuit{ p : qubit & & \bullet & & \\ & v' & w & v & } = \circuit{ p : qubit & \bullet & \\ & vwv' & }\,. \]
+              \end{tnmath}
         \item If $p$ commutes with $q$ and with $x$, then $p$ commutes with
               $C(q,x)$.
     \end{enumerate}
@@ -499,10 +518,10 @@ sequential-RG circuit'']{Malz2024Preparation}.
     Let $p_1,p_2$ be commuting idempotents of a ring and let $v,v',w,w'$
     satisfy $vv'=1$ and $ww'=1$. Suppose that $p_1$ commutes with $v$ and
     $w$, and that $p_2$ commutes with $v$, $v'$ and $w$. Then
-    \begin{align}
-        C(p_1,v)\,C(p_2,w)\,C(p_1,v')\,C(p_2,w')=C(p_1p_2,\,vwv'w').
-        \label{eq:gate_ctrl_commutator}
-    \end{align}
+    \begin{tnmath}
+        \[ \circuit{ p_1 : qubit & & \bullet : link=2 & & \bullet : link=2 & \\ p_2 : qubit & \bullet & & \bullet & & \\ & w' & v' & w & v & }
+            = \circuit{ p_1 : qubit & \bullet : link=1 & \\ p_2 : qubit & \bullet & \\ & vwv'w' & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gate_ctrl_elem_algebra}
@@ -572,13 +591,14 @@ sequential-RG circuit'']{Malz2024Preparation}.
     \uses{def:gate_partial_isometry_dilation}
     If $AA^\dagger A=A$, then $\mathcal D_A$ is unitary. For every matrix $V$
     with rows indexed by $I$,
-    \begin{align}
-        \mathcal D_A\binom V0=\binom{AV}{(1-A^\dagger A)V}.
-        \label{eq:gate_dilation_action}
-    \end{align}
-    If $AA^\dagger A=A$, the Gram matrix of the left-hand side
-    of~(\ref{eq:gate_dilation_action}) is $V^\dagger V$. For arbitrary $A$,
-    the Gram matrix of its first block is $(AV)^\dagger AV$.
+    the two blocks of $\mathcal D_A\binom V0$ are $AV$ and $(1-A^\dagger A)V$: with
+    $\C^I\oplus\C^I=\C^2\otimes\C^I$ and the first factor on the upper line,
+    \begin{tnmath}
+        \begin{equation} \circuit{ |0\rangle & \mathcal D_A : tall=2 & \langle0| \\ & & } = \circuit{ & A & }\,, \qquad\qquad
+            \circuit{ |0\rangle & \mathcal D_A : tall=2 & \langle1| \\ & & } = \circuit{ & 1-A^\dagger A & }\,. \label{eq:gate_dilation_action} \end{equation}
+    \end{tnmath}
+    If $AA^\dagger A=A$, the Gram matrix of $\mathcal D_A\binom V0$ is $V^\dagger V$. For
+    arbitrary $A$, the Gram matrix of its first block is $(AV)^\dagger AV$.
 \end{theorem}
 \begin{proof}\leanok
     If $AA^\dagger A=A$, both $A^\dagger A$ and $AA^\dagger$ are idempotent,
@@ -722,9 +742,12 @@ in $\C^{I\times M}$, and $P\in\C^{I\times I}$.
     \begin{align}
         V=V_\theta,\qquad Q^kV=V_{\theta+2k\theta}.
     \end{align}
-    For an integer $\ell\geq1$ and $\theta=\pi/(4\ell+2)$,
-    $Q^\ell V=(\sin\theta)^{-1}PV$. If instead $V^\dagger PV=1$, then
-    $PV=V$.
+    For an integer $\ell\geq1$ and $\theta=\pi/(4\ell+2)$, $Q^\ell V=(\sin\theta)^{-1}PV$, that is
+    \begin{tnmath}
+        \[ \circuit{ \C^M : qubit & V & \{ R_P & -R_{VV^\dagger} \}^{\ell} & \C^I : qubit }
+            = \frac1{\sin\theta}\;\circuit{ \C^M : qubit & V & P & \C^I : qubit }  = \circuit{ \C^M : qubit & G & \C^I : qubit }\,. \]
+    \end{tnmath}
+    If instead $V^\dagger PV=1$, then $PV=V$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gate_amplification_reflections,
@@ -754,8 +777,10 @@ in $\C^{I\times M}$, and $P\in\C^{I\times I}$.
         \qquad V_t=\begin{pmatrix}tV\\sV\end{pmatrix},
         \qquad P_t=\begin{pmatrix}P&0\\0&0\end{pmatrix}.
     \end{align}
-    The two row blocks of $V_t$ and $P_t$ are the two values of a binary
-    flag.
+    The two row blocks are the values of a binary flag, here on the upper line:
+    \begin{tnmath}
+        \[ V_t = \circuit{ |0\rangle & R_t & \\ & V & }\,, \qquad\qquad P_tV_t = \circuit{ |0\rangle & R_t & \langle0| & |0\rangle & \\ & V & P & & } = t\;\circuit{ |0\rangle & & \\ & V & P & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Exact attenuation of a uniform success probability]

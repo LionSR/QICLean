@@ -1,9 +1,6 @@
 \section{Relative entropies and binary hypothesis testing}
 \label{sec:hypothesis_testing}
 
-This section compares the relative entropy with the quotients built from the
-ordinary overlap, determines the optimal error for discriminating two states
-by one measurement, and bounds the trace distance below by the overlap.
 
 \begin{definition}[Tsallis relative entropy]
     \label{def:tsallis_relative_entropy}
@@ -45,12 +42,9 @@ by one measurement, and bounds the trace distance below by the overlap.
     (\ref{eq:trace_function_double_sum}). For the support statement take
     $f(x)=x$ and $g=\mathbf 1_{\{0\}}$ in
     (\ref{eq:trace_function_double_sum}):
-    \begin{align}
-        \sum_{i}\sum_{j:\,\mu_j=0}\lambda_iP_{ij}
-            &=\operatorname{Re}\tr\bigl[\rho\,\mathbf 1_{\{0\}}(\sigma)\bigr]
-             =\sum_{j:\,\mu_j=0}\braket{y_j}{\rho\,y_j}=0,
-        \label{eq:trace_function_kernel_weight}
-    \end{align}
+    \[ \sum_{i}\sum_{j:\,\mu_j=0}\lambda_iP_{ij}
+            =\operatorname{Re}\tr\bigl[\rho\,\mathbf 1_{\{0\}}(\sigma)\bigr]
+             =\sum_{j:\,\mu_j=0}\braket{y_j}{\rho\,y_j}=0, \]
     since $\rho y_j=0$ whenever $\sigma y_j=0$. Every term $\lambda_iP_{ij}$ is
     nonnegative, so each vanishes.
 \end{proof}
@@ -166,17 +160,13 @@ by one measurement, and bounds the trace distance below by the overlap.
             &=\sum_{i,j}(\lambda_i-\lambda_i^\alpha\mu_j^{1-\alpha})P_{ij}.
         \label{eq:tsallis_limit_double_sum}
     \end{align}
-    For (1), dividing (\ref{eq:tsallis_limit_double_sum}) by $1-\alpha$ gives a
-    finite sum of terms
-    $\frac{\lambda_i-\lambda_i^\alpha\mu_j^{1-\alpha}}{1-\alpha}P_{ij}$.
-    Terms with $P_{ij}=0$ vanish identically, and terms with $\lambda_i=0$
+    For (1), divide (\ref{eq:tsallis_limit_double_sum}) by $1-\alpha$.
+    Terms with $P_{ij}=0$ vanish, and terms with $\lambda_i=0$
     vanish for all $\alpha>0$. For every remaining pair,
-    Lemma~\ref{lem:trace_function_double_sum} gives $\mu_j>0$; differentiating
-    $f(\alpha)=\lambda_i^\alpha\mu_j^{1-\alpha}$ at $\alpha=1$ yields
-    $f'(1)=\lambda_i(\log\lambda_i-\log\mu_j)$, so the difference quotient
-    $(f(1)-f(\alpha))/(1-\alpha)=(f(\alpha)-f(1))/(\alpha-1)$ converges to
-    $\lambda_i(\log\lambda_i-\log\mu_j)$. Summing over $(i,j)$ recovers
-    $D(\rho\Vert\sigma)$.
+    Lemma~\ref{lem:trace_function_double_sum} gives $\mu_j>0$, and
+    $\frac{\lambda_i-\lambda_i^\alpha\mu_j^{1-\alpha}}{1-\alpha}$ converges to the derivative
+    $\lambda_i(\log\lambda_i-\log\mu_j)$ of $\alpha\mapsto\lambda_i^\alpha\mu_j^{1-\alpha}$ at $\alpha=1$.
+    The sum over $(i,j)$ is $D(\rho\Vert\sigma)$.
 
     For (2), let $g=\mathbf{1}_{\{0\}}$ and conjugate $\rho$ by the eigenvector
     unitary $U_\sigma$ of $\sigma$ to form $M=U_\sigma^\dagger\rho U_\sigma\ge 0$.
@@ -198,8 +188,7 @@ by one measurement, and bounds the trace distance below by the overlap.
     $\widehat{S}^{(\alpha)}(\rho|\sigma)\to+\infty$ as $\alpha\to 1^-$ while
     $\widehat{S}^{(\alpha)}(\rho|\sigma)=+\infty$ identically on $(1,\infty)$,
     so the two-sided punctured limit is $+\infty=\widehat{D}(\rho\Vert\sigma)$.
-    Since $\widehat{S}^{(1)}(\rho|\sigma)=\widehat{D}(\rho\Vert\sigma)$,
-    continuity at $\alpha=1$ follows immediately.
+    Continuity at $\alpha=1$ holds because $\widehat{S}^{(1)}(\rho|\sigma)=\widehat{D}(\rho\Vert\sigma)$.
 \end{proof}
 
 \begin{theorem}[Relation among relative entropies]
@@ -234,9 +223,7 @@ by one measurement, and bounds the trace distance below by the overlap.
     Theorem~\ref{thm:relative_entropy_relations_finite}. If
     $\ker\sigma\not\subseteq\ker\rho$, then
     $\widehat{D}(\rho\Vert\sigma)=+\infty$ and
-    $\widehat{S}^{(\beta)}(\rho|\sigma)=+\infty$, so the left inequality reads
-    $S^{(\alpha)}(\rho|\sigma)\le+\infty$ and the right inequality reads
-    $+\infty\le+\infty$.
+    $\widehat{S}^{(\beta)}(\rho|\sigma)=+\infty$, and both inequalities hold.
 \end{proof}
 
 \begin{theorem}[Trace payoff of one effect]
@@ -352,14 +339,8 @@ by one measurement, and bounds the trace distance below by the overlap.
     using $\lVert A\rVert_1=\tr A_++\tr A_-$ and $\tr A=2p-1=\tr A_+-\tr A_-$.
     For an effect both terms are traces of products of positive semidefinite
     matrices, hence nonnegative. Such a trace vanishes only if the product
-    vanishes, which gives the equality condition. Writing $\Pi_+$ for the
-    projection onto the range of $A_+$,
-    \begin{align}
-        \Pi_+A_+&=A_+, & \Pi_+A_-&=0,
-        \label{eq:quantum_neyman_pearson_attainment}
-    \end{align}
-    so both terms of (\ref{eq:quantum_neyman_pearson_excess}) vanish at
-    $P=\Pi_+$.
+    vanishes, which gives the equality condition. The
+    projection $\Pi_+$ onto the range of $A_+$ satisfies it.
 \end{proof}
 
 \begin{corollary}[Equality clause and the kernel of the difference]
@@ -424,6 +405,16 @@ by one measurement, and bounds the trace distance below by the overlap.
 \end{proof}
 
 \section{Finite-copy Chernoff bounds}
+\begin{tntensors}
+    \tndeclare{A^s}{gate, green}
+    \tndeclare{C^s}{gate, green}
+    \tndeclare{B^{1-s}}{gate, blue}
+    \tndeclare{D^{1-s}}{gate, blue}
+    \tndeclare{\lambda}{matrix, green}
+    \tndeclare{F}{matrix, orange}
+    \tndeclare{A}{matrix, orange}
+    \tndeclare{U,V}{matrix, blue}
+\end{tntensors}
 
 \begin{theorem}[Powers and traces of finite tensor products]
     \label{thm:testing_tensor_calculus}
@@ -450,15 +441,10 @@ by one measurement, and bounds the trace distance below by the overlap.
 \begin{proof}
     \leanok
     \uses{thm:rpow_kronecker_possemidef, lem:elementary_finite_tensor_product_algebra}
-    The entry formula $(\bigotimes_i A_i)_{x,y}=\prod_i(A_i)_{x_i,y_i}$
+    The entry formula
     gives multiplication and trace by distributing finite sums over products.
-    Induct on the number of factors for powers. After separating the first
-    factor by the coordinate change, apply
-    \begin{align}
-        \left(A_0\otimes\bigotimes_{i=1}^N A_i\right)^s
-          &=A_0^s\otimes\left(\bigotimes_{i=1}^N A_i\right)^s.
-    \end{align}
-    The induction hypothesis then factors the remaining power.
+    Powers factor by induction on the number of factors, separating the first
+    one: $(A_0\otimes\bigotimes_{i=1}^N A_i)^s=A_0^s\otimes(\bigotimes_{i=1}^N A_i)^s$.
     Scalar homogeneity follows from $(cx)^s=c^sx^s$ on the nonnegative spectrum.
 \end{proof}
 
@@ -495,11 +481,7 @@ by one measurement, and bounds the trace distance below by the overlap.
     \leanok
     \uses{thm:quantum_neyman_pearson}
     The quantum Neyman--Pearson theorem gives an attained least error and
-    its trace-norm formula. Unit trace gives
-    \begin{align}
-        e(0)&=p\tr\rho=p, & e(\Id)&=(1-p)\tr\sigma=1-p.
-    \end{align}
-    Since the minimum is at most either value, the two upper bounds follow.
+    its trace-norm formula. The upper bounds are $e(0)=p\tr\rho=p$ and $e(\Id)=(1-p)\tr\sigma=1-p$.
     For density matrices and a probability prior, both trace
     pairings in the error of an optimal effect are nonnegative.
 \end{proof}
@@ -523,19 +505,11 @@ by one measurement, and bounds the trace distance below by the overlap.
     \uses{thm:testing_tensor_calculus}
     Real matrix powers are positive semidefinite, so
     $\tr[A^sB^{1-s}]\in\R_{\ge0}$. For positive semidefinite factors,
-    scalar homogeneity and tensor factorization give
-    \begin{align}
-        \tr[(aA)^s(bB)^{1-s}]
-          &=a^sb^{1-s}\tr[A^sB^{1-s}],\\
-        \tr[(A\otimes C)^s(B\otimes D)^{1-s}]
-          &=\tr[(A^s\otimes C^s)(B^{1-s}\otimes D^{1-s})]\\
-          &=\tr[A^sB^{1-s}]\tr[C^sD^{1-s}],\\
-        \tr\left[\left(\bigotimes_i A_i\right)^s
-            \left(\bigotimes_i B_i\right)^{1-s}\right]
-          &=\tr\left[\bigotimes_i(A_i^sB_i^{1-s})\right]
-           =\prod_i\tr[A_i^sB_i^{1-s}].
-    \end{align}
-    Each trace factor is real, so taking real parts yields the three
+    $(aA)^s(bB)^{1-s}=a^sb^{1-s}A^sB^{1-s}$, powers factor, and the trace of a tensor product is a product:
+    \begin{tnmath}
+        \[ \tn[trace=y]{ A^s & C^s \\ B^{1-s} & D^{1-s} } = \tn[trace=y]{ A^s \\ B^{1-s} } \cdot \tn[trace=y]{ C^s \\ D^{1-s} }\,. \]
+    \end{tnmath}
+    The same holds for any number of columns. Each trace factor is real, so taking real parts yields the three
     overlap identities. The empty product has trace one.
 \end{proof}
 
@@ -785,14 +759,13 @@ by one measurement, and bounds the trace distance below by the overlap.
             \bigl(\mu_j|W_{i,j}|^2\bigr)^{1-s},
     \end{align}
     proving~\eqref{eq:nussbaum_szkola_overlap}. For an orthogonal projection $E$
-    and $F=\Id-E$, set $A=U^\dagger FV$ and $B=U^\dagger EV$. Since $F^2=F$ and
-    $E^2=E$, inserting $VV^\dagger=\Id$ and $UU^\dagger=\Id$ gives
-    \begin{align}
-        \operatorname{Re}\tr\bigl[U\operatorname{diag}(\lambda)U^\dagger F\bigr]
-          &=\sum_{i,j}\lambda_i|A_{i,j}|^2,\\
-        \operatorname{Re}\tr\bigl[V\operatorname{diag}(\mu)V^\dagger E\bigr]
-          &=\sum_{i,j}\mu_j|B_{i,j}|^2.
-    \end{align}
+    and $F=\Id-E$, set $A=U^\dagger FV$ and $B=U^\dagger EV$. Since $F^2=F$, inserting $VV^\dagger=\Id$ gives
+    \begin{tnmath}
+        \[ \tn[trace]{ \lambda & U^\dagger & F & U }
+        = \tn[trace]{ \lambda & U^\dagger & F & V & V^\dagger & F & U }
+        = \tn[trace]{ \lambda & A & A^\dagger }\,, \]
+    \end{tnmath}
+    which is $\sum_{i,j}\lambda_i|A_{i,j}|^2$, and likewise $\tr[V\operatorname{diag}(\mu)V^\dagger E]=\sum_{i,j}\mu_j|B_{i,j}|^2$.
     Because $A+B=U^\dagger V$, the scalar inequality
     $|A_{i,j}+B_{i,j}|^2\le 2(|A_{i,j}|^2+|B_{i,j}|^2)$ implies
     \begin{align}
@@ -987,11 +960,7 @@ by one measurement, and bounds the trace distance below by the overlap.
     $P_\mu=\mathbf{1}_{\{\mu\}}(A)$ be the orthogonal projection onto the
     $\mu$-eigenspace of $A$, and define the \emph{spectral pinching map}
     $T_A:\MN d\to\MN d$ by
-    \begin{align}
-        T_A(X)
-          &= \sum_{\mu\in\operatorname{spec}(A)} P_\mu X P_\mu.
-        \label{eq:spectral_pinch_def}
-    \end{align}
+    \[ T_A(X) = \sum_{\mu\in\operatorname{spec}(A)} P_\mu X P_\mu. \]
 \end{definition}
 
 \begin{lemma}[Properties of spectral pinching]
@@ -1071,7 +1040,7 @@ by one measurement, and bounds the trace distance below by the overlap.
           &= D(\rho\Vert\sigma).
         \label{eq:wolf_8_49}
     \end{align}
-    This establishes \cite[Equations~(8.46) and~(8.49)]{Wolf2012Quantum} on the
+    This is \cite[Equations~(8.46) and~(8.49)]{Wolf2012Quantum} on the
     finite relative-entropy domain $\ker\sigma\subseteq\ker\rho$; see
     \cite{gap:wolf_ch8_petz_reverse_and_stein_domain}.
 \end{theorem}
@@ -1188,7 +1157,7 @@ by one measurement, and bounds the trace distance below by the overlap.
           &\ge \tfrac12(1-\varepsilon)\,e^{-n(D(\rho\Vert\sigma)+\delta)}.
         \label{eq:stein_asymptotic_converse}
     \end{align}
-    This establishes \cite[Equations~(8.51)--(8.53)]{Wolf2012Quantum}.
+    This is \cite[Equations~(8.51)--(8.53)]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -1285,7 +1254,7 @@ by one measurement, and bounds the trace distance below by the overlap.
     $\operatorname{Re}\tr[\rho^{\otimes n}(\Id-P_n)]=(\operatorname{Re}\tr[\rho Q_1])^n
     =(1-\braket{u}{\rho u})^n\to 0$, so $\beta_n(\varepsilon)=0$ for all large $n$.
 
-    Part~(3) follows immediately from (1) (where $\beta_n(\varepsilon)>0$
+    Part~(3) follows from (1) (where $\beta_n(\varepsilon)>0$
     eventually by Theorem~\ref{thm:quantum_stein_converse}) and (2) (where
     $r_{\mathrm{Stein}}(n;\rho,\sigma,\varepsilon)=+\infty=\widehat{D}(\rho\Vert\sigma)$
     eventually).

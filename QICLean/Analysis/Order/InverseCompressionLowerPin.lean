@@ -33,18 +33,18 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- The two Gram matrices have the same operator-norm bound. -/
 theorem mul_conjTranspose_le_smul_one_of_conjTranspose_mul_le
-    (T : Matrix n n ℂ) {c : ℝ} (hc : 0 ≤ c)
+    {m : Type*} [Fintype m] [DecidableEq m] (T : Matrix m n ℂ) {c : ℝ} (hc : 0 ≤ c)
     (h : Tᴴ * T ≤ c • (1 : Matrix n n ℂ)) :
-    T * Tᴴ ≤ c • (1 : Matrix n n ℂ) := by
-  have hn : ‖Tᴴ * T‖ ≤ c :=
-    (CStarAlgebra.norm_le_iff_le_algebraMap (Tᴴ * T) hc
-      (star_mul_self_nonneg T)).mpr (by simpa only [Algebra.algebraMap_eq_smul_one] using h)
-  change ‖star T * T‖ ≤ c at hn
-  have hsq : ‖T‖ ^ 2 ≤ c := by
-    simpa only [CStarRing.norm_star_mul_self, pow_two] using hn
-  exact (CStarAlgebra.mul_star_le_algebraMap_norm_sq T).trans
-    (by simpa only [Algebra.algebraMap_eq_smul_one] using
-      smul_le_smul_of_nonneg_right hsq (zero_le_one : (0 : Matrix n n ℂ) ≤ 1))
+    T * Tᴴ ≤ c • (1 : Matrix m m ℂ) := by
+  have h1 : ‖T * Tᴴ‖ ≤ c := by
+    have h2 := l2_opNorm_conjTranspose_mul_self Tᴴ
+    rw [conjTranspose_conjTranspose, l2_opNorm_conjTranspose,
+      ← l2_opNorm_conjTranspose_mul_self] at h2
+    rw [h2]
+    exact (CStarAlgebra.norm_le_iff_le_algebraMap _ hc
+      (posSemidef_conjTranspose_mul_self T).nonneg).2 (by rwa [Algebra.algebraMap_eq_smul_one])
+  simpa only [Algebra.algebraMap_eq_smul_one] using (CStarAlgebra.norm_le_iff_le_algebraMap _ hc
+      (posSemidef_self_mul_conjTranspose T).nonneg).1 h1
 
 /-- A compressed-inverse bound implies a lower bound on the original matrix.
 No commutation between the matrix and the projection is assumed.

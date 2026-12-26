@@ -1,12 +1,10 @@
 \section{A strict comparison of successive least dimensions}
 
-The following auxiliary gives the dimension argument in
+This is the dimension argument in
 \cite[Proposition~prop:albootstrap-ld, lines 1112--1128]{Arad2016RigorousRG}
-for nested targets and improving families. Its hypotheses describe the
-families explicitly; their construction for a physical Hamiltonian is
-separate. The sample size corrects the missing strict decrease in the
-displayed source argument, as explained
-in~\cite{gap:alvv16_low_density_sampling}.
+for nested targets and given improving families. The sample size supplies the
+strict decrease that the displayed source argument
+misses~\cite{gap:alvv16_low_density_sampling}.
 
 \begin{theorem}[A bound from nested improving families]
     \label{thm:viable_dyadic_minimum_bound}
@@ -18,7 +16,7 @@ in~\cite{gap:alvv16_low_density_sampling}.
     $\log D_j\ge100$ and
     $\log D_{j+1}\le(13/6)\log D_j$.
     Suppose $\dim M\le rD_j^3$ for some finite index $j$.
-    For each $j$, suppose there are $D_j^2$ regional operators $A_i$,
+    For each $j$, suppose there are $D_j^2$ linear operators $A_i$ on $M$,
     targets $T_-,T_+$ and $\Delta_j\ge0$ such that $T_{j+1}$ is
     $1/200$-close to $T_+$, $T_-$ is $1/200$-close to $T_j$, and
     $D_j^{12}\Delta_j\le10^{-5}$. Suppose also that for every
@@ -40,15 +38,13 @@ in~\cite{gap:alvv16_low_density_sampling}.
     $s=\lfloor p_k/(2D_k^2)\rfloor$.
     Its improving image is $3/200$-viable for $T_k$ and has dimension
     at most $p_k/2<p_k$, contradicting the minimum property of $p_k$.
-    The sample dimension uses $p_k$, whereas the space in which it is
-    sampled has dimension $p_{k+1}$.
 \end{proof}
 
-\begin{theorem}[The actual dyadic ceiling counts]
+\begin{theorem}[The dyadic ceiling counts]
     \label{thm:viable_dyadic_filter_minimum_bound}
     \lean{Submodule.exists_isViable_finrank_le_of_dyadic_filter_families}
     \leanok
-    Fix $C\ge100$, $v>0$ and an integer $m\ge2$ with $\log m\ge100$.
+    Fix $C\ge100$, $v>0$ and an integer $m\ge1$ with $\log m\ge100$.
     Define $g_j,u_j,\ell_j,D_j$ as in
     Theorem~\ref{thm:dyadic_filter_count_finite_index}.
     Suppose $r\ge1$, the targets $T_j$ increase, $\dim T_j\le r$,
@@ -56,8 +52,7 @@ in~\cite{gap:alvv16_low_density_sampling}.
     suppression and improvement conditions of
     Theorem~\ref{thm:viable_dyadic_minimum_bound}.
     Then a $3/200$-viable space $W$ for $T_0$ satisfies
-    $\dim W\le rD_0^3$. No count comparison or finite count bound
-    is an additional hypothesis.
+    $\dim W\le rD_0^3$.
 \end{theorem}
 \begin{proof}
     \leanok

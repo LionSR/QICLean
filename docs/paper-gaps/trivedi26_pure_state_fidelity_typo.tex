@@ -1,0 +1,85 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\input{command}
+
+\title{The Fidelity with a Pure State\\
+in the Preliminaries of Trivedi's NAT3045 Notes}
+\author{}
+\date{2026-12-25}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Setting}
+
+For positive semidefinite $\rho,\sigma\in M_D(\C)$ the fidelity is
+\begin{align}
+    F(\rho,\sigma)
+        &= \bigl\lVert\sqrt\rho\sqrt\sigma\bigr\rVert_1
+         = \tr\sqrt{\sqrt\rho\,\sigma\sqrt\rho}.
+    \label{eq:trivedi26_pure_fidelity_definition}
+\end{align}
+The remark after Theorem~1.9 of Ref.~\cite{Trivedi2026NAT3045} lists
+properties of the fidelity, which the formal development refers to as Jozsa's
+properties. Property~5 concerns a pure
+state $\rho=\ketbra{\psi}{\psi}$ with $\braket{\psi}{\psi}=1$.
+
+\section{Printed formula}
+
+Property~5 prints
+\begin{align}
+    F\bigl(\ketbra{\psi}{\psi},\sigma\bigr)
+        &= \sqrt{\bra{\psi}\rho\ket{\psi}} .
+    \label{eq:trivedi26_pure_fidelity_printed}
+\end{align}
+Since $\rho=\ketbra{\psi}{\psi}$ and $\psi$ is a unit vector, the right side
+of (\ref{eq:trivedi26_pure_fidelity_printed}) is identically $1$, independent
+of $\sigma$. The sentence after the list uses the quantity
+$\bra{\psi}\sigma\ket{\psi}$, so $\rho$ in
+(\ref{eq:trivedi26_pure_fidelity_printed}) is a misprint for $\sigma$.
+
+\section{Corrected formula}
+
+Write $P=\ketbra{\psi}{\psi}$ and $c=\bra{\psi}\sigma\ket{\psi}\geq0$. Since
+$P$ is an orthogonal projection, $\sqrt P=P$, and
+\begin{align}
+    \sqrt P\,\sigma\sqrt P
+        &= \ket{\psi}\bra{\psi}\sigma\ket{\psi}\bra{\psi}
+         = c\,P,
+    \label{eq:trivedi26_pure_fidelity_sandwich}\\
+    \sqrt{c\,P}
+        &= \sqrt c\,P .
+    \label{eq:trivedi26_pure_fidelity_sqrt}
+\end{align}
+Inserting (\ref{eq:trivedi26_pure_fidelity_sandwich}) and
+(\ref{eq:trivedi26_pure_fidelity_sqrt}) into
+(\ref{eq:trivedi26_pure_fidelity_definition}) and using $\tr P=1$ gives
+\begin{align}
+    F\bigl(\ketbra{\psi}{\psi},\sigma\bigr)
+        &= \sqrt{\bra{\psi}\sigma\ket{\psi}} .
+    \label{eq:trivedi26_pure_fidelity_corrected}
+\end{align}
+The formal development proves
+(\ref{eq:trivedi26_pure_fidelity_corrected}) for every positive semidefinite
+$\sigma$.\footnote{Formal declaration:
+\leanid{Matrix.rootFidelity_pure_left} in
+\doclink{QICLean/Channel/Distance/Fidelity}.}
+
+\section{Verdict}
+
+\textbf{Verdict: resolved local fix.}
+The printed formula (\ref{eq:trivedi26_pure_fidelity_printed}) replaces
+$\sigma$ by $\rho$; the corrected formula
+(\ref{eq:trivedi26_pure_fidelity_corrected}) is the one the notes use in the
+next sentence, and it follows directly from the definition
+(\ref{eq:trivedi26_pure_fidelity_definition}).
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

@@ -1,8 +1,14 @@
 \section{Root fidelity and purification splitting}
 
-For positive semidefinite $\rho,\sigma\in\MN{D}$ we use the unsquared
-fidelity $F(\rho,\sigma)=\lVert\sqrt\rho\sqrt\sigma\rVert_{\tr}$. For pure
-states it is the modulus of the overlap of the state vectors.
+\begin{tntensors}
+    \tndeclare{\psi,\varphi,s,s'}{state, green, wide=2}
+    \tndeclare{\Omega}{state, green, wide=3}
+    \tndeclare{V}{gate, yellow}
+    \tndeclare{\sqrt\rho}{gate, green}
+\end{tntensors}
+
+The fidelity here is the unsquared one. For pure
+    states it is the modulus of the overlap of the state vectors.
 
 \begin{definition}[Root fidelity]
     \label{def:root_fidelity}
@@ -79,7 +85,6 @@ states it is the modulus of the overlap of the state vectors.
          & \le F(\rho,\sigma).
         \label{eq:root_fidelity_relative_entropy}
     \end{align}
-    The normalization of $\sigma$ is not needed.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -177,13 +182,10 @@ states it is the modulus of the overlap of the state vectors.
     $\varphi\in\C^{A}\otimes\C^{S}$ purify $\sigma$, with
     $\dim\C^S\ge\dim\C^A$ and $\dim\C^S\ge\dim\C^R$. Then there is an
     isometry $V:\C^R\to\C^S$ with
-    \begin{align}
-        \bigl\langle\varphi,(\Id\otimes V)\psi\bigr\rangle
-         & =F(\rho,\sigma).
-        \label{eq:uhlmann_isometry}
-    \end{align}
-    Neither purification need be minimal, and $V$ is defined on all of
-    $\C^R$. This is the purification clause of
+    \begin{tnmath}
+        \[ \bigl\langle\varphi,(\Id\otimes V)\psi\bigr\rangle = \tn{ \bar\varphi : down & \\ | & V : up=S, down=R \\ \psi : up_1=A & } = F(\rho,\sigma). \]
+    \end{tnmath}
+    This is the purification clause of
     \cite[Lemma~2.2]{OpenAI2026PolynomialPEPS}; compare
     \cite[Sections~2 and~5]{Uhlmann1976}.
 \end{theorem}
@@ -283,13 +285,21 @@ states it is the modulus of the overlap of the state vectors.
     \leanok
     \uses{def:purification}
     For $\rho\succeq0$ on $\C^T$, the \emph{canonical purification} is the
-    vector in $\C^T\otimes\C^T$ with coefficient matrix $\sqrt\rho$. Its
+    vector in $\C^T\otimes\C^T$ with coefficient matrix $\sqrt\rho$,
+    \begin{tnmath}
+        \[ \tn{ \sqrt\rho & | \\ \cup & }\,. \]
+    \end{tnmath}
+    Its
     reduced state is $\rho$ and its squared norm is $\tr\rho$, so it is a
     possibly unnormalized purification of $\rho$, and a purification in the
     sense of Definition~\ref{def:purification} when $\rho$ is a density
     operator. For $s\in\C^T\otimes\C^{B_T}$ and
     $s'\in\C^E\otimes\C^{B_E}$, write $s\otimes s'$ for their product
-    regrouped in $(\C^T\otimes\C^E)\otimes(\C^{B_T}\otimes\C^{B_E})$. Its
+    regrouped in $(\C^T\otimes\C^E)\otimes(\C^{B_T}\otimes\C^{B_E})$,
+    \begin{tnmath}
+        \[ s\otimes s' = \tn[up={T,E,B_T,B_E}]{ | & \times & & | \\ s & & s' & }\,. \]
+    \end{tnmath}
+    Its
     reduced state on $\C^T\otimes\C^E$ is the tensor product of the reduced
     states of $s$ and $s'$.
 \end{definition}
@@ -305,11 +315,10 @@ states it is the modulus of the overlap of the state vectors.
     reduced state $\rho_{TE}$, and let $b=I(T{:}E)$. There are an
     isometry $V:\C^U\to\C^T\otimes(\C^E\oplus\C^U)$ and unit vectors
     $s\in\C^T\otimes\C^T$ and $s'\in\C^E\otimes(\C^E\oplus\C^U)$ with
-    \begin{align}
-        \bigl\lVert(\Id_{TE}\otimes V)\Omega-s\otimes s'\bigr\rVert
-         & \le\sqrt{2\bigl(1-e^{-b/2}\bigr)}\le\sqrt b.
-        \label{eq:purification_splitting_mutual_information}
-    \end{align}
+    \begin{tnmath}
+        \[ \left\lVert\;\tn{ | : up=T & | : up=E & V : wide=2, down_2=none, down_1=U & \\ \Omega & & & } \;-\; \tn[up={T,E}]{ | & \times & & | \\ s & & s' & }\;\right\rVert
+           \le\sqrt{2\bigl(1-e^{-b/2}\bigr)}\le\sqrt b. \]
+    \end{tnmath}
     If moreover $L>0$ and $b\le L^{-60}$, the error is at most $L^{-30}$.
     This is \cite[Lemma~6.4]{OpenAI2026PolynomialPEPS}.
 \end{theorem}
@@ -376,8 +385,7 @@ states it is the modulus of the overlap of the state vectors.
     gives the error bound $\sqrt{I(A{:}C)}\le\sqrt\delta$, and its proof
     takes $s$ to be the canonical purification of $\rho_A$ and $s'$ the
     zero extension of the canonical purification of $\rho_C$, which purify
-    these marginals by Definition~\ref{def:canonical_product_purification};
-    the vector
-    $(\Id_{AC}\otimes V)\Omega$ is again a purification of $\rho_{AC}$,
-    and the phase is absorbed into $V$.
+    these marginals by Definition~\ref{def:canonical_product_purification}.
+    Since $V$ is an isometry, $(\Id_{AC}\otimes V)\Omega$ is again a
+    purification of $\rho_{AC}$.
 \end{proof}

@@ -38,11 +38,12 @@ Vidick~\cite[lines 297--317]{Landau2013PolynomialTime}.
             \bigl(1-\lvert\langle v',w\rangle\rvert^2\bigr)}.
         \label{eq:overlap_through_common_vector}
     \end{align}
-    If moreover $0\le\delta,\delta'\le1$,
+    If $\delta,\delta'\in\R$ satisfy
     $\lvert\langle v,w\rangle\rvert\ge1-\delta$ and
     $\lvert\langle v',w\rangle\rvert\ge1-\delta'$, then
     $\lvert\langle v,v'\rangle\rvert\ge1-2(\delta+\delta')$. This is
-    Lemma~claim:overlap of~\cite[lines 307--317]{Landau2013PolynomialTime}.
+    Lemma~claim:overlap of~\cite[lines 307--317]{Landau2013PolynomialTime},
+    without its assumption $0\le\delta,\delta'\le1$.
 \end{theorem}
 
 \begin{proof}
@@ -55,9 +56,73 @@ Vidick~\cite[lines 297--317]{Landau2013PolynomialTime}.
     $\lVert u'\rVert^2=1-\lvert\beta\rvert^2$, and the Cauchy--Schwarz
     inequality for $\langle u,u'\rangle$ gives
     (\ref{eq:overlap_through_common_vector}). For the second statement,
+    $\delta,\delta'\ge0$ because overlaps of unit vectors are at most one, and
+    if $\delta$ or $\delta'$ exceeds one, the claimed lower bound is negative.
+    Otherwise
     $1-\lvert\langle v,w\rangle\rvert^2\le1-(1-\delta)^2\le2\delta$ and
     likewise for $v'$, so the square root is at most
     $2\sqrt{\delta\delta'}\le\delta+\delta'$, while the product of the overlaps
-    is at least $(1-\delta)(1-\delta')\ge1-\delta-\delta'$. The source's proof
-    writes $\Gamma$ for $w$.
+    is at least $(1-\delta)(1-\delta')\ge1-\delta-\delta'$.
+\end{proof}
+
+The next statements do not need a unique ground state. They are lemmas of
+Huang~\cite{Huang2014PolynomialTime}.
+
+\begin{theorem}[Expectation values of nearby vectors]
+    \label{thm:expectation_nearby_vectors}
+    \lean{Matrix.norm_inner_toEuclideanLin_self_sub_le_of_overlap}
+    \leanok
+    Let $\psi$ and $\varphi$ be unit vectors with
+    $\lvert\langle\psi,\varphi\rangle\rvert\ge1-\eta$, and let $M$ be a matrix.
+    Then
+    $\lvert\langle\psi,M\psi\rangle-\langle\varphi,M\varphi\rangle\rvert
+        \le2\sqrt{2\eta}\,\lVert M\rVert$.
+    For $\lVert M\rVert\le1$ this is~\cite[Lemma~7]{Huang2014PolynomialTime}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Choose the phase of $\varphi$ so that $\langle\psi,\varphi\rangle\ge0$.
+    Then $\lVert\psi-\varphi\rVert^2=2-2\langle\psi,\varphi\rangle\le2\eta$, and
+    $\langle\psi,M\psi\rangle-\langle\varphi,M\varphi\rangle
+        =\langle\psi-\varphi,M\psi\rangle+\langle\varphi,M(\psi-\varphi)\rangle$.
+\end{proof}
+
+\begin{theorem}[A low-energy vector is close to a ground vector]
+    \label{thm:low_energy_near_ground_space}
+    \lean{Matrix.exists_ground_vector_sq_norm_inner_ge}
+    \leanok
+    Let $P$ be an orthogonal projection with $H-E_0\ge\Delta(1-P)$ and
+    $\Delta>0$, and let $\eta<1$. If a unit vector $\psi$ satisfies
+    $\operatorname{Re}\langle\psi,H\psi\rangle\le E_0+\eta\Delta$, then there is
+    a unit vector $\Omega$ with $P\Omega=\Omega$ and
+    $\lvert\langle\psi,\Omega\rangle\rvert^2\ge1-\eta$. For the projection onto
+    the ground space this is~\cite[Lemma~23]{Huang2014PolynomialTime}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    The inequality gives $\Delta(1-\lVert P\psi\rVert^2)\le\eta\Delta$, so
+    $\lVert P\psi\rVert^2\ge1-\eta>0$. Take $\Omega=P\psi/\lVert P\psi\rVert$;
+    then $\langle\psi,\Omega\rangle=\lVert P\psi\rVert$.
+\end{proof}
+
+\begin{theorem}[Energy in the span of two vectors]
+    \label{thm:energy_span_two_vectors}
+    \lean{Matrix.re_inner_toEuclideanLin_add_le}
+    \leanok
+    Let $H\ge E_0$, and let $\psi_0,\psi_1$ be unit vectors of energy at most
+    $E_0+\delta$ with $s=\lvert\langle\psi_0,\psi_1\rangle\rvert<1$. Every unit
+    vector in their span has energy at most $E_0+2\delta/(1-s)$. This
+    is~\cite[Lemma~25]{Huang2014PolynomialTime}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Let $\psi=\alpha\psi_0+\beta\psi_1$. From
+    $1\ge\lvert\alpha\rvert^2+\lvert\beta\rvert^2-2\lvert\alpha\beta\rvert s$
+    one gets $\lvert\alpha\rvert^2+\lvert\beta\rvert^2\le1/(1-s)$. The
+    parallelogram inequality for the form of $H-E_0\ge0$ bounds
+    $\langle\psi,(H-E_0)\psi\rangle$ by
+    $2(\lvert\alpha\rvert^2+\lvert\beta\rvert^2)\delta$.
 \end{proof}

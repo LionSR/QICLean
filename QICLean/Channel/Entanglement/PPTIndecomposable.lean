@@ -39,9 +39,7 @@ first tensor factor.
 * `IsIndecomposablePositiveMap.exists_isPPT_not_isSeparable` constructs a PPT
   entangled density operator from an indecomposable positive map.
 * `exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable` is
-  Wolf Proposition 3.5 in fixed nonzero dimensions.
-* `exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable_all_dimensions`
-  includes the explicit zero-dimensional cases.
+  Wolf Proposition 3.5, in all finite dimensions.
 
 ## References
 
@@ -73,7 +71,7 @@ The map is the `n = 1` detector from the rectangular positive-map criterion
 (Wolf Proposition 3.4). One-positivity is positivity, and decomposable maps
 preserve positivity on PPT states, so a map detected by `ρ` cannot be
 decomposable. -/
-theorem exists_isIndecomposablePositiveMap_of_isPPT_not_isSeparable [NeZero d']
+theorem exists_isIndecomposablePositiveMap_of_isPPT_not_isSeparable
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ}
     (hρ : ρ.PosSemidef) (hρtr : ρ.trace = 1) (hPPT : IsPPT ρ)
     (hentangled : ¬ IsSeparable ρ) :
@@ -188,68 +186,14 @@ theorem exists_posSemidef_isPPT_negative_separator_of_not_isDecomposableWitness
     (hWnot : ¬ IsDecomposableWitness W) :
     ∃ R : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ,
       R.PosSemidef ∧ IsPPT R ∧ (W * R).trace.re < 0 := by
-  classical
-  have : LocallyConvexSpace ℝ
-      (Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :=
-    NormedSpace.toLocallyConvexSpace
-      (E := Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ)
-  let K : Set (Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ) :=
-    {X | IsNormalizedDecomposableWitness X}
-  have hKconvex : Convex ℝ K :=
-    convex_setOf_isNormalizedDecomposableWitness
-  have hKcompact : IsCompact K :=
-    isCompact_setOf_isNormalizedDecomposableWitness
-  have hWnotmem : W ∉ K := by
-    intro hWK
-    exact hWnot ((isNormalizedDecomposableWitness_iff W).mp hWK).1
-  obtain ⟨f, u, v, hfW, huv, hfK⟩ :=
-    geometric_hahn_banach_closed_compact (convex_singleton W) isClosed_singleton
-      hKconvex hKcompact (by
-        rw [Set.disjoint_singleton_left]
-        exact hWnotmem)
-  let c : ℝ := (u + v) / 2
-  have hfWc : f W < c := by
-    have h := hfW W rfl
-    dsimp only [c]
-    linarith
-  have hcK : ∀ X ∈ K, c < f X := by
-    intro X hX
-    have h := hfK X hX
-    dsimp only [c]
-    linarith
-  obtain ⟨H, hH, hHrep⟩ :=
-    exists_isHermitian_trace_form_re (N := Fin d × Fin d') f.toLinearMap
-  have hfrep : ∀ X : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ,
-      X.IsHermitian → f X = (X * H).trace.re := by
-    intro X hX
-    have h := hHrep X hX
-    rwa [ContinuousLinearMap.coe_coe] at h
-  let R := H - (c : ℂ) • (1 : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ)
-  have hR : R.IsHermitian := by
-    refine hH.sub ?_
-    rw [IsHermitian, conjTranspose_smul, conjTranspose_one, Complex.star_def,
-      Complex.conj_ofReal]
-  have hRnonneg : ∀ X, IsNormalizedDecomposableWitness X →
-      0 ≤ (X * R).trace.re := by
-    intro X hX
-    have hXtr : X.trace = 1 :=
-      ((isNormalizedDecomposableWitness_iff X).mp hX).2
-    have hpair : (X * R).trace.re = f X - c := by
-      rw [show R = H - (c : ℂ) • 1 from rfl, mul_sub, trace_sub,
-        Complex.sub_re, Matrix.mul_smul, mul_one, trace_smul, smul_eq_mul,
-        Complex.re_ofReal_mul, hXtr, Complex.one_re, mul_one,
-        ← hfrep X hX.isHermitian]
-    rw [hpair]
-    exact sub_nonneg.mpr (hcK X hX).le
-  obtain ⟨hRpos, hRPPT⟩ :=
-    posSemidef_and_isPPT_of_nonneg_on_normalized_decomposable hR hRnonneg
-  refine ⟨R, hRpos, hRPPT, ?_⟩
-  have hpair : (W * R).trace.re = f W - c := by
-    rw [show R = H - (c : ℂ) • 1 from rfl, mul_sub, trace_sub,
-      Complex.sub_re, Matrix.mul_smul, mul_one, trace_smul, smul_eq_mul,
-      Complex.re_ofReal_mul, hWtr, Complex.one_re, mul_one, ← hfrep W hW]
-  rw [hpair]
-  linarith
+  obtain ⟨R, hR, hRW, hRK⟩ := exists_isHermitian_trace_separation
+    convex_setOf_isNormalizedDecomposableWitness isCompact_setOf_isNormalizedDecomposableWitness
+    (fun X hX ↦ ⟨hX.isHermitian,
+      ((isNormalizedDecomposableWitness_iff X).1 hX).2⟩) hW hWtr
+    fun h ↦ hWnot ((isNormalizedDecomposableWitness_iff W).1 h).1
+  obtain ⟨hRpos, hRPPT⟩ := posSemidef_and_isPPT_of_nonneg_on_normalized_decomposable hR
+    fun X hX ↦ by rw [trace_mul_comm]; exact (hRK X hX).le
+  exact ⟨R, hRpos, hRPPT, by rwa [trace_mul_comm]⟩
 
 /-! ## Normalization and entanglement -/
 
@@ -303,7 +247,6 @@ theorem exists_isPPT_not_isSeparable_of_not_isDecomposableWitness
 The witness is the normalized rectangular Choi matrix of the trace adjoint,
 in Wolf's output-first orientation. -/
 theorem IsIndecomposablePositiveMap.exists_isPPT_not_isSeparable
-    [NeZero d] [NeZero d']
     {T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ}
     (hT : IsIndecomposablePositiveMap T) :
     ∃ ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ,
@@ -315,6 +258,8 @@ theorem IsIndecomposablePositiveMap.exists_isPPT_not_isSeparable
     apply hT.2
     rw [hTzero]
     exact isDecomposablePositiveMap_zero
+  have : NeZero d := ⟨by rintro rfl; exact hTne (Subsingleton.elim _ _)⟩
+  have : NeZero d' := ⟨by rintro rfl; exact hTne (Subsingleton.elim _ _)⟩
   have hTone : T 1 ≠ 0 := by
     intro hTone
     apply hTne
@@ -392,11 +337,10 @@ theorem IsIndecomposablePositiveMap.exists_isPPT_not_isSeparable
   exact exists_isPPT_not_isSeparable_of_not_isDecomposableWitness
     hW hWtr hWnot hWnonneg
 
-/-- **Wolf Proposition 3.5 in fixed nonzero dimensions.** There exists an
-indecomposable positive map `M_d(ℂ) → M_{d'}(ℂ)` if and only if there
-exists a PPT entangled density operator on `ℂ^d ⊗ ℂ^{d'}`. -/
-theorem exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable
-    [NeZero d] [NeZero d'] :
+/-- **Wolf Proposition 3.5.** There exists an indecomposable positive map
+`M_d(ℂ) → M_{d'}(ℂ)` if and only if there exists a PPT entangled density operator
+on `ℂ^d ⊗ ℂ^{d'}`.  If either dimension is zero, both sides are false. -/
+theorem exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable :
     (∃ T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ,
       IsIndecomposablePositiveMap T) ↔
     ∃ ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ,
@@ -408,42 +352,8 @@ theorem exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable
     exact exists_isIndecomposablePositiveMap_of_isPPT_not_isSeparable
       hρ hρtr hρPPT hρentangled
 
-/-- Wolf Proposition 3.5 in arbitrary finite dimensions.  If either tensor
-factor is zero-dimensional, both sides are empty: every relevant linear map
-is the zero (hence decomposable) map, while a matrix on the empty tensor
-product cannot have trace one. -/
-theorem exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable_all_dimensions
-    (d d' : ℕ) :
-    (∃ T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ,
-      IsIndecomposablePositiveMap T) ↔
-    ∃ ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ,
-      ρ.PosSemidef ∧ ρ.trace = 1 ∧ IsPPT ρ ∧ ¬ IsSeparable ρ := by
-  by_cases hd : d = 0
-  · subst d
-    constructor
-    · rintro ⟨T, hT⟩
-      exfalso
-      apply hT.2
-      have hTzero : T = 0 := Subsingleton.elim _ _
-      rw [hTzero]
-      exact isDecomposablePositiveMap_zero
-    · rintro ⟨ρ, _hρ, hρtr, _hρPPT, _hρentangled⟩
-      exfalso
-      simp at hρtr
-  · by_cases hd' : d' = 0
-    · subst d'
-      constructor
-      · rintro ⟨T, hT⟩
-        exfalso
-        apply hT.2
-        have hTzero : T = 0 := Subsingleton.elim _ _
-        rw [hTzero]
-        exact isDecomposablePositiveMap_zero
-      · rintro ⟨ρ, _hρ, hρtr, _hρPPT, _hρentangled⟩
-        exfalso
-        simp at hρtr
-    · let _ : NeZero d := ⟨hd⟩
-      let _ : NeZero d' := ⟨hd'⟩
-      exact exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable
+@[deprecated (since := "2026-12-25")]
+alias exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable_all_dimensions :=
+  exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable
 
 end Matrix

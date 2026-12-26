@@ -2,10 +2,26 @@
 \label{sec:stinespring}
 %% =========================================================
 
-For a normalized Kraus family, the Stinespring construction realizes the
-channel through an isometry $V$ into a larger space,
-$T(\rho)=\tr_E[V\rho V^\dagger]$; tracing out the environment $E$ returns the
-channel.
+A channel is an isometry $V$ into a larger space followed by the trace over the
+environment $E$, $T(\rho)=\tr_E[V\rho V^\dagger]$.
+
+\begin{tntensors}
+    \tndeclare{K,K_\omega}{gate, gray}
+    \tndeclare{V,V_K,V_1,V_2,\widehat V}{isometry, violet}
+    \tndeclare{V^\dagger,V_1^\dagger,V_2^\dagger}{coisometry, violet}
+    \tndeclare{A,X}{gate, yellow}
+    \tndeclare{\rho}{gate, green}
+    \tndeclare{C,C^\dagger}{gate, blue}
+    \tndeclare{P_i,P_1,P_2,P_{\rm top},R,E_i}{gate, orange}
+    \tndeclare{B,B^\dagger}{gate, blue}
+    \tndeclare{U}{gate, blue, wide=2}
+    \tndeclare{U^\dagger}{gate, blue, wide=2}
+    \tndeclare{e_0}{gate, green, down=none}
+    \tndeclare{e_0^\dagger}{gate, green, up=none}
+\end{tntensors}
+The input of $V$ is drawn below, its output and the environment above, in this
+order from left to right; the line of the environment is that of the Kraus
+index.
 
 \begin{definition}[Stinespring matrix]\label{def:stinespring_v}
     \lean{stinespringV}
@@ -15,14 +31,10 @@ channel.
     indexed by an arbitrary finite set $J$ (in particular $J=\{0,\ldots,r-1\}$), the
     \emph{Stinespring matrix}
     $V:\C^{d_{\mathrm{in}}}\to
-       \C^{d_{\mathrm{out}}}\otimes\C^J$ is defined by
-    \begin{align}
-        V_{(i,j),k}
-        &=(K_j)_{ik}.
-        \label{eq:representations_stinespring_entries}
-    \end{align}
-    Thus $V=\sum_j K_j\otimes\ket{j}$. It is an isometry precisely when
-    the Kraus family satisfies the trace-preserving normalization.
+       \C^{d_{\mathrm{out}}}\otimes\C^J$ is $V=\sum_j K_j\otimes\ket{j}$,
+    \begin{tnmath}
+        \[ V_{(i,j),k} = \tn{ V : up={i,j}, down=k } = \tn{ K : up=i, right=j, down=k } = (K_j)_{ik} . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Entry formula for the Stinespring matrix]\label{lem:stinespring_v_apply}
@@ -42,16 +54,14 @@ channel.
     \leanok
     \uses{def:stinespring_v}
     The Stinespring matrix satisfies
-    \begin{align}
-        V^\dagger V
-        &=\sum_{j=0}^{r-1}K_j^\dagger K_j.
-        \label{eq:representations_stinespring_gram}
-    \end{align}
+    \begin{tnmath}
+        \[ V^\dagger V = \tn{ V^\dagger \\ V } = \tn{ K^\dagger : right=@j \\ K : right=@j } = \sum_{j\in J}K_j^\dagger K_j . \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
-    In the matrix product, summing over the rows $(i,j)$ first over $i$
-    yields the entries of $K_j^\dagger K_j$. Summing over $j$ gives the identity.
+    The matrix product sums over the output index, which gives
+    $K_j^\dagger K_j$, and over $j$.
 \end{proof}
 
 \begin{definition}[Local Stinespring matrix]\label{def:local_stinespring_v}
@@ -74,8 +84,10 @@ channel.
 \end{theorem}
 
 \begin{proof}\leanok
-    Use $(A\otimes B)(C\otimes D)=AC\otimes BD$ and
-    $\Id\otimes\Id=\Id$.
+    The line of $R$ passes by:
+    \begin{tnmath}
+        \[ \tn{ V^\dagger & & | \\ V & & | } = \tn{ | & | \\ } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Stinespring dual representation]\label{thm:stinespring_dual_representation}
@@ -85,49 +97,37 @@ channel.
     Let $K_j:\C^{d}\to\C^{d'}$, $j=0,\dots,r-1$, be an arbitrary family of
     matrices and let $V=\sum_j K_j\otimes\ket{j}$. Then, for every observable
     $A\in\MN{d'}$ on the output space,
-    \begin{align}
-        V^\dagger(A\otimes\Id_r)V
-        &=\sum_j K_j^\dagger A K_j,
-        \label{eq:representations_stinespring_dual}
-    \end{align}
-    an identity in $\MN{d}$ on the input space, valid for arbitrary $K$
-    independently of any channel. When the $K_j$ are Kraus operators of a map
+    \begin{tnmath}
+        \[ V^\dagger(A\otimes\Id_r)V = \tn{ V^\dagger & \\ A & | \\ V & } = \tn{ K^\dagger : right=@j \\ A \\ K : right=@j } = \tn{ (A : matrix, wide=1 & K : mps \\ & \bar K : mps } = \sum_jK_j^\dagger AK_j . \]
+    \end{tnmath}
+    When the $K_j$ are Kraus operators of a map
     $T:\MN{d}\to\MN{d'}$, the right-hand side is the dual
-    (Heisenberg-picture) map $T^*(A)$ of \ref{def:trace_pairing_adjoint}; the
-    square case is $d=d'$.
+    (Heisenberg-picture) map $T^*(A)$ of \ref{def:trace_pairing_adjoint}.
 \end{theorem}
 
 \begin{proof}
     \leanok
     \uses{def:stinespring_v}
-    Compute $(V^\dagger(A\otimes\Id_r)V)_{ab}$
-    by summing over the product index $(i,j)$;
-    the $\delta_{jl}$ from $\Id_r$ collapses the sum over $l$, giving
-    $\sum_j K_j^\dagger A K_j$. For Kraus operators of $T$, the trace
-    pairing identifies this sum with $T^*(A)$, as displayed in the proof of
-    Theorem~\ref{thm:stinespring_rectangular}.
+    The identity on $\C^r$ joins the environment lines of $V^\dagger$ and $V$.
+    For Kraus operators of $T$, the trace pairing identifies the sum with
+    $T^*(A)$, as in the proof of Theorem~\ref{thm:stinespring_rectangular}.
 \end{proof}
 
 \begin{theorem}[The Stinespring isometry condition iff trace preservation]\label{thm:stinespringV_isometry_iff_kraus_normalized}
     \lean{stinespringV_isometry_iff_kraus_normalized}
     \leanok
     \uses{def:stinespring_v, def:trace_preserving}
-    In the square specialization
-    $d_{\mathrm{in}}=d_{\mathrm{out}}=D$, one has
-    $V^\dagger V=\Id_D$ if and only if
-    $\sum_j K_j^\dagger K_j=\Id_D$.
-    In particular, $V$ is an isometry precisely when the Kraus map is
-    trace-preserving.
+    One has $V^\dagger V=\Id_{d_{\mathrm{in}}}$ if and only if
+    $\sum_j K_j^\dagger K_j=\Id_{d_{\mathrm{in}}}$. By
+    Theorem~\ref{thm:kraus_rect_normalization}, $V$ is therefore an isometry
+    precisely when the Kraus map is trace-preserving.
 \end{theorem}
 
 \begin{proof}
     \leanok
     \uses{def:stinespring_v}
-    One has
-    $(V^\dagger V)_{ab}
-    =\sum_{(i,j)}\overline{V_{(i,j),a}}V_{(i,j),b}
-    =\sum_j\sum_i\overline{(K_j)_{ia}}(K_j)_{ib}
-    =(\sum_jK_j^\dagger K_j)_{ab}$.
+    By Theorem~\ref{thm:stinespring_v_conjTranspose_mul},
+    $V^\dagger V=\sum_jK_j^\dagger K_j$.
 \end{proof}
 
 \begin{theorem}[Stinespring Schr\"odinger representation]\label{thm:stinespring_schrodinger_representation}
@@ -136,21 +136,19 @@ channel.
     \uses{def:stinespring_v, def:cp_map, def:partial_trace}
     The Kraus map $T(\rho)=\sum_jK_j\rho K_j^\dagger$ equals
     the partial trace over the dilation space:
-    \begin{align}
-        T(\rho)_{ij}
-        &=\sum_{k=0}^{r-1}(V\rho V^\dagger)_{(i,k),(j,k)}
-          =\tr_r(V\rho V^\dagger).
-        \label{eq:representations_stinespring_schrodinger}
-    \end{align}
-    This is the Schr\"odinger-picture Stinespring representation.
+    \begin{tnmath}
+        \begin{equation}
+            \tr_r(V\rho V^\dagger) = \tn[trace=y_2]{ V & \\ \rho & \\ V^\dagger & } = \tn{ K : right=@j \\ \rho \\ K^\dagger : right=@j } = \tn{ K : mps & \rho) : matrix, wide=1 \\ \bar K : mps & } = T(\rho) .
+            \label{eq:representations_stinespring_schrodinger}
+        \end{equation}
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
     \leanok
     \uses{def:stinespring_v}
-    Expand the middle expression in
-    (\ref{eq:representations_stinespring_schrodinger}) and sum over $k$ to
-    recover $\sum_kK_k\rho K_k^\dagger$.
+    The partial trace closes the line of the environment, that is, it joins the
+    Kraus indices of $K$ and $K^\dagger$.
 \end{proof}
 
 \begin{theorem}[Existence of a Stinespring dilation]
@@ -158,14 +156,20 @@ channel.
     \lean{exists_stinespring_dilation}
     \leanok
     \uses{def:cp_map, def:stinespring_v}
-    Every completely positive map admits an ancilla dimension $r$, Kraus operators
-    $\{K_j\}_{j=0}^{r-1}$, and the concrete representation
-    $\pi(A)=A\otimes\Id_r$ such that $E(A)=V^\dagger\pi(A)V$.
+    Every completely positive map $E:\MN{D}\to\MN{D}$ admits an ancilla
+    dimension $r$ and matrices $K_0,\dots,K_{r-1}\in\MN{D}$ with Stinespring
+    matrix $V=\sum_jK_j\otimes\ket{j}$ such that, for every $A\in\MN{D}$,
+    \begin{align}
+        E(A)&=V^\dagger(A\otimes\Id_r)V=\sum_jK_j^\dagger AK_j.
+        \notag
+    \end{align}
+    Thus the adjoints $K_j^\dagger$ are Kraus operators of $E$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Choose a Kraus representation of $E$ and apply the explicit Heisenberg-picture
-    Stinespring formula.
+    \uses{thm:stinespring_dual_representation}
+    Write $E(A)=\sum_jL_jAL_j^\dagger$, put $K_j=L_j^\dagger$, and apply
+    Theorem~\ref{thm:stinespring_dual_representation}.
 \end{proof}
 
 \begin{theorem}[CPTP maps admit isometric Stinespring dilations]
@@ -173,13 +177,15 @@ channel.
     \lean{exists_stinespring_isometry_of_cptp}
     \leanok
     \uses{def:channel, def:stinespring_v}
-    Every quantum channel admits a Stinespring dilation whose matrix $V$ is an
-    isometry, equivalently $V^\dagger V=\Id$.
+    Every quantum channel $E:\MN{D}\to\MN{D}$ has a Kraus family whose
+    Stinespring matrix $V:\C^D\to\C^D\otimes\C^r$ satisfies $V^\dagger V=\Id_D$
+    and $E(\rho)=\tr_r(V\rho V^\dagger)$ for every $\rho\in\MN{D}$. The
+    rectangular form is Theorem~\ref{thm:stinespring_rectangular}.
 \end{theorem}
 
 \begin{proof}\leanok
-    Choose Kraus operators for the channel and use trace preservation to obtain
-    the Stinespring isometry condition $V^\dagger V=\Id$.
+    For Kraus operators $K_j$ of the channel,
+    $V^\dagger V=\sum_jK_j^\dagger K_j=\Id$ by trace preservation.
 \end{proof}
 
 \begin{lemma}[The Stinespring matrix of a finite Kraus family]
@@ -192,7 +198,7 @@ channel.
     the effect of $K$, and the map of $K$ is $\rho\mapsto\tr_\Omega(V\rho V^\dagger)$.
 \end{lemma}
 \begin{proof}\leanok
-    Expand the entries, as in Theorems~\ref{thm:stinespring_v_conjTranspose_mul}
+    As in Theorems~\ref{thm:stinespring_v_conjTranspose_mul}
     and~\ref{thm:stinespring_schrodinger_representation}.
 \end{proof}
 
@@ -204,16 +210,15 @@ channel.
     Let $K=(K_\omega)_{\omega\in\Omega}$ be a trace-preserving finite Kraus family from
     $\C^I$ to $\C^J$ with $I$ nonempty, and put $E=J\times\Omega$ and $F=I\times\Omega$.
     There are a basis vector $e_0$ of $\C^E$ and a unitary
-    $U:\C^I\otimes\C^E\to\C^J\otimes\C^F$ with
-    \begin{align}
-        K(\rho)&=\tr_F\bigl(U(\rho\otimes\ketbra{e_0}{e_0})U^\dagger\bigr)
-        \label{eq:kraus_family_unitary_dilation}
-    \end{align}
-    for every matrix $\rho$ on $\C^I$. This is the construction in the proof of
-    \cite[Theorem~2.5]{Wolf2012Quantum}, not that theorem: the environment here depends on
-    the family and starts in a basis vector, while
-    Theorem~\ref{thm:channel_exists_open_system_unitary_rectangular} has an environment of
-    fixed dimension $d(d')^2$ in a general normalized vector.
+    $U:\C^I\otimes\C^E\to\C^J\otimes\C^F$ with, for every matrix $\rho$ on $\C^I$,
+    \begin{tnmath}
+        \[ K(\rho) = \tr_F\bigl(U(\rho\otimes\ketbra{e_0}{e_0})U^\dagger\bigr) = \tn[trace=y_2]{ U & \\ \rho & e_0 \\ | & e_0^\dagger \\ U^\dagger & } . \]
+    \end{tnmath}
+    This is the construction in the proof of
+    \cite[Theorem~2.5]{Wolf2012Quantum}, with an environment that depends on the
+    family and starts in a basis vector; that theorem, with an environment of
+    dimension $(d')^2$ in a normalized vector, is
+    Theorem~\ref{thm:channel_exists_open_system_unitary_rectangular}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:kraus_family_prod, lem:kraus_family_stinespring,
@@ -223,8 +228,11 @@ channel.
     target, so $E$ is nonempty; choose $e_0\in E$ and $a_0\in I$. Let $V$ be the
     Stinespring matrix of $K$ and $B:\C^\Omega\to\C^F$ the inclusion
     $\ket\omega\mapsto\ket{a_0,\omega}$. Then $W=(1\otimes B)V$ satisfies
-    $W^\dagger W=V^\dagger V=1$, and $\tr_F(W\rho W^\dagger)=\tr_\Omega(V\rho V^\dagger)=K(\rho)$
-    because $B$ is an isometry. The inclusion $\ket a\mapsto\ket a\otimes\ket{e_0}$,
+    $W^\dagger W=V^\dagger V=1$, and $B^\dagger B=1$ gives
+    \begin{tnmath}
+        \[ \tr_F(W\rho W^\dagger) = \tn[trace=y_2]{ | & B \\ V & \\ \rho & \\ V^\dagger & \\ | & B^\dagger } = \tn[trace=y_2]{ V & \\ \rho & \\ V^\dagger & } = K(\rho) . \]
+    \end{tnmath}
+    The inclusion $\ket a\mapsto\ket a\otimes\ket{e_0}$,
     composed with the reordering $\C^I\otimes\C^E\cong\C^J\otimes\C^F$ of the factors, is
     an isometry with the same Gram matrix $1$, so $W$ is a unitary times it; relabelling
     the columns of that unitary along the reordering gives $U$.
@@ -243,18 +251,19 @@ channel.
     Let $T:\MN{d}\to\MN{d'}$ be completely positive with Choi matrix $\tau$ and
     dual $T^*$. Then for every $r\geq\rank(\tau)$ there is a
     $V:\C^{d}\to\C^{d'}\otimes\C^{r}$ such that, for all $A\in\MN{d'}$,
-    \begin{align}
-        T^*(A)&=V^\dagger(A\otimes\Id_r)V,
-        \label{eq:stinespring_rectangular}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            T^*(A) = V^\dagger(A\otimes\Id_r)V = \tn{ V^\dagger & \\ A & | \\ V & } ,
+            \label{eq:stinespring_rectangular}
+        \end{equation}
+    \end{tnmath}
     and $V$ is an isometry, $V^\dagger V=\Id_d$, if and only if $T$ is trace
     preserving. In the Schr\"odinger picture one may choose the same type of
-    dilation so that
-    \begin{align}
-        T(\rho)&=\tr_{\C^r}(V\rho V^\dagger)
-        \label{eq:stinespring_rectangular_schrodinger}
-    \end{align}
-    for every $\rho\in\MN{d}$. In particular $r=\rank(\tau)$ is an admissible
+    dilation so that, for every $\rho\in\MN{d}$,
+    \begin{tnmath}
+        \[ T(\rho) = \tr_{\C^r}(V\rho V^\dagger) = \tn[trace=y_2]{ V & \\ \rho & \\ V^\dagger & } . \]
+    \end{tnmath}
+    In particular $r=\rank(\tau)$ is an admissible
     ancilla dimension; by
     Lemma~\ref{lem:stinespring_rectangular_least_dim} no smaller
     ancilla dimension is admissible, and a dilation with $r=\rank(\tau)$ is
@@ -271,16 +280,12 @@ channel.
     $\rank(\tau)$ operators; padding it with zeros gives a family
     $\{K_j\}_{j=0}^{r-1}$ for every $r\geq\rank(\tau)$. Set
     $V:=\sum_j K_j\otimes\ket{j}$ for an orthonormal basis $\{\ket{j}\}$ of
-    $\C^{r}$, so that $V^\dagger(A\otimes\Id_r)V=\sum_j K_j^\dagger AK_j$. The
-    trace pairing gives
-    \begin{align}
-        \tr\bigl[T^*(A)X\bigr]
-        &=\tr\bigl[A\,T(X)\bigr]
-          =\tr\Bigl[A\sum_j K_jXK_j^\dagger\Bigr]
-          =\tr\Bigl[\sum_j K_j^\dagger AK_j\,X\Bigr]
-        \label{eq:stinespring_rectangular_pairing}
-    \end{align}
-    for every $X\in\MN{d}$, and nondegeneracy of the trace pairing yields
+    $\C^{r}$, so that $V^\dagger(A\otimes\Id_r)V=\sum_j K_j^\dagger AK_j$. For
+    every $X\in\MN{d}$,
+    \begin{tnmath}
+        \[ \tr\bigl[T^*(A)X\bigr] = \tr\bigl[A\,T(X)\bigr] = \tn{ (A : matrix, wide=1 & K : mps & X) : matrix, wide=1 \\ & \bar K : mps & } = \tr\Bigl[\sum_j K_j^\dagger AK_j\,X\Bigr] , \]
+    \end{tnmath}
+    and nondegeneracy of the trace pairing yields
     (\ref{eq:stinespring_rectangular}). Finally
     $V^\dagger V=\sum_j K_j^\dagger K_j$, and the latter equals $\Id_d$
     exactly when $T$ is trace preserving.
@@ -309,31 +314,36 @@ channel.
     The Kraus operators are recovered from $V$ as the blocks
     $K_j=(\Id_{d'}\otimes\bra{j})V$, which satisfy
     $V=\sum_jK_j\otimes\ket{j}$, so that
-    $T^*(A)=\sum_jK_j^\dagger AK_j$ for every $A\in\MN{d'}$. For every
-    $X\in\MN{d}$, the trace pairing gives
-    \begin{align}
-        \tr\bigl[A\,T(X)\bigr]
-        &=\tr\bigl[T^*(A)X\bigr]
-          =\tr\Bigl[\sum_jK_j^\dagger AK_j\,X\Bigr]
-          =\tr\Bigl[A\sum_jK_jXK_j^\dagger\Bigr],
-        \label{eq:stinespring_rectangular_least_pairing}
-    \end{align}
-    and nondegeneracy of the trace pairing yields
-    $T(X)=\sum_jK_jXK_j^\dagger$: an $r$-operator Kraus family of $T$. Any
-    $r$-operator Kraus family forces $\rank(\tau)\le r$, the bound in the
-    minimality of the Kraus rank.
+    $T^*(A)=\sum_jK_j^\dagger AK_j$ for every $A\in\MN{d'}$. By the trace
+    pairing, as in the proof of Theorem~\ref{thm:stinespring_rectangular},
+    $T(X)=\sum_jK_jXK_j^\dagger$, and an $r$-operator Kraus family forces
+    $\rank(\tau)\le r$.
 \end{proof}
 
 %% =========================================================
 \section{Ordered CP maps, Radon--Nikodym, and open-system representation}
 \label{sec:ordered_cp}
+
+\begin{tntensors}
+    \tndeclare{K,K_\omega}{gate, gray}
+    \tndeclare{V,V_K,V_1,V_2,\widehat V}{isometry, violet}
+    \tndeclare{V^\dagger,V_1^\dagger,V_2^\dagger,\widehat V^\dagger}{coisometry, violet}
+    \tndeclare{A,X}{gate, yellow}
+    \tndeclare{\rho}{gate, green}
+    \tndeclare{C,C^\dagger}{gate, blue}
+    \tndeclare{P_i,P_1,P_2,P_{\rm top},R,E_i,Q_i}{gate, orange}
+    \tndeclare{W}{gate, red, wide=2, up=1}
+    \tndeclare{U}{gate, blue, wide=2}
+    \tndeclare{U^\dagger}{gate, blue, wide=2}
+    \tndeclare{a,e_0}{gate, green, down=none}
+    \tndeclare{a^\dagger,e_0^\dagger}{gate, green, up=none}
+    \tndeclare{Y}{gate, yellow, wide=2}
+    \tndeclare{\tau,\sigma}{gate, green}
+\end{tntensors}
 %% =========================================================
 
-The next three results form the structural part of~\cite[Theorems~2.3--2.5]{Wolf2012Quantum}:
-the ordered CP-map theorem, the Radon--Nikodym theorem for completely positive
-maps, and the open-system representation. They refine the Stinespring dilation
-by tracking how two CP maps related by domination or decomposition sit inside
-a common dilation space.
+This section contains~\cite[Theorems~2.3--2.5]{Wolf2012Quantum}: CP maps related
+by domination or decomposition have a common dilation space.
 
 \begin{definition}[CP partial order]\label{def:cp_dominates}
     \lean{CPDominates, CPDominates.refl}
@@ -350,14 +360,17 @@ a common dilation space.
     Let $V:\C^d\to\C^{d'}\otimes\C^r$ be a supplied Stinespring
     matrix, and let
     $\ket{\Omega}=d'^{-1/2}\sum_{a=1}^{d'}\ket{a,a}$ be normalized.
-    Wolf's auxiliary operator is
-    \begin{align}
-        W
-        &:=(\Id_r\otimes\bra{\Omega})(V\otimes\Id_{d'})
-          :\C^d\otimes\C^{d'}\longrightarrow\C^r,
-        \label{eq:ordered_cp_w_definition}
-    \end{align}
-    or, in coordinates, $W_{j,(i,a)}=d'^{-1/2}V_{(a,j),i}$.
+    Wolf's auxiliary operator
+    $W:=(\Id_r\otimes\bra{\Omega})(V\otimes\Id_{d'})
+          :\C^d\otimes\C^{d'}\to\C^r$
+    is $V$ with its output line bent down,
+    \begin{tnmath}
+        \begin{equation}
+            W_{j,(i,a)} = \frac1{\sqrt{d'}}\; \tn{ \cap & & | : up=j \\ | : down=a & V : down=i & } = d'^{-1/2}V_{(a,j),i} .
+            \label{eq:ordered_cp_w_definition}
+        \end{equation}
+    \end{tnmath}
+    For $d'=0$ the matrix $W$ is empty.
 \end{definition}
 
 \begin{lemma}[The $V$--$W$ correspondence]
@@ -376,15 +389,15 @@ a common dilation space.
 \end{lemma}
 
 \begin{proof}\leanok
-    The coordinate formula
-    $W_{j,(i,a)}=d'^{-1/2}V_{(a,j),i}$ is invertible because $d'>0$.
-    Equivalently, with the canonical tensor-factor identifications used in
-    the source,
+    Since $d'>0$, (\ref{eq:ordered_cp_w_definition}) determines $V$: with the
+    canonical tensor-factor identifications used in the source,
     $V=d'(W\otimes\Id_{d'})(\Id_d\otimes\ket{\Omega})$.
     The coefficient $d'^2$ printed in the source footnote is a normalization
     typo; see \path{docs/paper-gaps/wolf_lecture_notes_errata.tex}.
-    Expanding the Kronecker product shows directly that multiplication by
-    $\Id_{d'}\otimes C$ on $V$ becomes multiplication by $C$ on $W$.
+    The matrix $C$ stands on the line of $j$, which is not bent:
+    \begin{tnmath}
+        \[ \tn{ V_1 } = \tn{ | & C \\ V_2 & } \qquad\Longleftrightarrow\qquad \tn{ \cap & & | \\ | & V_1 & } = \tn{ \cap & & C \\ | & V_2 & } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The auxiliary Gram matrix is the Choi matrix]
@@ -395,23 +408,17 @@ a common dilation space.
         thm:stinespring_dual_representation}
     Suppose that $T:\MN{d'}\to\MN{d}$ has the supplied representation
     $T(A)=V^\dagger(A\otimes\Id_r)V$. If $\tau$ is the normalized Choi
-    matrix of $T$, then
-    \begin{align}
-        W^\dagger W=\tau.
-        \label{eq:ordered_cp_w_gram}
-    \end{align}
+    matrix of $T$, then $W^\dagger W=\tau$.
 \end{lemma}
 
 \begin{proof}\leanok
     Write $V=\sum_jK_j\otimes\ket j$. Then
     $T(A)=\sum_jK_j^\dagger A K_j$, so $T$ has Kraus operators
-    $K_j^\dagger$. Both sides of
-    (\ref{eq:ordered_cp_w_gram}) have entries
-    \[
-        \frac1{d'}\sum_j
-        \overline{(K_j)_{a i}}(K_j)_{b k}
-    \]
-    at the pair of indices $(i,a),(k,b)$.
+    $K_j^\dagger$, and
+    \begin{tnmath}
+        \[ (W^\dagger W)_{(i,a),(k,b)} = \frac1{d'}\; \tn{ | : up=a & V^\dagger : up=i & \\ \cup & & | \\ \cap & & | \\ | : down=b & V : down=k & }
+            = \frac1{d'}\sum_j\overline{(K_j)_{ai}}(K_j)_{bk} = \tau_{(i,a),(k,b)} . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Rectangular contraction factorization]
@@ -432,13 +439,18 @@ a common dilation space.
 \end{lemma}
 
 \begin{proof}\leanok
-    Equivalently, (\ref{eq:ordered_cp_norm_comparison}) is
-    $W_1^\dagger W_1\leq W_2^\dagger W_2$. Take the positive square root
-    $S$ of $W_2^\dagger W_2-W_1^\dagger W_1$. After adjoining zero rows,
-    the matrices with row blocks $(W_1,S,0)$ and $(0,0,W_2)$ have the
-    same Gram matrix. A unitary carrying the second matrix to the first
-    has an $R_1\times R_2$ corner $C$ satisfying $W_1=CW_2$; orthonormality
-    of its columns gives $C^\dagger C\leq\Id_{R_2}$.
+    The hypothesis (\ref{eq:ordered_cp_norm_comparison}) is
+    $W_1^\dagger W_1\leq W_2^\dagger W_2$. Let $R$ be the inverse of
+    $W_2^\dagger W_2$ on its support, extended by zero, and put
+    $C=W_1RW_2^\dagger$. The matrix $CW_2=W_1RW_2^\dagger W_2$ is $W_1$ times
+    the support projection of $W_2^\dagger W_2$, which is $W_1$ because
+    $\ker W_2\subseteq\ker W_1$. The matrix $Q=W_2RW_2^\dagger$ is an
+    orthogonal projection, since $RW_2^\dagger W_2R=R$, and
+    \begin{align}
+        C^\dagger C=W_2R\,W_1^\dagger W_1\,RW_2^\dagger
+        \leq W_2R\,W_2^\dagger W_2\,RW_2^\dagger=Q\leq\Id_{R_2}.
+        \notag
+    \end{align}
 \end{proof}
 
 \begin{theorem}[Effect interval of a Gram factor]
@@ -471,9 +483,9 @@ a common dilation space.
         Matrix.PosSemidef.exists_common_rank_gram_effects}
     \leanok
     \uses{lem:compact_spectral_isometry,thm:gram_effect_interval}
-    For any positive $\rho$ there is a Gram factor $B$ with
-    $B^\dagger B=\rho$ and a right inverse with exactly $\rank\rho$
-    rows in $B$. This is the least possible number of rows. For any
+    For any positive semidefinite $\rho$ there is a matrix $B$ with exactly
+    $\rank\rho$ rows such that $B^\dagger B=\rho$ and $BR=I$ for some matrix
+    $R$. This is the least possible number of rows. For any
     family $0\le W_i\le\rho$, there is a unique corresponding
     family of effects on these rows for the chosen factor. No
     invertibility of $\rho$ or sum constraint on the family is assumed.
@@ -489,7 +501,8 @@ a common dilation space.
     bounded by the rank of each factor, which in turn is at most
     the row count of $B$. By the order isomorphism of
     Theorem~\ref{thm:gram_effect_interval}, each $W_i$ corresponds to a
-    unique effect on these rows. The construction also includes rank zero.
+    unique effect on these rows. If $\sum_iW_i=\rho$, the effects sum to $I$ by
+    the last part of Theorem~\ref{thm:gram_effect_interval}.
 \end{proof}
 
 \begin{theorem}[Compact convex shared-density test families]
@@ -555,33 +568,33 @@ a common dilation space.
         \qquad(A\in\MN{d'}).
     \]
     Then there is a contraction $C:\C^{r_2}\to\C^{r_1}$ such that
-    \begin{align}
-        V_1=(\Id_{d'}\otimes C)V_2.
-        \label{eq:representations_ordered_intertwining}
-    \end{align}
+    $V_1=(\Id_{d'}\otimes C)V_2$,
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ V_1 } = \tn{ | & C \\ V_2 & } \qquad\text{and hence}\qquad T_1(A) = \tn{ V_1^\dagger & \\ A & | \\ V_1 & } = \tn{ V_2^\dagger & \\ | & C^\dagger \\ A & C \\ V_2 & } .
+            \label{eq:representations_ordered_intertwining}
+        \end{equation}
+    \end{tnmath}
     If $V_2$ is minimal, in the source sense
     $r_2=\rank(\tau_2)$, then $C$ is unique. This is
     \cite[Theorem~2.3 and Equation~(2.13)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
-    Complete positivity of $T_2-T_1$ and the Choi correspondence give
-    $\tau_1\leq\tau_2$. By
+    If $d'=0$, take $C=0$; here $\rank(\tau_2)=0$, so in the minimal case
+    $r_2=0$ and $C$ is unique. Let $d'>0$. Complete positivity of $T_2-T_1$
+    and the Choi correspondence give $\tau_1\leq\tau_2$. By
     Lemma~\ref{lem:ordered_cp_stinespring_w_gram},
     \[
         W_1^\dagger W_1=\tau_1\leq\tau_2=W_2^\dagger W_2,
     \]
-    which is precisely the squared norm comparison
+    which is the norm comparison
     (\ref{eq:ordered_cp_norm_comparison}). The rectangular factorization
     lemma gives a contraction $C$ with $W_1=CW_2$. Inverting
     (\ref{eq:ordered_cp_w_definition}) gives
-    (\ref{eq:representations_ordered_intertwining}) with the same supplied
-    $V_i$.
-
-    If $r_2=\rank(\tau_2)$, then
-    $\rank(W_2)=\rank(W_2^\dagger W_2)=\rank(\tau_2)=r_2$; hence $W_2$ is
-    surjective. Thus two coefficients satisfying $W_1=CW_2=C'W_2$ agree,
-    proving uniqueness.
+    (\ref{eq:representations_ordered_intertwining}). If
+    $r_2=\rank(\tau_2)$, then $C$ is unique by
+    Lemma~\ref{lem:ordered_cp_minimal_w_surjective}.
 \end{proof}
 
 \begin{definition}[Block-top contraction]\label{def:block_top_rows}
@@ -601,9 +614,7 @@ a common dilation space.
 \end{lemma}
 
 \begin{proof}\leanok
-    Direct entrywise computation:
-    $(CC^\dagger)_{ii'}=\sum_jC_{ij}\overline{C_{i'j}}$
-    collapses to $\delta_{ii'}$.
+    The rows of $C$ are rows of an identity matrix.
 \end{proof}
 
 \begin{lemma}[$C$ is a contraction]\label{lem:block_top_rows_contraction}
@@ -626,20 +637,15 @@ a common dilation space.
     Let $K:\{0,\ldots,r-1\}\to\MN{D}$ and
     $L:\{0,\ldots,s-1\}\to\MN{D}$ be two Kraus families. Write
     $K\mathbin{+\!+}L$ for their concatenation as a family indexed by
-    $\{0,\ldots,r+s-1\}$. Then
-    \begin{align}
-        V_K
-        &=(\Id_D\otimes C_{r,s})V_{K+\!+L}.
-        \label{eq:representations_stinespring_intertwining}
-    \end{align}
+    $\{0,\ldots,r+s-1\}$. Then $V_K=(\Id_D\otimes C_{r,s})V_{K+\!+L}$,
+    \begin{tnmath}
+        \[ \tn{ V_K } = \tn{ | & C_{r,s} \\ V_{K+\!+L} & } . \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    Entrywise expansion of both sides of
-    (\ref{eq:representations_stinespring_intertwining}): the Kronecker product
-    with $C_{r,s}$ picks out the first $r$ coordinates of the dilation space,
-    matching the action of $V_{K+\!+L}$ on those coordinates, which is
-    precisely $V_K$.
+    The matrix $C_{r,s}$ keeps the first $r$ coordinates of the dilation space,
+    which are those of $K$.
 \end{proof}
 
 \begin{corollary}[Canonical square realization]\label{cor:cp_dominates_stinespring_contraction_canonical}
@@ -654,14 +660,10 @@ a common dilation space.
     $T_i(A)=V_i^\dagger(A\otimes\Id)V_i$, and a rectangular contraction
     $\widetilde C:\C^m\to\C^{r_1}$ with
     $\widetilde C^\dagger\widetilde C\le\Id_m$ such that
-    \begin{align}
+    \begin{align*}
         V_1
         &=(\Id_D\otimes\widetilde C)V_2.
-        \label{eq:representations_ordered_intertwining_canonical}
-    \end{align}
-    This is the explicit square corollary obtained by constructing both
-    dilation matrices, rather than the supplied-dilation statement of
-    Theorem~\ref{thm:cp_dominates_stinespring_contraction}.
+    \end{align*}
 \end{corollary}
 
 \begin{proof}\leanok
@@ -672,16 +674,13 @@ a common dilation space.
     $T_2-T_1$ in Schr\"odinger orientation. Let $L^\dagger$ denote the
     conjugate-transposed family. Set $m=r_1+s$ and let
     $K_2=K_1\mathbin{+\!+}L^\dagger$. Then
-    \begin{align}
-        T_2(A)
-        &=T_1(A)+(T_2-T_1)(A) \notag\\
-        &=\sum_i(K_1^i)^\dagger A K_1^i+\sum_jL_j A L_j^\dagger \notag\\
-        &=\sum_i(K_1^i)^\dagger A K_1^i
-          +\sum_j(L_j^\dagger)^\dagger A L_j^\dagger.
-        \notag
-    \end{align}
-    This is the Heisenberg form for $K_2$, yielding
-    $T_2(A)=V_{K_2}^\dagger(A\otimes\Id)V_{K_2}$. Taking
+    \[
+        T_2(A)=T_1(A)+(T_2-T_1)(A)
+        =\sum_i(K_1^i)^\dagger A K_1^i
+          +\sum_j(L_j^\dagger)^\dagger A L_j^\dagger
+        =V_{K_2}^\dagger(A\otimes\Id)V_{K_2}.
+    \]
+    Taking
     $\widetilde C=C_{r_1,s}$, the intertwining
     $V_{K_1}=(\Id_D\otimes\widetilde C)V_{K_2}$ is
     Lemma~\ref{lem:stinespring_intertwine_append}, and
@@ -700,22 +699,13 @@ a common dilation space.
     $\sum_{i\in I}T_i=T$. Suppose that a Stinespring representation of $T$ is
     supplied by a linear map
     $V:\C^d\to\C^{d'}\otimes\C^r$ satisfying
-    \begin{align}
-        T(A)
-        &=V^\dagger(A\otimes\Id_r)V
-        \qquad (A\in\MN{d'}).
-        \label{eq:representations_radon_dilation}
-    \end{align}
-    Then there are positive semidefinite operators $P_i\in\MN{r}$ such that
-    \begin{align}
-        \sum_{i\in I}P_i
-        &=\Id_r,
-        \label{eq:representations_radon_resolution}\\
-        T_i(A)
-        &=V^\dagger(A\otimes P_i)V
-        \qquad (i\in I,\ A\in\MN{d'}).
-        \label{eq:representations_radon_components}
-    \end{align}
+    $T(A)=V^\dagger(A\otimes\Id_r)V$ for all $A\in\MN{d'}$.
+    Then there are positive semidefinite operators $P_i\in\MN{r}$ with
+    $\sum_{i\in I}P_i=\Id_r$ and $T_i(A)=V^\dagger(A\otimes P_i)V$ for all
+    $i\in I$ and $A\in\MN{d'}$:
+    \begin{tnmath}
+        \[ T(A) = \tn{ V^\dagger & \\ A & | \\ V & } \qquad\Longrightarrow\qquad T_i(A) = \tn{ V^\dagger & \\ A & P_i \\ V & } . \]
+    \end{tnmath}
     This is the rectangular Heisenberg-picture statement of
     \cite[Theorem~2.4]{Wolf2012Quantum}. The nonempty-family condition is made
     explicit; see \cite{gap:wolf_radon_nikodym_nonempty_family}.
@@ -733,48 +723,27 @@ a common dilation space.
     Apply Theorem~\ref{thm:cp_dominates_stinespring_contraction} to the
     reflexive order relation $T\le T$, using $\widehat V$ for the first
     supplied representation and $V$ for the second. It gives a contraction
-    $C:\C^r\to\C^m$ such that
-    \begin{align}
-        \widehat V
-        &=(\Id_{d'}\otimes C)V,
-        & C^\dagger C&\leq\Id_r.
-        \notag
-    \end{align}
+    $C:\C^r\to\C^m$ such that $\widehat V=(\Id_{d'}\otimes C)V$.
     Let $Q_i\in\MN{m}$ be the coordinate projection onto the ancilla
-    directions labelled by $i$, so that $\sum_{i\in I}Q_i=\Id_m$ and
-    $T_i(A)=\widehat V^\dagger(A\otimes Q_i)\widehat V$. Define the
-    preliminary effect
-    \begin{align}
-        E_i
-        &=C^\dagger Q_iC.
-        \label{eq:representations_radon_effects}
-    \end{align}
-    Substituting the factorization of $\widehat V$ gives
-    \begin{align}
-        E_i&\geq0,
-        & \sum_{i\in I}E_i&=C^\dagger C,
-        & T_i(A)&=V^\dagger(A\otimes E_i)V.
-        \label{eq:representations_radon_preliminary_effects}
-    \end{align}
-    For a nonminimal supplied dilation the middle sum need not yet be the
-    identity. Set
+    directions labelled by $i$, so that $\sum_{i\in I}Q_i=\Id_m$. With the
+    preliminary effects $E_i=C^\dagger Q_iC\geq0$,
+    \begin{tnmath}
+        \[ T_i(A) = \tn{ \widehat V^\dagger & \\ A & Q_i \\ \widehat V & } = \tn{ V^\dagger & \\ | & C^\dagger \\ A & Q_i \\ | & C \\ V & } = \tn{ V^\dagger & \\ A & E_i \\ V & } , \qquad \sum_{i\in I}E_i=C^\dagger C\leq\Id_r . \]
+    \end{tnmath}
+    For a nonminimal supplied dilation this sum need not be the identity. Set
     $R=\Id_r-C^\dagger C\geq0$. Since $V$ and $\widehat V$ represent the
-    same total map, the contraction identity gives
-    \begin{align}
-        V^\dagger(A\otimes R)V=0
-        \qquad(A\in\MN{d'}).
-        \label{eq:representations_radon_residual_invisible}
-    \end{align}
+    same total map,
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ V^\dagger & \\ A & R \\ V & } = \tn{ V^\dagger & \\ A & | \\ V & } - \tn{ V^\dagger & \\ | & C^\dagger \\ A & C \\ V & } = T(A)-T(A) = 0 \qquad (A\in\MN{d'}) .
+            \label{eq:representations_radon_residual_invisible}
+        \end{equation}
+    \end{tnmath}
     Choose $i_0\in I$ and put
     $P_{i_0}=E_{i_0}+R$ and $P_i=E_i$ for $i\ne i_0$. These operators are
     positive, their sum is $\Id_r$, and
     (\ref{eq:representations_radon_residual_invisible}) shows that their
     Stinespring compressions still give the maps $T_i$.
-
-    If $d'=0$, every matrix $A\in\MN{0}$ is zero. Choose $i_0\in I$, set
-    $P_{i_0}=\Id_r$ and $P_i=0$ for $i\ne i_0$, and use linearity. This
-    separate case preserves the statement without an additional
-    positive-dimension assumption.
 \end{proof}
 
 \begin{theorem}[Binary Radon--Nikodym theorem for CP maps]
@@ -787,11 +756,10 @@ a common dilation space.
     $V=V_K$, and positive semidefinite operators
     $P_1,P_2:\C^m\to\C^m$ with $P_1+P_2=\Id_m$ such that, for
     $i=1,2$ and every $A\in\MN{D}$,
-    \begin{align}
+    \begin{align*}
         T_i(A)
         &=V^\dagger(A\otimes P_i)V.
-        \label{eq:representations_binary_radon}
-    \end{align}
+    \end{align*}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -805,11 +773,9 @@ a common dilation space.
     \label{rem:cp_radon_nikodym_scope}
     % Source-faithful scope note: Wolf's statement is the finite-family
     % theorem relative to a supplied Stinespring dilation.
-    Theorem~\ref{thm:cp_radon_nikodym_of_stinespring} is Wolf's rectangular
-    finite-family theorem relative to a supplied Stinespring dilation.
-    The binary case in
-    Theorem~\ref{thm:cp_exists_radon_nikodym} instead constructs a common
-    dilation from the Kraus families of $T_1$ and $T_2$.
+    Theorem~\ref{thm:cp_radon_nikodym_of_stinespring} is Wolf's theorem, for a
+    supplied Stinespring dilation; Theorem~\ref{thm:cp_exists_radon_nikodym}
+    constructs a common dilation from the Kraus families of $T_1$ and $T_2$.
 \end{remark}
 
 \begin{theorem}[Open-system representation of quantum channels]
@@ -819,20 +785,18 @@ a common dilation space.
     \uses{def:channel, def:stinespring_v, def:partial_trace}
     Every quantum channel $T:\MN{D}\to\MN{D}$ admits a Stinespring
     isometry $V$ on an ancilla space $\C^r$ such that
-    \begin{align}
-        T(\rho)_{ij}
-        &=\sum_{k=0}^{r-1}(V\rho V^\dagger)_{(i,k),(j,k)}
-          =\tr_r(V\rho V^\dagger).
-        \label{eq:representations_open_system}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            T(\rho) = \tn[trace=y_2]{ V & \\ \rho & \\ V^\dagger & } .
+            \label{eq:representations_open_system}
+        \end{equation}
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:exists_stinespring_isometry_of_cptp,
         thm:stinespring_schrodinger_representation}
-    Apply the existence of an isometric Stinespring dilation
-    (Theorem~\ref{thm:exists_stinespring_isometry_of_cptp}) and the
-    Schr\"odinger-picture identity
+    Combine Theorem~\ref{thm:exists_stinespring_isometry_of_cptp} with
     (\ref{eq:representations_stinespring_schrodinger}).
 \end{proof}
 
@@ -841,15 +805,15 @@ a common dilation space.
     \lean{IsChannel.exists_stinespring_open_system_traceRight}
     \leanok
     \uses{def:channel, def:stinespring_v, def:partial_trace}
-    Every quantum channel $T$ admits an isometric Stinespring dilation
-    $V$ such that $T(\rho)=\tr_E(V\rho V^\dagger)$.
+    Every quantum channel $T:\MN{D}\to\MN{D}$ admits an isometric Stinespring
+    dilation $V$ such that $T(\rho)=\tr_E(V\rho V^\dagger)$ for every
+    $\rho\in\MN{D}$.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:channel_exists_stinespring_open_system}
-    Rewrite the componentwise identity
-    (\ref{eq:representations_open_system}) as a partial trace over the
-    ancilla factor.
+    The line that is closed in (\ref{eq:representations_open_system}) is that of
+    the ancilla.
 \end{proof}
 
 \begin{theorem}[Open-system representation, unitary form]
@@ -861,11 +825,9 @@ a common dilation space.
     environment dimension $r\geq1$ and a unitary
     $U$ on $\C^D\otimes\C^r$ such that, for every matrix
     $\rho$ on $\C^D$,
-    \begin{align}
-        T(\rho)
-        &=\tr_E\!\left(UJ_0\rho J_0^\dagger U^\dagger\right),
-        \label{eq:representations_open_unitary}
-    \end{align}
+    \begin{tnmath}
+        \[ T(\rho) = \tr_E\!\left(UJ_0\rho J_0^\dagger U^\dagger\right) = \tn[trace=y_2]{ U & \\ \rho & e_0 \\ | & e_0^\dagger \\ U^\dagger & } , \]
+    \end{tnmath}
     where $J_0:\C^D\to\C^D\otimes\C^r$, $J_0 x=x\otimes e_0$, is the
     fixed pure-environment insertion of
     Definition~\ref{def:fixed_environment_insertion}.
@@ -880,8 +842,10 @@ a common dilation space.
     $V^\dagger V=\Id=J_0^\dagger J_0$ by
     Theorem~\ref{thm:fixed_environment_insertion},
     Lemma~\ref{lem:exists_unitary_mul_eq_of_gram_eq}
-    gives a unitary $U$ with $V=UJ_0$. Substituting this identity into the
-    partial trace formula gives (\ref{eq:representations_open_unitary}).
+    gives a unitary $U$ with $V=UJ_0$:
+    \begin{tnmath}
+        \[ \tn{ V } = \tn{ U & \\ | & e_0 } \qquad\qquad \tn[trace=y_2]{ V & \\ \rho & \\ V^\dagger & } = \tn[trace=y_2]{ U & \\ \rho & e_0 \\ | & e_0^\dagger \\ U^\dagger & } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Open-system representation]
@@ -898,14 +862,14 @@ a common dilation space.
     $\varphi\in\C^{d'}\otimes\C^{d'}$ and a unitary $U$ on
     $\C^d\otimes\C^{d'}\otimes\C^{d'}$, a space of total dimension
     $d(d')^2$, such that, for every $\rho\in\MN{d}$,
-    \begin{align}
-        T(\rho)
-        &=\tr_{\C^d\otimes\C^{d'}}\!\left[
-          U\bigl(\rho\otimes\ketbra{\varphi}{\varphi}\bigr)U^\dagger
-          \right].
-        \label{eq:representations_open_system_rectangular_unitary}
-    \end{align}
-    Here the partial trace is over the first two tensor factors
+    \begin{tnmath}
+        \begin{equation}
+            T(\rho) = \tr_{\C^d\otimes\C^{d'}}\!\left[U\bigl(\rho\otimes\ketbra{\varphi}{\varphi}\bigr)U^\dagger\right]
+              = \tn[trace=y_1]{ U & \\ \rho & \varphi : gate, green, down=none \\ | & \varphi^\dagger : gate, green, up=none \\ U^\dagger & } .
+            \label{eq:representations_open_system_rectangular_unitary}
+        \end{equation}
+    \end{tnmath}
+    The partial trace is over the first two tensor factors
     $\C^d\otimes\C^{d'}$ and retains the final factor $\C^{d'}$. This is
     \cite[Theorem~2.5, Equation~(2.14)]{Wolf2012Quantum}.
 \end{theorem}
@@ -938,7 +902,10 @@ a common dilation space.
     \leanok
     For finite-dimensional spaces $S,E$ with fixed orthonormal bases and a
     chosen environment basis vector $\ket a$, define
-    $J_a:S\to S\otimes E$ by $J_a\ket s=\ket s\otimes\ket a$.
+    $J_a:S\to S\otimes E$ by $J_a\ket s=\ket s\otimes\ket a$,
+    \begin{tnmath}
+        \[ J_a = \tn{ | & a } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Fixed-environment insertion identities]
@@ -953,8 +920,9 @@ a common dilation space.
     $(UJ_a)_{(s,e),t}=U_{(s,e),(t,a)}$.
 \end{theorem}
 \begin{proof}\leanok
-    Expand the matrix products and use
-    $(J_a)_{(s,e),t}=\delta_{s,t}\delta_{e,a}$.
+    \begin{tnmath}
+        \[ J_a^\dagger J_a = \tn{ | & a^\dagger \\ | & a } = \tn{ | } \qquad J_aA = \tn{ | & a \\ A & } = \tn{ A & | \\ | & a } \qquad (UJ_a)_{(s,e),t} = \tn{ U : up={s,e} & \\ | : down=t & a } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Unitary extension with a prescribed environment input]
@@ -989,7 +957,9 @@ a common dilation space.
     \lean{Matrix.environmentKraus}
     \leanok
     For a matrix $U$ on $S\otimes E$ and basis indices $a,b$ of $E$, set
-    $(K_b)_{s,t}=U_{(s,b),(t,a)}$.
+    \begin{tnmath}
+        \[ (K_b)_{s,t} = \tn{ K : up=s, right=b, down=t } = \tn{ U : up={s,b} & \\ | : down=t & a } = U_{(s,b),(t,a)} . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Reduced map from initialized columns]
@@ -998,12 +968,13 @@ a common dilation space.
     \leanok
     \uses{def:pure_environment_initialization, def:initialized_environment_blocks}
     For arbitrary matrices $U$ on $S\otimes E$ and $X$ on $S$,
-    $\tr_E[U\mathcal I_a(X)U^\dagger]=\sum_bK_bXK_b^\dagger$.
+    \begin{tnmath}
+        \[ \tr_E[U\mathcal I_a(X)U^\dagger] = \tn[trace=y_2]{ U & \\ X & a \\ | & a^\dagger \\ U^\dagger & } = \tn{ K : right=@b \\ X \\ K^\dagger : right=@b } = \sum_bK_bXK_b^\dagger . \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
-    Expand the partial trace and the two matrix products.
-    The matrix $\ketbra{a}{a}$ fixes both input environment indices to $a$;
-    summation over the output environment index gives the stated blocks.
+    The matrix $\ketbra{a}{a}$ fixes both input environment indices to $a$, and
+    the partial trace joins the output environment indices $b$.
 \end{proof}
 
 \begin{theorem}[Normalized Kraus dilation with fixed pure input]
@@ -1016,11 +987,10 @@ a common dilation space.
     $\sum_jK_j^\dagger K_j=\Id_S$, and choose $a\in\{0,\ldots,r-1\}$.
     There is a unitary $U$ on $S\otimes\C^r$ such that, for every
     matrix $X$ on $S$,
-    \begin{align}
+    \begin{align*}
         \sum_jK_jXK_j^\dagger
          & =\tr_{\C^r}\!\left[U\mathcal I_a(X)U^\dagger\right].
-        \label{eq:representations_fixed_input_kraus}
-    \end{align}
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:stinespring_v_conjTranspose_mul,
@@ -1041,12 +1011,10 @@ a common dilation space.
     Choose an environment dimension $R\geq D^2$ and a basis index
     $a\in\{0,\ldots,R-1\}$. There is a unitary $U$ on
     $\C^D\otimes\C^R$ such that, for every $X\in\MN{D}$,
-    \begin{align}
+    \begin{align*}
         T(X) & =\tr_{\C^R}\!\left[
             U\bigl(X\otimes\ketbra{a}{a}\bigr)U^\dagger\right].
-        \label{eq:representations_retained_system_dilation}
-    \end{align}
-    The retained output is the original first factor $\C^D$.
+    \end{align*}
     The same statement holds in arbitrary finite bases of cardinalities
     $D$ and $R$. This is a square-system consequence of the construction in
     \cite[Theorems~2.2 and~2.5]{Wolf2012Quantum}, with a prescribed input
@@ -1071,14 +1039,12 @@ a common dilation space.
     Write $\operatorname{Ad}_U(Z)=UZU^\dagger$. If
     $T=\tr_E\circ\operatorname{Ad}_U\circ\mathcal I_a$, then for any
     reference matrix index set $R$,
-    \begin{align}
+    \begin{align*}
         T\otimes\Id_R
          & =(\tr_E\otimes\Id_R)\circ
         (\operatorname{Ad}_U\otimes\Id_R)\circ
         (\mathcal I_a\otimes\Id_R).
-        \label{eq:representations_environment_reference}
-    \end{align}
-    This is an equality on all system--reference matrices.
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     Tensoring by the identity preserves composition of linear maps.
@@ -1094,7 +1060,12 @@ a common dilation space.
     Let $S,E,F$ be finite-dimensional spaces, and let
     $\Sigma:(S\otimes E)\otimes F\to(S\otimes F)\otimes E$ send
     $\ket{s,e,f}$ to $\ket{s,f,e}$. For a matrix $V$ on $S\otimes F$,
-    define $\widetilde V=\Sigma^\dagger(V\otimes\Id_E)\Sigma$.
+    define $\widetilde V=\Sigma^\dagger(V\otimes\Id_E)\Sigma$. We draw the lines
+    of $E,S,F$ from left to right; then $S$ is a neighbour of both environments,
+    $\Sigma$ is not visible, and
+    \begin{tnmath}
+        \[ \widetilde V = \tn{ | & V : gate, violet, wide=2 & } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Partial traces under exchange of environments]
@@ -1106,23 +1077,23 @@ a common dilation space.
     \uses{def:fresh_environment_action}
     For arbitrary matrices $Z$ on $(S\otimes E)\otimes F$, $Y$ on
     $S\otimes E$, $\tau$ on $F$, and $V$ on $S\otimes F$,
-    \begin{align}
-        \tr_E\tr_F Z & =\tr_F\tr_E(\Sigma Z\Sigma^\dagger),
-        \notag                                                   \\
+    \begin{align*}
+        \tr_E\tr_F Z & =\tr_F\tr_E(\Sigma Z\Sigma^\dagger),\\
         \tr_E[\Sigma(Y\otimes\tau)\Sigma^\dagger]
-                     & =(\tr_EY)\otimes\tau,
-        \notag                                                   \\
+                     & =(\tr_EY)\otimes\tau,\\
         \tr_E[\Sigma\widetilde VZ\widetilde V^\dagger\Sigma^\dagger]
                      & =V\tr_E(\Sigma Z\Sigma^\dagger)V^\dagger.
-        \label{eq:representations_environment_exchange}
-    \end{align}
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:partial_trace_product_isometry}
-    The first identity exchanges the finite sums over the two environment
-    bases. Expanding matrix entries gives the second identity.
-    The third follows from Lemma~\ref{lem:partial_trace_product_isometry}
-    applied to $V\otimes\Id_E$ in the reordered coordinates.
+    The first two identities close the lines of $E$ and $F$ in the other order.
+    In the third, $V$ does not touch the line of $E$ and leaves the trace by
+    Lemma~\ref{lem:partial_trace_product_isometry}, applied to $V\otimes\Id_E$
+    in the reordered coordinates:
+    \begin{tnmath}
+        \[ \tn[trace=y_1]{ | & V : gate, violet, wide=2 & \\ Z : gate, green, wide=3 & & \\ | & V^\dagger : gate, violet, wide=2 & } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Deferring the trace of a correlated environment]
@@ -1132,18 +1103,16 @@ a common dilation space.
     \uses{def:fresh_environment_action}
     For arbitrary matrices $Y$ on $S\otimes E$, $\tau$ on $F$, and $V$
     on $S\otimes F$,
-    \begin{align}
-        \tr_E\tr_F\!\left[\widetilde V(Y\otimes\tau)\widetilde V^\dagger\right]
-         & =\tr_F\!\left[V\bigl((\tr_EY)\otimes\tau\bigr)V^\dagger\right].
-        \label{eq:representations_deferred_environment}
-    \end{align}
-    The matrix $Y$ need not be a tensor product or a density matrix.
+    \begin{tnmath}
+        \[ \tr_E\tr_F\!\left[\widetilde V(Y\otimes\tau)\widetilde V^\dagger\right]
+            = \tn[trace=y_{1,3}]{ | & V : gate, violet, wide=2 & \\ Y & & \tau \\ | & V^\dagger : gate, violet, wide=2 & }
+            = \tr_F\!\left[V\bigl((\tr_EY)\otimes\tau\bigr)V^\dagger\right] . \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:environment_trace_exchange}
-    Apply Theorem~\ref{thm:environment_trace_exchange} with $Z=Y\otimes\tau$.
-    Discarding $E$ first gives $V((\tr_EY)\otimes\tau)V^\dagger$.
-    The remaining trace over $F$ gives~(\ref{eq:representations_deferred_environment}).
+    Apply Theorem~\ref{thm:environment_trace_exchange} with $Z=Y\otimes\tau$:
+    the line of $E$, on the left, may be closed first or last.
 \end{proof}
 
 \begin{theorem}[Composition with one final environment discard]
@@ -1157,27 +1126,41 @@ a common dilation space.
     $C=\widetilde V(U\otimes\Id_F)$ and define
     $\mathcal D_{U,\sigma}(X)=\tr_E[U(X\otimes\sigma)U^\dagger]$.
     For arbitrary matrices $X$ on $S$, $\sigma$ on $E$, and $\tau$ on $F$,
-    \begin{align}
-        \tr_E\tr_F\!\left[C\bigl((X\otimes\sigma)\otimes\tau\bigr)C^\dagger\right]
-         & =\mathcal D_{V,\tau}\bigl(\mathcal D_{U,\sigma}(X)\bigr).
-        \label{eq:representations_deferred_composition}
-    \end{align}
+    \begin{tnmath}
+        \[ \tr_E\tr_F\!\left[C\bigl((X\otimes\sigma)\otimes\tau\bigr)C^\dagger\right]
+            = \tn[trace=y_{1,3}]{ | & V : gate, violet, wide=2 & \\ U & & | \\ \sigma & X & \tau \\ U^\dagger & & | \\ | & V^\dagger : gate, violet, wide=2 & }
+            = \mathcal D_{V,\tau}\bigl(\mathcal D_{U,\sigma}(X)\bigr) . \]
+    \end{tnmath}
     If $V$ is unitary, so is $\widetilde V$; if both $U$ and $V$ are
     unitary, then $C$ is unitary.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:deferred_correlated_environment}
-    Conjugation by $U\otimes\Id_F$ sends
-    $(X\otimes\sigma)\otimes\tau$ to
-    $[U(X\otimes\sigma)U^\dagger]\otimes\tau$.
-    Apply Theorem~\ref{thm:deferred_correlated_environment} to the first
-    factor. Unitarity is preserved by tensoring with an identity, by the
+    Apply Theorem~\ref{thm:deferred_correlated_environment} with
+    $Y=U(X\otimes\sigma)U^\dagger$. Unitarity is preserved by tensoring with an identity, by the
     coordinate permutation $\Sigma$, and by multiplication.
 \end{proof}
 
 %% =========================================================
 \section{POVMs and Naimark dilation}
 \label{sec:povm_naimark}
+
+\begin{tntensors}
+    \tndeclare{K,K_\omega}{gate, gray}
+    \tndeclare{V,V_K,V_1,V_2,\widehat V}{isometry, violet}
+    \tndeclare{V^\dagger,V_1^\dagger,V_2^\dagger}{coisometry, violet}
+    \tndeclare{A,X}{gate, yellow}
+    \tndeclare{\rho}{gate, green}
+    \tndeclare{C,C^\dagger}{gate, blue}
+    \tndeclare{P_i,P_1,P_2,P_{\rm top},R,E_i}{gate, orange}
+    \tndeclare{M,M_i}{gate, gray}
+    \tndeclare{\tau}{gate, green}
+    \tndeclare{U}{gate, blue, wide=2}
+    \tndeclare{U^\dagger}{gate, blue, wide=2}
+    \tndeclare{\varphi}{gate, green, down=none}
+    \tndeclare{\varphi^\dagger}{gate, green, up=none}
+    \tndeclare{\ketbra{i}{i}}{gate, orange}
+\end{tntensors}
 %% =========================================================
 
 \begin{definition}[Positive operator-valued measure]\label{def:povm}
@@ -1186,19 +1169,15 @@ a common dilation space.
     A \emph{positive operator-valued measure} with $n$ outcomes on $\C^D$
     is a family $\{E_i\}_{i=0}^{n-1}$ of positive semidefinite
     operators on $\C^D$ satisfying the resolution of identity
-    \begin{align}
-        \sum_{i=0}^{n-1}E_i
-        &=\Id_D.
-        \label{eq:representations_povm_resolution}
-    \end{align}
+    $\sum_{i=0}^{n-1}E_i=\Id_D$.
 \end{definition}
 
 \begin{lemma}[Unnormalized POVM steering]
     \label{lem:unnormalized_povm_steering}
     \lean{Matrix.exists_povm_of_sum_posSemidef}
     \leanok
-    \uses{def:povm, thm:quantum_steering}
-    Let $\rho\geq0$ act on a finite-dimensional Hilbert space, and let
+    \uses{def:povm}
+    Let $\rho$ act on a finite-dimensional Hilbert space, and let
     $C:\C^r\to\mathcal H$ satisfy $CC^\dagger=\rho$. If
     $\rho=\sum_{i=0}^{n-1}\sigma_i$, where $n\geq1$ and every
     $\sigma_i\geq0$, then there is a POVM $\{P_i\}_{i=0}^{n-1}$ on
@@ -1212,13 +1191,18 @@ a common dilation space.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:quantum_steering}
-    Apply the generalized-inverse construction from quantum steering to the
-    positive summands $\sigma_i$. Their supports lie in the support of
-    $\rho$. The resulting effects sum to the projection onto the part of
-    $\C^r$ seen by $C$; add the complementary projection to one effect.
-    This preserves (\ref{eq:representations_unnormalized_steering}) and makes
-    the effects sum to the identity.
+    \uses{lem:ordered_cp_rectangular_contraction_factorization}
+    Write $\sigma_i=a_i^\dagger a_i$ and stack the matrices $a_i$ into one
+    matrix $A$ with row blocks $a_0,\dots,a_{n-1}$. Then
+    $A^\dagger A=\sum_i\sigma_i=\rho=CC^\dagger$, so
+    Lemma~\ref{lem:ordered_cp_rectangular_contraction_factorization} gives a
+    contraction $K$ with $A=KC^\dagger$. If $k_i$ are the row blocks of $K$,
+    then $a_i=k_iC^\dagger$, and hence $\sigma_i=C\,k_i^\dagger k_i\,C^\dagger$,
+    while $\sum_ik_i^\dagger k_i=K^\dagger K\leq\Id$. The positive matrix
+    $\Id-K^\dagger K$ satisfies
+    $C(\Id-K^\dagger K)C^\dagger=\rho-\sum_i\sigma_i=0$, so adding it to
+    $k_0^\dagger k_0$ changes none of the identities and makes the sum equal
+    to $\Id$. The transposes of the resulting matrices are the effects $P_i$.
 \end{proof}
 
 \begin{theorem}[Environment-induced instruments, supplied Stinespring form]
@@ -1230,20 +1214,22 @@ a common dilation space.
     Let $d\geq1$, let $T:\MN{d}\to\MN{d'}$ be a quantum channel, and let
     $V:\C^d\to\C^{d'}\otimes\C^r$ be a supplied Stinespring matrix such
     that
-    \begin{align}
-        T(\rho)&=\tr_{\C^r}(V\rho V^\dagger).
-        \label{eq:representations_environment_instruments_stinespring}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            T(\rho) = \tr_{\C^r}(V\rho V^\dagger) = \tn[trace=y_2]{ V & \\ \rho & \\ V^\dagger & } .
+            \label{eq:representations_environment_instruments_stinespring}
+        \end{equation}
+    \end{tnmath}
     Suppose $n\geq1$ and
     $T=\sum_{i=0}^{n-1}T_i$, where every
     $T_i:\MN{d}\to\MN{d'}$ is completely positive. Then there is a POVM
     $\{P_i\}_{i=0}^{n-1}$ on $\C^r$ such that, for every $i$ and $\rho$,
-    \begin{align}
-        T_i(\rho)
-        &=\tr_{\C^r}\!\left[(\Id_{d'}\otimes P_i)
-          V\rho V^\dagger\right].
-        \label{eq:representations_environment_instruments_reduced}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            T_i(\rho) = \tr_{\C^r}\!\left[(\Id_{d'}\otimes P_i)V\rho V^\dagger\right] = \tn[trace=y_2]{ | & P_i \\ V & \\ \rho & \\ V^\dagger & } .
+            \label{eq:representations_environment_instruments_reduced}
+        \end{equation}
+    \end{tnmath}
     If $k_i$ is the Kraus rank, equivalently the Choi rank, of $T_i$, then
     $k_i\leq\rank(P_i)$.
 \end{theorem}
@@ -1259,12 +1245,11 @@ a common dilation space.
     $\tau_{T_i}=CP_i^{\mathsf T}C^\dagger$. The Choi identity for inserting
     an environment effect gives
     (\ref{eq:representations_environment_instruments_reduced}). Finally,
-    \begin{align}
+    \begin{align*}
         k_i=\rank(\tau_{T_i})
         =\rank(CP_i^{\mathsf T}C^\dagger)
         \leq\rank(P_i).
-        \notag
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{proposition}[Environment-induced instruments]
@@ -1276,32 +1261,29 @@ a common dilation space.
     Let $d\geq1$ and let $T:\MN{d}\to\MN{d'}$ be a quantum channel.
     Suppose a normalized vector $\varphi\in\C^{d'}\otimes\C^{d'}$ and a
     unitary identification
-    \begin{align}
+    \begin{align*}
         U:\C^d\otimes(\C^{d'}\otimes\C^{d'})
         &\longrightarrow \C^{dd'}\otimes\C^{d'}
-        \notag
-    \end{align}
+    \end{align*}
     are supplied, so both sides have dimension $d(d')^2$, and suppose that
     the system-plus-environment representation from Equation~(2.14) holds:
-    \begin{align}
+    \begin{align*}
         T(\rho)
         &=\tr_{\C^{dd'}}\!\left[
           U\bigl(\rho\otimes\ketbra{\varphi}{\varphi}\bigr)U^\dagger
           \right].
-        \label{eq:representations_environment_instruments_open_system}
-    \end{align}
+    \end{align*}
     If $n\geq1$ and $T=\sum_{i=0}^{n-1}T_i$ is a decomposition into
     completely positive maps $T_i:\MN{d}\to\MN{d'}$, then there is a POVM
-    $\{P_i\}_{i=0}^{n-1}\subset\MN{dd'}$ such that
-    \begin{align}
-        T_i(\rho)
-        &=\tr_{\C^{dd'}}\!\left[
-          (P_i\otimes\Id_{d'})
-          U\bigl(\rho\otimes\ketbra{\varphi}{\varphi}\bigr)U^\dagger
-          \right]
-        \label{eq:representations_environment_induced_instruments}
-    \end{align}
-    for every $i$ and $\rho$. Moreover, the Kraus rank $k_i$ of $T_i$
+    $\{P_i\}_{i=0}^{n-1}\subset\MN{dd'}$ such that, for every $i$ and $\rho$,
+    \begin{tnmath}
+        \begin{equation}
+            T_i(\rho) = \tr_{\C^{dd'}}\!\left[(P_i\otimes\Id_{d'})U\bigl(\rho\otimes\ketbra{\varphi}{\varphi}\bigr)U^\dagger\right]
+              = \tn[trace=y_1]{ P_i & | \\ U & \\ \rho & \varphi \\ | & \varphi^\dagger \\ U^\dagger & } .
+            \label{eq:representations_environment_induced_instruments}
+        \end{equation}
+    \end{tnmath}
+    Moreover, the Kraus rank $k_i$ of $T_i$
     satisfies $k_i\leq\rank(P_i)$. This is
     \cite[Proposition~(Environment induced instruments), Equation~(2.15)]
     {Wolf2012Quantum}.
@@ -1313,9 +1295,8 @@ a common dilation space.
     output factors. This gives a supplied Stinespring matrix
     $V:\C^d\to\C^{d'}\otimes\C^{dd'}$ satisfying
     (\ref{eq:representations_environment_instruments_stinespring}). Apply
-    Theorem~\ref{thm:environment_induced_instruments_stinespring} and rewrite
-    its effect-insertion formula in the original environment-first tensor
-    order. The result is
+    Theorem~\ref{thm:environment_induced_instruments_stinespring}; in the
+    environment-first tensor order its formula is
     (\ref{eq:representations_environment_induced_instruments}), with the same
     rank bound.
 \end{proof}
@@ -1339,8 +1320,7 @@ a common dilation space.
 \end{theorem}
 
 \begin{proof}\leanok
-    Sum the identities $E_i=M_i^\dagger M_i$ and use the defining
-    resolution of the identity for the POVM.
+    The effects $E_i=M_i^\dagger M_i$ sum to the identity.
 \end{proof}
 
 \begin{definition}[Naimark isometry]\label{def:naimark_isometry}
@@ -1348,29 +1328,19 @@ a common dilation space.
     \leanok
     \uses{def:naimark_kraus, def:stinespring_v}
     The \emph{Naimark isometry} $V:\C^D\to\C^D\otimes\C^n$ of a POVM
-    is the Stinespring-type construction
-    \begin{align}
-        V
-        &=\sum_{i=0}^{n-1}M_i\otimes\ket{i},
-        \notag\\
-        V_{(a,i),k}
-        &=(M_i)_{a,k}.
-        \label{eq:representations_naimark_isometry}
-    \end{align}
+    is $V=\sum_{i=0}^{n-1}M_i\otimes\ket{i}$,
+    \begin{tnmath}
+        \[ V_{(a,i),k} = \tn{ V : up={a,i}, down=k } = \tn{ M : up=a, right=i, down=k } = (M_i)_{a,k} . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Naimark projective measurement]\label{def:naimark_projection}
     \lean{POVM.naimarkProjection, POVM.naimarkProjection_apply}
     \leanok
     The \emph{Naimark projectors} on $\C^D\otimes\C^n$ are
-    \begin{align}
-        P_i
-        &=\Id_D\otimes\ketbra{i}{i},
-        \notag\\
-        (P_i)_{(a,b),(c,d)}
-        &=\delta_{a,c}\delta_{b,i}\delta_{d,i}.
-        \label{eq:representations_naimark_projectors}
-    \end{align}
+    \begin{tnmath}
+        \[ P_i = \Id_D\otimes\ketbra{i}{i} = \tn{ | & \ketbra{i}{i} } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Naimark isometry condition]\label{thm:naimark_isometry_isometry}
@@ -1382,9 +1352,8 @@ a common dilation space.
 
 \begin{proof}
     \leanok
-    The Stinespring Gram identity gives
-    $V^\dagger V=\sum_iM_i^\dagger M_i=\sum_iE_i=\Id_D$
-    by the resolution of identity.
+    By the Stinespring Gram identity,
+    $V^\dagger V=\sum_iM_i^\dagger M_i=\sum_iE_i=\Id_D$.
 \end{proof}
 
 \begin{theorem}[Naimark projectors form a projective measurement]
@@ -1395,27 +1364,14 @@ a common dilation space.
         POVM.naimarkProjection_sum_eq_one}
     \leanok
     \uses{def:naimark_projection}
-    The Naimark projectors satisfy
-    \begin{align}
-        P_i^2
-        &=P_i,
-        \notag\\
-        P_i^\dagger
-        &=P_i,
-        \notag\\
-        i\ne j
-        &\Rightarrow P_iP_j=0,
-        \notag\\
-        \sum_iP_i
-        &=\Id_{\C^D\otimes\C^n}.
-        \notag
-    \end{align}
+    The Naimark projectors satisfy $P_i^2=P_i$, $P_i^\dagger=P_i$, $P_iP_j=0$
+    for $i\ne j$, and $\sum_iP_i=\Id_{\C^D\otimes\C^n}$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Each identity follows from direct entrywise computation using the
-    delta-function form in (\ref{eq:representations_naimark_projectors}).
+    The projectors $\ketbra{i}{i}$ of the standard basis of $\C^n$ have these
+    properties.
 \end{proof}
 
 \begin{theorem}[Naimark dilation]\label{thm:naimark_recovers_povm}
@@ -1430,14 +1386,10 @@ a common dilation space.
 
 \begin{proof}
     \leanok
-    Computing entrywise,
-    \begin{align}
-        (V^\dagger P_iV)_{k,\ell}
-        &=\sum_a\overline{(M_i)_{a,k}}(M_i)_{a,\ell}
-          =(M_i^\dagger M_i)_{k,\ell}
-          =(E_i)_{k,\ell}.
-        \notag
-    \end{align}
+    The projection fixes the environment index of $V^\dagger$ and of $V$ to $i$:
+    \begin{tnmath}
+        \[ V^\dagger P_iV = \tn{ V^\dagger & \\ | & \ketbra{i}{i} \\ V & } = \tn{ M_i^\dagger : gate, gray \\ M_i } = M_i^\dagger M_i = E_i . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Existential Naimark dilation]\label{thm:exists_naimark_dilation}
@@ -1451,7 +1403,7 @@ a common dilation space.
 
 \begin{proof}
     \leanok
-    Take $r=n$ and the explicit witnesses $V=\sum_iM_i\otimes\ket{i}$
+    Take $r=n$, $V=\sum_iM_i\otimes\ket{i}$
     and $P_i=\Id_D\otimes\ketbra{i}{i}$.
 \end{proof}
 
@@ -1461,9 +1413,11 @@ a common dilation space.
     \leanok
     \uses{thm:naimark_isometry_isometry, thm:naimark_projection_axioms,
         thm:naimark_recovers_povm}
-    A \emph{Naimark dilation} of a POVM $\{E_i\}$ consists of an isometry
-    $V$ into a larger Hilbert space together with a projective measurement
-    $\{P_i\}$ there such that $E_i=V^\dagger P_iV$ for all $i$.
+    A \emph{Naimark dilation} of a POVM $\{E_i\}_{i=0}^{n-1}$ on $\C^D$
+    consists of an isometry $V:\C^D\to\C^D\otimes\C^r$, for some $r$, and
+    orthogonal projections $P_0,\dots,P_{n-1}$ on $\C^D\otimes\C^r$ with
+    $P_iP_j=0$ for $i\ne j$ and $\sum_iP_i=\Id$, such that
+    $E_i=V^\dagger P_iV$ for all $i$.
 \end{definition}
 
 \begin{theorem}[Canonical dilation satisfies the Naimark dilation axioms]
@@ -1478,9 +1432,8 @@ a common dilation space.
 
 \begin{proof}
     \leanok
-    Combine the previously proved identities $V^\dagger V=\Id_D$,
-    $P_i^2=P_i$, $P_i^\dagger=P_i$, $P_iP_j=0$ for $i\ne j$,
-    $\sum_iP_i=\Id$, and $V^\dagger P_iV=E_i$.
+    Combine Theorems~\ref{thm:naimark_isometry_isometry},
+    \ref{thm:naimark_projection_axioms} and~\ref{thm:naimark_recovers_povm}.
 \end{proof}
 
 \begin{theorem}[Concrete uniqueness for canonical projectors]
@@ -1521,13 +1474,9 @@ a common dilation space.
     $\psi_i$ is recovered as $\psi_i(j)=U_{i,\,j}$ for
     $j=0,\dots,d-1$.
 
-    Unlike \ref{thm:exists_naimark_dilation}, whose ambient Hilbert space
-    is $\C^D\otimes\C^n$ of dimension $D\cdot n$, this theorem yields the
-    sharp $n$-dimensional ambient space asserted by
-    \cite[Theorem ``Neumark's theorem'']{Wolf2012Quantum}.
-
-    The corresponding corollary starts from a positive operator-valued
-    measure with an explicit rank-one decomposition.
+    The ambient space has the sharp dimension $n$ asserted by
+    \cite[Theorem ``Neumark's theorem'']{Wolf2012Quantum}, instead of the
+    $D\cdot n$ of \ref{thm:exists_naimark_dilation}.
 \end{theorem}
 
 \begin{proof}
@@ -1543,8 +1492,7 @@ a common dilation space.
     unitary $U\in U(n)$ with $\Psi=UJ$, hence
     $\psi_i(j)=U_{i,\iota(j)}$ where $\iota:\Fin{d}\to\Fin{n}$ is the
     natural inclusion.  The rows of $U$ are the required orthonormal
-    basis.  The corollary extracts the vectors from a POVM whose
-    effects are given in rank-one form and applies the main theorem.
+    basis.
 \end{proof}
 
 \begin{definition}[POVM from a PSD resolution of identity on a dilation]
@@ -1555,8 +1503,7 @@ a common dilation space.
     and a family $\{P_i\}_{i=0}^{n-1}$ of positive semidefinite operators on
     $\C^{d'}$ summing to the identity, the pulled-back operators
     $E_i:=V^\dagger P_iV$ form a POVM. In particular, any projective
-    measurement on the dilation (a special case of a PSD resolution of
-    identity) pulls back to a POVM.
+    measurement on the dilation pulls back to a POVM.
 \end{definition}
 
 \begin{definition}[Quantum instrument]\label{def:instrument}
@@ -1605,12 +1552,11 @@ a common dilation space.
 \begin{proof}
     \leanok
     Linearity of trace and trace preservation of $\sum_i\Phi_i$ give
-    \begin{align}
+    \begin{align*}
         \sum_i\tr(\Phi_i(\rho))
         &=\tr\left(\left(\sum_i\Phi_i\right)(\rho)\right)
          =\tr(\rho).
-        \notag
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{theorem}[Non-negativity of instrument probabilities]
@@ -1668,10 +1614,17 @@ a common dilation space.
 
 \begin{proof}\leanok
     \uses{def:sandwich_output_trace_distance}
-    Both outputs are pure and normalized. Their vector overlap is
-    the pairing of the joint input with $(V^\dagger W)\otimes I_R$,
-    which equals $\tr(V^\dagger W\rho)$ by the defining trace
-    identity of the partial trace. Substitute this overlap in the
+    \begin{tntensors}
+        \tndeclare{u}{state, green, wide=2}
+        \tndeclare{u^\dagger}{state, green, wide=2, down}
+        \tndeclare{V^\dagger,W}{gate, violet}
+        \tndeclare{\rho}{gate, green}
+    \end{tntensors}
+    Both outputs are pure and normalized, with the overlap
+    \begin{tnmath}
+        \[ \left\langle (V\otimes I_R)u,(W\otimes I_R)u\right\rangle = \tn{ u^\dagger & \\ V^\dagger & | \\ W & | \\ u & } = \tn[trace=y]{ V^\dagger \\ W \\ \rho } = \tr(V^\dagger W\rho) . \]
+    \end{tnmath}
+    Substitute this overlap in the
     trace-distance formula for two pure states. This is the marginal
     reduction used in \cite[Theorem~3.55]{Watrous2018TheoryQuantumInformation}.
 \end{proof}
@@ -1730,9 +1683,7 @@ a common dilation space.
     system marginal whose overlap modulus is at least $a$.
     The pure-input formula and the spectral extension give the
     upper bound. Purify a minimizing system density matrix on a copy
-    of the input space to attain the bound. The proof does not yet
-    reduce the maximizing joint input to a product state and does
-    not use arbitrary, possibly non-Hermitian, inputs.
+    of the input space to attain the bound.
 \end{proof}
 
 \begin{corollary}[Perfect finite-reference discrimination]

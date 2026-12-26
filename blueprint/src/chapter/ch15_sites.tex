@@ -7,9 +7,21 @@ $\mathcal H_X=\bigotimes_{v\in V}\C^{X_v}$, whose standard basis is indexed by
 the configurations $\sigma\in\prod_{v\in V}X_v$. A region is a subset
 $D\subseteq V$; its configurations are the elements of $X_D=\prod_{v\in D}X_v$.
 One local dimension $d$ is the case $X_v=\{0,\dots,d-1\}$ for every $v$, and
-site-dependent dimensions $n_v$ are the case $X_v=\{0,\dots,n_v-1\}$. No basis
-set is required to be nonempty unless stated: if some $X_v$ is empty, then
-$\mathcal H_X=0$ and the statements below hold trivially.
+site-dependent dimensions $n_v$ are the case $X_v=\{0,\dots,n_v-1\}$. If some
+$X_v$ is empty, then $\mathcal H_X=0$.
+
+In the pictures of operators each wire is a region of sites, often a region $D$ on the left and its complement on the
+right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices each dot is a site.
+
+\begin{tntensors}
+    \tndeclare{A,B,C,p}{gate, red}
+    \tndeclare{K,K',L,R}{gate, orange}
+    \tndeclare{m_D,m_{D^c}}{gate, yellow}
+    \tndeclare{U,U^\dagger}{gate, blue}
+    \tndeclare{\psi}{state, green, wide=2}
+    \tndeclare{\sigma_D,\sigma_{D'},\sigma_R,\rho_B,\rho_D}{gate, green}
+    \tndeclare{Z}{gate, gray}
+\end{tntensors}
 
 \section{Configurations and cuts}
 \label{sec:sites_config}
@@ -27,6 +39,10 @@ $\mathcal H_X=0$ and the statements below hold trivially.
     $X_V\to X_D\times X_{V\setminus D}$, $\sigma\mapsto(\sigma|_D,
         \sigma|_{V\setminus D})$. Two configurations have the same part on $D$
     exactly when they agree at every site of $D$, and likewise outside $D$.
+    For $18$ sites:
+    \begin{tnmath}
+        \[ \tn[lattice]{ D : region, orange, left \on (2,1)..(4,2) \\ : point \for x=1..6, y=1..3 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Terms crossing a cut]
@@ -37,6 +53,10 @@ $\mathcal H_X=0$ and the statements below hold trivially.
     crossing the cut at $B$ are
     $\mathcal I_\times=\{i\in I:D_i\cap B\neq\emptyset\text{ and }
         D_i\setminus B\neq\emptyset\}$ \cite{OpenAI2026AreaLaw}.
+    For the regions $\{i,i+1\}$ on a chain, the terms crossing the cut at $B$ are the red bonds:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ B : region, blue, above \on (4,1)..(8,1) \\ \wire (x,1), (x+1,1) \for x=1..2 \\ \wire (3,1), (4,1) : red \\ \wire (x,1), (x+1,1) \for x=4..7 \\ \wire (8,1), (9,1) : red \\ \wire (x,1), (x+1,1) \for x=9..10 \\ : point \for x=1..11 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Crossing terms of complementary regions]
@@ -113,6 +133,9 @@ $\mathcal H_X=0$ and the statements below hold trivially.
     Let $D\cap D'=\emptyset$, $A\in\mathcal A_D$ and $B\in\mathcal A_{D'}$.
     Then $(AB)_{\sigma\tau}=A_{\sigma\rho}B_{\rho\tau}$, where $\rho$ equals
     $\tau$ on $D$ and $\sigma$ elsewhere, and $AB=BA$.
+    \begin{tnmath}
+        \[ AB = \tn[up={D,D'}]{ A & | \\ | & B } = \tn[up={D,D'}]{ | & B \\ A & | } = BA\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     In $(AB)_{\sigma\tau}=\sum_{\rho}A_{\sigma\rho}B_{\rho\tau}$ the factor
@@ -165,10 +188,12 @@ $\mathcal H_X=0$ and the statements below hold trivially.
     \lean{Matrix.fermionSign, Matrix.fermionLower, Matrix.annihilation, Matrix.fermionParity}
     \leanok
     Let the fermionic modes form a finite linearly ordered set $\alpha$. The Fock space has the
-    basis of occupation configurations $\alpha\to\{0,1\}$. The annihilation operator of a mode $a$
-    is $c_a=Z\otimes\cdots\otimes Z\otimes\sigma\otimes1\otimes\cdots\otimes1$, with
-    $Z=\operatorname{diag}(1,-1)$ on the modes before $a$, $\sigma=\lvert0\rangle\langle1\rvert$ at $a$
-    and the identity after $a$. The parity is $P=Z\otimes\cdots\otimes Z$.
+    basis of occupation configurations $\alpha\to\{0,1\}$. With one wire for every mode, in the
+    order of $\alpha$, $Z=\operatorname{diag}(1,-1)$, and $\sigma=\lvert0\rangle\langle1\rvert$ on the
+    wire of $a$, the annihilation operator of a mode $a$ and the parity are
+    \begin{tnmath}
+        \[ c_a = \tn{ Z & \cdots & Z & \sigma : gate, orange & | & \cdots & | }\,, \qquad\qquad P = \tn{ Z & \cdots & Z & Z & Z & \cdots & Z }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Canonical anticommutation relations]
@@ -306,10 +331,11 @@ $\mathcal H_X=0$ and the statements below hold trivially.
     $\mathcal H_X=\C^{X_D}\otimes\C^{X_{V\setminus D}}$, read in the
     coordinates of $\mathcal H_X$ through the cut along $D$. Its matrix element
     $(K\otimes1)_{\sigma\tau}$ is $K_{\sigma|_D,\tau|_D}$ if $\sigma$ and $\tau$
-    agree outside $D$, and $0$ otherwise. On a vector $\psi$ it acts by
-    $((K\otimes1)\psi)(\sigma)=\sum_aK_{\sigma|_D,a}\,\psi(a,\sigma|_{V\setminus D})$,
-    the sum over the configurations $a$ of $D$. For a diagonal matrix
-    $\operatorname{diag}(d)$ this is $d(\sigma|_D)\,\psi(\sigma)$.
+    agree outside $D$, and $0$ otherwise:
+    \begin{tnmath}
+        \[ K\otimes1 = \tn[up={D,V\setminus D}]{ K & | }\,, \qquad\qquad (K\otimes1)\psi = \tn[up={D,V\setminus D}]{ K & | \\ \psi & }\,. \]
+    \end{tnmath}
+    For a diagonal matrix, $((\operatorname{diag}(d)\otimes1)\psi)(\sigma)=d(\sigma|_D)\,\psi(\sigma)$.
 \end{definition}
 
 \begin{lemma}[Placement is a unital $*$-homomorphism]
@@ -406,13 +432,11 @@ $\mathcal H_X=0$ and the statements below hold trivially.
     \leanok
     \uses{cor:sites_product_induction}
     Let $\sigma_v$ be matrices on $\C^{X_v}$ with $\operatorname{tr}\sigma_v=1$, and let
-    $A\in\mathcal A_D$ and $B\in\mathcal A_{D'}$ with $D\cap D'=\emptyset$. Then
-    \begin{align}
-        \operatorname{tr}\Bigl(\bigl(\textstyle\bigotimes_v\sigma_v\bigr)AB\Bigr)
-         & =\operatorname{tr}\Bigl(\bigl(\textstyle\bigotimes_v\sigma_v\bigr)A\Bigr)
-        \operatorname{tr}\Bigl(\bigl(\textstyle\bigotimes_v\sigma_v\bigr)B\Bigr).
-        \notag
-    \end{align}
+    $A\in\mathcal A_D$ and $B\in\mathcal A_{D'}$ with $D\cap D'=\emptyset$. With
+    $\sigma_S=\bigotimes_{v\in S}\sigma_v$ and $R=V\setminus(D\cup D')$,
+    \begin{tnmath}
+        \[ \operatorname{tr}(\sigma_VAB) = \tn[trace=y]{ A & B & | \\ \sigma_D & \sigma_{D'} & \sigma_R } = \operatorname{tr}(\sigma_VA)\operatorname{tr}(\sigma_VB)\,. \]
+    \end{tnmath}
     Without the normalization of the $\sigma_v$, the left side multiplied by
     $\operatorname{tr}\bigotimes_v\sigma_v$ equals the right side.
 \end{lemma}
@@ -455,12 +479,11 @@ $\mathcal H_X=0$ and the statements below hold trivially.
     \[
         \bigotimes_{v\in V}m_v=m_D\otimes m_{V\setminus D}.
     \]
-    If $K$ and $K'$ are matrices on $\C^{X_D}$ and $\C^{Y_D}$ with
-    $m_DK'=Km_D$, then
-    \[
-        \Bigl(\bigotimes_{v\in V}m_v\Bigr)(K'\otimes1)
-        =(K\otimes1)\Bigl(\bigotimes_{v\in V}m_v\Bigr).
-    \]
+    For matrices $K$ and $K'$ on $\C^{X_D}$ and $\C^{Y_D}$, with $D^c=V\setminus D$,
+    \begin{tnmath}
+        \[ \tn{ m_D \\ K' } = \tn{ K \\ m_D }  \qquad\Longrightarrow\qquad \tn{ m_D & m_{D^c} \\ K' & | } = \tn{ K & | \\ m_D & m_{D^c} }\,, \]
+    \end{tnmath}
+    that is, $(\bigotimes_vm_v)(K'\otimes1)=(K\otimes1)\bigotimes_vm_v$.
     The product $\bigotimes_vm_v$ vanishes if and only if some $m_v$ does. If $X=Y$
     and $m_v=1$ for $v\notin D$, then $\bigotimes_vm_v=m_D\otimes1$. If $m_{V\setminus D}\neq0$, then
     $(K\otimes1)\bigotimes_vm_v=0$ if and only if $Km_D=0$.
@@ -468,12 +491,7 @@ $\mathcal H_X=0$ and the statements below hold trivially.
 \begin{proof}\leanok
     \uses{lem:elementary_finite_tensor_product_algebra}
     The matrix element of $\bigotimes_vm_v$ is the product over $V$ of the on-site
-    elements, which splits into the products over $D$ and over $V\setminus D$. Then
-    \[
-        (m_D\otimes m_{V\setminus D})(K'\otimes1)=m_DK'\otimes m_{V\setminus D}
-        =Km_D\otimes m_{V\setminus D}=(K\otimes1)(m_D\otimes m_{V\setminus D}).
-    \]
-    If some $m_v=0$, every element of $\bigotimes_vm_v$ has a zero factor. Otherwise each
+    elements, which splits into the products over $D$ and over $V\setminus D$. If some $m_v=0$, every element of $\bigotimes_vm_v$ has a zero factor. Otherwise each
     $m_v$ has a nonzero entry $(m_v)_{a_vb_v}$, and the element of $\bigotimes_vm_v$ at
     $(a,b)$ is their product. For $m_v=1$ outside $D$ the second
     factor of the cut is $1$. Finally
@@ -554,7 +572,7 @@ $\mathcal H_X=0$ and the statements below hold trivially.
     and the extension from $R$ to $R$ is the identity map. The extension is a unital
     $*$-homomorphism, does not increase the operator norm, and its range is supported on
     $R$ in the system of sites of $U$. In particular every operator placed on $R$ is
-    placed on $U$, with no condition on the basis sets.
+    placed on $U$.
 \end{lemma}
 \begin{proof}\leanok
     Both sides of each identity have the element $K_{\sigma|_R,\tau|_R}$ when $\sigma$
@@ -637,6 +655,10 @@ $D$. This section places a matrix between two such systems.
     $K_{y|_D,x|_D}$ if $y$ and $x$ agree outside $D$, and $0$ otherwise. In the
     coordinates of the cuts, $(K\otimes1)_{(a,z),(b,z)}=K_{ab}$ for every
     configuration $z$ outside $D$.
+    The basis sets change on the left wire only:
+    \begin{tnmath}
+        \[ K\otimes1 = \tn{ K : up=Y_D, down=X_D & | }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Algebra of placements between two systems]
@@ -654,10 +676,9 @@ $D$. This section places a matrix between two such systems.
     multiples and finite sums to the same combinations of placements. If
     a third system $W$ agrees with $Y$ outside $D$ and $K'$ is a matrix from
     $\C^{Y_D}$ to $\C^{W_D}$, then
-    \begin{align*}
-        (K'\otimes1)(K\otimes1) & =K'K\otimes1,       &
-        (K\otimes1)^\dagger     & =K^\dagger\otimes1,
-    \end{align*}
+    \begin{tnmath}
+        \[ (K'\otimes1)(K\otimes1) = \tn{ K' : up=W_D & | \\ K : down=X_D & | } = \tn{ K'K : gate, orange, up=W_D, down=X_D & | }\,, \qquad\qquad (K\otimes1)^\dagger = K^\dagger\otimes1\,, \]
+    \end{tnmath}
     where the adjoint is placed from $Y$ to $X$. The placement does not increase
     the operator norm, $\lVert K\otimes1\rVert\le\lVert K\rVert$. For a single site
     $v_0$ and a matrix $A$ from $\C^{X_{v_0}}$ to $\C^{Y_{v_0}}$, the same matrix
@@ -777,6 +798,10 @@ $D$. This section places a matrix between two such systems.
     $w(W)$: it acts as $K$ on the sites $w(u)$ and as the identity elsewhere. Its matrix
     element at $(\sigma,\tau)$ is $K_{\sigma\circ w,\tau\circ w}$ if $\sigma$ and $\tau$
     agree outside $w(W)$, and $0$ otherwise.
+    For $W=\{1,2,3\}$ and an injection into a chain of eight sites:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ \wire (3,3), (2,1) : ->, orange \\ \wire (4,3), (7,1) : ->, orange \\ \wire (5,3), (4,1) : ->, orange \\ : point \for x=3..5, y=3 \\ : point \for x=1..8, y=1 \\ : point, red \at (2,1), (4,1), (7,1) \\ W : brace, above \on (3,3)..(5,3) \\ V : brace, below \on (1,1)..(8,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Placement along an injection is a unital $*$-homomorphism]
@@ -876,6 +901,11 @@ $D$. This section places a matrix between two such systems.
     placement along $w$ and $P_\pi$ moves the content of every site $v$ to $\pi(v)$. For a
     permutation $\rho$ of $W$, the placement along $w$ of $P_\rho$ is $P_{\rho'}$, where
     $\rho'$ is $w\rho w^{-1}$ on the image of $w$ and the identity elsewhere.
+    For $W$ of one site, placed at the first of three, and the cyclic permutation $\pi$ that sends
+    this site to the third one,
+    \begin{tnmath}
+        \[ P_\pi\,(K\otimes1)_w\,P_\pi^* = \tn{ | & \times & \\ \times & & | \\ K & | & | \\ \times & & | \\ | & \times & } = \tn{ | & | & K } = (K\otimes1)_{\pi\circ w}\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The matrix element of $P_\pi AP_\pi^*$ at $(\sigma,\tau)$ is that of $A$ at
@@ -948,17 +978,15 @@ $D$. This section places a matrix between two such systems.
     \leanok
     \uses{def:sites_place}
     For a region $D$ put $c=|X_{V\setminus D}|$. The region expectation of an
-    operator $A$ on $\mathcal H_X$ is
-    \begin{align}
-        E_D(A)=c^{-1}\,\Tr_{V\setminus D}(A)\otimes1,
-        \label{eq:sites_region_expectation}
-    \end{align}
-    the normalized partial trace over the sites outside $D$, placed on $D$. Its
+    operator $A$ on $\mathcal H_X$ is the normalized partial trace over the sites
+    outside $D$, placed on $D$,
+    \begin{tnmath}
+        \begin{equation} E_D(A) = \frac1c\,\Tr_{V\setminus D}(A)\otimes1 = \frac1c\;\tn[trace=y_2]{ A : wide=2 & & | }\,. \label{eq:sites_region_expectation} \end{equation}
+    \end{tnmath}
+    Its
     matrix element at $(\sigma,\tau)$ is $0$ unless $\sigma$ and $\tau$ agree
     outside $D$, and is then $c^{-1}\sum_{y}A_{(\sigma|_D,y),(\tau|_D,y)}$, the
-    sum running over the configurations $y$ of $V\setminus D$. This is the expectation onto the operators supported on a
-    ball in the quasi-local approximation of the two-dimensional area law, there
-    for one local dimension.
+    sum running over the configurations $y$ of $V\setminus D$.
 \end{definition}
 
 \begin{theorem}[The region expectation is a conditional expectation]
@@ -989,19 +1017,14 @@ $D$. This section places a matrix between two such systems.
 \end{theorem}
 \begin{proof}\leanok
     By~(\ref{eq:sites_region_expectation}), $E_D(A)$ is a multiple of a placed
-    matrix, so it lies in $\mathcal A_D$ by Theorem~\ref{thm:sites_place_range}.
+    matrix, so it lies in $\mathcal A_D$ by Theorem~\ref{thm:sites_place_range}, and
+    $B,C\in\mathcal A_D$ act on the first wire only:
+    \begin{tnmath}
+        \[ E_D(BAC) = \frac1c\;\tn[trace=y_2]{ B & | & | \\ A : wide=2 & & | \\ C & | & | } = \frac1c\;\tn{ B & & & | \\ | & \cap & & | \\ A : wide=2 & & | & | \\ | & \cup & & | \\ C & & & | } = B\,E_D(A)\,C\,. \]
+    \end{tnmath}
     In the coordinates of the cut along $D$, write $W_{yy'}=c^{-1/2}\,
         (1\otimes\ket{y}\!\bra{y'})$ for configurations $y,y'$ of $V\setminus D$.
-    Entrywise,
-    \begin{align}
-        \sum_{y,y'}(1\otimes\ket{y'}\!\bra{y})\,M\,(1\otimes\ket{y}\!\bra{y'})
-        =\Tr_{V\setminus D}(M)\otimes1,
-        \label{eq:sites_region_conjugation}
-    \end{align}
-    so $E_D(A)=\sum_{y,y'}W_{yy'}^*AW_{yy'}$. Each $W_{yy'}$ and its adjoint act
-    as the identity on $D$, hence commute with every $K\otimes1$, that is, by
-    Theorem~\ref{thm:sites_place_range}, with every element of $\mathcal A_D$;
-    this gives $E_D(BAC)=B\,E_D(A)\,C$. From
+    Then $E_D(A)=\sum_{y,y'}W_{yy'}^*AW_{yy'}$. From
     Definition~\ref{def:sites_region_expectation},
     $\Tr_{V\setminus D}(1)=c\cdot1$, so $E_D(1)=1$ when $c\neq0$; when $c=0$
     the space $\mathcal H_X$ is zero. Hence $\sum_{y,y'}W_{yy'}^*W_{yy'}=1$, and
@@ -1280,6 +1303,10 @@ $D$. This section places a matrix between two such systems.
         =\sum_j\bigotimes_v(K^v_{j_v})^\dagger K^v_{j_v}$. Entrywise this is a sum over
     $j\in\prod_v\Omega_v$ of products over $v$, which is the product over $v$ of the sums
     over $\Omega_v$. If every $E_v$ is $1$, the product operator of the identities is $1$.
+    For two sites,
+    \begin{tnmath}
+        \[ \sum_{\omega,\omega'}\;\tn{ K_\omega^\dagger : blue & K_{\omega'}^\dagger : blue \\ K_\omega : blue & K_{\omega'} : blue } = \tn{ E_1 : gate, red & E_2 : gate, red }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \section{Blocking sites}
@@ -1296,6 +1323,10 @@ $D$. This section places a matrix between two such systems.
     are those of $X$, by the bijection of Lemma~\ref{lem:sites_partition} for the
     partition into the blocks, and the configurations of a region $D'$ of blocks are
     those of its preimage $f^{-1}(D')$.
+    Blocks of two by two sites of a square lattice:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ : region, blue \on (2*k-1,2*l-1)..(2*k,2*l) \for k=1..4, l=1..2 \\ : point \for x=1..8, y=1..4 } \qquad\longrightarrow\qquad \tn[lattice, gap=1.6]{ : point, blue \for x=1..4, y=1..2 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Blocking commutes with placement]
@@ -1324,6 +1355,10 @@ $D$. This section places a matrix between two such systems.
     The entry of $\bigotimes_vm_v$ at a pair of configurations is $\prod_{v\in V}$ of the
     entries of $m_v$, and $V$ is the disjoint union of the blocks $f^{-1}(b)$, so the product
     over $V$ is the product over $b$ of the products over $f^{-1}(b)$.
+    For four sites in two blocks,
+    \begin{tnmath}
+        \[ \tn{ m_1 : gate, yellow & m_2 : gate, yellow & m_3 : gate, yellow & m_4 : gate, yellow } = \tn{ m_1\otimes m_2 : gate, yellow, wide=2 & & m_3\otimes m_4 : gate, yellow, wide=2 & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \section{Regional pure states and relabelling}
@@ -1333,9 +1368,10 @@ $D$. This section places a matrix between two such systems.
     \lean{ManyBody.cutVector, ManyBody.regionState, ManyBody.regionEntropy}
     \leanok
     For a vector $\psi$ on a finite system with basis types $X_v$, let
-    $\rho_D=\operatorname{Tr}_{D^c}|\psi\rangle\langle\psi|$ and
-    $S_\psi(D)=-\operatorname{Tr}(\rho_D\log\rho_D)$, with $0\log0=0$.
-    Neither the vector nor its regional state is required to be normalized.
+    \begin{tnmath}
+        \[ \rho_D = \operatorname{Tr}_{D^c}|\psi\rangle\langle\psi| = \tn[trace=y_2, up=D, down=D]{ \psi & \\ \bar\psi : down & } \]
+    \end{tnmath}
+    and $S_\psi(D)=-\operatorname{Tr}(\rho_D\log\rho_D)$, with $0\log0=0$.
 \end{definition}
 
 \begin{lemma}[Regional expectations]
@@ -1348,15 +1384,17 @@ $D$. This section places a matrix between two such systems.
     \uses{def:sites-regional-state, def:sites_place}
     The matrix $\rho_D$ is positive semidefinite and has trace $\|\psi\|^2$.
     For every matrix $A$ on $D$,
-    $\langle\psi,(A\otimes I)\psi\rangle=\operatorname{Tr}(\rho_D A)$.
+    \begin{tnmath}
+        \[ \langle\psi,(A\otimes I)\psi\rangle = \tn{ \bar\psi : down & \\ A & | \\ \psi & } = \tn[trace=y]{ A \\ \rho_D } = \operatorname{Tr}(\rho_DA)\,. \]
+    \end{tnmath}
     If $K$ is invertible and commutes with $\rho_D$, conjugating an observable
     supported on $D$ by $K\otimes I$ preserves its expectation in $\psi$.
 \end{lemma}
 \begin{proof}
     \leanok
     Positivity and trace preservation follow from the partial trace.
-    The expectation identity follows by summing the matrix entries in cut
-    coordinates. The final assertion follows by cyclicity of the trace.
+    The wire of $D^c$ closes the loop of $\rho_D$ in the expectation. The final
+    assertion follows by cyclicity of the trace.
 \end{proof}
 
 \begin{lemma}[Disjoint regions]
@@ -1367,9 +1405,12 @@ $D$. This section places a matrix between two such systems.
     \leanok
     \uses{def:sites-regional-state, def:sites_place}
     For disjoint regions $B,C$, their union has configuration space
-    $X_B\times X_C$. Placing $A\otimes K$ on the union equals the product
-    of the placements of $A$ and $K$. The partial trace over $C$ of the
-    regional state on $B\cup C$ equals $\rho_B$.
+    $X_B\times X_C$. The placement of $A\otimes K$ on the union is the product
+    of the placements of $A$ and $K$, and the partial trace over $C$ of the
+    regional state on $B\cup C$ is $\rho_B$:
+    \begin{tnmath}
+        \[ \tn{ A\otimes K : gate, red, wide=2 & } = \tn{ A & | \\ | & K }\,, \qquad\qquad \tn[trace=y_2]{ \rho_{BC} : gate, green, wide=2 & } = \tn{ \rho_B }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -1455,7 +1496,9 @@ $D$. This section places a matrix between two such systems.
     Let $B$ and $P$ be finite sets, and let $A\in\C^{B\times B}$ be positive
     semidefinite with $\tr A=1$ and $\rank A\le|P|$. Then there exists a vector
     $\psi\in\C^{B\times P}$ with $\|\psi\|=1$ and
-    $\operatorname{Tr}_P(\ketbra{\psi}{\psi})=A$.
+    \begin{tnmath}
+        \[ \operatorname{Tr}_P(\ketbra{\psi}{\psi}) = \tn[trace=y_2, up=B, down=B]{ \psi & \\ \bar\psi : down & } = \tn[up=B, down=B]{ A : green }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok
@@ -1463,10 +1506,7 @@ $D$. This section places a matrix between two such systems.
     By Theorem~\ref{thm:exists_gram_on_register}, choose $C\in\C^{B\times P}$
     with $CC^\dagger=A$, and define $\psi\in\C^{B\times P}$ by
     $\psi(b,p)=C_{bp}$. The partial trace of $\ketbra{\psi}{\psi}$ over $P$
-    equals $CC^\dagger=A$. Taking traces gives
-    $\|\psi\|^2=\tr(\ketbra{\psi}{\psi})
-        =\tr(\operatorname{Tr}_P(\ketbra{\psi}{\psi}))=\tr A=1$, and since
-    $\|\psi\|\ge 0$, this yields $\|\psi\|=1$.
+    equals $CC^\dagger=A$, and $\|\psi\|^2=\tr A=1$.
 \end{proof}
 
 \begin{definition}[Cut matrix and cut rank]
@@ -1477,8 +1517,11 @@ $D$. This section places a matrix between two such systems.
     \leanok
     \uses{def:sites_config}
     The cut matrix of a vector $\psi$ on $X_V$ across a region $D$ is the matrix
-    $C_D(\psi)\in\C^{X_D\times X_{V\setminus D}}$ with entries
-    $C_D(\psi)_{\sigma\tau}=\psi(\sigma\tau)$, where $\sigma\tau$ is the
+    $C_D(\psi)\in\C^{X_D\times X_{V\setminus D}}$ with the entries of $\psi$,
+    \begin{tnmath}
+        \[ \tn{ C_D(\psi) : matrix, green, left=\sigma, right=\tau } = \tn{ \psi : up={\sigma,\tau} } = \psi(\sigma\tau)\,, \]
+    \end{tnmath}
+    where $\sigma\tau$ is the
     configuration equal to $\sigma$ on $D$ and to $\tau$ outside $D$. It is linear and
     injective in $\psi$. Its rank is the cut rank of $\psi$ across $D$, the Schmidt rank
     of $\psi$ in $\C^{X_D}\otimes\C^{X_{V\setminus D}}$. On the chain, the cut after
@@ -1558,15 +1601,17 @@ $D$. This section places a matrix between two such systems.
     \leanok
     \uses{def:sites_cut_matrix, def:sites_place, def:sites_supported}
     Let $T$ be an operator from $\C^{X_V}$ to $\C^{Y_V}$ that is $L\otimes R$ in the
-    coordinates of the cut along $D$. Then $C_D(T\psi)=L\,C_D(\psi)\,R^{\mathsf T}$,
+    coordinates of the cut along $D$. Then
+    \begin{tnmath}
+        \[ \tn{ L : up=\sigma & R : up=\tau \\ \psi & } = \tn{ L : matrix, left=\sigma & C_D(\psi) : matrix, green & R^{\mathsf T} : matrix, orange, right=\tau } = C_D(T\psi)_{\sigma\tau}\,, \]
+    \end{tnmath}
     so $T$ does not increase the cut rank across $D$. In particular an operator supported
     on a region contained in $D$ or disjoint from $D$ does not increase the cut rank
     across $D$~\cite[Corollary~6.10]{Schuch2010PEPS}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:sites_place_range}
-    Expand $(T\psi)(\sigma\tau)$ over the configurations glued from the two sides and
-    factor the entries of $T$. The rank of a product is at most the rank of each factor.
+    The rank of a product is at most the rank of each factor.
     An operator supported inside $D$ is the placement $K\otimes I$ of a matrix on $D$,
     and one supported outside $D$ is $I\otimes B$ in cut coordinates.
 \end{proof}
@@ -1584,10 +1629,10 @@ $D$. This section places a matrix between two such systems.
     \leanok
     \uses{lem:sites-regional-expectations, lem:sites_supported_commute}
     For every matrix $A$ on $D$, the placement of $A$ commutes with $U$, so
-    $\langle U\psi,(A\otimes I)U\psi\rangle
-        =\langle\psi,U^*U(A\otimes I)\psi\rangle
-        =\langle\psi,(A\otimes I)\psi\rangle$. The two regional states have the same
-    trace pairing with every $A$, hence are equal.
+    \begin{tnmath}
+        \[ \langle U\psi,(A\otimes I)U\psi\rangle = \tn{ \bar\psi : down & \\ | & U^\dagger \\ A & | \\ | & U \\ \psi & } = \tn{ \bar\psi : down & \\ A & | \\ | & U^\dagger \\ | & U \\ \psi & }  = \tn{ \bar\psi : down & \\ A & | \\ \psi & }\,. \]
+    \end{tnmath}
+    The two regional states have the same trace pairing with every $A$, hence are equal.
 \end{proof}
 
 \begin{theorem}[A unitary polar factor on the same support]
@@ -1648,8 +1693,7 @@ $D$. This section places a matrix between two such systems.
     A bijection of sites, together with bijections of their basis types,
     preserves vector norms. For corresponding regions, the regional matrices
     of a matrix or of a vector are related by the induced basis permutation and have equal entropy.
-    These statements hold for empty basis types and unnormalized vectors. The
-    induced permutation carries $\mathcal A_D$ into $\mathcal A_{D'}$ and commutes
+    The induced permutation carries $\mathcal A_D$ into $\mathcal A_{D'}$ and commutes
     with the region expectation: $P\,E_D(A)\,P^*=E_{D'}(PAP^*)$.
 \end{lemma}
 \begin{proof}
@@ -1706,6 +1750,10 @@ $D$. This section places a matrix between two such systems.
     sites of $A$ and the identity elsewhere. It is a self-adjoint unitary supported on $A$,
     the identity for $A=\emptyset$; conjugation by it maps $\mathcal A_S$ into itself for
     every region $S$, and fixes every operator supported on a region disjoint from $A$.
+    With the two copies in two rows, the exchange on $A$ joins the copies of its sites:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ A : region, orange, above \on (3,1)..(5,2) \\ \wire (x,1), (x,2) : red, <-> \for x=3..5 \\ : point \for x=1..7, y=1..2 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[A local permutation of sites]
@@ -1722,6 +1770,44 @@ $D$. This section places a matrix between two such systems.
     The permutation maps $D$ onto itself. Its matrix entry between $\sigma$ and
     $\tau$ is $1$ exactly when $\tau=\sigma\circ\pi$; this vanishes when $\sigma$
     and $\tau$ differ outside $D$, and depends only on the values on $D$ otherwise.
+\end{proof}
+
+\section{Operator-Schmidt rank two at every cut}
+
+\begin{theorem}[Positive factors along a chain]
+    \label{thm:sites_rank_two_positive_factors}
+    \lean{ManyBody.exists_posSemidef_factors_of_cutRank_le_two}
+    \leanok
+    \uses{def:bipartite_operator_schmidt_rank}
+    Let $\rho\ge0$ be a matrix on sites $1,\dots,N$ with $N\ge1$ and arbitrary
+    finite local dimensions. Suppose that for $0<k<N$ its operator-Schmidt rank
+    between the first $k$ sites and the others is at most two. Then there are
+    positive semidefinite matrices $\sigma^{[s]}_{\alpha\beta}$ on the sites
+    $s$, with $\alpha,\beta\in\{0,1\}$, such that
+    \begin{tnmath}
+        \[ \rho = \sum_{\alpha_0,\dots,\alpha_N}\sigma^{[1]}_{\alpha_0\alpha_1}\otimes\cdots\otimes\sigma^{[N]}_{\alpha_{N-1}\alpha_N} = \tn{ : dot, left=none & \sigma^{[1]} : mpo, green & \sigma^{[2]} : mpo, green & \cdots & \sigma^{[N]} : mpo, green & : dot, right=none }\,. \]
+    \end{tnmath}
+    A dot at an end of the line stands for the sum over its index.
+    This is stronger than \cite[Theorem~2]{DeLasCuevas2019Separability}, which
+    assumes a decomposition of this form with Hermitian factors.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:positive_factors_dimension_two}
+    Let $V_k$ be the span of the blocks of $\rho$ on the sites after the first
+    $k$. Then $V_k\subseteq\MN{d_{k+1}}\otimes V_{k+1}$, and $\dim V_k\le2$
+    for $0<k<N$. More generally, consider a pair $\rho_0,\rho_1\ge0$ in a space
+    whose blocks satisfy these bounds. By
+    Lemma~\ref{lem:positive_factors_dimension_two} there are
+    $\sigma_0,\sigma_1\ge0$ in the space of blocks after the first site,
+    the same for both matrices, and $\tau_{\alpha\beta}\ge0$ with
+    \begin{tnmath}
+        \[ \rho_\alpha = \sum_\beta\tau_{\alpha\beta}\otimes\sigma_\beta = \tn{ \rho : gate, green, wide=4, left=\alpha & & & } = \tn{ \tau : mpo, green, left=\alpha & \sigma : gate, green, wide=3, left & & }\,. \]
+    \end{tnmath}
+    Put $\sigma^{[1]}_{\alpha\beta}=\tau_{\alpha\beta}$
+    and apply the induction hypothesis to the pair $\sigma_0,\sigma_1$ on one
+    site less. For a single site take $\sigma^{[1]}_{\alpha0}=\rho_\alpha$ and
+    $\sigma^{[1]}_{\alpha1}=0$. The theorem is the case $\rho_0=\rho$,
+    $\rho_1=0$.
 \end{proof}
 
 \section{Two replicas}
@@ -1801,13 +1887,13 @@ $D$. This section places a matrix between two such systems.
         F_{R\cap S}^*=F_{R\cap S}A_dF_{R\cap S}^* .
     \]
     Exchanging the copies on the whole support of $A$ swaps the two tensor
-    factors there; comparing matrix entries, using that $A$ acts as the identity
-    off $S$, gives
-    \[
-        F_S(A\otimes1)F_S^*=1\otimes A,\qquad F_S(1\otimes A)F_S^*=A\otimes1,
-        \qquad\text{so}\qquad F_SA_dF_S^*=A_d .
-    \]
-    If $S\subseteq R$ then $R\cap S=S$, and $F_RA_dF_R^*=A_d$.
+    factors there, and $A$ acts as the identity off $S$: with the two copies of $S$ on
+    two wires,
+    \begin{tnmath}
+        \[ F_S(A\otimes1)F_S^* = \tn{ \times & \\ A & | \\ \times & } = \tn{ | & A } = 1\otimes A\,. \]
+    \end{tnmath}
+    Likewise $F_S(1\otimes A)F_S^*=A\otimes1$, so $F_SA_dF_S^*=A_d$. If $S\subseteq R$,
+    then $R\cap S=S$, and $F_RA_dF_R^*=A_d$.
 \end{proof}
 
 
@@ -1823,6 +1909,11 @@ Let $G$ be a graph on the finite set of sites $V$ and let $A\subseteq V$ be a re
     \leanok
     The edge boundary $\partial A$ is the set of edges $\{x,y\}$ of $G$ with exactly
     one endpoint in $A$, each counted once~\cite{OpenAI2026AreaLaw}.
+    For a region of the square lattice, the edge boundary consists of the red edges:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ A : region, blue, left \on (3,2)..(5,3) \\ \wire (x,1), (x+1,1) \for x=1..6 \\ \wire (x,4), (x+1,4) \for x=1..6 \\ \wire (x,y), (x+1,y) \for x=3..4, y=2..3 \\ \wire (1,y), (2,y) \for y=2..3 \\ \wire (6,y), (7,y) \for y=2..3 \\ \wire (x,2), (x,3) \for x=3..5 \\ \wire (x,y), (x,y+1) \for x=1..2, y=1..3 \\ \wire (x,y), (x,y+1) \for x=6..7, y=1..3 \\
+                \wire (2,y), (3,y) : red \for y=2..3 \\ \wire (5,y), (6,y) : red \for y=2..3 \\ \wire (x,1), (x,2) : red \for x=3..5 \\ \wire (x,3), (x,4) : red \for x=3..5 \\ : point \for x=1..7, y=1..4 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Calculus of edge boundaries]
@@ -1889,6 +1980,11 @@ Let $G$ be a graph on the finite set of sites $V$ and let $A\subseteq V$ be a re
     The inner boundary of $A$ is the set of sites of $A$ adjacent to a site outside $A$.
     The endpoint boundary $Z_A$ is the set of endpoints of the edges of $\partial A$; it is
     the union of the inner boundaries of $A$ and of $V\setminus A$~\cite{OpenAI2026AreaLaw}.
+    For a square of $16$ sites, the inner boundary of $A$ is red, and with the orange sites, the inner
+    boundary of $V\setminus A$, it is the endpoint boundary:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ A : region, blue, left \on (3,2)..(6,5) \\ : point \for x=1..8, y=1..6 \\ : point, red \for x=3..6, y=2..5 \\ : point \for x=4..5, y=3..4 \\ : point, orange \for x=3..6, y=1 \\ : point, orange \for x=3..6, y=6 \\ : point, orange \for x=2, y=2..5 \\ : point, orange \for x=7, y=2..5 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Vertex boundaries bound the edge boundary]
@@ -1993,6 +2089,10 @@ supports of bounded range on them.
     endpoint; there are as many positions as edges. They are the positions $p$ with
     $p+1<L$ such that exactly one of $p$ and $p+1$ lies in $D$. The empty region and the
     whole chain have no boundary edges.
+    For $L=11$ and $D=\{0,1,2,6,7\}$ the positions are $2$, $5$ and $7$:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ : region, blue \on (0,1)..(2,1) \\ : region, blue \on (6,1)..(7,1) \\ \wire (x,1), (x+1,1) \for x=0..1 \\ \wire (x,1), (x+1,1) \for x=3..4 \\ \wire (6,1), (7,1) \\ \wire (x,1), (x+1,1) \for x=8..9 \\ \wire (2,1), (3,1) : red \\ \wire (5,1), (6,1) : red \\ \wire (7,1), (8,1) : red \\ : point \for x=0..10 \\ 2 : note, below \on (2,1) \\ 5 : note, below \on (5,1) \\ 7 : note, below \on (7,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[A split support lies near a boundary edge]
@@ -2002,6 +2102,10 @@ supports of bounded range on them.
     \uses{def:sites_chain_boundary}
     A support $X$ of range $R$ that meets a region $D$ and its complement lies in
     the window $\lbrack p+1-R,p+1+R)$ about some boundary edge $p$ of $D$.
+    For $R=2$, a support $X$, the boundary edge $p$ and its window are
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ : region, orange \on (3,1)..(6,1) \\ D : region, blue, above \on (-1,1)..(4,1) \\ \wire (x,1), (x+1,1) \for x=-1..3 \\ \wire (4,1), (5,1) : red \\ \wire (x,1), (x+1,1) \for x=5..8 \\ : point \for x=-1..9 \\ X : brace, above \on (4,1)..(6,1) \\ {[p+1-R,p+1+R)} : brace, below \on (3,1)..(6,1) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Take $u<v$ in $X$ with exactly one of them in $D$. Membership in $D$ changes
@@ -2053,6 +2157,11 @@ supports of bounded range on them.
     is its neighbourhood of radius $r$ in the cycle graph, and two sets are separated by
     $s$ when they are separated by $s$ in the cycle graph. The ball of radius $r$ about $X$
     is the set of sites $x+m$ with $x\in X$ and $\lvert m\rvert\le r$, indices modulo $N$.
+    On the ring of $16$ sites, the ball of radius $2$ about two neighbouring sites, which are red, consists of these and the orange
+    sites:
+    \begin{tnmath}
+        \[ \tn{ \wire (22.5*k:2.2), (22.5*k+22.5:2.2) \for k=0..15 \\ : point \at (22.5*k:2.2) \for k=6..15 \\ : point, orange \at (22.5*k:2.2) \for k=0..5 \\ : point, red \at (22.5*k:2.2) \for k=2..3 }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     A walk of length $\ell$ in the cycle graph moves by $\pm1$ at each step, so its end is
@@ -2105,6 +2214,11 @@ supports of bounded range on them.
     set $R$ of blocks, the sites of the blocks in the ball of radius $r$ about $R$ lie in the
     ball of radius $kr$ about the sites of the blocks in $R$. This is the locality on the
     blocked chain of~\cite[main text]{Piroli2021LOCC}, read on the unblocked chain.
+    For $k=3$ and $r=1$, the blocks in the ball about the block $R$ lie in the ball of radius $3$
+    about its sites:
+    \begin{tnmath}
+        \[ \cdots\;\tn[lattice, gap=1.1]{ : region, orange \on (4,1)..(6,1) \\ R : region, red, above \on (7,1)..(9,1) \\ : region, orange \on (10,1)..(12,1) \\ : region, gray \on (1,1)..(3,1) \\ : region, gray \on (13,1)..(15,1) \\ : point \for x=1..15 }\;\cdots\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     Write a site as $p=jk+t$ with $0\le t<k$. If its block is $j=x+m$ with $x\in R$ and
@@ -2161,6 +2275,10 @@ supports of bounded range on them.
     $x_0<x_1<\dots$ in $\Lambda$. Two sites are adjacent when their positions
     are consecutive integers. A support of range $R$ is a nonempty set of sites
     of diameter at most $R$ in this graph.
+    For $\Lambda=\{0,1,2,4,5,8\}$ the labels are written below the sites:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ \wire (0,1), (1,1) \\ \wire (1,1), (2,1) \\ \wire (4,1), (5,1) \\ : point \at (0,1), (1,1), (2,1), (4,1), (5,1), (8,1) \\ 0 : note, below \on (0,1) \\ 1 : note, below \on (1,1) \\ 2 : note, below \on (2,1) \\ 3 : note, below \on (4,1) \\ 4 : note, below \on (5,1) \\ 5 : note, below \on (8,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Supports of an integer domain]
@@ -2194,6 +2312,11 @@ supports of bounded range on them.
     they differ by one in exactly one coordinate. A support of range $R$ is a
     nonempty set of points of $\Lambda$ any two of which are joined by a walk in
     $\Lambda$ of length at most $R$~\cite{OpenAI2026AreaLaw}.
+    In the following domain the two red points have distance $4$, because walks do not leave
+    $\Lambda$:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ \wire (x,1), (x+1,1) \for x=1..4 \\ \wire (1,1), (1,2) \\ \wire (2,1), (2,2) \\ \wire (1,2), (2,2) \\ \wire (1,2), (1,3) \\ \wire (2,2), (2,3) \\ \wire (1,3), (2,3) \\ \wire (4,1), (4,2) \\ \wire (5,1), (5,2) \\ \wire (4,2), (5,2) \\ : point \for x=1..5, y=1 \\ : point \for x=1..2, y=2..3 \\ : point \for x=4..5, y=2 \\ : point, red \at (2,2), (4,2) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Supports of small range]
@@ -2291,6 +2414,10 @@ supports of bounded range on them.
     to $(x+1,y)$, and its upward edge joins it to $(x,y+1)$. The vertices and
     the edges together form one index set, in which a vertex has the region
     $\{v\}$ and an edge the region of its two endpoints.
+    For $w=5$ and $h=3$, with the vertex $(1,1)$ and its right and upward edges in red,
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ \wire (0,y), (1,y) \for y=0..2 \\ \wire (1,0), (2,0) \\ \wire (1,2), (2,2) \\ \wire (x,y), (x+1,y) \for x=2..3, y=0..2 \\ \wire (x,0), (x,1) \for x=0..4 \\ \wire (0,1), (0,2) \\ \wire (x,1), (x,2) \for x=2..4 \\ \wire (1,1), (2,1) : red \\ \wire (1,1), (1,2) : red \\ : point \for x=0..4, y=0..2 \\ : point, red \at (1,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Edges of the square lattice]

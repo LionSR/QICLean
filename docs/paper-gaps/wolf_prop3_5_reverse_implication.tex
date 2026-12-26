@@ -77,12 +77,9 @@ orientation as Proposition~3.5 of Ref.~\cite{Wolf2012Quantum}:
       \rho\text{ is not separable}.
     \label{eq:wolf_prop3_5_reverse_implication_formal_equivalence}
 \end{align}
-The fixed nonzero-dimensional theorem is
-\leanid{Matrix.exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable}.
-The declaration
-\leanid{Matrix.exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable_all_dimensions}
-states the same equivalence for arbitrary natural-number dimensions and
-handles the zero-dimensional boundary explicitly.\footnote{Formal module:
+The theorem, for all $d,d'\geq0$, is
+\leanid{Matrix.exists_isIndecomposablePositiveMap_iff_exists_isPPT_not_isSeparable};
+if a dimension is zero, both sides are false.\footnote{Formal module:
 \doclink{QICLean/Channel/Entanglement/PPTIndecomposable}.}
 
 The implication from a PPT entangled state to an indecomposable positive map

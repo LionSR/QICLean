@@ -36,13 +36,11 @@
     \label{eq:pure_error_marginal_tail}
     \sum_{j=D}^{n-1}\lambda_j&\le\frac{\delta}{2}.
   \end{align}
-  The approximant need not be normalized. The budget $D$ is unrestricted;
-  tails with $D\ge n$ are empty.
+  Tails with $D\ge n$ are empty.
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:pure_error_missing_overlap,thm:ky_fan_upper_bound}
-  Normalize $\phi$ within the proof. Its coefficient matrix has the same
-  rank as before normalization. The Ky Fan overlap bound gives
+  Normalizing $\phi$ does not change the rank of its coefficient matrix, so the Ky Fan overlap bound gives
   $|\langle\psi,\phi/\|\phi\|\rangle|^2\le\sum_{j<D}\lambda_j$.
   Subtract from $\sum_j\lambda_j=1$ and apply the missing-overlap estimate.
   If $D\ge n$, the assertion follows from nonnegativity of the error.
@@ -52,5 +50,4 @@
 
 These estimates combine the optimized pure-state formula and the spectral-tail
 argument in \cite{Schuch2008EntropyScaling}, lines 160--173 and 247--264
-of the source. They supply the half-error spectral mass directly, without
-applying a continuity inequality to an unnormalized reduced matrix.
+of the source.

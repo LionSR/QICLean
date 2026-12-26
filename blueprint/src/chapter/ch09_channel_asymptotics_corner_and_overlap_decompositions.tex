@@ -1,5 +1,11 @@
 \section{Corner transport and commuting-overlap decompositions}
 
+\begin{tntensors}
+    \tndeclare{V_P,V_Q}{matrix, yellow, taper-right}
+    \tndeclare{V_P^*,V_Q^*}{matrix, yellow, taper-left}
+    \tndeclare{W,W^*}{matrix, blue}
+    \tndeclare{X}{matrix, green}
+\end{tntensors}
 \begin{theorem}[Spatial implementation of an isomorphism between corners]%
     \label{thm:corner_star_isomorphism_partial_isometry}
     \lean{Matrix.exists_partial_isometry_implementing_corner_linearEquiv}
@@ -34,10 +40,15 @@
     Take $U=V_PWV_Q^*$. The identities $V_P^*V_P=I$, $V_Q^*V_Q=I$ and
     $W^*W=WW^*=I$ give the three support identities, and for
     $X\in Q\MN DQ$
-    \[
-        \Psi(X)=\Phi_P\bigl(W(V_Q^*XV_Q)W^*\bigr)=UXU^*.
-    \]
+    \begin{tnmath}
+        \[ \Psi(X) = \Phi_P\bigl(W(V_Q^*XV_Q)W^*\bigr)
+            = \tn{ V_P & W & V_Q^* & X & V_Q & W^* & V_P^* } = UXU^*. \]
+    \end{tnmath}
 \end{proof}
+\begin{tntensors}
+    \tndeclare{X_{AB},R_q}{gate, orange, wide=2}
+    \tndeclare{Y_{BC},S_q}{gate, blue, wide=2}
+\end{tntensors}
 
 \begin{theorem}[Middle-factor coefficients of commuting overlapping operators]%
     \label{thm:commuting_overlapping_middle_coefficients}
@@ -50,19 +61,13 @@
     Let $X_{AB}\in\mathbf L(H_A\otimes H_B)$ and
     $Y_{BC}\in\mathbf L(H_B\otimes H_C)$. For fixed outer indices, define
     their middle-factor coefficient matrices by
-    \begin{align}
-        (X_{aa'})_{bb'}
-         & :=(X_{AB})_{(a,b),(a',b')}, \notag \\
-        (Y_{cc'})_{bb'}
-         & :=(Y_{BC})_{(b,c),(b',c')}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ (X_{aa'})_{bb'} = \tn[up={a,b}, down={a',b'}]{ X_{AB} & } , \qquad (Y_{cc'})_{bb'} = \tn[up={b,c}, down={b',c'}]{ Y_{BC} & } . \]
+    \end{tnmath}
     If
-    \begin{align}
-        (X_{AB}\otimes\Id_C)(\Id_A\otimes Y_{BC})
-         & =(\Id_A\otimes Y_{BC})(X_{AB}\otimes\Id_C),
-        \label{eq:spectral_overlap_commute}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn{ X_{AB} & & | \\ | & Y_{BC} & } = \tn{ | & Y_{BC} & \\ X_{AB} & & | } , \label{eq:spectral_overlap_commute} \end{equation}
+    \end{tnmath}
     then $X_{aa'}Y_{cc'}=Y_{cc'}X_{aa'}$ for every $a,a',c,c'$. This is
     the coefficientwise commutation step in the proof of
     \cite[Lemma~2.1]{Beigi2012Classification}.
@@ -70,16 +75,9 @@
 
 \begin{proof}
     \leanok
-    Evaluate (\ref{eq:spectral_overlap_commute}) between the basis vectors
-    $\ket{a,b,c}$ and $\ket{a',b',c'}$. The identity matrices collapse the
-    sums over the first and third intermediate indices, leaving
-    \begin{align}
-        \sum_r(X_{aa'})_{br}(Y_{cc'})_{rb'}
-         & =\sum_r(Y_{cc'})_{br}(X_{aa'})_{rb'}.
-        \notag
-    \end{align}
-    This is the $(b,b')$ entry of
-    $X_{aa'}Y_{cc'}=Y_{cc'}X_{aa'}$.
+    With the outer indices $a,a',c,c'$ of (\ref{eq:spectral_overlap_commute}) fixed, only
+    the middle line is summed over, and the two sides are the entries of
+    $X_{aa'}Y_{cc'}$ and $Y_{cc'}X_{aa'}$.
 \end{proof}
 
 \begin{lemma}[Algebra of overlapping lifts]%
@@ -170,16 +168,12 @@
     integers $d_q,m_q$, a unitary identification
     $H_B\cong\bigoplus_{q=0}^{K-1}H_{q,l}\otimes H_{q,r}$, and Hermitian
     operators $R_q\in\mathbf L(H_A\otimes H_{q,l})$ and
-    $S_q\in\mathbf L(H_{q,r}\otimes H_C)$ such that
-    \begin{align}
-        (\Id_A\otimes U^\dagger)X_{AB}(\Id_A\otimes U)
-         & =\bigoplus_{q=0}^{K-1}
-        (R_q\otimes\Id_{H_{q,r}}), \notag \\
-        (U^\dagger\otimes\Id_C)Y_{BC}(U\otimes\Id_C)
-         & =\bigoplus_{q=0}^{K-1}
-        (\Id_{H_{q,l}}\otimes S_q).
-        \label{eq:spectral_overlap_block_actions}
-    \end{align}
+    $S_q\in\mathbf L(H_{q,r}\otimes H_C)$ such that, with the lines $l,r$ for
+    $H_{q,l},H_{q,r}$,
+    \begin{tnmath}
+        \begin{equation} (\Id_A\otimes U^\dagger)X_{AB}(\Id_A\otimes U) = \bigoplus_{q=0}^{K-1}\; \tn[up={A,l,r}]{ R_q & & | } , \quad
+            (U^\dagger\otimes\Id_C)Y_{BC}(U\otimes\Id_C) = \bigoplus_{q=0}^{K-1}\; \tn[up={l,r,C}]{ | & S_q & } . \label{eq:spectral_overlap_block_actions} \end{equation}
+    \end{tnmath}
     This is the explicit coordinate form of the two block-action identities
     in~\cite[Lemma~2.1]{Beigi2012Classification}.
 \end{theorem}
@@ -229,23 +223,11 @@
     \end{align}
     In these formulas the two direct sums are transported to the original
     product coordinates through the stated identification. These are the
-    two equalities in~\cite[Lemma~2.1]{Beigi2012Classification}. The
-    operators $R_q$ and $S_q$ are Hermitian; they are not asserted to be
-    unitary.
+    two equalities in~\cite[Lemma~2.1]{Beigi2012Classification}.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Let $V_A=\Id_A\otimes U$ and $V_C=U\otimes\Id_C$.
-    Theorem~\ref{thm:commuting_overlapping_unitary_block_actions} gives
-    \begin{align}
-        V_A^\dagger X_{AB}V_A
-         & =\bigoplus_qR_q\otimes\Id_{H_{q,r}}, \notag \\
-        V_C^\dagger Y_{BC}V_C
-         & =\bigoplus_q\Id_{H_{q,l}}\otimes S_q.
-        \notag
-    \end{align}
-    Since $V_AV_A^\dagger=\Id$ and $V_CV_C^\dagger=\Id$, conjugating these
-    identities by $V_A$ and $V_C$, respectively, gives
-    (\ref{eq:spectral_overlap_block_sums}).
+    Conjugate (\ref{eq:spectral_overlap_block_actions}) with $\Id_A\otimes U$ and
+    $U\otimes\Id_C$.
 \end{proof}

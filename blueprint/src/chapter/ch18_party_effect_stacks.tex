@@ -4,11 +4,9 @@
 This section proves the statements about parties in the elimination of
 normalized pair effects \cite[Lemma~5.1]{OpenAI2026PolynomialPEPS}. Every effect
 occurrence of a monomial receives its own stack of $m$ pair registers, owned by
-the two endpoint parties of the effect; a circuit of pair sources and pair
-effects is rewritten, by one recursion on the circuit, as an effect chain whose
-replaced terms are words of local contractions and normalized pair sources. For a
-weighted gate this gives the elimination theorem on parties, all clauses of the
-manuscript's lemma except the combination of sources on one pair of parties.
+the two endpoint parties of the effect, and a circuit of pair sources and pair
+effects is rewritten as an effect chain whose
+replaced terms are words of local contractions and normalized pair sources.
 
 Throughout, $P$ is a set of parties, a system $X$ is a family of finite basis
 sets $X_s$, $s\in P$, with configurations $X_P=\prod_sX_s$, and the operator of a
@@ -20,6 +18,16 @@ the basis $A\times T_p$ at $p$, the basis $B\times T_q$ at $q$ and $T_s$ at ever
 other party (Definition~\ref{def:party_add_pair}); its configurations are
 identified with $(A\times B)\times T_P$. For a finite set $\alpha$ and $n\in\N$
 write $\alpha^n$ for the maps $\Fin{n}\to\alpha$.
+
+In the pictures time runs to the right, and a pair register is drawn as two neighbouring wires,
+the upper one owned by $p$ and the lower one by $q$.
+
+\begin{tntensors}
+    \tndeclare[circuit]{\eta,\theta}{op, green, tall=2, in=none}
+    \tndeclare[circuit]{\eta^\dagger}{op, green, tall=2, out=none}
+    \tndeclare[circuit]{c,w}{op, blue}
+    \tndeclare[circuit]{R}{op, blue}
+\end{tntensors}
 
 \subsection{Stacks of pair registers}
 \label{sec:party_stacks}
@@ -68,14 +76,11 @@ write $\alpha^n$ for the maps $\Fin{n}\to\alpha$.
     stack configurations read as in Definition~\ref{def:party_stack_system}. If
     $\sigma_\eta^S$ denotes the pair source preparing
     $\eta\in\C^{\alpha\times\beta}$ on fresh factors in front of the bases of $p$ and
-    $q$ of $S$, then for every word $c$ from $S$ to $T$
-    \begin{align}
-        \mathrm{op}(\tilde c)\,\mathrm{op}(\sigma_\eta^S)
-         & =\mathrm{op}(\sigma_\eta^T)\,\mathrm{op}(c),
-        \notag
-    \end{align}
-    where $\tilde c$ is $c$ beside the fresh factors $\alpha$ at $p$ and $\beta$ at
-    $q$ \cite[Section~5]{OpenAI2026PolynomialPEPS}.
+    $q$ of $S$, then for every word $c$ from $S$ to $T$, with $c$ beside the fresh factors
+    $\alpha$ at $p$ and $\beta$ at $q$ on the left \cite[Section~5]{OpenAI2026PolynomialPEPS},
+    \begin{tnmath}
+        \[ \circuit{ S : qubit & & c & T : qubit \\ & \eta & & \alpha : qubit \\ & & & \beta : qubit } = \circuit{ S : qubit & c & & T : qubit \\ & & \eta & \alpha : qubit \\ & & & \beta : qubit }\,. \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -168,6 +173,11 @@ write $\alpha^n$ for the maps $\Fin{n}\to\alpha$.
     copies to the other positions in order, and likewise at $q$. It is allowed when
     $\lVert\eta\rVert=1$, its pair sources are $m-1$ copies of $(p,q,\eta)$, and it
     uses only $p$ and $q$ \cite[Lemma~5.1]{OpenAI2026PolynomialPEPS}.
+    For $m=3$ and $k=1$, the pair effect and the insertion word are
+    \begin{tnmath}
+        \[ g = \circuit{ Y_p : qubit & & Y_p : qubit \\ \alpha : qubit & \eta^\dagger & \\ \beta : qubit & & \\ Y_q : qubit & & Y_q : qubit }\,, \qquad\qquad
+            \circuit{ Y_p : qubit & & Y_p : qubit \\ & \eta & \alpha_0 : qubit \\ & & \beta_0 : qubit \\ \alpha : qubit & & \alpha_1 : qubit \\ \beta : qubit & & \beta_1 : qubit \\ & \eta & \alpha_2 : qubit \\ & & \beta_2 : qubit \\ Y_q : qubit & & Y_q : qubit }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[The insertion word is the insertion map]
@@ -221,12 +231,7 @@ registers on $p_e,q_e$ with pair basis $\alpha_e\times\beta_e$.
     $J_m(E)=\prod_{i=1}^\ell(\alpha_{e_i}\times\beta_{e_i})^m$, in the order of the
     list, and the configurations of $T^m_E$ are identified with $T_P\times J_m(E)$.
     The ideal content of the stacks is
-    \begin{align}
-        \Gamma_m(E)
-         & =\eta_{e_1}^{\otimes m}\otimes\cdots\otimes\eta_{e_\ell}^{\otimes m}
-        \in\C^{J_m(E)},
-        \label{eq:party_stack_content}
-    \end{align}
+    $\Gamma_m(E)=\eta_{e_1}^{\otimes m}\otimes\cdots\otimes\eta_{e_\ell}^{\otimes m}\in\C^{J_m(E)}$,
     the unit vector of the one-point set for the empty list; it is a unit vector
     when every $\eta_{e_i}$ is. The preparation of the stacks is the word from $T$ to
     $T^m_E$ that prepares, for $E=eE'$, the stacks of $E'$ and then $m$ copies of
@@ -336,10 +341,12 @@ $F_nE_n\cdots E_1F_0$ is as in Definition~\ref{def:party_effect_chain}.
               $\mathrm{op}(w)$ read along $Z_P\cong(\alpha\times\beta)\times Y_P$ and
               $E_g$ is the effect of $\eta$; its effects are $(p,q,\eta)$ followed by
               $E'$, its stack registers are identified factor by factor, and its
-              words are $R_{m,\kappa}=\tilde R'_{m,\kappa'}\circ\iota_{\kappa_0}\circ
-                  w$, where $\iota_{\kappa_0}$ is the insertion word of $g$ at
-              position $\kappa_0$, $\kappa'$ is $\kappa$ without its first value, and
-              $\tilde R'_{m,\kappa'}$ is $R'_{m,\kappa'}$ beside the new stack.
+              words are
+              \begin{tnmath}
+                  \[ R_{m,\kappa} = \circuit{ X : qubit & w : tall=2, in_2=none & & R'_{m,\kappa'} & W^m_{E'} : qubit \\ & & \iota_{\kappa_0} : op, green & & (\alpha\times\beta)^m : qubit }\,, \]
+              \end{tnmath}
+              where $\iota_{\kappa_0}$ is the insertion word of $g$ at
+              position $\kappa_0$, and $\kappa'$ is $\kappa$ without its first value.
         \item A composition $c'\circ c$ gives $\Phi(c,\Phi(c',k))$.
     \end{itemize}
     One pair effect is a circuit of pair sources and pair effects with the operator
@@ -627,16 +634,10 @@ list are those of Definition~\ref{def:party_gate_expansion}.
     $B$.
 \end{theorem}
 
-This covers \cite[Lemma~5.1]{OpenAI2026PolynomialPEPS} on parties: the
-error~(\ref{eq:party_elimination_error}), the expansion of the replaced gate into
-local contractions and normalized pair sources, the bound $Km^r$ on the number of
-monomials, the coefficient sum, here with equality, and the ownership of the
-additional registers by the endpoint parties of the eliminated effects, which are
-parties of the cell. The hypothesis that $G$ is a contraction is not used. The last
-clause of the manuscript's lemma, that all sources on one pair of parties combine into
-one normalized pair source, is completed in
-Theorem~\ref{thm:party_pair_effect_elimination_grouped} below via pairwise combination
-(Lemma~\ref{thm:peps_pair_combine}).
+This is \cite[Lemma~5.1]{OpenAI2026PolynomialPEPS} on parties, without the hypothesis that
+$G$ is a contraction. The last clause of that lemma, that all sources on one pair of parties
+combine into one normalized pair source, is
+Theorem~\ref{thm:party_pair_effect_elimination_grouped}.
 
 \begin{proof}\leanok
     \uses{thm:party_replace_gate, def:party_weighted_expansion,
@@ -672,6 +673,11 @@ Theorem~\ref{thm:party_pair_effect_elimination_grouped} below via pairwise combi
               $v$ from $G(X)$ to $S(X)$ with no pair sources such that
               $\mathrm{op}(\mathrm{prep}_S(X))=\mathrm{op}(v)\,\mathrm{op}(\mathrm{prep}_G(X))$.
     \end{enumerate}
+    For $S=(s,t)$ and $G=(u)$, all on the pair $\{p,q\}$, with $v$ consisting of one operation at $p$ and one at $q$, this reads
+    \begin{tnmath}
+        \[ \circuit{ X_p : qubit & & & \\ & \eta_s : op, green, in=none, tall=3, out_2=none & & \\ & & \eta_t : op, green, in=none, tall=3, out_2=none & \\ & & & \\ & & & \\ X_q : qubit & & & }
+            = \circuit{ X_p : qubit & & v_p : op, yellow, tall=3, in_3=none & \\ & \eta_u : op, green, in=none, tall=4, out_2=none, out_3=none & & \\ & & & \\ & & v_q : op, yellow, tall=3, in_1=none & \\ & & & \\ X_q : qubit & & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Grouping pair sources by unordered pair of parties]
@@ -701,8 +707,7 @@ Theorem~\ref{thm:party_pair_effect_elimination_grouped} below via pairwise combi
 \begin{proof}\leanok
     \uses{thm:peps_pair_combine, def:party_source_inventory_prepare}
     Two sources on the same pair of parties are one source with larger bases, so preparing the two
-    is preparing the one and then relabelling the registers of each party. The rest of the proof
-    applies this repeatedly.
+    is preparing the one and then relabelling the registers of each party.
     If $s$ and $t$ share the same unordered pair of parties, let $t'=t$ if their
     ordered endpoints agree and $t'=t^{\mathrm{rev}}$ otherwise (so $\|t'\|=\|t\|=1$
     and $\mathrm{op}(\mathrm{prep}_{t::T}(X))=\mathrm{op}(v_{\mathrm{rev}})\,\mathrm{op}(\mathrm{prep}_{t'::T}(X))$
@@ -755,13 +760,9 @@ Theorem~\ref{thm:party_pair_effect_elimination_grouped} below via pairwise combi
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_pair_effect_elimination, thm:party_source_grouping}
-    For the first clause, Theorem~\ref{thm:party_pair_effect_elimination} proves all
-    conclusions of pair-effect elimination and ensures that every word $w$ in the
-    expansion of $G'_m$ is allowed. For the second clause, allowedness of the
-    monomials in $L$ alone ensures that $\pi_L$ is an allowed word from $B$ to
-    $B^m_L$. Applying Theorem~\ref{thm:party_source_grouping} to each such word
-    yields the grouped normalized source inventory $S$ and the source-free allowed
-    word $v$.
+    Every word $w$ in the expansion of $G'_m$ is allowed by
+    Theorem~\ref{thm:party_pair_effect_elimination}, and $\pi_L$ is allowed when the
+    monomials in $L$ are. Apply Theorem~\ref{thm:party_source_grouping} to each of them.
 \end{proof}
 
 \begin{definition}[Rescaling a weighted gate]

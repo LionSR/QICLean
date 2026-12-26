@@ -12,6 +12,7 @@ public import QICLean.ManyBody.Sites.GraphBall
 public import QICLean.ManyBody.Sites.RegionExpectation
 import QICLean.ManyBody.Dynamics.Multiscale.Step
 import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
+import QICLean.ManyBody.Dynamics.PropagatorDifference
 import QICLean.ManyBody.Dynamics.RemovedTerms
 import QICLean.ManyBody.Dynamics.RegionShell
 import QICLean.Analysis.Exponential.UnitaryEvolutionInterval

@@ -145,16 +145,17 @@
         \item $C_k(\operatorname{diag}(x))=\operatorname{diag}\bigl(
         \prod_{i\in I}x_i\bigr)_{I\in\mathcal{I}_{d,k}}$;
         \item if $A\ge 0$, then $C_k(A)\ge 0$ and $C_k(A^t)=C_k(A)^t$ for all
-        $t\in\R$;
+        $t\in\R$, where powers are taken on the eigenvalues with $0^t=0$ for
+        $t\ne0$ and $0^0=1$;
         \item $\|C_k(A)\|_\infty=\prod_{i=0}^{k-1}s_i^\downarrow(A)$.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:singular_value_decomposition_diagonal}
-    Expanding $\det\bigl((AB)_{\iota_I(r),\iota_J(s)}\bigr)$ by
-    multilinearity in the rows and grouping over $k$-tuples with distinct
-    images in $\{0,\ldots,d-1\}$ via permutations of $\{0,\ldots,k-1\}$
-    gives Cauchy--Binet. The identities for $I$, $A^\dagger$, unitaries, and
+    The matrix $C_k(A)$ represents the exterior power $\Lambda^kA$ in the basis of
+    wedge products $e_{\iota_I(0)}\wedge\dots\wedge e_{\iota_I(k-1)}$, and
+    $\Lambda^k(AB)=\Lambda^k(A)\Lambda^k(B)$; this is Cauchy--Binet.
+    The identities for $I$, $A^\dagger$, unitaries, and
     diagonal matrices follow directly from determinant rules. Spectral
     diagonalization of $A\ge 0$ reduces positivity and real powers to the
     diagonal case. Taking a singular value decomposition
@@ -207,8 +208,8 @@
     Let $A,B\in M_d(\C)$ be Hermitian with decreasing eigenvalue tuples
     $\lambda^\downarrow(A),\lambda^\downarrow(B)$.
     \begin{enumerate}
-        \item $\lambda^\downarrow(A)$ agrees with the canonical decreasing
-        eigenvalue enumeration $\lambda_0(A)$.
+        \item $\lambda^\downarrow(A)$ lists the eigenvalues of $A$ in
+        decreasing order, each repeated according to its multiplicity.
         \item If $A\le B$, then $\lambda_i^\downarrow(A)\le\lambda_i^\downarrow(B)$
         for every $i<d$; if $f\colon\R\to\R$ is monotone, then
         $\lambda_i^\downarrow(f(A))=f(\lambda_i^\downarrow(A))$; and for
@@ -220,10 +221,11 @@
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    Part~(1) identifies the two decreasing reorderings of the same eigenvalue
-    multiset, and parts~(2)--(3) transport Weyl monotonicity, monotone
-    functional calculus, nonnegative scaling, and characteristic-polynomial
-    uniqueness through~(1). Composing the spectral eigenvector unitary with
+    A decreasing list is determined by its entries with multiplicity, which
+    gives~(1). The inequality in~(2) is Weyl monotonicity. A monotone function
+    and a nonnegative factor preserve the order of the eigenvalues, which
+    gives the other two claims of~(2). The characteristic polynomial
+    determines the eigenvalues with multiplicity, which gives~(3). Composing the spectral eigenvector unitary with
     the permutation matrix sorting the eigenvalues yields~(4).
 \end{proof}
 
@@ -391,7 +393,8 @@
     \uses{lem:decreasing_eigenvalues_properties}
     Diagonalizing $H=U\operatorname{diag}(\lambda^\downarrow(H))U^\dagger$
     by Lemma~\ref{lem:decreasing_eigenvalues_properties}(4)
-    and setting $q_i=(U^\dagger P U)_{ii}\in[0,1]$ with $\sum_i q_i=k$, the
+    and setting $q_i=(U^\dagger P U)_{ii}\in[0,1]$ with $\sum_i q_i=k$, one
+    has $q_i=1$ for all $i$ if $k=d$, and both sides agree. For $k<d$ the
     identity
     $\sum_i q_i\lambda_i^\downarrow-\sum_{i<k}\lambda_i^\downarrow
     =\sum_{i<k}(q_i-1)(\lambda_i^\downarrow-\lambda_k^\downarrow)
@@ -522,9 +525,13 @@
     to~(1) because $h_t(\lambda_i^\downarrow(A+B))=0$ for all $i\ge k$. If
     $t<s$, put $\alpha=(s-t)/s$ and $\beta=t/s$; then
     $h_t(x)\le\alpha x+\beta h_s(x)$ for all $x\ge 0$, with equality for
-    $x\ge s$. Operator monotonicity of functional calculus,
-    Theorem~\ref{thm:ky_fan_eigenvalue_variational}, and the tail case at $s$
-    yield~(2).
+    $x\ge s$. Hence $h_t(A)+h_t(B)\le\alpha(A+B)+\beta(h_s(A)+h_s(B))$.
+    Take the trace against a projection $P$ that attains the left side
+    of~(2), by Theorem~\ref{thm:ky_fan_eigenvalue_variational}. The same
+    theorem and the case already proved, with $s$ in place of $t$, bound the
+    result by $\sum_{i<k}(\alpha x_i+\beta h_s(x_i))$ with
+    $x_i=\lambda_{i}^\downarrow(A+B)$. This sum equals
+    $\sum_{i<k}h_t(x_i)$, because $x_i\ge s$ for $i<k$.
 \end{proof}
 
 \begin{theorem}[Bourin--Uchiyama and Kosem inequalities]
@@ -586,11 +593,11 @@
         Matrix.schattenNorm_le_card_rpow_mul}
     \leanok
     \uses{def:schatten_norm}
-    For every $A\in M_d(\C)$ and $1\le p\le p'$,
+    For every $A\in M_d(\C)$ and $1\le p\le p'<\infty$,
     \begin{align*}
         \|A\|_\infty\le\|A\|_{p'}\le\|A\|_p\le d^{\frac1p-\frac1{p'}}\|A\|_{p'}.
     \end{align*}
-    When $1\le p<p'$, strict inequality $\|A\|_{p'}<\|A\|_p$ holds if and
+    When $1\le p<p'<\infty$, strict inequality $\|A\|_{p'}<\|A\|_p$ holds if and
     only if $\operatorname{rank}(A)\ge 2$.
     These are \cite[Equations~(8.1) and~(8.7)]{Wolf2012Quantum}.
 \end{theorem}
@@ -687,7 +694,8 @@
         Matrix.schattenNorm_one_eq_sSup_norm_trace_conjTranspose_mul}
     \leanok
     \uses{thm:schatten_holder, thm:unitary_polar_correction}
-    For $A\in M_d(\C)$, $p\ge1$ and $p^{-1}+q^{-1}=1$,
+    For $A\in M_d(\C)$, $1\le p<\infty$ and $p^{-1}+q^{-1}=1$, with
+    $q=\infty$ for $p=1$,
     \begin{align*}
         \|A\|_p=\sup\left\{\bigl|\tr[A^\dagger B]\bigr|\ \middle|\ \|B\|_q=1\right\},
     \end{align*}

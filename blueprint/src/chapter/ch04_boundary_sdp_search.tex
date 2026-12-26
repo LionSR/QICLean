@@ -1,11 +1,9 @@
 \section{Finite rational certificate search, soundness, completeness and bit cost}
 \label{sec:boundary_sdp_search}
 
-Combining the semidefinite-repair bounds of
-Section~\ref{sec:compressed_boundary_sdp} with the rational grids and input
-encodings of Section~\ref{sec:boundary_sdp_rational_meshes} yields a finite
-decidable search procedure over rational certificate codes, together with
-complete soundness, completeness, and schoolbook bit-cost guarantees.
+The repair bounds of Section~\ref{sec:compressed_boundary_sdp} and the grids of
+Section~\ref{sec:boundary_sdp_rational_meshes} give a finite search over rational
+certificates that is sound, complete and of bounded bit cost.
 
 \begin{theorem}[Stability of approximate certificates and finite Gram search]
     \label{thm:boundary_sdp_approximate_certificates}
@@ -26,11 +24,19 @@ complete soundness, completeness, and schoolbook bit-cost guarantees.
     \uses{thm:all_spectral_approx_sdp_recovery, thm:boundary_sdp_meshes_and_input_encoding}
     All-spectral approximate compressed boundary SDP feasibility is monotone
     in the error tolerances, admits explicit entry bounds and shifted Gram
-    factorizations for $(\sigma,P,N)$, and transfers bidirectionally under
-    entrywise approximations of $(K,X)$ and the coordinate map $Z$. In
-    particular, whenever an approximate certificate exists, a rounded
-    certificate with rational Gram factors exists inside an explicit finite
-    product of rational matrix and Gram grids.
+    factorizations for $(\sigma,P,N)$. Let $n$ and $r$ be the orders of
+    $\sigma$ and $P$, let $a=\dim\mathcal A$, and let
+    $C=n(1+\lvert1+\kappa+n\varepsilon\rvert)+\varepsilon$ be the entry bound
+    for $\sigma$. Feasibility transfers in both directions between $(K,X)$ and
+    entrywise approximations with errors $\theta_K,\theta_X$ when the energy
+    threshold is enlarged by $n^2C\theta_K$ and the boundary tolerance by
+    $r^2\theta_X$. When $Z^\dagger Z=1$, it transfers in both directions
+    between $Z$ and an entrywise approximation with error $\theta\ge0$ when
+    the boundary tolerance is enlarged by $r^2an^2\theta C(2+\theta)$.
+    If $Z^\dagger Z=1$ and an approximate certificate exists, then a rounded
+    certificate with rational Gram factors exists, at tolerances enlarged by
+    the rounding errors, inside an explicit finite product of rational matrix
+    and Gram grids.
 \end{theorem}
 \begin{proof}\leanok
     Shifted positive semidefiniteness supplies Gram factors with controlled
@@ -105,15 +111,17 @@ complete soundness, completeness, and schoolbook bit-cost guarantees.
         BoundarySDP.certificateTestOperandBitLength_mono_fixedData}
     \leanok
     \uses{lem:boundary_sdp_rational_tests, lem:boundary_sdp_rational_matrix_codes}
-    Fixing a uniform rounding mesh determined purely by rational grid
-    parameters defines a finite product grid of rational certificate codes
+    For a rounding tolerance $\omega>0$, use the mesh $\omega/(2(d+1)^2)$ for
+    matrices of order $d$. Together with the grid tolerances this defines a
+    finite product grid of rational certificate codes
     $(\sigma,P,N,F_\sigma,F_P,F_N)$ whose decoded primary matrices are
     Hermitian and whose candidate entries and test-expression numerators and
     denominators have explicit height and operand bit-length bounds.
     Evaluating the decidable rational test values of each code and scanning
-    the grid selects the first accepted rational certificate code, with
-    exact agreement between the rational-parameter and real-parameter grid
-    definitions.
+    the grid selects the first accepted rational certificate code in a fixed
+    numbering of the codes. For rational $\varepsilon,\varepsilon_b\ge0$ and
+    $\omega>0$, the grids computed from rational and from real parameters
+    agree.
 \end{definition}
 
 \begin{theorem}[Explicit cardinality and schoolbook bit-cost bounds]
@@ -146,11 +154,16 @@ complete soundness, completeness, and schoolbook bit-cost guarantees.
     \uses{def:boundary_sdp_certificate_search_grid, thm:boundary_sdp_meshes_and_input_encoding}
     For every candidate in the uniform certificate search grid, every
     rational test expression has height bounded explicitly in terms of the
-    input height and grid parameters. Multiplying the explicit search-grid
-    cardinality bound by the per-candidate comparison and dense-product term
-    counts and the quadratic schoolbook arithmetic cost at the uniform
-    operand bit length yields an explicit upper bound on the total schoolbook
-    bit cost of scanning the certificate grid.
+    input height and grid parameters. Let $n$ and $r$ be the orders of
+    $\sigma$ and $P$, let $a=\dim\mathcal A$, and let $L$ be the uniform
+    operand bit length. The schoolbook bit cost of a grid $G$ is defined by
+    counting comparisons and dense-product terms, each charged $8(L+1)^2$:
+    \begin{align}
+        \lvert G\rvert\,\bigl(n^2+3r^2+3+2n^3+2r^3+arn^2+(ar)^2n\bigr)\,
+        8(L+1)^2. \notag
+    \end{align}
+    It is at most the same expression with $\lvert G\rvert$ replaced by the
+    explicit bound on the cardinality of the search grid.
 \end{theorem}
 \begin{proof}\leanok
     Combine the coordinate-grid cardinality bounds on the six matrix blocks
@@ -188,26 +201,38 @@ complete soundness, completeness, and schoolbook bit-cost guarantees.
         BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_fixed_data_codes_search_result_and_cost_le_canonical_thresholds,
         BoundarySDP.IsAllSpectralApproxCompressedBoundarySDPFeasibleAtEnergy.exists_fixed_data_codes_and_search_result_canonical_thresholds}
     \leanok
-    \uses{thm:boundary_sdp_approximate_certificates, thm:boundary_sdp_search_cost}
+    \uses{thm:boundary_sdp_approximate_certificates, thm:boundary_sdp_search_cost, thm:all_spectral_approx_sdp_recovery}
     The finite rational certificate search is simultaneously sound, complete,
-    and cost-bounded on approximate rational SDP data:
+    and cost-bounded on approximate rational SDP data. Here $n,r\ge1$, the
+    exact coordinate map satisfies $Z^\dagger Z=1$, the tolerances are
+    rational, and $\omega>0$ is the rounding tolerance.
     \begin{enumerate}
-        \item \emph{Soundness.} Any certificate code accepted by the rational
+        \item \emph{Soundness.} Any certificate code in the grid accepted by the rational
               entrywise, trace, energy, and shifted-Gram residual tests
               decodes to an all-spectral approximate compressed boundary SDP
-              certificate for the rational data, and hence (after adding the
-              data-approximation margin) for the exact data as well.
+              certificate for the rational data, and hence, with the energy
+              threshold and boundary tolerance enlarged by the
+              data-approximation errors, for the exact data as well.
         \item \emph{Completeness.} Whenever an exact or approximate
               compressed boundary SDP certificate exists, rounding it onto
               the uniform rational code grid produces a code accepted by the
-              decidable search, both for exact rational data and for
-              canonical rational approximations of $(Z,K,X)$.
+              decidable search at enlarged thresholds. For rational data
+              $(Z,K,X)$ with $Z^\dagger Z=1$, the thresholds
+              $\eta,\kappa,\varepsilon,\varepsilon_b$ increase by $\omega$,
+              the energy threshold is any rational number at least
+              $E+\|K\|\omega$, and the boundary tolerance is
+              $r^2(\delta+2\omega)$. For rational approximations of
+              $(Z,K,X)$, the energy and boundary thresholds are enlarged
+              further by the data-approximation errors.
         \item \emph{Canonical combined guarantee.} From any feasible exact
               instance there exist rational fixed-data codes at canonical
-              thresholds such that the finite grid search succeeds, returns a
-              certificate that repairs to an exact compressed density matrix,
-              and runs within the explicit schoolbook bit-cost bound of
-              Theorem~\ref{thm:boundary_sdp_search_cost}.
+              enlarged thresholds such that the finite grid search returns a
+              code, and its schoolbook bit cost satisfies the bound of
+              Theorem~\ref{thm:boundary_sdp_search_cost}. By soundness the
+              returned code is an approximate certificate for the exact data
+              at enlarged tolerances, so
+              Theorem~\ref{thm:all_spectral_approx_sdp_recovery} repairs it to
+              a compressed density matrix.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok

@@ -22,8 +22,7 @@ span of the $b'_j$ with $a'_j\le c$.
 \begin{proof}
     \leanok
     \uses{def:spectral_span_le}
-    Every eigenvector with eigenvalue at most $c$ has eigenvalue at
-    most $d$. Taking spans preserves inclusion.
+    Every eigenvalue at most $c$ is at most $d$.
 \end{proof}
 
 \begin{theorem}[Markov's inequality]
@@ -60,13 +59,12 @@ span of the $b'_j$ with $a'_j\le c$.
     The first $i+1$ eigenvectors of $H$ and the last $d-i$ eigenvectors of
     $F$ span subspaces with a common nonzero vector $x$. The latter subspace
     is contained in $G$. Spectral expansion and the residual estimate give
-    \begin{align}
+    \begin{align*}
         \lambda_i(H)\|x\|^2
          & \le \operatorname{Re}\langle Hx,x\rangle
         \le \operatorname{Re}\langle Fx,x\rangle+\xi\|x\|^2
         \le (\lambda_i(F)+\xi)\|x\|^2.
-        \notag
-    \end{align}
+    \end{align*}
     Divide by $\|x\|^2>0$.
 \end{proof}
 
@@ -151,15 +149,13 @@ span of the $b'_j$ with $a'_j\le c$.
     \lean{Submodule.commute_starProjection_spectralSpanLE}
     \leanok
     \uses{def:spectral_span_le}
-    Under the same eigenbasis assumptions, the orthogonal projection
+    Under the eigenbasis assumptions of
+    Theorem~\ref{thm:spectral_span_quadratic_form}, the orthogonal projection
     onto $T(c)$ commutes with $H$, for every real $c$.
 \end{theorem}
 \begin{proof}
     \leanok
-    In that basis the complementary projection retains precisely the
-    coordinates with $a_j>c$, while $H$ multiplies each coordinate by $a_j$.
-    These two operations commute, and so do $H$ and the low projection.
-    These are spectral consequences used
+    Both are diagonal in the basis $(b_j)$. These facts are used
     in~\cite[lines 955--968 and 1010--1024]{Arad2016RigorousRG}.
 \end{proof}
 
@@ -175,17 +171,17 @@ span of the $b'_j$ with $a'_j\le c$.
     Suppose $\gamma>0$, $0<\tau\le1$, $0\le\xi\le\tau\gamma/10^6$, and
     every $a_i$ equals $e$ or is at least $e+\gamma$. Assume the two actual
     restricted residual bounds
-    \begin{align}
-        \bigl\|(H-H')|_{T(e+\gamma/40)}\bigr\|    & \le\xi,\notag \\
+    \begin{align*}
+        \bigl\|(H-H')|_{T(e+\gamma/40)}\bigr\|    & \le\xi, \\
         \bigl\|(H-H')|_{T'(e+19\gamma/20)}\bigr\| & \le\xi.
-    \end{align}
+    \end{align*}
     Put $G=T(e)$, $U=T'(e+\gamma/20)$ and $V=T'(e+19\gamma/20)$.
     Then $U=V$, $\dim U=\dim G$, and $U,G$ are mutually $\tau/200$-close.
     Every closed cutoff $c\in[e+\gamma/20,e+19\gamma/20]$ gives
     $T'(c)=U$ and the same two closeness bounds. In addition,
     $a'_i\le e+\gamma/10$ or $a'_i\ge e+9\gamma/10$ for every $i$.
     The value $e$ need not be attained, and $G$ may be zero. The cutoffs are
-    energies relative to $e$; nothing is asserted about the minimum
+    energies relative to $e$, which need not be the minimum
     eigenvalue of $H'$.
 \end{theorem}
 \begin{proof}\leanok
@@ -198,11 +194,11 @@ span of the $b'_j$ with $a'_j\le c$.
     lower spectral bound $e-\xi$. Apply the low-energy perturbation estimate
     in both directions with window width $h=\tau\gamma/10^6$ and cutoff
     separation $\gamma/40$. Each window count is at most $500001/\tau$, and
-    \begin{align}
+    \begin{align*}
         N(\xi+h)^2
         \le\frac{500001}{\tau}\left(\frac{2\tau\gamma}{10^6}\right)^2
         \le\frac{\tau}{200}\left(\frac{\gamma}{40}\right)^2.
-    \end{align}
+    \end{align*}
     Thus $U$ is $\tau/200$-close to $G$, and $G$ is $\tau/200$-close to $V$.
     Since $U\subseteq V$, the nested-space theorem gives equality and the
     intermediate-cutoff assertions. An eigenvector with eigenvalue strictly
@@ -223,17 +219,16 @@ span of the $b'_j$ with $a'_j\le c$.
     and write $T_H(c)$ and $T_F(c)$ for their closed spectral subspaces
     at the absolute energy $c$.
     Suppose $\eta,\xi,\delta>0$ and
-    \begin{align}
+    \begin{align*}
         \|(H-F)|_{T_H(E+\eta)}\| & \le\xi, &
         \|(H-F)|_{T_F(E+\eta)}\| & \le\xi.
-        \label{eq:relative_low_energy_residuals}
-    \end{align}
+    \end{align*}
     Put $N=\lceil\eta/(2\xi)\rceil$ and
     $\eta'=\eta+\xi+2\xi\sqrt{N/\delta}$.
     Then $E'\le E\le E'+\xi$,
     $T_F(E'+\eta')$ is $\delta$-close to $T_H(E+\eta)$, and
     $T_H(E+\eta')$ is $\delta$-close to $T_F(E'+\eta)$.
-    Both relative cutoffs use the actual respective ground energy.
+    
     This is the finite-dimensional relative-energy consequence of
     \cite[lines 955--968]{Arad2016RigorousRG}, with the window count and
     ground-energy shift corrected in
@@ -249,12 +244,11 @@ span of the $b'_j$ with $a'_j\le c$.
     Apply the window estimate with width $h=\xi$ to the spaces of $H$
     between $E$ and $E+\eta$. For the enlarged target cutoff, the
     denominator satisfies
-    \begin{align}
+    \begin{align*}
         (E'+\eta')-(E+\eta)+\xi
          & \ge\xi+2\xi\sqrt{N/\delta}
         \ge2\xi\sqrt{N/\delta}.
-        \notag
-    \end{align}
+    \end{align*}
     Its squared value times $\delta$ is at least $N(2\xi)^2$, so the
     finite-window budget holds. The target cutoff is at least the source
     cutoff by the same ground-energy comparison.

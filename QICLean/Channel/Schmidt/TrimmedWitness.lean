@@ -7,6 +7,8 @@ module
 
 public import QICLean.Channel.Schmidt.Trimming
 import QICLean.Channel.Schmidt.TrimmingEnergy
+import QICLean.Analysis.Projection.PhaseError
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # A trimmed low-energy witness on a subspace of the left factor
@@ -36,12 +38,16 @@ This is Lemma `l:within` of Landau, Vazirani and Vidick.
 * `Matrix.leftApply_smul`, `Matrix.leftApply_rightApply`, `Matrix.schmidtRank_leftApply_le_rank`:
   linearity, commutation with an operator on the second factor, and a rank bound.
 * `Matrix.IsTrimmingProjection.exists_trimmed_witness`: Lemma `l:within`.
+* `Matrix.IsTrimmingProjection.re_inner_normalized_le_twentyFive_mul_sqrt`: the energy after
+  trimming at the rank of an approximate ground vector.
 
 ## References
 
 * Z. Landau, U. Vazirani, T. Vidick, *A polynomial-time algorithm for the ground state of
   1D gapped local Hamiltonians*, arXiv:1307.5143v1, `algo53.tex`, Lemma `l:within`,
   lines 509–515.
+* Y. Huang, *A polynomial-time algorithm for the ground state of one-dimensional gapped
+  Hamiltonians*, arXiv:1406.6355v6, Lemma 12.
 -/
 
 @[expose] public section
@@ -150,6 +156,67 @@ theorem exists_trimmed_witness {A : Matrix m m ℂ} {B : Matrix n n ℂ}
   · rw [hw, leftApply_smul, hP.leftApply_leftApply_of_leftApply_eq hPv]
   · rw [hw, WithLp.ofLp_smul, WithLp.ofLp_smul, mulVec_smul, ← ofLp_rightApply, ← hWt]
   · rw [leftApply_smul, leftApply_rightApply, hPv]
+
+/-- **Trimming at the rank of an approximate ground vector** (Huang, arXiv:1406.6355v6, Lemma 12).
+Let `Ω` be the ground vector of `H` with energy `E₀` and gap `Δ ≤ 1`, and let a unit vector `u` of
+Schmidt rank at most `D` have overlap at least `1 - η` with `Ω`, `η ≤ 1/10`. If `ψ` has energy at
+most `E₀ + η Δ`, then the normalized trimmed vector of `ψ` has energy at most `E₀ + 25 √η`. In the
+source `D` is the rank that the area law gives for the overlap `1 - η`. -/
+theorem re_inner_normalized_le_twentyFive_mul_sqrt {P : Matrix m m ℂ}
+    {ψ : EuclideanSpace ℂ (m × n)} {D : ℕ} (hP : IsTrimmingProjection ψ D P)
+    {A : Matrix m m ℂ} {B : Matrix n n ℂ} {K H : Matrix (m × n) (m × n) ℂ}
+    (hHK : H = A ⊗ₖ (1 : Matrix n n ℂ) + (1 : Matrix m m ℂ) ⊗ₖ B + K) {E₀ Δ η : ℝ}
+    {Ω : EuclideanSpace ℂ (m × n)} (hΩ : ‖Ω‖ = 1)
+    (hgap : (H - (E₀ : ℂ) • 1 -
+      (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef)
+    (hH : (H - (E₀ : ℂ) • 1).PosSemidef) (hK0 : K.PosSemidef) (hK1 : (1 - K).PosSemidef)
+    (hΔ0 : 0 < Δ) (hΔ1 : Δ ≤ 1) (hη0 : 0 ≤ η) (hη1 : η ≤ 1 / 10) (hψ : ‖ψ‖ = 1)
+    (hE : (⟪ψ, toEuclideanLin H ψ⟫_ℂ).re ≤ E₀ + η * Δ)
+    {u : EuclideanSpace ℂ (m × n)} (hu : ‖u‖ = 1) (huD : HasSchmidtRankLE D (WithLp.ofLp u))
+    (hover : 1 - η ≤ ‖⟪u, Ω⟫_ℂ‖) :
+    (⟪‖leftApply P ψ‖⁻¹ • leftApply P ψ,
+        toEuclideanLin H (‖leftApply P ψ‖⁻¹ • leftApply P ψ)⟫_ℂ).re ≤ E₀ + 25 * √η := by
+  -- `ψ` is close to `Ω`, hence to `u`.
+  have hψΩ : 1 - η ≤ ‖⟪ψ, Ω⟫_ℂ‖ := by
+    have h := hgap.gap_le ψ
+    rw [hψ, one_pow, mul_one] at h
+    have h2 : 1 - ‖⟪Ω, ψ⟫_ℂ‖ ^ 2 ≤ η :=
+      le_of_mul_le_mul_left (by linarith : Δ * (1 - ‖⟪Ω, ψ⟫_ℂ‖ ^ 2) ≤ Δ * η) hΔ0
+    have h3 : ‖⟪Ω, ψ⟫_ℂ‖ ≤ 1 := (norm_inner_le_norm Ω ψ).trans (by rw [hΩ, hψ, one_mul])
+    rw [norm_inner_symm]
+    nlinarith [norm_nonneg ⟪Ω, ψ⟫_ℂ]
+  have huψ : 1 - 4 * η ≤ ‖⟪u, ψ⟫_ℂ‖ := by
+    have h := one_sub_two_mul_add_le_norm_inner (𝕜 := ℂ) hu hψ hΩ hover hψΩ
+    linarith
+  -- The norm of the trimmed vector is at least `1 - 4 η`.
+  have hEY := hP.norm_inner_le_re_inner_normalized u hu huD
+  rw [hP.inner_normalized_eq_sqrt, Complex.ofReal_re, ← hP.norm_leftApply] at hEY
+  have hpyth := hP.norm_leftApply_sq_add_norm_sub_sq
+  rw [hψ, one_pow] at hpyth
+  have hr : (1 - 4 * η) ^ 2 ≤ ‖leftApply P ψ‖ ^ 2 :=
+    pow_le_pow_left₀ (by linarith) (huψ.trans hEY) 2
+  have hmain := hP.re_inner_normalized_le hHK hH hK0 hK1 hψ hE (by nlinarith)
+  set s := ‖ψ - leftApply P ψ‖
+  have hs0 : 0 ≤ s := norm_nonneg _
+  set a := √η
+  have ha0 : 0 ≤ a := Real.sqrt_nonneg _
+  have ha2 : a ^ 2 = η := Real.sq_sqrt hη0
+  have ha1 : a ≤ 0.317 := by
+    refine Real.sqrt_le_iff.mpr ⟨by norm_num, hη1.trans (by norm_num)⟩
+  have hs : s ≤ 2.83 * a := by
+    refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
+    nlinarith
+  refine hmain.trans (add_le_add_right ?_ E₀)
+  have hden : 0.36 ≤ 1 - s ^ 2 := by nlinarith
+  rw [div_le_iff₀ (by linarith)]
+  calc η * Δ + 2 * s ≤ a * 0.317 + 2 * (2.83 * a) := by
+        have : η * Δ ≤ a * 0.317 := by
+          calc η * Δ ≤ η * 1 := by gcongr
+            _ = a * a := by rw [mul_one, ← ha2, sq]
+            _ ≤ a * 0.317 := by gcongr
+        linarith
+    _ ≤ 25 * a * 0.36 := by nlinarith
+    _ ≤ 25 * a * (1 - s ^ 2) := by gcongr
 
 end IsTrimmingProjection
 

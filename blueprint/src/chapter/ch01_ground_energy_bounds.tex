@@ -10,7 +10,6 @@ space. The order is the positive-semidefinite order.
     \leanok
     Let $Ax=ex$, where $e\in\R$ and $\|x\|=1$. If $A\ge0$, then $e\ge0$.
     If also $Ay=e'y$ with $e'\in\R$, $\|y\|=1$, and $A\ge e\Id$, $A\ge e'\Id$, then $e=e'$.
-    The latter assertion does not require $A\ge0$.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -24,7 +23,7 @@ space. The order is the positive-semidefinite order.
     \lean{Matrix.mulVec_eq_smul_of_order_sandwich}
     \leanok
     Suppose $e\Id\le F\le A$ and $Ax=ex$, where $e\in\R$.
-    Then $Fx=ex$; the vector need not be normalized or nonzero.
+    Then $Fx=ex$.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -55,27 +54,26 @@ space. The order is the positive-semidefinite order.
     \leanok
     For a finite set $S$ and matrices satisfying $0\le h_i\le\Id$ for
     $i\in S$, the matrix $\sum_{i\in S}h_i$ is positive and at most $|S|\Id$.
-    The matrix index set and $S$ may be empty.
 \end{theorem}
 \begin{proof}
     \leanok
-    Sum the lower and upper operator inequalities over $S$.
+    Sum the operator inequalities over $S$.
 \end{proof}
 
 \begin{theorem}[Centering the original spectral basis]
     \label{thm:original_basis_centered_gap}
     \lean{Matrix.IsHermitian.original_basis_centered_gap_data}
     \leanok
-    Let $H$ be Hermitian on a nonzero finite-dimensional complex coordinate
-    space. Suppose $\mu\in\operatorname{spec}(H)$, $g>0$, and every spectral
+    Let $H$ be Hermitian on a finite-dimensional complex coordinate space.
+    Suppose $\mu\in\operatorname{spec}(H)$, $g>0$, and every spectral
     value is either $\mu$ or at least $\mu+g$. Let $s,E_0\in\R$, and suppose
     a unit vector $z$ satisfies
     $(H-s\Id)z=E_0z$ and $H-s\Id\ge E_0\Id$. Then $\mu=E_0+s$.
     Every member $v_j$ of the original orthonormal eigenbasis of $H$ satisfies
-    \begin{align}
-        (H-s\Id)v_j & =(\lambda_j-s)v_j,\notag                     \\
+    \begin{align*}
+        (H-s\Id)v_j & =(\lambda_j-s)v_j,                     \\
         \lambda_j-s & =E_0\quad\text{or}\quad E_0+g\le\lambda_j-s.
-    \end{align}
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:normalized_eigenvector_energies}
@@ -100,7 +98,6 @@ space. The order is the positive-semidefinite order.
     A canonical unit eigenvector attains the least eigenvalue. The two
     attained positive lower bounds for the same matrix have equal energies.
 \end{proof}
-
 
 \begin{lemma}[An attained spectral lower bound]
     \label{lem:ground_spectrum_minimum}

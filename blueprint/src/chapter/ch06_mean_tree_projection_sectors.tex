@@ -2,7 +2,7 @@
 \label{sec:mean_tree_projection_sectors}
 
 Let $I$ be a finite set and let $P$ be an orthogonal projection on $\C^I$.
-The following statements give the two-range comparison used before
+This is the two-range comparison used before
 taking logarithms in
 \cite[lines~603--621 of the norm-comparison argument]{OpenAI2026AreaLaw}.
 % Source: 07-comparators.tex, revision
@@ -34,7 +34,6 @@ and terminal weights $w_j$. For $b>0$ and $d_j>0$ for every $j\in J$,
  &=b(\Id-P)+\left(\prod_{j\in J}d_j^{w_j}\right)P.
  \label{eq:mean_tree_projection_sectors}
 \end{align}
-Repeated leaf labels and zero terminal weights are permitted.
 \end{theorem}
 \begin{proof}
 \leanok
@@ -43,7 +42,11 @@ Put $B_j=b(\Id-P)+d_jP$. By
 Theorem~\ref{thm:positive_projection_sectors}, each $B_j$ is positive
 definite. The relations $B_jP=P(d_j\Id)$ and
 $B_j(\Id-P)=(\Id-P)(b\Id)$ pass through the tree by
-Theorem~\ref{thm:mean_intertwiner_root}. Scalar homogeneity and evaluation
+Theorem~\ref{thm:mean_intertwiner_root}. For three leaves the trees on the two ranges are
+\begin{tnmath}
+    \[ \tree{ ((d_1 d_2)_{p:left} d_3)_q } \quad\text{on } P\C^I, \qquad\qquad \tree{ ((b b)_{p:left} b)_q } \quad\text{on } (\Id-P)\C^I. \]
+\end{tnmath}
+Scalar homogeneity and evaluation
 of a constant family give
 \begin{align}
  T(B)P&=\left(\prod_{j\in J}d_j^{w_j}\right)P,\notag\\
@@ -63,7 +66,6 @@ Then
 \begin{align}
  b(\Id-P)+\left(\prod_{j\in J}d_j^{w_j}\right)P&\le T(A).\notag
 \end{align}
-The hypotheses impose no commutation condition on the matrices $A_j$.
 \end{theorem}
 \begin{proof}
 \leanok

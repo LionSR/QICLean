@@ -229,6 +229,10 @@ contains the identity matrix.
     $\mathcal A(S_j)\subseteq\mathcal A_j\subseteq\mathcal A(S_j')$, and Hermitian matrices
     $Q_1\in\mathcal A_1$, $Q_2\in\mathcal A_2$ and $Q_m$ with integer eigenvalues, such that
     $Q_\Gamma=Q_1+Q_m+Q_2$ and $Q_m$ commutes with $\mathcal A_1$ and $\mathcal A_2$.
+    For on-site charges and $S_j'=S_j$ the three parts of $Q_\Gamma$ may be the charges of the following sites:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ \Gamma : region, blue, above \on (4,1)..(13,1) \\ \wire (x,1), (x+1,1) \for x=1..15 \\ : point \for x=1..16 \\ : point, orange \for x=4..5 \\ : point, orange \for x=12..13 \\ Q_1 : brace, below \on (4,1)..(5,1) \\ Q_{\mathrm m} : brace, below \on (6,1)..(11,1) \\ Q_2 : brace, below \on (12,1)..(13,1) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Of the $q_Z$ with $Z\subseteq\Gamma$, let $Q_1$ collect those meeting $S_1$, $Q_2$ those meeting
@@ -289,6 +293,10 @@ contains the identity matrix.
     \end{enumerate}
     If $\lVert T_1\rVert,\lVert K_1\rVert\le M$, then $\langle\Omega,T_1\Omega\rangle$ is within
     $125(1+M)(\varepsilon_T+\varepsilon_c+\varepsilon_U+\nu+\kappa+\sqrt\zeta)$ of an integer.
+    For on-site charges on a chain, with $\Gamma$ an interval, charge can move only near the two ends:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ \Gamma : region, blue, above \on (4,1)..(13,1) \\ S_1 : region, orange, below \on (3,1)..(5,1) \\ S_2 : region, orange, below \on (12,1)..(14,1) \\ \wire (x,1), (x+1,1) \for x=1..15 \\ : point \for x=1..16 }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:transport_two_algebras, lem:charge_split}
@@ -330,6 +338,11 @@ contains the identity matrix.
     unit vector. Let $1\le j\le d$. The strip of half width $w$ around $a\in\Z_L$ in the direction
     $j$ is the set of $x$ whose coordinate $x_j$ is at distance at most $w$ from $a$ on the circle
     $\Z_L$. The half torus in the direction $j$ is $\{0\le x_j<\lfloor L/2\rfloor\}$.
+    For $d=2$ and $L=12$, with $x_j$ to the right, opposite sides being identified, the half torus and the strips of half
+    width $1$ around $0$ and $L/2$ are
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ : region, blue \on (0,1)..(5,5) \\ : region, orange \on (-1,1)..(1,5) \\ : region, orange \on (5,1)..(7,5) \\ : point \for x=-3..8, y=1..5 \\ 0 : note, below \on (0,1) \\ L/2 : note, below \on (6,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Distances between strips]
@@ -553,7 +566,7 @@ and its ground space is spanned by a unit vector $\Omega$.
     \[
         \lVert D(H,-i[H,Q_\Gamma])-K_{I_1}-K_{I_2}\rVert\le C\lvert V\rvert e^{-c\sqrt l} .
     \]
-    No assumption on the spectrum of $H$ is needed. For on-site charges, $R_q=0$.
+    For on-site charges, $R_q=0$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:charge_current, lem:charge_current_range, lem:quasilocal_generator_neighbourhood}
@@ -680,7 +693,12 @@ and its ground space is spanned by a unit vector $\Omega$.
     distance at most $1$ on the circle for adjacent $x$ and $y$, and $\pi(s(x))=\pi(x)+1$ and
     $\operatorname{dist}(x,s(x))\le1$ for every $x$. The slice $[a]$ is $\{\pi=a\}$, the half circle
     that starts at $a$ is $\Gamma_a=\{x:0\le\pi(x)-a<\lfloor L/2\rfloor\}$, and the strip of half
-    width $w$ around $a$ is the set of $x$ with $\pi(x)$ at distance at most $w$ from $a$.
+    width $w$ around $a$ is the set of $x$ with $\pi(x)$ at distance at most $w$ from $a$. For $L=12$ and slices of four
+    sites, $s$ moves $\Gamma_0$, in blue, to the right by one site; it gains the slice $[L/2]$, in red, and loses the slice $[0]$, in
+    orange:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ \Gamma_0 : region, blue, above \on (0,1)..(5,4) \\ : point \for x=-3..8, y=1..4 \\ : point, orange \for x=0, y=1..4 \\ : point, red \for x=6, y=1..4 \\ 0 : note, below \on (0,1) \\ L/2 : note, below \on (6,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Products and tori]
@@ -1007,6 +1025,11 @@ supported on $S_k$, each commuting with the total charge, and $\tau_t(A)=e^{itG}
     \]
     For the projection onto the line through a unit vector $\Omega$ it is
     $i\,\langle\Omega,[K_-^{(j_1)},K_-^{(j_2)}]\Omega\rangle$.
+    For $d=2$ the half tori are bounded by the lines $x_1=0$ and $x_2=0$ and by those at distance about $L/2$. The operators $K_-^{(1)}$ and
+    $K_-^{(2)}$ belong to the two strips around the first two lines, which cross at the origin:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ K_-^{(1)} : region, orange, above \on (-1,-4)..(1,4) \\ K_-^{(2)} : region, blue, right \on (-5,-1)..(5,1) \\ : point \for x=-5..5, y=-4..4 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Almost invariant projections and commutators]
@@ -1331,6 +1354,11 @@ $\Tr(PT_1)$ takes the place of the expectation of the transported charge.
               $\lVert e^{2\pi i(Q+T_-)}-1\rVert\le f(\ell)$ and
               $\lVert T_-\rVert\le C\lvert\Lambda\rvert$.
     \end{enumerate}
+    For the charge of a region $\Gamma$, the first bound of (3) reads, on the regions $S_-\setminus\Gamma$, $S_-\cap\Gamma$,
+    $\Gamma\setminus(S_-\cup S_+)$, $S_+\cap\Gamma$ and $S_+\setminus\Gamma$ in this order,
+    \begin{tnmath}
+        \[ \tn{ U^\dagger : gate, yellow, wide=5 & & & & \\ | & Q : gate, green, wide=3 & & & | \\ U : gate, yellow, wide=5 & & & & } - \tn{ | & Q : gate, green, wide=3 & & & | } \;\approx\; \tn{ T_- : gate, orange, wide=2 & & | & | & | } + \tn{ | & | & | & T_+ : gate, orange, wide=2 & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Transport generated by an interaction]
@@ -1568,8 +1596,7 @@ terms of a uniformly local interaction on $\Lambda$ commute with the total charg
 Hamiltonian commutes with the translation $W$, the charges satisfy $Wq_ZW^\dagger=q_{s(Z)}$,
 and $P$ is a low-energy patch of rank $p\ge1$ and width $w$ below a gap $\gamma>0$ with
 $\gamma>2w$. The constants are $\gamma$, $w$, $p$, the constants of the interaction, $R_q$, $m$,
-$C$ and $D$. No assumption is made on the local distinguishability of the states in the range of
-$P$. For on-site charges, the case $R_q=0$, the layer $Q_{[a]}$ of Lemma~\ref{lem:circle_layer} is
+$C$ and $D$. For on-site charges, the case $R_q=0$, the layer $Q_{[a]}$ of Lemma~\ref{lem:circle_layer} is
 the charge of the slice $[a]$ and $Q-q_\emptyset=Q$.
 
 \begin{lemma}[Layers of a charge of finite range]
@@ -1589,7 +1616,12 @@ the charge of the slice $[a]$ and $Q-q_\emptyset=Q$.
         WQ_{\Gamma_0}W^\dagger-Q_{\Gamma_0}
             =-Q_{[0]}+\sum_{Z\subseteq\Gamma_1,\ Z\not\subseteq\Gamma_0}q_Z ,
     \]
-    where every region in the last sum meets the slice $[\lfloor L/2\rfloor]$. Moreover
+    where every region in the last sum meets the slice $[\lfloor L/2\rfloor]$. The orange term belongs to $Q_{[0]}$, the
+    red one is gained:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ \Gamma_0 : region, blue, above \on (0,1)..(5,4) \\ : region, orange \on (0,2)..(1,3) \\ : region, red \on (5,2)..(6,3) \\ : region, gray \on (2,3)..(3,4) \\ : point \for x=-3..8, y=1..4 \\ 0 : note, below \on (0,1) \\ L/2 : note, below \on (6,1) }\,. \]
+    \end{tnmath}
+    Moreover
     $WQ_{[a]}W^\dagger=Q_{[a+1]}$, and for $L\ge4R_q+2$
     \[
         \sum_{a\in\Z_L}Q_{[a]}=Q-q_\emptyset .

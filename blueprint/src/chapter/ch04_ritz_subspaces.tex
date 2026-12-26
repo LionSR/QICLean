@@ -3,10 +3,9 @@
 The final spectral selection of
 \cite[Figure~\texttt{fig:algo1} and the proof of \texttt{t:alg1},
     lines 1620--1643 and 1811--1817]{Arad2016RigorousRG}
-uses the original Hamiltonian compressed to the candidate space.
-The following finite-dimensional results construct that selection and
-control its entire span. The trial-space energy estimate remains explicit;
-its derivation by physical filtering and collective trimming is separate.
+takes the lowest eigenvectors of the Hamiltonian compressed to the candidate
+space. A trial subspace of low energy in the candidate space controls the energy
+of their whole span.
 
 \begin{lemma}[A trial space bounds the ordered low spectrum]
     \label{lem:ritz_trial_low_spectrum}
@@ -17,26 +16,24 @@ its derivation by physical filtering and collective trimming is separate.
     \leanok
     Let $H$ be a symmetric operator on a complex Hilbert space of
     dimension $d$, with ordered eigenvalues
-    $\lambda_0\ge\cdots\ge\lambda_{d-1}$ and its actual orthonormal
+    $\lambda_0\ge\cdots\ge\lambda_{d-1}$ and orthonormal
     eigenvectors $b_0,\ldots,b_{d-1}$. Let $V$ be a trial subspace
     satisfying $\langle x,Hx\rangle\le e\|x\|^2$ for every $x\in V$.
     If $d-i\le\dim V$, then $\lambda_i\le e$.
-    For $0\le r\le d$, the span $R_r$ of the actual last $r$
+    For $0\le r\le d$, the span $R_r$ of the last $r$
     eigenvectors has dimension $r$. When $r=\dim V$, every $x\in R_r$
     satisfies $\langle x,Hx\rangle\le e\|x\|^2$.
-    The case $r=0$ and repeated eigenvalues are included.
 \end{lemma}
 \begin{proof}\leanok
     The first $i+1$ eigenvectors span a space whose dimension, added to
     that of $V$, exceeds $d$. Their intersection therefore contains a
     nonzero vector $x$. Its spectral expansion gives
     $\lambda_i\|x\|^2\le\langle x,Hx\rangle\le e\|x\|^2$.
-    Cancel its positive squared norm. The last $r$ eigenvectors are
-    independent, and their eigenvalues are all at most the threshold
-    just obtained. The spectral expansion gives the bound on their whole span.
+    For $r=\dim V$ the eigenvalues of the last $r$ eigenvectors are therefore at
+    most $e$, and the spectral expansion gives the bound on their span.
 \end{proof}
 
-\begin{lemma}[The actual compression and its Ritz space]
+\begin{lemma}[The compression and its Ritz space]
     \label{lem:ritz_actual_compression}
     \lean{Submodule.orthogonalCompression,
         Submodule.inner_orthogonalCompression,
@@ -48,24 +45,22 @@ its derivation by physical filtering and collective trimming is separate.
     \leanok
     \uses{lem:ritz_trial_low_spectrum}
     Let $W$ be a subspace of a finite-dimensional complex Hilbert space
-    and $H$ a symmetric operator. Define $H_W=P_WH|_W$ using the actual
-    orthogonal projection. Then $H_W$ is symmetric and
+    and $H$ a symmetric operator. Define $H_W=P_WH|_W$ with the orthogonal
+    projection $P_W$. Then $H_W$ is symmetric and
     $\langle x,H_Wy\rangle=\langle x,Hy\rangle$ for $x,y\in W$.
-    Mapping the actual lowest $r$ eigenvectors of $H_W$ into the original
-    space gives $R_r\subseteq W$ with dimension $r$ whenever $r\le\dim W$.
+    For $r\le\dim W$ the lowest $r$ eigenvectors of $H_W$ span a space
+    $R_r\subseteq W$ of dimension $r$.
     If $V\subseteq W$ has dimension $r$ and
     $\langle x,Hx\rangle\le e\|x\|^2$ throughout $V$, then this bound
-    holds throughout the same selected space $R_r$.
-    The operator and selected space are constructed from $H,W,r$.
+    holds throughout $R_r$.
 \end{lemma}
 \begin{proof}\leanok
     Orthogonality of $H y-P_WH y$ to $W$ gives the mixed-form identity,
-    and symmetry follows from that of $H$. Apply the preceding lemma
-    to this actual compression. The inclusion of $W$ into the original
-    Hilbert space preserves dimension, norm and energy quadratic form.
+    and symmetry follows from that of $H$. Apply
+    Lemma~\ref{lem:ritz_trial_low_spectrum} to $H_W$.
 \end{proof}
 
-\begin{lemma}[Ground-space accuracy of the actual Ritz extraction]
+\begin{lemma}[Ground-space accuracy of the Ritz extraction]
     \label{lem:ritz_ground_space_accuracy}
     \lean{Matrix.IsHermitian.ritzSubspace_isCloseTo_ground_of_trial_energy}
     \leanok
@@ -73,29 +68,27 @@ its derivation by physical filtering and collective trimming is separate.
     Let $H$ be a Hermitian matrix with ground energy $\mu$, ground
     eigenspace $G$ of dimension $r$, and spectrum in
     $\{\mu\}\cup[\mu+\gamma,\infty)$, where $\gamma>0$.
-    Let $W$ be a candidate space and let $R_r$ be the actual space of
-    its $r$ lowest compressed eigenvectors, chosen before the trial
-    space below. Suppose $V\subseteq W$ has dimension $r$ and
+    Let $W$ be a candidate space and let $R_r$ be the span of the $r$ lowest
+    eigenvectors of $H_W$. Suppose $V\subseteq W$ has dimension $r$ and
     \begin{align}
         \langle x,Hx\rangle\le(\mu+\varepsilon)\|x\|^2
         \qquad(x\in V).
     \end{align}
     Then $R_r\subseteq W$, $\dim R_r=r$, and $R_r,G$ are mutually
-    $\varepsilon/\gamma$-close. This controls their entire spans.
-    The ground vector is not an input to the selection.
+    $\varepsilon/\gamma$-close.
 \end{lemma}
 \begin{proof}\leanok
-    The actual compressed selection has the displayed uniform energy bound.
-    The original spectral gap gives
+    By Lemma~\ref{lem:ritz_actual_compression} the energy bound holds on $R_r$, so
+    the spectral gap gives
     \begin{align}
         \gamma\|P_{G^\perp}x\|^2
         \le\langle x,Hx\rangle-\mu\|x\|^2
         \le\varepsilon\|x\|^2 \qquad(x\in R_r).
     \end{align}
     Pythagoras gives closeness to $G$ with squared loss
-    $\varepsilon/\gamma$. The two spaces have dimension $r$, so the
-    equal-dimension symmetry lemma gives exactly the same error in the
-    reverse direction. No uniqueness of the ground state is used.
+    $\varepsilon/\gamma$. The two spaces have dimension $r$, so
+    Lemma~\ref{lem:subspace_close_equal_dimension_symmetry} gives the same error in the
+    reverse direction.
 \end{proof}
 
 
@@ -113,7 +106,6 @@ its derivation by physical filtering and collective trimming is separate.
     \]
     There is a unit vector $u\in S$ such that
     $\operatorname{Re}\langle Au,u\rangle\le c$.
-    Symmetry of $A$ is not required.
 \end{lemma}
 \begin{proof}\leanok
     Expand $w=\sum_jx_j\otimes e_j$ in an orthonormal basis of $F$.
@@ -136,19 +128,15 @@ its derivation by physical filtering and collective trimming is separate.
         lem:ritz_actual_compression}
     Under the preceding hypotheses, suppose also that $E$ is
     finite-dimensional and $A$ is symmetric. Then $S$ has positive
-    dimension, and the least eigenvalue of its actual orthogonal
+    dimension, and the least eigenvalue of its orthogonal
     compression $P_SA|_S$ is at most $c$.
-    This variational consequence supports the regional energy
+    This enters the regional energy
     estimation in \cite[Figure~\texttt{fig:algo1}, line 1631, and
-        lines 1793--1807]{Arad2016RigorousRG}; it does not supply the
-    filtering or an algorithm for constructing the trial space.
+        lines 1793--1807]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
-    Use the unit vector obtained above as a one-dimensional trial space
-    for the actual compression. Its quadratic form agrees with that
-    of $A$ on $S$. The variational bound for the least eigenvalue gives
-    the result. The existence of this unit vector also proves
-    $\dim S\ge1$.
+    The unit vector $u\in S$ of Lemma~\ref{lem:tensor_local_energy_witness} spans a
+    trial space for the compression, whose quadratic form is that of $A$ on $S$.
 \end{proof}
 
 
@@ -160,8 +148,7 @@ its derivation by physical filtering and collective trimming is separate.
     $By=by$ for a unit vector $y$ and real numbers $a,b$. Then $a\le b$.
 \end{lemma}
 \begin{proof}\leanok
-    Evaluate the positive quadratic form of $B-aI$ at $y$. It equals
-    $b-a$, which is therefore nonnegative.
+    $0\le\langle y,(B-aI)y\rangle=b-a$.
 \end{proof}
 
 \begin{lemma}[Identifying an attained energy with a matrix minimum]
@@ -179,28 +166,26 @@ its derivation by physical filtering and collective trimming is separate.
 \end{lemma}
 \begin{proof}\leanok
     The first order inequality gives $e\le\lambda_{\min}(K)$ by
-    evaluation at an actual minimum eigenvector of $K$. The second,
+    evaluation at a minimum eigenvector of $K$. The second,
     evaluated at $x$, gives the opposite inequality.
 \end{proof}
 
-\begin{lemma}[Scalar lower bounds for the actual compression]
+\begin{lemma}[Scalar lower bounds for the compression]
     \label{lem:compression_eigenvalues_scalar_lower}
     \lean{Matrix.IsHermitian.orthogonalCompression_eigenvalue_ge}
     \leanok
     \uses{lem:ritz_actual_compression}
     Let $K$ be a finite Hermitian matrix and suppose $K-eI\ge0$ for
     a real number $e$. For every subspace $S$, each eigenvalue of the
-    actual orthogonal compression $P_SK|_S$ is at least $e$.
-    No invariance of $S$ under $K$ is required.
+    orthogonal compression $P_SK|_S$ is at least $e$.
 \end{lemma}
 \begin{proof}\leanok
-    Take an actual unit eigenvector of the compression. Its energy for
-    $K$ agrees with its compressed energy. Positivity of $K-eI$ then
-    gives the asserted lower bound.
+    For a unit eigenvector $x$ of the compression with eigenvalue $\lambda$,
+    $\lambda=\langle x,Kx\rangle\ge e$.
 \end{proof}
 
 
-\begin{theorem}[An interval for the actual compressed minimum]
+\begin{theorem}[An interval for the compressed minimum]
     \label{thm:compression_minimum_tensor_interval}
     \lean{Matrix.IsHermitian.exists_compression_min_between_of_tensor_energy}
     \leanok
@@ -209,33 +194,38 @@ its derivation by physical filtering and collective trimming is separate.
     Euclidean space, and let $F$ be a finite-dimensional complex Hilbert
     space. Suppose $K-aI\ge0$ and there is a nonzero $w\in S\otimes F$
     with $\operatorname{Re}\langle(K\otimes I_F)w,w\rangle\le b\|w\|^2$.
-    Then $\dim S\ge1$, and the least eigenvalue of the actual compression
+    Then $\dim S\ge1$, and the least eigenvalue of the compression
     $P_SK|_S$ belongs to $[a,b]$.
-    This variational auxiliary supports the energy estimate in
+    This enters the energy estimate in
     \cite[lines 1793--1807]{Arad2016RigorousRG}.
 \end{theorem}
 \begin{proof}\leanok
-    The tensor energy bound gives a unit vector in $S$ of energy at most
-    $b$, so the compressed minimum is at most $b$. Positivity of $K-aI$
-    bounds every eigenvalue of the compression below by $a$.
+    Lemma~\ref{lem:tensor_local_compressed_minimum} gives the upper bound and
+    Lemma~\ref{lem:compression_eigenvalues_scalar_lower} the lower one.
 \end{proof}
 
 \begin{lemma}[Kernel lines and zero spectral spans]
     \label{lem:kernel_and_zero_spectral_span}
     \lean{Matrix.ker_toEuclideanCLM_eq_span_singleton,
         Matrix.IsHermitian.spectralSpanLE_zero_eq_span_singleton,
-        Matrix.IsHermitian.zero_mem_spectrum_of_mulVec_eq_zero}
+        Matrix.zero_mem_spectrum_of_mulVec_eq_zero}
     \leanok
-    Let $H$ be a positive semidefinite matrix with a nonzero kernel vector
-    $v$ ($Hv=0$). Then $0$ belongs to the real spectrum of $H$. If moreover
-    every vector orthogonal to $v$ has strictly positive energy (or kernel is
-    one-dimensional), then both $\ker H$ and the zero spectral span
-    $T_H(0)$ coincide with the line $\mathbb C v$.
+    Let $H$ be a complex square matrix and let $v$ satisfy $Hv=0$.
+    \begin{enumerate}
+        \item If every vector $x$ with $Hx=0$ lies in $\mathbb Cv$, then
+              $\ker H=\mathbb Cv$.
+        \item Suppose that $H$ is Hermitian with no negative eigenvalue. If
+              every vector $x$ with $Hx=0$ lies in $\mathbb Cv$, then the span
+              $T_H(0)$ of the eigenvectors of eigenvalue at most $0$ is
+              $\mathbb Cv$.
+        \item If $v\ne0$, then $0$ belongs to the spectrum of $H$.
+    \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    A nonzero vector in $\ker H$ witnesses $0\in\operatorname{spec}(H)$.
-    Since $H\ge0$, its zero spectral span equals its kernel, and any
-    orthogonality lower bound off $\mathbb Cv$ forces $\ker H=\mathbb Cv$.
+    The line $\mathbb Cv$ lies in $\ker H$, and the hypothesis is the reverse
+    inclusion. In the second part no eigenvalue is negative, so $T_H(0)$ is
+    spanned by eigenvectors of eigenvalue $0$ and equals $\ker H$. A matrix
+    with a nonzero kernel vector is not invertible.
 \end{proof}
 
 \begin{theorem}[Ritz window extraction from close subspaces]
@@ -244,19 +234,53 @@ its derivation by physical filtering and collective trimming is separate.
         Matrix.low_density_output_accuracy,
         Matrix.exists_orthonormal_ritz_energy_le}
     \leanok
-    Let $H$ be a Hermitian matrix with minimum eigenvalue $E_0$ and low-energy
-    window $G_c=T_H(E_0+c)$ ($c\ge0$). If a subspace $R$ is $d$-close to
-    $G_c$ ($0\le d<1$), then the Ritz subspace of $H$ compressed to $R$ of
-    dimension $\dim G_c$ has every vector bounded in energy by an explicit
-    function of $(c,d,\|H-E_0I\|)$. Choosing $d$ according to the output
-    accuracy trade-off yields an orthonormal basis of this Ritz subspace
-    whose vectors all have energy at most
-    $E_0+c+\delta$~\cite[Theorem~t:alg2]{Arad2016RigorousRG}.
+    \uses{lem:ritz_actual_compression,def:subspace_close,
+        lem:projected_trial_space_energy,lem:projected_positive_energy}
+    Let $H$ be a Hermitian matrix on a nonzero space, with least eigenvalue
+    $E_0$, let $c\ge0$, let $G_c=T_H(E_0+c)$ be the span of the eigenvectors of
+    eigenvalue at most $E_0+c$, and put $A=\|H-E_0I\|$. Let $R$ be a subspace,
+    and let $R_c$ be the span of $\dim G_c$ lowest eigenvectors of the
+    compression of $H$ to $R$.
+    \begin{enumerate}
+        \item If $0\le d<1$ and $R$ is $d$-close to $G_c$, then
+              $V=P_RG_c\subseteq R$ has dimension $\dim G_c$, the spaces $V$ and
+              $G_c$ are $d$-close to each other in both directions, and
+              $R_c\subseteq R$ has dimension $\dim G_c$. For every $\rho>0$ and
+              $x\in R_c$,
+              \begin{align}
+                  \langle x,Hx\rangle\le\left(E_0
+                  +\frac{(1+1/\rho)c+(1+\rho)Ad}{1-d}\right)\|x\|^2.
+                  \label{eq:ritz_window_energy}
+              \end{align}
+        \item Let $\delta>0$ and put
+              \begin{align}
+                  \rho=\frac{3c}\delta+1,\qquad
+                  d=\min\left\{\frac12,
+                  \frac{\delta}{3((1+\rho)A+c+\delta+1)}\right\}.
+                  \label{eq:ritz_window_accuracy}
+              \end{align}
+              Then $\rho>0$, $0<d<1$, and the quotient
+              in~(\ref{eq:ritz_window_energy}) is at most $c+\delta$. If $R$ is
+              $d$-close to $G_c$, then $R_c$ contains an orthonormal family of
+              $\dim G_c$ vectors, each of energy at most $E_0+c+\delta$.
+    \end{enumerate}
+    This is the variational step in the proof
+    of~\cite[Theorem~t:alg2]{Arad2016RigorousRG}; the construction of $R$ is
+    not part of it.
 \end{theorem}
 \begin{proof}\leanok
-    Projecting $G_c$ orthogonally onto $R$ gives a trial subspace of
-    dimension $\dim G_c$ inside $R$ whose maximal Rayleigh quotient bounds
-    the $\dim G_c$ lowest Ritz eigenvalues by the minimax principle. Picking
-    the explicit trade-off parameter $\rho=3c/\delta+1$ and accuracy $d$
-    reduces the energy overhead below $\delta$.
+    Closeness with $d<1$ makes $P_R$ injective on $G_c$, so
+    $\dim V=\dim G_c$. For $g\in G_c$ one has $\|P_Rg\|^2\ge(1-d)\|g\|^2$ and
+    $\|g-P_Rg\|^2\le d\|g\|^2$. Since $H-E_0I\ge0$, the weighted
+    Cauchy--Schwarz inequality for its form gives
+    \begin{align*}
+        \langle P_Rg,(H-E_0I)P_Rg\rangle
+        \le\bigl((1+1/\rho)c+(1+\rho)Ad\bigr)\|g\|^2.
+    \end{align*}
+    Dividing by $1-d$ bounds the energy on $V$, and the variational principle
+    with trial space $V\subseteq R$ gives the same bound on $R_c$. For the
+    second part, $c/\rho\le\delta/3$ and
+    $d\bigl((1+\rho)A+c+\delta\bigr)\le\delta/3$, so
+    $c+c/\rho+(1+\rho)Ad\le(1-d)(c+\delta)$. An orthonormal basis of $R_c$ is
+    the required family.
 \end{proof}

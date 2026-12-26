@@ -174,12 +174,17 @@ product $Q_{m-1}\cdots Q_0$ removes from $\psi$. It is Lemma~lem:dl of
     By the previous two theorems with $\|\psi-P\psi\|^2=1-\|P\psi\|^2$.
 \end{proof}
 
-For a nearest-neighbour chain whose terms are projectors, the even and the
-odd terms form two such families, and $PP'$ is the operator $\mathrm{DL}(H)$ of
-\cite[Definition def:DLO]{Arad2016RigorousRG}. The converse above holds for
-every unit vector, not only for eigenvectors of $H$, and its bound
-$1-3\langle\psi|H|\psi\rangle$ implies the printed bound
-$1-4\langle\psi|H|\psi\rangle$.
+\begin{tntensors}
+    \tndeclare{Q}{gate, violet, wide=2}
+\end{tntensors}
+For a nearest-neighbour chain of projectors the even and the odd terms are two
+such families, and $PP'$ is the operator $\mathrm{DL}(H)$ of
+\cite[Definition def:DLO]{Arad2016RigorousRG}, here on six sites:
+\begin{tnmath}
+    \[ PP' = \tn{ Q_0 & & Q_1 & & Q_2 & \\ | & Q'_0 & & Q'_1 & & | } \]
+\end{tnmath}
+The bound $1-3\langle\psi|H|\psi\rangle$, for every unit vector $\psi$, implies the printed
+$1-4\langle\psi|H|\psi\rangle$ for eigenvectors.
 
 \begin{theorem}[Order and kernels under range projection]
     \label{thm:support_projection_order_kernel}
@@ -211,8 +216,7 @@ $1-4\langle\psi|H|\psi\rangle$.
     Let $(h_k)_{k\ge0}$ be orthogonal projections on a complete inner-product
     space. For $n\ge0$, put $P_n=(I-h_{n-1})\cdots(I-h_0)$, with $P_0=I$.
     Then $P_nx=x$ if and only if $h_kx=0$ for every $k<n$.
-    The projections need not commute.
-\end{theorem}
+    \end{theorem}
 \begin{proof}\leanok
     \uses{def:complement_product,thm:complement_product_removed_mass}
     If $P_nx=x$, the removed-mass identity gives
@@ -233,8 +237,7 @@ $1-4\langle\psi|H|\psi\rangle$.
     Set $u_k=h_k$ and $v_k=0$ for $k\in S$, and $u_k=0$ and $v_k=h_k$ otherwise.
     Write $P_n(h)=(I-h_{n-1})\cdots(I-h_0)$, with $P_0(h)=I$.
     Then $P_n(h)=P_n(u)P_n(v)$ for every $n\ge0$.
-    No projection or completeness hypothesis is required.
-\end{theorem}
+    \end{theorem}
 \begin{proof}\leanok
     \uses{def:complement_product,thm:commuting_complement_product}
     Induct on $n$, starting from $P_0(h)=P_0(u)P_0(v)=I$.
@@ -289,8 +292,8 @@ directly to this setting, with commutation factor $(d+1)^2$.
         ContinuousLinearMap.sqrtComplementProd_succ,
         ContinuousLinearMap.sqrtComplementProd_succ_apply}
     \leanok
-    For bounded operators $(k_j)_{j\ge0}$ on a complex Hilbert space $E$,
-    define $D_0=1$ and $D_{n+1}=(1-k_n)^{1/2}D_n$, so that
+    For self-adjoint bounded operators $(k_j)_{j\ge0}$ on a complex Hilbert
+    space $E$ with $k_j\le1$, define $D_0=1$ and $D_{n+1}=(1-k_n)^{1/2}D_n$, so that
     $D_n=(1-k_{n-1})^{1/2}\cdots(1-k_0)^{1/2}$ with $(1-k_0)^{1/2}$ acting
     first.
 \end{definition}
@@ -321,10 +324,10 @@ directly to this setting, with commutation factor $(d+1)^2$.
     $\|Kx\|\le\|x\|$ and $\|Gx\|\le\|x\|$. Setting $R=G^{1/2}$ gives
     $RGR=G^2$ and $\|Rx\|^2=\operatorname{Re}\langle x,Gx\rangle$; applying
     Cauchy--Schwarz and $\|Gy\|\le\|y\|$ at $y=Rx$ yields
-    \begin{align}
+    \begin{align*}
         \|Gx\|^2=\operatorname{Re}\langle Rx,GRx\rangle
-        \le\|Rx\|^2=\operatorname{Re}\langle x,Gx\rangle. \notag
-    \end{align}
+        \le\|Rx\|^2=\operatorname{Re}\langle x,Gx\rangle.
+    \end{align*}
     Expanding $\|(1-G)x\|^2=\|x\|^2-2\operatorname{Re}\langle x,Gx\rangle+\|Gx\|^2$
     then gives $\|(1-G)x\|^2\le\|x\|^2-\|Gx\|^2=\|Kx\|^2$, proving
     (\ref{eq:dl_pc_root_sub}). If $Ax=0$, then $\|Kx\|=0$, so
@@ -340,9 +343,9 @@ directly to this setting, with commutation factor $(d+1)^2$.
     When every $k_i$ ($i<m$) is an orthogonal projection,
     $D_m=(1-k_{m-1})\cdots(1-k_0)$. When $0\le k_i\le 1$ for all $i<m$,
     every $x\in E$ satisfies
-    \begin{align}
-        \sum_{i=0}^{m-1}\|K_iv_i\|^2=\|x\|^2-\|D_mx\|^2. \notag
-    \end{align}
+    \begin{align*}
+        \sum_{i=0}^{m-1}\|K_iv_i\|^2=\|x\|^2-\|D_mx\|^2.
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:positive_contraction_root_identities}
@@ -361,10 +364,10 @@ directly to this setting, with commutation factor $(d+1)^2$.
     \uses{def:sqrt_complement_product}
     Suppose $0\le k_j\le 1$ for every $j<n$. For every $i<n$ and every
     $x\in E$,
-    \begin{align}
+    \begin{align*}
         \|K_iv_n\|
-        \le\|K_iv_i\|+\sum_{\substack{i<j<n \\ [k_i,k_j]\ne 0}}\|K_jv_j\|. \notag
-    \end{align}
+        \le\|K_iv_i\|+\sum_{\substack{i<j<n \\ [k_i,k_j]\ne 0}}\|K_jv_j\|.
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:positive_contraction_root_identities}
@@ -444,21 +447,21 @@ directly to this setting, with commutation factor $(d+1)^2$.
         \item If $P$ is self-adjoint with $k_iP=0$ for all $i<m$ and
         $g\|v\|^2\le\operatorname{Re}\langle v,Hv\rangle$ whenever $Pv=0$,
         then for every $v\in E$ with $Pv=0$,
-        \begin{align}
-            \bigl((d+1)^2+g\bigr)\|Dv\|^2\le(d+1)^2\|v\|^2. \notag
-        \end{align}
+        \begin{align*}
+            \bigl((d+1)^2+g\bigr)\|Dv\|^2\le(d+1)^2\|v\|^2.
+        \end{align*}
         \item If $g\ge 0$ and $P$ is an orthogonal projection with $k_iP=0$
         for all $i<m$ and $g(1-P)\le H$, then for every $t\in\mathbb N$,
-        \begin{align}
-            \|D^t(1-P)\|\le\theta^t. \notag
-        \end{align}
+        \begin{align*}
+            \|D^t(1-P)\|\le\theta^t.
+        \end{align*}
         \item If $g\ge 0$ and $\Omega\in E$ satisfies $k_i\Omega=0$ for all
         $i<m$ and $g\|v\|^2\le\operatorname{Re}\langle v,Hv\rangle$ for every
         $v\perp\Omega$, then for every $v\perp\Omega$ and every
         $t\in\mathbb N$,
-        \begin{align}
-            \|D^tv\|\le\theta^t\|v\|. \notag
-        \end{align}
+        \begin{align*}
+            \|D^tv\|\le\theta^t\|v\|.
+        \end{align*}
     \end{enumerate}
     This is the positive-contraction sweep contraction of
     \cite{Anshu2016Simple} and \cite[Section 10]{OpenAI2026AreaLaw}.
@@ -475,11 +478,11 @@ directly to this setting, with commutation factor $(d+1)^2$.
     subspace satisfying this squared-norm estimate, and induction on $t$
     gives $\|D^tv\|\le\theta^t\|v\|$. In part~(2), for every $v\in\ker P$ we
     have $(1-P)v=v$, so $g(1-P)\le H$ yields
-    \begin{align}
+    \begin{align*}
         g\|v\|^2
         =\operatorname{Re}\langle v,g(1-P)v\rangle
-        \le\operatorname{Re}\langle v,Hv\rangle. \notag
-    \end{align}
+        \le\operatorname{Re}\langle v,Hv\rangle.
+    \end{align*}
     For every $x\in E$ the
     vector $w=(1-P)x$ lies in $\ker P$ with $\|w\|\le\|x\|$ by
     Theorem~\ref{thm:star_projection_identities}, yielding

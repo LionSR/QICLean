@@ -32,7 +32,7 @@ the existing result which is restricted to completely positive maps.
 
 * `IsCPMap.isNPositiveMap` — CP maps are n-positive for all n
 * `isNPositiveMap_one_iff_isPositiveMap` — 1-positive maps are exactly positive maps
-* `isCPMap_iff_isNPositiveMap_card` — on `M_D`, `D`-positive maps are exactly CP maps
+* `isCPMap_iff_isNPositiveMap_card` — for input `M_D`, `D`-positive maps are exactly CP maps
 * `IsPositiveMap.traceAdjointMap` — the trace-pairing adjoint of a positive map is positive
 * `isCPMap_traceAdjointMap_iff` — complete positivity is invariant under the
   trace-pairing adjoint
@@ -384,78 +384,14 @@ theorem isNPositiveMap_traceAdjointMap_iff
 private theorem posSemidef_fromBlocks_zero_zero
     {m o : Type*} {A : Matrix m m ℂ} (hA : A.PosSemidef) :
     (Matrix.fromBlocks A 0 0 (0 : Matrix o o ℂ)).PosSemidef := by
-  refine ⟨Matrix.IsHermitian.fromBlocks hA.1 (by simp) isHermitian_zero, ?_⟩
-  intro x
-  let fg := Finsupp.sumFinsuppEquivProdFinsupp x
-  let xL : m →₀ ℂ := fg.1
-  let xR : o →₀ ℂ := fg.2
-  have hx : x = Finsupp.sumElim xL xR :=
-    (Finsupp.sumFinsuppEquivProdFinsupp.symm_apply_apply x).symm
-  rw [hx, Finsupp.sumElim_eq_add, Finsupp.sum_add_index']
-  · have hRight :
-        (Finsupp.mapDomain Sum.inr xR).sum (fun i xi =>
-            (Finsupp.mapDomain Sum.inl xL + Finsupp.mapDomain Sum.inr xR).sum fun j xj =>
-              star xi * (Matrix.fromBlocks A 0 0 (0 : Matrix o o ℂ)) i j * xj) = 0 := by
-      rw [Finsupp.sum_mapDomain_index]
-      · have hInner (a : o) (x₁ : ℂ) :
-          (Finsupp.mapDomain Sum.inl xL + Finsupp.mapDomain Sum.inr xR).sum (fun j xj =>
-              star x₁ * (Matrix.fromBlocks A 0 0 (0 : Matrix o o ℂ)) (Sum.inr a) j * xj) = 0 := by
-          rw [Finsupp.sum_add_index']
-          · rw [Finsupp.sum_mapDomain_index, Finsupp.sum_mapDomain_index]
-            · simp
-            · intro i
-              simp
-            · intro i u v
-              simp [mul_assoc, mul_add]
-            · intro i
-              simp
-            · intro i u v
-              simp [mul_assoc, mul_add]
-          · intro i
-            simp
-          · intro i u v
-            simp [mul_assoc, mul_add]
-        rw [Finsupp.sum]
-        refine Finset.sum_eq_zero ?_
-        intro a ha
-        exact hInner a (xR a)
-      · intro i
-        simp
-      · intro i u v
-        simp [add_mul, mul_assoc]
-    have hLeft :
-        (Finsupp.mapDomain Sum.inl xL).sum (fun i xi =>
-            (Finsupp.mapDomain Sum.inl xL + Finsupp.mapDomain Sum.inr xR).sum fun j xj =>
-              star xi * (Matrix.fromBlocks A 0 0 (0 : Matrix o o ℂ)) i j * xj) =
-          xL.sum (fun i xi => xL.sum fun j xj => star xi * A i j * xj) := by
-      rw [Finsupp.sum_mapDomain_index]
-      · apply Finsupp.sum_congr
-        intro a x₁
-        rw [Finsupp.sum_add_index']
-        · rw [Finsupp.sum_mapDomain_index, Finsupp.sum_mapDomain_index]
-          · simp [mul_assoc]
-          · intro i
-            simp
-          · intro i u v
-            simp [mul_assoc, mul_add]
-          · intro i
-            simp
-          · intro i u v
-            simp [mul_assoc, mul_add]
-        · intro i
-          simp
-        · intro i u v
-          simp [mul_assoc, mul_add]
-      · intro i
-        simp
-      · intro i u v
-        simp [add_mul, mul_assoc]
-    rw [hLeft, hRight]
-    simpa using hA.2 xL
-  · intro i
-    simp
-  · intro i u v
-    simp [add_mul, mul_assoc]
+  classical
+  refine ⟨Matrix.IsHermitian.fromBlocks hA.1 (by simp) isHermitian_zero, fun x ↦ ?_⟩
+  -- Only the coordinates of `x` in the first block contribute.
+  obtain ⟨⟨y, z⟩, rfl⟩ := Finsupp.sumFinsuppEquivProdFinsupp.symm.surjective x
+  have h : (Finsupp.sumElim y z).support = y.support.disjSum z.support := by
+    ext (i | i) <;> simp
+  change 0 ≤ (Finsupp.sumElim y z).sum _
+  simpa [Finsupp.sum, h, Finset.sum_disjSum] using hA.2 y
 
 omit [DecidableEq n] in
 /-- A completely positive map is `k`-positive for every `k`.
@@ -485,9 +421,9 @@ theorem IsCPMap.isNPositiveMap {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ}
     fun a _ => hX.mul_mul_conjTranspose_same (L a)
 
 omit [DecidableEq n] [Fintype n] in
-/-- On `M_D(ℂ)`, a `D`-positive map is completely positive. -/
-theorem IsNPositiveMap.isCPMap_of_card {D : ℕ}
-    {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
+/-- A `D`-positive map on `M_D(ℂ)`, with any output dimension, is completely positive. -/
+theorem IsNPositiveMap.isCPMap_of_card {D D' : ℕ}
+    {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D') (Fin D') ℂ}
     (hE : IsNPositiveMap D E) : IsCPMap E := by
   refine (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef E).mpr ?_
   have hΩ : (Matrix.omegaProj D).PosSemidef := by
@@ -498,9 +434,10 @@ theorem IsNPositiveMap.isCPMap_of_card {D : ℕ}
   rfl
 
 omit [DecidableEq n] [Fintype n] in
-/-- On `M_D(ℂ)`, complete positivity is equivalent to `D`-positivity. -/
-theorem isCPMap_iff_isNPositiveMap_card {D : ℕ}
-    {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ} :
+/-- For maps `M_D(ℂ) → M_{D'}(ℂ)`, complete positivity is equivalent to `D`-positivity,
+with `D` the input dimension: `T_cp = T_D` in Wolf Chapter 3, Section 3.1. -/
+theorem isCPMap_iff_isNPositiveMap_card {D D' : ℕ}
+    {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D') (Fin D') ℂ} :
     IsCPMap E ↔ IsNPositiveMap D E := by
   constructor
   · intro hE
@@ -514,7 +451,7 @@ omit [DecidableEq n] [Fintype n] in
 This is a basic structural property of the n-positivity hierarchy. If this
 were not provable, the definition of `IsNPositiveMap` would be wrong.
 The proof embeds `M_n ⊗ M_k ↪ M_n ⊗ M_{k+1}` via padding with zeros. -/
-theorem IsNPositiveMap.mono {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} {k : ℕ}
+theorem IsNPositiveMap.mono {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ} {k : ℕ}
     (h : IsNPositiveMap (k + 1) E) : IsNPositiveMap k E := by
   intro X hX
   let e : n × Fin (k + 1) ≃ (n × Fin k) ⊕ n :=
@@ -536,7 +473,7 @@ theorem IsNPositiveMap.mono {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} {k :
       posSemidef_fromBlocks_zero_zero hX
     simpa [X', Matrix.reindex_apply] using hdiag.submatrix e
   have hY' := h X' hX'
-  let emb : n × Fin k → n × Fin (k + 1) := fun ip => (ip.1, Fin.castSucc ip.2)
+  let emb : n' × Fin k → n' × Fin (k + 1) := fun ip => (ip.1, Fin.castSucc ip.2)
   convert hY'.submatrix emb using 1
   ext ip jq
   simp [emb, X', Matrix.reindex_apply, he_castSucc]
@@ -547,7 +484,7 @@ omit [DecidableEq n] [Fintype n] in
 This is the inclusion direction in Wolf Chapter 3, Equation (3.3):
 the cones of positive maps become larger as the amplification dimension
 decreases. -/
-theorem IsNPositiveMap.mono_of_le {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} {m k : ℕ}
+theorem IsNPositiveMap.mono_of_le {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ} {m k : ℕ}
     (hmk : m ≤ k) (h : IsNPositiveMap k E) : IsNPositiveMap m E := by
   exact Nat.le_induction (motive := fun k _ => IsNPositiveMap k E → IsNPositiveMap m E)
     (fun h => h)
@@ -556,16 +493,16 @@ theorem IsNPositiveMap.mono_of_le {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ
 omit [DecidableEq n] [Fintype n] in
 /-- The zero map is `k`-positive. -/
 theorem IsNPositiveMap.zero (k : ℕ) :
-    IsNPositiveMap k (0 : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) := by
+    IsNPositiveMap k (0 : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ) := by
   intro X hX
-  convert (Matrix.PosSemidef.zero : (0 : Matrix (n × Fin k) (n × Fin k) ℂ).PosSemidef)
+  convert (Matrix.PosSemidef.zero : (0 : Matrix (n' × Fin k) (n' × Fin k) ℂ).PosSemidef)
     using 1
   ext ip jq
   simp
 
 omit [DecidableEq n] [Fintype n] in
 /-- The sum of two `k`-positive maps is `k`-positive. -/
-theorem IsNPositiveMap.add {E F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} {k : ℕ}
+theorem IsNPositiveMap.add {E F : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ} {k : ℕ}
     (hE : IsNPositiveMap k E) (hF : IsNPositiveMap k F) : IsNPositiveMap k (E + F) := by
   intro X hX
   convert Matrix.PosSemidef.add (hE X hX) (hF X hX) using 1
@@ -574,7 +511,7 @@ theorem IsNPositiveMap.add {E F : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} {k 
 
 omit [DecidableEq n] [Fintype n] in
 /-- A nonnegative real multiple of a `k`-positive map is `k`-positive. -/
-theorem IsNPositiveMap.smul_nonneg {E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ} {k : ℕ}
+theorem IsNPositiveMap.smul_nonneg {E : Matrix n n ℂ →ₗ[ℂ] Matrix n' n' ℂ} {k : ℕ}
     {c : ℝ} (hc : 0 ≤ c) (hE : IsNPositiveMap k E) : IsNPositiveMap k ((c : ℂ) • E) := by
   intro X hX
   have hcC : 0 ≤ (c : ℂ) := by
@@ -590,14 +527,14 @@ Wolf Chapter 3, §3.1, lines 75--79 of
 `Notes/WolfNoteTexSource/ch03_positive_not_completely.tex`, treats the
 `k`-positive maps as closed convex cones.  This proves the closedness part for
 the topology inherited from the finite-dimensional space of linear maps. -/
-theorem isClosed_setOf_isNPositiveMap [Finite n] (k : ℕ) :
-    IsClosed {E : Matrix n n ℂ →L[ℂ] Matrix n n ℂ |
+theorem isClosed_setOf_isNPositiveMap [Finite n] [Finite n'] (k : ℕ) :
+    IsClosed {E : Matrix n n ℂ →L[ℂ] Matrix n' n' ℂ |
       IsNPositiveMap k E.toLinearMap} := by
   classical
   let ampEval (X : Matrix (n × Fin k) (n × Fin k) ℂ) :
-      (Matrix n n ℂ →L[ℂ] Matrix n n ℂ) →ₗ[ℂ]
-        Matrix (n × Fin k) (n × Fin k) ℂ :=
-    { toFun := fun E => Matrix.of fun (ip : n × Fin k) (jq : n × Fin k) =>
+      (Matrix n n ℂ →L[ℂ] Matrix n' n' ℂ) →ₗ[ℂ]
+        Matrix (n' × Fin k) (n' × Fin k) ℂ :=
+    { toFun := fun E => Matrix.of fun (ip : n' × Fin k) (jq : n' × Fin k) =>
         (E (Matrix.of fun i j => X (i, ip.2) (j, jq.2))) ip.1 jq.1
       map_add' := by
         intro E F
@@ -608,7 +545,7 @@ theorem isClosed_setOf_isNPositiveMap [Finite n] (k : ℕ) :
         ext ip jq
         simp }
   have hset :
-      {E : Matrix n n ℂ →L[ℂ] Matrix n n ℂ |
+      {E : Matrix n n ℂ →L[ℂ] Matrix n' n' ℂ |
         IsNPositiveMap k E.toLinearMap}
         = ⋂ (X : Matrix (n × Fin k) (n × Fin k) ℂ),
           ⋂ (_hX : X.PosSemidef), {E | (ampEval X E).PosSemidef} := by
@@ -658,72 +595,31 @@ generality: 2-positivity suffices.
 matrix `P = [[X†X, X†], [X, I]]`, which is PSD as `P = v v†` with
 `v = [X†, I]ᵀ`. Since `E ⊗ id₂` preserves PSD-ness (by 2-positivity), the
 result `[[E(X†X), E(X†)], [E(X), E(I)]] = [[E(X†X), E(X)†], [E(X), I]]`
-is PSD. The Schur complement of the (2,2)-block `I` gives the result. -/
+is PSD. Its congruence by the column `[I, -E(X)]ᵀ` is
+`E(X†X) - E(X)†E(X)`. -/
 theorem kadison_schwarz_2positive
     (E : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ)
     (h2pos : Is2PositiveMap E)
     (h_unital : E 1 = 1)
     (X : Matrix n n ℂ) :
     (E (Xᴴ * X) - (E X)ᴴ * E X).PosSemidef := by
-  let e : n × Fin 2 ≃ n ⊕ n := finTwoSumEquiv n
-  let P : Matrix (n ⊕ n) (n ⊕ n) ℂ :=
-    Matrix.fromBlocks (Xᴴ * X) Xᴴ X 1
-  have hP : P.PosSemidef := by
-    let A : Matrix (n ⊕ n) (n ⊕ Fin 0) ℂ :=
-      Matrix.fromBlocks Xᴴ 0 1 0
-    simpa [A, P, Matrix.fromBlocks_multiply, Matrix.fromBlocks_conjTranspose]
-      using Matrix.posSemidef_self_mul_conjTranspose A
-  let P' : Matrix (n × Fin 2) (n × Fin 2) ℂ := Matrix.reindex e.symm e.symm P
-  have hP' : P'.PosSemidef := by
-    simpa [P', Matrix.reindex_apply] using hP.submatrix e
-  have hY' := h2pos P' hP'
-  have hPos : IsPositiveMap E := h2pos.isPositiveMap
-  have hP'Block (p q : Fin 2) :
-      Matrix.of (fun i j => P' (i, p) (j, q)) =
-        match p, q with
-        | 0, 0 => Xᴴ * X
-        | 0, 1 => Xᴴ
-        | 1, 0 => X
-        | 1, 1 => (1 : Matrix n n ℂ) := by
-    fin_cases p <;> fin_cases q <;>
-      ext a b <;> simp [P', Matrix.reindex_apply, P, e]
-  have hEBlock (p q : Fin 2) :
-      E (Matrix.of fun i j => P' (i, p) (j, q)) =
-        match p, q with
-        | 0, 0 => E (Xᴴ * X)
-        | 0, 1 => (E X)ᴴ
-        | 1, 0 => ((E X)ᴴ)ᴴ
-        | 1, 1 => (1 : Matrix n n ℂ) := by
-    fin_cases p <;> fin_cases q
-    · simpa using congrArg E (hP'Block 0 0)
-    · exact (congrArg E (hP'Block 0 1)).trans (IsPositiveMap.map_conjTranspose hPos X)
-    · exact (congrArg E (hP'Block 1 0)).trans (by simp)
-    · exact (congrArg E (hP'Block 1 1)).trans h_unital
-  have hBlock :
-      Matrix.reindex e e
-        (Matrix.of fun (ip : n × Fin 2) (jq : n × Fin 2) =>
-          (E (Matrix.of fun i j => P' (i, ip.2) (j, jq.2))) ip.1 jq.1) =
-        Matrix.fromBlocks (E (Xᴴ * X)) ((E X)ᴴ)
-          (((E X)ᴴ)ᴴ) (1 : Matrix n n ℂ) := by
-    ext ip jq
-    rcases ip with i | i <;> rcases jq with j | j
-    · convert congr_fun (congr_fun (hEBlock 0 0) i) j using 1 <;>
-        simp [Matrix.reindex_apply, e]
-    · convert congr_fun (congr_fun (hEBlock 0 1) i) j using 1 <;>
-        simp [Matrix.reindex_apply, e]
-    · convert congr_fun (congr_fun (hEBlock 1 0) i) j using 1 <;>
-        simp [Matrix.reindex_apply, e]
-    · convert congr_fun (congr_fun (hEBlock 1 1) i) j using 1 <;>
-        simp [Matrix.reindex_apply, e]
-  have hBlockPsD :
-      (Matrix.fromBlocks (E (Xᴴ * X)) ((E X)ᴴ)
-        (((E X)ᴴ)ᴴ) (1 : Matrix n n ℂ)).PosSemidef := by
-    have hYsum : (Matrix.reindex e e
-        (Matrix.of fun (ip : n × Fin 2) (jq : n × Fin 2) =>
-          (E (Matrix.of fun i j => P' (i, ip.2) (j, jq.2))) ip.1 jq.1)).PosSemidef := by
-      simpa [Matrix.reindex_apply] using hY'.submatrix e.symm
-    simpa [hBlock] using hYsum
-  have : Invertible (1 : Matrix n n ℂ) := invertibleOne
-  simpa [inv_one, Matrix.mul_assoc, conjTranspose_conjTranspose] using
-    (Matrix.PosDef.fromBlocks₂₂ (A := E (Xᴴ * X)) (B := (E X)ᴴ)
-      (D := (1 : Matrix n n ℂ)) Matrix.PosDef.one).1 hBlockPsD
+  -- The ampliation of `V Vᴴ` for `V = (Xᴴ, 1)ᵀ` has the blocks `E (Vₚ V_qᴴ)`.
+  let V : Matrix (n × Fin 2) n ℂ := of fun p b ↦ (![Xᴴ, 1] p.2) p.1 b
+  have h := h2pos _ (posSemidef_self_mul_conjTranspose V)
+  -- Congruence by `W = (1, -E X)ᵀ` gives the Schur complement.
+  let W : Matrix (n × Fin 2) n ℂ := of fun p b ↦ (![1, -E X] p.2) p.1 b
+  have hV (p q : Fin 2) : (of fun i j ↦ (V * Vᴴ) (i, p) (j, q)) =
+      (![Xᴴ, 1] p : Matrix n n ℂ) * (![Xᴴ, 1] q)ᴴ := by
+    ext i j
+    simp [V, Matrix.mul_apply]
+  convert h.conjTranspose_mul_mul_same W using 1
+  have hW (Y : Fin 2 → Fin 2 → Matrix n n ℂ) :
+      Wᴴ * (of fun ip jq ↦ Y ip.2 jq.2 ip.1 jq.1) * W =
+        ∑ q, ∑ p, (![1, -E X] p)ᴴ * Y p q * ![1, -E X] q := by
+    ext a b
+    simp only [Matrix.mul_apply, Fintype.sum_prod_type_right, W, Matrix.sum_apply,
+      conjTranspose_apply, of_apply, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun q _ ↦ Finset.sum_comm
+  simp only [hV]
+  rw [hW fun p q ↦ E (![Xᴴ, 1] p * (![Xᴴ, 1] q)ᴴ)]
+  simp [Fin.sum_univ_two, h_unital, h2pos.isPositiveMap.map_conjTranspose, sub_eq_add_neg]

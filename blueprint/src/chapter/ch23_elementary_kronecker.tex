@@ -1,6 +1,12 @@
 \section{Finite tensor products and tensor powers of matrices}
 
 All matrices in this section are complex and indexed by finite sets.
+\begin{tntensors}
+    \tndeclare{K,W,W^\dagger,W'}{gate, orange}
+    \tndeclare{L}{gate, blue}
+    \tndeclare{\psi,\varphi}{state, green, wide=4}
+    \tndeclare{w}{state, blue}
+\end{tntensors}
 
 \begin{definition}[Finite tensor product of matrices]
     \label{def:elementary_finite_tensor_product}
@@ -10,11 +16,9 @@ All matrices in this section are complex and indexed by finite sets.
     $I_k$ and columns by $J_k$, the tensor product $\bigotimes_kK_k$ is the
     matrix with rows indexed by $\prod_kI_k$, columns by $\prod_kJ_k$, and
     entries
-    \begin{align}
-        \Bigl(\bigotimes_kK_k\Bigr)_{x,y}
-         & =\prod_k(K_k)_{x_k,y_k}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \Bigl(\bigotimes_kK_k\Bigr)_{x,y} = \tn{ K_1 : up=x_1, down=y_1 & K_2 : up=x_2, down=y_2 & \cdots & K_n : up=x_n, down=y_n } = \prod_k(K_k)_{x_k,y_k}\,. \]
+    \end{tnmath}
     For a matrix $V$ with rows indexed by $I$ and columns by $J$, the
     $N$-fold tensor power $V^{\otimes N}$ is the tensor product of the
     constant family $V$ over $N$ sites, indexed by $I^N$ and $J^N$. For a
@@ -31,13 +35,15 @@ All matrices in this section are complex and indexed by finite sets.
         Matrix.piKronecker_eq_zero_iff, Matrix.piKronecker_ne_zero}
     \leanok
     \uses{def:elementary_finite_tensor_product}
-    Finite tensor products of rectangular matrices are multiplicative,
-    $\bigl(\bigotimes_kK_k\bigr)\bigl(\bigotimes_kL_k\bigr)
-        =\bigotimes_kK_kL_k$, and the tensor product of identities is the
+    Finite tensor products of rectangular matrices are multiplicative, and the trace of a
+    tensor product of square matrices is the product of the traces:
+    \begin{tnmath}
+        \[ \tn{ K_1 & K_2 & \cdots & K_n \\ L_1 & L_2 & \cdots & L_n } = \bigotimes_kK_kL_k\,, \qquad \tn[trace=y]{ K_1 & K_2 & \cdots & K_n } = \prod_k\tr K_k\,. \]
+    \end{tnmath}
+    The tensor product of identities is the
     identity. Multiplying every factor by $c$ multiplies the product by
     $c^{\lvert\nu\rvert}$, so $(cX)^{\otimes N}=c^NX^{\otimes N}$. Transposes
-    and adjoints are taken factorwise, and the trace of a tensor product of
-    square matrices is the product of the traces. Summing tensor products over
+    and adjoints are taken factorwise. Summing tensor products over
     all choice functions gives the tensor product of the sums, and the tensor
     product of diagonal matrices $\operatorname{diag}(f_k)$ is diagonal with
     entries $\prod_kf_k(\sigma_k)$. A tensor product vanishes exactly when one
@@ -81,8 +87,11 @@ All matrices in this section are complex and indexed by finite sets.
         Matrix.mul_piKronecker_apply_of_eq_ite}
     \leanok
     \uses{def:elementary_finite_tensor_product}
-    A tensor product applied to a product vector $\bigotimes_kw_k$ gives the
-    product vector $\bigotimes_kK_kw_k$. The tensor product of the permutation
+    A tensor product applied to a product vector gives a product vector,
+    \begin{tnmath}
+        \[ \tn{ K_1 & K_2 & \cdots & K_n \\ w_1 & w_2 & \cdots & w_n } = \bigotimes_kK_kw_k\,. \]
+    \end{tnmath}
+    The tensor product of the permutation
     matrices of permutations $e_k$ of the labels acts on vectors by
     $w\mapsto w\circ e$, where $e$ applies $e_k$ at every site, and the tensor
     product of the inclusions of basis vectors along injections $e_k$ is the
@@ -135,8 +144,10 @@ All matrices in this section are complex and indexed by finite sets.
     satisfies $T_L^\dagger T_L=\Id$ for every $L\ge0$, as for the inclusions
     in \cite[Section~II.F.2]{Schuch2011Phases}. For matrices $W_k,W'_k$ with
     the same rows and vectors $\psi,\varphi$,
-    $\braket{(\bigotimes_kW_k)\psi}{(\bigotimes_kW'_k)\varphi}
-        =\braket{\psi}{(\bigotimes_kW_k^\dagger W'_k)\varphi}$. If every
+    \begin{tnmath}
+        \[ \Bigl\langle\Bigl(\bigotimes_kW_k\Bigr)\psi,\Bigl(\bigotimes_kW'_k\Bigr)\varphi\Bigr\rangle = \tn{ \bar\psi : down & & & \\ W_1^\dagger & W_2^\dagger & \cdots & W_n^\dagger \\ W'_1 & W'_2 & \cdots & W'_n \\ \varphi & & & } = \Bigl\langle\psi,\Bigl(\bigotimes_kW_k^\dagger W'_k\Bigr)\varphi\Bigr\rangle\,. \]
+    \end{tnmath}
+    If every
     $W_k^\dagger W_k$ is idempotent, then
     $\lVert(\bigotimes_kW_k)\psi\rVert\leq\lVert\psi\rVert$. This is the step
     used for the isometry $W^{\otimes M}$ in
@@ -215,10 +226,12 @@ All matrices in this section are complex and indexed by finite sets.
 
 \begin{proof}
     \leanok
-    Expand both sums, exchange the order of summation, and sum the product
-    $\prod_k\overline{(W_k)_{s_k\tau_k}}(W_k)_{s_k\tau'_k}$ over the
-    configurations $s$; it factorizes into the entries of the Gram matrices
-    $W_k^\dagger W_k$. For a projection onto the coordinates of $S_k$, only
+    Summing over the configurations between $W_k^\dagger$ and $W_k$ leaves the entries of the
+    Gram matrices $W_k^\dagger W_k$; for three sites
+    \begin{tnmath}
+        \[ \tn{ \bar\psi : down, wide=3 & & \\ W_1^\dagger : up=\tau_1 & W_2^\dagger : up=\tau_2 & W_3^\dagger : up=\tau_3 \\ W_1 : down=\tau'_1 & W_2 : down=\tau'_2 & W_3 : down=\tau'_3 \\ \varphi : wide=3 & & }\,. \]
+    \end{tnmath}
+    For a projection onto the coordinates of $S_k$, only
     $\tau=\tau'$ with every $\tau_k\in S_k$ contributes.
 \end{proof}
 
@@ -244,6 +257,6 @@ All matrices in this section are complex and indexed by finite sets.
 \begin{proof}\leanok
     The trace identity follows by expanding the product of finite sums and
     using linearity of matrix multiplication and the trace. For the
-    flattening, reindex the sigma type $\Sigma_a\{0,\dots,n_a-1\}$ by
+    flattening, reindex the disjoint union $\bigsqcup_a\{0,\dots,n_a-1\}$ by
     $\{0,\dots,N-1\}$ and absorb $c_a$ into the left Kronecker factor $M_{a,i}$.
 \end{proof}

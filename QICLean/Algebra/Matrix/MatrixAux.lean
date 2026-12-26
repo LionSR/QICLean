@@ -680,79 +680,32 @@ theorem eq_nonneg_smul_vecMulVec_of_le_smul_vecMulVec
     {c : ℂ} (ψ : Fin D → ℂ)
     (hdom : A ≤ c • Matrix.vecMulVec ψ (star ψ)) :
     ∃ a : ℂ, 0 ≤ a ∧ A = a • Matrix.vecMulVec ψ (star ψ) := by
-  classical
-  rcases eq_or_ne ψ 0 with hψ | hψ
-  · subst ψ
-    have hA0 : A = 0 := le_antisymm (by simpa using hdom) hA.nonneg
-    refine ⟨0, le_rfl, ?_⟩
-    simp [hA0]
-  · let s : ℂ := star ψ ⬝ᵥ ψ
-    let P : Matrix (Fin D) (Fin D) ℂ := Matrix.vecMulVec ψ (star ψ)
-    let Q : Matrix (Fin D) (Fin D) ℂ := s⁻¹ • P
-    have hspos : 0 < s := Matrix.dotProduct_star_self_pos_iff.mpr hψ
-    have hs0 : s ≠ 0 := ne_of_gt hspos
-    have hP : P.PosSemidef := by
-      exact Matrix.posSemidef_vecMulVec_self_star ψ
-    have hQ : Q.PosSemidef := by
-      exact hP.smul (le_of_lt (inv_pos.mpr hspos))
-    have hQid : Q * Q = Q := by
-      have hdot0 : star ψ ⬝ᵥ ψ ≠ 0 := by simpa [s] using hs0
-      simp only [Q, P, Matrix.smul_mul, Matrix.mul_smul,
-        Matrix.vecMulVec_mul_vecMulVec]
-      ext i j
-      simp [Matrix.vecMulVec_apply, s]
-      field_simp [hdot0]
-      simp
-    let B : Matrix (Fin D) (Fin D) ℂ := c • P - A
-    have hB : B.PosSemidef := by
-      simpa only [B, P] using Matrix.le_iff.mp hdom
-    have hsum : A + B = c • P := by
-      simp [B]
-    have hQcomp : Q * (1 - Q) = 0 := by
-      rw [Matrix.mul_sub, Matrix.mul_one, hQid, sub_self]
-    have hP_eq_smul_Q : P = s • Q := by
-      simp only [Q, smul_smul]
-      field_simp [hs0]
-      simp
-    have hPcomp : P * (1 - Q) = 0 := by
-      rw [hP_eq_smul_Q, Matrix.smul_mul, hQcomp, smul_zero]
-    have hArcomp : A * (1 - Q) = 0 := by
-      rw [Matrix.ext_iff_mulVec]
-      intro v
-      rw [Matrix.zero_mulVec, ← Matrix.mulVec_mulVec]
-      apply hA.mulVec_eq_zero_left hB
-      rw [Matrix.mulVec_mulVec, hsum, Matrix.smul_mul, hPcomp, smul_zero,
-        Matrix.zero_mulVec]
-    have hAright : A = A * Q := by
-      rw [Matrix.mul_sub, Matrix.mul_one, sub_eq_zero] at hArcomp
-      exact hArcomp
-    have hAlcomp : (1 - Q) * A = 0 := by
-      simpa [Matrix.conjTranspose_mul, hA.isHermitian.eq, hQ.isHermitian.eq] using
-        congrArg Matrix.conjTranspose hArcomp
-    have hAleft : A = Q * A := by
-      rw [Matrix.sub_mul, Matrix.one_mul, sub_eq_zero] at hAlcomp
-      exact hAlcomp
-    let t : ℂ := star ψ ⬝ᵥ (A *ᵥ ψ)
-    have hPAP : P * A * P = t • P := by
-      dsimp only [P]
-      rw [Matrix.vecMulVec_mul, Matrix.vecMulVec_mul_vecMulVec]
-      rw [← Matrix.dotProduct_mulVec]
-      ext i j
-      simp [Matrix.vecMulVec_apply, t, mul_comm, mul_assoc]
-    let a : ℂ := s⁻¹ * s⁻¹ * t
-    have ht : 0 ≤ t := hA.dotProduct_mulVec_nonneg ψ
-    have ha : 0 ≤ a := by
-      exact mul_nonneg (mul_nonneg (le_of_lt (inv_pos.mpr hspos))
-        (le_of_lt (inv_pos.mpr hspos))) ht
-    refine ⟨a, ha, ?_⟩
-    calc
-      A = Q * A := hAleft
-      _ = Q * (A * Q) := by rw [← hAright]
-      _ = Q * A * Q := (Matrix.mul_assoc Q A Q).symm
-      _ = a • P := by
-        simp only [Q, Matrix.smul_mul, Matrix.mul_smul, hPAP, smul_smul]
-        simp [a, mul_assoc]
-      _ = a • Matrix.vecMulVec ψ (star ψ) := rfl
+  rcases eq_or_ne ψ 0 with rfl | hψ
+  · exact ⟨0, le_rfl, by simpa using le_antisymm (by simpa using hdom) hA.nonneg⟩
+  set s : ℂ := star ψ ⬝ᵥ ψ
+  set P := vecMulVec ψ (star ψ) with hPdef
+  have hs : 0 < s := dotProduct_star_self_pos_iff.2 hψ
+  -- `A` vanishes on the range of `s - P`, which `P` annihilates.
+  have hAP : A * P = s • A := by
+    have h : A * (s • 1 - P) = 0 := Matrix.ext_iff_mulVec.2 fun v ↦ by
+      rw [← mulVec_mulVec, zero_mulVec]
+      refine hA.mulVec_eq_zero_left (B := c • P - A) (Matrix.le_iff.1 hdom) _ ?_
+      rw [add_sub_cancel, mulVec_mulVec, Matrix.smul_mul, Matrix.mul_sub, Matrix.mul_smul,
+        Matrix.mul_one, hPdef, vecMulVec_mul_vecMulVec]
+      simp [s]
+    rw [Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one, sub_eq_zero] at h
+    exact h.symm
+  have hPA : P * A = s • A := by
+    have h := congrArg Matrix.conjTranspose hAP
+    rwa [conjTranspose_mul, hA.isHermitian.eq, conjTranspose_smul, hA.isHermitian.eq,
+      (posSemidef_vecMulVec_self_star ψ).isHermitian.eq, (IsSelfAdjoint.of_nonneg hs.le).star_eq]
+      at h
+  have h : (s * s) • A = (star ψ ⬝ᵥ A *ᵥ ψ) • P := by
+    rw [mul_smul, ← hAP, ← Matrix.smul_mul, ← hPA, hPdef, vecMulVec_mul, vecMulVec_mul_vecMulVec,
+      ← dotProduct_mulVec, vecMulVec_smul]
+  refine ⟨(s * s)⁻¹ * (star ψ ⬝ᵥ A *ᵥ ψ),
+    mul_nonneg (inv_nonneg.2 (mul_nonneg hs.le hs.le)) (hA.dotProduct_mulVec_nonneg ψ), ?_⟩
+  rw [mul_smul, ← h, inv_smul_smul₀ (mul_ne_zero hs.ne' hs.ne')]
 
 end Matrix.PosSemidef
 

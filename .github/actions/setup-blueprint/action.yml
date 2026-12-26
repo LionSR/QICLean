@@ -14,8 +14,8 @@ runs:
           sudo tee /etc/apt/apt.conf.d/80-ci-retries
     - uses: texra-ai/lean-env-action/blueprint-system-deps@v1
       with:
-        cache-suffix: web-v2
-        extra-packages: texlive-fonts-extra
+        cache-suffix: web-v3
+        extra-packages: texlive-fonts-extra texlive-luatex poppler-utils
     - uses: texra-ai/lean-env-action/leanblueprint@v1
       with:
         extra-pip-packages: 'git+https://github.com/LionSR/texra-blueprint@v0.3.8'

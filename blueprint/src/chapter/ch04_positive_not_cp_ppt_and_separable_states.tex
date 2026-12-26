@@ -1,27 +1,25 @@
 \section{The partial transpose and the PPT property}
 
-Transposition is a positive map that is not completely positive, so applying it
-to one factor of a bipartite operator can break positivity. The resulting
-operation, the partial transpose
-\cite[Equation~(3.16)]{Wolf2012Quantum}, sends $\rho\in\MN{d}\otimes\MN{d'}$ to
-the operator $\rho^{T_1}$ obtained by transposing the first tensor factor while
-leaving the second untouched, and the property $\rho^{T_1}\ge 0$---positive
-partial transpose, or PPT---is the criterion
-\cite[Equation~(3.17)]{Wolf2012Quantum} that separates many entangled states
-from the separable ones.
+Transposition is positive but not completely positive, so applied to one factor of a bipartite operator it can
+break positivity. It does not do so on separable states: a negative partial transpose
+\cite[Equations~(3.16)--(3.17)]{Wolf2012Quantum} certifies entanglement.
 
+\begin{tntensors}
+    \tndeclare{\rho}{block, green, tall=2, left*2, right*2}
+    \tndeclare{A,B,A^\dagger,B^\dagger}{gate, violet}
+    \tndeclare{U,U^{\mathsf T},\bar U,U^\dagger,V,V^{\mathsf T}}{matrix, blue}
+\end{tntensors}
 \begin{definition}[Partial transpose over the first factor]
     \label{def:partial_transpose_left}
     \lean{Matrix.partialTransposeLeft}
     \leanok
     For a bipartite matrix $\rho$ on $\MN{d}\otimes\MN{d'}$, the partial transpose
-    over the first factor is the matrix $\rho^{T_1}$ with entries
-    \begin{align}
-        (\rho^{T_1})_{(i,k),(j,l)}
-        &=\rho_{(j,k),(i,l)},
-        \notag
-    \end{align}
-    transposing the first index pair $i,j$ and fixing the second pair $k,l$.
+    over the first factor is the matrix $\rho^{T_1}$, where the first factor is drawn on the left, the
+    second on the right, and rows above columns:
+    \begin{tnmath}
+        \[ \rho_{(i,k),(j,l)} = \tn[left={i,j}, right={k,l}]{ \rho \\ } \qquad\quad
+            (\rho^{T_1})_{(i,k),(j,l)} = \tn[left={i,j}, right={k,l}]{ \times : tall=2 & \rho \\ & } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Partial transpose over the second factor]
@@ -29,13 +27,10 @@ from the separable ones.
     \lean{Matrix.partialTransposeRight}
     \leanok
     For a bipartite matrix $\rho$ on $\MN{d}\otimes\MN{d'}$, the partial transpose
-    over the second factor is the matrix $\rho^{T_2}$ with entries
-    \begin{align}
-        (\rho^{T_2})_{(i,k),(j,l)}
-        &=\rho_{(i,l),(j,k)},
-        \notag
-    \end{align}
-    transposing the second index pair $k,l$ and fixing the first pair $i,j$.
+    over the second factor is
+    \begin{tnmath}
+        \[ (\rho^{T_2})_{(i,k),(j,l)} = \tn[left={i,j}, right={k,l}]{ \rho & \times : tall=2 \\ & } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[The partial transpose is an involution]
@@ -43,14 +38,14 @@ from the separable ones.
     \lean{Matrix.partialTransposeLeft_partialTransposeLeft}
     \leanok
     \uses{def:partial_transpose_left}
-    Applying the first-factor partial transpose twice returns the original matrix:
     $(\rho^{T_1})^{T_1}=\rho$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Both entries equal $\rho_{(i,k),(j,l)}$: the first transposition exchanges the
-    first index pair, the second restores it.
+    \begin{tnmath}
+        \[ (\rho^{T_1})^{T_1} = \tn{ \times : tall=2 & \times : tall=2 & \rho \\ & & } = \tn{ \rho \\ } = \rho . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[The partial transpose preserves the trace]
@@ -58,14 +53,15 @@ from the separable ones.
     \lean{Matrix.trace_partialTransposeLeft}
     \leanok
     \uses{def:partial_transpose_left}
-    The first-factor partial transpose preserves the trace:
     $\tr(\rho^{T_1})=\tr(\rho)$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    On the diagonal the row and column indices coincide, so the index exchange in
-    the definition is the identity and each diagonal entry is unchanged.
+    A crossing in front of the bent line does not change it:
+    \begin{tnmath}
+        \[ \tr(\rho^{T_1}) = \tn{ ( & \times : tall=2 & \rho & ) \\ & & & } = \tn{ ( & \rho & ) \\ & & } = \tr(\rho) . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[The partial transpose preserves Hermiticity]
@@ -89,14 +85,15 @@ from the separable ones.
     \lean{Matrix.partialTransposeRight_eq_transpose_partialTransposeLeft}
     \leanok
     \uses{def:partial_transpose_left, def:partial_transpose_right}
-    The second-factor partial transpose is the full transpose of the first-factor
-    one: $\rho^{T_2}=(\rho^{T_1})^{\mathsf T}$.
+    $\rho^{T_2}=(\rho^{T_1})^{\mathsf T}$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Transposing both factors is the full transpose, so transposing the first
-    factor and then the whole operator transposes only the second factor.
+    The full transpose crosses the lines of both factors:
+    \begin{tnmath}
+        \[ (\rho^{T_1})^{\mathsf T} = \tn{ \times : tall=2 & \times : tall=2 & \rho & \times : tall=2 \\ & & & } = \tn{ \rho & \times : tall=2 \\ & } = \rho^{T_2} . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Positive partial transpose property]
@@ -121,9 +118,8 @@ from the separable ones.
 
 \begin{proof}
     \leanok
-    The two partial transposes differ by a global transposition, and transposition
-    preserves positive semidefiniteness, so one is positive exactly when the other
-    is.
+    The two differ by a global transposition, which
+    preserves positive semidefiniteness.
 \end{proof}
 
 \begin{theorem}[Basis-change law for the partial transpose]
@@ -132,9 +128,6 @@ from the separable ones.
     \leanok
     \uses{def:partial_transpose_left}
     For matrices $U,V$ on the first factor and a bipartite matrix $\rho$,
-    conjugating inside by $V$ and $U$, taking the first-factor partial transpose,
-    and conjugating outside by $U$ and $V$ produces the original partial transpose
-    conjugated by $U U^{\mathsf T}$ and $V^{\mathsf T}V$:
     \begin{align}
         (U\otimes\Id)
         \left[((V\otimes\Id) \rho\,(U\otimes\Id))^{T_1}\right]
@@ -147,10 +140,13 @@ from the separable ones.
 
 \begin{proof}
     \leanok
-    Expanding the conjugated operator entry by entry as a double sum over the first
-    factor, the partial transpose exchanges the two summation indices and reverses
-    the roles of the left and right conjugating matrices, leaving them transposed;
-    collecting the Kronecker factors gives the stated form.
+    A matrix that multiplies the first factor from the right stands transposed
+    on the lower line. The two inner matrices move through the crossing:
+    \begin{tnmath}
+        \[ \tn{ U & \times : tall=2 & V & \rho \\ V^{\mathsf T} & & U^{\mathsf T} & } = \tn{ U & U^{\mathsf T} & \times : tall=2 & \rho \\ V^{\mathsf T} & V & & } . \]
+    \end{tnmath}
+    The upper line now carries $UU^{\mathsf T}$ and the lower line
+    $(V^{\mathsf T}V)^{\mathsf T}=V^{\mathsf T}V$.
 \end{proof}
 
 \begin{theorem}[Conjugation invariance of the partial transpose]
@@ -166,29 +162,27 @@ from the separable ones.
         (U^\dagger\otimes\Id)
         \notag
     \end{align}
-    is positive semidefinite; no invertibility or unitarity of $U$ is required.
-    Specializing to a unitary $U$ this is the partial transpose taken in the basis
-    changed by $U$, so the positivity of the partial transpose is independent of the
-    local basis, recovering Wolf's basis-independence statement
+    is positive semidefinite. For unitary $U$ it is the partial transpose in the basis
+    changed by $U$, so the PPT property does not depend on the
+    local basis
     \cite[Equation~(3.17)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    By the basis-change law with $V=U^\dagger$, the new-basis partial transpose
+    By Theorem~\ref{thm:partial_transpose_left_basis_change} with $V=U^\dagger$ it
     equals $((U U^{\mathsf T})\otimes\Id) \rho^{T_1}
-    ((U U^{\mathsf T})\otimes\Id)^\dagger$, a conjugation of $\rho^{T_1}$
-    that preserves positive semidefiniteness.
+    ((U U^{\mathsf T})\otimes\Id)^\dagger$.
 \end{proof}
 
 \begin{definition}[Transposition witness]
     \label{def:transposition_witness}
     \lean{Matrix.transpositionWitness}
     \leanok
-    For matrices $A,B$ on $\MN{d}$ and the SWAP operator $F$ on
-    $\MN{d}\otimes\MN{d}$, the transposition witness is
-    $W=(A\otimes B)\,F\,(A\otimes B)^\dagger$.
-    These are the entanglement witnesses associated with the transposition map.
+    For matrices $A,B$ in $\MN{d}$ and the swap operator $F$, the transposition witness is
+    \begin{tnmath}
+        \[ W = (A\otimes B)\,F\,(A\otimes B)^\dagger = \tn{ A & B \\ \times & \\ A^\dagger & B^\dagger } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Transposition witnesses are Hermitian]
@@ -196,41 +190,37 @@ from the separable ones.
     \lean{Matrix.transpositionWitness_isHermitian}
     \leanok
     \uses{def:transposition_witness}
-    Every transposition witness $W=(A\otimes B)\,F\,(A\otimes B)^\dagger$ is
-    Hermitian.
+    Every transposition witness is Hermitian.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    The SWAP operator is self-adjoint, $F^\dagger=F$, so taking the adjoint of
-    $(A\otimes B)\,F\,(A\otimes B)^\dagger$ returns the same operator.
+    $F^\dagger=F$, and the picture is its own mirror image.
 \end{proof}
 
 \section{Separable states and the PPT criterion}
 
 A bipartite state is separable when it is a convex combination of pure product
-states $\sum_i p_i\,\ket{a_i}\bra{a_i}\otimes\ket{b_i}\bra{b_i}$. Each pure product
-state is a Kronecker product of two rank-one positive semidefinite matrices, the
-non-negative weight $p_i$ is absorbed into one factor, and conversely a positive
-semidefinite matrix is a non-negative combination of rank-one projectors. Up to
-normalization this gives the equivalent description of separable states as finite
-sums of Kronecker products of positive semidefinite matrices, the cone generated by
-the product positive operators, which is the form used below.
+states $\ket{a_i}\bra{a_i}\otimes\ket{b_i}\bra{b_i}$. Expanding positive semidefinite factors into rank-one
+projectors gives, up to normalization, the following equivalent form.
 
+\begin{tntensors}
+    \tndeclare{\rho}{gate, green, wide=2}
+    \tndeclare{X}{block, green, tall=2, left*2, right*2}
+    \tndeclare{A,B,A_i,B_i,A_i^{\mathsf T}}{gate, violet}
+    \tndeclare{T}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{B^{\mathsf T},B_i^{\mathsf T}}{matrix, violet}
+    \tndeclare{K,\bar K}{matrix, yellow}
+\end{tntensors}
 \begin{definition}[Separable bipartite matrix]
     \label{def:is_separable}
     \lean{Matrix.IsSeparable}
     \leanok
     A bipartite matrix $\rho$ on $\MN{d}\otimes\MN{d'}$ is separable when it is a
     finite sum of Kronecker products of positive semidefinite matrices,
-    \begin{align}
-        \rho&=\sum_i A_i\otimes B_i,
-        \notag\\
-        A_i&\ge 0,
-        \notag\\
-        B_i&\ge 0.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \rho } = \sum_i\; \tn{ A_i & B_i } , \qquad A_i\ge0,\quad B_i\ge0 . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[A Kronecker product of positive operators is separable]
@@ -244,8 +234,7 @@ the product positive operators, which is the form used below.
 
 \begin{proof}
     \leanok
-    It is the one-term sum $\sum_i A_i\otimes B_i$ with the single index taking the
-    value $A\otimes B$.
+    It is a sum with one term.
 \end{proof}
 
 \begin{theorem}[Separable matrices are closed under addition]
@@ -258,8 +247,7 @@ the product positive operators, which is the form used below.
 
 \begin{proof}
     \leanok
-    Concatenating the two index families realizes $\rho+\sigma$ as a single sum of
-    Kronecker products of positive semidefinite matrices.
+    Join the two sums of product terms.
 \end{proof}
 
 \begin{theorem}[Separable matrices are closed under non-negative scaling]
@@ -272,9 +260,7 @@ the product positive operators, which is the form used below.
 
 \begin{proof}
     \leanok
-    Absorbing $c$ into the first factor of each Kronecker product keeps every factor
-    positive semidefinite, since a non-negative multiple of a positive semidefinite
-    matrix is positive semidefinite.
+    $c(A_i\otimes B_i)=(cA_i)\otimes B_i$ with $cA_i\ge0$.
 \end{proof}
 
 \begin{theorem}[A separable matrix is positive semidefinite]
@@ -287,9 +273,7 @@ the product positive operators, which is the form used below.
 
 \begin{proof}
     \leanok
-    Each summand $A_i\otimes B_i$ is a Kronecker product of positive semidefinite
-    matrices, hence positive semidefinite, and a finite sum of positive semidefinite
-    matrices is positive semidefinite.
+    Each summand $A_i\otimes B_i$ is positive semidefinite.
 \end{proof}
 
 \begin{theorem}[The partial transpose distributes over a finite sum]
@@ -303,8 +287,7 @@ the product positive operators, which is the form used below.
 
 \begin{proof}
     \leanok
-    The first-factor partial transpose is an entrywise reindexing of the matrix, so
-    it commutes with the entrywise finite sum.
+    The partial transpose permutes the entries of a matrix.
 \end{proof}
 
 \begin{theorem}[PPT criterion, forward direction]
@@ -312,20 +295,15 @@ the product positive operators, which is the form used below.
     \lean{Matrix.IsSeparable.isPPT}
     \leanok
     \uses{def:is_separable, def:is_ppt, thm:partial_transpose_left_sum}
-    Every separable matrix has the positive-partial-transpose property:
-    if $\rho$ is separable then $\rho^{T_1}\ge 0$. A negative partial transpose
-    therefore certifies that a state is entangled.
+    If $\rho$ is separable, then $\rho^{T_1}\ge 0$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    The first-factor partial transpose is linear and acts on a Kronecker product by
-    transposing the first factor, $(A\otimes B)^{T_1}=A^{\mathsf T}\otimes B$.
-    Writing $\rho=\sum_i A_i\otimes B_i$ with each factor positive semidefinite, the
-    partial transpose is $\sum_i A_i^{\mathsf T}\otimes B_i$. The transpose of a
-    positive semidefinite matrix is positive semidefinite, so each summand is a
-    Kronecker product of positive semidefinite matrices, and the sum is positive
-    semidefinite.
+    The transpose of a positive semidefinite matrix is positive semidefinite, and
+    \begin{tnmath}
+        \[ \rho^{T_1} = \sum_i\; \tn{ \times : tall=2 & A_i) : matrix & (B_i^{\mathsf T} \\ & & } = \sum_i\; \tn{ A_i^{\mathsf T} & B_i } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Applying a map to one factor distributes over a finite sum]
@@ -343,7 +321,7 @@ the product positive operators, which is the form used below.
 
 \begin{proof}
     \leanok
-    Both factor extensions are linear in the bipartite input.
+    Both extensions are linear.
 \end{proof}
 
 \begin{theorem}[Local positive maps preserve separability]
@@ -365,18 +343,16 @@ the product positive operators, which is the form used below.
         thm:is_separable_pos_semidef}
     As in \cite[Eq.~(6)]{Horodecki1999Reduction}, for a decomposition
     $\rho=\sum_i A_i\otimes B_i$ into positive product terms,
-    \[
-        (T\otimes\id)(\rho)=\sum_i T(A_i)\otimes B_i.
-    \]
-    Every factor remains positive. In the converse direction, testing
-    $A\otimes I$ for a positive input $A$ gives a positive output with
-    the principal submatrix
+    \begin{tnmath}
+        \[ (T\otimes\id)(\rho) = \sum_i\; \tn{ T & A_i) : matrix & (B_i^{\mathsf T} \\ & & } = \sum_i T(A_i)\otimes B_i , \]
+    \end{tnmath}
+    and every factor remains positive. Conversely, for a positive input $A$ the output on
+    $A\otimes I$ is positive and has the principal submatrix
     \[
         [(T\otimes\id)(A\otimes I)]_{(i,k),(j,k)}=T(A)_{ij},
     \]
     for any fixed coordinate $k$ of the unchanged factor. Thus $T(A)$
-    is positive. For a map on the second factor the same identities
-    apply with the two factors exchanged.
+    is positive. For a map on the second factor exchange the two factors.
 \end{proof}
 
 \begin{theorem}[Reduction map at the first level on a separable state]
@@ -388,7 +364,7 @@ the product positive operators, which is the form used below.
     \leanok
     \uses{def:is_separable,def:reduction_map,thm:reduction_map_one_positive}
     Applying the first-level reduction $T_1(X)=\tr(X) I-X$ to either
-    nonzero factor of a separable matrix preserves separability. In
+    factor of a separable matrix preserves separability. In
     particular, the residuals in \cite[Eqs.~(9)--(10)]{Horodecki1999Reduction},
     $I\otimes\rho_2-\rho$ and
     $\rho_1\otimes I-\rho$ are separable, hence positive semidefinite.
@@ -396,13 +372,11 @@ the product positive operators, which is the form used below.
 \begin{proof}\leanok
     \uses{thm:local_positive_preserves_separable,thm:tensor_map_id_reduction,
         lem:id_tensor_map_reduction,thm:is_separable_pos_semidef}
-    Apply local preservation for the positive map $T_1$ on each factor.
-    The marginal identities give
-    \[
-        (T_1\otimes\id)(\rho)=I\otimes\rho_2-\rho,\qquad
-        (\id\otimes T_1)(\rho)=\rho_1\otimes I-\rho.
-    \]
-    Both residuals are therefore separable and hence positive semidefinite.
+    The positive map $T_1$ on either factor preserves separability, and the residuals are
+    \begin{tnmath}
+        \[ (T_1\otimes\id)(\rho) = \tn[trace=y_2]{ | & \rho & } - \tn{ \rho } , \qquad\quad
+            (\id\otimes T_1)(\rho) = \tn[trace=y_2]{ \rho & & | } - \tn{ \rho } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{corollary}[Normalized right reduction stays separable]
@@ -419,8 +393,7 @@ the product positive operators, which is the form used below.
 \end{corollary}
 \begin{proof}\leanok
     The trace of the numerator is $d'\tr(\rho_1)-\tr(\rho)
-    =(d'-1)\tr(\rho)$. Division by $d'-1$ preserves separability
-    and restores trace one.
+    =(d'-1)\tr(\rho)$.
 \end{proof}
 
 \subsection{Entanglement-breaking channels}
@@ -435,9 +408,8 @@ the product positive operators, which is the form used below.
 \end{definition}
 
 \begin{remark}[Testing density inputs]
-    For a quantum channel it is enough to test density inputs: a nonzero
-    positive semidefinite input has positive trace and can be rescaled to
-    trace one. Scaling back preserves separability, and zero is separable.
+    It is enough to test density inputs: a nonzero positive semidefinite input is a positive multiple of
+    one, and scaling preserves separability.
 \end{remark}
 
 \begin{theorem}[Separable Choi criterion]
@@ -446,8 +418,8 @@ the product positive operators, which is the form used below.
         Matrix.isEntanglementBreaking_iff_isSeparable_choiMatrix}
     \leanok
     \uses{def:entanglement_breaking_map,def:choi_matrix_rect}
-    For nonzero input dimension $d$, a linear map breaks entanglement
-    exactly when its normalized Choi matrix is separable.
+    A linear map on $\MN{d}$ breaks entanglement exactly when its
+    normalized Choi matrix is separable.
     This is the Choi criterion of
     \cite[Theorem~4]{HorodeckiShorRuskai2003EntanglementBreaking}.
 \end{theorem}
@@ -455,16 +427,115 @@ the product positive operators, which is the form used below.
     \uses{thm:choi_rect_mutual_inverse,lem:choi_rect_linear,
         thm:partial_trace_left_pos,thm:is_separable_kronecker,
         thm:is_separable_add,thm:is_separable_smul}
-    A product Choi summand $A\otimes B$ contributes
-    \[
-        dA\otimes\tr_1\!\left[(B^{\mathsf T}\otimes I)X\right]
-    \]
-    to the joint output, using the entrywise inverse Choi map.
-    Let $K=\sqrt{B^{\mathsf T}}\otimes I$. The partial trace is cyclic
-    for operators supported on the traced factor, so its reference
-    factor is $\tr_1(KXK^*)$, which is positive. Each summand is
-    therefore separable. Conversely the normalized Choi matrix itself
+    If $d=0$, the Choi matrix and every joint output vanish, so both
+    conditions hold. Let $d\ge1$.
+    By the entrywise inverse Choi map, a product Choi summand $A\otimes B$ is $d^{-1}$ times
+    the map $Y\mapsto dA\tr(B^{\mathsf T}Y)$. With $K=\sqrt{B^{\mathsf T}}$,
+    so that $K^\dagger K=B^{\mathsf T}$, it contributes
+    \begin{tnmath}
+        \[ dA\otimes\tr_1\bigl[(B^{\mathsf T}\otimes I)X\bigr] = d\; \tn{ A) & (B^{\mathsf T} & X \\ & & } = d\; \tn{ A) & ( & K & X \\ & & \bar K & } \]
+    \end{tnmath}
+    to the joint output. The second factor is
+    $\tr_1[(K\otimes I)X(K\otimes I)^\dagger]\ge0$, so each summand is
+    separable. Conversely the normalized Choi matrix
     is the joint output on the maximally entangled projector.
+\end{proof}
+
+\begin{lemma}[Two positive factors for a space of dimension two]
+    \label{lem:positive_factors_dimension_two}
+    \lean{Matrix.exists_posSemidef_pair_of_finrank_le_two}
+    \leanok
+    Let $V$ be a space of complex $n\times n$ matrices with $\dim V\le 2$.
+    There are positive semidefinite $\sigma_0,\sigma_1\in V$, depending only
+    on $V$, such that every positive semidefinite
+    $\rho\in\MN{m}\otimes V$ is
+    $\tau_0\otimes\sigma_0+\tau_1\otimes\sigma_1$ with positive semidefinite
+    $\tau_0,\tau_1$.
+\end{lemma}
+\begin{proof}\leanok
+    First describe the cone of the positive semidefinite matrices in $V$.
+    Suppose there is $G$ in it with $Z=\tr(Z)\,G$ for every $Z$ in the cone.
+    Then take $\sigma_0=G$ and $\sigma_1=0$. Otherwise there are $G\ge0$ in
+    $V$ of trace one and $Z_0\ge0$ in $V$ such that $X=Z_0-\tr(Z_0)G$ is
+    nonzero. The matrix $X$ is Hermitian and traceless, and $G,X$ is a basis
+    of $V$. As $X$ is not semidefinite, the real $x$ with $G+xX\ge0$ form a
+    bounded closed interval $[-a,b]$ containing $0$. The matrix $Z_0$ shows
+    that $b>0$. Put
+    \[
+        \sigma_0=G-aX,\qquad \sigma_1=G+bX.
+    \]
+    If $Z=rG+sX\ge0$, then $r=\tr Z\ge0$, $s$ is real, and
+    $-ar\le s\le br$: for $r>0$ divide by $r$, and for $r=0$ the matrix $Z$
+    has trace zero, so $s=0$. Hence
+    \[
+        Z=\frac{br-s}{a+b}\,\sigma_0+\frac{ar+s}{a+b}\,\sigma_1
+    \]
+    with nonnegative coefficients. In both cases there are linear
+    functionals $\varphi_0,\varphi_1$ with $\varphi_t(Z)\ge0$ and
+    $Z=\sum_t\varphi_t(Z)\sigma_t$ for all $Z\ge0$ in $V$.
+
+    Now let $\rho=\sum_{i,j}\ket{i}\bra{j}\otimes\rho_{ij}\ge0$ with
+    $\rho_{ij}\in V$, and let $(\tau_t)_{ij}=\varphi_t(\rho_{ij})$. For
+    $w\in\C^m$ the matrix $C_w=\sum_{i,j}\overline{w_i}w_j\rho_{ij}$ is
+    positive semidefinite and lies in $V$. So
+    $\langle w,\tau_tw\rangle=\varphi_t(C_w)\ge0$. Moreover, $\rho$ and
+    $\sum_t\tau_t\otimes\sigma_t$ have the same matrices $C_w$ for all $w$.
+    By polarization they are equal.
+\end{proof}
+
+\begin{theorem}[Operator-Schmidt rank two implies separability]
+    \label{thm:operator_schmidt_rank_two_separable}
+    \lean{Matrix.PosSemidef.exists_posSemidef_factors_of_operatorSchmidtRank_le_two,
+        Matrix.PosSemidef.isSeparable_of_operatorSchmidtRank_le_two}
+    \leanok
+    \uses{def:bipartite_operator_schmidt_rank,def:is_separable}
+    Let $\rho\ge0$ be a bipartite matrix. Then
+    \begin{tnmath}
+        \[ \tn{ \rho & } = \tn{ A_1 & B_1 } + \tn{ A_2 & B_2 } \qquad\Longrightarrow\qquad \tn{ \rho & } = \tn{ \tau_1 : gate, green & \sigma_1 : gate, green } + \tn{ \tau_2 : gate, green & \sigma_2 : gate, green }\,, \]
+    \end{tnmath}
+    where the matrices $A_t,B_t$ are arbitrary and $\tau_t,\sigma_t$ are positive
+    semidefinite. In particular $\rho$ is separable. This is
+    \cite[Theorem~1]{DeLasCuevas2019Separability}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:positive_factors_dimension_two}
+    Apply Lemma~\ref{lem:positive_factors_dimension_two} to the span of the
+    blocks $\rho_{ij}$. Its dimension is the operator-Schmidt rank.
+\end{proof}
+
+\begin{corollary}[Maps with an image of dimension two]
+    \label{cor:rank_two_entanglement_breaking}
+    \lean{Matrix.isEntanglementBreaking_of_finrank_range_le_two}
+    \leanok
+    \uses{def:entanglement_breaking_map}
+    A completely positive map whose image has dimension at most two is
+    entanglement breaking. For channels this is a corollary in
+    \cite{DeLasCuevas2019Separability}.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:operator_schmidt_rank_two_separable,thm:entanglement_breaking_separable_choi,
+        thm:operator_schmidt_prescribed_factors}
+    The Choi matrix is positive semidefinite. Its blocks in the output factor
+    are multiples of the images of matrix units, so its operator-Schmidt rank
+    is at most the dimension of the image. By
+    Theorem~\ref{thm:operator_schmidt_rank_two_separable} it is separable.
+\end{proof}
+
+\begin{corollary}[Nonnegative factors in rank two]
+    \label{cor:nonnegative_factors_rank_two}
+    \lean{Matrix.exists_nonneg_factors_of_rank_le_two}
+    \leanok
+    A real matrix with nonnegative entries and rank at most two is $WH$,
+    where $W$ has two columns, $H$ has two rows, and both have nonnegative
+    entries. This fact is recalled in \cite{DeLasCuevas2019Separability}.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:operator_schmidt_rank_two_separable}
+    Let $\rho$ be the diagonal bipartite matrix with entries
+    $\rho_{(i,j),(i,j)}=M_{ij}$. Its blocks are the diagonal matrices of the
+    rows of $M$, so its operator-Schmidt rank is at most two. Apply
+    Theorem~\ref{thm:operator_schmidt_rank_two_separable} and read off the
+    diagonal entries of the factors.
 \end{proof}
 
 \begin{definition}[Phase Gram matrices and coordinate correction]
@@ -482,7 +553,7 @@ the product positive operators, which is the form used below.
         Matrix.isSeparable_one_add_swapMatrix}
     \leanok
     \uses{def:fourth_phase_gram,def:flip_operator,def:is_separable}
-    In dimension $d$, the positive swap sector has the separable decomposition
+    In dimension $d$,
     \[
         I+F=4^{-d}\sum_{z\in\{1,\mathrm{i},-1,-\mathrm{i}\}^d}
             G_z\otimes G_z+D.
@@ -502,10 +573,9 @@ the product positive operators, which is the form used below.
         =\mathrm{i}^p(-\mathrm{i})^q\sum_z z_i z_k\overline{z_jz_l}.
     \]
     Hence that sum vanishes. The direct and swapped matches coincide
-    only when all four indices are equal. The correction $D$ counts
-    those entries twice, as required for $I+F$. The Gram matrices and
-    coordinate projectors are positive, so each product term is separable.
-    Closure under addition and nonnegative scaling then makes $I+F$ separable.
+    only when all four indices are equal, and $D$ counts
+    those entries a second time, as $I+F$ does. The Gram matrices and
+    coordinate projectors are positive, so $I+F$ is separable.
 \end{proof}
 
 \begin{lemma}[The swap is nonnegative on separable matrices]
@@ -517,8 +587,11 @@ the product positive operators, which is the form used below.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:matrix_trace_swap_kronecker}
-    For positive factors $A,B$, one has
-    $\tr(F(A\otimes B))=\tr(AB)\ge0$. Sum over a separable decomposition.
+    For positive $A,B$,
+    \begin{tnmath}
+        \[ \tr(F(A\otimes B)) = \tn[trace=y]{ \times & \\ A & B } = \tn[trace]{ A : matrix & B : matrix } = \tr(AB) \ge 0 . \]
+    \end{tnmath}
+    Sum over a separable decomposition.
 \end{proof}
 
 \begin{theorem}[Reference memory can survive entanglement breaking]
@@ -531,10 +604,9 @@ the product positive operators, which is the form used below.
     The symmetric Werner--Holevo channel breaks entanglement, as at the
     symmetric endpoint of
     \cite[Theorem~II.9]{PandeyPaulsenPrakashRahaman2018EBRank}.
-    Only entanglement breaking at this endpoint is asserted here, not the
-    entanglement-breaking rank.
     Nonetheless no dimension-uniform reference replacement bound tending
-    to zero with $\kappa$ holds for all entanglement-breaking channels.
+    to zero with $\kappa$ holds for all entanglement-breaking channels
+    on $\MN{d}$, $d\ge2$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:symmetric_transpose_depolarizing_choi,lem:fourth_phase_swap_decomposition,
@@ -548,5 +620,5 @@ the product positive operators, which is the form used below.
         1-\frac{1}{d}\ge\frac{1}{2}\quad(d\ge2),
     \]
     where $1-1/d$ is the least reference-extended replacement error.
-    The same sequence therefore rules out a vanishing modulus even in this class.
+    This excludes a vanishing modulus.
 \end{proof}

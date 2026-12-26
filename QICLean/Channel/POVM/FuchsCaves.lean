@@ -1,0 +1,425 @@
+/-
+Copyright (c) 2026 QICLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
+-/
+module
+
+public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+public import QICLean.Channel.Distance.Fidelity
+import QICLean.Analysis.Norm.CStarCompletion
+import QICLean.Analysis.Real.MeasurementFidelity
+public import QICLean.Channel.POVM.Helstrom
+public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+public import QICLean.Algebra.Matrix.MatrixAux
+
+/-!
+# The fidelity as the least Bhattacharyya coefficient of a measurement
+
+For two states `ρ, σ`, every measurement `E` gives outcome distributions `p_E, q_E`, and the
+root fidelity is the least Bhattacharyya coefficient
+$B(p_E,q_E)=\sum_m\sqrt{p_mq_m}$ over all measurements. The inequality
+$F(\rho,\sigma)\le B(p_E,q_E)$ is monotonicity of the fidelity under the measurement channel
+$X\mapsto\sum_m\operatorname{tr}(E_mX)\,|m\rangle\langle m|$; the minimum is attained by the
+Fuchs–Caves measurement, the eigenbasis of
+$M=\sigma^{-1/2}(\sigma^{1/2}\rho\sigma^{1/2})^{1/2}\sigma^{-1/2}$ (with the inverse taken on
+the support of `σ`), refined by the support projection of `σ`.
+
+Combined with the classical inequality $1-B(p,q)\le d_{TV}(p,q)$ and Theorem 1.13 this gives
+the lower Fuchs–van de Graaf inequality $1-F(\rho,\sigma)\le d_{tr}(\rho,\sigma)$.
+
+## Main definitions
+
+* `bhattacharyya` — the Bhattacharyya coefficient $B(p,q)=\sum_x\sqrt{p_xq_x}$ (Eq. (1.1)).
+* `POVM.measureLM` — the measurement channel of a POVM.
+
+## Main results
+
+* `POVM.rootFidelity_le_bhattacharyya` — $F(\rho,\sigma)\le B(p_E,q_E)$ for every POVM.
+* `POVM.exists_bhattacharyya_eq_rootFidelity` — the Fuchs–Caves measurement attains it.
+* `POVM.isLeast_bhattacharyya_outcomeProb` — Theorem 1.9.
+* `Matrix.one_sub_rootFidelity_le_traceDistance` — the lower Fuchs–van de Graaf inequality
+  (Eq. (1.3), left half).
+
+## References
+
+* R. Trivedi, *NAT3045: Quantum error correction and fault tolerance* (Summer 2026),
+  Preliminaries: Quantum Information, Section 1.2 (Eq. (1.1), Theorem 1.9, Eq. (1.3)).
+* C. A. Fuchs and C. M. Caves, *Mathematical techniques for quantum communication theory*,
+  Open Sys. Inf. Dyn. 3 (1995), for the optimal measurement.
+-/
+
+@[expose] public section
+
+open scoped Matrix ComplexOrder MatrixOrder
+open Finset
+
+noncomputable section
+
+/-! ### The Bhattacharyya coefficient -/
+
+section Classical
+
+variable {α : Type*} [Fintype α]
+
+/-- The **Bhattacharyya coefficient** $B(p,q)=\sum_x\sqrt{p_xq_x}$ of two distributions.
+
+Source: Trivedi, NAT3045 (2026), Preliminaries, Eq. (1.1). -/
+def bhattacharyya (p q : α → ℝ) : ℝ := ∑ x, Real.sqrt (p x * q x)
+
+/-- The Bhattacharyya coefficient is nonnegative. -/
+theorem bhattacharyya_nonneg (p q : α → ℝ) : 0 ≤ bhattacharyya p q :=
+  sum_nonneg fun _ _ ↦ Real.sqrt_nonneg _
+
+/-- **Classical lower Fuchs–van de Graaf inequality**: for probability distributions,
+$1-B(p,q)\le d_{TV}(p,q)$, since $(\sqrt{p_x}-\sqrt{q_x})^2\le\lvert p_x-q_x\rvert$.
+
+Source: Trivedi, NAT3045 (2026), Preliminaries, Eq. (1.1) and Definition 1.10; the classical
+case of Eq. (1.3), left inequality. -/
+theorem one_sub_bhattacharyya_le_totalVariationDistance {p q : α → ℝ} (hp0 : ∀ x, 0 ≤ p x)
+    (hq0 : ∀ x, 0 ≤ q x) (hp : ∑ x, p x = 1) (hq : ∑ x, q x = 1) :
+    1 - bhattacharyya p q ≤ totalVariationDistance p q :=
+  (Real.one_sub_fidelity_le_and_le_sqrt hp0 hq0 hp hq).1.trans_eq (by
+    rw [totalVariationDistance])
+
+end Classical
+
+/-! ### Fidelity of diagonal states -/
+
+namespace Matrix
+
+section Diagonal
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- The square root of a nonnegative real diagonal matrix is taken entrywise. -/
+theorem sqrt_diagonal_ofReal {a : ι → ℝ} (ha : ∀ i, 0 ≤ a i) :
+    CFC.sqrt (diagonal fun i ↦ (a i : ℂ)) = diagonal fun i ↦ (Real.sqrt (a i) : ℂ) := by
+  apply CFC.sqrt_unique
+  · rw [diagonal_mul_diagonal]
+    congr 1
+    funext i
+    rw [← Complex.ofReal_mul, Real.mul_self_sqrt (ha i)]
+  · exact (posSemidef_diagonal_iff.mpr fun i ↦ by
+      exact_mod_cast Real.sqrt_nonneg (a i)).nonneg
+
+/-- **Fidelity of commuting diagonal states**: the root fidelity of two nonnegative diagonal
+matrices is the Bhattacharyya coefficient of their diagonals.
+
+Source: Trivedi, NAT3045 (2026), Preliminaries, Remark after Theorem 1.8 (Eq. (1.1)). -/
+theorem rootFidelity_diagonal_ofReal {a b : ι → ℝ} (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 ≤ b i) :
+    rootFidelity (diagonal fun i ↦ (a i : ℂ)) (diagonal fun i ↦ (b i : ℂ)) =
+      bhattacharyya a b := by
+  rw [rootFidelity_eq_traceNorm, sqrt_diagonal_ofReal ha, sqrt_diagonal_ofReal hb,
+    diagonal_mul_diagonal]
+  have hpsd : (diagonal fun i ↦ (Real.sqrt (a i) : ℂ) * (Real.sqrt (b i) : ℂ)).PosSemidef :=
+    posSemidef_diagonal_iff.mpr fun i ↦ by
+      rw [← Complex.ofReal_mul]
+      exact_mod_cast mul_nonneg (Real.sqrt_nonneg (a i)) (Real.sqrt_nonneg (b i))
+  rw [traceNorm_eq_re_trace_of_posSemidef hpsd, trace_diagonal, Complex.re_sum,
+    bhattacharyya]
+  refine sum_congr rfl fun i _ ↦ ?_
+  rw [← Complex.ofReal_mul, Complex.ofReal_re, Real.sqrt_mul (ha i)]
+
+end Diagonal
+
+end Matrix
+
+/-! ### The measurement channel -/
+
+namespace POVM
+
+variable {D k : ℕ}
+
+/-- The **measurement channel** of a POVM, $X\mapsto\sum_m\operatorname{tr}(E_mX)\,
+|m\rangle\langle m|$: it records the outcome distribution on the diagonal.
+
+Source: Trivedi, NAT3045 (2026), Preliminaries, Theorem 1.9 (the distributions $p_E,q_E$). -/
+def measureLM (E : POVM D k) : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin k) (Fin k) ℂ where
+  toFun X := Matrix.diagonal fun i ↦ (E.ops i * X).trace
+  map_add' X Y := by
+    rw [Matrix.diagonal_add]
+    congr 1
+    funext i
+    rw [Matrix.mul_add, Matrix.trace_add]
+  map_smul' c X := by
+    rw [RingHom.id_apply, ← Matrix.diagonal_smul]
+    congr 1
+    funext i
+    rw [Matrix.mul_smul, Matrix.trace_smul, Pi.smul_apply]
+
+theorem measureLM_apply (E : POVM D k) (X : Matrix (Fin D) (Fin D) ℂ) :
+    E.measureLM X = Matrix.diagonal fun i ↦ (E.ops i * X).trace := rfl
+
+/-- The measurement channel is trace preserving. -/
+theorem trace_measureLM (E : POVM D k) (X : Matrix (Fin D) (Fin D) ℂ) :
+    (E.measureLM X).trace = X.trace := by
+  rw [measureLM_apply, Matrix.trace_diagonal, ← Matrix.trace_sum, ← Finset.sum_mul,
+    E.sum_eq_one, Matrix.one_mul]
+
+/-- The measurement channel is completely positive, with Kraus operators
+$|m\rangle\langle l|\,M_m$ for $E_m=M_m^\dagger M_m$. -/
+theorem measureLM_isCPMap (E : POVM D k) : IsCPMap E.measureLM := by
+  refine ⟨k * D, fun j ↦ Matrix.single (finProdFinEquiv.symm j).1 (finProdFinEquiv.symm j).2
+    (1 : ℂ) * E.naimarkKraus (finProdFinEquiv.symm j).1, fun X ↦ ?_⟩
+  rw [← finProdFinEquiv.sum_comp]
+  simp only [Equiv.symm_apply_apply]
+  rw [Fintype.sum_prod_type, measureLM_apply]
+  ext a b
+  simp only [Matrix.sum_apply, Matrix.conjTranspose_mul, Matrix.conjTranspose_single, star_one]
+  have hterm (i : Fin k) (l : Fin D) :
+      Matrix.single i l (1 : ℂ) * E.naimarkKraus i * X *
+          ((E.naimarkKraus i)ᴴ * Matrix.single l i (1 : ℂ)) =
+        Matrix.single i i ((E.naimarkKraus i * X * (E.naimarkKraus i)ᴴ) l l) := by
+    have := Matrix.single_mul_mul_single i l l i (1 : ℂ)
+      (E.naimarkKraus i * X * (E.naimarkKraus i)ᴴ) (1 : ℂ)
+    rw [one_mul, mul_one] at this
+    rw [← this]
+    simp only [Matrix.mul_assoc]
+  have htr (i : Fin k) : ∑ l, (E.naimarkKraus i * X * (E.naimarkKraus i)ᴴ) l l =
+      (E.ops i * X).trace := by
+    change (E.naimarkKraus i * X * (E.naimarkKraus i)ᴴ).trace = _
+    rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← E.naimarkKraus_spec]
+  have hrhs (i : Fin k) : ∑ l, Matrix.single i i
+      ((E.naimarkKraus i * X * (E.naimarkKraus i)ᴴ) l l) a b =
+        if i = a ∧ i = b then (E.ops i * X).trace else 0 := by
+    rw [← htr]
+    simp only [Matrix.single_apply]
+    split_ifs <;> simp
+  simp only [hterm, hrhs, Matrix.diagonal_apply]
+  split_ifs with hab
+  · subst hab
+    simp
+  · exact (Finset.sum_eq_zero fun i _ ↦
+      ite_eq_right_iff.mpr fun h ↦ absurd (h.1.symm.trans h.2) hab).symm
+
+/-- On a positive semidefinite input the measurement channel is the diagonal matrix of the
+outcome probabilities. -/
+theorem measureLM_eq_diagonal_outcomeProb (E : POVM D k) {ρ : Matrix (Fin D) (Fin D) ℂ}
+    (hρ : ρ.PosSemidef) :
+    E.measureLM ρ = Matrix.diagonal fun i ↦ (E.outcomeProb ρ i : ℂ) := by
+  rw [measureLM_apply]
+  congr 1
+  funext i
+  have h := Matrix.PosSemidef.trace_mul_nonneg (E.posSemidef i) hρ
+  exact Complex.ext rfl (by rw [Complex.ofReal_im]; exact (Complex.nonneg_iff.mp h).2.symm)
+
+/-- **Theorem 1.9, inequality**: for every POVM, $F(\rho,\sigma)\le B(p_E,q_E)$. This is
+monotonicity of the fidelity under the measurement channel.
+
+Source: Trivedi, NAT3045 (2026), Preliminaries, Theorem 1.9. -/
+theorem rootFidelity_le_bhattacharyya (E : POVM D k) {ρ σ : Matrix (Fin D) (Fin D) ℂ}
+    (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
+    Matrix.rootFidelity ρ σ ≤ bhattacharyya (E.outcomeProb ρ) (E.outcomeProb σ) := by
+  have h := Matrix.rootFidelity_le_rootFidelity_map E.measureLM_isCPMap E.trace_measureLM
+    hρ hσ
+  rwa [E.measureLM_eq_diagonal_outcomeProb hρ, E.measureLM_eq_diagonal_outcomeProb hσ,
+    Matrix.rootFidelity_diagonal_ofReal (E.outcomeProb_nonneg hρ)
+      (E.outcomeProb_nonneg hσ)] at h
+
+open Matrix in
+/-- **Fuchs–Caves measurement** (Theorem 1.9, attainment): for positive semidefinite `ρ, σ`
+there is a rank-one projective measurement with $B(p_E,q_E)=F(\rho,\sigma)$. It is a common
+eigenbasis of the support projection `P` of `σ` and of
+$M=\sigma^{-1/2}(\sigma^{1/2}\rho\sigma^{1/2})^{1/2}\sigma^{-1/2}$, the inverse square root
+taken on the support of `σ`. On the kernel of `σ` the outcome has $q_m=0$; on the support,
+$M\sigma M=P\rho P$ gives $p_m=\mu_m^2q_m$, so $\sqrt{p_mq_m}=\mu_mq_m$ and
+$\sum_m\mu_mq_m=\operatorname{tr}(M\sigma)=F(\rho,\sigma)$.
+
+Source: Trivedi, NAT3045 (2026), Preliminaries, Theorem 1.9; the measurement is that of
+Fuchs and Caves (1995). -/
+theorem exists_bhattacharyya_eq_rootFidelity {ρ σ : Matrix (Fin D) (Fin D) ℂ}
+    (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
+    ∃ E : POVM D D, bhattacharyya (E.outcomeProb ρ) (E.outcomeProb σ) =
+      Matrix.rootFidelity ρ σ := by
+  -- `A` and `B = √σ` have Gram matrices `ρ` and `σ`, and `Y = A B` is the absolute value of
+  -- `√ρ √σ`.
+  obtain ⟨V, hV⟩ := exists_unitary_polar_factor (CFC.sqrt ρ * CFC.sqrt σ)
+  set U := (V : Matrix (Fin D) (Fin D) ℂ)
+  have hU : Uᴴ * U = 1 := mem_unitaryGroup_iff'.1 V.property
+  have hU' : U * Uᴴ = 1 := mem_unitaryGroup_iff.1 V.property
+  have hρ' : (CFC.sqrt ρ)ᴴ = CFC.sqrt ρ := (CFC.sqrt_nonneg ρ).posSemidef.isHermitian.eq
+  have hσ' : (CFC.sqrt σ)ᴴ = CFC.sqrt σ := (CFC.sqrt_nonneg σ).posSemidef.isHermitian.eq
+  have hYe : Uᴴ * CFC.sqrt ρ * CFC.sqrt σ = CFC.sqrt (CFC.sqrt σ * ρ * CFC.sqrt σ) := by
+    conv_lhs => rw [Matrix.mul_assoc, hV, ← Matrix.mul_assoc, hU, Matrix.one_mul]
+    rw [conjTranspose_mul, hρ', hσ', Matrix.mul_assoc, ← Matrix.mul_assoc (CFC.sqrt ρ),
+      CFC.sqrt_mul_sqrt_self ρ hρ.nonneg, Matrix.mul_assoc]
+  have hY : (Uᴴ * CFC.sqrt ρ * CFC.sqrt σ).PosSemidef := hYe ▸ (CFC.sqrt_nonneg _).posSemidef
+  have htr : (Uᴴ * CFC.sqrt ρ * CFC.sqrt σ).trace = (rootFidelity ρ σ : ℂ) := by
+    rw [hYe, trace_sqrt_eq_rootFidelity σ hρ, rootFidelity_comm]
+  set B := CFC.sqrt σ
+  set A := Uᴴ * CFC.sqrt ρ
+  have hBB : Bᴴ * B = σ := by rw [hσ']; exact CFC.sqrt_mul_sqrt_self σ hσ.nonneg
+  have hAA : Aᴴ * A = ρ := by
+    rw [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc, ← Matrix.mul_assoc U,
+      hU', Matrix.one_mul, hρ']
+    exact CFC.sqrt_mul_sqrt_self ρ hρ.nonneg
+  -- On the support of `σ`, `A = B M` with `M = σ^{-1/2} Y σ^{-1/2}`.
+  set R := hσ.supportInvSqrt
+  set P := hσ.supportProj
+  have hR : Rᴴ = R := hσ.supportInvSqrt_isHermitian.eq
+  have hBR : B * R = P := hσ.sqrt_mul_supportInvSqrt
+  have hBP : B * P = B := hσ.sqrt_mul_supportProj
+  have hPB : P * B = B := hσ.supportProj_mul_sqrt
+  set M := R * (A * B) * R
+  have hM : M.PosSemidef := by simpa only [hR] using hY.conjTranspose_mul_mul_same R
+  have hPM : P * M = M := by
+    simp only [M, ← Matrix.mul_assoc, P, R, hσ.supportProj_mul_supportInvSqrt]
+  have hBM : B * M = A * P := by
+    have h : A * B = B * Aᴴ := by
+      have := hY.isHermitian.eq
+      rwa [conjTranspose_mul, hσ', eq_comm] at this
+    calc B * M = B * R * (A * B) * R := by simp only [M, Matrix.mul_assoc]
+      _ = A * P := by rw [hBR, h, ← Matrix.mul_assoc, hPB, ← h, Matrix.mul_assoc, hBR]
+  have hP : P.IsHermitian := hσ.supportProj_posSemidef.isHermitian
+  clear_value M P R A B
+  -- In a common eigenbasis of `P` and `M` the columns of `A` and `B` are proportional.
+  have hMP : M * P = M := by
+    simpa only [conjTranspose_mul, hM.isHermitian.eq, hP.eq] using congrArg Matrix.conjTranspose hPM
+  obtain ⟨W, x, y, hW, hW', hPd, hMd⟩ := exists_unitary_diagonal_of_commute hP
+    hM.isHermitian (hPM.trans hMP.symm)
+  have hcol {X : Matrix (Fin D) (Fin D) ℂ} {z : Fin D → ℝ}
+      (h : X = W * diagonal (fun i ↦ (z i : ℂ)) * Wᴴ) :
+      X * W = W * diagonal (fun i ↦ (z i : ℂ)) := by
+    rw [h, Matrix.mul_assoc, hW, Matrix.mul_one]
+  have hB (a i) : (B * W) a i * x i = (B * W) a i := by
+    have h : B * W * diagonal (fun i ↦ (x i : ℂ)) = B * W := by
+      rw [Matrix.mul_assoc, ← hcol hPd, ← Matrix.mul_assoc, hBP]
+    simpa only [mul_diagonal] using congrFun (congrFun h a) i
+  have hAB (a i) : (A * W) a i * x i = (B * W) a i * y i := by
+    have h : A * W * diagonal (fun i ↦ (x i : ℂ)) = B * W * diagonal (fun i ↦ (y i : ℂ)) := by
+      rw [Matrix.mul_assoc, ← hcol hPd, Matrix.mul_assoc B, ← hcol hMd, ← Matrix.mul_assoc,
+        ← Matrix.mul_assoc, hBM]
+    simpa only [mul_diagonal] using congrFun (congrFun h a) i
+  have hy (i) : 0 ≤ y i := by
+    have h := hM.conjTranspose_mul_mul_same W
+    rw [Matrix.mul_assoc, hcol hMd, ← Matrix.mul_assoc, hW, Matrix.one_mul] at h
+    exact_mod_cast posSemidef_diagonal_iff.1 h i
+  -- Measure in this basis.
+  let E : POVM D D :=
+    { ops := fun i ↦ W * single i i 1 * Wᴴ
+      posSemidef := fun i ↦ (show (single i i (1 : ℂ)).PosSemidef by
+        rw [← diagonal_single]
+        exact posSemidef_diagonal_iff.2 fun j ↦ by rw [Pi.single_apply]; split_ifs <;> simp)
+          |>.mul_mul_conjTranspose_same W
+      sum_eq_one := by
+        rw [← Finset.sum_mul, ← Finset.mul_sum, sum_single_one, Matrix.mul_one, hW'] }
+  have hout {C τ : Matrix (Fin D) (Fin D) ℂ} (h : Cᴴ * C = τ) (i : Fin D) :
+      E.outcomeProb τ i = ∑ a, ‖(C * W) a i‖ ^ 2 := by
+    change ((W * single i i 1 * Wᴴ * τ).trace).re = _
+    rw [Matrix.mul_assoc, Matrix.mul_assoc, trace_mul_comm, Matrix.mul_assoc, trace_single_mul,
+      ← h, show Wᴴ * (Cᴴ * C) * W = (C * W)ᴴ * (C * W) by
+        simp only [conjTranspose_mul, Matrix.mul_assoc]]
+    generalize C * W = X
+    simp only [one_smul, Matrix.mul_apply, conjTranspose_apply, Complex.re_sum]
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [Complex.star_def, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
+  have hterm (i) : √(E.outcomeProb ρ i * E.outcomeProb σ i) = y i * E.outcomeProb σ i := by
+    rw [hout hAA, hout hBB]
+    by_cases hx : x i = 1
+    · have h (a) : ‖(A * W) a i‖ ^ 2 = y i ^ 2 * ‖(B * W) a i‖ ^ 2 := by
+        have := hAB a i
+        rw [hx, Complex.ofReal_one, mul_one] at this
+        rw [this, norm_mul, mul_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs, mul_comm]
+      simp only [h, ← Finset.mul_sum]
+      rw [mul_assoc, ← sq, ← mul_pow, Real.sqrt_sq (mul_nonneg (hy i) (by positivity))]
+    · have h (a) : (B * W) a i = 0 := by
+        by_contra h
+        exact hx (by exact_mod_cast (mul_eq_left₀ h).1 (hB a i))
+      simp [h]
+  refine ⟨E, ?_⟩
+  rw [bhattacharyya, Finset.sum_congr rfl fun i _ ↦ hterm i]
+  have h : (A * B).trace = ∑ i, (y i * E.outcomeProb σ i : ℝ) := by
+    calc (A * B).trace = ((A * W) * (B * W)ᴴ).trace := by
+          rw [conjTranspose_mul, hσ', Matrix.mul_assoc A, ← Matrix.mul_assoc W, hW',
+            Matrix.one_mul]
+      _ = ∑ i, ∑ a, (A * W) a i * star ((B * W) a i) := by
+          rw [Finset.sum_comm]; rfl
+      _ = _ := by
+          push_cast
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
+          rw [hout hBB, Complex.ofReal_sum, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun a _ ↦ ?_
+          calc (A * W) a i * star ((B * W) a i)
+              = (A * W) a i * x i * star ((B * W) a i) := by
+                conv_lhs => rw [← hB a i]
+                simp only [star_mul', Complex.star_def, Complex.conj_ofReal]
+                ring
+            _ = _ := by
+                rw [hAB, mul_right_comm, Complex.star_def, Complex.mul_conj', mul_comm]
+                push_cast
+                rfl
+  exact_mod_cast (h.symm.trans htr)
+
+end POVM
+
+namespace POVM
+
+variable {D : ℕ}
+
+/-- **Theorem 1.9**: for positive semidefinite `ρ, σ` (in particular for two states), the root
+fidelity is the least Bhattacharyya coefficient of the outcome distributions of a measurement,
+over measurements with any finite number of outcomes; the Fuchs–Caves measurement attains it.
+
+The notes write `inf`; the infimum is attained, so it is stated here as a minimum.
+
+Source: Trivedi, NAT3045 (2026), Preliminaries, Theorem 1.9. -/
+theorem isLeast_bhattacharyya_outcomeProb {ρ σ : Matrix (Fin D) (Fin D) ℂ}
+    (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
+    IsLeast {v | ∃ (k : ℕ) (E : POVM D k),
+        v = bhattacharyya (E.outcomeProb ρ) (E.outcomeProb σ)} (Matrix.rootFidelity ρ σ) := by
+  refine ⟨?_, ?_⟩
+  · obtain ⟨E, hE⟩ := exists_bhattacharyya_eq_rootFidelity hρ hσ
+    exact ⟨D, E, hE.symm⟩
+  · rintro v ⟨k, E, rfl⟩
+    exact E.rootFidelity_le_bhattacharyya hρ hσ
+
+end POVM
+
+/-! ### The lower Fuchs–van de Graaf inequality -/
+
+namespace Matrix
+
+/-- The lower Fuchs–van de Graaf inequality for `Fin`-indexed states. -/
+private theorem one_sub_rootFidelity_le_traceDistance_fin {D : ℕ}
+    {ρ σ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef)
+    (hρ1 : ρ.trace = 1) (hσ1 : σ.trace = 1) :
+    1 - rootFidelity ρ σ ≤ traceDistance ρ σ := by
+  obtain ⟨E, hE⟩ := POVM.exists_bhattacharyya_eq_rootFidelity hρ hσ
+  rw [← hE, traceDistance_eq_traceNorm]
+  exact (one_sub_bhattacharyya_le_totalVariationDistance (E.outcomeProb_nonneg hρ)
+    (E.outcomeProb_nonneg hσ) (E.sum_outcomeProb hρ1) (E.sum_outcomeProb hσ1)).trans
+    (E.totalVariationDistance_outcomeProb_le hρ.isHermitian hσ.isHermitian)
+
+variable {A : Type*} [Fintype A] [DecidableEq A]
+
+/-- The root fidelity is invariant under a simultaneous relabelling of the basis. -/
+theorem rootFidelity_submatrix_equiv {B : Type*} [Fintype B] [DecidableEq B] (e : A ≃ B)
+    {ρ σ : Matrix A A ℂ} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
+    rootFidelity (ρ.submatrix e.symm e.symm) (σ.submatrix e.symm e.symm) =
+      rootFidelity ρ σ := by
+  have hsqrt {τ : Matrix A A ℂ} (hτ : τ.PosSemidef) :
+      CFC.sqrt (τ.submatrix e.symm e.symm) = (CFC.sqrt τ).submatrix e.symm e.symm := by
+    rw [CFC.sqrt_eq_real_sqrt _ (hτ.submatrix e.symm).nonneg, CFC.sqrt_eq_real_sqrt _ hτ.nonneg,
+      cfcₙ_eq_cfc, cfcₙ_eq_cfc, cfc_submatrix_equiv hτ.isHermitian]
+  rw [rootFidelity_eq_traceNorm, rootFidelity_eq_traceNorm, hsqrt hρ,
+    hsqrt hσ, submatrix_mul_equiv, ← reindex_apply, traceNorm_reindex]
+
+/-- **Fuchs–van de Graaf inequality, lower half** (Eq. (1.3)): for states,
+$1-F(\rho,\sigma)\le d_{tr}(\rho,\sigma)$. The Fuchs–Caves measurement turns the fidelity
+into a Bhattacharyya coefficient, classically $1-B(p,q)\le d_{TV}(p,q)$, and no measurement
+exceeds the trace distance (Theorem 1.13).
+
+Source: Trivedi, NAT3045 (2026), Preliminaries, Eq. (1.3), left inequality. -/
+theorem one_sub_rootFidelity_le_traceDistance {ρ σ : Matrix A A ℂ} (hρ : ρ.PosSemidef)
+    (hσ : σ.PosSemidef) (hρ1 : ρ.trace = 1) (hσ1 : σ.trace = 1) :
+    1 - rootFidelity ρ σ ≤ traceDistance ρ σ := by
+  set e := Fintype.equivFin A
+  have htr {τ : Matrix A A ℂ} (hτ : τ.trace = 1) : (τ.submatrix e.symm e.symm).trace = 1 := by
+    rw [← hτ, ← reindex_apply, trace_reindex]
+  have h := one_sub_rootFidelity_le_traceDistance_fin (hρ.submatrix e.symm)
+    (hσ.submatrix e.symm) (htr hρ1) (htr hσ1)
+  rwa [rootFidelity_submatrix_equiv e hρ hσ,
+    traceDistance_submatrix_equiv e.symm hρ.isHermitian hσ.isHermitian] at h
+
+end Matrix

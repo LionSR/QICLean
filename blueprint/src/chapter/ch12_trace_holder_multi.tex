@@ -65,8 +65,7 @@ Hilbert space. Products of matrices are ordered by increasing index.
     $0\le\tau_1\le\cdots\le\tau_k\le\beta$, take successive differences
     $a_0=\tau_1$, $a_j=\tau_{j+1}-\tau_j$ for $1\le j<k$, and $a_k=\beta-\tau_k$.
     On a nonzero-dimensional space, division by the positive partition
-    function gives the source's normalized inequality. No commutation of
-    the $B_j$ with $H$ is required.
+    function gives the source's normalized inequality.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:trace_holder_multi}
@@ -235,10 +234,7 @@ Hilbert space. Products of matrices are ordered by increasing index.
 \begin{proof}\leanok
     Apply~(\ref{eq:trace_exp_alternating_general}) to the three factors
     $Oe^{-pX}$, $e^{-q(Y+s)}$ and $e^{-rX}$, where only the middle one
-    has the tag of the indices, so that this tag has weight $q$. The identity operator has norm at most
-    one, and
-    $\bigl(\operatorname{tr}e^{-X}\bigr)^{p}\bigl(\operatorname{tr}e^{-X}\bigr)^{r}
-        =\bigl(\operatorname{tr}e^{-X}\bigr)^{p+r}$.
+    has the tag of the indices, so that this tag has weight $q$.
 \end{proof}
 
 \begin{theorem}[Alternating sums between thermal factors, uniform form]
@@ -304,7 +300,7 @@ Hilbert space. Products of matrices are ordered by increasing index.
     Theorem~\ref{thm:trace_exp_add_le} turns the bound into
     $\|O\|\prod_jy^{n_{C_j}}\operatorname{tr}e^{-\beta H}$ with
     $y=[\exp(J\beta/n)-1]\exp(SJ\beta/n)$, the product running over the
-    cluster parts. This consequence is not stated as a separate result here.
+    cluster parts.
 \end{remark}
 
 \begin{theorem}[Products of alternating sums, uniform form]

@@ -1,4 +1,20 @@
 \section{Matrix identities, isometric frames and nonnegative matrices}
+In the pictures of this section a product of matrices on a horizontal line is read from left to right.
+
+\begin{tntensors}
+    \tndeclare{F,J}{matrix, yellow, taper-right, right[blue]}
+    \tndeclare{F^\dagger}{matrix, yellow, taper-left, left[blue]}
+    \tndeclare{S_g}{matrix, blue, bond[blue]}
+    \tndeclare{V_g,U_g}{matrix, orange}
+    \tndeclare{K}{matrix, yellow, taper-right, right[blue]}
+    \tndeclare{K^\dagger}{matrix, yellow, taper-left, left[blue]}
+    \tndeclare{X}{matrix, blue, bond[blue]}
+    \tndeclare{a}{mps, gray, left=none}
+    \tndeclare{b}{mps, green, left=none}
+    \tndeclare{a'}{mps, gray, right=none}
+    \tndeclare{b'}{mps, green, right=none}
+    \tndeclare{g^{\mathsf T}}{matrix, yellow}
+\end{tntensors}
 
 \begin{definition}[Embedding replacing an occupied frame]
     \label{def:isometric_frame_embedding}
@@ -40,9 +56,12 @@
     With $P=FF^\dagger$, idempotence and self-adjointness $P^2=P=P^\dagger$
     give $E^\dagger E=FJ^\dagger JF^\dagger+(I-P)^2=P+I-P=I$ and $EF=(J,0)$.
     Taking adjoints of $U_gF=FS_g$ and multiplying by the unitary actions
-    gives $F^\dagger U_g=S_gF^\dagger$. Thus $U_gP=PU_g$ and
-    $V_gJF^\dagger=JF^\dagger U_g$, establishing the two components of the
-    intertwining identity.
+    gives $F^\dagger U_g=S_gF^\dagger$. Thus
+    \begin{tnmath}
+        \begin{gather*} \tn{ V_g & J & F^\dagger } = \tn{ J & S_g & F^\dagger } = \tn{ J & F^\dagger & U_g }\,, \\
+            \tn{ U_g & F & F^\dagger } = \tn{ F & S_g & F^\dagger } = \tn{ F & F^\dagger & U_g }\,, \end{gather*}
+    \end{tnmath}
+    the two components of the intertwining identity.
 \end{proof}
 
 \begin{lemma}[Inverse of a unitary invertible matrix]
@@ -151,8 +170,14 @@
     \label{def:spt_supported_matrix_extension}
     \lean{Matrix.isometryExtendByIdentity}
     \leanok
-    For an isometry $K:\C^D\to\C^k$ and a matrix $X\in\MN{D}$, set
-    $\widetilde X=KXK^\dagger+(I-KK^\dagger)$.
+    For an isometry $K:\C^D\to\C^k$,
+    \begin{tnmath}
+        \[ \tn{ K^\dagger & K } = \tn{ - : blue, left=\C^D, right=\C^D }\,, \]
+    \end{tnmath}
+    and a matrix $X\in\MN{D}$, set
+    \begin{tnmath}
+        \[ \widetilde X = \tn{ K & X & K^\dagger } + \tn{ - } - \tn{ K & K^\dagger }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Comparison of supported frames]
@@ -184,8 +209,11 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Multiply the defining matrix extension by $K$ and $K^\dagger$ and
-    use $K^\dagger K=I$. The support projection absorbs $\sigma$ on
+    Since $K^\dagger K=I$,
+    \begin{tnmath}
+        \[ \widetilde XK = \tn{ K & X & K^\dagger & K } + \tn{ K } - \tn{ K & K^\dagger & K } = \tn{ K & X }\,, \]
+    \end{tnmath}
+    and $K^\dagger\widetilde X=XK^\dagger$ in the same way. The support projection absorbs $\sigma$ on
     both sides, giving the reconstruction identity. The same identities
     prove the commutation and nested-compression assertions.
     Multiplication of $KK^\dagger JJ^\dagger=JJ^\dagger$ by $J$ gives
@@ -222,13 +250,12 @@
     \leanok
     For finite families $c_\alpha,d_\beta\in\C$ and compatible rectangular
     matrices $K_\alpha,L_\beta,R$,
-    \begin{align}
+    \begin{align*}
         \Bigl(\sum_\alpha c_\alpha K_\alpha\Bigr)R
         \Bigl(\sum_\beta d_\beta L_\beta\Bigr)^\dagger
          & =\sum_{\alpha,\beta}c_\alpha\overline{d_\beta}
         K_\alpha R L_\beta^\dagger.
-        \label{eq:peps_weighted_density_sum}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -260,14 +287,19 @@
     \leanok
     Let $K$ be a finite set and let $a_\mu,b_\mu$ and $a'_\mu,b'_\mu$, for
     $\mu\in K$, be complex-valued functions on sets $V_1$ and $V_2$ with
-    \begin{align}
-        \sum_{\mu\in K}a_\mu(p)\,a'_\mu(q)=\sum_{\nu\in K}b_\nu(p)\,b'_\nu(q)
-        \qquad(p\in V_1,\ q\in V_2).
-        \label{eq:equal_bipartite_sums}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \sum_{\mu\in K}a_\mu(p)\,a'_\mu(q) = \tn{ a : up=p & a' : up=q } = \tn{ b : up=p & b' : up=q }
+            \qquad(p\in V_1,\ q\in V_2).
+            \label{eq:equal_bipartite_sums}
+        \end{equation}
+    \end{tnmath}
     If the family $(a'_\mu)$ is linearly independent, there is a matrix $g$
     with $a_\mu=\sum_\nu g_{\mu\nu}b_\nu$. If moreover $(b_\nu)$ is linearly
-    independent, then $b'_\nu=\sum_\mu g_{\mu\nu}a'_\mu$ with the same $g$.
+    independent, then $b'_\nu=\sum_\mu g_{\mu\nu}a'_\mu$ with the same $g$:
+    \begin{tnmath}
+        \[ \tn{ a : right=\mu } = \tn{ b & g^{\mathsf T} : right=\mu }\,, \qquad\qquad \tn{ b' : left=\nu } = \tn{ g^{\mathsf T} : left=\nu & a' }\,. \]
+    \end{tnmath}
     If $(a_\mu)$ is linearly independent, $a=gb$ and $b=g'a$, then
     $gg'=I$.
 \end{lemma}
@@ -308,6 +340,7 @@
                       & \longrightarrow(A\times O)\times(B\times C),\notag \\
         ((b,o),(a,c)) & \longmapsto((a,o),(b,c)).\notag
     \end{align}
+    It exchanges the sets $A$ and $B$ and leaves $O$ and $C$ in their places.
     Let $R$ be a set with distinguished elements $0,1$ and a binary
     multiplication. For arbitrary sets $Y,Z$ and a matrix $X$ on $Y\times Z$
     over $R$, write $X^{\mathrm R}_{yy'}$ for the matrix on $Z$ with entries
@@ -319,7 +352,6 @@
     \end{align}
     For an arbitrary index set $I$ and a family $(V_t)_{t\in I}$, apply
     this definition to each $V_t$.
-    The resulting family depends only on the original middle matrices.
 \end{definition}
 
 \begin{lemma}[Matrix-unit expansion after exchanging the middle]
@@ -331,15 +363,13 @@
     Let $A,B$ be finite sets with decidable equality, let $C,O$ be arbitrary
     sets, and let $R$ be a semiring. Let $M$ be a matrix on $B\times O$ and $V$
     a matrix on $A\times C$, both over $R$. Transporting both indices by $\Phi$ gives
-    \begin{align}
-        (M\otimes V)^\Phi
-         & =\sum_{a,a'\in A}\sum_{b,b'\in B}
-        \bigl(E_{aa'}\otimes M^{\mathrm R}_{bb'}\bigr)\otimes V_{a,a',b,b'}.\notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*} (M\otimes V)^\Phi &= \tn{ : perm={3,2,1,4}, wide=4, up={a,o,b,c} & & & \\ M : gate, gray, wide=2 & & V : gate, orange, wide=2 & \\ : perm={3,2,1,4}, wide=4, down={a',o',b',c'} & & & }
+        \\ &= \sum_{a,a'\in A}\sum_{b,b'\in B}\; \tn{ E_{aa'} : gate, blue & M^{\mathrm R}_{bb'} : gate, gray & E_{bb'} : gate, blue & V^{\mathrm R}_{aa'} : gate, orange \\ V_{a,a',b,b'} : brace, below \on (3,1)..(4,1) }\,. \end{align*}
+    \end{tnmath}
     For a finite index set $I$ and prescribed matrices $V_t$, the same
     family $(V_{t,a,a',b,b'})$ therefore gives such a decomposition of
     $(\sum_{t\in I}M_t\otimes V_t)^\Phi$ for every family $(M_t)$.
-    No commutativity of $R$ or nonemptiness of the index sets is required.
     This is the change of the two cuts in~\cite[Proposition~5.7]{Arad2016RigorousRG}.
 \end{lemma}
 
@@ -404,17 +434,19 @@
     \end{align}
     Every displayed product is taken in increasing order. Empty products are
     identity matrices, and the empty alphabet and empty matrix index sets are
-    included. No commutativity assumption is made on the matrices.
+    included. For $h=4$ and $w=(a,b)$ one of the six terms of $C_R(s,w)\otimes N_aN_b$ is
+    \begin{tnmath}
+        \[ \tn{ K_0 : matrix, box, yellow, bond[ink] & c_1R_a : matrix, box, orange & K_2 : matrix, box, yellow, bond[ink] & c_3R_b : matrix, box, orange \\ - & N_a : matrix, box, gray & - & N_b : matrix, box, gray }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:core_word_coefficients}
     Introduce a central formal variable $X$ and the matrix polynomial
-    \begin{align}
+    \begin{align*}
         P_s(X)=\prod_{(K,c)\in s}
         \left(K\otimes \Id_n+X\sum_{a\in I}(cR_a)\otimes N_a\right),
-        \label{eq:core_word_polynomial}
-    \end{align}
+    \end{align*}
     with the product in list order. Induction on $s$, using the coefficient
     recurrence for left multiplication by a linear polynomial, gives
     \begin{align}
@@ -440,12 +472,11 @@
     \leanok
     For nonnegative integers $r,i,j,u,v$, let $\mathcal I_{r,i,j}^{u,v}$ consist
     of pairs $(w,g)$ with
-    \begin{align}
+    \begin{align*}
         w & :\{0,\ldots,i+j-1\}\longrightarrow
-        \{0,\ldots,u-1\}\sqcup\{0,\ldots,v-1\},\notag       \\
+        \{0,\ldots,u-1\}\sqcup\{0,\ldots,v-1\},       \\
         g & :\{0,\ldots,i+j\}\longrightarrow\{0,\ldots,r\},
-        \label{eq:two_marker_index_data}
-    \end{align}
+    \end{align*}
     such that $w$ takes $i$ values in the first summand and $j$ values in the
     second summand, and $\sum_{h=0}^{i+j}g_h+i+j\le r$. An interval
     $\{0,\ldots,h-1\}$ is empty when $h=0$.
@@ -467,6 +498,10 @@
     \end{align}
     The product over $h$ is taken in increasing order, and an empty product is
     the identity.
+    For $i=2$, $j=1$ and $g=(2,1,0,3)$ a middle product is
+    \begin{tnmath}
+        \[ \tn{ A : matrix, gray & A : matrix, gray & U_s : matrix, box, red & A : matrix, gray & V_t : matrix, box, blue, bond[ink] & U_{s'} : matrix, box, red & A : matrix, gray & A : matrix, gray & A : matrix, gray \\ g_0 : brace, below, ink \on (1,1)..(2,1) \\ g_1 : brace, below, ink \on (4,1)..(4,1) \\ g_3 : brace, below, ink \on (7,1)..(9,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Two distinguished frequencies]
@@ -475,12 +510,10 @@
     \leanok
     Let $D,U,V$ belong to a semiring. With two central formal variables $x,y$,
     define
-    \begin{align}
+    \begin{align*}
         C_{r,i,j}(D,U,V) & =[x^i y^j](D+yV+xU)^r.
-        \label{eq:two_marker_coefficient}
-    \end{align}
-    The variable $x$ counts $U$ and $y$ counts $V$; the elements $D,U,V$ need
-    not commute.
+    \end{align*}
+    The variable $x$ counts $U$ and $y$ counts $V$.
 \end{definition}
 
 \begin{theorem}[Operator blocks of sums and tensor products]
@@ -488,14 +521,13 @@
     \lean{Matrix.operatorBlock_sum, Matrix.operatorBlock_kronecker_eq_smul}
     \leanok
     For a finite family of complex matrices $M_\alpha$ indexed by $m\times n$,
-    and complex matrices $E$ and $W$ indexed by $m$ and $n$, respectively,
-    \begin{align}
+    and complex matrices $E$ and $W$ indexed by $m$ and $n$, respectively, with $m$ and $n$
+    arbitrary sets,
+    \begin{align*}
         \left(\sum_\alpha M_\alpha\right)^{\mathrm R}_{ab}
-                                      & =\sum_\alpha(M_\alpha)^{\mathrm R}_{ab},\notag \\
+                                      & =\sum_\alpha(M_\alpha)^{\mathrm R}_{ab}, \\
         (E\otimes W)^{\mathrm R}_{ab} & =E_{ab}W.
-        \label{eq:two_marker_block_identities}
-    \end{align}
-    No finiteness assumption on $m$ or $n$ is required.
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     Both identities follow by comparing the entry indexed by $x,y\in n$.
@@ -510,12 +542,11 @@
     Let $m,n$ be finite sets. Choose complex matrices $E,E_s^U,E_t^V$ indexed
     by $m$ and $A,U_s^M,V_t^M$ indexed by $n$, with $0\le s<u$ and $0\le t<v$.
     Put
-    \begin{align}
-        D & =E\otimes\Id_n+\Id_m\otimes A,\notag       \\
-        U & =\sum_{s=0}^{u-1}E_s^U\otimes U_s^M,\notag \\
+    \begin{align*}
+        D & =E\otimes\Id_n+\Id_m\otimes A,       \\
+        U & =\sum_{s=0}^{u-1}E_s^U\otimes U_s^M, \\
         V & =\sum_{t=0}^{v-1}E_t^V\otimes V_t^M.
-        \label{eq:two_marker_split_letters}
-    \end{align}
+    \end{align*}
     For all nonnegative integers $k,i,j$ and all complex numbers
     $c_0,\ldots,c_k$, there are complex matrices $B_{w,g}$ indexed by $m$ such
     that
@@ -565,11 +596,10 @@
     \leanok
     \uses{def:two_marker_middle_index}
     For all nonnegative integers $r,i,j,q$,
-    \begin{align}
+    \begin{align*}
         \bigl|\mathcal I_{r,i,j}^{q^2,q^2}\bigr|
          & \le 2^{i+j}q^{2(i+j)}(r+1)^{i+j+1}.
-        \label{eq:two_marker_middle_cardinality}
-    \end{align}
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:two_marker_middle_index}
@@ -592,7 +622,7 @@
         \binom{k+i+1}{2i+1}\binom{k+j+1}{2j+1}.
         \label{eq:two_marker_index_two_binomial}
     \end{align}
-    No positivity assumption on $k,u,v$ is required. This is the finite count
+    This is the finite count
     used in~\cite[Proposition~5.7]{Arad2016RigorousRG}.
 \end{theorem}
 \begin{proof}\leanok
@@ -708,8 +738,7 @@
         \notag
     \end{align}
     If $B_{r(k)}$ is positive semidefinite for every reached label
-    $k\in\omega(I)$, then $M$ is positive semidefinite. Neither bijectivity of
-    $f_k$ nor invertibility of $s_k(a)$ is required.
+    $k\in\omega(I)$, then $M$ is positive semidefinite.
 \end{theorem}
 
 \begin{proof}\leanok

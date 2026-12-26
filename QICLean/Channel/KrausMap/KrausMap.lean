@@ -106,11 +106,9 @@ theorem mapLM_ne_zero_of_exists_ne_zero
   exact hi (Matrix.eq_zero_of_sum_mul_conjTranspose_eq_zero K h1 i)
 
 /-- The trace-adjoint identity for a linear map presented as a finite Kraus map. -/
-theorem trace_mul_mapLM_adjoint
-    (K : ι → Mat)
-    {E : Mat →ₗ[ℂ] Mat}
-    (hE_eq : E = mapLM K)
-    (ρ X : Mat) :
+theorem trace_mul_mapLM_adjoint {m n : Type*} [Fintype m] [Fintype n]
+    (K : ι → Matrix m n ℂ) {E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ} (hE_eq : E = mapLM K)
+    (ρ : Matrix m m ℂ) (X : Matrix n n ℂ) :
     Matrix.trace (ρ * E X) =
       Matrix.trace (mapLM (fun i => (K i)ᴴ) ρ * X) := by
   rw [hE_eq]

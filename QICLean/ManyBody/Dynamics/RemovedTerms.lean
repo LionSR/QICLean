@@ -8,7 +8,7 @@ module
 public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
-import QICLean.ManyBody.Dynamics.DecayPropagation
+import QICLean.ManyBody.Dynamics.PropagatorDifference
 import QICLean.ManyBody.Dynamics.TruncatedEvolution
 import QICLean.ManyBody.Dynamics.CommutatorRecursion
 import QICLean.Analysis.Exponential.UnitaryEvolutionInterval
@@ -30,7 +30,6 @@ difference is at most `ε |t|` times a factor that does not depend on the size o
   the sites.
 * `ManyBody.norm_heisenbergEvolution_sub_restrict_le`: the propagation bound of a decay function.
 * `ManyBody.norm_propagator_sub_restrict_le`: the propagator of a time-dependent interaction.
-* `ManyBody.norm_conj_propagator_sub_le`: Duhamel's formula for two conjugations.
 -/
 
 public section
@@ -152,27 +151,11 @@ theorem norm_heisenbergEvolution_sub_restrict_le (G : SimpleGraph V) {F : ℕ∞
 
 /-! ### Time-dependent interactions -/
 
-/-- **The propagator between two times.** For the propagator `U` of `G`, the function
-`r ↦ U(s + r (t - s)) W` solves the equation of the generator `(t - s) G(s + r (t - s))`. -/
-theorem hasDerivWithinAt_propagator_between {n : Type*} [Fintype n]
-    {H U : ℝ → Matrix n n ℂ} (W : Matrix n n ℂ) {s t : ℝ}
-    (hmaps : Set.MapsTo (fun r : ℝ ↦ s + r * (t - s)) (Set.Icc 0 1) (Set.Icc 0 1))
-    (hU : ∀ r ∈ Set.Icc (0 : ℝ) 1,
-      HasDerivWithinAt U (Complex.I • (H r * U r)) (Set.Icc 0 1) r) {r : ℝ}
-    (hr : r ∈ Set.Icc (0 : ℝ) 1) :
-    HasDerivWithinAt (fun r ↦ U (s + r * (t - s)) * W)
-      (Complex.I • ((t - s) • H (s + r * (t - s)) * (U (s + r * (t - s)) * W)))
-      (Set.Icc 0 1) r := by
-  classical
-  have h1 : HasDerivWithinAt (fun r : ℝ ↦ s + r * (t - s)) (t - s) (Set.Icc 0 1) r := by
-    simpa using (((hasDerivAt_id r).mul_const (t - s)).const_add s).hasDerivWithinAt
-  refine ((HasDerivWithinAt.scomp r (hU _ (hmaps hr)) h1 hmaps).mul_const W).congr_deriv ?_
-  simp only [smul_mul_assoc, mul_assoc, smul_comm (t - s) Complex.I]
-
-/-- **The propagation bound between two times**, for `(W(t) W(s)ᴴ)ᴴ A W(t) W(s)ᴴ`. -/
-private theorem norm_commutator_propagator_between_le (G : SimpleGraph V) {F : ℕ∞ → ℝ} {N C : ℝ}
+/-- The propagation bound between two times with a uniform rate, for the conjugation with
+`W(t) W(s)ᴴ`. -/
+private theorem norm_commutator_uniform_between_le (G : SimpleGraph V) {F : ℕ∞ → ℝ} {N C : ℝ}
     (hF : IsDecayFunction G F N C) (hC : 0 < C) (Φ : ℝ → Interaction X T) (β : κ → ℝ) {b : ℝ}
-    (hHerm : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ((Φ t).term k).IsHermitian)
+    (hb0 : 0 ≤ b) (hHerm : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ((Φ t).term k).IsHermitian)
     (hcont : ∀ k, ContinuousOn (fun t ↦ (Φ t).term k) (Set.Icc 0 1))
     (hβ : ∀ t ∈ Set.Icc (0 : ℝ) 1, ∀ k, ‖(Φ t).term k‖ ≤ β k) (hb : HasDecayBound G T β F b)
     {W : ℝ → Matrix (Config X) (Config X) ℂ} (hW0 : W 0 = 1)
@@ -184,83 +167,23 @@ private theorem norm_commutator_propagator_between_le (G : SimpleGraph V) {F : �
     ‖(W t * (W s)ᴴ)ᴴ * A * (W t * (W s)ᴴ) * B - B * ((W t * (W s)ᴴ)ᴴ * A * (W t * (W s)ᴴ))‖ ≤
       2 * ‖A‖ * ‖B‖ * ((Real.exp (2 * b * C) - 1) / C) *
         ∑ x ∈ Y, ∑ y ∈ Z, F (G.edist x y) := by
-  have hmaps : Set.MapsTo (fun r : ℝ ↦ s + r * (t - s)) (Set.Icc 0 1)
-      (Set.Icc 0 1) := fun r hr ↦ by
-    have h1 := mul_nonneg hr.1 ht.1
-    have h2 := mul_nonneg (sub_nonneg.mpr hr.2) hs.1
-    have h3 := mul_le_mul_of_nonneg_left ht.2 hr.1
-    have h4 := mul_le_mul_of_nonneg_left hs.2 (sub_nonneg.mpr hr.2)
-    constructor <;> linarith
+  have h := norm_commutator_propagator_between_le G hF hC Φ (fun k _ ↦ β k) (fun _ ↦ b) hHerm hcont
+    (fun _ ↦ continuousOn_const) continuousOn_const (fun _ _ k ↦ (norm_nonneg _).trans (hβ 0
+      (Set.left_mem_Icc.mpr zero_le_one) k)) (fun _ _ ↦ hb0) (fun t ht k _ ↦ hβ t ht k)
+    (fun _ _ ↦ hb) hW0 hW hYZ hA hB hs ht
+  refine h.trans ?_
+  rw [intervalIntegral.integral_const, smul_eq_mul, abs_mul, abs_of_nonneg hb0]
   have hts : |t - s| ≤ 1 := abs_le.mpr ⟨by linarith [ht.1, hs.2], by linarith [ht.2, hs.1]⟩
-  have hWs : W s * (W s)ᴴ = 1 := by
-    simpa [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem
-      (MatrixEvolution.mem_unitaryGroup_of_hasDerivWithinAt_Icc
-        (fun s hs ↦ Interaction.isHermitian_hamiltonian (hHerm s hs)) hW0 hW hs)
-  have h := norm_commutator_propagator_le G hF hC
-    (fun r ↦ (t - s) • Φ (s + r * (t - s))) β (b := b)
-    (fun r hr k ↦ LocalInteraction.isHermitian_smul_term _ (hHerm _ (hmaps hr) k))
-    (fun k ↦ ((hcont k).comp (by fun_prop) hmaps).const_smul (t - s))
-    (fun r hr k ↦ by
-      rw [LocalInteraction.norm_smul_term]
-      exact (mul_le_of_le_one_left (norm_nonneg _) hts).trans (hβ _ (hmaps hr) k)) hb
-    (fun r ↦ W (s + r * (t - s)) * (W s)ᴴ) (by simpa using hWs)
-    (fun r hr ↦ by
-      rw [LocalInteraction.hamiltonian_smul]
-      exact hasDerivWithinAt_propagator_between _ hmaps hW hr) hYZ hA hB
-    (Set.right_mem_Icc.mpr zero_le_one)
-  simpa only [one_mul, add_sub_cancel, mul_one] using h
-
-/-- The derivative of `W M Wᴴ` along the propagator `W` of `H`. -/
-private theorem hasDerivWithinAt_mul_mul_conjTranspose {n : Type*} [Fintype n]
-    {H W : ℝ → Matrix n n ℂ} {I : Set ℝ} {s : ℝ} (hH : (H s).IsHermitian)
-    (hW : HasDerivWithinAt W (Complex.I • (H s * W s)) I s) (M : Matrix n n ℂ) :
-    HasDerivWithinAt (fun s ↦ W s * M * (W s)ᴴ)
-      (Complex.I • (H s * (W s * M * (W s)ᴴ) - W s * M * (W s)ᴴ * H s)) I s := by
-  classical
-  have h1 : HasDerivWithinAt (fun r ↦ (W r)ᴴ) (Complex.I • (H s * W s))ᴴ I s := by
-    simpa only [star_eq_conjTranspose] using hW.star
-  refine ((hW.mul_const M).mul h1).congr_deriv ?_
-  simp only [conjTranspose_smul, conjTranspose_mul, hH.eq, Complex.star_def, Complex.conj_I,
-    smul_mul_assoc, mul_smul_comm, neg_smul, mul_assoc, smul_sub, mul_neg, ← sub_eq_add_neg]
-
-/-- **Duhamel's formula for two conjugations.** The conjugations of `A` with the propagators `U` and
-`W` of `G` and `H` differ by at most the largest commutator of `G - H` with
-`(W(t) W(s)ᴴ)ᴴ A W(t) W(s)ᴴ`. -/
-theorem norm_conj_propagator_sub_le {n : Type*} [Fintype n] [DecidableEq n]
-    {G H U W : ℝ → Matrix n n ℂ} (hG : ∀ s ∈ Set.Icc (0 : ℝ) 1, (G s).IsHermitian)
-    (hH : ∀ s ∈ Set.Icc (0 : ℝ) 1, (H s).IsHermitian) (hU0 : U 0 = 1) (hW0 : W 0 = 1)
-    (hU : ∀ s ∈ Set.Icc (0 : ℝ) 1,
-      HasDerivWithinAt U (Complex.I • (G s * U s)) (Set.Icc 0 1) s)
-    (hW : ∀ s ∈ Set.Icc (0 : ℝ) 1,
-      HasDerivWithinAt W (Complex.I • (H s * W s)) (Set.Icc 0 1) s) (A : Matrix n n ℂ) {t B : ℝ}
-    (ht : t ∈ Set.Icc (0 : ℝ) 1) (hB : ∀ s ∈ Set.Icc (0 : ℝ) 1,
-      ‖(W t * (W s)ᴴ)ᴴ * A * (W t * (W s)ᴴ) * (G s - H s) -
-        (G s - H s) * ((W t * (W s)ᴴ)ᴴ * A * (W t * (W s)ᴴ))‖ ≤ B) :
-    ‖(U t)ᴴ * A * U t - (W t)ᴴ * A * W t‖ ≤ B := by
-  have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB t ht)
-  have hWt : W t * (W t)ᴴ = 1 := by
-    simpa [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem
-      (MatrixEvolution.mem_unitaryGroup_of_hasDerivWithinAt_Icc hH hW0 hW ht)
-  set M := (W t)ᴴ * A * W t with hM
-  have hK (s : ℝ) : (W t * (W s)ᴴ)ᴴ * A * (W t * (W s)ᴴ) = W s * M * (W s)ᴴ := by
-    simp only [hM, conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
-  simp only [hK] at hB
-  have hsub : Set.Icc 0 t ⊆ Set.Icc (0 : ℝ) 1 := Set.Icc_subset_Icc_right ht.2
-  have h := norm_sub_le_integral_of_hasDerivWithinAt_Icc
-    (f := fun s ↦ (U s)ᴴ * (W s * M * (W s)ᴴ) * U s) (φ := fun _ ↦ B)
-    (fun s hs ↦ (MatrixEvolution.hasDerivWithinAt_conjTranspose_mul_mul (hG s (hsub hs))
-      (hU s (hsub hs)) (hasDerivWithinAt_mul_mul_conjTranspose (hH s (hsub hs)) (hW s (hsub hs)) M)
-      (hU s (hsub hs))).mono hsub) continuous_const (fun s hs ↦ ?_) (Set.right_mem_Icc.mpr ht.1)
-  · have h1 : (U t)ᴴ * (W t * M * (W t)ᴴ) * U t = (U t)ᴴ * A * U t := by
-      rw [← hK, hWt, conjTranspose_one, Matrix.one_mul, Matrix.mul_one]
-    have h0 : (U 0)ᴴ * (W 0 * M * (W 0)ᴴ) * U 0 = M := by simp [hU0, hW0]
-    rw [h1, h0, intervalIntegral.integral_const, sub_zero, smul_eq_mul] at h
-    exact h.trans (mul_le_of_le_one_left hB0 ht.2)
-  · have hUu := MatrixEvolution.mem_unitaryGroup_of_hasDerivWithinAt_Icc hG hU0 hU (hsub hs)
-    rw [MatrixEvolution.norm_conjTranspose_mul_mul_eq hUu hUu, ← smul_add, norm_smul,
-      Complex.norm_I, one_mul]
-    refine le_of_eq_of_le (congrArg norm ?_) (hB s (hsub hs))
-    noncomm_ring
+  have hexp : 2 * C * (|t - s| * b) ≤ 2 * b * C := by
+    nlinarith [mul_le_of_le_one_left (mul_nonneg hC.le hb0) hts]
+  have h1 : 1 ≤ Real.exp (2 * C * (|t - s| * b)) := Real.one_le_exp (by positivity)
+  have hsum : ∑ x ∈ interactionBoundary T Y, ∑ y ∈ interactionBoundary T Z, F (G.edist x y) ≤
+      ∑ x ∈ Y, ∑ y ∈ Z, F (G.edist x y) :=
+    sum_interactionBoundary_le hF.nonneg T Y Z
+  exact mul_le_mul (mul_le_mul_of_nonneg_left (by gcongr) (by positivity)) hsum
+    (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ hF.nonneg _)
+    (mul_nonneg (by positivity) (div_nonneg (by
+      linarith [Real.exp_le_exp.mpr hexp]) hC.le))
 
 /-- **Removing terms from a time-dependent interaction.** Let `β k` bound the norms of the terms at
 the times in `[0, 1]`. Let the terms without the property `p` have a total weight `β` at most `ε` at
@@ -312,7 +235,7 @@ theorem norm_propagator_sub_restrict_le (G : SimpleGraph V) {F : ℕ∞ → ℝ}
       ‖K s * (Φ s).term k - (Φ s).term k * K s‖ ≤ 2 * ‖A‖ * ‖(Φ s).term k‖ *
         ∑ y ∈ T k, if y ∈ S then 1 else E * ∑ x ∈ S, F (G.edist x y) := by
     refine norm_commutator_le_sum_weight hF.nonneg hE0 (hKn hs) fun hD ↦ ?_
-    exact norm_commutator_propagator_between_le G hF hC (fun s ↦ (Φ s).restrict p) _ hrH
+    exact norm_commutator_uniform_between_le G hF hC (fun s ↦ (Φ s).restrict p) _ hb0 hrH
       hrc hrβ hb hW0 hW hs ht hD hA ((Φ s).mem k)
   -- Duhamel's formula
   have hdiff (s : ℝ) : (Φ s).hamiltonian - ((Φ s).restrict p).hamiltonian =

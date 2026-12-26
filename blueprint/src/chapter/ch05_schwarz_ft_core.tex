@@ -1,23 +1,22 @@
 \section{Kadison--Schwarz inequality}
 
-A linear map is completely positive (Definition~\ref{def:cp_map}) if and only
-if it has a Kraus form. The Kadison--Schwarz inequality and the
-multiplicative-domain characterisation are proved first for Kraus maps.
-The transfer map defined in (\ref{eq:mps_transfer_map}) is the finite
-Kraus map of the same matrix family, so these results apply directly to transfer
-maps.
+The Kadison--Schwarz inequality and the multiplicative domain are treated first for
+Kraus maps, and so for the transfer map (\ref{eq:mps_transfer_map}), the Kraus map
+of its matrix family.
 
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{X}{matrix, yellow}
+\end{tntensors}
 \begin{definition}[Kraus map]\label{def:kraus_map}
     \lean{Kraus.map}
     \leanok
     \uses{def:cp_map}
     Given a finite family of operators $\{K_i\}_{i \in I}$ with
     $K_i \in \MN{n}$, the \emph{Kraus map} is
-    \begin{align}
-        E(X)
-        &= \sum_{i \in I} K_i X K_i^\dagger.
-        \label{eq:schwarz_kraus_map}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} E(X) = \tn{ K & X) \\ \bar K & } . \label{eq:schwarz_kraus_map} \end{equation}
+    \end{tnmath}
     A linear map is completely positive
     (Definition~\ref{def:cp_map}) if and only if it can be written in this
     form, as in (\ref{eq:channel_kraus_representation}).
@@ -28,33 +27,31 @@ maps.
     \leanok
     \uses{def:kraus_map}
     The \emph{adjoint Kraus map} is
-    \begin{align}
-        E^*(X)
-        &= \sum_{i \in I} K_i^\dagger X K_i.
-        \label{eq:schwarz_kraus_adjoint}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} E^*(X) = \tn{ (X & K \\ & \bar K } . \label{eq:schwarz_kraus_adjoint} \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Unital Kraus map]\label{def:unital_kraus}
     \lean{Kraus.IsUnital}
     \leanok
     \uses{def:kraus_map}
-    A Kraus map is \emph{unital} if
-    $\sum_{i \in I} K_i K_i^\dagger = \Id$.
-    Equivalently, $E(\Id) = \Id$.
+    A Kraus map is \emph{unital} if $E(\Id)=\Id$:
+    \begin{tnmath}
+        \[ \tn{ K & ) \\ \bar K & } = \tn{ ) \\ } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Trace-preserving Kraus map]\label{def:tp_kraus}
     \lean{Kraus.IsTP}
     \leanok
     \uses{def:kraus_map}
-    A Kraus map is \emph{trace-preserving} if
-    $\sum_{i=0}^{d-1} K_i^\dagger K_i = \Id$. The same condition is stated for any finite
-    family of rectangular matrices $K_i$, indexed by any finite set.
-    Equivalently, the adjoint Kraus map is unital.
-    This is the standard MPS normalization condition.
-    In the later gauge language it is the left-canonical condition,
-    so Kadison--Schwarz arguments are often applied to the adjoint map.
+    A Kraus map, of square or rectangular matrices $K_i$, is
+    \emph{trace-preserving} if $E^*(\Id)=\Id$:
+    \begin{tnmath}
+        \[ \tn{ ( & K \\ & \bar K } = \tn{ ( \\ } . \]
+    \end{tnmath}
+    For matrix product states this is the left-canonical condition.
 \end{definition}
 
 \begin{theorem}[Kadison--Schwarz inequality]\label{thm:kadison_schwarz}
@@ -62,9 +59,7 @@ maps.
     \lean{IsCPMap.kadison_schwarz_of_map_one_eq_one}
     \leanok
     \uses{def:unital_kraus}
-    Let $E(X) = \sum_i K_i X K_i^\dagger$ be a \emph{unital}
-    Kraus map, so that $\sum_i K_i K_i^\dagger = \Id$.
-    Then, for every $X \in \MN{D}$,
+    Let $E$ be a \emph{unital} Kraus map. Then, for every $X \in \MN{D}$,
     \begin{align}
         E(X^\dagger X)
         &\geq E(X)^\dagger E(X).
@@ -75,28 +70,14 @@ maps.
 
 \begin{proof}
     \leanok
-    Set
-    \begin{align}
-        v
-        &=
-        \begin{bmatrix}
-            X^\dagger\\
-            \Id
-        \end{bmatrix},
-        \notag\\
-        vv^\dagger
-        &=
-        \begin{bmatrix}
-            X^\dagger X & X^\dagger\\
-            X & \Id
-        \end{bmatrix}
-        \geq 0.
-        \notag
-    \end{align}
-    Applying the unital completely positive map blockwise preserves positive
-    semidefiniteness; unitality ensures that the $(2,2)$-block maps to~$\Id$.
-    The Schur complement of this block gives
-    (\ref{eq:schwarz_kadison}).
+    Apply $E$ to every block of
+    \[
+        \begin{bmatrix} X^\dagger\\ \Id \end{bmatrix}
+        \begin{bmatrix} X^\dagger\\ \Id \end{bmatrix}^\dagger
+        =\begin{bmatrix} X^\dagger X & X^\dagger\\ X & \Id \end{bmatrix}\geq0 .
+    \]
+    The result is positive semidefinite with $E(\Id)=\Id$ in its $(2,2)$-block, and
+    (\ref{eq:schwarz_kadison}) is its Schur complement.
 \end{proof}
 
 \begin{theorem}[Operator-norm contraction of a unital Kraus map]
@@ -160,6 +141,11 @@ maps.
 
 \section{Multiplicative domain}
 
+\begin{tntensors}
+    \tndeclare{K,K^\dagger}{gate, gray}
+    \tndeclare{X,X^\dagger}{gate, yellow}
+    \tndeclare{F,F^\dagger}{gate, orange}
+\end{tntensors}
 \begin{theorem}[KS gap decomposition]\label{thm:ks_gap_decomp}
     \lean{Kraus.ks_gap_eq_sum_squares}
     \leanok
@@ -178,10 +164,13 @@ maps.
 \begin{proof}
     \leanok
     \uses{def:unital_kraus}
-    Expand the right-hand side of (\ref{eq:schwarz_ks_gap}) using
-    (\ref{eq:schwarz_ks_remainder}), distribute the products, and use
-    unitality $\sum_i K_i K_i^\dagger = \Id$ to recover the
-    Kadison--Schwarz gap.
+    Put $F=E(X)$. By (\ref{eq:schwarz_ks_remainder})
+    \begin{tnmath}
+        \[ \sum_i R_i^\dagger R_i = \tn{ K : right=@i \\ X^\dagger \\ X \\ K^\dagger : right=@i } - \tn{ K : right=@i \\ X^\dagger \\ K^\dagger : right=@i \\ F }
+            - \tn{ F^\dagger \\ K : right=@i \\ X \\ K^\dagger : right=@i } + \tn{ F^\dagger \\ K : right=@i \\ K^\dagger : right=@i \\ F } . \]
+    \end{tnmath}
+    The first term is $E(X^\dagger X)$. Each of the others is $F^\dagger F$, the last one
+    by unitality.
 \end{proof}
 
 \begin{theorem}[KS equality implies Kraus commutation]\label{thm:kraus_commute}
@@ -200,6 +189,5 @@ maps.
 \begin{proof}\leanok\uses{thm:ks_gap_decomp}
     By (\ref{eq:schwarz_ks_gap}), the vanishing Kadison--Schwarz gap is
     $\sum_i R_i^\dagger R_i=0$, with $R_i$ given by
-    (\ref{eq:schwarz_ks_remainder}). Each summand is positive semidefinite, so
-    each $R_i$ vanishes. This gives (\ref{eq:schwarz_kraus_relation}).
+    (\ref{eq:schwarz_ks_remainder}). So each $R_i$ vanishes.
 \end{proof}

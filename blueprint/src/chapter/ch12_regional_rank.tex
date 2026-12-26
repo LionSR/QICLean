@@ -12,14 +12,11 @@
     \label{eq:complementary_reduced_ranks}
     \operatorname{rank}\rho_{R^c}&=\operatorname{rank}\rho_R.
   \end{align}
-  No normalization or nonzero-vector assumption is required, and factors of
-  dimension zero are allowed.
 \end{theorem}
 \begin{proof}\leanok
   If $C$ is the coefficient matrix of the vector, the first marginal is
   $CC^\ast$ and the second is the complex conjugate of $C^\ast C$.
-  Both Gram matrices have rank $\operatorname{rank}C$. Complex conjugation
-  preserves rank, as do transpose and adjoint. Apply this identity in the
+  Both have rank $\operatorname{rank}C$. Apply this in the
   coordinates separating $R$ from its complement.
 \end{proof}
 
@@ -41,7 +38,6 @@
     \operatorname{rank}\rho_{T\setminus R}
       &\le\operatorname{rank}\rho_R\operatorname{rank}\rho_T.
   \end{align}
-  Neither estimate requires normalization. Empty regions are included.
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:rank_product_marginals,thm:complementary_reduced_ranks}

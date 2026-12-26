@@ -19,7 +19,7 @@ For $k\geq0$ and $t>0$, write
   Let $k\geq0$, let $\Omega$ be a unit physical vector, and let $u$ be
   invariant under simultaneous copy permutations and fixed by the two
   original whole-copy auxiliary labels $\lambda_3,\lambda_4$.
-  Suppose $0\leq\tau\leq\tfrac12$ and
+  Let $S,\varepsilon\in\mathbb R$, and suppose $0\leq\tau\leq\tfrac12$ and
   $2kS-\varepsilon\leq\log\dim\lambda_3+\log\dim\lambda_4$.
   For any excitation subset $B$ with $|B|\leq\tau k$, let
   $w=(P_B(\Omega)\otimes I)u$ and write it as $f$ in five-factor coordinates.
@@ -31,7 +31,6 @@ For $k\geq0$ and $t>0$, write
   \end{align}
   where $h$ is binary entropy. Then
   $\operatorname{Re}\langle f,A_k^{-1}f\rangle\leq c_k\|w\|^2$.
-  No normalization of $u$ or $w$ is required.
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:actual_component_inverse_rough,thm:replica_component_uniform_prefactor}
@@ -40,6 +39,6 @@ For $k\geq0$ and $t>0$, write
   entropy and quadratic moment terms, retaining polynomial degree $D$.
   The original label lower bound supplies $2kS-\varepsilon$, and
   $\log\binom{k}{|B|}\leq kh(\tau)$ accounts for all three binomial
-  contributions. Multiply this scalar bound by the actual squared
+  contributions. Multiply this scalar bound by the squared
   component norm.
 \end{proof}

@@ -4,8 +4,14 @@
 
 \section{Birkhoff's theorem}
 
-Birkhoff's theorem characterizes the convex geometry of doubly
-stochastic and doubly substochastic matrices.
+\begin{tntensors}
+    \tndeclare{M}{matrix, orange} \tndeclare{\mathbf 1,x,y}{end, gray}
+\end{tntensors}
+Write $\mathbf 1$ for the vector with all entries one. A matrix $M$ with
+nonnegative entries is doubly stochastic when all its rows and all its columns sum to one,
+\begin{tnmath}
+    \[ \tn{ M & \mathbf 1 }=\tn{ - & \mathbf 1 }\,,\qquad\qquad \tn{ \mathbf 1 & M }=\tn{ \mathbf 1 & - }\,. \]
+\end{tnmath}
 
 \begin{theorem}[Birkhoff (doubly-stochastic part)]
     \label{thm:birkhoff_doubly_stochastic}
@@ -19,30 +25,14 @@ stochastic and doubly substochastic matrices.
 \end{theorem}
 
 \begin{proof}\leanok
-    Let $\mathcal{DS}_d \subset M_d(\mathbb{R})$ be the set of $d \times d$
-    doubly stochastic matrices and let $\mathcal{P}_d$ be the set of
-    $d \times d$ permutation matrices.  The Birkhoff--von Neumann
-    decomposition gives
-    \begin{align}
-      \mathcal{DS}_d &= \operatorname{conv}(\mathcal{P}_d), \\
-      \operatorname{ext}(\mathcal{DS}_d) &= \mathcal{P}_d .
-    \end{align}
-    Indeed, every doubly stochastic matrix is a convex combination of
-    permutation matrices, while convexity of $\mathcal{DS}_d$ gives the
-    converse inclusion in the first identity.  Suppose that a permutation
-    matrix $P_\sigma$ is a convex combination
-    $P_\sigma=tA+(1-t)B$, where $0<t<1$ and $A,B$ are doubly stochastic.
-    Nonnegativity and the row sums give
-    \begin{align}
-      (P_\sigma)_{ij}=0
-      &\Longrightarrow A_{ij}=B_{ij}=0, \\
-      1=\sum_j A_{ij} &= A_{i,\sigma(i)}, \\
-      1=\sum_j B_{ij} &= B_{i,\sigma(i)}.
-    \end{align}
-    Thus $A=B=P_\sigma$, so every permutation matrix is extreme.
-    Conversely, a non-permutation matrix has a Birkhoff decomposition
-    involving at least two distinct permutation matrices and is therefore
-    not extreme, which proves the second identity.
+    By the Birkhoff--von Neumann decomposition every doubly stochastic matrix is a convex combination of
+    permutation matrices; the converse holds because the doubly stochastic matrices form a convex set. Let a permutation
+    matrix be $P_\sigma=tA+(1-t)B$, where $0<t<1$ and $A,B$ are doubly stochastic.
+    Nonnegativity gives $A_{ij}=B_{ij}=0$ for $j\ne\sigma(i)$, and then the row sums give
+    $A_{i,\sigma(i)}=B_{i,\sigma(i)}=1$. Thus $A=B=P_\sigma$, so every permutation matrix is extreme.
+    Any other doubly stochastic matrix has a decomposition
+    with at least two distinct permutation matrices and is
+    not extreme.
 \end{proof}
 
 \begin{definition}[Doubly substochastic matrices and partial permutations]
@@ -220,7 +210,11 @@ stochastic and doubly substochastic matrices.
     The convex hull characterization and Birkhoff's theorem give a
     doubly stochastic matrix $M$ with $x=My$. Conversely, Jensen's
     inequality in each row gives $f(x_i)\leq\sum_j M_{ij}f(y_j)$.
-    Summing over $i$ and using the column sums proves the convex inequalities.
+    Summing over $i$ and using the column sums proves the convex inequalities;
+    for $f(t)=t$ this is
+    \begin{tnmath}
+        \[ \sum_ix_i=\tn{ \mathbf 1 & x }=\tn{ \mathbf 1 & M & y }=\tn{ \mathbf 1 & y }=\sum_iy_i\,. \]
+    \end{tnmath}
 
     To recover majorization, apply the convex inequalities to $f(t)=t$
     and $f(t)=-t$, obtaining (\ref{eq:vector_majorization_total}).
@@ -243,7 +237,9 @@ stochastic and doubly substochastic matrices.
     \uses{def:vector_majorization, thm:vector_majorization_equivalences}
     For $x,y\in\R^d$, $x\prec y$ holds exactly when there is a real
     orthogonal matrix $O$ with $x_i=\sum_jO_{ij}^2y_j$ for every $i$. This is
-    clause 3 of \cite[Theorem~8.4]{Wolf2012Quantum}.
+    clause 3 of \cite[Theorem~8.4]{Wolf2012Quantum}. For $z\in\R^d$ and every
+    set $S$ of coordinates, one also has
+    $\sum_{i\in S}z_i\le S_{|S|}(z^\downarrow)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:vector_majorization_equivalences}
@@ -268,7 +264,6 @@ stochastic and doubly substochastic matrices.
 \begin{theorem}[Submajorization]
     \label{thm:vector_submajorization}
     \lean{Majorization.VectorSubmajorized,
-        Majorization.IsDoublySubstochastic,
         Majorization.VectorSubmajorized.exists_majorized_ge,
         Majorization.sum_le_of_le_of_vectorMajorized,
         Majorization.vectorSubmajorized_of_sum_monotone_convex_le,
@@ -307,7 +302,8 @@ stochastic and doubly substochastic matrices.
     \lean{IsPositiveMap.trace_concave_le}
     \leanok
     Let $T:M_d(\mathbb C)\to M_d(\mathbb C)$ be positive, unital, and
-    trace preserving, and let $h:\mathbb R\to\mathbb R$ be concave.
+    trace preserving, and let $h:\mathbb R\to\mathbb R$ be concave on
+    $[0,\infty)$.
     Every positive semidefinite matrix $A$ satisfies
     $\operatorname{tr}h(A)\le\operatorname{tr}h(T(A))$.
     This is the forward implication of \cite[Equation~(8.22)]{Wolf2012Quantum},
@@ -320,7 +316,8 @@ stochastic and doubly substochastic matrices.
     Positivity gives $M_{ij}\ge0$, unitality gives $\sum_jM_{ij}=1$,
     and trace preservation gives $\sum_iM_{ij}=1$.
     Moreover, $\mu_i=\sum_jM_{ij}\lambda_j$.
-    Scalar Jensen and the column sums yield
+    The eigenvalues $\lambda_j$ are nonnegative, so scalar Jensen for $h$ on
+    $[0,\infty)$ and the column sums yield
     $\sum_jh(\lambda_j)\le\sum_ih(\mu_i)$.
     The spectral formula for the functional calculus identifies these sums
     with the two traces.
@@ -341,10 +338,12 @@ stochastic and doubly substochastic matrices.
 
 \begin{theorem}[Strict concavity and the uniform maximizer]
     \label{thm:strict_concave_trace_uniform}
-    \lean{Matrix.IsHermitian.eq_smul_one_of_trace_strictConcave_ge}
+    \lean{Matrix.IsHermitian.eq_smul_one_of_trace_strictConcaveOn_ge,
+        Matrix.IsHermitian.eq_smul_one_of_trace_strictConcave_ge}
     \leanok
     For $d>0$, let $A\in M_d(\mathbb C)$ be Hermitian with trace one,
-    and let $h:\mathbb R\to\mathbb R$ be strictly concave.
+    and let $h:\mathbb R\to\mathbb R$ be strictly concave on a set
+    containing the eigenvalues of $A$.
     If $d\,h(1/d)\le\operatorname{tr}h(A)$, then $A=I/d$.
 \end{theorem}
 \begin{proof}\leanok
@@ -358,7 +357,8 @@ stochastic and doubly substochastic matrices.
     \lean{IsPositiveMap.unital_iff_trace_strictConcave_increasing}
     \leanok
     Let $T:M_d(\mathbb C)\to M_d(\mathbb C)$ be positive and trace
-    preserving, and let $h:\mathbb R\to\mathbb R$ be strictly concave.
+    preserving, and let $h:\mathbb R\to\mathbb R$ be strictly concave on
+    $[0,\infty)$, for instance $h(x)=-x\log x$ with $h(0)=0$.
     Then $T(I)=I$ if and only if
     $\operatorname{tr}h(\rho)\le\operatorname{tr}h(T(\rho))$
     for every density matrix $\rho$.
@@ -372,6 +372,7 @@ stochastic and doubly substochastic matrices.
     Its image is positive semidefinite with trace one, and the assumed
     entropy increase gives
     $d\,h(1/d)\le\operatorname{tr}h(T(I/d))$.
+    The eigenvalues of $T(I/d)$ are nonnegative, so
     Theorem~\ref{thm:strict_concave_trace_uniform} gives $T(I/d)=I/d$;
     linearity implies $T(I)=I$.
     When $d=0$, all matrices are equal and unitality is automatic.
@@ -424,11 +425,17 @@ stochastic and doubly substochastic matrices.
     \cite[Theorem~8.9, Equation~(8.23)]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
-    In an eigenbasis $(v_k)$ of $\rho$ with eigenvalues $\lambda_k$, put
-    $a_{ik}=\langle v_k,P_iv_k\rangle\geq0$. Then $p_i=\sum_ka_{ik}\lambda_k$,
-    $\sum_ia_{ik}=1$ and $\sum_ka_{ik}=\operatorname{tr}P_i=d/m\leq1$.
-    Jensen's inequality with the remaining weight $1-d/m$ on $0$ gives
-    $f(p_i)\leq\sum_ka_{ik}f(\lambda_k)+(1-d/m)f(0)$. Summing over $i$ yields
-    $\sum_if(p_i)\leq\sum_kf(\lambda_k)+(m-d)f(0)\leq\operatorname{tr}f(\rho)$.
+    Fix $i$ and let $t\mapsto f(p_i)+s(t-p_i)$ be a supporting line of $f$ at
+    $p_i$. It lies below $f$, so
+    $f(\rho)\geq(f(p_i)-sp_i)\Id+s\rho$, and pairing with $P_i\geq0$ gives
+    \begin{align*}
+        \operatorname{tr}(P_if(\rho))\geq\tfrac dm\,(f(p_i)-sp_i)+sp_i
+        =f(p_i)-\bigl(1-\tfrac dm\bigr)(f(p_i)-sp_i)
+        \geq f(p_i)-\bigl(1-\tfrac dm\bigr)f(0).
+    \end{align*}
+    The last step is the supporting line at $t=0$ together with $d\leq m$.
+    Summing over $i$ yields
+    $\sum_if(p_i)\leq\operatorname{tr}f(\rho)+(m-d)f(0)
+        \leq\operatorname{tr}f(\rho)$.
 \end{proof}
 

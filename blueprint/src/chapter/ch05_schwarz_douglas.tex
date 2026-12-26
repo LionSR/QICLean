@@ -40,9 +40,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Substitution gives $BB^+=BB^\dagger(BB^\dagger)^{-1}_{\mathrm{supp}}$.
-    By diagonalization this product acts by one on the positive eigenspaces
-    and by zero on the kernel.
+    $BB^+=BB^\dagger(BB^\dagger)^{-1}_{\mathrm{supp}}$ is one on the positive
+    eigenspaces of $BB^\dagger$ and zero on its kernel.
 \end{proof}
 
 \begin{theorem}[Explicit factorization via pseudoinverse]\label{thm:factorization_pinv}
@@ -62,13 +61,12 @@
   \leanok
   \uses{def:pinv}
   If $A = B C_1 = B C_2$ and $\range(C_1), \range(C_2) \subseteq \range(B^\dagger)$,
-  then $C_1 = C_2$. In particular, $C = B^+ A$ is the unique such factor.
+  then $C_1 = C_2$.
 \end{theorem}
 
 \begin{proof}\leanok
     The columns of $C_1-C_2$ lie both in $\range(B^\dagger)$ and in
     $\ker B$, which are orthogonal complements. Thus $C_1-C_2=0$.
-    The range of $B^+A$ lies in $\range(B^\dagger)$ by the formula for $B^+$.
 \end{proof}
 
 \begin{theorem}[Norm-minimal factorization]\label{thm:pinv_norm_minimal}
@@ -82,4 +80,34 @@
 \begin{proof}\leanok
     The matrix $B^+B$ is the orthogonal projection onto $\range(B^\dagger)$.
     Thus $B^+A=B^+BC$ and $\|B^+BC\|\leq\|C\|$.
+\end{proof}
+
+\begin{theorem}[The factor supported on the range of the adjoint]
+  \label{thm:douglas_unique_factor}
+  \lean{Douglas.existsUnique_factorization, Douglas.norm_pinv_mul_sq_le}
+  \leanok
+  Let $A,B\in\MN{D}$ with $\range(A)\subseteq\range(B)$. There is a unique
+  $C\in\MN{D}$ with $A=BC$ and
+  \begin{enumerate}
+    \item $\ker(A)\subseteq\ker(C)$,
+    \item $\range(C)\subseteq\range(B^\dagger)$,
+    \item $\lVert C\rVert_\infty^2
+      =\min\{\mu\ge0: AA^\dagger\le\mu BB^\dagger\}$.
+  \end{enumerate}
+  It is $C=B^+A$. Together with Theorem~\ref{thm:douglas_tfae} this is
+  Douglas' theorem as stated in \cite[Chapter~5]{Wolf2012Quantum}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:factorization_pinv, thm:factorization_unique, thm:douglas_tfae}
+    Take $C=B^+A$. Then $A=BC$ by Theorem~\ref{thm:factorization_pinv}, the
+    kernel inclusion is immediate, and
+    $B^+=B^\dagger(BB^\dagger)^{-1}_{\mathrm{supp}}$ gives the range inclusion.
+    The number $\lVert C\rVert_\infty^2$ is admissible, since
+    $AA^\dagger=BCC^\dagger B^\dagger\le\lVert C\rVert_\infty^2BB^\dagger$.
+    If $\mu\ge0$ is admissible, conjugate $AA^\dagger\le\mu BB^\dagger$ by
+    $B^+$ to get
+    $CC^\dagger\le\mu\,(B^+B)(B^+B)^\dagger$. As $B^+B$ is an orthogonal
+    projection, $\lVert C\rVert_\infty^2\le\mu$. Uniqueness already follows from
+    the range inclusion, by Theorem~\ref{thm:factorization_unique}.
 \end{proof}

@@ -1,10 +1,9 @@
 \section{A half-dimensional sample with a common improving family}
 
-The following statements retain the sample, its common operator image, and
-its collective trim. They concern one fixed input space, rather than an
-adaptive sequence. Their role in the resampling description of
-\cite[lines 749--755]{Arad2016RigorousRG}, and the distinction from the
-sample-once Figure~\texttt{fig:merge-prime}, are explained
+One fixed input space is sampled, mapped by a common family of operators and
+trimmed. The role of this step in the resampling description of
+\cite[lines 749--755]{Arad2016RigorousRG}, and its difference from the
+sample-once Figure~\texttt{fig:merge-prime} are explained
 in~\cite{gap:alvv16_bootstrap_constants}.
 
 \begin{lemma}[Numerical margins for sampling and trimming]
@@ -40,7 +39,7 @@ in~\cite{gap:alvv16_bootstrap_constants}.
     Every unitary rotation of the first $s$ basis vectors spans a space
     $S\subseteq W$ of dimension $s$, and
     $\dim\operatorname{span}_{i\in I}A_iS\le q/2$.
-    No target or viability assumption is required.
+    
 \end{lemma}
 \begin{proof}\leanok
     The image dimension is at most $|I|s\le D^2s\le q/2$.
@@ -81,8 +80,7 @@ in~\cite{gap:alvv16_bootstrap_constants}.
     parameter $\alpha/4$ transfers this same sample to all $T_x$.
     Apply the common family, then transfer back through one fixed $T_x$.
     The numerical margins and the unconditional dimension estimate give
-    the assertions. No measurability of an intersection over the parameters
-    is asserted or needed.
+    the assertions.
 \end{proof}
 
 \begin{theorem}[Reference trimming of the same sampled image]
@@ -97,10 +95,13 @@ in~\cite{gap:alvv16_bootstrap_constants}.
     Choose $\xi>0$ with $\xi\sqrt{mb}\le10^{-3}$.
     Collectively trim the specified orthonormal basis of the same $Y_U$
     at threshold $\xi$ to obtain $V_U$.
-    On the same event $E$, $V_U$ is $3/200$-viable for $T_0$.
-    For every $U$, $\dim V_U\le\dim Y_U\le q/2$.
-    The outer measure of original-target failure is at most $\eta$.
-    All preceding conclusions about $Y_U$ remain in force.
+    There is a Borel event $E$ whose complement has Haar measure at most
+    $\eta$ and whose measure is at least $1-\eta$, such that for every
+    $U\in E$ the preceding viability conclusions about $Y_U$ hold and
+    $V_U$ is $3/200$-viable for $T_0$.
+    For every $U$, $\dim Y_U\le q/2$ and $\dim V_U\le q/2$.
+    The outer measure of the set where $V_U$ is not $3/200$-viable for
+    $T_0$ is at most $\eta$.
 \end{theorem}
 \begin{proof}\leanok
     Apply weighted reference trimming with parameter $1/20$ and then
@@ -125,10 +126,10 @@ in~\cite{gap:alvv16_bootstrap_constants}.
     basis of $P$, and transport this literal sample by $I$. Denote it by
     $S_U$, put $Y_U=\operatorname{span}_iA_iS_U$, and let $V_U$ be the
     same collective reference trim of $Y_U$. Set
-    \begin{align}
+    \begin{align*}
         \alpha & =\frac{0.96s}{8q},                          &
         \eta   & =(1+2/\sqrt\alpha)^{2\dim T_0}q\,e^{-s/16}.
-    \end{align}
+    \end{align*}
     Then $s\ge1$ and $0<\alpha\le1$. Every seed satisfies
     $S_U\subseteq W$ and $\dim S_U=s$. Both $Y_U$ and $V_U$ have
     dimension at most $q/2$.
@@ -148,11 +149,8 @@ in~\cite{gap:alvv16_bootstrap_constants}.
     with this basis, and take the inverse image of its one Borel event
     under $U\mapsto U_q$. The coordinate Haar marginal preserves the
     measures of both the event and its complement. The sample, common
-    image and trim agree pointwise with the stated operations, so all
-    dimension and viability conclusions transfer unchanged. The true
+    image and trim agree pointwise with the stated operations, and the
     output-failure set is contained in $E^c$.
 \end{proof}
 
-The law $\mu_d$ is fixed before $P$. The event is obtained at that fixed
-input; no measurable choice of the events as $P$ varies, or joint
-probability estimate for an adaptive sequence, is asserted.
+The law $\mu_d$ does not depend on $P$, but the event $E$ does.
