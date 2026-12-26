@@ -56,9 +56,36 @@
        sites.
     2. Reflecting at the lowest occupied plane gives `|x_A|² ≤ |x_{A' ∪ R(A')}|`. Iterating, if
        `|x_A| ≤ exp(o(diam A))`, then `|x_A| ≤ 1`.
-  * Open: the bound at a finite domain `D` of `ℤ^d`. The torus argument needs a finite class
-    closed under the reflections, and finite domains of `ℤ^d` have none. The numbers above show
-    the bound holds empirically.
+  * At a finite box `D` of side `L` (correlators identified up to translation): the **box
+    lemma**, proved on paper. Let `M` be the maximum of `|x_A|` over the sets fitting in `D`.
+    Either `M = 1`, or `M` is attained at a set whose extent is at least `L - 2` in every direction.
+    *Proof.*
+    1. Take a maximizer with the fewest occupied planes, summed over directions. Among those,
+       take one with the least total extent.
+    2. A site reflection at a plane `p` of the window `[b - (L-1)/2, a + (L-1)/2]` keeps both
+       reflected halves in `D`. For spins the plane factors cancel exactly, so
+       `|x_A|² ≤ x_{m₁} x_{m₂}` with `m₁, m₂` in the class. Hence both halves are maximizers.
+    3. Their occupied planes satisfy `Φ(m₁) + Φ(m₂) ≤ 2Φ(A) - 2·[p occupied]`. So no plane in the
+       window is occupied.
+    4. A reflection at a window plane off the midpoint shortens the extent in that direction.
+    5. Hence the window contains no integer plane but the midpoint, which forces every extent to
+       be at least `L - 2`.
+  * Numerics on the 3 × 3 domain (`J = 0.3`, `h = 0.1`), maximum of `|x_A|` over all 85 sets
+    (`docs/conjectures/ising_rp_maxall.py`):
+    * all three reflections: every set is bounded. The maximum is 0.5373, for the single site.
+    * site reflections only: the unbounded correlators are exactly spanning sets of extent 2 in
+      both directions, for example the four corners. The others are bounded. This is what the box
+      lemma predicts.
+  * So the remaining step is a growth question, not a boundary effect. Compactness needs, for
+    each fixed `A`, a bound uniform in `D`. The extreme-plane doubling inside `D` gives
+    `|x_A| ≤ M_{2^k e}^{2^{-k}}`, where `M_f` is the maximum over sets of extent at most `f`.
+    A bound `M_L ≤ exp(o(L))` on the nearly spanning sets of the box would close it: in the limit
+    `|x_A| ≤ exp(o(diam A))`, which self-improves to 1, and then (b) gives the Gibbs state.
+    Without the spin-flip equations no such bound can hold, since spanning sets are unbounded
+    under reflection positivity alone at a fixed domain. It has to come from combining them with
+    reflection positivity. Open.
+  * Domains of 5 × 5 and larger are beyond the brute-force SDP (`2^25` subsets). Testing the growth
+    numerically needs a truncation of the variables, which I have not set up.
 * **(b) Uniqueness of bounded signed solutions: proved (paper).**
   * The spin-flip equations at `z`, for all `A`, are equivalent to the single-site relations
     `x_A = ⟨s_{A∖z} tanh(h + J S_z)⟩` for `z ∈ A`, with `S_z` the sum of the neighbours. Proof:
