@@ -46,8 +46,7 @@
 
   * The conjecture with `C = 2` holds on every computed case.
   * The bound is nearly attained at `(3, 12)`, with `R = 1.99451`.
-  * Along `k = 3` the ratio rises to a maximum and then decreases. So `C_3 = lim_t R(3,t) < 2`,
-    and the conjectured monotone approach to the constant `C_k` is false as stated: the
-    convergence is not from below.
+  * Along `k = 3` the ratio is not monotone: it rises to its maximum at `t = 12` and then
+    decreases. The limit `C_3 = lim_t R(3,t)` in the conjecture is therefore below the maximum.
 * **A provable piece.** `k = 3` for all `t`. This needs the asymptotics of the explicit sum, which
   runs over 3 × 3 matrices with given margins.
