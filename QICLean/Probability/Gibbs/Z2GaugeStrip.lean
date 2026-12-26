@@ -27,6 +27,17 @@ line 459) restricts to a functional on the strip that satisfies the hypotheses o
 of the strip; in particular `|W[P] - tanh J| ≤ |tanh J|^{n-1} / (1 - |tanh J|^n)` for one
 plaquette. The bound does not depend on `L`.
 
+**Content and limits.** The source does not bootstrap the two-dimensional `ℤ₂` theory (tex
+line 650: it "can be directly solved so no need to use bootstrap"; its `ℤ₂` bootstrap numerics are
+three-dimensional, `L_max = 12, 16`), so this theorem has no numerical counterpart there. At those
+cutoffs it is empty: `m = 12, 16` allow only `n = 1`, where the bound `1/(1 - |tanh J|)` exceeds
+`1`; it first says something at `m = 24`. Its content is that `⟨σ_P⟩ = tanh J` follows from the
+flip equations and positivity in the limit, without the factorization `⟨σ_P σ_{P'}⟩ = w_1²` the
+source assumes in two dimensions (tex lines 430–436). For the constraints the proof uses, the
+bound is sharp up to the factor `1 - tanh(J)^{2|A|}`: the conditional state of odd strip parity
+attains it. The printed flip equation (tex line 381) carries both `1/Z_J` and `⟨…⟩`, one
+normalization too many; the equation used here has one.
+
 **Scope (`ℤ₂`, square lattice):** the source's numerics are on the infinite lattice; this
 statement is on the torus `(ℤ/L)²` for every `L > n`, uniformly in `L`. The infinite plane is not
 formalized. Recorded in `docs/conjectures/lattice_bootstrap.md`.

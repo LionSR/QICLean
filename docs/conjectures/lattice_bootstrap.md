@@ -598,3 +598,16 @@ trigonometric polynomials of the snake. This is not done.
     - The infinite plane `ℤ²` is not formalized; it would need a `ℤ²` copy of the `Z2Gauge`
       definitions.
 - **U(1) full loop bootstrap in 2D** (without the source's gauge fixing): open.
+
+#### Audit notes on the `ℤ₂` strip theorem
+
+- The source does not bootstrap 2D `ℤ₂` (tex line 650). Its `ℤ₂` numerics are 3D, with
+  `L_max = 12, 16`, so the theorem has no numerical counterpart there.
+- At the source's cutoffs the theorem is empty: `m = 12, 16` allow only `n = 1`, and the bound
+  `1/(1 − t) > 1`. It first says something at `m = 24`.
+- **Its content.** `⟨σ_P⟩ → tanh J` follows from the flip equations and positivity alone, without
+  the factorization `⟨σ_P σ_{P'}⟩ = w_1²` that the source assumes in 2D (tex lines 430–436).
+- **Sharpness.** For the constraints the proof uses, the bound is sharp up to the factor
+  `1 − t^{2|A|}`: the conditional state of odd strip parity attains it.
+- **Misprint.** The printed flip equation (line 381) has both `1/Z_J` and `⟨…⟩`, one
+  normalization too many.
