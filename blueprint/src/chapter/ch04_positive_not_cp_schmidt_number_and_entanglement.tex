@@ -683,6 +683,97 @@ A state is distillable from $N$ copies when $(\rho^{\otimes N})^{T_1}$ is negati
     inclusions $V, V'$, whose powers $V^{\otimes K}, V'^{\otimes K}$ are the filters.
 \end{proof}
 
+\begin{theorem}[Expectation values on vectors of bounded Schmidt rank]
+  \label{thm:schmidt_rank_supermultiplicative}
+  \lean{QuantumInfo.le_quadForm_tensor_of_isSeparable, QuantumInfo.pow_le_quadForm_bipartiteCopies}
+  \leanok
+  Let $r \in \N$, let $\sigma$ be a separable operator on $\C^d \otimes \C^{d'}$ and $\rho$ an operator on $\C^A \otimes \C^B$. Suppose that $\re\langle\varphi|\sigma|\varphi\rangle \ge a\|\varphi\|^2$ and $\re\langle\varphi|\rho|\varphi\rangle \ge b\|\varphi\|^2$, with $b \ge 0$, for all $\varphi$ of Schmidt rank at most $r$. Then $\re\langle\psi|\sigma\otimes\rho|\psi\rangle \ge ab\,\|\psi\|^2$ for all $\psi$ of Schmidt rank at most $r$ between $\C^d\otimes\C^A$ and $\C^{d'}\otimes\C^B$. In particular, if $a \ge 0$, then $\re\langle\psi|\sigma^{\otimes n}|\psi\rangle \ge a^n\|\psi\|^2$ for all such $\psi$ and all $n$.
+\end{theorem}
+\begin{proof}
+  \leanok
+  Write $\sigma = \sum_k E_k^\dagger E_k$ with product operators $E_k = C_k \otimes D_k$. Then $\langle\psi|\sigma\otimes\rho|\psi\rangle$ is the sum over $k$ and over the basis vectors $e$ of the first pair of factors of $\langle\varphi_{k,e}|\rho|\varphi_{k,e}\rangle$, where $\varphi_{k,e}$ is the component of $(E_k\otimes 1)\psi$ along $e$. Each component has Schmidt rank at most $r$, so the sum is at least $b\sum_{k,e}\|\varphi_{k,e}\|^2 = b\,\langle\psi|\sigma\otimes 1|\psi\rangle$. The last expectation is the sum of the expectations of $\sigma$ in the components of $\psi$ along the basis vectors of $\C^A\otimes\C^B$, which again have Schmidt rank at most $r$, and is at least $a\|\psi\|^2$. The bound for powers follows by induction on $n$.
+\end{proof}
+
+\begin{theorem}[Powers of the complement of the maximally entangled projection]
+  \label{thm:one_sub_omega_power_bound}
+  \lean{Matrix.isSeparable_one_sub_omegaProj, QuantumInfo.one_sub_div_pow_mul_le_quadForm_bipartiteCopies}
+  \uses{thm:schmidt_rank_supermultiplicative}
+  \leanok
+  Let $d \ge 1$, $r \le d$, and let $\Omega_d$ be the projection onto the maximally entangled vector of $\C^d\otimes\C^d$. The operator $1-\Omega_d$ is separable, and
+  \begin{align}
+    \langle\psi|(1-\Omega_d)^{\otimes n}|\psi\rangle &\ge \Bigl(1-\frac rd\Bigr)^n\|\psi\|^2
+    \label{eq:ch04_one_sub_omega_power}
+  \end{align}
+  for every $n$ and every $\psi$ of Schmidt rank at most $r$. For $r=2$ the sharp bound is Theorem~\ref{thm:schmidt_rank_two_margin}.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{thm:schmidt_rank_supermultiplicative}
+  For $i \ne j$ the mean over the phases $\omega \in \{1,-1,\mathrm i,-\mathrm i\}$ of the projections onto $(e_i+\omega e_j)\otimes(e_i-\bar\omega e_j)$, without normalization, is
+  \begin{align}
+    G_{ij} &= (E_{ii}+E_{jj})\otimes(E_{ii}+E_{jj}) - E_{ij}\otimes E_{ij} - E_{ji}\otimes E_{ji},
+    \label{eq:ch04_gij_sep}
+  \end{align}
+  and $1-\Omega_d = \frac1{2d}\sum_{i\ne j}\bigl(G_{ij}+2(d-1)E_{ii}\otimes E_{jj}\bigr)$, which is separable. If $\varphi$ has coefficient matrix $C$ of rank at most $r$, then $\langle\varphi|\Omega_d|\varphi\rangle = |\tr C|^2/d \le (r/d)\|\varphi\|^2$, so the hypothesis of Theorem~\ref{thm:schmidt_rank_supermultiplicative} holds with $a = 1-r/d$.
+\end{proof}
+
+\begin{lemma}[Gram blocks of pairs of vectors]
+  \label{lem:gram_blocks_two}
+  \lean{Matrix.two_mul_sqrt_det_mul_det_le_trace_mul, Matrix.detPolar_gram_add_nonneg, Matrix.re_trace_mul_conjTranspose_add_le}
+  \leanok
+  For $2\times2$ matrices let $\langle X,Y\rangle = \frac12(\tr X\tr Y-\tr XY)$, so that $\langle X,X\rangle=\det X$.
+  \begin{enumerate}
+    \item If $G,H\ge0$, then $2\sqrt{\det G\,\det H}\le\tr GH$.
+    \item If $X$ and $Y$ are matrices with two columns and the same number of rows, then $\re\bigl(\langle X^\dagger X,Y^\dagger Y\rangle+\langle X^\dagger Y,Y^\dagger X\rangle\bigr)\ge0$.
+    \item If $\tr X+\tr Y=0$, then $\re\tr(XY^\dagger)+\langle X,X^\dagger\rangle+\langle Y,Y^\dagger\rangle\le0$.
+  \end{enumerate}
+\end{lemma}
+\begin{proof}
+  \leanok
+  Part 1 is $\tr GH\ge 2\sqrt{G_{11}G_{22}H_{11}H_{22}}-2|G_{12}||H_{12}|$ together with $(a^2-p^2)(b^2-q^2)\le(ab-pq)^2$. In part 2 the left-hand side is $\frac14$ of the squared norm of $x_1\wedge y_2+y_1\wedge x_2$, where $x_k,y_k$ are the columns. In part 3, with $s=\tr X$, twice the negative of the left-hand side is $\|X-Y-s1\|_2^2$.
+\end{proof}
+
+\begin{theorem}[Least expectation on vectors of Schmidt rank two]
+  \label{thm:schmidt_rank_two_margin}
+  \lean{QuantumInfo.RankTwoBound.tensor, QuantumInfo.margin_mul_le_quadForm_bipartiteCopies, QuantumInfo.isLeast_quadForm_bipartiteCopies}
+  \uses{thm:one_sub_omega_power_bound, lem:gram_blocks_two}
+  \leanok
+  Let $d\ge2$ and $n\ge1$. The least value of $\langle\psi|(1-\Omega_d)^{\otimes n}|\psi\rangle$ on unit vectors $\psi$ of Schmidt rank at most two, between the $n$ first and the $n$ second factors, is
+  \begin{align}
+    m_n(d) &= \Bigl(1-\frac2d\Bigr)\Bigl(1-\frac1d\Bigr)^{n-1}.
+    \label{eq:ch04_rank_two_margin}
+  \end{align}
+  For $d\ge3$ this was conjectured in \cite{DasBaumlHorodecki2026}.
+\end{theorem}
+\begin{proof}
+  \leanok
+  \uses{thm:one_sub_omega_power_bound, lem:gram_blocks_two}
+  Put $t=1/d$. A vector of Schmidt rank at most two has a coefficient matrix $MN^\dagger$, where $M$ and $N$ have two columns. By induction on $n\ge0$ we show
+  \begin{align}
+    (1-t)^n\Bigl[(1-t)\|\psi\|^2-t\bigl(\det M^\dagger M+\det N^\dagger N\bigr)\Bigr]
+      &\le(1-t)\,\langle\psi|(1-\Omega_d)^{\otimes n}|\psi\rangle .
+    \label{eq:ch04_rank_two_ind}
+  \end{align}
+  Replacing $M,N$ by $sM,s^{-1}N$ and optimizing over $s>0$, one may replace the sum of the determinants by $2\sqrt{\det M^\dagger M\,\det N^\dagger N}$. This is at most $\tr(M^\dagger M\,N^\dagger N)=\|\psi\|^2$ by Lemma~\ref{lem:gram_blocks_two}, which gives the lower bound for $m_n(d)$. The case $n=0$ is clear.
+
+  For the step, let $A_i$ and $B_i$ be the blocks of $M$ and $N$ in an orthonormal basis $(e_i)$ of the first copy, and $G_{ij}=A_i^\dagger A_j$, $H_{ij}=B_i^\dagger B_j$. Since $1-\Omega_d$ commutes with $U\otimes\bar U$, the basis may be chosen as an eigenbasis of the sum of the marginals of $MM^\dagger$ and $NN^\dagger$, so that $\tr G_{ij}+\tr H_{ij}=0$ for $i\ne j$. By the proof of Theorem~\ref{thm:one_sub_omega_power_bound}, $1-\Omega_d$ is the sum over $i\ne j$ of $\frac t8$ times the projections onto $(e_i+\omega e_j)\otimes(e_i-\bar\omega e_j)$, $\omega^4=1$, and $1-t$ times the projection onto $e_i\otimes e_j$. Apply the induction hypothesis to the components of $\psi$ along these vectors, with the square root of the determinants for $e_i\otimes e_j$ and with their sum for the other vectors. The averages over $\omega$ of the squared norm and of the determinants are
+  \begin{align}
+    & \tr(G_{ii}+G_{jj})(H_{ii}+H_{jj})-2\re\tr G_{ij}H_{ji},
+    &
+    & \det(G_{ii}+G_{jj})+2\langle G_{ij},G_{ji}\rangle
+    \label{eq:ch04_omega_avg}
+  \end{align}
+  and the corresponding expression for $H$. Write $\tau_{ij}=\tr G_{ii}H_{jj}$, $e_{ij}=\langle G_{ii},G_{jj}\rangle+\langle H_{ii},H_{jj}\rangle$ and $\theta_{ij}=\langle G_{ij},G_{ji}\rangle+\langle H_{ij},H_{ji}\rangle$. The lemma gives $-\re\tr G_{ij}H_{ji}\ge\theta_{ij}$, $e_{ij}+\theta_{ij}\ge0$ and $2\sqrt{\det G_{ii}\det H_{jj}}\le\tau_{ij}$. Since $2t\le1$, the contribution of the pair $(i,j)$ is therefore at least $(1-t)^n$ times
+  \begin{align}
+    \frac t2\Bigl[(1-t)(\tau_{ii}+\tau_{jj}+\tau_{ij}+\tau_{ji})-t(e_{ii}+e_{jj})\Bigr]
+      -t(1-t)e_{ij}+(1-t)(1-2t)\tau_{ij}.
+    \label{eq:ch04_pair_contrib}
+  \end{align}
+  Summing over $i\ne j$ and using $td=1$ gives $(1-t)\bigl[(1-t)\sum_{i,j}\tau_{ij}-t\sum_{i,j}e_{ij}\bigr]$. Here $\sum_{i,j}\tau_{ij}=\|\psi\|^2$ and $\sum_{i,j}e_{ij}=\det M^\dagger M+\det N^\dagger N$, which proves the step.
+
+  The value is attained at $2^{-1/2}(e_1\otimes e_1+e_2\otimes e_2)\otimes(e_1\otimes e_1)^{\otimes(n-1)}$.
+\end{proof}
+
 \begin{theorem}[Unconditional Shor--Smolin--Terhal nonadditivity]
   \label{thm:sst_nonadditivity}
   \lean{QuantumCircuit.exists_ppt_entangled_distillableEntanglement_superadditive_of_npt_undistillable}
