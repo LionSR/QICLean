@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Representation.Coherent.SphereMeasure
+public import QICLean.ManyBody.Replica.BandMetric.Setup
 import QICLean.ManyBody.Replica.BandMetric.Energy
 import QICLean.ManyBody.Replica.BandMetric.MoveEntropy
-import QICLean.ManyBody.Replica.Symbol.CoherentMeasure
+import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
+import QICLean.ManyBody.Replica.BandMetric.States
 
 /-!
 # The entropy of a split of a designated support
@@ -45,6 +50,8 @@ This file proves:
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 open TensorPower Entropy
@@ -166,7 +173,7 @@ theorem splitEta_nonneg [DecidableEq H] [∀ h, DecidableEq (C h)] (hD : D.IsAdm
   classical
   unfold splitEta
   exact Finset.sum_nonneg fun g _ =>
-    splitBandEta_nonneg n _ (D.isPartition_leafPart' hD j g) _ θ
+    splitBandEta_nonneg n _ (D.isPartition_leafPart hD j g) _ θ
 
 /-- For admissible transport data with compatible designated supports, the split entropy of
 a term at a terminal leaf is at most `2ℓ` on unit vectors, when `ℓ ≥ 0` bounds the logarithmic

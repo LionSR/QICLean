@@ -3,20 +3,25 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+public import Mathlib.Algebra.Order.BigOperators.Group.Multiset
+public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Quotient.Basic
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import QICLean.Analysis.Projection.MeanErgodic
+public import QICLean.Channel.Basic
 import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
-import QICLean.Channel.Schwarz.PositiveMapProperties
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-import Mathlib.Algebra.Order.BigOperators.Group.Multiset
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Quotient.Basic
-import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 
 /-!
 # Trivial Jordan blocks for peripheral eigenvalues — Wolf Proposition 6.2
@@ -40,9 +45,6 @@ formalized by the same route, through `T.HasBoundedOrbits`.
 
 * `IsPositiveMap.hasBoundedOrbits_of_unital`: a positive unital matrix
   endomorphism has bounded forward orbits.
-* `IsPositiveMap.no_rank_two_genEigenvector_of_tracePreserving` and
-  `IsPositiveMap.no_rank_two_genEigenvector_of_unital`:
-  $\ker(T-\lambda)^2 = \ker(T-\lambda)$ when $|\lambda| = 1$.
 * `IsPositiveMap.peripheral_Jordan_trivial_of_tracePreserving` and
   `IsPositiveMap.peripheral_Jordan_trivial_of_unital`:
   generalized eigenspace equals eigenspace for peripheral eigenvalues.
@@ -55,6 +57,8 @@ formalized by the same route, through `T.HasBoundedOrbits`.
 Moved from TNLean, `TNLean/MPS/CanonicalForm/Periodic/Overlap/PeriodicMPSNormLowerBound.lean` at
 commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.Frobenius
 open Matrix
@@ -249,10 +253,6 @@ private theorem isBounded_orbit_of_posSemidef_of_unital
             hT.map_le_map ih
           _ = (X.trace.re : ℝ) • T 1 := LinearMap.map_smul_of_tower T _ _
           _ = (X.trace.re : ℝ) • (1 : Matrix (Fin D) (Fin D) ℂ) := by rw [hT1]
-  have htrace_top : ((X.trace.re : ℝ) • (1 : Matrix (Fin D) (Fin D) ℂ)).trace =
-      (X.trace.re : ℂ) * D := by
-    rw [Matrix.trace_smul]
-    simp [Matrix.trace_one]
   have hiter_trace : ∀ n : ℕ,
       (T^[n] X).trace ≤ ((X.trace.re : ℝ) • (1 : Matrix (Fin D) (Fin D) ℂ)).trace := by
     intro n
@@ -287,7 +287,7 @@ Wolf's proof of Proposition 6.2 bounds `tr[A T(B)]` uniformly over the powers
 of any trace-preserving **or unital** positive map; for a unital map
 `tr[1 T(1)] = tr[1] = d`, so the same uniform bound applies.  The positive
 semidefinite orbit bound above is lifted to all matrices by Hermitian
-decomposition (`hasBoundedOrbits_of_posSemidef_orbit_bounded`).
+decomposition (`LinearMap.hasBoundedOrbits_of_posSemidef_orbit_bounded`).
 
 Source: Wolf, proof of Proposition 6.2; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 190--199. -/
@@ -295,7 +295,7 @@ theorem hasBoundedOrbits_of_unital
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hT : IsPositiveMap T) (hT1 : T 1 = 1) :
     T.HasBoundedOrbits :=
-  hT.hasBoundedOrbits_of_posSemidef_orbit_bounded fun hX =>
+  LinearMap.hasBoundedOrbits_of_posSemidef_orbit_bounded fun hX =>
     hT.isBounded_orbit_of_posSemidef_of_unital hT1 hX
 
 /-- **Wolf Proposition 6.2** (shared key step): For a positive map with
@@ -307,7 +307,7 @@ If $(T-\lambda)^2 X = 0$ with $|\lambda| = 1$, then $(T-\lambda)X = 0$.
 Source: Wolf, *Quantum Channels & Operations*, Proposition 6.2; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 181--224. -/
 private theorem no_rank_two_genEigenvector_of_hasBoundedOrbits
-    [NeZero D] {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
+    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hbounded : T.HasBoundedOrbits)
     (μ : ℂ) (hμ_norm : ‖μ‖ = 1) (X : Matrix (Fin D) (Fin D) ℂ)
     (hN2 : ((T - μ • (1 : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)) ^ 2) X = 0) :
@@ -361,7 +361,7 @@ private theorem no_rank_two_genEigenvector_of_hasBoundedOrbits
   have h_bound_n := h_norm_bound n
   -- h_bound_n gives bound on ‖(T^n)X‖, but hC_n is about ‖(T^[n])X‖
   -- Use Module.End.pow_apply to connect them: (T^n)X = (T^[n])X
-  have h_pow_eq : (T ^ n) X = (T^[n]) X := by simpa using Module.End.pow_apply T n X
+  have h_pow_eq : (T ^ n) X = (T^[n]) X := by simpa using pow_apply_eq_iterate T n X
   rw [h_pow_eq] at h_bound_n
   -- Now h_bound_n: (n:ℝ)*‖NX‖ - ‖X‖ ≤ ‖(T^[n])X‖
   -- hC_n: ‖(T^[n])X‖ ≤ C
@@ -376,39 +376,6 @@ private theorem no_rank_two_genEigenvector_of_hasBoundedOrbits
     linarith
   linarith
 
-/-- **Wolf Proposition 6.2** (key step, trace-preserving case): For a positive
-trace-preserving map, no rank-2 generalized eigenvector exists at a peripheral
-eigenvalue.
-
-If $(T-\lambda)^2 X = 0$ with $|\lambda| = 1$, then $(T-\lambda)X = 0$.
-
-Source: Wolf, *Quantum Channels & Operations*, Proposition 6.2; local source
-`Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 181--224. -/
-theorem no_rank_two_genEigenvector_of_tracePreserving
-    [NeZero D] {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T)
-    (μ : ℂ) (hμ_norm : ‖μ‖ = 1) (X : Matrix (Fin D) (Fin D) ℂ)
-    (hN2 : ((T - μ • (1 : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)) ^ 2) X = 0) :
-    (T - μ • (1 : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)) X = 0 :=
-  no_rank_two_genEigenvector_of_hasBoundedOrbits
-    (hPos.hasBoundedOrbits_of_tracePreserving hTP) μ hμ_norm X hN2
-
-/-- **Wolf Proposition 6.2** (key step, unital case): For a positive unital
-map, no rank-2 generalized eigenvector exists at a peripheral eigenvalue.
-
-If $(T-\lambda)^2 X = 0$ with $|\lambda| = 1$, then $(T-\lambda)X = 0$.
-
-Source: Wolf, *Quantum Channels & Operations*, Proposition 6.2; local source
-`Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 181--224. -/
-theorem no_rank_two_genEigenvector_of_unital
-    [NeZero D] {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hPos : IsPositiveMap T) (hT1 : T 1 = 1)
-    (μ : ℂ) (hμ_norm : ‖μ‖ = 1) (X : Matrix (Fin D) (Fin D) ℂ)
-    (hN2 : ((T - μ • (1 : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)) ^ 2) X = 0) :
-    (T - μ • (1 : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)) X = 0 :=
-  no_rank_two_genEigenvector_of_hasBoundedOrbits
-    (hPos.hasBoundedOrbits_of_unital hT1) μ hμ_norm X hN2
-
 /-- **Wolf Proposition 6.2** (full statement, shared form): For a positive map
 with bounded orbits, the generalized eigenspace for any peripheral eigenvalue
 $\lambda$ equals the eigenspace: $\ker(T-\lambda)^k = \ker(T-\lambda)$ for all
@@ -420,61 +387,21 @@ In other words, peripheral eigenvalues have trivial Jordan blocks
 Source: Wolf, *Quantum Channels & Operations*, Proposition 6.2; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 181--224. -/
 private theorem peripheral_Jordan_trivial_of_hasBoundedOrbits
-    [NeZero D] {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
+    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hbounded : T.HasBoundedOrbits)
     (μ : ℂ) (hμ_norm : ‖μ‖ = 1) (k : ℕ) (X : Matrix (Fin D) (Fin D) ℂ)
     (hNk : ((T - μ • (1 : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)) ^ k) X = 0) :
     (T - μ • (1 : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)) X = 0 := by
-  -- Prove by induction on k that ((T-μ)^k) X = 0 implies (T-μ) X = 0
-  induction k with
-  | zero =>
-    have hX_zero : X = 0 := by simpa using hNk
-    simp [hX_zero]
-  | succ m ih =>
-    set N := T - μ • (1 : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    by_cases hm : m = 0
-    · subst hm; simpa using hNk
-    · -- m ≥ 1, rank-2 reduction
-      set Y := (N ^ (m - 1)) X
-      have hN2_Y : (N ^ 2) Y = 0 := by
-        dsimp [Y]
-        -- (T-μ)^2((T-μ)^{m-1}X) = ((T-μ)^2*(T-μ)^{m-1})X = (T-μ)^{m+1}X
-        have : (N ^ 2) Y =
-            (N ^ (2 + (m - 1))) X := by
-          dsimp [Y]
-          calc
-            (N ^ 2)
-                ((N ^ (m - 1)) X)
-                = ((N ^ 2) *
-                   (N ^ (m - 1))) X := rfl
-            _ = (N ^ (2 + (m - 1))) X := by
-              rw [pow_add]
-        rw [this, show (2 : ℕ) + (m - 1) = m + 1 by omega]
-        exact hNk
-      have hN1_Y : N Y = 0 :=
-        no_rank_two_genEigenvector_of_hasBoundedOrbits hbounded μ hμ_norm Y hN2_Y
-      -- hN1_Y: (T - μ•1) Y = 0  where Y = (T-μ•1)^(m-1) X
-      -- We need: ((T-μ•1)^m) X = 0 for the induction hypothesis ih
-      -- Compute: (T-μ•1) Y = (T-μ•1) ((T-μ•1)^(m-1) X) = ((T-μ•1)^m) X
-      -- because (T-μ•1) ∘ (T-μ•1)^(m-1) = (T-μ•1)^m in the endomorphism ring
-      have h_pow_eq : N Y
-          = (N ^ m) X := by
-        dsimp [Y]
-        calc
-          N
-              ((N ^ (m - 1)) X)
-              = ((N) *
-                 (N ^ (m - 1))) X := rfl
-          _ = ((N ^ (1 : ℕ)) *
-               (N ^ (m - 1))) X := by
-            simp
-          _ = (N ^ ((1 : ℕ) + (m - 1))) X := by
-            rw [← pow_add]
-          _ = (N ^ m) X := by
-            rw [show (1 : ℕ) + (m - 1) = m by omega]
-      -- Now rewrite hN1_Y using h_pow_eq
-      rw [h_pow_eq] at hN1_Y
-      exact ih hN1_Y
+  set N := T - μ • (1 : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
+  have hker : LinearMap.ker (N ^ 1) = LinearMap.ker (N ^ Nat.succ 1) := by
+    refine le_antisymm (fun Y hY ↦ ?_) fun Y hY ↦ ?_
+    · rw [LinearMap.mem_ker, pow_one] at hY
+      rw [LinearMap.mem_ker, pow_succ, mul_apply_eq_comp, hY, map_zero]
+    · rw [LinearMap.mem_ker, pow_one]
+      exact no_rank_two_genEigenvector_of_hasBoundedOrbits hbounded μ hμ_norm Y hY
+  have hX : X ∈ LinearMap.ker (N ^ (1 + k)) := by
+    rw [LinearMap.mem_ker, pow_add, mul_apply_eq_comp, hNk, map_zero]
+  rwa [← Module.End.ker_pow_constant hker k, pow_one] at hX
 
 /-- **Wolf Proposition 6.2** (full statement, trace-preserving case): For a
 positive trace-preserving map, the generalized eigenspace for any peripheral
@@ -487,7 +414,7 @@ In other words, peripheral eigenvalues have trivial Jordan blocks
 Source: Wolf, *Quantum Channels & Operations*, Proposition 6.2; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 181--224. -/
 theorem peripheral_Jordan_trivial_of_tracePreserving
-    [NeZero D] {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
+    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     (μ : ℂ) (hμ_norm : ‖μ‖ = 1) (k : ℕ) (X : Matrix (Fin D) (Fin D) ℂ)
     (hNk : ((T - μ • (1 : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)) ^ k) X = 0) :
@@ -506,7 +433,7 @@ In other words, peripheral eigenvalues have trivial Jordan blocks
 Source: Wolf, *Quantum Channels & Operations*, Proposition 6.2; local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 181--224. -/
 theorem peripheral_Jordan_trivial_of_unital
-    [NeZero D] {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
+    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hPos : IsPositiveMap T) (hT1 : T 1 = 1)
     (μ : ℂ) (hμ_norm : ‖μ‖ = 1) (k : ℕ) (X : Matrix (Fin D) (Fin D) ℂ)
     (hNk : ((T - μ • (1 : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)) ^ k) X = 0) :
@@ -525,7 +452,7 @@ open scoped Matrix
 /-- Wolf Proposition 6.2 identifies geometric and algebraic multiplicity at one
 for a positive unital map. -/
 theorem simple_fixedEigenvalue_of_unital_positive
-    {D : ℕ} [NeZero D]
+    {D : ℕ}
     (T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ))
     (hPos : IsPositiveMap T) (hOne : T 1 = 1)
     (hDim : Module.finrank ℂ (Module.End.eigenspace T 1) = 1) :
@@ -535,7 +462,7 @@ theorem simple_fixedEigenvalue_of_unital_positive
     intro X hX
     obtain ⟨k, hk⟩ := (Module.End.mem_maxGenEigenspace T 1 X).mp hX
     have h := hPos.peripheral_Jordan_trivial_of_unital hOne 1 (by simp) k X hk
-    rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply] at h
+    rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self] at h
     exact Module.End.mem_eigenspace_iff.mpr (sub_eq_zero.mp h)
   rw [← LinearMap.finrank_maxGenEigenspace_eq, hEq, hDim]
 

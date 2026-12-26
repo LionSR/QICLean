@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Nat.Log
-import QICLean.Probability.Haar.VariableRankSampleProjection
-import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingIteration
+module
+
+public import Mathlib.Data.Nat.Log
+public import QICLean.Probability.Haar.VariableRankSampleProjection
+public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingIteration
 import QICLean.Probability.Measurable.FiniteFamilyImageProjection
-import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
+import QICLean.Analysis.Subspace.FamilyImage
+import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
 
 /-!
 # Unconditional dimensions of stopped half-sampling rounds
@@ -22,6 +25,8 @@ Also includes the stopped dimension-halving round bounds
 numerical supporting algebra for ALVV `sec:merge-process`, lines 711–736, and `t:alg1`,
 lines 1783–1817.
 -/
+
+@[expose] public section
 
 section StoppedHalving
 
@@ -166,7 +171,7 @@ theorem rank_canonicalHalfSampleTrimMatrix_le
           apply (Nat.le_div_iff_mul_le Nat.zero_lt_two).mpr
           have hh := Nat.div_mul_le_self P.rank (2 * D ^ 2)
           change s * (2 * D ^ 2) ≤ P.rank at hh
-          nlinarith only [hh]
+          linarith only [hh]
     simp only [canonicalHalfSampleTrimMatrix, ite_eq_left hactive]
     rw [Matrix.rank_reindex, rank_projectionMatrix]
     exact (finrank_trimMatrixRange_le_rank e cuts xi k Y).trans hY

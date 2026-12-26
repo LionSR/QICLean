@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Entanglement.SchmidtNumber
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 import Mathlib.RingTheory.RootsOfUnity.Complex
-import QICLean.Channel.ChoiTypeMap.Basic
-import QICLean.Channel.Entanglement.SchmidtNumber
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Ha's two-simple root-average witness
@@ -36,6 +39,8 @@ The block-transpose decomposition on pp. 594--595 is developed separately in
 * [K.-C. Ha, *Atomic Positive Linear Maps in Matrix Algebras*, Theorem 2.1,
   pp. 593--595][Ha1998AtomicPositiveMaps]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 open Finset
@@ -141,7 +146,7 @@ private theorem haExponent_add_eq_iff (a b c e : Fin d) :
       have hz :
           (2 : ℤ) * (haExponent a + haExponent b) =
             2 * (haExponent c + haExponent e) := by exact_mod_cast congrArg (2 * ·) h
-      nlinarith [htwo a, htwo b, htwo c, htwo e]
+      linarith [htwo a, htwo b, htwo c, htwo e]
     have hp :
         3 ^ (a : ℕ) + 3 ^ (b : ℕ) =
           3 ^ (c : ℕ) + 3 ^ (e : ℕ) := by exact_mod_cast hpz
@@ -193,11 +198,12 @@ theorem haRootOfUnity_pow_card (d : ℕ) (i : Fin (3 ^ d)) :
 
 /-- Ha's vector `a_{i,k}` on pp. 593--594.  At zero-based `k = 0` this is
 `a_{i,1}` from the paper; the other vectors are its stated phase multiples. -/
-noncomputable def haPhaseVector (d : ℕ) [NeZero d]
+noncomputable def haPhaseVector (d : ℕ)
     (i : Fin (3 ^ d)) (k : Fin d) : Fin d → ℂ :=
   fun p ↦ (haRootOfUnity d i)⁻¹ ^ haExponent k *
     haRootOfUnity d i ^ haExponent p
 
+omit [NeZero d] in
 /-- The coordinates of `a_{i,k}` are a single integer power of Ha's root. -/
 private theorem haPhaseVector_eq_zpow (i : Fin (3 ^ d)) (k p : Fin d) :
     haPhaseVector d i k p =
@@ -219,6 +225,7 @@ private theorem star_haRootOfUnity (d : ℕ) (i : Fin (3 ^ d)) :
     simpa [Complex.star_def] using (Complex.inv_eq_conj (hp.norm'_eq_one hn)).symm
   simp [haRootOfUnity, star_pow, hs, inv_pow]
 
+omit [NeZero d] in
 /-- Conjugating a phase coordinate reverses its exponent difference. -/
 private theorem star_haPhaseVector (i : Fin (3 ^ d)) (k p : Fin d) :
     star (haPhaseVector d i k p) =
@@ -232,6 +239,7 @@ private theorem star_haPhaseVector (i : Fin (3 ^ d)) (k p : Fin d) :
       congr 1
       omega
 
+omit [NeZero d] in
 /-- A phase-product appearing in Ha's projector average is a geometric
 progression in the chosen primitive root. -/
 private theorem haPhaseVector_mul_star_eq_geom (i : Fin (3 ^ d))
@@ -253,6 +261,7 @@ private theorem haPhaseVector_mul_star_eq_geom (i : Fin (3 ^ d))
   simp only [pow_add, mul_pow, inv_pow]
   ring
 
+omit [NeZero d] in
 /-- Ha's complete root average is one exactly when the two unordered index
 pairs agree, and is zero otherwise. -/
 private theorem sum_haPhaseVector_mul_star (a b c e : Fin d) :

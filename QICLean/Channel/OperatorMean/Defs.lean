@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.OperatorMean.TreeDerivative
-import QICLean.Channel.OperatorMean.BlockDiagonal
-import QICLean.Analysis.Calculus.SinhRatioShift
-import QICLean.Analysis.Exponential.HermitianUnitaryPath
+module
+
+public import QICLean.Channel.OperatorMean.TreeDerivative
+public import QICLean.Analysis.Exponential.HermitianUnitaryPath
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import QICLean.Analysis.Calculus.SinhRatioDensity
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Interpolated mean trees and their transport states
@@ -40,6 +43,8 @@ The proofs in this directory are written from the paper; no Lean source was adap
 * `Matrix.Transport.transportState` — `σ_{j,u}`.
 * `Matrix.Transport.skewSquare` — `|O^*| + |O| - O - O^*` for `O = A^{-1/2} h A^{1/2}`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
 

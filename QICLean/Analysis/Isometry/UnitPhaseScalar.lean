@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Unit-modulus complex scalars
@@ -22,6 +24,8 @@ Moved from TNLean, `TNLean/Algebra/UnitPhaseScalar.lean` at commit `49b78ed821` 
 * `Matrix.IsUnitaryBetween.smul_of_norm_eq_one`: a unit-modulus multiple of a
   rectangular unitary is a rectangular unitary.
 -/
+
+@[expose] public section
 
 namespace Complex
 

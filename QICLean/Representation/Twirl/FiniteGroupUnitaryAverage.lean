@@ -3,12 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Probability.Haar.UnitaryHaar
+public import QICLean.Representation.Permutation.LabelProjectors
+public import QICLean.Representation.TensorPower.SiteOperators
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.RepresentationTheory.Invariants
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Probability.Haar.UnitaryHaar
 import QICLean.Representation.Twirl.UnitaryCommutant
-import QICLean.Representation.SchurWeyl.Commutant
+import Mathlib.MeasureTheory.Group.Integral
+import Mathlib.MeasureTheory.Function.LocallyIntegrable
 
 /-!
 # Finite-group averages of unitary representations
@@ -23,8 +29,13 @@ arXiv:2502.20257, lines 457--461.
 Moved from TNLean, `TNLean/Algebra/FiniteGroupUnitaryAverage.lean` at commit `49b78ed821`
 (Apache-2.0). Changes: the namespace `TNLean.Algebra` becomes `Matrix`.
 
-Also includes the merged declarations for: The unitary twirl of a symmetric operator.
+The second part defines the unitary twirl `T(A) = ∫ U^{⊗k} A (U^*)^{⊗k} dU` over the Haar
+measure, shows that it commutes with every `U^{⊗k}` and with the copy permutations, and writes
+the twirl of an operator commuting with the copy permutations as a combination
+`∑_λ c_λ π^λ` of the label projections (`05-replicas.tex`, lines 341–346).
 -/
+
+@[expose] public section
 
 section FiniteGroupUnitaryAverageSection
 

@@ -3,8 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Kraus.Wielandt.RectangularSpan.Basic
+public import QICLean.Spectral.Jordan.FittingDecomposition
 import QICLean.Kraus.Wielandt.RectangularSpan.Growth
-import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux
+import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
+import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Sharp
+import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
+import Mathlib.Algebra.Order.Ring.Star
+import QICLean.Algebra.Matrix.MatrixMulRange
+import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
+import Mathlib.Algebra.Order.Archimedean.Basic
 
 /-!
 # Rectangular span universality for finite matrix families
@@ -32,6 +43,8 @@ It also contains the following results.
   `Kraus.vecMulVec_eigenvector_mem_wordSpan_of_isNormal`: eventual fullness and
   Wolf's rectangular-span bound.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -108,7 +121,6 @@ Monotonicity is now provided automatically by `rectSpan_nilpIndex_finrank_mono`
 This reduces the unconditional sharp D²-D+1 Lemma 2(b) to a single hypothesis
 about strict dimensional growth of the one-sided rectangular span. -/
 theorem rectSpan_nilpIndex_eq_range_of_strict_growth
-    [NeZero D]
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
     (hStrict : ∀ n,
       finrank ℂ (rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K n) <
@@ -146,93 +158,10 @@ theorem rectSpan_nilpIndex_eq_range_of_strict_growth
     finrank ℂ (LinearMap.range (LinearMap.mulLeft ℂ P))
   rw [hceiling, finrank_range_mulLeft, hrank_eq]
 
-/-! ### Part 3: D²-D+1 from strict growth -/
+/-! ### Part 3: NilpIndex structural consequences
 
-/-- **D²-D+1 Lemma 2(b) from strict growth.**
-
-Under the noninvertibility, eigenvector, and strict-growth hypotheses, every rank-one matrix
-`vecMulVec φ ψ` lies in `cumulativeSpan K (D² - D + 1)`.
-
-Monotonicity is now automatic (via `rectSpan_nilpIndex_finrank_mono`).
-
-This is the rectangular span step that combines:
-1. Strict growth → rectSpan = range within D·D' steps
-2. Sharp direct route → vecMulVec φ ψ ∈ wordSpan K (r + n₀)
-3. Arithmetic: r + D·D' ≤ D²-D+1
--/
-theorem wielandt_unconditional_sharp_of_strict_growth
-    [NeZero D]
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
-    (hNotInv : ¬ IsUnit (toLin' (K i₀)))
-    {φ : Fin D → ℂ} {μ : ℂ} (hμ : μ ≠ 0)
-    (heig : K i₀ *ᵥ φ = μ • φ)
-    (hStrict : ∀ n,
-      finrank ℂ (rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K n) <
-        D * ((K i₀) ^ D).rank →
-      finrank ℂ (rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K n) <
-        finrank ℂ (rectSpan ((K i₀) ^ nilpIndex (toLin' (K i₀))) K (n + 1))) :
-    ∀ ψ : Fin D → ℂ,
-      vecMulVec φ ψ ∈ cumulativeSpan K (D ^ 2 - D + 1) := by
-  -- Get n₀ ≤ D * D' with rectSpan = range
-  obtain ⟨n₀, hn₀, hstab⟩ :=
-    rectSpan_nilpIndex_eq_range_of_strict_growth K i₀ hStrict
-  -- Apply conditional sharp theorem
-  exact vecMulVec_eigenvector_sharp_of_rectSpan K i₀ hNotInv hμ heig
-    hn₀ hstab
-
-/-! ### Part 4: Structural consequence of finrank stabilization -/
-
-/-- **Structural invariance from finrank stabilization.**
-
-When `finrank(rectSpan P K n) = finrank(rectSpan P K (n+1))` where `P = (K i₀)^D`,
-the left-step `K i₀ ·` is a bijection from `rectSpan P K n` onto
-`rectSpan P K (n+1)`. In particular, `rectSpan P K (n+1)` is exactly the
-image of `rectSpan P K n` under left-multiplication by `K i₀`.
-
-Thus every generator `K i`, not only `K i₀`, contributes to `rectSpan` at level `n+1`
-through the `K i₀` direction modulo `ker(mulLeft P)`. If a later application establishes
-eventual fullness of the rectangular span, this invariance cannot persist below the ceiling
-`D · D'`. -/
-theorem rectSpan_leftStep_image_eq_of_finrank_eq
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) (n : ℕ)
-    (hfin : finrank ℂ (rectSpan ((K i₀) ^ D) K n) =
-            finrank ℂ (rectSpan ((K i₀) ^ D) K (n + 1))) :
-    ∀ Y ∈ rectSpan ((K i₀) ^ D) K (n + 1),
-      ∃ X ∈ rectSpan ((K i₀) ^ D) K n,
-        (K i₀) * X = Y := by
-  intro Y hY
-  have hsurj := RectSpanGrowth.rectSpanLeftStep_surjective_of_finrank_eq
-    K i₀ n hfin
-  obtain ⟨⟨X, hX⟩, hXY⟩ := hsurj ⟨Y, hY⟩
-  exact ⟨X, hX, congrArg Subtype.val hXY⟩
-
-/-- **Equivalent: rectSpan at n+1 = leftStep image.**
-
-When finrank stabilizes, rectSpan P K (n+1) = image of (K i₀) · on rectSpan P K n
-(as submodules). This is the set-level equality version of the surjectivity. -/
-theorem rectSpan_eq_mulLeft_image_of_finrank_eq
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι) (n : ℕ)
-    (hfin : finrank ℂ (rectSpan ((K i₀) ^ D) K n) =
-            finrank ℂ (rectSpan ((K i₀) ^ D) K (n + 1))) :
-    rectSpan ((K i₀) ^ D) K (n + 1) =
-      Submodule.map (LinearMap.mulLeft ℂ (K i₀))
-        (rectSpan ((K i₀) ^ D) K n) := by
-  apply le_antisymm
-  · -- ≤: every element of R_{n+1} is (K i₀) * X for X ∈ R_n
-    intro Y hY
-    obtain ⟨X, hX, hXY⟩ :=
-      rectSpan_leftStep_image_eq_of_finrank_eq K i₀ n hfin Y hY
-    exact ⟨X, hX, by simp [LinearMap.mulLeft_apply, hXY]⟩
-  · -- ≥: (K i₀) * R_n ⊆ R_{n+1}
-    intro Y hY
-    obtain ⟨X, hX, rfl⟩ := Submodule.mem_map.mp hY
-    simp only [LinearMap.mulLeft_apply]
-    exact RectSpanGrowth.mulLeft_mem_rectSpan_pow_succ K i₀ n hX
-
-/-! ### Part 5: NilpIndex structural consequences
-
-Analogues of Part 4 for `P = (K i₀)^r` where `r = nilpIndex(toLin'(K i₀))`.
-These use the nilpIndex growth lemmas from Section 8f½. -/
+Structural consequences of finrank stabilization for `P = (K i₀)^r` with
+`r = nilpIndex(toLin'(K i₀))`, from the growth lemmas for this power. -/
 
 /-- **NilpIndex version of structural invariance**: when finrank stabilizes
 at the nilpIndex power, `rectSpan P K (n+1) = (K i₀) · rectSpan P K n`. -/
@@ -258,7 +187,7 @@ theorem rectSpan_nilpIndex_eq_mulLeft_image_of_finrank_eq
     intro Y hY
     obtain ⟨X, hX, rfl⟩ := Submodule.mem_map.mp hY
     simp only [LinearMap.mulLeft_apply]
-    exact mulLeft_mem_rectSpan_nilpIndex_succ K i₀ n hX
+    exact RectSpanGrowth.mulLeft_mem_rectSpan_pow_succ_of_exp K i₀ _ n hX
 
 end StrictGrowthReduction
 
@@ -311,19 +240,6 @@ variable {ι : Type*} {D : ℕ}
 
 /-! ### Part 1: One-letter words -/
 
-/-- For a one-letter word \(\sigma\), its evaluation is \(K^{\sigma}=K_{\sigma(0)}\). -/
-private lemma evalWord_ofFn_one (K : ι → Matrix (Fin D) (Fin D) ℂ) (σ : Fin 1 → ι) :
-    Kraus.evalWord K (List.ofFn σ) = K (σ 0) := by
-  have h : List.ofFn σ = [σ 0] := by
-    apply List.ext_getElem <;> simp
-  rw [h]
-  simp [Kraus.evalWord]
-
-/-- Each generator `K j` lies in `wordSpan K 1`. -/
-private lemma gen_mem_wordSpan_one (K : ι → Matrix (Fin D) (Fin D) ℂ) (j : ι) :
-    K j ∈ wordSpan K 1 :=
-  Submodule.subset_span ⟨fun _ => j, evalWord_ofFn_one K (fun _ => j)⟩
-
 /-! ### Part 2: rectSpan right-expansion -/
 
 /-- **Right-expansion of rectSpan**: `rectSpan P K (n+1)` is the supremum
@@ -344,7 +260,7 @@ theorem rectSpan_succ_eq_iSup_mulRight
     rw [Submodule.span_mul_span, Submodule.map_span]
     apply Submodule.span_le.mpr
     rintro _ ⟨_, ⟨M₁, ⟨σ₁, rfl⟩, M₂, ⟨σ₂, rfl⟩, rfl⟩, rfl⟩
-    have hM₂ := evalWord_ofFn_one K σ₂
+    have hM₂ := evalWord_ofFn_one_eq K σ₂
     simp only [LinearMap.mulLeft_apply, hM₂]
     rw [← Matrix.mul_assoc]
     apply Submodule.mem_iSup_of_mem (σ₂ 0)
@@ -360,7 +276,7 @@ theorem rectSpan_succ_eq_iSup_mulRight
     change (LinearMap.mulLeft ℂ P) M * K j ∈ _
     rw [LinearMap.mulLeft_apply, Matrix.mul_assoc]
     exact Submodule.mem_map.mpr ⟨M * K j,
-      (wordSpan_mul_le K n 1) (Submodule.mul_mem_mul hM (gen_mem_wordSpan_one K j)),
+      (wordSpan_mul_le K n 1) (Submodule.mul_mem_mul hM (apply_mem_wordSpan_one K j)),
       rfl⟩
 
 /-! ### Part 3: Permanence of finrank stabilization -/
@@ -596,7 +512,6 @@ matrix `|φ⟩⟨ψ|` belongs to the exact word span at length
 Source: `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines
 1018--1067; arXiv:0909.5347, Lemma 2(b). -/
 theorem vecMulVec_eigenvector_mem_wordSpan_of_isNormal
-    [NeZero D]
     (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
     (hFull : IsNormal K)
     (hNotInv : ¬ IsUnit (toLin' (K i₀)))

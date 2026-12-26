@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Frame
-import QICLean.Analysis.TensorProduct.CyclicInsertionMatrix
-import QICLean.Algebra.Combinatorics.TupleEquiv
+module
+
+public import QICLean.Circuit.Party.Syntax.Frame
+public import QICLean.Analysis.TensorProduct.CyclicInsertionMatrix
+public import QICLean.Algebra.Combinatorics.TupleEquiv
 
 /-!
 # Stacks of pair registers and the insertion words
@@ -56,6 +58,8 @@ relabelling (`CyclicInsertion.insertAtMatrix_eq_insertNth`).
   `04-compression.tex`, lines 75–79 and 96–106 (stacks and insertions); lines 17–19 and 23–24
   (finite-dimensional registers, memory a tensor product of the parties' spaces).
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -323,18 +327,18 @@ def insEquiv (g : PairEffectGate D Z Y) (n : ℕ) (k : Fin (n + 1)) (s : P) :
       stackSys g.distinct g.leftBasis g.rightBasis n Z s :=
   if hl : s = g.left then
     (Equiv.cast (by rw [hl])).trans <|
-      (addPairLeft g.distinct _ _).trans <|
+      (addPairLeft g.distinct _ (Fin (n + 1) → g.rightBasis)).trans <|
       ((Fin.insertNthEquiv (fun _ ↦ g.leftBasis) k).symm.prodCongr (Equiv.refl _)).trans <|
       (Equiv.prodAssoc _ _ _).trans <| (Equiv.prodLeftComm _ _ _).symm.trans <|
       ((Equiv.refl _).prodCongr g.leftEquiv.symm).trans <|
-      (addPairLeft g.distinct _ _).symm.trans (Equiv.cast (by rw [hl]))
+      (addPairLeft g.distinct _ (Fin n → g.rightBasis)).symm.trans (Equiv.cast (by rw [hl]))
   else if hr : s = g.right then
     (Equiv.cast (by rw [hr])).trans <|
-      (addPairRight g.distinct _ _).trans <|
+      (addPairRight g.distinct (Fin (n + 1) → g.leftBasis) _).trans <|
       ((Fin.insertNthEquiv (fun _ ↦ g.rightBasis) k).symm.prodCongr (Equiv.refl _)).trans <|
       (Equiv.prodAssoc _ _ _).trans <| (Equiv.prodLeftComm _ _ _).symm.trans <|
       ((Equiv.refl _).prodCongr g.rightEquiv.symm).trans <|
-      (addPairRight g.distinct _ _).symm.trans (Equiv.cast (by rw [hr]))
+      (addPairRight g.distinct (Fin n → g.leftBasis) _).symm.trans (Equiv.cast (by rw [hr]))
   else
     Equiv.cast (by
       rw [stackSys_of_ne _ _ _ _ _ hl hr, stackSys_of_ne _ _ _ _ _ hl hr,

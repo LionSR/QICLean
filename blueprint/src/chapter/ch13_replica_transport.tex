@@ -7,6 +7,10 @@
 \chapter{Entropy and energy transport on symmetric replicas}
 \label{ch:replica_transport}
 
+\begin{tntensors}
+    \tndefine{\row}[1]{ : point \for x=1..12, y=#1 }             % the sites of one copy, in a row
+\end{tntensors}
+
 This chapter assembles the entropy and energy transport estimate
 of~\cite[Proposition~7.4]{OpenAI2026AreaLaw} on the symmetric subspace
 $\mathcal S_k$ of $k$ replicas, from the matrix estimates of
@@ -17,13 +21,30 @@ information of a move evaluated at a one-copy vector $\theta$. For a density
 matrix $\rho$ on $\mathcal S_k$, $\int f\,d\mu_\rho$ denotes the coherent
 integral $D_k\int f(\theta)\operatorname{Tr}(\rho P_{\theta,k})\,d\theta$, where
 $P_{\theta,k}$ projects onto $\theta^{\otimes k}$ and $D_k=\dim\mathcal S_k$.
+For the sites of one copy in a row, a move of $x$ to $P$ is
+\begin{tnmath}
+    \[ \tn[lattice, gap=1]{ P : region, blue, above \on (1,1)..(4,1) \\ Y : region, orange, above \on (5,1)..(8,1) \\ F : region, gray, above \on (9,1)..(12,1) \\ \row{1} \\ x : brace, below \on (5,1)..(6,1) } \qquad\longrightarrow\qquad
+        \tn[lattice, gap=1]{ P\cup x : region, blue, above \on (1,1)..(6,1) \\ Y\setminus x : region, orange, above \on (7,1)..(8,1) \\ F : region, gray, above \on (9,1)..(12,1) \\ \row{1} \\ x : brace, below \on (5,1)..(6,1) }\,. \]
+\end{tnmath}
 
-The source proves the relative coherent pin and the skew bound in its replica
-section. The assembled estimate is first proved assuming their conclusions in the
-form used at a single band; both forms are then derived from the replica lemmas,
-which gives the proposition without hypotheses beyond those of the source.
+The estimate is first proved assuming the relative coherent pin and the skew bound
+at a single band; both are then derived from the replica lemmas.
+
+In the entropy part, a bound on the tensor powers $\theta^{\otimes k}$ alone is
+enough. For each move, the relative coherent pin (Theorem~\ref{thm:relative_pin}) bounds the
+relative metric below by $e^{ka\eta_\theta-\cdots}P_{\theta,k}$ for every $\theta$. Averaging over
+$\theta$ and taking the logarithm inside the average
+(Lemma~\ref{lem:replica_coherent_log_jensen}) bounds its logarithm below by the coherent integral
+of $ka\eta-\cdots$, at the cost of $\log\dim\mathcal S_k$, which is only logarithmic in $k$.
+In the energy part, the support of each term of the Hamiltonian lies in a single part of the
+partition of every band, except for at most one band, and the skew bound of that band controls
+the commutator of the term with the metric.
 
 \input{chapter/replica_transport_measures}
+
+\begin{tntensors}
+    \tndefine{\row}[1]{ : point \for x=1..12, y=#1 }             % the sites of one copy, in a row
+\end{tntensors}
 
 \section{The logarithmic passage}
 
@@ -122,8 +143,7 @@ which gives the proposition without hypotheses beyond those of the source.
         \pi^\lambda_{\{a\},k}\widetilde A
          & =\widetilde A\pi^\lambda_{\{a\},k}.
     \end{align*}
-    Empty local coordinate sets and zero replicas are included. The
-    regional commutation is a consequence of
+    The regional commutation is a consequence of
     \cite[Lemma~6.1(2)]{OpenAI2026AreaLaw}, applied to the band metric
     of \cite[Proposition~7.4]{OpenAI2026AreaLaw}.
 \end{theorem}
@@ -137,7 +157,7 @@ which gives the proposition without hypotheses beyond those of the source.
     by inversion: this follows by multiplying by the inverse on both
     sides when the matrix is invertible, and from the zero convention
     when it is singular. It is also preserved by products and powers,
-    so $XA=AX$ with the displayed factor order. Since $\{a\}\subseteq I$,
+    so $XA=AX$. Since $\{a\}\subseteq I$,
     the containing-subsystem symmetry theorem gives $X\Pi=\Pi X$.
     Therefore
     \begin{align*}
@@ -183,11 +203,8 @@ which gives the proposition without hypotheses beyond those of the source.
 
 \begin{theorem}[Entropy and energy transport, assuming Lemmas 6.3 and 6.4]
     \label{thm:replica_transport_conditional}
-    \lean{TensorPower.ReplicaTransport.transport_of_relativePin_of_splitSkewBound,
-      TensorPower.ReplicaTransport.transport_of_relativePinBoundAt_of_splitSkewBoundAt,
-      TensorPower.ReplicaTransport.TransportData.exists_entropyGain_le_exactDerivative_of_relativePin,
+    \lean{TensorPower.ReplicaTransport.transport_of_relativePinBoundAt_of_splitSkewBoundAt,
       TensorPower.ReplicaTransport.TransportData.exists_entropyGain_le_exactDerivative_of_relativePinBoundAt,
-      TensorPower.ReplicaTransport.TransportData.exists_energy_le_of_splitSkewBound,
       TensorPower.ReplicaTransport.TransportData.exists_energy_le_of_splitSkewBoundAt,
       TensorPower.ReplicaTransport.TransportData.smul_coherentProj_le_bandRelRatio,
       TensorPower.ReplicaTransport.TransportData.cfc_log_relRatio_eq_sum}
@@ -199,8 +216,8 @@ which gives the proposition without hypotheses beyond those of the source.
     metrics from different bands commute on $\mathcal S_k$, for every $k$, as in the
     source. The mean trees are evaluated on the band metrics extended by the identity off
     $\mathcal S_k$ (Lemma~\ref{lem:replica_symmetric_metric}), which agree with the
-    source's operators on $\mathcal S_k$; an earlier formalization assumed commutation on
-    the full tensor power instead~\cite{gap:oai26_transport_crossband_commutation}.
+    source's operators on $\mathcal S_k$. Commutation on the full tensor power is not
+    assumed, and fails in general~\cite{gap:oai26_transport_crossband_commutation}.
     Then the conclusions of~\cite[Proposition~7.4]{OpenAI2026AreaLaw} hold: with
     $a=2t$, $\ell\ge1$ bounding $\log(e\dim x)$ for every transferred subsystem and
     $\log(e\dim D_i)$ for every split term, and $a\ell$ below a universal
@@ -235,9 +252,7 @@ which gives the proposition without hypotheses beyond those of the source.
     \lean{Matrix.smul_vecMulVec_le_of_forall,
       TensorPower.ReplicaTransport.fourPartition_of_isPartition,
       TensorPower.ReplicaTransport.isBigO_neg_log_inv_poly,
-      TensorPower.ReplicaTransport.relativePinBound,
       TensorPower.ReplicaTransport.relativePinBoundAt,
-      TensorPower.ReplicaTransport.transport_of_splitSkewBound,
       TensorPower.ReplicaTransport.transport_of_splitSkewBoundAt}
     \leanok
     \uses{thm:replica_transport_conditional, thm:relative_pin, lem:movement_eta_regional}
@@ -308,7 +323,6 @@ which gives the proposition without hypotheses beyond those of the source.
       TensorPower.mul_skewOperator_eq_mul_skewSquare,
       TensorPower.ReplicaTransport.exists_tendsto_zero_forall_le,
       TensorPower.ReplicaTransport.eventually_re_trace_skewSquare_le,
-      TensorPower.ReplicaTransport.splitSkewBound,
       TensorPower.ReplicaTransport.splitSkewConst,
       TensorPower.ReplicaTransport.splitSkewBoundAt}
     \leanok
@@ -323,7 +337,11 @@ which gives the proposition without hypotheses beyond those of the source.
 
 \begin{proof}\leanok
     \uses{lem:sites_place_norm_order}
-    For a split towards $P$ put $P_0=D\cap P$ and $x=D\cap Y$. Then $D=P_0\cup x$, so $h$ is
+    For a split towards $P$ put $P_0=D\cap P$ and $x=D\cap Y$:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ P : region, blue, above \on (1,1)..(5,1) \\ Y : region, orange, above \on (6,1)..(9,1) \\ F : region, gray, above \on (10,1)..(12,1) \\ \row{1} \\ P_0 : brace, below \on (4,1)..(5,1) \\ x : brace, below \on (6,1)..(7,1) }\,. \]
+    \end{tnmath}
+    Then $D=P_0\cup x$, so $h$ is
     the lift of an operator $0\le K\le1$ on $P_0x$ and $\dim D=(\dim P_0)(\dim x)$. The skew
     operator of~\cite[Lemma~6.4]{OpenAI2026AreaLaw} takes its absolute values on
     $\mathcal S_k$; for $Z$ commuting with the projection $\Pi$ onto $\mathcal S_k$,

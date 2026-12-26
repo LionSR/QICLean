@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Kronecker.TensorMap
+module
+
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Algebra.Hermitian.HermitianDilation
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Algebra.Matrix.MatrixReindex
 import QICLean.Analysis.TraceNorm.OffDiagonalHermitianDouble
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Density tests for amplified adjoint-preserving maps
@@ -23,6 +28,8 @@ bounds over all finite reference dimensions. Stabilization at the input
 dimension is a separate step.
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder
 
 noncomputable section
@@ -36,19 +43,19 @@ rather than the physical system. -/
 def referenceHermitianDouble (X : Matrix (a × r) (a × r) ℂ) :
     Matrix (a × (r ⊕ r)) (a × (r ⊕ r)) ℂ :=
   reindex (Equiv.prodSumDistrib a r r).symm (Equiv.prodSumDistrib a r r).symm
-    X.hermitianDouble
+    X.hermitianDilation
 
 /-- Doubling only the reference preserves Hermiticity of the off-diagonal construction. -/
 theorem isHermitian_referenceHermitianDouble (X : Matrix (a × r) (a × r) ℂ) :
     X.referenceHermitianDouble.IsHermitian :=
-  (isHermitian_hermitianDouble X).reindex (Equiv.prodSumDistrib a r r).symm
+  (isHermitian_hermitianDilation X).reindex (Equiv.prodSumDistrib a r r).symm
 
 /-- The factor-of-two identity persists in system-reference coordinates. -/
 theorem traceNorm_referenceHermitianDouble
     [Fintype a] [Fintype r] [DecidableEq a] [DecidableEq r]
     (X : Matrix (a × r) (a × r) ℂ) :
     traceNorm X.referenceHermitianDouble = 2 * traceNorm X := by
-  rw [referenceHermitianDouble, traceNorm_reindex, traceNorm_hermitianDouble]
+  rw [referenceHermitianDouble, traceNorm_reindex, traceNorm_hermitianDilation]
 
 /-- Changing only the reference labels commutes with the amplified linear map. -/
 theorem tensorMapId_reference_reindex

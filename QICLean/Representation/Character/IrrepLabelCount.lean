@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Representation.Permutation.IrrepLabels
 import QICLean.Representation.TensorPower.Action
 
 /-!
@@ -21,6 +24,8 @@ This is the count used to identify the labels of `S_k` with partitions (area-law
 * `IrrepLabel.card_eq_card_conjClasses` — `#labels = #conjugacy classes`.
 -/
 
+@[expose] public section
+
 open MonoidAlgebra Finset
 
 namespace IrrepLabel
@@ -33,7 +38,7 @@ noncomputable def classSum (f : ConjClasses G → ℂ) : MonoidAlgebra ℂ G :=
 
 theorem coeff_classSum (f : ConjClasses G → ℂ) (g : G) :
     (classSum f).coeff g = f (ConjClasses.mk g) := by
-  rw [classSum, coeff_sum, Finset.sum_apply', Finset.sum_eq_single g]
+  rw [classSum, coeff_sum, sum_apply, Finset.sum_eq_single g]
   · simp [coeff_single]
   · intro h _ hh; simp [coeff_single, hh]
   · simp
@@ -88,7 +93,7 @@ theorem card_eq_card_conjClasses [Fintype (ConjClasses G)] :
         simp [z, add_smul, sum_add_distrib, coeff_add]
       map_smul' := fun r c => by
         funext C
-        simp [z, coeff_sum, Finset.sum_apply', mul_sum, mul_assoc] }
+        simp [z, coeff_sum, sum_apply, mul_sum, mul_assoc] }
   let B : (ConjClasses G → ℂ) →ₗ[ℂ] (IrrepLabel G → ℂ) :=
     { toFun := fun f l => wedderburnEquiv G (classSum f) l ⟨0, l.dim_pos⟩ ⟨0, l.dim_pos⟩
       map_add' := fun f f' => by

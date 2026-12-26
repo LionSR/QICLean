@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import QICLean.Circuit.Protocol.GHZ
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Circuit.Protocol.GHZ
 
 /-!
 # Weighted GHZ vectors and separated correlations
@@ -52,6 +54,8 @@ is moved from TNLean, `TNLean/Circuit/WeightedGHZ.lean`, unchanged.
 * arXiv:2103.13367 (Piroli, Styliaris, Cirac), Example 1 (the GHZ state needs a depth growing
   with the system size).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -130,12 +134,6 @@ end Expectation
 /-! ### Weighted binary GHZ vectors -/
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
-
-omit [Fintype ι] [DecidableEq ι] in
-/-- The two constant binary configurations differ on a nonempty set of sites. -/
-private theorem const_zero_ne_one [Nonempty ι] :
-    (fun _ : ι ↦ (0 : Fin 2)) ≠ fun _ ↦ 1 :=
-  fun h ↦ zero_ne_one (congrFun h (Classical.arbitrary ι))
 
 /-- The expectation in `a|0…0⟩ + b|1…1⟩` of an operator leaving a site unobserved. -/
 private theorem dotProduct_ghzState_two_mulVec {S : Finset ι} (a b : ℂ)

@@ -3,8 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Action
-import Mathlib.RingTheory.SimpleModule.Basic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Action
+public import Mathlib.RingTheory.SimpleModule.Basic
+public import Mathlib.Algebra.Star.Subalgebra
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.StarSubalgebra.Spatial
 
 /-!
@@ -26,6 +32,8 @@ Moved from TNLean, `TNLean/Algebra/StarClosedSemisimple.lean` at commit `49b78ed
   space a semisimple module.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace StarSubalgebra
@@ -39,7 +47,7 @@ def submoduleOfInvariant (S : StarSubalgebra ℂ (Matrix n n ℂ)) (W : Submodul
   carrier := W
   add_mem' := W.add_mem
   zero_mem' := W.zero_mem
-  smul_mem' A _ hv := hW A.1 A.2 _ hv
+  smul_mem' A _ hv := hW A.val A.property _ hv
 
 @[simp] theorem mem_submoduleOfInvariant {S : StarSubalgebra ℂ (Matrix n n ℂ)}
     {W : Submodule ℂ (n → ℂ)} {hW : ∀ A ∈ S, ∀ v ∈ W, A *ᵥ v ∈ W} {v : n → ℂ} :

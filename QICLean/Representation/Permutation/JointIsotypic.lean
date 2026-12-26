@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Permutation.IsotypicDimension
+module
 
-import Mathlib.LinearAlgebra.Dimension.Constructions
+public import QICLean.Representation.Permutation.IsotypicDimension
+
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Irreducible blocks and joint isotypic components
@@ -34,6 +37,8 @@ lines 105–123, proof lines 183–221).
   `ι : H →* G`, and `PermutationRepresentation.groupAlgebraRep_comp` — the group-algebra
   representation of `φ ∘ ι` is that of `φ` after `restrictHom ι`.
 -/
+
+@[expose] public section
 
 open MonoidAlgebra Matrix Module
 
@@ -105,14 +110,11 @@ theorem finrank_blockSpan_le (φ : G →* Equiv.Perm X) (l : IrrepLabel G) (v : 
 
 theorem permOp_mulVec_mem_blockSpan (φ : G →* Equiv.Perm X) (l : IrrepLabel G) (v : X → ℂ)
     (g : G) {w : X → ℂ} (hw : w ∈ blockSpan φ l v) : permOp φ g *ᵥ w ∈ blockSpan φ l v := by
-  refine Submodule.span_induction (fun x hx => ?_) (by simp) (fun x y _ _ hx hy => ?_)
-    (fun c x _ hx => ?_) hw
-  · obtain ⟨j, rfl⟩ := hx
-    rw [mulVec_mulVec, permOp_mul_matrixUnitOp, sum_mulVec]
-    exact Submodule.sum_mem _ fun p _ => by
-      rw [smul_mulVec]; exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨p, rfl⟩)
-  · rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-  · rw [mulVec_smul]; exact Submodule.smul_mem _ _ hx
+  refine mulVec_mem_of_mem_span (fun x hx => ?_) hw
+  obtain ⟨j, rfl⟩ := hx
+  rw [mulVec_mulVec, permOp_mul_matrixUnitOp, sum_mulVec]
+  exact Submodule.sum_mem _ fun p _ => by
+    rw [smul_mulVec]; exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨p, rfl⟩)
 
 theorem blockSpan_le_range_labelProj (φ : G →* Equiv.Perm X) (l : IrrepLabel G) (v : X → ℂ)
     {w : X → ℂ} (hw : w ∈ blockSpan φ l v) : labelProj φ l *ᵥ w = w := by
@@ -141,15 +143,12 @@ theorem finrank_pairBlockSpan_le (α : IrrepLabel G) (β : IrrepLabel H) (z : X 
 theorem permOp_mulVec_mem_pairBlockSpan_left (α : IrrepLabel G) (β : IrrepLabel H)
     (z : X → ℂ) (g : G) {w : X → ℂ} (hw : w ∈ pairBlockSpan φ₁ φ₂ α β z) :
     permOp φ₁ g *ᵥ w ∈ pairBlockSpan φ₁ φ₂ α β z := by
-  refine Submodule.span_induction (fun x hx => ?_) (by simp) (fun x y _ _ hx hy => ?_)
-    (fun c x _ hx => ?_) hw
-  · obtain ⟨⟨j, b⟩, rfl⟩ := hx
-    rw [mulVec_mulVec, ← mul_assoc, permOp_mul_matrixUnitOp, Finset.sum_mul, sum_mulVec]
-    exact Submodule.sum_mem _ fun p _ => by
-      rw [smul_mul_assoc, smul_mulVec]
-      exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨(p, b), rfl⟩)
-  · rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-  · rw [mulVec_smul]; exact Submodule.smul_mem _ _ hx
+  refine mulVec_mem_of_mem_span (fun x hx => ?_) hw
+  obtain ⟨⟨j, b⟩, rfl⟩ := hx
+  rw [mulVec_mulVec, ← mul_assoc, permOp_mul_matrixUnitOp, Finset.sum_mul, sum_mulVec]
+  exact Submodule.sum_mem _ fun p _ => by
+    rw [smul_mul_assoc, smul_mulVec]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨(p, b), rfl⟩)
 
 variable {φ₁ φ₂} (hcomm : ∀ g h, Commute (φ₁ g) (φ₂ h))
 include hcomm
@@ -161,20 +160,17 @@ theorem commute_matrixUnitOp_pair (α : IrrepLabel G) (β : IrrepLabel H) (i j :
 theorem permOp_mulVec_mem_pairBlockSpan_right (α : IrrepLabel G) (β : IrrepLabel H)
     (z : X → ℂ) (h : H) {w : X → ℂ} (hw : w ∈ pairBlockSpan φ₁ φ₂ α β z) :
     permOp φ₂ h *ᵥ w ∈ pairBlockSpan φ₁ φ₂ α β z := by
-  refine Submodule.span_induction (fun x hx => ?_) (by simp) (fun x y _ _ hx hy => ?_)
-    (fun c x _ hx => ?_) hw
-  · obtain ⟨⟨j, b⟩, rfl⟩ := hx
-    have hc : Commute (permOp φ₂ h) (matrixUnitOp φ₁ α j ⟨0, α.dim_pos⟩) := by
-      rw [matrixUnitOp]
-      simpa using (commute_groupAlgebraRep_of_commute φ₁ φ₂ hcomm
-        (IrrepLabel.matrixUnit α j ⟨0, α.dim_pos⟩) (single h 1)).symm
-    rw [mulVec_mulVec, ← mul_assoc, hc.eq, mul_assoc, permOp_mul_matrixUnitOp,
-      Finset.mul_sum, sum_mulVec]
-    exact Submodule.sum_mem _ fun q _ => by
-      rw [mul_smul_comm, smul_mulVec]
-      exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨(j, q), rfl⟩)
-  · rw [mulVec_add]; exact Submodule.add_mem _ hx hy
-  · rw [mulVec_smul]; exact Submodule.smul_mem _ _ hx
+  refine mulVec_mem_of_mem_span (fun x hx => ?_) hw
+  obtain ⟨⟨j, b⟩, rfl⟩ := hx
+  have hc : Commute (permOp φ₂ h) (matrixUnitOp φ₁ α j ⟨0, α.dim_pos⟩) := by
+    rw [matrixUnitOp]
+    simpa using (commute_groupAlgebraRep_of_commute φ₁ φ₂ hcomm
+      (IrrepLabel.matrixUnit α j ⟨0, α.dim_pos⟩) (single h 1)).symm
+  rw [mulVec_mulVec, ← mul_assoc, hc.eq, mul_assoc, permOp_mul_matrixUnitOp,
+    Finset.mul_sum, sum_mulVec]
+  exact Submodule.sum_mem _ fun q _ => by
+    rw [mul_smul_comm, smul_mulVec]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨(j, q), rfl⟩)
 
 /-- **Joint eigenvalue repetition.** A nonzero subspace of the joint isotypic component
 `range π^α ∩ range π^β` invariant under both actions has dimension at least `d_α d_β`. -/

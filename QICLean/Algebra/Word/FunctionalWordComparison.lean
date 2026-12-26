@@ -3,17 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Sum.Basic
+public import Mathlib.Algebra.Algebra.Defs
+public import Mathlib.LinearAlgebra.Span.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Algebra.Algebra.Bilinear
 import Mathlib.Algebra.Module.Projective
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.LinearAlgebra.Span.Basic
-import Mathlib.Data.List.Nodup
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Sum.Basic
 
 /-!
 # Word values of a functional under two spanning letter families
@@ -31,8 +33,10 @@ arXiv:1010.3732, lines 655--657 and 2590--2593.
 Moved from TNLean, `TNLean/Algebra/FunctionalWordComparison.lean` at commit `49b78ed821`
 (Apache-2.0). Changes: docstrings only.
 
-Also includes the merged declarations for: Tagged interleavings of two words.
+The module also treats: Tagged interleavings of two words.
 -/
+
+@[expose] public section
 
 section FunctionalWordComparisonSection
 
@@ -118,48 +122,17 @@ theorem map_list_prod_eq_pow_mul_of_length_three
     have h := LinearMap.ext_on_range hx (f := φ ∘ₗ L) (g := c₁ • φ)
       (fun i => by simp [hLx, h₁])
     simpa using LinearMap.congr_fun h X
+  let P₂ := (LinearMap.mul ℂ 𝔄).compr₂ φ
+  let P₃ := (LinearMap.mul ℂ 𝔄).compr₂ P₂
   have m₂ : ∀ X Y, φ (L X * L Y) = c₂ * φ (X * Y) := by
-    have hi : ∀ i Y, φ (y i * L Y) = c₂ * φ (x i * Y) := by
-      intro i Y
-      have h := LinearMap.ext_on_range hx (f := φ ∘ₗ LinearMap.mulLeft ℂ (y i) ∘ₗ L)
-        (g := c₂ • (φ ∘ₗ LinearMap.mulLeft ℂ (x i))) (fun j => by simp [hLx, h₂])
-      simpa using LinearMap.congr_fun h Y
-    intro X Y
-    have h := LinearMap.ext_on_range hx (f := φ ∘ₗ LinearMap.mulRight ℂ (L Y) ∘ₗ L)
-      (g := c₂ • (φ ∘ₗ LinearMap.mulRight ℂ Y)) (fun i => by simp [hLx, hi])
-    simpa using LinearMap.congr_fun h X
+    have h : P₂.compl₁₂ L L = c₂ • P₂ := LinearMap.ext_on_range hx fun i =>
+      LinearMap.ext_on_range hx fun j => by simp [P₂, hLx, h₂]
+    exact fun X Y => LinearMap.congr_fun₂ h X Y
   have m₃ : ∀ X Y Z, φ (L X * L Y * L Z) = c₃ * φ (X * Y * Z) := by
-    have hij : ∀ i j Z, φ (y i * y j * L Z) = c₃ * φ (x i * x j * Z) := by
-      intro i j Z
-      have h := LinearMap.ext_on_range hx
-        (f := φ ∘ₗ LinearMap.mulLeft ℂ (y i * y j) ∘ₗ L)
-        (g := c₃ • (φ ∘ₗ LinearMap.mulLeft ℂ (x i * x j))) (fun k => by
-          simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.smul_apply,
-            smul_eq_mul, hLx]
-          exact h₃ i j k)
-      simpa only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.smul_apply,
-        smul_eq_mul] using LinearMap.congr_fun h Z
-    have hi : ∀ i Y Z, φ (y i * L Y * L Z) = c₃ * φ (x i * Y * Z) := by
-      intro i Y Z
-      have h := LinearMap.ext_on_range hx
-        (f := φ ∘ₗ LinearMap.mulRight ℂ (L Z) ∘ₗ LinearMap.mulLeft ℂ (y i) ∘ₗ L)
-        (g := c₃ • (φ ∘ₗ LinearMap.mulRight ℂ Z ∘ₗ LinearMap.mulLeft ℂ (x i)))
-        (fun j => by
-          simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply,
-            LinearMap.smul_apply, smul_eq_mul, hLx]
-          exact hij i j Z)
-      simpa only [LinearMap.comp_apply, LinearMap.mulLeft_apply, LinearMap.mulRight_apply,
-        LinearMap.smul_apply, smul_eq_mul] using LinearMap.congr_fun h Y
-    intro X Y Z
-    have h := LinearMap.ext_on_range hx
-      (f := φ ∘ₗ LinearMap.mulRight ℂ (L Y * L Z) ∘ₗ L)
-      (g := c₃ • (φ ∘ₗ LinearMap.mulRight ℂ (Y * Z)))
-      (fun i => by
-        simp only [LinearMap.comp_apply, LinearMap.mulRight_apply, LinearMap.smul_apply,
-          smul_eq_mul, hLx, ← mul_assoc]
-        exact hi i Y Z)
-    simpa only [LinearMap.comp_apply, LinearMap.mulRight_apply, LinearMap.smul_apply,
-      smul_eq_mul, mul_assoc] using LinearMap.congr_fun h X
+    have h : (P₃.compl₁₂ L L).compr₂ (LinearMap.lcomp ℂ ℂ L) = c₃ • P₃ :=
+      LinearMap.ext_on_range hx fun i => LinearMap.ext_on_range hx fun j =>
+        LinearMap.ext_on_range hx fun k => by simp [P₃, P₂, hLx, h₃]
+    exact fun X Y Z => LinearMap.congr_fun (LinearMap.congr_fun₂ h X Y) Z
   -- the image of the identity is the scalar \(c_1\)
   have hc₁ : c₁ ≠ 0 := by
     obtain ⟨Z, hZ⟩ := hLsurj 1

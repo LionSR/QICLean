@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.ProjectiveTraceContraction
+module
+
+public import QICLean.Channel.Positive.ProjectiveTraceContraction
 import QICLean.Channel.Positive.StateMinorization
+import QICLean.Analysis.Real.BirkhoffContractionScalar
 
 /-!
 # Projective diameter for depolarization toward the maximally mixed state
@@ -16,6 +19,8 @@ the boundary. The interior diameter agrees by the boundary extension.
 This is the maximally mixed case of Reeb, Kastoryano and Wolf,
 arXiv:1102.5170, Appendix B, Equations (B2) and (B3).
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder ENNReal MatrixOrder
 

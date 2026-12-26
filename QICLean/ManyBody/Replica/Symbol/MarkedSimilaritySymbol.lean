@@ -3,12 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Metric.Similarity
-import QICLean.ManyBody.Replica.Symbol.RegionPowerSymbol
+module
+
+public import QICLean.ManyBody.Replica.Metric.Similarity
+public import QICLean.ManyBody.Replica.Symbol.RegionPowerSymbol
+public import QICLean.Representation.Coherent.Symbol
+public import QICLean.ManyBody.Replica.Symbol.CoherentSymbolFunction
+public import Mathlib.Topology.ContinuousMap.Weierstrass
 import QICLean.ManyBody.Replica.Metric.StarFunction
-import QICLean.Representation.Coherent.Symbol
-import QICLean.ManyBody.Replica.Symbol.CoherentSymbolFunction
-import Mathlib.Topology.ContinuousMap.Weierstrass
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.ManyBody.Replica.Metric.MarkedRatioInverse
 
 /-!
 # The coherent symbol of the similarity transform
@@ -43,6 +47,8 @@ one-copy side (lines 813–826). This file assembles these steps into
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 open Matrix PermutationRepresentation Polynomial Filter Entropy
 open scoped Matrix.Norms.L2Operator ComplexOrder
 
@@ -65,8 +71,6 @@ theorem norm_sandwich_approx_le (R Ri P Q a : Matrix X X ℂ) (z : X → ℂ) {e
     ‖(EuclideanSpace.equiv X ℂ).symm (R *ᵥ (a *ᵥ (Ri *ᵥ z)) - P *ᵥ (a *ᵥ (Q *ᵥ z)))‖ ≤
       ‖a‖ * (eR * CI + CP * eI) * ‖(EuclideanSpace.equiv X ℂ).symm z‖ := by
   refine (norm_sandwich_sub_le R P a _ _).trans ?_
-  have hz := norm_nonneg ((EuclideanSpace.equiv X ℂ).symm z)
-  have ha := norm_nonneg a
   calc ‖R - P‖ * ‖a‖ * ‖(EuclideanSpace.equiv X ℂ).symm (Ri *ᵥ z)‖ +
         ‖P‖ * ‖a‖ * ‖(EuclideanSpace.equiv X ℂ).symm (Ri *ᵥ z - Q *ᵥ z)‖
       ≤ eR * ‖a‖ * (CI * ‖(EuclideanSpace.equiv X ℂ).symm z‖) +
@@ -207,17 +211,9 @@ theorem norm_markedScalarSymbol_sub_le [∀ v, NeZero (n v)] {t δ s : ℝ} (ht0
       ‖(EuclideanSpace.equiv _ ℂ).symm (regionPow Q t θ *ᵥ (c *ᵥ (regionPow Q (-t) θ *ᵥ θ)))‖ ≤
         ‖c‖ * √(Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) Q) : ℝ) := by
     intro Q c hd
-    have hdn : 0 ≤ √(Fintype.card
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) Q) : ℝ) := Real.sqrt_nonneg _
     have hc := norm_nonneg c
     refine ⟨(norm_regionPow_sandwich_sub_le ht0 ht1 hδ hs0 Q hθ c hp hq).trans ?_, ?_⟩
-    · have h1 : (1 + s) *
-        (√((Fintype.card (ManyBody.RegionConfig (fun v ↦ Fin (n v)) Q) : ℝ) * δ ^ (1 - 2 * t)) +
-        s) ≤
-          2 * (s + s) := by
-        gcongr
-        · linarith
-      nlinarith [mul_nonneg hc hs0, mul_nonneg (mul_nonneg hc hs0) hdn]
+    · nlinarith only [hs1, hd, hc, mul_nonneg hc hs0]
     · refine (hmv _ _).trans ?_
       refine (mul_le_mul (l2_opNorm_regionPow_le_one ht0 Q hθ) ((hmv _ _).trans
         (mul_le_mul_of_nonneg_left (norm_regionPow_neg_mulVec_le ht1 Q hθ) hc))
@@ -233,13 +229,10 @@ theorem norm_markedScalarSymbol_sub_le [∀ v, NeZero (n v)] {t δ s : ℝ} (ht0
     have hsplit : pY *ᵥ ((b i)ᴴ *ᵥ (qY *ᵥ θ)) = Yt *ᵥ ((b i)ᴴ *ᵥ (Ym *ᵥ θ)) -
         (Yt *ᵥ ((b i)ᴴ *ᵥ (Ym *ᵥ θ)) - pY *ᵥ ((b i)ᴴ *ᵥ (qY *ᵥ θ))) := by abel
     rw [hsplit, map_sub]
-    have hb0 := norm_nonneg (b i)
-    have hdY0 : 0 ≤ dY := Real.sqrt_nonneg _
     calc _ ≤ ‖b i‖ * dY + s * ‖b i‖ * (dY + 4) := (norm_sub_le _ _).trans (add_le_add hMyY hyY)
       _ ≤ ‖b i‖ * dY + 1 * ‖b i‖ * (dY + 4) := by gcongr
       _ = ‖b i‖ * (2 * dY + 4) := by ring
   refine (norm_pairing_approx_le _ _ _ _ hxP hMxP hyY hMy').trans ?_
-  have := mul_nonneg (norm_nonneg (a i)) (norm_nonneg (b i))
   apply le_of_eq
   ring
 
@@ -264,13 +257,6 @@ theorem hasMarkedSymbol_polyWord (P Y : Finset V) {N : ℕ}
   exact HasMarkedSymbol.sum (Ω := (∀ v, Fin (n v))) Finset.univ fun i _ =>
     ((((hJ Y q).mul (HasMarkedSymbol.center (b i))).mul (hJ Y p)).mul
       (((hJ P p).mul (HasMarkedSymbol.center (a i))).mul (hJ P q)))
-
-omit [Fintype V] [DecidableEq V] in
-theorem commute_symProj_of_forall {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {k : ℕ}
-    {M : Matrix (Fin k → Ω) (Fin k → Ω) ℂ}
-    (h : ∀ τ, Commute (permOp (copyPerm Ω k) τ) M) : Commute (symProj (copyPerm Ω k)) M := by
-  rw [symProj]
-  exact (Commute.sum_left _ _ _ fun τ _ => h τ).smul_left _
 
 variable [∀ v, NeZero (n v)]
 
@@ -318,7 +304,6 @@ theorem norm_markedSimilarity_sub_polyWord_le {t s CR CI : ℝ} (ht0 : 0 ≤ t) 
   set O := markedSimilarity n t (m + 1) P Y F h
   set W := polyWord P Y a b p q m
   set K := (2 * CI + 6) * CR * CI + (CR * CI + 2 * CI + 6) * (2 * CI + 6)
-  have hK : 0 ≤ K := by positivity
   have hOc : Commute Pi O :=
     commute_symProj_of_forall (commute_copyPerm_markedSimilarity_succ ht0 m hPY hPF hYF hh)
   have hPP : Pi * Pi = Pi := symProj_mul_symProj
@@ -388,8 +373,6 @@ theorem norm_markedSimilarity_sub_polyWord_le {t s CR CI : ℝ} (ht0 : 0 ≤ t) 
   obtain ⟨hx, hMx⟩ := hsand P (Or.inl rfl) (a i) z hz
   obtain ⟨hy, hMy⟩ := hsand Y (Or.inr rfl) (b i)ᴴ u hu
   rw [l2_opNorm_conjTranspose] at hy hMy
-  have hu0 := norm_nonneg ((EuclideanSpace.equiv _ ℂ).symm u)
-  have hz0 := norm_nonneg ((EuclideanSpace.equiv _ ℂ).symm z)
   have ha0 := norm_nonneg (a i)
   have hb0 := norm_nonneg (b i)
   have hMy' : ‖(EuclideanSpace.equiv _ ℂ).symm (aeval (J Y) p *ᵥ
@@ -472,7 +455,7 @@ theorem hasCoherentSymbol_markedSimilarity {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1 
     have h1 : s ≤ ε / ((Kop + Ksym) * S + 1) := min_le_right _ _
     have h2 : s * ((Kop + Ksym) * S + 1) ≤ ε := by
       rwa [le_div_iff₀ (by positivity)] at h1
-    nlinarith [mul_le_mul_of_nonneg_left hK hs0.le, mul_nonneg hs0.le hK0]
+    nlinarith only [hS, hs0, h2, mul_le_mul_of_nonneg_left hK hs0.le]
   set C₂' := max C₂ 0
   set r := (1 - 2 * t) / 2
   have hr : 0 < r := by simp only [r]; linarith
@@ -481,7 +464,7 @@ theorem hasCoherentSymbol_markedSimilarity {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1 
   have hδr' : ∀ c, 0 ≤ c → c ≤ C₂' + √dP + √dY + 1 → c * δ ^ r ≤ s := fun c hc0 hc => by
     rw [le_div_iff₀ (by positivity)] at hδr
     have := mul_le_mul hc (le_refl (δ ^ r)) (Real.rpow_nonneg hδ0.le _) (by positivity)
-    nlinarith [Real.rpow_nonneg hδ0.le r]
+    linarith [Real.rpow_nonneg hδ0.le r]
   have hsqrt : ∀ d : ℝ, 0 ≤ d → √d ≤ C₂' + √dP + √dY + 1 → √(d * δ ^ (1 - 2 * t)) ≤ s :=
     fun d hd hdle => by
       have : √(d * δ ^ (1 - 2 * t)) = √d * δ ^ r := by

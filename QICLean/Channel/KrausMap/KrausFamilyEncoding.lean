@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Channel.KrausMap.KrausFamily
+module
+
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Channel.KrausMap.KrausFamily
 
 /-!
 # Encoding Kraus families along embeddings of bases
@@ -43,6 +45,8 @@ predicate; the decoding sends the part of its input outside the code to a basis 
 of a density matrix, so that it needs no support completion; the encoded family `encode` is
 given by explicit operators, not as the decoding followed by the family and the encoding.
 -/
+
+@[expose] public section
 
 open Matrix
 

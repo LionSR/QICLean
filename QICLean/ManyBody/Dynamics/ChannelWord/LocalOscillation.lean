@@ -3,6 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Dynamics.ChannelWord.LocalRootChannel
+public import QICLean.ManyBody.Sites.SiteOscillation
 import QICLean.ManyBody.Dynamics.ChannelWord.ShellOscillation
 
 /-!
@@ -23,9 +27,7 @@ limit, or deterministic propagation estimate is assumed.
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
+@[expose] public section
 
 open QuantumCircuit Matrix
 open scoped BigOperators Matrix.Norms.L2Operator MatrixOrder ComplexOrder
@@ -49,7 +51,7 @@ theorem localRootChannelShellBound_nonneg (ε : ℕ → ℝ) (l : ℕ) :
     exact mul_nonneg (by norm_num)
       (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
 
-variable {q : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι] [NeZero q]
+variable {q : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 variable {Aux : Type*} [Fintype Aux] [DecidableEq Aux]
 
 /-- Actual localization errors control every finite shell by the physical
@@ -65,7 +67,7 @@ theorem norm_localRootChannelShell_le_sum_siteOscillation
       localRootChannelShellBound ε l * ∑ z ∈ regions l, siteOscillation q z B := by
   cases l with
   | zero =>
-    exact norm_localRootChannelShell_zero_le_sum_siteOscillation regions hregions hk₀ hk₁ B
+    exact norm_localRootChannelShell_zero_le_sum_siteOscillation regions hk₀ hk₁ B
   | succ l =>
     exact norm_localRootChannelShell_succ_le_sum_siteOscillation regions hregions hk₀ hk₁ l
       (hε (l + 1) le_rfl) (hε l (Nat.le_succ l)) B

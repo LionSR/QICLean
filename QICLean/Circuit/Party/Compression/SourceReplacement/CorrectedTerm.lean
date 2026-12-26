@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PartialExpansion.Substitution
+module
+
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Substitution
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Sources
 import QICLean.Algebra.Matrix.MatrixDensitySum
 
 /-!
@@ -53,6 +56,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/SourceCorrectedTerm.lean`,
 output coordinates are the configurations, so the endpoint coordinates are the bases of the
 slots; partial matrices are read back along `ManyBody.blockConfigEquiv`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexConjugate
@@ -134,14 +139,6 @@ noncomputable def selectedPartialSlotEquiv (w : SourceCircuit X Y) (S : Finset w
     have h := congrArg Subtype.val
       ((partialSlotEquiv A w).apply_symm_apply ⟨e.val, hS e.val e.property⟩)
     exact Subtype.ext h
-
-/-- The position of a selected slot. -/
-@[simp] theorem selectedPartialSlotEquiv_apply (w : SourceCircuit X Y)
-    (S : Finset w.sourceLocations)
-    (hS : ∀ e ∈ S, A (w.endpoints e).1 = true ∨ A (w.endpoints e).2 = true)
-    (i : selectedPartialSlots A w S) :
-    (selectedPartialSlotEquiv A w S hS i).val = (partialSlotEquiv A w i.val).val :=
-  rfl
 
 /-- The basis elements at the selected slots read at the selected positions. Source: Theorem 5.2,
 `04-compression.tex`, lines 351–417. -/

@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Nat.Dist
-import QICLean.ManyBody.Hamiltonian.LowEnergyCommutator
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
+module
+
+public import Mathlib.Data.Nat.Dist
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
+import QICLean.Analysis.Exponential.MatrixFilter
 
 /-!
 # Low-energy commutators need not vanish without translation invariance
@@ -55,6 +58,8 @@ Moved from TNLean (`e113e005`): `TNLean/Lattice/LowEnergyCommutatorExample.lean`
 namespace `ManyBody.LowEnergyExample`; the one-site operator `siteOp i u` there is the matrix
 `u` at the site `i`, `ManyBody.placeAt i u`, and the lemmas on it are named after `placeAt`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

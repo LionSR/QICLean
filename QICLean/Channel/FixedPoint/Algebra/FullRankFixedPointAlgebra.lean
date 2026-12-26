@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
+module
+
+public import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
 import QICLean.Channel.FixedPoint.Stationary.MaximalSupportBasic
 import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
 import QICLean.Channel.Schwarz.TwoPositive
@@ -38,6 +40,8 @@ to be invertible, hence `Q = 1`, so `ρ₀` is positive definite.
   local source `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1161--1235
   and 1395--1417.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker
 open Matrix

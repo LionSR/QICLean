@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Init.EmptyIndex
 import Mathlib.RingTheory.MatrixAlgebra
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Data.Matrix.PEquiv
 import Mathlib.LinearAlgebra.Matrix.Reindex
@@ -30,13 +33,13 @@ both for continuous functional calculus and for operator-norm `CStarMatrix` cons
 
 * `Matrix.kronecker_one_mul_one_kronecker_comm` — `A ⊗ 1` and `1 ⊗ B` commute.
 * `Matrix.kronecker_one_mulVec_apply` — `A ⊗ 1` acts on each slice of a vector separately.
-* `Matrix.star_dotProduct_kronecker_one_mulVec_eq_sum_slices` — the quadratic form of `A ⊗ 1` is
-  the sum of the quadratic forms of `A` on the slices of a vector.
 
 Moved from TNLean, `TNLean/MPS/Operator/Product/MatrixUnitRegister.lean`,
 `TNLean/MPS/FundamentalTheorem/FixedLength/QuadraticReconstruction.lean`,
 `TNLean/MPS/Operator/Product/OperatorProduct.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Kronecker
 
@@ -147,13 +150,6 @@ open scoped Kronecker Matrix
 
 variable {α β : Type*} [Fintype α] [Fintype β]
 
-/-- The squared norm `w* w` of a vector on a product `α × β` is the sum over `b` of the squared
-norms of its slices `a ↦ w (a, b)`. -/
-theorem star_dotProduct_self_eq_sum_slices (w : α × β → ℂ) :
-    star w ⬝ᵥ w = ∑ b, star (fun a ↦ w (a, b)) ⬝ᵥ fun a ↦ w (a, b) := by
-  simp only [dotProduct, Pi.star_apply, Fintype.sum_prod_type]
-  exact Finset.sum_comm
-
 /-- `M ⊗ 1` acts on each slice `a ↦ w (a, b)` of a vector on `α × β` separately: the
 coordinates of `(M ⊗ 1) w` at `(a, b)` are those of `M` applied to the slice at `b`. -/
 theorem Matrix.kronecker_one_mulVec_apply {R : Type*} [NonAssocSemiring R] [DecidableEq β]
@@ -163,37 +159,7 @@ theorem Matrix.kronecker_one_mulVec_apply {R : Type*} [NonAssocSemiring R] [Deci
     Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
     Finset.mem_univ, ite_true]
 
-/-- The quadratic form of `M ⊗ 1` is the sum of the quadratic forms of `M` on the slices
-`a ↦ w (a, b)`. -/
-theorem Matrix.star_dotProduct_kronecker_one_mulVec_eq_sum_slices [DecidableEq β]
-    (M : Matrix α α ℂ) (w : α × β → ℂ) :
-    star w ⬝ᵥ ((M ⊗ₖ (1 : Matrix β β ℂ)) *ᵥ w) =
-      ∑ b, star (fun a ↦ w (a, b)) ⬝ᵥ (M *ᵥ fun a ↦ w (a, b)) := by
-  simp only [dotProduct, Pi.star_apply, Fintype.sum_prod_type, Matrix.kronecker_one_mulVec_apply]
-  exact Finset.sum_comm
-
 end Slices
-
-section
-
-open scoped Matrix Kronecker BigOperators
-
-namespace Matrix
-
-/-- Reconstruct a matrix from its register blocks by tensoring each block with
-its matrix unit. This is the register identity used in the construction record
-`Notes/OpenProblemsTN/checks/asym_ising_action_data.md`, section 0. -/
-theorem sum_single_kronecker_submatrix
-    {R r k : Type*} [CommSemiring R] [Fintype r] [DecidableEq r]
-    (Z : Matrix (r × k) (r × k) R) :
-    (∑ a : r, ∑ b : r, Matrix.single a b (1 : R) ⊗ₖ
-      Z.submatrix (fun i => (a, i)) (fun j => (b, j))) = Z := by
-  ext ⟨a, i⟩ ⟨b, j⟩
-  simp [Matrix.sum_apply, Matrix.single_apply, Matrix.submatrix_apply, ite_and]
-
-end Matrix
-
-end
 
 section
 

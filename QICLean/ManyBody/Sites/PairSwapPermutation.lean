@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.PairSwap
+module
+
+public import QICLean.ManyBody.Sites.PairSwap
 import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # The exchange of two copies as a permutation of configurations
@@ -48,6 +51,8 @@ at commit `707a50e56c`), written for the exchange `ManyBody.pairSwapOp`; the two
   `02-information.tex`, lines 416–424.
 -/
 
+@[expose] public section
+
 open Matrix
 open scoped Kronecker symmDiff Matrix.Norms.L2Operator
 
@@ -63,7 +68,7 @@ section Permutation
 variable {X : V → Type*}
 
 omit [Fintype V] in
-private theorem pairSwap_involutive (A : Finset V) :
+theorem pairSwap_involutive (A : Finset V) :
     Function.Involutive fun (σ : Config fun v ↦ X v × X v) v ↦
       if v ∈ A then (σ v).swap else σ v := by
   intro σ

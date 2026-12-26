@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Protocol.ZeroRegister.Reflection
+module
+
+public import QICLean.Circuit.Protocol.ZeroRegister.Reflection
 
 /-!
 # Reflection of selected zero flags with a shared clean scratch pool
@@ -51,6 +53,8 @@ gate counts are not restated here.
   `QuantumCircuit.isCleanImplementation_selectedZeroRegisterReflection` — the action on a clean
   pool.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

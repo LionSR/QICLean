@@ -3,14 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import QICLean.Init.EmptyIndex
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import Mathlib.MeasureTheory.Function.JacobianOneDim
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # The resolvent integral of a complex power
@@ -30,6 +31,8 @@ The substitution `v = λ t / (1 - t)` turns the integral into the Beta integral
   `04-conditional.tex`, lines 410–415 (the integral representation
   `A^z a₀ - V B^z b₀ = -(sin π z / π) ∫ v^z δ_v dv`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Filter Topology
 open scoped Real
@@ -130,7 +133,7 @@ theorem integral_cpow_div_add {l : ℝ} (hl : 0 < l) {z : ℂ} (h1 : -1 < z.re) 
     have h1t : (1 - t) ≠ 0 := by linarith [ht.2]
     simp only [f] at hst
     field_simp at hst
-    nlinarith [hl]
+    linarith [hl]
   have hsub := integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo hderiv hinj
     (fun v : ℝ => (v : ℂ) ^ z / ((l : ℂ) + v))
   rw [image_mul_div_one_sub_Ioo hl] at hsub
@@ -259,7 +262,6 @@ theorem integrableOn_rpow_mul_abs_inv_sub {l : ℝ} (hl : 0 < l) :
       rw [show (1 : ℂ) + v = ((1 + v : ℝ) : ℂ) by push_cast; ring, norm_real, Real.norm_eq_abs,
         abs_of_pos (by linarith)]
     rw [hn]
-    have hp : 0 < v ^ (-(1 / 2 : ℝ)) := Real.rpow_pos_of_pos hv' _
     rw [show v ^ (-(1 / 2 : ℝ)) * (|1 - l| / ((l + v) * (1 + v))) =
         |1 - l| * (v ^ (-(1 / 2 : ℝ)) / (1 + v)) / (l + v) by field_simp,
       show |1 - l| / l * (v ^ (-(1 / 2 : ℝ)) / (1 + v)) =

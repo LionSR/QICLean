@@ -1,9 +1,14 @@
 \section{Splitting finite regions by a complement isometry}
 
+\begin{tntensors}
+    \tndeclare{\psi}{state, green, wide=3}
+    \tndeclare{s,s'}{state, green, wide=2}
+    \tndeclare{W}{gate, yellow, wide=2, down_2=none}
+\end{tntensors}
+
 Let $\Lambda$ be a finite set of sites with finite local bases $E_v$, and
 write $E_R=\prod_{v\in R}E_v$. Let $T,E\subseteq\Lambda$ be disjoint,
 put $U=\Lambda\setminus(T\cup E)$, and set $d_T=|E_T|$, $d_E=|E_E|$.
-Empty products have dimension one.
 
 \begin{definition}[Two-region coordinates]
     \label{def:finite_product_splitting_coordinates}
@@ -24,8 +29,10 @@ Empty products have dimension one.
     \uses{def:finite_product_splitting_coordinates,
         def:finite_product_regional_entropy}
     The joint regional density matrix, expressed in the enumerated bases,
-    is $\rho_{TE}=\operatorname{Tr}_U
-    |\widetilde\psi\rangle\langle\widetilde\psi|$.
+    is
+    \begin{tnmath}
+        \[ \rho_{TE} = \operatorname{Tr}_U|\widetilde\psi\rangle\langle\widetilde\psi| = \tn[trace=y_3]{ \tilde\psi : up_1=T, up_2=E & & \\ \bar{\tilde\psi} : state, green, wide=3, down & & }\,. \]
+    \end{tnmath}
     If $\|\psi\|=1$, then $\|\widetilde\psi\|=1$.
 \end{theorem}
 \begin{proof}\leanok
@@ -45,14 +52,15 @@ Empty products have dimension one.
     isometry $W:\mathcal H_U\to\mathcal B_T\otimes\mathcal B_E$, and
     unit vectors $s\in\mathcal H_T\otimes\mathcal B_T$ and
     $s'\in\mathcal H_E\otimes\mathcal B_E$ such that
-    \begin{align}
-        \|(\mathbf 1_{TE}\otimes W)\widetilde\psi-s\otimes s'\|
-        &\le\sqrt{2(1-e^{-b/2})}\le\sqrt b.
-        \label{eq:finite_product_splitting_error}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \Biggl\|\; \tn{ | : up=T & | : up=E & W : up={\mathcal B_T,\mathcal B_E} & \\ \tilde\psi & & & } - \tn{ | : up=T & \times : up={E,\mathcal B_T} & & | : up=\mathcal B_E \\ s & & s' & } \;\Biggr\|
+            \le\sqrt{2(1-e^{-b/2})}\le\sqrt b.
+            \label{eq:finite_product_splitting_error}
+        \end{equation}
+    \end{tnmath}
     One may take $\mathcal B_T=\mathbb C^{d_T}$ and
     $\mathcal B_E=\mathbb C^{d_E}\oplus\mathcal H_U$.
-    The isometry acts on all of $\mathcal H_U$.
     This is the finite-product form of
     \cite[Lemma~6.4]{OpenAI2026PolynomialPEPS}.
 \end{theorem}

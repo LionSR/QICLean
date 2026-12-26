@@ -1,11 +1,15 @@
 /-
-Copyright (c) 2023 Amelia Livingston. All rights reserved.
-Copyright (c) 2026 QICLean contributors. All rights reserved.
+Copyright (c) 2023 Amelia Livingston, 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Amelia Livingston, Joël Riou, QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
+module
+
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
+public import Mathlib.Logic.Equiv.PartialEquiv
+public import Mathlib.Tactic.Continuity
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Degree-three group cohomology
@@ -36,6 +40,8 @@ Moved from TNLean, `TNLean/Algebra/GroupCohomologyDegreeThree.lean` at commit
 
 * Mathlib, `Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -224,7 +230,6 @@ open ShortComplex
 
 variable (A)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The third short complex in tuple coordinates is Mathlib's third short complex. -/
 @[simps! hom inv]
 def isoShortComplexH3 :
@@ -237,7 +242,6 @@ def isoShortComplexH3 :
 def isoCocycles₃ : cocycles A 3 ≅ ↧(cocycles₃ A) :=
   cyclesMapIso' (isoShortComplexH3 A) _ (shortComplexH3 A).moduleCatLeftHomologyData
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc (attr := simp), elementwise (attr := simp)]
 theorem isoCocycles₃_hom_comp_i :
@@ -260,12 +264,10 @@ abbrev H3 := groupCohomology A 3
 def H3π : ↧(cocycles₃ A) ⟶ H3 A :=
   (isoCocycles₃ A).inv ≫ π A 3
 
-set_option backward.isDefEq.respectTransparency false in
 instance : Epi (H3π A) := inferInstanceAs <| Epi (_ ≫ _)
 
 variable {A}
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- A three-cocycle has zero class exactly when it is a coboundary. -/
 theorem H3π_eq_zero_iff (x : cocycles₃ A) : H3π A x = 0 ↔ ⇑x ∈ coboundaries₃ A := by
@@ -362,7 +364,6 @@ theorem cocyclesMap_comp_isoCocycles₃_hom {A : Rep k H} (f : G →* H) (φ : R
   rw [← cochainsMap_f_3_comp_cochainsIso₃ f φ]
   simp [cocyclesMap, iCocycles]
 
-set_option backward.isDefEq.respectTransparency false in
 @[reassoc (attr := simp), elementwise (attr := simp)]
 theorem H3π_comp_map {A : Rep k H} (f : G →* H) (φ : Rep.res f A ⟶ B) :
     H3π A ≫ map f φ 3 = mapCocycles₃ f φ ≫ H3π B := by

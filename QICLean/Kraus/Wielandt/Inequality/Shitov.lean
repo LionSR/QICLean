@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.QuantumWielandt
+module
+
+public import QICLean.Kraus.Wielandt.QuantumWielandt
 import QICLean.Kraus.Wielandt.Shitov.Quadratic
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
 /-!
 # Shitov's quadratic bound for Kraus word spans
@@ -23,6 +26,8 @@ Adapted from TNLean, `TNLean/Wielandt/Inequality/Shitov.lean`, at commit
 normality and primitive-channel corollaries matching
 `QICLean.Kraus.Wielandt.QuantumWielandt`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

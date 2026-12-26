@@ -165,8 +165,7 @@ The declarations \leanid{Channel.HasKrausCard},
 \leanid{Channel.choiRank_le_of_hasKrausCard}, and
 \leanid{Channel.hasKrausCard_choiRank_of_cp} are in
 \doclink{QICLean/Channel/KrausMap/KrausRank}. The normalization declarations
-\leanid{kraus_sum_conjTranspose_mul_of_tp},
-\leanid{kraus_sum_mul_conjTranspose_of_unital}, and
+\leanid{kraus_sum_conjTranspose_mul_of_tp} and
 \leanid{kraus_same_map_of_isometry_combination} are in
 \doclink{QICLean/Channel/KrausMap/KrausRepresentation}. The dual, Gramian, and
 necessary-direction freedom declarations
@@ -180,15 +179,14 @@ necessary-direction freedom declarations
 \doclink{QICLean/Channel/KrausMap/KrausUnitaryFreedom}. Their former duplicates in the
 \leanid{ChoiRectangular} namespace have been removed.
 
-The former square-only definition \leanid{ChoiJamiolkowski.choiMatrix} and bridge
-\leanid{ChoiRectangular.choiMatrix_eq_choiJamiolkowski} have been retired in
-favor of \leanid{ChoiRectangular.choiMatrix} (along with the former square-only
-correspondence and compression wrappers).
+The former square-only definition \leanid{ChoiJamiolkowski.choiMatrix} has been
+retired in favor of \leanid{ChoiRectangular.choiMatrix}, along with the former
+square-only correspondence and compression wrappers.
 
 The former square-only predicates \leanid{IsCPMap} and \leanid{IsChannel} have
 been generalized to rectangular maps $\MN{d}\to\MN{d'}$ alongside
-\leanid{IsTracePreservingMap}, and the former rectangular duplicates
-\leanid{IsKrausCP} and \leanid{IsKrausCPTP} have been retired.
+\leanid{IsTracePreservingMap}, and the former rectangular duplicates have been
+retired.
 
 The following declarations remain square-only. They are specializations of
 rectangular or dimension-generic results, not independent scope gaps.

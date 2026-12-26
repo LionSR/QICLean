@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.Algebra.Star.StarProjection
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # Regional range projectors under a scaled partial isometry
@@ -14,6 +19,8 @@ A rectangular map with Gram matrix c E transports a projector supported on E
 by c⁻¹ A Q A†. This does not require surjectivity onto the ambient physical
 space. It is the finite-dimensional algebra used for SCP10, Theorem 6.12.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

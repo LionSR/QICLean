@@ -3,14 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.ManyBody.Subspace.Trimming
-import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.ManyBody.Subspace.Trimming
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Channel.Schmidt.Trimming
 import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
 import QICLean.Analysis.Parameter.ViableFilterTrimmingIteration
-import QICLean.Channel.Schmidt.Trimming
 import QICLean.Analysis.Parameter.ViableHalfSamplingParameters
-import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
+import QICLean.Analysis.Subspace.FamilyImage
 
 /-!
 # One stable step of filtering and collective trimming
@@ -21,13 +22,13 @@ A low-Schmidt-rank reference controls this trim. The error recurrence supports
 ALVV, arXiv:1602.08828v2, Algorithm `t:alg1`, lines 1634–1640, and the reference
 argument in its proof, lines 1801–1813.
 
-**Local fix (the collective trimming constant):** The reference argument uses
-the proved increment `2 ξ √(m b)`; see
-`docs/paper-gaps/alvv16_trimming_constant.tex`.
+The reference argument uses the trimming increment `2 ξ √(m b)`.
 
-Also includes the merged declarations for:
+The module also treats:
 Collective trimming is independent of the orthonormal basis.
 -/
+
+@[expose] public section
 
 section ReferenceFilterTrimmingSection
 
@@ -60,7 +61,7 @@ theorem isCloseTo_prodExt_trimSubspace_after_filter
     Submodule.IsCloseTo ((1 - c / 4) * δ + c * η / 8)
       (Submodule.prodExt (trimSubspace D ξ (fun i ↦ (bS i : _)) m) β) T := by
   have hΔ : 0 ≤ 1 - c := by linarith
-  have hd : 0 < 1 - δ + (1 - c) * δ := by nlinarith [mul_nonneg hΔ hδ0]
+  have hd : 0 < 1 - δ + (1 - c) * δ := by linarith [mul_nonneg hΔ hδ0]
   have hF : 0 ≤ (1 - c) * δ / (1 - δ + (1 - c) * δ) := by positivity
   have hf := (hU.map_of_contract_sharp K hδ0 (by linarith) hΔ hKT hKTo hlow hhigh).mono himage
   have ht := isCloseTo_prodExt_trimSubspace_of_reference_weighted hD hξ hF hε0
@@ -222,8 +223,6 @@ This module treats a repeated-resampling variant of the merge procedure
 sketched at arXiv:1602.08828v2, lines 711–755; Figure `fig:merge-prime` and
 Theorem `t:alg1` are not formalized here. See
 `docs/paper-gaps/alvv16_bootstrap_constants.tex`.
-**Local fix (trimming constant):** The estimate retains the corrected
-increment recorded in `docs/paper-gaps/alvv16_trimming_constant.tex`.
 -/
 
 open Module

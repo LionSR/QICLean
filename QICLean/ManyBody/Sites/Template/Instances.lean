@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-import QICLean.ManyBody.Sites.Dyadic.CellCounting
-import QICLean.ManyBody.Sites.Template.Defs
-import Mathlib.Analysis.Convex.Combination
+module
+
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
+public import QICLean.ManyBody.Sites.Template.Defs
+public import Mathlib.Analysis.Convex.Combination
+public import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Instances of polygonal lattice templates
@@ -36,6 +39,8 @@ Three constructions show that Definition 9.3 admits the templates used later.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open ManyBody (IntRect IsSafe cast_supDist supDist)
 
@@ -155,7 +160,7 @@ noncomputable def Template.ofIntRect {Ctpl : ℝ} {n s₀ : ℕ} (Q : IntRect)
     have hh : ((Q.y₁ + 1 - Q.y₀ : ℤ) : ℝ) ≤ (Q.size : ℤ) := by
       exact_mod_cast Q.height_le_size
     have hs : (Q.size : ℝ) ≤ s₀ := by exact_mod_cast hsize
-    have hsn : (s₀ : ℝ) ≤ n := by nlinarith [show (0 : ℝ) ≤ s₀ from Nat.cast_nonneg _]
+    have hsn : (s₀ : ℝ) ≤ n := by nlinarith only [hC, hn]
     push_cast at hw hh
     have h1 := abs_sub_le_of_mem_Icc (a := (Q.x₀ : ℝ)) (b := Q.x₁) (x := (x.1 : ℝ))
       (y := (y.1 : ℝ)) ⟨by exact_mod_cast hx.1, by exact_mod_cast hx.2.1⟩
@@ -192,8 +197,8 @@ theorem Template.isSeparated_ofIntRect_of_isSafe {Ctpl : ℝ} {n s₀ : ℕ} (Q 
     Sym2.mem_toFinset] at hz
   obtain ⟨w, ⟨e, he, hw⟩, rfl⟩ := hz
   have hfar := hsafe e he w hw x hx
-  rw [← cast_supDist x w.1]
-  have : 4 * D₀ * s₀ < supDist x w.1 := lt_of_le_of_lt hD hfar
+  rw [← cast_supDist x w.val]
+  have : 4 * D₀ * s₀ < supDist x w.val := lt_of_le_of_lt hD hfar
   exact_mod_cast this
 
 /-! ### Unions of templates -/
@@ -275,8 +280,8 @@ noncomputable def Template.omitEmpty {Ctpl : ℝ} {n s₀ : ℕ} (T : Template C
     rw [T.cover, Finset.mem_biUnion] at hx
     obtain ⟨i, -, hi⟩ := hx
     exact Fintype.card_pos_iff.mpr ⟨⟨i, x, hi⟩⟩
-  polygon k := T.polygon ((Fintype.equivFin T.NonemptyPiece).symm k).1
-  sample k := T.sample ((Fintype.equivFin T.NonemptyPiece).symm k).1
+  polygon k := T.polygon ((Fintype.equivFin T.NonemptyPiece).symm k).val
+  sample k := T.sample ((Fintype.equivFin T.NonemptyPiece).symm k).val
   mem_sample k := T.mem_sample _
   piece_diameter k := T.piece_diameter _
   points := T.points
@@ -306,7 +311,7 @@ theorem Template.points_omitEmpty {Ctpl : ℝ} {n s₀ : ℕ} (T : Template Ctpl
 theorem Template.sample_omitEmpty_nonempty {Ctpl : ℝ} {n s₀ : ℕ} (T : Template Ctpl n s₀)
     (hC : 0 ≤ Ctpl) (k : Fin (T.omitEmpty hC).pieceCount) :
     ((T.omitEmpty hC).sample k).Nonempty :=
-  ((Fintype.equivFin T.NonemptyPiece).symm k).2
+  ((Fintype.equivFin T.NonemptyPiece).symm k).property
 
 /-- Omission never increases the number of pieces. -/
 theorem Template.pieceCount_omitEmpty_le {Ctpl : ℝ} {n s₀ : ℕ} (T : Template Ctpl n s₀)

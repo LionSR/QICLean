@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.AddPair
-import QICLean.Circuit.Party.Syntax.PartyCircuit
-import QICLean.Circuit.Core.GateSum
+module
+
+public import QICLean.Circuit.Party.Syntax.AddPair
+public import QICLean.Circuit.Party.Syntax.PartyCircuit
+public import QICLean.Circuit.Core.GateSum
+public import QICLean.Analysis.Norm.VectorPreparation
 
 /-!
 # Pair sources and pair effects
@@ -57,6 +60,8 @@ pair effect is its adjoint (`PairEffectGate.op_gate`).
 * Polynomial-PEPS manuscript (September 24, 2026), `04-compression.tex`, lines 21–36 (gates),
   32–35 (pair sources and effects), 53–70 (Lemma 5.1).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator
@@ -433,6 +438,16 @@ def ofAddPair {p q : P} (hpq : p ≠ q) (α β : Type) [Fintype α] [DecidableEq
 /-- The source with the same data in the opposite direction: it prepares the vector that the
 effect removes. -/
 def toSourceGate (g : PairEffectGate D X Y) : SourceGate D Y X where
+  toPairSource := g.toPairSource
+  cell_eq := g.cell_eq
+  leftEquiv := g.leftEquiv
+  rightEquiv := g.rightEquiv
+  outside s hs := (g.outside s hs).symm
+
+/-- The pair effect with the same data as a source, in the opposite direction: the inverse of
+`PairEffectGate.toSourceGate`. -/
+def _root_.QuantumCircuit.Party.SourceGate.toPairEffectGate (g : SourceGate D Y X) :
+    PairEffectGate D X Y where
   toPairSource := g.toPairSource
   cell_eq := g.cell_eq
   leftEquiv := g.leftEquiv

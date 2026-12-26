@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.OperatorMean.FiniteTree
+module
+
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
 import QICLean.Analysis.OperatorMean.MeanTreeLogFloorExp
@@ -43,6 +46,8 @@ It also contains the following results.
   `comparator:tree-log-lower`, revision
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section MeanTreeProjectionSectors
 
@@ -268,7 +273,7 @@ theorem re_dotProduct_log_eval_ge_of_projection_mass {P : Matrix n n ℂ}
   change 0 ≤ (star v ⬝ᵥ (CFC.log (T.eval A) *ᵥ v)).re -
     (Real.log b * (1 - (star v ⬝ᵥ (P *ᵥ v)).re) +
       ell * (star v ⬝ᵥ (P *ᵥ v)).re) at hreal
-  nlinarith only [hreal, hmass']
+  linarith only [hreal, hmass']
 
 end Matrix.MeanTree
 end

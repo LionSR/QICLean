@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 import QICLean.Channel.Schmidt.FilterConjugation
 import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Conjugation by a filter commuting with the marginal
@@ -38,6 +43,8 @@ into their common eigenbasis.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexOrder Kronecker Matrix.Norms.L2Operator

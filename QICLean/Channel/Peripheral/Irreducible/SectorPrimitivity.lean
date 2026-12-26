@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.Basic
-import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
+module
+
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
 
 /-!
 # Sector dynamics for cyclic decompositions
@@ -27,6 +29,8 @@ peripheral-spectrum development.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 6.6, Theorem 6.16]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix Finset Complex
@@ -73,14 +77,14 @@ theorem isPrimitive_cornerRestriction_of_isPrimitive
     have hX_ne : X ≠ 0 := (Module.End.hasEigenvector_iff.mp hX).2
     have hX_eq : cornerRestriction P T hInv X = μ • X :=
       (Module.End.mem_eigenspace_iff).1 hX_mem
-    have hX_eq_val : T X.1 = μ • X.1 := congrArg Subtype.val hX_eq
-    have hX_ne_ambient : X.1 ≠ 0 := by
+    have hX_eq_val : T X.val = μ • X.val := congrArg Subtype.val hX_eq
+    have hX_ne_ambient : X.val ≠ 0 := by
       intro h0
       apply hX_ne
       apply Subtype.ext
       simpa using h0
     have hX_eig_ambient : Module.End.HasEigenvalue T μ :=
-      hasEigenvalue_of_eigenvector_eq T μ X.1 hX_eq_val hX_ne_ambient
+      hasEigenvalue_of_eigenvector_eq T μ X.val hX_eq_val hX_ne_ambient
     have hμ_ambient : μ ∈ peripheralEigenvalues T := ⟨hX_eig_ambient, hμnorm⟩
     rw [hPrim] at hμ_ambient
     exact hμ_ambient
@@ -134,14 +138,14 @@ theorem preserves_corner_pow_of_cyclic_decomp
     induction n with
     | zero =>
         intro k X
-        simp only [pow_zero, cyclicIndex_zero, Module.End.one_apply]
+        simp only [pow_zero, cyclicIndex_zero, one_apply_eq_self]
     | succ n ih =>
         intro k X
         calc
           (T ^ (n + 1))
               (P (cyclicIndex k (n + 1)) * X * P (cyclicIndex k (n + 1)))
               = (T ^ n) (T (P (cyclicIndex k (n + 1)) * X * P (cyclicIndex k (n + 1)))) := by
-                  simp only [pow_succ, Module.End.mul_apply]
+                  simp only [pow_succ, mul_apply_eq_comp]
           _ = (T ^ n) (T (P (cyclicIndex k n + 1) * X * P (cyclicIndex k n + 1))) := by
                   rw [cyclicIndex_succ k n]
           _ = (T ^ n) (P (cyclicIndex k n) * T X * P (cyclicIndex k n)) := by
@@ -156,7 +160,7 @@ theorem preserves_corner_pow_of_cyclic_decomp
                             rw [hcyclic (cyclicIndex k n)]
           _ = P k * ((T ^ n) (T X)) * P k := ih k (T X)
           _ = P k * ((T ^ (n + 1)) X) * P k := by
-                  simp only [pow_succ, Module.End.mul_apply]
+                  simp only [pow_succ, mul_apply_eq_comp]
   intro k X
   have hmk : (T ^ m) (P k * X * P k) = P k * ((T ^ m) X) * P k := by
     simpa using hstep m k X
@@ -199,7 +203,7 @@ theorem isIrreducible_restriction_of_cyclic_decomp
     exact hQfull.mpr hR1
 /-- Wolf Theorem 6.6 corollary: the `m`-step dynamics on each cyclic sector is primitive. -/
 theorem isPrimitive_restriction_of_cyclic_decomp
-    {T : MatrixEnd D} [NeZero D] {γ : ℂ}
+    {T : MatrixEnd D} {γ : ℂ}
     (hγprim : IsPrimitiveRoot γ m)
     (hperiph : peripheralEigenvalues T = Set.range (fun j : Fin m => γ ^ (j : ℕ)))
     (P : Fin m → MatrixAlg D)
@@ -241,13 +245,13 @@ theorem isPrimitive_restriction_of_cyclic_decomp
     induction n with
     | zero =>
         intro k
-        simp only [pow_zero, cyclicIndex_zero, Module.End.one_apply]
+        simp only [pow_zero, cyclicIndex_zero, one_apply_eq_self]
     | succ n ih =>
         intro k
         calc
           (T ^ (n + 1)) (P (cyclicIndex k (n + 1)))
               = (T ^ n) (T (P (cyclicIndex k (n + 1)))) := by
-                  simp only [pow_succ, Module.End.mul_apply]
+                  simp only [pow_succ, mul_apply_eq_comp]
           _ = (T ^ n) (T (P (cyclicIndex k n + 1))) := by
                   rw [cyclicIndex_succ k n]
           _ = (T ^ n) (P (cyclicIndex k n)) := by
@@ -287,7 +291,7 @@ theorem preserves_corner_pow_orderOf_of_perm_decomp
     induction n with
     | zero =>
         intro k X
-        simp only [pow_zero, Equiv.Perm.coe_one, id_eq, Module.End.one_apply]
+        simp only [pow_zero, Equiv.Perm.coe_one, id_eq, one_apply_eq_self]
     | succ n ih =>
         intro k X
         calc
@@ -295,7 +299,7 @@ theorem preserves_corner_pow_orderOf_of_perm_decomp
               = (T ^ n) (T (P ((σ ^ (n + 1)) k) * X * P ((σ ^ (n + 1)) k))) := by
                   simp only [
                     pow_succ, Equiv.Perm.coe_mul, Function.comp_apply,
-                    Module.End.mul_apply
+                    mul_apply_eq_comp
                   ]
           _ = (T ^ n) (T (P (σ ((σ ^ n) k)) * X * P (σ ((σ ^ n) k)))) := by
                   simp only [pow_succ', Equiv.Perm.coe_mul, Function.comp_apply]
@@ -310,7 +314,7 @@ theorem preserves_corner_pow_orderOf_of_perm_decomp
                     _ = P ((σ ^ n) k) * T X * P ((σ ^ n) k) := by
                           rw [hperm ((σ ^ n) k)]
           _ = P k * ((T ^ n) (T X)) * P k := ih k (T X)
-          _ = P k * ((T ^ (n + 1)) X) * P k := by simp only [pow_succ, Module.End.mul_apply]
+          _ = P k * ((T ^ (n + 1)) X) * P k := by simp only [pow_succ, mul_apply_eq_comp]
   intro k X
   have hmain :
       (T ^ orderOf σ) (P ((σ ^ orderOf σ) k) * X * P ((σ ^ orderOf σ) k)) =

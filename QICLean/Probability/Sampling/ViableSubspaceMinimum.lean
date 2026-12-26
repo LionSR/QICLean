@@ -3,11 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Tactic.Choose
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
 import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-import Mathlib.Tactic.Choose
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
+import QICLean.Analysis.Subspace.FamilyImage
+import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
 
 /-!
 # Least dimensions of viable subspaces
@@ -18,6 +23,8 @@ the target cannot decrease this minimum. These are the minima used in
 ALVV, arXiv:1602.08828v2, Proposition `prop:albootstrap-ld`, lines
 1112–1128. They require neither a spectral gap nor a compactness argument.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct InnerProductSpace
 
@@ -119,10 +126,8 @@ theorem viable_enlargement_of_close_nested_targets
     (himprove : ∀ (S : Submodule ℂ M) (epsilon : ℝ),
       IsViable (F := F) epsilon S (Tupper.map Tm.toLinearEquiv.toLinearMap) →
       epsilon < 1 →
-      let V := ⨆ j : Fin N, S.map (A j).toLinearMap
-      Module.finrank ℂ V ≤ N * Module.finrank ℂ S ∧
-        IsViable (F := F) (Delta / (1 - epsilon) ^ 2) V
-          (Tlower.map Tm.toLinearEquiv.toLinearMap)) :
+      IsViable (F := F) (Delta / (1 - epsilon) ^ 2) (⨆ j : Fin N, S.map (A j).toLinearMap)
+        (Tlower.map Tm.toLinearEquiv.toLinearMap)) :
     let V := ⨆ j : Fin N, W0.map (A j).toLinearMap
     Module.finrank ℂ V ≤ N * Module.finrank ℂ W0 ∧
       IsViable (F := F) (delta / 2) V (Ginner.map Tm.toLinearEquiv.toLinearMap) := by
@@ -131,7 +136,7 @@ theorem viable_enlargement_of_close_nested_targets
       (Tupper.map Tm.toLinearEquiv.toLinearMap) :=
     (IsCloseTo.trans hW0 ((isCloseTo_map_iff Tm).mpr hupper)
       (by norm_num)).of_le (by linarith only [hdelta1])
-  obtain ⟨hdim, hraw⟩ := himprove W0 (1 / 20) hstart (by norm_num)
+  have hraw := himprove W0 (1 / 20) hstart (by norm_num)
   have hsmall : IsViable (F := F) (delta / 5) V
       (Tlower.map Tm.toLinearEquiv.toLinearMap) :=
     hraw.of_le (by norm_num; linarith only [hDelta, hdelta])
@@ -139,7 +144,9 @@ theorem viable_enlargement_of_close_nested_targets
       (Glower.map Tm.toLinearEquiv.toLinearMap) :=
     (IsCloseTo.trans hsmall ((isCloseTo_map_iff Tm).mpr hlower)
       (by positivity)).of_le (by linarith only [hdelta])
-  exact ⟨hdim, hreturn.of_target_le (Submodule.map_mono hinner)⟩
+  exact ⟨by simpa only [Fintype.card_fin] using
+      finrank_iSup_map_le_card_mul W0 (fun j ↦ (A j).toLinearMap),
+    hreturn.of_target_le (Submodule.map_mono hinner)⟩
 
 end Submodule
 

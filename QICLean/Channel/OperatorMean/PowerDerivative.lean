@@ -3,12 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+module
+
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.IntegralRepresentation
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.Schwarz.TwoPositive
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import QICLean.Analysis.Calculus.NeumannInverse
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import QICLean.Analysis.Resolvent.FunctionalCalculus
 import QICLean.Channel.Positive.NPositiveIntegral
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Analysis.Calculus.ParametricIntegral
+import QICLean.Analysis.Order.LoewnerInverse
 
 /-!
 # The Fréchet derivative of a real power of a positive definite matrix
@@ -55,6 +62,8 @@ The integral normalization `κ_p` is Mathlib's: it is the reciprocal of
 * E. A. Carlen, *Trace inequalities and quantum entropies: an introductory
   course*, Lemma 2.8.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open MeasureTheory Set Filter Topology
@@ -134,17 +143,6 @@ theorem rpow_eq_integral {X : Matrix n n ℂ} (hX : X.PosSemidef) {p : ℝ}
         exact setIntegral_congr_fun measurableSet_Ioi fun t ht ↦
           cfc_rpowIntegrand₀₁_eq_rpowIntegrand hX hp ht
 
-set_option linter.unusedFintypeInType false in
-/-- A positive definite matrix dominates a positive multiple of the identity. -/
-theorem PosDef.exists_pos_smul_one_le {C : Matrix n n ℂ} (hC : C.PosDef) :
-    ∃ c : ℝ, 0 < c ∧ c • (1 : Matrix n n ℂ) ≤ C := by
-  cases isEmpty_or_nonempty n with
-  | inl _ => exact ⟨1, one_pos, le_of_eq (Subsingleton.elim _ _)⟩
-  | inr _ =>
-    obtain ⟨c, hc, hcC⟩ := (CFC.exists_pos_algebraMap_le_iff C
-      hC.isHermitian.isSelfAdjoint).mpr fun x hx ↦ hC.isStrictlyPositive.spectrum_pos hx
-    exact ⟨c, hc, by rwa [Algebra.algebraMap_eq_smul_one] at hcC⟩
-
 /-- A lower bound `c • 1 ≤ C` with `c > 0` bounds the shifted inverse:
 `‖(t + C)⁻¹‖ ≤ (t + c)⁻¹` for `t ≥ 0`. -/
 theorem norm_ringInverse_smul_one_add_le {C : Matrix n n ℂ} {c t : ℝ} (hc : 0 < c)
@@ -220,7 +218,7 @@ private theorem rpow_mul_sq_le_rpowIntegrand {p c t : ℝ} (hc : 0 < c) (ht : 0 
       field_simp; ring
     rw [h1, inv_pow, ← one_div]
     apply one_div_le_one_div_of_le (by positivity)
-    nlinarith
+    nlinarith only [hc, ht]
   rw [Real.rpowIntegrand₀₁]
   calc t ^ p * (2 * (t + c)⁻¹) ^ 2 = 4 * (t ^ p * ((t + c)⁻¹) ^ 2) := by ring
     _ ≤ 4 * (t ^ p * (1 / c * (t⁻¹ - (t + c)⁻¹))) := by gcongr

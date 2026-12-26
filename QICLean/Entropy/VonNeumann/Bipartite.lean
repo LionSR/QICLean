@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Entropy.VonNeumann.Entropy
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Channel.Schmidt.Rank
 import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Entropy of bipartite states with arbitrary finite bases
@@ -34,6 +38,8 @@ strong subadditivity and is proved with it.
   Lemma 11.1. These are independently written proofs from the mathematical
   entropy argument, not adaptations of OpenAI Lean code.
 -/
+
+@[expose] public section
 
 section Bipartite
 
@@ -102,7 +108,7 @@ theorem pure_marginal_entropy_eq (ψ : α × β → ℂ) :
   have hMM : (M * Mᴴ).IsHermitian := Matrix.isHermitian_mul_conjTranspose_self M
   have hMHM : (Mᴴ * M).IsHermitian := Matrix.isHermitian_conjTranspose_mul_self M
   have hconj : ((Mᴴ * M).map (starRingEnd ℂ)).IsHermitian := by
-    rw [isHermitian_map_conj_eq_transpose hMHM]
+    rw [← hMHM.transpose_eq_map_conj]
     exact hMHM.transpose
   rw [vonNeumannEntropy_congr (Matrix.partialTraceRight_vecMulVec_eq ψ) _ hMM,
     vonNeumannEntropy_congr (partialTraceLeft_vecMulVec_eq_map_conj ψ) _ hconj]

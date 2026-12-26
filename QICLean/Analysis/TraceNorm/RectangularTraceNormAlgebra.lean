@@ -3,10 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.Variational
+module
+
+public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.Isometry.FramePerturbation
-import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Algebra of the trace norm on rectangular and general finite matrices
@@ -22,6 +28,8 @@ states*, Theorem 5.2, `04-compression.tex:518–561`, immutable revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 No OpenAI Lean code is copied or adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator Kronecker ComplexOrder
 
@@ -175,6 +183,17 @@ theorem matrixHermitianPart_isHermitian {k : Type*} [Fintype k]
   simp [matrixHermitianPart, Matrix.IsHermitian, Matrix.conjTranspose_add,
     Matrix.conjTranspose_smul, add_comm]
 
+/-- Against a Hermitian matrix, a matrix and its Hermitian part have the same real trace
+pairing. -/
+theorem IsHermitian.re_trace_mul_matrixHermitianPart {k : Type*} [Fintype k] {ρ : Matrix k k ℂ}
+    (hρ : ρ.IsHermitian) (X : Matrix k k ℂ) :
+    (ρ * matrixHermitianPart X).trace.re = (ρ * X).trace.re := by
+  have h1 : (ρ * Xᴴ).trace = star (ρ * X).trace := by
+    rw [← trace_conjTranspose (ρ * X), conjTranspose_mul, hρ.eq, trace_mul_comm]
+  rw [matrixHermitianPart, Matrix.mul_smul, trace_smul, Matrix.mul_add, trace_add, h1,
+    Complex.star_def, Complex.add_conj]
+  simp
+
 /-- Every square complex matrix decomposes into its Hermitian part and `I` times the Hermitian
 part of `-I • A`. -/
 theorem eq_matrixHermitianPart_add_I_smul {k : Type*} [Fintype k] (A : Matrix k k ℂ) :
@@ -195,6 +214,25 @@ theorem traceNorm_matrixHermitianPart_le (A : Matrix n n ℂ) :
   rw [traceNorm_conjTranspose] at htri
   norm_num
   linarith only [htri]
+
+/-- A linear map that multiplies the trace norms of the two Hermitian parts of `X` by at most `c`
+multiplies the trace norm of `X` by at most `2 c`. -/
+theorem traceNorm_map_le_two_mul_of_matrixHermitianPart [DecidableEq m]
+    (R : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ)
+    {c : ℝ} (hc : 0 ≤ c) {X : Matrix n n ℂ}
+    (hH : traceNorm (R (matrixHermitianPart X)) ≤ c * traceNorm (matrixHermitianPart X))
+    (hK : traceNorm (R (matrixHermitianPart (-Complex.I • X))) ≤
+      c * traceNorm (matrixHermitianPart (-Complex.I • X))) :
+    traceNorm (R X) ≤ c * (2 * traceNorm X) := by
+  have hK' : traceNorm (matrixHermitianPart (-Complex.I • X)) ≤ traceNorm X := by
+    simpa only [traceNorm_smul, norm_neg, Complex.norm_I, one_mul] using
+      traceNorm_matrixHermitianPart_le (-Complex.I • X)
+  have h := traceNorm_add_le (R (matrixHermitianPart X))
+    (Complex.I • R (matrixHermitianPart (-Complex.I • X)))
+  rw [← map_smul, ← map_add, ← eq_matrixHermitianPart_add_I_smul, map_smul, traceNorm_smul,
+    Complex.norm_I, one_mul] at h
+  linarith [mul_le_mul_of_nonneg_left (traceNorm_matrixHermitianPart_le X) hc,
+    mul_le_mul_of_nonneg_left hK' hc]
 
 omit [Fintype m] in
 /-- Relative to a Hermitian target, replacing an arbitrary matrix by its Hermitian part
@@ -268,11 +306,16 @@ theorem compressedDensity_trace_energy_perturbation (τ σ K : Matrix n n ℂ) (
 omit [Fintype m] in
 /-- A positive approximate solution can be repaired to an exact density at trace-norm cost
 at most twice its error from any trace-one target. -/
-theorem exists_normalizedPositiveMatrix_close_of_close (x₀ : n) (τ σ : Matrix n n ℂ) (ε : ℝ)
+theorem exists_normalizedPositiveMatrix_close_of_close (τ σ : Matrix n n ℂ) (ε : ℝ)
     (hτtrace : τ.trace = 1) (hσpsd : σ.PosSemidef)
     (hclose : traceNorm (σ - τ) ≤ ε) :
     ∃ σ₀ : Matrix n n ℂ, σ₀.PosSemidef ∧ σ₀.trace = 1 ∧
       traceNorm (σ₀ - τ) ≤ 2 * ε := by
+  have : Nonempty n := by
+    by_contra h
+    have := not_nonempty_iff.mp h
+    simp [Matrix.trace] at hτtrace
+  let x₀ : n := Classical.arbitrary n
   let σ₀ := Matrix.normalizePosSemidef x₀ σ
   have htrace := (compressedDensity_trace_energy_perturbation τ σ 0 ε hclose).1
   have hdefect : |1 - σ.trace.re| ≤ ε := by
@@ -313,12 +356,10 @@ theorem hermitian_traceNorm_le_iff_exists_posSemidef_sub
           traceNorm P + traceNorm (-N) := by
         simpa only [sub_eq_add_neg] using traceNorm_add_le P (-N)
       _ = P.trace.re + N.trace.re := by
-        rw [show -N = (-1 : ℂ) • N by module, traceNorm_smul,
-          traceNorm_eq_re_trace_abs,
+        rw [traceNorm_neg, traceNorm_eq_re_trace_abs,
           CFC.abs_of_nonneg _ hP.nonneg,
           traceNorm_eq_re_trace_abs,
           CFC.abs_of_nonneg _ hN.nonneg]
-        norm_num
       _ ≤ η := htrace
 
 omit [Fintype m] in
@@ -331,8 +372,7 @@ theorem traceNorm_sub_le_two_of_posSemidef
     traceNorm (A - B) ≤ traceNorm A + traceNorm (-B) := by
       simpa only [sub_eq_add_neg] using traceNorm_add_le A (-B)
     _ = 2 := by
-      rw [show -B = (-1 : ℂ) • B by simp, traceNorm_smul, norm_neg, norm_one,
-        one_mul, traceNorm_eq_re_trace_of_posSemidef hA,
+      rw [traceNorm_neg, traceNorm_eq_re_trace_of_posSemidef hA,
         traceNorm_eq_re_trace_of_posSemidef hB, hAt, hBt]
       norm_num
 

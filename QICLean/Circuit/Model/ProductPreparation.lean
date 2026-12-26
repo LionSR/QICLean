@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Circuit.Model.Unitary
 import QICLean.Circuit.Gate.PartialIsometryDilation
-import QICLean.Circuit.Model.Unitary
 
 /-!
 # Preparation from a product basis vector
@@ -37,6 +39,8 @@ depth stays `T` instead of `T + 2`, and the depth-two circuit of one-site unitar
   prepared in depth `T` is a multiple of a unitary circuit of depth at most `T` applied to a
   product basis vector.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

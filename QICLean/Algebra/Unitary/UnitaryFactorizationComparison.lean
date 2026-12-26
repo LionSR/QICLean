@@ -3,10 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Analysis.Complex.Order
-import Mathlib.LinearAlgebra.Matrix.Hermitian
 
 /-!
 # Comparison of unitary factorizations
@@ -33,6 +37,8 @@ Moved from TNLean,
 `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/ArbitraryPhysicalMixedHermitianGauge.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace Matrix
 
@@ -106,19 +112,3 @@ theorem unitaryFactorizationComparison_right_reference
     (unitaryFactorizationComparison_of_reference_eq_one R g h 1 (g * h) (hR (g * h))).symm
 
 end Matrix
-
-section
-
-open scoped Matrix BigOperators ComplexOrder
-
-
-/-- A unitary matrix squaring to the identity is Hermitian. -/
-theorem Matrix.isHermitian_of_mem_unitaryGroup_of_mul_self_eq_one {n : Type*} [Fintype n]
-    [DecidableEq n] {u : Matrix n n ℂ} (hu : u ∈ Matrix.unitaryGroup n ℂ) (hu2 : u * u = 1) :
-    u.IsHermitian := by
-  have h : star u * u = 1 := Matrix.mem_unitaryGroup_iff'.mp hu
-  calc uᴴ = uᴴ * (u * u) := by rw [hu2, Matrix.mul_one]
-    _ = (star u * u) * u := by rw [Matrix.star_eq_conjTranspose, Matrix.mul_assoc]
-    _ = u := by rw [h, Matrix.one_mul]
-
-end

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
 import QICLean.Channel.Peripheral.Projection.JordanBlocks
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
+import QICLean.Spectral.Jordan.JordanBasis
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
@@ -56,6 +59,8 @@ Equation (6.65).
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 128--256.
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder
 open Matrix
 
@@ -84,31 +89,6 @@ finite. -/
 theorem finite_hasEigenvalue_and_norm_ne_one (f : Module.End ℂ V) :
     {μ | f.HasEigenvalue μ ∧ ‖μ‖ ≠ 1}.Finite :=
   f.finite_hasEigenvalue.subset fun _ h ↦ h.1
-
-omit [FiniteDimensional ℂ V] in
-/-- The maximal generalized eigenspace of a non-eigenvalue is trivial. -/
-theorem maxGenEigenspace_eq_bot_of_not_hasEigenvalue {f : Module.End ℂ V} {μ : ℂ}
-    (h : ¬ f.HasEigenvalue μ) : f.maxGenEigenspace μ = ⊥ := by
-  by_contra hne
-  obtain ⟨x, hx, hx0⟩ := (Submodule.ne_bot_iff _).mp hne
-  obtain ⟨k, hk⟩ := (f.mem_maxGenEigenspace μ x).mp hx
-  apply h
-  have hgen : f.HasGenEigenvalue μ k := (Submodule.ne_bot_iff _).mpr
-    ⟨x, (Module.End.mem_genEigenspace).mpr ⟨k, le_refl _, LinearMap.mem_ker.mpr hk⟩, hx0⟩
-  exact f.hasEigenvalue_of_hasGenEigenvalue hgen
-
-/-- The generalized eigenspaces over the eigenvalues already span the whole
-space (over an algebraically closed field, non-eigenvalues contribute trivial
-summands). -/
-theorem iSup_maxGenEigenspace_hasEigenvalue_eq_top (f : Module.End ℂ V) :
-    ⨆ μ ∈ {μ | f.HasEigenvalue μ}, f.maxGenEigenspace μ = ⊤ := by
-  apply top_unique
-  rw [← f.iSup_maxGenEigenspace_eq_top]
-  refine iSup_le fun μ ↦ ?_
-  by_cases hμ : f.HasEigenvalue μ
-  · exact le_biSup f.maxGenEigenspace hμ
-  · rw [maxGenEigenspace_eq_bot_of_not_hasEigenvalue hμ]
-    exact bot_le
 
 /-- The peripheral and non-peripheral spectral subspaces are complementary:
 the generalized eigenspaces are independent and span the whole space.  This is
@@ -330,7 +310,7 @@ end Module.End
 
 namespace IsPositiveMap
 
-variable {D : ℕ} [NeZero D]
+variable {D : ℕ}
   {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
 /-- **Wolf Proposition 6.2, subspace form**: for a positive trace-preserving
@@ -346,7 +326,7 @@ theorem maxGenEigenspace_eq_eigenspace_of_norm_eq_one
   intro X hX
   obtain ⟨k, hk⟩ := (T.mem_maxGenEigenspace μ X).mp hX
   have h := hPos.peripheral_Jordan_trivial_of_tracePreserving hTP μ hμ k X hk
-  rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply] at h
+  rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self] at h
   exact Module.End.mem_eigenspace_iff.mpr (sub_eq_zero.mp h)
 
 /-- **Wolf Equation (6.65) for positive trace-preserving maps**: the

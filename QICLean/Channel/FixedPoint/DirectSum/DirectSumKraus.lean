@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
+module
+
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
 import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.PositiveMapProperties
+import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
 # Kraus maps between finite sums of matrix algebras
@@ -30,6 +35,8 @@ the particular transported vertical-sector maps are separate.
 * `Matrix.IsKrausDirectSumMap.map_posSemidef`: complete positivity preserves
   positive-semidefinite families.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder
 

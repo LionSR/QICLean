@@ -4,8 +4,6 @@
 The following explicit parameters support the common-threshold choice and
 final refinement of the degenerate-ground-space algorithm
 in~\cite{Arad2016RigorousRG}.
-They do not supply the physical reference subspaces or identify the
-iteration count printed in the source.
 
 \begin{lemma}[Internal accuracy and projected trial energy]
     \label{lem:viable_refinement_error_parameters}
@@ -50,8 +48,6 @@ iteration count printed in the source.
         \xi\sqrt{\max\{L-1,0\}b^2} & \le\frac p{48},                        \\
         \sqrt{Lrb}\,\xi            & <10^{-4}\eta D_{\rm filter}^{-12}.
     \end{align*}
-    The last assertion retains the comparison $r\le b$ between the
-    dimension and the all-vector bond of the same reference subspace.
 \end{lemma}
 \begin{proof}\leanok
     Both square roots in the displayed estimates are at most
@@ -98,8 +94,7 @@ iteration count printed in the source.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    Exponentiate the assumed inequality and use
-    $e^{p(b_0+\log X)}=e^{pb_0}X^p$.
+    Exponentiate.
 \end{proof}
 
 \begin{lemma}[Inverse accuracies in the final refinement]
@@ -120,8 +115,6 @@ iteration count printed in the source.
         \frac1{\varepsilon} & =65536x^3y+32768x^2
         \le98304(1+x)^3(1+y).
     \end{align*}
-    Thus both inverse accuracies have polynomial bounds in the
-    norm-to-gap ratio and inverse requested error.
 \end{lemma}
 \begin{proof}\leanok
     Substitution gives the identities. After expansion, each difference

@@ -3,6 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
@@ -29,6 +33,8 @@ The finite comparison is the tensor-order step in OpenAI,
 `07-comparators.tex`, proof of `comparator:sharp-upper`, lines 405–412,
 revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder MatrixOrder
 
@@ -73,8 +79,7 @@ theorem Matrix.piKronecker_mono
     intro I _ A B hA hAB
     have htail := ih (Fin.tail A) (Fin.tail B)
       (fun i ↦ hA i.succ) (fun i ↦ hAB i.succ)
-    have htailPSD := Matrix.piKronecker_posSemidef
-      (Fin.tail A) (fun i ↦ hA i.succ)
+    have htailPSD := Matrix.PosSemidef.piKronecker (H := Fin.tail A) (fun i ↦ hA i.succ)
     have hB₀ : (B 0).PosSemidef :=
       Matrix.nonneg_iff_posSemidef.mp ((hA 0).nonneg.trans (hAB 0))
     rw [Matrix.le_iff,
@@ -172,7 +177,7 @@ theorem Matrix.piKronecker_add_sub_posSemidef
     intro I _ A B _ _
     have hEq : Matrix.piKronecker B = Matrix.piKronecker A :=
       congrArg Matrix.piKronecker (Subsingleton.elim B A)
-    have hpos := Matrix.piKronecker_posSemidef A (fun i ↦ Fin.elim0 i)
+    have hpos := Matrix.PosSemidef.piKronecker (H := A) (fun i ↦ Fin.elim0 i)
     rw [hEq, sub_self]
     exact ⟨hpos.add hpos, Matrix.PosSemidef.zero⟩
   | succ N ih =>
@@ -191,13 +196,3 @@ theorem Matrix.piKronecker_add_sub_posSemidef
         Matrix.submatrix_sub, Pi.sub_apply, Pi.sub_apply, Matrix.piKronecker_submatrix_cons,
         Matrix.piKronecker_submatrix_cons]
       exact h.2
-
-/-- Tensor-copy specialization of two-sided PSD domination, including zero copies. -/
-theorem Matrix.piKronecker_const_add_sub_posSemidef
-    {n : Type*} [Finite n] (N : ℕ) {A B : Matrix n n ℂ}
-    (hadd : (A + B).PosSemidef) (hsub : (A - B).PosSemidef) :
-    (Matrix.piKronecker (fun _ : Fin N ↦ A) +
-      Matrix.piKronecker (fun _ : Fin N ↦ B)).PosSemidef ∧
-    (Matrix.piKronecker (fun _ : Fin N ↦ A) -
-      Matrix.piKronecker (fun _ : Fin N ↦ B)).PosSemidef :=
-  Matrix.piKronecker_add_sub_posSemidef _ _ (fun _ ↦ hadd) (fun _ ↦ hsub)

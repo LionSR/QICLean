@@ -3,6 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Probability.PoissonWord.PoissonWordCounts
 import QICLean.Probability.FiniteUniformConditioning
 import QICLean.Probability.PoissonWord.IndependentCounts
 
@@ -18,6 +21,8 @@ This is a fixed-time characterization relevant to `09-amplification.tex`,
 lines 49–54 and 237–253 of the area-law manuscript. It does not construct
 event times, a process with independent increments, or a pathwise clock coupling.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -47,7 +52,6 @@ theorem measure_countEvent_pos (t : ℝ≥0) (ht : 0 < t) (n : ι → ℕ) :
   constructor
   · exact_mod_cast Fintype.card_pos_iff.mpr (countFiber_nonempty n)
   · apply ENNReal.ofReal_pos.mpr
-    have ht' : (0 : ℝ) < t := by exact_mod_cast ht
     unfold weight
     positivity
 
@@ -81,7 +85,7 @@ theorem countsThenUniform_eq_measure (t : ℝ≥0) : countsThenUniform (ι := ι
   intro w
   rw [countsThenUniform, Measure.sum_apply _ (measurableSet_singleton w),
     tsum_eq_single (countVector w)]
-  · rw [Measure.smul_apply, smul_eq_mul, Measure.pi_singleton,
+  · rw [smul_apply, smul_eq_mul, Measure.pi_singleton,
       ← measure_countEvent_eq_prod]
     have hw : {w} ⊆ countEvent (countVector w) := Set.singleton_subset_iff.mpr rfl
     by_cases h : measure ι t (countEvent (countVector w)) = 0
@@ -96,7 +100,7 @@ theorem countsThenUniform_eq_measure (t : ℝ≥0) : countsThenUniform (ι := ι
     have hz : ProbabilityTheory.uniformOn (countEvent n) {w} = 0 :=
       (ProbabilityTheory.uniformOn_eq_zero_iff (finite_countEvent n)).mpr
         (Set.inter_singleton_eq_empty.mpr hw)
-    simp [Measure.smul_apply, hz]
+    simp [hz]
 
 /-- The count-and-order sampler is a probability measure at every nonnegative time. -/
 instance instIsProbabilityMeasureCountsThenUniform (t : ℝ≥0) :

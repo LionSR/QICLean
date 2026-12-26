@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.OperatorMean.MeanDerivative
 import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import Mathlib.LinearAlgebra.Matrix.Bilinear
-import QICLean.Channel.OperatorMean.MeanDerivative
 
 /-!
 # Rectangular intertwining of a geometric-mean derivative
@@ -24,6 +26,8 @@ It also contains the following results.
 * `Matrix.rpowDeriv_intertwine`, `Matrix.rpowDeriv_compress`: intertwining the derivative of a
   matrix power.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
@@ -165,7 +169,7 @@ theorem geomMeanDerivRight_intertwine
       Matrix.mul_assoc J (A₂ ^ (-(1 / 2) : ℝ) * B₂) (A₂ ^ (-(1 / 2) : ℝ))]
   have hsandwich (s : ℝ) (X : Matrix m m ℂ) :
       A₁ ^ s * (J * X * Jᴴ) * A₁ ^ s = J * (A₂ ^ s * X * A₂ ^ s) * Jᴴ :=
-    (hA₁.rpow_isHermitian s).sandwich_intertwine (hA₂.rpow_isHermitian s) J (hpow s) X
+    (isHermitian_rpow _ s).sandwich_intertwine (isHermitian_rpow _ s) J (hpow s) X
   rw [hsandwich,
     rpowDeriv_intertwine (hA₁.whiten hB₁) (hA₂.whiten hB₂) J hwhite hp, hsandwich]
 

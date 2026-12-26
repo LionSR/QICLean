@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
-import QICLean.Channel.Positive.ProjectiveTraceContraction
-import QICLean.Analysis.FixedPoint.DensityRetract
+module
+
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Positive.ProjectiveTraceContraction
+public import QICLean.Analysis.FixedPoint.DensityRetract
+public import Mathlib.Analysis.Matrix.Normed
 import QICLean.Analysis.FixedPoint.CompactConvexFixedPoint
-import Mathlib.Analysis.Matrix.Normed
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
@@ -57,6 +59,8 @@ eigenvector of a positive linear map `E`.
 
 -/
 
+@[expose] public section
+
 section BrouwerDensityMatrices
 
 /-!
@@ -64,8 +68,8 @@ section BrouwerDensityMatrices
 
 This module derives Brouwer's fixed-point theorem for the compact convex set of
 density matrices from the general retract-based fixed-point theorem proved in
-`TNLean.Topology.CompactRetractFixedPoint` and the explicit density-matrix
-retraction from `TNLean.Channel.DensityRetract`.
+`QICLean.Analysis.FixedPoint.CompactConvexFixedPoint` and the explicit density-matrix
+retraction from `QICLean.Analysis.FixedPoint.DensityRetract`.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.Elementwise
@@ -259,7 +263,7 @@ theorem normMap_eq
 The key input is that for PSD matrices, `trace = 0` iff the matrix is zero.
 -/
 theorem normMap_mem_densityMatrices
-    {D : ℕ} [NeZero D]
+    {D : ℕ}
     {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hEpos : IsPositiveMap (n := Fin D) E)
     (hNZ : ∀ ρ ∈ densityMatrices D, E ρ ≠ 0) :
@@ -314,7 +318,7 @@ theorem continuousAt_normMap
 
 /-- `normMap` is continuous on density matrices, assuming the denominator never vanishes there. -/
 theorem continuousOn_normMap_densityMatrices
-    {D : ℕ} [NeZero D]
+    {D : ℕ}
     {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
     (hEpos : IsPositiveMap (n := Fin D) E)
     (hNZ : ∀ ρ ∈ densityMatrices D, E ρ ≠ 0) :

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Circuit
+module
+
+public import QICLean.Circuit.Core.Circuit
 
 /-!
 # Local properties of circuits and trace preservation
@@ -39,6 +41,8 @@ outcomes. This is proved by induction from the trace preservation of a layer.
   `QuantumCircuit.Circuit.dual_eq_of_subsingleton` — a circuit of local families with one index
   each has one branch, and its Heisenberg picture is conjugation by its Kraus operator.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Exact operator norm of rectangular Kronecker products
@@ -20,12 +24,11 @@ space is allowed.
 * `Matrix.exists_product_unit_attains_kronecker`: product maximizers.
 * `Matrix.norm_kronecker_apply_vecKron_eq_iff`: characterization of maximizing
   product unit vectors for nonzero factors.
-* `Matrix.l2_opNorm_kronecker_one_rect` and `Matrix.l2_opNorm_one_kronecker_rect`:
-  identity amplification.
 * `Matrix.l2_opNorm_kronecker_sub_left`, `Matrix.l2_opNorm_kronecker_sub_right` and
   `Matrix.l2_opNorm_kronecker_sub_le_min`: perturbing one or both factors.
-* `Matrix.l2_opNorm_reindex_rect`: independent row and column relabelling.
 -/
+
+@[expose] public section
 
 open scoped Kronecker Matrix.Norms.L2Operator
 
@@ -112,27 +115,5 @@ theorem l2_opNorm_kronecker_sub_le_min (A C : Matrix m n ℂ) (B D : Matrix p q 
       dist_triangle (A ⊗ₖ B) (C ⊗ₖ B) (C ⊗ₖ D)
   · simpa only [dist_eq_norm, l2_opNorm_kronecker_sub_left, l2_opNorm_kronecker_sub_right] using
       dist_triangle (A ⊗ₖ B) (A ⊗ₖ D) (C ⊗ₖ D)
-
-/-- Tensoring on the right with the identity on a nonempty space preserves
-the Euclidean operator norm of a rectangular matrix. -/
-theorem l2_opNorm_kronecker_one_rect [Nonempty q] (A : Matrix m n ℂ) :
-    ‖A ⊗ₖ (1 : Matrix q q ℂ)‖ = ‖A‖ := by
-  rw [l2_opNorm_kronecker, CStarRing.norm_one, mul_one]
-
-/-- Tensoring on the left with the identity on a nonempty space preserves
-the Euclidean operator norm of a rectangular matrix. -/
-theorem l2_opNorm_one_kronecker_rect [Nonempty q] (A : Matrix m n ℂ) :
-    ‖(1 : Matrix q q ℂ) ⊗ₖ A‖ = ‖A‖ := by
-  rw [l2_opNorm_kronecker, CStarRing.norm_one, one_mul]
-
-/-- Independent bijective relabellings of rows and columns preserve the
-Euclidean operator norm of a rectangular matrix. -/
-theorem l2_opNorm_reindex_rect (e : m ≃ p) (f : n ≃ q) (A : Matrix m n ℂ) :
-    ‖reindex e f A‖ = ‖A‖ := by
-  apply le_antisymm (l2_opNorm_reindex_le e f A)
-  have h : reindex e.symm f.symm (reindex e f A) = A := by
-    ext i j
-    simp [reindex_apply]
-  simpa only [h] using l2_opNorm_reindex_le e.symm f.symm (reindex e f A)
 
 end Matrix

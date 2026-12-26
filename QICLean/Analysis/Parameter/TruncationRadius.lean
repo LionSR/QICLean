@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Log.Base
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
 # The base truncation radius
@@ -17,7 +19,8 @@ constant `C₁` chosen from `B, C₀, c, g` alone.
 
 ## Main results
 
-* `ManyBody.exists_truncationConstant`.
+* `Real.mul_exp_neg_truncationRadiusConstant_le`: the choice of the base radius with the explicit
+  constant `C₁ = Real.truncationRadiusConstant B C₀ c g`.
 
 ## References
 
@@ -27,6 +30,8 @@ constant `C₁` chosen from `B, C₀, c, g` alone.
   Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 namespace Real
 
 /-- `K / 2 ≤ 2^K` for `K ≥ 0`. -/
@@ -35,7 +40,7 @@ theorem half_le_two_rpow {K : ℝ} (hK : 0 ≤ K) : K / 2 ≤ (2 : ℝ) ^ K := b
   have h1 := Real.add_one_le_exp (Real.log 2 * K)
   have h2 : (1 / 2 : ℝ) < Real.log 2 := by
     have := Real.log_two_gt_d9; linarith
-  nlinarith
+  nlinarith only [hK, h1, h2]
 
 /-- The base-radius constant `C₁ = (β / (c / 2))²` with `β = 1002 + 2 B C₀ / min {1, g / 4}`
 (`03-quasilocal.tex`, lines 480–485). -/
@@ -44,7 +49,6 @@ noncomputable def truncationRadiusConstant (B C₀ c g : ℝ) : ℝ :=
 
 theorem truncationRadiusConstant_pos {B C₀ c g : ℝ} (hB : 0 ≤ B) (hC₀ : 0 ≤ C₀) (hc : 0 < c)
     (hg : 0 < g) : 0 < truncationRadiusConstant B C₀ c g := by
-  have hm : 0 < min 1 (g / 4) := lt_min one_pos (by positivity)
   unfold truncationRadiusConstant
   positivity
 
@@ -80,7 +84,7 @@ theorem mul_exp_neg_truncationRadiusConstant_le {B C₀ c g : ℝ} (hB : 0 ≤ B
     refine Real.exp_le_exp.mpr ?_
     have := mul_le_mul_of_nonneg_left hr (by positivity : (0 : ℝ) ≤ c / 2)
     have heq : c / 2 * (β / (c / 2) * Real.log n) = β * Real.log n := by field_simp
-    nlinarith
+    linarith
   -- `B s n^{-β} ≤ B C₀ n^{2-β} = B C₀ n^{-K} n^{-1000}`.
   have hbound : B * s * Real.exp (-(c / 2 * (r₀ : ℝ) ^ (1 / 2 : ℝ))) ≤
       B * C₀ * n ^ (-K) * n ^ (-1000 : ℝ) := by
@@ -114,17 +118,5 @@ theorem mul_exp_neg_truncationRadiusConstant_le {B C₀ c g : ℝ} (hB : 0 ≤ B
           gcongr
           · exact hBnK.trans (min_le_right _ _)
       _ = g / 4 := mul_one _
-
-/-- **Choice of the base radius** (`03-quasilocal.tex`, lines 480–485). For `B, C₀ ≥ 0`,
-`c > 0` and `g > 0` there is `C₁ > 0` such that for every real `n ≥ 2` and every
-`0 ≤ s ≤ C₀ n²`, with `r₀ = ⌈C₁ (log n)²⌉`,
-`B s e^{-(c/2) √r₀} ≤ min {n^{-1000}, g / 4}`. -/
-theorem exists_truncationConstant {B C₀ c g : ℝ} (hB : 0 ≤ B) (hC₀ : 0 ≤ C₀) (hc : 0 < c)
-    (hg : 0 < g) :
-    ∃ C₁ : ℝ, 0 < C₁ ∧ ∀ n : ℝ, 2 ≤ n → ∀ s : ℝ, 0 ≤ s → s ≤ C₀ * n ^ 2 →
-      B * s * Real.exp (-(c / 2 * ((⌈C₁ * Real.log n ^ 2⌉₊ : ℕ) : ℝ) ^ (1 / 2 : ℝ))) ≤
-        min (n ^ (-1000 : ℝ)) (g / 4) :=
-  ⟨_, truncationRadiusConstant_pos hB hC₀ hc hg, fun _ hn _ _ hsn =>
-    mul_exp_neg_truncationRadiusConstant_le hB hC₀ hc hg hn hsn⟩
 
 end Real

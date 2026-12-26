@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Complex.Exponential
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.Norm.NormedRingTelescoping
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Traces of powers and ordered products near an idempotent
@@ -46,6 +51,8 @@ Moved from TNLean, `TNLean/Algebra/IdempotentTracePerturbation.lean` and
 * `IsIdempotentElem.exists_norm_trace_pow_sub_one_le_sq` — the constant-factor real-`α`
   specialization for `T^M`.
 -/
+
+@[expose] public section
 
 namespace IsIdempotentElem
 
@@ -117,10 +124,6 @@ private theorem perturbedProduct_const (Z : R) (M : ℕ) :
     perturbedProduct e (fun _ => Z) M = (e + Z) ^ M :=
   prod_range_const (e + Z) M
 
-private theorem complementProduct_const (Z : R) (M : ℕ) :
-    complementProduct e (fun _ => Z) M = ((1 - e) * Z * (1 - e)) ^ M :=
-  prod_range_const ((1 - e) * Z * (1 - e)) M
-
 private theorem product_mul_self (he : IsIdempotentElem e) (Z : ℕ → R)
     (hZ : ∀ j, e * Z j * e = 0) (P : R) (M : ℕ) :
     P * perturbedProduct e Z (M + 1) * e =
@@ -153,12 +156,6 @@ private theorem norm_mul_prod_le {f : R} (W : ℕ → R) {ζ : ℝ}
       _ ≤ ‖f‖ * ζ ^ M * ζ := mul_le_mul ih (hW M) (norm_nonneg _) (by positivity)
       _ = ‖f‖ * ζ ^ (M + 1) := by ring
 
-/-- `‖f (f Z f)^M‖ ≤ ‖f‖ ζ^M` when `‖f Z f‖ ≤ ζ`. -/
-theorem norm_mul_pow_le {f W : R} {ζ : ℝ} (hW : ‖W‖ ≤ ζ) (M : ℕ) :
-    ‖f * W ^ M‖ ≤ ‖f‖ * ζ ^ M := by
-  rw [← prod_range_const W M]
-  exact norm_mul_prod_le (fun _ => W) (fun _ => hW) M
-
 private theorem norm_complementProduct_le (Z : ℕ → R) {ζ : ℝ}
     (hζ : ∀ j, ‖(1 - e) * Z j * (1 - e)‖ ≤ ζ) (M : ℕ) :
     ‖(1 - e) * complementProduct e Z M‖ ≤ ‖1 - e‖ * ζ ^ M :=
@@ -179,7 +176,6 @@ private theorem norm_self_mul_product_le (he : IsIdempotentElem e) (Z : ℕ → 
   set k := β * β' / (1 - ζ) with hk
   have hk0 : 0 ≤ k := by positivity
   set t := ‖e‖
-  have ht : 0 ≤ t := norm_nonneg _
   induction M with
   | zero =>
     simp only [perturbedProduct_zero, pow_zero, mul_one, hee, sub_self, norm_zero,
@@ -219,24 +215,6 @@ private theorem norm_self_mul_product_le (he : IsIdempotentElem e) (Z : ℕ → 
             exact mul_le_mul_of_nonneg_left (le_mul_of_one_le_right (by positivity) hρ1)
               (by positivity)
 
-section ConstantRowBounds
-
-variable {Z : R}
-
-/-- **The `e`-row of the powers.** With `e Z e = 0`, `‖f Z e‖ ≤ β`, `‖e Z f‖ ≤ β'`,
-`‖f Z f‖ ≤ ζ < 1`, and `ρ = 1 + β β' / (1 - ζ)`, the blocks of `T^M = (e + Z)^M` satisfy
-`‖e T^M e - e‖ ≤ ‖e‖ (ρ^M - 1)` and `‖e T^M f‖ ≤ ‖e‖ β' / (1 - ζ) ρ^M`. -/
-theorem norm_self_mul_add_pow_le (he : IsIdempotentElem e) (hZ : e * Z * e = 0) {β β' ζ : ℝ}
-    (hβ : ‖(1 - e) * Z * e‖ ≤ β) (hβ' : ‖e * Z * (1 - e)‖ ≤ β')
-    (hζ : ‖(1 - e) * Z * (1 - e)‖ ≤ ζ) (hζ1 : ζ < 1) (M : ℕ) :
-    ‖e * (e + Z) ^ M * e - e‖ ≤ ‖e‖ * ((1 + β * β' / (1 - ζ)) ^ M - 1) ∧
-      ‖e * (e + Z) ^ M * (1 - e)‖ ≤ ‖e‖ * β' / (1 - ζ) * (1 + β * β' / (1 - ζ)) ^ M := by
-  simpa only [perturbedProduct_const] using
-    norm_self_mul_product_le he (fun _ => Z) (fun _ => hZ)
-      (fun _ => hβ) (fun _ => hβ') (fun _ => hζ) hζ1 M
-
-end ConstantRowBounds
-
 private theorem norm_one_sub_mul_product_le (he : IsIdempotentElem e) (Z : ℕ → R)
     (hZ : ∀ j, e * Z j * e = 0)
     {β β' ζ : ℝ} (hβ : ∀ j, ‖(1 - e) * Z j * e‖ ≤ β) (hβ' : ∀ j, ‖e * Z j * (1 - e)‖ ≤ β')
@@ -253,7 +231,6 @@ private theorem norm_one_sub_mul_product_le (he : IsIdempotentElem e) (Z : ℕ �
   have h1ζ : 0 < 1 - ζ := by linarith
   set k := β * β' / (1 - ζ) with hk
   set s := ‖1 - e‖
-  have hs : 0 ≤ s := norm_nonneg _
   induction M with
   | zero =>
     simp only [perturbedProduct_zero, complementProduct_zero, pow_zero, mul_one, sub_self,
@@ -322,27 +299,6 @@ private theorem norm_one_sub_mul_product_le (he : IsIdempotentElem e) (Z : ℕ �
             have : 0 ≤ s * β * β' / (1 - ζ) ^ 2 * k * (1 + k) ^ M +
                 s * β / (1 - ζ) * β' * ζ ^ M := by positivity
             linarith
-
-section ConstantOneSubRowBounds
-
-variable {Z : R}
-
-/-- **The `f`-row of the powers.** In the setting of `norm_self_mul_add_pow_le`, with
-`f = 1 - e` and `W = f Z f`, the blocks of `T^M = (e + Z)^M` satisfy
-`‖f T^M e‖ ≤ ‖f‖ β / (1 - ζ) (ρ^M - ζ^M)` and
-`‖f T^M f - f W^M‖ ≤ ‖f‖ β β' / (1 - ζ)² (ρ^M - ζ^M)`. -/
-theorem norm_one_sub_mul_add_pow_le (he : IsIdempotentElem e) (hZ : e * Z * e = 0)
-    {β β' ζ : ℝ} (hβ : ‖(1 - e) * Z * e‖ ≤ β) (hβ' : ‖e * Z * (1 - e)‖ ≤ β')
-    (hζ : ‖(1 - e) * Z * (1 - e)‖ ≤ ζ) (hζ1 : ζ < 1) (M : ℕ) :
-    ‖(1 - e) * (e + Z) ^ M * e‖ ≤
-        ‖1 - e‖ * β / (1 - ζ) * ((1 + β * β' / (1 - ζ)) ^ M - ζ ^ M) ∧
-      ‖(1 - e) * (e + Z) ^ M * (1 - e) - (1 - e) * ((1 - e) * Z * (1 - e)) ^ M‖ ≤
-        ‖1 - e‖ * β * β' / (1 - ζ) ^ 2 * ((1 + β * β' / (1 - ζ)) ^ M - ζ ^ M) := by
-  simpa only [perturbedProduct_const, complementProduct_const] using
-    norm_one_sub_mul_product_le he (fun _ => Z) (fun _ => hZ)
-      (fun _ => hβ) (fun _ => hβ') (fun _ => hζ) hζ1 M
-
-end ConstantOneSubRowBounds
 
 /-- A trace splits along a complementary pair of idempotents: `tr x = tr (e x e) + tr (f x f)`
 for `f = 1 - e`. -/
@@ -444,12 +400,12 @@ theorem norm_trace_prod_add_sub_le_of_le (he : IsIdempotentElem e) (Z : ℕ → 
   have hz0 : 0 ≤ z := (norm_nonneg _).trans (h₁ 0)
   have h1z : 1 / 2 ≤ 1 - z := by linarith
   have hk : z * z / (1 - z) ≤ 2 * z ^ 2 := by
-    rw [div_le_iff₀ (by linarith)]; nlinarith
+    rw [div_le_iff₀ (by linarith)]; nlinarith only [h1z]
   have hk0 : 0 ≤ z * z / (1 - z) := div_nonneg (by positivity) (by linarith)
   have hB : z * z / (1 - z) ^ 2 ≤ 4 * z ^ 2 := by
-    have h14 : 1 / 4 ≤ (1 - z) ^ 2 := by nlinarith
+    have h14 : 1 / 4 ≤ (1 - z) ^ 2 := by nlinarith only [h1z]
     rw [div_le_iff₀ (by positivity)]
-    nlinarith [mul_le_mul_of_nonneg_left h14 (sq_nonneg z)]
+    linarith [mul_le_mul_of_nonneg_left h14 (sq_nonneg z)]
   set y := (M : ℝ) * (2 * z ^ 2)
   have hy : 0 ≤ y := by positivity
   have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast (show 1 ≤ M by omega)
@@ -475,16 +431,16 @@ theorem norm_trace_prod_add_sub_le_of_le (he : IsIdempotentElem e) (Z : ℕ → 
           refine mul_le_mul_of_nonneg_left ?_ (by positivity)
           linarith
       _ ≤ 2 * (y * Real.exp y) := by
-          have : 4 * z ^ 2 ≤ 2 * y := by simp only [y]; nlinarith
-          nlinarith [Real.exp_pos y]
+          have : 4 * z ^ 2 ≤ 2 * y := by simp only [y]; nlinarith only [hM1]
+          nlinarith only [this, Real.exp_pos y]
   have hc : z ^ M ≤ y * Real.exp y := by
-    have : z ^ 2 ≤ y := by simp only [y]; nlinarith
-    nlinarith [Real.exp_pos y]
+    have : z ^ 2 ≤ y := by simp only [y]; nlinarith only [hM1]
+    nlinarith only [hzM, hexp1, this]
   have hfin : ‖e‖ * ((1 + z * z / (1 - z)) ^ M - 1) +
       ‖1 - e‖ * (z * z / (1 - z) ^ 2 * ((1 + z * z / (1 - z)) ^ M - z ^ M) + z ^ M) ≤
       (‖e‖ + 3 * ‖1 - e‖) * (y * Real.exp y) := by
     have := mul_le_mul_of_nonneg_left (add_le_add hb hc) (norm_nonneg (1 - e))
-    nlinarith
+    linarith
   calc K * (‖e‖ * ((1 + z * z / (1 - z)) ^ M - 1) +
         ‖1 - e‖ * (z * z / (1 - z) ^ 2 * ((1 + z * z / (1 - z)) ^ M - z ^ M) + z ^ M))
       ≤ K * ((‖e‖ + 3 * ‖1 - e‖) * (y * Real.exp y)) := by gcongr
@@ -568,11 +524,11 @@ theorem exists_norm_trace_prod_sub_one_le_sq {A : Type*} [NormedRing A] [NormedA
   have hδy : δ ^ 2 ≤ y := le_mul_of_one_le_left (sq_nonneg _) hM
   have hy4 : 4 * y < 1 := lt_of_le_of_lt (mul_le_mul_of_nonneg_right (by
     simp only [C]; linarith) hy0) hsmall
-  have hδ1 : δ ≤ 1 := by nlinarith
+  have hδ1 : δ ≤ 1 := by nlinarith only [hδy, hy4]
   have hα0 : ∀ j, 3 / 4 ≤ ‖α j‖ := fun j => by
     have h := norm_sub_norm_le (1 : ℂ) (α j)
     rw [norm_one] at h
-    nlinarith [hα j]
+    linarith [hα j]
   have hαne : ∀ j, α j ≠ 0 := fun j => by
     intro h
     have := hα0 j
@@ -593,7 +549,7 @@ theorem exists_norm_trace_prod_sub_one_le_sq {A : Type*} [NormedRing A] [NormedA
     have h1 : ‖(T j - e) + (1 - α j) • e‖ ≤ δ + δ * ‖e‖ := by
       refine (norm_add_le _ _).trans (add_le_add (hT j) ?_)
       rw [norm_smul]
-      exact mul_le_mul_of_nonneg_right ((hα j).trans (by nlinarith)) (norm_nonneg _)
+      exact mul_le_mul_of_nonneg_right ((hα j).trans (by nlinarith only [hδ0, hδ1])) (norm_nonneg _)
     have h2 : ‖α j‖⁻¹ ≤ 2 := by
       rw [inv_le_comm₀ (by linarith [hα0 j]) (by norm_num)]
       linarith [hα0 j]
@@ -639,7 +595,8 @@ theorem exists_norm_trace_prod_sub_one_le_sq {A : Type*} [NormedRing A] [NormedA
     rw [hprod, map_smul, smul_eq_mul]
     ring
   have hC1 : 1 ≤ C := by simp only [C]; linarith
-  have hexp : Real.exp y ≤ Real.exp (C * y) := Real.exp_le_exp.mpr (by nlinarith)
+  have hexp : Real.exp y ≤ Real.exp (C * y) := Real.exp_le_exp.mpr (by nlinarith only [hzc, hC0,
+    hδy])
   have hexp' : Real.exp (2 * zc * y) ≤ Real.exp (C * y) :=
     Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (by simp only [C]; linarith) hy0)
   rw [hsplit]

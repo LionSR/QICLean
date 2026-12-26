@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Typical.BellPin
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+module
+
+public import QICLean.Entropy.Typical.BellPin
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Bell projections on finitely many copies
@@ -20,6 +23,8 @@ OpenAI, *A two-dimensional area law from a global spectral gap* (September 24,
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.
@@ -41,15 +46,6 @@ private theorem star_dotProduct_prod {k : ℕ} {I : Type*} [Fintype I]
       ∏ j, star (v j) ⬝ᵥ v j := by
   simp only [dotProduct, Pi.star_apply, star_prod, ← Finset.prod_mul_distrib]
   exact (Fintype.prod_sum fun (j : Fin k) (a : I) ↦ star (v j a) * v j a).symm
-
-private theorem piKronecker_vecMulVec {k : ℕ} {I : Type*}
-    (v : Fin k → I → ℂ) :
-    piKronecker (fun j ↦ vecMulVec (v j) (star (v j))) =
-      vecMulVec (fun x : Fin k → I ↦ ∏ j, v j (x j))
-        (star (fun x : Fin k → I ↦ ∏ j, v j (x j))) := by
-  ext x y
-  simp only [piKronecker_apply, vecMulVec_apply, Pi.star_apply, star_prod,
-    Finset.prod_mul_distrib]
 
 private theorem piKronecker_kronecker_one_group {k : ℕ} {L R : Type*}
     [DecidableEq R] (P : Matrix L L ℂ) :
@@ -158,7 +154,7 @@ theorem norm_prod_selectedBellVector (k : ℕ) (hz : 0 < zE) :
   have hn : ‖WithLp.toLp 2 (fun x : Fin k → A × E ↦
       ∏ j, selectedBellVector ψ E (x j))‖ ^ 2 = 1 := by
     simpa only [prod_selectedBellVector_star_dotProduct_self ψ E k hz, Complex.one_re] using
-      norm_toLp_sq (fun x : Fin k → A × E ↦ ∏ j, selectedBellVector ψ E (x j))
+      EuclideanSpace.norm_toLp_sq_eq_re (fun x : Fin k → A × E ↦ ∏ j, selectedBellVector ψ E (x j))
   nlinarith [norm_nonneg (WithLp.toLp 2
     (fun x : Fin k → A × E ↦ ∏ j, selectedBellVector ψ E (x j)))]
 
@@ -167,7 +163,7 @@ omit [DecidableEq B] in
 OpenAI area-law manuscript, `comparator:bell-pin`, lines 283–298. -/
 theorem isStarProjection_piKronecker_selectedBellProjection (k : ℕ) (hz : 0 < zE) :
     IsStarProjection (piKronecker fun _ : Fin k ↦ selectedBellProjection ψ E) := by
-  simp only [selectedBellProjection, piKronecker_vecMulVec, isStarProjection_iff']
+  simp only [selectedBellProjection, ← vecMulVec_piProd_star, isStarProjection_iff']
   constructor
   · simp [vecMulVec_mul_vecMulVec, prod_selectedBellVector_star_dotProduct_self ψ E k hz]
   · simp [Matrix.star_eq_conjTranspose, conjTranspose_vecMulVec]

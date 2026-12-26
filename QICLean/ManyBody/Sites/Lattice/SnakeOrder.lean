@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.RectangleColumns
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Data.Fin.Rev
+module
+
+public import QICLean.ManyBody.Sites.Lattice.RectangleColumns
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Data.Fin.Rev
 
 /-!
 # The snake order of a rectangle
@@ -45,6 +47,8 @@ All statements hold for empty rectangles, for one site, and for `k` beyond the n
 * OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*,
   September 24, 2026, Section 1, the comparison of the square grid with a chain.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 
@@ -113,13 +117,8 @@ noncomputable def snakePrefix (L w k : ℕ) : Finset ↥(rectangularDomain L w) 
     v ∈ snakePrefix L w k ↔ ((snakeEquiv L w).symm v).val < k := by
   simp only [snakePrefix, Finset.mem_map_equiv, Finset.mem_filter, Finset.mem_univ, true_and]
 
-/-- The site of position `i` lies in the prefix of length `k` exactly when `i < k`. -/
-theorem snakeEquiv_mem_snakePrefix {L w k : ℕ} {i : Fin (L * w)} :
-    snakeEquiv L w i ∈ snakePrefix L w k ↔ i.val < k := by
-  simp
-
 /-- A prefix of the snake order contains every column before the one it ends in. -/
-theorem stripInterval_subset_snakePrefix {L w k : ℕ} (_hw : 1 ≤ w) :
+theorem stripInterval_subset_snakePrefix {L w k : ℕ} :
     stripInterval L w 0 (k / w) ⊆ snakePrefix L w k := by
   intro x hx
   let i := (snakeEquiv L w).symm x
@@ -133,7 +132,7 @@ theorem stripInterval_subset_snakePrefix {L w k : ℕ} (_hw : 1 ≤ w) :
   exact absurd (Nat.div_le_div_right (c := w) (not_lt.mp hik)) (by omega)
 
 /-- A prefix of the snake order meets no column after the one it ends in. -/
-theorem snakePrefix_subset_stripInterval {L w k : ℕ} (_hw : 1 ≤ w) :
+theorem snakePrefix_subset_stripInterval {L w k : ℕ} :
     snakePrefix L w k ⊆ stripInterval L w 0 (k / w + 1) := by
   intro x hx
   have hik := mem_snakePrefix.mp hx
@@ -145,13 +144,13 @@ theorem snakePrefix_subset_stripInterval {L w k : ℕ} (_hw : 1 ≤ w) :
 
 /-- A prefix of the snake order differs from the columns before the one it ends in by at most
 `w` sites. -/
-theorem card_snakePrefix_sdiff_le {L w k : ℕ} (hw : 1 ≤ w) :
+theorem card_snakePrefix_sdiff_le {L w k : ℕ} :
     (snakePrefix L w k \ stripInterval L w 0 (k / w)).card ≤ w := by
   classical
   have hsub : snakePrefix L w k \ stripInterval L w 0 (k / w) ⊆
       stripInterval L w (k / w) (k / w + 1) := by
     intro x hx
-    have hcol := mem_stripInterval.mp (snakePrefix_subset_stripInterval hw
+    have hcol := mem_stripInterval.mp (snakePrefix_subset_stripInterval
       (Finset.mem_sdiff.mp hx).1)
     have hn := (Finset.mem_sdiff.mp hx).2
     simp only [mem_stripInterval] at hn ⊢
@@ -177,10 +176,8 @@ private theorem snakeIndex_adj_same_row {L w : ℕ} {p p' : Fin L × Fin w}
     (snakeIndex L w p).val + 1 = (snakeIndex L w p').val ∨
       (snakeIndex L w p').val + 1 = (snakeIndex L w p).val := by
   rcases hadj with ⟨_, h | h⟩ | ⟨_, h | h⟩
-  · have := congrArg Fin.val hrow
-    omega
-  · have := congrArg Fin.val hrow
-    omega
+  · omega
+  · omega
   all_goals
     rw [snakeIndex_val, snakeIndex_val, hrow]
     split_ifs <;> omega
@@ -250,7 +247,7 @@ private theorem boundaryPairs_diff_row_inj {L w k : ℕ}
           rw [he]
       omega
   exact Prod.ext (Prod.ext hrows hcol)
-    (Prod.ext (Fin.ext (by have := congrArg Fin.val hrows; omega)) (hc.symm.trans (hcol.trans hc')))
+    (Prod.ext (Fin.ext (by omega)) (hc.symm.trans (hcol.trans hc')))
 
 private theorem card_snakeBoundaryPairs_le (L w k : ℕ) :
     (snakeBoundaryPairs L w k).card ≤ w + 1 := by

@@ -3,10 +3,14 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.FrobeniusHilbert
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-import Mathlib.Analysis.Matrix.Normed
 
 /-!
 # Hölder's bound and low-rank truncation for the rectangular trace norm
@@ -40,6 +44,8 @@ are the lengths of its images under `M`.
   singular-value tail estimate, `05-frames.tex:166–174`.
 -/
 
+@[expose] public section
+
 open scoped InnerProductSpace Matrix.Norms.Frobenius
 open Module
 
@@ -48,12 +54,6 @@ noncomputable section
 namespace Matrix
 
 variable {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
-
-/-- The squared Frobenius (Hilbert--Schmidt) norm is the sum of the squared moduli of the
-entries. -/
-theorem frobenius_norm_sq_eq_sum (M : Matrix α β ℂ) : ‖M‖ ^ 2 = ∑ a, ∑ b, ‖M a b‖ ^ 2 := by
-  simp only [frobenius_norm_def, Real.rpow_two]
-  rw [← Real.sqrt_eq_rpow, Real.sq_sqrt (by positivity)]
 
 /-- Reindexing rows and columns by equivalences does not change the Frobenius norm. -/
 theorem frobenius_norm_submatrix_equiv {α' β' : Type*} [Fintype α'] [Fintype β']
@@ -165,77 +165,23 @@ theorem traceNorm_eq_sum_norm (M : Matrix α β ℂ) :
 theorem traceNorm_mul_transpose_le (A : Matrix α γ ℂ) (B : Matrix β γ ℂ) :
     traceNorm (A * Bᵀ) ≤ ‖A‖ * ‖B‖ := by
   classical
-  set M := A * Bᵀ with hM
-  set T := toEuclideanLin M
-  set w := rightSingularBasis M
-  set t : Fin (Fintype.card β) → ℝ := fun i ↦ ‖T (w i)‖ with ht
-  -- normalized images of the singular basis
-  set u : Fin (Fintype.card β) → EuclideanSpace ℂ α := fun i ↦ ((t i)⁻¹ : ℂ) • T (w i) with hu
-  have hTsplit : ∀ x, T x = toEuclideanLin A (toEuclideanLin Bᵀ x) := by
-    intro x
-    simp only [T, hM, toLpLin_mul_same, LinearMap.comp_apply]
-  have hadj : ∀ y x, ⟪y, toEuclideanLin A x⟫_ℂ = ⟪toEuclideanLin Aᴴ y, x⟫_ℂ := by
-    intro y x
-    rw [toEuclideanLin_conjTranspose_eq_adjoint, LinearMap.adjoint_inner_left]
-  -- the key pointwise estimate
-  have hpt : ∀ i, t i ≤ ‖toEuclideanLin Aᴴ (u i)‖ * ‖toEuclideanLin Bᵀ (w i)‖ := by
-    intro i
-    rcases eq_or_lt_of_le (norm_nonneg (T (w i))) with h0 | hpos
-    · rw [ht]
-      dsimp only
-      rw [← h0]
-      positivity
-    have hsq : t i ^ 2 ≤ ‖toEuclideanLin Aᴴ (T (w i))‖ * ‖toEuclideanLin Bᵀ (w i)‖ := by
-      have h1 : (t i : ℂ) ^ 2 = ⟪toEuclideanLin Aᴴ (T (w i)), toEuclideanLin Bᵀ (w i)⟫_ℂ := by
-        rw [← hadj, ← hTsplit, inner_self_eq_norm_sq_to_K]
-        rfl
-      have h2 : t i ^ 2 = ‖⟪toEuclideanLin Aᴴ (T (w i)), toEuclideanLin Bᵀ (w i)⟫_ℂ‖ := by
-        rw [← h1]
-        simp [norm_pow, Complex.norm_real, t]
-      rw [h2]
-      exact norm_inner_le_norm _ _
-    have hu' : toEuclideanLin Aᴴ (u i) = ((t i)⁻¹ : ℂ) • toEuclideanLin Aᴴ (T (w i)) := by
-      simp [hu]
-    rw [hu', norm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg _)]
-    have htpos : 0 < t i := hpos
-    rw [mul_assoc, le_inv_mul_iff₀ htpos, ← sq]
-    exact hsq
-  -- orthonormality of the normalized images on the nonzero indices
-  set s := Finset.univ.filter fun i : Fin (Fintype.card β) ↦ t i ≠ 0 with hs
-  have horth : Orthonormal ℂ fun i : s ↦ u i := by
-    rw [orthonormal_iff_ite]
-    intro i j
-    have hi : t i ≠ 0 := (Finset.mem_filter.mp i.property).2
-    change ⟪((t i)⁻¹ : ℂ) • T (w i), ((t j)⁻¹ : ℂ) • T (w j)⟫_ℂ = _
-    rw [inner_smul_left, inner_smul_right, inner_toEuclideanLin_rightSingularBasis]
-    by_cases hij : i = j
-    · subst hij
-      simp only [↓reduceIte, ← norm_sq_toEuclideanLin_rightSingularBasis]
-      change (starRingEnd ℂ) ((t i)⁻¹ : ℂ) * (((t i)⁻¹ : ℂ) * ((t i ^ 2 : ℝ) : ℂ)) = 1
-      have : (t i : ℂ) ≠ 0 := by exact_mod_cast hi
-      simp only [map_inv₀, Complex.conj_ofReal, Complex.ofReal_pow]
-      field_simp
-    · have hij' : (i : Fin (Fintype.card β)) ≠ j := fun h ↦ hij (Subtype.ext h)
-      simp [hij, hij']
-  have hsumA : ∑ i, ‖toEuclideanLin Aᴴ (u i)‖ ^ 2 ≤ ‖A‖ ^ 2 := by
-    have hzero : ∀ i ∉ s, ‖toEuclideanLin Aᴴ (u i)‖ ^ 2 = 0 := by
-      intro i hi
-      have : t i = 0 := by simpa [hs] using hi
-      simp [hu, this]
-    rw [← Finset.sum_subset (Finset.subset_univ s) fun i _ hi ↦ hzero i hi,
-      ← Finset.sum_coe_sort s, ← frobenius_norm_conjTranspose A]
-    exact sum_norm_sq_toEuclideanLin_le Finset.univ Aᴴ (u := fun i : s ↦ u i) horth
-  have hsumB : ∑ i, ‖toEuclideanLin Bᵀ (w i)‖ ^ 2 = ‖B‖ ^ 2 := by
-    rw [sum_norm_sq_toEuclideanLin_basis, frobenius_norm_transpose]
-  rw [traceNorm_eq_sum_norm]
-  calc ∑ i, t i ≤ ∑ i, ‖toEuclideanLin Aᴴ (u i)‖ * ‖toEuclideanLin Bᵀ (w i)‖ :=
-        Finset.sum_le_sum fun i _ ↦ hpt i
-    _ ≤ √(∑ i, ‖toEuclideanLin Aᴴ (u i)‖ ^ 2) * √(∑ i, ‖toEuclideanLin Bᵀ (w i)‖ ^ 2) :=
-        Real.sum_mul_le_sqrt_mul_sqrt _ _ _
-    _ ≤ ‖A‖ * ‖B‖ := by
-        rw [hsumB, Real.sqrt_sq (norm_nonneg B)]
-        gcongr
-        exact Real.sqrt_le_iff.mpr ⟨norm_nonneg _, hsumA⟩
+  obtain ⟨U, hU, h⟩ := exists_contraction_trace_conjTranspose_mul_eq (A * Bᵀ)
+  -- By duality the trace norm is the pairing of `A` with `X = U B̄`.
+  set X := U * Bᵀᴴ
+  have h1 : (Aᴴ * X).trace = (traceNorm (A * Bᵀ) : ℂ) := by
+    rw [← h, conjTranspose_mul, Matrix.mul_assoc, trace_mul_comm Bᵀᴴ, Matrix.mul_assoc]
+  have h2 : ‖X‖ ≤ ‖B‖ := by
+    refine (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 ?_
+    rw [← frobenius_norm_transpose B, ← frobenius_norm_conjTranspose Bᵀ,
+      ← trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq,
+      ← trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq]
+    exact re_trace_gram_mul_le hU Bᵀᴴ
+  have h3 := norm_inner_le_norm (𝕜 := ℂ) (frobeniusEquivEuclidean α γ A)
+    (frobeniusEquivEuclidean α γ X)
+  rw [inner_frobeniusEquivEuclidean, h1, (frobeniusEquivEuclidean α γ).norm_map,
+    (frobeniusEquivEuclidean α γ).norm_map, Complex.norm_real,
+    Real.norm_of_nonneg (traceNorm_nonneg _)] at h3
+  exact h3.trans (mul_le_mul_of_nonneg_left h2 (norm_nonneg _))
 
 /-! ### Truncation to the leading right singular directions -/
 
@@ -247,7 +193,7 @@ theorem traceNorm_mul_transpose_le (A : Matrix α γ ℂ) (B : Matrix β γ ℂ)
 private theorem tail_sq_sum_le (s : ℕ → ℝ) (hs : Antitone s) (h0 : ∀ i, 0 ≤ s i) (n k : ℕ) :
     (k + 1) * ∑ i ∈ Finset.range n, (if k ≤ i then s i ^ 2 else 0) ≤
       (∑ i ∈ Finset.range n, s i) ^ 2 := by
-  set C := ∑ i ∈ Finset.range n, s i with hCdef
+  set C := ∑ i ∈ Finset.range n, s i
   have hC : 0 ≤ C := Finset.sum_nonneg fun i _ ↦ h0 i
   by_cases hkn : n ≤ k
   · have hzero : ∑ i ∈ Finset.range n, (if k ≤ i then s i ^ 2 else 0) = 0 :=

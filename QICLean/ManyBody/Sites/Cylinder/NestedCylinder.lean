@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Cylinder.Cylinder
-import Mathlib.LinearAlgebra.Dimension.Constructions
+module
+
+public import QICLean.ManyBody.Sites.Cylinder.Cylinder
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+import QICLean.Analysis.Projection.IsometricProjectorTransport
 
 /-!
 # Orthogonalization of nested cylinders
@@ -18,6 +21,8 @@ Source: the polynomial PEPS approximation manuscript, `03-patches.tex`, lines
 563–603 at revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 open Matrix (coordinateRangeProjector coordinateRangeProjector_isStarProjection
   coordinateRangeProjector_mulVec_eq_self_iff coordinateSubspaceES
   eq_coordinateRangeProjector_of_range matrix_mul_eq_right_of_range_le
@@ -26,6 +31,11 @@ open Matrix (coordinateRangeProjector coordinateRangeProjector_isStarProjection
 open scoped BigOperators Matrix
 
 namespace ManyBody
+
+private theorem mulVecLin_one_sub {ι : Type*} [Fintype ι] [DecidableEq ι] (P : Matrix ι ι ℂ) :
+    (1 - P).mulVecLin = LinearMap.id - P.mulVecLin := by
+  ext x α
+  simp
 
 private theorem sup_map_one_sub_projector {ι : Type*} [Fintype ι] [DecidableEq ι]
     (W S : Submodule ℂ (ι → ℂ)) :
@@ -133,17 +143,17 @@ variable {Out : V → Type*} [∀ v, Fintype (Out v)] [∀ v, DecidableEq (Out v
 /-- The earlier cylinders expressed inside the current region, using the identity
 extensions of their original range projectors. -/
 noncomputable def nestedCylinderEarlierInside (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
-    (j : Fin n) : Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ) :=
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
+    (j : Fin n) : Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ) :=
   ⨆ i : {i : Fin n // i < j},
-    (ManyBody.subregionPlace (hR i.2.le)
-      (coordinateRangeProjector (S i.1))).mulVecLin.range
+    (ManyBody.subregionPlace (hR i.property.le)
+      (coordinateRangeProjector (S i.val))).mulVecLin.range
 
 /-- The projected-image innovation \((I-P_{W_j})S_j\), which need not equal
 \(S_j\cap W_j^\perp\). -/
 noncomputable def nestedCylinderInnovation (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
-    (j : Fin n) : Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ) :=
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
+    (j : Fin n) : Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ) :=
   (S j).map (LinearMap.id -
     (coordinateRangeProjector (nestedCylinderEarlierInside R hR S j)).mulVecLin)
 
@@ -151,10 +161,10 @@ omit [Fintype V] in
 /-- The inside earlier subspace has exactly the span of the earlier global cylinders. -/
 theorem dependentRegionCylinder_nestedCylinderEarlierInside [Finite V]
     (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (j : Fin n) :
     dependentRegionCylinder (R j) (nestedCylinderEarlierInside R hR S j) =
-      ⨆ i : {i : Fin n // i < j}, dependentRegionCylinder (R i.1) (S i.1) := by
+      ⨆ i : {i : Fin n // i < j}, dependentRegionCylinder (R i.val) (S i.val) := by
   unfold nestedCylinderEarlierInside
   rw [dependentRegionCylinder_iSup]
   simp only [dependentRegionCylinder_subregion]
@@ -163,29 +173,25 @@ theorem dependentRegionCylinder_nestedCylinderEarlierInside [Finite V]
 removing its orthogonal projection onto the earlier span. -/
 theorem dependentRegionCylinder_nestedCylinderInnovation
     (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (j : Fin n) :
     dependentRegionCylinder (R j) (nestedCylinderInnovation R hR S j) =
       (dependentRegionCylinder (R j) (S j)).map
         (LinearMap.id - (coordinateRangeProjector
-          (⨆ i : {i : Fin n // i < j}, dependentRegionCylinder (R i.1) (S i.1))).mulVecLin) := by
+          (⨆ i : {i : Fin n // i < j}, dependentRegionCylinder (R i.val) (S i.val))).mulVecLin) :=
+            by
   classical
-  have hm : LinearMap.id -
-      (coordinateRangeProjector (nestedCylinderEarlierInside R hR S j)).mulVecLin =
-        (1 - coordinateRangeProjector (nestedCylinderEarlierInside R hR S j)).mulVecLin := by
-    ext x α
-    simp
-  rw [nestedCylinderInnovation, hm, dependentRegionCylinder_map, ManyBody.place_sub,
+  rw [nestedCylinderInnovation, ← mulVecLin_one_sub, dependentRegionCylinder_map,
+    ManyBody.place_sub,
     ManyBody.place_one (X := Out),
     ← coordinateRangeProjector_dependentRegionCylinder,
     dependentRegionCylinder_nestedCylinderEarlierInside,
-    ← Matrix.toLin'_apply', map_sub, Matrix.toLin'_one]
-  rfl
+    mulVecLin_one_sub]
 
 omit [Fintype V] in
 /-- Orthogonalization does not increase the inside dimension. -/
 theorem finrank_nestedCylinderInnovation_le [Finite V] (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (j : Fin n) : Module.finrank ℂ (nestedCylinderInnovation R hR S j) ≤
       Module.finrank ℂ (S j) := by
   classical
@@ -194,42 +200,38 @@ theorem finrank_nestedCylinderInnovation_le [Finite V] (R : Fin n → Finset V) 
 omit [Fintype V] in
 /-- Adjoining the projected-image innovation gives exactly the enlarged original span. -/
 theorem nestedCylinderInnovation_sup [Finite V] (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (j : Fin n) :
-    (⨆ i : {i : Fin n // i < j}, dependentRegionCylinder (R i.1) (S i.1)) ⊔
+    (⨆ i : {i : Fin n // i < j}, dependentRegionCylinder (R i.val) (S i.val)) ⊔
         dependentRegionCylinder (R j) (nestedCylinderInnovation R hR S j) =
-      (⨆ i : {i : Fin n // i < j}, dependentRegionCylinder (R i.1) (S i.1)) ⊔
+      (⨆ i : {i : Fin n // i < j}, dependentRegionCylinder (R i.val) (S i.val)) ⊔
         dependentRegionCylinder (R j) (S j) := by
   classical
   have := Fintype.ofFinite V
   rw [dependentRegionCylinder_nestedCylinderInnovation]
-  simpa only [← Matrix.toLin'_apply', map_sub, Matrix.toLin'_one] using
-    sup_map_one_sub_projector
-      (⨆ i : {i : Fin n // i < j}, dependentRegionCylinder (R i.1) (S i.1))
-      (dependentRegionCylinder (R j) (S j))
+  rw [← mulVecLin_one_sub]
+  exact sup_map_one_sub_projector _ _
 
 private theorem earlier_projector_mul_innovation_eq_zero
     (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (j : Fin n) :
     coordinateRangeProjector
-        (⨆ i : {i : Fin n // i < j}, dependentRegionCylinder (R i.1) (S i.1)) *
+        (⨆ i : {i : Fin n // i < j}, dependentRegionCylinder (R i.val) (S i.val)) *
       coordinateRangeProjector (dependentRegionCylinder (R j) (nestedCylinderInnovation R hR S j)) =
         0 := by
   classical
   rw [dependentRegionCylinder_nestedCylinderInnovation]
-  simpa only [← Matrix.toLin'_apply', map_sub, Matrix.toLin'_one] using
-    projector_mul_projected_image_eq_zero
-      (⨆ i : {i : Fin n // i < j}, dependentRegionCylinder (R i.1) (S i.1))
-      (dependentRegionCylinder (R j) (S j))
+  rw [← mulVecLin_one_sub]
+  exact projector_mul_projected_image_eq_zero _ _
 
 /-- The new cylinder is orthogonal to the entire earlier span. -/
 theorem nestedCylinderInnovation_orthogonalEarlier
     (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (j : Fin n) :
     (coordinateSubspaceES
-        (⨆ i : {i : Fin n // i < j}, dependentRegionCylinder (R i.1) (S i.1))).IsOrtho
+        (⨆ i : {i : Fin n // i < j}, dependentRegionCylinder (R i.val) (S i.val))).IsOrtho
       (coordinateSubspaceES (dependentRegionCylinder (R j)
         (nestedCylinderInnovation R hR S j))) :=
   coordinate_ortho_of_mul_eq_zero _ _ (earlier_projector_mul_innovation_eq_zero R hR S j)
@@ -237,73 +239,74 @@ theorem nestedCylinderInnovation_orthogonalEarlier
 omit [Fintype V] in
 private theorem innovation_le_original_prefix [Finite V]
     (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (j : Fin n) :
     dependentRegionCylinder (R j) (nestedCylinderInnovation R hR S j) ≤
-      ⨆ i : {i : Fin n // i ≤ j}, dependentRegionCylinder (R i.1) (S i.1) := by
+      ⨆ i : {i : Fin n // i ≤ j}, dependentRegionCylinder (R i.val) (S i.val) := by
   apply le_trans (le_sup_right : _ ≤
-    (⨆ i : {i : Fin n // i < j}, dependentRegionCylinder (R i.1) (S i.1)) ⊔ _)
+    (⨆ i : {i : Fin n // i < j}, dependentRegionCylinder (R i.val) (S i.val)) ⊔ _)
   rw [nestedCylinderInnovation_sup]
-  exact sup_le (iSup_le fun i => le_iSup_of_le ⟨i.1, i.2.le⟩ le_rfl)
+  exact sup_le (iSup_le fun i => le_iSup_of_le ⟨i.val, i.property.le⟩ le_rfl)
     (le_iSup_of_le ⟨j, le_rfl⟩ le_rfl)
 
 omit [Fintype V] in
 private theorem original_le_innovation_prefix [Finite V]
     (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (j : Fin n) :
     dependentRegionCylinder (R j) (S j) ≤
       ⨆ i : {i : Fin n // i ≤ j},
-        dependentRegionCylinder (R i.1) (nestedCylinderInnovation R hR S i.1) := by
+        dependentRegionCylinder (R i.val) (nestedCylinderInnovation R hR S i.val) := by
   induction j using (show WellFounded ((· < ·) : Fin n → Fin n → Prop)
       from wellFounded_lt).induction with
   | h j ih =>
     apply le_trans (le_sup_right : _ ≤
-      (⨆ i : {i : Fin n // i < j}, dependentRegionCylinder (R i.1) (S i.1)) ⊔ _)
+      (⨆ i : {i : Fin n // i < j}, dependentRegionCylinder (R i.val) (S i.val)) ⊔ _)
     rw [← nestedCylinderInnovation_sup R hR S j]
-    refine sup_le (iSup_le fun i => (ih i.1 i.2).trans ?_) (le_iSup_of_le ⟨j, le_rfl⟩ le_rfl)
-    exact iSup_le fun k => le_iSup_of_le ⟨k.1, k.2.trans i.2.le⟩ le_rfl
+    refine sup_le (iSup_le fun i => (ih i.val i.property).trans ?_)
+      (le_iSup_of_le ⟨j, le_rfl⟩ le_rfl)
+    exact iSup_le fun k => le_iSup_of_le ⟨k.val, k.property.trans i.property.le⟩ le_rfl
 
 omit [Fintype V] in
 /-- Every prefix of innovation cylinders spans exactly the corresponding original prefix.
 The bound may be zero or larger than the family length. -/
 theorem nestedCylinderInnovation_prefix_span [Finite V]
     (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (k : ℕ) :
-    (⨆ i : {i : Fin n // i.1 < k},
-      dependentRegionCylinder (R i.1) (nestedCylinderInnovation R hR S i.1)) =
-      ⨆ i : {i : Fin n // i.1 < k}, dependentRegionCylinder (R i.1) (S i.1) := by
+    (⨆ i : {i : Fin n // i.val < k},
+      dependentRegionCylinder (R i.val) (nestedCylinderInnovation R hR S i.val)) =
+      ⨆ i : {i : Fin n // i.val < k}, dependentRegionCylinder (R i.val) (S i.val) := by
   apply le_antisymm
-  · refine iSup_le fun i => (innovation_le_original_prefix R hR S i.1).trans ?_
-    exact iSup_le fun j => le_iSup_of_le ⟨j.1, lt_of_le_of_lt j.2 i.2⟩ le_rfl
-  · refine iSup_le fun i => (original_le_innovation_prefix R hR S i.1).trans ?_
-    exact iSup_le fun j => le_iSup_of_le ⟨j.1, lt_of_le_of_lt j.2 i.2⟩ le_rfl
+  · refine iSup_le fun i => (innovation_le_original_prefix R hR S i.val).trans ?_
+    exact iSup_le fun j => le_iSup_of_le ⟨j.val, lt_of_le_of_lt j.property i.property⟩ le_rfl
+  · refine iSup_le fun i => (original_le_innovation_prefix R hR S i.val).trans ?_
+    exact iSup_le fun j => le_iSup_of_le ⟨j.val, lt_of_le_of_lt j.property i.property⟩ le_rfl
 
 omit [Fintype V] in
 /-- All innovation cylinders have the same span as the original cylinders. -/
 theorem nestedCylinderInnovation_span [Finite V]
     (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ)) :
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ)) :
     (⨆ i, dependentRegionCylinder (R i) (nestedCylinderInnovation R hR S i)) =
       ⨆ i, dependentRegionCylinder (R i) (S i) := by
   apply le_antisymm
   · exact iSup_le fun i => (innovation_le_original_prefix R hR S i).trans
-      (iSup_le fun j => le_iSup_of_le j.1 le_rfl)
+      (iSup_le fun j => le_iSup_of_le j.val le_rfl)
   · exact iSup_le fun i => (original_le_innovation_prefix R hR S i).trans
-      (iSup_le fun j => le_iSup_of_le j.1 le_rfl)
+      (iSup_le fun j => le_iSup_of_le j.val le_rfl)
 
 private theorem innovation_projectors_mul_eq_zero
     (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     {i j : Fin n} (hij : i < j) :
     coordinateRangeProjector (dependentRegionCylinder (R i) (nestedCylinderInnovation R hR S i)) *
       coordinateRangeProjector (dependentRegionCylinder (R j) (nestedCylinderInnovation R hR S j)) =
         0 := by
-  let E := ⨆ k : {k : Fin n // k < j}, dependentRegionCylinder (R k.1) (S k.1)
+  let E := ⨆ k : {k : Fin n // k < j}, dependentRegionCylinder (R k.val) (S k.val)
   let T := dependentRegionCylinder (R i) (nestedCylinderInnovation R hR S i)
   have hTE : T ≤ E := (innovation_le_original_prefix R hR S i).trans
-    (iSup_le fun k => le_iSup_of_le ⟨k.1, lt_of_le_of_lt k.2 hij⟩ le_rfl)
+    (iSup_le fun k => le_iSup_of_le ⟨k.val, lt_of_le_of_lt k.property hij⟩ le_rfl)
   have hET : coordinateRangeProjector E * coordinateRangeProjector T =
       coordinateRangeProjector T := by
     apply matrix_mul_eq_right_of_range_le
@@ -319,7 +322,7 @@ private theorem innovation_projectors_mul_eq_zero
 /-- Distinct innovation cylinders are orthogonal in the physical coordinate inner product. -/
 theorem nestedCylinderInnovation_pairwise_orthogonal
     (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ)) :
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ)) :
     Pairwise fun i j =>
       (coordinateSubspaceES (dependentRegionCylinder (R i)
         (nestedCylinderInnovation R hR S i))).IsOrtho
@@ -334,7 +337,7 @@ theorem nestedCylinderInnovation_pairwise_orthogonal
 /-- The projection onto the original span is the sum of the lifted innovation projectors. -/
 theorem nestedCylinderInnovation_projector_sum
     (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ)) :
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ)) :
     coordinateRangeProjector (⨆ i, dependentRegionCylinder (R i) (S i)) =
       ∑ i, ManyBody.place (R i)
         (coordinateRangeProjector (nestedCylinderInnovation R hR S i)) := by
@@ -357,7 +360,7 @@ omit [Fintype V] in
 /-- The sum of inside innovation dimensions is no larger than the original inside-rank sum. -/
 theorem sum_finrank_nestedCylinderInnovation_le [Finite V]
     (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ)) :
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ)) :
     (∑ i, Module.finrank ℂ (nestedCylinderInnovation R hR S i)) ≤
       ∑ i, Module.finrank ℂ (S i) :=
   Finset.sum_le_sum fun i _ => finrank_nestedCylinderInnovation_le R hR S i
@@ -366,7 +369,7 @@ omit [Fintype V] in
 /-- The integer inside-rank sum satisfies the same bound; no outside dimension enters it. -/
 theorem sum_int_finrank_nestedCylinderInnovation_le [Finite V]
     (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ)) :
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ)) :
     (∑ i, (Module.finrank ℂ (nestedCylinderInnovation R hR S i) : ℤ)) ≤
       ∑ i, (Module.finrank ℂ (S i) : ℤ) := by
   exact_mod_cast sum_finrank_nestedCylinderInnovation_le R hR S
@@ -375,9 +378,9 @@ theorem sum_int_finrank_nestedCylinderInnovation_le [Finite V]
 original regions. This assertion also holds for the empty family. -/
 theorem nestedCylinder_projector_supported
     (R : Fin n → Finset V)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (U : Finset V) (hU : ∀ i, R i ⊆ U) :
-    ∃ T : Submodule ℂ (((w : {w : V // w ∈ U}) → Out w.1) → ℂ),
+    ∃ T : Submodule ℂ (((w : {w : V // w ∈ U}) → Out w.val) → ℂ),
       coordinateRangeProjector (⨆ i, dependentRegionCylinder (R i) (S i)) =
         ManyBody.place U (coordinateRangeProjector T) := by
   refine ⟨⨆ i, (ManyBody.subregionPlace (hU i)
@@ -389,7 +392,7 @@ omit [Fintype V] in
 /-- A current inside space already contained in the earlier inside span contributes zero. -/
 theorem nestedCylinderInnovation_eq_bot_of_le [Finite V]
     (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (j : Fin n) (hS : S j ≤ nestedCylinderEarlierInside R hR S j) :
     nestedCylinderInnovation R hR S j = ⊥ := by
   classical

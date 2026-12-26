@@ -3,6 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Probability.PoissonWord.PoissonWordAppend
 import QICLean.Probability.PoissonWord.PoissonWordMarked
 import QICLean.Probability.PoissonWord.InsertionWeight
 
@@ -19,6 +22,8 @@ This is the finite-word probability identity for the rate/time integration in
 `09-amplification.tex`, lines 203–209. It neither constructs independent clock
 paths nor proves the separate propagation or spatial-omission estimate.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators ENNReal NNReal
@@ -42,17 +47,17 @@ lemma lintegral_sum_marked_eq_tsum (T : ℝ≥0) (F : Word ι → ι → Word ι
   classical
   rw [lintegral_eq_tsum]
   simp_rw [Finset.mul_sum, ← tsum_fintype (L := .unconditional _)]
-  rw [← ENNReal.tsum_sigma]
+  rw [← tsum_sigma]
   change (∑' p : MarkedWord ι, ENNReal.ofReal (weight ι T p.1.1) *
     F (markedWordEquiv p).1 (markedWordEquiv p).2.1 (markedWordEquiv p).2.2) = _
   rw [← markedWordEquiv.symm.tsum_eq (fun p : MarkedWord ι ↦
     ENNReal.ofReal (weight ι T p.1.1) *
       F (markedWordEquiv p).1 (markedWordEquiv p).2.1 (markedWordEquiv p).2.2)]
   simp only [Equiv.apply_symm_apply]
-  rw [ENNReal.tsum_prod']
-  simp_rw [ENNReal.tsum_prod', markedWordEquiv_symm_apply, markedInsert_word,
+  rw [tsum_prod']
+  simp_rw [tsum_prod', markedWordEquiv_symm_apply, markedInsert_word,
     length_insert]
-  rw [ENNReal.tsum_comm]
+  rw [tsum_comm]
 
 private lemma measurable_insertion_mass (T : ℝ≥0) (m n : ℕ) :
     Measurable (fun s : ℝ ↦ ENNReal.ofReal (weight ι (Real.toNNReal s) m) *

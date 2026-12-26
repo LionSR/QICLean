@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Data.List.Chain
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Data.List.Chain
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Interaction chains in the domain graph
@@ -34,6 +37,8 @@ OpenAI, *A two-dimensional area law from a global spectral gap*, Lemma 4.1,
 The proofs below are independently written from the paper's interaction-chain argument;
 no Lean declaration or proof is copied or adapted from OpenAI's implementation.
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

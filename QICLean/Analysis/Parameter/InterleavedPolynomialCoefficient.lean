@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Parameter.InterleavedPolynomialDegree
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Gap dependence of the interleaved output coefficient
@@ -14,6 +19,8 @@ construction has the same tenth-power logarithmic scale divided by the square
 of the capped gap. These numerical estimates support ALVV,
 arXiv:1602.08828v2, `t:alg1`, lines 1777–1817; no running time is asserted.
 -/
+
+@[expose] public section
 
 namespace Real
 
@@ -62,32 +69,12 @@ theorem log_interleavedOutputPolynomialCoefficient_le
     log (max (interleavedOutputPolynomialCoefficient gamma g u K KD) 1) ≤
       10000000 * (K + 1) * (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u + 1) *
         (1 + KD + log (1 / g) + log (1 + 1 / gamma)) := by
-  let CD := exp KD
-  let Cs := 8194 * (KD + 1)
-  let Ct := 1 + 1073741824 * CD ^ 24 * Cs ^ 10
-  let CNtree := 1 + 32 * CD ^ 12 * Cs ^ 5
-  let J := 1 + 1 / gamma
-  let Kc := 6 * J ^ 2
-  let Ke := 196608 * J ^ 3
-  let Kcost := max Ct Ke
-  let a0 := u ^ 3 / g
-  let a1 := (1 / g) ^ (1 / 4 : ℝ) * u
-  let b0 := 16 + log (1 / g) + log (32 * Kcost)
-  let CB := exp (K * (a0 + 5 * a1) * b0)
-  let Ccommon := CB * CNtree
-  let CN := 1 + 100 * CD ^ 12 * Kc
-  let CM := CD ^ 6 * Cs ^ 3
-  let Cpoly := 1 + 1000000 * (Ccommon * CN) ^ 2 * CM ^ 2
+  unfold interleavedOutputPolynomialCoefficient
+  extract_lets CD Cs Ct CNtree J Kc Ke Kcost a0 a1 b0 CB Ccommon CN CM Cpoly
   have hCD : 1 ≤ CD := one_le_exp_iff.mpr hKD
   have hCs : 1 ≤ Cs := by dsimp only [Cs]; linarith only [hKD]
-  have hCt : 1 ≤ Ct := by
-    have hn : 0 ≤ 1073741824 * CD ^ 24 * Cs ^ 10 := by positivity
-    dsimp only [Ct]
-    linarith only [hn]
-  have hCNtree : 1 ≤ CNtree := by
-    have hn : 0 ≤ 32 * CD ^ 12 * Cs ^ 5 := by positivity
-    dsimp only [CNtree]
-    linarith only [hn]
+  have hCt : 1 ≤ Ct := le_add_of_nonneg_right (by positivity)
+  have hCNtree : 1 ≤ CNtree := le_add_of_nonneg_right (by positivity)
   have hKcost : 1 ≤ Kcost := hCt.trans (le_max_left Ct Ke)
   let X := 1 + KD + log (1 / g) + log J
   let Y := a0 + 5 * a1
@@ -103,18 +90,8 @@ theorem log_interleavedOutputPolynomialCoefficient_le
       have hcost : 0 ≤ log (32 * Kcost) := log_nonneg (by linarith only [hKcost])
       linarith only [hlogg, hcost]
     exact mul_nonneg (mul_nonneg hK hY) hb0)
-  have hKe : 1 ≤ Ke := by
-    dsimp only [Ke]
-    have hpow := one_le_pow₀ hJ (n := 3)
-    linarith only [hpow]
-  have hKc : 1 ≤ Kc := by
-    dsimp only [Kc]
-    have hpow := one_le_pow₀ hJ (n := 2)
-    linarith only [hpow]
-  have hCN : 1 ≤ CN := by
-    have hn : 0 ≤ 100 * CD ^ 12 * Kc := by positivity
-    dsimp only [CN]
-    linarith only [hn]
+  have hKe : 1 ≤ Ke := one_le_mul_of_one_le_of_one_le (by norm_num) (one_le_pow₀ hJ)
+  have hCN : 1 ≤ CN := le_add_of_nonneg_right (by positivity)
   have hCM : 1 ≤ CM := one_le_mul_of_one_le_of_one_le (one_le_pow₀ hCD) (one_le_pow₀ hCs)
   have hCcommon : 1 ≤ Ccommon := one_le_mul_of_one_le_of_one_le hCB hCNtree
   have hlogCD : log CD = KD := log_exp KD
@@ -183,7 +160,7 @@ theorem log_interleavedOutputPolynomialCoefficient_le
     have heq : log CB = K * Y * b0 := by dsimp only [CB, Y]; rw [log_exp]
     rw [heq]
     have hb := mul_le_mul_of_nonneg_left hb0 (mul_nonneg hK hY)
-    nlinarith only [hb]
+    linarith only [hb]
   have hlogPoly : log Cpoly ≤ 10000000 * (K + 1) * (Y + 1) * X := by
     have hb := log_one_add_mul_pow_mul_pow_le 1000000 (Ccommon * CN) CM 2 2
       (by norm_num) (one_le_mul_of_one_le_of_one_le hCcommon hCN) hCM
@@ -196,17 +173,12 @@ theorem log_interleavedOutputPolynomialCoefficient_le
     have hKX : 0 ≤ K * X := mul_nonneg hK (by linarith only [hX])
     have hYX : 0 ≤ Y * X := mul_nonneg hY (by linarith only [hX])
     have hKYX : 0 ≤ K * Y * X := mul_nonneg hKY (by linarith only [hX])
-    nlinarith only [hb, hnum, hlogCB, hlogCNtree, hlogCN, hlogCM, hX, hKX, hYX, hKYX]
-  have hCpoly1 : 1 ≤ Cpoly := by
-    have hn : 0 ≤ 1000000 * (Ccommon * CN) ^ 2 * CM ^ 2 := by positivity
-    dsimp only [Cpoly]
-    linarith only [hn]
-  change log (max Cpoly 1) ≤ _
+    linarith only [hb, hnum, hlogCB, hlogCNtree, hlogCN, hlogCM, hX, hKX, hYX, hKYX]
+  have hCpoly1 : 1 ≤ Cpoly := le_add_of_nonneg_right (by positivity)
   rw [max_eq_left hCpoly1]
   convert hlogPoly using 1
   dsimp only [Y, X, a0, a1, J]
   ring
-
 
 /-- The factored logarithmic coefficient estimate has a universal physical
 scale majorant. Supporting the calibrated interleaved construction for ALVV,
@@ -215,12 +187,11 @@ theorem interleaved_log_coefficient_bound_le
     (U u gamma g K KD CK : ℝ)
     (hU : 1 ≤ U) (hu : 0 ≤ u) (huU : u ≤ U)
     (hg : 0 < g) (hg1 : g ≤ 1) (hggamma : g ≤ gamma)
-    (hlog : log (1 / g) ≤ U) (hK : 0 ≤ K) (hKD : 0 ≤ KD) (hCK : 0 ≤ CK)
+    (hlog : log (1 / g) ≤ U) (hK : 0 ≤ K) (hKD : 0 ≤ KD)
     (hcount : KD ≤ CK * U ^ 7 / g) :
     10000000 * (K + 1) * (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u + 1) *
       (1 + KD + log (1 / g) + log (1 + 1 / gamma)) ≤
       70000000 * (K + 1) * (CK + 4) * U ^ 10 / g ^ 2 := by
-  have hCK4 : 0 ≤ CK + 4 := by linarith only [hCK]
   have hU0 : 0 ≤ U := by linarith only [hU]
   have hgamma : 0 < gamma := hg.trans_le hggamma
   have hgInv : 1 ≤ 1 / g := (le_div_iff₀ hg).mpr (by simpa using hg1)
@@ -258,7 +229,7 @@ theorem interleaved_log_coefficient_bound_le
   have hsum : 1 + KD + log (1 / g) + log (1 + 1 / gamma) ≤
       (CK + 4) * (U ^ 7 / g) := by
     rw [mul_div_assoc] at hcount
-    nlinarith only [hcount, hlog, hlogJ, hscale7, hUscale7]
+    linarith only [hcount, hlog, hlogJ, hscale7, hUscale7]
   calc
     _ ≤ 10000000 * (K + 1) * (7 * (U ^ 3 / g)) * ((CK + 4) * (U ^ 7 / g)) := by
       apply mul_le_mul

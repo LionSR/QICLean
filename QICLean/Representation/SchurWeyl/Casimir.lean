@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.SchurWeyl.HookDimension
+module
+
+public import QICLean.Representation.Partition.HookFormula
+public import QICLean.Representation.SchurWeyl.BranchingPieri
+import QICLean.Representation.SchurWeyl.Lift
 
 /-!
 # The sum of transpositions acts on a label by twice its content sum
@@ -23,9 +27,11 @@ lines 250–263).
 
 * `IrrepLabel.transpositionSum k` — `T_k`.
 * `IrrepLabel.casimir l` — the scalar `κ_λ`.
-* `TensorPower.sum_gen_mul_gen` — the Casimir identity.
+* `TensorPower.sum_gen_mulVec_gen` — the Casimir identity.
 * `TensorPower.casimir_eq` — `κ_λ` in terms of the partition of `λ`.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation MonoidAlgebra
 

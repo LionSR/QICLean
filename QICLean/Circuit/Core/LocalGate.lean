@@ -3,9 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Layer
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.ManyBody.Sites.RegionUnion
+module
+
+public import QICLean.Circuit.Core.Layer
+public import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # Gates from matrices on a local basis
@@ -30,6 +31,8 @@ constraint.
 
 * `QuantumCircuit.KrausGate.isUnitary_ofMatrix` — a unitary matrix gives a unitary gate.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -56,7 +59,7 @@ abbrev Geometry.sitesAndPairs (S : Type) [DecidableEq S] (c₁ c₂ : ℕ) : Geo
   Cell := S ⊕ {p : S × S // p.1 ≠ p.2}
   cell
     | .inl a => {a}
-    | .inr p => {p.1.1} ∪ {p.1.2}
+    | .inr p => {p.val.1} ∪ {p.val.2}
   cost
     | .inl _ => c₁
     | .inr _ => c₂
@@ -69,7 +72,7 @@ theorem Geometry.mem_sitesAndPairs_cell_inl {c₁ c₂ : ℕ} {a v : S} :
   Finset.mem_singleton
 
 theorem Geometry.mem_sitesAndPairs_cell_inr {c₁ c₂ : ℕ} {p : {p : S × S // p.1 ≠ p.2}} {v : S} :
-    v ∈ (Geometry.sitesAndPairs S c₁ c₂).cell (.inr p) ↔ v = p.1.1 ∨ v = p.1.2 := by
+    v ∈ (Geometry.sitesAndPairs S c₁ c₂).cell (.inr p) ↔ v = p.val.1 ∨ v = p.val.2 := by
   simp
 
 end QuantumCircuit

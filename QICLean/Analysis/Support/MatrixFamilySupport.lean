@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Support.MatrixFamilySupportProjection
+module
+
+public import QICLean.Analysis.Support.MatrixFamilySupportProjection
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
@@ -19,6 +21,8 @@ Kronecker product of the two individual support projections.
 * `Matrix.familyColumnGram_kronecker`: factorization of the product-family Gram.
 * `Matrix.familySupportProj_kronecker`: factorization of the product-family support.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 

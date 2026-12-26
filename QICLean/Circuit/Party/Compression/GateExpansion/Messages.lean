@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Order.BigOperators.GroupWithZero.List
-import QICLean.Circuit.Party.Compression.GateExpansion.Transfer
+module
+
+public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.List
+public import QICLean.Circuit.Party.Compression.GateExpansion.Transfer
 
 /-!
 # Gate expansions with messages
@@ -43,6 +45,8 @@ the numbers of terms and the coefficient sums multiply, the numbers of pair effe
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 32–45 and 143–147.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -195,100 +199,18 @@ section Rules
 
 variable {X Y Z : ↥D → Type}
 
-/-- A monomial has no message. -/
-@[simp] theorem messageDimensions_segment (M : Monomial D X Y) :
-    (segment M).messageDimensions = [] :=
-  rfl
-
-/-- The messages of a composition: those of the first part first. -/
-@[simp] theorem messageDimensions_comp [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-    (M : MessageMonomial D X Y) (N : MessageMonomial D Y Z) :
-    (comp M N).messageDimensions = M.messageDimensions ++ N.messageDimensions :=
-  rfl
-
-/-- The pair effects of a monomial. -/
-@[simp] theorem effectCount_segment (M : Monomial D X Y) :
-    (segment M).effectCount = M.effectCount :=
-  rfl
-
 /-- The numbers of pair effects add under composition. -/
 @[simp] theorem effectCount_comp [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
     (M : MessageMonomial D X Y) (N : MessageMonomial D Y Z) :
     (comp M N).effectCount = M.effectCount + N.effectCount :=
   rfl
 
-/-- A monomial is its own expansion, with coefficient one. -/
-@[simp] theorem expand_segment (M : Monomial D X Y) : (segment M).expand = [(1, M)] :=
-  rfl
-
-/-- The expansion of a composition is the composition of the expansions. -/
-@[simp] theorem expand_comp [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-    (M : MessageMonomial D X Y) (N : MessageMonomial D Y Z) :
-    (comp M N).expand = WeightedGate.compTerms M.expand N.expand :=
-  rfl
-
-/-- A transfer carries one message, of the dimension of its register. -/
-@[simp] theorem messageDimensions_transfer [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-    [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)] (p q : ↥D) (α : Type) [Fintype α]
-    (hZ : ∀ s ≠ p, Z s = X s) (eX : X p ≃ α × Z p) (hY : ∀ s ≠ q, Y s = Z s)
-    (eY : Y q ≃ α × Z q) :
-    (transfer (X := X) p q α hZ eX hY eY).messageDimensions = [Fintype.card α] :=
-  rfl
-
-/-- A transfer has no pair effect. -/
-@[simp] theorem effectCount_transfer [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-    [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)] (p q : ↥D) (α : Type) [Fintype α]
-    (hZ : ∀ s ≠ p, Z s = X s) (eX : X p ≃ α × Z p) (hY : ∀ s ≠ q, Y s = Z s)
-    (eY : Y q ≃ α × Z q) :
-    (transfer (X := X) p q α hZ eX hY eY).effectCount = 0 :=
-  rfl
-
-/-- A transfer is expanded in the standard basis of its register. -/
-@[simp] theorem expand_transfer [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-    [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)] (p q : ↥D) (α : Type) [Fintype α]
-    (hZ : ∀ s ≠ p, Z s = X s) (eX : X p ≃ α × Z p) (hY : ∀ s ≠ q, Y s = Z s)
-    (eY : Y q ≃ α × Z q) :
-    (transfer (X := X) p q α hZ eX hY eY).expand =
-      WeightedGate.transferTerms p q hZ eX hY eY (EuclideanSpace.basisFun α ℂ) :=
-  rfl
-
 variable [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-
-/-- The operator of a monomial. -/
-@[simp] theorem op_segment (M : Monomial D X Y) : (segment M).op = M.op chainEv :=
-  rfl
 
 /-- The operator of a composition is the product of the operators, the later on the left. -/
 @[simp] theorem op_comp [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
     (M : MessageMonomial D X Y) (N : MessageMonomial D Y Z) : (comp M N).op = N.op * M.op :=
   rfl
-
-/-- The operator of a transfer is the identity transfer of its register. -/
-@[simp] theorem op_transfer [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-    [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)] (p q : ↥D) (α : Type) [Fintype α]
-    (hZ : ∀ s ≠ p, Z s = X s) (eX : X p ≃ α × Z p) (hY : ∀ s ≠ q, Y s = Z s)
-    (eY : Y q ≃ α × Z q) :
-    (transfer (X := X) p q α hZ eX hY eY).op = transferMatrix p q hZ eX hY eY :=
-  rfl
-
-/-- A monomial is allowed as a message monomial exactly when it is allowed. -/
-@[simp] theorem isAllowed_segment (M : Monomial D X Y) :
-    (segment M).IsAllowed ↔ M.IsAllowed chainEv ChainGate.IsAllowed :=
-  Iff.rfl
-
-/-- A transfer is allowed. -/
-@[simp] theorem isAllowed_transfer [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-    [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)] (p q : ↥D) (α : Type) [Fintype α]
-    (hZ : ∀ s ≠ p, Z s = X s) (eX : X p ≃ α × Z p) (hY : ∀ s ≠ q, Y s = Z s)
-    (eY : Y q ≃ α × Z q) :
-    (transfer (X := X) p q α hZ eX hY eY).IsAllowed :=
-  trivial
-
-/-- A composition is allowed exactly when both parts are. -/
-@[simp] theorem isAllowed_comp [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-    (M : MessageMonomial D X Y) (N : MessageMonomial D Y Z) :
-    (comp M N).IsAllowed ↔ M.IsAllowed ∧ N.IsAllowed :=
-  Iff.rfl
 
 end Rules
 

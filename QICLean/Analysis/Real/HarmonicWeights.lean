@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Algebra.BigOperators.Field
 
@@ -31,6 +36,8 @@ cost among all weights of total mass two (Cauchy–Schwarz). For the nested cont
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -140,7 +147,7 @@ theorem log_div_le_sum_inv_contour_of_le {r D P : ℝ} (hr : 1 ≤ r) (hD : 0 < 
   rw [div_le_div_iff₀ (by positivity) (by positivity)]
   have h1 : (P + 1) * r ≤ 2 * r + D * (m + 1) := by linarith
   have h2 : (P + 1) * (2 * r + D) ≤ (P + 1) * r * (2 + D) := by
-    nlinarith [mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ P + 1) hD.le)
+    linarith [mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ P + 1) hD.le)
       (by linarith : (0 : ℝ) ≤ r - 1)]
   have h3 := mul_le_mul_of_nonneg_right h1 (by positivity : (0 : ℝ) ≤ 2 + D)
   linarith

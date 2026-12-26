@@ -3,12 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Order.DensityMatrix
+public import QICLean.Analysis.TraceNorm.TraceDistance
 import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
 import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # Trace distance of two isometric channel outputs
@@ -18,6 +23,8 @@ on the system marginal and the overlap matrix of the two isometries.
 A purification of an optimal marginal yields exact attainment at a
 reference of the system dimension.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators MatrixOrder ComplexOrder InnerProductSpace
 
@@ -101,7 +108,7 @@ theorem exists_unit_purification_copy
   have hnorm := trace_euclideanOuterProduct_self u
   rw [← trace_partialTraceRight, hm, ht] at hnorm
   have hn : (1 : ℝ) = ‖u‖ ^ 2 := by exact_mod_cast hnorm
-  exact ⟨u, by nlinarith [norm_nonneg u], hm⟩
+  exact ⟨u, by nlinarith only [hn, norm_nonneg u], hm⟩
 
 /-- A pointwise bound on normalized pure inputs extends to all density inputs
 for the difference of the two sandwich maps. -/
@@ -201,7 +208,7 @@ theorem exists_density_overlap_eq_zero_of_sandwichOutputTraceDistance_eq_one
   have hu := hupper r X hX ht
   rw [h, Real.le_sqrt' zero_lt_one] at hu
   refine ⟨ρ, hρ, norm_eq_zero.mp ?_⟩
-  nlinarith [norm_nonneg (Vᴴ * W * ρ).trace]
+  nlinarith only [hu]
 
 /-- A vanishing density overlap is sufficient for distance one, attained by
 a pure joint input with a reference of the system dimension. -/

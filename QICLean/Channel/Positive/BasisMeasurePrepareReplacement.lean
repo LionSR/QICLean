@@ -1,12 +1,20 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.Positive.TraceMemoryCoefficient
 import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
 import QICLean.Channel.Choi.Rectangular
-import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Channel.Positive.StateMinorization
-import QICLean.Channel.Positive.TraceMemoryReplacement
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.TraceNorm.Variational
 
 /-!
 # Replacement error for basis-measure-and-prepare channels
@@ -19,6 +27,8 @@ writes the joint output as a sum over the positive diagonal reference blocks.
 See Watrous, *The Theory of Quantum Information*, Section 2.3, for the
 measurement and preparation channel conventions.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder Kronecker Matrix
 open Finset
@@ -78,7 +88,7 @@ theorem tensorMapId_basisMeasurePrepare (σ : Fin a → Mat b) (X : BiMat a r) :
     Matrix.submatrix_apply, mul_comm]
 
 /-- With density preparations the map is a trace-preserving Kraus channel. -/
-theorem basisMeasurePrepare_isChannel [NeZero a] (σ : Fin a → Mat b)
+theorem basisMeasurePrepare_isChannel (σ : Fin a → Mat b)
     (hσ : ∀ i, σ i ∈ densityMatrices b) : IsChannel (basisMeasurePrepare σ) := by
   constructor
   · apply (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).2

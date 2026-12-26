@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Analysis.Order.LowEnergyPerturbation
-import QICLean.Analysis.Subspace.ViableSubspace
-import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Topology.Instances.Matrix
 import QICLean.Spectral.Eigenvalue.HermitianSpectrumMultiplicity
 import QICLean.Algebra.Polynomial.NewtonGirard
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Stability of a finite low spectral cluster under norm perturbation
@@ -33,8 +35,10 @@ It also contains the following results.
 * `Matrix.IsHermitian.isCloseTo_spectralSpanLE_pair_of_norm_sub_le`: buffered low-energy subspaces
   under a global norm perturbation.
 
-Also includes the merged declarations for: Simple-spectrum perturbations of Hermitian matrices.
+The module also treats: Simple-spectrum perturbations of Hermitian matrices.
 -/
+
+@[expose] public section
 
 section ClusterNormPerturbationSection
 
@@ -92,7 +96,7 @@ private theorem buffered_spectral_norm_perturbation
   · dsimp only [delta, n]
     rw [show c + w - c + xi = w + xi by ring,
       div_mul_cancel₀ _ (pow_ne_zero 2 (ne_of_gt (add_pos hw hxi)))]
-    nlinarith only []
+    linarith only []
 
 /-- A global norm approximation gives both directed buffered low-energy comparisons.
 The loss depends on the original matrix and the error budget, before the approximant.

@@ -3,6 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Schwarz.TwoPositive
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Optimization.HermitianMatrixCone
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+public import QICLean.Analysis.TraceNorm.TraceDistance
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import QICLean.Algebra.Hermitian.FrameOperator
 import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
 import QICLean.Analysis.Optimization.HermitianCongruence
@@ -13,10 +21,9 @@ import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
 import QICLean.Analysis.Real.ProjectiveConeTransport
 import QICLean.Analysis.Support.ProjectionOrder
-import QICLean.Analysis.TraceNorm.JordanSupport
-import QICLean.Channel.Schwarz.TwoPositive
-import QICLean.Channel.TraceNormContractivity
 import QICLean.Channel.TraceNormEigenvalueBound
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Trace-norm contraction from projective diameter
@@ -35,6 +42,8 @@ projective diameter is equivalent to equality of the kernels of all
 density outputs. A common proper support is allowed.
 -/
 
+@[expose] public section
+
 open Filter Set SemidefiniteProgram
 open scoped MatrixOrder ComplexOrder ENNReal Topology
 
@@ -46,7 +55,8 @@ local notation "Mat[" d "]" => Matrix (Fin d) (Fin d) ℂ
 local notation "Herm[" d "]" => HermitianMatrix (Fin d)
 local notation "Cone[" d "]" => HermitianMatrix.psdCone (Fin d)
 
-private noncomputable def positiveHermitianLift (T : Mat[D] →ₗ[ℂ] Mat[D'])
+/-- The real-linear map on Hermitian matrices induced by a positive map. -/
+noncomputable def positiveHermitianLift (T : Mat[D] →ₗ[ℂ] Mat[D'])
     (hT : IsPositiveMap T) : Herm[D] →ₗ[ℝ] Herm[D'] where
   toFun A := HermitianMatrix.ofMatrix _ (T (HermitianMatrix.toMatrix _ A))
     (hT.map_isHermitian (HermitianMatrix.toMatrix_isHermitian _ A))
@@ -305,14 +315,6 @@ theorem norm_le_projectiveDiameter_of_ne_one_eigenvalue
     (fun _ hH => hT.map_isHermitian hH) htr ENNReal.toReal_nonneg
     (traceNorm_map_le_projectiveDiameter_mul_of_traceless_hermitian hT htr) hz heig
 
-private theorem projectiveContractionFactor_toReal_lt_one {δ : ℝ≥0∞} (hδ : δ ≠ ⊤) :
-    (ProperCone.projectiveContractionFactor δ).toReal < 1 := by
-  have hnonneg : 0 ≤ Real.tanh (δ.toReal / 4) := by
-    simpa only [zero_div, Real.tanh_zero] using
-      Real.birkhoff_tanh_quarter_mono (a := 0) ENNReal.toReal_nonneg
-  rw [ProperCone.projectiveContractionFactor, ite_eq_right hδ, ENNReal.toReal_ofReal hnonneg]
-  exact Real.tanh_lt_one _
-
 /-- Finite projective diameter puts every eigenvalue other than one
 strictly inside the unit disc. -/
 theorem norm_lt_one_of_ne_one_eigenvalue_of_projectiveDiameter_ne_top
@@ -321,7 +323,7 @@ theorem norm_lt_one_of_ne_one_eigenvalue_of_projectiveDiameter_ne_top
     {z : ℂ} (hz : z ≠ 1) (heig : Module.End.HasEigenvalue T z) :
     ‖z‖ < 1 :=
   (norm_le_projectiveDiameter_of_ne_one_eigenvalue hT htr hz heig).trans_lt
-    (projectiveContractionFactor_toReal_lt_one hδ)
+    (ProperCone.projectiveContractionFactor_toReal_lt_one hδ)
 
 /-- In finite projective diameter, a trace-one fixed point spans the
 whole complex fixed space. A stationary state need not have full rank. -/
@@ -343,7 +345,7 @@ theorem fixedPoint_eq_trace_smul_of_projectiveDiameter_ne_top
       (fun _ hH => hT.map_isHermitian hH) htr ENNReal.toReal_nonneg
       (traceNorm_map_le_projectiveDiameter_mul_of_traceless_hermitian hT htr) heig hWtr
     rw [norm_one] at h
-    exact (not_lt_of_ge h) (projectiveContractionFactor_toReal_lt_one hδ)
+    exact (not_lt_of_ge h) (ProperCone.projectiveContractionFactor_toReal_lt_one hδ)
   exact sub_eq_zero.mp hW₀
 
 /-- The trace-norm estimate on differences of density matrices iterates
@@ -405,7 +407,7 @@ theorem tendsto_traceNorm_pow_apply_sub_trace_smul_of_projectiveDiameter_ne_top
   let q := (ProperCone.projectiveContractionFactor (positiveMapProjectiveDiameter T hT)).toReal
   have hq : Tendsto (fun k : ℕ => q ^ k) atTop (𝓝 0) :=
     tendsto_pow_atTop_nhds_zero_of_lt_one ENNReal.toReal_nonneg
-      (projectiveContractionFactor_toReal_lt_one hδ)
+      (ProperCone.projectiveContractionFactor_toReal_lt_one hδ)
   refine squeeze_zero (g := fun k : ℕ => q ^ k * (2 * traceNorm (X - X.trace • σ)))
     (fun _ => traceNorm_nonneg _) (fun k => ?_) ?_
   · exact traceNorm_pow_apply_sub_trace_smul_le_projectiveDiameter hT htr htσ hσ X k
@@ -465,7 +467,7 @@ private theorem positiveHermitianLift_ne_zero_of_density
 
 /-- For a positive trace-preserving matrix map, every pair of density inputs
 (including singular states) witnesses a lower bound on the interior diameter. -/
-theorem projectiveEDist_density_outputs_le_positiveMapProjectiveDiameter [NeZero D]
+theorem projectiveEDist_density_outputs_le_positiveMapProjectiveDiameter
     {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) {A B : Mat[D]}
     (hA : A ∈ densityMatrices D) (hB : B ∈ densityMatrices D) :
@@ -575,24 +577,9 @@ theorem positiveMapProjectiveDiameter_eq_zero_iff_replacement [NeZero D]
     let R : Mat[D] →ₗ[ℂ] Mat[D'] :=
       (LinearMap.id : ℂ →ₗ[ℂ] ℂ).smulRight σ ∘ₗ Matrix.traceLinearMap (Fin D) ℂ ℂ
     have hR (X : Mat[D]) : R X = X.trace • σ := rfl
-    have hpsd (X : Mat[D]) (hX : X.PosSemidef) : T X = R X := by
-      by_cases h0 : X = 0
-      · simp [h0]
-      let x := HermitianMatrix.ofMatrix _ X hX.isHermitian
-      have hx : x ≠ 0 := fun h ↦ h0 (by simpa [x] using congrArg (HermitianMatrix.toMatrix _) h)
-      obtain ⟨a, ha, t, _, ht⟩ := exists_pos_smul_density (D := D) (show x ∈ Cone[D] from hX) hx
-      have hs : X = (t : ℂ) • HermitianMatrix.toMatrix _ a := by
-        simpa [x, Complex.coe_smul] using congrArg (HermitianMatrix.toMatrix _) ht
-      rw [hs, map_smul, map_smul, hconstant _ ha, hR, ha.2, one_smul]
-    have htop : Submodule.span ℂ {X : Mat[D] | X.PosSemidef} = ⊤ := by
-      simpa only [Matrix.nonneg_iff_posSemidef] using (CStarAlgebra.span_nonneg (A := Mat[D]))
-    refine ⟨σ, hσ, fun X ↦ ?_⟩
-    have hx : X ∈ Submodule.span ℂ {X : Mat[D] | X.PosSemidef} := by
-      rw [htop]
-      exact Submodule.mem_top
-    have h := Submodule.span_le.2 (fun Y hY ↦
-      LinearMap.mem_eqLocus.2 (hpsd Y hY)) hx
-    exact (LinearMap.mem_eqLocus.1 h).trans (hR X)
+    have hTR : T = R := Matrix.linearMap_ext_of_density fun ρ hρ ↦ by
+      simpa only [hR, hρ.2, one_smul] using hconstant ρ hρ
+    exact ⟨σ, hσ, fun X ↦ by rw [hTR, hR]⟩
   · rintro ⟨σ, _, hσT⟩
     apply le_antisymm _ bot_le
     refine (positiveMapProjectiveDiameter_le_iff_density_outputs hT htr).2 fun A B ↦ ?_
@@ -609,7 +596,7 @@ theorem positiveMapProjectiveDiameter_eq_zero_iff_replacement [NeZero D]
 to have the same kernel, even when both outputs are singular.
 Uses the pairwise support criterion of Wolf, *Quantum Channels & Operations*,
 Proposition 8.4. -/
-theorem kernel_eq_of_positiveMapProjectiveDiameter_ne_top [NeZero D]
+theorem kernel_eq_of_positiveMapProjectiveDiameter_ne_top
     {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) (hd : positiveMapProjectiveDiameter T hT ≠ ⊤)
     {A B : Mat[D]} (hA : A ∈ densityMatrices D) (hB : B ∈ densityMatrices D) :
@@ -742,7 +729,7 @@ private theorem lowerRatio_mul_diagonal_le {x y : Herm[D']}
 
 /-- Two diagonal comparisons on a pair of density outputs lower-bound the
 interior diameter using the product of their two comparison scales. -/
-theorem one_le_exp_diameter_mul_of_output_diagonals [NeZero D]
+theorem one_le_exp_diameter_mul_of_output_diagonals
     {T : Mat[D] →ₗ[ℂ] Mat[D']} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) (hfin : positiveMapProjectiveDiameter T hT ≠ ⊤)
     {A B : Mat[D]} (hA : A ∈ densityMatrices D) (hB : B ∈ densityMatrices D)

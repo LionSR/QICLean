@@ -3,10 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Word
-import QICLean.Analysis.TensorProduct.CyclicInsertion
-import QICLean.Analysis.Norm.KroneckerOperatorNorm
-import QICLean.Analysis.Norm.L2OpNormReindex
+module
+
+public import QICLean.Circuit.Party.Syntax.Word
+public import QICLean.Analysis.TensorProduct.CyclicInsertion
 
 /-!
 # Combining and expanding pair sources on one pair of parties
@@ -43,6 +43,8 @@ front of the existing basis, and the relabellings regroup the factors by `Equiv.
   `04-compression.tex`, lines 68–70 and 125–127; Theorem 5.2, `eq:compression-source-gate`,
   lines 246–251.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator
@@ -158,21 +160,6 @@ def Word.combineSources (η : EuclideanSpace ℂ (α × β))
   ((Word.sourceAt hpq α' β' η' X).comp
       (Word.sourceAt hpq α β η (addPair X hpq α' β'))).comp
     (PartyCircuit.relabel fun s ↦ (addPairAssocEquiv hpq α β α' β' s).symm)
-
-/-- Combining two normalized sources is allowed. -/
-theorem Word.isAllowed_combineSources {η : EuclideanSpace ℂ (α × β)}
-    {η' : EuclideanSpace ℂ (α' × β')} (hη : ‖η‖ = 1) (hη' : ‖η'‖ = 1) :
-    (Word.combineSources hpq α β α' β' η η' X).IsAllowed :=
-  ⟨⟨Word.isAllowed_sourceAt hpq α' β' hη' X, Word.isAllowed_sourceAt hpq α β hη _⟩,
-    Word.isAllowed_relabel _⟩
-
-/-- The sources of the combination are the two sources, the later one first. -/
-@[simp] theorem Word.sources_combineSources (η : EuclideanSpace ℂ (α × β))
-    (η' : EuclideanSpace ℂ (α' × β')) :
-    (Word.combineSources hpq α β α' β' η η' X).sources =
-      [(SourceGate.ofAddPair hpq α β η (addPair X hpq α' β')).toPairSource,
-        (SourceGate.ofAddPair hpq α' β' η' X).toPairSource] :=
-  rfl
 
 variable [Fintype P]
 

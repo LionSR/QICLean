@@ -3,11 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.POVM.ProjectiveDiameter
-import QICLean.Channel.Positive.BasisMeasurePrepareReplacement
-import QICLean.Channel.Positive.TransposeDepolarizingReference
+module
+
+public import QICLean.Channel.POVM.ProjectiveDiameter
+public import QICLean.Channel.Positive.BasisMeasurePrepareReplacement
+public import QICLean.Channel.Positive.TransposeDepolarizingReference
+public import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Commuting measurement readout with a reference
@@ -18,6 +23,8 @@ a basis measurement followed by preparation of classical output distributions.
 This argument permits an arbitrary complex replacement matrix and also applies to
 signed commuting Hermitian effect families.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators ComplexOrder Kronecker Matrix

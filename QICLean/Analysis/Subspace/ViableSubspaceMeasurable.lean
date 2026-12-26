@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspace
+module
+
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import Mathlib.Tactic.Measurability.Init
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Matrix.MeasurableSpace
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
@@ -21,6 +25,8 @@ Source: ALVV, arXiv:1602.08828v2, Definition `d:close`, lines 469–474,
 and Definition `d:vs`, lines 433–440.
 -/
 
+@[expose] public section
+
 open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 namespace Matrix
@@ -32,7 +38,7 @@ Definition `d:close`, lines 469–474. -/
 theorem isClosed_setOf_compressed_posSemidef {n : Type*} [Fintype n]
     (Q : Matrix n n ℂ) (delta : ℝ) :
     IsClosed {P : Matrix n n ℂ | (Q * P * Q - ((1 - delta : ℝ) : ℂ) • Q).PosSemidef} := by
-  exact posSemidef_is_closed.preimage (by fun_prop)
+  exact isClosed_setOfPred_posSemidef.preimage (by fun_prop)
 
 end Matrix
 
@@ -79,6 +85,6 @@ theorem isClosed_setOf_isCloseTo_projectionRange (delta : ℝ)
       isCloseTo_iff_compressed_posSemidef delta
         (LinearMap.range (Matrix.toEuclideanLin P.val)) T
   rw [hset]
-  exact (Matrix.isClosed_setOf_compressed_posSemidef Q delta).preimage continuous_subtype_val
+  exact (Matrix.isClosed_setOf_compressed_posSemidef Q delta).preimage continuous_subtypeVal
 
 end Submodule

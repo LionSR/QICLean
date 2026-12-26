@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Cohomology.CocycleCohomology
+module
+
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Scalar values of inhomogeneous three-cochains
@@ -36,6 +39,8 @@ is proved directly from Mathlib's inhomogeneous differential.
 * `groupCohomology.scalarCocycleValue₃_injective`: a certified scalar three-cocycle
   is determined by its multiplicative values.
 -/
+
+@[expose] public section
 
 noncomputable section
 

@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import QICLean.Analysis.Support.ProjectionOrder
+module
+
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+public import QICLean.Analysis.Projection.PosSemidefSupport
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
-import Mathlib.Analysis.Matrix.MeasurableSpace
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Support.ProjectionOrder
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
 
 /-!
@@ -19,6 +24,8 @@ threshold eigenvalues. This is a matrix-analysis auxiliary for the collective
 trimming operation in ALVV, arXiv:1602.08828v2, `def:trimming`, lines 646–655.
 It does not construct an adaptive sampling law or assert algorithm completion.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory
 open scoped Topology Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
@@ -53,7 +60,7 @@ theorem eventually_closedThresholdRamp_eq (a x : ℝ) :
     have hlarge : 1 / (a - x) ≤ (n : ℝ) :=
       (Nat.le_ceil (1 / (a - x))).trans (by exact_mod_cast hn)
     have hmul : 1 ≤ (n : ℝ) * (a - x) := (div_le_iff₀ hpos).mp hlarge
-    have hsmall : 1 + (n : ℝ) * (x - a) ≤ 0 := by nlinarith only [hmul]
+    have hsmall : 1 + (n : ℝ) * (x - a) ≤ 0 := by linarith only [hmul]
     simp only [closedThresholdRamp, ite_eq_right hax]
     rw [max_eq_left ((min_le_right _ _).trans hsmall)]
 
@@ -84,7 +91,7 @@ theorem continuous_cfc_closedThresholdRamp (a : ℝ) (k : ℕ) :
     Continuous (fun A : {A : Matrix n n ℂ // A.IsHermitian} ↦
       cfc (Real.closedThresholdRamp a k) A.val) := by
   exact Continuous.cfc_of_mem_nhdsSet (s := Set.univ) (Real.closedThresholdRamp a k)
-    (by simp) continuous_subtype_val (fun A ↦ A.property.isSelfAdjoint)
+    (by simp) continuous_subtypeVal (fun A ↦ A.property.isSelfAdjoint)
     (Real.continuous_closedThresholdRamp a k).continuousOn
 
 /-- The existing closed spectral cutoff is Borel measurable on finite
@@ -159,7 +166,7 @@ theorem measurable_supportProj_hermitian :
     funext A
     exact A.property.supportProj_eq_one_sub_spectralProjectionGE_mul
   rw [heq]
-  exact measurable_const.sub ((measurable_spectralProjectionGE 0).comp measurable_subtype_coe |>.mul
-    ((measurable_spectralProjectionGE 0).comp measurable_subtype_coe.neg))
+  exact measurable_const.sub ((measurable_spectralProjectionGE 0).comp measurable_subtypeVal |>.mul
+    ((measurable_spectralProjectionGE 0).comp measurable_subtypeVal.neg))
 
 end Matrix

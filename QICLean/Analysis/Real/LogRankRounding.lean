@@ -3,16 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Linarith
-import Lean.Elab.Tactic.Omega
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Tactic.Ring
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 /-!
 # Natural rank budgets from logarithmic estimates
@@ -24,8 +26,10 @@ bound the logarithm of that rounded exponential. No physical or spectral
 hypothesis is involved. They support the passage from fixed cuts to global
 MPS approximation in ALVV, arXiv:1602.08828v2, lines 1080–1086 and 1096–1105.
 
-Also includes the merged declarations for: The logarithmic bound obtained from a Bell overlap.
+The module also treats: The logarithmic bound obtained from a Bell overlap.
 -/
+
+@[expose] public section
 
 section LogRankRoundingSection
 
@@ -130,7 +134,7 @@ theorem neg_log_div_le_of_bell_overlap_bound (d K k : ℕ) (hd : 0 < d) (hk : 1 
   refine ⟨hr, (div_le_iff₀ (Nat.cast_pos.mpr (Nat.succ_le_iff.mp hk))).2 ?_⟩
   rw [bellOverlapRemainder, add_mul,
     div_mul_cancel₀ _ (ne_of_gt (Nat.cast_pos.mpr (Nat.succ_le_iff.mp hk)))]
-  nlinarith only [hlog, hdim, hpoly]
+  linarith only [hlog, hdim, hpoly]
 
 /-- For fixed dimensions and polynomial degree, the logarithmic overlap error
 vanishes as the replica count tends to infinity. No sign condition on the fixed
@@ -208,7 +212,7 @@ private theorem sharp_bell_log_error_le (d G k : ℕ) (C s : ℝ)
     rw [show (4 : ℝ) = 2 * 2 by norm_num, Real.log_mul (by norm_num) (by norm_num)]
     ring
   rw [hlog4]
-  nlinarith only [hfirst, hsecond, hthird, hfourth, hlog2]
+  linarith only [hfirst, hsecond, hthird, hfourth, hlog2]
 
 /-- The sharp sector estimate gives the physical negative-log rate with the
 original entropy sum and exact selected-mass costs. Positivity of the squared
@@ -251,7 +255,7 @@ theorem neg_log_div_le_of_sharp_bell_bound (d G k : ℕ) (hd : 0 < d) (hk : 1 �
   have hkpos : (0 : ℝ) < k := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hk)
   refine ⟨hr, (div_le_iff₀ hkpos).2 ?_⟩
   rw [bellOverlapRemainder, add_mul, div_mul_cancel₀ _ hkpos.ne']
-  nlinarith only [hlog, hcost, herr]
+  linarith only [hlog, hcost, herr]
 
 end Real
 

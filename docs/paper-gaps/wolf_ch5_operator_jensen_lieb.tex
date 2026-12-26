@@ -42,7 +42,7 @@ axioms.\footnote{Formal declarations:
 \leanid{posMap_rpow_concave_jensen},
 \leanid{posMap_rpow_convex_jensen},
 \leanid{posMap_log_concave_jensen}, and
-\leanid{lieb_concavity_posDef} in
+\leanid{lieb_concavity_subboundary} in
 \doclink{QICLean/Channel/Convexity/LiebConcavity}.}
 
 \section{Positive-map Jensen inequalities}
@@ -68,12 +68,7 @@ For a positive unital map $T$ and $A>0$, it proves
     \label{eq:wolf_ch5_operator_jensen_lieb_log_concave_jensen}
 \end{align}
 These are the operator-valued Jensen inequalities associated with Wolf's
-Corollary~5.2 \cite[Corollary~5.2]{Wolf2012Quantum}.\footnote{Map-facing
-interfaces:
-\leanid{IsPositiveMap.rpow_concave_jensen},
-\leanid{IsPositiveMap.rpow_convex_jensen}, and
-\leanid{IsPositiveMap.log_concave_jensen} in
-\doclink{QICLean/Channel/Schwarz/OperatorConvexity}.}
+Corollary~5.2 \cite[Corollary~5.2]{Wolf2012Quantum}.
 
 Equation~\ref{eq:wolf_ch5_operator_jensen_lieb_rpow_concave_jensen} expresses
 operator concavity of $x\mapsto x^p$ for $p\in[0,1]$.
@@ -85,34 +80,24 @@ unitality; Wolf's common subunital hypothesis is insufficient.
 
 \subsection{The special-function proof route}
 
-The formal library supplies integral representations for real powers, including
-\leanid{CFC.exists_measure_nnrpow_eq_integral_cfcₙ_rpowIntegrand₀₁} and its
-$[1,2]$ companion in
-\path{Mathlib/Analysis/SpecialFunctions/ContinuousFunctionalCalculus/Rpow/IntegralRepresentation.lean}.
-It also supplies operator concavity of $x\mapsto x^p$ on $[0,1]$ through
-\leanid{CFC.concaveOn_rpow}, operator concavity of the logarithm through
-\leanid{CFC.concaveOn_log}, and the required Bochner-integral convexity
-transfer for C\textsuperscript{*}-algebras. Operator convexity of
-$x\mapsto x^p$ on $[1,2]$ is recorded as \leanid{CFC.convexOn_rpow} in
-\doclink{QICLean/Analysis/Convexity/RpowConvexity}.
-
-A general passage from operator concavity of $f$ to
-\begin{align}
-    T(f(A))&\leq f(T(A))
-    \label{eq:wolf_ch5_operator_jensen_lieb_general_concave_jensen_form}
-\end{align}
-for positive maps is the positive-map operator Jensen principle used in
-Wolf's Theorems~5.10--5.13 \cite[Theorems~5.10--5.13]{Wolf2012Quantum}.
-Mathlib~4.31 contains no general theorem of this scope for positive maps.
-Instead, the concave real-power case is proved by the L\"owner-integrand
-theorem
-\leanid{Matrix.positiveMap_rpowIntegrand₀₁_jensen} and ordered
-Bochner integration.
+The real-power inequalities are instances of the general positive-map Jensen
+theorems of Wolf's Theorems~5.11 and~5.13 \cite[Theorems~5.11 and~5.13]{Wolf2012Quantum}.
+On $[0,\infty)$ the function $x\mapsto x^p$ is operator monotone for
+$p\in[0,1]$ and operator convex for $p\in[1,2]$.\footnote{Formal declarations:
+\leanid{Matrix.isOperatorMonotoneOn_rpow} and
+\leanid{Matrix.isOperatorConvexOn_rpow}, from \leanid{CFC.rpow_le_rpow} and
+\leanid{CFC.convexOn_rpow}.} Its value at $0$ is nonnegative in the first
+case and zero in the second. Hence
+Eq.~\ref{eq:wolf_ch5_operator_jensen_lieb_rpow_concave_jensen} is the Jensen
+inequality for operator-monotone functions,
+\leanid{Matrix.IsOperatorMonotoneOn.jensen_subunital}, and
+Eq.~\ref{eq:wolf_ch5_operator_jensen_lieb_rpow_convex_jensen} is the subunital
+Jensen inequality for operator-convex functions vanishing at $0$,
+\leanid{Matrix.IsOperatorConvexOn.jensen_subunital}.
 
 The logarithmic theorem follows by taking the right limit $p\to 0^+$ in the
 concave real-power inequality and using
-\leanid{CFC.tendsto_cfc_rpow_sub_one_log}. The convex real-power case uses the
-same positive-map Jensen method with the convex integrand for $p\in[1,2]$.
+\leanid{CFC.tendsto_cfc_rpow_sub_one_log}.
 
 \subsection{Bare positivity is sufficient}
 \label{ssec:wolf_ch5_operator_jensen_lieb_bare_positivity}
@@ -130,12 +115,9 @@ a completely positive extension to the full matrix algebra
 the source proof reduces the bare positive-map case to a completely positive
 map without changing the theorem's hypotheses.
 
-The formal finite-POVM scaffold implements the corresponding matrix
-reduction.\footnote{Formal development:
-\doclink{QICLean/Channel/Convexity/OperatorJensenAux}, containing finite-POVM
-compression, the Schur-complement inverse bound, and the resolvent inequality.}
-Let $P_1,\ldots,P_n$ be the spectral projections of $A$. Positivity of $T$
-gives positive matrices $T(P_i)$, and linearity gives
+The general Jensen theorems implement the corresponding matrix reduction. Let
+$P_1,\ldots,P_n$ be the spectral projections of $A$. Positivity of $T$ gives
+positive matrices $T(P_i)$, and linearity gives
 \begin{align}
     \sum_{i=1}^nT(P_i)
         &=T\!\left(\sum_{i=1}^nP_i\right)
@@ -144,26 +126,13 @@ gives positive matrices $T(P_i)$, and linearity gives
     \label{eq:wolf_ch5_operator_jensen_lieb_povm_sum_second}
 \end{align}
 This is the identity used in Wolf's block-positivity argument
-\cite[Theorem~5.12]{Wolf2012Quantum}. The construction uses a positive family
+\cite[Theorem~5.12]{Wolf2012Quantum}. Square roots of the matrices $T(P_i)$,
+together with a defect block for $\Id-T(\Id)$, form an isometry that dilates
+$T$ on the algebra generated by $A$. The construction uses a positive family
 and a defect block, not a global Kraus or Stinespring representation of $T$.
-It therefore applies under \leanid{IsPositiveMap} and subunitality.
-
-The pointwise finite-POVM resolvent inequality
-\leanid{povm_resolvent_inv_le} is integrated through the real-power
-representation to prove
-\leanid{posMap_rpow_concave_jensen}. Almost-everywhere Loewner inequalities
-are integrated using \leanid{integral_mono_ae}. The positive-cone
-specialization is
-\leanid{Matrix.integral_nonneg_matrix_of_ae}, which states that
-the Bochner integral of an almost-everywhere positive semidefinite
-matrix-valued function is positive semidefinite.
-
-The logarithmic theorem
-\leanid{posMap_log_concave_jensen} then follows by applying
-\leanid{CFC.tendsto_cfc_rpow_sub_one_log} to both $A$ and $T(A)$ and using
-closedness of the finite-dimensional Loewner cone. The convex theorem
-\leanid{posMap_rpow_convex_jensen} uses the corresponding convex integrand and
-the input \leanid{CFC.convexOn_rpow}.
+It therefore applies under \leanid{IsPositiveMap} and subunitality.\footnote{Formal
+declaration: \leanid{Matrix.exists_subunital_spectral_dilation} in
+\doclink{QICLean/Channel/Convexity/OperatorConvexJensen}.}
 
 \subsection{The false logarithmic clause}
 
@@ -189,7 +158,7 @@ In dimension one, choose $0<c<1$, define $T_c(x)=cx$, and set $A=1$. Then
 Consequently,
 Eq.~\ref{eq:wolf_ch5_operator_jensen_lieb_printed_subunital_logarithm} would
 assert $0\leq\log c$, a contradiction. The corrected declaration
-\leanid{IsPositiveMap.log_concave_jensen} assumes
+\leanid{posMap_log_concave_jensen} assumes
 \begin{align}
     T(\Id)&=\Id
     \label{eq:wolf_ch5_operator_jensen_lieb_corrected_logarithm_unitality}
@@ -206,11 +175,10 @@ parameterization of items~1--2 were removed as unused.
 
 Both real-power Jensen inequalities are proved under the source hypotheses.
 The logarithmic inequality is proved under the necessary unital correction.
-The concave power proof uses finite-POVM compression, the pointwise resolvent
-inequality, and ordered Bochner integration. The logarithmic proof takes the
-right limit of the concave power theorem. The convex proof uses the
-corresponding convex integrand. The required integral representations are
-present.
+The two power inequalities are the general subunital Jensen theorems applied to
+$x^p$, which is operator monotone for $0\le p\le1$ and operator convex for
+$1\le p\le2$. The logarithmic proof takes the right limit of the concave power
+theorem.
 
 This verdict concerns only these special functions. It does not resolve the
 separate scope question for arbitrary operator-convex and operator-monotone
@@ -221,22 +189,20 @@ functions.
 
 \subsection{The assertion}
 
-Let $s\in[0,1]$, let $K$ be any complex matrix, and let $A,B>0$. Define
+Let $s\in[0,1]$, let $K$ be any complex matrix, and let $A,B\ge0$. Define
 \begin{align}
     F_s(A,B)
         &=\tr\!\left(K^\dagger A^sKB^{1-s}\right).
     \label{eq:wolf_ch5_operator_jensen_lieb_boundary_functional}
 \end{align}
-The formal theorem \leanid{lieb_concavity_posDef}, whose input hypotheses use
-\leanid{Matrix.PosDef}, states that $F_s$ is jointly concave on
-positive-definite pairs. This is the boundary-exponent case of the Ando--Lieb
+The formal theorem \leanid{lieb_concavity_psd}, whose input hypotheses use
+\leanid{Matrix.PosSemidef}, states that $F_s$ is jointly concave on
+positive-semidefinite pairs. This is the boundary-exponent case of the Ando--Lieb
 functional in Wolf's Theorem~5.15
 \cite[Theorem~5.15]{Wolf2012Quantum}.
 
-The declaration \leanid{lieb_concavity_psd}, whose input hypotheses use
-\leanid{Matrix.PosSemidef}, extends this theorem to positive-semidefinite
-inputs. The declaration \leanid{lieb_concavity_subboundary} then proves the
-full exponent range
+The declaration \leanid{lieb_concavity_subboundary}, whose input hypotheses use
+\leanid{Matrix.PosSemidef}, proves the full exponent range
 \begin{align}
     x&\geq 0,
     &
@@ -246,40 +212,25 @@ full exponent range
     \label{eq:wolf_ch5_operator_jensen_lieb_full_exponent_region}
 \end{align}
 stated in Wolf's Theorem~5.15
-\cite[Theorem~5.15]{Wolf2012Quantum}.
+\cite[Theorem~5.15]{Wolf2012Quantum}, on positive-semidefinite inputs.
+The boundary theorem \leanid{lieb_concavity_psd} is its special case $x+y=1$.
 
-For $r=x+y>0$, set
+The proof is the trace form of Wolf's Corollary~5.5(1)
+\cite[Corollary~5.5]{Wolf2012Quantum}: the map
+$(A,B)\mapsto A^x\otimes B^y$ is jointly operator concave on
+positive-semidefinite pairs.\footnote{Formal declaration:
+\leanid{Matrix.rpow_kronecker_rpow_concave_general} in
+\doclink{QICLean/Channel/Convexity/OperatorPerspective}.} Writing
+$\operatorname{vec}$ for vectorization,
 \begin{align}
-    r&=x+y,
-    &
-    s&=\frac{x}{r}.
-    \label{eq:wolf_ch5_operator_jensen_lieb_subboundary_parameters}
+    \tr\!\left(K^\dagger A^xKB^y\right)
+        &=\left\langle\operatorname{vec} K^\top,
+        \left(A^x\otimes(B^\top)^y\right)\operatorname{vec} K^\top\right\rangle,
+    \label{eq:wolf_ch5_operator_jensen_lieb_vectorized_functional}
 \end{align}
-Then
-\begin{align}
-    A^x&=(A^r)^s,
-    \label{eq:wolf_ch5_operator_jensen_lieb_subboundary_power_a}\\
-    B^y&=(B^r)^{1-s}.
-    \label{eq:wolf_ch5_operator_jensen_lieb_subboundary_power_b}
-\end{align}
-The proof combines operator concavity of $C\mapsto C^r$, monotonicity of the
-boundary trace functional, and \leanid{lieb_concavity_psd}. When $r=0$, the
-functional is constant.
-
-For positive-semidefinite inputs, the proof replaces each matrix by
-\begin{align}
-    A_{i,\varepsilon}&=A_i+\varepsilon\Id,
-    &
-    B_{i,\varepsilon}&=B_i+\varepsilon\Id,
-    &
-    \varepsilon&>0.
-    \label{eq:wolf_ch5_operator_jensen_lieb_regularized_inputs}
-\end{align}
-These matrices are positive definite. Applying the positive-definite theorem
-and taking $\varepsilon\to 0^+$ proves \leanid{lieb_concavity_psd}. The powers
-converge because $t\mapsto t^s$ is continuous on the nonnegative real axis for
-$0<s<1$, including at zero, and the trace functional is continuous. No
-logarithmic singularity occurs in this regularization.
+so the positive quadratic form at $\operatorname{vec} K^\top$ transfers the Loewner
+inequality for the Kronecker product, applied to $A$ and $B^\top$, to the
+trace functional.
 
 \subsection{The integral representation}
 \label{ssec:wolf_ch5_operator_jensen_lieb_integral_route}
@@ -336,29 +287,20 @@ the corresponding resolvent argument. Pairing with $K$ in the
 Hilbert--Schmidt inner product, integrating, and using linearity then proves
 joint concavity.
 
-Mathlib~4.31 contains neither this superoperator integral representation nor
-the required matrix-mean and resolvent-monotonicity interface for the commuting
-pair $(L_A,R_B)$. These ingredients were developed within the formalization.
-The proof proceeds through the scalar boundary integral, the operator integral
-representation on the Kronecker model, concavity of the resolvent integrand,
-and the resulting operator concavity.
+The formal proof does not use this representation; it uses the joint operator
+concavity of the Kronecker product described above.
 
 \subsection{Lieb verdict}
 
 The Lieb concavity assertion in Wolf's Theorem~5.15 is correct
-\cite[Theorem~5.15]{Wolf2012Quantum}. The formal proof uses the commuting
-superoperators $L_A$ and $R_B$, not a matrix resolvent identity that would
-require $A$ and $B$ to commute.
+\cite[Theorem~5.15]{Wolf2012Quantum}. The formal proof uses the joint operator
+concavity of the Kronecker product $A^x\otimes B^y$, not a matrix resolvent
+identity that would require $A$ and $B$ to commute.
 
-The declaration \leanid{lieb_concavity_posDef} proves the positive-definite
-boundary-exponent theorem. The declaration \leanid{lieb_concavity_psd} removes
-the positive-definiteness restriction by regularization, and
-\leanid{lieb_concavity_subboundary} proves the full region in
-Eq.~\ref{eq:wolf_ch5_operator_jensen_lieb_full_exponent_region}. Three
-downstream corollaries, including the $K=\Id$ case and separate concavity in
-each argument, build on the positive-definite theorem and are now axiom-free.
-The former positive-semidefinite and sub-boundary restrictions have both been
-eliminated.
+The declaration \leanid{lieb_concavity_subboundary} proves the full region in
+Eq.~\ref{eq:wolf_ch5_operator_jensen_lieb_full_exponent_region} on
+positive-semidefinite inputs. The boundary theorem
+\leanid{lieb_concavity_psd} is its corollary.
 
 \section{Conclusion}
 
@@ -370,9 +312,8 @@ requiring unitality. The Lieb theorem now covers positive-semidefinite inputs
 and all exponents $x,y\geq 0$ with $x+y\leq 1$.
 
 The relevant functional-calculus inputs are
-\leanid{CFC.exists_measure_nnrpow_eq_integral_cfcₙ_rpowIntegrand₀₁},
-\leanid{CFC.concaveOn_rpow}, \leanid{CFC.convexOn_rpow}, and
-\leanid{CFC.concaveOn_log}. The three positive-map Jensen inequalities and the
+\leanid{CFC.rpow_le_rpow}, \leanid{CFC.convexOn_rpow}, and
+\leanid{CFC.tendsto_cfc_rpow_sub_one_log}. The three positive-map Jensen inequalities and the
 Lieb theorem treated in this note are proved.
 
 \bibliographystyle{alpha}

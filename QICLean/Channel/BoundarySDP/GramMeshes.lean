@@ -3,7 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.BoundarySDP.RationalMatrixMeshes
+module
+
+public import QICLean.Channel.BoundarySDP.RationalMatrixMeshes
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.BoundarySDP.Basic
+import QICLean.Channel.Choi.TraceNormNet
 
 /-!
 # Finite meshes for Hermitian matrices and Gram factors
@@ -14,6 +19,8 @@ Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 Moved from TNLean,
 `TNLean/MPS/AreaLaw/GroundStateAlgorithm/BoundarySDP/GramMeshes.lean` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
@@ -125,7 +132,7 @@ theorem exists_mem_rationalGramCertificateGrid
   have hentry : ∀ i j, ‖R i j‖ ≤ B := by
     intro i j
     have hsq : ‖R i j‖ ^ 2 ≤ (B : ℝ) := (hR i j).trans hCB
-    nlinarith [sq_nonneg (‖R i j‖ - B), norm_nonneg (R i j)]
+    nlinarith only [hBone, hsq]
   have hM : 0 < M := rationalGramCertificateOrder_pos hζ
   have hMreal : (0 : ℝ) < M := by exact_mod_cast hM
   have hδnonneg : 0 ≤ (1 : ℝ) / M := by positivity
@@ -142,7 +149,7 @@ theorem exists_mem_rationalGramCertificateGrid
   have hDround : D * ((1 : ℝ) / M) ≤ ζ := by
     rw [one_div, ← div_eq_mul_inv, div_le_iff₀ hMreal]
     have := (div_le_iff₀ hζ).mp hratio
-    nlinarith
+    linarith
   obtain ⟨Q, hQ, hclose⟩ := exists_mem_gaussianRationalMatrixGrid hM R hentry
   refine ⟨Q, hQ, fun i j ↦ gaussianRationalMatrixGrid_entry hQ i j, fun i j ↦ ?_⟩
   calc
@@ -168,12 +175,12 @@ theorem exists_mem_unitRealGrid {M : ℕ} (hM : 0 < M) {t : ℝ} (ht : |t| ≤ 1
   have hM' : (0 : ℝ) < M := by exact_mod_cast hM
   obtain ⟨ht1, ht2⟩ := abs_le.mp ht
   set y := (t + 1) * M + 1 / 2 with hy
-  have hy0 : 0 ≤ y := by rw [hy]; nlinarith
+  have hy0 : 0 ≤ y := by rw [hy]; nlinarith only [ht1]
   refine ⟨-1 + (⌊y⌋₊ : ℝ) / M, ?_, ?_⟩
   · rw [unitRealGrid, Finset.mem_image]
     refine ⟨⌊y⌋₊, ?_, rfl⟩
     rw [Finset.mem_range, Nat.lt_succ_iff]
-    have hylt : y < 2 * M + 1 := by rw [hy]; nlinarith
+    have hylt : y < 2 * M + 1 := by rw [hy]; nlinarith only [ht2]
     have := Nat.floor_lt hy0 |>.mpr (by exact_mod_cast hylt)
     omega
   · have hfl := Nat.floor_le hy0
@@ -184,12 +191,12 @@ theorem exists_mem_unitRealGrid {M : ℕ} (hM : 0 < M) {t : ℝ} (ht : |t| ≤ 1
           ((t + 1) * M - ⌊y⌋₊) / M by field_simp; ring,
         le_div_iff₀ hM']
       field_simp
-      nlinarith
+      linarith
     · rw [show t - (-1 + (⌊y⌋₊ : ℝ) / M) =
           ((t + 1) * M - ⌊y⌋₊) / M by field_simp; ring,
         div_le_iff₀ hM']
       field_simp
-      nlinarith
+      linarith
 
 /-- A point of `[-R,R]` is within `R/(2M)` of the explicit scaled grid. -/
 theorem exists_mem_scaledRealGrid {M : ℕ} (hM : 0 < M) {R t : ℝ}
@@ -291,7 +298,7 @@ theorem exists_mem_boundedMatrixGrid
   have hround : R / M ≤ δ := by
     rw [div_le_iff₀ hMreal]
     have := (div_le_iff₀ hδ).mp hratio
-    nlinarith
+    linarith
   obtain ⟨Q, hQ, hclose⟩ := exists_mem_complexMatrixGrid hM hR A hA
   exact ⟨Q, hQ, fun i j ↦ (hclose i j).trans hround⟩
 
@@ -603,7 +610,7 @@ theorem exists_finset_bounded_gram_factor_net
   intro R hR
   have hentry : ∀ i j, ‖R i j‖ ≤ √C := by
     intro i j
-    nlinarith [hR i j, Real.sq_sqrt hC.le, norm_nonneg (R i j), Real.sqrt_nonneg C]
+    nlinarith only [hR i j, Real.sq_sqrt hC.le, Real.sqrt_nonneg C]
   have hRnorm : traceNorm R ≤ (Fintype.card ι : ℝ) ^ 2 * √C :=
     traceNorm_le_card_sq_mul_of_entry_norm_le R hentry
   obtain ⟨Q, hQN, hclose⟩ := hNcover R hRnorm
@@ -632,7 +639,7 @@ theorem exists_finset_bounded_gram_certificate_net
   obtain ⟨Q, hQN, hclose⟩ := hNcover R hR
   have hentry : ∀ i j, ‖R i j‖ ≤ √C := by
     intro i j
-    nlinarith [hR i j, Real.sq_sqrt hC.le, norm_nonneg (R i j), Real.sqrt_nonneg C]
+    nlinarith only [hR i j, Real.sq_sqrt hC.le, Real.sqrt_nonneg C]
   exact ⟨Q, hQN, norm_gram_sub_apply_le_of_entry_norm_le R Q
     (Real.sqrt_nonneg C) hδ.le hentry hclose⟩
 

@@ -3,11 +3,16 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Analysis.InnerProductSpace.LinearMap
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Data.Matrix.Block
-import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Gram equality and unitary extension for rectangular matrices
@@ -16,11 +21,15 @@ This file records a finite-dimensional Hilbert-space consequence for complex
 matrices: two rectangular matrices with the same Gram matrix differ by a
 unitary matrix on the codomain.  The proof passes through the corresponding
 linear maps on Euclidean spaces and extends the induced isometry between their
-ranges to the ambient finite-dimensional Hilbert space.
+ranges to the ambient finite-dimensional Hilbert space.  If the codomains
+differ, the matrices differ by an isometry from the smaller codomain into the larger.
 
 It also applies this extension to an isometric rectangular matrix, realizing
 its compression as a unitary conjugate of the corresponding square matrix
 with one complementary zero block.
+
+A unitary change of basis with relabelled coordinates is sandwiching with a
+column-relabelled isometry (`Matrix.star_mul_mul_eq_reindex_iff`).
 
 The inverse-square-root normalization of a matrix with positive scalar Gram
 matrix is unitary and has the same conjugation action as the original
@@ -31,6 +40,8 @@ invertible matrix.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608,
   Proposition 4.13, lines 1903--1908.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace
 open Matrix
@@ -118,6 +129,64 @@ theorem exists_unitary_mul_eq_of_conjTranspose_mul_eq
     exact hU_eq v
   refine ⟨⟨U_mat, Matrix.mem_unitaryGroup_iff'.2 hU_unitary⟩, ?_⟩
   exact hU_mat_eq.symm
+
+/-- Relabelling the columns of an isometry gives an isometry. -/
+theorem conjTranspose_mul_self_submatrix_id {m n s : Type*} [Fintype m] [DecidableEq n]
+    [DecidableEq s] {M : Matrix m n ℂ} (hM : Mᴴ * M = 1) (e : s ≃ n) :
+    (M.submatrix id e)ᴴ * M.submatrix id e = 1 := by
+  rw [conjTranspose_submatrix, ← submatrix_mul _ _ _ _ _ Function.bijective_id, hM,
+    submatrix_one_equiv]
+
+/-- Relabelling the inner index of a sandwich `M A M†`. -/
+theorem submatrix_id_mul_mul_conjTranspose {m n s : Type*} [Fintype n] [Fintype s]
+    (M : Matrix m n ℂ) (e : s ≃ n) (A : Matrix s s ℂ) :
+    M.submatrix id e * A * (M.submatrix id e)ᴴ = M * reindex e e A * Mᴴ := by
+  ext i j
+  simp only [Matrix.mul_apply, conjTranspose_apply, submatrix_apply, id_eq, reindex_apply]
+  rw [← e.sum_comp]
+  refine Finset.sum_congr rfl fun y _ ↦ ?_
+  rw [← e.sum_comp]
+  simp
+
+/-- Solving a unitary change of basis with relabelled coordinates for the original matrix. -/
+theorem star_mul_mul_eq_reindex_iff {n s : Type*} [Fintype n] [DecidableEq n] [Fintype s]
+    {U : Matrix n n ℂ} (hU : U ∈ unitaryGroup n ℂ) (e : s ≃ n) (A : Matrix s s ℂ)
+    (B : Matrix n n ℂ) :
+    star U * B * U = reindex e e A ↔ B = U.submatrix id e * A * (U.submatrix id e)ᴴ := by
+  have h : star U * U = 1 := mem_unitaryGroup_iff'.mp hU
+  have h' : U * star U = 1 := mem_unitaryGroup_iff.mp hU
+  rw [submatrix_id_mul_mul_conjTranspose, ← star_eq_conjTranspose]
+  constructor
+  · intro hB
+    rw [← hB, ← Matrix.mul_assoc, ← Matrix.mul_assoc, h', Matrix.one_mul, Matrix.mul_assoc, h',
+      Matrix.mul_one]
+  · rintro rfl
+    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, h, Matrix.one_mul, Matrix.mul_assoc, h,
+      Matrix.mul_one]
+
+/-- **Equal Gram matrices differ by an isometry.**  If $B^\dagger B=A^\dagger A$ for
+`B : Matrix m k ℂ` and `A : Matrix m' k ℂ` with `card m' ≤ card m`, then $B=TA$ for an
+isometry `T : Matrix m m' ℂ`. -/
+theorem exists_isIsometry_mul_eq_of_conjTranspose_mul_eq
+    {m m' k : Type*} [Fintype m] [Fintype m'] [DecidableEq m'] [Finite k]
+    (B : Matrix m k ℂ) (A : Matrix m' k ℂ) (hGram : Bᴴ * B = Aᴴ * A)
+    (hcard : Fintype.card m' ≤ Fintype.card m) :
+    ∃ T : Matrix m m' ℂ, T.IsIsometry ∧ B = T * A := by
+  classical
+  obtain ⟨ι⟩ : Nonempty (m' ↪ m) := Function.Embedding.nonempty_of_card_le hcard
+  set E : Matrix m m' ℂ := (1 : Matrix m m ℂ).submatrix id ι with hEdef
+  have hE : Eᴴ * E = 1 := by
+    ext i j
+    simp [hEdef, Matrix.mul_apply, Matrix.one_apply, ι.injective.eq_iff]
+  obtain ⟨U, hU⟩ := exists_unitary_mul_eq_of_conjTranspose_mul_eq B (E * A)
+    (by rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Eᴴ, hE, Matrix.one_mul,
+      hGram])
+  refine ⟨(U : Matrix m m ℂ) * E, ?_, by rw [hU, Matrix.mul_assoc]⟩
+  have hUU : (U : Matrix m m ℂ)ᴴ * U = 1 := by
+    rw [← star_eq_conjTranspose]; exact mem_unitaryGroup_iff'.1 U.property
+  unfold IsIsometry
+  rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (U : Matrix m m ℂ)ᴴ, hUU,
+    Matrix.one_mul, hE]
 
 /-- An isometric inclusion can be completed to an ambient unitary so that its
 matrix sandwich is a single complementary zero block followed by the original

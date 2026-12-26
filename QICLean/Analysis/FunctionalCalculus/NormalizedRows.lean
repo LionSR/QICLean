@@ -3,7 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.Interpolation
+module
+
+public import QICLean.Analysis.FunctionalCalculus.Interpolation
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Normalized rows of a coefficient matrix
@@ -23,6 +28,8 @@ modifications: the namespace prefix `OAI.PolynomialPEPS.PhysicalMove` is replace
 `ConditionalMovement`, the imports are restricted to the needed modules, and operator
 spacing and line breaks are normalized.  Statements and proofs are otherwise unchanged.
 -/
+
+@[expose] public section
 
 namespace ConditionalMovement
 
@@ -117,17 +124,6 @@ lemma rows_norm_le (W : Matrix ι κ ℂ) (p : ι → ℝ) (hp : ∀ i, 0 ≤ p 
   rw [conjTranspose_conjTranspose, rows_gram W p hp hW, l2_opNorm_conjTranspose] at hc
   rw [hc] at hnorm
   nlinarith [norm_nonneg (rows W p)]
-
-theorem effective_norm_le (W : Matrix ι κ ℂ) (p : ι → ℝ) (hp : ∀ i, 0 ≤ p i)
-    (hW : W * W.conjTranspose = diagonal (fun i => (p i : ℂ))) (B : Matrix κ κ ℂ) :
-    ‖rows W p * B * (rows W p).conjTranspose‖ ≤ ‖B‖ := by
-  have hK := rows_norm_le W p hp hW
-  calc
-    _ ≤ (‖rows W p‖ * ‖B‖) * ‖(rows W p).conjTranspose‖ :=
-      (Matrix.l2_opNorm_mul _ _).trans (mul_le_mul_of_nonneg_right
-        (Matrix.l2_opNorm_mul _ _) (norm_nonneg _))
-    _ ≤ (1 * ‖B‖) * 1 := by rw [l2_opNorm_conjTranspose]; gcongr
-    _ = _ := by ring
 
 end NormalizedRows
 namespace MatrixInterpolation

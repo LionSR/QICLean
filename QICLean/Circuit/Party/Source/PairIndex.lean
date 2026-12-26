@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.List.NodupEquivFin
-import Mathlib.Data.Nat.Choose.Bounds
+module
+
+public import Mathlib.Data.List.NodupEquivFin
+public import Mathlib.Data.Nat.Choose.Bounds
+public import QICLean.Circuit.Party.Syntax.Gates
 import Mathlib.Data.Sym.Card
-import QICLean.Circuit.Party.Syntax.Gates
 
 /-!
 # Source slots indexed by unordered pairs of parties
@@ -31,6 +33,8 @@ source; the bases and the vector of the source do not enter.
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`, pair slots
   at lines 233–245 and sample positions at lines 565–585.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit.Party.SourceInventory
 

@@ -1,12 +1,23 @@
 \section{Representations of matrix algebras and coalgebras}
+\begin{tntensors}
+    \tndeclare{P,\rho(M),\rho(1)}{matrix, gray}
+    \tndeclare{W}{matrix, blue, right[blue]}
+    \tndeclare{V}{matrix, blue, left[blue]}
+    \tndeclare{M}{matrix, orange, left[blue], right[blue]}
+    \tndeclare{\Delta}{split, blue}
+    \tndeclare{m}{fuse, gray}
+    \tndeclare{\epsilon}{end, orange}
+\end{tntensors}
 
 \begin{lemma}[Splitting an arbitrary idempotent]
     \label{thm:glm_boundary_idempotent}
     \lean{Matrix.exists_rankFactorization_of_idempotent}
     \leanok
-    Every idempotent $P\in M_D(K)$ over a field factors as $P=WV$,
-    $VW=I_m$, with $m=\operatorname{rank}P$. This includes $m=0$ and
-    imposes no self-adjointness condition.
+    Every idempotent $P\in M_D(K)$ over a field factors as
+    \begin{tnmath}
+        \[ \tn{ P } = \tn{ W & V }\,, \qquad \tn{ V & W } = \tn{ - : blue, left=K^m, right=K^m }\,, \]
+    \end{tnmath}
+    with $m=\operatorname{rank}P\ge0$.
 \end{lemma}
 
 \begin{proof}
@@ -30,14 +41,13 @@
     A multiplicative $K$-linear map $\rho\colon\prod_c M_{D_c}(K)\to M_D(K)$
     admits finite multiplicities $m_c$ and matrices
     $W_{c\mu}\colon K^{D_c}\to K^D$, $V_{c\mu}\colon K^D\to K^{D_c}$ such that
-    \begin{align}
-        V_{c\mu}W_{d\nu}
-                & =\delta_{cd}\delta_{\mu\nu}I_{D_c},
-        \label{eq:glm_boundary_matrix_orthogonal}       \\
-        \rho(M) & =\sum_{c,\mu}W_{c\mu}M_cV_{c\mu},   &
-        \rho(1) & =\sum_{c,\mu}W_{c\mu}V_{c\mu}.
-        \label{eq:glm_boundary_matrix_reconstruct}
-    \end{align}
+    \begin{tnmath}
+        \begin{gather}
+            \tn{ V_{c\mu} & W_{d\nu} } = \delta_{cd}\,\delta_{\mu\nu}\;\tn{ - : blue, left=K^{D_c}, right=K^{D_c} }\,, \notag \\
+            \tn{ \rho(M) } = \sum_{c,\mu}\;\tn{ W_{c\mu} & M_c & V_{c\mu} }\,, \qquad \tn{ \rho(1) } = \sum_{c,\mu}\;\tn{ W_{c\mu} & V_{c\mu} }\,.
+            \label{eq:glm_boundary_matrix_reconstruct}
+        \end{gather}
+    \end{tnmath}
     Zero-dimensional factors and zero multiplicities are allowed. This is
     the decomposition of \cite[Appendix~A]{GarreRubio2023MPOSym}.
 \end{lemma}
@@ -64,19 +74,14 @@
     $\mathcal A$ over $R$ with linear maps
     $\Delta\colon\mathcal A\to\mathcal A\otimes\mathcal A$ and
     $\epsilon\colon\mathcal A\to R$ such that $\Delta$ is multiplicative and
-    coassociative and $\epsilon$ is a counit:
-    \begin{align}
-        \Delta(xy)                    & =\Delta(x)\Delta(y),            &
-        (\Delta\otimes\Id)\circ\Delta & =(\Id\otimes\Delta)\circ\Delta,
-        \label{eq:mpoalg_pre_bialgebra}                                   \\
-        (\epsilon\otimes\Id)\circ\Delta
-                                      & =\Id,                           &
-        (\Id\otimes\epsilon)\circ\Delta
-                                      & =\Id,
-        \label{eq:mpoalg_pre_bialgebra_counit}
-    \end{align}
-    after the standard identifications of the two triple tensor products and
-    of $R\otimes\mathcal A$ and $\mathcal A\otimes R$ with $\mathcal A$.
+    coassociative and $\epsilon$ is a counit. With the product $m$, maps composed from left to
+    right and the first tensor factor above,
+    \begin{tnmath}
+        \begin{gather*}
+        \tn{ m & \Delta \\ & } = \tn{ \Delta & - & m \\ & \times : tall=2 & \\ \Delta & & m \\ & - & }\,, \qquad \tn{ \Delta : tall=3 & \Delta \\ & \\ & - } = \tn{ \Delta : tall=3 & - \\ & \Delta \\ & }\,, \\
+        \tn{ \Delta & \epsilon \\ & - } = \tn{ - } = \tn{ \Delta & - \\ & \epsilon }\,.
+        \end{gather*}
+    \end{tnmath}
     Neither $\Delta(1)=1\otimes1$ nor any relation between $\epsilon$
     and the unit or the product is required. Every bialgebra is a
     pre-bialgebra.
@@ -96,11 +101,10 @@
     $\Delta(x^*)=\Delta(x)^*$. For $f\in H^*$, define
     $\kappa(f)(x)=\overline{f(x^*)}$. Then $\kappa$ is conjugate-linear,
     involutive, and satisfies
-    \begin{align}
-        \kappa(fg) & =\kappa(f)\kappa(g), \notag \\
+    \begin{align*}
+        \kappa(fg) & =\kappa(f)\kappa(g), \\
         \kappa(1)  & =1.
-        \label{eq:glm_dual_star_product}
-    \end{align}
+    \end{align*}
     Here multiplication is convolution, and $1$ is the counit.
 \end{lemma}
 
@@ -222,11 +226,10 @@
         \item The kernel of $\pi_D\colon \mathrm{SU}(D) \to \mathrm{PU}(D)$ is
               $\mu_D\Id_D = \{c\Id_D : c^D = 1\}$, and $\pi_D$ is a quotient
               covering map fitting into the short exact sequence
-              \begin{align}
+              \begin{align*}
                   1 \longrightarrow \mu_D\Id_D \longrightarrow \mathrm{SU}(D)
                    & \xrightarrow{\;\pi_D\;} \mathrm{PU}(D) \longrightarrow 1.
-                  \label{eq:so3_su_pu_exact}
-              \end{align}
+              \end{align*}
     \end{enumerate}
 \end{theorem}
 
@@ -300,8 +303,11 @@
     \uses{thm:su2_so3_covering}
     Let $H$ be a group and $F\colon \mathrm{SU}(2) \to H$ a group homomorphism
     satisfying $F(-\Id_2) = 1$. Then there exists a homomorphism
-    $\bar F\colon \mathrm{SO}(3) \to H$ such that $\bar F(R(U)) = F(U)$ for
-    every $U \in \mathrm{SU}(2)$. If $H$ is a topological space and $F$ is
+    $\bar F\colon \mathrm{SO}(3) \to H$ such that
+    \begin{tnmath}
+        \[ \diagram{ \mathrm{SU}(2) & H \\ \mathrm{SO}(3) & \\ F \wire (1,2), (2,2) \\ R \wire (1,2), (1,1) \\ \bar F : dashes, below \wire (1,1), (2,2) } \]
+    \end{tnmath}
+    commutes. If $H$ is a topological space and $F$ is
     continuous, then $\bar F$ is continuous.
 \end{lemma}
 
@@ -328,11 +334,14 @@
     For every integer $D \ge 1$ and every continuous group homomorphism
     $\rho\colon \mathrm{SO}(3) \to \mathrm{PU}(D)$, there exists a unique
     continuous group homomorphism $\tilde\rho\colon \mathrm{SU}(2) \to \mathrm{SU}(D)$
-    satisfying
-    \begin{align}
-        \pi_D \circ \tilde\rho & = \rho \circ R.
-        \label{eq:so3_unique_lift}
-    \end{align}
+    for which
+    \begin{tnmath}
+        \begin{equation}
+            \diagram{ \mathrm{SU}(2) & \mathrm{SU}(D) \\ \mathrm{SO}(3) & \mathrm{PU}(D) \\ \tilde\rho : dashes \wire (1,2), (2,2) \\ \rho : below \wire (1,1), (2,1) \\ R \wire (1,2), (1,1) \\ \pi_D \wire (2,2), (2,1) }
+            \label{eq:so3_unique_lift}
+        \end{equation}
+    \end{tnmath}
+    commutes.
 \end{theorem}
 
 \begin{proof}
@@ -494,8 +503,8 @@
     \begin{align}
         \frac{\omega(g_1, g_2)}{\omega(g_2, g_1)}\,U(g_2) U(g_1)
          & = U(g_1) U(g_2)
-        = c_1 c_2\,\tilde\rho(A_x)\tilde\rho(A_z)
-        = c_1 c_2\,\varepsilon(\rho)\,\tilde\rho(A_z)\tilde\rho(A_x)
+        = c_1 c_2\,\tilde\rho(A_x)\tilde\rho(A_z) \notag \\
+         & = c_1 c_2\,\varepsilon(\rho)\,\tilde\rho(A_z)\tilde\rho(A_x)
         = \varepsilon(\rho)\,U(g_2) U(g_1).
         \notag
     \end{align}

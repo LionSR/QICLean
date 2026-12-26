@@ -3,9 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Subspace.ViableSubspace
 import Mathlib.Algebra.Order.Chebyshev
-import QICLean.Analysis.Subspace.ViableSubspace
-import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Closeness of low-energy subspaces under a perturbation on the low spectrum
@@ -39,9 +40,9 @@ statement uses `⌈(c - m) / (2 h)⌉`. Documented in
 * `Submodule.finrank_le_finrank_of_quadratic_window`: a subspace on which a quadratic form stays
   below `μ + c` has dimension at most that of a subspace `G` whose orthogonal complement has
   form at least `μ + γ`, for `c < γ`.
-* `Matrix.exists_slice_product_energy_le`: for `M ⊗ 1 + N` with `0 ≤ N ≤ c`, a vector of energy
-  at most `μ` has a slice `φ` all of whose products `φ ⊗ χ` have energy at most `μ + c`.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 open Module
@@ -105,7 +106,6 @@ theorem starProjection_orthogonal_spectralSpanLE (b : OrthonormalBasis n 𝕜 E)
     (spectralSpanLE b a c)ᗮ.starProjection x =
       b.repr.symm (WithLp.toLp 2 fun j => if c < a j then b.repr x j else 0) := by
   classical
-  have : CompleteSpace E := FiniteDimensional.complete 𝕜 E
   set y := b.repr.symm (WithLp.toLp 2 fun j => if a j ≤ c then b.repr x j else 0)
   have hy : y ∈ spectralSpanLE b a c := by
     rw [mem_spectralSpanLE_iff]
@@ -208,7 +208,6 @@ theorem isCloseTo_spectralSpanLE_of_perturbation (b b' : OrthonormalBasis n 𝕜
     (hδ : (⌈(c - m) / (2 * h)⌉₊ : ℝ) * (ξ + h) ^ 2 ≤ δ * (c' - c + h) ^ 2) :
     IsCloseTo δ (spectralSpanLE b' a' c') (spectralSpanLE b a c) := by
   classical
-  have : CompleteSpace E := FiniteDimensional.complete 𝕜 E
   have h2h : 0 < 2 * h := by linarith
   set N := ⌈(c - m) / (2 * h)⌉₊
   set w : n → ℕ := fun j => ⌈(c - a j) / (2 * h)⌉₊ - 1
@@ -246,7 +245,7 @@ theorem isCloseTo_spectralSpanLE_of_perturbation (b b' : OrthonormalBasis n 𝕜
       rw [le_div_iff₀ h2h] at hlo
       rw [div_le_iff₀ h2h] at hhi
       rw [abs_le]
-      constructor <;> nlinarith
+      constructor <;> linarith
     · exact absurd rfl hj
   have hsum : φ = ∑ v ∈ Finset.range N, ψ v := by
     apply b.repr.injective
@@ -267,7 +266,7 @@ theorem isCloseTo_spectralSpanLE_of_perturbation (b b' : OrthonormalBasis n 𝕜
   have hwin (v : ℕ) : D * ‖(spectralSpanLE b' a' c')ᗮ.starProjection (ψ v)‖ ≤
       (ξ + h) * ‖ψ v‖ :=
     mul_norm_starProjection_orthogonal_spectralSpanLE_le_of_window b b' a a' hH hH' hpert
-      hh.le hD.le (by simp only [D]; nlinarith [(Nat.cast_nonneg v : (0 : ℝ) ≤ v)]) (hψmem v)
+      hh.le hD.le (by simp only [D]; nlinarith only [hh]) (hψmem v)
       (hsupp v)
   have hnorm : ∑ v ∈ Finset.range N, ‖ψ v‖ ^ 2 ≤ ‖φ‖ ^ 2 := by
     have hψn (v : ℕ) : ‖ψ v‖ ^ 2 = ∑ j, if w j = v then ‖b.repr φ j‖ ^ 2 else 0 := by
@@ -387,7 +386,7 @@ section
 variable {E n : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   [FiniteDimensional ℂ E] [Fintype n]
 
-local instance : CompleteSpace E := FiniteDimensional.complete ℂ E
+local instance : CompleteSpace E := FiniteDimensional.completeSpace ℂ E
 
 namespace Submodule
 
@@ -436,8 +435,7 @@ end
 
 section QuadraticWindow
 
-open scoped InnerProductSpace ComplexOrder Kronecker
-open Matrix
+open scoped InnerProductSpace
 
 /-- A subspace on which the quadratic form of `T` stays below `μ + c` has dimension at most that
 of `G`, when the form is at least `μ + γ` on the orthogonal complement of `G` and `c < γ`. -/
@@ -455,97 +453,12 @@ theorem Submodule.finrank_le_finrank_of_quadratic_window
       mul_pos (sub_pos.2 hc) (by positivity)
     have h1 := hG w hw.2
     have h2 := hV w hw.1
-    nlinarith
+    linarith
   have hsum := Submodule.finrank_sup_add_finrank_inf_eq V Gᗮ
   rw [hdisj, finrank_bot, add_zero] at hsum
   have hle := Submodule.finrank_le (V ⊔ Gᗮ)
   have hG' := Submodule.finrank_add_finrank_orthogonal G
   omega
-
-variable {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
-
-/-- **Product slices of bounded energy.** Let `M ⊗ 1 + N` act on a product,
-with `0 ≤ N ≤ c`. If a nonzero `Ψ` has energy at most `μ`, then some nonzero
-slice `φ` of `Ψ` makes every product `φ ⊗ χ` have energy at most `μ + c`. -/
-theorem Matrix.exists_slice_product_energy_le (M : Matrix α α ℂ)
-    (N : Matrix (α × β) (α × β) ℂ) (hN0 : N.PosSemidef) {c mu : ℝ}
-    (hN1 : ((c : ℂ) • (1 : Matrix (α × β) (α × β) ℂ) - N).PosSemidef)
-    (Ψ : α × β → ℂ) (hΨ : Ψ ≠ 0)
-    (hE : (star Ψ ⬝ᵥ ((M ⊗ₖ (1 : Matrix β β ℂ) + N) *ᵥ Ψ)).re ≤
-      mu * (star Ψ ⬝ᵥ Ψ).re) :
-    ∃ φ : α → ℂ, φ ≠ 0 ∧ ∀ χ : β → ℂ,
-      (star (fun p : α × β ↦ φ p.1 * χ p.2) ⬝ᵥ
-          ((M ⊗ₖ (1 : Matrix β β ℂ) + N) *ᵥ fun p : α × β ↦ φ p.1 * χ p.2)).re ≤
-        (mu + c) * (star (fun p : α × β ↦ φ p.1 * χ p.2) ⬝ᵥ
-          fun p : α × β ↦ φ p.1 * χ p.2).re := by
-  classical
-  set s : β → ℝ := fun b ↦
-    (star (fun a ↦ Ψ (a, b)) ⬝ᵥ (M *ᵥ fun a ↦ Ψ (a, b))).re
-  set n : β → ℝ := fun b ↦ (star (fun a ↦ Ψ (a, b)) ⬝ᵥ fun a ↦ Ψ (a, b)).re
-  have hNre : ∀ w : α × β → ℂ, 0 ≤ (star w ⬝ᵥ (N *ᵥ w)).re := fun w ↦
-    (Complex.nonneg_iff.mp (hN0.dotProduct_mulVec_nonneg w)).1
-  have hsplit : ∀ w : α × β → ℂ, star w ⬝ᵥ ((M ⊗ₖ (1 : Matrix β β ℂ) + N) *ᵥ w) =
-      star w ⬝ᵥ ((M ⊗ₖ (1 : Matrix β β ℂ)) *ᵥ w) + star w ⬝ᵥ (N *ᵥ w) := by
-    intro w
-    rw [add_mulVec, dotProduct_add]
-  have hsum : ∑ b, s b ≤ ∑ b, mu * n b := by
-    have h := hE
-    rw [hsplit, Complex.add_re, star_dotProduct_kronecker_one_mulVec_eq_sum_slices,
-      star_dotProduct_self_eq_sum_slices, Complex.re_sum, Complex.re_sum] at h
-    rw [← Finset.mul_sum]
-    linarith [hNre Ψ]
-  obtain ⟨b, hb0, hb⟩ : ∃ b, (fun a ↦ Ψ (a, b)) ≠ 0 ∧ s b ≤ mu * n b := by
-    by_contra hcon
-    push Not at hcon
-    obtain ⟨p, hp⟩ := Function.ne_iff.mp hΨ
-    have hlt : ∑ b, mu * n b < ∑ b, s b := by
-      refine Finset.sum_lt_sum (fun b _ ↦ ?_) ⟨p.2, Finset.mem_univ _, ?_⟩
-      · by_cases hzero : (fun a ↦ Ψ (a, b)) = 0
-        · have hs : s b = 0 := by simp only [s, hzero, star_zero, zero_dotProduct,
-            Complex.zero_re]
-          have hn : n b = 0 := by simp only [n, hzero, star_zero, zero_dotProduct,
-            Complex.zero_re]
-          rw [hs, hn, mul_zero]
-        · exact (hcon b hzero).le
-      · refine hcon p.2 fun hzero ↦ hp ?_
-        simpa using congrFun hzero p.1
-    linarith
-  refine ⟨fun a ↦ Ψ (a, b), hb0, fun χ ↦ ?_⟩
-  set φ : α → ℂ := fun a ↦ Ψ (a, b)
-  set v : α × β → ℂ := fun p ↦ φ p.1 * χ p.2
-  have hslice : ∀ b', (fun a ↦ v (a, b')) = χ b' • φ := by
-    intro b'
-    funext a
-    simp only [v, Pi.smul_apply, smul_eq_mul, mul_comm]
-  have hconj : ∀ z : ℂ, z * star z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
-    intro z
-    rw [Complex.star_def, Complex.mul_conj']
-    push_cast
-    rfl
-  have hleft : (star v ⬝ᵥ ((M ⊗ₖ (1 : Matrix β β ℂ)) *ᵥ v)).re =
-      ∑ b', ‖χ b'‖ ^ 2 * s b := by
-    rw [star_dotProduct_kronecker_one_mulVec_eq_sum_slices, Complex.re_sum]
-    refine Finset.sum_congr rfl fun b' _ ↦ ?_
-    rw [hslice, star_smul, mulVec_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul,
-      smul_eq_mul, ← mul_assoc, hconj, Complex.re_ofReal_mul]
-  have hnorm : (star v ⬝ᵥ v).re = ∑ b', ‖χ b'‖ ^ 2 * n b := by
-    rw [star_dotProduct_self_eq_sum_slices, Complex.re_sum]
-    refine Finset.sum_congr rfl fun b' _ ↦ ?_
-    rw [hslice, star_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul, smul_eq_mul,
-      ← mul_assoc, hconj, Complex.re_ofReal_mul]
-  have hright : (star v ⬝ᵥ (N *ᵥ v)).re ≤ c * (star v ⬝ᵥ v).re := by
-    have h := (Complex.nonneg_iff.mp (hN1.dotProduct_mulVec_nonneg v)).1
-    rw [sub_mulVec, dotProduct_sub, smul_mulVec, one_mulVec, dotProduct_smul,
-      Complex.sub_re, smul_eq_mul, Complex.re_ofReal_mul] at h
-    linarith
-  have hleft_le : (star v ⬝ᵥ ((M ⊗ₖ (1 : Matrix β β ℂ)) *ᵥ v)).re ≤
-      mu * (star v ⬝ᵥ v).re := by
-    rw [hleft, hnorm, Finset.mul_sum]
-    refine Finset.sum_le_sum fun b' _ ↦ ?_
-    have hχ : 0 ≤ ‖χ b'‖ ^ 2 := sq_nonneg _
-    nlinarith
-  rw [hsplit, Complex.add_re]
-  linarith
 
 end QuadraticWindow
 

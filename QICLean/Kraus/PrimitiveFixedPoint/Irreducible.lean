@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.PrimitiveFixedPoint.Basic
+module
+
+public import QICLean.Kraus.PrimitiveFixedPoint.Basic
+public import QICLean.Channel.Irreducible.InvariantProjection
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Irreducible.Growth.KernelDescent
 import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
-import QICLean.Channel.Irreducible.InvariantProjection
 
 /-!
 # Irreducibility and primitive fixed points of finite Kraus families
@@ -31,6 +33,8 @@ family/map irreducibility equivalence and do not pass through a transfer-map com
 layer.
 -/
 
+@[expose] public section
+
 open scoped Matrix Matrix.Norms.Operator ComplexOrder BigOperators
 open Matrix
 
@@ -40,6 +44,7 @@ variable {ι : Type*} [Fintype ι] {D : ℕ} [NeZero D]
 variable {K : ι → Matrix (Fin D) (Fin D) ℂ}
 variable {ρ : Matrix (Fin D) (Fin D) ℂ}
 
+omit [NeZero D] in
 /-- If the finite Kraus map is irreducible, the nonzero positive-semidefinite fixed point
 in complementary-gap data is positive definite. -/
 theorem HasComplementaryFixedPointGap.posDef_of_isIrreducibleMap
@@ -67,6 +72,7 @@ theorem HasComplementaryFixedPointGap.isIrreducibleMap_of_posDef
     (mapLM K) (isPositiveMap_mapLM K) (isTracePreservingMap_mapLM_of_isTP K hP.norm)
     ρ hρ_pd hP.fixedPoint_is_fixed huniq
 
+omit [NeZero D] in
 /-- If the Kraus family is irreducible, the fixed point in complementary-gap data is
 positive definite. -/
 theorem HasComplementaryFixedPointGap.posDef_of_isIrreducibleFamily

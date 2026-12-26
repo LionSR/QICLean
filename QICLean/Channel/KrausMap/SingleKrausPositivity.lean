@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.KrausMap.KrausCPTP
+public import Mathlib.LinearAlgebra.Matrix.Rank
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import QICLean.Channel.KrausMap.KrausCPTP
-import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Positivity under single-Kraus isometries
@@ -29,6 +31,8 @@ isometry.
   through an isometric single-Kraus conjugation.
 * `singleKrausMap_comp`, `Matrix.traceAdjointMap_singleKrausMap`: single-Kraus map identities.
 -/
+
+@[expose] public section
 
 section SingleKrausPositivity
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.PartialTrace
+module
+
+public import QICLean.Algebra.PartialTrace
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
 import QICLean.Analysis.TraceNorm.TraceDistance
-import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Marginals on three systems for the marginal-phase comparison
@@ -31,6 +33,8 @@ embedding `W ↦ W ⊗ I_F` of operators on `x U` into operators on `x (U F)`.
 * Two-dimensional area-law manuscript (September 24, 2026), proof of Lemma 5.2,
   `04-conditional.tex`, lines 345–351.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -82,12 +86,6 @@ omit [Fintype X] [DecidableEq X] [Fintype U] [DecidableEq U] [Fintype F] in
 theorem conjTranspose_embedF (W : Matrix (X × U) (X × U) ℂ) :
     (embedF (F := F) W)ᴴ = embedF Wᴴ := by
   rw [embedF, embedF, conjTranspose_submatrix, conjTranspose_kronecker, conjTranspose_one]
-
-omit [Fintype X] [DecidableEq X] [Fintype U] [DecidableEq U] [Fintype F] in
-theorem embedF_sub (A B : Matrix (X × U) (X × U) ℂ) :
-    embedF (F := F) (A - B) = embedF A - embedF B := by
-  ext i j
-  simp [embedF, sub_mul]
 
 omit [DecidableEq X] [DecidableEq U] in
 /-- `tr (M (W ⊗ I_F)) = tr (tr_F M · W)`. -/

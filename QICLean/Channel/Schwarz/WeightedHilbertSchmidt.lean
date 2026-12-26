@@ -3,18 +3,22 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Norm.FrobeniusHilbert
+module
+
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Channel.Choi.RectangularChoi
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Rayleigh
+public import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Analysis.Support.MatrixFamilySupportProjection
 import QICLean.Algebra.Matrix.MatrixCongruence
-import QICLean.Channel.Choi.RectangularChoi
 import QICLean.Analysis.Isometry.CoisometricCompression
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Channel.Schwarz.RussoDye
 import QICLean.Channel.KrausMap.SingleKrausPositivity
 import QICLean.Analysis.Support.Compression
-
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.Rayleigh
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Weighted Hilbert--Schmidt channel maps
@@ -41,6 +45,8 @@ Kraus map with its Hilbert-space adjoint after Frobenius vectorization.
   Inequality*, J. Math. Phys. 54 (2013), 122202, arXiv:1306.5920,
   Theorem 6 and equation (18).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.Frobenius NNReal ENNReal
 
@@ -118,7 +124,7 @@ contraction in Beigi, arXiv:1306.5920, Theorem 6, equation (18).
 **Scope restriction (full output support):** The output weight is assumed
 positive definite. The support-compressed form needed for arbitrary output
 support is recorded in
-`https://sirui-lu.com/TNLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf`. -/
+`https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_mpdo_mutual_information_bound.pdf`. -/
 theorem weightedHilbertSchmidtMap_norm_le
     {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
     {Φ : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ}
@@ -288,7 +294,7 @@ theorem weightedHilbertSchmidtMap_isHilbertSchmidtContraction
   rw [trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq,
     trace_conjTranspose_mul_self_re_eq_frobenius_norm_sq]
   have hNorm := weightedHilbertSchmidtMap_norm_le hΦ hσ hτ hmap X
-  nlinarith [norm_nonneg (weightedHilbertSchmidtMap Φ σ τ X), norm_nonneg X]
+  nlinarith only [hNorm, norm_nonneg (weightedHilbertSchmidtMap Φ σ τ X)]
 
 /-! ### Singular output support -/
 

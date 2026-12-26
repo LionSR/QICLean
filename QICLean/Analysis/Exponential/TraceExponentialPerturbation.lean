@@ -3,18 +3,23 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Analysis.TraceInequality.TraceMulBound
 import QICLean.Analysis.Order.WeylMonotonicity
-import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
-import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
-import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Trace exponentials and Hermitian perturbations
@@ -52,6 +57,8 @@ For positive dimension the partition function is strictly positive.
   arXiv:cond-mat/0508554v3, Section IV, equation `ddb`, lines 1141–1175.
 -/
 
+@[expose] public section
+
 section TraceExponentialPerturbation
 
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder
@@ -59,19 +66,6 @@ open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder
 namespace Matrix
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-/-- The trace of the exponential of a Hermitian matrix is the sum of the exponentials of its
-eigenvalues. -/
-theorem IsHermitian.re_trace_exp_eq_sum {A : Matrix ι ι ℂ} (hA : A.IsHermitian) :
-    (NormedSpace.exp A).trace.re = ∑ i, Real.exp (hA.eigenvalues i) := by
-  rw [← CFC.real_exp_eq_normedSpace_exp hA.isSelfAdjoint, hA.cfc_eq]
-  exact hA.trace_cfc_eq_sum_re Real.exp
-
-/-- The trace of the exponential of a Hermitian matrix has nonnegative real part. -/
-theorem IsHermitian.re_trace_exp_nonneg {A : Matrix ι ι ℂ} (hA : A.IsHermitian) :
-    0 ≤ (NormedSpace.exp A).trace.re := by
-  rw [hA.re_trace_exp_eq_sum]
-  exact Finset.sum_nonneg fun i _ ↦ (Real.exp_pos _).le
 
 /-- **Monotonicity of the trace of the exponential.** If `A ≤ B` are Hermitian, then
 `Tr e^A ≤ Tr e^B`. The ordered eigenvalues of `A` are bounded term by term by those of `B`. -/

@@ -3,15 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 import QICLean.Spectral.Radius.PowerDecay
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
 import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Channel.Irreducible.Ergodicity
 import QICLean.Channel.Determinant.Bound
+import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
 # Channel-level formulations for peripheral spectrum and primitivity
@@ -26,7 +31,8 @@ peripheral spectrum from Wolf Chapter 6.
   `0` is `0`
 * `IsPositiveMap.peripheral_isRootOfUnity_of_irreducible_of_traceAdjoint_schwarz`:
   peripheral eigenvalues of an irreducible positive trace-preserving map whose
-  trace adjoint satisfies the Schwarz inequality are roots of unity
+  trace adjoint satisfies the Schwarz inequality are roots of unity;
+  `IsChannel.peripheral_isRootOfUnity_of_irreducible` is the case of a channel
 * `compl_eigenvalue_norm_lt_one_of_primitive_of_irreducible_channel`:
   every eigenvalue of the complementary map has modulus below one
 * `spectralRadius_compl_lt_one_of_primitive_fixedPoint_of_irreducible_channel`:
@@ -38,6 +44,8 @@ pass across the trace pairing, the bilinear trace adjoint has the same
 eigenvalues as the original map, and `SchwarzMap.peripheral_isRootOfUnity`
 applies directly.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Operator ComplexOrder MatrixOrder BigOperators NNReal ENNReal
 open Matrix Finset Complex
@@ -86,6 +94,17 @@ theorem IsPositiveMap.peripheral_isRootOfUnity_of_irreducible_of_traceAdjoint_sc
     hSchwarz (hIrr.traceAdjointMap hE)
     ⟨(Matrix.traceAdjointMap_hasEigenvalue_iff E μ).mpr hμ.1, hμ.2⟩
 
+/-- Peripheral eigenvalues of an irreducible channel are roots of unity: complete positivity gives
+the Schwarz inequality for the trace adjoint. -/
+theorem IsChannel.peripheral_isRootOfUnity_of_irreducible [NeZero D]
+    {E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
+    (hE : IsChannel E) (hIrr : IsIrreducibleMap E) {μ : ℂ} (hμ : μ ∈ peripheralEigenvalues E) :
+    ∃ p : ℕ, 0 < p ∧ μ ^ p = 1 := by
+  refine hE.pos.peripheral_isRootOfUnity_of_irreducible_of_traceAdjoint_schwarz hE.tp hIrr
+    (fun Y ↦ ?_) μ hμ
+  simpa only [hE.cp.traceAdjointMap.isPositiveMap.map_conjTranspose Y] using
+    hE.cp.traceAdjointMap.kadison_schwarz_of_map_one_eq_one hE.traceAdjointMap_one Y
+
 /-- Channel-level formulation for `compl_eigenvalue_norm_lt_one_of_primitive`.
 
 For an irreducible channel, the auxiliary hypotheses needed by the general
@@ -96,13 +115,13 @@ theorem compl_eigenvalue_norm_lt_one_of_primitive_of_irreducible_channel
     (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (hE : IsChannel E) (hIrr : IsIrreducibleMap E)
     (ρ : Matrix (Fin D) (Fin D) ℂ)
-    (hρ_fix : E ρ = ρ) (hρ_ne : ρ ≠ 0)
+    (_hρ_fix : E ρ = ρ) (_hρ_ne : ρ ≠ 0)
     (htr : Matrix.trace ρ ≠ 0)
     (hPrim : IsPrimitive E)
     (ν : ℂ) (hν : Module.End.HasEigenvalue (E - fixedPointProj ρ htr) ν) :
     ‖ν‖ < 1 :=
   _root_.compl_eigenvalue_norm_lt_one_of_primitive
-    (E := E) (ρ := ρ) hρ_fix hρ_ne htr hE.tp hPrim
+    (E := E) (ρ := ρ) htr hE.tp hPrim
     (hE.pos.eigenvalue_norm_le_one_of_tracePreserving hE.tp)
     (IsPositiveMap.fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible hE.pos hE.tp hIrr)
     ν hν

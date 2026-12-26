@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
-import QICLean.Analysis.Real.SoftTruncation
+module
+
+public import QICLean.Analysis.Real.SoftTruncation
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 import QICLean.Analysis.Exponential.MatrixBernsteinInputs
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 
 /-!
 # Exponentially weighted soft-truncation remainders
@@ -19,6 +23,8 @@ These estimates support corrected independent-scale soft truncations
 in ALVV, arXiv:1602.08828v2, `def:soft-trunc` and `lem:exp-approx`,
 lines 1178–1255. They do not assert the printed uniform energy estimate.
 -/
+
+@[expose] public section
 
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
@@ -118,6 +124,6 @@ lemma norm_softTruncation_remainder_domRestrict_le_exp_weight
         ‖(Matrix.toEuclideanCLM (𝕜 := ℂ) (n := n)
           (NormedSpace.exp ((1 / 8 : ℝ) • A))).domRestrict G‖ := by
   exact norm_softTruncation_remainder_domRestrict_le_exp_weight_of_scale_le A hA m hm
-    (m : ℝ) (Nat.cast_pos.mpr hm) (by have h := Nat.cast_nonneg (α := ℝ) m; linarith) G
+    (m : ℝ) (Nat.cast_pos.mpr hm) (by linarith) G
 
 end Matrix

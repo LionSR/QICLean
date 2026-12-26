@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.SymplecticGroup
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.SymplecticGroup
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # A four-dimensional symplectic congruence
@@ -25,6 +28,8 @@ Moved from TNLean, `TNLean/Algebra/OrthogonalSymplecticKroneckerDeterminant.lean
 `021ba0bd19` (Apache-2.0).
 -/
 
+@[expose] public section
+
 open scoped Kronecker
 
 namespace Matrix
@@ -39,23 +44,51 @@ follow the order of the Kronecker factors in that formula. -/
 noncomputable def symplecticOrthogonalR : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
   ((1 - Complex.I) / 2) • (1 + Complex.I • (symplecticY ⊗ₖ symplecticY))
 
+/-- The matrix `Y ⊗ Y` is a symmetric real involution. -/
+lemma symplecticY_kronecker_identities :
+    (symplecticY ⊗ₖ symplecticY) * (symplecticY ⊗ₖ symplecticY) = 1 ∧
+      (symplecticY ⊗ₖ symplecticY)ᵀ = symplecticY ⊗ₖ symplecticY ∧
+      (symplecticY ⊗ₖ symplecticY)ᴴ = symplecticY ⊗ₖ symplecticY := by
+  have hsq : symplecticY * symplecticY = (-1 : ℂ) • 1 := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [symplecticY]
+  have htr : symplecticYᵀ = (-1 : ℂ) • symplecticY := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [symplecticY]
+  have hct : symplecticYᴴ = (-1 : ℂ) • symplecticY := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [symplecticY]
+  refine ⟨?_, ?_, ?_⟩
+  · rw [← mul_kronecker_mul, hsq, smul_kronecker, kronecker_smul, smul_smul, one_kronecker_one]
+    simp
+  · rw [← kroneckerMap_transpose, htr, smul_kronecker, kronecker_smul, smul_smul]
+    simp
+  · rw [conjTranspose_kronecker, hct, smul_kronecker, kronecker_smul, smul_smul]
+    simp
+
+/-- The matrix `R` is symmetric, and `Rᴴ = (1+i)/2 (I₄ - i(Y ⊗ Y))`. -/
+lemma symplecticOrthogonalR_transpose_and_conjTranspose :
+    symplecticOrthogonalRᵀ = symplecticOrthogonalR ∧
+      symplecticOrthogonalRᴴ =
+        ((1 + Complex.I) / 2) • (1 - Complex.I • (symplecticY ⊗ₖ symplecticY)) := by
+  obtain ⟨-, htr, hct⟩ := symplecticY_kronecker_identities
+  constructor
+  · rw [symplecticOrthogonalR, transpose_smul, transpose_add, transpose_smul, htr, transpose_one]
+  · rw [symplecticOrthogonalR, conjTranspose_smul, conjTranspose_add, conjTranspose_smul, hct,
+      conjTranspose_one]
+    simp [sub_eq_add_neg]
+
 /-- The explicit matrix `R` is unitary and satisfies the transpose congruence
 `Rᵀ (Y ⊗ Y) R = I₄`; see arXiv:1703.09188, `paper_v2.tex` lines 1172--1185. -/
 lemma symplecticOrthogonalR_identities :
     symplecticOrthogonalRᴴ * symplecticOrthogonalR = 1 ∧
       symplecticOrthogonalRᵀ * (symplecticY ⊗ₖ symplecticY) *
         symplecticOrthogonalR = 1 := by
-  constructor
-  · ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-    fin_cases i₁ <;> fin_cases i₂ <;> fin_cases j₁ <;> fin_cases j₂ <;>
-      norm_num [symplecticOrthogonalR, symplecticY, Matrix.mul_apply,
-        Matrix.kroneckerMap_apply, Fintype.sum_prod_type, Fin.sum_univ_two] <;>
-      ring_nf <;> norm_num [Complex.I_sq]
-  · ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-    fin_cases i₁ <;> fin_cases i₂ <;> fin_cases j₁ <;> fin_cases j₂ <;>
-      norm_num [symplecticOrthogonalR, symplecticY, Matrix.mul_apply,
-        Matrix.kroneckerMap_apply, Fintype.sum_prod_type, Fin.sum_univ_two] <;>
-      ring_nf <;> norm_num [Complex.I_sq] <;> ring
+  obtain ⟨hsq, -, -⟩ := symplecticY_kronecker_identities
+  obtain ⟨htr, hct⟩ := symplecticOrthogonalR_transpose_and_conjTranspose
+  rw [htr, hct, symplecticOrthogonalR]
+  generalize symplecticY ⊗ₖ symplecticY = K at hsq
+  constructor <;>
+    simp only [smul_mul_assoc, mul_smul_comm, add_mul, mul_add, sub_mul, one_mul, mul_one, hsq] <;>
+    match_scalars <;> ring_nf <;> norm_num [Complex.I_sq]
+  ring
 
 end Matrix
 

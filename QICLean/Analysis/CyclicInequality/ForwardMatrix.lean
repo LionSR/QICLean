@@ -3,10 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Fourier.ZMod
-import Mathlib.LinearAlgebra.Matrix.Circulant
-import QICLean.Analysis.CyclicInequality.CyclicReciprocal
-import QICLean.Analysis.CyclicInequality.Yamagami
+module
+
+public import Mathlib.Analysis.Fourier.ZMod
+public import Mathlib.LinearAlgebra.Matrix.Circulant
+public import QICLean.Analysis.CyclicInequality.CyclicReciprocal
+public import QICLean.Analysis.CyclicInequality.Yamagami
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Yamagami's forward cyclic matrix
@@ -23,6 +27,8 @@ for the discrete Fourier transform and its finite Parseval identity.  Mathlib
 provides DFT inversion on `ZMod`, but currently provides neither of these two
 forms directly.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ZMod
 open AddChar Nowosad
@@ -192,7 +198,7 @@ theorem hessianSymbol_pos
     simp only [Complex.sub_re, Complex.sub_im, Complex.ofReal_re,
       Complex.ofReal_im, sub_zero] at hsquare
     rw [Complex.normSq_apply]
-    nlinarith
+    linarith
   unfold hessianSymbol
   linarith
 
@@ -556,7 +562,7 @@ theorem hessianMatrix_forwardMatrix_posSemidef
     exact_mod_cast (by omega : 0 < N)
   have hquadratic :
       0 ≤ x ⬝ᵥ hessianMatrix (forwardMatrix N m s) s *ᵥ x := by
-    nlinarith
+    nlinarith only [hproduct, hNpos]
   simpa using hquadratic
 
 /-- In the corrected Wolf range, the kernel of Yamagami's Hessian is

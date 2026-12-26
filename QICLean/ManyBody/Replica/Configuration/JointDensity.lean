@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Representation.Replica.GoodAuxiliaryMarginal
+public import QICLean.ManyBody.Sites.Config
 import QICLean.ManyBody.Replica.Configuration.GoodCopyDensity
-import QICLean.Representation.Replica.GoodAuxiliaryMarginal
 
 /-!
 # Joint density on the good physical and auxiliary copies
@@ -25,6 +28,9 @@ are separate results.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
+
 open scoped BigOperators Matrix Kronecker
 namespace Matrix
 private theorem partialTraceRight_retained_auxiliary

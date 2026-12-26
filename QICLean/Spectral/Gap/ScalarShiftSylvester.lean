@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.RingTheory.Nilpotent.Basic
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.RingTheory.Nilpotent.Basic
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.NormNum
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Finite Sylvester inverse for shifted nilpotent coefficients
@@ -31,18 +33,22 @@ on the distance between the spectra in the normal case.
   square-zero coefficients.
 -/
 
+@[expose] public section
+
 open scoped Matrix Matrix.Norms.Frobenius BigOperators
 
 namespace Matrix
 
 variable {m n : Type*} [Fintype m] [Fintype n]
 
-private def leftAction (L : Matrix m m ℂ) : Module.End ℂ (Matrix m n ℂ) where
+/-- Multiplication by `L` from the left, as a linear map on matrices. -/
+def leftAction (L : Matrix m m ℂ) : Module.End ℂ (Matrix m n ℂ) where
   toFun X := L * X
   map_add' X Y := Matrix.mul_add L X Y
   map_smul' c X := Matrix.mul_smul L c X
 
-private def rightAction (R : Matrix n n ℂ) : Module.End ℂ (Matrix m n ℂ) where
+/-- Multiplication by `R` from the right, as a linear map on matrices. -/
+def rightAction (R : Matrix n n ℂ) : Module.End ℂ (Matrix m n ℂ) where
   toFun X := X * R
   map_add' X Y := Matrix.add_mul X Y R
   map_smul' c X := Matrix.smul_mul c X R

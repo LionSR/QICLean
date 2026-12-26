@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.Basic
+module
+
+public import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # Local lifts on a disjoint union of regions
@@ -37,6 +39,8 @@ A matrix at one site is `ManyBody.placeAt`; its placement along `ManyBody.siteEq
 
 The lemmas on disjoint unions are independently written from the manuscript.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker

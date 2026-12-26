@@ -3,6 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Replica.Metric.Metric
 import QICLean.ManyBody.Replica.Metric.GroupedInverse
 import QICLean.ManyBody.Replica.Label.GroupedLabelSymmetricSupport
 import QICLean.Representation.Permutation.TrivialLabel
@@ -11,6 +14,7 @@ import QICLean.Spectral.Projection.ExponentialDrop
 import QICLean.ManyBody.Replica.Metric.DisjointMetricPositivity
 import QICLean.Analysis.FunctionalCalculus.ProjectionCfcUpperBound
 import QICLean.Analysis.Order.InverseCompressionLowerPin
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # A polynomial floor on simultaneous symmetric copies
@@ -27,6 +31,8 @@ OpenAI, *A two-dimensional area law from a global spectral gap*, September
 equation `replicas:W-comparison`, lines 305–316; equation
 `replicas:leaf-metric`; and `07-comparators.tex`, lines 454–476.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation
 open scoped MatrixOrder ComplexOrder
@@ -139,9 +145,6 @@ theorem exists_replicaMetric_symmetric_floor {t : ℝ} (ht : 0 < t) :
 section IsometricFloor
 
 open scoped Matrix.Norms.L2Operator
-
-local instance replicaSymmetricMetricFloor_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- The actual inverse squared metric has a polynomial bound on the full
 simultaneous symmetric space, and the original metric has the reciprocal

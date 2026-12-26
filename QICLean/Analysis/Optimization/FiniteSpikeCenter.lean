@@ -1,14 +1,22 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Basic.Real.Basic
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Data.Fintype.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Absolute-sum centers of finite coordinate spikes
@@ -18,6 +26,8 @@ where it has a fixed increment. At prescribed center mass, a constant
 center minimizes the maximum absolute-sum distance. The averaging
 argument allows signed vertices and signed centers.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped BigOperators

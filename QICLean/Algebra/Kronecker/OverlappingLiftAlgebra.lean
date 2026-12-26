@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Kronecker.CommutingDecomposition
+module
+
+public import QICLean.Algebra.Kronecker.CommutingDecomposition
 
 /-!
 # Algebra of overlapping matrix lifts
@@ -12,6 +14,8 @@ This file records the multiplicative, star-preserving, additive,
 support-annihilation, and positivity properties of the natural lifts from two
 adjacent tensor factors to three tensor factors.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 

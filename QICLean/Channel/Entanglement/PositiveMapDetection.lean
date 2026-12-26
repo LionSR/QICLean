@@ -3,8 +3,12 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import QICLean.Channel.Schwarz.ChoiCompression
+public import QICLean.Channel.Entanglement.SchmidtNumber
 import QICLean.Channel.Entanglement.EntanglementWitness
-import QICLean.Channel.Schwarz.ChoiCompression
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Positive maps from entanglement witnesses (Wolf Proposition 3.4)
@@ -70,6 +74,8 @@ semidefinite.
   [Wolf2012QChannels]
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder
 open Matrix
 
@@ -78,20 +84,6 @@ namespace ChoiJamiolkowski
 variable {D d d' : ℕ}
 
 /-! ## The witness as the Choi matrix of an `n`-positive map -/
-
-/-- The witness expectation on a pure-state projector equals the Choi quadratic form: for
-any matrix `W` and any vector ψ,
-
-  `tr(W |ψ⟩⟨ψ|) = star ψ ⬝ᵥ (W *ᵥ ψ)`.
-
-This is the algebraic identity matching the entanglement-witness condition to the Choi
-`n`-positivity criterion. -/
-theorem trace_mul_vecMulVec_eq_dotProduct
-    {ι : Type*} [Fintype ι]
-    (W : Matrix ι ι ℂ) (ψ : ι → ℂ) :
-    (W * Matrix.vecMulVec ψ (star ψ)).trace = star ψ ⬝ᵥ (W *ᵥ ψ) := by
-  classical
-  rw [Matrix.mul_vecMulVec, Matrix.trace_vecMulVec, dotProduct_comm]
 
 /-- **A Schmidt-`n` entanglement witness is the rectangular Choi matrix of an
 `n`-positive map.** A Hermitian operator `W` on `ℂ^d ⊗ ℂ^{d'}` whose expectation
@@ -119,7 +111,7 @@ theorem exists_isNPositiveMap_choiMatrix_eq_of_witness [NeZero d'] {n : ℕ}
   rw [show ChoiRectangular.choiMatrix P = W from
     ChoiRectangular.choiMatrix_mapOfChoiMatrix W]
   have hreal : (W * Matrix.vecMulVec ψ (star ψ)).trace = star ψ ⬝ᵥ (W *ᵥ ψ) :=
-    trace_mul_vecMulVec_eq_dotProduct W ψ
+    Matrix.trace_mul_vecMulVec_star W ψ
   -- `star ψ ⬝ᵥ (W *ᵥ ψ)` is real (W Hermitian) with nonnegative real part.
   rw [Complex.nonneg_iff]
   refine ⟨?_, ?_⟩
@@ -162,7 +154,7 @@ theorem trace_choiMatrix_mul_eq_omegaVec_quadraticForm_traceAdjointMap
       Matrix.trace_traceAdjointMap_mul (Matrix.tensorMapIdLM (δ := Fin d') P) ρ (omegaProj d'),
       Matrix.trace_mul_comm]
   -- `tr(Y |Ω⟩⟨Ω|) = ⟨Ω| Y |Ω⟩`.
-  rw [h1, h2, omegaProj, trace_mul_vecMulVec_eq_dotProduct]
+  rw [h1, h2, omegaProj, Matrix.trace_mul_vecMulVec_star]
 
 end ChoiJamiolkowski
 
@@ -183,11 +175,12 @@ and the trace identity
 expectation `Re tr(W ρ) < 0` into a negative real part of `⟨Ω| (T ⊗ id)(ρ) |Ω⟩`.  A
 positive semidefinite matrix has nonnegative quadratic forms, so `(T ⊗ id)(ρ)` is not
 positive semidefinite. -/
-theorem exists_isNPositiveMap_tensorMapId_not_posSemidef {d' d : ℕ} [NeZero d'] (n : ℕ)
+theorem exists_isNPositiveMap_tensorMapId_not_posSemidef {d' d : ℕ} (n : ℕ)
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ}
     (hρH : ρ.IsHermitian) (hρtr : ρ.trace = 1) (hρ : ¬ HasSchmidtNumberLE n ρ) :
     ∃ T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ,
       IsNPositiveMap n T ∧ ¬ (tensorMapId T ρ).PosSemidef := by
+  have : NeZero d' := ⟨by rintro rfl; simp [trace] at hρtr⟩
   -- The entanglement witness for ρ.
   obtain ⟨W, hWherm, hWρ, hWpos⟩ := exists_isHermitian_witness n hρH hρtr hρ
   -- `W` is the Choi matrix of an `n`-positive map `P`.
@@ -215,7 +208,7 @@ The forward implication is `HasSchmidtNumberLE.tensorMapId_posSemidef`. For the
 converse, Equations (3.13)--(3.14) turn the entanglement witness for `ρ` into the
 Choi matrix of `P : M_{d'} → M_d`, and `T = P*` detects `ρ` on `omegaVec d'`. -/
 theorem hasSchmidtNumberLE_iff_forall_isNPositiveMap_tensorMapId_posSemidef
-    {d d' : ℕ} [NeZero d] [NeZero d'] (n : ℕ)
+    {d d' : ℕ} (n : ℕ)
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ}
     (hρ : ρ.PosSemidef) (hρtr : ρ.trace = 1) :
     HasSchmidtNumberLE n ρ ↔

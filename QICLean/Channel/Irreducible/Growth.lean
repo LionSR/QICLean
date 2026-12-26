@@ -3,9 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.Growth.Exponential
-import QICLean.Channel.Schwarz.Basic
-import Mathlib.Tactic.TFAE
+module
+
+public import QICLean.Channel.Irreducible.Growth.Exponential
+public import Mathlib.Tactic.TFAE
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Irreducible.Growth.KernelDescent
+import QICLean.Channel.Irreducible.Growth.Preservation
 
 /-!
 # Growth conditions for irreducible positive maps (Wolf Theorem 6.2, items 2–4)
@@ -52,6 +56,8 @@ The proof is organized across three supporting sub-modules plus this file:
 
 irreducible, positive map, growth condition, exponential, Wolf theorem
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 open Matrix Finset
@@ -111,7 +117,7 @@ theorem orthogonal_trace_pos_of_growth
     · have ht_pos : 0 < t := Nat.pos_iff_ne_zero.mpr ht0
       have ht_le : t ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp ht)
       have hterm_nonneg : 0 ≤ Matrix.trace (B * ((E ^ t) A)) :=
-        Matrix.PosSemidef.trace_mul_nonneg hB (iterate_posSemidef hE hA t)
+        Matrix.PosSemidef.trace_mul_nonneg hB (hE.pow t _ hA)
       have hterm_not_pos : ¬ 0 < Matrix.trace (B * ((E ^ t) A)) := by
         intro hpos
         exact hno ⟨t, ht_pos, ht_le, hpos⟩

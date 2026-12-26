@@ -1,19 +1,14 @@
-Without a full-rank hypothesis on the fixed point, the corner-restricted
-fixed-point $*$-algebra of
-Theorem~\ref{thm:cornerFixedPointsStarSubalgebra} still carries the block
-structure through the compression onto the support sector; this is the
-$\sum_kd_km_k\leq D$ support-sector form of the block representation in
+If the stationary state is singular, the fixed points restricted to its support
+(Theorem~\ref{thm:cornerFixedPointsStarSubalgebra}) still have the block form of
 Equation~(1.39) of~\cite{Wolf2012Quantum} invoked by
-\cite[Theorem~6.14]{Wolf2012Quantum}. A corner-restricted fixed point
-extended by zero on the complement of the support sector need not be a fixed
-point of the ambient map, so the corner block form does not by itself give
-the ambient fixed-point space a zero-block representation.
+\cite[Theorem~6.14]{Wolf2012Quantum}. Extended by zero, they need not be fixed by the
+ambient map.
 
 \begin{theorem}[Block form of the corner-restricted fixed points]%
     \label{thm:cornerFixedPoints_block_form}
     \lean{IsPositiveMap.stationaryCornerAdjointFixedPoints_blockDiagonal_iff}
     \leanok
-    \uses{def:support_proj, def:positive_map, def:trace_preserving_map,
+    \uses{def:support_proj, def:positive_map, def:trace_preserving,
         def:abstract_schwarz_inequality}
     Let $T:\MN{D}\to\MN{D}$ be a positive trace-preserving linear map whose
     trace-pairing adjoint $T^*$ satisfies the Schwarz inequality, let
@@ -39,45 +34,34 @@ the ambient fixed-point space a zero-block representation.
         \label{eq:spectral_ds_corner_blocks}
     \end{align}
     The right-hand side is the support-sector block representation in
-    Equation~(1.39) of~\cite{Wolf2012Quantum}; the equivalence characterizes
-    the corner-restricted set, not the ambient fixed-point space.
+    Equation~(1.39) of~\cite{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{thm:stationary_support_compression_properties,
-        thm:fixedPointsStarSubalgebra,
+    \uses{thm:cornerFixedPointsStarSubalgebra,
         thm:starSubalgebra_unitary_block_diagonal_iff}
     Choose a support isometry $V:\C^r\to\C^D$ with $V^\dagger V=\Id_r$ and
-    $VV^\dagger=Q$, and compress $T$ to
-    $T'(X)=V^\dagger T(VXV^\dagger)V$ on $\MN{r}$. By
-    Theorem~\ref{thm:stationary_support_compression_properties}, $T'$ is
-    positive and trace preserving with positive definite fixed point
-    $\sigma=V^\dagger\rho V$, and its trace adjoint $E=(T')^*$ is positive,
-    unital, and satisfies the Schwarz inequality. Hence $\Fix(E)$ is a
-    unital $*$-subalgebra by Theorem~\ref{thm:fixedPointsStarSubalgebra},
-    and Theorem~\ref{thm:starSubalgebra_unitary_block_diagonal_iff} yields a
-    unitary $U\in\MN{r}$, dimensions $d_k$, and multiplicities $m_k$ with
-    $\sum_kd_km_k=r$.
-
-    Under the compression isomorphism $X\mapsto VXV^\dagger$ onto the corner
-    $Q\MN{D}Q$, the corner-restricted fixed-point condition corresponds to
-    the compressed equation:
+    $VV^\dagger=Q$. The map $X\mapsto VXV^\dagger$ is an isomorphism of
+    $*$-algebras from $\MN{r}$ onto the corner $Q\MN{D}Q$, so by
+    Theorem~\ref{thm:cornerFixedPointsStarSubalgebra}
     \begin{align}
-        QT^*\!(VXV^\dagger)Q=VXV^\dagger
-         & \quad\Longleftrightarrow\quad E(X)=X.
+        \mathcal A
+         & =\{X\in\MN{r}\mid QT^*(VXV^\dagger)Q=VXV^\dagger\}
         \notag
     \end{align}
-    With $W:=VU$, which satisfies $W^\dagger W=\Id_r$ and
-    $WW^\dagger=Q$, this equivalence gives
+    is a unital $*$-subalgebra of $\MN{r}$.
+    Theorem~\ref{thm:starSubalgebra_unitary_block_diagonal_iff} yields a
+    unitary $U\in\MN{r}$, dimensions $d_k$, and multiplicities $m_k$ with
+    $\sum_kd_km_k=r$ such that $X\in\mathcal A$ exactly when
+    $U^\dagger XU=\bigoplus_k\Id_{m_k}\otimes B_k$ for some $B_k$. With
+    $W:=VU$, which satisfies $W^\dagger W=\Id_r$ and $WW^\dagger=Q$, this is
     (\ref{eq:spectral_ds_corner_element}) and
     (\ref{eq:spectral_ds_corner_blocks}). Finally, $r\leq D$ because the
     isometry $V$ embeds $\C^r$ into $\C^D$.
 \end{proof}
 
-To apply the support-corner structure to the full fixed-point set, one exhibits a
-fixed point whose support carries every fixed point. The first ingredient is
-that Loewner domination transfers the support.
+There is a fixed point whose support carries every fixed point.
 
 \begin{lemma}[The transfer map of a trace-preserving family is a channel]%
     \label{lem:kraus_map_is_channel}
@@ -90,15 +74,13 @@ that Loewner domination transfers the support.
 
 \begin{proof}\leanok
     \uses{thm:transfer_channel}
-    The transfer-map formula is the finite Kraus map. Its Kraus form is
-    completely positive, while the normalization
-    $\sum_iK_i^\dagger K_i=\Id$ gives $\tr(E(X))=\tr(X)$. Hence $E$ is a
-    channel.
+    The Kraus form is completely positive, and
+    $\sum_iK_i^\dagger K_i=\Id$ gives $\tr(E(X))=\tr(X)$.
 \end{proof}
 
 \begin{lemma}[Scalar Loewner domination transfers the support]%
     \label{lem:stationaryProj_absorb_of_le}
-    \lean{Kraus.stationaryProj_absorb_of_le_smul}
+    \lean{Matrix.PosSemidef.supportProj_absorb_of_le_smul}
     \leanok
     \uses{def:support_proj}
     Let $\rho,P\succeq0$ and $c\in\C$ with $P\preceq c\rho$, and let $Q$
@@ -108,24 +90,10 @@ that Loewner domination transfers the support.
 \begin{proof}
     \leanok
     \uses{def:support_proj}
-    The support projection absorbs $\rho$, so $(\Id-Q)\rho=0$ and
-    \begin{align}
-        0
-         & \preceq(\Id-Q)P(\Id-Q)
-        \preceq(\Id-Q)(c\rho)(\Id-Q)
-        =0,
-        \notag
-    \end{align}
-    because conjugation by $\Id-Q$ preserves the Loewner order. Hence
-    \begin{align}
-        ((\Id-Q)\sqrt{P})
-        ((\Id-Q)\sqrt{P})^\dagger
-         & =(\Id-Q)P(\Id-Q)=0,
-        \notag
-    \end{align}
-    so $(\Id-Q)\sqrt{P}=0$ and
-    $(\Id-Q)P=((\Id-Q)\sqrt{P})\sqrt{P}=0$. Thus $QP=P$; taking conjugate
-    transposes gives $PQ=P$ since $P$ and $Q$ are Hermitian.
+    If $\rho v=0$, then
+    $0\leq v^\dagger Pv\leq c\,v^\dagger\rho v=0$, so $Pv=0$ because
+    $P\succeq0$. The range of $\Id-Q$ is the kernel of $\rho$; hence
+    $P(\Id-Q)=0$, that is $PQ=P$, and the conjugate transpose is $QP=P$.
 \end{proof}
 
 \begin{theorem}[A fixed point of maximal support from bounded orbits]%
@@ -215,30 +183,21 @@ that Loewner domination transfers the support.
 \begin{proof}
     \leanok
     \uses{lem:stationaryProj_absorb_of_le}
-    First suppose $A\succeq0$ and $QAQ=A$. On the support of $\rho$, the
-    matrix $\rho$ is positive definite, so $Q\preceq c\rho$ for some
-    positive scalar $c$. Moreover, $A\preceq\tr(A)Q$, because this follows
-    by compressing $\tr(A)\Id-A\succeq0$ with $Q$. Positivity and
+    First suppose $A\succeq0$ and $QAQ=A$. With $\rho^+$ the inverse of
+    $\rho$ on its support, compression of $\rho^+\preceq\tr(\rho^+)\Id$ by
+    $\sqrt{\rho}$ gives $Q\preceq\tr(\rho^+)\rho$, while compression of
+    $A\preceq\tr(A)\Id$ by $Q$ gives $A\preceq\tr(A)Q$. Positivity and
     $T(\rho)=\rho$ therefore give
     \begin{align}
         0
-         & \preceq T(A)\preceq c\tr(A)\rho.
+         & \preceq T(A)\preceq \tr(A)\tr(\rho^+)\rho.
         \notag
     \end{align}
     Scalar domination transfers the support, hence $QT(A)Q=T(A)$.
 
-    Write $H_1=X+X^*$ and $H_2=\mathrm{i}(X-X^*)$, so that both matrices
-    are Hermitian and $X=\tfrac12H_1-\tfrac{\mathrm{i}}2H_2$. Setting
-    $A_j^\pm=QH_j^\pm Q$ gives positive matrices with
-    $QA_j^\pm Q=A_j^\pm$ and
-    \begin{align}
-        X
-         & =\tfrac12(A_1^+-A_1^-)
-        -\tfrac{\mathrm{i}}2(A_2^+-A_2^-).
-        \notag
-    \end{align}
-    Applying the positive-input conclusion to these four matrices and using
-    linearity of $T$ gives (\ref{eq:spectral_ds_support_invariance}).
+    The two linear maps $B\mapsto QT(QBQ)Q$ and $B\mapsto T(QBQ)$ thus agree
+    on the positive semidefinite matrices, which span $\MN{D}$, so they are
+    equal. For $QXQ=X$ this is (\ref{eq:spectral_ds_support_invariance}).
 \end{proof}
 
 \begin{theorem}[Stationary subspaces]%
@@ -314,6 +273,12 @@ that Loewner domination transfers the support.
     its unit trace gives $T(\rho)\preceq Q$.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{T,\widetilde T}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{V}{matrix, yellow, taper-right}
+    \tndeclare{V^*}{matrix, yellow, taper-left}
+    \tndeclare{Y}{matrix, green}
+\end{tntensors}
 \begin{theorem}[Restriction to full-rank fixed points]%
     \label{thm:stationarySupport_compression}
     \lean{IsPositiveMap.exists_maximalSupportCompression}
@@ -324,11 +289,9 @@ that Loewner domination transfers the support.
     $\rho_0$. There are a finite-dimensional Hilbert space $\mathcal H$ and
     an isometry $V:\mathcal H\to\C^D$ with
     $V^*V=\Id_{\mathcal H}$ and $VV^*=Q_0$ such that
-    \begin{align}
-        \widetilde T(Y)
-         & =V^*T(VYV^*)V
-        \label{eq:spectral_ds_support_compression}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \widetilde T(Y) = \tn{ V^* & T & V & Y) \\ \bar V^* & & \bar V & } \label{eq:spectral_ds_support_compression} \end{equation}
+    \end{tnmath}
     is positive and trace preserving and has a positive definite fixed
     point. Moreover,
     \begin{align}
@@ -365,14 +328,12 @@ that Loewner domination transfers the support.
     which proves (\ref{eq:spectral_ds_compression_intertwining}). By
     cyclicity of the trace, the isometry identity, and trace preservation of
     $T$,
-    \begin{align}
-        \tr(\widetilde T(Y))
-         & =\tr(V\widetilde T(Y)V^*)
-        =\tr(T(VYV^*))
-        =\tr(VYV^*)
-        =\tr(Y).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            \tr(\widetilde T(Y)) = \tn{ ( & \widetilde T & Y) \\ & & } = \tn{ ( & V & \widetilde T & Y) \\ & \bar V & & } = \tn{ ( & T & V & Y) \\ & & \bar V & } \\
+            {} = \tn{ ( & V & Y) \\ & \bar V & } = \tn{ ( & Y) \\ & } = \tr(Y) .
+        \end{gather*}
+    \end{tnmath}
     Thus $\widetilde T$ is trace preserving. The compressed point
     $\sigma_0=V^*\rho_0V$ is positive definite. Since
     $V\sigma_0V^*=Q_0\rho_0Q_0=\rho_0$,
@@ -398,5 +359,5 @@ that Loewner domination transfers the support.
     (\ref{eq:spectral_ds_compression_fixed}).
 \end{proof}
 
-The next three theorems are generic finite-matrix facts. They do not depend
-on positive maps, fixed points, or Theorem~6.14 of~\cite{Wolf2012Quantum}.
+The next three theorems are facts on finite matrices, used for Theorem~6.14
+of~\cite{Wolf2012Quantum}.

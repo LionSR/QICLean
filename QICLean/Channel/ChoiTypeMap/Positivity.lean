@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.ChoiTypeMap.Basic
 import QICLean.Analysis.TraceInequality.DeterminantTraceBound
-import QICLean.Channel.ChoiTypeMap.Basic
 
 /-!
 # Positivity of the first Choi-type map
@@ -30,6 +32,8 @@ The middle range \(2\le n\le d-3\) and indecomposability are not proved here.
   algebras*, Theorem 1 and Lemmas 2--3, pp. 309--311]
   [TanahashiTomiyama1988Indecomposable]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder InnerProductSpace
 open Finset
@@ -138,9 +142,9 @@ private theorem card_choose_le_sum_powersetCard_prod {ι : Type*} [Fintype ι]
   have hcard : s.card = Nat.choose (Fintype.card ι) k := by
     rw [hs_def, Finset.card_powersetCard, Finset.card_univ]
   have hmpos : 0 < s.card := hcard.symm ▸ Nat.choose_pos hk
-  have hnonneg : ∀ t : ↥s, 0 ≤ ∏ j ∈ t.1, y j :=
+  have hnonneg : ∀ t : ↥s, 0 ≤ ∏ j ∈ t.val, y j :=
     fun t => Finset.prod_nonneg fun j _ => (hy j).le
-  have hamgm := pow_card_mul_prod_le_sum_pow' (fun t : ↥s => ∏ j ∈ t.1, y j) hnonneg
+  have hamgm := pow_card_mul_prod_le_sum_pow' (fun t : ↥s => ∏ j ∈ t.val, y j) hnonneg
   simp only [Fintype.card_coe, Finset.univ_eq_attach] at hamgm
   rw [Finset.prod_attach s (fun t => ∏ j ∈ t, y j),
     Finset.sum_attach s (fun t => ∏ j ∈ t, y j),
@@ -479,7 +483,7 @@ theorem choiType_cyclic_reciprocal_one_of_nonneg (hd : 2 ≤ d) (x : ZMod d → 
       have hden : 0 < ((d : ℝ) - 1) * x i + x (i - 1) :=
         add_pos_of_pos_of_nonneg (mul_pos hd1pos hxi) (hx _)
       rw [div_le_div_iff₀ hden hd1pos]
-      nlinarith [hx (i - 1)]
+      linarith [hx (i - 1)]
     calc
       ∑ i, x i / (((d : ℝ) - 1) * x i + x (i - 1)) =
           ∑ i ∈ s, x i / (((d : ℝ) - 1) * x i + x (i - 1)) := by
@@ -500,6 +504,7 @@ theorem choiType_cyclic_reciprocal_one_of_nonneg (hd : 2 ≤ d) (x : ZMod d → 
         exact_mod_cast hscard
       _ = 1 := div_self hd1pos.ne'
 
+omit [NeZero d] in
 /-- **Wolf Chapter 3, Example 3.1, equation (3.20), case `n = 1`.**  The
 rank-one diagonal weight is
 \(a_i=(d-1)|v_i|^2+|v_{i-1}|^2\). -/

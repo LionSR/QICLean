@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Metric.Similarity
+module
+
+public import QICLean.ManyBody.Replica.Metric.Metric
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
@@ -24,6 +26,8 @@ Source: *A two-dimensional area law from a global spectral gap*, September 24,
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 noncomputable section
 open Matrix PermutationRepresentation
 open scoped ComplexOrder
@@ -33,9 +37,6 @@ namespace TensorPower
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (ι : V → Type*) [∀ v, Fintype (ι v)] [∀ v, DecidableEq (ι v)]
 variable [∀ v, Nonempty (ι v)]
-
-local instance replicaDisjointMetricPositivity_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- The literal product of the two inverse metrics and the third metric
 is positive definite on the full configuration space when the three

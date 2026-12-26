@@ -3,9 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
+module
+
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
+public import QICLean.Analysis.OperatorMean.FiniteTree
+public import QICLean.ManyBody.Replica.Metric.Metric
 import QICLean.ManyBody.Replica.Metric.SymmetricBandCommute
-import QICLean.ManyBody.Replica.Metric.RegionalReplicaMetricRegions
+import QICLean.ManyBody.Replica.Configuration.RegionalReplicaMetricRegions
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Order.ProjectionQuadraticBound
 
 /-!
 # Actual defect mass for the common-tree product of band roots
@@ -25,6 +31,8 @@ bound one for the mass of an orthogonal projection.
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 universe u v
 
 noncomputable section
@@ -39,12 +47,6 @@ variable [∀ x, Fintype (β x)] [∀ x, DecidableEq (β x)]
 variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
 
 local notation "ι₀" => addedSiteSpace (addedSiteSpace β C) R
-
-local instance regionalLowDefectProductMass_decidableEqPhysical :
-    DecidableEq ((x : V) → β x) := Fintype.decidablePiFintype
-
-local instance regionalLowDefectProductMass_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι₀) := Fintype.decidablePiFintype
 
 /-- The actual product of the same-tree band roots has nonnegative excess
 energy and the original common-cutoff mass bound. The vector, its two

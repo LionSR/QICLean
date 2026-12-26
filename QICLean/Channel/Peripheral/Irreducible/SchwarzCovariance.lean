@@ -3,7 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Covariance and eigenvector shifts for Schwarz maps
@@ -23,6 +29,8 @@ identities. No trace-preservation or complete-positivity assumption is needed.
   Equation (6.38), local source
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 803--817.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix

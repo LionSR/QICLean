@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Probability.PoissonWord.Basic
+public import QICLean.Spectral.Gap.ContractionWordDecay
 import QICLean.Spectral.Gap.ContractionWordDecaySpectator
-import QICLean.Probability.PoissonWord.Basic
 
 /-!
 # Excited-state decay for the concrete Poissonized word law
@@ -20,6 +23,8 @@ manuscript, `09-amplification.tex`, lines 237–253, pinned at
 events of independent rate-one clocks remains a separate formal bridge. Coupled
 clock locality and the full amplification proposition are not asserted here.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -51,7 +56,7 @@ theorem poissonContractionWordEnergy_integrable_and_le (k : ι → Matrix n n �
   by_cases hg : g ≤ Fintype.card ι
   · have hbound := PoissonWord.integrable_and_integral_le_of_sum_le_pow
       (ι := ι) t (poissonContractionWordEnergy k ξ)
-      (fun _ => sq_nonneg _) (sub_nonneg.mpr hg) (sq_nonneg ‖ξ‖)
+      (fun _ => sq_nonneg _)
       (fun m => contractionWordSpectatorSum_le_pow k hk hΩ hgap hg hξ m)
     refine ⟨hbound.1, ?_⟩
     convert hbound.2 using 1

@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.RegionMatrix
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.LinearAlgebra.Matrix.Rank
 import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
 import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.ManyBody.Sites.RegionMatrix
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Regional marginal monotonicity and purification on a register
@@ -17,6 +22,8 @@ factor whose columns are indexed by a prescribed finite register of cardinality 
 for a density matrix, the corresponding bipartite vector is a unit purification on the product
 with that register.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder
 

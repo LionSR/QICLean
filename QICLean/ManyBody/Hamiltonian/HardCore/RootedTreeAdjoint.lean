@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+module
+
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeMode
+public import Mathlib.Analysis.Normed.Lp.PiLp
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeMode
 
 /-!
 # A lower bound for the adjoint rooted-tree incidence map
@@ -17,6 +19,8 @@ the branching number of elements.
 
 Source: Section 2 of `docs/paper-gaps/hastings05_tree_basis_counterexample.tex`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 
@@ -130,7 +134,7 @@ theorem incidenceMatrix_adjoint_norm_ge (a : ℝ) (y : Edge b L → ℂ) :
   calc
     _ ≤ ‖J‖ - ‖(a : ℂ) • P‖ := by
       rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, hJ]
-      nlinarith [mul_le_mul_of_nonneg_left hP (abs_nonneg a)]
+      linarith [mul_le_mul_of_nonneg_left hP (abs_nonneg a)]
     _ ≤ ‖J - (a : ℂ) • P‖ := norm_sub_norm_le _ _
 
 /-- For the Hastings tree the adjoint is bounded below by `7/8`. -/

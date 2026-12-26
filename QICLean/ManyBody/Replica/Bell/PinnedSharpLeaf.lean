@@ -3,18 +3,23 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Entropy.Typical.BellPin
+public import QICLean.ManyBody.Entropy.Typical.RegionTypicalState
+public import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
+public import QICLean.ManyBody.Replica.Metric.Metric
 import QICLean.ManyBody.Replica.Metric.Similarity
 import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
 import QICLean.Analysis.Order.FiniteKroneckerOrder
 import QICLean.ManyBody.Replica.Label.SubsystemLabelCoordinates
 import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
-import QICLean.ManyBody.Replica.Label.SubsystemTransport
 import QICLean.Spectral.Filter.Gaussian.Reindex
 import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
-import QICLean.Entropy.Typical.BellPin
 import QICLean.Representation.SchurWeyl.IidSchurSignedMoments
-import QICLean.Entropy.Surprisal.FilterMoment
 import QICLean.Analysis.TraceInequality.WeightedTraceHolder
+import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # A sharp upper estimate for one actual pinned replica factor
@@ -40,6 +45,8 @@ comparator:pinned-metric, comparator:post-marginal, and comparator:sharp-upper,
 immutable revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 Independently written from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator
@@ -185,34 +192,6 @@ theorem re_inner_exp_labelEntropy_compressedTypicalSiteState_prod_le
   exact htrace
 
 end CompressedTypicalExponentialDomination
-
-local instance replicaPinnedSharpLeafRegionDecidableEq
-    {V : Type} [Fintype V] [DecidableEq V]
-    (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    (X : Finset V) : DecidableEq (ManyBody.RegionConfig β X) :=
-  Fintype.decidablePiFintype
-
-local instance replicaPinnedSharpLeafSiteDecidableEq
-    {V : Type} [Fintype V] [DecidableEq V]
-    (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    (X : Finset V) (E : Finset (ManyBody.RegionConfig β X)) (f : Option (Option V)) :
-    DecidableEq (addedSiteSpace (addedSiteSpace β E) (Fin E.card) f) := by
-  cases f with
-  | none => exact (inferInstance : DecidableEq (Fin E.card))
-  | some f =>
-    cases f with
-    | none => exact (inferInstance : DecidableEq E)
-    | some v => exact (inferInstance : DecidableEq (β v))
-
-local instance replicaPinnedSharpLeafConfigDecidableEq
-    {V : Type} [Fintype V] [DecidableEq V]
-    (β : V → Type) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    (X : Finset V) (E : Finset (ManyBody.RegionConfig β X)) (k : ℕ) :
-    DecidableEq (Config k (addedSiteSpace (addedSiteSpace β E) (Fin E.card))) := by
-  let instCopy : DecidableEq ((f : Option (Option V)) →
-      addedSiteSpace (addedSiteSpace β E) (Fin E.card) f) :=
-    @Fintype.decidablePiFintype _ _ (replicaPinnedSharpLeafSiteDecidableEq β X E) inferInstance
-  exact @Fintype.decidablePiFintype _ _ (fun _ ↦ instCopy) inferInstance
 
 /-- Three-factor Hölder for the actual nested/disjoint label observables.
 The trace weight need not be normalized or commute with the observables.
@@ -479,25 +458,12 @@ theorem exists_log_re_inner_replicaPinnedFactor_post_le
           ((Fintype.card (ManyBody.RegionConfig β Y) : ℝ) ^ 2 / 6) *
             Real.log ((k : ℝ) + 1) := by
   classical
-  obtain ⟨x, _⟩ : ∃ x, Ω x ≠ 0 := by
-    by_contra! h
-    have hzero : Ω = 0 := by
-      ext x
-      exact h x
-    simp only [hzero, norm_zero, zero_ne_one] at hΩ
+  obtain ⟨x⟩ := ManyBody.nonempty_config_of_norm_eq_one hΩ
   let : ∀ v, Nonempty (β v) := fun v ↦ ⟨x v⟩
-  have hE : E.Nonempty := Finset.ne_empty_iff_nonempty.mp fun he ↦ by
-    simp [he, Matrix.IsHermitian.spectralRestrictionMass] at hz
-  let : Nonempty E := ⟨⟨Classical.choose hE, Classical.choose_spec hE⟩⟩
+  have hE : E.Nonempty := Matrix.IsHermitian.nonempty_of_spectralRestrictionMass_pos hz
+  let : Nonempty E := hE.coe_sort
   let : Nonempty (Fin E.card) := ⟨⟨0, Finset.card_pos.mpr hE⟩⟩
   let ι₀ := addedSiteSpace (addedSiteSpace β E) (Fin E.card)
-  let : ∀ v, Nonempty (ι₀ v) := fun v ↦ by
-    cases v with
-    | none => exact (inferInstance : Nonempty (Fin E.card))
-    | some v =>
-      cases v with
-      | none => exact (inferInstance : Nonempty E)
-      | some v => exact (inferInstance : Nonempty (β v))
   obtain ⟨C, hC, hweight⟩ := exists_replicaPinnedFactor_le_exp ι₀
     (show 0 < a / 2 from div_pos ha (by norm_num))
   refine ⟨C, hC, ?_⟩
@@ -509,15 +475,9 @@ theorem exists_log_re_inner_replicaPinnedFactor_post_le
   have hJ : Jᴴ * J = 1 := isIsometry_bellInsertion β X E (Fin E.card) k b hb
   have hextunion : ext (U ∪ Y) = ext U ∪ ext Y := by
     simp only [ext, Finset.union_sdiff_distrib, Finset.image_union]
-  have hextdisj : Disjoint (ext U) (ext Y) := by
-    apply Finset.disjoint_left.mpr
-    intro v hvU hvY
-    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hvU
-    obtain ⟨y, hy, hyu⟩ := Finset.mem_image.mp hvY
-    have hyu' : y = u := Option.some.inj (Option.some.inj hyu)
-    subst y
-    exact Finset.disjoint_left.mp hUY (Finset.mem_sdiff.mp hu).1
-      (Finset.mem_sdiff.mp hy).1
+  have hextdisj : Disjoint (ext U) (ext Y) :=
+    (Finset.disjoint_image ((Option.some_injective _).comp (Option.some_injective _))).2
+      (hUY.mono Finset.sdiff_subset Finset.sdiff_subset)
   let ρ := Matrix.vecMulVec (WithLp.ofLp p) (star (WithLp.ofLp p))
   have hρ : ρ.PosSemidef := Matrix.posSemidef_vecMulVec_self_star _
   let L := fun Q : Finset V ↦ labelEntropy (subsystemPerm k ι₀ (ext Q))

@@ -1,5 +1,11 @@
 \section{Circuits on an open chain placed in a longer open chain}
 \label{sec:circuitplacement_chain}
+\begin{tntensors}
+    \tndeclare[circuit]{g_1}{op, orange}
+    \tndeclare[circuit]{g_2}{op, blue}
+    \tndeclare[circuit]{G,U}{op, orange}
+    \tndeclare[circuit]{Z}{op, yellow}
+\end{tntensors}
 
 \begin{lemma}[A circuit on an open chain placed at arbitrary sites]
     \label{lem:chain_circuit_placement}
@@ -14,13 +20,24 @@
     the identity on the remaining sites, is a product of at most $2NK$ gates on
     neighbouring sites of the long chain. If moreover $w(p+1)=w(p)+1$ for every
     $p$, it is a product of at most $K$ such gates.
+    A circuit with $m=3$ and $K=2$, and its placements for $N=5$ along $w=(1,2,3)$ and
+    $w=(0,2,4)$:
+    \begin{tnmath}
+        \[ \circuit{ 0 : qubit & g_1 : tall=2 & & \\ 1 : qubit & & g_2 : tall=2 & \\ 2 : qubit & & & }\,, \qquad\qquad
+        \circuit{ 0 : qubit & & & \\ 1 : qubit & g_1 : tall=2 & & \\ 2 : qubit & & g_2 : tall=2 & \\ 3 : qubit & & & \\ 4 : qubit & & & }\,, \qquad\qquad
+        \circuit{ 0 : qubit & g_1 : tall=3, in_2=none, out_2=none & & \\ 1 : qubit & & & \\ 2 : qubit & & g_2 : tall=3, in_2=none, out_2=none & \\ 3 : qubit & & & \\ 4 : qubit & & & }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     Every gate of the short chain acts on two neighbouring sites $p,p+1$, so its
     placement acts on the two distinct sites $w(p),w(p+1)$ of the long chain.
-    By swap routing, a unitary on two sites at distance $j$ is a product of at
-    most $2j-1\leq 2N$ gates on neighbouring sites. When $w$ carries
+    By swap routing, a unitary $G$ on two sites at distance $j$ is a product of at
+    most $2j-1\leq 2N$ gates on neighbouring sites; for $j=3$ it is
+    \begin{tnmath}
+        \[ \circuit{ G : tall=4, in_{2..3}=none, out_{2..3}=none & \\ & \\ & \\ & } = \circuit{ & \times & & & & \times & \\ & \times & \times & & \times & \times & \\ & & \times & G : tall=2 & \times & & \\ & & & & & & }\,. \]
+    \end{tnmath}
+    When $w$ carries
     neighbouring sites to neighbouring sites, the placed gates are already gates
     on neighbouring sites, and relabelling the sites preserves the gate count.
 \end{proof}
@@ -47,11 +64,18 @@
     \uses{def:unitary_clean_implementation, def:clean_circuit_placement_sites,
         lem:chain_circuit_placement}
     Let $U$ act on $m$ logical and $b$ scratch sites and cleanly implement $Z$
-    on the logical sites with the scratch sites in the zero configuration:
-    $U(\ket{x}\otimes\ket{0})=(Z\ket{x})\otimes\ket{0}$ for every logical
-    configuration $x$. Then $U$ placed along the placement of the register
+    on the logical sites with the scratch sites in the zero configuration: for every logical
+    configuration $x$,
+    \begin{tnmath}
+        \[ \circuit{ |x\rangle & U : tall=2 & \\ |0\rangle & & } = \circuit{ |x\rangle & Z & \\ |0\rangle & & }\,. \]
+    \end{tnmath}
+    Then $U$ placed along the placement of the register
     cleanly implements $Z$ placed along $e$, with all $A$ scratch sites of the
-    larger register in the zero configuration. If $U$ is a product of $K$ gates
+    larger register in the zero configuration:
+    \begin{tnmath}
+        \[ \circuit{ |x\rangle & U : tall=3, in_2=none, out_2=none & m : qubit \\ |y\rangle & & n-m : qubit \\ |0\rangle & & b : qubit \\ |0\rangle & & A-b : qubit } = \circuit{ |x\rangle & Z & \\ |y\rangle & & \\ |0\rangle & & \\ |0\rangle & & }\,. \]
+    \end{tnmath}
+    If $U$ is a product of $K$ gates
     on neighbouring sites of the open chain of $m+b$ sites, its placement is a
     product of at most $2(n+A)K$ gates on neighbouring sites of the open chain of
     $n+A$ sites.

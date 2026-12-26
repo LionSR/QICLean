@@ -3,9 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TensorProduct.CyclicInsertionMatrix
-import QICLean.Analysis.Norm.VectorPreparation
-import QICLean.Algebra.Combinatorics.TupleEquiv
+module
+
+public import QICLean.Analysis.TensorProduct.CyclicInsertionMatrix
+public import QICLean.Analysis.Norm.VectorPreparation
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import Aesop
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Pair effects and the replaced monomial
@@ -65,6 +72,8 @@ factors and tensoring with an identity by the preparation `Matrix.prepMatrix` al
 `Equiv.prodComm`, `Matrix.reindex` and Kronecker products with identity matrices; the pair effect
 is `Matrix.effectMatrix`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -176,11 +185,11 @@ def replace (m : ℕ) : {X : Type} → (M : EffectChain X Y) → Matrix (Y × M.
           (cyclicInsertionMatrix η m ⊗ₖ (1 : Matrix S S ℂ)) * F)
 
 /-- One term of the expansion of the replaced monomial: the effect occurrence number `i` is
-replaced by the insertion at position `κ i`.  The definition applies no pair bra: it composes
-the pieces `F_i` of the monomial with insertions, which are preparations of copies of the
-normalized pair vector followed by register permutations (`CyclicInsertion.insertAt_zero`,
-`CyclicInsertion.insertAt_perm`).  When the pieces `F_i` are local contractions on parties, each
-term is therefore the operator of a word of local contractions and normalized pair sources.
+replaced by the insertion at position `κ i`. The definition applies no pair bra: it composes the
+pieces `F_i` of the monomial with insertions, which are preparations of copies of the normalized
+pair vector followed by register permutations (`CyclicInsertion.insertAt_perm`). When the pieces
+`F_i` are local contractions on parties, each term is therefore the operator of a word of local
+contractions and normalized pair sources.
 
 Polynomial-PEPS manuscript (September 24, 2026), `04-compression.tex`, lines 96–98 and
 121–123. -/
@@ -200,7 +209,7 @@ theorem norm_replace_le_one (m : ℕ) : {X : Type} → [Fintype X] → [Decidabl
       l2_opNorm_mul_le_one _ _ ((norm_prepMatrix_le _ _).trans (by simp)) h
   | _, _, _, effect _ _ _ _ _ rest, h => by
       obtain ⟨hF, hη, hrest⟩ := h
-      exact (l2_opNorm_reindex_le _ _ _).trans <| l2_opNorm_mul_le_one _ _
+      exact (l2_opNorm_reindex _ _ _).le.trans <| l2_opNorm_mul_le_one _ _
         (l2_opNorm_mul_le_one _ _
           ((l2_opNorm_one_kronecker_le _).trans (norm_replace_le_one m rest hrest))
           ((l2_opNorm_kronecker_one_le _).trans (norm_cyclicInsertionMatrix_le_one hη m))) hF
@@ -213,7 +222,7 @@ theorem norm_replaceTerm_le_one (m : ℕ) : {X : Type} → [Fintype X] → [Deci
       l2_opNorm_mul_le_one _ _ ((norm_prepMatrix_le _ _).trans (by simp)) h
   | _, _, _, effect _ _ _ _ _ rest, h, _ => by
       obtain ⟨hF, hη, hrest⟩ := h
-      exact (l2_opNorm_reindex_le _ _ _).trans <| l2_opNorm_mul_le_one _ _
+      exact (l2_opNorm_reindex _ _ _).le.trans <| l2_opNorm_mul_le_one _ _
         (l2_opNorm_mul_le_one _ _
           ((l2_opNorm_one_kronecker_le _).trans (norm_replaceTerm_le_one m rest hrest _))
           ((l2_opNorm_kronecker_one_le _).trans (norm_insertAtMatrix_le_one hη _))) hF
@@ -297,7 +306,7 @@ theorem norm_replace_sub_le {m : ℕ} (hm : m ≠ 0) : {X : Type} → [Fintype X
           ((l2_opNorm_kronecker_one_le _).trans hTP) (norm_nonneg _) zero_le_one).trans_eq
           (one_mul _)
       rw [hsplit]
-      refine (l2_opNorm_reindex_le _ _ _).trans <| (l2_opNorm_mul _ _).trans ?_
+      refine (l2_opNorm_reindex _ _ _).le.trans <| (l2_opNorm_mul _ _).trans ?_
       calc _ ≤ ((rest.effectCount + 1 : ℕ) / Real.sqrt m) * 1 := by
             refine mul_le_mul ?_ hF (norm_nonneg _) (by positivity)
             refine (norm_add_le _ _).trans ?_

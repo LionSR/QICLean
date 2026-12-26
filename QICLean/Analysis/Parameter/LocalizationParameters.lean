@@ -3,13 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 /-!
 # Uniform localization radius
@@ -36,16 +39,7 @@ Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
 
-/-
-Source: peps-02-information-adc7f124.tex, lines 551–554.
-Reuse: Mathlib ordered-field arithmetic.
-
-Source: peps-02-information-adc7f124.tex, lines 546–554.
-Reuse: Mathlib exponential inequalities, real powers, and natural ceiling.
-
-Source: peps-02-information-adc7f124.tex, lines 546–554.
-Reuse: the explicit coefficient and scalar estimate in this module.
--/
+@[expose] public section
 
 namespace GaussianFilter
 
@@ -67,7 +61,7 @@ private theorem one_add_mul_le_exp {T B : ℝ} (hT : 0 ≤ T) (hB : 0 ≤ B) :
   have hBexp : B ≤ Real.exp B := by linarith [Real.add_one_le_exp B]
   have hmul := mul_le_mul_of_nonneg_left hBexp hT
   have hone := Real.one_le_exp hB
-  nlinarith
+  linarith
 
 /-- Any coefficient satisfying the explicit numerical condition absorbs the
 localization error in `02-information.tex`, `lem:reset`, lines 546–554.
@@ -90,13 +84,13 @@ theorem localization_error_bound_of_parameter_constant {T₀ v μ r K b L C : �
     mul_le_mul_of_nonneg_left (Nat.le_ceil (K * B)) hμ
   have hcoefB := mul_le_mul_of_nonneg_right hcoef hB
   have hdecay : v * T₀ * B - μ * (ℓ : ℝ) ≤ -(15 + r) * B := by
-    nlinarith
+    linarith
   have hexponent :
       4 * Real.log L + B + (v * T₀ * B - μ * (ℓ : ℝ)) ≤
         -10 * b + Real.log L * (-r) := by
     have hrb := mul_nonneg hr hb
     dsimp [B] at hdecay ⊢
-    nlinarith
+    linarith
   have hlinear := one_add_mul_le_exp hT₀ hB
   have hpow : L ^ (4 : ℕ) = Real.exp (4 * Real.log L) := by
     simpa only [Nat.cast_ofNat, Real.exp_log hLpos] using (Real.exp_natCast_mul 4 (Real.log L)).symm
@@ -119,28 +113,5 @@ theorem localization_error_bound_of_parameter_constant {T₀ v μ r K b L C : �
     _ = C * (1 + T₀) * Real.exp (-10 * b) * L ^ (-r) := by
       rw [Real.rpow_def_of_pos hLpos, Real.exp_add]
       ring
-
-/-- Uniform localization radius from `02-information.tex`, `lem:reset`, lines
-546–554. One positive `K` is chosen before all `b`, `L`, and `C`. The natural
-radius is positive, its rounding error is less than one, and the resulting
-localization error has exponential buffer decay and the prescribed real
-polynomial exponent. -/
-theorem exists_localization_parameters {T₀ v μ r : ℝ}
-    (hT₀ : 0 < T₀) (hv : 0 ≤ v) (hμ : 0 < μ) (hr : 0 ≤ r) :
-    ∃ K : ℝ, 0 < K ∧ v * T₀ + 15 + r ≤ μ * K ∧
-      ∀ b L C : ℝ, 0 ≤ b → 1 ≤ L → 0 ≤ C →
-        let B := 1 + b + Real.log L
-        let ℓ := Nat.ceil (K * B)
-        0 < ℓ ∧ K * B ≤ (ℓ : ℝ) ∧ (ℓ : ℝ) < K * B + 1 ∧
-          C * L ^ 4 * (1 + T₀ * B) * Real.exp (v * T₀ * B - μ * ℓ) ≤
-            C * (1 + T₀) * Real.exp (-10 * b) * L ^ (-r) := by
-  obtain ⟨K, hK, hcoef⟩ := exists_localization_parameter_constant hT₀.le hv hμ hr
-  refine ⟨K, hK, hcoef, fun b L C hb hL hC ↦ ?_⟩
-  have hB : 0 < 1 + b + Real.log L := by
-    have hlog := Real.log_nonneg hL
-    linarith
-  exact ⟨Nat.ceil_pos.mpr (mul_pos hK hB), Nat.le_ceil _,
-    Nat.ceil_lt_add_one (mul_pos hK hB).le,
-    localization_error_bound_of_parameter_constant hT₀.le hμ.le hr hcoef hb hL hC⟩
 
 end GaussianFilter

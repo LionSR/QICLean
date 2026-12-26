@@ -3,10 +3,11 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Analysis.Matrix.PosDef
+module
+
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # Bipartite partial transpose and the PPT property
@@ -65,6 +66,8 @@ separability. Preservation by product-Kraus operations is developed in
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 3,
   Example 3.1, equations (3.16)--(3.17)][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kronecker
 open Matrix
@@ -208,7 +211,7 @@ theorem trace_partialTransposeRight (ρ : Matrix (Fin d × Fin d') (Fin d × Fin
 /-! ### Hermiticity preservation -/
 
 /-- The first-factor partial transpose of a Hermitian matrix is Hermitian. -/
-theorem IsHermitian.partialTransposeLeft {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ}
+theorem IsHermitian.partialTransposeLeft {X Y : Type*} {ρ : Matrix (X × Y) (X × Y) ℂ}
     (hρ : ρ.IsHermitian) : (partialTransposeLeft ρ).IsHermitian := by
   apply Matrix.IsHermitian.ext
   intro p q
@@ -420,19 +423,7 @@ is `d⁻¹` times the SWAP operator: `(|Ω_d⟩⟨Ω_d|)^{T₁} = d⁻¹ F_d`.
 Holds for all `d : ℕ`, including `d = 0` where both sides are the unique empty matrix. -/
 theorem partialTransposeLeft_omegaProj (d : ℕ) :
     partialTransposeLeft (omegaProj d) = (d : ℂ)⁻¹ • swapMatrix d := by
-  by_cases hd : 0 < d
-  · ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-    simp only [partialTransposeLeft_apply, omegaProj_apply, omegaVec_apply,
-      Matrix.smul_apply, swapMatrix_apply, smul_eq_mul]
-    by_cases h1 : i₁ = j₂
-    · by_cases h2 : i₂ = j₁
-      · subst h1 h2
-        simpa [one_div] using MaximallyEntangled.omegaCoeff_eq_inv hd
-      · have h2' : j₁ ≠ i₂ := Ne.symm h2
-        simp [h1, h2, h2']
-    · simp [h1]
-  · have hd0 : d = 0 := Nat.eq_zero_of_not_pos hd
-    subst hd0
-    exact Subsingleton.elim _ _
+  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
+  simp [partialTransposeLeft_apply, omegaProj_apply_ite, eq_comm, and_comm]
 
 end Matrix

@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.Data.Fintype.Prod
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Fintype.Prod
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Oriented edges of a graph on an ordered vertex type
@@ -29,6 +32,8 @@ The predicates are in the same namespace as the edges.
 * `ManyBody.Edge` — the edges of `G`, as ordered endpoint pairs `(u, v)` with `u < v`.
 * `ManyBody.Edge.ofAdj` — the edge of an adjacent pair.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 

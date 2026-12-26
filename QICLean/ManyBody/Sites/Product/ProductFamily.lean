@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausFamily
-import QICLean.ManyBody.Sites.Placement.Basic
+module
+
+public import QICLean.Channel.KrausMap.KrausFamily
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.ManyBody.Sites.Config
 
 /-!
 # Products of Kraus families over the sites
@@ -23,6 +26,8 @@ trace-preserving, so is the product.
 * `ManyBody.map_prodFamily_piKronecker` — the product family maps `⊗_v σ_v` to `⊗_v (K v)(σ_v)`.
 * `KrausFamily.IsTP.prodFamily` — a product of trace-preserving families is trace-preserving.
 -/
+
+@[expose] public section
 
 open Matrix
 

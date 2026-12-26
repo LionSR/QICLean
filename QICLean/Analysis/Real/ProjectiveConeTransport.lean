@@ -1,8 +1,11 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.ProjectiveDiameterConventions
+module
+
+public import QICLean.Analysis.Real.ProjectiveDiameterConventions
 
 /-!
 # Transport of Hilbert distance and projective diameter
@@ -15,6 +18,8 @@ This applies to both the interior
 convention and the nonzero-input convention of Reeb–Kastoryano–Wolf,
 arXiv:1102.5170, Equations (6), (8) and (11).
 -/
+
+@[expose] public section
 
 open Set
 

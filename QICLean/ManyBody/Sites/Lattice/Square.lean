@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.Edge
-import Mathlib.Order.Prod.Lex.Basic
+module
+
+public import QICLean.ManyBody.Sites.Lattice.Edge
+public import Mathlib.Order.Prod.Lex.Basic
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # The rectangular square lattice
@@ -31,6 +34,8 @@ Moved from TNLean at commit `71c1185e9352a3b5237b37a6840640751da6ca2d`:
 * Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
   generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 
@@ -73,7 +78,7 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
 horizontal and vertical lattice edges. -/
 def squareLatticeHorizontalNeighbor {width height : ℕ}
     (v w : SquareLatticeVertex width height) : Prop :=
-  v.2 = w.2 ∧ (v.1.1 + 1 = w.1.1 ∨ w.1.1 + 1 = v.1.1)
+  v.2 = w.2 ∧ (v.1.val + 1 = w.1.val ∨ w.1.val + 1 = v.1.val)
 
 /-- Vertical nearest-neighbor relation in a finite rectangular square lattice.
 
@@ -82,7 +87,7 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
 horizontal and vertical lattice edges. -/
 def squareLatticeVerticalNeighbor {width height : ℕ}
     (v w : SquareLatticeVertex width height) : Prop :=
-  v.1 = w.1 ∧ (v.2.1 + 1 = w.2.1 ∨ w.2.1 + 1 = v.2.1)
+  v.1 = w.1 ∧ (v.2.val + 1 = w.2.val ∨ w.2.val + 1 = v.2.val)
 
 /-- The finite rectangular square-lattice graph with nearest-neighbor
 horizontal and vertical edges.
@@ -123,16 +128,16 @@ instance instDecidableRelSquareLatticeGraphAdj (width height : ℕ) :
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
 theorem squareLatticeGraph_adj_right {width height : ℕ}
-    (x : Fin width) (y : Fin height) (hx : x.1 + 1 < width) :
-    (squareLatticeGraph width height).Adj (x, y) (⟨x.1 + 1, hx⟩, y) := by
+    (x : Fin width) (y : Fin height) (hx : x.val + 1 < width) :
+    (squareLatticeGraph width height).Adj (x, y) (⟨x.val + 1, hx⟩, y) := by
   exact Or.inl ⟨rfl, Or.inl rfl⟩
 
 /-- A vertex and its upper neighbor are adjacent in the square-lattice graph.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
 theorem squareLatticeGraph_adj_up {width height : ℕ}
-    (x : Fin width) (y : Fin height) (hy : y.1 + 1 < height) :
-    (squareLatticeGraph width height).Adj (x, y) (x, ⟨y.1 + 1, hy⟩) := by
+    (x : Fin width) (y : Fin height) (hy : y.val + 1 < height) :
+    (squareLatticeGraph width height).Adj (x, y) (x, ⟨y.val + 1, hy⟩) := by
   exact Or.inr ⟨rfl, Or.inl rfl⟩
 
 /-- The horizontal edge from coordinate \((x,y)\) to \((x+1,y)\).
@@ -184,7 +189,7 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500,
 where horizontal and vertical edge blockings are treated separately. -/
 def IsHorizontalSquareLatticeEdge {width height : ℕ}
     (e : Edge (squareLatticeGraph width height)) : Prop :=
-  squareLatticeHorizontalNeighbor e.1.1 e.1.2
+  squareLatticeHorizontalNeighbor e.val.1 e.val.2
 
 /-- An edge of the finite square-lattice graph is vertical when its endpoints
 are vertical nearest neighbors.
@@ -193,7 +198,7 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500,
 where horizontal and vertical edge blockings are treated separately. -/
 def IsVerticalSquareLatticeEdge {width height : ℕ}
     (e : Edge (squareLatticeGraph width height)) : Prop :=
-  squareLatticeVerticalNeighbor e.1.1 e.1.2
+  squareLatticeVerticalNeighbor e.val.1 e.val.2
 
 /-- A coordinate right edge is horizontal.
 
@@ -202,8 +207,8 @@ theorem squareLatticeRightEdge_isHorizontal {width height : ℕ} {x y : ℕ}
     (hx : x + 1 < width) (hy : y < height) :
     IsHorizontalSquareLatticeEdge (squareLatticeRightEdge x y hx hy) := by
   change squareLatticeHorizontalNeighbor
-    (squareLatticeRightEdge x y hx hy).1.1
-    (squareLatticeRightEdge x y hx hy).1.2
+    (squareLatticeRightEdge x y hx hy).val.1
+    (squareLatticeRightEdge x y hx hy).val.2
   simp [squareLatticeRightEdge, squareLatticeHorizontalNeighbor]
 
 /-- A coordinate upward edge is vertical.
@@ -213,8 +218,8 @@ theorem squareLatticeUpEdge_isVertical {width height : ℕ} {x y : ℕ}
     (hx : x < width) (hy : y + 1 < height) :
     IsVerticalSquareLatticeEdge (squareLatticeUpEdge x y hx hy) := by
   change squareLatticeVerticalNeighbor
-    (squareLatticeUpEdge x y hx hy).1.1
-    (squareLatticeUpEdge x y hx hy).1.2
+    (squareLatticeUpEdge x y hx hy).val.1
+    (squareLatticeUpEdge x y hx hy).val.2
   simp [squareLatticeUpEdge, squareLatticeVerticalNeighbor]
 
 /-- Every edge of the finite square-lattice graph is horizontal or vertical.
@@ -223,7 +228,7 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
 theorem squareLatticeEdge_horizontal_or_vertical {width height : ℕ}
     (e : Edge (squareLatticeGraph width height)) :
     IsHorizontalSquareLatticeEdge e ∨ IsVerticalSquareLatticeEdge e := by
-  exact e.2.2
+  exact e.property.2
 
 /-- No edge of the finite square-lattice graph is both horizontal and vertical.
 
@@ -233,7 +238,7 @@ theorem squareLatticeEdge_not_horizontal_and_vertical {width height : ℕ}
     ¬ (IsHorizontalSquareLatticeEdge e ∧ IsVerticalSquareLatticeEdge e) := by
   rintro ⟨hHorizontal, hVertical⟩
   have hx :
-      e.1.1.1.1 = e.1.2.1.1 := by
+      e.val.1.1.val = e.val.2.1.val := by
     exact congrArg Fin.val hVertical.1
   rcases hHorizontal.2 with hStep | hStep <;> omega
 
@@ -246,18 +251,18 @@ lattice edges. -/
 theorem horizontalSquareLatticeEdge_coords {width height : ℕ}
     (e : Edge (squareLatticeGraph width height))
     (h : IsHorizontalSquareLatticeEdge e) :
-    e.1.1.2 = e.1.2.2 ∧ e.1.1.1.1 + 1 = e.1.2.1.1 := by
+    e.val.1.2 = e.val.2.2 ∧ e.val.1.1.val + 1 = e.val.2.1.val := by
   rcases h with ⟨hy, hstep | hstep⟩
   · exact ⟨hy, hstep⟩
   · exfalso
-    have hlt := e.2.1
-    change toLex e.1.1 < toLex e.1.2 at hlt
+    have hlt := e.property.1
+    change toLex e.val.1 < toLex e.val.2 at hlt
     rw [Prod.Lex.toLex_lt_toLex] at hlt
     rcases hlt with hx | hxy
     · omega
     · rcases hxy with ⟨_hxEq, hylt⟩
       rw [hy] at hylt
-      exact (lt_irrefl e.1.2.2 hylt).elim
+      exact (lt_irrefl e.val.2.2 hylt).elim
 
 /-- A horizontal square-lattice edge is the coordinate right edge from its
 ordered left endpoint.
@@ -266,10 +271,10 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
 theorem horizontalSquareLatticeEdge_eq_rightEdge {width height : ℕ}
     (e : Edge (squareLatticeGraph width height))
     (h : IsHorizontalSquareLatticeEdge e) :
-    e = squareLatticeRightEdge e.1.1.1.1 e.1.1.2.1 (by
+    e = squareLatticeRightEdge e.val.1.1.val e.val.1.2.val (by
       have hc := horizontalSquareLatticeEdge_coords e h
-      have _hright := e.1.2.1.2
-      omega) e.1.1.2.2 := by
+      have _hright := e.val.2.1.isLt
+      omega) e.val.1.2.isLt := by
   have hc := horizontalSquareLatticeEdge_coords e h
   ext <;> simp only [squareLatticeRightEdge]
   · exact hc.2.symm
@@ -284,16 +289,16 @@ edges. -/
 theorem verticalSquareLatticeEdge_coords {width height : ℕ}
     (e : Edge (squareLatticeGraph width height))
     (h : IsVerticalSquareLatticeEdge e) :
-    e.1.1.1 = e.1.2.1 ∧ e.1.1.2.1 + 1 = e.1.2.2.1 := by
+    e.val.1.1 = e.val.2.1 ∧ e.val.1.2.val + 1 = e.val.2.2.val := by
   rcases h with ⟨hx, hstep | hstep⟩
   · exact ⟨hx, hstep⟩
   · exfalso
-    have hlt := e.2.1
-    change toLex e.1.1 < toLex e.1.2 at hlt
+    have hlt := e.property.1
+    change toLex e.val.1 < toLex e.val.2 at hlt
     rw [Prod.Lex.toLex_lt_toLex] at hlt
     rcases hlt with hxlt | hxy
     · rw [hx] at hxlt
-      exact (lt_irrefl e.1.2.1 hxlt).elim
+      exact (lt_irrefl e.val.2.1 hxlt).elim
     · rcases hxy with ⟨_hxEq, _hylt⟩
       omega
 
@@ -304,9 +309,9 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
 theorem verticalSquareLatticeEdge_eq_upEdge {width height : ℕ}
     (e : Edge (squareLatticeGraph width height))
     (h : IsVerticalSquareLatticeEdge e) :
-    e = squareLatticeUpEdge e.1.1.1.1 e.1.1.2.1 e.1.1.1.2 (by
+    e = squareLatticeUpEdge e.val.1.1.val e.val.1.2.val e.val.1.1.isLt (by
       have hc := verticalSquareLatticeEdge_coords e h
-      have _htop := e.1.2.2.2
+      have _htop := e.val.2.2.isLt
       omega) := by
   have hc := verticalSquareLatticeEdge_coords e h
   ext <;> simp only [squareLatticeUpEdge]
@@ -323,6 +328,6 @@ Area law and polynomial-PEPS, `eq:model`. -/
 def squareLatticeSiteOrEdgeSupport {width height : ℕ} :
     SquareLatticeSiteOrEdge width height → Finset (SquareLatticeVertex width height)
   | .inl v => {v}
-  | .inr e => {e.1.1, e.1.2}
+  | .inr e => {e.val.1, e.val.2}
 
 end ManyBody

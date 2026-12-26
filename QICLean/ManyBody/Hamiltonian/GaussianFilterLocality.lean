@@ -3,13 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+module
+
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Dynamics.MetricGraph
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Sites.RegionExpectation
 import QICLean.ManyBody.Dynamics.GraphLocalization
-import QICLean.ManyBody.Dynamics.HeisenbergEvolution
-import QICLean.ManyBody.Dynamics.Interaction
-import QICLean.ManyBody.Dynamics.MetricGraph
-import QICLean.ManyBody.Hamiltonian.GaussianFilter
-import QICLean.ManyBody.Sites.Twirl
+import Aesop.Main
+import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.ManyBody.Dynamics.GraphPropagation
 
 /-!
 # Locality of Gaussian-filtered terms
@@ -56,7 +62,8 @@ near the cut. Documented in `docs/paper-gaps/hastings07_filtered_part_localizati
 * `ManyBody.norm_gaussianFilteredTerm_sub_localized_le`,
   `ManyBody.norm_gaussianFilteredTerm_sub_self_le` — the change made by the filter.
 * `ManyBody.norm_commutator_gaussianFilteredTerm_le_graphDistance`,
-  `ManyBody.exists_local_approx_gaussianFilteredTerm` — the graph estimates for an interaction.
+  `ManyBody.norm_gaussianFilteredTerm_sub_regionExpectation_le_graphNeighborhood` — the graph
+  estimates for an interaction.
 * `ManyBody.gaussianFilteredTerm_sum_eq_of_zero_range` — zero-range terms are fixed.
 
 ## References
@@ -76,6 +83,8 @@ hypothesis are gone; the time cutoff is written `τ` where the supports are `T`;
 localization is stated with `ManyBody.heisenbergEvolution`; the sharp tail is
 `GaussianFilter.measure_compl_Icc_le`.
 -/
+
+@[expose] public section
 
 open GaussianFilter Matrix MeasureTheory ProbabilityTheory
 open scoped Matrix.Norms.L2Operator InnerProductSpace NNReal
@@ -127,7 +136,7 @@ theorem norm_commutator_gaussianFilteredTerm_le_mass (q ΔE : ℝ) {H : Matrix n
       rw [GaussianFilter.commutatorCLM_apply]
       calc ‖O * f - f * O‖ ≤ ‖O * f‖ + ‖f * O‖ := norm_sub_le _ _
         _ ≤ ‖O‖ * ‖f‖ + ‖f‖ * ‖O‖ := add_le_add (norm_mul_le _ _) (norm_mul_le _ _)
-        _ = 2 * ‖W‖ * ‖O‖ := by rw [norm_intertwinerIntegrand hH hH W t]; ring
+        _ = 2 * ‖W‖ * ‖O‖ := by rw [SpectralFilter.norm_hermitianUnitaryPath_conj hH hH W t]; ring
   rw [norm_sub_rev]
   simpa only [GaussianFilter.commutatorCLM_apply] using this
 
@@ -162,7 +171,7 @@ theorem norm_sub_regionExpectation_gaussianFilteredTerm_le_mass {V : Type*} [Fin
       calc ‖f - regionExpectation K f‖
           ≤ ‖f‖ + ‖regionExpectation K f‖ := norm_sub_le _ _
         _ ≤ ‖f‖ + ‖f‖ := by gcongr; exact (norm_regionExpectation_le (D := K) f)
-        _ = 2 * ‖W‖ := by rw [norm_intertwinerIntegrand hH hH W t]; ring
+        _ = 2 * ‖W‖ := by rw [SpectralFilter.norm_hermitianUnitaryPath_conj hH hH W t]; ring
   simpa only [hL] using this
 
 /-- **Locality of a filtered term.** If `‖[W(t), O]‖ ≤ ε` for all `|t| ≤ T`, then
@@ -287,7 +296,7 @@ theorem norm_gaussianFilteredTerm_sub_localized_le_mass (q ΔE : ℝ)
     have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := t) (C := c)
       (f := fun s : ℝ => hermitianUnitaryPath H s * (Complex.I • (H * W - W * H)) *
         hermitianUnitaryPath H (-s)) fun s _ => by
-      rw [norm_intertwinerIntegrand hH hH, norm_smul, Complex.norm_I, one_mul]
+      rw [SpectralFilter.norm_hermitianUnitaryPath_conj hH hH, norm_smul, Complex.norm_I, one_mul]
     simpa using this
   have habs : Integrable (fun t : ℝ => |t|) μ :=
     ((memLp_id_gaussianReal (μ := 0) (v := (q / ΔE ^ 2).toNNReal) 1).integrable
@@ -368,7 +377,7 @@ theorem norm_gaussianFilteredTerm_sub_self_le (q ΔE : ℝ) {H : Matrix n n ℂ}
     have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := t) (C := c)
       (f := fun s : ℝ => hermitianUnitaryPath H s * (Complex.I • (H * W - W * H)) *
         hermitianUnitaryPath H (-s)) fun s _ => by
-      rw [norm_intertwinerIntegrand hH hH, norm_smul, Complex.norm_I, one_mul]
+      rw [SpectralFilter.norm_hermitianUnitaryPath_conj hH hH, norm_smul, Complex.norm_I, one_mul]
     simpa using this
   have habs : Integrable (fun t : ℝ => |t|) μ :=
     ((memLp_id_gaussianReal (μ := 0) (v := (q / ΔE ^ 2).toNNReal) 1).integrable
@@ -449,7 +458,7 @@ theorem norm_gaussianFilteredTerm_sub_regionExpectation_le_graphNeighborhood
           Real.exp ((2 * vR * |b₀| * Real.exp (2 * R) + 1) * τ - l / 2) +
         2 * ‖W‖ * Real.exp (-(τ * ΔE) ^ 2 / (2 * q)) := by
   have hH : Φ.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
-  set v : ℝ := 2 * vR * |b₀| * Real.exp (2 * R) + 1 with hv_def
+  set v : ℝ := 2 * vR * |b₀| * Real.exp (2 * R) + 1
   set P : ℝ := (2 + 4 * |b₀| * Real.exp (2 * R)) * (S.card : ℝ) ^ 2 * ‖W‖ * Kg *
     (2 ^ kg * kg.factorial * Real.exp (1 / 2) / (1 - Real.exp (-(1 / 2)))) with hP_def
   have hden : 0 < 1 - Real.exp (-(1 / 2) : ℝ) :=
@@ -469,36 +478,7 @@ theorem norm_gaussianFilteredTerm_sub_regionExpectation_le_graphNeighborhood
     R hDiam vR hCard b₀ hBudget Kg kg hGrowth S hW l t
   refine hLR.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) hP)
   have htT : |t| ≤ τ := abs_le.mpr ht
-  nlinarith
-
-/-- **The approximation `M` of a filtered term on a finite graph.** Let `W` act on `S`, and let
-`K` be the set of sites within graph distance `l` of `S`. There is an operator `M` acting on
-`K` with `‖M‖ ≤ ‖W‖`, Hermitian when `W` is, and with `‖W_tilde - M‖` at most the bound of
-`norm_gaussianFilteredTerm_sub_regionExpectation_le_graphNeighborhood`. With `W = H_i` and
-`‖H_i‖ ≤ J`, this gives an analogue of the approximation in Hastings,
-arXiv:cond-mat/0508554v3, lines 285–320. If `H_i` is supported within radius `R` of `i`,
-the support radius here is `l + R`; obtaining radius `l_proj` requires
-`l = l_proj - R` with `R ≤ l_proj`. -/
-theorem exists_local_approx_gaussianFilteredTerm (Kg : ℝ) (kg : ℕ)
-    (hGrowth : ∀ x (r : ℕ),
-      ((Finset.univ.filter fun y => G.edist x y = r).card : ℝ) ≤ Kg * ((r : ℝ) + 1) ^ kg)
-    {q ΔE : ℝ} (hq : 0 ≤ q) (S : Finset V) {W : Matrix (Config X) (Config X) ℂ}
-    (hW : W ∈ supportedOperators X S) (l : ℕ) {τ : ℝ} (hT : 0 ≤ τ) :
-    ∃ M : Matrix (Config X) (Config X) ℂ,
-      M ∈ supportedOperators X (graphNeighborhood G S l) ∧
-      ‖M‖ ≤ ‖W‖ ∧ (W.IsHermitian → M.IsHermitian) ∧
-      ‖gaussianFilteredTerm q ΔE Φ.hamiltonian W - M‖ ≤
-        (2 + 4 * |b₀| * Real.exp (2 * R)) * (S.card : ℝ) ^ 2 * ‖W‖ * Kg *
-            (2 ^ kg * kg.factorial * Real.exp (1 / 2) / (1 - Real.exp (-(1 / 2)))) *
-            Real.exp ((2 * vR * |b₀| * Real.exp (2 * R) + 1) * τ - l / 2) +
-          2 * ‖W‖ * Real.exp (-(τ * ΔE) ^ 2 / (2 * q)) := by
-  have hH : Φ.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
-  exact ⟨_, (regionExpectation_mem_supportedOperators _ _),
-    (norm_regionExpectation_le _).trans (norm_gaussianFilteredTerm_le q ΔE hH W),
-    fun hW' => (isHermitian_regionExpectation (isHermitian_gaussianFilteredTerm q ΔE hH
-        hW')),
-    norm_gaussianFilteredTerm_sub_regionExpectation_le_graphNeighborhood G Φ hHerm R hDiam vR hCard
-      b₀ hBudget Kg kg hGrowth hq S hW l hT⟩
+  nlinarith only [hv, htT]
 
 end Graph
 
@@ -512,8 +492,9 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 equal `E₀` or be at least `E₀ + ΔE`, and let `ψ` be a ground vector. For every operator `M`,
 the component of `M ψ` orthogonal to the ground eigenspace has norm at most
 `(‖W‖ e^{-q/2} + ‖W_tilde - M‖) ‖ψ‖`. Hastings, arXiv:cond-mat/0508554v3, the triangle
-inequality before eq. `facld` (lines 322–348); with `M` as in
-`exists_local_approx_gaussianFilteredTerm`, the bound is eq. `facld` with `q` and `τ` free. -/
+inequality before eq. `facld` (lines 322–348); with `M` the region expectation of
+`norm_gaussianFilteredTerm_sub_regionExpectation_le_graphNeighborhood`, the bound is
+eq. `facld` with `q` and `τ` free. -/
 theorem norm_sub_starProjection_apply_le_of_gaussianFilteredTerm {q ΔE : ℝ} (hq : 0 ≤ q)
     (hΔE : 0 < ΔE) {H : Matrix n n ℂ} (hH : H.IsHermitian) {E₀ : ℝ}
     (hgap : ∀ k, hH.eigenvalues k = E₀ ∨ E₀ + ΔE ≤ hH.eigenvalues k)

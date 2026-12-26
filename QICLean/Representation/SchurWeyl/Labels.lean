@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Representation.Permutation.IsotypicDimension
+public import QICLean.Representation.Permutation.CommutantDimension
+public import QICLean.Representation.Partition.PartitionCount
+public import QICLean.Representation.SchurWeyl.HighestWeight
 import QICLean.Representation.SchurWeyl.ColumnAntisymmetrizer
 import QICLean.Representation.Character.IrrepLabelCount
-import QICLean.Representation.Permutation.IsotypicDimension
-import QICLean.Representation.Permutation.CommutantDimension
 
 /-!
 # The labels of `S_k` are the partitions of `k`
@@ -33,6 +37,8 @@ equation `replicas:schur-decomposition`).
 * `TensorPower.labelShape_bijective` — **labels of `S_k` = partitions of `k`**.
 -/
 
+@[expose] public section
+
 open Finset Matrix PermutationRepresentation
 open scoped ComplexOrder
 
@@ -54,7 +60,8 @@ noncomputable def multSpace (l : IrrepLabel (Equiv.Perm (Fin k))) :
 theorem unitOp_mulVec_of_mem {l : IrrepLabel (Equiv.Perm (Fin k))} {u : (Fin k → Fin q) → ℂ}
     (hu : u ∈ multSpace q l) : unitOp q l *ᵥ u = u := by
   obtain ⟨w, rfl⟩ := hu
-  simp only [toLin'_apply, mulVec_mulVec, unitOp, matrixUnitOp_mul_matrixUnitOp_self]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, unitOp,
+    matrixUnitOp_mul_matrixUnitOp_self]
 
 theorem unitOp_mulVec_mem (l : IrrepLabel (Equiv.Perm (Fin k))) (u : (Fin k → Fin q) → ℂ) :
     unitOp q l *ᵥ u ∈ multSpace q l :=
@@ -69,7 +76,7 @@ theorem isInvariant_multSpace (l : IrrepLabel (Equiv.Perm (Fin k))) :
     IsInvariant q k (multSpace q l) := by
   rintro M hM _ ⟨w, rfl⟩
   refine ⟨M *ᵥ w, ?_⟩
-  simp only [toLin'_apply, mulVec_mulVec]
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec]
   exact congrArg (· *ᵥ w) (commute_groupAlgebraRep_of_mem_commutant hM
     (IrrepLabel.matrixUnit l ⟨0, l.dim_pos⟩ ⟨0, l.dim_pos⟩)).eq
 
@@ -151,7 +158,7 @@ theorem shape_eq_of_labelProj_mulVec_ne_zero {l : IrrepLabel (Equiv.Perm (Fin k)
     rw [h0, mulVec_zero]
   have huV : u ∈ multSpace q l := by
     refine ⟨u, ?_⟩
-    simp only [toLin'_apply, u, mulVec_mulVec, unitOp]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, u, mulVec_mulVec, unitOp]
     exact congrArg (· *ᵥ v) (matrixUnitOp_mul_matrixUnitOp_self _ l o o i)
   have hu : IsHighestWeight μ u := hv.groupAlgebraRep_mulVec _ hu0
   have hne : multSpace q l ≠ ⊥ := fun h => hu0 (by simpa [h] using huV)

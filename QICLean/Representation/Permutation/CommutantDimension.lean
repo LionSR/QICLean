@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Representation.Permutation.IsotypicDimension
+public import Mathlib.LinearAlgebra.Dimension.Constructions
 import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
-import QICLean.Representation.Permutation.IsotypicDimension
+import QICLean.Representation.Permutation.DoubleCommutant
 import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.LinearAlgebra.Dimension.Constructions
 
 /-!
 # The commutant of a permutation representation and the multiplicity count
@@ -17,7 +20,7 @@ dimension combine into a polynomial bound on the total multiplicity of the
 irreducible representations occurring in a tensor power:
 
 * `∑_λ m_λ ≤ dim (commutant)`, using the matrix units of each isotypic component;
-* `dim (commutant) ≤` the number of orbits of the diagonal action on `X × X`, since a
+* `dim (commutant) =` the number of orbits of the diagonal action on `X × X`, since a
   commuting operator has constant matrix entries along orbits.
 
 For the copy permutations of `(ℂ^q)^{⊗k}` the number of orbits of pairs is at most
@@ -30,12 +33,14 @@ total multiplicity are polynomially bounded in `k` for fixed `q`.
 
 * `PermutationRepresentation.commutant φ` — the commutant of the permutation operators.
 * `PermutationRepresentation.sum_multiplicity_le_finrank_commutant`.
-* `PermutationRepresentation.finrank_commutant_le_card_pairOrbits`.
+* `PermutationRepresentation.finrank_commutant`.
 * `TensorPower.sum_multiplicity_le` — `∑_λ m_λ ≤ (k+1)^{q²}` for `(ℂ^q)^{⊗k}`.
 * `Matrix.exists_eq_smul_of_commute_corner`,
   `PermutationRepresentation.exists_eq_sum_labelProj_of_commute`: operators central for a
   permutation action are central label functions.
 -/
+
+@[expose] public section
 
 section CommutantDimension
 
@@ -53,10 +58,6 @@ def commutant : Submodule ℂ (Matrix X X ℂ) where
   add_mem' hM hN g := (hM g).add_right (hN g)
   zero_mem' _ := Commute.zero_right _
   smul_mem' c _ hM g := (hM g).smul_right c
-
-omit [Fintype G] in
-theorem mem_commutant {M : Matrix X X ℂ} : M ∈ commutant φ ↔ ∀ g, Commute (permOp φ g) M :=
-  Iff.rfl
 
 theorem matrixUnitOp_mul_matrixUnitOp_of_ne {l l' : IrrepLabel G} (h : l ≠ l')
     (i j : Fin l.dim) (i' j' : Fin l'.dim) :
@@ -122,16 +123,6 @@ theorem matrixUnitOp_zero_mul_unitAverage_mul (l l' : IrrepLabel G) (M : Matrix 
     rw [← mul_assoc, ← mul_assoc, matrixUnitOp_mul_matrixUnitOp_of_ne φ (Ne.symm h), zero_mul,
       zero_mul, zero_mul]
 
-omit [Fintype X] [DecidableEq X] in
-/-- A vector `u` and a row `r` with `vecMulVec u r = 0` and `r ≠ 0` force `u = 0`. -/
-theorem eq_zero_of_vecMulVec_eq_zero {u r : X → ℂ} (h : vecMulVec u r = 0) (hr : r ≠ 0) :
-    u = 0 := by
-  obtain ⟨j, hj⟩ := Function.ne_iff.mp hr
-  funext i
-  have := congrFun (congrFun h i) j
-  rw [vecMulVec_apply, Matrix.zero_apply] at this
-  exact (mul_eq_zero.mp this).resolve_right hj
-
 /-- **Multiplicity count.** The total multiplicity `∑_λ m_λ` is at most the dimension of
 the commutant. -/
 theorem sum_multiplicity_le_finrank_commutant :
@@ -195,7 +186,7 @@ theorem sum_multiplicity_le_finrank_commutant :
         ext x y
         simp [vecMulVec_apply, Matrix.sum_apply, Finset.sum_apply, Finset.sum_mul, mul_assoc]
       rw [hsum] at h1
-      have h2 := eq_zero_of_vecMulVec_eq_zero h1 (hrl ▸ hr.1)
+      have h2 := (vecMulVec_eq_zero.mp h1).resolve_right (hrl ▸ hr.1)
       have h3 : ∑ a', c ⟨l, a'⟩ • b l a' = 0 := by
         apply Subtype.ext
         simpa only [Submodule.coe_sum, Submodule.coe_smul, Submodule.coe_zero] using h2
@@ -208,56 +199,22 @@ theorem sum_multiplicity_le_finrank_commutant :
   simpa [Fintype.card_sigma] using this
 
 /-- The orbit relation of the diagonal action on pairs. -/
-def pairSetoid : Setoid (X × X) where
-  r p q := ∃ g, φ g p.1 = q.1 ∧ φ g p.2 = q.2
-  iseqv :=
-    { refl := fun p => ⟨1, by simp, by simp⟩
-      symm := fun ⟨g, h1, h2⟩ => ⟨g⁻¹, by rw [← h1, map_inv]; simp,
-        by rw [← h2, map_inv]; simp⟩
-      trans := fun ⟨g, h1, h2⟩ ⟨g', h1', h2'⟩ => ⟨g' * g, by rw [map_mul, Equiv.Perm.mul_apply,
-        h1, h1'], by rw [map_mul, Equiv.Perm.mul_apply, h2, h2']⟩ }
+def pairSetoid : Setoid (X × X) :=
+  let _ := MulAction.compHom X φ
+  MulAction.orbitRel G (X × X)
 
 omit [Fintype G] in
-/-- A matrix commuting with the permutation operators is invariant under the diagonal
-action. -/
-theorem apply_eq_of_mem_commutant {M : Matrix X X ℂ} (hM : M ∈ commutant φ) (g : G)
-    (x y : X) : M (φ g x) (φ g y) = M x y := by
-  have h := congrFun (congrFun (hM g) (φ g x)) y
-  simp only [Matrix.mul_apply, permOp_apply_apply] at h
-  rw [Finset.sum_eq_single x, Finset.sum_eq_single (φ g y)] at h
-  · simpa using h.symm
-  · intro z _ hz; simp [Ne.symm hz]
-  · simp
-  · intro z _ hz
-    have : φ g z ≠ φ g x := fun e => hz ((φ g).injective e)
-    simp [this]
-  · simp
-
-omit [Fintype G] in
-/-- **Commutant dimension.** The commutant has dimension at most the number of orbits of
-pairs. -/
-theorem finrank_commutant_le_card_pairOrbits :
-    finrank ℂ (commutant φ) ≤ Nat.card (Quotient (pairSetoid φ)) := by
-  classical
-  have := Fintype.ofFinite (Quotient (pairSetoid φ))
-  let L : commutant φ →ₗ[ℂ] (Quotient (pairSetoid φ) → ℂ) :=
-    { toFun := fun M q => (M : Matrix X X ℂ) q.out.1 q.out.2
-      map_add' := fun M N => by ext q; simp
-      map_smul' := fun c M => by ext q; simp }
-  have hL : Function.Injective L := by
-    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-    intro M hM
-    apply Subtype.ext
-    ext x y
-    obtain ⟨g, h1, h2⟩ := Quotient.mk_out (s := pairSetoid φ) (x, y)
-    have := congrFun hM (Quotient.mk (pairSetoid φ) (x, y))
-    simp only [L, LinearMap.coe_mk, AddHom.coe_mk, Pi.zero_apply] at this
-    rw [← apply_eq_of_mem_commutant φ M.property g] at this
-    simpa [h1, h2] using this
-  calc finrank ℂ (commutant φ) ≤ finrank ℂ (Quotient (pairSetoid φ) → ℂ) :=
-        LinearMap.finrank_le_finrank_of_injective hL
-    _ = Nat.card (Quotient (pairSetoid φ)) := by
-        rw [Module.finrank_fintype_fun_eq_card, Nat.card_eq_fintype_card]
+/-- **Commutant dimension.** The dimension of the commutant is the number of orbits of pairs. -/
+theorem finrank_commutant :
+    finrank ℂ (commutant φ) = Nat.card (Quotient (pairSetoid φ)) := by
+  let _ := MulAction.compHom X φ
+  have h : commutant φ = Subalgebra.toSubmodule (Subalgebra.centralizer ℂ (Set.range fun g : G ↦
+      ((MulAction.toPerm g : Equiv.Perm X).symm.toPEquiv.toMatrix : Matrix X X ℂ))) := by
+    ext M
+    rw [Subalgebra.mem_toSubmodule, Subalgebra.mem_centralizer_iff, Set.forall_mem_range]
+    exact forall_congr' fun g ↦ (commute_permOp_iff φ g).trans (commute_toPerm_symm_iff g M).symm
+  rw [h]
+  exact finrank_centralizer_toPerm
 
 end PermutationRepresentation
 
@@ -315,13 +272,15 @@ theorem card_pairOrbits_le :
     Nat.card (Quotient (pairSetoid (copyPerm Ω k))) ≤ (k + 1) ^ (Fintype.card Ω ^ 2) := by
   classical
   let T : Quotient (pairSetoid (copyPerm Ω k)) → (Ω × Ω → Fin (k + 1)) :=
-    Quotient.lift (pairType Ω k) fun p q ⟨σ, h1, h2⟩ => by
-      rw [← pairType_copyPerm Ω k σ p, h1, h2]
+    Quotient.lift (pairType Ω k) fun p q ⟨σ, h⟩ => by
+      rw [← h]
+      exact pairType_copyPerm Ω k σ q
   have hT : Function.Injective T := by
     intro a b hab
     induction a using Quotient.inductionOn
     induction b using Quotient.inductionOn
-    exact Quotient.sound (exists_copyPerm_of_pairType_eq Ω k hab)
+    obtain ⟨σ, h1, h2⟩ := exists_copyPerm_of_pairType_eq Ω k hab.symm
+    exact Quotient.sound ⟨σ, Prod.ext h1 h2⟩
   calc Nat.card (Quotient (pairSetoid (copyPerm Ω k)))
       ≤ Nat.card (Ω × Ω → Fin (k + 1)) := Nat.card_le_card_of_injective T hT
     _ = (k + 1) ^ (Fintype.card Ω ^ 2) := by
@@ -333,7 +292,7 @@ representations of `S_k` is at most `(k+1)^{q²}`. -/
 theorem sum_multiplicity_le :
     ∑ l, multiplicity (copyPerm Ω k) l ≤ (k + 1) ^ (Fintype.card Ω ^ 2) :=
   (sum_multiplicity_le_finrank_commutant _).trans
-    ((finrank_commutant_le_card_pairOrbits _).trans (card_pairOrbits_le Ω k))
+    ((finrank_commutant _).trans_le (card_pairOrbits_le Ω k))
 
 /-- The number of labels of `S_k` occurring in `(ℂ^q)^{⊗k}` is at most `(k+1)^{q²}`
 (`05-replicas.tex`, lines 101–103). -/
@@ -370,9 +329,11 @@ law from a global spectral gap*, `05-replicas.tex`, lines 319–330, proof of Le
 centrality: an operator commuting with the permutations and with the diagonal unitary group is
 central in the Schur decomposition.
 
-The proof restricts to the corner `E^λ_{00}` of each label: there the operator commutes with
-every compressed matrix, hence is a multiple of the corner projection, and the matrix units
-spread this multiple over the whole block.
+By the double commutant theorem the operator is the image of some `a ∈ ℂ[G]`; the average of
+`a` over conjugation has the same image and is central, and a central element is a combination
+of the central idempotents. The corner lemma gives the same conclusion one block at a time: an
+operator in the corner of an idempotent commuting with every compressed matrix is a multiple
+of the idempotent.
 
 ### Main declarations
 
@@ -426,57 +387,41 @@ every operator of their commutant is a central label function `∑_λ c_λ π^λ
 theorem exists_eq_sum_labelProj_of_commute {M : Matrix X X ℂ}
     (hM : ∀ g, Commute (permOp φ g) M) (hC : ∀ Z ∈ commutant φ, Commute M Z) :
     ∃ c : IrrepLabel G → ℂ, M = ∑ l, c l • labelProj φ l := by
-  have hrep : ∀ a, Commute (groupAlgebraRep φ a) M :=
-    commute_groupAlgebraRep_of_forall_commute φ hM
-  have hcorner : ∀ l : IrrepLabel G, ∃ c : ℂ,
-      matrixUnitOp φ l ⟨0, l.dim_pos⟩ ⟨0, l.dim_pos⟩ * M *
-          matrixUnitOp φ l ⟨0, l.dim_pos⟩ ⟨0, l.dim_pos⟩ =
-        c • matrixUnitOp φ l ⟨0, l.dim_pos⟩ ⟨0, l.dim_pos⟩ := by
-    intro l
-    set P := matrixUnitOp φ l ⟨0, l.dim_pos⟩ ⟨0, l.dim_pos⟩
-    have hP : P * P = P := matrixUnitOp_mul_matrixUnitOp_self φ l _ _ _
-    have hMP : Commute M P := (hrep _).symm
-    refine Matrix.exists_eq_smul_of_commute_corner hP ?_ fun B => ?_
-    · rw [mul_assoc, mul_assoc, hP, ← mul_assoc, ← mul_assoc, hP]
-    · have hZ := hC _ (unitAverage_mem_commutant φ l B)
-      have hcor := matrixUnitOp_zero_mul_unitAverage_mul φ l l B
-      rw [ite_eq_left rfl] at hcor
-      change P * unitAverage φ l B * P = P * B * P at hcor
-      have key : M * (P * B * P) = P * B * P * M := by
-        rw [← hcor]
-        exact ((hMP.mul_right hZ).mul_right hMP).eq
-      have hPP : ∀ Z, P * (P * Z) = P * Z := fun Z => by rw [← mul_assoc, hP]
-      have hPMP : P * M * P = P * M := by rw [mul_assoc, hMP.eq, ← mul_assoc, hP]
-      calc P * M * P * (P * B * P) = P * M * (P * B * P) := by simp only [mul_assoc, hPP]
-        _ = P * (P * B * P) * M := by rw [mul_assoc P M, key]; simp only [mul_assoc]
-        _ = P * B * P * M := by simp only [mul_assoc, hPP]
-        _ = P * B * P * (P * M * P) := by rw [hPMP]; simp only [mul_assoc, hPP]
-  choose c hc using hcorner
-  refine ⟨c, ?_⟩
-  -- `π^λ M = c_λ π^λ` for every label.
-  have hblock : ∀ l, labelProj φ l * M = c l • labelProj φ l := by
-    intro l
-    set o : Fin l.dim := ⟨0, l.dim_pos⟩
-    rw [← sum_matrixUnitOp_diag, Finset.sum_mul, Finset.smul_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    have hE : ∀ i j, Commute (matrixUnitOp φ l i j) M := fun i j => hrep _
-    calc matrixUnitOp φ l i i * M = M * matrixUnitOp φ l i i := (hE i i).eq
-      _ = M * (matrixUnitOp φ l i o * matrixUnitOp φ l o i) := by
-          rw [matrixUnitOp_mul_matrixUnitOp_self]
-      _ = matrixUnitOp φ l i o * M * matrixUnitOp φ l o i := by
-          rw [← mul_assoc, ← (hE i o).eq]
-      _ = matrixUnitOp φ l i o * matrixUnitOp φ l o o * M *
-            (matrixUnitOp φ l o o * matrixUnitOp φ l o i) := by
-          rw [matrixUnitOp_mul_matrixUnitOp_self, matrixUnitOp_mul_matrixUnitOp_self]
-      _ = matrixUnitOp φ l i o * (matrixUnitOp φ l o o * M * matrixUnitOp φ l o o) *
-            matrixUnitOp φ l o i := by simp only [mul_assoc]
-      _ = c l • matrixUnitOp φ l i i := by
-          rw [hc l, mul_smul_comm, smul_mul_assoc, matrixUnitOp_mul_matrixUnitOp_self,
-            matrixUnitOp_mul_matrixUnitOp_self]
-  calc M = (∑ l, labelProj φ l) * M := by rw [sum_labelProj, one_mul]
-    _ = ∑ l, c l • labelProj φ l := by
-        rw [Finset.sum_mul]
-        exact Finset.sum_congr rfl fun l _ => hblock l
+  classical
+  -- by the double commutant theorem `M` is the image of some `a ∈ ℂ[G]`
+  obtain ⟨f, hf⟩ := (Submodule.mem_span_range_iff_exists_fun ℂ).mp (mem_span_permOp φ hC)
+  -- its average `z` over conjugation is central and has the same image
+  let a : MonoidAlgebra ℂ G := ∑ g, MonoidAlgebra.single g (f g)
+  let z : MonoidAlgebra ℂ G :=
+    (Fintype.card G : ℂ)⁻¹ • ∑ h, MonoidAlgebra.single h 1 * a * MonoidAlgebra.single h⁻¹ 1
+  have hz : ∀ b, z * b = b * z := fun b => by
+    induction b using MonoidAlgebra.induction_on with
+    | of g =>
+      simp only [z, smul_mul_assoc, mul_smul_comm, Finset.sum_mul, Finset.mul_sum]
+      congr 1
+      refine Fintype.sum_equiv (Equiv.mulLeft g⁻¹) _ _ fun h => ?_
+      simp only [Equiv.coe_mulLeft, MonoidAlgebra.of_apply, _root_.mul_inv_rev, inv_inv, mul_assoc,
+        MonoidAlgebra.single_mul_single, mul_one]
+      rw [← mul_assoc (MonoidAlgebra.single g 1), MonoidAlgebra.single_mul_single,
+        mul_inv_cancel_left, mul_one]
+    | add b c hb hc => rw [mul_add, add_mul, hb, hc]
+    | smul r b hb => rw [mul_smul_comm, hb, smul_mul_assoc]
+  have hMz : groupAlgebraRep φ z = M := by
+    have hconj (h : G) : permOp φ h * M * permOp φ h⁻¹ = M := by
+      rw [(hM h).eq, mul_assoc, permOp_mul_inv_self, mul_one]
+    have ha : groupAlgebraRep φ a = M := by simp [a, ← hf]
+    simp only [z, map_smul, map_sum, map_mul, groupAlgebraRep_single, one_smul, ha, hconj,
+      Finset.sum_const, Finset.card_univ]
+    rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul, inv_mul_cancel₀ (by simp), one_smul]
+  choose c hc using fun l => IrrepLabel.exists_wedderburnEquiv_eq_scalar_of_central hz l
+  have hzc : z = ∑ l, c l • IrrepLabel.centralIdem l := by
+    refine (IrrepLabel.wedderburnEquiv G).injective (funext fun l => ?_)
+    simp only [hc, map_sum, map_smul, IrrepLabel.wedderburnEquiv_centralIdem, Finset.sum_apply,
+      Pi.smul_apply]
+    rw [Finset.sum_eq_single l (fun b _ hb => by rw [Pi.single_eq_of_ne' hb, smul_zero]) (by simp),
+      Pi.single_eq_same, Matrix.smul_one_eq_diagonal]
+    rfl
+  exact ⟨c, by rw [← hMz, hzc, map_sum]; simp only [map_smul, labelProj]⟩
 
 end PermutationRepresentation
 

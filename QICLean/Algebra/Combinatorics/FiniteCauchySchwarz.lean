@@ -3,13 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.Normed.Group.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Algebra.CharP.Defs
 
 /-!
 # Equality in the finite Cauchy--Schwarz inequality
@@ -39,6 +43,8 @@ nonemptiness assumption, so the empty and singleton cases are included.
 The termwise Cauchy--Schwarz bound `Finset.norm_sum_le_mul_sqrt_mul_sqrt` is moved from TNLean,
 `TNLean/Algebra/FinsetNormSumCauchySchwarz.lean` at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -104,7 +110,7 @@ theorem sq_sum_eq_card_mul_sum_sq_iff :
   · intro h i hi j hj
     have hsum : (∑ i ∈ s, ∑ j ∈ s, (f i - f j) ^ 2) = 0 := by
       rw [sum_pairwise_sq_sub]
-      nlinarith
+      linarith
     have houter : ∀ x ∈ s, 0 ≤ ∑ y ∈ s, (f x - f y) ^ 2 := by
       intro x hx
       exact sum_nonneg fun y hy ↦ sq_nonneg _

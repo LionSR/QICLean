@@ -3,11 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+public import QICLean.Probability.Haar.Projection
 import QICLean.Probability.Sampling.ViableSubspaceBootstrap
 import QICLean.Analysis.Parameter.NestedSamplingParameters
 import QICLean.Probability.Sampling.ViableSubspaceMinimum
-import QICLean.Analysis.Subspace.ViableSubspace
 import QICLean.Analysis.Parameter.PolynomialFilterCounts
+import QICLean.Analysis.Subspace.FamilyImage
+import QICLean.Probability.Sampling.ViableSubspaceRandomSampling
 
 /-!
 # Sampling between two improving targets
@@ -38,6 +44,8 @@ It also contains the following results.
 * `Submodule.exists_isViable_nested_sample_of_count_comparison`: an actual nested-target sample from
   a dyadic count comparison.
 -/
+
+@[expose] public section
 
 section ViableSubspaceNestedSampling
 
@@ -86,7 +94,7 @@ theorem exists_isViable_nested_randomSubspace_finrank_le_half
       IsViable (3 / 200) image Gminus := by
   intro Q s alpha hfailure herror Coord
   have hden : 0 < 2 * D ^ 2 := by positivity
-  have hs1 : 1 ≤ s := (Nat.le_div_iff_mul_le hden).mpr (by nlinarith)
+  have hs1 : 1 ≤ s := (Nat.le_div_iff_mul_le hden).mpr (by linarith)
   have hsQ : s ≤ Q := (Nat.div_le_self p (2 * D ^ 2)).trans hpW
   have hQpos : (0 : ℝ) < Q := by
     exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one (hs1.trans hsQ))
@@ -120,7 +128,7 @@ theorem exists_isViable_nested_randomSubspace_finrank_le_half
       simpa using Finset.sum_le_sum (s := Finset.univ) (fun i _ ↦ hmaps i))
   have hdiv : s * (2 * D ^ 2) ≤ p := Nat.div_mul_le_self p (2 * D ^ 2)
   have hhalf : D ^ 2 * s ≤ p / 2 :=
-    (Nat.le_div_iff_mul_le (by norm_num)).mpr (by nlinarith only [hdiv])
+    (Nat.le_div_iff_mul_le (by norm_num)).mpr (by linarith only [hdiv])
   exact ⟨U, hs1, halpha, randomSubspace_le (stdOrthonormalBasis ℂ W) Coord U,
     hsampledim, hsample, himagedim.trans hhalf, hresult,
     hresult.of_le (by linarith only [herror])⟩
@@ -182,7 +190,7 @@ theorem nested_sampling_natural_conditions {D Dnext r p Q t : ℕ} {Delta : ℝ}
         simpa only [one_mul] using hb
       _ ≤ p := hbad.le
   have hden : 0 < 2 * D ^ 2 := by positivity
-  have hs1 : 1 ≤ s := (Nat.le_div_iff_mul_le hden).mpr (by nlinarith only [hp4])
+  have hs1 : 1 ≤ s := (Nat.le_div_iff_mul_le hden).mpr (by linarith only [hp4])
   have hpn : 0 < p := lt_of_le_of_lt (Nat.zero_le _) hbad
   have hQn : 0 < Q := hpn.trans_le hpQ
   have hQ0 : (0 : ℝ) < Q := Nat.cast_pos.mpr hQn
@@ -196,7 +204,7 @@ theorem nested_sampling_natural_conditions {D Dnext r p Q t : ℕ} {Delta : ℝ}
   have hps : (p : ℝ) ≤ 4 * (D : ℝ) ^ 2 * (s : ℝ) := by
     have hb := (div_le_iff₀ (by positivity : 0 < 4 * (D : ℝ) ^ 2)).mp hfloor
     change (p : ℝ) ≤ (s : ℝ) * (4 * (D : ℝ) ^ 2) at hb
-    nlinarith only [hb]
+    linarith only [hb]
   have hbadR : (r : ℝ) * (D : ℝ) ^ 3 < p := by exact_mod_cast hbad
   have hupperR : (Q : ℝ) ≤ (r : ℝ) * (Dnext : ℝ) ^ 3 := by exact_mod_cast hupper
   have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr
@@ -375,7 +383,7 @@ nested improving families and target inclusions remain premises.
 Auxiliary to ALVV, arXiv:1602.08828v2, Proposition
 `prop:albootstrap-ld`, lines 1112–1128. -/
 theorem exists_isViable_finrank_le_of_dyadic_filter_families
-    (C v : ℝ) (m r : ℕ) (hC : 100 ≤ C) (hv : 0 < v) (hm : 2 ≤ m)
+    (C v : ℝ) (m r : ℕ) (hC : 100 ≤ C) (hv : 0 < v)
     (hlogm : 100 ≤ Real.log (m : ℝ))
     (T : ℕ → Submodule ℂ (M ⊗[ℂ] F))
     (hT : ∀ j, T j ≤ T (j + 1)) (hr : 1 ≤ r)
@@ -414,6 +422,10 @@ theorem exists_isViable_finrank_le_of_dyadic_filter_families
       Real.log (D (j + 1) : ℝ) ≤ (13 / 6) * Real.log (D j : ℝ) :=
     Real.log_polynomial_filter_count_half_step C m (g j) (g (j + 1)) hC hlogm
       (hg j) (min_le_right _ _) (hg (j + 1)) (min_le_right _ _) (hratio j)
+  have hm : 2 ≤ m := by
+    by_contra h
+    have : m = 0 ∨ m = 1 := by omega
+    rcases this with rfl | rfl <;> norm_num at hlogm
   have hcap : ∃ j, Module.finrank ℂ M ≤ r * D j ^ 3 := by
     obtain ⟨j, _hell, hD⟩ := Real.exists_dyadic_polynomial_filter_count_ge C v m
       (Module.finrank ℂ M) ((by norm_num : (1 : ℝ) ≤ 100).trans hC) hv hm

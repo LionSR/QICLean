@@ -3,13 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.KrausMap.KrausAction
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.KrausMap.KrausAction
 import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Gauge normalizations for finite Kraus families
@@ -32,6 +32,8 @@ trace-preserving and unital gauge normalizations.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 6.2][Wolf2012QChannels]
 -/
 
+@[expose] public section
+
 section GaugeConjugation
 
 /-!
@@ -40,7 +42,7 @@ section GaugeConjugation
 The general trace-preserving normalisation: conjugating a Kraus family by an
 invertible gauge whose Gram matrix is a fixed point of the conjugate-transposed
 Kraus map yields a trace-preserving family. The `ρ^{1/2}` specialization lives
-in `TNLean.Channel.KrausGauge`.
+in `QICLean.Channel.Irreducible.KrausGauge`.
 -/
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators

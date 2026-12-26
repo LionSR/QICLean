@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Finite frame operators
@@ -14,8 +19,10 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 This file characterizes when the frame operator of a finite family of complex vectors is
 positive definite. The criterion is that the family spans the ambient coordinate space.
 
-Also includes the merged declarations for: Maximally mixed matrices.
+The module also treats: Maximally mixed matrices.
 -/
+
+@[expose] public section
 
 section FrameOperatorSection
 

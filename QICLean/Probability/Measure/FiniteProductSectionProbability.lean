@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import QICLean.Init.EmptyIndex
 import QICLean.Probability.Measure.AdaptiveSamplingProbability
-import Mathlib.MeasureTheory.Constructions.Pi
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Failure sections in a finite independent product
@@ -16,6 +20,8 @@ failures in the actual ALVV hierarchy to be integrated before summing over
 its internal intervals. Supporting ALVV, arXiv:1602.08828v2,
 Figure `fig:algo1` and lines 1777–1817.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped ENNReal

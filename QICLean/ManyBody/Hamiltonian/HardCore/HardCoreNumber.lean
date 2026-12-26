@@ -3,9 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.PlacedConfiguration
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import QICLean.Analysis.Norm.MatrixToEuclidean
 import Mathlib.Analysis.CStarAlgebra.Projection
 
@@ -40,6 +40,8 @@ namespace `ManyBody.HardCore` in place of `TNLean.Lattice.TreeBasisCounterexampl
 * `ManyBody.HardCore.sum_norm_lowering_sq_of_sector` — `∑_v ‖a_v φ‖² = m ‖φ‖²` on the sector of
   `m` particles.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator InnerProductSpace MatrixOrder ComplexOrder
@@ -123,7 +125,7 @@ theorem isStarProjection_lowering_number (v : ι) :
     simp
 
 theorem norm_lowering_le_one (v : ι) : ‖lowering v‖ ≤ 1 := by
-  have hp := IsStarProjection.norm_le _ (isStarProjection_lowering_number v)
+  have hp := IsStarProjection.norm_le (isStarProjection_lowering_number v)
   have he := CStarRing.norm_star_mul_self (x := lowering v)
   change ‖(lowering v)ᴴ * lowering v‖ = ‖lowering v‖ * ‖lowering v‖ at he
   nlinarith [norm_nonneg (lowering v)]

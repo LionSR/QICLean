@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.Cohomology.KleinCocycleTable
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import QICLean.Algebra.Cohomology.KleinCocycleTable
+import QICLean.Algebra.Combinatorics.BinaryCharacterSum
+import QICLean.Algebra.MonoidAux
 
 /-!
 # The eight three-cocycle classes of the Klein four-group
@@ -46,20 +51,18 @@ The cocycle equation determines all remaining entries from the three signs.
   `ZMod 2 × ZMod 2 × ZMod 2`.
 -/
 
+@[expose] public section
+
 namespace ScalarCohomology
 
 open CategoryTheory groupCohomology
 
-local notation "ka" => (Multiplicative.ofAdd (1, 0) : Multiplicative (ZMod 2 × ZMod 2))
-local notation "kb" => (Multiplicative.ofAdd (0, 1) : Multiplicative (ZMod 2 × ZMod 2))
-local notation "kc" => (Multiplicative.ofAdd (1, 1) : Multiplicative (ZMod 2 × ZMod 2))
+/-- The Klein four-group `ℤ₂ × ℤ₂`, written multiplicatively. -/
+abbrev K4 := Multiplicative (ZMod 2 × ZMod 2)
 
-private abbrev K4 := Multiplicative (ZMod 2 × ZMod 2)
-
-/-- The four elements of the Klein four-group. -/
-private theorem klein_cases (g : K4) : g = 1 ∨ g = ka ∨ g = kb ∨ g = kc := by
-  revert g
-  decide
+local notation "ka" => (Multiplicative.ofAdd (1, 0) : K4)
+local notation "kb" => (Multiplicative.ofAdd (0, 1) : K4)
+local notation "kc" => (Multiplicative.ofAdd (1, 1) : K4)
 
 /-- A normalized Klein cocycle with trivial diagonal values is determined by six entries.
 This is the finite cocycle-equation calculation behind arXiv:2203.12563, lines 1845–1852. -/
@@ -166,9 +169,9 @@ private theorem eq_one_of_klein_entries {ω : K4 × K4 × K4 → ℂˣ}
       ω (ka, kb, kc) * ω (ka, ka, ka) * ω (kb, kc, ka) at h
     simpa only [h122, h123, h111, h231, one_mul, mul_one] using h
   funext ⟨g, h, k⟩
-  rcases klein_cases g with rfl | rfl | rfl | rfl <;>
-    rcases klein_cases h with rfl | rfl | rfl | rfl <;>
-    rcases klein_cases k with rfl | rfl | rfl | rfl <;>
+  rcases Multiplicative.zmod2sq_cases g with rfl | rfl | rfl | rfl <;>
+    rcases Multiplicative.zmod2sq_cases h with rfl | rfl | rfl | rfl <;>
+    rcases Multiplicative.zmod2sq_cases k with rfl | rfl | rfl | rfl <;>
     simp only [Pi.one_apply, hn.1, hn.2.1, hn.2.2,
       h111, h112, h113, h121, h122, h123, h131, h132, h133, h211, h212, h213, h221, h222,
       h223, h231, h232, h233, h311, h312, h313, h321, h322, h323, h331, h332, h333]
@@ -337,7 +340,7 @@ private theorem exists_H3π_eq_kleinCocycleFamily_of_isNormalized₃ {ω : K4 ×
     (kleinCocycleFamily_isMulCocycle₃ _ _ _)
     (kleinCocycleFamily_isNormalized₃ _ _ _) ?_⟩
   intro g
-  rcases klein_cases g with rfl | rfl | rfl | rfl
+  rcases Multiplicative.zmod2sq_cases g with rfl | rfl | rfl | rfl
   · rw [hn.1]
     exact ((kleinCocycleFamily_isNormalized₃ _ _ _).1 _ _).symm
   · simpa [kleinCocycleFamily] using hp
@@ -403,7 +406,7 @@ theorem H3π_eq_iff_klein_three_cyclicInvariants {ω ν : K4 × K4 × K4 → ℂ
   · intro h
     exact ⟨h ka, h kb, h kc⟩
   · rintro ⟨ha, hb, hc⟩ g
-    rcases klein_cases g with rfl | rfl | rfl | rfl
+    rcases Multiplicative.zmod2sq_cases g with rfl | rfl | rfl | rfl
     · rw [cyclicInvariant_one_of_isMulCocycle₃ hw, cyclicInvariant_one_of_isMulCocycle₃ hv]
     · exact ha
     · exact hb

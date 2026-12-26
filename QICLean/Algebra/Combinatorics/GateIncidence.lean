@@ -3,10 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Basic.NNReal.Defs
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Union
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Basic.NNReal.Basic
-import Mathlib.Basic.Real.Basic
 
 /-!
 # Incidence of gates, parties and positions with two endpoints
@@ -52,6 +59,8 @@ point of `S`.
 * Arad, Kuwahara and Landau, arXiv:1406.3898, proof of Lemma `lem:Hadamard-bound`,
   `low70.tex`, lines 860–868.
 -/
+
+@[expose] public section
 
 open scoped BigOperators NNReal
 
@@ -258,15 +267,15 @@ theorem correctedPositionChoiceCost_le [DecidableEq Gate] (gates : Finset Gate)
       B ^ (4 * b * S.card) :=
     calc
       _ ≤ (B ^ 2) ^ G.card :=
-        Finset.prod_le_pow_card G _ _ fun g hg ↦ pow_le_pow_left' (hcoeff g hg) 2
+        Finset.prod_le_pow_card G _ _ fun g hg ↦ pow_le_pow_left (hcoeff g hg) 2
       _ = B ^ (2 * G.card) := (pow_mul B 2 G.card).symm
-      _ ≤ B ^ (4 * b * S.card) := pow_le_pow_right' hB hgateExponent
+      _ ≤ B ^ (4 * b * S.card) := pow_le_pow_right hB hgateExponent
   have hpartyCost : (∏ p ∈ A, (physicalDim p : ℝ≥0) ^ 2) ≤ d ^ (4 * S.card) :=
     calc
       _ ≤ (d ^ 2) ^ A.card :=
-        Finset.prod_le_pow_card A _ _ fun p hp ↦ pow_le_pow_left' (hphysical p hp) 2
+        Finset.prod_le_pow_card A _ _ fun p hp ↦ pow_le_pow_left (hphysical p hp) 2
       _ = d ^ (2 * A.card) := (pow_mul d 2 A.card).symm
-      _ ≤ d ^ (4 * S.card) := pow_le_pow_right' hd hpartyExponent
+      _ ≤ d ^ (4 * S.card) := pow_le_pow_right hd hpartyExponent
   calc
     _ ≤ B ^ (4 * b * S.card) * d ^ (4 * S.card) := mul_le_mul' hgateCost hpartyCost
     _ = (B ^ (4 * b) * d ^ 4) ^ S.card := by
@@ -282,7 +291,7 @@ theorem compressionChoiceBase_le_of_monomial_bounds (L B d C D : ℝ≥0) (a c b
     B ^ (4 * b) * d ^ 4 ≤ (C ^ (4 * b) * D ^ 4) * L ^ (4 * b * a + 4 * c) :=
   calc
     _ ≤ (C * L ^ a) ^ (4 * b) * (D * L ^ c) ^ 4 :=
-      mul_le_mul' (pow_le_pow_left' hB _) (pow_le_pow_left' hd _)
+      mul_le_mul' (pow_le_pow_left hB _) (pow_le_pow_left hd _)
     _ = (C ^ (4 * b) * D ^ 4) * L ^ (4 * b * a + 4 * c) := by
       rw [mul_pow C (L ^ a) (4 * b), mul_pow D (L ^ c) 4, ← pow_mul L a (4 * b),
         ← pow_mul L c 4, pow_add, Nat.mul_comm a (4 * b), Nat.mul_comm c 4]

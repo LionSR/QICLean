@@ -3,6 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+public import QICLean.ManyBody.Replica.Metric.Metric
+public import QICLean.ManyBody.Sites.Placement.Basic
 import QICLean.Representation.TensorPower.Rpow
 import QICLean.ManyBody.Replica.Metric.Lift
 import QICLean.ManyBody.Replica.Metric.Similarity
@@ -26,7 +31,9 @@ The proofs are written from the paper; no Lean source was adapted.
 * `TensorPower.exists_l2_opNorm_compensator_le` — `‖T_R‖ ≤ (k + 2)^C`.
 -/
 
-open Matrix PermutationRepresentation Entropy
+@[expose] public section
+
+open Matrix PermutationRepresentation
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
 namespace TensorPower
@@ -91,7 +98,7 @@ theorem exists_l2_opNorm_compensator_le [∀ v, NeZero (n v)] {t : ℝ} (ht : 0 
     rw [reindex_apply, ← submatrix_mul_equiv _ _ _ (splitEquiv ι k R).symm, ← reindex_apply,
       ← reindex_apply, hinv, reindex_labelObservable_subsystemPerm, reindex_tensorPow_localLift,
       ← mul_kronecker_mul, Matrix.one_mul]
-  rw [← l2_opNorm_reindex_equiv (splitEquiv ι k R), hre]
+  rw [← l2_opNorm_reindex (splitEquiv ι k R) (splitEquiv ι k R), hre]
   refine (l2_opNorm_kronecker_one_le _).trans ?_
   refine l2_opNorm_labelObservable_mul_tensorPow_rpow_le hρ htr ht.le hw hM fun l hl => ?_
   have hl' := labelProj_subsystemPerm_ne_zero ι hl

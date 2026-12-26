@@ -3,8 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FilterFunction.Cutoff
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import QICLean.Analysis.FilterFunction.Cutoff
+public import Mathlib.Analysis.Fourier.FourierTransform
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Fourier.FourierTransformDeriv
+import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
@@ -23,6 +29,8 @@ spectral gap* (OpenAI, September 24, 2026), section file `03-quasilocal.tex`, li
 (definition of `f`) and lines 186–191 (integration by parts). The proof is written from the
 paper.
 -/
+
+@[expose] public section
 
 open MeasureTheory Complex Set Real
 open scoped Nat FourierTransform
@@ -129,7 +137,6 @@ theorem spectralKernel_eq_fourier {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 <
   simp only [cutoffC, smul_eq_mul]
   rw [mul_comm]
   congr 2
-  have : (2 * π : ℝ) ≠ 0 := by positivity
   push_cast
   field_simp
 
@@ -142,7 +149,6 @@ theorem integral_norm_iteratedDeriv_cutoffC_le {p : ℕ} (hp : 1 ≤ p) {δ : �
     {n k : ℕ} (hnk : n ≤ p * k) :
     ∫ ω, ‖iteratedDeriv n (cutoffC p δ) ω‖ ≤ 2 * δ * ((δ⁻¹) ^ n * derivConst p n k) := by
   set M := (δ⁻¹) ^ n * derivConst p n k
-  have hM : 0 ≤ M := mul_nonneg (by positivity) (derivConst_nonneg _ _ _)
   have hle : ∀ ω, ‖iteratedDeriv n (cutoffC p δ) ω‖ ≤ (Icc (-δ) δ).indicator (fun _ => M) ω := by
     intro ω
     rw [iteratedDeriv_cutoffC hp hδ, Complex.norm_real, Real.norm_eq_abs]
@@ -157,7 +163,7 @@ theorem integral_norm_iteratedDeriv_cutoffC_le {p : ℕ} (hp : 1 ≤ p) {δ : �
       ≤ ∫ ω, (Icc (-δ) δ).indicator (fun _ => M) ω := by
         refine integral_mono (integrable_iteratedDeriv_cutoffC hp hδ n).norm ?_ hle
         exact (integrableOn_const (s := Icc (-δ) δ) (C := M) measure_Icc_lt_top.ne
-          enorm_ne_top).integrable_indicator measurableSet_Icc
+          eNorm_ne_top).integrable_indicator measurableSet_Icc
     _ = 2 * δ * M := by
         rw [integral_indicator_const _ measurableSet_Icc, Real.volume_real_Icc, smul_eq_mul]
         rw [max_eq_left (by linarith)]; ring

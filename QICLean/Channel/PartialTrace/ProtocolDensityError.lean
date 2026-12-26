@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Dilation.ChronologicalGarbage
 import QICLean.Channel.PartialTrace.ProductReferenceDensityError
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # Error and normalization of the distributed protocol
@@ -48,6 +52,8 @@ Moved from TNLean, `TNLean/Algebra/ProtocolDensityError.lean` at commit `93356d7
 `namespace TNLean` to `namespace Matrix` to match `ProductReferenceDensityError.lean`,
 and dropped three unused hypotheses from `protocol_norm_and_trace_deficit_le`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

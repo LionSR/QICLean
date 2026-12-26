@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.OperatorMean.TreeDerivative
+module
+
+public import QICLean.Channel.OperatorMean.TreeDerivative
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Block-diagonal inputs of finite mean trees
@@ -39,6 +42,8 @@ other diagonal block.
   `build/sections/06-transport.tex`, Lemma 7.2 (`transport:cp`), lines 151--154 and
   173--176. The proofs are written independently from the paper.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
 open Set MeasureTheory

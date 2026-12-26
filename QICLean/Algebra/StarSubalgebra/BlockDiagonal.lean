@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Algebra.StarSubalgebra.Isotypic
 import QICLean.Algebra.StarSubalgebra.IsotypicDecomp
-import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!
 # Global unitary block-diagonal form of a star-subalgebra of complex matrices
@@ -39,9 +42,11 @@ block that Theorem 6.14 reserves for the complement of the support.
 Both results state the containment direction: every member of the subalgebra takes the
 block-diagonal form in the adapted coordinates. The reverse inclusion, that every choice of
 blocks $(B_k)_k$ arises from a member of the subalgebra, is proved by a double-commutant
-argument in `TNLean.Algebra.StarSubalgebraBlockForm`, whose statement combines both
+argument in `QICLean.Algebra.StarSubalgebra.BlockForm`, whose statement combines both
 directions into the equality of Theorem 6.14.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace Kronecker
 
@@ -150,7 +155,7 @@ components, combining `StarSubalgebra.exists_orthogonal_isotypic_decomposition` 
 adapted-basis form of the block decomposition behind *Quantum Channels & Operations*
 (Wolf 2012), Theorem 6.14, in the unital case (no zero block). Only the containment direction
 is stated here; the reverse inclusion is `StarSubalgebra.exists_unitary_conj_blockDiagonal_iff`
-in `TNLean.Algebra.StarSubalgebraBlockForm`. -/
+in `QICLean.Algebra.StarSubalgebra.BlockForm`. -/
 theorem exists_adapted_orthonormalBasis :
     ∃ (K : ℕ) (d m : Fin K → ℕ)
       (b : OrthonormalBasis ((k : Fin K) × (Fin (m k) × Fin (d k))) ℂ (EuclideanSpace ℂ n)),
@@ -189,7 +194,7 @@ theorem exists_adapted_orthonormalBasis :
     · -- The multiplicity is positive because the same-type class is nonempty.
       rw [hmcard]
       exact (Set.ncard_pos hfin).mpr ⟨p₀, hp₀⟩
-  choose d m f hd hm hrow hon hspan hact using fun c : ↥C => key c.1 c.2
+  choose d m f hd hm hrow hon hspan hact using fun c : ↥C => key c.val c.property
   -- The concatenated family over the sigma type of all components.
   have hmem : ∀ (c : ↥C) (p : Fin (m c) × Fin (d c)),
       f c p ∈ (c : Submodule ℂ (EuclideanSpace ℂ n)) := fun c p =>
@@ -201,7 +206,7 @@ theorem exists_adapted_orthonormalBasis :
     rintro ⟨c, p⟩ ⟨c', p'⟩
     rcases eq_or_ne c c' with rfl | hcc
     · simpa [Sigma.mk.inj_iff] using orthonormal_iff_ite.mp (hon c) p p'
-    · have h0 := (hCpair c.2 c'.2 fun h => hcc (Subtype.ext h)).inner_eq
+    · have h0 := (hCpair c.property c'.property fun h => hcc (Subtype.ext h)).inner_eq
         (hmem c p) (hmem c' p')
       simpa [Sigma.mk.inj_iff, hcc] using h0
   -- The concatenated family spans: the components span their suprema, which sup to the top.
@@ -240,7 +245,7 @@ theorem exists_adapted_orthonormalBasis :
   · -- Rows in distinct components span subspaces of different types.
     intro k k' hkk i i'
     rw [hspanrow k i, hspanrow k' i']
-    exact hCcross (σ k).1 (σ k).2 (σ k').1 (σ k').2
+    exact hCcross (σ k).val (σ k).property (σ k').val (σ k').property
       (fun h => hkk (σ.injective (Subtype.ext h))) _ (hrow (σ k) i).1 (hrow (σ k) i).2
       _ (hrow (σ k') i').1 (hrow (σ k') i').2
   · -- The action of the subalgebra in the transported basis.

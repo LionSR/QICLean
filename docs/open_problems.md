@@ -77,10 +77,9 @@ The notions needed are in the library unless the entry says otherwise.
 ## Problems suited to a finite certificate
 
 Each of the following reduces to a finite computation that the kernel can
-check once the data are exact. The library has a checker for positive
-semidefiniteness from exact factorizations
-(`QICLean/Analysis/Order/RationalCertificate.lean`) and a reduction of
-invariant matrices to blocks (`QICLean/Algebra/Matrix/InvariantBlocks.lean`).
+check once the data are exact. The library has a reduction of invariant
+matrices to blocks (`QICLean/Algebra/Matrix/InvariantBlocks.lean`) and a
+Choi-certificate soundness bridge (`QICLean/Channel/Entanglement/ChoiCertificate.lean`).
 
 1. `¬ PPTSquaredCompositionConjecture`, from the maps
    $\mathcal{M}_{10}\to\mathcal{M}_6\to\mathcal{M}_{10}$ of the announced

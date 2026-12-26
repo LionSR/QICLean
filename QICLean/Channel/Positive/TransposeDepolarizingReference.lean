@@ -1,11 +1,17 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Positive.AntisymmetricTransposeDepolarizing
+public import QICLean.Channel.Positive.TransposeDepolarizing
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-import QICLean.Channel.Positive.AntisymmetricTransposeDepolarizing
-import QICLean.Channel.Positive.TransposeDepolarizing
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.Choi.JamiolkowskiSpectrum
 
 /-!
 # Optimal reference-extended replacement of the transpose-depolarizing endpoints
@@ -18,6 +24,8 @@ reference. This is a channel-versus-replacement test on the same input.
 See Watrous, *The Theory of Quantum Information*, Example 3.36, and
 Pathirana (arXiv:2605.00157), Appendix A.3.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator Topology

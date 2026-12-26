@@ -3,12 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+public import QICLean.Analysis.Support.MatrixFamilySupportProjection
+public import QICLean.Probability.Haar.Projection
+public import QICLean.Probability.Measurable.MatrixRangeFrameMeasurable
 import QICLean.Probability.Haar.CanonicalSampleProjectionMeasurable
 import QICLean.Probability.Measurable.MatrixFamilySupportMeasurable
 import QICLean.Analysis.Topology.MatrixRankClosed
-import Mathlib.Analysis.Matrix.MeasurableSpace
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
 
 /-!
 # A Borel canonical sampler with varying input rank
@@ -26,6 +31,8 @@ It also contains the following results.
 * `Matrix.measurable_rank`, `measurable_of_matrix_rank_strata`: Borel gluing along matrix-rank
   strata.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

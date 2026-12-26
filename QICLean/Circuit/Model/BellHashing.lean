@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.BellBasis
-import QICLean.Circuit.Model.LOCCRecurrence
+module
+
+public import QICLean.Channel.Entanglement.BellBasis
+public import QICLean.Circuit.Model.BipartiteCircuit
 
 /-!
 # One-way bilateral Bell hashing circuits (BDSW 1996)
@@ -39,6 +41,8 @@ together with the exact combinatorial collision bound `≤ 2 ^ (-r)` averaged ov
   a `2 ^ (-r)` fraction of schedules collide two strings with distinct residual states.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody QuantumInfo
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker
 
@@ -47,7 +51,7 @@ namespace QuantumCircuit
 /-! ## Section 1: Final local Pauli correction and one-step parity-check layer -/
 
 /-- One-round local unitary circuit applying `pauliTensor c` on Alice and `1` on Bob. -/
-private def pauliCorrectionCircuit {m : ℕ} (c : Fin m → BellBit) :
+def pauliCorrectionCircuit {m : ℕ} (c : Fin m → BellBit) :
     Circuit (Geometry.sites Bool) KrausGate
       (bipartiteBasis (Fin m → Fin 2) (Fin m → Fin 2))
       (bipartiteBasis (Fin m → Fin 2) (Fin m → Fin 2)) :=
@@ -66,62 +70,27 @@ private theorem toSeparableOperation_map_pauliCorrectionCircuit {m : ℕ}
     (c x : Fin m → BellBit) :
     ((pauliCorrectionCircuit c).toSeparableOperation KrausGate.ev).map (bellTensorProj x) =
       bellTensorProj (bellStrAdd x c) := by
-  let L := bipartiteOnsiteLayer
-    (KrausFamily.single (pauliTensor c))
-    (KrausFamily.single (1 : Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ))
-  let e : (pauliCorrectionCircuit c).Index ≃ Unit :=
-    ((Equiv.sigmaEquivProd L.Index PUnit).trans (Equiv.prodPUnit L.Index)).trans
-      ((bipartiteOnsiteIndexEquiv _ _).trans (Equiv.prodPUnit Unit))
-  let q0 : (pauliCorrectionCircuit c).Index := e.symm ()
-  rw [SeparableOperation.map_apply]
-  change ∑ q : (pauliCorrectionCircuit c).Index, _ = _
-  rw [Finset.sum_eq_single q0]
-  · have hA : ((pauliCorrectionCircuit c).partyKraus KrausGate.ev q0 false :
-        Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ) = pauliTensor c := by
-      change (1 : Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ) *
-        L.siteKraus KrausGate.ev q0.1 false = _
-      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_false]
-      rfl
-    have hB : ((pauliCorrectionCircuit c).partyKraus KrausGate.ev q0 true :
-        Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ) = 1 := by
-      change (1 : Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ) *
-        L.siteKraus KrausGate.ev q0.1 true = _
-      rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_true]
-      rfl
-    change (((pauliCorrectionCircuit c).partyKraus KrausGate.ev q0 false :
-          Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ) ⊗ₖ
-        ((pauliCorrectionCircuit c).partyKraus KrausGate.ev q0 true :
-          Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ)) * bellTensorProj x *
-        (((pauliCorrectionCircuit c).partyKraus KrausGate.ev q0 false :
-          Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ) ⊗ₖ
-        ((pauliCorrectionCircuit c).partyKraus KrausGate.ev q0 true :
-          Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ))ᴴ = _
-    rw [hA, hB, bellTensorProj, Matrix.mul_vecMulVec, Matrix.vecMulVec_mul,
-      Matrix.vecMul_conjTranspose, star_star, pauliTensor_mulVec_bellTensorVec]
-    ext p q
-    simp only [bellTensorProj, Matrix.vecMulVec_apply, Pi.star_apply, Pi.smul_apply,
-      smul_eq_mul, star_mul', star_prod, star_zSign]
-    have hsq : (∏ j : Fin m, zSign ((x j).1 && (c j).2)) *
-        (∏ j : Fin m, zSign ((x j).1 && (c j).2)) = 1 := by
-      rw [← Finset.prod_mul_distrib]
-      simp [zSign_mul_self]
-    calc (∏ j, zSign ((x j).1 && (c j).2)) * bellTensorVec (bellStrAdd x c) p *
-          ((∏ j, zSign ((x j).1 && (c j).2)) * star (bellTensorVec (bellStrAdd x c) q))
-        = ((∏ j, zSign ((x j).1 && (c j).2)) * (∏ j, zSign ((x j).1 && (c j).2))) *
-            (bellTensorVec (bellStrAdd x c) p * star (bellTensorVec (bellStrAdd x c) q)) := by
-            ring
-      _ = bellTensorVec (bellStrAdd x c) p * star (bellTensorVec (bellStrAdd x c) q) := by
-            rw [hsq, one_mul]
-  · intro q _ hq
-    exact absurd (e.injective (Subsingleton.elim (e q) (e q0))) hq
-  · simp
+  rw [pauliCorrectionCircuit, toSeparableOperation_map_bipartiteOnsiteLayer]
+  change ∑ _ : Unit, ∑ _ : Unit, (pauliTensor c ⊗ₖ 1) * bellTensorProj x *
+    (pauliTensor c ⊗ₖ (1 : Matrix (Fin m → Fin 2) (Fin m → Fin 2) ℂ))ᴴ = _
+  rw [Fintype.sum_unique, Fintype.sum_unique, bellTensorProj, Matrix.mul_vecMulVec,
+    Matrix.vecMulVec_mul, Matrix.vecMul_conjTranspose, star_star, pauliTensor_mulVec_bellTensorVec]
+  ext p q
+  simp only [bellTensorProj, Matrix.vecMulVec_apply, Pi.star_apply, Pi.smul_apply,
+    smul_eq_mul, star_mul', star_prod, star_zSign]
+  have hsq : (∏ j : Fin m, zSign ((x j).1 && (c j).2)) *
+      (∏ j : Fin m, zSign ((x j).1 && (c j).2)) = 1 := by
+    rw [← Finset.prod_mul_distrib]
+    simp [zSign_mul_self]
+  linear_combination
+    bellTensorVec (bellStrAdd x c) p * star (bellTensorVec (bellStrAdd x c) q) * hsq
 
 /-- Deterministic residual Bell string on `m` pairs after one parity check `s`. -/
 def stepState {m : ℕ} (s x : Fin (m + 1) → BellBit) : Fin m → BellBit :=
   fun i ↦ cnotAction s (fun j ↦ cliffordAction (s j) (x j)) ((hashPivot s).succAbove i)
 
 /-- Classical parity bit extracted from measurement outcomes `(a, b)` for check `s`. -/
-private def parityBit {m : ℕ} (s : Fin (m + 1) → BellBit) (a b : Fin 2) : Bool :=
+def parityBit {m : ℕ} (s : Fin (m + 1) → BellBit) (a b : Fin 2) : Bool :=
   if s = fun _ ↦ (false, false) then false else xor (fin2ToBool a) (fin2ToBool b)
 
 private theorem cnotAction_pivot_snd_eq_bellDot {m : ℕ} {s : Fin (m + 1) → BellBit}
@@ -144,12 +113,16 @@ private theorem cnotAction_pivot_snd_eq_bellDot {m : ℕ} {s : Fin (m + 1) → B
       exact hni (Finset.mem_filter.mpr ⟨Finset.mem_univ i, Finset.ne_of_mem_erase hi, hne⟩)
     simp [hs0]
 
-private noncomputable def parityAliceFamily {m : ℕ} (s : Fin (m + 1) → BellBit) :
+/-- Alice's Kraus family for the parity check `s`: the local Clifford rotation, the controlled-NOT
+gates onto the pivot, and the measurement of the pivot. -/
+noncomputable def parityAliceFamily {m : ℕ} (s : Fin (m + 1) → BellBit) :
     KrausFamily (Fin (m + 1) → Fin 2) (Fin m → Fin 2) where
   Index := Fin 2
   op a := measZAt (hashPivot s) a * cnotMatrix s * cliffordTensor s
 
-private noncomputable def parityBobFamily {m : ℕ} (s : Fin (m + 1) → BellBit) :
+/-- Bob's Kraus family for the parity check `s`, with the complex conjugate local Clifford
+rotation. -/
+noncomputable def parityBobFamily {m : ℕ} (s : Fin (m + 1) → BellBit) :
     KrausFamily (Fin (m + 1) → Fin 2) (Fin m → Fin 2) where
   Index := Fin 2
   op b := measZAt (hashPivot s) b * cnotMatrix s * (cliffordTensor s).map star
@@ -193,7 +166,7 @@ private theorem isTP_parityBobFamily {m : ℕ} (s : Fin (m + 1) → BellBit) :
     cliffordTensor_map_star_conjTranspose_mul_self]
 
 /-- Single trace-preserving onsite bipartite LOCC layer measuring parity check `s`. -/
-private noncomputable def parityLayer {m : ℕ} (s : Fin (m + 1) → BellBit) :
+noncomputable def parityLayer {m : ℕ} (s : Fin (m + 1) → BellBit) :
     Layer (Geometry.sites Bool) KrausGate
       (bipartiteBasis (Fin (m + 1) → Fin 2) (Fin (m + 1) → Fin 2))
       (bipartiteBasis (Fin m → Fin 2) (Fin m → Fin 2)) :=
@@ -257,7 +230,8 @@ inductive HashSchedule (m : ℕ) : ℕ → Type
   | cons {r : ℕ} (s : Fin (m + r + 1) → BellBit) (rest : HashSchedule m r) :
       HashSchedule m (r + 1)
 
-private def hashScheduleSuccEquiv (m r : ℕ) :
+/-- A schedule of `r + 1` checks is its first check together with a schedule of `r` checks. -/
+def hashScheduleSuccEquiv (m r : ℕ) :
     HashSchedule m (r + 1) ≃ (Fin (m + r + 1) → BellBit) × HashSchedule m r where
   toFun
     | .cons s rest => (s, rest)
@@ -266,7 +240,8 @@ private def hashScheduleSuccEquiv (m r : ℕ) :
     | .cons _ _ => rfl
   right_inv _ := rfl
 
-private def hashScheduleZeroEquiv (m : ℕ) : HashSchedule m 0 ≃ Unit where
+/-- There is exactly one schedule without checks. -/
+def hashScheduleZeroEquiv (m : ℕ) : HashSchedule m 0 ≃ Unit where
   toFun _ := ()
   invFun _ := .nil
   left_inv
@@ -330,59 +305,31 @@ theorem toSeparableOperation_map_hashingCircuit_bellTensorProj {m r : ℕ}
   | nil =>
       exact toSeparableOperation_map_pauliCorrectionCircuit (decode Fin.elim0) x
   | cons s rest ih =>
-      dsimp only [hashingCircuit, hashResidual, hashSyndrome, parityLayer]
-      rw [toSeparableOperation_map_append]
-      let L := bipartiteOnsiteLayer (parityAliceFamily s) (parityBobFamily s)
-      let eL := bipartiteOnsiteIndexEquiv (parityAliceFamily s) (parityBobFamily s)
-      change (∑ q : Σ _i : L.Index, PUnit, _) = _
-      rw [Fintype.sum_sigma]
-      simp only [Fintype.sum_unique]
-      rw [← eL.symm.sum_comp, Fintype.sum_prod_type]
-      set v : Bool := (cnotAction s (fun j ↦ cliffordAction (s j) (x j)) (hashPivot s)).2
+      dsimp only [hashResidual, hashSyndrome]
+      refine (toSeparableOperation_map_bipartiteOnsiteLayer_append (parityAliceFamily s)
+        (parityBobFamily s) (fun ab ↦ hashingCircuit rest fun syn ↦
+          decode (Fin.cons (parityBit s ab.1 ab.2) syn)) (bellTensorProj x)).trans ?_
+      set v : Bool := (cnotAction s (fun j ↦ cliffordAction (s j) (x j)) (hashPivot s)).2 with hv
       have hbranch : ∀ a b : Fin 2,
           ((hashingCircuit rest fun syn ↦
-              decode (Fin.cons (parityBit s (eL (eL.symm (a, b))).1 (eL (eL.symm (a, b))).2)
-                syn)).toSeparableOperation KrausGate.ev).map
-            ((((Circuit.ofLayer L).partyKraus KrausGate.ev ⟨eL.symm (a, b), ()⟩ false :
-                  Matrix (Fin _ → Fin 2) (Fin _ → Fin 2) ℂ) ⊗ₖ
-                ((Circuit.ofLayer L).partyKraus KrausGate.ev ⟨eL.symm (a, b), ()⟩ true :
-                  Matrix (Fin _ → Fin 2) (Fin _ → Fin 2) ℂ)) *
-              bellTensorProj x *
-              (((Circuit.ofLayer L).partyKraus KrausGate.ev ⟨eL.symm (a, b), ()⟩ false :
-                  Matrix (Fin _ → Fin 2) (Fin _ → Fin 2) ℂ) ⊗ₖ
-                ((Circuit.ofLayer L).partyKraus KrausGate.ev ⟨eL.symm (a, b), ()⟩ true :
-                  Matrix (Fin _ → Fin 2) (Fin _ → Fin 2) ℂ))ᴴ) =
+              decode (Fin.cons (parityBit s a b) syn)).toSeparableOperation KrausGate.ev).map
+            (((parityAliceFamily s).op a ⊗ₖ (parityBobFamily s).op b) * bellTensorProj x *
+              ((parityAliceFamily s).op a ⊗ₖ (parityBobFamily s).op b)ᴴ) =
           if xor (fin2ToBool a) (fin2ToBool b) = v then
             (2 : ℂ)⁻¹ •
               bellTensorProj (bellStrAdd (hashResidual rest (stepState s x))
                 (decode (Fin.cons (bellDot s x) (hashSyndrome rest (stepState s x)))))
           else 0 := by
         intro a b
-        have hA : ((Circuit.ofLayer L).partyKraus KrausGate.ev ⟨eL.symm (a, b), ()⟩ false :
-            Matrix (Fin _ → Fin 2) (Fin _ → Fin 2) ℂ) = (parityAliceFamily s).op a := by
-          change (1 : Matrix (Fin _ → Fin 2) (Fin _ → Fin 2) ℂ) *
-            L.siteKraus KrausGate.ev (eL.symm (a, b)) false = _
-          rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_false]
-          simp [eL]
-        have hB : ((Circuit.ofLayer L).partyKraus KrausGate.ev ⟨eL.symm (a, b), ()⟩ true :
-            Matrix (Fin _ → Fin 2) (Fin _ → Fin 2) ℂ) = (parityBobFamily s).op b := by
-          change (1 : Matrix (Fin _ → Fin 2) (Fin _ → Fin 2) ℂ) *
-            L.siteKraus KrausGate.ev (eL.symm (a, b)) true = _
-          rw [Matrix.one_mul, siteKraus_bipartiteOnsiteLayer_true]
-          simp [eL]
-        rw [hA, hB, parityLayer_branch_bellTensorProj]
-        simp only [Equiv.apply_symm_apply]
+        rw [parityLayer_branch_bellTensorProj]
         by_cases h : xor (fin2ToBool a) (fin2ToBool b) = v
-        · simp only [v] at h ⊢
-          simp only [h, ↓reduceIte, LinearMap.map_smul]
-          have hbit : parityBit s a b = bellDot s x := by
+        · have hbit : parityBit s a b = bellDot s x := by
             by_cases hs : s = fun _ ↦ (false, false)
             · subst hs; simp [parityBit, bellDot, bitParity]
             · simp only [parityBit, hs, ↓reduceIte]
-              rw [h, ← cnotAction_pivot_snd_eq_bellDot hs x]
-          rw [hbit, ih]
-        · simp only [v] at h ⊢
-          simp only [h, ↓reduceIte, map_zero]
+              rw [h, hv, ← cnotAction_pivot_snd_eq_bellDot hs x]
+          rw [ite_eq_left h, ite_eq_left h, LinearMap.map_smul, hbit, ih]
+        · rw [ite_eq_right h, ite_eq_right h, map_zero]
       refine Eq.trans (Finset.sum_congr rfl fun a _ ↦
         Finset.sum_congr rfl fun b _ ↦ hbranch a b) ?_
       change (∑ a : Fin 2, ∑ b : Fin 2, _) = _
@@ -391,72 +338,49 @@ theorem toSeparableOperation_map_hashingCircuit_bellTensorProj {m r : ℕ}
 
 /-! ## Section 3: Combinatorial collision bound over all schedules -/
 
+private theorem bellDot_comm {n : ℕ} (s d : Fin n → BellBit) : bellDot s d = bellDot d s := by
+  simp only [bellDot, Bool.and_comm]
+
+private theorem bellDot_add {n : ℕ} (s x y : Fin n → BellBit) :
+    bellDot s (bellStrAdd x y) = xor (bellDot s x) (bellDot s y) := by
+  simp only [bellDot, bellStrAdd, bellBitAdd]
+  rw [← bitParity_xor]
+  refine bitParity_congr rfl fun j _ ↦ ?_
+  cases (s j).1 <;> cases (s j).2 <;> cases (x j).1 <;> cases (x j).2 <;>
+    cases (y j).1 <;> cases (y j).2 <;> rfl
+
+/-- A nonzero string has inner product zero with half of all strings: adding a string `e` with
+inner product one exchanges the two halves. -/
 private theorem card_bellDot_eq_false_of_ne_zero {n : ℕ} {d : Fin n → BellBit}
     (hd : d ≠ fun _ ↦ (false, false)) :
     2 * (Finset.univ.filter fun s : Fin n → BellBit ↦ bellDot s d = false).card =
       Fintype.card (Fin n → BellBit) := by
-  have hex : ∃ j : Fin n, d j ≠ (false, false) := by
-    by_contra hno
-    push Not at hno
-    exact hd (funext hno)
-  obtain ⟨j0, hj0⟩ := hex
-  let flipBit : BellBit := if (d j0).1 then (true, false) else (false, true)
-  have hflip_dot : xor (flipBit.1 && (d j0).1) (flipBit.2 && (d j0).2) = true := by
-    dsimp only [flipBit]
-    rcases hdj : d j0 with ⟨u, v⟩
-    rw [hdj] at hj0
-    cases u <;> cases v <;> simp_all
-  let flip : (Fin n → BellBit) → (Fin n → BellBit) :=
-    fun s ↦ Function.update s j0 (bellBitAdd (s j0) flipBit)
-  have hflip_dot_all : ∀ s, bellDot (flip s) d = !(bellDot s d) := by
-    intro s
-    simp only [bellDot]
-    rw [← bitParity_erase (Finset.mem_univ j0), ← bitParity_erase (Finset.mem_univ j0)]
-    have hrest :
-        bitParity (Finset.univ.erase j0)
-          (fun j ↦ xor ((flip s j).1 && (d j).1) ((flip s j).2 && (d j).2)) =
-        bitParity (Finset.univ.erase j0)
-          (fun j ↦ xor ((s j).1 && (d j).1) ((s j).2 && (d j).2)) :=
-      bitParity_congr rfl fun j hj ↦ by simp [flip, Finset.ne_of_mem_erase hj]
-    rw [hrest]
-    simp only [flip, Function.update_self, bellBitAdd]
-    have hstep :
-        xor (xor (s j0).1 flipBit.1 && (d j0).1) (xor (s j0).2 flipBit.2 && (d j0).2) =
-        xor (xor ((s j0).1 && (d j0).1) ((s j0).2 && (d j0).2))
-          (xor (flipBit.1 && (d j0).1) (flipBit.2 && (d j0).2)) := by
-      cases (s j0).1 <;> cases (s j0).2 <;> cases flipBit.1 <;> cases flipBit.2 <;>
-        cases (d j0).1 <;> cases (d j0).2 <;> rfl
-    rw [hstep, hflip_dot]
-    cases xor ((s j0).1 && (d j0).1) ((s j0).2 && (d j0).2) <;>
-      cases bitParity (Finset.univ.erase j0)
-        (fun j ↦ xor ((s j).1 && (d j).1) ((s j).2 && (d j).2)) <;> rfl
-  have hflip_inv : Function.Involutive flip := by
-    intro s
-    funext j
-    by_cases hj : j = j0
-    · subst hj
-      simp only [flip, Function.update_self, bellBitAdd]
-      rcases s j with ⟨a, b⟩
-      cases a <;> cases b <;> cases flipBit.1 <;> cases flipBit.2 <;> rfl
-    · simp [flip, hj]
-  have hcard_eq :
-      (Finset.univ.filter fun s : Fin n → BellBit ↦ bellDot s d = false).card =
-        (Finset.univ.filter fun s : Fin n → BellBit ↦ bellDot s d ≠ false).card := by
-    refine Finset.card_bij (fun s _ ↦ flip s) ?_ ?_ ?_
-    · intro s hs
-      have h0 : bellDot s d = false := (Finset.mem_filter.mp hs).2
-      simp [Finset.mem_filter, hflip_dot_all, h0]
-    · intro s1 _ s2 _ h
-      have := congrArg flip h
-      rwa [hflip_inv s1, hflip_inv s2] at this
-    · intro t ht
-      refine ⟨flip t, ?_, hflip_inv t⟩
-      have hne : bellDot t d ≠ false := (Finset.mem_filter.mp ht).2
-      have h1 : bellDot t d = true := by cases h : bellDot t d <;> simp_all
-      simp [Finset.mem_filter, hflip_dot_all, h1]
+  obtain ⟨j, hj⟩ : ∃ j, d j ≠ (false, false) := by
+    by_contra! h
+    exact hd (funext h)
+  obtain ⟨b, hb⟩ : ∃ b : BellBit, xor (b.1 && (d j).1) (b.2 && (d j).2) = true := by
+    revert hj
+    generalize d j = c
+    revert c
+    decide
+  let e : Fin n → BellBit := Function.update (fun _ ↦ (false, false)) j b
+  have he : bellDot e d = true := by
+    rw [bellDot, ← bitParity_subset (Finset.subset_univ {j}) fun i _ hi ↦ by
+      simp [e, Finset.notMem_singleton.mp hi]]
+    rw [← insert_empty_eq, bitParity_insert (Finset.notMem_empty j)]
+    simpa [e] using hb
+  have hflip (s : Fin n → BellBit) : bellDot (bellStrAdd s e) d = !bellDot s d := by
+    rw [bellDot_comm, bellDot_add, bellDot_comm d s, bellDot_comm d e, he, Bool.xor_true]
+  have hinv : Function.Involutive fun s : Fin n → BellBit ↦ bellStrAdd s e := fun s ↦ by
+    funext i
+    simp [bellStrAdd, bellBitAdd]
+  have hcard := Finset.card_equiv (hinv.toPerm _)
+    (s := Finset.univ.filter fun s ↦ bellDot s d = false)
+    (t := Finset.univ.filter fun s ↦ ¬ bellDot s d = false) fun s ↦ by
+      simp [Function.Involutive.toPerm, hflip]
   have htot := Finset.card_filter_add_card_filter_not
     (s := (Finset.univ : Finset (Fin n → BellBit))) (p := fun s ↦ bellDot s d = false)
-  rw [← hcard_eq, Finset.card_univ] at htot
+  rw [← hcard, Finset.card_univ] at htot
   omega
 
 /-- **Combinatorial collision bound for BDSW one-way Bell hashing:**
@@ -491,13 +415,7 @@ theorem card_hash_collision_le {m r : ℕ} (x y : Fin (m + r) → BellBit) :
         have hdot_iff : ∀ s : Fin (m + r + 1) → BellBit,
             bellDot s x = bellDot s y ↔ bellDot s d = false := by
           intro s
-          have hsub : bellDot s d = xor (bellDot s x) (bellDot s y) := by
-            simp only [bellDot, d, bellStrAdd, bellBitAdd]
-            rw [← bitParity_xor]
-            refine bitParity_congr rfl fun j _ ↦ ?_
-            cases (s j).1 <;> cases (s j).2 <;> cases (x j).1 <;> cases (x j).2 <;>
-              cases (y j).1 <;> cases (y j).2 <;> rfl
-          rw [hsub]
+          rw [bellDot_add]
           cases bellDot s x <;> cases bellDot s y <;> decide
         let badTail (s : Fin (m + r + 1) → BellBit) : Finset (HashSchedule m r) :=
           Finset.univ.filter fun rest ↦

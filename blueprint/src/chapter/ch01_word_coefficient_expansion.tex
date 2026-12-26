@@ -22,8 +22,7 @@
             =\sum_{\substack{a\in\mathbb N^I\\\sum_i a_i=m}}
                 \left(\prod_{i\in I}z_i^{a_i}\right)f_a.
     \end{align*}
-    The formula includes an empty alphabet and zero powers; the empty word
-    contributes the identity. This identifies the distinguished-letter family
+    The empty word contributes the identity. This is the distinguished-letter family
     in the proof of~\cite[Lemma~4.2]{Arad2013AreaLaw}.
 \end{theorem}
 \begin{proof}
@@ -33,9 +32,7 @@
     $X^{n_\ast(w)}$ times its unchanged ordered operator product, multiplied by
     $\prod_i z_i^{n_i(w)}$. Taking the coefficient of $X^k$ retains precisely
     the words with $n_\ast(w)=k$. Their ordinary-letter counts sum to $m$.
-    Partition this finite sum by those counts and factor out the common scalar
-    on each part. This gives the displayed identity, with every word retained
-    with its original multiplicity.
+    Group the words by those counts.
 \end{proof}
 
 \begin{definition}[Full-frequency word coefficients]
@@ -81,7 +78,7 @@
         =\sum_{\alpha\in E_m^O}
         \lambda_{\iota_{u,k}(\alpha)}D_{m,k,\alpha}.
     \end{align*}
-    This identifies the actual coefficient family used in
+    This is the coefficient family of
     \cite[Lemma~4.2]{Arad2013AreaLaw}.
 \end{theorem}
 \begin{proof}

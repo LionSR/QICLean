@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Word.WordMultiplicity
-import QICLean.Probability.PoissonWord.Basic
+module
+
+public import QICLean.Algebra.Word.WordMultiplicity
+public import QICLean.Probability.PoissonWord.Basic
 
 /-!
 # Count fibers of finite words
@@ -15,6 +17,8 @@ word fibers used in the fixed-time count and ordering calculation from
 `09-amplification.tex`, lines 49–54 and 237–253; no chronological
 clock process is constructed here.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Nat
 
@@ -53,7 +57,7 @@ noncomputable def countFiberEquiv (n : ι → ℕ) :
   (Equiv.ofBijective
     (fun w : {w : Fin (∑ i, n i) → ι //
         (WordMultiplicity.countsFinsupp w : ι → ℕ) = n} ↦
-      (⟨⟨∑ i, n i, w.1⟩, w.2⟩ : countFiber n))
+      (⟨⟨∑ i, n i, w.val⟩, w.property⟩ : countFiber n))
     ⟨by
       intro w v h
       apply Subtype.ext

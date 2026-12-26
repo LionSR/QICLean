@@ -9,7 +9,6 @@
         R_{d,c,K}(k)
         =\frac{\log4+(d^2+cK)\log(k+2)}{k}.
     \end{align*}
-    The estimates below concern positive $k$.
 \end{definition}
 
 \begin{theorem}[A logarithmic upper bound from the overlap]
@@ -28,12 +27,11 @@
         -\frac{\log r}{k}
         \le2\log d-\log z+8stKB+R_{d,c,K}(k).
     \end{align*}
-    The remainder is independent of $s,t,B,z$.
 \end{theorem}
 \begin{proof}
     \leanok
     The left side of the assumed inequality and the coefficient of $r$
-    are positive. Thus $r>0$. Taking logarithms, expanding the products
+    are positive, so $r>0$. Taking logarithms, expanding the products
     and powers, and dividing by $k$ gives the stated leading terms with
     remainder
     \begin{align*}
@@ -42,9 +40,6 @@
     Use $\log(k+1)\le\log(k+2)$ and $2s\le1$ to bound this remainder
     by $R_{d,c,K}(k)$. This is the scalar step in
     \cite[\texttt{07-comparators.tex}, lines 153--163 and 332--381]{OpenAI2026AreaLaw}.
-    In the physical comparison, $r$ is the squared inverse-power norm
-    of the original auxiliary-label prevector; the assumed overlap
-    inequality must be obtained for that same vector.
 \end{proof}
 
 \begin{theorem}[Vanishing of the overlap remainder]
@@ -59,8 +54,6 @@
 \end{theorem}
 \begin{proof}
     \leanok
-    Both $1/k$ and $\log(k+2)/k$ tend to zero. The coefficients
-    $\log4$ and $d^2+cK$ are fixed. This gives the vanishing error
-    used in the replica limit in
+    Both $1/k$ and $\log(k+2)/k$ tend to zero. This is the vanishing error in the replica limit in
     \cite[\texttt{07-comparators.tex}, lines 659--667]{OpenAI2026AreaLaw}.
 \end{proof}

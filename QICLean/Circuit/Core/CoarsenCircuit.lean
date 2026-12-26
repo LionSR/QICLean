@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Coarsen
-import QICLean.Circuit.Geometry.Subsets
+module
+
+public import QICLean.Circuit.Core.Coarsen
+public import QICLean.Circuit.Geometry.Subsets
 
 /-!
 # Coarsening a circuit along blocks of sites
@@ -37,6 +39,8 @@ gates and onsite families, which a general gate family need not contain.
 * `QuantumCircuit.Circuit.coarsenable_of_atMostOneCell` — circuits of one gate per layer are
   coarsenable onto the geometry of all finite sets.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

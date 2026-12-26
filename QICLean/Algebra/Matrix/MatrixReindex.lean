@@ -3,15 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.Data.Matrix.Basic
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Analysis.Complex.Order
-import Mathlib.Algebra.Module.Equiv.Basic
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.Algebra.Module.Equiv.Basic
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.Combinatorics.FinSum
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Reindexing complex matrix star algebras
@@ -43,6 +47,8 @@ moved from TNLean, `TNLean/MPS/AreaLaw/Spectral/TwoWindowPolynomialRank.lean` at
 * `Matrix.reindex_mul_mul_conjTranspose`: reindexed sandwich products.
 * `Matrix.reindex_sum_word_products`: reindexing commutes with sums of ordered word products.
 -/
+
+@[expose] public section
 
 section MatrixReindex
 
@@ -93,13 +99,18 @@ the row and column index sets.
 
 namespace Matrix
 
-/-- Simultaneous reindexing of rows and columns is multiplicative. Unlike
+/-- Reindexed rectangular matrices multiply to the reindexed product. Unlike
 `Matrix.reindexLinearEquiv_mul`, it is stated in `reindex` form. -/
+theorem reindex_mul_reindex {R l m n l' m' n' : Type*} [AddCommMonoid R] [Mul R] [Fintype m]
+    [Fintype m'] (e₁ : l ≃ l') (e₂ : m ≃ m') (e₃ : n ≃ n') (X : Matrix l m R) (Y : Matrix m n R) :
+    reindex e₁ e₂ X * reindex e₂ e₃ Y = reindex e₁ e₃ (X * Y) :=
+  submatrix_mul_equiv X Y e₁.symm e₂.symm e₃.symm
+
+/-- Simultaneous reindexing of rows and columns is multiplicative. -/
 theorem reindex_mul {R α β : Type*} [AddCommMonoid R] [Mul R] [Fintype α] [Fintype β]
     (e : α ≃ β) (X Y : Matrix α α R) :
-    reindex e e (X * Y) = reindex e e X * reindex e e Y := by
-  simp only [reindex_apply]
-  exact (submatrix_mul_equiv X Y _ e.symm _).symm
+    reindex e e (X * Y) = reindex e e X * reindex e e Y :=
+  (reindex_mul_reindex e e e X Y).symm
 
 /-- Trace is invariant under simultaneous reindexing of the rows and columns. -/
 theorem trace_reindex {R m n : Type*} [AddCommMonoid R] [Fintype m] [Fintype n]
@@ -227,7 +238,7 @@ variable {R : Type*} [Semiring R] {a b c D : ℕ}
 /-- Zero padding preserves a rectangular matrix product when the intermediate
 dimension is at most the padding dimension. The outer dimensions need not
 be bounded. Source: the minimal representation step in Section 5 of
-`docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem zeroPad_mul (X : Matrix (Fin a) (Fin b) R)
     (Y : Matrix (Fin b) (Fin c) R) (hb : b ≤ D) :
     zeroPad D (X * Y) = zeroPad D X * zeroPad D Y := by
@@ -246,7 +257,7 @@ theorem zeroPad_mul (X : Matrix (Fin a) (Fin b) R)
 
 /-- Applying a zero-padded rectangular matrix to a zero-padded vector gives
 the zero padding of their product. Source: the minimal representation step
-in Section 5 of `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
+in Section 5 of TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem zeroPad_mulVec (X : Matrix (Fin a) (Fin b) R) (v : Fin b → R) (hb : b ≤ D) :
     zeroPad D X *ᵥ (fun j : Fin D ↦ if h : j.val < b then v ⟨j.val, h⟩ else 0) =
       fun i : Fin D ↦ if h : i.val < a then (X *ᵥ v) ⟨i.val, h⟩ else 0 := by

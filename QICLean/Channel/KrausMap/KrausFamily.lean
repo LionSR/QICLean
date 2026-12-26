@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.KrausMap.KrausAction
+module
+
+public import QICLean.Channel.KrausMap.KrausAction
+public import Aesop
+public import QICLean.Channel.Basic
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Finite Kraus families
@@ -46,6 +51,8 @@ family.
 * `KrausFamily.IsTP.nonempty_index`, `KrausFamily.IsTP.nonempty_target` — a trace-preserving
   family on a nonempty basis has an operator, and its target basis is nonempty.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder MatrixOrder

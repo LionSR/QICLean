@@ -3,6 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Star.Real
 import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
@@ -22,6 +28,8 @@ local Hilbert space, as in arXiv:1010.3732, Section II.F.2, equation
 Moved from TNLean, `TNLean/Algebra/IsometricGapTransfer.lean` at
 commit `414a18fb88`, with no change to the statements.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace ComplexOrder
 

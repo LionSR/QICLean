@@ -3,10 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Convex.StdSimplex
+module
+
+public import QICLean.Analysis.Optimization.ProbabilitySimplex
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.Convex.Function
+public import Mathlib.Analysis.Normed.Group.AddTorsor
+public import Mathlib.Analysis.Normed.Ring.Basic
+public import Mathlib.LinearAlgebra.AffineSpace.Combination
+public import Mathlib.Order.SaddlePoint
 import Mathlib.Topology.Sion
-import Mathlib.Tactic.Ring
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Attained dual certificates for affine simplex games
@@ -22,7 +29,8 @@ payoffs at the chosen probability vector and that vector is supported on
 the test's maximizing scores. The test set need not be a polytope.
 -/
 
-open Convexity
+@[expose] public section
+
 open scoped BigOperators
 
 noncomputable section
@@ -30,33 +38,6 @@ noncomputable section
 namespace SimplexAffineGame
 
 variable {ι : Type*} [Fintype ι]
-
-/-- Probability vectors in the real coordinate space. -/
-def probabilitySimplex (ι : Type*) [Fintype ι] : Set (ι → ℝ) :=
-  {p | (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1}
-
-/-- Choosing one coordinate with probability one gives a feasible vector. -/
-theorem single_mem_probabilitySimplex [DecidableEq ι] (i : ι) :
-    Pi.single i 1 ∈ probabilitySimplex ι := by
-  refine ⟨fun j ↦ ?_, by simp⟩
-  simp only [Pi.single_apply]
-  split <;> norm_num
-
-/-- The probability simplex is convex in real coordinates. -/
-theorem convex_probabilitySimplex : Convex ℝ (probabilitySimplex ι) := by
-  intro p hp q hq a b ha hb hab
-  refine ⟨fun i ↦ add_nonneg (mul_nonneg ha (hp.1 i)) (mul_nonneg hb (hq.1 i)), ?_⟩
-  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
-    ← Finset.mul_sum, hp.2, hq.2, mul_one, hab]
-
-/-- The probability simplex is compact in the coordinate topology. -/
-theorem isCompact_probabilitySimplex : IsCompact (probabilitySimplex ι) := by
-  have heq : probabilitySimplex ι = Set.range (fun p : StdSimplex ℝ ι ↦ ⇑p.weights) := by
-    rw [StdSimplex.range_toFun_comp_weights]
-    ext p
-    simp [probabilitySimplex]
-  rw [heq]
-  exact isCompact_range (StdSimplex.isEmbedding_toFun_comp_weights ℝ ι).continuous
 
 /-- Affine payoff at a probability vector and a test point of scores and offset. -/
 def payoff (p : ι → ℝ) (z : (ι → ℝ) × ℝ) : ℝ :=

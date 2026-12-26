@@ -3,12 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Subspace.Sampling.InterleavedFamilyTrimming
-import QICLean.ManyBody.Subspace.RegionalTensorMerge
-import QICLean.Probability.Sampling.ViableSubspaceSampleOrFull
-import QICLean.Probability.Sampling.RankUnitaryProductHaar
+module
+
+public import QICLean.ManyBody.Subspace.Sampling.InterleavedFamilyTrimming
+public import QICLean.ManyBody.Subspace.RegionalTensorMerge
+public import QICLean.Probability.Sampling.ViableSubspaceSampleOrFull
+public import QICLean.Probability.Sampling.RankUnitaryProductHaar
 import QICLean.Probability.Measure.AdaptiveSamplingProbability
 import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
+import QICLean.Analysis.Parameter.InterleavedTrimmingIteration
+import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
 
 /-!
 # Sample-once interleaved merge procedure (Figure fig:merge-prime)
@@ -33,9 +37,11 @@ target `Ttilde`; (4) exit tolerance \(1 / 400\) so that transfer to `Graw` via L
 yields \(3 / 200 = 0.015\); (5) the corrected complex sphere-net exponent \(2 \dim \tilde T\)
 in random sampling (`docs/paper-gaps/alvv16_random_sampling_net_count.tex`); and
 (6) integer rounded round counts \(k = \lceil \log_B s \rceil\) or
-\(k = \lceil (\lceil \log_D s \rceil) / 2 \rceil\). The collective trimming constant
-\(2 \xi \sqrt{m b}\) from `docs/paper-gaps/alvv16_trimming_constant.tex` is also retained.
+\(k = \lceil (\lceil \log_D s \rceil) / 2 \rceil\). The collective trimming term
+is \(2 \xi \sqrt{m b}\).
 -/
+
+@[expose] public section
 
 open MeasureTheory Module
 open scoped TensorProduct InnerProductSpace Matrix.Norms.L2Operator ENNReal
@@ -50,44 +56,6 @@ lines 1777–1817, with the corrected complex sphere-net exponent. -/
 def uniformMergeSampleSize (D r : ℕ) (beta : ℝ) : ℕ :=
   Nat.ceil (4096 * (r : ℝ) *
     (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)))
-
-private theorem randomSubspace_map_linearIsometryEquiv
-    {M M' ι : Type*} [NormedAddCommGroup M] [InnerProductSpace ℂ M] [FiniteDimensional ℂ M]
-    [NormedAddCommGroup M'] [InnerProductSpace ℂ M'] [FiniteDimensional ℂ M']
-    [Fintype ι] [DecidableEq ι] {W : Submodule ℂ M} (b : OrthonormalBasis ι ℂ W)
-    (I : M ≃ₗᵢ[ℂ] M') (A : Finset ι) (U : Matrix.unitaryGroup ι ℂ) :
-    Submodule.randomSubspace (b.map (LinearIsometryEquiv.submoduleMap W I)) A U =
-      (Submodule.randomSubspace b A U).map I.toLinearMap := by
-  have hEmb : (Submodule.basisEmbedding (b.map (LinearIsometryEquiv.submoduleMap W I))).toLinearMap
-      = I.toLinearMap.comp (Submodule.basisEmbedding b).toLinearMap := by ext x; rfl
-  simp only [Submodule.randomSubspace, hEmb, Submodule.map_comp]
-
-private theorem map_range_projectionMatrix_reindex {σ : Type*} [Fintype σ] [DecidableEq σ]
-    {d : ℕ} (e : Fin d ≃ σ) (W : Submodule ℂ (EuclideanSpace ℂ σ)) :
-    let P := ((Matrix.toEuclideanCLM (n := σ) (𝕜 := ℂ)).symm W.starProjection).reindex
-      e.symm e.symm
-    P.rank = Module.finrank ℂ W ∧
-    (Matrix.toEuclideanLin P).range.map
-      (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap = W := by
-  intro P
-  let I := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e
-  have hproj : P = (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ)).symm
-      (W.map I.symm.toLinearMap).starProjection := by
-    simpa only [P, I, LinearIsometryEquiv.piLpCongrLeft_symm] using
-      (Submodule.projectionMatrix_map_piLpCongrLeft e.symm W).symm
-  have hrange : (Matrix.toEuclideanLin P).range = W.map I.symm.toLinearMap := by
-    rw [hproj]
-    change ((Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ)) ((Matrix.toEuclideanCLM (n := Fin d)
-      (𝕜 := ℂ)).symm (W.map I.symm.toLinearMap).starProjection)).toLinearMap.range = _
-    rw [StarAlgEquiv.apply_symm_apply, Submodule.range_starProjection]
-  have hmap : (Matrix.toEuclideanLin P).range.map I.toLinearMap = W := by
-    rw [hrange, ← Submodule.map_comp]
-    have hid : I.toLinearMap.comp I.symm.toLinearMap = LinearMap.id :=
-      LinearMap.ext fun x ↦ I.apply_symm_apply x
-    rw [hid, Submodule.map_id]
-  have hdim := Module.finrank_eq_card_basis (Matrix.rangeOrthonormalBasis ⟨P, rfl⟩).toBasis
-  rw [hrange, I.symm.toLinearEquiv.finrank_map_eq] at hdim
-  exact ⟨by simpa only [Fintype.card_fin] using hdim.symm, hmap⟩
 
 private theorem uniformMergeSampleSize_bounds {D r Q rT : ℕ} {beta : ℝ}
     (hD : 2 ≤ D) (hr : 1 ≤ r) (hbeta : 0 < beta) (hbeta1 : beta ≤ 1)
@@ -357,8 +325,8 @@ theorem rankUnitaryHaar_not_isCloseTo_canonicalSampleOnceInterleavedTrim_le
         sampleOnceInterleavedTrim C xi m k s A b (eval U) := by
     unfold canonicalSampleOnceInterleavedTrim sampleOnceInterleavedTrim
     congr 1
-    exact (randomSubspace_map_linearIsometryEquiv b0 I (Submodule.sampleIndices s P.rank)
-      (eval U)).symm
+    exact (Submodule.randomSubspace_map_linearIsometryEquiv b0 I
+      (Submodule.sampleIndices s P.rank) (eval U)).symm
   obtain ⟨hUncond0, Good, _, hBad, _, hOnGood⟩ :=
     exists_measurable_sampleOnceInterleavedTrim_event A hcard hB hk hs hBk
       hDelta0 hDelta hA C hC hxi hepsilonRef0 hepsilonRef hTtildeRef hRefTtilde
@@ -586,7 +554,7 @@ theorem rankUnitaryHaar_not_isViable_canonicalRegionalMergePrime_le
   let P := ((Matrix.toEuclideanCLM (n := (↥(A ∪ B') → Fin q)) (𝕜 := ℂ)).symm
     W.starProjection).reindex e.symm e.symm
   let GrawSplit := Graw.map (regionConfigurationSplit q (A ∪ B')).toLinearEquiv.toLinearMap
-  obtain ⟨hPrank, hPrange⟩ := map_range_projectionMatrix_reindex e W
+  obtain ⟨hPrank, hPrange⟩ := Submodule.map_range_projectionMatrix_reindex e W
   have hQle : Q ≤ (B ^ k * s) ^ 2 := by
     rw [sq]; exact (finrank_regionTensorMerge_le q A B' h V1 V2).trans (Nat.mul_le_mul hdim1 hdim2)
   have hWCloseGraw : Submodule.IsCloseTo (3 / 200 + 3 / 200)

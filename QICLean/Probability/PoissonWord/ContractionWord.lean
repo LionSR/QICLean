@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Gap.ContractionWordDecay
-import QICLean.Probability.PoissonWord.Partition
+module
+
+public import QICLean.Spectral.Gap.ContractionWordDecay
+public import QICLean.Probability.PoissonWord.Partition
 import QICLean.Probability.PoissonWord.RealOccupation
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # One clock realization for the full, retained and truncated products
@@ -44,6 +47,8 @@ Poisson clock.
 
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open scoped MatrixOrder ComplexOrder
 

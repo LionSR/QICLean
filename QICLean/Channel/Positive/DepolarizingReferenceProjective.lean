@@ -1,8 +1,13 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Positive.ProjectiveTraceContraction
 import QICLean.Channel.Positive.DepolarizingProjective
+import QICLean.Channel.Positive.StateMinorization
 
 /-!
 # Projective diameter for nonuniform depolarization
@@ -16,6 +21,8 @@ Distinct coordinates with \(s_i=\operatorname{Re}(S_{ii})>0\) and
 If \(S\succeq0\), \(t>0\), the dimension is at least two, and one diagonal
 entry of \(S\) is zero, then \(\Delta(T)=\infty\).
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder ENNReal MatrixOrder
 
@@ -87,7 +94,7 @@ theorem positiveMapProjectiveDiameter_le_of_affine_reference_outputs [NeZero d]
 /-- The two-coordinate lower bound in Appendix B, Equation (B2). The
 statement works for arbitrary coordinates; the source's eigenvalue form
 uses an eigenbasis for the fixed term. -/
-theorem positiveMapProjectiveDiameter_ge_of_affine_reference_diagonals [NeZero d]
+theorem positiveMapProjectiveDiameter_ge_of_affine_reference_diagonals
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) {S : Mat} {t : ℝ} (ht : 0 ≤ t)
     (hshape : ∀ X ∈ densityMatrices d, T X = S + t • X)

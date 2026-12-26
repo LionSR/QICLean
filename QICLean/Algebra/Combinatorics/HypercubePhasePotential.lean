@@ -3,11 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.BigOperators.Pi
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.ZMod.Basic
+module
+
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.ZMod.Defs
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.Combinatorics.GeneralizeDecide
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.BigOperators.Pi
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # Phase potentials on the hypercube
@@ -36,6 +41,8 @@ circuit, and the namespace `TNLean.Algebra` becomes `Hypercube`.
 * `Hypercube.exists_potential_of_flat`: flat phases with values in a
   commutative group have a potential.
 -/
+
+@[expose] public section
 
 namespace Hypercube
 

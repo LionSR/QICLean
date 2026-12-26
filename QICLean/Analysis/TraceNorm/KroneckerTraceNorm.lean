@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Multiplicativity of the nuclear norm
@@ -15,6 +20,8 @@ Kronecker product of their positive square roots. Applying this to the Gram
 matrices proves nuclear-norm multiplicativity without invertibility or
 squareness assumptions, including empty coordinate spaces.
 -/
+
+@[expose] public section
 
 open scoped MatrixOrder ComplexOrder Kronecker
 
@@ -43,24 +50,6 @@ section FiniteFamily
 
 variable {ν : Type*} [Fintype ν] {ι κ : ν → Type*}
   [∀ k, Fintype (ι k)] [∀ k, Fintype (κ k)]
-
-omit [∀ k, Fintype (κ k)] in
-/-- Positivity of heterogeneous Kronecker products over any finite site type. -/
-theorem PosSemidef.piKronecker [∀ k, Finite (κ k)] {H : (k : ν) → Matrix (κ k) (κ k) ℂ}
-    (hH : ∀ k, (H k).PosSemidef) : (piKronecker H).PosSemidef := by
-  classical
-  let (k : ν) : Fintype (κ k) := Fintype.ofFinite _
-  let S := fun k ↦ CFC.sqrt (H k)
-  have hS : ∀ k, (S k)ᴴ = S k := fun k ↦
-    (nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg (H k))).isHermitian
-  have hgram : (Matrix.piKronecker S)ᴴ * Matrix.piKronecker S = Matrix.piKronecker H := by
-    rw [conjTranspose_piKronecker, piKronecker_mul]
-    congr 1
-    funext k
-    rw [hS k]
-    exact CFC.sqrt_mul_sqrt_self (H k) (hH k).nonneg
-  rw [← hgram]
-  exact posSemidef_conjTranspose_mul_self _
 
 open Classical in
 /-- Positive square roots commute with arbitrary finite Kronecker products. -/

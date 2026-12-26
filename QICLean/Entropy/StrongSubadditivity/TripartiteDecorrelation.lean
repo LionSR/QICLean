@@ -1,11 +1,18 @@
 /-
 Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.LinearAlgebra.Complex.Module
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Analysis.Projection.PosSemidefSupport
 import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
 import QICLean.Entropy.StrongSubadditivity.StrongSubadditivityPosDef
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.Complex.Module
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Tripartite support projectors for decorrelation
@@ -41,6 +48,8 @@ support absorption, and the resulting support-product identities.
 * arXiv:1606.00608, Appendix D.2, lines 2187--2289.
 -/
 
+@[expose] public section
+
 open scoped Matrix MatrixOrder ComplexOrder Kronecker
 open Matrix Finset BigOperators
 
@@ -58,7 +67,7 @@ noncomputable def groupAX
 
 /-- Return from the \((A\times X)\times B\) indexing to
 \(A\times(X\times B)\). -/
-private noncomputable def ungroupAX
+noncomputable def ungroupAX
     (ρ : Matrix ((A × X) × B) ((A × X) × B) ℂ) :
     Matrix (A × (X × B)) (A × (X × B)) ℂ :=
   Matrix.reindexAlgEquiv ℂ ℂ (Equiv.prodAssoc A X B) ρ

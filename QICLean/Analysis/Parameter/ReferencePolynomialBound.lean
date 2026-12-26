@@ -3,14 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 /-!
 # Polynomial consequences of logarithmic reference bounds
@@ -21,6 +24,8 @@ in the accuracy logarithm is bounded linearly here, so that the dependence
 on the chain length, ground multiplicity and inverse accuracy can be made
 polynomial when the physical local dimension and gap are fixed.
 -/
+
+@[expose] public section
 
 namespace Real
 
@@ -33,14 +38,14 @@ theorem rpow_three_quarters_mul_one_add_log_le {b : ℝ} (hb : 1 ≤ b) :
   have hlog : log b ≤ 4 * b ^ (1 / 4 : ℝ) := by
     have hh := log_le_rpow_div hb0.le (by norm_num : (0 : ℝ) < 1 / 4)
     norm_num at hh
-    nlinarith only [hh]
+    linarith only [hh]
   have hpow : b ^ (3 / 4 : ℝ) ≤ b := by
     simpa only [rpow_one] using rpow_le_rpow_of_exponent_le hb (by norm_num : (3 / 4 : ℝ) ≤ 1)
   have hprod : b ^ (3 / 4 : ℝ) * b ^ (1 / 4 : ℝ) = b := by
     rw [← rpow_add hb0]
     norm_num
   have hscaled := mul_le_mul_of_nonneg_left hlog (rpow_nonneg hb0.le (3 / 4 : ℝ))
-  nlinarith only [hpow, hprod, hscaled]
+  linarith only [hpow, hprod, hscaled]
 
 /-- The logarithmic reference-bond expression is at most linear in its
 accuracy logarithm. Auxiliary to ALVV, arXiv:1602.08828v2, proof of
@@ -63,7 +68,7 @@ arXiv:1602.08828v2, proof of `t:alg1`, lines 1801–1817. -/
 theorem le_exp_mul_rpow_of_log_le {B X p b : ℝ} (hB : 0 < B) (hX : 0 < X)
     (h : log B ≤ p * (b + log X)) : B ≤ exp (p * b) * X ^ p := by
   rw [← exp_log hB, rpow_def_of_pos hX, ← exp_add, exp_le_exp]
-  nlinarith only [h]
+  linarith only [h]
 
 /-- The inverse refinement and reference accuracies are explicit polynomial
 expressions in the norm-to-gap ratio and inverse requested error. Auxiliary
@@ -93,7 +98,7 @@ theorem refinement_cost_polynomial_bounds {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤
   have hx3 := pow_nonneg hx 3
   have hx3y := mul_nonneg hx3 hy
   constructor
-  all_goals nlinarith only [hx, hy, hxy, hx2y, hx3, hx3y, sq_nonneg x]
+  all_goals linarith only [hx, hy, hxy, hx2y, hx3, hx3y, sq_nonneg x]
 
 /-- An integer power controls the complete logarithmic reference-bond
 profile. The constant and exponent are independent of the accuracy factor.
@@ -107,7 +112,7 @@ theorem reference_bound_le_nat_power {K a0 a1 b0 B X : ℝ}
   have hb : 1 ≤ b0 + log X := hb0.trans (le_add_of_nonneg_right (log_nonneg hX))
   have hlinear := mul_le_mul_of_nonneg_left (reference_log_bound_le_linear ha0 ha1 hb) hK
   have hlog : log B ≤ (K * (a0 + 5 * a1)) * (b0 + log X) := by
-    nlinarith only [h, hlinear]
+    linarith only [h, hlinear]
   refine (le_exp_mul_rpow_of_log_le hB (by linarith : 0 < X) hlog).trans ?_
   simpa only [rpow_natCast] using mul_le_mul_of_nonneg_left
     (rpow_le_rpow_of_exponent_le hX (Nat.le_ceil (K * (a0 + 5 * a1))))
@@ -145,5 +150,67 @@ theorem viable_refinement_costs_le_polynomial {A gamma eta Z : ℝ}
         simpa only [div_eq_mul_inv, one_mul] using h3
       _ ≤ 98304 * ((1 + 1 / gamma) * Z) ^ 3 * (2 * Z) := by gcongr
       _ = _ := by ring
+
+/-- A polynomial inverse-accuracy budget bounds the actual logarithmic reference
+profile above and below. This numerical estimate supports ALVV,
+arXiv:1602.08828v2, proof of `t:alg1`, lines 1801–1817. -/
+theorem reference_accuracy_log_profile_bounds
+    {g K Z r l epsilon : ℝ} (hg : 0 < g) (hg1 : g ≤ 1)
+    (hK : 1 ≤ K) (hZ : 1 ≤ Z) (hr : 1 ≤ r) (hl : 1 ≤ l)
+    (hrl : r * l ≤ Z) (hepsilon : 0 < epsilon) (hepsilon1 : epsilon ≤ 1)
+    (hcost : 1 / epsilon ≤ K * Z ^ 4) :
+    let b := 16 + log (1 / g) + log (32 * r * l / epsilon)
+    let b0 := 16 + log (1 / g) + log (32 * K)
+    1 ≤ b ∧ b ≤ b0 + log (Z ^ 5) := by
+  intro b b0
+  have hgInv : 1 ≤ 1 / g := (le_div_iff₀ hg).mpr (by simpa using hg1)
+  have hrl1 : 1 ≤ r * l := one_le_mul_of_one_le_of_one_le hr hl
+  have harg : 1 ≤ 32 * r * l / epsilon := by
+    apply (le_div_iff₀ hepsilon).mpr
+    linarith only [hrl1, hepsilon1]
+  have hupper : 32 * r * l / epsilon ≤ 32 * K * Z ^ 5 := by
+    calc
+      _ = 32 * (r * l) * (1 / epsilon) := by ring
+      _ ≤ 32 * Z * (K * Z ^ 4) := by gcongr
+      _ = _ := by ring
+  have hlog : log (32 * r * l / epsilon) ≤ log (32 * K * Z ^ 5) :=
+    log_le_log (by positivity) hupper
+  have hsplit : log (32 * K * Z ^ 5) = log (32 * K) + log (Z ^ 5) :=
+    log_mul (by positivity) (by positivity)
+  refine ⟨?_, ?_⟩
+  · dsimp only [b]
+    linarith [log_nonneg hgInv, log_nonneg harg]
+  · dsimp only [b, b0]
+    rw [hsplit] at hlog
+    linarith only [hlog]
+
+/-- A monotone logarithmic reference profile gives one explicit natural-power
+bound on the reference bond. The coefficient and exponent precede the
+accuracy factor. Supporting ALVV, arXiv:1602.08828v2, proof of `t:alg1`,
+lines 1801–1817. -/
+theorem reference_profile_polynomial_bound
+    {K0 K a0 a1 b b0 B X : ℝ} (hK0 : 0 ≤ K0) (hK : K0 ≤ K)
+    (ha0 : 0 ≤ a0) (ha1 : 0 ≤ a1) (hb : 1 ≤ b) (hb0 : 1 ≤ b0)
+    (hB : 0 < B) (hX : 1 ≤ X) (hbx : b ≤ b0 + log X)
+    (hlog : log B ≤ K0 * (a0 + a1 * b ^ (3 / 4 : ℝ)) * (1 + log b)) :
+    B ≤ exp (K * (a0 + 5 * a1) * b0) * X ^ Nat.ceil (K * (a0 + 5 * a1)) := by
+  have hK' : 0 ≤ K := hK0.trans hK
+  apply reference_bound_le_nat_power hK' ha0 ha1 hb0 hB hX
+  have hbpos : 0 < b := by linarith only [hb]
+  have hpow : b ^ (3 / 4 : ℝ) ≤ (b0 + log X) ^ (3 / 4 : ℝ) :=
+    rpow_le_rpow hbpos.le hbx (by norm_num)
+  have hlg : log b ≤ log (b0 + log X) := log_le_log hbpos hbx
+  have hP : a0 + a1 * b ^ (3 / 4 : ℝ) ≤
+      a0 + a1 * (b0 + log X) ^ (3 / 4 : ℝ) :=
+    _root_.add_le_add (le_refl a0) (mul_le_mul_of_nonneg_left hpow ha1)
+  have hL : 1 + log b ≤ 1 + log (b0 + log X) := _root_.add_le_add (le_refl 1) hlg
+  have hP0 : 0 ≤ a0 + a1 * b ^ (3 / 4 : ℝ) := by positivity
+  have hL0 : 0 ≤ 1 + log b := by linarith only [log_nonneg hb]
+  have hPmax0 : 0 ≤ a0 + a1 * (b0 + log X) ^ (3 / 4 : ℝ) := hP0.trans hP
+  calc
+    _ ≤ K0 * (a0 + a1 * b ^ (3 / 4 : ℝ)) * (1 + log b) := hlog
+    _ ≤ K * (a0 + a1 * b ^ (3 / 4 : ℝ)) * (1 + log b) :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hK hP0) hL0
+    _ ≤ _ := mul_le_mul (mul_le_mul_of_nonneg_left hP hK') hL hL0 (mul_nonneg hK' hPmax0)
 
 end Real

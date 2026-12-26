@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Gates
-import QICLean.Circuit.Party.Syntax.Relabel
+module
+
+public import QICLean.Circuit.Party.Syntax.Gates
+public import QICLean.Circuit.Party.Syntax.Relabel
 
 /-!
 # Weighted gates, effect circuits and original circuits
@@ -47,15 +49,17 @@ The effect circuit of an original circuit forgets the conditions (`toEffectCircu
 * `QuantumCircuit.Party.OriginalCircuit.isAllowed`, `norm_op_le_one` — an original circuit is
   allowed and a contraction.
 * `QuantumCircuit.Party.OriginalCircuit.forallGate_card_ne_one`, `nonprivate` — no gate is
-  private (the former field `nonprivate`).
+  private.
 * `QuantumCircuit.Party.OriginalCircuit.op_toEffectCircuit`, `isAllowed_toEffectCircuit` — the
-  effect circuit (the former field `toEffectCircuit` and `allowed`).
+  effect circuit.
 
 ## References
 
 * Polynomial-PEPS manuscript (September 24, 2026), `04-compression.tex`, lines 21–36 (gates and
   private operations), 53–57 (gate expansions), 199–216 (nonprivate gates).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator
@@ -229,7 +233,7 @@ variable {X Y Z : P → Type} [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
 
 /-! #### Constructors -/
 
-/-- The empty original circuit (old `OriginalCircuit.id`). -/
+/-- The empty original circuit. -/
 def done (X : P → Type) [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)] : OriginalCircuit X X :=
   ⟨PartyCircuit.done X, trivial⟩
 
@@ -240,12 +244,12 @@ def comp [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] (w : OriginalCircuit 
 
 variable [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
 
-/-- One original gate on its cell, the other parties spectators (old `nonprivateGate`). -/
+/-- One original gate on its cell, the other parties spectators. -/
 def gate (D : Finset P) (hY : ∀ s ∉ D, Y s = X s) (g : OriginalGate D X Y) :
     OriginalCircuit X Y :=
   ⟨PartyCircuit.gate D hY g, trivial⟩
 
-/-- An arbitrary contraction of one party (old `privateMap`). -/
+/-- An arbitrary contraction of one party. -/
 def localOp (p : P) (hY : ∀ s ≠ p, Y s = X s) (U : Matrix (Y p) (X p) ℂ) (hU : ‖U‖ ≤ 1) :
     OriginalCircuit X Y :=
   ⟨PartyCircuit.localOp p hY U, hU⟩
@@ -307,9 +311,8 @@ private theorem induction_aux
       (induction_aux done comp gate localOp localOps c' hc.2)
 
 omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- Induction on the constructors of `OriginalCircuit` (old `OriginalCircuit.induction`; the
-old `swap` and `frame` cases are gone, `localOps` is new, the gate case carries its conditions
-inside the gate `g`). -/
+/-- Induction on the constructors of `OriginalCircuit`; the gate case carries its conditions
+inside the gate `g`. -/
 @[induction_eliminator, elab_as_elim]
 theorem induction
     {motive : ∀ {X Y : P → Type} [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)],
@@ -390,32 +393,31 @@ theorem norm_op_le_one [Fintype P] [∀ p, Fintype (Y p)] (w : OriginalCircuit X
     ‖w.op‖ ≤ 1 :=
   PartyCircuit.norm_op_le_one _ w.isAllowed
 
-/-- No gate of an original circuit acts on exactly one party (the former field
-`nonprivate`, on the circuit of original gates). Source: `04-compression.tex`, lines 199–202. -/
+/-- No gate of an original circuit acts on exactly one party. Source: `04-compression.tex`,
+lines 199–202. -/
 theorem forallGate_card_ne_one (w : OriginalCircuit X Y) :
     w.toPartyCircuit.ForallGate fun D _ _ _ ↦ D.card ≠ 1 :=
   PartyCircuit.forallGate_card_ne_one _
 
 /-! #### The effect circuit -/
 
-/-- The effect circuit of an original circuit: the same syntax with the conditions forgotten
-(the former field `toEffectCircuit`; old `produce`). Source: `04-compression.tex`,
-lines 199–212. -/
+/-- The effect circuit of an original circuit: the same syntax with the conditions forgotten.
+Source: `04-compression.tex`, lines 199–212. -/
 def toEffectCircuit (w : OriginalCircuit X Y) : EffectCircuit X Y :=
   w.toPartyCircuit.mapGates OriginalGate.toWeightedGateMorphism
 
-/-- The effect circuit has the operator of the original circuit (old `eval_produce`). -/
+/-- The effect circuit has the operator of the original circuit. -/
 theorem op_toEffectCircuit [Fintype P] (w : OriginalCircuit X Y) :
     w.toEffectCircuit.op WeightedGate.ev = w.op :=
   PartyCircuit.op_mapGates _ OriginalGate.isCompatible_toWeightedGateMorphism _
 
-/-- The effect circuit is allowed (the former field `allowed`; old `isAllowed_produce`). -/
+/-- The effect circuit is allowed. -/
 theorem isAllowed_toEffectCircuit (w : OriginalCircuit X Y) :
     w.toEffectCircuit.IsAllowed WeightedGate.ev WeightedGate.IsAllowed :=
   PartyCircuit.IsAllowed.mapGates _ OriginalGate.isCompatible_toWeightedGateMorphism
     (fun _ _ _ _ _ _ _ _ h ↦ h) w.isAllowed
 
-/-- No gate of the effect circuit is private (the former field `nonprivate`). -/
+/-- No gate of the effect circuit is private. -/
 theorem nonprivate (w : OriginalCircuit X Y) :
     w.toEffectCircuit.ForallGate fun D _ _ _ ↦ D.card ≠ 1 :=
   PartyCircuit.forallGate_card_ne_one_mapGates _

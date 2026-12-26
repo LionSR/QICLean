@@ -3,8 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Representation.Coherent.Measure
+public import QICLean.Representation.TensorPower.InjectionAverage
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
 import QICLean.Representation.TensorPower.InjectionProduct
 import QICLean.Representation.Coherent.UniformHusimi
+import QICLean.Algebra.Matrix.MatrixReindex
+import QICLean.Representation.Coherent.HusimiIdentity
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Finite sums of injection averages and their coherent symbols
@@ -37,6 +47,8 @@ averages, up to an operator-norm error `O(k⁻¹)`. The coherent symbol of such 
   Lemma 6.4 (`lem:symbol`), section file `05-replicas.tex`, lines 749–812.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Finset MeasureTheory
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
@@ -120,21 +132,10 @@ theorem conjTranspose_injectionAverage (G : Matrix (Fin m → Ω) (Fin m → Ω)
   simp only [conjTranspose_placeOp, star_inv₀, star_natCast]
 
 omit [Fintype Ω] in
-theorem placeOp_add (ι : Fin m ↪ Fin k) (G H : Matrix (Fin m → Ω) (Fin m → Ω) ℂ) :
-    placeOp ι (G + H) = placeOp ι G + placeOp ι H := by
-  ext x y
-  simp [placeOp, add_kronecker]
-
-omit [Fintype Ω] in
 theorem placeOp_smul (ι : Fin m ↪ Fin k) (c : ℂ) (G : Matrix (Fin m → Ω) (Fin m → Ω) ℂ) :
     placeOp ι (c • G) = c • placeOp ι G := by
   ext x y
   simp [placeOp, smul_kronecker]
-
-omit [Fintype Ω] in
-theorem injectionAverage_add (G H : Matrix (Fin m → Ω) (Fin m → Ω) ℂ) :
-    injectionAverage k m (G + H) = injectionAverage k m G + injectionAverage k m H := by
-  simp only [injectionAverage, placeOp_add, Finset.sum_add_distrib, smul_add]
 
 omit [Fintype Ω] in
 theorem injectionAverage_smul (c : ℂ) (G : Matrix (Fin m → Ω) (Fin m → Ω) ℂ) :
@@ -171,11 +172,6 @@ theorem coherentExpect_conjTranspose (G : Matrix (Fin m → Ω) (Fin m → Ω) �
     coherentExpect Gᴴ θ = star (coherentExpect G θ) := by
   rw [coherentExpect, coherentExpect, ← trace_conjTranspose, conjTranspose_mul,
     conjTranspose_coherentProj, trace_mul_comm]
-
-omit [DecidableEq Ω] in
-theorem coherentExpect_add (G H : Matrix (Fin m → Ω) (Fin m → Ω) ℂ) (θ : Ω → ℂ) :
-    coherentExpect (G + H) θ = coherentExpect G θ + coherentExpect H θ := by
-  simp [coherentExpect, Matrix.add_mul, trace_add]
 
 omit [DecidableEq Ω] in
 theorem coherentExpect_smul (c : ℂ) (G : Matrix (Fin m → Ω) (Fin m → Ω) ℂ) (θ : Ω → ℂ) :
@@ -300,10 +296,6 @@ def IsInjectionPoly (Y : ∀ k, Matrix (Fin k → Ω) (Fin k → Ω) ℂ) (ψ : 
 namespace IsInjectionPoly
 
 variable {Y Y' : ∀ k, Matrix (Fin k → Ω) (Fin k → Ω) ℂ} {ψ ψ' : (Ω → ℂ) → ℂ}
-
-theorem single (G : Matrix (Fin m → Ω) (Fin m → Ω) ℂ) :
-    IsInjectionPoly (fun k => injectionAverage k m G) (coherentExpect G) :=
-  ⟨1, fun _ => ⟨m, G⟩, fun k => by simp, fun θ => by simp⟩
 
 theorem const (c : ℂ) : IsInjectionPoly (Ω := Ω) (fun _ => c • 1) (fun _ => c) := by
   refine ⟨1, fun _ => ⟨0, c • 1⟩, fun k => ?_, fun θ => ?_⟩

@@ -3,11 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Replica.ExcitationDecomposition
+module
+
+public import QICLean.Representation.Replica.ExcitationDecomposition
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 import QICLean.Analysis.Real.ExcitationSubsetCounts
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Data.Fintype.Powerset
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Compression bounds from actual excitation components
@@ -31,6 +37,8 @@ subset-counting argument.
   `comparator:inverse-compression`, revision
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped BigOperators Matrix Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator
@@ -70,9 +78,6 @@ end FiniteSum
 section Excitation
 
 variable {A C : Type*} [Fintype A] [DecidableEq A] [Fintype C] [DecidableEq C]
-
-local instance replicaExcitationCompression_decidableEqCopies (k : ℕ) :
-    DecidableEq (Fin k → A) := Fintype.decidablePiFintype
 
 /-- A uniform bound for the actual retained excitation components gives a bound
 for a vector in the actual defect cutoff. The subset count is derived, and the

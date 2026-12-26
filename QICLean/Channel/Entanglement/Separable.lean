@@ -3,10 +3,13 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Kronecker.PartialTranspose
+module
+
+public import QICLean.Algebra.Kronecker.PartialTranspose
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Channel.Positive.Examples
+public import QICLean.Algebra.PartialTrace
 import QICLean.Channel.Positive.ReductionCriterion
-import QICLean.Channel.Positive.Examples
-import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Bipartite separable states and the PPT criterion (forward direction)
@@ -87,6 +90,8 @@ with separability.
   Section 3.2, the *Detecting entanglement* paragraph and
   Example 3.1, equations (3.16)--(3.17)][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kronecker
 open Matrix
@@ -276,36 +281,31 @@ theorem isPositiveMap_iff_idTensorMap_separable_posSemidef {dOut : ℕ} (hDim : 
   ext i j
   simp [kroneckerMap_apply]
 
-private theorem isPositiveMap_tEta_one (D : ℕ) [NeZero D] :
-    IsPositiveMap (tEta D (1 : ℝ)) := by
-  have h := reductionMap_one_isPositiveMap (D := D)
-  rwa [reductionMap_eq_tEta, Nat.cast_one] at h
-
 /-- Wolf's reduction map at level one on the first factor preserves separability. -/
-theorem IsSeparable.tensorMapId_tEta_one [NeZero d]
+theorem IsSeparable.tensorMapId_reductionMap_one
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
-    IsSeparable (tensorMapId (tEta d (1 : ℝ)) ρ) :=
-  hρ.tensorMapId_of_isPositiveMap (isPositiveMap_tEta_one d)
+    IsSeparable (tensorMapId (reductionMap d 1) ρ) :=
+  hρ.tensorMapId_of_isPositiveMap reductionMap_one_isPositiveMap
 
 /-- Wolf's reduction map at level one on the second factor preserves separability. -/
-theorem IsSeparable.idTensorMap_tEta_one [NeZero d']
+theorem IsSeparable.idTensorMap_reductionMap_one
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
-    IsSeparable (idTensorMap (tEta d' (1 : ℝ)) ρ) :=
-  hρ.idTensorMap_of_isPositiveMap (isPositiveMap_tEta_one d')
+    IsSeparable (idTensorMap (reductionMap d' 1) ρ) :=
+  hρ.idTensorMap_of_isPositiveMap reductionMap_one_isPositiveMap
 
 /-- The first-factor reduction residual of a separable matrix is itself separable. -/
-theorem IsSeparable.one_kronecker_traceLeft_sub [NeZero d]
+theorem IsSeparable.one_kronecker_traceLeft_sub
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
     IsSeparable ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ partialTraceLeft ρ - ρ) := by
-  simpa only [tensorMapId_tEta_eq, Complex.ofReal_one, inv_one, one_smul] using
-    hρ.tensorMapId_tEta_one
+  simpa only [tensorMapId_reductionMap, Complex.ofReal_one, inv_one, one_smul] using
+    hρ.tensorMapId_reductionMap_one
 
 /-- The second-factor reduction residual of a separable matrix is itself separable. -/
-theorem IsSeparable.traceRight_kronecker_one_sub [NeZero d']
+theorem IsSeparable.traceRight_kronecker_one_sub
     {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
     IsSeparable (partialTraceRight ρ ⊗ₖ (1 : Matrix (Fin d') (Fin d') ℂ) - ρ) := by
-  simpa only [idTensorMap_tEta_eq, Complex.ofReal_one, inv_one, one_smul] using
-    hρ.idTensorMap_tEta_one
+  simpa only [idTensorMap_reductionMap, Complex.ofReal_one, inv_one, one_smul] using
+    hρ.idTensorMap_reductionMap_one
 
 /-- The second-factor reduction residual has trace `(d' - 1) tr(ρ)`, before normalization. -/
 theorem trace_traceRight_kronecker_one_sub
@@ -318,7 +318,7 @@ theorem trace_traceRight_kronecker_one_sub
 
 /-- The normalized second-factor reduction residual of a separable matrix
 is separable when the second factor has dimension at least two. -/
-theorem IsSeparable.normalized_reductionRight [NeZero d']
+theorem IsSeparable.normalized_reductionRight
     (hDim : 2 ≤ d') {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
     IsSeparable
       (((d' : ℂ) - 1)⁻¹ •
@@ -339,20 +339,6 @@ theorem trace_normalized_reductionRight (hDim : 2 ≤ d')
   have hne : (d' : ℂ) - 1 ≠ 0 := by exact_mod_cast hpos.ne'
   rw [trace_smul, trace_traceRight_kronecker_one_sub, htr, mul_one, smul_eq_mul,
     inv_mul_cancel₀ hne]
-
-/-- The reduction map at level one on the first factor sends separable matrices to
-positive semidefinite matrices, as required by the reduction criterion. -/
-theorem IsSeparable.tensorMapId_tEta_one_posSemidef [NeZero d]
-    {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
-    (tensorMapId (tEta d (1 : ℝ)) ρ).PosSemidef :=
-  hρ.tensorMapId_tEta_one.posSemidef
-
-/-- The reduction map at level one on the second factor sends separable matrices
-to positive semidefinite matrices. -/
-theorem IsSeparable.idTensorMap_tEta_one_posSemidef [NeZero d']
-    {ρ : Matrix (Fin d × Fin d') (Fin d × Fin d') ℂ} (hρ : IsSeparable ρ) :
-    (idTensorMap (tEta d' (1 : ℝ)) ρ).PosSemidef :=
-  hρ.idTensorMap_tEta_one.posSemidef
 
 /-! ## Kronecker-product identities -/
 

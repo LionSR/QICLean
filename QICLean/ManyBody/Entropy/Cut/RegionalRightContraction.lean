@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.ManyBody.Sites.ThreeRegion.Cut
-import QICLean.Algebra.OperatorSchmidt.Basic
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Matrix.Reindex
+public import QICLean.ManyBody.Sites.ThreeRegion.Cut
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Right contractions of regional operators
@@ -19,9 +21,11 @@ linear functionals, rather than an assumed product representation of the output.
 Supporting algebra for Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`,
 Claim `c:errorreduction`, lines 584--591.
 
-Also includes the merged declarations for:
+The module also treats:
 Operator decompositions whose left factors are right contractions.
 -/
+
+@[expose] public section
 
 section OperatorRightContractionSection
 

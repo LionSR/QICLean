@@ -3,14 +3,16 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Spectral.Jordan.BlockDirectSum
+module
+
+public import QICLean.Spectral.Jordan.BlockDirectSum
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
-import Mathlib.Tactic.NoncommRing
 
 /-!
 # Operator-norm comparison under similarity and unitary Schur triangularization
@@ -27,14 +29,16 @@ Source: Wolf (2012), Chapter 8, Equations (8.108) and (8.111), local source
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 1247--1254.
 -/
 
+@[expose] public section
+
 open scoped Matrix.Norms.L2Operator
 
 namespace Matrix
 
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- An invertible change of basis has condition factor at least one. -/
-theorem one_le_l2_opNorm_mul_of_mul_eq_one (P Q : Matrix ι ι ℂ) (hPQ : P * Q = 1) :
+theorem one_le_l2_opNorm_mul_of_mul_eq_one [Nonempty ι] (P Q : Matrix ι ι ℂ) (hPQ : P * Q = 1) :
     1 ≤ ‖P‖ * ‖Q‖ := by
   simpa only [hPQ, norm_one] using l2_opNorm_mul P Q
 
@@ -43,7 +47,7 @@ inverse supplied as `B`.
 
 No Jordan-normal-form existence or minimization of the condition factor is
 assumed here. -/
-theorem l2_opNorm_pow_similarity_bounds
+theorem l2_opNorm_pow_similarity_bounds [Nonempty ι]
     (A B J X : Matrix ι ι ℂ)
     (hAB : A * B = 1) (hBA : B * A = 1) (hX : X = A * J * B) (n : ℕ) :
     (‖A‖ * ‖B‖)⁻¹ * ‖J ^ n‖ ≤ ‖X ^ n‖ ∧

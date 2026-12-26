@@ -3,18 +3,24 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Asymptotics.Lemmas
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.Parameter.PolynomialFilterCounts
 import QICLean.Analysis.Real.LogPowerAbsorption
-import Mathlib.Analysis.Asymptotics.Lemmas
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Polynomial filter parameters
@@ -43,10 +49,13 @@ local Hamiltonian.
 
 * `Real.exists_dg_scalar_parameters`, `Real.exists_physical_dg_scalar_parameters`,
   `Real.exists_dg_accuracy_scalar_parameters`: the joint scalar choices.
+* `Real.le_decay_exponent_of_width_le`: the lower bound for the exponent of the squared contraction.
 * `Real.physical_chebyshev_endpoints`: the Chebyshev width within the joint budget.
 * `Nat.collar_card_le_square_at_square_degree`,
   `Nat.collar_card_le_square_of_larger_count_base`: the collar count within the square family bound.
 -/
+
+@[expose] public section
 
 open Filter
 
@@ -91,9 +100,12 @@ private theorem joint_absorption_constant (C_H M : ℝ) (hC : 0 < C_H) :
           sqrt_mul (show 0 ≤ 2 / (5 * C_H) by positivity)]
         ring
 
-/-- The width bound and the ceiling lower bound give the required decay
-exponent. This is scalar algebra, not a physical spectral-width estimate. -/
-private theorem decay_exponent_lower (C_H A g u e R : ℝ)
+/-- **Lower bound for the decay exponent of the filter.** If the spectral width satisfies
+`R ≤ 2 C_H e` and the degree scale satisfies `A u² ≤ g e`, then the exponent
+`4 e² √((4g/5)/R)` of the squared contraction is at least `4 e u √(2A/(5 C_H))`, which is linear in
+`e u`. This is scalar algebra supporting ALVV, arXiv:1602.08828v2, lines 1010–1024; it does not
+estimate a physical spectral width. -/
+theorem le_decay_exponent_of_width_le (C_H A g u e R : ℝ)
     (hC : 0 < C_H) (hA : 0 ≤ A) (hg : 0 < g)
     (hu : 0 ≤ u) (he : 0 ≤ e) (hR : 0 < R)
     (hRup : R ≤ 2 * C_H * e) (hscale : A * u ^ 2 ≤ g * e) :
@@ -115,13 +127,13 @@ private theorem decay_exponent_lower (C_H A g u e R : ℝ)
       _ ≤ (4 * g * e ^ 2) / (5 * R) := by
         apply (div_le_div_iff₀ (by positivity : 0 < 5 * C_H)
           (by positivity : 0 < 5 * R)).2
-        nlinarith only [hcross]
+        linarith only [hcross]
       _ = e ^ 2 * ((4 * g / 5) / R) := by ring
   have hroot : u * sqrt (2 * A / (5 * C_H)) ≤
       e * sqrt ((4 * g / 5) / R) :=
     (sq_le_sq₀ (by positivity) (by positivity)).mp hsquare
   have hmul := mul_le_mul_of_nonneg_left hroot (show 0 ≤ 4 * e by positivity)
-  nlinarith only [hmul]
+  linarith only [hmul]
 
 /-- An explicit lower threshold controls a scalar exponential tail with the
 same integer scale. No physical truncation estimate is asserted. -/
@@ -137,7 +149,7 @@ private theorem scalar_tail_bound (A u g e C c epsilon p : ℝ)
   have hB : log (C / epsilon) ≤ max 0 (log (C / epsilon)) := le_max_right _ _
   have hAcoef : max 0 (log (C / epsilon)) + p + c ≤ c * A := by
     have h := (div_le_iff₀ hc).mp hthreshold
-    nlinarith only [h]
+    linarith only [h]
   have hbase : max 0 (log (C / epsilon)) + c ≤
       (max 0 (log (C / epsilon)) + c) * u := by
     simpa only [mul_one] using
@@ -148,7 +160,7 @@ private theorem scalar_tail_bound (A u g e C c epsilon p : ℝ)
     have hcoef := mul_le_mul_of_nonneg_right hAcoef (show 0 ≤ u by linarith)
     have he := mul_le_mul_of_nonneg_left hscale hc.le
     have hcg := mul_le_mul_of_nonneg_left hg1 hc.le
-    nlinarith only [hB, hbase, hpterm, hcoef, he, hcg]
+    linarith only [hB, hbase, hpterm, hcoef, he, hcg]
   calc
     C * exp (-c * (e - g)) ≤
         C * exp (-(log (C / epsilon) + p * log (1 / g))) :=
@@ -195,31 +207,31 @@ theorem exists_dg_scalar_parameters (C_H M : ℝ) (hC : 0 < C_H) :
   have hA0 : 0 ≤ A := zero_le_one.trans hA
   have hscale : A * u ^ 2 ≤ g * (ell : ℝ) := by
     have h := (div_le_iff₀ hg).mp hellLower
-    nlinarith only [h]
+    linarith only [h]
   have hAu : A * u ≤ (ell : ℝ) := by
     have huu : u ≤ u ^ 2 := by nlinarith only [hu1]
     have h1 := mul_le_mul_of_nonneg_left huu hA0
     have h2 := mul_le_mul_of_nonneg_right hg1 hell0
-    nlinarith only [h1, h2, hscale]
+    linarith only [h1, h2, hscale]
   have hellpos : 0 < ell := by
     exact_mod_cast (show 0 < (ell : ℝ) by linarith)
   refine ⟨hellLower, hellUpper, hellA, Nat.count_exponent_eq ell hellpos, hlogDup, ?_, ?_⟩
   · intro R hR hRup
     let E : ℝ := 4 * (ell : ℝ) ^ 2 * sqrt ((4 * g / 5) / R)
     have hE : 4 * (ell : ℝ) * u * sqrt (2 * A / (5 * C_H)) ≤ E :=
-      decay_exponent_lower C_H A g u ell R hC hA0 hg hu0 hell0 hR hRup hscale
+      le_decay_exponent_of_width_le C_H A g u ell R hC hA0 hg hu0 hell0 hR hRup hscale
     have hmargin : 264 * (ell : ℝ) * cA * u + (ell : ℝ) * u ≤ E := by
       calc
         264 * (ell : ℝ) * cA * u + (ell : ℝ) * u =
             ((ell : ℝ) * u) * (264 * cA + 1) := by ring
         _ ≤ ((ell : ℝ) * u) * (4 * sqrt (2 * A / (5 * C_H))) :=
           mul_le_mul_of_nonneg_left habsorb (mul_nonneg hell0 hu0)
-        _ ≤ E := by nlinarith only [hE]
+        _ ≤ E := by linarith only [hE]
     have hellu : A ≤ (ell : ℝ) * u := by
       exact hellA.trans (by simpa only [mul_one] using
         mul_le_mul_of_nonneg_left hu1 hell0)
     have hdecay : 12 * log (D : ℝ) - E ≤ -A := by
-      nlinarith only [hlogD, hmargin, hellu]
+      linarith only [hlogD, hmargin, hellu]
     have hDexp : (D : ℝ) ^ 12 = exp (12 * log (D : ℝ)) := by
       calc
         (D : ℝ) ^ 12 = (exp (log (D : ℝ))) ^ 12 := by rw [exp_log hDpos]
@@ -451,7 +463,7 @@ theorem exists_dg_accuracy_scalar_parameters :
   have hAu : A * u ≤ (ell : ℝ) := by
     calc
       A * u ≤ A * u ^ 2 :=
-        mul_le_mul_of_nonneg_left (by nlinarith : u ≤ u ^ 2) (by linarith)
+        mul_le_mul_of_nonneg_left (by nlinarith only [hlogm, hlogg] : u ≤ u ^ 2) (by linarith)
       _ ≤ (ell : ℝ) * g := (div_le_iff₀ hg).mp hlower
       _ ≤ (ell : ℝ) := by
         simpa only [mul_one] using

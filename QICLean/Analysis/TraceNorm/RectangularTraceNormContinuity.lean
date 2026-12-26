@@ -3,7 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Continuity of the nuclear norm in matrix coordinates
@@ -13,6 +18,8 @@ of the entry magnitudes. With the reverse triangle inequality this gives
 continuity in the usual coordinate topology, without fixing a choice of
 matrix norm.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Filter Topology
@@ -30,8 +37,7 @@ theorem abs_traceNorm_sub_le (A B : Matrix m n ℂ) :
     rw [sub_add_cancel] at this
     linarith
   refine abs_le.mpr ⟨?_, h A B⟩
-  have hz : traceNorm (B - A) = traceNorm (A - B) := by
-    rw [← neg_sub A B, ← neg_one_smul ℂ, traceNorm_smul, norm_neg, norm_one, one_mul]
+  have hz : traceNorm (B - A) = traceNorm (A - B) := traceNorm_sub_comm B A
   linarith [h B A]
 
 /-- A coordinate bound obtained by expanding in matrix units. -/

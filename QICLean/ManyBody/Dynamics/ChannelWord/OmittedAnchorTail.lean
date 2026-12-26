@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Metric.ExponentialDistanceProfile
+module
+
+public import QICLean.Analysis.Metric.ExponentialDistanceProfile
+public import QICLean.ManyBody.Sites.GraphBall
 import QICLean.Analysis.Real.StretchedExponentialSummability
 import QICLean.ManyBody.Dynamics.ChannelWord.WeightedRow
-import QICLean.ManyBody.Sites.GraphBall
+import Mathlib.Analysis.MeanInequalitiesPow
 
 /-!
 # Exponential tails for omitted graph anchors
@@ -14,9 +17,9 @@ import QICLean.ManyBody.Sites.GraphBall
 Quadratic graph-ball growth and bounded anchor multiplicity control the sum of
 finite shell weights against a distance profile. If every omitted anchor is
 farther than `r` from the finite target set, the sum decays exponentially in
-`r ^ α`. The constants precede the graph, all finite types, the omitted labels,
-the support and the shell cutoff. Empty sets and disconnected components are
-retained, using extended graph distance before taking real values.
+`r ^ α`, with the explicit constant `ManyBody.omittedAnchorTailConstant`. Empty
+sets and disconnected components are allowed: distances are extended graph
+distances.
 
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `09-amplification.tex`, lines 188–212, at revision
@@ -24,9 +27,7 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
+@[expose] public section
 
 open QuantumCircuit
 open scoped BigOperators ENNReal
@@ -347,29 +348,5 @@ theorem sum_omitted_graphBall_exponentialDistanceProfile_le
         (μ * K ^ 2 * M (b / 2) * M (β / 2) * S.card) :=
       mul_le_mul_of_nonneg_left hfull (Real.exp_pos _).le
     _ = _ := by dsimp only [M, omittedAnchorTailConstant]; ring
-
-/-- Omitted anchor-shell weights have a uniform stretched-exponential tail.
-The constants depend only on `K, μ, b, β, α`, and precede the graph, finite
-site and event types, omitted labels, target support, cutoff and radius.
-The exponent is `(min b β) / 2`; empty supports, empty omitted sets and
-arbitrary disconnected graphs require no special hypotheses.
-Source: area law, `09-amplification.tex`, lines 188–215. -/
-theorem exists_sum_omitted_graphBall_exponentialDistanceProfile_le
-    {K μ b β α : ℝ} (hK : 0 ≤ K) (hμ : 0 ≤ μ)
-    (hb : 0 < b) (hβ : 0 < β) (hα : 0 < α) (hα₁ : α ≤ 1) :
-    ∃ C γ : ℝ, 0 ≤ C ∧ 0 < γ ∧ γ = (min b β) / 2 ∧
-      ∀ (ι κ : Type*) [Fintype ι] [DecidableEq ι] [Fintype κ]
-        (G : SimpleGraph ι) (a : κ → ι),
-        (∀ x l, ((ManyBody.graphBall G x l).card : ℝ) ≤ K * ((l : ℝ) + 1) ^ 2) →
-        (∀ x, ((Finset.univ.filter fun i : κ => a i = x).card : ℝ) ≤ μ) →
-        ∀ (E : Finset κ) (S : Finset ι) (N : ℕ) (r : ℝ), 0 ≤ r →
-          (∀ i ∈ E, ∀ s ∈ S, ENNReal.ofReal r < (G.edist (a i) s : ℝ≥0∞)) →
-          letI := graphPseudoEMetricSpace G
-          (∑ i ∈ E, ∑ l ∈ Finset.range (N + 1), Real.exp (-b * (l : ℝ) ^ α) *
-            ∑ z ∈ ManyBody.graphBall G (a i) l,
-              Metric.exponentialDistanceProfile (S : Set ι) β α z) ≤
-            C * S.card * Real.exp (-γ * r ^ α) :=
-  ⟨_, _, omittedAnchorTailConstant_nonneg hμ K b β α, by positivity, rfl,
-    sum_omitted_graphBall_exponentialDistanceProfile_le hK hμ hb hβ hα hα₁⟩
 
 end ManyBody

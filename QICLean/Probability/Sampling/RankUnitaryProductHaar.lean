@@ -3,12 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Haar.VariableRankSampleProjection
+module
+
+public import QICLean.Probability.Haar.VariableRankSampleProjection
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
 import QICLean.Probability.Sampling.ViableSubspaceRandomSampling
-import Mathlib.MeasureTheory.Constructions.Pi
 import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
 import QICLean.Analysis.Parameter.ViableNodeParameters
-import QICLean.Analysis.Subspace.ViableSubspace
 import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
 import QICLean.Analysis.Subspace.ViableSubspaceTensorTransport
 
@@ -40,6 +43,8 @@ It also contains the following results.
 * `Submodule.rankUnitaryHaar_not_isViable_native_randomRangeSubspace_uniform_le`: uniform Haar
   sampling in prescribed physical coordinates.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

@@ -3,7 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Circuit.Compile.QCccAdaptiveLOCCBase
+public import QICLean.Circuit.Model.QCcc
 import QICLean.Circuit.Compile.QCccAdaptiveCoarsen
+import QICLean.Circuit.Compile.QCccAdaptiveObstruction
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Adaptive measurement-order separation from depth-zero `QCcc`
@@ -38,6 +44,8 @@ bounded adaptive protocols (`IsBoundedAdaptiveProtocol`) by constant-block depth
   "State transformations with QC and LOCC").
 -/
 
+@[expose] public section
+
 open Matrix ManyBody Complex
 open scoped BigOperators Kronecker
 
@@ -49,7 +57,7 @@ section Separation
 
 /-- Kraus operator `x` of computational-basis (`b = 0`) or Hadamard-basis (`b = 1`) single-qubit
 projective measurement returning the outcome in the computational basis. -/
-private noncomputable def basisMeasOp (b x : Fin 2) : Matrix (Fin 2) (Fin 2) ℂ :=
+noncomputable def basisMeasOp (b x : Fin 2) : Matrix (Fin 2) (Fin 2) ℂ :=
   if b = 0 then Matrix.single x x 1 else Matrix.single x x 1 * Qubit.hadamardᴴ
 
 /-- Single-qubit projective measurement in the `Z` (`b = 0`) or `X` (`b = 1`) basis. -/
@@ -89,7 +97,7 @@ private theorem basisMeasOp_one_mulVec (x y : Fin 2) :
   simpa [basisMeasOp] using basisMeasOp_zero_mulVec x y
 
 /-- Single-qubit channel resetting a qubit to computational basis state `|val⟩`. -/
-private def resetQubit (val : Fin 2) : KrausFamily (Fin 2) (Fin 2) :=
+def resetQubit (val : Fin 2) : KrausFamily (Fin 2) (Fin 2) :=
   ⟨Fin 2, fun j ↦ Matrix.single val j 1⟩
 
 private theorem resetQubit_isTP (val : Fin 2) : (resetQubit val).IsTP := by
@@ -102,7 +110,7 @@ private theorem krausFamily_op_eq {α β : Type} (F G : KrausFamily α β) (h : 
 
 /-- Onsite channel on `N` qubits resetting site `out` to `|val⟩` and acting as identity
 elsewhere. -/
-private noncomputable def resetAt {N : ℕ} (out : Fin N) (val : Fin 2) :
+noncomputable def resetAt {N : ℕ} (out : Fin N) (val : Fin 2) :
     Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ →ₗ[ℂ]
       Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ :=
   LinearMap.id ∘ₗ
@@ -188,8 +196,8 @@ private theorem resetAt_outputsAt_of_supported {N : ℕ} {out s : Fin N} (hne : 
         exact one_apply_ne (hxs.symm ▸ hz)
       rw [hzero, zero_mul]
     · rw [hu x hxs, mul_zero]
-  have hent := congrFun (congrFun (singleKrausMap_vecMulVec
-    ((Layer.ofOnsite (Γ := Geometry.ring N) (G := KrausGate) o).kraus KrausGate.ev idx) u) z) z
+  have hent := congrFun (congrFun (mul_vecMulVec_mul_conjTranspose
+    ((Layer.ofOnsite (Γ := Geometry.ring N) (G := KrausGate) o).kraus KrausGate.ev idx) u u) z) z
   simp only [vecMulVec_apply, Pi.star_apply, hmulvec, zero_mul] at hent
   exact hent
 
@@ -198,7 +206,7 @@ private theorem resetAt_outputsAt_of_supported {N : ℕ} {out s : Fin N} (hne : 
 /-- Adaptive sequential measurement chain along `tail` starting in basis `prev`: measures the head
 of `tail` in `Z` (`prev = 0`) or `X` (`prev = 1`), uses the outcome as the next measurement basis,
 and resets `out` to the final outcome. -/
-private noncomputable def chainMap {N : ℕ} (out : Fin N) :
+noncomputable def chainMap {N : ℕ} (out : Fin N) :
     Fin 2 → List (Fin N) →
     (Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ →ₗ[ℂ]
       Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ)
@@ -232,7 +240,7 @@ private theorem chainMap_outputsAt_of_supported {N : ℕ} (out : Fin N) :
     have hnot_rest : s ∉ rest := fun h ↦ hnot (List.mem_cons_of_mem s₀ h)
     simp only [chainMap, LinearMap.sum_apply, LinearMap.comp_apply, Matrix.sum_apply]
     refine Finset.sum_eq_zero fun x _ ↦ ?_
-    rw [singleKrausMap_apply, singleKrausMap_vecMulVec]
+    rw [singleKrausMap_apply, mul_vecMulVec_mul_conjTranspose]
     exact chainMap_outputsAt_of_supported out rest x hne hnot_rest
       (supportedAt_placeSingleSite_ne hss0 (basisMeasOp prev x) hu) z hz
 
@@ -266,19 +274,16 @@ private theorem placeSingleSite_basisMeasOp_one_productVector {N : ℕ}
     refine Finset.prod_eq_zero (Finset.mem_univ s) ?_
     simp only [↓reduceDIte]; rw [hφ, basisMeasOp_one_mulVec, ite_eq_right hxx, Pi.zero_apply]
 
-private theorem vecMulVec_zero_eq {α : Type} :
-    vecMulVec (0 : α → ℂ) (star (0 : α → ℂ)) = 0 := by ext a b; simp [vecMulVec]
-
 private theorem chainMap_cons_zero_productVector {N : ℕ} (out s : Fin N) (rest : List (Fin N))
     (φ : ∀ _ : Fin N, Fin 2 → ℂ) (x₀ : Fin 2) (hφ : φ s = Pi.single x₀ 1) :
     chainMap out 0 (s :: rest) (vecMulVec (productVector φ) (star (productVector φ))) =
       chainMap out x₀ rest (vecMulVec (productVector φ) (star (productVector φ))) := by
   simp only [chainMap, LinearMap.sum_apply, LinearMap.comp_apply]
   refine (Finset.sum_eq_single x₀ (fun x _ hx ↦ ?_) (fun h ↦ absurd (Finset.mem_univ _) h)).trans ?_
-  · rw [singleKrausMap_apply, singleKrausMap_vecMulVec,
+  · rw [singleKrausMap_apply, mul_vecMulVec_mul_conjTranspose,
       placeSingleSite_basisMeasOp_zero_productVector s φ x x₀ hφ, ite_eq_right hx,
-      vecMulVec_zero_eq, map_zero]
-  · rw [singleKrausMap_apply, singleKrausMap_vecMulVec,
+      zero_vecMulVec, map_zero]
+  · rw [singleKrausMap_apply, mul_vecMulVec_mul_conjTranspose,
       placeSingleSite_basisMeasOp_zero_productVector s φ x₀ x₀ hφ, ite_eq_left rfl]
 
 private theorem chainMap_cons_one_productVector {N : ℕ} (out s : Fin N) (rest : List (Fin N))
@@ -289,10 +294,10 @@ private theorem chainMap_cons_one_productVector {N : ℕ} (out s : Fin N) (rest 
           (star (productVector (Function.update φ s (Pi.single x₀ 1))))) := by
   simp only [chainMap, LinearMap.sum_apply, LinearMap.comp_apply]
   refine (Finset.sum_eq_single x₀ (fun x _ hx ↦ ?_) (fun h ↦ absurd (Finset.mem_univ _) h)).trans ?_
-  · rw [singleKrausMap_apply, singleKrausMap_vecMulVec,
+  · rw [singleKrausMap_apply, mul_vecMulVec_mul_conjTranspose,
       placeSingleSite_basisMeasOp_one_productVector s φ x x₀ hφ, ite_eq_right hx,
-      vecMulVec_zero_eq, map_zero]
-  · rw [singleKrausMap_apply, singleKrausMap_vecMulVec,
+      zero_vecMulVec, map_zero]
+  · rw [singleKrausMap_apply, mul_vecMulVec_mul_conjTranspose,
       placeSingleSite_basisMeasOp_one_productVector s φ x₀ x₀ hφ, ite_eq_left rfl]
 
 private theorem chainMap_out_last {N : ℕ} (out : Fin N) :
@@ -401,7 +406,7 @@ private theorem chainMap_site_X_pos {N : ℕ} (out : Fin N) :
 
 /-- Measures the first `k` control qubits `ctrl 0, …, ctrl (k - 1)` in the computational basis,
 recording their outcomes into `acc`, and then executes `body`. -/
-private noncomputable def measureCtrls {N C : ℕ} (ctrl : Fin C ↪ Fin N)
+noncomputable def measureCtrls {N C : ℕ} (ctrl : Fin C ↪ Fin N)
     (body : (Fin C → Fin 2) →
       Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ →ₗ[ℂ]
         Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ) :
@@ -467,7 +472,7 @@ private theorem measureCtrls_apply_productVector {N C : ℕ} (ctrl : Fin C ↪ F
     let idx : Fin C := ⟨k, hk⟩
     simp only [measureCtrls, LinearMap.sum_apply, LinearMap.comp_apply]
     rw [Finset.sum_eq_single (target idx)]
-    · rw [singleKrausMap_apply, singleKrausMap_vecMulVec,
+    · rw [singleKrausMap_apply, mul_vecMulVec_mul_conjTranspose,
         placeSingleSite_basisMeasOp_zero_productVector (ctrl idx) φ (target idx) (target idx)
           (hφ idx (Nat.lt_succ_self k)),
         ite_eq_left rfl]
@@ -481,10 +486,10 @@ private theorem measureCtrls_apply_productVector {N C : ℕ} (ctrl : Fin C ↪ F
           omega
         simp [hji, hacc j hgt]
     · intro b _ hb
-      rw [singleKrausMap_apply, singleKrausMap_vecMulVec,
+      rw [singleKrausMap_apply, mul_vecMulVec_mul_conjTranspose,
         placeSingleSite_basisMeasOp_zero_productVector (ctrl idx) φ b (target idx)
           (hφ idx (Nat.lt_succ_self k)),
-        ite_eq_right hb, vecMulVec_zero_eq, map_zero]
+        ite_eq_right hb, zero_vecMulVec, map_zero]
     · intro h; exact absurd (Finset.mem_univ _) h
 
 /-- Control-selected adaptive permutation-chain channel on `N` qubits. -/
@@ -676,7 +681,7 @@ private theorem outputsAt_encodeCircuit {N : ℕ} {Y : Fin N → Type}
         (vecMulVec (productVector φ) (star (productVector φ))) =
       vecMulVec (productVector fun t ↦ basisInclusion (a t) *ᵥ φ t)
         (star (productVector fun t ↦ basisInclusion (a t) *ᵥ φ t)) := by
-    rw [map_encodeCircuit, ← piKronecker_basisInclusion, singleKrausMap_vecMulVec,
+    rw [map_encodeCircuit, ← piKronecker_basisInclusion, mul_vecMulVec_mul_conjTranspose,
       piKronecker_mulVec_productVector]
   have heq := LinearMap.congr_fun hsim (vecMulVec (productVector φ) (star (productVector φ)))
   simp only [LinearMap.comp_apply, henc_in] at heq
@@ -787,7 +792,7 @@ Source: Piroli, Styliaris and Cirac, arXiv:2103.13367, "State transformations wi
 (showing why fixed measurement order is genuinely needed for constant-block compilation into
 wire-level `QCcc`). -/
 theorem exists_boundedAdaptive_not_depthZero_portRing_isQCccProtocol
-    (k W d : ℕ) [NeZero W] [NeZero d] :
+    (k W d : ℕ) [NeZero W] :
     ∃ (N : ℕ) (_ : 2 ≤ N)
       (Φ : Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ →ₗ[ℂ]
         Matrix (Config (Qudits (Fin N) 2)) (Config (Qudits (Fin N) 2)) ℂ),

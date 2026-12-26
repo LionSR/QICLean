@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Resolvent.PhaseGap
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import QICLean.Analysis.Resolvent.PhaseGap
+public import QICLean.Analysis.Resolvent.DefectIntegral
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # The phase gap of a compression is controlled by the logarithmic gap
@@ -34,6 +39,8 @@ by the arithmetic-geometric mean inequality and `∫ h = η`.
   (`lem:conditional-phases`), `04-conditional.tex`, lines 321–339; proof lines
   392–433.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Filter Topology
 open scoped Matrix ComplexOrder
@@ -150,7 +157,7 @@ theorem integral_sqrtRatio_le {D : ℝ} (hD : 1 ≤ D) (hK : R.invQuadA ≤ D ^ 
   have hb : 0 < b := by positivity
   have hab : a ≤ b := by
     rw [div_le_div_iff₀ (by positivity) hy0]
-    nlinarith [mul_le_mul hy1 hy1 hy0.le zero_le_one]
+    nlinarith only [hD, mul_le_mul hy1 hy1 hy0.le zero_le_one]
   have hint := R.integrableOn_sqrtRatio
   -- split the domain
   have h1 : Ioi (0 : ℝ) = Ioc 0 a ∪ Ioi a := (Ioc_union_Ioi_eq_Ioi ha.le).symm
@@ -210,7 +217,7 @@ theorem integral_sqrtRatio_le {D : ℝ} (hD : 1 ≤ D) (hK : R.invQuadA ≤ D ^ 
   have hL : 0 < L := by
     have : 1 < Real.exp 1 * D / y := by
       rw [lt_div_iff₀ hy0]
-      nlinarith [Real.add_one_lt_exp (one_ne_zero), hy1]
+      nlinarith only [hD, Real.add_one_lt_exp (one_ne_zero), hy1]
     have := Real.log_pos this
     positivity
   have hlogab : Real.log (b / a) ≤ L := by
@@ -219,7 +226,7 @@ theorem integral_sqrtRatio_le {D : ℝ} (hD : 1 ≤ D) (hK : R.invQuadA ≤ D ^ 
     push_cast
     have : Real.log (D / y) ≤ Real.log (Real.exp 1 * D / y) :=
       Real.log_le_log (by positivity)
-        (by rw [mul_div_assoc]; nlinarith [Real.add_one_le_exp (1 : ℝ),
+        (by rw [mul_div_assoc]; nlinarith only [Real.add_one_le_exp (1 : ℝ),
           (by positivity : 0 < D / y)])
     linarith
   have hmid : ∫ v in Ioc a b, R.sqrtRatio v ≤ √(η * L) := by
@@ -293,7 +300,7 @@ theorem integral_sqrtRatio_le_phaseRate {D : ℝ} (hD : 1 ≤ D) (hK : R.invQuad
       refine mul_nonneg hη.le (Real.log_nonneg ?_)
       rw [le_div_iff₀ hy0, one_mul]
       calc min 1 R.logGap ≤ 1 := min_le_left _ _
-        _ ≤ Real.exp 1 * 1 := by nlinarith [Real.add_one_le_exp (1 : ℝ)]
+        _ ≤ Real.exp 1 * 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
         _ ≤ Real.exp 1 * D := by gcongr
     have : √(2 * R.logGap * Real.log (Real.exp 1 * D / min 1 R.logGap)) ≤
         4 * √(R.logGap * Real.log (Real.exp 1 * D / min 1 R.logGap)) := by
@@ -364,10 +371,9 @@ theorem norm_phaseGap_le_integral (u : ℝ) :
     gcongr
   rcases (norm_nonneg P).lt_or_eq with hP | hP
   · have : ‖P‖ * ‖P‖ ≤ ‖P‖ * (|Real.sinh (Real.pi * u)| / Real.pi *
-        ∫ v in Ioi (0 : ℝ), R.sqrtRatio v) := by nlinarith
+        ∫ v in Ioi (0 : ℝ), R.sqrtRatio v) := by linarith
     exact le_of_mul_le_mul_left this hP
   · rw [← hP]
-    have : 0 ≤ |Real.sinh (Real.pi * u)| / Real.pi := by positivity
     positivity
 
 /-- **Phase-gap bound for a compression.**  If `⟨a₀, A⁻¹ a₀⟩ ≤ D²`, `⟨b₀, B b₀⟩ ≤ 1` and

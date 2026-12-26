@@ -3,8 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Geometry.RingArcScheduling
-import QICLean.Circuit.Geometry.Subsets
+module
+
+public import QICLean.Circuit.Geometry.RingArcScheduling
+public import QICLean.Circuit.Geometry.Subsets
+public import Mathlib.Data.Fin.Tuple.Embedding
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Protocol.Teleportation.Round
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import QICLean.Circuit.Protocol.Teleportation.LongRangeGates
 
 /-!
@@ -56,6 +62,8 @@ nearest-neighbour bridge cells `bridgeCells` allow these chains to be realised i
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), eq. (16) and paragraph "Tree-RG circuit with
   measurements".
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -142,7 +150,6 @@ theorem dataSite_notMem_ancillaSites (j : Fin M) : dataSite j ∉ ancillaSites M
 
 theorem val_mod_three_dataSite_add (a : Fin M) (r : ℕ) :
     (dataSite a + (r : Fin (3 * M))).val % 3 = r % 3 := by
-  have h3M : 0 < 3 * M := NeZero.pos (3 * M)
   have hdvd : 3 ∣ 3 * M := ⟨M, rfl⟩
   simp only [Fin.val_add, dataSite, Fin.val_natCast]
   rw [Nat.mod_mod_of_dvd _ hdvd, Nat.add_mod, Nat.mul_mod_right, zero_add,

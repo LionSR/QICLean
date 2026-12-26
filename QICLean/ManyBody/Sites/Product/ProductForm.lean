@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.Basic
+module
+
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.ManyBody.Sites.Support
 
 /-!
 # Matrix product form on a system of sites
@@ -37,6 +40,8 @@ is `Matrix.piKronecker` (TNLean's `piKronecker`). The supported-operator form us
 needed; TNLean's `apply_eq_apply_of_mem_supportedOperators` is
 `ManyBody.IsSupportedOn.apply_eq`.
 -/
+
+@[expose] public section
 
 open Matrix
 
@@ -334,13 +339,13 @@ noncomputable def ProductForm.restrict {ρ : Matrix (Config X) (Config X) ℂ}
   classical
   refine {
     Index := fun i ↦ {a : P.Index i // a ∈ s i}
-    siteOp := fun i a ↦ P.siteOp i a.1
-    coeff := fun i α ↦ P.coeff i (fun j ↦ (α j).1)
+    siteOp := fun i a ↦ P.siteOp i a.val
+    coeff := fun i α ↦ P.coeff i (fun j ↦ (α j).val)
     coeff_local := fun i α β h ↦ P.coeff_local i _ _ fun j hj ↦ congrArg Subtype.val (h j hj)
     eq_sum := ?_ }
   refine P.eq_sum.trans ?_
   let f (α : ∀ i, P.Index i) := (∏ i, P.coeff i α) • piKronecker fun j ↦ P.siteOp j (α j)
-  change (∑ α, f α) = ∑ α : (∀ i, {a : P.Index i // a ∈ s i}), f (fun i ↦ (α i).1)
+  change (∑ α, f α) = ∑ α : (∀ i, {a : P.Index i // a ∈ s i}), f (fun i ↦ (α i).val)
   calc
     (∑ α, f α) = ∑ α ∈ Finset.univ.filter (fun α ↦ ∀ i, α i ∈ s i), f α := by
       symm
@@ -351,7 +356,7 @@ noncomputable def ProductForm.restrict {ρ : Matrix (Config X) (Config X) ℂ}
       obtain ⟨i, hi⟩ := not_forall.mp hbad
       have hz : ∏ j, P.coeff j α = 0 := Finset.prod_eq_zero (Finset.mem_univ i) (hs i α hi)
       simp only [f, hz, zero_smul]
-    _ = ∑ α : {α : (∀ i, P.Index i) // ∀ i, α i ∈ s i}, f α.1 :=
+    _ = ∑ α : {α : (∀ i, P.Index i) // ∀ i, α i ∈ s i}, f α.val :=
       Finset.sum_subtype _ (by simp) f
     _ = _ := Fintype.sum_equiv Equiv.subtypePiEquivPi _ _ fun _ ↦ rfl
 

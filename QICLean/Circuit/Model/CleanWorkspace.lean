@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Circuit.Model.Unitary
+public import QICLean.ManyBody.Sites.Relabel
 import QICLean.Circuit.Gate.PartialIsometryDilation
-import QICLean.Circuit.Model.Unitary
-import QICLean.ManyBody.Sites.Relabel
 
 /-!
 # Unitary implementations with a reusable initialized workspace
@@ -68,6 +70,8 @@ zero-register reflection is not carried here.
 Moved from TNLean, `TNLean/MPS/MPU/Circuit/Interval/ColumnCoordinateTransport.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker
@@ -317,7 +321,7 @@ namespace QuantumCircuit.IsCleanImplementation
 
 /-- The ambient initialized columns determine the exact logical initialized columns.
 
-See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5. -/
+See TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5. -/
 theorem logical_columns_of_ambient {ι κ μ : Type*}
     [Fintype ι] [Fintype κ] [DecidableEq κ]
     {J : Matrix ι κ ℂ} {C : Matrix ι ι ℂ} {Z : Matrix κ κ ℂ}

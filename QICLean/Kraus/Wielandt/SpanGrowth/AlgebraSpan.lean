@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
-import Mathlib.RingTheory.Noetherian.Defs
+module
+
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
+public import Mathlib.RingTheory.Noetherian.Defs
 
 /-!
 # Algebra span and cumulative word-span growth
@@ -16,32 +18,13 @@ word length, so if the generated algebra is the full matrix algebra, a cumulativ
 reaches the full matrix space.
 -/
 
+@[expose] public section
+
 open scoped Matrix
 
 namespace Kraus
 
 variable {ι : Type*} {D : ℕ}
-
-/-- Every word evaluation lies in the algebra span. -/
-theorem evalWord_mem_algSpan (K : ι → Matrix (Fin D) (Fin D) ℂ) (w : List ι) :
-    Kraus.evalWord K w ∈ Matrix.algSpan K := by
-  induction w with
-  | nil => exact (Matrix.algSpan K).one_mem
-  | cons i w ih => exact (Matrix.algSpan K).mul_mem (Matrix.algSpan_mem K i) ih
-
-/-- The word span at any length is contained in the algebra span (as submodules). -/
-theorem wordSpan_le_algSpan_toSubmodule (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
-    Kraus.wordSpan K n ≤ (Matrix.algSpan K).toSubmodule := by
-  apply Submodule.span_le.mpr
-  rintro M ⟨σ, rfl⟩
-  exact evalWord_mem_algSpan K (List.ofFn σ)
-
-/-- The cumulative span is contained in the algebra span. -/
-theorem cumulativeSpan_le_algSpan_toSubmodule (K : ι → Matrix (Fin D) (Fin D) ℂ) (n : ℕ) :
-    Kraus.cumulativeSpan K n ≤ (Matrix.algSpan K).toSubmodule := by
-  apply Submodule.span_le.mpr
-  rintro M ⟨w, _, rfl⟩
-  exact evalWord_mem_algSpan K w
 
 /-! ### Multiplication closure for cumulative span -/
 

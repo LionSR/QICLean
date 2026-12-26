@@ -3,11 +3,13 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Channel.Basic
+public import Mathlib.Dynamics.BirkhoffSum.Average
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Channel.Basic
 import QICLean.Channel.Schwarz.PositiveMapProperties
-import Mathlib.Dynamics.BirkhoffSum.Average
 
 /-!
 # Fixed point existence via Cesàro means
@@ -40,6 +42,8 @@ All Cesàro existence theorems use only positivity and trace preservation.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 6][Wolf2012QChannels]
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix Finset
 
@@ -61,8 +65,7 @@ nonneg terms, each must be zero. Then `dotProduct_mulVec_zero_iff` gives
 `Y.mulVec eⱼ = 0` for all basis vectors, so `Y = 0`. -/
 private theorem psd_orthogonal_difference_eq_zero
     {A B Y : Matrix (Fin D) (Fin D) ℂ}
-    (hA : A.PosSemidef) (_hB : B.PosSemidef)
-    (_hAB : A * B = 0) (hBA : B * A = 0)
+    (hA : A.PosSemidef) (hBA : B * A = 0)
     (hAY : (A + Y).PosSemidef) (hBY : (B + Y).PosSemidef)
     (hY_tr : trace Y = 0) : Y = 0 := by
   -- Set up eigenbasis of A
@@ -200,7 +203,7 @@ theorem IsPositiveMap.posPart_negPart_fixed_of_hermitian_fixedPoint
   have hQ₂Y_psd : (Q₂ + Y).PosSemidef := hEQ₂_eq ▸ hEQ₂_psd
   -- Apply the key lemma: Y = 0
   have hY_zero : Y = 0 :=
-    psd_orthogonal_difference_eq_zero hQ₁_psd hQ₂_psd hQ₁Q₂ hQ₂Q₁ hQ₁Y_psd hQ₂Y_psd hY_tr
+    psd_orthogonal_difference_eq_zero hQ₁_psd hQ₂Q₁ hQ₁Y_psd hQ₂Y_psd hY_tr
   -- Therefore E(Q₁) = Q₁ and E(Q₂) = Q₂
   have hEQ₁ : E Q₁ = Q₁ := by rw [hEQ₁_eq, hY_zero, add_zero]
   have hEQ₂ : E Q₂ = Q₂ := by rw [hEQ₂_eq, hY_zero, add_zero]
@@ -319,7 +322,7 @@ theorem cesaroMean_eq_birkhoffAverage
   exact pow_apply_eq_iterate E n X
 
 /-- Key lemma: telescoping. `E(σ_N) - σ_N = (E^N(X) - X) / N`. -/
-theorem cesaroMean_telescope (X : Matrix (Fin D) (Fin D) ℂ) (N : ℕ) (_hN : 0 < N) :
+theorem cesaroMean_telescope (X : Matrix (Fin D) (Fin D) ℂ) (N : ℕ) :
     E (cesaroMean E X N) - cesaroMean E X N =
       (1 / (N : ℂ)) • ((E ^ N) X - X) := by
   simp only [cesaroMean_eq]
@@ -398,7 +401,7 @@ theorem IsPositiveMap.cesaroMean_subseq_limit_fixedPoint
   have h_telesc : ∀ k,
       E (cesaroMean E ρ (ψ k + 1)) - cesaroMean E ρ (ψ k + 1) =
         (1 / (((ψ k + 1 : ℕ) : ℂ))) • ((E ^ (ψ k + 1)) ρ - ρ) :=
-    fun k => cesaroMean_telescope E ρ (ψ k + 1) (Nat.succ_pos _)
+    fun k => cesaroMean_telescope E ρ (ψ k + 1)
   have h_rhs_zero : Filter.Tendsto
       (fun k => (1 / (((ψ k + 1 : ℕ) : ℂ))) • ((E ^ (ψ k + 1)) ρ - ρ))
       Filter.atTop (nhds 0) := by

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.POVM.ProjectiveDiameter
 import QICLean.Spectral.Eigenvalue.MatrixProjectiveTensor
-import QICLean.Channel.POVM.ProjectiveDiameter
 
 /-!
 # Projective diameter of parallel measurements
@@ -13,6 +15,8 @@ The projective diameter of a parallel POVM readout is the sum of the
 two individual diameters, with infinity allowed. The joint input can
 be any positive semidefinite matrix, not necessarily a product input.
 -/
+
+@[expose] public section
 
 open Matrix SemidefiniteProgram
 open scoped Matrix MatrixOrder ComplexOrder Kronecker ENNReal BigOperators

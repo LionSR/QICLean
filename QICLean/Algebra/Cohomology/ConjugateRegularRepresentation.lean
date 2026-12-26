@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Cohomology.ConjugateProjectiveRepresentation
-import QICLean.Algebra.Matrix.MonomialMatrix
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+module
+
+public import QICLean.Algebra.Cohomology.ConjugateProjectiveRepresentation
+public import QICLean.Algebra.Matrix.MonomialMatrix
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Regular realization of conjugate-projective factor systems
@@ -25,6 +27,8 @@ construction, not the right-regular formula printed at lines 1151–1155.
 Moved from TNLean, `TNLean/Algebra/ConjugateRegularRepresentation.lean` at commit `49b78ed821`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

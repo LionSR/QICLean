@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Source.Common
-import QICLean.Circuit.Party.Monomial.Stack
-import QICLean.Circuit.Party.Compression.CorrectedSources.TensorPartition
+module
+
+public import QICLean.Circuit.Party.Source.Common
+public import QICLean.Circuit.Party.Monomial.Stack
+public import QICLean.Circuit.Party.Compression.CorrectedSources.TensorPartition
 
 /-!
 # Selective preparation of source slots
@@ -41,6 +43,8 @@ contractions (`exists_selective_partition`).
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 409–434 (selective free inputs and internal preparations).
 -/
+
+@[expose] public section
 
 noncomputable section
 

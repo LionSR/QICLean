@@ -3,8 +3,11 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import QICLean.Channel.Basic
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.TraceNorm.JordanSupport
-import QICLean.Channel.Basic
 
 /-!
 # Trace-norm contractivity of trace-preserving positive maps
@@ -52,6 +55,8 @@ Chapter 8, Theorems 8.16 and 8.17 (printed numbering);
 Notes/WolfNoteTexSource/ch08_distance_measures.tex lines 898-918 (Thm. 8.16)
 and 943-969 (Thm. 8.17).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 
@@ -171,22 +176,18 @@ Theorem 8.17) where the scaled map is $S = T - \varepsilon T'$ with
 $c = 1 - \varepsilon$. -/
 
 /-- **Generalized Wolf projection estimate with scaled trace.**  For a positive
-linear map `T` with `(T ρ).trace = (c : ℂ) * ρ.trace` for a nonnegative real
+linear map `T` with `(T ρ).trace = (c : ℂ) * ρ.trace` for a real number
 `c`, and Hermitian `H`, we have
 $\operatorname{tr}[(T H)^+] \le c \cdot \operatorname{tr}[H^+]$.
 Generalizes `re_trace_posPart_map_le` from the trace-preserving case
 `c = 1`.
 
 Wolf Ch. 8; the argument generalizes Theorem 8.16 (lines 898–918)
-and is used for Theorem 8.17 (lines 943–969).  The hypothesis `c ≥ 0`
-is not consumed by the projection calculation itself but is imposed
-because the scale is a nonnegative contraction coefficient in the
-downstream scaled trace-norm and Doeblin theorems. -/
+and is used for Theorem 8.17 (lines 943–969). -/
 lemma re_trace_posPart_map_le_of_scaledTrace {c : ℝ}
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D') (Fin D') ℂ}
     (hpos : IsPositiveMap T)
     (htr_scale : ∀ ρ : Matrix (Fin D) (Fin D) ℂ, (T ρ).trace = (c : ℂ) * ρ.trace)
-    (_hc_nonneg : 0 ≤ c)
     {H : Matrix (Fin D) (Fin D) ℂ} (hH : H.IsHermitian) :
     (((T H)⁺).trace).re ≤ c * ((H⁺).trace).re := by
   calc
@@ -195,7 +196,7 @@ lemma re_trace_posPart_map_le_of_scaledTrace {c : ℝ}
     _ = c * ((H⁺).trace).re := by simp
 
 /-- **Generalized trace-norm contractivity with scaled trace.**  For a positive
-linear map `T` with `(T ρ).trace = (c : ℂ) * ρ.trace` for a nonnegative real
+linear map `T` with `(T ρ).trace = (c : ℂ) * ρ.trace` for a real number
 `c`, and every Hermitian `H`,
 $\|T(H)\|_1 \le c \cdot \|H\|_1$.
 Generalizes `traceNorm_map_le_of_positive_of_tracePreserving` from the
@@ -207,18 +208,17 @@ theorem traceNorm_map_le_of_positive_of_scaledTrace {c : ℝ}
     {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D') (Fin D') ℂ}
     (hpos : IsPositiveMap T)
     (htr_scale : ∀ ρ : Matrix (Fin D) (Fin D) ℂ, (T ρ).trace = (c : ℂ) * ρ.trace)
-    (hc_nonneg : 0 ≤ c)
     {H : Matrix (Fin D) (Fin D) ℂ} (hH : H.IsHermitian) :
     traceNorm (T H) ≤ c * traceNorm H := by
   have hX : (T H).IsHermitian := hpos.map_isHermitian hH
   have hplus : (((T H)⁺).trace).re ≤ c * ((H⁺).trace).re :=
-    re_trace_posPart_map_le_of_scaledTrace hpos htr_scale hc_nonneg hH
+    re_trace_posPart_map_le_of_scaledTrace hpos htr_scale hH
   have hminus : (((T H)⁻).trace).re ≤ c * ((H⁻).trace).re := by
-    have h := re_trace_posPart_map_le_of_scaledTrace hpos htr_scale hc_nonneg hH.neg
+    have h := re_trace_posPart_map_le_of_scaledTrace hpos htr_scale hH.neg
     rwa [map_neg, CFC.posPart_neg, CFC.posPart_neg] at h
   rw [hX.traceNorm_eq_re_trace_posPart_add_negPart,
     hH.traceNorm_eq_re_trace_posPart_add_negPart]
-  nlinarith
+  linarith
 
 /-! ### Quantum Doeblin theorem (Wolf Theorem 8.17) -/
 
@@ -231,9 +231,10 @@ all density operators $\rho_1,\rho_2$,
 $$\lVert T(\rho_1)-T(\rho_2)\rVert_1 \le (1-\varepsilon)\,
 \lVert\rho_1-\rho_2\rVert_1.$$
 
-The proof does not assume $\varepsilon\le 1$ — it derives $0\le 1-\varepsilon$
-from positivity of $T-\varepsilon T'$ on $\rho_1$.  The Hermiticity-preserving
-hypotheses are stated faithfully to Wolf's source but not consumed by this proof.
+The bound $\varepsilon\le 1$ is not assumed: it follows from positivity of
+$T-\varepsilon T'$ on $\rho_1$, and the proof does not need it.  The
+Hermiticity-preserving hypotheses and $\varepsilon\ge 0$ are stated faithfully to
+Wolf's source but not consumed by this proof.
 
 Wolf Ch. 8, Theorem 8.17 (printed numbering);
 Notes/WolfNoteTexSource/ch08_distance_measures.tex lines 943–969. -/
@@ -278,21 +279,8 @@ theorem traceNorm_map_sub_map_le_of_doeblin
         rw [Matrix.trace_smul, smul_eq_mul]
       _ = ρ.trace - (ε : ℂ) * ρ.trace := by rw [htrT ρ, htrT' ρ]
       _ = ((1 - ε : ℝ) : ℂ) * ρ.trace := by push_cast; ring
-  -- Step 4: derive 0 ≤ 1 - ε from positivity of S on ρ₁
-  have h_one_minus_ε_nonneg : 0 ≤ 1 - ε := by
-    have hpos_ρ₁ : ((T - (ε : ℂ) • T') ρ₁).PosSemidef := hpos_diff ρ₁ h₁
-    have htr_nonneg : 0 ≤ ((T - (ε : ℂ) • T') ρ₁).trace := hpos_ρ₁.trace_nonneg
-    have htr_val : ((T - (ε : ℂ) • T') ρ₁).trace = (1 - ε : ℂ) := by
-      calc
-        ((T - (ε : ℂ) • T') ρ₁).trace = ((1 - ε : ℝ) : ℂ) * ρ₁.trace := htr_scale ρ₁
-        _ = ((1 - ε : ℝ) : ℂ) * (1 : ℂ) := by rw [h₁tr]
-        _ = (1 - ε : ℂ) := by simp
-    rw [htr_val] at htr_nonneg
-    have h' := (Complex.nonneg_iff.mp htr_nonneg).1
-    simpa using h'
-  -- Step 5: apply the scaled-trace contractivity theorem to S
+  -- Step 4: apply the scaled-trace contractivity theorem to S
   have h_herm : (ρ₁ - ρ₂).IsHermitian := h₁.isHermitian.sub h₂.isHermitian
-  exact traceNorm_map_le_of_positive_of_scaledTrace hpos_diff htr_scale
-    h_one_minus_ε_nonneg h_herm
+  exact traceNorm_map_le_of_positive_of_scaledTrace hpos_diff htr_scale h_herm
 
 end Matrix

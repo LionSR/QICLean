@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.StarSubalgebra.Isotypic
+module
+
+public import QICLean.Algebra.StarSubalgebra.Isotypic
 import QICLean.Algebra.StarSubalgebra.IntertwinerIsometry
 
 /-!
@@ -38,6 +40,8 @@ family, the components span the whole space.
   `StarSubalgebra.exists_isotypic_tensor_factorization`: tensor factorization of the isotypic
   components of a star-subalgebra.
 -/
+
+@[expose] public section
 
 section IsotypicDecomp
 
@@ -196,9 +200,9 @@ $\mathbf{1}_{m} \otimes B$ with $B$ a $d \times d$ matrix.
 The adapted bases realize the action of the subalgebra on each isotypic component as
 matrix-times-identity blocks. The global change of basis, which concatenates the adapted bases
 of the components into a single unitary matrix conjugating every member of the subalgebra to
-the block-diagonal form, is carried out in `TNLean.Algebra.StarSubalgebraBlockDiagonal`. The
+the block-diagonal form, is carried out in `QICLean.Algebra.StarSubalgebra.BlockDiagonal`. The
 reverse inclusion, that every choice of blocks is attained by a member of the subalgebra, is
-proved in `TNLean.Algebra.StarSubalgebraBlockForm`.
+proved in `QICLean.Algebra.StarSubalgebra.BlockForm`.
 -/
 
 open scoped InnerProductSpace
@@ -243,7 +247,7 @@ theorem exists_adapted_orthonormal_family_of_sameIsotype
   set σ : Fin (Fintype.card ↥Dc) ≃ ↥Dc := (Fintype.equivFin ↥Dc).symm
   -- Every piece receives an inner-product-preserving intertwiner from the base piece.
   have key : ∀ q : ↥Dc, ∃ u : Module.End ℂ (EuclideanSpace ℂ n),
-      S.IsIntertwiner p₀ q.1 u ∧ Submodule.map u p₀ = q.1 ∧
+      S.IsIntertwiner p₀ q.val u ∧ Submodule.map u p₀ = q.val ∧
         ∀ x ∈ p₀, ∀ y ∈ p₀, ⟪u x, u y⟫_ℂ = ⟪x, y⟫_ℂ := by
     rintro ⟨q, hq⟩
     rcases eq_or_ne p₀ q with rfl | hpq
@@ -254,7 +258,7 @@ theorem exists_adapted_orthonormal_family_of_sameIsotype
   set f : Fin (Fintype.card ↥Dc) × Fin (Module.finrank ℂ p₀) → EuclideanSpace ℂ n :=
     fun ij => u (σ ij.1) (e ij.2 : EuclideanSpace ℂ n)
   have hmem : ∀ i j, f (i, j) ∈ (σ i : Submodule ℂ (EuclideanSpace ℂ n)) := fun i j =>
-    hu_map (σ i) ▸ Submodule.mem_map_of_mem (e j).2
+    hu_map (σ i) ▸ Submodule.mem_map_of_mem (e j).property
   -- Orthonormality: within a copy by the isometry, across copies by orthogonality.
   have hf_on : Orthonormal ℂ f := by
     rw [orthonormal_iff_ite]
@@ -262,12 +266,12 @@ theorem exists_adapted_orthonormal_family_of_sameIsotype
     rcases eq_or_ne i i' with rfl | hii
     · have h1 : ⟪f (i, j), f (i, j')⟫_ℂ =
           ⟪(e j : EuclideanSpace ℂ n), (e j' : EuclideanSpace ℂ n)⟫_ℂ :=
-        hu_inner (σ i) _ (e j).2 _ (e j').2
+        hu_inner (σ i) _ (e j).property _ (e j').property
       rw [h1, ← Submodule.coe_inner, orthonormal_iff_ite.mp e.orthonormal j j']
       simp [Prod.ext_iff]
     · have hqq : (σ i : Submodule ℂ (EuclideanSpace ℂ n)) ≠ ↑(σ i') := fun h =>
         hii (σ.injective (Subtype.ext h))
-      rw [(hortho (σ i).2 (σ i').2 hqq).inner_eq (hmem i j) (hmem i' j')]
+      rw [(hortho (σ i).property (σ i').property hqq).inner_eq (hmem i j) (hmem i' j')]
       simp [Prod.ext_iff, hii]
   -- The base basis spans the base piece, so each spread copy spans its piece.
   have hspan₀ : Submodule.span ℂ (Set.range fun j => (e j : EuclideanSpace ℂ n)) = p₀ := by
@@ -295,12 +299,12 @@ theorem exists_adapted_orthonormal_family_of_sameIsotype
   · -- Each copy spans its piece, which is a member of the family.
     intro i
     rw [hspan_copy i]
-    exact (σ i).2
+    exact (σ i).property
   · -- The copies together span the whole component.
     refine le_antisymm ?_ (sSup_le fun q hq => ?_)
     · rw [Submodule.span_le]
       rintro x ⟨⟨i, j⟩, rfl⟩
-      exact le_sSup (σ i).2 (hmem i j)
+      exact le_sSup (σ i).property (hmem i j)
     · have hcopy := hspan_copy (σ.symm ⟨q, hq⟩)
       rw [Equiv.apply_symm_apply] at hcopy
       exact hcopy.symm.le.trans
@@ -311,8 +315,8 @@ theorem exists_adapted_orthonormal_family_of_sameIsotype
       Matrix.toEuclideanLin A (e j : EuclideanSpace ℂ n)⟫_ℂ, fun i j => ?_⟩
     have hAe : Matrix.toEuclideanLin A (e j : EuclideanSpace ℂ n) ∈ p₀ :=
       (Module.End.mem_invtSubmodule_iff_forall_mem_of_mem
-        (f := Matrix.toEuclideanLin A)).mp (hp₀irr.1 A hA) _ (e j).2
-    have hcomm := (hu_int (σ i)).2 A hA (e j : EuclideanSpace ℂ n) (e j).2
+        (f := Matrix.toEuclideanLin A)).mp (hp₀irr.1 A hA) _ (e j).property
+    have hcomm := (hu_int (σ i)).2 A hA (e j : EuclideanSpace ℂ n) (e j).property
     -- Expand the image of the base basis vector in the base basis and spread by the
     -- intertwiner.
     have happ := congrArg ((u (σ i)).comp p₀.subtype)

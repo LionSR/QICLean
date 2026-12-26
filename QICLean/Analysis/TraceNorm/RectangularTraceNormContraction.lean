@@ -3,10 +3,14 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.PartialTrace
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Analysis.Norm.RootChannel
-import QICLean.Algebra.PartialTrace
 
 /-!
 # Separate contraction maps followed by discarding a register
@@ -21,6 +25,8 @@ This is the exterior-map estimate `eq:compression-exterior-contraction` in
 5.2, `04-compression.tex:454–470`. These proofs are original, with no reuse of
 OpenAI Lean code.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator Kronecker
 

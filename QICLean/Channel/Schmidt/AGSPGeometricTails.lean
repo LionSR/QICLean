@@ -3,7 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Channel.Schmidt.ProductOverlapBootstrap
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
+import QICLean.Analysis.Projection.ProductOverlapReplacement
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Geometric Schmidt tails from a fixed invariant vector
@@ -36,6 +44,8 @@ is a separate result.
   from approximants is at lines 1059–1075.
 -/
 
+@[expose] public section
+
 open scoped BigOperators InnerProductSpace Matrix ComplexOrder
 
 section AGSPGeometricTails
@@ -54,10 +64,10 @@ theorem inner_pow_eq_zero_and_norm_sq_le
     ⟪Γ, (A ^ r) v⟫_ℂ = 0 ∧ ‖(A ^ r) v‖ ^ 2 ≤ θ ^ r * ‖v‖ ^ 2 := by
   induction r with
   | zero =>
-    simpa only [pow_zero, Module.End.one_apply, one_mul] using
+    simpa only [pow_zero, one_apply_eq_self, one_mul] using
       And.intro hv (le_rfl : ‖v‖ ^ 2 ≤ ‖v‖ ^ 2)
   | succ r ih =>
-    rw [pow_succ', Module.End.mul_apply]
+    rw [pow_succ', mul_apply_eq_comp]
     refine ⟨(hperp _ ih.1).1, (hperp _ ih.1).2.trans ?_⟩
     simpa only [pow_succ', mul_assoc] using mul_le_mul_of_nonneg_left ih.2 hθ
 
@@ -73,7 +83,7 @@ theorem one_sub_kyFanNorm_le_of_orthogonal_decomposition
     {m n : Type*} [Fintype m] [Fintype n]
     (Γ χ v : EuclideanSpace ℂ (m × n)) (a : ℂ)
     (hΓ : ‖Γ‖ = 1) (ha : a ≠ 0) (hv : ⟪Γ, v⟫_ℂ = 0)
-    (hχ : χ = a • Γ + v) {k : ℕ} (hk : k < Fintype.card m)
+    (hχ : χ = a • Γ + v) {k : ℕ}
     (hrank : schmidtRank (WithLp.ofLp χ) ≤ k) :
     1 - (posSemidef_self_mul_conjTranspose
       (schmidtCoeffMatrix (WithLp.ofLp Γ))).isHermitian.kyFanNorm k ≤
@@ -89,19 +99,15 @@ theorem one_sub_kyFanNorm_le_of_orthogonal_decomposition
       norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := ℂ) (a • Γ) v
         (by simp only [inner_smul_left, hv, mul_zero])
   let C := schmidtCoeffMatrix (WithLp.ofLp Γ)
-  have htrace : ((C * Cᴴ).trace).re = 1 := by
-    simpa only [Complex.one_re] using
-      congrArg Complex.re (trace_schmidtCoeffMatrix_mul_conjTranspose_of_norm_one Γ hΓ)
   let hρ := posSemidef_self_mul_conjTranspose C
   have hFle : hρ.isHermitian.kyFanNorm k ≤ 1 := by
-    calc
-      _ ≤ hρ.isHermitian.kyFanNorm (Fintype.card m) := hρ.kyFanNorm_mono hk.le
-      _ = 1 := by rw [IsHermitian.kyFanNorm_card_eq_trace_re, htrace]
+    have h := hρ.kyFanNorm_le_trace_re k
+    rwa [trace_schmidtCoeffMatrix_mul_conjTranspose_of_norm_one Γ hΓ, Complex.one_re] at h
   have hbound : ‖a‖ ^ 2 ≤ hρ.isHermitian.kyFanNorm k * (‖a‖ ^ 2 + ‖v‖ ^ 2) := by
-    simpa only [hoverlap, hnorm] using normSq_inner_le_kyFanNorm_mul_normSq Γ χ hk hrank
+    simpa only [hoverlap, hnorm] using normSq_inner_le_kyFanNorm_mul Γ χ hrank
   apply (le_div_iff₀ (pow_pos (norm_pos_iff.mpr ha) 2)).2
   have hlast := mul_le_mul_of_nonneg_right hFle (sq_nonneg ‖v‖)
-  nlinarith only [hbound, hlast]
+  linarith only [hbound, hlast]
 
 open Classical in
 /-- The descending Schmidt probabilities of the original fixed unit vector have
@@ -148,7 +154,7 @@ theorem sum_eigenvalues_geometric_tail_of_operatorSchmidtRank
   have hθpos : 0 < θ := by dsimp [θ]; positivity
   have hδ : δ ≤ θ := by
     apply (le_div_iff₀ (by positivity : 0 < 2 * (D : ℝ))).2
-    nlinarith only [htradeoff]
+    linarith only [htradeoff]
   have hperpθ : ∀ ψ : EuclideanSpace ℂ (m × n),
       ‖ψ‖ = 1 → ⟪Γ, ψ⟫_ℂ = 0 →
         ⟪Γ, Matrix.toEuclideanLin K ψ⟫_ℂ = 0 ∧
@@ -179,7 +185,7 @@ theorem sum_eigenvalues_geometric_tail_of_operatorSchmidtRank
       (𝕜 := ℂ) (a • Γ) v (by simp only [inner_smul_left, hv, mul_zero])
     have hn : 1 = ‖a • Γ‖ ^ 2 + ‖v‖ ^ 2 := by
       simpa only [← hdecomp, hφunit, one_pow, pow_two, one_mul] using hpyth
-    nlinarith only [hn, sq_nonneg ‖a • Γ‖]
+    linarith only [hn, sq_nonneg ‖a • Γ‖]
   let A : Module.End ℂ (EuclideanSpace ℂ (m × n)) := toEuclideanLin K
   let r : ℕ := 2 + i
   let χ := (A ^ r) φ
@@ -187,7 +193,7 @@ theorem sum_eigenvalues_geometric_tail_of_operatorSchmidtRank
   obtain ⟨hzorth, hznorm⟩ := LinearMap.inner_pow_eq_zero_and_norm_sq_le A Γ hθpos.le
     (perpendicular_shrinking_homogeneous A Γ θ hperpθ) v hv r
   have hfixpow : (A ^ r) Γ = Γ := by
-    simpa only [Module.End.pow_apply] using Function.iterate_fixed hfix r
+    simpa only [pow_apply_eq_iterate] using Function.iterate_fixed hfix r
   have hχdecomp : χ = a • Γ + z := by
     dsimp only [χ, z]
     rw [hdecomp, map_add, map_smul, hfixpow]
@@ -214,23 +220,16 @@ theorem sum_eigenvalues_geometric_tail_of_operatorSchmidtRank
   have htrace : ((C * Cᴴ).trace).re = 1 := by
     simpa only [Complex.one_re] using
       congrArg Complex.re (trace_schmidtCoeffMatrix_mul_conjTranspose_of_norm_one Γ hΓ)
-  by_cases hk : D ^ (2 + i) < Fintype.card m
-  · have htail := one_sub_kyFanNorm_le_of_orthogonal_decomposition
-      Γ χ z a hΓ hane hzorth hχdecomp hk hχrank
-    rw [hρ.isHermitian.sum_eigenvalues₀_filter_le, htrace]
-    calc
-      _ ≤ ‖z‖ ^ 2 / ‖a‖ ^ 2 := htail
-      _ ≤ θ ^ r / ‖a‖ ^ 2 := div_le_div_of_nonneg_right hzbound (sq_nonneg _)
-      _ ≤ θ ^ r / θ := div_le_div_of_nonneg_left (pow_nonneg hθpos.le r) hθpos hxlower
-      _ = θ ^ (i + 1) := by
-        rw [show r = (i + 1) + 1 by dsimp only [r]; omega,
-          pow_succ, mul_div_cancel_right₀ _ hθpos.ne']
-  · have he : Finset.univ.filter
-        (fun b : Fin (Fintype.card m) ↦ D ^ (2 + i) ≤ b.val) = ∅ := by
-      apply Finset.filter_eq_empty_iff.mpr
-      intro b _hb
-      exact not_le_of_gt (b.isLt.trans_le (Nat.le_of_not_gt hk))
-    simpa only [he, Finset.sum_empty] using pow_nonneg hθpos.le (i + 1)
+  have htail := one_sub_kyFanNorm_le_of_orthogonal_decomposition
+    Γ χ z a hΓ hane hzorth hχdecomp hχrank
+  rw [hρ.isHermitian.sum_eigenvalues₀_filter_le, htrace]
+  calc
+    _ ≤ ‖z‖ ^ 2 / ‖a‖ ^ 2 := htail
+    _ ≤ θ ^ r / ‖a‖ ^ 2 := div_le_div_of_nonneg_right hzbound (sq_nonneg _)
+    _ ≤ θ ^ r / θ := div_le_div_of_nonneg_left (pow_nonneg hθpos.le r) hθpos hxlower
+    _ = θ ^ (i + 1) := by
+      rw [show r = (i + 1) + 1 by dsimp only [r]; omega,
+        pow_succ, mul_div_cancel_right₀ _ hθpos.ne']
 
 end Matrix
 
@@ -288,7 +287,7 @@ theorem sum_eigenvalues_tail_of_operatorSchmidtRank_of_product_overlap
     have hpyth := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero
       (𝕜 := ℂ) (a • Γ) v (by simp only [inner_smul_left, hv, mul_zero])
     rw [← hdecomp, hφ, norm_smul, hΓ, mul_one] at hpyth
-    nlinarith
+    linarith
   have hnonneg : 0 ≤ 1 - ‖a‖ ^ 2 := by rw [← hvnorm]; positivity
   let A : Module.End ℂ (EuclideanSpace ℂ (m × n)) := toEuclideanLin K
   let χ := (A ^ j) φ
@@ -296,7 +295,7 @@ theorem sum_eigenvalues_tail_of_operatorSchmidtRank_of_product_overlap
   obtain ⟨hzorth, hznorm⟩ := LinearMap.inner_pow_eq_zero_and_norm_sq_le A Γ hδ
     (perpendicular_shrinking_homogeneous A Γ δ hperp) v hv j
   have hfixpow : (A ^ j) Γ = Γ := by
-    simpa only [Module.End.pow_apply] using Function.iterate_fixed hfix j
+    simpa only [pow_apply_eq_iterate] using Function.iterate_fixed hfix j
   have hχdecomp : χ = a • Γ + z := by
     dsimp only [χ, z]
     rw [hdecomp, map_add, map_smul, hfixpow]
@@ -321,22 +320,14 @@ theorem sum_eigenvalues_tail_of_operatorSchmidtRank_of_product_overlap
   apply le_min
   · rw [hρ.isHermitian.sum_eigenvalues₀_filter_le, htr]
     linarith [hρ.kyFanNorm_nonneg (D ^ j)]
-  · by_cases hk : D ^ j < Fintype.card m
-    · have htail := one_sub_kyFanNorm_le_of_orthogonal_decomposition
-        Γ χ z a hΓ ha hzorth hχdecomp hk hχrank
-      rw [hρ.isHermitian.sum_eigenvalues₀_filter_le, htr]
-      calc
-        _ ≤ ‖z‖ ^ 2 / ‖a‖ ^ 2 := htail
-        _ ≤ (δ ^ j * (1 - ‖a‖ ^ 2)) / ‖a‖ ^ 2 :=
-          div_le_div_of_nonneg_right (by simpa only [hvnorm] using hznorm) (sq_nonneg _)
-        _ = _ := by ring
-    · have he : Finset.univ.filter
-          (fun b : Fin (Fintype.card m) ↦ D ^ j ≤ b.val) = ∅ := by
-        apply Finset.filter_eq_empty_iff.mpr
-        intro b _hb
-        exact not_le_of_gt (b.isLt.trans_le (Nat.le_of_not_gt hk))
-      rw [he, Finset.sum_empty]
-      exact mul_nonneg (div_nonneg hnonneg (sq_nonneg _)) (pow_nonneg hδ j)
+  · have htail := one_sub_kyFanNorm_le_of_orthogonal_decomposition
+      Γ χ z a hΓ ha hzorth hχdecomp hχrank
+    rw [hρ.isHermitian.sum_eigenvalues₀_filter_le, htr]
+    calc
+      _ ≤ ‖z‖ ^ 2 / ‖a‖ ^ 2 := htail
+      _ ≤ (δ ^ j * (1 - ‖a‖ ^ 2)) / ‖a‖ ^ 2 :=
+        div_le_div_of_nonneg_right (by simpa only [hvnorm] using hznorm) (sq_nonneg _)
+      _ = _ := by ring
 
 /-- Zero shrinking sends the specified product vector onto a nonzero multiple
 of the fixed vector, so its Schmidt rank is at most the operator rank.

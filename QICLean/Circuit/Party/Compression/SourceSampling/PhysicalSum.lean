@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.PartialTrace
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Circuit.Party.Compression.SourceSampling.EndpointWord
+public import QICLean.Circuit.Party.Compression.SourceReplacement.Columns
+public import QICLean.Circuit.Party.Compression.SourceSampling.Samples
 import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
-import QICLean.Circuit.Party.Compression.SourceSampling.EndpointWord
-import QICLean.Circuit.Party.Compression.SourceReplacement.Columns
-import QICLean.Circuit.Party.Compression.SourceSampling.Samples
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Physical traces of sampled column contractions
@@ -18,6 +21,8 @@ basis. The finite sum retains the original weights of the endpoint choices.
 
 Source: polynomial-PEPS, Theorem 5.2, `04-compression.tex`, lines 565–588.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker ComplexConjugate
@@ -138,8 +143,6 @@ private theorem endpointAverage_constWeight {n : ℕ} {J V : Type} [Fintype J]
     (∑ a : Fin n → J, (∏ _i : Fin n, c) • f a) = c ^ n • ∑ a, f a := by
   simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin, Finset.smul_sum]
 
-set_option maxHeartbeats 500000 in
--- Matching the sampled factors with the dependent slot bases takes additional elaboration.
 /-- The sampled column contraction with product readout and local partial
 traces, at one ket and one bra branch, in the bases of the affected parties. Source:
 Theorem 5.2, `04-compression.tex`, lines 565–588. -/

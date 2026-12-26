@@ -3,8 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.FunctionalCalculus.ModularExpectation
 import QICLean.Channel.Schmidt.SchmidtTilt
 import QICLean.Analysis.Real.LogClipping
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.Complex.StripQuadratic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Conjugation by a clipped filter in Schmidt coordinates
@@ -43,6 +49,8 @@ and does not require a positive lower bound on the marginal eigenvalues.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexConjugate Kronecker Matrix.Norms.L2Operator
@@ -238,7 +246,7 @@ theorem abs_re_inner_sub_inner_conj_le_logarithmic
     have hnorm : ‖Θ‖ ^ 2 = 1 := by
       rw [norm_sq_eq_sum_schmidtRow]
       simpa only [hrownorm] using hsum
-    nlinarith [norm_nonneg Θ]
+    nlinarith only [hnorm, norm_nonneg Θ]
   have hwide (w : ℂ) (hw : |w.re| ≤ 1 / 4) : ‖f w‖ ≤ c₀ * (2 * N) := by
     change ‖modularExpectation Θ l X (((4 / a : ℝ) : ℂ) * w)‖ ≤ _
     rw [hdec, modularExpectation_sum]
@@ -264,7 +272,7 @@ theorem abs_re_inner_sub_inner_conj_le_logarithmic
   have hℓ0 : 0 < ℓ := by linarith
   have hx : |a / 4| ≤ 1 / (8 * ℓ) := by
     rw [abs_of_pos (div_pos ha (by norm_num)), le_div_iff₀ (by positivity)]
-    nlinarith [hsmall]
+    linarith [hsmall]
   have hm : (1 : ℝ) ≤ 2 * N := by
     have hNreal : (1 : ℝ) ≤ N := by exact_mod_cast hN
     linarith

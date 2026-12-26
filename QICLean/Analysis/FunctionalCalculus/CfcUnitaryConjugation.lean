@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Star.UnitaryStarAlgAut
-import Mathlib.Topology.Instances.Matrix
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import Mathlib.Algebra.Star.UnitaryStarAlgAut
+public import Mathlib.Topology.Instances.Matrix
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import Mathlib.LinearAlgebra.UnitaryGroup
+import Aesop.Main
 
 /-!
 # The functional calculus under unitary conjugation
@@ -20,6 +23,8 @@ one matrix (arXiv:1703.09188, lines 479--502). The file also records the cancell
 Moved from TNLean, `TNLean/Algebra/MatrixUnitaryConjCFC.lean` and
 `TNLean/Algebra/UnitaryContraction.lean` at commit `49b78ed821` (Apache-2.0), merged into one file.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 
@@ -52,7 +57,7 @@ theorem PosSemidef.supportInvSqrt_eq_of_eq_unitary_conj {A B : Matrix n n ℂ}
 theorem conjTranspose_mul_unitary (x : unitaryGroup n ℂ) :
     (x : Matrix n n ℂ)ᴴ * (x : Matrix n n ℂ) = 1 := by
   rw [← Matrix.star_eq_conjTranspose]
-  exact Matrix.mem_unitaryGroup_iff'.mp x.2
+  exact Matrix.mem_unitaryGroup_iff'.mp x.property
 
 end Matrix
 
@@ -63,7 +68,7 @@ theorem mul_unitary_adjoint_mul_cancel {ι κ n : Type*} [Fintype n] [DecidableE
     {R : Type*} [CommRing R] [StarRing R]
     (A : Matrix ι n R) (B : Matrix n κ R) (z : unitaryGroup n R) :
     (A * (z : Matrix n n R)ᴴ) * ((z : Matrix n n R) * B) = A * B := by
-  have hz : (z : Matrix n n R)ᴴ * (z : Matrix n n R) = 1 := z.2.1
+  have hz : (z : Matrix n n R)ᴴ * (z : Matrix n n R) = 1 := z.property.1
   calc
     _ = A * ((z : Matrix n n R)ᴴ * (z : Matrix n n R)) * B := by
       simp only [Matrix.mul_assoc]

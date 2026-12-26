@@ -3,12 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Kraus.Wielandt.QuantumWielandt
+module
+
+public import QICLean.Kraus.Wielandt.QuantumWielandt
 import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 import QICLean.Channel.FixedPoint.Algebra.FullRankFixedPointAlgebra
 import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.Basic
+import QICLean.Channel.Schwarz.TwoPositive
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
 /-!
 # The zero-error dichotomy for channels with a full-rank fixed point
@@ -43,6 +52,8 @@ maps every nonzero positive input to a full-rank output, so no two outputs are o
   vanishing for `n ≥ i(A)` are established in `QICLean/Kraus/Wielandt/ZeroErrorCapacity.lean`;
   see `docs/paper-gaps/spwc10_zero_error_capacity.tex`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix
@@ -126,17 +137,8 @@ theorem exists_orthogonal_fixed_densities [NeZero D] (E : Mat →ₗ[ℂ] Mat) (
     apply hX0
     have hP0 : X⁺ = 0 := (hP.trace_eq_zero_iff).mp (by rw [htrPN, h, trace_zero])
     rw [hdecomp, h, hP0, sub_zero]
-  have hdens : ∀ {A : Mat}, A.PosSemidef → A ≠ 0 →
-      ((A.trace)⁻¹ • A) ∈ densityMatrices D := by
-    intro A hA hA0
-    have htr0 : A.trace ≠ 0 := fun h ↦ hA0 ((hA.trace_eq_zero_iff).mp h)
-    refine ⟨hA.smul ?_, ?_⟩
-    · rw [hreal hA, ← Complex.ofReal_inv]
-      exact Complex.zero_le_real.mpr (inv_nonneg.mpr (by
-        have := (Complex.nonneg_iff.mp hA.trace_nonneg).1
-        simpa using this))
-    · rw [trace_smul, smul_eq_mul, inv_mul_cancel₀ htr0]
-  refine ⟨_, hdens hP hPne, _, hdens hN hNne, ?_, ?_, ?_⟩
+  refine ⟨_, hP.inv_trace_smul_mem_densityMatrices hPne, _,
+    hN.inv_trace_smul_mem_densityMatrices hNne, ?_, ?_, ?_⟩
   · rw [LinearMap.map_smul, hPfix]
   · rw [LinearMap.map_smul, hNfix]
   · rw [Matrix.smul_mul, Matrix.mul_smul, CFC.posPart_mul_negPart, smul_zero, smul_zero,
@@ -160,13 +162,6 @@ theorem exists_posSemidef_fixed_not_smul (E : Mat →ₗ[ℂ] Mat) (hE : IsPosit
   apply hne
   refine ⟨(2⁻¹ : ℂ) * (c₁ - c₂) - ((2⁻¹ : ℂ) * Complex.I) * (c₃ - c₄), ?_⟩
   rw [hX, e₁, e₂, e₃, e₄, ← sub_smul, ← sub_smul, smul_smul, smul_smul, ← sub_smul]
-
-/-- A fixed point of a linear map is fixed by all its powers. -/
-theorem pow_apply_of_apply_eq (E : Mat →ₗ[ℂ] Mat) {X : Mat} (hX : E X = X) (k : ℕ) :
-    (E ^ k) X = X := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, mul_apply_eq_comp, hX, ih]
 
 open Classical in
 /-- Structural dichotomy for a trace-preserving Kraus family with a full-rank fixed point:
@@ -272,7 +267,8 @@ theorem forall_hasOneShotZeroErrorBit_or_isNormal [NeZero D] {ι : Type*} [Finty
       have h2 : (μ - 1) • X = 0 := by rw [sub_smul, one_smul, h1, sub_self]
       exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hX0)
     have hChp := isChannel_pow E hCh p
-    have hρ'p : (E ^ p) ρ' = ρ' := pow_apply_of_apply_eq E hρ'fix p
+    have hρ'p : (E ^ p) ρ' = ρ' := by
+      rw [pow_apply_eq_iterate, Function.iterate_fixed hρ'fix]
     obtain ⟨σ, hσ, hσfix, hne⟩ :=
       exists_posSemidef_fixed_not_smul (E ^ p) hChp.pos hChp.tp hpowX hXne
     obtain ⟨τ₀, hτ₀, τ₁, hτ₁, f₀, f₁, horth⟩ :=

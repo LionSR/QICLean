@@ -3,6 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Analysis.Support.InverseSandwich
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
@@ -15,6 +18,8 @@ when the reference support contains the numerator support, and is infinite
 otherwise. The proof takes congruences with the support inverse square root
 and the square root, neither of which is assumed invertible.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder Matrix.Norms.L2Operator ENNReal
 

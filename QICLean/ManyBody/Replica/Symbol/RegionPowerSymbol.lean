@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Symbol.MarkedStar
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Entropy.RegionEntropy
+module
+
+public import QICLean.ManyBody.Replica.Symbol.MarkedStar
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Powers of one-copy marginals
@@ -27,11 +30,10 @@ file proves those one-copy estimates.
 
 * `TensorPower.suppRpow`, `TensorPower.regionPow`, `TensorPower.markedScalarSymbol`.
 * `Entropy.commute_localLift_of_disjoint`, `Entropy.aeval_localLift`.
-* `TensorPower.norm_regionPow_neg_mulVec_sq_le` — `‖ρ_Q^{-t} θ‖² ≤ d_Q`.
-* `TensorPower.norm_regionPow_neg_sub_clip_mulVec_sq_le` —
-  `‖(ρ_Q^{-t} - max(ρ_Q, δ)^{-t}) θ‖² ≤ d_Q δ^{1-2t}`.
-* `TensorPower.l2_opNorm_regionCfc_sub_aeval_le` — polynomial approximation of functions of
+* `TensorPower.norm_regionPow_neg_mulVec_le` — `‖ρ_Q^{-t} θ‖² ≤ d_Q`.
+* `TensorPower.l2_opNorm_localLift_cfc_sub_aeval_le` — polynomial approximation of functions of
   `ρ_Q`.
+* `TensorPower.norm_regionPow_sandwich_sub_le` — the same inside the symbol.
 
 ## References
 
@@ -39,6 +41,8 @@ file proves those one-copy estimates.
   Lemma 6.4 (`lem:symbol`), section file `05-replicas.tex`, lines 620–625 and 813–826.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix Polynomial
 open scoped Kronecker Matrix.Norms.L2Operator InnerProductSpace ComplexOrder
@@ -77,12 +81,6 @@ theorem aeval_localLift {D : Finset V}
     simp only [aeval_monomial, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
     rw [← Complex.coe_smul, ← Complex.coe_smul, ManyBody.place_smul]
     simp only [ManyBody.place_pow]
-
-theorem l2_opNorm_localLift_le {D : Finset V}
-    (K : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ) : ‖ManyBody.place D K‖ ≤ ‖K‖ := by
-  rw [ManyBody.place, l2_opNorm_reindex_equiv]
-  exact l2_opNorm_kronecker_one_le K
 
 /-- `⟨θ, lift K θ⟩ = Tr (ρ_{θ,D} K)` in dot-product form. -/
 theorem star_dotProduct_localLift_mulVec {D : Finset V}
@@ -152,7 +150,7 @@ theorem mul_clip_sub_sq_le (ht0 : 0 < t) (ht1 : t < 1 / 2) {δ : ℝ} (hδ : 0 <
   · rw [max_eq_right hxδ.le]
     have h1 : δ ^ (-t) ≤ x ^ (-t) := Real.rpow_le_rpow_of_nonpos h0 hxδ.le (by linarith)
     have h2 : 0 ≤ δ ^ (-t) := Real.rpow_nonneg hδ.le _
-    have h3 : (δ ^ (-t) - x ^ (-t)) ^ 2 ≤ (x ^ (-t)) ^ 2 := by nlinarith
+    have h3 : (δ ^ (-t) - x ^ (-t)) ^ 2 ≤ (x ^ (-t)) ^ 2 := by nlinarith only [h1, h2]
     calc x * (δ ^ (-t) - x ^ (-t)) ^ 2 ≤ x * (x ^ (-t)) ^ 2 :=
           mul_le_mul_of_nonneg_left h3 hx
       _ = x ^ (1 - 2 * t) := mul_rpow_neg_sq h0
@@ -176,7 +174,7 @@ noncomputable def markedScalarSymbol (t : ℝ) (P Y : Finset V)
 
 theorem isHermitian_regionState (Q : Finset V) (θ : (∀ v, Fin (n v)) → ℂ) :
     (ManyBody.regionState (WithLp.toLp 2 θ) Q).IsHermitian :=
-  (ManyBody.regionState_posSemidef Q _).isHermitian
+  ManyBody.regionState_isHermitian Q _
 
 /-- Eigenvalues of a marginal of a unit vector lie in `[0, 1]`. -/
 theorem eigenvalues_regionState_mem (Q : Finset V) {θ : (∀ v, Fin (n v)) → ℂ}
@@ -239,7 +237,7 @@ theorem l2_opNorm_localLift_cfc_sub_aeval_le (Q : Finset V) {θ : (∀ v, Fin (n
     ‖ManyBody.place Q (cfc φ (ManyBody.regionState (WithLp.toLp 2 θ) Q)) - aeval (margLift Q θ) p‖
         ≤ M := by
   rw [margLift, aeval_localLift, ← ManyBody.place_sub]
-  refine (l2_opNorm_localLift_le _).trans ?_
+  refine (ManyBody.norm_place_le _).trans ?_
   exact (isHermitian_regionState Q θ).l2_opNorm_cfc_sub_aeval_le φ p hM0 fun i =>
     hM _ (eigenvalues_regionState_mem Q hθ i)
 
@@ -283,7 +281,7 @@ theorem norm_star_dotProduct_sub_le {X : Type*} [Fintype X] (x x' y y' : X → �
 
 theorem l2_opNorm_regionPow_le_one {t : ℝ} (ht0 : 0 < t) (Q : Finset V)
     {θ : (∀ v, Fin (n v)) → ℂ} (hθ : θ ∈ unitSphere) : ‖regionPow Q t θ‖ ≤ 1 :=
-  (l2_opNorm_localLift_le _).trans ((isHermitian_regionState Q θ).l2_opNorm_cfc_le _ zero_le_one
+  (ManyBody.norm_place_le _).trans ((isHermitian_regionState Q θ).l2_opNorm_cfc_le _ zero_le_one
     fun i => abs_suppRpow_le_one ht0 (eigenvalues_regionState_mem Q hθ i))
 
 /-- `‖ρ_Q^{-t} θ‖ ≤ √d_Q` for a unit vector `θ` and `t < 1/2`. -/

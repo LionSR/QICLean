@@ -1,12 +1,18 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.ProjectiveTraceContraction
-import QICLean.Channel.POVM.Basic
+module
+
+public import QICLean.Channel.Positive.ProjectiveTraceContraction
+public import QICLean.Channel.POVM.Basic
 import QICLean.Channel.KrausMap.ProjectiveResolution
 import QICLean.Channel.KrausMap.SupportCompletion
 import QICLean.Analysis.Optimization.MatrixProjectiveDistance
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Optimization.ProjectiveTraceGeometry
+import QICLean.Analysis.Real.BirkhoffAdjointDiameter
 
 /-!
 # Projective diameter of a finite measurement readout
@@ -19,6 +25,8 @@ preserve the same cross inequality. This applies the trace cross characterizatio
 underlying the adjoint-duality argument of Reeb, Kastoryano, and Wolf
 (arXiv:1102.5170, Lemma 17) to a measurement readout.
 -/
+
+@[expose] public section
 
 open Matrix SemidefiniteProgram
 open scoped Matrix ComplexOrder MatrixOrder ENNReal

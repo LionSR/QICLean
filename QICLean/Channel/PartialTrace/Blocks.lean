@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.PartialTrace
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Algebra.PartialTrace
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # Reconstructing the physical operator from its affected blocks
@@ -17,6 +22,8 @@ norms. No discarded or exterior dimension enters this estimate.
 
 Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 518–549.
 -/
+
+@[expose] public section
 
 noncomputable section
 open scoped Kronecker Matrix

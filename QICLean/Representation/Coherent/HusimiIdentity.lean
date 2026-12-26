@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Coherent.Resolution
-import QICLean.Representation.TensorPower.Action
+module
+
+public import QICLean.Representation.Coherent.Resolution
+public import QICLean.Representation.TensorPower.Action
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
 import QICLean.Algebra.Matrix.MatrixReindex
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # The finite-copy coherent-measure identity
@@ -27,6 +31,8 @@ The splitting `TensorPower.splitCopies` of `V^{⊗(k+m)}` into `V^{⊗k} ⊗ V^{
 * `TensorPower.coherentProj_split` — `P_{θ,k+m} = P_{θ,k} ⊗ P_{θ,m}`.
 * `TensorPower.integral_coherent_pairing` — the finite-copy identity.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation MeasureTheory Finset
 open scoped Kronecker

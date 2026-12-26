@@ -3,14 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Analysis.InnerProductSpace.Defs
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Distance after normalization near a unit vector
@@ -29,12 +32,13 @@ Moved from TNLean, `TNLean/MPS/CanonicalForm/FixedPointApproximation/SecondOrder
 commit `021ba0bd19` (Apache-2.0).
 -/
 
+@[expose] public section
+
 /-- Normalizing a nonzero vector at most doubles its distance to a unit vector:
 `‖Φ / ‖Φ‖ - ψ‖ ≤ |1 - ‖Φ‖| + ‖Φ - ψ‖ ≤ 2 ‖Φ - ψ‖`. -/
 theorem norm_inv_norm_smul_sub_le_two_mul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {ψ Φ : E} (hψ : ‖ψ‖ = 1) (hΦ : Φ ≠ 0) :
     ‖(‖Φ‖ : ℂ)⁻¹ • Φ - ψ‖ ≤ 2 * ‖Φ - ψ‖ := by
-  have hpos : 0 < ‖Φ‖ := norm_pos_iff.mpr hΦ
   have hdiff : ‖(‖Φ‖ : ℂ)⁻¹ • Φ - Φ‖ = |1 - ‖Φ‖| := by
     have hs : (‖Φ‖ : ℂ)⁻¹ • Φ - Φ = ((‖Φ‖⁻¹ - 1 : ℝ) : ℂ) • Φ := by
       simp [sub_smul]
@@ -75,7 +79,7 @@ theorem norm_inv_norm_smul_sub_le {E : Type*} [NormedAddCommGroup E] [NormedSpac
 
 section
 
-open scoped Matrix Kronecker ComplexOrder MatrixOrder BigOperators NNReal ENNReal InnerProductSpace
+open scoped Matrix ComplexOrder MatrixOrder BigOperators NNReal ENNReal InnerProductSpace
 
 
 /-- For two unit vectors, the deficit of the real inner product is half their

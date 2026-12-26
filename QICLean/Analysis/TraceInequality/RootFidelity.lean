@@ -3,6 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Algebra.Matrix.MatrixReindex
 import QICLean.Analysis.TraceNorm.Variational
@@ -44,6 +49,8 @@ finite type.
 * Michael M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 8,
   Eq. (8.11), for the variational form of the trace norm.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 

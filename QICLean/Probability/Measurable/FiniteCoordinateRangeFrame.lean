@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Measurable.MatrixRangeFrameMeasurable
+module
+
+public import QICLean.Probability.Measurable.MatrixRangeFrameMeasurable
 import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
 
 /-!
@@ -14,6 +16,8 @@ Borel range frame. Its span is the actual matrix range. This auxiliary
 allows collective trimming to use the physical configuration coordinates
 in ALVV, arXiv:1602.08828v2, Definition `def:trimming`, lines 648–655.
 -/
+
+@[expose] public section
 
 namespace Matrix
 

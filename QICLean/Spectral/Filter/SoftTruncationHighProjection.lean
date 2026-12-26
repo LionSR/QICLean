@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import QICLean.Spectral.Filter.SoftTruncationHardResidual
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 
 /-!
 # A high-energy floor for the actual soft truncation
@@ -21,6 +26,8 @@ It also contains the following results.
   `Matrix.softTruncation_commuting_family_bounds`: estimated-center soft replacements of commuting
   regional matrices.
 -/
+
+@[expose] public section
 
 section SoftTruncationHighProjection
 

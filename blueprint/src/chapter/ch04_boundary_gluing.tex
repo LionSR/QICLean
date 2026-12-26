@@ -8,6 +8,13 @@ its right, and let $W:\mathbb C^B\to\mathcal R$ be an isometry. In the source,
 $W=U_v$ maps $\lvert j\rangle$ to the $j$-th right Schmidt vector of a vector
 $v$ of Schmidt rank $B$.
 
+\begin{tntensors}
+    \tndeclare{x}{state, green, wide=3}
+    \tndeclare{\bar x}{state, green, down, wide=3}
+    \tndeclare{\sigma,X}{gate, green, wide=3}
+    \tndeclare{K,H_L}{gate, orange, wide=2}
+    \tndeclare{W,W^\dagger}{gate, violet}
+\end{tntensors}
 \begin{definition}[Left state and boundary contraction]
     \label{def:boundary_contraction}
     \lean{Matrix.partialTraceFirst, Matrix.conjTranspose_mulVec_gluing}
@@ -16,8 +23,12 @@ $v$ of Schmidt rank $B$.
     $\operatorname{tr}_{\mathcal A}X$ for its partial trace over
     $\mathcal A$, a matrix on $\mathcal S\otimes\mathcal C$. If
     $v=(1\otimes W)x$, then $x=(1\otimes W)^\dagger v$ is the left state of
-    $v$, and $\operatorname{tr}_{\mathcal A}\lvert x\rangle\langle x\rvert$ is
-    its boundary contraction.
+    $v$ and $\operatorname{tr}_{\mathcal A}\lvert x\rangle\langle x\rvert$
+    its boundary contraction:
+    \begin{tnmath}
+        \[ v = \tn[up={\mathcal A,\mathcal S,\mathcal R}]{ | & | & W \\ x & & } \qquad\qquad
+            \operatorname{tr}_{\mathcal A}\lvert x\rangle\langle x\rvert = \tn[trace=y_1]{ x & & \\ \bar x & & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Gluing]
@@ -39,9 +50,11 @@ $v$ of Schmidt rank $B$.
                   -\operatorname{tr}_{\mathcal A}\lvert v\rangle\langle v\rvert\rVert_1
                   =\lVert\operatorname{tr}_{\mathcal A}\sigma
                   -\operatorname{tr}_{\mathcal A}\lvert x\rangle\langle x\rvert\rVert_1$;
-        \item for $H=H_L\otimes1+1\otimes K$, with $H_L$ acting on
-              $\mathcal A\otimes\mathcal S$ and $K$ on
-              $\mathcal S\otimes\mathcal R$,
+        \item for
+              \begin{tnmath}
+                  \[ H = H_L\otimes1+1\otimes K
+                      = \tn[up={\mathcal A,\mathcal S,\mathcal R}]{ H_L & & | } + \tn[up={\mathcal A,\mathcal S,\mathcal R}]{ | & K & } , \]
+              \end{tnmath}
               \begin{align*}
                   \operatorname{Re}\operatorname{tr}(\sigma'H)
                    & \le\operatorname{Re}\operatorname{tr}(\sigma(H_L\otimes1))
@@ -59,14 +72,23 @@ $v$ of Schmidt rank $B$.
 
 \begin{proof}
     \leanok
-    The first part holds because $W^\dagger W=1$. For any matrix $X$,
-    $\operatorname{tr}_{\mathcal A}((1\otimes W)X(1\otimes W)^\dagger)
-        =(1\otimes W)(\operatorname{tr}_{\mathcal A}X)(1\otimes W)^\dagger$, and
-    $\lvert v\rangle\langle v\rvert
-        =(1\otimes W)\lvert x\rangle\langle x\rvert(1\otimes W)^\dagger$; the
-    second part follows since conjugation by an isometry preserves the trace
-    norm. For the third, $(1\otimes W)^\dagger(H_L\otimes1)(1\otimes W)
-        =H_L\otimes1$, and
+    The first part holds because $W^\dagger W=1$:
+    \begin{tnmath}
+        \[ \operatorname{tr}_{\mathcal R}\sigma' = \tn[trace=y_3]{ | & | & W \\ \sigma & & \\ | & | & W^\dagger }
+            = \tn[trace=y_3]{ \sigma & & } = \operatorname{tr}_{\mathbb C^B}\sigma . \]
+    \end{tnmath}
+    For any matrix $X$, the loop over $\mathcal A$ does not meet $W$:
+    \begin{tnmath}
+        \[ \operatorname{tr}_{\mathcal A}\bigl((1\otimes W)X(1\otimes W)^\dagger\bigr) = \tn[trace=y_1]{ | & | & W \\ X & & \\ | & | & W^\dagger }
+            = (1\otimes W)(\operatorname{tr}_{\mathcal A}X)(1\otimes W)^\dagger . \]
+    \end{tnmath}
+    Take $X=\sigma-\lvert x\rangle\langle x\rvert$; conjugation by an isometry
+    preserves the trace norm, which is the second part. For the third, $(1\otimes W)^\dagger(H_L\otimes1)(1\otimes W)
+        =H_L\otimes1$. In
+    \begin{tnmath}
+        \[ \operatorname{tr}\bigl(\sigma'(1\otimes K)\bigr) = \tn[trace=y]{ | & | & W \\ \sigma & & \\ | & | & W^\dagger \\ | & K & } \]
+    \end{tnmath}
+    the loop on the left is the partial trace over $\mathcal A$, so
     $\operatorname{tr}(\sigma'(1\otimes K))
         -\langle v,(1\otimes K)v\rangle
         =\operatorname{tr}\bigl((\operatorname{tr}_{\mathcal A}\sigma'
@@ -128,23 +150,25 @@ $v$ of Schmidt rank $B$.
     finite-dimensional complex coordinate space. Suppose that $u,v$ are
     unit vectors with $\sigma u=\mu u$ and $\sigma v=\nu v$, where
     $\mu,\nu>1/2$. Then there is $z\in\mathbb C$ such that
-    \begin{align}
-        \mu & =\nu,\notag \\
-        v   & =zu,\notag  \\
-        |z| & =1.\notag
-    \end{align}
+    \begin{align*}
+        \mu & =\nu, \\
+        v   & =zu, \\
+        |z| & =1.
+    \end{align*}
     This is an auxiliary uniqueness statement for the leading eigenvector
     in~\cite[Lemma~2.5, source lines 493--505]{Landau2013PolynomialTime}.
 \end{theorem}
 \begin{proof}\leanok
-    Choose an orthonormal eigenbasis $\{b_j\}$ with eigenvalues $\lambda_j$.
-    Positivity and trace one give $\lambda_j\ge0$ and
-    $\sum_j\lambda_j=1$, so at most one index has $\lambda_j>1/2$.
-    If $\sigma w=\alpha w$, then
-    $(\lambda_j-\alpha)\langle b_j,w\rangle=0$ for every $j$.
-    For a unit eigenvector with $\alpha>1/2$, some coefficient is nonzero,
-    and all other coefficients vanish. Both $u$ and $v$ therefore belong
-    to the same one-dimensional eigenspace. Their unit norms give $|z|=1$.
+    Let $a$ be a unit vector with $\sigma a=\alpha a$. The matrix
+    $\sigma-\alpha\lvert a\rangle\langle a\rvert
+        =(1-\lvert a\rangle\langle a\rvert)\sigma(1-\lvert a\rangle\langle a\rvert)$
+    is positive semidefinite with trace $1-\alpha$, so its norm is at most $1-\alpha$, and it
+    agrees with $\sigma$ on $a^\perp$. Hence $\lVert\sigma w\rVert\le(1-\alpha)\lVert w\rVert$ for
+    $w\perp a$. If also $\sigma w=\beta w$ and $\alpha,\beta>1/2$, then
+    $\beta\lVert w\rVert\le(1-\alpha)\lVert w\rVert$ with $1-\alpha<\beta$, so $w=0$.
+    If $\mu\ne\nu$, then $v\perp u$, and $v=0$, a contradiction. Thus $\mu=\nu$, and
+    $w=v-\langle u,v\rangle u$ is orthogonal to $u$ with $\sigma w=\mu w$, so $w=0$ and
+    $v=zu$ with $z=\langle u,v\rangle$. The unit norms give $|z|=1$.
 \end{proof}
 
 \begin{theorem}[The leading eigenvector of a near-optimal left state]
@@ -198,12 +222,12 @@ $v$ of Schmidt rank $B$.
     Under the hypotheses of Theorem~\ref{thm:leading_eigenvector_gluing},
     let $u$ be any unit eigenvector of $\sigma$ with real eigenvalue
     $\mu>1/2$. Its extension $u'=(I\otimes W)u$ satisfies
-    \begin{align}
+    \begin{align*}
         \operatorname{Re}\langle u',Hu'\rangle
-         & \le E_0+2(e+\|K\|\tau),\notag     \\
+         & \le E_0+2(e+\|K\|\tau), \\
         |\langle\Gamma,u'\rangle|
-         & \ge1-2(e+\|K\|\tau)/\Delta.\notag
-    \end{align}
+         & \ge1-2(e+\|K\|\tau)/\Delta.
+    \end{align*}
     This is an auxiliary statement for the arbitrary choice of leading
     eigenvector in~\cite[Lemma~2.5, source lines 493--505]{Landau2013PolynomialTime}.
 \end{theorem}
@@ -214,12 +238,12 @@ $v$ of Schmidt rank $B$.
     bounds for $v'=(I\otimes W)v$.
     By Theorem~\ref{thm:dominant_eigenvector_phase_uniqueness}, $u=zv$ with
     $|z|=1$, hence $u'=zv'$. Consequently
-    \begin{align}
+    \begin{align*}
         \langle u',Hu'\rangle     & =|z|^2\langle v',Hv'\rangle
-        =\langle v',Hv'\rangle,\notag                               \\
+        =\langle v',Hv'\rangle, \\
         |\langle\Gamma,u'\rangle| & =|z|\,|\langle\Gamma,v'\rangle|
-        =|\langle\Gamma,v'\rangle|.\notag
-    \end{align}
+        =|\langle\Gamma,v'\rangle|.
+    \end{align*}
 \end{proof}
 
 \subsection{A minimum under boundary constraints}
@@ -249,12 +273,11 @@ $v$ of Schmidt rank $B$.
     Let $P,H_L$ be matrices on $\mathcal A\otimes\mathcal S$, let $X$ be a
     matrix on $\mathcal S\otimes\mathcal B$, and let $\eta\in\mathbb R$.
     Put $Q=P\otimes1$ and suppose that
-    \begin{align}
+    \begin{align*}
         \mathcal F=\bigl\{\rho:\rho\ge0,\ \operatorname{tr}\rho=1,\
         Q\rho=\rho,\
         \lVert\operatorname{tr}_{\mathcal A}\rho-X\rVert_1\le\eta\bigr\}
-        \notag
-    \end{align}
+    \end{align*}
     is nonempty. Then there is $\sigma\in\mathcal F$ such that
     $E(\sigma)\le E(\rho)$ for every $\rho\in\mathcal F$, where
     $E(\rho)=\operatorname{Re}\operatorname{tr}(\rho(H_L\otimes1))$.
@@ -283,11 +306,11 @@ $v$ of Schmidt rank $B$.
     $x\in(\mathcal A\otimes\mathcal S)\otimes\mathcal B$. Suppose
     $Qx=x$ and $\lVert\operatorname{tr}_{\mathcal A}\rho_x-X\rVert_1\le\eta$.
     Then $E$ has a minimizer $\sigma\in\mathcal F$ satisfying
-    \begin{align}
-        E(\sigma)                                     & \le E(\rho_x), \notag \\
+    \begin{align*}
+        E(\sigma)                                     & \le E(\rho_x), \\
         \lVert\operatorname{tr}_{\mathcal A}\sigma
-        -\operatorname{tr}_{\mathcal A}\rho_x\rVert_1 & \le2\eta. \notag
-    \end{align}
+        -\operatorname{tr}_{\mathcal A}\rho_x\rVert_1 & \le2\eta.
+    \end{align*}
     This gives existence and optimality for the size-trimming optimization
     problem of~\cite[lines 472--476]{Landau2013PolynomialTime}, when the
     chosen boundary matrix is close to that of the pure left state.
@@ -296,15 +319,14 @@ $v$ of Schmidt rank $B$.
     \uses{thm:boundary_density_minimizer_nonempty}
     The matrix $\rho_x$ belongs to $\mathcal F$, so $\mathcal F$ is nonempty.
     Theorem~\ref{thm:boundary_density_minimizer_nonempty} gives a minimizer
-    $\sigma$, and comparison with $\rho_x$ gives
-    $E(\sigma)\le E(\rho_x)$. The triangle inequality gives
-    \begin{align}
+    $\sigma$, with $E(\sigma)\le E(\rho_x)$. The triangle inequality gives
+    \begin{align*}
         \lVert\operatorname{tr}_{\mathcal A}\sigma
         -\operatorname{tr}_{\mathcal A}\rho_x\rVert_1
          & \le\lVert\operatorname{tr}_{\mathcal A}\sigma-X\rVert_1
         +\lVert X-\operatorname{tr}_{\mathcal A}\rho_x\rVert_1
-        \le2\eta. \notag
-    \end{align}
+        \le2\eta.
+    \end{align*}
 \end{proof}
 
 \begin{theorem}[A minimizing density matrix and a leading eigenvector]
@@ -333,7 +355,7 @@ $v$ of Schmidt rank $B$.
     Theorem~\ref{thm:density_max_eigenvector}.
     The identities $Q\sigma=\sigma$ and $\sigma u=\mu u$ give
     $\mu Qu=Q\sigma u=\sigma u=\mu u$.
-    Since $\mu\ne0$, cancellation gives $Qu=u$.
+    Since $\mu\ne0$, $Qu=u$.
 \end{proof}
 
 \begin{lemma}[Trace-norm algebra for Hermitian parts and boundary perturbations]
@@ -355,16 +377,21 @@ $v$ of Schmidt rank $B$.
     For any square complex matrix $A$, its Hermitian part
     $A_{\mathrm H}=\tfrac12(A+A^\dagger)$ is Hermitian, satisfies
     $A=A_{\mathrm H}+i(-iA)_{\mathrm H}$, $\|A_{\mathrm H}\|_1\le\|A\|_1$,
-    and $\|A-A_{\mathrm H}\|_1\le\|A-X\|_1$ for every Hermitian matrix $X$.
+    and $\|X-A_{\mathrm H}\|_1\le\|X-A\|_1$ for every Hermitian matrix $X$.
     \begin{enumerate}
         \item If $A\ge0$, then $\|A\|_1=\operatorname{Re}\operatorname{tr}A$,
               so any two density matrices $A,B$ satisfy $\|A-B\|_1\le 2$,
-              and normalizing a nonzero positive matrix $A$ near a trace-one
-              matrix changes it in trace norm by at most twice its trace
-              defect; in particular, any matrix close to a density matrix
-              admits a nearby density matrix, and compressed energy
-              expectations change by at most the operator norm times the
-              trace-norm distance.
+              and normalizing a nonzero positive matrix $A$ to trace one
+              changes it in trace norm by exactly
+              $\lvert1-\operatorname{tr}A\rvert$. If
+              $\|\sigma-\tau\|_1\le\varepsilon$, then
+              $\lvert\operatorname{tr}\sigma-\operatorname{tr}\tau\rvert
+              \le\varepsilon$ and
+              $\lvert\operatorname{Re}\operatorname{tr}(\sigma K)
+              -\operatorname{Re}\operatorname{tr}(\tau K)\rvert
+              \le\|K\|\varepsilon$ for every matrix $K$. If moreover
+              $\sigma\ge0$ and $\operatorname{tr}\tau=1$, there is a density
+              matrix $\sigma_0$ with $\|\sigma_0-\tau\|_1\le2\varepsilon$.
         \item For a Hermitian matrix $H$,
               $\|H\|_1\le\eta$ if and only if there exist positive
               semidefinite matrices $P,N$ with $H=P-N$ and
@@ -377,6 +404,12 @@ $v$ of Schmidt rank $B$.
     The Hermitian-part bounds follow from $\|A^\dagger\|_1=\|A\|_1$ and the
     triangle inequality. For $A\ge0$, singular values coincide with
     eigenvalues, giving $\|A\|_1=\operatorname{Re}\operatorname{tr}A$.
+    If $\operatorname{tr}A>0$, then $A/\operatorname{tr}A-A$ is a real
+    multiple of $A$ with trace $1-\operatorname{tr}A$, which gives the
+    normalization identity. The trace and energy bounds are
+    $\lvert\operatorname{tr}(YK)\rvert\le\|K\|\,\|Y\|_1$ with
+    $Y=\sigma-\tau$, and normalizing $\sigma$ costs at most a further
+    $\lvert1-\operatorname{tr}\sigma\rvert\le\varepsilon$.
     Decomposing a Hermitian matrix $H=H_+-H_-$ into positive and negative
     spectral parts gives the characterization via $P,N\ge0$. Contractivity
     of $\operatorname{tr}_{\mathcal A}$ follows from contractivity of the
@@ -396,15 +429,19 @@ $v$ of Schmidt rank $B$.
     compressed density matrix with expansion $\widetilde\sigma=Z\sigma Z^\dagger$.
     Then $\operatorname{tr}\widetilde\sigma=\operatorname{tr}\sigma$,
     $\operatorname{Re}\operatorname{tr}(\widetilde\sigma H)
-    =\operatorname{Re}\operatorname{tr}(\sigma Z^\dagger HZ)$, and mapping a
-    vector $u$ to $Zu$ preserves eigenvectors and eigenresidual norms between
-    $\sigma$ and $\widetilde\sigma$. Moreover, Theorem~\ref{thm:leading_eigenvector_gluing}
+    =\operatorname{Re}\operatorname{tr}(\sigma Z^\dagger HZ)$, and
+    $\|\widetilde\sigma Zv-\mu Zv\|=\|\sigma v-\mu v\|$ for every vector $v$
+    and $\mu\in\mathbb C$. If $\widetilde\sigma u=\mu u$ and $ZZ^\dagger u=u$,
+    then $v=Z^\dagger u$ satisfies $Zv=u$, $\|v\|=\|u\|$ and $\sigma v=\mu v$.
+    Moreover, Theorem~\ref{thm:leading_eigenvector_gluing}
     extends to any density matrix $\sigma$ whose left energy exceeds that of
-    $\ketbra{x}{x}$ by at most an objective slack $\varepsilon_{\mathrm{obj}}\ge0$:
-    when $4(e+\varepsilon_{\mathrm{obj}}+\|K\|\tau)<\Delta$, $\sigma$ has a
-    dominant unit eigenvector with eigenvalue exceeding $1/2$ (and in fact
-    bounded below explicitly by the energy slack) whose glued extension
-    satisfies the corresponding energy and ground-state overlap bounds.
+    $\ketbra{x}{x}$ by at most an objective slack $\varepsilon_{\mathrm{obj}}\ge0$.
+    Put $e'=e+\varepsilon_{\mathrm{obj}}+\|K\|\tau$. When $4e'<\Delta$,
+    $\sigma$ has a unit eigenvector $u$ with eigenvalue exceeding $1/2$ whose
+    glued extension $u'=(1\otimes W)u$ has energy at most $E_0+2e'$ and
+    satisfies $\lvert\langle\Gamma,u'\rangle\rvert\ge1-2e'/\Delta$. Without
+    this smallness condition, the largest eigenvalue of $\sigma$ is at least
+    $1-e'/\Delta$.
 \end{lemma}
 \begin{proof}\leanok
     Cyclicity of the trace and $Z^\dagger Z=I$ give the trace, energy,
@@ -412,5 +449,10 @@ $v$ of Schmidt rank $B$.
     objective-slack variant, add $\varepsilon_{\mathrm{obj}}$ to the energy
     budget $e+\|K\|\tau$ in the proof of
     Theorem~\ref{thm:leading_eigenvector_gluing} and apply
-    Theorem~\ref{thm:dominant_low_energy_eigenvector}.
+    Theorem~\ref{thm:dominant_low_energy_eigenvector}. For the bound on the
+    largest eigenvalue, $\sigma'=(1\otimes W)\sigma(1\otimes W)^\dagger$ has
+    energy at most $E_0+e'$, so the gap inequality gives
+    $\langle\Gamma,\sigma'\Gamma\rangle\ge1-e'/\Delta$. The largest eigenvalue
+    of $\sigma'$ is at least this number, and every nonzero eigenvalue of
+    $\sigma'$ is an eigenvalue of $\sigma$.
 \end{proof}

@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-import Mathlib.Tactic.LinearCombination
+module
+
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # The ring of Eisenstein integers
@@ -43,6 +46,8 @@ transport to complex matrices along `Matrix.complexOfRing`, and nonzero elements
 Moved from TNLean, `TNLean/MPS/Examples/Rings/EisensteinRing.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 section
 

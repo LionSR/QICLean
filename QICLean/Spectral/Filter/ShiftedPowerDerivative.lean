@@ -3,9 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 
 /-!
 # Scalar-shift derivatives of positive matrix powers
@@ -19,6 +26,8 @@ These are supporting facts for OpenAI, *Polynomial PEPS approximation of
 gapped square-grid ground states*, September 24, 2026, `03-patches.tex`,
 lines 425–451. No variation in a noncommuting matrix direction is asserted.
 -/
+
+@[expose] public section
 
 /-
 Original scalar-shift derivative and contraction facts supporting OpenAI,

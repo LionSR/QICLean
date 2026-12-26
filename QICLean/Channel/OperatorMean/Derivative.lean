@@ -3,7 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import QICLean.Channel.OperatorMean.Defs
 import QICLean.Channel.OperatorMean.NormDerivative
+import Aesop.Main
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.OperatorMean.PathDerivative
 
 /-!
 # The exact derivative of the filtered norm
@@ -25,6 +33,8 @@ The proof is split as in the source:
 
 The proofs are written from the paper; no Lean source was adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
 open MeasureTheory Set Filter Topology
@@ -190,7 +200,7 @@ theorem hasDerivAt_eval_bind {S : ∀ h, MeanTree (C h)}
     exact (hasDerivAt_geomMean_param (hA h₀) hB p).congr_of_eventuallyEq hev
   | node r l rr ihl ihr =>
     have hL := isHermitian_eval (fun j => (hIn j).isHermitian)
-    have h := hasDerivAt_geomMean_of_hasDerivAt r.2 ihl ihr
+    have h := hasDerivAt_geomMean_of_hasDerivAt r.property ihl ihr
       (fun q => hL _) (fun q => hL _) (posDef_eval hIn _) (posDef_eval hIn _)
     refine h.congr_deriv ?_
     simp only [interpTree, MeanTree.bind, derivLabel, _root_.add_apply,
@@ -324,12 +334,12 @@ theorem continuous_eval_interpTree {S : ∀ h, MeanTree (C h)} {A : H → Matrix
       simp only [interpTree, MeanTree.bind, eval_node, eval_leaf, eval_map_choice, interpInput]
     rw [hfun]
     exact (continuous_iff_continuousAt.mpr fun q =>
-      (hasDerivAt_geomMean_param (hA h₀) hB q).continuousAt).comp continuous_subtype_val
+      (hasDerivAt_geomMean_param (hA h₀) hB q).continuousAt).comp continuous_subtypeVal
   | node r l rr ihl ihr =>
     refine continuous_iff_continuousAt.mpr fun x => ?_
     rw [← continuousWithinAt_univ]
     have hg := (differentiableWithinAt_geomMean (posDef_eval hIn (interpTree l S x))
-      (posDef_eval hIn (interpTree rr S x)) r.2).continuousWithinAt
+      (posDef_eval hIn (interpTree rr S x)) r.property).continuousWithinAt
     exact ContinuousWithinAt.comp (f := fun y : I => ((interpTree l S y).eval (interpInput A A'),
         (interpTree rr S y).eval (interpInput A A'))) hg (ihl.prodMk ihr).continuousWithinAt
       fun y _ => ⟨(posDef_eval hIn (interpTree l S y)).isHermitian,

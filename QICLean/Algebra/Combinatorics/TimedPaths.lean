@@ -3,12 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Finset.Prod
+module
+
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Order.Interval.Finset.Nat
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Tactic.Linarith
-import Mathlib.Data.Finset.Sort
-import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # Counting chronologically labelled charge paths
@@ -21,6 +24,8 @@ backwards, starting at the tested endpoint.
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 309–321, at `openai/math@adc7f124`.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 
@@ -126,7 +131,7 @@ theorem card_ancestry_time_window_le {n r j : ℕ} (hn : 0 < n) (hr : 0 < r)
     (recentChargeTimes k (4 * n * (r * j + 1))).card ≤ 9 * n * r * j := by
   have h := card_recentChargeTimes_le k (4 * n * (r * j + 1))
   have hrj : 1 ≤ r * j := Nat.mul_pos hr hj
-  have hnprod : n ≤ n * (r * j) := by nlinarith
-  nlinarith
+  have hnprod : n ≤ n * (r * j) := by nlinarith only [hrj]
+  linarith
 
 end ManyBody

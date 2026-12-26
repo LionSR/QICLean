@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.TensorPower.InjectionAverage
+module
+
+public import Mathlib.Data.Fin.Tuple.Embedding
+public import QICLean.Representation.TensorPower.InjectionAverage
+import Mathlib.Data.Fintype.CardEmbedding
 import QICLean.Analysis.Norm.KroneckerOperatorNorm
-import Mathlib.Data.Fin.Tuple.Embedding
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Products of injection averages
@@ -35,6 +40,8 @@ copies, and `G_ι H_κ = (G ⊗ H)_{ι ⊔ κ}`. Here the constant is `C_{m,n} =
   Lemma 6.4 (`lem:symbol`), section file `05-replicas.tex`, lines 749–775.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped Kronecker Matrix.Norms.L2Operator
@@ -95,7 +102,7 @@ theorem copyKronecker_apply (G : Matrix (Fin m → Ω) (Fin m → Ω) ℂ)
 /-- `‖G ⊗ H‖ ≤ ‖G‖ ‖H‖`. -/
 theorem l2_opNorm_copyKronecker_le (G : Matrix (Fin m → Ω) (Fin m → Ω) ℂ)
     (H : Matrix (Fin n → Ω) (Fin n → Ω) ℂ) : ‖copyKronecker G H‖ ≤ ‖G‖ * ‖H‖ := by
-  rw [copyKronecker, l2_opNorm_reindex_equiv]
+  rw [copyKronecker, l2_opNorm_reindex]
   have : G ⊗ₖ H = (G ⊗ₖ (1 : Matrix (Fin n → Ω) (Fin n → Ω) ℂ)) *
       ((1 : Matrix (Fin m → Ω) (Fin m → Ω) ℂ) ⊗ₖ H) := by
     rw [← mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul]

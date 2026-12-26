@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Geometry.Basic
-import Mathlib.Data.Finset.Card
+module
+
+public import QICLean.Circuit.Geometry.Basic
+public import Mathlib.Data.Finset.Card
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Data.Fintype.Powerset
+import Mathlib.Order.SuccPred.Nat
 
 /-!
 # The geometry of all finite sets of sites
@@ -31,6 +35,8 @@ region is defined on this geometry.
 * `QuantumCircuit.Geometry.subsets_cost_pos_iff` — a cell has positive cost exactly when it is
   not a single site.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit.Geometry
 

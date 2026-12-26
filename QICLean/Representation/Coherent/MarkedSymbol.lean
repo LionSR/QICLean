@@ -3,7 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Coherent.Symbol
+module
+
+public import QICLean.Representation.Coherent.Symbol
+import Mathlib.Data.Fintype.CardEmbedding
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Representation.SchurWeyl.Commutant
+import QICLean.Representation.TensorPower.InjectionProduct
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Operator-valued symbols of marked-copy words
@@ -37,6 +46,8 @@ symbol `θ ↦ ⟨θ, F(θ) θ⟩`.
   Lemma 6.4 (`lem:symbol`), section file `05-replicas.tex`, lines 749–812.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Finset Filter
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
@@ -87,10 +98,11 @@ theorem commute_placeOp_siteOp (ι : Fin m ↪ Fin k) (G : Matrix (Fin m → Ω)
     {j : Fin k} (hj : ∀ a, ι a ≠ j) (A : Matrix Ω Ω ℂ) :
     Commute (placeOp ι G) (siteOp j A) := by
   classical
-  have key : ∀ x y : Fin k → Ω, (placeOp ι G * siteOp j A) x y =
-      G (x ∘ ι) (y ∘ ι) * A (x j) (y j) *
+  -- The entries of `G_ι a^{(j)}`; the other order follows by taking adjoints.
+  have key : ∀ (G : Matrix (Fin m → Ω) (Fin m → Ω) ℂ) (A : Matrix Ω Ω ℂ) (x y : Fin k → Ω),
+      (placeOp ι G * siteOp j A) x y = G (x ∘ ι) (y ∘ ι) * A (x j) (y j) *
         if ∀ i, (∀ a, ι a ≠ i) → i ≠ j → x i = y i then 1 else 0 := by
-    intro x y
+    intro G A x y
     rw [Matrix.mul_apply, Finset.sum_eq_single (Function.update y j (x j))]
     · rw [placeOp_apply', siteOp_apply]
       have h1 : (Function.update y j (x j)) ∘ ι = y ∘ ι := funext fun a => by
@@ -122,46 +134,16 @@ theorem commute_placeOp_siteOp (ι : Fin m ↪ Fin k) (G : Matrix (Fin m → Ω)
         · rw [Function.update_of_ne hij]; exact hzy i hij
       · rw [ite_eq_right hzy, mul_zero]
     · simp
-  have key' : ∀ x y : Fin k → Ω, (siteOp j A * placeOp ι G) x y =
-      G (x ∘ ι) (y ∘ ι) * A (x j) (y j) *
-        if ∀ i, (∀ a, ι a ≠ i) → i ≠ j → x i = y i then 1 else 0 := by
-    intro x y
-    rw [Matrix.mul_apply, Finset.sum_eq_single (Function.update x j (y j))]
-    · rw [placeOp_apply', siteOp_apply]
-      have h1 : (Function.update x j (y j)) ∘ ι = x ∘ ι := funext fun a => by
-        simp [Function.update_of_ne (hj a)]
-      rw [h1, ite_eq_left (fun i hi => (Function.update_of_ne hi _ _).symm), Function.update_self]
-      by_cases hc : ∀ i, (∀ a, ι a ≠ i) → i ≠ j → x i = y i
-      · rw [ite_eq_left, ite_eq_left hc]
-        · ring
-        · intro i hi
-          by_cases hij : i = j
-          · subst hij; simp
-          · rw [Function.update_of_ne hij]; exact hc i hi hij
-      · rw [ite_eq_right, ite_eq_right hc]
-        · ring
-        · intro h
-          apply hc
-          intro i hi hij
-          have := h i hi
-          rwa [Function.update_of_ne hij] at this
-    · intro z _ hz
-      rw [siteOp_apply]
-      by_cases hzx : ∀ i, i ≠ j → x i = z i
-      · rw [ite_eq_left hzx, placeOp_apply', ite_eq_right, mul_zero, mul_zero]
-        intro h
-        apply hz
-        funext i
-        by_cases hij : i = j
-        · subst hij; rw [Function.update_self]; exact h _ hj
-        · rw [Function.update_of_ne hij]; exact (hzx i hij).symm
-      · rw [ite_eq_right hzx, zero_mul]
-    · simp
   ext x y
-  rw [key, key']
+  have h : (siteOp j A * placeOp ι G) x y = star ((placeOp ι Gᴴ * siteOp j Aᴴ) y x) := by
+    rw [← conjTranspose_apply, conjTranspose_mul, conjTranspose_placeOp, conjTranspose_siteOp,
+      conjTranspose_conjTranspose, conjTranspose_conjTranspose]
+  rw [h, key, key]
+  simp only [conjTranspose_apply, star_mul', star_star, apply_ite star, star_one, star_zero,
+    @eq_comm _ (y _)]
 
 theorem l2_opNorm_oneCopy (a : Matrix Ω Ω ℂ) : ‖oneCopy a‖ = ‖a‖ := by
-  rw [oneCopy, l2_opNorm_reindex_equiv]
+  rw [oneCopy, l2_opNorm_reindex]
 
 /-- **An injection average almost commutes with a one-copy operator**:
 `‖[𝒯_{k,r}(G), a^{(j)}]‖ ≤ 2r ‖G‖ ‖a‖ / k`, since only placements meeting `j` fail to
@@ -485,7 +467,6 @@ theorem mul (hX : HasMarkedSymbol X F) (hX' : HasMarkedSymbol X' F') :
   obtain ⟨M', hM0', hM'⟩ := hY'.norm_le
   obtain ⟨Z, hZ, D, hD⟩ := hY.exists_mul hY'
   refine ⟨Z, hZ, M * C' + C * M' + D, fun k => ?_⟩
-  have hk : (0 : ℝ) < k + 1 := by positivity
   have hexp : X k * X' k - Z k =
       X k * (X' k - Y' k) + (X k - Y k) * Y' k + (Y k * Y' k - Z k) := by noncomm_ring
   rw [hexp]

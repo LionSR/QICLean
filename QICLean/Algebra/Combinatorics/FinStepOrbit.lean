@@ -3,12 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Algebra.GroupWithZero.Nat
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Group.Fin.Basic
-import Mathlib.Data.Nat.ModEq
-import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.Fintype.Prod
+import Mathlib.Data.Nat.ModEq
+import Mathlib.Algebra.Group.Fin.Basic
 
 /-!
 # Coordinates for a cyclic step
@@ -33,6 +38,8 @@ Moved from TNLean, `TNLean/Algebra/FinStepOrbit.lean` at commit `49b78ed821` (Ap
 * `Fin.exists_stepOrbit_phases`: roots of unity assigned to the orbits are products of
   consecutive local factors.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

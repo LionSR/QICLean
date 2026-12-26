@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 import QICLean.Channel.Dilation.Stinespring
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.StrongSubadditivity.Basic
+import QICLean.Entropy.StrongSubadditivity.StrongSubadditivityPosDef
 
 /-!
 # Data processing for bipartite mutual information
@@ -37,6 +40,8 @@ subadditivity.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Appendix C, lines 1338--1340
 -/
+
+@[expose] public section
 
 section MutualInformationMonotone
 
@@ -575,7 +580,7 @@ theorem IsChannel.mutualInformation_tensorMapId_le
           _root_.mutualInformation
             ((Matrix.tensorMapId S ρ).submatrix Prod.swap Prod.swap)
             (hσ.isHermitian.submatrix Prod.swap) := by
-        exact Entropy.mutualInformation_congr hC _ _
+        simp only [hC]
       _ = _root_.mutualInformation (Matrix.tensorMapId S ρ)
           hσ.isHermitian :=
         mutualInformation_submatrix_swap

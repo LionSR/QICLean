@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Data.Fintype.Card
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Rank from a factorization and an identity minor
@@ -21,6 +24,8 @@ Moved from TNLean, `TNLean/MPS/MPU/Circuit/Gates/FiniteAlphabetRows.lean` at com
 (Apache-2.0).
 -/
 
+@[expose] public section
+
 namespace Matrix
 
 variable {R m n k : Type*} [Field R] [Finite n] [Fintype k] [DecidableEq k]
@@ -34,7 +39,7 @@ theorem rank_eq_card_of_eq_mul_of_submatrix_eq_one (M : Matrix m n R) (A : Matri
   refine le_antisymm ?_ ?_
   · rw [hM]
     exact (rank_mul_le_left A B).trans (rank_le_card_width A)
-  · have h := rank_submatrix_le M r c
+  · have h := rank_submatrix_le_of_finite_width M r c
     rwa [hsub, rank_one] at h
 
 end Matrix
@@ -93,7 +98,7 @@ theorem card_range_le_pow_of_rank_le [Finite n] (M : Matrix m n K) (S : Finset K
     (Set.range M).Finite ∧ Nat.card (Set.range M) ≤ S.card ^ D := by
   exact ⟨(M.card_range_le_pow_rank S hM).1,
     (M.card_range_le_pow_rank S hM).2.trans
-      (pow_le_pow_right' (Finset.one_le_card.mpr hS) hD)⟩
+      (pow_le_pow_right (Finset.one_le_card.mpr hS) hD)⟩
 
 /-- A factorization through a finite bond bounds the number of finite-alphabet cut rows. -/
 theorem card_range_mul_le_pow [Finite n] (b : Type*) [Fintype b] (A : Matrix m b K)
@@ -129,7 +134,7 @@ variable {K m n p q : Type*} [Field K] [Fintype p] [Fintype q]
 /-- An affine function of the entrywise product of two bond factorizations
 factors through the product bond together with one constant coordinate.
 This is the factorization step in the proof of Lemma 2 of
-`docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
 theorem exists_hadamard_affine_factorization (A : Matrix m p K) (B : Matrix p n K)
     (C : Matrix m q K) (E : Matrix q n K) (s t : K) :
     ∃ P : Matrix m ((p × q) ⊕ Unit) K,
@@ -155,7 +160,7 @@ theorem exists_hadamard_affine_factorization (A : Matrix m p K) (B : Matrix p n 
 /-- A zero-one affine product of bond sizes `p` and `q` has at most
 `2 ^ (card p * card q + 1)` residual rows, independently of its scalar coefficients.
 This is the Boolean-selector estimate in Lemma 2 of
-`docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
+TNLean `docs/audits/2026-10-02_mpu_diagonal_circuits.tex`. -/
 theorem card_range_hadamard_affine_le_two_pow [Finite n]
     (A : Matrix m p K) (B : Matrix p n K)
     (C : Matrix m q K) (E : Matrix q n K) (s t : K)

@@ -3,6 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
 import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
 import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
 
@@ -13,6 +16,8 @@ Reeb–Kastoryano–Wolf, Definition 3 and Equation (11), take the supremum
 over all nonzero cone inputs. The interior-input convention omits
 boundary kernels, which can make the two values differ.
 -/
+
+@[expose] public section
 
 open Set
 open scoped ENNReal
@@ -86,5 +91,18 @@ theorem projectiveDiameterNonzeroInputs_ne_top_iff
   · rintro ⟨hd, hk⟩
     rw [← projectiveDiameter_eq_nonzeroInputs_of_ne_zero hs hT₀ hT hu hk]
     exact hd
+
+/-- **Monotonicity in the cones** (arXiv:1102.5170, Section 4). The projective diameter does not
+increase when the input cone is restricted to a subcone and the output cone is enlarged. -/
+theorem projectiveDiameterNonzeroInputs_le_of_le {C' : ProperCone ℝ E} {K' : ProperCone ℝ F}
+    (hs : (K : ConvexCone ℝ F).Salient) (hC : C' ≤ C) (hK : K' ≤ K) {T : E →ₗ[ℝ] F}
+    (hT : ∀ x ∈ C', T x ∈ K') :
+    C'.projectiveDiameterNonzeroInputs K T ≤ C.projectiveDiameterNonzeroInputs K T ∧
+      C'.projectiveDiameterNonzeroInputs K T ≤ C'.projectiveDiameterNonzeroInputs K' T :=
+  ⟨iSup_le fun ⟨_, hx, hx₀⟩ ↦ iSup_le fun ⟨_, hy, hy₀⟩ ↦
+      projectiveEDist_map_le_diameter_nonzero_inputs (hC hx) hx₀ (hC hy) hy₀,
+    iSup_le fun ⟨_, hx, hx₀⟩ ↦ iSup_le fun ⟨_, hy, hy₀⟩ ↦
+      (projectiveEDist_le_of_le hs hK (hT _ hx) (hT _ hy)).trans
+        (projectiveEDist_map_le_diameter_nonzero_inputs hx hx₀ hy hy₀)⟩
 
 end ProperCone

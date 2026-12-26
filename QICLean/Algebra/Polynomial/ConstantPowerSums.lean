@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Order.Archimedean.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Analysis.Complex.Order
+module
+
+public import Mathlib.Algebra.Order.Archimedean.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Analysis.Complex.Order
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Basic.Complex.BigOperators
 
 /-!
@@ -36,6 +39,8 @@ $\{0, 1\}$.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
   Section 4.5, lines 995--1010
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexOrder
 
@@ -80,7 +85,7 @@ theorem eq_zero_or_eq_one_of_forall_sum_pow_eq {x : ι → ℝ} (hx : ∀ k, 0 �
       exact mul_le_of_le_one_left (hx k) (hle k)
     linarith
   have hj := (Finset.sum_eq_zero_iff_of_nonneg hterm).mp hzero j (Finset.mem_univ j)
-  rcases mul_eq_zero.mp (show x j * (1 - x j) = 0 by nlinarith) with h | h
+  rcases mul_eq_zero.mp (show x j * (1 - x j) = 0 by linarith) with h | h
   · exact Or.inl h
   · exact Or.inr (by linarith)
 

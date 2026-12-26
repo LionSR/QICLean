@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.LowEnergyBasisUniform
-import QICLean.ManyBody.Hamiltonian.Translation
+module
+
+public import QICLean.ManyBody.Hamiltonian.Translation
+public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+public import Mathlib.Analysis.Normed.Operator.LinearIsometry
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Operator.Mul
 import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
 import Mathlib.Analysis.Polynomial.MahlerMeasure
-import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-import Mathlib.Analysis.Normed.Operator.LinearIsometry
-import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Operator.Mul
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Low-energy commutators of translation-invariant interactions
@@ -46,6 +48,8 @@ Moved from TNLean (`e113e005`): `TNLean/Lattice/TranslationFiniteOrbit.lean`,
 `TranslationSupercellTruncated.lean`. Changes as in `Translation`; the definition `truncatedTerm`
 is replaced by its expression.
 -/
+
+@[expose] public section
 
 section FiniteOrbit
 
@@ -293,7 +297,7 @@ theorem norm_groundCompression_commutator_le_of_norm_sub_le
     have hε : ‖Mi - gaussianFilteredTerm r ΔE H hi‖ ≤ εi := by rw [norm_sub_rev]; exact hεi
     have h1 := mul_le_mul hε hMj (norm_nonneg _) ((norm_nonneg _).trans hε)
     change ‖(A' - A) * B' - B' * (A' - A)‖ ≤ _ at hc
-    nlinarith
+    linarith
   have e2 : ‖A * (B' - Bc) - (B' - Bc) * A‖ ≤ 2 * ‖hi‖ * εj := by
     have hc := norm_groundCompression_commutator_le_two_mul H E₀ hi
       (Mj - gaussianFilteredTerm r ΔE H hj)
@@ -303,7 +307,7 @@ theorem norm_groundCompression_commutator_le_of_norm_sub_le
     have hε : ‖Mj - gaussianFilteredTerm r ΔE H hj‖ ≤ εj := by rw [norm_sub_rev]; exact hεj
     have h1 := mul_le_mul (le_refl ‖hi‖) hε (norm_nonneg _) (norm_nonneg _)
     change ‖A * (B' - Bc) - (B' - Bc) * A‖ ≤ _ at hc
-    nlinarith
+    linarith
   have h3 := norm_add₃_le (a := A * Bc - Bc * A) (b := (A' - A) * B' - B' * (A' - A))
     (c := A * (B' - Bc) - (B' - Bc) * A)
   linarith
@@ -441,7 +445,7 @@ theorem norm_groundCompression_commutator_le_of_momenta_exp
       linarith
     have hexp : 1 ≤ Real.exp (-(commutatorRate R vR b₀ ΔE *
         (((n / 2 : ℕ) : ℝ) - N - 2 * R))) :=
-      Real.one_le_exp (by nlinarith)
+      Real.one_le_exp (by nlinarith only [hγ, hlength])
     have hpref : 0 ≤ commutatorConst R vR b₀ Kg kg * ‖Φ.term i‖ * ‖Φ.term j‖ := by positivity
     calc
       _ ≤ 2 * ‖Φ.term i‖ * ‖Φ.term j‖ := by
@@ -551,7 +555,7 @@ private theorem finiteOrbit_support_radius_lower (L ρ : ℕ) :
     exact_mod_cast (show L ≤ 2 * (L / 2) + 1 by omega)
   have hsub : ((L / 2 : ℕ) : ℝ) ≤ ((L / 2 - 2 * ρ : ℕ) : ℝ) + 2 * (ρ : ℝ) := by
     exact_mod_cast (show L / 2 ≤ (L / 2 - 2 * ρ) + 2 * ρ by omega)
-  nlinarith
+  linarith
 
 
 
@@ -618,7 +622,6 @@ theorem norm_groundCompression_commutator_le_finite_translation_exp
     have hBg : sitePermOp (α := α) (MulAction.toPerm g) * B * (sitePermOp (α := α)
         (MulAction.toPerm g))ᴴ ∈
         supportedOperators (fun _ ↦ α) Yg := by
-      have heq : ((MulAction.toPerm g).toEmbedding : V → V) = (g • ·) := rfl
       simpa only [Yg, Finset.map_eq_image, Equiv.coe_toEmbedding] using
         sitePermOp_mul_mul_conjTranspose_mem_supportedOperators (MulAction.toPerm g) hB
     have hYg (y : V) (hy : y ∈ Yg) : G.edist (g • j) y ≤ ρ := by

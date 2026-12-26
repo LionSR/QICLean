@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Basis.VectorSpace
+module
+
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import QICLean.Algebra.Unitary.UnitaryFactorizationComparison
 import QICLean.Algebra.Unitary.MatrixGramUnitary
-import QICLean.Representation.GaussOperator
 
 /-!
 # Prescribed defect maps and their full unitary completion class
@@ -39,6 +41,8 @@ Moved from TNLean, `TNLean/Algebra/UnitaryCompletionClass.lean` at commit `49b78
 setting of the source in which they arise, and the namespace `TNLean.Algebra` becomes
 `GaussLaw`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

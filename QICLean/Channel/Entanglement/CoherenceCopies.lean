@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.SeparableOperationTensor
+module
+
+public import QICLean.Channel.Entanglement.SeparableOperationTensor
 
 /-!
 # Taking powers of local matrix filters
@@ -11,6 +13,8 @@ import QICLean.Channel.Entanglement.SeparableOperationTensor
 First take independent copies on each party. Then regroup the input copies
 into blocks. The same index equivalence acts on the filtered joint matrix.
 -/
+
+@[expose] public section
 
 open scoped Kronecker Matrix
 open Matrix

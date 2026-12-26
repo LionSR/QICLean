@@ -1,10 +1,18 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.AntisymmetricTransposeDepolarizing
+module
+
+public import QICLean.Channel.Positive.AntisymmetricTransposeDepolarizing
+public import QICLean.Channel.Positive.TransposeDepolarizing
 import QICLean.Channel.Positive.DepolarizingProjective
-import QICLean.Channel.Positive.TransposeDepolarizing
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.Choi.Jamiolkowski
+import QICLean.Channel.Choi.JamiolkowskiSpectrum
+import QICLean.Channel.TraceNormContractivity
 
 /-!
 # The transpose-depolarizing line
@@ -14,6 +22,8 @@ of Datta, Holevo and Suhov, equations (1)–(6). On this line the trace-memory
 coefficient and the best minorants in state order and completely positive
 order have exact, piecewise-linear formulas.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder MatrixOrder Kronecker BigOperators
 
@@ -82,7 +92,7 @@ theorem transposeDepolarizing_lowerEndpoint (hd : 2 ≤ d) :
 
 /-- With the normalized Choi convention, the residual has the swap term
 and the trace-and-prepare subtraction both divided by the input dimension. -/
-theorem choiMatrix_transposeDepolarizing_sub_tracePrepare [NeZero d]
+theorem choiMatrix_transposeDepolarizing_sub_tracePrepare
     (t : ℝ) (B : Mat) :
     ChoiRectangular.choiMatrix (transposeDepolarizing d t - tracePrepareMap B) =
       (1 / (d : ℂ)) •
@@ -97,8 +107,7 @@ theorem choiMatrix_transposeDepolarizing_sub_tracePrepare [NeZero d]
     ChoiRectangular.choiMatrix_smul, ChoiRectangular.choiMatrix_smul,
     choiMatrix_tracePrepareMap, choiMatrix_tracePrepareMap,
     one_kronecker_one]
-  have h := ChoiJamiolkowski.choiMatrix_transposeLinearMapComplex_eq_swap
-    (Nat.pos_of_ne_zero (NeZero.ne d))
+  have h := ChoiJamiolkowski.choiMatrix_transposeLinearMapComplex_eq_swap (D := d)
   change ChoiRectangular.choiMatrix (transposeLinearMapComplex (Fin d)) = _ at h
   rw [h, smul_sub, smul_add]
   module
@@ -159,9 +168,9 @@ private theorem transposeDepolarizing_cp_trace_caps (hDim : 2 ≤ d) (t : ℝ) (
   have hdR : (2 : ℝ) ≤ d := by exact_mod_cast hDim
   constructor
   · apply le_of_mul_le_mul_left _ (show (0 : ℝ) < d + 1 by linarith)
-    nlinarith only [hpR]
+    linarith only [hpR]
   · apply le_of_mul_le_mul_left _ (show (0 : ℝ) < d - 1 by linarith)
-    nlinarith only [hmR]
+    linarith only [hmR]
 
 private theorem transposeDepolarizing_cp_scalar_minorant [NeZero d]
     (t c : ℝ) (hc : c ≤ a t - |t|) :

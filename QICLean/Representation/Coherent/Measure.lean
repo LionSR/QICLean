@@ -3,8 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Representation.Coherent.Resolution
+public import QICLean.Representation.TensorPower.Action
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import QICLean.Representation.Coherent.HusimiIdentity
 import QICLean.Analysis.TraceInequality.TraceMulBound
+import QICLean.Representation.Permutation.TrivialLabel
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Analysis.Matrix.Order
+import QICLean.Representation.Permutation.IsotypicDimension
 
 /-!
 # The coherent measure of a symmetric density matrix
@@ -22,6 +32,8 @@ the image of the Haar measure under `U ↦ U e_a`, and `coherentIntegral a σ φ
 ## Main declarations
 
 * `TensorPower.coherentIntegral` — `∫ φ dμ_σ`.
+* `TensorPower.symDim`, `TensorPower.realCoherentIntegral` — the dimension `D_k` and the integral
+  of a real function.
 * `TensorPower.coherentIntegral_one` — `μ_σ` has total mass one.
 * `TensorPower.coherentIntegral_trace_coherentProj` — the finite-copy identity in this notation.
 * `TensorPower.norm_coherentIntegral_trace_coherentProj_le` —
@@ -33,6 +45,8 @@ the image of the Haar measure under `U ↦ U e_a`, and `coherentIntegral a σ φ
   section file `05-replicas.tex`, lines 596–606 and 719–727.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Finset MeasureTheory
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
@@ -49,8 +63,21 @@ noncomputable def coherentIntegral (a : Ω) (σ : Matrix (Fin k → Ω) (Fin k �
     ∫ U, (σ * coherentProj k ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1)).trace *
       φ ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) ∂(unitaryHaar Ω)
 
-omit [Fintype Ω] [DecidableEq Ω] in
-theorem trace_coherentProj [Fintype Ω] (θ : Ω → ℂ) :
+/-- The dimension `D_k = dim 𝒮_k` of the symmetric subspace. -/
+noncomputable abbrev symDim (Ω : Type*) [Fintype Ω] [DecidableEq Ω] (k : ℕ) : ℕ :=
+  Module.finrank ℂ (invariantSubspace (copyPerm Ω k))
+
+/-- The coherent integral `∫ f dμ_σ = D_k ∫ f(θ) Tr(σ P_{θ,k}) dθ`, with `θ = U e_a` for
+Haar-distributed unitaries `U` (`06-transport.tex`, display `transport:coherent-measure`,
+lines 364--373). This is the real-valued form, for real integrands, of
+`TensorPower.coherentIntegral`. -/
+noncomputable def realCoherentIntegral (k : ℕ) (a : Ω) (ρ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ)
+    (f : (Ω → ℂ) → ℝ) : ℝ :=
+  (symDim Ω k : ℝ) * ∫ U, f ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) *
+    (ρ * coherentProj k ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1)).trace.re ∂(unitaryHaar Ω)
+
+omit [DecidableEq Ω] in
+theorem trace_coherentProj (θ : Ω → ℂ) :
     (coherentProj k θ).trace = (θ ⬝ᵥ star θ) ^ k := by
   rw [coherentProj, trace_vecMulVec]
   simp only [dotProduct, tensorVec, Pi.star_apply, star_prod, ← Finset.prod_mul_distrib]
@@ -81,8 +108,7 @@ theorem trace_symProj_ne_zero (a : Ω) : (symProj (copyPerm Ω k)).trace ≠ 0 :
   obtain ⟨l₀, hl₀⟩ := exists_labelProj_eq_symProj (G := Equiv.Perm (Fin k)) (X := Fin k → Ω)
   have hzero : symProj (copyPerm Ω k) = 0 := by
     rw [← hl₀] at h0 ⊢
-    exact eq_zero_of_isHermitian_of_mul_self_of_trace (isHermitian_labelProj _ l₀)
-      (labelProj_mul_self _ l₀) h0
+    exact eq_zero_of_mul_self_of_trace_eq_zero (labelProj_mul_self _ l₀) h0
   have hv := symProj_mulVec_of_mem (copyPerm Ω k)
     (tensorVec_mem_symmetricSubspace (k := k) (Pi.single a (1 : ℂ)))
   rw [hzero, zero_mulVec] at hv

@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.RelativePin
-import QICLean.ManyBody.Replica.Symbol.SkewSymbolBound
-import QICLean.ManyBody.Entropy.MovementEtaRegional
+module
+
+public import QICLean.ManyBody.Replica.RelativePin
+public import QICLean.ManyBody.Replica.Symbol.SkewSymbolBound
+public import QICLean.ManyBody.Entropy.MovementEtaRegional
+import QICLean.Entropy.VonNeumann.Bipartite
 
 /-!
 # Lemmas 6.3 and 6.4 with the entropy in region form
@@ -34,6 +37,8 @@ The proofs are written from the paper; no Lean source was adapted.
 * `TensorPower.SkewPartition.eventually_re_trace_skewOperator_le_regionalMovementEta` — the skew
   bound with `η_θ` in region form, and `..._swap` with the outer parts exchanged.
 -/
+
+@[expose] public section
 
 open Matrix Entropy Entropy.ConditionalSkew Entropy.MarginalPhase PermutationRepresentation
 open scoped Kronecker ComplexOrder MatrixOrder

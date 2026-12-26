@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.OwnerMap
-import QICLean.Circuit.Party.Syntax.Local
+module
+
+public import QICLean.Circuit.Party.Syntax.OwnerMap
+public import QICLean.Circuit.Party.Syntax.Word
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import QICLean.Analysis.Norm.PiKroneckerNorm
 
 /-!
 # Words read on blocks of parties
@@ -40,6 +44,8 @@ system (`Word.op_coarsen`); its sources are those mapped by `SourceInventory.map
   lines 383–448 (the affected and exterior systems), lines 409–417 (internal source
   preparations).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator
@@ -138,13 +144,13 @@ def coarse (f : P → Q) (g : SourceGate D X Y) (h : f g.left ≠ f g.right) :
   vector := g.vector
   cell_eq := g.image_eq f
   leftEquiv := freshBlockEquiv (by simp)
-    (fun _ hv hve ↦ g.outside _ (notMem_of_mem_block f g h (.inl ⟨rfl, rfl⟩) hv hve))
+    (fun _ hv hve ↦ g.outside _ (by exact notMem_of_mem_block f g h (.inl ⟨rfl, rfl⟩) hv hve))
     g.leftEquiv
   rightEquiv := freshBlockEquiv (by simp)
-    (fun _ hv hve ↦ g.outside _ (notMem_of_mem_block f g h (.inr ⟨rfl, rfl⟩) hv hve))
+    (fun _ hv hve ↦ g.outside _ (by exact notMem_of_mem_block f g h (.inr ⟨rfl, rfl⟩) hv hve))
     g.rightEquiv
   outside := blockSystem_eq_of_notMem f fun _ hv ↦
-    g.outside _ (notMem_of_notMem_blockPreimage f hv)
+    g.outside _ (by exact notMem_of_notMem_blockPreimage f hv)
 
 /-- Reading a source on blocks keeps its vector and moves its endpoints to their blocks. -/
 @[simp] theorem toPairSource_coarse (f : P → Q) (g : SourceGate D X Y)
@@ -234,7 +240,7 @@ variable (f : P → Q)
 
 omit [DecidableEq P] in
 /-- A cell inside one block lies in the preimage of that block. -/
-private theorem subset_blockPreimage {D : Finset P} {b : Q} (hD : ∀ s ∈ D, f s = b) :
+theorem subset_blockPreimage {D : Finset P} {b : Q} (hD : ∀ s ∈ D, f s = b) :
     D ⊆ blockPreimage f {b} :=
   fun s hs ↦ by simpa using hD s hs
 
@@ -249,7 +255,7 @@ private theorem forall_mem_cell {D : Finset P} {X Y : P → Type} (g : SourceGat
 
 omit [DecidableEq P] in
 /-- Two systems agreeing outside a cell inside the block `b` agree outside that block. -/
-private theorem eq_of_notMem_blockPreimage {D : Finset P} {X Y : P → Type} {b : Q}
+theorem eq_of_notMem_blockPreimage {D : Finset P} {X Y : P → Type} {b : Q}
     (hD : ∀ s ∈ D, f s = b) (hY : ∀ s ∉ D, Y s = X s) :
     ∀ v ∉ blockPreimage f {b}, Y v = X v :=
   fun v hv ↦ hY v fun hvD ↦ hv (subset_blockPreimage f hD hvD)
@@ -265,9 +271,9 @@ noncomputable def coarsen : {X Y : P → Type} → [∀ p, Fintype (X p)] → [�
     if h : f g.left = f g.right then
       .localOp (f g.left)
         (fun b hb ↦ blockSystem_eq_of_notMem f (D' := {f g.left})
-          (eq_of_notMem_blockPreimage f (forall_mem_cell f g h) hY) b
+          (eq_of_notMem_blockPreimage f (by exact forall_mem_cell f g h) hY) b
           (Finset.notMem_singleton.mpr hb))
-        (subregionPlaceBetween (subset_blockPreimage f (forall_mem_cell f g h)) hY
+        (subregionPlaceBetween (subset_blockPreimage f (by exact forall_mem_cell f g h)) hY
           g.regionMatrix)
     else .gate (D.image f) (g.coarse f h).outside (g.coarse f h)
   | _, _, _, _, @PartyCircuit.localOp _ _ _ _ _ _ p hY A =>

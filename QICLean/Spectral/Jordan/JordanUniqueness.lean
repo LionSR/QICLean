@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Spectral.Jordan.ConditionNumber
 import QICLean.Analysis.Norm.L2OpNormReindex
 import QICLean.Spectral.Jordan.JordanBasis
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 
 /-!
@@ -60,6 +65,8 @@ From uniqueness we deduce:
   (`Notes/WolfNoteTexSource/ch08_distance_measures.tex`).
 -/
 
+@[expose] public section
+
 noncomputable section
 
 open Matrix Module
@@ -73,98 +80,30 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 private theorem finrank_ker_nilpotentShift_pow (d m : ℕ) :
     Module.finrank ℂ (LinearMap.ker ((nilpotentShift d ^ m).mulVecLin)) = min d m := by
-  let S : Submodule ℂ (Fin d → ℂ) := LinearMap.ker ((nilpotentShift d ^ m).mulVecLin)
-  have hmem : ∀ v : Fin d → ℂ, v ∈ S ↔ ∀ j : Fin d, m ≤ (j : ℕ) → v j = 0 := by
-    intro v
-    rw [LinearMap.mem_ker, mulVecLin_apply]
-    constructor
-    · intro hv j hj
-      have hi : (j : ℕ) - m < d := by omega
-      have h0 := congrFun hv ⟨(j : ℕ) - m, hi⟩
-      rw [Matrix.mulVec, dotProduct, Pi.zero_apply] at h0
-      have hsingle :
-          ∑ x : Fin d, (nilpotentShift d ^ m) ⟨(j : ℕ) - m, hi⟩ x * v x = v j := by
-        rw [Finset.sum_eq_single j]
-        · rw [nilpotentShift_pow_apply]
-          have heq : (j : ℕ) = (j : ℕ) - m + m := by omega
-          rw [ite_eq_left heq, one_mul]
-        · intro x _ hxj
-          rw [nilpotentShift_pow_apply]
-          have hne : (x : ℕ) ≠ (j : ℕ) - m + m := by
-            intro heq
-            exact hxj (Fin.ext (by omega))
-          rw [ite_eq_right hne, zero_mul]
-        · intro hj_not
-          exact absurd (Finset.mem_univ j) hj_not
-      rwa [hsingle] at h0
-    · intro hv
-      ext i
-      rw [Matrix.mulVec, dotProduct, Pi.zero_apply]
-      refine Finset.sum_eq_zero fun x _ ↦ ?_
-      rw [nilpotentShift_pow_apply]
-      split_ifs with hx
-      · rw [one_mul, hv x (by omega)]
-      · rw [zero_mul]
-  let emb : Fin (min d m) → Fin d := fun r ↦ ⟨r, lt_of_lt_of_le r.isLt (min_le_left d m)⟩
-  let f : Fin (min d m) → S := fun r ↦
-    ⟨Pi.single (emb r) (1 : ℂ), by
-      rw [hmem]
-      intro j hj
-      have hne : j ≠ emb r := by
-        intro heq
-        have := congrArg Fin.val heq
-        have hr : (r : ℕ) < m := lt_of_lt_of_le r.isLt (min_le_right d m)
-        dsimp [emb] at this
-        omega
-      exact Pi.single_eq_of_ne hne _⟩
-  have hf_indep : LinearIndependent ℂ f := by
-    have h_emb_inj : Function.Injective emb := by
-      intro r₁ r₂ h
-      have hval : (emb r₁ : ℕ) = (emb r₂ : ℕ) := congrArg Fin.val h
-      exact Fin.ext hval
-    have hV : LinearIndependent ℂ (fun r : Fin (min d m) ↦ (f r : Fin d → ℂ)) := by
-      have hcomp := (Pi.basisFun ℂ (Fin d)).linearIndependent.comp emb h_emb_inj
-      have heq : (⇑(Pi.basisFun ℂ (Fin d)) ∘ emb) = fun r ↦ (f r : Fin d → ℂ) := by
-        funext r
-        simp [f, Pi.basisFun_apply]
-      rwa [heq] at hcomp
-    exact LinearIndependent.of_comp S.subtype hV
-  have hf_span : ⊤ ≤ Submodule.span ℂ (Set.range f) := by
-    rintro ⟨v, hv⟩ _
-    have hv_eq : v = ∑ r : Fin (min d m), v (emb r) • (f r : Fin d → ℂ) := by
-      ext j
-      rw [Finset.sum_apply]
-      simp only [Pi.smul_apply, smul_eq_mul, f]
-      by_cases hj : (j : ℕ) < m
-      · have hj_min : (j : ℕ) < min d m := lt_min j.isLt hj
-        let r₀ : Fin (min d m) := ⟨j, hj_min⟩
-        rw [Finset.sum_eq_single r₀]
-        · have heq : emb r₀ = j := Fin.ext rfl
-          simp [heq]
-        · intro r _ hr
-          have hne : j ≠ emb r := fun heq ↦ hr (Fin.ext (congrArg Fin.val heq).symm)
-          simp [Pi.single_eq_of_ne hne]
-        · intro hnot
-          exact absurd (Finset.mem_univ r₀) hnot
-      · rw [(hmem v).mp hv j (by omega)]
-        symm
-        refine Finset.sum_eq_zero fun r _ ↦ ?_
-        have hne : j ≠ emb r := by
-          intro heq
-          have := congrArg Fin.val heq
-          have hr : (r : ℕ) < m := lt_of_lt_of_le r.isLt (min_le_right d m)
-          dsimp [emb] at this
-          omega
-        simp [Pi.single_eq_of_ne hne]
-    have hv_sub : (⟨v, hv⟩ : S) = ∑ r : Fin (min d m), v (emb r) • f r := by
-      apply Subtype.val_injective
-      simpa only [Submodule.coe_sum, Submodule.coe_smul_of_tower] using hv_eq
-    rw [hv_sub]
-    exact Submodule.sum_mem _ fun r _ ↦
-      Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self r))
-  let bS : Module.Basis (Fin (min d m)) ℂ S := Module.Basis.mk hf_indep hf_span
-  change Module.finrank ℂ S = min d m
-  simpa only [Fintype.card_fin] using Module.finrank_eq_card_basis bS
+  let g : Fin (d - m) → Fin d := fun i ↦ ⟨i + m, by omega⟩
+  have hg : Function.Injective g := fun i j h ↦ by
+    simpa [g, Fin.ext_iff] using h
+  have hker : LinearMap.ker ((nilpotentShift d ^ m).mulVecLin) =
+      LinearMap.ker (LinearMap.funLeft ℂ ℂ g) := by
+    ext v
+    have hrow (i : Fin d) : ((nilpotentShift d ^ m) *ᵥ v) i =
+        if h : (i : ℕ) + m < d then v ⟨i + m, h⟩ else 0 := by
+      simp only [Matrix.mulVec, dotProduct, nilpotentShift_pow_apply, ite_mul, one_mul, zero_mul]
+      split_ifs with h
+      · rw [Finset.sum_eq_single ⟨i + m, h⟩] <;> simp +contextual [Fin.ext_iff]
+      · exact Finset.sum_eq_zero fun x _ ↦ ite_eq_right (by omega)
+    simp only [LinearMap.mem_ker, mulVecLin_apply, funext_iff, hrow, LinearMap.funLeft_apply,
+      Pi.zero_apply]
+    refine ⟨fun h i ↦ ?_, fun h i ↦ ?_⟩
+    · simpa [g, show (i : ℕ) + m < d by omega] using h ⟨i, by omega⟩
+    · split_ifs with hi
+      · exact h ⟨i, by omega⟩
+      · rfl
+  have h := LinearMap.finrank_range_add_finrank_ker (LinearMap.funLeft ℂ ℂ g)
+  rw [LinearMap.range_eq_top.mpr (LinearMap.funLeft_surjective_of_injective ℂ ℂ g hg),
+    finrank_top, Module.finrank_fin_fun, Module.finrank_fin_fun] at h
+  rw [hker]
+  omega
 
 /-- For a single Jordan block `J_d(a)`, the kernel dimension of
 `(J_d(a) - λ I)^m` is `min d m` when `a = λ` and `0` when `a ≠ λ`. -/
@@ -261,109 +200,38 @@ theorem finrank_ker_jordanBlockDirectSum_sub_smul_pow {β : Type*} [Fintype β] 
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   exact finrank_ker_jordanBlock_sub_smul_pow (D i) (a i) lam m
 
+omit [DecidableEq ι] in
+private theorem finrank_ker_mulVecLin_eq_of_rank_eq {α : Type*} [Fintype α]
+    (e : ι ≃ α) {A : Matrix ι ι ℂ} {B : Matrix α α ℂ} (h : A.rank = B.rank) :
+    Module.finrank ℂ (LinearMap.ker A.mulVecLin) =
+      Module.finrank ℂ (LinearMap.ker B.mulVecLin) := by
+  have hA := A.mulVecLin.finrank_range_add_finrank_ker
+  have hB := B.mulVecLin.finrank_range_add_finrank_ker
+  rw [finrank_range_mulVecLin, Module.finrank_pi] at hA hB
+  have := Fintype.card_congr e
+  omega
+
 private theorem finrank_ker_sub_smul_pow_submatrix {α : Type*} [Fintype α] [DecidableEq α]
     (A : Matrix α α ℂ) (e : ι ≃ α) (lam : ℂ) (m : ℕ) :
     Module.finrank ℂ (LinearMap.ker (((A.submatrix e e - lam • 1) ^ m).mulVecLin)) =
       Module.finrank ℂ (LinearMap.ker (((A - lam • 1) ^ m).mulVecLin)) := by
-  have hre : A.submatrix e e = Matrix.reindex e.symm e.symm A := by
-    ext i j; simp
-  have hpow : (A.submatrix e e - lam • 1) ^ m =
-      Matrix.reindex e.symm e.symm ((A - lam • 1) ^ m) := by
-    rw [hre]
-    have h1 : Matrix.reindex e.symm e.symm A - lam • (1 : Matrix ι ι ℂ) =
-        Matrix.reindex e.symm e.symm (A - lam • 1) := by
-      ext i j
-      simp [Matrix.one_apply]
-    rw [h1]
-    exact (map_pow (Matrix.reindexAlgEquiv ℂ ℂ e.symm) (A - lam • 1) m).symm
-  rw [hpow]
-  let B : Matrix α α ℂ := (A - lam • 1) ^ m
-  let L : (ι → ℂ) ≃ₗ[ℂ] (α → ℂ) := LinearEquiv.funCongrLeft ℂ ℂ e.symm
-  have hconj : ∀ v : ι → ℂ,
-      L ((Matrix.reindex e.symm e.symm B) *ᵥ v) = B *ᵥ (L v) := by
-    intro v
-    ext x
-    change ((Matrix.reindex e.symm e.symm B) *ᵥ v) (e.symm x) =
-      (B *ᵥ fun y ↦ v (e.symm y)) x
-    simp only [Matrix.mulVec, dotProduct, Matrix.reindex_apply, Matrix.submatrix_apply,
-      Equiv.symm_symm, Equiv.apply_symm_apply]
-    exact (Equiv.sum_comp e.symm (fun i : ι ↦ B x (e i) * v i)).symm.trans (by
-      refine Finset.sum_congr rfl fun y _ ↦ ?_
-      simp)
-  let eKer : LinearMap.ker (Matrix.reindex e.symm e.symm B).mulVecLin ≃ₗ[ℂ]
-      LinearMap.ker B.mulVecLin :=
-    { toFun := fun v ↦ ⟨L v.val, by
-        rw [LinearMap.mem_ker, mulVecLin_apply, ← hconj]
-        have hv : (Matrix.reindex e.symm e.symm B) *ᵥ v.val = 0 := v.property
-        rw [hv, map_zero]⟩
-      invFun := fun w ↦ ⟨L.symm w.val, by
-        rw [LinearMap.mem_ker, mulVecLin_apply]
-        apply L.injective
-        rw [hconj, L.apply_symm_apply, map_zero]
-        exact w.property⟩
-      map_add' := fun _ _ ↦ Subtype.ext (map_add L _ _)
-      map_smul' := fun _ _ ↦ Subtype.ext (map_smul L _ _)
-      left_inv := fun v ↦ Subtype.ext (L.symm_apply_apply v.val)
-      right_inv := fun w ↦ Subtype.ext (L.apply_symm_apply w.val) }
-  exact LinearEquiv.finrank_eq eKer
+  have hpow : (A.submatrix e e - lam • 1) ^ m = ((A - lam • 1) ^ m).submatrix e e := by
+    have h := map_pow (Matrix.reindexAlgEquiv ℂ ℂ e.symm) (A - lam • 1) m
+    rw [map_sub, map_smul, map_one] at h
+    exact h.symm
+  exact finrank_ker_mulVecLin_eq_of_rank_eq e (by rw [hpow, rank_submatrix])
 
 private theorem finrank_ker_sub_smul_pow_conj (P Q J : Matrix ι ι ℂ)
     (hPQ : P * Q = 1) (hQP : Q * P = 1) (lam : ℂ) (m : ℕ) :
     Module.finrank ℂ (LinearMap.ker (((P * J * Q - lam • 1) ^ m).mulVecLin)) =
       Module.finrank ℂ (LinearMap.ker (((J - lam • 1) ^ m).mulVecLin)) := by
-  have hsub : P * J * Q - lam • 1 = P * (J - lam • 1) * Q := by
-    rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, hPQ]
   have hpow : (P * J * Q - lam • 1) ^ m = P * (J - lam • 1) ^ m * Q := by
-    rw [hsub]
-    induction m with
-    | zero => simpa using hPQ.symm
-    | succ k ih =>
-      rw [pow_succ, ih, pow_succ]
-      calc
-        P * (J - lam • 1) ^ k * Q * (P * (J - lam • 1) * Q) =
-            P * (J - lam • 1) ^ k * (Q * P) * (J - lam • 1) * Q := by
-          simp only [Matrix.mul_assoc]
-        _ = P * ((J - lam • 1) ^ k * (J - lam • 1)) * Q := by
-          rw [hQP]
-          simp only [Matrix.mul_one, Matrix.mul_assoc]
-  rw [hpow]
-  let L : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ) :=
-    { toFun := Q.mulVecLin
-      invFun := P.mulVecLin
-      map_add' := map_add _
-      map_smul' := map_smul _
-      left_inv := fun v ↦ by
-        simp only [mulVecLin_apply, Matrix.mulVec_mulVec, hPQ, Matrix.one_mulVec]
-      right_inv := fun v ↦ by
-        simp only [mulVecLin_apply, Matrix.mulVec_mulVec, hQP, Matrix.one_mulVec] }
-  let eKer : LinearMap.ker (P * (J - lam • 1) ^ m * Q).mulVecLin ≃ₗ[ℂ]
-      LinearMap.ker ((J - lam • 1) ^ m).mulVecLin :=
-    { toFun := fun v ↦ ⟨L v.val, by
-        rw [LinearMap.mem_ker, mulVecLin_apply]
-        have hv : (P * (J - lam • 1) ^ m * Q) *ᵥ v.val = 0 := v.property
-        have hmul := congrArg (Q *ᵥ ·) hv
-        simp only [Matrix.mulVec_mulVec, Matrix.mulVec_zero] at hmul
-        have hsimp : Q * (P * (J - lam • 1) ^ m * Q) = (J - lam • 1) ^ m * Q := by
-          calc
-            Q * (P * (J - lam • 1) ^ m * Q) = (Q * P) * (J - lam • 1) ^ m * Q := by
-              simp only [Matrix.mul_assoc]
-            _ = (J - lam • 1) ^ m * Q := by rw [hQP, Matrix.one_mul]
-        rw [hsimp, ← Matrix.mulVec_mulVec] at hmul
-        exact hmul⟩
-      invFun := fun w ↦ ⟨L.symm w.val, by
-        rw [LinearMap.mem_ker, mulVecLin_apply]
-        have hw : (J - lam • 1) ^ m *ᵥ w.val = 0 := w.property
-        calc
-          (P * (J - lam • 1) ^ m * Q) *ᵥ (P *ᵥ w.val) =
-              P *ᵥ ((J - lam • 1) ^ m *ᵥ ((Q * P) *ᵥ w.val)) := by
-            simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
-          _ = P *ᵥ ((J - lam • 1) ^ m *ᵥ w.val) := by rw [hQP, Matrix.one_mulVec]
-          _ = 0 := by rw [hw, Matrix.mulVec_zero]⟩
-      map_add' := fun _ _ ↦ Subtype.ext (map_add L _ _)
-      map_smul' := fun _ _ ↦ Subtype.ext (map_smul L _ _)
-      left_inv := fun v ↦ Subtype.ext (L.symm_apply_apply v.val)
-      right_inv := fun w ↦ Subtype.ext (L.apply_symm_apply w.val) }
-  exact LinearEquiv.finrank_eq eKer
+    have h := Units.conj_pow ⟨P, Q, hPQ, hQP⟩ (J - lam • 1) m
+    change (P * (J - lam • 1) * Q) ^ m = P * (J - lam • 1) ^ m * Q at h
+    rwa [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
+      hPQ] at h
+  exact finrank_ker_mulVecLin_eq_of_rank_eq (.refl _)
+    (by rw [hpow, rank_mul_mul_eq_of_mul_eq_one hQP hQP])
 
 /-- Weyr characteristic of a matrix in Jordan normal form: the kernel dimension
 of `(X - λ I)^m` sums `min (D i) m` over blocks with eigenvalue `λ`. -/
@@ -459,7 +327,7 @@ private theorem l2_opNorm_submatrix_pow {α : Type*} [Fintype α] [DecidableEq �
   have hre : A.submatrix e e = Matrix.reindexAlgEquiv ℂ ℂ e.symm A := by
     ext i j; simp
   rw [hre, ← map_pow (Matrix.reindexAlgEquiv ℂ ℂ e.symm) A n]
-  exact Matrix.l2_opNorm_reindex_equiv e.symm (A ^ n)
+  exact Matrix.l2_opNorm_reindex e.symm e.symm (A ^ n)
 
 /-- Invariance of the Jordan-power operator norm: any two admissible normalized
 Jordan forms similar to the same matrix `X` satisfy `‖J₁ ^ n‖ = ‖J₂ ^ n‖` for

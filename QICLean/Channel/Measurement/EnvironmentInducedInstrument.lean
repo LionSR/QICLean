@@ -3,10 +3,12 @@ Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Channel.Choi.Rectangular
-import QICLean.Channel.KrausMap.KrausRectangular
-import QICLean.Channel.Dilation.OpenSystemRectangular
-import QICLean.Channel.POVM.Basic
+module
+
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Channel.Dilation.OpenSystemRectangular
+public import QICLean.Channel.POVM.Basic
+public import QICLean.Channel.KrausMap.KrausRank
 import QICLean.Channel.POVM.QuantumSteering
 
 /-!
@@ -26,6 +28,8 @@ Choi operator, and unnormalized quantum steering produces the POVM. The direct
 Choi identity for effect insertion then transports the steering identities
 back to maps.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix Finset
@@ -149,63 +153,20 @@ theorem environmentEffectMap_eq_traceRight
 
 /-- The Choi operator of environment-effect insertion is the corresponding
 sandwich of the Choi-purification coefficient matrix. -/
-theorem choiMatrix_environmentEffectMap [NeZero d]
+theorem choiMatrix_environmentEffectMap
     (V : Matrix (Fin d' × Fin r) (Fin d) ℂ)
     (P : Matrix (Fin r) (Fin r) ℂ) :
     ChoiRectangular.choiMatrix (environmentEffectMap V P) =
       choiPurificationCoeff V * Pᵀ * (choiPurificationCoeff V)ᴴ := by
-  classical
-  have hd : 0 < d := NeZero.pos d
-  let c : ℂ := (1 : ℂ) / ((d : ℝ).sqrt : ℂ)
-  have hcc : c * star c = 1 / (d : ℂ) := by
-    simpa [c] using MaximallyEntangled.omegaCoeff_eq_inv (d := d) hd
   ext ⟨a, i⟩ ⟨b, j⟩
-  rw [ChoiRectangular.choiMatrix_apply,
-    MaximallyEntangled.omegaSlice_eq_single (d := d) i j]
-  simp only [MaximallyEntangled.omegaCoeff_eq_inv hd, environmentEffectMap_apply,
-    Matrix.mul_apply, Matrix.transpose_apply, Matrix.conjTranspose_apply,
-    choiPurificationCoeff]
-  change (∑ e : Fin r, ∑ f : Fin r, P e f *
-      ∑ x : Fin d, ∑ y : Fin d,
-        V (a, f) x * Matrix.single i j (1 / (d : ℂ)) x y * star (V (b, e) y)) =
-    ∑ f : Fin r, (∑ e : Fin r, (c * V (a, e) i) * P f e) *
-      star (c * V (b, f) j)
-  have hsingle : ∀ e f : Fin r,
-      (∑ x : Fin d, ∑ y : Fin d,
-        V (a, f) x * Matrix.single i j (1 / (d : ℂ)) x y * star (V (b, e) y)) =
-      V (a, f) i * (1 / (d : ℂ)) * star (V (b, e) j) := by
-    intro e f
-    simp only [Matrix.single, Matrix.of_apply]
-    rw [Finset.sum_eq_single i]
-    · rw [Finset.sum_eq_single j]
-      · simp
-      · intro y _ hy
-        have hjy : j ≠ y := fun h => hy h.symm
-        simp [hjy]
-      · simp
-    · intro x _ hx
-      have hix : i ≠ x := fun h => hx h.symm
-      simp [hix]
-    · simp
-  simp_rw [hsingle]
-  have hterm (e f : Fin r) :
-      P e f * (V (a, f) i * (1 / (d : ℂ)) * star (V (b, e) j)) =
-        (c * V (a, f) i) * P e f * star (c * V (b, e) j) := by
-    rw [star_mul, ← hcc]
-    ring
-  calc
-    (∑ e : Fin r, ∑ f : Fin r,
-        P e f * (V (a, f) i * (1 / (d : ℂ)) * star (V (b, e) j))) =
-      ∑ e : Fin r, ∑ f : Fin r,
-        (c * V (a, f) i) * P e f * star (c * V (b, e) j) := by
-          exact Finset.sum_congr rfl fun e _ =>
-            Finset.sum_congr rfl fun f _ => hterm e f
-    _ = ∑ f : Fin r, ∑ e : Fin r,
-        (c * V (a, e) i) * P f e * star (c * V (b, f) j) := by
-          rw [Finset.sum_comm]
-    _ = ∑ f : Fin r, (∑ e : Fin r, (c * V (a, e) i) * P f e) *
-        star (c * V (b, f) j) := by
-          exact Finset.sum_congr rfl fun f _ => (Finset.sum_mul _ _ _).symm
+  rw [ChoiRectangular.choiMatrix_apply_single, environmentEffectMap_apply]
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.conjTranspose_apply,
+    choiPurificationCoeff, Matrix.single_apply, ite_and, mul_ite, mul_one, mul_zero, ite_mul,
+    zero_mul, Finset.sum_ite_eq, Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.mem_univ,
+    ite_true, Finset.mul_sum, Finset.sum_mul, ← MaximallyEntangled.inv_sqrt_mul_inv_sqrt]
+  refine Finset.sum_congr rfl fun e _ ↦ Finset.sum_congr rfl fun f _ ↦ ?_
+  simp only [one_div, star_mul', star_inv₀, RCLike.star_def, Complex.conj_ofReal]
+  ring
 
 /-- Inserting the identity effect recovers the ordinary reduced Stinespring
 map. -/
@@ -331,15 +292,14 @@ such that
 for every `i` and `X`, and
 `Channel.choiRank (Tᵢ i) ≤ (P.ops i).rank`.
 
-The explicit trace-preservation hypothesis records Wolf's channel assumption;
-the steering argument itself only uses complete positivity, the decomposition,
-and the supplied representation. -/
+The hypothesis that `T` is a channel records Wolf's assumption; its complete
+positivity also follows from that of the summands. -/
 theorem exists_environment_povm_of_sum_eq_stinespring [NeZero d]
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
     (Tᵢ : Fin n →
       Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
-    (hT : IsCPMap T)
-    (_hTP : IsTracePreservingMap T)
+    (_hT : IsCPMap T)
+    (hTP : IsTracePreservingMap T)
     (hTᵢ : ∀ i, IsCPMap (Tᵢ i))
     (hsum : ∑ i, Tᵢ i = T)
     (V : Matrix (Fin d' × Fin r) (Fin d) ℂ)
@@ -352,13 +312,11 @@ theorem exists_environment_povm_of_sum_eq_stinespring [NeZero d]
     intro hn
     subst n
     have hTzero : T = 0 := by simpa using hsum.symm
-    have htrace := _hTP (1 : Matrix (Fin d) (Fin d) ℂ)
+    have htrace := hTP (1 : Matrix (Fin d) (Fin d) ℂ)
     rw [hTzero] at htrace
     have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne d)
     exact hd (by simpa using htrace.symm)⟩
   let C := choiPurificationCoeff V
-  have hTchoi : (ChoiRectangular.choiMatrix T).PosSemidef :=
-    (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef T).mp hT
   have hTᵢchoi : ∀ i, (ChoiRectangular.choiMatrix (Tᵢ i)).PosSemidef := fun i =>
     (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef (Tᵢ i)).mp (hTᵢ i)
   have hC : C * Cᴴ = ChoiRectangular.choiMatrix T := by
@@ -378,7 +336,7 @@ theorem exists_environment_povm_of_sum_eq_stinespring [NeZero d]
     rw [← ChoiRectangular.choiMatrix_sum Finset.univ Tᵢ]
     simpa using congrArg ChoiRectangular.choiMatrix hsum
   obtain ⟨P, hP⟩ := Matrix.exists_povm_of_sum_posSemidef
-    (ρ := ChoiRectangular.choiMatrix T) hTchoi (C := C) hC
+    (ρ := ChoiRectangular.choiMatrix T) (C := C) hC
     (fun i => ChoiRectangular.choiMatrix (Tᵢ i)) hTᵢchoi hchoiSum
   refine ⟨P, ?_, ?_⟩
   · intro i X

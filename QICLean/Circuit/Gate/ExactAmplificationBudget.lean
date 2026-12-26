@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
 
 /-!
 # The number of exact amplification rounds
@@ -26,6 +28,8 @@ construction of an attenuation gate.
 The declarations are ported from `TNLean/Circuit/ExactAmplificationBudget.lean` at commit
 `4150a33bacefe5ca311874b20cc4b90237fa447e` (Apache-2.0), with statements and names unchanged.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit
 
@@ -55,7 +59,7 @@ TNLean `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem amplificationRounds_le (r : ℕ) : amplificationRounds r ≤ r := by
   rw [amplificationRounds, Nat.ceil_le]
   have h := mul_le_mul_of_nonneg_right Real.pi_le_four (Nat.cast_nonneg r : 0 ≤ (r : ℝ))
-  nlinarith
+  linarith
 
 /-- The exact-amplification angle is positive.
 Source: Section 5 of
@@ -86,7 +90,7 @@ theorem amplificationAngle_le_inv (r : ℕ) (hr : 0 < r) :
   unfold amplificationAngle
   rw [← one_div (r : ℝ)]
   apply (div_le_div_iff₀ (by positivity) hr₀).mpr
-  nlinarith
+  linarith
 
 /-- The chosen success amplitude is positive and at most the original
 amplitude `1 / r`.

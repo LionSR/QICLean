@@ -3,11 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.LightCone
-import QICLean.Circuit.Core.LocalGate
-import QICLean.Circuit.Core.Parallel
+module
+
+public import QICLean.Circuit.Core.LightCone
+public import QICLean.Circuit.Core.Parallel
+public import QICLean.Circuit.Core.Seq
 import QICLean.Analysis.Isometry.UnitPhaseScalar
-import QICLean.Circuit.Core.Seq
 import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
@@ -84,6 +85,8 @@ cost `0`.
   `QuantumCircuit.IsPreparedInDepth.dotProduct_mul_eq` — vanishing connected correlations.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 
 namespace QuantumCircuit
@@ -105,13 +108,6 @@ theorem nonempty_unique_index_of_forall_isUnitary {Y : S → Type} [∀ s, Finty
   exact ⟨{ default := (fun b ↦ (i₁ b).default, fun s ↦ (i₂ s).default)
            uniq := fun ⟨f, g⟩ ↦ Prod.ext (funext fun b ↦ (i₁ b).uniq (f b))
              (funext fun s ↦ (i₂ s).uniq (g s)) }⟩
-
-omit [Fintype S] in
-/-- The adjoint of a unitary layer is unitary. -/
-theorem forall_isUnitary_adjoint {Y : S → Type} [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-    {L : Layer Γ KrausGate X Y} (h : L.Forall KrausGate.ev KrausFamily.IsUnitary) :
-    L.adjoint.Forall KrausGate.ev KrausFamily.IsUnitary :=
-  ⟨fun b ↦ (h.1 b).adjoint, fun s ↦ (h.2 s).adjoint⟩
 
 omit [Fintype S] [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] in
 /-- The adjoint of a layer has the depth of the layer. -/
@@ -142,7 +138,8 @@ theorem forall_isUnitary_ofOnsite {u : (s : S) → Matrix (X s) (X s) ℂ}
     (hu : ∀ s, u s ∈ unitaryGroup (X s) ℂ) :
     (ofOnsite fun s ↦ KrausFamily.single (u s) : Layer Γ KrausGate X X).Forall
       KrausGate.ev KrausFamily.IsUnitary :=
-  ⟨fun b ↦ absurd b.2 (Finset.notMem_empty _), fun s ↦ KrausFamily.isUnitary_single (hu s.1)⟩
+  ⟨fun b ↦ absurd b.property (Finset.notMem_empty _), fun s ↦ KrausFamily.isUnitary_single
+    (hu s.val)⟩
 
 end Layer
 
@@ -406,7 +403,7 @@ def onsite (u : (s : S) → Matrix (X s) (X s) ℂ) (hu : ∀ s, u s ∈ unitary
 /-- The operator of one-site unitaries is their tensor product. -/
 theorem op_onsite (u : (s : S) → Matrix (X s) (X s) ℂ) (hu : ∀ s, u s ∈ unitaryGroup (X s) ℂ) :
     (onsite (Γ := Γ) u hu).op = piKronecker u :=
-  (op_ofLayer _ _ (fun b ↦ absurd b.2 (Finset.notMem_empty _), fun _ ↦ ())).trans
+  (op_ofLayer _ _ (fun b ↦ absurd b.property (Finset.notMem_empty _), fun _ ↦ ())).trans
     (Layer.kraus_ofOnsite _ _ _)
 
 theorem depth_onsite (u : (s : S) → Matrix (X s) (X s) ℂ)

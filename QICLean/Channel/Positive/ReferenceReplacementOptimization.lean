@@ -1,11 +1,21 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Analysis.Norm.SchattenNorm
+public import QICLean.Channel.Basic
 import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 import QICLean.Channel.KrausMap.SupportCompletion
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.TraceNorm.Variational
 
 /-!
 # Attainment and stability of finite-reference replacement error
@@ -20,6 +30,8 @@ not assume that the center is Hermitian or has unit trace.
 The trace-and-prepare and reference-extension conventions are those of
 Watrous, *The Theory of Quantum Information*, Sections 2.3 and 3.3.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Kronecker Matrix.Norms.Frobenius
 open Set

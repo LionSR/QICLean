@@ -3,13 +3,16 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+module
+
+public import Mathlib.Analysis.MeanInequalities
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Init.EmptyIndex
 import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.CStarAlgebra.Matrix
+import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Algebra.PerronFrobenius.RankOne
 import QICLean.Analysis.Order.DensityMatrix
+import QICLean.Algebra.Hermitian.EigenvalueTracePower
 
 /-!
 # Trace inequalities for positive semidefinite matrices
@@ -36,6 +39,8 @@ step of Wolf, Section 2.4, Proposition 2.8.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapters 2 and
   3][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 open Matrix Finset
@@ -118,7 +123,7 @@ theorem PosSemidef.trace_sq_re_le_trace_re_sq
     rw [h]
     simp
   have htrace2 : (Matrix.trace (A ^ 2)).re = ∑ i, lam i ^ 2 := by
-    have h := hH.trace_sq_eq_sum_eigenvalues_sq
+    have h := hH.trace_pow_eq_sum_eigenvalues_pow 2
     change Matrix.trace (A ^ 2) = ∑ i, (lam i : ℂ) ^ 2 at h
     rw [h]
     rw [Complex.re_sum]
@@ -152,7 +157,7 @@ theorem IsHermitian.posSemidef_of_trace_re_nonneg_of_card_sub_one_mul_trace_sq_r
     rw [h]
     simp
   have htrace2 : (Matrix.trace (A ^ 2)).re = ∑ i, lam i ^ 2 := by
-    have h := hA.trace_sq_eq_sum_eigenvalues_sq
+    have h := hA.trace_pow_eq_sum_eigenvalues_pow 2
     change Matrix.trace (A ^ 2) = ∑ i, (lam i : ℂ) ^ 2 at h
     rw [h]
     rw [Complex.re_sum]
@@ -172,9 +177,9 @@ theorem IsHermitian.posSemidef_of_trace_re_nonneg_of_card_sub_one_mul_trace_sq_r
     dsimp [total, rest]
     exact (Finset.add_sum_erase Finset.univ lam (Finset.mem_univ i)).symm
   have htotal_lt_rest : total < rest := by
-    nlinarith
+    linarith
   have htotal_sq_lt_rest_sq : total ^ 2 < rest ^ 2 := by
-    nlinarith
+    nlinarith only [htrace_nonneg, htrace, hi_neg, hsplit]
   have hcauchy :
       rest ^ 2 ≤ ((Finset.univ.erase i).card : ℝ) *
         ∑ j ∈ Finset.univ.erase i, lam j ^ 2 := by

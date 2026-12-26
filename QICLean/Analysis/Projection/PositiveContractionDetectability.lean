@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Order.Chebyshev
+module
+
+public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+public import Mathlib.Analysis.InnerProductSpace.StarOrder
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+public import QICLean.Analysis.Projection.DetectabilityLemma
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
-import Mathlib.Analysis.InnerProductSpace.StarOrder
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import QICLean.Analysis.Projection.DetectabilityLemma
+import Mathlib.Algebra.Order.Chebyshev
 
 /-!
 # Positive-contraction detectability lemma
@@ -43,6 +45,8 @@ two-dimensional area-law manuscript (OpenAI, September 24, 2026):
   `‖D ^ t * (1 - P)‖ ≤ (1 + g / (d + 1)²)^{-t/2}`.
 * `ContinuousLinearMap.norm_pow_sqrtComplementProd_le_of_gap`: geometric contraction on `Ω^⊥`.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 
@@ -107,7 +111,7 @@ theorem norm_cfcSqrt_apply_le (h0 : 0 ≤ A) (h1 : A ≤ 1) (x : E) :
     ‖CFC.sqrt A x‖ ≤ ‖x‖ := by
   have h := norm_sq_cfcSqrt_one_sub h0 h1 x
   exact le_of_pow_le_pow_left₀ two_ne_zero (norm_nonneg x)
-    (by nlinarith [sq_nonneg ‖CFC.sqrt (1 - A) x‖])
+    (by linarith [sq_nonneg ‖CFC.sqrt (1 - A) x‖])
 
 /-- Operator lift of `(1 - √(1 - t))² ≤ t` on `[0, 1]`: for `0 ≤ A ≤ 1`,
 `‖(1 - (1 - A)^{1/2}) x‖ ≤ ‖A^{1/2} x‖`. -/

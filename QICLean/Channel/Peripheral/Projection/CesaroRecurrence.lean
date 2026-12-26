@@ -3,15 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
+public import Mathlib.Data.Nat.Choose.Bounds
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Analysis.Matrix.Order
 import QICLean.Spectral.Eigenvalue.EigenspaceMap
 import QICLean.Analysis.Real.Dirichlet
-import QICLean.Analysis.Norm.MatrixOperatorSpace
-import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicProjection
-import QICLean.Channel.Peripheral.Projection.SpectralProjection
-import Mathlib.Data.Nat.Choose.Bounds
-import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Analysis.Matrix.Order
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 
 /-!
 # The recurrent subsequence and Cesàro spectral identities — Wolf Proposition 6.3
@@ -64,6 +67,8 @@ finite dimension).
   Equations (6.11)--(6.15); local source
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 226--271.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Matrix.Norms.Frobenius Topology
 open Matrix Filter
@@ -202,7 +207,7 @@ theorem tendsto_pow_apply_zero_of_norm_lt_one {f : Module.End ℂ V} {μ : ℂ}
 
 /-- **Decay of powers on a maximal generalized eigenspace of modulus `< 1`.** -/
 theorem tendsto_pow_apply_zero_of_mem_maxGenEigenspace_of_norm_lt_one
-    [FiniteDimensional ℂ V] {f : Module.End ℂ V} {μ : ℂ} (hμ : ‖μ‖ < 1) {x : V}
+    {f : Module.End ℂ V} {μ : ℂ} (hμ : ‖μ‖ < 1) {x : V}
     (hx : x ∈ f.maxGenEigenspace μ) :
     Tendsto (fun n : ℕ ↦ (f ^ n) x) atTop (𝓝 0) := by
   obtain ⟨l, hl⟩ := (f.mem_maxGenEigenspace μ x).mp hx
@@ -311,7 +316,7 @@ end LinearMap.HasBoundedOrbits
 
 namespace IsPositiveMap
 
-variable {D : ℕ} [NeZero D]
+variable {D : ℕ}
   {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
 /-- **Wolf Proposition 6.3(i), pointwise form.**  For a positive
@@ -351,7 +356,6 @@ theorem tendsto_pow_apply_peripheralProjection
   exact hsum.congr' (Filter.Eventually.of_forall fun i ↦ by
     rw [← map_add, add_sub_cancel])
 
-omit [NeZero D] in
 /-- The Dirichlet recurrent subsequence of the peripheral phases: strictly
 monotone exponents along which every peripheral eigenvalue's powers tend to
 one. Shared by the pointwise and operator-norm convergence statements of
@@ -390,17 +394,6 @@ theorem tendsto_endEquiv_pow_peripheralProjection
 
 /-! ### Positivity, trace preservation, and complete positivity of `T_φ` -/
 
-omit [NeZero D] in
-/-- Powers of a positive map stay positive on positive-semidefinite inputs. -/
-private theorem pow_posSemidef_of_isPositiveMap (hPos : IsPositiveMap T)
-    {X : Matrix (Fin D) (Fin D) ℂ} (hX : X.PosSemidef) (m : ℕ) :
-    ((T ^ m) X).PosSemidef := by
-  induction m with
-  | zero => simpa using hX
-  | succ m ih =>
-      rw [pow_succ', Module.End.mul_eq_comp, LinearMap.comp_apply]
-      exact hPos _ ih
-
 /-- The peripheral spectral projection `T_φ` of a positive trace-preserving
 map is positive: it is a pointwise limit of the positive maps `T ^ (n i)`, and
 the positive-semidefinite cone is closed. -/
@@ -410,7 +403,7 @@ theorem peripheralProjection_isPositiveMap
   intro X hX
   obtain ⟨n, -, -, hn⟩ := hPos.exists_strictMono_tendsto_pow_peripheralProjection hTP
   exact isClosed_setOfPred_posSemidef.mem_of_tendsto (hn X)
-    (Filter.Eventually.of_forall fun i ↦ pow_posSemidef_of_isPositiveMap hPos hX (n i))
+    (Filter.Eventually.of_forall fun i ↦ hPos.pow (n i) _ hX)
 
 /-- The peripheral spectral projection `T_φ` of a positive trace-preserving
 map is trace-preserving: every iterate preserves the trace, and continuity of
@@ -553,7 +546,7 @@ private theorem eq_zero_of_tendsto_pow_apply_zero_of_recurrent
   obtain ⟨n, hn, hclose⟩ := hrec (δ / 2) (by positivity)
   linarith [hδle n hn]
 
-variable {D : ℕ} [NeZero D]
+variable {D : ℕ}
   {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
 /-- **Wolf, Section 6.3 (after Equation (6.15)): recurrent-vector
@@ -637,7 +630,7 @@ end Module.End
 
 namespace IsChannel
 
-variable {D : ℕ} [NeZero D]
+variable {D : ℕ}
   {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
 /-- The peripheral spectral projection of a channel is again a channel. -/
@@ -660,7 +653,7 @@ end IsChannel
 
 namespace IsPositiveMap
 
-variable {D : ℕ} [NeZero D]
+variable {D : ℕ}
   {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
 /-- The peripheral projection absorbs the mean-ergodic projection:

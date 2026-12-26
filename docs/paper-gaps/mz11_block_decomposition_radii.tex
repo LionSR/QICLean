@@ -1,0 +1,52 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+\title{Michalakis--Zwolak: the Radii in the Local Block Decomposition}
+\author{}
+\date{2026-12-24}
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{The printed argument}
+Michalakis and Zwolak \cite{Michalakis2013Stability}, in the lemma after
+\texttt{lemma:D\_u} of arXiv:1109.1588v3, decompose an operator
+$\widetilde X=\sum_q\widetilde X(q)$, with $\widetilde X(q)$ supported on the ball
+$b(q)$ of radius $q$ about a site, with the projections
+$E_p=P_{b(p-1)}-P_{b(p)}$. The estimate \texttt{bound1} controls
+\begin{align*}
+    \Bigl\|\sum_{q=0}^{\ell}\widetilde X(q)\,P_{b(2\ell)}\Bigr\|
+\end{align*}
+with the error $\sqrt{\Delta_0(\ell)}$. It is then applied, in the bound for
+$\|Y_u(j)\|$, to
+\begin{align*}
+    \Bigl\|P_{b(p-1)}\sum_{q=0}^{\lfloor p/2\rfloor}\widetilde X(q)\Bigr\|
+\end{align*}
+with the error $\sqrt{\Delta_0(p)}$.
+
+\section{The two adjustments}
+For even $p$ the estimate \texttt{bound1} with $\ell=p/2$ concerns $P_{b(p)}$,
+and $P_{b(p-1)}\ge P_{b(p)}$, so it does not bound the product with
+$P_{b(p-1)}$. For $p=2$ the operators reach the radius $1$ of the projection
+itself, and local topological quantum order gives no information. The
+distance between the operator and the boundary of the ball is
+$p-1-\lfloor p/2\rfloor$. Secondly, the argument of $\Delta_0$ is this distance
+and not $p$; since $\Delta_0$ decreases, the printed error is smaller than
+the one that is proved. Cutting the inner sum at $\lfloor(p-1)/2\rfloor$ and
+writing $\sqrt{\Delta_0(\lfloor(p-1)/2\rfloor)}$ repairs both points. The rate
+stays rapidly decaying, so the conclusion of the lemma is unaffected.
+
+\section{Formalization}
+The proof in \doclink{QICLean/ManyBody/Hamiltonian/Stability/BlockDecomposition}
+does not use the double sum over $E_p\widetilde XE_r$. With
+$A_q=\sum_{r\le q}\widetilde X(r)$ it takes the differences of consecutive
+compressions $(1-P_{b(q)})A_q(1-P_{b(q)})$, whose norms are controlled by
+$\|A_qP_{b(q)}\|$. This norm is estimated by splitting $A_q$ at the radius
+$\lfloor q/2\rfloor$, with the distance $q-\lfloor q/2\rfloor$ as the
+argument of $\Delta_0$.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

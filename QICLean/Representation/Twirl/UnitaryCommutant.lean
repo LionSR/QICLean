@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Permutation.CommutantDimension
-import QICLean.Representation.SchurWeyl.Commutant
+module
+
+public import QICLean.Representation.Permutation.CommutantDimension
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import QICLean.Representation.TensorPower.SiteOperators
 import QICLean.Representation.SchurWeyl.HighestWeight
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
@@ -30,6 +33,8 @@ The derivative is taken along explicit one-parameter unitary groups
 * `TensorPower.commute_diagOp_of_forall_unitary`.
 * `TensorPower.exists_eq_sum_labelProj_of_forall_unitary` — the central label function.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Finset
 
@@ -60,7 +65,7 @@ theorem rotation_mem_unitaryGroup {P J : Matrix Ω Ω ℂ} (h : IsRotationPair P
   have hab : a * a + 2 * a + b * b = 0 := by
     simp only [a, b, ← Complex.ofReal_mul, ← Complex.ofReal_add, ← Complex.ofReal_ofNat]
     rw [Complex.ofReal_eq_zero]
-    nlinarith [Real.sin_sq_add_cos_sq θ]
+    linarith [Real.sin_sq_add_cos_sq θ]
   simp only [add_mul, mul_add, one_mul, mul_one, smul_mul_smul_comm, h.pp, h.pj, h.jp,
     mul_neg, smul_neg, h.jj]
   calc _ = (1 : Matrix Ω Ω ℂ) + (a * a + 2 * a + b * b) • P := by module

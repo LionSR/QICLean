@@ -3,15 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Analysis.Matrix.Spectrum
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Analysis.Matrix.Spectrum
 
 /-!
 # Positive matrices and ground energies
@@ -23,6 +25,8 @@ bound the increase above an attained ground energy.
 These are supporting results for ALVV, arXiv:1602.08828v2,
 `def:hard-trunc`, lines873–886, and the proof of `t:ais`, lines1010–1024.
 -/
+
+@[expose] public section
 
 section
 
@@ -212,7 +216,7 @@ original spectrum. Auxiliary to ALVV, arXiv:1602.08828v2,
 Assumption (DG), lines 267–280, and Theorem t:ais, lines 1010–1024.
 The ground eigenspace may have arbitrary multiplicity. -/
 theorem IsHermitian.original_basis_centered_gap_data
-    {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
+    {n : Type*} [Fintype n] [DecidableEq n]
     {H : Matrix n n ℂ} (hH : H.IsHermitian) (mu g S E0 : ℝ)
     (hmu : mu ∈ spectrum ℝ H)
     (hgap : ∀ lam ∈ spectrum ℝ H, lam = mu ∨ mu + g ≤ lam) (hg : 0 < g)
@@ -224,6 +228,10 @@ theorem IsHermitian.original_basis_centered_gap_data
         (hH.eigenvectorBasis i) = ((hH.eigenvalues i - S : ℝ) : ℂ) •
           hH.eigenvectorBasis i) ∧
       ∀ i, hH.eigenvalues i - S = E0 ∨ E0 + g ≤ hH.eigenvalues i - S := by
+  have : Nonempty n := by
+    by_contra h
+    rw [not_nonempty_iff] at h
+    simp [dotProduct] at hzunit
   have hmurange : mu ∈ Set.range hH.eigenvalues := by
     rw [← hH.spectrum_real_eq_range_eigenvalues]
     exact hmu

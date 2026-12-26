@@ -3,17 +3,27 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+import Aesop.Main
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Powers and traces of finite tensor products
 
-Real powers factor over finite tensor products of positive semidefinite matrices.
+A finite tensor product of Hermitian matrices is diagonal in the tensor products of their
+eigenvectors. Real powers factor over finite tensor products of positive semidefinite matrices.
 Together with multiplication and trace factorization, this gives the product law
 for the overlaps used in finite-copy quantum hypothesis testing.
 The factors may have different finite index types, and the empty product is included.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
@@ -21,6 +31,18 @@ noncomputable section
 namespace Matrix
 
 variable {N : ℕ} {I : Fin N → Type*} [∀ i, Fintype (I i)]
+
+/-- The spectral form of a finite tensor product of Hermitian matrices: the tensor product of the
+eigenvector unitaries diagonalizes it, with the products of the eigenvalues on the diagonal. -/
+theorem piKronecker_spectral_form [∀ i, DecidableEq (I i)]
+    {A : (i : Fin N) → Matrix (I i) (I i) ℂ} (hA : ∀ i, (A i).IsHermitian) :
+    piKronecker A = piKronecker (fun i ↦ ((hA i).eigenvectorUnitary : Matrix (I i) (I i) ℂ)) *
+      diagonal (fun x ↦ ((∏ i, (hA i).eigenvalues (x i) : ℝ) : ℂ)) *
+        (piKronecker fun i ↦ ((hA i).eigenvectorUnitary : Matrix (I i) (I i) ℂ))ᴴ := by
+  simp only [Complex.ofReal_prod]
+  rw [← piKronecker_diagonal fun i j ↦ ((hA i).eigenvalues j : ℂ), conjTranspose_piKronecker,
+    piKronecker_mul, piKronecker_mul]
+  exact congrArg piKronecker (funext fun i ↦ (hA i).spectral_form)
 
 /-- Real powers commute with a bijective change of matrix coordinates. -/
 theorem PosSemidef.rpow_submatrix_equiv {m n : Type*}
@@ -46,9 +68,9 @@ theorem rpow_piKronecker [∀ i, DecidableEq (I i)]
   | succ N ih =>
     apply (submatrix_injective (Fin.consEquiv I).surjective (Fin.consEquiv I).surjective)
     dsimp only
-    rw [← (piKronecker_posSemidef A hA).rpow_submatrix_equiv (Fin.consEquiv I),
+    rw [← (PosSemidef.piKronecker hA).rpow_submatrix_equiv (Fin.consEquiv I),
       piKronecker_submatrix_cons, piKronecker_submatrix_cons,
-      (hA 0).rpow_kronecker (piKronecker_posSemidef (Fin.tail A) (fun i ↦ hA i.succ)),
+      (hA 0).rpow_kronecker (PosSemidef.piKronecker (fun i ↦ hA i.succ)),
       ih (Fin.tail A) (fun i ↦ hA i.succ)]
     rfl
 

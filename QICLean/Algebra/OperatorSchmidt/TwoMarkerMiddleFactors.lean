@@ -3,14 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Algebra.Word.TwoMarkerMiddleWords
-import Mathlib.Algebra.Polynomial.Coeff
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Kronecker
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.Algebra.Word.TwoMarkerMiddleWords
+public import Mathlib.Algebra.Polynomial.Coeff
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Prescribed middle factors of two-marker coefficients
@@ -39,6 +42,8 @@ Moved from TNLean, `TNLean/Algebra/TwoMarkerMiddleFactors.lean` at commit
 `QICLean.Algebra.Word.TwoMarkerMiddleWords` and placed matrix results in
 `namespace Matrix`.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix Kronecker
 open WordMultiplicity
@@ -103,13 +108,6 @@ private theorem card_filter_comp_cast {α : Type*} {m n : ℕ} (h : m = n)
     (w : Fin n → α) (P : α → Prop) [DecidablePred P] :
     (Finset.univ.filter (fun k : Fin m ↦ P (w (Fin.cast h k)))).card =
       (Finset.univ.filter (fun k : Fin n ↦ P (w k))).card := by
-  subst m
-  rfl
-
-/-- Transport along an equality of lengths preserves the sum of the run lengths.
-Supporting algebra for ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
-private theorem sum_comp_cast {m n : ℕ} (h : m = n) (f : Fin n → ℕ) :
-    (∑ k : Fin m, f (Fin.cast h k)) = ∑ k : Fin n, f k := by
   subst m
   rfl
 
@@ -193,7 +191,7 @@ private def twoMarkerMiddleIndex_appendLeft {r i j rU rV : ℕ}
   · exact (card_filter_comp_cast hn w₀ (fun x ↦ x.isRight)).trans
       ((card_filter_snoc p.val.1 (Sum.inl s) (fun x ↦ x.isRight)).trans p.property.2.1)
   · have he : (∑ h, (e h).val) = ∑ h, (p.val.2 h).val := by
-      refine (sum_comp_cast hne (fun h ↦ (e₀ h).val)).trans ?_
+      refine (Fin.sum_congr' (fun h ↦ (e₀ h).val) hne).trans ?_
       simp only [e₀, Fin.sum_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last,
         Fin.val_castSucc, Fin.val_zero, Nat.add_zero]
     change (∑ h, (e h).val) + (i + 1) + j ≤ r + 1

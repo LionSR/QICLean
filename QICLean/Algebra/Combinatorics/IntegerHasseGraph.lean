@@ -3,12 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Combinatorics.SimpleGraph.Hasse
-import Mathlib.Order.SuccPred.Int
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Order.Interval.Set.OrdConnected
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Data.Finset.Sort
-import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Order.Interval.Set.OrdConnected
+import Mathlib.Order.SuccPred.Int
+import Mathlib.Order.Int.LeastGreatest
 
 /-!
 # Components of an induced integer graph
@@ -26,12 +30,14 @@ No finiteness or nonemptiness assumption on the set is required.
 * `SimpleGraph.ConnectedComponent.nonempty_pathGraph_iso_hasse_int_induce_finset`
   identifies each component of a finite domain with the path on its number of vertices.
 
-This is the geometric ingredient of the reduction to connected components in the
-one-dimensional area-law note of TNLean, `docs/notes/one_dimensional_note/part1_arealaw.tex`,
+This is the geometric ingredient of the reduction to connected components in the one-dimensional
+area-law note of TNLean, `gapped-2d-notes/one_dimensional_area_law_and_mps/part1_arealaw.tex`,
 lines 71–80; the induced nearest-neighbor graph is specified in `part0_preamble.tex:191–199`.
 
 Moved from TNLean, `TNLean/Algebra/IntegerHasseGraph.lean` at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

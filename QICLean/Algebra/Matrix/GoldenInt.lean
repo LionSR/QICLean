@@ -3,12 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.NumberTheory.Real.GoldenRatio
-import Mathlib.RingTheory.AdjoinRoot
+module
+
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.NumberTheory.Real.GoldenRatio
+public import Mathlib.RingTheory.AdjoinRoot
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-import Mathlib.Tactic.LinearCombination
 
 /-!
 # Golden integers: the ring `ℤ[σ]` with `σ = φ^{-1/2}`
@@ -53,6 +57,8 @@ embedding along which a matrix over `ℤ[σ]` becomes a complex matrix (`Matrix.
 
 Moved from TNLean, `TNLean/MPS/Examples/Rings/GoldenRing.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 section
 
@@ -197,7 +203,7 @@ theorem goldenSigmaReal_quartic : goldenSigmaReal ^ 4 + goldenSigmaReal ^ 2 - 1 
     Real.sq_sqrt (by linarith)
   have h4 : goldenSigmaReal ^ 4 = (goldenSigmaReal ^ 2) ^ 2 := by ring
   rw [h4, hsq]
-  nlinarith [h5]
+  linarith [h5]
 
 /-- `σ² = (√5 - 1)/2` is the inverse of the golden ratio. -/
 theorem goldenSigmaReal_sq : goldenSigmaReal ^ 2 = Real.goldenRatio⁻¹ := by

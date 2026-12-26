@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Map
+module
+
+public import QICLean.Circuit.Core.Map
 
 /-!
 # Sums of gate families
@@ -23,6 +25,8 @@ of gates, a morphism of gate families on the same sites compatible with the inte
 
 * `QuantumCircuit.GateMorphism.isCompatible_inl` — the inclusion keeps the matrices.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.PartialTrace
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
@@ -28,6 +30,8 @@ lines 574–579.
 * `Matrix.partialTraceLeft_vecMulVec_prod`, `Matrix.norm_sq_one_kronecker_mulVec_prod`: reduced
   densities of actual tensor powers of bipartite vectors.
 -/
+
+@[expose] public section
 
 section TensorPowerPartialTrace
 

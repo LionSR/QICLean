@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Config
+module
+
+public import QICLean.ManyBody.Sites.Config
+public import QICLean.Representation.SchurWeyl.BranchingPieri
+public import QICLean.Representation.TensorPower.Action
 import QICLean.Representation.SchurWeyl.SchurLabelEstimates
 
 /-!
@@ -26,6 +30,8 @@ on a subsystem of dimension `d_Q` has at most `d_Q` rows (`05-replicas.tex`, lin
   the identity.
 * `TensorPower.labelPart_eq_zero_of_subsystemPerm` — at most `d_Q` rows.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker

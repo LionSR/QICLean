@@ -1,11 +1,15 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Algebra.Hermitian.FrameOperator
-import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Channel.Positive.Examples
-import QICLean.Channel.Positive.StateMinorization
+module
+
+public import QICLean.Algebra.Hermitian.FrameOperator
+public import QICLean.Channel.Positive.Examples
+public import QICLean.Channel.Positive.StateMinorization
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.TraceNormContractivity
 
 /-!
 # Strict contraction without state minorization
@@ -18,6 +22,8 @@ coordinate pure states, including after any number of iterations.
 The channel is the negative endpoint in Datta, Holevo and Suhov,
 *Additivity for transpose depolarizing channels*, equations (5) and (6).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

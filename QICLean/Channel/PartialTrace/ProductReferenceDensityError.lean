@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Dilation.ChronologicalGarbage
+module
+
+public import QICLean.Channel.Dilation.ChronologicalGarbage
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Density error relative to a subnormalized product reference
@@ -20,6 +24,8 @@ Source: *Polynomial PEPS approximation of gapped square-grid ground states*,
 immutable revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 These are original proofs; no OpenAI Lean code is copied or adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator InnerProductSpace
 
@@ -107,7 +113,7 @@ theorem traceNorm_partialTraceRight_sub_product_reference_le_of_norm_sub_le
         2 * ε + 2 * δ := by
   refine (traceNorm_partialTraceRight_sub_product_reference_le
     Ψ Ω Ξ hΨ hΩ hΞ).trans ?_
-  nlinarith [sq_nonneg (‖Ξ‖ - 1)]
+  linarith [sq_nonneg (‖Ξ‖ - 1)]
 
 /-- An arbitrary compressed operator adds only its own absolute error to the
 product-reference density estimate. Positivity and Hermiticity of `σ` are
@@ -158,6 +164,6 @@ theorem trace_deficit_partialTraceRight_le_of_product_reference
   rw [trace_partialTraceRight, trace_euclideanOuterProduct_self,
     ← Complex.ofReal_pow, Complex.ofReal_re]
   have hnorm := one_sub_le_norm_of_product_reference Ψ Ω Ξ hΩ herror hlower
-  nlinarith [sq_nonneg (‖Ψ‖ - 1)]
+  linarith [sq_nonneg (‖Ψ‖ - 1)]
 
 end Matrix

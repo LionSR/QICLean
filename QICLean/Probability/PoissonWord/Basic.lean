@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Probability.Distributions.Poisson.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
-import Mathlib.Topology.Algebra.InfiniteSum.Real
+module
+
+public import Mathlib.Probability.Distributions.Poisson.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Poissonized finite words
@@ -20,6 +22,8 @@ This is the finite-word probability calculation used for the excited-state
 estimate in the amplification source, lines 237–253. No identification with a
 chronological construction from independent clocks is asserted here.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators NNReal Nat
@@ -111,6 +115,12 @@ lemma map_length (t : ℝ≥0) :
     neg_mul] using
     measure_length (ι := ι) t m
 
+omit [Fintype ι] in
+/-- The only word of length zero is the empty word. -/
+lemma mk_zero_eq_nil (w : Fin 0 → ι) : (⟨0, w⟩ : Word ι) = nil := by
+  congr
+  exact Subsingleton.elim _ _
+
 /-- At time zero the random word is empty. -/
 @[simp] lemma measure_zero : measure ι 0 = Measure.dirac (nil : Word ι) := by
   classical
@@ -118,10 +128,7 @@ lemma map_length (t : ℝ≥0) :
   rintro ⟨m, w⟩
   cases m with
   | zero =>
-      have hw : (⟨0, w⟩ : Word ι) = nil := by
-        congr
-        exact Subsingleton.elim _ _
-      simp [hw, measure_singleton, weight, nil]
+      rw [mk_zero_eq_nil]; simp [measure_singleton, weight, nil]
   | succ m => simp [measure_singleton, weight, nil, Measure.dirac_apply']
 
 /-- With no labels, the only possible word is empty at every time. -/
@@ -132,10 +139,7 @@ lemma measure_of_isEmpty [IsEmpty ι] (t : ℝ≥0) :
   rintro ⟨m, w⟩
   cases m with
   | zero =>
-      have hw : (⟨0, w⟩ : Word ι) = nil := by
-        congr
-        exact Subsingleton.elim _ _
-      simp [hw, measure_singleton, weight, nil, Fintype.card_eq_zero]
+      rw [mk_zero_eq_nil]; simp [measure_singleton, weight, nil, Fintype.card_eq_zero]
   | succ m => exact isEmptyElim (w 0)
 
 /-- Integrability is absolute summability of the actual word weights. -/
@@ -182,7 +186,7 @@ lemma hasSum_weight_mul_pow (t : ℝ≥0) (a C : ℝ) :
 /-- Finite-word bounds imply both integrability and exponential decay of the
 actual probability expectation; normalization and expected decay are conclusions. -/
 theorem integrable_and_integral_le_of_sum_le_pow (t : ℝ≥0) (f : Word ι → ℝ)
-    (hf : ∀ w, 0 ≤ f w) {a C : ℝ} (_ha : 0 ≤ a) (_hC : 0 ≤ C)
+    (hf : ∀ w, 0 ≤ f w) {a C : ℝ}
     (hbound : ∀ m, (∑ w : Fin m → ι, f ⟨m, w⟩) ≤ a ^ m * C) :
     Integrable f (measure ι t) ∧
       (∫ w, f w ∂measure ι t) ≤ Real.exp ((a - Fintype.card ι) * t) * C := by

@@ -3,10 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Channel.Determinant.PositiveExtremality
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Channel.Determinant.PositiveExtremality
+public import QICLean.Channel.Peripheral.Projection.SpectralProjection
 import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
 import QICLean.Channel.Wigner.RankPreservation
+import QICLean.Channel.Determinant.Composition
+import QICLean.Channel.Determinant.HilbertSchmidt
+import QICLean.Channel.Determinant.UnitaryCharacterization
+import QICLean.Channel.Wigner.RankPreserver
+import QICLean.Spectral.Jordan.JordanBasis
 
 /-!
 # Determinant saturation and positive invertible maps
@@ -59,6 +67,8 @@ transposition is the identity in dimension one.
 quantum channel, positive map, determinant, recurrence, Wigner theorem, inverse
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix
 
@@ -100,16 +110,6 @@ namespace ChannelDeterminant
 
 namespace Internal
 
-private theorem pow_posSemidef_of_isPositiveMap
-    {T : MatrixEnd d} (hPos : IsPositiveMap T)
-    {X : MatrixAlg d} (hX : X.PosSemidef) (m : ℕ) :
-    ((T ^ m) X).PosSemidef := by
-  induction m with
-  | zero => simpa using hX
-  | succ m ih =>
-      rw [pow_succ', Module.End.mul_eq_comp, LinearMap.comp_apply]
-      exact hPos _ ih
-
 /-- The recurrent-power/positive-inverse step in Wolf Theorem 6.1(2).
 
 For a positive trace-preserving `T` with determinant of modulus one, every
@@ -119,7 +119,7 @@ passing to the closed positive-semidefinite cone shows that its unique
 preimage under `T` is positive.
 
 Source: `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 369--380. -/
-theorem mapsPSDConeOnto_of_channelDet_norm_eq_one [NeZero d]
+theorem mapsPSDConeOnto_of_channelDet_norm_eq_one
     {T : MatrixEnd d} (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     (hdet : ‖channelDet T‖ = 1) :
     MapsPSDConeOnto T := by
@@ -146,7 +146,7 @@ theorem mapsPSDConeOnto_of_channelDet_norm_eq_one [NeZero d]
       have hni : 0 < n i := lt_of_lt_of_le hn0 (hnmono.monotone (Nat.zero_le i))
       obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hni.ne'
       rw [hk, pow_succ, mul_apply_eq_comp, hTX]
-      exact pow_posSemidef_of_isPositiveMap hPos hA k)
+      exact hPos.pow k _ hA)
 
 private theorem conjTranspose_mul_self_eq_one_of_tracePreserving_conj
     {T : MatrixEnd d} (hTP : IsTracePreservingMap T) {Y : MatrixAlg d}
@@ -188,7 +188,7 @@ power argument.  The existing formalization of Wolf Proposition 3.6 (whose
 classification step uses the project's Wigner theorem) gives conjugation or
 transpose-conjugation by an invertible matrix.  Trace preservation makes that
 matrix unitary. -/
-theorem exists_unitary_or_transpose_of_channelDet_norm_eq_one [NeZero d]
+theorem exists_unitary_or_transpose_of_channelDet_norm_eq_one
     {T : MatrixEnd d} (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     (hdet : ‖channelDet T‖ = 1) :
     ∃ U : Matrix.unitaryGroup (Fin d) ℂ,
@@ -224,7 +224,7 @@ Wolf's positive matrix-dimension convention.
 
 Source: `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 351--400. -/
 theorem channelDet_norm_eq_one_iff_exists_unitary_or_transpose_of_positive_tracePreserving
-    [NeZero d] {T : MatrixEnd d}
+    {T : MatrixEnd d}
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T) :
     ‖channelDet T‖ = 1 ↔
       ∃ U : Matrix.unitaryGroup (Fin d) ℂ,
@@ -242,7 +242,7 @@ after ordinary transposition in a dimension for which `⌊d/2⌋` is odd.
 
 Source: `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 358--406. -/
 theorem channelDet_eq_neg_one_iff_exists_unitary_transpose_of_positive_tracePreserving
-    [NeZero d] {T : MatrixEnd d}
+    {T : MatrixEnd d}
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T) :
     channelDet T = -1 ↔
       Odd (d / 2) ∧ ∃ U : Matrix.unitaryGroup (Fin d) ℂ,
@@ -271,7 +271,7 @@ dimensions.**  If `⌊d/2⌋` is odd, the transpose branch has determinant
 `-1`; hence a positive trace-preserving map has determinant `1` exactly when it
 is a unitary conjugation. -/
 theorem channelDet_eq_one_iff_exists_unitary_of_positive_tracePreserving_of_odd
-    [NeZero d] {T : MatrixEnd d}
+    {T : MatrixEnd d}
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     (hodd : Odd (d / 2)) :
     channelDet T = 1 ↔
@@ -299,7 +299,7 @@ determinant argument: the determinant bounds for `T` and `T⁻¹`, together with
 multiplicativity, force `|det T| = 1`, so Wolf Theorem 6.1 applies.
 
 Source: `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 416--426. -/
-theorem wolfPositiveInvertibleMaps [NeZero d]
+theorem wolfPositiveInvertibleMaps
     {T : MatrixEnd d} (hT : Function.Bijective T)
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T) :
     IsPositiveMap (inverseOfBijective T hT) ↔

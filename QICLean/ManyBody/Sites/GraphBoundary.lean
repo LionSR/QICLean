@@ -3,11 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.Finite
-import Mathlib.Combinatorics.SimpleGraph.Maps
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Data.Finset.SymmDiff
-import QICLean.ManyBody.Sites.GraphBall
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Data.Finset.SymmDiff
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Edge and vertex boundaries of a region
@@ -64,6 +68,8 @@ hypothesis `∀ v, G.degree v ≤ k`.
   Section 1 (the edge boundary `∂_Λ A`), Corollary 1.2 (`cor:rectangles`, the inner and
   endpoint boundaries), Lemma 2.2 (`lem:zero-boundary`) and `08-scanner.tex`, Lemma 9.1(2).
 -/
+
+@[expose] public section
 
 open scoped symmDiff
 

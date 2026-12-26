@@ -3,18 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Analysis.Normed.Ring.Basic
-import Mathlib.Algebra.Group.Idempotent
-import Mathlib.Tactic.NoncommRing
-import Mathlib.Tactic.Positivity
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Normed.Ring.Basic
+public import Mathlib.Algebra.Group.Idempotent
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Operator.Basic
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Operator.Basic
 
 /-!
 # Telescoping bounds for perturbed ordered products
@@ -56,6 +59,8 @@ Moved from TNLean, `TNLean/Algebra/NormedRingTelescoping.lean` at commit `49b78e
 Moved from TNLean, `TNLean/MPS/Preparation/BlockSum/OverlappingBlockStates.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 section NormedRingTelescoping
 
@@ -113,7 +118,6 @@ theorem norm_prod_range_sub_prod_range_le_of_forall_norm_prod_le {R : Type*} [No
     (hδ : ∀ k, ‖X k - Y k‖ ≤ δ) (M : ℕ) :
     ‖((List.range M).map X).prod - ((List.range M).map Y).prod‖ ≤
       c * ((1 + c * δ) ^ M - 1) := by
-  have hc0 : 0 ≤ c := (norm_nonneg _).trans (hY 0 0)
   have hδ0 : 0 ≤ δ := (norm_nonneg _).trans (hδ 0)
   -- The closed form `b n = c ((1 + cδ)^n - 1)` solves `b n = ∑_{k<n} (c + b k) c δ`.
   have hclosed : ∀ n : ℕ, ∑ k ∈ Finset.range n, (c + c * ((1 + c * δ) ^ k - 1)) * δ * c =
@@ -195,7 +199,6 @@ theorem norm_pow_sub_pow_le_of_isIdempotentElem {R : Type*} [NormedRing R] {E X 
 `eq:finished`, `ε_q + ε_q² (1 + ε_q/M)^{M-2} = ε_q + ε_q² e^{ε_q} (1 + O(ε_q/M))`. -/
 theorem one_add_pow_sub_one_le_mul_exp {y : ℝ} (hy : 0 ≤ y) (M : ℕ) :
     (1 + y) ^ M - 1 ≤ M * y * Real.exp (M * y) := by
-  have ht : 0 ≤ (M : ℝ) * y := mul_nonneg M.cast_nonneg hy
   have h1 : (1 + y) ^ M ≤ Real.exp (M * y) := by
     calc (1 + y) ^ M ≤ Real.exp y ^ M := by
           gcongr
@@ -214,10 +217,10 @@ arXiv:2307.01696, eq. (S9) and Lemma 1'(i), into their `O((N/q) e^{-γ q/ξ})` f
 theorem le_mul_of_le_mul_exp_of_le {C B v y : ℝ} (hC : 0 ≤ C) (hB : 0 ≤ B) (hy : 0 ≤ y)
     (h₁ : v ≤ C * y * Real.exp (C * y)) (h₂ : v ≤ B) : v ≤ (C * Real.exp C + B) * y := by
   rcases le_or_gt y 1 with hy1 | hy1
-  · have hexp : Real.exp (C * y) ≤ Real.exp C := Real.exp_le_exp.2 (by nlinarith)
+  · have hexp : Real.exp (C * y) ≤ Real.exp C := Real.exp_le_exp.2 (by nlinarith only [hC, hy1])
     calc v ≤ C * y * Real.exp (C * y) := h₁
       _ ≤ C * y * Real.exp C := by gcongr
-      _ ≤ (C * Real.exp C + B) * y := by nlinarith [Real.exp_pos C]
+      _ ≤ (C * Real.exp C + B) * y := by nlinarith only [hB, hy]
   · have : 0 ≤ C * Real.exp C * y := by positivity
     nlinarith
 
@@ -346,7 +349,7 @@ theorem tendsto_norm_comp_three_sub_zero_of_bounds
   refine squeeze_zero' (Filter.Eventually.of_forall fun i => norm_nonneg _) ?_ hUpper
   filter_upwards [hBound] with i hi
   refine (norm_comp_three_sub_le (A i) (a i) (B i) (b i) (C i) (c i)).trans ?_
-  nlinarith [mul_le_mul_of_nonneg_left hi.1 (norm_nonneg (A i - a i)),
+  linarith [mul_le_mul_of_nonneg_left hi.1 (norm_nonneg (A i - a i)),
     mul_le_mul_of_nonneg_left hi.2.1 (norm_nonneg (B i - b i)),
     mul_le_mul_of_nonneg_right hi.2.2 (norm_nonneg (C i - c i))]
 end ContinuousLinearMap

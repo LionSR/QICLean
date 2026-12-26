@@ -3,8 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Metric.MarkedRatio
+module
+
+public import QICLean.ManyBody.Replica.Metric.MarkedRatio
 import QICLean.Representation.TensorPower.MergeMoment
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
+import QICLean.Representation.Replica.ReplicaRatio
+import QICLean.Representation.SchurWeyl.BranchProbability
+import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
 # Inverse estimates for the marked ratio on symmetric vectors
@@ -33,6 +40,8 @@ The proofs are written from the paper; no Lean source was adapted.
 * `TensorPower.exists_norm_markedRatio_inv_sub_clipped_le` — the clipped inverse estimate
   `replicas:R-inverse`.
 -/
+
+@[expose] public section
 
 open Matrix PermutationRepresentation Filter Topology
 
@@ -175,14 +184,6 @@ theorem weight_branch {m : ℕ} (Q : Finset F) {z : Config (m + 1) ι → ℂ}
   have := congrArg RCLike.re h'
   simpa [branchWeight] using this
 
-/-- Summing the branch weights over `ν` gives the weight of `λ`. -/
-theorem sum_branchWeight_snd {m : ℕ} (Q : Finset F) (z : Config (m + 1) ι → ℂ)
-    (l : IrrepLabel (Equiv.Perm (Fin (m + 1)))) :
-    ∑ n, branchWeight Q z (l, n) =
-      RCLike.re (star z ⬝ᵥ (labelProj (subsystemPerm (m + 1) ι Q) l *ᵥ z)) := by
-  simp only [branchWeight, ← map_sum, ← dotProduct_sum,
-    ← sum_mulVec, ← Finset.mul_sum, (isOrthogonalResolution_labelProj _).sum_eq, mul_one]
-
 /-- A label `λ` has at most `d` branches with nonzero projector. -/
 theorem card_branch_le [∀ f, Nonempty (ι f)] {m : ℕ} (Q : Finset F)
     (l : IrrepLabel (Equiv.Perm (Fin (m + 1)))) :
@@ -324,36 +325,34 @@ theorem exists_branch_data [∀ f, Nonempty (ι f)] {t : ℝ} (ht : 0 ≤ t) {m 
   rw [heq]
   exact mul_le_mul_of_nonneg_right h5 (labelWeight_nonneg ι Q z p.1)
 
+/-- `r⁻² x ≤ C² x^{1-2t}` when `r ≥ C⁻¹ x^t`. -/
+private theorem inv_sq_mul_le_rpow {r x C t : ℝ} (hC : 1 ≤ C) (hx0 : 0 < x)
+    (hr : C⁻¹ * x ^ t ≤ r) : (r⁻¹) ^ 2 * x ≤ C ^ 2 * x ^ (1 - 2 * t) := by
+  have hr0 : 0 < r := lt_of_lt_of_le (by positivity) hr
+  have hinv : r⁻¹ ≤ C * (x ^ t)⁻¹ := by
+    rw [inv_le_comm₀ hr0 (by positivity), mul_inv, inv_inv]
+    exact hr
+  have hsq : (r⁻¹) ^ 2 ≤ (C * (x ^ t)⁻¹) ^ 2 := pow_le_pow_left₀ (inv_nonneg.mpr hr0.le) hinv 2
+  have hpow : ((x ^ t)⁻¹) ^ 2 * x = x ^ (1 - 2 * t) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_neg hx0.le, ← Real.rpow_mul hx0.le,
+      ← Real.rpow_add_one hx0.ne']
+    congr 1
+    push_cast
+    ring
+  calc (r⁻¹) ^ 2 * x ≤ (C * (x ^ t)⁻¹) ^ 2 * x := mul_le_mul_of_nonneg_right hsq hx0.le
+    _ = C ^ 2 * (((x ^ t)⁻¹) ^ 2 * x) := by ring
+    _ = C ^ 2 * x ^ (1 - 2 * t) := by rw [hpow]
+
 /-- Scalar estimate for the inverse bound: if `r ≥ C⁻¹ x^t` with `0 < x ≤ 1 + d` and
 `0 < t < 1/2`, then `r⁻² x ≤ C² (1 + d)`. -/
 private theorem inv_sq_mul_le {r x C d t : ℝ} (hC : 1 ≤ C) (hd : 0 ≤ d) (hx0 : 0 < x)
     (hxd : x ≤ 1 + d)
     (ht0 : 0 < t) (ht1 : t < 1 / 2) (hr : C⁻¹ * x ^ t ≤ r) :
     (r⁻¹) ^ 2 * x ≤ C ^ 2 * (1 + d) := by
-  have hxt : 0 < x ^ t := Real.rpow_pos_of_pos hx0 t
-  have hr0 : 0 < r := lt_of_lt_of_le (by positivity) hr
-  have hinv : r⁻¹ ≤ C * (x ^ t)⁻¹ := by
-    rw [inv_le_comm₀ hr0 (by positivity), mul_inv, inv_inv]
-    exact hr
-  have h1 : (r⁻¹) ^ 2 * x ≤ C ^ 2 * (x ^ (1 - 2 * t)) := by
-    have hsq : (r⁻¹) ^ 2 ≤ (C * (x ^ t)⁻¹) ^ 2 :=
-      pow_le_pow_left₀ (inv_nonneg.mpr hr0.le) hinv 2
-    have hpow : ((x ^ t)⁻¹) ^ 2 * x = x ^ (1 - 2 * t) := by
-      rw [← Real.rpow_natCast, ← Real.rpow_neg hx0.le, ← Real.rpow_mul hx0.le,
-        ← Real.rpow_add_one hx0.ne']
-      congr 1
-      push_cast
-      ring
-    calc (r⁻¹) ^ 2 * x ≤ (C * (x ^ t)⁻¹) ^ 2 * x := mul_le_mul_of_nonneg_right hsq hx0.le
-      _ = C ^ 2 * (((x ^ t)⁻¹) ^ 2 * x) := by ring
-      _ = C ^ 2 * x ^ (1 - 2 * t) := by rw [hpow]
-  refine h1.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
-  rcases le_or_gt x 1 with hx1 | hx1
-  · calc x ^ (1 - 2 * t) ≤ 1 := Real.rpow_le_one hx0.le hx1 (by linarith)
-      _ ≤ 1 + d := by linarith
-  · calc x ^ (1 - 2 * t) ≤ x ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hx1.le (by linarith)
-      _ = x := Real.rpow_one x
-      _ ≤ 1 + d := hxd
+  refine (inv_sq_mul_le_rpow hC hx0 hr).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
+  calc x ^ (1 - 2 * t) ≤ (1 + d) ^ (1 - 2 * t) := Real.rpow_le_rpow hx0.le hxd (by linarith)
+    _ ≤ (1 + d) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)
+    _ = 1 + d := Real.rpow_one _
 
 /-- **Lemma 6.2, inverse bound on symmetric vectors** (`05-replicas.tex`, lines 324–325 and
 418–425): for `0 < t < 1/2` there is `C` with `‖R_{Q,k}^{-1} z‖ ≤ C ‖z‖` for every symmetric
@@ -385,7 +384,7 @@ theorem exists_norm_markedRatio_inv_mulVec_le [∀ f, Nonempty (ι f)] {t : ℝ}
         have : (L : ℝ) ≤ (m + 1 : ℕ) + d := by exact_mod_cast hL2
         have : (d : ℝ) ≤ d * (m + 1 : ℕ) := le_mul_of_one_le_right (by positivity)
           (by exact_mod_cast Nat.succ_pos m)
-        nlinarith
+        linarith
       have hrb := (hC₀r (m + 1) L (by omega) hL1 hL2).1
       have hc : ‖((replicaLabelWeight ι t p.2 / replicaLabelWeight ι t p.1 : ℝ) : ℂ)‖ =
           (Partition.replicaRatio d t (m + 1 : ℕ) L)⁻¹ := by
@@ -438,28 +437,8 @@ private theorem abs_inv_sub_rpow_neg_le {r x e δ C η t : ℝ} (hC : 1 ≤ C) (
   have hη0 : 0 ≤ η := (abs_nonneg _).trans hη
   calc |r - e ^ t| ≤ η := hη
     _ = C * η * (δ ^ (2 * t))⁻¹ * (C⁻¹ * δ ^ (2 * t)) := by
-        have : (0 : ℝ) < δ ^ (2 * t) := by positivity
         field_simp
     _ ≤ C * η * (δ ^ (2 * t))⁻¹ * (r * e ^ t) := by gcongr
-
-/-- `r⁻² x ≤ C² x^{1-2t}` when `r ≥ C⁻¹ x^t`. -/
-private theorem inv_sq_mul_le_rpow {r x C t : ℝ} (hC : 1 ≤ C) (hx0 : 0 < x)
-    (hr : C⁻¹ * x ^ t ≤ r) : (r⁻¹) ^ 2 * x ≤ C ^ 2 * x ^ (1 - 2 * t) := by
-  have hxt : 0 < x ^ t := Real.rpow_pos_of_pos hx0 t
-  have hr0 : 0 < r := lt_of_lt_of_le (by positivity) hr
-  have hinv : r⁻¹ ≤ C * (x ^ t)⁻¹ := by
-    rw [inv_le_comm₀ hr0 (by positivity), mul_inv, inv_inv]
-    exact hr
-  have hsq : (r⁻¹) ^ 2 ≤ (C * (x ^ t)⁻¹) ^ 2 := pow_le_pow_left₀ (inv_nonneg.mpr hr0.le) hinv 2
-  have hpow : ((x ^ t)⁻¹) ^ 2 * x = x ^ (1 - 2 * t) := by
-    rw [← Real.rpow_natCast, ← Real.rpow_neg hx0.le, ← Real.rpow_mul hx0.le,
-      ← Real.rpow_add_one hx0.ne']
-    congr 1
-    push_cast
-    ring
-  calc (r⁻¹) ^ 2 * x ≤ (C * (x ^ t)⁻¹) ^ 2 * x := mul_le_mul_of_nonneg_right hsq hx0.le
-    _ = C ^ 2 * (((x ^ t)⁻¹) ^ 2 * x) := by ring
-    _ = C ^ 2 * x ^ (1 - 2 * t) := by rw [hpow]
 
 /-- The finite-copy form of the clipped inverse estimate: for symmetric `z`,
 `‖(R_{Q,k}^{-1} - max(J_{Q,k}, δ)^{-t}) z‖² ≤ (A_k + d B_k) ‖z‖²` with
@@ -553,7 +532,7 @@ theorem exists_markedRatio_inv_sub_clipped_sq_le [∀ f, Nonempty (ι f)] {t : �
             push_cast
             ring
           rw [sq_abs, ← hδt]
-          nlinarith [sq_nonneg (r⁻¹ + δ ^ (-t))]
+          linarith [sq_nonneg (r⁻¹ + δ ^ (-t))]
         have h1 := inv_sq_mul_le_rpow hC₀ hx0 hrb
         have h2 : x ^ (1 - 2 * t) ≤ (δ + d / k) ^ (1 - 2 * t) :=
           Real.rpow_le_rpow hx0.le hxlt (by linarith)
@@ -639,7 +618,6 @@ theorem exists_norm_markedRatio_inv_sub_clipped_le [∀ f, Nonempty (ι f)] {t :
     ring
   set Y := Real.sqrt c * δ ^ ((1 - 2 * t) / 2) + ε
   have hYsq : c * δ ^ (1 - 2 * t) < Y ^ 2 := by
-    have hδp : 0 ≤ δ ^ ((1 - 2 * t) / 2) := by positivity
     have hsq : (Real.sqrt c * δ ^ ((1 - 2 * t) / 2)) ^ 2 = c * δ ^ (1 - 2 * t) := by
       rw [mul_pow, Real.sq_sqrt hc, ← Real.rpow_natCast, ← Real.rpow_mul hδ.le]
       congr 2
@@ -647,7 +625,7 @@ theorem exists_norm_markedRatio_inv_sub_clipped_le [∀ f, Nonempty (ι f)] {t :
       ring
     rw [← hsq]
     have : 0 ≤ Real.sqrt c * δ ^ ((1 - 2 * t) / 2) := by positivity
-    nlinarith
+    nlinarith only [hε, this]
   obtain ⟨K, hK⟩ := eventually_atTop.mp (hlim.eventually (gt_mem_nhds hYsq))
   refine ⟨K, fun m hm Q z hz => ?_⟩
   have hsq := hbound δ hδ m Q z hz

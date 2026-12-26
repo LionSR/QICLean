@@ -44,92 +44,31 @@ in Wolf's Proposition~3.2, the Schmidt-rank index has the same range
 \cite[Proposition~3.2]{Wolf2012Quantum}. In particular, the endpoint $n=D'$
 belongs to the source statement.
 
-\section{Originally formalized range}
+\section{Point at issue and resolution}
 
-The theorem
-\leanid{Matrix.maximalSchmidtOverlap_eq_kyFanNorm} establishes
-Eq.~\ref{eq:wolf_lemma_3_1_top_index_scope_source_identity} and strengthens
-the supremum assertion to attainment through Lean's \texttt{IsGreatest}
-predicate.\footnote{Formal declaration:
-    \leanid{Matrix.maximalSchmidtOverlap_eq_kyFanNorm} in
-    \doclink{QICLean/Channel/Schmidt/MaximalOverlap}.}
-Its hypotheses originally covered
+The proof bounds the overlap by $\operatorname{Re}\tr(P\rho)$, where $P$ is the
+support projection of the coefficient matrix of $\psi$, and then applies Ky Fan's
+maximum principle. A principle stated only for projections of rank $k<D'$, with
+the threshold eigenvalue $\lambda_{k+1}$, leaves out the endpoint $n=D'$. The
+bound
 \begin{align}
-    1\leq n
-        &<D'.
-    \label{eq:wolf_lemma_3_1_top_index_scope_original_formal_range}
+    \operatorname{Re}\tr(PA)
+        &\leq\sum_{i\leq k}\lambda_i(A),
+    \qquad \tr(P)=k,
+    \label{eq:wolf_lemma_3_1_top_index_scope_ky_fan_bound}
 \end{align}
-Thus the formal theorem omitted only the endpoint $n=D'$.
-
-\section{The endpoint}
-
-At $n=D'$, every vector in
-$\mathbb C^{D'}\otimes\mathbb C^D$ has Schmidt rank at most $D'$, so the
-Schmidt-rank constraint is vacuous. The normalized choice $\psi=\phi$ gives
-\begin{align}
-    \left|\braket{\phi}{\phi}\right|^2
-        &=1.
-    \label{eq:wolf_lemma_3_1_top_index_scope_endpoint_attainment}
-\end{align}
-Cauchy--Schwarz gives the matching upper bound
-\begin{align}
-    \left|\braket{\phi}{\psi}\right|^2
-        &\leq
-        \braket{\phi}{\phi}\braket{\psi}{\psi}
-        =1
-    \label{eq:wolf_lemma_3_1_top_index_scope_cauchy_schwarz_bound}
-\end{align}
-for every normalized $\psi$. Since $\rho$ is a density matrix,
-\begin{align}
-    \|\rho\|_{(D')}
-        &=\tr(\rho)
-        =1.
-    \label{eq:wolf_lemma_3_1_top_index_scope_top_ky_fan_trace}
-\end{align}
-Equations~\ref{eq:wolf_lemma_3_1_top_index_scope_endpoint_attainment}--%
-\ref{eq:wolf_lemma_3_1_top_index_scope_top_ky_fan_trace} prove the source
-identity at the endpoint.
-
-The original restriction came from the underlying maximum principle for Ky
-Fan norms.\footnote{Formal declaration:
-    \leanid{Matrix.IsHermitian.kyFanNorm_eq_sup_trace}.}
-That theorem characterizes the Ky Fan $k$-norm as a maximum over orthogonal
-projections of rank exactly $k$ only when $k<D'$. At $k=D'$, the only
-rank-$D'$ orthogonal projection is the identity, and the variational value
-reduces to
-\begin{align}
-    \operatorname{Re}\tr(A).
-    \label{eq:wolf_lemma_3_1_top_index_scope_top_projection_value}
-\end{align}
-The variational statement degenerates at the endpoint; it does not fail.
-
-\section{Resolution}
-
-The companion theorem
-\leanid{Matrix.maximalSchmidtOverlap_eq_kyFanNorm_top} now proves the endpoint
-$n=D'$. It uses the vacuous Schmidt-rank constraint, the maximizing vector
-$\psi=\phi$, the upper bound in
-Eq.~\ref{eq:wolf_lemma_3_1_top_index_scope_cauchy_schwarz_bound}, and the
-trace identity in
-Eq.~\ref{eq:wolf_lemma_3_1_top_index_scope_top_ky_fan_trace}.
-
-Together, the declarations
-\leanid{Matrix.maximalSchmidtOverlap_eq_kyFanNorm} and
-\leanid{Matrix.maximalSchmidtOverlap_eq_kyFanNorm_top} cover
-\begin{align}
-    1\leq n
-        &\leq D',
-    \label{eq:wolf_lemma_3_1_top_index_scope_resolved_full_range}
-\end{align}
-which is the full range of Wolf's Lemma~3.1
-\cite[Lemma~3.1]{Wolf2012Quantum}.
+holds for every $k\leq D'$, with the threshold $\lambda_{\min(k+1,D')}$, and is
+formalized in this generality.\footnote{Formal declaration:
+    \leanid{Matrix.IsHermitian.trace_mul_re_le_kyFanNorm} in
+    \doclink{QICLean/Spectral/Eigenvalue/KyFanNorm}.}
 
 \section{Classification}
 
-The former omission was a scope restriction in the formalization, not an
-error in the source theorem. It is resolved by the endpoint companion theorem,
-exactly as anticipated by the plan to treat the identity projection
-separately.
+\emph{Resolved.} The theorem \leanid{Matrix.maximalSchmidtOverlap_eq_kyFanNorm} in
+\doclink{QICLean/Channel/Schmidt/MaximalOverlap} proves
+Eq.~(\ref{eq:wolf_lemma_3_1_top_index_scope_source_identity}) for every $n\geq1$,
+with the supremum attained. For $n\geq D'$ the Schmidt-rank constraint is vacuous
+and both sides equal $\tr(\rho)=1$.
 
 \bibliographystyle{alpha}
 \bibliography{references}

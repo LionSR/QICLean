@@ -3,12 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Compile.Dilation
-import QICLean.Circuit.Compile.PermGate
-import QICLean.Circuit.Compile.UnblockPortRouting
-import QICLean.Circuit.Geometry.Port
-import QICLean.Circuit.Geometry.Ring
-import QICLean.ManyBody.Sites.Relabel
+module
+
+public import QICLean.Circuit.Compile.Dilation
+public import QICLean.Circuit.Geometry.Port
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Compile.UnblockPortRouting
+import QICLean.Circuit.Core.Coarsen
 
 /-!
 # Compiling ring protocols to physical ports
@@ -47,6 +48,8 @@ dilated with environments at the wires of a set meeting every site (`Circuit.isU
 The permutation gates are those of `Compile/PermGate`.
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 
 namespace QuantumCircuit
@@ -63,7 +66,7 @@ section Routing
 variable {N k : ℕ}
 
 /-- The data wire carried by a wire of a site, if any. -/
-private def dataIndex (u : Fin (2 * k + 1)) : Option (Fin k) :=
+def dataIndex (u : Fin (2 * k + 1)) : Option (Fin k) :=
   if h : 1 ≤ u.val ∧ u.val < 1 + k then some ⟨u.val - 1, by omega⟩ else none
 
 private theorem dataIndex_dataWire (t : Fin k) : dataIndex (dataWire t) = some t := by
@@ -225,7 +228,7 @@ private theorem depth_portLayer (C : Finset (Fin N))
 
 /-- The depth of a layer on the ring is `1` if it uses a cell and `0` otherwise. -/
 private theorem depth_ring {G : Finset (Fin N) → (Fin N → Type) → (Fin N → Type) → Type 1}
-    [GateFamily G] {X Y : Fin N → Type} (L : Layer (Geometry.ring N) G X Y) :
+    {X Y : Fin N → Type} (L : Layer (Geometry.ring N) G X Y) :
     L.depth = if L.cells.Nonempty then 1 else 0 := by
   rw [Layer.depth, Finset.filter_true_of_mem fun b _ ↦ Geometry.ring_cost_pos b]
 
@@ -452,13 +455,6 @@ private def forwardCircuit (C : Finset (Fin N))
       (Qudits (Fin N × Fin (2 * k + 1)) d) :=
   Circuit.seq ((routeIndex (List.finRange k)).map (routeLayer d C hring hC))
 
-/-- Every wire holds a qudit of dimension `d`. -/
-private theorem card_qudits [NeZero d] (s : Fin N × Fin (2 * k + 1)) :
-    0 < Nat.card (Qudits (Fin N × Fin (2 * k + 1)) d s) ∧
-      Nat.card (Qudits (Fin N × Fin (2 * k + 1)) d s) ≤ d := by
-  simp only [Qudits, Nat.card_eq_fintype_card, Fintype.card_fin, le_rfl, and_true]
-  exact NeZero.pos d
-
 private theorem isUnitaryDilation_forwardCircuit [NeZero d] (C : Finset (Fin N))
     (hring : (C : Set (Fin N)).PairwiseDisjoint (Geometry.ring N).cell)
     (hC : ∀ j ∈ C, finRotate N j ∉ C) (D : Finset (Fin N × Fin (2 * k + 1))) :
@@ -477,20 +473,13 @@ private theorem isUnitaryDilation_forwardCircuit [NeZero d] (C : Finset (Fin N))
     exact nonempty_index_of_forall_isUnitary (forall_isUnitary_routeLayer d C hring hC a)
   refine ⟨(Circuit.isUnitaryDilation D _ (hU.mono fun _ h ↦ h.isTP) (Circuit.isUnbranched_seq _)
     (Circuit.isUnitaryOff_of_forall_isUnitary D hU)
-    (Circuit.isDimBounded_seq (fun s _ ↦ card_qudits d s) _)).mono le_rfl ?_,
+    (Circuit.isDimBounded_seq (fun s _ ↦ UnblockPort.card_qudits_port s) _)).mono le_rfl ?_,
     map_eq_of_kraus hU fun p ↦ ?_⟩
   · unfold forwardCircuit
     rw [Circuit.depth, Circuit.total_seq _ _ hne, depth_routeLayer,
       List.length_finRange]
   · exact (Circuit.kraus_seq_map _ _ _ _ (fun a _ ↦ kraus_routeLayer d C hring hC a) p).trans
       (routeKraus d C hC _)
-
-private theorem forall_isUnitary_adjoint {S : Type} [DecidableEq S]
-    {Γ : Geometry S} {X Y : S → Type} [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)]
-    [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)] {L : Layer Γ KrausGate X Y}
-    (h : L.Forall KrausGate.ev KrausFamily.IsUnitary) :
-    L.adjoint.Forall KrausGate.ev KrausFamily.IsUnitary :=
-  ⟨fun b ↦ (h.1 b).adjoint, fun s ↦ (h.2 s).adjoint⟩
 
 /-- The backward routing circuit: the adjoint layers of the forward one, in reverse order. -/
 private def backwardCircuit (C : Finset (Fin N))
@@ -513,16 +502,17 @@ private theorem isUnitaryDilation_backwardCircuit [NeZero d] (C : Finset (Fin N)
     Circuit.forall_seq _ _ fun L hL ↦ by
       obtain ⟨L', hL', rfl⟩ := List.mem_map.mp hL
       obtain ⟨a, -, rfl⟩ := List.mem_map.mp (List.mem_reverse.mp hL')
-      exact forall_isUnitary_adjoint (forall_isUnitary_routeLayer d C hring hC a)
+      exact Layer.forall_isUnitary_adjoint (forall_isUnitary_routeLayer d C hring hC a)
   have hne : ∀ L ∈ ((routeIndex (List.finRange k)).map (routeLayer d C hring hC)).reverse.map
       Layer.adjoint, Nonempty L.Index := fun L hL ↦ by
     obtain ⟨L', hL', rfl⟩ := List.mem_map.mp hL
     obtain ⟨a, -, rfl⟩ := List.mem_map.mp (List.mem_reverse.mp hL')
     exact nonempty_index_of_forall_isUnitary
-      (forall_isUnitary_adjoint (forall_isUnitary_routeLayer d C hring hC a))
+      (Layer.forall_isUnitary_adjoint (forall_isUnitary_routeLayer d C hring hC a))
   refine ⟨(Circuit.isUnitaryDilation D _ (hU.mono fun _ h ↦ h.isTP)
     (Circuit.isUnbranched_seq _) (Circuit.isUnitaryOff_of_forall_isUnitary D hU)
-    (Circuit.isDimBounded_seq (fun s _ ↦ card_qudits d s) _)).mono le_rfl ?_, fun ρ ↦ ?_⟩
+    (Circuit.isDimBounded_seq (fun s _ ↦ UnblockPort.card_qudits_port s) _)).mono le_rfl ?_,
+    fun ρ ↦ ?_⟩
   · unfold backwardCircuit Circuit.seqAdjoint
     rw [Circuit.depth, Circuit.total_seq _ _ hne, List.map_map, List.map_reverse,
       List.sum_reverse]
@@ -700,7 +690,8 @@ theorem Layer.exists_portRing_sites
           (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d))).toLinearMap ∘ₗ
           (Circuit.ofLayer L).map KrausGate.ev :=
   ⟨_, (Layer.isUnitaryDilation (refine L) D (forall_isTP_refine L hL) (isUnitaryOff_refine L hD)
-    (Circuit.isDimBounded_ofLayer _ (fun s _ ↦ card_qudits d s) fun s _ ↦ card_qudits d s)).mono
+    (Circuit.isDimBounded_ofLayer _ (fun s _ ↦ UnblockPort.card_qudits_port s)
+      fun s _ ↦ UnblockPort.card_qudits_port s)).mono
       le_rfl (depth_refine L).le, map_refine L⟩
 
 variable (N k d) in
@@ -776,14 +767,18 @@ private theorem routed_code (C : Finset (Fin N)) (τ : Equiv.Perm (Fin N × Fin 
   · funext w
     rw [key, h, Function.comp_apply, Equiv.apply_symm_apply]
 
-/-- The data code on the wires is conjugation by the isometry of the data embedding. -/
-private theorem dataCode_apply
-    (ρ : Matrix (Config fun _ : Fin N ↦ Fin k → Fin d) (Config fun _ : Fin N ↦ Fin k → Fin d) ℂ) :
+omit [NeZero d] in
+/-- A code of the sites, read on the wires, is the conjugation by the isometry of the composite
+embedding. -/
+theorem reindex_map_encodeCircuit {α : Fin N → Type} [∀ i, Fintype (α i)]
+    [∀ i, DecidableEq (α i)] {Γ : Geometry (Fin N)}
+    (a : ∀ i, α i ↪ blockSystem Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d) i)
+    (ρ : Matrix (Config α) (Config α) ℂ) :
     (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)))
-        ((encodeCircuit (Geometry.ring N) (portDataEmbedding N k d)).map KrausGate.ev ρ) =
-      basisInclusion ((Function.Embedding.piCongrRight (portDataEmbedding N k d)).trans
+        ((encodeCircuit Γ a).map KrausGate.ev ρ) =
+      basisInclusion ((Function.Embedding.piCongrRight a).trans
           (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding) * ρ *
-        (basisInclusion ((Function.Embedding.piCongrRight (portDataEmbedding N k d)).trans
+        (basisInclusion ((Function.Embedding.piCongrRight a).trans
           (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding))ᴴ := by
   rw [map_encodeCircuit, reindexAlgEquiv_eq_basisInclusion_mul,
     ← basisInclusion_mul_basisInclusion]
@@ -835,8 +830,9 @@ theorem Layer.exists_portRing (hN : 2 ≤ N)
   have hM : IsUnitaryDilation (Geometry.portRing N (2 * k + 1)) D d 0
       ((Circuit.ofLayer (refine L₂)).map KrausGate.ev) :=
     (Layer.isUnitaryDilation (refine L₂) D (forall_isTP_refine L₂ hL₂)
-      (isUnitaryOff_refine L₂ hD) (Circuit.isDimBounded_ofLayer _ (fun s _ ↦ card_qudits d s)
-        fun s _ ↦ card_qudits d s)).mono le_rfl (depth_refine L₂).le
+      (isUnitaryOff_refine L₂ hD)
+      (Circuit.isDimBounded_ofLayer _ (fun s _ ↦ UnblockPort.card_qudits_port s)
+        fun s _ ↦ UnblockPort.card_qudits_port s)).mono le_rfl (depth_refine L₂).le
   set P := sitePermOp (α := Fin d) (routeTotal L.cells hC (List.finRange k))
   set J := basisInclusion ((Function.Embedding.piCongrRight (portDataEmbedding N k d)).trans
     (blockConfigEquiv Prod.fst (Qudits (Fin N × Fin (2 * k + 1)) d)).toEmbedding)
@@ -866,7 +862,7 @@ theorem Layer.exists_portRing (hN : 2 ≤ N)
   · rw [depth_ring L]
     ring
   · simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply]
-    rw [dataCode_apply, dataCode_apply, hFm,
+    rw [reindex_map_encodeCircuit, reindex_map_encodeCircuit, hFm,
       show P * (J * ρ * Jᴴ) * Pᴴ = (P * J) * ρ * (P * J)ᴴ by
         simp only [conjTranspose_mul, Matrix.mul_assoc], hmid, hBm]
     simp only [conjTranspose_mul, ← Matrix.mul_assoc, hPP, Matrix.one_mul]

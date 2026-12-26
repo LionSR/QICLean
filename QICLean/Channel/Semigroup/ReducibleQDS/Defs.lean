@@ -3,11 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Semigroup.LindbladForm
-import QICLean.Channel.Semigroup.Kernel
-import QICLean.Channel.Irreducible.Basic
-import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import QICLean.Algebra.Hermitian.OrthogonalProjection
+module
+
+public import QICLean.Channel.Semigroup.LindbladForm
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
 
 /-!
 # Reducible Quantum Dynamical Semigroups — Wolf Proposition 7.6
@@ -35,6 +34,8 @@ equivalent conditions holds:
 * `GeneratorPreservesCompression` — the generator-level version of (3).
 * `HasInvariantCompression` — the semigroup is reducible (has a nontrivial invariant compression).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators NNReal MatrixOrder TNOperatorSpace
 open Matrix Finset

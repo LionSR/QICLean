@@ -3,13 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Template.Defs
-import Mathlib.Analysis.Convex.Combination
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.Finset.Max
-import Mathlib.Tactic.Linarith
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
+module
+
+public import QICLean.ManyBody.Sites.Template.Defs
+public import Mathlib.Analysis.Convex.Combination
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Supporting slabs of allowed template polygons
@@ -33,6 +36,8 @@ lines 546–569: the permitted closed polygons and their integer samples.
 The bounded-box consequence here does not construct a template or assert any
 scanner-scale or separation estimate.
 -/
+
+@[expose] public section
 
 section
 
@@ -79,9 +84,9 @@ private theorem side_bounds {S : Set (ℝ × ℝ)} {p a b : ℝ × ℝ}
     intro q hq
     have hq' := hs q hq
     dsimp [u, planeDot, planeCross] at hq' ⊢
-    constructor <;> nlinarith only [hq'.1, hq'.2])
+    constructor <;> linarith only [hq'.1, hq'.2])
   dsimp [u, planeDot, planeCross] at hp ⊢
-  constructor <;> nlinarith only [hp.1, hp.2]
+  constructor <;> linarith only [hp.1, hp.2]
 
 private theorem triangle_mem_of_normal_bounds (a b c p : ℝ × ℝ)
     (hd : planeCross (b - a) (c - a) ≠ 0)
@@ -141,8 +146,8 @@ private theorem planeDot_self_pos {u : ℝ × ℝ} (hu : u ≠ 0) :
     0 < planeDot u u := by
   by_contra h
   have hle : u.1 * u.1 + u.2 * u.2 ≤ 0 := le_of_not_gt h
-  have h₁ : u.1 = 0 := by nlinarith [sq_nonneg u.2, sq_nonneg u.1]
-  have h₂ : u.2 = 0 := by nlinarith [sq_nonneg u.1, sq_nonneg u.2]
+  have h₁ : u.1 = 0 := by nlinarith only [hle]
+  have h₂ : u.2 = 0 := by nlinarith only [hle]
   exact hu (Prod.ext h₁ h₂)
 
 private theorem cross_ne_zero_of_orthogonal {u v : ℝ × ℝ}
@@ -193,17 +198,17 @@ private theorem rectangle_mem_of_normal_bounds (a u v p : ℝ × ℝ)
       intro q hq
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hq
       rcases hq with rfl | rfl | rfl | rfl <;>
-        dsimp [planeDot] at * <;> constructor <;> nlinarith only [hu', huv])
+        dsimp [planeDot] at * <;> constructor <;> linarith only [hu', huv])
     dsimp [planeDot] at hb ⊢
-    constructor <;> nlinarith only [hb.1, hb.2]
+    constructor <;> linarith only [hb.1, hb.2]
   have hV : 0 ≤ planeDot v (p - a) ∧ planeDot v (p - a) ≤ planeDot v v := by
     have hb := h v hvs (planeDot v a) (planeDot v a + planeDot v v) (by
       intro q hq
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hq
       rcases hq with rfl | rfl | rfl | rfl <;>
-        dsimp [planeDot] at * <;> constructor <;> nlinarith only [hv', huv])
+        dsimp [planeDot] at * <;> constructor <;> linarith only [hv', huv])
     dsimp [planeDot] at hb ⊢
-    constructor <;> nlinarith only [hb.1, hb.2]
+    constructor <;> linarith only [hb.1, hb.2]
   rw [hpu] at hU
   rw [hpv] at hV
   have hα₀ : 0 ≤ α := (mul_le_mul_iff_of_pos_right hu').mp (by simpa using hU.1)

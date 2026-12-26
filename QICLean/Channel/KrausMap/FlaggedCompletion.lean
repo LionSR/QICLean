@@ -3,7 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Channel.KrausMap.SupportCompletion
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Flagged trace-preserving completion
@@ -20,6 +25,8 @@ belongs to the input algebra. Its trace times an output density matrix
 gives a failure operation in the required output algebra.
 See docs/paper-gaps/wolf_eq897_rectangular_failure.tex.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker Matrix.Norms.L2Operator
 

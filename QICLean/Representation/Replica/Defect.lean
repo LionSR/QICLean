@@ -3,12 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Spectral.Eigenvalue.GlobalGap
 import QICLean.Spectral.Projection.ShiftedDensityTruncation
 import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Physical excitation counts on finitely many replicas
@@ -25,6 +29,8 @@ are separate steps of the source argument.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.
@@ -89,7 +95,7 @@ omit [Fintype A] in
 private theorem singleReplicaLinearMap_posSemidef [Finite A] {k : ℕ} (i : Fin k)
     {K : Matrix A A ℂ} (hK : K.PosSemidef) :
     (singleReplicaLinearMap i K).PosSemidef := by
-  exact piKronecker_posSemidef _ (fun j ↦
+  exact PosSemidef.piKronecker (fun j ↦
     if h : j = i then (ite_eq_left h).symm ▸ hK
     else (ite_eq_right h).symm ▸ PosSemidef.one)
 

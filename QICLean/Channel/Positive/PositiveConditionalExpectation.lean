@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Algebra.Matrix.MatrixAux
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Channel.Basic
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Algebra.PartialTrace
 import QICLean.Channel.KrausMap.WolfProps
-import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
@@ -30,6 +33,8 @@ matrix on the right tensor factor.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Proposition 1.5 and
   Equation (1.40)][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 section PositiveFunctional
 

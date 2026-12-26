@@ -3,10 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Representation.SchurWeyl.JucysRecursion
+public import QICLean.Representation.SchurWeyl.HookDimension
 import QICLean.Representation.SchurWeyl.SchurLabelEstimates
 import QICLean.Representation.Partition.WeylRecursion
-import QICLean.Representation.SchurWeyl.JucysRecursion
 import QICLean.Representation.Character.RegularTrace
+import QICLean.Representation.SchurWeyl.BranchProbability
+import QICLean.Representation.SchurWeyl.Lift
 
 /-!
 # The Weyl dimension formula for the multiplicity spaces
@@ -33,6 +38,8 @@ restricting to the first `m` copies gives `∑_λ c(λ, ν) m_λ = q m_ν`
 * `TensorPower.fixSum_mul_centralIdem` — `Z_k e_λ = (k! m_λ/d_λ) e_λ`.
 * `TensorPower.multiplicity_eq_weylFormula` — **`dim V_λ = W_λ`**.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation
 
@@ -174,7 +181,7 @@ theorem multiplicity_eq_weylFormula : ∀ {k : ℕ} (l : IrrepLabel (Equiv.Perm 
       intro h0
       have : multSpace q l ≠ ⊥ := (multSpace_ne_bot_iff l).mpr fun i hi => by
         have := hrows i hi
-        simpa [labelPart, i.2] using this
+        simpa [labelPart, i.isLt] using this
       exact this (Submodule.finrank_eq_zero.mp h0)
     rw [hd, one_mul] at hle
     have : multiplicity (copyPerm (Fin q) 0) l = 1 := by omega

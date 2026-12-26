@@ -1,15 +1,23 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Algebra.SpinCover.Basic
-import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
+module
+
+public import QICLean.Algebra.SpinCover.Basic
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Algebra.Matrix.MatrixReindex
+public import QICLean.Channel.POVM.ProjectiveDiameter
+public import QICLean.Analysis.FunctionalCalculus.OrthogonalResolution
 import QICLean.Channel.POVM.TraceMemory
 import QICLean.Channel.Measurement.BinaryMeasurePrepareReference
-import QICLean.Algebra.Kronecker.MaximallyEntangled
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Algebra.Matrix.MatrixReindex
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Analysis.TraceNorm.Variational
 
 /-!
 # Replacement error for the randomly chosen Pauli X or Z measurement
@@ -27,6 +35,8 @@ Information*, Section 2.3. The trace-norm test is applied to this explicit
 example, not to an arbitrary pair of POVMs.
 -/
 
+@[expose] public section
+
 open Matrix SpinCover
 open scoped BigOperators ComplexOrder Kronecker Matrix
 
@@ -38,7 +48,8 @@ local notation "M₂" => Matrix (Fin 2) (Fin 2) ℂ
 local notation "X" => pauli 0
 local notation "Z" => pauli 2
 
-private def signedPauli : Fin 4 → M₂
+/-- The four signed Pauli matrices `X, -X, Z, -Z`. -/
+def signedPauli : Fin 4 → M₂
   | 0 => X
   | 1 => -X
   | 2 => Z
@@ -127,8 +138,8 @@ private theorem pauli_sum_square (a b : ℝ) (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) :
     fin_cases i <;> fin_cases j <;> norm_num
   have hx : X * X = 1 := pauli_mul_eq 0 0
   have hz : Z * Z = 1 := pauli_mul_eq 2 2
-  have ha' : (a : ℂ) * (a : ℂ) = 1 := by exact_mod_cast (show a * a = 1 by nlinarith)
-  have hb' : (b : ℂ) * (b : ℂ) = 1 := by exact_mod_cast (show b * b = 1 by nlinarith)
+  have ha' : (a : ℂ) * (a : ℂ) = 1 := by exact_mod_cast (show a * a = 1 by linarith)
+  have hb' : (b : ℂ) * (b : ℂ) = 1 := by exact_mod_cast (show b * b = 1 by linarith)
   simp only [add_mul, mul_add, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
     hx, hz, hxz, ha', hb']
   module
@@ -147,7 +158,7 @@ private theorem direction_square (a b : ℝ) (ha : a ^ 2 = 1) (hb : b ^ 2 = 1) :
     pauli_sum_square a b ha hb]
   have h : (r⁻¹ * r⁻¹ * 2 : ℝ) = 1 := by
     field_simp [r_pos.ne']
-    nlinarith [r_sq]
+    linarith [r_sq]
   norm_cast
   rw [← mul_assoc, h, one_smul]
 
@@ -170,7 +181,7 @@ private theorem directionalState_mem (a b : ℝ) (ha : a ^ 2 = 1) (hb : b ^ 2 = 
 private theorem expectation_le (a b : ℝ) (ha : a ^ 2 = 1) (hb : b ^ 2 = 1)
     {ρ : M₂} (hρ : ρ ∈ densityMatrices 2) :
     a * expectation X ρ + b * expectation Z ρ ≤ r := by
-  have hp := (directionalState_mem (-a) (-b) (by nlinarith) (by nlinarith)).1
+  have hp := (directionalState_mem (-a) (-b) (by linarith) (by linarith)).1
   have hn := (Complex.nonneg_iff.mp (hp.trace_mul_nonneg hρ.1)).1
   have hn' : 0 ≤ (2⁻¹ : ℝ) * (1 - (r⁻¹ * (a * expectation X ρ + b * expectation Z ρ))) := by
     have eq : ((2⁻¹ : ℂ) : ℂ) = ((2⁻¹ : ℝ) : ℂ) := by norm_num
@@ -198,7 +209,7 @@ theorem randomXZ_replacement_le {ρ : M₂} (hρ : ρ ∈ densityMatrices 2) :
   rw [randomXZ_error hρ]
   have he : r / 2 = r⁻¹ := by
     field_simp [r_pos.ne']
-    nlinarith [r_sq]
+    linarith [r_sq]
   change _ ≤ r⁻¹
   linarith
 
@@ -284,9 +295,7 @@ private theorem signedPauli_transpose (i : Fin 4) : (signedPauli i)ᵀ = signedP
 
 private theorem bell_slice (a b : Fin 2) :
     bipartiteSlice (omegaProj 2) a b = single a b (2⁻¹ : ℂ) := by
-  rw [MaximallyEntangled.omegaSlice_eq_single,
-    MaximallyEntangled.omegaCoeff_eq_inv (by norm_num)]
-  norm_num
+  simp [bipartiteSlice_omegaProj, smul_single]
 
 private abbrev Joint := Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ
 
@@ -471,6 +480,6 @@ theorem randomXZ_reference_strict_gap (ζ : Matrix (Fin 4) (Fin 4) ℂ) :
   apply lt_of_lt_of_le _ (randomXZ_bell_replacement_lower ζ)
   change r⁻¹ < 1
   rw [inv_lt_one₀ r_pos]
-  nlinarith [r_sq, r_pos]
+  nlinarith only [r_sq, r_pos]
 
 end POVM

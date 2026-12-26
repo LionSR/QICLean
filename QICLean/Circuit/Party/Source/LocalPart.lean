@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Source.PreparedSourceGate
+module
+
+public import QICLean.Circuit.Party.Source.PreparedSourceGate
+public import QICLean.Circuit.Party.Source.Preparation
+public import QICLean.Circuit.Party.Syntax.OnCell
 import QICLean.Circuit.Party.Syntax.CoarsenLocal
 
 /-!
@@ -50,6 +54,8 @@ with framing (`Word.liftOps_frame`).
   `04-compression.tex`, lines 245–251 (the local part of a word: fresh registers prepared before
   their first use, the preceding local maps tensored with identities on them).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker

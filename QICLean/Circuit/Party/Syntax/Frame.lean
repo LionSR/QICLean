@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Word
-import QICLean.Circuit.Party.Syntax.EffectCircuit
-import QICLean.Algebra.Combinatorics.TupleEquiv
+module
+
+public import QICLean.Circuit.Party.Syntax.Word
+public import QICLean.Circuit.Party.Syntax.EffectCircuit
+public import QICLean.Algebra.Combinatorics.TupleEquiv
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Party circuits beside spectator factors
@@ -51,6 +55,8 @@ Framing by the trivial system `fun _ ↦ Unit` is not the circuit itself (the sy
 * Polynomial-PEPS manuscript (September 24, 2026), `04-compression.tex`, lines 21–36
   (operations act on some registers and leave the others untouched).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator
@@ -440,7 +446,7 @@ theorem isAllowed_frame (hev : GateFrame.IsCompatible G ev)
   | _, _, _, _, gate D hY g, h => by
     refine ⟨(congrArg norm (hev g _)).trans_le ?_, hA g h.2⟩
     rw [GateFamily.UniqueOutcome.eq_outcome (GateFrame.outcomeEquiv W g _)]
-    exact (l2_opNorm_reindex_le _ _ _).trans ((l2_opNorm_one_kronecker_le _).trans h.1)
+    exact (l2_opNorm_reindex _ _ _).le.trans ((l2_opNorm_one_kronecker_le _).trans h.1)
   | _, _, _, _, localOp _ _ _, h => (l2_opNorm_one_kronecker_le _).trans h
   | _, _, _, _, localOps _, h => fun p ↦ (l2_opNorm_one_kronecker_le _).trans (h p)
   | _, _, _, _, comp _ _, h => ⟨isAllowed_frame hev hA h.1, isAllowed_frame hev hA h.2⟩

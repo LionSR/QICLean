@@ -3,7 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.Coarsen
+module
+
+public import QICLean.Circuit.Party.Syntax.OwnerMap
+public import QICLean.Circuit.Party.Syntax.Word
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Circuit.Party.Syntax.Local
 
 /-!
 # Words acting inside a set of parties
@@ -32,6 +37,8 @@ The restriction keeps allowedness and the sources.
   using a set of parties).
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator
 
@@ -54,11 +61,11 @@ def restrict (g : SourceGate D X Y) (hD : D ⊆ S) :
   vector := g.vector
   cell_eq := by
     ext v
-    rw [Finset.mem_subtype, Finset.ext_iff.mp g.cell_eq v.1]
+    rw [Finset.mem_subtype, Finset.ext_iff.mp g.cell_eq v.val]
     simp [Subtype.ext_iff]
   leftEquiv := g.leftEquiv
   rightEquiv := g.rightEquiv
-  outside s hs := g.outside s.1 fun h ↦ hs (Finset.mem_subtype.mpr h)
+  outside s hs := g.outside s.val fun h ↦ hs (Finset.mem_subtype.mpr h)
 
 /-- The matrix of the restricted source is the matrix of the source, read on the cell inside
 `S`. -/
@@ -80,8 +87,8 @@ def restrict : {X Y : P → Type} → (w : Word X Y) → w.UsesOnly ↑S →
   | _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ g, h =>
     .gate _ (g.restrict S (Finset.coe_subset.mp h)).outside (g.restrict S (Finset.coe_subset.mp h))
   | _, _, @PartyCircuit.localOp _ _ _ _ _ _ p hY A, h =>
-    .localOp ⟨p, h⟩ (fun s hs ↦ hY s.1 fun e ↦ hs (Subtype.ext e)) A
-  | _, _, @PartyCircuit.localOps _ _ _ _ _ _ A, _ => .localOps fun s ↦ A s.1
+    .localOp ⟨p, h⟩ (fun s hs ↦ hY s.val fun e ↦ hs (Subtype.ext e)) A
+  | _, _, @PartyCircuit.localOps _ _ _ _ _ _ A, _ => .localOps fun s ↦ A s.val
   | _, _, @PartyCircuit.comp _ _ _ _ _ _ _ w w', h => .comp (restrict w h.1) (restrict w' h.2)
 
 /-- The restriction keeps the number of gates. -/
@@ -114,9 +121,9 @@ theorem isAllowed_restrict : {X Y : P → Type} → [∀ p, Fintype (X p)] →
   | _, _, _, _, .done _, _, _ => trivial
   | _, _, _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ g, h, hw =>
     ⟨(congrArg norm (g.regionMatrix_restrict S (Finset.coe_subset.mp h))).trans_le
-      ((l2_opNorm_reindex_le _ _ _).trans hw.1), hw.2⟩
+      ((l2_opNorm_reindex _ _ _).le.trans hw.1), hw.2⟩
   | _, _, _, _, @PartyCircuit.localOp _ _ _ _ _ _ _ _ _, _, hw => hw
-  | _, _, _, _, @PartyCircuit.localOps _ _ _ _ _ _ _, _, hw => fun s ↦ hw s.1
+  | _, _, _, _, @PartyCircuit.localOps _ _ _ _ _ _ _, _, hw => fun s ↦ hw s.val
   | _, _, _, _, @PartyCircuit.comp _ _ _ _ _ _ _ _ _, h, hw =>
     ⟨isAllowed_restrict h.1 hw.1, isAllowed_restrict h.2 hw.2⟩
 

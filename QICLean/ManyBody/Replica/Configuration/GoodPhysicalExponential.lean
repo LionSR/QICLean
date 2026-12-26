@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Representation.TensorPower.CompatiblePhysicalLabel
+public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
 import QICLean.Spectral.Projection.ExponentialDrop
 import QICLean.ManyBody.Replica.Configuration.GoodConfigurationMergeMoment
-import QICLean.Representation.TensorPower.CompatiblePhysicalLabel
+import QICLean.ManyBody.Replica.Configuration.GoodConfigurationPairMarginal
 
 /-!
 # Removing the physical deficit on the actual good density
@@ -27,6 +31,8 @@ and `comparator:merge-moments`, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 noncomputable section
 open TensorPower PermutationRepresentation
 open scoped BigOperators Matrix Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator
@@ -38,9 +44,6 @@ variable (Ω : ι 0 × (ι 1 × ι 2) → ℂ) (hΩ : ‖WithLp.toLp 2 Ω‖ = 1
 variable (k : ℕ) (B : Finset (Fin k))
 variable (u : (Fin k → ι 0 × (ι 1 × ι 2)) ×
   ((Fin k → ι 3) × (Fin k → ι 4)) → ℂ)
-
-local instance replicaGoodPhysicalExponential_decidableEqConfig :
-    DecidableEq (Config Bᶜ.card ι) := Fintype.decidablePiFintype
 
 include hΩ
 

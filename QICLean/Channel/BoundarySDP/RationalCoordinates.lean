@@ -3,7 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.BoundarySDP.Basic
+module
+
+public import QICLean.Init.EmptyIndex
+public import Mathlib.NumberTheory.Height.NumberField
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Rational scalar coordinates and arithmetic heights
@@ -14,6 +19,8 @@ Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 Moved from TNLean,
 `TNLean/MPS/AreaLaw/GroundStateAlgorithm/BoundarySDP/RationalCoordinates.lean` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
@@ -205,7 +212,7 @@ theorem rationalPositiveTolerance_le {t : ℝ} (ht : 0 < t) :
   have hrecip : 1 / (M : ℝ) ≤ t := by
     rw [div_le_iff₀ hM]
     have := (div_le_iff₀ ht).mp hMt
-    nlinarith
+    linarith
   simpa only [rationalPositiveTolerance, M, Rat.cast_div, Rat.cast_one,
     Rat.cast_natCast] using hrecip
 

@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Order.DensityMatrix
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.Analysis.Optimization.SemidefiniteProgram
-import QICLean.Analysis.Order.DensityMatrix
 import QICLean.Analysis.TraceNorm.JordanSupport
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Right matrix variance and best scalar approximation
@@ -22,6 +25,8 @@ The proof uses the variation toward a second density matrix and does not
 require normality or a pre-existing minimax theorem. It does not assert pure-state
 attainment of the variance optimum.
 -/
+
+@[expose] public section
 
 namespace Matrix
 
@@ -110,7 +115,7 @@ theorem exists_pureState_rightEnergy_eq_sq_l2_opNorm [Nonempty (Fin d)] (A : Mat
     simpa [v, Complex.coe_smul] using hA.isHermitian.mulVec_eigenvectorBasis i
   change (fun j => star (v j)) ⬝ᵥ v = 1 at hv
   refine ⟨v, hv,
-    ⟨Matrix.posSemidef_vecMulVec_self_star v, by rw [trace_pureStateProj, dotProduct_comm, hv]⟩,
+    pureStateProj_mem_densityMatrices hv,
     ?_⟩
   rw [rightEnergy, pureStateProj, mul_vecMulVec, trace_vecMulVec, he, dotProduct_comm,
     dotProduct_smul, hv, smul_eq_mul, mul_one, Complex.ofReal_re, hi,
@@ -176,7 +181,7 @@ theorem rightEnergy_centered_le_rightVariance_of_maximizer (A : Mat) {ρ : Mat}
   have ht' : t ≤ 1 := (div_le_iff₀ hden).mpr (by linarith)
   have hrelation : t * (2 * (a + b)) = a := div_mul_cancel₀ _ hden.ne'
   have htb : t * b < a := by
-    nlinarith only [hrelation, mul_pos ht ha, mul_nonneg ht.le hb]
+    linarith only [hrelation, mul_pos ht ha, mul_nonneg ht.le hb]
   have hlt : 0 < t * (a - t * b) := mul_pos ht (sub_pos.mpr htb)
   have hq := hmax ((1 - t) • ρ + t • σ) (density_mix hρ hσ ht.le ht')
   rw [rightVariance_density_mix_centered A hρ hσ ht.le ht'] at hq
@@ -193,15 +198,22 @@ theorem exists_rightVariance_maximizer (hd : 0 < d) (A : Mat) :
     densityMatrices_isCompact.exists_isMaxOn (densityMatrices_nonempty hd) hc.continuousOn
   exact ⟨ρ, hρ, fun σ hσ => hmax hσ⟩
 
+/-- The empty matrix has trace zero, so a density matrix has positive dimension. -/
+private theorem nonempty_fin_of_mem_densityMatrices {ρ : Mat} (hρ : ρ ∈ densityMatrices d) :
+    Nonempty (Fin d) := by
+  by_contra h
+  rw [not_nonempty_iff] at h
+  exact zero_ne_one ((Matrix.trace_eq_zero_of_isEmpty ρ).symm.trans hρ.2)
+
 /-- The expectation at a maximizing density matrix gives the best scalar. Its
 squared approximation error is the maximal variance, and the squared error at
 any competing scalar increases by at least the squared displacement. -/
-theorem rightVariance_scalar_certificate (hd : 0 < d) (A : Mat) {ρ : Mat}
+theorem rightVariance_scalar_certificate (A : Mat) {ρ : Mat}
     (hρ : ρ ∈ densityMatrices d)
     (hmax : ∀ σ ∈ densityMatrices d, rightVariance A σ ≤ rightVariance A ρ) :
     ‖A - (A * ρ).trace • 1‖ ^ 2 = rightVariance A ρ ∧
       ∀ z : ℂ, rightVariance A ρ + ‖(A * ρ).trace - z‖ ^ 2 ≤ ‖A - z • 1‖ ^ 2 := by
-  let : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  have := nonempty_fin_of_mem_densityMatrices hρ
   let B : Mat := A - (A * ρ).trace • 1
   have hρ' : rightEnergy B ρ = rightVariance A ρ := by
     simp [B, rightEnergy_sub_scalar_eq_rightVariance_add A hρ]
@@ -213,25 +225,25 @@ theorem rightVariance_scalar_certificate (hd : 0 < d) (A : Mat) {ρ : Mat}
 
 /-- A density state maximizes right variance exactly when it attains the squared
 operator norm after shifting by its own expectation. -/
-theorem rightVariance_maximizer_iff (hd : 0 < d) (A : Mat) {ρ : Mat}
+theorem rightVariance_maximizer_iff (A : Mat) {ρ : Mat}
     (hρ : ρ ∈ densityMatrices d) :
     (∀ σ ∈ densityMatrices d, rightVariance A σ ≤ rightVariance A ρ) ↔
       ‖A - (A * ρ).trace • 1‖ ^ 2 = rightVariance A ρ := by
-  refine ⟨fun hmax => (rightVariance_scalar_certificate hd A hρ hmax).1, ?_⟩
+  refine ⟨fun hmax => (rightVariance_scalar_certificate A hρ hmax).1, ?_⟩
   intro hc σ hσ
-  let : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  have := nonempty_fin_of_mem_densityMatrices hρ
   have hb := rightEnergy_le_sq_l2_opNorm (A - (A * ρ).trace • 1) hσ
   rw [rightEnergy_sub_scalar_eq_rightVariance_add A hσ, hc] at hb
   linarith [sq_nonneg ‖(A * σ).trace - (A * ρ).trace‖]
 
 /-- A maximizing density has its range in the norming eigenspace of the centered
 Gram matrix. Conversely, this range condition for its own center implies maximality. -/
-theorem rightVariance_maximizer_iff_centered_gram_mul (hd : 0 < d) (A : Mat) {ρ : Mat}
+theorem rightVariance_maximizer_iff_centered_gram_mul (A : Mat) {ρ : Mat}
     (hρ : ρ ∈ densityMatrices d) :
     (∀ σ ∈ densityMatrices d, rightVariance A σ ≤ rightVariance A ρ) ↔
       let B := A - (A * ρ).trace • 1
       (Bᴴ * B) * ρ = ((‖B‖ ^ 2 : ℝ) : ℂ) • ρ := by
-  let : Nonempty (Fin d) := ⟨⟨0, hd⟩⟩
+  have := nonempty_fin_of_mem_densityMatrices hρ
   let B : Mat := A - (A * ρ).trace • 1
   let G : Mat := ((‖B‖ ^ 2 : ℝ) : ℂ) • 1 - Bᴴ * B
   have hB := posSemidef_conjTranspose_mul_self B
@@ -251,7 +263,7 @@ theorem rightVariance_maximizer_iff_centered_gram_mul (hd : 0 < d) (A : Mat) {ρ
   have hmul : G * ρ = ((‖B‖ ^ 2 : ℝ) : ℂ) • ρ - (Bᴴ * B) * ρ := by
     rw [show G = ((‖B‖ ^ 2 : ℝ) : ℂ) • 1 - Bᴴ * B from rfl, sub_mul,
       Matrix.smul_mul, one_mul]
-  rw [rightVariance_maximizer_iff hd A hρ]
+  rw [rightVariance_maximizer_iff A hρ]
   constructor
   · intro heq
     have hre : (G * ρ).trace.re = 0 := by
@@ -271,16 +283,16 @@ matrix in operator norm, including nonnormal matrices. -/
 theorem existsUnique_min_rightVariance_scalar (hd : 0 < d) (A : Mat) :
     ∃! c : ℂ, ∀ z : ℂ, ‖A - c • 1‖ ≤ ‖A - z • 1‖ := by
   obtain ⟨ρ, hρ, hmax⟩ := exists_rightVariance_maximizer hd A
-  obtain ⟨heq, hs⟩ := rightVariance_scalar_certificate hd A hρ hmax
+  obtain ⟨heq, hs⟩ := rightVariance_scalar_certificate A hρ hmax
   refine ⟨(A * ρ).trace, fun z => ?_, fun z hz => ?_⟩
   · have hb := hs z
     rw [← heq] at hb
     exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
-      (by nlinarith [sq_nonneg ‖(A * ρ).trace - z‖])
+      (by linarith [sq_nonneg ‖(A * ρ).trace - z‖])
   · have hb := hs z
     rw [← heq] at hb
     have hu := pow_le_pow_left₀ (norm_nonneg _) (hz (A * ρ).trace) 2
-    have hzero : ‖(A * ρ).trace - z‖ = 0 := by nlinarith [norm_nonneg ((A * ρ).trace - z)]
+    have hzero : ‖(A * ρ).trace - z‖ = 0 := by nlinarith only [hb, hu]
     exact (sub_eq_zero.mp (norm_eq_zero.mp hzero)).symm
 
 end Matrix

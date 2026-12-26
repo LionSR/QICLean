@@ -3,20 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Gluing.CompressedBoundary
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import QICLean.Analysis.TraceInequality.TraceCompression
-import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
-import QICLean.Analysis.TraceNorm.JordanSupport
+module
+
+public import QICLean.Channel.Gluing.CompressedBoundary
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import Mathlib.Basic.Complex.BigOperators
+public import Mathlib.Data.Nat.Log
 import QICLean.Channel.Choi.TraceNormNet
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import Mathlib.Basic.Complex.BigOperators
 import Mathlib.LinearAlgebra.Matrix.Gershgorin
-import Mathlib.Data.NNRat.Floor
-import Mathlib.NumberTheory.Height.NumberField
-import Mathlib.Data.Nat.Log
-
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Semidefinite boundary constraints and matrix perturbation bounds
@@ -27,6 +26,8 @@ Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 Moved from TNLean,
 `TNLean/MPS/AreaLaw/GroundStateAlgorithm/BoundarySDP/Basic.lean` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
@@ -70,27 +71,9 @@ theorem norm_sq_apply_le_re_trace_mul_conjTranspose
       (Finset.single_le_sum (f := fun j' ↦ ∑ i', ‖R i' j'‖ ^ 2)
         (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Finset.mem_univ j))
 
-/-- Entrywise bounds on two square matrices give the corresponding elementary bound
-on every entry of their product. -/
-theorem norm_mul_apply_le_card_mul_of_entry_norm_le
-    {n : Type*} [Fintype n] (A B : Matrix n n ℂ) {α β : ℝ}
-    (hA : ∀ i j, ‖A i j‖ ≤ α) (hB : ∀ i j, ‖B i j‖ ≤ β)
-    (hα : 0 ≤ α) (i j : n) :
-    ‖(A * B) i j‖ ≤ Fintype.card n * α * β := by
-  rw [Matrix.mul_apply]
-  calc
-    ‖∑ k, A i k * B k j‖ ≤ ∑ k, ‖A i k * B k j‖ := norm_sum_le _ _
-    _ ≤ ∑ _k : n, α * β := by
-      exact Finset.sum_le_sum fun k _ ↦ by
-        rw [norm_mul]
-        exact mul_le_mul (hA i k) (hB k j) (norm_nonneg _) hα
-    _ = Fintype.card n * α * β := by
-      simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-      ring
-
 /-- Entrywise bounds on rectangular matrices give the elementary bound on every
 entry of their product. -/
-theorem norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le
+theorem norm_mul_apply_le_card_mul_of_entry_norm_le
     {m n p : Type*} [Fintype n] (A : Matrix m n ℂ) (B : Matrix n p ℂ) {α β : ℝ}
     (hA : ∀ i j, ‖A i j‖ ≤ α) (hB : ∀ i j, ‖B i j‖ ≤ β)
     (hα : 0 ≤ α) (i : m) (j : p) :
@@ -118,7 +101,7 @@ theorem norm_trace_mul_le_card_sq_mul_of_entry_norm_le
     ‖∑ i, (A * B) i i‖ ≤ ∑ i, ‖(A * B) i i‖ := norm_sum_le _ _
     _ ≤ ∑ _i : n, Fintype.card n * C * θ := by
       exact Finset.sum_le_sum fun i _ ↦
-        norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le A B hA hB hC i i
+        norm_mul_apply_le_card_mul_of_entry_norm_le A B hA hB hC i i
     _ = (Fintype.card n : ℝ) ^ 2 * C * θ := by
       simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       ring
@@ -146,7 +129,7 @@ theorem norm_mul_conjTranspose_apply_le_card_mul_of_sq_entry_norm_le
     ‖(R * Rᴴ) i j‖ ≤ Fintype.card n * C := by
   have hentry : ∀ i j, ‖R i j‖ ≤ √C := by
     intro i j
-    nlinarith [hR i j, Real.sq_sqrt hC, norm_nonneg (R i j), Real.sqrt_nonneg C]
+    nlinarith only [hR i j, Real.sq_sqrt hC, Real.sqrt_nonneg C]
   have hstar : ∀ i j, ‖Rᴴ i j‖ ≤ √C := by
     intro i j
     rw [Matrix.conjTranspose_apply, norm_star]
@@ -343,19 +326,19 @@ theorem norm_compressedBoundaryLM_sub_apply_le_of_entry_norm_le
         · have hleft : ∀ k l, ‖((Z - Q) * A) k l‖ ≤ n * θ * C := by
             intro k l
             simpa only [Fintype.card_fin] using
-              norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le
+              norm_mul_apply_le_card_mul_of_entry_norm_le
                 (Z - Q) A hclose hA hθ k l
           simpa only [Fintype.card_fin] using
-            norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le
+            norm_mul_apply_le_card_mul_of_entry_norm_le
               ((Z - Q) * A) Zᴴ hleft hstarZ
                 (mul_nonneg (mul_nonneg (Nat.cast_nonneg n) hθ) hC) i j
         · have hleft : ∀ k l, ‖(Q * A) k l‖ ≤ n * (M + θ) * C := by
             intro k l
             simpa only [Fintype.card_fin] using
-              norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le
+              norm_mul_apply_le_card_mul_of_entry_norm_le
                 Q A hQ hA (add_nonneg hM hθ) k l
           simpa only [Fintype.card_fin] using
-            norm_rectangular_mul_apply_le_card_mul_of_entry_norm_le
+            norm_mul_apply_le_card_mul_of_entry_norm_le
               (Q * A) (Z - Q)ᴴ hleft hstarDiff
                 (mul_nonneg (mul_nonneg (Nat.cast_nonneg n) (add_nonneg hM hθ)) hC) i j
   rw [compressedBoundaryLM_apply, compressedBoundaryLM_apply]
@@ -450,27 +433,11 @@ theorem compressedBoundaryResidual_traceNorm_le_of_coordinate_approximation
         (Fintype.card a * (n : ℝ) ^ 2 * θ * C * (2 * M + θ)) := by
   have hperturb := traceNorm_compressedBoundaryLM_sub_le_of_entry_norm_le
     Z Q A hM hC hθ hZ hA hclose
-  have hid : (compressedBoundaryLM Q A - X) - (P - N) =
-      ((compressedBoundaryLM Z A - X) - (P - N)) -
-        (compressedBoundaryLM Z A - compressedBoundaryLM Q A) := by
-    module
-  rw [hid, sub_eq_add_neg]
-  calc
-    traceNorm
-        (((compressedBoundaryLM Z A - X) - (P - N)) +
-          -(compressedBoundaryLM Z A - compressedBoundaryLM Q A)) ≤
-        traceNorm ((compressedBoundaryLM Z A - X) - (P - N)) +
-          traceNorm (-(compressedBoundaryLM Z A - compressedBoundaryLM Q A)) :=
-      traceNorm_add_le _ _
-    _ = traceNorm ((compressedBoundaryLM Z A - X) - (P - N)) +
-        traceNorm (compressedBoundaryLM Z A - compressedBoundaryLM Q A) := by
-      rw [show -(compressedBoundaryLM Z A - compressedBoundaryLM Q A) =
-        (-1 : ℂ) • (compressedBoundaryLM Z A - compressedBoundaryLM Q A) by module,
-        traceNorm_smul]
-      norm_num
-    _ ≤ ζ + (Fintype.card (s × b) : ℝ) ^ 2 *
-        (Fintype.card a * (n : ℝ) ^ 2 * θ * C * (2 * M + θ)) :=
-      add_le_add hresidual hperturb
+  have htri := traceNorm_sub_le (compressedBoundaryLM Q A) (compressedBoundaryLM Z A)
+    (X + (P - N))
+  rw [traceNorm_sub_comm (compressedBoundaryLM Q A) (compressedBoundaryLM Z A)] at htri
+  rw [sub_sub] at hresidual ⊢
+  linarith
 
 /-- The reverse residual transfer has the same cost: a certificate tested with the
 approximating coordinate map is sound for the exact isometry after adding the same
@@ -512,21 +479,10 @@ theorem compressedBoundaryResidual_traceNorm_le_of_boundary_center_approximation
   have hcenter : traceNorm (X - Q) ≤
       (Fintype.card (s × b) : ℝ) ^ 2 * θ :=
     traceNorm_le_card_sq_mul_of_entry_norm_le (X - Q) hclose
-  have hid : (compressedBoundaryLM Z A - X) - (P - N) =
-      ((compressedBoundaryLM Z A - Q) - (P - N)) - (X - Q) := by
-    module
-  rw [hid, sub_eq_add_neg]
-  calc
-    traceNorm
-        (((compressedBoundaryLM Z A - Q) - (P - N)) + -(X - Q)) ≤
-      traceNorm ((compressedBoundaryLM Z A - Q) - (P - N)) +
-        traceNorm (-(X - Q)) := traceNorm_add_le _ _
-    _ = traceNorm ((compressedBoundaryLM Z A - Q) - (P - N)) +
-        traceNorm (X - Q) := by
-      rw [show -(X - Q) = (-1 : ℂ) • (X - Q) by module, traceNorm_smul]
-      norm_num
-    _ ≤ ζ + (Fintype.card (s × b) : ℝ) ^ 2 * θ :=
-      add_le_add hresidual hcenter
+  have htri := traceNorm_sub_le (compressedBoundaryLM Z A - (P - N)) Q X
+  rw [traceNorm_sub_comm Q X] at htri
+  rw [sub_right_comm] at hresidual ⊢
+  linarith
 
 /-- With a Hermitian boundary-net center, the compressed LVV boundary constraint is
 equivalent to an explicit semidefinite feasibility condition.  This is the constraint in

@@ -3,10 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Lattice.SupDistance
-import Mathlib.Combinatorics.SimpleGraph.Density
+module
+
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
+public import Mathlib.Combinatorics.SimpleGraph.Density
+public import QICLean.ManyBody.Sites.Cut
+public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Sites.GraphBoundary
 import QICLean.ManyBody.Sites.Lattice.SupportCounting
-import QICLean.ManyBody.Sites.Cut
 
 /-!
 # Integer rectangles and nested contours around a cut
@@ -53,6 +57,8 @@ The sup-norm distance `ManyBody.supDist` is defined in
   the definitions before Lemma 3.2 and the proof of Lemma 3.2 (`lem:initial-buffer`),
   `02-initial.tex`, lines 220–239 and 263–293, `eq:initial-contour-budget`.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 
@@ -153,7 +159,6 @@ theorem toFinset_dilate_mono {d e : ℕ} (h : d ≤ e) :
     (Q.dilate d).toFinset ⊆ (Q.dilate e).toFinset := by
   intro p hp
   rw [mem_dilate] at hp ⊢
-  have : (d : ℤ) ≤ e := by exact_mod_cast h
   omega
 
 /-- A point at sup-norm distance at most `k` from a point of `Q^{+d}` lies in `Q^{+(d+k)}`. -/
@@ -174,16 +179,16 @@ end IntRect
 Source: `02-initial.tex`, lines 220–228. -/
 def IsSafe (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (D₀ : ℕ) (Q : IntRect) : Prop :=
   ∀ e ∈ edgeBoundary (planeDomainGraph Λ) A, ∀ z ∈ e, ∀ p ∈ Q.toFinset,
-    D₀ * Q.size < supDist p z.1
+    D₀ * Q.size < supDist p z.val
 
 /-- The physical region `A ∩ Q` of an ambient rectangle. Source: `02-initial.tex`,
 lines 232–233. -/
 def rectRegion {Λ : Finset (ℤ × ℤ)} (A : Finset ↥Λ) (Q : IntRect) : Finset ↥Λ :=
-  A.filter fun x ↦ x.1 ∈ Q.toFinset
+  A.filter fun x ↦ x.val ∈ Q.toFinset
 
 /-- The physical rectangle region consists of cut sites lying in the rectangle. -/
 theorem mem_rectRegion {Λ : Finset (ℤ × ℤ)} {A : Finset ↥Λ} {Q : IntRect} {x : ↥Λ} :
-    x ∈ rectRegion A Q ↔ x ∈ A ∧ x.1 ∈ Q.toFinset :=
+    x ∈ rectRegion A Q ↔ x ∈ A ∧ x.val ∈ Q.toFinset :=
   Finset.mem_filter
 
 /-- The physical rectangle region increases with the dilation radius. -/
@@ -201,14 +206,14 @@ of length at most `R` from that site leaves `A` and crosses an edge of the cut a
 distance at most `R` from `Q`. Source: `02-initial.tex`, lines 270–276. -/
 theorem subset_of_isSafe (hsafe : IsSafe Λ A D₀ Q) (hR : R < D₀) {S : Finset ↥Λ}
     (hS : IsAdmissibleSupport Λ R S) {v : ↥Λ} (hvS : v ∈ S) (hvA : v ∈ A)
-    (hvQ : v.1 ∈ Q.toFinset) : S ⊆ A := by
+    (hvQ : v.val ∈ Q.toFinset) : S ⊆ A := by
   classical
   intro w hwS
   by_contra hwA
   obtain ⟨p, hp⟩ := hS.2 v hvS w hwS
   obtain ⟨u, u', -, -, he, p', hp'⟩ := exists_edgeBoundary_of_walk p hvA hwA
   have hdist := supDist_le_of_walk p' (hp'.trans hp)
-  have := hsafe _ he u (Sym2.mem_mk_left _ _) v.1 hvQ
+  have := hsafe _ he u (Sym2.mem_mk_left _ _) v.val hvQ
   have hsize := Q.one_le_size
   have : D₀ ≤ D₀ * Q.size := Nat.le_mul_of_pos_right D₀ hsize
   omega
@@ -222,7 +227,8 @@ has a site in `Q₀^{+d}`, and has a site outside `Q₀^{+d}`. -/
 theorem exists_of_splits_rectRegion (hsafe : IsSafe Λ A D₀ Q) (hR : R < D₀) {Q₀ : IntRect}
     {d : ℕ} (hQ : (Q₀.dilate d).toFinset ⊆ Q.toFinset) {S : Finset ↥Λ}
     (hS : IsAdmissibleSupport Λ R S) (hsplit : Splits (rectRegion A (Q₀.dilate d)) S) :
-    S ⊆ A ∧ (∃ v ∈ S, v.1 ∈ (Q₀.dilate d).toFinset) ∧ ∃ w ∈ S, w.1 ∉ (Q₀.dilate d).toFinset := by
+    S ⊆ A ∧ (∃ v ∈ S, v.val ∈ (Q₀.dilate d).toFinset) ∧
+      ∃ w ∈ S, w.val ∉ (Q₀.dilate d).toFinset := by
   obtain ⟨⟨v, hvS, hv⟩, ⟨w, hwS, hw⟩⟩ := hsplit
   rw [mem_rectRegion] at hv hw
   have hSA := subset_of_isSafe hsafe hR hS hvS hv.1 (hQ hv.2)
@@ -268,27 +274,26 @@ theorem card_dilate_sdiff_le (Q : IntRect) {d k : ℕ} (hk : k ≤ d) :
   have e4 : (Q.y₁ + (d - k) + 1 - (Q.y₀ - (d - k))).toNat = (H + 2 * d - 2 * k).toNat := by
     congr 1; ring
   rw [e1, e2, e3, e4]
-  have hkz : (k : ℤ) ≤ d := by exact_mod_cast hk
   zify
   rw [Nat.cast_sub (by
     apply Nat.mul_le_mul <;> omega)]
   push_cast
   rw [Int.toNat_of_nonneg (by omega), Int.toNat_of_nonneg (by omega),
     Int.toNat_of_nonneg (by omega), Int.toNat_of_nonneg (by omega)]
-  nlinarith
+  nlinarith only [hw, hh]
 
 /-- At most `μ_R = 2^{v_R - 1}` admissible supports of range `R` contain a given site, with
 `v_R = 1 + 2 R (R + 1)`. Source: `01-preliminaries.tex`, lines 95–102. -/
 theorem card_admissibleSupport_containing_le (v : ↥Λ) :
-    (Finset.univ.filter fun X : AdmissibleSupport Λ R ↦ v ∈ X.1).card ≤
+    (Finset.univ.filter fun X : AdmissibleSupport Λ R ↦ v ∈ X.val).card ≤
       2 ^ ((1 + 2 * R * (R + 1)) - 1) := by
   classical
   have h := card_supports_containing_le_diamond (G := planeDomainGraph Λ) Subtype.val
     Subtype.val_injective (fun _ _ ↦ latticeL1Distance_le_one_of_planeDomainGraph_adj)
-    (Finset.univ.image fun X : AdmissibleSupport Λ R ↦ X.1) R (by
+    (Finset.univ.image fun X : AdmissibleSupport Λ R ↦ X.val) R (by
       intro S hS a ha x hx
       obtain ⟨X, -, rfl⟩ := Finset.mem_image.mp hS
-      exact X.2.2 a ha x hx) v
+      exact X.property.2 a ha x hx) v
   refine le_trans ?_ h
   rw [Finset.filter_image, Finset.card_image_of_injective _ Subtype.val_injective]
 
@@ -296,11 +301,11 @@ theorem card_admissibleSupport_containing_le (v : ↥Λ) :
 the family has at most `|N| μ_R` members, with `μ_R = 2^{v_R - 1}` and `v_R = 1 + 2 R (R + 1)`.
 Source: `01-preliminaries.tex`, lines 95–102. -/
 theorem card_le_card_mul_of_forall_exists_mem {N : Finset ↥Λ}
-    {S : Finset (AdmissibleSupport Λ R)} (hS : ∀ X ∈ S, ∃ v ∈ N, v ∈ X.1) :
+    {S : Finset (AdmissibleSupport Λ R)} (hS : ∀ X ∈ S, ∃ v ∈ N, v ∈ X.val) :
     S.card ≤ N.card * 2 ^ ((1 + 2 * R * (R + 1)) - 1) := by
   classical
   refine (Finset.card_le_card fun X hX ↦ ?_).trans (Finset.card_biUnion_le_card_mul N
-    (fun v ↦ Finset.univ.filter fun X : AdmissibleSupport Λ R ↦ v ∈ X.1) _
+    (fun v ↦ Finset.univ.filter fun X : AdmissibleSupport Λ R ↦ v ∈ X.val) _
     fun v _ ↦ card_admissibleSupport_containing_le v)
   obtain ⟨v, hvN, hvX⟩ := hS X hX
   exact Finset.mem_biUnion.mpr ⟨v, hvN, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hvX⟩⟩
@@ -312,22 +317,22 @@ containing a site and `v_R = 1 + 2 R (R + 1)`. Missing sites of the domain only 
 count. Source: `02-initial.tex`, lines 276–293, `eq:initial-contour-budget`. -/
 theorem card_crossingTerms_rectRegion_le (hsafe : IsSafe Λ A D₀ Q) (hR : R < D₀) {Q₀ : IntRect}
     {d : ℕ} (hd : R + 1 ≤ d) (hQ : (Q₀.dilate d).toFinset ⊆ Q.toFinset) :
-    (crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.1)
+    (crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val)
         (rectRegion A (Q₀.dilate d))).card ≤
       8 * (R + 1) * 2 ^ ((1 + 2 * R * (R + 1)) - 1) * (Q₀.size + d) := by
   classical
   set layer : Finset (ℤ × ℤ) := (Q₀.dilate d).toFinset \ (Q₀.dilate (d - (R + 1))).toFinset
-  set sites : Finset ↥Λ := Finset.univ.filter fun v ↦ v.1 ∈ layer
+  set sites : Finset ↥Λ := Finset.univ.filter fun v ↦ v.val ∈ layer
   set μ := 2 ^ ((1 + 2 * R * (R + 1)) - 1)
   -- every split support has a site in the layer
-  have hcover : ∀ X ∈ crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.1)
-      (rectRegion A (Q₀.dilate d)), ∃ v ∈ sites, v ∈ X.1 := by
+  have hcover : ∀ X ∈ crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val)
+      (rectRegion A (Q₀.dilate d)), ∃ v ∈ sites, v ∈ X.val := by
     intro X hX
     simp only [crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and] at hX
-    obtain ⟨-, ⟨v, hvS, hv⟩, ⟨w, hwS, hw⟩⟩ := exists_of_splits_rectRegion hsafe hR hQ X.2 hX
+    obtain ⟨-, ⟨v, hvS, hv⟩, ⟨w, hwS, hw⟩⟩ := exists_of_splits_rectRegion hsafe hR hQ X.property hX
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, sites, layer, Finset.mem_sdiff]
     refine ⟨v, ⟨hv, fun hv' ↦ hw ?_⟩, hvS⟩
-    obtain ⟨p, hp⟩ := X.2.2 v hvS w hwS
+    obtain ⟨p, hp⟩ := X.property.2 v hvS w hwS
     exact Q₀.toFinset_dilate_mono (by omega)
       (IntRect.mem_dilate_of_supDist_le hv' (supDist_le_of_walk p hp))
   -- sites of the layer
@@ -365,12 +370,12 @@ theorem card_graphBall_planeDomainGraph_le (x : ↥Λ) (d : ℕ) :
         ManyBody.mem_graphBall.mp hy)
   have h' : ((ManyBody.graphBall (planeDomainGraph Λ) x d).card : ℝ) ≤ 1 + 2 * d * (d + 1) := by
     exact_mod_cast h
-  nlinarith
+  linarith
 
 /-- **Anchor multiplicity**: if every label is anchored inside its support, at most `μ_R`
 labels share an anchor (`03-quasilocal.tex`, lines 30–33). -/
 theorem card_anchor_fiber_le {R : ℕ} (a : AdmissibleSupport Λ R → ↥Λ)
-    (ha : ∀ X, a X ∈ X.1) (x : ↥Λ) :
+    (ha : ∀ X, a X ∈ X.val) (x : ↥Λ) :
     (Finset.univ.filter fun X => a X = x).card ≤ 2 ^ ((1 + 2 * R * (R + 1)) - 1) :=
   (Finset.card_le_card fun X hX => by
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hX ⊢

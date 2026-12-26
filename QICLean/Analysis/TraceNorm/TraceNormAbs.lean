@@ -3,12 +3,14 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+module
+
+public import QICLean.Analysis.Norm.SchattenNorm
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 import QICLean.Analysis.Order.DensityMatrix
-import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
+import Aesop.Main
 
 /-!
 # Trace norm as the trace of the absolute value
@@ -41,6 +43,8 @@ functional calculus.
 Michael M. Wolf, *Quantum Channels & Operations: Guided Tour* (July 5, 2012),
 Chapter 8, Section 8.1, printed pp. 131–132.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 
@@ -76,13 +80,6 @@ theorem adjoint_toEuclideanLin_comp_self (A : Matrix m n ℂ) :
     LinearMap.adjoint (toEuclideanLin A) ∘ₗ toEuclideanLin A = toEuclideanLin (Aᴴ * A) := by
   classical
   rw [toLpLin_mul_same, toEuclideanLin_conjTranspose_eq_adjoint]
-
-omit [Fintype m] in
-/-- The continuous-functional-calculus square root of a positive-semidefinite
-matrix agrees with the Hermitian functional calculus applied to `Real.sqrt`. -/
-theorem PosSemidef.sqrt_eq_cfc_real_sqrt {H : Matrix n n ℂ} (hH : H.PosSemidef) :
-    CFC.sqrt H = hH.isHermitian.cfc Real.sqrt := by
-  rw [CFC.sqrt_eq_real_sqrt H hH.nonneg, cfcₙ_eq_cfc, hH.isHermitian.cfc_eq]
 
 omit [Fintype m] in
 /-- The absolute value $\lvert A\rvert = \sqrt{A^\dagger A}$ expressed through
@@ -151,6 +148,15 @@ theorem traceNorm_smul (c : ℂ) (A : Matrix m n ℂ) :
   rw [traceNorm_eq_re_trace_sqrt_gram, traceNorm_eq_re_trace_sqrt_gram, hsqrt, trace_smul,
     Complex.real_smul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
 
+/-- The trace norm is invariant under negation. -/
+@[simp]
+theorem traceNorm_neg (A : Matrix m n ℂ) : traceNorm (-A) = traceNorm A := by
+  rw [← neg_one_smul ℂ A, traceNorm_smul, norm_neg, norm_one, one_mul]
+
+/-- The trace-norm distance is symmetric. -/
+theorem traceNorm_sub_comm (A B : Matrix m n ℂ) : traceNorm (A - B) = traceNorm (B - A) := by
+  rw [← neg_sub, traceNorm_neg]
+
 omit [Fintype m] in
 /-- Left multiplication by a unitary does not change the absolute value. -/
 theorem abs_unitary_mul {U : Matrix n n ℂ} (hU : U ∈ unitaryGroup n ℂ)
@@ -160,31 +166,6 @@ theorem abs_unitary_mul {U : Matrix n n ℂ} (hU : U ∈ unitaryGroup n ℂ)
   have hsq : CFC.abs A * CFC.abs A = star (U * A) * (U * A) := by
     rw [CFC.abs_mul_abs, star_mul, mul_assoc, ← mul_assoc (star U), hUU, one_mul]
   exact CFC.sqrt_unique hsq (CFC.abs_nonneg A)
-
-omit [Fintype m] in
-/-- Right multiplication by a unitary conjugates the absolute value:
-$\lvert AV\rvert = V^\dagger\lvert A\rvert V$. -/
-theorem abs_mul_unitary {V : Matrix n n ℂ} (hV : V ∈ unitaryGroup n ℂ)
-    (A : Matrix n n ℂ) :
-    CFC.abs (A * V) = Vᴴ * CFC.abs A * V := by
-  rw [← star_eq_conjTranspose]
-  have hVV : V * star V = 1 := mem_unitaryGroup_iff.mp hV
-  have hb : (0 : Matrix n n ℂ) ≤ star V * CFC.abs A * V := by
-    have := (abs_posSemidef A).conjTranspose_mul_mul_same V
-    rw [star_eq_conjTranspose]
-    exact this.nonneg
-  have hsq : (star V * CFC.abs A * V) * (star V * CFC.abs A * V) = star (A * V) * (A * V) := by
-    calc (star V * CFC.abs A * V) * (star V * CFC.abs A * V)
-        = star V * CFC.abs A * (V * star V) * CFC.abs A * V := by
-          simp only [mul_assoc]
-      _ = star V * (CFC.abs A * CFC.abs A) * V := by
-          rw [hVV]
-          simp only [mul_one, mul_assoc]
-      _ = star V * (star A * A) * V := by rw [CFC.abs_mul_abs]
-      _ = star (A * V) * (A * V) := by
-          rw [star_mul]
-          simp only [mul_assoc]
-  exact CFC.sqrt_unique hsq hb
 
 /-- The trace norm is invariant under left multiplication by a unitary.
 

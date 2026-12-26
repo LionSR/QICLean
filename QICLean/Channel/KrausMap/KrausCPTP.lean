@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import QICLean.Channel.Basic
+public import QICLean.Channel.KrausMap.KrausAction
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Algebra.PartialTrace
-import QICLean.Algebra.Matrix.MatrixTracePairing
 import Mathlib.Data.Matrix.PEquiv
-import Mathlib.LinearAlgebra.Matrix.Reindex
+import QICLean.Channel.KrausMap.KrausRepresentation
 
 /-!
 # Quantum channels in rectangular Kraus form
@@ -55,6 +60,8 @@ finite dimensions.
 * `Matrix.mapLM_preparationKraus_eq`: the Kraus action of state
   preparation.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder
 
@@ -259,7 +266,7 @@ variable [∀ i, Fintype (β i)] [∀ i, DecidableEq (β i)]
 
 /-- A rectangular matrix supported on one matching pair of orthogonal
 summands. -/
-private noncomputable def singleBlock (i : ι) (A : Matrix (β i) (α i) ℂ) :
+noncomputable def singleBlock (i : ι) (A : Matrix (β i) (α i) ℂ) :
     Matrix (Σ j, β j) (Σ j, α j) ℂ :=
   Matrix.blockDiagonal' (Pi.single i A)
 
@@ -479,10 +486,7 @@ private lemma partialTraceRightKraus_conjTranspose_mul_apply
     apply Finset.sum_eq_zero
     intro i _
     by_cases hip : i = p.1 ∧ k = p.2
-    · have hiq : ¬ (i = q.1 ∧ k = q.2) := by
-        intro hiq
-        exact h ⟨hip.1.symm.trans hiq.1, hip.2, hiq.2⟩
-      have hpq : p.1 = q.1 → ¬ p.2 = q.2 := by
+    · have hpq : p.1 = q.1 → ¬ p.2 = q.2 := by
         intro hspin hright
         exact h ⟨hspin, hip.2, hip.2.trans hright⟩
       simpa [partialTraceRightKraus, Matrix.conjTranspose_apply, hip] using hpq
@@ -528,12 +532,14 @@ lemma partialTraceRightLM_isChannel
       exact hpq (Prod.ext h₁ (h₂.symm.trans h₃))
     simp [partialTraceRightKraus_conjTranspose_mul_apply, hnot]
 
-private noncomputable def chosenKrausRank
+/-- The number of operators in the chosen normalized Kraus representation of a channel. -/
+noncomputable def chosenKrausRank
     {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β]
     {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsChannel S) : ℕ :=
   hS.exists_kraus_normalized.choose
 
-private noncomputable def chosenKraus
+/-- The operators of the chosen normalized Kraus representation of a channel. -/
+noncomputable def chosenKraus
     {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β]
     {S : Matrix α α ℂ →ₗ[ℂ] Matrix β β ℂ} (hS : IsChannel S) :
     Fin (chosenKrausRank hS) → Matrix β α ℂ :=

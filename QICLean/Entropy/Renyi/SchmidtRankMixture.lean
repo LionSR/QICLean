@@ -3,11 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Entropy.Renyi.VonNeumannBound
 import QICLean.Entropy.Classical.TailEntropy
 import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Spectral.Eigenvalue.KyFanNorm
-import QICLean.Entropy.Renyi.FlatDensityEntropy
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Entropy from overlaps with mixtures of bounded Schmidt rank
@@ -42,6 +46,8 @@ Lemma 1, and the constant is `c = 2 C₁(ξ)² / P`.
 * `Matrix.renyiEntropy_le_of_schmidtRank_mixtures`: the Rényi bound.
 -/
 
+@[expose] public section
+
 namespace Entropy
 
 /-- The remainder `F(ξ', D) = (ξ' + 4) ln D + 1 + ln(D² − 1) + ln(ξ'/2 + 1)` of the entropy
@@ -63,38 +69,31 @@ open scoped ComplexOrder
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
 
 /-- **The Schmidt tail from one mixture.** If a mixture of pure states of Schmidt rank at most
-`K` has normalized overlap at least `1 - η` with the unit vector `Ψ`, then the eigenvalues of
+`K` has normalized overlap at least `1 - η` with the vector `Ψ`, then the eigenvalues of
 `C Cᴴ` beyond the `K` largest add up to at most `η`, where `C` is the coefficient matrix of
-`Ψ`. Hastings, arXiv:0705.2024v4, proof of Lemma 2, lines 333–345 (eq. `constraint`). -/
+`Ψ`. Hastings, arXiv:0705.2024v4, proof of Lemma 2, lines 333–345 (eq. `constraint`). The
+argument needs no normalization of `Ψ`. -/
 theorem one_sub_kyFanNorm_le_of_schmidtRank_mixture (Ψ : m × n → ℂ)
-    (hΨ : star Ψ ⬝ᵥ Ψ = 1) {K r : ℕ} {η : ℝ} (hη : 0 ≤ η) (w : Fin r → ℝ)
+    {K r : ℕ} {η : ℝ} (w : Fin r → ℝ)
     (ψ : Fin r → m × n → ℂ) (hw : ∀ i, 0 ≤ w i) (hψ : ∀ i, HasSchmidtRankLE K (ψ i))
     (htot : 0 < ∑ i, w i * (star (ψ i) ⬝ᵥ ψ i).re)
     (hov : (1 - η) * ∑ i, w i * (star (ψ i) ⬝ᵥ ψ i).re ≤ ∑ i, w i * ‖star Ψ ⬝ᵥ ψ i‖ ^ 2) :
     1 - (posSemidef_self_mul_conjTranspose (schmidtCoeffMatrix Ψ)).isHermitian.kyFanNorm K ≤
       η := by
   have hA := posSemidef_self_mul_conjTranspose (schmidtCoeffMatrix Ψ)
-  by_cases hK : K < Fintype.card m
-  · have hbound : ∑ i, w i * ‖star Ψ ⬝ᵥ ψ i‖ ^ 2 ≤
-        (∑ i, w i * (star (ψ i) ⬝ᵥ ψ i).re) * hA.isHermitian.kyFanNorm K := by
-      rw [Finset.sum_mul]
-      refine Finset.sum_le_sum fun i _ ↦ ?_
-      rw [mul_assoc]
-      have h := normSq_trace_conjTranspose_mul_le_kyFanNorm_mul_trace (schmidtCoeffMatrix Ψ)
-        (schmidtCoeffMatrix (ψ i)) hK (hψ i)
-      rw [← star_dotProduct_eq_trace_conjTranspose_mul,
-        ← star_dotProduct_self_eq_trace_conjTranspose_mul, mul_comm] at h
-      exact mul_le_mul_of_nonneg_left h (hw i)
-    have h := hov.trans hbound
-    rw [mul_comm (∑ i, _) _] at h
-    linarith [le_of_mul_le_mul_right h htot]
-  · push Not at hK
-    have htrace : ((schmidtCoeffMatrix Ψ * (schmidtCoeffMatrix Ψ)ᴴ).trace).re = 1 := by
-      rw [Matrix.trace_mul_comm, ← star_dotProduct_self_eq_trace_conjTranspose_mul, hΨ,
-        Complex.one_re]
-    have h := hA.kyFanNorm_mono hK
-    rw [hA.isHermitian.kyFanNorm_card_eq_trace_re, htrace] at h
-    linarith
+  have hbound : ∑ i, w i * ‖star Ψ ⬝ᵥ ψ i‖ ^ 2 ≤
+      (∑ i, w i * (star (ψ i) ⬝ᵥ ψ i).re) * hA.isHermitian.kyFanNorm K := by
+    rw [Finset.sum_mul]
+    refine Finset.sum_le_sum fun i _ ↦ ?_
+    rw [mul_assoc]
+    have h := normSq_trace_conjTranspose_mul_le_kyFanNorm_mul_trace (schmidtCoeffMatrix Ψ)
+      (schmidtCoeffMatrix (ψ i)) (hψ i)
+    rw [← star_dotProduct_eq_trace_conjTranspose_mul,
+      ← star_dotProduct_eq_trace_conjTranspose_mul, mul_comm] at h
+    exact mul_le_mul_of_nonneg_left h (hw i)
+  have h := hov.trans hbound
+  rw [mul_comm (∑ i, _) _] at h
+  linarith [le_of_mul_le_mul_right h htot]
 
 /-- The eigenvalues of `C Cᴴ` in descending order, for the coefficient matrix `C` of a unit
 vector, form a probability vector. -/
@@ -105,9 +104,9 @@ theorem eigenvalues₀_nonneg_and_sum_eq_one (Ψ : m × n → ℂ) (hΨ : star �
         (schmidtCoeffMatrix Ψ)).isHermitian.eigenvalues₀ a = 1 := by
   set C := schmidtCoeffMatrix Ψ with hC
   have hA := posSemidef_self_mul_conjTranspose C
-  set hρ := hA.isHermitian with hρdef
+  set hρ := hA.isHermitian
   have htrace : ((C * Cᴴ).trace).re = 1 := by
-    rw [Matrix.trace_mul_comm, hC, ← star_dotProduct_self_eq_trace_conjTranspose_mul, hΨ,
+    rw [Matrix.trace_mul_comm, hC, ← star_dotProduct_eq_trace_conjTranspose_mul, hΨ,
       Complex.one_re]
   refine ⟨fun a ↦ ?_, ?_⟩
   · have h := hA.eigenvalues_nonneg ((Fintype.equivOfCardEq (Fintype.card_fin _)) a)
@@ -142,9 +141,9 @@ theorem exists_eigenvalues₀_tail_le_of_schmidtRank_mixtures (Ψ : m × n → �
           Real.exp (-(2 * (n + 1) / ξ')) := by
   set C := schmidtCoeffMatrix Ψ with hC
   have hA := posSemidef_self_mul_conjTranspose C
-  set hρ := hA.isHermitian with hρdef
+  set hρ := hA.isHermitian
   have htrace : ((C * Cᴴ).trace).re = 1 := by
-    rw [Matrix.trace_mul_comm, hC, ← star_dotProduct_self_eq_trace_conjTranspose_mul, hΨ,
+    rw [Matrix.trace_mul_comm, hC, ← star_dotProduct_eq_trace_conjTranspose_mul, hΨ,
       Complex.one_re]
   set m' : ℕ := ⌈ξ' / 2 * Real.log c⌉₊ with hm'
   have hlogc : 0 ≤ Real.log c := Real.log_nonneg hc
@@ -154,7 +153,7 @@ theorem exists_eigenvalues₀_tail_le_of_schmidtRank_mixtures (Ψ : m × n → �
   -- The scale `m'` absorbs the constant: `c exp(-2m'/ξ') ≤ 1`.
   have hcm : c * Real.exp (-(2 * m' / ξ')) ≤ 1 := by
     have : Real.log c ≤ 2 * m' / ξ' := by
-      rw [le_div_iff₀ hξ]; nlinarith
+      rw [le_div_iff₀ hξ]; linarith
     calc c * Real.exp (-(2 * m' / ξ'))
         ≤ Real.exp (2 * m' / ξ') * Real.exp (-(2 * m' / ξ')) := by
           gcongr
@@ -175,7 +174,7 @@ theorem exists_eigenvalues₀_tail_le_of_schmidtRank_mixtures (Ψ : m × n → �
     linarith))
   obtain ⟨r, w, ψ, hw, hψ, htot, hov⟩ := hmix s hlt
   have hky : 1 - η ≤ hρ.kyFanNorm (k * D ^ (2 * s)) := by
-    have := one_sub_kyFanNorm_le_of_schmidtRank_mixture Ψ hΨ (by positivity) w ψ hw hψ htot hov
+    have := one_sub_kyFanNorm_le_of_schmidtRank_mixture Ψ w ψ hw hψ htot hov
     linarith
   have hfilter := hρ.sum_eigenvalues₀_filter_le (k * D ^ (2 * s))
   rw [htrace] at hfilter
@@ -216,7 +215,7 @@ theorem vonNeumannEntropy_le_of_schmidtRank_mixtures (Ψ : m × n → ℂ)
     refine mul_le_mul_of_nonneg_right ?_ hlogD
     linarith [hm'hi, show ξ' / 2 * Real.log c = ξ' * Real.log c / 2 by ring]
   rw [tailEntropyRemainder]
-  nlinarith
+  linarith
 
 end Matrix
 
@@ -280,7 +279,7 @@ theorem renyiEntropy_le_of_schmidtRank_mixtures (Ψ : m × n → ℂ)
   have : (2 * (m' : ℝ) + 2) * Real.log D ≤ (ξ' * Real.log c + 4) * Real.log D := by
     refine mul_le_mul_of_nonneg_right ?_ hlogD
     linarith [hm'hi, show ξ' / 2 * Real.log c = ξ' * Real.log c / 2 by ring]
-  nlinarith
+  linarith
 
 end Matrix
 

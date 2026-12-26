@@ -3,18 +3,21 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+public import Mathlib.RingTheory.RootsOfUnity.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+public import Mathlib.Algebra.GCDMonoid.Finset
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.TransferMatrix.Basic
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 import QICLean.Analysis.Order.ComplexPhasePositivity
-import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-import Mathlib.LinearAlgebra.Eigenspace.Basic
-import Mathlib.LinearAlgebra.Eigenspace.Minpoly
-import Mathlib.RingTheory.RootsOfUnity.Basic
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-import Mathlib.Algebra.GCDMonoid.Finset
-import QICLean.Analysis.Norm.MatrixOperatorSpace
 import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
-import QICLean.Channel.TransferMatrix.Basic
 
 /-!
 # Peripheral spectrum of quantum channels
@@ -59,6 +62,8 @@ the eigenvalues on the unit circle.
   Theorem 6.7 (primitive maps)][Wolf2012QChannels]
 * [arXiv:2011.12127, Section IV — peripheral spectrum structure]
 -/
+
+@[expose] public section
 
 section Spectrum
 
@@ -297,7 +302,7 @@ primitive, TP, and all eigenvalues of E have norm ≤ 1, then eigenvalues of
 `E - P` have norm < 1. -/
 theorem compl_eigenvalue_norm_lt_one_of_primitive
     (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (_hfix : E ρ = ρ) (_hne : ρ ≠ 0)
+    (ρ : Matrix (Fin D) (Fin D) ℂ)
     (htr : trace ρ ≠ 0)
     (hTP : IsTracePreservingMap E)
     (hprim : IsPrimitive E)
@@ -522,7 +527,7 @@ nonzero fixed point, then the peripheral eigenvalues of `E ^ p` are exactly `{1}
 
 The key step is spectral mapping: `spectrum (E ^ p) = (· ^ p) '' spectrum E`. -/
 theorem peripheralEigenvalues_pow_eq_singleton
-    {D : ℕ} [NeZero D]
+    {D : ℕ}
     (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     {p : ℕ} (hp : 0 < p)
     (hper : ∀ μ : ℂ, μ ∈ peripheralEigenvalues E → μ ^ p = 1)
@@ -565,7 +570,7 @@ theorem peripheralEigenvalues_pow_eq_singleton
 
 /-- Positive powers of a primitive map are primitive: if one is the only peripheral
 eigenvalue of `E`, it is the only peripheral eigenvalue of `E ^ m` for `m > 0`. -/
-theorem isPrimitive_pow_of_isPrimitive {D : ℕ} [NeZero D]
+theorem isPrimitive_pow_of_isPrimitive {D : ℕ}
     (E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (m : ℕ) (hm : 0 < m) (hPrim : IsPrimitive E) :
     IsPrimitive (E ^ m) := by
@@ -650,7 +655,7 @@ then transports its eigenvalues through `transferMatrix_hasEigenvalue_iff`.
 
 Source: Cirac--Perez-Garcia--Schuch--Verstraete, Proposition
 `prop:normal-tensor`, lines 349--354. -/
-theorem spectralRadius_eq_one_and_isPrimitive_of_transferMatrix_shifted_trace [NeZero D]
+theorem spectralRadius_eq_one_and_isPrimitive_of_transferMatrix_shifted_trace
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (htrace : ∀ N : ℕ, 1 < N → Matrix.trace (transferMatrix T ^ N) = 1) :
     spectralRadius ℂ

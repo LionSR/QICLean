@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Partition.ReplicaWeight
+module
+
+public import QICLean.Representation.Partition.ReplicaWeight
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import QICLean.Analysis.Real.GammaRatio
 
 /-!
 # Asymptotics of the marked replica ratio
@@ -29,6 +33,8 @@ The proof is written from the paper; no Lean source was adapted.
 * `Partition.exists_replicaRatio_bounds` — `C⁻¹ (l/k)^t ≤ r(k, l) ≤ C`.
 * `Partition.exists_abs_replicaRatio_sub_le` — `|r(k, l) - max((l - d)/k, 0)^t| ≤ C k^(-t)`.
 -/
+
+@[expose] public section
 
 open Real
 
@@ -92,10 +98,10 @@ theorem replicaRatio_wendel (hd : 0 < d) (ht0 : 0 < t) (ht1 : t < 1) {k l : ℝ}
   have hD2 : y ^ t - t ≤ D := rpow_sub_le_Gamma_add_div_Gamma hy1 ht0.le ht1.le
   have hr : replicaRatio d t k l = N / D := replicaRatio_eq_div k l
   have hyt0 : 0 < y ^ t := by linarith
-  have hDlo : (1 - t) * y ^ t ≤ D := by nlinarith
-  have hD0 : 0 < D := lt_of_lt_of_le (by nlinarith) hDlo
-  have hNlo : (1 - t) * x ^ t ≤ N := by nlinarith
-  have hN0 : 0 < N := lt_of_lt_of_le (by nlinarith) hNlo
+  have hDlo : (1 - t) * y ^ t ≤ D := by nlinarith only [ht0, hyt, hD2]
+  have hD0 : 0 < D := lt_of_lt_of_le (by nlinarith only [ht1, hyt]) hDlo
+  have hNlo : (1 - t) * x ^ t ≤ N := by nlinarith only [ht0, hxt, hN2]
+  have hN0 : 0 < N := lt_of_lt_of_le (by nlinarith only [ht1, hxt]) hNlo
   rw [hr, hxyt]
   refine ⟨?_, ?_, ?_⟩
   · -- `(1 - t) x^t / y^t ≤ N / y^t ≤ N / D`.
@@ -104,7 +110,7 @@ theorem replicaRatio_wendel (hd : 0 < d) (ht0 : 0 < t) (ht1 : t < 1) {k l : ℝ}
       _ ≤ N / D := div_le_div_of_nonneg_left hN0.le hD0 hD1
   · calc N / D ≤ x ^ t / D := div_le_div_of_nonneg_right hN1 hD0.le
       _ ≤ x ^ t / ((1 - t) * y ^ t) :=
-        div_le_div_of_nonneg_left (by linarith) (by nlinarith) hDlo
+        div_le_div_of_nonneg_left (by linarith) (by nlinarith only [ht1, hyt]) hDlo
       _ = x ^ t / y ^ t / (1 - t) := by rw [mul_comm, div_div]
   · rw [abs_le]
     constructor
@@ -117,14 +123,14 @@ theorem replicaRatio_wendel (hd : 0 < d) (ht0 : 0 < t) (ht1 : t < 1) {k l : ℝ}
         have : 0 ≤ x ^ t / y ^ t / (1 - t) := by
           have : 0 < 1 - t := by linarith
           positivity
-        nlinarith
+        nlinarith only [ht0, this]
       linarith
     · -- `N/D - x^t/y^t ≤ x^t/D - x^t/y^t = x^t (y^t - D)/(D y^t) ≤ x^t t/((1-t) y^t y^t)`.
       have h1 : N / D ≤ x ^ t / D := div_le_div_of_nonneg_right hN1 hD0.le
       have h2 : x ^ t / D - x ^ t / y ^ t ≤ t * (x ^ t / y ^ t / (1 - t)) / y ^ t := by
         have h1t : 0 < 1 - t := by linarith
         rw [div_sub_div _ _ hD0.ne' hyt0.ne', div_le_div_iff₀ (mul_pos hD0 hyt0) hyt0]
-        have hnum : x ^ t * y ^ t - D * x ^ t ≤ x ^ t * t := by nlinarith
+        have hnum : x ^ t * y ^ t - D * x ^ t ≤ x ^ t * t := by nlinarith only [hxt, hD2]
         have : t * (x ^ t / y ^ t / (1 - t)) * (D * y ^ t) =
             x ^ t * t * (D / (1 - t)) := by field_simp
         rw [this]
@@ -135,7 +141,7 @@ theorem replicaRatio_wendel (hd : 0 < d) (ht0 : 0 < t) (ht1 : t < 1) {k l : ℝ}
           _ ≤ x ^ t * t * (D / (1 - t)) := mul_le_mul_of_nonneg_left hDy hxt0
       have h3 : t * (x ^ t / y ^ t / (1 - t)) / y ^ t ≤
           t * (1 + x ^ t / y ^ t / (1 - t)) / y ^ t :=
-        div_le_div_of_nonneg_right (by nlinarith) hyt0.le
+        div_le_div_of_nonneg_right (by linarith) hyt0.le
       linarith
 
 /-- Elementary comparisons on the admissible range `1 ≤ k`, `1 ≤ l ≤ k + d`:
@@ -148,15 +154,15 @@ private theorem admissible_bounds (hd : 0 < d) (ht0 : 0 < t) (ht1 : t < 1) {k l 
       replicaConst d t + t * (k - 1) ≤ (replicaConst d t + t) * k := by
   have hc := one_le_replicaConst hd ht0.le
   have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  refine ⟨by nlinarith, ?_, by nlinarith, by nlinarith⟩
+  refine ⟨by linarith, ?_, by linarith, by nlinarith⟩
   have h1 : (1 + d) * (1 + t * (k - 1)) ≤ (1 + d) * (replicaConst d t + t * (k - 1)) :=
     mul_le_mul_of_nonneg_left (by linarith) (by positivity)
   have h2 : t * l ≤ t * (k + d) := mul_le_mul_of_nonneg_left hlk ht0.le
   have h3 : 0 ≤ (d : ℝ) * t * (k - 1) := by
     have : 0 ≤ k - 1 := by linarith
     positivity
-  have h4 : t * d ≤ d := by nlinarith
-  nlinarith
+  have h4 : t * d ≤ d := by nlinarith only [ht1]
+  linarith
 
 /-- **Lemma 6.2, size of the marked ratio** (`05-replicas.tex`, line 410:
 `r_{λ,i} ≍_{d,t} ((l_i + 1)/k)^t`): on the admissible range `1 ≤ k`, `1 ≤ l ≤ k + d`, there is
@@ -180,13 +186,14 @@ theorem exists_replicaRatio_bounds (hd : 0 < d) (ht0 : 0 < t) (ht1 : t < 1) :
   obtain ⟨_, hxy, htl, hyk⟩ := admissible_bounds hd ht0 ht1 hk' hlk'
   set x := 1 + t * ((l : ℝ) - 1)
   set y := c + t * ((k : ℝ) - 1)
-  have hy0 : 0 < y := by simp only [y]; nlinarith
-  have hx0 : 0 < x := by simp only [x]; nlinarith
+  have hy0 : 0 < y := by simp only [y]; nlinarith only [ht0, ht1, hc]
+  have hx0 : 0 < x := by simp only [x]; nlinarith only [ht0, ht1]
   constructor
   · -- `(x/y)^t ≥ (t/(c+t))^t (l/k)^t`.
     have hratio : t / (c + t) * ((l : ℝ) / k) ≤ x / y := by
       rw [div_mul_div_comm, div_le_div_iff₀ (by positivity) hy0]
-      nlinarith [mul_le_mul_of_nonneg_left hyk (by positivity : (0 : ℝ) ≤ t * l)]
+      nlinarith only [ht1, hyk, hy0,
+        mul_le_mul_of_nonneg_left hyk (by positivity : (0 : ℝ) ≤ t * l)]
     have hpow : (t / (c + t)) ^ t * ((l : ℝ) / k) ^ t ≤ (x / y) ^ t := by
       rw [← mul_rpow (by positivity) (by positivity)]
       exact rpow_le_rpow (by positivity) hratio ht0.le
@@ -233,8 +240,8 @@ theorem exists_abs_replicaRatio_sub_le (hd : 0 < d) (ht0 : 0 < t) (ht1 : t < 1) 
   obtain ⟨hty, hxy, -, -⟩ := admissible_bounds hd ht0 ht1 hk' hlk'
   set x := 1 + t * ((l : ℝ) - 1)
   set y := c + t * ((k : ℝ) - 1)
-  have hy0 : 0 < y := by simp only [y]; nlinarith
-  have hx0 : 0 < x := by simp only [x]; nlinarith
+  have hy0 : 0 < y := by simp only [y]; nlinarith only [ht0, ht1, hc]
+  have hx0 : 0 < x := by simp only [x]; nlinarith only [ht0, ht1]
   have hkt : (k : ℝ) ^ (-t) = ((k : ℝ) ^ t)⁻¹ := rpow_neg hk0.le t
   -- First term: `|r - (x/y)^t| ≤ C1 k^(-t)`.
   have hxy' : x / y ≤ 1 + d := by rw [div_le_iff₀ hy0]; linarith
@@ -279,7 +286,7 @@ theorem exists_abs_replicaRatio_sub_le (hd : 0 < d) (ht0 : 0 < t) (ht1 : t < 1) 
         _ ≤ (1 + (1 + d) * c) / t * (y * k) := by
             rw [div_mul_eq_mul_div, le_div_iff₀ ht0]
             have : 0 ≤ k * (1 + (1 + d) * c) := by positivity
-            nlinarith [mul_le_mul_of_nonneg_left hty this]
+            linarith [mul_le_mul_of_nonneg_left hty this]
     have h2 : |(l : ℝ) / k - τ| ≤ d / k := by
       simp only [τ]
       rcases le_total (((l : ℝ) - d) / k) 0 with h | h

@@ -3,10 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Order.ConeNormBound
+module
+
+public import QICLean.Analysis.Order.ConeNormBound
+public import Mathlib.Analysis.Complex.Trigonometric
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Algebra.Order.Monoid.Prod
+public import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Algebra.Order.Ring.Prod
-import Mathlib.Analysis.Complex.Trigonometric
-import Mathlib.Analysis.Normed.Group.Constructions
 
 /-!
 # A boundary fixed point does not bound the spectrum
@@ -21,12 +25,14 @@ on this example. The finite-diameter/interior-fixed-point theorem is not refuted
 and no corrected spectral-diameter theorem is supplied.
 -/
 
+@[expose] public section
+
 noncomputable section
 
 namespace ProjectiveDiameterCounterexample
 
 /-- The closed positive quadrant. -/
-def quadrant : ProperCone ℝ (ℝ × ℝ) := ProperCone.positive ℝ (ℝ × ℝ)
+def quadrant : ProperCone ℝ (ℝ × ℝ) := ProperCone.nonneg ℝ (ℝ × ℝ)
 
 /-- A positive diagonal map with a fixed boundary ray and an expanding ray. -/
 def diagonalMap : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ) where

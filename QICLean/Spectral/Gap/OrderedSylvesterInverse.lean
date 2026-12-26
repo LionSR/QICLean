@@ -3,7 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import QICLean.Init.EmptyIndex
 import QICLean.Spectral.Gap.SeparatedQuadraticForms
+import QICLean.Spectral.Perturbation.GapPerturbation
 
 /-!
 # Sharp Sylvester inverse for ordered quadratic forms
@@ -28,6 +34,8 @@ not the case of arbitrary disjoint spectra.
 * `exists_exact_sylvester_inverse_of_selfAdjoint`: exact inverse norm for strictly ordered
   self-adjoint operators.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

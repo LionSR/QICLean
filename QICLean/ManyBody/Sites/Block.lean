@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Partition
-import QICLean.ManyBody.Sites.Placement.Basic
+module
+
+public import QICLean.ManyBody.Sites.Partition
+public import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # Blocking sites
@@ -25,6 +27,8 @@ blocks of the product operators of the blocks (`reindex_blockConfigEquiv_symm_pi
 * `ManyBody.blockSystem` — the blocked system.
 * `ManyBody.blockConfigEquiv`, `ManyBody.blockRegionConfigEquiv` — its configurations.
 * `ManyBody.blockFiberEquiv` — the configurations of a block that consists of one site.
+* `ManyBody.prodBlockConfigEquiv` — for the sites `κ × ι`, configurations as `κ`-tuples of
+  block configurations, with definitional application.
 
 ## Main results
 
@@ -34,7 +38,12 @@ blocks of the product operators of the blocks (`reindex_blockConfigEquiv_symm_pi
   blocks, the product over the blocks of the product operators of the blocks.
 * `ManyBody.reindex_blockConfigEquiv_one_kronecker` — blocking commutes with a spectator factor
   (`ManyBody.blockConfigProdEquiv`).
+
+`ManyBody.prodBlockConfigEquiv` is moved from FTQCLean, `FTQCLean/Quantum/Register/Blocks.lean`
+at commit `951350f2a7` (Apache-2.0), where it is `Register.blocks`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker
@@ -53,7 +62,7 @@ theorem mem_blockPreimage_singleton {v : V} {b : V'} :
   simp
 
 /-- The blocks partition the sites. -/
-private theorem isComplPartition_blockPreimage :
+theorem isComplPartition_blockPreimage :
     IsComplPartition (∅ : Finset V) (fun b ↦ blockPreimage f {b}) (fun v ↦ f v.val) where
   disjoint _ := Finset.disjoint_empty_right _
   mem _ := (mem_blockPreimage_singleton f).mpr rfl
@@ -92,6 +101,22 @@ def blockRegionConfigEquiv (X : V → Type) (D' : Finset V') :
   left_inv z := by
     funext ⟨b, hb⟩ ⟨v, hv⟩
     have key : ∀ b' (_ : b' = b) (hb' : b' ∈ D') (hv' : v ∈ blockPreimage f {b'}),
+        z ⟨b', hb'⟩ ⟨v, hv'⟩ = z ⟨b, hb⟩ ⟨v, hv⟩ := by
+      rintro _ rfl _ _; rfl
+    exact key _ ((mem_blockPreimage_singleton f).mp hv) _ _
+  right_inv _ := rfl
+
+/-- The configurations outside a region `D'` of the blocked system are those outside its
+preimage. -/
+def blockComplConfigEquiv (X : V → Type) (D' : Finset V') :
+    ComplConfig (blockSystem f X) D' ≃ ComplConfig X (blockPreimage f D') where
+  toFun z v := z ⟨f v, fun h ↦ v.property (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)⟩
+    ⟨v, by simp⟩
+  invFun a b v := a ⟨v, fun h ↦ b.property
+    ((mem_blockPreimage_singleton f).mp v.property ▸ (Finset.mem_filter.mp h).2)⟩
+  left_inv z := by
+    funext ⟨b, hb⟩ ⟨v, hv⟩
+    have key : ∀ b' (_ : b' = b) (hb' : b' ∉ D') (hv' : v ∈ blockPreimage f {b'}),
         z ⟨b', hb'⟩ ⟨v, hv'⟩ = z ⟨b, hb⟩ ⟨v, hv⟩ := by
       rintro _ rfl _ _; rfl
     exact key _ ((mem_blockPreimage_singleton f).mp hv) _ _
@@ -190,5 +215,35 @@ theorem reindex_blockConfigEquiv_one_kronecker {W X Y : V → Type} [∀ v, Deci
   simp only [reindex_apply, submatrix_apply, Equiv.symm_symm, blockConfigProdEquiv,
     Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_snd, kroneckerMap_apply,
     Matrix.one_apply, Prod.map_fst, Equiv.apply_symm_apply, EmbeddingLike.apply_eq_iff_eq]
+
+/-! ### Blocks of the same shape
+
+For the sites `κ × ι`, the blocks of the projection `Prod.fst` are the copies `{k} × ι`. The
+configurations are then `κ`-tuples of configurations of a block, with definitional
+application in both directions. -/
+
+section Prod
+
+variable {κ ι : Type*}
+
+/-- Configurations of the sites `κ × ι` as `κ`-tuples of configurations of the blocks: block `k`
+consists of the sites `(k, i)`. -/
+def prodBlockConfigEquiv (X : κ × ι → Type*) : Config X ≃ ∀ k, ∀ i, X (k, i) where
+  toFun f k i := f (k, i)
+  invFun g p := g p.1 p.2
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+@[simp]
+theorem prodBlockConfigEquiv_apply (X : κ × ι → Type*) (f : Config X) (k : κ) (i : ι) :
+    prodBlockConfigEquiv X f k i = f (k, i) :=
+  rfl
+
+@[simp]
+theorem prodBlockConfigEquiv_symm_apply (X : κ × ι → Type*) (g : ∀ k, ∀ i, X (k, i))
+    (p : κ × ι) : (prodBlockConfigEquiv X).symm g p = g p.1 p.2 :=
+  rfl
+
+end Prod
 
 end ManyBody

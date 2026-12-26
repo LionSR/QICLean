@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.OrthogonalProjection
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
+public import QICLean.Init.EmptyIndex
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.InnerProductSpace.Positive
 
 /-!
@@ -17,6 +22,8 @@ lines 756–764. It does not assume that the projections commute.
 surrounding argument requires `Q`. This typographical correction is documented
 in `https://sirui-lu.com/TNLean/paper-gaps/mpu_two_projection_projector_typo.pdf`.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 
@@ -153,8 +160,7 @@ theorem exists_orthonormal_angle_block {P Q : E →ₗ[ℂ] E}
   obtain ⟨hdP, hxQ, hQd, hxd, hdNormSq⟩ :=
     angleDefect_block hP hQ hxP hxnorm hxEig
   have hdNorm : ‖d‖ = a := by
-    have hda : ‖d‖ ^ 2 = a ^ 2 := by simpa [d, haSq] using hdNormSq
-    nlinarith [norm_nonneg d]
+    nlinarith only [hapos, haSq, hdNormSq, norm_nonneg d]
   refine ⟨((a⁻¹ : ℝ) : ℂ) • d, ?_, ?_, ?_, ?_, ?_⟩
   · rw [map_smul, hdP, smul_zero]
   · rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_inv, abs_of_pos hapos,

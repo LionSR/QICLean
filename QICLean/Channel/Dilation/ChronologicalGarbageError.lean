@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.SourceOnlyDensityError
-import QICLean.Channel.Dilation.ChronologicalGarbage
+module
+
+public import QICLean.Analysis.TraceNorm.SourceOnlyDensityError
+public import QICLean.Channel.Dilation.ChronologicalGarbage
+import QICLean.Analysis.Norm.RootChannel
+import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 
 /-!
 # Marked approximation with actual chronological garbage
@@ -27,6 +31,8 @@ Theorem 5.2, `eq:compression-effect-circuit-error`, `04-compression.tex:199–22
 immutable revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 These are original proofs; no OpenAI Lean code is copied or adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator Kronecker
 

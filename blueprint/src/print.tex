@@ -3,15 +3,13 @@
 \usepackage{geometry}
 \usepackage{expl3}
 \usepackage{amssymb, amsthm, mathtools}
-\usepackage{tikz}
 \usepackage{xcolor}
 \usepackage[unicode,colorlinks=true,linkcolor=blue,urlcolor=magenta,citecolor=blue]{hyperref}
 \usepackage[warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math}
 
 \input{macros/common}
 \input{macros/print}
-\usepackage{tenkz}
-\input{macros/diagrams}
+\usepackage{tnmath}
 
 \providecommand{\blueprinttitle}{Quantum Information and Channels:\\
   \large A formalization blueprint}
@@ -21,10 +19,13 @@
 \author{Sirui Lu \and Erickson Tjoa \and J.\ Ignacio Cirac}
 \date{Last update: \today}
 
+% Long formulas in the text leave few break points; allow looser lines instead of overfull ones.
+\emergencystretch=3em
+
 \begin{document}
 \maketitle
 \tableofcontents
-\csname input\endcsname{\blueprintcontent} % chktex 27 (macro-based path; use \csname to bypass chktex \input pattern matching)
+\csname input\endcsname{\blueprintcontent}
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

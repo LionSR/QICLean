@@ -3,9 +3,15 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.PartialTrace
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.TraceNorm.JordanSupport
-import QICLean.Algebra.PartialTrace
+import Aesop.Main
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Trace distance of matrices on arbitrary finite index types
@@ -21,8 +27,7 @@ distance under partial traces.
 ## Main results
 
 * `Matrix.traceDistance_eq_traceNorm`: `δ(ρ, σ) = ½ ‖ρ - σ‖₁` on `Fin D`.
-* `Matrix.re_trace_posPart_eq_traceDistance`,
-  `Matrix.re_trace_negPart_eq_traceDistance`: `tr (ρ - σ)^± = δ(ρ, σ)` for
+* `Matrix.re_trace_posPart_eq_traceDistance`: `tr (ρ - σ)^+ = δ(ρ, σ)` for
   Hermitian matrices of equal trace.
 * `Matrix.traceDistance_le_one`: `δ(ρ, σ) ≤ 1` for states.
 * `Matrix.traceDistance_partialTraceRight_le`: the partial trace does not
@@ -47,6 +52,8 @@ Theorem 8.16 as formalized in `QICLean/Channel/TraceNormContractivity.lean`.
 * M. Wolf, *Quantum Channels & Operations: Guided Tour* (2012), Chapter 8,
   Theorem 8.16.
 -/
+
+@[expose] public section
 
 /-
 Adapted from OpenAI's openai/math repository (Apache-2.0).
@@ -164,17 +171,6 @@ theorem traceDistance_le_one {ρ σ : Matrix n n ℂ} (hρ : ρ.PosSemidef) (hσ
   rw [← hpos, ← hP, Matrix.mul_sub, trace_sub, Complex.sub_re]
   rw [hρ1, Complex.one_re] at h1
   linarith
-
-/-- The right partial trace is adjoint to tensoring with the identity on the
-right: `tr (tr_β(Y) X) = tr (Y (X ⊗ 1))`. -/
-theorem trace_partialTraceRight_mul {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
-    (X : Matrix α α ℂ) (Y : Matrix (α × β) (α × β) ℂ) :
-    (partialTraceRight Y * X).trace = (Y * (X ⊗ₖ (1 : Matrix β β ℂ))).trace := by
-  simp only [trace, diag, Matrix.mul_apply, partialTraceRight_apply, kroneckerMap_apply,
-    Matrix.one_apply,
-    Fintype.sum_prod_type, Finset.sum_mul, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
-    Finset.mem_univ, ↓reduceIte]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
 
 /-- **The right partial trace contracts the trace distance.** For Hermitian
 `ρ, σ` on `α ⊗ β` of equal trace, `δ(tr_β ρ, tr_β σ) ≤ δ(ρ, σ)`. -/

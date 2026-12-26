@@ -3,10 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.LinearAlgebra.Projection
+public import Mathlib.Analysis.RCLike.Basic
+public import Mathlib.Dynamics.BirkhoffSum.Average
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import QICLean.Init.EmptyIndex
 import Mathlib.Dynamics.BirkhoffSum.NormedSpace
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Projection
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.LinearAlgebra.Dimension.Localization
 
 /-!
 # Finite-dimensional mean-ergodic projection
@@ -53,6 +59,8 @@ result does not by itself establish the fixed-point structure in Wolf's Theorem 
 mean ergodic theorem, Cesàro average, fixed point, bounded orbit
 -/
 
+@[expose] public section
+
 open Filter Function
 open scoped Topology
 
@@ -83,7 +91,8 @@ theorem HasBoundedOrbits.tendsto_birkhoffAverage_of_mem_range_sub_one
     simp only [birkhoffAverage, birkhoffSum, id_eq, hsub, Finset.sum_sub_distrib,
       smul_sub]
   rw [hseq]
-  exact tendsto_birkhoffAverage_apply_sub_birkhoffAverage 𝕜 (hf y)
+  exact tendsto_birkhoffAverage_apply_sub_birkhoffAverage 𝕜 (f : E → E) (fun _ : ℕ ↦ y)
+    (g := _root_.id) ((hf y).subset (by rintro _ ⟨p, rfl⟩; exact ⟨p.1, rfl⟩)) tendsto_id
 
 /-- If every orbit of $f$ is bounded, then the fixed-point space and the range
 of $f-1$ have zero intersection. -/

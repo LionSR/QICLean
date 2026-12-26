@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-import Mathlib.LinearAlgebra.Matrix.ToLin
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Coordinate inclusions
@@ -24,6 +27,8 @@ Moved from TNLean, `TNLean/Algebra/MatrixCoordinateInclusion.lean` at commit
 `TNLean/PEPS/Injectivity/Multiplicity/SemiRegularBondSparseAction.lean` at
 commit `3203f27710` (Apache-2.0), restated on `Matrix.coordinateInclusion`.
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

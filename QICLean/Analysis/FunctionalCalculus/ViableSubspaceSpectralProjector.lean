@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
-import QICLean.Analysis.Subspace.ViableSubspaceTensor
+module
+
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+import Mathlib.Algebra.Order.Star.Real
 import QICLean.Analysis.Subspace.FamilyImage
-import Mathlib.LinearAlgebra.Eigenspace.Basic
+import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
 
 /-!
 # Error reduction of a viable subspace by a spectral projector
@@ -37,6 +40,8 @@ proof does through Lemma `l:2`. Positivity of `K` is not used and not assumed. D
 * `Submodule.IsSpectralProjector`: Definition `def:spectral-AGSP` with closed conditions.
 * `Submodule.IsViable.spectralProjector`: Lemma `l:er`.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct InnerProductSpace
 open TensorProduct Module
@@ -189,7 +194,7 @@ theorem IsSpectralProjector.contract_between_cutoffs {K H : E →L[𝕜] E} {b :
     by_cases hj : h j ≤ η₀
     · have h1 := hK.one_le j hj
       have : 1 ≤ k j ^ 2 := one_le_pow₀ h1
-      nlinarith [sq_nonneg ‖b.repr t j‖]
+      nlinarith only [this]
     · rw [ht j hj, norm_zero]
       simp
   · rw [memTo] at hq

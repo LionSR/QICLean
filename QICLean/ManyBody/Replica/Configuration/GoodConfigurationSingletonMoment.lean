@@ -3,14 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
+public import QICLean.Representation.Permutation.LabelProjectors
+public import QICLean.Representation.TensorPower.Action
+public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
 import QICLean.ManyBody.Replica.Label.SubsystemTransport
-import QICLean.ManyBody.Replica.Metric.Metric
 import QICLean.Spectral.Filter.Gaussian.Reindex
 import QICLean.ManyBody.Replica.Configuration.GoodConfigurationProduct
 import QICLean.Analysis.Exponential.KroneckerExponential
-import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
-import QICLean.Representation.Permutation.LabelProjectors
-import QICLean.Representation.TensorPower.Action
+import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # The three physical singleton moments in the actual good density
@@ -32,6 +35,8 @@ It also contains the following results.
   `Matrix.trace_replicaGoodConfigurationMarginal_regional_exp_labelEntropy`: regional moments in the
   actual good-copy density.
 -/
+
+@[expose] public section
 
 section GoodConfigurationRegionalMoment
 
@@ -138,7 +143,8 @@ open scoped BigOperators Kronecker Matrix.Norms.Operator
 
 namespace TensorPower
 
-private def physicalTripleEquiv (ι : Fin 5 → Type*) :
+/-- The first three of five factors as a product over `Fin 3`. -/
+def physicalTripleEquiv (ι : Fin 5 → Type*) :
     (ι 0 × (ι 1 × ι 2)) ≃ ((j : Fin 3) → ι (j.castAdd 2)) where
   toFun x := Fin.cons x.1 (Fin.cons x.2.1
     (Fin.cons x.2.2 (fun i ↦ Fin.elim0 i)))
@@ -153,7 +159,7 @@ remaining factors, preserving their original labels. Source:
 `07-comparators.tex`, lines 550–560. -/
 def physicalSingletonEquiv (ι : Fin 5 → Type*) (j : Fin 3) :
     (ι 0 × (ι 1 × ι 2)) ≃ ι (j.castAdd 2) ×
-      ((l : {l : Fin 3 // l ≠ j}) → ι (l.1.castAdd 2)) :=
+      ((l : {l : Fin 3 // l ≠ j}) → ι (l.val.castAdd 2)) :=
   (physicalTripleEquiv ι).trans (Equiv.piSplitAt j (fun l ↦ ι (l.castAdd 2)))
 
 private def physicalSingletonCopiesEquiv (ι : Fin 5 → Type*) (m : ℕ) (j : Fin 3) :=
@@ -171,20 +177,20 @@ private theorem physicalSingletonCopiesEquiv_apply (ι : Fin 5 → Type*)
     (m : ℕ) (j : Fin 3) (x : Config m ι) :
     physicalSingletonCopiesEquiv ι m j x =
       (((fun r ↦ x r (j.castAdd 2)), fun r (l : {l : Fin 3 // l ≠ j}) ↦
-        x r (l.1.castAdd 2)),
+        x r (l.val.castAdd 2)),
         ((fun r ↦ x r 3), fun r ↦ x r 4)) := by
   apply Prod.ext
   · apply Prod.ext
     · funext r
       exact physicalTripleEquiv_fiveFactorCopies ι m x r j
     · funext r l
-      exact physicalTripleEquiv_fiveFactorCopies ι m x r l.1
+      exact physicalTripleEquiv_fiveFactorCopies ι m x r l.val
   · rfl
 
 private theorem physicalSingletonCopies_intertwine (ι : Fin 5 → Type*)
     (m : ℕ) (j : Fin 3) (σ : Equiv.Perm (Fin m)) (x : Config m ι) :
     prodLeft ((Fin m → ι 3) × (Fin m → ι 4))
-      (prodLeft (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.1.castAdd 2)))
+      (prodLeft (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.val.castAdd 2)))
         (copyPerm (ι (j.castAdd 2)) m)) σ
       (physicalSingletonCopiesEquiv ι m j x) =
         physicalSingletonCopiesEquiv ι m j
@@ -195,21 +201,19 @@ private theorem physicalSingletonCopies_intertwine (ι : Fin 5 → Type*)
     · funext r
       simp [copyPerm_apply, subsystemPerm_apply]
     · funext r l
-      have hne : l.1.castAdd 2 ≠ j.castAdd 2 := by
+      have hne : l.val.castAdd 2 ≠ j.castAdd 2 := by
         intro h
-        exact l.2 (Fin.castAdd_inj.mp h)
+        exact l.property (Fin.castAdd_inj.mp h)
       simp only [subsystemPerm_apply, Finset.mem_singleton, hne, ite_false]
   · have h3 : (3 : Fin 5) ≠ j.castAdd 2 := by
       intro h
       have hv := congrArg Fin.val h
       change 3 = j.val at hv
-      have hj := j.isLt
       omega
     have h4 : (4 : Fin 5) ≠ j.castAdd 2 := by
       intro h
       have hv := congrArg Fin.val h
       change 4 = j.val at hv
-      have hj := j.isLt
       omega
     ext r <;>
       simp only [subsystemPerm_apply, Finset.mem_singleton, h3, h4, ite_false]
@@ -217,30 +221,28 @@ private theorem physicalSingletonCopies_intertwine (ι : Fin 5 → Type*)
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 variable (m : ℕ) (j : Fin 3)
 
-local instance goodSingletonMoment_decidableEqConfig :
-    DecidableEq (Config m ι) := Fintype.decidablePiFintype
-
+-- Instance search for the nested products below exceeds the default size limit otherwise.
 local instance goodSingletonMoment_decidableEqCopies (f : Fin 5) :
     DecidableEq (Fin m → ι f) := Fintype.decidablePiFintype
 
 local instance goodSingletonMoment_decidableEqComplement :
-    DecidableEq ((l : {l : Fin 3 // l ≠ j}) → ι (l.1.castAdd 2)) :=
+    DecidableEq ((l : {l : Fin 3 // l ≠ j}) → ι (l.val.castAdd 2)) :=
   Fintype.decidablePiFintype
 
 local instance goodSingletonMoment_decidableEqComplementCopies :
-    DecidableEq (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.1.castAdd 2))) :=
+    DecidableEq (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.val.castAdd 2))) :=
   Fintype.decidablePiFintype
 
 local instance goodSingletonMoment_decidableEqPhysicalPair :
     DecidableEq ((Fin m → ι (j.castAdd 2)) ×
-      (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.1.castAdd 2)))) := inferInstance
+      (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.val.castAdd 2)))) := inferInstance
 
 local instance goodSingletonMoment_decidableEqAuxiliaryPair :
     DecidableEq ((Fin m → ι 3) × (Fin m → ι 4)) := inferInstance
 
 local instance goodSingletonMoment_decidableEqWhole :
     DecidableEq (((Fin m → ι (j.castAdd 2)) ×
-      (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.1.castAdd 2)))) ×
+      (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.val.castAdd 2)))) ×
       ((Fin m → ι 3) × (Fin m → ι 4))) := inferInstance
 
 /-- The actual singleton label observable is the original physical-factor
@@ -252,8 +254,8 @@ theorem fiveFactorCopies_labelObservable_singleton
     (labelObservable (subsystemPerm m ι {j.castAdd 2}) f).submatrix
       (fiveFactorCopiesEquiv ι m).symm (fiveFactorCopiesEquiv ι m).symm =
       ((labelObservable (copyPerm (ι (j.castAdd 2)) m) f ⊗ₖ
-        (1 : Matrix (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.1.castAdd 2)))
-          (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.1.castAdd 2))) ℂ)).submatrix c c) ⊗ₖ
+        (1 : Matrix (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.val.castAdd 2)))
+          (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.val.castAdd 2))) ℂ)).submatrix c c) ⊗ₖ
         (1 : Matrix ((Fin m → ι 3) × (Fin m → ι 4))
           ((Fin m → ι 3) × (Fin m → ι 4)) ℂ) := by
   intro c
@@ -262,8 +264,8 @@ theorem fiveFactorCopies_labelObservable_singleton
       (physicalSingletonCopiesEquiv ι m j).symm
       (physicalSingletonCopiesEquiv ι m j).symm =
       (labelObservable (copyPerm (ι (j.castAdd 2)) m) f ⊗ₖ
-        (1 : Matrix (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.1.castAdd 2)))
-          (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.1.castAdd 2))) ℂ)) ⊗ₖ
+        (1 : Matrix (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.val.castAdd 2)))
+          (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.val.castAdd 2))) ℂ)) ⊗ₖ
         (1 : Matrix ((Fin m → ι 3) × (Fin m → ι 4))
           ((Fin m → ι 3) × (Fin m → ι 4)) ℂ) := by
     simp only [labelObservable_eq_groupAlgebraRep]
@@ -288,8 +290,8 @@ theorem fiveFactorCopies_exp_labelEntropy_singleton (a : ℝ) :
       (subsystemPerm m ι {j.castAdd 2}))).submatrix
         (fiveFactorCopiesEquiv ι m).symm (fiveFactorCopiesEquiv ι m).symm =
       ((NormedSpace.exp ((a : ℂ) • labelEntropy (copyPerm (ι (j.castAdd 2)) m)) ⊗ₖ
-        (1 : Matrix (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.1.castAdd 2)))
-          (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.1.castAdd 2))) ℂ)).submatrix c c) ⊗ₖ
+        (1 : Matrix (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.val.castAdd 2)))
+          (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.val.castAdd 2))) ℂ)).submatrix c c) ⊗ₖ
         (1 : Matrix ((Fin m → ι 3) × (Fin m → ι 4))
           ((Fin m → ι 3) × (Fin m → ι 4)) ℂ) := by
   intro c
@@ -303,8 +305,8 @@ theorem fiveFactorCopies_exp_labelEntropy_singleton (a : ℝ) :
   congr 1
   have hexp := reindex_exp c.symm
     (((a : ℂ) • labelEntropy (copyPerm (ι (j.castAdd 2)) m)) ⊗ₖ
-      (1 : Matrix (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.1.castAdd 2)))
-        (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.1.castAdd 2))) ℂ))
+      (1 : Matrix (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.val.castAdd 2)))
+        (Fin m → ((l : {l : Fin 3 // l ≠ j}) → ι (l.val.castAdd 2))) ℂ))
   rw [exp_kronecker_one] at hexp
   simpa only [c, labelEntropy, reindex_apply, Equiv.symm_symm, smul_kronecker,
     submatrix_smul, Pi.smul_apply] using hexp.symm
@@ -319,9 +321,6 @@ variable (Ω : ι 0 × (ι 1 × ι 2) → ℂ) (hΩ : ‖WithLp.toLp 2 Ω‖ = 1
 variable (k : ℕ) (B : Finset (Fin k))
 variable (u : (Fin k → ι 0 × (ι 1 × ι 2)) ×
   ((Fin k → ι 3) × (Fin k → ι 4)) → ℂ)
-
-local instance goodSingletonTrace_decidableEqConfig :
-    DecidableEq (Config Bᶜ.card ι) := Fintype.decidablePiFintype
 
 include hΩ
 

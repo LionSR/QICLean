@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.KroneckerEmbed
+module
+
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import QICLean.Entropy.Conditional.DoubleCurve
 import QICLean.Entropy.Conditional.SingularInterpolation
+import QICLean.Entropy.Conditional.Purification
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
 
 /-!
 # Unitary covariance and the coefficient-matrix movement estimate
@@ -25,6 +30,8 @@ modifications: the namespace prefix `OAI.PolynomialPEPS.PhysicalMove` is replace
 `ConditionalMovement`, the imports are restricted to the needed modules, and operator
 spacing and line breaks are normalized.  Statements and proofs are otherwise unchanged.
 -/
+
+@[expose] public section
 
 namespace ConditionalMovement
 
@@ -239,7 +246,7 @@ theorem flatten_norm_unitary_rotate (C : Matrix m n ℂ)
 variable {X Y P F : Type*} [Fintype X] [Fintype Y] [Fintype P] [Fintype F]
   [DecidableEq X] [DecidableEq Y] [DecidableEq P] [DecidableEq F]
 
-theorem one_copy_move_unitary_image [Nonempty X] [Nonempty P]
+theorem one_copy_move_unitary_image [Nonempty X]
     (W : Matrix Y (X × (P × F)) ℂ) (r : Y → ℝ) (hr : ∀ i, 0 ≤ r i)
     (hW : W * W.conjTranspose = diagonal (fun y => (r y : ℂ))) (hrsum : ∑ i, r i = 1)
     (p : P → ℝ) (hp : ∀ i, 0 ≤ p i) (hpsum : ∑ i, p i = 1)
@@ -372,7 +379,7 @@ variable {X Y P F : Type*} [Fintype X] [Fintype Y] [Fintype P] [Fintype F]
   [DecidableEq X] [DecidableEq Y] [DecidableEq P] [DecidableEq F]
 
 omit [DecidableEq F] in
-theorem one_copy_move_cfc [Nonempty X] [Nonempty P]
+theorem one_copy_move_cfc [Nonempty X]
     (C : Matrix (X × Y) (P × F) ℂ) (hC : frobeniusNormSq C = 1)
     (σ : Matrix (X × P) (X × P) ℂ) (τ : Matrix (X × Y) (X × Y) ℂ)
     (hσ : σ.PosSemidef) (hτ : τ.PosSemidef)
@@ -425,12 +432,14 @@ theorem one_copy_move_cfc [Nonempty X] [Nonempty P]
   have hr : ∀ i, 0 ≤ r i := hA.eigenvalues_nonneg
   have hp : ∀ i, 0 ≤ p i := hB.eigenvalues_nonneg
   have hrsum : ∑ i, r i = 1 := by
-    have htr : A.trace.re = ∑ i, r i := by simpa [cfc_id' ℝ A] using hA.isHermitian.re_trace_cfc id
+    have htr : A.trace.re = ∑ i, r i := by
+      rw [hA.isHermitian.trace_eq_sum_eigenvalues, Complex.re_sum]; rfl
     rw [← htr]
     change (partialTraceLeft (C * C.conjTranspose)).trace.re = 1
     rw [trace_partialTraceLeft, ← frobeniusNormSq_eq_re_trace_mul_conjTranspose, hC]
   have hpsum : ∑ i, p i = 1 := by
-    have htr : B.trace.re = ∑ i, p i := by simpa [cfc_id' ℝ B] using hB.isHermitian.re_trace_cfc id
+    have htr : B.trace.re = ∑ i, p i := by
+      rw [hB.isHermitian.trace_eq_sum_eigenvalues, Complex.re_sum]; rfl
     rw [← htr]
     change (partialTraceLeft (reshuffle C * (reshuffle C).conjTranspose)).trace.re = 1
     rw [trace_partialTraceLeft, ← frobeniusNormSq_eq_re_trace_mul_conjTranspose,
@@ -446,10 +455,12 @@ theorem one_copy_move_cfc [Nonempty X] [Nonempty P]
   let s := hσ.isHermitian.eigenvalues
   let v := hτ.isHermitian.eigenvalues
   have hstr : ∑ i, s i ≤ 1 := by
-    have htr : σ.trace.re = ∑ i, s i := by simpa [cfc_id' ℝ σ] using hσ.isHermitian.re_trace_cfc id
+    have htr : σ.trace.re = ∑ i, s i := by
+      rw [hσ.isHermitian.trace_eq_sum_eigenvalues, Complex.re_sum]; rfl
     rw [← htr]; exact hσtr
   have hvtr : ∑ i, v i ≤ 1 := by
-    have htr : τ.trace.re = ∑ i, v i := by simpa [cfc_id' ℝ τ] using hτ.isHermitian.re_trace_cfc id
+    have htr : τ.trace.re = ∑ i, v i := by
+      rw [hτ.isHermitian.trace_eq_sum_eigenvalues, Complex.re_sum]; rfl
     rw [← htr]; exact hτtr
   have hh := one_copy_move_unitary_image W r hr hW hrsum p hp hpsum hP
     (star TP * S) s hσ.eigenvalues_nonneg hstr (star TY * V) v hτ.eigenvalues_nonneg hvtr

@@ -3,10 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Optimization.HermitianMatrixCone
-import QICLean.Analysis.Order.ConeDualRatios
-import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+module
+
+public import QICLean.Analysis.Optimization.HermitianMatrixCone
+public import QICLean.Analysis.Order.ConeDualRatios
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
+public import QICLean.Analysis.TraceNorm.JordanSupport
+public import QICLean.Analysis.TraceNorm.TraceDistance
 import QICLean.Analysis.TraceNorm.ProjectiveTraceBound
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import QICLean.Analysis.Real.BirkhoffContractionScalar
 
 /-!
 # Hilbert projective distance bounds trace distance
@@ -21,6 +28,8 @@ where the upper ratio is infinite) and then by the Birkhoff contraction factor
 trace-norm estimate \(\lVert A - B \rVert_1 \le D(A, B)/2\) of Wolf
 Equation (8.75).
 -/
+
+@[expose] public section
 
 open scoped MatrixOrder ComplexOrder ENNReal
 
@@ -92,7 +101,6 @@ theorem traceDistance_le_reciprocal_sub_upperRatio [DecidableEq n] {A B : Hermit
     change 0 ≤ (toMatrix n B - m • toMatrix n A).trace.re at htr
     simp only [Matrix.trace_sub, Matrix.trace_smul, htA, htB, Complex.sub_re, Complex.one_re,
       Complex.smul_re, smul_eq_mul, mul_one] at htr
-    have hm1 : m ≤ 1 := sub_nonneg.mp htr
     have hX := hA.isHermitian.sub hB.isHermitian
     let P := hX.posPartSupportProj
     have hP : P * (toMatrix n A - toMatrix n B) = (toMatrix n A - toMatrix n B)⁺ :=

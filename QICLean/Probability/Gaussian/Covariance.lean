@@ -1,11 +1,12 @@
 /-
+Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Assisted-by: OpenAI Codex (GPT-6).
-The proofs in this file are new. The imported real Gaussian foundation contains
-modified openai/math proof material documented in Basic.lean.
+Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Probability.Gaussian.Basic
 import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Probability.Gaussian.Basic
 
 /-!
 # Centered circular complex Gaussian covariance
@@ -14,7 +15,16 @@ Source: *Polynomial PEPS approximation of gapped square-grid ground states*,
 `04-compression.tex:279–340`, equations `compression-gaussian-covariance` and
 `compression-slot-variance`. The fourth-moment identity includes every pattern
 of coincident indices; no distinctness assumption is imposed.
+
+## Provenance
+
+Assisted-by: OpenAI Codex (GPT-6).
+
+The proofs in this file are new. The imported real Gaussian foundation contains
+modified openai/math proof material documented in Basic.lean.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory
 open EuclideanSpace (complexCoordinate complexCoordinate_apply)
@@ -94,13 +104,6 @@ theorem integral_coordinate_mul_conj (a b : ι) :
   exact (integral_linearField_mul _ _ _ _).trans (pairing_coordinate_conj a b)
 
 omit [DecidableEq ι] in
-/-- Circular coordinates have vanishing bilinear covariance. -/
-theorem integral_coordinate_mul (a b : ι) :
-    (∫ x, complexCoordinate a x * complexCoordinate b x ∂law ι) = 0 := by
-  simp_rw [complexCoordinate_eq_linearField]
-  exact (integral_linearField_mul _ _ _ _).trans (pairing_coordinate a b)
-
-omit [DecidableEq ι] in
 theorem memLp_coordinate_mul_conj (a b : ι) :
     MemLp (fun x ↦ complexCoordinate a x * conj (complexCoordinate b x)) 2 (law ι) := by
   simp_rw [conj_coordinate, complexCoordinate_eq_linearField]
@@ -130,33 +133,6 @@ theorem integral_coordinate_four_eq_pairings (a b c d : ι) :
   rw [integral_linearField_four, pairing_coordinate_conj, pairing_conj_coordinate,
     pairing_coordinate_conj, pairing_conj_coordinate, pairing_coordinate]
   simp
-
-omit [DecidableEq ι] in
-/-- Unit second moment of a standard circular complex Gaussian. -/
-theorem integral_coordinate_norm_sq (a : ι) :
-    (∫ x, ‖complexCoordinate a x‖ ^ 2 ∂law ι) = 1 := by
-  classical
-  have h := integral_coordinate_mul_conj a a
-  simp only [Complex.mul_conj', ← Complex.ofReal_pow, integral_complex_ofReal, delta, ite_true] at h
-  exact_mod_cast h
-
-omit [DecidableEq ι] in
-/-- The fourth moment is `2`, including the coincident-index case needed for centering.
-Source: `04-compression.tex:328–334`. -/
-theorem integral_coordinate_norm_four (a : ι) :
-    (∫ x, ‖complexCoordinate a x‖ ^ 4 ∂law ι) = 2 := by
-  classical
-  have h := integral_coordinate_four_eq_pairings a a a a
-  have he (x : Sample ι) : (complexCoordinate a x * conj (complexCoordinate a x)) *
-      conj (complexCoordinate a x * conj (complexCoordinate a x)) =
-        ((‖complexCoordinate a x‖ ^ 4 : ℝ) : ℂ) := by
-    simp only [Complex.mul_conj', map_pow, Complex.conj_ofReal]
-    push_cast
-    ring
-  simp_rw [he] at h
-  rw [integral_complex_ofReal] at h
-  norm_num [delta] at h
-  exact_mod_cast h
 
 /-- The centered coefficient of a single random source. Source:
 `04-compression.tex:311–324`, equation `compression-gaussian-covariance`. -/
@@ -325,7 +301,8 @@ theorem integral_densityCoefficient (k : ℕ) (lam : A → ℝ) (mu : C → ℝ)
   unfold densityCoefficient
   rw [integral_const_mul, integral_sampleAverage, mul_zero]
 
-private theorem quarter_power_sq (t : ℝ) (ht : 0 ≤ t) :
+/-- `(t^{1/4})² = √t` for `t ≥ 0`. -/
+theorem quarter_power_sq (t : ℝ) (ht : 0 ≤ t) :
     (t ^ (1 / 4 : ℝ)) ^ (2 : ℕ) = Real.sqrt t := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul ht, Real.sqrt_eq_rpow]
   norm_num

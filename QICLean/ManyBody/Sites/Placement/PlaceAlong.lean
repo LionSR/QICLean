@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Relabel
-import QICLean.ManyBody.Sites.RegionUnion
+module
+
+public import Mathlib.GroupTheory.Perm.ViaEmbedding
+public import QICLean.ManyBody.Sites.RegionUnion
+public import QICLean.ManyBody.Sites.Relabel
 import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Placement along an injection of sites
@@ -63,6 +67,8 @@ restate those on `siteOp` of `TNLean/Circuit/SiteOperators.lean` at the same com
 (Apache-2.0), with `ManyBody.placeAt` in place of `siteOp` and any finite basis at each site in
 place of one common dimension.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker Matrix.Norms.L2Operator MatrixOrder ComplexOrder
@@ -356,7 +362,7 @@ variable [DecidableEq W] in
 theorem norm_placeAlong_le (K : Matrix (Config fun u ↦ X (w u)) (Config fun u ↦ X (w u)) ℂ) :
     ‖placeAlong w K‖ ≤ ‖K‖ := by
   classical
-  exact (norm_place_le _).trans (Matrix.l2_opNorm_reindex_equiv _ K).le
+  exact (norm_place_le _).trans (Matrix.l2_opNorm_reindex _ _ K).le
 
 omit [∀ v, Fintype (X v)] in
 /-- A positive semidefinite matrix placed along an injection is positive semidefinite. -/
@@ -390,7 +396,7 @@ variable [DecidableEq W] in
 theorem norm_placeAlong (K : Matrix (Config fun u ↦ X (w u)) (Config fun u ↦ X (w u)) ℂ) :
     ‖placeAlong w K‖ = ‖K‖ := by
   classical
-  rw [placeAlong, norm_place, Matrix.l2_opNorm_reindex_equiv]
+  rw [placeAlong, norm_place, Matrix.l2_opNorm_reindex]
 
 omit [∀ v, Fintype (X v)] in
 theorem posSemidef_placeAlong_iff [∀ v, Finite (X v)]
@@ -626,7 +632,7 @@ theorem placeAt_mem_supportedOperators : placeAt v p ∈ supportedOperators X {v
 
 /-- A matrix at one site has at most its norm. -/
 theorem norm_placeAt_le : ‖placeAt v p‖ ≤ ‖p‖ :=
-  (norm_placeAlong_le _ _).trans (Matrix.l2_opNorm_reindex_equiv _ p).le
+  (norm_placeAlong_le _ _).trans (Matrix.l2_opNorm_reindex _ _ p).le
 
 omit [∀ v, Fintype (X v)] in
 variable {v p} in

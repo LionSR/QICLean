@@ -3,6 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Init.EmptyIndex
 import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 
 /-!
@@ -26,6 +31,8 @@ projections is moved from TNLean,
 `TNLean/MPS/ParentHamiltonian/Gap/Filtration/SpectatorTransport.lean` at commit `600676ccac`
 (there `MPSTensor.ker_starProjection_conj_linearIsometryEquiv`).
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 

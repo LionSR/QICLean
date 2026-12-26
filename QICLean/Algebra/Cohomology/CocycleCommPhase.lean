@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Cohomology.CocycleCohomology
+module
+
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # The commutator phase of a scalar two-cocycle is a bicharacter
@@ -27,6 +30,8 @@ Moved from TNLean, `TNLean/Algebra/CocycleCommPhase.lean` at commit `49b78ed821`
   each argument, for commuting arguments.
 * `ScalarCocycle.commPhase_pow_left`: `c(gⁿ, h) = c(g, h)ⁿ`.
 -/
+
+@[expose] public section
 
 open ScalarCohomology
 
@@ -109,4 +114,3 @@ theorem commPhase_pow_left {ω : ScalarCocycle G} (hω : groupCohomology.IsMulCo
     rw [pow_succ, commPhase_mul_left hω ((Commute.pow_left hgh n).eq) hgh, ih, pow_succ]
 
 end ScalarCocycle
-

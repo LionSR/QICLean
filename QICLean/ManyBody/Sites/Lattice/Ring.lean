@@ -3,17 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Algebra.Order.Ring.Abs
-import Mathlib.Data.Int.Interval
-import Mathlib.Logic.Equiv.Fin.Rotate
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
-import QICLean.ManyBody.Sites.Block
-import QICLean.ManyBody.Sites.Lattice.Chain
-import QICLean.ManyBody.Sites.GraphBall
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Algebra.Order.Ring.Abs
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
+public import QICLean.ManyBody.Sites.Block
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.GraphBall
+public import Mathlib.Data.ZMod.ValMinAbs
 
 /-!
 # Neighbourhoods and separation on the ring
@@ -54,12 +57,15 @@ characterization. `preimage_graphNeighborhood_cycleGraph_subset` is
   sites, two sites separated by `2T` and a third outside both neighbourhoods of radius `T`.
 * `ManyBody.preimage_graphNeighborhood_cycleGraph_subset` — blocking rescales ring distances by
   the block size.
+* `ManyBody.card_edist_eq_cycleGraph_le` — a sphere of the cycle graph has at most two sites.
 * `ManyBody.map_ringWindow` — the window starting at `i` is the set of sites `i + j`, `j < k`.
 * `ManyBody.ringWindow_trans_finRotate` — the rotation of the ring moves each window of
   consecutive sites to the next one.
 * `ManyBody.chainWindow_trans_ringWindow` — consecutive sites inside a window of the ring form a
   window of the ring.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 
@@ -209,14 +215,61 @@ theorem exists_isGraphSeparated_cycleGraph_singletons_notMem {T : ℕ} (hN : 4 *
   exact fun h ↦ (Finset.mem_union.mp h).elim (hik.notMem_graphNeighborhood (by simp))
     (hkj.symm.notMem_graphNeighborhood (by simp))
 
+/-! ### Spheres, edges and positions -/
+
+/-- A sphere of the cycle graph has at most two sites. -/
+theorem card_edist_eq_cycleGraph_le (x : Fin N) (d : ℕ) :
+    (Finset.univ.filter fun y ↦ (SimpleGraph.cycleGraph N).edist x y = d).card ≤ 2 := by
+  refine (Finset.card_le_card (t := {x + ((d : ℤ) : Fin N), x + ((-(d : ℤ) : ℤ) : Fin N)})
+    fun y hy ↦ ?_).trans Finset.card_le_two
+  have hy := (Finset.mem_filter.mp hy).2
+  obtain ⟨x', hx', m, hm, rfl⟩ := mem_graphNeighborhood_cycleGraph.mp
+    (mem_graphNeighborhood.mpr ⟨x, Finset.mem_singleton_self x, hy.le⟩)
+  rw [Finset.mem_singleton] at hx'
+  subst hx'
+  -- the distance is at most `|m|`, so that `|m| = d`
+  have h : x' + (m : Fin N) ∈
+      graphNeighborhood (SimpleGraph.cycleGraph N) {x'} m.natAbs :=
+    mem_graphNeighborhood_cycleGraph.mpr ⟨x', Finset.mem_singleton_self x', m, by simp, rfl⟩
+  rw [graphNeighborhood_singleton, mem_graphBall, hy] at h
+  have hd : d ≤ m.natAbs := by exact_mod_cast h
+  have hm' : m = d ∨ m = -d := by
+    have := abs_le.mp hm
+    omega
+  rcases hm' with rfl | rfl <;> simp
+
+/-- The coordinate of a site of the ring, as a residue: subtraction of sites is subtraction of
+residues. -/
+private theorem natCast_val_sub {n : ℕ} (u v : Fin n) :
+    (((v - u : Fin n) : ℕ) : ZMod n) = ((v : ℕ) : ZMod n) - ((u : ℕ) : ZMod n) := by
+  rw [Fin.val_sub, ZMod.natCast_mod, Nat.cast_add, Nat.cast_sub u.isLt.le, ZMod.natCast_self]
+  ring
+
+/-- Every edge of the ring joins residues at circular distance one. -/
+theorem natAbs_valMinAbs_sub_le_one_of_adj_cycleGraph {n : ℕ} [NeZero n] (u v : Fin n)
+    (h : (SimpleGraph.cycleGraph n).Adj u v) :
+    (((v : ℕ) : ZMod n) - ((u : ℕ) : ZMod n)).valMinAbs.natAbs ≤ 1 := by
+  have hone : ((1 : ZMod n)).valMinAbs.natAbs ≤ 1 := by
+    rw [ZMod.valMinAbs_natAbs_eq_min]
+    exact (min_le_left _ _).trans (by rw [ZMod.val_one_eq_one_mod]; exact Nat.mod_le 1 n)
+  rcases SimpleGraph.cycleGraph_adj'.mp h with h | h
+  · rw [← neg_sub, ZMod.natAbs_valMinAbs_neg, ← natCast_val_sub, h, Nat.cast_one]; exact hone
+  · rw [← natCast_val_sub, h, Nat.cast_one]; exact hone
+
+/-- The positions `j < N` are determined by the sites `a + j` of the ring. -/
+theorem add_natCast_injective (a : Fin N) {j k : ℕ} (hj : j < N) (hk : k < N)
+    (h : a + (j : Fin N) = a + (k : Fin N)) : j = k := by
+  have := congrArg Fin.val (add_left_cancel h)
+  rwa [Fin.val_cast_of_lt hj, Fin.val_cast_of_lt hk] at this
+
 /-! ### Blocks of consecutive sites -/
 
 section Block
 
-variable {M k : ℕ} [NeZero M] [NeZero k]
+variable {M k : ℕ}
 
 /-- Moving a block by `m` moves each of its sites by `k * m`. -/
-private theorem finProdFinEquiv_add_intCast (j : Fin M) (t : Fin k) (m : ℤ) :
+private theorem finProdFinEquiv_add_intCast [NeZero k] [NeZero M] (j : Fin M) (t : Fin k) (m : ℤ) :
     finProdFinEquiv (j + (m : Fin M), t) =
       finProdFinEquiv (j, t) + (((k : ℤ) * m : ℤ) : Fin (M * k)) := by
   have hM : (0 : ℤ) < M := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne M)
@@ -246,7 +299,8 @@ of `R`.
 
 Source: arXiv:2103.13367v3, `main.tex`, line 289 (locality on the blocked chain, read on the
 unblocked chain). -/
-theorem preimage_graphNeighborhood_cycleGraph_subset (R : Finset (Fin M)) (r : ℕ) :
+theorem preimage_graphNeighborhood_cycleGraph_subset [NeZero k]
+    [NeZero M] (R : Finset (Fin M)) (r : ℕ) :
     blockPreimage (Fin.divNat (n := k)) (graphNeighborhood (SimpleGraph.cycleGraph M) R r) ⊆
       graphNeighborhood (SimpleGraph.cycleGraph (M * k))
         (blockPreimage (Fin.divNat (n := k)) R) (k * r) := by

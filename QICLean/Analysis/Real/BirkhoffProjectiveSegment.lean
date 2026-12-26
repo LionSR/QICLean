@@ -3,7 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Real.BirkhoffProjectiveDistance
 import QICLean.Analysis.Real.BirkhoffProjectiveGeometry
+import QICLean.Analysis.Real.BirkhoffOrderTransport
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 /-!
 # Additivity on a Hilbert projective segment
@@ -14,6 +19,8 @@ ratios prove this without a norm-monotonicity assumption. This is the
 line-segment geometry of Kohlberg and Pratt, Lemma 3.16, used in the proof underlying
 Wolf's uniqueness theorem for Hilbert's projective metric.
 -/
+
+@[expose] public section
 
 open Set
 open scoped ENNReal
@@ -223,7 +230,7 @@ theorem exists_projectiveSegment_at_finiteProjectiveDistance
   have hden : 0 < 1 + t * n := by positivity
   have hq : (m + t) * (n / (1 + t * n)) = q := by
     rw [← mul_div_assoc, div_eq_iff hden.ne']
-    nlinarith only [htq]
+    linarith only [htq]
   obtain ⟨hzy, _, _, hyz⟩ := lowerRatios_projectiveSegment hC hx hy hx₀ hy₀ ht
   have hd' : C.finiteProjectiveDistance (x + t • y) y = d := by
     dsimp only [finiteProjectiveDistance]

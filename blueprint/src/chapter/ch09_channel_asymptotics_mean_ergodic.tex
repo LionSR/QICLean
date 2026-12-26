@@ -83,33 +83,25 @@
     \begin{align}
         \range(P_f) & =\ker(f-\Id_V), \notag \\
         P_f^2       & =P_f, \notag           \\
-        fP_f        & =P_f=P_ff.
+        fP_f        & =P_f=P_ff
         \label{eq:channel_mean_ergodic_properties}
     \end{align}
     and $P_fx=x$ if and only if $fx=x$.
-    The complex matrix specialization underlying
-    \cite[Equation~(6.14)]{Wolf2012Quantum} is given below.
+    For complex matrices this underlies
+    \cite[Equation~(6.14)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{def:has_bounded_orbits, lem:mean_ergodic_range_limit,
         lem:mean_ergodic_complementarity, def:mean_ergodic_projection}
-    By Lemma~\ref{lem:mean_ergodic_complementarity}, decompose
-    \begin{align}
-        x      & =P_fx+(x-P_fx), \notag   \\
-        P_fx   & \in\ker(f-\Id_V), \notag \\
-        x-P_fx & \in\range(f-\Id_V).
-    \end{align}
-    The fixed component has constant Ces\`aro averages, whereas the averages
-    of the second component tend to zero by
-    Lemma~\ref{lem:mean_ergodic_range_limit}. This proves
-    (\ref{eq:channel_mean_ergodic_limit}). Since
-    $P_fx\in\ker(f-\Id_V)$, one has $f(P_fx)=P_fx$, and hence
-    $fP_f=P_f$. Also, $(f-\Id_V)x\in\range(f-\Id_V)$ and
-    $P_f((f-\Id_V)x)=0$, so $P_f(fx)=P_fx$ and hence $P_ff=P_f$.
-    The range and idempotence identities in
-    (\ref{eq:channel_mean_ergodic_properties}) follow directly from the
-    projection construction.
+    By Lemma~\ref{lem:mean_ergodic_complementarity}, $x=P_fx+(x-P_fx)$ with
+    $P_fx\in\ker(f-\Id_V)$ and $x-P_fx\in\range(f-\Id_V)$. The first summand
+    has constant averages, and those of the second tend to zero by
+    Lemma~\ref{lem:mean_ergodic_range_limit}; this is
+    (\ref{eq:channel_mean_ergodic_limit}). In
+    (\ref{eq:channel_mean_ergodic_properties}), $fP_f=P_f$ because
+    $\range(P_f)=\ker(f-\Id_V)$, and $P_ff=P_f$ because $P_f$ vanishes on
+    $\range(f-\Id_V)$.
 \end{proof}
 
 \begin{theorem}[Bounded orbits from trace nonincrease]
@@ -152,14 +144,8 @@
     \]
     since $X\preceq(\tr X)\cdot\Id$ for $X\succeq0$ and $T$ is order-preserving
     with $T(\Id)=\Id$. Taking traces bounds $\tr(T^n(X))$ by $D\cdot\tr(X)$,
-    so the orbit again lies in a bounded trace section of the positive cone.
-    Apply this to the positive and negative parts of a Hermitian matrix, and
-    then write an arbitrary matrix as a complex linear combination of two
-    Hermitian matrices. This is the same uniform bound
-    $\tr[A\,T(B)]\leq\|A\|_\infty\|B\|_\infty\tr[1\,T(1)]$ that gives
-    Theorem~\ref{thm:positive_trace_nonincreasing_bounded_orbits} in the
-    trace-nonincreasing case, specialized to $\tr[1\,T(1)]=\tr[1]=D$ via
-    $T(1)=1$ instead of via trace preservation.
+    and general $X$ follows as in
+    Theorem~\ref{thm:positive_trace_nonincreasing_bounded_orbits}.
 \end{proof}
 
 \begin{theorem}[Positive trace-preserving mean-ergodic projection]
@@ -194,15 +180,13 @@
         thm:positive_mean_ergodic_projection,
         thm:trace_preserving_mean_ergodic_projection,
         thm:unital_mean_ergodic_projection}
-    Trace preservation implies trace nonincrease, so
     Theorem~\ref{thm:positive_trace_nonincreasing_bounded_orbits} gives
-    bounded orbits. Theorem~\ref{thm:mean_ergodic_bounded_orbits} then gives
-    the projection and the fixed-point characterization
-    (\ref{eq:channel_positive_mean_ergodic}). Its positivity follows from
-    Theorem~\ref{thm:positive_mean_ergodic_projection}, trace preservation
-    from Theorem~\ref{thm:trace_preserving_mean_ergodic_projection}, and its
-    behavior on the identity from
-    Theorem~\ref{thm:unital_mean_ergodic_projection}.
+    bounded orbits, and Theorem~\ref{thm:mean_ergodic_bounded_orbits} the
+    limit and (\ref{eq:channel_positive_mean_ergodic}). Positivity, trace
+    preservation and unitality pass to the limit by
+    Theorems~\ref{thm:positive_mean_ergodic_projection},
+    \ref{thm:trace_preserving_mean_ergodic_projection}
+    and~\ref{thm:unital_mean_ergodic_projection}.
 \end{proof}
 
 \begin{theorem}[Positive unital adjoint Ces\`aro retraction]
@@ -219,7 +203,7 @@
     \begin{align}
         P_T^*(\Id)    & =\Id, \notag    \\
         (P_T^*)^2     & =P_T^*, \notag  \\
-        \range(P_T^*) & =\ker(T^*-\Id).
+        \range(P_T^*) & =\ker(T^*-\Id)
         \label{eq:channel_adjoint_cesaro_retraction}
     \end{align}
     and $P_T^*(Y)=Y$ if and only if $T^*(Y)=Y$.

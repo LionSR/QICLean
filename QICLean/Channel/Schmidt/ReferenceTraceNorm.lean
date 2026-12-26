@@ -3,10 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Kronecker.TensorMap
+module
+
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Analysis.Norm.SchattenNorm
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import QICLean.Analysis.TraceNorm.RectangularTraceNormContinuity
 import QICLean.Channel.Schmidt.Decomposition
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Stabilization of trace-norm tests on density inputs
@@ -22,6 +31,8 @@ The pure-state and Schmidt-frame argument is the density-input part of
 Watrous, *The Theory of Quantum Information*, Section 3.3.2 and
 Theorem 3.51.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker BigOperators InnerProductSpace ComplexOrder
 
@@ -49,8 +60,7 @@ theorem bipartiteSlice_reference_sandwich (V W : Matrix s r ℂ)
   have hright (Z : Matrix (a × s) (a × r) ℂ) :
       (Z * ((1 : Matrix a a ℂ) ⊗ₖ W)ᴴ) (x, i) (y, j) =
         ∑ v, Z (x, i) (y, v) * star (W j v) := by
-    simp [Matrix.mul_apply, Fintype.sum_prod_type_right, Matrix.one_apply, conjTranspose_apply,
-      apply_ite (starRingEnd ℂ)]
+    simp [Matrix.mul_apply, Fintype.sum_prod_type_right, Matrix.one_apply, conjTranspose_apply]
   simp only [bipartiteSlice_apply, hright, hleft, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
     Finset.sum_mul]
   rw [Finset.sum_comm]
@@ -183,7 +193,7 @@ private theorem exists_reference_isometry {r s : ℕ} (hrs : r ≤ s) :
   refine ⟨V, ?_⟩
   ext i j
   rw [Matrix.mul_apply, Matrix.one_apply]
-  simp [conjTranspose_apply, V, apply_ite (starRingEnd ℂ), Fin.castLE_inj, eq_comm]
+  simp [conjTranspose_apply, V, Fin.castLE_inj, eq_comm]
 
 variable {d b k : ℕ}
 
@@ -271,7 +281,7 @@ theorem exists_pure_tensorMapId_density_max [NeZero d]
     · intro h
       change ((‖v‖ : ℝ) : ℂ) ^ 2 = 1 at h
       have hh' : ‖v‖ ^ 2 = 1 := by exact_mod_cast h
-      nlinarith [norm_nonneg v]
+      nlinarith only [hh', norm_nonneg v]
     · intro h
       simp [h]
   obtain ⟨v, hv, hmax⟩ :=

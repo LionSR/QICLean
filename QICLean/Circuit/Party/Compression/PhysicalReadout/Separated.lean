@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.PhysicalReadout.Components
-import QICLean.Analysis.TraceNorm.WeightedBlockCombination
+module
+
+public import QICLean.Circuit.Party.Compression.PhysicalReadout.Components
+public import QICLean.Analysis.TraceNorm.WeightedBlockCombination
 import QICLean.Channel.PartialTrace.Blocks
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # The separated two-word form of a corrected source term
@@ -36,8 +39,6 @@ Schmidt spaces may differ.
 
 ## Main results
 
-* `QuantumCircuit.Party.Word.partialTraceRight_mul_op_mul_mul_conjTranspose_apply` — the partial
-  trace pairs the input with the Gram matrix in two frames.
 * `QuantumCircuit.Party.Word.sum_schmidtPhysicalVector_outer_eq_halfWeightedBlockCombination`.
 * `QuantumCircuit.Party.Word.separatedPhysicalDensity_submatrix`, from
   `partialTraceRight_separatedSchmidtOutput_eq_halfWeightedBlockCombination`: the exterior
@@ -49,6 +50,8 @@ Schmidt spaces may differ.
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`,
   lines 409–480, `eq:compression-exterior-input`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -95,31 +98,6 @@ theorem physicalFrameGramMatrix_apply (K : Matrix (Phys × Env) (Config Y) ℂ) 
       ∑ e, star ((physicalComponent K y w * F') e j) * (physicalComponent K x v * F) e i := by
   simp only [physicalFrameGramMatrix, Matrix.mul_apply (M := (physicalComponent K y w * F')ᴴ),
     conjTranspose_apply]
-
-/-- Tracing the discarded index of the read outputs of `v` and `w` on the frames `F`, `F'`
-around an arbitrary rectangular `ρ` pairs `ρ` with the opposite-index entry of the Gram matrix in
-the two frames; with orthonormal input bases as frames this is the identity in those bases.
-Source: Theorem 5.2, `04-compression.tex`, lines 469–478. -/
-theorem partialTraceRight_mul_op_mul_mul_conjTranspose_apply [Fintype n] [Fintype n']
-    (K : Matrix (Phys × Env) (Config Y) ℂ) (x y : Phys) (v : Word X Y) (w : Word X' Y)
-    (F : Matrix (Config X) n ℂ) (F' : Matrix (Config X') n' ℂ) (ρ : Matrix n n' ℂ) :
-    partialTraceRight (K * v.op * F * ρ * (K * w.op * F')ᴴ) x y =
-      ∑ i, ∑ j, ρ i j * physicalFrameGramMatrix K x y v w F F' j i := by
-  have hc : ∀ {S : P → Type} [∀ p, Fintype (S p)] [∀ p, DecidableEq (S p)] {m : Type}
-      (u : Word S Y) (H : Matrix (Config S) m ℂ) (z : Phys) (e : Env) (k : m),
-      (physicalComponent K z u * H) e k = (K * u.op * H) (z, e) k := by
-    intro S _ _ m u H z e k
-    simp only [Matrix.mul_apply (M := physicalComponent K z u), physicalComponent_apply,
-      Matrix.mul_apply (M := K * u.op)]
-  simp only [partialTraceRight_apply, Matrix.mul_apply (M := K * v.op * F * ρ),
-    Matrix.mul_apply (M := K * v.op * F), conjTranspose_apply, physicalFrameGramMatrix_apply, hc,
-    Finset.mul_sum, Finset.sum_mul]
-  conv_lhs => rw [Finset.sum_comm]
-  refine (Finset.sum_congr rfl fun j _ ↦ Finset.sum_comm).trans ?_
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
-    Finset.sum_congr rfl fun e _ ↦ ?_
-  ring
 
 /-- Contractive (for instance isometric) frames keep the Gram matrix of two allowed words a
 contraction, whatever the discarded dimension. Source: Theorem 5.2,

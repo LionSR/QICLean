@@ -1,11 +1,16 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
-import Mathlib.Probability.Independence.Basic
-import QICLean.Channel.Positive.TraceMemoryDephasing
+module
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
+public import Mathlib.Probability.Independence.Basic
+public import QICLean.Channel.Positive.TraceMemoryDephasing
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
 # Exact memory-loss law for independently sampled qubit dephasing
@@ -15,6 +20,8 @@ for Quantum Channel Products*, Example 1, jointly erase input memory at
 the first basis change. Independent Bernoulli choices therefore give an
 exact finite-window survival law, not just an upper bound.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal
@@ -228,10 +235,10 @@ theorem ae_eventually_qubitBasisDephasing_eq_replacement_iid (hind : iIndepFun b
     refine ENNReal.add_lt_top.2 ⟨?_, ?_⟩
     · refine (tsum_le_tsum (fun n => ?_)).trans_lt
         (tsum_geometric_lt_top.mpr (ENNReal.ofReal_lt_one.mpr hp₁))
-      exact pow_le_pow_right_of_le_one' (ENNReal.ofReal_lt_one.mpr hp₁).le (Nat.le_succ n)
+      exact pow_le_pow_right_of_le_one (ENNReal.ofReal_lt_one.mpr hp₁).le (Nat.le_succ n)
     · have hq : ENNReal.ofReal (1 - p) < 1 := ENNReal.ofReal_lt_one.mpr (by linarith)
       refine (tsum_le_tsum (fun n => ?_)).trans_lt (tsum_geometric_lt_top.mpr hq)
-      exact pow_le_pow_right_of_le_one' hq.le (Nat.le_succ n)
+      exact pow_le_pow_right_of_le_one hq.le (Nat.le_succ n)
   refine (ae_eventually_notMem hsum.ne).mono ?_
   intro ω hω
   obtain ⟨N, hN⟩ := eventually_atTop.1 hω

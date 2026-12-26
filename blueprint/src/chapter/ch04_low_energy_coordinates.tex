@@ -12,13 +12,12 @@
     isometry onto a finite-dimensional complex inner-product space.
     The symmetric operator $K=uBu^{-1}$ has an orthonormal
     eigenbasis $b_j$ and eigenvalues $\kappa_j$ satisfying
-    \begin{align}
-        \kappa_j & \le\eta_0\quad\text{or}\quad\eta_1\le\kappa_j,\notag \\
-        \kappa_j & \le U,\notag                                         \\
+    \begin{align*}
+        \kappa_j & \le\eta_0\quad\text{or}\quad\eta_1\le\kappa_j, \\
+        \kappa_j & \le U, \\
         uG_c     & =\operatorname{span}\{b_j:\kappa_j\le c\}.
-    \end{align}
-    The last equality holds for every $c\in\R$. No order between the
-    endpoints or nonzero-dimension assumption is needed.
+    \end{align*}
+    The last equality holds for every $c\in\R$.
 \end{theorem}
 \begin{proof}\leanok
     Any orthonormal eigenbasis spans the same closed low spectral subspace:
@@ -41,8 +40,7 @@
 \begin{proof}\leanok
     If $q\le1$, the configuration set has at most one element. Every
     Hermitian matrix on this space has at most one real spectral value,
-    contrary to the two given values. This includes the empty configuration
-    set and the empty chain.
+        contrary to the two given values.
 \end{proof}
 
 \begin{theorem}[A spectral value gives a nonzero closed low space]
@@ -54,7 +52,7 @@
     orthonormal spectral basis $b_i$ and eigenvalues $a_i$. If
     $\mu\in\operatorname{spec}(H)$ and $\mu\le c$, then
     $\operatorname{span}\{b_i:a_i\le c\}$ is nonzero.
-    No separate dimension or simplicity hypothesis is needed.
+    
 \end{theorem}
 \begin{proof}\leanok
     Choose a nonzero $\mu$-eigenvector. Since $\mu\le c$, this vector belongs

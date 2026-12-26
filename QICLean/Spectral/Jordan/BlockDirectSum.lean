@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Spectral.Jordan.BlockPower
 import QICLean.Analysis.Norm.BlockDiagonalNorm
 import QICLean.Spectral.Jordan.BlockComparison
+import QICLean.Spectral.Jordan.BlockAsymptotics
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Finite sums of genuine Jordan blocks
@@ -21,6 +26,8 @@ of `Notes/WolfNoteTexSource/ch08_distance_measures.tex`. No Jordan
 decomposition for an arbitrary matrix or minimizing similarity is assumed
 or constructed here.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 open Filter
@@ -82,7 +89,7 @@ theorem eventually_l2_opNorm_jordanBlockDirectSum_pow_eq
 /-- A finite direct sum with all eigenvalues zero vanishes at and after the
 largest block dimension. This also covers an empty family. -/
 theorem jordanBlockDirectSum_zero_pow_eq_zero
-    (D : ι → ℕ) [∀ i, NeZero (D i)] (n : ℕ) (hn : Finset.univ.sup D ≤ n) :
+    (D : ι → ℕ) (n : ℕ) (hn : Finset.univ.sup D ≤ n) :
     jordanBlockDirectSum D (fun _ ↦ 0) ^ n = 0 := by
   rw [jordanBlockDirectSum, ← blockDiagonal'_pow]
   have hzero : (fun i ↦ jordanBlock (D i) 0) ^ n = 0 := by
@@ -94,7 +101,7 @@ theorem jordanBlockDirectSum_zero_pow_eq_zero
 /-- If the selected maximal modulus is zero, the whole sum vanishes from
 the selected maximal block dimension onward, rather than at every positive power. -/
 theorem jordanBlockDirectSum_pow_eq_zero_of_maximal_zero
-    (D : ι → ℕ) [∀ i, NeZero (D i)] (a : ι → ℂ) (k : ι)
+    (D : ι → ℕ) (a : ι → ℂ) (k : ι)
     (hmod : ∀ i, ‖a i‖ ≤ ‖a k‖)
     (hdim : ∀ i, ‖a i‖ = ‖a k‖ → D i ≤ D k)
     (hk0 : ‖a k‖ = 0) (n : ℕ) (hn : D k ≤ n) :

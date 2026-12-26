@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Character.Branching
+module
+
+public import QICLean.Representation.Character.Branching
 
 /-!
 # Traces of permutation representations and the character projection
@@ -27,6 +29,8 @@ multiplicities of the Schur labels.
 * `IrrepLabel.card_mul_coeff_centralIdem` — `|G| e_λ(g) = d_λ tr W_λ(g⁻¹)`.
 * `PermutationRepresentation.characterSum_eq` — the character projection.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation MonoidAlgebra
 
@@ -84,12 +88,12 @@ theorem groupAlgebraRep_regular_mulVec [DecidableEq G] (b : MonoidAlgebra ℂ G)
   have hv : coordEquiv.symm v = ∑ y, single y (v y) := by
     apply coordEquiv.injective
     funext g
-    rw [LinearEquiv.apply_symm_apply, coordEquiv_apply, coeff_sum, Finset.sum_apply',
+    rw [LinearEquiv.apply_symm_apply, coordEquiv_apply, coeff_sum, sum_apply,
       sum_eq_single g]
     · simp [coeff_single]
     · intro h _ hh; simp [coeff_single, hh]
     · simp
-  rw [hv, mul_sum, coeff_sum, Finset.sum_apply']
+  rw [hv, mul_sum, coeff_sum, sum_apply]
   simp only [mulVec, dotProduct, groupAlgebraRep_regular_apply]
   refine sum_congr rfl fun y _ => ?_
   rw [coeff_mul_single_apply]
@@ -106,7 +110,8 @@ theorem multiplicity_regular [DecidableEq G] (l : IrrepLabel G) :
       (LinearMap.range (LinearMap.mulLeft ℂ e)).map
         (coordEquiv : MonoidAlgebra ℂ G ≃ₗ[ℂ] (G → ℂ)).toLinearMap := by
     ext x
-    simp only [LinearMap.mem_range, toLin'_apply, Submodule.mem_map, exists_exists_eq_and,
+    simp only [LinearMap.mem_range, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Submodule.mem_map,
+      exists_exists_eq_and,
       LinearMap.mulLeft_apply]
     constructor
     · rintro ⟨v, rfl⟩
@@ -215,7 +220,7 @@ theorem characterSum_eq :
       ∑ l, ((Fintype.card G : ℂ) * multiplicity φ l / l.dim) • IrrepLabel.centralIdem l := by
   apply coeff_injective
   ext g
-  simp only [coeff_sum, coeff_smul, Finset.sum_apply', Finsupp.smul_apply, smul_eq_mul]
+  simp only [coeff_sum, coeff_smul, sum_apply, _root_.smul_apply, smul_eq_mul]
   rw [sum_eq_single g]
   · rw [coeff_single, Finsupp.single_eq_same, mul_one, trace_groupAlgebraRep]
     refine sum_congr rfl fun l _ => ?_

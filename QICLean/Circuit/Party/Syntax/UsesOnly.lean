@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Syntax.PartyCircuit
+module
+
+public import QICLean.Circuit.Party.Syntax.PartyCircuit
 
 /-!
 # Party circuits using a set of parties
@@ -29,6 +31,8 @@ constructors hold by `rfl`. Such a circuit changes no basis outside `R`
 
 * Polynomial-PEPS manuscript (September 24, 2026), `04-compression.tex`, lines 23–35.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit.Party
 

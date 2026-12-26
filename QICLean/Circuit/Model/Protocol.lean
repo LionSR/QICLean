@@ -3,8 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core
-import QICLean.ManyBody.Sites.Block
+module
+
+public import QICLean.Circuit.Core.Channel
+public import QICLean.Circuit.Core.Circuit
+public import QICLean.Circuit.Core.Cost
+public import QICLean.Circuit.Core.Dimension
+public import QICLean.Circuit.Core.Layer
+public import QICLean.Circuit.Core.LayerDual
+public import QICLean.ManyBody.Sites.Block
+public import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Circuit.Core.LightCone
 
 /-!
 # Protocols
@@ -63,6 +72,8 @@ the light-cone statements take positivity of the costs of the cells for the ring
 `1`; `IsBlockedLocalChannelConversion` and `IsBondChannelPreparedInDepth` are not carried (the
 blocked state is written out, and the second is a conversion of a product input).
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexOrder

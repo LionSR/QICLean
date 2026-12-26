@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.Data.Fin.Tuple.Sort
+public import Mathlib.Analysis.LocallyConvex.Separation
+public import Mathlib.Analysis.Convex.DoublyStochasticMatrix
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Convex.Birkhoff
-import Mathlib.Analysis.Convex.Jensen
-import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Algebra.Order.Rearrangement
-import Mathlib.Analysis.LocallyConvex.Separation
 
 /-!
 # Majorization of real vectors
@@ -22,9 +24,11 @@ The orthostochastic characterization in clause 3 is in
 `QICLean.Analysis.Majorization.VectorMajorizationOrthostochastic`.
 -/
 
+@[expose] public section
+
 open Finset Matrix
 
-namespace TNLean
+namespace Majorization
 
 variable {d : ℕ}
 
@@ -293,4 +297,4 @@ theorem vectorMajorized_iff_sum_convex_le (x y : Fin d → ℝ) :
   obtain ⟨M, hM, rfl⟩ := h.exists_doublyStochastic
   exact sum_convex_le_of_doublyStochastic hM y hf
 
-end TNLean
+end Majorization

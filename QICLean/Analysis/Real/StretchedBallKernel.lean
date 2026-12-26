@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Metric.BallKernel
+module
+
+public import QICLean.Analysis.Metric.BallKernel
 import QICLean.Analysis.Real.StretchedExponentialSummability
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Stretched-exponential sums of ball incidence kernels
@@ -18,6 +23,8 @@ These independently authored estimates establish the geometric shell bound in
 `09-amplification.tex`, lines 141–159, at source revision `adc7f124`. They do not
 identify a physical oscillation channel or construct a Poisson clock process.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ENNReal NNReal
 

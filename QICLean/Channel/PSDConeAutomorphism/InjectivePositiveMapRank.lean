@@ -3,15 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.KrausMap.KrausRank
+public import QICLean.Channel.Semigroup.Basic
+public import QICLean.Channel.Semigroup.CPClosure
+public import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
 import QICLean.Analysis.Support.PSDConeFace
 import QICLean.Channel.Schwarz.Closure
-import QICLean.Channel.Schwarz.PositiveMapProperties
-import QICLean.Channel.KrausMap.KrausRank
 import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockRetraction
-import QICLean.Channel.Semigroup.Basic
-import QICLean.Channel.Semigroup.CPClosure
-import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
 
 /-!
 # Rank under injective positive maps and projected channel semigroups
@@ -30,6 +31,8 @@ Moved and adapted from TNLean:
   `2b86a9d32f` (Apache-2.0; tensor-level wrapper omitted and existing `QICLean`
   semigroup lemmas reused).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 
@@ -88,7 +91,7 @@ theorem rank_le_rank_map_of_injective_positive {D : ℕ}
       rw [he, finrank_span_psdConeFace_eq_rank_sq P hP] at heq
       exact heq
     exact heq' ▸ hdim
-  nlinarith
+  nlinarith only [hrank_sq]
 
 set_option linter.unusedFintypeInType false in
 /-- The rank inequality is independent of the choice of finite matrix index set. -/
@@ -209,7 +212,7 @@ theorem exists_root_choiRank_le_of_projected_semigroup {D : ℕ}
   have hs : 0 ≤ t / p := div_nonneg ht hpReal.le
   have hst : t / p ≤ t := by
     apply (div_le_iff₀ hpReal).mpr
-    nlinarith
+    nlinarith only [ht, hOne]
   let F := expSemigroup L (t / p) * P
   have hF : IsChannel F :=
     ⟨(hL (t / p) hs).cp.comp hP.cp, (hL (t / p) hs).tp.comp hP.tp⟩

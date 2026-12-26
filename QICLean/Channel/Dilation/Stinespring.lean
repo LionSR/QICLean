@@ -3,13 +3,16 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
-import QICLean.Channel.KrausMap.KrausFamily
+module
+
+public import QICLean.Channel.Basic
+public import QICLean.Channel.KrausMap.KrausFamily
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Channel.KrausMap.KrausFamilyEncoding
+public import QICLean.Channel.KrausMap.KrausFamilyProd
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Channel.KrausMap.KrausRepresentation
-import Mathlib.LinearAlgebra.Matrix.Kronecker
 import QICLean.Algebra.Unitary.MatrixGramUnitary
-import QICLean.Channel.KrausMap.KrausFamilyEncoding
-import QICLean.Channel.KrausMap.KrausFamilyProd
 import QICLean.Analysis.Isometry.FramePerturbation
 import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 
@@ -47,6 +50,8 @@ for an explicit isometry `V` constructed from the Kraus operators (Wolf Eq. (2.1
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 2.2][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 section Stinespring
 
@@ -103,10 +108,9 @@ theorem localStinespringV_conjTranspose_mul
 /-- **Stinespring isometry condition** (Wolf Theorem 2.2):
 `V†V = 𝟙` if and only if `∑ⱼ Kⱼ†Kⱼ = 𝟙`, i.e., the Kraus operators are normalized
 (equivalently, the map is trace-preserving). -/
-theorem stinespringV_isometry_iff_kraus_normalized {r : ℕ}
-    (K : Fin r → Matrix (Fin D) (Fin D) ℂ) :
-    (stinespringV K)ᴴ * stinespringV K = 1 ↔
-      ∑ j : Fin r, (K j)ᴴ * K j = 1 := by
+theorem stinespringV_isometry_iff_kraus_normalized {η α β : Type*} [Fintype η] [Fintype β]
+    [DecidableEq α] (K : η → Matrix β α ℂ) :
+    (stinespringV K)ᴴ * stinespringV K = 1 ↔ ∑ j, (K j)ᴴ * K j = 1 := by
   rw [stinespringV_conjTranspose_mul]
 
 /-! ### Stinespring representation of the dual and Schrödinger maps -/
@@ -320,7 +324,7 @@ same dimension `|α| |β| |K.Index|`, and the environments are given by the fami
 
 This is the Stinespring construction used in the proof of Wolf, *Quantum Channels &
 Operations*, Thm. 2.5, not that theorem's statement: Wolf's theorem fixes an environment of
-dimension `d (d')²`, independent of the Kraus representation, at the price of a general normalized
+dimension `(d')²`, independent of the Kraus representation, at the price of a general normalized
 vector instead of a basis vector (`Channel.IsChannel.exists_openSystem_unitary`). Here the
 environment depends on the family and its initial state is a basis vector, which is what a
 circuit of local gates needs; `Matrix.exists_rectangular_unitary_dilation` is the same

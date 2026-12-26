@@ -3,17 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.ManyBody.Entropy.SupportedMarginalTails
-import QICLean.Entropy.Surprisal.FilterMoment
-import QICLean.ManyBody.Sites.RegionState
 import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
 import QICLean.Channel.Schmidt.MaximalOverlap
-import QICLean.Spectral.Eigenvalue.TailTraceNorm
 import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
-import QICLean.Analysis.Real.OptimizedPureTraceError
-import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # Trace-norm contraction and half-error spectral tails of regional pure-state reductions
@@ -35,6 +34,8 @@ combining Schuch–Wolf–Verstraete–Cirac, arXiv:0705.0292v2, lines 160–173
   of regional reductions.
 -/
 
+@[expose] public section
+
 section PureApproximationSpectralTail
 
 open scoped ComplexOrder InnerProductSpace
@@ -55,7 +56,7 @@ private theorem tail_le_one_sub_normSq_inner {m n : Type*}
   let C := schmidtCoeffMatrix (WithLp.ofLp ψ)
   have hb := normSq_inner_le_kyFanNorm ψ φ hφ D hrank
   have htrace : (C * Cᴴ).trace.re = 1 := by
-    rw [trace_mul_comm, ← star_dotProduct_self_eq_trace_conjTranspose_mul]
+    rw [trace_mul_comm, ← star_dotProduct_eq_trace_conjTranspose_mul]
     rw [dotProduct_comm, ← EuclideanSpace.inner_eq_star_dotProduct,
       inner_self_eq_norm_sq_to_K, hψ]
     simp
@@ -70,7 +71,7 @@ private theorem tail_le_one_sub_normSq_inner {m n : Type*}
   · have hi := norm_inner_le_norm (𝕜 := ℂ) ψ φ
     rw [hψ, hφ, one_mul] at hi
     simp only [Finset.Ico_eq_empty_of_le (Nat.le_of_not_gt hD), Finset.sum_empty]
-    nlinarith [norm_nonneg (inner (𝕜 := ℂ) ψ φ)]
+    nlinarith only [hi, norm_nonneg (inner (𝕜 := ℂ) ψ φ)]
 
 /-- Full trace error strictly below one controls the missing normalized squared
 overlap, even for an unnormalized approximant. This follows from the optimized
@@ -96,7 +97,7 @@ theorem one_sub_normalized_overlap_le_half_pure_trace_error {n : Type*} [Fintype
     apply (div_le_one (pow_pos (norm_pos_iff.mpr hφ0) 2)).mpr
     have hi := norm_inner_le_norm (𝕜 := ℂ) ψ φ
     rw [hψ, one_mul] at hi
-    nlinarith [norm_nonneg φ, norm_nonneg (inner (𝕜 := ℂ) ψ φ)]
+    nlinarith only [hi, norm_nonneg (inner (𝕜 := ℂ) ψ φ)]
   exact Real.one_sub_le_half_error_of_optimizedPureTraceError_le hf hδ (hopt.trans herror)
 
 /-- A rank bound on the approximating pure vector's marginal gives a discarded

@@ -3,17 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Convex.StdSimplex
+module
+
+public import Mathlib.Analysis.Convex.StdSimplex
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Order.Filter.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Topology.Algebra.Module.ModuleTopology
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Order.Filter.Basic
+import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # Necessary conditions for a regularized density simplex
@@ -40,6 +44,8 @@ text is reused.
 * `Entropy.deriv_nonpos_of_le_right`, `Entropy.eq_max_div_of_floor_optimal`: the floor-constrained
   optimality condition.
 -/
+
+@[expose] public section
 
 section DensitySimplex
 
@@ -81,7 +87,7 @@ theorem simplex_ratio_conditions_of_isMinOn
       (sub_mem_posTangentConeAt_of_segment_subset (hconv.segment_subset ⟨hx, hsx⟩ hvtx))
     simp only [hd, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib, Pi.single_apply,
       mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hi
-    nlinarith
+    nlinarith only [hc, hi]
   have hgap : ∑ i, (lam - p i / (x i + b)) * x i = 0 := by
     simp [sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum, hsx, lam]
   have hzero : ∀ i, (lam - p i / (x i + b)) * x i = 0 :=

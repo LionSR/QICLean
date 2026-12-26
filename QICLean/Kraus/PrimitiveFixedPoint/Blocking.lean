@@ -3,10 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Kraus.Blocking
+public import QICLean.Kraus.PrimitiveFixedPoint.Basic
 import QICLean.Kraus.BlockingTransfer
 import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
 import QICLean.Kraus.PrimitiveFixedPoint.Irreducible
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Primitive fixed points under blocking and relabelling
@@ -39,6 +46,8 @@ point $\rho$, rather than another representative of its ray.
 * J. I. Cirac, D. Pérez-García, N. Schuch, F. Verstraete, arXiv:1606.00608, Section 2.3
   and Appendix A.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Operator ComplexOrder BigOperators
 open Matrix
@@ -154,6 +163,7 @@ theorem HasComplementaryFixedPointGap.block {A : ι → Matrix (Fin D) (Fin D) �
       hPrim ρ hP.fixedPoint_psd hP.fixedPoint_ne_zero hFix
   exact ⟨hTP, hP.fixedPoint_ne_zero, hP.fixedPoint_psd, hFix, hGap⟩
 
+omit [NeZero D] in
 /-- A bijective relabelling of the index set keeps a complementary fixed-point gap with
 the same fixed point, since the normalization and the transfer map are unchanged.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b),

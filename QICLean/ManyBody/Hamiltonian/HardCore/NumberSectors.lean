@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreNumber
-import QICLean.ManyBody.Hamiltonian.HardCore.PositiveLift
+module
+
+public import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreNumber
+public import QICLean.ManyBody.Hamiltonian.HardCore.PositiveLift
 
 /-!
 # Number conservation of hard-core quadratic lifts
@@ -16,6 +18,8 @@ equation, including its zero-eigenvalue case.
 
 Source: Sections 2 and 3 of `docs/paper-gaps/hastings05_tree_basis_counterexample.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 

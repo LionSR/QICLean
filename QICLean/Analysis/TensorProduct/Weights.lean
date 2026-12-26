@@ -3,14 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspaceTensor
+module
+
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+import Mathlib.Analysis.InnerProductSpace.Trace
 
 /-!
 # Weights of a vector of `W ⊗ F` along an orthonormal basis of `W`
 
 Let `W` be a subspace of `M` and `w ∈ W ⊗ F`. Writing `w = ∑_j x_j ⊗ e_j` along an orthonormal
 basis `e_j` of `F`, the positive operator `G = ∑_j |x_j⟩⟨x_j|` on `W` has an orthonormal
-eigenbasis `f_k` with eigenvalues `μ_k ≥ 0`, and for every subspace `W' ≤ W`
+eigenbasis `f_k` with eigenvalues `μ_k ≥ 0`, and for every subspace `W'`
 `‖P_{W' ⊗ F} w‖² = ∑_k μ_k ‖P_{W'} f_k‖²`, with `∑_k μ_k = ‖w‖²`.
 
 The basis and the weights depend on `w` but not on `W'`. Arad, Landau, Vazirani and Vidick use
@@ -25,6 +28,8 @@ probability.
 * `TensorProduct.norm_sq_sum_tmul`: `‖∑_j y_j ⊗ e_j‖² = ∑_j ‖y_j‖²`.
 * `Submodule.exists_weights_norm_sq_starProjection_tensorProd`: the decomposition above.
 -/
+
+@[expose] public section
 
 open scoped TensorProduct InnerProductSpace
 open TensorProduct Module
@@ -84,12 +89,12 @@ variable {𝕜 M F : Type*} [RCLike 𝕜]
 
 /-- **Weights along an eigenbasis.** For `w ∈ W ⊗ F` there are an orthonormal basis `f` of `W`
 and weights `μ_k ≥ 0` with `∑_k μ_k = ‖w‖²` such that `‖P_{W' ⊗ F} w‖² = ∑_k μ_k ‖P_{W'} f_k‖²`
-for every subspace `W' ≤ W`. Proof of Lemma `l:rs` of arXiv:1602.08828v2 (lines 539–541). -/
+for every subspace `W'`. Proof of Lemma `l:rs` of arXiv:1602.08828v2 (lines 539–541). -/
 theorem exists_weights_norm_sq_starProjection_tensorProd (W : Submodule 𝕜 M)
     {w : M ⊗[𝕜] F} (hw : w ∈ W.tensorProd (⊤ : Submodule 𝕜 F)) :
     ∃ (f : OrthonormalBasis (Fin (finrank 𝕜 W)) 𝕜 W) (μ : Fin (finrank 𝕜 W) → ℝ),
       (∀ k, 0 ≤ μ k) ∧ ∑ k, μ k = ‖w‖ ^ 2 ∧
-      ∀ W' : Submodule 𝕜 M, W' ≤ W →
+      ∀ W' : Submodule 𝕜 M,
         ‖(W'.tensorProd (⊤ : Submodule 𝕜 F)).starProjection w‖ ^ 2 =
           ∑ k, μ k * ‖W'.starProjection (f k : M)‖ ^ 2 := by
   classical
@@ -117,78 +122,43 @@ theorem exists_weights_norm_sq_starProjection_tensorProd (W : Submodule 𝕜 M)
     exact norm_sq_sum_tmul e _
   -- The operator `G = ∑_j |x_j⟩⟨x_j|` on `W`.
   set xW : Fin (finrank 𝕜 F) → W := fun j => ⟨x j, hx j⟩
-  set G : W →ₗ[𝕜] W := ∑ j, (innerₛₗ 𝕜 (xW j)).smulRight (xW j)
-  have hG : ∀ a : W, G a = ∑ j, ⟪xW j, a⟫_𝕜 • xW j := by
-    intro a
-    simp [G]
-  have hGsymm : G.IsSymmetric := by
-    intro a b
-    rw [hG, hG, sum_inner, inner_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [inner_smul_left, inner_smul_right, inner_conj_symm, mul_comm]
-  set f := hGsymm.eigenvectorBasis rfl
-  set μ := hGsymm.eigenvalues rfl
-  have hGf : ∀ k, G (f k) = (μ k : 𝕜) • f k := hGsymm.apply_eigenvectorBasis rfl
-  -- `∑_j |⟪x_j, a⟫|² = ∑_l μ_l |⟪f_l, a⟫|²` for `a ∈ W`.
-  have hquad : ∀ a : W,
-      ∑ j, ‖⟪xW j, a⟫_𝕜‖ ^ 2 = ∑ l, μ l * ‖⟪f l, a⟫_𝕜‖ ^ 2 := by
-    intro a
-    have h1 : RCLike.re ⟪a, G a⟫_𝕜 = ∑ j, ‖⟪xW j, a⟫_𝕜‖ ^ 2 := by
-      rw [hG, inner_sum, map_sum]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [inner_smul_right, ← inner_conj_symm a (xW j), RCLike.mul_conj, ← RCLike.ofReal_pow,
-        RCLike.ofReal_re]
-    have hGa : G a = ∑ l, ((μ l : 𝕜) * ⟪f l, a⟫_𝕜) • f l := by
-      conv_lhs => rw [← f.sum_repr' a]
-      rw [map_sum]
-      refine Finset.sum_congr rfl fun l _ => ?_
-      rw [map_smul, hGf, smul_smul, mul_comm]
-    have hin := f.orthonormal.inner_sum (fun l => ⟪f l, a⟫_𝕜)
-      (fun l => (μ l : 𝕜) * ⟪f l, a⟫_𝕜) Finset.univ
-    rw [f.sum_repr'] at hin
-    have h2 : RCLike.re ⟪a, G a⟫_𝕜 = ∑ l, μ l * ‖⟪f l, a⟫_𝕜‖ ^ 2 := by
-      rw [hGa, hin, map_sum]
-      refine Finset.sum_congr rfl fun l _ => ?_
-      rw [show (starRingEnd 𝕜) ⟪f l, a⟫_𝕜 * ((μ l : 𝕜) * ⟪f l, a⟫_𝕜) =
-          (μ l : 𝕜) * ((starRingEnd 𝕜) ⟪f l, a⟫_𝕜 * ⟪f l, a⟫_𝕜) by ring, RCLike.conj_mul,
-        ← RCLike.ofReal_pow, ← RCLike.ofReal_mul, RCLike.ofReal_re]
-    rw [← h1, h2]
-  -- Parseval in `W`.
-  have hpars : ∀ y ∈ W, ∑ k, ‖⟪(f k : M), y⟫_𝕜‖ ^ 2 = ‖y‖ ^ 2 := by
-    intro y hy
-    simpa [Submodule.coe_inner] using f.sum_sq_norm_inner_right (⟨y, hy⟩ : W)
-  have hkey : ∀ W' : Submodule 𝕜 M, W' ≤ W →
+  set G : W →ₗ[𝕜] W := ∑ j, (InnerProductSpace.rankOne 𝕜 (xW j) (xW j)).toLinearMap
+  have hG : G.IsPositive := LinearMap.isPositive_sum _ fun j _ ↦
+    (InnerProductSpace.isPositive_rankOne_self (xW j)).toLinearMap
+  set f := hG.isSymmetric.eigenvectorBasis rfl
+  set μ := hG.isSymmetric.eigenvalues rfl
+  -- Both sides are the trace of `P_{W'} G`.
+  have hkey (W' : Submodule 𝕜 M) :
       ∑ j, ‖W'.starProjection (x j)‖ ^ 2 = ∑ k, μ k * ‖W'.starProjection (f k : M)‖ ^ 2 := by
-    intro W' hle
-    have hmem : ∀ y, W'.starProjection y ∈ W := fun y => hle (W'.starProjection_apply_mem y)
-    calc ∑ j, ‖W'.starProjection (x j)‖ ^ 2
-        = ∑ j, ∑ k, ‖⟪xW j, (⟨W'.starProjection (f k : M), hmem _⟩ : W)⟫_𝕜‖ ^ 2 := by
-          refine Finset.sum_congr rfl fun j _ => ?_
-          rw [← hpars _ (hmem _)]
-          refine Finset.sum_congr rfl fun k _ => ?_
-          rw [Submodule.coe_inner, ← W'.inner_starProjection_left_eq_right, norm_inner_symm]
-      _ = ∑ k, ∑ l, μ l * ‖⟪f l, (⟨W'.starProjection (f k : M), hmem _⟩ : W)⟫_𝕜‖ ^ 2 := by
-          rw [Finset.sum_comm]
-          exact Finset.sum_congr rfl fun k _ => hquad _
-      _ = ∑ l, μ l * ‖W'.starProjection (f l : M)‖ ^ 2 := by
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun l _ => ?_
-          rw [← Finset.mul_sum, ← hpars _ (hmem _)]
-          congr 1
-          refine Finset.sum_congr rfl fun k _ => ?_
-          rw [Submodule.coe_inner, ← W'.inner_starProjection_left_eq_right, norm_inner_symm]
-  refine ⟨f, μ, fun k => ?_, ?_, fun W' hle => (hproj W').trans (hkey W' hle)⟩
-  · have h := hquad (f k)
-    simp only [orthonormal_iff_ite.mp f.orthonormal] at h
-    rw [Finset.sum_eq_single k (fun l _ hlk => by simp [hlk]) (by simp)] at h
-    simp only [ite_true, norm_one, one_pow, mul_one] at h
-    rw [← h]
-    positivity
-  · have h := (hproj W).trans (hkey W le_rfl)
-    rw [hPw] at h
-    have hf : ∀ k, ‖W.starProjection (f k : M)‖ = 1 := fun k => by
-      rw [starProjection_eq_self_iff.mpr (f k).2, Submodule.norm_coe, f.orthonormal.1 k]
-    simp only [hf, one_pow, mul_one] at h
-    exact h.symm
+    let B : W →ₗ[𝕜] W :=
+      W.orthogonalProjectionOnto.toLinearMap ∘ₗ W'.starProjection.toLinearMap ∘ₗ W.subtype
+    have hB (a : W) : ⟪a, B a⟫_𝕜 = ((‖W'.starProjection (a : M)‖ ^ 2 : ℝ) : 𝕜) := by
+      change ⟪a, W.orthogonalProjectionOnto (W'.starProjection a)⟫_𝕜 = _
+      rw [inner_orthogonalProjectionOnto_eq_of_mem_left, ← starProjection_eq_self_iff.mpr
+        (W'.starProjection_apply_mem (a : M)), ← inner_starProjection_left_eq_right,
+        inner_self_eq_norm_sq_to_K, starProjection_eq_self_iff.mpr (W'.starProjection_apply_mem _)]
+      push_cast
+      rfl
+    have hl : LinearMap.trace 𝕜 W (B * G) = ∑ j, ⟪xW j, B (xW j)⟫_𝕜 := by
+      rw [Finset.mul_sum, map_sum]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [← InnerProductSpace.trace_rankOne]
+      congr 1
+      ext a
+      simp
+    have hr : LinearMap.trace 𝕜 W (B * G) = ∑ k, (μ k : 𝕜) * ⟪f k, B (f k)⟫_𝕜 := by
+      rw [LinearMap.trace_eq_sum_inner _ f]
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      rw [mul_apply_eq_comp, hG.isSymmetric.apply_eigenvectorBasis rfl, map_smul,
+        inner_smul_right]
+    have h := hl.symm.trans hr
+    simp only [hB] at h
+    exact_mod_cast h
+  refine ⟨f, μ, hG.nonneg_eigenvalues rfl, ?_, fun W' ↦ (hproj W').trans (hkey W')⟩
+  have h := (hproj W).trans (hkey W)
+  rw [hPw] at h
+  simp only [starProjection_eq_self_iff.mpr (f _).property, Submodule.norm_coe,
+    f.orthonormal.1, one_pow, mul_one] at h
+  exact h.symm
 
 end Submodule

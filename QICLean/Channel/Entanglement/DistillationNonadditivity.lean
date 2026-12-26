@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.BipartiteChoi
-import QICLean.Channel.Entanglement.BipartiteCopies
+module
+
+public import QICLean.Channel.Entanglement.BipartiteChoi
+public import QICLean.Channel.Entanglement.BipartiteCopies
 
 /-!
 # Orthogonal local flags for two-copy extraction
@@ -13,6 +15,8 @@ The local spaces are direct sums, allowing different input dimensions.
 The flag string 01 on two copies extracts one quarter of the tensor product.
 This matrix identity does not assert positive asymptotic distillation rate.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators Kronecker ComplexOrder

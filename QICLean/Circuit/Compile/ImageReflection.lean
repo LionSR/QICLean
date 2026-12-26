@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Circuit.Gate.UniformPostselection
+public import QICLean.Circuit.Model.Unitary
 import QICLean.Analysis.Isometry.FramePerturbation
-import QICLean.Circuit.Gate.UniformPostselection
-import QICLean.Circuit.Model.Unitary
 
 /-!
 # Reflections about implemented images, and conversion of encoders
@@ -36,6 +38,8 @@ circuit, of cost `0`, instead of `2 n` neighbouring-pair gates.
 * `QuantumCircuit.IsGateProduct.postselectionAmplificationStep` — `K + L` gates.
 * `QuantumCircuit.IsUnitaryCircuit.norm_encoder_conversion_le` — conversion of encoders.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Matrix.Norms.L2Operator

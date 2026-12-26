@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Finset.Union
+module
+
+public import Mathlib.Data.Finset.Union
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Data.Fintype.Basic
 
 /-!
@@ -26,6 +29,8 @@ depth and gate count are measured by the costs.
 * `QuantumCircuit.Geometry.restrict` — the cells inside a region, as a geometry on its sites.
 * `QuantumCircuit.Geometry.sites` — the single sites, at cost `0`.
 -/
+
+@[expose] public section
 
 namespace QuantumCircuit
 

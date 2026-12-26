@@ -3,17 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
+module
+
+public import Mathlib.Algebra.Order.Ring.GeomSum
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Restrict
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Algebra.Order.Ring.GeomSum
-import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Truncating the high spectrum of a Hermitian matrix
@@ -50,6 +54,8 @@ every lower bound of the spectrum of `A` that is at most `τ`.
   contraction power.
 -/
 
+@[expose] public section
+
 namespace Real
 
 /-- A geometric-sum bound for an energy weight on the unit interval. Conditional scalar
@@ -63,7 +69,7 @@ theorem mul_one_sub_pow_le_inv_add_one {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
       (Nat.le_of_lt_succ (Finset.mem_range.mp hi)))
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_add, Nat.cast_one] at hsum
   have hgeom := geom_sum_mul_neg (1 - x) (tau + 1)
-  nlinarith only [mul_le_mul_of_nonneg_left hsum hx0, hgeom,
+  linarith only [mul_le_mul_of_nonneg_left hsum hx0, hgeom,
     pow_nonneg (sub_nonneg.mpr hx1) (tau + 1)]
 
 /-- The energy-weighted squared power is controlled by the lowest excitation energy once
@@ -77,7 +83,7 @@ theorem energy_mul_one_sub_div_pow_le {A gamma s : ℝ} (hA : 0 < A)
     (div_nonneg (hgamma.le.trans hgs) hA.le) ((div_le_one hA).mpr hsA) tau
   have hcoef : A * (1 / ((tau : ℝ) + 1)) ≤ gamma := by
     rw [mul_one_div]
-    exact (div_le_iff₀ (by positivity)).mpr (by nlinarith only [hbudget])
+    exact (div_le_iff₀ (by positivity)).mpr (by linarith only [hbudget])
   have hbase : 0 ≤ 1 - s / A := sub_nonneg.mpr ((div_le_one hA).mpr hsA)
   have hmono : (1 - s / A) ^ tau ≤ (1 - gamma / A) ^ tau :=
     pow_le_pow_left₀ hbase

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.PoissonWord.PoissonWordAppend
-import Mathlib.MeasureTheory.Measure.Prod
+module
+
+public import QICLean.Probability.PoissonWord.PoissonWordAppend
+public import Mathlib.MeasureTheory.Measure.Prod
 
 /-!
 # Time composition of Poissonized finite words
@@ -17,6 +19,8 @@ This is a time-composition property of the explicit word measures used in the
 amplification source, `09-amplification.tex`, lines 49–54. It does not construct
 event times, a process with independent increments, or a coupling of paths.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped BigOperators ENNReal NNReal Nat
@@ -36,7 +40,7 @@ lemma sum_weight_mul_weight (s t : ℝ≥0) (m : ℕ) :
           ((s : ℝ) ^ (k : ℕ) * (t : ℝ) ^ (m - k) * (m.choose k : ℝ)) := by
     have hfactorial : (m.choose k : ℝ) * ((k : ℕ)! : ℝ) * ((m - k)! : ℝ) =
         (m ! : ℝ) := by
-      exact_mod_cast Nat.choose_mul_factorial_mul_factorial (Nat.le_of_lt_succ k.2)
+      exact_mod_cast Nat.choose_mul_factorial_mul_factorial (Nat.le_of_lt_succ k.isLt)
     have hk : ((k : ℕ)! : ℝ) ≠ 0 := by positivity
     have hr : ((m - k)! : ℝ) ≠ 0 := by positivity
     have hm : (m ! : ℝ) ≠ 0 := by positivity
@@ -57,10 +61,10 @@ lemma prod_measure_append_preimage_singleton (s t : ℝ≥0) (w : Word ι) :
         ((fun p : Word ι × Word ι ↦ append p.1 p.2) ⁻¹' {w}) =
       ENNReal.ofReal (weight ι (s + t) w.1) := by
   classical
-  have hsum : (∑ p : appendFiber w, ((measure ι s).prod (measure ι t)) {p.1}) =
+  have hsum : (∑ p : appendFiber w, ((measure ι s).prod (measure ι t)) {p.val}) =
       ((measure ι s).prod (measure ι t))
         ((fun p : Word ι × Word ι ↦ append p.1 p.2) ⁻¹' {w}) := by
-    have h : (∑' p : appendFiber w, ((measure ι s).prod (measure ι t)) {p.1}) =
+    have h : (∑' p : appendFiber w, ((measure ι s).prod (measure ι t)) {p.val}) =
         ((measure ι s).prod (measure ι t))
           ((fun p : Word ι × Word ι ↦ append p.1 p.2) ⁻¹' {w}) :=
       tsum_measure_preimage_singleton
@@ -70,9 +74,9 @@ lemma prod_measure_append_preimage_singleton (s t : ℝ≥0) (w : Word ι) :
       (fun p _ ↦ measurableSet_singleton p)
     simpa only [tsum_fintype] using h
   rw [← hsum, ← (appendFiberEquiv w).symm.sum_comp
-    (fun p : appendFiber w ↦ ((measure ι s).prod (measure ι t)) {p.1})]
+    (fun p : appendFiber w ↦ ((measure ι s).prod (measure ι t)) {p.val})]
   have htake (k : Fin (w.1 + 1)) : (take w k).1 = k :=
-    length_take_of_le w (Nat.le_of_lt_succ k.2)
+    length_take_of_le w (Nat.le_of_lt_succ k.isLt)
   simp_rw [appendFiberEquiv_symm_apply, ← Set.singleton_prod_singleton,
     Measure.prod_prod, measure_singleton, htake, length_drop,
     ← ENNReal.ofReal_mul (weight_nonneg s _)]

@@ -3,8 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.OrthogonalProjection
-import QICLean.Channel.KrausMap.KrausCPTP
+module
+
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Channel.KrausMap.KrausCPTP
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Channels controlled by a projective resolution
@@ -20,6 +23,8 @@ identity.
 * `isCPMap_sum_comp_singleKrausMap`
 * `trace_sum_comp_singleKrausMap_of_starProjections`
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

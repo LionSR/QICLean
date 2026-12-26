@@ -3,11 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
-import QICLean.Channel.TransferMatrix.Basic
-import QICLean.Channel.Choi.Jamiolkowski
-import QICLean.Channel.Choi.Rectangular
-import QICLean.Analysis.Support.MarginalSupport
+module
+
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # Lorentz normal form: filtering operations and doubly-stochastic maps
@@ -28,8 +28,9 @@ argument.
 
 * `Wolf.kron_one_conj_entry`, `Wolf.one_kron_conj_entry` — entry formulas for
   conjugation by `A ⊗ₖ 1` and `1 ⊗ₖ B` on possibly different tensor factors
-* `Wolf.traceLeft_one_kron_conj`, `Wolf.traceRight_kron_one_conj` — the
-  partial traces commute with one-sided conjugation
+* `Wolf.traceLeft_one_kron_conj` — the partial trace over the first factor commutes
+  with conjugation of the second; the mirror statement is
+  `Matrix.partialTraceRight_kronecker_one_mul_mul`
 * `Wolf.choiMatrixRect_unitaryConj_comp`, `Wolf.choiMatrixRect_comp_unitaryConj`
   — the rectangular Choi matrix of a conjugated map
 
@@ -37,6 +38,8 @@ argument.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Section 2.4][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder Kronecker
 open Matrix Finset
@@ -61,13 +64,6 @@ structure SLFiltering (D : ℕ) where
   /-- SL-filterings are CP. -/
   cp : IsCPMap map
 
-/-- The matrix `S` of an SL-filtering is invertible (follows from `det_eq_one`). -/
-lemma SLFiltering.S_isUnit {D : ℕ} (Φ : SLFiltering D) : IsUnit Φ.S := by
-  have h : Φ.S.det = 1 := Φ.det_eq_one
-  have hdet : IsUnit (Φ.S.det) := by rw [h]; exact isUnit_one
-  -- In a CommRing, a matrix is invertible iff its determinant is a unit.
-  refine (Matrix.isUnit_iff_isUnit_det Φ.S).mpr hdet
-
 /-- The identity map is an SL-filtering (S = 1). -/
 noncomputable def SLFiltering.id (D : ℕ) : SLFiltering D where
   S := 1
@@ -75,15 +71,6 @@ noncomputable def SLFiltering.id (D : ℕ) : SLFiltering D where
   map := singleKrausMap (1 : Matrix (Fin D) (Fin D) ℂ)
   map_eq := rfl
   cp := singleKrausMap_isCPMap (1 : Matrix (Fin D) (Fin D) ℂ)
-
-/-- Composition of two SL-filterings is an SL-filtering. -/
-noncomputable def SLFiltering.comp {D : ℕ} (Φ Ψ : SLFiltering D) : SLFiltering D where
-  S := Φ.S * Ψ.S
-  det_eq_one := by
-    rw [Matrix.det_mul, Φ.det_eq_one, Ψ.det_eq_one, one_mul]
-  map := singleKrausMap (Φ.S * Ψ.S)
-  map_eq := rfl
-  cp := singleKrausMap_isCPMap (Φ.S * Ψ.S)
 
 end FilteringOperations
 
@@ -182,29 +169,6 @@ lemma traceLeft_one_kron_conj {dOut dIn : ℕ} (X : Matrix (Fin dIn) (Fin dIn) �
   refine Finset.sum_congr rfl fun b _ => ?_
   rw [Finset.mul_sum, Finset.sum_mul]
 
-/-- `tr_B` commutes with conjugation by `X ⊗ₖ 1` (acting on the first factor):
-`tr_B((X ⊗ 1) ρ (X ⊗ 1)†) = X (tr_B ρ) X†`. -/
-lemma traceRight_kron_one_conj {dOut dIn : ℕ} (X : Matrix (Fin dOut) (Fin dOut) ℂ)
-    (ρ : Matrix (Fin dOut × Fin dIn) (Fin dOut × Fin dIn) ℂ) :
-    Matrix.partialTraceRight ((X ⊗ₖ (1 : Matrix (Fin dIn) (Fin dIn) ℂ)) * ρ *
-        (X ⊗ₖ (1 : Matrix (Fin dIn) (Fin dIn) ℂ))ᴴ)
-      = X * Matrix.partialTraceRight ρ * Xᴴ := by
-  ext i j
-  rw [Matrix.partialTraceRight_apply]
-  have hRHS : (X * Matrix.partialTraceRight ρ * Xᴴ) i j
-      = ∑ c, ∑ d, X i c * (∑ k, ρ (c, k) (d, k)) * star (X j d) := by
-    rw [Matrix.mul_apply]
-    simp_rw [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.partialTraceRight_apply,
-      Finset.sum_mul]
-    rw [Finset.sum_comm]
-  rw [hRHS]
-  simp_rw [kron_one_conj_entry X ρ]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun c _ => ?_
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun d _ => ?_
-  rw [Finset.mul_sum, Finset.sum_mul]
-
 /-- Conjugating a matrix unit by `B` spreads it over all matrix units:
 `B (single i₂ j₂ c) B† = ∑ a b, (B a i₂ · conj(B b j₂)) (single a b c)`. -/
 lemma single_conj_spread {n : ℕ} (B : Matrix (Fin n) (Fin n) ℂ)
@@ -267,13 +231,11 @@ lemma choiMatrixRect_comp_unitaryConj (B : Matrix (Fin d₁) (Fin d₁) ℂ)
           ((1 : Matrix (Fin d₂) (Fin d₂) ℂ) ⊗ₖ Bᵀ)ᴴ := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
   rw [one_kron_conj_entry Bᵀ (ChoiRectangular.choiMatrix T) i₁ i₂ j₁ j₂,
-    ChoiRectangular.choiMatrix_apply, LinearMap.comp_apply, singleKrausMap_apply,
-    MaximallyEntangled.omegaSlice_eq_single, single_conj_spread, map_sum]
-  simp_rw [map_sum, map_smul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  refine Finset.sum_congr rfl fun b _ => ?_
-  rw [ChoiRectangular.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
-    Matrix.transpose_apply, Matrix.transpose_apply]
+    ChoiRectangular.choiMatrix_apply_single, LinearMap.comp_apply, singleKrausMap_apply,
+    single_conj_spread, map_sum]
+  simp_rw [map_sum, map_smul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
+  rw [ChoiRectangular.choiMatrix_apply_single, Matrix.transpose_apply, Matrix.transpose_apply]
   ring
 
 /-- A linear map `T : M_{d₁}(ℂ) → M_{d₂}(ℂ)` between possibly different matrix

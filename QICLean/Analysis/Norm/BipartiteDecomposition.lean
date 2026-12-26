@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import QICLean.Algebra.OperatorSchmidt.Basic
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Algebra.OperatorSchmidt.Basic
 
 /-!
 # One-sided operators and product decompositions on a bipartite space
@@ -27,6 +29,8 @@ factors obey the norm bound, so it bounds the operator Schmidt rank by `N`.
 * `Matrix.HasProductDecomposition.exists_hasOperatorSchmidtDecomposition`,
   `Matrix.HasProductDecomposition.operatorSchmidtRank_le`.
 -/
+
+@[expose] public section
 
 open scoped Kronecker Matrix.Norms.L2Operator
 

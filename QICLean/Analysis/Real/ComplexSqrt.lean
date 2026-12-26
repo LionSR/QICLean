@@ -3,10 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Real.Sqrt
+module
+
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Analysis.Complex.Norm
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Analysis.Complex.Basic
-import Mathlib.Basic.Complex.Basic
 
 /-!
 # Real square roots in the complex numbers
@@ -25,6 +29,8 @@ The declarations are ported from `TNLean/Algebra/ComplexSqrt.lean` at commit
 `Complex.invSqrt` and its identities are new here, and the identities of `Complex.invSqrtTwo` are
 now their instances at `2`.
 -/
+
+@[expose] public section
 
 namespace Complex
 
@@ -109,12 +115,5 @@ theorem invSqrtTwo_mul_sqrtTwo : invSqrtTwo * (↑(Real.sqrt 2) : ℂ) = 1 := in
 
 /-- The complex coercion of `√2` times the complex number `1 / √2` is one. -/
 theorem sqrtTwo_mul_invSqrtTwo : (↑(Real.sqrt 2) : ℂ) * invSqrtTwo = 1 := sqrt_mul_invSqrt two_pos
-
-/-- The complex number `1 / √2` is real, so complex conjugation fixes it. -/
-@[simp] theorem conj_invSqrtTwo : starRingEnd ℂ invSqrtTwo = invSqrtTwo := conj_invSqrt 2
-
-/-- The `star` spelling of `conj_invSqrtTwo`, for rewriting after
-`Matrix.conjTranspose_smul`. -/
-@[simp] theorem star_invSqrtTwo : star invSqrtTwo = invSqrtTwo := star_invSqrt 2
 
 end Complex

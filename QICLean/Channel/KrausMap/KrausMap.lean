@@ -3,10 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Channel.KrausMap.KrausAction
+public import QICLean.Channel.Basic
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Channel.KrausMap.KrausRepresentation
-import QICLean.Channel.KrausMap.KrausAction
 
 /-!
 # Completely positive maps from finite Kraus families
@@ -31,6 +34,8 @@ $E(X) = \sum_i K_i X K_i^\dagger$ with positivity, complete positivity, and trac
 * `Kraus.traceAdjointMap_mapLM`: the trace-pairing adjoint of a finite Kraus map is
   its Heisenberg adjoint `Kraus.adjointMapLM`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix Finset Complex
@@ -101,11 +106,9 @@ theorem mapLM_ne_zero_of_exists_ne_zero
   exact hi (Matrix.eq_zero_of_sum_mul_conjTranspose_eq_zero K h1 i)
 
 /-- The trace-adjoint identity for a linear map presented as a finite Kraus map. -/
-theorem trace_mul_mapLM_adjoint
-    (K : ι → Mat)
-    {E : Mat →ₗ[ℂ] Mat}
-    (hE_eq : E = mapLM K)
-    (ρ X : Mat) :
+theorem trace_mul_mapLM_adjoint {m n : Type*} [Fintype m] [Fintype n]
+    (K : ι → Matrix m n ℂ) {E : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ} (hE_eq : E = mapLM K)
+    (ρ : Matrix m m ℂ) (X : Matrix n n ℂ) :
     Matrix.trace (ρ * E X) =
       Matrix.trace (mapLM (fun i => (K i)ᴴ) ρ * X) := by
   rw [hE_eq]

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.StarSubalgebra.IrreducibleDecomp
+module
+
+public import QICLean.Algebra.StarSubalgebra.IrreducibleDecomp
 import QICLean.Algebra.StarSubalgebra.Semisimple
 
 /-!
@@ -40,6 +42,8 @@ predicates.
   module over the subalgebra.
 -/
 
+@[expose] public section
+
 namespace StarSubalgebra
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
@@ -70,7 +74,7 @@ def IsInvariantSubspace.toSubmodule {p : Submodule ℂ (EuclideanSpace ℂ n)}
   carrier := p
   add_mem' := p.add_mem
   zero_mem' := p.zero_mem
-  smul_mem' s {_} hv := hp s.1 s.2 hv
+  smul_mem' s {_} hv := hp s.val s.property hv
 
 @[simp]
 theorem IsInvariantSubspace.mem_toSubmodule {p : Submodule ℂ (EuclideanSpace ℂ n)}

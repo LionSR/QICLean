@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.Channel.Choi.OperatorNormFrobenius
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # A finite net for the trace-norm unit ball
@@ -38,6 +43,8 @@ polynomial in `1/η` for fixed `B` and `d`. Documented in
   1D gapped local Hamiltonians*, arXiv:1307.5143v1, `algo53.tex`, Lemma
   `l:constantbondapprox`, lines 451–460.
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.L2Operator
 
@@ -82,10 +89,10 @@ private theorem exists_grid_le {M : ℕ} (hM : 0 < M) {t : ℝ} (ht : |t| ≤ 1)
   have hM' : (0 : ℝ) < M := by exact_mod_cast hM
   obtain ⟨ht1, ht2⟩ := abs_le.mp ht
   set y := (t + 1) * M + 1 / 2 with hy
-  have hy0 : 0 ≤ y := by rw [hy]; nlinarith
+  have hy0 : 0 ≤ y := by rw [hy]; nlinarith only [ht1]
   refine ⟨⌊y⌋₊, ?_, ?_⟩
   · rw [Finset.mem_range, Nat.lt_succ_iff]
-    have : y < 2 * M + 1 := by rw [hy]; nlinarith
+    have : y < 2 * M + 1 := by rw [hy]; nlinarith only [ht2]
     have h := Nat.floor_lt hy0 |>.mpr (by exact_mod_cast this)
     omega
   · have hfl := Nat.floor_le hy0
@@ -95,11 +102,11 @@ private theorem exists_grid_le {M : ℕ} (hM : 0 < M) {t : ℝ} (ht : |t| ≤ 1)
     · rw [show t - (-1 + (⌊y⌋₊ : ℝ) / M) = ((t + 1) * M - ⌊y⌋₊) / M by field_simp; ring,
         le_div_iff₀ hM']
       field_simp
-      nlinarith
+      linarith
     · rw [show t - (-1 + (⌊y⌋₊ : ℝ) / M) = ((t + 1) * M - ⌊y⌋₊) / M by field_simp; ring,
         div_le_iff₀ hM']
       field_simp
-      nlinarith
+      linarith
 
 /-- **A finite net for the trace-norm unit ball** (Lemma `l:constantbondapprox` of
 arXiv:1307.5143v1, `algo53.tex`, lines 451–460, with the corrections of the module

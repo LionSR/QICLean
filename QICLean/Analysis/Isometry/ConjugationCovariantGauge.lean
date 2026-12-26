@@ -3,11 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Isometry.OrthogonalComplexStructure
-import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
+module
+
+public import QICLean.Analysis.Isometry.OrthogonalComplexStructure
+public import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Algebra.Matrix.SkewSymmetricMatrix
+import QICLean.Analysis.Isometry.UnitaryCongruence
+import QICLean.Analysis.Isometry.UnitaryKronecker
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Orthogonal and symplectic gauges of conjugation-covariant unitaries
@@ -57,6 +62,8 @@ https://sirui-lu.com/TNLean/paper-gaps/mpu_conjugation_symplectic_uniqueness_tra
 Moved from TNLean, `TNLean/Algebra/ConjugationGateGauge.lean`
 at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 
@@ -386,11 +393,6 @@ theorem exists_phase_of_kronecker_mul_map_star_eq [Nonempty L] [Nonempty R]
       map_inv₀, ← mul_inv, hkey, Matrix.mul_smul]
 
 omit [Fintype L] [Fintype R] [DecidableEq L] [DecidableEq R] in
-theorem smul_kronecker_inv_smul {w : ℂ} (hw : w ≠ 0) (a : Matrix L L ℂ) (b : Matrix R R ℂ) :
-    (w • a) ⊗ₖ (w⁻¹ • b) = a ⊗ₖ b := by
-  rw [smul_kronecker, kronecker_smul, smul_smul, mul_inv_cancel₀ hw, one_smul]
-
-omit [Fintype L] [Fintype R] [DecidableEq L] [DecidableEq R] in
 theorem conjTranspose_inv_smul_kronecker_conjTranspose_smul {w : ℂ} (hw : ‖w‖ = 1)
     (a : Matrix L L ℂ) (b : Matrix R R ℂ) :
     (w⁻¹ • b)ᴴ ⊗ₖ (w • a)ᴴ = bᴴ ⊗ₖ aᴴ := by
@@ -443,7 +445,7 @@ theorem exists_orthogonal_factors_of_kronecker_mul [Nonempty L] [Nonempty R]
   have hOr : (w⁻¹ • b).map (starRingEnd ℂ) = w⁻¹ • b := by simpa using hwb
   refine ⟨w • a, w⁻¹ • b, smul_mem_unitaryGroup_of_norm_eq_one hw ha, hOℓ,
     smul_mem_unitaryGroup_of_norm_eq_one hwinv hb, hOr,
-    (smul_kronecker_inv_smul hw0 a b).symm, ?_⟩
+    (smul_kronecker_smul_inv_eq a b hw0).symm, ?_⟩
   rw [← conjTranspose_eq_transpose_of_map_star_eq hOℓ,
     ← conjTranspose_eq_transpose_of_map_star_eq hOr,
     conjTranspose_inv_smul_kronecker_conjTranspose_smul hw]
@@ -483,7 +485,7 @@ theorem exists_symplectic_factors_of_kronecker_mul {ℓ r : ℕ} (hℓ : Even �
   have hSr := smul_mem_unitaryGroup_of_norm_eq_one hwinv hb
   exact ⟨w • a, w⁻¹ • b, hSℓ, transpose_mul_mul_eq_of_map_star_mul_eq hSℓ hwa,
     hSr, transpose_mul_mul_eq_of_map_star_mul_eq hSr hwb,
-    (smul_kronecker_inv_smul hw0 a b).symm,
+    (smul_kronecker_smul_inv_eq a b hw0).symm,
     (conjTranspose_inv_smul_kronecker_conjTranspose_smul hw a b).symm⟩
 
 end Uniqueness
@@ -520,13 +522,12 @@ lemma symplecticOrthogonalR_aux :
     symplecticOrthogonalR * symplecticOrthogonalRᴴ = 1 ∧
       symplecticOrthogonalRᵀ * (symplecticY ⊗ₖ symplecticY) = symplecticOrthogonalRᴴ ∧
       (symplecticY ⊗ₖ symplecticY) * symplecticOrthogonalRᵀ = symplecticOrthogonalRᴴ := by
-  refine ⟨?_, ?_, ?_⟩ <;>
-  · ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-    fin_cases i₁ <;> fin_cases i₂ <;> fin_cases j₁ <;> fin_cases j₂ <;>
-      norm_num [symplecticOrthogonalR, symplecticY, Matrix.mul_apply,
-        Matrix.kroneckerMap_apply, Fintype.sum_prod_type, Fin.sum_univ_two,
-        Matrix.conjTranspose_apply] <;>
-      ring_nf <;> norm_num [Complex.I_sq, Complex.ext_iff]
+  obtain ⟨hsq, -, -⟩ := symplecticY_kronecker_identities
+  obtain ⟨htr, hct⟩ := symplecticOrthogonalR_transpose_and_conjTranspose
+  refine ⟨mul_eq_one_comm.mp symplecticOrthogonalR_identities.1, ?_, ?_⟩ <;>
+    rw [htr, hct, symplecticOrthogonalR] <;>
+    simp only [smul_mul_assoc, mul_smul_comm, add_mul, mul_add, one_mul, mul_one, hsq] <;>
+    match_scalars <;> ring_nf <;> norm_num [Complex.I_sq] <;> ring
 
 /-- **Reduction of the symplectic matrix `u'` to a real matrix.** If
 `conj(u') = (Σ_ℓ ⊗ Σ_r) u'`, then in the regrouped coordinates

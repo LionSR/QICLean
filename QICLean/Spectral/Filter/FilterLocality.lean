@@ -3,7 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.PositiveReplacement
+module
+
+public import QICLean.Spectral.Filter.PositiveReplacement
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import QICLean.Analysis.FilterFunction.Decay
+import QICLean.Analysis.FunctionalCalculus.SqrtHolder
+import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 # Locality of filtered operators and of their absolute values
@@ -18,15 +25,16 @@ estimate transfers the localization of a Hermitian `M` to its absolute value.
 
 ## Main results
 
-* `SpectralFilter.abs_spectralKernel_le_tail`: `|f(t)| ≤ K₀ (1 + |t|)^{-2} e^{-(c/2) T^α}`
-  for `|t| ≥ T`.
+* `SpectralFilter.abs_spectralKernel_le_kernelTailConst`:
+  `|f(t)| ≤ K₀ (1 + |t|)^{-2} e^{-(c/2) T^α}` for `|t| ≥ T`.
 * `SpectralFilter.norm_filterIntegral_sub_map_le`: the explicit two-term localization bound.
-* `SpectralFilter.exists_norm_filterIntegral_sub_map_le`: the stretched-exponential form.
+* `SpectralFilter.norm_filterIntegral_sub_map_le_filterLocalityConst_mul`: the
+  stretched-exponential form.
 * `SpectralFilter.norm_abs_sub_map_abs_le`: localization of `|M|`.
-* `SpectralFilter.exists_norm_positiveConstraint_sub_map_le`: the tail estimate
+* `SpectralFilter.norm_positiveConstraint_sub_map_le`: the tail estimate
   `eq:quasilocal-positive-tail` of Proposition 4.3 for an abstract localizing map.
 
-Each existential statement has a companion theorem at named constants: `kernelTailConst`,
+The constants are the definitions `kernelTailConst`,
 `filterTailConst`, `filterLocalityConst`, `filterLocalityRate`,
 `positiveConstraintLocalityConst` and `positiveConstraintLocalityRate`.
 
@@ -39,6 +47,8 @@ Each existential statement has a companion theorem at named constants: `kernelTa
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 open MeasureTheory Complex
 open scoped Matrix Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
@@ -49,8 +59,10 @@ namespace SpectralFilter
 /-- The kernel exponent `α = p / (p + 1)`. -/
 noncomputable def kernelExponent (p : ℕ) : ℝ := (p : ℝ) / (p + 1)
 
+theorem kernelExponent_one : kernelExponent 1 = 1 / 2 := by
+  norm_num [kernelExponent]
+
 theorem kernelExponent_pos {p : ℕ} (hp : 1 ≤ p) : 0 < kernelExponent p := by
-  have : (0 : ℝ) < p := by exact_mod_cast hp
   unfold kernelExponent; positivity
 
 theorem kernelExponent_le_one (p : ℕ) : kernelExponent p ≤ 1 := by
@@ -80,8 +92,7 @@ theorem abs_spectralKernel_le_kernelTailConst {p : ℕ} (hp : 1 ≤ p) {δ : ℝ
   have hK : 0 < K := kernelDecayConst_pos hδ
   have hc : 0 < c := kernelDecayRate_pos hp hδ
   set A := max (kernelMomentBound p δ 4) 1
-  set R := 1 + |t| with hR
-  have hR0 : 0 < R := by positivity
+  set R := 1 + |t|
   set α := kernelExponent p
   have hα : 0 < α := kernelExponent_pos hp
   have hf0 := abs_nonneg (spectralKernel p δ t)
@@ -108,15 +119,6 @@ theorem abs_spectralKernel_le_kernelTailConst {p : ℕ} (hp : 1 ≤ p) {δ : ℝ
   simp only [X, kernelTailConst, A, K]
   gcongr
 
-/-- **Kernel tail**: there is `K₀ > 0` with
-`|f(t)| ≤ K₀ (1 + |t|)^{-2} e^{-(c/2) T^α}` whenever `0 ≤ T ≤ |t|`, where `c` is the
-decay rate of Lemma 4.2. The factor `(1 + |t|)^{-2}` makes the bound integrable. -/
-theorem abs_spectralKernel_le_tail {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 < δ) :
-    ∃ K₀ : ℝ, 0 < K₀ ∧ ∀ t T : ℝ, 0 ≤ T → T ≤ |t| →
-      |spectralKernel p δ t| ≤
-        K₀ / (1 + |t|) ^ 2 * Real.exp (-(kernelDecayRate p δ / 2 * T ^ kernelExponent p)) :=
-  ⟨_, kernelTailConst_pos hδ, abs_spectralKernel_le_kernelTailConst hp hδ⟩
-
 /-- `∫ (1 + |t|)^{-2} dt < ∞`. -/
 theorem integrable_inv_one_add_abs_sq :
     Integrable fun t : ℝ => 1 / (1 + |t|) ^ 2 := by
@@ -133,7 +135,7 @@ theorem neg_mul_le_sub_mul_rpow {c l α : ℝ} (hc : 0 ≤ c) (hl : 0 ≤ l) (h�
     rcases le_total l 1 with h | h
     · have := Real.rpow_le_one hl h hα.le; linarith
     · have := Real.rpow_le_rpow_of_exponent_le h hα1; rw [Real.rpow_one] at this; linarith
-  nlinarith
+  nlinarith only [hc, this]
 
 /-! ### Localization of the filtered operator -/
 
@@ -210,7 +212,7 @@ theorem norm_filterIntegral_sub_map_le {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ 
         _ ≤ g t := by
             simp only [g]
             have : 0 ≤ ‖A‖ * (2 * K₀ * ε * (1 / (1 + |t|) ^ 2)) := by positivity
-            nlinarith
+            linarith
     · have hft := htail t T hT ht.le
       calc |spectralKernel p δ t| * ‖τ t - L (τ t)‖
           ≤ (K₀ / (1 + |t|) ^ 2 * ε) * (‖A‖ * 2) :=
@@ -222,7 +224,7 @@ theorem norm_filterIntegral_sub_map_le {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ 
               positivity
             have he : K₀ / (1 + |t|) ^ 2 * ε * (‖A‖ * 2) =
                 ‖A‖ * (2 * K₀ * ε * (1 / (1 + |t|) ^ 2)) := by ring
-            nlinarith
+            linarith
   have hgint : Integrable g :=
     (((integrable_spectralKernel hp hδ).abs.const_mul _).add
       (integrable_inv_one_add_abs_sq.const_mul _)).const_mul _
@@ -232,26 +234,6 @@ theorem norm_filterIntegral_sub_map_le {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ 
     (integrable_inv_one_add_abs_sq.const_mul _), integral_const_mul, integral_const_mul]
   simp only [filterL1, ε]
   ring
-
-/-- **Localization of the filtered operator**, explicit form (`03-quasilocal.tex`,
-`eq:quasilocal-filter-locality`, lines 285–297). There is `K₁ ≥ 0`, depending only on `p`
-and `δ`, such that for every linear map `L` on matrices, every Hermitian `H`, and every `A`:
-if `‖τ_t(A) - L τ_t(A)‖ ≤ ‖A‖ min {2, C e^{v |t| - c l}}` for all `t`, with `v, c > 0`,
-`C, l ≥ 0`, then
-`‖F(A) - L F(A)‖ ≤ ‖A‖ (C e^{-c l / 2} ‖f‖₁ + K₁ e^{-(c_f/2) (c l / (2 v))^α})`, where
-`F(A) = ∫ f(t) e^{itH} A e^{-itH} dt` and `c_f` is the kernel decay rate. -/
-theorem exists_norm_filterIntegral_sub_map_le' {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 < δ) :
-    ∃ K₁ : ℝ, 0 ≤ K₁ ∧ ∀ {n : Type*} [Fintype n] [DecidableEq n] {H : Matrix n n ℂ},
-      H.IsHermitian → ∀ (A : Matrix n n ℂ) (L : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ)
-      {C v c l : ℝ}, 0 ≤ C → 0 < v → 0 < c → 0 ≤ l →
-      (∀ t : ℝ, ‖hermitianUnitaryPath H t * A * hermitianUnitaryPath H (-t) -
-          L (hermitianUnitaryPath H t * A * hermitianUnitaryPath H (-t))‖ ≤
-        ‖A‖ * min 2 (C * Real.exp (v * |t| - c * l))) →
-      ‖filterIntegral p δ H A - L (filterIntegral p δ H A)‖ ≤
-        ‖A‖ * (C * Real.exp (-(c * l / 2)) * filterL1 p δ +
-          K₁ * Real.exp (-(kernelDecayRate p δ / 2 * (c * l / (2 * v)) ^ kernelExponent p))) :=
-  ⟨filterTailConst p δ, filterTailConst_nonneg p hδ, fun hH A L _ _ _ _ hC hv hc hl hτ =>
-    norm_filterIntegral_sub_map_le hp hδ hH A L hC hv hc hl hτ⟩
 
 /-- The prefactor `C' = C e^{c/2} ‖f‖₁ + K₁` of the stretched-exponential localization bound,
 with `K₁ = filterTailConst p δ`. -/
@@ -294,9 +276,7 @@ theorem norm_filterIntegral_sub_map_le_filterLocalityConst_mul {p : ℕ} (hp : 1
   have hα := kernelExponent_pos hp
   have hα1 := kernelExponent_le_one p
   set cf := kernelDecayRate p δ
-  have hcf : 0 < cf := kernelDecayRate_pos hp hδ
   set c₂ := min (c / 2) (cf / 2 * (c / (2 * v)) ^ α)
-  have hc₂ : 0 < c₂ := lt_min (by positivity) (by positivity)
   refine (norm_filterIntegral_sub_map_le hp hδ hH A L hC hv hc hl hτ).trans ?_
   have hl' : 0 ≤ l ^ α := Real.rpow_nonneg hl _
   have e1 : Real.exp (-(c * l / 2)) ≤ Real.exp (c / 2) * Real.exp (-(c₂ * l ^ α)) := by
@@ -317,26 +297,6 @@ theorem norm_filterIntegral_sub_map_le_filterLocalityConst_mul {p : ℕ} (hp : 1
           K₁ * Real.exp (-(c₂ * l ^ α))) := by gcongr
     _ = (C * Real.exp (c / 2) * filterL1 p δ + K₁) * Real.exp (-(c₂ * l ^ α)) * ‖A‖ := by
         ring
-
-/-- **Localization of the filtered operator** (`03-quasilocal.tex`,
-`eq:quasilocal-filter-locality`, lines 285–297): with `α = p / (p + 1)`, there are
-`C' ≥ 0` and `c' > 0`, depending only on `p, δ, C, v, c`, such that the localization
-hypothesis of `norm_filterIntegral_sub_map_le` gives
-`‖F(A) - L F(A)‖ ≤ C' e^{-c' l^α} ‖A‖`. -/
-theorem exists_norm_filterIntegral_sub_map_le {p : ℕ} (hp : 1 ≤ p) {δ : ℝ} (hδ : 0 < δ)
-    {C v c : ℝ} (hC : 0 ≤ C) (hv : 0 < v) (hc : 0 < c) :
-    ∃ C' c' : ℝ, 0 ≤ C' ∧ 0 < c' ∧ ∀ {n : Type*} [Fintype n] [DecidableEq n]
-      {H : Matrix n n ℂ}, H.IsHermitian → ∀ (A : Matrix n n ℂ)
-      (L : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) {l : ℝ}, 0 ≤ l →
-      (∀ t : ℝ, ‖hermitianUnitaryPath H t * A * hermitianUnitaryPath H (-t) -
-          L (hermitianUnitaryPath H t * A * hermitianUnitaryPath H (-t))‖ ≤
-        ‖A‖ * min 2 (C * Real.exp (v * |t| - c * l))) →
-      ‖filterIntegral p δ H A - L (filterIntegral p δ H A)‖ ≤
-        C' * Real.exp (-(c' * l ^ kernelExponent p)) * ‖A‖ :=
-  ⟨filterLocalityConst p δ C c, filterLocalityRate p δ v c,
-    filterLocalityConst_nonneg p hδ hC c, filterLocalityRate_pos hp hδ hv hc,
-    fun hH A L _ hl hτ =>
-      norm_filterIntegral_sub_map_le_filterLocalityConst_mul hp hδ hC hv hc hH A L hl hτ⟩
 
 /-- **Localization of the absolute value** (`03-quasilocal.tex`, lines 318–334): if `L` is
 a contraction, `M` and `L M` are Hermitian, and `L` fixes `|L M|`, then
@@ -381,9 +341,12 @@ theorem positiveConstraintLocalityRate_pos {p : ℕ} (hp : 1 ≤ p) {Δ v c : �
     (hv : 0 < v) (hc : 0 < c) : 0 < positiveConstraintLocalityRate p Δ v c :=
   half_pos (filterLocalityRate_pos hp (half_pos hΔ) hv hc)
 
-/-- **Tail of the positive constraints**, explicit constants (Proposition 4.3,
-`eq:quasilocal-positive-tail`, `03-quasilocal.tex`, lines 240–243 and 285–334). Under the
-hypotheses of `exists_norm_positiveConstraint_sub_map_le`,
+/-- **Tail of the positive constraints** (Proposition 4.3, `eq:quasilocal-positive-tail`,
+`03-quasilocal.tex`, lines 240–243 and 285–334), for an abstract localizing map. Fix
+`p ≥ 1`, `Δ > 0`, `J ≥ 0` and the localization constants `C ≥ 0`, `v, c > 0`. Let `H` be
+Hermitian, `‖Ω‖ = 1`, `h` Hermitian with `‖h‖ ≤ J`, `M = ∫ f(t) τ_t(h) dt - ⟨Ω, h Ω⟩ I` (with
+`δ = Δ / 2`) and `k = |M| / c_*`. Let `L` be a unital linear contraction preserving Hermitian
+matrices and fixing `|L M|`, with `‖τ_t(h) - L τ_t(h)‖ ≤ ‖h‖ min {2, C e^{v |t| - c l}}`. Then
 `‖k - L k‖ ≤ C₃ e^{-c₃ l^α}` with `C₃ = positiveConstraintLocalityConst p Δ J C c` and
 `c₃ = positiveConstraintLocalityRate p Δ v c`. -/
 theorem norm_positiveConstraint_sub_map_le {p : ℕ} (hp : 1 ≤ p) {Δ J C v c : ℝ}
@@ -447,38 +410,6 @@ theorem norm_positiveConstraint_sub_map_le {p : ℕ} (hp : 1 ≤ p) {Δ J C v c 
         gcongr; exact habs.trans (by gcongr)
     _ = cs⁻¹ * 2 * Real.sqrt (2 * cs * C' * J) *
           Real.exp (-(c' / 2 * l ^ kernelExponent p)) := by ring
-
-/-- **Tail of the positive constraints** (Proposition 4.3, `eq:quasilocal-positive-tail`,
-`03-quasilocal.tex`, lines 240–243 and 285–334), for an abstract localizing map. Fix
-`p ≥ 1`, `Δ > 0`, `J ≥ 0` and the localization constants `C ≥ 0`, `v, c > 0`. There are
-`C₃ ≥ 0`, `c₃ > 0` with the following property. Let `H` be Hermitian, `‖Ω‖ = 1`, `h`
-Hermitian with `‖h‖ ≤ J`, `M = ∫ f(t) τ_t(h) dt - ⟨Ω, h Ω⟩ I` (with `δ = Δ / 2`) and
-`k = |M| / c_*`. Let `L` be a unital linear contraction preserving Hermitian matrices and
-fixing `|L M|`, with `‖τ_t(h) - L τ_t(h)‖ ≤ ‖h‖ min {2, C e^{v |t| - c l}}`. Then
-`‖k - L k‖ ≤ C₃ e^{-c₃ l^α}`. -/
-theorem exists_norm_positiveConstraint_sub_map_le {p : ℕ} (hp : 1 ≤ p) {Δ J C v c : ℝ}
-    (hΔ : 0 < Δ) (hJ : 0 ≤ J) (hC : 0 ≤ C) (hv : 0 < v) (hc : 0 < c) :
-    ∃ C₃ c₃ : ℝ, 0 ≤ C₃ ∧ 0 < c₃ ∧ ∀ {n : Type*} [Fintype n] [DecidableEq n]
-      {H : Matrix n n ℂ} {Ω : EuclideanSpace ℂ n} {h : Matrix n n ℂ},
-      H.IsHermitian → ‖Ω‖ = 1 → h.IsHermitian → ‖h‖ ≤ J →
-      ∀ (L : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ), (∀ X, ‖L X‖ ≤ ‖X‖) → L 1 = 1 →
-      (∀ X, X.IsHermitian → (L X).IsHermitian) →
-      L (CFC.abs (L (centeredFilter p (Δ / 2) H Ω h))) =
-        CFC.abs (L (centeredFilter p (Δ / 2) H Ω h)) →
-      ∀ {l : ℝ}, 0 ≤ l →
-      (∀ t : ℝ, ‖hermitianUnitaryPath H t * h * hermitianUnitaryPath H (-t) -
-          L (hermitianUnitaryPath H t * h * hermitianUnitaryPath H (-t))‖ ≤
-        ‖h‖ * min 2 (C * Real.exp (v * |t| - c * l))) →
-      ‖positiveConstraint (positiveNormalization p (Δ / 2) J) (centeredFilter p (Δ / 2) H Ω h) -
-          L (positiveConstraint (positiveNormalization p (Δ / 2) J)
-            (centeredFilter p (Δ / 2) H Ω h))‖ ≤
-        C₃ * Real.exp (-(c₃ * l ^ kernelExponent p)) :=
-  ⟨positiveConstraintLocalityConst p Δ J C c, positiveConstraintLocalityRate p Δ v c,
-    positiveConstraintLocalityConst_nonneg p Δ J C c,
-    positiveConstraintLocalityRate_pos hp hΔ hv hc,
-    fun hH hΩ hh hhJ L hcontr hunit hherm hfix _ hl hτ =>
-      norm_positiveConstraint_sub_map_le hp hΔ hJ hC hv hc hH hΩ hh hhJ L hcontr hunit hherm
-        hfix hl hτ⟩
 
 end Matrix
 

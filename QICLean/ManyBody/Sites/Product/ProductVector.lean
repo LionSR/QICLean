@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Placement.Basic
+module
+
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.ManyBody.Sites.Support
 
 /-!
 # Product vectors
@@ -45,6 +48,8 @@ and the expectations are written `star ψ ⬝ᵥ (A *ᵥ ψ)` (TNLean's `Quantum
 - [arXiv:2011.12127](https://arxiv.org/abs/2011.12127), Appendix A, "Product states",
   `Papers/2011.12127/TN-Review-main.tex` lines 2330–2333.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -97,10 +102,8 @@ theorem productVector_pi_smul (c : V → ℂ) (φ : (v : V) → X v → ℂ) :
 rank-one outer products. -/
 theorem vecMulVec_productVector (φ : (v : V) → X v → ℂ) :
     vecMulVec (productVector φ) (star (productVector φ)) =
-      piKronecker fun v ↦ vecMulVec (φ v) (star (φ v)) := by
-  ext x y
-  simp only [vecMulVec_apply, piKronecker_apply, productVector, Pi.star_apply, star_prod,
-    ← Finset.prod_mul_distrib]
+      piKronecker fun v ↦ vecMulVec (φ v) (star (φ v)) :=
+  vecMulVec_piProd_star φ
 
 /-- The inner product of two product vectors is the product of the on-site inner products. -/
 theorem star_productVector_dotProduct [DecidableEq V] [∀ v, Fintype (X v)]

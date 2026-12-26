@@ -3,13 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.Basic
+public import QICLean.Channel.Determinant.Basic
 import QICLean.Channel.Determinant.Bound
 import QICLean.Algebra.Matrix.MatrixAux
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.InnerProductSpace.Trace
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import QICLean.Channel.Schwarz.Basic
+import Mathlib.Analysis.InnerProductSpace.Positive
+import Mathlib.Analysis.InnerProductSpace.Trace
 
 /-!
 # Hilbert--Schmidt auxiliary lemmas for determinant saturation
@@ -43,6 +47,8 @@ Hilbert--Schmidt norm computations; and an AM--GM argument upgrades
 
 quantum channel, determinant, Hilbert-Schmidt norm, standard basis, AM-GM
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators Kronecker Matrix.Norms.Frobenius
 open Matrix
@@ -80,7 +86,7 @@ private lemma norm_eq_one_of_prod_norm_eq_one
 /-- For a positive trace-preserving map with `‖det T‖ = 1`, every eigenvalue
 has modulus exactly `1`. This is the phase-spectrum step in Wolf's determinant
 extremality proof. -/
-theorem channel_all_eigenvalues_norm_one_of_positive_tracePreserving [NeZero d]
+theorem channel_all_eigenvalues_norm_one_of_positive_tracePreserving
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     (hdet : ‖channelDet T‖ = 1) :
     ∀ μ : ℂ, Module.End.HasEigenvalue T μ → ‖μ‖ = 1 := by
@@ -107,7 +113,7 @@ theorem channel_all_eigenvalues_norm_one_of_positive_tracePreserving [NeZero d]
 
 /-- CPTP specialization of
 `channel_all_eigenvalues_norm_one_of_positive_tracePreserving`. -/
-theorem channel_all_eigenvalues_norm_one [NeZero d]
+theorem channel_all_eigenvalues_norm_one
     (hT : IsChannel T) (hdet : ‖channelDet T‖ = 1) :
     ∀ μ : ℂ, Module.End.HasEigenvalue T μ → ‖μ‖ = 1 :=
   channel_all_eigenvalues_norm_one_of_positive_tracePreserving
@@ -263,7 +269,7 @@ variable {T : MatrixEnd d}
 namespace ChannelDeterminant
 namespace Internal
 
-private theorem heisenberg_dual_det_eq_one [NeZero d]
+private theorem heisenberg_dual_det_eq_one
     {T : MatrixEnd d} (hdet : ‖channelDet T‖ = 1)
     {r : ℕ} (K : Fin r → MatrixAlg d) (hK : ∀ X, T X = ∑ i, K i * X * (K i)ᴴ)
     (Td : MatrixEnd d) (hTd : ∀ X, Td X = ∑ i : Fin r, (K i)ᴴ * X * K i) :
@@ -335,12 +341,9 @@ private theorem heisenberg_dual_ks_eq_stdBasis [NeZero d]
         (Td (Matrix.stdBasis ℂ (Fin d) (Fin d) ij))ᴴ := by
   let e : Fin d × Fin d → MatrixAlg d := Matrix.stdBasis ℂ (Fin d) (Fin d)
   set L : Fin r → MatrixAlg d := fun i => (K i)ᴴ with hL_def
-  have hTd_kraus : ∀ X, Td X = Kraus.map L X := by
-    intro X
+  have hTd_kraus : ∀ X, Td X = Kraus.map L X := fun X => by
     simp only [Kraus.map, hL_def, hTd, conjTranspose_conjTranspose]
-  have hL_unital : Kraus.IsUnital L := by
-    change ∑ i, (K i)ᴴ * ((K i)ᴴ)ᴴ = 1
-    simp only [conjTranspose_conjTranspose, hK_tp]
+  have hL_unital : Kraus.IsUnital L := Kraus.isUnital_conjTranspose hK_tp
   have hdet_Td : ‖channelDet Td‖ = 1 :=
     heisenberg_dual_det_eq_one (d := d) hdet K hK Td hTd
   have hgap_psd : ∀ ij : Fin d × Fin d,
@@ -393,7 +396,7 @@ private theorem heisenberg_dual_ks_eq_stdBasis [NeZero d]
           (∑ ij : Fin d × Fin d, (Matrix.trace (Td (e ij) * (Td (e ij))ᴴ)).re) := by
       simp only [Matrix.trace_sub, Complex.sub_re, Finset.sum_sub_distrib]
     rw [hsum_eq]
-    nlinarith [hfirst, hsecond_ge]
+    linarith [hfirst, hsecond_ge]
   have hgap_trace_sum_zero : ∑ ij : Fin d × Fin d,
       (Matrix.trace (Td (e ij * (e ij)ᴴ) - Td (e ij) * (Td (e ij))ᴴ)).re = 0 :=
     le_antisymm hgap_trace_sum_le (Fintype.sum_nonneg hgap_trace_nonneg)
@@ -409,7 +412,7 @@ private theorem heisenberg_dual_ks_eq_stdBasis [NeZero d]
     Complex.ext htr_re htr_im
   exact sub_eq_zero.mp (hpsd.trace_eq_zero_iff.mp htr)
 
-private theorem heisenberg_dual_basis_commute [NeZero d]
+private theorem heisenberg_dual_basis_commute
     {r : ℕ} (K : Fin r → MatrixAlg d) (hK_tp : ∑ i : Fin r, (K i)ᴴ * K i = 1)
     (Td : MatrixEnd d) (hTd : ∀ X, Td X = ∑ i : Fin r, (K i)ᴴ * X * K i)
     (hks_stdBasis : ∀ ij : Fin d × Fin d,
@@ -420,15 +423,10 @@ private theorem heisenberg_dual_basis_commute [NeZero d]
     ∀ (ij : Fin d × Fin d) (a : Fin r),
       Matrix.stdBasis ℂ (Fin d) (Fin d) ij * K a =
         K a * Td (Matrix.stdBasis ℂ (Fin d) (Fin d) ij) := by
-  -- TODO(reorganize/513): factor out the shared `L`/`hTd_kraus`/`hL_unital` setup
-  -- instead of reconstructing it here and in `heisenberg_dual_ks_eq_stdBasis`.
   set L : Fin r → MatrixAlg d := fun i => (K i)ᴴ with hL_def
-  have hTd_kraus : ∀ X, Td X = Kraus.map L X := by
-    intro X
+  have hTd_kraus : ∀ X, Td X = Kraus.map L X := fun X => by
     simp only [Kraus.map, hL_def, hTd, conjTranspose_conjTranspose]
-  have hL_unital : Kraus.IsUnital L := by
-    change ∑ i, (K i)ᴴ * ((K i)ᴴ)ᴴ = 1
-    simp only [conjTranspose_conjTranspose, hK_tp]
+  have hL_unital : Kraus.IsUnital L := Kraus.isUnital_conjTranspose hK_tp
   intro ij
   let e : MatrixAlg d := Matrix.stdBasis ℂ (Fin d) (Fin d) ij
   let es : MatrixAlg d := Matrix.stdBasis ℂ (Fin d) (Fin d) (ij.2, ij.1)
@@ -491,8 +489,7 @@ private theorem heisenberg_dual_commute
 is multiplicative on all of `M_d(ℂ)`. This is the analytic core of
 Wolf Theorem 6.1(2). -/
 theorem heisenberg_dual_multiplicative [NeZero d]
-    {T : MatrixEnd d} (_hT : IsChannel T) (hdet : ‖channelDet T‖ = 1)
-    (_hall : ∀ μ : ℂ, Module.End.HasEigenvalue T μ → ‖μ‖ = 1)
+    {T : MatrixEnd d} (hdet : ‖channelDet T‖ = 1)
     {r : ℕ} (K : Fin r → MatrixAlg d) (hK : ∀ X, T X = ∑ i, K i * X * (K i)ᴴ)
     (hK_tp : ∑ i : Fin r, (K i)ᴴ * K i = 1)
     (Td : MatrixEnd d) (hTd : ∀ X, Td X = ∑ i : Fin r, (K i)ᴴ * X * K i) :

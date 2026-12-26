@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.CharP.Two
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import QICLean.Algebra.Module.CommonFixedSubmodule
+module
+
+public import Mathlib.Algebra.CharP.Two
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import QICLean.Algebra.Module.CommonFixedSubmodule
+public import QICLean.Algebra.Matrix.MonomialMatrix
 import QICLean.Algebra.Combinatorics.HypercubePhasePotential
-import QICLean.Algebra.Matrix.MonomialMatrix
 
 /-!
 # Common fixed subspace of a family of monomial operators on hypercube fibers
@@ -50,6 +52,8 @@ the motivating sentence is phrased without reference to a particular circuit.
 
 /-! ### Relabelling the basis -/
 
+@[expose] public section
+
 namespace Matrix
 
 section Reindex
@@ -70,7 +74,8 @@ theorem commonFixedSubmodule_reindex {J : Sort*} (e : ι ≃ κ) (M : J → Matr
   have hmul (M : Matrix ι ι ℂ) : reindex e e M *ᵥ v = (M *ᵥ (v ∘ e)) ∘ e.symm := by
     rw [reindex_apply, submatrix_mulVec_equiv]
     rfl
-  simp only [toLin'_apply, hmul, LinearEquiv.symm_symm, LinearEquiv.funCongrLeft_apply,
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hmul, LinearEquiv.symm_symm,
+    LinearEquiv.funCongrLeft_apply,
     LinearMap.funLeft, LinearMap.coe_mk, AddHom.coe_mk]
   exact forall_congr' fun j ↦ Equiv.comp_symm_eq e _ _
 
@@ -114,10 +119,6 @@ def IsTrivialHolonomy (φ : Fin r → X × (Fin r → ZMod 2) → ℂ) (x : X) :
   ∀ (j k : Fin r) (γ : Fin r → ZMod 2),
     φ j (x, γ) * φ k (x, γ + Pi.single j 1) = φ k (x, γ) * φ j (x, γ + Pi.single k 1)
 
-/-- Adding a vector of $\mathbb F_2^r$ to itself gives zero. -/
-theorem add_self_eq_zero_pi_zmod_two (γ : Fin r → ZMod 2) : γ + γ = 0 :=
-  funext fun _ ↦ CharTwo.add_self_eq_zero _
-
 variable [Fintype X] [DecidableEq X]
 
 /-- A vector fixed by every monomial operator along a fiber vanishes on the whole
@@ -128,13 +129,14 @@ theorem eq_zero_of_mem_commonFixedSubmodule_monomial_fiberFlip
     (x : X) (γ₀ : Fin r → ZMod 2) (h0 : v (x, γ₀) = 0) (γ : Fin r → ZMod 2) :
     v (x, γ) = 0 := by
   rw [LinearMap.mem_commonFixedSubmodule_iff] at hv
-  simp only [toLin'_apply, monomial_mulVec_eq_self_iff, Prod.forall, fiberFlip_apply] at hv
+  simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, monomial_mulVec_eq_self_iff, Prod.forall,
+    fiberFlip_apply] at hv
   have key : ∀ δ : Fin r → ZMod 2, v (x, γ₀ + δ) = 0 := by
     intro δ
     refine hypercube_induction (P := fun δ ↦ v (x, γ₀ + δ) = 0) (by simpa using h0) ?_ δ
     intro j δ hδ
     rw [← add_assoc, hv j x (γ₀ + δ), hδ, mul_zero]
-  simpa [← add_assoc, add_self_eq_zero_pi_zmod_two] using key (γ₀ + γ)
+  simpa [← add_assoc, ZModModule.add_self] using key (γ₀ + γ)
 
 /-- **Monomial fixed-space criterion.** For a family of involutive monomial
 operators whose permutation parts are the coordinate flips of the hypercube
@@ -154,25 +156,26 @@ theorem finrank_commonFixedSubmodule_monomial_fiberFlip
         v (x, γ + Pi.single j 1) = φ j (x, γ) * v (x, γ) := by
     intro v
     rw [hV, LinearMap.mem_commonFixedSubmodule_iff]
-    simp only [toLin'_apply, monomial_mulVec_eq_self_iff, Prod.forall, fiberFlip_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, monomial_mulVec_eq_self_iff,
+      Prod.forall, fiberFlip_apply]
   let E : V →ₗ[ℂ] ({x : X // IsTrivialHolonomy φ x} → ℂ) :=
-    { toFun := fun v x ↦ (v : X × (Fin r → ZMod 2) → ℂ) (x.1, 0)
+    { toFun := fun v x ↦ (v : X × (Fin r → ZMod 2) → ℂ) (x.val, 0)
       map_add' := fun v w ↦ rfl
       map_smul' := fun c v ↦ rfl }
   have hinj : Function.Injective E := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro v hv
     have hv0 : ∀ x : {x : X // IsTrivialHolonomy φ x},
-        (v : X × (Fin r → ZMod 2) → ℂ) (x.1, 0) = 0 :=
+        (v : X × (Fin r → ZMod 2) → ℂ) (x.val, 0) = 0 :=
       fun x ↦ congrFun hv x
     apply Subtype.ext
     funext ⟨x, γ⟩
     change (v : X × (Fin r → ZMod 2) → ℂ) (x, γ) = 0
     by_cases hx : IsTrivialHolonomy φ x
-    · exact eq_zero_of_mem_commonFixedSubmodule_monomial_fiberFlip φ v.2 x 0 (hv0 ⟨x, hx⟩) γ
+    · exact eq_zero_of_mem_commonFixedSubmodule_monomial_fiberFlip φ v.property x 0 (hv0 ⟨x, hx⟩) γ
     · simp only [IsTrivialHolonomy, not_forall] at hx
       obtain ⟨j, k, γ₀, hne⟩ := hx
-      have hfix := (hmem v).mp v.2
+      have hfix := (hmem v).mp v.property
       have h₁ : (v : X × (Fin r → ZMod 2) → ℂ) (x, γ₀ + Pi.single j 1 + Pi.single k 1) =
           (φ j (x, γ₀) * φ k (x, γ₀ + Pi.single j 1)) *
             (v : X × (Fin r → ZMod 2) → ℂ) (x, γ₀) := by
@@ -187,7 +190,7 @@ theorem finrank_commonFixedSubmodule_monomial_fiberFlip
         rcases mul_eq_mul_right_iff.mp (h₁.symm.trans h₂) with h | h
         · exact absurd h hne
         · exact h
-      exact eq_zero_of_mem_commonFixedSubmodule_monomial_fiberFlip φ v.2 x γ₀ h0 γ
+      exact eq_zero_of_mem_commonFixedSubmodule_monomial_fiberFlip φ v.property x γ₀ h0 γ
   have hsurj : Function.Surjective E := by
     intro w
     have hpot : ∀ x : X, IsTrivialHolonomy φ x →

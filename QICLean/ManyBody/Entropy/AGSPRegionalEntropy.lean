@@ -3,14 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
+public import QICLean.Entropy.VonNeumann.Entropy
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Algebra.Ring.GeomSum
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.ManyBody.Sites.RegionState
 import QICLean.ManyBody.Entropy.Filter.Prefix
-import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
 import QICLean.Channel.Schmidt.AGSPGeometricTails
-import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Algebra.Ring.GeomSum
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Channel.Schmidt.ProductOverlapBootstrap
 
 /-!
 # Regional entropy under a favorable approximate-projection tradeoff
@@ -32,9 +38,11 @@ AKLV, arXiv:1301.1162v1, Definition 2.1 (`def:AGSP`), Corollary 2.4
 of the favorable-tradeoff theorem; no Hamiltonian or geometric assumption
 is needed for the coordinate transport.
 
-Also includes the merged declarations for:
+The module also treats:
 Entropy under a favorable approximate-projection tradeoff.
 -/
+
+@[expose] public section
 
 section AGSPFavorableEntropySection
 
@@ -77,80 +85,40 @@ theorem sum_min_one_mul_pow_le (A δ : ℝ) (hA : 0 ≤ A)
       2 + 3 * log (1 + A) / (-log δ) := by
   have hx : 0 < -log δ := neg_pos.mpr (log_neg hδ0 hδ1)
   have hB : 0 ≤ log (1 + A) := log_nonneg (by linarith)
-  have hgeom := finite_geometric_sum_le hδ0.le hδ1 M
-  have hden := inv_one_sub_le_log hδ0 hδ1
-  by_cases hA1 : A ≤ 1
-  · have hlog := one_sub_inv_le_log_of_pos (by linarith : 0 < 1 + A)
-    have hsmall : A ≤ 2 * log (1 + A) := by
-      have hmul := mul_le_mul_of_nonneg_left hlog (by linarith : 0 ≤ 1 + A)
-      rw [mul_sub, mul_inv_cancel₀ (by linarith : 1 + A ≠ 0), mul_one] at hmul
-      have hb := mul_le_mul_of_nonneg_right (by linarith : 1 + A ≤ 2) hB
-      nlinarith
-    calc
-      (∑ i ∈ Finset.range M, min 1 (A * δ ^ i)) ≤
-          ∑ i ∈ Finset.range M, A * δ ^ i :=
-        Finset.sum_le_sum fun _ _ ↦ min_le_right _ _
-      _ = A * ∑ i ∈ Finset.range M, δ ^ i := (Finset.mul_sum _ _ _).symm
-      _ ≤ A * (1 + 1 / (-log δ)) :=
-        mul_le_mul_of_nonneg_left (hgeom.trans hden) hA
-      _ = A + A / (-log δ) := by ring
-      _ ≤ 1 + 2 * log (1 + A) / (-log δ) :=
-        add_le_add hA1 (div_le_div_of_nonneg_right hsmall hx.le)
-      _ ≤ 2 + 3 * log (1 + A) / (-log δ) := by
-        have hratio : 0 ≤ log (1 + A) / (-log δ) := div_nonneg hB hx.le
-        rw [mul_div_assoc, mul_div_assoc]
-        linarith
-  · have hApos : 0 < A := by linarith
-    have hlogA : 0 ≤ log A := log_nonneg (by linarith)
-    have hlogAB : log A ≤ log (1 + A) :=
-      log_le_log hApos (by linarith)
-    have hhalf : 1 / 2 ≤ log (1 + A) := by
-      have htwo := one_sub_inv_le_log_of_pos (by norm_num : (0 : ℝ) < 2)
-      norm_num at htwo
-      exact htwo.trans (log_le_log (by norm_num) (by linarith))
-    let a : ℕ := ⌈log A / (-log δ)⌉₊
-    have hale : log A / (-log δ) ≤ (a : ℝ) := Nat.le_ceil _
-    have halt : (a : ℝ) ≤ log A / (-log δ) + 1 :=
-      (Nat.ceil_lt_add_one (div_nonneg hlogA hx.le)).le
-    have hstart : A * δ ^ a ≤ 1 := by
-      apply (log_nonpos_iff (mul_nonneg hA (pow_nonneg hδ0.le a))).mp
-      rw [log_mul hApos.ne' (pow_pos hδ0 a).ne', log_pow]
-      have hmul := (div_le_iff₀ hx).mp hale
-      nlinarith
-    have hmass : (∑ i ∈ Finset.range M, min 1 (A * δ ^ i)) ≤
-        (a : ℝ) + 1 / (1 - δ) := by
-      by_cases hMa : M ≤ a
-      · calc
-          _ ≤ ∑ _i ∈ Finset.range M, (1 : ℝ) :=
-            Finset.sum_le_sum fun _ _ ↦ min_le_left _ _
-          _ = (M : ℝ) := by simp
-          _ ≤ (a : ℝ) := by exact_mod_cast hMa
-          _ ≤ (a : ℝ) + 1 / (1 - δ) := le_add_of_nonneg_right (by positivity)
-      · have hM : M = a + (M - a) := by omega
-        rw [hM, Finset.sum_range_add]
-        have hhead : (∑ i ∈ Finset.range a, min 1 (A * δ ^ i)) ≤ (a : ℝ) := by
-          calc
-            _ ≤ ∑ _i ∈ Finset.range a, (1 : ℝ) :=
-              Finset.sum_le_sum fun _ _ ↦ min_le_left _ _
-            _ = _ := by simp
-        have htail : (∑ i ∈ Finset.range (M - a), min 1 (A * δ ^ (a + i))) ≤
-            1 / (1 - δ) := by
-          refine (Finset.sum_le_sum fun i _ ↦ ?_).trans
-            (finite_geometric_sum_le hδ0.le hδ1 (M - a))
-          calc
-            min 1 (A * δ ^ (a + i)) ≤ A * δ ^ (a + i) := min_le_right _ _
-            _ = (A * δ ^ a) * δ ^ i := by rw [pow_add]; ring
-            _ ≤ δ ^ i := by
-              simpa using mul_le_mul_of_nonneg_right hstart (pow_nonneg hδ0.le i)
-        exact add_le_add hhead htail
-    calc
-      _ ≤ (a : ℝ) + 1 / (1 - δ) := hmass
-      _ ≤ (log A / (-log δ) + 1) + (1 + 1 / (-log δ)) :=
-        add_le_add halt hden
-      _ = 2 + (log A + 1) / (-log δ) := by ring
-      _ ≤ 2 + 3 * log (1 + A) / (-log δ) := by
-        refine add_le_add le_rfl ?_
-        exact div_le_div_of_nonneg_right (by linarith) hx.le
+  have hδA : 0 < 1 + A := by linarith
+  -- From the index `a` on, the terms are at most `A / (1 + A)` times a geometric sequence.
+  let a : ℕ := ⌈log (1 + A) / (-log δ)⌉₊
+  have ha : (a : ℝ) ≤ log (1 + A) / (-log δ) + 1 :=
+    (Nat.ceil_lt_add_one (div_nonneg hB hx.le)).le
+  have hpow : δ ^ a ≤ (1 + A)⁻¹ := by
+    have h : log (1 + A) ≤ a * -log δ := (div_le_iff₀ hx).mp (Nat.le_ceil _)
+    rw [← log_le_log_iff (pow_pos hδ0 a) (inv_pos.mpr hδA), log_pow, log_inv]
+    linarith
+  have hr : A * δ ^ a ≤ 1 - (1 + A)⁻¹ :=
+    (mul_le_mul_of_nonneg_left hpow hA).trans_eq (by field_simp; ring)
+  have hr1 : 1 - (1 + A)⁻¹ ≤ 1 := sub_le_self _ (inv_pos.mpr hδA).le
+  have hrlog := one_sub_inv_le_log_of_pos hδA
+  calc
+    _ ≤ ∑ i ∈ Finset.range (a + M), min 1 (A * δ ^ i) :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (Nat.le_add_left M a))
+        fun _ _ _ ↦ by positivity
+    _ ≤ (∑ _i ∈ Finset.range a, 1) + ∑ i ∈ Finset.range M, A * δ ^ a * δ ^ i := by
+      rw [Finset.sum_range_add]
+      gcongr with i _ i _
+      · exact min_le_left _ _
+      · exact (min_le_right _ _).trans_eq (by rw [pow_add, mul_assoc])
+    _ ≤ a + (1 - (1 + A)⁻¹) * (1 + 1 / (-log δ)) := by
+      rw [Finset.sum_const, Finset.card_range, nsmul_one, ← Finset.mul_sum]
+      gcongr
+      · exact (by positivity : 0 ≤ A * δ ^ a).trans hr
+      · exact (finite_geometric_sum_le hδ0.le hδ1 M).trans (inv_one_sub_le_log hδ0 hδ1)
+    _ ≤ (log (1 + A) / (-log δ) + 1) + (1 + log (1 + A) / (-log δ)) := by
+      rw [mul_add, mul_one, mul_one_div]
+      gcongr
+    _ ≤ _ := by
+      have := div_nonneg hB hx.le
+      rw [mul_div_assoc]
+      linarith
 
 end Real
 
@@ -185,7 +153,7 @@ private theorem favorable_geometric_coefficient_le_four_log
       (Real.log 2 + θ * Real.log (D : ℝ)) / (1 - θ) ≤
         2 * Real.log (D : ℝ) := by
     apply (div_le_iff₀ hden).2
-    nlinarith
+    linarith
   change 2 * Real.log (D : ℝ) +
       (Real.log 2 + θ * Real.log (D : ℝ)) / (1 - θ) ≤
     4 * Real.log (D : ℝ)
@@ -214,7 +182,7 @@ private theorem Matrix.vonNeumannEntropy_le_four_log_of_geometric_eigenvalue_tai
       Fintype.card m = 1 * Fintype.card m := (one_mul _).symm
       _ ≤ D * Fintype.card m := Nat.mul_le_mul_right _ (by omega)
       _ ≤ D ^ Fintype.card m := Nat.mul_le_pow (by omega) _
-      _ ≤ D ^ (2 + Fintype.card m) := pow_le_pow_right' (by omega) (by omega)
+      _ ≤ D ^ (2 + Fintype.card m) := pow_le_pow_right (by omega) (by omega)
   case hsum =>
     simpa [htr] using hρ.isHermitian.sum_eigenvalues₀_filter_le 0
   case hp =>
@@ -317,7 +285,7 @@ A unit product vector with nonzero overlap with an invariant unit vector gives
 an entropy bound with an additive logarithm of the operator Schmidt rank. The
 operator need not satisfy the favorable rank-times-shrinking tradeoff.
 
-**Local fix (general entropy estimate):** The estimate has the necessary additive
+**Corrected (false-source, general entropy estimate):** The estimate has the necessary additive
 term missing from AKLV, arXiv:1301.1162v1, Lemma 2.3 (`lem:S`), lines 339–348.
 The printed formula and its Bell-vector counterexample remain documented in
 `docs/paper-gaps/aklv13_entropy_small_shrinking.tex`. The invariant-line
@@ -382,7 +350,7 @@ private theorem entropy_le_of_actual_product_overlap
   have hμ0 : 0 < μ := norm_pos_iff.mpr ha
   have hμ1 : μ ≤ 1 := by simpa only [hΓ, hφ, mul_one] using norm_inner_le_norm Γ φ
   let A : ℝ := (1 - μ ^ 2) / μ ^ 2
-  have hA : 0 ≤ A := div_nonneg (by nlinarith) (sq_nonneg μ)
+  have hA : 0 ≤ A := div_nonneg (by nlinarith only [hμ0, hμ1]) (sq_nonneg μ)
   have hAeq : 1 + A = 1 / μ ^ 2 := by
     dsimp only [A]
     field_simp [hμ0.ne']
@@ -414,7 +382,7 @@ private theorem entropy_le_of_actual_product_overlap
       (Nat.pow_le_pow_left (by omega : 2 ≤ D) _)
   have hraw := Entropy.probabilityEntropy_le_of_rankTailBounds
     (M := Fintype.card m) p (fun i ↦ D ^ i) (fun i ↦ min 1 (A * δ ^ i)) hp hsum
-    (by simp) (fun i _ ↦ pow_le_pow_right' (by omega) (Nat.le_succ i))
+    (by simp) (fun i _ ↦ pow_le_pow_right (by omega) (Nat.le_succ i))
     hcover (fun i _ ↦ htail i)
   have hDreal : 0 < (D : ℝ) := by exact_mod_cast (by omega : 0 < D)
   have hratio (i : ℕ) :
@@ -441,7 +409,7 @@ private theorem entropy_le_of_actual_product_overlap
   rw [vonNeumannEntropy_eq_probabilityEntropy_eigenvalues₀]
   change Entropy.probabilityEntropy p ≤ _
   have hrest : 0 ≤ 7 * Real.log (D : ℝ) := by positivity
-  nlinarith only [hraw, hcost, hcomp, hrest]
+  linarith only [hraw, hcost, hcomp, hrest]
 
 /-- A corrected general invariant-line entropy bound, with an explicit additive
 logarithmic rank cost. A unit rank-one vector is precisely a unit product vector.

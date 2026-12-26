@@ -3,14 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
-import QICLean.Analysis.Calculus.Kernel
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
+public import QICLean.Analysis.Calculus.Kernel
+import Mathlib.Algebra.Order.Star.Real
+import Aesop.Main
 
 /-!
 # The Gaussian–Cauchy transform and the negative-frequency cutoff
@@ -54,6 +59,8 @@ Moved from TNLean, `TNLean/Lattice/GaussianCauchyKernel.lean`, `GaussianCauchyNo
 `GaussianFrequencyClusteringRate.lean` at commit `e113e005`. Changes: namespace `GaussianFilter` in
 place of `TNLean.Lattice`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -528,7 +535,7 @@ theorem exists_gaussianFrequencyClusteringRate
       _ = -κ * ℓ := by ring
   have hquarter : Real.exp (-ℓ / 4) ≤ Real.exp (-κ * ℓ) := by
     apply Real.exp_le_exp.mpr
-    nlinarith [mul_le_mul_of_nonneg_right hκquarter hℓpos.le]
+    linarith [mul_le_mul_of_nonneg_right hκquarter hℓpos.le]
   have hlinear : ℓ ≤ 4 * Real.exp (ℓ / 4) := by
     have hexp := Real.add_one_le_exp (ℓ / 4)
     linarith
@@ -562,7 +569,7 @@ theorem exists_gaussianFrequencyClusteringRate
     _ ≤ C * (m + 1) * Real.exp (-κ * ℓ) := by
       apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
       dsimp only [C]
-      nlinarith [mul_nonneg hc hv.le, mul_nonneg (mul_nonneg hc hv.le) hm]
+      linarith [mul_nonneg hc hv.le, mul_nonneg (mul_nonneg hc hv.le) hm]
 
 end GaussianFilter
 

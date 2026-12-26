@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Group.Action.Pretransitive
-import Mathlib.GroupTheory.GroupAction.Defs
+module
+
+public import Mathlib.Algebra.Group.Action.Pretransitive
+public import Mathlib.GroupTheory.GroupAction.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Stabilizer representatives and transition elements
@@ -31,6 +34,8 @@ Moved from TNLean, `TNLean/Algebra/StabilizerTransition.lean` at commit `49b78ed
 (Apache-2.0).
 Changes: the `TNLean` namespace prefix is dropped.
 -/
+
+@[expose] public section
 
 variable (G X : Type*) [Group G] [MulAction G X]
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
+module
+
+public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
+public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
 import QICLean.Analysis.Order.ProjectionQuadraticBound
-import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
 
 /-!
 # The original physical gap in the common replica coordinates
@@ -21,6 +23,8 @@ Source: *A two-dimensional area law from a global spectral gap*, September 24,
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 universe u
 
 noncomputable section
@@ -35,12 +39,6 @@ variable [∀ x, Fintype (β x)] [∀ x, DecidableEq (β x)]
 variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
 
 local notation "ι₀" => addedSiteSpace (addedSiteSpace β C) R
-
-local instance globalDefectMass_decidableEqPhysical :
-    DecidableEq ((x : V) → β x) := Fintype.decidablePiFintype
-
-local instance globalDefectMass_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι₀) := Fintype.decidablePiFintype
 
 /-- The original replica-averaged physical Hamiltonian, with both auxiliary
 identities, in the same global configuration coordinates as the metric.
@@ -93,7 +91,7 @@ theorem globalReplicaLowDefectProjection_gap_mass_ge
     simpa only [hS₀] using symProj_mulVec_mem
       (replicaJointCopyPerm ((x : V) → β x) C R k) (fun x => v₀ x) σ
   have hmass := replicaLowDefectProjection_gap_mass_ge hgap hΩ hg hk
-    ellC ellR hτ v₀ hv₀ hperm hC₀ hR₀
+    ellC ellR hτ v₀ hv₀ ⟨hperm, hC₀, hR₀⟩
   have hquad (A : Matrix ((Fin k → (x : V) → β x) × ((Fin k → C) × (Fin k → R)))
       ((Fin k → (x : V) → β x) × ((Fin k → C) × (Fin k → R))) ℂ) :
       star v₀ ⬝ᵥ (A *ᵥ v₀) = star v ⬝ᵥ (A.submatrix e e *ᵥ v) := by

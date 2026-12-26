@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.Typical.Spectrum
+module
+
+public import QICLean.Entropy.Typical.Spectrum
+public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.VonNeumann.EntropyDecomposition
 
 /-!
@@ -25,6 +28,8 @@ OpenAI, *A two-dimensional area law from a global spectral gap* (September 24,
 
 Independently formalized from the manuscript; no upstream Lean proof text reused.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.
@@ -51,6 +56,11 @@ def IsHermitian.spectralSelection (hρ : ρ.IsHermitian) (E : Finset n) : Matrix
 OpenAI area-law manuscript, `comparator:typical-set`. -/
 def IsHermitian.spectralRestrictionMass (hρ : ρ.IsHermitian) (E : Finset n) : ℝ :=
   ∑ i ∈ E, hρ.eigenvalues i
+
+/-- A spectral restriction of positive mass retains some eigenvalue. -/
+theorem IsHermitian.nonempty_of_spectralRestrictionMass_pos {hρ : ρ.IsHermitian} {E : Finset n}
+    (h : 0 < hρ.spectralRestrictionMass E) : E.Nonempty :=
+  Finset.ne_empty_iff_nonempty.mp fun he ↦ by simp [he, IsHermitian.spectralRestrictionMass] at h
 
 /-- The selected normalized spectrum, extended by zero on the other eigenspaces.
 OpenAI area-law manuscript, `comparator:typical-set`. -/
@@ -133,7 +143,7 @@ theorem IsHermitian.normalizedSpectralRestriction_eq (hρ : ρ.IsHermitian) (E :
 theorem PosSemidef.spectralRestrictionMass_le_one (hρ : ρ.PosSemidef)
     (htr : ρ.trace = 1) (E : Finset n) : hρ.isHermitian.spectralRestrictionMass E ≤ 1 := by
   rw [IsHermitian.spectralRestrictionMass,
-    ← posSemidef_trace_one_eigenvalues_sum_one hρ htr]
+    ← hρ.isHermitian.sum_eigenvalues_eq_one htr]
   exact Finset.sum_le_sum_of_subset_of_nonneg E.subset_univ
     (fun i _ _ ↦ hρ.eigenvalues_nonneg i)
 

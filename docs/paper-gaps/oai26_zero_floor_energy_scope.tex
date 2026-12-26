@@ -29,34 +29,18 @@ $\phi$ satisfies
 The source takes a compact limit of regularized maximizing families,
 proves that the limiting maximal output norm is positive, and then passes
 the energy and overlap bounds through normalization.\footnote{Source
-\leanid{exists_maximizer_energy}, lines 62--109 of
+\texttt{exists\_maximizer\_energy}, lines 62--109 of
 \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/MathematicalPhysics/PEPSFilters/EnergyOptimizer.lean}{EnergyOptimizer.lean}.
 The positive-regularization estimate is
-\leanid{exists_regularized_maximizer_energy}, lines 29--60.}
-
-\section{The preserved coarse estimate}
-
-The original statements apply to arbitrary finite sites and supported
-Hermitian terms $H=\sum_i h_i$, with $\|h_i\|\le c_0$ and
-$H\Omega=E_0\Omega$, where $\Omega\ne0$. They assume nested regions,
-$0<a_j\le1/2$, and that each support $S_i$ is split by at most one region.
-If $C_j$ is the set of terms split by $D_j$, their energy budget is
-\begin{align}
-  B_{\mathrm{coarse}}
-    &=\sum_j4a_j^2\sum_{i\in C_j}(\dim\mathcal H_{S_i})^2c_0.
-    \label{eq:zero_floor_coarse_constant}
-\end{align}
-One floor-zero norm maximizer has nonzero output and normalized energy
-excess at most $B_{\mathrm{coarse}}$.\footnote{The unchanged declarations are
-\leanid{Entropy.exists_max_feasible_chain_zero_floor_energy} and
-\leanid{Entropy.exists_max_feasible_chain_zero_floor_normalized_energy}
-in \doclink{QICLean/ManyBody/Entropy/Filter/ZeroFloorEnergy}.}
-These statements retain their original hypotheses and conclusions.
+\texttt{exists\_regularized\_maximizer\_energy}, lines 29--60.}
 
 \section{The sharp arbitrary-site estimate}
 
-The sharp statements allow $0<a_j\le1$ under the same nesting,
-single-split and eigenvector hypotheses. Define
+The statements apply to arbitrary finite sites and supported Hermitian
+terms $H=\sum_i h_i$, with $\|h_i\|\le c_0$ and $H\Omega=E_0\Omega$,
+where $\Omega\ne0$. They assume nested regions, $0<a_j\le1$, and that
+each support $S_i$ is split by at most one region. Let $C_j$ be the set
+of terms split by $D_j$, and define
 \begin{align}
   d_{ij}&=\dim\mathcal H_{S_i\cap D_j},\notag\\
   B_{\mathrm{in}}&=\sum_j a_j^2\sum_{i\in C_j}d_{ij}^2c_0.
@@ -87,12 +71,9 @@ unit norm and absolute energy error at most $B_{\mathrm{in}}$.
 No gap, ground-state assumption or normalized input is needed for this
 assertion. Empty filter chains and empty interaction families are
 allowed; no separate sign assumption on $c_0$ is imposed.\footnote{The
-sharp zero-floor declarations are
-\leanid{Entropy.exists_max_feasible_chain_zero_floor_abs_energy_sharp}
-and
+sharp zero-floor declaration is
 \leanid{Entropy.exists_max_feasible_chain_zero_floor_normalized_abs_energy_sharp}.
-They use the same closed-condition limit and nonvanishing results as
-the coarse statements.}
+}
 For a normalized input and a positive full-system gap, the gap estimate
 also yields overlap squared at least $1-B_{\mathrm{in}}/\Delta$ for
 this same chosen output.

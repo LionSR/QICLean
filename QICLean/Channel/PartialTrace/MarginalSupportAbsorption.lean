@@ -3,11 +3,14 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.OperatorSchmidt.Basic
-import QICLean.Analysis.FunctionalCalculus.CfcKronecker
+module
+
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import QICLean.Analysis.Projection.PosSemidefSupport
 import QICLean.Analysis.Support.MarginalSupport
 import QICLean.Analysis.Support.Compression
-import QICLean.Algebra.PartialTrace
 import QICLean.Algebra.Matrix.MatrixRankBaseChange
 
 /-!
@@ -17,7 +20,7 @@ This file proves that the support projector of a bipartite marginal, tensored
 with the identity on the discarded factor, fixes the original positive
 semidefinite operator on both sides.
 
-The left-partial-trace counterpart in `TNLean.Analysis.MarginalSupport` lifts a
+The left-partial-trace counterpart in `QICLean.Analysis.Support.MarginalSupport` lifts a
 matrix as \(\mathbf 1_L\otimes M_R\), whereas the identities here trace the
 right factor and lift a matrix as \(M_L\otimes\mathbf 1_R\).  Exchanging these
 two forms requires conjugating every operator by the tensor-factor swap; neither
@@ -52,6 +55,8 @@ form is a specialization of the other on the product index \(L\times R\).
 * arXiv:1606.00608, Appendix D.2, lines 2225--2235: the bipartite state
   identity and the support-projector absorption identity.
 -/
+
+@[expose] public section
 
 section MarginalSupportAbsorption
 

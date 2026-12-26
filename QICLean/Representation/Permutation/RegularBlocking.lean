@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Group.Action.End
-import Mathlib.Algebra.Group.Action.Pi
-import Mathlib.Algebra.Group.Action.Prod
+module
+
+public import Mathlib.Algebra.Group.Action.End
+public import Mathlib.Algebra.Group.Action.Pi
+public import Mathlib.Algebra.Group.Action.Prod
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.Matrix.MonomialMatrix
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
@@ -34,6 +38,8 @@ Moved from TNLean, `TNLean/Algebra/RegularRepresentationBlocking.lean` at commit
 - [arXiv:1001.3807](https://arxiv.org/abs/1001.3807) -- N. Schuch, J. I. Cirac,
   D. Pérez-García, *PEPS as ground states: degeneracy and topology*
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker
 

@@ -3,8 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.BoundarySDP.GramMeshes
+public import QICLean.Channel.BoundarySDP.Basic
 import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
-import QICLean.Channel.BoundarySDP.GramMeshes
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
+import QICLean.Channel.Choi.TraceNormNet
 
 /-!
 # Semidefinite minimization and density repair
@@ -15,6 +24,8 @@ Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 Moved from TNLean,
 `TNLean/MPS/AreaLaw/GroundStateAlgorithm/BoundarySDP/SemidefiniteRepair.lean` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
@@ -119,7 +130,7 @@ theorem gramCertificateMesh_error_le
       gcongr
     _ = gramCertificateMesh ι C ζ *
         ((Fintype.card ι : ℝ) * (2 * √C + 1)) := by ring
-    _ ≤ ζ := by nlinarith
+    _ ≤ ζ := by nlinarith only [hζ, hmesh, hidentity]
 
 /-- The canonical Gram coordinate-grid order is positive. -/
 theorem gramCertificateGridOrder_pos
@@ -151,13 +162,13 @@ theorem exists_mem_gramCertificateGrid
   have hmesh : 0 < gramCertificateMesh ι C ζ := gramCertificateMesh_pos hζ
   have hentry : ∀ i j, ‖R i j‖ ≤ √C := by
     intro i j
-    nlinarith [hR i j, Real.sq_sqrt hC.le, norm_nonneg (R i j), Real.sqrt_nonneg C]
+    nlinarith only [hR i j, Real.sq_sqrt hC.le, Real.sqrt_nonneg C]
   have hratio : √C / gramCertificateMesh ι C ζ ≤ M := by
     exact Nat.le_ceil _
   have hround : √C / M ≤ gramCertificateMesh ι C ζ := by
     rw [div_le_iff₀ hMreal]
     have := (div_le_iff₀ hmesh).mp hratio
-    nlinarith
+    linarith
   obtain ⟨Q, hQ, hclose⟩ :=
     exists_mem_complexMatrixGrid hM (Real.sqrt_pos.2 hC) R hentry
   refine ⟨Q, hQ, fun i j ↦ ?_⟩
@@ -229,11 +240,7 @@ theorem exists_finset_density_traceNorm_net
       dsimp only [rep]
       rw [dite_eq_left hgood]
     have hrev : traceNorm (X - rep X) ≤ δ := by
-      rw [hrepdef]
-      have heq : X - Classical.choose hgood =
-          (-1 : ℂ) • (Classical.choose hgood - X) := by module
-      rw [heq, traceNorm_smul]
-      norm_num
+      rw [hrepdef, traceNorm_sub_comm]
       exact hrep
     calc
       traceNorm (σ - rep X) =
@@ -375,11 +382,7 @@ theorem exists_finset_approx_compressed_boundary_minimizer
       Z hσ.1.isHermitian X hX η).mpr
         ⟨_P, _Q, hσ.2.2.1, hσ.2.2.2.1, hσ.2.2.2.2.1, hσ.2.2.2.2.2.1⟩
   obtain ⟨ρ, hρN, hσρ⟩ := hNcover σ hσ.1 hσ.2.1
-  have hρσ : traceNorm (ρ - σ) ≤ 2 * δ := by
-    have heq : ρ - σ = (-1 : ℂ) • (σ - ρ) := by module
-    rw [heq, traceNorm_smul]
-    norm_num
-    exact hσρ
+  have hρσ : traceNorm (ρ - σ) ≤ 2 * δ := traceNorm_sub_comm ρ σ ▸ hσρ
   have hmap : traceNorm
       (compressedBoundaryLM Z ρ - compressedBoundaryLM Z σ) ≤ 2 * δ :=
     (compressedBoundaryLM_distance_le Z hZ σ ρ).trans hρσ
@@ -678,14 +681,14 @@ theorem exists_density_traceNorm_sub_le_of_neg_le_minEigenvalue
     rw [abs_of_nonpos]
     · ring
     · apply sub_nonpos.mpr
-      nlinarith [mul_nonneg (Nat.cast_nonneg (Fintype.card n)) hε]
+      linarith [mul_nonneg (Nat.cast_nonneg (Fintype.card n)) hε]
   refine ⟨A₀, hA₀, hA₀trace, ?_⟩
   calc
     traceNorm (A₀ - A) =
         traceNorm ((A₀ - B) + (B - A)) := by congr 1; abel
     _ ≤ traceNorm (A₀ - B) + traceNorm (B - A) :=
       traceNorm_add_le _ _
-    _ ≤ 2 * Fintype.card n * ε := by rw [hA₀B, hBA]; nlinarith
+    _ ≤ 2 * Fintype.card n * ε := by rw [hA₀B, hBA]; linarith
 
 /-- A Hermitian matrix with trace defect at most `κ` and least eigenvalue at least
 `-ε` can be repaired to an exact density within trace-norm distance

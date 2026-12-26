@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Topology.Order.Basic
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Topology.Order.Basic
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Range projectors through a supported Gram inverse
@@ -19,7 +21,6 @@ For three maps with a common factorization `T J₁ = C = L J₂`, the product of
 projections minus the third factors through an exact mixed-Gram residual,
 `P_T P_L - P_C = T H_T R H_L L†`. Its norm is at most `‖T‖ ‖H_T‖ ‖H_L‖ ‖L‖ ‖R‖`, so uniformly
 bounded maps and supported inverses turn a vanishing residual into a vanishing projection defect.
-This extends `ContinuousLinearMap.injectiveRangeProjector_comp_sub_of_factorizations`.
 
 These are algebraic identities and norm consequences reconstructed for the projector comparison
 in Nachtergaele, arXiv:cond-mat/9410110, Lemma `commutation` (ii), lines 2442--2531.
@@ -35,6 +36,8 @@ the two files are merged; docstrings rewritten.
 * `ContinuousLinearMap.norm_starProjection_comp_sub_le_of_supported_factorization`
 * `ContinuousLinearMap.tendsto_norm_starProjection_comp_sub_zero_of_supported_factorizations`
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 namespace ContinuousLinearMap
@@ -152,11 +155,11 @@ theorem tendsto_norm_starProjection_comp_sub_zero_of_supported_factorizations
     {ι : Type*} {l : Filter ι} {𝕜 : Type*} [RCLike 𝕜]
     {E G W F : ι → Type*}
     [∀ i, NormedAddCommGroup (E i)] [∀ i, InnerProductSpace 𝕜 (E i)]
-    [∀ i, FiniteDimensional 𝕜 (E i)] [∀ i, CompleteSpace (E i)]
+    [∀ i, FiniteDimensional 𝕜 (E i)]
     [∀ i, NormedAddCommGroup (G i)] [∀ i, InnerProductSpace 𝕜 (G i)]
     [∀ i, FiniteDimensional 𝕜 (G i)] [∀ i, CompleteSpace (G i)]
     [∀ i, NormedAddCommGroup (W i)] [∀ i, InnerProductSpace 𝕜 (W i)]
-    [∀ i, FiniteDimensional 𝕜 (W i)] [∀ i, CompleteSpace (W i)]
+    [∀ i, FiniteDimensional 𝕜 (W i)]
     [∀ i, NormedAddCommGroup (F i)] [∀ i, InnerProductSpace 𝕜 (F i)]
     [∀ i, CompleteSpace (F i)]
     (T : (i : ι) → E i →L[𝕜] F i) (L : (i : ι) → G i →L[𝕜] F i)

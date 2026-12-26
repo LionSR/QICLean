@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Normed.Lp.Matrix
+public import QICLean.Algebra.StarSubalgebra.Isotypic
+public import QICLean.Representation.Character.Projector
 import QICLean.Algebra.StarSubalgebra.BlockDiagonal
-import QICLean.Representation.Character.Delta
-import Mathlib.Analysis.Normed.Lp.Matrix
 import Mathlib.Analysis.InnerProductSpace.Trace
 
 /-!
@@ -41,6 +44,8 @@ Changes: the two modules are merged.
   decomposition of a unitary representation of a finite group, with its multiplicities.
 -/
 
+@[expose] public section
+
 open scoped Matrix Pointwise
 namespace Subrepresentation
 variable {k G V : Type*} [Field k] [Monoid G] [AddCommGroup V] [Module k V]
@@ -50,28 +55,9 @@ variable {k G V : Type*} [Field k] [Monoid G] [AddCommGroup V] [Module k V]
 This is the converse to `isIrreducible_toRepresentation_of_isAtom`, used to identify
 the group and algebra notions of irreducible summand in SCP10, Section 4.1. -/
 theorem isAtom_of_isIrreducible_toRepresentation (S : Subrepresentation ρ)
-    [S.toRepresentation.IsIrreducible] : IsAtom S := by
-  refine ⟨?_, ?_⟩
-  · intro hS
-    have := Representation.nontrivial_of_isIrreducible S.toRepresentation
-    obtain ⟨v, hv⟩ := exists_ne (0 : S.toSubmodule)
-    have hmem : (v : V) ∈ (⊥ : Subrepresentation ρ) := hS ▸ v.2
-    exact hv (Subtype.ext ((Submodule.mem_bot k).mp hmem))
-  · intro T hT
-    let T' : Subrepresentation S.toRepresentation :=
-      { toSubmodule := T.toSubmodule.comap S.toSubmodule.subtype
-        apply_mem_toSubmodule := fun g v hv => T.apply_mem_toSubmodule g hv }
-    rcases IsSimpleOrder.eq_bot_or_eq_top T' with h | h
-    · apply Subrepresentation.toSubmodule_injective
-      apply (Submodule.eq_bot_iff _).mpr
-      intro v hv
-      have hv' : (⟨v, hT.le hv⟩ : S.toSubmodule) ∈ T' := hv
-      rw [h] at hv'
-      exact congrArg Subtype.val ((Submodule.mem_bot k).mp hv')
-    · exfalso
-      exact (not_le_of_gt hT) fun v hv => by
-        have hv' : (⟨v, hv⟩ : S.toSubmodule) ∈ T' := by rw [h]; exact Submodule.mem_top
-        exact hv'
+    [h : S.toRepresentation.IsIrreducible] : IsAtom S :=
+  Set.isSimpleOrder_Iic_iff_isAtom.mp (S.mapIic.isSimpleOrder_iff.mp h)
+
 end Subrepresentation
 
 namespace Representation
@@ -245,8 +231,8 @@ theorem sameIsotype_generatedMatrixStarAlgebra_iff
       (isIntertwiner_generatedMatrixStarAlgebra_iff U hU S T f).mp hf
     let F : IntertwiningMap S.toRepresentation T.toRepresentation :=
       { toLinearMap := (f.comp S.toSubmodule.subtype).codRestrict T.toSubmodule
-          fun x => hmap (Submodule.mem_map_of_mem x.2)
-        isIntertwining' := fun g => LinearMap.ext fun x => Subtype.ext (hcomm g x x.2) }
+          fun x => hmap (Submodule.mem_map_of_mem x.property)
+        isIntertwining' := fun g => LinearMap.ext fun x => Subtype.ext (hcomm g x x.property) }
     have hF : F ≠ 0 := by
       intro hz
       apply hne
@@ -265,7 +251,7 @@ theorem sameIsotype_generatedMatrixStarAlgebra_iff
       ⟨?_, ?_⟩, ?_⟩
     · rintro x ⟨y, hy, rfl⟩
       rw [hf ⟨y, hy⟩]
-      exact (e ⟨y, hy⟩).2
+      exact (e ⟨y, hy⟩).property
     · intro g x hx
       change f (S.toRepresentation g ⟨x, hx⟩ : EuclideanSpace ℂ n) = _
       rw [hf, hf ⟨x, hx⟩]
@@ -274,7 +260,7 @@ theorem sameIsotype_generatedMatrixStarAlgebra_iff
     · intro hz
       have := Representation.nontrivial_of_isIrreducible S.toRepresentation
       obtain ⟨x, hx⟩ := exists_ne (0 : S.toSubmodule)
-      have hzero : e x = 0 := Subtype.ext (by simpa [hf x] using hz x x.2)
+      have hzero : e x = 0 := Subtype.ext (by simpa [hf x] using hz x x.property)
       exact hx (e.toLinearEquiv.map_eq_zero_iff.mp hzero)
 
 /-- A finite-dimensional unitary representation of a finite group admits an orthonormal

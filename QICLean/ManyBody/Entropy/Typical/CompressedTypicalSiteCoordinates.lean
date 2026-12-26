@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.CompressedSiteCoordinates
-import Mathlib.Logic.Equiv.Basic
-import QICLean.ManyBody.Entropy.Typical.RegionTypicalState
-import QICLean.Entropy.Typical.PureCompression
-import QICLean.ManyBody.Sites.RegionState
+module
+
+public import QICLean.ManyBody.Sites.CompressedSiteCoordinates
+public import Mathlib.Logic.Equiv.Basic
+public import QICLean.ManyBody.Entropy.Typical.RegionTypicalState
+public import QICLean.Entropy.Typical.PureCompression
+public import QICLean.ManyBody.Sites.RegionState
 
 /-!
 # Physical sites and the compressed auxiliary coordinate
@@ -25,6 +27,8 @@ agrees with the regional coordinates of the actual compressed vector.
   source commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 
 -/
+
+@[expose] public section
 
 section CompressedTypicalRegionalMarginal
 

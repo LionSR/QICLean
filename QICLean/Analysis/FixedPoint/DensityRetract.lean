@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Order.DensityMatrix
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
+module
+
+public import QICLean.Analysis.Order.DensityMatrix
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Abs
 
 /-!
 # Preparatory maps for a retraction onto the density matrices
@@ -13,6 +15,8 @@ This file begins the explicit retraction route toward Brouwer fixed points on
 `densityMatrices D` by constructing the Hermitian trace-one recentering map.
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Matrix
 
@@ -20,14 +24,14 @@ variable {D : ℕ}
 
 /-- Recenter a matrix to a Hermitian trace-one matrix by shifting its Hermitian part by a scalar
 multiple of the identity. -/
-noncomputable def hermitianTraceOnePart [NeZero D]
+noncomputable def hermitianTraceOnePart
     (A : Matrix (Fin D) (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ :=
   let H : Matrix (Fin D) (Fin D) ℂ := (selfAdjointPart ℝ A : Matrix (Fin D) (Fin D) ℂ)
   let c : ℝ := (1 - (Matrix.trace H).re) / D
   H + (c : ℂ) • 1
 
 @[simp]
-theorem hermitianTraceOnePart_isHermitian [NeZero D]
+theorem hermitianTraceOnePart_isHermitian
     (A : Matrix (Fin D) (Fin D) ℂ) :
     (hermitianTraceOnePart A).IsHermitian := by
   classical
@@ -95,7 +99,7 @@ theorem trace_hermitianTraceOnePart [NeZero D]
 
 /-- Explicit retraction candidate onto the density matrices: Hermitian trace-one recentering,
 then normalized positive part. -/
-noncomputable def densityRetract [NeZero D]
+noncomputable def densityRetract
     (A : Matrix (Fin D) (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ :=
   let B := hermitianTraceOnePart A
   let P := CFC.abs B + B
@@ -131,7 +135,7 @@ theorem densityRetract_den_ne_zero [NeZero D]
   exact trace_cfcAbs_add_self_ne_zero_of_trace_one
     (trace_hermitianTraceOnePart (D := D) A)
 
-theorem continuous_hermitianTraceOnePart [NeZero D] :
+theorem continuous_hermitianTraceOnePart :
     Continuous (hermitianTraceOnePart (D := D)) := by
   let H : Matrix (Fin D) (Fin D) ℂ → Matrix (Fin D) (Fin D) ℂ :=
     fun A => (selfAdjointPart ℝ A : Matrix (Fin D) (Fin D) ℂ)

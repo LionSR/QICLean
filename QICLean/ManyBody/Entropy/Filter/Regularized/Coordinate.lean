@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
 
 /-!
 # A unitary change of one regularized density
@@ -19,6 +22,8 @@ Source: OpenAI `03-patches.tex`, lines 134–146, commit
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Matrix
 
@@ -31,8 +36,8 @@ variable {m : ℕ} (regions : Fin m → Finset V)
 open Classical in
 /-- Conjugate exactly one indexed density, including when regions repeat. -/
 noncomputable def regularizedPatchCoordinateUpdate
-    (x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)
-    (j : Fin m) (U : Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ) :=
+    (x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)
+    (j : Fin m) (U : Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ) :=
   Function.update x j (U * x j * star U)
 
 private theorem density_conjugate {n : Type*} [Fintype n] [DecidableEq n]
@@ -48,9 +53,9 @@ omit [Fintype V] in
 open Classical in
 /-- A unitary change of one density remains in the same feasible set. -/
 theorem regularizedPatchCoordinateUpdate_mem
-    {x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ}
+    {x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ}
     (hx : x ∈ regularizedPatchDomain regions) (j : Fin m)
-    (U : unitary (Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)) :
+    (U : unitary (Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)) :
     regularizedPatchCoordinateUpdate regions x j U ∈ regularizedPatchDomain regions := by
   classical
   intro k
@@ -65,9 +70,9 @@ open Classical in
 /-- The shifted real power conjugates exactly, with no nonsingularity requirement
 on the density. -/
 theorem regularizedPatchCoordinateUpdate_rpow (a : Fin m → ℝ) {b : ℝ} (hb : 0 < b)
-    {x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ}
+    {x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ}
     (hx : x ∈ regularizedPatchDomain regions) (j : Fin m)
-    (U : unitary (Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)) :
+    (U : unitary (Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)) :
     (regularizedPatchCoordinateUpdate regions x j U j + b • 1) ^ (-(a j) / 2) =
       (U : Matrix _ _ ℂ) * (x j + b • 1) ^ (-(a j) / 2) * star (U : Matrix _ _ ℂ) := by
   classical
@@ -78,7 +83,9 @@ theorem regularizedPatchCoordinateUpdate_rpow (a : Fin m → ℝ) {b : ℝ} (hb 
   rw [← hs]
   exact Matrix.rpow_conj_unitary ((hx j).1.add_smul_one_posDef hb).posSemidef _ U
 
-private noncomputable def reverseProductInsertion {n : Type*} [Fintype n] [DecidableEq n]
+/-- The product of the matrices `f` in decreasing order of the index, as a linear function of the
+factor number `j`. -/
+noncomputable def reverseProductInsertion {n : Type*} [Fintype n] [DecidableEq n]
     (f : Fin m → Matrix n n ℂ) (j : Fin m) : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ := by
   classical
   have hj : (List.finRange m).reverse.idxOf j < m := by
@@ -91,8 +98,9 @@ private noncomputable def reverseProductInsertion {n : Type*} [Fintype n] [Decid
       map_smul' := fun c K ↦ by
         simp [(List.nodup_reverse.mpr (List.nodup_finRange m)).map_update, List.prod_set, hj] }
 
-private noncomputable def dependentRegionLiftLinear (R : Finset V) :
-    Matrix ((v : R) → Out v.1) ((v : R) → Out v.1) ℂ →ₗ[ℂ]
+/-- The placement of an operator of the region `R` on all sites, as a linear map. -/
+noncomputable def dependentRegionLiftLinear (R : Finset V) :
+    Matrix ((v : R) → Out v.val) ((v : R) → Out v.val) ℂ →ₗ[ℂ]
       Matrix ((v : V) → Out v)
         ((v : V) → Out v) ℂ where
   toFun := ManyBody.place R
@@ -110,8 +118,8 @@ open Classical in
 regularized filter product and apply it to the original vector. -/
 noncomputable def regularizedPatchInsertion (a : Fin m → ℝ) (b : ℝ)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    (x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)
-    (j : Fin m) : Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ →ₗ[ℂ]
+    (x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)
+    (j : Fin m) : Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ →ₗ[ℂ]
       EuclideanSpace ℂ ((v : V) → Out v) :=
   ((LinearMap.applyₗ Ω).comp Matrix.toEuclideanLin.toLinearMap).comp
     ((reverseProductInsertion (regularizedPatchFilter regions a b x) j).comp
@@ -121,8 +129,8 @@ open Classical in
 /-- The insertion formula explicitly uses the original reverse ordered product. -/
 theorem regularizedPatchInsertion_apply (a : Fin m → ℝ) (b : ℝ)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    (x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)
-    (j : Fin m) (K : Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ) :
+    (x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)
+    (j : Fin m) (K : Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ) :
     regularizedPatchInsertion regions a b Ω x j K = WithLp.toLp 2
       (((List.ofFn (Function.update (regularizedPatchFilter regions a b x) j
         (ManyBody.place (regions j) K))).reverse).prod *ᵥ Ω) := by
@@ -134,9 +142,9 @@ open Classical in
 /-- Changing a density changes only the corresponding factor in the ordered filtered output. -/
 theorem regularizedPatchOutput_coordinateUpdate (a : Fin m → ℝ) {b : ℝ} (hb : 0 < b)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    {x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ}
+    {x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ}
     (hx : x ∈ regularizedPatchDomain regions) (j : Fin m)
-    (U : unitary (Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)) :
+    (U : unitary (Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)) :
     regularizedPatchOutput regions a b Ω (regularizedPatchCoordinateUpdate regions x j U) =
       regularizedPatchInsertion regions a b Ω x j
         ((U : Matrix _ _ ℂ) * (x j + b • 1) ^ (-(a j) / 2) * star (U : Matrix _ _ ℂ)) := by
@@ -156,7 +164,7 @@ open Classical in
 /-- Inserting the unchanged local power recovers the ordered filtered output. -/
 theorem regularizedPatchInsertion_self (a : Fin m → ℝ) (b : ℝ)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    (x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)
+    (x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)
     (j : Fin m) :
     regularizedPatchInsertion regions a b Ω x j ((x j + b • 1) ^ (-(a j) / 2)) =
       regularizedPatchOutput regions a b Ω x := by

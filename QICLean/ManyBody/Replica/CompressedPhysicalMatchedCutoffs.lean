@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Typical.CompressedPhysicalRegions
+module
+
+public import QICLean.ManyBody.Entropy.Typical.CompressedPhysicalRegions
+public import QICLean.Representation.Permutation.SchurSurprisal
+public import QICLean.Representation.TensorPower.Action
 import QICLean.ManyBody.Replica.Label.SubsystemLabelCoordinates
+import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
 
 /-!
 # Matched cutoffs in the original physical dimensions
@@ -28,6 +33,8 @@ vector, or new auxiliary label is supplied or selected.
   `comparator:actual-cutoffs`, manuscript revision
   `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker symmDiff ComplexOrder
 open Matrix PermutationRepresentation TensorPower

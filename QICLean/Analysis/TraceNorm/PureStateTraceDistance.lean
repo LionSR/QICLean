@@ -3,13 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.TraceDistance
-import QICLean.Analysis.Norm.FrobeniusHilbert
+module
+
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Tactic.Module
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
+import Aesop.Main
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Trace distance of two pure states
@@ -36,6 +40,8 @@ identities `P Q P = s P` and `Q P Q = s Q` give `(P - Q)³ = (1 - s) (P - Q)`, s
   minus their squared overlap." The proof here is written from the paper.
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 section WeightedPureStateTraceNorm
 
@@ -329,7 +335,7 @@ theorem traceDistance_vecMulVec_le_norm_sub {ψ φ : EuclideanSpace ℂ n} (hψ 
     ring
   refine Real.sqrt_le_iff.mpr ⟨norm_nonneg _, ?_⟩
   rw [hsq]
-  nlinarith [sq_nonneg (1 - ‖⟪ψ, φ⟫_ℂ‖)]
+  linarith [sq_nonneg (1 - ‖⟪ψ, φ⟫_ℂ‖)]
 
 /-- The squared trace distance between two normalized Gram matrices `X Xᴴ` and `Y Yᴴ` is at most
 the squared Frobenius norm `‖X - Y‖_F²`. -/
@@ -400,7 +406,7 @@ theorem traceDistance_gram_squared {m n : Type*} [Fintype m] [Fintype n] [Decida
     calc
       _ ≤ ∑ ij : m × n, 2 * (‖X' ij.1 ij.2‖ ^ 2 + ‖Y' ij.1 ij.2‖ ^ 2) :=
         Finset.sum_le_sum fun ij _ => by
-          nlinarith only [sq_nonneg (‖X' ij.1 ij.2‖ - ‖Y' ij.1 ij.2‖)]
+          linarith only [sq_nonneg (‖X' ij.1 ij.2‖ - ‖Y' ij.1 ij.2‖)]
       _ = 2 * (frobeniusNormSq X' + frobeniusNormSq Y') := by
         simp only [Fintype.sum_prod_type, frobeniusNormSq_eq_sum_norm_sq, mul_add,
           Finset.sum_add_distrib, ← Finset.mul_sum]
@@ -420,7 +426,7 @@ theorem traceDistance_gram_squared {m n : Type*} [Fintype m] [Fintype n] [Decida
   change (traceDistance A B) ^ 2 ≤ _
   simp only [Fintype.sum_prod_type] at hsquare
   rw [← he] at hsquare
-  nlinarith only [hsquare, hbound]
+  linarith only [hsquare, hbound]
 
 end Matrix
 

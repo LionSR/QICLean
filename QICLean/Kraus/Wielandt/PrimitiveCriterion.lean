@@ -3,9 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Tactic.TFAE
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
 import QICLean.Kraus.Wielandt.KrausIterateChoi
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
-import Mathlib.Tactic.TFAE
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
 
 /-!
 # Wolf's primitive-channel criterion
@@ -25,6 +32,8 @@ predicate `IsPrimitive` records only triviality of the peripheral spectrum.
 Source: `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 829--833
 and 904--984.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder
 

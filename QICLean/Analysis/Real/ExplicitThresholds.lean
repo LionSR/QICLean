@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.Complex.Exponential
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Algebra.Order.Floor.Semiring
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Explicit thresholds for elementary limits
@@ -62,6 +65,8 @@ Moved from TNLean, `TNLean/Algebra/ExplicitThresholds.lean`,
 `TNLean/Algebra/ExpMulSubMonotone.lean` and `TNLean/Algebra/CeilScaling.lean` at commit
 `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Nat
 
@@ -156,7 +161,7 @@ theorem log_pow_le_rpow_div_logPowRate_pow {a x : ℝ} (ha : 0 < a) (hx : 1 ≤ 
   have hexp : logPowRate a k * k ≤ a / 2 := by
     unfold logPowRate
     rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) two_pos]
-    nlinarith
+    linarith
   calc log x ^ k ≤ (x ^ logPowRate a k / logPowRate a k) ^ k :=
         pow_le_pow_left₀ (log_nonneg hx) hlog k
     _ = x ^ (logPowRate a k * k) / logPowRate a k ^ k := by

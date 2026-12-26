@@ -3,13 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Tactic.Abel
-import QICLean.Analysis.Calculus.CauchyTransform
-import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
-import QICLean.Spectral.Filter.PositiveReplacement
-import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+module
+
+public import Mathlib.Tactic.Abel
+public import QICLean.Analysis.Calculus.CauchyTransform
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.ManyBody.Hamiltonian.GaussianFilter
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.Spectral.Filter.PositiveReplacement
+import Aesop.Main
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Negative frequencies and connected ground correlations
@@ -48,6 +53,8 @@ GaussianConnectedCorrelation}.lean`. Changes: namespace `ManyBody`; the vector e
 evolution is spelled `heisenbergEvolution`; the Gaussian tail uses
 `GaussianFilter.measure_compl_Icc_le`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -197,7 +204,6 @@ section SharpNegativeFrequency
 
 open Matrix
 open scoped Matrix.Norms.L2Operator InnerProductSpace
-
 
 namespace ManyBody
 
@@ -404,7 +410,7 @@ theorem continuous_gaussianNegativeFrequencyIntegrand
   apply Continuous.fun_smul
   · exact (by fun_prop : Continuous fun t : ℝ ↦ (ε : ℂ) - Complex.I * t).inv₀
       (cauchyDenominator_ne_zero hε)
-  · exact SpectralFilter.continuous_hermitianUnitaryPath_conj H A
+  · exact SpectralFilter.continuous_hermitianUnitaryPath_conj H H A
 
 /-- Unitary conjugation bounds the integrand by the inverse positive
 regularizer times the observable norm. Source: Hastings–Koma,
@@ -414,7 +420,7 @@ theorem norm_gaussianNegativeFrequencyIntegrand_le
     {ε : ℝ} (hε : 0 < ε) (t : ℝ) :
     ‖gaussianNegativeFrequencyIntegrand H A ε t‖ ≤ ε⁻¹ * ‖A‖ := by
   rw [gaussianNegativeFrequencyIntegrand, norm_smul, heisenbergEvolution,
-    SpectralFilter.norm_hermitianUnitaryPath_conj hH A t]
+    SpectralFilter.norm_hermitianUnitaryPath_conj hH hH A t]
   exact mul_le_mul_of_nonneg_right (norm_inv_cauchyDenominator_le hε t) (norm_nonneg A)
 
 /-- The operator-valued integrand is Bochner integrable for every
@@ -539,7 +545,7 @@ private theorem exp_sub_one_le_mul_exp (x : ℝ) :
     Real.exp x - 1 ≤ x * Real.exp x := by
   have h := mul_le_mul_of_nonneg_right (Real.add_one_le_exp (-x)) (Real.exp_pos x).le
   rw [← Real.exp_add, neg_add_cancel, Real.exp_zero] at h
-  nlinarith
+  linarith
 
 /-- If `‖[A(t), B]‖ ≤ C (e^{v|t|} - 1)` for all `t`, then the commutator of the regularized
 negative-frequency operator with `B` is bounded by
@@ -576,7 +582,7 @@ theorem norm_commutator_gaussianNegativeFrequencyOperator_le
       _ ≤ ‖a t‖ * ‖B‖ + ‖B‖ * ‖a t‖ :=
         add_le_add (norm_mul_le _ _) (norm_mul_le _ _)
       _ = D := by
-        rw [SpectralFilter.norm_hermitianUnitaryPath_conj hH A t]
+        rw [SpectralFilter.norm_hermitianUnitaryPath_conj hH hH A t]
         dsimp only [D]
         ring
   have hshort (t : ℝ) (ht : t ∈ Set.Icc (-T) T) : ‖L (f t)‖ ≤ M := by
@@ -646,7 +652,6 @@ section GroundLimits
 open MeasureTheory ProbabilityTheory Complex Matrix Filter
 open scoped Matrix.Norms.L2Operator InnerProductSpace NNReal Topology
 
-
 namespace ManyBody
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
@@ -656,8 +661,7 @@ local notation "L" => Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)
 private theorem inner_adjoint_matrix (A : Matrix n n ℂ)
     (x y : EuclideanSpace ℂ n) :
     ⟪x, L Aᴴ y⟫_ℂ = star ⟪y, L A x⟫_ℂ := by
-  rw [← Matrix.star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint,
-    ContinuousLinearMap.adjoint_inner_right]
+  rw [← Matrix.inner_toEuclideanCLM_left]
   exact (inner_conj_symm (L A x) y).symm
 
 private theorem star_inner_matrix (A : Matrix n n ℂ)
@@ -802,14 +806,12 @@ theorem exists_gaussianNegativeFrequency_ground_commutator_limit
         (nhdsWithin 0 (Set.Ioi 0)) (𝓝 z) ∧
       ‖⟪ψ, L (A * B) ψ⟫_ℂ - z‖ ≤
         2 * Real.exp (-q / 2) * ‖A‖ * ‖B‖ * ‖ψ‖ ^ 2 := by
-  have hψ : ψ ∈ groundSpace H E₀ := hline ▸ Submodule.mem_span_singleton_self ψ
   obtain ⟨ξ, η, hξ, hη, hsmall, herror⟩ :=
     exists_gaussianNegativeFrequency_ground_limits hq hΔ hH hgap hline A hcenter
   let z := ⟪η, L B ψ⟫_ℂ - ⟪L Bᴴ ψ, ξ⟫_ℂ
   have hmove (M : Matrix n n ℂ) (x y : EuclideanSpace ℂ n) :
       ⟪L Mᴴ x, y⟫_ℂ = ⟪x, L M y⟫_ℂ := by
-    rw [← Matrix.star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint,
-      ContinuousLinearMap.adjoint_inner_left]
+    rw [Matrix.inner_toEuclideanCLM_left, conjTranspose_conjTranspose]
   refine ⟨z, ?_, ?_⟩
   · have h := (hη.inner (𝕜 := ℂ) (tendsto_const_nhds (x := L B ψ))).sub
       ((tendsto_const_nhds (x := L Bᴴ ψ)).inner (𝕜 := ℂ) hξ)
@@ -856,7 +858,6 @@ section ConnectedCorrelation
 open MeasureTheory ProbabilityTheory Matrix GaussianFilter Filter
 open scoped Matrix.Norms.L2Operator InnerProductSpace NNReal Topology
 
-
 namespace ManyBody
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
@@ -882,7 +883,6 @@ theorem norm_centered_ground_correlation_le_gaussian
       (2 * Real.exp (-q / 2) * ‖A‖ * ‖B‖ +
         kernel h⁻¹ 0 * (C * v * Real.exp (v * T) +
           (2 * ‖A‖ * ‖B‖ / T) * Real.exp (-T ^ 2 / (2 * (h : ℝ))))) * ‖ψ‖ ^ 2 := by
-  have hψ : ψ ∈ groundSpace H E₀ := hline ▸ Submodule.mem_span_singleton_self ψ
   let h := (q / Δ ^ 2).toNNReal
   let K := kernel h⁻¹ 0 * (C * v * Real.exp (v * T) +
     (2 * ‖A‖ * ‖B‖ / T) * Real.exp (-T ^ 2 / (2 * (h : ℝ))))

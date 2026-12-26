@@ -3,17 +3,20 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Dimension.Free
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Dimension.Free
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import QICLean.Init.EmptyIndex
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.Data.Matrix.Basic
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Matrix.Reindex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Operator-Schmidt rank
@@ -73,6 +76,8 @@ of the operator blocks.
 * G. De las Cuevas, T. Drescher, and T. Netzer, arXiv:1903.05373,
   definition of operator-Schmidt rank preceding Theorem 1.
 -/
+
+@[expose] public section
 
 section Basic
 
@@ -246,7 +251,8 @@ theorem card_le_operatorSchmidtRank_of_linearIndependent
       _ = ∑ t, (if t = t₀ then (1 : R) else 0) • B t := Finset.sum_congr rfl fun t _ ↦ by
           have h1 := LinearMap.congr_fun hg (Module.Basis.span hA t)
           rw [LinearMap.comp_apply, Submodule.coe_subtype, Module.Basis.coord_apply,
-            Module.Basis.repr_self, Module.Basis.span_apply, Finsupp.single_apply, eq_comm] at h1
+            Module.Basis.repr_self, Module.Basis.span_apply, Finsupp.single_apply,
+            eq_comm (a := t₀), eq_comm] at h1
           rw [h1]
       _ = B t₀ := by simp
   let B' : ι → LinearMap.range (operatorSchmidtMap M) := fun t ↦ ⟨B t, hmem t⟩

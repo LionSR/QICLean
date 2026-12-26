@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.SchurWeyl.Casimir
+module
+
+public import QICLean.Representation.SchurWeyl.Casimir
+import QICLean.Representation.SchurWeyl.HookDimension
 
 /-!
 # The star operator on a removable-row branch
@@ -27,6 +30,8 @@ star operator `J = (1/k) ∑_{j<k} U((j k))` has eigenvalue `(λ_i - i)/k` on th
 * `PermutationRepresentation.starOp φ` — the normalized star operator `J`.
 * `PermutationRepresentation.starOp_mul_branch` — **the eigenvalue on a branch**.
 -/
+
+@[expose] public section
 
 open Finset PermutationRepresentation MonoidAlgebra TensorPower
 
@@ -102,7 +107,7 @@ theorem sum_rowPairs_sub (q : ℕ) (g : Fin q → ℂ) :
     rw [sum_const, nsmul_eq_mul, mul_comm]
     congr 1
     rw [show univ.filter (fun b : Fin q => a < b) = Finset.Ioi a by ext; simp, Fin.card_Ioi]
-    have := a.2
+    have := a.isLt
     rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
     push_cast; ring
   have h2 : ∑ a : Fin q, ∑ b ∈ univ.filter (fun b => a < b), g b =

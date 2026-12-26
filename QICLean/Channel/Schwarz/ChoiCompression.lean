@@ -3,12 +3,16 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import QICLean.Channel.Schmidt.Rank
-import QICLean.Channel.Schwarz.PositiveOnAbelian.Basic
-import QICLean.Channel.Schwarz.TwoPositive
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Channel.Schwarz.TwoPositive
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Channel.Choi.Rectangular
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Choi compression for the rank-one test
@@ -65,44 +69,10 @@ has component $d^{-1/2}X_{a,p}$ at $(a,p)$.
   Proposition 3.1, equation (3.4)][Wolf2012QChannels]
 -/
 
+@[expose] public section
+
 open scoped Matrix BigOperators ComplexOrder
 open Matrix Finset
-
-namespace Matrix
-
-/-- Over finite complex coordinates, nonnegative quadratic forms imply positive
-semidefiniteness; the Hermitian part follows from complex polarization. -/
-theorem posSemidef_of_dotProduct_mulVec_nonneg_complex
-    {n : Type*} [Fintype n] {M : Matrix n n ℂ}
-    (hM : ∀ x : n → ℂ, (0 : ℂ) ≤ star x ⬝ᵥ (M *ᵥ x)) : M.PosSemidef := by
-  classical
-  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ hM
-  rw [← Matrix.isSymmetric_toEuclideanLin_iff]
-  have hpos : (Matrix.toEuclideanLin M).IsPositive := by
-    rw [LinearMap.isPositive_iff_complex]
-    intro x
-    have hx_nonneg : (0 : ℂ) ≤ star x.ofLp ⬝ᵥ (M *ᵥ x.ofLp) := hM x.ofLp
-    have hx_real :
-        star (star x.ofLp ⬝ᵥ (M *ᵥ x.ofLp)) =
-          star x.ofLp ⬝ᵥ (M *ᵥ x.ofLp) := by
-      rw [RCLike.star_def]
-      exact RCLike.conj_eq_iff_im.mpr (RCLike.nonneg_iff.mp hx_nonneg).2
-    have hinner :
-        inner ℂ ((Matrix.toEuclideanLin M) x) x =
-          star (star x.ofLp ⬝ᵥ (M *ᵥ x.ofLp)) := by
-      change inner ℂ (((Matrix.toLpLin 2 2) M) x) x =
-        star (star x.ofLp ⬝ᵥ (M *ᵥ x.ofLp))
-      rw [Matrix.toLpLin_apply, EuclideanSpace.inner_eq_star_dotProduct]
-      rw [dotProduct_comm]
-      simp [dotProduct, mul_comm]
-    constructor
-    · rw [hinner, hx_real]
-      exact RCLike.conj_eq_iff_re.mp (by simpa [RCLike.star_def] using hx_real)
-    · rw [hinner, hx_real]
-      exact (RCLike.nonneg_iff.mp hx_nonneg).1
-  exact hpos.isSymmetric
-
-end Matrix
 
 namespace Submodule
 
@@ -159,7 +129,7 @@ theorem exists_mul_conjTranspose_of_isHermitian_idempotent_rank
   have hp : p.IsSymmetricProjection := by
     constructor
     · change Matrix.toEuclideanLin P * Matrix.toEuclideanLin P = Matrix.toEuclideanLin P
-      rw [Module.End.mul_eq_comp, ← Matrix.toEuclideanLin_mul, hP_idem]
+      rw [Module.End.mul_eq_comp, ← Matrix.toLpLin_mul_same, hP_idem]
     · exact (Matrix.isSymmetric_toEuclideanLin_iff (A := P)).mpr hP
   obtain ⟨horth, hp_eq⟩ :=
     LinearMap.isSymmetricProjection_iff_eq_coe_starProjection_range.mp hp
@@ -216,22 +186,6 @@ theorem exists_mul_conjTranspose_of_isHermitian_idempotent_rank
       hstar_linear
     _ = Matrix.toEuclideanLin (V * Vᴴ) := hsum_rankOne.symm
 
-/-- The linear map represented by a rectangular product is the composition of
-the two represented linear maps. -/
-lemma toEuclideanLin_mul_rect {D k : ℕ}
-    (P : Matrix (Fin D) (Fin D) ℂ) (X : Matrix (Fin D) (Fin k) ℂ) :
-    Matrix.toEuclideanLin (P * X) =
-      (Matrix.toEuclideanLin P).comp (Matrix.toEuclideanLin X) := by
-  change Matrix.toLin (EuclideanSpace.basisFun (Fin k) ℂ).toBasis
-      (EuclideanSpace.basisFun (Fin D) ℂ).toBasis (P * X) =
-    (Matrix.toLin (EuclideanSpace.basisFun (Fin D) ℂ).toBasis
-      (EuclideanSpace.basisFun (Fin D) ℂ).toBasis P).comp
-      (Matrix.toLin (EuclideanSpace.basisFun (Fin k) ℂ).toBasis
-        (EuclideanSpace.basisFun (Fin D) ℂ).toBasis X)
-  exact Matrix.toLin_mul (EuclideanSpace.basisFun (Fin k) ℂ).toBasis
-    (EuclideanSpace.basisFun (Fin D) ℂ).toBasis
-    (EuclideanSpace.basisFun (Fin D) ℂ).toBasis P X
-
 /-- If `k ≤ D`, then every rectangular matrix `X : M_{D,k}(ℂ)` is fixed by
 some rank-`k` Hermitian idempotent on the left.  The projection is the
 orthogonal projection onto a `k`-dimensional subspace containing the column
@@ -267,7 +221,7 @@ theorem exists_isHermitian_idempotent_rank_mul_eq_self
   · exact (Matrix.isSymmetric_toEuclideanLin_iff (A := P)).mp
       (by simpa [P, p] using U.starProjection_isSymmetric)
   · apply Matrix.toEuclideanLin.injective
-    rw [toEuclideanLin_mul_rect]
+    rw [Matrix.toLpLin_mul_same]
     have hp : p.IsSymmetricProjection := by
       dsimp [p]
       exact Submodule.isSymmetricProjection_starProjection U
@@ -292,7 +246,7 @@ theorem exists_isHermitian_idempotent_rank_mul_eq_self
         _ = U := by simp [p, Submodule.range_starProjection U]
     rw [hrank_range0, hrange, hUfin]
   · apply Matrix.toEuclideanLin.injective
-    rw [toEuclideanLin_mul_rect]
+    rw [Matrix.toLpLin_mul_same]
     ext v
     have hvW : Matrix.toEuclideanLin X v ∈ W := by
       exact ⟨v, rfl⟩
@@ -392,29 +346,6 @@ theorem rightTensorMatrix_mul_choiMatrix_mul_conjTranspose_rectangular
     simp [Ne.symm hx]
   · simp
 
-/-- A right-factor Choi-sandwich quadratic form is the Choi form on the pullback. -/
-theorem rightTensor_choiMatrix_quadraticForm_eq_rectangular
-    (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
-    (X : Matrix (Fin d) (Fin k) ℂ) (η : Fin d' × Fin k → ℂ) :
-    star η ⬝ᵥ
-        ((rightTensorMatrix (d' := d') X * ChoiRectangular.choiMatrix T *
-            (rightTensorMatrix (d' := d') X)ᴴ) *ᵥ η) =
-      star ((rightTensorMatrix (d' := d') X)ᴴ *ᵥ η) ⬝ᵥ
-        (ChoiRectangular.choiMatrix T *ᵥ
-          ((rightTensorMatrix (d' := d') X)ᴴ *ᵥ η)) := by
-  have hmul :
-      ((rightTensorMatrix (d' := d') X * ChoiRectangular.choiMatrix T *
-          (rightTensorMatrix (d' := d') X)ᴴ) *ᵥ η) =
-        rightTensorMatrix (d' := d') X *ᵥ
-          (ChoiRectangular.choiMatrix T *ᵥ
-            ((rightTensorMatrix (d' := d') X)ᴴ *ᵥ η)) := by
-    simp [Matrix.mulVec_mulVec, Matrix.mul_assoc]
-  have hstar :
-      star ((rightTensorMatrix (d' := d') X)ᴴ *ᵥ η) =
-        star η ᵥ* rightTensorMatrix (d' := d') X := by
-    rw [Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose]
-  rw [hmul, Matrix.dotProduct_mulVec, ← hstar]
-
 /-- A right-compression quadratic form is the Choi form on the adjoint pullback. -/
 theorem rightCompression_quadraticForm_eq_choiMatrix_quadraticForm_rectangular
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
@@ -424,7 +355,8 @@ theorem rightCompression_quadraticForm_eq_choiMatrix_quadraticForm_rectangular
         (ChoiRectangular.choiMatrix T *ᵥ
           ((rightTensorMatrix (d' := d') X)ᴴ *ᵥ η)) := by
   rw [← rightTensorMatrix_mul_choiMatrix_mul_conjTranspose_rectangular (T := T) (X := X)]
-  exact rightTensor_choiMatrix_quadraticForm_eq_rectangular T X η
+  rw [Matrix.star_mulVec, Matrix.conjTranspose_conjTranspose, ← Matrix.dotProduct_mulVec,
+    Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc]
 
 /-- The coefficient matrix of an adjoint right-tensor pullback is the compressed
 vector's coefficient matrix times the adjoint right-factor matrix. -/
@@ -589,51 +521,26 @@ theorem tensorMapIdLM_rankOne_eq_rightCompression
     Matrix.tensorMapIdLM (δ := Fin k) T
         (Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X))) =
       rightCompression T X := by
-  classical
   ext ⟨i, p⟩ ⟨j, q⟩
-  let c : ℂ := (1 : ℂ) / ((d : ℝ).sqrt : ℂ)
   have hblock :
       (Matrix.of fun a b =>
           Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X))
             (a, p) (b, q)) =
-        ∑ a : Fin d, ∑ b : Fin d,
-          (X a p * star (X b q)) • Matrix.bipartiteSlice (Matrix.omegaProj d) a b := by
-    calc
-      (Matrix.of fun a b =>
-          Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X))
-            (a, p) (b, q))
-          = Matrix.of fun a b => (X a p * star (X b q)) * (c * star c) := by
-            ext a b
-            simp [compressedOmegaVector, c, Matrix.vecMulVec_apply]
-            ring
-      _ = ∑ a : Fin d, ∑ b : Fin d,
-          (X a p * star (X b q)) • Matrix.bipartiteSlice (Matrix.omegaProj d) a b := by
-            rw [Matrix.matrix_eq_sum_single
-              (Matrix.of fun a b => (X a p * star (X b q)) * (c * star c))]
-            simp [MaximallyEntangled.omegaSlice_eq_single, c, Matrix.smul_single,
-              smul_eq_mul]
-  calc
-    Matrix.tensorMapIdLM (δ := Fin k) T
-        (Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X)))
-        (i, p) (j, q)
-        = T (Matrix.of fun a b =>
-            Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X))
-              (a, p) (b, q)) i j := rfl
-    _ = T (∑ a : Fin d, ∑ b : Fin d,
-          (X a p * star (X b q)) • Matrix.bipartiteSlice (Matrix.omegaProj d) a b) i j := by
-        rw [hblock]
-    _ = (∑ a : Fin d, ∑ b : Fin d,
-          (X a p * star (X b q)) • T (Matrix.bipartiteSlice (Matrix.omegaProj d) a b)) i j := by
-        simp [map_sum]
-    _ = rightCompression T X (i, p) (j, q) := by
-        rw [rightCompression_apply]
-        simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
-          ChoiRectangular.choiMatrix_apply]
-        apply Finset.sum_congr rfl
-        intro a _
-        apply Finset.sum_congr rfl
-        intro b _
-        ring_nf
+        ∑ a, ∑ b, (X a p * star (X b q) * (d : ℂ)⁻¹) • Matrix.single a b (1 : ℂ) := by
+    simp only [Matrix.smul_single, smul_eq_mul, mul_one]
+    refine Eq.trans ?_ (Matrix.matrix_eq_sum_single
+      (Matrix.of fun a b ↦ X a p * star (X b q) * (d : ℂ)⁻¹))
+    ext a b
+    simp [compressedOmegaVector, Matrix.vecMulVec_apply,
+      ← MaximallyEntangled.inv_sqrt_mul_inv_sqrt]
+    ring
+  change T (Matrix.of fun a b =>
+    Matrix.vecMulVec (compressedOmegaVector X) (star (compressedOmegaVector X))
+      (a, p) (b, q)) i j = _
+  rw [hblock, rightCompression_apply]
+  simp only [map_sum, map_smul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
+    ChoiRectangular.choiMatrix_apply_single]
+  exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ by ring
 
 /-- Rectangular compression form of Wolf, Proposition 3.1, equation (3.4):
 when `d > 0`, `k`-positivity of a map from `M_d(ℂ)` to `M_{d'}(ℂ)` is
@@ -683,7 +590,7 @@ theorem isNPositiveMap_of_forall_hasSchmidtRankLE_choiMatrix_quadraticForm_nonne
     IsNPositiveMap k T := by
   rw [isNPositiveMap_iff_forall_rightCompression_posSemidef]
   intro X
-  refine Matrix.posSemidef_of_dotProduct_mulVec_nonneg_complex ?_
+  refine Matrix.posSemidef_iff_dotProduct_mulVec_of_complex.mpr ?_
   intro η
   rw [rightCompression_quadraticForm_eq_choiMatrix_quadraticForm_rectangular
     (T := T) (X := X) (η := η)]

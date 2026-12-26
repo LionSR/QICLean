@@ -3,15 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Star.Subalgebra
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Dimension.Free
-import QICLean.Algebra.Kronecker.CommutingDecomposition
-import QICLean.Algebra.Matrix.KroneckerEmbed
-import QICLean.Algebra.Kronecker.SupportAlgebra
-import QICLean.Algebra.Kronecker.TensorMap
-import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
-import QICLean.Algebra.OperatorSchmidt.Basic
+module
+
+public import Mathlib.Algebra.Star.Subalgebra
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Dimension.Free
+public import QICLean.Algebra.Kronecker.CommutingDecomposition
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import QICLean.Algebra.Kronecker.SupportAlgebra
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
+public import QICLean.Algebra.OperatorSchmidt.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import QICLean.Algebra.StarSubalgebra.CommutingProduct
 
 /-!
@@ -47,6 +50,8 @@ Moved from TNLean, `TNLean/QCA/StarSubalgebra/BipartiteSupportAlgebra.lean`,
 `TNLean/QCA/StarSubalgebra/SupportAlgebraReindex.lean`,
 `TNLean/QCA/SupportAlgebra/SupportAlgebraCovariance.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 section BipartiteSupportAlgebra
 

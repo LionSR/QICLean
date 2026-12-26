@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Convex.Cone.Basic
+public import Mathlib.Tactic.Module
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.Real.BirkhoffContractionScalar
-import Mathlib.Analysis.Convex.Cone.Basic
-import Mathlib.Tactic.Module
 
 /-!
 # Transport of the cone order bounds in Birkhoff's theorem
@@ -19,6 +23,8 @@ Reeb, Kastoryano and Wolf, *Hilbert's projective metric in quantum
 information theory*, Theorem 4; it does not assume residuals are interior
 or identify the map's projective diameter.
 -/
+
+@[expose] public section
 
 namespace ProperCone
 
@@ -73,7 +79,7 @@ theorem exists_birkhoff_order_sandwich (C : ProperCone ℝ E)
   have hLU : L ≤ U := by
     dsimp only [L, U]
     apply (div_le_div_iff₀ (by positivity : 0 < 1 + α) (by positivity : 0 < 1 + β)).2
-    nlinarith only [mul_nonneg (sub_nonneg.mpr hmM) (sub_nonneg.mpr hαβ)]
+    linarith only [mul_nonneg (sub_nonneg.mpr hmM) (sub_nonneg.mpr hαβ)]
   obtain ⟨hLo, hHi⟩ := C.birkhoff_endpoints_mem_of_residual_order hα.le hβ.le hl hu
   exact ⟨L, U, hL, hLU, hLo, hHi, Real.birkhoff_endpoint_log_ratio_le hα hαβ hm hmM hΔ⟩
 

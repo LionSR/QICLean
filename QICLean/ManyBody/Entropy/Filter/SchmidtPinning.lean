@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Optimizer
-import QICLean.ManyBody.Entropy.Filter.Chain
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Optimizer
+public import QICLean.ManyBody.Entropy.Filter.Chain
+import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.ManyBody.Sites.RegionUnion
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Pinning a Schmidt vector of a region
@@ -28,6 +33,8 @@ state of `Ω` is the sum of their regional states.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexOrder Kronecker
@@ -149,7 +156,7 @@ theorem regionState_eq_sum_pinProj {X T : Finset V} (hXT : Disjoint X T)
     (Ω : EuclideanSpace ℂ (∀ v, Fin (n v))) :
     ManyBody.regionState Ω T =
       ∑ i, ManyBody.regionState (toEuclideanLin (ManyBody.place X (pinProj U i)) Ω) T := by
-  refine eq_of_forall_trace_mul_eq fun A ↦ ?_
+  refine Matrix.ext_iff_trace_mul_right.mpr fun A ↦ ?_
   rw [← ManyBody.inner_place, inner_localLift_eq_sum_pinProj hXT hU hU' A Ω, Finset.sum_mul,
     trace_sum]
   simp only [ManyBody.inner_place]

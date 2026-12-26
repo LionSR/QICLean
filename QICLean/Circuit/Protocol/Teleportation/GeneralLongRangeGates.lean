@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Geometry.RingArcScheduling
-import QICLean.Circuit.Protocol.Teleportation.LongRangeGates
+module
+
+public import QICLean.Circuit.Geometry.RingArcScheduling
+public import QICLean.Circuit.Protocol.Teleportation.LongRangeGates
 
 /-!
 # Long-range gates at arbitrary separations
@@ -59,6 +61,8 @@ whenever no earlier layer's endpoints meet a later layer's interior — covering
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), eq. (16) and paragraph "Tree-RG circuit with
   measurements".
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Replica.BandMetric.Setup
 import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
 import QICLean.Channel.OperatorMean.Derivative
 import QICLean.Channel.OperatorMean.Commutant
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Channel.OperatorMean.NormDerivative
 
 /-!
 # Metrics, transport states and the exact derivative for replica histories
@@ -20,6 +25,8 @@ replica root `M(p)`.
 The proofs are written from the paper; no Lean source was adapted.
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
 open Matrix Set PermutationRepresentation Entropy
 
@@ -33,54 +40,23 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {n : V → ℕ} [∀ v, NeZero 
 theorem Move.isPartition_apply {π : PYF V} (hπ : π.IsPartition) {m : Move V}
     (hm : m.IsValid π) : (m.apply π).IsPartition := by
   obtain ⟨hPY, hPF, hYF, hU⟩ := hπ
-  rw [Finset.disjoint_left] at hPY hPF hYF
   cases m with
-  | stay => exact ⟨Finset.disjoint_left.mpr hPY, Finset.disjoint_left.mpr hPF,
-      Finset.disjoint_left.mpr hYF, hU⟩
+  | stay => exact ⟨hPY, hPF, hYF, hU⟩
   | toP x =>
     have hx : x ⊆ π.Y := hm
-    refine ⟨Finset.disjoint_left.mpr ?_, Finset.disjoint_left.mpr ?_,
-      Finset.disjoint_left.mpr ?_, ?_⟩
-    · intro a ha hb
-      simp only [Move.apply, Finset.mem_union, Finset.mem_sdiff] at ha hb
-      rcases ha with ha | ha
-      · exact hPY ha hb.1
-      · exact hb.2 ha
-    · intro a ha hb
-      simp only [Move.apply, Finset.mem_union] at ha hb
-      rcases ha with ha | ha
-      · exact hPF ha hb
-      · exact hYF (hx ha) hb
-    · intro a ha hb
-      simp only [Move.apply, Finset.mem_sdiff] at ha hb
-      exact hYF ha.1 hb
-    · rw [← hU]
-      ext a
-      simp only [Move.apply, Finset.mem_union, Finset.mem_sdiff]
-      have := @hx a
-      tauto
+    refine ⟨Finset.disjoint_union_left.mpr ⟨hPY.mono_right Finset.sdiff_subset,
+      Finset.disjoint_sdiff⟩, Finset.disjoint_union_left.mpr ⟨hPF, hYF.mono_left hx⟩,
+      hYF.mono_left Finset.sdiff_subset, ?_⟩
+    simp only [Move.apply]
+    rw [Finset.union_assoc π.P, Finset.union_sdiff_of_subset hx, hU]
   | toF x =>
     have hx : x ⊆ π.Y := hm
-    refine ⟨Finset.disjoint_left.mpr ?_, Finset.disjoint_left.mpr ?_,
-      Finset.disjoint_left.mpr ?_, ?_⟩
-    · intro a ha hb
-      simp only [Move.apply, Finset.mem_sdiff] at ha hb
-      exact hPY ha hb.1
-    · intro a ha hb
-      simp only [Move.apply, Finset.mem_union] at ha hb
-      rcases hb with hb | hb
-      · exact hPF ha hb
-      · exact hPY ha (hx hb)
-    · intro a ha hb
-      simp only [Move.apply, Finset.mem_union, Finset.mem_sdiff] at ha hb
-      rcases hb with hb | hb
-      · exact hYF ha.1 hb
-      · exact ha.2 hb
-    · rw [← hU]
-      ext a
-      simp only [Move.apply, Finset.mem_union, Finset.mem_sdiff]
-      have := @hx a
-      tauto
+    refine ⟨hPY.mono_right Finset.sdiff_subset, Finset.disjoint_union_right.mpr
+      ⟨hPF, hPY.mono_right hx⟩, Finset.disjoint_union_right.mpr
+      ⟨hYF.mono_left Finset.sdiff_subset, Finset.sdiff_disjoint⟩, ?_⟩
+    simp only [Move.apply]
+    conv_rhs => rw [← hU, ← Finset.sdiff_union_of_subset hx]
+    ac_rfl
 
 namespace TransportData
 
@@ -144,7 +120,7 @@ theorem posSemidef_state (hD : D.IsAdmissible) {t : ℝ} (ht : 0 ≤ t) {k : ℕ
 
 omit [Fintype H] [∀ h, Fintype (C h)] in
 /-- The transport state of the zero vector vanishes at every leaf and every parameter. -/
-@[simp] theorem state_zero_pre (n : V → ℕ) [∀ v, NeZero (n v)] (t : ℝ) (k : ℕ) (p : ℝ)
+@[simp] theorem state_zero_pre (n : V → ℕ) (t : ℝ) (k : ℕ) (p : ℝ)
     (j : Σ h, Option (C h)) (u : ℝ) : D.state n t k 0 p j u = 0 := by
   simp [state, Transport.transportState, Transport.filteredVector, Transport.filteredRaw]
 

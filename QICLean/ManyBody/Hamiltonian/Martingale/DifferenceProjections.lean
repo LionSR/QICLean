@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Subspace
-import Mathlib.Analysis.InnerProductSpace.Symmetric
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Subspace
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Martingale differences of nested ground-space projections
@@ -34,6 +36,8 @@ v=\sum_{n=0}^{N-1}E_nv,
 Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Martingale/DifferenceProjections.lean` at
 commit `414a18fb88`, with no change to the statements.
 -/
+
+@[expose] public section
 
 open scoped BigOperators InnerProductSpace
 
@@ -159,7 +163,7 @@ theorem sum_martingaleDifference_eq_id (N : ℕ)
 
 /-- The squared norm of a martingale-difference sum over any finite index set
 is the sum of the squared norms of its terms. -/
-theorem norm_sq_sum_martingaleDifference_finset (s : Finset ℕ) (v : E) :
+theorem norm_sq_sum_martingaleDifference (s : Finset ℕ) (v : E) :
     ‖∑ n ∈ s, G.martingaleDifference n v‖ ^ 2 =
       ∑ n ∈ s, ‖G.martingaleDifference n v‖ ^ 2 := by
   let V : (n : ℕ) →
@@ -175,13 +179,6 @@ theorem norm_sq_sum_martingaleDifference_finset (s : Finset ℕ) (v : E) :
     exact G.inner_martingaleDifference_eq_zero hmn x' y'
   simpa [V] using hV.norm_sum
     (fun n ↦ ⟨G.martingaleDifference n v, ⟨v, rfl⟩⟩) s
-
-/-- The squared norm of an initial martingale-difference sum is the sum of the
-squared norms of its terms. -/
-theorem norm_sq_sum_martingaleDifference (N : ℕ) (v : E) :
-    ‖∑ n ∈ Finset.range N, G.martingaleDifference n v‖ ^ 2 =
-      ∑ n ∈ Finset.range N, ‖G.martingaleDifference n v‖ ^ 2 :=
-  G.norm_sq_sum_martingaleDifference_finset (Finset.range N) v
 
 /-- A vector orthogonal to the final ground space is reconstructed by the
 truncated martingale-difference sum. This is `resolutionpsi` in the proof of
@@ -208,7 +205,7 @@ theorem norm_sq_eq_sum_martingaleDifference_of_mem_orthogonal (N : ℕ) (v : E)
     ‖v‖ ^ 2 = ‖∑ n ∈ Finset.range N, G.martingaleDifference n v‖ ^ 2 := by
       rw [G.sum_martingaleDifference_apply_of_mem_orthogonal N v hzero hv]
     _ = ∑ n ∈ Finset.range N, ‖G.martingaleDifference n v‖ ^ 2 :=
-      G.norm_sq_sum_martingaleDifference N v
+      G.norm_sq_sum_martingaleDifference _ v
 
 end NestedGroundProjections
 

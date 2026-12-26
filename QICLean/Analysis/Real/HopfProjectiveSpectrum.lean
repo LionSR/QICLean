@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Real.HopfOrderOscillation
-import Mathlib.Analysis.Complex.Norm
+module
+
+public import QICLean.Analysis.Real.HopfOrderOscillation
+public import Mathlib.Analysis.Complex.Norm
+import Mathlib.Analysis.LocallyConvex.WithSeminorms
+import QICLean.Analysis.Real.BirkhoffBoundaryDiameter
+import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 /-!
 # Projective diameter and the complex eigenvalue bound
@@ -15,6 +20,8 @@ circle converts its contraction into the complex modulus estimate.
 Finite projective diameter places the range in that ideal even when
 the fixed vector is on the boundary.
 -/
+
+@[expose] public section
 
 open Filter
 open scoped ENNReal Topology
@@ -148,9 +155,9 @@ theorem sqrt_sq_add_sq_le_diameter_factor_of_eigenpair
   have hbound : BddAbove (Set.range f) := by
     refine ⟨C.orderOscillation c a + C.orderOscillation c b, ?_⟩
     rintro _ ⟨z, rfl⟩
-    have h₁ : |z.val.1| ≤ 1 := abs_le_of_sq_le_sq (by nlinarith only [z.prop, sq_nonneg z.val.2])
+    have h₁ : |z.val.1| ≤ 1 := abs_le_of_sq_le_sq (by linarith only [z.prop, sq_nonneg z.val.2])
       zero_le_one
-    have h₂ : |z.val.2| ≤ 1 := abs_le_of_sq_le_sq (by nlinarith only [z.prop, sq_nonneg z.val.1])
+    have h₂ : |z.val.2| ≤ 1 := abs_le_of_sq_le_sq (by linarith only [z.prop, sq_nonneg z.val.1])
       zero_le_one
     calc
       f z ≤ C.orderOscillation c (z.val.1 • a) + C.orderOscillation c (z.val.2 • b) :=

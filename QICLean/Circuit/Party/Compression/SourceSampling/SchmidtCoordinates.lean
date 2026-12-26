@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.SourceSampling.Samples
+module
+
+public import QICLean.Circuit.Party.Compression.SourceSampling.Samples
 import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedContraction
 
 /-!
@@ -53,6 +55,8 @@ Adapted from TNLean, `TNLean/Lattice/Compression/SourceGaussianContraction.lean`
 along `ManyBody.blockConfigEquiv` instead of owner isometries and orthonormal bases; vectors are
 configuration vectors and the mixed pure input is `euclideanOuterProduct ψ φ`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody ProductSource
 open scoped ComplexConjugate

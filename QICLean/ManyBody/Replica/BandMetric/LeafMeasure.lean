@@ -3,11 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Symbol.CoherentMeasure
-import QICLean.ManyBody.Replica.BandMetric.States
-import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
+module
+
+public import Mathlib.MeasureTheory.Integral.Prod
+public import QICLean.Representation.Coherent.SphereMeasure
+public import QICLean.ManyBody.Replica.BandMetric.Setup
+import Mathlib.LinearAlgebra.FreeModule.PID
 import QICLean.Channel.OperatorMean.ErrorFourier
-import Mathlib.MeasureTheory.Integral.Prod
+import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
+import QICLean.ManyBody.Replica.BandMetric.States
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Fourier-weighted coherent measures of transport states
@@ -31,6 +37,8 @@ lines 364--401. The scope of this representation is recorded in
 `docs/paper-gaps/oai26_literal_transport_measures.tex`.
 The proofs are written from the paper; no source was adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator unitInterval
 open Matrix MeasureTheory Set PermutationRepresentation Entropy
@@ -162,11 +170,6 @@ instance isFiniteMeasure_transportLeafMeasure :
       (D.integrable_transportLeafDensity n t k pre p j).hasFiniteIntegral
   unfold transportLeafMeasure
   infer_instance
-
-/-- Continuous functions on the unit sphere are integrable against each leaf measure. -/
-theorem integrable_transportLeafMeasure {f : CoherentSphere (∀ v, Fin (n v)) → ℝ}
-    (hf : Continuous f) : Integrable f (D.transportLeafMeasure n t k pre p j) :=
-  hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
 /-- Under the structural transport hypotheses, taking `ofReal` loses no density,
 including at inactive leaves and outside the open interpolation interval. -/

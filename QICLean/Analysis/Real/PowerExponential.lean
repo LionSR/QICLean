@@ -3,31 +3,36 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import QICLean.Init.EmptyIndex
 import Mathlib.Algebra.Order.Field.GeomSum
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Algebra.EuclideanDomain.Basic
+import Mathlib.Algebra.EuclideanDomain.Field
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # A power against a decaying exponential
 
-Elementary bounds that absorb polynomial prefactors into exponential decay: in the proof of
-Lemma 1 of Hastings' area law (arXiv:0705.2024v4, `law16.tex`, appendix,
-lines 766–907), and in eq. `facld` of Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`
-(lines 322–348).
+Elementary bounds that absorb polynomial prefactors into exponential decay, as in the proof of
+Lemma 1 of Hastings' area law (arXiv:0705.2024v4, `law16.tex`, appendix, lines 766–907).
 
 ## Main results
 
 * `Real.pow_mul_exp_neg_le`: `l^p e^{-δl} ≤ (p/(eδ))^p` for `δ > 0` and `l ≥ 0`.
 * `Real.pow_mul_exp_neg_add_le`: `l^p e^{-(r + δ) l} ≤ (p/(eδ))^p e^{-r l}`.
-* `Real.add_one_pow_mul_le_mul_exp`: `(x + 1)^k x ≤ ((k + 1)! e^a / a^(k + 1)) e^{a x}` for
-  `a > 0` and `x ≥ 0`.
 
 `Real.add_one_pow_mul_exp_neg_le` and `Real.sum_add_one_pow_mul_exp_neg_le` bound
 `(x + 1)^k e^{-γx}` and its sums over the naturals by `Real.shellSumConst`.
+
+`Real.one_le_or_rpow_div_rpow_le` and `Real.exists_cutoff_rpow` compare errors in powers of
+`a^{1 + ε} / b` with powers of `b`.
 
 A square-root prefactor cannot be absorbed into a constant at a given exponential rate, but it
 can at every slower rate: with `δ = 1/(6ξ) − 1/ξ' > 0`, `sup_{l ≥ 0} √l e^{-δl} = (2eδ)^{-1/2}`,
@@ -46,22 +51,10 @@ state beyond the `k` largest ones.
 Moved from TNLean, `TNLean/MPS/Tensor/InjectivityCutoff.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
 
+@[expose] public section
+
 open Real
 open scoped Nat
-
-/-- **A polynomial against an exponential.** For `a > 0` and `x ≥ 0`,
-`(x + 1)^k x ≤ ((k + 1)! e^a / a^(k + 1)) e^{a x}`. This absorbs the polynomial shell count in
-Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, eq. `facld` (lines 322–348). -/
-theorem Real.add_one_pow_mul_le_mul_exp {a : ℝ} (ha : 0 < a) (k : ℕ) {x : ℝ} (hx : 0 ≤ x) :
-    (x + 1) ^ k * x ≤ (k + 1)! * Real.exp a / a ^ (k + 1) * Real.exp (a * x) := by
-  have hfac : (0 : ℝ) < (k + 1)! := by exact_mod_cast Nat.factorial_pos _
-  have hexp := Real.pow_div_factorial_le_exp (x := a * (x + 1)) (by positivity) (k + 1)
-  rw [div_le_iff₀ hfac, mul_pow, mul_add, mul_one, Real.exp_add] at hexp
-  calc (x + 1) ^ k * x ≤ (x + 1) ^ k * (x + 1) := by gcongr; linarith
-    _ = a ^ (k + 1) * (x + 1) ^ (k + 1) / a ^ (k + 1) := by
-      rw [mul_div_cancel_left₀ _ (by positivity)]; ring
-    _ ≤ Real.exp (a * x) * Real.exp a * (k + 1)! / a ^ (k + 1) := by gcongr
-    _ = (k + 1)! * Real.exp a / a ^ (k + 1) * Real.exp (a * x) := by ring
 
 namespace Real
 
@@ -73,7 +66,6 @@ theorem pow_mul_exp_neg_le {δ l : ℝ} (hδ : 0 < δ) (hl : 0 ≤ l) (p : ℕ) 
   rcases Nat.eq_zero_or_pos p with rfl | hp
   · simp only [pow_zero, one_mul, exp_le_one_iff, Left.neg_nonpos_iff]
     positivity
-  have hp' : (0 : ℝ) < p := by exact_mod_cast hp
   set x := δ * l / p with hxdef
   have hx0 : 0 ≤ x := by positivity
   have hl' : l = (p / δ) * x := by rw [hxdef]; field_simp
@@ -136,7 +128,6 @@ noncomputable def shellSumConst (γ : ℝ) (k : ℕ) : ℝ :=
 theorem shellSumConst_nonneg {γ : ℝ} (hγ : 0 < γ) (k : ℕ) : 0 ≤ shellSumConst γ k := by
   have h1 : Real.exp (-(γ / 2)) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
   unfold shellSumConst
-  have : 0 < 1 - Real.exp (-(γ / 2)) := by linarith
   positivity
 
 /-- **Shell sum at rate `γ`.** For every finite set `τ` of natural numbers,
@@ -168,6 +159,50 @@ theorem sum_add_one_pow_mul_exp_neg_le {γ : ℝ} (hγ : 0 < γ) (k : ℕ) (τ :
         exact h
     _ = shellSumConst γ k := by rw [shellSumConst, hM, hr]; ring
 
+/-- An error `a^B / b^Q` with `B ≤ (1 + ε) Q` is at most `(a^{1+ε} / b)^P` for `P ≤ Q`, unless the
+latter is at least `1`. -/
+theorem one_le_or_rpow_div_rpow_le {a b ε P Q B : ℝ} (ha : 1 ≤ a) (hb : 0 < b)
+    (hP : 0 ≤ P) (hPQ : P ≤ Q) (hB : B ≤ (1 + ε) * Q) :
+    1 ≤ (a ^ (1 + ε) / b) ^ P ∨ a ^ B / b ^ Q ≤ (a ^ (1 + ε) / b) ^ P := by
+  have ha0 : 0 < a := one_pos.trans_le ha
+  have hx : 0 < a ^ (1 + ε) / b := by positivity
+  rcases le_total 1 (a ^ (1 + ε) / b) with h | h
+  · exact Or.inl (one_le_rpow h hP)
+  · refine Or.inr (le_trans ?_ (rpow_le_rpow_of_exponent_ge hx h hPQ))
+    rw [div_rpow (by positivity) hb.le, ← rpow_mul ha0.le]
+    gcongr
+
+/-- A cutoff `R + 1 ≈ (l + 1)^{1 - η}` for errors in powers of `(R + 1)^{1 + η} / (l + 1)` and of
+`1 / (R + 1)`. -/
+theorem exists_cutoff_rpow {Q : ℝ} (hQ : 0 ≤ Q) :
+    ∃ η P C : ℝ, 0 < η ∧ 0 ≤ P ∧ 0 < C ∧ ∀ l : ℕ, ∃ R : ℕ,
+      (((R : ℝ) + 1) ^ (1 + η) / ((l : ℝ) + 1)) ^ P ≤ C / ((l : ℝ) + 1) ^ Q ∧
+      1 / ((R : ℝ) + 1) ^ (Q + 1 / 2) ≤ 1 / ((l : ℝ) + 1) ^ Q := by
+  set η := 1 / (2 * Q + 1) with hη
+  have hη0 : 0 < η := by positivity
+  have hη1 : η ≤ 1 := by rw [hη, div_le_one (by positivity)]; linarith
+  have hηQ : (1 - η) * (Q + 1 / 2) = Q := by rw [hη]; field_simp; ring
+  refine ⟨η, Q / η ^ 2, (2 ^ (1 + η)) ^ (Q / η ^ 2), hη0, by positivity, by positivity,
+    fun l ↦ ⟨⌊((l : ℝ) + 1) ^ (1 - η)⌋₊, ?_, ?_⟩⟩
+  all_goals
+    have hy : (1 : ℝ) ≤ (l : ℝ) + 1 := by simp
+    have hy0 : (0 : ℝ) < (l : ℝ) + 1 := by positivity
+    set y := (l : ℝ) + 1
+    have h1 : 1 ≤ y ^ (1 - η) := one_le_rpow hy (by linarith)
+  · have h2 : (⌊y ^ (1 - η)⌋₊ : ℝ) + 1 ≤ 2 * y ^ (1 - η) := by
+      linarith [Nat.floor_le (a := y ^ (1 - η)) (by positivity)]
+    have h3 : (2 * y ^ (1 - η)) ^ (1 + η) / y = 2 ^ (1 + η) * y ^ (-η ^ 2) := by
+      rw [mul_rpow zero_le_two (by positivity), ← rpow_mul hy0.le, mul_div_assoc,
+        ← rpow_sub_one hy0.ne']
+      ring_nf
+    calc _ ≤ ((2 * y ^ (1 - η)) ^ (1 + η) / y) ^ (Q / η ^ 2) := by gcongr
+      _ = _ := by
+        rw [h3, mul_rpow (by positivity) (by positivity), ← rpow_mul hy0.le,
+          show -η ^ 2 * (Q / η ^ 2) = -Q by field_simp, rpow_neg hy0.le, ← div_eq_mul_inv]
+  · gcongr 1 / ?_
+    calc y ^ Q = (y ^ (1 - η)) ^ (Q + 1 / 2) := by rw [← rpow_mul hy0.le, hηQ]
+      _ ≤ _ := by gcongr; exact (Nat.lt_floor_add_one _).le
+
 end Real
 
 section TranslationSpacing
@@ -186,7 +221,7 @@ theorem translation_half_natDiv_lower_bound (N : ℕ) {q : ℕ} (hq : 0 < q) :
   have hreal : (N : ℝ) ≤ (q : ℝ) * (((N / q : ℕ) : ℝ) + 1) := by exact_mod_cast hnat
   have hq' : (0 : ℝ) < q := by exact_mod_cast hq
   apply (div_le_iff₀ (show (0 : ℝ) < 2 * q by positivity)).mpr
-  nlinarith
+  linarith
 
 /-- Exponential decay at half the integer spacing gives decay in system size.
 Hastings, arXiv:cond-mat/0508554v3, lines 1644–1654. -/
@@ -201,11 +236,6 @@ theorem exp_neg_half_translation_natDiv_le (N : ℕ) {q : ℕ} (hq : 0 < q) {γ 
       _ ≤ γ * (((N / q : ℕ) : ℝ) / 2 + 1 / 2) := hs
       _ = _ := by ring
   linarith
-
-/-- The size-decay rate is strictly positive whenever the spatial rate is positive.
-Hastings, arXiv:cond-mat/0508554v3, lines 1644–1654. -/
-theorem translation_finiteOrbit_rate_pos {q : ℕ} (hq : 0 < q) {γ : ℝ} (hγ : 0 < γ) :
-    0 < γ / (2 * q) := div_pos hγ (by positivity)
 
 /-- Fixed support offsets are absorbed into a size-independent prefactor.
 Hastings, arXiv:cond-mat/0508554v3, lines 1644–1654. -/
@@ -225,7 +255,7 @@ theorem translation_exp_floor_decay_le (N : ℕ) {q : ℕ} (hq : 0 < q) {γ : �
       rw [Real.exp_add]; ring
     _ ≤ Real.exp (γ * (2 * ρ + 2)) * Real.exp (-((γ / (2 * q)) * N)) := by
           gcongr
-          nlinarith
+          linarith
 
 /-- The finite-orbit coefficient absorbs a unit coefficient for positive orbit dimension.
 Hastings, arXiv:cond-mat/0508554v3, lines 1644–1654. -/
@@ -304,7 +334,7 @@ theorem sqrt_mul_exp_neg_le {δ l : ℝ} (hδ : 0 < δ) (hl : 0 ≤ l) :
   rw [le_div_iff₀ (sqrt_pos.mpr hpos)]
   have hprod : (√l * exp (-(δ * l)) * √(2 * exp 1 * δ)) ^ 2 ≤ 1 := by
     rw [mul_pow, hsq, sq_sqrt hpos.le]; linarith
-  nlinarith [sqrt_nonneg (2 * exp 1 * δ), sq_nonneg (√l * exp (-(δ * l)) * √(2 * exp 1 * δ) - 1)]
+  linarith [sqrt_nonneg (2 * exp 1 * δ), sq_nonneg (√l * exp (-(δ * l)) * √(2 * exp 1 * δ) - 1)]
 
 /-- **Slack in the decay length.** For `ξ > 0`, `ξ' > 6ξ`, `a, b ≥ 0` and `l ≥ 0`, with
 `δ = 1/(6ξ) − 1/ξ'`,
@@ -323,7 +353,7 @@ theorem add_mul_sqrt_mul_exp_le_of_lt {ξ ξ' a b l : ℝ} (hξ : 0 < ξ) (hξ' 
   have hsplit : exp (-(l / (6 * ξ))) = exp (-(l / ξ')) * exp (-(δ * l)) := by
     rw [← exp_add, hδdef]; congr 1; field_simp; ring
   have he : 0 < exp (-(l / ξ')) := exp_pos _
-  have hd1 : exp (-(δ * l)) ≤ 1 := exp_le_one_iff.mpr (by nlinarith)
+  have hd1 : exp (-(δ * l)) ≤ 1 := exp_le_one_iff.mpr (by nlinarith only [hl, hδ])
   have hs := sqrt_mul_exp_neg_le hδ hl
   rw [hsplit]
   calc (a + b * √l) * (exp (-(l / ξ')) * exp (-(δ * l)))
@@ -484,7 +514,7 @@ theorem mul_mul_exp_neg_div_le_of_le {K M q a b ε : ℝ} (hK : 0 < K) (hM : 1 �
   have hlogq : 0 ≤ a * Real.log q := mul_nonneg ha.le (Real.log_nonneg hq)
   have hKm : a * Real.log K ≤ a * max (Real.log K) 0 :=
     mul_le_mul_of_nonneg_left (le_max_left _ _) ha.le
-  nlinarith
+  linarith
 
 /-- A polynomial-exponential error `K N^k exp(-r q)` is at most `ε` at every
 `N ≥ 1`, `0 < ε ≤ 1`, once `q ≥ a log(N/ε) + b`, with
@@ -511,6 +541,6 @@ theorem mul_pow_mul_exp_neg_le_of_le {K r N ε a b q : ℝ} {k : ℕ}
   have hεmul := mul_le_mul_of_nonneg_right ((le_max_right _ _).trans hra) (neg_nonneg.mpr hlε)
   have hrq := mul_le_mul_of_nonneg_left hq hr.le
   rw [Real.log_div hN0.ne' hε.ne'] at hrq
-  nlinarith only [hrb, hNmul, hεmul, hrq]
+  linarith only [hrb, hNmul, hεmul, hrq]
 
 end

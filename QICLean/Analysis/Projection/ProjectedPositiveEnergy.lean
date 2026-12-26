@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.InnerProductSpace.Positive
-import QICLean.Analysis.Subspace.ViableSubspace
-import Mathlib.Analysis.InnerProductSpace.Symmetric
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
 
 /-!
 # Positive energy after projection into a close space
@@ -24,6 +26,8 @@ It also contains the following results.
   `Submodule.IsCloseTo.norm_sub_starProjection_sq_le`: projection loss and quadratic-form norm
   bounds.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 
@@ -70,7 +74,7 @@ theorem IsCloseTo.norm_sub_starProjection_sq_le {delta : ℝ}
     ‖x - S.starProjection x‖ ^ 2 ≤ delta * ‖x‖ ^ 2 := by
   have hp := norm_sq_eq_add_norm_sq_starProjection x S
   rw [starProjection_orthogonal_val] at hp
-  nlinarith only [hp, (isCloseTo_iff.mp h) x hx]
+  linarith only [hp, (isCloseTo_iff.mp h) x hx]
 
 end Submodule
 
@@ -115,9 +119,9 @@ theorem projected_positive_energy_le_three {A δ : ℝ} (hA : 0 ≤ A) (hδ : 0 
     δ < 1 ∧ (9 / 4 + 9 * A * δ) / (1 - δ) ≤ 3 := by
   have hmul : δ * (100 * (A + 1)) ≤ 1 :=
     (le_div_iff₀ (by positivity : 0 < 100 * (A + 1))).mp hsmall
-  have hδ1 : δ < 1 := by nlinarith only [hmul, mul_nonneg hA hδ]
+  have hδ1 : δ < 1 := by linarith only [hmul, mul_nonneg hA hδ]
   refine ⟨hδ1, (div_le_iff₀ (by linarith only [hδ1] : 0 < 1 - δ)).mpr ?_⟩
-  nlinarith only [hmul, hδ, mul_nonneg hA hδ]
+  linarith only [hmul, hδ, mul_nonneg hA hδ]
 
 end Real
 
@@ -292,7 +296,7 @@ theorem IsCloseTo.map_starProjection_energy_le {δ A : ℝ} {U G : Submodule �
     intro g hg
     apply Subtype.ext
     by_contra hne
-    exact (h.starProjection_ne_zero hδ g.2 hne) hg
+    exact (h.starProjection_ne_zero hδ g.property hne) hg
   have hupper (v : E) : RCLike.re ⟪H v, v⟫_𝕜 ≤ A * ‖v‖ ^ 2 :=
     H.re_inner_apply_le_mul_norm_sq hA v
   have hrange : f.range = G.map U.starProjection.toLinearMap := by
@@ -307,16 +311,16 @@ theorem IsCloseTo.map_starProjection_energy_le {δ A : ℝ} {U G : Submodule �
     exact U.starProjection_apply_mem g
   · rintro x ⟨g, rfl⟩
     change RCLike.re ⟪H (U.starProjection g), U.starProjection g⟫_𝕜 ≤ _
-    have hlow := hv g g.2
+    have hlow := hv g g.property
     have hdist : ‖U.starProjection (g : E) - g‖ ^ 2 ≤ δ * ‖(g : E)‖ ^ 2 := by
-      simpa only [norm_sub_rev] using h.norm_sub_starProjection_sq_le g.2
+      simpa only [norm_sub_rev] using h.norm_sub_starProjection_sq_le g.property
     have hdiff : ‖U.starProjection (g : E) - g‖ ^ 2 ≤
         δ / (1 - δ) * ‖U.starProjection (g : E)‖ ^ 2 := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hc]
       have hh := mul_le_mul_of_nonneg_right hdist hc.le
       have hl := mul_le_mul_of_nonneg_left hlow hδ0
-      nlinarith
-    have hzero : H (g : E) = 0 := hG g g.2
+      linarith
+    have hzero : H (g : E) = 0 := hG g g.property
     have hcross : ⟪H (U.starProjection g), (g : E)⟫_𝕜 = 0 := by
       calc
         _ = ⟪U.starProjection g, H (g : E)⟫_𝕜 := hH _ _

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Entropy.RegionConditionalInformation
 import QICLean.ManyBody.Entropy.TwoFamilies
-import QICLean.ManyBody.Entropy.RegionConditionalInformation
 
 /-!
 # Conditional information from two ordered families
@@ -22,6 +24,8 @@ Lemma 3.2, `eq:info-tile-cost`, lines 180–222 of `02-information.tex`.
 It does not prove the geometric partition or the polylogarithmic cell bound.
 All proofs are independently written; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 /-
 Source: September 24, 2026.

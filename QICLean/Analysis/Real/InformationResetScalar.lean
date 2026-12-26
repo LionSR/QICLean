@@ -3,13 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Order.Filter.Finite
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Order.Filter.Finite
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Tactic.NormNum
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Tactic.NormNum
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # The entropy cost of the information reset
@@ -30,9 +34,11 @@ Moved from TNLean, `TNLean/Lattice/RegionalReset.lean` at commit `e41c3b63`
 * OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*, September 24,
   2026, proof of Lemma 3.3 (`lem:reset`), `02-information.tex`, lines 612–630.
 
-Also includes the merged declarations for:
+The module also treats:
 Finite exponential losses below a retained polynomial mass.
 -/
+
+@[expose] public section
 
 section InformationResetScalarSection
 
@@ -47,7 +53,7 @@ theorem eight_mul_sqrt_mul_le_rpow_neg {C p l L δ N : ℝ} (hL1 : 1 ≤ L)
   have hL0 : 0 < L := zero_lt_one.trans_le hL1
   have hRHS : 0 ≤ L ^ (-p) := by positivity
   by_cases hN0 : N < 0
-  · nlinarith [Real.sqrt_nonneg δ]
+  · nlinarith only [hRHS, hN0, Real.sqrt_nonneg δ]
   push Not at hN0
   by_cases hC : C < 0
   · have hδ0 : δ ≤ 0 := hδ.trans (mul_nonpos_of_nonpos_of_nonneg hC.le (by positivity))
@@ -60,7 +66,7 @@ theorem eight_mul_sqrt_mul_le_rpow_neg {C p l L δ N : ℝ} (hL1 : 1 ≤ L)
         rw [Real.sqrt_mul hC, Real.sqrt_eq_rpow (L ^ _), ← Real.rpow_mul hL0.le]
         ring_nf
   have hL2 : (1 : ℝ) ≤ L ^ 2 := one_le_pow₀ hL1
-  have hN' : N ≤ L ^ 2 * (1 + l) := by nlinarith
+  have hN' : N ≤ L ^ 2 * (1 + l) := by linarith
   have hpow : L ^ (-(p + 5)) * L ^ 2 = L ^ (-(p + 3)) := by
     rw [← Real.rpow_natCast, ← Real.rpow_add hL0]
     norm_num

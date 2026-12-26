@@ -3,12 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.ManyBody.Dynamics.InteractionOperations
-import QICLean.Analysis.Exponential.HermitianProductFormula
-import QICLean.ManyBody.Dynamics.HeisenbergEvolution
-import QICLean.ManyBody.Dynamics.Interaction
-import QICLean.ManyBody.Sites.Product.ProductForm
+public import QICLean.ManyBody.Dynamics.InteractionOperations
+public import QICLean.Analysis.Exponential.HermitianProductFormula
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Sites.Product.ProductForm
+public import QICLean.ManyBody.Sites.PairSwap
+public import QICLean.ManyBody.Sites.Cut
+public import QICLean.ManyBody.Sites.ReplicaSwap
 
 /-!
 # The doubled interaction conjugated by the exchange of two copies
@@ -26,14 +30,18 @@ sites are relabelled by the identity and the paired labels along `finProdFinEqui
 ## Main results
 
 * `ManyBody.Interaction.hamiltonian_relabel_conj_pairSwapOp_doubled`.
+* `ManyBody.Interaction.pairSwapOp_conj_doubled_hamiltonian_sub_eq_sum_crossing` — only the
+  supports crossing `D` contribute to `F_D K F_D* - K`.
 
 ## References
 
 * OpenAI, *Polynomial PEPS approximation of gapped square-grid ground states*, September 24,
   2026, `02-information.tex`, lines 416–424.
 
-Also includes the merged declarations for: Product formulas for an interaction.
+The module also treats: Product formulas for an interaction.
 -/
+
+@[expose] public section
 
 section SwappedDoubledInteractionSection
 
@@ -73,6 +81,57 @@ theorem hamiltonian_relabel_conj_pairSwapOp_doubled (Φ : Interaction X S) (D : 
   rw [hamiltonian_relabel, hamiltonian_conj, hamiltonian_doubled, hK]
   simp only [reindex_apply, conjTranspose_submatrix, submatrix_mul_equiv]
 
+/-- The doubling map is additive. -/
+private theorem doubledHamiltonian_sum {n ι : Type*} [DecidableEq n]
+    (s : Finset ι) (f : ι → Matrix n n ℂ) :
+    doubledHamiltonian (∑ i ∈ s, f i) = ∑ i ∈ s, doubledHamiltonian (f i) := by
+  let D : Matrix n n ℂ →ₗ[ℂ] Matrix (n × n) (n × n) ℂ :=
+    (Matrix.kroneckerBilinear (R := ℂ)).flip (1 : Matrix n n ℂ) +
+      Matrix.kroneckerBilinear (R := ℂ) (1 : Matrix n n ℂ)
+  change D (∑ i ∈ s, f i) = ∑ i ∈ s, D (f i)
+  exact map_sum D f s
+
+/-- **Only the crossing supports contribute to the partial-swap perturbation.** The difference
+between the doubled Hamiltonian and its conjugate by the swap on `D` is the sum of the
+corresponding differences for the terms whose support crosses `D`.
+Source: polynomial-PEPS `02-information.tex`, lines 416–424 and 513–524. -/
+theorem pairSwapOp_conj_doubled_hamiltonian_sub_eq_sum_crossing {α : Type*} [Fintype α]
+    [DecidableEq α] (Φ : Interaction (fun _ : V ↦ α) S) (D : Finset V) :
+    let pr := Equiv.arrowProdEquivProdArrow V (fun _ ↦ α) fun _ ↦ α
+    let F := reindex pr pr (pairSwapOp D)
+    F * doubledHamiltonian Φ.hamiltonian * Fᴴ - doubledHamiltonian Φ.hamiltonian =
+      ∑ i ∈ crossingTerms S D,
+        (F * doubledHamiltonian (Φ.term i) * Fᴴ - doubledHamiltonian (Φ.term i)) := by
+  classical
+  intro pr F
+  have hcancel (i : ι) (hi : i ∉ crossingTerms S D) :
+      F * doubledHamiltonian (Φ.term i) * Fᴴ - doubledHamiltonian (Φ.term i) = 0 := by
+    have hX : S i ⊆ D ∨ Disjoint (S i) D := by
+      simp only [crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and, not_and,
+        not_exists, not_not] at hi
+      by_cases hiD : ∃ v ∈ S i, v ∈ D
+      · exact Or.inl fun v hv ↦ hi hiD v hv
+      · push Not at hiD
+        exact Or.inr (Finset.disjoint_left.mpr hiD)
+    -- on paired sites the exchange on `D` fixes a doubled term supported inside or outside `D`
+    have hfix : pairSwapOp D * reindex pr.symm pr.symm (doubledHamiltonian (Φ.term i)) *
+        (pairSwapOp D)ᴴ = reindex pr.symm pr.symm (doubledHamiltonian (Φ.term i)) :=
+      hX.elim (fun hs ↦ pairSwapOp_conj_doubled_of_subset hs (Φ.mem i))
+        (fun hs ↦ pairSwapOp_mul_mul_conjTranspose_of_disjoint hs
+          (reindex_doubledHamiltonian_mem_supportedOperators (Φ.mem i)))
+    have hY : doubledHamiltonian (Φ.term i) =
+        reindex pr pr (reindex pr.symm pr.symm (doubledHamiltonian (Φ.term i))) := by
+      rw [← reindex_symm, Equiv.apply_symm_apply]
+    rw [sub_eq_zero, hY]
+    conv_rhs => rw [← hfix]
+    simp only [F, reindex_apply, conjTranspose_submatrix, submatrix_mul_equiv]
+  have hsum : F * doubledHamiltonian Φ.hamiltonian * Fᴴ - doubledHamiltonian Φ.hamiltonian =
+      ∑ i, (F * doubledHamiltonian (Φ.term i) * Fᴴ - doubledHamiltonian (Φ.term i)) := by
+    rw [LocalInteraction.hamiltonian, doubledHamiltonian_sum, Finset.mul_sum, Finset.sum_mul,
+      ← Finset.sum_sub_distrib]
+  rw [hsum]
+  exact (Finset.sum_subset (Finset.subset_univ _) fun i _ hi ↦ hcancel i hi).symm
+
 end Interaction
 
 end ManyBody
@@ -101,7 +160,7 @@ theorem norm_lieEvolution_sub_hamiltonian_le (hH : ∀ k, (Φ.term k).IsHermitia
     {order : List κ} (ho : order.Perm Finset.univ.toList) (t : ℝ) {n : ℕ} (hn : 0 < n) :
     ‖lieEvolution Φ.term order t n - hermitianUnitaryPath Φ.hamiltonian (-t)‖ ≤
       t ^ 2 / (2 * n) * commSum Φ.term order := by
-  rw [hamiltonian, ← gen_eq_sum _ ho]
+  rw [LocalInteraction.hamiltonian, ← gen_eq_sum _ ho]
   exact norm_lieEvolution_sub_le hH order t hn
 
 /-- **Second-order Trotter error.** For Hermitian terms and an order listing every index once,
@@ -110,7 +169,7 @@ theorem norm_strangEvolution_sub_hamiltonian_le (hH : ∀ k, (Φ.term k).IsHermi
     {order : List κ} (ho : order.Perm Finset.univ.toList) (t : ℝ) {n : ℕ} (hn : 0 < n) :
     ‖strangEvolution Φ.term order t n - hermitianUnitaryPath Φ.hamiltonian (-t)‖ ≤
       |t| ^ 3 / (2 * n ^ 2) * commSum Φ.term order * normSum Φ.term order := by
-  rw [hamiltonian, ← gen_eq_sum _ ho]
+  rw [LocalInteraction.hamiltonian, ← gen_eq_sum _ ho]
   exact norm_strangEvolution_sub_le hH order t hn
 
 /-- **First-order Trotter error, Heisenberg picture.**
@@ -121,7 +180,7 @@ theorem norm_lieEvolution_heisenberg_sub_le (hH : ∀ k, (Φ.term k).IsHermitian
     ‖(lieEvolution Φ.term order t n)ᴴ * A * lieEvolution Φ.term order t n -
         heisenbergEvolution Φ.hamiltonian t A‖ ≤
       2 * ‖A‖ * (t ^ 2 / (2 * n) * commSum Φ.term order) := by
-  rw [heisenbergEvolution, hamiltonian, ← gen_eq_sum _ ho]
+  rw [heisenbergEvolution, LocalInteraction.hamiltonian, ← gen_eq_sum _ ho]
   exact norm_lieEvolution_conj_sub_le hH order t hn A
 
 /-- **Second-order Trotter error, Heisenberg picture.**
@@ -132,7 +191,7 @@ theorem norm_strangEvolution_heisenberg_sub_le (hH : ∀ k, (Φ.term k).IsHermit
     ‖(strangEvolution Φ.term order t n)ᴴ * A * strangEvolution Φ.term order t n -
         heisenbergEvolution Φ.hamiltonian t A‖ ≤
       2 * ‖A‖ * (|t| ^ 3 / (2 * n ^ 2) * commSum Φ.term order * normSum Φ.term order) := by
-  rw [heisenbergEvolution, hamiltonian, ← gen_eq_sum _ ho]
+  rw [heisenbergEvolution, LocalInteraction.hamiltonian, ← gen_eq_sum _ ho]
   exact norm_strangEvolution_conj_sub_le hH order t hn A
 
 /-! ### The matrix product form of the product formula -/

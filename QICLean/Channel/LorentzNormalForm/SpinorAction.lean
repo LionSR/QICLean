@@ -3,13 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Matrix.MinkowskiForm
-import QICLean.Algebra.SpinCover.Basic
-import QICLean.Channel.LorentzNormalForm.Basic
-import QICLean.Channel.LorentzNormalForm.QubitNormalForm
-import Mathlib.Algebra.Star.Module
-import Mathlib.GroupTheory.Abelianization.Defs
-import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+module
+
+public import QICLean.Algebra.Matrix.MinkowskiForm
+public import QICLean.Algebra.SpinCover.Basic
+public import QICLean.Channel.LorentzNormalForm.Basic
+public import QICLean.Channel.LorentzNormalForm.QubitNormalForm
+public import Mathlib.Algebra.Star.Module
+public import Mathlib.GroupTheory.Abelianization.Defs
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The spinor action on qubit Pauli coordinates
@@ -29,6 +32,8 @@ conjugating matrix is unitary.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Equations (2.41)--(2.44)]
 * `Notes/WolfNoteTexSource/ch02_representations.tex`, lines 1037--1081
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixGroups BigOperators ComplexOrder
 open Matrix Finset
@@ -151,26 +156,18 @@ theorem posSemidef_pauliMatrixOfMinkowski_iff (x : MinkowskiSpace) :
       have h₁nonpos : hM.eigenvalues 1 ≤ 0 := by
         by_contra h₁
         have h₁pos : 0 < hM.eigenvalues 1 := lt_of_not_ge h₁
-        nlinarith
-      nlinarith
+        nlinarith only [hx₀, hq, hsum, hprod, h₀neg]
+      linarith
     · by_contra hneg
       have h₁neg : hM.eigenvalues 1 < 0 := lt_of_not_ge hneg
       have h₀nonpos : hM.eigenvalues 0 ≤ 0 := by
         by_contra h₀
         have h₀pos : 0 < hM.eigenvalues 0 := lt_of_not_ge h₀
         nlinarith
-      nlinarith
+      linarith
 
 /-- The real vector space of Hermitian qubit matrices. -/
 abbrev HermitianQubitMatrix := selfAdjoint (Matrix (Fin 2) (Fin 2) ℂ)
-
-/-- The trace pairing of two Hermitian matrices is real. -/
-theorem trace_mul_eq_ofReal_re_of_isHermitian
-    {A B : Matrix (Fin 2) (Fin 2) ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
-    (((A * B).trace).re : ℂ) = (A * B).trace := by
-  rw [← Complex.conj_eq_iff_re, starRingEnd_apply,
-    ← Matrix.trace_conjTranspose,
-    Matrix.conjTranspose_mul, hA.eq, hB.eq, Matrix.trace_mul_comm]
 
 /-- The `i`-th real Pauli coordinate
 `xᵢ = (1/2) tr(σᵢ M)` of a Hermitian qubit matrix. -/
@@ -193,7 +190,7 @@ theorem coe_pauliMinkowskiCoordinate (M : HermitianQubitMatrix) (i : Fin 4) :
     (pauliMinkowskiCoordinate M i : ℂ) =
       Matrix.trace (pauliMatrices i * (M : Matrix (Fin 2) (Fin 2) ℂ)) / 2 := by
   rw [pauliMinkowskiCoordinate, Complex.ofReal_div]
-  rw [trace_mul_eq_ofReal_re_of_isHermitian (pauliMatrices_isHermitian i) M.property]
+  rw [← (pauliMatrices_isHermitian i).trace_mul_eq_ofReal_re M.property]
   norm_num
 
 /-- Reassembling the real Pauli coordinates of a Hermitian qubit matrix
@@ -280,7 +277,8 @@ noncomputable def pauliMinkowskiEquiv :
 
 /-! ### Hermitian congruence and the spinor action -/
 
-private abbrev sl2InvMatrix (X : SL(2, ℂ)) : Matrix (Fin 2) (Fin 2) ℂ :=
+/-- The matrix of the inverse of `X ∈ SL(2,ℂ)`. -/
+abbrev sl2InvMatrix (X : SL(2, ℂ)) : Matrix (Fin 2) (Fin 2) ℂ :=
   (X⁻¹ : SL(2, ℂ)).val
 
 /-- Congruence by `X ∈ SL(2,ℂ)` as a real-linear equivalence of Hermitian
@@ -405,7 +403,7 @@ theorem spinorMatrix_zero_zero_pos (X : SL(2, ℂ)) :
     norm_num at hdet
   rcases hentry with h | h | h | h
   all_goals
-    nlinarith [Complex.normSq_pos.mpr h,
+    linarith [Complex.normSq_pos.mpr h,
       Complex.normSq_nonneg (X.val 0 0), Complex.normSq_nonneg (X.val 0 1),
       Complex.normSq_nonneg (X.val 1 0), Complex.normSq_nonneg (X.val 1 1)]
 
@@ -431,7 +429,7 @@ theorem spinorMatrix_preserves_minkowskiForm
   rw [spinorMatrix_preserves_minkowskiQuadratic,
     spinorMatrix_preserves_minkowskiQuadratic,
     spinorMatrix_preserves_minkowskiQuadratic] at hpolar
-  nlinarith [minkowskiForm_polarization x y]
+  linarith [minkowskiForm_polarization x y]
 
 /-- The column-action form of Lorentz metric preservation. -/
 theorem spinorMatrix_transpose_mul_metric_mul (X : SL(2, ℂ)) :
@@ -542,38 +540,8 @@ that these are the only two points in every fibre. -/
 /-- Metric preservation in the row-action convention printed in Wolf,
 Equation (2.42): `L η Lᵀ = η`. -/
 theorem spinorMatrix_mul_metric_mul_transpose (X : SL(2, ℂ)) :
-    spinorMatrix X * minkowskiMetric * (spinorMatrix X)ᵀ = minkowskiMetric := by
-  let A := spinorMatrix X
-  let B := spinorMatrix X⁻¹
-  have hAB : A * B = 1 := by
-    change spinorMatrix X * spinorMatrix X⁻¹ = 1
-    rw [← spinorMatrix_mul]
-    simp
-  have hmetric : Aᵀ * minkowskiMetric * A = minkowskiMetric :=
-    spinorMatrix_transpose_mul_metric_mul X
-  have htranspose_metric : Aᵀ * minkowskiMetric = minkowskiMetric * B := by
-    calc
-      Aᵀ * minkowskiMetric = (Aᵀ * minkowskiMetric) * 1 := by rw [Matrix.mul_one]
-      _ = (Aᵀ * minkowskiMetric) * (A * B) := by rw [hAB]
-      _ = (Aᵀ * minkowskiMetric * A) * B := by
-        simp only [Matrix.mul_assoc]
-      _ = minkowskiMetric * B := by rw [hmetric]
-  have htranspose : Aᵀ = minkowskiMetric * B * minkowskiMetric := by
-    calc
-      Aᵀ = Aᵀ * 1 := by rw [Matrix.mul_one]
-      _ = Aᵀ * (minkowskiMetric * minkowskiMetric) := by
-        rw [minkowskiMetric_mul_self]
-      _ = (Aᵀ * minkowskiMetric) * minkowskiMetric := by
-        simp only [Matrix.mul_assoc]
-      _ = minkowskiMetric * B * minkowskiMetric := by rw [htranspose_metric]
-  change A * minkowskiMetric * Aᵀ = minkowskiMetric
-  rw [htranspose]
-  calc
-    A * minkowskiMetric * (minkowskiMetric * B * minkowskiMetric) =
-        A * (minkowskiMetric * minkowskiMetric) * B * minkowskiMetric := by
-      simp only [Matrix.mul_assoc]
-    _ = A * B * minkowskiMetric := by rw [minkowskiMetric_mul_self, Matrix.mul_one]
-    _ = minkowskiMetric := by rw [hAB, Matrix.one_mul]
+    spinorMatrix X * minkowskiMetric * (spinorMatrix X)ᵀ = minkowskiMetric :=
+  Matrix.transpose_mul_minkowskiMetric_mul_eq_iff.mp (spinorMatrix_transpose_mul_metric_mul X)
 
 /-- The three defining conditions of the special orthochronous Lorentz group
 printed in Wolf, Equation (2.42). -/
@@ -590,9 +558,6 @@ theorem spinorMatrix_isSpecialOrthochronousLorentz (X : SL(2, ℂ)) :
     spinorMatrix_zero_zero_pos X⟩
 
 /-! ### The filtered Pauli transfer matrix -/
-
-private abbrev QubitMap :=
-  Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ
 
 /-- The Pauli-basis transfer matrix `T̂` used in Wolf, Equation (2.43). -/
 noncomputable def pauliTransferMatrix (T : QubitMap) :
@@ -625,7 +590,7 @@ theorem coe_spinorMatrix_apply (X : SL(2, ℂ)) (i j : Fin 4) :
       Matrix.trace (pauliMatrices i *
         (X.val * pauliMatrices j * X.valᴴ)) / 2 := by
   rw [spinorMatrix_apply, Complex.ofReal_div]
-  rw [trace_mul_eq_ofReal_re_of_isHermitian (pauliMatrices_isHermitian i)
+  rw [← (pauliMatrices_isHermitian i).trace_mul_eq_ofReal_re
     (Matrix.isHermitian_mul_mul_conjTranspose X.val
       (pauliMatrices_isHermitian j))]
   norm_num
@@ -718,7 +683,7 @@ theorem coe_pauliTransferMatrixReal_of_preservesHermiticity
     (i j : Fin 4) :
     (pauliTransferMatrixReal T i j : ℂ) = pauliTransferMatrix T i j := by
   simp only [pauliTransferMatrixReal, pauliTransferMatrix, pauliTransferEntry]
-  rw [← trace_mul_eq_ofReal_re_of_isHermitian (pauliMatrices_isHermitian i)
+  rw [(pauliMatrices_isHermitian i).trace_mul_eq_ofReal_re
     (hT (pauliMatrices j) (pauliMatrices_isHermitian j))]
   norm_num
 
@@ -748,12 +713,6 @@ theorem pauliTransferMatrixReal_slFiltering
         spinorMatrix Phi₁.toSL2 := by
   rw [Phi₂.map_eq, Phi₁.map_eq]
   exact pauliTransferMatrixReal_two_sided_filtering Phi₂.toSL2 T Phi₁.toSL2
-
-/-- The spinor matrices form a monoid homomorphism. -/
-noncomputable def spinorMap : SL(2, ℂ) →* Matrix (Fin 4) (Fin 4) ℝ where
-  toFun := spinorMatrix
-  map_one' := spinorMatrix_one
-  map_mul' := spinorMatrix_mul
 
 /-! ### The kernel of the spinor action
 

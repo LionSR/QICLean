@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.ChannelWord.LocalOscillation
-import Mathlib.Analysis.MeanInequalitiesPow
+module
+
+public import QICLean.ManyBody.Dynamics.ChannelWord.LocalOscillation
+public import QICLean.ManyBody.Sites.GraphBall
 import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
+import Mathlib.Analysis.MeanInequalitiesPow
 
 /-!
 # Stretched-exponential bounds for actual local-channel shells
@@ -35,11 +38,9 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
 
-section
+@[expose] public section
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
+section
 
 open QuantumCircuit Matrix
 open scoped BigOperators Matrix.Norms.L2Operator MatrixOrder ComplexOrder
@@ -74,7 +75,7 @@ theorem localRootChannelShellBound_le_exp {C c α : ℝ}
         Real.exp (c / 2) * Real.exp (-(c / 2 * ((n + 1 : ℕ) : ℝ) ^ α)) := by
       rw [← Real.exp_add]
       apply Real.exp_le_exp.mpr
-      nlinarith [mul_le_mul_of_nonneg_left hstep (show 0 ≤ c / 2 by positivity)]
+      linarith [mul_le_mul_of_nonneg_left hstep (show 0 ≤ c / 2 by positivity)]
     have hnext : Real.exp (-(c / 2 * ((n + 1 : ℕ) : ℝ) ^ α)) ≤
         Real.exp (c / 2) * Real.exp (-(c / 2 * ((n + 1 : ℕ) : ℝ) ^ α)) :=
       le_mul_of_one_le_left (Real.exp_pos _).le
@@ -92,7 +93,7 @@ theorem localRootChannelShellBound_le_exp {C c α : ℝ}
           Real.exp (-(c / 2 * ((n + 1 : ℕ) : ℝ) ^ α)) := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le
 
-variable {q : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι] [NeZero q]
+variable {q : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 variable {Aux : Type*} [Fintype Aux] [DecidableEq Aux]
 
 /-- Stretched-exponential localization errors of a positive contraction imply
@@ -147,19 +148,14 @@ end
 
 section
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open QuantumCircuit Matrix
 open scoped BigOperators Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
 namespace ManyBody
 
-variable {q : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι] [NeZero q]
+variable {q : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 variable {Aux : Type*} [Fintype Aux] [DecidableEq Aux]
 
-open Classical in
 /-- The full component-supported root channel has an explicit finite
 stretched-exponential shell bound, with arbitrary finite spectators. Source:
 area law, `eq:amplification-oscillation-increment`, lines 124–139, using exact
@@ -167,8 +163,7 @@ component stabilization. The cutoff need only contain the anchor component. -/
 theorem siteOscillation_spectatorRootChannel_le_exp_of_component_support
     (G : SimpleGraph ι) (a : ι) {k : Matrix (ι → Fin q) (ι → Fin q) ℂ}
     (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1)
-    (hk : k ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-        (Finset.univ.filter fun x ↦ G.Reachable a x))
+    (hk : k ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (componentFinset G a))
     {C c α : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1)
     (n : ℕ) (hn : Finset.univ.sup (G.dist a) ≤ n)
     (hε : ∀ l ≤ n, ‖k - ManyBody.regionExpectation (ManyBody.graphBall G a l) k‖ ≤

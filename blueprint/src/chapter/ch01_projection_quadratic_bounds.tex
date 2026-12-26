@@ -4,7 +4,7 @@ The following elementary facts pass from operator inequalities to the
 expectations of fixed vectors, as in the metric comparisons of
 \cite[Section~8]{OpenAI2026AreaLaw}.
 For complex matrices, $A\leq B$ means that $B-A$ is positive semidefinite.
-All index sets below are finite and may be empty.
+All index sets below are finite.
 
 \begin{theorem}[Order of real quadratic forms]
   \label{thm:quadratic_form_order}
@@ -17,9 +17,7 @@ All index sets below are finite and may be empty.
 
 \begin{proof}
   \leanok
-  Positivity of $B-A$ gives
-  $0\leq\operatorname{Re}(v^*(B-A)v)$; expanding this expression gives
-  the conclusion.
+  Positivity of $B-A$ gives $0\leq\operatorname{Re}(v^*(B-A)v)$.
 \end{proof}
 
 \begin{theorem}[Quadratic bound on a fixed vector]
@@ -52,19 +50,17 @@ All index sets below are finite and may be empty.
 
 \begin{proof}
   \leanok
-  In the finite sum defining the left-hand side, substitute $a=e(i)$ and
-  $b=e(j)$. This gives the right-hand side term by term.
+  Substitute $a=e(i)$ and $b=e(j)$ in the sum on the left.
 \end{proof}
 
 % Source: OpenAI2026AreaLaw, 05-replicas.tex, replicas:leaf-floor,
 % lines 452--465, revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% These are elementary auxiliary order estimates, not the replica-metric floor itself.
 \section{Scalar lower bounds for commuting products}
 
 For complex matrices, $A\le B$ means that $B-A$ is positive semidefinite.
 The following estimates combine scalar lower bounds for commuting band
 metrics in the replica construction of~\cite{OpenAI2026AreaLaw}.
-All matrices are indexed by the same finite set $I$, which may be empty.
+All matrices are indexed by the same finite set $I$.
 
 \begin{theorem}[Multiplication of scalar lower bounds]
     \label{thm:commuting_product_scalar_bound}
@@ -80,10 +76,9 @@ All matrices are indexed by the same finite set $I$, which may be empty.
     The bound $B\ge bI\ge0$ makes $B$ positive semidefinite.
     The positive semidefinite matrices $A-aI$ and $B$ commute, so their
     product is positive semidefinite. Since $a\ge0$, the identity
-    \begin{align}
+    \begin{align*}
         AB-abI=(A-aI)B+a(B-bI)\ge0
-        \label{eq:commuting_product_floor_decomposition}
-    \end{align}
+    \end{align*}
     gives the conclusion.
 \end{proof}
 
@@ -95,8 +90,7 @@ All matrices are indexed by the same finite set $I$, which may be empty.
     indexed by $I$, and let $b\ge0$. Suppose that $bI\le A_j$ for every
     position $j$ and that the matrices at distinct positions commute.
     Then $b^m I\le A_0\cdots A_{m-1}$.
-    Repeated matrices are allowed. For the empty list, the product is $I$
-    and $b^0=1$, including when $b=0$.
+    For the empty list the product is $I$, and $b^0=1$.
 \end{theorem}
 
 \begin{proof}

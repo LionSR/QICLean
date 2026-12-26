@@ -3,14 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+public import QICLean.Channel.TransferMatrix.Basic
+public import Mathlib.GroupTheory.Perm.Cycle.Type
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import QICLean.Channel.Determinant.Basic
 import QICLean.Algebra.Matrix.MatrixInvolutionConjugation
 import QICLean.Channel.Determinant.ChoiBound
 import QICLean.Channel.Determinant.Composition
 import QICLean.Channel.Determinant.UnitaryCharacterization
-import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
-import QICLean.Channel.TransferMatrix.Basic
-import Mathlib.GroupTheory.Perm.Cycle.Type
-import Mathlib.LinearAlgebra.Matrix.Permutation
+import QICLean.Channel.Determinant.Bound
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Determinants of positive trace-preserving maps and of transposition
@@ -63,6 +68,8 @@ projection and Wolf Proposition 3.6; they are in
 
 quantum channel, positive map, determinant, transposition, inverse
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix
@@ -273,7 +280,7 @@ theorem channelDet_transpose_norm_eq_one :
   have hnorm : ‖channelDet R‖ * ‖channelDet R‖ = 1 := by
     rw [← norm_mul, hmul, norm_one]
   change ‖channelDet R‖ = 1
-  nlinarith [norm_nonneg (channelDet R)]
+  nlinarith only [hnorm, norm_nonneg (channelDet R)]
 
 /-- The transpose-conjugation branch in Wolf Theorem 6.1(2) saturates the
 determinant-modulus bound. -/
@@ -386,8 +393,7 @@ theorem channelDet_norm_eq_one_of_inverseOfBijective_isPositiveMap
     channelDet_norm_le_one_of_positive_tracePreserving hPos hTP
   have hInvLe : ‖channelDet (inverseOfBijective T hT)‖ ≤ 1 :=
     channelDet_norm_le_one_of_positive_tracePreserving hInvPos hInvTP
-  nlinarith [norm_nonneg (channelDet T),
-    norm_nonneg (channelDet (inverseOfBijective T hT))]
+  nlinarith only [hnormMul, hTle, hInvLe, norm_nonneg (channelDet T)]
 
 private theorem unitaryChannel_comp_inv
     (U : Matrix.unitaryGroup (Fin d) ℂ) :

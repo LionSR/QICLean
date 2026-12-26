@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Exponential.MatrixCommutator
+module
+
+public import QICLean.Analysis.Exponential.MatrixCommutator
 import QICLean.Analysis.Norm.KroneckerOperatorNorm
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Reflection certificates for commutator norms
@@ -29,6 +32,8 @@ in `QICLean/Spectral/Eigenvalue/StampfliDerivationNorm.lean`
 (`Matrix.exists_centered_norming_pair`, `Matrix.norm_commutatorCLM_eq_two_mul_inf_shift`),
 resolving `docs/paper-gaps/stampfli70_centered_norming.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -143,7 +148,7 @@ theorem four_mul_centered_vector_energy_le_norm_commutatorCLM_sq [Nonempty n]
     (two_mul_perpendicular_residual_le_norm_commutator A hv).trans htest
   change 4 * (‖w‖ ^ 2 - ‖a‖ ^ 2) ≤ _
   rw [henergy]
-  nlinarith [pow_le_pow_left₀ (by positivity : 0 ≤ 2 * ‖u‖) hlo 2]
+  linarith [pow_le_pow_left₀ (by positivity : 0 ≤ 2 * ‖u‖) hlo 2]
 
 /-- Exact ordinary norm and scalar optimality from a centered norming vector. -/
 theorem norm_commutatorCLM_eq_of_centered_norming (A : Matrix n n ℂ) (c : ℂ)

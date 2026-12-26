@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Circuit.Core.Dimension
+public import QICLean.Circuit.Core.Map
+public import QICLean.Circuit.Compile.PortCode
+public import QICLean.Circuit.Model.QCcc
 import QICLean.Circuit.Compile.QCccAdaptiveEquiv
-import QICLean.Circuit.Core.Dimension
-import QICLean.Circuit.Core.Map
+import QICLean.Channel.Dilation.Stinespring
 
 /-!
 # Zero-overhead site-morphism lifting for `QCcc` protocols
@@ -43,6 +48,8 @@ Specializing to `Geometry.ringToPortRingHom N W` lifts any environment-free `QCc
 * Piroli, Styliaris and Cirac, arXiv:2103.13367, main text ("State transformations with QC and
   LOCC", "Phases of matter") and Supplement, proof of Proposition 2, p. 8.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker

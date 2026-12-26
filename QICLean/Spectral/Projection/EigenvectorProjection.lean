@@ -3,6 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Matrix.Spectrum
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
@@ -19,11 +24,11 @@ The matrix is their eigenvalue-weighted sum.
   the chosen orthonormal eigenbasis.
 * `Matrix.IsHermitian.eigenvectorProjection_mul_eq_zero_of_ne`: projections
   associated with distinct basis vectors are orthogonal.
-* `Matrix.IsHermitian.sum_eigenvectorProjection`: the eigenvector projections
-  sum to the identity.
 * `Matrix.IsHermitian.eq_sum_eigenvalues_smul_eigenvectorProjection`: the
   rank-one form of the finite-dimensional spectral theorem.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder BigOperators
 
@@ -71,7 +76,7 @@ theorem eigenvectorProjection_mul_eq_zero_of_ne
     hA.eigenvectorProjection j * hA.eigenvectorProjection k = 0 := by
   set U := (hA.eigenvectorUnitary : Matrix n n ℂ)
   have hU : star U * U = 1 := by
-    have hmem := hA.eigenvectorUnitary.2
+    have hmem := hA.eigenvectorUnitary.property
     rw [Matrix.mem_unitaryGroup_iff'] at hmem
     exact hmem
   change
@@ -81,17 +86,6 @@ theorem eigenvectorProjection_mul_eq_zero_of_ne
     ← Matrix.mul_assoc (Matrix.single j j 1) (Matrix.single k k 1),
     Matrix.single_mul_single_of_ne (c := (1 : ℂ)) j j k hjk (1 : ℂ),
     Matrix.zero_mul, Matrix.mul_zero]
-
-/-- The rank-one eigenvector projections form a resolution of the identity. -/
-theorem sum_eigenvectorProjection (hA : A.IsHermitian) :
-    ∑ k, hA.eigenvectorProjection k = 1 := by
-  let U := (hA.eigenvectorUnitary : Matrix n n ℂ)
-  calc
-    ∑ k, hA.eigenvectorProjection k =
-        U * (∑ k : n, Matrix.single k k (1 : ℂ)) * star U := by
-      simp [eigenvectorProjection, U, Finset.mul_sum, Finset.sum_mul]
-    _ = U * 1 * star U := by rw [Matrix.sum_single_one]
-    _ = 1 := by simp [U]
 
 /-- The standard finite-dimensional spectral theorem in rank-one projection
 form: a Hermitian matrix is the eigenvalue-weighted sum of its eigenvector

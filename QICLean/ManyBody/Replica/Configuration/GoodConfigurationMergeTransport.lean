@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Configuration.GoodConfigurationPairMarginal
-import QICLean.Representation.TensorPower.PairMergeDeficit
-import QICLean.ManyBody.Replica.Metric.Metric
-import QICLean.ManyBody.Replica.Label.SubsystemTransport
-import QICLean.Representation.Permutation.PermutationRepresentation
+module
+
+public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationPairMarginal
+public import QICLean.Representation.TensorPower.PairMergeDeficit
+public import QICLean.ManyBody.Replica.Label.SubsystemTransport
+public import QICLean.Representation.Permutation.PermutationRepresentation
 import QICLean.Spectral.Filter.Gaussian.Reindex
+import QICLean.Analysis.Exponential.KroneckerExponential
 
 /-!
 # The two merge deficits in the actual good-copy coordinates
@@ -25,6 +27,8 @@ September 24, 2026, revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`,
 `07-comparators.tex`, lines 501–549, `comparator:merge-decomposition`
 and `comparator:merge-moments`.
 -/
+
+@[expose] public section
 
 noncomputable section
 open Matrix PermutationRepresentation
@@ -89,9 +93,7 @@ private theorem secondPair_intertwine (j : Fin 3)
 
 variable [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
 
-local instance goodConfigurationMerge_decidableEqConfig :
-    DecidableEq (Config m ι) := Fintype.decidablePiFintype
-
+-- Instance search for the nested products below exceeds the default size limit otherwise.
 local instance goodConfigurationMerge_decidableEqCopies (j : Fin 5) :
     DecidableEq (Fin m → ι j) := Fintype.decidablePiFintype
 

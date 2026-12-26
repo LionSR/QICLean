@@ -3,10 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.KroneckerTraceNorm
+module
+
+public import Mathlib.Analysis.Convex.Combination
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Matrix.Normed
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
-import Mathlib.Analysis.Convex.Combination
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Testing induced trace-norm bounds on singular dyads
@@ -18,6 +25,8 @@ non-Hermitian matrices. This is the rank-one reduction of Watrous, *The
 Theory of Quantum Information*, Proposition 3.38, extended to rectangular
 input and output matrices.
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace MatrixOrder ComplexOrder
 
@@ -93,12 +102,6 @@ theorem exists_weighted_unit_dyads (A : Matrix m n ℂ) :
       have hc : (s i : ℂ) ≠ 0 := by exact_mod_cast hi
       rw [smul_smul, mul_inv_cancel₀ hc, one_smul]
 
-private theorem unit_inner_eq_one {d : Type*} [Fintype d] (v : EuclideanSpace ℂ d)
-    (hv : ‖v‖ = 1) : star (WithLp.ofLp v) ⬝ᵥ WithLp.ofLp v = 1 := by
-  have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) v
-  rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm, hv] at h
-  simpa using h
-
 /-- A dyad between unit vectors has trace norm exactly one, also when the
 two vectors live in different spaces. -/
 theorem traceNorm_euclideanOuterProduct_of_unit
@@ -108,10 +111,12 @@ theorem traceNorm_euclideanOuterProduct_of_unit
   have hGram : (euclideanOuterProduct u v)ᴴ * euclideanOuterProduct u v =
       euclideanOuterProduct v v := by
     simp only [euclideanOuterProduct, conjTranspose_vecMulVec, star_star,
-      vecMulVec_mul_vecMulVec, unit_inner_eq_one u hu, one_smul]
+      vecMulVec_mul_vecMulVec,
+      EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hu, one_smul]
   have hidem : euclideanOuterProduct v v * euclideanOuterProduct v v =
       euclideanOuterProduct v v := by
-    simp only [euclideanOuterProduct, vecMulVec_mul_vecMulVec, unit_inner_eq_one v hv, one_smul]
+    simp only [euclideanOuterProduct, vecMulVec_mul_vecMulVec,
+      EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hv, one_smul]
   have hV : (euclideanOuterProduct v v).PosSemidef := posSemidef_vecMulVec_self_star _
   rw [traceNorm_eq_re_trace_sqrt_gram, hGram, CFC.sqrt_unique hidem hV.nonneg,
     trace_euclideanOuterProduct_self, hv]

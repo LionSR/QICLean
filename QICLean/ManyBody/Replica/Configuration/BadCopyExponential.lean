@@ -3,11 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Representation.Replica.GoodAuxiliaryMarginal
+public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
 import QICLean.Analysis.Exponential.InvariantExponentialComparison
 import QICLean.Analysis.FunctionalCalculus.ProjectionCfcUpperBound
-import QICLean.Representation.Replica.GoodAuxiliaryMarginal
-import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
 import QICLean.ManyBody.Replica.Label.GroupedLabelSymmetricSupport
+import QICLean.Representation.Permutation.TrivialLabel
+import QICLean.Representation.Replica.ExcitationSymmetry
 
 /-!
 # Removing the bad-copy exponential on an actual excitation component
@@ -31,6 +35,8 @@ September 24, 2026, `07-comparators.tex`, lines 441--480,
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 noncomputable section
 open Matrix PermutationRepresentation
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker Matrix.Norms.L2Operator
@@ -41,9 +47,6 @@ section Grouped
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (ι : V → Type*) [∀ v, Fintype (ι v)] [∀ v, DecidableEq (ι v)]
-
-local instance replicaBadCopyExponential_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- Bad simultaneous symmetry removes the bad signed exponential from the
 actual grouped label expectation. The good signed operator preserves the
@@ -97,9 +100,6 @@ end Grouped
 section FiveFactors
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
-
-local instance replicaBadCopyExponential_fiveFactorDecidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- The existing five-factor coordinate equivalence transports simultaneous
 copy permutation to the three literal physical and auxiliary actions.
@@ -159,9 +159,6 @@ theorem replicaGoodBadSplit_bad_image {k : ℕ} (B : Finset (Fin k))
   rw [Finset.card_image_of_injective _ (groupHom₂ (replicaGoodBadSplit B) τ).injective]
 
 variable (ι : Fin 5 → Type*) [∀ f, Fintype (ι f)] [∀ f, DecidableEq (ι f)]
-
-local instance replicaBadCopyExponential_componentDecidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι) := Fintype.decidablePiFintype
 
 /-- The actual excitation component is symmetric under simultaneous
 permutation of its bad copies. The component support follows from the

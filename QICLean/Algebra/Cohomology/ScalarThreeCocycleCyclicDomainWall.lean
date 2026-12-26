@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicExamples
-import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+module
+
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicExamples
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Domain-wall invariants of the cyclic three-cocycles
@@ -46,6 +50,8 @@ modulo `n` lie in distinct `H³` classes, as line 2040 asserts. Residues are rep
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
   *Fractional domain wall statistics in spin chains with anomalous symmetries*
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -157,6 +163,7 @@ theorem orderOf_mul_val (a : Multiplicative (ZMod n)) :
   rw [hp, hq, Nat.mul_div_cancel_left _ hg, Nat.mul_div_cancel_left _ hg]
   ring
 
+omit [NeZero n] in
 /-- Source: arXiv:2405.00439, line 2042: **the printed formula**
 `∏_{k=1}^{o(a)} ω_j⁻¹(a, a^k, a) = exp{−(2πi j/n²) a ∑_{k=0}^{o(a)−1} (ka + a − [ka + a])}`,
 with `ka` the residue of `k a`. -/

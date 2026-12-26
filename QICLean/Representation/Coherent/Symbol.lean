@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.Coherent.InjectionPoly
-import Mathlib.Algebra.FreeAlgebra
+module
+
+public import QICLean.Representation.Coherent.InjectionPoly
+public import Mathlib.Algebra.FreeAlgebra
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceInequality.TraceMulBound
+import QICLean.Representation.Permutation.TrivialLabel
 
 /-!
 # Coherent symbols of operator sequences on the symmetric subspace
@@ -46,6 +50,8 @@ noncommutative polynomials in `X_k, X_k^†`, and it gives the uniform trace lim
   Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 section Symbol
 
 open Matrix PermutationRepresentation Finset MeasureTheory Filter
@@ -81,30 +87,14 @@ theorem isCompact_unitSphere : IsCompact (unitSphere (Ω := Ω)) := by
     nlinarith [norm_nonneg (θ i)]
 
 theorem symProj_mul_symProj :
-    symProj (copyPerm Ω k) * symProj (copyPerm Ω k) = symProj (copyPerm Ω k) := by
-  obtain ⟨l₀, hl₀⟩ := exists_labelProj_eq_symProj (G := Equiv.Perm (Fin k)) (X := Fin k → Ω)
-  rw [← hl₀, labelProj_mul_self]
+    symProj (copyPerm Ω k) * symProj (copyPerm Ω k) = symProj (copyPerm Ω k) :=
+  (isStarProjection_symProj _).isIdempotentElem.eq
 
-theorem isHermitian_symProj : (symProj (copyPerm Ω k)).IsHermitian := by
-  obtain ⟨l₀, hl₀⟩ := exists_labelProj_eq_symProj (G := Equiv.Perm (Fin k)) (X := Fin k → Ω)
-  rw [← hl₀]
-  exact isHermitian_labelProj _ l₀
+theorem isHermitian_symProj : (symProj (copyPerm Ω k)).IsHermitian :=
+  (isStarProjection_symProj _).isSelfAdjoint
 
-theorem l2_opNorm_symProj_le : ‖symProj (copyPerm Ω k)‖ ≤ 1 := by
-  set P := symProj (copyPerm Ω k)
-  have h : ‖P‖ * ‖P‖ = ‖P‖ := by
-    rw [← l2_opNorm_conjTranspose_mul_self, isHermitian_symProj.eq, symProj_mul_symProj]
-  rcases eq_or_ne ‖P‖ 0 with h0 | h0
-  · rw [h0]; exact zero_le_one
-  · have := mul_right_cancel₀ h0 (h.trans (one_mul _).symm)
-    rw [this]
-
-/-- A symmetric density matrix is fixed by the symmetric projector on the right. -/
-theorem mul_symProj_of_permOp_mul {σ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ}
-    (hσp : σ.PosSemidef) (hσ : ∀ π, permOp (copyPerm Ω k) π * σ = σ) :
-    σ * symProj (copyPerm Ω k) = σ := by
-  have h := congrArg conjTranspose (symProj_mul_of_permOp_mul hσ)
-  rwa [conjTranspose_mul, hσp.isHermitian.eq, isHermitian_symProj.eq] at h
+theorem l2_opNorm_symProj_le : ‖symProj (copyPerm Ω k)‖ ≤ 1 :=
+  (isStarProjection_symProj _).norm_le
 
 /-- `|Tr σ M| ≤ ‖M Π_k‖` for a symmetric density matrix `σ`. -/
 theorem norm_trace_mul_le_of_symmetric {σ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ}
@@ -196,7 +186,7 @@ theorem smul (c : ℂ) (hX : HasCoherentSymbol X f) :
     have hc : 0 < ‖c‖ + 1 := by positivity
     obtain ⟨Y, ψ, hY, hψ, hev⟩ := hX.approx (ε / (‖c‖ + 1)) (div_pos hε hc)
     have hbd : ‖c‖ * (ε / (‖c‖ + 1)) ≤ ε := by
-      rw [mul_div_assoc', div_le_iff₀ hc]; nlinarith [norm_nonneg c]
+      rw [mul_div_assoc', div_le_iff₀ hc]; linarith [norm_nonneg c]
     refine ⟨fun k => c • Y k, fun θ => c * ψ θ, hY.smul c, fun θ hθ => ?_, ?_⟩
     · rw [← mul_sub, norm_mul]
       exact (mul_le_mul_of_nonneg_left (hψ θ hθ) (norm_nonneg _)).trans hbd
@@ -295,7 +285,7 @@ theorem mul (hX : HasCoherentSymbol X f) (hX' : HasCoherentSymbol X' f') :
           refine (norm_add_le _ _).trans (add_le_add ?_ ?_) <;> rw [norm_mul]
           · exact mul_le_mul (hB θ hθ) (hψ' θ hθ) (norm_nonneg _) hB0
           · exact mul_le_mul (hψ θ hθ) hψ'b (norm_nonneg _) hδ0.le
-        _ ≤ δ * L := by nlinarith
+        _ ≤ δ * L := by nlinarith only [hM0, hM0', hδ0, hδ1]
         _ ≤ ε := by linarith
     · have hCk : ∀ᶠ k : ℕ in atTop, max C 0 / k ≤ ε / 2 := by
         have : Tendsto (fun k : ℕ => max C 0 / (k : ℝ)) atTop (nhds 0) :=
@@ -328,7 +318,7 @@ theorem mul (hX : HasCoherentSymbol X f) (hX' : HasCoherentSymbol X' f') :
               (add_le_add ?_ ?_)) hYZ)
             · exact (l2_opNorm_mul _ _).trans (mul_le_mul (hM k) hk' (norm_nonneg _) hM0)
             · exact (l2_opNorm_mul _ _).trans (mul_le_mul hk hY'b (norm_nonneg _) hδ0.le)
-        _ ≤ δ * L + ε / 2 := by nlinarith
+        _ ≤ δ * L + ε / 2 := by nlinarith only [hB0, hB0', hδ0, hδ1]
         _ ≤ ε := by linarith
 
 /-- **The uniform trace limit** (`05-replicas.tex`, lines 806–812): for a sequence with coherent
@@ -466,7 +456,7 @@ theorem l2_opNorm_symProj_mul_mul_symProj_le {M : Matrix (Fin k → Ω) (Fin k �
     exact (RCLike.re_le_norm _).trans hbd
   rcases (norm_nonneg ((EuclideanSpace.equiv _ ℂ).symm w)).eq_or_lt with h0 | h0
   · rw [← h0]; positivity
-  · nlinarith [norm_nonneg ((EuclideanSpace.equiv _ ℂ).symm v)]
+  · nlinarith only [hsq, h0]
 
 variable {X : ∀ k, Matrix (Fin k → Ω) (Fin k → Ω) ℂ} {f : (Ω → ℂ) → ℂ}
 

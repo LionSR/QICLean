@@ -3,11 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import QICLean.Analysis.ClusterExpansion.Truncation
+public import Mathlib.Analysis.Matrix.Order
 import Mathlib.Combinatorics.Enumerative.InclusionExclusion
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
-import QICLean.Analysis.ClusterExpansion.Truncation
 import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # The cluster expansion as a sum of products over clusters
@@ -72,6 +76,8 @@ graph commute, are statements about operators on sites and are not part of this 
 * M. B. Hastings, *Solving gapped Hamiltonians locally*, Phys. Rev. B 73 (2006) 085115,
   arXiv:cond-mat/0508554v3, Section IV, lines 1090–1114 and 1256–1279.
 -/
+
+@[expose] public section
 
 open Finset Matrix
 open scoped Function
@@ -305,7 +311,7 @@ theorem pairwise_clusters (A : Finset κ) :
   have hd : Disjoint C C' := by
     rw [Finset.disjoint_iff_inter_eq_empty]
     by_contra hn
-    exact hne (eq_of_isCluster_of_inter_nonempty G hC hC' (nonempty_iff_ne_empty.2 hn))
+    exact hne (eq_of_isCluster_of_inter_nonempty G hC hC' (Finset.ne_empty_iff_nonempty.mp hn))
   refine ⟨hd, fun j hj k hk hjk ↦ ?_⟩
   have hb : k ∈ boundary G C :=
     (mem_boundary G).2 ⟨Finset.disjoint_right.1 hd hk, j, hj, hjk.symm⟩

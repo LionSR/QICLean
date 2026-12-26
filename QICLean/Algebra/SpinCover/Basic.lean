@@ -3,12 +3,18 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+module
+
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import QICLean.Init.EmptyIndex
 import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Basic.Complex.BigOperators
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Basic.Complex.BigOperators
+import Mathlib.Tactic.NormNum.BigOperators
+import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
 
 /-!
 # The spin-`½` double cover `SU(2) → SO(3)` — algebraic core
@@ -21,7 +27,7 @@ unitary matrices into the general linear group and defines the real corestrictio
 
 The Euler-angle factorization and surjectivity onto `SO(3)`, which use
 trigonometric functions and identities, are proved in
-`TNLean.Algebra.SpinCover.EulerAngles`.
+`QICLean.Analysis.Real.EulerAngles`.
 
 ## Main definitions
 
@@ -42,6 +48,8 @@ trigonometric functions and identities, are proved in
 
 * RMP review (arXiv:2011.12127) around line 1159 (`A^i = σ^i`, on-site `SO(3)`)
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Matrix Finset
@@ -472,7 +480,8 @@ special unitary `U` (arXiv:2011.12127, around line 1159). -/
 noncomputable def spinHalfCoverSO3 :
     Matrix.specialUnitaryGroup (Fin 2) ℂ →* Matrix.specialOrthogonalGroup (Fin 3) ℝ where
   toFun A :=
-    ⟨pauliConjAdReal (A : Matrix (Fin 2) (Fin 2) ℂ) A.property, pauliConjAdReal_mem _ A.property⟩
+    ⟨pauliConjAdReal (A : Matrix (Fin 2) (Fin 2) ℂ) A.property,
+      by exact pauliConjAdReal_mem _ A.property⟩
   map_one' := by
     ext i j
     simp only [Submonoid.coe_one]

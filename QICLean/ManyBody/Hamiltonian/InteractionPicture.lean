@@ -3,11 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 import QICLean.Analysis.Exponential.ProjectedEvolution
 import QICLean.Analysis.Norm.ApproximateProjector
-import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
 import QICLean.ManyBody.Hamiltonian.GaussianFilter
-import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Analysis.Exponential.UnitaryEvolution
 
 /-!
 # The interaction picture in step five of Hastings' Lemma 1
@@ -34,8 +38,7 @@ times stand to the right, which is the ordering for which the factorization
   `e^{i(A+B)t} = U(t) e^{iAt}`.
 * `Matrix.norm_hermitianUnitaryPath_mul_sub_le`: the cut-off commutation estimate
   `‖e^{iKt} X - X‖ ≤ |t| ‖K X‖` of lines 878–880.
-* `Matrix.interactionAverage`, `Matrix.norm_interactionAverage_le`: the Gaussian average `P_B`
-  of `U` (lines 891–897), and `‖P_B‖ ≤ 1`.
+* `Matrix.interactionAverage`: the Gaussian average `P_B` of `U` (lines 891–897).
 * `Matrix.norm_interactionAverage_mul_sub_le`: the abstract form of eq. `last`
   (lines 878–890), `‖P_B X - P₀‖ ≤ ‖P_q(A+B) X - P₀‖ + √h ‖A X‖`, where
   `P_q(A+B) = ∫ e^{i(A+B)t} dγ`, and its specialization
@@ -46,6 +49,8 @@ Gaussian of variance `q/ΔE²`; the average is expressed with
 `GaussianFilter.gaussianIntertwiner`, so the variance is a parameter `h`.
 Matrix norms are the Euclidean operator norm.
 -/
+
+@[expose] public section
 
 open Matrix MeasureTheory ProbabilityTheory
 open scoped Matrix.Norms.L2Operator NNReal
@@ -177,15 +182,6 @@ theorem interactionAverage_eq_integral (h : ℝ≥0) (A B : Matrix n n ℂ) :
     interactionAverage h A B = ∫ t : ℝ, interactionPropagator A B t ∂gaussianReal 0 h := by
   simp [interactionAverage, GaussianFilter.gaussianIntertwiner, interactionPropagator]
 
-/-- For Hermitian `A` and `B`, the average `P_B` is a contraction.
-Hastings, arXiv:0705.2024v4, `law16.tex`, lines 891–897. -/
-theorem norm_interactionAverage_le (h : ℝ≥0) {A B : Matrix n n ℂ}
-    (hA : A.IsHermitian) (hB : B.IsHermitian) :
-    ‖interactionAverage h A B‖ ≤ 1 := by
-  refine (GaussianFilter.norm_gaussianIntertwiner_le h (hA.add hB) hA 1).trans ?_
-  rw [← l2_opNorm_toEuclideanCLM, map_one]
-  exact ContinuousLinearMap.norm_id_le
-
 /-- The abstract form of eq. `last` of Hastings, arXiv:0705.2024v4, `law16.tex`,
 lines 878–890: replacing the Gaussian average `P_q(A+B) = ∫ e^{i(A+B)t} dγ` by
 `P_B = ∫ U(t) dγ` in front of `X` costs at most `√h ‖A X‖`, by the factorization
@@ -274,7 +270,7 @@ theorem norm_gaussianTimeAverage_mul_sub_groundProjector_le {M H O : Matrix n n 
   have hfirst : ‖(GaussianFilter.gaussianTimeAverage q ΔE M - P₀) * O‖ ≤
       Real.exp (-q / 2) + Real.sqrt q / ΔE * δ := by
     refine (norm_mul_le _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
-      (IsStarProjection.norm_le O hO)).trans ?_)
+      (IsStarProjection.norm_le hO)).trans ?_)
     refine (ManyBody.norm_gaussianTimeAverage_sub_groundProjector_le_add hM hH hΩ
       hgap hspan hΔ q).trans ?_
     gcongr

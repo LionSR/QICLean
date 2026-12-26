@@ -3,9 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.InnerProductSpace.Defs
+public import Mathlib.Analysis.Normed.Operator.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import QICLean.Init.EmptyIndex
 import QICLean.Spectral.Perturbation.GapPerturbation
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Tactic.Linarith
 
 /-!
 # Sylvester estimates from separated quadratic forms
@@ -18,6 +24,8 @@ These are supporting results for ALVV, arXiv:1602.08828v2,
 `def:hard-trunc`, lines873–886, and the proof of `t:ais`, lines1010–1024.
 -/
 
+@[expose] public section
+
 section
 
 open scoped InnerProductSpace
@@ -28,9 +36,9 @@ variable {E F : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
   [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
 
-local instance : CompleteSpace E := FiniteDimensional.complete ℂ E
+local instance : CompleteSpace E := FiniteDimensional.completeSpace ℂ E
 
-local instance : CompleteSpace F := FiniteDimensional.complete ℂ F
+local instance : CompleteSpace F := FiniteDimensional.completeSpace ℂ F
 
 /-- A nonzero rectangular operator has a unit vector attaining its norm and
 satisfying the top eigenvector equation for its Gram operator. Nontriviality
@@ -62,7 +70,7 @@ private theorem exists_unit_norm_eq_and_adjoint_comp_self
   have hupper (z : E) : ‖T z‖ ^ 2 ≤ ‖T x‖ ^ 2 * ‖z‖ ^ 2 := by
     have h := hmin z
     rw [hnegQuad x, hnegQuad z] at h
-    nlinarith
+    linarith
   have hnorm : ‖T x‖ = ‖T‖ := by
     apply le_antisymm
     · simpa only [hx, mul_one] using T.le_opNorm x
@@ -148,6 +156,6 @@ theorem norm_le_div_of_sylvester_perturbation
       (mul_le_mul_of_nonneg_right hV (norm_nonneg T))
   have hbound : (u - e) * ‖T‖ ≤ D + C * ‖T‖ :=
     hprod.trans ((norm_sub_le F0 (V ∘L T)).trans (add_le_add hF0 hcomp))
-  exact (le_div_iff₀ (sub_pos.mpr hgap)).mpr (by nlinarith only [hbound])
+  exact (le_div_iff₀ (sub_pos.mpr hgap)).mpr (by linarith only [hbound])
 end ContinuousLinearMap
 end

@@ -3,6 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.Relative.KleinInequality
 import QICLean.Entropy.Relative.SupportIntegral
 import QICLean.Entropy.Relative.RelativeEntropyDataProcessing
@@ -40,6 +43,8 @@ convex combination of the two maximizers yields concavity without taking a supre
   Lieb*, Proc. Amer. Math. Soc. 140 (2012) 1757–1760.
 -/
 
+@[expose] public section
+
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
@@ -67,8 +72,8 @@ theorem re_trace_sub_re_trace_le_quantumRelativeEntropy {X Y : Matrix n n ℂ}
     (X.trace).re - (Y.trace).re ≤ quantumRelativeEntropy X Y := by
   rcases isEmpty_or_nonempty n with hn | hn
   · simp [quantumRelativeEntropy, Matrix.trace]
-  set a := (X.trace).re with ha_def
-  set b := (Y.trace).re with hb_def
+  set a := (X.trace).re
+  set b := (Y.trace).re
   have hXtr := Complex.pos_iff.mp hX.trace_pos
   have hYtr := Complex.pos_iff.mp hY.trace_pos
   have ha : 0 < a := hXtr.left
@@ -107,7 +112,7 @@ theorem re_trace_sub_re_trace_le_quantumRelativeEntropy {X Y : Matrix n n ℂ}
     have := mul_le_mul_of_nonneg_right hlog ha.le
     rwa [sub_mul, div_mul_cancel₀ _ ha.ne', one_mul] at this
   rw [hD]
-  nlinarith [mul_nonneg ha.le hklein]
+  linarith [mul_nonneg ha.le hklein]
 
 /-- The exponential of a Hermitian matrix is positive definite. -/
 theorem Matrix.IsHermitian.posDef_exp {M : Matrix n n ℂ} (hM : M.IsHermitian) :
@@ -195,7 +200,7 @@ theorem concaveOn_re_trace_exp_add_log {H : Matrix n n ℂ} (hH : H.IsHermitian)
   have hX : (a • X₁ + b • X₂).PosDef := convex_setOf_posDef hX₁ hX₂ ha hb hab
   -- Joint convexity of relative entropy at the two maximizers.
   have hjoint :=
-    (TNLean.RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_index (N := n)).right
+    (RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_index (N := n)).right
       (x := (X₁, A₁)) (y := (X₂, A₂)) ⟨hX₁, hA₁⟩ ⟨hX₂, hA₂⟩ ha hb hab
   simp only [Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul] at hjoint
   -- The variational inequality at the convex combination.

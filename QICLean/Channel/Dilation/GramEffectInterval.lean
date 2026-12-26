@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
 import QICLean.Channel.Dilation.OrderedCP
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Effect intervals under a common Gram factor
@@ -20,6 +25,8 @@ Theorem 2.3. Families whose sum is `ρ` correspond at minimal dimension to
 effects whose sum is the identity, the finite mixed-ensemble version of
 the Hughston--Jozsa--Wootters measurement construction.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder BigOperators
 

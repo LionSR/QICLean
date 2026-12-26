@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mathlib.Analysis.Complex.Norm
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Complex.Circle
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Coboundaries on a finite cycle
@@ -26,6 +29,8 @@ the `fin_` component of their names is dropped.
 * `Fin.exists_complex_unit_cyclic_coboundary_of_prod_eq_one`: the same with unit-modulus
   complex vertex values.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
-import QICLean.ManyBody.Entropy.Filter.PatchStationarity
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
+public import QICLean.ManyBody.Entropy.Filter.PatchStationarity
+public import QICLean.ManyBody.Entropy.Filter.Chain
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-import QICLean.Analysis.Optimization.DensitySimplex
-import QICLean.Analysis.Convexity.LiebOperatorIntegral
 import QICLean.Analysis.Real.LogClipping
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 
 /-!
 # Ordered patch outputs in canonical coordinates
@@ -57,6 +59,8 @@ states*, Proposition 4.1, `03-patches.tex`, `eq:patch-variational-problem`,
 revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
+
+@[expose] public section
 
 section ShiftedDensityClippingModule
 
@@ -113,17 +117,11 @@ theorem PosSemidef.exists_unitary_diagonal_clipped_of_forall_density
   have hshift : x + b • (1 : Matrix k k ℂ) =
       Φ (diagonal (fun i ↦ ((s i + b : ℝ) : ℂ))) := by
     rw [hshiftDiag, map_add, map_smul, map_one, hΦ, ← hxs]
-  have hD : (diagonal (fun i ↦ ((s i + b : ℝ) : ℂ))).PosSemidef :=
-    posSemidef_diagonal_iff.mpr fun i ↦ Complex.zero_le_real.mpr (add_nonneg (hs i) hb.le)
-  have hpowD : (diagonal (fun i ↦ ((s i + b : ℝ) : ℂ))) ^ (-1 : ℝ) =
-      diagonal (fun i ↦ (((s i + b)⁻¹ : ℝ) : ℂ)) := by
-    simpa only [CFC.rpow_eq_cfc_real hD.nonneg, Real.rpow_neg_one] using
-      cfc_diagonal (fun i ↦ s i + b) (fun t : ℝ ↦ t ^ (-1 : ℝ))
-        ((Set.finite_range _).continuousOn _)
   have hpow : (x + b • (1 : Matrix k k ℂ)) ^ (-1 : ℝ) =
       Φ (diagonal (fun i ↦ (((s i + b)⁻¹ : ℝ) : ℂ))) := by
-    simpa only [hshift, hΦ, Uu, star_eq_conjTranspose, hpowD] using
-      rpow_conj_unitary hD (-1) Uu
+    simpa only [hshift, hΦ, Real.rpow_neg_one] using
+      rpow_unitary_mul_diagonal_mul hU (mul_eq_one_comm.mp hU)
+        (fun i ↦ add_nonneg (hs i) hb.le) (-1)
   have hpair (q : k → ℝ) :
       (ρ * (x + b • (1 : Matrix k k ℂ)) ^ (-1 : ℝ) *
         Φ (diagonal (fun i ↦ (q i : ℂ)))).trace.re =
@@ -168,7 +166,7 @@ theorem PosSemidef.exists_unitary_diagonal_clipped_of_forall_density
       lam ≤ ∑ i, p i := Finset.sum_le_sum fun i _ ↦ by
         have := hgp i
         have := mul_nonneg (hg i) hb.le
-        nlinarith
+        linarith
       _ = 1 := hp1
   refine ⟨U, s, p, lam, hU, hU', hxs, hρp, hlampos, hlamle, ?_⟩
   intro i
@@ -176,7 +174,7 @@ theorem PosSemidef.exists_unitary_diagonal_clipped_of_forall_density
   · have hgi : g i * b = p i := by simpa only [hi, zero_add] using hgp i
     have hpi : p i / lam ≤ b := (div_le_iff₀ hlampos).mpr (by
       have := mul_le_mul_of_nonneg_right (hgle i) hb.le
-      nlinarith)
+      linarith)
     rw [hi, zero_add, max_eq_right hpi]
   · have hgi : g i = lam := mul_left_cancel₀ hi (hcomp i)
     have hpi : p i / lam = s i + b := (div_eq_iff hlampos.ne').mpr (by
@@ -230,10 +228,9 @@ theorem exists_clipped_rpow_add_smul_one_of_diagonal_max
       Unitary.coe_star, u, star_eq_conjTranspose] using (congrArg e hd).symm
   have hfilter : (x + b • (1 : Matrix ι ι ℂ)) ^ (-a / 2) =
       e (diagonal (fun i ↦ (((s i + b) ^ (-a / 2) : ℝ) : ℂ))) := by
-    simpa only [hshift, e, Unitary.conjStarAlgAut_apply, Unitary.coe_star,
-      rpow_diagonal hg] using
-      rpow_conj_unitary (PosSemidef.diagonal fun i ↦ Complex.zero_le_real.mpr (hg i).le)
-        (-a / 2) u
+    simpa only [hshift, e, Unitary.conjStarAlgAut_apply, Unitary.coe_star, u,
+      star_eq_conjTranspose] using
+      rpow_unitary_mul_diagonal_mul hU (mul_eq_one_comm.mp hU) (fun i ↦ (hg i).le) (-a / 2)
   have hlogPos (i k : ι) (hi : 0 < p i) (hk : 0 < p k) :
       |Real.log ((s i + b) ^ (a / 2)) - Real.log ((s k + b) ^ (a / 2))| ≤
         a / 2 * |Real.log (p i) - Real.log (p k)| := by
@@ -399,10 +396,7 @@ theorem normalizedRegularizedPatchMarginal_eq_regionState_patchState
       ManyBody.regionState (Entropy.patchState b (regularizedPatchFactorList regions a x)
           (Ω))
         R := by
-  exact (reindex_normalizedRegularizedPatchMarginal regions
-    (fun v ↦ Equiv.refl (Fin (n v))) a b Ω x R).trans
-    (congrArg (fun φ : EuclideanSpace ℂ ((v : V) → Fin (n v)) ↦ ManyBody.regionState φ R)
-      (normalizedRegularizedPatchOutput_eq_patchState regions a b Ω x))
+  rw [normalizedRegularizedPatchMarginal, normalizedRegularizedPatchOutput_eq_patchState]
 
 end ManyBody
 
@@ -559,23 +553,12 @@ theorem exists_clipped_filter_of_isMinOn_regularizedPatchObjective
       (normalizedRegularizedPatchOutput (Out := fun v ↦ Fin (n v))
           regions a b Ω x)
     ∀ j : Fin m,
-      K j * ManyBody.regionState φ (regions j) =
-          ManyBody.regionState φ (regions j) * K j ∧
-        ∃ (W : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (regions j))
-            (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (regions j)) ℂ)
-          (l p : (ManyBody.RegionConfig (fun v ↦ Fin (n v)) (regions j)) → ℝ),
-          Wᴴ * W = 1 ∧ (∀ i, 0 < l i) ∧
-          K j = W * diagonal (fun i ↦ (l i : ℂ)) * Wᴴ ∧
-          ManyBody.regionState φ (regions j) =
-            W * diagonal (fun i ↦ (p i : ℂ)) * Wᴴ ∧
-          ∀ i k, 0 < p i → 0 < p k →
-            |Real.log (l i) - Real.log (l k)| ≤
-              a j / 2 * |Real.log (p i) - Real.log (p k)| := by
+      Entropy.IsClippedFilter φ (regions j) (a j) (K j) := by
   intro K φ j
   obtain ⟨U, s, p, lam, hU, _, hxdiag, hρdiag, hlam, _, hclip⟩ :=
     exists_unitary_diagonal_clipped_of_isMinOn_regularizedPatchObjective
       regions hnested a ha hb Ω hΩ x hx hmin j
-  simpa only [K, φ, normalizedRegularizedPatchOutput_eq_patchState,
+  simpa only [K, φ, Entropy.IsClippedFilter, normalizedRegularizedPatchOutput_eq_patchState,
     normalizedRegularizedPatchMarginal_eq_regionState_patchState] using
     Matrix.exists_clipped_rpow_add_smul_one_of_diagonal_max
       hU hxdiag hρdiag hb hlam (ha j).le hclip

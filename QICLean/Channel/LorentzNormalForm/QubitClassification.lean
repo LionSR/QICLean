@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.CompletelyPositiveClosure
-import QICLean.Channel.LorentzNormalForm.CanonicalQubitChannels
-import QICLean.Channel.LorentzNormalForm.InvertibleFilter
+module
+
+public import QICLean.Channel.LorentzNormalForm.CanonicalQubitChannels
+public import QICLean.Channel.LorentzNormalForm.InvertibleFilter
 import QICLean.Channel.LorentzNormalForm.LorentzSVD
+import QICLean.Channel.LorentzNormalForm.LorentzFrame
 
 /-!
 # Classification of qubit channels up to invertible Kraus-rank-one filtering
@@ -44,15 +46,14 @@ one of the three canonical Lorentz normal forms:
 * M. M. Wolf and J. I. Cirac, *Dividing Quantum Channels*, arXiv:math-ph/0611057v3, Theorem 18.
 -/
 
+@[expose] public section
+
 open scoped Matrix MatrixGroups BigOperators ComplexOrder
 open Matrix Finset
 
 noncomputable section
 
 namespace Wolf
-
-private abbrev QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ
-private abbrev QubitMap := QubitMatrix →ₗ[ℂ] QubitMatrix
 
 /-! ### Pauli transfer injectivity -/
 
@@ -139,16 +140,6 @@ private theorem pauli_action_of_transferMatrixReal {T : QubitMap}
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp [Matrix.mulVec, dotProduct, Pi.single_apply]
 
-private theorem choiMatrix_apply_of_pauli {T : QubitMap} (i₁ i₂ j₁ j₂ : Fin 2) :
-    ChoiRectangular.choiMatrix T (i₁, i₂) (j₁, j₂) =
-      ((1 : ℂ) / 2) * (T (Matrix.single i₂ j₂ (1 : ℂ))) i₁ j₁ := by
-  rw [ChoiRectangular.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
-    MaximallyEntangled.omegaCoeff_eq_inv (by norm_num : 0 < 2)]
-  have hsingle : Matrix.single i₂ j₂ (1 / ((2 : ℕ) : ℂ)) =
-      ((1 : ℂ) / 2) • Matrix.single i₂ j₂ (1 : ℂ) := by
-    ext a b; simp [Matrix.single_apply]
-  rw [hsingle, LinearMap.map_smul, Matrix.smul_apply, smul_eq_mul]
-
 private theorem matrix_single_pauli_decomp :
     Matrix.single (0 : Fin 2) 0 (1 : ℂ) = ((1 : ℂ) / 2) • (pauliMatrices 0 + pauliMatrices 3) ∧
     Matrix.single (1 : Fin 2) 1 (1 : ℂ) = ((1 : ℂ) / 2) • (pauliMatrices 0 - pauliMatrices 3) ∧
@@ -171,7 +162,7 @@ private theorem diagonalBellWeight_nonneg_of_isCPMap {T : QubitMap} (hCP : IsCPM
     (hT : pauliTransferMatrixReal T = Matrix.diagonal ![1, s₁, s₂, s₃]) :
     ∀ i : Fin 4, 0 ≤ diagonalBellWeight s₁ s₂ s₃ i := by
   have hHerm : ∀ M : QubitMatrix, M.IsHermitian → (T M).IsHermitian :=
-    fun M hM ↦ (isPositiveMap_of_isCPMap hCP).map_isHermitian hM
+    fun M hM ↦ hCP.isPositiveMap.map_isHermitian hM
   have hp0 : T (pauliMatrices 0) = pauliMatrices 0 := by
     rw [pauli_action_of_transferMatrixReal hHerm 0, hT]; simp [Fin.sum_univ_four]
   have hp1 : T (pauliMatrices 1) = (s₁ : ℂ) • pauliMatrices 1 := by
@@ -194,7 +185,7 @@ private theorem diagonalBellWeight_nonneg_of_isCPMap {T : QubitMap} (hCP : IsCPM
         | (1, 0), (0, 1) => ((s₁ - s₂ : ℝ) : ℂ) / 4
         | _, _ => 0 := by
     rintro ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-    rw [choiMatrix_apply_of_pauli]
+    rw [ChoiRectangular.choiMatrix_apply_single]
     match i₂, j₂ with
     | 0, 0 =>
       rw [hE00, LinearMap.map_smul, map_add, hp0, hp3]
@@ -243,7 +234,7 @@ private theorem nonDiagonal_params_of_isCPMap {T : QubitMap} (hCP : IsCPMap T)
       !![1, 0, 0, 0; 0, α, 0, 0; 0, 0, β, 0; 2 / 3, 0, 0, 1 / 3]) :
     α = β ∧ |α| ≤ 1 / Real.sqrt 3 := by
   have hHerm : ∀ M : QubitMatrix, M.IsHermitian → (T M).IsHermitian :=
-    fun M hM ↦ (isPositiveMap_of_isCPMap hCP).map_isHermitian hM
+    fun M hM ↦ hCP.isPositiveMap.map_isHermitian hM
   have hp0 : T (pauliMatrices 0) = pauliMatrices 0 + ((2 : ℂ) / 3) • pauliMatrices 3 := by
     rw [pauli_action_of_transferMatrixReal hHerm 0, hT]
     ext a b; fin_cases a <;> fin_cases b <;> norm_num [pauliMatrices, Fin.sum_univ_four]
@@ -267,7 +258,7 @@ private theorem nonDiagonal_params_of_isCPMap {T : QubitMap} (hCP : IsCPMap T)
         | (1, 0), (0, 1) => ((α - β : ℝ) : ℂ) / 4
         | _, _ => 0 := by
     rintro ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-    rw [choiMatrix_apply_of_pauli]
+    rw [ChoiRectangular.choiMatrix_apply_single]
     match i₂, j₂ with
     | 0, 0 =>
       rw [hE00, LinearMap.map_smul, map_add, hp0, hp3]
@@ -302,14 +293,14 @@ private theorem nonDiagonal_params_of_isCPMap {T : QubitMap} (hCP : IsCPMap T)
     simp only [Fintype.sum_prod_type, Fin.sum_univ_two, hC] at h
     norm_num at h
     have hcancel : (α - β) * t = -1 := mul_div_cancel₀ (-1) (sub_ne_zero.mpr hne)
-    nlinarith
+    linarith
   refine ⟨hαβ, ?_⟩
   have hminor := hquad (fun p ↦ if p = (0, 0) then (-α : ℂ) else if p = (1, 1) then 1 else 0)
   simp only [Fintype.sum_prod_type, Fin.sum_univ_two, hC, hαβ] at hminor
   norm_num at hminor
   have hsq : α ^ 2 ≤ (1 / Real.sqrt 3) ^ 2 := by
     rw [div_pow, one_pow, Real.sq_sqrt (by norm_num), hαβ]
-    nlinarith
+    linarith
   have hnonneg : 0 ≤ 1 / Real.sqrt 3 := by positivity
   rw [← abs_of_nonneg hnonneg]
   exact sq_le_sq.mp hsq
@@ -355,7 +346,7 @@ theorem exists_lorentzNormalForm_qubit_canonical {T : QubitMap} (hT : IsChannel 
     let T' : QubitMap := InvertibleFilter.filteredMap Φ₂ T Φ₁
     have hT'_cp : IsCPMap T' := Φ₂.cp.comp (hT.cp.comp Φ₁.cp)
     have hT'_herm : ∀ M : QubitMatrix, M.IsHermitian → (T' M).IsHermitian :=
-      fun M hM ↦ (isPositiveMap_of_isCPMap hT'_cp).map_isHermitian hM
+      fun M hM ↦ hT'_cp.isPositiveMap.map_isHermitian hM
     have hT'_real : pauliTransferMatrixReal T' = Matrix.diagonal ![1, s₁, s₂, s₃] := by
       rw [hfilt T, hdiag]
     have hweight : ∀ i, 0 ≤ diagonalBellWeight s₁ s₂ s₃ i :=
@@ -386,7 +377,7 @@ theorem exists_lorentzNormalForm_qubit_canonical {T : QubitMap} (hT : IsChannel 
     let T' : QubitMap := InvertibleFilter.filteredMap Φ₂ T Φ₁
     have hT'_cp : IsCPMap T' := Φ₂.cp.comp (hT.cp.comp Φ₁.cp)
     have hT'_herm : ∀ M : QubitMatrix, M.IsHermitian → (T' M).IsHermitian :=
-      fun M hM ↦ (isPositiveMap_of_isCPMap hT'_cp).map_isHermitian hM
+      fun M hM ↦ hT'_cp.isPositiveMap.map_isHermitian hM
     let x : ℝ := Real.sqrt 3 * |α|
     have hx0 : 0 ≤ x := by positivity
     have hx1 : x ≤ 1 := by
@@ -425,7 +416,7 @@ theorem exists_lorentzNormalForm_qubit_canonical {T : QubitMap} (hT : IsChannel 
     let T' : QubitMap := InvertibleFilter.filteredMap Φ₂ T Φ₁
     have hT'_cp : IsCPMap T' := Φ₂.cp.comp (hT.cp.comp Φ₁.cp)
     have hT'_herm : ∀ M : QubitMatrix, M.IsHermitian → (T' M).IsHermitian :=
-      fun M hM ↦ (isPositiveMap_of_isCPMap hT'_cp).map_isHermitian hM
+      fun M hM ↦ hT'_cp.isPositiveMap.map_isHermitian hM
     have hT'_real : pauliTransferMatrixReal T' =
         !![1, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0; 1, 0, 0, 0] := by
       rw [hfilt T, hsing]

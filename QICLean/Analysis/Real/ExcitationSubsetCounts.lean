@@ -3,15 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Init.EmptyIndex
+import Mathlib.Data.Nat.Choose.Bounds
 
 /-!
 # Binary-entropy bounds for excitation subsets
@@ -34,6 +37,8 @@ Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
 
+@[expose] public section
+
 open scoped BigOperators
 
 namespace Real
@@ -53,7 +58,7 @@ private theorem log_choose_le_mul_binEntropy_of_pos {p : ℝ}
     log (k.choose r : ℝ) ≤ k * binEntropy p := by
   have hrk : r ≤ k := by
     exact_mod_cast (hr.trans (show p * (k : ℝ) ≤ k by
-      nlinarith [show (0 : ℝ) ≤ k by positivity]))
+      nlinarith only [hp1]))
   have hterm := binomial_term_le_one hp.le (show p ≤ 1 by linarith) hrk
   have hq : 0 < 1 - p := by linarith
   have hc : (0 : ℝ) < k.choose r := by exact_mod_cast Nat.choose_pos hrk
@@ -62,8 +67,8 @@ private theorem log_choose_le_mul_binEntropy_of_pos {p : ℝ}
     log_pow, log_pow, log_one, Nat.cast_sub hrk] at hlog
   have hmul := mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr hr)
     (sub_nonpos.mpr (log_le_log hp (show p ≤ 1 - p by linarith)))
-  simp only [binEntropy, log_inv]
-  nlinarith
+  simp only [binEntropy_eq_negMulLog_add_negMulLog_one_sub, negMulLog]
+  linarith
 
 /-- The logarithm of an admissible binomial coefficient is bounded by binary entropy.
 
@@ -217,7 +222,7 @@ theorem replica_component_prefactor_le_uniform
             (2 * S + (1 - τ) * g - τ * d - 3 * binEntropy τ) +
             a * ε + 25 * (k : ℝ) * K * a ^ 2) := by
     rw [Nat.cast_sub hrk] at hlog ⊢
-    nlinarith only [hlabel, hbad, hgood, hbinom, hquad, hlog]
+    linarith only [hlabel, hbad, hgood, hbinom, hquad, hlog]
   rw [rpow_def_of_pos hchoose, rpow_add (by positivity : 0 < (k : ℝ) + 2),
     rpow_def_of_pos (by positivity : 0 < (k : ℝ) + 2) Λ]
   simp only [mul_assoc, ← exp_add]

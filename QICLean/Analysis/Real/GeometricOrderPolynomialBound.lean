@@ -3,14 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.Order.Floor.Semiring
+module
+
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Tactic.NormNum
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.NormNum
 
 /-!
 # Polynomial bounds at a logarithmic geometric-tail order
@@ -32,12 +36,14 @@ is asserted.
 * `Real.exponential_geometric_tail_order`: an explicit order for an exponential geometric tail.
 -/
 
+@[expose] public section
+
 section GeometricOrderPolynomialBound
 
 namespace Real
 
 private theorem geometric_tail_order_le_affine_log
-    (b W xi : ℝ) (hb0 : 0 < b) (hb1 : b < 1) (_hW : 0 < W) (_hxi : 0 < xi)
+    (b W xi : ℝ) (hb0 : 0 < b) (hb1 : b < 1)
     (N : ℕ) :
     let d := -log b
     let L := log (log (1 + xi / W))
@@ -55,7 +61,7 @@ private theorem geometric_tail_order_le_affine_log
   have hlogA : log (max 1 ((N : ℝ) ^ 2)) ≤ 2 * log ((N : ℝ) + 1) := by
     calc
       log (max 1 ((N : ℝ) ^ 2)) ≤ log (((N : ℝ) + 1) ^ 2) :=
-        log_le_log hA (max_le (by nlinarith only [hN]) (by nlinarith only [hN]))
+        log_le_log hA (max_le (by nlinarith only [hN]) (by linarith only [hN]))
       _ = 2 * log ((N : ℝ) + 1) := by rw [log_pow]; norm_num
   have hquot : (log (max 1 ((N : ℝ) ^ 2)) - L) / d ≤
       |L| / d + a1 * log ((N : ℝ) + 1) := by
@@ -88,7 +94,7 @@ ALVV, arXiv:1602.08828v2, `lem:exp-approx-eff` and `t:aisefficient`,
 lines 1262–1268 and 1373–1420. All parameters except the length are fixed
 before the coefficient and degree are selected. -/
 theorem exists_geometric_order_polynomial_bound
-    (b W xi : ℝ) (hb0 : 0 < b) (hb1 : b < 1) (hW : 0 < W) (hxi : 0 < xi)
+    (b W xi : ℝ) (hb0 : 0 < b) (hb1 : b < 1)
     (q : ℕ) (hq : 1 ≤ q) (s k : ℕ) :
     ∃ C p : ℕ, 1 ≤ C ∧ ∀ N : ℕ,
       let r := max 1 ⌈(log (max 1 ((N : ℝ) ^ 2)) -
@@ -116,12 +122,12 @@ theorem exists_geometric_order_polynomial_bound
   have hX : 1 ≤ X := le_add_of_nonneg_left (Nat.cast_nonneg N)
   have hX0 : 0 < X := zero_lt_one.trans_le hX
   have hr : (r : ℝ) ≤ a0 + a1 * log X :=
-    geometric_tail_order_le_affine_log b W xi hb0 hb1 hW hxi N
+    geometric_tail_order_le_affine_log b W xi hb0 hb1 N
   have hlogXle : log X ≤ X := (log_le_sub_one_of_pos hX0).trans (by linarith)
   have hrlinear : (r : ℝ) ≤ (a0 + a1) * X := by
     have h0 := mul_le_mul_of_nonneg_left hX ha0
     have h1 := mul_le_mul_of_nonneg_left hlogXle ha1
-    nlinarith only [hr, h0, h1]
+    linarith only [hr, h0, h1]
   have hrsq : (r : ℝ) ^ 2 ≤ (a0 + a1) ^ 2 * X ^ 2 := by
     simpa only [mul_pow] using pow_le_pow_left₀ (Nat.cast_nonneg r) hrlinear 2
   have hqpow : (q : ℝ) ^ r ≤ exp (a0 * log (q : ℝ)) * X ^ p0 := by
@@ -192,7 +198,7 @@ theorem pow_nat_div_le_two_mul_exp (s n : ℕ) (hs : 0 < s) (ρ : ℝ)
     exact_mod_cast (show n ≤ n / s * s + s by omega)
   have hf : (n : ℝ) / s ≤ (n / s : ℕ) + 1 := by
     apply (div_le_iff₀ hsR).mpr
-    nlinarith
+    linarith
   have hb := mul_le_mul_of_nonneg_left hf ht.le
   have hinv : ρ⁻¹ ≤ 2 := by
     simpa only [one_div] using (one_div_le hρ0 two_pos).mpr hρhalf
@@ -201,7 +207,7 @@ theorem pow_nat_div_le_two_mul_exp (s n : ℕ) (hs : 0 < s) (ρ : ℝ)
     _ ≤ Real.exp (-Real.log ρ + -((-Real.log ρ / s) * n)) := by
         apply Real.exp_le_exp.mpr
         calc (n / s : ℕ) * Real.log ρ = -((-Real.log ρ) * (n / s : ℕ)) := by ring
-          _ ≤ -Real.log ρ - (-Real.log ρ) * ((n : ℝ) / s) := by nlinarith
+          _ ≤ -Real.log ρ - (-Real.log ρ) * ((n : ℝ) / s) := by linarith
           _ = _ := by ring
     _ = ρ⁻¹ * Real.exp (-((-Real.log ρ / s) * n)) := by
         rw [Real.exp_add, Real.exp_neg, Real.exp_log hρ0]

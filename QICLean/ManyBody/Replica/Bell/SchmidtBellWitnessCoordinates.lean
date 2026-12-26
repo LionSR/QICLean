@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
-import QICLean.Entropy.Typical.BellPinPowers
+module
+
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Entropy.Typical.BellPin
+public import QICLean.ManyBody.Replica.AddedSite.TensorInsertionNorm
+public import QICLean.ManyBody.Replica.Bell.InsertionCoordinates
 
 /-!
 # The selected Bell insertion in witness coordinates
@@ -24,6 +28,8 @@ hypothesis is imposed.
   at revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 open Matrix PermutationRepresentation TensorPower
 open scoped BigOperators Matrix Kronecker
 
@@ -40,13 +46,6 @@ local notation "B" => ComplConfig β X
 local notation "ι₀" => addedSiteSpace (addedSiteSpace β E) (Fin E.card)
 local notation "ιe" => compressedSiteSpace β X (Fin E.card)
 local notation "L" => Fin k → A × E
-
-local instance schmidtBellCoordinatesConfigurationDecidableEq : DecidableEq
-    (RegionConfig β X) :=
-  Fintype.decidablePiFintype
-
-local instance schmidtBellCoordinatesExteriorConfigDecidableEq :
-    DecidableEq (TensorPower.Config k ιe) := Fintype.decidablePiFintype
 
 /-- Separate the actual selected-Bell copies from the retained exterior
 copies. The left selected coordinate E and the right coordinate Fin E.card

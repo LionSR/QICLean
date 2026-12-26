@@ -3,18 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.RegionState
+module
+
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.Representation.Permutation.SchurSurprisal
+public import QICLean.Representation.Permutation.PermutationRepresentation
+public import QICLean.Representation.TensorPower.Action
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import QICLean.Representation.Permutation.IsotypicDimension
+public import Mathlib.Data.Finset.SymmDiff
 import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
-import QICLean.Representation.Permutation.SchurSurprisal
-import QICLean.Representation.Permutation.PermutationRepresentation
-import QICLean.Representation.TensorPower.Action
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import QICLean.Representation.Permutation.IsotypicDimension
-import QICLean.Representation.Permutation.MergeDimensions
 import QICLean.Representation.TensorPower.MergeMoment
 import QICLean.Representation.TensorPower.SchurLabelCommutation
 import QICLean.Entropy.Surprisal.MarginalTails
-import Mathlib.Data.Finset.SymmDiff
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Regional copy permutations in split coordinates
@@ -48,6 +50,8 @@ It also contains the following results.
   `comparator:rough-overlap`; copy actions are defined in `05-replicas.tex`,
   lines 14–27.
 -/
+
+@[expose] public section
 
 section SubsystemLabelCoordinates
 
@@ -330,12 +334,12 @@ theorem dim_le_card_of_labelProj_ne_zero (φ : G →* Equiv.Perm Y)
     intro g w hw
     obtain ⟨v, rfl⟩ := hw
     refine ⟨permOp φ g *ᵥ v, ?_⟩
-    simp only [Matrix.toLin'_apply, mulVec_mulVec]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec]
     rw [(commute_labelProj_permOp φ l g).eq]
   have hfix : ∀ w ∈ W, labelProj φ l *ᵥ w = w := by
     intro w hw
     obtain ⟨v, rfl⟩ := hw
-    simp only [Matrix.toLin'_apply, mulVec_mulVec, labelProj_mul_self]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_mulVec, labelProj_mul_self]
   have hne : W ≠ ⊥ := by
     rw [Ne, LinearMap.range_eq_bot, ← map_zero Matrix.toLin', Matrix.toLin'.injective.eq_iff]
     exact hl
@@ -578,7 +582,7 @@ theorem toEuclideanLin_labelCutoff_of_matched
         (toEuclideanLin
           ((1 : Matrix D D ℂ) ⊗ₖ
             labelCutoff (subsystemPerm k ι B) ((k : ℝ) * (s / z + 1))) φ) := by rw [hφ]
-    _ = φ := by rw [← Entropy.toEuclideanLin_mul_apply, hmul', hφ]
+    _ = φ := by rw [← Matrix.toEuclideanLin_mul_apply, hmul', hφ]
 
 end TensorPower
 

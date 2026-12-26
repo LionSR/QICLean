@@ -3,7 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.BoundarySDP.SemidefiniteRepair
+module
+
+public import QICLean.Channel.BoundarySDP.SemidefiniteRepair
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Data.NNRat.Floor
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Uniform certificate rounding and rational arithmetic
@@ -14,6 +19,8 @@ Landau, Vazirani and Vidick, arXiv:1307.5143v1, equation `eq:conv`.
 Moved from TNLean,
 `TNLean/MPS/AreaLaw/GroundStateAlgorithm/BoundarySDP/CertificateRounding.lean` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker ComplexOrder InnerProductSpace MatrixOrder Matrix.Norms.L2Operator
@@ -45,16 +52,16 @@ theorem uniformCertificateRoundingMesh_bounds (d : ℕ) {ω : ℝ} (hω : 0 ≤ 
   have hd : 0 ≤ (d : ℝ) := by positivity
   have hdq : (d : ℝ) ≤ q := by
     dsimp only [q]
-    nlinarith [sq_nonneg ((d : ℝ) + 1)]
+    nlinarith only
   have htwodq : 2 * ((d : ℝ) + 1) ≤ q := by
     dsimp only [q]
-    nlinarith [sq_nonneg (d : ℝ)]
+    linarith [sq_nonneg (d : ℝ)]
   have hdsq : (d : ℝ) ^ 2 ≤ q := by
     dsimp only [q]
-    nlinarith [sq_nonneg ((d : ℝ) + 2)]
+    linarith [sq_nonneg ((d : ℝ) + 2)]
   have htwodsqq : 2 * (d : ℝ) ^ 2 ≤ q := by
     dsimp only [q]
-    nlinarith [sq_nonneg ((d : ℝ) + 1)]
+    linarith [sq_nonneg ((d : ℝ) + 1)]
   exact ⟨(mul_le_mul_of_nonneg_right hdq hmesh).trans_eq hscale,
     (mul_le_mul_of_nonneg_right htwodq hmesh).trans_eq hscale,
     (mul_le_mul_of_nonneg_right hdsq hmesh).trans_eq hscale,

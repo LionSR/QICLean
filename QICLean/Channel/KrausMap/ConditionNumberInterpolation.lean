@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Order.DensityMatrix
+public import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Analysis.Order.ProjectionQuadraticBound
-import QICLean.Analysis.Order.DensityMatrix
 import QICLean.Channel.KrausMap.SupportCompletion
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
@@ -54,6 +57,8 @@ Michael M. Wolf, *Quantum Channels & Operations: Guided Tour* (July 5, 2012),
 Chapter 8, Lemma before Eq. (8.93) and its proof, Eqs. (8.93)–(8.95);
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 1045–1072.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
@@ -172,16 +177,8 @@ lemma PosDef.inv_norm_inv_spec [NeZero d] {A : Matrix (Fin d) (Fin d) ℂ} (hA :
 lemma trace_singleKrausMap_pureStateProj {ψ : Fin d → ℂ} (hψ : IsUnitVector ψ)
     (X : Matrix (Fin d) (Fin d) ℂ) :
     (singleKrausMap (pureStateProj ψ) X).trace = star ψ ⬝ᵥ (X *ᵥ ψ) := by
-  have hunit : star ψ ⬝ᵥ ψ = 1 := hψ
-  have hherm : (pureStateProj ψ)ᴴ = pureStateProj ψ := by
-    rw [pureStateProj, conjTranspose_vecMulVec]
-    congr 1
-    ext p
-    simp
-  have hidem : pureStateProj ψ * pureStateProj ψ = pureStateProj ψ := by
-    rw [pureStateProj, vecMulVec_mul_vecMulVec,
-      show (fun p => star (ψ p)) ⬝ᵥ ψ = 1 from hunit, one_smul]
-  rw [singleKrausMap_apply, hherm, Matrix.trace_mul_cycle, hidem, pureStateProj,
+  rw [singleKrausMap_apply, (pureStateProj_mem_densityMatrices hψ).1.isHermitian.eq,
+    Matrix.trace_mul_cycle, hψ.pureStateProj_mul_self, pureStateProj,
     vecMulVec_mul, trace_vecMulVec, dotProduct_comm, ← dotProduct_mulVec]
   rfl
 
@@ -394,7 +391,7 @@ theorem exists_isCPMap_unital_map_smul_iff_conditionNumber_le
       le_antisymm hPM (heq ▸ hmP)
     have hM'm' : M' ≤ m' := by
       rw [heq] at hκ
-      nlinarith
+      nlinarith only [hκ, hm, hmM]
     have hP'eq : P' = M' • (1 : Matrix (Fin d') (Fin d') ℂ) :=
       le_antisymm hP'M' ((le_antisymm hm'M' hM'm') ▸ hm'P')
     refine ⟨measurePrepareMap ψ₂ 1,

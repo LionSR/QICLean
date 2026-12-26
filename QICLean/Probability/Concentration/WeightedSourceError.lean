@@ -3,11 +3,24 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.WeightedBlockCombination
+module
+
+public import QICLean.Analysis.TraceNorm.WeightedBlockCombination
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Function.LpSeminorm.Defs
+public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
+public import Mathlib.MeasureTheory.MeasurableSpace.Defs
+public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import QICLean.Probability.Concentration.MatrixSecondMoment
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Measurable
 import Mathlib.Analysis.Matrix.MeasurableSpace
-import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+import Mathlib.MeasureTheory.Function.L2Space
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Weighted corrected-source covariance and trace error
@@ -33,6 +46,8 @@ It also contains the following results.
   `ProbabilityTheory.integrable_traceNorm_sum_of_memLp_two`: integrability of finite
   matrix trace-norm sums.
 -/
+
+@[expose] public section
 
 section WeightedSourceError
 

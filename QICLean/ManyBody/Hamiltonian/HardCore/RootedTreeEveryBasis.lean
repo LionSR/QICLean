@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeMetric
-import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeSpread
+module
+
+public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeMetric
+public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeSpread
 
 /-!
 # The Hastings tree counterexample in every ground-space basis
@@ -16,6 +18,8 @@ this bound with the graph, range, gap, spread, and actual Gaussian truncation.
 
 Source: Sections 4–6 of `docs/paper-gaps/hastings05_tree_basis_counterexample.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator
@@ -79,7 +83,7 @@ theorem one_le_norm_offDiagonalEntry_paulis (U : unitaryGroup (Fin 2) ℂ) :
     linarith)
   have hts : ‖t‖ + ‖s‖ = 1 := by
     simp only [t, s, norm_mul, norm_star, hct, hcs]
-    nlinarith
+    linarith
   have ht : 2 * ‖t‖ ≤ ‖t + s‖ + ‖s - t‖ := by
     have h := norm_sub_le (t + s) (s - t)
     rw [show (t + s) - (s - t) = (2 : ℂ) * t by ring, norm_mul] at h
@@ -142,7 +146,6 @@ theorem pow_le_sum_norm_offDiagonalEntry_localTerm (n : ℕ) (U : unitaryGroup (
       (if d.val = n + 2 then x else if d.val = n + 1 then z else 0)
   have hc := (hastingsMode_root_bounds (n + 2)).1
   change (3 / 4 : ℝ) ≤ c at hc
-  have hcn : 0 ≤ c := by linarith
   have hgn (d : Fin (n + 3)) : 0 ≤ g d := by
     unfold g
     split_ifs <;> positivity

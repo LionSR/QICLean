@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Optimizer
+module
+
+public import QICLean.ManyBody.Sites.RegionState
 
 /-!
 # Splitting configurations along a region
@@ -26,6 +28,8 @@ conditional skew estimate, Lemma 5.3 of the area-law paper) to be read on region
   `04-conditional.tex`, lines 487–507, read on the regions of Lemma 6.4,
   `05-replicas.tex`, lines 638–660.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker

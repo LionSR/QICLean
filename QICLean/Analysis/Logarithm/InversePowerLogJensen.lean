@@ -3,6 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.FunctionalCalculus.SpectralQuadraticForm
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
@@ -32,6 +37,8 @@ It also contains the following results.
   `Matrix.PosDef.mul_re_inner_cfc_log_normalized_inverse_le_neg_log_norm_sq`: the norm rate bounds
   the logarithm in the deformed vector.
 -/
+
+@[expose] public section
 
 section InversePowerLogJensen
 
@@ -66,7 +73,7 @@ theorem PosDef.exp_neg_mul_re_inner_cfc_log_le_norm_rpow_neg_sq
   rw [hM.cfc_log_rpow, Matrix.smul_mulVec, dotProduct_smul] at hJ
   simp only [← RCLike.re_to_complex, RCLike.smul_re] at hJ
   have hsym : (toEuclideanLin (M ^ (-s))).IsSymmetric :=
-    isSymmetric_toEuclideanLin_iff.mpr (hM.rpow_isHermitian (-s))
+    isSymmetric_toEuclideanLin_iff.mpr (isHermitian_rpow _ (-s))
   have hnorm : ‖toEuclideanLin (M ^ (-s)) φ‖ ^ 2 =
       (inner ℂ φ (toEuclideanLin (M ^ (-2 * s)) φ)).re := by
     rw [norm_sq_eq_re_inner (𝕜 := ℂ), hsym φ (toEuclideanLin (M ^ (-s)) φ)]

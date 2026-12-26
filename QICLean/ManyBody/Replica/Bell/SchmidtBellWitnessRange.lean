@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessCoordinates
-import QICLean.Representation.Permutation.PermutationRepresentation
-import QICLean.Representation.Permutation.SchurSurprisal
+module
+
+public import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessCoordinates
+public import QICLean.Representation.Permutation.PermutationRepresentation
+public import QICLean.Representation.Permutation.SchurSurprisal
+import QICLean.ManyBody.Replica.Bell.InsertionSymmetry
 
 /-!
 # The common Bell witness in the original physical coordinates
@@ -24,6 +27,8 @@ subsystem permutation actions.
   at revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 open Matrix PermutationRepresentation TensorPower
 open scoped BigOperators Matrix Kronecker
 
@@ -41,16 +46,10 @@ local notation "ι₀" => addedSiteSpace (addedSiteSpace β E) (Fin E.card)
 local notation "ιe" => compressedSiteSpace β X (Fin E.card)
 local notation "L" => Fin k → A × E
 
-local instance schmidtBellRangeConfigurationDecidableEq : DecidableEq (RegionConfig β X) :=
-  Fintype.decidablePiFintype
-
-local instance schmidtBellRangeOriginalConfigDecidableEq : DecidableEq (TensorPower.Config k ι₀) :=
-  Fintype.decidablePiFintype
-
--- Without it, instance search fails on `DecidableEq` of the compressed configurations
--- `(f : Option {v // v ∉ X}) → ιe f` inside the copy products below.
-local instance : DecidableEq ((f : Option {v // v ∉ X}) → ιe f) :=
-  Fintype.decidablePiFintype
+-- Without these two, instance search fails on the copy products below.
+local instance : DecidableEq ((f : Option {v // v ∉ X}) → ιe f) := inferInstance
+local instance schmidtBellRangeExteriorConfigDecidableEq :
+    DecidableEq (TensorPower.Config k ιe) := inferInstance
 
 /-- Pullback of a vector in the selected Bell range and the simultaneous-copy
 symmetric subspace is fixed by the actual inserted symmetric operator.

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Martingale.DifferenceProjections
+module
+
+public import QICLean.ManyBody.Hamiltonian.Martingale.DifferenceProjections
 
 /-!
 # Outside-window cancellation for martingale differences
@@ -23,6 +25,8 @@ active interval \(n-l\leq m\leq n\).
 Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Martingale/ProjectionCancellation.lean` at
 commit `414a18fb88`, with no change to the statements.
 -/
+
+@[expose] public section
 
 open scoped BigOperators InnerProductSpace
 

@@ -3,15 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Asymptotics.Lemmas
+module
+
+public import Mathlib.Analysis.Asymptotics.Lemmas
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Uniform absorption of logarithmic constants
@@ -22,6 +27,8 @@ constant must be chosen before all gaps, chain lengths and accuracies in
 ALVV, arXiv:1602.08828v2, Theorem `t:ais`, lines 1010–1024, and the
 algorithmic parameter selection, lines 1797–1805.
 -/
+
+@[expose] public section
 
 open Filter
 
@@ -129,7 +136,7 @@ theorem not_eventually_linear_sub_le_polylog {a b C : ℝ} (ha : 0 < a) (hC : 0 
   have h3 : (a * K) * (1 / (2 * K) * A) = a * A / 2 := by field_simp [hK.ne']
   have h4 : 2 * (|b| + 1) ≤ A * a := (div_le_iff₀ ha).mp hNb
   have hb_le : b ≤ |b| := le_abs_self b
-  nlinarith
+  nlinarith only [ha, hNA, h1, h2, h3, h4, hb_le]
 
 end Real
 
@@ -155,11 +162,9 @@ theorem IsBigO.exists_nonneg_abs_le_mul_log_add_two {f : ℕ → ℝ}
     (hf : f =O[atTop] fun k => Real.log ((k : ℝ) + 1)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ k, |f k| ≤ C * Real.log ((k : ℝ) + 2) := by
   have hlog (k : ℕ) : 0 < Real.log ((k : ℝ) + 2) := by
-    have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
     exact Real.log_pos (by linarith)
   have hf' : f =O[atTop] fun k => Real.log ((k : ℝ) + 2) := by
     refine hf.trans_le fun k => ?_
-    have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
     rw [Real.norm_eq_abs, Real.norm_eq_abs,
       abs_of_nonneg (Real.log_nonneg (by linarith : 1 ≤ (k : ℝ) + 1)),
       abs_of_pos (hlog k)]

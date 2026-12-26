@@ -3,6 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.Kronecker.Vectors
+public import QICLean.Channel.Entanglement.BipartiteCopies
 import QICLean.Analysis.Order.PowerAmplification
 import QICLean.Channel.Entanglement.LocalTensorCopies
 import QICLean.Spectral.Projection.TwoForms
@@ -51,6 +55,8 @@ No general trace-norm or Schatten-norm machinery is used:
 * `QuantumInfo.rankOne_coherence_pow_four_le_of_smul` — same bound for any nonnegative
   real multiple `ρ = c • C(|u⟩⟨u|)`.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker
@@ -161,7 +167,7 @@ theorem Matrix.norm_quad_le_sqrt_of_fromBlocks_posSemidef
     rcases eq_or_lt_of_le ha_nonneg with ha0 | hapos
     · have h0 := hquad (d.re + 1)
       rw [← ha0] at h0
-      nlinarith [sq_nonneg ‖b‖]
+      nlinarith only [ha_nonneg, hd_nonneg, h0]
     · have h0 := hquad (‖b‖ ^ 2 / a.re)
       have hmul : a.re * ((‖b‖ ^ 2 / a.re) ^ 2 * a.re -
           2 * (‖b‖ ^ 2 / a.re) * ‖b‖ ^ 2 + ‖b‖ ^ 2 * d.re) =
@@ -172,9 +178,9 @@ theorem Matrix.norm_quad_le_sqrt_of_fromBlocks_posSemidef
         rw [← hmul]
         exact mul_nonneg hapos.le h0
       by_cases hb0 : ‖b‖ = 0
-      · rw [hb0]; nlinarith
+      · rw [hb0]; nlinarith only [ha_nonneg, hd_nonneg]
       · have hbpos : 0 < ‖b‖ ^ 2 := sq_pos_of_ne_zero hb0
-        nlinarith
+        nlinarith only [hprod, hbpos]
   exact (Real.le_sqrt (norm_nonneg b) (mul_nonneg ha_nonneg hd_nonneg)).mpr hsq
 
 /-- Specialization of `Matrix.norm_quad_le_sqrt_of_fromBlocks_posSemidef` to a single

@@ -3,17 +3,25 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Push
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Topology.Instances.Matrix
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.Calculus.Deriv.Inverse
 import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Data.Matrix.Basis
+import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Push
-import Mathlib.Data.List.OfFn
+import Mathlib.Analysis.Calculus.Deriv.Add
 
 /-!
 # Hermitian exponential paths
@@ -25,11 +33,12 @@ of their paths as the path of their sum (`Matrix.hermitianUnitaryPath_add_of_com
 `TNLean/MPS/AreaLaw/GroundStateAlgorithm/GaussianFilter/GridEvolution.lean` at commit
 `6a5afb57c2`).
 
-Two facts about unitaries of any C*-ring sit at the end: `CStarRing.norm_le_one_of_mem_unitary`
-(a unitary has norm at most one, also in the zero ring) and
+A fact about unitaries of any C*-ring sits at the end:
 `CStarRing.norm_star_mul_mul_sub_star_mul_mul_le` (conjugating by two unitaries,
 `‖U⋆ A U - W⋆ A W‖ ≤ 2 ‖A‖ ‖U - W‖`).
 -/
+
+@[expose] public section
 
 open scoped Matrix Matrix.Norms.Operator
 open Filter NormedSpace
@@ -134,19 +143,6 @@ noncomputable def hermitianUnitaryRepresentation
     apply Subtype.ext
     exact hermitianUnitaryPath_add H s.toAdd t.toAdd
 
-/-- A differentiable curve with nonzero derivative and zero initial value
-is nonzero in a punctured neighborhood of its initial parameter. -/
-private theorem eventually_ne_zero_of_hasDerivAt
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {f : ℝ → E} {v : E} (hf : HasDerivAt f v 0) (hf0 : f 0 = 0) (hv : v ≠ 0) :
-    ∀ᶠ t in 𝓝[≠] (0 : ℝ), f t ≠ 0 := by
-  have hs : ∀ᶠ t in 𝓝[≠] (0 : ℝ), slope f 0 t ≠ 0 :=
-    hf.tendsto_slope (isClosed_singleton.isOpen_compl.mem_nhds hv)
-  filter_upwards [hs] with t ht
-  intro hft
-  apply ht
-  simp [slope, hf0, hft]
-
 /-- A nonscalar matrix exponential remains nonscalar for sufficiently small
 nonzero real parameters. Hermiticity is not needed for this analytic fact. -/
 theorem eventually_hermitianUnitaryPath_nonscalar
@@ -171,7 +167,7 @@ theorem eventually_hermitianUnitaryPath_nonscalar
       (exp ((0 : ℝ) • (Complex.I • K)) * (Complex.I • K)) * B ≠ 0 := by
     simpa only [zero_smul, exp_zero, one_mul, Matrix.mul_smul, smul_mul_assoc,
       ← smul_sub] using smul_ne_zero Complex.I_ne_zero hdiff
-  have hevent := eventually_ne_zero_of_hasDerivAt hderiv (by simp) hderiv_ne
+  have hevent := hderiv.eventually_ne (c := 0) hderiv_ne
   filter_upwards [hevent] with t ht
   intro c hc
   apply ht
@@ -183,13 +179,6 @@ end Matrix
 namespace CStarRing
 
 variable {E : Type*} [NormedRing E] [StarRing E] [CStarRing E]
-
-/-- A unitary has norm at most one; it is one unless the ring is zero. -/
-theorem norm_le_one_of_mem_unitary {U : E} (hU : U ∈ unitary E) : ‖U‖ ≤ 1 := by
-  rcases subsingleton_or_nontrivial E with hE | hE
-  · rw [Subsingleton.elim U 0, norm_zero]
-    exact zero_le_one
-  · exact (CStarRing.norm_of_mem_unitary hU).le
 
 /-- Conjugating by two unitaries: `‖U⋆ A U - W⋆ A W‖ ≤ 2 ‖A‖ ‖U - W‖`. -/
 theorem norm_star_mul_mul_sub_star_mul_mul_le {U W : E} (hU : U ∈ unitary E)

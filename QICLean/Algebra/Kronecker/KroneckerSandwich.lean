@@ -2,14 +2,14 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
-Assisted-by: OpenAI Codex (GPT-6).
-These constructions and proofs are independently written from the manuscript
-and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # A matrix between two Kronecker products
@@ -41,7 +41,16 @@ have orthonormal columns or span their row spaces.
 
 Moved from TNLean, `TNLean/MPS/MPU/QuasiLocal/AnchoredThreeBlockOperator.lean` at commit
 `021ba0bd19` (Apache-2.0).
+
+## Provenance
+
+Assisted-by: OpenAI Codex (GPT-6).
+
+These constructions and proofs are independently written from the manuscript
+and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
 -/
+
+@[expose] public section
 
 open scoped BigOperators ComplexConjugate Kronecker
 

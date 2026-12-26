@@ -3,13 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Positive
-import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.Order.Interval.Finset.Fin
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.Order.LowEnergyPerturbation
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.Order.Interval.Finset.Fin
 
 /-!
 # Small positive eigenvalues from a Rayleigh bound
@@ -33,8 +34,10 @@ keeps the energy and removes the squared norm of the projection onto the kernel.
 * arXiv:1210.6613, proof of Theorem `thm:gapless`, lines 1302–1314, the spectral step for the
   uncle Hamiltonians.
 
-Also includes the merged declarations for: Low Rayleigh–Ritz subspaces.
+The module also treats: Low Rayleigh–Ritz subspaces.
 -/
+
+@[expose] public section
 
 section PositiveRayleighEigenvalueSection
 
@@ -260,7 +263,6 @@ theorem re_inner_apply_le_of_mem_ritzSubspace (hH : H.IsSymmetric)
     apply Submodule.span_le.mpr
     rintro _ ⟨j, hj, rfl⟩
     change n - r ≤ j.val at hj
-    have hr0 : 0 < r := by omega
     let i : Fin n := ⟨n - r, by omega⟩
     have heigenvalue : hH.eigenvalues (n := n) rfl i ≤ e :=
       hH.eigenvalue_le_of_trial_subspace rfl V e hV i (by

@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Optimization.CompactSimplexAffineSaddle
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Topology.Instances.Matrix
+module
+
+public import QICLean.Analysis.Optimization.CompactSimplexAffineSaddle
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Minimax for compact families of trace testers
@@ -21,6 +26,8 @@ component traces and the unshifted trace payoff.
 Positivity may be imposed through the feasible set, but the result does not
 assume it. No operational identification with a channel norm is used.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 
@@ -44,15 +51,6 @@ def traceTesterScores (H : ι → Matrix n n ℂ) :
     · simp [trace_smul, smul_eq_mul]
     · simp [Matrix.mul_smul, trace_smul, smul_eq_mul, Finset.mul_sum]
 
-/-- The trace mixer is continuous in the coordinate topology. -/
-theorem continuous_traceTesterScores (H : ι → Matrix n n ℂ) :
-    Continuous (traceTesterScores H) := by
-  refine Continuous.prodMk ?_ ?_
-  · exact continuous_pi fun i ↦ Complex.continuous_re.comp
-      ((continuous_id.matrix_trace).comp (continuous_apply i))
-  · exact continuous_finsetSum _ fun i _ ↦ Complex.continuous_re.comp
-      (continuous_const.matrix_mul (continuous_apply i)).matrix_trace
-
 variable [DecidableEq n]
 
 /-- The payoff after subtracting the outcome's probability times the identity
@@ -71,27 +69,25 @@ theorem traceTesterPayoff_eq_simplexAffinePayoff (H : ι → Matrix n n ℂ)
     trace_smul, Complex.sub_re, smul_eq_mul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
     zero_mul, sub_zero, Finset.sum_sub_distrib]
 
-variable [Nonempty ι]
-
 omit [DecidableEq n] in
 /-- The dual trace payoff penalizes the largest real mass of a component,
 rather than its average under a chosen center. -/
-def traceTesterDualPayoff (H W : ι → Matrix n n ℂ) : ℝ :=
+def traceTesterDualPayoff [Nonempty ι] (H W : ι → Matrix n n ℂ) : ℝ :=
   (∑ i, (H i * W i).trace.re) -
     Finset.univ.sup' Finset.univ_nonempty (fun i ↦ (W i).trace.re)
 
 /-- An optimal feasible tester and a probability vector realize the same
 primal and dual values. The test set can impose common domination, trace
 constraints or any other compact convex restrictions provided by the caller. -/
-theorem exists_attained_traceTester_minimax (H : ι → Matrix n n ℂ)
+theorem exists_attained_traceTester_minimax [Nonempty ι] (H : ι → Matrix n n ℂ)
     {K : Set (ι → Matrix n n ℂ)} (hK : IsCompact K) (hc : Convex ℝ K) (hn : K.Nonempty) :
-    ∃ p ∈ SimplexAffineGame.probabilitySimplex ι, ∃ W ∈ K,
+    ∃ p ∈ probabilitySimplex ι, ∃ W ∈ K,
       IsGreatest ((traceTesterPayoff H p) '' K) (traceTesterDualPayoff H W) ∧
       IsGreatest ((traceTesterDualPayoff H) '' K) (traceTesterDualPayoff H W) ∧
-      ∀ q ∈ SimplexAffineGame.probabilitySimplex ι,
+      ∀ q ∈ probabilitySimplex ι,
         traceTesterDualPayoff H W ≤ traceTesterPayoff H q W := by
   let L := traceTesterScores H
-  have hL : Continuous L.toAffineMap := continuous_traceTesterScores H
+  have hL : Continuous L.toAffineMap := LinearMap.continuous_of_finiteDimensional _
   have hA (W) : L.toAffineMap W = traceTesterScores H W := rfl
   simpa only [hA, ← traceTesterPayoff_eq_simplexAffinePayoff,
     show ∀ W, SimplexAffineGame.dualPayoff (traceTesterScores H W) =
@@ -100,13 +96,14 @@ theorem exists_attained_traceTester_minimax (H : ι → Matrix n n ℂ)
 
 /-- The primal minimax value over the probability simplex equals the dual supremum
 over the compact convex tester set. -/
-theorem sInf_sSup_traceTesterPayoff_eq_sSup_traceTesterDualPayoff (H : ι → Matrix n n ℂ)
+theorem sInf_sSup_traceTesterPayoff_eq_sSup_traceTesterDualPayoff [Nonempty ι]
+    (H : ι → Matrix n n ℂ)
     {K : Set (ι → Matrix n n ℂ)} (hK : IsCompact K) (hc : Convex ℝ K) (hn : K.Nonempty) :
     sInf ((fun p ↦ sSup ((traceTesterPayoff H p) '' K)) ''
-        SimplexAffineGame.probabilitySimplex ι) =
+        probabilitySimplex ι) =
       sSup ((traceTesterDualPayoff H) '' K) := by
   let L := traceTesterScores H
-  have hL : Continuous L.toAffineMap := continuous_traceTesterScores H
+  have hL : Continuous L.toAffineMap := LinearMap.continuous_of_finiteDimensional _
   have hprim (p : ι → ℝ) :
       (traceTesterPayoff H p) '' K = (SimplexAffineGame.payoff p) '' (L.toAffineMap '' K) := by
     rw [Set.image_image]

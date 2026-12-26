@@ -3,16 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Star.TensorProduct
-import Mathlib.Algebra.Star.Subalgebra
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Matrix.Reindex
-import Mathlib.LinearAlgebra.TensorProduct.Submodule
-import Mathlib.RingTheory.MatrixAlgebra
+module
+
+public import Mathlib.Algebra.Star.TensorProduct
+public import Mathlib.Algebra.Star.Subalgebra
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.LinearAlgebra.TensorProduct.Submodule
+public import Mathlib.RingTheory.MatrixAlgebra
+public import Mathlib.RingTheory.SimpleRing.Matrix
+public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
 import Mathlib.RingTheory.SimpleRing.Congr
-import Mathlib.RingTheory.SimpleRing.Matrix
-import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Products of commuting star-subalgebras
@@ -55,6 +58,8 @@ Moved from TNLean, `TNLean/Algebra/CommutingStarSubalgebraProduct.lean`
 at commit `49b78ed821` (Apache-2.0).
 -/
 
+@[expose] public section
+
 open scoped TensorProduct Kronecker
 
 namespace StarSubalgebra
@@ -63,7 +68,7 @@ variable {C : Type*} [Ring C] [Algebra ℂ C] [StarRing C] [StarModule ℂ C]
 
 /-- Multiplication from the tensor product of two elementwise commuting unital star-subalgebras
 into their common ambient algebra. -/
-noncomputable def commutingMulMap [Nontrivial C] (A B : StarSubalgebra ℂ C)
+noncomputable def commutingMulMap (A B : StarSubalgebra ℂ C)
     (hAB : ∀ a : A, ∀ b : B, Commute (a : C) (b : C)) :
     A ⊗[ℂ] B →⋆ₐ[ℂ] C where
   toAlgHom := Algebra.TensorProduct.lift A.subtype.toAlgHom B.subtype.toAlgHom
@@ -85,7 +90,6 @@ noncomputable def commutingMulMap [Nontrivial C] (A B : StarSubalgebra ℂ C)
 /-- The commuting multiplication map sends a pure tensor to the ambient product. -/
 @[simp]
 theorem commutingMulMap_tmul (A B : StarSubalgebra ℂ C)
-    [Nontrivial C]
     (hAB : ∀ a : A, ∀ b : B, Commute (a : C) (b : C)) (a : A) (b : B) :
     commutingMulMap A B hAB (a ⊗ₜ[ℂ] b) = (a : C) * (b : C) :=
   rfl
@@ -93,7 +97,6 @@ theorem commutingMulMap_tmul (A B : StarSubalgebra ℂ C)
 /-- The underlying linear map of commuting multiplication is the standard product map on the
 underlying submodules. -/
 theorem commutingMulMap_toLinearMap (A B : StarSubalgebra ℂ C)
-    [Nontrivial C]
     (hAB : ∀ a : A, ∀ b : B, Commute (a : C) (b : C)) :
     (commutingMulMap A B hAB).toLinearMap =
       Submodule.mulMap A.toSubmodule B.toSubmodule := by
@@ -104,7 +107,6 @@ theorem commutingMulMap_toLinearMap (A B : StarSubalgebra ℂ C)
 /-- The range of multiplication from two commuting unital star-subalgebras is their algebraic
 join. -/
 theorem commutingMulMap_range (A B : StarSubalgebra ℂ C)
-    [Nontrivial C]
     (hAB : ∀ a : A, ∀ b : B, Commute (a : C) (b : C)) :
     StarAlgHom.range (commutingMulMap A B hAB) = A ⊔ B := by
   apply le_antisymm
@@ -124,14 +126,14 @@ theorem commutingMulMap_range (A B : StarSubalgebra ℂ C)
 /-- The underlying complex vector space of the join of two commuting unital star-subalgebras is
 the span of products of elements from the two factors. -/
 theorem sup_toSubmodule_eq_mul (A B : StarSubalgebra ℂ C)
-    [Nontrivial C]
     (hAB : ∀ a : A, ∀ b : B, Commute (a : C) (b : C)) :
     (A ⊔ B).toSubmodule = A.toSubmodule * B.toSubmodule := by
   rw [← commutingMulMap_range A B hAB]
   change LinearMap.range (commutingMulMap A B hAB).toLinearMap = _
   rw [commutingMulMap_toLinearMap, Submodule.mulMap_range]
 
-private noncomputable def tensorProductStarAlgEquiv
+/-- The tensor product of two star-algebra equivalences. -/
+noncomputable def tensorProductStarAlgEquiv
     {A B D E : Type*}
     [Ring A] [Algebra ℂ A] [StarRing A] [StarModule ℂ A]
     [Ring B] [Algebra ℂ B] [StarRing B] [StarModule ℂ B]
@@ -149,7 +151,9 @@ private noncomputable def tensorProductStarAlgEquiv
           rw [map_star eA a, map_star eB b]
       | add x y hx hy => simp only [star_add, map_add, hx, hy]
 
-private noncomputable def tensorProductFullMatrixStarAlgEquiv
+/-- The tensor product of algebras equivalent to the `p × p` and the `q × q` matrices is equivalent
+to the `pq × pq` matrices. -/
+noncomputable def tensorProductFullMatrixStarAlgEquiv
     {A B : Type*}
     [Ring A] [Algebra ℂ A] [StarRing A] [StarModule ℂ A]
     [Ring B] [Algebra ℂ B] [StarRing B] [StarModule ℂ B]

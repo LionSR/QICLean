@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
-import QICLean.Analysis.Order.ComplexPhasePositivity
-import QICLean.Algebra.Cohomology.CocycleCohomology
-import QICLean.Analysis.Cohomology.PositiveGeneralizedCocycle
+module
+
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
+public import QICLean.Analysis.Order.ComplexPhasePositivity
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import QICLean.Analysis.Cohomology.PositiveGeneralizedCocycle
 
 /-!
 # Circle and complex-unit coefficients in degree-two group cohomology
@@ -29,6 +31,8 @@ finite discrete group, the cohomology is algebraic group cohomology, and the
 comparison is proved directly from cocycles.  See
 `docs/paper-gaps/fbc25_circle_complex_units_cohomology.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

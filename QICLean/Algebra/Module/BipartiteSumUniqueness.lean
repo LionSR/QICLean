@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+public import QICLean.Init.EmptyIndex
 import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Equal bipartite sums of linearly independent families
@@ -38,6 +42,8 @@ Changes: the namespace `TNLean.PEPS` became `LinearIndependent`, and the three s
 about bipartite sums were renamed after their content.
 -/
 
+@[expose] public section
+
 open scoped BigOperators
 
 namespace LinearIndependent
@@ -58,7 +64,7 @@ theorem exists_dual_isolating
     ∃ ψ : W →ₗ[ℂ] ℂ, ∀ μ : K, ψ (f μ) = if μ = μ₀ then 1 else 0 := by
   classical
   set φ : (Submodule.span ℂ (Set.range f)) →ₗ[ℂ] ℂ :=
-    (Finsupp.lapply μ₀ : (K →₀ ℂ) →ₗ[ℂ] ℂ).comp (hf.repr) with hφ
+    (FunLike.evalLinearMap ℂ (K →₀ ℂ) μ₀ : (K →₀ ℂ) →ₗ[ℂ] ℂ).comp (hf.repr) with hφ
   obtain ⟨ψ, hψ⟩ := φ.exists_extend
   refine ⟨ψ, fun μ => ?_⟩
   have hmem : f μ ∈ Submodule.span ℂ (Set.range f) :=
@@ -67,7 +73,7 @@ theorem exists_dual_isolating
     have := congrArg (fun L => L ⟨f μ, hmem⟩) hψ
     simpa using this
   rw [key, hφ]
-  simp only [LinearMap.comp_apply, Finsupp.lapply_apply]
+  simp only [LinearMap.comp_apply, FunLike.evalLinearMap_apply]
   rw [hf.repr_eq_single μ ⟨f μ, hmem⟩ rfl]
   simp [Finsupp.single_apply, eq_comm]
 

@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.Dyadic.CappedDyadicPartition
+public import QICLean.ManyBody.Sites.Template.Rows
 import QICLean.ManyBody.Sites.Template.Layers
 import QICLean.ManyBody.Sites.Dyadic.MixedDyadicSquares
 import QICLean.ManyBody.Sites.Template.RectangleShellCounts
+import QICLean.ManyBody.Sites.Template.RowBounds
 
 /-!
 # Mixed dyadic squares of an integer-dilated template piece
@@ -22,29 +27,11 @@ OpenAI, *A two-dimensional area law from a global spectral gap*, September 24,
 No upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 open ManyBody (ambientDilation mem_ambientDilation_iff)
 
 namespace ManyBody
-
-/-- The four integer supporting strips give a nearby sampled point on any
-occupied row, with no positivity or width assumption on the sampled piece. -/
-theorem Template.exists_sample_in_row_within {Ctpl : ℝ} {n s₀ : ℕ}
-    (T : Template Ctpl n s₀) (i : Fin T.pieceCount) {x y z d : ℤ}
-    (hp : (x, y) ∈ T.sample i) (hyz : y - d ≤ z ∧ z ≤ y + d)
-    (hz : (latticeRow (T.sample i) z).Nonempty) :
-    ∃ w : ℤ, (w, z) ∈ T.sample i ∧ x - d ≤ w ∧ w ≤ x + d := by
-  obtain ⟨lx, ux, ly, uy, ls, us, ld, ud, h⟩ := T.exists_sample_four_strip_bounds i
-  have hp' := (h x y).mp hp
-  obtain ⟨w, hw⟩ := hz
-  have hw' := (h w z).mp (mem_latticeRow.mp hw)
-  let L := max lx (max (ls - z) (ld + z))
-  let U := min ux (min (us - z) (ud + z))
-  have hLU : L ≤ U := by dsimp [L, U]; omega
-  have hL : L ≤ x + d := by dsimp [L]; omega
-  have hU : x - d ≤ U := by dsimp [U]; omega
-  refine ⟨max L (min x U), (h _ z).mpr ?_, by omega, by omega⟩
-  dsimp [L, U] at *
-  omega
 
 /-- Exact integer dilation preserves the occupied-row displacement bound.
 The proof clamps an actual source row and then an actual integer coordinate. -/
@@ -81,11 +68,9 @@ private theorem quotient_near (a u z : ℤ) (hu : 0 < u)
   apply Finset.mem_Icc.mpr
   constructor
   · by_contra hz
-    have : z ≤ a / u - 3 := by omega
     nlinarith
   · by_contra hz
-    have : a / u + 3 ≤ z := by omega
-    nlinarith
+    nlinarith only [h, hhi, hz]
 
 private theorem mixed_interior_columns {Ctpl : ℝ} {n s₀ : ℕ}
     (T : Template Ctpl n s₀) (i : Fin T.pieceCount) (r k : ℕ) (z : ℤ × ℤ)
@@ -204,7 +189,7 @@ theorem Template.card_mixedDyadicIndices_sample_dilation_le {Ctpl : ℝ} {n s₀
           change z.2 * u ≤ y at hy₀
           change y < z.2 * u + u at hy₁
           change lo ≤ y ∧ y ≤ hi
-          constructor <;> nlinarith
+          constructor <;> nlinarith only [hu, hzstrict, hlo, hy₀, hhi, hy₁]
         have hbase := hrows (z.2 * 2 ^ k) le_rfl (by
           change z.2 * u < z.2 * u + u
           omega)
@@ -245,7 +230,7 @@ theorem Template.card_mixedDyadicIndices_sample_dilation_le {Ctpl : ℝ} {n s₀
     have hfinal : u * ((mixedDyadicIndices (ambientDilation (T.sample i) r) k).card : ℤ) ≤
         24 * ((s₀ : ℤ) + r + u) := by
       have hm := mul_le_mul_of_nonneg_left hcountZ (le_of_lt hu)
-      nlinarith
+      linarith
     dsimp only [u] at hfinal
     exact_mod_cast hfinal
   · have he := Finset.not_nonempty_iff_eq_empty.mp hne

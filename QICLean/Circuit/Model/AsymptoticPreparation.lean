@@ -3,12 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Circuit.Geometry.Ring
-import QICLean.Circuit.Model.Measurement
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Measurement
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-import QICLean.Spectral.Eigenvalue.TailTraceNorm
-import QICLean.Channel.Positive.TraceNormContractionCoefficient
 import QICLean.Analysis.TraceNorm.Variational
 import QICLean.Analysis.Isometry.UnitaryMulVecInner
 
@@ -51,13 +51,15 @@ Moved from TNLean, `TNLean/Circuit/Measurement/Asymptotic.lean` at commit `49b78
 
 * arXiv:2103.13367 (Piroli, Styliaris, Cirac), paragraph "Phases of matter".
 
-Also includes the merged declarations for: Trace norm of a difference of pure states.
+The module also treats: Trace norm of a difference of pure states.
 
 Moved from TNLean, `TNLean/Algebra/PureStateTraceNorm.lean` at commit `49b78ed821`
 (Apache-2.0). Changes: TNLean's `traceNormPureSub`, the trace norm of `|ψ⟩⟨ψ| - |φ⟩⟨φ|` after
 enumerating the index type, is replaced by `Matrix.traceNorm` of the difference, and
 its bound `traceNormPureSub_le` by `Matrix.traceNorm_vecMulVec_sub_le`.
 -/
+
+@[expose] public section
 
 section PureStateTraceNormSection
 

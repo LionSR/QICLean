@@ -3,6 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Algebra.Polynomial.Div
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.Polynomial.TracePowerCharPoly
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.FieldTheory.IsAlgClosed.Spectrum
@@ -37,6 +44,8 @@ used.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2016] arXiv:1606.00608,
   Lemma A.5, lines 1155--1163
 -/
+
+@[expose] public section
 
 open scoped Matrix
 open Polynomial
@@ -177,7 +186,7 @@ theorem maxGenEigenspace_one_le_sq (A : Matrix n n ℂ) :
       (A.toLin' + (1 : Module.End ℂ (n → ℂ))) ^ k *
         (A.toLin' - (1 : Module.End ℂ (n → ℂ))) ^ k := by
     rw [hbase, hcomm.mul_pow]
-  rw [hid, Module.End.mul_apply]
+  rw [hid, mul_apply_eq_comp]
   have hk' : ((A.toLin' - (1 : Module.End ℂ (n → ℂ))) ^ k) x = 0 := by
     simpa only [one_smul] using hk
   rw [hk', map_zero]
@@ -186,7 +195,7 @@ theorem maxGenEigenspace_one_le_sq (A : Matrix n n ℂ) :
 root `1` of its characteristic polynomial. -/
 theorem rootMultiplicity_one_charpoly_le_sq (A : Matrix n n ℂ) :
     A.charpoly.rootMultiplicity 1 ≤ (A ^ 2).charpoly.rootMultiplicity 1 := by
-  rw [← Matrix.charpoly_toLin', ← Matrix.charpoly_toLin',
+  rw [← Matrix.charpoly_mulVecLin A, ← Matrix.charpoly_mulVecLin (A ^ 2),
     ← LinearMap.finrank_maxGenEigenspace_eq, ← LinearMap.finrank_maxGenEigenspace_eq]
   exact Submodule.finrank_mono (maxGenEigenspace_one_le_sq A)
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Kraus.Injectivity
-import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
+module
+
+public import QICLean.Kraus.Injectivity
+public import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
 
 /-!
 # Easy directions of the Kraus-span primitivity criteria
@@ -20,6 +22,8 @@ vector spreads in Wolf, Theorem 6.8.
 * `Kraus.hasEventuallyFullVectorSpread_of_isNormal` is the
   eventual implication from item 3 to item 2.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators
 

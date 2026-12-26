@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Analysis.Order.WeylMonotonicity
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Closeness of actual spectral subspaces above their own ground energies
@@ -26,9 +28,11 @@ finite-dimensional consequence of actual restricted residual bounds, not a
 construction of a physical hard-truncation residual or a uniform small-cutoff
 claim. The original and truncated spaces use their own actual ground energies.
 
-Also includes the merged declarations for:
+The module also treats:
 How many low-energy orthonormal states a gapped Hamiltonian admits.
 -/
+
+@[expose] public section
 
 section RelativeLowEnergyClosenessSection
 
@@ -224,7 +228,7 @@ theorem one_sub_mul_card_le_re_trace {H P : Matrix ι ι ℂ} (hP : IsStarProjec
     have h1 := hgap (φ k)
     rw [hφ.1 k, re_inner_toEuclideanCLM_eq_norm_sq hP] at h1
     have h2 := hE k hks
-    have : ΔE * (1 - θ) ≤ ΔE * ‖T P (φ k)‖ ^ 2 := by nlinarith
+    have : ΔE * (1 - θ) ≤ ΔE * ‖T P (φ k)‖ ^ 2 := by linarith
     exact le_of_mul_le_mul_left this hΔ
   calc (1 - θ) * s.card = ∑ _k ∈ s, (1 - θ) := by rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
     _ ≤ ∑ k ∈ s, ‖T P (φ k)‖ ^ 2 := Finset.sum_le_sum hk

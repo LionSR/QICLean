@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.EntanglementBreaking
-import QICLean.Channel.Entanglement.FiniteCopyDistillability
-import QICLean.Channel.Entanglement.SchmidtNumber
+module
+
+public import QICLean.Channel.Entanglement.EntanglementBreaking
+public import QICLean.Channel.Entanglement.FiniteCopyDistillability
+public import QICLean.Channel.Entanglement.SchmidtNumber
 
 /-!
 # Conjectures on entanglement and positive maps
@@ -51,6 +53,8 @@ blueprint section on conjectures on positive partial transposes.
   transposition in bipartite systems*, Phys. Rev. A 61, 062313 (2000),
   arXiv:quant-ph/9910022.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder MatrixOrder
 

@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.RegionMatrix
-import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
-import QICLean.ManyBody.Replica.AddedSiteSpace
+module
+
+public import QICLean.ManyBody.Sites.RegionMatrix
+public import QICLean.ManyBody.Replica.Configuration.GoodConfigurationDensity
+public import QICLean.ManyBody.Replica.AddedSiteSpace
+import QICLean.ManyBody.Replica.Label.SubsystemTransport
 
 /-!
 # Regional five-factor coordinates in one global replica space
@@ -20,6 +23,8 @@ Source: *A two-dimensional area law from a global spectral gap*, September 24,
 2026, `07-comparators.tex`, lines 20--37, 80--110 and 421--456, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 universe u
 
@@ -146,12 +151,6 @@ variable [∀ x, Fintype (β x)] [∀ x, DecidableEq (β x)]
 variable [Fintype C] [DecidableEq C] [Fintype R] [DecidableEq R]
 
 local notation "ι₀" => addedSiteSpace (addedSiteSpace β C) R
-
-local instance regionalAuxiliaryLabels_decidableEqPhysical :
-    DecidableEq ((x : V) → β x) := Fintype.decidablePiFintype
-
-local instance regionalAuxiliaryLabels_decidableEqConfig (k : ℕ) :
-    DecidableEq (Config k ι₀) := Fintype.decidablePiFintype
 
 /-- The two original auxiliary-site projections in the fixed physical-copy
 coordinates. Source: `07-comparators.tex`, `comparator:defect-mass`,

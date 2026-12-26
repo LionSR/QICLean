@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.CorrectedSources.Partition
-import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedTerm
+module
+
+public import QICLean.Circuit.Party.Compression.CorrectedSources.Partition
+public import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedTerm
+public import QICLean.Analysis.TensorProduct.ProductSource
 import QICLean.Circuit.Party.Original.Density
 import QICLean.Channel.Schmidt.Decomposition
 
@@ -21,6 +24,8 @@ Source: polynomial-PEPS, Theorem 5.2, `04-compression.tex`, lines 409–434.
 Adapted from TNLean, `TNLean/Lattice/Compression/SourceInputPartition.lean` at
 `2417e0a2e4d8a1dc2db0a14e0c9cae4ca735829e`, using the actual slot bases.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexConjugate

@@ -3,8 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.Hermitian.OrthogonalProjection
 import Mathlib.Analysis.InnerProductSpace.Positive
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Projection-geometry lemmas for martingale estimates
@@ -14,14 +19,14 @@ parent-Hamiltonian martingale method.  The main theorem is a purely algebraic
 quadratic-form reduction for a finite sum of symmetric projections: if the
 ordered off-diagonal terms satisfy a row-summable cross-term bound, then
 `H = ∑ i, P i` satisfies `H² ≥ γ H` as a quadratic form.  The file also records
-that commuting symmetric projections have nonnegative ordered cross terms, and
-converts norm-compression estimates for products of projections into the ordered
-cross-term bounds used by the row-sum reduction.
+that commuting symmetric projections have nonnegative ordered cross terms.
 
 The statements deliberately keep the MPS-specific overlap estimates as explicit
 hypotheses.  They provide the reusable projection-geometry layer into which the
 model-specific overlap and row-sum bounds are inserted.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace
 
@@ -36,108 +41,6 @@ theorem re_inner_apply_apply_self {P : E →ₗ[𝕜] E} (hP : P.IsSymmetricProj
     RCLike.re (⟪P v, P v⟫_𝕜) = RCLike.re (⟪P v, v⟫_𝕜) := by
   have hidem : P (P v) = P v := LinearMap.IsIdempotentElem.apply_apply hP.isIdempotentElem v
   rw [show ⟪P v, P v⟫_𝕜 = ⟪P (P v), v⟫_𝕜 from (hP.isSymmetric (P v) v).symm, hidem]
-
-/-- A norm bound on the compressed product of two projections gives the ordered
-cross-term lower bound.
-
-For a symmetric projection `P`, the ordered cross term satisfies
-`Re ⟪P v, Q v⟫ = Re ⟪P v, P (Q v)⟫`. Hence Cauchy--Schwarz shows that a
-bound `‖P (Q v)‖ ≤ c ‖P v‖` implies
-`Re ⟪P v, Q v⟫ ≥ -c Re ⟪P v, v⟫`. This is the
-projection-geometry conversion from a principal-angle norm estimate to the
-ordered quadratic-form estimate used by the martingale row-sum argument.
-
-The norm-compression hypothesis is directional. If it holds for every `v`, then
-`P v = 0` forces `P (Q v) = 0`; equivalently, `Q` maps `ker P` into `ker P`.
-Thus a principal-angle estimate used here must supply this compressed-product
-bound, not only a qualitative lower bound on a non-zero angle between the two
-projected subspaces. -/
-theorem re_inner_apply_apply_ge_neg_of_norm_apply_le {P Q : E →ₗ[𝕜] E}
-    (hP : P.IsSymmetricProjection) {c : ℝ}
-    (hNorm : ∀ v : E, ‖P (Q v)‖ ≤ c * ‖P v‖) (v : E) :
-    -c * RCLike.re (⟪P v, v⟫_𝕜) ≤ RCLike.re (⟪P v, Q v⟫_𝕜) := by
-  have hPidem : P (P v) = P v := LinearMap.IsIdempotentElem.apply_apply hP.isIdempotentElem v
-  have hcompress : ⟪P v, Q v⟫_𝕜 = ⟪P v, P (Q v)⟫_𝕜 := by
-    calc
-      ⟪P v, Q v⟫_𝕜 = ⟪P (P v), Q v⟫_𝕜 := by rw [hPidem]
-      _ = ⟪P v, P (Q v)⟫_𝕜 := hP.isSymmetric (P v) (Q v)
-  have hdiag : RCLike.re (⟪P v, v⟫_𝕜) = ‖P v‖ ^ 2 := by
-    rw [← hP.re_inner_apply_apply_self v, inner_self_eq_norm_sq]
-  have hre_lower : -‖⟪P v, P (Q v)⟫_𝕜‖ ≤ RCLike.re (⟪P v, P (Q v)⟫_𝕜) := by
-    have h := RCLike.re_le_norm (-(⟪P v, P (Q v)⟫_𝕜))
-    have h' : -RCLike.re (⟪P v, P (Q v)⟫_𝕜) ≤ ‖⟪P v, P (Q v)⟫_𝕜‖ := by
-      simpa using h
-    exact neg_le.mp h'
-  have hnorm_inner : ‖⟪P v, P (Q v)⟫_𝕜‖ ≤ c * ‖P v‖ ^ 2 := by
-    calc
-      ‖⟪P v, P (Q v)⟫_𝕜‖ ≤ ‖P v‖ * ‖P (Q v)‖ := norm_inner_le_norm (P v) (P (Q v))
-      _ ≤ ‖P v‖ * (c * ‖P v‖) :=
-          mul_le_mul_of_nonneg_left (hNorm v) (norm_nonneg (P v))
-      _ = c * ‖P v‖ ^ 2 := by ring
-  calc
-    -c * RCLike.re (⟪P v, v⟫_𝕜) = -(c * ‖P v‖ ^ 2) := by rw [hdiag]; ring
-    _ ≤ -‖⟪P v, P (Q v)⟫_𝕜‖ := neg_le_neg hnorm_inner
-    _ ≤ RCLike.re (⟪P v, P (Q v)⟫_𝕜) := hre_lower
-    _ = RCLike.re (⟪P v, Q v⟫_𝕜) := by rw [← hcompress]
-
-/-- Symmetric anticommutator lower bound from an operator-product norm estimate.
-
-For symmetric projections `P` and `Q`, the ordered cross term satisfies
-`Re ⟪P v, Q v⟫ = Re ⟪P v, P (Q v)⟫`.  Hence Cauchy--Schwarz applied with a bound
-`‖P (Q v)‖ ≤ c ‖Q v‖` gives `Re ⟪P v, Q v⟫ ≥ -c ‖P v‖ ‖Q v‖`, and the
-arithmetic--geometric mean inequality `2 ‖P v‖ ‖Q v‖ ≤ ‖P v‖² + ‖Q v‖²`
-(using `0 ≤ c`) turns this into the symmetric anticommutator estimate
-`Re ⟪P v, Q v⟫ + Re ⟪Q v, P v⟫ ≥ -c (Re ⟪P v, v⟫ + Re ⟪Q v, v⟫)`.
-
-This is the symmetric counterpart of
-`re_inner_apply_apply_ge_neg_of_norm_apply_le`.  Its hypothesis
-`‖P (Q v)‖ ≤ c ‖Q v‖` is the operator-product norm form of a bound on `‖P Q‖`.
-Imposed for every `v`, it is equivalent to the operator-norm bound `‖P Q‖ ≤ c`
-(using idempotence of `Q`), so it is not a weaker condition than the directional
-bound: it is exactly as strong as requiring `‖P Q‖ ≤ c`.  The two hypotheses
-differ only in which kernel is left free — the directional bound forces `Q` to
-preserve `ker P`, while this bound does not — but neither is the easier of the
-two, and whenever `range P` and `range Q` share a nonzero vector both force
-`c ≥ 1`.  Its conclusion is exactly the anticommutator quadratic form
-`P Q + Q P ≥ -c (P + Q)` of arXiv:2011.12127, Section IV.C,
-lines 2176-2179. -/
-theorem re_inner_anticommutator_ge_neg_of_norm_apply_le {P Q : E →ₗ[𝕜] E}
-    (hP : P.IsSymmetricProjection) (hQ : Q.IsSymmetricProjection) {c : ℝ}
-    (hc : 0 ≤ c) (hNorm : ∀ v : E, ‖P (Q v)‖ ≤ c * ‖Q v‖) (v : E) :
-    -c * (RCLike.re (⟪P v, v⟫_𝕜) + RCLike.re (⟪Q v, v⟫_𝕜)) ≤
-      RCLike.re (⟪P v, Q v⟫_𝕜) + RCLike.re (⟪Q v, P v⟫_𝕜) := by
-  have hdiagP : RCLike.re (⟪P v, v⟫_𝕜) = ‖P v‖ ^ 2 := by
-    rw [← hP.re_inner_apply_apply_self v, inner_self_eq_norm_sq]
-  have hdiagQ : RCLike.re (⟪Q v, v⟫_𝕜) = ‖Q v‖ ^ 2 := by
-    rw [← hQ.re_inner_apply_apply_self v, inner_self_eq_norm_sq]
-  have hconj : RCLike.re (⟪Q v, P v⟫_𝕜) = RCLike.re (⟪P v, Q v⟫_𝕜) := by
-    rw [← inner_conj_symm (P v) (Q v), RCLike.conj_re]
-  have hPidem : P (P v) = P v := LinearMap.IsIdempotentElem.apply_apply hP.isIdempotentElem v
-  have hcompress : ⟪P v, Q v⟫_𝕜 = ⟪P v, P (Q v)⟫_𝕜 := by
-    calc
-      ⟪P v, Q v⟫_𝕜 = ⟪P (P v), Q v⟫_𝕜 := by rw [hPidem]
-      _ = ⟪P v, P (Q v)⟫_𝕜 := hP.isSymmetric (P v) (Q v)
-  have hre_lower : -‖⟪P v, P (Q v)⟫_𝕜‖ ≤ RCLike.re (⟪P v, P (Q v)⟫_𝕜) := by
-    have h := RCLike.re_le_norm (-(⟪P v, P (Q v)⟫_𝕜))
-    have h' : -RCLike.re (⟪P v, P (Q v)⟫_𝕜) ≤ ‖⟪P v, P (Q v)⟫_𝕜‖ := by
-      simpa using h
-    exact neg_le.mp h'
-  have hnorm_inner : ‖⟪P v, P (Q v)⟫_𝕜‖ ≤ c * (‖P v‖ * ‖Q v‖) := by
-    calc
-      ‖⟪P v, P (Q v)⟫_𝕜‖ ≤ ‖P v‖ * ‖P (Q v)‖ := norm_inner_le_norm (P v) (P (Q v))
-      _ ≤ ‖P v‖ * (c * ‖Q v‖) :=
-          mul_le_mul_of_nonneg_left (hNorm v) (norm_nonneg (P v))
-      _ = c * (‖P v‖ * ‖Q v‖) := by ring
-  have hcross_lb : -(c * (‖P v‖ * ‖Q v‖)) ≤ RCLike.re (⟪P v, Q v⟫_𝕜) := by
-    calc
-      -(c * (‖P v‖ * ‖Q v‖)) ≤ -‖⟪P v, P (Q v)⟫_𝕜‖ := neg_le_neg hnorm_inner
-      _ ≤ RCLike.re (⟪P v, P (Q v)⟫_𝕜) := hre_lower
-      _ = RCLike.re (⟪P v, Q v⟫_𝕜) := by rw [← hcompress]
-  have hamgm : 2 * (‖P v‖ * ‖Q v‖) ≤ ‖P v‖ ^ 2 + ‖Q v‖ ^ 2 := by
-    nlinarith [sq_nonneg (‖P v‖ - ‖Q v‖)]
-  rw [hconj, hdiagP, hdiagQ]
-  nlinarith [hcross_lb, hamgm, hc,
-    mul_nonneg (norm_nonneg (P v)) (norm_nonneg (Q v))]
 
 /-- Pairwise anticommutator upper bound for two symmetric projections.
 
@@ -359,7 +262,7 @@ theorem crossTerm_sum_bound_of_anticommutator_coeffSum {γ : ℝ} (hγle : γ �
       2 * (-(1 - γ) * (∑ i, q i)) = -(1 - γ) * (2 * ∑ i, q i) := by ring
       _ ≤ -(1 - γ) * coeffSum := hCoeffNeg
       _ ≤ 2 * crossSum := hAntiSum
-  nlinarith [htwice]
+  linarith [htwice]
 
 /-- Row- and column-summable anticommutator bounds imply the aggregate
 off-diagonal bound used in the martingale method.
@@ -399,24 +302,8 @@ theorem crossTerm_sum_bound_of_anticommutator_rowCol {γ : ℝ} (hγle : γ ≤ 
             rw [← Finset.sum_mul]
       _ ≤ 1 * q j := mul_le_mul_of_nonneg_right (hCol j) (hq_nonneg j)
       _ = q j := by ring
-  have hColSwap : colPart = ∑ j, ∑ i ∈ Finset.univ.erase j, c i j * q j := by
-    let f : ι → ι → ℝ := fun i j => c i j * q j
-    have hsplit₁ := sum_sum_eq_diag_add_offdiag (fun i j => f i j)
-    have hsplit₂ := sum_sum_eq_diag_add_offdiag (fun j i => f i j)
-    have htotal : (∑ i, ∑ j, f i j) = ∑ j, ∑ i, f i j := by
-      rw [Finset.sum_comm]
-    have hadd :
-        (∑ i, f i i) + (∑ i, ∑ j ∈ Finset.univ.erase i, f i j) =
-          (∑ i, f i i) + (∑ j, ∑ i ∈ Finset.univ.erase j, f i j) := by
-      calc
-        (∑ i, f i i) + (∑ i, ∑ j ∈ Finset.univ.erase i, f i j) =
-            ∑ i, ∑ j, f i j := hsplit₁.symm
-        _ = ∑ j, ∑ i, f i j := htotal
-        _ = (∑ j, f j j) + (∑ j, ∑ i ∈ Finset.univ.erase j, f i j) := hsplit₂
-        _ = (∑ i, f i i) + (∑ j, ∑ i ∈ Finset.univ.erase j, f i j) := rfl
-    change (∑ i, ∑ j ∈ Finset.univ.erase i, f i j) =
-      ∑ j, ∑ i ∈ Finset.univ.erase j, f i j
-    exact add_left_cancel hadd
+  have hColSwap : colPart = ∑ j, ∑ i ∈ Finset.univ.erase j, c i j * q j :=
+    Finset.sum_comm' (by simp [ne_comm])
   calc
     (∑ i, ∑ j ∈ Finset.univ.erase i, c i j * (q i + q j)) =
         rowPart + colPart := by
@@ -449,6 +336,22 @@ private theorem indicator_row_sum_le_one_of_card_le (overlaps : ι → ι → Pr
   have hmne : (m : ℝ) ≠ 0 := ne_of_gt hmpos
   simpa [hmne] using hmul
 
+/-- A lower bound for the sum of the off-diagonal terms of a finite family of symmetric
+projections at one vector gives `H² ≥ γ H` for their sum there, as a quadratic form. -/
+private theorem quadraticForm_sum_projections_of_offdiag_sum {γ : ℝ}
+    (P : ι → E →ₗ[ℂ] E) (hP : ∀ i, (P i).IsSymmetricProjection) (v : E)
+    (hCross : -(1 - γ) * (∑ i, RCLike.re (⟪P i v, v⟫_ℂ)) ≤
+      ∑ i, ∑ j ∈ Finset.univ.erase i, RCLike.re (⟪P i v, P j v⟫_ℂ)) :
+    γ * (⟪(∑ i, P i) v, v⟫_ℂ).re ≤ (⟪(∑ i, P i) v, (∑ i, P i) v⟫_ℂ).re := by
+  have hDiag : (∑ i, RCLike.re (⟪P i v, P i v⟫_ℂ)) = ∑ i, RCLike.re (⟪P i v, v⟫_ℂ) :=
+    Finset.sum_congr rfl fun i _ ↦ (hP i).re_inner_apply_apply_self v
+  have hHq := re_inner_sum_apply_left P v
+  have hHH := re_inner_sum_apply_apply P v
+  rw [sum_sum_eq_diag_add_offdiag fun i j ↦ RCLike.re (⟪P i v, P j v⟫_ℂ), hDiag] at hHH
+  simp only [RCLike.re_to_complex] at hCross hHq hHH ⊢
+  rw [hHq, hHH]
+  linarith
+
 /-- If the ordered off-diagonal terms of a finite family of symmetric
 projections satisfy a row-summable cross-term bound, then the sum satisfies
 `H² ≥ γ H` as a quadratic form.
@@ -472,30 +375,9 @@ theorem quadraticForm_sum_projections_of_ordered_rowSum {γ : ℝ} (hγle : γ �
   let cross : ι → ι → ℝ := fun i j => RCLike.re (⟪P i v, P j v⟫_ℂ)
   have hq_nonneg : ∀ i, 0 ≤ q i :=
     fun i => (hP i).isPositive.re_inner_nonneg_left v
-  have hCrossSum : -(1 - γ) * (∑ i, q i) ≤
-      ∑ i, ∑ j ∈ Finset.univ.erase i, cross i j :=
-    crossTerm_sum_bound_of_ordered_rowSum hγle q cross c hq_nonneg hRow
-      (fun i j hj => by simpa [q, cross] using hCross i j hj v)
-  have hDiag : (∑ i, cross i i) = ∑ i, q i := by
-    refine Finset.sum_congr rfl ?_
-    intro i _
-    exact (hP i).re_inner_apply_apply_self v
-  have hSplit := sum_sum_eq_diag_add_offdiag (fun i j => cross i j)
-  have hHq : (⟪(∑ i, P i) v, v⟫_ℂ).re = ∑ i, q i := by
-    change RCLike.re (⟪(∑ i, P i) v, v⟫_ℂ) = ∑ i, q i
-    simpa [q] using re_inner_sum_apply_left P v
-  have hHH : (⟪(∑ i, P i) v, (∑ i, P i) v⟫_ℂ).re =
-      ∑ i, q i + ∑ i, ∑ j ∈ Finset.univ.erase i, cross i j := by
-    change RCLike.re (⟪(∑ i, P i) v, (∑ i, P i) v⟫_ℂ) =
-      ∑ i, q i + ∑ i, ∑ j ∈ Finset.univ.erase i, cross i j
-    rw [re_inner_sum_apply_apply P v, hSplit, hDiag]
-  calc
-    γ * (⟪(∑ i, P i) v, v⟫_ℂ).re
-        = γ * (∑ i, q i) := by rw [hHq]
-    _ = (∑ i, q i) + (-(1 - γ) * (∑ i, q i)) := by ring
-    _ ≤ (∑ i, q i) + ∑ i, ∑ j ∈ Finset.univ.erase i, cross i j :=
-        add_le_add le_rfl hCrossSum
-    _ = (⟪(∑ i, P i) v, (∑ i, P i) v⟫_ℂ).re := hHH.symm
+  exact quadraticForm_sum_projections_of_offdiag_sum P hP v
+    (crossTerm_sum_bound_of_ordered_rowSum hγle q cross c hq_nonneg hRow
+      fun i j hj => by simpa [q, cross] using hCross i j hj v)
 
 /-- If the anticommutator forms of a finite family of symmetric projections
 satisfy row- and column-summable bounds, then the sum satisfies
@@ -524,31 +406,9 @@ theorem quadraticForm_sum_projections_of_anticommutator_rowCol {γ : ℝ} (hγle
   have hCrossSymm : ∀ i j, cross j i = cross i j := by
     intro i j
     simpa [cross] using (inner_re_symm (𝕜 := ℂ) (P i v) (P j v)).symm
-  have hCrossSum : -(1 - γ) * (∑ i, q i) ≤
-      ∑ i, ∑ j ∈ Finset.univ.erase i, cross i j :=
-    crossTerm_sum_bound_of_anticommutator_rowCol hγle q cross c hq_nonneg
-      hRow hCol hCrossSymm (fun i j hj => by
-        simpa [q, cross] using hAnti i j hj v)
-  have hDiag : (∑ i, cross i i) = ∑ i, q i := by
-    refine Finset.sum_congr rfl ?_
-    intro i _
-    exact (hP i).re_inner_apply_apply_self v
-  have hSplit := sum_sum_eq_diag_add_offdiag (fun i j => cross i j)
-  have hHq : (⟪(∑ i, P i) v, v⟫_ℂ).re = ∑ i, q i := by
-    change RCLike.re (⟪(∑ i, P i) v, v⟫_ℂ) = ∑ i, q i
-    simpa [q] using re_inner_sum_apply_left P v
-  have hHH : (⟪(∑ i, P i) v, (∑ i, P i) v⟫_ℂ).re =
-      ∑ i, q i + ∑ i, ∑ j ∈ Finset.univ.erase i, cross i j := by
-    change RCLike.re (⟪(∑ i, P i) v, (∑ i, P i) v⟫_ℂ) =
-      ∑ i, q i + ∑ i, ∑ j ∈ Finset.univ.erase i, cross i j
-    rw [re_inner_sum_apply_apply P v, hSplit, hDiag]
-  calc
-    γ * (⟪(∑ i, P i) v, v⟫_ℂ).re
-        = γ * (∑ i, q i) := by rw [hHq]
-    _ = (∑ i, q i) + (-(1 - γ) * (∑ i, q i)) := by ring
-    _ ≤ (∑ i, q i) + ∑ i, ∑ j ∈ Finset.univ.erase i, cross i j :=
-        add_le_add le_rfl hCrossSum
-    _ = (⟪(∑ i, P i) v, (∑ i, P i) v⟫_ℂ).re := hHH.symm
+  exact quadraticForm_sum_projections_of_offdiag_sum P hP v
+    (crossTerm_sum_bound_of_anticommutator_rowCol hγle q cross c hq_nonneg
+      hRow hCol hCrossSymm fun i j hj => by simpa [q, cross] using hAnti i j hj v)
 
 /-- Finite-overlap anticommutator reduction for symmetric projections.
 
@@ -596,147 +456,6 @@ theorem quadraticForm_sum_projections_of_finite_overlap_anticommutator
     · simpa [c, hoverlap] using hDisjointAnti i j hij hoverlap v
   exact quadraticForm_sum_projections_of_anticommutator_rowCol hγle P hP c
     hRow hCol hAntiAll
-
-/-- Finite-overlap ordered cross-term conditions for a family of symmetric
-projections.
-
-Assume that each row has at most `m` interacting off-diagonal entries.  On an
-interacting pair, an ordered cross-term estimate supplies the bound with
-coefficient `1 / m`; on a noninteracting pair, the ordered cross term is
-nonnegative.  Then choosing coefficient `1 / m` on interacting pairs and `0`
-on noninteracting pairs gives row sums at most one, so the abstract row-sum
-reduction gives `H² ≥ γ H` as a quadratic form.
-
-This is the abstract finite-range step: locality provides the cardinal bound
-(for parent Hamiltonians, `m = 2 * (L - 1)`), while the analytic part provides
-the interacting-pair estimate. -/
-theorem quadraticForm_sum_projections_of_finite_overlap {γ : ℝ} (hγle : γ ≤ 1)
-    (P : ι → E →ₗ[ℂ] E) (hP : ∀ i, (P i).IsSymmetricProjection)
-    (overlaps : ι → ι → Prop) [DecidableRel overlaps] {m : ℕ} (hm : 0 < m)
-    (hCard : ∀ i, ((Finset.univ.erase i).filter (fun j => overlaps i j)).card ≤ m)
-    (hDisjoint : ∀ i j, j ∈ Finset.univ.erase i → ¬ overlaps i j →
-      ∀ v : E, 0 ≤ (⟪P i v, P j v⟫_ℂ).re)
-    (hCrossTerm : ∀ i j, j ∈ Finset.univ.erase i → overlaps i j →
-      ∀ v : E,
-        - (1 - γ) * ((m : ℝ)⁻¹) * (⟪P i v, v⟫_ℂ).re ≤
-          (⟪P i v, P j v⟫_ℂ).re) :
-    ∀ v : E,
-      γ * (⟪(∑ i, P i) v, v⟫_ℂ).re ≤
-        (⟪(∑ i, P i) v, (∑ i, P i) v⟫_ℂ).re := by
-  classical
-  let c : ι → ι → ℝ := fun i j => if overlaps i j then ((m : ℝ)⁻¹) else 0
-  have hRow : ∀ i, (∑ j ∈ Finset.univ.erase i, c i j) ≤ 1 := by
-    intro i
-    simpa [c] using indicator_row_sum_le_one_of_card_le overlaps hm hCard i
-  have hCross : ∀ i j, j ∈ Finset.univ.erase i → ∀ v : E,
-      -(1 - γ) * c i j * (⟪P i v, v⟫_ℂ).re ≤
-        (⟪P i v, P j v⟫_ℂ).re := by
-    intro i j hij v
-    by_cases hoverlap : overlaps i j
-    · simpa [c, hoverlap] using hCrossTerm i j hij hoverlap v
-    · simpa [c, hoverlap] using hDisjoint i j hij hoverlap v
-  exact quadraticForm_sum_projections_of_ordered_rowSum hγle P hP c hRow hCross
-
-/-- Finite-overlap row-sum reduction from a norm-compression bound.
-
-For symmetric projections, a principal-angle style estimate
-`‖P_i (P_j v)‖ ≤ (1 - γ) m⁻¹ ‖P_i v‖` on every interacting pair implies the
-ordered cross-term estimate used by
-`quadraticForm_sum_projections_of_finite_overlap`.  Thus the same finite-overlap
-quadratic-form conclusion follows from this norm formulation, together with the
-usual row-cardinality and noninteraction nonnegativity hypotheses. -/
-theorem quadraticForm_sum_projections_of_finite_overlap_norm_bound {γ : ℝ} (hγle : γ ≤ 1)
-    (P : ι → E →ₗ[ℂ] E) (hP : ∀ i, (P i).IsSymmetricProjection)
-    (overlaps : ι → ι → Prop) [DecidableRel overlaps] {m : ℕ} (hm : 0 < m)
-    (hCard : ∀ i, ((Finset.univ.erase i).filter (fun j => overlaps i j)).card ≤ m)
-    (hDisjoint : ∀ i j, j ∈ Finset.univ.erase i → ¬ overlaps i j →
-      ∀ v : E, 0 ≤ (⟪P i v, P j v⟫_ℂ).re)
-    (hOverlapNorm : ∀ i j, j ∈ Finset.univ.erase i → overlaps i j →
-      ∀ v : E,
-        ‖P i (P j v)‖ ≤ ((1 - γ) * ((m : ℝ)⁻¹)) * ‖P i v‖) :
-    ∀ v : E,
-      γ * (⟪(∑ i, P i) v, v⟫_ℂ).re ≤
-        (⟪(∑ i, P i) v, (∑ i, P i) v⟫_ℂ).re := by
-  refine quadraticForm_sum_projections_of_finite_overlap hγle P hP overlaps hm hCard
-    hDisjoint ?_
-  intro i j hij hoverlap v
-  have hraw :
-      -((1 - γ) * ((m : ℝ)⁻¹)) * (⟪P i v, v⟫_ℂ).re ≤
-        (⟪P i v, P j v⟫_ℂ).re :=
-    (hP i).re_inner_apply_apply_ge_neg_of_norm_apply_le
-      (hOverlapNorm i j hij hoverlap) v
-  convert hraw using 1
-  ring
-
-/-- Finite-overlap row-sum reduction from an explicit overlap-compression
-coefficient.
-
-If interacting pairs satisfy `‖P_i (P_j v)‖ ≤ η ‖P_i v‖`, and the coefficient
-`η` is no larger than `(1 - γ) / m`, then the usual finite-overlap
-norm-compression theorem applies.  This form separates the analytic principal-angle
-constant from the gap parameter: it suffices to choose a positive `γ` satisfying
-`η ≤ (1 - γ) / m` whenever a later bound gives `η < 1 / m`. -/
-theorem quadraticForm_sum_projections_of_finite_overlap_norm_bound_of_le
-    {γ η : ℝ} (hγle : γ ≤ 1)
-    (P : ι → E →ₗ[ℂ] E) (hP : ∀ i, (P i).IsSymmetricProjection)
-    (overlaps : ι → ι → Prop) [DecidableRel overlaps] {m : ℕ} (hm : 0 < m)
-    (hCard : ∀ i, ((Finset.univ.erase i).filter (fun j => overlaps i j)).card ≤ m)
-    (hDisjoint : ∀ i j, j ∈ Finset.univ.erase i → ¬ overlaps i j →
-      ∀ v : E, 0 ≤ (⟪P i v, P j v⟫_ℂ).re)
-    (hηle : η ≤ (1 - γ) * ((m : ℝ)⁻¹))
-    (hOverlapNorm : ∀ i j, j ∈ Finset.univ.erase i → overlaps i j →
-      ∀ v : E, ‖P i (P j v)‖ ≤ η * ‖P i v‖) :
-    ∀ v : E,
-      γ * (⟪(∑ i, P i) v, v⟫_ℂ).re ≤
-        (⟪(∑ i, P i) v, (∑ i, P i) v⟫_ℂ).re := by
-  refine quadraticForm_sum_projections_of_finite_overlap_norm_bound hγle P hP
-    overlaps hm hCard hDisjoint ?_
-  intro i j hij hoverlap v
-  calc
-    ‖P i (P j v)‖ ≤ η * ‖P i v‖ := hOverlapNorm i j hij hoverlap v
-    _ ≤ ((1 - γ) * ((m : ℝ)⁻¹)) * ‖P i v‖ :=
-      mul_le_mul_of_nonneg_right hηle (norm_nonneg (P i v))
-
-/-- Finite-overlap row-sum reduction from a strict norm-compression coefficient.
-
-If interacting pairs satisfy `‖P_i (P_j v)‖ ≤ η ‖P_i v‖`, with
-`0 ≤ η` and `η * m < 1`, then the finite sum of symmetric projections satisfies
-`H² ≥ (1 - η * m)H` as a quadratic form.  Thus a compression coefficient
-strictly below the reciprocal of the overlap degree gives a positive
-martingale constant. -/
-theorem quadraticForm_sum_projections_of_finite_overlap_norm_bound_of_lt
-    {η : ℝ} (hηnonneg : 0 ≤ η)
-    (P : ι → E →ₗ[ℂ] E) (hP : ∀ i, (P i).IsSymmetricProjection)
-    (overlaps : ι → ι → Prop) [DecidableRel overlaps] {m : ℕ} (hm : 0 < m)
-    (hηlt : η * (m : ℝ) < 1)
-    (hCard : ∀ i, ((Finset.univ.erase i).filter (fun j => overlaps i j)).card ≤ m)
-    (hDisjoint : ∀ i j, j ∈ Finset.univ.erase i → ¬ overlaps i j →
-      ∀ v : E, 0 ≤ (⟪P i v, P j v⟫_ℂ).re)
-    (hOverlapNorm : ∀ i j, j ∈ Finset.univ.erase i → overlaps i j →
-      ∀ v : E, ‖P i (P j v)‖ ≤ η * ‖P i v‖) :
-    0 < 1 - η * (m : ℝ) ∧
-    ∀ v : E,
-      (1 - η * (m : ℝ)) * (⟪(∑ i, P i) v, v⟫_ℂ).re ≤
-        (⟪(∑ i, P i) v, (∑ i, P i) v⟫_ℂ).re := by
-  have hmRpos : 0 < (m : ℝ) := by
-    exact_mod_cast hm
-  have hγpos : 0 < 1 - η * (m : ℝ) := by
-    linarith
-  refine ⟨hγpos, ?_⟩
-  have hγle : 1 - η * (m : ℝ) ≤ 1 := by
-    have hmul_nonneg : 0 ≤ η * (m : ℝ) :=
-      mul_nonneg hηnonneg hmRpos.le
-    linarith
-  have hηle : η ≤ (1 - (1 - η * (m : ℝ))) * ((m : ℝ)⁻¹) := by
-    have hmne : (m : ℝ) ≠ 0 := ne_of_gt hmRpos
-    have hηeq : η = (1 - (1 - η * (m : ℝ))) * ((m : ℝ)⁻¹) := by
-      calc
-        η = η * ((m : ℝ) * ((m : ℝ)⁻¹)) := by
-          rw [mul_inv_cancel₀ hmne, mul_one]
-        _ = (1 - (1 - η * (m : ℝ))) * ((m : ℝ)⁻¹) := by ring
-    exact le_of_eq hηeq
-  exact quadraticForm_sum_projections_of_finite_overlap_norm_bound_of_le hγle
-    P hP overlaps hm hCard hDisjoint hηle hOverlapNorm
 
 end OffDiagonal
 

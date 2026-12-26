@@ -3,7 +3,26 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import Mathlib.Probability.Independence.Basic
+public import QICLean.Analysis.Real.BernsteinScalar
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Exponential.ExponentialSeries
 import QICLean.Probability.Concentration.MatrixCumulantSubadditivity
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Exponential.MatrixBernsteinInputs
+import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import QICLean.Analysis.Order.LoewnerInverse
 
 /-!
 # Unrestricted matrix cumulant subadditivity and the one-sided Hermitian matrix Bernstein inequality
@@ -50,6 +69,8 @@ Tropp 2012, Lemma 6.7, Corollary 3.7, and the one-sided Hermitian matrix Bernste
 * J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*,
   Found. Trends Mach. Learn. 8 (2015), Chapters 3 and 6.
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory ProbabilityTheory Topology
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder ENNReal
@@ -147,25 +168,10 @@ private lemma IsHermitian.norm_exp_le_of_le_smul_one {Y : Matrix n n ℂ} (hY : 
     ← cfc_const (Real.exp R) Y]
   exact cfc_mono fun x hx ↦ Real.exp_le_exp.mpr (hspec x hx)
 
-omit [Fintype n] in
-private lemma posDef_exists_smul_one_le [Finite n] {L : Matrix n n ℂ} (hL : L.PosDef) :
-    ∃ a : ℝ, 0 < a ∧ a • (1 : Matrix n n ℂ) ≤ L := by
-  have : Fintype n := Fintype.ofFinite n
-  rcases isEmpty_or_nonempty n with hn | hn
-  · exact ⟨1, one_pos, le_of_eq (Subsingleton.elim _ _)⟩
-  · refine ⟨Finset.univ.inf' Finset.univ_nonempty hL.isHermitian.eigenvalues, ?_, ?_⟩
-    · exact (Finset.lt_inf'_iff Finset.univ_nonempty).mpr fun i _ ↦ hL.eigenvalues_pos i
-    · rw [← Algebra.algebraMap_eq_smul_one,
-        algebraMap_le_iff_le_spectrum (a := L) hL.isHermitian.isSelfAdjoint]
-      intro x hx
-      rw [hL.isHermitian.spectrum_real_eq_range_eigenvalues] at hx
-      obtain ⟨i, rfl⟩ := hx
-      exact Finset.inf'_le _ (Finset.mem_univ i)
-
 private lemma tendsto_log_of_tendsto_posDef {A : ℕ → Matrix n n ℂ} {L : Matrix n n ℂ}
     (hH : ∀ m, (A m).IsHermitian) (hL : L.PosDef) (ht : Tendsto A atTop (𝓝 L)) :
     Tendsto (fun m ↦ CFC.log (A m)) atTop (𝓝 (CFC.log L)) := by
-  obtain ⟨a, ha, haL⟩ := posDef_exists_smul_one_le hL
+  obtain ⟨a, ha, haL⟩ := hL.exists_pos_smul_one_le
   set b := ‖L‖ + a / 2
   have hL_le : L ≤ ‖L‖ • (1 : Matrix n n ℂ) := hL.isHermitian.le_smul_one_of_norm_le le_rfl
   have hL_Icc : L ∈ Set.Icc ((a / 2) • (1 : Matrix n n ℂ)) (b • 1) := by
@@ -438,7 +444,7 @@ private lemma integrable_of_integrable_sq [IsFiniteMeasure μ] {Y : Ω → Matri
     rw [sq]
     exact hω.isSelfAdjoint.norm_mul_self
   rw [Pi.add_apply, hsq]
-  nlinarith [sq_nonneg (‖Y ω‖ - 1 / 2)]
+  linarith [sq_nonneg (‖Y ω‖ - 1 / 2)]
 
 /-- **One-sided trace moment generating function bound** (Tropp 2012, Lemma 6.7 with Lemma 3.4
 and the proof of Corollary 3.7). Let `Y_k` be independent random matrices, almost surely

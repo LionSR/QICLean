@@ -3,11 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Complex.Basic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Algebra.Star.Unitary
+public import Mathlib.Analysis.Complex.Norm
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Two-level unitaries
@@ -30,6 +32,8 @@ and its lemmas, from the section on two-level targets of
 `TNLean/Circuit/Gates/ControlledProducts.lean`, at commit
 `4150a33bacefe5ca311874b20cc4b90237fa447e` (Apache-2.0), with statements and names unchanged.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators ComplexConjugate
@@ -232,7 +236,7 @@ theorem exists_sq_eq_of_norm_eq_one {z : ℂ} (hz : ‖z‖ = 1) : ∃ w : ℂ, 
   obtain ⟨w, hw⟩ := IsAlgClosed.exists_pow_nat_eq z two_pos
   refine ⟨w, ?_, by rw [← hw]; ring⟩
   have h : ‖w‖ ^ 2 = 1 := by rw [← norm_pow, hw, hz]
-  nlinarith [norm_nonneg w, sq_nonneg (‖w‖ - 1)]
+  nlinarith only [h, norm_nonneg w]
 
 /-- Every rotation or phase of unit modulus is a group commutator `g₁ g₂ g₁† g₂†` with `g₁`
 again such a matrix and `g₂` unitary. -/

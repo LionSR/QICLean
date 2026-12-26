@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.BipartiteCopies
+module
+
+public import QICLean.Channel.Entanglement.BipartiteCopies
 
 /-!
 Adapted from QICLean/Channel/Entanglement/SeparableOperationTensor.lean in the
@@ -30,6 +32,8 @@ This module provides compositional combinators for finite product-Kraus
 * `QuantumInfo.SeparableOperation.iterBinary` — iterating any 2-to-1 `SeparableOperation`
   in a balanced binary tree on `2 ^ n` copies.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators Kronecker

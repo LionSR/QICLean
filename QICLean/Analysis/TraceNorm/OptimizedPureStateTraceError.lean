@@ -3,9 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+public import QICLean.Analysis.Real.OptimizedPureTraceError
+public import Mathlib.Analysis.CStarAlgebra.Classes
 import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
-import QICLean.Analysis.Real.OptimizedPureTraceError
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Optimized trace-norm approximation of pure states
@@ -31,6 +37,8 @@ approximation of gapped square-grid ground states* (September 24, 2026), Remark 
 `04-compression.tex:600–611`).
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder InnerProductSpace
 
 namespace Matrix
@@ -51,13 +59,13 @@ private theorem sqrt_weighted_error_minimum {f : ℝ} (hf0 : 0 ≤ f) (hf1 : f �
     · rintro r ⟨t, ht, rfl⟩
       have hmon := Real.sqrt_le_sqrt
         (show (f * (1 - f)) * 4 ≤ (1 - t) ^ 2 + 4 * (t * (1 - f)) by
-          nlinarith only [sq_nonneg (t - (2 * f - 1))])
+          linarith only [sq_nonneg (t - (2 * f - 1))])
       simpa only [Real.sqrt_mul (mul_nonneg hf0 (sub_nonneg.mpr hf1)), hsqrt4,
         mul_comm (Real.sqrt (f * (1 - f))) 2] using hmon
   · refine ⟨⟨0, le_rfl, by norm_num⟩, ?_⟩
     rintro r ⟨t, ht, rfl⟩
     apply Real.one_le_sqrt.mpr
-    nlinarith only [sq_nonneg t, mul_nonneg ht (show 0 ≤ 1 - 2 * f by linarith)]
+    linarith only [sq_nonneg t, mul_nonneg ht (show 0 ≤ 1 - 2 * f by linarith)]
 
 omit [Fintype n] in
 /-- Multiplying a vector by `c` scales its rank-one matrix by `‖c‖²`.
@@ -262,7 +270,7 @@ theorem isLeast_optimizedPureTraceError [DecidableEq n]
             traceNorm (euclideanOuterProduct ψ ψ) := by
         apply (one_le_div hden).mpr
         rw [traceNorm_euclideanOuterProduct_self]
-        nlinarith only [hbound, hre, mul_nonpos_of_nonpos_of_nonneg hz.le (sq_nonneg ‖φ‖)]
+        linarith only [hbound, hre, mul_nonpos_of_nonpos_of_nonneg hz.le (sq_nonneg ‖φ‖)]
       have hzero := hreal.2 ⟨0, le_rfl, rfl⟩
       simp only [zero_smul, sub_zero, div_self hden.ne'] at hzero
       exact hzero.trans hone

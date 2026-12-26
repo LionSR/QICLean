@@ -3,15 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Exponential.HermitianUnitaryPath
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.Tactic.Ring
+module
+
+public import QICLean.Analysis.Exponential.HermitianUnitaryPath
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Exponentials of the two tensor-factor actions
 
 The two commuting tensor-factor actions exponentiate separately.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker Matrix.Norms.Operator
 open NormedSpace

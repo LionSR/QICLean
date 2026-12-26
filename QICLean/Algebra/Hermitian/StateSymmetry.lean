@@ -3,13 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.Complex.Order
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Analysis.Complex.Norm
+public import QICLean.Init.EmptyIndex
+import Mathlib.LinearAlgebra.Matrix.DotProduct
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.LinearAlgebra.UnitaryGroup
-import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.Matrix.DotProduct
 
 /-!
 # Strong and weak symmetries of a matrix
@@ -44,6 +47,8 @@ product operators, and de Groot, Turzillo and Schuch, arXiv:2112.04483, for on-s
 Moved from TNLean, `TNLean/MPS/Operator/Fusion/DensityOperatorSymmetry.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 section
 

@@ -3,8 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.StarSubalgebra.Spatial
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import Mathlib.Analysis.Complex.Polynomial.Basic
 
@@ -50,6 +54,8 @@ additionally groups the irreducible pieces into isotypic components, equips each
 with a tensor identification of the form "matrix block on the multiplicity space", and
 assembles a single unitary change of basis. Those steps are not formalized here.
 -/
+
+@[expose] public section
 
 section IrreducibleDecomp
 
@@ -299,7 +305,8 @@ theorem exists_eq_smul_of_commute_of_irreducible
     rw [hcomm A hA x hxp, hxe, map_smul]
   -- The eigenvector lies in `q` and is nonzero, so `q` is not the zero subspace.
   have hq_ne : q ≠ ⊥ :=
-    (Submodule.ne_bot_iff q).mpr ⟨w, (hmemq _).mpr ⟨w.2, hfw⟩, fun h => hw_ne (Subtype.ext h)⟩
+    (Submodule.ne_bot_iff q).mpr ⟨w, (hmemq _).mpr ⟨w.property, hfw⟩,
+      fun h => hw_ne (Subtype.ext h)⟩
   -- By irreducibility `q` is all of `p`, so `f` equals `c • id` on `p`.
   rcases hmax q hq_inv hq_le with h | h
   · exact absurd h hq_ne

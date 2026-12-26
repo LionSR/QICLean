@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.Matrix.DependentBlockDiagonal
+public import QICLean.Circuit.Party.Source.Inventory
 import QICLean.Circuit.Party.Source.Preparation
-import QICLean.Algebra.Matrix.DependentBlockDiagonal
 import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
@@ -40,6 +43,8 @@ sequence of slots is recovered from one preparation in a fixed system (`prepareS
 * Polynomial-PEPS manuscript (September 24, 2026), Theorem 5.2, `04-compression.tex`, common
   private slot spaces, lines 253–267.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator

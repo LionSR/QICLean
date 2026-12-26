@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Template.Rows
+module
+
+public import QICLean.ManyBody.Sites.Template.Rows
 import QICLean.ManyBody.Sites.Template.Polygons
 
 /-!
@@ -17,6 +19,8 @@ polygon model, including exact sampling, rather than additional assumptions.
 Original formalization of the geometric argument in manuscript Lemma 9.4;
 no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 
@@ -129,13 +133,13 @@ theorem Template.exists_sample_in_window_between {Ctpl : ℝ} {n s₀ : ℕ}
   · omega
   · omega
 
-/-- A sampled point can be moved to any occupied adjacent row while changing
-its horizontal coordinate by at most one. -/
-theorem Template.exists_nearby_sample_in_row {Ctpl : ℝ} {n s₀ : ℕ}
-    (T : Template Ctpl n s₀) (i : Fin T.pieceCount) {x y z : ℤ}
-    (hp : (x, y) ∈ T.sample i) (hyz : y - 1 ≤ z ∧ z ≤ y + 1)
+/-- The four integer supporting strips give a nearby sampled point on any
+occupied row, with no positivity or width assumption on the sampled piece. -/
+theorem Template.exists_sample_in_row_within {Ctpl : ℝ} {n s₀ : ℕ}
+    (T : Template Ctpl n s₀) (i : Fin T.pieceCount) {x y z d : ℤ}
+    (hp : (x, y) ∈ T.sample i) (hyz : y - d ≤ z ∧ z ≤ y + d)
     (hz : (latticeRow (T.sample i) z).Nonempty) :
-    ∃ w : ℤ, (w, z) ∈ T.sample i ∧ x - 1 ≤ w ∧ w ≤ x + 1 := by
+    ∃ w : ℤ, (w, z) ∈ T.sample i ∧ x - d ≤ w ∧ w ≤ x + d := by
   obtain ⟨lx, ux, ly, uy, ls, us, ld, ud, h⟩ := T.exists_sample_four_strip_bounds i
   have hp' := (h x y).mp hp
   obtain ⟨w, hw⟩ := hz
@@ -143,13 +147,10 @@ theorem Template.exists_nearby_sample_in_row {Ctpl : ℝ} {n s₀ : ℕ}
   let L := max lx (max (ls - z) (ld + z))
   let U := min ux (min (us - z) (ud + z))
   have hLU : L ≤ U := by dsimp [L, U]; omega
-  have hL : L ≤ x + 1 := by dsimp [L]; omega
-  have hU : x - 1 ≤ U := by dsimp [U]; omega
-  refine ⟨max L (min x U), ?_, ?_, ?_⟩
-  · apply (h _ z).mpr
-    dsimp [L, U] at *
-    omega
-  · omega
-  · omega
+  have hL : L ≤ x + d := by dsimp [L]; omega
+  have hU : x - d ≤ U := by dsimp [U]; omega
+  refine ⟨max L (min x U), (h _ z).mpr ?_, by omega, by omega⟩
+  dsimp [L, U] at *
+  omega
 
 end ManyBody

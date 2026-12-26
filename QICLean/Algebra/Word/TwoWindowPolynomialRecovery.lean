@@ -3,13 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.Word.TwoMarkerMiddleWords
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Algebra.Algebra.Defs
+public import Mathlib.Basic.Complex.Basic
 import QICLean.Algebra.Word.TwoMarkerWordCoefficients
-import QICLean.Algebra.Word.TwoMarkerMiddleWords
 import QICLean.Algebra.Word.LowFrequencyWordPartition
-import Mathlib.Algebra.Order.Antidiag.Pi
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Sum
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.MvPolynomial.Basic
 
 /-!
 # Common scalar recovery of a two-window polynomial
@@ -38,6 +42,8 @@ Moved from TNLean, `TNLean/Algebra/TwoWindowPolynomialRecovery.lean` at commit
 `3929edf5ee` (Apache-2.0). Changes: placed in `namespace WordMultiplicity` and
 cited the local paper-gap note.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

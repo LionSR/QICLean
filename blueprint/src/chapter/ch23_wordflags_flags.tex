@@ -19,15 +19,16 @@
 
 \begin{proof}
     \leanok
-    Choose a complement of $H_{k-1}$ in $H_k$ for every $k$, and send a
-    graded coordinate vector to the sum of the lifts of its blocks through
-    these complements. If the image of a vector lies in $H_p$, its blocks past
-    $p$ vanish: otherwise the last nonzero block, modulo the earlier ones,
-    would give a nonzero class of a subquotient lying in $H_{p}$. Hence the
-    map is injective, and comparison of dimensions makes it an isomorphism.
-    Applying this vanishing to the images $f_i(H_k)\subseteq H_k$ gives block
-    triangularity, and reading the $k$-th block modulo $H_{k-1}$ identifies
-    the diagonal blocks.
+    For every $k$, extend the coordinates $H_k\to H_k/H_{k-1}\to
+    \C^{\dim H_k/H_{k-1}}$ to a linear map $g_k$ on $V$, and take the $g_k$ as
+    the blocks of the coordinate map. The last two properties hold by
+    construction. Conversely, if $g_k(v)=0$ for all $k>p$, then $v\in H_p$, by
+    descending induction from $H_r=V$. For $p=0$ this shows that the coordinate
+    map is injective, and comparison of dimensions makes it an isomorphism. It
+    also shows that the basis vectors of block $k$ correspond to vectors of
+    $H_k$. Their images under $f_i$ lie in $H_k$, so the coordinates of the
+    images in later blocks vanish, and those in block $k$ are given by the
+    induced map on $H_k/H_{k-1}$.
 \end{proof}
 
 \begin{lemma}[Diagonal blocks of block-triangular products]

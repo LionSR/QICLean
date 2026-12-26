@@ -3,11 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.LinearAlgebra.BilinearMap
+public import Mathlib.LinearAlgebra.Span.Basic
+public import Mathlib.RingTheory.Finiteness.Defs
+public import QICLean.Init.EmptyIndex
 import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.BilinearMap
 import Mathlib.LinearAlgebra.Dimension.Free
-import Mathlib.LinearAlgebra.Span.Basic
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import Mathlib.RingTheory.LocalRing.Basic
 
 /-!
 # Column spaces and left multiplication
@@ -21,6 +27,8 @@ Adapted from TNLean, `TNLean/Wielandt/Shitov/ColumnSpaces.lean` and
 `314cfa264f6e8cb7ec1cc4d99526c266e83267fd` (Apache-2.0); moved the two basic
 `postcomp` lemmas alongside the definition of `postcomp`.
 -/
+
+@[expose] public section
 
 namespace Wielandt
 

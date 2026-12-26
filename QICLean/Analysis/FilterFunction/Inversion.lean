@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FilterFunction.Decay
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import QICLean.Analysis.FilterFunction.Kernel
 import Mathlib.Analysis.Fourier.Inversion
+import QICLean.Analysis.FilterFunction.Decay
 
 /-!
 # Fourier inversion for the spectral filter, and Lemma 4.2
@@ -20,6 +24,8 @@ The inversion step uses Mathlib's `Continuous.fourierInv_fourier_eq`, whose hypo
 (continuity and integrability of `χ`, integrability of its Fourier transform) are discharged
 from the decay of `f` (`03-quasilocal.tex`, lines 197–200). The proof is written from the paper.
 -/
+
+@[expose] public section
 
 open MeasureTheory Complex Set Real
 open scoped FourierTransform

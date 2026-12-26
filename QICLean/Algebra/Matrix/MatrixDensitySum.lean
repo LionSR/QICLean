@@ -3,11 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.Matrix.InvariantBlocks
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Analysis.Complex.Basic
 
 /-!
@@ -23,8 +27,10 @@ Independently formalized from the manuscript; no upstream Lean proof text reused
 
 Moved from TNLean, `TNLean/Algebra/MatrixDensitySum.lean` at commit `49b78ed821` (Apache-2.0).
 
-Also includes the merged declarations for: Congruences for finite block certificates.
+The module also treats: Congruences for finite block certificates.
 -/
+
+@[expose] public section
 
 section MatrixDensitySumSection
 
@@ -116,14 +122,6 @@ theorem posSemidef_of_paired_kernel_lift {α β : Type*}
     rw [Matrix.mul_assoc, Matrix.add_mul, hMP, Matrix.smul_mul, Matrix.mul_assoc,
       hVP, Matrix.mul_zero, smul_zero, add_zero, hPM]
   exact hcompress ▸ hpos.conjTranspose_mul_mul_same P
-
-/-- The orthogonal case of removing a Gram lift along a known kernel. -/
-theorem posSemidef_of_kernel_lift {α β : Type*}
-    [Fintype α] [Fintype β] [DecidableEq β]
-    {M : Matrix α α ℂ} (V : Matrix α β ℂ) {c t : ℂ} (hc : c ≠ 0)
-    (hgram : Vᴴ * V = c • 1) (hker : M * V = 0) (ht : star t = t)
-    (hpos : (M + t • (V * Vᴴ)).PosSemidef) : M.PosSemidef :=
-  posSemidef_of_paired_kernel_lift V V hc hgram hker ht hpos
 
 end Matrix
 

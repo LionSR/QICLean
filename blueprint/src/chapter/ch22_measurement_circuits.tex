@@ -1,16 +1,27 @@
 \chapter{Circuits with measurements}
 \label{ch:measurement}
 
-A circuit of Chapter~\ref{ch:circuits} may measure sites in the computational basis and choose
-its later layers by the outcomes. The measurement circuits of this chapter have unitary gates
-and onsite families that are unitaries or measurements; the outcomes are communicated to every
-later layer at no cost, the measurements and the onsite unitaries are free, and only the layers
-using a cell of positive cost are counted in the depth, as in the model of local circuits with
-classical communication of~\cite{Piroli2021LOCC}. A circuit implements a matrix on a set of
-vectors when, whatever the outcomes, it acts there as that matrix up to a scalar, and a vector
-is converted deterministically into another when every outcome gives a multiple of the second.
-Conversions compose with additive depths, and a deterministic conversion of unit vectors is an
+The circuits of this chapter are those of Chapter~\ref{ch:circuits} with unitary gates, and with onsite
+families that are unitaries or measurements in the computational basis. As in the local circuits with classical communication
+of~\cite{Piroli2021LOCC}, later layers may depend on the outcomes at no cost, and only the
+layers using a cell of positive cost are counted in the depth. A circuit implements a matrix
+when every outcome acts as that matrix up to a scalar, and converts one vector into another
+when every outcome gives a multiple of the second; such a conversion of unit vectors is an
 adaptive conversion of their density matrices in the sense of Chapter~\ref{ch:protocols}.
+
+In the circuits of this chapter time runs to the right, a wire is a site or a group of sites, and
+double wires carry outcomes.
+
+\begin{tntensors}
+    \tndeclare[circuit]{U,U',u}{op, blue}
+    \tndeclare[circuit]{V,V_{m}}{op, yellow}
+    \tndeclare[circuit]{m}{op, gray}
+    \tndeclare[circuit]{F_B}{op, blue}
+    \tndeclare[circuit]{H_2,X}{op, blue}
+    \tndeclare{\varphi',w}{state, green, wide=2}
+    \tndeclare{M_{\varphi'},M_w}{matrix, green}
+    \tndeclare{J_1,J_2}{gate, yellow}
+\end{tntensors}
 
 \section{Measurement circuits and implementations}
 \label{sec:measurement_model}
@@ -26,8 +37,10 @@ adaptive conversion of their density matrices in the sense of Chapter~\ref{ch:pr
     elements $a$ of $\alpha$, indexed by its outcomes through a bijection, for a bijection
     $f\colon\alpha\to\beta$: the measurement of the basis followed by a relabelling. A
     measurement circuit is a circuit of plain gates all of whose gates and onsite families are
-    local families of a measurement circuit. Unitary families and the measurement of a basis
-    are local families of a measurement circuit.
+    local families of a measurement circuit. A unitary family $V$ and the measurement of a wire are drawn as
+    \begin{tnmath}
+        \[ \circuit{ & V & }\,, \qquad\qquad \circuit{ & \meter & } = \Bigl\{\;\circuit{ & \langle a| & |f(a)\rangle & }\;\Bigr\}_{a\in\alpha}\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Measurement circuits preserve the trace]
@@ -99,9 +112,8 @@ adaptive conversion of their density matrices in the sense of Chapter~\ref{ch:pr
     \leanok
     \uses{lem:measurement_branch_scalar, thm:circuits_tp}
     Let a circuit whose gates and onsite families are trace-preserving implement an isometry
-    $W$ on a linear subspace $E$. Then its map sends $\ket u\bra v$ to $W\ket u\bra vW^\dagger$
-    for all $u,v\in E$: averaged over the outcomes, the circuit acts on the operators supported
-    in $E$ as the coherent operation $W$.
+    $W$ on a linear subspace $E$. Then its map, the average over the outcomes, sends $\ket u\bra v$ to $W\ket u\bra vW^\dagger$
+    for all $u,v\in E$.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -140,6 +152,12 @@ adaptive conversion of their density matrices in the sense of Chapter~\ref{ch:pr
     $\bigotimes_sV_{m,s}$ chosen by the outcome $m$. Its Kraus operator on a branch with outcome
     $m$ is $(\bigotimes_sV_{m,s})P_m$, with $P_m$ the projection onto $\ket m$ placed on $D$;
     its depth is $0$, and it is a measurement circuit when the $V_{m,s}$ are unitary.
+    With $D$ the two upper sites of four, on the branch of the outcome $m=(m_1,m_2)$,
+    \begin{tnmath}
+        \[ \circuit{ s_{1} : qubit & \meter & V_{m,s_1} & \\ s_{2} : qubit & \meter & V_{m,s_2} & \\ s_{3} : qubit & & V_{m,s_3} & \\ s_{4} : qubit & & V_{m,s_4} & }
+            \;\longmapsto\;
+            \circuit{ s_{1} : qubit & \langle m_1| & |m_1\rangle & V_{m,s_1} & \\ s_{2} : qubit & \langle m_2| & |m_2\rangle & V_{m,s_2} & \\ s_{3} : qubit & & & V_{m,s_3} & \\ s_{4} : qubit & & & V_{m,s_4} & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[A round implementing a matrix]
@@ -165,8 +183,7 @@ adaptive conversion of their density matrices in the sense of Chapter~\ref{ch:pr
     \uses{def:circuits_costs}
     A layer branches if it has two different Kraus indices, so that its outcome is a classical
     record on which later layers may depend. The number of rounds of measurements of a circuit
-    is the largest number of branching layers along one of its branches: it counts the blocks
-    of classical control.
+    is the largest number of branching layers along one of its branches.
 \end{definition}
 
 \begin{lemma}[Counting rounds]
@@ -272,6 +289,11 @@ adaptive conversion of their density matrices in the sense of Chapter~\ref{ch:pr
     without measurements, as in the preparations of~\cite{Malz2024Preparation}. Any site may be
     measured, in the computational basis, and the corrections are onsite unitaries applied
     once after the measurement.
+    With $D$ the two upper sites of four,
+    \begin{tnmath}
+        \[ \circuit{ \varphi : tall=4, green, left=none & U : tall=4 & \meter & V_{m,s_1} & U' : tall=4 & \\ & & \meter & V_{m,s_2} & & \\ & & & V_{m,s_3} & & \\ & & & V_{m,s_4} & & \\
+                T_1 : note, above \on (2,1)..(2,4) \\ T_2 : note, above \on (5,1)..(5,4) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[One round]
@@ -327,13 +349,11 @@ adaptive conversion of their density matrices in the sense of Chapter~\ref{ch:pr
 \section{Fixed-block local circuits with classical communication}
 \label{sec:measurement_qccc}
 
-To match the fixed-block adaptive architecture $\mathrm{QCcc}^{(k)}_\ell$ of~\cite{Piroli2021LOCC},
-each block prepares local ancillas in a chosen set $D$ of sites, runs an unbranched unitary
-circuit of depth at most $\ell$ bounded by $B$ outside $D$, executes a sequential adaptive
-local-operations-and-classical-communication subcircuit measuring each listed site at most once
-in an adaptively chosen local basis, and traces out the output environments in $D$. Composing
-$k$ such blocks defines the fixed-block class with $k$ quantified independently of system size
-$N$ in asymptotic phase equivalence.
+A block of the class $\mathrm{QCcc}^{(k)}_\ell$ of~\cite{Piroli2021LOCC} is an unbranched unitary
+circuit of depth at most $\ell$, between the preparation and the partial trace of local
+ancillas, followed by local measurements with classical communication that visit each site at
+most once. In asymptotic phase equivalence the number $k$ of blocks does not depend on the
+system size $N$.
 
 \begin{definition}[Elementary onsite layers for fixed-block protocols]
     \label{def:qccc_local_layers}
@@ -379,8 +399,11 @@ $N$ in asymptotic phase equivalence.
     onsite unitary layer (selecting an arbitrary local measurement basis at $s$ and local
     rotations elsewhere), followed by a single-site computational-basis measurement at $s$,
     followed by an outcome-dependent continuation that is a sequential sitewise subcircuit along
-    $(r_1,\dots,r_m)$. Every site in the list is therefore measured at most once, in sequential
-    adaptive order.
+    $(r_1,\dots,r_m)$.
+    Along the list $(s,r_1,r_2)$, with each layer of onsite unitaries chosen by the outcomes before it,
+    \begin{tnmath}
+        \[ \circuit{ s : qubit & V_{s} & \meter & V'_{s} & & V''_{s} & & V'''_{s} & \\ r_{1} : qubit & V_{r_1} & & V'_{r_1} & \meter & V''_{r_1} & & V'''_{r_1} & \\ r_{2} : qubit & V_{r_2} & & V'_{r_2} & & V''_{r_2} & \meter & V'''_{r_2} & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Properties of sequential sitewise local operations]
@@ -402,9 +425,8 @@ $N$ in asymptotic phase equivalence.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:qccc_local_layers, lem:measurement_tp, lem:circuits_dim_bounded}
-    By induction on the inductive derivation of Definition~\ref{def:qccc_sequential_locc}. Each
-    nonempty step explicitly requires $s\notin\{r_1,\dots,r_m\}$ and duplicate-freeness of the
-    tail, giving duplicate-freeness directly; each layer is an onsite unitary or single-site
+    By induction along the list, which is duplicate-free by
+    Definition~\ref{def:qccc_sequential_locc}. Each layer is an onsite unitary or single-site
     measurement layer, which has depth $0$, preserves the local bases $Y$, and satisfies the
     measurement-circuit condition (Lemma~\ref{lem:qccc_local_layers},
     Lemma~\ref{lem:measurement_tp}). Taking the identity unitary at every site realises the
@@ -424,16 +446,18 @@ $N$ in asymptotic phase equivalence.
     $Z\times F$ of depth at most $\ell$ bounded by $B$ outside $D$, a duplicate-free list of
     sites, and a sequential sitewise local-operations-and-classical-communication subcircuit $m$
     on $Z\times F$ along that list such that
-    \begin{align}
-        \Phi & =\Phi_{\mathrm{tr}_F}\circ\Phi_m\circ\Phi_u\circ\Phi_{\mathrm{prep}_{e_0}}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \Phi = \circuit{ \mathcal H_X : qubit & u : tall=2 & m : tall=2, out_2=F & \mathcal H_Z : qubit \\ |e_0\rangle & & & \ground }\,. \]
+    \end{tnmath}
     Each single-site measurement in $m$ projects the entire local space $Z_s\times F_s$ at the
     measured vertex $s$; thus, measuring ancillas while keeping logical qudits coherent places the
     ancillas on separate vertices from the logical qudits (as on the ring with physical ports).
     A $k$-block $\mathrm{QCcc}$ protocol of per-block depth at most $\ell$ is defined inductively
     as the unconditional identity map for $k=0$ and as the composition $\Phi_2\circ\Phi_1$ of a
-    single block $\Phi_1$ with a $k$-block protocol $\Phi_2$ for $k+1$ blocks.
+    single block $\Phi_1$ with a $k$-block protocol $\Phi_2$ for $k+1$ blocks; for two blocks
+    \begin{tnmath}
+        \[ \Phi_2\circ\Phi_1 = \circuit{ \mathcal H_X : qubit & u_1 : tall=2 & m_1 : tall=2 & & & u_2 : tall=2 & m_2 : tall=2 & \mathcal H_Z : qubit \\ |e_0\rangle & & & \ground & |e'_0\rangle & & & \ground }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Properties of fixed-block protocols]
@@ -457,7 +481,7 @@ $N$ in asymptotic phase equivalence.
 \begin{proof}\leanok
     \uses{lem:qccc_local_layers, lem:qccc_sequential_locc, thm:protocols_comp,
         lem:random_kraus_trace_norm_contraction}
-    Monotonicity follows immediately from monotonicity of depth and local-dimension bounds. For a
+    Monotonicity is that of depth and of local-dimension bounds. For a
     single block, the preparation, sequential measurement, and partial-trace circuits all have
     depth $0$ and are trace-preserving (Lemmas~\ref{lem:qccc_local_layers}
     and~\ref{lem:qccc_sequential_locc}), so composing them with $u$ gives an adaptive protocol of
@@ -496,7 +520,7 @@ $N$ in asymptotic phase equivalence.
     \uses{def:qccc_phase_equiv, thm:qccc_protocol_properties}
     Fixed-block approximate conversion is reflexive with $(k,\ell,\varepsilon)=(0,0,0)$ and
     transitive with parameters $(k_1+k_2,\max(\ell_1,\ell_2),\varepsilon_1+\varepsilon_2)$.
-    Consequently, asymptotic $\mathrm{QCcc}$ conversion is reflexive and transitive with the
+    Hence asymptotic $\mathrm{QCcc}$ conversion is reflexive and transitive with the
     uniform block count adding as $k_1+k_2$, and $\mathrm{QCcc}$ phase equivalence is an
     equivalence relation.
 \end{theorem}
@@ -518,8 +542,7 @@ $N$ in asymptotic phase equivalence.
 
 \begin{theorem}[Embedding unitary circuits and one-round conversions into fixed-block protocols]
     \label{thm:qccc_one_round}
-    \lean{QuantumCircuit.singleSiteOutcome,
-        QuantumCircuit.seqMeasureCircuit,
+    \lean{QuantumCircuit.seqMeasureCircuit,
         QuantumCircuit.isSequentialSiteLOCC_seqMeasureCircuit,
         QuantumCircuit.kraus_singleSiteMeasureLayer,
         QuantumCircuit.exists_outcome_kraus_seqMeasureCircuit,
@@ -599,16 +622,15 @@ $N$ in asymptotic phase equivalence.
     $d$-level qudits.
     \begin{enumerate}
         \item If $(\rho_N)_N$ converts asymptotically to $(\sigma_N)_N$ on the ring with a uniform
-              local dimension bound $B$ quantified before $N$, then there exists $k\ge1$
-              independent of $N$ (namely $k=\lceil\log_d B\rceil$) such that the port-encoded
+              local dimension bound independent of $N$, then there exists $k\ge1$
+              independent of $N$ such that the port-encoded
               families on the port ring with $2k+1$ wires per site, environments restricted to the
               non-port wires $D_N=\{(i,w)\colon w\ne0\}$, and port dimension $d$ satisfy
               asymptotic $\mathrm{QCcc}$ conversion.
-        \item If $(\rho_N)_N$ and $(\sigma_N)_N$ are bounded phase equivalent on the ring with
-              uniform bounds $B_1,B_2$ in the two directions, then taking the common wire count
-              $2k+1$ with $k=\lceil\log_d\max(B_1,B_2)\rceil\ge1$ yields $\mathrm{QCcc}$ phase
-              equivalence of the port-encoded families on the same port ring with environments on
-              $D_N$ and port dimension $d$~\cite{Piroli2021LOCC}.
+        \item If $(\rho_N)_N$ and $(\sigma_N)_N$ are bounded phase equivalent on the ring,
+              then there exists $k\ge1$ independent of $N$ such that the port-encoded families on
+              the port ring with $2k+1$ wires per site, environments restricted to $D_N$, and
+              port dimension $d$ are $\mathrm{QCcc}$ phase equivalent~\cite{Piroli2021LOCC}.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
@@ -678,32 +700,20 @@ $N$ in asymptotic phase equivalence.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    Let $M_{\varphi'}$ and $M_w$ be the cut matrices of $\ket{\varphi'}$ and $\ket{w}$ across $C$,
-    let $K=\operatorname{range}(M_w)$ with $r=\dim K\le R$, and let $\{u_1,\dots,u_r\}$ be an
-    orthonormal basis of $K$. Expanding each column $w_c$ of $M_w$ in $\{u_t\}$ gives
-    $w_c=\sum_{t=1}^r v_{t,c}\,u_t$ with $v_{t,c}=\braket{u_t}{w_c}$, and Parseval's identity
-    summed over $c$ gives $\sum_{t=1}^r\sum_c\lvert v_{t,c}\rvert^2=\lVert w\rVert^2$. Because
-    $b$ is sitewise injective, the nonzero entries of $M_{\varphi'}$ equal $B^{-1/2}$ at paired
-    indices $(\mathrm{row}(k),\mathrm{col}(k))$ for $k\in\Fin{B}$ with both $\mathrm{row}$ and
-    $\mathrm{col}$ injective; hence every unit vector $u$ satisfies
-    \begin{align}
-        \sum_c \lvert\braket{u}{\varphi'_c}\rvert^2
-         & = \frac{1}{B}\sum_{k\in\Fin{B}}\lvert u_{\mathrm{row}(k)}\rvert^2
-        \le \frac{1}{B}\lVert u\rVert^2
-        = \frac{1}{B}.
-        \notag
-    \end{align}
-    Writing $\braket{\varphi'}{w}=\sum_{t=1}^r\alpha_t$ with
-    $\alpha_t=\sum_c\braket{\varphi'_c}{u_t}v_{t,c}$, Cauchy--Schwarz in $c$ gives
-    $\lvert\alpha_t\rvert^2\le B^{-1}\sum_c\lvert v_{t,c}\rvert^2$, and Cauchy--Schwarz in $t$
-    yields
-    \begin{align}
-        \lvert\braket{\varphi'}{w}\rvert^2
-         & \le r\sum_{t=1}^r\lvert\alpha_t\rvert^2
-        \le \frac{r}{B}\sum_{t=1}^r\sum_c\lvert v_{t,c}\rvert^2
-        \le \frac{R}{B}\,\lVert w\rVert^2.
-        \notag
-    \end{align}
+    \uses{thm:homogeneous_overlap_ky_fan}
+    Let $M_{\varphi'}$ and $M_w$ be the cut matrices of $\ket{\varphi'}$ and $\ket{w}$ across $C$.
+    With $C$ on the left leg,
+    \begin{tnmath}
+        \[ \braket{\varphi'}{w} = \tn{ \bar\varphi' : down & \\ w & } = \tn[trace]{ M_{\varphi'}^\dagger & M_w }\,, \qquad\qquad
+        \tn{ \varphi' & } = \frac1{\sqrt B}\;\tn{ J_1 & J_2 \\ \cup & }\,, \]
+    \end{tnmath}
+    where $J_1$ and $J_2$ are isometries: each of the $B$ terms of
+    $\ket{\varphi'}$ restricts to one basis configuration on $C$ and one off $C$, and different terms
+    restrict to different configurations on either side, because $b$ is injective at sites $0$ and
+    $1$. So $\lVert M_{\varphi'}\rVert_{\mathrm{op}}^2\le 1/B$. By Theorem~\ref{thm:homogeneous_overlap_ky_fan} the
+    squared overlap is at most the sum of the $R$ largest eigenvalues of
+    $M_{\varphi'}M_{\varphi'}^\dagger$ times $\lVert w\rVert^2$, hence at most
+    $R\,\lVert M_{\varphi'}\rVert_{\mathrm{op}}^2\,\lVert w\rVert^2$.
 \end{proof}
 
 \begin{theorem}[Multi-block $\mathrm{QCcc}$ entanglement-capacity depth lower bounds]
@@ -733,6 +743,8 @@ $N$ in asymptotic phase equivalence.
 \begin{proof}\leanok
     \uses{thm:qccc_circuit_dim_bounded, thm:port_circuit_light_cone,
         thm:qccc_bell_overlap_cut_rank, thm:measurement_adaptive, thm:boundary_gluing}
+    Every branch is a circuit of small depth, and the mixture of the branches overlaps with
+    $\ket{\Phi_B}$ no more than they do.
     By Theorem~\ref{thm:qccc_circuit_dim_bounded}, $\Phi'$ is realised by a single branching
     trace-preserving circuit $c$ of depth at most $k\ell$ whose bases on the port wires (which lie
     in $D^c$) stay bounded by $d$. Letting $\ket{\psi'}=J_a\ket{0\cdots0}$ (which has cut rank at
@@ -847,6 +859,12 @@ $N$ in asymptotic phase equivalence.
     \end{enumerate}
     This extends Proposition~2 of~\cite{Piroli2021LOCC} directly to the physical-port ring despite
     its zero-cost within-site cells.
+    For $W=3$ wires in every column and $R$ of two sites, the cells of cost one in the lowest row,
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ : region, blue, pale \on (3,1)..(6,3) \\ : region, orange \on (4,1)..(5,3) \\ \wire (x,1), (x+1,1) \for x=1..7 \\ \wire (x,1), (x,3) : gray \for x=1..8 \\
+                : point \for x=1..8, y=1..3 \\
+                C(R) : note, above \on (4,3)..(5,3) \\ C(N_{\mathrm{cyc}}(R,1)) : brace, below \on (3,1)..(6,1) }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:circuits_light_cone, thm:circuits_light_cone_factorization,
@@ -945,8 +963,8 @@ $N$ in asymptotic phase equivalence.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:protocols_dilation_circuits}
-    Both identities follow directly entrywise from the definitions of the partial-trace circuit
-    and the sitewise Kronecker product.
+    Entrywise, from the definitions of the partial-trace circuit and the sitewise Kronecker
+    product.
 \end{proof}
 
 \begin{lemma}[Single-block depth-$0$ trailing unitary and measure-and-reset channels]
@@ -1004,24 +1022,28 @@ $N$ in asymptotic phase equivalence.
               \end{align}
         \item Choosing $j=\lfloor N/2\rfloor$ for every family $D_N\subseteq\Fin{N}\times\Fin{W}$
               yields states $\sigma_N$ prepared from $\rho_N=\ketbra{0\cdots0}{0\cdots0}$ by
-              asymptotic $\mathrm{QCcc}$ conversion ($k=1$, depth $0$, error $0$) with unit-norm
-              observables $A_N\in\mathcal{A}_{C(\{0\})}$,
-              $B_N\in\mathcal{A}_{C(\{\lfloor N/2\rfloor\})}$ separated by distance
-              $\lfloor N/2\rfloor-1\to\infty$ whose connected correlation equals $\frac{1}{4}$ for
+              asymptotic $\mathrm{QCcc}$ conversion, and observables
+              $A_N\in\mathcal{A}_{C(\{0\})}$, $B_N\in\mathcal{A}_{C(\{\lfloor N/2\rfloor\})}$ of
+              norm at most one, at distance greater than
+              $\lfloor N/2\rfloor-1$, which tends to infinity, whose connected
+              correlation equals $\frac{1}{4}$ for
               all $N\ge2$, so it does not tend to $0$, and no non-adaptive asymptotic conversion
               exists from $\rho$ to $\sigma$ on the port ring~\cite{Piroli2021LOCC}.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:qccc_port_ring_light_cone, lem:qccc_sequential_locc, lem:qccc_unit_trace_and_zero_product, lem:log_rpow_absorption}
-    Apply the $2\times2$ Hadamard gate on $\{0,1\}$ at wire $(0,0)$, measure wire $(0,0)$ in the
-    computational basis with empty unitary circuit, and apply the $0\leftrightarrow1$ swap at wire
-    $(j,0)$ conditioned on outcome $1$. The two nonzero branches produce
+    With the Hadamard gate $H_2$ and the exchange $X$ of $0$ and $1$ acting on $\{0,1\}$, and the
+    empty unitary circuit, let the block be
+    \begin{tnmath}
+        \[ \circuit{ |0\rangle_{(0,0)} & H_2 & \meter & \bullet & \\ |0\rangle_{(j,0)} & & & X & }\,. \]
+    \end{tnmath}
+    The two nonzero branches produce
     $\Phi(\rho_0)=\frac{1}{2}\bigl(\ketbra{0\cdots0}{0\cdots0}
         +\ketbra{\mathbf{x}_{0,j}}{\mathbf{x}_{0,j}}\bigr)$ where $\mathbf{x}_{0,j}$ equals $1$ on
     $(0,0)$ and $(j,0)$ and $0$ elsewhere, giving $\tr(\Phi(\rho_0)A)=\tr(\Phi(\rho_0)B)=
-        \tr(\Phi(\rho_0)AB)=\frac{1}{2}$ and connected correlation $\frac{1}{4}$. For~(2), if a
-    non-adaptive asymptotic conversion existed with depth $T_N\le C(1+\log(N+1))^p$ and error
+        \tr(\Phi(\rho_0)AB)=\frac{1}{2}$ and connected correlation $\frac{1}{4}$. For~(2), this
+    single block of depth $0$ is a conversion with error $0$. If a non-adaptive asymptotic conversion existed with depth $T_N\le C(1+\log(N+1))^p$ and error
     $\varepsilon_N\to0$, then for large $N$ both $2T_N\le\lfloor N/2\rfloor-1$ and
     $\varepsilon_N<\frac{1}{16}$, contradicting Theorem~\ref{thm:qccc_port_ring_light_cone}(3),
     which gives $\frac{1}{4}\le\varepsilon_N(3+\varepsilon_N)<\frac{1}{4}$.
@@ -1048,9 +1070,9 @@ $N$ in asymptotic phase equivalence.
               $\ketbra{\mathrm{GHZ}_M^{\mathrm{anc}}}{\mathrm{GHZ}_M^{\mathrm{anc}}}$ exactly from
               $\rho_M$.
         \item For every $M\ge3$, the resulting $1$-block depth-$2$ pure-state $\mathrm{QCcc}$
-              output has unit-norm single-site projectors $A,B$ at ring sites $0$ and
-              $2\lfloor M/2\rfloor$ separated by distance $2\lfloor M/2\rfloor-1\to\infty$ with
-              connected correlation
+              output $\sigma_M$ admits operators $A$ and $B$ of norm at most one, supported on the
+              ring sites $0$ and $2\lfloor M/2\rfloor$ at distance greater than
+              $2\lfloor M/2\rfloor-1$, with connected correlation
               \begin{align}
                   \tr(\sigma_M AB)-\tr(\sigma_M A)\tr(\sigma_M B) & =\frac{1}{4}.
                   \notag
@@ -1083,10 +1105,9 @@ $N$ in asymptotic phase equivalence.
 
 \begin{definition}[Fixed-order bounded adaptive protocols and phase equivalence]
     \label{def:qccc_ordered_bounded_adaptive}
-    \lean{QuantumCircuit.IsOrderedBoundedSequentialControl,
+    \lean{QuantumCircuit.IsOrderedBoundedSequentialControl, QuantumCircuit.orderedControl,
         QuantumCircuit.IsOrderedBoundedQCccBlock,
         QuantumCircuit.IsOrderedBoundedAdaptiveProtocol,
-        QuantumCircuit.IsOrderedBoundedAdaptiveApproxConversion,
         QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion,
         QuantumCircuit.IsOrderedBoundedAdaptivePhaseEquivalent}
     \leanok
@@ -1102,11 +1123,10 @@ $N$ in asymptotic phase equivalence.
               (iii)~measuring a site $s_0\notin\pi'$ via a single-site trace-preserving
               Kraus family and branching on the outcome to a fixed-order continuation along the
               same remaining list $\pi'$.
-        \item A \emph{fixed-order bounded block} of depth $T$ composes a $B$-bounded protocol of
-              depth at most $T$ on the ring with fixed-order bounded sequential classical control
-              along some site list $\pi$; a \emph{$K$-block fixed-order bounded adaptive
-              protocol} of total quantum depth $T$ composes $K$ fixed-order bounded blocks with a
-              trailing $B$-bounded protocol whose depths sum to at most $T$.
+        \item \emph{Fixed-order bounded blocks} and \emph{$K$-block fixed-order bounded adaptive
+              protocols} are the blocks and $K$-block protocols of
+              Definition~\ref{def:port_bounded_adaptive} over the class of fixed-order bounded
+              sequential classical controls along some site list $\pi$.
         \item A state $\rho$ admits a \emph{fixed-order bounded adaptive $\varepsilon$-approximate
               conversion} to $\sigma$ with parameters $(B,K,T)$ if there exists a $K$-block
               $B$-bounded fixed-order adaptive protocol $\Phi$ of depth at most $T$ satisfying
@@ -1125,21 +1145,16 @@ $N$ in asymptotic phase equivalence.
         QuantumCircuit.IsOrderedBoundedSequentialControl.mono,
         QuantumCircuit.IsOrderedBoundedSequentialControl.comp_left_onsite,
         QuantumCircuit.IsOrderedBoundedSequentialControl.isBoundedSequentialControl,
+        QuantumCircuit.isControlFamily_orderedControl,
+        QuantumCircuit.orderedControl.boundedControl,
         QuantumCircuit.IsOrderedBoundedQCccBlock.isBoundedQCccBlock,
-        QuantumCircuit.IsOrderedBoundedQCccBlock.mono,
         QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.isBoundedAdaptiveProtocol,
-        QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.dimension_bounds,
-        QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.isAdaptiveProtocol,
-        QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.mono,
-        QuantumCircuit.IsOrderedBoundedAdaptiveProtocol.comp,
         QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion.isBoundedAdaptiveAsymptoticConversion,
-        QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion.refl,
-        QuantumCircuit.IsOrderedBoundedAdaptiveAsymptoticConversion.trans,
         QuantumCircuit.isOrderedBoundedAdaptivePhaseEquivalent_equivalence}
     \leanok
     \uses{def:qccc_ordered_bounded_adaptive, def:port_bounded_adaptive,
         lem:port_bounded_adaptive_props, thm:port_adaptive_asymptotic}
-    The fixed-order bounded adaptive hierarchy satisfies the following structural properties:
+    Fixed-order bounded adaptive protocols have the following properties.
     \begin{enumerate}
         \item For every fixed-order bounded sequential classical-control map along
               $\pi$, the list $\pi$ has no duplicate entries, all input and
@@ -1161,21 +1176,15 @@ $N$ in asymptotic phase equivalence.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:qccc_ordered_bounded_adaptive, lem:port_bounded_adaptive_props,
-        lem:random_kraus_trace_norm_contraction}
+        thm:port_adaptive_asymptotic}
     Part~(1) follows by structural induction on the derivation of fixed-order bounded sequential
     classical control: the base case assumes duplicate-freeness and dimension bounds, onsite
     prefixing preserves $\pi$ and composes on the left directly by the onsite clause,
     and each measurement step prepends $s_0\notin\pi'$ while shrinking the unmeasured
-    site budget in bounded sequential control. Part~(2) follows by induction on $K$, merging the
-    trailing quantum circuit of the first protocol into the leading circuit of the second and
-    lifting monotonicity and the forgetful inclusions from~(1) and
-    Lemma~\ref{lem:port_bounded_adaptive_props}. For~(3), forgetfulness transfers each fixed-order
-    protocol directly to a bounded adaptive protocol; reflexivity on a fixed $d$-level qudit
-    alphabet uses the $0$-block depth-$0$ identity protocol with bound $B=d$; transitivity composes
-    the protocols via~(2) and sums the trace-norm errors by trace-norm contractivity
-    (Lemma~\ref{lem:random_kraus_trace_norm_contraction}) with parameters
-    $(\max(B_1,B_2),K_1+K_2)$; and mutual convertibility therefore forms an equivalence relation on
-    families over a single shared qudit dimension $d\ge1$.
+    site budget in bounded sequential control. By~(1) the fixed-order controls form a control
+    family contained in the bounded sequential controls, so
+    Lemma~\ref{lem:port_bounded_adaptive_props} gives~(2). Reflexivity and transitivity in~(3) are
+    those of Theorem~\ref{thm:port_adaptive_asymptotic}, with $B=d$ for reflexivity.
 \end{proof}
 
 \begin{theorem}[Embedding of environment-free ring $\mathrm{QCcc}$ into fixed-order bounded adaptive protocols]
@@ -1228,8 +1237,7 @@ $N$ in asymptotic phase equivalence.
 \begin{lemma}[Uniform-rank normal form, local Bell teleportation, and site-concentrated wire encodings]
     \label{lem:qccc_normal_form_and_teleport}
     \lean{QuantumCircuit.IsUnitaryDilation.comp_isQCccBlock,
-        QuantumCircuit.decOp, QuantumCircuit.decFamily,
-        QuantumCircuit.decFamily_isTP, QuantumCircuit.decFamily_map_embed,
+        QuantumCircuit.sum_comp_encode_comp_map_encodeCircuit,
         QuantumCircuit.IsUniformNormalControl,
         QuantumCircuit.IsOrderedBoundedSequentialControl.exists_uniformNormalControl,
         QuantumCircuit.exists_square_stinespring,
@@ -1246,7 +1254,7 @@ $N$ in asymptotic phase equivalence.
         QuantumCircuit.exists_siteWire_to_qudits, QuantumCircuit.exists_qudits_to_siteWire,
         QuantumCircuit.twoWireSiteEquiv, QuantumCircuit.swapBell,
         QuantumCircuit.swapBell_mem_unitaryGroup, QuantumCircuit.swapBell_apply_zero,
-        QuantumCircuit.prodEntry_mul_placeSingleSite, QuantumCircuit.map_block_preparation}
+        QuantumCircuit.map_block_preparation}
     \leanok
     \uses{def:qccc_protocol, def:qccc_ordered_bounded_adaptive, def:protocols_port_ring,
         thm:protocols_port_code}
@@ -1262,8 +1270,9 @@ $N$ in asymptotic phase equivalence.
               instrument, onsite channels at unmeasured sites commute to the leaves, and each
               local space of cardinality in $[1,B]$ embeds isometrically into $\Fin{B}$ with an
               explicit trace-preserving left-inverse decoding family.
-        \item Every square Kraus family on $\Fin{B}$ and every rectangular leaf Kraus family
-              $\Fin{B}\to\alpha$ admits an exact fixed-ancilla Stinespring unitary on $\Fin{B}$
+        \item Every trace-preserving square Kraus family on $\Fin{B}$ and every
+              trace-preserving rectangular leaf Kraus family $\Fin{B}\to\alpha$ admits
+              an exact fixed-ancilla Stinespring unitary on $\Fin{B}$
               paired with a finite ancilla. The $B$-dimensional maximally entangled
               preparation unitary, Bell-basis measurement unitary, and Pauli frame unitaries obey
               the exact teleportation contraction identity.
@@ -1278,24 +1287,28 @@ $N$ in asymptotic phase equivalence.
     \uses{thm:qccc_port_ring, lem:qccc_sequential_locc, thm:protocols_port_code}
     For~(1), composing the two unitary dilations on disjoint auxiliary environment copies and
     combining them with the trailing sequential site local-operations subcircuit yields a single
-    depth-$(T_1+T_2)$ block. For~(2), given an injection $e\colon\alpha\hookrightarrow\beta$ with
-    basepoint $a_0\in\alpha$, projecting $\beta\setminus e(\alpha)$ onto $a_0$ defines a
-    trace-preserving left inverse to the isometric embedding; inducting on the fixed-order control
-    derivation commutes unmeasured-site channels past single-site measurements and composes
-    measured-site pre-channels with the measurement Kraus operators. Part~(3) extends the stacked
+    depth-$(T_1+T_2)$ block. For~(2), the one step is that an instrument at a site followed by
+    maps in normal form is again in normal form: the rank at the measured site is the number of
+    outcomes, and the ranks of the branches are raised to their maxima over the outcomes by adding
+    zero operators. An onsite channel applied before an instrument at $s$ is absorbed there, its
+    Kraus operators at $s$ being multiplied into those of the instrument, while its factors at the
+    other sites act afterwards; by induction it reaches the leaves. Finally, a local space embedded
+    in $\Fin{B}$ is decoded by the adjoint of the embedding together with operators sending the
+    rest of $\Fin{B}$ to a fixed basis vector, and an instrument is extended in the same way; the
+    added outcomes do not occur on encoded inputs. Part~(3) extends the stacked
     isometry of a trace-preserving Kraus family to a unitary matrix on a finite-dimensional Hilbert
     space. For $B$-dimensional Bell teleportation, setting
     $U_{\mathrm{Bell}}=C_{\mathrm{add}}(F_B\otimes I_B)$,
     $M_{\mathrm{Bell}}=U_{\mathrm{Bell}}^\dagger$, and
     $F_{\mathrm{Bell}}(a,b)_{k',x}=\delta_{k',b+x}\,e^{-2\pi i\,xa/B}$ gives
-    $M_{\mathrm{Bell}}((a,b),(x,k'))=\delta_{k',b+x}\,B^{-1/2}e^{-2\pi i\,xa/B}$, so multiplying
-    by $B^{-1/2}$ yields the exact entry identity
-    \begin{align}
-        M_{\mathrm{Bell}}((a,b),(x,k'))\cdot B^{-1/2}
-        & = B^{-1}F_{\mathrm{Bell}}(a,b)_{k',x}
-        \notag
-    \end{align}
-    for all $a,b,k',x\in\Fin{B}$. For~(4), every single-site wire cell
+    $M_{\mathrm{Bell}}((a,b),(x,k'))=\delta_{k',b+x}\,B^{-1/2}e^{-2\pi i\,xa/B}$. The Bell pair
+    contributes another $B^{-1/2}$, so for all $a,b,k',x\in\Fin{B}$
+    \begin{tnmath}
+        \[ \circuit{ x : qubit & & M_{\mathrm{Bell}} : tall=2 & \langle a| \\ |0\rangle & U_{\mathrm{Bell}} : tall=2 & & \langle b| \\ |0\rangle & & & k' : qubit }
+        = \frac1B\;\circuit{ x : qubit & F_{\mathrm{Bell}}(a,b) & k' : qubit }\,, \qquad
+        U_{\mathrm{Bell}} = \circuit{ & F_B & \bullet & \\ & & \oplus & }\,. \]
+    \end{tnmath}
+    For~(4), every single-site wire cell
     has cost $0$ on the port ring, so grouping all $W$ wires at each site gives a depth-$0$ layer,
     and local isometric encodings inside each site's wire register yield the depth-$0$
     interconversion dilations.
@@ -1324,34 +1337,44 @@ $N$ in asymptotic phase equivalence.
               $(K+1)$-block $\mathrm{QCcc}$ protocol of per-block depth at most $2mT$ on the port
               ring with environments on $D_N$ and port dimension bound $d$. The block
               count $K+1$ is independent of $N$.
-        \item For $d\ge2$ and families of states on $N$ physical $d$-level qudits, every
-              fixed-order bounded adaptive asymptotic conversion with uniform bound $B$ lifts to
-              asymptotic $\mathrm{QCcc}$ conversion on the port ring with $2\lceil\log_d B\rceil+1$
-              wires per site, environments on $D_N$, and port dimension $d$; mutual fixed-order
-              bounded adaptive phase equivalence with directional bounds $B_1,B_2$ lifts to
-              $\mathrm{QCcc}$ phase equivalence on the common port ring with
-              $2\lceil\log_d\max(B_1,B_2)\rceil+1$ wires per site~\cite{Piroli2021LOCC}.
+        \item Let $d\ge2$ and consider families of states on $N$ physical $d$-level qudits. For every
+              fixed-order bounded adaptive asymptotic conversion there is $m\ge1$, independent of
+              $N$, such that it lifts to an asymptotic $\mathrm{QCcc}$ conversion on the port ring
+              with $2m+1$ wires per site, environments on $D_N$, and port dimension $d$. For
+              every fixed-order bounded adaptive phase equivalence there is one such $m$ for which
+              it lifts to a $\mathrm{QCcc}$ phase equivalence on the port ring with $2m+1$ wires per
+              site~\cite{Piroli2021LOCC}.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:qccc_normal_form_and_teleport, thm:qccc_port_ring, thm:protocols_port_code,
         thm:port_bounded_asymptotic_compile, lem:random_kraus_trace_norm_contraction}
-    For~(1), because $2m+1\ge3$, each site $i$ carries two non-port ancilla wires $w_1=1$ and
-    $w_2=2$ in $D_N$. At depth $0$, a whole-site unitary layer prepares a $B$-dimensional Bell
-    pair across $(i,w_1)$ and $(i,w_2)$ for each measured site $i\in\pi$ while moving
-    the logical state from $(i,w_2)$ onto $(i,w_1)$. Sequential single-site local operations along
-    the wire list $\{(i,w_1)\colon i\in\pi\}$ then apply the outcome-conditioned
-    Stinespring dilation and Bell-basis measurement unitary on $(i,w_1)$, measure wire $(i,w_1)$
-    once, and apply the inverse Pauli teleportation frame on $(i,w_2)$, followed at the leaves by
-    the leaf Stinespring unitaries on $(i,w_2)$; tracing out the environment registers in $D_N$
-    recovers the exact normal-form channel by Lemma~\ref{lem:qccc_normal_form_and_teleport}(3).
-    Prepending each block's compiled depth-$2mT_1$ unitary dilation via
-    Lemma~\ref{lem:qccc_normal_form_and_teleport}(1) and~(2) yields~(2). Composing $K$ such
-    single blocks with the depth-$0$ input decoding and output re-encoding of
-    Lemma~\ref{lem:qccc_normal_form_and_teleport}(4) plus one trailing block for the final quantum
-    circuit yields~(3) with block count $K+1$ independent of $N$. Choosing
-    $m=\lceil\log_d B\rceil\ge1$ (and $m=\lceil\log_d\max(B_1,B_2)\rceil\ge1$ for mutual
-    conversions) and applying trace-norm contractivity under the isometric port encoding yields~(4).
+    The point of~(1) is that a block may measure each wire only once and act on it no more,
+    whereas a normal-form control map acts again at a site that it has measured. Teleportation
+    separates the two: the measured state is moved to one wire and its continuation lives on
+    another. Since $2m+1\ge3$, each site $i$ has two wires $w_1=1$ and $w_2=2$ in $D_N$. At depth
+    $0$, a unitary inside each measured site $i\in\pi$ moves the logical state from $(i,w_2)$ to
+    $(i,w_1)$ and leaves a $B$-dimensional Bell pair across $(i,w_1)$ and $(i,w_2)$. At the turn of
+    site $i$, the dilated instrument chosen by the earlier outcomes is applied on $(i,w_1)$, and
+    this wire is measured in the Bell basis together with the outcome register of the instrument.
+    Undoing the Pauli frame on $(i,w_2)$ leaves there the state after the instrument, with an
+    amplitude $B^{-1}$ that does not depend on the outcome. All states and operators
+    are products over the sites, so this is the identity of
+    Lemma~\ref{lem:qccc_normal_form_and_teleport}(3) at the site $i$ alone. After the last
+    measurement the leaf operators are applied through their dilations on the wires $(i,w_2)$, and
+    tracing out the environment sums over their outcomes.
+
+    For~(2), bring the control of the block into the normal form of
+    Lemma~\ref{lem:qccc_normal_form_and_teleport}(2), and prepend the depth-$2mT_1$ unitary dilation
+    of its circuit to the block of~(1) by Lemma~\ref{lem:qccc_normal_form_and_teleport}(1). For~(3),
+    compose the $K$ blocks and one more for the final circuit; the input is decoded at depth $0$
+    inside the first block and the output is coded in the last. For~(4), let
+    $B$ be the dimension bound of the conversion and take $m=\lceil\log_d B\rceil$; for a phase
+    equivalence with the bounds $B_1$ and $B_2$ in the two directions, take
+    $m=\lceil\log_d\max(B_1,B_2)\rceil$. Since the local dimension $d\ge2$ is at most these bounds,
+    $m\ge1$. The code of
+    the sites is an isometry, so it keeps the trace-norm error, and the depth is multiplied by the
+    constant $2m$.
 \end{proof}
 
 \begin{definition}[Sitewise product-LOCC channels, adaptive measurement chains, and control-selected gadgets]
@@ -1385,11 +1408,16 @@ $N$ in asymptotic phase equivalence.
               $s_0$, and single-site qubit isometries $V_s\colon\C^2\to\C^{Y_s}$ on $s\in\tau$, the
               \emph{chain input vector} puts $v_b$ at $s_0$, $V_s\psi_s$ on $s\in\tau$, and the
               background elsewhere. The channel $\Phi$ \emph{realizes the adaptive $Z/X$ measurement
-              chain} along $\gamma$ to site $o$ if, for each basis choice $b\in\{0,1\}$ at $s_0$
-              and every sequence of computational-basis ($b=0$) or Hadamard-basis ($b=1$) states
-              along $\tau$ whose basis at each subsequent site is selected by the preceding bit,
-              $\Phi$ outputs the final bit at $o$ (and similarly distinguishes $Z$- and $X$-basis
-              inputs along $\tau$ conditioned on preceding outcomes).
+              chain} along $\gamma$ to site $o$ if the following hold for both bits $b$; the
+              chain input vector has $v_0$ at $s_0$ and $\psi_s=\ket0$ on $\tau$ where nothing
+              else is said.
+              (a)~$\Phi$ outputs $z_o(b)$ at $o$ on the input with $\psi_s=\ket b$ at the last
+              site $s$ of $\tau$, or with $v_b$ at $s_0$ if $\tau$ is empty.
+              (b)~For each $s\in\tau$, $\Phi$ outputs $z_s(b)$ at $s$ on the input with
+              $\psi_s=\ket b$.
+              (c)~For each $s\in\tau$, $\Phi$ outputs $z_s(b)$ at $s$ on the input with
+              $\psi_s=H_2\ket b$ and with the site preceding $s$ in the state $v_1$ if it is
+              $s_0$, and $\psi=\ket1$ if it lies in $\tau$.
         \item Given embeddings $\iota_C\colon\Fin{C}\hookrightarrow\Fin{N}$ (control qubits) and
               $\iota_D\colon\Fin{m}\hookrightarrow\Fin{N}$ (data qubits), an output site
               $o\in\Fin{N}$, and an encoding $\varepsilon\colon S_m\hookrightarrow\{0,1\}^C$, the
@@ -1399,13 +1427,17 @@ $N$ in asymptotic phase equivalence.
               $(\iota_D(\sigma(0)),\dots,\iota_D(\sigma(m-1)))$ and resets qubit $o$ to the final
               outcome, and otherwise resets qubit $o$ to $\ket{0}$.
     \end{enumerate}
+    The adaptive $Z/X$ measurement chain along $(s_0,s_1,s_2)$ to $o$ is realized by
+    \begin{tnmath}
+        \[ \circuit{ s_{0} : qubit & \meter & \bullet : right=none & & & & & \\ s_{1} : qubit & & H_2 & \meter & \bullet : right=none & & & \\ s_{2} : qubit & & & & H_2 & \meter & \bullet : right=none & \\ |0\rangle_o & & & & & & X & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Qubit no-information-gain criterion and closure of sitewise product-LOCC channels]
     \label{lem:qccc_locc_no_info_gain_and_properties}
     \lean{QuantumCircuit.Qubit.hadamard_conjTranspose, QuantumCircuit.Qubit.hadamard_mul_self,
-        QuantumCircuit.star_mulVec_dotProduct, QuantumCircuit.conjTranspose_mul_self_eq_smul_one,
-        QuantumCircuit.singleKrausMap_vecMulVec, QuantumCircuit.isChannel_vecMulVec_diag,
+        Matrix.star_mulVec_dotProduct, QuantumCircuit.conjTranspose_mul_self_eq_smul_one,
+        Matrix.mul_vecMulVec_mul_conjTranspose, QuantumCircuit.isChannel_vecMulVec_diag,
         QuantumCircuit.eq_zero_of_sum_isChannel_vecMulVec_diag,
         QuantumCircuit.dotProduct_eq_zero_of_disjoint_support,
         QuantumCircuit.vecMulVec_productVector, QuantumCircuit.star_productVector_dotProduct,
@@ -1482,7 +1514,7 @@ $N$ in asymptotic phase equivalence.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:qccc_locc_no_info_gain_and_properties}
-    For~(1), because $o\notin \gamma$, the output site carries the same unit background state
+    For~(1), since $o\notin \gamma$, the output site carries the same unit background state
     for both bits $b=0$ and $b=1$ at $s_0$, so the identity channel would place unit probability
     mass simultaneously on the distinct labels $z_o(0)\neq z_o(1)$, contradicting
     $\sum_z |\langle z|\ket{v}\rangle|^2 = 1$. Part~(2) is immediate from the definition of
@@ -1533,13 +1565,17 @@ $N$ in asymptotic phase equivalence.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:qccc_locc_no_info_gain_and_properties, lem:qccc_sequential_locc}
-    For~(1) and~(2), every depth-$0$ circuit on the port ring (or ring) uses only cost-$0$
-    single-site cells, so its environment preparation, unitary circuit, and environment trace-out
-    each factor as sitewise product channels; each single-wire measurement in sequential site
-    local operations along a duplicate-free wire list projects onto the host site in $\Fin{N}$,
-    giving at most $W$ occurrences per site per block (hence at most $kW$ across $k$ blocks on the
-    port ring, and a duplicate-free list on the single-wire ring). For~(3), matching each
+    \uses{lem:qccc_locc_no_info_gain_and_properties, lem:qccc_sequential_locc,
+        thm:circuits_coarsen}
+    Parts~(1) and~(2) are one argument. Group the sites of a geometry into $\Fin{N}$ so that
+    every cell of cost $0$ lies in one group: by host site on the port ring, and trivially on the
+    ring, all of whose cells have positive cost. A layer of depth $0$ then coarsens to a layer
+    whose cells are single groups (Theorem~\ref{thm:circuits_coarsen}), which is a product of
+    channels over the groups. So the preparation of the environments, the unitary circuit and the
+    partial trace are sitewise product channels, and the measurement of a wire is an instrument on
+    its group. The sequential measurements visit distinct wires, so a group of $W$ wires is visited
+    at most $W$ times in one block and at most $kW$ times in $k$ blocks, and on the ring no site
+    is visited twice. For~(3), matching each
     $\iota_D(\sigma(j))$ to the index of its earliest compatible occurrence in $\pi$ maps each
     valid permutation injectively into the Cartesian product of the sets of positions of
     $\iota_D(i)$ in $\pi$, whose cardinality is $\prod_{i=0}^{m-1}\operatorname{count}(\pi,\iota_D(i))$.
@@ -1548,7 +1584,7 @@ $N$ in asymptotic phase equivalence.
     follows by induction on $m$.
 \end{proof}
 
-\begin{theorem}[Sharp adaptive measurement-order separation from depth-zero $\mathrm{QCcc}$]
+\begin{theorem}[Adaptive measurement-order separation from depth-zero $\mathrm{QCcc}$]
     \label{thm:qccc_adaptive_order_separation}
     \lean{QuantumCircuit.ctrlMap_isBoundedSequentialControl,
         QuantumCircuit.ctrlMap_isBoundedQCccBlock,
@@ -1569,8 +1605,9 @@ $N$ in asymptotic phase equivalence.
               ring of $N$ sites and $W$ wires per site, for any environment set $D$ and dimension
               bound $B_{\mathrm{port}}$.
         \item On the $4$-qubit ring ($N=4$), there exists a depth-$0$, $B=2$ bounded $\mathrm{QCcc}$
-              block $\Phi$ that is not a depth-$0$ $\mathrm{QCcc}$ block on the ring of $4$ sites
-              for any environment set $D\subseteq\Fin{4}$ and any dimension bound
+              block $\Phi$ in the sense of Definition~\ref{def:port_bounded_adaptive} that is not a
+              depth-$0$ $\mathrm{QCcc}$ block in the sense of Definition~\ref{def:qccc_protocol} on
+              the ring of $4$ sites for any environment set $D\subseteq\Fin{4}$ and any dimension bound
               $B\in\N$~\cite{Piroli2021LOCC}.
     \end{enumerate}
 \end{theorem}

@@ -15,7 +15,7 @@
         \label{eq:qpf_exp_positive}
     \end{align}
     This is the forward implication in
-    \cite[Theorem~6.2(3)]{Wolf2012Quantum}. Complete positivity is not used.
+    \cite[Theorem~6.2(3)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -38,8 +38,7 @@
     irreducible if and only if, for every $t>0$ and every nonzero
     $A\geq0$, one has $\exp(tE)(A)>0$.
     This is the equivalence in
-    \cite[Theorem~6.2(3)]{Wolf2012Quantum};
-    Theorem~\ref{thm:exp_pd_irred} is its forward implication.
+    \cite[Theorem~6.2(3)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -81,8 +80,7 @@
               there is an integer $t\in\{1,\ldots,D-1\}$ such that
               $\tr(BE^t(A))>0$.
     \end{enumerate}
-    This is \cite[Theorem~6.2]{Wolf2012Quantum}, with the source's positive-map
-    hypothesis and without a Kraus or complete-positivity assumption.
+    This is \cite[Theorem~6.2]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -182,14 +180,11 @@
           =\frac{1}{N}\sum_{n=0}^{N-1}T^n(T(\rho)).
         \label{eq:qpf_time_average_reindexing}
     \end{align}
-    Thus Wolf's time average is exactly the Birkhoff average with initial
-    matrix $T(\rho)$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    Reindex the interval $1\leq t\leq N$ by $t=n+1$ and use
-    $T^{n+1}(\rho)=T^n(T(\rho))$.
+    Put $t=n+1$.
 \end{proof}
 
 \begin{theorem}[Time-average and ergodicity]
@@ -260,9 +255,7 @@
         \label{eq:qpf_wolf_spectral_eigenvectors}
     \end{align}
     and the ordinary complex eigenspace $\ker(T-r\Id)$ has dimension one.
-    Here $T^*$ is the adjoint for the bilinear trace pairing.  The last clause
-    is geometric nondegeneracy; it is not restricted to positive semidefinite
-    eigenvectors and does not assert algebraic simplicity.
+    Here $T^*$ is the adjoint for the bilinear trace pairing.
 \end{definition}
 
 \begin{theorem}[Irreducibility gives the Wolf spectral properties]
@@ -343,10 +336,29 @@
     \leanok
     \uses{thm:wolf_spectral_properties_irred_positive,
         thm:irred_from_wolf_spectral_properties}
-    Combine the preceding two theorems.
+    Theorems~\ref{thm:wolf_spectral_properties_irred_positive}
+    and~\ref{thm:irred_from_wolf_spectral_properties}.
 \end{proof}
 
 \subsection{Direct positive-map criteria for irreducibility}
+
+\begin{theorem}[Faithful stationary densities imply irreducibility]
+    \label{thm:isIrreducibleMap_fixed_density_posDef}
+    \lean{IsPositiveMap.isIrreducibleMap_of_forall_fixed_density_posDef}
+    \leanok
+    \uses{def:positive_map, def:trace_preserving, def:irreducible_cp}
+    Let $T:\MN{D}\to\MN{D}$ be positive and trace preserving. If every density
+    matrix fixed by $T$ is positive definite, then $T$ is irreducible.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:cesaro_subseq_fixed}
+    Let $P\neq0$ be an invariant orthogonal projection. Ces\`aro averaging
+    inside the corner $P\MN{D}P$ yields a density matrix $\sigma$ fixed by $T$
+    with $P\sigma P=\sigma$. Since $\sigma$ is invertible, so is $P$, and
+    $P=\Id$.
+\end{proof}
 
 \begin{theorem}[Positive trace-preserving fixed-point criterion for irreducibility]
     \label{thm:irred_from_positive_tp_fixed_point}
@@ -361,12 +373,10 @@
 
 \begin{proof}
     \leanok
-    \uses{lem:cesaro_subseq_fixed}
-    If $P$ were a nontrivial invariant orthogonal projection, Ces\`aro
-    averaging inside the corner $P\MN{D}P$ would yield a stationary density
-    matrix $\sigma$ satisfying $P\sigma P=\sigma$. Proportionality to $\rho$
-    would force $P\rho P=\rho$, hence $(\Id-P)\rho(\Id-P)=0$, contradicting
-    positive definiteness of $\rho$ since $\Id-P\neq0$.
+    \uses{thm:isIrreducibleMap_fixed_density_posDef}
+    A density matrix $\sigma$ fixed by $T$ has the form $c\rho$ with
+    $c=\tr(\rho)^{-1}>0$, so it is positive definite. Apply
+    Theorem~\ref{thm:isIrreducibleMap_fixed_density_posDef}.
 \end{proof}
 
 \begin{theorem}[Positive-definite right and left eigenvectors imply irreducibility]

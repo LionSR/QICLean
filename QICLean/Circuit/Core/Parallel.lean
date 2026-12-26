@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Seq
-import QICLean.ManyBody.Sites.Product.ProductFamily
+module
+
+public import QICLean.ManyBody.Sites.Product.ProductFamily
+public import QICLean.Circuit.Core.Cost
 import QICLean.ManyBody.Sites.RegionUnion
 
 /-!
@@ -49,6 +51,8 @@ a product of one placement per cell.
   `QuantumCircuit.Layer.nonempty_index_single`, `QuantumCircuit.Layer.gateCount_single`,
   `QuantumCircuit.Layer.depth_single`.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody Function
 open scoped Kronecker

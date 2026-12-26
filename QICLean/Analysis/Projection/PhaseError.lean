@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.InnerProductSpace.Defs
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
 /-!
 # Phase-minimized distance between vectors
@@ -21,8 +24,6 @@ polynomial PEPS manuscripts.
 * `norm_sub_exp_smul_sq` expands `‖x - e^{iθ} y‖²`.
 * `exists_isMinOn_norm_sub_exp_smul` produces a minimizing phase together with
   the minimal value `‖x‖² + ‖y‖² - 2 |⟨x, y⟩|`.
-* `iInf_norm_sub_exp_smul_sq` states the same minimal value as an infimum over
-  all phases.
 * `norm_inner_ge_mul_sub_sqrt`, `one_sub_two_mul_add_le_norm_inner`: overlaps of unit vectors close
   to a common vector.
 
@@ -40,6 +41,8 @@ changes: the phase `e^{iθ}` is written with `Complex.exp` directly rather than
 through an auxiliary definition, minimality is stated with `IsMinOn`, and the
 infimum form is added.
 -/
+
+@[expose] public section
 
 section PhaseError
 
@@ -89,13 +92,6 @@ theorem exists_isMinOn_norm_sub_exp_smul (x y : E) :
   rw [← norm_sub_exp_neg_arg_smul_sq] at h
   exact pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero |>.mp h
 
-/-- The minimum over all phases of `‖x - e^{iθ} y‖²` is `‖x‖² + ‖y‖² - 2 |⟨x, y⟩|`. -/
-theorem iInf_norm_sub_exp_smul_sq (x y : E) :
-    ⨅ θ : ℝ, ‖x - exp (θ * I) • y‖ ^ 2 = ‖x‖ ^ 2 + ‖y‖ ^ 2 - 2 * ‖⟪x, y⟫_ℂ‖ := by
-  refine le_antisymm ?_ (le_ciInf (norm_sq_add_norm_sq_sub_le_norm_sub_exp_smul_sq x y))
-  rw [← norm_sub_exp_neg_arg_smul_sq]
-  exact ciInf_le ⟨0, by rintro _ ⟨θ, rfl⟩; positivity⟩ _
-
 end PhaseError
 
 section OverlapTriangle
@@ -112,8 +108,8 @@ with `u, u'` orthogonal to `w`, one has `⟨v, v'⟩ = conj ⟨w, v⟩ ⟨w, v'�
 
 * `norm_inner_ge_mul_sub_sqrt`: for unit vectors `v, v', w`,
   `|⟨v, v'⟩| ≥ |⟨v, w⟩| |⟨v', w⟩| - √((1 - |⟨v, w⟩|²)(1 - |⟨v', w⟩|²))`.
-* `one_sub_two_mul_add_le_norm_inner`: if `|⟨v, w⟩| ≥ 1 - δ` and `|⟨v', w⟩| ≥ 1 - δ'` with
-  `0 ≤ δ, δ' ≤ 1`, then `|⟨v, v'⟩| ≥ 1 - 2(δ + δ')`.
+* `one_sub_two_mul_add_le_norm_inner`: if `|⟨v, w⟩| ≥ 1 - δ` and `|⟨v', w⟩| ≥ 1 - δ'`,
+  then `|⟨v, v'⟩| ≥ 1 - 2(δ + δ')`.
 
 The statement is the source's. Its printed proof writes `Γ` for the common vector `w`, and
 its second line is an inequality rather than an equality; neither affects the statement.
@@ -176,26 +172,31 @@ theorem norm_inner_ge_mul_sub_sqrt {v v' w : E} (hv : ‖v‖ = 1) (hv' : ‖v'�
     _ ≤ ‖(starRingEnd 𝕜) α * β + ⟪u, u'⟫_𝕜‖ := norm_sub_le_norm_add _ _
 
 /-- **Lemma `claim:overlap`** of Landau, Vazirani and Vidick, arXiv:1307.5143v1,
-`algo53.tex`, lines 307–317. Let `v`, `v'` and `w` be unit vectors and `0 ≤ δ, δ' ≤ 1`. If
-`|⟨v, w⟩| ≥ 1 - δ` and `|⟨v', w⟩| ≥ 1 - δ'`, then `|⟨v, v'⟩| ≥ 1 - 2(δ + δ')`. -/
+`algo53.tex`, lines 307–317. Let `v`, `v'` and `w` be unit vectors. If
+`|⟨v, w⟩| ≥ 1 - δ` and `|⟨v', w⟩| ≥ 1 - δ'`, then `|⟨v, v'⟩| ≥ 1 - 2(δ + δ')`. The source also
+assumes `0 ≤ δ, δ' ≤ 1`, which is not needed. -/
 theorem one_sub_two_mul_add_le_norm_inner {v v' w : E} (hv : ‖v‖ = 1) (hv' : ‖v'‖ = 1)
-    (hw : ‖w‖ = 1) {δ δ' : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (hδ0' : 0 ≤ δ') (hδ1' : δ' ≤ 1)
+    (hw : ‖w‖ = 1) {δ δ' : ℝ}
     (h : 1 - δ ≤ ‖⟪v, w⟫_𝕜‖) (h' : 1 - δ' ≤ ‖⟪v', w⟫_𝕜‖) :
     1 - 2 * (δ + δ') ≤ ‖⟪v, v'⟫_𝕜‖ := by
+  have ha' : ‖⟪v, w⟫_𝕜‖ ≤ 1 := by simpa [hv, hw] using norm_inner_le_norm (𝕜 := 𝕜) v w
+  have hb' : ‖⟪v', w⟫_𝕜‖ ≤ 1 := by simpa [hv', hw] using norm_inner_le_norm (𝕜 := 𝕜) v' w
+  -- The overlaps are at most one, so `δ, δ' ≥ 0`; the claim is trivial when `δ > 1` or `δ' > 1`.
+  have hδ0 : 0 ≤ δ := by linarith
+  have hδ0' : 0 ≤ δ' := by linarith
+  by_cases hδ : δ ≤ 1 ∧ δ' ≤ 1
+  swap
+  · have : 1 < δ ∨ 1 < δ' := by simpa only [not_and_or, not_le] using hδ
+    rcases this with h1 | h1 <;> linarith [norm_nonneg ⟪v, v'⟫_𝕜]
+  obtain ⟨hδ1, hδ1'⟩ := hδ
   refine le_trans ?_ (norm_inner_ge_mul_sub_sqrt hv hv' hw)
   set a := ‖⟪v, w⟫_𝕜‖
   set b := ‖⟪v', w⟫_𝕜‖
   -- `1 - a² ≤ 2δ` and `1 - b² ≤ 2δ'`, since `a ≥ 1 - δ ≥ 0`.
-  have ha : 1 - a ^ 2 ≤ 2 * δ := by nlinarith
-  have hb : 1 - b ^ 2 ≤ 2 * δ' := by nlinarith
-  have ha1 : a ^ 2 ≤ 1 := by
-    have := norm_inner_le_norm (𝕜 := 𝕜) v w
-    rw [hv, hw, one_mul] at this
-    nlinarith [norm_nonneg ⟪v, w⟫_𝕜]
-  have hb1 : b ^ 2 ≤ 1 := by
-    have := norm_inner_le_norm (𝕜 := 𝕜) v' w
-    rw [hv', hw, one_mul] at this
-    nlinarith [norm_nonneg ⟪v', w⟫_𝕜]
+  have ha : 1 - a ^ 2 ≤ 2 * δ := by nlinarith only [hδ0, h]
+  have hb : 1 - b ^ 2 ≤ 2 * δ' := by nlinarith only [hδ0', h']
+  have ha1 : a ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg _) ha'
+  have hb1 : b ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg _) hb'
   -- `√((1 - a²)(1 - b²)) ≤ 2 √δ √δ' ≤ δ + δ'`.
   have hsq : √((1 - a ^ 2) * (1 - b ^ 2)) ≤ δ + δ' := by
     calc √((1 - a ^ 2) * (1 - b ^ 2)) ≤ √((2 * δ) * (2 * δ')) :=
@@ -204,10 +205,10 @@ theorem one_sub_two_mul_add_le_norm_inner {v v' w : E} (hv : ‖v‖ = 1) (hv' :
           rw [show (2 * δ) * (2 * δ') = 2 ^ 2 * (δ * δ') by ring, Real.sqrt_mul (by positivity),
             Real.sqrt_sq (by norm_num), Real.sqrt_mul hδ0]
       _ ≤ δ + δ' := by
-          nlinarith [sq_nonneg (√δ - √δ'), Real.sq_sqrt hδ0, Real.sq_sqrt hδ0']
+          linarith [sq_nonneg (√δ - √δ'), Real.sq_sqrt hδ0, Real.sq_sqrt hδ0']
   -- `a b ≥ (1 - δ)(1 - δ') ≥ 1 - δ - δ'`.
   have hab : 1 - δ - δ' ≤ a * b := by
-    nlinarith [mul_le_mul h h' (by linarith) (norm_nonneg _), mul_nonneg hδ0 hδ0']
+    linarith [mul_le_mul h h' (by linarith) (norm_nonneg _), mul_nonneg hδ0 hδ0']
   linarith
 
 end OverlapTriangle

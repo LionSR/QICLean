@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Representation.YoungSubgroup.GroupedCopies
+module
+
+public import QICLean.Representation.YoungSubgroup.GroupedCopies
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Algebra.Combinatorics.FinSum
+public import QICLean.Representation.Permutation.PermutationRepresentation
+public import QICLean.Representation.Replica.ExcitationDecomposition
 import QICLean.Representation.YoungSubgroup.GroupedLabelEntropy
-import QICLean.Representation.TensorPower.Action
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Algebra.PartialTrace
-import QICLean.Algebra.Combinatorics.FinSum
-import QICLean.Representation.Permutation.PermutationRepresentation
 import QICLean.Representation.Replica.ExcitationSymmetry
 
 /-!
@@ -38,6 +40,8 @@ It also contains the following results.
   `Matrix.commute_partialTraceLeft_replicaExcitationComponent`: marginal symmetry of exact
   excitation components.
 -/
+
+@[expose] public section
 
 section MarginalSymmetry
 
@@ -132,7 +136,7 @@ open scoped Kronecker
 
 /-- Split configurations according to the specified division of copies.
 OpenAI area-law manuscript, `07-comparators.tex`, lines 520–549. -/
-private def goodBadConfigEquiv {m r k : ℕ} (e : Fin m ⊕ Fin r ≃ Fin k)
+def goodBadConfigEquiv {m r k : ℕ} (e : Fin m ⊕ Fin r ≃ Fin k)
     (C : Type*) : (Fin k → C) ≃ (Fin m → C) × (Fin r → C) :=
   (Equiv.arrowCongr e.symm (Equiv.refl C)).trans
     (Equiv.sumArrowEquivProdArrow (Fin m) (Fin r) C)

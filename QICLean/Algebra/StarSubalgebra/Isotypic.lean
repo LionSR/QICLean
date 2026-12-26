@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.StarSubalgebra.IrreducibleDecomp
+module
+
+public import QICLean.Algebra.StarSubalgebra.IrreducibleDecomp
+import QICLean.Algebra.StarSubalgebra.Spatial
 
 /-!
 # Grouping the irreducible pieces of a star-subalgebra by isomorphism type
@@ -53,6 +56,8 @@ component, equips each component with a tensor identification of the form "matri
 the multiplicity space", and assembles a single unitary change of basis. Those steps are not
 formalized here.
 -/
+
+@[expose] public section
 
 namespace StarSubalgebra
 
@@ -194,9 +199,9 @@ theorem sameIsotype_symm {p q : Submodule ℂ (EuclideanSpace ℂ n)}
   -- `f` restricts to a linear bijection of `p` onto `q`.
   have hf_mem : ∀ x ∈ p, f x ∈ q := fun x hx => hfeq ▸ Submodule.mem_map_of_mem hx
   have hf₀_bij : Function.Bijective (f.restrict hf_mem) := by
-    refine ⟨fun a b hab => Subtype.ext (hfinj a.2 b.2 ?_), fun y => ?_⟩
+    refine ⟨fun a b hab => Subtype.ext (hfinj a.property b.property ?_), fun y => ?_⟩
     · exact congrArg Subtype.val hab
-    · have hy : (y : EuclideanSpace ℂ n) ∈ Submodule.map f p := by rw [hfeq]; exact y.2
+    · have hy : (y : EuclideanSpace ℂ n) ∈ Submodule.map f p := by rw [hfeq]; exact y.property
       obtain ⟨x, hx, hxy⟩ := Submodule.mem_map.mp hy
       exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
   set e : p ≃ₗ[ℂ] q := LinearEquiv.ofBijective (f.restrict hf_mem) hf₀_bij
@@ -210,20 +215,20 @@ theorem sameIsotype_symm {p q : Submodule ℂ (EuclideanSpace ℂ n)}
     have hself : q.orthogonalProjectionOnto w = ⟨w, hw⟩ :=
       q.orthogonalProjectionOnto_mem_subspace_eq_self ⟨w, hw⟩
     simp only [hg, LinearMap.comp_apply, ContinuousLinearMap.coe_coe, hself,
-      LinearEquiv.coe_coe, Submodule.subtype_apply]
+      LinearEquiv.coe_toLinearMap, Submodule.subtype_apply]
   refine ⟨g, ⟨Submodule.map_le_iff_le_comap.mpr fun w hw => ?_, fun A hA w hw => ?_⟩, ?_⟩
   · rw [Submodule.mem_comap, hg_mem_q w hw]
-    exact (e.symm ⟨w, hw⟩).2
+    exact (e.symm ⟨w, hw⟩).property
   · -- `g` commutes on `q` with every member, by applying the injective `f` to both sides.
     have hAw : Matrix.toEuclideanLin A w ∈ q :=
       (Module.End.mem_invtSubmodule_iff_forall_mem_of_mem
         (f := Matrix.toEuclideanLin A)).mp (hq.1 A hA) w hw
-    have hey : (e.symm ⟨w, hw⟩ : EuclideanSpace ℂ n) ∈ p := (e.symm ⟨w, hw⟩).2
+    have hey : (e.symm ⟨w, hw⟩ : EuclideanSpace ℂ n) ∈ p := (e.symm ⟨w, hw⟩).property
     have hmem2 : Matrix.toEuclideanLin A (e.symm ⟨w, hw⟩ : EuclideanSpace ℂ n) ∈ p :=
       (Module.End.mem_invtSubmodule_iff_forall_mem_of_mem
         (f := Matrix.toEuclideanLin A)).mp (hp.1 A hA) _ hey
     rw [hg_mem_q (Matrix.toEuclideanLin A w) hAw, hg_mem_q w hw]
-    refine hfinj (e.symm ⟨Matrix.toEuclideanLin A w, hAw⟩).2 hmem2 ?_
+    refine hfinj (e.symm ⟨Matrix.toEuclideanLin A w, hAw⟩).property hmem2 ?_
     rw [hf_symm ⟨Matrix.toEuclideanLin A w, hAw⟩, hf.2 A hA _ hey, hf_symm ⟨w, hw⟩]
   · -- `g` is nonzero on `q`, since `q` is a nonzero subspace.
     obtain ⟨w, hw, hwne⟩ := (Submodule.ne_bot_iff q).mp hq.2.1

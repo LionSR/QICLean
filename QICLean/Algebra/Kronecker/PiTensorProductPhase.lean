@@ -3,10 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Matrix.Basic
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.Dual.Defs
+public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
+public import QICLean.Init.EmptyIndex
 import Mathlib.LinearAlgebra.PiTensorProduct.Dual
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Field.IsField
 
 /-!
 # Phase extraction from a product-tensor identity
@@ -33,6 +39,8 @@ Moved from TNLean, `TNLean/Algebra/PiTensorProductPhase.lean` at commit `49b78ed
 * `PiTensorProduct.exists_kappa_product_one_of_tprod_eq_root_smul`: the normalization by an
   `m`-th root of `z`, with scalars of product one.
 -/
+
+@[expose] public section
 
 open scoped BigOperators TensorProduct
 

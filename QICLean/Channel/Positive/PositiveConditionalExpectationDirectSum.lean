@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+module
+
+public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.Basic
 import QICLean.Algebra.StarSubalgebra.BlockForm
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Channel.KrausMap.KrausCPTP
@@ -33,6 +37,8 @@ star-subalgebra
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Proposition 1.5 and
   Equation (1.40)][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder Kronecker
 open Matrix
@@ -205,31 +211,6 @@ theorem unitaryReindexLinearEquiv_symm_toLinearMap_isChannel
   · exact equivReindexMap_isChannel e
   · apply singleKrausMap_isChannel
     simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp hU
-
-/-- A matrix acting on the traced factor may be moved across an input before taking the
-partial trace.
-
-This is the finite-dimensional cyclicity used to pass between the two orders in Wolf,
-Equation (1.40): the displayed equation uses $A_{kk}(\rho_k\otimes 1)$, while the
-one-factor functional representation naturally gives $(\rho_k\otimes 1)A_{kk}$. -/
-private theorem partialTraceLeft_kronecker_one_mul_eq_mul_kronecker_one
-    {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
-    (ρ : Matrix α α ℂ) (A : Matrix (α × β) (α × β) ℂ) :
-    Matrix.partialTraceLeft ((ρ ⊗ₖ (1 : Matrix β β ℂ)) * A) =
-      Matrix.partialTraceLeft (A * (ρ ⊗ₖ (1 : Matrix β β ℂ))) := by
-  classical
-  ext i j
-  simp only [Matrix.partialTraceLeft_apply, Matrix.mul_apply]
-  simp_rw [Fintype.sum_prod_type]
-  simp only [Matrix.kroneckerMap_apply, Matrix.one_apply]
-  simp only [mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Finset.sum_ite_eq,
-    Finset.mem_univ, ite_true, Finset.sum_ite_eq']
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro a _
-  apply Finset.sum_congr rfl
-  intro b _
-  ring
 
 /-- The diagonal block of a matrix on a finite dependent direct sum.
 
@@ -657,7 +638,7 @@ theorem exists_density_of_positive_retraction_onto_direct_sum_right_factors
     refine ⟨ρ, hρpos, hρtrace, fun A ↦ ?_⟩
     rw [hρformula]
     congr 1
-    exact partialTraceLeft_kronecker_one_mul_eq_mul_kronecker_one ρ A
+    exact (partialTraceLeft_mul_kronecker_one_comm A ρ).symm
   choose ρ hρpos hρtrace hρformula using hLocal
   refine ⟨ρ, hρpos, hρtrace, fun A ↦ ?_⟩
   obtain ⟨B, hB⟩ := hRange A
@@ -679,8 +660,7 @@ theorem exists_density_of_positive_retraction_onto_direct_sum_right_factors
               ((ρ k) ⊗ₖ (1 : Matrix (Fin (d k)) (Fin (d k)) ℂ))) := hρformula k _
     _ = _ := by
       congr 1
-      exact (partialTraceLeft_kronecker_one_mul_eq_mul_kronecker_one
-        (ρ k) (directSumBlockCompression (m := m) (d := d) k A)).symm
+      exact partialTraceLeft_mul_kronecker_one_comm _ (ρ k)
 
 end Matrix
 

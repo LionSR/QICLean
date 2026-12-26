@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Positive contractions relative to a singular reference
@@ -24,6 +26,8 @@ These are the matrix-order steps in the restoration construction of
 The proofs here are independently written from the matrix APIs in QICLean
 and Mathlib.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 
@@ -53,10 +57,18 @@ theorem mul_supportProj_eq_self_of_le (hM : M.PosSemidef) (hρ : ρ.PosSemidef)
 /-- A positive matrix dominated by `ρ` is absorbed on the left by the
 support projection of `ρ` (`09-amplification.tex`, lines 417–446). -/
 theorem supportProj_mul_eq_self_of_le (hM : M.PosSemidef) (hρ : ρ.PosSemidef)
-    (hMρ : M ≤ ρ) : hρ.supportProj * M = M := by
-  simpa only [Matrix.conjTranspose_mul, hρ.supportProj_isHermitian.eq,
-    hM.isHermitian.eq] using
-    congrArg Matrix.conjTranspose (hM.mul_supportProj_eq_self_of_le hρ hMρ)
+    (hMρ : M ≤ ρ) : hρ.supportProj * M = M :=
+  hρ.isHermitian.supportProj_mul_eq_self_of_mulVec_kernel_le hM.isHermitian
+    (hM.mulVec_eq_zero_of_le hMρ)
+
+/-- **Domination by a scalar multiple transfers the support.** If `0 ≤ M ≤ c ρ`, the support
+projection of `ρ` absorbs `M` on both sides. -/
+theorem supportProj_absorb_of_le_smul (hM : M.PosSemidef) (hρ : ρ.PosSemidef) {c : ℂ}
+    (hMρ : M ≤ c • ρ) : hρ.supportProj * M = M ∧ M * hρ.supportProj = M := by
+  have hker (v : n → ℂ) (hv : ρ *ᵥ v = 0) : M *ᵥ v = 0 :=
+    hM.mulVec_eq_zero_of_le hMρ v (by rw [Matrix.smul_mulVec, hv, smul_zero])
+  exact ⟨hρ.isHermitian.supportProj_mul_eq_self_of_mulVec_kernel_le hM.isHermitian hker,
+    hρ.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hker⟩
 
 /-- Normalization by the support inverse square root sends `0 ≤ M ≤ ρ`
 below the support projection of `ρ` (`09-amplification.tex`, lines 417–446). -/

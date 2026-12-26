@@ -2,15 +2,18 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
-Assisted-by: OpenAI Codex
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Basic.Complex.BigOperators
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Star.BigOperators
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import QICLean.Init.EmptyIndex
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.Basic.Complex.BigOperators
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Star.BigOperators
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic
 
 /-!
 # Covariance of products over independent source slots
@@ -31,7 +34,13 @@ for one fixed deterministic branch choice. Empty slot types give the scalar cova
 The Lean proofs are newly written from the mathematical argument and Mathlib. No OpenAI Lean
 source is copied or adapted. This file proves the product-independence step, not the Gaussian
 slot calculation or the full distributed density-compression theorem.
+
+## Provenance
+
+Assisted-by: OpenAI Codex.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -101,13 +110,7 @@ theorem tensor_covariance_of_diagonal
   rw [integral_product_mul_conj]
   simp_rw [hcov]
   rw [Fintype.prod_ite_zero]
-  have hdiag : (∀ s, i s = i' s ∧ l s = l' s) ↔ i = i' ∧ l = l' := by
-    constructor
-    · intro h
-      exact ⟨funext (fun s ↦ (h s).1), funext (fun s ↦ (h s).2)⟩
-    · rintro ⟨rfl, rfl⟩
-      simp
-  simp only [hdiag]
+  simp only [forall_and, ← funext_iff]
 
 /-- Product square-root slot weights are the square root of the two tensor weights.
 Source: Theorem 5.2, `eq:compression-product-covariance`, `04-compression.tex:390--403`.

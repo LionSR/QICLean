@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.ClusterExpansion.Factorization
-import QICLean.ManyBody.Dynamics.Interaction
+module
+
+public import QICLean.Analysis.ClusterExpansion.Factorization
+public import QICLean.ManyBody.Dynamics.Interaction
 import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
@@ -30,6 +32,8 @@ Moved from TNLean (`e113e005`): the section on supports of
 Changes: the terms are those of an interaction `Φ : Interaction X T` on any finite basis types,
 and `isSupportedOn_sum_retained_clusterOp` is stated as membership in `supportedOperators`.
 -/
+
+@[expose] public section
 
 open Finset SimpleGraph _root_.ClusterExpansion
 

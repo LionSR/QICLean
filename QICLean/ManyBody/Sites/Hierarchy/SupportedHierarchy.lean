@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Spectral.LowEnergy.HierarchyLevels
+public import QICLean.Algebra.Combinatorics.DyadicBlock
+public import QICLean.ManyBody.Sites.Support
 import QICLean.ManyBody.Sites.Twirl
-import QICLean.Spectral.LowEnergy.HierarchyLevels
-import QICLean.Algebra.Combinatorics.DyadicBlock
 
 /-!
 # Support of projections in a dyadic hierarchy
@@ -17,6 +20,8 @@ Moved from TNLean at commit `2417e0a2e4d8a1dc2db0a14e0c9cae4ca735829e`.
 `TNLean/MPS/AreaLaw/Spectral/SupersiteHierarchy.lean`. The hierarchy is described using
 `Finset.dyadicBlock`.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped Matrix.Norms.L2Operator InnerProductSpace

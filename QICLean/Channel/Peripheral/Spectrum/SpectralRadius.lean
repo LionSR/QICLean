@@ -3,16 +3,19 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Analysis.Norm.MatrixOperatorSpace
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Basic
 import QICLean.Channel.Determinant.Bound
 import QICLean.Channel.FixedPoint.Stationary.StationaryStates
 import QICLean.Channel.Schwarz.RussoDye
-import QICLean.Channel.Schwarz.TwoPositive
 import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-import Mathlib.Analysis.Normed.Algebra.Spectrum
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+import QICLean.Spectral.Radius.SpectralRadius
 
 /-!
 # Spectral radius of positive maps — Wolf Proposition 6.1, trace-preserving case
@@ -47,6 +50,8 @@ $\|\cdot\|_\infty$), not the Frobenius norm or Mathlib's row-sum norm.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Proposition 6.1][Wolf2012Quantum]
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder NNReal
 open Matrix
@@ -147,7 +152,7 @@ input matrix is its trace-adjoint counterpart divided by `tr(T 1)`.
 This is the rank-one projection decomposition used in
 finite-dimensional transfer-map arguments. -/
 theorem exists_posSemidef_trace_factors_of_finrank_range_eq_one_of_idempotent
-    {D : ℕ} [NeZero D]
+    {D : ℕ}
     (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
     (hT : IsPositiveMap T)
     (hrank : Module.finrank ℂ (LinearMap.range T) = 1)

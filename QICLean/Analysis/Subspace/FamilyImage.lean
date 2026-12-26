@@ -3,10 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspaceTensor
-import Mathlib.Analysis.InnerProductSpace.l2Space
-import Mathlib.Topology.Algebra.Star
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+module
+
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
 
 /-!
 # Images of finite tensor families
@@ -21,25 +20,18 @@ The dimension of a finite supremum of subspaces is at most the sum of their dime
 (`Submodule.finrank_iSup_le_sum`), so the span of finitely many images of a subspace has
 dimension at most the number of maps times its dimension
 (`Submodule.finrank_iSup_map_le_card_mul`).
-
-Moved from TNLean, `TNLean/MPS/CanonicalForm/BNT/Basic.lean` at commit `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped TensorProduct InnerProductSpace BigOperators
 open TensorProduct Module
 
 namespace Submodule
 
-section General
-
-variable {𝕜 E F : Type*} [RCLike 𝕜]
-  [NormedAddCommGroup E] [InnerProductSpace 𝕜 E] [FiniteDimensional 𝕜 E]
-  [NormedAddCommGroup F] [InnerProductSpace 𝕜 F] [FiniteDimensional 𝕜 F]
-
-omit [FiniteDimensional 𝕜 E] in
 /-- The dimension of a finite supremum of subspaces is at most the sum of the dimensions. -/
-theorem finrank_iSup_le_sum {ι : Type*} [Fintype ι] (f : ι → Submodule 𝕜 E)
-    [∀ i, FiniteDimensional 𝕜 (f i)] :
+theorem finrank_iSup_le_sum {𝕜 E ι : Type*} [DivisionRing 𝕜] [AddCommGroup E] [Module 𝕜 E]
+    [Fintype ι] (f : ι → Submodule 𝕜 E) [∀ i, FiniteDimensional 𝕜 (f i)] :
     finrank 𝕜 ↥(⨆ i, f i) ≤ ∑ i, finrank 𝕜 (f i) := by
   classical
   rw [← Finset.sup_univ_eq_iSup]
@@ -52,8 +44,6 @@ theorem finrank_iSup_le_sum {ι : Type*} [Fintype ι] (f : ι → Submodule 𝕜
       rw [Finset.sup_eq_iSup]
       infer_instance
     exact (finrank_add_le_finrank_add_finrank _ _).trans (by gcongr)
-
-end General
 
 section ImageDimension
 
@@ -100,7 +90,7 @@ theorem tensorProd_le_iff {S : Submodule 𝕜 E} {S' : Submodule 𝕜 F}
   induction z with
   | tmul x y =>
     rw [TensorProduct.map_tmul]
-    exact h x x.2 y y.2
+    exact h x x.property y y.property
   | add z z' hz hz' =>
     rw [map_add]
     exact N.add_mem hz hz'
@@ -125,88 +115,3 @@ theorem map_tensorProd_top_le_iSup_map {ι : Type*} [Fintype ι]
   exact tmul_mem_tensorProd (mem_iSup_of_mem i (mem_map_of_mem hx)) mem_top
 
 end Submodule
-
-section
-
-open scoped BigOperators InnerProductSpace Matrix
-
-open Filter Finset
-
-section LinearAlgebra
-
-variable {g : ℕ} {V : Type*} [AddCommGroup V] [Module ℂ V]
-
-/-- Auxiliary: express `w j` in the span of `v` and extract its coefficients.
-Given LI `v` and `w j ∈ Submodule.span ℂ (Set.range v)`, define the coefficients. -/
-private noncomputable def changeBasisCoeffs
-    (v w : Fin g → V)
-    (hw_mem : ∀ j, w j ∈ Submodule.span ℂ (Set.range v)) :
-    Fin g → Fin g → ℂ :=
-  fun j => Classical.choose ((Submodule.mem_span_range_iff_exists_fun ℂ).mp (hw_mem j))
-
-private lemma changeBasisCoeffs_spec
-    (v w : Fin g → V)
-    (hw_mem : ∀ j, w j ∈ Submodule.span ℂ (Set.range v)) :
-    ∀ j, ∑ i : Fin g, changeBasisCoeffs v w hw_mem j i • v i = w j :=
-  fun j => Classical.choose_spec ((Submodule.mem_span_range_iff_exists_fun ℂ).mp (hw_mem j))
-
-/--
-**Invertible change-of-basis lemma.**
-
-If two finite families of vectors `v, w : Fin g → V` in a complex vector space are both
-linearly independent and span the same subspace, then there exists an invertible
-`g × g` matrix `U` such that `w j = ∑ i, U i j • v i` for all `j`.
-
-This is the key algebraic step in the BNT permutation-matching argument: it converts the
-subspace-level agreement of two BNT families into a *matrix* equation whose asymptotics
-(as the system size grows) can then be analysed.
--/
-lemma exists_invertible_changeBasis
-    (v w : Fin g → V)
-    (_hv : LinearIndependent ℂ v)
-    (hw : LinearIndependent ℂ w)
-    (hspan : Submodule.span ℂ (Set.range v) = Submodule.span ℂ (Set.range w)) :
-    ∃ U : Matrix (Fin g) (Fin g) ℂ,
-      U.det ≠ 0 ∧
-      ∀ j : Fin g, w j = ∑ i : Fin g, U i j • v i := by
-  classical
-  -- Each `w j` lies in the span of `v`.
-  have hw_mem : ∀ j, w j ∈ Submodule.span ℂ (Set.range v) := by
-    intro j
-    rw [hspan]
-    exact Submodule.subset_span ⟨j, rfl⟩
-  -- Extract coefficients: for each `j`, ∃ `c j : Fin g → ℂ` with `∑ i, c j i • v i = w j`.
-  let c := changeBasisCoeffs v w hw_mem
-  have hc := changeBasisCoeffs_spec v w hw_mem
-  -- Define the matrix `U i j := c j i` (transpose of the natural coefficient ordering).
-  let U : Matrix (Fin g) (Fin g) ℂ := Matrix.of fun i j => c j i
-  -- The expansion holds by construction.
-  have hU : ∀ j, w j = ∑ i : Fin g, U i j • v i := by
-    intro j
-    exact (hc j).symm
-  -- It remains to show `U.det ≠ 0` from the triviality of the kernel of `U.mulVec`.
-  have hmulVec_zero : ∀ a : Fin g → ℂ, U.mulVec a = 0 → a = 0 := by
-    intro a ha
-    -- It suffices to show ∑ j, a j • w j = 0 (then LI of w gives a = 0).
-    suffices h : ∑ j : Fin g, a j • w j = 0 by
-      exact funext (Fintype.linearIndependent_iff.mp hw a h)
-    -- Compute: ∑ j, a j • w j = ∑ i, (U.mulVec a) i • v i = 0.
-    calc ∑ j : Fin g, a j • w j
-        = ∑ j, a j • (∑ i, U i j • v i) := by simp_rw [hU]
-      _ = ∑ j, ∑ i, (a j * U i j) • v i := by simp_rw [Finset.smul_sum, smul_smul]
-      _ = ∑ i, ∑ j, (a j * U i j) • v i := Finset.sum_comm
-      _ = ∑ i, (∑ j, a j * U i j) • v i := by simp_rw [← Finset.sum_smul]
-      _ = ∑ i, (U.mulVec a) i • v i := by
-            congr 1; ext i; congr 1
-            rw [Matrix.mulVec_apply_eq_sum]
-            exact Finset.sum_congr rfl fun j _ => mul_comm (a j) (U i j)
-      _ = 0 := by simp [ha]
-  have hdet : U.det ≠ 0 := by
-    intro hdet
-    obtain ⟨a, ha, hUa⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
-    exact ha (hmulVec_zero a hUa)
-  exact ⟨U, hdet, hU⟩
-
-end LinearAlgebra
-
-end

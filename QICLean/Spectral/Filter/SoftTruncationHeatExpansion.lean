@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
+module
+
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import QICLean.Analysis.Real.SoftTruncation
 import QICLean.Analysis.Exponential.MatrixBernsteinInputs
-import Mathlib.Data.Nat.Choose.Sum
 
 /-!
 # The finite heat expansion of soft truncation
@@ -14,6 +18,8 @@ The defining polynomial is expanded into the actual heat functions at times from
 `m / t`. This is the finite algebra underlying ALVV, arXiv:1602.08828v2,
 `lem:exp-approx-eff`, lines 1262–1268. The identity term and the scale factor are retained.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -55,7 +61,7 @@ lemma softTruncation_eq_sum_heat (t : ℝ) (m : ℕ) (x : ℝ) :
     rw [one_sub_pow_eq_sum _ (Nat.succ_le_of_lt (mem_range.mp hj)), sum_div]
     apply sum_congr rfl
     intro a _ha
-    rw [← exp_nat_mul]
+    rw [← Real.exp_natCast_mul]
     have hexp : (a : ℝ) * (-(x / t)) = -((a : ℝ) * x / t) := by ring
     rw [hexp]
     ring

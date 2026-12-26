@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.SchurWeyl.HighestWeight
-import QICLean.Representation.Partition.PartitionCount
+module
+
+public import QICLean.Representation.SchurWeyl.HighestWeight
+public import QICLean.Representation.Partition.PartitionCount
 
 /-!
 # Highest-weight vectors from column antisymmetrization
@@ -28,6 +30,8 @@ global spectral gap*, `05-replicas.tex`, lines 46–64).
 * `TensorPower.isHighestWeight_columnVector` — it is a highest-weight vector of weight `μ`.
 -/
 
+@[expose] public section
+
 open Finset Matrix PermutationRepresentation
 
 namespace Partition
@@ -42,13 +46,13 @@ theorem le_of_mem_padded {μ : Fin q → ℕ} (hμ : μ ∈ padded q k) (r : Fin
   exact single_le_sum (fun j _ => Nat.zero_le (μ j)) (mem_univ r)
 
 theorem card_box_row {μ : Fin q → ℕ} (hμ : μ ∈ padded q k) (r : Fin q) :
-    #(univ.filter fun b : Box k μ => b.1.1 = r) = μ r := by
+    #(univ.filter fun b : Box k μ => b.val.1 = r) = μ r := by
   rw [← min_eq_right (le_of_mem_padded hμ r), ← Fin.card_filter_val_lt]
-  refine card_bij' (fun b _ => b.1.2) (fun c hc => ⟨(r, c), by simpa using hc⟩) ?_ ?_ ?_ ?_
+  refine card_bij' (fun b _ => b.val.2) (fun c hc => ⟨(r, c), by simpa using hc⟩) ?_ ?_ ?_ ?_
   · intro b hb
     simp only [mem_filter, mem_univ, true_and] at hb ⊢
     rw [← hb]
-    exact b.2
+    exact b.property
   · intro c _; simp
   · intro b hb
     simp only [mem_filter, mem_univ, true_and] at hb
@@ -57,7 +61,7 @@ theorem card_box_row {μ : Fin q → ℕ} (hμ : μ ∈ padded q k) (r : Fin q) 
   · intro c hc; rfl
 
 theorem card_box {μ : Fin q → ℕ} (hμ : μ ∈ padded q k) : Fintype.card (Box k μ) = k := by
-  rw [← card_univ, card_eq_sum_card_fiberwise (f := fun b : Box k μ => b.1.1)
+  rw [← card_univ, card_eq_sum_card_fiberwise (f := fun b : Box k μ => b.val.1)
     (t := univ) (fun _ _ => mem_univ _)]
   simp only [card_box_row hμ]
   exact (mem_padded.mp hμ).2
@@ -147,10 +151,10 @@ noncomputable def boxEquiv : Fin k ≃ Partition.Box k μ :=
   (Fintype.equivFinOfCardEq (Partition.card_box hμ)).symm
 
 /-- The configuration assigning to each copy the row of its box. -/
-noncomputable def rowConfig : Fin k → Fin q := fun j => (boxEquiv hμ j).1.1
+noncomputable def rowConfig : Fin k → Fin q := fun j => (boxEquiv hμ j).val.1
 
 /-- The column of the box of a copy. -/
-noncomputable def boxCol (j : Fin k) : Fin k := (boxEquiv hμ j).1.2
+noncomputable def boxCol (j : Fin k) : Fin k := (boxEquiv hμ j).val.2
 
 /-- The permutations of the copies preserving every column. -/
 noncomputable def columnGroup : Finset (Equiv.Perm (Fin k)) :=
@@ -228,7 +232,7 @@ theorem gen_mulVec_columnVector {a b : Fin q} (hab : a < b) :
   · simp only [hxj, ite_true]
     -- the box in row `a` of the same column
     have hlt : (boxCol hμ j : ℕ) < μ a := by
-      have h1 := (boxEquiv hμ j).2
+      have h1 := (boxEquiv hμ j).property
       have h2 := (Partition.mem_padded.mp hμ).1 hab.le
       rw [← hxj] at h2
       exact lt_of_lt_of_le h1 h2

@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausFamilyProd
-import QICLean.Circuit.Core.Dimension
-import QICLean.Circuit.Core.Map
+module
+
+public import QICLean.Channel.KrausMap.KrausFamilyProd
+public import QICLean.Circuit.Core.Dimension
+public import QICLean.Circuit.Core.Map
 
 /-!
 # Circuits tensored with an environment at every site
@@ -38,6 +40,8 @@ that of the circuit tensored with the identity on the environments, and its map 
 * `QuantumCircuit.Circuit.depth_tensorRight`, `QuantumCircuit.Circuit.gateCount_tensorRight` —
   the depth and the gate count do not change.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker

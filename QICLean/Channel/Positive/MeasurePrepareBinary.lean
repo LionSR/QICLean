@@ -1,10 +1,17 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.TraceMemoryCoefficient
+module
+
+public import QICLean.Channel.Positive.TraceMemoryCoefficient
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Algebra.PartialTrace
 import QICLean.Channel.KrausMap.SupportCompletion
-import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Binary measure-and-prepare channels
@@ -16,6 +23,8 @@ of the segment joining the two preparations. Its endpoint distance gives the exa
 trace-memory coefficient by the output-diameter identity (Pathirana, arXiv:2605.00157,
 Proposition 2.2).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Set

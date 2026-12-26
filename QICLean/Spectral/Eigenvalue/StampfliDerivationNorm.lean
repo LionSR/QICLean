@@ -3,12 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Exponential.ReflectedCommutatorNorm
+module
+
+public import QICLean.Analysis.Exponential.ReflectedCommutatorNorm
+public import QICLean.Spectral.Eigenvalue.MatrixVarianceRadius
 import QICLean.Analysis.Norm.L2OpNormReindex
 import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
-import QICLean.Spectral.Eigenvalue.MatrixVarianceRadius
 import QICLean.Spectral.Eigenvalue.NumericalRange
 import QICLean.Spectral.Eigenvalue.SupportCompressionNorming
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Stampfli's unconditional derivation norm theorem
@@ -39,6 +42,8 @@ variance, and the uniqueness and characterization of the optimal scalar shift.
 This closes the centered-norming scope restriction recorded in
 `docs/paper-gaps/stampfli70_centered_norming.tex`.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -103,7 +108,7 @@ produces a unit vector in the support that is centered for `A - tr(A ρ) I`, nor
 and attains the same maximal right variance as a pure state. This is the finite-dimensional
 support-compression step behind Stampfli, *The norm of a derivation*, Lemma 2. -/
 theorem exists_pureState_centered_norming_of_rightVariance_maximizer
-    {d : ℕ} (hd : 0 < d) (A : Matrix (Fin d) (Fin d) ℂ) {ρ : Matrix (Fin d) (Fin d) ℂ}
+    {d : ℕ} (A : Matrix (Fin d) (Fin d) ℂ) {ρ : Matrix (Fin d) (Fin d) ℂ}
     (hρ : ρ ∈ densityMatrices d)
     (hmax : ∀ σ ∈ densityMatrices d, rightVariance A σ ≤ rightVariance A ρ) :
     let c := (A * ρ).trace
@@ -117,7 +122,7 @@ theorem exists_pureState_centered_norming_of_rightVariance_maximizer
   let c : ℂ := (A * ρ).trace
   let B : Matrix (Fin d) (Fin d) ℂ := A - c • 1
   have hG : (Bᴴ * B) * ρ = ((‖B‖ ^ 2 : ℝ) : ℂ) • ρ :=
-    (rightVariance_maximizer_iff_centered_gram_mul hd A hρ).mp hmax
+    (rightVariance_maximizer_iff_centered_gram_mul A hρ).mp hmax
   obtain ⟨D, U, hD, hDtr, -, -, -, htr, hlift⟩ :=
     exists_density_compression_lifting_norming_vectors B hρ.1 hρ.2 hG
   have hDmem : D ∈ densityMatrices ρ.rank := ⟨hD.posSemidef, hDtr⟩
@@ -136,9 +141,8 @@ theorem exists_pureState_centered_norming_of_rightVariance_maximizer
   have hvZero : ⟪v, toEuclideanLin B v⟫_ℂ = 0 := by
     rw [inner_toEuclideanLin_eq_dotProduct, hvZeroDot]
   have hPv : pureStateProj v.ofLp ∈ densityMatrices d :=
-    ⟨Matrix.posSemidef_vecMulVec_self_star v.ofLp, by
-      rw [trace_pureStateProj, dotProduct_comm]
-      exact EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hv⟩
+    pureStateProj_mem_densityMatrices
+      (EuclideanSpace.star_dotProduct_self_eq_one_of_norm_eq_one hv)
   have hBpureTr : (B * pureStateProj v.ofLp).trace = 0 := by
     rw [pureStateProj, mul_vecMulVec, trace_vecMulVec, dotProduct_comm]
     exact hvZeroDot
@@ -146,7 +150,7 @@ theorem exists_pureState_centered_norming_of_rightVariance_maximizer
     rw [← rightVariance_sub_scalar A hPv c, rightVariance, rightEnergy_pureStateProj_eq_norm_sq,
       hBpureTr, norm_zero, zero_pow two_ne_zero, sub_zero,
       show ‖toEuclideanLin B v‖ = ‖B‖ from hvNorm,
-      (rightVariance_scalar_certificate hd A hρ hmax).1]
+      (rightVariance_scalar_certificate A hρ hmax).1]
   exact ⟨v, hv, hvZero, hvNorm, hPv, hvar⟩
 
 /-- Every complex matrix in positive dimension attains its maximal right variance over all density
@@ -163,11 +167,11 @@ theorem exists_pureState_rightVariance_maximizer {d : ℕ} (hd : 0 < d)
         rightVariance A (pureStateProj v.ofLp) := by
   obtain ⟨ρ, hρ, hmax⟩ := exists_rightVariance_maximizer hd A
   obtain ⟨v, hv, hvZero, -, hPv, hvar⟩ :=
-    exists_pureState_centered_norming_of_rightVariance_maximizer hd A hρ hmax
+    exists_pureState_centered_norming_of_rightVariance_maximizer A hρ hmax
   have hexp : ⟪v, toEuclideanLin A v⟫_ℂ = (A * ρ).trace :=
     inner_toEuclideanLin_eq_of_sub_scalar_zero A hv hvZero
   refine ⟨v, hv, hPv, fun σ hσ ↦ (hmax σ hσ).trans_eq hvar.symm, ?_⟩
-  rw [hexp, hvar, (rightVariance_scalar_certificate hd A hρ hmax).1]
+  rw [hexp, hvar, (rightVariance_scalar_certificate A hρ hmax).1]
 
 section ArbitraryFiniteIndex
 
@@ -189,16 +193,16 @@ theorem exists_centered_norming_pair [Nonempty n] (A : Matrix n n ℂ) :
   let A' : Matrix (Fin (Fintype.card n)) (Fin (Fintype.card n)) ℂ := reindex e e A
   have hd : 0 < Fintype.card n := Fintype.card_pos
   obtain ⟨ρ, hρ, hmax⟩ := exists_rightVariance_maximizer hd A'
-  obtain ⟨heq, hquad⟩ := rightVariance_scalar_certificate hd A' hρ hmax
+  obtain ⟨heq, hquad⟩ := rightVariance_scalar_certificate A' hρ hmax
   obtain ⟨v', hv', hv'Zero, hv'Norm, -, -⟩ :=
-    exists_pureState_centered_norming_of_rightVariance_maximizer hd A' hρ hmax
+    exists_pureState_centered_norming_of_rightVariance_maximizer A' hρ hmax
   let c : ℂ := (A' * ρ).trace
   let v : EuclideanSpace ℂ n := E.symm v'
   have hreindex_sub (z : ℂ) : reindex e e (A - z • 1) = A' - z • 1 := by
     ext i j
     simp [A', reindex_apply, submatrix_apply, Matrix.one_apply]
   have hnorm_sub (z : ℂ) : ‖A' - z • 1‖ = ‖A - z • 1‖ := by
-    rw [← hreindex_sub z, l2_opNorm_reindex_equiv]
+    rw [← hreindex_sub z, l2_opNorm_reindex]
   have hEv : E v = v' := E.apply_symm_apply v'
   have hintertwine : toEuclideanLin (A' - c • 1) v' = E (toEuclideanLin (A - c • 1) v) := by
     rw [← hreindex_sub c, ← hEv, toEuclideanLin_reindex_piLpCongrLeft e (A - c • 1) v]
@@ -224,7 +228,7 @@ theorem existsUnique_min_l2_opNorm_sub_scalar [Nonempty n] (A : Matrix n n ℂ) 
   obtain ⟨c, -, -, -, -, hquad⟩ := exists_centered_norming_pair A
   refine ⟨c, fun z ↦ ?_, fun z hz ↦ ?_⟩
   · exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
-      (by nlinarith [hquad z, sq_nonneg ‖c - z‖])
+      (by linarith [hquad z, sq_nonneg ‖c - z‖])
   · have hle := pow_le_pow_left₀ (norm_nonneg _) (hz c) 2
     have hzero : ‖c - z‖ = 0 := by nlinarith [hquad z, norm_nonneg (c - z)]
     exact (sub_eq_zero.mp (norm_eq_zero.mp hzero)).symm
@@ -242,7 +246,7 @@ theorem isMin_l2_opNorm_sub_scalar_iff_exists_centered_norming [Nonempty n]
   · intro hc
     obtain ⟨c₀, v, hv, hvZero, hvNorm, hquad⟩ := exists_centered_norming_pair A
     have hle := pow_le_pow_left₀ (norm_nonneg _) (hc c₀) 2
-    have hzero : ‖c₀ - c‖ = 0 := by nlinarith [hquad c, norm_nonneg (c₀ - c)]
+    have hzero : ‖c₀ - c‖ = 0 := by nlinarith only [hle, hquad c]
     have hceq : c = c₀ := (sub_eq_zero.mp (norm_eq_zero.mp hzero)).symm
     subst hceq
     exact ⟨v, hv, hvZero, hvNorm⟩

@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import QICLean.Representation.Permutation.LabelProjectors
 import QICLean.Representation.TensorPower.MergeMoment
 import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
-import Mathlib.Logic.Equiv.Fin.Basic
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # Merge moments on paired copy spaces
@@ -33,6 +37,9 @@ and the exponential deficit interpretation are additional assertions.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
+
 /-
 Source: September 24, 2026.
 Independently formalized; no upstream Lean proof text reused.
@@ -93,7 +100,8 @@ open Matrix PermutationRepresentation
 open scoped ComplexOrder
 namespace TensorPower
 
-private def productPermAction {G X Y : Type*} [Group G]
+/-- The action on `X × Y` given by actions on the two factors. -/
+def productPermAction {G X Y : Type*} [Group G]
     (φ : G →* Equiv.Perm X) (ψ : G →* Equiv.Perm Y) : G →* Equiv.Perm (X × Y) where
   toFun σ := Equiv.prodCongr (φ σ) (ψ σ)
   map_one' := by ext <;> simp
@@ -186,12 +194,6 @@ private lemma trace_submatrix {X Y : Type*} [Fintype X] [Fintype Y]
     (e : X ≃ Y) (M : Matrix Y Y ℂ) : (M.submatrix e e).trace = M.trace := by
   exact Fintype.sum_equiv e _ _ (fun _ => rfl)
 
-private lemma commute_submatrix {X Y : Type*} [Fintype X] [Fintype Y]
-    (e : X ≃ Y) {M N : Matrix Y Y ℂ} (h : Commute M N) :
-    Commute (M.submatrix e e) (N.submatrix e e) := by
-  change M.submatrix e e * N.submatrix e e = N.submatrix e e * M.submatrix e e
-  simp only [submatrix_mul_equiv, h.eq]
-
 private lemma card_pairFamily [Fintype Q] [Fintype C] :
     Fintype.card ((i : Fin 2) → pairFamily Q C i) = Fintype.card Q * Fintype.card C := by
   simpa using Fintype.card_congr ((piFinTwoEquiv (pairFamily Q C)).trans
@@ -219,12 +221,12 @@ theorem pair_merge_moment_le
   have hρQ' : ∀ σ, Commute (permOp (subsystemPerm m (pairFamily Q C) {0}) σ)
       (ρ.submatrix e e) := by
     intro σ
-    have h := commute_submatrix e (hρQ σ)
+    have h := Commute.submatrix_equiv (hρQ σ) e
     rwa [permOp_submatrix e _ _ (pairConfig_left Q C m)] at h
   have hρC' : ∀ σ, Commute (permOp (subsystemPerm m (pairFamily Q C) {0}ᶜ) σ)
       (ρ.submatrix e e) := by
     intro σ
-    have h := commute_submatrix e (hρC σ)
+    have h := Commute.submatrix_equiv (hρC σ) e
     rwa [permOp_submatrix e _ _ (pairConfig_right Q C m)] at h
   have h := merge_moment_le (ι := pairFamily Q C) (k := m) {0} (hρ.submatrix e)
     (by rw [trace_submatrix e, htr]) hρQ' hρC' hb

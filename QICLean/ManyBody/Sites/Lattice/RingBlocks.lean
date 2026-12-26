@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.Nat.Dist
+module
+
+public import Mathlib.Data.Nat.Dist
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -37,6 +40,8 @@ two blocks adjacent to its boundary; the blocks need not have equal sizes.
 * M. B. Hastings, *Solving gapped Hamiltonians locally*, arXiv:cond-mat/0508554v3, Section II,
   lines 609–628, where the rounding of the blocks is suppressed.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 
@@ -76,7 +81,7 @@ theorem roundedPeriodicEdge_internal_centre {M N ℓ : ℕ} (hℓ : 0 < ℓ) (hN
     rw [hval] at hlo
     constructor
     · exact hlo
-    · nlinarith
+    · linarith
   · have hval : (0 : ℕ) = (j : ℕ) := congrArg Fin.val he
     omega
 
@@ -91,31 +96,30 @@ theorem roundedPeriodicEdge_support {M N ℓ : ℕ} (hℓ : 0 < ℓ) (hN : 0 < N
   obtain ⟨hlo, hhi⟩ := roundedPeriodicEdge_internal_centre hℓ hN i hj he
   have hzlo : ℓ ≤ (i : ℕ) := by
     have hm := Nat.mul_le_mul_right (2 * ℓ) (show 1 ≤ (j : ℕ) by omega)
-    nlinarith
+    linarith
   have hzhi : (i : ℕ) + ℓ < M := by
     have hm := Nat.mul_le_mul_right (2 * ℓ) (show (j : ℕ) + 1 ≤ N by omega)
-    nlinarith
+    linarith
   have hd : Nat.dist (i : ℕ) (v : ℕ) ≤ ℓ := by
     unfold roundedPeriodicDistance at hv
     rw [min_le_iff] at hv
     rcases hv with hv | hv
     · exact hv
     · unfold Nat.dist at hv ⊢
-      have hi := i.isLt
       have hx := v.isLt
       omega
   have hjw : (j : ℕ) * (2 * ℓ) = ((j : ℕ) - 1) * (2 * ℓ) + 2 * ℓ := by
     have : (j : ℕ) - 1 + 1 = (j : ℕ) := by omega
-    nlinarith
+    nlinarith only [this]
   have hxlo : ((j : ℕ) - 1) * (2 * ℓ) ≤ (v : ℕ) := by
     have hd' := Nat.dist_tri_right' (i : ℕ) (v : ℕ)
-    nlinarith
+    linarith
   have hxhi : (v : ℕ) < ((j : ℕ) + 1) * (2 * ℓ) := by
     have hd' := Nat.dist_tri_right (i : ℕ) (v : ℕ)
-    nlinarith
+    linarith
   have hqlo := (Nat.le_div_iff_mul_le (by omega : 0 < 2 * ℓ)).mpr hxlo
   have hqhi := (Nat.div_lt_iff_lt_mul (by omega : 0 < 2 * ℓ)).mpr hxhi
-  have hqN : (v : ℕ) / (2 * ℓ) ≤ N - 1 := by have := j.isLt; omega
+  have hqN : (v : ℕ) / (2 * ℓ) ≤ N - 1 := by omega
   simp only [roundedPeriodicBlock, min_eq_left hqN]
   omega
 
@@ -162,8 +166,7 @@ theorem roundedPeriodicEdge_support_of_cover {M N ℓ : ℕ} (hℓ : 0 < ℓ) (h
       roundedPeriodicBlock N ℓ v = (j : ℕ) := by
   rcases hcover with hNM | hN1
   · exact roundedPeriodicEdge_support hℓ hN hNM i v hj he hv
-  · have := j.isLt
-    omega
+  · omega
 
 private theorem cyclic_end_block_support {M ℓ c x z : ℕ}
     (hcM : c + 2 * ℓ ≤ M) (hx : x < M) (hz : z < M)
@@ -187,7 +190,7 @@ private theorem roundedPeriodicEdge_zero_centre {M N ℓ : ℕ}
   · right
     have hbound := (Nat.le_div_iff_mul_le (by omega : 0 < 2 * ℓ)).mp (Nat.le_of_not_gt hq)
     have hstep : N - 1 + 1 = N := by omega
-    nlinarith
+    nlinarith only [hbound, hstep]
 
 /-- The ball of radius `ℓ` about a site assigned to the boundary `0` meets only the first and the
 last block. -/
@@ -199,7 +202,7 @@ theorem roundedPeriodicEdge_zero_support {M N ℓ : ℕ} (hℓ : 0 < ℓ) (hN : 
   rcases hcover with hNM | hN1
   · have hc := roundedPeriodicEdge_zero_centre hℓ hN i hj he
     have hstep : N - 1 + 1 = N := by omega
-    have hcM : (N - 1) * (2 * ℓ) + 2 * ℓ ≤ M := by nlinarith
+    have hcM : (N - 1) * (2 * ℓ) + 2 * ℓ ≤ M := by nlinarith only [hNM, hstep]
     have hx := cyclic_end_block_support hcM v.isLt i.isLt hc hv
     rcases hx with hx | hx
     · left

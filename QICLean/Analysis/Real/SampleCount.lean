@@ -2,13 +2,16 @@
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
-Assisted-by: OpenAI Codex
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Tactic
 
 /-!
 # Binomial error sums and an explicit sample count
@@ -41,7 +44,13 @@ No OpenAI Lean source is copied or adapted.
   (September 24, 2026), Theorem 5.2, `eq:compression-total-error`,
   `eq:compression-polynomial-bounds` and the sample choice, `04-compression.tex`,
   lines 174–175, 269–277, 364–369 and 540–567.
+
+## Provenance
+
+Assisted-by: OpenAI Codex.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -110,10 +119,9 @@ Source: Theorem 5.2, `eq:compression-total-error` and sample choice,
 theorem Real.one_add_pow_sub_one_le_div_four (N : ℕ) (a ε : ℝ) (hN : 0 < N)
     (ha : 0 ≤ a) (hε : 0 < ε) (hε₁ : ε ≤ 1) (hsmall : a ≤ ε / (8 * N)) :
     (1 + a) ^ N - 1 ≤ ε / 4 := by
-  have hNreal : 0 < (N : ℝ) := by exact_mod_cast hN
   have hmul : (N : ℝ) * a ≤ ε / 8 := by
     have h := (le_div_iff₀ (by positivity : 0 < (8 : ℝ) * N)).mp hsmall
-    nlinarith
+    linarith
   calc
     (1 + a) ^ N - 1 ≤ Real.exp ((N : ℝ) * a) - 1 :=
       Real.one_add_pow_sub_one_le_exp_sub_one N a ha
@@ -126,14 +134,13 @@ Positive `k` is necessary for the sample average. -/
 theorem Real.div_sqrt_le_of_sq_le (N k : ℕ) (Q ε : ℝ) (hN : 0 < N) (hk : 0 < k)
     (hε : 0 < ε) (hcount : (8 * N * Q / ε) ^ 2 ≤ (k : ℝ)) :
     Q / Real.sqrt k ≤ ε / (8 * N) := by
-  have hNreal : 0 < (N : ℝ) := by exact_mod_cast hN
   have hkreal : 0 < (k : ℝ) := by exact_mod_cast hk
   have hsqrt := Real.le_sqrt_of_sq_le hcount
   rw [div_le_iff₀ (Real.sqrt_pos.mpr hkreal)]
   have hmul := (div_le_iff₀ hε).mp hsqrt
   rw [div_mul_eq_mul_div]
   apply (le_div_iff₀ (by positivity : 0 < (8 : ℝ) * N)).mpr
-  nlinarith
+  linarith
 
 /-- Any positive integer sample count above the required square gives quarter accuracy.
 Source: Theorem 5.2, `eq:compression-total-error` and sample choice,
@@ -207,7 +214,6 @@ theorem binomialSampleCount_lt_of_power_bounds (N : ℕ) (Q ε L : ℝ) (C_N C_Q
     (hεbound : ε⁻¹ ≤ C_ε * L ^ p) :
     (binomialSampleCount (max 1 N) Q ε : ℝ) <
       (64 * C_N ^ 2 * C_Q ^ 2 * C_ε ^ 2 + 2) * L ^ (2 * (n + q + p)) := by
-  have hL0 : 0 ≤ L := zero_le_one.trans hL
   have hNmax : ((max 1 N : ℕ) : ℝ) ≤ C_N * L ^ n := by
     rw [Nat.cast_max, Nat.cast_one]
     exact max_le (one_le_mul_of_one_le_of_one_le hCN (one_le_pow₀ hL)) hN
@@ -230,7 +236,7 @@ theorem binomialSampleCount_lt_of_power_bounds (N : ℕ) (Q ε L : ℝ) (C_N C_Q
         ring
   have hLp : 1 ≤ L ^ (2 * (n + q + p)) := one_le_pow₀ hL
   have hk := (binomialSampleCount_bounds (max 1 N) Q ε).2.2
-  nlinarith
+  linarith
 
 /-- At inverse-power accuracy `ε = L⁻ᵖ` the exponent of the sample count is twice the sum of
 the exponents of the number of sources, the cost bound and the accuracy.
@@ -240,7 +246,6 @@ theorem binomialSampleCount_inv_pow_lt (N : ℕ) (Q L C_N C_Q : ℝ) (n q p : �
     (hQbound : Q ≤ C_Q * L ^ q) :
     (binomialSampleCount (max 1 N) Q (L ^ p)⁻¹ : ℝ) <
       (64 * C_N ^ 2 * C_Q ^ 2 + 2) * L ^ (2 * (n + q + p)) := by
-  have hLpos : 0 < L := lt_of_lt_of_le zero_lt_one hL
   simpa only [one_pow, mul_one] using
     binomialSampleCount_lt_of_power_bounds N Q (L ^ p)⁻¹ L C_N C_Q 1
       n q p hL hCN hCQ hQ (by positivity) hN hQbound (by simp)
@@ -256,7 +261,6 @@ theorem binomialSampleCount_lt_of_cost_power_bounds (N b : ℕ) (B D L C_N C_B C
     (binomialSampleCount (max 1 N) (B ^ (4 * b) * D ^ 4) (L ^ p)⁻¹ : ℝ) <
       (64 * C_N ^ 2 * (C_B ^ (4 * b) * C_D ^ 4) ^ 2 + 2) *
         L ^ (2 * (n + 4 * b * m + 4 * r + p)) := by
-  have hL0 : 0 ≤ L := zero_le_one.trans hL
   have hQbound : B ^ (4 * b) * D ^ 4 ≤
       (C_B ^ (4 * b) * C_D ^ 4) * L ^ (4 * b * m + 4 * r) := by
     calc
@@ -268,4 +272,3 @@ theorem binomialSampleCount_lt_of_cost_power_bounds (N b : ℕ) (B D L C_N C_B C
   simpa only [Nat.add_assoc] using binomialSampleCount_inv_pow_lt N (B ^ (4 * b) * D ^ 4) L C_N
     (C_B ^ (4 * b) * C_D ^ 4) n (4 * b * m + 4 * r) p hL hCN (by positivity) (by positivity)
     hN hQbound
-

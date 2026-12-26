@@ -3,10 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Kraus.PrimitiveFixedPoint.Basic
-import QICLean.Kraus.PrimitiveFixedPoint.Irreducible
-import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+public import QICLean.Kraus.PrimitiveFixedPoint.Basic
+public import QICLean.Kraus.PrimitiveFixedPoint.Irreducible
+public import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
 
 /-!
 # Primitive fixed points of finite Kraus families

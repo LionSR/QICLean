@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.Jordan.ConditionNumber
-import QICLean.Analysis.Norm.KroneckerOperatorNorm
+module
+
+public import QICLean.Spectral.Jordan.ConditionNumber
+public import QICLean.Channel.TransferMatrix.Basic
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
 import QICLean.Channel.TransferMatrix.SelfDual
+import Aesop.Main
 
 /-!
 # Detailed balance and transfer matrices
@@ -39,6 +44,8 @@ diagonalization. It also verifies the sandwich representation and fixed point.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 8,
   Proposition “Jordan condition number and detailed balance”][Wolf2012Quantum]
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder Kronecker Matrix.Norms.L2Operator
 
@@ -172,7 +179,7 @@ Source: Wolf (2012), Chapter 8, proof of the proposition “Jordan condition
 number and detailed balance”, lines 1288--1292 of
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`. -/
 theorem PosDef.exists_sqrt_mul_unitary_diagonalization_of_detailedBalance
-    {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
+    {n : Type*} [Fintype n] [DecidableEq n]
     {S A : Matrix n n ℂ} (hS : S.PosDef) (hdb : S * Aᴴ = A * S) :
     ∃ (U : unitary (Matrix n n ℂ)) (d : n → ℝ),
       A = (CFC.sqrt S * (U : Matrix n n ℂ)) *

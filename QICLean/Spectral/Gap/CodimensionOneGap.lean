@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import QICLean.Init.EmptyIndex
 import QICLean.Spectral.Perturbation.GapPerturbation
 import QICLean.Analysis.Projection.DetectabilityLemma
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # A spectral gap from a lower bound on one orthogonal complement
@@ -22,12 +27,13 @@ Theorem 6.1(b).
 
 ## Main results
 
-* `ContinuousLinearMap.re_inner_lower_of_unit_orthogonal_lower`: the homogeneous lower bound.
 * `ContinuousLinearMap.exists_ground_gap_of_orthogonal_lower`: the gap of the minimizing
   eigenvector.
 * `ContinuousLinearMap.norm_orthogonal_component_le_residual`,
   `ContinuousLinearMap.exists_phase_sq_distance_le_residual`: the phase alignment.
 -/
+
+@[expose] public section
 
 namespace ContinuousLinearMap
 
@@ -37,32 +43,6 @@ open Complex
 open scoped InnerProductSpace
 
 noncomputable section
-
-/-- A homogeneous quadratic lower bound follows from the unit-vector
-bound. Auxiliary to the min--max step of AKLV, Theorem 6.1(a). -/
-theorem re_inner_lower_of_unit_orthogonal_lower {E : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    (K : E →L[ℂ] E) (Ω : E) (a : ℝ)
-    (h : ∀ x : E, ‖x‖ = 1 → ⟪Ω, x⟫_ℂ = 0 → a ≤ (⟪x, K x⟫_ℂ).re) :
-    ∀ x : E, ⟪Ω, x⟫_ℂ = 0 → a * ‖x‖ ^ 2 ≤ (⟪x, K x⟫_ℂ).re := by
-  intro x hx
-  by_cases hx0 : x = 0
-  · simp [hx0]
-  have hn : ‖x‖ ≠ 0 := norm_ne_zero_iff.mpr hx0
-  let y := ((‖x‖⁻¹ : ℝ) : ℂ) • x
-  have hy : ‖y‖ = 1 := by simp [y, norm_smul, hn]
-  have horth : ⟪Ω, y⟫_ℂ = 0 := by
-    change ⟪Ω, ((‖x‖⁻¹ : ℝ) : ℂ) • x⟫_ℂ = 0
-    rw [inner_smul_right, hx, mul_zero]
-  have hlow := h y hy horth
-  have hscale : (⟪y, K y⟫_ℂ).re = (‖x‖⁻¹) ^ 2 * (⟪x, K x⟫_ℂ).re := by
-    rw [show y = ((‖x‖⁻¹ : ℝ) : ℂ) • x from rfl, map_smul, inner_smul_left,
-      inner_smul_right, conj_ofReal, ← mul_assoc, ← ofReal_mul, re_ofReal_mul, sq]
-  rw [hscale] at hlow
-  have hmul := mul_le_mul_of_nonneg_right hlow (sq_nonneg ‖x‖)
-  calc
-    _ ≤ ((‖x‖⁻¹) ^ 2 * (⟪x, K x⟫_ℂ).re) * ‖x‖ ^ 2 := hmul
-    _ = _ := by field_simp
 
 /-- A codimension-one quadratic lower bound separates the actual lowest
 eigenvector from all excited directions. This is the min--max step in
@@ -118,7 +98,7 @@ theorem exists_ground_gap_of_orthogonal_lower {E : Type*}
     have hα : ‖α‖ ^ 2 * e' ≤ ‖α‖ ^ 2 * a :=
       mul_le_mul_of_nonneg_left (he'e.trans hea.le) (sq_nonneg _)
     have hkey : ‖β‖ ^ 2 * (a * ‖x‖ ^ 2) ≤ ‖β‖ ^ 2 * (⟪x, K x⟫_ℂ).re := by
-      nlinarith
+      linarith
     exact le_of_mul_le_mul_left hkey (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hβ))
   refine ⟨e', φ, hφ, heig, he'0, he'e, ?_, hφorth⟩
   intro x
@@ -140,7 +120,7 @@ theorem exists_ground_gap_of_orthogonal_lower {E : Type*}
   have hlow := hφorth w hw
   rw [hn, hq]
   change (a - e') * (‖α‖ ^ 2 + ‖w‖ ^ 2 - ‖α‖ ^ 2) ≤ _
-  nlinarith
+  linarith
 end
 
 end
@@ -184,7 +164,7 @@ theorem norm_orthogonal_component_le_residual {E : Type*}
     have hselfw : (⟪w, w⟫_ℂ).re = ‖w‖ ^ 2 := by
       simpa only [RCLike.re_to_complex] using inner_self_eq_norm_sq (𝕜 := ℂ) w
     rw [inner_sub_right, inner_smul_right, Complex.sub_re, re_ofReal_mul, hselfw]
-    nlinarith
+    linarith
   have hupper : (⟪w, K w - (e : ℂ) • w⟫_ℂ).re ≤
       ‖w‖ * ‖K z - (e : ℂ) • z‖ := by
     calc
@@ -199,9 +179,9 @@ theorem norm_orthogonal_component_le_residual {E : Type*}
     exact div_nonneg (norm_nonneg _) hden.le
   apply (le_div_iff₀ hden).mpr
   have hmul : ‖w‖ * ((a - e) * ‖w‖) ≤ ‖w‖ * ‖K z - (e : ℂ) • z‖ := by
-    nlinarith
+    linarith
   have h := le_of_mul_le_mul_left hmul (lt_of_le_of_ne (norm_nonneg _) (Ne.symm hw0))
-  nlinarith
+  linarith
 
 /-- An approximate eigenvector and its distance to a unit target give a
 phase-aligned squared-distance estimate for the actual ground vector.

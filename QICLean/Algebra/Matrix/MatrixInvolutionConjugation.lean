@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Data.Matrix.Basic
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Algebra.Algebra.Basic
+public import Mathlib.Tactic.Continuity
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Conjugation by an involution
@@ -25,8 +28,10 @@ Source: arXiv:1703.09188, Section `othersymmetries`, lines 1295--1322.
 Moved from TNLean, `TNLean/Algebra/MatrixInvolutionConjugation.lean`
 at commit `49b78ed821` (Apache-2.0).
 
-Also includes the merged declarations for: Entrywise conjugation of matrices.
+The module also treats: Entrywise conjugation of matrices.
 -/
+
+@[expose] public section
 
 section MatrixInvolutionConjugationSection
 

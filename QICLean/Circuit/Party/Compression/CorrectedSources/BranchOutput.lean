@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Compression.CorrectedSources.SideCoordinates
-import QICLean.Circuit.Party.Compression.CorrectedSources.TensorPartition
-import QICLean.Analysis.Norm.MatrixKroneckerContraction
+module
+
+public import QICLean.Circuit.Party.Compression.CorrectedSources.SideCoordinates
+public import QICLean.Circuit.Party.Compression.CorrectedSources.TensorPartition
+public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # The output of a branch through two local words
@@ -36,6 +39,8 @@ columns are indexed by the Schmidt index; they have orthonormal columns
   lines 279–289 and 409–480, `eq:compression-exterior-input`.
 
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator
@@ -380,8 +385,8 @@ theorem hasSchmidtOutput_partialSchmidtOutput (hw : w.IsLocalContractive)
   let N := reindex (Equiv.refl _) (Equiv.prodPUnit _)
     ((1 : Matrix (∀ i : cross, w.crossingSlotBasis S i false)
       (∀ i : cross, w.crossingSlotBasis S i false) ℂ) ⊗ₖ cE)
-  have hM : ‖M‖ ≤ 1 := (l2_opNorm_reindex_le _ _ _).trans (l2_opNorm_kronecker_le_one h1 hcA)
-  have hN : ‖N‖ ≤ 1 := (l2_opNorm_reindex_le _ _ _).trans (l2_opNorm_kronecker_le_one h1 hcE)
+  have hM : ‖M‖ ≤ 1 := (l2_opNorm_reindex _ _ _).le.trans (l2_opNorm_kronecker_le_one h1 hcA)
+  have hN : ‖N‖ ≤ 1 := (l2_opNorm_reindex _ _ _).le.trans (l2_opNorm_kronecker_le_one h1 hcE)
   obtain ⟨PA, PE, hPA, hPE, hprod⟩ := Matrix.exists_contraction_of_injective_prod
     (fun a : RegionConfig (blockSystem side FS) {true} ×
         ComplConfig (blockSystem side FS) {true} ↦

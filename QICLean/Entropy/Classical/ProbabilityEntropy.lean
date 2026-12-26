@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
 # Entropy of a finite probability distribution
@@ -13,16 +15,17 @@ import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 This file proves that the entropy of a finite probability distribution is at most the logarithm
 of the cardinality of its support. The proof applies Jensen's inequality to the nonzero weights.
 It also proves the classical Gibbs inequality `∑ᵢⱼ pᵢ Pᵢⱼ log qⱼ ≤ ∑ᵢ pᵢ log pᵢ` for a doubly
-stochastic matrix `P` and its equality case (`TNLean.Klein.gibbs_core`,
-`TNLean.Klein.gibbs_core_eq`), the scalar core of Klein's inequality.
+stochastic matrix `P` and its equality case (`KleinInequality.gibbs_core`,
+`KleinInequality.gibbs_core_eq`), the scalar core of Klein's inequality.
 
 ## Implementation notes
 
-This file lies in the lower `Analysis` import layer because `TNLean.Analysis.Entropy` uses the
+This file precedes the von Neumann entropy because `QICLean.Entropy.VonNeumann.Entropy` uses the
 generic Jensen estimate. Its declarations nevertheless use their final mathematical `Entropy`
-namespace. The alias module `TNLean.Entropy.VonNeumann` preserves legacy root-level declarations;
-no parallel root declaration is introduced here.
+namespace.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 
@@ -96,7 +99,7 @@ theorem probabilityEntropy_le_log_card_support
 
 end Entropy
 
-namespace TNLean.Klein
+namespace KleinInequality
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
@@ -163,7 +166,7 @@ theorem gibbs_core (p q : n → ℝ) (P : n → n → ℝ)
         rwa [show p i * (q j / p i - 1) = q j - p i by
           rw [mul_sub, mul_one, mul_div_cancel₀ _ hpi.ne']] at h
       have hmul := mul_le_mul_of_nonneg_left hkey (hP_nonneg i j)
-      nlinarith [hmul]
+      linarith [hmul]
   refine le_trans ?_ (Finset.sum_le_sum fun i _ => hterm i)
   -- The lower bound sums to `∑ⱼ qⱼ − ∑ᵢ pᵢ = 0`.
   rw [doubly_stochastic_telescope p q P hp_sum hq_sum hP_row hP_col]
@@ -210,7 +213,7 @@ theorem gibbs_core_eq (p q : n → ℝ) (P : n → n → ℝ)
         rwa [show p i * (q j / p i - 1) = q j - p i by
           rw [mul_sub, mul_one, mul_div_cancel₀ _ hpi.ne']] at h
       have hmul := mul_le_mul_of_nonneg_left hkey (hP_nonneg i j)
-      nlinarith [hmul]
+      linarith [hmul]
   have hsum_zero : ∑ i, ∑ j, s i j = 0 := by
     have hexpand : ∑ i, ∑ j, s i j
         = (∑ i, ∑ j, p i * P i j * Real.log (p i)
@@ -234,4 +237,4 @@ theorem gibbs_core_eq (p q : n → ℝ) (P : n → n → ℝ)
   simp only [hs_def] at hzij
   linarith [hzij]
 
-end TNLean.Klein
+end KleinInequality

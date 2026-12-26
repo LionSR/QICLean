@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Irreducible.Similarity
-import QICLean.Channel.KrausMap.KrausGauge
-import QICLean.Channel.Irreducible.InvariantProjection
+module
+
+public import QICLean.Channel.Irreducible.Similarity
+public import QICLean.Channel.KrausMap.KrausGauge
+public import QICLean.Channel.Irreducible.InvariantProjection
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Irreducibility under Kraus gauge transformations
@@ -22,6 +25,8 @@ primitivity, a property of the peripheral spectrum, is
 * `Kraus.isIrreducibleFamily_tpGauge_of_isIrreducibleMap`,
   `Kraus.isIrreducibleFamily_tpGauge_iff`: TP gauging preserves irreducibility.
 -/
+
+@[expose] public section
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 

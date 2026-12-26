@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausFamilyAncilla
-import QICLean.Circuit.Model.Protocol
+module
+
+public import QICLean.Circuit.Model.Protocol
+public import QICLean.Circuit.Core.Parallel
+import QICLean.Circuit.Core.Seq
 
 /-!
 # Channel circuits and onsite channels
@@ -62,6 +65,8 @@ families at one site.
 * Malz, Styliaris, Wei and Cirac, arXiv:2307.01696, main text before Theorem 1 (layers of a
   local circuit), with channels in place of unitary gates.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -137,7 +142,7 @@ theorem forall_ofOnsite [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [∀ s
       KrausFamily α β → Prop}
     {o : (s : S) → KrausFamily (X s) (Y s)} (ho : ∀ s, P (o s)) :
     (ofOnsite (Γ := Γ) (G := G) o).Forall ev P :=
-  ⟨fun b ↦ absurd b.2 (Finset.notMem_empty _), fun s ↦ ho s.1⟩
+  ⟨fun b ↦ absurd b.property (Finset.notMem_empty _), fun s ↦ ho s.val⟩
 
 end Layer
 

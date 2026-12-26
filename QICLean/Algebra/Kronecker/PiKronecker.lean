@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.LinearAlgebra.Matrix.Trace
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-import Mathlib.Order.Interval.Finset.Fin
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Data.Fintype.Powerset
 
 /-!
 # The Kronecker product of a finite family of matrices
@@ -28,9 +31,16 @@ coisometries, unitaries and basis inclusions.
 * `Matrix.piKronecker` — the Kronecker product `⊗ₖ K k` of a finite family of matrices.
 * `Matrix.piKronecker_mul`, `Matrix.piKronecker_one`, `Matrix.piKronecker_smul`,
   `Matrix.sum_piKronecker`, `Matrix.piKronecker_kronecker`.
+* `Matrix.piKronecker_update_apply`, `Matrix.piKronecker_update_add`,
+  `Matrix.piKronecker_update_smul_eq_smul` — linearity in each factor.
+* `Matrix.piKronecker_pi_smul`, `Matrix.piKronecker_eq_smul_piKronecker_ite` — sitewise scalars.
+* `Matrix.piKronecker_one_add` — `⊗ₖ (1 + B k)` as a sum over sets of sites.
+* `Matrix.single_eq_piKronecker`, `Matrix.span_range_piKronecker` — matrix units of the product
+  basis, and the span of the Kronecker products.
 * `Matrix.conjTranspose_piKronecker`, `Matrix.transpose_piKronecker`,
   `Matrix.trace_piKronecker`, `Matrix.piKronecker_diagonal`.
 * `Matrix.piKronecker_eq_zero_iff`, `Matrix.piKronecker_ne_zero`.
+* `Matrix.vecMulVec_piProd_star` — the rank-one matrix of a product vector.
 * `Matrix.piKronecker_mulVec_prod`, `Matrix.piKronecker_permMatrix_mulVec` — the action on
   product vectors and of on-site permutations.
 * `Matrix.IsIsometry.piKronecker`, `Matrix.IsCoisometry.piKronecker`,
@@ -42,7 +52,13 @@ coisometries, unitaries and basis inclusions.
 
 Moved from TNLean, `TNLean/MPS/Tensor/TruncationCommutator.lean`,
 `TNLean/MPS/MPU/DomainWall/FiniteGroupDetectorEndpoint.lean` at commit `021ba0bd19` (Apache-2.0).
+
+The lemmas from `Matrix.piKronecker_update_apply` to `Matrix.span_range_piKronecker` are moved
+from FTQCLean, `FTQCLean/Quantum/Register/PiKronecker.lean`, `Quantum/Channel/Noise.lean` and
+`Quantum/Code/Bounds.lean` at commit `951350f2a7` (Apache-2.0); unchanged apart from variable names.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder Kronecker
 
@@ -60,6 +76,14 @@ def piKronecker (K : (k : ν) → Matrix (ι k) (κ k) ℂ) :
 @[simp] theorem piKronecker_apply (K : (k : ν) → Matrix (ι k) (κ k) ℂ) (x : (k : ν) → ι k)
     (y : (k : ν) → κ k) : piKronecker K x y = ∏ k, K k (x k) (y k) :=
   rfl
+
+/-- The rank-one matrix of a product vector is the Kronecker product of the on-site rank-one
+matrices. -/
+theorem vecMulVec_piProd_star (u : (k : ν) → ι k → ℂ) :
+    vecMulVec (fun x : (k : ν) → ι k ↦ ∏ k, u k (x k)) (star fun x : (k : ν) → ι k ↦
+      ∏ k, u k (x k)) = piKronecker fun k ↦ vecMulVec (u k) (star (u k)) := by
+  ext x y
+  simp only [vecMulVec_apply, Pi.star_apply, star_prod, piKronecker_apply, Finset.prod_mul_distrib]
 
 /-- Kronecker products of composable families multiply sitewise. -/
 theorem piKronecker_mul [∀ k, Fintype (κ k)] [DecidableEq ν]
@@ -130,6 +154,89 @@ theorem sum_piKronecker [DecidableEq ν] {α : ν → Type*} [∀ k, Fintype (α
   simp only [Matrix.sum_apply, piKronecker_apply]
   exact (Fintype.prod_sum fun k j ↦ K k j (x k) (y k)).symm
 
+/-- An entry of a Kronecker product whose factor at the site `i` is replaced by `M`. -/
+theorem piKronecker_update_apply [DecidableEq ν] (K : (k : ν) → Matrix (ι k) (κ k) ℂ) (i : ν)
+    (M : Matrix (ι i) (κ i) ℂ) (x : (k : ν) → ι k) (y : (k : ν) → κ k) :
+    piKronecker (Function.update K i M) x y = M (x i) (y i) * ∏ j ∈ {i}ᶜ, K j (x j) (y j) := by
+  rw [piKronecker_apply, Fintype.prod_eq_mul_prod_compl i, Function.update_self]
+  congr 1
+  refine Finset.prod_congr rfl fun j hj ↦ ?_
+  rw [Function.update_of_ne (by simpa using hj)]
+
+/-- The Kronecker product is additive in each factor. -/
+theorem piKronecker_update_add [DecidableEq ν] (K : (k : ν) → Matrix (ι k) (κ k) ℂ) (i : ν)
+    (M N : Matrix (ι i) (κ i) ℂ) :
+    piKronecker (Function.update K i (M + N)) =
+      piKronecker (Function.update K i M) + piKronecker (Function.update K i N) := by
+  ext x y
+  simp only [Matrix.add_apply, piKronecker_update_apply, add_mul]
+
+/-- The Kronecker product is homogeneous in each factor. Compare `Matrix.piKronecker_update_smul`,
+which rescales the factor already present. -/
+theorem piKronecker_update_smul_eq_smul [DecidableEq ν] (K : (k : ν) → Matrix (ι k) (κ k) ℂ)
+    (i : ν) (c : ℂ) (M : Matrix (ι i) (κ i) ℂ) :
+    piKronecker (Function.update K i (c • M)) = c • piKronecker (Function.update K i M) := by
+  ext x y
+  simp only [Matrix.smul_apply, piKronecker_update_apply, smul_eq_mul, mul_assoc]
+
+/-- Sitewise scalars factor out of a Kronecker product: `⊗ₖ c k • K k = (∏ₖ c k) • ⊗ₖ K k`. The
+case of a constant scalar is `Matrix.piKronecker_smul`. -/
+theorem piKronecker_pi_smul (c : ν → ℂ) (K : (k : ν) → Matrix (ι k) (κ k) ℂ) :
+    piKronecker (fun k ↦ c k • K k) = (∏ k, c k) • piKronecker K := by
+  ext x y
+  simp [Finset.prod_mul_distrib]
+
+/-- Expansion of a Kronecker product of on-site operators around the identity:
+`⊗ₖ (1 + B k) = ∑_S ⊗ₖ (B k if k ∈ S, else 1)`, a sum over the sets `S` of sites. -/
+theorem piKronecker_one_add [DecidableEq ν] [∀ k, DecidableEq (ι k)]
+    (B : (k : ν) → Matrix (ι k) (ι k) ℂ) :
+    piKronecker (fun k ↦ 1 + B k) =
+      ∑ S : Finset ν, piKronecker fun k ↦ if k ∈ S then B k else 1 := by
+  ext x y
+  simp only [piKronecker_apply, Matrix.add_apply, Matrix.sum_apply, add_comm (1 : Matrix _ _ ℂ) _]
+  rw [Finset.prod_add (fun k ↦ B k (x k) (y k)) fun k ↦ (1 : Matrix (ι k) (ι k) ℂ) (x k) (y k),
+    Finset.powerset_univ]
+  refine Finset.sum_congr rfl fun S _ ↦ ?_
+  rw [← Finset.prod_mul_prod_compl S, Finset.compl_eq_univ_sdiff]
+  congr 1 <;> refine Finset.prod_congr rfl fun k hk ↦ ?_
+  · rw [ite_eq_left hk]
+  · rw [ite_eq_right (Finset.mem_sdiff.1 hk).2]
+
+/-- If the factors outside `S` are scalar multiples `c k • 1` of the identity, the Kronecker
+product is the product of those scalars times the Kronecker product with the identity outside
+`S`. -/
+theorem piKronecker_eq_smul_piKronecker_ite [DecidableEq ν] [∀ k, DecidableEq (ι k)] (S : Finset ν)
+    (B : (k : ν) → Matrix (ι k) (ι k) ℂ) (c : ν → ℂ) (hc : ∀ k ∉ S, B k = c k • 1) :
+    piKronecker B =
+      (∏ k, if k ∈ S then 1 else c k) • piKronecker fun k ↦ if k ∈ S then B k else 1 := by
+  ext x y
+  simp only [piKronecker_apply, Matrix.smul_apply, smul_eq_mul, ← Finset.prod_mul_distrib]
+  refine Finset.prod_congr rfl fun k _ ↦ ?_
+  by_cases hk : k ∈ S
+  · simp [hk]
+  · simp [hk, hc k hk, Matrix.one_apply]
+
+/-- A matrix unit of the product basis is the Kronecker product of the on-site matrix units. -/
+theorem single_eq_piKronecker [∀ k, DecidableEq (ι k)] [∀ k, DecidableEq (κ k)]
+    (x : (k : ν) → ι k) (y : (k : ν) → κ k) :
+    single x y (1 : ℂ) = piKronecker fun k ↦ single (x k) (y k) 1 := by
+  ext σ τ
+  simp only [single_apply, piKronecker_apply, Finset.prod_ite_zero, Finset.prod_const_one,
+    Finset.mem_univ, forall_const, funext_iff, forall_and]
+
+/-- The Kronecker products of on-site matrices span all matrices of the product basis. -/
+theorem span_range_piKronecker [∀ k, Finite (ι k)] [∀ k, Finite (κ k)] :
+    Submodule.span ℂ (Set.range fun K : (k : ν) → Matrix (ι k) (κ k) ℂ ↦ piKronecker K) = ⊤ := by
+  classical
+  have := fun k ↦ Fintype.ofFinite (ι k)
+  have := fun k ↦ Fintype.ofFinite (κ k)
+  refine eq_top_iff.mpr fun A _ ↦ ?_
+  rw [matrix_eq_sum_single A]
+  refine Submodule.sum_mem _ fun x _ ↦ Submodule.sum_mem _ fun y _ ↦ ?_
+  rw [show single x y (A x y) = A x y • single x y 1 by rw [smul_single, smul_eq_mul, mul_one],
+    single_eq_piKronecker]
+  exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
+
 /-- The conjugate transpose of a Kronecker product is the Kronecker product of the conjugate
 transposes. -/
 theorem conjTranspose_piKronecker (K : (k : ν) → Matrix (ι k) (κ k) ℂ) :
@@ -155,6 +262,19 @@ theorem piKronecker_diagonal [∀ k, DecidableEq (ι k)] (f : (k : ν) → ι k 
     (piKronecker fun k ↦ diagonal (f k)) = diagonal fun x ↦ ∏ k, f k (x k) := by
   ext x y
   simp only [piKronecker_apply, diagonal_apply, Fintype.prod_ite_zero, ← funext_iff]
+
+/-- A standard basis vector of the product is the product of standard basis vectors. -/
+theorem piSingle_eq_prod [DecidableEq ((k : ν) → ι k)] [∀ k, DecidableEq (ι k)]
+    (x : (k : ν) → ι k) :
+    (Pi.single x (1 : ℂ) : ((k : ν) → ι k) → ℂ) =
+      fun z ↦ ∏ k, (Pi.single (x k) (1 : ℂ) : ι k → ℂ) (z k) := by
+  funext z
+  simp only [Pi.single_apply, Finset.prod_boole, Finset.mem_univ, true_implies, funext_iff]
+
+/-- The rank-one matrix of a standard basis vector is a matrix unit. -/
+theorem vecMulVec_piSingle_star {α : Type*} [DecidableEq α] (x : α) :
+    vecMulVec (Pi.single x (1 : ℂ)) (star (Pi.single x (1 : ℂ))) = Matrix.single x x 1 := by
+  rw [← Pi.single_star, star_one, ← single_eq_single_vecMulVec_single]
 
 /-- A Kronecker product vanishes exactly when one of its factors does. -/
 theorem piKronecker_eq_zero_iff (K : (k : ν) → Matrix (ι k) (κ k) ℂ) :
@@ -511,7 +631,7 @@ left-endpoint dressings `T(a,b) = Zₐ X^[a,b]` and the printed cut order.
 Project counterexample to the arbitrary-truncation reading of arXiv:2405.00439,
 `detectG`, lines 2108–2117. The six-factor matrix identity is formalized here;
 the fixed-circuit identification and the general even-order extension are separate
-claims in `docs/audits/2026-11-15_finite_group_detector_endpoints.md`. -/
+claims, treated in TNLean. -/
 theorem cyclicTwoTruncationDetector_leftDressedOnSiteInterval_pauliX
     {a₀ a₁ a₂ b₀ b₁ b₂ : Fin N}
     (h₀ : a₀ < a₂) (h₁ : a₂ < a₁) (h₂ : a₁ < b₀)
@@ -526,10 +646,20 @@ theorem cyclicTwoTruncationDetector_leftDressedOnSiteInterval_pauliX
   funext k
   simp only [Finset.mem_singleton, Finset.mem_Icc, Fin.le_def, Fin.ext_iff]
   simp only [Fin.lt_def] at h₀ h₁ h₂ h₃ h₄
+  have hXX : σX * σX = 1 := by ext i j; fin_cases i <;> fin_cases j <;> simp
+  have hZZ : σZ * σZ = 1 := by ext i j; fin_cases i <;> fin_cases j <;> simp
+  have hXZ : σX * σZ = -(σZ * σX) := by ext i j; fin_cases i <;> fin_cases j <;> simp
+  have hXh : σXᴴ = σX := by ext i j; fin_cases i <;> fin_cases j <;> simp
+  have hZh : σZᴴ = σZ := by ext i j; fin_cases i <;> fin_cases j <;> simp
+  have hZZ' (A : Matrix (Fin 2) (Fin 2) ℂ) : σZ * (σZ * A) = A := by
+    rw [← Matrix.mul_assoc, hZZ, Matrix.one_mul]
+  have hXZ' (A : Matrix (Fin 2) (Fin 2) ℂ) : σX * (σZ * A) = -(σZ * (σX * A)) := by
+    rw [← Matrix.mul_assoc, hXZ, Matrix.neg_mul, Matrix.mul_assoc]
   split_ifs <;> first
     | omega
-    | (ext i j; fin_cases i <;> fin_cases j <;>
-        simp [Matrix.mul_apply, Fin.sum_univ_two])
+    | simp only [conjTranspose_mul, conjTranspose_one, hXh, hZh, Matrix.mul_assoc, Matrix.mul_one,
+        Matrix.one_mul, Matrix.mul_neg, Matrix.neg_mul, neg_neg, hXX, hZZ, hXZ, hZZ', hXZ',
+        neg_one_smul]
 
 /-- The six-factor finite-group detector of the explicit dressed interval family
 has expectation `-1` on every normalized state. Source context:

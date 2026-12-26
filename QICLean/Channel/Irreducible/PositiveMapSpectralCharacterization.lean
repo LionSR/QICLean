@@ -3,9 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Irreducible.Basic
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.Basic
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import QICLean.Channel.Irreducible.Basic
 import QICLean.Channel.Irreducible.SpectralRadius
 
 /-!
@@ -38,6 +43,8 @@ zero and hence it cannot satisfy the printed strict-positive condition
 
 ## Main declarations
 
+* `IsPositiveMap.isIrreducibleMap_of_forall_fixed_density_posDef`: a positive trace-preserving
+  map whose stationary density matrices are all positive definite is irreducible.
 * `isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique`:
   a positive trace-preserving map with a positive-definite fixed point and no
   independent positive-semidefinite fixed point is irreducible.
@@ -55,6 +62,8 @@ zero and hence it cannot satisfy the printed strict-positive condition
   source `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 698--721.
 -/
 
+@[expose] public section
+
 open scoped Matrix MatrixOrder ComplexOrder NNReal ENNReal TNOperatorSpace
 open Matrix
 
@@ -66,51 +75,26 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 
 /-! ## Positive trace-preserving fixed-point criterion -/
 
-/-- If `P` is a nonzero orthogonal projection and `ρ > 0`, then `P * ρ * P ≠ 0`. -/
-private theorem proj_mul_posDef_mul_proj_ne_zero
-    {P ρ : Mat}
-    (hP_herm : P.IsHermitian) (_hP_idem : P * P = P)
-    (hP_ne : P ≠ 0)
-    (hρ_pd : ρ.PosDef) :
-    P * ρ * P ≠ 0 := by
-  intro h0
-  apply hP_ne
-  have hPv_zero : ∀ v : Fin D → ℂ, P *ᵥ v = 0 := by
-    intro v
-    by_contra hne
-    set w := P *ᵥ v
-    have hρ_pos : (0 : ℂ) < star w ⬝ᵥ (ρ.mulVec w) :=
-      hρ_pd.dotProduct_mulVec_pos hne
-    have h_zero : star v ⬝ᵥ ((P * ρ * P) *ᵥ v) = 0 := by
-      rw [h0]
-      simp [zero_mulVec, dotProduct_zero]
-    have h_expand : (P * ρ * P) *ᵥ v = P *ᵥ (ρ *ᵥ w) := by
-      change (P * ρ * P) *ᵥ v = P *ᵥ (ρ *ᵥ (P *ᵥ v))
-      rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
-    rw [h_expand] at h_zero
-    rw [Matrix.dotProduct_mulVec] at h_zero
-    have h_key : Matrix.vecMul (star v) P = star w := by
-      apply star_injective
-      rw [star_star]
-      have := star_vecMul P (star v)
-      rw [star_star, hP_herm.eq] at this
-      exact this
-    rw [h_key] at h_zero
-    linarith
-  ext i j
-  have h := congr_fun (hPv_zero (Pi.single j 1)) i
-  simp only [Matrix.mulVec, dotProduct, Pi.single_apply, mul_boole, Finset.sum_ite_eq',
-    Finset.mem_univ, ite_true] at h
-  simpa using h
+/-- A positive trace-preserving map whose stationary density matrices are all positive definite is
+irreducible.
+
+This is the fixed-point contradiction at the heart of Wolf's proof of Theorem 6.4. If an invariant
+projection `P ≠ 0` existed, the Cesàro mean inside the corner `P M_D P` would produce a stationary
+density matrix supported in that corner; as this matrix is invertible, so is `P`, hence `P = 1`. -/
+theorem IsPositiveMap.isIrreducibleMap_of_forall_fixed_density_posDef
+    {E : Mat →ₗ[ℂ] Mat} (hE : IsPositiveMap E) (hTP : IsTracePreservingMap E)
+    (hfixed : ∀ ρ ∈ densityMatrices D, E ρ = ρ → ρ.PosDef) :
+    IsIrreducibleMap E := by
+  refine fun P hP hpres ↦ or_iff_not_imp_left.2 fun hP0 ↦ ?_
+  obtain ⟨ρ, hρ, hcorner, hfix⟩ :=
+    IsPositiveMap.exists_fixed_density_of_preserves_compression E hE hTP hP hP0 hpres
+  refine (IsIdempotentElem.iff_eq_one_of_isUnit ?_).1 hP.2
+  have hunit := (hfixed ρ hρ hfix).isUnit
+  rw [← hcorner, mul_assoc] at hunit
+  exact isUnit_of_mul_isUnit_left hunit
 
 /-- A positive trace-preserving map with a positive-definite fixed point and no
-other PSD fixed points except scalar multiples of it is irreducible.
-
-This is the fixed-point contradiction at the heart of Wolf's proof of
-Theorem 6.4.  If a nontrivial invariant projection `P` existed, the Cesàro mean
-inside the corner `P M_D P` would produce a density-matrix fixed point supported
-in that corner.  It cannot be a scalar multiple of a positive-definite fixed
-point on the whole space. -/
+other PSD fixed points except scalar multiples of it is irreducible (Wolf, Theorem 6.4). -/
 theorem isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique
     [NeZero D]
     (E : Mat →ₗ[ℂ] Mat)
@@ -121,42 +105,11 @@ theorem isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique
     (huniq : ∀ σ : Mat,
       σ.PosSemidef → E σ = σ → ∃ c : ℂ, σ = c • ρ) :
     IsIrreducibleMap E := by
-  intro P hP_proj hP_inv
-  by_cases hP0 : P = 0
-  · exact Or.inl hP0
-  by_cases hP1 : P = 1
-  · exact Or.inr hP1
-  obtain ⟨σ, hσ_mem, hσ_corner, hσ_fix⟩ :=
-    IsPositiveMap.exists_fixed_density_of_preserves_compression
-      (E := E) hE hTP hP_proj hP0 hP_inv
-  have hσ_ne : σ ≠ 0 := by
-    intro hσ0
-    have htr : Matrix.trace σ = 1 := hσ_mem.2
-    rw [hσ0, Matrix.trace_zero (Fin D) ℂ] at htr
-    exact zero_ne_one htr
-  obtain ⟨c, hσ_eq⟩ := huniq σ hσ_mem.1 hσ_fix
-  have hc_ne : c ≠ 0 := by
-    intro hc
-    apply hσ_ne
-    simp [hσ_eq, hc]
-  have hρ_corner_scaled : c • (P * ρ * P) = c • ρ := by
-    simpa [hσ_eq, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc] using hσ_corner
-  have hρ_corner : P * ρ * P = ρ := by
-    have h := congrArg (fun M => (c⁻¹ : ℂ) • M) hρ_corner_scaled
-    simpa [smul_smul, hc_ne, Matrix.mul_assoc] using h
-  have hQ_proj : IsOrthogonalProjection (1 - P) := hP_proj.one_sub
-  have hQ_ne : 1 - P ≠ 0 := by
-    intro hQ0
-    apply hP1
-    exact (sub_eq_zero.mp hQ0).symm
-  have hPQ : P * (1 - P) = 0 := IsIdempotentElem.mul_one_sub_self hP_proj.2
-  have hQρQ_zero : (1 - P) * ρ * (1 - P) = 0 := by
-    calc
-      (1 - P) * ρ * (1 - P)
-          = (1 - P) * (P * ρ * P) * (1 - P) := by rw [hρ_corner]
-      _ = 0 := by simp [Matrix.mul_assoc, hPQ]
-  exfalso
-  exact (proj_mul_posDef_mul_proj_ne_zero hQ_proj.1 hQ_proj.2 hQ_ne hρ_pd) hQρQ_zero
+  refine hE.isIrreducibleMap_of_forall_fixed_density_posDef hTP fun σ hσ hfix ↦ ?_
+  obtain ⟨c, rfl⟩ := huniq σ hσ.1 hfix
+  have hc : c = ρ.trace⁻¹ :=
+    eq_inv_of_mul_eq_one_left (by simpa only [Matrix.trace_smul, smul_eq_mul] using hσ.2)
+  exact hρ_pd.smul (hc ▸ inv_pos.2 hρ_pd.trace_pos)
 
 /-! ## Reverse spectral criterion from positive-definite right and left eigenvectors -/
 
@@ -176,120 +129,55 @@ theorem isIrreducibleMap_of_positive_posDef_eigenvectors_unique [NeZero D]
     (huniq : ∀ Z : Mat, Z.PosSemidef → T Z = (r : ℂ) • Z → ∃ c : ℂ, Z = c • X) :
     IsIrreducibleMap T := by
   let S : Mat := CFC.sqrt Y
-  have hS_herm : Sᴴ = S := by
-    simpa [S] using Matrix.conjTranspose_cfc_sqrt (ρ := Y)
-  have hS_det : IsUnit S.det := by
-    simpa [S] using hY.isUnit_det_cfc_sqrt
-  have hS_inv_mul : S⁻¹ * S = 1 := Matrix.nonsing_inv_mul S hS_det
-  have hS_mul_inv : S * S⁻¹ = 1 := Matrix.mul_nonsing_inv S hS_det
-  have hS_unit : IsUnit S := by
-    simpa [S] using
-      (CFC.isUnit_sqrt_iff Y hY.posSemidef.nonneg).2 (Matrix.PosDef.isUnit hY)
-  have hS_inv_inv : S⁻¹⁻¹ = S := by
-    let := hS_unit.invertible
-    exact Matrix.inv_inv_of_invertible S
-  have hS_inv_herm : (S⁻¹)ᴴ = S⁻¹ := by
-    simpa [hS_herm] using Matrix.conjTranspose_nonsing_inv S
-  have hS_sq : S * S = Y := by
-    exact CFC.sqrt_mul_sqrt_self Y hY.posSemidef.nonneg
-  have hr_complex : (r : ℂ) ≠ 0 := by
-    exact_mod_cast hr.ne'
-  let T' : Mat →ₗ[ℂ] Mat :=
-    (r : ℂ)⁻¹ • similarityMap (D := D) S⁻¹ T
-  have hT'_pos : IsPositiveMap T' := by
-    intro A hA
-    have hsim := hT.similarityMap S⁻¹ A hA
-    have hr_inv_nonneg : (0 : ℂ) ≤ (r : ℂ)⁻¹ :=
-      inv_nonneg.mpr (by exact_mod_cast hr.le)
-    simpa only [T', LinearMap.smul_apply] using hsim.smul hr_inv_nonneg
-  have hT'_tp : IsTracePreservingMap T' := by
-    intro A
-    let Z : Mat := S⁻¹ * A * S⁻¹
-    calc
-      Matrix.trace (T' A) =
-          (r : ℂ)⁻¹ * Matrix.trace (S * T Z * S) := by
-        simp [T', similarityMap, Z, hS_inv_inv, hS_inv_herm]
-      _ = (r : ℂ)⁻¹ * Matrix.trace (Y * T Z) := by
-        rw [← hS_sq]
-        congr 1
-        exact Matrix.trace_mul_cycle S (T Z) S
-      _ = (r : ℂ)⁻¹ *
-          Matrix.trace (Matrix.traceAdjointMap T Y * Z) := by
-        rw [Matrix.trace_traceAdjointMap_mul]
-      _ = (r : ℂ)⁻¹ *
-          Matrix.trace (((r : ℂ) • Y) * Z) := by
-        rw [hY_eig]
-      _ = (r : ℂ)⁻¹ *
-          ((r : ℂ) * Matrix.trace (Y * Z)) := by
-        rw [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
-      _ = Matrix.trace (Y * Z) := by
-        rw [← mul_assoc, inv_mul_cancel₀ hr_complex, one_mul]
-      _ = Matrix.trace A := by
-        rw [← hS_sq]
-        change Matrix.trace ((S * S) * (S⁻¹ * A * S⁻¹)) = Matrix.trace A
-        rw [show (S * S) * (S⁻¹ * A * S⁻¹) = S * A * S⁻¹ by
-          calc
-            (S * S) * (S⁻¹ * A * S⁻¹) = S * ((S * S⁻¹) * A) * S⁻¹ := by
-              simp only [Matrix.mul_assoc]
-            _ = S * A * S⁻¹ := by rw [hS_mul_inv, Matrix.one_mul]]
-        rw [Matrix.trace_mul_cycle S A S⁻¹, hS_inv_mul, Matrix.one_mul]
-  have hS_vecMul_inj : Function.Injective fun v : Fin D → ℂ => Matrix.vecMul v S := by
-    intro v w hvw
-    have h' := congrArg (fun x => Matrix.vecMul x S⁻¹) hvw
-    simpa [Matrix.vecMul_vecMul, hS_mul_inv] using h'
-  let X' : Mat := S * X * S
-  have hX'_pd : X'.PosDef := by
-    simpa [X', hS_herm] using hX.mul_mul_conjTranspose_same hS_vecMul_inj
-  have hX'_fix : T' X' = X' := by
-    calc
-      T' X' = (r : ℂ)⁻¹ •
-          (S * T (((S⁻¹ * S) * X) * (S * S⁻¹)) * S) := by
-        simp [T', X', similarityMap, hS_inv_inv, hS_inv_herm, Matrix.mul_assoc]
-      _ = (r : ℂ)⁻¹ • (S * T X * S) := by
-        rw [hS_inv_mul, Matrix.one_mul, hS_mul_inv, Matrix.mul_one]
-      _ = (r : ℂ)⁻¹ • (S * ((r : ℂ) • X) * S) := by
-        rw [hX_eig]
-      _ = X' := by
-        rw [Matrix.mul_smul, Matrix.smul_mul, smul_smul,
-          inv_mul_cancel₀ hr_complex, one_smul]
-  have huniq' : ∀ τ : Mat, τ.PosSemidef → T' τ = τ →
-      ∃ c : ℂ, τ = c • X' := by
-    intro τ hτ hτ_fix
-    let Z : Mat := S⁻¹ * τ * S⁻¹
-    have hZ_psd : Z.PosSemidef := by
-      simpa [Z, hS_inv_herm, Matrix.mul_assoc] using hτ.mul_mul_conjTranspose_same S⁻¹
-    have hZ_eig : T Z = (r : ℂ) • Z := by
-      have hscaled' : S⁻¹ * T' τ * S⁻¹ = (r : ℂ)⁻¹ • T Z := by
-        calc
-          S⁻¹ * T' τ * S⁻¹ =
-              S⁻¹ * ((r : ℂ)⁻¹ • (S * T Z * S)) * S⁻¹ := by
-            simp [T', Z, similarityMap, hS_inv_inv, hS_inv_herm, Matrix.mul_assoc]
-          _ = (r : ℂ)⁻¹ • ((S⁻¹ * S) * T Z * (S * S⁻¹)) := by
-            simp [Matrix.mul_assoc]
-          _ = (r : ℂ)⁻¹ • T Z := by
-            rw [hS_inv_mul, Matrix.one_mul, hS_mul_inv, Matrix.mul_one]
-      have hscaled : (r : ℂ)⁻¹ • T Z = Z := by
-        rw [← hscaled', hτ_fix]
-      have h := congrArg (fun M => (r : ℂ) • M) hscaled
-      simpa [smul_smul, hr_complex, Matrix.mul_assoc] using h
-    obtain ⟨c, hc⟩ := huniq Z hZ_psd hZ_eig
-    refine ⟨c, ?_⟩
-    calc
-      τ = (S * S⁻¹) * τ * (S⁻¹ * S) := by
-        rw [hS_mul_inv, Matrix.one_mul, hS_inv_mul, Matrix.mul_one]
-      _ = S * Z * S := by simp [Z, Matrix.mul_assoc]
-      _ = S * (c • X) * S := by rw [hc]
-      _ = c • X' := by simp [X', Matrix.mul_assoc]
-  have hT'_irr : IsIrreducibleMap T' :=
-    isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique
-      T' hT'_pos hT'_tp X' hX'_pd hX'_fix huniq'
-  have hsimilarity_irr : IsIrreducibleMap (similarityMap (D := D) S⁻¹ T) := by
-    have hscaled := isIrreducibleMap_smul hr_complex hT'_irr
-    simpa [T', smul_smul, hr_complex] using hscaled
+  have hS_herm : Sᴴ = S := Matrix.conjTranspose_cfc_sqrt (ρ := Y)
+  have hS_det : IsUnit S.det := hY.isUnit_det_cfc_sqrt
+  have hS₁ : S⁻¹ * S = 1 := Matrix.nonsing_inv_mul S hS_det
+  have hS₂ : S * S⁻¹ = 1 := Matrix.mul_nonsing_inv S hS_det
+  have hS_sq : S * S = Y := CFC.sqrt_mul_sqrt_self Y hY.posSemidef.nonneg
+  have hS_inv_herm : (S⁻¹)ᴴ = S⁻¹ := by rw [Matrix.conjTranspose_nonsing_inv, hS_herm]
+  have hr' : (r : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
   have hS_inv_det : (S⁻¹).det ≠ 0 := by
     rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']
     exact inv_ne_zero hS_det.ne_zero
-  exact (isIrreducibleMap_similarity_iff (D := D) hS_inv_det).mp hsimilarity_irr
+  -- The map `A ↦ S (r⁻¹ T (S⁻¹ A S⁻¹)) S` is positive and trace preserving.
+  let T₁ : Mat →ₗ[ℂ] Mat := (r : ℂ)⁻¹ • T
+  have hT₁ : IsPositiveMap T₁ := fun A hA ↦
+    (hT A hA).smul (inv_nonneg.mpr (by exact_mod_cast hr.le) : (0 : ℂ) ≤ (r : ℂ)⁻¹)
+  let T' : Mat →ₗ[ℂ] Mat := similarityMap S⁻¹ T₁
+  have hT' (A : Mat) : T' A = S * T₁ (S⁻¹ * A * S⁻¹) * S := by
+    simp only [T', similarityMap, LinearMap.coe_mk, AddHom.coe_mk, hS_inv_herm,
+      Matrix.nonsing_inv_nonsing_inv S hS_det]
+  have hcancel (A : Mat) : S⁻¹ * (S * A * S) * S⁻¹ = A := by
+    calc _ = (S⁻¹ * S) * A * (S * S⁻¹) := by simp only [Matrix.mul_assoc]
+      _ = A := by rw [hS₁, hS₂, Matrix.one_mul, Matrix.mul_one]
+  have hcancel' (A : Mat) : S * (S⁻¹ * A * S⁻¹) * S = A := by
+    calc _ = (S * S⁻¹) * A * (S⁻¹ * S) := by simp only [Matrix.mul_assoc]
+      _ = A := by rw [hS₁, hS₂, Matrix.one_mul, Matrix.mul_one]
+  have htrace (A : Mat) : (S * A * S).trace = (Y * A).trace := by
+    rw [Matrix.trace_mul_cycle, hS_sq]
+  have hTP : IsTracePreservingMap T' := fun A ↦ by
+    rw [hT', htrace]
+    change (Y * ((r : ℂ)⁻¹ • T _)).trace = _
+    rw [Matrix.mul_smul, Matrix.trace_smul, ← Matrix.trace_traceAdjointMap_mul, hY_eig,
+      Matrix.smul_mul, Matrix.trace_smul, inv_smul_smul₀ hr', ← htrace, hcancel']
+  have hirr : IsIrreducibleMap T' := by
+    refine isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique T'
+      (hT₁.similarityMap S⁻¹) hTP (S * X * S) ?_ ?_ fun τ hτ hfix ↦ ?_
+    · have h := hX.conjTranspose_mul_mul_same (B := S)
+        (Matrix.mulVec_injective_of_isUnit ((Matrix.isUnit_iff_isUnit_det S).2 hS_det))
+      rwa [hS_herm] at h
+    · rw [hT', hcancel]
+      change S * ((r : ℂ)⁻¹ • T X) * S = _
+      rw [hX_eig, inv_smul_smul₀ hr']
+    · have hZ : (S⁻¹ * τ * S⁻¹).PosSemidef := by
+        simpa only [hS_inv_herm] using hτ.mul_mul_conjTranspose_same S⁻¹
+      have hZfix : (r : ℂ)⁻¹ • T (S⁻¹ * τ * S⁻¹) = S⁻¹ * τ * S⁻¹ := by
+        rw [← hcancel ((r : ℂ)⁻¹ • T (S⁻¹ * τ * S⁻¹))]
+        exact congrArg (S⁻¹ * · * S⁻¹) ((hT' τ).symm.trans hfix)
+      obtain ⟨c, hc⟩ := huniq _ hZ ((inv_smul_eq_iff₀ hr').1 hZfix)
+      exact ⟨c, by rw [← hcancel' τ, hc, Matrix.mul_smul, Matrix.smul_mul]⟩
+  have h := isIrreducibleMap_smul hr' ((isIrreducibleMap_similarity_iff hS_inv_det).1 hirr)
+  rwa [smul_inv_smul₀ hr'] at h
 
 /-! ## Wolf Theorem 6.4 -/
 

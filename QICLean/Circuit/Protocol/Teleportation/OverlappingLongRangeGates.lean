@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Geometry.RingArcScheduling
-import QICLean.Circuit.Protocol.Teleportation.BridgedChains
+module
+
+public import QICLean.Circuit.Geometry.RingArcScheduling
+public import QICLean.Circuit.Protocol.Teleportation.BridgedChains
+public import QICLean.Circuit.Protocol.Teleportation.Chains
 
 /-!
 # Overlapping and crossing long-range gates in constant depth
@@ -64,6 +67,8 @@ most `9k` when no stretch wraps past `0`
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), eq. (16) and paragraph "Tree-RG circuit with
   measurements".
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -202,7 +207,7 @@ theorem bridgePerm_fwdSrc {g : DataLongRangeGate d M} (hg : g ∈ gs) {j : ℕ} 
     congr 2
 
 include hgs in
-theorem bridgePerm_fwdMid {g : DataLongRangeGate d M} (_hg : g ∈ gs) {j : ℕ} (_hj : j < g.sep) :
+theorem bridgePerm_fwdMid {g : DataLongRangeGate d M} {j : ℕ} :
     bridgePerm gs (g.fwdMid j) = g.fwdMid j := by
   have hcs := pairwise_disjoint_bridgeCells_flatMap hgs
   obtain ⟨_, hout⟩ := bridgePerm_apply_of_pairwise hcs
@@ -366,7 +371,7 @@ variable [NeZero d]
 noncomputable def thereLayerOne :
     Layer (Geometry.ring (3 * M)) KrausGate (Qudits (Fin (3 * M)) d) (Qudits (Fin (3 * M)) d) :=
   Layer.ofList (gs.flatMap there) (fun h ↦ h.e) (fun h ↦ h.gate₁ (d := d))
-    (pairwise_disjoint_there_cells hgs).1 fun h hh ↦ by
+    (by exact (pairwise_disjoint_there_cells hgs).1) fun h hh ↦ by
       obtain ⟨g, _, hhg⟩ := List.mem_flatMap.mp hh
       obtain ⟨j, hj, rfl⟩ := g.mem_thereAux.mp hhg
       have hcell : ({g.fwdMid j, g.fwdDst j} : Finset (Fin (3 * M))) =
@@ -381,7 +386,7 @@ noncomputable def thereLayerTwoShifted :
   Layer.ofList (gs.flatMap there) (fun h ↦ h.e - 1)
     (fun h ↦ sitePermOp (α := Fin d) (bridgePerm gs) * h.gate₂ (d := d) *
       (sitePermOp (α := Fin d) (bridgePerm gs))ᴴ)
-    (pairwise_disjoint_there_cells hgs).2 fun h hh ↦ by
+    (by exact (pairwise_disjoint_there_cells hgs).2) fun h hh ↦ by
       obtain ⟨g, hg, hhg⟩ := List.mem_flatMap.mp hh
       obtain ⟨j, hj, rfl⟩ := g.mem_thereAux.mp hhg
       have hsupp := sitePermOp_mul_mul_conjTranspose_mem_supportedOperators (α := Fin d)
@@ -398,7 +403,7 @@ noncomputable def thereLayerTwoShifted :
         rw [bridgePerm_fwdSrc hgs hg hj, fwdMid, Nat.cast_add, Nat.cast_one, ← add_assoc,
           add_sub_cancel_right]
       · right
-        exact bridgePerm_fwdMid hgs hg hj
+        exact bridgePerm_fwdMid hgs
 
 /-- Bridge-conjugated first layer of the backward chains on `Geometry.ring (3 * M)`. -/
 noncomputable def backLayerOneShifted :
@@ -406,7 +411,7 @@ noncomputable def backLayerOneShifted :
   Layer.ofList (gs.flatMap back) (fun h ↦ h.e - 1)
     (fun h ↦ sitePermOp (α := Fin d) (bridgePerm gs) * h.gate₁ (d := d) *
       (sitePermOp (α := Fin d) (bridgePerm gs))ᴴ)
-    (pairwise_disjoint_back_cells hgs).2 fun h hh ↦ by
+    (by exact (pairwise_disjoint_back_cells hgs).2) fun h hh ↦ by
       obtain ⟨g, hg, hhg⟩ := List.mem_flatMap.mp hh
       obtain ⟨j, hj, rfl⟩ := g.mem_backAux.mp hhg
       have hsupp := sitePermOp_mul_mul_conjTranspose_mem_supportedOperators (α := Fin d)
@@ -419,7 +424,7 @@ noncomputable def backLayerOneShifted :
       rw [Geometry.ring_cell, sub_add_cancel, Finset.mem_insert, Finset.mem_singleton]
       rcases hx' with rfl | rfl
       · right
-        exact bridgePerm_fwdMid hgs hg hj
+        exact bridgePerm_fwdMid hgs
       · left
         change bridgePerm gs (g.fwdSrc j) = g.fwdMid j - 1
         rw [bridgePerm_fwdSrc hgs hg hj, fwdMid, Nat.cast_add, Nat.cast_one, ← add_assoc,
@@ -429,7 +434,7 @@ noncomputable def backLayerOneShifted :
 noncomputable def backLayerTwo :
     Layer (Geometry.ring (3 * M)) KrausGate (Qudits (Fin (3 * M)) d) (Qudits (Fin (3 * M)) d) :=
   Layer.ofList (gs.flatMap back) (fun h ↦ h.e) (fun h ↦ h.gate₂ (d := d))
-    (pairwise_disjoint_back_cells hgs).1 fun h hh ↦ by
+    (by exact (pairwise_disjoint_back_cells hgs).1) fun h hh ↦ by
       obtain ⟨g, _, hhg⟩ := List.mem_flatMap.mp hh
       obtain ⟨j, hj, rfl⟩ := g.mem_backAux.mp hhg
       have hcell : ({g.fwdDst j, g.fwdMid j} : Finset (Fin (3 * M))) =
@@ -446,27 +451,27 @@ noncomputable def localLayer :
       h.mono g.cell_near_subset_physSpan g'.cell_near_subset_physSpan)
     fun g _ ↦ g.localGate_mem_supportedOperators
 
-private theorem forall_isUnitary_thereLayerOne :
+theorem forall_isUnitary_thereLayerOne :
     (thereLayerOne (d := d) hgs).Forall KrausGate.ev KrausFamily.IsUnitary :=
   Layer.forall_isUnitary_ofList _ _ _ _ _ fun h _ ↦ h.gate₁_mem_unitaryGroup
 
-private theorem forall_isUnitary_thereLayerTwoShifted :
+theorem forall_isUnitary_thereLayerTwoShifted :
     (thereLayerTwoShifted (d := d) hgs).Forall KrausGate.ev KrausFamily.IsUnitary :=
   Layer.forall_isUnitary_ofList _ _ _ _ _ fun h _ ↦
     Submonoid.mul_mem _ (Submonoid.mul_mem _ (sitePermOp_mem_unitary _) h.gate₂_mem_unitaryGroup)
       (Unitary.star_mem (sitePermOp_mem_unitary _))
 
-private theorem forall_isUnitary_backLayerOneShifted :
+theorem forall_isUnitary_backLayerOneShifted :
     (backLayerOneShifted (d := d) hgs).Forall KrausGate.ev KrausFamily.IsUnitary :=
   Layer.forall_isUnitary_ofList _ _ _ _ _ fun h _ ↦
     Submonoid.mul_mem _ (Submonoid.mul_mem _ (sitePermOp_mem_unitary _) h.gate₁_mem_unitaryGroup)
       (Unitary.star_mem (sitePermOp_mem_unitary _))
 
-private theorem forall_isUnitary_backLayerTwo :
+theorem forall_isUnitary_backLayerTwo :
     (backLayerTwo (d := d) hgs).Forall KrausGate.ev KrausFamily.IsUnitary :=
   Layer.forall_isUnitary_ofList _ _ _ _ _ fun h _ ↦ h.gate₂_mem_unitaryGroup
 
-private theorem forall_isUnitary_localLayer :
+theorem forall_isUnitary_localLayer :
     (localLayer (d := d) hgs).Forall KrausGate.ev KrausFamily.IsUnitary :=
   Layer.forall_isUnitary_ofList _ _ _ _ _ fun g _ ↦ g.localGate_mem_unitaryGroup
 

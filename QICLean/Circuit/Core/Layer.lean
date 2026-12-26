@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.KrausMap.KrausFamily
-import QICLean.Circuit.Geometry.Basic
-import QICLean.ManyBody.Sites.Placement.Basic
+module
+
+public import QICLean.Channel.KrausMap.KrausFamily
+public import QICLean.Circuit.Geometry.Basic
+public import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # Gate families and layers
@@ -42,6 +44,8 @@ dimensions.
 * `QuantumCircuit.Layer.kraus_single` — a layer of one gate on the cell `b` is the placement
   `M ⊗ 1` of the matrix of the gate.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 

@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Bell.SchmidtBellSitePin
-import Mathlib.Analysis.Matrix.Hermitian
-import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessCoordinates
-import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
+module
+
+public import QICLean.ManyBody.Replica.Bell.SchmidtBellSitePin
+public import Mathlib.Analysis.Matrix.Hermitian
+public import QICLean.ManyBody.Replica.Bell.SchmidtBellWitnessCoordinates
+public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
+import QICLean.Entropy.Typical.BellPinPowers
 
 /-!
 # The overlap with a supplied-label physical prevector
@@ -37,6 +40,8 @@ number, including zero, is covered.
   revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 section SchmidtBellPrevectorOverlap
 
 open scoped BigOperators Matrix Kronecker InnerProductSpace ComplexOrder
@@ -54,10 +59,6 @@ local notation "A" => RegionConfig β X
 local notation "B" => ComplConfig β X
 local notation "ι" => compressedSiteSpace β X (Fin E.card)
 local notation "M" => (Fin k → A × E) × TensorPower.Config k ι
-
-local instance schmidtBellOverlapConfigurationDecidableEq : DecidableEq
-    (RegionConfig β X) :=
-  Fintype.decidablePiFintype
 
 -- Without it, instance search fails on `DecidableEq M` (the product with `TensorPower.Config k ι`).
 local instance : DecidableEq (TensorPower.Config k ι) := inferInstance

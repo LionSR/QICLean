@@ -3,18 +3,24 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
-import QICLean.Spectral.Filter.ShiftedPowerDerivative
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
+public import Mathlib.Order.Bounds.Defs
+public import Mathlib.Topology.MetricSpace.Lipschitz
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import QICLean.Kraus.Word
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
-import Mathlib.Order.Bounds.Defs
-import Mathlib.Topology.MetricSpace.Lipschitz
+import QICLean.Spectral.Filter.ShiftedPowerDerivative
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
 
 /-!
 # Radius derivative of the ordered regularized patch output
@@ -32,10 +38,11 @@ It also contains the following results.
 
 * `lipschitzOnWith_of_isLeast`, `lower_envelope_le_affine_of_hasDerivWithinAt`:
   Lipschitz continuity and affine growth bounds for attained lower envelopes.
-* `ManyBody.lipschitzOnWith_log_regularizedPatchMinimum_exp_neg`,
-  `ManyBody.absolutelyContinuousOnInterval_log_regularizedPatchMinimum_exp_neg`: regularity of
-  the original logarithmic patch minimum.
+* `ManyBody.lipschitzOnWith_log_regularizedPatchMinimum_exp_neg`: regularity of the original
+  logarithmic patch minimum.
 -/
+
+@[expose] public section
 
 section MinimumEnvelope
 
@@ -405,20 +412,6 @@ theorem lipschitzOnWith_log_regularizedPatchMinimum_exp_neg
           κ / 2 * (2 : ℝ) ^ (κ / 2) * Real.exp (κ * T / 2)
       rw [hd.deriv, Real.norm_eq_abs]
       exact hbound
-
-/-- The logarithm of the original patch minimum is absolutely continuous on
-every bounded nonnegative radius interval, including a singleton interval.
-Source: polynomial-PEPS manuscript, `03-patches.tex`, lines 433–451. -/
-theorem absolutelyContinuousOnInterval_log_regularizedPatchMinimum_exp_neg
-    (a : Fin m → ℝ) (ha : ∀ j, 0 ≤ a j)
-    (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    (hΩ : ‖Ω‖ = 1) (T : ℝ) (hT : 0 ≤ T) :
-    AbsolutelyContinuousOnInterval
-      (fun R : ℝ ↦ Real.log (regularizedPatchMinimum regions a (Real.exp (-R)) Ω))
-      0 T := by
-  have h := lipschitzOnWith_log_regularizedPatchMinimum_exp_neg regions a ha Ω hΩ T hT
-  rw [← uIcc_of_le hT] at h
-  exact h.absolutelyContinuousOnInterval
 
 end ManyBody
 

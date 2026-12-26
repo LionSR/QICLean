@@ -3,12 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Convex.Combination
-import Mathlib.Analysis.Convex.Extreme
+module
+
+public import Mathlib.Analysis.Convex.Combination
+public import Mathlib.Analysis.Convex.Extreme
+public import QICLean.Analysis.TraceInequality.TracePurity
+public import QICLean.Analysis.Order.DensityMatrix
 import QICLean.Algebra.Unitary.MatrixIsometryEntries
-import QICLean.Analysis.TraceInequality.TracePurity
 import QICLean.Channel.Positive.TraceNormContractionCoefficient
-import QICLean.Channel.FixedPoint.DirectSum.DirectSumExtension
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Projection.PosSemidefSupport
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Algebra.Hermitian.EigenvalueTracePower
 
 /-!
 # Convex-extreme density states in matrix algebras and finite direct sums
@@ -38,6 +44,8 @@ It therefore does not introduce a parallel block decomposition.
 * M. M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 6,
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1641--1652.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder BigOperators Convex
 
@@ -75,11 +83,7 @@ theorem IsUnitVector.isRankOneOrthogonalProjection_pureStateProj
     {psi : Fin D → ℂ} (hpsi : IsUnitVector psi) :
     IsRankOneOrthogonalProjection (pureStateProj psi) := by
   have hmem := pureStateProj_mem_densityMatrices hpsi
-  have hidem : pureStateProj psi * pureStateProj psi = pureStateProj psi := by
-    change Matrix.vecMulVec psi (fun p => star (psi p)) *
-      Matrix.vecMulVec psi (fun p => star (psi p)) =
-        Matrix.vecMulVec psi (fun p => star (psi p))
-    rw [Matrix.vecMulVec_mul_vecMulVec, hpsi, one_smul]
+  have hidem := hpsi.pureStateProj_mul_self
   refine ⟨⟨hmem.1.isHermitian, hidem⟩, ?_⟩
   have hrankTrace := hmem.1.isHermitian.rank_eq_trace_re_of_idem hidem
   rw [hmem.2] at hrankTrace
@@ -173,7 +177,7 @@ theorem densityMatrices_eq_convexHull_pureDensityMatrices :
     apply mem_convexHull_of_exists_fintype w z
     · intro i
       exact hA.1.eigenvalues_nonneg i
-    · exact hA.1.sum_eigenvalues_eq_one hA.2
+    · exact hA.1.isHermitian.sum_eigenvalues_eq_one hA.2
     · intro i
       exact IsUnitVector.isRankOneOrthogonalProjection_pureStateProj
         (eigenvectorUnitary_isUnitVector hA.1.isHermitian i)

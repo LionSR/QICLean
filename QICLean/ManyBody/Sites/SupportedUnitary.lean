@@ -3,11 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
+public import QICLean.ManyBody.Sites.Placement.Basic
+public import QICLean.ManyBody.Sites.Relabel
 import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 import QICLean.Analysis.Isometry.PolarUnitaryCorrection
-import QICLean.ManyBody.Sites.Placement.Basic
-import QICLean.ManyBody.Sites.Relabel
 
 /-!
 # A supported unitary polar correction
@@ -32,12 +33,14 @@ for an arbitrary family of local alphabets.
   2026, `02-information.tex`, lines 565–595, equations `eq:info-reset-polar-errors` and
   `eq:info-reset-unitary`.
 
-Also includes the merged declarations for: A group acting on identical sites.
+The module also treats: A group acting on identical sites.
 
 Moved from TNLean (`e113e005`): `TNLean/Lattice/SiteSymmetry.lean`. Changes: namespace `ManyBody`;
 the site permutation `sitePermMatrix q g` is `sitePermOp (MulAction.toPerm g)`, for any finite
 basis `α` in place of `Fin q`; its covariance is that of `Sites/Relabel`.
 -/
+
+@[expose] public section
 
 section SupportedUnitarySection
 

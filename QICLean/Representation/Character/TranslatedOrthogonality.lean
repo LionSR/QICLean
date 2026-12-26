@@ -3,6 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.RepresentationTheory.Character
+public import QICLean.Init.EmptyIndex
 import QICLean.Representation.Character.DeltaPositive
 
 /-!
@@ -26,12 +31,14 @@ Moved from TNLean, `TNLean/Algebra/TranslatedCharacterOrthogonality.lean` at com
 * `Representation.sum_star_character_mul_character_self`: the norm `|G|`.
 -/
 
+@[expose] public section
+
 open scoped BigOperators
 open Module LinearMap
 namespace Representation
 
 variable {G V W : Type*} [Group G] [Fintype G]
-variable [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
+variable [AddCommGroup V] [Module ℂ V]
 variable [AddCommGroup W] [Module ℂ W] [FiniteDimensional ℂ W]
 
 open Classical in

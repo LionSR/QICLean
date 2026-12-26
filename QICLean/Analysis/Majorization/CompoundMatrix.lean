@@ -3,10 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import QICLean.Analysis.Majorization.KyFanDominance
-import QICLean.Analysis.Order.WeylMonotonicity
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import QICLean.Analysis.Majorization.KyFanDominance
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.Matrix.Order
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import Mathlib.LinearAlgebra.ExteriorPower.Basis
 
 /-!
 # Compound matrices and weak log-majorization
@@ -43,7 +47,9 @@ invariant norm on `M_d(ℂ)`.
   dominance implies dominance in every unitarily invariant norm.
 -/
 
-open Finset
+@[expose] public section
+
+open Finset Majorization
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 noncomputable section
@@ -77,174 +83,34 @@ def compoundMatrix (k : ℕ) (A : Matrix (Fin d) (Fin d) ℂ) :
     Matrix (CompoundIndex d k) (CompoundIndex d k) ℂ :=
   fun I J ↦ (A.submatrix (compoundEmb I) (compoundEmb J)).det
 
-/-- Every injective function `Fin k → Fin d` factors uniquely as a `k`-element subset paired with
-a permutation of `Fin k`. -/
-private def injEquivCompoundProdPerm (k d : ℕ) :
-    {f : Fin k → Fin d // Function.Injective f} ≃ CompoundIndex d k × Equiv.Perm (Fin k) where
-  toFun f :=
-    let s : Finset (Fin d) := Finset.univ.image f.val
-    have hs : s.card = k := by
-      rw [Finset.card_image_of_injective _ f.property, Finset.card_fin]
-    let K : CompoundIndex d k := ⟨s, hs⟩
-    let σ : Fin k ≃ Fin k := Equiv.ofBijective
-      (fun r ↦ (s.orderIsoOfFin hs).symm
-        ⟨f.val r, Finset.mem_image_of_mem f.val (Finset.mem_univ r)⟩)
-      (by
-        rw [Fintype.bijective_iff_injective_and_card]
-        refine ⟨fun r₁ r₂ h ↦ ?_, rfl⟩
-        have h' : (s.orderIsoOfFin hs
-            ((s.orderIsoOfFin hs).symm ⟨f.val r₁,
-                Finset.mem_image_of_mem f.val (Finset.mem_univ r₁)⟩)
-            : Fin d) =
-            (s.orderIsoOfFin hs
-            ((s.orderIsoOfFin hs).symm ⟨f.val r₂,
-                Finset.mem_image_of_mem f.val (Finset.mem_univ r₂)⟩)
-            : Fin d) := congrArg (fun j ↦ (s.orderIsoOfFin hs j : Fin d)) h
-        simp only [OrderIso.apply_symm_apply] at h'
-        exact f.property h')
-    (K, σ)
-  invFun p := ⟨fun r ↦ compoundEmb p.1 (p.2 r), (compoundEmb p.1).injective.comp p.2.injective⟩
-  left_inv f := by
-    refine Subtype.ext (funext fun r ↦ ?_)
-    change ((Finset.univ.image f.val).orderIsoOfFin
-        (by rw [Finset.card_image_of_injective _ f.property, Finset.card_fin])
-      (((Finset.univ.image f.val).orderIsoOfFin
-        (by rw [Finset.card_image_of_injective _ f.property, Finset.card_fin])).symm
-        ⟨f.val r, Finset.mem_image_of_mem f.val (Finset.mem_univ r)⟩) : Fin d) = f.val r
-    simp only [OrderIso.apply_symm_apply]
-  right_inv p := by
-    rcases p with ⟨K, σ⟩
-    have hinj : Function.Injective (fun r ↦ compoundEmb K (σ r)) :=
-      (compoundEmb K).injective.comp σ.injective
-    have hs : Finset.univ.image (fun r ↦ compoundEmb K (σ r)) = K.val := by
-      rw [← compoundEmb_map_univ K]
-      ext x
-      simp only [Finset.mem_image, Finset.mem_map, Finset.mem_univ, true_and,
-        RelEmbedding.coe_toEmbedding]
-      exact ⟨fun ⟨r, hr⟩ ↦ ⟨σ r, hr⟩, fun ⟨r, hr⟩ ↦ ⟨σ.symm r, by simp [hr]⟩⟩
-    have hcard : (Finset.univ.image (fun r ↦ compoundEmb K (σ r))).card = k := by
-      rw [Finset.card_image_of_injective _ hinj, Finset.card_fin]
-    have hK : (⟨Finset.univ.image (fun r ↦ compoundEmb K (σ r)), hcard⟩ : CompoundIndex d k) = K :=
-      Subtype.ext hs
-    apply Prod.ext hK
-    refine Equiv.ext fun r ↦ ?_
-    apply (compoundEmb K).injective
-    let s := Finset.univ.image (fun j ↦ compoundEmb K (σ j))
-    have h1 := congrArg (fun L : CompoundIndex d k ↦ compoundEmb L
-      ((s.orderIsoOfFin hcard).symm
-        ⟨compoundEmb K (σ r), Finset.mem_image_of_mem _ (Finset.mem_univ r)⟩)) hK
-    have h2 : compoundEmb ⟨s, hcard⟩
-        ((s.orderIsoOfFin hcard).symm
-          ⟨compoundEmb K (σ r), Finset.mem_image_of_mem _ (Finset.mem_univ r)⟩) =
-        compoundEmb K (σ r) := by
-      change (s.orderIsoOfFin hcard ((s.orderIsoOfFin hcard).symm
-        ⟨compoundEmb K (σ r), Finset.mem_image_of_mem _ (Finset.mem_univ r)⟩) : Fin d) = _
-      simp only [OrderIso.apply_symm_apply]
-    simpa [Equiv.ofBijective_apply, s] using h1.symm.trans h2
+/-- The compound matrix is the matrix of the `k`-th exterior power of `A` in the basis of wedge
+products of the standard basis. -/
+private lemma compoundMatrix_apply_eq_toMatrix (k : ℕ) (A : Matrix (Fin d) (Fin d) ℂ)
+    (I J : Set.powersetCard (Fin d) k) :
+    compoundMatrix k A I J =
+      LinearMap.toMatrix ((Pi.basisFun ℂ (Fin d)).exteriorPower k)
+        ((Pi.basisFun ℂ (Fin d)).exteriorPower k) (exteriorPower.map k A.mulVecLin) I J := by
+  rw [LinearMap.toMatrix_apply, exteriorPower.basis_apply, exteriorPower.basis_repr_apply,
+    exteriorPower.ιMulti_family, exteriorPower.map_apply_ιMulti,
+    exteriorPower.ιMultiDual_apply_ιMulti, ← det_transpose]
+  change det _ = det _
+  congr 1
+  ext r c
+  simp [compoundEmb, Set.powersetCard.ofFinEmbEquiv_symm_apply]
 
 /-- **Cauchy--Binet theorem:** the `k`-th compound matrix is multiplicative. -/
 theorem compoundMatrix_mul (k : ℕ) (A B : Matrix (Fin d) (Fin d) ℂ) :
     compoundMatrix k (A * B) = compoundMatrix k A * compoundMatrix k B := by
-  classical
+  have h (I J : Set.powersetCard (Fin d) k) : compoundMatrix k (A * B) I J =
+      ∑ K : Set.powersetCard (Fin d) k, compoundMatrix k A I K * compoundMatrix k B K J := by
+    simp only [compoundMatrix_apply_eq_toMatrix, ← Matrix.mul_apply, mulVecLin_mul,
+      exteriorPower.map_comp]
+    rw [LinearMap.toMatrix_comp _ ((Pi.basisFun ℂ (Fin d)).exteriorPower k)]
   ext I J
-  simp only [compoundMatrix, Matrix.mul_apply]
-  have h1 : ((A * B).submatrix (compoundEmb I) (compoundEmb J)).det =
-      ∑ f : Fin k → Fin d,
-        (∏ r : Fin k, A (compoundEmb I r) (f r)) * (B.submatrix f (compoundEmb J)).det := by
-    rw [Matrix.det_apply]
-    have hrow (σ : Equiv.Perm (Fin k)) :
-        ∏ r : Fin k, (A * B) (compoundEmb I (σ r)) (compoundEmb J r) =
-          ∑ f : Fin k → Fin d,
-            ∏ r : Fin k, (A (compoundEmb I (σ r)) (f r) * B (f r) (compoundEmb J r)) := by
-      simp_rw [Matrix.mul_apply]
-      exact Fintype.prod_sum fun r l ↦ A (compoundEmb I (σ r)) l * B l (compoundEmb J r)
-    simp_rw [submatrix_apply, hrow, Finset.smul_sum]
-    rw [Finset.sum_comm]
-    have hreidx :
-        ∑ f : Fin k → Fin d, ∑ σ : Equiv.Perm (Fin k),
-            Equiv.Perm.sign σ •
-              ∏ r : Fin k, (A (compoundEmb I (σ r)) (f r) * B (f r) (compoundEmb J r)) =
-          ∑ σ : Equiv.Perm (Fin k), ∑ g : Fin k → Fin d,
-            Equiv.Perm.sign σ •
-              ((∏ r : Fin k, A (compoundEmb I r) (g r)) *
-                ∏ r : Fin k, B (g (σ r)) (compoundEmb J r)) := by
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun σ _ ↦ ?_
-      let e : (Fin k → Fin d) ≃ (Fin k → Fin d) :=
-        { toFun := fun f r ↦ f (σ.symm r)
-          invFun := fun g r ↦ g (σ r)
-          left_inv := fun f ↦ funext fun r ↦ by simp
-          right_inv := fun g ↦ funext fun r ↦ by simp }
-      refine Fintype.sum_equiv e _ _ fun f ↦ ?_
-      congr 1
-      rw [Finset.prod_mul_distrib]
-      congr 1
-      · calc ∏ r : Fin k, A (compoundEmb I (σ r)) (f r)
-            = ∏ r : Fin k, A (compoundEmb I (σ r)) (f (σ.symm (σ r))) :=
-                Finset.prod_congr rfl fun r _ ↦ by rw [Equiv.symm_apply_apply]
-          _ = ∏ r : Fin k, A (compoundEmb I r) (f (σ.symm r)) :=
-                Equiv.prod_comp σ fun r ↦ A (compoundEmb I r) (f (σ.symm r))
-      · refine Finset.prod_congr rfl fun r _ ↦ ?_
-        change B (f r) (compoundEmb J r) = B (f (σ.symm (σ r))) (compoundEmb J r)
-        rw [Equiv.symm_apply_apply]
-    rw [hreidx, Finset.sum_comm]
-    refine Finset.sum_congr rfl fun g _ ↦ ?_
-    rw [Matrix.det_apply, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun σ _ ↦ ?_
-    simp only [submatrix_apply, Units.smul_def, zsmul_eq_mul]
-    ring
-  rw [h1]
-  have hdrop :
-      ∑ f : Fin k → Fin d,
-          (∏ r : Fin k, A (compoundEmb I r) (f r)) * (B.submatrix f (compoundEmb J)).det =
-        ∑ f : {f : Fin k → Fin d // Function.Injective f},
-          (∏ r : Fin k, A (compoundEmb I r) (f.val r)) *
-            (B.submatrix f.val (compoundEmb J)).det := by
-    let F : (Fin k → Fin d) → ℂ := fun f ↦
-      (∏ r : Fin k, A (compoundEmb I r) (f r)) * (B.submatrix f (compoundEmb J)).det
-    change ∑ f : Fin k → Fin d, F f = ∑ f : {f : Fin k → Fin d // Function.Injective f}, F f.val
-    rw [← Finset.sum_subtype (Finset.univ.filter fun f : Fin k → Fin d ↦ Function.Injective f)
-      (fun _ ↦ by simp)]
-    symm
-    refine Finset.sum_subset (Finset.filter_subset _ _) fun f _ hf ↦ ?_
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hf
-    rw [Function.Injective] at hf
-    push Not at hf
-    obtain ⟨r₁, r₂, hfr, hne⟩ := hf
-    have hdet : (B.submatrix f (compoundEmb J)).det = 0 :=
-      Matrix.det_zero_of_row_eq hne (funext fun c ↦ by simp [hfr])
-    simp only [F, hdet, mul_zero]
-  rw [hdrop]
-  have hfac := Fintype.sum_equiv (injEquivCompoundProdPerm k d)
-    (fun f : {f : Fin k → Fin d // Function.Injective f} ↦
-      (∏ r : Fin k, A (compoundEmb I r) (f.val r)) * (B.submatrix f.val (compoundEmb J)).det)
-    (fun p : CompoundIndex d k × Equiv.Perm (Fin k) ↦
-      (∏ r : Fin k, A (compoundEmb I r) (compoundEmb p.1 (p.2 r))) *
-        (B.submatrix (fun r ↦ compoundEmb p.1 (p.2 r)) (compoundEmb J)).det)
-    (fun f ↦ by
-      have hval : (fun r ↦ compoundEmb (injEquivCompoundProdPerm k d f).1
-          ((injEquivCompoundProdPerm k d f).2 r)) = f.val :=
-        congrArg Subtype.val ((injEquivCompoundProdPerm k d).left_inv f)
-      have hpt : ∀ r, compoundEmb (injEquivCompoundProdPerm k d f).1
-          ((injEquivCompoundProdPerm k d f).2 r) = f.val r := congrFun hval
-      simp_rw [hpt])
-  rw [hfac, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun K _ ↦ ?_
-  have hperm (σ : Equiv.Perm (Fin k)) :
-      (B.submatrix (fun r ↦ compoundEmb K (σ r)) (compoundEmb J)).det =
-        (Equiv.Perm.sign σ : ℂ) * (B.submatrix (compoundEmb K) (compoundEmb J)).det := by
-    have hsub : B.submatrix (fun r ↦ compoundEmb K (σ r)) (compoundEmb J) =
-        (B.submatrix (compoundEmb K) (compoundEmb J)).submatrix σ id := rfl
-    rw [hsub, Matrix.det_permute]
-  simp_rw [hperm]
-  have hdetA : (A.submatrix (compoundEmb I) (compoundEmb K)).det =
-      ∑ σ : Equiv.Perm (Fin k),
-        (Equiv.Perm.sign σ : ℂ) * ∏ r : Fin k, A (compoundEmb I r) (compoundEmb K (σ r)) := by
-    rw [← Matrix.det_transpose, Matrix.det_apply]
-    refine Finset.sum_congr rfl fun σ _ ↦ ?_
-    simp only [transpose_apply, submatrix_apply, Units.smul_def, zsmul_eq_mul]
-  rw [hdetA, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun σ _ ↦ by ring
+  refine (h I J).trans ?_
+  change _ = ∑ K : CompoundIndex d k, compoundMatrix k A I K * compoundMatrix k B K J
+  congr
+  exact Subsingleton.elim _ _
 
 private lemma exists_not_mem_of_ne {k : ℕ} {I J : CompoundIndex d k} (hIJ : I ≠ J) :
     ∃ r : Fin k, ∀ c : Fin k, compoundEmb I r ≠ compoundEmb J c := by
@@ -332,18 +198,6 @@ theorem compoundMatrix_posSemidef (k : ℕ) {A : Matrix (Fin d) (Fin d) ℂ} (hA
   simpa [conjTranspose_conjTranspose] using
     hdiag.conjTranspose_mul_mul_same (compoundMatrix k U)ᴴ
 
-private lemma finset_prod_rpow {ι : Type*} (s : Finset ι) (f : ι → ℝ)
-    (hf : ∀ i ∈ s, 0 ≤ f i) (p : ℝ) :
-    (∏ i ∈ s, f i) ^ p = ∏ i ∈ s, f i ^ p := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert a t hat ih =>
-    rw [Finset.prod_insert hat, Finset.prod_insert hat,
-      Real.mul_rpow (hf a (Finset.mem_insert_self a t))
-        (Finset.prod_nonneg fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)),
-      ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
-
 /-- The `k`-th compound matrix commutes with real powers of positive semidefinite
 matrices: `compoundMatrix k (A ^ p) = (compoundMatrix k A) ^ p`. -/
 theorem compoundMatrix_rpow (k : ℕ) {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.PosSemidef) (p : ℝ) :
@@ -383,7 +237,7 @@ theorem compoundMatrix_rpow (k : ℕ) {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.P
   by_cases hIJ : I = J
   · subst hIJ
     simp only [diagonal_apply_eq]
-    rw [finset_prod_rpow Finset.univ _ (fun r _ ↦ hA.eigenvalues_nonneg _) p]
+    rw [← Real.finsetProd_rpow Finset.univ _ (fun r _ ↦ hA.eigenvalues_nonneg _) p]
     push_cast
     rfl
   · simp [diagonal_apply_ne _ hIJ]
@@ -393,8 +247,8 @@ over `k`-element subsets. -/
 private lemma prod_le_prod_decreasingSort {x : Fin d → ℝ} (hx : ∀ i, 0 ≤ x i) {k : ℕ}
     (hk : k ≤ d) (I : CompoundIndex d k) :
     ∏ r : Fin k, x (compoundEmb I r) ≤
-      ∏ r : Fin k, TNLean.decreasingSort x ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ := by
-  let σ := TNLean.decreasingPerm x
+      ∏ r : Fin k, decreasingSort x ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ := by
+  let σ := decreasingPerm x
   have hinj : Function.Injective (fun r : Fin k ↦ σ.symm (compoundEmb I r)) :=
     σ.symm.injective.comp (compoundEmb I).injective
   let S : Finset (Fin d) := Finset.univ.image (fun r : Fin k ↦ σ.symm (compoundEmb I r))
@@ -402,15 +256,15 @@ private lemma prod_le_prod_decreasingSort {x : Fin d → ℝ} (hx : ∀ i, 0 ≤
     rw [Finset.card_image_of_injective _ hinj, Finset.card_fin]
   let J : CompoundIndex d k := ⟨S, hS⟩
   have hprod_eq : ∏ r : Fin k, x (compoundEmb I r) =
-      ∏ r : Fin k, TNLean.decreasingSort x (compoundEmb J r) := by
+      ∏ r : Fin k, decreasingSort x (compoundEmb J r) := by
     calc ∏ r : Fin k, x (compoundEmb I r)
-        = ∏ i ∈ S, TNLean.decreasingSort x i := by
+        = ∏ i ∈ S, decreasingSort x i := by
             rw [Finset.prod_image (fun a _ b _ h ↦ hinj h)]
             refine Finset.prod_congr rfl fun r _ ↦ ?_
-            simp [TNLean.decreasingSort, σ]
-      _ = ∏ i ∈ Finset.univ.map (compoundEmb J).toEmbedding, TNLean.decreasingSort x i := by
+            simp [decreasingSort, σ]
+      _ = ∏ i ∈ Finset.univ.map (compoundEmb J).toEmbedding, decreasingSort x i := by
             rw [compoundEmb_map_univ J]
-      _ = ∏ r : Fin k, TNLean.decreasingSort x (compoundEmb J r) := by
+      _ = ∏ r : Fin k, decreasingSort x (compoundEmb J r) := by
             rw [Finset.prod_map]; rfl
   rw [hprod_eq]
   refine Finset.prod_le_prod₀ (fun r _ ↦ hx _) fun r _ ↦ ?_
@@ -423,14 +277,14 @@ private lemma prod_le_prod_decreasingSort {x : Fin d → ℝ} (hx : ∀ i, 0 ≤
         (compoundEmb J).strictMono (Fin.mk_lt_mk.mpr (Nat.lt_succ_self n))
       have := ih (Nat.lt_of_succ_lt hn)
       omega
-  exact TNLean.antitone_decreasingSort x (show (⟨r.val, lt_of_lt_of_le r.isLt hk⟩ : Fin d) ≤
+  exact antitone_decreasingSort x (show (⟨r.val, lt_of_lt_of_le r.isLt hk⟩ : Fin d) ≤
     compoundEmb J r from hge r.val r.isLt)
 
 /-- The operator norm of `compoundMatrix k A` equals the product of the `k` largest singular
 values of `A`. -/
 theorem l2_opNorm_compoundMatrix (A : Matrix (Fin d) (Fin d) ℂ) {k : ℕ} (hk : k ≤ d) :
     ‖compoundMatrix k A‖ =
-      ∏ r : Fin k, TNLean.decreasingSort (singularValues A) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ := by
+      ∏ r : Fin k, decreasingSort (singularValues A) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ := by
   obtain ⟨U, hU, V, hV, hA⟩ := exists_unitary_mul_diagonal_singularValues_mul A
   have hnorm_eq : ‖compoundMatrix k A‖ =
       ‖diagonal (fun I : CompoundIndex d k ↦
@@ -441,7 +295,7 @@ theorem l2_opNorm_compoundMatrix (A : Matrix (Fin d) (Fin d) ℂ) {k : ℕ} (hk 
       CStarRing.norm_mem_unitary_mul _ (compoundMatrix_mem_unitaryGroup k hU)]
   rw [hnorm_eq, l2_opNorm_diagonal]
   have hnonneg : 0 ≤ ∏ r : Fin k,
-      TNLean.decreasingSort (singularValues A) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ :=
+      decreasingSort (singularValues A) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ :=
     Finset.prod_nonneg fun r _ ↦ singularValues_nonneg A _
   apply le_antisymm
   · rw [pi_norm_le_iff_of_nonneg hnonneg]
@@ -453,7 +307,7 @@ theorem l2_opNorm_compoundMatrix (A : Matrix (Fin d) (Fin d) ℂ) {k : ℕ} (hk 
         rw [Complex.norm_real, Real.norm_of_nonneg (singularValues_nonneg A _)]
     rw [h1]
     exact prod_le_prod_decreasingSort (singularValues_nonneg A) hk I
-  · let σ := TNLean.decreasingPerm (singularValues A)
+  · let σ := decreasingPerm (singularValues A)
     have hinj : Function.Injective (fun r : Fin k ↦ σ ⟨r.val, lt_of_lt_of_le r.isLt hk⟩) :=
       fun a b h ↦ Fin.ext (by simpa using congrArg Fin.val (σ.injective h))
     let S : Finset (Fin d) :=
@@ -462,7 +316,7 @@ theorem l2_opNorm_compoundMatrix (A : Matrix (Fin d) (Fin d) ℂ) {k : ℕ} (hk 
       rw [Finset.card_image_of_injective _ hinj, Finset.card_fin]
     let I0 : CompoundIndex d k := ⟨S, hS⟩
     have hprodI0 : ∏ r : Fin k, singularValues A (compoundEmb I0 r) =
-        ∏ r : Fin k, TNLean.decreasingSort (singularValues A)
+        ∏ r : Fin k, decreasingSort (singularValues A)
             ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ := by
       calc ∏ r : Fin k, singularValues A (compoundEmb I0 r)
           = ∏ i ∈ Finset.univ.map (compoundEmb I0).toEmbedding, singularValues A i := by
@@ -471,7 +325,7 @@ theorem l2_opNorm_compoundMatrix (A : Matrix (Fin d) (Fin d) ℂ) {k : ℕ} (hk 
         _ = ∏ r : Fin k, singularValues A (σ ⟨r.val, lt_of_lt_of_le r.isLt hk⟩) := by
               rw [Finset.prod_image fun a _ b _ h ↦ hinj h]
         _ = ∏ r : Fin k,
-              TNLean.decreasingSort (singularValues A) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ := rfl
+              decreasingSort (singularValues A) ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ := rfl
     have hle := norm_le_pi_norm
       (fun I : CompoundIndex d k ↦ ∏ r : Fin k, (singularValues A (compoundEmb I r) : ℂ)) I0
     rw [norm_prod] at hle
@@ -484,8 +338,8 @@ theorem l2_opNorm_compoundMatrix (A : Matrix (Fin d) (Fin d) ℂ) {k : ℕ} (hk 
 /-! ### Weak log-majorization implies weak submajorization -/
 
 private lemma vectorPrefix_eq_sum_fin (v : Fin d → ℝ) {m : ℕ} (hm : m ≤ d) :
-    TNLean.vectorPrefix v m = ∑ r : Fin m, v ⟨r.val, lt_of_lt_of_le r.isLt hm⟩ := by
-  simp only [TNLean.vectorPrefix]
+    vectorPrefix v m = ∑ r : Fin m, v ⟨r.val, lt_of_lt_of_le r.isLt hm⟩ := by
+  simp only [vectorPrefix]
   refine (Finset.sum_nbij (fun r : Fin m ↦ (⟨r.val, lt_of_lt_of_le r.isLt hm⟩ : Fin d))
     (fun r _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, r.isLt⟩)
     (fun a _ b _ h ↦ Fin.ext (congrArg (Fin.val : Fin d → ℕ) h))
@@ -498,104 +352,47 @@ if `∏_{i < k} x↓_i ≤ ∏_{i < k} y↓_i` for all `k ≤ d`, then `x ≺_w 
 theorem vectorSubmajorized_of_prod_decreasingSort_le {x y : Fin d → ℝ}
     (hx : ∀ i, 0 ≤ x i) (hy : ∀ i, 0 ≤ y i)
     (hprod : ∀ k (hk : k ≤ d),
-      ∏ r : Fin k, TNLean.decreasingSort x ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ ≤
-        ∏ r : Fin k, TNLean.decreasingSort y ⟨r.val, lt_of_lt_of_le r.isLt hk⟩) :
-    TNLean.VectorSubmajorized x y := by
+      ∏ r : Fin k, decreasingSort x ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ ≤
+        ∏ r : Fin k, decreasingSort y ⟨r.val, lt_of_lt_of_le r.isLt hk⟩) :
+    VectorSubmajorized x y := by
   intro k hk
-  set xd := TNLean.decreasingSort x
-  set yd := TNLean.decreasingSort y
+  set xd := decreasingSort x
+  set yd := decreasingSort y
   have hxd_nn : ∀ i, 0 ≤ xd i := fun i ↦ hx _
   have hyd_nn : ∀ i, 0 ≤ yd i := fun i ↦ hy _
-  have hxd_anti : Antitone xd := TNLean.antitone_decreasingSort x
-  have hyd_anti : Antitone yd := TNLean.antitone_decreasingSort y
-  suffices hpos_prefix : ∀ m (hm : m ≤ k),
-      (∀ r : Fin m, 0 < xd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩) →
-      ∑ r : Fin m, xd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩ ≤
-        ∑ r : Fin m, yd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩ by
-    by_cases hall : ∀ r : Fin k, 0 < xd ⟨r.val, lt_of_lt_of_le r.isLt hk⟩
-    · rw [vectorPrefix_eq_sum_fin xd hk, vectorPrefix_eq_sum_fin yd hk]
-      exact hpos_prefix k le_rfl hall
-    · push Not at hall
-      let S : Finset (Fin k) :=
-        Finset.univ.filter fun r : Fin k ↦ xd ⟨r.val, lt_of_lt_of_le r.isLt hk⟩ = 0
-      have hSne : S.Nonempty := by
-        obtain ⟨r, hr⟩ := hall
-        exact ⟨r, Finset.mem_filter.mpr ⟨Finset.mem_univ r, le_antisymm hr (hxd_nn _)⟩⟩
-      let r0 : Fin k := S.min' hSne
-      have hr0_zero : xd ⟨r0.val, lt_of_lt_of_le r0.isLt hk⟩ = 0 :=
-        (Finset.mem_filter.mp (Finset.min'_mem S hSne)).2
-      have hpos : ∀ r : Fin r0.val,
-          0 < xd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt r0.isLt.le) hk⟩ := by
-        intro r
-        have hnot : (⟨r.val, lt_trans r.isLt r0.isLt⟩ : Fin k) ∉ S := fun hm ↦
-          not_lt_of_ge (Finset.min'_le S _ hm) r.isLt
-        have hne : xd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt r0.isLt.le) hk⟩ ≠ 0 := by
-          simpa [S] using hnot
-        exact lt_of_le_of_ne (hxd_nn _) hne.symm
-      have hsub := hpos_prefix r0.val r0.isLt.le hpos
-      have hL : TNLean.vectorPrefix xd k =
-          ∑ r : Fin r0.val, xd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt r0.isLt.le) hk⟩ := by
-        rw [← vectorPrefix_eq_sum_fin xd (le_trans r0.isLt.le hk)]
-        simp only [TNLean.vectorPrefix]
-        symm
-        refine Finset.sum_subset (fun i hi ↦ ?_) fun i hi hnot ↦ ?_
-        · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-          exact lt_trans hi r0.isLt
-        · simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hi hnot
-          exact le_antisymm (hr0_zero ▸ hxd_anti (show (⟨r0.val, _⟩ : Fin d) ≤ i from hnot))
-            (hxd_nn i)
-      have hR : ∑ r : Fin r0.val, yd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt r0.isLt.le) hk⟩ ≤
-          TNLean.vectorPrefix yd k := by
-        rw [← vectorPrefix_eq_sum_fin yd (le_trans r0.isLt.le hk)]
-        simp only [TNLean.vectorPrefix]
-        refine Finset.sum_le_sum_of_subset_of_nonneg (fun i hi ↦ ?_) (fun i _ _ ↦ hyd_nn i)
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-        exact lt_trans hi r0.isLt
-      exact hL.le.trans (hsub.trans hR)
-  intro m hm hpos
-  let u : Fin m → ℝ := fun r ↦ Real.log (xd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩)
-  let v : Fin m → ℝ := fun r ↦ Real.log (yd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩)
-  have hyd_pos : ∀ r : Fin m,
-      0 < yd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩ := by
-    intro r
-    have hpr := hprod m (le_trans hm hk)
-    have hlhs_pos : 0 < ∏ j : Fin m, xd ⟨j.val, lt_of_lt_of_le j.isLt (le_trans hm hk)⟩ :=
-      Finset.prod_pos fun j _ ↦ hpos j
-    have hrhs_pos : 0 < ∏ j : Fin m, yd ⟨j.val, lt_of_lt_of_le j.isLt (le_trans hm hk)⟩ :=
-      lt_of_lt_of_le hlhs_pos hpr
-    by_contra hle
-    have hzero : yd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩ = 0 :=
-      le_antisymm (not_lt.mp hle) (hyd_nn _)
-    have hp0 : ∏ j : Fin m, yd ⟨j.val, lt_of_lt_of_le j.isLt (le_trans hm hk)⟩ = 0 :=
-      Finset.prod_eq_zero (Finset.mem_univ r) hzero
-    linarith
-  have hu_anti : Antitone u := fun a b hab ↦
-    Real.log_le_log (hpos b) (hxd_anti (show (⟨a.val, _⟩ : Fin d) ≤ ⟨b.val, _⟩ from hab))
-  have hv_anti : Antitone v := fun a b hab ↦
-    Real.log_le_log (hyd_pos b) (hyd_anti (show (⟨a.val, _⟩ : Fin d) ≤ ⟨b.val, _⟩ from hab))
-  have huv : TNLean.VectorSubmajorized u v := by
-    intro j hj
-    rw [TNLean.decreasingSort_eq_self hu_anti, TNLean.decreasingSort_eq_self hv_anti,
-      vectorPrefix_eq_sum_fin u hj, vectorPrefix_eq_sum_fin v hj]
-    have hlogL : ∑ r : Fin j, u ⟨r.val, lt_of_lt_of_le r.isLt hj⟩ =
-        Real.log (∏ r : Fin j, xd ⟨r.val, lt_of_lt_of_le r.isLt (le_trans hj (le_trans hm hk))⟩) :=
-      (Real.log_prod fun r _ ↦ (hpos ⟨r.val, lt_of_lt_of_le r.isLt hj⟩).ne').symm
-    have hlogR : ∑ r : Fin j, v ⟨r.val, lt_of_lt_of_le r.isLt hj⟩ =
-        Real.log (∏ r : Fin j, yd ⟨r.val, lt_of_lt_of_le r.isLt (le_trans hj (le_trans hm hk))⟩) :=
-      (Real.log_prod fun r _ ↦ (hyd_pos ⟨r.val, lt_of_lt_of_le r.isLt hj⟩).ne').symm
-    rw [hlogL, hlogR]
-    exact Real.log_le_log
-      (Finset.prod_pos fun r _ ↦ hpos ⟨r.val, lt_of_lt_of_le r.isLt hj⟩)
-      (hprod j (le_trans hj (le_trans hm hk)))
-  obtain ⟨z, hz, hle⟩ := huv.exists_majorized_ge
-  have hexp := TNLean.sum_le_of_le_of_vectorMajorized hz hle Real.exp_monotone convexOn_exp
-  have hL : ∑ r : Fin m, Real.exp (u r) =
-      ∑ r : Fin m, xd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩ :=
-    Finset.sum_congr rfl fun r _ ↦ Real.exp_log (hpos r)
-  have hR : ∑ r : Fin m, Real.exp (v r) =
-      ∑ r : Fin m, yd ⟨r.val, lt_of_lt_of_le (lt_of_lt_of_le r.isLt hm) hk⟩ :=
-    Finset.sum_congr rfl fun r _ ↦ Real.exp_log (hyd_pos r)
-  rwa [hL, hR] at hexp
+  have hxd_anti : Antitone xd := antitone_decreasingSort x
+  have hyd_anti : Antitone yd := antitone_decreasingSort y
+  rw [vectorPrefix_eq_sum_fin xd hk, vectorPrefix_eq_sum_fin yd hk]
+  induction k with
+  | zero => simp
+  | succ m ih =>
+    by_cases hlast : xd ⟨m, hk⟩ = 0
+    · rw [Fin.sum_univ_castSucc, Fin.sum_univ_castSucc]
+      exact add_le_add (ih (m.le_succ.trans hk)) (hlast.le.trans (hyd_nn _))
+    have hx_pos (r : Fin (m + 1)) : 0 < xd ⟨r.val, r.isLt.trans_le hk⟩ :=
+      ((hxd_nn _).lt_of_ne' hlast).trans_le
+        (hxd_anti (show (⟨r.val, _⟩ : Fin d) ≤ ⟨m, hk⟩ from Nat.lt_succ_iff.mp r.isLt))
+    have hy_pos (r : Fin (m + 1)) : 0 < yd ⟨r.val, r.isLt.trans_le hk⟩ :=
+      (hyd_nn _).lt_of_ne' fun h ↦
+        ((Finset.prod_pos fun r _ ↦ hx_pos r).trans_le (hprod _ hk)).ne'
+          (Finset.prod_eq_zero (Finset.mem_univ r) h)
+    let u : Fin (m + 1) → ℝ := fun r ↦ Real.log (xd ⟨r.val, r.isLt.trans_le hk⟩)
+    let v : Fin (m + 1) → ℝ := fun r ↦ Real.log (yd ⟨r.val, r.isLt.trans_le hk⟩)
+    have hu_anti : Antitone u := fun a b hab ↦
+      Real.log_le_log (hx_pos b) (hxd_anti (show (⟨a.val, _⟩ : Fin d) ≤ ⟨b.val, _⟩ from hab))
+    have hv_anti : Antitone v := fun a b hab ↦
+      Real.log_le_log (hy_pos b) (hyd_anti (show (⟨a.val, _⟩ : Fin d) ≤ ⟨b.val, _⟩ from hab))
+    have huv : VectorSubmajorized u v := by
+      intro j hj
+      rw [decreasingSort_eq_self hu_anti, decreasingSort_eq_self hv_anti,
+        vectorPrefix_eq_sum_fin u hj, vectorPrefix_eq_sum_fin v hj,
+        ← Real.log_prod fun r _ ↦ (hx_pos ⟨r.val, r.isLt.trans_le hj⟩).ne',
+        ← Real.log_prod fun r _ ↦ (hy_pos ⟨r.val, r.isLt.trans_le hj⟩).ne']
+      exact Real.log_le_log (Finset.prod_pos fun r _ ↦ hx_pos ⟨r.val, r.isLt.trans_le hj⟩)
+        (hprod j (hj.trans hk))
+    obtain ⟨z, hz, hle⟩ := huv.exists_majorized_ge
+    simpa only [u, v, Real.exp_log (hx_pos _), Real.exp_log (hy_pos _)] using
+      sum_le_of_le_of_vectorMajorized hz hle Real.exp_monotone convexOn_exp
 
 /-- Compound operator-norm dominance implies dominance in every unitarily invariant norm. -/
 theorem IsUnitarilyInvariantNorm.le_of_l2_opNorm_compoundMatrix_le

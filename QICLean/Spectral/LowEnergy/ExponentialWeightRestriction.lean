@@ -3,20 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Spectral.Filter.EnergyTruncation
-import QICLean.Analysis.Exponential.MatrixBernsteinInputs
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 import QICLean.Analysis.Exponential.TraceExponentialPerturbation
 import QICLean.Analysis.Projection.WeightedProjection
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Isometric
-import Mathlib.Analysis.Normed.Algebra.Exponential
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.NoncommRing
 
 /-!
 # Exponential weights restricted to a spectral subspace
@@ -30,8 +30,10 @@ high-energy restriction rather than supply the desired final moment.
 These estimates support ALVV, arXiv:1602.08828v2, `def:soft-trunc` and
 `lem:exp-approx`, lines 1178–1255.
 
-Also includes the merged declarations for: Spectral exponential weights and truncation excesses.
+The module also treats: Spectral exponential weights and truncation excesses.
 -/
+
+@[expose] public section
 
 section ExponentialWeightsSection
 
@@ -186,7 +188,7 @@ theorem norm_projection_conjugated_mul_projection_le
     {n : Type*} [Fintype n] [DecidableEq n]
     (Q W Y Winv : Matrix n n ℂ) (hQ : IsStarProjection Q) :
     ‖Q * W * Y * Winv * Q‖ ≤ ‖W * Y * Winv‖ := by
-  have hQnorm : ‖Q‖ ≤ 1 := IsStarProjection.norm_le Q hQ
+  have hQnorm : ‖Q‖ ≤ 1 := IsStarProjection.norm_le hQ
   have hbound : ‖Q * (W * Y * Winv) * Q‖ ≤ 1 * ‖W * Y * Winv‖ * 1 :=
     norm_mul_le_of_le (norm_mul_le_of_le hQnorm le_rfl) hQnorm
   simpa only [one_mul, mul_one, mul_assoc] using hbound
@@ -206,7 +208,7 @@ theorem norm_weighted_projection_forcing_le
       WeightedProjection.forcing_identity Y W Winv Q (1 : Matrix n n ℂ) hWQ hInv
   have hleft : ‖Q * (W * Y * Winv)‖ ≤ ‖W * Y * Winv‖ := by
     simpa only [one_mul] using
-      norm_mul_le_of_le (IsStarProjection.norm_le Q hQ)
+      norm_mul_le_of_le (IsStarProjection.norm_le hQ)
         (le_rfl : ‖W * Y * Winv‖ ≤ ‖W * Y * Winv‖)
   rw [hfactor]
   exact norm_mul_le_of_le hleft le_rfl
@@ -434,9 +436,7 @@ control the full exponential weight. Supporting ALVV, arXiv:1602.08828v2,
 `lem:exp-approx`, lines 1195–1255.
 
 The map into the high spectral range is retained because the weighted Sylvester
-estimate constructs that map together with its norm bound. TNLean's
-`RegionalExponentialMoment` and `PhysicalScaledSoftTruncationReverse` apply this
-result directly to `exists_nearestNeighbour_weighted_low_restriction`.
+estimate constructs that map together with its norm bound.
 The isometric inclusion transfers its norm to the ambient restriction. -/
 lemma norm_exp_domRestrict_le_of_high_restriction
     {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ)

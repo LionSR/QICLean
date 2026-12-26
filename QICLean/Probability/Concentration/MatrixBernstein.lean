@@ -3,9 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.Concentration.MatrixBernsteinOneSided
+module
+
+public import Mathlib.Probability.IdentDistrib
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import QICLean.Analysis.Real.BernsteinScalar
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import QICLean.Analysis.Exponential.HermitianDilation
-import Mathlib.Probability.IdentDistrib
+import QICLean.Probability.Concentration.MatrixBernsteinOneSided
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Probability.Concentration.MatrixCumulantSubadditivity
 
 /-!
 # The matrix Bernstein inequality
@@ -58,6 +67,8 @@ while the bound reads `0`; Tropp and Landau–Vazirani–Vidick take positive di
   gapped local Hamiltonians*, arXiv:1307.5143v1, Theorem `t:mcb` (source lines 616–624).
 -/
 
+@[expose] public section
+
 open MeasureTheory ProbabilityTheory
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder MatrixOrder
 
@@ -74,8 +85,7 @@ and `d` the dimension.
 
 Derived directly from the unrestricted one-sided theorem
 `integral_re_trace_exp_smul_sum_le_of_le_smul_one` in
-`QICLean.Probability.Concentration.MatrixBernsteinOneSided` (resolving the former two-sided
-scope restriction recorded in `docs/paper-gaps/tropp12_bounded_summands_scope.tex`). -/
+`QICLean.Probability.Concentration.MatrixBernsteinOneSided`. -/
 theorem integral_re_trace_exp_smul_sum_le [IsProbabilityMeasure μ] {ι : Type*} [Fintype ι]
     {Y : ι → Ω → Matrix n n ℂ} (hind : iIndepFun Y μ) (hYm : ∀ k, Measurable (Y k))
     (hY : ∀ k, ∀ᵐ ω ∂μ, (Y k ω).IsHermitian) (hmean : ∀ k, ∫ ω, Y k ω ∂μ = 0) {R : ℝ}
@@ -99,8 +109,7 @@ at most `d exp (-(t²/2) / (σ² + Rt/3))`.
 
 Derived directly from the unrestricted one-sided theorem
 `measureReal_exists_le_mem_spectrum_sum_le_of_le_smul_one` in
-`QICLean.Probability.Concentration.MatrixBernsteinOneSided` (resolving the former two-sided
-scope restriction recorded in `docs/paper-gaps/tropp12_bounded_summands_scope.tex`). -/
+`QICLean.Probability.Concentration.MatrixBernsteinOneSided`. -/
 theorem measureReal_exists_le_mem_spectrum_sum_le [IsProbabilityMeasure μ] {ι : Type*}
     [Fintype ι] {Y : ι → Ω → Matrix n n ℂ} (hind : iIndepFun Y μ) (hYm : ∀ k, Measurable (Y k))
     (hY : ∀ k, ∀ᵐ ω ∂μ, (Y k ω).IsHermitian) (hmean : ∀ k, ∫ ω, Y k ω ∂μ = 0) {R : ℝ}

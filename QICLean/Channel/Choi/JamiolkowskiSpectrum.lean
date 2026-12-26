@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Choi.Rectangular
+module
+
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Analysis.Norm.SchattenNorm
+public import QICLean.Spectral.Radius.SubperipheralSpectrum
 import QICLean.Channel.TraceNormContractivity
 import QICLean.Channel.TraceNormEigenvalueBound
 
@@ -48,6 +52,8 @@ Michael M. Wolf, *Quantum Channels & Operations: Guided Tour* (July 5, 2012),
 Chapter 8, Corollary "Channel spectrum vs. Jamiolkowski spectrum", Eq. (8.87);
 `Notes/WolfNoteTexSource/ch08_distance_measures.tex`, lines 978–992.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 
@@ -100,37 +106,9 @@ lemma choiMatrix_tracePrepareMap (d d' : ℕ)
     (Y : Matrix (Fin d') (Fin d') ℂ) :
     ChoiRectangular.choiMatrix (tracePrepareMap (α := Fin d) Y) =
       (1 / (d : ℂ)) • (kroneckerMap (· * ·) Y (1 : Matrix (Fin d) (Fin d) ℂ)) := by
-  by_cases hd : d = 0
-  · subst hd
-    ext ⟨a, i⟩ ⟨b, j⟩
-    exact Fin.elim0 i
-  · have : NeZero d := ⟨hd⟩
-    have hdpos : 0 < d := Nat.pos_of_ne_zero hd
-    ext ⟨a, i⟩ ⟨b, j⟩
-    calc
-      ChoiRectangular.choiMatrix (tracePrepareMap (α := Fin d) Y) (a, i) (b, j)
-          = (tracePrepareMap (α := Fin d) Y
-              (Matrix.bipartiteSlice (Matrix.omegaProj d) i j)) a b := by
-        rw [ChoiRectangular.choiMatrix_apply]
-      _ = (Matrix.trace (Matrix.bipartiteSlice (Matrix.omegaProj d) i j) • Y) a b := by
-        rw [tracePrepareMap_apply]
-      _ = Matrix.trace (Matrix.bipartiteSlice (Matrix.omegaProj d) i j) * Y a b := by
-        rw [Matrix.smul_apply, smul_eq_mul]
-      _ = Matrix.trace ((1 / (d : ℂ)) • Matrix.single i j (1 : ℂ)) * Y a b := by
-        have h := MaximallyEntangled.omegaSlice_eq_single (d := d) i j
-        rw [h, MaximallyEntangled.omegaCoeff_eq_inv hdpos]
-        simp [Matrix.smul_single]
-      _ = ((1 / (d : ℂ)) * Matrix.trace (Matrix.single i j (1 : ℂ))) * Y a b := by
-        rw [Matrix.trace_smul, smul_eq_mul]
-      _ = (1 / (d : ℂ)) * (kroneckerMap (· * ·) Y (1 : Matrix (Fin d) (Fin d) ℂ))
-            (a, i) (b, j) := by
-        by_cases hij : i = j
-        · subst hij
-          simp [kroneckerMap_apply]
-        · simp [kroneckerMap_apply, hij]
-      _ = ((1 / (d : ℂ)) • (kroneckerMap (· * ·) Y (1 : Matrix (Fin d) (Fin d) ℂ)))
-            (a, i) (b, j) := by
-        rw [Matrix.smul_apply, smul_eq_mul]
+  ext ⟨a, i⟩ ⟨b, j⟩
+  rw [ChoiRectangular.choiMatrix_apply_single, tracePrepareMap_apply]
+  by_cases hij : i = j <;> simp [kroneckerMap_apply, hij]
 
 /-- **Choi-dominated Doeblin contraction.**
 
@@ -297,7 +275,7 @@ theorem traceNorm_map_le_of_smul_one_le_choiMatrix [NeZero D]
   have hSH : S H = T H := by
     rw [hS, LinearMap.sub_apply, tracePrepareMap_apply, hH0, zero_smul, sub_zero]
   rw [← hSH]
-  exact traceNorm_map_le_of_positive_of_scaledTrace hpos hscale hnonneg hH
+  exact traceNorm_map_le_of_positive_of_scaledTrace hpos hscale hH
 
 /-- **Wolf Eq. (8.87) for an arbitrary scalar lower bound on the Choi matrix.**
 
@@ -322,14 +300,6 @@ theorem subperipheralModulus_le_of_smul_one_le_choiMatrix
   exact subperipheralModulus_le_of_traceNorm_contracts
     (fun _ hX => hCP.isPositiveMap.map_isHermitian hX)
     htr hq hcontr
-
-/-- The Choi matrix of a map with a Kraus representation is positive
-semidefinite, in every input dimension. -/
-lemma isCPMap_choiMatrix_posSemidef
-    {T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ}
-    (hT : IsCPMap T) : (ChoiRectangular.choiMatrix T).PosSemidef := by
-  obtain ⟨r, A, hA⟩ := hT
-  exact ChoiRectangular.choiMatrix_of_kraus_posSemidef A T hA
 
 /-- A Hermitian matrix dominates its smallest eigenvalue times the identity. -/
 lemma IsHermitian.iInf_eigenvalues_smul_one_le {n : Type*} [Fintype n] [DecidableEq n]
@@ -361,7 +331,7 @@ theorem subperipheralModulus_le_one_sub_sq_mul_min_eigenvalue
     (htr : IsTracePreservingMap T) :
     Module.End.subperipheralModulus T ≤
       1 - (D : ℝ) ^ 2 *
-        ⨅ i, (isCPMap_choiMatrix_posSemidef hCP).isHermitian.eigenvalues i :=
+        ⨅ i, ((ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef T).1 hCP).1.eigenvalues i :=
   subperipheralModulus_le_of_smul_one_le_choiMatrix hCP htr
     (IsHermitian.iInf_eigenvalues_smul_one_le _)
 

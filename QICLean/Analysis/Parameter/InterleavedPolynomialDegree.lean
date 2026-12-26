@@ -3,7 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Parameter.InterleavedPolynomialCosts
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Gap dependence of the interleaved output degree
@@ -14,6 +19,8 @@ square of the capped gap. These are scalar estimates for the same output
 construction, supporting ALVV, arXiv:1602.08828v2, `t:alg1`, lines 1777–1817.
 They do not assert a running time or a bound for the polynomial coefficient.
 -/
+
+@[expose] public section
 
 namespace Real
 
@@ -31,7 +38,6 @@ theorem interleaved_count_coefficient_le (A U g : ℝ)
     (hA : 0 ≤ A) (hU : 1 ≤ U) (hg : 0 < g) (hg1 : g ≤ 1) :
     A * ((U + 17) ^ 7 / g + (U + 17) ^ 4 / sqrt g) ≤
       (A * (18 ^ 7 + 18 ^ 4)) * U ^ 7 / g := by
-  have hU0 : 0 ≤ U := by linarith only [hU]
   have hU17 : U + 17 ≤ 18 * U := by linarith only [hU]
   have hpow : U ^ 4 ≤ U ^ 7 := by gcongr; norm_num
   have hsqrt : g ≤ sqrt g := by
@@ -75,7 +81,7 @@ theorem interleaved_output_polynomial_degree_le
   have hp : (p : ℝ) ≤ (2 * CK + 1) * (U ^ 7 / g) := by
     have hceil := (Nat.ceil_lt_add_one (by positivity : 0 ≤ 2 * KD)).le
     change (p : ℝ) ≤ 2 * KD + 1 at hceil
-    nlinarith only [hceil, hcount, hscale7]
+    linarith only [hceil, hcount, hscale7]
   have hraw : K * (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u) ≤
       6 * K * (U ^ 3 / g) := by
     calc
@@ -87,7 +93,7 @@ theorem interleaved_output_polynomial_degree_le
     have hceil := (Nat.ceil_lt_add_one
       (by positivity : 0 ≤ K * (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u))).le
     change (p0 : ℝ) ≤ K * (u ^ 3 / g + 5 * (1 / g) ^ (1 / 4 : ℝ) * u) + 1 at hceil
-    nlinarith only [hceil, hraw, hscale3]
+    linarith only [hceil, hraw, hscale3]
   have hprod : (U ^ 7 / g) * (U ^ 3 / g) = U ^ 10 / g ^ 2 := by ring
   have htail : U ^ 7 / g ≤ U ^ 10 / g ^ 2 := by
     rw [← hprod]
@@ -99,7 +105,7 @@ theorem interleaved_output_polynomial_degree_le
     hp.trans (mul_le_mul_of_nonneg_left htail (by positivity))
   have hfortyThree : 43 ≤ 43 * (U ^ 10 / g ^ 2) := by linarith only [hone]
   have hfirst : 24 * (p : ℝ) + 21 ≤ (24 * (2 * CK + 1) + 21) * (U ^ 7 / g) := by
-    nlinarith only [hp, hscale7]
+    linarith only [hp, hscale7]
   push_cast
   calc
     _ ≤ 10 * ((24 * (2 * CK + 1) + 21) * (U ^ 7 / g)) *

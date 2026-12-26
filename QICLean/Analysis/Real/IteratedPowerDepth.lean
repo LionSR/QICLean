@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Depth and generation count of a power-contracting scale recursion
@@ -25,7 +29,8 @@ manuscript. They do not construct either recursion.
 
 * `log_iterate_le_of_le_rpow`: `log f^[i] S ≤ ρ ^ i log S` along nonterminal generations.
 * `exists_iterate_depth_bound`: at most `C + C log log (S + e)` generations.
-* `exists_iterate_generation_count_bound`: `∑_{j ≤ m} b ^ j ≤ C (log (S + e)) ^ C`.
+* `sum_pow_le_iterateGenerationCountConstant`: `∑_{j ≤ m} b ^ j ≤ C (log (S + e)) ^ C` with the
+  explicit constant `C = iterateGenerationCountConstant ρ S_* b`.
 * `mul_rpow_le_max_mul_rpow`: change of the logarithmic size measure in such a count.
 * `forall_le_iterate_of_le_iterate`: for a globally contracting map, a generation
   above the stopping scale has only ancestors above it.
@@ -42,6 +47,8 @@ manuscript. They do not construct either recursion.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscripts; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -76,7 +83,7 @@ theorem one_le_log_add_exp_one {S : ℝ} (hS : 0 ≤ S) : 1 ≤ Real.log (S + Re
 
 /-- The depth constant `(|log log S_*| + 1) / (-log ρ) + 1` of a power-contracting
 recursion with exponent `ρ` and stopping scale `S_*`. Auxiliary to the explicit
-constant of Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`).
+constant of Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, `10-geometry.tex`, lines 670–675. -/
 def iterateDepthConstant (ρ Sstar : ℝ) : ℝ :=
   (|Real.log (Real.log Sstar)| + 1) / -Real.log ρ + 1
@@ -126,13 +133,13 @@ theorem iterate_depth_le
     have hL : Real.log (Real.log S) ≤ Real.log (Real.log (S + Real.exp 1)) :=
       Real.log_le_log hlogS (Real.log_le_log hS (by linarith [Real.exp_pos 1]))
     have key : (n : ℝ) * -Real.log ρ ≤ (|a| + 1) * (1 + Real.log (Real.log (S + Real.exp 1))) := by
-      nlinarith [neg_abs_le a, abs_nonneg a, mul_nonneg (abs_nonneg a) hL0]
+      linarith [neg_abs_le a, abs_nonneg a, mul_nonneg (abs_nonneg a) hL0]
     have hn : (n : ℝ) ≤ A + A * Real.log (Real.log (S + Real.exp 1)) := by
       calc (n : ℝ) ≤ (|a| + 1) * (1 + Real.log (Real.log (S + Real.exp 1))) / -Real.log ρ :=
             (le_div_iff₀ hc).mpr key
         _ = A + A * Real.log (Real.log (S + Real.exp 1)) := by rw [hA]; ring
     push_cast
-    nlinarith
+    linarith
 
 /-- **Depth of a power-contracting recursion.** If `0 < f u ≤ u ^ ρ` for every
 `u ≥ S_*`, with `0 < ρ < 1` and `S_* > 1`, then there is a constant `C > 0` such
@@ -151,7 +158,7 @@ theorem exists_iterate_depth_bound
 /-- The generation-count constant `max ((b + 2) ^ (C₁ + 1)) (C₁ log (b + 2))` of a
 power-contracting recursion with branching bound `b`, where
 `C₁ = iterateDepthConstant ρ S_*`. Auxiliary to the explicit constant of
-Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`).
+Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, `10-geometry.tex`, lines 676–682. -/
 def iterateGenerationCountConstant (ρ Sstar b : ℝ) : ℝ :=
   max ((b + 2) ^ (iterateDepthConstant ρ Sstar + 1))
@@ -188,7 +195,7 @@ theorem sum_pow_le_iterateGenerationCountConstant
   set K : ℝ := B ^ (C₁ + 1) with hK_def
   have hK : 0 < K := by positivity
   change _ ≤ max K p * _ ^ max K p
-  set x : ℝ := Real.log (S + Real.exp 1) with hx_def
+  set x : ℝ := Real.log (S + Real.exp 1)
   have hx1 : 1 ≤ x := one_le_log_add_exp_one hS.le
   have hx0 : 0 < x := by linarith
   have hsum : ∑ j ∈ Finset.range (m + 1), b ^ j ≤ B ^ (m + 1) := by
@@ -197,7 +204,7 @@ theorem sum_pow_le_iterateGenerationCountConstant
       _ ≤ B ^ (m + 1) := by
           rw [geom_sum_eq (by linarith : B ≠ 1), div_le_iff₀ (by linarith)]
           have : (0 : ℝ) ≤ B ^ (m + 1) := by positivity
-          nlinarith
+          nlinarith only [hb, this]
   have hmC : ((m : ℝ) + 1) ≤ (C₁ + 1) + C₁ * Real.log x := by
     have := hdepth S hS m hm
     linarith
@@ -218,23 +225,6 @@ theorem sum_pow_le_iterateGenerationCountConstant
     _ ≤ max K p * x ^ max K p := by
         gcongr
         exact le_max_left _ _
-
-/-- **Generation count of a power-contracting recursion.** Under the hypotheses of
-`exists_iterate_depth_bound`, for a branching bound `b ≥ 0` there is a constant
-`C > 0` such that, whenever the generations `0, …, m - 1` from a positive scale
-`S` are nonterminal, the at most `b ^ j` members of each generation `j ≤ m`
-number in total at most `C (log (S + e)) ^ C`. One may take
-`C = iterateGenerationCountConstant ρ S_* b`
-(`sum_pow_le_iterateGenerationCountConstant`).
-Source: area-law Section 11, `10-geometry.tex`, lines 676–682; polynomial-PEPS
-Lemma 3.2, `02-information.tex`, lines 302–311. -/
-theorem exists_iterate_generation_count_bound
-    (hf : ∀ u, Sstar ≤ u → 0 < f u ∧ f u ≤ u ^ ρ) (hρ : 0 < ρ) (hρ1 : ρ < 1)
-    (hSstar : 1 < Sstar) {b : ℝ} (hb : 0 ≤ b) :
-    ∃ C : ℝ, 0 < C ∧ ∀ S : ℝ, 0 < S → ∀ m : ℕ, (∀ i < m, Sstar ≤ f^[i] S) →
-      ∑ j ∈ Finset.range (m + 1), b ^ j ≤ C * Real.log (S + Real.exp 1) ^ C :=
-  ⟨_, iterateGenerationCountConstant_pos ρ Sstar hb,
-    sum_pow_le_iterateGenerationCountConstant hf hρ hρ1 hSstar hb⟩
 
 /-- A bound `C x ^ C` with `0 ≤ x ≤ 2 y` and `y ≥ 1` is a bound of the same form in `y`,
 with the constant `max (C 2 ^ C) C`. Used to pass from `log (S + e)` to another

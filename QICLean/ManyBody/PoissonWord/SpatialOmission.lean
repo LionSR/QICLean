@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.PoissonWord.Omission
+module
+
+public import QICLean.ManyBody.PoissonWord.Omission
+public import QICLean.ManyBody.Dynamics.ChannelWord.OmittedAnchorTail
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 import QICLean.ManyBody.PoissonWord.SpatialGrowth
-import QICLean.ManyBody.Dynamics.ChannelWord.OmittedAnchorTail
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.ManyBody.Dynamics.ChannelWord.ExponentialShells
 import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
@@ -15,8 +18,8 @@ import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
 
 The full and retained words are coupled by filtering the same finite Poisson
 word. Their expected operator-norm difference has a stretched-exponential
-spatial bound, uniform in the graph, event labels, local dimension, spectator,
-support and cutoff. The proof derives the physical oscillation growth from
+spatial bound, uniform in the graph, event labels, local dimension, spectator
+and support. The proof derives the physical oscillation growth from
 the effects and their localization tails, and combines it with the
 omitted-prefix occupation identity and the graph anchor-tail estimate.
 
@@ -31,6 +34,8 @@ It also contains the following results.
   `ManyBody.norm_spectatorRootChannel_sub_self_le_exp_of_component_support`: one-event
   errors from channel shells.
 -/
+
+@[expose] public section
 
 section GraphChannelEventError
 
@@ -50,16 +55,13 @@ Independently formalized from the manuscript; no upstream Lean text is reused.
 -/
 
 set_option autoImplicit false
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 open QuantumCircuit Matrix
 open scoped BigOperators Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
 namespace ManyBody
 
-variable {q : ℕ} {ι Aux : Type*} [Fintype ι] [DecidableEq ι] [NeZero q]
+variable {q : ℕ} {ι Aux : Type*} [Fintype ι] [DecidableEq ι]
   [Fintype Aux] [DecidableEq Aux]
 
 /-- The finite shell sum controls the localized channel error in
@@ -95,15 +97,13 @@ theorem norm_localRootChannel_sub_self_le_exp_sum_siteOscillation
     exact (norm_sub_le_norm_sub_add_norm_sub _ (localRootChannel (regions n) k B) _).trans
       ((add_le_add hnext hprev).trans_eq (add_comm _ _))
 
-open Classical in
 /-- Once the graph-ball cutoff contains the anchor component, the finite shell
 bound controls the full physical event error. Source: area law,
 `09-amplification.tex`, lines 135–137 and 188–191. -/
 theorem norm_spectatorRootChannel_sub_self_le_exp_of_component_support
     (G : SimpleGraph ι) (a : ι) {k : Matrix (ι → Fin q) (ι → Fin q) ℂ}
     (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1)
-    (hk : k ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-        (Finset.univ.filter fun x ↦ G.Reachable a x))
+    (hk : k ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (componentFinset G a))
     {C c α : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1)
     (n : ℕ) (hn : Finset.univ.sup (G.dist a) ≤ n)
     (hε : ∀ l ≤ n, ‖k - ManyBody.regionExpectation (ManyBody.graphBall G a l) k‖ ≤
@@ -114,18 +114,9 @@ theorem norm_spectatorRootChannel_sub_self_le_exp_of_component_support
         ((2 + 8 * Real.sqrt C * Real.exp (c / 2)) *
           Real.exp (-(c / 2 * (l : ℝ) ^ α))) *
             ∑ z ∈ ManyBody.graphBall G a l, siteOscillation q z B := by
-  have hloc : localRootChannel (ManyBody.graphBall G a n) k B = spectatorRootChannel k B := by
-    apply localRootChannel_graphBall_eq_of_component_support G a _ hn
-    have hk' := hk
-    change IsSupportedOn _ _ at hk' ⊢
-    convert hk' using 1
-    ext z
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  calc
-    _ = ‖localRootChannel (ManyBody.graphBall G a n) k B - B‖ :=
-      congrArg (fun M : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ ↦ ‖M - B‖) hloc.symm
-    _ ≤ _ := norm_localRootChannel_sub_self_le_exp_sum_siteOscillation
-      (ManyBody.graphBall G a) (ManyBody.graphBall_mono G a) hk₀ hk₁ hC hc hα hα₁ n hε B
+  rw [← localRootChannel_graphBall_eq_of_component_support G a hk hn]
+  exact norm_localRootChannel_sub_self_le_exp_sum_siteOscillation
+    (ManyBody.graphBall G a) (ManyBody.graphBall_mono G a) hk₀ hk₁ hC hc hα hα₁ n hε B
 
 end ManyBody
 
@@ -134,48 +125,11 @@ end GraphChannelEventError
 section GraphChannelSpatialOmission
 
 set_option autoImplicit false
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 open QuantumCircuit Matrix MeasureTheory
 open scoped BigOperators ENNReal NNReal Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
 namespace ManyBody
-
-open Classical in
-/-- Localization tails at every radius force exact support on the anchor
-component: beyond the largest distance in the component the graph balls stop
-growing, while the tail tends to zero. Source: area law, `09-amplification.tex`,
-lines 135–137. -/
-theorem mem_supportedOperators_reachable_of_forall_tail
-    {ι : Type*} [Fintype ι] [DecidableEq ι] {q : ℕ}
-    (G : SimpleGraph ι) (a : ι) {k : Matrix (ι → Fin q) (ι → Fin q) ℂ}
-    {C c α : ℝ} (hc : 0 < c) (hα : 0 < α)
-    (hε : ∀ l : ℕ, ‖k - ManyBody.regionExpectation (ManyBody.graphBall G a l) k‖ ≤
-      C * Real.exp (-(c * (l : ℝ) ^ α))) :
-    k ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-        (Finset.univ.filter fun x ↦ G.Reachable a x) := by
-  classical
-  set n := Finset.univ.sup (G.dist a)
-  have hball (l : ℕ) (hl : n ≤ l) : ManyBody.graphBall G a l = ManyBody.graphBall G a n :=
-    Finset.coe_injective (by
-      rw [ManyBody.coe_graphBall_eq_reachable_of_sup_dist_le G a hl,
-        ManyBody.coe_graphBall_eq_reachable_of_sup_dist_le G a le_rfl])
-  have htend : Filter.Tendsto (fun l : ℕ => C * Real.exp (-(c * (l : ℝ) ^ α)))
-      Filter.atTop (nhds 0) := by
-    have h := ((tendsto_rpow_atTop hα).comp tendsto_natCast_atTop_atTop).const_mul_atTop hc
-    simpa using (Real.tendsto_exp_atBot.comp (Filter.tendsto_neg_atTop_atBot.comp h)).const_mul C
-  have hzero : ‖k - ManyBody.regionExpectation (ManyBody.graphBall G a n) k‖ ≤ 0 :=
-    ge_of_tendsto htend (Filter.eventually_atTop.mpr ⟨n, fun l hl => hball l hl ▸ hε l⟩)
-  have hk : ManyBody.regionExpectation (ManyBody.graphBall G a n) k = k :=
-    (sub_eq_zero.mp (norm_le_zero_iff.mp hzero)).symm
-  rw [← hk]
-  convert (ManyBody.regionExpectation_mem_supportedOperators (ManyBody.graphBall G a n) k) using 2
-  apply Finset.coe_injective
-  rw [ManyBody.coe_graphBall_eq_reachable_of_sup_dist_le G a le_rfl]
-  ext
-  simp
 
 /-- The prefactor `2 A₀ L` of the spatial omission bound, with `A₀ = 2 + 8 √C e^{c/2}` and
 `L = omittedAnchorTailConstant K μ (c / 2) (c / (4 · 2^α)) α`. Source: area law,
@@ -211,70 +165,54 @@ theorem channelOmissionExponent_pos {c : ℝ} (hc : 0 < c) (α : ℝ) :
   unfold channelOmissionExponent
   positivity
 
-open Classical in
-/-- **Uniform spatial decay of the omission defect, with explicit constants.** For every
-graph, finite family of component-supported effects with localization tails `C e^{-c l^α}`,
-retained predicate, spectator operator `B` on `S` and time `T`, the full/retained defect is
+/-- **Uniform spatial decay of the omission defect.** For every graph with balls of at most
+`K (l + 1)²` sites, every finite family of effects with at most `μ` anchors at
+each site and localization tails `C e^{-c l^α}`, every retained predicate, spectator operator `B`
+on `S` and time `T`, the operator-norm defect between the full and the retained word is
 integrable with expectation at most `D T |S| ‖B‖ e^{v T - γ r^α}`, where
 `D = channelOmissionPrefactor C K μ c α`, `v = channelOmissionRate C K μ c α` and
-`γ = channelOmissionExponent c α`. Source: area law, `09-amplification.tex`, lines 139–215. -/
+`γ = channelOmissionExponent c α` do not depend on the graph, the family, the observable or the
+time. The operator `B` may be non-Hermitian and the finite spectator may be empty. The same
+localization constants generate the event shells, the physical oscillation kernel, the growth of
+the retained word and the tail of the omitted anchors. Source: area law, `09-amplification.tex`,
+lines 139–215. -/
 theorem graph_integrable_and_integral_channelWordOmissionDefect_le
     {C K μ c α : ℝ} (hC : 0 ≤ C) (hK : 0 ≤ K) (hμ : 0 ≤ μ)
-    (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1) :
-    ∀ (ι κ Aux : Type*) [Fintype ι] [DecidableEq ι] [Fintype κ]
-      [Fintype Aux] [DecidableEq Aux] (q : ℕ) [NeZero q]
-      (G : SimpleGraph ι) (a : κ → ι) (k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ),
-      (∀ i, 0 ≤ k i) → (∀ i, k i ≤ 1) →
-      (∀ i, k i ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-          (Finset.univ.filter fun x ↦ G.Reachable (a i) x)) →
-      (∀ x l, ((ManyBody.graphBall G x l).card : ℝ) ≤ K * ((l : ℝ) + 1) ^ 2) →
-      (∀ x, ((Finset.univ.filter fun i : κ => a i = x).card : ℝ) ≤ μ) →
-      ∀ (N : ℕ), (∀ i, Finset.univ.sup (G.dist (a i)) ≤ N) →
-      (∀ i l, l ≤ N → ‖k i - ManyBody.regionExpectation (ManyBody.graphBall G (a i) l) (k i)‖ ≤
-        C * Real.exp (-(c * (l : ℝ) ^ α))) →
-      ∀ (P : κ → Prop) [DecidablePred P] (S : Finset ι)
-        (B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ),
-        (∀ x y : Aux, (Matrix.of fun σ τ => B (σ, x) (τ, y)) ∈
-          ManyBody.supportedOperators (fun _ ↦ Fin q) S) →
-        ∀ (r : ℝ), 0 ≤ r →
-          (∀ i, ¬ P i → ∀ s ∈ S, ENNReal.ofReal r < (G.edist (a i) s : ℝ≥0∞)) →
-          ∀ T : ℝ≥0,
-            Integrable (fun w : PoissonWord.Word κ =>
-              channelWordOmissionDefect k P (List.ofFn w.2) B) (PoissonWord.measure κ T) ∧
-            (∫ w : PoissonWord.Word κ,
-              channelWordOmissionDefect k P (List.ofFn w.2) B ∂PoissonWord.measure κ T) ≤
-              channelOmissionPrefactor C K μ c α * T * S.card * ‖B‖ *
-                Real.exp (channelOmissionRate C K μ c α * T -
-                  channelOmissionExponent c α * r ^ α) := by
-  have hkernel := graphChannelEventKernel_bounds_of_component_support hC hK hμ hc hα hα₁
+    (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1)
+    {ι κ Aux : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
+    [Fintype Aux] [DecidableEq Aux] {q : ℕ}
+    (G : SimpleGraph ι) (a : κ → ι) {k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ}
+    (hk₀ : ∀ i, 0 ≤ k i) (hk₁ : ∀ i, k i ≤ 1)
+    (hball : ∀ x l, ((ManyBody.graphBall G x l).card : ℝ) ≤ K * ((l : ℝ) + 1) ^ 2)
+    (hfiber : ∀ x, ((Finset.univ.filter fun i : κ => a i = x).card : ℝ) ≤ μ)
+    (htail : ∀ i (l : ℕ), ‖k i - regionExpectation (graphBall G (a i) l) (k i)‖ ≤
+      C * Real.exp (-(c * (l : ℝ) ^ α)))
+    (P : κ → Prop) [DecidablePred P] {S : Finset ι}
+    {B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ}
+    (hB : ∀ x y : Aux, (Matrix.of fun σ τ => B (σ, x) (τ, y)) ∈
+      ManyBody.supportedOperators (fun _ ↦ Fin q) S)
+    {r : ℝ} (hr : 0 ≤ r)
+    (hfar : ∀ i, ¬ P i → ∀ s ∈ S, ENNReal.ofReal r < (G.edist (a i) s : ℝ≥0∞)) (T : ℝ≥0) :
+    Integrable (fun w : PoissonWord.Word κ =>
+      channelWordOmissionDefect k P (List.ofFn w.2) B) (PoissonWord.measure κ T) ∧
+    (∫ w : PoissonWord.Word κ,
+      channelWordOmissionDefect k P (List.ofFn w.2) B ∂PoissonWord.measure κ T) ≤
+      channelOmissionPrefactor C K μ c α * T * S.card * ‖B‖ *
+        Real.exp (channelOmissionRate C K μ c α * T - channelOmissionExponent c α * r ^ α) := by
   have hv : 0 ≤ channelEventRowConstant C K μ c α := channelEventRowConstant_nonneg hμ C K c α
   have hβ : 0 < c / (4 * (2 : ℝ) ^ α) := by positivity
-  have htail := sum_omitted_graphBall_exponentialDistanceProfile_le
+  have homit := sum_omitted_graphBall_exponentialDistanceProfile_le
     hK hμ (half_pos hc) hβ hα hα₁
   unfold channelOmissionPrefactor channelOmissionRate channelOmissionExponent
   set v := channelEventRowConstant C K μ c α
   set L := omittedAnchorTailConstant K μ (c / 2) (c / (4 * (2 : ℝ) ^ α)) α
   set γ := min (c / 2) (c / (4 * (2 : ℝ) ^ α)) / 2
   set A₀ := 2 + 8 * Real.sqrt C * Real.exp (c / 2)
-  have hA₀ : 0 ≤ A₀ := by positivity
   have hL : 0 ≤ L := omittedAnchorTailConstant_nonneg hμ _ _ _ _
-  intro ι κ Aux _ _ _ _ _ q _ G a k hk₀ hk₁ hk hball hfiber N hN hε
-    P _ S B hB r hr hfar T
   classical
   let := ManyBody.graphPseudoEMetricSpace G
-  let a' (i : {i // P i}) := a i
+  let N := Finset.univ.sup fun i ↦ Finset.univ.sup (G.dist (a i))
   let k' (i : {i // P i}) := k i
-  have hfiber' (x : ι) :
-      ((Finset.univ.filter fun i : {i // P i} => a' i = x).card : ℝ) ≤ μ :=
-    (Nat.cast_le.mpr (card_anchor_fiber_subtype_le a P x)).trans (hfiber x)
-  obtain ⟨hrow, _⟩ := hkernel ι {i // P i} Aux q G a' k'
-    (fun i => hk₀ i) (fun i => hk₁ i) (fun i => by
-      have hi := hk i
-      change IsSupportedOn _ _ at hi ⊢
-      convert hi using 1
-      ext z
-      simp only [a', Finset.mem_filter, Finset.mem_univ, true_and])
-    hball hfiber' N (fun i => hN i) (fun i => hε i)
   let W (u : PoissonWord.Word {i // P i}) := spectatorRootChannelWord k' (List.ofFn u.2) B
   let d (u : PoissonWord.Word {i // P i}) (z : ι) := siteOscillation q z (W u)
   let F (u : PoissonWord.Word {i // P i}) (i : κ) :=
@@ -283,9 +221,10 @@ theorem graph_integrable_and_integral_channelWordOmissionDefect_le
     (c / (4 * (2 : ℝ) ^ α)) α z
   let E := Finset.univ.filter fun i => ¬ P i
   have hgrowth (t : ℝ≥0) (z : ι) :=
-    integrable_and_integral_siteOscillation_le_graphChannelEventKernel
-      G a' k' (fun i => hk₀ i) (fun i => hk₁ i) (fun i => hk i)
-      hC hc hα hα₁ hv N (fun i => hN i) (fun i => hε i) hrow S B hB t z
+    integrable_and_integral_siteOscillation_le_of_forall_tail
+      G (fun i : {i // P i} ↦ a i) (k := k') (fun i => hk₀ i) (fun i => hk₁ i) hC hK hμ hc hα hα₁
+      hball (fun x ↦ (Nat.cast_le.mpr (card_anchor_fiber_subtype_le a P x)).trans (hfiber x))
+      (fun i => htail i) hB t z
   have hdint (t : ℝ≥0) (z : ι) : Integrable (fun u => d u z)
       (PoissonWord.measure {i // P i} t) := (hgrowth t z).1
   have hdbound (t : ℝ≥0) (z : ι) :
@@ -308,7 +247,10 @@ theorem graph_integrable_and_integral_channelWordOmissionDefect_le
         apply Filter.Eventually.of_forall
         intro u
         exact norm_spectatorRootChannel_sub_self_le_exp_of_component_support
-          G (a i) (hk₀ i) (hk₁ i) (hk i) hC hc hα hα₁ N (hN i) (hε i) (W u)
+          G (a i) (hk₀ i) (hk₁ i)
+          (mem_supportedOperators_component_of_forall_tail G (a i) hc hα (htail i)) hC hc hα hα₁ N
+          (Finset.le_sup (f := fun i ↦ Finset.univ.sup (G.dist (a i))) (Finset.mem_univ i))
+          (fun l _ ↦ htail i l) (W u)
       _ = ∑ l ∈ Finset.range (N + 1), w l *
           ∑ z ∈ ManyBody.graphBall G (a i) l,
             ∫ u, d u z ∂PoissonWord.measure {i // P i} t := by
@@ -329,7 +271,7 @@ theorem graph_integrable_and_integral_channelWordOmissionDefect_le
   have hspatial : (∑ i ∈ E, ∑ l ∈ Finset.range (N + 1),
       Real.exp (-(c / 2) * (l : ℝ) ^ α) * ∑ z ∈ ManyBody.graphBall G (a i) l, p z) ≤
       L * S.card * Real.exp (-γ * r ^ α) :=
-    htail ι κ G a hball hfiber E S N r hr
+    homit ι κ G a hball hfiber E S N r hr
       (fun i hi => hfar i (Finset.mem_filter.mp hi).2)
   have hsum (s : ℝ) (hs : s ∈ Set.Ioc 0 (T : ℝ)) :
       (∑ i ∈ E, ∫ u, F u i ∂PoissonWord.measure {i // P i} (Real.toNNReal s)) ≤
@@ -366,46 +308,6 @@ theorem graph_integrable_and_integral_channelWordOmissionDefect_le
     _ = _ := by
       rw [setIntegral_const, Real.volume_real_Ioc_of_le T.coe_nonneg, sub_zero, smul_eq_mul]
       ring
-
-open Classical in
-/-- Uniform spatial decay for the expectation of the full/retained
-operator-norm defect. Every constant is chosen before the graph, all finite
-types, physical effects, retained predicate, cutoff, observable and time.
-The initial observable may be non-Hermitian and the finite spectator may be
-empty. The same localization constants generate the event shells, physical
-oscillation kernel, retained-word growth and omitted-anchor tail.
-Source: area law, `09-amplification.tex`, lines 139–215. -/
-theorem exists_integrable_and_integral_channelWordOmissionDefect_le
-    {C K μ c α : ℝ} (hC : 0 ≤ C) (hK : 0 ≤ K) (hμ : 0 ≤ μ)
-    (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1) :
-    ∃ D v γ : ℝ, 0 ≤ D ∧ 0 < v ∧ 0 < γ ∧
-      γ = min (c / 2) (c / (4 * (2 : ℝ) ^ α)) / 2 ∧
-      ∀ (ι κ Aux : Type*) [Fintype ι] [DecidableEq ι] [Fintype κ]
-        [Fintype Aux] [DecidableEq Aux] (q : ℕ) [NeZero q]
-        (G : SimpleGraph ι) (a : κ → ι) (k : κ → Matrix (ι → Fin q) (ι → Fin q) ℂ),
-        (∀ i, 0 ≤ k i) → (∀ i, k i ≤ 1) →
-        (∀ i, k i ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-            (Finset.univ.filter fun x ↦ G.Reachable (a i) x)) →
-        (∀ x l, ((ManyBody.graphBall G x l).card : ℝ) ≤ K * ((l : ℝ) + 1) ^ 2) →
-        (∀ x, ((Finset.univ.filter fun i : κ => a i = x).card : ℝ) ≤ μ) →
-        ∀ (N : ℕ), (∀ i, Finset.univ.sup (G.dist (a i)) ≤ N) →
-        (∀ i l, l ≤ N → ‖k i - ManyBody.regionExpectation (ManyBody.graphBall G (a i) l) (k i)‖ ≤
-          C * Real.exp (-(c * (l : ℝ) ^ α))) →
-        ∀ (P : κ → Prop) [DecidablePred P] (S : Finset ι)
-          (B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ),
-          (∀ x y : Aux, (Matrix.of fun σ τ => B (σ, x) (τ, y)) ∈
-            ManyBody.supportedOperators (fun _ ↦ Fin q) S) →
-          ∀ (r : ℝ), 0 ≤ r →
-            (∀ i, ¬ P i → ∀ s ∈ S, ENNReal.ofReal r < (G.edist (a i) s : ℝ≥0∞)) →
-            ∀ T : ℝ≥0,
-              Integrable (fun w : PoissonWord.Word κ =>
-                channelWordOmissionDefect k P (List.ofFn w.2) B) (PoissonWord.measure κ T) ∧
-              (∫ w : PoissonWord.Word κ,
-                channelWordOmissionDefect k P (List.ofFn w.2) B ∂PoissonWord.measure κ T) ≤
-                D * T * S.card * ‖B‖ * Real.exp (v * T - γ * r ^ α) :=
-  ⟨_, _, _, channelOmissionPrefactor_nonneg hμ C K c α, channelOmissionRate_pos hμ C K c α,
-    channelOmissionExponent_pos hc α, rfl,
-    graph_integrable_and_integral_channelWordOmissionDefect_le hC hK hμ hc hα hα₁⟩
 
 end ManyBody
 

@@ -3,7 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Algebra.PartialTrace
+module
+
+public import QICLean.Algebra.PartialTrace
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 
@@ -42,6 +46,8 @@ bound is replaced by `‖K‖`, which is at most `n` for the chain Hamiltonian o
   1D gapped local Hamiltonians*, arXiv:1307.5143v1, `algo53.tex`: boundary contractions,
   lines 409–417; Lemma `l:gluing`, lines 421–447.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker Matrix.Norms.L2Operator
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixTracePairing
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 import QICLean.Channel.Schwarz.TwoPositive
 
 /-!
@@ -36,6 +38,8 @@ in arXiv:1606.00608, Appendix C.4, lines 1980--1995.
 * M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 6.14.
 * arXiv:1606.00608, Appendix C.4, lines 1980--1995.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder BigOperators
 
@@ -217,22 +221,6 @@ theorem directSumDiagonalCompression_posSemidef
     (k : ι) :
     (directSumDiagonalCompression A k).PosSemidef := by
   exact hA.submatrix (Sigma.mk k)
-
-omit [Fintype ι] [(k : ι) → Fintype (n k)] [(k : ι) → DecidableEq (n k)] in
-/-- A block-diagonal matrix is positive semidefinite iff each of its diagonal blocks is: the
-canonical order on a finite direct sum of matrix algebras is entrywise, and this is the fact
-that realizes it inside the ambient block-diagonal embedding. -/
-theorem blockDiagonal'_posSemidef_iff [Finite ι] [∀ k, Finite (n k)]
-    (M : ∀ i, Matrix (n i) (n i) ℂ) :
-    (Matrix.blockDiagonal' M).PosSemidef ↔ ∀ i, (M i).PosSemidef := by
-  constructor
-  · intro h k
-    have hcomp := directSumDiagonalCompression_posSemidef
-      (A := directSumDiagonalEmbedding M) (directSumDiagonalEmbedding_apply M ▸ h) k
-    rwa [directSumDiagonalCompression_embedding] at hcomp
-  · intro h
-    rw [← directSumDiagonalEmbedding_apply M]
-    exact directSumDiagonalEmbedding_posSemidef h
 
 omit [Fintype ι] [DecidableEq ι] [(k : ι) → Fintype (n k)]
     [(k : ι) → DecidableEq (n k)] in

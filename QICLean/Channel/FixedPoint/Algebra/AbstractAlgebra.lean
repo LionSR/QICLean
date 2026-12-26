@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+module
+
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
+public import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Algebra.Matrix.MatrixTracePairing
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Fixed points of abstract unital Schwarz maps
@@ -28,6 +31,8 @@ admit a Kraus representation.
   Equation (6.60); local source
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1395--1417.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix

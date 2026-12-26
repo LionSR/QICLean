@@ -3,16 +3,21 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.DirectSum.Module
-import Mathlib.Algebra.Star.Subalgebra
-import Mathlib.Algebra.Star.TensorProduct
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.Kronecker
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.RingTheory.MatrixAlgebra
-import QICLean.Algebra.Matrix.MatrixReindex
+module
+
+public import Mathlib.Algebra.DirectSum.Module
+public import Mathlib.Algebra.Star.Subalgebra
+public import Mathlib.Algebra.Star.TensorProduct
+public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.RingTheory.MatrixAlgebra
+public import Mathlib.Algebra.Star.Pi
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.Tactic.Linter.HaveILetI
+public import QICLean.Init.EmptyIndex
 import QICLean.Algebra.StarSubalgebra.BlockForm
+import Mathlib.Algebra.Star.UnitaryStarAlgAut
 
 /-!
 # Direct-sum products and multiplicities of commuting star-subalgebras
@@ -43,6 +48,8 @@ multiplicity equation for arbitrary commuting star-subalgebras of $M_I(\mathbb{C
 * M. M. Wolf, *Quantum Channels & Operations: A Guided Tour* (2012), Eq. (1.39) and Theorem 6.14.
 -/
 
+@[expose] public section
+
 open scoped TensorProduct Kronecker Matrix DirectSum
 
 namespace StarSubalgebra
@@ -63,7 +70,9 @@ section BlockProj
 
 variable (eA : A ≃⋆ₐ[ℂ] ∀ μ : α, Matrix (Fin (n μ)) (Fin (n μ)) ℂ)
 
-private noncomputable def singleBlockHom (μ : α) :
+/-- The block `μ` of a direct sum of full matrix algebras, embedded in the ambient algebra through
+`eA.symm`. -/
+noncomputable def singleBlockHom (μ : α) :
     Matrix (Fin (n μ)) (Fin (n μ)) ℂ →⋆ₙₐ[ℂ] C where
   toFun a := (eA.symm (Pi.single μ a) : C)
   map_zero' := by simp
@@ -195,7 +204,9 @@ theorem star_jointBlockProj (μ : α) (ν : β) :
   rw [jointBlockProj, star_mul, star_blockProj, star_blockProj]
   exact (hAB _ (blockProj_mem eA μ) _ (blockProj_mem eB ν)).symm.eq
 
-private noncomputable def blockPairTensorMap (μ : α) (ν : β) :
+/-- The multiplication map `a ⊗ b ↦ a * b` from the tensor product of the blocks `μ` and `ν` of two
+commuting subalgebras to the ambient algebra. -/
+noncomputable def blockPairTensorMap (μ : α) (ν : β) :
     Matrix (Fin (n μ)) (Fin (n μ)) ℂ ⊗[ℂ] Matrix (Fin (m ν)) (Fin (m ν)) ℂ →⋆ₙₐ[ℂ] C :=
   let fA := singleBlockHom eA μ; let fB := singleBlockHom eB ν
   let lin : Matrix (Fin (n μ)) (Fin (n μ)) ℂ ⊗[ℂ] Matrix (Fin (m ν)) (Fin (m ν)) ℂ →ₗ[ℂ] C :=
@@ -286,7 +297,9 @@ theorem blockPairMulMap_mul_eq_zero_of_ne {μ₁ μ₂ : α} {ν₁ ν₂ : β} 
     mul_assoc, ← mul_assoc (jointBlockProj eA eB μ₁ ν₁), jointBlockProj_mul hAB,
     ite_eq_right hnot, zero_mul, mul_zero]
 
-private noncomputable def activeBlockPairSumHom [Fintype α] [Fintype β]
+/-- The sum of the multiplication maps over the pairs of blocks whose joint projection is nonzero,
+as a star homomorphism onto the join of the two commuting subalgebras. -/
+noncomputable def activeBlockPairSumHom [Fintype α] [Fintype β]
     [DecidablePred (fun p : α × β ↦ jointBlockProj eA eB p.1 p.2 ≠ 0)] :
     (∀ p : {p : α × β // jointBlockProj eA eB p.1 p.2 ≠ 0},
       Matrix (Fin (n p.val.1) × Fin (m p.val.2))
@@ -318,7 +331,7 @@ private noncomputable def activeBlockPairSumHom [Fintype α] [Fintype β]
           ← Finset.smul_sum, hone]
       map_star' := fun _ ↦ by simp only [Pi.star_apply, map_star, star_sum] }
   ambient.codRestrict (A ⊔ B) fun X ↦
-    (A ⊔ B).sum_mem fun p _ ↦ blockPairMulMap_mem_sup hAB eA eB p.val.1 p.val.2 (X p)
+    (A ⊔ B).sum_mem fun p _ ↦ by exact blockPairMulMap_mem_sup hAB eA eB p.val.1 p.val.2 (X p)
 
 private theorem activeBlockPairSumHom_apply_kronecker [Fintype α] [Fintype β]
     [DecidablePred (fun p : α × β ↦ jointBlockProj eA eB p.1 p.2 ≠ 0)] (a : A) (b : B) :
@@ -375,7 +388,7 @@ noncomputable def commutingSupEquivPiMatrix [Finite α] [Finite β] :
   classical
   haveI := Fintype.ofFinite α; haveI := Fintype.ofFinite β
   exact (StarAlgEquiv.ofBijective (activeBlockPairSumHom hAB eA eB)
-    (activeBlockPairSumHom_bijective hAB eA eB)).symm
+    (by exact activeBlockPairSumHom_bijective hAB eA eB)).symm
 
 open scoped Classical in
 /-- The inverse of `commutingSupEquivPiMatrix` sums the active block-pair multiplication images. -/

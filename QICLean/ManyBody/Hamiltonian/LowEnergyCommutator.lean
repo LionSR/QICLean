@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Spectral.LowEnergy.Basis.OffDiagonal
+module
+
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Dynamics.MetricGraph
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
+public import QICLean.ManyBody.Sites.GraphBall
 import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
 import QICLean.ManyBody.Hamiltonian.GaussianFilterMetric
-import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
+import QICLean.ManyBody.Dynamics.GraphPropagation
 
 /-!
 # Low-energy commutators of filtered terms
@@ -32,6 +37,8 @@ sections) and `LowEnergyMetricCommutator.lean`. Changes: namespace `ManyBody`; t
 `Φ : Interaction X T` on `Config X`; the gap stated as `IsGapped`, with the Hermiticity of the
 Hamiltonian derived from that of the terms.
 -/
+
+@[expose] public section
 
 noncomputable section
 
@@ -92,7 +99,6 @@ theorem norm_starProjection_mul_gaussianFilteredTerm_mul_one_sub_le {q ΔE : ℝ
     ‖(groundSpace H E₀).starProjection *
         toEuclideanCLM (n := n) (𝕜 := ℂ) (gaussianFilteredTerm q ΔE H W) *
         (1 - (groundSpace H E₀).starProjection)‖ ≤ ‖W‖ * Real.exp (-q / 2) := by
-  have hgapE := ((isGapped_iff_eigenvalues hH).mp hgap).2
   set P := (groundSpace H E₀).starProjection
   have hP : star P = P := (isSelfAdjoint_starProjection _).star_eq
   have hstar : star (toEuclideanCLM (n := n) (𝕜 := ℂ) (gaussianFilteredTerm q ΔE H W)) =
@@ -117,7 +123,6 @@ theorem norm_groundCompression_commutator_le {q ΔE : ℝ} (hq : 0 ≤ q) (hΔE 
         groundCompression H E₀ B * groundCompression H E₀ W‖ ≤
       ‖gaussianFilteredTerm q ΔE H W * B - B * gaussianFilteredTerm q ΔE H W‖ +
         2 * ‖W‖ * ‖B‖ * Real.exp (-q / 2) := by
-  have hgapE := ((isGapped_iff_eigenvalues hH).mp hgap).2
   have hlow := norm_one_sub_starProjection_mul_gaussianFilteredTerm_mul_le hq hΔE hH hgap W
   have hhigh := norm_starProjection_mul_gaussianFilteredTerm_mul_one_sub_le hq hΔE hH hgap W
   rw [← groundCompression_gaussianFilteredTerm (ΔE := ΔE) hq hH E₀ W]
@@ -242,7 +247,6 @@ theorem norm_groundCompression_commutator_le_graphNeighborhood (Kg : ℝ) (kg : 
             2 * ‖W‖ * Real.exp (-(τ * ΔE) ^ 2 / (2 * q))) +
         2 * ‖W‖ * ‖B‖ * Real.exp (-q / 2) := by
   have hH : Φ.hamiltonian.IsHermitian := Interaction.isHermitian_hamiltonian hHerm
-  have hgapE := ((isGapped_iff_eigenvalues hH).mp hgap).2
   exact
   (norm_groundCompression_commutator_le hq hΔE hH hgap W B).trans <| add_le_add_left
     (norm_commutator_gaussianFilteredTerm_le_of_disjoint G Φ hHerm R hDiam vR
@@ -308,7 +312,7 @@ theorem norm_groundCompression_commutator_le_graphSeparation
     change 4 * vR * |b₀| * Real.exp (2 * 1 * R) * |t| - 1 * m ≤ v * τ - m / 2
     simp only [mul_one, one_mul]
     dsimp [v] at *
-    nlinarith [Nat.cast_nonneg (α := ℝ) m]
+    linarith [Nat.cast_nonneg (α := ℝ) m]
   have hfilter := norm_commutator_gaussianFilteredTerm_le (ΔE := Δ) hq hH W B hT
     (show 0 ≤ 4 * (S.card : ℝ) * ‖W‖ * ‖B‖ * Real.exp (-(γ * m)) by positivity) hloc
   have hfiltered : ‖gaussianFilteredTerm q Δ Φ.hamiltonian W * B -
@@ -316,10 +320,10 @@ theorem norm_groundCompression_commutator_le_graphSeparation
       (4 * (S.card : ℝ) + 2) * ‖W‖ * ‖B‖ * Real.exp (-(γ * m)) := by
     refine hfilter.trans ?_
     have := mul_le_mul_of_nonneg_left e2 (show 0 ≤ 2 * ‖W‖ * ‖B‖ by positivity)
-    nlinarith
+    linarith
   refine (norm_groundCompression_commutator_le hq hΔ hH hgap W B).trans ?_
   have := mul_le_mul_of_nonneg_left e3 (show 0 ≤ 2 * ‖W‖ * ‖B‖ by positivity)
-  nlinarith
+  linarith
 
 
 /-- Physical support separation gives exponential low-energy decay in an arbitrary
@@ -361,7 +365,6 @@ theorem norm_groundCompression_commutator_le_metricSeparation
       groundCompression Φ.hamiltonian E₀ B * groundCompression Φ.hamiltonian E₀ W‖ ≤
       (4 * (T.card : ℝ) + 4) * ‖W‖ * ‖B‖ *
         Real.exp (-(γ * (Nat.ceil (ℓ / R) : ℝ))) at hg
-  have hv : 0 < v := by dsimp [v]; positivity
   have hγ : 0 < γ := lt_min (by norm_num) (div_pos hΔ (by positivity))
   refine hg.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
   apply Real.exp_le_exp.mpr

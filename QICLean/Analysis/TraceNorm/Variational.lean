@@ -3,11 +3,17 @@ Copyright (c) 2026 Sirui Lu and TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.Isometry.PolarUnitaryCorrection
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Algebra.Matrix.MatrixAux
 import Mathlib.Algebra.Order.Chebyshev
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Variational unitary formula and Hilbert--Schmidt comparison for the trace norm
@@ -51,6 +57,8 @@ Chapter 8, Section 8.1: norm properties
 variational characterization Eq. (8.11)
 (Notes/WolfNoteTexSource/ch08_distance_measures.tex lines 170–202).
 -/
+
+@[expose] public section
 
 section Variational
 

@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Matrix.MatrixAux
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.Complex.Order
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # The action of a finite Kraus family
@@ -21,6 +27,8 @@ linear-map versions, and the unitality and trace-preservation conditions on the 
   adjoint unitality of trace-preserving Kraus families.
 * `Kraus.trace_mul_map_eq_trace_adjointMap_mul`: `tr(ρ · E(X)) = tr(E†(ρ) · X)`.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 

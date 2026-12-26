@@ -3,12 +3,14 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Basic
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Matrix.Order
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Douglas factorization theorem
@@ -19,7 +21,7 @@ and to a quadratic domination `AA† ≤ λ²BB†`.
 
 The Moore-Penrose pseudoinverse witness `C = pinv(B)·A`
 is constructed via `supportInv`; it satisfies the support constraint
-`supportProj(B·B†)·C = C` and is the unique minimizer of the
+`ran C ⊆ ran B†`, is the unique factor that does, and minimizes the
 operator norm `‖C‖`.
 
 ## Main results
@@ -32,12 +34,15 @@ operator norm `‖C‖`.
 * `pinv_norm_minimal` : `‖pinv(B)·A‖ ≤ ‖C‖` for any factorization `A = BC`
 * `norm_pinv_mul_B_le_one` : `‖pinv(B)·B‖ ≤ 1` (contraction)
 * `factorization_unique` : uniqueness under the range constraint
+* `existsUnique_factorization` : the unique factor with its kernel, range and norm
 
 ## References
 
 * [M. Wolf, *Quantum Channels & Operations*, Theorem at
   Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex line 88][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder Matrix.Norms.L2Operator
 open Matrix
@@ -114,96 +119,11 @@ theorem mul_pinv_eq_supportProj {n : Type*} [Fintype n] [DecidableEq n]
 theorem, witnessed by the squared norm of the factor. -/
 theorem le_norm_sq_mul_of_factorization (A B C : Mat) (hA : A = B * C) :
     A * Aᴴ ≤ (‖C‖ ^ 2 : ℝ) • (B * Bᴴ) := by
-  rw [hA]
-  rw [Matrix.le_iff]
-  have h_BCstar : (B * C) * (B * C)ᴴ = B * (C * Cᴴ) * Bᴴ := by
-    simp [Matrix.mul_assoc, Matrix.conjTranspose_mul]
-  rw [h_BCstar]
-  have h_herm : ((‖C‖ ^ 2 : ℝ) • (B * Bᴴ) - B * (C * Cᴴ) * Bᴴ).IsHermitian := by
-    have hBB : (B * Bᴴ).IsHermitian := (Matrix.posSemidef_self_mul_conjTranspose B).isHermitian
-    have hCC : (C * Cᴴ).IsHermitian := (Matrix.posSemidef_self_mul_conjTranspose C).isHermitian
-    have h_s : IsSelfAdjoint (‖C‖ ^ 2 : ℝ) := IsSelfAdjoint.all _
-    have h1 : ((‖C‖ ^ 2 : ℝ) • (B * Bᴴ)).IsHermitian := hBB.smul h_s
-    have h2 : (B * (C * Cᴴ) * Bᴴ).IsHermitian := by
-      have h2' : (B * (C * Cᴴ) * Bᴴ)ᴴ = B * (C * Cᴴ) * Bᴴ := by
-        simp [Matrix.mul_assoc]
-      simpa [Matrix.IsHermitian] using h2'
-    exact h1.sub h2
-  have h_nonneg : ∀ x, 0 ≤ star x ⬝ᵥ
-      (((‖C‖ ^ 2 : ℝ) • (B * Bᴴ) - B * (C * Cᴴ) * Bᴴ) *ᵥ x) := by
-    intro x
-    set y := Bᴴ *ᵥ x
-    set z := Cᴴ *ᵥ y
-    have hy_nonneg : 0 ≤ star y ⬝ᵥ y := dotProduct_star_self_nonneg y
-    have hz_nonneg : 0 ≤ star z ⬝ᵥ z := dotProduct_star_self_nonneg z
-    have hy_im_zero : (star y ⬝ᵥ y).im = 0 :=
-      (Complex.nonneg_iff.mp hy_nonneg).2.symm
-    have hz_im_zero : (star z ⬝ᵥ z).im = 0 :=
-      (Complex.nonneg_iff.mp hz_nonneg).2.symm
-    have h_BBstar : star x ⬝ᵥ ((B * Bᴴ) *ᵥ x) = star y ⬝ᵥ y := by
-      rw [← Matrix.mulVec_mulVec x B Bᴴ]
-      exact star_dotProduct_mulVec B x (Bᴴ *ᵥ x)
-    have h_BCCBstar : star x ⬝ᵥ ((B * (C * Cᴴ) * Bᴴ) *ᵥ x) = star z ⬝ᵥ z := by
-      calc
-        star x ⬝ᵥ ((B * (C * Cᴴ) * Bᴴ) *ᵥ x) =
-            star x ⬝ᵥ (B *ᵥ ((C * Cᴴ) *ᵥ (Bᴴ *ᵥ x))) := by
-          simp [← Matrix.mulVec_mulVec, Matrix.mul_assoc]
-        _ = star (Bᴴ *ᵥ x) ⬝ᵥ ((C * Cᴴ) *ᵥ (Bᴴ *ᵥ x)) :=
-          star_dotProduct_mulVec B x _
-        _ = star (Bᴴ *ᵥ x) ⬝ᵥ (C *ᵥ (Cᴴ *ᵥ (Bᴴ *ᵥ x))) := by
-          rw [← Matrix.mulVec_mulVec (Bᴴ *ᵥ x) C Cᴴ]
-        _ = star (Cᴴ *ᵥ (Bᴴ *ᵥ x)) ⬝ᵥ (Cᴴ *ᵥ (Bᴴ *ᵥ x)) :=
-          star_dotProduct_mulVec C (Bᴴ *ᵥ x) _
-    have h_norm_bound : (star z ⬝ᵥ z).re ≤ ‖C‖ ^ 2 * (star y ⬝ᵥ y).re := by
-      have h := re_star_dotProduct_mulVec_le_opNorm_sq Cᴴ y
-      have h_norm_Cstar : ‖Cᴴ‖ = ‖C‖ := Matrix.l2_opNorm_conjTranspose C
-      rw [h_norm_Cstar] at h
-      simpa [z] using h
-    have h_val : star x ⬝ᵥ
-        (((‖C‖ ^ 2 : ℝ) • (B * Bᴴ) - B * (C * Cᴴ) * Bᴴ) *ᵥ x) =
-        ((‖C‖ ^ 2 : ℝ) • (star y ⬝ᵥ y)) - (star z ⬝ᵥ z) := by
-      calc
-        star x ⬝ᵥ (((‖C‖ ^ 2 : ℝ) • (B * Bᴴ) - B * (C * Cᴴ) * Bᴴ) *ᵥ x) =
-            star x ⬝ᵥ (((‖C‖ ^ 2 : ℝ) • (B * Bᴴ)) *ᵥ x -
-              (B * (C * Cᴴ) * Bᴴ) *ᵥ x) := by rw [sub_mulVec]
-        _ = (star x ⬝ᵥ (((‖C‖ ^ 2 : ℝ) • (B * Bᴴ)) *ᵥ x)) -
-            (star x ⬝ᵥ ((B * (C * Cᴴ) * Bᴴ) *ᵥ x)) := by
-          simp [dotProduct, Finset.sum_sub_distrib, mul_sub]
-        _ = (star x ⬝ᵥ (((‖C‖ ^ 2 : ℝ) • (B * Bᴴ)) *ᵥ x)) - star z ⬝ᵥ z := by
-          rw [h_BCCBstar]
-        _ = ((‖C‖ ^ 2 : ℝ) • (star x ⬝ᵥ ((B * Bᴴ) *ᵥ x))) - star z ⬝ᵥ z := by
-          simp [smul_mulVec]
-        _ = ((‖C‖ ^ 2 : ℝ) • (star y ⬝ᵥ y)) - star z ⬝ᵥ z := by rw [h_BBstar]
-    rw [h_val]
-    have h_smul_re : ((‖C‖ ^ 2 : ℝ) • (star y ⬝ᵥ y)).re =
-        (‖C‖ ^ 2) * (star y ⬝ᵥ y).re := by
-      have h_eq : ((‖C‖ ^ 2 : ℝ) • (star y ⬝ᵥ y)) =
-          ((‖C‖ : ℂ) * ((‖C‖ : ℂ) * (star y ⬝ᵥ y))) := by
-        simp [sq, mul_assoc]
-      rw [h_eq, Complex.mul_re, Complex.mul_re]
-      simp [sq]
-      ring
-    have h_smul_im : ((‖C‖ ^ 2 : ℝ) • (star y ⬝ᵥ y)).im =
-        (‖C‖ ^ 2) * (star y ⬝ᵥ y).im := by
-      have h_eq : ((‖C‖ ^ 2 : ℝ) • (star y ⬝ᵥ y)) =
-          ((‖C‖ : ℂ) * ((‖C‖ : ℂ) * (star y ⬝ᵥ y))) := by
-        simp [sq, mul_assoc]
-      rw [h_eq, Complex.mul_im, Complex.mul_im]
-      simp [sq]
-      ring
-    have h_re : (((‖C‖ ^ 2 : ℝ) • (star y ⬝ᵥ y)) - (star z ⬝ᵥ z)).re =
-        (‖C‖ ^ 2) * (star y ⬝ᵥ y).re - (star z ⬝ᵥ z).re := by
-      rw [Complex.sub_re, h_smul_re]
-    have h_im : (((‖C‖ ^ 2 : ℝ) • (star y ⬝ᵥ y)) - (star z ⬝ᵥ z)).im = 0 := by
-      rw [Complex.sub_im, h_smul_im, hy_im_zero, hz_im_zero]
-      ring
-    rw [Complex.nonneg_iff]
-    constructor
-    · rw [h_re]
-      nlinarith [h_norm_bound, (Complex.nonneg_iff.mp hy_nonneg).1,
-        (Complex.nonneg_iff.mp hz_nonneg).1]
-    · rw [h_im]
-  exact Matrix.PosSemidef.of_dotProduct_mulVec_nonneg h_herm h_nonneg
+  subst hA
+  have h := CStarAlgebra.star_right_conjugate_le_norm_smul B (C * star C)
+    (IsSelfAdjoint.mul_star_self C)
+  rw [CStarRing.norm_self_mul_star, ← pow_two] at h
+  simpa only [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_mul, Matrix.mul_assoc] using h
 
 /-- Quadratic domination `A * Aᴴ ≤ μ • (B * Bᴴ)` forces the columns of `A`
 into the support of `B * Bᴴ`: the support projection of `B * Bᴴ` fixes `A`. -/
@@ -331,91 +251,37 @@ theorem pinv_mul_B_herm (B : Mat) : (pinv B * B)ᴴ = pinv B * B := by
 
 /-- `B⁺ * B` is an orthogonal projection (idempotent and Hermitian), hence a
 contraction: `‖B⁺ * B‖ ≤ 1`. -/
-theorem norm_pinv_mul_B_le_one (B : Mat) : ‖pinv B * B‖ ≤ 1 := by
-  let P := pinv B * B
-  have hP_idem : P * P = P := pinv_mul_B_idem B
-  have hP_herm : Pᴴ = P := pinv_mul_B_herm B
-  -- Projection: ⟨y,P·y⟩ = ⟨P·y,P·y⟩
-  have h_proj (y : Fin D → ℂ) : dotProduct (star y) (mulVec P y) =
-      dotProduct (star (mulVec P y)) (mulVec P y) := by
-    calc
-      dotProduct (star y) (mulVec P y) = dotProduct (star y) (mulVec (P * P) y) := by rw [hP_idem]
-      _ = dotProduct (star y) (mulVec P (mulVec P y)) := by rw [Matrix.mulVec_mulVec]
-      _ = dotProduct (star (mulVec (Pᴴ) y)) (mulVec P y) := by
-        rw [star_dotProduct_mulVec P y (mulVec P y)]
-      _ = dotProduct (star (mulVec P y)) (mulVec P y) := by rw [hP_herm]
-  -- I-P is also a projection
-  let IP := 1 - P
-  have hIP_idem : IP * IP = IP := by
-    calc
-      (1 - P) * (1 - P) = 1 - P - P + P * P := by noncomm_ring
-      _ = 1 - P := by rw [hP_idem]; abel
-  have hIP_herm : IPᴴ = IP := by dsimp [IP]; simp [hP_herm]
-  -- ‖P·y‖² ≤ ‖y‖² via 0 ≤ ⟨y,(I-P)·y⟩ = ⟨y,y⟩−⟨y,P·y⟩
-  have h_contract (y : Fin D → ℂ) :
-      RCLike.re (dotProduct (star (mulVec P y)) (mulVec P y)) ≤
-      RCLike.re (dotProduct (star y) y) := by
-    -- 0 ≤ ⟨y,(I-P)·y⟩ = ⟨(I-P)·y,(I-P)·y⟩
-    have h_nonneg_IP : 0 ≤ dotProduct (star y) (mulVec IP y) := by
-      calc
-        dotProduct (star y) (mulVec IP y) =
-            dotProduct (star y) (mulVec (IP * IP) y) := by rw [hIP_idem]
-        _ = dotProduct (star y) (mulVec IP (mulVec IP y)) := by rw [Matrix.mulVec_mulVec]
-        _ = dotProduct (star (mulVec (IPᴴ) y)) (mulVec IP y) := by
-          rw [star_dotProduct_mulVec IP y (mulVec IP y)]
-        _ = dotProduct (star (mulVec IP y)) (mulVec IP y) := by rw [hIP_herm]
-        _ ≥ 0 := dotProduct_star_self_nonneg _
-    -- ⟨y,(I-P)·y⟩ = ⟨y,y⟩ − ⟨y,P·y⟩
-    have h_expand : dotProduct (star y) (mulVec IP y) =
-        dotProduct (star y) y - dotProduct (star y) (mulVec P y) := by
-      calc
-        dotProduct (star y) (mulVec IP y) = dotProduct (star y) (mulVec (1 - P) y) := rfl
-        _ = dotProduct (star y) (mulVec 1 y - mulVec P y) := by rw [Matrix.sub_mulVec]
-        _ = dotProduct (star y) (y - mulVec P y) := by simp
-        _ = dotProduct (star y) y - dotProduct (star y) (mulVec P y) := by
-          rw [dotProduct_sub]
-    rw [h_expand] at h_nonneg_IP
-    -- h_nonneg_IP: 0 ≤ star y·y - star y·(P·y) in ℂ order
-    -- Extract real parts: 0 ≤ re(star y·y) - re(star y·(P·y))
-    have h_re : 0 ≤ RCLike.re (dotProduct (star y) y) -
-        RCLike.re (dotProduct (star y) (mulVec P y)) := by
-      -- From 0 ≤ a - b in ℂ, we get 0 ≤ re(a) - re(b)
-      have h := (Complex.nonneg_iff.mp h_nonneg_IP).1
-      -- h: 0 ≤ RCLike.re (star y·y - star y·(P·y))
-      simpa [Complex.sub_re] using h
-    -- re(star y·(P·y)) = re(star(P·y)·(P·y)) [by h_proj]
-    rw [h_proj y] at h_re
-    linarith
-  apply l2_opNorm_le_of_forall (by norm_num : (0 : ℝ) ≤ 1)
-  intro x
-  have h_bound : RCLike.re (dotProduct (star (mulVec P x)) (mulVec P x)) ≤
-      RCLike.re (dotProduct (star x) x) := h_contract x
-  have h_norm_sq_Px : RCLike.re (dotProduct (star (mulVec P x)) (mulVec P x)) =
-      ‖(EuclideanSpace.equiv (Fin D) ℂ).symm (mulVec P x)‖ ^ 2 :=
-    re_star_dotProduct_self_eq_norm_sq (mulVec P x)
-  have h_norm_sq_x : RCLike.re (dotProduct (star x) x) =
-      ‖(EuclideanSpace.equiv (Fin D) ℂ).symm x‖ ^ 2 :=
-    re_star_dotProduct_self_eq_norm_sq x
-  rw [h_norm_sq_Px, h_norm_sq_x] at h_bound
-  nlinarith [norm_nonneg ((EuclideanSpace.equiv (Fin D) ℂ).symm x)]
+theorem norm_pinv_mul_B_le_one (B : Mat) : ‖pinv B * B‖ ≤ 1 :=
+  IsStarProjection.norm_le ⟨pinv_mul_B_idem B, pinv_mul_B_herm B⟩
 
 /-! ### Norm minimality of the pseudoinverse factorization -/
 
 /-- Norm minimality of the pseudoinverse factorization: for every factor `C`
 with `A = B * C`, the pseudoinverse witness satisfies `‖B⁺ * A‖ ≤ ‖C‖`. -/
 theorem pinv_norm_minimal (A B C : Mat) (hA : A = B * C) : ‖pinv B * A‖ ≤ ‖C‖ := by
-  by_cases hCzero : ‖C‖ = 0
-  · have hC : C = 0 := norm_eq_zero.mp hCzero
-    rw [hC, mul_zero] at hA
-    rw [hA, mul_zero]
-    simp
-  · have hpos : 0 < ‖C‖ := lt_of_le_of_ne (norm_nonneg C) (Ne.symm hCzero)
-    rw [hA]
-    calc
-      ‖pinv B * (B * C)‖ = ‖(pinv B * B) * C‖ := by simp [Matrix.mul_assoc]
-      _ ≤ ‖pinv B * B‖ * ‖C‖ := Matrix.l2_opNorm_mul _ _
-      _ ≤ 1 * ‖C‖ := by nlinarith [norm_pinv_mul_B_le_one B]
-      _ = ‖C‖ := by simp
+  calc
+    ‖pinv B * A‖ = ‖(pinv B * B) * C‖ := by rw [hA, Matrix.mul_assoc]
+    _ ≤ ‖pinv B * B‖ * ‖C‖ := Matrix.l2_opNorm_mul _ _
+    _ ≤ ‖C‖ := mul_le_of_le_one_left (norm_nonneg C) (norm_pinv_mul_B_le_one B)
+
+/-- The squared norm of `B⁺ * A` bounds every admissible constant from below:
+`A * Aᴴ ≤ μ • (B * Bᴴ)` with `0 ≤ μ` implies `‖B⁺ * A‖² ≤ μ`. -/
+theorem norm_pinv_mul_sq_le (A B : Mat) {μ : ℝ} (hμ : 0 ≤ μ)
+    (hle : A * Aᴴ ≤ μ • (B * Bᴴ)) : ‖pinv B * A‖ ^ 2 ≤ μ := by
+  have hconj : (pinv B * A) * star (pinv B * A) ≤
+      μ • ((pinv B * B) * star (pinv B * B)) := by
+    have h := star_right_conjugate_le_conjugate hle (pinv B)
+    simpa only [star_mul, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_mul,
+      Matrix.mul_assoc, Matrix.mul_smul, Matrix.smul_mul] using h
+  calc
+    ‖pinv B * A‖ ^ 2 = ‖(pinv B * A) * star (pinv B * A)‖ := by
+      rw [CStarRing.norm_self_mul_star, pow_two]
+    _ ≤ ‖μ • ((pinv B * B) * star (pinv B * B))‖ :=
+      CStarAlgebra.norm_le_norm_of_le_of_nonneg hconj (mul_star_self_nonneg _)
+    _ = μ * ‖pinv B * B‖ ^ 2 := by
+      rw [norm_smul, Real.norm_of_nonneg hμ, CStarRing.norm_self_mul_star, pow_two]
+    _ ≤ μ := mul_le_of_le_one_right hμ
+      (pow_le_one₀ (norm_nonneg _) (norm_pinv_mul_B_le_one B))
 
 /-! ## Uniqueness of the factorization under the support constraint -/
 
@@ -475,5 +341,23 @@ theorem factorization_unique (A B C₁ C₂ : Mat) (hA₁ : A = B * C₁) (hA₂
     _ = pinv B * (B * C₂) := by rw [hA₂]
     _ = (pinv B * B) * C₂ := by simp [Matrix.mul_assoc]
     _ = C₂ := pinv_mul_B_mul_C_eq_C C₂ B hC₂_range
+
+/-- The factor in **Douglas' theorem** (Wolf, *Quantum Channels & Operations*, Theorem at
+`Notes/WolfNoteTexSource/ch05_schwarz_inequalities.tex` line 88, "Moreover" part): if
+`ran A ⊆ ran B`, there is a unique `C` with `A = B C`, `ker A ⊆ ker C`, `ran C ⊆ ran Bᴴ` and
+`‖C‖² = min {μ ≥ 0 | A Aᴴ ≤ μ B Bᴴ}`. It is `C = B⁺ A`. -/
+theorem existsUnique_factorization (A B : Mat) (hAB : A.mulVecLin.range ≤ B.mulVecLin.range) :
+    ∃! C : Mat, A = B * C ∧ A.mulVecLin.ker ≤ C.mulVecLin.ker ∧
+      C.mulVecLin.range ≤ Bᴴ.mulVecLin.range ∧
+      IsLeast {μ : ℝ | 0 ≤ μ ∧ A * Aᴴ ≤ μ • (B * Bᴴ)} (‖C‖ ^ 2) := by
+  have hA : A = B * (pinv B * A) := (factorization_pinv A B hAB).symm
+  have hrange : (pinv B * A).mulVecLin.range ≤ Bᴴ.mulVecLin.range := by
+    rw [pinv, Matrix.mul_assoc, Matrix.mulVecLin_mul]
+    exact LinearMap.range_comp_le_range _ _
+  refine ⟨pinv B * A, ⟨hA, ?_, hrange, ⟨sq_nonneg _, le_norm_sq_mul_of_factorization A B _ hA⟩,
+    fun μ hμ ↦ norm_pinv_mul_sq_le A B hμ.1 hμ.2⟩,
+    fun C hC ↦ factorization_unique A B C _ hC.1 hA hC.2.2.1 hrange⟩
+  rw [Matrix.mulVecLin_mul]
+  exact LinearMap.ker_le_ker_comp _ _
 
 end Douglas

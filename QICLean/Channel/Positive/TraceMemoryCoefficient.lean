@@ -1,10 +1,17 @@
 /-
 Copyright (c) 2026 Sirui Lu and QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Sirui Lu, QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Positive.TraceNormContractionCoefficient
+public import QICLean.Channel.Basic
 import QICLean.Analysis.TraceNorm.TraceDistance
-import QICLean.Channel.Positive.TraceNormContractionCoefficient
 import QICLean.Channel.TraceNormContractivity
+import QICLean.Analysis.TraceNorm.JordanSupport
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Trace-memory coefficient
@@ -17,6 +24,8 @@ trace-preserving maps.
 See Pathirana, *Asymptotic Replacement for Quantum Channel Products*
 (arXiv:2605.00157), Section 2.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 

@@ -3,12 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.KrausMap.KrausRank
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Topology.Order.Compact
+public import QICLean.Algebra.Matrix.MatrixRankBaseChange
 import QICLean.Analysis.Optimization.HermitianMatrixCone
-import QICLean.Channel.Choi.Jamiolkowski
-import QICLean.Channel.KrausMap.KrausRank
 import QICLean.Channel.PSDConeAutomorphism.CyclicCornerPerturbation
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Topology.Order.Compact
 
 /-!
 # Rank reduction at the boundary of a positive matrix pencil
@@ -26,6 +28,8 @@ its Choi-face coordinates remain explicit hypotheses.
 Adapted from TNLean, `TNLean/Algebra/PositivePencilBoundary.lean` at commit
 `841877a27d` (Apache-2.0; imports updated for QICLean).
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder Matrix.Norms.Frobenius Topology
 open SemidefiniteProgram Topology
@@ -123,22 +127,6 @@ theorem exists_posSemidef_rank_lt_on_trace_zero_line {D : ℕ}
   change (F t).rank < A.rank
   omega
 
-private theorem rank_isometric_congruence {α : Type*} [Fintype α]
-    {r : ℕ} (V : Matrix α (Fin r) ℂ) (hV : Vᴴ * V = 1)
-    (B : Matrix (Fin r) (Fin r) ℂ) : (V * B * Vᴴ).rank = B.rank := by
-  have hRecover : Vᴴ * (V * B * Vᴴ) * V = B := by
-    calc
-      Vᴴ * (V * B * Vᴴ) * V = (Vᴴ * V) * B * (Vᴴ * V) := by
-        simp only [Matrix.mul_assoc]
-      _ = B := by rw [hV, Matrix.one_mul, Matrix.mul_one]
-  apply le_antisymm
-  · exact (Matrix.rank_mul_le_left (V * B) Vᴴ).trans (Matrix.rank_mul_le_right V B)
-  · calc
-      B.rank = (Vᴴ * (V * B * Vᴴ) * V).rank := congrArg Matrix.rank hRecover.symm
-      _ ≤ (V * B * Vᴴ).rank :=
-        (Matrix.rank_mul_le_left (Vᴴ * (V * B * Vᴴ)) V).trans
-          (Matrix.rank_mul_le_right Vᴴ (V * B * Vᴴ))
-
 /-- A trace-zero Hermitian direction inside an isometrically represented
 positive face reaches a matrix of smaller rank. The ambient matrix may
 be singular. The isometry and face coordinates are supplied explicitly;
@@ -161,9 +149,9 @@ theorem exists_posSemidef_rank_lt_on_isometric_face {D r : ℕ}
   · calc
       (V * G * Vᴴ + t • (V * J * Vᴴ)).rank = (G + t • J).rank := by
         rw [← hExpand]
-        exact rank_isometric_congruence V hV _
+        exact Matrix.rank_mul_mul_eq_of_mul_eq_one hV hV _
       _ < G.rank := hRank
-      _ = (V * G * Vᴴ).rank := (rank_isometric_congruence V hV G).symm
+      _ = (V * G * Vᴴ).rank := (Matrix.rank_mul_mul_eq_of_mul_eq_one hV hV G).symm
 
 end Matrix
 
@@ -207,8 +195,8 @@ private theorem exists_channel_choiRank_lt_on_supported_line
   refine ⟨t, ht, hChannel, ?_⟩
   change (ChoiRectangular.choiMatrix (F + (t : ℂ) • K)).rank <
     (ChoiRectangular.choiMatrix F).rank
-  rw [hChoi, hChoiF, Matrix.rank_isometric_congruence V hV,
-    Matrix.rank_isometric_congruence V hV]
+  rw [hChoi, hChoiF, Matrix.rank_mul_mul_eq_of_mul_eq_one hV hV,
+    Matrix.rank_mul_mul_eq_of_mul_eq_one hV hV]
   exact hRank
 
 /-- An annihilating direction supported inside a channel's Choi face gives

@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Spectral.Eigenvalue.KyFanNorm
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 
 /-!
 # Mass of the leading weights of a distribution with bounded entropy
@@ -27,6 +29,8 @@ section "Matrix Product States", lines 526–535, eq. `k0Ent`. At line 528 the s
 * `Matrix.one_half_le_sum_eigenvalues_of_exp_two_mul_vonNeumannEntropy_le`: the same statement
   for the eigenvalues of a density matrix.
 -/
+
+@[expose] public section
 
 open Real
 open scoped ComplexOrder
@@ -65,7 +69,7 @@ theorem one_half_le_sum_of_exp_two_mul_probabilityEntropy_le
       rw [hkdef, ← nsmul_eq_mul, ← Finset.sum_const]
       exact Finset.sum_le_sum fun a ha => hT a ha b hb
     rw [le_div_iff₀ (by positivity)]
-    nlinarith
+    linarith
   -- Each such weight contributes at least `p b * log (2 k)` to the entropy.
   have hterm : ∀ b ∉ T, p b * log (2 * k) ≤ negMulLog (p b) := by
     intro b hb
@@ -121,7 +125,7 @@ theorem one_half_le_kyFanNorm_of_exp_two_mul_vonNeumannEntropy_le
     (hk : Real.exp (2 * vonNeumannEntropy ρ hρ.isHermitian) / 2 ≤ k) :
     1 / 2 ≤ hρ.isHermitian.kyFanNorm k := by
   classical
-  set hA := hρ.isHermitian with hAdef
+  set hA := hρ.isHermitian
   set p : Fin (Fintype.card n) → ℝ := fun a ↦ hA.eigenvalues₀ a with hp
   have hp0 : ∀ a, 0 ≤ p a := by
     intro a

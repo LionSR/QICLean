@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Data.Fin.Tuple.Embedding
-import QICLean.Circuit.Geometry.Ring
-import QICLean.Circuit.Protocol.Teleportation.Round
-import QICLean.ManyBody.Sites.Placement.PlaceAlong
+module
+
+public import Mathlib.Data.Fin.Tuple.Embedding
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Protocol.Teleportation.Round
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import QICLean.ManyBody.Sites.Lattice.Ring
 
 /-!
 # Teleportation chains between distant sites
@@ -64,6 +67,8 @@ composed circuit; the permutation matrices are `ManyBody.sitePermOp`.
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), eq. (16) and paragraph "Tree-RG circuit with
   measurements".
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 
@@ -293,11 +298,6 @@ variable {N : ℕ} [NeZero N]
 section Offsets
 
 open Fin.NatCast
-
-theorem add_natCast_injective (a : Fin N) {j k : ℕ} (hj : j < N) (hk : k < N)
-    (h : a + (j : Fin N) = a + (k : Fin N)) : j = k := by
-  have := congrArg Fin.val (add_left_cancel h)
-  rwa [Fin.val_cast_of_lt hj, Fin.val_cast_of_lt hk] at this
 
 theorem add_natCast_succ (a : Fin N) (j : ℕ) :
     a + (j : Fin N) + 1 = a + ((j + 1 : ℕ) : Fin N) := by

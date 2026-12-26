@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
 
 /-!
@@ -30,6 +33,8 @@ This is the version needed later for projected multiplications on ranges of idem
 maps. The more general completely positive contractive projection theorem is not
 formalized here.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix

@@ -3,13 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Projection.PosSemidefSupport
+module
+
+public import QICLean.Analysis.Projection.PosSemidefSupport
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Normed.Group.Bounded
+public import Mathlib.Topology.Instances.Matrix
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Algebra.Matrix.MatrixAux
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Normed.Group.Bounded
-import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Order comparison with the spectral support projection
@@ -30,26 +32,13 @@ order scale across all pairs
 (`exists_pos_sub_smul_posSemidef_of_isCompact_of_common_kernel`).
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 namespace Matrix
 
 variable {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n ℂ}
-
-/-- The existing spectral support projection is the indicator of the nonzero
-spectrum applied to the same Hermitian matrix. ALVV, arXiv:1602.08828v2,
-Section 6.1, lines 1457–1460. -/
-theorem IsHermitian.supportProj_eq_cfc (hA : A.IsHermitian) :
-    hA.supportProj = cfc (fun x : ℝ ↦ if x ≠ 0 then 1 else 0) A := by
-  rw [hA.cfc_eq]
-  unfold Matrix.IsHermitian.supportProj Matrix.IsHermitian.cfc
-  rw [Unitary.conjStarAlgAut_apply]
-  congr 2
-  ext i j
-  by_cases hij : i = j
-  · subst j
-    by_cases hi : hA.eigenvalues i = 0 <;> simp [hi]
-  · simp [Matrix.diagonal_apply_ne _ hij]
 
 /-- The spectral support projection is a star projection on any finite index
 space. ALVV, arXiv:1602.08828v2, Section 6.1, lines 1457–1460. -/
@@ -64,7 +53,6 @@ theorem PosSemidef.le_supportProj_of_norm_le_one (hA : A.PosSemidef)
     (hnorm : ‖A‖ ≤ 1) : A ≤ hA.supportProj := by
   cases isEmpty_or_nonempty n with
   | inl hn =>
-    have := hn
     exact le_of_eq (Subsingleton.elim _ _)
   | inr hn =>
     have := hn

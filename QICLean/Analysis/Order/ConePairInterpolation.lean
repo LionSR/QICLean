@@ -3,9 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Topology.Algebra.Group.Pointwise
+public import Mathlib.Analysis.LocallyConvex.WithSeminorms
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import QICLean.Analysis.Order.ConeNormBound
 import QICLean.Analysis.Order.ConeDualRatios
 import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Topology.Algebra.Group.Pointwise
+import Mathlib.Analysis.Convex.Cone.Dual
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Rank-two interpolation of cone pairs
@@ -16,6 +23,8 @@ continuous linear map built from two dual functionals. Finite-dimensional
 salient closed cones admit a functional strictly positive away from zero.
 This yields the strict interpolation step behind Wolf, Theorem 8.19.
 -/
+
+@[expose] public section
 
 open scoped Pointwise
 
@@ -75,7 +84,7 @@ private theorem cone_add_mem_interior (z : F) (hz : z ∈ K)
   · exact (isOpenMap_add_left z) _ isOpen_interior
 
 /-- Positive scaling preserves interior membership of cone vectors. -/
-private theorem cone_pos_smul_mem_interior {w : F} (hw : w ∈ interior (K : Set F))
+theorem cone_pos_smul_mem_interior {w : F} (hw : w ∈ interior (K : Set F))
     {r : ℝ} (hr : 0 < r) : r • w ∈ interior (K : Set F) := by
   have h : r • (K : Set F) ⊆ (K : Set F) := by
     rintro _ ⟨u, hu, rfl⟩

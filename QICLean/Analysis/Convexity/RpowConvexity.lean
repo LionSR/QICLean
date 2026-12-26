@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.IntegralRepresentation
+public import QICLean.Init.EmptyIndex
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.RingInverseOrder
+import Aesop.Main
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Order
 
 /-!
@@ -46,6 +51,8 @@ whose right-hand side is positive since `x - y` is self-adjoint.
 * [carlen2010] Eric A. Carlen, "Trace inequalities and quantum entropies: An
   introductory course" (Lemma 2.8)
 -/
+
+@[expose] public section
 
 open Set
 open scoped NNReal

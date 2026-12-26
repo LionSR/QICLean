@@ -3,9 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Circuit.Model.Protocol
+public import QICLean.Circuit.Model.Unitary
 import Mathlib.LinearAlgebra.Center
-import QICLean.Circuit.Model.Protocol
-import QICLean.Circuit.Model.Unitary
 import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
@@ -106,6 +108,8 @@ conversion from a nonzero vector.
 * arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), paragraphs "Preparations using measurements",
   "Long-range MPS using measurements" and "Tree-RG circuit with measurements".
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexOrder
@@ -498,11 +502,6 @@ theorem UnitaryCircuit.rounds_toCircuit {X : S → Type} [∀ s, Fintype (X s)]
   obtain ⟨L, hL, rfl⟩ := List.mem_map.mp hn
   have := (Layer.nonempty_unique_index_of_forall_isUnitary (c.isUnitary L hL)).some
   exact L.branching_eq_zero
-
-namespace Circuit
-
-
-end Circuit
 
 /-! ### Deterministic conversions -/
 

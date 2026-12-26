@@ -3,14 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Sites.Dyadic.DyadicLayers
-import Mathlib.Topology.Order.DenselyOrdered
-import Mathlib.Topology.Algebra.Ring.Real
-import Mathlib.Topology.Constructions.SumProd
-import Mathlib.Analysis.Convex.Basic
-import Mathlib.LinearAlgebra.AffineSpace.Midpoint
-import Mathlib.Analysis.Convex.Topology
-import Mathlib.Order.Interval.Set.Disjoint
+module
+
+public import QICLean.ManyBody.Sites.Dyadic.DyadicLayers
+public import Mathlib.Topology.Order.DenselyOrdered
+public import Mathlib.Topology.Algebra.Ring.Real
+public import Mathlib.Topology.Constructions.SumProd
+public import Mathlib.Analysis.Convex.Basic
+public import Mathlib.LinearAlgebra.AffineSpace.Midpoint
+public import Mathlib.Analysis.Convex.Topology
+public import Mathlib.Order.Interval.Set.Disjoint
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Closures of dyadic cells and layers
@@ -27,6 +30,8 @@ September 24, 2026, Section 11, `prop:two-families` and
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently proved from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 namespace ManyBody
 
@@ -77,7 +82,6 @@ theorem dyadicCellCorner_mem_closure (o : ℝ × ℝ) (ℓ : ℕ)
   have hbound (a : ℝ) (i : ℤ) (e : Fin 2) :
       a + (2 : ℝ) ^ ℓ * ((i : ℝ) + e.val) ∈
         Set.Icc (a + (2 : ℝ) ^ ℓ * i) (a + (2 : ℝ) ^ ℓ * (i + 1)) := by
-    have he0 : (0 : ℝ) ≤ e.val := Nat.cast_nonneg _
     have he1 : (e.val : ℝ) ≤ 1 := by exact_mod_cast (show e.val ≤ 1 by omega)
     have ht : 0 < (2 : ℝ) ^ ℓ := by positivity
     constructor <;> nlinarith
@@ -103,7 +107,6 @@ of its upper-right corner. Source: area-law Section 11, lines 299–310. -/
 theorem dyadicCellCorner_lt (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ) :
     (dyadicCellCorner o ℓ z (0, 0)).1 < (dyadicCellCorner o ℓ z (1, 1)).1 ∧
       (dyadicCellCorner o ℓ z (0, 0)).2 < (dyadicCellCorner o ℓ z (1, 1)).2 := by
-  have ht : 0 < (2 : ℝ) ^ ℓ := by positivity
   constructor <;> norm_num [dyadicCellCorner]
 
 /-- The interior of a dyadic cell is the open rectangle spanned by its extreme

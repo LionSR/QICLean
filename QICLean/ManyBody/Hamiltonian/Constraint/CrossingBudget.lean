@@ -3,10 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncation
-import QICLean.ManyBody.Sites.Cut
+module
+
+public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncation
+public import QICLean.ManyBody.Sites.Cut
+public import Mathlib.Combinatorics.SimpleGraph.Density
 import QICLean.ManyBody.Sites.GraphBoundary
-import Mathlib.Combinatorics.SimpleGraph.Density
 
 /-!
 # Crossing supports and cut budgets
@@ -49,16 +51,13 @@ are QICLean's `ManyBody.cutLogBudget_compl` and `Entropy.one_le_cutLogBudget`.
   formalized from the manuscript; no upstream Lean proof text is reused.
 -/
 
+@[expose] public section
+
 namespace ManyBody
 
 open QuantumCircuit
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-/-- The connected component of `a`, as a finite set. -/
-noncomputable def componentFinset (G : SimpleGraph ι) (a : ι) : Finset ι := by
-  classical
-  exact Finset.univ.filter fun x => G.Reachable a x
 
 /-- **The designated support** after truncation (`eq:quasilocal-variable-radius`,
 `03-quasilocal.tex`, lines 417–424): `N_r(a)` with `r = max {r₀, ⌊d/2⌋}` when
@@ -82,8 +81,7 @@ theorem truncationRadius_eq_of_mem_crossingTerms {κ : Type*} [Fintype κ]
   obtain ⟨⟨x, hxD, hxX⟩, -⟩ := ManyBody.mem_crossingTerms.mp hi
   have hfin : ManyBody.setEdist G S₀ (a i) ≠ ⊤ := by
     intro htop
-    simp only [designatedSupport, htop, ite_true, componentFinset, Finset.mem_filter,
-      Finset.mem_univ, true_and] at hxD
+    simp only [designatedSupport, htop, ite_true, mem_componentFinset] at hxD
     have : ManyBody.setEdist G S₀ (a i) ≤ G.edist (a i) x := ManyBody.setEdist_le_edist (hX hxX)
     rw [htop, top_le_iff] at this
     exact SimpleGraph.edist_ne_top_iff_reachable.mpr hxD this
@@ -212,7 +210,6 @@ theorem cutLogBudget_designatedSupport_le {κ : Type*} [Fintype κ] {q : ℕ} (h
   set R := (r₀ : ℝ) + 1
   have hR : 1 ≤ R := by simp only [R]; linarith [(Nat.cast_nonneg r₀ : (0 : ℝ) ≤ r₀)]
   set b : ℝ := ((G.interedges X Xᶜ).card : ℝ)
-  have hb : 0 ≤ b := Nat.cast_nonneg _
   -- Each crossing term is at most `(1 + K_b L)² R⁴`.
   have hterm : ∀ i ∈ ManyBody.crossingTerms (fun i ↦ designatedSupport G S₀ r₀ (a i)) X,
       Real.log (Real.exp 1 * (q : ℝ) ^ (designatedSupport G S₀ r₀ (a i)).card) ^ 2 ≤
@@ -225,8 +222,7 @@ theorem cutLogBudget_designatedSupport_le {κ : Type*} [Fintype κ] {q : ℕ} (h
     have hR2 : 1 ≤ R ^ 2 := one_le_pow₀ hR
     have h1 : 1 + Real.log ((q : ℝ) ^ (designatedSupport G S₀ r₀ (a i)).card) ≤
         (1 + Kb * L) * R ^ 2 := by
-      have : Kb * L * R ^ 2 = Kb * L * ((r₀ : ℝ) + 1) ^ 2 := rfl
-      nlinarith [mul_nonneg hKb hL]
+      linarith [mul_nonneg hKb hL]
     calc (1 + Real.log ((q : ℝ) ^ (designatedSupport G S₀ r₀ (a i)).card)) ^ 2
         ≤ ((1 + Kb * L) * R ^ 2) ^ 2 := pow_le_pow_left₀ (by positivity) h1 2
       _ = (1 + Kb * L) ^ 2 * R ^ 4 := by ring
@@ -251,7 +247,7 @@ theorem cutLogBudget_designatedSupport_le {κ : Type*} [Fintype κ] {q : ℕ} (h
         Real.log (Real.exp 1 * (q : ℝ) ^ (designatedSupport G S₀ r₀ (a i)).card) ^ 2
       ≤ 1 + K * b * R ^ 6 := by linarith
     _ ≤ max 1 K * R ^ 6 + max 1 K * b * R ^ 6 := by
-        have : (1 : ℝ) ≤ max 1 K * R ^ 6 := by nlinarith
+        have : (1 : ℝ) ≤ max 1 K * R ^ 6 := by nlinarith only [hR6, hM1]
         have : K * b * R ^ 6 ≤ max 1 K * b * R ^ 6 := by gcongr
         linarith
     _ = max 1 K * (1 + b) * R ^ 6 := by ring
@@ -271,10 +267,10 @@ theorem le_of_cutBudget_le {C C₁ C₂ B n D b : ℝ} (hC : 0 ≤ C) (hC₁ : 0
     have h1 := Nat.ceil_lt_add_one (by positivity : (0 : ℝ) ≤ C₁ * L ^ 2)
     have h2 : 2 ≤ 2 / Real.log 2 ^ 2 * L ^ 2 := by
       rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
-      nlinarith [pow_le_pow_left₀ hl2.le hL2 2]
-    nlinarith
-  have hnD : 1 ≤ n * D := by nlinarith
-  have hb' : 1 + b ≤ (1 + C₂) * (n * D) := by nlinarith
+      linarith [pow_le_pow_left₀ hl2.le hL2 2]
+    linarith
+  have hnD : 1 ≤ n * D := by nlinarith only [hn, hD]
+  have hb' : 1 + b ≤ (1 + C₂) * (n * D) := by linarith
   refine hB.trans ?_
   calc C * (1 + b) * (((⌈C₁ * L ^ 2⌉₊ : ℕ) : ℝ) + 1) ^ 6
       ≤ C * ((1 + C₂) * (n * D)) * ((C₁ + 2 / Real.log 2 ^ 2) * L ^ 2) ^ 6 := by
@@ -295,17 +291,14 @@ theorem truncatedConstraint_of_setEdist_eq_top {q : ℕ} {G : SimpleGraph ι} {S
     truncatedConstraint q G S₀ r₀ a k = k := by
   simp [truncatedConstraint, ha]
 
-open Classical in
 /-- **The truncated constraint acts on its designated support** (`03-quasilocal.tex`,
 lines 419–424): the ball expectation acts on the ball, and a retained constraint acting on
 the component of its anchor acts on the designated component. -/
 theorem truncatedConstraint_mem_supportedOperators {q : ℕ} (G : SimpleGraph ι)
     (S₀ : Finset ι) (r₀ : ℕ) (a : ι) {k : Matrix (ι → Fin q) (ι → Fin q) ℂ}
-    (hk : k ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-        (Finset.univ.filter fun x ↦ G.Reachable a x)) :
+    (hk : k ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (componentFinset G a)) :
     truncatedConstraint q G S₀ r₀ a k ∈
-      ManyBody.supportedOperators (fun _ ↦ Fin q) (designatedSupport G S₀ r₀ a : Finset ι) := by
-  classical
+      ManyBody.supportedOperators (fun _ ↦ Fin q) (designatedSupport G S₀ r₀ a) := by
   unfold truncatedConstraint designatedSupport
   split_ifs with h
   · exact hk

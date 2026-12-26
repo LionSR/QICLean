@@ -3,14 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.ManyBody.Sites.RegionMatrix
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Channel.Schmidt.SurprisalMoment
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+public import QICLean.ManyBody.Sites.Placement.Basic
 import QICLean.ManyBody.Sites.RegionUnion
-import QICLean.ManyBody.Sites.RegionMatrix
-import QICLean.Algebra.Matrix.MatrixTracePairing
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Analysis.TraceNorm.TraceDistance
 import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Channel.Schmidt.SurprisalMoment
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
 import QICLean.Entropy.VonNeumann.SpectralTail
 
 /-!
@@ -29,6 +31,8 @@ is retained there as a specialization.
 Moved from TNLean, `TNLean/MPS/Tensor/VaryingBond/SequentialTruncation.lean` at commit `021ba0bd19`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexOrder Kronecker
@@ -85,6 +89,11 @@ theorem trace_regionState_eq_one {D : Finset V} {φ : EuclideanSpace ℂ (Config
   rw [trace_regionState, hφ]
   simp
 
+/-- A system of sites with a unit vector has a configuration. -/
+theorem nonempty_config_of_norm_eq_one {φ : EuclideanSpace ℂ (Config X)} (hφ : ‖φ‖ = 1) :
+    Nonempty (Config X) :=
+  not_isEmpty_iff.mp fun _ ↦ by simp [Subsingleton.elim φ 0] at hφ
+
 variable [∀ v, DecidableEq (X v)]
 
 /-- The entropy `S_Ω(D)` of the regional state of `Ω` on `D`. -/
@@ -127,7 +136,7 @@ theorem partialTraceRight_regionState_union {B C : Finset V} (hBC : Disjoint B C
     partialTraceRight ((regionState Ω (B ∪ C)).submatrix (regionUnionEquiv hBC).symm
       (regionUnionEquiv hBC).symm) = regionState Ω B := by
   classical
-  refine eq_of_forall_trace_mul_eq fun N ↦ ?_
+  refine Matrix.ext_iff_trace_mul_right.mpr fun N ↦ ?_
   rw [trace_partialTraceRight_mul, trace_regionState_submatrix_mul, ← inner_place]
   have h : (N ⊗ₖ (1 : Matrix (RegionConfig X C) (RegionConfig X C) ℂ)).submatrix
       (regionUnionEquiv hBC) (regionUnionEquiv hBC) =
@@ -185,7 +194,7 @@ theorem regionState_toEuclideanLin_of_mem_supportedOperators {S : Finset V}
   have hmul (A B : Matrix (Config X) (Config X) ℂ) (x : EuclideanSpace ℂ (Config X)) :
       toEuclideanLin A (toEuclideanLin B x) = toEuclideanLin (A * B) x := by
     simp [toLpLin_apply, mulVec_mulVec]
-  refine eq_of_forall_trace_mul_eq fun N ↦ ?_
+  refine Matrix.ext_iff_trace_mul_right.mpr fun N ↦ ?_
   have hc := commute_of_mem_supportedOperators_of_disjoint hU
     (place_mem_supportedOperators (D := D) N) hSD
   rw [← inner_place, ← inner_place, ← LinearMap.adjoint_inner_right,
@@ -216,29 +225,15 @@ end Entropy
 
 section
 
-
 section SequentialTruncation
 
 open Matrix
 
 open scoped ComplexOrder InnerProductSpace Kronecker
 
-
 namespace Entropy
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {n : V → ℕ}
-
-/-- A lift from a smaller region is a lift from any larger region. -/
-theorem exists_localLift_eq_localLift_of_subset {D D' : Finset V} (hDD : D ⊆ D')
-    (K : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D)
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D) ℂ) :
-    ∃ K' : Matrix (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D')
-        (ManyBody.RegionConfig (fun v ↦ Fin (n v)) D') ℂ,
-      ManyBody.place D K = ManyBody.place D' K' := by
-  rcases isEmpty_or_nonempty (∀ v, Fin (n v)) with _ | ⟨⟨σ₀⟩⟩
-  · exact ⟨0, Subsingleton.elim _ _⟩
-  · exact ManyBody.exists_eq_place_of_mem_supportedOperators
-      ((ManyBody.place_mem_supportedOperators K).mono hDD)
 
 omit [Fintype V] in
 private theorem conjTranspose_mul_self_of_isStarProjection {D : Finset V}

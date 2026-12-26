@@ -1,9 +1,13 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.TraceMemoryDephasing
+module
+
+public import QICLean.Channel.Positive.TraceMemoryDephasing
 import QICLean.Channel.KrausMap.SupportCompletion
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # Periodic qubit reset and flip
@@ -13,6 +17,8 @@ Example 3 of Pathirana, *Asymptotic Replacement for Quantum Channel Products*.
 Alternating this channel with a reset gives exact two-step forgetting but the
 mean of the moving density states is not fixed by the mean channel.
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 
@@ -24,7 +30,8 @@ local notation "Qubit" => Matrix (Fin 2) (Fin 2) ℂ
 local notation "QubitMap" => Module.End ℂ Qubit
 local notation "P " i:max => (Matrix.single (i : Fin 2) i (1 : ℂ) : Qubit)
 
-private def qubitSwapBasis : Fin 2 ≃ Fin 2 := Equiv.swap 0 1
+/-- The exchange of the two basis states of a qubit. -/
+def qubitSwapBasis : Fin 2 ≃ Fin 2 := Equiv.swap 0 1
 
 /-- Dephase a qubit in the coordinate basis and interchange the populations. -/
 def qubitDephasedFlip : QubitMap :=

@@ -3,8 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.KrausMap.ConditionNumberInterpolation
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Analysis.Support.ProjectiveUpperScale
-import QICLean.Channel.KrausMap.ConditionNumberInterpolation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Order.ProjectionQuadraticBound
+import QICLean.Channel.KrausMap.SupportCompletion
 
 /-!
 # Full-rank completion of a pair on a common support
@@ -15,6 +21,8 @@ positive map recovers the pair. The normalization therefore preserves
 both Löwner scale comparisons. This permits the use of Wolf's full-rank
 condition-number lemma (8.93) without changing the ambient index type.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder Matrix.Norms.L2Operator
 
@@ -60,9 +68,8 @@ theorem singleKrausMap_cfc_sqrt_projectivePairNormalize {A B : Mat}
   let S := hA.isHermitian.cfc Real.sqrt
   let P := hA.supportProj
   have hBP : B * P = B := hA.isHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le hk
-  have hPB : P * B = B := by
-    simpa only [conjTranspose_mul, hA.supportProj_isHermitian.eq, hB.isHermitian.eq, P]
-      using congrArg conjTranspose hBP
+  have hPB : P * B = B :=
+    hA.isHermitian.supportProj_mul_eq_self_of_mulVec_kernel_le hB.isHermitian hk
   have hSK : S * K = P := hA.cfc_sqrt_mul_supportInvSqrt
   have hKS : K * S = P := hA.supportInvSqrt_mul_cfc_sqrt
   have hSP : S * P = S := hA.cfc_sqrt_mul_supportProj

@@ -3,10 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Hermitian.CornerCompression
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import QICLean.Channel.Schwarz.Basic
+module
+
+public import QICLean.Algebra.Hermitian.CornerCompression
 import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Projection corners for cyclic decompositions
@@ -25,6 +26,8 @@ corner and the corresponding ambient notion of irreducibility.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 6.6]
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix Finset Complex
 
@@ -36,10 +39,10 @@ def PreservesCorner {D : ℕ} (P : MatrixAlg D) (T : MatrixEnd D) : Prop :=
 def cornerRestriction {D : ℕ} (P : MatrixAlg D) (T : MatrixEnd D)
     (hInv : PreservesCorner P T) :
     cornerSubmodule P →ₗ[ℂ] cornerSubmodule P where
-  toFun X := ⟨T X.1, by
-    change P * T X.1 * P = T X.1
-    have hX : P * X.1 * P = X.1 := X.2
-    have h := hInv X.1
+  toFun X := ⟨T X.val, by
+    change P * T X.val * P = T X.val
+    have hX : P * X.val * P = X.val := X.property
+    have h := hInv X.val
     rw [hX] at h
     exact h⟩
   map_add' X Y := by

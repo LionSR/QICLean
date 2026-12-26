@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Basic.Complex.Basic
-import QICLean.Algebra.Word.WordMultiplicity
-import Mathlib.Logic.Equiv.Option
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import QICLean.Algebra.Word.WordMultiplicity
+public import Mathlib.Logic.Equiv.Option
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # One distinguished frequency in the original word family
@@ -20,6 +23,8 @@ Source: AKLV, arXiv:1301.1162v1, Lemma 4.2 (`l:agsp`), lines 604--635.
 This identity retains every ordered-word multiplicity and imposes no independence
 condition on the operator family.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

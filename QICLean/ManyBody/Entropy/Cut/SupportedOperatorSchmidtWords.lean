@@ -3,11 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
 import QICLean.Algebra.OperatorSchmidt.Bounds
 import QICLean.ManyBody.Entropy.Filter.ChainEnergy
 import QICLean.ManyBody.Sites.OperatorSchmidtRank
-import QICLean.ManyBody.Entropy.Cut.RegionalViability
 import QICLean.Analysis.Subspace.ViableSubspaceTensorTransport
 
 /-!
@@ -29,8 +30,10 @@ printed at LVV line 584 would have rank at most one; the correction and a
 positive-contraction example are recorded in
 `docs/paper-gaps/lvv13_paired_matrix_decomposition.tex`.
 
-Also includes the merged declarations for: Tensor coordinates of two disjoint regions.
+The module also treats: Tensor coordinates of two disjoint regions.
 -/
+
+@[expose] public section
 
 section SupportedOperatorSchmidtWordsSection
 

@@ -3,11 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Representation.Partition.ReplicaWeight
+public import QICLean.Representation.Permutation.SchurSurprisal
+public import QICLean.Representation.SchurWeyl.HookDimension
+public import QICLean.Representation.TensorPower.Action
 import QICLean.Analysis.FunctionalCalculus.OrthogonalResolutionCfc
-import QICLean.Representation.Partition.ReplicaWeight
 import QICLean.ManyBody.Replica.Label.SubsystemTransport
-import QICLean.Representation.Permutation.SchurSurprisal
 import QICLean.Representation.TensorPower.SchurLabelCommutation
+import QICLean.Representation.SchurWeyl.BranchProbability
 
 /-!
 # The replica metrics
@@ -41,27 +46,10 @@ separate statements. The proofs are written from the paper; no Lean source was a
 * `TensorPower.exists_replicaMetric_comparison`.
 -/
 
+@[expose] public section
+
 open Matrix PermutationRepresentation
 open scoped MatrixOrder ComplexOrder
-
-namespace PermutationRepresentation
-
-variable {G X : Type*} [Group G] [Fintype G] [Fintype X] [DecidableEq X]
-
-/-- A label observable is the image of a central element of the group algebra. -/
-theorem labelObservable_eq_groupAlgebraRep (φ : G →* Equiv.Perm X) (f : IrrepLabel G → ℝ) :
-    labelObservable φ f = groupAlgebraRep φ (∑ l, (f l : ℂ) • IrrepLabel.centralIdem l) := by
-  rw [labelObservable, map_sum]
-  simp only [map_smul, labelProj]
-
-omit [Fintype X] [DecidableEq X] in
-theorem sum_smul_centralIdem_mem_center (f : IrrepLabel G → ℝ) :
-    ∑ l, (f l : ℂ) • IrrepLabel.centralIdem l ∈
-      Subalgebra.center ℂ (MonoidAlgebra ℂ G) :=
-  Subalgebra.sum_mem _ fun l _ =>
-    Subalgebra.smul_mem _ (IrrepLabel.centralIdem_mem_center l) _
-
-end PermutationRepresentation
 
 namespace TensorPower
 
@@ -257,9 +245,9 @@ theorem exists_replicaMetric_comparison [∀ f, Nonempty (ι f)] {t : ℝ} (ht :
     rw [Real.rpow_def_of_pos hk2, Real.rpow_def_of_pos hk2, ← Real.exp_add, ← Real.exp_add]
     constructor
     · rw [← Real.exp_log hw]
-      exact Real.exp_le_exp.mpr (by nlinarith)
+      exact Real.exp_le_exp.mpr (by linarith)
     · rw [← Real.exp_log hw]
-      exact Real.exp_le_exp.mpr (by nlinarith)
+      exact Real.exp_le_exp.mpr (by linarith)
   constructor
   · rw [Matrix.le_iff, ← map_sub]
     convert hP.posSemidef_hom_of_ne_zero (isHermitian_labelProj _)

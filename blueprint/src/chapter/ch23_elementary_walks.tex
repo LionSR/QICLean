@@ -61,7 +61,9 @@ edges.
     walk from that representative to every vertex $a$ in its class defines
     $z_a$ as the product of the edge weights along this walk. If two such walks
     have the same endpoints, appending a common return walk produces two closed
-    walks of weight one, so the original walk weights agree. Comparing the
-    chosen walk to $b$ with the chosen walk to $a$ followed by the edge
-    $a\to b$ gives $z_b=z_a\kappa_{a,b}$.
+    walks of weight one, so the original walk weights agree. Let $r$ be the representative of the class of $a$ and $b$. Comparing the chosen walk to $b$ with the chosen walk
+    to $a$ followed by the edge $a\to b$ gives $z_b=z_a\kappa_{a,b}$:
+    \begin{tnmath}
+        \[ \diagram{ r & a \\ & b \\ z_a \wire r, a \\ \kappa_{a,b} \wire a, b \\ z_b : below \wire r, b }\,. \]
+    \end{tnmath}
 \end{proof}

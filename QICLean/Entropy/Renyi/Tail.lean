@@ -3,14 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.Order.Interval.Finset.Fin
+module
+
+public import Mathlib.Analysis.MeanInequalities
+public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Analysis.Matrix.PosDef
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+public import QICLean.Entropy.Renyi.VonNeumannBound
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
-import Mathlib.Analysis.Matrix.PosDef
-import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Spectral.Eigenvalue.TailTraceNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-import QICLean.Entropy.Renyi.VonNeumannBound
+import QICLean.Analysis.Order.WeylMonotonicity
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 
 /-!
 # Rényi bounds for ordered spectral tails
@@ -29,6 +34,8 @@ It also contains the following results.
   `Matrix.PosSemidef.renyiEntropy_add_log_error_le_log_rank_of_traceNorm`: Rényi lower
   bounds for low-rank approximation.
 -/
+
+@[expose] public section
 
 section Tail
 
@@ -61,7 +68,7 @@ private theorem log_tail_le_of_cutoff {a d t h m : ℝ}
     (Real.log m - (1 - a) * Real.log (d / (1 - a))) / a by field_simp]
   apply (le_div_iff₀ ha).2
   rw [Real.log_div hd.ne' hb.ne']
-  nlinarith only [hl, hla]
+  linarith only [hl, hla]
 
 /-- Verstraete–Cirac, Lemma 2: the logarithmic tail estimate for a finite decreasing
 family of nonnegative weights. Normalization is unnecessary for this power-sum form. -/
@@ -160,11 +167,6 @@ end Matrix.IsHermitian
 namespace Matrix.PosSemidef
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {ρ : Matrix ι ι ℂ}
-
-private theorem eigenvalues₀_nonneg (hρ : ρ.PosSemidef) (i : Fin (Fintype.card ι)) :
-    0 ≤ hρ.isHermitian.eigenvalues₀ i := by
-  simpa [Matrix.IsHermitian.eigenvalues] using
-    hρ.eigenvalues_nonneg ((Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card ι))) i)
 
 /-- Verstraete–Cirac, Lemma 2 (arXiv:cond-mat/0505140v6, lines 335–352),
 with natural logarithms. For a trace-one positive operator the logarithmic power
@@ -325,7 +327,7 @@ theorem PosSemidef.renyiEntropy_add_log_error_le_log_rank
     Fintype.equivOfCardEq (Fintype.card_fin _)
   have hsum : ∑ i, p i = 1 := by
     simpa only [← Equiv.sum_comp e, IsHermitian.eigenvalues, e,
-      Equiv.symm_apply_apply, p] using posSemidef_trace_one_eigenvalues_sum_one hρ hρ1
+      Equiv.symm_apply_apply, p] using hρ.isHermitian.sum_eigenvalues_eq_one hρ1
   have htail' : ∑ i ∈ Finset.univ.filter (fun i : Fin (Fintype.card (Fin n)) =>
       D ≤ i.val), p i ≤ δ := by
     simp_rw [← hdesc, Finset.sum_filter]

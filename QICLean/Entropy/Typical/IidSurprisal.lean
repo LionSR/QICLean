@@ -3,15 +3,19 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Entropy.VonNeumann.Entropy
-import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
+module
+
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Channel.Schmidt.SurprisalMoment
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import QICLean.Algebra.Kronecker.PiKronecker
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Channel.Schmidt.SurprisalMoment
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.Probability.Moments.Variance
-import Mathlib.Probability.ProbabilityMassFunction.Integrals
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Probability.Moments.SubGaussian
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
+import QICLean.Analysis.Real.IndependentSums
 
 /-!
 # Concentration of the surprisal of independent copies
@@ -42,6 +46,8 @@ It also contains the following results.
   moments of tensor-power densities.
 -/
 
+@[expose] public section
+
 section IidSurprisal
 
 /-
@@ -65,35 +71,31 @@ OpenAI area-law manuscript, `07-comparators.tex`, lines 255–263,
 theorem PosSemidef.re_trace_piKronecker_mul_cfc_surprisal (hρ : ρ.PosSemidef)
     (k : ℕ) (f : ℝ → ℝ) :
     let p := hρ.isHermitian.eigenvalues
-    let ρk := piKronecker (fun _ : Fin k ↦ ρ)
+    let ρk := Matrix.piKronecker (fun _ : Fin k ↦ ρ)
     (ρk * cfc f (-CFC.log ρk)).trace.re =
       ∑ x : Fin k → n, (∏ j, p (x j)) * f (-Real.log (∏ j, p (x j))) := by
   let U := hρ.isHermitian.eigenvectorUnitary
   let Uk : unitary (Matrix (Fin k → n) (Fin k → n) ℂ) :=
-    ⟨piKronecker (fun _ : Fin k ↦ (U : Matrix n n ℂ)),
-      piKronecker_mem_unitaryGroup fun _ : Fin k ↦ U.2⟩
+    ⟨Matrix.piKronecker (fun _ : Fin k ↦ (U : Matrix n n ℂ)),
+      piKronecker_mem_unitaryGroup fun _ : Fin k ↦ U.property⟩
   let q : (Fin k → n) → ℝ := fun x ↦ ∏ j, hρ.isHermitian.eigenvalues (x j)
-  have hconj : piKronecker (fun _ : Fin k ↦ ρ) =
+  have hconj : Matrix.piKronecker (fun _ : Fin k ↦ ρ) =
       (Uk : Matrix (Fin k → n) (Fin k → n) ℂ) * diagonal (fun x ↦ (q x : ℂ)) *
-        star (Uk : Matrix (Fin k → n) (Fin k → n) ℂ) := by
-    trans piKronecker (fun _ : Fin k ↦ (U : Matrix n n ℂ) *
-      diagonal (fun i ↦ (hρ.isHermitian.eigenvalues i : ℂ)) * star (U : Matrix n n ℂ))
-    · exact congrArg piKronecker (funext fun _ : Fin k ↦ hρ.isHermitian.spectral_form)
-    · rw [← piKronecker_mul, ← piKronecker_mul, piKronecker_diagonal]
-      simp only [Uk, q, Complex.ofReal_prod, star_eq_conjTranspose, conjTranspose_piKronecker]
-  have hk : (piKronecker (fun _ : Fin k ↦ ρ)).IsHermitian :=
-    (piKronecker_posSemidef (fun _ : Fin k ↦ ρ) (fun _ ↦ hρ)).isHermitian
-  have hcomp : cfc f (-CFC.log (piKronecker (fun _ : Fin k ↦ ρ))) =
-      cfc (fun t ↦ f (-Real.log t)) (piKronecker (fun _ : Fin k ↦ ρ)) := by
+        star (Uk : Matrix (Fin k → n) (Fin k → n) ℂ) :=
+    piKronecker_spectral_form fun _ ↦ hρ.isHermitian
+  have hk : (Matrix.piKronecker (fun _ : Fin k ↦ ρ)).IsHermitian :=
+    (PosSemidef.piKronecker (fun _ ↦ hρ)).isHermitian
+  have hcomp : cfc f (-CFC.log (Matrix.piKronecker (fun _ : Fin k ↦ ρ))) =
+      cfc (fun t ↦ f (-Real.log t)) (Matrix.piKronecker (fun _ : Fin k ↦ ρ)) := by
     rw [CFC.log, ← cfc_neg]
-    exact (cfc_comp' f (fun t : ℝ ↦ -Real.log t) (piKronecker (fun _ : Fin k ↦ ρ))
-      (((piKronecker (fun _ : Fin k ↦ ρ)).finite_real_spectrum.image _).continuousOn f)
-      ((piKronecker (fun _ : Fin k ↦ ρ)).finite_real_spectrum.continuousOn _)
+    exact (cfc_comp' f (fun t : ℝ ↦ -Real.log t) (Matrix.piKronecker (fun _ : Fin k ↦ ρ))
+      (((Matrix.piKronecker (fun _ : Fin k ↦ ρ)).finite_real_spectrum.image _).continuousOn f)
+      ((Matrix.piKronecker (fun _ : Fin k ↦ ρ)).finite_real_spectrum.continuousOn _)
       hk.isSelfAdjoint).symm
   have hD : (diagonal (fun x ↦ (q x : ℂ))).IsHermitian := by
     simp [isHermitian_diagonal_iff, IsSelfAdjoint]
-  change ((piKronecker (fun _ : Fin k ↦ ρ)) *
-    cfc f (-CFC.log (piKronecker (fun _ : Fin k ↦ ρ)))).trace.re =
+  change ((Matrix.piKronecker (fun _ : Fin k ↦ ρ)) *
+    cfc f (-CFC.log (Matrix.piKronecker (fun _ : Fin k ↦ ρ)))).trace.re =
       ∑ x, q x * f (-Real.log (q x))
   rw [hcomp, hk.cfc_eq, hk.self_mul_cfc, ← hk.cfc_eq, hconj]
   rw [cfc_conj_unitary hD _ Uk,
@@ -105,9 +107,13 @@ end Matrix
 
 namespace Entropy
 
-open MeasureTheory ProbabilityTheory
-
 variable {n : Type*} [Fintype n]
+
+omit [Fintype n] in
+private theorem sum_neg_log_sub {p : n → ℝ} {k : ℕ} {x : Fin k → n} {c : ℝ}
+    (hx : ∏ j, p (x j) ≠ 0) :
+    ∑ j, (-Real.log (p (x j)) - c) = -Real.log (∏ j, p (x j)) - k * c := by
+  simp [Real.log_prod (Finset.prod_ne_zero_iff.mp hx), Finset.sum_sub_distrib]
 
 /-- Chebyshev concentration for independent copies of a finite surprisal law.
 OpenAI area-law manuscript, `07-comparators.tex`, lines 255–263,
@@ -118,74 +124,15 @@ theorem surprisalTail_pi_le_variance {p : n → ℝ} (hp : ∀ i, 0 ≤ p i)
       ((k : ℝ) * ∑ i, Real.negMulLog (p i)) w ≤
         (k : ℝ) * (∑ i, p i * (-Real.log (p i) - ∑ a, Real.negMulLog (p a)) ^ 2) / w ^ 2 := by
   classical
-  let : MeasurableSpace n := ⊤
-  have hpE : ∑ i, ENNReal.ofReal (p i) = 1 := by
-    rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ ↦ hp i), hs, ENNReal.ofReal_one]
-  let P := PMF.ofFintype (fun i ↦ ENNReal.ofReal (p i)) hpE
-  let μ := P.toMeasure
-  let ν := Measure.pi (fun _ : Fin k ↦ μ)
-  let X : n → ℝ := fun i ↦ -Real.log (p i)
-  let Y : (Fin k → n) → ℝ := fun x ↦ ∑ j, X (x j)
-  have hmean : ∫ i, X i ∂μ = ∑ i, Real.negMulLog (p i) := by
-    rw [PMF.integral_eq_sum P X]
-    simp only [P, PMF.ofFintype_apply, X, smul_eq_mul,
-      ENNReal.toReal_ofReal (hp _), Real.negMulLog, mul_neg, neg_mul]
-  have hEY : ∫ x, Y x ∂ν = (k : ℝ) * ∑ i, Real.negMulLog (p i) := by
-    change (∫ x, ∑ j, X (x j) ∂Measure.pi (fun _ : Fin k ↦ μ)) = _
-    rw [integral_finsetSum _ (fun _ _ ↦ Integrable.of_finite)]
-    simp_rw [integral_comp_eval (AEStronglyMeasurable.of_discrete), hmean]
-    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  have hVX : variance X μ =
-      ∑ i, p i * (-Real.log (p i) - ∑ a, Real.negMulLog (p a)) ^ 2 := by
-    rw [variance_eq_integral (MemLp.of_discrete : MemLp X 2 μ).aemeasurable, hmean,
-      PMF.integral_eq_sum P]
-    simp only [P, PMF.ofFintype_apply, X, smul_eq_mul, ENNReal.toReal_ofReal (hp _)]
-  have hVY : variance Y ν = (k : ℝ) * variance X μ := by
-    change variance (fun x ↦ ∑ j, X (x j)) (Measure.pi (fun _ : Fin k ↦ μ)) = _
-    simpa only [Finset.sum_fn, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-      nsmul_eq_mul] using
-      (variance_sum_pi (fun _ : Fin k ↦ (MemLp.of_discrete : MemLp X 2 μ)))
-  have hCheby := meas_ge_le_variance_div_sq (MemLp.of_discrete : MemLp Y 2 ν) hw
-  rw [hEY] at hCheby
-  have hν : ∀ x : Fin k → n, ν {x} = ENNReal.ofReal (∏ j, p (x j)) := by
-    intro x
-    simp only [ν, Measure.pi_singleton, μ, PMF.toMeasure_apply_singleton P _
-      (measurableSet_singleton _), P, PMF.ofFintype_apply]
-    exact (ENNReal.ofReal_prod_of_nonneg (fun j _ ↦ hp (x j))).symm
-  let T : Finset (Fin k → n) := Finset.univ.filter
-    (fun x ↦ w ≤ |Y x - (k : ℝ) * ∑ i, Real.negMulLog (p i)|)
-  have hT : (T : Set (Fin k → n)) =
-      {x | w ≤ |Y x - (k : ℝ) * ∑ i, Real.negMulLog (p i)|} := by
-    ext x
-    simp only [T, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and,
-      Set.mem_ofPred_eq]
-  have hmass : ν.real (T : Set (Fin k → n)) = ∑ x ∈ T, ∏ j, p (x j) := by
-    rw [← sum_measureReal_singleton]
-    simp only [measureReal_def, hν]
-    exact Finset.sum_congr rfl (fun x _ ↦
-      ENNReal.toReal_ofReal (Finset.prod_nonneg (fun j _ ↦ hp (x j))))
-  have htail : surprisalTail (fun x : Fin k → n ↦ ∏ j, p (x j))
-      ((k : ℝ) * ∑ i, Real.negMulLog (p i)) w ≤ ν.real (T : Set (Fin k → n)) := by
-    rw [hmass, surprisalTail, Finset.sum_filter]
-    apply Finset.sum_le_sum
-    intro x _
-    by_cases hzero : (∏ j, p (x j)) = 0
-    · simp only [hzero, ite_self, le_refl]
-    · have hlog : Y x = -Real.log (∏ j, p (x j)) := by
-        rw [Real.log_prod (Finset.prod_ne_zero_iff.mp hzero)]
-        simp only [Y, X, Finset.sum_neg_distrib]
-      rw [hlog]
-      split_ifs with hstrict hweak
-      · exact le_refl _
-      · exact False.elim (hweak hstrict.le)
-      · exact Finset.prod_nonneg (fun j _ ↦ hp (x j))
-      · exact le_refl _
-  apply htail.trans
-  rw [measureReal_def, hT]
-  have hr := ENNReal.toReal_mono ENNReal.ofReal_ne_top hCheby
-  rw [ENNReal.toReal_ofReal (div_nonneg (variance_nonneg Y ν) (sq_nonneg w)),
-    hVY, hVX] at hr
-  exact hr
+  set H := ∑ i, Real.negMulLog (p i) with hH
+  have hd : ∑ i, p i * (-Real.log (p i) - H) = 0 := by
+    simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hs, hH, Real.negMulLog]
+    simp
+  rw [surprisalTail, ← Finset.sum_filter, ← Finset.sum_filter_ne_zero]
+  refine Fintype.sum_prod_le_div_sq_of_le_abs hp hs hd hw _ fun x hx ↦ ?_
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
+  rw [sum_neg_log_sub hx.2]
+  exact hx.1.le
 
 end Entropy
 
@@ -201,7 +148,7 @@ theorem PosSemidef.re_trace_surprisalTail_piKronecker_le (hρ : ρ.PosSemidef)
     (htr : ρ.trace = 1) (k : ℕ) {w : ℝ} (hw : 0 < w) :
     let S := vonNeumannEntropy ρ hρ.isHermitian
     let p := hρ.isHermitian.eigenvalues
-    let ρk := piKronecker (fun _ : Fin k ↦ ρ)
+    let ρk := Matrix.piKronecker (fun _ : Fin k ↦ ρ)
     (ρk * cfc (fun t : ℝ ↦ if w < |t - (k : ℝ) * S| then 1 else 0)
       (-CFC.log ρk)).trace.re ≤
         (k : ℝ) * (∑ i, p i * (-Real.log (p i) - S) ^ 2) / w ^ 2 := by
@@ -209,7 +156,7 @@ theorem PosSemidef.re_trace_surprisalTail_piKronecker_le (hρ : ρ.PosSemidef)
   rw [hρ.re_trace_piKronecker_mul_cfc_surprisal]
   simp only [mul_ite, mul_one, mul_zero]
   exact Entropy.surprisalTail_pi_le_variance hρ.eigenvalues_nonneg
-    (posSemidef_trace_one_eigenvalues_sum_one hρ htr) k hw
+    (hρ.isHermitian.sum_eigenvalues_eq_one htr) k hw
 
 /-- At a window of width `k ^ (3 / 4)`, the tail mass is at most the one-copy
 surprisal variance divided by `sqrt k`. OpenAI area-law manuscript,
@@ -218,7 +165,7 @@ theorem PosSemidef.re_trace_surprisalTail_piKronecker_three_quarters_le
     (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) {k : ℕ} (hk : 0 < k) :
     let S := vonNeumannEntropy ρ hρ.isHermitian
     let p := hρ.isHermitian.eigenvalues
-    let ρk := piKronecker (fun _ : Fin k ↦ ρ)
+    let ρk := Matrix.piKronecker (fun _ : Fin k ↦ ρ)
     (ρk * cfc (fun t : ℝ ↦ if (k : ℝ) ^ (3 / 4 : ℝ) < |t - (k : ℝ) * S|
       then 1 else 0) (-CFC.log ρk)).trace.re ≤
         (∑ i, p i * (-Real.log (p i) - S) ^ 2) / Real.sqrt k := by
@@ -309,8 +256,6 @@ noncomputable section
 
 namespace Entropy
 
-open MeasureTheory ProbabilityTheory
-
 variable {n : Type*} [Fintype n]
 
 /-- The upper surprisal tail of the actual finite product law decreases
@@ -326,111 +271,42 @@ theorem exists_surprisal_upper_tail_pi_le_exp {p : n → ℝ}
             -Real.log (∏ j, p (x j)) then ∏ j, p (x j) else 0) ≤
         Real.exp (-c * (k : ℝ)) := by
   classical
-  let : MeasurableSpace n := ⊤
-  have hpE : ∑ i, ENNReal.ofReal (p i) = 1 := by
-    rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ ↦ hp i), hs, ENNReal.ofReal_one]
-  let P := PMF.ofFintype (fun i ↦ ENNReal.ofReal (p i)) hpE
-  let μ := P.toMeasure
-  let X : n → ℝ := fun i ↦ -Real.log (p i)
-  let H : ℝ := ∑ i, Real.negMulLog (p i)
-  have hmean : ∫ i, X i ∂μ = H := by
-    rw [PMF.integral_eq_sum P X]
-    simp only [P, PMF.ofFintype_apply, X, H, smul_eq_mul,
-      ENNReal.toReal_ofReal (hp _), Real.negMulLog, mul_neg, neg_mul]
-  have hp_one (i : n) : p i ≤ 1 := by
-    rw [← hs]
-    exact Finset.single_le_sum (fun j _ ↦ hp j) (Finset.mem_univ i)
-  let M : ℝ := 1 + ∑ i, ‖X i‖
-  have hM : 0 < M := by
-    dsimp only [M]
-    positivity
-  have hX (i : n) : X i ∈ Set.Icc 0 M := by
-    refine ⟨neg_nonneg.mpr (Real.log_nonpos (hp i) (hp_one i)), ?_⟩
-    have hnorm : ‖X i‖ ≤ ∑ j, ‖X j‖ :=
-      Finset.single_le_sum (fun j _ ↦ norm_nonneg (X j)) (Finset.mem_univ i)
-    have hle : X i ≤ ‖X i‖ := by
-      simpa only [Real.norm_eq_abs] using le_abs_self (X i)
-    dsimp only [M]
-    linarith
-  let v : NNReal := (‖M‖₊ / 2) ^ 2
-  have hv : 0 < v := by
-    exact pow_pos (div_pos (nnnorm_pos.mpr hM.ne') (by norm_num)) 2
-  have hvR : 0 < (v : ℝ) := by exact_mod_cast hv
-  refine ⟨(2 * (v : ℝ))⁻¹, inv_pos.mpr (mul_pos (by norm_num) hvR), ?_⟩
-  intro k hk
-  have hkR : 0 < (k : ℝ) := by
-    exact_mod_cast lt_of_lt_of_le Nat.zero_lt_one hk
-  let ν := Measure.pi (fun _ : Fin k ↦ μ)
-  have hmean_eval (j : Fin k) : ∫ x : Fin k → n, X (x j) ∂ν = H := by
-    change (∫ x : Fin k → n, X (x j) ∂Measure.pi (fun _ : Fin k ↦ μ)) = H
-    rw [integral_comp_eval (AEStronglyMeasurable.of_discrete), hmean]
-  have hsubG (j : Fin k) :
-      HasSubgaussianMGF (fun x : Fin k → n ↦ X (x j) - H) v ν := by
-    have h := hasSubgaussianMGF_of_mem_Icc
-      (μ := ν) (X := fun x : Fin k → n ↦ X (x j))
-      (AEStronglyMeasurable.of_discrete.aemeasurable)
-      (ae_of_all _ (fun x ↦ hX (x j)))
-    simpa only [sub_zero, hmean_eval j] using h
-  have hindep : iIndepFun (fun j (x : Fin k → n) ↦ X (x j) - H) ν := by
-    exact iIndepFun_pi fun _ ↦
-      (AEStronglyMeasurable.of_discrete :
-        AEStronglyMeasurable (fun i : n ↦ X i - H) μ).aemeasurable
-  have hHoeffding :
-      ν.real {x : Fin k → n | (k : ℝ) ≤ ∑ j, (X (x j) - H)} ≤
-        Real.exp (-(k : ℝ) ^ 2 / (2 * ((k : ℝ) * (v : ℝ)))) := by
-    simpa [nsmul_eq_mul] using
-      (HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun hindep
-        (s := Finset.univ) (c := fun _ ↦ v)
-        (fun j _ ↦ hsubG j) (ε := (k : ℝ)) (Nat.cast_nonneg k))
-  have hν : ∀ x : Fin k → n, ν {x} = ENNReal.ofReal (∏ j, p (x j)) := by
-    intro x
-    simp only [ν, Measure.pi_singleton, μ, PMF.toMeasure_apply_singleton P _
-      (measurableSet_singleton _), P, PMF.ofFintype_apply]
-    exact (ENNReal.ofReal_prod_of_nonneg (fun j _ ↦ hp (x j))).symm
-  let T : Finset (Fin k → n) := Finset.univ.filter
-    (fun x ↦ (k : ℝ) ≤ ∑ j, (X (x j) - H))
-  have hT : (T : Set (Fin k → n)) =
-      {x | (k : ℝ) ≤ ∑ j, (X (x j) - H)} := by
-    ext x
-    simp only [T, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and,
-      Set.mem_ofPred_eq]
-  have hmass : ν.real (T : Set (Fin k → n)) = ∑ x ∈ T, ∏ j, p (x j) := by
-    rw [← sum_measureReal_singleton]
-    simp only [measureReal_def, hν]
-    exact Finset.sum_congr rfl (fun x _ ↦
-      ENNReal.toReal_ofReal (Finset.prod_nonneg (fun j _ ↦ hp (x j))))
-  have htail :
-      (∑ x : Fin k → n,
-        if (k : ℝ) * (H + 1) < -Real.log (∏ j, p (x j)) then
-          ∏ j, p (x j) else 0) ≤
-        ν.real {x : Fin k → n | (k : ℝ) ≤ ∑ j, (X (x j) - H)} := by
-    rw [← hT, hmass, Finset.sum_filter]
-    apply Finset.sum_le_sum
-    intro x _
-    by_cases hzero : (∏ j, p (x j)) = 0
-    · simp only [hzero, ite_self, le_refl]
-    · have hsum : (∑ j : Fin k, (X (x j) - H)) =
-          -Real.log (∏ j, p (x j)) - (k : ℝ) * H := by
-        rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
-          Fintype.card_fin, nsmul_eq_mul,
-          Real.log_prod (Finset.prod_ne_zero_iff.mp hzero)]
-        simp only [X, Finset.sum_neg_distrib]
-      have himp : (k : ℝ) * (H + 1) < -Real.log (∏ j, p (x j)) →
-          (k : ℝ) ≤ ∑ j, (X (x j) - H) := by
-        rw [hsum]
-        intro h
-        nlinarith
-      by_cases hx : (k : ℝ) * (H + 1) < -Real.log (∏ j, p (x j))
-      · rw [ite_eq_left hx, ite_eq_left (himp hx)]
-      · rw [ite_eq_right hx]
-        split_ifs
-        · exact Finset.prod_nonneg (fun j _ ↦ hp (x j))
-        · exact le_rfl
-  have hexponent : -(k : ℝ) ^ 2 / (2 * ((k : ℝ) * (v : ℝ))) =
-      -(2 * (v : ℝ))⁻¹ * (k : ℝ) := by
-    field_simp [hkR.ne', hvR.ne']
-  rw [hexponent] at hHoeffding
-  exact htail.trans hHoeffding
+  set H := ∑ i, Real.negMulLog (p i) with hH
+  let d (i : n) : ℝ := -Real.log (p i) - H - 1
+  -- the moment generating function of `d` is below one at some `s > 0`, its slope at `0` being `-1`
+  let φ (s : ℝ) : ℝ := ∑ i, p i * Real.exp (s * d i)
+  have hφ : HasDerivAt φ (-1) 0 := by
+    have hd : ∑ i, p i * d i = -1 := by
+      simp only [d, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hs, hH, Real.negMulLog]
+      simp
+    refine (HasDerivAt.fun_sum (u := Finset.univ) fun i _ ↦
+      ((hasDerivAt_mul_const (x := 0) (d i)).exp.const_mul (p i))).congr_deriv ?_
+    simpa only [zero_mul, Real.exp_zero, one_mul] using hd
+  have hφ0 : φ 0 = 1 := by simp [φ, hs]
+  obtain ⟨s, hs1, hs0⟩ := ((hφ.tendsto_slope_zero_right.eventually_lt_const
+    (by norm_num : (-1 : ℝ) < 0)).and self_mem_nhdsWithin).exists
+  replace hs0 : 0 < s := hs0
+  have hφs : φ s < 1 := by
+    rw [zero_add, hφ0, smul_eq_mul] at hs1
+    linarith [neg_of_mul_neg_right hs1 (inv_pos.2 hs0).le]
+  have hφpos : 0 < φ s := by
+    obtain ⟨i, -, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hs.trans_ne one_ne_zero)
+    exact Finset.sum_pos' (fun i _ ↦ mul_nonneg (hp i) (Real.exp_pos _).le)
+      ⟨i, Finset.mem_univ i, mul_pos ((hp i).lt_of_ne' hi) (Real.exp_pos _)⟩
+  refine ⟨-Real.log (φ s), neg_pos.2 (Real.log_neg hφpos hφs), fun k _ ↦ ?_⟩
+  rw [neg_neg, mul_comm (Real.log _), Real.exp_natCast_mul, Real.exp_log hφpos, Fintype.sum_pow]
+  refine Finset.sum_le_sum fun x _ ↦ ?_
+  have hprod : 0 ≤ ∏ j, p (x j) := Finset.prod_nonneg fun j _ ↦ hp _
+  rw [Finset.prod_mul_distrib, ← Real.exp_sum, ← Finset.mul_sum]
+  split_ifs with h
+  · by_cases hzero : ∏ j, p (x j) = 0
+    · simp [hzero]
+    · refine le_mul_of_one_le_right hprod (Real.one_le_exp (mul_nonneg hs0.le ?_))
+      have := sum_neg_log_sub (p := p) (c := H) hzero
+      simp only [d, Finset.sum_sub_distrib (g := fun _ ↦ (1 : ℝ)), this, Finset.sum_const,
+        Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      linarith
+  · positivity
 
 end Entropy
 
@@ -447,11 +323,11 @@ theorem PosSemidef.exists_re_trace_surprisal_upper_tail_piKronecker_le_exp
     (hρ : ρ.PosSemidef) (htr : ρ.trace = 1) :
     ∃ c : ℝ, 0 < c ∧ ∀ k : ℕ, 1 ≤ k →
       let S := vonNeumannEntropy ρ hρ.isHermitian
-      let ρk := piKronecker (fun _ : Fin k ↦ ρ)
+      let ρk := Matrix.piKronecker (fun _ : Fin k ↦ ρ)
       (ρk * cfc (fun t : ℝ ↦ if (k : ℝ) * (S + 1) < t then 1 else 0)
         (-CFC.log ρk)).trace.re ≤ Real.exp (-c * (k : ℝ)) := by
   obtain ⟨c, hc, htail⟩ := Entropy.exists_surprisal_upper_tail_pi_le_exp
-    hρ.eigenvalues_nonneg (posSemidef_trace_one_eigenvalues_sum_one hρ htr)
+    hρ.eigenvalues_nonneg (hρ.isHermitian.sum_eigenvalues_eq_one htr)
   refine ⟨c, hc, ?_⟩
   intro k hk
   dsimp only
@@ -511,7 +387,7 @@ densities, arbitrary centers and zero copies are included. Source:
 `07-comparators.tex`, lines 218--238. -/
 theorem PosSemidef.re_trace_piKronecker_exp_centered_surprisal
     {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef) (k : ℕ) (u s : ℝ) :
-    let ρk := piKronecker (fun _ : Fin k ↦ ρ)
+    let ρk := Matrix.piKronecker (fun _ : Fin k ↦ ρ)
     (ρk * NormedSpace.exp ((u : ℂ) • (-CFC.log ρk - (s : ℂ) • 1))).trace.re =
       Real.exp (-u * s) * Entropy.surprisalMoment hρ.isHermitian.eigenvalues u ^ k := by
   intro ρk

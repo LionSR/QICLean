@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Analysis.Projection.PosSemidefSupport
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 
 /-!
 # Spectral truncation of shifted positive powers
@@ -20,6 +25,8 @@ These are the inside-space estimates in OpenAI, *Polynomial PEPS approximation
 of gapped square-grid ground states*, September 24, 2026, `03-patches.tex`,
 lines 484–502, equation `eq:patch-head-tail-bounds`.
 -/
+
+@[expose] public section
 
 /-
 Original finite-dimensional spectral facts supporting OpenAI,
@@ -315,7 +322,7 @@ theorem PosSemidef.spectralCutoff_mass_ge (hA : A.PosSemidef) {b : ℝ} (hb : 0 
   rw [hn] at hreal
   have htail : 1 - (star v ⬝ᵥ
       (cfc (fun t : ℝ ↦ if t ≤ b then 1 else 0) A *ᵥ v)).re ≤
-      (star v ⬝ᵥ (A *ᵥ v)).re / b := (le_div_iff₀ hb).mpr (by nlinarith)
+      (star v ⬝ᵥ (A *ᵥ v)).re / b := (le_div_iff₀ hb).mpr (by linarith)
   linarith
 
 /-- The closed nonnegative spectral projection of a positive matrix is the

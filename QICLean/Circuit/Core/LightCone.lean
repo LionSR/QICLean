@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Core.Channel
-import QICLean.Circuit.Core.Cost
+module
+
+public import QICLean.Circuit.Core.Channel
+public import QICLean.Circuit.Core.Cost
 
 /-!
 # The backward light cone of a circuit
@@ -37,6 +39,8 @@ the geometry, where `T` is the depth.
 * `QuantumCircuit.Circuit.lightCone_comp` — the light cone of a composition.
 * `QuantumCircuit.Circuit.lightCone_subset_neighbourhood` — the light cone in terms of depth.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped Kronecker

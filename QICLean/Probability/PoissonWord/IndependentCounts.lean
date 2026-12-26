@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Probability.PoissonWord.PoissonWordCounts
-import Mathlib.Probability.Independence.Basic
+module
+
+public import QICLean.Probability.PoissonWord.PoissonWordCounts
+public import Mathlib.Probability.Independence.Basic
 
 /-!
 # Independent Poisson counts of a finite random word
@@ -19,6 +21,8 @@ This is the fixed-time count characterization in the amplification source,
 times, independent increments, or an identification of sample paths.
 -/
 
+@[expose] public section
+
 open MeasureTheory
 open scoped BigOperators ENNReal NNReal Nat
 
@@ -32,14 +36,14 @@ lemma measure_countEvent (t : ℝ≥0) (n : ι → ℕ) :
     measure ι t (countEvent n) = (Fintype.card (countFiber n) : ℝ≥0∞) *
       ENNReal.ofReal (weight ι t (∑ i, n i)) := by
   classical
-  have hsum : (∑' w : countFiber n, measure ι t {w.1}) =
+  have hsum : (∑' w : countFiber n, measure ι t {w.val}) =
       measure ι t (countEvent n) := by
     simpa using tsum_measure_preimage_singleton (μ := measure ι t)
       (s := countEvent n) (f := id) (Set.to_countable _)
       (fun w _ ↦ measurableSet_singleton w)
   rw [← hsum, tsum_fintype]
-  have hlength (w : countFiber n) : w.1.1 = ∑ i, n i := by
-    rw [← sum_countVector w.1, show countVector w.1 = n from w.2]
+  have hlength (w : countFiber n) : w.val.1 = ∑ i, n i := by
+    rw [← sum_countVector w.val, show countVector w.val = n from w.property]
   simp_rw [measure_singleton, hlength]
   simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
@@ -55,7 +59,7 @@ lemma card_countFiber_mul_weight (t : ℝ≥0) (n : ι → ℕ) :
   have hprod : (∏ i, ((n i)! : ℝ)) ≠ 0 := by positivity
   have htotal : ((∑ i, n i)! : ℝ) ≠ 0 := by positivity
   rw [weight, Finset.prod_div_distrib, Finset.prod_mul_distrib,
-    Finset.prod_const, Finset.card_univ, ← Real.exp_nat_mul,
+    Finset.prod_const, Finset.card_univ, ← Real.exp_natCast_mul,
     Finset.prod_pow_eq_pow_sum]
   simp only [mul_neg, neg_mul]
   apply (eq_div_iff hprod).2

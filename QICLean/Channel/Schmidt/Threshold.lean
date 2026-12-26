@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Schmidt.Trimming
-import QICLean.Spectral.Projection.ShiftedDensityTruncation
+module
+
+public import QICLean.Channel.Schmidt.Trimming
+public import QICLean.Spectral.Projection.ShiftedDensityTruncation
+import Aesop.Main
+import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Trimming a bipartite vector at a threshold on its Schmidt coefficients
@@ -48,6 +52,8 @@ This file proves the facts about one such projection that the proof of Lemma `le
   energy eigenstates in 1D*, arXiv:1602.08828v2, `local_alg_arxiv_v2.tex`: Definition
   `def:trimming`, lines 642–656; Lemma `lem:trimming` and its proof, lines 660–697.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 
@@ -95,7 +101,7 @@ theorem norm_inner_le_of_posSemidef_smul_one_sub_leftMarginal {c : ℝ} (hc : 0 
     simp only [Complex.sub_re, smul_eq_mul, Complex.mul_re, Complex.ofReal_re,
       Complex.natCast_re, Complex.ofReal_im, Complex.natCast_im, mul_zero, sub_zero] at hre
     have hk : (C.rank : ℝ) ≤ k := by exact_mod_cast hψ
-    nlinarith
+    nlinarith only [hc, hre, hk]
   calc ‖inner ℂ φ ψ‖ = ‖inner ℂ (leftApply R φ) ψ‖ := by rw [hswap]
     _ ≤ ‖leftApply R φ‖ * ‖ψ‖ := norm_inner_le_norm _ _
     _ ≤ √(c * k) * ‖ψ‖ := by

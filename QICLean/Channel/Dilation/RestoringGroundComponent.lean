@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Isometry.RestoringVectors
+module
+
+public import QICLean.Analysis.Isometry.RestoringVectors
+public import QICLean.Channel.Dilation.RestoringMarginal
+public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 import QICLean.Channel.Dilation.RestoringNorm
-import QICLean.Channel.Dilation.RestoringMarginal
 import QICLean.Analysis.TraceInequality.RestoringCoefficientBound
 
 /-!
@@ -25,6 +28,8 @@ or order bounds on its reduced matrix are supplied as hypotheses.
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators Kronecker ComplexOrder MatrixOrder Matrix.Norms.L2Operator
@@ -325,6 +330,6 @@ theorem restoringGroundComponent_norm_le_one [DecidableEq Z]
   have h := restoringGroundComponent_trace_chain E p hp sBlank xBlank hs hx Ω hΩ
     hQ hρQ hT hdiag
   have hsq := h.1.trans (h.2.1.trans h.2.2)
-  nlinarith [norm_nonneg (restoringGroundComponent E p sBlank xBlank Q T Ω)]
+  nlinarith only [hsq]
 
 end Entropy

@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-import QICLean.Analysis.Subspace.ViableSubspace
+module
+
+public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
+public import QICLean.Analysis.Subspace.ViableSubspace
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
 import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
@@ -32,6 +36,8 @@ the isometry can be the configuration splitting at a chain cut.
 * `Submodule.IsViable.exists_unit_schmidtRank_le_of_equiv`: the unit
   approximant in the original Hilbert space under a specified cut isometry.
 -/
+
+@[expose] public section
 
 open scoped BigOperators TensorProduct InnerProductSpace ComplexOrder
 

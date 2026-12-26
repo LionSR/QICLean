@@ -3,14 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Entropy.VonNeumann.Entropy
+public import QICLean.Representation.Permutation.LabelProjectors
 import QICLean.Representation.Permutation.SchurSurprisal
 import QICLean.Representation.Permutation.CommutantDimension
 import QICLean.Entropy.Typical.IidSurprisal
 import QICLean.Representation.Replica.PermutationCovariance
 import QICLean.Analysis.Real.StretchedExponentialSummability
 import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
-import QICLean.Algebra.PartialTrace
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.FunctionalCalculus.TraceCFC
 
 /-!
 # Entropy windows for the actual Schur labels
@@ -24,6 +31,8 @@ same label distribution, including density matrices with a kernel.
 Independently formalized from the manuscript; no upstream Lean proof text is
 reused.
 -/
+
+@[expose] public section
 
 /-
 Original joint spectral selection and actual independent-copy label sequence supporting
@@ -39,46 +48,6 @@ namespace PermutationRepresentation
 
 variable {G X : Type*} [Group G] [Fintype G] [Fintype X] [DecidableEq X]
   {φ : G →* Equiv.Perm X} {ρ : Matrix X X ℂ}
-
-private noncomputable def jointWeight (hρ : ρ.PosSemidef)
-    (p : hρ.isHermitian.eigenvalueSet × IrrepLabel G) : ℝ :=
-  (p.1 : ℝ) * finrank ℂ
-    (LinearMap.range (toLin' (hρ.isHermitian.spectralProj p.1 * labelProj φ p.2)))
-
-private theorem jointWeight_nonneg (hρ : ρ.PosSemidef)
-    (p : hρ.isHermitian.eigenvalueSet × IrrepLabel G) :
-    0 ≤ jointWeight (φ := φ) hρ p :=
-  mul_nonneg (eigenvalue_nonneg hρ p.1) (Nat.cast_nonneg _)
-
-private theorem re_trace_mul_joint_hom (hρ : ρ.PosSemidef)
-    (hinv : ∀ g, Commute (permOp φ g) ρ)
-    (f : hρ.isHermitian.eigenvalueSet × IrrepLabel G → ℝ) :
-    (ρ * (isOrthogonalResolution_joint hρ hinv).hom (fun p => (f p : ℂ))).trace.re =
-      ∑ p, jointWeight (φ := φ) hρ p * f p := by
-  let R := isOrthogonalResolution_joint hρ hinv
-  have hρR : ρ = R.hom fun p => ((p.1 : ℝ) : ℂ) := by
-    have h := joint_hom_fst hρ hinv id
-    rw [Matrix.IsHermitian.cfc_id] at h
-    exact h.symm
-  have heq : ρ * R.hom (fun p => (f p : ℂ)) =
-      R.hom ((fun p => ((p.1 : ℝ) : ℂ)) * (fun p => (f p : ℂ))) :=
-    (congrArg (· * R.hom (fun p => (f p : ℂ))) hρR).trans (map_mul R.hom _ _).symm
-  rw [heq, R.trace_hom]
-  simp_rw [trace_joint hρ hinv]
-  simp only [Pi.mul_apply, Complex.re_sum, Complex.mul_re, Complex.ofReal_re,
-    Complex.natCast_re, Complex.ofReal_im, Complex.natCast_im, mul_zero, sub_zero]
-  unfold jointWeight
-  apply Finset.sum_congr rfl
-  intro p _
-  ring
-
-private theorem sum_jointWeight (hρ : ρ.PosSemidef) (htr : ρ.trace = 1)
-    (hinv : ∀ g, Commute (permOp φ g) ρ) :
-    ∑ p, jointWeight (φ := φ) hρ p = 1 := by
-  have h := re_trace_mul_joint_hom hρ hinv (fun _ => 1)
-  have hfun : (fun _ : hρ.isHermitian.eigenvalueSet × IrrepLabel G => ((1 : ℝ) : ℂ)) = 1 := rfl
-  rw [hfun, map_one, Matrix.mul_one, htr, Complex.one_re] at h
-  simpa only [mul_one] using h.symm
 
 private theorem re_trace_surprisalTail_joint (hρ : ρ.PosSemidef)
     (hinv : ∀ g, Commute (permOp φ g) ρ) (a w : ℝ) :
@@ -204,7 +173,7 @@ private theorem labelWindow_mass_ge (hρ : ρ.PosSemidef) (htr : ρ.trace = 1)
   have hpartition : (∑ p, jointWeight (φ := φ) hρ p * good p) +
       (∑ p, jointWeight (φ := φ) hρ p * bad p) = 1 := by
     rw [← Finset.sum_add_distrib]
-    convert sum_jointWeight hρ htr hinv using 1
+    convert sum_jointWeight hρ hinv htr using 1
     apply Finset.sum_congr rfl
     intro p _
     by_cases hg : |Real.log p.2.dim - a| ≤ 2 * w
@@ -302,10 +271,7 @@ omit [DecidableEq Ω] in
 private theorem trace_piKronecker_const (htr : ρ.trace = 1) (k : ℕ) :
     (piKronecker (fun _ : Fin k => ρ)).trace = 1 := by
   classical
-  change (∑ x : Fin k → Ω, ∏ j : Fin k, ρ (x j) (x j)) = 1
-  rw [← Fintype.prod_sum (fun (_ : Fin k) (i : Ω) => ρ i i)]
-  change (∏ _ : Fin k, ρ.trace) = 1
-  simp [htr]
+  simp [trace_piKronecker, htr]
 
 private theorem exists_labelProj_iid_of_tail_error (hρ : ρ.PosSemidef)
     (htr : ρ.trace = 1) {k : ℕ} (hk : 0 < k)
@@ -320,7 +286,7 @@ private theorem exists_labelProj_iid_of_tail_error (hρ : ρ.PosSemidef)
         ((piKronecker (fun _ : Fin k => ρ)) * labelProj (copyPerm Ω k) l).trace.re ∧
       |Real.log l.dim - (k : ℝ) * vonNeumannEntropy ρ hρ.isHermitian| ≤
         2 * (k : ℝ) ^ (3 / 4 : ℝ) := by
-  have hρk := piKronecker_posSemidef (fun _ : Fin k => ρ) (fun _ => hρ)
+  have hρk := PosSemidef.piKronecker fun _ : Fin k => hρ
   apply exists_labelProj_mass_entropy_window hρk (trace_piKronecker_const htr k)
     (fun σ => (Matrix.commute_piKronecker_const_permOp ρ k σ).symm)
     ((k : ℝ) * vonNeumannEntropy ρ hρ.isHermitian) (Real.rpow_nonneg (Nat.cast_nonneg _) _)

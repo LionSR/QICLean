@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+module
+
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+public import QICLean.ManyBody.Sites.RegionExpectation
 import QICLean.ManyBody.Sites.Twirl
 import QICLean.Analysis.Exponential.ProjectedEvolution
+import QICLean.Analysis.Exponential.UnitaryEvolution
 
 /-!
 # A supported projected relative evolution
@@ -36,6 +40,8 @@ gone; support of the path follows from `ManyBody.mem_supportedOperators_iff_fora
 * `ManyBody.projectedRelativeEvolution_spec` — the same properties of the chosen path.
 -/
 
+@[expose] public section
+
 open scoped Matrix Matrix.Norms.L2Operator
 
 namespace ManyBody
@@ -65,8 +71,7 @@ theorem exists_supported_projected_relative_evolution (K : Finset V)
           ε * |t| := by
   obtain ⟨U, hU0, hU, hunit, huniq, hcompare⟩ :=
     MatrixEvolution.exists_unique_projected_unitary_solution_compare
-      (regionExpectationLM K) (fun _ hA ↦ isHermitian_regionExpectation hA)
-      norm_regionExpectation_le hH' hH
+      (regionExpectationLM K) (fun _ hA ↦ isHermitian_regionExpectation hA) hH' hH
   refine ⟨U, hU0, hU, hunit, ?_, huniq, hcompare⟩
   refine fun t ↦ mem_supportedOperators_iff_forall_commute.mpr fun B hB ↦ ?_
   exact (MatrixEvolution.commute_of_commute_generator B

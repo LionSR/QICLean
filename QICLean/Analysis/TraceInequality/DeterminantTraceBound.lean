@@ -3,7 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import QICLean.Init.EmptyIndex
 import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
+import Mathlib.Analysis.Matrix.PosDef
 
 /-!
 # A determinant bound from the trace of `Aᴴ A`
@@ -19,9 +25,10 @@ semidefinite matrix `Aᴴ A`. It is the step behind Wolf's bound of the
 determinant of a linear map on `M_d(ℂ)` by the purity of its
 Choi–Jamiolkowski operator, `Wolf §6, lines 520–545`.
 
-The arithmetic–geometric mean estimates of `TNLean.Analysis.MatrixTraceInequalities`
-are indexed by `Fin D`; here they are transported to an arbitrary finite index
-type, which is what a matrix whose rows are labelled by pairs requires.
+The arithmetic–geometric mean estimates of
+`QICLean.Analysis.TraceInequality.MatrixTraceInequalities` are indexed by `Fin D`; here they are
+transported to an arbitrary finite index type, which is what a matrix whose rows are labelled by
+pairs requires.
 
 ## Main statements
 
@@ -37,6 +44,8 @@ type, which is what a matrix whose rows are labelled by pairs requires.
 
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 6][Wolf2012QChannels]
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix ComplexOrder
 

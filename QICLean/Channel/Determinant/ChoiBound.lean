@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import QICLean.Channel.Determinant.Basic
+public import QICLean.Channel.Choi.Rectangular
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.TraceInequality.DeterminantTraceBound
-import QICLean.Channel.Choi.Jamiolkowski
-import QICLean.Channel.Determinant.Basic
 
 /-!
 # Determinant of a linear map and the purity of its Choi operator
@@ -56,6 +58,8 @@ bound, the factors `(d²)^{d²}` on the two sides cancelling exactly.
 quantum channel, determinant, Choi-Jamiolkowski operator, purity
 -/
 
+@[expose] public section
+
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 open Matrix
 
@@ -79,10 +83,10 @@ private theorem matrixSpaceBasis_repr_apply (M : MatrixAlg d) (i j : Fin d) :
       Matrix.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
     rw [Finset.sum_eq_single a, Finset.sum_eq_single b] <;> simp +contextual
   conv_lhs => rw [hsum]
-  simp only [map_sum, map_smul, Module.Basis.repr_self, Finsupp.coe_finsetSum,
-    Finset.sum_apply, Finsupp.smul_apply, Finsupp.single_apply, Prod.mk.injEq, smul_eq_mul,
+  simp only [map_sum, map_smul, Module.Basis.repr_self, FunLike.coe_sum,
+    Finset.sum_apply, smul_apply, Finsupp.single_apply, Prod.mk.injEq, smul_eq_mul,
     mul_ite, mul_one, mul_zero, ite_and]
-  simp [Finset.sum_ite_eq']
+  simp
 
 end Internal
 end ChannelDeterminant
@@ -100,20 +104,6 @@ theorem channelMatrix_apply (T : MatrixEnd d) (i₁ i₂ j₁ j₂ : Fin d) (u v
   rw [channelMatrix, LinearMap.toMatrix_apply, matrixSpaceBasis_apply_single,
     matrixSpaceBasis_repr_apply]
 
-/-- The entries of the Choi–Jamiolkowski operator on matrix units:
-`τ_{(i₁,i₂),(j₁,j₂)} = (1/d) T(E_{i₂ j₂})_{i₁ j₁}`. -/
-theorem choiMatrix_apply_single (T : MatrixEnd d) (i₁ i₂ j₁ j₂ : Fin d) :
-    ChoiRectangular.choiMatrix T (i₁, i₂) (j₁, j₂) =
-      (1 / (d : ℂ)) * T (Matrix.single i₂ j₂ (1 : ℂ)) i₁ j₁ := by
-  have hd : 0 < d := Fin.pos i₁
-  have hsingle : Matrix.single i₂ j₂ ((1 : ℂ) / (d : ℂ)) =
-      ((1 : ℂ) / (d : ℂ)) • Matrix.single i₂ j₂ (1 : ℂ) := by
-    ext a b
-    simp [Matrix.single_apply]
-  rw [ChoiRectangular.choiMatrix_apply, MaximallyEntangled.omegaSlice_eq_single,
-    MaximallyEntangled.omegaCoeff_eq_inv hd, hsingle, map_smul]
-  simp
-
 /-- **Wolf Eq. (2.22).** The matrix representation of `T` in the matrix-unit
 basis is `d` times the reshuffling of the Choi–Jamiolkowski operator:
 `A_{(i₁,i₂),(j₁,j₂)} = d · τ_{(i₁,j₁),(i₂,j₂)}`. -/
@@ -121,8 +111,7 @@ theorem channelMatrix_apply_eq_choiMatrix (T : MatrixEnd d) (i₁ i₂ j₁ j₂
     channelMatrix T (i₁, i₂, u) (j₁, j₂, v) =
       (d : ℂ) * ChoiRectangular.choiMatrix T (i₁, j₁) (i₂, j₂) := by
   have hd : (d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Fin.pos i₁).ne'
-  rw [channelMatrix_apply, choiMatrix_apply_single, ← mul_assoc,
-    mul_one_div, div_self hd, one_mul]
+  rw [channelMatrix_apply, ChoiRectangular.choiMatrix_apply_single, mul_inv_cancel_left₀ hd]
 
 end Reshuffling
 

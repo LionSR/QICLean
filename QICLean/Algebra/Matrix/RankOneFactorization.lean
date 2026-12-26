@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Rank-one factorization
@@ -20,6 +23,8 @@ Moved from TNLean, `TNLean/Algebra/RankOneFactorization.lean`
 at commit `49b78ed821` (Apache-2.0).
 Changes: written as an ordinary (non-`module`) file.
 -/
+
+@[expose] public section
 
 open Module
 

@@ -3,11 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Channel.Gluing.BoundaryGluing
+public import Mathlib.Topology.Order.Compact
 import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-import QICLean.Channel.Gluing.BoundaryGluing
 import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
-import Mathlib.Topology.Order.Compact
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # A leading eigenvector of a minimizing feasible density matrix
@@ -26,6 +29,8 @@ It also contains the following results.
 * `Matrix.exists_boundary_density_minimizer_of_nonempty`,
   `Matrix.exists_boundary_density_minimizer`: a minimum under boundary and support constraints.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 

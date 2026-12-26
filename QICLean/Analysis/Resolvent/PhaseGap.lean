@@ -3,7 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.Resolvent.DefectIntegral
+module
+
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import QICLean.Analysis.Resolvent.Defect
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.Analysis.CStarAlgebra.Classes
+import QICLean.Analysis.Resolvent.Mellin
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Imaginary powers of a compression and the resolvent discrepancy
@@ -22,14 +30,16 @@ provided the right-hand integrand is integrable.
 
 ## Main results
 
-* `Matrix.ResolventCompression.norm_phaseGap_le` — the phase gap on the imaginary axis is
-  bounded by `|sinh π u| / π · ∫₀^∞ √(h(v) / v) dv`.
+* `Matrix.ResolventCompression.dotProduct_phaseGap_eq_integral` — the phase gap on the imaginary
+  axis as an integral of the discrepancy.
 
 ## References
 
 * Two-dimensional area-law manuscript (September 24, 2026), proof of Lemma 5.2,
   `04-conditional.tex`, lines 410–423.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Filter Topology
 open scoped Matrix ComplexOrder

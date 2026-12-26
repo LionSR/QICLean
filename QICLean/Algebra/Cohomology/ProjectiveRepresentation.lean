@@ -3,9 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Projective representations and concrete `ℂˣ`-valued 2-cocycles
@@ -26,6 +29,8 @@ cohomology is treated in `QICLean.Algebra.Cohomology.CocycleCohomology`.
 Moved from TNLean, `TNLean/Algebra/ProjectiveRepresentation.lean` at commit `49b78ed821`
 (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 
@@ -154,4 +159,3 @@ theorem cocycle_of_assoc (ρ : ProjectiveRepresentation (D := D) ω) (hD : 0 < D
 end ProjectiveRepresentation
 
 end Group
-

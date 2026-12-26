@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Algebra.Group.End
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 import Mathlib.Data.List.OfFn
-import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Configurations of a blocked chain
@@ -31,6 +35,8 @@ read on the original sites $i L, \ldots, i L + L - 1$.
   pair states: concepts, symmetries, and theorems*, arXiv:1606.00608, lines 318–344 (physical
   blocking).
 -/
+
+@[expose] public section
 
 namespace Kraus
 

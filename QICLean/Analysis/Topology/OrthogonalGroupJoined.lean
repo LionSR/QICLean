@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import Mathlib.Analysis.Normed.Module.Connected
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Paths of orthogonal matrices with a fixed determinant
@@ -30,6 +32,8 @@ interpolation" of arXiv:1703.09188, proof of Theorem `conjphs`, lines
 Moved from TNLean, `TNLean/Algebra/OrthogonalGroupJoined.lean`
 at commit `49b78ed821` (Apache-2.0).
 -/
+
+@[expose] public section
 
 open scoped Matrix InnerProductSpace
 open Module
@@ -173,13 +177,6 @@ namespace Matrix
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-private theorem mem_unitary_starAlgEquiv {R S : Type*} [Ring R] [StarRing R] [Ring S]
-    [StarRing S] [Algebra ℝ R] [Algebra ℝ S] (f : R ≃⋆ₐ[ℝ] S) {x : R} (hx : x ∈ unitary R) :
-    f x ∈ unitary S := by
-  rw [Unitary.mem_iff] at hx ⊢
-  rw [← map_star, ← map_mul, ← map_mul, hx.1, hx.2, map_one]
-  exact ⟨rfl, rfl⟩
-
 /-- **Real orthogonal matrices of determinant one are joined to the identity**
 in the orthogonal group.
 
@@ -188,7 +185,7 @@ theorem joined_one_unitaryGroup_real (A : unitaryGroup n ℝ)
     (hA : (A : Matrix n n ℝ).det = 1) : Joined 1 A := by
   let E := EuclideanSpace ℝ n
   let T := toEuclideanCLM (n := n) (𝕜 := ℝ)
-  let U : unitary (E →L[ℝ] E) := ⟨T A, mem_unitary_starAlgEquiv T A.property⟩
+  let U : unitary (E →L[ℝ] E) := ⟨T A, Unitary.map_mem T A.property⟩
   have hdet : LinearMap.det (Unitary.linearIsometryEquiv U).toLinearMap = 1 := by
     have : (Unitary.linearIsometryEquiv U).toLinearMap = toEuclideanLin (A : Matrix n n ℝ) :=
       LinearMap.ext fun x ↦ rfl
@@ -198,7 +195,7 @@ theorem joined_one_unitaryGroup_real (A : unitaryGroup n ℝ)
   have hc : Continuous fun f : E →L[ℝ] E ↦ T.symm f :=
     LinearMap.continuous_of_finiteDimensional T.symm.toAlgEquiv.toLinearMap
   let ψ : unitary (E →L[ℝ] E) → unitaryGroup n ℝ := fun u ↦
-    ⟨T.symm u, mem_unitary_starAlgEquiv T.symm u.property⟩
+    ⟨T.symm u, Unitary.map_mem T.symm u.property⟩
   have hψ : Continuous ψ := (hc.comp continuous_subtypeVal).subtype_mk _
   have h1 : ψ 1 = 1 := Subtype.ext (map_one T.symm)
   have hU : ψ U = A := Subtype.ext (T.symm_apply_apply _)

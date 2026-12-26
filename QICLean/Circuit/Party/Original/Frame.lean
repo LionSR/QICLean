@@ -3,8 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Circuit.Party.Original.Basic
-import QICLean.Circuit.Party.Syntax.Frame
+module
+
+public import QICLean.Circuit.Party.Syntax.OriginalCircuit
+public import QICLean.Circuit.Party.Syntax.Frame
+public import QICLean.Analysis.Norm.KroneckerOperatorNorm
+public import QICLean.Analysis.Norm.L2OpNormReindex
 import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 
 /-!
@@ -39,6 +43,8 @@ bounds are those of `w`. On a product vector `x ⊗ y` of the framed system (`pr
   7.1, `06-geometry.tex`, lines 658–667 (untouched factors are spectators).
 -/
 
+@[expose] public section
+
 open Matrix ManyBody
 open scoped Kronecker Matrix.Norms.L2Operator
 
@@ -61,7 +67,7 @@ def frame (g : OriginalGate D X Y) : OriginalGate D (fun p ↦ W p × X p) (fun 
   ofWeightedGate (GateFrame.frame W g.toWeightedGate) g.card_ne_one
     (WeightedGate.isAllowed_frame g.monomials_allowed)
     ((congrArg norm (WeightedGate.isCompatible_frame g.toWeightedGate ())).trans_le
-      ((l2_opNorm_reindex_le _ _ _).trans
+      ((l2_opNorm_reindex _ _ _).le.trans
         ((l2_opNorm_one_kronecker_le _).trans g.norm_ev_le_one)))
 
 /-- The gate expansion of a framed original gate is the framed gate expansion. -/

@@ -3,13 +3,16 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.Entanglement.SeparableOperation
+public import QICLean.Channel.KrausMap.KrausFamilyProd
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-import QICLean.Algebra.Kronecker.MaximallyEntangled
-import QICLean.Algebra.Kronecker.PiKronecker
-import QICLean.Algebra.PartialTrace
 import QICLean.Channel.Dilation.Stinespring
-import QICLean.Channel.Entanglement.SeparableOperation
-import QICLean.Channel.KrausMap.KrausFamilyProd
 
 /-!
 # Party-major bipartite tensor copies and local copy discard
@@ -46,6 +49,8 @@ a single copy `i₀ : Fin k` on both parties and locally traces out all remainin
 * `QuantumInfo.traceNorm_keepCopySepOp_sub_omegaProj_le` — keeping copy `i₀`
   does not increase the full trace-norm distance from the Bell target.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators Kronecker ComplexOrder
@@ -104,7 +109,7 @@ theorem bipartiteCopies_posSemidef [Finite A] [Finite B] (n : ℕ)
     (bipartiteCopies n ρ).PosSemidef := by
   let := Fintype.ofFinite A
   let := Fintype.ofFinite B
-  exact (Matrix.piKronecker_posSemidef (fun _ : Fin n ↦ ρ) (fun _ ↦ hρ)).submatrix _
+  exact (Matrix.PosSemidef.piKronecker (fun _ ↦ hρ)).submatrix _
 
 /-- The party-major `k`-ebit target state `(|Ω₂⟩⟨Ω₂|)^{⊗ k}` on
 `(Fin k → Fin 2) × (Fin k → Fin 2)`, using the same explicit regrouping as `bipartiteCopies`. -/
@@ -184,12 +189,6 @@ def keepCopySepOp {k : ℕ} (i₀ : Fin k) (A B : Type)
   Index := ({j : Fin k // j ≠ i₀} → A) × ({j : Fin k // j ≠ i₀} → B)
   left g := (keepCopyKraus i₀ A).op g.1
   right g := (keepCopyKraus i₀ B).op g.2
-
-theorem keepCopySepOp_toKrausFamily {k : ℕ} (i₀ : Fin k) (A B : Type)
-    [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B] :
-    (keepCopySepOp i₀ A B).toKrausFamily =
-      (keepCopyKraus i₀ A).prod (keepCopyKraus i₀ B) :=
-  rfl
 
 /-- Bipartite local copy discard is trace-preserving. -/
 theorem isTP_keepCopySepOp {k : ℕ} (i₀ : Fin k) (A B : Type)
@@ -320,10 +319,6 @@ abbrev keepFirstBellPair {k : ℕ} (hk : 1 ≤ k) :
 
 theorem isTP_keepFirstBellPair {k : ℕ} (hk : 1 ≤ k) : (keepFirstBellPair hk).IsTP :=
   isTP_keepCopySepOp ⟨0, hk⟩ (Fin 2) (Fin 2)
-
-theorem keepFirstBellPair_map_bellPairTarget {k : ℕ} (hk : 1 ≤ k) :
-    (keepFirstBellPair hk).map (bellPairTarget k) = Matrix.omegaProj 2 :=
-  keepCopySepOp_map_bellPairTarget ⟨0, hk⟩
 
 theorem traceNorm_keepFirstBellPair_sub_omegaProj_le {k : ℕ} (hk : 1 ≤ k)
     (σ : Matrix ((Fin k → Fin 2) × (Fin k → Fin 2))

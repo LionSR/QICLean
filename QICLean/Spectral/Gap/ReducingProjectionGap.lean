@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import QICLean.Init.EmptyIndex
 import QICLean.Spectral.Gap.PositiveComparisonGap
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Gap transfer across a reducing projection
@@ -25,6 +30,8 @@ Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Martingale/ReducingProjectionGa
 commit `414a18fb88`. The gap transfer, stated there with norm bounds on the orthogonal
 complements of the kernels, is stated here with eigenvalues.
 -/
+
+@[expose] public section
 
 open scoped InnerProductSpace ComplexOrder
 

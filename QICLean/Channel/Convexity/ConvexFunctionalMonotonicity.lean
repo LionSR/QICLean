@@ -3,9 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Analysis.Convex.Jensen
-import QICLean.Channel.Twirl.ComplementaryWeylTwirl
+module
+
+public import Mathlib.Analysis.Convex.Jensen
+public import QICLean.Channel.Twirl.ComplementaryWeylTwirl
+public import QICLean.Channel.Basic
 import QICLean.Channel.Dilation.EnvironmentDilation
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Channel.Dilation.Stinespring
 
 /-!
 # Convex functionals under quantum channels
@@ -27,6 +33,8 @@ dimension satisfies the three invariances but increases under the zero channel
 from dimension zero to dimension one. The partial-trace theorem allows an empty
 retained space, but requires a nonempty environment for its normalized identity.
 -/
+
+@[expose] public section
 
 open scoped Matrix Kronecker ComplexOrder
 open Matrix

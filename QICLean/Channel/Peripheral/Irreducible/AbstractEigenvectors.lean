@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
+module
+
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Algebra.Hermitian.CornerCompression
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Schwarz.AbstractMultiplicativeDomain
 import QICLean.Channel.Irreducible.CollatzWielandt
-import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Schwarz.PositiveMapProperties
 
 /-!
 # Peripheral eigenvectors of irreducible positive unital Schwarz maps
@@ -32,6 +37,8 @@ It also contains the following results.
   `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 756--803.
 -/
 
+@[expose] public section
+
 section CyclicProjections
 
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
@@ -40,17 +47,10 @@ open Matrix Finset
 variable {D m : ℕ} [NeZero m]
 
 omit [NeZero m] in
-private lemma pow_mod_eq_of_pow_eq_one {M : Type*} [Monoid M] {x : M}
-    (hx : x ^ m = 1) (n : ℕ) : x ^ (n % m) = x ^ n := by
-  have h := congrArg (x ^ ·) (Nat.div_add_mod n m)
-  rw [pow_add, pow_mul, hx, one_pow, one_mul] at h
-  exact h
-
-omit [NeZero m] in
 private lemma pow_val_add_of_pow_eq_one {M : Type*} [Monoid M] {x : M}
     (hx : x ^ m = 1) (a b : Fin m) :
     x ^ ((a + b : Fin m) : ℕ) = x ^ (a : ℕ) * x ^ (b : ℕ) := by
-  rw [Fin.val_add, pow_mod_eq_of_pow_eq_one hx, pow_add]
+  rw [Fin.val_add, (pow_eq_pow_mod _ hx).symm, pow_add]
 
 private lemma pow_val_mul_neg_of_pow_eq_one {M : Type*} [Monoid M] {x : M}
     (hx : x ^ m = 1) (a : Fin m) :
@@ -96,11 +96,11 @@ private lemma mul_cyclicProjection {γ : ℂ} (hγprim : IsPrimitiveRoot γ m)
       (fun j : Fin m ↦ γ ^ (k : ℕ) • (γ⁻¹ ^ (k : ℕ)) ^ (j : ℕ) •
         (U : MatrixAlg D) ^ (j : ℕ)))
   have hU1 : (U : MatrixAlg D) ^ ((1 : Fin m) : ℕ) = (U : MatrixAlg D) := by
-    simpa [Fin.val_one'] using pow_mod_eq_of_pow_eq_one hUm 1
+    simpa [Fin.val_one'] using (pow_eq_pow_mod 1 hUm).symm
   have hγpow : (γ⁻¹ ^ (k : ℕ)) ^ m = 1 := by
     rw [← pow_mul, mul_comm, pow_mul, hγinv, one_pow]
   have hγ1 : (γ⁻¹ ^ (k : ℕ)) ^ ((1 : Fin m) : ℕ) = γ⁻¹ ^ (k : ℕ) := by
-    simpa [Fin.val_one'] using pow_mod_eq_of_pow_eq_one hγpow 1
+    simpa [Fin.val_one'] using (pow_eq_pow_mod 1 hγpow).symm
   have hpowU : (U : MatrixAlg D) ^ ((j + 1 : Fin m) : ℕ) =
       (U : MatrixAlg D) * (U : MatrixAlg D) ^ (j : ℕ) := by
     rw [pow_val_add_of_pow_eq_one hUm, hU1, ← pow_succ, pow_succ']
@@ -240,9 +240,9 @@ theorem exists_cyclic_projections_of_peripheral_unitary
   · simpa [P] using sum_pow_smul_cyclicProjection hγprim U 0
   · have h1 := sum_pow_smul_cyclicProjection hγprim U 1
     have hU1 : (U : MatrixAlg D) ^ ((1 : Fin m) : ℕ) = (U : MatrixAlg D) := by
-      simpa [Fin.val_one'] using pow_mod_eq_of_pow_eq_one hUm 1
+      simpa [Fin.val_one'] using (pow_eq_pow_mod 1 hUm).symm
     have hγ1 : γ ^ ((1 : Fin m) : ℕ) = γ := by
-      simpa [Fin.val_one'] using pow_mod_eq_of_pow_eq_one hγprim.pow_eq_one 1
+      simpa [Fin.val_one'] using (pow_eq_pow_mod 1 hγprim.pow_eq_one).symm
     rw [hU1, hγ1] at h1
     exact h1.symm
   · intro k
@@ -251,7 +251,7 @@ theorem exists_cyclic_projections_of_peripheral_unitary
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     congr 1
     have hγinv1 : γ⁻¹ ^ ((1 : Fin m) : ℕ) = γ⁻¹ := by
-      simpa [Fin.val_one'] using pow_mod_eq_of_pow_eq_one hγinv 1
+      simpa [Fin.val_one'] using (pow_eq_pow_mod 1 hγinv).symm
     rw [pow_val_add_of_pow_eq_one hγinv, hγinv1, mul_pow, mul_assoc, ← mul_pow,
       inv_mul_cancel₀ hγ0, one_pow, mul_one]
 
@@ -530,7 +530,7 @@ theorem exists_normalized_peripheral_unitary [NeZero D]
     have h : (starRingEnd ℂ) α * α = 1 := by rwa [starRingEnd_apply]
     exact_mod_cast Complex.conj_mul' α ▸ h
   have hα_norm : ‖α‖ = 1 := by
-    nlinarith [norm_nonneg α]
+    nlinarith only [hα_sq, norm_nonneg α]
   set β : ℂ := α⁻¹ ^ (m⁻¹ : ℂ)
   have hβm : β ^ m = α⁻¹ := by
     simpa [β] using (Complex.cpow_nat_inv_pow (α⁻¹) (NeZero.ne m))

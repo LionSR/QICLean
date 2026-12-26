@@ -3,10 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import QICLean.Entropy.Surprisal.GapSurprisal
+public import QICLean.Entropy.VonNeumann.Entropy
 import QICLean.Entropy.Surprisal.MarginalTails
-import QICLean.Algebra.Matrix.MatrixTracePairing
 import QICLean.Analysis.TraceInequality.TraceHolder
 import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Norms of normalized filters on a gapped ground vector
@@ -32,6 +37,8 @@ and `a/(1-a)` lies in the admissible interval, the marginal moment bound then gi
 
 Independently written from the manuscript; no upstream Lean proof text is reused.
 -/
+
+@[expose] public section
 
 open Complex Matrix
 open scoped InnerProductSpace ComplexOrder Kronecker Matrix.Norms.L2Operator
@@ -159,7 +166,7 @@ theorem rpow_one_sub_le_exp_of_log_le {M S K a : ℝ} (hM : 0 < M) (hK : 0 ≤ K
   have hfrac : 512 * K * a ^ 2 / (1 - a) ≤ 1024 * K * a ^ 2 := by
     rw [div_le_iff₀ h1a]
     have : 0 ≤ K * a ^ 2 := by positivity
-    nlinarith
+    nlinarith only [ha2, this]
   linarith
 
 variable {ι : Type*} [Fintype ι] {h : ι → Matrix (α × β) (α × β) ℂ} {c₀ : ℝ}

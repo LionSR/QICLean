@@ -3,7 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Analysis.TraceNorm.TraceDistance
+module
+
+public import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.Analysis.TraceNorm.JordanSupport
 
 /-!
 # Trace distance from two-sided matrix order
@@ -18,6 +21,8 @@ and its remark, arXiv:1102.5170.
 
 The scales need not be optimal and the matrices need not be invertible.
 -/
+
+@[expose] public section
 
 open scoped Matrix MatrixOrder ComplexOrder
 
@@ -85,7 +90,7 @@ theorem traceDistance_le_sandwich_reciprocal_sub
     have hb : 0 < 1 + M := by linarith
     rw [← one_div, ← one_div, div_sub_div _ _ ha.ne' hb.ne']
     apply (div_le_div_iff₀ (sub_pos.mpr hlt) (mul_pos ha hb)).2
-    nlinarith only [sq_nonneg (1 - m * M)]
+    linarith only [sq_nonneg (1 - m * M)]
   · have hm1 : m = 1 := le_antisymm hm (heq ▸ hM)
     subst M
     subst m
@@ -109,13 +114,13 @@ theorem traceDistance_le_sandwich_sqrt_ratio
   have hr : 0 < √M + √m := by positivity
   have hd : 0 ≤ √M - √m := sub_nonneg.mpr (Real.sqrt_le_sqrt (hm.trans hM))
   have hs : (√M + √m)^2 ≤ (1 + m) * (1 + M) := by
-    nlinarith only [Real.sq_sqrt hm₀.le, Real.sq_sqrt hM₀.le, sq_nonneg (1 - √M * √m),
+    linarith only [Real.sq_sqrt hm₀.le, Real.sq_sqrt hM₀.le, sq_nonneg (1 - √M * √m),
       congrArg (m * ·) (Real.sq_sqrt hM₀.le),
       congrArg ((√M)^2 * ·) (Real.sq_sqrt hm₀.le)]
   rw [← one_div, ← one_div, div_sub_div _ _ ha.ne' hb.ne']
   apply (div_le_div_iff₀ (mul_pos ha hb) hr).2
   have hf : 1 * (1 + M) - (1 + m) * 1 = (√M - √m) * (√M + √m) := by
-    nlinarith only [Real.sq_sqrt hm₀.le, Real.sq_sqrt hM₀.le]
+    linarith only [Real.sq_sqrt hm₀.le, Real.sq_sqrt hM₀.le]
   rw [hf, mul_assoc, ← sq]
   exact mul_le_mul_of_nonneg_left hs hd
 

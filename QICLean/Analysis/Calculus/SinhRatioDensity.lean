@@ -3,11 +3,18 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import QICLean.Init.EmptyIndex
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
@@ -50,6 +57,8 @@ The total mass is computed from the primitive
   `build/sections/06-transport.tex`, Lemma 7.3 (`transport:fourier`), lines 183--244.
   The proofs are written independently from the paper.
 -/
+
+@[expose] public section
 
 open Real Filter Topology MeasureTheory Set
 
@@ -127,7 +136,7 @@ noncomputable def sinhRatioDensityPrimitive (s u : ℝ) : ℝ :=
 /-- The derivative of the primitive is the density. -/
 theorem hasDerivAt_sinhRatioDensityPrimitive {s : ℝ} (hs : s ∈ Ioo (0 : ℝ) (1 / 2)) (u : ℝ) :
     HasDerivAt (sinhRatioDensityPrimitive s) (sinhRatioDensity s u) u := by
-  have hθ : 2 * π * s ∈ Ioo 0 π := ⟨by nlinarith [pi_pos, hs.1], by nlinarith [pi_pos, hs.2]⟩
+  have hθ : 2 * π * s ∈ Ioo 0 π := ⟨by nlinarith [pi_pos, hs.1], by nlinarith only [pi_pos, hs.2]⟩
   have hS : 0 < sin (2 * π * s) := sin_pos_of_pos_of_lt_pi hθ.1 hθ.2
   have hexp : HasDerivAt (fun u ↦ (exp (2 * π * u) + cos (2 * π * s)) / sin (2 * π * s))
       (exp (2 * π * u) * (2 * π) / sin (2 * π * s)) u := by
@@ -143,10 +152,9 @@ theorem hasDerivAt_sinhRatioDensityPrimitive {s : ℝ} (hs : s ∈ Ioo (0 : ℝ)
     by_contra h; push Not at h
     exact absurd hpos (not_lt.mpr (div_nonpos_of_nonneg_of_nonpos hS.le h))
   rw [cosh_eq, exp_neg] at hden ⊢
-  have hq : 0 < 1 + ((exp (2 * π * u) + cos (2 * π * s)) / sin (2 * π * s)) ^ 2 := by positivity
   rw [div_eq_div_iff (by positivity) hden.ne']
   field_simp
-  nlinarith [hsc, hE, sq_nonneg (exp (2 * π * u))]
+  linarith [hsc, hE, sq_nonneg (exp (2 * π * u))]
 
 /-- The density is even. -/
 theorem sinhRatioDensity_neg (s u : ℝ) : sinhRatioDensity s (-u) = sinhRatioDensity s u := by
@@ -169,7 +177,7 @@ theorem tendsto_sinhRatioDensityPrimitive_atTop {s : ℝ} (hs : s ∈ Ioo (0 : �
 /-- The primitive tends to `1/2 - 2s` at `-∞`. -/
 theorem tendsto_sinhRatioDensityPrimitive_atBot {s : ℝ} (hs : s ∈ Ioo (0 : ℝ) (1 / 2)) :
     Tendsto (sinhRatioDensityPrimitive s) atBot (𝓝 (1 / 2 - 2 * s)) := by
-  have hθ : 2 * π * s ∈ Ioo 0 π := ⟨by nlinarith [pi_pos, hs.1], by nlinarith [pi_pos, hs.2]⟩
+  have hθ : 2 * π * s ∈ Ioo 0 π := ⟨by nlinarith [pi_pos, hs.1], by nlinarith only [pi_pos, hs.2]⟩
   have h1 : Tendsto (fun u : ℝ ↦ (exp (2 * π * u) + cos (2 * π * s)) / sin (2 * π * s))
       atBot (𝓝 ((0 + cos (2 * π * s)) / sin (2 * π * s))) := by
     refine ((Tendsto.add ?_ tendsto_const_nhds).div_const _)
@@ -285,6 +293,6 @@ theorem norm_sinhRatioDensity_shift_le (u : ℝ) {σ : ℝ} (hσ : σ = 1 ∨ σ
     rw [Real.sqrt_mul (by norm_num), Real.sqrt_sq (by linarith), mul_comm]]
   apply Real.sqrt_le_sqrt
   rw [mul_pow, hσ2, hcs]
-  nlinarith
+  linarith
 
 end Complex

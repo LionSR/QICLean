@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
+module
+
+public import Mathlib.Data.Matrix.Block
+public import Mathlib.Analysis.Convex.DoublyStochasticMatrix
+public import Mathlib.Analysis.Convex.Extreme
+public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Convex.Birkhoff
-import Mathlib.Data.Matrix.Block
 
 /-!
 # Doubly substochastic matrices and partial permutations
@@ -24,12 +28,14 @@ by substochastic entry bounds; the completion and partial-permutation arguments 
 
 It also contains the following results.
 
-* `TNLean.wolf_birkhoff_doublyStochastic_convexHull`,
-  `TNLean.wolf_birkhoff_extremePoints_doublyStochastic`: Birkhoff's theorem for doubly stochastic
-  matrices (Wolf Chapter 8).
+* `Majorization.wolf_birkhoff_doublyStochastic_convexHull`,
+  `Majorization.wolf_birkhoff_extremePoints_doublyStochastic`: Birkhoff's theorem for doubly
+  stochastic matrices (Wolf Chapter 8).
 -/
 
-namespace TNLean
+@[expose] public section
+
+namespace Majorization
 
 section DoublySubstochastic
 
@@ -267,18 +273,6 @@ theorem doublySubstochastic_isPolytope :
   refine ⟨finite_isPartialPermutation.toFinset, by simp, ?_⟩
   simpa using (doublySubstochastic_eq_convexHull_isPartialPermutation (n := n))
 
-/-- The doubly substochastic convex-hull equality in Wolf, Theorem 8.6. -/
-theorem wolf_birkhoff_doublySubstochastic_convexHull {d : ℕ} :
-    doublySubstochastic (Fin d) =
-      convexHull ℝ {M : Matrix (Fin d) (Fin d) ℝ | IsPartialPermutation M} :=
-  doublySubstochastic_eq_convexHull_isPartialPermutation
-
-/-- The doubly substochastic extreme-point equality in Wolf, Theorem 8.6. -/
-theorem wolf_birkhoff_extremePoints_doublySubstochastic {d : ℕ} :
-    Set.extremePoints ℝ (doublySubstochastic (Fin d)) =
-      {M : Matrix (Fin d) (Fin d) ℝ | IsPartialPermutation M} :=
-  extremePoints_doublySubstochastic
-
 end DoublySubstochastic
 
 section Birkhoff
@@ -304,7 +298,7 @@ The set of `d × d` doubly stochastic matrices over `ℝ` equals the convex
 hull of the `d × d` permutation matrices.
 
 The doubly-substochastic counterpart is
-`wolf_birkhoff_doublySubstochastic_convexHull`.
+`doublySubstochastic_eq_convexHull_isPartialPermutation`.
 -/
 theorem wolf_birkhoff_doublyStochastic_convexHull {d : ℕ} :
     (doublyStochastic ℝ (Fin d) : Set (Matrix (Fin d) (Fin d) ℝ)) =
@@ -318,7 +312,7 @@ The extreme points of the set of `d × d` doubly stochastic matrices over
 `ℝ` are exactly the `d × d` permutation matrices.
 
 The doubly-substochastic counterpart is
-`wolf_birkhoff_extremePoints_doublySubstochastic`.
+`extremePoints_doublySubstochastic`.
 -/
 theorem wolf_birkhoff_extremePoints_doublyStochastic {d : ℕ} :
     Set.extremePoints ℝ ((doublyStochastic ℝ (Fin d) : Set (Matrix (Fin d) (Fin d) ℝ))) =
@@ -327,4 +321,4 @@ theorem wolf_birkhoff_extremePoints_doublyStochastic {d : ℕ} :
 
 end Birkhoff
 
-end TNLean
+end Majorization

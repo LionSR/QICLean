@@ -3,9 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Data.List.TakeDrop
-import Mathlib.Data.Set.Card
+module
+
+public import Mathlib.Data.List.TakeDrop
+public import Mathlib.Data.Set.Card
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Order.Lattice.Nat
 
 /-!
 # Deterministic positions in a language closed under factors
@@ -18,6 +22,8 @@ position whenever the number of available prefixes is sufficiently small.
 Adapted from TNLean, `TNLean/Wielandt/Shitov/WordLanguage.lean`, at commit
 `314cfa264f6e8cb7ec1cc4d99526c266e83267fd` (Apache-2.0).
 -/
+
+@[expose] public section
 
 namespace Wielandt.WordLanguage
 
@@ -73,8 +79,8 @@ theorem Steady.step_left (hL : FactorClosed L) {p q : ℕ} (hs : Steady L p q)
   exact h huv
 
 /-- Determinism shifts one position to the right when the word length increases by one. -/
-theorem Steady.step_right (hL : FactorClosed L) {p q : ℕ} (hs : Steady L p q)
-    (_hpq : p < q) : Steady L (p + 1) (q + 1) := by
+theorem Steady.step_right (hL : FactorClosed L) {p q : ℕ} (hs : Steady L p q) :
+    Steady L (p + 1) (q + 1) := by
   apply steady_iff.mpr
   rintro u ⟨hu, huL⟩ v ⟨hv, hvL⟩ huv
   have h := steady_iff.mp hs (u.drop 1) ⟨by simp [hu], hL.drop huL 1⟩
@@ -88,11 +94,11 @@ theorem Steady.step_right (hL : FactorClosed L) {p q : ℕ} (hs : Steady L p q)
     List.take_add (l := v) (i := 1), hhead, hext]
 
 /-- Determinism shifts right by any offset `a` when length increases by `a`. -/
-theorem Steady.shift (hL : FactorClosed L) {p q : ℕ} (hs : Steady L p q) (hpq : p < q)
+theorem Steady.shift (hL : FactorClosed L) {p q : ℕ} (hs : Steady L p q)
     (a : ℕ) : Steady L (p + a) (q + a) := by
   induction a with
   | zero => simpa using hs
-  | succ a ih => exact ih.step_right hL (by omega)
+  | succ a ih => exact ih.step_right hL
 
 /-- Determinism at position `p` persists at all lengths `q' ≥ q`. -/
 theorem Steady.of_length_le (hL : FactorClosed L) {p q q' : ℕ} (hs : Steady L p q)
@@ -104,7 +110,7 @@ theorem Steady.of_length_le (hL : FactorClosed L) {p q q' : ℕ} (hs : Steady L 
 /-- Determinism propagates to any position `p' ≥ p` with at least `q - p` remaining letters. -/
 theorem Steady.propagate (hL : FactorClosed L) {p q p' q' : ℕ} (hs : Steady L p q)
     (hpq : p < q) (hp : p ≤ p') (hq : q + p' ≤ q' + p) : Steady L p' q' := by
-  have h := (hs.shift hL hpq (p' - p)).of_length_le hL (by omega) (q' := q') (by omega)
+  have h := (hs.shift hL (p' - p)).of_length_le hL (by omega) (q' := q') (by omega)
   simpa [show p + (p' - p) = p' by omega] using h
 
 /-- If every position in `[p, r)` is deterministic at length `q`, then agreeing on the

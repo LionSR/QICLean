@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Dilation.EnvironmentEmbedding
-import QICLean.Algebra.Kronecker.TensorMap
+module
+
+public import QICLean.Channel.Dilation.EnvironmentEmbedding
+public import QICLean.Algebra.Kronecker.TensorMap
+public import QICLean.Channel.KrausMap.KrausCPTP
 import QICLean.Channel.Dilation.StinespringRectangular
-import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Channel.KrausMap.KrausRectangular
 
 /-!
 # Local channels with fresh pure environments
@@ -18,6 +21,8 @@ The dilation uses the Choi-rank bound in Wolf, Quantum Channels and Operations,
 Theorems 2.2 and 2.5. Reindexing covers arbitrary finite system/environment bases.
 Spatial locality and circuit-resource bounds are separate applications.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped BigOperators

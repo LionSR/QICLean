@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Basic.Complex.Basic
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
@@ -50,14 +53,16 @@ Moved from TNLean, `TNLean/MPS/MPU/StandardForm/ConjugationSymmetry.lean` at com
 (Apache-2.0).
 -/
 
+@[expose] public section
+
 namespace Matrix
 
-variable {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
+variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- If the product of a unitary matrix and the entrywise conjugate of another unitary
 matrix is scalar, then the scalar has unit modulus. This is the scalar phase step in
 FBC25, equation `eq:intro_sigma` (arXiv:2502.20257, lines 1559--1562). -/
-theorem scalar_mul_star_eq_one_of_mul_map_star_eq_smul_one
+theorem scalar_mul_star_eq_one_of_mul_map_star_eq_smul_one [Nonempty n]
     (T S : Matrix.unitaryGroup n ℂ) (σ : ℂ)
     (hσ : (T : Matrix n n ℂ) * (S : Matrix n n ℂ).map (starRingEnd ℂ) = σ • 1) :
     σ * starRingEnd ℂ σ = 1 := by
@@ -74,7 +79,7 @@ theorem scalar_mul_star_eq_one_of_mul_map_star_eq_smul_one
 matrices and entrywise conjugating the second factor are reciprocal. This is the identity
 `σ_g σ_{g⁻¹} = 1` following FBC25, equation `eq:intro_sigma`
 (arXiv:2502.20257, lines 1559--1563). -/
-theorem paired_scalars_mul_eq_one_of_mul_map_star_eq_smul_one
+theorem paired_scalars_mul_eq_one_of_mul_map_star_eq_smul_one [Nonempty n]
     (T S : Matrix.unitaryGroup n ℂ) (σ τ : ℂ)
     (hσ : (T : Matrix n n ℂ) * (S : Matrix n n ℂ).map (starRingEnd ℂ) = σ • 1)
     (hτ : (S : Matrix n n ℂ) * (T : Matrix n n ℂ).map (starRingEnd ℂ) = τ • 1) :
@@ -109,7 +114,7 @@ theorem paired_scalars_mul_eq_one_of_mul_map_star_eq_smul_one
 step `𝟙 = xx† = e^{2iφ}𝟙`, hence `e^{iφ} = ±1`, in the conjugation-symmetry proposition of
 arXiv:1703.09188, `paper_v2.tex` lines 1036--1038; it is used again as the involution
 conclusion after FBC25, equation `eq:intro_sigma` (arXiv:2502.20257, lines 1563--1567). -/
-theorem scalar_eq_one_or_neg_one_of_mul_map_star_self_eq_smul_one
+theorem scalar_eq_one_or_neg_one_of_mul_map_star_self_eq_smul_one [Nonempty n]
     (T : Matrix.unitaryGroup n ℂ) (σ : ℂ)
     (hσ : (T : Matrix n n ℂ) * (T : Matrix n n ℂ).map (starRingEnd ℂ) = σ • 1) :
     σ = 1 ∨ σ = -1 := by
@@ -139,7 +144,7 @@ open scoped Kronecker
 namespace Matrix
 
 variable {m n : Type*} [Fintype m] [DecidableEq m] [Nonempty m]
-  [Fintype n] [DecidableEq n] [Nonempty n]
+  [Fintype n] [DecidableEq n]
 
 omit [Nonempty m] in
 /-- For a unitary matrix, the transpose is a left inverse of the entrywise
@@ -177,7 +182,7 @@ This is the algebraic tail of the conjugation-symmetry proposition in
 arXiv:1703.09188, `paper_v2.tex` lines 1033--1038: the Kronecker identity splits
 into reciprocal scalars `e^{iφ}` and `e^{-iφ}`, and `𝟙 = xx† = e^{2iφ}𝟙` forces
 `e^{iφ} = ±1`, so the two reciprocal scalars coincide. -/
-theorem exists_common_transpose_sign_of_kronecker_map_star_mul_eq_one
+theorem exists_common_transpose_sign_of_kronecker_map_star_mul_eq_one [Nonempty n]
     {x : Matrix m m ℂ} {y : Matrix n n ℂ} (hx : x ∈ unitaryGroup m ℂ)
     (hy : y ∈ unitaryGroup n ℂ)
     (h : (x.map (starRingEnd ℂ) * x) ⊗ₖ (y.map (starRingEnd ℂ) * y) = 1) :
@@ -200,7 +205,7 @@ theorem exists_common_transpose_sign_of_kronecker_map_star_mul_eq_one
 both matrices are symmetric, or both are skew-symmetric. This is the form of
 arXiv:1703.09188, `paper_v2.tex` lines 1033--1038 used in the structural
 discussion of symmetric and skew-symmetric unitaries that follows it. -/
-theorem transpose_eq_self_or_transpose_eq_neg_of_kronecker_map_star_mul_eq_one
+theorem transpose_eq_self_or_transpose_eq_neg_of_kronecker_map_star_mul_eq_one [Nonempty n]
     {x : Matrix m m ℂ} {y : Matrix n n ℂ} (hx : x ∈ unitaryGroup m ℂ)
     (hy : y ∈ unitaryGroup n ℂ)
     (h : (x.map (starRingEnd ℂ) * x) ⊗ₖ (y.map (starRingEnd ℂ) * y) = 1) :

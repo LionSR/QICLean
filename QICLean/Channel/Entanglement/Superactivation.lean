@@ -3,7 +3,14 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.Entanglement.DistillationWitness
+module
+
+public import QICLean.Channel.Entanglement.DistillationWitness
+public import QICLean.Channel.Entanglement.CompletelyPPTPreserving
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Entanglement.PPTIndecomposable
+import QICLean.Channel.Entanglement.SeparableOperationTensor
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # PPT-entangled activation and superactivation via the KLC witness (KLC 2002 / EVWW 2001)
@@ -39,6 +46,8 @@ and `Matrix.exists_posSemidef_isPPT_negative_separator_of_not_isDecomposableWitn
   entanglement witness and there exists a normalized PPT **entangled** state `σ` such that
   `bipartiteTensor (bipartiteCopies N ρ) σ` is `1`-distillable.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped BigOperators ComplexOrder MatrixOrder Kronecker

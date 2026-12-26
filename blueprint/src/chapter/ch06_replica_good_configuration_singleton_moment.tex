@@ -12,14 +12,18 @@ $H_2=H_V$. For $j\in\{0,1,2\}$, let
  e_j:H_Q\otimes H_Y\otimes H_V
  \longrightarrow H_j\otimes\bigotimes_{l\ne j}H_l
 \end{align*}
-be the coordinate identification that places the $j$th factor first
-and retains the original labels on its complement. On $m$ copies,
+be the coordinate identification that places the $j$th factor first:
+\begin{tnmath}
+    \[ e_0 = \tn{ : perm={1,2,3}, wide=3, up={Q,Y,V}, down={Q,Y,V} }\,, \qquad e_1 = \tn{ : perm={2,1,3}, wide=3, up={Y,Q,V}, down={Q,Y,V} }\,, \qquad
+    e_2 = \tn{ : perm={3,1,2}, wide=3, up={V,Q,Y}, down={Q,Y,V} }\,. \]
+\end{tnmath}
+On $m$ copies,
 let $c_j$ apply this identification to every copy and collect the
 copies of the two factors. This is the regional decomposition used in
 \cite[Section~8, lines~550--560]{OpenAI2026AreaLaw}.
 \end{definition}
 
-\begin{theorem}[The actual singleton observable]
+\begin{theorem}[The singleton observable]
 \label{thm:five_factor_singleton_label_observable}
 \lean{TensorPower.fiveFactorCopies_labelObservable_singleton}
 \leanok
@@ -39,7 +43,7 @@ the distinguished coordinate and fixes its complement and both
 auxiliary registers. Extend this identity to the group algebra.
 \end{proof}
 
-\begin{theorem}[The actual singleton exponential]
+\begin{theorem}[The singleton exponential]
 \label{thm:five_factor_singleton_label_exponential}
 \lean{TensorPower.fiveFactorCopies_exp_labelEntropy_singleton}
 \leanok
@@ -60,7 +64,7 @@ exponential under coordinate changes and adjoining identities.
 \label{thm:replica_good_configuration_singleton_moment}
 \lean{Matrix.trace_replicaGoodConfigurationMarginal_exp_singleton_labelEntropy}
 \leanok
-Let $\Omega$ have norm one, let $w$ be the actual excitation component
+Let $\Omega$ have norm one, let $w$ be the excitation component
 of an arbitrary original vector, and let $\rho_G$ be its five-factor
 good-copy density. Put
 $\rho_j=\operatorname{Tr}_{j^c}|\Omega\rangle\langle\Omega|$,
@@ -70,10 +74,9 @@ $j\in\{0,1,2\}$ and $a\in\mathbb R$,
  \operatorname{Tr}\bigl(\rho_G e^{aF_{\{j\}}}\bigr)
  =\|w\|^2\operatorname{Tr}\bigl(\rho_j^{\otimes m}e^{aF_{j,m}}\bigr).
 \end{align*}
-No permutation invariance or nonvanishing of the component is required.
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:five_factor_singleton_label_exponential,thm:replica_good_configuration_regional_label_moment}
-Apply the actual singleton coordinate identity, preserve the trace,
+Apply the singleton coordinate identity, preserve the trace,
 and use the regional moment formula for $e_j$.
 \end{proof}

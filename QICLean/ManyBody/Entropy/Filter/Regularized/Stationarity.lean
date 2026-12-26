@@ -3,11 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Entropy.Filter.Regularized.Coordinate
+module
+
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Coordinate
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Calculus.Deriv.Star
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # First variation at a minimum of the ordered regularized norm
@@ -23,6 +27,8 @@ Source: OpenAI `03-patches.tex`, lines 134–153, commit
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
 
+@[expose] public section
+
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 open Matrix
 
@@ -35,12 +41,12 @@ variable {m : ℕ} (regions : Fin m → Finset V)
 open Classical in
 /-- The unitary exponential along a skew-Hermitian regional generator. -/
 noncomputable def regularizedPatchUnitaryCurve (j : Fin m)
-    (B : Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)
+    (B : Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)
     (hB : star B = -B) (t : ℝ) :
-    unitary (Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ) := by
+    unitary (Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ) := by
   classical
   let _ : NormedAlgebra ℚ
-      (Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ) :=
+      (Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ) :=
     NormedAlgebra.restrictScalars ℚ ℂ _
   refine ⟨NormedSpace.exp (t • B), NormedSpace.exp_mem_unitary_of_mem_skewAdjoint ?_⟩
   rw [skewAdjoint.mem_iff]
@@ -52,9 +58,9 @@ obtained by inserting the local commutator in its original position. -/
 theorem hasDerivAt_regularizedPatchOutput_coordinateUpdate
     (a : Fin m → ℝ) {b : ℝ} (hb : 0 < b)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    {x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ}
+    {x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ}
     (hx : x ∈ regularizedPatchDomain regions) (j : Fin m)
-    (B : Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)
+    (B : Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)
     (hB : star B = -B) :
     HasDerivAt (fun t : ℝ ↦ regularizedPatchOutput regions a b Ω
       (regularizedPatchCoordinateUpdate regions x j
@@ -84,11 +90,11 @@ filters. -/
 theorem regularizedPatchFirstVariation_eq_zero
     (a : Fin m → ℝ) {b : ℝ} (hb : 0 < b)
     (Ω : EuclideanSpace ℂ ((v : V) → Out v))
-    {x : ∀ j, Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ}
+    {x : ∀ j, Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ}
     (hx : x ∈ regularizedPatchDomain regions)
     (hmin : IsMinOn (regularizedPatchObjective regions a b Ω) (regularizedPatchDomain regions) x)
     (j : Fin m)
-    (B : Matrix ((v : regions j) → Out v.1) ((v : regions j) → Out v.1) ℂ)
+    (B : Matrix ((v : regions j) → Out v.val) ((v : regions j) → Out v.val) ℂ)
     (hB : star B = -B) :
     (inner ℂ (regularizedPatchOutput regions a b Ω x)
       (regularizedPatchInsertion regions a b Ω x j

@@ -3,7 +3,9 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Subspace.Sampling.CanonicalSamplingTrimmingMeasurable
+module
+
+public import QICLean.ManyBody.Subspace.Sampling.CanonicalSamplingTrimmingMeasurable
 
 /-!
 # A stopped iteration of canonical sampling and collective trimming
@@ -21,6 +23,8 @@ Theorem `t:alg1` are not formalized here. See
 `docs/paper-gaps/alvv16_bootstrap_constants.tex`.
 A fresh sample is taken at each active round.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped Matrix.Norms.L2Operator

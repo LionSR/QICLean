@@ -3,8 +3,11 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Dynamics.Interaction
-import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeHamiltonian
+module
+
+public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeHamiltonian
+import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeAdjoint
 
 /-!
 # The local terms of the Hastings tree Hamiltonian
@@ -17,6 +20,8 @@ bounded uniformly in operator norm.
 
 Source: Section 4 of `docs/paper-gaps/hastings05_tree_basis_counterexample.tex`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator

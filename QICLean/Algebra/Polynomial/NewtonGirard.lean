@@ -3,14 +3,17 @@ Copyright (c) 2025 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-import Mathlib.LinearAlgebra.Matrix.Adjugate
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Algebra.CharZero.Defs
-import Mathlib.Algebra.Polynomial.Reverse
-import Mathlib.Algebra.Polynomial.Derivative
-import Mathlib.Tactic.LinearCombination
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+public import Mathlib.LinearAlgebra.Matrix.Adjugate
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.Algebra.CharZero.Defs
+public import Mathlib.Algebra.Polynomial.Reverse
+public import Mathlib.Algebra.Polynomial.Derivative
+public import Mathlib.Tactic.LinearCombination
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Newton-Girard Trace Recursion for Characteristic Polynomial
@@ -25,9 +28,6 @@ characteristic polynomials.
 * `Matrix.newton_girard_charpolyRev_coeff`: The Newton-Girard recursion
   `(m+1) · p_{m+1} = -∑_{j=0}^{m} p_j · tr(M^{m+1-j})`
   where `p_k = charpolyRev(M).coeff k`.
-
-* `Matrix.charpolyRev_eq_of_forall_trace_pow_eq`: If `tr(A^k) = tr(B^k)` for
-  all `k ≥ 1`, then `A.charpolyRev = B.charpolyRev`.
 
 * `Matrix.charpolyRev_eq_of_trace_pow_eq_of_le_card`: If `tr(A^k) = tr(B^k)`
   for `1 ≤ k ≤ card n`, then `A.charpolyRev = B.charpolyRev`.
@@ -51,6 +51,7 @@ induction on the coefficient index, using the fact that
 `(m+1 : R) ≠ 0` in characteristic zero rings for cancellation.
 -/
 
+@[expose] public section
 
 open scoped Matrix BigOperators
 open Polynomial Finset Matrix
@@ -148,17 +149,6 @@ private lemma jacobi_formula_charpolyRev (M : Matrix n n R) :
   intro k _
   exact mul_comm _ _
 
-private lemma map_C_pow (M : Matrix n n R) (l : ℕ) :
-    (M.map C) ^ l = (M ^ l).map (C : R → R[X]) := by
-  induction l with
-  | zero => simp [Matrix.map_one]
-  | succ l ih => simp [pow_succ, ih, Matrix.map_mul]
-
-omit [DecidableEq n] in
-private lemma trace_map_C (M : Matrix n n R) :
-    Matrix.trace (M.map (C : R → R[X])) = C (Matrix.trace M) := by
-  simp [Matrix.trace, map_apply, map_sum]
-
 private noncomputable def T_trace (M : Matrix n n R) (l : ℕ) : R[X] :=
   Matrix.trace ((M.map C) ^ l * (1 - (X : R[X]) • M.map C).adjugate)
 
@@ -181,7 +171,7 @@ private lemma T_trace_recursion (M : Matrix n n R) (l : ℕ) :
         simp
   have h_rhs : Matrix.trace (F.det • (M.map C) ^ l) =
       F.det * C (Matrix.trace (M ^ l)) := by
-    rw [Matrix.trace_smul, smul_eq_mul, map_C_pow, trace_map_C]
+    rw [Matrix.trace_smul, smul_eq_mul, ← Matrix.map_pow, ← AddMonoidHom.map_trace C]
   have hf : (M.map C) ^ l * Adj * F =
       (M.map C) ^ l * Adj - (X : R[X]) • ((M.map C) ^ l * Adj * M.map C) := by
     have hFF : F = (1 : Matrix n n R[X]) - (X : R[X]) • M.map C := rfl
@@ -272,51 +262,6 @@ theorem newton_girard_charpolyRev_coeff (M : Matrix n n R) (m : ℕ) :
 section CharZeroDomain
 
 variable [CharZero R] [IsDomain R]
-
-/-- `charpolyRev` coefficients are uniquely determined by traces of powers.
-
-If `tr(A^k) = tr(B^k)` for all `k ≥ 1`, then `A.charpolyRev = B.charpolyRev`.
-
-**Proof**: By strong induction on the coefficient index.
-- Base case (`m = 0`): Both `charpolyRev` polynomials evaluate to `1` at `0`,
-  so the constant coefficients agree.
-- Inductive step (`m + 1`): The Newton-Girard recursion gives
-  `(m+1) · p_{m+1}(A) = -∑ p_j(A) · tr(A^{m+1-j})`
-  and similarly for `B`. By induction hypothesis, `p_j(A) = p_j(B)` for `j ≤ m`,
-  and by hypothesis, `tr(A^k) = tr(B^k)` for `k ≥ 1`. Thus the right-hand
-  sides are equal, so `(m+1) · p_{m+1}(A) = (m+1) · p_{m+1}(B)`. Since
-  `(m+1 : R) ≠ 0` in characteristic zero and `R` is a domain (so has no zero
-  divisors), we can cancel to get `p_{m+1}(A) = p_{m+1}(B)`.
--/
-theorem charpolyRev_eq_of_forall_trace_pow_eq
-    (A B : Matrix n n R)
-    (h : ∀ k : ℕ, 0 < k → trace (A ^ k) = trace (B ^ k)) :
-    A.charpolyRev = B.charpolyRev := by
-  suffices ∀ m : ℕ, A.charpolyRev.coeff m = B.charpolyRev.coeff m from
-    by ext m; exact this m
-  intro m
-  induction m using Nat.strong_induction_on with
-  | _ m ih =>
-    match m with
-    | 0 =>
-      rw [coeff_zero_eq_eval_zero, coeff_zero_eq_eval_zero, eval_charpolyRev, eval_charpolyRev]
-    | m + 1 =>
-      have hA := newton_girard_charpolyRev_coeff A m
-      have hB := newton_girard_charpolyRev_coeff B m
-      -- The sums on the right-hand side are equal by IH and trace hypothesis
-      have h_sum_eq : ∑ j ∈ range (m + 1), (A.charpolyRev).coeff j * trace (A ^ (m + 1 - j)) =
-          ∑ j ∈ range (m + 1), (B.charpolyRev).coeff j * trace (B ^ (m + 1 - j)) := by
-        apply sum_congr rfl
-        intro j hj
-        rw [mem_range] at hj
-        rw [ih j (by omega), h (m + 1 - j) (by omega)]
-      -- So (m+1) * p_{m+1}(A) = (m+1) * p_{m+1}(B)
-      have heq : (↑(m + 1) : R) * A.charpolyRev.coeff (m + 1) =
-                 (↑(m + 1) : R) * B.charpolyRev.coeff (m + 1) := by
-        rw [hA, hB, h_sum_eq]
-      -- Cancel (m+1) since it's nonzero in CharZero
-      have hm_ne : (↑(m + 1) : R) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-      exact mul_left_cancel₀ hm_ne heq
 
 /-- `charpolyRev` coefficients are determined by the first `card n` traces of powers.
 

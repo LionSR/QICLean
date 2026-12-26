@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Init.Irreducible
-import Mathlib.Tactic.Basic
+module
+
+public import QICLean.Init.EmptyIndex
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Deciding a goal after abstracting finitely many finite-type values
@@ -25,6 +27,8 @@ Moved from TNLean, `TNLean/Algebra/GeneralizeDecide.lean` at commit `49b78ed821`
 (Apache-2.0). Changes: the opening example is phrased without reference to a particular
 circuit.
 -/
+
+@[expose] public section
 
 /--
 `generalize_decide t₁, …, tₙ` replaces each term `tᵢ` by a fresh variable and

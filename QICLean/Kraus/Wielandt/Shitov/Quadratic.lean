@@ -3,9 +3,20 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import QICLean.Kraus.Wielandt.Shitov.BasicPeriod
+module
+
+public import QICLean.Kraus.Wielandt.Shitov.BasicPeriod
+public import Mathlib.Data.Matrix.Basic
 import QICLean.Kraus.Wielandt.Shitov.HeadQuotients
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import Mathlib.RingTheory.LocalRing.Basic
+import QICLean.Kraus.Wielandt.Shitov.BasicLanguage
+import QICLean.Kraus.Wielandt.Shitov.OrbitQuotient
+import QICLean.Kraus.Wielandt.Shitov.PrefixSpans
+import Mathlib.GroupTheory.GroupAction.Ring
 
 /-!
 # Shitov's quadratic bound for exact word spans
@@ -25,8 +36,10 @@ kernel.
 Adapted from TNLean, `TNLean/Wielandt/Shitov/Quadratic.lean` and
 `TNLean/Wielandt/Shitov.lean`, at commit
 `314cfa264f6e8cb7ec1cc4d99526c266e83267fd` (Apache-2.0); combined into one
-module so the directory aggregator can be generated automatically.
+module.
 -/
+
+@[expose] public section
 
 namespace Wielandt
 

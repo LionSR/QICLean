@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.Channel.OperatorMean.Defs
-import QICLean.ManyBody.Replica.Metric.Similarity
-import QICLean.Representation.Coherent.Resolution
-import QICLean.ManyBody.Entropy.RegionConditionalInformation
-import QICLean.Probability.Haar.UnitaryHaar
+module
+
+public import QICLean.Channel.OperatorMean.Defs
+public import QICLean.ManyBody.Replica.Metric.Similarity
+public import QICLean.Representation.Coherent.Measure
+public import QICLean.ManyBody.Entropy.RegionConditionalInformation
+public import QICLean.Probability.Haar.UnitaryHaar
 
 /-!
 # Finite histories, moves and energy terms for the transport estimate
@@ -24,13 +26,15 @@ This file fixes the data of the area-law paper, Proposition 7.4 (`prop:transport
 * cross-band commutation on `𝒮_k` (lines 268--276), with every band metric represented on
   `V^{⊗k}` as `Π A Π + (1 - Π)` (`symBandMetric`);
 * positive contractions `h_i` with designated supports `D_i`, splits at terminal leaves,
-  `η_{i,j}`, `W_i(p)` and `Hbar = ∑_i hbar_i` (lines 335--362);
-* the coherent measure `dμ_σ(θ) = D_k Tr(σ P_{θ,k}) dθ` (display
-  `transport:coherent-measure`), with `dθ` realized as the image of Haar measure on the
-  unitary group under `U ↦ U e`.
+  `η_{i,j}`, `W_i(p)` and `Hbar = ∑_i hbar_i` (lines 335--362).
+
+The coherent measure `dμ_σ(θ) = D_k Tr(σ P_{θ,k}) dθ` (display `transport:coherent-measure`)
+is that of `QICLean.Representation.Coherent.Measure`.
 
 The definitions are written from the paper; no Lean source was adapted.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder unitInterval Matrix.Norms.L2Operator
 open Matrix MeasureTheory PermutationRepresentation Entropy
@@ -38,25 +42,6 @@ open Matrix MeasureTheory PermutationRepresentation Entropy
 noncomputable section
 
 namespace TensorPower
-
-section Coherent
-
-variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-
-/-- The dimension `D_k = dim 𝒮_k` of the symmetric subspace. -/
-abbrev symDim (Ω : Type*) [Fintype Ω] [DecidableEq Ω] (k : ℕ) : ℕ :=
-  Module.finrank ℂ (invariantSubspace (copyPerm Ω k))
-
-/-- The coherent integral `∫ f dμ_σ = D_k ∫ f(θ) Tr(σ P_{θ,k}) dθ`, with `θ = U e_a` for
-Haar-distributed unitaries `U` (`06-transport.tex`, display `transport:coherent-measure`,
-lines 364--373). This is the real-valued form, for real integrands, of
-`TensorPower.coherentIntegral`. -/
-def realCoherentIntegral (k : ℕ) (a : Ω) (ρ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ)
-    (f : (Ω → ℂ) → ℝ) : ℝ :=
-  (symDim Ω k : ℝ) * ∫ U, f ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1) *
-    (ρ * coherentProj k ((U : Matrix Ω Ω ℂ) *ᵥ Pi.single a 1)).trace.re ∂(unitaryHaar Ω)
-
-end Coherent
 
 namespace ReplicaTransport
 

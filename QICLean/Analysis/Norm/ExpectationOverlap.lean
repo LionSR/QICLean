@@ -3,11 +3,12 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
 
-import QICLean.Init.Irreducible
-import Mathlib.Analysis.InnerProductSpace.Symmetric
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Analysis.InnerProductSpace.Symmetric
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Normed.Group.Basic
+public import QICLean.Init.EmptyIndex
 
 /-!
 # Expectations in two overlapping unit vectors
@@ -18,6 +19,9 @@ expectations of `T` is controlled by the overlap and the two variances:
 
 This estimate can replace the trace-distance and fidelity argument of arXiv:2307.01696,
 Supplemental Material, "Proof of Theorem 1" (eqs. (auxdp), (auxdp3), (inequax)).
+
+The norm of a vector decreases when its component along a unit vector is removed
+(`norm_sub_inner_smul_le`).
 
 Moved from TNLean, `TNLean/Algebra/ExpectationOverlap.lean` at commit `49b78ed821`
 (Apache-2.0). Changes: docstrings only.
@@ -30,9 +34,26 @@ Moved from `QICLean.Analysis.TensorProduct.TensorProductContraction`, which was 
 TNLean, `TNLean/Algebra/TensorProductContraction.lean` at commit `49b78ed821` (Apache-2.0).
 -/
 
+@[expose] public section
+
 section ExpectationOverlapSection
 
 open scoped InnerProductSpace
+
+/-- Removing its component along a unit vector `η` makes a vector orthogonal to `η`. -/
+theorem inner_sub_inner_smul_eq_zero {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    {η : E} (hη : ‖η‖ = 1) (v : E) : ⟪η, v - ⟪η, v⟫_ℂ • η⟫_ℂ = 0 := by
+  rw [inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K, hη]
+  simp
+
+/-- Removing the component along a unit vector does not increase the norm. -/
+theorem norm_sub_inner_smul_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    {η : E} (hη : ‖η‖ = 1) (v : E) : ‖v - ⟪η, v⟫_ℂ • η‖ ≤ ‖v‖ := by
+  have h0 : ⟪v - ⟪η, v⟫_ℂ • η, ⟪η, v⟫_ℂ • η⟫_ℂ = 0 := by
+    rw [inner_smul_right, inner_eq_zero_symm.1 (inner_sub_inner_smul_eq_zero hη v), mul_zero]
+  have h := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ h0
+  rw [sub_add_cancel] at h
+  nlinarith only [h, norm_nonneg v]
 
 namespace LinearMap.IsSymmetric
 
@@ -96,9 +117,9 @@ theorem mul_norm_le_norm_inner_of_norm_sub_le {E : Type*} [NormedAddCommGroup E]
     exact h0.trans (norm_nonneg _)
   · have hq : 2 * η ≤ 2 * η / c * ‖x‖ := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hc]
-      nlinarith [mul_le_mul_of_nonneg_left hcx hη]
+      linarith [mul_le_mul_of_nonneg_left hcx hη]
     have hq2 : 0 ≤ 2 * η / c * η := by positivity
-    nlinarith [mul_le_mul_of_nonneg_left hy ht.le, mul_nonneg hε hη]
+    linarith [mul_le_mul_of_nonneg_left hy ht.le, mul_nonneg hε hη]
 
 end ExpectationOverlapSection
 

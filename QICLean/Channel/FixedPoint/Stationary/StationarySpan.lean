@@ -3,9 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+module
+
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Dimension.Finite
+public import QICLean.Channel.Basic
 import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.LinearAlgebra.Dimension.Finite
 
 /-!
 # Fixed-point subspace spanned by positive-semidefinite fixed points
@@ -21,6 +24,8 @@ that span it.
 * M. Wolf, *Quantum Channels & Operations: Guided Tour*, Corollary 6.5; local
   source `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1204--1212.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix

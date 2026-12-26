@@ -3,8 +3,10 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 
 /-!
@@ -23,6 +25,8 @@ Moved from TNLean, `TNLean/MPS/ParentHamiltonian/Deformation/LeftPolar.lean`,
 `TNLean/MPS/ParentHamiltonian/Deformation/IsometricDeformationCovariance.lean` at commit
 `021ba0bd19` (Apache-2.0).
 -/
+
+@[expose] public section
 
 section
 

@@ -3,8 +3,15 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Residual
+public import QICLean.Circuit.Party.Compression.SourceReplacement.Contraction
+public import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedTerm
 import QICLean.Circuit.Party.Compression.SourceReplacement.CorrectedContraction
-import QICLean.Algebra.PartialTrace
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Source-replaced densities of a source circuit
@@ -59,6 +66,8 @@ and output coordinates are configurations; the physical and discarded memories a
 a readout matrix `K : Matrix (Phys × Env) (Config Y) ℂ` instead of orthonormal bases of two
 register lists.
 -/
+
+@[expose] public section
 
 open Matrix ManyBody
 open scoped ComplexConjugate Kronecker
@@ -163,17 +172,6 @@ theorem sourceReplacedDensity_piecewise (w : SourceCircuit X Y) (S : Finset w.so
   · have h' := mt (mem_selectedPartialSlots _ w S i).mp hi
     simp [h', Finset.piecewise_eq_of_notMem _ _ _ hi, exactSourceMatrix]
     rfl
-
-omit [Fintype P] [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)] [∀ p, Fintype (Y p)]
-  [∀ p, DecidableEq (Y p)] in
-/-- The slots of the positions of a set of slots, enumerated along all positions, are that set.
--/
-private theorem selectedPartialSlots_map_allSourceSlotEquiv (w : SourceCircuit X Y)
-    (S : Finset (Fin (partialSlots (fun _ ↦ true) w).length)) :
-    selectedPartialSlots (fun _ ↦ true) w (S.map (allSourceSlotEquiv w).toEmbedding) = S := by
-  ext i
-  rw [mem_selectedPartialSlots, ← allSourceSlotEquiv_apply, Finset.mem_map_equiv,
-    Equiv.symm_apply_apply]
 
 open Classical in
 /-- **The corrected-subset identity**: the density with corrected source operators differs from

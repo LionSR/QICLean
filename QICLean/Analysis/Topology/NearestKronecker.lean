@@ -3,12 +3,17 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import Mathlib.Algebra.Star.UnitaryStarAlgAut
+module
+
+public import Mathlib.Algebra.Star.UnitaryStarAlgAut
+public import QICLean.Algebra.Kronecker.MatrixRealignment
+public import QICLean.Analysis.Calculus.SpectralCornerRamp
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
-import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Topology.Semicontinuity.Hemicontinuity
 import QICLean.Analysis.Projection.PosSemidefSupport
-import QICLean.Algebra.Kronecker.MatrixRealignment
 
 /-!
 # The nearest Kronecker product
@@ -44,43 +49,13 @@ Moved from TNLean, `TNLean/Algebra/NearestKronecker.lean`
 at commit `49b78ed821` (Apache-2.0).
 -/
 
+@[expose] public section
+
 open scoped Matrix Matrix.Norms.L2Operator Kronecker
 
 namespace Matrix
 
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
-
-/-! ### The ramp function -/
-
-/-- The continuous ramp equal to `0` on `(-∞, a]`, to `1` on `[b, ∞)`, and affine in
-between.
-
-Source: the cutoff function `f` of step 2 of the cross-section construction for
-arXiv:1703.09188, Corollary `coruvSF`, lines 942--947. -/
-noncomputable def kroneckerRamp (a b : ℝ) (t : ℝ) : ℝ :=
-  min 1 (max 0 ((t - a) / (b - a)))
-
-theorem continuous_kroneckerRamp (a b : ℝ) : Continuous (kroneckerRamp a b) := by
-  unfold kroneckerRamp
-  fun_prop
-
-theorem kroneckerRamp_of_le {a b t : ℝ} (hab : a < b) (ht : t ≤ a) :
-    kroneckerRamp a b t = 0 := by
-  have : (t - a) / (b - a) ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith)
-  simp [kroneckerRamp, max_eq_left this]
-
-theorem kroneckerRamp_of_ge {a b t : ℝ} (hab : a < b) (ht : b ≤ t) :
-    kroneckerRamp a b t = 1 := by
-  have : 1 ≤ (t - a) / (b - a) := by rw [le_div_iff₀ (by linarith)]; linarith
-  simp [kroneckerRamp, max_eq_right (zero_le_one.trans this), min_eq_left this]
-
-/-- Off the closed interval `[a, b]` the ramp takes only the values `0` and `1`. -/
-theorem kroneckerRamp_mul_self {a b t : ℝ} (hab : a < b) (ht : t ∉ Set.Icc a b) :
-    kroneckerRamp a b t * kroneckerRamp a b t = kroneckerRamp a b t := by
-  rcases le_or_gt t a with h | h
-  · simp [kroneckerRamp_of_le hab h]
-  · have : b ≤ t := by by_contra h'; exact ht ⟨h.le, (not_le.mp h').le⟩
-    simp [kroneckerRamp_of_ge hab this]
 
 /-! ### The spectral projector and the nearest Kronecker product -/
 
@@ -104,7 +79,7 @@ Source: the projector `P(M)` of step 2 of the cross-section construction for
 arXiv:1703.09188, Corollary `coruvSF`, lines 942--947. -/
 noncomputable def kroneckerProjector (a b : ℝ) (M : Matrix (m × n) (m × n) ℂ) :
     Matrix (m × m) (m × m) ℂ :=
-  cfc (kroneckerRamp a b) (realignGram M)
+  cfc (spectralCornerRamp a b) (realignGram M)
 
 /-- The nearest Kronecker product: the matrix whose realignment is `P(M) R(M)`.
 
@@ -131,7 +106,7 @@ theorem isSelfAdjoint_kroneckerProjector (a b : ℝ) (M : Matrix (m × n) (m × 
 theorem continuous_kroneckerProjector (a b : ℝ) :
     Continuous (kroneckerProjector a b : Matrix (m × n) (m × n) ℂ → _) :=
   Continuous.cfc_of_mem_nhdsSet (s := Set.univ) _ Filter.univ_mem continuous_realignGram
-    (hf := (continuous_kroneckerRamp a b).continuousOn) (ha' := isSelfAdjoint_realignGram)
+    (hf := (continuous_spectralCornerRamp a b).continuousOn) (ha' := isSelfAdjoint_realignGram)
 
 theorem continuous_nearestKronecker (a b : ℝ) :
     Continuous (nearestKronecker a b : Matrix (m × n) (m × n) ℂ → _) :=
@@ -160,7 +135,7 @@ section Equivariance
 variable [DecidableEq n] (h : unitary (Matrix m m ℂ)) (k : unitary (Matrix n n ℂ))
 
 /-- The unitary `h ⊗ 1` acting on the row index of the realignment. -/
-private def rowUnitary : unitary (Matrix (m × m) (m × m) ℂ) :=
+def rowUnitary : unitary (Matrix (m × m) (m × m) ℂ) :=
   ⟨(h : Matrix m m ℂ) ⊗ₖ (1 : Matrix m m ℂ), kronecker_mem_unitary h.property (one_mem _)⟩
 
 private theorem transpose_kronecker_one_mul_star :
@@ -178,7 +153,7 @@ private theorem realign_unitary_kronecker_mul (M : Matrix (m × n) (m × n) ℂ)
 
 private theorem realignGram_unitary_kronecker_mul (M : Matrix (m × n) (m × n) ℂ) :
     realignGram (((h : Matrix m m ℂ) ⊗ₖ (k : Matrix n n ℂ)) * M) =
-      Unitary.conjStarAlgAut ℝ _ (rowUnitary h) (realignGram M) := by
+      Unitary.conjStarAlgAut ℝ (Matrix (m × m) (m × m) ℂ) (rowUnitary h) (realignGram M) := by
   rw [Unitary.conjStarAlgAut_apply, realignGram, realignGram,
     realign_unitary_kronecker_mul, conjTranspose_mul, conjTranspose_mul, star_eq_conjTranspose]
   calc _ = (rowUnitary h : Matrix (m × m) (m × m) ℂ) * realign M *
@@ -194,17 +169,19 @@ private theorem realignGram_unitary_kronecker_mul (M : Matrix (m × n) (m × n) 
 the projector by `h ⊗ 1`. -/
 theorem kroneckerProjector_kronecker_mul (a b : ℝ) (M : Matrix (m × n) (m × n) ℂ) :
     kroneckerProjector a b (((h : Matrix m m ℂ) ⊗ₖ (k : Matrix n n ℂ)) * M) =
-      Unitary.conjStarAlgAut ℝ _ (rowUnitary h) (kroneckerProjector a b M) := by
-  have hφ : Continuous (Unitary.conjStarAlgAut ℝ _ (rowUnitary h)) := by
-    have : ⇑(Unitary.conjStarAlgAut ℝ _ (rowUnitary h)) = fun x ↦
+      Unitary.conjStarAlgAut ℝ (Matrix (m × m) (m × m) ℂ) (rowUnitary h)
+        (kroneckerProjector a b M) := by
+  have hφ : Continuous (Unitary.conjStarAlgAut ℝ (Matrix (m × m) (m × m) ℂ) (rowUnitary h)) := by
+    have : ⇑(Unitary.conjStarAlgAut ℝ (Matrix (m × m) (m × m) ℂ) (rowUnitary h)) = fun x ↦
         (rowUnitary h : Matrix (m × m) (m × m) ℂ) * x *
           star (rowUnitary h : Matrix (m × m) (m × m) ℂ) :=
       funext (Unitary.conjStarAlgAut_apply _)
     rw [this]
     fun_prop
   rw [kroneckerProjector, kroneckerProjector, realignGram_unitary_kronecker_mul]
-  exact (StarAlgHomClass.map_cfc (Unitary.conjStarAlgAut ℝ _ (rowUnitary h)) _ _
-    (hf := (continuous_kroneckerRamp a b).continuousOn)
+  exact (StarAlgHomClass.map_cfc
+    (Unitary.conjStarAlgAut ℝ (Matrix (m × m) (m × m) ℂ) (rowUnitary h)) _ _
+    (hf := (continuous_spectralCornerRamp a b).continuousOn)
     (hφ := hφ)
     (ha := isSelfAdjoint_realignGram M)
     (hφa := (isSelfAdjoint_realignGram M).map _)).symm
@@ -248,9 +225,9 @@ variable {a b : ℝ} {M : Matrix (m × n) (m × n) ℂ}
 
 theorem kroneckerProjector_mul_self (hab : a < b) (hM : M ∈ kroneckerGapSet a b) :
     kroneckerProjector a b M * kroneckerProjector a b M = kroneckerProjector a b M := by
-  have hc := (continuous_kroneckerRamp a b).continuousOn (s := spectrum ℝ (realignGram M))
+  have hc := (continuous_spectralCornerRamp a b).continuousOn (s := spectrum ℝ (realignGram M))
   rw [kroneckerProjector, ← cfc_mul _ _ _ hc hc]
-  exact cfc_congr fun t ht ↦ kroneckerRamp_mul_self hab (hM.1 ht)
+  exact cfc_congr fun t ht ↦ spectralCornerRamp_mul_self hab (hM.1 ht)
 
 theorem rank_kroneckerProjector (hab : a < b) (hM : M ∈ kroneckerGapSet a b) :
     (kroneckerProjector a b M).rank = 1 := by
@@ -281,8 +258,8 @@ theorem kroneckerProjector_mul_realign_ne_zero (ha : 0 < a) (hab : a < b)
     kroneckerProjector a b M * realign M ≠ 0 := by
   intro h0
   have hG := isSelfAdjoint_realignGram M
-  have hc := (continuous_kroneckerRamp a b).continuousOn (s := spectrum ℝ (realignGram M))
-  have hPG : cfc (fun t ↦ kroneckerRamp a b t * t) (realignGram M) = cfc (0 : ℝ → ℝ)
+  have hc := (continuous_spectralCornerRamp a b).continuousOn (s := spectrum ℝ (realignGram M))
+  have hPG : cfc (fun t ↦ spectralCornerRamp a b t * t) (realignGram M) = cfc (0 : ℝ → ℝ)
       (realignGram M) := by
     rw [cfc_zero, cfc_mul _ (fun t ↦ t) _ hc continuousOn_id, cfc_id' ℝ _ hG]
     change kroneckerProjector a b M * (realign M * (realign M)ᴴ) = 0
@@ -291,11 +268,11 @@ theorem kroneckerProjector_mul_realign_ne_zero (ha : 0 < a) (hab : a < b)
   have hP : kroneckerProjector a b M = 0 := by
     rw [kroneckerProjector, ← cfc_zero ℝ (realignGram M)]
     refine cfc_congr fun t ht ↦ ?_
-    have h1 : kroneckerRamp a b t * t = 0 := hon ht
+    have h1 : spectralCornerRamp a b t * t = 0 := hon ht
     rcases le_or_gt t a with hta | hta
-    · exact kroneckerRamp_of_le hab hta
+    · exact spectralCornerRamp_eq_zero_of_le hab hta
     · have hbt : b ≤ t := by by_contra h'; exact hM.1 ht ⟨hta.le, (not_le.mp h').le⟩
-      rw [kroneckerRamp_of_ge hab hbt, one_mul] at h1
+      rw [spectralCornerRamp_eq_one_of_le hab hbt, one_mul] at h1
       linarith
   have := hM.2.1
   rw [hP, trace_zero, Complex.zero_re] at this
@@ -403,8 +380,8 @@ private theorem kroneckerProjector_one :
   rw [kroneckerProjector, ← cfc_const_mul_id _ _ hG]
   refine cfc_congr fun t ht ↦ ?_
   rcases spectrum_realignGram_one ht with rfl | rfl
-  · simp [kroneckerRamp_of_le hab hapos.le]
-  · rw [kroneckerRamp_of_ge hab hbc.le, inv_mul_cancel₀ hc.ne']
+  · simp [spectralCornerRamp_eq_zero_of_le hab hapos.le]
+  · rw [spectralCornerRamp_eq_one_of_le hab hbc.le, inv_mul_cancel₀ hc.ne']
 
 /-- The identity lies in the gap set when `0 < a < b < |m| |n|`. -/
 theorem one_mem_kroneckerGapSet : (1 : Matrix (m × n) (m × n) ℂ) ∈ kroneckerGapSet a b := by

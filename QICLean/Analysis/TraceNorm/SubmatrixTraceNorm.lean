@@ -3,8 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Analysis.Norm.SchattenNorm
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 
 /-!
 # Trace norms of matrix corners
@@ -14,6 +19,8 @@ matrices, a corner also admits a bound by the geometric mean of the traces of
 the corresponding principal corners, by restricting to a positive two-block
 matrix.
 -/
+
+@[expose] public section
 
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix
@@ -94,7 +101,7 @@ theorem traceNorm_submatrix_le_half_trace_sum
   refine (traceNorm_submatrix_le_sqrt_trace hP f g).trans ?_
   have hff := Complex.nonneg_iff.mp (hP.submatrix f).trace_nonneg
   have hgg := Complex.nonneg_iff.mp (hP.submatrix g).trace_nonneg
-  nlinarith [Real.sq_sqrt hff.1, Real.sq_sqrt hgg.1,
+  linarith [Real.sq_sqrt hff.1, Real.sq_sqrt hgg.1,
     sq_nonneg (Real.sqrt (P.submatrix f f).trace.re - Real.sqrt (P.submatrix g g).trace.re)]
 
 /-- A rectangular matrix unit has nuclear norm one, also when the row and

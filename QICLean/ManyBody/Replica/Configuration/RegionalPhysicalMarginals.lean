@@ -3,11 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
-import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonDensity
-import QICLean.Channel.Schmidt.SurprisalMoment
-import QICLean.ManyBody.Entropy.RegionEntropy
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
+public import QICLean.ManyBody.Replica.Configuration.PhysicalSingletonDensity
+public import QICLean.Channel.Schmidt.SurprisalMoment
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import QICLean.ManyBody.Sites.RegionState
 
 /-!
 # The original physical marginals in regional coordinates
@@ -22,6 +24,8 @@ Source: *A two-dimensional area law from a global spectral gap*, September 24,
 2026, `07-comparators.tex`, lines 20--37, 421--456 and 550--590, revision
 `adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 -/
+
+@[expose] public section
 
 universe u
 
@@ -45,9 +49,9 @@ namespace Matrix
 
 private def physicalRemainingPairEquiv (ι : Fin 5 → Type*) (j : Fin 3) :
     (ι ((j.succAbove 0).castAdd 2) × ι ((j.succAbove 1).castAdd 2)) ≃
-      ((l : {l : Fin 3 // l ≠ j}) → ι (l.1.castAdd 2)) :=
+      ((l : {l : Fin 3 // l ≠ j}) → ι (l.val.castAdd 2)) :=
   (piFinTwoEquiv (fun i : Fin 2 => ι ((j.succAbove i).castAdd 2))).symm.trans
-    (Equiv.piCongrLeft (fun l : {l : Fin 3 // l ≠ j} => ι (l.1.castAdd 2))
+    (Equiv.piCongrLeft (fun l : {l : Fin 3 // l ≠ j} => ι (l.val.castAdd 2))
       (finSuccAboveEquiv j))
 
 private theorem singletonDensity_eq_reducedPure_of_coordinates
@@ -58,7 +62,7 @@ private theorem singletonDensity_eq_reducedPure_of_coordinates
     (e : ((v : V) → β v) ≃ ι 0 × (ι 1 × ι 2))
     (a : ManyBody.RegionConfig β T ≃ ι (j.castAdd 2))
     (b : ManyBody.ComplConfig β T ≃
-      ((l : {l : Fin 3 // l ≠ j}) → ι (l.1.castAdd 2)))
+      ((l : {l : Fin 3 // l ≠ j}) → ι (l.val.castAdd 2)))
     (hcoords : ∀ x, physicalSingletonEquiv ι j (e x) =
       (a.prodCongr b) (ManyBody.cutEquiv β T x)) :
     physicalSingletonDensity ι (Ω ∘ e.symm) j =

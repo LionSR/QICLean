@@ -66,21 +66,21 @@
     \lean{Matrix.trace_aeval_eq_of_forall_trace_pow_eq,
         Matrix.exists_nat_eq_of_forall_trace_pow_eq}
     \leanok
-    Let $N$ be a complex square matrix with $\tr(N^k)=c$ for every integer
-    $k>0$. Then every eigenvalue of $N$ is $0$ or $1$, and $c$ is the number
-    of eigenvalues equal to $1$, counted with multiplicity; in particular $c$
-    is a nonnegative integer.
+    Let $N$ be a complex $n\times n$ matrix with $\tr(N^k)=c$ for every
+    integer $k>0$. Then $\tr p(N)=n\,p(0)+c\,(p(1)-p(0))$ for every complex
+    polynomial $p$, and $c$ is a nonnegative integer.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:asym_nilpotent_trace_powers}
-    For a polynomial $p$, the trace of $p(N)$ is $p(0)$ times the size of
-    $N$ plus $c(p(1)-p(0))$. For $p=(X^2-X)^k$ with $k>0$ both values
+    The formula for $\tr p(N)$ holds for every power of $X$, hence for every
+    $p$ by linearity. For $p=(X^2-X)^k$ with $k>0$ both $p(0)$ and $p(1)$
     vanish, so every positive power of $N^2-N$ has trace zero and its
     characteristic polynomial is a power of $X$. By spectral mapping every
-    eigenvalue $\lambda$ of $N$ satisfies $\lambda^2=\lambda$, and
-    $c=\tr N$ is the sum of the eigenvalues.
+    eigenvalue $\lambda$ of $N$ satisfies $\lambda^2=\lambda$, so
+    $c=\tr N$ is the number of eigenvalues equal to $1$, counted with
+    multiplicity.
 \end{proof}
 
 \begin{lemma}[Semisimple rank-one Jordan--Chevalley reduction]

@@ -1,8 +1,14 @@
 /-
 Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
 -/
-import QICLean.Channel.Positive.TraceMemoryMeasurability
+module
+
+public import QICLean.Channel.Positive.TraceMemoryMeasurability
+import QICLean.Analysis.TraceNorm.Variational
+import QICLean.Channel.Positive.TraceMemoryErgodicBlocks
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
 
 /-!
 # Measurable stationary states from pullback memory loss
@@ -16,6 +22,8 @@ ergodicity nor completeness of the probability space.
 See Pathirana, *Asymptotic Replacement for Quantum Channel Products*,
 Section 4.3 (arXiv:2605.00157).
 -/
+
+@[expose] public section
 
 open Filter MeasureTheory
 open scoped Matrix Matrix.Norms.Frobenius Topology

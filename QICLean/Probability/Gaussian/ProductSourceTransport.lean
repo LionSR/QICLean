@@ -1,10 +1,11 @@
 /-
+Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Assisted-by: OpenAI Codex (GPT-6).
-These constructions and proofs are independently written from the manuscript
-and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
-The imported Gaussian foundation retains its own source and modification notices.
+Authors: QICLean contributors
 -/
+module
+
+public import QICLean.Probability.Gaussian.Basic
 import QICLean.Channel.Schmidt.Decomposition
 import QICLean.Probability.Gaussian.ProductSource
 
@@ -20,7 +21,17 @@ arbitrary basis matrices, and hence apply to isometric Schmidt basis embeddings.
 The resulting source is the outer product of the explicitly represented ambient
 Schmidt vectors. The ambient endpoint dimensions may all differ. The matrices themselves
 are `ProductSource.ambientSampledSource` and `ProductSource.ambientSourceCorrection`.
+
+## Provenance
+
+Assisted-by: OpenAI Codex (GPT-6).
+
+These constructions and proofs are independently written from the manuscript
+and Mathlib; no upstream OpenAI Lean proof text is reused in this file.
+The imported Gaussian foundation retains its own source and modification notices.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix
 open scoped BigOperators ComplexConjugate InnerProductSpace Kronecker Matrix.Norms.Elementwise
@@ -63,16 +74,6 @@ private theorem integral_sandwich_entry {Ω m n r s : Type*} [MeasurableSpace Ω
   intro j _
   rw [integral_finsetSum _ (fun i _ ↦ ((hf i j).const_mul _).mul_const _)]
   simp only [integral_mul_const, integral_const_mul]
-
-private theorem integrable_matrix_of_entries {Ω m n : Type*} [MeasurableSpace Ω]
-    [Fintype m] [Fintype n] (μ : Measure Ω) (f : Ω → Matrix m n ℂ)
-    (hf : ∀ i j, Integrable (fun x ↦ f x i j) μ) : Integrable f μ := by
-  have hpi : Integrable (fun x ↦ ((fun i j ↦ f x i j) : m → n → ℂ)) μ :=
-    Integrable.of_eval fun i ↦ Integrable.of_eval fun j ↦ hf i j
-  have hMatrix : AEStronglyMeasurable f μ :=
-    (show Continuous (Matrix.of (m := m) (n := n) (α := ℂ)) from
-      continuous_id.matrixOf).comp_aestronglyMeasurable hpi.aestronglyMeasurable
-  exact hpi.congr'_eNorm hMatrix (Filter.Eventually.of_forall fun _ ↦ rfl)
 
 omit [Fintype X] [Fintype Z] [DecidableEq A] [DecidableEq C] in
 theorem integrable_ambientSourceU (k : ℕ) (lam : A → ℝ) (mu : C → ℝ)

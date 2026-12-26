@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Representation.Permutation.CommutantDimension
+module
+
+public import QICLean.Representation.Permutation.PermutationRepresentation
 
 /-!
 # Operators on single copies and tensor powers
@@ -22,6 +24,8 @@ with their entries, products and adjoints. Tensor powers commute with the copy p
 * `TensorPower.commute_permOp_copyPerm_tensorPow` — tensor powers commute with the copy
   permutations.
 -/
+
+@[expose] public section
 
 open Finset Matrix PermutationRepresentation
 
@@ -236,7 +240,7 @@ theorem conjTranspose_tensorPow (A : Matrix Ω Ω ℂ) :
 /-- Tensor powers commute with the copy permutations. -/
 theorem commute_permOp_copyPerm_tensorPow (A : Matrix Ω Ω ℂ) (σ : Equiv.Perm (Fin k)) :
     Commute (permOp (copyPerm Ω k) σ) (tensorPow A) := by
-  refine commute_permOp_of_apply_eq _ σ fun x y => ?_
+  refine (commute_permOp_iff _ σ).mpr fun x y => ?_
   simp only [tensorPow_apply, copyPerm_apply]
   exact Fintype.prod_equiv σ⁻¹ _ _ fun j => rfl
 

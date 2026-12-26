@@ -3,10 +3,13 @@ Copyright (c) 2026 QICLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: QICLean contributors
 -/
-import QICLean.ManyBody.Hamiltonian.HardCore.PositiveLift
-import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreNumber
+module
+
+public import QICLean.ManyBody.Hamiltonian.HardCore.PositiveLift
+public import QICLean.ManyBody.Hamiltonian.HardCore.HardCoreNumber
+public import Mathlib.Analysis.Real.Sqrt
 import QICLean.Channel.Schmidt.TrimmingEnergy
-import Mathlib.Analysis.Real.Sqrt
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # A hard-core multi-particle energy estimate
@@ -34,6 +37,8 @@ namespace `ManyBody.HardCore` in place of `TNLean.Lattice.TreeBasisCounterexampl
 * `ManyBody.HardCore.hardCore_sector_energy_ge` — the energy bound `735/2048` on the sectors
   with at least two particles.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Matrix.Norms.L2Operator InnerProductSpace MatrixOrder ComplexOrder
@@ -64,9 +69,9 @@ theorem norm_mode_apply_le (s : ι → Matrix n n ℂ) (w : ι → ℂ) (root : 
     have hsingle : ‖w root‖ ^ 2 ≤ ∑ i, ‖w i‖ ^ 2 :=
       Finset.single_le_sum (fun i _ ↦ sq_nonneg ‖w i‖) (Finset.mem_univ root)
     rw [hnorm] at hsingle
-    nlinarith [norm_nonneg (w root)]
+    nlinarith only [hsingle]
   have htailw : Real.sqrt (∑ i ∈ Finset.univ.erase root, ‖w i‖ ^ 2) ≤ 1 / 8 := by
-    exact Real.sqrt_le_iff.mpr ⟨by norm_num, by nlinarith [htail]⟩
+    exact Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith [htail]⟩
   have htailv : Real.sqrt (∑ i ∈ Finset.univ.erase root,
       ‖toEuclideanLin (s i) φ‖ ^ 2) ≤ Real.sqrt (m : ℝ) * ‖φ‖ := by
     calc
@@ -87,13 +92,13 @@ theorem norm_mode_apply_le (s : ι → Matrix n n ℂ) (w : ι → ℂ) (root : 
     simp only [modeOperator, map_sum, LinearMap.sum_apply, map_smul, LinearMap.smul_apply]
     exact (Finset.add_sum_erase Finset.univ _ (Finset.mem_univ root)).symm
   have hmreal : (2 : ℝ) ≤ m := by exact_mod_cast hm
-  have hsqrt : (4 / 3 : ℝ) ≤ Real.sqrt (m : ℝ) := Real.le_sqrt_of_sq_le (by nlinarith)
+  have hsqrt : (4 / 3 : ℝ) ≤ Real.sqrt (m : ℝ) := Real.le_sqrt_of_sq_le (by linarith)
   rw [hsplit]
   calc
     _ ≤ ‖φ‖ + 1 / 8 * (Real.sqrt (m : ℝ) * ‖φ‖) :=
       (norm_add_le _ _).trans (add_le_add hrootnorm htailnorm)
     _ = (1 + Real.sqrt (m : ℝ) / 8) * ‖φ‖ := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_right (by nlinarith) (norm_nonneg φ)
+    _ ≤ _ := mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg φ)
 
 /-- The corresponding squared mode bound. -/
 theorem norm_mode_apply_sq_le (s : ι → Matrix n n ℂ) (w : ι → ℂ) (root : ι)
@@ -148,6 +153,6 @@ theorem hardCore_sector_energy_ge (w : ι → ℂ) (root : ι) {A : Matrix ι ι
     Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] at hpos
   rw [hN, hmode] at hpos
   have hmreal : (2 : ℝ) ≤ m := by exact_mod_cast hm
-  nlinarith [mul_nonneg (sub_nonneg.mpr hmreal) (sq_nonneg ‖φ‖)]
+  linarith [mul_nonneg (sub_nonneg.mpr hmreal) (sq_nonneg ‖φ‖)]
 
 end ManyBody.HardCore
