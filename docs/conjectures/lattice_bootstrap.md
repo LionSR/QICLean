@@ -417,6 +417,11 @@ and polynomial `g`. The two directions relating these to the loop equations diff
   combination of loop equations one needs that invariant polynomials of the links are spanned by
   products of Wilson loops, and that averaging the covariant pieces produces only Casimir
   contractions. This is the first fundamental theorem of invariant theory for `U(N)` / `SU(N)`.
+  Its tensor form is in the library: `Matrix.mem_span_matching`
+  (`QICLean/Representation/SpecialUnitary/Matching.lean`) for equal numbers of factors, and
+  `QICLean/Representation/SpecialUnitary/Junction.lean` for the determinants. What is missing is
+  the translation from polynomials in the links to tensors, and from matchings to Wilson loops on
+  the lattice. That is a substantial formalization, not done here.
   For `SU(N)` it includes the ε-tensor invariants: baryonic loops, or equivalently the trace
   relations from `det U = 1`. It is not in Mathlib, so this direction stays on paper.
 
@@ -445,7 +450,20 @@ these are submultiplicative. Then `eq_gibbs_of_conditionalExpectation` identifie
 *What is used.* That products of traces span the invariant algebra is again the first fundamental
 theorem. The bound itself uses only `m = 1` positivity.
 
-**Constant coefficients only (pure single trace): open.** Positivity of `ω(tr(O†O))` for
+**Constant coefficients only (pure single trace): yes for `U(1)` and `SU(2)`, open for
+`N ≥ 3`.**
+
+* `U(1)`: a product of traces is a single trace, so single-trace positivity is full positivity.
+* `SU(2)`: for `B ∈ SU(2)`, `B + B⁻¹ = tr(B)·1`. With the trace relations imposed this gives
+  `tr A · tr B = tr(AB) + tr(AB⁻¹)`.
+  1. By induction on the number of traces, a product of `l` traces is a sum of `2^{l-1}` single
+     traces, each with total length at most the sum of the lengths.
+  2. Single-trace positivity with `O = L` and `O = 1` gives `|ω(tr L)| ≤ N = 2`, since
+     `tr(L†L) = 2`.
+  3. Hence `|ω(W_1 ⋯ W_l)| ≤ 2^l`. This is exponential in the degree, so the convergence argument
+     applies: pure `m = 1` positivity with the `SU(2)` trace relations converges on a finite
+     lattice.
+* `SU(N)`, `N ≥ 3`: open. For `N ≥ 3`, positivity of `ω(tr(O†O))` for
 `O = Σ c_i L_i` with constant `c_i` bounds single traces, `|ω(tr L)| ≤ N`. It says nothing
 directly about products of traces, which enter only through the loop equations at finite `N`. In
 the one-matrix model the single-trace bootstrap does converge numerically (the table above), but
