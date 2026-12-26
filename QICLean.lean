@@ -1320,6 +1320,8 @@ public import QICLean.Entropy.Markov.MarkovDilation.AmbientBlockAction
 public import QICLean.Entropy.Markov.MarkovDilation.Basic
 public import QICLean.Entropy.Markov.MarkovDilationBlockForm
 public import QICLean.Entropy.Markov.MarkovTripartiteBlockForm
+public import QICLean.Entropy.MultiEntropy.GraphStateReplica
+public import QICLean.Entropy.MultiEntropy.Replica
 public import QICLean.Entropy.MutualInformation.CorrelationBound
 public import QICLean.Entropy.MutualInformation.EffectMutualInformation
 public import QICLean.Entropy.MutualInformation.OperatorSchmidt
