@@ -59,8 +59,10 @@ theorem sum_sgn_eq_card_perp (hQ : ∀ x y z, polar Q x (y + z) = polar Q x y + 
     have e : (∀ b : H, polar Q x b = 0) ↔ x ∈ perp Q H := by
       rw [mem_perp]; exact ⟨fun h b hb ↦ h ⟨b, hb⟩, fun h b ↦ h b b.2⟩
     by_cases h : x ∈ perp Q H
-    · rw [ite_eq_left_iff.mpr fun h' ↦ absurd (e.mpr h) h', ite_eq_left_iff.mpr fun h' ↦ absurd h h']
-    · rw [ite_eq_right_iff.mpr fun h' ↦ absurd (e.mp h') h, ite_eq_right_iff.mpr fun h' ↦ absurd h' h]
+    · rw [ite_eq_left_iff.mpr fun h' ↦ absurd (e.mpr h) h',
+      ite_eq_left_iff.mpr fun h' ↦ absurd h h']
+    · rw [ite_eq_right_iff.mpr fun h' ↦ absurd (e.mp h') h,
+      ite_eq_right_iff.mpr fun h' ↦ absurd h' h]
   have hcard : (0 : ℤ) < Fintype.card H := by exact_mod_cast Fintype.card_pos
   have key : (Fintype.card H : ℤ) * ∑ x, sgn (Q x) =
       (Fintype.card H : ℤ) * (perp Q H).card := by
