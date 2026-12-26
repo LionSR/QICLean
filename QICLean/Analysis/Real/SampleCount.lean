@@ -119,7 +119,6 @@ Source: Theorem 5.2, `eq:compression-total-error` and sample choice,
 theorem Real.one_add_pow_sub_one_le_div_four (N : ℕ) (a ε : ℝ) (hN : 0 < N)
     (ha : 0 ≤ a) (hε : 0 < ε) (hε₁ : ε ≤ 1) (hsmall : a ≤ ε / (8 * N)) :
     (1 + a) ^ N - 1 ≤ ε / 4 := by
-  have hNreal : 0 < (N : ℝ) := by exact_mod_cast hN
   have hmul : (N : ℝ) * a ≤ ε / 8 := by
     have h := (le_div_iff₀ (by positivity : 0 < (8 : ℝ) * N)).mp hsmall
     linarith
@@ -135,7 +134,6 @@ Positive `k` is necessary for the sample average. -/
 theorem Real.div_sqrt_le_of_sq_le (N k : ℕ) (Q ε : ℝ) (hN : 0 < N) (hk : 0 < k)
     (hε : 0 < ε) (hcount : (8 * N * Q / ε) ^ 2 ≤ (k : ℝ)) :
     Q / Real.sqrt k ≤ ε / (8 * N) := by
-  have hNreal : 0 < (N : ℝ) := by exact_mod_cast hN
   have hkreal : 0 < (k : ℝ) := by exact_mod_cast hk
   have hsqrt := Real.le_sqrt_of_sq_le hcount
   rw [div_le_iff₀ (Real.sqrt_pos.mpr hkreal)]
@@ -216,7 +214,6 @@ theorem binomialSampleCount_lt_of_power_bounds (N : ℕ) (Q ε L : ℝ) (C_N C_Q
     (hεbound : ε⁻¹ ≤ C_ε * L ^ p) :
     (binomialSampleCount (max 1 N) Q ε : ℝ) <
       (64 * C_N ^ 2 * C_Q ^ 2 * C_ε ^ 2 + 2) * L ^ (2 * (n + q + p)) := by
-  have hL0 : 0 ≤ L := zero_le_one.trans hL
   have hNmax : ((max 1 N : ℕ) : ℝ) ≤ C_N * L ^ n := by
     rw [Nat.cast_max, Nat.cast_one]
     exact max_le (one_le_mul_of_one_le_of_one_le hCN (one_le_pow₀ hL)) hN
@@ -249,7 +246,6 @@ theorem binomialSampleCount_inv_pow_lt (N : ℕ) (Q L C_N C_Q : ℝ) (n q p : �
     (hQbound : Q ≤ C_Q * L ^ q) :
     (binomialSampleCount (max 1 N) Q (L ^ p)⁻¹ : ℝ) <
       (64 * C_N ^ 2 * C_Q ^ 2 + 2) * L ^ (2 * (n + q + p)) := by
-  have hLpos : 0 < L := lt_of_lt_of_le zero_lt_one hL
   simpa only [one_pow, mul_one] using
     binomialSampleCount_lt_of_power_bounds N Q (L ^ p)⁻¹ L C_N C_Q 1
       n q p hL hCN hCQ hQ (by positivity) hN hQbound (by simp)
@@ -265,7 +261,6 @@ theorem binomialSampleCount_lt_of_cost_power_bounds (N b : ℕ) (B D L C_N C_B C
     (binomialSampleCount (max 1 N) (B ^ (4 * b) * D ^ 4) (L ^ p)⁻¹ : ℝ) <
       (64 * C_N ^ 2 * (C_B ^ (4 * b) * C_D ^ 4) ^ 2 + 2) *
         L ^ (2 * (n + 4 * b * m + 4 * r + p)) := by
-  have hL0 : 0 ≤ L := zero_le_one.trans hL
   have hQbound : B ^ (4 * b) * D ^ 4 ≤
       (C_B ^ (4 * b) * C_D ^ 4) * L ^ (4 * b * m + 4 * r) := by
     calc

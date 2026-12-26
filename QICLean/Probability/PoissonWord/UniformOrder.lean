@@ -52,7 +52,6 @@ theorem measure_countEvent_pos (t : ℝ≥0) (ht : 0 < t) (n : ι → ℕ) :
   constructor
   · exact_mod_cast Fintype.card_pos_iff.mpr (countFiber_nonempty n)
   · apply ENNReal.ofReal_pos.mpr
-    have ht' : (0 : ℝ) < t := by exact_mod_cast ht
     unfold weight
     positivity
 

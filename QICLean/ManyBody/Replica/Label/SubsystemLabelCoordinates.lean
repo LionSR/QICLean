@@ -16,6 +16,7 @@ import QICLean.Channel.PartialTrace.TensorPowerPartialTrace
 import QICLean.Representation.TensorPower.MergeMoment
 import QICLean.Representation.TensorPower.SchurLabelCommutation
 import QICLean.Entropy.Surprisal.MarginalTails
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Regional copy permutations in split coordinates
@@ -581,7 +582,7 @@ theorem toEuclideanLin_labelCutoff_of_matched
         (toEuclideanLin
           ((1 : Matrix D D ℂ) ⊗ₖ
             labelCutoff (subsystemPerm k ι B) ((k : ℝ) * (s / z + 1))) φ) := by rw [hφ]
-    _ = φ := by rw [← Entropy.toEuclideanLin_mul_apply, hmul', hφ]
+    _ = φ := by rw [← Matrix.toEuclideanLin_mul_apply, hmul', hφ]
 
 end TensorPower
 

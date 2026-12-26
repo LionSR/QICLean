@@ -66,7 +66,7 @@ matrix algebra is asserted.
 
 Source: Wolf, proof of Theorem 6.16, local source
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1629--1640. -/
-theorem IsPositiveMap.exists_peripheralRestrictedInverse [NeZero D]
+theorem IsPositiveMap.exists_peripheralRestrictedInverse
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T) :
     ∃ S : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ),
       (∃ n : ℕ → ℕ, ∀ X, Tendsto (fun i ↦ (T ^ n i) X) atTop (𝓝 (S X))) ∧

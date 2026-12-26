@@ -300,7 +300,7 @@ theorem norm_projected_le_of_isometric_intertwine
   rw [hleft, hright]
   exact (P.l2_opNorm_mulVec (toEuclideanLin Z v)).trans
     (by simpa only [one_mul, hZnorm] using
-      (mul_le_mul_of_nonneg_right (IsStarProjection.norm_le P hP)
+      (mul_le_mul_of_nonneg_right (IsStarProjection.norm_le hP)
         (norm_nonneg (toEuclideanLin Z v))))
 
 end Matrix

@@ -672,40 +672,25 @@ theorem IsPortSequentialControl.isAdaptiveProtocol {D : Finset (Fin N × Fin (2 
     have hkraus (p : L.Index) :
         L.kraus KrausGate.ev p = reindex eqv eqv (placeSingleSite s₀ (M.op (eIdx p))) := by
       ext y x
-      rw [Layer.kraus_apply, Fintype.prod_unique, reindex_apply, submatrix_apply, placeSingleSite,
-        piKronecker_apply]
-      have hfree_iff (w : Fin N × Fin (2 * k + 1)) :
-          w ∉ L.cells.biUnion (Geometry.portRing N (2 * k + 1)).cell ↔ w.1 ≠ s₀ := by
-        rw [Finset.mem_biUnion, not_exists]
-        exact ⟨fun h hw ↦ h (Sum.inl s₀) ⟨Finset.mem_singleton_self _,
-            hcell ▸ (mem_blockPreimage_singleton _).mpr hw⟩, fun h b ⟨hb, hwb⟩ ↦
-          h ((mem_blockPreimage_singleton _).mp (hcell ▸ Finset.mem_singleton.mp hb ▸ hwb))⟩
-      have hfree : (∏ s : L.Free, (L.onsite s).op (p.2 s) (y s.val) (x s.val)) =
-          if ∀ w : Fin N × Fin (2 * k + 1), w.1 ≠ s₀ → y w = x w then 1 else 0 := by
-        simp_rw [show ∀ s : L.Free, (L.onsite s).op (p.2 s) (y s.val) (x s.val) =
-            if y s.val = x s.val then 1 else 0 from fun _ ↦ Matrix.one_apply]
-        by_cases hc : ∀ w : Fin N × Fin (2 * k + 1), w.1 ≠ s₀ → y w = x w
-        · rw [ite_eq_left hc]
-          exact Finset.prod_eq_one fun s _ ↦ ite_eq_left (hc s.val ((hfree_iff s.val).mp
-            s.property))
-        · rw [ite_eq_right hc]; push Not at hc; obtain ⟨w, hw, hne⟩ := hc
-          exact Finset.prod_eq_zero (Finset.mem_univ ⟨w, (hfree_iff w).mpr hw⟩) (ite_eq_right hne)
-      have hprod_rhs : (∏ s : Fin N, (if h : s = s₀ then h ▸ M.op (eIdx p) else 1)
-            (eqv.symm y s) (eqv.symm x s)) = M.op (eIdx p) (eqv.symm y s₀) (eqv.symm x s₀) *
-          (if ∀ w : Fin N × Fin (2 * k + 1), w.1 ≠ s₀ → y w = x w then 1 else 0) := by
-        by_cases hc : ∀ w : Fin N × Fin (2 * k + 1), w.1 ≠ s₀ → y w = x w
-        · rw [ite_eq_left hc, mul_one, Finset.prod_eq_single s₀]
-          · simp
-          · intro s _ hs; rw [dite_eq_right hs, Matrix.one_apply, ite_eq_left]
-            funext ⟨w, hw⟩; exact hc w (by rw [show w.1 = s by simpa using hw]; exact hs)
-          · exact fun h ↦ (h (Finset.mem_univ _)).elim
-        · rw [ite_eq_right hc, mul_zero]; push Not at hc; obtain ⟨w, hw, hne⟩ := hc
-          refine Finset.prod_eq_zero (Finset.mem_univ w.1) ?_
-          rw [dite_eq_right hw, Matrix.one_apply]
-          exact ite_eq_right fun heq ↦ hne (congrFun heq ⟨w, by simp⟩)
-      change (L.gate default).ev (p.1 default) (fun v ↦ y v.val) (fun v ↦ x v.val) *
-        (∏ s : L.Free, (L.onsite s).op (p.2 s) (y s.val) (x s.val)) = _
-      rw [hfree, hprod_rhs]; rfl
+      have hmem (w : Fin N × Fin (2 * k + 1)) :
+          w ∉ (Geometry.portRing N (2 * k + 1)).cell (Sum.inl s₀) ↔ w.1 ≠ s₀ := by
+        rw [hcell, mem_blockPreimage_singleton]
+      refine (congrFun₂ (Layer.kraus_single KrausGate.ev _ _ p) y x).trans ?_
+      rw [place_apply, reindex_apply, submatrix_apply, placeSingleSite, piKronecker_apply]
+      simp only [hmem]
+      split_ifs with hc
+      · rw [Finset.prod_eq_single s₀ _ fun h ↦ (h (Finset.mem_univ _)).elim]
+        · simp only [↓reduceDIte]
+          rfl
+        · intro s _ hs
+          rw [dite_eq_right hs, Matrix.one_apply, ite_eq_left]
+          funext ⟨w, hw⟩
+          exact hc w (by rw [show w.1 = s by simpa using hw]; exact hs)
+      · push Not at hc
+        obtain ⟨w, hw, hne⟩ := hc
+        refine (Finset.prod_eq_zero (Finset.mem_univ w.1) ?_).symm
+        rw [dite_eq_right hw, Matrix.one_apply]
+        exact ite_eq_right fun heq ↦ hne (congrFun heq ⟨w, by simp⟩)
     have hstep := IsAdaptiveProtocol.step L hLTP (Ψ := fun p ↦ Ψ (eIdx p)) (fun p ↦ ih (eIdx p))
     rw [hLdepth, zero_add] at hstep
     exact (show (∑ p : L.Index, Ψ (eIdx p) ∘ₗ singleKrausMap (L.kraus KrausGate.ev p)) =
@@ -884,17 +869,29 @@ theorem IsControlAsymptoticConversion.refl
   ⟨B, 0, IsPolylogAsymptoticBy.refl <| hX.mono fun N hXN ↦
     ⟨LinearMap.id, .zero (IsBoundedProtocol.id hXN), by simp [traceNorm_zero]⟩⟩
 
-/-- Uniform-`(B, K)` asymptotic conversions compose with `max B₁ B₂` and `K₁ + K₂`. -/
-theorem IsControlAsymptoticConversion.trans (hF : IsControlFamily F)
-    (h₁ : IsControlAsymptoticConversion F ρ σ) (h₂ : IsControlAsymptoticConversion F σ τ) :
-    IsControlAsymptoticConversion F ρ τ :=
-  let ⟨B₁, K₁, h₁⟩ := h₁
-  let ⟨B₂, K₂, h₂⟩ := h₂
-  ⟨max B₁ B₂, K₁ + K₂, IsPolylogAsymptoticBy.trans_add h₁ h₂ fun _ _ _ _ _ h₁ h₂ ↦
+/-- Asymptotic conversions with the uniform bounds `(B₁, K₁)` and `(B₂, K₂)` compose to one with
+the bounds `(max B₁ B₂, K₁ + K₂)`. -/
+theorem IsControlFamily.isPolylogAsymptoticBy_trans (hF : IsControlFamily F) {B₁ B₂ K₁ K₂ : ℕ}
+    (h₁ : IsPolylogAsymptoticBy fun N T ε ↦
+      IsApproxConversionBy (IsControlProtocol N B₁ (F N B₁) K₁ T) ε (ρ N) (σ N))
+    (h₂ : IsPolylogAsymptoticBy fun N T ε ↦
+      IsApproxConversionBy (IsControlProtocol N B₂ (F N B₂) K₂ T) ε (σ N) (τ N)) :
+    IsPolylogAsymptoticBy fun N T ε ↦
+      IsApproxConversionBy (IsControlProtocol N (max B₁ B₂) (F N (max B₁ B₂)) (K₁ + K₂) T) ε
+        (ρ N) (τ N) :=
+  h₁.trans_add h₂ fun _ _ _ _ _ h₁ h₂ ↦
     IsApproxConversionBy.trans
       (fun hΦ₁ hΦ₂ ↦ (hΦ₁.mono hF (le_max_left B₁ B₂) le_rfl le_rfl).comp
         (hΦ₂.mono hF (le_max_right B₁ B₂) le_rfl le_rfl))
-      (fun hΦ₂ ↦ (hΦ₂.isAdaptiveProtocol hF).traceNorm_map_le) h₁ h₂⟩
+      (fun hΦ₂ ↦ (hΦ₂.isAdaptiveProtocol hF).traceNorm_map_le) h₁ h₂
+
+/-- Uniformly bounded asymptotic conversions compose. -/
+theorem IsControlAsymptoticConversion.trans (hF : IsControlFamily F)
+    (h₁ : IsControlAsymptoticConversion F ρ σ) (h₂ : IsControlAsymptoticConversion F σ τ) :
+    IsControlAsymptoticConversion F ρ τ :=
+  let ⟨_, _, h₁⟩ := h₁
+  let ⟨_, _, h₂⟩ := h₂
+  ⟨_, _, hF.isPolylogAsymptoticBy_trans h₁ h₂⟩
 
 /-- **Uniform-`(B, K)` bounded adaptive asymptotic conversion on the ring.** Both `B` and `K` are
 quantified strictly before `N`, matching arXiv:2103.13367, paragraph "Phases of matter". -/
@@ -906,17 +903,17 @@ abbrev IsBoundedAdaptiveAsymptoticConversion
 end Asymptotic
 
 /-- **Uniform-`(B, K)` bounded adaptive asymptotic conversions compile to `portRing` on the
-original physical ports.** Both `B` (hence `k = ⌈log_d B⌉`) and `K` are independent of `N`,
-yielding `K`-block fixed-physical-qudit `portRing` adaptive protocols of quantum depth
-`2 * ⌈log_d B⌉ * T(N)` and trace-norm error at most `ε(N) → 0`. Source: arXiv:2103.13367,
+original physical ports.** The bounds `B` and `K` of the conversion are the same for all `N`, and
+with `k = ⌈log_d B⌉` for this `B` it compiles to `K`-block fixed-physical-qudit `portRing`
+adaptive protocols of quantum depth `2 * ⌈log_d B⌉ * T(N)` and trace-norm error at most
+`ε(N) → 0`. Source: arXiv:2103.13367,
 "Phases of matter" and Supplement, Prop. 2, p. 8. -/
 theorem IsBoundedAdaptiveAsymptoticConversion.exists_portRing {d : ℕ} [NeZero d] (hd : 2 ≤ d)
-    {ρ σ : ∀ N, Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ}
-    (h : IsBoundedAdaptiveAsymptoticConversion ρ σ) :
-    ∃ (B K p : ℕ) (C : ℝ) (ε : ℕ → ℝ),
-      1 ≤ Nat.clog d B ∧ B ≤ d ^ Nat.clog d B ∧ 0 ≤ C ∧ Tendsto ε atTop (𝓝 0) ∧
-      ∀ᶠ N : ℕ in atTop, ∃ (T : ℕ) (Φ' : _),
-        (T : ℝ) ≤ C * (1 + Real.log ((N : ℝ) + 1)) ^ p ∧
+    {B K : ℕ} {ρ σ : ∀ N, Matrix (Config (Qudits (Fin N) d)) (Config (Qudits (Fin N) d)) ℂ}
+    (h : IsPolylogAsymptoticBy fun N T ε ↦
+      IsApproxConversionBy (IsBoundedAdaptiveProtocol N B K T) ε (ρ N) (σ N)) :
+    1 ≤ Nat.clog d B ∧
+      IsPolylogAsymptoticBy fun N T ε ↦ ∃ Φ' : _,
         IsPortAdaptiveProtocol N (Nat.clog d B) d (nonPortWires N (2 * Nat.clog d B + 1)) K
           (2 * Nat.clog d B * T) Φ' ∧
         traceNorm
@@ -927,17 +924,17 @@ theorem IsBoundedAdaptiveAsymptoticConversion.exists_portRing {d : ℕ} [NeZero 
             (reindexAlgEquiv ℂ ℂ (blockConfigEquiv Prod.fst
                 (Qudits (Fin N × Fin (2 * Nat.clog d B + 1)) d)))
               ((encodeCircuit (Geometry.ring N)
-                (portWireEmbedding N (Nat.clog d B) d)).map KrausGate.ev (σ N))) ≤ ε N := by
-  obtain ⟨B, K, p, C, ε, hC, hε, hev⟩ := h
+                (portWireEmbedding N (Nat.clog d B) d)).map KrausGate.ev (σ N))) ≤ ε := by
+  obtain ⟨p, C, ε, hC, hε, hev⟩ := h
   obtain ⟨N₀, ⟨_, _, _, hΦ₀, _⟩, hN₀⟩ := (hev.and (eventually_ge_atTop 2)).exists
   obtain ⟨hk1, hBk⟩ := one_le_clog_and_le_pow_clog hd (hΦ₀.dimension_bounds.1 ⟨0, by omega⟩).2
   set k := Nat.clog d B
-  refine ⟨B, K, p, C, ε, hk1, hBk, hC, hε, ?_⟩
+  refine ⟨hk1, p, C, ε, hC, hε, ?_⟩
   filter_upwards [hev, eventually_ge_atTop 2] with N ⟨T, hT, Φ, hΦ, herr⟩ hN2
   obtain ⟨Φ', hΦ', hm⟩ := IsBoundedAdaptiveProtocol.exists_portRing_of_code (k := k) hN2 hBk hΦ
     (portWireEmbedding N k d) (portWireEmbedding N k d)
     (nonPortWires N (2 * k + 1)) (exists_mem_nonPortWires (by omega))
-  refine ⟨T, Φ', hT, hΦ', ?_⟩
+  refine ⟨T, hT, Φ', hΦ', ?_⟩
   have hact := LinearMap.congr_fun hm (ρ N)
   simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply] at hact
   rw [hact, reindex_map_encodeCircuit, reindex_map_encodeCircuit, ← Matrix.sub_mul,

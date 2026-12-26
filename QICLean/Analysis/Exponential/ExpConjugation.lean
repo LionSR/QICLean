@@ -66,7 +66,7 @@ open scoped Matrix Matrix.Norms.L2Operator BigOperators
 namespace ContinuousLinearMap
 
 /-- The exponential series of `s T`, evaluated at a vector. -/
-private theorem hasSum_exp_smul_apply_pow {E : Type*}
+theorem hasSum_exp_smul_apply_pow {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
     (T : E →L[ℂ] E) (s : ℂ) (O : E) :
     HasSum (fun m : ℕ ↦ (s ^ m / (m.factorial : ℂ)) • (T ^ m) O)
@@ -228,7 +228,7 @@ theorem norm_commutator_le_of_nonneg (h O : Matrix n n ℂ) (h0 : 0 ≤ h) :
     IsSelfAdjoint.smul (IsSelfAdjoint.all (‖h‖ / 2 : ℝ)) (IsSelfAdjoint.one (Matrix n n ℂ))
   have hcenterself : IsSelfAdjoint (h - c) := (IsSelfAdjoint.of_nonneg h0).sub hcself
   have hnorm1 : ‖(1 : Matrix n n ℂ)‖ ≤ 1 :=
-    IsStarProjection.norm_le _ (IsStarProjection.one (Matrix n n ℂ))
+    IsStarProjection.norm_le (IsStarProjection.one (Matrix n n ℂ))
   have hcnorm : ‖c‖ ≤ ‖h‖ / 2 := by
     calc
       ‖c‖ = ‖h‖ / 2 * ‖(1 : Matrix n n ℂ)‖ := by

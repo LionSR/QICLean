@@ -383,7 +383,7 @@ nested improving families and target inclusions remain premises.
 Auxiliary to ALVV, arXiv:1602.08828v2, Proposition
 `prop:albootstrap-ld`, lines 1112–1128. -/
 theorem exists_isViable_finrank_le_of_dyadic_filter_families
-    (C v : ℝ) (m r : ℕ) (hC : 100 ≤ C) (hv : 0 < v) (hm : 2 ≤ m)
+    (C v : ℝ) (m r : ℕ) (hC : 100 ≤ C) (hv : 0 < v)
     (hlogm : 100 ≤ Real.log (m : ℝ))
     (T : ℕ → Submodule ℂ (M ⊗[ℂ] F))
     (hT : ∀ j, T j ≤ T (j + 1)) (hr : 1 ≤ r)
@@ -422,6 +422,10 @@ theorem exists_isViable_finrank_le_of_dyadic_filter_families
       Real.log (D (j + 1) : ℝ) ≤ (13 / 6) * Real.log (D j : ℝ) :=
     Real.log_polynomial_filter_count_half_step C m (g j) (g (j + 1)) hC hlogm
       (hg j) (min_le_right _ _) (hg (j + 1)) (min_le_right _ _) (hratio j)
+  have hm : 2 ≤ m := by
+    by_contra h
+    have : m = 0 ∨ m = 1 := by omega
+    rcases this with rfl | rfl <;> norm_num at hlogm
   have hcap : ∃ j, Module.finrank ℂ M ≤ r * D j ^ 3 := by
     obtain ⟨j, _hell, hD⟩ := Real.exists_dyadic_polynomial_filter_count_ge C v m
       (Module.finrank ℂ M) ((by norm_num : (1 : ℝ) ≤ 100).trans hC) hv hm

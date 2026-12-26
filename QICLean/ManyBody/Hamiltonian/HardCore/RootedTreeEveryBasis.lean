@@ -146,7 +146,6 @@ theorem pow_le_sum_norm_offDiagonalEntry_localTerm (n : ℕ) (U : unitaryGroup (
       (if d.val = n + 2 then x else if d.val = n + 1 then z else 0)
   have hc := (hastingsMode_root_bounds (n + 2)).1
   change (3 / 4 : ℝ) ≤ c at hc
-  have hcn : 0 ≤ c := by linarith
   have hgn (d : Fin (n + 3)) : 0 ≤ g d := by
     unfold g
     split_ifs <;> positivity

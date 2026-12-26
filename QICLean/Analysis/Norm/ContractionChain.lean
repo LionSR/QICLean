@@ -36,23 +36,12 @@ def contractionPrefix (G : (t : ℕ) → Matrix (D (t + 1)) (D t) ℂ) :
   | 0 => 1
   | t + 1 => G t * contractionPrefix G t
 
-/-- The identity has operator norm at most one, including an empty space. -/
-theorem l2_opNorm_one_le {n : Type*} [Fintype n] [DecidableEq n] :
-    ‖(1 : Matrix n n ℂ)‖ ≤ 1 := by
-  rw [l2_opNorm_def]
-  have h : (toEuclideanLin (𝕜 := ℂ) (m := n) (n := n)).trans
-      LinearMap.toContinuousLinearMap (1 : Matrix n n ℂ) = ContinuousLinearMap.id ℂ _ := by
-    ext x i
-    simp
-  rw [h]
-  exact ContinuousLinearMap.norm_id_le
-
 /-- Every prefix of a chronological chain of contractions is a contraction. -/
 theorem contractionPrefix_norm_le_one
     (G : (t : ℕ) → Matrix (D (t + 1)) (D t) ℂ)
     (hG : ∀ t, ‖G t‖ ≤ 1) (n : ℕ) : ‖contractionPrefix G n‖ ≤ 1 := by
   induction n with
-  | zero => exact l2_opNorm_one_le
+  | zero => exact (IsStarProjection.one _).norm_le
   | succ n ih =>
     calc
       ‖contractionPrefix G (n + 1)‖ ≤ ‖G n‖ * ‖contractionPrefix G n‖ :=

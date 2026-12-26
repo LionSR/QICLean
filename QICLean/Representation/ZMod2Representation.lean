@@ -10,6 +10,7 @@ public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import Mathlib.Data.ZMod.Defs
+public import QICLean.Algebra.MonoidAux
 public import QICLean.Init.EmptyIndex
 public import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Group.TypeTags.Finite
@@ -30,8 +31,6 @@ of these representations.
 
 ## Main results
 
-* `Multiplicative.zmod2_cases`, `Multiplicative.zmod2sq_cases`: the elements of the binary
-  groups `Z₂` and `Z₂ × Z₂`.
 * `Matrix.mul_of_anticommuting_involutions`, `Matrix.mul_of_anticommuting_neg_involution`: the
   projective multiplication laws of anticommuting generators.
 
@@ -44,24 +43,6 @@ representations and multiplication laws).
 @[expose] public section
 
 open scoped Matrix
-
-namespace Multiplicative
-
-/-- Every element of `Multiplicative (ZMod 2)` is either `1` or `ofAdd 1`. -/
-lemma zmod2_cases (g : Multiplicative (ZMod 2)) :
-    g = 1 ∨ g = Multiplicative.ofAdd 1 := by
-  revert g
-  decide
-
-/-- Every element of `Multiplicative (ZMod 2 × ZMod 2)` is one of the four group
-elements `1`, `ofAdd (1, 0)`, `ofAdd (0, 1)`, `ofAdd (1, 1)`. -/
-lemma zmod2sq_cases (g : Multiplicative (ZMod 2 × ZMod 2)) :
-    g = 1 ∨ g = Multiplicative.ofAdd (1, 0) ∨ g = Multiplicative.ofAdd (0, 1) ∨
-      g = Multiplicative.ofAdd (1, 1) := by
-  revert g
-  decide
-
-end Multiplicative
 
 /-- In `ZMod 2`, `1 + 1 = 0`. -/
 lemma ZMod.zmod2_one_add_one : (1 : ZMod 2) + 1 = 0 := by decide

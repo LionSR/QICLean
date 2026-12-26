@@ -1,0 +1,60 @@
+\documentclass{article}
+
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{command}
+
+\title{Ground-State Order in Two Dimensions for Spin One Half}
+\author{}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{resolved}
+
+For nearest-neighbour couplings $J^{(3)}=1\ge J^{(1)}\ge-J^{(2)}\ge0$,
+Bj\"ornberg and Ueltschi~\cite{BjornbergUeltschi2022} derive long-range order
+from Theorem~\texttt{thm LRO nn} under the condition
+\begin{align}
+    1-\frac{J^{(2)}}{J^{(1)}} &< \frac{\frac43S(S+1)}{I^{(d)}\,\tilde I^{(d)}},
+    \label{eq:bu22_order_condition}
+\end{align}
+where $I^{(d)}$ and $\tilde I^{(d)}$ are integrals over the Brillouin zone. For
+$d=2$ the conclusion concerns the ground states. The numerical values
+$I^{(2)}=1.393$ and $\tilde I^{(2)}=0.6468$ of the source
+give~\eqref{eq:bu22_order_condition} for all $S\ge1$, and for $S=\frac12$ if
+$-J^{(2)}/J^{(1)}\le0.109$.
+
+An earlier version of the formal theorem had the conclusion for $d=2$ and
+$S=\frac12$ only if $J^{(2)}=0$, because its bound $\tilde I^{(2)}\le0.7147$ was
+too weak. The formal theorem now has the condition
+$-J^{(2)}\le0.109\,J^{(1)}$ of the source.\footnote{Formal declaration:
+    \leanid{ManyBody.exists_groundOrderParameter_ge} in
+    \doclink{QICLean/ManyBody/ReflectionPositivity/GroundStateOrder}.}
+
+Condition~\eqref{eq:bu22_order_condition} with $S=\frac12$ and the ratio $0.109$
+requires $I^{(2)}\tilde I^{(2)}<1/1.109=0.90171\ldots$, while the product of the
+integrals is about $0.9011$. The formal bounds, for all large tori, are
+$1.3934$ and $0.6471$, with product $0.90167$.\footnote{Formal declaration:
+    \leanid{ManyBody.exists_latticeSum_two_le} in
+    \doclink{QICLean/ManyBody/ReflectionPositivity/LatticeSums}.}
+Let $u(k)$ be the mean of $\cos k_1$ and $\cos k_2$, let $\langle\cdot\rangle$ be
+the average over the Brillouin zone, and let $q_i=4^{-i}\binom{2i}i$. Then
+\begin{align}
+    \tilde I^{(2)} &= \frac12\Bigl\langle\frac{|u|+u^2}{\sqrt{1-u^2}}\Bigr\rangle,
+    &
+    \Bigl\langle\frac{|u|}{\sqrt{1-u^2}}\Bigr\rangle
+        &=\sum_{i\ge0}q_i\bigl\langle|u|^{2i+1}\bigr\rangle.
+    \label{eq:bu22_planar_sum_bound}
+\end{align}
+Since $u=\cos\frac{k_1+k_2}2\cos\frac{k_1-k_2}2$, the moments of odd order are
+$\langle|u|^{2i+1}\rangle=\bigl(\frac2{\pi(2i+1)q_i}\bigr)^2$. The formal proof
+uses these values for $i<4$ and the Cauchy--Schwarz bound $q_iq_{i+1}$ for
+$i\ge4$.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

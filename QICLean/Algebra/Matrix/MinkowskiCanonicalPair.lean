@@ -321,6 +321,26 @@ theorem minkowskiMetric_mul_self : minkowskiMetric * minkowskiMetric = 1 := by
   fin_cases i <;> fin_cases j <;>
     simp [minkowskiMetric, Matrix.mul_apply, Fin.sum_univ_four]
 
+/-- A matrix preserves the Minkowski metric from the right, `Lᵀ η L = η`, if and only if it
+preserves it from the left, `L η Lᵀ = η`: both say that `η Lᵀ η` is an inverse of `L`. -/
+theorem transpose_mul_minkowskiMetric_mul_eq_iff {L : Matrix (Fin 4) (Fin 4) ℝ} :
+    L.transpose * minkowskiMetric * L = minkowskiMetric ↔
+      L * minkowskiMetric * L.transpose = minkowskiMetric := by
+  have hl : ∀ X Y : Matrix (Fin 4) (Fin 4) ℝ,
+      minkowskiMetric * X = minkowskiMetric * Y ↔ X = Y := fun X Y ↦
+    ⟨fun h ↦ by simpa [← Matrix.mul_assoc] using congrArg (minkowskiMetric * ·) h,
+      fun h ↦ h ▸ rfl⟩
+  have hr : ∀ X Y : Matrix (Fin 4) (Fin 4) ℝ,
+      X * minkowskiMetric = Y * minkowskiMetric ↔ X = Y := fun X Y ↦
+    ⟨fun h ↦ by simpa [Matrix.mul_assoc] using congrArg (· * minkowskiMetric) h,
+      fun h ↦ h ▸ rfl⟩
+  rw [← hl (L.transpose * _ * _), ← hr (L * _ * _), minkowskiMetric_mul_self,
+    show minkowskiMetric * (L.transpose * minkowskiMetric * L) =
+      minkowskiMetric * L.transpose * minkowskiMetric * L by simp only [Matrix.mul_assoc],
+    show L * minkowskiMetric * L.transpose * minkowskiMetric =
+      L * (minkowskiMetric * L.transpose * minkowskiMetric) by simp only [Matrix.mul_assoc]]
+  exact _root_.mul_eq_one_comm
+
 /-- A real matrix is selfadjoint for a symmetric metric `H` when `Aᵀ H = H A`.
 
 This fixes the transpose orientation used in GLR Section 5.1 and in the proof of VDDM

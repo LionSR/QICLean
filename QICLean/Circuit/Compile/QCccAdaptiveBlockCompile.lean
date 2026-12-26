@@ -43,6 +43,10 @@ open scoped BigOperators Kronecker
 namespace QuantumCircuit
 section BlockCompile
 
+private theorem sandwich_sandwich {α β γ : Type*} [Fintype α] [Fintype β] (P : Matrix γ α ℂ)
+    (Q : Matrix α β ℂ) (σ : Matrix β β ℂ) : P * (Q * σ * Qᴴ) * Pᴴ = P * Q * σ * (P * Q)ᴴ := by
+  simp only [conjTranspose_mul, Matrix.mul_assoc]
+
 /-- Preparation after wire reindexing is the sandwich by the composed basis embedding. -/
 theorem map_block_preparation {N W B : ℕ} [NeZero W] (w₂ : Fin W)
     {E : Fin N × Fin W → Type} [∀ p, Fintype (E p)] [∀ p, DecidableEq (E p)]
@@ -59,19 +63,8 @@ theorem map_block_preparation {N W B : ℕ} [NeZero W] (w₂ : Fin W)
     (fun p ↦ Function.Embedding.sectL (siteWire W w₂ (Qudits (Fin N) B) p) (e₀ p))).map
       KrausGate.ev _ = _
   rw [map_encodeCircuit]
-  have hb : basisInclusion (Function.Embedding.piCongrRight
-      fun p ↦ Function.Embedding.sectL (siteWire W w₂ (Qudits (Fin N) B) p) (e₀ p)) *
-      basisInclusion e.symm.toEmbedding =
-      basisInclusion embPrep := basisInclusion_mul_basisInclusion _ _
-  calc
-    _ = (basisInclusion (Function.Embedding.piCongrRight
-            fun p ↦ Function.Embedding.sectL (siteWire W w₂ (Qudits (Fin N) B) p) (e₀ p)) *
-          basisInclusion e.symm.toEmbedding) * ρ *
-        (basisInclusion (Function.Embedding.piCongrRight
-            fun p ↦ Function.Embedding.sectL (siteWire W w₂ (Qudits (Fin N) B) p) (e₀ p)) *
-          basisInclusion e.symm.toEmbedding)ᴴ := by
-      simp only [conjTranspose_mul, Matrix.mul_assoc]
-    _ = _ := by rw [hb]
+  rw [sandwich_sandwich]
+  exact congrArg (fun J ↦ J * ρ * Jᴴ) (basisInclusion_mul_basisInclusion _ _)
 
 /-- Equivalence collapsing a whole-site cell `{i} × Fin W` onto two distinct wires `w₁ ≠ w₂`
 when all other wires carry subsingleton (nonempty) spaces. -/
@@ -154,60 +147,77 @@ variable {Z : Fin N → Type} [∀ i, Fintype (Z i)] [∀ i, DecidableEq (Z i)]
 variable {R_m R_l : Fin N → ℕ} {w₁ w₂ : Fin W}
 variable (hw₁₂ : w₁ ≠ w₂)
 
-private def blockOutputAncilla (B : ℕ) (R_m R_l : Fin N → ℕ) (w₁ w₂ : Fin W)
-    (p : Fin N × Fin W) : Type :=
-  if p.2 = w₁ then Fin B × Fin B × Fin (R_m p.1)
-  else if p.2 = w₂ then Fin B × Fin (R_l p.1) else PUnit
+/-- The environment carrying `A i` on the wire `w₁`, `C i` on the wire `w₂` and nothing on the
+other wires of the site `i`. -/
+private def twoWireAncilla (w₁ w₂ : Fin W) (A C : Fin N → Type) (p : Fin N × Fin W) : Type :=
+  if p.2 = w₁ then A p.1 else if p.2 = w₂ then C p.1 else PUnit
 
-private instance instFintypeBlockOutputAncilla (p : Fin N × Fin W) :
-    Fintype (blockOutputAncilla B R_m R_l w₁ w₂ p) := by
-  unfold blockOutputAncilla; split_ifs <;> infer_instance
+section TwoWireAncilla
 
-private instance instDecidableEqBlockOutputAncilla (p : Fin N × Fin W) :
-    DecidableEq (blockOutputAncilla B R_m R_l w₁ w₂ p) := by
-  unfold blockOutputAncilla; split_ifs <;> infer_instance
+variable {A C : Fin N → Type}
 
-local notation "Zw" => siteWire W w₂ Z
-local notation "F" => blockOutputAncilla B R_m R_l w₁ w₂
+private instance instFintypeTwoWireAncilla [∀ i, Fintype (A i)] [∀ i, Fintype (C i)]
+    (p : Fin N × Fin W) : Fintype (twoWireAncilla w₁ w₂ A C p) := by
+  unfold twoWireAncilla; split_ifs <;> infer_instance
 
-private def blockOutputWire1Equiv (i : Fin N) :
-    Zw (i, w₁) × F (i, w₁) ≃ Fin B × Fin B × Fin (R_m i) :=
-  { toFun := fun q ↦ cast (by dsimp only [blockOutputAncilla]; simp only [↓reduceIte]) q.2
+private instance instDecidableEqTwoWireAncilla [∀ i, DecidableEq (A i)] [∀ i, DecidableEq (C i)]
+    (p : Fin N × Fin W) : DecidableEq (twoWireAncilla w₁ w₂ A C p) := by
+  unfold twoWireAncilla; split_ifs <;> infer_instance
+
+/-- The wire `w₁` of `siteWire W w₂ Z` with its environment. -/
+private def ancillaWire1Equiv (i : Fin N) :
+    siteWire W w₂ Z (i, w₁) × twoWireAncilla w₁ w₂ A C (i, w₁) ≃ A i :=
+  { toFun := fun q ↦ cast (by dsimp only [twoWireAncilla]; simp only [↓reduceIte]) q.2
     invFun := fun y ↦ (cast (by unfold siteWire; simp only [hw₁₂, ↓reduceIte]) PUnit.unit,
-      cast (by dsimp only [blockOutputAncilla]; simp only [↓reduceIte]) y)
+      cast (by dsimp only [twoWireAncilla]; simp only [↓reduceIte]) y)
     left_inv := fun ⟨q1, q2⟩ ↦ Prod.ext
-      (have : Subsingleton (Zw (i, w₁)) := by
+      (have : Subsingleton (siteWire W w₂ Z (i, w₁)) := by
         unfold siteWire; rw [ite_eq_right hw₁₂]; infer_instance
       Subsingleton.elim _ _) (by simp [cast_cast])
     right_inv := fun _ ↦ by simp [cast_cast] }
 
-private def blockOutputWire2Equiv (i : Fin N) :
-    Zw (i, w₂) × F (i, w₂) ≃ Z i × (Fin B × Fin (R_l i)) :=
+/-- The wire `w₂` of `siteWire W w₂ Z` with its environment. -/
+private def ancillaWire2Equiv (i : Fin N) :
+    siteWire W w₂ Z (i, w₂) × twoWireAncilla w₁ w₂ A C (i, w₂) ≃ Z i × C i :=
   Equiv.prodCongr
     (Equiv.cast (by unfold siteWire; simp only [↓reduceIte]))
-    (Equiv.cast (by dsimp only [blockOutputAncilla]; simp only [hw₁₂.symm, ↓reduceIte]))
+    (Equiv.cast (by dsimp only [twoWireAncilla]; simp only [hw₁₂.symm, ↓reduceIte]))
 
 @[instance_reducible]
-private def uniqueBlockOutputWire (i : Fin N) (w : Fin W) (h1 : w ≠ w₁) (h2 : w ≠ w₂) :
-    Unique (F (i, w)) where
-  default := cast (by dsimp only [blockOutputAncilla]; rw [ite_eq_right h1, ite_eq_right h2])
+private def uniqueTwoWireAncilla (i : Fin N) (w : Fin W) (h1 : w ≠ w₁) (h2 : w ≠ w₂) :
+    Unique (twoWireAncilla w₁ w₂ A C (i, w)) where
+  default := cast (by dsimp only [twoWireAncilla]; rw [ite_eq_right h1, ite_eq_right h2])
     PUnit.unit
   uniq _ := by
-    have : Subsingleton (F (i, w)) := by
-      dsimp only [blockOutputAncilla]; rw [ite_eq_right h1, ite_eq_right h2]
+    have : Subsingleton (twoWireAncilla w₁ w₂ A C (i, w)) := by
+      dsimp only [twoWireAncilla]; rw [ite_eq_right h1, ite_eq_right h2]
       exact instSubsingletonPUnit
     exact Subsingleton.elim _ _
 
 @[instance_reducible]
-private def uniqueBlockWire (i : Fin N) (w : Fin W) (h1 : w ≠ w₁) (h2 : w ≠ w₂) :
-    Unique (Zw (i, w) × F (i, w)) where
+private def uniqueAncillaWire (i : Fin N) (w : Fin W) (h1 : w ≠ w₁) (h2 : w ≠ w₂) :
+    Unique (siteWire W w₂ Z (i, w) × twoWireAncilla w₁ w₂ A C (i, w)) where
   default := (cast (by unfold siteWire; rw [ite_eq_right h2]) PUnit.unit,
-    (uniqueBlockOutputWire i w h1 h2).default)
+    (uniqueTwoWireAncilla i w h1 h2).default)
   uniq _ := by
-    have : Subsingleton (Zw (i, w)) := by
+    have : Subsingleton (siteWire W w₂ Z (i, w)) := by
       unfold siteWire; rw [ite_eq_right h2]; exact instSubsingletonPUnit
-    have := uniqueBlockOutputWire (B := B) (R_m := R_m) (R_l := R_l) i w h1 h2
+    have := uniqueTwoWireAncilla (A := A) (C := C) i w h1 h2
     exact Subsingleton.elim _ _
+
+/-- The configuration of the environment with the values `a i` and `c i` on the two wires. -/
+private def twoWireAncillaConfig (a : ∀ i, A i) (c : ∀ i, C i) :
+    Config (twoWireAncilla (W := W) w₁ w₂ A C) := fun p ↦
+  if h1 : p.2 = w₁ then cast (by dsimp only [twoWireAncilla]; rw [ite_eq_left h1]) (a p.1)
+  else if h2 : p.2 = w₂ then
+    cast (by dsimp only [twoWireAncilla]; rw [ite_eq_right h1, ite_eq_left h2]) (c p.1)
+  else (uniqueTwoWireAncilla p.1 p.2 h1 h2).default
+
+end TwoWireAncilla
+
+local notation "Zw" => siteWire W w₂ Z
+local notation "F" => twoWireAncilla w₁ w₂ (fun i ↦ Fin B × Fin B × Fin (R_m i))
+  (fun i ↦ Fin B × Fin (R_l i))
 
 variable (z₀ : ∀ i, Z i) (r_m0 : ∀ i, Fin (R_m i)) (r_l0 : ∀ i, Fin (R_l i))
 
@@ -220,8 +230,10 @@ private noncomputable def blockTeleportationEntry
   else
     if q1 = v i ∧ q2.2.1 = xi ∧ q2.1 = z₀ i ∧ q2.2.2 = r_l0 i then 1 else 0
 
-local notation "eZW1" => blockOutputWire1Equiv (B := B) (R_m := R_m) (R_l := R_l) (Z := Z) hw₁₂
-local notation "eZW2" => blockOutputWire2Equiv (B := B) (R_m := R_m) (R_l := R_l) (Z := Z) hw₁₂
+local notation "eZW1" => ancillaWire1Equiv (A := fun i ↦ Fin B × Fin B × Fin (R_m i))
+  (C := fun i ↦ Fin B × Fin (R_l i)) (Z := Z) hw₁₂
+local notation "eZW2" => ancillaWire2Equiv (A := fun i ↦ Fin B × Fin B × Fin (R_m i))
+  (C := fun i ↦ Fin B × Fin (R_l i)) (Z := Z) hw₁₂
 local notation "teleEntry" => blockTeleportationEntry z₀ r_m0 r_l0
 
 private noncomputable def blockTeleportationMatrix
@@ -231,9 +243,7 @@ private noncomputable def blockTeleportationMatrix
 
 local notation "J_tele" => blockTeleportationMatrix hw₁₂ z₀ r_m0 r_l0
 
-local notation "eBlock" => twoWireConfigEquiv hw₁₂
-  (blockOutputWire1Equiv (B := B) (R_m := R_m) (R_l := R_l) (Z := Z) hw₁₂)
-  (blockOutputWire2Equiv (B := B) (R_m := R_m) (R_l := R_l) (Z := Z) hw₁₂) uniqueBlockWire
+local notation "eBlock" => twoWireConfigEquiv hw₁₂ eZW1 eZW2 uniqueAncillaWire
 
 /-- The factor of the teleportation matrix at one site. -/
 private noncomputable def blockSiteState (S : Finset (Fin N))
@@ -255,7 +265,7 @@ private theorem piKronecker_mul_blockTeleportationMatrix
         (V (i, w₂)).submatrix (eZW2 i).symm (eZW2 i).symm) * siteState S v i).submatrix
           eBlock id := by
   have hJ : J_tele S v = (piKronecker (siteState S v)).submatrix eBlock id := rfl
-  rw [piKronecker_eq_submatrix_twoWire hw₁₂ eZW1 eZW2 uniqueBlockWire V hV, hJ,
+  rw [piKronecker_eq_submatrix_twoWire hw₁₂ eZW1 eZW2 uniqueAncillaWire V hV, hJ,
     submatrix_mul_equiv, piKronecker_mul]
 
 omit [NeZero W] [NeZero B] [∀ i, Fintype (Z i)] in
@@ -329,9 +339,9 @@ private theorem exists_leaf_block (hRl : ∀ i, 0 < R_l i)
         (funext fun ⟨i, _⟩ ↦ rfl) }
   let eF : Config F ≃ Config fun i ↦ (Fin B × Fin B × Fin (R_m i)) × (Fin B × Fin (R_l i)) :=
     twoWireConfigEquiv hw₁₂
-      (fun i ↦ Equiv.cast (by dsimp only [blockOutputAncilla]; simp only [↓reduceIte]))
-      (fun i ↦ Equiv.cast (by dsimp only [blockOutputAncilla]; simp only [hw₁₂.symm, ↓reduceIte]))
-      uniqueBlockOutputWire
+      (fun i ↦ Equiv.cast (by dsimp only [twoWireAncilla]; simp only [↓reduceIte]))
+      (fun i ↦ Equiv.cast (by dsimp only [twoWireAncilla]; simp only [hw₁₂.symm, ↓reduceIte]))
+      uniqueTwoWireAncilla
   let K (r : ∀ i, Fin (R_l i)) : Matrix (Config Z) (Config (Qudits (Fin N) B)) ℂ :=
     piKronecker fun i ↦ o i (r i)
   have hentry (g : Config fun i ↦ (Fin B × Fin B × Fin (R_m i)) × (Fin B × Fin (R_l i)))
@@ -590,35 +600,9 @@ private theorem exists_sequential_teleportation_block
           Circuit.map_ofLayer_ofOnsite_single] at hbranch
         rw [hbranch, singleSiteMeasureLayer_kraus,
           show eMeas idx = (eZW1 s₀).symm y from ((eZW1 s₀).symm_apply_apply _).symm]
-        have hsand : piKronecker (frameW y.1 y.2.1) *
-              (placeSingleSite (s₀, w₁)
-                (Matrix.single ((eZW1 s₀).symm y) ((eZW1 s₀).symm y) (1 : ℂ)) *
-                (piKronecker V_step * (J (s₀ :: rest).toFinset v * ρ *
-                  (J (s₀ :: rest).toFinset v)ᴴ) * (piKronecker V_step)ᴴ) *
-                (placeSingleSite (s₀, w₁)
-                  (Matrix.single ((eZW1 s₀).symm y) ((eZW1 s₀).symm y) (1 : ℂ)))ᴴ) *
-              (piKronecker (frameW y.1 y.2.1))ᴴ =
-            ((B : ℂ)⁻¹ * star (B : ℂ)⁻¹) •
-              (J rest.toFinset (Function.update v s₀ y) *
-                (placeSingleSite s₀ (M y.2.2) * ρ * (placeSingleSite s₀ (M y.2.2))ᴴ) *
-                (J rest.toFinset (Function.update v s₀ y))ᴴ) := by
-          have hK := hkey y
-          calc
-            _ = (piKronecker (frameW y.1 y.2.1) *
-                  placeSingleSite (s₀, w₁)
-                    (Matrix.single ((eZW1 s₀).symm y) ((eZW1 s₀).symm y) (1 : ℂ)) *
-                  piKronecker V_step * J (s₀ :: rest).toFinset v) * ρ *
-                (piKronecker (frameW y.1 y.2.1) *
-                  placeSingleSite (s₀, w₁)
-                    (Matrix.single ((eZW1 s₀).symm y) ((eZW1 s₀).symm y) (1 : ℂ)) *
-                  piKronecker V_step * J (s₀ :: rest).toFinset v)ᴴ := by
-              simp only [conjTranspose_mul, Matrix.mul_assoc]
-            _ = _ := by
-              rw [hK, conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul,
-                smul_smul, mul_comm]
-              simp only [conjTranspose_mul, Matrix.mul_assoc]
-              rfl
-        rw [hsand, map_smul, map_smul, hmap_r y.2.2])]
+        rw [sandwich_sandwich, sandwich_sandwich, sandwich_sandwich, hkey y, conjTranspose_smul,
+          Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul, mul_comm (star _),
+          ← sandwich_sandwich, map_smul, map_smul, hmap_r y.2.2])]
     rw [Fintype.sum_prod_type]
     simp_rw [Fintype.sum_prod_type, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       ← Nat.cast_smul_eq_nsmul ℂ]
@@ -661,52 +645,24 @@ theorem IsUniformNormalControl.exists_portRing_isQCccBlock_zero
   have hw₁0 : w₁ ≠ 0 := by simp [w₁, Fin.ext_iff]
   have hw₂0 : w₂ ≠ 0 := by simp [w₂, Fin.ext_iff]
   let Xw := siteWire W w₂ (Qudits (Fin N) B); let Zw := siteWire W w₂ Z
-  let E : Fin N × Fin W → Type := fun p ↦
-    if p.2 = w₁ then Fin B × Fin B × Fin (R_m p.1)
-    else if p.2 = w₂ then Z p.1 × Fin (R_l p.1) else PUnit
-  let F := blockOutputAncilla B R_m R_l w₁ w₂
-  let instFE : ∀ p, Fintype (E p) := fun p ↦ by dsimp only [E]; split_ifs <;> infer_instance
-  let instDE : ∀ p, DecidableEq (E p) := fun p ↦ by dsimp only [E]; split_ifs <;> infer_instance
-  let instFF : ∀ p, Fintype (F p) := instFintypeBlockOutputAncilla
-  let instDF : ∀ p, DecidableEq (F p) := instDecidableEqBlockOutputAncilla
+  let A : Fin N → Type := fun i ↦ Fin B × Fin B × Fin (R_m i)
+  let E := twoWireAncilla w₁ w₂ A fun i ↦ Z i × Fin (R_l i)
+  let F := twoWireAncilla w₁ w₂ A fun i ↦ Fin B × Fin (R_l i)
+  let instDE : ∀ p, DecidableEq (E p) := instDecidableEqTwoWireAncilla
+  let instDF : ∀ p, DecidableEq (F p) := instDecidableEqTwoWireAncilla
   let z₀ : ∀ i, Z i := fun i ↦ Classical.arbitrary (Z i)
   let r_m0 : ∀ i, Fin (R_m i) := fun i ↦ ⟨0, hRm i⟩
   let r_l0 : ∀ i, Fin (R_l i) := fun i ↦ ⟨0, hRl i⟩
-  let v₀ : ∀ i, Fin B × Fin B × Fin (R_m i) := fun i ↦ (0, 0, r_m0 i)
-  let e₀ : ∀ p, E p := fun p ↦
-    if h1 : p.2 = w₁ then cast (by dsimp only [E]; rw [ite_eq_left h1]) (v₀ p.1)
-    else if h2 : p.2 = w₂ then
-      cast (by dsimp only [E]; rw [ite_eq_right h1, ite_eq_left h2]) (z₀ p.1, r_l0 p.1)
-    else cast (by dsimp only [E]; rw [ite_eq_right h1, ite_eq_right h2]) PUnit.unit
-  let eZW1 := blockOutputWire1Equiv (Z := Z) (B := B) (R_m := R_m) (R_l := R_l) hw₁₂
-  let eZW2 := blockOutputWire2Equiv (Z := Z) (B := B) (R_m := R_m) (R_l := R_l) hw₁₂
-  let eXE1 : ∀ i, Xw (i, w₁) × E (i, w₁) ≃ Fin B × Fin B × Fin (R_m i) := fun i ↦
-    { toFun := fun q ↦ cast (by dsimp only [E]; simp only [↓reduceIte]) q.2
-      invFun := fun y ↦ (cast (by unfold Xw siteWire; simp only [hw₁₂, ↓reduceIte]) PUnit.unit,
-        cast (by dsimp only [E]; simp only [↓reduceIte]) y)
-      left_inv := fun ⟨q1, q2⟩ ↦ Prod.ext
-        (have : Subsingleton (Xw (i, w₁)) := by
-          unfold Xw siteWire; rw [ite_eq_right hw₁₂]; infer_instance
-        Subsingleton.elim _ _) (by simp [cast_cast])
-      right_inv := fun _ ↦ by simp [cast_cast] }
-  let eXE2 : ∀ i, Xw (i, w₂) × E (i, w₂) ≃ Fin B × (Z i × Fin (R_l i)) := fun i ↦
-    Equiv.prodCongr
-      (Equiv.cast (by unfold Xw siteWire; simp only [↓reduceIte]))
-      (Equiv.cast (by dsimp only [E]; simp only [hw₁₂.symm, ↓reduceIte]))
+  let v₀ : ∀ i, A i := fun i ↦ (0, 0, r_m0 i)
+  let e₀ : Config E := twoWireAncillaConfig v₀ fun i ↦ (z₀ i, r_l0 i)
+  let eZW1 (i : Fin N) : Zw (i, w₁) × F (i, w₁) ≃ A i := ancillaWire1Equiv hw₁₂ i
+  let eZW2 (i : Fin N) : Zw (i, w₂) × F (i, w₂) ≃ _ := ancillaWire2Equiv hw₁₂ i
+  let eXE1 (i : Fin N) : Xw (i, w₁) × E (i, w₁) ≃ A i := ancillaWire1Equiv hw₁₂ i
+  let eXE2 (i : Fin N) : Xw (i, w₂) × E (i, w₂) ≃ _ := ancillaWire2Equiv hw₁₂ i
   let eSiteIn (i : Fin N) :=
-    twoWireSiteEquiv (T := fun p ↦ Xw p × E p) hw₁₂ i (eXE1 i) (eXE2 i) fun w h1 h2 ↦
-      { default := (cast (by unfold Xw siteWire; rw [ite_eq_right h2]) PUnit.unit,
-          cast (by dsimp only [E]; rw [ite_eq_right h1, ite_eq_right h2]) PUnit.unit)
-        uniq := fun _ ↦ Prod.ext
-          (have : Subsingleton (Xw (i, w)) := by
-            unfold Xw siteWire; rw [ite_eq_right h2]; exact instSubsingletonPUnit
-          Subsingleton.elim _ _)
-          (have : Subsingleton (E (i, w)) := by
-            dsimp only [E]; rw [ite_eq_right h1, ite_eq_right h2]
-            exact instSubsingletonPUnit
-          Subsingleton.elim _ _) }
+    twoWireSiteEquiv (T := fun p ↦ Xw p × E p) hw₁₂ i (eXE1 i) (eXE2 i) (uniqueAncillaWire i)
   let eSiteOut (i : Fin N) :=
-    twoWireSiteEquiv (T := fun p ↦ Zw p × F p) hw₁₂ i (eZW1 i) (eZW2 i) (uniqueBlockWire i)
+    twoWireSiteEquiv (T := fun p ↦ Zw p × F p) hw₁₂ i (eZW1 i) (eZW2 i) (uniqueAncillaWire i)
   let J_tele := blockTeleportationMatrix (B := B) hw₁₂ z₀ r_m0 r_l0
   let eCoreIn (i : Fin N) : (Fin B × Fin B × Fin (R_m i)) × (Fin B × (Z i × Fin (R_l i))) ≃
       ((Fin B × Fin B) × Fin B) × (Fin (R_m i) × (Z i × Fin (R_l i))) :=
@@ -733,14 +689,8 @@ theorem IsUniformNormalControl.exists_portRing_isQCccBlock_zero
           (1 : Matrix (Fin (R_m i) × (Z i × Fin (R_l i))) _ ℂ)) ∈ unitaryGroup _ ℂ := by
         refine kronecker_mem_unitary ?_ (one_mem _)
         split_ifs; exacts [swapBell_mem_unitaryGroup B, one_mem _]
-      let eo := (eSiteOut i).trans (eCoreOut i); let ei := (eSiteIn i).trans (eCoreIn i)
-      exact ⟨⟨inferInstanceAs (Unique Unit)⟩, fun _ ↦
-        ⟨by dsimp only [Layer.gateFamily, wholeSiteLayer, KrausGate.ev, KrausFamily.single, U_site]
-            rw [conjTranspose_submatrix, submatrix_mul_equiv (e₂ := eo), ← star_eq_conjTranspose,
-              mem_unitaryGroup_iff'.mp hcore, submatrix_one_equiv],
-         by dsimp only [Layer.gateFamily, wholeSiteLayer, KrausGate.ev, KrausFamily.single, U_site]
-            rw [conjTranspose_submatrix, submatrix_mul_equiv (e₂ := ei), ← star_eq_conjTranspose,
-              mem_unitaryGroup_iff.mp hcore, submatrix_one_equiv]⟩⟩
+      exact (KrausFamily.isUnitary_single hcore).reindex ((eSiteIn i).trans (eCoreIn i))
+        ((eSiteOut i).trans (eCoreOut i))
     · exfalso; obtain ⟨k, -, hk⟩ := Finset.mem_map.mp hb; cases hk
   have hprep_eq : ∀ ρ : Matrix (Config (Qudits (Fin N) B)) (Config (Qudits (Fin N) B)) ℂ,
       u.map KrausGate.ev ((prepareCircuit (Geometry.portRing N W) e₀).map KrausGate.ev
@@ -761,11 +711,12 @@ theorem IsUniformNormalControl.exists_portRing_isQCccBlock_zero
         eCoreOut, eCoreIn, eSiteOut, eSiteIn, twoWireSiteEquiv, Equiv.coe_fn_mk,
         blockTeleportationEntry]
       have hxe1 : eXE1 i ((siteWireConfigEquiv W w₂ (Qudits (Fin N) B)).symm x (i, w₁),
-          e₀ (i, w₁)) = v₀ i := by simp [eXE1, e₀, cast_cast]
+          e₀ (i, w₁)) = v₀ i := by
+        simp [eXE1, e₀, ancillaWire1Equiv, twoWireAncillaConfig]
       have hxe2 : eXE2 i ((siteWireConfigEquiv W w₂ (Qudits (Fin N) B)).symm x (i, w₂),
           e₀ (i, w₂)) = (x i, (z₀ i, r_l0 i)) := Prod.ext
-        (by simp [eXE2, siteWireConfigEquiv, cast_cast])
-        (by simp [eXE2, e₀, hw₁₂.symm, cast_cast])
+        (by simp [eXE2, ancillaWire2Equiv, siteWireConfigEquiv, cast_cast])
+        (by simp [eXE2, e₀, ancillaWire2Equiv, twoWireAncillaConfig, hw₁₂.symm])
       have hemb1 : embPrep x (i, w₁) =
           ((siteWireConfigEquiv W w₂ (Qudits (Fin N) B)).symm x (i, w₁), e₀ (i, w₁)) := rfl
       have hemb2 : embPrep x (i, w₂) =
@@ -784,39 +735,28 @@ theorem IsUniformNormalControl.exists_portRing_isQCccBlock_zero
       · rw [ite_eq_right hi, ite_eq_right hi]
         simp only [Matrix.one_apply, Prod.ext_iff, v₀, eZW1, eZW2]
         exact idle_teleportation_entry _ _ _ _ _ _
-    calc
-      Umat * (basisInclusion embPrep * ρ * (basisInclusion embPrep)ᴴ) * Umatᴴ
-        = (Umat * basisInclusion embPrep) * ρ * (Umat * basisInclusion embPrep)ᴴ := by
-          simp only [conjTranspose_mul, Matrix.mul_assoc]
-      _ = _ := by rw [hmul]
+    exact (sandwich_sandwich _ _ _).trans (by rw [hmul])
   obtain ⟨c, hc_locc, hc_map⟩ :=
     exists_sequential_teleportation_block hw₁₂ z₀ hRm hRl order₀ Φ h
+  have huniq (Y C : Fin N → Type) (p : Fin N × Fin W) (hp : p.2 = 0) :
+      Unique (siteWire W w₂ Y p × twoWireAncilla w₁ w₂ A C p) :=
+    uniqueAncillaWire p.1 p.2 (hp ▸ hw₁0.symm) (hp ▸ hw₂0.symm)
+  have hcard (Y C : Fin N → Type) (p : Fin N × Fin W) (hp : p ∈ (nonPortWires N W)ᶜ) :
+      0 < Nat.card (siteWire W w₂ Y p × twoWireAncilla w₁ w₂ A C p) ∧
+        Nat.card (siteWire W w₂ Y p × twoWireAncilla w₁ w₂ A C p) ≤ d := by
+    have := huniq Y C p (by simpa [nonPortWires] using hp)
+    rw [Nat.card_unique]; exact ⟨Nat.one_pos, Nat.succ_le_of_lt (NeZero.pos d)⟩
   refine ⟨(Circuit.ofLayer (qcccTraceLayer (Geometry.portRing N W) Zw F)).map KrausGate.ev ∘ₗ
       c.map KrausGate.ev ∘ₗ u.map KrausGate.ev ∘ₗ
       (Circuit.ofLayer (qcccPrepareLayer (Geometry.portRing N W) e₀)).map KrausGate.ev,
-    ⟨E, F, instFE, instDE, instFF, instDF, e₀, u, order₀.map (·, w₁), c,
+    ⟨E, F, inferInstance, inferInstance, inferInstance, inferInstance, e₀, u, order₀.map (·, w₁), c,
       fun p hp ↦ by
         have hp0 : p.2 = 0 := by simpa [nonPortWires] using hp
-        dsimp only [E, F, blockOutputAncilla]
-        rw [ite_eq_right (hp0 ▸ hw₁0.symm), ite_eq_right (hp0 ▸ hw₂0.symm),
-          ite_eq_right (hp0 ▸ hw₁0.symm), ite_eq_right (hp0 ▸ hw₂0.symm)]
-        exact ⟨instSubsingletonPUnit, instSubsingletonPUnit⟩,
-      Circuit.isDimBounded_ofLayer _
-        (fun p hp ↦ by
-          have hp0 : p.2 = 0 := by simpa [nonPortWires] using Finset.mem_compl.mp hp
-          rw [Nat.card_prod, card_siteWire_ne _ (hp0 ▸ hw₂0.symm)]
-          have hE1 : Nat.card (E p) = 1 := by
-            dsimp only [E]; rw [ite_eq_right (hp0 ▸ hw₁0.symm), ite_eq_right (hp0 ▸ hw₂0.symm)]
-            exact Nat.card_unique
-          rw [hE1, mul_one]; exact ⟨Nat.one_pos, Nat.succ_le_of_lt (NeZero.pos d)⟩)
-        (fun p hp ↦ by
-          have hp0 : p.2 = 0 := by simpa [nonPortWires] using Finset.mem_compl.mp hp
-          rw [Nat.card_prod, card_siteWire_ne _ (hp0 ▸ hw₂0.symm)]
-          have hF1 : Nat.card (F p) = 1 := by
-            dsimp only [F, blockOutputAncilla]
-            rw [ite_eq_right (hp0 ▸ hw₁0.symm), ite_eq_right (hp0 ▸ hw₂0.symm)]
-            exact Nat.card_unique
-          rw [hF1, mul_one]; exact ⟨Nat.one_pos, Nat.succ_le_of_lt (NeZero.pos d)⟩),
+        have h1 : p.2 ≠ w₁ := hp0 ▸ hw₁0.symm
+        have h2 : p.2 ≠ w₂ := hp0 ▸ hw₂0.symm
+        exact ⟨(uniqueTwoWireAncilla p.1 p.2 h1 h2).instSubsingleton,
+          (uniqueTwoWireAncilla p.1 p.2 h1 h2).instSubsingleton⟩,
+      Circuit.isDimBounded_ofLayer _ (hcard _ _) (hcard _ _),
       hu_unitary, Circuit.isUnbranched_ofLayer _,
       (Circuit.depth_ofLayer _).trans_le (depth_wholeSiteLayer _).le,
       hc_locc.nodup, hc_locc, rfl⟩,

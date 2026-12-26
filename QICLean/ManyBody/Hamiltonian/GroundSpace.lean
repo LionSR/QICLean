@@ -132,6 +132,14 @@ theorem mem_groundSpace_iff_mulVec {H : Matrix n n ℂ} {E₀ : ℝ} {ψ : Eucli
   rw [mem_groundSpace_iff, ← (WithLp.ofLp_injective 2).eq_iff]
   simp [toLpLin_apply]
 
+/-- The ground space as the kernel of `H - E`. -/
+theorem groundSpace_eq_ker (H : Matrix n n ℂ) (E : ℝ) :
+    groundSpace H E = LinearMap.ker (toEuclideanLin (H - (E : ℂ) • 1)) := by
+  ext ψ
+  rw [mem_groundSpace_iff, LinearMap.mem_ker, map_sub, map_smul, LinearMap.sub_apply,
+    LinearMap.smul_apply, sub_eq_zero]
+  simp
+
 /-- `H` is gapped at `E₀` with gap `Δ`: its ground space at `E₀` is nonzero, and every other
 eigenvalue is real and at least `E₀ + Δ`. For `0 < Δ` this makes `E₀` the ground energy and
 `Δ` a lower bound on the gap. Area law, `00-introduction.tex`, lines 44–47; polynomial-PEPS,

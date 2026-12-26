@@ -269,7 +269,6 @@ theorem exists_branch_scalars [∀ f, Nonempty (ι f)] {t : ℝ} (ht : 0 ≤ t) 
     omega
   refine ⟨L, by simp [L], ?_, ?_, ?_, ?_⟩
   · simp only [L, Partition.shiftedPart, part, i']
-    have := hli
     omega
   · rw [replicaLabelWeight, replicaLabelWeight, hupd,
       mul_div_assoc, div_self (Partition.replicaWeight_pos (replicaDim_pos ι) ht _).ne', mul_one]

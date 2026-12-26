@@ -67,7 +67,7 @@ private theorem commute_permOp_subsystemPerm_siteOp
     (hh : ManyBody.IsSupportedOn h D) {j : Fin k} {π : Equiv.Perm (Fin k)}
     (hπ : ∀ v ∈ Q, v ∈ D → π j = j) :
     Commute (permOp (subsystemPerm k (fun v => Fin (n v)) Q) π) (siteOp j h) := by
-  refine commute_permOp_of_apply_eq _ π fun x y => ?_
+  refine (commute_permOp_iff _ π).mpr fun x y => ?_
   set a := subsystemPerm k (fun v => Fin (n v)) Q π x with ha
   set b := subsystemPerm k (fun v => Fin (n v)) Q π y with hb
   have ha' : ∀ i v, a i v = if v ∈ Q then x (π⁻¹ i) v else x i v := fun i v => by simp [ha]

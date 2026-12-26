@@ -9,7 +9,7 @@ public import QICLean.Channel.PartialTrace.MarginalPhaseFaithful
 public import QICLean.Entropy.VonNeumann.Entropy
 public import QICLean.Analysis.Resolvent.DefectIntegral
 import QICLean.Channel.PartialTrace.PartialTraceDomination
-import QICLean.Analysis.Order.SuperoperatorResolvent
+import QICLean.Analysis.Order.LoewnerInverse
 import QICLean.Analysis.FunctionalCalculus.SpectralFunUnique
 
 /-!
@@ -139,7 +139,6 @@ theorem compression_invQuadA_le :
   have hsf : ∀ p, 0 < sigmaFEig hUF p := fun p => by
     have := hUF.eigenvalues_pos p.2
     unfold sigmaFEig
-    have : (0 : ℝ) < Fintype.card X := Nat.cast_pos.2 Fintype.card_pos
     positivity
   -- the inverse quadratic form as a trace
   have hA : spectralFun (compression hρ).UA (fun k => (((compression hρ).lam k)⁻¹ : ℝ)) =
@@ -167,7 +166,6 @@ theorem compression_invQuadA_le :
   -- domination and inversion
   set c : ℝ := (Fintype.card X : ℝ) ^ 2
   have hc : 0 < c := by
-    have : (0 : ℝ) < Fintype.card X := Nat.cast_pos.2 Fintype.card_pos
     positivity
   have hσ := posDef_sigmaF hρ
   have hB : (c • sigmaF ρ).PosDef := hσ.smul hc

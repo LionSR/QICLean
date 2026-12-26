@@ -1,5 +1,13 @@
 \section{Elementary facts on finite groups and matrices}
 \label{sec:characters_elementary}
+\begin{tntensors}
+    \tndeclare{T}{matrix, yellow, taper-right, right[blue]}
+    \tndeclare{T^*}{matrix, yellow, taper-left, left[blue]}
+    \tndeclare{D}{matrix, orange, bond[blue]}
+    \tndeclare{P}{matrix, gray, bond[blue]}
+    \tndeclare{Y}{matrix, green}
+    \tndeclare{U}{matrix, orange}
+\end{tntensors}
 
 \begin{lemma}[Integer coordinates below a cyclic modulus]%
     \label{thm:peps_zmod_small_difference}
@@ -191,7 +199,10 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_binary_projection_family}
-    Combining $T^*T=cP$, $DP=PD$, and $TP=T$ gives $QT=TD$.
+    The relations $T^*T=cP$, $DP=PD$ and $TP=T$, in this order, give
+    \begin{tnmath}
+        \[ QT = c^{-1}\,\tn{ T & D & T^* & T } = \tn{ T & D & P } = \tn{ T & P & D } = \tn{ T & D }\,. \]
+    \end{tnmath}
     Hermiticity follows from that of $D$, and $D^2=D$ then gives $Q^2=Q$;
     applying the preceding binary projection identity and expanding $(\Id-Q)T$
     completes the proof.
@@ -234,8 +245,11 @@
     \begin{align}
         Y & =\begin{pmatrix}0&-1\\1&0\end{pmatrix}, \notag
     \end{align}
-    the coefficient matrix of the spin-$\tfrac12$ singlet
-    $\ket{01}-\ket{10}$ \cite[Appendix~A]{Cirac2021Matrix}.
+    the matrix that gives the spin-$\tfrac12$ singlet
+    $\ket{01}-\ket{10}$ \cite[Appendix~A]{Cirac2021Matrix}: with $\cup=\ket{00}+\ket{11}$,
+    \begin{tnmath}
+        \[ \ket{01}-\ket{10} = \tn{ | & Y : gate, green \\ \cup & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Properties of the singlet matrix]
@@ -248,7 +262,9 @@
     The entries are $Y_{ab}=(-1)^b\delta_{a,1-b}$, and $YY^T=\Id$. Every
     $2\times2$ matrix $U$ satisfies $UY=Y(\operatorname{adj}U)^T$. The
     adjugate of a special unitary matrix is its conjugate transpose, so
-    $UY=Y\bar U$ for $U\in SU(2)$.
+    \begin{tnmath}
+        \[ \tn{ U & Y } = \tn{ Y & \bar U } \qquad (U\in SU(2))\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

@@ -12,6 +12,7 @@ public import QICLean.Channel.Schmidt.Rank
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
 import Mathlib.Analysis.Matrix.PosDef
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
 
 /-!
 # Schmidt decomposition of bipartite vectors (Wolf Chapter 1, Proposition 1.1)
@@ -384,50 +385,9 @@ theorem IsSchmidtDecomposition.schmidtRank_eq_card_ne_zero {dA dB : ℕ}
   have hF1 : Fᵀ * Fᵀᴴ = 1 := by
     simpa [Matrix.conjTranspose_transpose_eq_transpose_conjTranspose, Matrix.transpose_mul]
       using congrArg Matrix.transpose hFcol
-  have hsr : ∀ j, star (σ j) = σ j := fun j ↦ by
-    rw [hσ, Complex.star_def, Complex.conj_ofReal]
-  -- `C * Cᴴ = E * diagonal λ * Eᴴ`
-  have hD : Matrix.diagonal σ * (Matrix.diagonal σ)ᴴ =
-      Matrix.diagonal fun j ↦ (lam j : ℂ) := by
-    rw [Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal]
-    congr 1
-    funext j
-    change σ j * star (σ j) = (lam j : ℂ)
-    rw [hsr j, hσ, ← Complex.ofReal_mul, Real.mul_self_sqrt (h0 j)]
-  have hCC : C * Cᴴ = E * Matrix.diagonal (fun j ↦ (lam j : ℂ)) * Eᴴ := by
-    calc C * Cᴴ = (E * Matrix.diagonal σ * Fᵀ) * (Fᵀᴴ * ((Matrix.diagonal σ)ᴴ * Eᴴ)) := by
-          rw [hCE, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul]
-      _ = E * Matrix.diagonal σ * (Fᵀ * Fᵀᴴ) * (Matrix.diagonal σ)ᴴ * Eᴴ := by
-          simp only [Matrix.mul_assoc]
-      _ = E * Matrix.diagonal σ * (Matrix.diagonal σ)ᴴ * Eᴴ := by
-          rw [hF1, Matrix.mul_one]
-      _ = E * (Matrix.diagonal σ * (Matrix.diagonal σ)ᴴ) * Eᴴ := by
-          simp only [Matrix.mul_assoc]
-      _ = E * Matrix.diagonal (fun j ↦ (lam j : ℂ)) * Eᴴ := by rw [hD]
-  -- rank comparison through the isometry `E`
-  have hle1 : (E * Matrix.diagonal (fun j ↦ (lam j : ℂ)) * Eᴴ).rank ≤
-      (Matrix.diagonal fun j ↦ (lam j : ℂ)).rank :=
-    (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
-  have hexpand : Eᴴ * (E * Matrix.diagonal (fun j ↦ (lam j : ℂ)) * Eᴴ) * E =
-      Matrix.diagonal fun j ↦ (lam j : ℂ) := by
-    rw [show Eᴴ * (E * Matrix.diagonal (fun j ↦ (lam j : ℂ)) * Eᴴ) * E =
-        (Eᴴ * E) * Matrix.diagonal (fun j ↦ (lam j : ℂ)) * (Eᴴ * E) by
-      simp only [Matrix.mul_assoc], hE1, Matrix.one_mul, Matrix.mul_one]
-  have hle2 : (Matrix.diagonal fun j ↦ (lam j : ℂ)).rank ≤
-      (E * Matrix.diagonal (fun j ↦ (lam j : ℂ)) * Eᴴ).rank := by
-    have h2 := (Matrix.rank_mul_le_left
-        (Eᴴ * (E * Matrix.diagonal (fun j ↦ (lam j : ℂ)) * Eᴴ)) E).trans
-      (Matrix.rank_mul_le_right Eᴴ (E * Matrix.diagonal (fun j ↦ (lam j : ℂ)) * Eᴴ))
-    rwa [hexpand] at h2
-  have hcard : Fintype.card {j // (lam j : ℂ) ≠ 0} = Fintype.card {j // lam j ≠ 0} := by
-    apply Fintype.card_congr
-    exact Equiv.subtypeEquivRight fun j ↦ Complex.ofReal_ne_zero
-  calc schmidtRank ψ = C.rank := by rw [schmidtRank, hC]
-    _ = (C * Cᴴ).rank := (Matrix.rank_self_mul_conjTranspose C).symm
-    _ = (E * Matrix.diagonal (fun j ↦ (lam j : ℂ)) * Eᴴ).rank := by rw [hCC]
-    _ = (Matrix.diagonal fun j ↦ (lam j : ℂ)).rank := le_antisymm hle1 hle2
-    _ = Fintype.card {j // (lam j : ℂ) ≠ 0} := Matrix.rank_diagonal _
-    _ = Fintype.card {j // lam j ≠ 0} := hcard
+  rw [schmidtRank, ← hC, hCE, Matrix.rank_mul_mul_eq_of_mul_eq_one hE1 hF1, Matrix.rank_diagonal]
+  exact Fintype.card_congr (Equiv.subtypeEquivRight fun j ↦ by
+    simp [hσ, Real.sqrt_eq_zero (h0 j)])
 
 section SchmidtDiagonal
 

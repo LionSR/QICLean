@@ -172,7 +172,7 @@ theorem optimalHypothesisTestError_piKronecker_le {N : ℕ} {I : Fin N → Type*
     optimalHypothesisTestError p (piKronecker ρ) (piKronecker σ) ≤
       p ^ s * (1 - p) ^ (1 - s) * ∏ i, petzOverlap s (ρ i) (σ i) := by
   have h := optimalHypothesisTestError_le_petzOverlap
-    (piKronecker_posSemidef ρ hρ) (piKronecker_posSemidef σ hσ)
+    (PosSemidef.piKronecker hρ) (PosSemidef.piKronecker hσ)
     (by simp [trace_piKronecker, hρ1]) (by simp [trace_piKronecker, hσ1]) hp hs
   rwa [petzOverlap_piKronecker ρ σ hρ hσ] at h
 
@@ -240,8 +240,8 @@ theorem tendsto_optimalHypothesisTestError_iid_zero {ρ σ : Matrix m m ℂ}
       Filter.atTop (nhds 0) := by
   apply squeeze_zero
     (fun N ↦ optimalHypothesisTestError_nonneg
-      (piKronecker_posSemidef _ (fun _ ↦ hρ))
-      (piKronecker_posSemidef _ (fun _ ↦ hσ))
+      (PosSemidef.piKronecker (fun _ ↦ hρ))
+      (PosSemidef.piKronecker (fun _ ↦ hσ))
       (by simp [trace_piKronecker, hρ1]) (by simp [trace_piKronecker, hσ1]) hp)
     (optimalHypothesisTestError_iid_le hρ hσ hρ1 hσ1 hp hs)
   simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (petzOverlap_nonneg s ρ σ) hlt).const_mul

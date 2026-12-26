@@ -48,7 +48,6 @@ noncomputable def kernelDecayRate (p : ℕ) (δ : ℝ) : ℝ :=
   Real.log 2 * decayFactor p * δ ^ ((p : ℝ) / (p + 1))
 
 theorem decayBase_pos {p : ℕ} (hp : 1 ≤ p) : 0 < decayBase p := by
-  have : (0 : ℝ) < p := by exact_mod_cast hp
   unfold decayBase; positivity
 
 theorem decayFactor_pos {p : ℕ} (hp : 1 ≤ p) : 0 < decayFactor p := by

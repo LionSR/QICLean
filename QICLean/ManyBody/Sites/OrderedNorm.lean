@@ -10,6 +10,7 @@ public import QICLean.ManyBody.Sites.Support
 import QICLean.ManyBody.Sites.Placement.Basic
 import Mathlib.Analysis.Convex.Integral
 import QICLean.Analysis.Norm.ContractionChain
+import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
@@ -35,40 +36,6 @@ open Matrix MeasureTheory
 open scoped Matrix Matrix.Norms.L2Operator BigOperators Kronecker Pointwise
 
 namespace ManyBody
-
-/-! ### Elementary operator-norm helpers -/
-
-section NormHelpers
-
-private theorem l2_opNorm_single_one_le {n : Type*} [Fintype n] [DecidableEq n]
-    (a b : n) : ‖(Matrix.single a b (1 : ℂ) : Matrix n n ℂ)‖ ≤ 1 := by
-  refine Matrix.l2_opNorm_le_of_forall zero_le_one fun v ↦ ?_
-  rw [one_mul, EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
-  refine Real.sqrt_le_sqrt ?_
-  have hmul (i : n) : (Matrix.single a b (1 : ℂ) *ᵥ v) i = if i = a then v b else 0 := by
-    simp only [mulVec, dotProduct, Matrix.single_apply]
-    rw [Finset.sum_eq_single b (fun _ _ hj ↦ by simp [Ne.symm hj]) (by simp)]
-    by_cases hi : i = a <;> simp [hi, Ne.symm]
-  rw [Finset.sum_eq_single a (fun _ _ hi ↦ by simp [hmul, hi]) (by simp)]
-  simpa [hmul] using Finset.single_le_sum (f := fun i ↦ ‖v i‖ ^ 2)
-    (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ b)
-
-private theorem l2_opNorm_mul_left_of_mem_unitaryGroup {n : Type*} [Fintype n] [DecidableEq n]
-    {U : Matrix n n ℂ} (hU : U ∈ Matrix.unitaryGroup n ℂ) (A : Matrix n n ℂ) :
-    ‖U * A‖ = ‖A‖ := by
-  have hle : ∀ {W B : Matrix n n ℂ}, W ∈ Matrix.unitaryGroup n ℂ → ‖W * B‖ ≤ ‖B‖ := by
-    intro W B hW
-    have hmul : ‖W‖ * ‖W‖ ≤ 1 := by
-      rw [← CStarRing.norm_star_mul_self, Matrix.mem_unitaryGroup_iff'.mp hW]
-      exact Matrix.l2_opNorm_one_le
-    have hW1 : ‖W‖ ≤ 1 := by nlinarith [norm_nonneg W]
-    exact (norm_mul_le W B).trans <| (mul_le_mul_of_nonneg_right hW1 (norm_nonneg B)).trans_eq
-      (one_mul _)
-  refine le_antisymm (hle hU) ?_
-  simpa only [← Matrix.mul_assoc, Matrix.mem_unitaryGroup_iff'.mp hU, Matrix.one_mul] using
-    hle (Unitary.star_mem hU) (B := U * A)
-
-end NormHelpers
 
 /-! ### Ordered product norm: definition and core properties -/
 
@@ -185,10 +152,10 @@ theorem exists_orderedProduct_decomp {R₁ R₂ : Finset V} (hcover : R₁ ∪ R
       (by simp [Fintype.card_prod, sq])
     have hL : ‖L0 p‖ ≤ ‖M‖ := by
       rw [norm_smul]
-      exact (mul_le_mul (Matrix.l2_opNorm_entry_le M p.1 p.2)
-        ((norm_place_le _).trans (l2_opNorm_single_one_le _ _))
+      exact (mul_le_mul (Matrix.norm_apply_le_l2_opNorm M p.1 p.2)
+        ((norm_place_le _).trans (Matrix.l2_opNorm_single_one _ _).le)
         (norm_nonneg _) (norm_nonneg _)).trans_eq (mul_one _)
-    exact (mul_le_mul hL ((norm_place_le _).trans (l2_opNorm_single_one_le _ _))
+    exact (mul_le_mul hL ((norm_place_le _).trans (Matrix.l2_opNorm_single_one _ _).le)
       (norm_nonneg _) (norm_nonneg _)).trans_eq (mul_one _)
 
 private theorem orderedDecompSet_nonempty {R₁ R₂ : Finset V} (hcover : R₁ ∪ R₂ = Finset.univ)
@@ -225,7 +192,7 @@ theorem orderedProductNorm_one_le (R₁ R₂ : Finset V) : orderedProductNorm (X
   have h := orderedProductNorm_mul_le_of_mem (one_mem (supportedOperators X R₁))
     (one_mem (supportedOperators X R₂))
   rw [Matrix.one_mul] at h
-  have h1 : ‖(1 : Matrix (Config X) (Config X) ℂ)‖ ≤ 1 := Matrix.l2_opNorm_one_le
+  have h1 : ‖(1 : Matrix (Config X) (Config X) ℂ)‖ ≤ 1 := (IsStarProjection.one _).norm_le
   exact h.trans (by nlinarith [norm_nonneg (1 : Matrix (Config X) (Config X) ℂ)])
 
 /-- When every site basis is nonempty, the ordered product norm of the identity is `1`. -/
@@ -378,7 +345,7 @@ theorem orderedProductNorm_mul_unitary_left {R₁ R₂ : Finset V} {U : Matrix (
     rintro W A hWs hW _ ⟨n, L, R, hL, hR, hA, rfl⟩
     exact ⟨n, fun j ↦ W * L j, R, fun j ↦ mul_mem hWs (hL j), hR,
       by rw [hA, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by rw [Matrix.mul_assoc],
-      Finset.sum_congr rfl fun j _ ↦ by rw [l2_opNorm_mul_left_of_mem_unitaryGroup hW]⟩
+      Finset.sum_congr rfl fun j _ ↦ by rw [CStarRing.norm_mem_unitary_mul _ hW]⟩
   refine congrArg sInf (Set.Subset.antisymm ?_ (hsub hUsupp hU))
   simpa only [← Matrix.mul_assoc, Matrix.mem_unitaryGroup_iff'.mp hU, Matrix.one_mul] using
     hsub (star_mem hUsupp) (Unitary.star_mem hU) (A := U * M)
@@ -403,7 +370,7 @@ theorem orderedProductNorm_mul_commuting_unitary_left {R₁ R₂ : Finset V}
       orderedDecompSet R₁ R₂ A ⊆ orderedDecompSet R₁ R₂ (W * A) := by
     rintro W A hWc hW2 hW _ ⟨n, L, R, hL, hR, hA, rfl⟩
     refine ⟨n, L, fun j ↦ W * R j, hL, fun j ↦ mul_mem hW2 (hR j), ?_,
-      Finset.sum_congr rfl fun j _ ↦ by rw [l2_opNorm_mul_left_of_mem_unitaryGroup hW]⟩
+      Finset.sum_congr rfl fun j _ ↦ by rw [CStarRing.norm_mem_unitary_mul _ hW]⟩
     rw [hA, Finset.mul_sum]; refine Finset.sum_congr rfl fun j _ ↦ ?_
     have hcomm := commute_of_mem_supportedOperators_of_disjoint hWc (hL j) disjoint_compl_left
     rw [← Matrix.mul_assoc, hcomm.eq, Matrix.mul_assoc]
@@ -727,7 +694,7 @@ theorem exists_onsite_unitary_expansion (Z : Finset V)
     exact (mul_le_mul_of_nonneg_left (Matrix.norm_trace_le_card_mul_norm _)
       (inv_nonneg.mpr hpos.le)).trans_eq (by
       rw [inv_mul_cancel_left₀ hpos.ne', ← star_eq_conjTranspose,
-        l2_opNorm_mul_left_of_mem_unitaryGroup (Unitary.star_mem (hP_unit α))])
+        CStarRing.norm_mem_unitary_mul _ (Unitary.star_mem (hP_unit α))])
   let e := (Fintype.equivFin Idx).symm
   let u0 (α : Idx) (v : V) : Matrix (Config X) (Config X) ℂ :=
     singleSiteOp v (if hv : v ∈ Z then siteWeyl v (α ⟨v, hv⟩) else 1)

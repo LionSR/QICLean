@@ -147,7 +147,7 @@ theorem cutRank_bellState {N B : ℕ} [NeZero B] (hN : 2 ≤ N) :
             rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hne, one_smul,
               Matrix.one_mul]
         _ ≤ _ := Matrix.rank_mul_le_left _ _
-    exact hle.trans (hsub ▸ Matrix.rank_submatrix_le _ _ _)
+    exact hle.trans (hsub ▸ Matrix.rank_submatrix_le_of_finite_width _ _ _)
 
 private abbrev resetFamily {α β : Type} [Fintype α] [DecidableEq α] (v : β → ℂ) :
     KrausFamily α β where

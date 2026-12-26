@@ -10,13 +10,11 @@ public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import QICLean.Channel.Convexity.OperatorPerspective
-import Aesop.Main
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Topology.Separation.CompletelyRegular
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Channel.Convexity.IntegralJensen
 import QICLean.Channel.Convexity.LoewnerKreinMilman
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Channel.Convexity.LoewnerRepresentation
 import QICLean.Channel.Convexity.OperatorMonotoneDual
 import QICLean.Channel.Convexity.OperatorMonotoneJensen
@@ -109,127 +107,6 @@ private theorem abs_opConvexKernel_le {x s : ℝ} (hx : 0 ≤ x) (hs : 0 ≤ s) 
       mul_le_mul_of_nonneg_left habs hxpos.le
     nlinarith only [hx, hs, hmul]
 
-private theorem isOperatorConvexOn_const_mul {I : Set ℝ} {f : ℝ → ℝ} {c : ℝ}
-    (hf : IsOperatorConvexOn I f) (hc : 0 ≤ c) :
-    IsOperatorConvexOn I (fun x ↦ c * f x) := by
-  intro d A B hA hB hspA hspB t ht
-  have hAB : (t • A + (1 - t) • B).IsHermitian :=
-    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
-  have hcfc : ∀ M : Matrix (Fin d) (Fin d) ℂ, M.IsHermitian →
-      cfc (fun x ↦ c * f x) M = c • cfc f M := fun M hM ↦ by
-    rw [hM.cfc_eq, hM.cfc_form, hM.cfc_eq, hM.cfc_form]
-    have hdiag : diagonal (fun i : Fin d ↦ ((c * f (hM.eigenvalues i) : ℝ) : ℂ)) =
-        c • diagonal (fun i : Fin d ↦ ((f (hM.eigenvalues i) : ℝ) : ℂ)) := by
-      ext i j; by_cases hij : i = j <;> simp [hij, Complex.real_smul]
-    rw [hdiag, Matrix.mul_smul, Matrix.smul_mul]
-  rw [hcfc _ hAB, hcfc _ hA, hcfc _ hB, smul_comm t c, smul_comm (1 - t) c, ← smul_add]
-  have h0 := hf d A B hA hB hspA hspB t ht
-  rw [Matrix.le_iff] at h0 ⊢
-  simpa [smul_sub] using h0.smul hc
-
-private theorem isOperatorConvexOn_add {I : Set ℝ} {f g : ℝ → ℝ}
-    (hf : IsOperatorConvexOn I f) (hg : IsOperatorConvexOn I g) :
-    IsOperatorConvexOn I (fun x ↦ f x + g x) := by
-  intro d A B hA hB hspA hspB t ht
-  have hAB : (t • A + (1 - t) • B).IsHermitian :=
-    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
-  have hcfc : ∀ M : Matrix (Fin d) (Fin d) ℂ, M.IsHermitian →
-      cfc (fun x ↦ f x + g x) M = cfc f M + cfc g M := fun M hM ↦ by
-    rw [hM.cfc_eq, hM.cfc_form, hM.cfc_eq, hM.cfc_form, hM.cfc_eq, hM.cfc_form]
-    have hdiag :
-        diagonal (fun i : Fin d ↦ ((f (hM.eigenvalues i) + g (hM.eigenvalues i) : ℝ) : ℂ)) =
-        diagonal (fun i : Fin d ↦ ((f (hM.eigenvalues i) : ℝ) : ℂ)) +
-          diagonal (fun i : Fin d ↦ ((g (hM.eigenvalues i) : ℝ) : ℂ)) := by
-      ext i j; by_cases hij : i = j <;> simp [hij]
-    rw [hdiag, Matrix.mul_add, Matrix.add_mul]
-  rw [hcfc _ hAB, hcfc _ hA, hcfc _ hB]
-  have h1 := hf d A B hA hB hspA hspB t ht
-  have h2 := hg d A B hA hB hspA hspB t ht
-  rw [Matrix.le_iff] at h1 h2 ⊢
-  have hrew : t • (cfc f A + cfc g A) + (1 - t) • (cfc f B + cfc g B) -
-      (cfc f (t • A + (1 - t) • B) + cfc g (t • A + (1 - t) • B)) =
-      (t • cfc f A + (1 - t) • cfc f B - cfc f (t • A + (1 - t) • B)) +
-      (t • cfc g A + (1 - t) • cfc g B - cfc g (t • A + (1 - t) • B)) := by
-    simp only [smul_add]; abel
-  rw [hrew]
-  exact h1.add h2
-
-private theorem isOperatorConvexOn_affine (I : Set ℝ) (a b : ℝ) :
-    IsOperatorConvexOn I (fun x ↦ a + b * x) := by
-  intro d A B hA hB _ _ t _
-  have hAB : (t • A + (1 - t) • B).IsHermitian :=
-    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
-  have hcfc : ∀ M : Matrix (Fin d) (Fin d) ℂ, M.IsHermitian →
-      cfc (fun x ↦ a + b * x) M = (a : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) + b • M := by
-    intro M hM
-    rw [hM.cfc_eq, hM.cfc_form]
-    have hU : (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-        star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) = 1 :=
-      Unitary.coe_mul_star_self hM.eigenvectorUnitary
-    have h1 : (a : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) =
-        (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) * diagonal (fun _ ↦ (a : ℂ)) *
-          star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) := by
-      have hda : diagonal (fun _ : Fin d ↦ (a : ℂ)) = (a : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) := by
-        ext i j; by_cases hij : i = j <;> simp [hij]
-      rw [hda, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hU]
-    have h2 : b • M = (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-        diagonal (fun i : Fin d ↦ ((b * hM.eigenvalues i : ℝ) : ℂ)) *
-          star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) := by
-      conv_lhs => rw [hM.spectral_theorem]
-      simp only [Unitary.conjStarAlgAut_apply, Matrix.mul_assoc]
-      rw [← Matrix.mul_smul, ← Matrix.smul_mul]
-      congr 2
-      ext i j; by_cases hij : i = j <;> simp [hij, Complex.real_smul]
-    rw [h1, h2]
-    simp only [Matrix.mul_assoc]
-    rw [← Matrix.mul_add, ← Matrix.add_mul]
-    congr 2; ext i j; by_cases hij : i = j <;> simp [hij]
-  rw [hcfc _ hAB, hcfc _ hA, hcfc _ hB]
-  have heq : (a : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) + b • (t • A + (1 - t) • B) =
-      t • ((a : ℂ) • 1 + b • A) + (1 - t) • ((a : ℂ) • 1 + b • B) := by
-    ext i j; simp [Complex.real_smul]; ring
-  rw [heq]
-
-private theorem isOperatorConvexOn_sq (I : Set ℝ) :
-    IsOperatorConvexOn I (fun x : ℝ ↦ x ^ 2) := by
-  intro d A B hA hB _ _ t ht
-  have hAB : (t • A + (1 - t) • B).IsHermitian :=
-    (hA.smul (IsSelfAdjoint.all t)).add (hB.smul (IsSelfAdjoint.all (1 - t)))
-  have hcfc : ∀ M : Matrix (Fin d) (Fin d) ℂ, M.IsHermitian →
-      cfc (fun x : ℝ ↦ x ^ 2) M = M * M := fun M hM ↦ by
-    rw [hM.cfc_eq, hM.cfc_form]
-    conv_rhs => rw [hM.spectral_theorem]
-    simp only [Unitary.conjStarAlgAut_apply, Matrix.mul_assoc]
-    have hU' : star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-        (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) = 1 :=
-      Unitary.coe_star_mul_self hM.eigenvectorUnitary
-    have hmid : diagonal (RCLike.ofReal ∘ hM.eigenvalues) *
-        (star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-          ((hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-            (diagonal (RCLike.ofReal ∘ hM.eigenvalues) *
-              star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)))) =
-        diagonal (fun i : Fin d ↦ ((hM.eigenvalues i ^ 2 : ℝ) : ℂ)) *
-          star (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) := by
-      rw [← Matrix.mul_assoc (star _), hU', Matrix.one_mul, ← Matrix.mul_assoc,
-        diagonal_mul_diagonal]
-      congr 1; ext i j; by_cases hij : i = j <;> simp [hij, sq]
-    rw [hmid]
-  rw [hcfc _ hAB, hcfc _ hA, hcfc _ hB, Matrix.le_iff]
-  have hdiff : t • (A * A) + (1 - t) • (B * B) -
-      (t • A + (1 - t) • B) * (t • A + (1 - t) • B) =
-      (t * (1 - t)) • ((A - B)ᴴ * (A - B)) := by
-    have hAB_sub : (A - B)ᴴ = A - B := by
-      rw [conjTranspose_sub, hA.eq, hB.eq]
-    rw [hAB_sub]
-    ext i j
-    simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.mul_apply,
-      Complex.real_smul, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun k _ ↦ ?_
-    push_cast; ring
-  rw [hdiff]
-  exact (Matrix.posSemidef_conjTranspose_mul_self (A - B)).smul
-    (mul_nonneg ht.1 (sub_nonneg.mpr ht.2))
-
 private theorem isOperatorConvexOn_Ici_congr {f g : ℝ → ℝ}
     (hf : IsOperatorConvexOn (Set.Ici (0 : ℝ)) f) (hfg : Set.EqOn f g (Set.Ici (0 : ℝ))) :
     IsOperatorConvexOn (Set.Ici (0 : ℝ)) g := by
@@ -262,8 +139,8 @@ private theorem isOperatorConvexOn_opConvexKernel {s : ℝ} (hs : 0 ≤ s) :
       exact isOperatorConvexOn_Ici_congr hmon fun x _ ↦ by ring
     have hcomb : IsOperatorConvexOn (Set.Ici (0 : ℝ))
         (fun x ↦ (-(1 + s ^ 2) + s * x) + (s * (1 + s ^ 2)) * (x + s)⁻¹) :=
-      isOperatorConvexOn_add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) (-(1 + s ^ 2)) s)
-        (isOperatorConvexOn_const_mul hinv (by positivity))
+      IsOperatorConvexOn.add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) (-(1 + s ^ 2)) s)
+        (IsOperatorConvexOn.const_mul hinv (by positivity))
     refine isOperatorConvexOn_Ici_congr hcomb fun x hx ↦ ?_
     rcases eq_or_lt_of_le (show (0 : ℝ) ≤ x from hx) with rfl | hxpos
     · simp only [opConvexKernel, ↓reduceIte, mul_zero, add_zero, zero_add]
@@ -276,37 +153,23 @@ private theorem isOperatorConvexOn_opConvexKernel {s : ℝ} (hs : 0 ≤ s) :
 
 /-! ### Hansen--Pedersen division lemma on `[0, ∞)` -/
 
-private theorem posDef_rpow_neg_half_conj_cfc {d : ℕ} {M : Matrix (Fin d) (Fin d) ℂ}
-    (hM : M.PosDef) (g : ℝ → ℝ) :
-    M ^ (-(1 / 2 : ℝ)) * cfc g M * M ^ (-(1 / 2 : ℝ)) = cfc (fun x ↦ g x / x) M := by
-  rw [CFC.rpow_eq_cfc_real hM.posSemidef.nonneg, hM.isHermitian.cfc_eq, hM.isHermitian.cfc_form,
-    hM.isHermitian.cfc_eq, hM.isHermitian.cfc_form, hM.isHermitian.cfc_eq, hM.isHermitian.cfc_form]
-  have hU' : star (hM.isHermitian.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) *
-      (hM.isHermitian.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ) = 1 :=
-    Unitary.coe_star_mul_self hM.isHermitian.eigenvectorUnitary
-  simp only [Matrix.mul_assoc]
-  congr 1
-  rw [← Matrix.mul_assoc (star _), hU', Matrix.one_mul, ← Matrix.mul_assoc,
-    diagonal_mul_diagonal, ← Matrix.mul_assoc (star _), hU', Matrix.one_mul,
-    ← Matrix.mul_assoc, diagonal_mul_diagonal]
-  congr 1
-  ext i j
-  by_cases hij : i = j
-  · subst hij
-    simp only [diagonal_apply_eq]
-    have hpos : 0 < hM.isHermitian.eigenvalues i := hM.eigenvalues_pos i
-    have hrpow : hM.isHermitian.eigenvalues i ^ (-(1 / 2 : ℝ)) *
-        hM.isHermitian.eigenvalues i ^ (-(1 / 2 : ℝ)) = (hM.isHermitian.eigenvalues i)⁻¹ := by
-      rw [← Real.rpow_add hpos]
-      norm_num
-      exact Real.rpow_neg_one _
-    have hreal : hM.isHermitian.eigenvalues i ^ (-(1 / 2 : ℝ)) *
-        g (hM.isHermitian.eigenvalues i) * hM.isHermitian.eigenvalues i ^ (-(1 / 2 : ℝ)) =
-        g (hM.isHermitian.eigenvalues i) / hM.isHermitian.eigenvalues i := by
-      rw [mul_comm (hM.isHermitian.eigenvalues i ^ (-(1 / 2 : ℝ))) (g _), mul_assoc, hrpow,
-        div_eq_mul_inv]
-    exact_mod_cast hreal
-  · simp [diagonal_apply_ne _ hij]
+private theorem inv_mul_cfc_mul_inv_conjTranspose {n : Type*} [Fintype n] [DecidableEq n]
+    {C : Matrix n n ℂ} (hC : IsUnit C) (g : ℝ → ℝ) :
+    C⁻¹ * cfc g (C * Cᴴ) * (C⁻¹)ᴴ = cfc (fun x ↦ g x / x) (Cᴴ * C) := by
+  have hCdet := (Matrix.isUnit_iff_isUnit_det C).mp hC
+  have hA := isHermitian_conjTranspose_mul_self C
+  have hAu : IsUnit (Cᴴ * C) := hC.star.mul hC
+  have h1 := ConditionalMovement.QuantumSSA.cfc_intertwine
+    (isHermitian_mul_conjTranspose_self C) hA C (Matrix.mul_assoc _ _ _) g
+  have h2 : C⁻¹ * cfc g (C * Cᴴ) = cfc g (Cᴴ * C) * C⁻¹ := by
+    rw [← Matrix.mul_nonsing_inv_cancel_right C (cfc g (C * Cᴴ)) hCdet, h1, Matrix.mul_assoc C,
+      Matrix.nonsing_inv_mul_cancel_left C _ hCdet]
+  have hc (f : ℝ → ℝ) : ContinuousOn f (spectrum ℝ (Cᴴ * C)) :=
+    Matrix.finite_real_spectrum.continuousOn f
+  rw [h2, Matrix.mul_assoc, conjTranspose_nonsing_inv, ← Matrix.mul_inv_rev,
+    Matrix.nonsing_inv_eq_ringInverse, ← cfc_ringInverse_id (R := ℝ) _ hAu hA.isSelfAdjoint,
+    ← cfc_mul _ _ _ (hc _) (hc _)]
+  rfl
 
 /-- **Hansen--Pedersen division lemma:** If `f` is operator convex on `[0, ∞)` (without any
 smoothness or continuity assumption), then `x ↦ (f x - f 0) / x` is operator monotone on
@@ -317,128 +180,46 @@ theorem IsOperatorConvexOn.isOperatorMonotoneOn_div_of_Ici {f : ℝ → ℝ}
   let f₀ : ℝ → ℝ := fun x ↦ f x - f 0
   have hf₀ : IsOperatorConvexOn (Set.Ici (0 : ℝ)) f₀ :=
     isOperatorConvexOn_Ici_congr
-      (isOperatorConvexOn_add hf (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) (-f 0) 0))
+      (hf.add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) (-f 0) 0))
       fun x _ ↦ by dsimp [f₀]; ring
   intro d A B hA hB hspA hspB hAB
-  have hA_pd : A.PosDef := hA.posDef_iff_eigenvalues_pos.mpr fun i ↦
-    hspA (hA.eigenvalues_mem_spectrum_real i)
-  have hB_pd : B.PosDef := hB.posDef_iff_eigenvalues_pos.mpr fun i ↦
-    hspB (hB.eigenvalues_mem_spectrum_real i)
-  let K : Matrix (Fin d) (Fin d) ℂ := A ^ (1 / 2 : ℝ) * B ^ (-(1 / 2 : ℝ))
-  have hK_conj : Kᴴ = B ^ (-(1 / 2 : ℝ)) * A ^ (1 / 2 : ℝ) := by
-    dsimp [K]
-    rw [conjTranspose_mul, (hA_pd.rpow_isHermitian _).eq, (hB_pd.rpow_isHermitian _).eq]
-  have hB_inv : B ^ (-(1 / 2 : ℝ)) * B * B ^ (-(1 / 2 : ℝ)) = 1 := by
-    have h1 : B ^ (-(1 / 2 : ℝ)) * B = B ^ (1 / 2 : ℝ) := by
-      conv_lhs => arg 2; rw [← hB_pd.rpow_one]
-      rw [hB_pd.rpow_mul_rpow]; norm_num
-    rw [h1, hB_pd.rpow_mul_rpow]; norm_num; exact hB_pd.rpow_zero
-  have hA_sq : A ^ (1 / 2 : ℝ) * A ^ (1 / 2 : ℝ) = A := by
-    rw [hA_pd.rpow_mul_rpow]; norm_num; exact hA_pd.rpow_one
-  have hA_inv : A ^ (-(1 / 2 : ℝ)) * A ^ (1 / 2 : ℝ) = 1 := by
-    rw [hA_pd.rpow_mul_rpow]; norm_num; exact hA_pd.rpow_zero
-  have hA_inv' : A ^ (1 / 2 : ℝ) * A ^ (-(1 / 2 : ℝ)) = 1 := by
-    rw [hA_pd.rpow_mul_rpow]; norm_num; exact hA_pd.rpow_zero
-  have hKK_le : Kᴴ * K ≤ 1 := by
-    rw [hK_conj]
-    have hprod : (B ^ (-(1 / 2 : ℝ)) * A ^ (1 / 2 : ℝ)) * (A ^ (1 / 2 : ℝ) * B ^ (-(1 / 2 : ℝ))) =
-        B ^ (-(1 / 2 : ℝ)) * A * B ^ (-(1 / 2 : ℝ)) := by
-      simp only [Matrix.mul_assoc]; rw [← Matrix.mul_assoc (A ^ (1 / 2 : ℝ)), hA_sq]
-    rw [hprod, ← hB_inv, Matrix.le_iff]
-    have hsub : B ^ (-(1 / 2 : ℝ)) * B * B ^ (-(1 / 2 : ℝ)) -
-        B ^ (-(1 / 2 : ℝ)) * A * B ^ (-(1 / 2 : ℝ)) =
-        (B ^ (-(1 / 2 : ℝ)))ᴴ * (B - A) * B ^ (-(1 / 2 : ℝ)) := by
-      rw [(hB_pd.rpow_isHermitian _).eq, Matrix.mul_sub, Matrix.sub_mul]
-    rw [hsub]
-    exact (Matrix.le_iff.mp hAB).conjTranspose_mul_mul_same _
-  have hKK_sub : K * Kᴴ ≤ 1 := contraction_mul_conjTranspose_le_one K hKK_le
-  let T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ :=
-    { toFun := fun X ↦ K * X * Kᴴ
-      map_add' := fun X Y ↦ by rw [Matrix.mul_add, Matrix.add_mul]
-      map_smul' := fun c X ↦ by simp }
-  have hT_pos : IsPositiveMap T := fun X hX ↦ hX.mul_mul_conjTranspose_same K
-  have hT_sub : T 1 ≤ 1 := by simpa [T] using hKK_sub
-  have hTB : T B = A := by
-    change K * B * Kᴴ = A
-    rw [hK_conj]; dsimp [K]
-    calc A ^ (1 / 2 : ℝ) * B ^ (-(1 / 2 : ℝ)) * B * (B ^ (-(1 / 2 : ℝ)) * A ^ (1 / 2 : ℝ))
-        = A ^ (1 / 2 : ℝ) * (B ^ (-(1 / 2 : ℝ)) * B * B ^ (-(1 / 2 : ℝ))) * A ^ (1 / 2 : ℝ) := by
-          simp only [Matrix.mul_assoc]
-      _ = A ^ (1 / 2 : ℝ) * 1 * A ^ (1 / 2 : ℝ) := by rw [hB_inv]
-      _ = A := by rw [Matrix.mul_one, hA_sq]
-  have hjensen := hf₀.jensen_subunital (Set.mem_Ici.mpr le_rfl) (by simp [f₀]) hT_pos hT_sub hB
-    (hspB.trans Set.Ioi_subset_Ici_self)
-  rw [hTB] at hjensen
-  have hconj : A ^ (-(1 / 2 : ℝ)) * cfc f₀ A * A ^ (-(1 / 2 : ℝ)) ≤
-      A ^ (-(1 / 2 : ℝ)) * T (cfc f₀ B) * A ^ (-(1 / 2 : ℝ)) := by
-    rw [Matrix.le_iff] at hjensen ⊢
-    have hrew : A ^ (-(1 / 2 : ℝ)) * T (cfc f₀ B) * A ^ (-(1 / 2 : ℝ)) -
-        A ^ (-(1 / 2 : ℝ)) * cfc f₀ A * A ^ (-(1 / 2 : ℝ)) =
-        (A ^ (-(1 / 2 : ℝ)))ᴴ * (T (cfc f₀ B) - cfc f₀ A) * A ^ (-(1 / 2 : ℝ)) := by
-      rw [(hA_pd.rpow_isHermitian _).eq, Matrix.mul_sub, Matrix.sub_mul]
-    rw [hrew]
-    exact hjensen.conjTranspose_mul_mul_same _
-  have hrhs : A ^ (-(1 / 2 : ℝ)) * T (cfc f₀ B) * A ^ (-(1 / 2 : ℝ)) =
-      B ^ (-(1 / 2 : ℝ)) * cfc f₀ B * B ^ (-(1 / 2 : ℝ)) := by
-    change A ^ (-(1 / 2 : ℝ)) * (K * cfc f₀ B * Kᴴ) * A ^ (-(1 / 2 : ℝ)) = _
-    rw [hK_conj]; dsimp [K]
-    calc A ^ (-(1 / 2 : ℝ)) * (A ^ (1 / 2 : ℝ) * B ^ (-(1 / 2 : ℝ)) * cfc f₀ B *
-            (B ^ (-(1 / 2 : ℝ)) * A ^ (1 / 2 : ℝ))) * A ^ (-(1 / 2 : ℝ))
-        = (A ^ (-(1 / 2 : ℝ)) * A ^ (1 / 2 : ℝ)) * (B ^ (-(1 / 2 : ℝ)) * cfc f₀ B *
-            B ^ (-(1 / 2 : ℝ))) * (A ^ (1 / 2 : ℝ) * A ^ (-(1 / 2 : ℝ))) := by
-          simp only [Matrix.mul_assoc]
-      _ = B ^ (-(1 / 2 : ℝ)) * cfc f₀ B * B ^ (-(1 / 2 : ℝ)) := by
-          rw [hA_inv, hA_inv', Matrix.one_mul, Matrix.mul_one]
-  rw [hrhs, posDef_rpow_neg_half_conj_cfc hA_pd f₀, posDef_rpow_neg_half_conj_cfc hB_pd f₀] at hconj
-  exact hconj
+  obtain ⟨C, hC, rfl⟩ := CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.mp
+    (CStarAlgebra.isStrictlyPositive_iff_isSelfAdjoint_and_spectrum_pos.mpr ⟨hA, hspA⟩)
+  obtain ⟨D, hD, rfl⟩ := CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.mp
+    (CStarAlgebra.isStrictlyPositive_iff_isSelfAdjoint_and_spectrum_pos.mpr ⟨hB, hspB⟩)
+  simp only [star_eq_conjTranspose] at hAB ⊢
+  rw [← inv_mul_cfc_mul_inv_conjTranspose hC f₀, ← inv_mul_cfc_mul_inv_conjTranspose hD f₀]
+  have hC' := (Matrix.isUnit_iff_isUnit_det C).mp hC
+  have hD' := (Matrix.isUnit_iff_isUnit_det D).mp hD
+  -- `K = C D⁻¹` is a contraction with `K (D Dᴴ) Kᴴ = C Cᴴ`
+  set K := C * D⁻¹
+  have hKD : K * D = C := Matrix.nonsing_inv_mul_cancel_right _ C hD'
+  have hCK : C⁻¹ * K = D⁻¹ := Matrix.nonsing_inv_mul_cancel_left C _ hC'
+  have hjensen := hf₀.jensen_subunital Set.self_mem_Ici (sub_self _).le
+    (T := LinearMap.mulLeftRight ℂ (K, Kᴴ)) (fun X hX ↦ hX.mul_mul_conjTranspose_same K)
+    (by
+      simpa using contraction_mul_conjTranspose_le_one K
+        (conjTranspose_mul_self_mul_inv_le_one hD hAB))
+    (isHermitian_mul_conjTranspose_self D)
+    fun x hx ↦ spectrum_nonneg_of_nonneg (posSemidef_self_mul_conjTranspose D).nonneg hx
+  simp only [LinearMap.mulLeftRight_apply] at hjensen
+  rw [show K * (D * Dᴴ) * Kᴴ = C * Cᴴ by
+    rw [← Matrix.mul_assoc, hKD, Matrix.mul_assoc, ← conjTranspose_mul, hKD]] at hjensen
+  have h := (Matrix.le_iff.mp hjensen).mul_mul_conjTranspose_same C⁻¹
+  rw [Matrix.le_iff]
+  convert h using 1
+  rw [Matrix.mul_sub, Matrix.sub_mul]
+  congr 1
+  rw [← hCK]
+  simp only [conjTranspose_mul, Matrix.mul_assoc]
 
 /-! ### Exact integral characterization of operator convexity on `[0, ∞)` -/
-
-private theorem integrable_cfc_of_bounded {d : ℕ} {μ : Measure ℝ}
-    {S : Set ℝ} {K : ℝ → ℝ → ℝ}
-    (hK_int : ∀ x ∈ Set.Ici (0 : ℝ), IntegrableOn (fun s ↦ K s x) S μ)
-    (hK_meas : ∀ x ∈ Set.Ici (0 : ℝ), AEStronglyMeasurable (fun s ↦ K s x) (μ.restrict S))
-    {M : Matrix (Fin d) (Fin d) ℂ} (hM : M.IsHermitian) (hspM : spectrum ℝ M ⊆ Set.Ici (0 : ℝ)) :
-    Integrable (fun s ↦ cfc (K s) M) (μ.restrict S) := by
-  let U : Matrix (Fin d) (Fin d) ℂ := (hM.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)
-  let P : Fin d → Matrix (Fin d) (Fin d) ℂ := fun i ↦
-    U * diagonal (fun j ↦ if j = i then (1 : ℂ) else 0) * star U
-  have hdecomp : ∀ s : ℝ, cfc (K s) M = ∑ i : Fin d, (K s (hM.eigenvalues i)) • P i := by
-    intro s
-    rw [hM.cfc_eq, hM.cfc_form]
-    have hdiag : diagonal (fun i : Fin d ↦ (K s (hM.eigenvalues i) : ℂ)) =
-        ∑ i : Fin d, (K s (hM.eigenvalues i)) •
-          diagonal (fun j : Fin d ↦ if j = i then (1 : ℂ) else 0) := by
-      ext r t
-      simp only [Matrix.sum_apply, Matrix.smul_apply, Complex.real_smul]
-      by_cases hrt : r = t
-      · subst hrt; simp [diagonal_apply_eq]
-      · simp [diagonal_apply_ne _ hrt]
-    rw [hdiag, Matrix.mul_sum, Matrix.sum_mul]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    dsimp [P, U]; rw [Matrix.mul_smul, Matrix.smul_mul]
-  simp_rw [hdecomp]
-  have hterm : ∀ i : Fin d,
-      Integrable (fun s ↦ (K s (hM.eigenvalues i)) • P i) (μ.restrict S) := fun i ↦ by
-    have hki := hK_int _ (hspM (hM.eigenvalues_mem_spectrum_real i))
-    have hcont_smul : Continuous (fun r : ℝ ↦ r • P i) := continuous_id.smul continuous_const
-    have hsm : AEStronglyMeasurable (fun s : ℝ ↦ (K s (hM.eigenvalues i)) • P i) (μ.restrict S) :=
-      hcont_smul.comp_aestronglyMeasurable
-        (hK_meas _ (hspM (hM.eigenvalues_mem_spectrum_real i)))
-    refine ⟨hsm, (hki.norm.mul_const ‖P i‖).hasFiniteIntegral.mono' ?_⟩
-    exact Eventually.of_forall fun s ↦ by rw [norm_smul]
-  induction (Finset.univ : Finset (Fin d)) using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih =>
-    simp_rw [Finset.sum_insert hi]
-    exact (hterm i).add ih
 
 /-- An integral over nonnegative parameters of functions that are operator convex on `[0, ∞)`
 is operator convex on `[0, ∞)`. -/
 private theorem isOperatorConvexOn_setIntegral {μ : Measure ℝ} {S : Set ℝ}
     (hS : MeasurableSet S) {K : ℝ → ℝ → ℝ}
     (hK_int : ∀ x ∈ Set.Ici (0 : ℝ), IntegrableOn (fun s ↦ K s x) S μ)
-    (hK_meas : ∀ x ∈ Set.Ici (0 : ℝ), AEStronglyMeasurable (fun s ↦ K s x) (μ.restrict S))
     (hK_conv : ∀ s ∈ S, IsOperatorConvexOn (Set.Ici (0 : ℝ)) (K s)) :
     IsOperatorConvexOn (Set.Ici (0 : ℝ)) (fun x ↦ ∫ s in S, K s x ∂μ) := by
   intro d A B hA hB hspA hspB t ht
@@ -451,9 +232,12 @@ private theorem isOperatorConvexOn_setIntegral {μ : Measure ℝ} {S : Set ℝ}
   have hC : (t • A + (1 - t) • B).IsHermitian := hCpsd.isHermitian
   have hspC : spectrum ℝ (t • A + (1 - t) • B) ⊆ Set.Ici (0 : ℝ) := fun x hx ↦
     spectrum_nonneg_of_nonneg hCpsd.nonneg hx
-  have hA_int := integrable_cfc_of_bounded hK_int hK_meas hA hspA
-  have hB_int := integrable_cfc_of_bounded hK_int hK_meas hB hspB
-  have hC_int := integrable_cfc_of_bounded hK_int hK_meas hC hspC
+  have hA_int := hA.integrable_cfc_of_eigenvalues K
+    (fun i ↦ hK_int _ (hspA (hA.eigenvalues_mem_spectrum_real i)))
+  have hB_int := hB.integrable_cfc_of_eigenvalues K
+    (fun i ↦ hK_int _ (hspB (hB.eigenvalues_mem_spectrum_real i)))
+  have hC_int := hC.integrable_cfc_of_eigenvalues K
+    (fun i ↦ hK_int _ (hspC (hC.eigenvalues_mem_spectrum_real i)))
   rw [hC.cfc_integral_of_eigenvalues K
       (fun i ↦ hK_int _ (hspC (hC.eigenvalues_mem_spectrum_real i))),
     hA.cfc_integral_of_eigenvalues K
@@ -540,12 +324,12 @@ theorem isOperatorConvexOn_Ici_iff_integral_representation (f : ℝ → ℝ) :
         fun x hx ↦ Integrable.of_bound (hK_meas x hx) (x ^ 2 + 1)
           ((ae_restrict_iff' measurableSet_Ici).mpr (Eventually.of_forall fun s hs ↦ by
             rw [Real.norm_eq_abs]; exact abs_opConvexKernel_le hx hs))
-      exact isOperatorConvexOn_setIntegral measurableSet_Ici hK_int hK_meas
+      exact isOperatorConvexOn_setIntegral measurableSet_Ici hK_int
         fun s hs ↦ isOperatorConvexOn_opConvexKernel hs
     have hpoly : IsOperatorConvexOn (Set.Ici (0 : ℝ)) (fun x ↦ a + b * x + c * x ^ 2) :=
-      isOperatorConvexOn_add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) a b)
-        (isOperatorConvexOn_const_mul (isOperatorConvexOn_sq (Set.Ici (0 : ℝ))) hc)
-    exact isOperatorConvexOn_Ici_congr (isOperatorConvexOn_add hpoly hInt_conv)
+      IsOperatorConvexOn.add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) a b)
+        (IsOperatorConvexOn.const_mul (isOperatorConvexOn_sq (Set.Ici (0 : ℝ))) hc)
+    exact isOperatorConvexOn_Ici_congr (hpoly.add hInt_conv)
       fun x hx ↦ (hrep x hx).symm
 
 /-- **Endpoint continuity criterion:** In the integral representation of an operator-convex
@@ -622,13 +406,7 @@ theorem isOperatorConvexOn_Ici_continuousWithinAt_zero_iff {f : ℝ → ℝ}
   · intro hzero
     have hlim0 : Tendsto f (𝓝[>] (0 : ℝ)) (𝓝 (f 0)) := by
       simpa [hf0, hzero] using hlim_f
-    rw [ContinuousWithinAt, Metric.tendsto_nhdsWithin_nhds]
-    intro ε hε
-    obtain ⟨δ, hδ, hball⟩ := Metric.tendsto_nhdsWithin_nhds.mp hlim0 ε hε
-    refine ⟨δ, hδ, fun x hx hxd ↦ ?_⟩
-    rcases eq_or_lt_of_le (show (0 : ℝ) ≤ x from hx) with rfl | hxpos
-    · simpa using hε
-    · exact hball hxpos hxd
+    exact continuousWithinAt_Ioi_iff_Ici.mp hlim0
 
 /-! ### Wolf's printed Eq. (5.18): sufficiency and `x ^ (3 / 2)` counterexample -/
 
@@ -646,9 +424,9 @@ theorem isOperatorConvexOn_of_wolf_eq518 {f : ℝ → ℝ} {a b c : ℝ} {μ : M
       have hmon := (isOperatorMonotoneOn_neg_inv_add (I := Set.Ici (0 : ℝ)) (c := y)
         fun x hx ↦ by have : 0 ≤ x := hx; linarith).isOperatorConvexOn_neg
       exact isOperatorConvexOn_Ici_congr hmon fun x _ ↦ by ring
-    have hcomb := isOperatorConvexOn_add
+    have hcomb := IsOperatorConvexOn.add
       (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) (-(y ^ 2)) y)
-      (isOperatorConvexOn_const_mul hinv (by positivity : (0 : ℝ) ≤ y ^ 3))
+      (IsOperatorConvexOn.const_mul hinv (by positivity : (0 : ℝ) ≤ y ^ 3))
     refine isOperatorConvexOn_Ici_congr hcomb fun x hx ↦ ?_
     have hden : x + y ≠ 0 := by have : 0 ≤ x := hx; linarith
     dsimp [K]
@@ -669,11 +447,11 @@ theorem isOperatorConvexOn_of_wolf_eq518 {f : ℝ → ℝ} {a b c : ℝ} {μ : M
         nlinarith [sq_nonneg x]))
   have hInt_conv : IsOperatorConvexOn (Set.Ici (0 : ℝ))
       (fun x ↦ ∫ y in Set.Ioi (0 : ℝ), K y x ∂μ) :=
-    isOperatorConvexOn_setIntegral measurableSet_Ioi hK_int hK_meas hK_conv
+    isOperatorConvexOn_setIntegral measurableSet_Ioi hK_int hK_conv
   have hpoly : IsOperatorConvexOn (Set.Ici (0 : ℝ)) (fun x ↦ a + b * x + c * x ^ 2) :=
-    isOperatorConvexOn_add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) a b)
-      (isOperatorConvexOn_const_mul (isOperatorConvexOn_sq (Set.Ici (0 : ℝ))) hc)
-  exact isOperatorConvexOn_Ici_congr (isOperatorConvexOn_add hpoly hInt_conv)
+    IsOperatorConvexOn.add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) a b)
+      (IsOperatorConvexOn.const_mul (isOperatorConvexOn_sq (Set.Ici (0 : ℝ))) hc)
+  exact isOperatorConvexOn_Ici_congr (hpoly.add hInt_conv)
     fun x hx ↦ (hrep x hx).symm
 
 /-- **Counterexample refuting the printed finite-measure necessity in Wolf, Theorem 5.8,

@@ -307,14 +307,6 @@ private theorem piKronecker_submatrix_cast {A B Z : P → Type} [∀ p, Fintype 
   rfl
 
 omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
-/-- The empty word: the local part is the identity. -/
-private theorem piKronecker_localPartOp_mul_prepare_done :
-    piKronecker (localPartOp (PartyCircuit.done X : Word X X)) *
-      (SourceInventory.prepare (Word.sources (PartyCircuit.done X : Word X X)) X).op =
-        Word.op (PartyCircuit.done X : Word X X) :=
-  (Matrix.mul_one _).trans piKronecker_one
-
-omit [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] in
 /-- One pair source: its local part relabels the output of the canonical source. -/
 private theorem piKronecker_localPartOp_mul_prepare_gate {D : Finset P} [∀ p, Fintype (Y p)]
     [∀ p, DecidableEq (Y p)] (hY : ∀ s ∉ D, Y s = X s) (g : SourceGate D X Y) :
@@ -354,7 +346,7 @@ preparation of all sources is the operator of the word. -/
 theorem piKronecker_localPartOp_mul_prepare : {X Y : P → Type} → [∀ p, Fintype (X p)] →
     [∀ p, DecidableEq (X p)] → (w : Word X Y) →
       piKronecker w.localPartOp * (w.sources.prepare X).op = w.op
-  | _, _, _, _, PartyCircuit.done _ => piKronecker_localPartOp_mul_prepare_done
+  | _, _, _, _, PartyCircuit.done _ => (Matrix.mul_one _).trans piKronecker_one
   | _, _, _, _, PartyCircuit.gate _ hY g => piKronecker_localPartOp_mul_prepare_gate hY g
   | _, _, _, _, PartyCircuit.localOp q hY A =>
     (Matrix.mul_one _).trans (PartyCircuit.op_localOp_eq_piKronecker _ q hY A).symm
@@ -400,9 +392,9 @@ theorem norm_localPartOp_le_one : {X Y : P → Type} → [∀ p, Fintype (X p)] 
     change ‖(localPartOp w' p * (Word.sources w').liftOps (localPartOp w) p).submatrix id
       (Equiv.cast (congrFun (SourceInventory.system_append (Word.sources w') (Word.sources w)
         X) p))‖ ≤ 1
-    refine (l2_opNorm_reindex_le (Equiv.refl _)
-      (Equiv.cast (congrFun (SourceInventory.system_append (Word.sources w') (Word.sources w)
-        X) p)).symm _).trans ((l2_opNorm_mul _ _).trans ?_)
+    refine (l2_opNorm_reindex (Equiv.refl _) (Equiv.cast (congrFun
+      (SourceInventory.system_append (Word.sources w') (Word.sources w) X) p)).symm _).le.trans
+        ((l2_opNorm_mul _ _).trans ?_)
     have h₁ := norm_localPartOp_le_one hw.2 p
     have h₂ := (SourceInventory.norm_liftOps_le (Word.sources w') (localPartOp w) p).trans
       (norm_localPartOp_le_one hw.1 p)
@@ -458,9 +450,9 @@ theorem norm_pairFactorMatrix_le [Fintype α] [DecidableEq α] [Fintype β] [Dec
     (hB : ‖B‖ ≤ 1) (s : P) : ‖pairFactorMatrix hpq A B s‖ ≤ 1 := by
   unfold pairFactorMatrix
   split_ifs
-  · exact (l2_opNorm_reindex_le _ _ _).trans hA
-  · exact (l2_opNorm_reindex_le _ _ _).trans hB
-  · exact (l2_opNorm_reindex_le _ _ _).trans (IsStarProjection.one (Matrix Unit Unit ℂ)).norm_le
+  · exact (l2_opNorm_reindex _ _ _).le.trans hA
+  · exact (l2_opNorm_reindex _ _ _).le.trans hB
+  · exact (l2_opNorm_reindex _ _ _).le.trans (IsStarProjection.one (Matrix Unit Unit ℂ)).norm_le
 
 variable {X : P → Type} [∀ s, DecidableEq (X s)]
 
@@ -475,7 +467,7 @@ def pairMapMatrix (A : Matrix α' α ℂ) (B : Matrix β' β ℂ) (s : P) :
 theorem norm_pairMapMatrix_le [∀ s, Fintype (X s)] [Fintype α] [DecidableEq α] [Fintype β]
     [DecidableEq β] [Fintype α'] [Fintype β'] {A : Matrix α' α ℂ} {B : Matrix β' β ℂ}
     (hA : ‖A‖ ≤ 1) (hB : ‖B‖ ≤ 1) (s : P) : ‖pairMapMatrix hpq A B (X := X) s‖ ≤ 1 :=
-  (l2_opNorm_reindex_le _ _ _).trans (l2_opNorm_kronecker_le_one
+  (l2_opNorm_reindex _ _ _).le.trans (l2_opNorm_kronecker_le_one
     (norm_pairFactorMatrix_le hpq hA hB s) (IsStarProjection.one (Matrix (X s) (X s) ℂ)).norm_le)
 
 /-- **The product of the endpoint maps over all parties** is `(A ⊗ B) ⊗ 1`, read along

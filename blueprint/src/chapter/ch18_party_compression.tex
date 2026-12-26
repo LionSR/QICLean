@@ -7,21 +7,16 @@ its end. This section proves the sampling part of
 traced out, the output density is approximated in trace norm by replacing
 every pair source by an average of $k$ products of local operators, where $k$
 depends only on the number of gates, their coefficients, the participation of
-a party and the physical dimensions. The proof has four steps.
-\begin{enumerate}
-    \item Every gate is replaced by a gate whose only entangled resources are
-          pair sources (Section~\ref{sec:party_effect_stacks}). The error is a
-          fixed fraction of $\epsilon$.
-    \item Every source operator is replaced by a Gaussian average with the
-          correct mean. The error is a sum over the nonempty sets $S$ of
-          source positions that carry a correction.
-    \item For one set $S$, only the gates that meet the endpoints of $S$ are
-          expanded. The affected parties and the exterior are then joined only
-          by registers of the sources, and the expected trace norm of the
-          correction is at most $Q^{|S|}k^{-|S|/2}$, with no private dimension.
-    \item The sum over $S$ is binomial, so a large enough $k$ gives a small
-          expected error, and some sample does at least as well.
-\end{enumerate}
+a party and the physical dimensions. Every gate is first replaced by one whose only
+entangled resources are pair sources (Section~\ref{sec:party_effect_stacks}), and
+every source operator then by a Gaussian average with the correct mean.
+
+\begin{tntensors}
+    \tndeclare[circuit]{T_w}{op, blue}
+    \tndeclare[circuit]{\eta_1,\eta_2,\eta_3}{op, green, in=none, tall=2}
+    \tndeclare[circuit]{K_A,K_{\mathrm{ext}}}{op, yellow}
+    \tndeclare{U_j,V_j}{gate, orange}
+\end{tntensors}
 
 \subsection{Physical densities and the reduction to sources}
 
@@ -37,10 +32,10 @@ a party and the physical dimensions. The proof has four steps.
     from $X$ to the system with the basis $\{1,\dots,d_p\}\times V_p$ at $p$. The
     first factor is the physical register of $p$, the second its private register.
     With $\psi=\bigotimes_p\phi_p$, its physical density is
-    \begin{align}
-        \rho_w & =\Tr_V\bigl(T_w\ketbra{\psi}{\psi}T_w^\dagger\bigr).
-        \label{eq:party_physical_density}
-    \end{align}
+    $\rho_w=\Tr_V\bigl(T_w\ketbra{\psi}{\psi}T_w^\dagger\bigr)$; for two parties,
+    \begin{tnmath}
+        \[ \rho_w = \circuit{ |\phi_1\rangle & T_w : tall=4, in_2=none, in_4=none & & d_1 : qubit \\ & & \ground & \\ |\phi_2\rangle & & & d_2 : qubit \\ & & \ground & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[The physical density is subnormalized]
@@ -104,7 +99,10 @@ registers it creates are kept to the end and traced out with the private ones.
 Let $R$ be a source circuit. Expand all gates on the ket and on the bra side. At a
 source position $s$ of a gate with ket label $\xi$ and bra label $\zeta$, the density
 depends linearly on the source operator
-$X_s^{\xi\zeta}=\ketbra{\eta_s^\xi}{\eta_s^\zeta}$. Replacing these operators by
+\begin{tnmath}
+    \[ X_s^{\xi\zeta} = \tn{ \eta_s^\xi : state, green, wide=2, up={l,r}, down=none \\ \bar\eta_s^\zeta : state, green, wide=2, down={l,r}, up=none }\,, \]
+\end{tnmath}
+where $l$ and $r$ are the endpoints of $s$. Replacing these operators by
 arbitrary matrices $T_s^{\xi\zeta}$ defines the source-replaced density $\rho_R[T]$,
 and $\rho_R[X]=\rho_R$.
 
@@ -131,9 +129,11 @@ and $\rho_R[X]=\rho_R$.
 Now sample. Let $\eta_s^\xi=\sum_a\sqrt{\lambda^\xi_a}\ket{u^\xi_a}\ket{v^\xi_a}$ be a
 Schmidt decomposition. For each position $s$ and each pair $(\xi,\zeta)$ of labels of
 its gate, take $k$ independent arrays of standard complex Gaussian variables, and let
-$\widehat X_s^{\xi\zeta}$ be the average~(\ref{eq:source_sampled}) of $k$ products
-$U_j\otimes V_j$ for the weights $\lambda^\xi$ and $\lambda^\zeta$, read in the
-Schmidt vectors. Each product is one operator at each endpoint of $s$.
+$\widehat X_s^{\xi\zeta}$ be the average~(\ref{eq:source_sampled}) for the weights
+$\lambda^\xi$ and $\lambda^\zeta$, read in the Schmidt vectors,
+\begin{tnmath}
+    \[ \widehat X_s^{\xi\zeta} = \frac1k\sum_{j=1}^{k}\;\tn{ U_j : up=l, down=l & V_j : up=r, down=r }\,. \]
+\end{tnmath}
 
 \begin{theorem}[The sampled sources are unbiased, with small covariance]
     \label{thm:party_sampled_sources}
@@ -194,11 +194,15 @@ keep every other gate whole.
     \leanok
     \uses{thm:party_op_coarsen, thm:party_source_commutes}
     Let the local operations of $R$ be contractions, and let the input be prepared by
-    local contractions. In every branch, there are a contraction on the
-    registers of $A$ and a contraction on the registers of the exterior, independent of
+    local contractions. In every branch, there are a contraction $K_A$ on the
+    registers of $A$ and a contraction $K_{\mathrm{ext}}$ on the registers of the exterior, independent of
     the vectors at the positions of $S$, such that the output of the branch is obtained
     by applying their tensor product to the sources of $S$ and the sources with one
     endpoint in $A$ and the other outside.
+    For one position in $S$, with vector $\eta_1$, and two crossing sources $\eta_2,\eta_3$, this is
+    \begin{tnmath}
+        \[ \circuit{ & \eta_1 & & K_A : tall=4, out_3=none, out_4=none & A : qubit \\ & & & & \\ & \eta_2 : tall=3, out_2=none & & & \\ & & \eta_3 : tall=3, out_2=none & & \\ & & & K_{\mathrm{ext}} : tall=2 & P\setminus A : qubit \\ & & & & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_op_coarsen, thm:party_source_commutes}
@@ -214,9 +218,12 @@ keep every other gate whole.
     \lean{QuantumCircuit.Party.SourceCircuit.integral_actualCorrectedSourceTerm_le_lifetime}
     \leanok
     \uses{thm:party_subset_expansion, thm:party_sampled_sources}
-    Under the hypotheses of Theorems~\ref{thm:party_corrected_cost}
-    and~\ref{thm:party_branch_partition}, for the sampled corrections
-    $\Delta=\widehat X-X$,
+    Under the hypotheses of Theorem~\ref{thm:party_branch_partition}, suppose that every
+    endpoint of a source in $S$ takes part in at most $b$ gates and has physical dimension at
+    most $D\ge1$, and that every gate acting on such an endpoint has absolute coefficient sum
+    at most $B\ge1$. With $Q$
+    as in~(\ref{eq:party_compression_cost}) and $k\ge1$, the sampled corrections
+    $\Delta=\widehat X-X$ satisfy
     \begin{align}
         \mathbb E\lVert\rho_{R,S}[\Delta]\rVert_1 & \le Q^{|S|}k^{-|S|/2}.
         \label{eq:party_corrected_term_error}
@@ -307,6 +314,28 @@ keep every other gate whole.
     contraction within $2\delta$ of it. As in the proof of
     Theorem~\ref{thm:party_source_only_density}, the physical densities differ by at most
     $4M\delta\le\epsilon/4$. Add~(\ref{eq:party_compression_error}).
+\end{proof}
+
+\begin{theorem}[Gate expansions of inverse-power accuracy]
+    \label{thm:party_approximate_inverse_power}
+    \lean{QuantumCircuit.Party.EffectCircuit.traceNorm_rescaledOriginal_density_sub_le_real_pow}
+    \leanok
+    \uses{def:party_original_circuit, def:party_rescale}
+    Let $L\ge2$ and $p\ge0$ be real numbers and let $n$ be a nonnegative integer. Consider a
+    circuit of contractive local operations and at most $CL^n$ gates, none of them on a
+    single party. Let the gates be arbitrary contractions, each within
+    $\delta=L^{-(n+\lceil p\rceil+\lceil16C\rceil)}$ of a gate expansion by allowed
+    monomials. Rescale the expansions by $(1+\delta)^{-1}$ to contractions. Then, for every
+    contractive readout and every input of norm at most one, the physical densities of
+    the rescaled circuit and of the circuit of the exact gates differ by at most $L^{-p}/4$
+    in trace norm.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:party_source_only_density}
+    As in the proof of Theorem~\ref{thm:party_source_only_density}, the densities of a
+    circuit with $N$ gates differ by at most $4N\delta$. With $m=\lceil16C\rceil$ and
+    $L\ge2$ one has $L^m\ge2^m\ge m\ge16C$, so
+    $4N\delta\le4CL^{-\lceil p\rceil-m}\le L^{-\lceil p\rceil}/4\le L^{-p}/4$.
 \end{proof}
 
 No private dimension enters $k$. For fixed branch labels and fixed terms of the averages, all

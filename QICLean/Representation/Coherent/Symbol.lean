@@ -87,23 +87,14 @@ theorem isCompact_unitSphere : IsCompact (unitSphere (Ω := Ω)) := by
     nlinarith [norm_nonneg (θ i)]
 
 theorem symProj_mul_symProj :
-    symProj (copyPerm Ω k) * symProj (copyPerm Ω k) = symProj (copyPerm Ω k) := by
-  obtain ⟨l₀, hl₀⟩ := exists_labelProj_eq_symProj (G := Equiv.Perm (Fin k)) (X := Fin k → Ω)
-  rw [← hl₀, labelProj_mul_self]
+    symProj (copyPerm Ω k) * symProj (copyPerm Ω k) = symProj (copyPerm Ω k) :=
+  (isStarProjection_symProj _).isIdempotentElem.eq
 
-theorem isHermitian_symProj : (symProj (copyPerm Ω k)).IsHermitian := by
-  obtain ⟨l₀, hl₀⟩ := exists_labelProj_eq_symProj (G := Equiv.Perm (Fin k)) (X := Fin k → Ω)
-  rw [← hl₀]
-  exact isHermitian_labelProj _ l₀
+theorem isHermitian_symProj : (symProj (copyPerm Ω k)).IsHermitian :=
+  (isStarProjection_symProj _).isSelfAdjoint
 
-theorem l2_opNorm_symProj_le : ‖symProj (copyPerm Ω k)‖ ≤ 1 := by
-  set P := symProj (copyPerm Ω k)
-  have h : ‖P‖ * ‖P‖ = ‖P‖ := by
-    rw [← l2_opNorm_conjTranspose_mul_self, isHermitian_symProj.eq, symProj_mul_symProj]
-  rcases eq_or_ne ‖P‖ 0 with h0 | h0
-  · rw [h0]; exact zero_le_one
-  · have := mul_right_cancel₀ h0 (h.trans (one_mul _).symm)
-    rw [this]
+theorem l2_opNorm_symProj_le : ‖symProj (copyPerm Ω k)‖ ≤ 1 :=
+  (isStarProjection_symProj _).norm_le
 
 /-- `|Tr σ M| ≤ ‖M Π_k‖` for a symmetric density matrix `σ`. -/
 theorem norm_trace_mul_le_of_symmetric {σ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ}

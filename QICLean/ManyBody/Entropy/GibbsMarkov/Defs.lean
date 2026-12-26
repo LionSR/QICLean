@@ -251,11 +251,6 @@ section RegionalMED
 variable {V : Type*} [Fintype V] [DecidableEq V]
   {X : V → Type*} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
 
-/-- The regional reduction of `place R ω` onto `R` scales `ω` by the complement dimension. -/
-theorem regionMatrix_place (R : Finset V) (ω : Matrix (RegionConfig X R) (RegionConfig X R) ℂ) :
-    regionMatrix (place R ω) R = (Fintype.card (ComplConfig X R) : ℂ) • ω := by
-  ext a b; simp [regionMatrix_apply, place_apply_cutEquiv_symm]
-
 /-- The full trace `Tr(ρ · place R K)` equals the regional trace `Tr(ρ_R · K)`. -/
 theorem trace_mul_place (ρ : Matrix (Config X) (Config X) ℂ) (R : Finset V)
     (K : Matrix (RegionConfig X R) (RegionConfig X R) ℂ) :
@@ -447,14 +442,17 @@ private theorem place_mul_place_eq_submatrix_kronecker {A R : Finset V}
     have hvA : (v : V) ∉ A := fun hvA ↦ Finset.disjoint_left.mp hdisj hvA v.property
     simp [hvA, bipartitionEquiv, complConfigEquivRegionConfig, Equiv.piEquivPiSubtypeProd]
 
-private theorem posSemidef_place_mul_place {A R : Finset V}
+/-- The product of positive semidefinite matrices on two complementary regions is positive
+semidefinite. -/
+theorem posSemidef_place_mul_place {A R : Finset V}
     (hdisj : Disjoint A R) (hunion : A ∪ R = Finset.univ)
     {σ_A : Matrix (RegionConfig X A) (RegionConfig X A) ℂ}
     {σ_R : Matrix (RegionConfig X R) (RegionConfig X R) ℂ}
     (hσA : σ_A.PosSemidef) (hσR : σ_R.PosSemidef) : (place A σ_A * place R σ_R).PosSemidef :=
   place_mul_place_eq_submatrix_kronecker hdisj hunion σ_A σ_R ▸ (hσA.kronecker hσR).submatrix _
 
-private theorem trace_place_mul_place_of_compl {A R : Finset V}
+/-- The trace of a product of matrices on two complementary regions is the product of the traces. -/
+theorem trace_place_mul_place_of_compl {A R : Finset V}
     (hdisj : Disjoint A R) (hunion : A ∪ R = Finset.univ)
     (σ_A : Matrix (RegionConfig X A) (RegionConfig X A) ℂ)
     (σ_R : Matrix (RegionConfig X R) (RegionConfig X R) ℂ) :
@@ -462,7 +460,8 @@ private theorem trace_place_mul_place_of_compl {A R : Finset V}
   rw [place_mul_place_eq_submatrix_kronecker hdisj hunion, Matrix.trace_submatrix_equiv,
     Matrix.trace_kronecker]
 
-private theorem vonNeumannEntropy_place_mul_place {A R : Finset V}
+/-- The entropy of a product of states on two complementary regions is the sum of the entropies. -/
+theorem vonNeumannEntropy_place_mul_place {A R : Finset V}
     (hdisj : Disjoint A R) (hunion : A ∪ R = Finset.univ)
     {σ_A : Matrix (RegionConfig X A) (RegionConfig X A) ℂ}
     {σ_R : Matrix (RegionConfig X R) (RegionConfig X R) ℂ}
@@ -475,7 +474,8 @@ private theorem vonNeumannEntropy_place_mul_place {A R : Finset V}
     vonNeumannEntropy_submatrix_equiv _ _ (hσA.kronecker hσR).isHermitian,
     vonNeumannEntropy_kronecker hσA hσR hσA1 hσR1]
 
-private theorem regionMatrix_place_mul_place_left {A R : Finset V}
+/-- The first marginal of a product of states on two complementary regions. -/
+theorem regionMatrix_place_mul_place_left {A R : Finset V}
     (hdisj : Disjoint A R) (hunion : A ∪ R = Finset.univ)
     (σ_A : Matrix (RegionConfig X A) (RegionConfig X A) ℂ)
     {σ_R : Matrix (RegionConfig X R) (RegionConfig X R) ℂ} (hσR1 : σ_R.trace = 1) :
@@ -489,7 +489,8 @@ private theorem regionMatrix_place_mul_place_left {A R : Finset V}
     (complConfigEquivRegionConfig hdisj hunion).sum_comp (fun r ↦ σ_R r r)
   rw [hsum, hσR1, mul_one]
 
-private theorem regionMatrix_place_mul_place_right {A R : Finset V}
+/-- The second marginal of a product of states on two complementary regions. -/
+theorem regionMatrix_place_mul_place_right {A R : Finset V}
     (hdisj : Disjoint A R) (hunion : A ∪ R = Finset.univ)
     {σ_A : Matrix (RegionConfig X A) (RegionConfig X A) ℂ} (hσA1 : σ_A.trace = 1)
     (σ_R : Matrix (RegionConfig X R) (RegionConfig X R) ℂ) :
@@ -506,7 +507,8 @@ private theorem subset_or_disjoint_of_not_crossing {A R : Finset V}
   · exact Or.inl hsub
   · exact Or.inr fun x hx hxA ↦ hnc ⟨⟨x, hx, hxA⟩, by by_contra h; push Not at h; exact hsub h⟩
 
-private theorem abs_re_trace_mul_le_norm {n : Type*} [Fintype n] [DecidableEq n]
+/-- The expectation of an observable in a state is at most its operator norm. -/
+theorem abs_re_trace_mul_le_norm {n : Type*} [Fintype n] [DecidableEq n]
     {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef) (hρ1 : ρ.trace = 1) (M : Matrix n n ℂ) :
     |(ρ * M).trace.re| ≤ ‖M‖ := by
   have h := hρ.norm_trace_mul_le M
@@ -594,7 +596,7 @@ private theorem optimalFreeEnergy_le_add_crossing [∀ v, Nonempty (X v)]
   have hdiff_le : (τ * Φ.hamiltonian).trace.re - ∑ i, e i ≤
       ∑ i ∈ Finset.univ.filter (fun i ↦ (∃ x ∈ S i, x ∈ A) ∧ (∃ y ∈ S i, y ∉ A)),
         2 * ‖Φ.term i‖ := by
-    rw [Interaction.hamiltonian, Matrix.mul_sum, Matrix.trace_sum, Complex.re_sum,
+    rw [LocalInteraction.hamiltonian, Matrix.mul_sum, Matrix.trace_sum, Complex.re_sum,
       ← Finset.sum_sub_distrib]
     refine sum_le_crossing_of_eq_zero (S := S) A _ _ (fun i hnc ↦ sub_eq_zero.mpr ?_) fun i ↦ by
       linarith [(abs_le.mp (abs_re_trace_mul_le_norm hτ_psd hτ_tr (Φ.term i))).2, he i]
@@ -646,7 +648,7 @@ theorem optimalFreeEnergy_sub_medFreeEnergy_le_crossing [∀ v, Nonempty (X v)]
   have hE : regionExpect (A ∪ B) ω_AB H_L + regionExpect (B ∪ C) ω_BC H_R = ∑ i, e i := by
     have hHR_eq : H_R = Φ.partialHamiltonian (Finset.univ.filter fun i ↦ ¬ S i ⊆ A ∪ B) := by
       rw [hHR, hHL, ← Φ.partialHamiltonian_filter_add_filter_not (fun i ↦ S i ⊆ A ∪ B)]; abel
-    simp only [hHL, hHR_eq, Interaction.partialHamiltonian, e, Finset.sum_ite, regionExpect,
+    simp only [hHL, hHR_eq, LocalInteraction.partialHamiltonian, e, Finset.sum_ite, regionExpect,
       Matrix.trace_sum, Finset.mul_sum, Complex.re_sum]
   have h := optimalFreeEnergy_le_add_crossing hpart Φ hH hβ hcons e
     (fun i hi ↦ ite_eq_left (hi.trans Finset.subset_union_left))
@@ -685,7 +687,7 @@ theorem mixedCMI_le_relativeEntropy_add_crossing [∀ v, Nonempty (X v)]
       (supportedOperators_mono hi (Φ.mem i))).symm)
     fun i ↦ (abs_le.mp (abs_re_trace_mul_le_norm hρ hρ1 (Φ.term i))).1
   have hE : ∑ i, (ρ * Φ.term i).trace.re = (ρ * Φ.hamiltonian).trace.re := by
-    rw [Interaction.hamiltonian, Matrix.mul_sum, Matrix.trace_sum, Complex.re_sum]
+    rw [LocalInteraction.hamiltonian, Matrix.mul_sum, Matrix.trace_sum, Complex.re_sum]
   unfold restrictRight at h
   rw [hE, vonNeumannEntropy_congr (partialTraceLeft_regionMatrix_union X ρ A B hpart.disjoint_AB) _
     (Matrix.partialTraceRight_isHermitian (hρ.isHermitian.submatrix (cutEquiv X B).symm))] at h
@@ -736,7 +738,7 @@ theorem optimalFreeEnergy_sub_optimalMedFreeEnergy_eq_zero_of_beta_mul_zero [∀
     · exact h0
     · have hH0 : Φ.hamiltonian = 0 := Finset.sum_eq_zero fun i _ ↦ hΦ i
       have hL0 : H_L = 0 := by
-        rw [hHL, Interaction.partialHamiltonian]; exact Finset.sum_eq_zero fun i _ ↦ hΦ i
+        rw [hHL, LocalInteraction.partialHamiltonian]; exact Finset.sum_eq_zero fun i _ ↦ hΦ i
       have hR0 : H_R = 0 := by rw [hHR, hH0, hL0, sub_self]
       rw [show optimalFreeEnergy β Φ.hamiltonian = optimalFreeEnergy 0 Φ.hamiltonian by
             simp [optimalFreeEnergy, freeEnergy, hH0],

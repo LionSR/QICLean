@@ -230,7 +230,7 @@ theorem norm_skew_term_le (hθ : star θ ⬝ᵥ θ = 1) {c : Matrix (P₀ × P�
   have hY := posSemidef_margY θ
   have htrP : (margP θ).trace.re ≤ 1 := by rw [trace_margP, hθ, Complex.one_re]
   have htrY : (margY θ).trace.re ≤ 1 := by rw [trace_margY, hθ, Complex.one_re]
-  rw [liftP_liftY_comm, ← mulVec_mulVec, star_dotProduct_mulVec_eq, conjTranspose_liftY]
+  rw [liftP_liftY_comm, ← mulVec_mulVec, star_dotProduct_mulVec, conjTranspose_liftY]
   refine (norm_star_dotProduct_le _ _).trans ?_
   rw [← one_mul (1 : ℝ)]
   refine mul_le_mul (norm_toLp_le_one_of_re_le ?_) (norm_toLp_le_one_of_re_le ?_) (norm_nonneg _)

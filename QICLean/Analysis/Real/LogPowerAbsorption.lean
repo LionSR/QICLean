@@ -162,11 +162,9 @@ theorem IsBigO.exists_nonneg_abs_le_mul_log_add_two {f : ℕ → ℝ}
     (hf : f =O[atTop] fun k => Real.log ((k : ℝ) + 1)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ k, |f k| ≤ C * Real.log ((k : ℝ) + 2) := by
   have hlog (k : ℕ) : 0 < Real.log ((k : ℝ) + 2) := by
-    have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
     exact Real.log_pos (by linarith)
   have hf' : f =O[atTop] fun k => Real.log ((k : ℝ) + 2) := by
     refine hf.trans_le fun k => ?_
-    have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
     rw [Real.norm_eq_abs, Real.norm_eq_abs,
       abs_of_nonneg (Real.log_nonneg (by linarith : 1 ≤ (k : ℝ) + 1)),
       abs_of_pos (hlog k)]

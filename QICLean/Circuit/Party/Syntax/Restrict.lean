@@ -121,7 +121,7 @@ theorem isAllowed_restrict : {X Y : P → Type} → [∀ p, Fintype (X p)] →
   | _, _, _, _, .done _, _, _ => trivial
   | _, _, _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ g, h, hw =>
     ⟨(congrArg norm (g.regionMatrix_restrict S (Finset.coe_subset.mp h))).trans_le
-      ((l2_opNorm_reindex_le _ _ _).trans hw.1), hw.2⟩
+      ((l2_opNorm_reindex _ _ _).le.trans hw.1), hw.2⟩
   | _, _, _, _, @PartyCircuit.localOp _ _ _ _ _ _ _ _ _, _, hw => hw
   | _, _, _, _, @PartyCircuit.localOps _ _ _ _ _ _ _, _, hw => fun s ↦ hw s.val
   | _, _, _, _, @PartyCircuit.comp _ _ _ _ _ _ _ _ _, h, hw =>

@@ -164,7 +164,7 @@ asymptotic image of `T` consists of the matrices `W (⨁ₖ σₖ ⊗ Xₖ) W†
 These are Equations (6.66)--(6.68) of Wolf's Theorem 6.16 with general density matrices and a zero
 summand on the orthogonal complement of the range of `W`; the multiplicities `m k` may differ within
 a cycle of `π`. -/
-theorem IsPositiveMap.exists_peripheralSubspace_densityBlocks [NeZero D]
+theorem IsPositiveMap.exists_peripheralSubspace_densityBlocks
     (hT : IsPositiveMap T) (hTP : IsTracePreservingMap T)
     (hSchwarz : IsSchwarzMap (Matrix.traceAdjointMap T)) :
     ∃ (K : ℕ) (d m : Fin K → ℕ) (W : Matrix (Fin D) ((k : Fin K) × (Fin (m k) × Fin (d k))) ℂ)

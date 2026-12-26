@@ -422,8 +422,8 @@ set_option synthInstance.maxSize 512 in
 theorem norm_correctionAt_le_one
     (σ : SplittingData (fun _ : ι ↦ Fin q) (Z ∩ Y) (Z ∩ Y ∪ Z \ Y)) :
     ‖correctionAt S₁ S₂ Y P₀ Z hZ σ‖ ≤ 1 :=
-  (l2_opNorm_reindex_le (exchangeEquivP S₁ S₂ Y P₀ Z hZ).symm (exchangeEquivP S₁ S₂ Y P₀ Z hZ).symm
-    ((1 : Matrix _ _ ℂ) ⊗ₖ correctionMatrix σ (Y \ Z))).trans
+  (l2_opNorm_reindex (exchangeEquivP S₁ S₂ Y P₀ Z hZ).symm (exchangeEquivP S₁ S₂ Y P₀ Z hZ).symm
+    ((1 : Matrix _ _ ℂ) ⊗ₖ correctionMatrix σ (Y \ Z))).le.trans
       ((l2_opNorm_one_kronecker_le _).trans (norm_correctionMatrix_le_one σ _))
 
 omit [Fintype P] in

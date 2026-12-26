@@ -65,31 +65,8 @@ namespace Wolf
 
 theorem IsSpecialOrthochronousLorentz.transpose_mul_metric_mul
     {L : Matrix (Fin 4) (Fin 4) ℝ} (h : IsSpecialOrthochronousLorentz L) :
-    Lᵀ * minkowskiMetric * L = minkowskiMetric := by
-  obtain ⟨hdet, hlorentz, -⟩ := h
-  have hdetunit : IsUnit L.det := by rw [hdet]; exact isUnit_one
-  have hinv : L * (minkowskiMetric * Lᵀ * minkowskiMetric) = 1 := by
-    calc L * (minkowskiMetric * Lᵀ * minkowskiMetric)
-        = (L * minkowskiMetric * Lᵀ) * minkowskiMetric := by simp only [Matrix.mul_assoc]
-      _ = minkowskiMetric * minkowskiMetric := by rw [hlorentz]
-      _ = 1 := minkowskiMetric_mul_self
-  have hLinv : L⁻¹ = minkowskiMetric * Lᵀ * minkowskiMetric := Matrix.inv_eq_right_inv hinv
-  have hT : Lᵀ = minkowskiMetric * L⁻¹ * minkowskiMetric := by
-    have e : minkowskiMetric * (minkowskiMetric * Lᵀ * minkowskiMetric) * minkowskiMetric
-        = Lᵀ := by
-      calc minkowskiMetric * (minkowskiMetric * Lᵀ * minkowskiMetric) * minkowskiMetric
-          = (minkowskiMetric * minkowskiMetric) * Lᵀ * (minkowskiMetric * minkowskiMetric) := by
-            noncomm_ring
-        _ = Lᵀ := by rw [minkowskiMetric_mul_self, Matrix.one_mul, Matrix.mul_one]
-    rw [← hLinv] at e
-    exact e.symm
-  calc Lᵀ * minkowskiMetric * L
-      = (minkowskiMetric * L⁻¹ * minkowskiMetric) * minkowskiMetric * L := by rw [hT]
-    _ = minkowskiMetric * L⁻¹ * (minkowskiMetric * minkowskiMetric) * L := by
-        simp only [Matrix.mul_assoc]
-    _ = minkowskiMetric * (L⁻¹ * L) := by
-        rw [minkowskiMetric_mul_self, Matrix.mul_one, Matrix.mul_assoc]
-    _ = minkowskiMetric := by rw [Matrix.nonsing_inv_mul L hdetunit, Matrix.mul_one]
+    Lᵀ * minkowskiMetric * L = minkowskiMetric :=
+  Matrix.transpose_mul_minkowskiMetric_mul_eq_iff.mpr h.2.1
 
 theorem IsSpecialOrthochronousLorentz.inv {L : Matrix (Fin 4) (Fin 4) ℝ}
     (h : IsSpecialOrthochronousLorentz L) : IsSpecialOrthochronousLorentz L⁻¹ := by
@@ -101,30 +78,15 @@ theorem IsSpecialOrthochronousLorentz.inv {L : Matrix (Fin 4) (Fin 4) ℝ}
       _ = minkowskiMetric * minkowskiMetric := by rw [hlorentz]
       _ = 1 := minkowskiMetric_mul_self
   have hLinv : L⁻¹ = minkowskiMetric * Lᵀ * minkowskiMetric := Matrix.inv_eq_right_inv hinv
-  have hcancelt : ∀ M : Matrix (Fin 4) (Fin 4) ℝ,
-      L⁻¹ * (L * M * Lᵀ) * (L⁻¹)ᵀ = M := by
-    intro M
-    calc L⁻¹ * (L * M * Lᵀ) * (L⁻¹)ᵀ
-        = (L⁻¹ * L) * M * (Lᵀ * (L⁻¹)ᵀ) := by noncomm_ring
-      _ = M := by
-          rw [Matrix.nonsing_inv_mul L hdetunit, Matrix.one_mul,
-            ← Matrix.transpose_mul, Matrix.nonsing_inv_mul L hdetunit,
-            Matrix.transpose_one, Matrix.mul_one]
+  have hT := Matrix.transpose_mul_minkowskiMetric_mul_eq_iff.mpr hlorentz
   refine ⟨?_, ?_, ?_⟩
   · have hdetinv := Matrix.det_nonsing_inv_mul_det L hdetunit
     rw [hdet, mul_one] at hdetinv
     exact hdetinv
-  · have h1 : L * (L⁻¹ * minkowskiMetric * (L⁻¹)ᵀ) * Lᵀ = L * minkowskiMetric * Lᵀ := by
-      calc L * (L⁻¹ * minkowskiMetric * (L⁻¹)ᵀ) * Lᵀ
-          = (L * L⁻¹) * minkowskiMetric * ((L⁻¹)ᵀ * Lᵀ) := by noncomm_ring
-        _ = minkowskiMetric := by
-            rw [Matrix.mul_nonsing_inv L hdetunit, Matrix.one_mul,
-              ← Matrix.transpose_mul, Matrix.mul_nonsing_inv L hdetunit,
-              Matrix.transpose_one, Matrix.mul_one]
-        _ = L * minkowskiMetric * Lᵀ := hlorentz.symm
-    have h2 := congrArg (fun M ↦ L⁻¹ * M * (L⁻¹)ᵀ) h1
-    rw [hcancelt, hcancelt] at h2
-    exact h2
+  · rw [hLinv]
+    simp only [Matrix.transpose_mul, minkowskiMetric_transpose, Matrix.transpose_transpose,
+      Matrix.mul_assoc, minkowskiMetric_mul_self, Matrix.one_mul]
+    simp only [← Matrix.mul_assoc, hT, minkowskiMetric_mul_self, Matrix.mul_one]
   · rw [hLinv]
     simpa [minkowskiMetric, Matrix.mul_apply, Matrix.diagonal_apply] using h00
 

@@ -192,7 +192,8 @@ theorem groundSpace_hamiltonian_eq_iInf (Φ : Interaction X T) {e : ι → ℝ}
     fun ψ hψ ↦ Φ.mem_groundSpace_hamiltonian (Submodule.mem_iInf _ |>.mp hψ)
   have hsum : (∑ i, (Φ.term i - (e i : ℂ) • 1)) *ᵥ WithLp.ofLp ψ = 0 := by
     rw [Finset.sum_sub_distrib, ← Finset.sum_smul, ← Complex.ofReal_sum, sub_mulVec,
-      smul_mulVec, one_mulVec, ← mem_groundSpace_iff_mulVec.mp hψ, hamiltonian, sub_self]
+      smul_mulVec, one_mulVec, ← mem_groundSpace_iff_mulVec.mp hψ,
+      LocalInteraction.hamiltonian, sub_self]
   have hk := PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero_of_mem
     (fun i _ ↦ Matrix.le_iff.mp (he i)) hsum (Finset.mem_univ k)
   rw [sub_mulVec, smul_mulVec, one_mulVec, sub_eq_zero] at hk
@@ -255,7 +256,7 @@ theorem hamiltonian_mulVec_eq_zero_iff {Φ : Interaction X T} (h : ∀ i, (Φ.te
     {ψ : Config X → ℂ} : Φ.hamiltonian *ᵥ ψ = 0 ↔ ∀ i, Φ.term i *ᵥ ψ = 0 := by
   refine ⟨fun hψ i ↦ PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero_of_mem
     (fun i _ ↦ h i) hψ (Finset.mem_univ i), fun hψ ↦ ?_⟩
-  simp [hamiltonian, sum_mulVec, hψ]
+  simp [LocalInteraction.hamiltonian, sum_mulVec, hψ]
 
 /-- Positive semidefinite terms have a positive semidefinite Hamiltonian. -/
 theorem posSemidef_hamiltonian {Φ : Interaction X T} (h : ∀ i, (Φ.term i).PosSemidef) :
@@ -332,10 +333,9 @@ variable {Λ : Finset (ℤ × ℤ)} {q R : ℕ}
 TNLean `docs/audits/2026-11-18_finite_range_frustration_free_area_law.tex`, "Setting"): every term
 satisfies `0 ≤ h_X ≤ J`, `Ω` is a unit vector, the Hamiltonian is gapped at energy zero with gap
 `Δ`, and the zero space of the interaction `ManyBody.Interaction.zeroSpace`, the common kernel of
-the terms, is the line through `Ω`. The terms then annihilate `Ω` (`mulVec_eq_zero`), the ground
-space at energy zero is the line through `Ω` (`groundSpace_eq`), the interaction is frustration
-free in the sense of `ManyBody.Interaction.IsFrustrationFree` (`isFrustrationFree`), and for
-`Δ > 0` these are
+the terms, is the line through `Ω`. The terms then annihilate `Ω`, the ground space at energy
+zero is the line through `Ω` (`groundSpace_eq`), the interaction is frustration free in the sense
+of `ManyBody.Interaction.IsFrustrationFree` (`isFrustrationFree`), and for `Δ > 0` these are
 exactly the conditions `0 ≤ h_X ≤ J`, `h_X Ω = 0`, `‖Ω‖ = 1`, `H ≥ Δ (1 - |Ω⟩⟨Ω|)` of the note
 (`iff_model`). -/
 structure IsFrustrationFreeGapped (h : PlaneInteraction Λ q R) (J Δ : ℝ)
@@ -419,7 +419,7 @@ theorem smul_sub_le_sum_supportProj (hff : IsFrustrationFreeGapped h J Δ Ω) (h
     ((Δ / J : ℝ) : ℂ) • (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
       ∑ X, (hff.posSemidef X).supportProj := by
   have hsum : h.hamiltonian ≤ J • ∑ X, (hff.posSemidef X).supportProj := by
-    rw [ManyBody.Interaction.hamiltonian, Finset.smul_sum]
+    rw [ManyBody.LocalInteraction.hamiltonian, Finset.smul_sum]
     exact Finset.sum_le_sum fun X _ ↦ (hff.posSemidef X).le_smul_supportProj (hff.le_bound X)
   have h1 := (hff.gap hΔ).trans hsum
   have hJ' : (0 : ℝ) < J⁻¹ := inv_pos.mpr hJ

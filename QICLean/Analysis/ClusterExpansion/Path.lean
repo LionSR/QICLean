@@ -127,7 +127,6 @@ private theorem eq_of_interval_min_card {I J : Finset (Fin N)}
   have hleJ : (J.min' hneJ).val ≤ (J.max' hneJ).val := J.min'_le _ (J.max'_mem hneJ)
   have hmax : I.max' hneI = J.max' hneJ := by
     apply Fin.ext
-    have hm := congrArg Fin.val hmin
     omega
   exact hIeq.trans ((congrArg₂ Icc hmin hmax).trans hJeq.symm)
 
@@ -431,8 +430,7 @@ theorem card_crossing_intervals_le {N : ℕ} (p : Fin N) (r : ℕ) :
       omega
     rw [hempty]
     exact Nat.zero_le _
-  · have hr : 2 ≤ r := by omega
-    have hne (C : T) : C.val.Nonempty := ⟨p, (mem_filter.mp C.property).2.1⟩
+  · have hne (C : T) : C.val.Nonempty := ⟨p, (mem_filter.mp C.property).2.1⟩
     have hb (C : T) : p.val - (C.val.min' (hne C)).val < r - 1 ∧
         (C.val.max' (hne C)).val - p.val < r - 1 := by
       have hc := (mem_filter.mp C.property).2

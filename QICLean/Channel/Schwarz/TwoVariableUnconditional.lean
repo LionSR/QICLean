@@ -137,7 +137,7 @@ theorem schwarz_two_variable_unconditional
     (E : MatIn →ₗ[ℂ] MatOut) (h2pos : Is2PositiveMap E) (A B : MatIn) :
     E (Aᴴ * B) * Douglas.pinv (E (Bᴴ * B)) * E (Bᴴ * A) ≤ E (Aᴴ * A) := by
   rw [Matrix.le_iff]
-  refine Matrix.posSemidef_of_forall_star_dotProduct_mulVec_nonneg (fun v => ?_)
+  refine Matrix.posSemidef_iff_dotProduct_mulVec_of_complex.mpr (fun v => ?_)
   set w : n → ℂ := (Douglas.pinv (E (Bᴴ * B)) * E (Bᴴ * A)).mulVec v with hw_def
   have hw : (E (Bᴴ * B)).mulVec w = (E (Bᴴ * A)).mulVec v := by
     rw [hw_def, Matrix.mulVec_mulVec, EBB_mul_pinv_mul_EBA_eq E h2pos A B]

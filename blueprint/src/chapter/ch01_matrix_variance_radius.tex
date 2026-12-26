@@ -2,9 +2,8 @@
 
 The right variance is the version that uses $A^\dagger A$, rather than
 $AA^\dagger$ or their mean. The mixed-state right-sided radius identity is
-part of \cite[Theorem~9]{Audenaert2010VarianceBounds}. No normality
-assumption is needed. The statements below do not include pure-state
-attainment of the variance maximum.
+part of \cite[Theorem~9]{Audenaert2010VarianceBounds}. Theorem~\ref{thm:matrix_pure_state_centered_norming_of_maximizer} adds that a
+pure state attains the maximum.
 
 \begin{definition}[Right energy and variance]
     \label{def:matrix_right_variance}
@@ -51,12 +50,12 @@ attainment of the variance maximum.
     Unitary diagonalization identifies the positive semidefinite matrix
     norm with its largest eigenvalue. Applying this to $A^\dagger A$,
     whose norm is $\|A\|_{\mathrm{op}}^2$, yields for every density matrix $\rho$
-    \begin{align}
+    \begin{align*}
       E_A(\rho)=\operatorname{Re}\operatorname{tr}(A^\dagger A\rho)
         \le \lambda_{\max}(A^\dagger A)\operatorname{tr}(\rho)
         = \lambda_{\max}(A^\dagger A)
         = \|A\|_{\mathrm{op}}^2,
-    \end{align}
+    \end{align*}
     with equality at the pure state $\rho=vv^\dagger$ for a unit
     eigenvector $v$ achieving $\lambda_{\max}(A^\dagger A)$.
 \end{proof}
@@ -79,10 +78,10 @@ attainment of the variance maximum.
     $\rho_t=(1-t)\rho+t\sigma$ for $0\le t\le1$.
     Then $m_B(\rho_t)=t m_B(\sigma)$ and $E_B(\rho)=V_A(\rho)$.
     Using affinity of the energy and invariance under the shift,
-    \begin{align}
+    \begin{align*}
       V_A(\rho_t)=V_A(\rho)+t\bigl(E_B(\sigma)-V_A(\rho)\bigr)
         -t^2 |m_B(\sigma)|^2 .
-    \end{align}
+    \end{align*}
     If the coefficient of $t$ is positive, a sufficiently small
     positive $t$ increases the variance, contrary to maximality.
 \end{proof}
@@ -95,10 +94,10 @@ attainment of the variance maximum.
     In positive dimension, the maximum right variance is
     $\min_c\|A-cI\|_{\mathrm{op}}^2$. A maximizing $\rho$ gives the unique
     optimal scalar $c=m_A(\rho)$, and for every $z$,
-    \begin{align}
+    \begin{align*}
       \|A-zI\|_{\mathrm{op}}^2\ge
         V_A(\rho)+|c-z|^2 .
-    \end{align}
+    \end{align*}
     Conversely, a density whose variance equals the squared operator norm
     after shifting by its own expectation is a maximizer.
 \end{theorem}

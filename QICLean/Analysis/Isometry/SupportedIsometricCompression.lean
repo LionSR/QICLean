@@ -168,35 +168,3 @@ theorem supportFrame_dimension_pos_of_trace_one {m D : ℕ}
   simp only [hσzero, Matrix.trace_zero, zero_ne_one] at htrace
 
 end Matrix
-
-section PointwiseInvariantCompression
-
-open scoped Matrix
-
-namespace Matrix
-
-/-- Conjugation descends through an invariant isometric corner without
-requiring the tensor letters themselves to preserve that corner.
-Source context: arXiv:1010.3732, Appendix C, lines 2712–2717. -/
-theorem isometry_compression_conj_of_commute {D r : ℕ}
-    (J : Matrix (Fin D) (Fin r) ℂ) (hJ : J.IsIsometry)
-    (X M : Matrix (Fin D) (Fin D) ℂ) (hX : Commute X (J * Jᴴ)) :
-    Jᴴ * (X * M * Xᴴ) * J =
-      (Jᴴ * X * J) * (Jᴴ * M * J) * (Jᴴ * X * J)ᴴ := by
-  have hleft := congrArg (fun Y => Jᴴ * Y) hX.eq
-  have hL : Jᴴ * X = (Jᴴ * X * J) * Jᴴ := by
-    simpa only [← Matrix.mul_assoc, show Jᴴ * J = 1 from hJ, Matrix.one_mul]
-      using hleft.symm
-  have hR : Xᴴ * J = J * (Jᴴ * X * J)ᴴ := by
-    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-      using congrArg Matrix.conjTranspose hL
-  calc
-    Jᴴ * (X * M * Xᴴ) * J = (Jᴴ * X) * M * (Xᴴ * J) := by
-      simp only [Matrix.mul_assoc]
-    _ = (Jᴴ * X * J) * (Jᴴ * M * J) * (Jᴴ * X * J)ᴴ := by
-      rw [hL, hR]
-      simp only [Matrix.mul_assoc, show Jᴴ * J = 1 from hJ, Matrix.mul_one]
-
-end Matrix
-
-end PointwiseInvariantCompression

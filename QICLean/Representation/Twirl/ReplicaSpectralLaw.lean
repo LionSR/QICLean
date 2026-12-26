@@ -15,6 +15,7 @@ import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Representation.SchurWeyl.SchurLabelEstimates
 import QICLean.Representation.SchurWeyl.WeylDimension
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # The spectral law of the replica metrics
@@ -92,14 +93,6 @@ theorem integrable_specDensity (hd : 0 < d) {t : ℝ} (ht : 0 ≤ t) :
     positivity)
   simpa only [gammaIntegrand_zero] using h
 
-theorem delta_injective : Function.Injective (fun i : Fin d => ((delta d i : ℕ) : ℝ)) := by
-  intro i j h
-  have h' : delta d i = delta d j := by
-    have h'' : ((delta d i : ℕ) : ℝ) = delta d j := h
-    exact_mod_cast h''
-  simp only [shiftedPart, Pi.zero_apply, zero_add] at h'
-  exact Fin.ext (by have := i.isLt; have := j.isLt; omega)
-
 theorem specNorm_pos (hd : 0 < d) {t : ℝ} (ht : 0 < t) : 0 < specNorm d t := by
   have hnn : 0 ≤ specNorm d t := by
     rw [specNorm_eq_integral]
@@ -113,7 +106,7 @@ theorem specNorm_pos (hd : 0 < d) {t : ℝ} (ht : 0 < t) : 0 < specNorm d t := b
   have hG : (0 : ℝ) < ∏ j, Real.Gamma (1 + t * ((delta d j : ℕ) : ℝ)) :=
     prod_pos fun j _ => Real.Gamma_pos_of_pos (by positivity)
   have hf : (d.factorial : ℝ) ≠ 0 := by exact_mod_cast d.factorial_ne_zero
-  have := alternant_delta_ne_zero (delta_injective (d := d))
+  have := alternant_delta_ne_zero (Partition.delta_cast_injective (d := d))
   exact (mul_ne_zero (mul_ne_zero (mul_ne_zero hf (pow_ne_zero _ ht.ne')) hG.ne') this) h.symm
 
 /-- The normalized spectral density, as a nonnegative function. -/
@@ -292,8 +285,8 @@ theorem norm_sampleEntry_le (hd : 0 < d) {t : ℝ} (ht : 0 ≤ t) {k : ℕ} (a b
               star ((ω.2 : Matrix (Fin d) (Fin d) ℂ) (b m) c)‖ ≤ ∑ _c : Fin d, (1 : ℝ) := by
               refine sum_le_sum fun c _ => ?_
               rw [norm_mul, norm_mul, norm_star, Complex.norm_real, Real.norm_eq_abs]
-              have h1 := norm_apply_le_one_of_mem_unitaryGroup ω.2.property (a m) c
-              have h2 := norm_apply_le_one_of_mem_unitaryGroup ω.2.property (b m) c
+              have h1 := entry_norm_bound_of_unitary ω.2.property (a m) c
+              have h2 := entry_norm_bound_of_unitary ω.2.property (b m) c
               have hq : 0 ≤ ω.1 c / ∑ j, ω.1 j := div_nonneg (hx c).le hS.le
               have hq1 : ω.1 c / ∑ j, ω.1 j ≤ 1 := by
                 rw [div_le_one hS]
@@ -313,13 +306,8 @@ theorem ae_prod_pos {t : ℝ} :
 
 theorem labelProj_eq_zero_of_multiplicity {k : ℕ} {l : IrrepLabel (Equiv.Perm (Fin k))}
     (h : multiplicity (copyPerm (Fin d) k) l = 0) : labelProj (copyPerm (Fin d) k) l = 0 := by
-  have htr := trace_labelProj (copyPerm (Fin d) k) l
-  rw [h, mul_zero, Nat.cast_zero, trace_eq_finrank_range_of_mul_self (labelProj_mul_self _ l)]
-    at htr
-  have h0 : LinearMap.range (toLin' (labelProj (copyPerm (Fin d) k) l)) = ⊥ :=
-    Submodule.finrank_eq_zero.mp (by exact_mod_cast htr)
-  rw [LinearMap.range_eq_bot] at h0
-  exact toLin'.injective (by rw [h0, map_zero])
+  refine eq_zero_of_mul_self_of_trace_eq_zero (labelProj_mul_self _ l) ?_
+  rw [trace_labelProj, h, mul_zero, Nat.cast_zero]
 
 /-- The average over the unitary eigenbasis is the twirl, a central label function with
 eigenvalue `χ_λ(y)/dim V_λ`. -/

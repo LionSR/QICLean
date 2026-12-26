@@ -71,7 +71,6 @@ theorem birkhoff_logistic_derivative_attains {α β : ℝ} (hα : 0 < α) (hβ :
   have hβ' : β = b ^ 2 := (Real.sq_sqrt hβ.le).symm
   let x := (a * b)⁻¹
   change β * x / (1 + β * x) - α * x / (1 + α * x) = (b - a) / (b + a)
-  have hx : 0 < x := by positivity
   have hax : a ^ 2 * x = a / b := by dsimp [x]; field_simp
   have hbx : b ^ 2 * x = b / a := by dsimp [x]; field_simp
   rw [hα', hβ', hax, hbx]

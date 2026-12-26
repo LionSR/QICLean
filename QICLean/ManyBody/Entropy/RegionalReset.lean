@@ -16,6 +16,7 @@ import QICLean.Spectral.Filter.Gaussian.Reindex
 import QICLean.Analysis.Norm.L2OpNormReindex
 import QICLean.Entropy.MutualInformation.ProductMarginals
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # The two-sided Gaussian filter of the information reset
@@ -98,7 +99,6 @@ private theorem le_resetVariance_mul_sq_div_two {Δ r : ℝ} (hΔ : Δ ≠ 0) :
 
 private theorem le_resetCutoff_sq_div {Δ r : ℝ} (hΔ : Δ ≠ 0) (hr : 0 ≤ r) :
     30 + r ≤ resetCutoff Δ r ^ 2 / (2 * resetVariance Δ r) := by
-  have h30 : (30 + r) ≠ 0 := by positivity
   unfold resetCutoff resetVariance
   field_simp
   rfl
@@ -270,13 +270,6 @@ private theorem reindex_replicaCoords_one_kronecker
 
 end Coordinates
 
-private theorem norm_toLp_comp_symm {m n : Type*} [Fintype m] [Fintype n] (e : m ≃ n)
-    (f : m → ℂ) : ‖(WithLp.toLp 2 (f ∘ e.symm) : EuclideanSpace ℂ _)‖ =
-      ‖(WithLp.toLp 2 f : EuclideanSpace ℂ m)‖ := by
-  rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
-  congr 1
-  exact e.symm.sum_comp (fun k ↦ ‖f k‖ ^ 2)
-
 /-- **The two-sided Gaussian filter of the information reset.** Let `H` be Hermitian and gapped
 at `E₀` with gap `Δ > 0`, with ground space the line through the unit vector `Ω`, let `r ≥ 0`,
 and let `R, C` be disjoint regions with `I_Ω(R : C) ≤ b`. On the two replicas put
@@ -347,8 +340,7 @@ theorem regional_physicalBuffer_filter {Δ r : ℝ} (hΔ : 0 < Δ) (hr : 0 ≤ r
     exact congrArg (· *ᵥ _) hS
   refine ⟨reindex (bufferPairEquiv R C) (bufferPairEquiv R C) W, z,
     hWherm.submatrix _, ?_, hz, fun L hL ↦ ?_⟩
-  · have := hWherm
-    rw [Matrix.l2_opNorm_reindex_equiv]
+  · rw [Matrix.l2_opNorm_reindex]
     exact hW
   obtain ⟨-, -, -, hM, hfwd, hrev⟩ := hfil L hL
   set B := 1 + b + Real.log L
@@ -370,7 +362,7 @@ theorem regional_physicalBuffer_filter {Δ r : ℝ} (hΔ : 0 < Δ) (hr : 0 ≤ r
     rw [Matrix.reindex_mulVec]
   have hΨ : WithLp.ofLp Ψ = doubledRegroup Ωs ∘ G.symm := hψ.symm
   refine ⟨?_, ?_, ?_⟩
-  · rw [← hM₀, Matrix.l2_opNorm_reindex_equiv]
+  · rw [← hM₀, Matrix.l2_opNorm_reindex]
     exact hM
   · rw [← hM₀]
     change ‖WithLp.toLp 2 (reindex G G M₀ *ᵥ WithLp.ofLp Ψ) -
@@ -378,7 +370,7 @@ theorem regional_physicalBuffer_filter {Δ r : ℝ} (hΔ : 0 < Δ) (hr : 0 ≤ r
     rw [← hφ, hΨ, hvec, ← WithLp.toLp_smul, ← WithLp.toLp_sub]
     have hsc : (z : ℂ) • (physicalLeftSwap (doubledRegroup Ωs) ∘ G.symm) =
         ((z : ℂ) • physicalLeftSwap (doubledRegroup Ωs)) ∘ G.symm := rfl
-    rw [hsc, ← Pi.sub_comp, norm_toLp_comp_symm, WithLp.toLp_sub, WithLp.toLp_smul]
+    rw [hsc, ← Pi.sub_comp, EuclideanSpace.norm_toLp_comp_equiv, WithLp.toLp_sub, WithLp.toLp_smul]
     exact hfwd
   · rw [← hM₀, conjTranspose_reindex]
     change ‖WithLp.toLp 2 (reindex G G M₀ᴴ *ᵥ (F *ᵥ WithLp.ofLp Ψ)) -
@@ -386,7 +378,7 @@ theorem regional_physicalBuffer_filter {Δ r : ℝ} (hΔ : 0 < Δ) (hr : 0 ≤ r
     rw [← hφ, hΨ, hvec, ← WithLp.toLp_smul, ← WithLp.toLp_sub]
     have hsc : (z : ℂ) • (doubledRegroup Ωs ∘ G.symm) =
         ((z : ℂ) • doubledRegroup Ωs) ∘ G.symm := rfl
-    rw [hsc, ← Pi.sub_comp, norm_toLp_comp_symm, WithLp.toLp_sub, WithLp.toLp_smul]
+    rw [hsc, ← Pi.sub_comp, EuclideanSpace.norm_toLp_comp_equiv, WithLp.toLp_sub, WithLp.toLp_smul]
     exact hrev
 
 /-- **The two-sided Gaussian filter of the information reset, with constants chosen once.** For

@@ -1,7 +1,13 @@
 \section{The same-tree product in symmetric coordinates}
 \label{sec:replica_symmetric_mean_tree_product}
 
-\begin{theorem}[The actual common-tree product]
+\begin{tntensors}
+    \tndeclare{Z,Z^*}{matrix, yellow}
+    \tndeclare{A}{matrix, orange}
+    \tndeclare{B}{matrix, blue}
+\end{tntensors}
+
+\begin{theorem}[The common-tree product]
 \label{thm:replica_symmetric_common_tree_product}
 \lean{TensorPower.replicaMetric_symProj_meanTree_eq_product}
 \leanok
@@ -20,17 +26,19 @@ Then
  T\Bigl(j\mapsto Z^*(\prod_gA_{j,g})Z\Bigr)
    &=\prod_gT(j\mapsto B_{j,g})
 \end{align}
-for every weighted mean tree $T$. Every band uses the same tree and
-therefore the same full terminal-path probabilities, exactly as in
+for every weighted mean tree $T$, the same in every band, as in
 \cite[Section~8, lines~114--121]{OpenAI2026AreaLaw}.
-The empty band family and zero edge weights are included.
 \end{theorem}
 \begin{proof}
 \leanok
 \uses{thm:replica_symmetric_band_compressions,thm:mean_tree_properties,
   thm:matrix_ordered_product_intertwining}
-The actual identities $A_{j,g}Z=ZB_{j,g}$ multiply in the original
-order, and multiplication by $Z^*$ gives the first equality.
+The identities $A_{j,g}Z=ZB_{j,g}$ multiply in the original
+order, and multiplication by $Z^*$ gives the first equality. For three
+bands, without the index $j$,
+\begin{tnmath}
+    \[ \tn{ Z^* & A_0 & A_1 & A_2 & Z } = \tn{ Z^* & Z & B_0 & B_1 & B_2 } = \tn{ B_0 & B_1 & B_2 }\,. \]
+\end{tnmath}
 The compressed band factors are positive definite and different bands
 commute for every pair of statuses. The product identity for finite
 mean trees gives the second equality.

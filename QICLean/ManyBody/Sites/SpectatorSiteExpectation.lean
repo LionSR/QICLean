@@ -241,8 +241,8 @@ The norm is the matrix `L²` operator norm. -/
 theorem norm_spectatorSiteExpectation_le (K : Finset ι)
     (B : Matrix ((ι → Fin q) × Aux) ((ι → Fin q) × Aux) ℂ) :
     ‖spectatorSiteExpectation q K B‖ ≤ ‖B‖ :=
-  (l2_opNorm_reindex_le_equiv _ _).trans <| (norm_regionExpectation_le _).trans
-    (l2_opNorm_reindex_le_equiv _ _)
+  (l2_opNorm_reindex _ _ _).le.trans <| (norm_regionExpectation_le _).trans
+    (l2_opNorm_reindex _ _ _).le
 
 /-- An operator on the enlarged system supported on one physical site `some i` is a physical
 operator supported on `{i}`, tensored with the identity on the spectator; it is unitary when
@@ -347,7 +347,7 @@ theorem norm_sub_spectatorSiteExpectation_le (K : Finset ι)
     rw [hc, Finset.sum_map]
     rfl
   rw [hdiff, ← hsum]
-  refine (l2_opNorm_reindex_le_equiv _ _).trans (norm_sub_regionExpectation_le _ _ _ ?_)
+  refine (l2_opNorm_reindex _ _ _).le.trans (norm_sub_regionExpectation_le _ _ _ ?_)
   intro o ho U hU hUu
   cases o with
   | none => exact absurd Finset.none_mem_insertNone ho
@@ -355,7 +355,7 @@ theorem norm_sub_spectatorSiteExpectation_le (K : Finset ι)
     obtain ⟨U₀, hU₀, hU₀u, hfac⟩ := exists_kronecker_one_of_mem_supportedOperators_some hU hUu
     have hi : i ∉ K := fun h ↦ ho (Finset.some_mem_insertNone.mpr h)
     calc ‖B' * U - U * B'‖ = ‖reindex e e (B' * U - U * B')‖ :=
-          (l2_opNorm_reindex_equiv _ _).symm
+          (l2_opNorm_reindex _ _ _).symm
       _ = ‖B * (U₀ ⊗ₖ (1 : Matrix Aux Aux ℂ)) - (U₀ ⊗ₖ (1 : Matrix Aux Aux ℂ)) * B‖ := by
           rw [← hfac, hB]
           simp only [e, reindex_apply, submatrix_sub, submatrix_mul_equiv]

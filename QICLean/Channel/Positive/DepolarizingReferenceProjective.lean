@@ -94,7 +94,7 @@ theorem positiveMapProjectiveDiameter_le_of_affine_reference_outputs [NeZero d]
 /-- The two-coordinate lower bound in Appendix B, Equation (B2). The
 statement works for arbitrary coordinates; the source's eigenvalue form
 uses an eigenbasis for the fixed term. -/
-theorem positiveMapProjectiveDiameter_ge_of_affine_reference_diagonals [NeZero d]
+theorem positiveMapProjectiveDiameter_ge_of_affine_reference_diagonals
     {T : Mat →ₗ[ℂ] Mat} (hT : IsPositiveMap T)
     (htr : IsTracePreservingMap T) {S : Mat} {t : ℝ} (ht : 0 ≤ t)
     (hshape : ∀ X ∈ densityMatrices d, T X = S + t • X)

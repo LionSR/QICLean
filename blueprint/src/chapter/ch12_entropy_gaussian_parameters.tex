@@ -61,21 +61,3 @@ parameter and system size.
     (\ref{eq:gaussian_parameter_truncation}).
 \end{proof}
 
-\begin{corollary}[Polynomial error exponent]
-    \label{cor:gaussian_polynomial_parameters}
-    \lean{GaussianFilter.exists_gaussian_parameters_of_polynomial_exponent}
-    \leanok
-    \uses{thm:gaussian_parameters}
-    Let $\Delta>0$ and $p\ge0$ be real, and set $r_*=2p+10$.
-    The constants $A,T_0$ in Theorem~\ref{thm:gaussian_parameters} can be
-    chosen as functions of $\Delta,p$ before $b,L$ are specified. They
-    satisfy the two coefficient bounds with threshold $40+2p$, and
-    (\ref{eq:gaussian_parameter_error}) and
-    (\ref{eq:gaussian_parameter_truncation}) hold with $r=r_*$ for every
-    $b\ge0$ and $L\ge1$.
-\end{corollary}
-\begin{proof}\leanok
-    \uses{thm:gaussian_parameters}
-    Since $r_*=2p+10\ge0$, apply Theorem~\ref{thm:gaussian_parameters}
-    with $r=r_*$.
-\end{proof}

@@ -163,13 +163,6 @@ theorem exists_posSemidef_fixed_not_smul (E : Mat →ₗ[ℂ] Mat) (hE : IsPosit
   refine ⟨(2⁻¹ : ℂ) * (c₁ - c₂) - ((2⁻¹ : ℂ) * Complex.I) * (c₃ - c₄), ?_⟩
   rw [hX, e₁, e₂, e₃, e₄, ← sub_smul, ← sub_smul, smul_smul, smul_smul, ← sub_smul]
 
-/-- A fixed point of a linear map is fixed by all its powers. -/
-theorem pow_apply_of_apply_eq (E : Mat →ₗ[ℂ] Mat) {X : Mat} (hX : E X = X) (k : ℕ) :
-    (E ^ k) X = X := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, mul_apply_eq_comp, hX, ih]
-
 open Classical in
 /-- Structural dichotomy for a trace-preserving Kraus family with a full-rank fixed point:
 either every power transmits a one-shot zero-error bit, or the channel is irreducible and
@@ -274,7 +267,8 @@ theorem forall_hasOneShotZeroErrorBit_or_isNormal [NeZero D] {ι : Type*} [Finty
       have h2 : (μ - 1) • X = 0 := by rw [sub_smul, one_smul, h1, sub_self]
       exact sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hX0)
     have hChp := isChannel_pow E hCh p
-    have hρ'p : (E ^ p) ρ' = ρ' := pow_apply_of_apply_eq E hρ'fix p
+    have hρ'p : (E ^ p) ρ' = ρ' := by
+      rw [pow_apply_eq_iterate, Function.iterate_fixed hρ'fix]
     obtain ⟨σ, hσ, hσfix, hne⟩ :=
       exists_posSemidef_fixed_not_smul (E ^ p) hChp.pos hChp.tp hpowX hXne
     obtain ⟨τ₀, hτ₀, τ₁, hτ₁, f₀, f₁, horth⟩ :=

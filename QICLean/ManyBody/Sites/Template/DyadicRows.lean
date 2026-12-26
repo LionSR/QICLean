@@ -68,10 +68,8 @@ private theorem quotient_near (a u z : ℤ) (hu : 0 < u)
   apply Finset.mem_Icc.mpr
   constructor
   · by_contra hz
-    have : z ≤ a / u - 3 := by omega
     nlinarith
   · by_contra hz
-    have : a / u + 3 ≤ z := by omega
     nlinarith only [h, hhi, hz]
 
 private theorem mixed_interior_columns {Ctpl : ℝ} {n s₀ : ℕ}

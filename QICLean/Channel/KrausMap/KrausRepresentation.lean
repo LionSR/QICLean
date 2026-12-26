@@ -22,7 +22,6 @@ development is the specialization `d = d'`.
 
 * `kraus_sum_conjTranspose_mul_of_tp` — TP ⟹ `∑ᵢ Kᵢ†Kᵢ = 𝟙`
 * `kraus_tp_of_sum_conjTranspose_mul` — `∑ᵢ Kᵢ†Kᵢ = 𝟙` ⟹ TP
-* `kraus_sum_mul_conjTranspose_of_unital` — unital ⟹ `∑ᵢ Kᵢ Kᵢ† = 𝟙`
 * `kraus_same_map_of_isometry_combination` — unitary/isometry freedom (sufficient direction)
 
 ## Design notes
@@ -85,21 +84,6 @@ theorem kraus_tp_of_sum_conjTranspose_mul
     trace (K i * X * (K i)ᴴ) = trace ((K i)ᴴ * K i * X) from fun i => by
       rw [Matrix.trace_mul_cycle, Matrix.mul_assoc]]
   rw [← Matrix.trace_sum, ← Finset.sum_mul, hK_norm, Matrix.one_mul]
-
-/-! ### Kraus normalization for unital maps (Theorem 2.1, item 1) -/
-
-/-- If `T(𝟙) = 𝟙` and `T(X) = ∑ᵢ Kᵢ X Kᵢ†` with
-`Kᵢ : Matrix (Fin d') (Fin d) ℂ`, then `∑ᵢ Kᵢ Kᵢ† = 𝟙`. -/
-theorem kraus_sum_mul_conjTranspose_of_unital
-    {r : ℕ} (K : Fin r → Matrix (Fin d') (Fin d) ℂ)
-    (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)
-    (hK : ∀ X, T X = ∑ i : Fin r, K i * X * (K i)ᴴ)
-    (hunit : T 1 = 1) :
-    ∑ i : Fin r, K i * (K i)ᴴ = 1 := by
-  have := hK 1
-  simp only [Matrix.mul_one] at this
-  rw [hunit] at this
-  exact this.symm
 
 /-! ### Unitary freedom in Kraus operators (Theorem 2.1, item 4, Eq. (2.10) ensemble equivalence) -/
 
@@ -167,13 +151,10 @@ families are Hilbert–Schmidt orthonormal, then `U` is unitary.
 
 This isolates the linear-algebraic core used in Wolf Theorem 2.1 item 4:
 orthonormal Kraus decompositions have unitary change-of-coordinates.
-
-This lemma is kept in the square form `Matrix (Fin D) (Fin D) ℂ`: it has no
-rectangular duplicate, and its current call sites are all square. -/
+-/
 theorem kraus_transition_unitary_of_hs_orthonormal
-    {D : ℕ} {r : ℕ}
-    (K : Fin r → Matrix (Fin D) (Fin D) ℂ)
-    (K' : Fin r → Matrix (Fin D) (Fin D) ℂ)
+    {d d' r : ℕ}
+    (K K' : Fin r → Matrix (Fin d') (Fin d) ℂ)
     (U : Matrix (Fin r) (Fin r) ℂ)
     (hK : ∀ j, K j = ∑ l, U j l • K' l)
     (horthK : ∀ i j : Fin r,

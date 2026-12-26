@@ -2,8 +2,7 @@
 \label{sec:spectral_power_projection}
 
 The power approximation of~\cite{Landau2013PolynomialTime} is a spectral
-construction. Locality enters the separate expansion and Schmidt-rank
-estimates.
+construction. Locality enters only in the expansion and the Schmidt-rank estimates.
 
 \begin{theorem}[Power approximation at an isolated ground energy]
     \label{thm:spectral_power_ground_projection}
@@ -11,25 +10,23 @@ estimates.
     \leanok
     \uses{def:closed_threshold_projection}
     Let $H$ be a Hermitian matrix with
-    \begin{align}
+    \begin{align*}
         \operatorname{spec}(H)\subseteq\{E_0\}\cup[E_1,M],
         \qquad E_0<E_1\le M.
-    \end{align}
+    \end{align*}
     Let $P=1-\boldsymbol{1}_{[E_1,\infty)}(H)$ be the spectral projection
     at $E_0$, which may be zero, and set
-    \begin{align}
+    \begin{align*}
         B=\frac{M\,1-H}{M-E_0},\qquad
         A_m=B^m,\qquad
         \rho=\frac{M-E_1}{M-E_0}.
-    \end{align}
+    \end{align*}
     Then $0\le\rho<1$, $B\ge0$, and, for every integer $m\ge0$,
-    \begin{align}
+    \begin{align*}
         A_m\ge0,\qquad A_mP=PA_m=P,\qquad
         \|A_m-P\|\le\rho^m,\qquad \|A_m\|\le1.
-    \end{align}
-    If $P\ne0$, then $\|A_m\|=1$. These statements allow an empty
-    matrix index set and arbitrary multiplicity of the ground energy.
-    At $m=0$, the error bound is $\|1-P\|\le1$, including when $\rho=0$.
+    \end{align*}
+    If $P\ne0$, then $\|A_m\|=1$. Here $\rho^0=1$, also when $\rho=0$.
 \end{theorem}
 
 \begin{proof}
@@ -46,32 +43,6 @@ estimates.
     $0<\|P\|=\|A_mP\|\le\|A_m\|\|P\|$, so $\|A_m\|\ge1$.
 \end{proof}
 
-\begin{corollary}[A logarithmic power threshold]
-    \label{cor:spectral_power_log_threshold}
-    \lean{Matrix.IsHermitian.norm_power_sub_projection_le_of_log_threshold}
-    \leanok
-    \uses{thm:spectral_power_ground_projection}
-    With the hypotheses and notation of
-    Theorem~\ref{thm:spectral_power_ground_projection}, let $\eta>0$.
-    If the integer $m\ge0$ satisfies
-    \begin{align}
-        m\ge\frac{M-E_0}{E_1-E_0}\log\frac1\eta,
-    \end{align}
-    then $\|A_m-P\|\le\eta$.
-\end{corollary}
-
-\begin{proof}
-    \leanok
-    \uses{thm:spectral_power_ground_projection}
-    Put $a=M-E_0$ and $\delta=E_1-E_0$. Then $0<\delta\le a$.
-    Since $1-x\le e^{-x}$,
-    \begin{align}
-        \rho^m=\left(1-\frac\delta a\right)^m
-        \le\exp\left(-\frac{m\delta}{a}\right)\le\eta.
-    \end{align}
-    Apply Theorem~\ref{thm:spectral_power_ground_projection}.
-\end{proof}
-
 \begin{theorem}[Identification from a global gap]
     \label{thm:global_gap_ground_projection}
     \lean{Matrix.IsHermitian.complement_spectralProjectionGE_eq_rankOne}
@@ -79,16 +50,15 @@ estimates.
     \uses{def:closed_threshold_projection}
     Let $H$ be Hermitian, let $\Omega$ be a unit vector with
     $H\Omega=E_0\Omega$, and let $\Delta>0$. Suppose that
-    \begin{align}
+    \begin{align*}
         H-E_0\,1\ge\Delta
           \bigl(1-|\Omega\rangle\langle\Omega|\bigr).
-    \end{align}
+    \end{align*}
     Then
-    \begin{align}
+    \begin{align*}
         1-\boldsymbol{1}_{[E_0+\Delta,\infty)}(H)
         =|\Omega\rangle\langle\Omega|.
-    \end{align}
-    The identity also holds in one dimension for every positive $\Delta$.
+    \end{align*}
 \end{theorem}
 
 \begin{proof}
@@ -102,89 +72,6 @@ estimates.
     the vectors in the second case.
 \end{proof}
 
-\begin{theorem}[The power estimate for positive contraction terms]
-    \label{thm:physical_power_filter}
-    \lean{Matrix.power_filter_spec_of_posSemidef_terms}
-    \leanok
-    Let $H=\sum_{i\in\mathcal I}h_i$, where $\mathcal I$ is finite and
-    $0\le h_i\le1$. Put $N=|\mathcal I|+1$.
-    Let $\Omega$ be a unit vector satisfying
-    \begin{align*}
-        H\Omega=E_0\Omega, \\
-        H-E_0\,1\ge\Delta(1-|\Omega\rangle\langle\Omega|),
-    \end{align*}
-    where $\Delta>0$ and $E_0+\Delta\in\operatorname{spec}(H)$.
-    For every integer $m\ge0$, define
-    \begin{align*}
-        A_m=\left(\frac{1-H/N}{1-E_0/N}\right)^m, \\
-        r=\frac{1-(E_0+\Delta)/N}{1-E_0/N}.
-    \end{align*}
-    Then
-    \begin{align*}
-        A_m\ge0, \\
-        \|A_m\|=1, \\
-        A_m\Omega=\Omega, \\
-        \|A_m-|\Omega\rangle\langle\Omega|\|\le r^m.
-    \end{align*}
-    Every unit vector $\psi$ orthogonal to $\Omega$ satisfies
-    \begin{align*}
-        \|A_m\psi\|\le r^m, \\
-        |\langle\psi,A_m\psi\rangle|\le r^m.
-    \end{align*}
-    This is the spectral estimate of~\cite{Landau2013PolynomialTime},
-    equation e:cutdown, with the actual first excited energy $E_0+\Delta$.
-    For its chain of $N$ sites, $\mathcal I$ indexes the $N-1$ physical
-    interactions. Spatial locality is unnecessary for this estimate.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:spectral_power_ground_projection,thm:global_gap_ground_projection,
-        thm:gaussian_gap_dichotomy}
-    Summing $h_i\le1$ gives $H\le(N-1)1$. Gap attainment therefore implies
-    $E_0<E_0+\Delta\le N-1<N$, so the normalizing denominator is positive.
-    The global gap dichotomy puts the spectrum in
-    $\{E_0\}\cup[E_0+\Delta,N]$.
-    Apply Theorem~\ref{thm:spectral_power_ground_projection} with $M=N$,
-    and identify its ground projection by
-    Theorem~\ref{thm:global_gap_ground_projection}.
-    The identities
-    \begin{align*}
-        \frac{1-H/N}{1-E_0/N}=\frac{N\,1-H}{N-E_0}, \\
-        r=\frac{N-(E_0+\Delta)}{N-E_0}
-    \end{align*}
-    identify the power and its rate. The ground projection fixes $\Omega$
-    and is nonzero, giving norm one and $A_m\Omega=\Omega$.
-    It annihilates an orthogonal vector $\psi$, so the operator-norm
-    estimate gives $\|A_m\psi\|\le r^m$. Cauchy--Schwarz gives the last bound.
-\end{proof}
-
-\begin{corollary}[Physical power approximation at a prescribed accuracy]
-    \label{cor:physical_power_filter_accuracy}
-    \lean{Matrix.norm_power_filter_sub_ground_le_of_log_threshold}
-    \leanok
-    \uses{thm:physical_power_filter}
-    Under the hypotheses and notation of Theorem~\ref{thm:physical_power_filter},
-    let $\eta>0$ and suppose that the integer $m\ge0$ satisfies
-    \begin{align*}
-        m\ge\frac{N-E_0}{\Delta}\log\frac1\eta.
-    \end{align*}
-    Then $\|A_m-|\Omega\rangle\langle\Omega|\|\le\eta$.
-    No upper restriction on $\eta$ is required; at $\eta=1$, $m=0$ is allowed.
-\end{corollary}
-\begin{proof}
-    \leanok
-    \uses{cor:spectral_power_log_threshold,thm:global_gap_ground_projection,
-        thm:gaussian_gap_dichotomy}
-    The local upper bounds and global gap put the spectrum in
-    $\{E_0\}\cup[E_0+\Delta,N]$.
-    Apply Corollary~\ref{cor:spectral_power_log_threshold} with
-    $M=N$ and $E_1=E_0+\Delta$, so $E_1-E_0=\Delta$.
-    The scalar normalization in the preceding proof identifies the actual
-    power, and Theorem~\ref{thm:global_gap_ground_projection} identifies
-    its ground projection with $|\Omega\rangle\langle\Omega|$.
-\end{proof}
-
 \begin{theorem}[The power estimate from a lower bound on the gap]
     \label{thm:physical_power_filter_lower_gap}
     \lean{Matrix.power_filter_exp_spec_of_posSemidef_terms}
@@ -193,12 +80,11 @@ estimates.
     Hilbert space, where $\mathcal I$ is finite and $0\le h_i\le1$.
     Put $N=|\mathcal I|+1$. Let $\Omega$ be a unit vector, let
     $E_0\in\mathbb R$, and let $\Delta>0$ satisfy
-    \begin{align}
-        H\Omega&=E_0\Omega, \label{eq:lower_gap_ground_vector}\\
+    \begin{align*}
+        H\Omega&=E_0\Omega,\\
         H-E_0\,1&\ge\Delta(1-P),\qquad
         P=|\Omega\rangle\langle\Omega|.
-        \label{eq:lower_gap_inequality}
-    \end{align}
+    \end{align*}
     Define $T=(1-H/N)/(1-E_0/N)$. For every integer $m\ge0$, put
     $\varepsilon_m=\exp(-m\Delta/(N-E_0))$. Then
     \begin{align}
@@ -208,14 +94,12 @@ estimates.
         \label{eq:lower_gap_power_error}
     \end{align}
     Every unit vector $\psi$ orthogonal to $\Omega$ satisfies
-    \begin{align}
+    \begin{align*}
         \|T^m\psi\|&\le\varepsilon_m, &
         |\langle\psi,T^m\psi\rangle|&\le\varepsilon_m.
-    \end{align}
+    \end{align*}
     The normalization of $T$ is the one in
     \cite{Landau2013PolynomialTime}, equation e:cutdown.
-    This auxiliary estimate requires only a lower bound on the gap:
-    $E_0+\Delta$ need not belong to the spectrum.
 \end{theorem}
 
 \begin{proof}
@@ -261,39 +145,11 @@ estimates.
 \begin{proof}
     \leanok
     \uses{thm:physical_power_filter_lower_gap}
-    The positive denominator $a=N-E_0$ and $\Delta>0$
-    turn~(\ref{eq:lower_gap_log_threshold}) into
-    $-m\Delta/a\le\log\eta$. Thus
-    $\exp(-m\Delta/a)\le\eta$, and
-    Theorem~\ref{thm:physical_power_filter_lower_gap} applies.
+    By~(\ref{eq:lower_gap_log_threshold}), $\exp(-m\Delta/(N-E_0))\le\eta$; apply
+    Theorem~\ref{thm:physical_power_filter_lower_gap}.
 \end{proof}
 
-\begin{theorem}[A natural power for every positive accuracy]
-    \label{thm:physical_power_filter_lower_gap_ceil}
-    \lean{Matrix.norm_power_filter_sub_ground_le_at_lower_gap_ceil}
-    \leanok
-    \uses{thm:physical_power_filter_lower_gap_accuracy}
-    Under the hypotheses and notation of
-    Theorem~\ref{thm:physical_power_filter_lower_gap}, let $\eta>0$ and put
-    \begin{align}
-        m=\left\lceil\frac{N-E_0}{\Delta}\log\frac1\eta
-          \right\rceil_{\mathbb N},
-    \end{align}
-    where $\lceil x\rceil_{\mathbb N}$ denotes the least nonnegative
-    integer greater than or equal to $x$. Then $\|T^m-P\|\le\eta$.
-    When $\eta\ge1$, this choice gives $m=0$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:physical_power_filter_lower_gap_accuracy}
-    By definition of the natural ceiling,
-    $m\ge (N-E_0)\Delta^{-1}\log(1/\eta)$.
-    Apply Theorem~\ref{thm:physical_power_filter_lower_gap_accuracy}.
-\end{proof}
-
-
-\begin{lemma}[Functional calculus on the actual eigenbasis]
+\begin{lemma}[Functional calculus on the eigenbasis]
     \label{lem:hermitian_cfc_eigenbasis_action}
     \lean{Matrix.IsHermitian.cfc_mulVec_eigenvectorBasis}
     \leanok
@@ -315,12 +171,10 @@ estimates.
     The canonical spectral projection
     $P=1-\boldsymbol1_{[E_1,\infty)}(H)$ is the orthogonal projection
     onto the span $G$ of all eigenvectors with eigenvalue at most $\mu$.
-    The space $G$ may have arbitrary dimension, including zero.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:hermitian_cfc_eigenbasis_action}
-    Both projections agree on the actual orthonormal eigenbasis.
-    They fix its vectors at energy $\mu$ and annihilate every vector
+    Both projections fix the vectors of the orthonormal eigenbasis at energy $\mu$ and annihilate every vector
     at energy at least $E_1$.
 \end{proof}
 
@@ -338,17 +192,15 @@ estimates.
     \[
         \|Bx\|^2\le(1-c)\|x\|^2.
     \]
-    No simplicity assumption on the ground energy is imposed.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spectral_power_ground_projection,lem:full_isolated_ground_projection}
-    The actual spectral power estimate at exponent one gives
+    Theorem~\ref{thm:spectral_power_ground_projection} at exponent one gives
     $BP=PB=P$ and $\|B-P\|\le1-c$. These identities give the two
     invariant spaces. On $G^\perp$ one has $Px=0$, so
     $\|Bx\|\le(1-c)\|x\|$. Since $0\le1-c\le1$, squaring gives
     the stated bound.
 \end{proof}
-
 
 \begin{lemma}[Normalization of the affine filter]
     \label{lem:affine_filter_normalization}
@@ -360,5 +212,5 @@ estimates.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    Substitute $1-\mu/M=(M-\mu)/M$ and distribute the scalar action.
+    Substitute $1-\mu/M=(M-\mu)/M$.
 \end{proof}

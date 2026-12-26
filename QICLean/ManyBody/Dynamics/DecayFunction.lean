@@ -25,14 +25,16 @@ supports contain two sites `x` and `y` sum to at most `b F(d(x, y))`. The consta
 
 * `ManyBody.IsDecayFunction` — uniform summability and the convolution condition.
 * `ManyBody.HasDecayBound` — the decay condition on a family of supports with weights.
-* `ManyBody.stretchedDecayFunction` — the function `e^{-c d^α} (d + 1)^{-k}` of the distance.
-* `ManyBody.HasStretchedDecay` — the bound `f r ≤ C e^{-c r^α}`.
+* `ManyBody.stretchedDecayFunction` — the function `e^{-c d^α} (d + 1)^{-p}` of the distance.
+* `ManyBody.HasStretchedRate` — a bound `|f r| ≤ C e^{-c r^α}` for some constants.
 * `ManyBody.HasRapidDecay` — decay faster than every power of the radius.
+* `ManyBody.HasPowerDecay` — decay like a given power of the radius.
 
 ## References
 
 * Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.0842, eqs. `eq:uniint`, `eq:convc` and
-  `Fnorm`; Nachtergaele, Sims and Young, arXiv:1810.02428, Section 3.
+  `Fnorm`; Nachtergaele, Sims and Young, arXiv:1810.02428, eqs. `F:int`,
+  `F:conv` and `intnorm`.
 -/
 
 @[expose] public section
@@ -64,21 +66,26 @@ def HasDecayBound {κ : Type*} [Fintype κ] (G : SimpleGraph V) (T : κ → Fins
     (F : ℕ∞ → ℝ) (b : ℝ) : Prop :=
   ∀ x y, ∑ k with x ∈ T k ∧ y ∈ T k, β k ≤ b * F (G.edist x y)
 
-/-- **The stretched-exponential decay function** `F(d) = e^{-c d^α} (d + 1)^{-k}`, with `F(⊤) = 0`.
+/-- **The stretched-exponential decay function** `F(d) = e^{-c d^α} (d + 1)^{-p}`, with `F(⊤) = 0`.
 For `0 ≤ c` and `0 < α ≤ 1` the first factor `g` satisfies `g(d + e) ≥ g(d) g(e)`, so that `F`
 satisfies the convolution condition when the second factor does. Bachmann, Michalakis,
 Nachtergaele and Sims, arXiv:1102.0842, the remarks after eq. `eq:Fgrowth` on `F_g = g F`. -/
-noncomputable def stretchedDecayFunction (c α : ℝ) (k : ℕ) (d : ℕ∞) : ℝ :=
-  if d = ⊤ then 0 else Real.exp (-(c * (d.toNat : ℝ) ^ α)) / ((d.toNat : ℝ) + 1) ^ k
+noncomputable def stretchedDecayFunction (c α p : ℝ) (d : ℕ∞) : ℝ :=
+  if d = ⊤ then 0 else Real.exp (-(c * (d.toNat : ℝ) ^ α)) / ((d.toNat : ℝ) + 1) ^ p
 
-/-- **Stretched-exponential decay** `f r ≤ C e^{-c r^α}` of a function of the radius. -/
-def HasStretchedDecay (f : ℕ → ℝ) (C c α : ℝ) : Prop :=
-  ∀ r : ℕ, f r ≤ C * Real.exp (-(c * (r : ℝ) ^ α))
+/-- **Stretched-exponential rate**: `|f r| ≤ C e^{-c r^α}` for some `C` and some `c > 0`. -/
+def HasStretchedRate (f : ℕ → ℝ) (α : ℝ) : Prop :=
+  ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧ ∀ r : ℕ, |f r| ≤ C * Real.exp (-(c * (r : ℝ) ^ α))
 
 /-- **Rapid decay**: `f` decreases faster than every power of the radius. Michalakis and Zwolak,
 arXiv:1109.1588, leave the rate of a "rapidly decaying function" open after Definition
 `defn:perturbation`; this is the reading used for the local indistinguishability. -/
 def HasRapidDecay (f : ℕ → ℝ) : Prop :=
   ∀ q : ℕ, ∃ C : ℝ, ∀ r : ℕ, |f r| ≤ C / ((r : ℝ) + 1) ^ q
+
+/-- **Power decay**: `|f r| ≤ C (r + 1)^{-p}` for some `C`. Rapid decay is power decay with every
+exponent. -/
+def HasPowerDecay (f : ℕ → ℝ) (p : ℝ) : Prop :=
+  ∃ C : ℝ, ∀ r : ℕ, |f r| ≤ C / ((r : ℝ) + 1) ^ p
 
 end ManyBody

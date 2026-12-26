@@ -124,7 +124,7 @@ theorem dual_left_norm_trace (U : unitary (Matrix ι ι ℂ))
       apply mul_le_mul_of_nonneg_left _ (hw i)
       calc
         _ ≤ ‖(U : Matrix ι ι ℂ).conjTranspose * A * R.conjTranspose‖ :=
-          l2_opNorm_entry_le _ i i
+          norm_apply_le_l2_opNorm _ i i
         _ ≤ ‖(U : Matrix ι ι ℂ).conjTranspose * A‖ * ‖R.conjTranspose‖ := norm_mul_le _ _
         _ = ‖A‖ * ‖R‖ := by
           rw [l2_opNorm_conjTranspose]
@@ -261,7 +261,7 @@ theorem hsSquare_mul_le_left (A B : Matrix ι ι ℂ) (hA : ‖A‖ ≤ 1) :
   have hcol (j : ι) : (∑ i, ‖(A * B) i j‖ ^ 2) ≤ ∑ i, ‖B i j‖ ^ 2 := by
     let x : EuclideanSpace ℂ ι := WithLp.toLp 2 (fun i => B i j)
     have hh := Matrix.l2_opNorm_mulVec A x
-    have he : (EuclideanSpace.equiv ι ℂ).symm (A.mulVec x.ofLp) =
+    have he : WithLp.toLp 2 (A.mulVec x.ofLp) =
         WithLp.toLp 2 (fun i => (A * B) i j) := by
       ext i; rfl
     rw [he] at hh

@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import QICLean.Channel.Positive.Examples
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Order.InverseCompressionLowerPin
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
@@ -26,8 +27,8 @@ The proof reduces positivity to the rank-one case: a positive semidefinite
 matrix is a sum of rank-one outer products `v vᴴ`, and on such a matrix
 `T_BH(v vᴴ) = ‖v‖² I - v vᴴ - w wᴴ`, where `w = U *ᵥ star v` applies `U` to the
 entrywise conjugate of `v`.  The two vectors `v` and `w` are orthogonal (by
-antisymmetry of `U`) and `‖w‖ ≤ ‖v‖` (by the contraction property), so the
-quadratic form is nonnegative by a two-vector form of Bessel's inequality.
+antisymmetry of `U`) and `‖w‖ ≤ ‖v‖` (by the contraction property), so the matrix `T`
+with columns `v` and `w` satisfies `Tᴴ T ≤ ‖v‖² I`, hence `v vᴴ + w wᴴ = T Tᴴ ≤ ‖v‖² I`.
 
 The `n`-positivity threshold is not treated here; only positivity is
 established. Indecomposability of `T_BH` for antisymmetric unitary `U` in
@@ -152,111 +153,48 @@ theorem breuerHallMap_zero (d : ℕ) :
 /-- On a rank-one outer product `v vᴴ`, the Breuer-Hall map is positive
 semidefinite.  This is the key step in the positivity proof: with
 `w = U *ᵥ star v` the image under `U` of the entrywise conjugate of `v`, the
-image is `‖v‖² I - v vᴴ - w wᴴ`, whose quadratic form is nonnegative by the
-two-vector Bessel inequality applied to the orthogonal pair `v ⟂ w` with
-`‖w‖ ≤ ‖v‖`. -/
+image is `‖v‖² I - v vᴴ - w wᴴ = ‖v‖² I - T Tᴴ`, where the columns of `T` are the
+orthogonal vectors `v` and `w` with `‖w‖ ≤ ‖v‖`, so that `Tᴴ T ≤ ‖v‖² I`. -/
 theorem breuerHallMap_vecMulVec_posSemidef (U : Matrix (Fin d) (Fin d) ℂ)
     (hUanti : Uᵀ = -U) (hUcontr : Uᴴ * U ≤ 1) (v : Fin d → ℂ) :
     (breuerHallMap U (Matrix.vecMulVec v (star v))).PosSemidef := by
-  classical
-  set p : Fin d → ℂ := U *ᵥ star v with hp
-  set A : Matrix (Fin d) (Fin d) ℂ := Matrix.vecMulVec v (star v) with hA
-  set B : Matrix (Fin d) (Fin d) ℂ := Matrix.vecMulVec p (star p) with hB
-  -- the image is `tr A • 1 - A - B`
-  have hUterm : U * Aᵀ * Uᴴ = B := by
-    rw [hA, Matrix.transpose_vecMulVec, Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, hB, hp,
-      Matrix.vecMul_conjTranspose]
-  have hM : breuerHallMap U A = Matrix.trace A • (1 : Matrix (Fin d) (Fin d) ℂ) - A - B := by
-    rw [breuerHallMap_apply, hUterm]
-  rw [hM]
-  -- inner-product avatars
-  set V : EuclideanSpace ℂ (Fin d) := WithLp.toLp 2 v with hV
-  set P : EuclideanSpace ℂ (Fin d) := WithLp.toLp 2 p with hP
-  have bridge : ∀ a b : Fin d → ℂ,
-      star a ⬝ᵥ b = ⟪(WithLp.toLp 2 a : EuclideanSpace ℂ (Fin d)), WithLp.toLp 2 b⟫_ℂ := by
-    intro a b
-    rw [EuclideanSpace.inner_toLp_toLp]
-    exact dotProduct_comm (star a) b
-  -- orthogonality `v ⟂ U *ᵥ star v`
-  have hzero : star v ⬝ᵥ (U *ᵥ star v) = 0 := by
-    have key : star v ⬝ᵥ (U *ᵥ star v) = -(star v ⬝ᵥ (U *ᵥ star v)) := by
-      calc star v ⬝ᵥ (U *ᵥ star v)
-          = (star v ᵥ* U) ⬝ᵥ star v := dotProduct_mulVec (star v) U (star v)
-        _ = (Uᵀ *ᵥ star v) ⬝ᵥ star v := by rw [← Matrix.mulVec_transpose]
-        _ = ((-U) *ᵥ star v) ⬝ᵥ star v := by rw [hUanti]
-        _ = -((U *ᵥ star v) ⬝ᵥ star v) := by rw [Matrix.neg_mulVec, neg_dotProduct]
-        _ = -(star v ⬝ᵥ (U *ᵥ star v)) := by rw [dotProduct_comm]
-    rwa [eq_neg_iff_add_eq_zero, add_self_eq_zero] at key
-  have horth : ⟪V, P⟫_ℂ = 0 := by
-    rw [hV, hP, ← bridge v p, hp]; exact hzero
-  -- contraction bound `‖U *ᵥ star v‖ ≤ ‖v‖`
-  have hPV : ‖P‖ ≤ ‖V‖ := by
-    have hpsd : (1 - Uᴴ * U).PosSemidef := by rw [← Matrix.le_iff]; exact hUcontr
-    have hquad : (0 : ℂ) ≤ star (star v) ⬝ᵥ ((1 - Uᴴ * U) *ᵥ star v) :=
-      hpsd.dotProduct_mulVec_nonneg _
-    have hval : star (star v) ⬝ᵥ ((1 - Uᴴ * U) *ᵥ star v) = v ⬝ᵥ star v - star p ⬝ᵥ p := by
-      rw [star_star, Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub,
-        ← Matrix.mulVec_mulVec, hp]
-      congr 1
-      rw [dotProduct_mulVec, Matrix.vecMul_conjTranspose]
-    rw [hval] at hquad
-    have hre : (star p ⬝ᵥ p).re ≤ (v ⬝ᵥ star v).re := by
-      have hle := (Complex.le_def.mp hquad).1
-      simpa using hle
-    have hnP : ‖P‖ ^ 2 = (star p ⬝ᵥ p).re := by
-      rw [hP, ← inner_self_eq_norm_sq (𝕜 := ℂ), EuclideanSpace.inner_toLp_toLp,
-        dotProduct_comm p (star p)]
-      rfl
-    have hnV : ‖V‖ ^ 2 = (v ⬝ᵥ star v).re := by
-      rw [hV, ← inner_self_eq_norm_sq (𝕜 := ℂ), EuclideanSpace.inner_toLp_toLp]
-      rfl
-    have hsq : ‖P‖ ^ 2 ≤ ‖V‖ ^ 2 := by rw [hnP, hnV]; exact hre
-    nlinarith only [hre, hnP, hnV, norm_nonneg V]
-  -- now show PSD via the quadratic form
-  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ ?_
-  · -- Hermitian
-    have hAherm : A.IsHermitian := (Matrix.posSemidef_vecMulVec_self_star v).1
-    have hcSA : IsSelfAdjoint (Matrix.trace A) := by
-      rw [isSelfAdjoint_iff, ← Matrix.trace_conjTranspose, hAherm]
-    exact ((isHermitian_one.smul hcSA).sub hAherm).sub
-      (Matrix.posSemidef_vecMulVec_self_star p).1
-  · intro w
-    set W : EuclideanSpace ℂ (Fin d) := WithLp.toLp 2 w with hW
-    -- expand the quadratic form
-    have hQ : star w ⬝ᵥ ((Matrix.trace A • (1 : Matrix (Fin d) (Fin d) ℂ) - A - B) *ᵥ w) =
-        Matrix.trace A * (star w ⬝ᵥ w) - (star v ⬝ᵥ w) * (star w ⬝ᵥ v)
-          - (star p ⬝ᵥ w) * (star w ⬝ᵥ p) := by
-      rw [Matrix.sub_mulVec, Matrix.sub_mulVec, dotProduct_sub, dotProduct_sub,
-        Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_smul, smul_eq_mul, hA, hB,
-        star_dotProduct_vecMulVec_mulVec, star_dotProduct_vecMulVec_mulVec]
-    rw [hQ]
-    -- rewrite trace and overlaps as inner products
-    have htr : Matrix.trace A = ⟪V, V⟫_ℂ := by
-      rw [hA, Matrix.trace_vecMulVec, hV, EuclideanSpace.inner_toLp_toLp]
-    have h1 : star v ⬝ᵥ w = ⟪V, W⟫_ℂ := by rw [hV, hW]; exact bridge v w
-    have h2 : star w ⬝ᵥ v = ⟪W, V⟫_ℂ := by rw [hV, hW]; exact bridge w v
-    have h3 : star w ⬝ᵥ w = ⟪W, W⟫_ℂ := by rw [hW]; exact bridge w w
-    have h4 : star p ⬝ᵥ w = ⟪P, W⟫_ℂ := by rw [hP, hW]; exact bridge p w
-    have h5 : star w ⬝ᵥ p = ⟪W, P⟫_ℂ := by rw [hP, hW]; exact bridge w p
-    rw [htr, h1, h2, h3, h4, h5]
-    -- collapse the products of conjugate inner products to squared norms
-    have hVV : ⟪V, V⟫_ℂ = ((‖V‖ ^ 2 : ℝ) : ℂ) := by
-      rw [inner_self_eq_norm_sq_to_K (𝕜 := ℂ)]; norm_cast
-    have hWW : ⟪W, W⟫_ℂ = ((‖W‖ ^ 2 : ℝ) : ℂ) := by
-      rw [inner_self_eq_norm_sq_to_K (𝕜 := ℂ)]; norm_cast
-    have e1 : ⟪V, V⟫_ℂ * ⟪W, W⟫_ℂ = ((‖V‖ ^ 2 * ‖W‖ ^ 2 : ℝ) : ℂ) := by
-      rw [hVV, hWW]; push_cast; ring
-    have e2 : ⟪V, W⟫_ℂ * ⟪W, V⟫_ℂ = ((‖⟪V, W⟫_ℂ‖ ^ 2 : ℝ) : ℂ) := by
-      rw [← inner_conj_symm W V, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-    have e3 : ⟪P, W⟫_ℂ * ⟪W, P⟫_ℂ = ((‖⟪P, W⟫_ℂ‖ ^ 2 : ℝ) : ℂ) := by
-      rw [← inner_conj_symm W P, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-    rw [e1, e2, e3,
-      show ((‖V‖ ^ 2 * ‖W‖ ^ 2 : ℝ) : ℂ) - ((‖⟪V, W⟫_ℂ‖ ^ 2 : ℝ) : ℂ)
-          - ((‖⟪P, W⟫_ℂ‖ ^ 2 : ℝ) : ℂ)
-        = ((‖V‖ ^ 2 * ‖W‖ ^ 2 - ‖⟪V, W⟫_ℂ‖ ^ 2 - ‖⟪P, W⟫_ℂ‖ ^ 2 : ℝ) : ℂ) by push_cast; ring]
-    rw [Complex.zero_le_real]
-    have hbessel := orthogonal_two_inner_normSq_le horth hPV W
-    linarith
+  set w := U *ᵥ star v with hw
+  have hvw : star v ⬝ᵥ w = 0 := by
+    have h : star v ⬝ᵥ w = -(star v ⬝ᵥ w) := by
+      conv_lhs => rw [hw, dotProduct_mulVec, ← mulVec_transpose, hUanti, neg_mulVec,
+        neg_dotProduct, dotProduct_comm]
+    exact self_eq_neg.1 h
+  have hle : star w ⬝ᵥ w ≤ star v ⬝ᵥ v := by
+    have h := (Matrix.le_iff.1 hUcontr).dotProduct_mulVec_nonneg (star v)
+    rw [sub_mulVec, one_mulVec, dotProduct_sub, sub_nonneg, star_star, ← mulVec_mulVec,
+      dotProduct_mulVec, vecMul_conjTranspose] at h
+    rwa [dotProduct_comm v] at h
+  -- The matrix with columns `v` and `w` has Gram matrix `diag(‖v‖², ‖w‖²) ≤ ‖v‖²`.
+  set c : ℝ := (star v ⬝ᵥ v).re
+  have hc : ((c : ℝ) : ℂ) = star v ⬝ᵥ v :=
+    (Complex.eq_re_of_ofReal_le (dotProduct_star_self_nonneg v)).symm
+  let T : Matrix (Fin d) (Fin 2) ℂ := of fun a i ↦ ![v a, w a] i
+  have hT : Tᴴ * T = diagonal ![star v ⬝ᵥ v, star w ⬝ᵥ w] := by
+    have hwv : star w ⬝ᵥ v = 0 := by
+      rw [star_dotProduct, hvw, star_zero]
+    ext i j
+    fin_cases i <;> fin_cases j
+    · rfl
+    · exact hvw
+    · exact hwv
+    · rfl
+  have h := mul_conjTranspose_le_smul_one_of_conjTranspose_mul_le T (c := c)
+    (Complex.nonneg_iff.1 (dotProduct_star_self_nonneg v)).1 (by
+    rw [hT, Matrix.le_iff, ← diagonal_one, ← diagonal_smul, diagonal_sub, posSemidef_diagonal_iff]
+    simpa [Fin.forall_fin_two, hc] using hle)
+  rw [Matrix.le_iff] at h
+  convert h using 1
+  have hTT : T * Tᴴ = vecMulVec v (star v) + vecMulVec w (star w) := by
+    ext a b
+    simp [T, Matrix.mul_apply, Fin.sum_univ_two, vecMulVec_apply]
+  rw [hTT, breuerHallMap_apply, transpose_vecMulVec, mul_vecMulVec, vecMulVec_mul,
+    vecMul_conjTranspose, trace_vecMulVec, dotProduct_comm v, ← hc, sub_sub]
+  rfl
 
 /-! ## Positivity of the Breuer-Hall map -/
 

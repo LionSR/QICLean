@@ -178,24 +178,6 @@ theorem exists_orthonormalBasis_orthogonal_sum (K : Submodule 𝕜 E)
   · simpa only [Module.Basis.coe_toOrthonormalBasis] using hl
   · simpa only [Module.Basis.coe_toOrthonormalBasis] using hr
 
-/-- The same combined basis with finite-dimensional indices. The displayed equivalence
-identifies each basis vector with its original vector on one of the two summands.
-Hastings, arXiv:cond-mat/0508554v3, `proj3new.tex`, lines 1695–1708. -/
-theorem exists_orthonormalBasis_orthogonal_sum_fin (K : Submodule 𝕜 E)
-    (u : OrthonormalBasis α 𝕜 K) (v : OrthonormalBasis β 𝕜 Kᗮ) :
-    ∃ (b : OrthonormalBasis (Fin (Module.finrank 𝕜 E)) 𝕜 E)
-      (e : Fin (Module.finrank 𝕜 E) ≃ α ⊕ β),
-      ∀ a, b a = Sum.elim (fun c => (u c : E)) (fun c => (v c : E)) (e a) := by
-  classical
-  obtain ⟨b, hl, hr⟩ := exists_orthonormalBasis_orthogonal_sum K u v
-  let e : α ⊕ β ≃ Fin (Module.finrank 𝕜 E) :=
-    Fintype.equivFinOfCardEq (Module.finrank_eq_card_basis b.toBasis).symm
-  refine ⟨b.reindex e, e.symm, fun a => ?_⟩
-  rw [OrthonormalBasis.reindex_apply]
-  cases h : e.symm a with
-  | inl c => exact hl c
-  | inr c => exact hr c
-
 /-- A matrix element between complementary orthogonal subspaces is bounded by the norm
 of the corresponding cross compression. Hastings, arXiv:cond-mat/0508554v3,
 `proj3new.tex`, lines 1695–1708. -/
@@ -324,56 +306,6 @@ theorem le_sqrt_mul_of_le_spread {x ρ C f : ℝ} (hx : 0 ≤ x) (hC : 0 ≤ C)
     rw [mul_pow, Real.sq_sqrt hC]
     linarith [mul_le_mul_of_nonneg_right hspread hx]
   exact (pow_le_pow_iff_left₀ hx (mul_nonneg (Real.sqrt_nonneg _) hf) two_ne_zero).mp hsq
-
-/-- The triangle inequality preserves exponential decay through the anchor of a split.
-Hastings, arXiv:cond-mat/0508554v3, lines 1698–1708. -/
-theorem exp_dist_half_mul_le {ι : Type*} [PseudoMetricSpace ι] {γ : ℝ}
-    (hγ : 0 ≤ γ) (i j k : ι) :
-    Real.exp (-(γ * dist i j) / 2) * Real.exp (-(γ * dist j k) / 2) ≤
-      Real.exp (-(γ * dist i k) / 2) := by
-  rw [← Real.exp_add]
-  apply Real.exp_le_exp.mpr
-  nlinarith [mul_le_mul_of_nonneg_left (dist_triangle i j k) hγ]
-
-/-- Compressing after a spectral split preserves a uniform exponential commutator
-estimate, with half the decay rate. Hastings, arXiv:cond-mat/0508554v3, lines 1698–1708. -/
-theorem norm_commutator_compression_le_exp {A ι : Type*} [NormedRing A]
-    [PseudoMetricSpace ι] (P : A) (hPP : P * P = P) (hP : ‖P‖ ≤ 1)
-    (B : ι → A) (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) {C D γ : ℝ}
-    (hC : 0 ≤ C) (hD : 0 ≤ D) (hγ : 0 ≤ γ) (j : ι)
-    (hcomm : ∀ i k, ‖B i * B k - B k * B i‖ ≤
-      C * w i * w k * Real.exp (-(γ * dist i k)))
-    (hcross : ∀ i, ‖P * B i * (1 - P)‖ ≤
-      D * w i * Real.exp (-(γ * dist i j) / 2))
-    (hcross' : ∀ i, ‖(1 - P) * B i * P‖ ≤
-      D * w i * Real.exp (-(γ * dist i j) / 2)) (i k : ι) :
-    ‖P * B i * P * (P * B k * P) - P * B k * P * (P * B i * P)‖ ≤
-      (C + 2 * D ^ 2) * w i * w k * Real.exp (-(γ * dist i k) / 2) := by
-  have hprod (a b : ι) :
-      ‖P * B a * (1 - P)‖ * ‖(1 - P) * B b * P‖ ≤
-        D ^ 2 * w a * w b * Real.exp (-(γ * dist a b) / 2) := by
-    have hwa := hw a
-    have hwb := hw b
-    calc
-      _ ≤ (D * w a * Real.exp (-(γ * dist a j) / 2)) *
-          (D * w b * Real.exp (-(γ * dist b j) / 2)) :=
-        mul_le_mul (hcross a) (hcross' b) (norm_nonneg _) (by positivity)
-      _ = (D ^ 2 * w a * w b) *
-          (Real.exp (-(γ * dist a j) / 2) * Real.exp (-(γ * dist j b) / 2)) := by
-        rw [dist_comm b j]
-        ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left (exp_dist_half_mul_le hγ a j b) (by positivity)
-  have hwi := hw i
-  have hwk := hw k
-  have hdecay : Real.exp (-(γ * dist i k)) ≤ Real.exp (-(γ * dist i k) / 2) := by
-    apply Real.exp_le_exp.mpr
-    linarith [mul_nonneg hγ (dist_nonneg (x := i) (y := k))]
-  have hc := (hcomm i k).trans
-    (mul_le_mul_of_nonneg_left hdecay (by positivity : 0 ≤ C * w i * w k))
-  have h1 := hprod i k
-  have h2 := hprod k i
-  rw [dist_comm k i] at h2
-  exact (norm_commutator_compression_le P (B i) (B k) hPP hP).trans (by linarith)
 
 /-- An adjacent gap is at least the total spread divided by the number of gaps.
 Hastings, arXiv:cond-mat/0508554v3, lines 1698–1708. -/

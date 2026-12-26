@@ -40,7 +40,6 @@ Then K_{D-1}(K, φ) = ℂ^D.
 - `cumulativeVectorSpan_stable`: If K_n = K_{n+1} then K_m = K_n for m ≥ n
 - `phi_mem_cumulativeVectorSpan`: the anchor vector lies in K_n for all n
 - `cumulativeVectorSpan_finrank_le`: dim(K_n) ≤ D
-- `cumulativeVectorSpan_finrank_strict_mono`: strict inclusion → strict dim growth
 - `eigenvector_spreading_of_cumulativeSpan_eq_top`: fullness by step D - 1
 
 ## References
@@ -208,16 +207,6 @@ theorem cumulativeVectorSpan_finrank_le
       ≤ Module.finrank ℂ (Fin D → ℂ) := Submodule.finrank_le _
     _ = D := Module.finrank_fin_fun ℂ
 
-/-- If K_n < K_{n+1} (strict inclusion), dim(K_{n+1}) > dim(K_n). -/
-theorem cumulativeVectorSpan_finrank_strict_mono
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (φ : Fin D → ℂ) {n : ℕ}
-    (h : cumulativeVectorSpan K φ n < cumulativeVectorSpan K φ (n + 1)) :
-    Module.finrank ℂ (cumulativeVectorSpan K φ n) <
-    Module.finrank ℂ (cumulativeVectorSpan K φ (n + 1)) := by
-  have : FiniteDimensional ℂ ↥(cumulativeVectorSpan K φ (n + 1)) :=
-    FiniteDimensional.finiteDimensional_submodule _
-  exact Submodule.finrank_lt_finrank_of_lt h
-
 /-! ### Full matrix span implies full cumulative vector span -/
 
 /-- If `cumulativeSpan K N = ⊤` (all D×D matrices are linear combinations
@@ -289,7 +278,7 @@ private theorem cumulativeVectorSpan_dim_growth
         have hlt : cumulativeVectorSpan K φ k <
             cumulativeVectorSpan K φ (k + 1) :=
           lt_of_le_of_ne (cumulativeVectorSpan_mono K φ k) hstab
-        have := cumulativeVectorSpan_finrank_strict_mono K φ hlt
+        have := Submodule.finrank_lt_finrank_of_lt hlt
         omega
 
 /-- The initial subspace K_0 contains φ, so if φ ≠ 0 then dim(K_0) ≥ 1. -/

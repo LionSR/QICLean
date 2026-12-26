@@ -17,7 +17,13 @@
     permutation of the configurations of $V$. For every $\varphi$, the monomial
     matrix $M(\sigma,\varphi)$ placed along $w$, with the identity outside the
     image, is the monomial matrix $M(\sigma_w,\varphi_w)$ with
-    $\varphi_w(c)=\varphi(c\circ w)$.
+    $\varphi_w(c)=\varphi(c\circ w)$:
+    \begin{tntensors}
+        \tndeclare{M}{gate, orange}
+    \end{tntensors}
+    \begin{tnmath}
+        \[ \tn{ M(\sigma,\varphi) : up=w(W) & | : up=V\setminus w(W) } = \tn{ M(\sigma_w,\varphi_w) : wide=2 & }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

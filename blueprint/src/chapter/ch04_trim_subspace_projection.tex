@@ -1,6 +1,6 @@
-\section{The ambient projection of the actual trimmed span}
+\section{The ambient projection of the trimmed span}
 
-\begin{theorem}[Borel projection onto the actual trimmed subspace]
+\begin{theorem}[Borel projection onto the trimmed subspace]
     \label{thm:borel_trim_subspace_projection}
     \lean{Entropy.measurable_projectionMatrix_trimSubspace}
     \leanok
@@ -8,20 +8,15 @@
     Fix any sequence of cuts $(D_j)$, real threshold $\xi$, number of
     steps $k$, and number of input vectors. The map taking the entire
     input family $(u_i)$ to the ambient orthogonal projection onto the
-    actual trimmed subspace is Borel measurable. No orthonormality,
-    independence, fixed-rank or nonzero-vector hypothesis is imposed.
+    trimmed subspace is Borel measurable.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:measurable_collective_trimming,thm:borel_finite_span_projection}
-    The retained vectors are the actual vectors $v_i=Q_k(u)u_i$, where
-    $Q_k(u)$ is the literal successive trimming product. The product is
-    Borel measurable, and matrix action is continuous, so the retained
-    finite family is measurable. Its actual span is exactly the defined
-    trimmed subspace. Apply the Borel projection onto that span.
+    The trimmed subspace is spanned by $v_i=Q_k(u)u_i$, where $Q_k(u)$ is the product
+    of the trimming projections. By Theorem~\ref{thm:measurable_collective_trimming}
+    the $v_i$ are Borel in $u$; apply Theorem~\ref{thm:borel_finite_span_projection}.
 \end{proof}
 
 For orthonormal input bases, the trimmed subspace is independent of the
-basis by Theorem~\ref{thm:trimming_basis_invariance}. The result above
-concerns the actual vector-family construction in
-\cite[collective-trimming definition, lines 648--655]{Arad2016RigorousRG};
-it does not assume that an arbitrary chosen basis varies measurably.
+basis by Theorem~\ref{thm:trimming_basis_invariance}. The construction is that of
+\cite[collective-trimming definition, lines 648--655]{Arad2016RigorousRG}.

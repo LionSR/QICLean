@@ -130,7 +130,7 @@ variable {X Y P F : Type*} [Fintype X] [Fintype Y] [Fintype P] [Fintype F]
   [DecidableEq X] [DecidableEq Y] [DecidableEq P] [DecidableEq F]
 
 omit [DecidableEq F] in
-theorem paired_entropy_boundary [Nonempty X] [Nonempty P]
+theorem paired_entropy_boundary [Nonempty X]
     (W : Matrix Y (X × (P × F)) ℂ) (r : Y → ℝ) (hr : ∀ y, 0 ≤ r y)
     (hW : W * W.conjTranspose = diagonal (fun y => (r y : ℂ))) (hsum : ∑ y, r y = 1)
     (V : unitary (Matrix (X × Y) (X × Y) ℂ)) (s : (X × Y) → ℝ)
@@ -368,7 +368,7 @@ theorem right_boundary_entropy [Nonempty X]
     p hp hPP hpsum S s hs hsum β (-t) hβ hβthird hsmall
 
 omit [DecidableEq F] in
-theorem boundary_pair_energy [Nonempty X] [Nonempty P]
+theorem boundary_pair_energy [Nonempty X]
     (W : Matrix Y (X × (P × F)) ℂ) (r : Y → ℝ) (hr : ∀ i, 0 ≤ r i)
     (hW : W * W.conjTranspose = diagonal (fun y => (r y : ℂ))) (hrsum : ∑ i, r i = 1)
     (p : P → ℝ) (hp : ∀ i, 0 ≤ p i) (hpsum : ∑ i, p i = 1)

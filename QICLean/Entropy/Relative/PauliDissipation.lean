@@ -285,7 +285,6 @@ theorem squared_trace_distance_bound_of_entropy_decay_and_pinsker
     (hPinsker : distSq (evolve t ρ) ω ≤ 2 * Drel (evolve t ρ) ω) :
     distSq (evolve t ρ) ω ≤
       2 * Real.exp (-α * t) * ((n : ℝ) * Real.log 2) := by
-  have hexp : 0 ≤ Real.exp (-α * t) := (Real.exp_pos _).le
   calc
     distSq (evolve t ρ) ω ≤ 2 * Drel (evolve t ρ) ω := hPinsker
     _ ≤ 2 * (Real.exp (-α * t) * Drel ρ ω) := by linarith

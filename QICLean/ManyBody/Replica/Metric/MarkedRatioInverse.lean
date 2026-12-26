@@ -328,7 +328,6 @@ theorem exists_branch_data [∀ f, Nonempty (ι f)] {t : ℝ} (ht : 0 ≤ t) {m 
 /-- `r⁻² x ≤ C² x^{1-2t}` when `r ≥ C⁻¹ x^t`. -/
 private theorem inv_sq_mul_le_rpow {r x C t : ℝ} (hC : 1 ≤ C) (hx0 : 0 < x)
     (hr : C⁻¹ * x ^ t ≤ r) : (r⁻¹) ^ 2 * x ≤ C ^ 2 * x ^ (1 - 2 * t) := by
-  have hxt : 0 < x ^ t := Real.rpow_pos_of_pos hx0 t
   have hr0 : 0 < r := lt_of_lt_of_le (by positivity) hr
   have hinv : r⁻¹ ≤ C * (x ^ t)⁻¹ := by
     rw [inv_le_comm₀ hr0 (by positivity), mul_inv, inv_inv]
@@ -438,7 +437,6 @@ private theorem abs_inv_sub_rpow_neg_le {r x e δ C η t : ℝ} (hC : 1 ≤ C) (
   have hη0 : 0 ≤ η := (abs_nonneg _).trans hη
   calc |r - e ^ t| ≤ η := hη
     _ = C * η * (δ ^ (2 * t))⁻¹ * (C⁻¹ * δ ^ (2 * t)) := by
-        have : (0 : ℝ) < δ ^ (2 * t) := by positivity
         field_simp
     _ ≤ C * η * (δ ^ (2 * t))⁻¹ * (r * e ^ t) := by gcongr
 
@@ -620,7 +618,6 @@ theorem exists_norm_markedRatio_inv_sub_clipped_le [∀ f, Nonempty (ι f)] {t :
     ring
   set Y := Real.sqrt c * δ ^ ((1 - 2 * t) / 2) + ε
   have hYsq : c * δ ^ (1 - 2 * t) < Y ^ 2 := by
-    have hδp : 0 ≤ δ ^ ((1 - 2 * t) / 2) := by positivity
     have hsq : (Real.sqrt c * δ ^ ((1 - 2 * t) / 2)) ^ 2 = c * δ ^ (1 - 2 * t) := by
       rw [mul_pow, Real.sq_sqrt hc, ← Real.rpow_natCast, ← Real.rpow_mul hδ.le]
       congr 2

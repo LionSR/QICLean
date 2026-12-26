@@ -6,9 +6,8 @@ $\xi$~\cite[lines 642--656]{Arad2016RigorousRG}. For a bipartite vector
 $\psi\in\mathbb C^m\otimes\mathbb C^n$ with coefficient matrix $C$ and left
 marginal $\rho=CC^\dagger$, the squared Schmidt coefficients are the
 eigenvalues of $\rho$, so the kept vectors span the range of the spectral
-projection $P$ of $\rho$ onto $[\xi^2,\infty)$. This section proves the facts
-about one such projection used in the proof of their trimming
-lemma~\cite[lines 660--697]{Arad2016RigorousRG}.
+projection $P$ of $\rho$ onto $[\xi^2,\infty)$. The following facts about $P$
+enter their trimming lemma~\cite[lines 660--697]{Arad2016RigorousRG}.
 
 \begin{theorem}[Pairing with small Schmidt coefficients]
     \label{thm:schmidt_threshold_pairing}
@@ -49,8 +48,7 @@ lemma~\cite[lines 660--697]{Arad2016RigorousRG}.
 
 \begin{proof}
     \leanok
-    On an eigenvalue $t\ge b$ of $\rho$ the function $(1-[t\ge b])\,t$
-    vanishes, and on $t<b$ it equals $t<b$. The left marginal of the
+    $(I-P)\rho$ keeps the eigenvalues of $\rho$ below $b$. The left marginal of the
     discarded part is $(I-P)\rho(I-P)=(I-P)\rho$, since $P$ commutes with
     $\rho$. The pairing bound is
     Theorem~\ref{thm:schmidt_threshold_pairing}.

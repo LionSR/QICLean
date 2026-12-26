@@ -1,13 +1,10 @@
 \section{Operations on circuits on parties}
 \label{sec:party_syntax_operations}
 
-This section runs a circuit on parties beside untouched spectator factors, reads
-a circuit without gates party by party, moves pair sources along a map of
-parties, and reads a word on blocks of parties, on a subset of parties, and on
-the parties of one cell. In each case the operator of the new circuit is the
-operator of the old one tensored with an identity or relabelled along a
-bijection of configurations, as in \cite[Section~5.1]{OpenAI2026PolynomialPEPS},
-where an operation acts on some registers and leaves the others untouched.
+Each operation of this section gives a circuit whose operator is that of the old one,
+tensored with an identity or relabelled along a bijection of configurations, as in
+\cite[Section~5.1]{OpenAI2026PolynomialPEPS}, where an operation acts on some registers and
+leaves the others untouched.
 
 Throughout, $P$ is a set of parties, a system is a family $X=(X_p)_{p\in P}$ of
 finite basis sets, and, when $P$ is finite, $\mathcal H_X=\bigotimes_p\C^{X_p}$
@@ -18,6 +15,13 @@ $\mathcal H_Y$; for a word, the interpretation is that of pair sources. For a
 region $D\subseteq P$ and a matrix $K$ from $\C^{X_D}$ to $\C^{Y_D}$, where $Y$
 agrees with $X$ outside $D$, $K\otimes1$ is its placement between $X$ and $Y$
 (Definition~\ref{def:sites_place_between}).
+
+\begin{tntensors}
+    \tndeclare[circuit]{c}{op, blue}
+    \tndeclare[circuit]{w,w|_S}{op, blue}
+    \tndeclare[circuit]{A,A_1,A_2,B_1,B_2,A_p,A_q}{op, yellow}
+    \tndeclare[circuit]{\eta,\eta_1,\eta_2}{op, green, tall=2, in=none}
+\end{tntensors}
 
 \subsection{Circuits beside spectator factors}
 \label{sec:party_frame}
@@ -57,6 +61,11 @@ on a region $D$ are paired with $W_D\times X_D$.
     same cell, a local operation $A$ at $p$ becomes $1_{W_p}\otimes A$ at $p$, local
     operations $A_p$ at every party become $1_{W_p}\otimes A_p$, and a composition
     becomes the composition of the framed circuits.
+    For a source and a local operation at $p$, the circuit and the circuit beside $W$ are
+    \begin{tnmath}
+        \[ \circuit{ X_p : qubit & & A : tall=2 & \\ & \eta & & \\ & & & \\ X_q : qubit & & & }\,, \qquad\qquad
+            \circuit{ W_p : qubit & & & \\ X_p : qubit & & A : tall=2 & \\ & \eta & & \\ & & & \\ X_q : qubit & & & \\ W_q : qubit & & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Framing keeps the syntax]
@@ -137,10 +146,9 @@ on a region $D$ are paired with $W_D\times X_D$.
     Let $P$ be finite, let the gates have one outcome each, and let $\mathrm{ev}$ be
     compatible with framing. For every party circuit $c$ from $X$ to $Y$ and every
     spectator system $W$,
-    \begin{align}
-        [c^W]=1_{W_P}\otimes[c],
-        \label{eq:party_op_frame}
-    \end{align}
+    \begin{tnmath}
+        \[ \circuit{ W_P : qubit & c^W : op, blue, tall=2 & W_P : qubit \\ X_P : qubit & & Y_P : qubit } = \circuit{ W_P : qubit & & W_P : qubit \\ X_P : qubit & c & Y_P : qubit }\,, \]
+    \end{tnmath}
     read along the pairings $(W\times X)_P\cong W_P\times X_P$ and
     $(W\times Y)_P\cong W_P\times Y_P$. In particular this holds for every word.
     If every $W_p$ has one element, then the element of $[c^W]$ at $(y,x)$ is the
@@ -261,6 +269,10 @@ on a region $D$ are paired with $W_D\times X_D$.
     $[c]=c_R\otimes\bigotimes_{p\notin R}c_p$. This is the collection of the local
     maps of a word without pair sources by party in the proof of
     \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
+    For two parties and local operations $A_1$ at $1$, then $A_2$ at $2$, then $(B_1,B_2)$,
+    \begin{tnmath}
+        \[ \circuit{ & A_1 & & B_1 & \\ & & A_2 & B_2 & } = \circuit{ & B_1A_1 : op, yellow & \\ & B_2A_2 : op, yellow & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:party_circuit, def:sites_place_between, thm:sites_product_span,
@@ -345,6 +357,12 @@ on a region $D$ are paired with $W_D\times X_D$.
     the one exterior party $\ast$; thus $\omega_A(p)=\ast$ if and only if
     $p\notin A$. This is the grouping of parties in the proof of
     \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
+    With the parties as points and the pair sources as lines, for example,
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.3]{ A : region, orange, above \on (3,1)..(4,2) \\ : point \for x=1..6, y=1..2 \\ \wire (1,1), (2,1) \\ \wire (1,2), (2,2) \\ \wire (2,1), (3,1) \\ \wire (2,2), (3,2) \\ \wire (3,1), (3,2) \\ \wire (3,2), (4,2) \\ \wire (4,1), (5,1) \\ \wire (5,2), (6,2) \\ \wire (5,1), (5,2) }
+            \quad\longmapsto\quad
+            \tn[lattice, gap=1.3]{ : region, orange \on (3,1)..(4,2) \\ : point \at (3,1), (3,2), (4,1), (4,2), (5.5,1.5) \\ \wire (3,1), (3,2) \\ \wire (3,2), (4,2) \\ \wire (4,1), (5.5,1.5) \\ \wire (3,1), (5.5,1.5) : bend=-60 \\ \wire (3,2), (5.5,1.5) : bend=60 \\ \ast : note, right \on (5.5,1.5) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Moved lists of pair sources]
@@ -456,6 +474,12 @@ $\gamma_g\colon Y_P\to(\alpha_g\times\beta_g)\times X_P$.
     This is the reading on the affected and exterior systems in the proof of
     \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}, where sources inside one block
     become local preparations.
+    For the blocks $b_1=\{1,2\}$ and $b_2=\{3,4\}$, for example,
+    \begin{tnmath}
+        \[ \circuit{ 1 : qubit & & & \\ & \eta_1 & & \\ & & & \\ 2 : qubit & & & \\ & & \eta_2 & \\ & & & \\ 3 : qubit & & & \\ 4 : qubit & & & }
+            \quad\longmapsto\quad
+            \circuit{ b_1 : qubit & & & \\ & |\eta_1\rangle & & \\ & & \eta_2 & \\ & & & \\ b_2 : qubit & & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[The coarse source on configurations]
@@ -575,13 +599,12 @@ $\gamma_g\colon Y_P\to(\alpha_g\times\beta_g)\times X_P$.
     \leanok
     \uses{def:party_restrict, def:sites_place_between}
     Let $P$ be finite and let a word $w$ from $X$ to $Y$ use only the parties of a
-    finite set $S$. Then $Y$ agrees with $X$ outside $S$, and
-    \begin{align}
-        [w]=[w|_S]\otimes1,
-        \label{eq:party_op_restrict}
-    \end{align}
-    the operator of the restricted word placed on $S$ between $X$ and $Y$: the
-    registers outside $S$ are untouched \cite[Section~5.1]{OpenAI2026PolynomialPEPS}.
+    finite set $S$. Then $Y$ agrees with $X$ outside $S$, and $[w]$ is $[w|_S]\otimes1$, the operator of the
+    restricted word placed on $S$ between $X$ and
+    $Y$ \cite[Section~5.1]{OpenAI2026PolynomialPEPS}:
+    \begin{tnmath}
+        \[ \circuit{ S : qubit & w : tall=2 & \\ P\setminus S : qubit & & } = \circuit{ S : qubit & w|_S & \\ P\setminus S : qubit & & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:party_word, lem:sites_place_between_products,
@@ -632,14 +655,12 @@ $\gamma_g\colon Y_P\to(\alpha_g\times\beta_g)\times X_P$.
         QuantumCircuit.Party.Word.sources_onCell}
     \leanok
     \uses{def:party_on_cell, def:sites_place_between, def:party_owner_map}
-    Let $P$ be finite. For every word $w$ on the parties of $D$,
-    \begin{align}
-        [\widehat w]=[w]\otimes1,
-        \label{eq:party_op_on_cell}
-    \end{align}
-    the operator of $w$ placed on $D$ between $X$ and $Y$: an operation on the parties
-    of a cell acts as the identity on the other parties
-    \cite[Section~5.1]{OpenAI2026PolynomialPEPS}. The word $\widehat w$ is allowed
+    Let $P$ be finite. For every word $w$ on the parties of $D$, $[\widehat w]$ is $[w]\otimes1$, the operator of
+    $w$ placed on $D$ between $X$ and $Y$ \cite[Section~5.1]{OpenAI2026PolynomialPEPS}:
+    \begin{tnmath}
+        \[ \circuit{ D : qubit & \widehat w : op, blue, tall=2 & \\ P\setminus D : qubit & & } = \circuit{ D : qubit & w & \\ P\setminus D : qubit & & }\,. \]
+    \end{tnmath}
+    The word $\widehat w$ is allowed
     when $w$ is, and its sources are those of $w$ moved along $\iota$.
 \end{theorem}
 \begin{proof}\leanok

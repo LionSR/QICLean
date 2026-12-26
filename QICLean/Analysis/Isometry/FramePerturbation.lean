@@ -29,6 +29,8 @@ is introduced. This permits one matrix error bound to control every entangled in
 * `Matrix.norm_encoder_conversion_reference_le` applies amplification to encoded inputs.
 * `Matrix.l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one` and `Matrix.l2_opNorm_mul_le_one`:
   isometries and products of contractions are contractions.
+* `Matrix.l2_opNorm_isometricCompression_le`: compression by an isometry does not increase the
+  norm.
 
 ## References
 
@@ -65,6 +67,17 @@ theorem l2_opNorm_mul_le_one {r s t : Type*} [Fintype r] [Fintype s] [Fintype t]
     _ ≤ 1 * 1 := mul_le_mul hA hB (norm_nonneg B) zero_le_one
     _ = 1 := one_mul 1
 
+/-- Compression by a column isometry does not increase the Euclidean operator norm. -/
+theorem l2_opNorm_isometricCompression_le {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
+    [DecidableEq n] (Z : Matrix m n ℂ) (hZ : Zᴴ * Z = 1) (H : Matrix m m ℂ) :
+    ‖Zᴴ * H * Z‖ ≤ ‖H‖ := by
+  have hZn : ‖Z‖ ≤ 1 := l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hZ
+  calc
+    ‖Zᴴ * H * Z‖ ≤ ‖Zᴴ‖ * ‖H‖ * ‖Z‖ :=
+      (l2_opNorm_mul _ _).trans (mul_le_mul_of_nonneg_right (l2_opNorm_mul _ _) (norm_nonneg _))
+    _ ≤ 1 * ‖H‖ * 1 := by rw [l2_opNorm_conjTranspose]; gcongr
+    _ = ‖H‖ := by ring
+
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
 
 /-- The operator distance from a column matrix to an isometry depends on its Gram error
@@ -89,7 +102,6 @@ theorem norm_sub_isometry_sq_le (V : Matrix m n ℂ) {W : Matrix m n ℂ}
         _ ≤ (‖Vᴴ * V - 1‖ + ‖Wᴴ * V - 1‖) + ‖(Wᴴ * V - 1)ᴴ‖ :=
           add_le_add (norm_sub_le _ _) le_rfl
         _ = _ := by rw [l2_opNorm_conjTranspose]; ring
-
 
 /-- Tensoring a rectangular operator with an identity preserves its operator bound on every
 Euclidean vector. The estimate is independent of the reference dimension. -/

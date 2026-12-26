@@ -81,6 +81,32 @@ compositions are already included: their depths add, and a finite sum of
 polylogarithmic bounds is polylogarithmic. No bound on the dimension of
 onsite ancillas is imposed.
 
+The source also groups blocks of $q$ neighbouring sites (Supplement, line~287).
+Grouping changes the depth by a constant factor. Let the sites of a geometry
+$\Gamma$ be mapped to the sites of a geometry $\Gamma'$ such that every cell
+of $\Gamma$ lies over a cell of $\Gamma'$, and let the cells of $\Gamma'$ be
+coloured with $r$ colours such that different cells of one colour are disjoint.
+The gates of one layer on $\Gamma$ are divided by the colour of the cell of
+$\Gamma'$ that covers them. The gates over the same cell form one gate, so
+each colour gives one layer on $\Gamma'$. A protocol of depth $T$ on $\Gamma$
+is therefore a protocol of depth at most $rT$ on $\Gamma'$. If the bases on
+$\Gamma$ have at most $B$ elements and every block has at most $k$ sites, the
+bases on $\Gamma'$ have at most $B^k$ elements. A conversion of depth $T$ on
+$\Gamma$ followed by a conversion of depth $U$ on $\Gamma'$ is a conversion of
+depth at most $rT+U$ on $\Gamma'$. On the ring of $Mk$ sites with $M$ blocks of
+$k$ consecutive sites, the depth on the blocks is at most $2T$ for even $M$ and
+at most $3T$ for odd $M$. For $M=3$ and $k=2$ the pairs $\{1,2\}$, $\{3,4\}$ and
+$\{5,0\}$ are disjoint, but they lie over the three pairs of blocks, any two of
+which meet. This division of a layer then needs three colours. The converse
+passage from the blocks to the sites is described below.\footnote{Formal
+    declarations: \leanid{QuantumCircuit.IsProtocol.block},
+    \leanid{QuantumCircuit.IsBoundedProtocol.block},
+    \leanid{QuantumCircuit.IsBoundedProtocol.block_ring} and
+    \leanid{QuantumCircuit.IsConversion.block_trans} in
+    \doclink{QICLean/Circuit/Compile/Block}, and
+    \leanid{QuantumCircuit.IsProtocol.unblock_ring} in
+    \doclink{QICLean/Circuit/Compile/BlockedGateCompile}.}
+
 This gate convention differs from the source. In the Supplement's proof of
 Proposition~2 (p.~8), the intersite gates act only on the physical qudits;
 the entanglement bound across a cut depends on their fixed dimension $d$,

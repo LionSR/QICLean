@@ -58,14 +58,11 @@ PoissonWord.countEvent_nonempty}
 For every finite alphabet $I$ and count vector $n\in\N^I$, the set
 $\mathcal W_n$ is finite and nonempty, with
 $|\mathcal W_n|=(\sum_{i\in I}n_i)!/\prod_{i\in I}n_i!$.
-This includes $I=\varnothing$ and the zero count vector; in both cases the
-cardinality is one.
 \end{lemma}
 \begin{proof}
 \leanok
 \uses{lem:word_multiplicity_card}
-Every element of $\mathcal W_n$ has length $\sum_i n_i$, so retaining or
-forgetting this fixed length gives a bijection with the finite set counted
-in Lemma~\ref{lem:word_multiplicity_card}.
-Its cardinality is the multinomial coefficient, which is positive.
+Every element of $\mathcal W_n$ has length $\sum_i n_i$, so
+Lemma~\ref{lem:word_multiplicity_card} applies, and the multinomial coefficient
+is positive.
 \end{proof}

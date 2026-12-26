@@ -61,7 +61,6 @@ noncomputable def diagAlgebra : Subalgebra ℂ (Matrix (Fin k → Ω) (Fin k →
 theorem diagOp_mem_diagAlgebra (A : Matrix Ω Ω ℂ) : diagOp (k := k) A ∈ diagAlgebra Ω k :=
   Algebra.subset_adjoin ⟨A, rfl⟩
 
-
 /-! ### Newton's identities: tensor powers lie in the diagonal algebra -/
 
 /-- By Newton's identities, every elementary symmetric polynomial lies in the subalgebra
@@ -234,7 +233,7 @@ theorem eq_smul_sum_symTensor_of_mem_commutant {M : Matrix (Fin k → Ω) (Fin k
     intro σ
     rw [sum_eq_single (fun j => z (σ.symm j)), sum_eq_single (fun j => w (σ.symm j))]
     · rw [ite_eq_left (by simp), mul_one]
-      have := apply_eq_of_mem_commutant (copyPerm Ω k) hM σ z w
+      have := (commute_permOp_iff (copyPerm Ω k) σ).mp (hM σ) z w
       exact congrArg _ this
     · intro y _ hy
       rw [ite_eq_right, mul_zero, mul_zero]
@@ -294,7 +293,7 @@ theorem siteOp_eq_reindex (j : Fin k) (A : Matrix Ω Ω ℂ) :
 
 /-- `‖h^{(j)}‖ ≤ ‖h‖` in the operator norm, uniformly in the number of copies. -/
 theorem l2_opNorm_siteOp_le (j : Fin k) (A : Matrix Ω Ω ℂ) : ‖siteOp j A‖ ≤ ‖A‖ := by
-  rw [siteOp_eq_reindex, l2_opNorm_reindex_equiv]
+  rw [siteOp_eq_reindex, l2_opNorm_reindex]
   exact l2_opNorm_kronecker_one_le A
 
 omit [Fintype Ω] in

@@ -39,7 +39,7 @@ lines 646–653.
 
 Moved from TNLean, `TNLean/Algebra/CoreWordCoefficients.lean` at commit `49b78ed821` (Apache-2.0).
 
-Also includes the merged declarations for: Ordered gap sums for a polynomial coefficient.
+The module also treats: Ordered gap sums for a polynomial coefficient.
 -/
 
 @[expose] public section

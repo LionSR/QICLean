@@ -275,13 +275,6 @@ namespace ChoiRectangular
 
 variable {d d' : ℕ}
 
-/-- Over the zero-dimensional input algebra there is only the zero map. -/
-private theorem eq_zero_of_isEmpty
-    (T : Matrix (Fin 0) (Fin 0) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ) : T = 0 := by
-  refine LinearMap.ext fun B => ?_
-  have hB : B = 0 := by ext i; exact i.elim0
-  rw [hB, map_zero, LinearMap.zero_apply]
-
 /-- **Decomposition into completely positive maps** (Wolf, Proposition 2.2).
 Every linear map `T : M_d(ℂ) → M_{d'}(ℂ)` is a complex linear combination of
 four completely positive maps.
@@ -294,7 +287,7 @@ theorem exists_four_isCPMap_complexCombination
       (S : Fin 4 → (Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)),
       (∀ k, IsCPMap (S k)) ∧ T = ∑ k, c k • S k := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · exact ⟨0, 0, fun _ => isCPMap_zero, by simp [eq_zero_of_isEmpty T]⟩
+  · exact ⟨0, 0, fun _ => isCPMap_zero, by simp [Subsingleton.elim T 0]⟩
   have : NeZero d := ⟨hd.ne'⟩
   obtain ⟨H₁, H₂, hH₁, hH₂, hsplit⟩ :=
     Matrix.exists_isHermitian_eq_add_smul_I (choiMatrix T)
@@ -330,7 +323,7 @@ theorem exists_two_isCPMap_realCombination_of_hermiticityPreserving
       (S : Fin 2 → (Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d') (Fin d') ℂ)),
       (∀ k, IsCPMap (S k)) ∧ T = ∑ k, (c k : ℂ) • S k := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · exact ⟨0, 0, fun _ => isCPMap_zero, by simp [eq_zero_of_isEmpty T]⟩
+  · exact ⟨0, 0, fun _ => isCPMap_zero, by simp [Subsingleton.elim T 0]⟩
   have : NeZero d := ⟨hd.ne'⟩
   have hherm : (choiMatrix T).IsHermitian :=
     (choiMatrix_isHermitian_iff_hermiticityPreserving T).mpr hT

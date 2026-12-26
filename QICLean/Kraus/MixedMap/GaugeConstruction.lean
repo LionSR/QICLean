@@ -48,17 +48,9 @@ theorem ker_all_of_inj {D₁ D₂ : ℕ}
   Matrix.ker_all_of_span_eq_top B hB.span_eq_top X h
 
 omit [Fintype ι] in
-/-- Conjugation by an invertible matrix preserves injectivity (spanning). -/
-theorem isInjective_conjugate {D : ℕ}
-    (T : ι → Matrix (Fin D) (Fin D) ℂ) (hT : IsInjective T)
-    (S : Matrix (Fin D) (Fin D) ℂ) (hS : S.det ≠ 0) :
-    IsInjective (gaugeFamily S T) :=
-  Matrix.span_range_gauge_eq_top T hT.span_eq_top S hS
-
-omit [Fintype ι] in
 /-- If a nonzero matrix `X` satisfies `X * (B k)ᴴ = μ • ((A k)ᴴ * X)` for an injective family `B`,
 then `X` has trivial kernel, so the source dimension is at most the target dimension. -/
-theorem dim_le_of_gauged_intertwining [NeZero D₂]
+theorem dim_le_of_gauged_intertwining
     (A : ι → Matrix (Fin D₁) (Fin D₁) ℂ)
     (B : ι → Matrix (Fin D₂) (Fin D₂) ℂ)
     (X : Matrix (Fin D₁) (Fin D₂) ℂ) (μ : ℂ)
@@ -75,7 +67,7 @@ theorem dim_le_of_gauged_intertwining [NeZero D₂]
 omit [Fintype ι] in
 /-- Generic rectangular dimension comparison: the two intertwining relations force equality of
 dimensions once both gauged tensor families are injective. -/
-theorem dim_eq_of_gauged_intertwining [NeZero D₁] [NeZero D₂]
+theorem dim_eq_of_gauged_intertwining
     (A : ι → Matrix (Fin D₁) (Fin D₁) ℂ)
     (B : ι → Matrix (Fin D₂) (Fin D₂) ℂ)
     (X : Matrix (Fin D₁) (Fin D₂) ℂ) (μ : ℂ)
