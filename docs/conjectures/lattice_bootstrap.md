@@ -468,3 +468,41 @@ theorem. The bound itself uses only `m = 1` positivity.
 directly about products of traces, which enter only through the loop equations at finite `N`. In
 the one-matrix model the single-trace bootstrap does converge numerically (the table above), but
 neither a proof nor a counterexample is known.
+
+## The `ℤ₂` gauge bootstrap of arXiv:2404.17071 on a finite torus (Lean)
+
+**Source.** Li–Zhou, arXiv:2404.17071. The source's bootstrap has three constraint families:
+
+- the link-flip equations (eq. `flipeq`, tex line 381);
+- square positivity (eq. `sqmatrix`, line 459);
+- reflection positivity.
+
+The convergence expectation is at line 1000.
+
+**Proved in Lean** (standard axioms only; `QICLean/Probability/Gibbs/`):
+
+- `FlipEquations.eq_smul_gibbs`, `eq_smul_gibbs_of_mulUpdate`: on a finite configuration space, a
+  linear functional satisfying the flip equations of moves that connect all configurations is
+  `ω 1` times the Gibbs expectation. For a finite group, the moves multiply one link by a group
+  element. This is the finite-group counterpart of the one-parameter-subgroup engine
+  `SchwingerDyson.eq_gibbs_unitaryLattice`.
+- `Z2Gauge.weight_flip`: the source's flip factor, `weight(flip_ℓ σ)/weight(σ) = exp(−2J σ_ℓ w_ℓ)`,
+  with the staple sum `w_ℓ` over `±ν` exactly as in the source, for `L ≥ 2`.
+- `Z2Gauge.mem_span_wilsonLoops_of_isGaugeInvariant`: the Wilson loops of closed paths of length at
+  most `|links|(2DL+1)` span all gauge-invariant functions.
+- `Z2Gauge.IsLoopSolution`, `IsSquarePositive`, `IsBootstrapFeasible`: the source's bootstrap at
+  cutoff `n` (flip equations and square positivity, without reflection positivity).
+- `Z2Gauge.isBootstrapFeasible_gibbs`: the Gibbs state is feasible at every cutoff.
+- `Z2Gauge.eq_gibbs_of_isLoopSolution`, `bootstrap_exact`: from `n ≥ |links|(2DL+1)` on, every
+  feasible point is the Gibbs state, so the two-sided bounds are exact. Positivity is not used.
+
+**Scope restriction.** Documented in `docs/paper-gaps/lz24_z2_bootstrap_finite_torus.tex`.
+
+- The result holds on a finite torus, not in infinite volume.
+- The cutoff `D L^D (2DL+1)` grows with the volume: 312 for `D = 3`, `L = 2`, against the source's
+  `L_max = 12, 16`.
+- No rate is proved, and no statement uniform in `L`.
+- Reflection positivity is dropped from the constraint set. Uniqueness does not need it, but
+  feasibility of the Gibbs state would then need RP of the `ℤ₂` Gibbs state on even tori, which is
+  not formalized.
+- The source's `χ_𝒞(σ_ℓ)` is read as the parity of the number of crossings of `ℓ`.

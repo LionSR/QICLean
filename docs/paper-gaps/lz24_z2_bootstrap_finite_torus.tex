@@ -1,0 +1,84 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{command}
+\title{The $\mathbb{Z}_2$ Wilson-loop bootstrap on a finite torus}
+\author{}
+\date{2026-12-26}
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+Li and Zhou bootstrap the $\mathbb{Z}_2$ lattice gauge theory with the Wilson-loop
+averages $W[\mathcal C]$ of closed paths of length at most $L_{\max}$ as unknowns
+(\href{https://arxiv.org/abs/2404.17071}{arXiv:2404.17071}, Sections~2.2 and~3.1).
+The constraints are the link-flip equations
+\[
+  (1-2\chi_{\mathcal C}(\sigma_\ell))\,W[\mathcal C]
+  =\bigl\langle \sigma_{\mathcal C}\,e^{-2J\sigma_\ell w_\ell}\bigr\rangle ,
+  \qquad w_\ell=\sum_{|\nu|\ne\mu}\sigma_\nu(x+\mu)\sigma_\mu(x+\nu)\sigma_\nu(x),
+\]
+(equation \texttt{flipeq}, source line 381), square positivity of the matrices
+$\langle\mathcal W_i^*\mathcal W_j\rangle$ of Wilson lines with common end points
+(equation \texttt{sqmatrix}, line 459), and reflection positivity. In the conclusion
+(line 1000) the authors expect that ``with sufficiently large $L_{\max}$ the bootstrap
+bounds may also converge to solutions with high precision'' for lattice gauge theories
+in dimension above two. The lattice of their numerics is the infinite cubic lattice; no
+convergence theorem is stated.
+
+\section*{The restricted theorem}
+
+Let the lattice be the torus $(\mathbb Z/L)^D$ with $L\ge 2$, and let $n$ be the cutoff.
+The unknowns are a linear functional $\omega$ on the span $V_n$ of the Wilson loops of
+closed paths of length at most $n$. The link-flip equation of a path $\mathcal C$ and a
+link $\ell$ is imposed whenever its right side lies in $V_n$; in the form
+$W[\mathcal C]=\langle(\sigma_{\mathcal C}\circ\mathrm{flip}_\ell)\,e^{-2J\sigma_\ell
+w_\ell}\rangle$ it is the source's equation, since
+$\sigma_{\mathcal C}\circ\mathrm{flip}_\ell=(1-2\chi_{\mathcal C}(\sigma_\ell))\sigma_{\mathcal C}$,
+where $\chi_{\mathcal C}(\sigma_\ell)$ is the parity of the number of times $\mathcal C$
+crosses $\ell$. (For a path crossing a link twice the indicator of the source must be
+read as this parity.)
+
+\emph{Theorem.} If $n\ge |E|\,(2DL+1)$, with $|E|=DL^D$ the number of links, every
+normalized solution of the link-flip equations equals the Gibbs state on $V_n$. The Gibbs
+state satisfies the link-flip equations and square positivity at every cutoff. Hence from
+this cutoff on, the two-sided bootstrap bounds on every Wilson loop coincide with its
+Gibbs value.\footnote{\leanid{Z2Gauge.bootstrap_exact},
+\leanid{Z2Gauge.eq_gibbs_of_isLoopSolution},
+\leanid{Z2Gauge.isBootstrapFeasible_gibbs}, in
+\path{QICLean/Probability/Gibbs/Z2GaugeBootstrap.lean}.}
+
+\emph{Proof.} The Wilson loops of length at most $|E|(2DL+1)$ span all gauge-invariant
+functions. The character $\chi_A=\prod_{\ell\in A}\sigma_\ell$ of a link set $A$ has
+vanishing coefficient in a gauge-invariant function unless every site has even degree in
+$A$, and then $\chi_A$ is the Wilson loop of the concatenation, over $\ell\in A$, of a
+coordinate path from the origin to the start of $\ell$, the link $\ell$, and the
+coordinate path back. So $V_n$ is the space of gauge-invariant functions, and the flip
+equations hold on all of it by linearity. The functional $\omega\circ P$, with $P$ the
+gauge average, then satisfies the flip equation of every link for every function. Its
+density with respect to the Gibbs weight is therefore invariant under every flip; flips
+connect all configurations, so the density is constant. Positivity is not used.
+
+\section*{What is restricted}
+
+\begin{itemize}
+\item \emph{Volume.} The source's lattice is infinite; here it is a finite torus, and
+  the statement is exactness at a finite cutoff, not convergence as $L_{\max}\to\infty$
+  in infinite volume.
+\item \emph{Cutoff.} The cutoff $|E|(2DL+1)=DL^D(2DL+1)$ grows with the volume. On the
+  smallest three-dimensional torus, $L=2$, it is $24\cdot 13=312$, against the
+  cutoffs $L_{\max}=12$ and $16$ reached in the source. No rate and no statement uniform
+  in $L$ is proved. The theorem does not explain the source's observed precision.
+\item \emph{Constraints.} Reflection positivity is not in the constraint set. Adding it
+  would keep the uniqueness statement, which needs no positivity, but feasibility of the
+  Gibbs state would then require reflection positivity of the $\mathbb{Z}_2$ Gibbs state
+  on even tori, which is not formalized.
+\end{itemize}
+
+\emph{Elimination plan.} A statement closer to the source would bound the width of the
+bootstrap interval at cutoff $n$ uniformly in $L$, or prove convergence in infinite
+volume; neither is known.
+
+\end{document}
