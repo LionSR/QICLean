@@ -2,14 +2,11 @@
 \label{sec:shifted_power_derivative}
 
 Let $I$ be a finite index set and let $A\in\C^{I\times I}$ be positive
-semidefinite. Norms are Euclidean operator norms. The matrix $A$ may be
-singular, and $I$ may be empty.
+semidefinite. Norms are Euclidean operator norms.
 
 % Independent supporting facts for OpenAI, Polynomial PEPS approximation
 % of gapped square-grid ground states, September 24, 2026, 03-patches.tex,
 % lines 425--451, at adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% No assertion about the minimum envelope or regulator growth is made here.
-
 \begin{theorem}[Derivative of a shifted power]
     \label{thm:shifted_power_derivative}
     \lean{Matrix.PosSemidef.hasDerivAt_add_smul_one_rpow}
@@ -26,9 +23,7 @@ singular, and $I$ may be empty.
     $U\operatorname{diag}((\lambda_i+s)^r)U^*$.
     Each scalar coordinate has derivative
     $r(\lambda_i+b)^{r-1}$ because $\lambda_i+b>0$.
-    The maps taking diagonal entries to a matrix and multiplying by the
-    fixed matrices $U$ and $U^*$ are continuous linear maps. Applying them
-    to the coordinate derivatives gives the claimed derivative.
+    Conjugation by the fixed $U$ is linear and continuous.
 \end{proof}
 
 \begin{theorem}[Exponential regularization]
@@ -52,10 +47,7 @@ singular, and $I$ may be empty.
     For every $b>0$, one has $\|b(A+b\Id)^{-1}\|\le1$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:shifted_power_functional_calculus}
-    The matrix is the functional calculus of $t\mapsto b/(t+b)$ at $A$.
-    Every eigenvalue $t$ of $A$ is nonnegative, so $0\le b/(t+b)\le1$.
-    The operator norm bound follows from this scalar bound on the spectrum.
+    The matrix is the function $t\mapsto b/(t+b)$ of $A$, and $0\le b/(t+b)\le1$ for $t\ge0$.
 \end{proof}

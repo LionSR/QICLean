@@ -64,12 +64,19 @@ compensates the printed start of the sum. Compared with
 (\ref{eq:hastings05_percolation_printed}), only the constant $N$ changes, to
 $N(xy)^{-1}$.
 
-\section{Scope}
-The formalized percolation sum takes the size threshold $l$ as a hypothesis
-on every cluster and states its bound as $\exp(Ne^{-l/\xi})-1$ with
-$\xi=1/\ln(1/(xy))$, a decay length in units of cluster size. The
-conversion to distance is the inequality
-(\ref{eq:hastings05_percolation_size}).
+\section{Formalization}
+Under supports of diameter at most $2R$ with $R>0$, a connected set of $n$ terms
+has support of diameter at most $2Rn$, and
+(\ref{eq:hastings05_percolation_size}) follows. The truncation error is bounded
+with $\exp(Ne^{-l/\xi})-1$, where $l=\lfloor l_{\rm proj}/(2R)\rfloor$ and
+$\xi=1/\ln(1/(xy))$ is a decay length in units of cluster size, and then in
+units of distance with the constant $N(xy)^{-1}$ and the decay length
+$\xi_{\rm perc}$ of (\ref{eq:hastings05_percolation_correction}).\footnote{Declarations:
+\leanid{ClusterExpansion.dist_le_of_mem_biUnion_of_connected},
+\leanid{ClusterExpansion.card_ge_of_isLargeDiam},
+\leanid{ClusterExpansion.norm_trace_mul_exp_sub_truncatedExp_le_isLargeDiam} and
+\leanid{ClusterExpansion.norm_trace_mul_exp_sub_truncatedExp_le_isLargeDiam_dist} in
+\doclink{QICLean/Analysis/ClusterExpansion/Percolation}.}
 \bibliographystyle{unsrt}
 \bibliography{references}
 \end{document}

@@ -5,11 +5,10 @@ Let $I$ be a finite alphabet, $\mathcal W_I$ its finite words, and
 $\mu_{I,t}$ the probability measure of
 Definition~\ref{def:poisson_word_measure}.  Write $\varnothing$ for the
 empty word, $[i]$ for a one-letter word, and $u[i]$ for concatenation.
-Letters occur in chronological order: the next letter is appended on the
-right.  Accordingly, if a letter $i$ acts by an operator $\Phi_i$, then
-$B_{u[i]}=\Phi_i(B_u)$; the new operator is outermost.
-For bounded real observables, the finite-word identity below supplies
-the probability calculation in \cite{OpenAI2026AreaLaw},
+Letters occur in chronological order: if a letter $i$ acts by an operator
+$\Phi_i$, then $B_{u[i]}=\Phi_i(B_u)$.
+The jump formula below is the probability calculation in
+\cite{OpenAI2026AreaLaw},
 \texttt{09-amplification.tex}, lines 159--171.
 % Source revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 % This section proves a finite-word identity, not the clock-process
@@ -28,17 +27,13 @@ the next prefix is $w_{<j+1}=w_{<j}[w_j]$ for $0\leq j<|w|$, and
  \bigl(f(w_{<j}[w_j])-f(w_{<j})\bigr)
  &=f(w)-f(\varnothing).
  \label{eq:poisson_jump_telescope}
-\end{align}
-No finiteness assumption on $I$ or bound on $f$ is needed.
+ \end{align}
 \end{theorem}
 \begin{proof}
 \leanok
 \uses{def:poisson_word_append, def:poisson_word_split,
 def:poisson_word_insert}
-Taking the first $j+1$ letters amounts to taking the first $j$ and
-appending the letter at position $j$.  Substituting this equality into
-the sum gives successive differences
-$f(w_{<j+1})-f(w_{<j})$.  They telescope between
+The differences $f(w_{<j+1})-f(w_{<j})$ telescope between
 $w_{<0}=\varnothing$ and $w_{<|w|}=w$.
 \end{proof}
 
@@ -56,12 +51,10 @@ $s\mapsto\int f\,d\mu_{I,\max(s,0)}$ is measurable on $\mathbb R$.
 \begin{proof}
 \leanok
 \uses{lem:poisson_word_normalization, lem:poisson_word_bounded_real_kernel}
-Every function on the discrete word space is measurable.  Domination
-by the integrable constant $C$ gives integrability.  Write
+$f$ is dominated by the integrable constant $C$.  Write
 $f=f^+-f^-$, where $f^+=\max(f,0)$ and $f^-=\max(-f,0)$.
 Both parts take values in $[0,C]$ and have measurable expectations by
-Lemma~\ref{lem:poisson_word_bounded_real_kernel}.  Their difference is
-the expectation of $f$ and is therefore measurable.
+Lemma~\ref{lem:poisson_word_bounded_real_kernel}.
 \end{proof}
 
 \begin{theorem}[Integrability of signed prefix occupation]
@@ -83,19 +76,12 @@ and
 is integrable on $(0,T]$.  Each kernel $F(\cdot,i)$ belongs to
 $L^1(\mu_{I,s})$ for every $s\geq0$.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{lem:poisson_word_real_length, lem:poisson_word_bounded_signed,
+\begin{proof}\leanok
+    \uses{lem:poisson_word_real_length, lem:poisson_word_bounded_signed,
 lem:poisson_word_normalization}
-The triangle inequality gives
-$|\sum_{j<|w|}F(w_{<j},w_j)|\leq C|w|$.
-The length is integrable by Lemma~\ref{lem:poisson_word_real_length},
-so the marked-prefix sum is integrable.  For each $i$, the function
-$F(\cdot,i)$ is integrable and has a measurable expectation by
-Lemma~\ref{lem:poisson_word_bounded_signed}.  Since $\mu_{I,s}$ has
-mass one, its expectation has absolute value at most $C$.
-It is therefore integrable on an interval of finite length; summing
-over the finite alphabet proves time integrability.
+    The marked-prefix sum is at most $C|w|$ in absolute value, integrable by
+    Lemma~\ref{lem:poisson_word_real_length}. By Lemma~\ref{lem:poisson_word_bounded_signed}, $F(\cdot,i)$ is
+    integrable with measurable expectation, bounded by $C$ and so integrable on $(0,T]$.
 \end{proof}
 
 \begin{theorem}[Signed marked-prefix expectation]
@@ -122,11 +108,8 @@ for a real constant $C$ and every $u,i$,
 lem:poisson_word_real_time_integrable, thm:poisson_word_real_prefix}
 Set $F^+=\max(F,0)$ and $F^-=\max(-F,0)$, so that
 $F=F^+-F^-$ and $0\leq F^\pm\leq C$.
-The bounded nonnegative word kernels, marked-prefix sums, and time
-integrands are integrable.  Thus subtraction commutes with each
-finite sum and integral in~(\ref{eq:poisson_jump_signed_prefix}).
 Apply Theorem~\ref{thm:poisson_word_real_prefix} to $F^+$ and $F^-$
-and subtract the two equalities.
+and subtract; all integrals are finite.
 \end{proof}
 
 \begin{theorem}[Bounded real Poisson word jump formula]
@@ -154,10 +137,8 @@ thm:poisson_word_prefix_increment, lem:poisson_word_bounded_signed}
 The increment kernel $F(u,i)=f(u[i])-f(u)$ satisfies
 $|F(u,i)|\leq|f(u[i])|+|f(u)|\leq2C$.
 Apply~(\ref{eq:poisson_jump_signed_prefix}) to $F$.
-By~(\ref{eq:poisson_jump_telescope}), its marked-prefix sum equals
-$f(w)-f(\varnothing)$ for every word.  The integrability of $f$ and
-the unit mass of $\mu_{I,T}$ turn this expectation into
-$\int f\,d\mu_{I,T}-f(\varnothing)$.
+By~(\ref{eq:poisson_jump_telescope}), its marked-prefix sum is
+$f(w)-f(\varnothing)$, and $\mu_{I,T}$ has mass one.
 \end{proof}
 
 \begin{theorem}[Integral bound from one-letter increments]
@@ -180,19 +161,11 @@ for every $u,i$.  Then
  \label{eq:poisson_jump_upper}
 \end{align}
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:poisson_word_prefix_increment,
+\begin{proof}\leanok
+    \uses{thm:poisson_word_prefix_increment,
 lem:poisson_word_bounded_signed, thm:poisson_word_real_prefix}
-Sum the increment bounds along the prefixes of a fixed word.
-The telescope~(\ref{eq:poisson_jump_telescope}) gives
-$f(w)-f(\varnothing)\leq\sum_{j<|w|}G(w_{<j},w_j)$.
-Both sides are integrable: $f$ is bounded, and the right side is at most
-$D|w|$.  Integrate this inequality, apply the real marked-prefix
-identity~(\ref{eq:poisson_word_real_prefix}) to $G$, and add
-$f(\varnothing)$.
+    By the telescope~(\ref{eq:poisson_jump_telescope}),
+    $f(w)-f(\varnothing)\leq\sum_{j<|w|}G(w_{<j},w_j)\leq D|w|$. Integrate the first inequality and
+    apply~(\ref{eq:poisson_word_real_prefix}) to $G$.
 \end{proof}
 
-All identities include $T=0$ and the empty alphabet.  The word and time
-integrability needed in~(\ref{eq:poisson_jump_formula}) follows from
-the bound $2C$ and Theorem~\ref{thm:poisson_word_signed_integrability}.

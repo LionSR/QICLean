@@ -74,10 +74,10 @@ theorem repr_sectorOp [DecidableEq S] [∀ s, DecidableEq (Y s)] (s s' : S)
     b.repr (sectorOp b s s' M (b q)) p =
       ∑ a, ∑ a', if q = ⟨s', a'⟩ ∧ (⟨s, a⟩ : Σ s, Y s) = p then M a a' else 0 := by
   rw [sectorOp_apply]
-  simp only [map_sum, map_smul, Finsupp.finsetSum_apply, Finsupp.smul_apply,
+  simp only [map_sum, map_smul, sum_apply, _root_.smul_apply,
     Module.Basis.repr_self, Finsupp.single_apply, smul_eq_mul]
   refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun a' _ ↦ ?_
-  by_cases h : q = ⟨s', a'⟩ <;> by_cases h' : (⟨s, a⟩ : Σ s, Y s) = p <;> simp [h, h']
+  by_cases h : q = ⟨s', a'⟩ <;> by_cases h' : (⟨s, a⟩ : Σ s, Y s) = p <;> simp [h, h'] <;> grind
 
 /-- The block `(s, s')` of the operator of a block `M` is `M`. -/
 @[simp]
@@ -156,7 +156,7 @@ theorem commute_iff_sectorBlock {U : Module.End ℂ W} {A : ∀ s, Matrix (Y s) 
       by_cases ht : t = s
       · subst ht
         simp
-      · simp [ht]
+      · simp [Ne.symm ht]
     simpa using LinearMap.congr_fun h Ψ
   have hl : ∀ s s', sectorBlock b s s' (U * O) = A s * sectorBlock b s s' O := fun s s' ↦ by
     ext a a'
@@ -165,7 +165,7 @@ theorem commute_iff_sectorBlock {U : Module.End ℂ W} {A : ∀ s, Matrix (Y s) 
   have hr : ∀ s s', sectorBlock b s s' (O * U) = sectorBlock b s s' O * A s' := fun s s' ↦ by
     ext a a'
     rw [sectorBlock_apply, mul_apply_eq_comp, hU, Matrix.mul_apply]
-    simp [sectorBlock_apply, Finsupp.finsetSum_apply, mul_comm]
+    simp [sectorBlock_apply, mul_comm]
   constructor
   · intro h s s'
     rw [← hl, ← hr, h.eq]

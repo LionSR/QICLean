@@ -3,12 +3,19 @@
 
 This chapter treats the spectral notions attached to the Hamiltonian of an
 interaction, with the notation of Chapters~\ref{ch:sites}
-and~\ref{ch:dynamics}. The ground space and the gap are defined for any
-square matrix, so they apply to the Hamiltonian of an interaction as it stands.
-The gap hypothesis of the two-dimensional area law~\cite{OpenAI2026AreaLaw} and
+and~\ref{ch:dynamics}. The gap hypothesis of the two-dimensional area law~\cite{OpenAI2026AreaLaw} and
 of the polynomial approximation by projected entangled pair
 states~\cite{OpenAI2026PolynomialPEPS} is shown to be the same as a gap with a
 one-dimensional ground space.
+
+In the pictures of operators each wire is a site or a group of sites and time runs upwards.
+
+\begin{tntensors}
+    \tndeclare{A,B,h}{gate, red}
+    \tndeclare{h_{\mathrm B}}{gate, red, wide=2}
+    \tndeclare{\Omega}{state, green, wide=2}
+    \tndeclare{u,v}{state, green}
+\end{tntensors}
 
 \section{Ground spaces and gaps}
 \label{sec:hamiltonians_gap}
@@ -120,20 +127,15 @@ one-dimensional ground space.
     form~\cite{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
-    Write $A=UD_AU^{*}$ and $B=VD_BV^{*}$ with $D_A=\operatorname{diag}(\lambda_i)$ and
-    $D_B=\operatorname{diag}(\mu_j)$. Then
+    For $A=UD_AU^{*}$ and $B=VD_BV^{*}$ with $D_A=\operatorname{diag}(\lambda_i)$ and
+    $D_B=\operatorname{diag}(\mu_j)$,
     \begin{align*}
-        H=(U\otimes V)\operatorname{diag}(\lambda_i+\mu_j)(U\otimes V)^{*},
+        H=(U\otimes V)\operatorname{diag}(\lambda_i+\mu_j)(U\otimes V)^{*}.
     \end{align*}
-    and by Lemma~\ref{lem:hamiltonians_gap_reindex} it suffices to treat the diagonal
-    matrix, whose eigenvalues are its entries. Some $\lambda_i=a$ and $\mu_j=b$. Each
-    $\lambda_i$ is $a$ or at least $a+\Delta_a$, and each $\mu_j$ is $b$ or at least
-    $b+\Delta_b$; in every case $\lambda_i+\mu_j$ is $a+b$ or at least
-    $a+b+\min(\Delta_a,\Delta_b)$, since $\Delta_a+\Delta_b\ge\min(\Delta_a,\Delta_b)$
-    when one gap is nonnegative. If both gaps are nonnegative, then $\lambda_i\ge a$ and
-    $\mu_j\ge b$, so $\lambda_i+\mu_j=a+b$ forces $\lambda_i=a$ and $\mu_j=b$. Then
-    $Ue_i\in\C u$ and $Ve_j\in\C v$, so $(U\otimes V)e_{ij}=Ue_i\otimes Ve_j\in\C\,u\otimes v$,
-    and $H(u\otimes v)=(a+b)\,u\otimes v$.
+    By Lemma~\ref{lem:hamiltonians_gap_reindex} consider the entries. If $\lambda_i\ne a$ or $\mu_j\ne b$,
+    then $\lambda_i+\mu_j\ge a+b+\min(\Delta_a,\Delta_b)$, as
+    $\Delta_a+\Delta_b\ge\min(\Delta_a,\Delta_b)$ when one gap is nonnegative. If both are, then
+    $\lambda_i+\mu_j=a+b$ forces $\lambda_i=a$ and $\mu_j=b$, so $Ue_i\in\C u$ and $Ve_j\in\C v$.
 \end{proof}
 
 \begin{lemma}[The operator gap inequality]
@@ -150,15 +152,11 @@ one-dimensional ground space.
     (\texttt{00-introduction.tex}, lines 44--47).
 \end{lemma}
 \begin{proof}\leanok
-    Write $G=H-E_0-\Delta(1-\lvert\Omega\rangle\langle\Omega\rvert)$, and let
-    $b_1,\dots,b_n$ be an orthonormal basis of eigenvectors of $H$, with
-    $Hb_k=\lambda_kb_k$. If $\lambda_k=E_0$, then $b_k\in\C\Omega$, so
-    $b_k=\langle\Omega,b_k\rangle\Omega$ and $Gb_k=0$. Otherwise
-    $\lambda_k\ge E_0+\Delta$ by Lemma~\ref{lem:hamiltonians_gap_eigenvalues}, and
-    $b_k\perp\Omega$, so $Gb_k=(\lambda_k-E_0-\Delta)b_k$. Thus $G$ is Hermitian with an
-    orthonormal basis of eigenvectors with nonnegative eigenvalues, and
-    $\langle\psi,G\psi\rangle=\sum_k\nu_k\lvert\langle b_k,\psi\rangle\rvert^2\ge0$ for
-    every $\psi$.
+    Let $G=H-E_0-\Delta(1-\lvert\Omega\rangle\langle\Omega\rvert)$ and let $(b_k)$ be an orthonormal
+    eigenbasis of $H$ with eigenvalues $\lambda_k$. If $\lambda_k=E_0$, then $b_k\in\C\Omega$ and $Gb_k=0$.
+    Otherwise $b_k\perp\Omega$ and $\lambda_k\ge E_0+\Delta$ by
+    Lemma~\ref{lem:hamiltonians_gap_eigenvalues}, so $Gb_k=(\lambda_k-E_0-\Delta)b_k$ with a nonnegative
+    factor.
 \end{proof}
 
 \begin{theorem}[A gapped unique ground state]
@@ -176,18 +174,10 @@ one-dimensional ground space.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:positive_gap_uniqueness, lem:hamiltonians_gap_operator_inequality}
-    Write $G=H-E_0-\Delta(1-\lvert\Omega\rangle\langle\Omega\rvert)$.
-
-    Assume (1). The matrix $H$ is $G$ plus Hermitian matrices, hence Hermitian,
-    and $\ker(H-E_0)=\C\Omega$ by
-    Theorem~\ref{thm:positive_gap_uniqueness}. Let $\psi\neq0$ satisfy
-    $H\psi=\mu\psi$ with $\mu\neq E_0$. Then $\mu$ is real, and
-    $\langle\Omega,\psi\rangle=0$ because $\Omega$ is an eigenvector of the
-    Hermitian matrix $H$ at a different eigenvalue. Hence
-    $0\le\langle\psi,G\psi\rangle=(\mu-E_0-\Delta)\lVert\psi\rVert^2$, so
-    $\mu\ge E_0+\Delta$.
-
-    Assume (2). Then (1) is
+    Assume (1) and let $G=H-E_0-\Delta(1-\lvert\Omega\rangle\langle\Omega\rvert)\ge0$. Then $H$ is Hermitian
+    and $\ker(H-E_0)=\C\Omega$ by Theorem~\ref{thm:positive_gap_uniqueness}. If $H\psi=\mu\psi$ with
+    $\psi\ne0$ and $\mu\neq E_0$, then $\psi\perp\Omega$ and
+    $0\le\langle\psi,G\psi\rangle=(\mu-E_0-\Delta)\lVert\psi\rVert^2$. The converse is
     Lemma~\ref{lem:hamiltonians_gap_operator_inequality}.
 \end{proof}
 
@@ -221,9 +211,17 @@ one-dimensional ground space.
     \leanok
     \uses{def:hamiltonians_gap}
     Let $A$ and $B$ be Hermitian, let $\Delta$ be real, and let $\Omega$ be a unit
-    vector. If $H=A\otimes1+1\otimes B$ is gapped at $E_0$ with gap $\Delta$ and
-    $\ker(H-E_0)=\C\Omega$, then there are real numbers $a,b$ and unit vectors
-    $u,v$ with $\Omega=u\otimes v$ and $E_0=a+b$, such that $A$ is gapped at $a$
+    vector. If
+    \begin{tnmath}
+        \[ H = \tn{ A & | } + \tn{ | & B } \]
+    \end{tnmath}
+    is gapped at $E_0$ with gap $\Delta$ and
+    $\ker(H-E_0)=\C\Omega$, then there are real numbers $a,b$ with $E_0=a+b$ and unit vectors
+    $u,v$ with
+    \begin{tnmath}
+        \[ \tn{ \Omega & } = \tn{ u & v }\,, \]
+    \end{tnmath}
+    such that $A$ is gapped at $a$
     with gap $\Delta$ and $\ker(A-a)=\C u$, and $B$ is gapped at $b$ with gap
     $\Delta$ and $\ker(B-b)=\C v$. This is the converse of
     Theorem~\ref{thm:hamiltonians_gap_kronecker_sum}, and the spectral step in
@@ -233,13 +231,30 @@ one-dimensional ground space.
 \begin{proof}\leanok
     \uses{thm:hamiltonians_gap_kronecker_sum, lem:hamiltonians_gap_reindex,
         thm:hamiltonians_product_vector_inner}
-    The eigenvalues of $H$ are the sums of an eigenvalue of $A$ and one of $B$, so
-    $E_0=a+b$ with $Au=au$ and $Bv=bv$ for unit vectors $u,v$. Then
-    $H(u\otimes v)=E_0\,u\otimes v$, so $u\otimes v=c\,\Omega$ with $\lvert c\rvert=1$,
-    and replacing $u$ by $c^{-1}u$ gives $\Omega=u\otimes v$. If $A\xi=\mu\xi$ with
-    $\xi\ne0$, then $H(\xi\otimes v)=(\mu+b)\,\xi\otimes v$, so $\mu+b=E_0$ or
-    $\mu+b\ge E_0+\Delta$; that is, $\mu=a$ or $\mu\ge a+\Delta$. If $\mu=a$, then
-    $\xi\otimes v\in\C\,u\otimes v$, so $\xi\in\C u$. The same argument applies to $B$.
+    The eigenvalues of $H$ are sums of those of $A$ and $B$, so $E_0=a+b$ with $Au=au$ and $Bv=bv$ for unit
+    vectors. Then $\Omega=u\otimes v$ up to a phase, which $u$ absorbs. If $A\xi=\mu\xi$ with $\xi\ne0$, then
+    $H(\xi\otimes v)=(\mu+b)\,\xi\otimes v$, so $\mu\ge a+\Delta$, or $\mu=a$ and $\xi\in\C u$. The same
+    holds for $B$.
+\end{proof}
+
+\begin{corollary}[Factorization of a gapped unique ground vector along a cut]
+    \label{cor:hamiltonians_cut_product_ground}
+    \lean{ManyBody.exists_isGapped_factor_of_place_add}
+    \leanok
+    \uses{def:hamiltonians_gap, def:sites_place, def:sites_supported}
+    Let $K$ be a Hermitian matrix on $\C^{X_D}$, let $B\in\mathcal A_{V\setminus D}$ be
+    Hermitian, and let $\Omega$ be a unit vector. If $H=K\otimes1+B$ is gapped at
+    $E_0$ with gap $\Delta$ and $\ker(H-E_0)=\C\Omega$, then there are a real
+    number $a$, a unit vector $u$ and a vector $w$ with $\Omega=u\otimes w$ in the
+    coordinates of the cut along $D$, such that $K$ is gapped at $a$ with gap $\Delta$
+    and $\ker(K-a)=\C u$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:hamiltonians_kronecker_sum_product_ground, lem:hamiltonians_gap_reindex,
+        thm:sites_place_range}
+    In these coordinates $B=1\otimes L$ with $L$ Hermitian, and
+    Theorem~\ref{thm:hamiltonians_kronecker_sum_product_ground} applies to
+    $K\otimes1+1\otimes L$.
 \end{proof}
 
 \begin{theorem}[A gapped unique ground vector of a sum of single-site terms]
@@ -261,20 +276,12 @@ one-dimensional ground space.
     Hamiltonian inherits the gap inequality with the same gap.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:hamiltonians_kronecker_sum_product_ground, lem:hamiltonians_gap_reindex,
-        thm:sites_place_range, lem:sites_place_hom, lem:hamiltonians_gap_operator_inequality,
-        thm:hamiltonians_gap_kronecker_sum}
-    Fix $v$. In the coordinates of the cut along $\{v\}$,
-    $H=H_v\otimes1+1\otimes H'$, where $H'$ comes from the sum of the other terms,
-    which are supported off $v$. By
-    Theorem~\ref{thm:hamiltonians_kronecker_sum_product_ground}, $H_v$ is gapped
-    at some $a_v$ with gap $\Delta$ and ground line $\C u_v$ for a unit vector
-    $u_v$, and $\Omega=u_v\otimes w_v$, so $(H_v\otimes1)\Omega=a_v\Omega$.
-    Summing over $v$ gives $E_0=\sum_va_v$. The product
-    $\psi(x)=\prod_vu_v(x|_{\{v\}})$ is a unit vector with
-    $(H_v\otimes1)\psi=a_v\psi$ for every $v$, so $H\psi=E_0\psi$ and
-    $\psi=c\,\Omega$ with $\lvert c\rvert=1$. Replacing one $u_{v_0}$ by
-    $\bar cu_{v_0}$ gives the product formula.
+    \uses{cor:hamiltonians_cut_product_ground, lem:sites_place_hom,
+        lem:hamiltonians_gap_operator_inequality, thm:hamiltonians_gap_kronecker_sum}
+    Cut along $\{v\}$: by Corollary~\ref{cor:hamiltonians_cut_product_ground} $H_v$ is gapped at some $a_v$
+    with gap $\Delta$ and ground line $\C u_v$, and $(H_v\otimes1)\Omega=a_v\Omega$. So $E_0=\sum_va_v$. The
+    unit vector $\psi(x)=\prod_vu_v(x|_{\{v\}})$ satisfies $H\psi=E_0\psi$, so $\psi=c\,\Omega$ with
+    $\lvert c\rvert=1$; absorb $c$ into one $u_v$.
 \end{proof}
 
 \begin{theorem}[Zero entropy across a cut that splits no term]
@@ -289,18 +296,17 @@ one-dimensional ground space.
     $H_\Phi$ is gapped at $E_0$ with gap $\Delta$ and
     $\ker(H_\Phi-E_0)=\C\Omega$, then $S_\Omega(B)=0$
     \cite[Lemma~2.2]{OpenAI2026AreaLaw}.
+    On a chain with the bonds drawn, the region $B$ is such a region:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ B : region, blue, above \on (4,1)..(8,1) \\ \wire (x,1), (x+1,1) \for x=1..2 \\ \wire (x,1), (x+1,1) \for x=4..7 \\ \wire (9,1), (10,1) \\ : point \for x=1..10 }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:hamiltonians_kronecker_sum_product_ground, thm:sites_place_range,
+    \uses{cor:hamiltonians_cut_product_ground, thm:sites_place_range,
         def:sites-regional-state, thm:entropy_zero_of_rank_le_one}
-    Group the terms supported inside $B$ into $H_{\mathrm{in}}$ and the others into
-    $H_{\mathrm{out}}$. In the coordinates of the cut along $B$,
-    $H_{\mathrm{in}}=K\otimes1$ and $H_{\mathrm{out}}=1\otimes L$ with $K,L$
-    Hermitian, so $H_\Phi=K\otimes1+1\otimes L$. By
-    Theorem~\ref{thm:hamiltonians_kronecker_sum_product_ground},
-    $\Omega=u\otimes w$ in these coordinates. The reduction of $\Omega$ to $B$ is
-    $\lVert w\rVert^2\lvert u\rangle\langle u\rvert$, a density matrix of rank one,
-    whose entropy is zero.
+    The terms inside $B$ have the sum $K\otimes1$ with $K$ Hermitian, the others are supported outside $B$.
+    By Corollary~\ref{cor:hamiltonians_cut_product_ground} $\Omega=u\otimes w$, so the reduction to $B$ has
+    rank one.
 \end{proof}
 
 \section{The gap above the kernel}
@@ -325,13 +331,11 @@ kernel, either from the quadratic form or from the norm.
               every $v\perp\ker H$.
         \item $\Delta\lVert v\rVert\le\lVert Hv\rVert$ for every $v\perp\ker H$.
     \end{enumerate}
-    The kernel may be zero, and no sign of $\Delta$ is assumed.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:gap_eigenvalue_forms}
-    The operator $v\mapsto Hv$ on $\C^n$ is symmetric when $H$ is Hermitian and positive
-    when $H\ge0$, and its eigenvalues are those of $H$. Lemma~\ref{lem:gap_eigenvalue_forms}
-    gives the first statement and the equivalence of (1), (2) and (3).
+    Apply Lemma~\ref{lem:gap_eigenvalue_forms} to $v\mapsto Hv$, which is symmetric for Hermitian $H$ and
+    positive for $H\ge0$.
 \end{proof}
 
 \begin{theorem}[The gap above the kernel]
@@ -352,14 +356,10 @@ kernel, either from the quadratic form or from the norm.
         \item $\ker H\neq0$ and $\Delta\lVert v\rVert\le\lVert Hv\rVert$ for every
               $v\perp\ker H$.
     \end{enumerate}
-    No sign of $\Delta$ is assumed.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hamiltonians_kernel_spectrum}
-    The eigenspace at $0$ is the kernel. Being gapped at $0$ with gap $\Delta$ is
-    $\ker H\neq0$ together with condition (1) of
-    Theorem~\ref{thm:hamiltonians_kernel_spectrum}, which that theorem turns into
-    the two inequalities.
+    Gapped at $0$ means $\ker H\neq0$ and condition (1) of Theorem~\ref{thm:hamiltonians_kernel_spectrum}.
 \end{proof}
 
 \begin{theorem}[The gap on the orthogonal complement of a subspace]
@@ -384,12 +384,8 @@ kernel, either from the quadratic form or from the norm.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hamiltonians_kernel_spectrum}
-    If $\ker H=U$, Theorem~\ref{thm:hamiltonians_kernel_spectrum} gives (2) and (3)
-    from (1). Conversely, let $x\in\ker H$ and write $w=x-P_Ux$ with $P_U$ the
-    orthogonal projection onto $U$. Then $w\perp U$ and $Hw=Hx-HP_Ux=0$, so either
-    inequality forces $w=0$ since $\Delta>0$. Hence $\ker H=U$, and
-    Theorem~\ref{thm:hamiltonians_kernel_spectrum} turns the inequality on
-    $(\ker H)^\perp=U^\perp$ into the bound on the eigenvalues.
+    By Theorem~\ref{thm:hamiltonians_kernel_spectrum} it suffices that (2) or (3) implies $\ker H=U$. For
+    $x\in\ker H$ the vector $w=x-P_Ux$ satisfies $w\perp U$ and $Hw=0$, so $w=0$ since $\Delta>0$.
 \end{proof}
 
 \begin{lemma}[The gap in terms of the spectrum]
@@ -422,14 +418,10 @@ kernel, either from the quadratic form or from the norm.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hamiltonians_kernel_spectrum}
-    If $Cx=0$, then
-    $0=\langle x,Cx\rangle=\langle x,Ax\rangle+\langle x,(C-A)x\rangle$ is a sum of
-    two nonnegative terms, so $\langle x,Ax\rangle=0$ and $Ax=0$. On
-    $(\ker C)^\perp=(\ker A)^\perp$,
-    $\operatorname{Re}\langle v,Cv\rangle\ge\operatorname{Re}\langle v,Av\rangle\ge
-        \Delta\lVert v\rVert^2$, and Theorem~\ref{thm:hamiltonians_kernel_spectrum}
-    applies to $C\ge0$. For the interpolation take $C=A+t(B-A)$, which satisfies
-    $A\le C$ since $t(B-A)\ge0$, and whose kernel contains $\ker A$.
+    If $Cx=0$, then $0=\langle x,Ax\rangle+\langle x,(C-A)x\rangle$ has nonnegative terms, so $Ax=0$. On
+    $(\ker C)^\perp=(\ker A)^\perp$, $\operatorname{Re}\langle v,Cv\rangle\ge
+    \operatorname{Re}\langle v,Av\rangle\ge\Delta\lVert v\rVert^2$; use
+    Theorem~\ref{thm:hamiltonians_kernel_spectrum}. Then take $C=A+t(B-A)\ge A$.
 \end{proof}
 
 \begin{theorem}[The segment between two gapped matrices with one kernel]
@@ -484,12 +476,10 @@ kernel, either from the quadratic form or from the norm.
     of~\cite[Appendix~A]{Schuch2011Phases}.
 \end{lemma}
 \begin{proof}\leanok
-    For $Pv=0$ one has $\lVert P_0v\rVert=\lVert(P-P_0)v\rVert\leq r\lVert v\rVert$
-    and $\lVert H_0v\rVert\leq\lVert Hv\rVert+\varepsilon\lVert v\rVert$;
-    combining these with the hypothesis gives the first claim. For the second,
-    the gap on $K_{x_0}^\perp$ and $K_{x_0}\subseteq\ker H_{x_0}$ give
-    $\delta\lVert v-P_{x_0}v\rVert\leq\lVert H_{x_0}v\rVert$ for all $v$, and
-    one chooses $\varepsilon=(\delta-\delta')/2$ and $r=\varepsilon/\delta$.
+    For $Pv=0$, $\lVert P_0v\rVert=\lVert(P-P_0)v\rVert\leq r\lVert v\rVert$ and
+    $\lVert H_0v\rVert\leq\lVert Hv\rVert+\varepsilon\lVert v\rVert$. For the second claim
+    $\delta\lVert v-P_{x_0}v\rVert\leq\lVert H_{x_0}v\rVert$ for all $v$; choose
+    $\varepsilon=(\delta-\delta')/2$ and $r=\varepsilon/\delta$.
 \end{proof}
 
 \begin{theorem}[Persistence of the gap]
@@ -508,16 +498,10 @@ kernel, either from the quadratic form or from the norm.
 \begin{proof}\leanok
     \uses{thm:hamiltonians_kernel_spectrum, thm:hamiltonians_kernel_gap,
         lem:kernel_gap_perturbation}
-    If $\Delta\le0$, then $\Delta'<0$ and the norm bound of
-    Theorem~\ref{thm:hamiltonians_kernel_spectrum} holds trivially. If $\Delta>0$,
-    Theorem~\ref{thm:hamiltonians_kernel_spectrum} turns the bound on the eigenvalues
-    of $H_{x_0}$ into a norm bound on $(\ker H_{x_0})^\perp$;
-    Lemma~\ref{lem:kernel_gap_perturbation} with $K_x=\ker H_x$ gives the norm bound
-    with $\max(\Delta',\Delta/2)$ on $(\ker H_x)^\perp$ near $x_0$, and
-    Theorem~\ref{thm:hamiltonians_kernel_spectrum} turns it back into a bound on the
-    eigenvalues. For the gap, the projection onto $\ker H_{x_0}$ is nonzero, so by
-    continuity the projection onto $\ker H_x$ is nonzero, and $\ker H_x\neq0$, near
-    $x_0$; Theorem~\ref{thm:hamiltonians_kernel_gap} combines the two.
+    If $\Delta\le0$, then $\Delta'<0$. Let $\Delta>0$. By Theorem~\ref{thm:hamiltonians_kernel_spectrum} pass
+    to norm bounds on $(\ker H_x)^\perp$; Lemma~\ref{lem:kernel_gap_perturbation} with $K_x=\ker H_x$ gives
+    that with $\max(\Delta',\Delta/2)$ near $x_0$. If $\ker H_{x_0}\ne0$, then $\ker H_x\neq0$ near $x_0$, as
+    the projections are continuous; use Theorem~\ref{thm:hamiltonians_kernel_gap}.
 \end{proof}
 
 \begin{theorem}[Persistence of the gap with a moving ground space]
@@ -535,13 +519,10 @@ kernel, either from the quadratic form or from the norm.
 \begin{proof}\leanok
     \uses{thm:hamiltonians_kernel_spectrum, thm:hamiltonians_subspace_gap,
         lem:kernel_gap_perturbation}
-    A positive semidefinite matrix has some gap $\Delta_0>0$ above its kernel, so
-    $\Delta_2=\max(\Delta,\Delta_0)>0$ is a gap of $H_{x_0}$, and
-    Theorem~\ref{thm:hamiltonians_kernel_spectrum} turns it into a norm bound on
-    $U_{x_0}^\perp=(\ker H_{x_0})^\perp$. Lemma~\ref{lem:kernel_gap_perturbation}
-    with $K_x=U_x$ gives the norm bound with $\max(\Delta',\Delta_2/2)>0$ on
-    $U_x^\perp$ near $x_0$, and Theorem~\ref{thm:hamiltonians_subspace_gap} turns
-    it into $\ker H_x=U_x$ and the bound on the eigenvalues.
+    Some $\Delta_0>0$ is a gap of $H_{x_0}$ above its kernel, and so is
+    $\Delta_2=\max(\Delta,\Delta_0)$. Theorem~\ref{thm:hamiltonians_kernel_spectrum} gives a norm bound on
+    $U_{x_0}^\perp$, Lemma~\ref{lem:kernel_gap_perturbation} with $K_x=U_x$ that with
+    $\max(\Delta',\Delta_2/2)>0$ on $U_x^\perp$ near $x_0$. Apply Theorem~\ref{thm:hamiltonians_subspace_gap}.
 \end{proof}
 
 \begin{theorem}[Limits of ground vectors]
@@ -576,12 +557,10 @@ kernel, either from the quadratic form or from the norm.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hamiltonians_ground_vector_limit}
-    Each $v_t$ is an eigenvector of $W$, with an eigenvalue $f(t)$ in the finite
-    spectrum of $W$. The set $f^{-1}(z)$ is closed: if $t_n\to t$ with $f(t_n)=z$,
-    a subsequence of $v_{t_n}/\|v_{t_n}\|$ converges to a unit vector $u$ with
-    $Wu=zu$, which spans $\C v_t$ by
-    Theorem~\ref{thm:hamiltonians_ground_vector_limit}. Hence $f$ is locally
-    constant, and constant on a connected space.
+    Let $Wv_t=f(t)v_t$, with $f(t)$ in the finite spectrum of $W$. If $t_n\to t$ with $f(t_n)=z$, a
+    subsequence of $v_{t_n}/\|v_{t_n}\|$ converges to a unit vector in $\C v_t$
+    (Theorem~\ref{thm:hamiltonians_ground_vector_limit}), so $f(t)=z$. The finitely many sets $f^{-1}(z)$ are
+    closed, so $f$ is constant.
 \end{proof}
 
 \begin{lemma}[Uniform bounds from local bounds on a compact set]
@@ -595,14 +574,9 @@ kernel, either from the quadratic form or from the norm.
     then one $\delta>0$ and one $N$ satisfy $P(\delta,N,x)$ for all $x\in S$.
 \end{lemma}
 \begin{proof}\leanok
-    For each $\delta>0$ and $N\in\mathbb N$, let $U_{\delta,N}$ be the interior
-    of $\{y : P(\delta,N,y)\}$. By hypothesis the open sets $U_{\delta,N}$ cover
-    $S$, and by monotonicity they form a directed family under inclusion, with
-    $U_{\delta_1,N_1}\cup U_{\delta_2,N_2}\subseteq
-    U_{\min(\delta_1,\delta_2),\max(N_1,N_2)}$. Since $S$ is compact and the
-    index set is nonempty, $S\subseteq U_{\delta,N}$ for a single pair
-    $(\delta,N)$, and since $U_{\delta,N}\subseteq\{y : P(\delta,N,y)\}$, this
-    gives $P(\delta,N,x)$ for all $x\in S$.
+    Let $U_{\delta,N}$ be the interior of $\{y : P(\delta,N,y)\}$. These open sets cover $S$ and are
+    directed, as $U_{\delta_1,N_1}\cup U_{\delta_2,N_2}\subseteq
+    U_{\min(\delta_1,\delta_2),\max(N_1,N_2)}$. So one of them contains the compact set $S$.
 \end{proof}
 
 \begin{theorem}[A uniform gap on a compact parameter set]
@@ -678,8 +652,7 @@ kernel, either from the quadratic form or from the norm.
     $R$~\cite{OpenAI2026AreaLaw}; and the $w\times h$ square lattice with one term
     on each vertex and one on the two endpoints of each
     edge~\cite{OpenAI2026PolynomialPEPS}, of which the $L\times L$ square is the
-    case $w=h=L$. Hermiticity and norm bounds of the terms are hypotheses of the
-    statements about a model, not part of the model.
+    case $w=h=L$.
 \end{definition}
 
 \begin{definition}[Bond interactions on the chain]
@@ -695,6 +668,10 @@ kernel, either from the quadratic form or from the norm.
     interaction of range one: its term on the bond $\{i,i+1\}$ is the bond term, and
     its terms on all other supports of range one, the single sites among them, vanish.
     By Lemma~\ref{lem:dynamics_interaction_extend} it has the same Hamiltonian.
+    For $L=5$, with time upwards, the Hamiltonian is
+    \begin{tnmath}
+        \[ \tn{ h_0 : gate, red, wide=2 & & | & | & | } + \tn{ | & h_1 : gate, red, wide=2 & & | & | } + \tn{ | & | & h_2 : gate, red, wide=2 & & | } + \tn{ | & | & | & h_3 : gate, red, wide=2 & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Padding a bond interaction]
@@ -711,6 +688,10 @@ kernel, either from the quadratic form or from the norm.
     $j+1$~\cite[lines 652--678]{Landau2013PolynomialTime}. For $L\ge1$ the bonds $j\ge L-1$
     are the bonds $\{v-1,v\}$ of the added sites $v\ge L$; for $L=0$ the site $0$ lies on
     no such bond.
+    For $L=4$ and $N=8$:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ \Phi : region, blue, above \on (1,1)..(4,1) \\ p_v : brace, below \on (5,1)..(8,1) \\ \wire (x,1), (x+1,1) : red \for x=1..3 \\ : point \for x=1..4 \\ : point, orange \for x=5..8 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Padding a bond interaction]
@@ -728,10 +709,8 @@ kernel, either from the quadratic form or from the norm.
     are positive, Hermitian, or bounded by the identity, so are the terms of the padding.
 \end{lemma}
 \begin{proof}\leanok
-    The bonds $j<L-1$ are the bonds of the first $L$ sites, and $j\mapsto j+1$ maps the
-    bonds $j\ge L-1$ bijectively onto the sites $v\ge\max(L,1)$. Placement on the first
-    $L$ sites and at a single site is additive and preserves the operator order and
-    Hermiticity.
+    The bonds $j<L-1$ are those of the first $L$ sites, and $j\mapsto j+1$ maps the others onto the sites
+    $v\ge\max(L,1)$. Placement is additive and preserves order and Hermiticity.
 \end{proof}
 
 \begin{definition}[Translation-invariant interactions on the ring]
@@ -766,9 +745,8 @@ kernel, either from the quadratic form or from the norm.
     $\mathbf 1$, when $h$ is.
 \end{lemma}
 \begin{proof}\leanok
-    Each term is $0$ or $h$ placed along a window, and placement along an injection is a
-    unital $*$-homomorphism that does not increase the norm and preserves the operator
-    order.
+    A term is $0$ or $h$ placed along a window, and placement is a unital $*$-homomorphism that does not
+    increase the norm.
 \end{proof}
 
 \begin{lemma}[Translation invariance on the ring]
@@ -783,10 +761,9 @@ kernel, either from the quadratic form or from the norm.
     Hamiltonian.
 \end{lemma}
 \begin{proof}\leanok
-    For $k>N$ both sides vanish. For $k\le N$, by
-    Lemma~\ref{lem:sites_place_along_permutation}, $Th_iT^*$ is $h$ placed along the
-    rotated window, which is the window starting at $i+1$ by Lemma~\ref{lem:sites_ring_window}.
-    Summing over $i$ permutes the terms.
+    For $k>N$ all terms vanish. For $k\le N$, $Th_iT^*$ is $h$ placed along the rotated window
+    (Lemma~\ref{lem:sites_place_along_permutation}), which starts at $i+1$
+    (Lemma~\ref{lem:sites_ring_window}).
 \end{proof}
 
 \begin{theorem}[A symmetric local operator for symmetric Hamiltonians]
@@ -814,15 +791,12 @@ kernel, either from the quadratic form or from the norm.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:sites_place_along}
-    Let $V$ be the subspace of the operators $v$ on $k$ sites with $H_N(v)=0$ for all $N$,
-    and let $S$ be the orthogonal projection onto $V^\perp$ for the inner product
-    $\operatorname{tr}(x^*y)$. Then $S(h)-h\in V$, which is the first claim. Placement along
-    a window gives $H_N(h^*)=H_N(h)^*$ and
-    $H_N(u^{\otimes k}hu^{*\otimes k})=u^{\otimes N}H_N(h)u^{*\otimes N}$, so $V$ and
-    $V^\perp$ are invariant under the adjoint and under conjugation by $u^{\otimes k}$ for
-    every unitary $u$. If $h$ is Hermitian, $S(h)^*-S(h)$ lies in $V$ and in $V^\perp$, so it
-    vanishes. In the third claim, $u^{\otimes k}hu^{*\otimes k}-h\in V$, and hence
-    $u^{\otimes k}S(h)u^{*\otimes k}-S(h)$ lies in $V$ and in $V^\perp$ and vanishes.
+    Let $V$ be the space of the $v$ on $k$ sites with $H_N(v)=0$ for all $N$, and $S$ the projection onto
+    $V^\perp$ for $\operatorname{tr}(x^*y)$. Then $S(h)-h\in V$, which is (1). As $H_N(h^*)=H_N(h)^*$ and
+    $H_N(u^{\otimes k}hu^{*\otimes k})=u^{\otimes N}H_N(h)u^{*\otimes N}$, $V$ and $V^\perp$ are invariant
+    under the adjoint and conjugation by $u^{\otimes k}$. For Hermitian $h$ the operator $S(h)^*-S(h)$ lies
+    in $V\cap V^\perp=0$. In (3) $u^{\otimes k}hu^{*\otimes k}-h\in V$, so
+    $u^{\otimes k}S(h)u^{*\otimes k}-S(h)\in V\cap V^\perp$.
 \end{proof}
 
 \begin{definition}[Translates on the open chain]
@@ -837,6 +811,10 @@ kernel, either from the quadratic form or from the norm.
     local term~\cite{Landau2013PolynomialTime}, a sum over the natural numbers
     $i<N+1-k$. Terms that vary with the position $i$ form the interaction of operators
     placed along the windows $[i,i+k)$.
+    For $k=3$ and $N=6$,
+    \begin{tnmath}
+        \[ \tn{ h : wide=3 & & & | & | & | } + \tn{ | & h : wide=3 & & & | & | } + \tn{ | & | & h : wide=3 & & & | } + \tn{ | & | & | & h : wide=3 & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[A rectangle interaction on the plane]
@@ -920,25 +898,20 @@ kernel, either from the quadratic form or from the norm.
         A_ix=e_ix,\qquad A_i\ge e_i\qquad(i\in I)
     \]
     \cite[lines 979--1005]{Arad2016RigorousRG}.
+    The regions $R_i$ need not cover all sites:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ R_1 : region, blue, below \on (1,1)..(3,2) \\ R_2 : region, orange, below \on (5,1)..(6,3) \\ R_3 : region, green, below \on (8,1)..(10,1) \\ : point \for x=1..10, y=1..3 }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:sites_supported_mono, thm:sites_place_range, lem:sites_place_hom,
-        lem:sites_place_norm_order, thm:hamiltonians_gap_kronecker_sum,
-        thm:hamiltonians_least_eigenvector, thm:hamiltonians_product_vector_inner,
-        thm:normalized_eigenvector_energies}
-    For a region $S$ and its complement, the cut along $S$ writes the two
-    operators as $A_0\otimes1$ and $1\otimes B_0$, and the product of unit
-    eigenvectors of $A_0$ and $B_0$ for their least eigenvalues attains both
-    minima. For a finite family, induct on the number of regions. For the set $s$ of
-    indices already treated, with common vector $x$,
-    \[
-        B_s=\sum_{i\in s}(A_i-e_i)\ge0,\qquad B_sx=0,
-    \]
-    and $B_s$ is supported on $\bigcup_{i\in s}R_i$, which is disjoint from the
-    region $R_j$ of the next index $j$. The two-region case applied to $B_s$ and
-    $A_j$ gives a new common vector $x'$ with $B_sx'=0$ and $A_jx'=e_jx'$, and since
-    every $A_i-e_i$ is positive, $B_sx'=0$ forces $(A_i-e_i)x'=0$ for every
-    $i\in s$.
+        lem:sites_place_norm_order, lem:sites_supported_commute,
+        thm:hamiltonians_least_eigenvector, lem:sites_product_state_factorization}
+    By Theorem~\ref{thm:sites_place_range} $A_i=K_i\otimes1$. Let $e_i$ be the least eigenvalue of $K_i$,
+    $u_i$ a unit eigenvector and $Q_i=\lvert u_i\rangle\langle u_i\rvert\otimes1$, so $\Tr Q_i\ne0$ and
+    $A_iQ_i=e_iQ_i$. By Lemma~\ref{lem:sites_product_state_factorization} $\Tr(MN)\Tr1=\Tr M\Tr N$ for
+    disjoint supports, so $P=\prod_iQ_i$ has nonzero trace. As the $Q_j$ commute with $A_i$, $A_iP=e_iP$; take
+    a nonzero column of $P$, normalized.
 \end{proof}
 
 \begin{theorem}[One set of regional minima for every clipping]
@@ -963,33 +936,14 @@ kernel, either from the quadratic form or from the norm.
     of~\cite[lines 873--886, 979--1005 and 1010--1024]{Arad2016RigorousRG}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:sites_supported_commute, lem:sites_supported_mono, thm:sites_place_range,
-        lem:sites_place_norm_order, lem:sites_place_hom, thm:hamiltonians_gap_kronecker_sum,
-        thm:hamiltonians_least_eigenvector, thm:hamiltonians_product_vector_inner,
-        thm:partial_clipping_common_vector, thm:partial_clipping_norm_budget,
+    \uses{lem:sites_supported_commute, thm:hamiltonians_disjoint_common_ground,
+        thm:hamiltonians_least_eigenvector, thm:partial_clipping_common_vector, thm:partial_clipping_norm_budget,
         thm:partial_clipping_commutation, thm:partial_clipping_high_projection,
         thm:positive_boundary_ground_energy, thm:normalized_eigenvector_energies}
-    For two regions $S$ and its complement, the cut along $S$ writes the two
-    operators as $A_0\otimes1$ and $1\otimes B_0$; the product of unit
-    eigenvectors of $A_0$ and $B_0$ for their least eigenvalues attains both
-    minima. For a finite family, induct on the number of regions. For the set $s$ of
-    indices already treated, with common vector $x$,
-    \[
-        B_s=\sum_{i\in s}(A_i-e_i)\ge0,\qquad B_sx=0,
-    \]
-    and $B_s$ is supported on $\bigcup_{i\in s}R_i$, which is disjoint from the
-    region $R_j$ of the next index $j$. The two-region case applied to $B_s$ and
-    $A_j$ gives a new common vector $x'$ with $B_sx'=0$ and $A_jx'=e_jx'$, and since
-    every $A_i-e_i$ is positive, $B_sx'=0$ forces $(A_i-e_i)x'=0$ for every
-    $i\in s$.
-    The least eigenvalue of an operator is determined by any unit eigenvector
-    attaining a positive lower bound, so the energies stay the regional minima.
-    Disjoint supports imply commutation. The partial-clipping inequalities of
-    Theorems~\ref{thm:partial_clipping_common_vector},
-    \ref{thm:partial_clipping_norm_budget}, \ref{thm:partial_clipping_commutation}
-    and~\ref{thm:partial_clipping_high_projection} give the order, high-projection
-    and norm bounds. A unit eigenvector of $Z+Y$ for its least eigenvalue exists,
-    and testing against $x$ gives $E\le\langle x,Yx\rangle\le C$ by
+    Take $e_i$ and $x$ from Theorem~\ref{thm:hamiltonians_disjoint_common_ground}. The bounds on $Z$ are
+    Theorems~\ref{thm:partial_clipping_common_vector}, \ref{thm:partial_clipping_norm_budget},
+    \ref{thm:partial_clipping_commutation} and~\ref{thm:partial_clipping_high_projection}. For the least
+    eigenvalue $E$ of $Z+Y$, $E\le\langle x,Yx\rangle\le C$ by
     Theorem~\ref{thm:positive_boundary_ground_energy}.
 \end{proof}
 
@@ -1025,11 +979,9 @@ of~\cite[lines 652--678]{Landau2013PolynomialTime}.
     at energy $0$ with gap $1$, and its zero-energy space is the line through $\ket b$; this also
     holds for the empty set of sites.
 \end{lemma}
-\begin{proof}
-    \leanok
-    A diagonal onsite matrix placed on its site is the diagonal matrix of the corresponding
-    function of the configuration, and summing gives the count. The count vanishes at $b$ and
-    is at least $1$ at every other configuration.
+\begin{proof}\leanok
+    The matrix of $P_s$ is diagonal with entry $1$ if $x_s\ne b_s$ and $0$ otherwise. The count vanishes only
+    at $b$.
 \end{proof}
 
 \section{Frustration-free interactions}
@@ -1046,8 +998,7 @@ of~\cite[lines 652--678]{Landau2013PolynomialTime}.
         h_i\psi=e_i\psi,\qquad h_i\ge e_i\qquad(i\in I),
     \]
     that is, one vector minimizes the energy of every term
-    \cite[line 537]{Cirac2021Matrix}. Neither the energies $e_i$ nor the sign
-    of the terms are fixed. For a translation-invariant chain with the local
+    \cite[line 537]{Cirac2021Matrix}. For a translation-invariant chain with the local
     minimum normalized to $0$ this is the definition in
     \cite[lines 796--808]{Sanz2010Quantum} and \cite[lines 311--326]{PerezGarcia2007Matrix}.
 \end{definition}
@@ -1101,15 +1052,13 @@ of~\cite[lines 652--678]{Landau2013PolynomialTime}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hamiltonians_frustration_free_common_ground}
-    The intersection lies in the left side by
-    Theorem~\ref{thm:hamiltonians_frustration_free_common_ground}. Conversely, if
+    One inclusion is Theorem~\ref{thm:hamiltonians_frustration_free_common_ground}. If
     $(H-\sum_ie_i)\psi=0$, then
     \[
         0=\Bigl\langle\psi,\sum_i(h_i-e_i)\psi\Bigr\rangle
         =\sum_i\langle\psi,(h_i-e_i)\psi\rangle,
     \]
-    a sum of nonnegative terms, so each vanishes, and a positive semidefinite
-    operator with $\langle\psi,(h_i-e_i)\psi\rangle=0$ annihilates $\psi$.
+    has nonnegative terms, so each vanishes, and $(h_i-e_i)\psi=0$.
 \end{proof}
 
 \begin{theorem}[Frustration freeness by least eigenvalues]
@@ -1227,9 +1176,7 @@ $\lambda_1(M)\ge\lambda_2(M)\ge\cdots$ in decreasing order.
     decreasing order of the eigenvalues, span the same space below every energy.
 \end{theorem}
 \begin{proof}\leanok
-    The decreasing order is antitone and attains the minimum. The second basis is
-    the first relabelled by a bijection that preserves the eigenvalue attached to
-    each vector.
+    The second basis is the first relabelled by a bijection that preserves eigenvalues, in decreasing order.
 \end{proof}
 
 \begin{theorem}[Restricted clipping error from a conjugation bound]
@@ -1274,16 +1221,11 @@ $\lambda_1(M)\ge\lambda_2(M)\ge\cdots$ in decreasing order.
         thm:exponential_weight_projection, thm:separated_quadratic_sylvester,
         thm:spectral_span_projection_commutes, thm:spectral_span_quadratic_form,
         thm:restricted_map_ambient_norm, thm:closed_threshold_projection}
-    The partial-clipping inequalities give that $Z$ commutes with $A_j$ and
-    $uQ\le Z$ for $Q=\mathbf1_{[e_j+u,\infty)}(A_j)$. With
-    $W=e^{s(A_j-e_j-u)}$, the operator $WQ$ restricted to $G$ solves a Sylvester
-    equation on the range of $Q$, by
-    Theorem~\ref{thm:weighted_restricted_sylvester}. Its perturbation and forcing
-    terms have norm at most $C$, using $\lVert W(1-Q)\rVert\le1$, while $Z+Y\le
-    \varepsilon$ on $G$ and $Z\ge u$ on the range of $Q$. Hence $WQ|_G$ has norm at
-    most $C/(u-\varepsilon-C)$, and the spectral tail inequality of
-    Theorem~\ref{thm:excess_actual_weighted_restriction} for the clipping
-    excess contributes $e^{-s(t-u)-1}/s$.
+    By Theorem~\ref{thm:weighted_restricted_sylvester} $WQ|_G$ solves a Sylvester equation on the range of
+    $Q$ with perturbation and forcing terms of norm at most $C$, as $\lVert W(1-Q)\rVert\le1$. Since
+    $X+Y\le\varepsilon$ on $G$ and $X\ge u$ on the range of $Q$, $\lVert WQ|_G\rVert\le C/(u-\varepsilon-C)$.
+    Theorem~\ref{thm:excess_actual_weighted_restriction} gives the factor $e^{-s(t-u)-1}/s$. By partial
+    clipping $Z$ commutes with $A_j$ and $uQ\le Z$.
 \end{proof}
 
 \begin{theorem}[Hard truncation of a region]
@@ -1340,27 +1282,20 @@ $\lambda_1(M)\ge\lambda_2(M)\ge\cdots$ in decreasing order.
         thm:energy_truncation,
         thm:normalized_eigenvector_energies,
         lem:sites_supported_commute}
-    The inner and outer sums are positive and supported on $\Lambda$ and its
-    complement, so Theorem~\ref{thm:hamiltonians_disjoint_common_ground} gives a
-    common unit vector attaining $e_{\rm in}$ and $e_{\rm out}$. For every
-    partial clipping, Theorem~\ref{thm:partial_clipping_common_vector} shows that
-    the centered sum is positive and annihilates that vector, and since
-    $0\le h_i\le\lVert h_i\rVert$ gives $0\le Y\le b$,
-    Theorems~\ref{thm:hamiltonians_least_eigenvector}
-    and~\ref{thm:positive_boundary_ground_energy} place both ground energies
-    $E,E'$ in $[0,b]$. With $s=1/(2gk)$ and $u=\eta+3b+1$,
-    Theorem~\ref{thm:bounded_degree_imaginary_time} bounds the conjugation of $Y$
-    by $e^{s(H_{\rm in}-e_{\rm in}-u)}$ by $2b$. Apply
-    Theorem~\ref{thm:regional_truncation_low_from_conjugation} to the original and
-    to the inner-clipped family with $\varepsilon=E+\eta$; the denominator
-    $u-\varepsilon-2b$ is at least one since $E\le b$, and the resulting
-    coefficient is at most $\xi$. By Theorem~\ref{thm:canonical_spectral_span} the
-    spectral spans of the two eigenbases agree. The ground energies $E,E'$ are the
-    last ordered eigenvalues. The inequality $F\le H$ gives the lower eigenvalue
-    comparison and the error on $T_F(E+\eta)$ the upper one
-    (Theorem~\ref{thm:low_spectral_eigenvalue_comparison}); the relative
-    spectral-window comparison of Theorem~\ref{thm:relative_low_energy_spaces_close},
-    applied to both errors, gives the closeness statements.
+    Theorem~\ref{thm:hamiltonians_disjoint_common_ground} gives a common unit vector attaining $e_{\rm in}$
+    and $e_{\rm out}$, which every centered, partially clipped sum annihilates
+    (Theorem~\ref{thm:partial_clipping_common_vector}). As $0\le Y\le b$, $E,E'\in[0,b]$
+    (Theorems~\ref{thm:hamiltonians_least_eigenvector} and~\ref{thm:positive_boundary_ground_energy}).
+
+    Let $s=1/(2gk)$ and $u=\eta+3b+1$. By Theorem~\ref{thm:bounded_degree_imaginary_time} conjugation by
+    $e^{s(H_{\rm in}-e_{\rm in}-u)}$ gives $Y$ norm at most $2b$. So
+    Theorem~\ref{thm:regional_truncation_low_from_conjugation} applies to $H$ and $F$ with $\varepsilon=E+\eta$, as
+    $u-\varepsilon-2b\ge1$, with coefficient at most $\xi$; the spectral spans of the two eigenbases agree
+    (Theorem~\ref{thm:canonical_spectral_span}).
+
+    The lower eigenvalue comparison is $F\le H$, the upper one
+    Theorem~\ref{thm:low_spectral_eigenvalue_comparison} on $T_F(E+\eta)$, and
+    Theorem~\ref{thm:relative_low_energy_spaces_close} for both errors gives the closeness.
 \end{proof}
 
 For an interval $\Lambda$ of a nearest-neighbour chain with contraction terms, at
@@ -1415,15 +1350,10 @@ interval.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:hamiltonians_product_basis_penalty}
-    Let $B$ be the $4\times 4$ integer matrix with entries
-    $B_{\sigma,\tau}=(-1)^{\sigma_0\tau_0}$ when $\sigma_0+\sigma_1=\tau_1\pmod{2}$
-    and $0$ otherwise. Direct evaluation gives $BB^T=2\Id$, so
-    $U=2^{-1/2}B$ is unitary and satisfies $U\ket{00}=\ket{\Phi^+}$. Conjugating
-    the single-site penalty $P_{00}=\Id-\ketbra{00}{00}$ of
-    Lemma~\ref{lem:hamiltonians_product_basis_penalty} yields
-    $U P_{00} U^*=\Id-\ketbra{\Phi^+}{\Phi^+}=h_{\mathrm{Bell}}$. Unitarity of
-    $U$ transports $\lVert\ket{00}\rVert=1$, $0\le P_{00}\le\Id$, and
-    $P_{00}\ket{00}=0$ to $\ket{\Phi^+}$ and $h_{\mathrm{Bell}}$.
+    Let $B_{\sigma,\tau}=(-1)^{\sigma_0\tau_0}$ if $\sigma_0+\sigma_1=\tau_1\pmod{2}$ and $0$ otherwise. As
+    $BB^T=2\Id$, $U=2^{-1/2}B$ is unitary, and $U\ket{00}=\ket{\Phi^+}$. So
+    $h_{\mathrm{Bell}}=UP_{00}U^*$ for $P_{00}=\Id-\ketbra{00}{00}$; use
+    Lemma~\ref{lem:hamiltonians_product_basis_penalty}.
 \end{proof}
 
 \begin{definition}[Bell-dimer chain interaction and ground state]
@@ -1438,6 +1368,10 @@ interval.
     the $m$-fold Bell-pair product state
     $\ket{\psi_m}=\ket{\Phi^+}^{\otimes m}$ with amplitudes
     $\psi_m(\sigma)=\prod_{j=0}^{m-1}\Phi^+(\sigma_{2j},\sigma_{2j+1})$.
+    With a bent line for $\ket{00}+\ket{11}$, the state $\ket{\psi_m}$ is, for $m=3$,
+    \begin{tnmath}
+        \[ \ket{\psi_3} = 2^{-3/2}\;\tn{ \cup & & \cup & & \cup & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Bell-dimer bond bounds and Hamiltonian]
@@ -1458,12 +1392,8 @@ interval.
 \begin{proof}\leanok
     \uses{thm:bell_dimer_pair_properties, lem:sites_place_along_hom,
         lem:sites_place_along_norm_order}
-    Odd bond terms vanish and satisfy $0\le 0\le\Id$; even bond terms are
-    placements of $h_{\mathrm{Bell}}$, and placement preserves order and the
-    identity, giving $0\le h_i\le\Id$ by
-    Theorem~\ref{thm:bell_dimer_pair_properties}. Splitting the sum over bonds
-    by the parity of $i$ drops the odd terms and reindexes the even bonds by
-    $j=i/2$, giving~(\ref{eq:bell_dimer_hamiltonian}).
+    Odd terms vanish. Even ones are placements of $h_{\mathrm{Bell}}$, so
+    Theorem~\ref{thm:bell_dimer_pair_properties} gives $0\le h_i\le\Id$. Put $i=2j$ in the sum.
 \end{proof}
 
 \begin{theorem}[Ground space, frustration freeness and exact gap]
@@ -1491,26 +1421,14 @@ interval.
     \uses{thm:bell_dimer_terms_hamiltonian, lem:hamiltonians_product_basis_penalty,
         lem:hamiltonians_gap_reindex, lem:hamiltonians_gap_operator_inequality,
         thm:hamiltonians_kernel_gap, thm:hamiltonians_frustration_free_positive}
-    Grouping each adjacent pair $(2j,2j+1)$ gives a bijection
-    $\pi_m:\{0,1\}^{2m}\to(\{0,1\}^2)^m$ under which~(\ref{eq:bell_dimer_hamiltonian})
-    reindexes to $U^{\otimes m} A_0 (U^{\otimes m})^*$, where $U$ is the
-    two-qubit Bell unitary sending $\ket{00}$ to $\ket{\Phi^+}$ and
-    $A_0$ is the $m$-site product basis penalty at $0$. Under the same unitary,
-    $U^{\otimes m}\ket{0}^{\otimes m}=P_{\pi_m}\ket{\psi_m}$, giving
-    $\lVert\ket{\psi_m}\rVert=1$. By
-    Lemma~\ref{lem:hamiltonians_product_basis_penalty} and
-    Lemma~\ref{lem:hamiltonians_gap_reindex}, $H_m$ is gapped at $0$ with gap
-    $1$ and $\ker H_m=\spn_{\C}\{\ket{\psi_m}\}$, which has dimension $1$ and
-    gives $H_m\ket{\psi_m}=0$ by
-    Lemma~\ref{lem:hamiltonians_gap_operator_inequality}. Since every bond term
-    is positive semidefinite (Theorem~\ref{thm:bell_dimer_terms_hamiltonian})
-    and $\ker H_m\neq 0$, Theorem~\ref{thm:hamiltonians_frustration_free_positive}
-    gives frustration freeness, and Theorem~\ref{thm:hamiltonians_kernel_gap}
-    gives the quadratic lower bound on $\ket{\psi_m}^\perp$. When $m\ge 1$, the
-    diagonal representation of $A_0$ in
-    Lemma~\ref{lem:hamiltonians_product_basis_penalty} takes value $1$ on the
-    configuration equal to $(1,1)$ at pair $0$ and $(0,0)$ elsewhere, so $1$ is
-    an eigenvalue of $H_m$ and any gap $\Delta$ at $0$ satisfies $\Delta\le 1$.
+    Grouping the pairs $(2j,2j+1)$ by a bijection $\pi_m$ of the configurations
+    turns~(\ref{eq:bell_dimer_hamiltonian}) into $U^{\otimes m}A_0(U^{\otimes m})^*$, with $A_0$ the product
+    basis penalty at $0$ and $U\ket{00}=\ket{\Phi^+}$ unitary. So
+    Lemmas~\ref{lem:hamiltonians_product_basis_penalty}, \ref{lem:hamiltonians_gap_reindex}
+    and~\ref{lem:hamiltonians_gap_operator_inequality} give the norm, kernel and gap,
+    Theorems~\ref{thm:bell_dimer_terms_hamiltonian} and~\ref{thm:hamiltonians_frustration_free_positive}
+    frustration freeness, and Theorem~\ref{thm:hamiltonians_kernel_gap} the quadratic bound. For $m\ge1$,
+    $(1,1)$ at one pair and $(0,0)$ elsewhere has the entry $1$ in $A_0$, so $\Delta\le1$.
 \end{proof}
 
 \begin{definition}[Even-site subset and bipartition]
@@ -1543,23 +1461,15 @@ interval.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    Sending each even site $2j\in J_m$ to $2j+1\in J_m^c$ induces a bijection
-    $e$ from configurations $a$ on $J_m$ to configurations $b$ on $J_m^c$ such
-    that the cut amplitude of $\ket{\psi_m}$ at $(a,b)$ is $2^{-m/2}$ when
-    $b=e(a)$ and $0$ otherwise. Summing over $b$ in the partial trace gives
-    $(\rho_{J_m})_{a,a'}=2^{-m}\delta_{a,a'}$. In the tensor bipartition,
-    \begin{align}
-        \Phi_m\ket{\psi_m}
-         & = 2^{-m/2}\sum_a \ket{a}\otimes\ket{e(a)}, \nonumber \\
-        (P_W\otimes\Id)\,\Phi_m\ket{\psi_m}
-         & = 2^{-m/2}\sum_a (P_W\ket{a})\otimes\ket{e(a)}.
-        \label{eq:bell_dimer_bipartite}
-    \end{align}
-    Since $\{\ket{e(a)}\}$ is orthonormal and an orthonormal basis
-    $\{u_k\}_{k=1}^{\dim_{\C}W}$ of $W$ gives
-    $\sum_a\lVert P_W\ket{a}\rVert^2=\sum_k\sum_a|\braket{u_k}{a}|^2=\dim_{\C}W$,
-    taking squared norms in~(\ref{eq:bell_dimer_bipartite})
-    yields~(\ref{eq:bell_dimer_overlap}).
+    Identify $J_m$ with $J_m^c$ by $2j\mapsto2j+1$. With the left wire for $J_m$, $\Phi_m\ket{\psi_m}$ is
+    $2^{-m/2}$ times one bent line, so
+    \begin{tnmath}
+        \begin{gather*}
+            \rho_{J_m} = 2^{-m}\;\tn[trace=y_2]{ \cup & \\ \cap & } = 2^{-m}\;\tn{ | }\,, \\
+            \bigl\lVert(P_W\otimes\Id)\,\Phi_m\ket{\psi_m}\bigr\rVert^2
+            = 2^{-m}\;\tn{ \cap & \\ P_W : gate, green & | \\ \cup & } = 2^{-m}\tr P_W = \frac{\dim_{\C}W}{2^m}\,.
+        \end{gather*}
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Exact even-site viability threshold]
@@ -1612,14 +1522,8 @@ interval.
 \begin{proof}\leanok
     \uses{thm:bell_dimer_terms_hamiltonian, thm:bell_dimer_spectrum,
         thm:bell_dimer_even_viability}
-    Given $B\in\R$ and $\delta<1$, choose $m\in\N$ with
-    $m>\max(B/(1-\delta),1)$. Then $m\ge 1$ and $2^m>m>B/(1-\delta)$, so
-    Theorem~\ref{thm:bell_dimer_even_viability} gives
-    $\dim_{\C}W\ge(1-\delta)2^m>B$ for every $\delta$-viable
-    $W\subseteq\mc{H}_{J_m}$. If a uniform bound $B$ existed at
-    $\delta=3/200$, applying it to $L=2m$, the Bell-dimer interaction, and
-    $J=J_m$ (whose hypotheses hold by
-    Theorems~\ref{thm:bell_dimer_terms_hamiltonian}
-    and~\ref{thm:bell_dimer_spectrum}) would produce a $(3/200)$-viable
-    subspace $W$ with $\dim_{\C}W\le B<\dim_{\C}W$, a contradiction.
+    Choose $m>\max(B/(1-\delta),1)$. Then $2^m>m>B/(1-\delta)$, so $\dim_{\C}W\ge(1-\delta)2^m>B$ by
+    Theorem~\ref{thm:bell_dimer_even_viability}. For the refutation take $\delta=3/200$, $L=2m$, $J=J_m$ and
+    the Bell-dimer interaction, which is admissible by Theorems~\ref{thm:bell_dimer_terms_hamiltonian}
+    and~\ref{thm:bell_dimer_spectrum}.
 \end{proof}

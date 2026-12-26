@@ -20,18 +20,14 @@ Let $Q_k$ be the orthogonal projection onto simultaneous copy symmetry.
     Q_k A_{t,k}(P,Y,F)^{-1} Q_k&\leq(k+2)^C Q_k,\\
     (k+2)^{-C}Q_k&\leq A_{t,k}(P,Y,F).
   \end{align}
-  Empty regions and zero copies are included. This is the common
+  This is the common
   symmetric-space floor used before the tree comparison in
   \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
-  On simultaneous symmetry, the signed label entropy
-  $G=F_P+F_F-F_Y$ is nonnegative and commutes with $Q_k$.
-  Thus $Q_ke^{-2tG}Q_k\leq Q_k$. The whole-space inverse comparison
-  gives $A_{t,k}^{-1}\leq(k+2)^Ce^{-2tG}$, which proves the first
-  inequality after compression. The matrix $A_{t,k}$ is positive
-  definite, so the noncommuting compressed-inverse inequality gives
-  the reciprocal lower bound.
+    On simultaneous symmetry $G=F_P+F_F-F_Y$ is nonnegative and commutes with $Q_k$; compress
+    $A_{t,k}^{-1}\leq(k+2)^Ce^{-2tG}$. The second inequality is the noncommuting compressed-inverse
+    inequality for the positive definite $A_{t,k}$.
 \end{proof}
 
 \begin{theorem}[The same floor in fixed symmetric coordinates]
@@ -46,8 +42,6 @@ Let $Q_k$ be the orthogonal projection onto simultaneous copy symmetry.
     Z^*A_{t,k}(P,Y,F)^{-1}Z&\leq(k+2)^C I,\\
     (k+2)^{-C}I&\leq Z^*A_{t,k}(P,Y,F)Z.
   \end{align}
-  The constant is independent of the regions and of the fixed
-  coordinates $Z$.
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:symmetric_replica_inverse_bound_floor}

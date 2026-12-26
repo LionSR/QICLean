@@ -3,10 +3,18 @@
 
 This chapter writes phase estimation \cite[\S5.2]{NielsenChuang2010} as a circuit with
 calls to an oracle, and states its success probability and its number of calls. The
-circuit is one circuit for every oracle: it consists of plain gates and calls, and the
 unitary $U$ enters only through the interpretation of the calls. The inverse Fourier
 transform is the adjoint of the circuit of Chapter~\ref{ch:qft}, moved from the $t$
 control qubits to the register that also holds the target.
+
+In the circuits time runs to the right, and the last wire is the target.
+
+\begin{tntensors}
+    \tndeclare[circuit]{H,F}{op, blue}
+    \tndeclare[circuit]{U}{op, orange}
+    \tndeclare[circuit]{V}{op, orange}
+    \tndeclare[circuit]{\Theta}{op, yellow}
+\end{tntensors}
 
 \section{The circuit}
 \label{sec:phase_estimation_circuit}
@@ -52,6 +60,11 @@ control qubits to the register that also holds the target.
     is the adjoint of the circuit of Definition~\ref{def:qft_circuit} on the $t$
     qubits, moved to the register with the target idle, its plain gates included
     among the gates of the register.
+    For $t=3$, with $F$ the Fourier matrix of Definition~\ref{def:qft_gate_table} for $d=2$,
+    \begin{tnmath}
+        \[ \circuit{ |0\rangle & H & & & \bullet & F^\dagger : tall=3 & \meter & x_0 : qubit \\ |0\rangle & H & & \bullet & & & \meter & x_1 : qubit \\
+                |0\rangle & H & \bullet & & & & \meter & x_2 : qubit \\ u : qubit & & U & U^2 & U^4 & & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \section{Success probability and number of calls}
@@ -67,11 +80,8 @@ control qubits to the register that also holds the target.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:circuits_seq, thm:circuits_layer_map}
-    The circuit before the measurement has one branch, so its cost is the sum of the
-    costs of its parts. Only the layers of calls contain a call, one each, and there
-    are $\sum_{j<t}2^{t-1-j}$ of them. The inverse Fourier transform consists of plain
-    gates included in the sum, and the measurement has no cells, so neither contains a
-    call.
+    Before the measurement the circuit has one branch, so costs add. Only the $\sum_{j<t}2^{t-1-j}$
+    layers of calls contain a call, one each, and the measurement has no cells.
 \end{proof}
 
 \begin{theorem}[Amplitudes of the outcomes]
@@ -95,18 +105,16 @@ control qubits to the register that also holds the target.
 \begin{proof}\leanok
     \uses{thm:qft_kraus, lem:qft_dft, thm:circuits_map_sites, thm:circuits_map_gate,
         lem:circuits_adjoint, lem:circuits_prob_pure}
-    The circuit has one branch before the measurement. The Hadamard gates map
-    $\lvert0\cdots0\rangle\otimes u$ to $2^{-t/2}\sum_x\lvert x\rangle\otimes u$. A call
-    controlled by the qubit $j$ multiplies the component with $x_j=1$ by the
-    eigenvalue, so the calls give
-    $2^{-t/2}\sum_xe^{2\pi i\varphi\langle x\rangle}\lvert x\rangle\otimes u$. The inverse
-    Fourier transform, the adjoint of the Fourier matrix of
-    Theorem~\ref{thm:qft_kraus} tensored with the identity on the target, gives
-    $\sum_k\alpha_k\lvert k\rangle\otimes u$. The measurement of the control register
-    with outcome $k$ keeps the component $\alpha_k\lvert k\rangle\otimes u$, of squared
-    norm $\lvert\alpha_k\rvert^2$, and the readout is a bijection from the branches onto
-    the outcomes. The sum of the $\lvert\alpha_k\rvert^2$ is $1$ because the Fourier matrix
-    is unitary (Lemma~\ref{lem:qft_dft}).
+    The Hadamard gates give $2^{-t/2}\sum_x\lvert x\rangle\otimes u$. A call controlled by the qubit $j$
+    acts by
+    \begin{tnmath}
+        \[ \circuit{ |1\rangle & \bullet & \\ u : qubit & U & } = e^{2\pi i\varphi}\;\circuit{ |1\rangle & & \\ u : qubit & & }\,, \qquad\qquad
+            \circuit{ |0\rangle & \bullet & \\ u : qubit & U & } = \circuit{ |0\rangle & & \\ u : qubit & & }\,, \]
+    \end{tnmath}
+    so the calls give $2^{-t/2}\sum_xe^{2\pi i\varphi\langle x\rangle}\lvert x\rangle\otimes u$, and the
+    inverse Fourier transform (Theorem~\ref{thm:qft_kraus}) gives $\sum_k\alpha_k\lvert k\rangle\otimes
+    u$. The outcome $k$ keeps the component $\alpha_k\lvert k\rangle\otimes u$. As the Fourier matrix is
+    unitary (Lemma~\ref{lem:qft_dft}), $\sum_k\lvert\alpha_k\rvert^2=1$.
 \end{proof}
 
 \begin{corollary}[Exact phases]
@@ -134,26 +142,20 @@ control qubits to the register that also holds the target.
     \cite[eq.~(5.35)]{NielsenChuang2010}.
 \end{theorem}
 \begin{proof}\leanok
-    Write $2^t\varphi=b+\delta$ with $b$ an integer and $0\le\delta<1$, and for an
-    outcome $k$ let $r$ be the integer nearest to $k/2^t-\varphi$ and
-    $\ell=k-b-2^tr$, so that $\lvert k/2^t-\varphi-r\rvert=\lvert\ell-\delta\rvert/2^t\le1/2$;
-    distinct outcomes give distinct $\ell$. For $\lvert x-r\rvert\le1/2$ one has
-    $\lvert e^{2\pi ix}-1\rvert=2\lvert\sin\pi(x-r)\rvert\ge4\lvert x-r\rvert$, so summing
-    the geometric series,
+    Write $2^t\varphi=b+\delta$ with $b$ an integer and $0\le\delta<1$, let $r$ be the integer nearest to
+    $k/2^t-\varphi$, and $\ell=k-b-2^tr$, distinct for distinct $k$. Then
+    $\lvert k/2^t-\varphi-r\rvert=\lvert\ell-\delta\rvert/2^t\le1/2$. The geometric series gives, with
+    $\lvert e^{2\pi ix}-1\rvert=2\lvert\sin\pi(x-r)\rvert\ge4\lvert x-r\rvert$ for $\lvert x-r\rvert\le1/2$,
     \begin{align}
         \lvert\alpha_k\rvert&\le\frac{2^{-t}\cdot2}{4\lvert\varphi-k/2^t+r\rvert}
         =\frac1{2\lvert\ell-\delta\rvert}.
         \notag
     \end{align}
-    Let $M=2^{t-n}$. An outcome farther than $2^{-n}$ from $\varphi$ modulo $1$ has
-    $\lvert\ell-\delta\rvert>M$, hence $\ell\ge M+1$, with $\lvert\ell-\delta\rvert\ge\ell-1$,
-    or $-\ell\ge M$, with $\lvert\ell-\delta\rvert\ge-\ell$. Since
-    $1/a^2\le1/(a-1)-1/a$, a sum of $1/a^2$ over distinct integers $a\ge M$ is at most
-    $1/(M-1)$, so these outcomes have total probability at most
-    $\frac14\cdot\frac2{M-1}=1/(2(M-1))$. This is the estimate of
-    \cite[eqs.~(5.30)--(5.34)]{NielsenChuang2010} with $e=M-1$, slightly sharper. Finally
-    $M\ge2+1/(2\varepsilon)$ gives $1/(2(M-1))\le\varepsilon$, and the probabilities of
-    all outcomes sum to $1$.
+    Let $M=2^{t-n}$. A failing outcome has $\lvert\ell-\delta\rvert>M$, so $\ell\ge M+1$ with
+    $\lvert\ell-\delta\rvert\ge\ell-1$, or $-\ell\ge M$ with $\lvert\ell-\delta\rvert\ge-\ell$. As
+    $1/a^2\le1/(a-1)-1/a$, the failure probability is at most
+    $\frac14\cdot\frac2{M-1}=1/(2(M-1))\le\varepsilon$, since $M\ge2+1/(2\varepsilon)$. This slightly
+    sharpens \cite[eqs.~(5.30)--(5.34)]{NielsenChuang2010}, with $e=M-1$.
 \end{proof}
 
 \section{Semiclassical phase estimation}
@@ -169,22 +171,18 @@ control qubits to the register that also holds the target.
     $W=\lvert0\rangle\langle0\rvert\otimes1+\lvert1\rangle\langle1\rvert\otimes V$
     be the controlled gate of $V$, and for $b\in\{0,1\}$ let
     $P_b=\lvert b\rangle\langle b\rvert\otimes1$. Then
-    \begin{align}
-        P_b W & =(1\otimes V^b)P_b,
-        \notag
-    \end{align}
-    and for every operator $\rho$ on $\C^2\otimes\C^\beta$,
-    \begin{align}
-        P_b(W\rho W^\dagger)P_b & =(1\otimes V^b)(P_b\rho P_b)(1\otimes V^b)^\dagger
-        \notag
-    \end{align}
-    \cite{GriffithsNiu1996}, \cite[\S4.4]{NielsenChuang2010}.
+    $P_bW=(1\otimes V^b)P_b$, and hence
+    $P_b(W\rho W^\dagger)P_b=(1\otimes V^b)(P_b\rho P_b)(1\otimes V^b)^\dagger$ for every
+    operator $\rho$ on $\C^2\otimes\C^\beta$: the control may be measured before the
+    gate \cite{GriffithsNiu1996}, \cite[\S4.4]{NielsenChuang2010},
+    \begin{tnmath}
+        \[ \circuit{ & \bullet & \meter & b : qubit \\ & V & & } = \circuit{ & \meter & \bullet & b : qubit \\ & & V & }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Evaluating both products entrywise on $(c,y),(c',x)\in\{0,1\}\times\beta$
     gives $\delta_{b,c}\delta_{c,c'}(V^b)_{y,x}$ in both cases $b=0$ and $b=1$,
-    proving $P_b W=(1\otimes V^b)P_b$. Using $P_b^\dagger=P_b$ then gives
-    $P_b W\rho W^\dagger P_b=(P_b W)\rho(P_b W)^\dagger=(1\otimes V^b)(P_b\rho P_b)(1\otimes V^b)^\dagger$.
+    proving $P_b W=(1\otimes V^b)P_b$. The second identity follows, since $P_b^\dagger=P_b$.
 \end{proof}
 
 \begin{definition}[Semiclassical phase estimation]
@@ -205,9 +203,13 @@ control qubits to the register that also holds the target.
     gate $\operatorname{diag}(1,e^{-2\pi i\theta_j})$ with
     $\theta_j=\sum_{i<j}b_i/2^{j-i+1}$, where $b_i$ is the outcome of the qubit $i$,
     and then the Hadamard gate. The circuit branches: the layer measuring the qubit $j$
-    depends on the outcomes of the earlier layers. It is the first circuit of these
-    chapters in which the continuation after a layer depends on its outcome. The
+    depends on the outcomes of the earlier layers. The
     readout is the integer whose bit at the site $t-1-j$ is $b_j$.
+    For $t=3$, with $\Theta_j=\operatorname{diag}(1,e^{-2\pi i\theta_j})$, the measurements are
+    \begin{tnmath}
+        \[ \circuit{ 0 : qubit & H & \meter & \bullet & & & \bullet & & & b_0 : qubit \\ 1 : qubit & & & \Theta_1 & H & \meter & \bullet : link=1 & & & b_1 : qubit \\
+                2 : qubit & & & & & & \Theta_2 & H & \meter & b_2 : qubit }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[General-input equivalence of semiclassical phase estimation]
@@ -244,12 +246,9 @@ control qubits to the register that also holds the target.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:qft_kraus, lem:qft_dft, def:circuits_outcome}
-    Evaluate $K_{\mathrm{semi}}(q)$ on each computational basis vector
-    $\lvert x\rangle\otimes\lvert a\rangle$. Along the branch with outcomes $B$, the
-    corrected measurement of qubit $j$ produces the entry
-    $(H\operatorname{diag}(1,e^{-2\pi i\theta_j}))_{B_j,x_j}\lvert B_j\rangle$. Writing
-    $k=\langle B^{\mathrm{rev}}\rangle=\sum_j B_j 2^j$, one has
-    $2^{t-1-j}k/2^t\equiv B_j/2+\theta_j\pmod 1$, so
+    Along the branch with outcomes $B$, the corrected measurement of qubit $j$ has on $\lvert x\rangle$
+    the entry $(H\operatorname{diag}(1,e^{-2\pi i\theta_j}))_{B_j,x_j}$. With $k=\langle
+    B^{\mathrm{rev}}\rangle=\sum_jB_j2^j$, $2^{t-1-j}k/2^t\equiv B_j/2+\theta_j\pmod1$, so
     \begin{align}
         \prod_{j=0}^{t-1}(H\operatorname{diag}(1,e^{-2\pi i\theta_j}))_{B_j,x_j}
          & =2^{-t/2}\exp\!\left(-2\pi i\frac{\langle x\rangle k}{2^t}\right)
@@ -266,17 +265,8 @@ control qubits to the register that also holds the target.
             \tau_{\mathrm{tgt}}=\sigma_{\mathrm{tgt}}}
         (F_t^\dagger)_{B^{\mathrm{rev}},\,\operatorname{ctrl}(\sigma)}, \notag
     \end{align}
-    so $K_{\mathrm{semi}}(q)_{\tau,\sigma}=K_{\mathrm{coh}}(p)_{\operatorname{rev}(\tau),\,\sigma}$.
-    Summing over the bijection $\operatorname{rev}$ yields
-    $K_{\mathrm{semi}}(q)^\dagger K_{\mathrm{semi}}(q)=K_{\mathrm{coh}}(p)^\dagger K_{\mathrm{coh}}(p)$,
-    and cyclicity of the trace gives
-    \[
-        \operatorname{tr}(K_{\mathrm{semi}}(q)\rho K_{\mathrm{semi}}(q)^\dagger)
-        =\operatorname{tr}(K_{\mathrm{coh}}(p)\rho K_{\mathrm{coh}}(p)^\dagger)
-    \]
-    for every $\rho$. Multiplying on the right by the unique Kraus operator of the preparation
-    gives the same identity for the full phase-estimation circuits, and bijectivity of both
-    readouts equates the outcome probabilities.
+    which is the first identity. Summing over the bijection $\operatorname{rev}$ gives the second, so
+    matching branches have equal probabilities for every $\rho$, also after the preparation.
 \end{proof}
 
 \begin{theorem}[Semiclassical phase estimation]
@@ -295,10 +285,8 @@ control qubits to the register that also holds the target.
 \begin{proof}\leanok
     \uses{thm:phase_estimation_semiclassical_general, thm:phase_estimation_amplitude,
         thm:phase_estimation_success, thm:phase_estimation_query_count}
-    Specialize Theorem~\ref{thm:phase_estimation_semiclassical_general} to the pure input
-    $\rho=(\lvert0\cdots0\rangle\otimes u)(\lvert0\cdots0\rangle\otimes u)^\dagger$ and apply
-    Theorem~\ref{thm:phase_estimation_amplitude} to obtain probability $\lvert\alpha_k\rvert^2$.
-    The success probability then follows from Theorem~\ref{thm:phase_estimation_success}.
-    The measurements contain no calls, so the number of calls is that of the
-    preparation.
+    Apply Theorem~\ref{thm:phase_estimation_semiclassical_general} to
+    $\rho=(\lvert0\cdots0\rangle\otimes u)(\lvert0\cdots0\rangle\otimes u)^\dagger$, then
+    Theorems~\ref{thm:phase_estimation_amplitude} and~\ref{thm:phase_estimation_success}. Only the
+    preparation contains calls.
 \end{proof}

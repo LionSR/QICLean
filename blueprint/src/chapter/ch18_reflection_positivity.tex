@@ -40,11 +40,10 @@ dimension $d\ge2$, Theorem~\ref{thm:rp_ground_order}.
     \uses{def:rp_spin_matrices}
     Let $\Lambda$ be a finite set, let $J^{(i)}_{x,y}$ be symmetric real couplings and
     $h_x$ a real magnetic field. Put
-    \begin{align}
+    \begin{align*}
         H=-\sum_{i=1}^3\sum_{x,y\in\Lambda}J^{(i)}_{x,y}S^{(i)}_xS^{(i)}_y
         -\sum_{x\in\Lambda}h_xS^{(3)}_x,\qquad Z=\operatorname{tr}e^{-\beta H}.
-        \label{eq:rp_spin_hamiltonian}
-    \end{align}
+    \end{align*}
     The two-point function $\langle S^{(i)}_xS^{(i)}_y\rangle$ is the
     expectation in the Gibbs state $e^{-\beta H}/Z$, and the Duhamel two-point
     function is
@@ -65,13 +64,10 @@ dimension $d\ge2$, Theorem~\ref{thm:rp_ground_order}.
     complement change sign, and all others are unchanged.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     If $[A,B]=\mathrm iC$ and $[A,C]=-\mathrm iB$, then
-    $e^{-\mathrm i\theta A}Be^{\mathrm i\theta A}=\cos\theta\,B+\sin\theta\,C$,
-    since both sides solve the same differential equation. Conjugate the Gibbs
-    state with the rotation of all spins by the angle $\pi/2$, or of the spins
-    in $T$ by the angle $\pi$, about the third of the directions.
+    $e^{-\mathrm i\theta A}Be^{\mathrm i\theta A}=\cos\theta\,B+\sin\theta\,C$, by the differential
+    equation. Rotate all spins by $\pi/2$, or those in $T$ by $\pi$, about the third of the directions.
 \end{proof}
 
 \begin{lemma}[Correlation inequalities]
@@ -88,16 +84,12 @@ dimension $d\ge2$, Theorem~\ref{thm:rp_ground_order}.
     If both conditions hold, then $\langle(S^{(3)}_x)^2\rangle\ge S(S+1)/3$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:rp_rotations}
-    In the basis in which the $S^{(3)}_x$ are diagonal, the entries of
-    $S^{(1)}_xS^{(1)}_y$ are nonnegative and bound those of
-    $S^{(2)}_xS^{(2)}_y$ in modulus. Hence the entries of $-\beta H$ off the
-    diagonal are nonnegative. After addition of a multiple of the identity all
-    entries are nonnegative, so all entries of $e^{-\beta H}$ are nonnegative,
-    and the first claim follows. The second one follows by rotations of the
-    spins, and the third one from $\sum_i(S^{(i)}_x)^2=S(S+1)$.
+    Where the $S^{(3)}_x$ are diagonal, the entries of $S^{(1)}_xS^{(1)}_y$ are nonnegative and bound those of
+    $S^{(2)}_xS^{(2)}_y$ in modulus. So $-\beta H$ has nonnegative entries off the diagonal and $e^{-\beta H}$
+    everywhere, which gives the first claim. Rotate the spins for the second;
+    $\sum_i(S^{(i)}_x)^2=S(S+1)$ gives the third.
 \end{proof}
 
 \section{Reflection positivity and Gaussian domination}
@@ -109,22 +101,18 @@ dimension $d\ge2$, Theorem~\ref{thm:rp_ground_order}.
     \leanok
     Let $a,c_i$ be finitely many complex square matrices of one size and $b,d_i$
     finitely many of another. Then
-    \begin{align}
+    \begin{align*}
         \Bigl|\operatorname{tr}e^{a\otimes1+1\otimes b+\sum_ic_i\otimes d_i}\Bigr|^2
         \le\operatorname{tr}e^{a\otimes1+1\otimes\bar a+\sum_ic_i\otimes\bar c_i}\,
         \operatorname{tr}e^{\bar b\otimes1+1\otimes b+\sum_i\bar d_i\otimes d_i}.
-        \label{eq:rp_trace_inequality}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The exponential is the limit of the powers
-    $\bigl((1+\tfrac aN)\otimes(1+\tfrac bN)+\tfrac1N\sum_ic_i\otimes d_i\bigr)^N$.
-    The trace of such a power is a finite sum
-    $\sum_j\operatorname{tr}P_j\operatorname{tr}Q_j$ with $P_j$ a product of the
-    matrices of the first system and $Q_j$ one of the second. Apply the
-    Cauchy--Schwarz inequality to this sum.
+\begin{proof}\leanok
+    The exponential is the limit of
+    $\bigl((1+\tfrac aN)\otimes(1+\tfrac bN)+\tfrac1N\sum_ic_i\otimes d_i\bigr)^N$, whose trace is a finite
+    sum $\sum_j\operatorname{tr}P_j\operatorname{tr}Q_j$ over products $P_j$, $Q_j$ of matrices of the two
+    systems. Apply the Cauchy--Schwarz inequality.
 \end{proof}
 
 \begin{definition}[Reflection positive couplings]
@@ -141,6 +129,10 @@ dimension $d\ge2$, Theorem~\ref{thm:rp_ground_order}.
     entries, so such a coupling is reflection positive. A coupling with a
     positive Fourier transform need not
     be~\cite{gap:bu22_long_range_couplings}.
+    For $d=2$, a plane, one side of it shaded, and a site with its image are
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ : region, blue \on (1,1)..(4,4) \\ \wire (x,y), (x+1,y) \for x=1..7, y=1..4 \\ \wire (x,y), (x,y+1) \for x=1..8, y=1..3 \\ : point \for x=1..8, y=1..4 \\ : cut, dashes, gray \on (4.5,.5)..(4.5,4.5) \\ x : note, left \on (1,3) \\ \mathcal Rx : note, right \on (8,3) \\ \wire (1,3), (8,3) : bend=12, <->, red }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Reflection of the field]
@@ -160,15 +152,13 @@ dimension $d\ge2$, Theorem~\ref{thm:rp_ground_order}.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:rp_trace_inequality}
     Completing the square writes $\tilde Z(v)$ as the trace of the exponential
     of $\beta\sum_{x,y}J^{(3)}_{x,y}(S^{(3)}_x+\tfrac{v_x}2)(S^{(3)}_y+\tfrac{v_y}2)$, the
-    terms of the other directions, and terms on single sites. The matrices
-    $S^{(1)}$, $\mathrm iS^{(2)}$ and $S^{(3)}$ are real. A factorization of the
-    positive semidefinite matrices of the couplings across the plane gives the
-    form of Lemma~\ref{lem:rp_trace_inequality}.
+    terms of the other directions, and terms on single sites. As $S^{(1)}$, $\mathrm iS^{(2)}$ and $S^{(3)}$ are
+    real, factorizing the positive semidefinite couplings across the plane gives the form of
+    Lemma~\ref{lem:rp_trace_inequality}.
 \end{proof}
 
 \begin{theorem}[Gaussian domination]
@@ -181,27 +171,21 @@ dimension $d\ge2$, Theorem~\ref{thm:rp_ground_order}.
     every real field $v$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:rp_field_reflection}
-    Fix $v$. The finitely many fields with values in $\{v_x\}$ contain a
-    maximizer of $\tilde Z$; choose one with the least number of pairs of
-    neighbours with different values. By~\eqref{eq:rp_field_reflection} both
-    reflected fields are maximizers. Together they have fewer such pairs than
-    twice the original field, unless the field is constant across the plane.
-    Since this holds for every plane, the maximizer is constant, and
-    $\tilde Z$ equals $Z(0)$ on constant fields.
+    Among the fields with values in $\{v_x\}$ take a maximizer $w$ of $\tilde Z$ with the fewest pairs of different
+    neighbours. By~\eqref{eq:rp_field_reflection} both reflected fields are maximizers, and one has fewer such pairs
+    unless $w$ is constant across the plane. This holds for every plane, so $w$ is constant, where $\tilde Z=Z(0)$.
 \end{proof}
 
 \section{Infrared bounds}
 \label{sec:rp_infrared_bounds}
 
 For $k$ in the dual torus put
-\begin{align}
+\begin{align*}
     \varepsilon(k)=\sum_xJ^{(3)}_x(1-\cos kx),\qquad
     \hat f(k)=\sum_x\cos(kx)f(x).
-    \label{eq:rp_dispersion}
-\end{align}
+\end{align*}
 
 \begin{theorem}[Infrared bound for the Duhamel function]
     \label{thm:rp_duhamel_infrared}
@@ -214,12 +198,10 @@ For $k$ in the dual torus put
     $\hat\eta(k)\le\dfrac1{2\beta\varepsilon(k)}$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:rp_gaussian_domination}
-    The fields $\cos(kx)$ and $\sin(kx)$ are eigenvectors of $\Delta$ with
-    eigenvalue $-\varepsilon(k)$. Compare the second order in $s$ of both sides
-    of $\tilde Z(sv)\le Z(0)$ for each of them and add the two inequalities.
+    For the eigenvectors $\cos(kx)$ and $\sin(kx)$ of $\Delta$, with eigenvalue $-\varepsilon(k)$, compare
+    the second orders in $s$ of $\tilde Z(sv)\le Z(0)$, and add.
 \end{proof}
 
 \begin{theorem}[Falk--Bruch inequality]
@@ -241,14 +223,11 @@ For $k$ in the dual torus put
     $\Phi(s)=\sqrt s\coth(1/\sqrt s)$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    In an eigenbasis of $H$ the three quantities are sums over pairs of
-    eigenvalues with common nonnegative weights. The function $\Phi$ is
-    concave, so Jensen's inequality applies to the pairs of different
-    eigenvalues. The pairs of equal eigenvalues are added with
-    $\Phi(s)+t\le\Phi(s+t)$~\cite{gap:bu22_long_range_couplings}. The bound
-    $\Phi(s)\le\sqrt s+s$ gives~\eqref{eq:rp_falk_bruch_sqrt}.
+\begin{proof}\leanok
+    In an eigenbasis of $H$ all three are sums over pairs of eigenvalues with common nonnegative weights.
+    Apply Jensen's inequality for the concave $\Phi$ to different eigenvalues, and
+    $\Phi(s)+t\le\Phi(s+t)$~\cite{gap:bu22_long_range_couplings} to equal ones. Bound
+    $\Phi(s)\le\sqrt s+s$ for~\eqref{eq:rp_falk_bruch_sqrt}.
 \end{proof}
 
 \begin{theorem}[Infrared bound for the two-point function]
@@ -259,12 +238,11 @@ For $k$ in the dual torus put
     \leanok
     \uses{def:rp_coupling, def:rp_spin_hamiltonian}
     Let
-    \begin{align}
+    \begin{align*}
         e(k)=\tfrac12\sum_x\Bigl(
         &(J^{(1)}_x-J^{(2)}_x\cos kx)\langle S^{(1)}_0S^{(1)}_x\rangle\nonumber\\
         &+(J^{(2)}_x-J^{(1)}_x\cos kx)\langle S^{(2)}_0S^{(2)}_x\rangle\Bigr).
-        \label{eq:rp_commutator_symbol}
-    \end{align}
+    \end{align*}
     Under the hypotheses of Theorem~\ref{thm:rp_duhamel_infrared}, the Fourier
     transform $\hat G$ of $G(x)=\langle S^{(3)}_0S^{(3)}_x\rangle$ satisfies
     \begin{align}
@@ -315,17 +293,14 @@ The nearest-neighbour coupling of strength $c$ on $(\Z/\ell)^d$ is
 $J_x=c\sum_{j=1}^d(\mathbf1_{x=e_j}+\mathbf1_{x=-e_j})$; for $\ell=2$ the two terms
 coincide and $J_{e_j}=2c$. For nearest-neighbour couplings with $J^{(3)}=1$ let
 $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
-\begin{align}
+\begin{align*}
     I_\ell&=\frac1{\ell^d}\sum_{k\ne0}
-        \sqrt{\frac{\varepsilon(k+\pi)}{\varepsilon(k)}},
-    \label{eq:rp_lattice_sum}\\
+        \sqrt{\frac{\varepsilon(k+\pi)}{\varepsilon(k)}},\\
     \tilde I_\ell&=\frac1{\ell^d}\sum_{k\ne0}
-        \sqrt{\frac{\varepsilon(k+\pi)}{\varepsilon(k)}}\,u(k)_+,
-    \label{eq:rp_lattice_sum_pos}\\
+        \sqrt{\frac{\varepsilon(k+\pi)}{\varepsilon(k)}}\,u(k)_+,\\
     \alpha&=J^{(1)}\langle S^{(1)}_0S^{(1)}_{e_1}\rangle
         +J^{(2)}\langle S^{(2)}_0S^{(2)}_{e_1}\rangle.
-    \label{eq:rp_neighbour_energy}
-\end{align}
+\end{align*}
 
 \begin{theorem}[Lower bounds for nearest-neighbour couplings]
     \label{thm:rp_lro_neighbour}
@@ -349,16 +324,13 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     where $J^{(2)}/J^{(1)}$ is read as $0$ if $J^{(1)}=0$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:rp_lro_general, lem:rp_correlation_inequality, thm:rp_infrared}
-    Here $e(k)=d(\alpha-\gamma u(k))$ with $|\gamma|\le\alpha$. For the first
-    bound, add the terms of $k$ and $k+\pi$ in~\eqref{eq:rp_lro_general}; by the
-    Cauchy--Schwarz inequality the sum is largest for $\gamma=-\alpha$. For the
-    second bound, use the inversion formula at the neighbours of the origin,
-    averaged over the directions, and
-    $\langle S^{(3)}_0S^{(3)}_{e_1}\rangle\ge\alpha/(1-J^{(2)}/J^{(1)})$, which
-    follows from Lemma~\ref{lem:rp_correlation_inequality}.
+    Here $e(k)=d(\alpha-\gamma u(k))$ with $|\gamma|\le\alpha$. Add the terms of $k$ and $k+\pi$
+    in~\eqref{eq:rp_lro_general}; by the Cauchy--Schwarz inequality $\gamma=-\alpha$ is worst. For the
+    second bound average the inversion formula over the neighbours of the origin, with $\langle
+    S^{(3)}_0S^{(3)}_{e_1}\rangle\ge\alpha/(1-J^{(2)}/J^{(1)})$
+    (Lemma~\ref{lem:rp_correlation_inequality}).
 \end{proof}
 
 \section{Long-range order at low temperature}
@@ -394,22 +366,16 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     for $i\ge4$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     The product of $\sqrt{1-t}$ and the right side of the first inequality
-    in~\eqref{eq:rp_taylor_remainder} is increasing and equals $1$ at $t=0$. So
-    the difference of $(1-t)^{-1/2}$ and the sum is at most $q_M(1-t)^{-1}$; it is
-    also at most $(1-t)^{-1/2}$, and the second inequality follows from the
-    product of the two bounds. The
-    number $r_i$ is the sum of the squares of the probabilities
-    $i!/(a!\,b!\,c!\,3^i)$, hence at most the largest of them, which is bounded
-    by induction on $i$ by removing an element from the largest part. In
-    \eqref{eq:rp_explicit_sums} the first twelve terms are evaluated in rational
-    arithmetic, and the others are at most $\frac27\frac1{i(i+1)}$. For
-    \eqref{eq:rp_explicit_sums_planar} the first two hundred terms are evaluated, with
-    $\pi>3.141592$. The others are at most $q_i^3$, and since $(i+\frac12)q_i^2$ decreases and
-    $q_i-q_{i+1}=q_i/(2i+2)$, the sum of $q_i^3$ over $i\ge m$ is at most
-    $2(m+1)q_m^3$.
+    in~\eqref{eq:rp_taylor_remainder} increases from $1$ at $t=0$. So $(1-t)^{-1/2}-\sum_{i<M}q_it^i$ is at
+    most $q_M(1-t)^{-1}$ and $(1-t)^{-1/2}$; take the geometric mean. The sum $r_i$ of squares of
+    probabilities is at most the largest, $i!/(a!\,b!\,c!\,3^i)$; induct on $i$.
+
+    In~\eqref{eq:rp_explicit_sums} evaluate twelve terms; the others are at most
+    $\frac27\frac1{i(i+1)}$. In~\eqref{eq:rp_explicit_sums_planar} evaluate two hundred, with
+    $\pi>3.141592$; the others are at most $q_i^3$, and $\sum_{i\ge m}q_i^3\le2(m+1)q_m^3$, as
+    $(i+\frac12)q_i^2$ decreases and $q_i-q_{i+1}=q_i/(2i+2)$.
 \end{proof}
 
 \begin{lemma}[Even moments]
@@ -423,12 +389,10 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     $\ell^{-2}\sum_ku(k)^{2i}=q_i^2$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For $d=2$ and $d=3$ equality holds: the odd moments of $\cos k_1$ of order less than
-    $\ell$ vanish, the even ones are the $q_a$, and the multinomial sum is
-    evaluated with Vandermonde's identity. For $d>3$, $u$ is an average of means
-    of three cosines, and Jensen's inequality applies.
+\begin{proof}\leanok
+    For $d=2,3$ equality holds: the odd moments of $\cos k_1$ below order $\ell$ vanish, the even ones are
+    $q_a$, and Vandermonde's identity applies. For $d>3$, $u$ averages means of three cosines; use Jensen's
+    inequality.
 \end{proof}
 
 \begin{lemma}[Odd moments in dimension two]
@@ -446,16 +410,12 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The formula for $w_{2i+1}$ is the recursion of the integrals of the powers of
-    the sine. The function $|\sin\pi x|^n$ has the Lipschitz constant $\pi n$ and
-    period $1$, so its sum over $N$ equidistant points of a period is at most
-    $Nw_n+\pi n$. Now $u=\cos a\cos b$ with $a=\frac12(k_1+k_2)$ and
-    $b=\frac12(k_1-k_2)$. For fixed $k_1+k_2$ the angles $b$ run twice through
-    $\ell/2$ equidistant points of a period of $|\cos b|$, so the sum of
-    $|\cos b|^n$ is at most $\ell w_n+2\pi n$. The sum of $|\cos a|^n$ over
-    $k_1+k_2$ is at most $\ell w_n+\pi n$.
+\begin{proof}\leanok
+    The formula is the recursion of the integrals. As $|\sin\pi x|^n$ has period $1$ and Lipschitz
+    constant $\pi n$, its sum over $N$ equidistant points of a period is at most $Nw_n+\pi n$. With
+    $a=\frac12(k_1+k_2)$ and $b=\frac12(k_1-k_2)$, $u=\cos a\cos b$. For fixed $k_1+k_2$ the angles $b$ run twice
+    through $\ell/2$ such points, so $|\cos b|^n$ adds up to at most $\ell w_n+2\pi n$; then $|\cos a|^n$ adds up over
+    $k_1+k_2$ to at most $\ell w_n+\pi n$.
 \end{proof}
 
 \begin{lemma}[Uniform bound for the lattice Green function]
@@ -468,15 +428,11 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     particular this holds for $d\ge3$ and $p=1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Write $k_j=2\pi n_j/\ell$ with $|n_j|\le\ell/2$ and $a_j=\max(1,|n_j|)$. For
-    $k\ne0$ the inequalities $1-\cos\theta\ge2\theta^2/\pi^2$ and
-    $\sum_ja_j^2\le(d+1)\sum_jn_j^2$ and the inequality of the arithmetic and
-    geometric means give
-    $1-u(k)\ge\frac8{(d+1)\ell^2}\prod_ja_j^{2/d}$. The sum over $k$ of the power
-    $-p$ of the right side factorizes, and
-    $\sum_{n\le\ell}n^{-s}\le\ell^{1-s}/(1-s)$ for $s=2p/d<1$.
+\begin{proof}\leanok
+    Write $k_j=2\pi n_j/\ell$ with $|n_j|\le\ell/2$ and $a_j=\max(1,|n_j|)$. By
+    $1-\cos\theta\ge2\theta^2/\pi^2$, $\sum_ja_j^2\le(d+1)\sum_jn_j^2$ for $k\ne0$, and the inequality
+    of the arithmetic and geometric means, $1-u(k)\ge\frac8{(d+1)\ell^2}\prod_ja_j^{2/d}$. The sum of
+    the powers $-p$ factorizes; use $\sum_{n\le\ell}n^{-s}\le\ell^{1-s}/(1-s)$ for $s=2p/d<1$.
 \end{proof}
 
 \begin{theorem}[Numerical bounds for the lattice sums]
@@ -489,22 +445,17 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     $I_\ell\le1.3934$ and $\tilde I_\ell\le0.6471$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:rp_binomial_bounds, lem:rp_even_moments, lem:rp_odd_moments,
         lem:rp_green_bound}
-    Adding the terms of $k$ and $k+\pi$ gives
-    $I_\ell=\ell^{-d}\sum_{k\ne0,\pi}(1-u^2)^{-1/2}$ and
+    Adding the terms of $k$ and $k+\pi$ gives $I_\ell=\ell^{-d}\sum_{k\ne0,\pi}(1-u^2)^{-1/2}$ and
     $\tilde I_\ell=\frac12\ell^{-d}\sum_{k\ne0,\pi}(|u|+u^2)(1-u^2)^{-1/2}$. Expand
-    $(1-u^2)^{-1/2}$ by the second inequality in~\eqref{eq:rp_taylor_remainder}.
-    For $d\ge3$ the terms with $1$ and $u^2$ are bounded by
-    Lemma~\ref{lem:rp_even_moments} and~\eqref{eq:rp_explicit_sums}, and the term
-    with $|u|$ by the Cauchy--Schwarz inequality. For $d=2$ the terms with $1$ and
-    $u^2$ are bounded in the same way with~\eqref{eq:rp_explicit_sums_planar}. The
-    average of $|u|^{2i+1}$ is bounded by~\eqref{eq:rp_odd_moments} for $i<4$, and
-    by $q_iq_{i+1}$ for $i\ge4$ by the Cauchy--Schwarz inequality, so the term with
-    $|u|$ is at most $0.7429$ for large $\ell$. The remainder is at most $2\sqrt{q_M}\,C_{d,3/4}$ by
-    Lemma~\ref{lem:rp_green_bound}, and it tends to $0$ as $M\to\infty$.
+    by~\eqref{eq:rp_taylor_remainder}. The terms with $1$ and $u^2$ are bounded by
+    Lemma~\ref{lem:rp_even_moments} with~\eqref{eq:rp_explicit_sums}
+    or~\eqref{eq:rp_explicit_sums_planar}, those with $|u|$ by the Cauchy--Schwarz inequality, or
+    by~\eqref{eq:rp_odd_moments} for $d=2$, $i<4$; for $d=2$ they add up to at most $0.7429$ for large
+    $\ell$. The remainder, at most $2\sqrt{q_M}\,C_{d,3/4}$ (Lemma~\ref{lem:rp_green_bound}), vanishes as
+    $M\to\infty$.
 \end{proof}
 
 \begin{theorem}[Long-range order]
@@ -523,18 +474,14 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     In particular this holds for the XY model $(J^{(1)},J^{(2)},J^{(3)})=(1,0,1)$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:rp_lro_neighbour, thm:rp_lattice_sums, lem:rp_green_bound,
         lem:rp_correlation_inequality}
-    We have $S(S+1)/3\ge\frac14$ and $1-J^{(2)}/J^{(1)}\le2$. For large $\ell$ and
-    by Theorem~\ref{thm:rp_lattice_sums}, the bound~\eqref{eq:rp_lro_first}
-    without its last term is at least $10^{-3}$ if $\sqrt\alpha\le0.42$,
-    and~\eqref{eq:rp_lro_second} without its last term is at least $10^{-3}$ if
-    $\sqrt\alpha\ge0.42$. The last terms are at most $C_{d,1}/(4d\beta)$ by
-    Lemma~\ref{lem:rp_green_bound}. For the finitely many remaining $\ell$, all
-    correlations $\langle S^{(3)}_0S^{(3)}_x\rangle$ are nonnegative, and the
-    term $x=0$ alone gives $S(S+1)/(3\ell^d)$.
+    Here $S(S+1)/3\ge\frac14$ and $1-J^{(2)}/J^{(1)}\le2$. For large $\ell$, by
+    Theorem~\ref{thm:rp_lattice_sums}, \eqref{eq:rp_lro_first} for $\sqrt\alpha\le0.42$
+    and~\eqref{eq:rp_lro_second} for $\sqrt\alpha\ge0.42$ exceed $10^{-3}$ up to their last terms, at most
+    $C_{d,1}/(4d\beta)$ (Lemma~\ref{lem:rp_green_bound}). For other $\ell$ the correlations are nonnegative,
+    and $x=0$ gives $S(S+1)/(3\ell^d)$.
 \end{proof}
 
 \begin{theorem}[N\'eel order of the Heisenberg antiferromagnet]
@@ -554,13 +501,11 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     where $|x|$ is the sum of the coordinates of $x$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:rp_lro_low_temperature, lem:rp_rotations}
-    Rotate the spins of the odd sublattice by the angle $\pi$ about the second
-    axis. By Lemma~\ref{lem:rp_rotations} the couplings become $(1,-1,1)$, and
-    the sum in~\eqref{eq:rp_neel_order} becomes the one
-    in~\eqref{eq:rp_lro_low_temperature}.
+    Rotate the spins of the odd sublattice by $\pi$ about the second axis. By Lemma~\ref{lem:rp_rotations}
+    the couplings become $(1,-1,1)$, and~\eqref{eq:rp_neel_order}
+    becomes~\eqref{eq:rp_lro_low_temperature}.
 \end{proof}
 
 \section{Ground states}
@@ -588,11 +533,9 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     to $\langle S^{(i)}_xS^{(i)}_y\rangle_\infty$ as $\beta\to\infty$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    If $E_0$ is the least eigenvalue of $H$, then $e^{-\beta(H-E_0)}\to P$ by the
-    functional calculus, since the spectrum is finite. The factor $e^{-\beta E_0}$
-    cancels in the quotient of the traces, and $\operatorname{tr}P>0$.
+\begin{proof}\leanok
+    If $E_0$ is the least eigenvalue of $H$, then $e^{-\beta(H-E_0)}\to P$, and $e^{-\beta E_0}$ cancels in
+    the quotient of the traces, where $\operatorname{tr}P>0$.
 \end{proof}
 
 \begin{theorem}[Long-range order in the ground state]
@@ -605,28 +548,22 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     nearest-neighbour couplings $J^{(3)}=1\ge J^{(1)}\ge-J^{(2)}\ge0$, with
     $-J^{(2)}\le0.109\,J^{(1)}$ if $d=2$ and $S=\frac12$, and every even
     $\ell\ge2$,
-    \begin{align}
+    \begin{align*}
         \frac1{\ell^d}\sum_{x\in(\Z/\ell)^d}
         \langle S^{(3)}_0S^{(3)}_x\rangle_\infty\ge c.
-        \label{eq:rp_ground_order}
-    \end{align}
+    \end{align*}
     In particular this holds for the XY model and every spin.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:rp_zero_temperature, thm:rp_lro_neighbour, thm:rp_lattice_sums,
         thm:rp_lro_low_temperature, lem:rp_correlation_inequality}
-    For $d\ge3$ let $\beta\to\infty$ in Theorem~\ref{thm:rp_lro_low_temperature}.
-    Let $d=2$. On a fixed torus the last terms of the
-    bounds~\eqref{eq:rp_lro_first} and~\eqref{eq:rp_lro_second} vanish as
-    $\beta\to\infty$. For large $\ell$ and by Theorem~\ref{thm:rp_lattice_sums},
-    one of the bounds is positive uniformly in $\ell$: for $S\ge1$ distinguish
-    $\sqrt\alpha\le0.8$ and $\sqrt\alpha\ge0.8$, using $S(S+1)/3\ge\frac23$ and
-    $1-J^{(2)}/J^{(1)}\le2$; for $S=\frac12$ distinguish $\sqrt\alpha\le0.358825$ and
-    $\sqrt\alpha\ge0.358825$, using $1-J^{(2)}/J^{(1)}\le1.109$. For the finitely many
-    remaining $\ell$ the term $x=0$ gives a positive lower bound, as in the proof
-    of Theorem~\ref{thm:rp_lro_low_temperature}.
+    For $d\ge3$ let $\beta\to\infty$ in Theorem~\ref{thm:rp_lro_low_temperature}. For $d=2$ the last
+    terms of~\eqref{eq:rp_lro_first} and~\eqref{eq:rp_lro_second} vanish as $\beta\to\infty$. For large
+    $\ell$ one of the bounds is uniformly positive (Theorem~\ref{thm:rp_lattice_sums}): split at
+    $\sqrt\alpha=0.8$ for $S\ge1$, with $S(S+1)/3\ge\frac23$ and $1-J^{(2)}/J^{(1)}\le2$, and at
+    $\sqrt\alpha=0.358825$ for $S=\frac12$, with $1-J^{(2)}/J^{(1)}\le1.109$. For other $\ell$ use
+    $x=0$.
 \end{proof}
 
 \begin{theorem}[N\'eel order in the ground state]
@@ -637,17 +574,14 @@ $u(k)=\frac1d\sum_{i=1}^d\cos k_i$, so that $\varepsilon(k)=2d(1-u(k))$, and
     Let $d\ge2$. There is $c>0$ such that, for every spin $S\ge1$, and for
     $S=\frac12$ if $d\ge3$, and for every even $\ell\ge2$, the ground states of the
     model with $J^{(1)}=J^{(2)}=J^{(3)}=-1$ between nearest neighbours satisfy
-    \begin{align}
+    \begin{align*}
         \frac1{\ell^d}\sum_{x\in(\Z/\ell)^d}(-1)^{|x|}
         \langle S^{(3)}_0S^{(3)}_x\rangle_\infty\ge c.
-        \label{eq:rp_ground_neel_order}
-    \end{align}
+    \end{align*}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:rp_ground_order, lem:rp_rotations, lem:rp_zero_temperature}
-    Rotate the spins of the odd sublattice by the angle $\pi$ about the second
-    axis, as in Theorem~\ref{thm:rp_neel_order}, and apply
+    As in Theorem~\ref{thm:rp_neel_order}, rotate the odd sublattice and apply
     Theorem~\ref{thm:rp_ground_order} to the couplings $(1,-1,1)$.
 \end{proof}

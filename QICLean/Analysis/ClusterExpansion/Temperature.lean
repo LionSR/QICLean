@@ -180,10 +180,6 @@ semidefinite.
 and each `ρ(β, C) = ∑_{D ⊆ C} (-1)^{|D|} e^{-β (H - H_B - H_D)}` is a sum of exponentials of
 Hermitian operators with real coefficients.
 
-**Local fix (positivity at every temperature):** the source states that `ρ(β, l_proj)` is
-positive definite. The result here is positive semidefiniteness, as in the first section.
-Documented in `docs/paper-gaps/hastings05_mplt_positivity.tex`.
-
 ### Main results
 
 * `ClusterExpansion.isHermitian_clusterPart`: `ρ(β, C)` is Hermitian.
@@ -281,7 +277,8 @@ factors. For the source's `n`, the smallest even integer with `β/n ≤ β₀`, 
 every `n > 0`. Documented in `docs/paper-gaps/hastings05_temperature_factor_count.tex`.
 
 **Local fix (size threshold):** the percolation form takes the threshold `l` on the number of
-terms of a large connected set, not on its diameter. Documented in
+terms of a large connected set, not on its diameter; the forms for `IsLargeDiam` derive it from
+the diameter as `l = ⌊l_proj/(2R)⌋`. Documented in
 `docs/paper-gaps/hastings05_percolation_cluster_size.tex`.
 
 ### Main results
@@ -687,7 +684,7 @@ theorem norm_trace_sub_le_of_re_trace_sqrt_sub_le {ρ σ : Matrix n n ℂ} {ε :
     (h : (CFC.sqrt ((ρ - σ)ᴴ * (ρ - σ))).trace.re ≤ ε * ρ.trace.re) :
     ‖σ.trace - ρ.trace‖ ≤ ε * ρ.trace.re := by
   have h1 : ‖(1 : Matrix n n ℂ)‖ ≤ 1 :=
-    IsStarProjection.norm_le _ (IsStarProjection.one _)
+    IsStarProjection.norm_le (IsStarProjection.one _)
   calc ‖σ.trace - ρ.trace‖ = ‖(ρ - σ).trace‖ := by
         rw [← norm_neg, neg_sub, Matrix.trace_sub]
     _ = ‖((ρ - σ) * 1).trace‖ := by rw [Matrix.mul_one]

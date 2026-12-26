@@ -2,9 +2,8 @@
 
 The right variance is the version that uses $A^\dagger A$, rather than
 $AA^\dagger$ or their mean. The mixed-state right-sided radius identity is
-part of \cite[Theorem~9]{Audenaert2010VarianceBounds}. No normality
-assumption is needed. The statements below do not include pure-state
-attainment of the variance maximum.
+part of \cite[Theorem~9]{Audenaert2010VarianceBounds}. Theorem~\ref{thm:matrix_pure_state_centered_norming_of_maximizer} adds that a
+pure state attains the maximum.
 
 \begin{definition}[Right energy and variance]
     \label{def:matrix_right_variance}
@@ -45,20 +44,16 @@ attainment of the variance maximum.
     attains it.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:matrix_right_variance}
-    Unitary diagonalization identifies the positive semidefinite matrix
-    norm with its largest eigenvalue. Applying this to $A^\dagger A$,
-    whose norm is $\|A\|_{\mathrm{op}}^2$, yields for every density matrix $\rho$
-    \begin{align}
+    Diagonalize for the first claim. As $\|A^\dagger A\|=\|A\|_{\mathrm{op}}^2$, every density $\rho$ has
+    \begin{align*}
       E_A(\rho)=\operatorname{Re}\operatorname{tr}(A^\dagger A\rho)
         \le \lambda_{\max}(A^\dagger A)\operatorname{tr}(\rho)
         = \lambda_{\max}(A^\dagger A)
         = \|A\|_{\mathrm{op}}^2,
-    \end{align}
-    with equality at the pure state $\rho=vv^\dagger$ for a unit
-    eigenvector $v$ achieving $\lambda_{\max}(A^\dagger A)$.
+    \end{align*}
+    with equality at $\rho=vv^\dagger$ for a unit top eigenvector $v$ of $A^\dagger A$.
 \end{proof}
 
 \begin{lemma}[Variance-maximizing states center the energy]
@@ -71,20 +66,15 @@ attainment of the variance maximum.
     $\sigma$ satisfies $E_{A-cI}(\sigma)\le V_A(\rho)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:matrix_right_variance_centering}
-    The function $V_A$ is continuous on the compact set of densities.
-    For a maximizing $\rho$, write $B=A-cI$ and
-    $\rho_t=(1-t)\rho+t\sigma$ for $0\le t\le1$.
-    Then $m_B(\rho_t)=t m_B(\sigma)$ and $E_B(\rho)=V_A(\rho)$.
-    Using affinity of the energy and invariance under the shift,
-    \begin{align}
+    A maximizer $\rho$ exists by compactness. For $B=A-cI$ and $\rho_t=(1-t)\rho+t\sigma$,
+    $m_B(\rho_t)=t m_B(\sigma)$, $E_B(\rho)=V_A(\rho)$ and
+    \begin{align*}
       V_A(\rho_t)=V_A(\rho)+t\bigl(E_B(\sigma)-V_A(\rho)\bigr)
         -t^2 |m_B(\sigma)|^2 .
-    \end{align}
-    If the coefficient of $t$ is positive, a sufficiently small
-    positive $t$ increases the variance, contrary to maximality.
+    \end{align*}
+    At a maximum the coefficient of $t$ is not positive.
 \end{proof}
 
 \begin{theorem}[Exact right variance radius and unique scalar minimizer]
@@ -95,24 +85,22 @@ attainment of the variance maximum.
     In positive dimension, the maximum right variance is
     $\min_c\|A-cI\|_{\mathrm{op}}^2$. A maximizing $\rho$ gives the unique
     optimal scalar $c=m_A(\rho)$, and for every $z$,
-    \begin{align}
+    \begin{align*}
       \|A-zI\|_{\mathrm{op}}^2\ge
         V_A(\rho)+|c-z|^2 .
-    \end{align}
+    \end{align*}
     Conversely, a density whose variance equals the squared operator norm
     after shifting by its own expectation is a maximizer.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:matrix_right_variance_centering,lem:matrix_right_energy_norm,
       lem:matrix_right_variance_peak}
-    At the expectation of the maximizer, the energy bound for all densities
-    and the attaining pure state give $\|A-cI\|_{\mathrm{op}}^2\le V_A(\rho)$.
-    Evaluating the energy at $\rho$ gives the reverse inequality.
-    Evaluating at the same $\rho$ with a competing scalar $z$ proves
-    the displacement bound and uniqueness. For the converse, recenter the
-    energy of any competing density at $c$ and use the operator-norm bound.
+    Let $\rho$ be a maximizer and $c=m_A(\rho)$. Then $\|A-cI\|_{\mathrm{op}}^2\le V_A(\rho)$ by
+    Lemmas~\ref{lem:matrix_right_variance_peak} and~\ref{lem:matrix_right_energy_norm}, and
+    $V_A(\rho)+|c-z|^2=E_{A-zI}(\rho)\le\|A-zI\|_{\mathrm{op}}^2$ for every $z$. Conversely, if a density $\rho$ with
+    $c=m_A(\rho)$ has $V_A(\rho)=\|A-cI\|_{\mathrm{op}}^2$, then
+    $V_A(\sigma)\le E_{A-cI}(\sigma)\le\|A-cI\|_{\mathrm{op}}^2=V_A(\rho)$ for every density $\sigma$.
 \end{proof}
 
 \begin{theorem}[Range of a maximizing density matrix]
@@ -124,12 +112,9 @@ attainment of the variance maximum.
     Equivalently, the range of $\rho$ lies in the top eigenspace of $B^\dagger B$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:matrix_right_variance_scalar_certificate,lem:matrix_right_energy_norm}
-    The matrix $G=\|B\|_{\mathrm{op}}^2I-B^\dagger B$ is positive semidefinite.
-    Its trace pairing with $\rho$ is $\|B\|_{\mathrm{op}}^2-V_A(\rho)$, which is zero
-    exactly at a maximizer. For two positive semidefinite matrices, a zero
-    trace pairing forces their product to vanish. Thus $G\rho=0$ at any
-    maximizer, and the converse follows by taking traces.
+    For $G=\|B\|_{\mathrm{op}}^2I-B^\dagger B\ge0$, $\operatorname{tr}(G\rho)=\|B\|_{\mathrm{op}}^2-V_A(\rho)$
+    is zero exactly at a maximizer. As $G,\rho\ge0$, $\operatorname{tr}(G\rho)=0$ is equivalent to
+    $G\rho=0$.
 \end{proof}

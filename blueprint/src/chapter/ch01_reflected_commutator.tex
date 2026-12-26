@@ -2,10 +2,7 @@
 
 For a square complex matrix $A$, write $D_A(X)=AX-XA$. The norm on
 matrices is the operator norm on Euclidean space, and the norm on $D_A$
-is the induced norm on this matrix space. A single reflected vector
-gives a lower bound. If that bound matches the estimate from a scalar
-translate, the same reflection proves sharpness with an arbitrary finite
-reference. This is a finite-dimensional version of the reflection argument
+is the induced norm on this matrix space. This is a finite-dimensional version of the reflection argument
 in \cite[Lemma~3 and Theorem~4]{Stampfli1970NormDerivation}; the statements
 below take a centered norming vector as an explicit hypothesis, which is
 discharged unconditionally in Section~\ref{sec:stampfli_derivation_norm}
@@ -47,17 +44,14 @@ discharged unconditionally in Section~\ref{sec:stampfli_derivation_norm}
     \leanok
     For a unit vector $v$, put $a=v^*Av$. Then
     $D_A(J_v)v=2(Av-av)$, so $\|D_A(J_v)\|\ge 2\|Av-av\|$ and
-    \begin{align}
+    \begin{align*}
         4\bigl(\|Av\|^2-|a|^2\bigr)\le\|D_A\|^2.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:matrix_unit_line_reflection}
-    Use $J_vv=v$ in the first product and
-    $J_vAv=2av-Av$ in the second. Testing on the unit vector proves
-    the first norm estimate. The residual is perpendicular to $v$, so
-    Pythagoras gives $\|Av-av\|^2=\|Av\|^2-|a|^2$. The reflection is
-    unitary and has norm one in the nonzero space containing $v$.
+    The identity follows from $J_vv=v$ and $J_vAv=2av-Av$. Test on $v$, with $\|J_v\|=1$. As $Av-av\perp v$,
+    $\|Av-av\|^2=\|Av\|^2-|a|^2$.
 \end{proof}
 
 \begin{theorem}[A centered norming vector certifies equality]
@@ -66,17 +60,15 @@ discharged unconditionally in Section~\ref{sec:stampfli_derivation_norm}
     \leanok
     Suppose $v$ is a unit vector with
     $v^*(A-cI)v=0$ and $\|(A-cI)v\|=\|A-cI\|$. Then
-    \begin{align}
+    \begin{align*}
         \|D_A(J_v)\|=\|D_A\|=2\|A-cI\|.
-    \end{align}
+    \end{align*}
     In particular, $c$ minimizes $d\mapsto\|A-dI\|$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:matrix_unit_line_reflection,lem:matrix_commutator_scalar_upper,lem:matrix_commutator_reflection_lower}
-    Apply the lower bound to $A-cI$, for which the perpendicular
-    residual equals $(A-cI)v$. Since $\|J_v\|=1$, the test is bounded
-    by $\|D_A\|$. The scalar upper bound now gives equality. Applying
-    that bound with any other scalar $d$ proves optimality of $c$.
+    For $A-cI$ the residual of Lemma~\ref{lem:matrix_commutator_reflection_lower} is $(A-cI)v$, so
+    $2\|A-cI\|\le\|D_A(J_v)\|\le\|D_A\|\le2\|A-dI\|$ for every scalar $d$. Take $d=c$ for equality.
 \end{proof}
 
 \begin{lemma}[Bounds after adjoining a finite identity]
@@ -86,21 +78,18 @@ discharged unconditionally in Section~\ref{sec:stampfli_derivation_norm}
         Matrix.norm_commutatorCLM_le_kronecker_one,
         Matrix.norm_commutatorCLM_kronecker_one_eq_of_scalar_bound}
     \leanok
-    For any nonzero finite reference and any complex scalar $c$,
-    \begin{align}
+    For every $X$ one has $D_{A\otimes I}(X\otimes I)=D_A(X)\otimes I$. For any
+    nonzero finite reference and any complex scalar $c$,
+    \begin{align*}
         \|D_A\|\le\|D_{A\otimes I}\|\le2\|A-cI\|.
-    \end{align}
+    \end{align*}
     If the ordinary derivation reaches the scalar bound, the enlarged
     derivation has the same norm.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:matrix_commutator_scalar_upper}
-    The tensor embedding $X\mapsto X\otimes I$ preserves products and
-    operator norms. Thus on an embedded test the commutator is the
-    embedding of $D_A(X)$, proving the lower bound. For the upper bound
-    use the scalar translate of $A\otimes I$, which is exactly
-    $(A-cI)\otimes I$. The estimate applies to every test on the enlarged
-    space.
+    The embedding $X\mapsto X\otimes I$ preserves products and norms, which gives the lower bound. The
+    translate of $A\otimes I$ is $(A-cI)\otimes I$, which gives the upper one.
 \end{proof}
 
 \begin{corollary}[The reflection attains the enlarged norm]
@@ -113,8 +102,6 @@ discharged unconditionally in Section~\ref{sec:stampfli_derivation_norm}
 \end{corollary}
 \begin{proof}\leanok
     \uses{lem:matrix_unit_line_reflection,thm:matrix_commutator_centered_norming,lem:matrix_commutator_reference_bounds}
-    The embedding preserves adjoints and identities, hence
-    Hermiticity and unitarity. The norm of the embedded commutator
-    on $J_v\otimes I$ is the original norm on $J_v$, which equals
-    the enlarged upper bound.
+    The embedding preserves Hermitian unitaries, and
+    $\|D_{A\otimes I}(J_v\otimes I)\|=\|D_A(J_v)\|$ equals the enlarged upper bound.
 \end{proof}

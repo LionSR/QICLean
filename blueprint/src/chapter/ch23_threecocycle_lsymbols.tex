@@ -94,15 +94,17 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:mpug_permutation_coefficients}
-    Substitute the action $(g\cdot f)(x)=f(g^{-1}x)$ and the coordinate
-    identifications~(\ref{eq:mpug_permutation_coords}) into the inhomogeneous
-    differentials $d^1$, $d^2$, and $d^3$. Evaluating at $ghx$, $ghkx$, and
-    $ghklx$ cancels the inverse group actions and gives
-    (\ref{eq:mpug_perm_d12}), (\ref{eq:mpug_perm_d23}), and
-    (\ref{eq:mpug_perm_d34}). Since every $y\in\mathsf X$ equals $ghkx$ for
-    $x=(ghk)^{-1}y$, equality $d^2F=\operatorname{const}(\omega)$ is equivalent
-    to (\ref{eq:mpug_l_compatibility}), and setting $\omega=1$ gives the
-    characterization of $Z^2(G,A)$.
+    Insert $(g\cdot f)(x)=f(g^{-1}x)$ and~(\ref{eq:mpug_permutation_coords}) into $d^1$, $d^2$, $d^3$ at $ghx$,
+    $ghkx$, $ghklx$. Every $y\in\mathsf X$ is some $ghkx$, so $d^2F=\operatorname{const}(\omega)$ is
+    (\ref{eq:mpug_l_compatibility}), and $\omega=1$ gives $Z^2(G,A)$. With $L^y_{a,b}$ on the arrow from $a(by)$
+    to $(ab)y$, the two paths have the same product of scalars:
+    \begin{tnmath}
+        \[ \diagram{ \tree{ (g (h (k x))) } & \tree{ ((g h) (k x)) } & \tree{ (((g h) k) x) } \\
+        \tree{ (g ((h k) x)) } & & \tree{ ((g (h k)) x) } \\
+        L^{kx}_{g,h} \wire (1,2), (2,2) \\ L^x_{gh,k} \wire (2,2), (3,2) \\
+        \omega(g,h,k) \wire (3,2), (3,1) : right \\ L^x_{h,k} \wire (1,2), (1,1) : left \\
+        L^x_{g,hk} \wire (1,1), (3,1) : below } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Normalized permutation two-cochains]
@@ -114,12 +116,11 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     As in \cite{FrancoRubio2025MPUGauging}, a permutation $2$-cochain $F$ is
     normalized when $F(g,e)=0$ and $F(e,g)=0$ for all $g\in G$; in label
     coordinates $L^x_{g,h}=F(g,h)(ghx)$, this is
-    \begin{align}
+    \begin{align*}
         L^x_{g,e} & =1,
-        \label{eq:mpug_l_normalized_right} \\
+ \\
         L^x_{e,g} & =1
-        \label{eq:mpug_l_normalized_left}
-    \end{align}
+    \end{align*}
     for every $x\in\mathsf X$ and $g\in G$. Similarly, a permutation
     $1$-cochain $c$ is normalized when $c(e)=0$, i.e., $\gamma^x_e=1$.
     % Source anchor: arXiv:2502.20257, eq:triv_Ls.
@@ -164,14 +165,9 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_permutation_differentials, def:mpug_l_normalized}
-    Formula (\ref{eq:mpug_l_gauge}) follows immediately from
-    (\ref{eq:mpug_perm_d12}). By linearity of $d^2$ and $d^2d^1=0$,
-    $d^2(F+\operatorname{const}(\beta)-d^1c)
-        =d^2F+d^2(\operatorname{const}(\beta))
-        =\operatorname{const}((d\beta)\omega)$. Setting either group argument
-    equal to $e$ in (\ref{eq:mpug_l_gauge}) yields
-    (\ref{eq:mpug_l_gauge_right}) and (\ref{eq:mpug_l_gauge_left}), from which
-    the normalization criteria follow.
+    Formula (\ref{eq:mpug_l_gauge}) is (\ref{eq:mpug_perm_d12}); put $h=e$ or $g=e$ for the identity axes. As
+    $d^2d^1=0$,
+    $d^2F'=d^2F+d^2(\operatorname{const}(\beta))=\operatorname{const}((d\beta)\omega)$.
 \end{proof}
 
 \begin{definition}[Restricted scalar gauges]
@@ -242,17 +238,10 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:mpug_restricted_scalar_gauge, def:mpug_three_cocycle, thm:mpug_gauge_preserves_cocycle, thm:mpug_gauge_preserves_normalization, thm:mpug_l_gauge_preservation}
-    Condition~(\ref{eq:mpug_restricted_fusion_gauge}) and $c(e)=0$ hold for
-    the identity and are preserved under pointwise multiplication and
-    inversion, giving the two group structures.
-    Lemmas~\ref{thm:mpug_gauge_preserves_cocycle},
-    \ref{thm:mpug_gauge_preserves_normalization},
-    and~\ref{thm:mpug_l_gauge_preservation} yield normalization, the
-    $3$-cocycle identity, and compatibility for
-    (\ref{eq:mpug_restricted_gauge_omega})--(\ref{eq:mpug_restricted_gauge_action}).
-    Multiplicativity of $d^2$ on scalar $2$-cochains, together with additivity
-    of $\operatorname{const}$ and $d^1$, gives the identity, composition, and
-    inverse laws.
+    Products and inverses preserve~(\ref{eq:mpug_restricted_fusion_gauge}) and $c(e)=0$. The action laws hold
+    because $d^2$ is multiplicative on scalar $2$-cochains and $\operatorname{const}$ and $d^1$ are additive.
+    For the structural properties use Lemmas~\ref{thm:mpug_gauge_preserves_cocycle},
+    \ref{thm:mpug_gauge_preserves_normalization} and~\ref{thm:mpug_l_gauge_preservation}.
 \end{proof}
 
 \begin{lemma}[Normalization and involution signs]
@@ -271,12 +260,8 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_l_gauge_preservation, thm:mpug_block_factorization, thm:mpug_relative_block_character}
-    Compatibility at $(g,e,e)$ and $(e,e,g)$ gives
-    $L^x_{g,e}=L^x_{e,e}/\omega(g,e,e)$ and
-    $L^x_{e,g}=\omega(e,e,g)L^{g\cdot x}_{e,e}$. Since $\omega$ is normalized,
-    these are $L^x_{g,e}=L^x_{e,e}$ and $L^x_{e,g}=L^{g\cdot x}_{e,e}$, so the
-    gauge $F-d^1c$ makes both identity-axis values equal to one. Compatibility
-    at $(g,g,g)$ reduces to the stated sign relation.
+    As $\omega$ is normalized, compatibility at $(g,e,e)$ and $(e,e,g)$ gives $L^x_{g,e}=L^x_{e,e}$ and
+    $L^x_{e,g}=L^{g\cdot x}_{e,e}$, so $F-d^1c$ is normalized. The sign relation is compatibility at $(g,g,g)$.
 \end{proof}
 
 \begin{lemma}[L-symbols of a family of matrices]
@@ -299,10 +284,13 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
 \begin{proof}\leanok
     \uses{thm:mpug_permutation_differentials}
     Both bracketings of $S_{g,hkx}S_{h,kx}S_{k,x}$ are evaluated with
-    (\ref{eq:mpug_action_matrix_l_symbols}). One gives
-    $L^{kx}_{g,h}L^x_{gh,k}S_{ghk,x}$ and the other gives
-    $L^x_{g,hk}L^x_{h,k}S_{ghk,x}$. Since $S_{ghk,x}\neq 0$, the scalars
-    agree, so $F\in Z^2(G,A)$. With $S_{e,x}=\Id$, the relation at $(g,e)$ and
+    (\ref{eq:mpug_action_matrix_l_symbols}):
+    \begin{tnmath}
+        \[ \diagram{ S_{g,hkx}\,S_{h,kx}\,S_{k,x} & S_{gh,kx}\,S_{k,x} \\ S_{g,hkx}\,S_{hk,x} & S_{ghk,x} \\
+        L^{kx}_{g,h} \wire (1,2), (2,2) \\ L^x_{gh,k} : right \wire (2,2), (2,1) \\
+        L^x_{h,k} : left \wire (1,2), (1,1) \\ L^x_{g,hk} : below \wire (1,1), (2,1) } \]
+    \end{tnmath}
+    Since $S_{ghk,x}\neq 0$, the scalars along the two paths agree, so $F\in Z^2(G,A)$. With $S_{e,x}=\Id$, the relation at $(g,e)$ and
     $(e,g)$ gives $L^x_{g,e}=L^x_{e,g}=1$.
 \end{proof}
 
@@ -327,10 +315,10 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     \uses{thm:mpug_permutation_differentials, def:mpug_three_cocycle}
     For $a,b,c\in H$, with $g=f(a)$, $h=f(b)$, and $k=f(c)$, the invariance
     $kx=x$ turns (\ref{eq:mpug_l_compatibility}) into
-    \begin{align}
+    \begin{align*}
         \omega(g,h,k)
          & =\frac{L^x_{g,hk}L^x_{h,k}}{L^x_{g,h}L^x_{gh,k}},
-    \end{align}
+    \end{align*}
     which is $(d\lambda)(a,b,c)$. Taking $f=\mathrm{id}_G$ proves the
     globally fixed-point statement.
 \end{proof}
@@ -343,10 +331,10 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     If $d^2F=\operatorname{const}(\omega)$ and $g^2=e$, then for every
     $x\in\mathsf X$ the formula of
     \cite[line~5121]{FrancoRubio2025MPUGauging} holds:
-    \begin{align}
+    \begin{align*}
         \omega(g,g,g)
          & =\frac{L^x_{g,g}L^x_{g,e}}{L^{gx}_{g,g}L^x_{e,g}}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Setting $h=k=g$ in (\ref{eq:mpug_l_compatibility}) and using $gg=e$
@@ -405,7 +393,7 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     \leanok
     \uses{def:mpug_anomalous_involution_sign}
     Any map $f\colon\mathsf X\to\mathsf X$ with a fixed point admits no
-    anomalous sign, without requiring $f$ to be an involution. If
+    anomalous sign. If
     $f\colon\mathsf X\to\mathsf X$ is an involution, an anomalous sign exists
     if and only if $f$ has no fixed point. In particular, for a left
     $G$-action on $\mathsf X$ and any $g\in G$ with $g^2=e$, the map
@@ -418,13 +406,9 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:mpug_anomalous_involution_sign}
-    Choosing a well-order on $\mathsf X$ and assigning $1$ to the smaller
-    element and $-1$ to the larger in each two-element orbit $\{x,f(x)\}$,
-    involutivity exchanges the two elements so that their signs multiply to
-    $-1$. Conversely, at a fixed point $f(x)=x$ of an arbitrary map $f$, the
-    product $\xi(x)^2$ is the square of $1$ or $-1$, hence equals $1$ rather
-    than $-1$. For the action statement, $g(gx)=g^2x=x$ makes $x\mapsto gx$ an
-    involution.
+    If the involution $f$ has no fixed point, well-order $\mathsf X$ and assign $1$ to the smaller and $-1$ to the
+    larger element of each $\{x,f(x)\}$. At a fixed point of any map the product is $\xi(x)^2=1$. If $g^2=e$, then
+    $x\mapsto gx$ is an involution.
 \end{proof}
 
 \begin{lemma}[Normalized $L$-symbol ratio]
@@ -529,14 +513,11 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_l_gauge_preservation, thm:mpug_time_reversal_real_anomaly, thm:mpug_phase_root}
-    The claim for $\omega$ is Lemma~\ref{thm:mpug_time_reversal_real_anomaly}.
-    For $F$, writing $\beta=s^2N$ and $c=t+t+M$ with $N_{g,h}=|\beta_{g,h}|$
-    and $M^x_g=|\gamma^x_g|$ gives
+    For $\omega$ this is Lemma~\ref{thm:mpug_time_reversal_real_anomaly}. With $\beta=s^2N$ and $c=t+t+M$,
+    $N_{g,h}=|\beta_{g,h}|$ and $M^x_g=|\gamma^x_g|$,
     $\overline{F+\operatorname{const}(s)-d^1t}
-        =(F+\operatorname{const}(s)-d^1t)+\operatorname{const}(N)-d^1M$,
-    whose label-coordinate prefactor $M^x_{gh}N_{g,h}/(M^{hx}_gM^x_h)$ is a
-    positive real number, hence equal to one by
-    Lemma~\ref{thm:mpug_phase_root}.
+    =(F+\operatorname{const}(s)-d^1t)+\operatorname{const}(N)-d^1M$. The factor
+    $M^x_{gh}N_{g,h}/(M^{hx}_gM^x_h)$ is positive, hence one by Lemma~\ref{thm:mpug_phase_root}.
 \end{proof}
 
 \begin{lemma}[The L-symbol relation imposed by time reversal]
@@ -556,10 +537,10 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     \end{align}
     More generally, if $F+\operatorname{const}(\beta)-d^1c=\overline F$, then
     for all $x$, $g$, and $h$,
-    \begin{align}
+    \begin{align*}
         \left(\frac{L^x_{g,h}}{|L^x_{g,h}|}\right)^2
          & =\frac{\gamma^{hx}_g\gamma^x_h}{\gamma^x_{gh}\beta_{g,h}}.
-    \end{align}
+    \end{align*}
     In~\cite[Section~4.3]{GarreRubio2023MPOSym}, the source prints the
     consequence as $|L^x_{g,h}|^2=\gamma^x_{gh}/(\gamma^x_h\gamma^{hx}_g)$;
     that form fails for an on-site $\mathbb Z_2\times\mathbb Z_2$ symmetry,
@@ -590,17 +571,15 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     Following~\cite{FrancoRubio2025MPUGauging}, the points of $\mathsf X$
     are called blocks. For a permutation $2$-cochain $F$ with label
     coordinates $L^x_{g,h}$, define
-    \begin{align}
+    \begin{align*}
         \ell^x_{a,b;r}
          & =\frac{L^x_{ar,r^{-1}b}}{L^x_{a,b}}.
-        \label{eq:mpug_block_scalar}
-    \end{align}
+    \end{align*}
     The scalar $\ell$ is block-independent when
-    \begin{align}
+    \begin{align*}
         \ell^x_{a,b;r}
          & =\ell^y_{a,b;r}
-        \label{eq:mpug_block_independence}
-    \end{align}
+    \end{align*}
     for all $a,b,r\in G$ and $x,y\in\mathsf X$.
     % Source anchor: arXiv:2502.20257, app:block_indep, lines 6965--6974.
 \end{definition}
@@ -644,11 +623,10 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     \uses{thm:mpug_permutation_differentials, def:mpug_block_independence_factor}
     Suppose that $d^2F=\operatorname{const}(\omega)$ and that $\ell$ is
     block-independent. Fix $x_0\in\mathsf X$ and set
-    \begin{align}
+    \begin{align*}
         A(g,h)
          & =\bigl(\omega(gh,e,e)\ell^{x_0}_{g,h;h}\bigr)^{-1}.
-        \label{eq:mpug_block_factor}
-    \end{align}
+    \end{align*}
     Then, with the reciprocal factor recorded in
     \cite{gap:fbc25_block_independence_reciprocal_errors}, for every
     $x\in\mathsf X$ and $g,h\in G$,
@@ -678,12 +656,11 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
     \leanok
     \uses{thm:mpug_block_factorization}
     Under the hypotheses of Lemma~\ref{thm:mpug_block_factorization}, define
-    \begin{align}
+    \begin{align*}
         \rho(g)
          & =\bigl(\ell^{x_0}_{e,g;g}\omega(g,e,e)
         \omega(e,e,g)\bigr)^{-1}.
-        \label{eq:mpug_relative_block_character}
-    \end{align}
+    \end{align*}
     As recorded in \cite{gap:fbc25_block_independence_reciprocal_errors}, the
     reciprocal factor $(\ell^{x_0}_{e,g;g})^{-1}$ corrects the corresponding
     printed factor. Then
@@ -695,19 +672,15 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
          & =\rho(g)\rho(h).
         \label{eq:mpug_relative_block_multiplicative}
     \end{align}
-    Thus $\rho\colon G\to\C^\times$ is a one-dimensional character. No
-    transitivity or finiteness assumption on the action is required.
+    Thus $\rho\colon G\to\C^\times$ is a one-dimensional character.
     % Local correction: docs/paper-gaps/fbc25_block_independence_reciprocal_errors.tex.
     % Source anchor: arXiv:2502.20257, eq:defrho, lines 7003--7018.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_block_factorization}
-    Compatibility at $(e,e,g)$ gives
-    $L^x_{e,g}=\omega(e,e,g)L^{gx}_{e,e}$, and comparing this with
-    (\ref{eq:mpug_corrected_block_factorization}) at $(e,g)$ yields
-    (\ref{eq:mpug_relative_block_transport}). Applying that identity first
-    to $h$ and then to $g$, and comparing with its application to $gh$, proves
-    (\ref{eq:mpug_relative_block_multiplicative}) by cancellation.
+    Compare $L^x_{e,g}=\omega(e,e,g)L^{gx}_{e,e}$, which is compatibility at $(e,e,g)$, with
+    (\ref{eq:mpug_corrected_block_factorization}) at $(e,g)$. Then apply
+    (\ref{eq:mpug_relative_block_transport}) to $h$, $g$ and $gh$.
 \end{proof}
 
 \begin{lemma}[Explicit inverse gauge]
@@ -764,10 +737,8 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_l_gauge_preservation, thm:mpug_block_independence_inverse_gauge}
-    The zero cochain is block-constant. Conversely, a block-constant
-    representative has block-independent $\ell$, so applying
-    Lemma~\ref{thm:mpug_block_independence_inverse_gauge} to that
-    representative and adding the two joint gauges trivializes $F$.
+    A block-constant representative has block-independent $\ell$ and is trivialized by
+    Lemma~\ref{thm:mpug_block_independence_inverse_gauge}; add the two gauges.
 \end{proof}
 
 \begin{lemma}[Trivial gauges and trivial block scalars]
@@ -805,11 +776,9 @@ following~\cite{GarreRubio2023MPOSym,FrancoRubio2025MPUGauging}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_l_gauge_preservation, thm:mpug_block_independence_inverse_gauge}
-    Gauge triviality implies block constancy and hence block independence.
-    For the converse, apply
-    Lemma~\ref{thm:mpug_block_independence_inverse_gauge} to the
-    block-independent representative and add its trivializing gauge to the
-    original gauge.
+    A trivial cochain has block-independent $\ell$. Conversely,
+    Lemma~\ref{thm:mpug_block_independence_inverse_gauge} trivializes the block-independent representative;
+    add the two gauges.
 \end{proof}
 
 \begin{lemma}[Four scalar gauge formulations of block independence]

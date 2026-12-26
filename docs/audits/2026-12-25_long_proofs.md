@@ -12,7 +12,10 @@ of long proofs in the other directories
   kept so that they need not be read again for this purpose.
 - In `ManyBody/ChargeTransport` the proofs of more than 65 lines were read; see the section on charge
   transport.
-- Outside these two directories, proofs under 80 lines are not covered systematically.
+- In `Analysis`, `Algebra`, `Spectral`, `Representation` and `Probability` the proofs of 60 to 80 lines
+  were read; the section on proofs of 60 to 80 lines lists them and names the exceptions.
+- In `Channel` and `Kraus` the last section lists the proofs of 60 lines or more that were read.
+- In the other directories, proofs under 80 lines are not covered systematically.
 
 A proof leaves the list when its statement changes or when a new general lemma applies to it.
 
@@ -113,6 +116,128 @@ A proof leaves the list when its statement changes or when a new general lemma a
   `ManyBody/Hamiltonian/Chain/Doubled` (`partialSwap_term_difference_spec`) and
   `ManyBody/Replica/NormComparison/Bounds` (`exists_sharp_upper`): one chain of estimates replaces
   two, existing identities are rewritten in place, and one relabelling serves both operators.
+
+- `ManyBody/Hamiltonian/DisjointRegionalGround`: the product of the projections onto regional
+  minimizers has nonzero trace, because the normalized trace is multiplicative on disjoint regions;
+  its columns are common ground vectors.
+- `ManyBody/Hamiltonian/KroneckerSum` (`exists_site_factor`) and `ManyBody/Entropy/RegionEntropy`:
+  both use one factorization of a gapped ground vector along a cut.
+- `ManyBody/Hamiltonian/SpectralFlow/Projection` and `ManyBody/Entropy/Filter/Stationarity`: the
+  commutation follows from the entries in an eigenbasis, or from functional calculus.
+- `ManyBody/Sites/Product/ProductOperatorTrace`: a multilinear functional is determined by its values
+  on a basis of Hermitian matrices.
+- `ManyBody/Hamiltonian/Martingale/MovingWindowCount`: the two sums are exchanged and the windows
+  containing one index are counted; the version for full windows is a part of the general sum.
+- `ManyBody/Entropy/Filter/Optimizer` (`IsFeasibleFilter.of_common_basis`): the traces of functions
+  of the filter in the two bases replace a comparison of eigenvectors.
+- `ManyBody/Dynamics/OrderedLocality/Piecewise`: the fundamental theorem of calculus outside a
+  countable set is in Mathlib, and the derivatives of the adjoint evolutions are adjoints of the
+  derivatives.
+- `ManyBody/Replica/Metric/LaminarBandMetrics`: the regions of two nested or disjoint bands are nested
+  or disjoint by one lemma, and the factors of two bands commute by one lemma.
+- `ManyBody/Replica/BandMetric/SymmetricMetric`: the replacement of the metric of a region by that of
+  its complement on the symmetric subspace is `replicaMetric_factors_symProj`.
+- `ManyBody/Dynamics/TruncatedEvolution` and `ManyBody/Hamiltonian/GaussianFilterTruncation`: the
+  interaction of the kept terms is the restriction of the interaction.
+- `Spectral/Jordan/BlockPower`: the powers of a Jordan block are the binomial theorem for commuting
+  matrices, with the shift as the first summand; the entries of a power of the shift are one sum with
+  one nonzero term.
+- `Spectral/Jordan/JordanUniqueness`: conjugate matrices and relabelled matrices have the same rank,
+  hence kernels of the same dimension.
+- `Spectral/Jordan/FittingRange`: a generalized eigenspace for a nonzero eigenvalue is mapped onto
+  itself, so no induction over the sum of these spaces is needed.
+- `Spectral/Jordan/BlockAsymptotics` and `Spectral/Gap/FiniteRangeKnabe`: a sum is bounded by its
+  number of terms times the largest one, and one term is split off a sum by the lemma for this.
+- `Spectral/Projection/ExponentialDrop`: `e^{aH}` is the square of `e^{aH/2}`, which commutes with `G`,
+  so the inequality is the bound of `e^{-aG}` by the identity on the retained subspace.
+- `Spectral/Filter/PositiveReplacement`: an eigenvector of `H` is orthogonal to the ground vector, or
+  the gap inequality is an equality in the Cauchy--Schwarz inequality.
+- `Spectral/Radius/UpperTriangularBound` (Wolf, Eqs. (8.103) and (8.105)): the sum of the words of
+  length `n` with exactly `k` letters `N` obeys `P_k(n + 1) = P_k(n) Λ + P_{k-1}(n) N`, which gives
+  the vanishing for `k ≥ D` and the binomial bound by induction, without single words.
+- `Dynamics/CommutatorRecursion`: on a closed region the rest of the Hamiltonian commutes with the
+  observable and drops out of the evolution.
+- `Hamiltonian/GroundPerturbation`: the energy in an eigenbasis is a general lemma.
+- `Sites/Placement/DependentRegionCoordinates`: the pairing of a placed operator with a regional
+  state is `ManyBody.inner_place`.
+- `Replica/BandMetric/States`: disjointness and unions of the moved regions by the lemmas on sets.
+- `Channel/Convexity/OperatorConvexJensen`: Wolf's Theorems 5.10--5.12 all follow from the inequality
+  for the compression by one projection and one dilation of a positive map at a Hermitian matrix.
+- `Channel/Convexity/OperatorMonotoneJensen`: `Wᴴ f(D) W ≤ f((1 + t) Wᴴ D W)` for an isometry `W`
+  gives Theorem 5.13, Eq. (5.36) and concavity on `(0, ∞)`. The unitary dilation, the Schur
+  complements and the separate treatment of a jump at `0` are not needed.
+- `Channel/Convexity/OperatorMonotoneSplitting`: if `h` is operator monotone, `x h(x)` is operator
+  convex. Kraus's theorem for `-h` and `x h(x)` at points where `h` is differentiable gives Hansen's
+  splitting lemma without mollification and duality.
+- `Channel/Convexity/LoewnerKreinMilman`: the splitting on `(0, ∞)` needs no continuity at `0`, so
+  extreme points with a jump at `0` are not a separate case.
+- `Channel/Convexity/OperatorMonotoneDual` and `Channel/Convexity/OperatorConvexIntegral`: with
+  `A = Cᴴ C` and `B = Dᴴ D`, the contraction is `C D⁻¹`, and no fractional powers occur.
+- `Channel/Convexity/OperatorPerspective`: both parts of Theorem 5.14 are one step with a different
+  Jensen inequality, and `x log x` is the limit of `x log(x + ε)`.
+- `Analysis/Norm/FrobeniusHilbert`: the trace of `F` composed with `X ↦ Bᴴ X C` is bounded by
+  factoring the multiplier into two whose Hilbert–Schmidt norms are products of Frobenius norms, and
+  by Cauchy–Schwarz over matrix units, instead of sums over column and row norms.
+- `Analysis/Subspace/ViableSubspaceErrorReduction`: the bound `Δ / (1 - δ)²` follows from the
+  normalized bound.
+- `Spectral/Eigenvalue/DominantEigenvectorUniqueness`: a density matrix `σ` with `σ u = μ u` agrees on
+  the complement of `u` with `σ - μ |u⟩⟨u|`, which is positive with trace `1 - μ`. This gives the norm
+  bound, the bound of the quadratic form and the uniqueness without an eigenbasis.
+- `Analysis/Convexity/ConvexHullCompact`: the convex hull is a finite union of compact sets of convex
+  combinations of `n` points, so no family is padded.
+- `Analysis/Real`, contraction of projective distances: the two optimal order scales of a pair and the
+  logarithm of their ratio are one lemma, `ProperCone.exists_upperScale_log_div_lowerRatio`.
+
+- `Analysis/Calculus/SinhRatioFourier`: the zeros of `cosh (2πw) + cos (2πs)` come from the equation
+  `cos x = cos y` for complex arguments.
+- `Analysis/FunctionalCalculus/MatrixSqrt`: `cB ≤ A` and `c A^{-1/2} B A^{-1/2} ≤ 1` imply each other by
+  one congruence each.
+- `Analysis/FunctionalCalculus/SpectralQuadraticForm`: the support projection has expectation one, so
+  the kernel carries no weight in Jensen's inequality for the logarithm.
+- `Analysis/Majorization/CompoundMatrix`: the Cauchy–Binet formula is functoriality of the exterior
+  power.
+- `Analysis/Optimization/HermitianMatrixCone`: strict positivity on the compact set of unit vectors of
+  the cone is an open condition, which gives the interior of the cone.
+- `Analysis/TraceInequality/TracePurity`: `tr (P (1 - P)) = 0` for two positive factors gives `P² = P`.
+- `Analysis/TraceNorm/RectangularTraceNorm`: the polar decomposition gives both halves of the duality
+  with contractions, and duality with Cauchy–Schwarz gives `‖A Bᵀ‖₁ ≤ ‖A‖₂ ‖B‖₂`.
+- `Algebra/Kronecker/KroneckerFactorPositivity`: two scalars that make a matrix positive have a
+  positive ratio, because both traces are positive.
+- `Algebra/Matrix/MatrixAux`: `0 ≤ A ≤ c |ψ⟩⟨ψ|` gives `A P = s A = P A` with `P = |ψ⟩⟨ψ|`, `s = ‖ψ‖²`.
+- `Algebra/Matrix/MatrixCyclicTracePower`: a closed path is written once as a path with its first point
+  appended.
+- `Algebra/StarSubalgebra/FiniteCStarStructure`: a real quadratic form without zeros has one sign,
+  because the nonzero vectors form a connected set.
+- `Representation/Permutation/IrrepLabels`: the image of a central idempotent in the regular
+  representation is a normal idempotent, hence self-adjoint.
+- `Representation/Coherent/MarkedSymbol`: the second order of a product of disjoint placements follows
+  from the first by adjoints.
+- `Spectral/Filter/DensityPowerIteration`: with the phase `ā / |a|` the squared distance is `2 (1 - t)`
+  for the overlap `t`, so no minimization over phases is needed.
+- `Channel/Dilation/OrderedCP`: the contraction in `Aᴴ A ≤ Bᴴ B ⇒ A = C B` is `C = A R Bᴴ` with `R` the
+  inverse of `Bᴴ B` on its support; no unitary completion is needed.
+- `Channel/POVM/QuantumSteering`: the POVM comes from this factorization applied to the stacked square
+  roots of the summands, and the instrument from the POVM.
+- `Channel/POVM/FuchsCaves`: the measurement is read off from a common eigenbasis in which the columns
+  of `Uᴴ √ρ` and `√σ` are proportional.
+- `Channel/Positive/BreuerHallMap`: the matrix with columns `v` and `w` has a diagonal Gram matrix, so
+  `v vᴴ + w wᴴ ≤ ‖v‖²` follows from the bound on the Gram matrix.
+- `Channel/Entanglement/EntanglementWitness` and `PPTIndecomposable`: the separation of a matrix from a
+  compact convex set of trace-one matrices is one theorem, `exists_isHermitian_trace_separation`.
+- `Channel/Schwarz/TwoPositive`: the Kadison–Schwarz inequality is the congruence of the amplified block
+  matrix by the column `(1, -E X)`.
+- `Channel/Irreducible/CollatzWielandt`: the improved feasible value comes from
+  `exists_critical_scalar`, applied to the two positive definite matrices of the growth theorem.
+- `Channel/FixedPoint/Algebra/ConditionalExpectation`: the Choi matrix of `X ↦ tr(σ X) / tr σ` is a
+  multiple of `1 ⊗ σᵀ`.
+- `Channel/Measurement/NoInformationWithoutDisturbance`: `sum_convex_measurement_le` uses a supporting
+  line of `f` at `tr (Pᵢ ρ)` in the functional calculus, without an eigenbasis.
+- `Channel/Distance/DiamondNormTensor`: the lower bound takes the two suprema one after the other through
+  `superopTraceNorm_smul`, without cases on vanishing norms.
+- `Kraus/Transfer`: `L = ∑ Aᵢᴴ Aᵢ` in the rank-one form is read off from traces.
+- `Kraus/Wielandt/Primitivity/VectorSpreadToPrimitive`: the Choi matrices of the powers converge to a
+  positive definite matrix, and positive definiteness is an open condition on Hermitian matrices.
+- `Kraus/Wielandt/SpanGrowth/VectorToMatrixSpan`: a word is padded with the letter of the eigenvector.
 
 ## Long proofs that stay, with the reason
 
@@ -239,6 +364,22 @@ A proof leaves the list when its statement changes or when a new general lemma a
   `exists_interaction_regionCharge_sub_localFluctuation` (`FluxGenerator`),
   `exists_hasRapidDecay_current` (`Bloch`) and `exists_hasRapidDecay_isChargeTransport_mul`
   (`Additivity`): each checks the hypotheses of one general theorem, one after the other.
+
+## ManyBody/ChargeTransport
+
+- `exists_hasRapidDecay_mul_hallConductance` (`Hall`): an assembly of four existing theorems: the
+  fluctuations at the two boundaries, the flux generator, the transport of a unitary connected to
+  the identity and the index theorem on the torus. Each step is one application, and the long part
+  is the choice of the three rapidly decaying errors and the function that dominates them. That
+  choice depends on the constants of all four theorems at once, and splitting it out would only
+  pass the same dozen quantities to a lemma. The error function itself is already a separate lemma,
+  `hasRapidDecay_hall_error`.
+- `exists_hasRapidDecay_propagatorTransport` (`TorusConnected`, formerly the proof of
+  `exists_hasRapidDecay_regionTransport`): the geometry of the strips, the Duhamel comparison and
+  the current through one boundary are separate lemmas (`section Strips`,
+  `norm_propagator_conj_sub_le`, `norm_propagator_sum_chargeCurrent_sub_le`). What remains is the
+  choice of the exceptional terms of diameter at least `L / 64` and of the rapidly decaying
+  function from the constants of the Lieb--Robinson bound, as in the Hall conductance.
 
 ## Possible small savings, not carried out
 
@@ -436,8 +577,15 @@ A proof leaves the list when its statement changes or when a new general lemma a
 
 **`Channel/Convexity`**
 
+- `ConvexFunctionalMonotonicity`: `exists_rectangular_unitary_dilation`
+- `DividedDifferenceDerivative`: `exists_hasDerivAt_aeval_add_smul`,
+  `isOperatorMonotoneOn_of_loewnerMatrix_posSemidef`
+- `HerglotzNevanlinna`: `exists_finiteMeasure_herglotz`, `nevanlinna_representation_upperHalfPlane`
+- `KrausTheorem`: `exists_signed_sqrt`, `IsOperatorConvexOn.cfc_div_le_cfc_div_of_inv_le`,
+  `IsOperatorConvexOn.isOperatorMonotoneOn_dividedDiff`
+- `LoewnerRepresentation`: `HasCompactLoewnerRep.exists_integral_Iic`
 - `LoewnerTheorem`: `hasCompactLoewnerRep_dilation_of_pick`
-- `OperatorPerspective`: `rpow_kronecker_rpow_concave_general`
+- `OperatorPerspective`: `rpow_kronecker_rpow_concave_general`, `concaveOn_piKronecker_rpow`
 
 **`Channel/Entanglement`**
 
@@ -509,3 +657,312 @@ A proof leaves the list when its statement changes or when a new general lemma a
 The long proofs of these modules were read as well: `Entropy/Classical/TailEntropy`,
 `Analysis/TraceInequality/TraceHolderSchatten`, `Channel/LorentzNormalForm/LorentzSVD`,
 `Spectral/Gap/FiniteRangeKnabe` and `Kraus/Wielandt/ConfusabilityDeterminantalBound`.
+
+## Second reading of `ManyBody`
+
+The following proofs were read again or for the first time, with no shorter argument found. They
+combine existing lemmas under explicit constants, verify coordinates of a fixed identification of
+configurations, or treat cases whose estimates differ.
+
+- `Hamiltonian`: `Stability/OrderedTransformation` (the ramp functions and the transformation),
+  `Stability/Indistinguishability`, `Stability/CommutingGauge`, `LowEnergyBasis`, `Translation`,
+  `Chain/GapUpperBound`, `Chain/ConsecutiveRegions`, `Chain/Doubled`, and in `KroneckerSum` the
+  ground space of a Kronecker sum.
+- `Entropy`: `ConditionalTwoFamilies`, `LocalTopologicalOrder`, `RegionStrongSubadditivity`,
+  `Filter/Clipping`, `Filter/Power`, and in `Filter/PatchStationarity` the stationarity on a patch.
+  The order relation `PosSemidef.le_trace_smul_add_smul_one_of_forall_density` also follows in a
+  common eigenbasis, by a proof of the same length.
+- `Sites`: `OrderedNorm`, `FermionExpectation`, `SpectatorSiteExpectation`, `Lattice/IntegerBox`,
+  `Template/Polygons`.
+- `Dynamics`: `PowerDecay` (`exists_sum_Ico_dyadic_le`).
+- `Thermal`: `Clustering`, `PerturbationFormula`.
+- `Replica`: `Metric/Similarity`, `Metric/MarkedRatio`, `Metric/GroupedInverse`,
+  `Label/CommonSchurCutoffs`, `Configuration/RegionalPhysicalMarginals`,
+  `Configuration/RegionalFiveFactorCoordinates`.
+- `ReflectionPositivity`: `LatticeSums`.
+- `Hamiltonian`: `FrustrationFreeSweep`, `NegativeFrequency`, `Constraint/CrossingBudget`,
+  `Stability/Counterexamples`, `Stability/Continuity`, `LowEnergyCommutatorSum`,
+  `ExponentialClustering`, `GaussianFilterLocality`, `ClusterExpansion/NearestNeighbor`.
+- `Entropy`: `Filter/Stationarity`, `Filter/BufferDiscount`, `Filter/Regularized/Marginal`,
+  `Filter/Regularized/MinimizerStationarity`, `Filter/Regularized/Minimum`,
+  `SupportedMarginalTails` (the Rényi entropies), `AGSPRegionalEntropy` (the entropy bound).
+- `Dynamics`: `ChannelWord/LocalOscillation`, `ChannelWord/WeightedRow`, `SiteWeights`,
+  `OrderedLocality/Identities`, `OrderedLocality/DifferenceBound`, `DecayFunction/RapidDecay`.
+- `Thermal`: `Chain/Mass`, `Chain/Transfer`, `Chain/Contraction`.
+- `Replica`: `Configuration/GoodConfigurationExpectation`, `Metric/MarkedRatioInverse`,
+  `Metric/SymmetricBandCommute`, `Label/SubsystemLabelCoordinates`, `BandMetric/IntegratedEntropy`,
+  `BandMetric/Energy`, `Symbol/RegionPowerSymbol`.
+- `Subspace/RegionalTensorMerge` and `Sites/Template/RectangleShellCounts`.
+
+In `Spectral`: `LowEnergy/Cluster`, `LowEnergy/RelativeLowEnergyCloseness`,
+`LowEnergy/WindowExtraction`, `LowEnergy/Coordinates`, `LowEnergy/Basis/SpectralSplit`,
+`Radius/NonnegativeSpectralRadius`, `Filter/GroundSpaceAffineFilter`, `Filter/KernelLocality`,
+`Projection/ContinuousSpectralProjection`, `Eigenvalue/SemisimpleTracePowers`,
+`Eigenvalue/WordAlgebra`, `Gap/EigenvalueGap`, `Gap/ReducingProjectionGap`, `Gap/IsometricGapTransfer`,
+`Gap/WeightedPositiveKernel`, `Eigenvalue/MatrixSpectralDecomp`,
+`Eigenvalue/SupportCompressionNorming`, `Filter/EnergyTruncation`, `Filter/FilterLocality`,
+`Filter/PhysicalPowerFilterLowerGap`, `Filter/SoftTruncationHighProjection`.
+
+Also in `ManyBody`: `Entropy/GibbsMarkov/ComplexPower`, `Entropy/ChainInterval`,
+`Entropy/Filter/ZeroFloorEnergy`, `Replica/BandMetric/SplitSkewBound`,
+`Replica/Configuration/PhysicalSingletonDensity`, `Replica/Configuration/JointAuxiliaryExponential`,
+`Dynamics/RemovedTerms`, `Dynamics/CutPropagatorBoundary`, `Sites/Lattice/RangeNestedPatches`,
+`Hamiltonian/GroundSpaceLimit`, `Hamiltonian/Stability/UniqueGroundState`,
+`Subspace/ReferenceFilterTrimming`.
+
+## Proofs of 60 to 80 lines
+
+Read in `Algebra`, `Analysis`, `Probability`, `Representation` and `Spectral`, without a shorter
+argument.
+
+**`Analysis/Calculus`**
+
+- `CauchyTransform`: `exists_gaussianFrequencyClusteringRate`
+- `SinhRatioFourier`: `integral_exp_mul_sinhRatioDensity`
+
+**`Analysis/ClusterExpansion`**
+
+- `ClusterPart`: `norm_trace_mul_exp_mul_clusterPart_mul_exp_le_pow`
+- `CommutingTerms`: `norm_trace_mul_prod_le`
+
+**`Analysis/Complex`**
+
+- `StripPoisson`: `stripHolomorphicKernel_loc_bounds`, `stripPoisson_left_edge_approx`
+
+**`Analysis/Exponential`**
+
+- `ProductFormula`: `norm_symmStep_sub_exp_le`
+- `TransportComposition`: `norm_hermitianUnitaryPath_transport_add_sub_one_le`
+
+**`Analysis/FilterFunction`**
+
+- `FlowKernelTransform`: `integral_spectralFlowKernel_mul_exp_of_ne_zero`
+
+**`Analysis/FunctionalCalculus`**
+
+- `MatrixPolarUniqueness`: `polarIso_sum_of_orthogonal`
+- `ViableSubspaceSpectralProjector`: `IsSpectralProjector.contract_between_cutoffs`
+
+**`Analysis/Isometry`**
+
+- `ConjugationDeterminant`: `IsUnitaryBetween.joinedIn_symplectic_of_det_eq`
+- `OrthogonalComplexStructure`: `exists_paired_orthonormalBasis`
+- `UnitaryCongruence`: `exists_skew_unitary_congruence_of_paired_projectors`
+
+**`Analysis/Majorization`**
+
+- `ConcaveNormInequalities`: `PosSemidef.trace_cfc_add_le_of_convexOn`,
+  `IsUnitarilyInvariantNorm.cfc_add_le_cfc_add_cfc_of_concaveOn`
+- `LidskiiInequalities`: `IsHermitian.sum_sub_decreasingSort_eigenvalues_le_vectorPrefix`
+- `MultiplicativeNormInequalities`: `IsUnitarilyInvariantNorm.mul_le_rpow_abs_mul_rpow_abs`
+
+**`Analysis/Metric`**
+
+- `ShortChains`: `exists_chain_of_cells`
+
+**`Analysis/Norm`**
+
+- `ApproximateProjector`: `overlap_ge_of_norm_sub_vecMulVec_le`
+- `IdempotentTracePerturbation`: `norm_one_sub_mul_product_le`
+
+**`Analysis/OperatorMean`**
+
+- `FiniteTree`: `smul_le_eval`
+
+**`Analysis/Optimization`**
+
+- `ConicProgram`: `exists_dual_of_strictlyFeasible_of_isGLB`
+
+**`Analysis/Order`**
+
+- `ConePairInterpolation`: `exists_strictlyPositive_map_pair_of_nested_scales`
+- `WeylMonotonicity`: `eigenvalues₀_le_add_of_norm_domRestrict_low_le`
+
+**`Analysis/Parameter`**
+
+- `InterleavedTrimmingIteration`: `interleaved_single_base_stopping_bounds`
+- `PolynomialFilterParameters`: `exists_dg_scalar_parameters`
+- `RefinementOutputPolynomialBound`: `exists_refinement_output_polynomial_bound`
+- `SoftFamilyCalibration`: `soft_family_budgets_of_log_bound`,
+  `soft_family_log_budgets_of_threshold`
+- `ViableNodeSamplingParameters`: `viable_node_sampling_failure_le_exp`
+
+**`Analysis/Projection`**
+
+- `ProjectorSumConvergence`: `norm_iSup_starProjection_sub_comp_le_of_overlapMatrix`
+
+**`Analysis/Real`**
+
+- `ChebyshevFilter`: `eval_T_div_eval_T_le_two_mul_exp`
+- `GeometricOrderPolynomialBound`: `exists_geometric_order_polynomial_bound`
+- `HilbertMetricCounterexamples`: `boundary_uniformContraction_not_function_of_projectiveEDist`
+
+**`Analysis/Resolvent`**
+
+- `Mellin`: `integral_cpow_div_add`, `integral_cpow_imag_mul_inv_sub`
+
+**`Analysis/Subspace`**
+
+- `ViableSubspace`: `IsCloseTo.symm_of_finrank_eq`
+- `ViableSubspaceErrorReduction`: `IsCloseTo.map_of_nested_contract_sharp`
+
+**`Analysis/TensorProduct`**
+
+- `Weights`: `exists_weights_norm_sq_starProjection_tensorProd`
+
+**`Analysis/Topology`**
+
+- `MatrixConjugatorPath`: `exists_continuous_conjugator_path`
+- `NewtonIdempotent`: `exists_local_continuous_idempotent_in_adjoin`
+- `OrthogonalGroupJoined`: `IsUnitaryBetween.joinedIn_real_of_det_eq`
+
+**`Analysis/TraceInequality`**
+
+- `ProductPurity`: `exists_unit_vector_le_re_trace_of_isometry_conj`
+- `WeightedTraceHolder`: `PosSemidef.re_trace_mul_exp_sum_le_prod`
+
+**`Analysis/TraceNorm`**
+
+- `SandwichVariation`: `exists_hermitian_sandwich_strictly_above_identity`
+- `UnitDyadTesting`: `convexHull_unit_dyads_eq_traceNorm_unitBall`
+
+**`Algebra/Cohomology`**
+
+- `ScalarThreeCocycle`: `exists_isNormalized₃_H3π_eq`
+
+**`Algebra/Kronecker`**
+
+- `CommutingDecomposition`: `exists_unitary_blockActions_of_overlappingLifts_commute`
+- `PiTensorProductPhase`: `exists_kappa_of_tprod_eq_smul`
+- `SupportAlgebra`: `mem_kroneckerSubmodule_iff`
+
+**`Algebra/Matrix`**
+
+- `MinkowskiCanonicalPairExistence`: `exists_hyperbolic_pair_of_nonreal`,
+  `exists_minkowskiCanonicalPair_of_nilpotent_order3`
+- `MinkowskiConeExclusion`: `upgrade_to_special_orthochronous`, `gram_case_realJordanTwo`,
+  `exists_lorentz_gram_normal_form_of_cone_nonneg`
+- `MonomialFixedSubspace`: `finrank_commonFixedSubmodule_monomial_fiberFlip`
+
+**`Algebra/MatrixAlgebra`**
+
+- `SkolemNoetherUnitary`: `exists_partial_isometry_implementing_corner_linearEquiv`
+
+**`Algebra/Nilpotent`**
+
+- `SubspaceTwo`: `exists_smul_of_isNilpotent_add_fin_two`
+
+**`Algebra/OperatorSchmidt`**
+
+- `Bounds`: `operatorSchmidtRank_middle_coeff_coeff_pow_le`
+
+**`Algebra/PerronFrobenius`**
+
+- `Idempotent`: `rank_eq_one_of_pos_of_mul_self_eq_self`
+
+**`Algebra/StarSubalgebra`**
+
+- `BlockForm`: `exists_commutant_coeff`
+- `FiniteCStarStructure`: `exists_centralCut_decomp`
+- `IsotypicDecomp`: `exists_orthogonal_isotypic_decomposition`
+
+**`Algebra/Unitary`**
+
+- `MatrixGramUnitary`: `exists_unitary_mul_eq_of_conjTranspose_mul_eq`
+
+**`Spectral/Eigenvalue`**
+
+- `WordAlgebra`: `ofWord_smul_eq_zero_of_traceWord_eq_zero`
+
+**`Spectral/Filter`**
+
+- `FilterLocality`: `norm_filterIntegral_sub_map_le`
+- `GroundSpaceAffineFilter`: `IsHermitian.power_approximates_isolated_energy_projection`
+- `KernelLocality`: `exists_norm_map_integral_smul_le`
+
+**`Spectral/Gap`**
+
+- `FiniteRangeKnabe`: `re_inner_sum_two_ge_sum_cyclicCrossTerms`
+
+**`Spectral/LowEnergy`**
+
+- `RelativeLowEnergyCloseness`:
+  `groundEnergy_compare_and_isCloseTo_spectralSpanLE_of_norm_domRestrict_le`
+
+**`Spectral/Projection`**
+
+- `ExponentialDrop`: `IsHermitian.norm_exp_apply_eigenvector_le`
+
+**`Spectral/Radius`**
+
+- `NonnegativeSpectralRadius`: `exists_nonneg_mulVec_eq_spectralRadius_smul`
+
+**`Representation/Character`**
+
+- `RegularTrace`: `multiplicity_regular`
+
+**`Representation/Coherent`**
+
+- `CoherentLog`: `realCoherentIntegral_sub_log_le_re_trace_mul_log`
+- `MarkedSymbol`: `exists_mul`, `hasCoherentSymbol_compress`
+- `Symbol`: `mul`
+- `UniformHusimi`: `norm_trace_mul_injectionAverage_sub_coherentIntegral_le`
+
+**`Representation/Partition`**
+
+- `HookRecursion`: `sum_mul_prod_sub_one_div`
+
+**`Representation/Permutation`**
+
+- `CommutantDimension`: `sum_multiplicity_le_finrank_commutant`
+- `SchurSurprisal`: `re_trace_mul_exp_le_sum_multiplicity`
+
+**`Representation/Replica`**
+
+- `ReplicaRatio`: `replicaRatio_wendel`
+
+**`Representation/SpecialUnitary`**
+
+- `Junction`: `exists_mem_span_junction`
+
+**`Representation/TensorPower`**
+
+- `InjectionProduct`: `norm_injectionAverage_mul_sub_le`
+
+**`Probability/Sampling`**
+
+- `ViableSubspaceBootstrap`: `exists_isViable_finrank_le_half`,
+  `bootstrapFailure_le_exp_neg_of_ge_mul_pow`, `exists_bootstrapFailure_polynomial_threshold`
+- `ViableSubspaceRandomSampling`: `unitaryHaar_not_isViable_randomSubspace_le`
+
+Not read in this pass:
+
+- `Analysis/Complex/StripQuadratic`
+- `Analysis/Majorization/VectorSubmajorization`
+- `Analysis/Real/HilbertMetricUniqueness`
+- `Analysis/TraceInequality/FalkBruch`
+- `Analysis/TraceInequality/MatrixTraceInequalities`
+- `Analysis/TraceInequality/SICPOVMBound`
+- `Algebra/Word/TwoMarkerWordCoefficients`
+- `Spectral/Eigenvalue/HermitianExtremalEigenvalues`
+- `Spectral/Eigenvalue/KyFanNorm`
+- `Spectral/Gap/CodimensionOneGap`
+- `Probability/Concentration/MatrixBernstein`
+- `Probability/Concentration/MatrixCumulantSubadditivity`
+- `Probability/Sampling/ViableSubspaceSampleOrFull`
+
+## Proofs of 60 lines or more in `Channel` and `Kraus`
+
+Read without a shorter argument.
+
+- `Channel/Entanglement/DecomposableWitness`:
+  `isDecomposablePositiveMap_iff_choiMatrix_traceAdjointMap_isDecomposableWitness`
+- `Channel/Entanglement/OperatorSchmidtRankTwo`: `exists_generators_of_finrank_le_two`
+- `Channel/Entanglement/Superactivation`:
+  `klcWitnessCopies_nonDecomposable_and_exists_ppt_entangled_superactivation`
+- `Channel/ChoiTypeMap/HaBlockTranspose`: `haBlockTransposeDecomposition_apply`
+- `Channel/OperatorMean/EnergyBlock`: `norm_sq_errorVec_le`
+- `Channel/OperatorMean/ErrorFourier`: `nsq_conj_sub_le`
+- `Channel/OperatorMean/NormDerivative`: `hasDerivAt_neg_log_filteredNormSq_of_hasDerivAt`
+- `Channel/Positive/ClassicalChernoffConverse`: `exists_min_iid_ge_exp`
+- `Channel/Wigner/PureStatePreserver`: `exists_unitary_conj_or_transpose_of_map_pureStateMatrix`

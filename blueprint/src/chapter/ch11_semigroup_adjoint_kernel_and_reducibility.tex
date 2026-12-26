@@ -1,5 +1,10 @@
 \section{Kernel of the adjoint Liouvillian}
 \label{sec:liouvillian_kernel}
+\begin{tntensors}
+    \tndeclare{L_j,L_j^\dagger}{matrix, blue}
+    \tndeclare{\rho}{matrix, green}
+    \tndeclare{A}{matrix, orange}
+\end{tntensors}
 %% ---------------------------------------------------------
 
 %% Source: \cite[Section~7.1, Theorem~7.2]{Wolf2012Quantum}.
@@ -51,7 +56,11 @@
 
 \begin{proof}
     \leanok
-    Expand the Schr\"odinger and Heisenberg formulas and apply cyclicity of the trace term by term.
+    Expand the Schr\"odinger and Heisenberg formulas and apply cyclicity of the trace term by term. For the terms
+    $L_j\rho L_j^\dagger$ this is
+    \begin{tnmath}
+        \[ \tn[trace]{ L_j & \rho & L_j^\dagger & A } = \tn[trace]{ \rho & L_j^\dagger & A & L_j }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Commutant of the Lindblad data]
@@ -125,18 +134,14 @@
         &=\{H,L_j,L_j^\dagger\}'.
         \label{eq:semigroup_kernel_commutant}
     \end{align}
-    That is, the adjoint kernel equals the commutant of
-    $\{H,L_j,L_j^\dagger\}$.
     This is \cite[Theorem~7.2]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
     \leanok
     \uses{thm:adjointKernel_eq_commutant}
-    The inclusion $\supseteq$ is the easy direction
-    (commutant elements are in the kernel by a direct calculation).
-    The reverse inclusion $\subseteq$ is
-    Theorem~\ref{thm:adjointKernel_eq_commutant}.
+    The two inclusions are Theorems~\ref{thm:commutant_subset_adjointKernel_ch12}
+    and~\ref{thm:adjointKernel_eq_commutant}.
 \end{proof}
 
 %% ---------------------------------------------------------
@@ -146,8 +151,7 @@
 
 %% Source: \cite[Section~7.1.2, Proposition~7.6]{Wolf2012Quantum}.
 
-The four equivalent reducibility conditions of
-\cite[Proposition~7.6]{Wolf2012Quantum} are as follows.
+The four conditions below are equivalent~\cite[Proposition~7.6]{Wolf2012Quantum}.
 
 \begin{definition}[Nontrivial projection]
     \label{def:is_nontrivial_projection_ch12}
@@ -224,8 +228,8 @@ The four equivalent reducibility conditions of
 
 \begin{proof}
     \leanok
-    Apply the compression map termwise to the exponential series. Every iterate of $L$
-    preserves the compression, so the whole series does as well.
+    Every power of $L$ preserves $P\MN{D}P$, and hence so does the exponential
+    series.
 \end{proof}
 
 \begin{theorem}[Reducibility as a generator-level criterion]
@@ -258,9 +262,8 @@ The four equivalent reducibility conditions of
 \end{theorem}
 
 \begin{proof}\leanok
-    If $L(X)=0$, every term of the exponential series beyond the zeroth
-    annihilates $X$, so $e^{tL}(X)=X$. Conversely, differentiating
-    $e^{tL}(X)=X$ at $t=0$ gives $L(X)=0$.
+    Differentiate $e^{tL}(\rho)=\rho$ at $t=0$; conversely, every term of the series
+    of $e^{tL}(\rho)$ except the zeroth vanishes if $L(\rho)=0$.
 \end{proof}
 
 \begin{theorem}[A rank-deficient fixed density yields an invariant compression]
@@ -274,15 +277,10 @@ The four equivalent reducibility conditions of
 \end{theorem}
 
 \begin{proof}\leanok
-    Let $\rho_0$ be a rank-deficient fixed density.
-    Let $P$ be the support projection of $\rho_0$.
-    Since $\rho_0$ is rank-deficient, $P\neq\Id$;
-    since $\rho_0\neq0$, $P\neq0$.
-    If $0\le Q\le c\rho_0$, then
-    $0\le e^{tL}(Q)\le c\,e^{tL}(\rho_0)=c\rho_0$, so
-    $e^{tL}(Q)\in P\MN{D}P$. Every positive semidefinite matrix in
-    $P\MN{D}P$ is bounded by a multiple of $\rho_0$, and these matrices span
-    $P\MN{D}P$. Hence $e^{tL}$ preserves $P\MN{D}P$.
+    Let $P$ be the support projection of a rank-deficient fixed density $\rho_0$;
+    then $0\neq P\neq\Id$. If $0\leq X\in P\MN{D}P$, then $X\leq c\rho_0$ for some
+    $c$, so $0\leq e^{tL}(X)\leq c\rho_0$ and $e^{tL}(X)\in P\MN{D}P$. Such $X$
+    span $P\MN{D}P$.
 \end{proof}
 
 \begin{theorem}[Invariant compression yields block-upper-triangular Lindblad data]
@@ -359,17 +357,10 @@ The four equivalent reducibility conditions of
     has a fixed density matrix $\rho$ with $P\rho P=\rho$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The block-upper-triangular structure implies $L$ preserves the
-    compression $P\MN{D}P$.
-    Therefore the semigroup $e^{tL}$ also preserves $P\MN{D}P$
-    for all $t\ge0$.  Choose $t_0>0$ so that the fixed-point space of
-    $e^{t_0L}$ is $\ker L$.  The invariant compression contains a density
-    matrix $\rho_0$ fixed by $e^{t_0L}$, obtained from the Cesàro means of
-    any density matrix supported in $P\MN{D}P$.  Hence
-    $L(\rho_0)=0$ and $P\rho_0P=\rho_0$.  Since $P\neq\Id$, the matrix
-    $\rho_0$ has nontrivial kernel.
+\begin{proof}\leanok
+    The block-upper-triangular form makes $L$ and $e^{tL}$ preserve $P\MN{D}P$. Choose $t_0>0$ with
+    $\ker(e^{t_0L}-\Id)=\ker L$. Cesàro means of a density in $P\MN{D}P$ give a density matrix
+    $\rho_0=P\rho_0P$ fixed by $e^{t_0L}$. So $L(\rho_0)=0$, and $\rho_0$ is singular as $P\neq\Id$.
 \end{proof}
 
 \begin{theorem}[Equivalent formulations of reducibility]
@@ -395,11 +386,10 @@ The four equivalent reducibility conditions of
         thm:wolf_prop_7_6_one_implies_three,
         thm:wolf_prop_7_6_three_iff_four,
         thm:blockUpperTriangular_implies_rankDeficient}
-    The conclusion records the adjacent equivalences
-    (1)$\leftrightarrow$(2), (2)$\leftrightarrow$(3), and
-    (3)$\leftrightarrow$(4).  They follow from
-    (1)$\leftrightarrow$(2), (1)$\to$(3),
-    (3)$\leftrightarrow$(4), and (4)$\to$(2).
+    The theorems above give
+    \begin{tnmath}
+        \[ \diagram{ (1) & (3) \\ (2) & (4) \\ \wire (1,2), (2,2) \\ \wire (2,2), (2,1) \\ \wire (2,1), (1,1) \\ \wire (1,1), (1,2) }\,. \]
+    \end{tnmath}
 \end{proof}
 
 %% Source: \cite[Corollary~7.2]{Wolf2012Quantum}.
@@ -416,8 +406,7 @@ The four equivalent reducibility conditions of
 \begin{definition}[Hermitian-closed Lindblad span]\label{def:is_lindblad_span_hermitian_closed}
     \lean{IsLindbladSpanHermitianClosed}\leanok
     \uses{def:lindblad_span}
-    The span of the Lindblad operators is closed under Hermitian conjugation,
-    i.e.\ it forms a $*$-subspace of $\MN{D}$.
+    The span of the Lindblad operators is closed under Hermitian conjugation.
 \end{definition}
 
 \begin{definition}[Trivial Lindblad commutant]\label{def:has_lindblad_span_trivial_commutant}
@@ -434,7 +423,7 @@ The four equivalent reducibility conditions of
     \uses{def:lindblad_form}
     The infimum of the numbers of Lindblad operators across all
     representations of $L$.  When such a representation exists, this is the
-    minimum; by convention it is $0$ if $L$ has no Lindblad form.
+    minimum; otherwise the rank is defined to be zero.
 \end{definition}
 
 \begin{lemma}[Compressing a Lindblad family]
@@ -448,10 +437,8 @@ The four equivalent reducibility conditions of
 \end{lemma}
 
 \begin{proof}\leanok
-    Expand the Lindblad operators in a basis of $V$.  The Gram matrix of
-    their coefficient rows is positive semidefinite; its square root gives a
-    family indexed by a basis of $V$ with the same completely positive and
-    anticommutator sums.
+    The square root of the Gram matrix of the coefficient rows in a basis of $V$ gives $\dim V$ operators with
+    the same completely positive and anticommutator sums.
 \end{proof}
 
 \begin{lemma}[Square-root Lindblad span]
@@ -468,10 +455,8 @@ The four equivalent reducibility conditions of
 \end{lemma}
 
 \begin{proof}\leanok
-    The chosen traceless basis transports the row span of $\sqrt C$ to the
-    Lindblad span.  Since this transport is injective and
-    $\rank((\sqrt C)^\dagger\sqrt C)=\rank(\sqrt C)$, the two dimensions
-    agree.
+    The basis $F_k$ maps the row span of $\sqrt C$ injectively onto the Lindblad span, and
+    $\rank(\sqrt C)=\rank(C)$.
 \end{proof}
 
 \begin{theorem}[Kossakowski rank equals matrix rank]
@@ -487,14 +472,10 @@ The four equivalent reducibility conditions of
         lem:kossakowski_sqrt_lindblad_span,
         thm:exists_traceless_kraus_shift,
         thm:generatorDecomp_traceless_unique}
-    Factor $C=(\sqrt C)^\dagger\sqrt C$.  The resulting Lindblad operators
-    are the images of the rows of $\sqrt C$ under the chosen basis
-    equivalence, so their span has dimension $\rank(C)$.  This gives the
-    upper bound after compressing the family to a basis of its span.  For the
-    reverse bound, shift an arbitrary minimizing representation to a
-    traceless representation without changing its cardinality.  Wolf's
-    Proposition~7.4(2) identifies its Lindblad span with the square-root
-    family's span.
+    Lemma~\ref{lem:lindblad_family_rank_compression} compresses the family of
+    Lemma~\ref{lem:kossakowski_sqrt_lindblad_span} to $\rank(C)$ operators. Conversely, a minimizing family, traceless without
+    loss by Theorem~\ref{thm:exists_traceless_kraus_shift}, has the same span by
+    Theorem~\ref{thm:generatorDecomp_traceless_unique}.
 \end{proof}
 
 \begin{theorem}[Invariant compressions make every Lindblad form triangular]%
@@ -538,16 +519,9 @@ The four equivalent reducibility conditions of
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:kappa_block_generator_compression,
-        thm:hasInvariantCompression_of_hasBlockUpperTriangularLindblad_ch12}
-    Suppose that some Lindblad form of the generator is block-upper-triangular.
-    By Theorem~\ref{thm:hasInvariantCompression_of_hasBlockUpperTriangularLindblad_ch12}
-    the generator preserves $P\MN{D}P$ for a nontrivial projection $P$, and
-    Theorem~\ref{thm:kappa_block_generator_compression} gives
-    $(\Id-P)L_jP=0$ and $(\Id-P)\kappa P=0$ for the given operators. The matrices
-    $A$ with $(\Id-P)AP=0$ are those that leave the range of $P$ invariant, so
-    they form an algebra containing $\Id$. Hence $(\Id-P)AP=0$ for every
-    $A\in\MN{D}$, which forces $P=0$ or $P=\Id$, a contradiction.
+    \uses{thm:kappa_block_generator_compression}
+    For such a decomposition, with nontrivial projection $P$, the algebra $\{A:(\Id-P)AP=0\}\neq\MN{D}$ contains
+    all $L_j$, and $\kappa$ by Theorem~\ref{thm:kappa_block_generator_compression}.
 \end{proof}
 
 \begin{corollary}[Full generation by the jump operators alone]
@@ -565,9 +539,7 @@ The four equivalent reducibility conditions of
 
 \begin{proof}\leanok
     \uses{thm:full_algebra_gen_no_block_ut}
-    The matrices $A$ with $(\Id-P)AP=0$ form an algebra. It contains every $L_j$, hence
-    is $\MN{D}$, and $P\in\{0,\Id\}$. The algebra generated by $\{L_j\}$ and $\kappa$
-    contains the one generated by $\{L_j\}$, so
+    The algebra $\{A:(\Id-P)AP=0\}$ contains every $L_j$, so it is $\MN{D}$ and $P\in\{0,\Id\}$.
     Theorem~\ref{thm:full_algebra_gen_no_block_ut} applies for every $H$.
 \end{proof}
 
@@ -579,16 +551,19 @@ The four equivalent reducibility conditions of
         WeightedLowering.ker_operator,
         WeightedLowering.not_disjoint_invariant}\leanok
     Let $w_0,\ldots,w_{n-1}\in\C$ be nonzero and let $L$ act on $\C^{n+1}$ by
-    $Le_{i+1}=w_ie_i$ and $Le_0=0$. Then $L^{n+1}=0$ and $\ker L=\C e_0$. Every nonzero
+    $Le_{i+1}=w_ie_i$ and $Le_0=0$,
+    \begin{tnmath}
+        \[ \diagram{ e_n & e_{n-1} & {\cdots} & e_1 & e_0 & 0\,. \\ w_{n-1} \wire (1,1), (2,1) \\ w_{n-2} \wire (2,1), (3,1) \\
+                w_1 \wire (3,1), (4,1) \\ w_0 \wire (4,1), (5,1) \\ \wire (5,1), (6,1) } \]
+    \end{tnmath}
+    Then $L^{n+1}=0$ and $\ker L=\C e_0$. Every nonzero
     subspace invariant under $L$ contains $e_0$; in particular, two nonzero invariant
     subspaces are never orthogonal.
 \end{theorem}
 
 \begin{proof}\leanok
-    Each application of $L$ lowers the index by one, which gives $L^{n+1}=0$, and
-    $Lx=0$ means $w_ix_{i+1}=0$ for all $i$. If $W\neq0$ is invariant and $x\in W$ is
-    nonzero, let $k$ be least with $L^kx=0$. Then $k\geq1$ and
-    $0\neq L^{k-1}x\in W\cap\ker L=W\cap\C e_0$.
+    $L$ lowers the index by one, so $L^{n+1}=0$, and $Lx=0$ means $w_ix_{i+1}=0$ for all $i$. If $W$ is
+    invariant, $0\neq x\in W$, and $k$ is least with $L^kx=0$, then $0\neq L^{k-1}x\in W\cap\ker L$.
 \end{proof}
 
 \begin{theorem}[Hermitian span with trivial commutant forbids triangular form]%
@@ -603,14 +578,9 @@ The four equivalent reducibility conditions of
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:kappa_block_generator_compression,
-        thm:hasInvariantCompression_of_hasBlockUpperTriangularLindblad_ch12}
-    Suppose that some Lindblad form of the generator is block-upper-triangular.
-    As in the preceding proof, the given operators satisfy $(\Id-P)L_jP=0$ for
-    a nontrivial projection $P$. By linearity $(\Id-P)AP=0$ for every $A$ in the
-    Lindblad span, in particular for $A=L_j^\dagger$, which gives
-    $PL_j(\Id-P)=0$ as well, so $[P,L_j]=0$ for all $j$. But then $P$ lies in the
-    commutant of the Lindblad span, contradicting triviality.
+    Suppose there is such a decomposition, with nontrivial projection $P$. From
+    $(\Id-P)L_jP=0$ and Hermitian closure, $PL_j(\Id-P)=0$ as well, so
+    $[P,L_j]=0$ for all $j$, a contradiction.
 \end{proof}
 
 \begin{theorem}[Large Kossakowski rank forbids block-upper-triangular form]
@@ -623,19 +593,10 @@ The four equivalent reducibility conditions of
     block-upper-triangular Lindblad form exists.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    \uses{thm:exists_traceless_kraus_shift, lem:lindblad_family_rank_compression,
-        thm:kossakowski_rank_eq_matrix_rank}
-    Suppose that $L$ has a Lindblad form whose operators satisfy $(\Id-P)L_jP=0$
-    with $P\neq0,\Id$. By Theorem~\ref{thm:exists_traceless_kraus_shift} the
-    operators can be made traceless by adding multiples of $\Id$, which keeps
-    this relation. If $k=\rank P$, the matrices $M$ with $(\Id-P)MP=0$ form a
-    space of dimension $d^2-k(d-k)\leq d^2-d+1$. It contains $\Id$, so its
-    traceless part has dimension at most $d^2-d$. By
-    Lemma~\ref{lem:lindblad_family_rank_compression} at most $d^2-d$ operators
-    suffice, and Theorem~\ref{thm:kossakowski_rank_eq_matrix_rank} gives
-    $\rank(C)\leq d^2-d$.
+\begin{proof}\leanok
+    A block-upper-triangular traceless family lies in a subspace of dimension at most $d^2-d$, so
+    Lemma~\ref{lem:lindblad_family_rank_compression} contradicts
+    Theorem~\ref{thm:kossakowski_rank_eq_matrix_rank}.
 \end{proof}
 
 \begin{theorem}[No block-upper-triangular Lindblad form implies non-reducibility]
@@ -649,9 +610,8 @@ The four equivalent reducibility conditions of
 
 \begin{proof}
     \leanok
-    A reducible semigroup would have an invariant compression, and
-    Theorem~\ref{thm:hasBlockUpperTriangularLindblad_of_hasInvariantCompression_ch12}
-    would then produce a block-upper-triangular Lindblad form.
+    This is the contrapositive of
+    Theorem~\ref{thm:hasBlockUpperTriangularLindblad_of_hasInvariantCompression_ch12}.
 \end{proof}
 
 \begin{theorem}[From non-reducibility to faithful relaxation]
@@ -669,14 +629,9 @@ The four equivalent reducibility conditions of
 \begin{proof}\leanok
     \uses{thm:wolf_prop_7_5_full_equivalence,
         thm:wolf_prop_7_6_full}
-    Choose $t_0>0$ for which the fixed-point space of $e^{t_0L}$ equals
-    $\ker L$.  If this channel had a nontrivial invariant compression, it
-    would have a density fixed point supported in that compression.  This
-    would be a rank-deficient element of $\ker L$, hence would make the
-    semigroup reducible by Theorem~\ref{thm:wolf_prop_7_6_full}.  Thus
-    $e^{t_0L}$ is irreducible, and
-    Theorem~\ref{thm:wolf_prop_7_5_full_equivalence} supplies the faithful
-    stationary density and global convergence.
+    Choose $t_0>0$ with $\ker(e^{t_0L}-\Id)=\ker L$. A nontrivial invariant compression would contain a fixed
+    density, a rank-deficient element of $\ker L$, against Proposition~7.6. So $e^{t_0L}$ is irreducible, and
+    Proposition~7.5 applies.
 \end{proof}
 
 \begin{theorem}[Full algebra generation implies non-reducibility]
@@ -695,9 +650,8 @@ The four equivalent reducibility conditions of
 \begin{proof}\leanok
     \uses{thm:full_algebra_gen_no_block_ut,
         thm:not_isReducibleQDS_of_no_blockUpperTriangular_ch12}
-    By Theorem~\ref{thm:full_algebra_gen_no_block_ut}, no block-upper-triangular
-    decomposition exists. Then apply
-    Theorem~\ref{thm:not_isReducibleQDS_of_no_blockUpperTriangular_ch12}.
+    Combine Theorems~\ref{thm:full_algebra_gen_no_block_ut}
+    and~\ref{thm:not_isReducibleQDS_of_no_blockUpperTriangular_ch12}.
 \end{proof}
 
 \begin{theorem}[Hermitian span and trivial commutant imply non-reducibility]
@@ -715,9 +669,8 @@ The four equivalent reducibility conditions of
 \begin{proof}\leanok
     \uses{thm:herm_span_trivial_commutant_no_block_ut,
         thm:not_isReducibleQDS_of_no_blockUpperTriangular_ch12}
-    By Theorem~\ref{thm:herm_span_trivial_commutant_no_block_ut}, no
-    block-upper-triangular decomposition exists. Then apply
-    Theorem~\ref{thm:not_isReducibleQDS_of_no_blockUpperTriangular_ch12}.
+    Combine Theorems~\ref{thm:herm_span_trivial_commutant_no_block_ut}
+    and~\ref{thm:not_isReducibleQDS_of_no_blockUpperTriangular_ch12}.
 \end{proof}
 
 \begin{theorem}[Large Kossakowski rank implies non-reducibility]
@@ -732,9 +685,8 @@ The four equivalent reducibility conditions of
 \end{theorem}
 
 \begin{proof}\leanok
-    The rank hypothesis rules out block-upper-triangular Lindblad data by
-    Theorem~\ref{thm:large_kossakowski_rank_no_block_ut_ch12}. Then apply
-    Theorem~\ref{thm:not_isReducibleQDS_of_no_blockUpperTriangular_ch12}.
+    Combine Theorems~\ref{thm:large_kossakowski_rank_no_block_ut_ch12}
+    and~\ref{thm:not_isReducibleQDS_of_no_blockUpperTriangular_ch12}.
 \end{proof}
 
 \begin{theorem}[Sufficient conditions for relaxation]
@@ -775,9 +727,9 @@ The four equivalent reducibility conditions of
         thm:not_isReducible_of_hermitian_span_trivial_commutant,
         thm:not_isReducible_of_kossakowski_rank_ge,
         thm:kossakowski_rank_eq_matrix_rank}
-    Each of the three hypotheses excludes a block-upper-triangular Lindblad
-    representation and hence excludes reducibility.  Apply
-    Theorem~\ref{thm:not_reducible_implies_faithful_relaxation}.  In the third
-    case, Theorem~\ref{thm:kossakowski_rank_eq_matrix_rank} identifies the
-    minimum Lindblad-family size with the matrix rank $\rank(C)$.
+    Each of the three hypotheses excludes reducibility, by
+    Theorems~\ref{thm:not_isReducible_of_generates_full_algebra},
+    \ref{thm:not_isReducible_of_hermitian_span_trivial_commutant}
+    and~\ref{thm:not_isReducible_of_kossakowski_rank_ge}.  Apply
+    Theorem~\ref{thm:not_reducible_implies_faithful_relaxation}.
 \end{proof}

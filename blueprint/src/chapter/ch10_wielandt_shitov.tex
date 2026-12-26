@@ -1,9 +1,7 @@
 \section{The quadratic exact-length bound}\label{sec:wielandt_shitov}
 
-This section establishes Yaroslav Shitov's quadratic exact-length bound
-$D^2+2D-3$ over an arbitrary field~\cite{Shitov2026Growth}, and deduces
-the corresponding upper bound on the quantum Wielandt index of normal
-and primitive Kraus families.
+Over any field the spans of the words of length $k$ are full for
+$k\ge D^2+2D-3$, once they are full for one length~\cite{Shitov2026Growth}.
 
 \subsection{Lexicographic word bases and persistent prefixes}
 
@@ -51,14 +49,10 @@ and primitive Kraus families.
 \end{theorem}
 
 \begin{proof}\leanok
-    Factor closure follows because multiplying on the left by $A^u$ and on
-    the right by $A^w$ is linear and strictly preserves lexicographic order
-    on fixed-length words. Linear independence follows by induction on
-    finite subsets using the lexicographically largest word. Shortlex
-    well-founded induction reduces each non-basic word to strictly earlier
-    words of the same length, giving spanning and the dimension count.
-    Finally, $S^m = R$ with $m>0$ gives $R = S^{m-1} S \subseteq R S$, so
-    $S^{n+1} = S^n S = R$ propagates by induction.
+    Multiplying by $A^u$ and $A^w$ strictly preserves the lexicographic order at fixed length, so factors of
+    basic words are basic. The largest word in a linear relation is not basic, so basic words are independent,
+    and the others reduce to earlier ones of the same length. Finally, $R=S^{m-1}S\subseteq RS$, so
+    $S^{n+1}=S^nS=R$.
 \end{proof}
 
 \begin{theorem}[Column-space characterization of left multiples]%
@@ -83,12 +77,8 @@ and primitive Kraus families.
 \end{theorem}
 
 \begin{proof}\leanok
-    The composition identities are immediate from associativity of
-    composition. For the range criterion, evaluating a sum of postcompositions
-    at any vector in $U$ lands in $\sum_i \ran(A_i)$. Conversely, expanding
-    $g$ along a finite basis $(b_j)$ of $U$ writes $g$ as a sum of rank-one
-    maps $x\mapsto b_j^*(x)g(b_j)$; each vector $g(b_j)\in\sum_i\ran(A_i)$
-    lifts to a sum of terms in $\ran(L_{A_i})$.
+    The range of $\sum_iA_i\circ f_i$ lies in $\sum_i\ran(A_i)$. Conversely, for a basis $(b_j)$ of $U$, $g$ is
+    the sum of the maps $x\mapsto b_j^*(x)g(b_j)$, and each $g(b_j)\in\sum_i\ran(A_i)$ lifts.
 \end{proof}
 
 \begin{definition}[Earlier column spaces and persistent prefixes]%
@@ -134,18 +124,12 @@ and primitive Kraus families.
 
 \begin{proof}\leanok
     \uses{thm:shitov_basic_word_basis, thm:shitov_column_postcomp}
-    Part~(1) follows from $S^n = \spn_{\mathbb{F}}\{A^v : |v|=n\}$ and
-    linearity of $L_P$. In~(2), if $\ran(A^w)\subseteq C_A(w)$, then for any
-    $|t|=n$, Theorem~\ref{thm:shitov_column_postcomp} places $A^{wt}$ in
-    $\sum_{v<w}\ran(L_{A^v})$, which lies in $\mathcal{E}_A(wt)$ by~(1).
-    Conversely, if no $wt$ with $|t|=n$ is basic, lexicographic reduction of
-    each $A^{ws}$ ($|s|=n$) uses only basic words whose length-$|w|$ prefix is
-    strictly earlier than $w$; by~(1) and
-    Theorem~\ref{thm:shitov_column_postcomp}, $\ran(A^w)\subseteq C_A(w)$.
-    For~(3), $C_A(u)+\ran(A^u)\subseteq C_A(v)$ whenever $|u|=|v|$ and
-    $u<_{\mathrm{lex}} v$, so the subspaces $C_A(w)+\ran(A^w)$ have strictly
-    increasing positive dimensions in $V$ along the persistent prefixes of
-    length~$g$.
+    Part~(1) holds as $S^n=\spn_{\mathbb{F}}\{A^v:|v|=n\}$. In~(2), if $\ran(A^w)\subseteq C_A(w)$ and
+    $|t|=n$, then $A^{wt}\in\sum_{v<w}\ran(L_{A^v})\subseteq\mathcal{E}_A(wt)$ by
+    Theorem~\ref{thm:shitov_column_postcomp} and~(1). If no $wt$ is basic, every $A^{wt}$ reduces to basic
+    words with length-$|w|$ prefix before $w$, so $\ran(A^w)\subseteq C_A(w)$ by the same results.
+    In~(3), $C_A(u)+\ran(A^u)\subseteq C_A(v)$ for $u<_{\mathrm{lex}}v$ of equal length, so the nonzero
+    $C_A(w)+\ran(A^w)$ strictly increase along persistent prefixes.
 \end{proof}
 
 \subsection{Deterministic positions and periodic continuations}
@@ -197,13 +181,10 @@ and primitive Kraus families.
 \end{theorem}
 
 \begin{proof}\leanok
-    For~(1), dropping the last letter gives determinism at $(p,q+1)$ and
-    dropping the first letter gives determinism at $(p+1,q+1)$; iterating
-    both steps yields $(p',q')$. Part~(2) is induction on $r\ge p$.
-    For~(3), the prefix map $H_{q,p+1}(L)\to H_{q,p}(L)$ is surjective, so
-    failure of injectivity implies a strict increase in cardinality; if no
-    position below $p$ were deterministic, $L_q$ would be nonempty and
-    $|H_{q,k}(L)| > k$ for all $k\le p$, contradicting $|H_{q,p}(L)|\le p$.
+    For~(1), dropping the last letter gives determinism at $(p,q+1)$, dropping the first at
+    $(p+1,q+1)$. Part~(2) is induction on $r$. For~(3), the surjection $H_{q,p+1}(L)\to H_{q,p}(L)$ is not
+    injective, and with no deterministic position below $p$, $L_q\neq\varnothing$ and $|H_{q,k}(L)|>k$ for
+    all $k\le p$.
 \end{proof}
 
 \begin{theorem}[Periodic continuations of deterministic languages]%
@@ -225,13 +206,9 @@ and primitive Kraus families.
 \end{theorem}
 
 \begin{proof}\leanok
-    Determinism at length $h+1$ makes the one-letter extension of each state
-    $s\in L_h$ unique, defining a transition map $f:L_h\to L_h$ that shifts
-    the length-$h$ window right by one letter. By the pigeonhole principle on
-    $L_h$, there exist $t\ge 0$ and $r>0$ with $t+r\le |L_h|$ and
-    $f^r(f^t(s))=f^t(s)$. Collecting the first $t$ emitted letters after $s$
-    into $u$ and the $r$ cycle letters into $\rho$ produces $u\rho^m\in L$
-    for all $m\in\N$ by induction on the number of emitted letters.
+    Let $f:L_h\to L_h$ send $s$ to the last $h$ letters of its unique one-letter extension. By the pigeonhole
+    principle $f^{t+r}(s)=f^t(s)$ with $t\ge0$, $r>0$ and $t+r\le|L_h|$. Let $u$ be $s$ with the first $t$
+    emitted letters, and $\rho$ the next $r$; then $u\rho^m\in L$ by induction.
 \end{proof}
 
 \begin{theorem}[Head and tail deterministic positions for basic words]%
@@ -265,17 +242,13 @@ and primitive Kraus families.
 \begin{proof}\leanok
     \uses{thm:shitov_basic_word_basis, thm:shitov_persistent_prefix_criterion,
         thm:shitov_steady_propagation}
-    Factor closure and finiteness follow from
-    Theorem~\ref{thm:shitov_basic_word_basis}, which also bounds the number of
-    basic words of length $D^2$ by $\dim_{\mathbb{F}}\End_{\mathbb{F}}(V)=D^2$,
-    yielding $p<D^2$ by Theorem~\ref{thm:shitov_steady_propagation}.
-    Part~(2) is immediate from
-    Theorem~\ref{thm:shitov_persistent_prefix_criterion}(2). Factor closure and
-    one-letter right extension of persistent prefixes follow by lifting a
-    persistent prefix to a basic word with a length-$N$ (or length-$(N+1)$)
-    suffix. Finally, at length $q=N+D$ and prefix length $g=D$,
-    Theorem~\ref{thm:shitov_persistent_prefix_criterion}(3) gives at most $D$
-    heads, so Theorem~\ref{thm:shitov_steady_propagation}(3) yields $h<D$.
+    The language is factor-closed with at most $\dim_{\mathbb{F}}\End_{\mathbb{F}}(V)=D^2$ words of length
+    $D^2$ (Theorem~\ref{thm:shitov_basic_word_basis}), so $p<D^2$ by
+    Theorem~\ref{thm:shitov_steady_propagation}(3). Part~(2) is
+    Theorem~\ref{thm:shitov_persistent_prefix_criterion}(2). For~(3), lift persistent prefixes to basic words
+    with suffixes of length $N$ or $N+1$. As $|H_{N+D,D}|\le D$ by
+    Theorem~\ref{thm:shitov_persistent_prefix_criterion}(3), $h<D$ by
+    Theorem~\ref{thm:shitov_steady_propagation}(3).
 \end{proof}
 
 \begin{definition}[Deterministic head and tail positions]%
@@ -325,20 +298,14 @@ and primitive Kraus families.
     \uses{thm:shitov_basic_word_basis, thm:shitov_persistent_prefix_criterion,
         thm:shitov_steady_propagation, thm:shitov_periodic_continuation,
         thm:shitov_basic_deterministic_positions}
-    Theorem~\ref{thm:shitov_basic_deterministic_positions} provides $p<D^2$
-    and a deterministic position below $D$ at length $N+D$; taking the least
-    such position gives $h$. Propagating $p$ to length $N+D+D^2$ translates
-    it to determinism of persistent prefixes and back to length $N+D$, forcing
-    $h\le p$ by minimality of $h$. For~(2),
-    Theorem~\ref{thm:shitov_steady_propagation}(1) makes every position in
-    $[h,q-e)$ deterministic at length~$q$ (from $h$ for $i<p$ and from $p$
-    for $i\ge p$), and Theorem~\ref{thm:shitov_steady_propagation}(2) gives
-    equality of prefixes; extending a persistent $z$ to a basic word of
-    length~$q$ gives the second claim. Part~(3) applies
-    Theorem~\ref{thm:shitov_periodic_continuation} to the persistent prefixes
-    at state length~$h$, using
-    Theorem~\ref{thm:shitov_persistent_prefix_criterion}(3) to bound the state
-    count by~$D$.
+    Theorem~\ref{thm:shitov_basic_deterministic_positions} gives $p<D^2$ and $h<D$, the least deterministic
+    position at length $N+D$. Determinism at $p$ propagates to length $N+D+D^2$, and through
+    persistent prefixes back to $N+D$, so $h\le p$.
+
+    For~(2), Theorem~\ref{thm:shitov_steady_propagation} makes each $i\in[h,q-e)$ deterministic at length~$q$,
+    from $h$ if $i<p$ and from $p$ if $i\ge p$, and gives the common prefix; extend a persistent $z$ to length~$q$. Part~(3) is
+    Theorem~\ref{thm:shitov_periodic_continuation} for persistent prefixes, at most $D$ of length~$h$ by
+    Theorem~\ref{thm:shitov_persistent_prefix_criterion}(3).
 \end{proof}
 
 \subsection{Orbit quotients and lifting through column quotients}
@@ -376,14 +343,9 @@ and primitive Kraus families.
 \end{theorem}
 
 \begin{proof}\leanok
-    Part~(1) is direct from the definition of $K(M,R)$. For~(2), since
-    $K(M,R)$ is $R$-invariant, $R$ induces $T\in\End_{\mathbb{F}}(V/K(M,R))$
-    with $Q\circ R = T\circ Q$, so $T^{m-b}\circ(Q\circ R^b) = Q\circ R^m$.
-    Therefore $L_{T^{m-b}}$ maps $L_{Q\circ R^b}(S)$ onto
-    $\ran(L_{Q\circ R^b})$. Comparing finite dimensions forces
-    $L_{Q\circ R^b}(S) = \ran(L_{Q\circ R^b})$. Since $K(M,R)\subseteq\ker(M)$,
-    $M$ factors through $Q$, and postcomposing with the induced map
-    $V/K(M,R)\to W$ yields $L_{M\circ R^b}(S) = \ran(L_{M\circ R^b})$.
+    For~(2), $R$ induces $T$ on $V/K(M,R)$ with $Q\circ R=T\circ Q$, so $L_{T^{m-b}}$ maps
+    $L_{Q\circ R^b}(S)$ onto $\ran(L_{Q\circ R^b})$, and by dimension
+    $L_{Q\circ R^b}(S)=\ran(L_{Q\circ R^b})$. As $K(M,R)\subseteq\ker(M)$, $M$ factors through $Q$.
 \end{proof}
 
 \begin{theorem}[Common-prefix span and earlier-prefix annihilation]%
@@ -415,16 +377,11 @@ and primitive Kraus families.
 
 \begin{proof}\leanok
     \uses{thm:shitov_basic_word_basis, thm:shitov_persistent_prefix_criterion}
-    Part~(1) uses Theorem~\ref{thm:shitov_basic_word_basis}. For~(2), the
-    inclusion $\subseteq$ follows because $w$ is a prefix of $u$. For the
-    reverse inclusion, Theorem~\ref{thm:shitov_persistent_prefix_criterion}(1)
-    reduces the goal to showing $P\circ A^{wt}\in L_{P\circ A^u}(S^e)$ for
-    every $|t|=|u|+e-|w|$; expanding $A^{wt}$ via~(1) kills every summand with
-    prefix strictly before $w$ and factors every summand with prefix $w$
-    through $A^u$ followed by a word of length~$e$. Part~(3) similarly applies
-    Theorem~\ref{thm:shitov_persistent_prefix_criterion}(1) to show
-    $\ran(L_{P\circ A^u}) = \{0\}$: in the expansion of $A^{ut}$ via~(1),
-    no summand can start with $w$, so every summand is annihilated by $P$.
+    Part~(1) is Theorem~\ref{thm:shitov_basic_word_basis}. In~(2), $\subseteq$ holds as $w$ is a prefix of $u$.
+    For $\supseteq$, by Theorem~\ref{thm:shitov_persistent_prefix_criterion}(1) we need
+    $P\circ A^{wt}\in L_{P\circ A^u}(S^e)$ if $|t|=|u|+e-|w|$. Expand $A^{wt}$ by~(1): $P$ kills the words
+    with prefix before $w$, and the others begin with $u$. In~(3), $P$ kills $A^{ut}$, $|t|=e$, since no word
+    in its expansion begins with $w$.
 \end{proof}
 
 \begin{theorem}[Suffix padding and lifting through head column quotients]%
@@ -451,18 +408,11 @@ and primitive Kraus families.
 
 \begin{proof}\leanok
     \uses{thm:shitov_basic_word_basis, thm:shitov_column_postcomp}
-    For~(1), $S^{N+x} = \End_{\mathbb{F}}(V)$ implies
-    $\End_{\mathbb{F}}(V)\cdot S^x = \End_{\mathbb{F}}(V)$; writing any
-    $f\in\End_{\mathbb{F}}(V)$ as a sum of products $a\cdot b$ with $b\in S^x$
-    and replacing each $P\circ a$ by $P\circ a'$ with $a'\in S^e$ puts
-    $P\circ f$ in $L_P(S^{e+x})$. Part~(2) holds because
-    $\ran(A^v)\subseteq C_A(u)$. For~(3), well-founded induction on length-$h$
-    words $w$ shows $\ran(L_{A^w})\subseteq S^k$: maps with range in $C_A(w)$
-    already lie in $S^k$ by Theorem~\ref{thm:shitov_column_postcomp} and the
-    induction hypothesis, and for persistent $w$ any $A^w g$ agrees modulo
-    $C_A(w)$ with an element of $S^k$. Since $S^{N+h}=\End_{\mathbb{F}}(V)$,
-    splitting each word of length $N+h$ after its length-$h$ head gives
-    $S^k = \End_{\mathbb{F}}(V)$.
+    For~(1), $S^{N+x}=\End_{\mathbb{F}}(V)$, so each $f\in\End_{\mathbb{F}}(V)$ is a sum of products $a\cdot b$
+    with $b\in S^x$; replace $P\circ a$ by $P\circ a'$ with $a'\in S^e$. In~(2), $\ran(A^v)\subseteq C_A(u)$.
+    For~(3), $\ran(L_{A^w})\subseteq S^k$ by induction on $w$ of length $h$: $S^k$ contains the maps
+    with range in $C_A(w)$ (Theorem~\ref{thm:shitov_column_postcomp}) and, modulo $C_A(w)$, $A^wg$
+    for persistent $w$. Words of length $N+h$, split after their head, span $\End_{\mathbb{F}}(V)$.
 \end{proof}
 
 \subsection{The quadratic exact-length bound}
@@ -486,51 +436,36 @@ and primitive Kraus families.
         thm:shitov_orbit_quotient_shorten,
         thm:shitov_prefix_spans,
         thm:shitov_head_quotient_lifting}
-    The cases $D\le 1$ follow immediately because $\dim_{\mathbb{F}}\End_{\mathbb{F}}(V)\le 1$
-    forces $\mathbb{F}\cdot\Id = \End_{\mathbb{F}}(V)$ and hence $S=\End_{\mathbb{F}}(V)$.
-    For $D\ge 2$, choose a finite ordered basis of the one-letter span and
-    obtain basic positions $(h,p)$ with $h<D$, $p<D^2$, $h\le p$, and suffix
-    length $e=D^2-p-1$ from Theorem~\ref{thm:shitov_basic_period_structure}.
+    For $D\le 1$, $S=\End_{\mathbb{F}}(V)$. For $D\ge 2$, order a basis of the one-letter span and take basic
+    positions $h\le p$ with $h<D$, $p<D^2$ and $e=D^2-p-1$ from
+    Theorem~\ref{thm:shitov_basic_period_structure}. By
+    Theorem~\ref{thm:shitov_head_quotient_lifting}(3) it suffices that
+    $\ran(L_{P\circ A^w})\subseteq L_P(S^k)$ for persistent prefixes $w$ of length~$h$ and the quotient map
+    $P:V\to V/C_A(w)$.
 
-    By Theorem~\ref{thm:shitov_head_quotient_lifting}(3), it suffices to show
-    for each persistent prefix $w$ of length~$h$ that
-    $\ran(L_{P\circ A^w})\subseteq L_P(S^k)$, where
-    $P : V\to V/C_A(w)$ is the quotient map.
-    Theorem~\ref{thm:shitov_basic_period_structure}(3) yields words $u,\rho$
-    with $u$ starting with $w$, $|u|\ge h$, $|\rho|>0$, $|u|+|\rho|\le h+D$,
-    and $u\rho^j$ persistent for all $j\in\N$. Let $b\in\N$ satisfy
-    $h\le b|\rho|\le h+|\rho|-1$, set $m = b + (N+D+D^2)$, and let
-    $z$ be the length-$h$ prefix of $\rho^b$. Set $M = P\circ A^u$,
-    $R = A^\rho$, and let $Q : V\to V/K(M,R)$ be the orbit quotient map.
+    Take $u,\rho$ from Theorem~\ref{thm:shitov_basic_period_structure}(3) and $b$ with
+    $h\le b|\rho|\le h+|\rho|-1$. Let $m=b+(N+D+D^2)$, $M=P\circ A^u$, $R=A^\rho$, let $z$ be the length-$h$
+    prefix of $\rho^b$, and $Q:V\to V/K(M,R)$ the quotient map.
 
-    For every $j\in\N$ and every word $v$ of length~$h$ with
-    $v<_{\mathrm{lex}} z$, Theorem~\ref{thm:shitov_prefix_spans}(3) applied
-    with the persistent prefix $u\rho^{j+b}$ gives $M\circ R^j\circ A^v = 0$,
-    so $Q\circ A^v = 0$ by Theorem~\ref{thm:shitov_orbit_quotient_shorten}(1).
-    Applying Theorem~\ref{thm:shitov_prefix_spans}(2) to the common prefix
-    $\rho^m$ yields $L_{Q\circ R^m}(S^e) = \ran(L_{Q\circ A^z}) =
-    \ran(L_{Q\circ R^b})$.
-    Theorem~\ref{thm:shitov_orbit_quotient_shorten}(2) shortens the power
-    from $m$ to $b$, giving $L_{M\circ R^b}(S^e) = \ran(L_{M\circ R^b})$.
-    A second application of Theorem~\ref{thm:shitov_prefix_spans}(2) to
-    $u\rho^m$ yields
-    $\ran(L_{P\circ A^w}) = L_{M\circ R^m}(S^e) \subseteq \ran(L_{M\circ R^b})
-    = L_{M\circ R^b}(S^e)$.
-
-    The word $y=u\rho^b$ satisfies
+    If $|v|=h$ and $v<_{\mathrm{lex}}z$, then $M\circ R^j\circ A^v=0$ for all $j$ by
+    Theorem~\ref{thm:shitov_prefix_spans}(3) for $u\rho^{j+b}$, so $Q\circ A^v=0$ by
+    Theorem~\ref{thm:shitov_orbit_quotient_shorten}(1). Then
+    $L_{Q\circ R^m}(S^e)=\ran(L_{Q\circ A^z})=\ran(L_{Q\circ R^b})$ by
+    Theorem~\ref{thm:shitov_prefix_spans}(2) for $\rho^m$, and
+    $L_{M\circ R^b}(S^e)=\ran(L_{M\circ R^b})$ by
+    Theorem~\ref{thm:shitov_orbit_quotient_shorten}(2). For $u\rho^m$,
+    Theorem~\ref{thm:shitov_prefix_spans}(2) gives
+    $\ran(L_{P\circ A^w})=L_{M\circ R^m}(S^e)\subseteq\ran(L_{M\circ R^b})
+    =L_{M\circ R^b}(S^e)$. With $y=u\rho^b$,
     \begin{align}
         |y| + e
          & = |u| + b|\rho| + (D^2 - p - 1) \notag                \\
          & \le (h+D-|\rho|) + (h+|\rho|-1) + (D^2-h-1) \notag \\
          & \le D^2 + 2D - 3
-        \le k.
+        \le k,
         \notag
     \end{align}
-    Padding $S^e$ to $S^{e+(k-|y|-e)}$ via
-    Theorem~\ref{thm:shitov_head_quotient_lifting}(1) places
-    $\ran(L_{P\circ A^w})$ inside $L_P(S^k)$. Transferring from
-    $\End_{\mathbb{F}}(\mathbb{F}^D)$ to $M_D(\mathbb{F})$ by the canonical
-    algebra isomorphism completes the proof.
+    so Theorem~\ref{thm:shitov_head_quotient_lifting}(1) pads $S^e$ to $S^{k-|y|}$.
 \end{proof}
 
 \begin{corollary}[Quadratic bound for Kraus word spans and the Wielandt index]%
@@ -561,11 +496,7 @@ and primitive Kraus families.
 \begin{proof}\leanok
     \uses{thm:wielandt_shitov, lem:wolf_wielandt_index_minimal,
         thm:wolf_6_8_kraus_equivalences}
-    Part~(1) follows by induction on $k$ from $S_{k+1}(K)=S_k(K)S_1(K)$.
-    Combining~(1) with Theorem~\ref{thm:wielandt_shitov} gives $S_k(K)=\MN{D}$
-    for every $k\ge D^2+2D-3$; minimality of the quantum Wielandt index
-    (Lemma~\ref{lem:wolf_wielandt_index_minimal}) yields $q\le D^2+2D-3$.
-    For~(3), Theorem~\ref{thm:wolf_6_8_kraus_equivalences} shows that every
-    irreducible primitive channel has a normal Kraus family, reducing~(3)
-    to~(2).
+    Part~(1) is induction on $k$ from $S_{k+1}(K)=S_k(K)S_1(K)$; (2) is Theorem~\ref{thm:wielandt_shitov}
+    with minimality of the index (Lemma~\ref{lem:wolf_wielandt_index_minimal}). An irreducible primitive
+    channel has a normal Kraus family by Theorem~\ref{thm:wolf_6_8_kraus_equivalences}.
 \end{proof}

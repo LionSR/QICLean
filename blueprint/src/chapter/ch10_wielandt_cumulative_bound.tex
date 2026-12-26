@@ -1,22 +1,21 @@
 \section{Cumulative span}
 
-The exact-word identities used in this section are proved in
-Section~\ref{sec:app_wielandt_exact_word_support}. The spectral linear
-algebra behind the eigenvector estimates is collected in
-Section~\ref{sec:app_wielandt_cumulative_support}.
 
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{\varphi,\bar\varphi}{end, green}
+\end{tntensors}
 \begin{definition}[Word evaluation for a finite matrix family]
     \label{def:kraus_eval_word}
     \lean{Kraus.evalWord}
     \leanok
     Let $K=\{K^i\}_{i\in I}$ be a family of matrices on a finite-dimensional
     space $\C^n$, indexed by an arbitrary set~$I$.
-    For a word $w=(i_1,\ldots,i_\ell)$ of elements of~$I$, its \emph{word evaluation} is
-    \begin{align}
-        K^w=K^{i_1}\cdots K^{i_\ell},
-        \notag
-    \end{align}
-    with the empty word evaluated as the identity matrix.
+    The \emph{word evaluation} of a word $w=(i_1,\ldots,i_n)$ of elements of~$I$ is
+    \begin{tnmath}
+        \[ K^w = \tn{ K : up=i_1 & K : up=i_2 & \cdots & K : up=i_n } , \]
+        \end{tnmath}
+        and the empty word evaluates to the identity matrix.
 \end{definition}
 
 \begin{definition}[Fixed-length vector span]\label{def:vector_spread_span}
@@ -26,9 +25,12 @@ Section~\ref{sec:app_wielandt_cumulative_support}.
     The \emph{fixed-length vector span} at length~$n$ is
     \begin{align}
         H_n(K,\varphi)
-         & =\spn_{\C}\{K^w\varphi:|w|=n\}\subseteq\C^D.
-        \notag
+        & =\spn_{\C}\{K^w\varphi:|w|=n\}\subseteq\C^D,
     \end{align}
+    the span of the vectors
+    \begin{tnmath}
+        \[ K^w\varphi = \tn{ K : up=i_1 & K : up=i_2 & \cdots & K : up=i_n & \varphi } . \]
+    \end{tnmath}
     This is $S_n(K)\ket{\varphi}$ in the notation
     of~\cite{Sanz2010Quantum}.
 \end{definition}
@@ -96,20 +98,15 @@ Section~\ref{sec:app_wielandt_cumulative_support}.
 
 \begin{proof}\leanok
     \uses{thm:stochastic_kraus_iterates, thm:kraus_iterate_rank_one_sum}
-    Apply the iterate formula to $\ketbra{j}{l}/D$ to obtain the Choi
-    matrix. Positive definiteness of that matrix is equivalent to full
-    word span. Full word span implies full vector span.
-    Conversely, full vector span makes
-    $\E_K^n(\ketbra{j}{j})$ positive definite for each $j$; its $i$th
-    diagonal entry is $(a^n)_{ij}$.
+    The iterate formula at $\ketbra{j}{l}/D$ gives the Choi matrix, positive definite exactly for full word span. This gives
+    full vector span, and then $\E_K^n(\ketbra{j}{j})>0$, with diagonal entries $(a^n)_{ij}$.
 \end{proof}
 
-\subsection{Paper primitivity and indices}
+\subsection{Primitivity and indices}
 
-For the quantitative bounds, write $d'=\dim S_1(A)$ for the number of
-linearly independent Kraus operators. The source definitions and
-Proposition~3 of~\cite{Sanz2010Quantum} distinguish uniform vector spreading,
-eventual exact-word spanning, and spectral strong irreducibility.
+Uniform vector spreading, eventual spanning by words of one length, and
+spectral strong irreducibility are compared
+in~\cite[Proposition~3]{Sanz2010Quantum}.
 
 The next seven results use the following notation. For nonnegative integers
 $d$ and $D$, let $K=\{K^i\}_{i=0}^{d-1}$ be a finite family of $D\times D$
@@ -121,19 +118,16 @@ matrices, and let $\E_K$ be its Kraus map.
     \leanok
     \uses{def:kraus_map}
     For every choice of $d$, $D$, and $K$ as above, every $q\ge0$, and every
-    $\varphi\in\C^D$,
-    \begin{align}
-        \E_K^q(\ketbra{\varphi}{\varphi})
-        =\sum_{|w|=q}\ketbra{K^w\varphi}{K^w\varphi}.
-        \notag
-    \end{align}
+    $\varphi\in\C^D$, with $q$ matrices in each row,
+    \begin{tnmath}
+        \[ \E_K^q(\ketbra{\varphi}{\varphi}) = \tn{ K & K & \cdots & K & \varphi \\ \bar K & \bar K & \cdots & \bar K & \bar\varphi } = \sum_{|w|=q}\ketbra{K^w\varphi}{K^w\varphi} . \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:kraus_map_iterate_word_expansion}
-    Expand the Kraus representation of the $q$-fold iterate. Each summand is
-    $K^w\ketbra{\varphi}{\varphi}(K^w)^\dagger
-        =\ketbra{K^w\varphi}{K^w\varphi}$.
+    The vertical lines are the letters of $w$; for each $w$ the upper row is
+    $K^w\varphi$ and the lower row its conjugate.
 \end{proof}
 
 \begin{theorem}[Positive rank-one image from vector spreading]
@@ -150,9 +144,8 @@ matrices, and let $\E_K$ be its Kraus map.
 
 \begin{proof}\leanok
     \uses{thm:kraus_iterate_rank_one_sum, thm:finite_frame_posdef}
-    The preceding theorem expresses the image as the frame operator of the
-    spanning family $(K^w\varphi)_{|w|=q}$. A finite frame operator is positive
-    definite exactly when its vectors span the ambient space.
+    By Theorem~\ref{thm:kraus_iterate_rank_one_sum} the image is the frame operator
+    of the spanning family $(K^w\varphi)_{|w|=q}$, which is positive definite.
 \end{proof}
 
 \begin{theorem}[Positive-semidefinite preservation by Kraus iterates]
@@ -167,9 +160,8 @@ matrices, and let $\E_K$ be its Kraus map.
 
 \begin{proof}\leanok
     \uses{thm:kraus_iterate_rank_one_sum}
-    Decompose a positive-semidefinite matrix into a finite sum of rank-one
-    positive matrices and apply Theorem~\ref{thm:kraus_iterate_rank_one_sum}
-    to every summand.
+    Apply Theorem~\ref{thm:kraus_iterate_rank_one_sum} to the rank-one summands of
+    a positive-semidefinite matrix.
 \end{proof}
 
 \begin{theorem}[Positivity improvement from vector spreading]
@@ -185,10 +177,8 @@ matrices, and let $\E_K$ be its Kraus map.
 
 \begin{proof}\leanok
     \uses{thm:kraus_rank_one_posdef_from_spreading, thm:kraus_iterate_psd}
-    Write $\rho$ as a sum of rank-one positive matrices. At least one vector
-    in this decomposition is nonzero, so its image is positive definite by
-    Theorem~\ref{thm:kraus_rank_one_posdef_from_spreading}; all remaining
-    images are positive semidefinite by Theorem~\ref{thm:kraus_iterate_psd}.
+    In a rank-one decomposition of $\rho$ apply Theorem~\ref{thm:kraus_rank_one_posdef_from_spreading} to one term and
+    Theorem~\ref{thm:kraus_iterate_psd} to the others.
 \end{proof}
 
 \begin{theorem}[Definiteness of fixed points from vector spreading]
@@ -203,8 +193,8 @@ matrices, and let $\E_K$ be its Kraus map.
 
 \begin{proof}\leanok
     \uses{thm:kraus_positivity_improving_from_spreading}
-    A fixed point of $\E_K$ is fixed by $\E_K^q$, whose action on every
-    nonzero positive-semidefinite matrix is positive definite.
+    It is fixed by $\E_K^q$, so
+    Theorem~\ref{thm:kraus_positivity_improving_from_spreading} applies.
 \end{proof}
 
 \begin{theorem}[Definiteness of fixed points of positive powers]
@@ -237,10 +227,8 @@ matrices, and let $\E_K$ be its Kraus map.
 
 \begin{proof}\leanok
     \uses{thm:kraus_invariant_compression_lower_zero}
-    Let $P$ be an invariant orthogonal projection. Every word $K^w$ preserves
-    $\operatorname{ran}P$. If $P\neq0$, choose a nonzero vector in this range.
-    Its length-$q$ word orbit spans $\C^D$ by hypothesis and remains in
-    $\operatorname{ran}P$, hence $P=\Id$.
+    For an invariant orthogonal projection $P\neq0$ take a nonzero $\varphi\in\operatorname{ran}P$. Then
+    $\C^D=H_q(K,\varphi)\subseteq\operatorname{ran}P$.
 \end{proof}
 
 \begin{theorem}[Conjugate eigenmatrix of a positive map]
@@ -254,8 +242,7 @@ matrices, and let $\E_K$ be its Kraus map.
 
 \begin{proof}\leanok
     \uses{thm:positive_map_conjTranspose}
-    Positivity implies that $E$ preserves adjoints. Taking the adjoint of
-    $E(X)=\mu X$ gives the result.
+    $E$ preserves adjoints, because it is positive.
 \end{proof}
 
 \begin{theorem}[Finite-order eigenmatrix is power-fixed]
@@ -332,9 +319,9 @@ matrices, and let $\E_K$ be its Kraus map.
 \begin{proof}\leanok
     \uses{thm:kraus_power_fixed_point_posdef_from_spreading,
         thm:posdef_fixedpoint_proportional}
-    Fixed-length spreading makes every nonzero positive-semidefinite fixed
-    point of $\E_K^p$ positive definite. The critical-scalar argument then
-    gives proportionality.
+    Both are positive definite by
+    Theorem~\ref{thm:kraus_power_fixed_point_posdef_from_spreading}, and hence
+    proportional by Theorem~\ref{thm:posdef_fixedpoint_proportional}.
 \end{proof}
 
 \begin{theorem}[Powers of completely positive maps]
@@ -347,9 +334,8 @@ matrices, and let $\E_K$ be its Kraus map.
 \end{theorem}
 
 \begin{proof}\leanok
-    Induct on $p$, using complete positivity of the identity map at $p=0$ and
-    closure of completely positive maps under composition for the induction
-    step.
+    The identity map is completely positive, and so is a composition of completely
+    positive maps.
 \end{proof}
 
 \begin{theorem}[Powers of channels]
@@ -362,8 +348,8 @@ matrices, and let $\E_K$ be its Kraus map.
 
 \begin{proof}\leanok
     \uses{thm:cp-map-natural-power}
-    Complete positivity and trace preservation are both closed under
-    composition and hold for the identity map.
+    Complete positivity and trace preservation hold for the identity map and pass
+    to compositions.
 \end{proof}
 
 \begin{theorem}[Vanishing of Hermitian power-fixed points]
@@ -381,9 +367,8 @@ matrices, and let $\E_K$ be its Kraus map.
         thm:cesaro_fixedpoint,
         thm:kraus-power-fixed-point-unique-from-spreading,
         thm:positive_fixedpoint_decomp}
-    Decompose $H$ as a difference of positive-semidefinite fixed points of the
-    channel $\E_K^p$. Both are proportional to one nonzero fixed point. Their
-    traces and $\tr(H)=0$ force equal coefficients, hence $H=0$.
+    $H$ is a difference of positive-semidefinite fixed points of $\E_K^p$. Both are multiples of one nonzero fixed point,
+    hence equal, as $\tr(H)=0$.
 \end{proof}
 
 \begin{theorem}[Positive-definite fixed point from vector spreading]
@@ -392,12 +377,7 @@ matrices, and let $\E_K$ be its Kraus map.
     \leanok
     \uses{def:kraus_map, def:vector_spread_span}
     Let $D>0$, and let $K=\{K^i\}_{i=0}^{d-1}$ be a finite family of
-    $D\times D$ matrices satisfying
-    \begin{align}
-        \sum_{i=0}^{d-1}(K^i)^\dagger K^i
-         & =\Id.
-        \notag
-    \end{align}
+    $D\times D$ matrices satisfying $\sum_{i}(K^i)^\dagger K^i=\Id$.
     Suppose there is a common length $q\ge0$ such that
     $H_q(K,\varphi)=\C^D$ for every nonzero $\varphi\in\C^D$.
     Then there is a positive-definite matrix $\rho$ such that
@@ -407,10 +387,8 @@ matrices, and let $\E_K$ be its Kraus map.
 \begin{proof}\leanok
     \uses{thm:cesaro_fixedpoint,
         thm:kraus_fixed_point_posdef_from_spreading}
-    The normalization makes $\E_K$ a channel. The Ces\`aro fixed-point theorem,
-    Theorem~\ref{thm:cesaro_fixedpoint}, gives a nonzero positive-semidefinite
-    fixed point. The common fixed-length spreading hypothesis makes this fixed
-    point positive definite by
+    $\E_K$ is a channel, so it has a nonzero positive-semidefinite fixed point by
+    Theorem~\ref{thm:cesaro_fixedpoint}, which is positive definite by
     Theorem~\ref{thm:kraus_fixed_point_posdef_from_spreading}.
 \end{proof}
 
@@ -420,12 +398,7 @@ matrices, and let $\E_K$ be its Kraus map.
     \leanok
     \uses{def:kraus_map, def:vector_spread_span, def:primitive_channel}
     Let $D>0$, and let $K=\{K^i\}_{i=0}^{d-1}$ be a finite family of
-    $D\times D$ matrices satisfying
-    \begin{align}
-        \sum_{i=0}^{d-1}(K^i)^\dagger K^i
-         & =\Id.
-        \notag
-    \end{align}
+    $D\times D$ matrices satisfying $\sum_{i}(K^i)^\dagger K^i=\Id$.
     Suppose there is a common length $q\ge0$ such that
     $H_q(K,\varphi)=\C^D$ for every nonzero $\varphi\in\C^D$.
     Then the Kraus map $\E_K$ is primitive: it has a nonzero fixed point and
@@ -437,19 +410,11 @@ matrices, and let $\E_K$ be its Kraus map.
         thm:peripheral_roots_irreducible_channel,
         thm:kraus-hermitian-power-fixed-point,
         thm:kraus-hermitian-power-fixed-point-zero}
-    The normalization makes $\E_K$ a channel, so
-    Theorem~\ref{thm:cesaro_fixedpoint} gives a nonzero positive-semidefinite
-    fixed point. This supplies the peripheral eigenvalue $1$.
-    Theorem~\ref{thm:kraus_irreducible_from_spreading} gives irreducibility.
-    Thus $\E_K$ is an irreducible channel. By
-    Theorem~\ref{thm:peripheral_roots_irreducible_channel}, every peripheral
-    eigenvalue $\mu$ is a root of unity; choose $p>0$ with
-    $\mu^p=1$.
-
-    Suppose $\mu\neq1$. Theorem~\ref{thm:kraus-hermitian-power-fixed-point}
-    gives a nonzero Hermitian matrix $H$ with $\tr(H)=0$ and
-    $\E_K^p(H)=H$. Theorem~\ref{thm:kraus-hermitian-power-fixed-point-zero}
-    gives $H=0$, a contradiction. Thus $\mu=1$.
+    The channel $\E_K$ has the eigenvalue $1$ (Theorem~\ref{thm:cesaro_fixedpoint}) and is irreducible
+    (Theorem~\ref{thm:kraus_irreducible_from_spreading}), so $\mu^p=1$, $p>0$, for peripheral $\mu$
+    (Theorem~\ref{thm:peripheral_roots_irreducible_channel}). For $\mu\neq1$
+    Theorems~\ref{thm:kraus-hermitian-power-fixed-point} and~\ref{thm:kraus-hermitian-power-fixed-point-zero} contradict
+    each other.
 \end{proof}
 
 \section{Nonzero trace product}
@@ -471,10 +436,8 @@ matrices, and let $\E_K$ be its Kraus map.
 \begin{proof}
     \leanok
     \uses{thm:eigenvector_from_trace}
-    Since the identity lies in $T_N(K)$ and has nonzero trace, some word of
-    length at most $N$ has nonzero trace. Such a matrix has a nonzero
-    eigenvalue and a corresponding nonzero eigenvector by
-    Theorem~\ref{thm:eigenvector_from_trace}.
+    Since $\Id\in T_N(K)$ has nonzero trace, some word of length at most $N$ has
+    nonzero trace. Apply Theorem~\ref{thm:eigenvector_from_trace}.
 \end{proof}
 
 \section{Eigenvector spreading}
@@ -491,13 +454,14 @@ matrices, and let $\E_K$ be its Kraus map.
 \end{theorem}
 
 \begin{proof}\leanok
-    The cumulative vector spaces are monotone and have dimension at most $D$.
-    Once two consecutive spaces agree, the common space is invariant under
-    every $K^i$. Full cumulative matrix span then forces it to contain
-    $\MN{D}\varphi=\C^D$. Since the initial space is nonzero, it reaches
-    dimension $D$ by step $D-1$.
+    When two consecutive cumulative vector spaces agree, they are invariant under every $K^i$, hence contain
+    $\MN{D}\varphi=\C^D$. So the dimension grows from $1$ to $D$ within $D-1$ steps.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{\varphi}{end, green}
+\end{tntensors}
 \begin{lemma}[Eigenvector padding for finite families]
     \label{lem:kraus_eigenvector_padding}
     \lean{Kraus.cumulativeVectorSpan_eq_vectorSpreadSpan_of_eigenvector}
@@ -509,10 +473,10 @@ matrices, and let $\E_K$ be its Kraus map.
 \end{lemma}
 
 \begin{proof}\leanok
-    Repeating the letter $i_0$ pads a word of length $m\leq n$ to length $n$.
-    Its action on $\varphi$ gains the nonzero factor $\mu^{n-m}$, so every
-    shorter-word vector belongs to the fixed-length span. The reverse inclusion
-    is immediate.
+    Pad a word of length $m\leq n$ with the letter $i_0$; the factor is not zero:
+    \begin{tnmath}
+        \[ \tn{ K : up=i_1 & \cdots & K : up=i_m & K : up=i_0 & \cdots & K : up=i_0 & \varphi } = \mu^{n-m}\; \tn{ K : up=i_1 & \cdots & K : up=i_m & \varphi } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Fixed-length spreading from eventual word-span fullness]
@@ -531,19 +495,14 @@ matrices, and let $\E_K$ be its Kraus map.
 \begin{proof}\leanok
     \uses{thm:kraus_cumulative_eigenvector_spreading,
         lem:kraus_eigenvector_padding}
-    Eventual fullness gives a level at which the cumulative matrix span is
-    all of $\MN{D}$. The cumulative vector spaces therefore reach $\C^D$ by
-    level $D-1$. The eigenvector relation then pads shorter words to length
-    $D-1$ by nonzero powers of $\mu$.
+    By Theorem~\ref{thm:kraus_cumulative_eigenvector_spreading} the vectors
+    $K^w\varphi$ with $|w|\leq D-1$ span $\C^D$, and by
+    Lemma~\ref{lem:kraus_eigenvector_padding} their span is $H_{D-1}(K,\varphi)$.
 \end{proof}
 
 \section{Quantum Wielandt bounds}
 
-The blocking identities used in the general case are proved in
-Section~\ref{sec:app_wielandt_blocking_support}.
-
-In this section we return to the notation of
-\cite[Theorem~6.9]{Wolf2012Quantum}: $K_n$ is the complex linear span of the
+In the notation of \cite[Theorem~6.9]{Wolf2012Quantum}, $K_n$ is the complex linear span of the
 Kraus operators of the $n$-th power of the channel, $k=\dim K_1$ is the Kraus
 rank, and $q$ is the least integer such that $K_m=\MN{d}$ for every $m\geq q$.
 As in Theorem~\ref{thm:wolf_6_8_kraus_equivalences}, a quantum channel is called
@@ -573,16 +532,14 @@ irreducibility. The dimension $d$ is positive.
         Kraus.wielandtIndex_le_of_wordSpan_eq_top_of_isTP}
     \leanok
     \uses{def:wolf_kraus_rank_wielandt_index}
-    If the exact word spans are eventually full, then the least threshold
-    $q$ is itself admissible. It is no larger than any other admissible
-    threshold. In particular, for a trace-preserving Kraus family,
-    $K_N=\MN{d}$ implies $q\leq N$.
+    If the exact word spans are eventually full, then $K_m=\MN{d}$ for every
+    $m\geq q$, and $q$ is the least number with this property. For a
+    trace-preserving Kraus family, $K_N=\MN{d}$ implies $q\leq N$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The set of admissible thresholds is nonempty by eventual fullness, so its
-    infimum in $\mathbb N$ belongs to the set and is minimal. Trace preservation
-    propagates the identity $K_N=\MN{d}$ to every $K_m$ with $m\geq N$.
+    A nonempty set of natural numbers contains its infimum. Trace preservation
+    propagates $K_N=\MN{d}$ to every $K_m$ with $m\geq N$.
 \end{proof}
 
 \begin{lemma}[A bounded word with nonzero trace]
@@ -602,15 +559,9 @@ irreducibility. The dimension $d$ is positive.
 
 \begin{proof}\leanok
     \uses{thm:wolf_6_8_kraus_equivalences}
-    Let $R_n$ be the span of the spaces $K_m$ with $1\leq m\leq n$.
-    Starting from $\dim R_1=k$, strict growth continues until $R_n=\MN{d}$.
-    Indeed, left multiplication by a Kraus operator maps $R_n$ into $R_{n+1}$,
-    so if $R_n=R_{n+1}$ with $n\geq1$, then $R_n$ contains every word of
-    positive length, hence the full space $K_N$ given by primitivity. While
-    $R_n\neq\MN{d}$ the dimension therefore grows by at least one at each
-    step, and it cannot exceed $d^2$. Thus $R_{d^2-k+1}=\MN{d}$. Since the identity has nonzero
-    trace, one of the spanning words occurring at a positive level has
-    nonzero trace.
+    Let $R_n$ be the span of $K_1,\dots,K_n$, so $\dim R_1=k$. If $R_n=R_{n+1}$, left multiplication by Kraus operators
+    preserves $R_n$, so it contains all words of positive length and is $\MN{d}$ by primitivity. So the dimension grows
+    until $R_{d^2-k+1}=\MN{d}$. As $\tr\Id\neq0$, some spanning word has nonzero trace.
 \end{proof}
 
 \begin{lemma}[Spreading from a Kraus operator with nonzero eigenvalue]
@@ -635,13 +586,9 @@ irreducibility. The dimension $d$ is positive.
 \begin{proof}\leanok
     \uses{thm:wolf_6_8_kraus_equivalences,
         thm:eigenvector_spreading_eventually_full}
-    Part~(a) is Theorem~\ref{thm:eigenvector_spreading_eventually_full}.
-    For part~(b), decompose $A$ into its nonzero and zero generalized
-    eigenspaces. If $r$ is the largest zero Jordan-block size and
-    $\widetilde d$ is the rank of $A^d$, strict growth of the rectangular
-    spaces $A^rK_n$ reaches $A^r\MN{d}$ by level $d\widetilde d$.
-    Hence $\ketbra{\varphi}{\psi}\in K_{d\widetilde d+r}$. Finally,
-    $\widetilde d\leq d-r$ and $r\geq1$ give
+    Part~(a) is Theorem~\ref{thm:eigenvector_spreading_eventually_full}. For part~(b), let $r$ be the largest zero
+    Jordan-block size and $\widetilde d=\rank(A^d)$. The spaces $A^rK_n$ grow strictly to $A^r\MN{d}$ by level
+    $d\widetilde d$, so $\ketbra{\varphi}{\psi}\in K_{d\widetilde d+r}$. As $\widetilde d\leq d-r$ and $r\geq1$,
     $d\widetilde d+r\leq d^2-d+1$.
 \end{proof}
 
@@ -670,20 +617,12 @@ irreducibility. The dimension $d$ is positive.
     \uses{lem:wolf_6_2_nonzero_trace_word,
         lem:wolf_6_3_eigenvector_spreading,
         thm:kraus_word_span_upward_tp}
-    For part~(2), adjoining an invertible element already in $K_1$ does not
-    alter any $K_n$. Left multiplication by that element preserves linear
-    independence, so the dimensions grow strictly from $k$ until they reach
-    $d^2$. This gives $K_{d^2-k+1}=\MN{d}$.
+    For~(2), left multiplication by an invertible element of $K_1$ preserves linear independence, so $\dim K_n$ grows strictly from $k$
+    to $d^2$.
 
-    For part~(1), Lemma~\ref{lem:wolf_6_2_nonzero_trace_word} gives a word
-    $K^{(n)}$ with nonzero trace and $n\leq d^2-k+1$. It has a nonzero
-    eigenvalue. Regard the length-$n$ words as the Kraus operators of a
-    blocked family and apply Lemma~\ref{lem:wolf_6_3_eigenvector_spreading}.
-    The invertible branch uses part~(2); in the noninvertible branch the
-    rank-one operators from part~(b), followed by the vector spreading in
-    part~(a), give $K_{nd^2}=\MN{d}$. Thus
-    $q\leq nd^2\leq(d^2-k+1)d^2$. Part~(3) is the same blocked argument with
-    $n=1$.
+    For~(1), take the words of length $n\leq d^2-k+1$ from Lemma~\ref{lem:wolf_6_2_nonzero_trace_word} as Kraus operators; one has a
+    nonzero eigenvalue. If it is invertible, use~(2), otherwise both parts of Lemma~\ref{lem:wolf_6_3_eigenvector_spreading}:
+    $K_{nd^2}=\MN{d}$, and $q\leq nd^2\leq(d^2-k+1)d^2$. For~(3), $n=1$.
 \end{proof}
 
 \begin{lemma}[Nilpotent spaces of $3\times3$ matrices without a common kernel]
@@ -702,15 +641,11 @@ irreducibility. The dimension $d$ is positive.
 \end{lemma}
 
 \begin{proof}\leanok
-    Polarizing $\operatorname{tr}((X\pm C)^k)=0$ for $k=2,3$ gives
-    $\operatorname{tr}(XC)=\operatorname{tr}(X^2C)=0$ on $\mathcal N$.
-    Without a common kernel, $\mathcal N$ contains $A$ with $A^2\neq0$, and
-    $A$ is similar to $J$ through the basis $(A^2v,Av,v)$. Some $B\in\mathcal N$
-    moves the kernel line of $J$; its trace identities against $J$ determine
-    $B$, and conjugation by a unitriangular matrix commuting with $J$ takes a
-    multiple of $B$ to $B_0$. The trace identities of an arbitrary member
-    against $J$, $B_0$ and $J+B_0$, with $\operatorname{tr}C=\operatorname{tr}C^2=0$,
-    place it in $\operatorname{span}\{J,B_0\}$, whose members exchange
+    Polarizing $\operatorname{tr}((X\pm C)^k)=0$ for $k=2,3$ gives $\operatorname{tr}(XC)=\operatorname{tr}(X^2C)=0$ on
+    $\mathcal N$. Without a common kernel some $A\in\mathcal N$ has $A^2\neq0$, so $A=J$ in the basis $(A^2v,Av,v)$, and some
+    $B\in\mathcal N$ moves $\ker J$. The identities against $J$ determine $B$: up to scaling, a unitriangular conjugation
+    commuting with $J$ takes it to $B_0$. Those against $J$, $B_0$ and $J+B_0$, with
+    $\operatorname{tr}C=\operatorname{tr}C^2=0$, give $\mathcal N\subseteq\operatorname{span}\{J,B_0\}$, whose members exchange
     $\operatorname{span}\{e_2\}$ and $\operatorname{span}\{e_1,e_3\}$.
 \end{proof}
 
@@ -734,16 +669,16 @@ irreducibility. The dimension $d$ is positive.
 
 \begin{proof}\leanok
     \uses{thm:wolf_6_9_quantum_wielandt, lem:nilpotent_space_three_grading}
-    For $d=2$ a nilpotent space has dimension at most one and a common kernel,
-    which trace preservation excludes. For $d=3$, if $K_1$ were nilpotent,
-    trace preservation excludes a common kernel, so
-    Lemma~\ref{lem:nilpotent_space_three_grading} gives $P_0,P_1$ with
-    $K_iP_0=P_1K_i$; then
-    $\sum_iK_i^\dagger(P_0-P_1)K_i=-(P_0-P_1)$, and $-1$ is a peripheral
-    eigenvalue, contradicting primitivity. A non-nilpotent complex matrix has
-    a nonzero eigenvalue, and part~(3) of
-    Theorem~\ref{thm:wolf_6_9_quantum_wielandt} gives $q\leq d^2$.
+    By trace preservation a nilpotent $K_1$ has no common kernel, so $\dim K_1>1$, which excludes $d=2$. For $d=3$
+    Lemma~\ref{lem:nilpotent_space_three_grading} gives $K_iP_0=P_1K_i$, so
+    $\sum_iK_i^\dagger(P_0-P_1)K_i=-(P_0-P_1)\neq0$, contrary to primitivity. Use
+    Theorem~\ref{thm:wolf_6_9_quantum_wielandt}(3).
 \end{proof}
+
+\begin{tntensors}
+    \tndeclare{K,K^\dagger}{mps, gray}
+    \tndeclare{\rho_0,\rho_1}{matrix, green}
+\end{tntensors}
 
 \begin{definition}[One zero-error bit in a single use]
     \label{def:one_shot_zero_error_bit}
@@ -752,7 +687,11 @@ irreducibility. The dimension $d$ is positive.
     A linear map $E$ on $\MN{D}$ transmits one bit with zero error in a
     single use if there are density matrices $\rho_0,\rho_1$ with
     $\tr(E(\rho_0)E(\rho_1))=0$. This is $C_0(E)\geq1$ for the one-shot
-    zero-error classical capacity, and its negation is $C_0(E)=0$.
+    zero-error classical capacity, and its negation is $C_0(E)=0$. For
+    $E(X)=\sum_iK_iXK_i^\dagger$ the overlap is
+    \begin{tnmath}
+        \[ \tr(E(\rho_0)E(\rho_1)) = \tn[trace]{ K : up=@i & \rho_0 & K^\dagger : up=@i & K : up=@j & \rho_1 & K^\dagger : up=@j } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[The zero-error dichotomy]
@@ -767,34 +706,23 @@ irreducibility. The dimension $d$ is positive.
     and let $q$ be the least threshold beyond which all Kraus word spans are full
     (set $q=0$ if no such threshold exists). Then either $E^n$ transmits one
     bit with zero error in a single use for every $n$, or $E^n$ does not for every $n\ge q$.
-    This is a restricted consequence of~\cite[Theorem~2]{Sanz2010Quantum}:
-    capacity is one-shot and the threshold is the full-word-span index $i(A)$
-    in the primitive case. The source uses the positivity-improving index $q(E)$;
-    Proposition~1 gives $q(E)\le i(A)$, and the inequality can be strict.
-    These scope restrictions are documented in~\cite{gap:spwc10_zero_error_capacity}.
+    In~\cite[Theorem~2]{Sanz2010Quantum} the capacity is regularized and the
+    threshold is the positivity-improving index $q(E)\le q$, which can be smaller;
+    see~\cite{gap:spwc10_zero_error_capacity}.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{def:one_shot_zero_error_bit,
         thm:kraus_positivity_improving_from_spreading}
-    The full-rank fixed point may be taken positive definite, $\rho>0$. If a
-    positive fixed point $\sigma$ is not a multiple of $\rho$, the positive
-    and negative parts of the traceless Hermitian fixed point
-    $\sigma-(\tr\sigma/\tr\rho)\rho$ are nonzero, orthogonal and fixed, so
-    their normalizations have orthogonal outputs under every power.
-    Otherwise $E$ is irreducible. If it is not primitive, some peripheral
-    eigenvalue $\mu\neq1$ satisfies $\mu^p=1$; its eigenvector is a fixed
-    point of $E^p$ that is not a multiple of $\rho$, and the four positive
-    fixed parts give a positive fixed point of $E^p$ with the same property.
-    The first case for $E^p$ yields orthogonal states $\sigma_0,\sigma_1$
-    fixed by $E^p$, and for every $n$ the inputs $E^m(\sigma_i)$ with
-    $n+m\equiv0\pmod p$ have the outputs $\sigma_i$. If $E$ is primitive, the
-    word span $K_n$ at every length $n\ge q$ is full, so
-    $H_n(K,\varphi)=\C^D$ for every nonzero $\varphi\in\C^D$. By
-    Theorem~\ref{thm:kraus_positivity_improving_from_spreading}, $E^n(X)>0$
-    for every nonzero positive-semidefinite matrix $X$.
-    Thus two density-matrix outputs $B_0,B_1$ satisfy
-    $\tr(B_0B_1)>0$ and cannot be orthogonal.
+    Let $\rho>0$ be a fixed point. For a fixed $\sigma\geq0$, $\sigma\notin\C\rho$, the positive and negative parts of
+    $\sigma-(\tr\sigma/\tr\rho)\rho$ are nonzero, orthogonal and fixed; normalized, they transmit the bit.
+
+    Otherwise $E$ is irreducible. If it is not primitive, $E^p$ has a positive fixed point outside $\C\rho$: one of the four positive
+    parts of an eigenvector for a peripheral $\mu\neq1$ with $\mu^p=1$. This gives orthogonal states $\sigma_0,\sigma_1$ fixed by $E^p$;
+    use the inputs $E^m(\sigma_i)$ with $n+m\equiv0\pmod p$.
+
+    If $E$ is primitive and $n\ge q$, $K_n$ is full, so $E^n(X)>0$ for nonzero $X\ge0$
+    (Theorem~\ref{thm:kraus_positivity_improving_from_spreading}), and no outputs are orthogonal.
 \end{proof}
 
 \begin{definition}[Positivity-improving map and index]
@@ -863,18 +791,15 @@ irreducibility. The dimension $d$ is positive.
         thm:kraus_irreducible_from_spreading,
         thm:kraus_primitive_from_tp_spreading,
         lem:wolf_wielandt_index_minimal}
-    Full fixed-length vector spread implies positivity improvement by
-    Theorem~\ref{thm:kraus_positivity_improving_from_spreading}; conversely, Theorem~\ref{thm:kraus_iterate_rank_one_sum} gives
+    Full vector spread gives positivity improvement by Theorem~\ref{thm:kraus_positivity_improving_from_spreading}.
+    Conversely, by Theorem~\ref{thm:kraus_iterate_rank_one_sum}
     \begin{align}
         \E_K^q(\ketbra{\varphi}{\varphi})
-         & = \sum_{|w|=q}\ketbra{K^w\varphi}{K^w\varphi},
+         & = \sum_{|w|=q}\ketbra{K^w\varphi}{K^w\varphi}.
         \notag
     \end{align}
-    whose positive definiteness forces $H_q(K,\varphi)=\C^D$. If no iterate is
-    positivity-improving, then $q(\E_K)=0\le i(K)$. Otherwise, full vector
-    spread at some length gives irreducibility and primitivity of $\E_K$, hence
-    full word span at $i(K)$, which gives full vector spread and therefore
-    positivity improvement at $i(K)$.
+    If no iterate is positivity-improving, $q(\E_K)=0$. Otherwise $\E_K$ is irreducible and primitive, so it has full word
+    span and vector spread at $i(K)$.
 \end{proof}
 
 \begin{proposition}[Equality of indices for primitive stochastic channels]
@@ -897,13 +822,10 @@ irreducibility. The dimension $d$ is positive.
     \uses{thm:stochastic_positive_power_spans,
         prop:positivity_improving_le_wielandt_index,
         lem:wolf_wielandt_index_minimal}
-    Since $D\ge 2$, the zeroth power is not positivity-improving, and at every
-    positive length $m\ge 1$ positivity improvement of $\E_a^m$ is equivalent
-    to entrywise positivity of $a^m$ by
-    Theorem~\ref{thm:stochastic_positive_power_spans} and
-    Proposition~\ref{prop:positivity_improving_le_wielandt_index}. Hence
-    $q(\E_a)=p(a)$. At $m=p(a)\ge 1$, the same theorem gives full Kraus word
-    span, so $i(a)\le p(a)=q(\E_a)\le i(a)$.
+    As $D\ge2$, $\E_a^0$ is not positivity-improving. For $m\ge1$, $\E_a^m$ is so exactly when $a^m>0$ entrywise
+    (Theorem~\ref{thm:stochastic_positive_power_spans},
+    Proposition~\ref{prop:positivity_improving_le_wielandt_index}), and then the word span is full. So $q(\E_a)=p(a)$ and
+    $i(a)\le p(a)=q(\E_a)\le i(a)$.
 \end{proof}
 
 \begin{example}[Strict separation via the three-Pauli qubit channel]
@@ -923,30 +845,16 @@ irreducibility. The dimension $d$ is positive.
         \notag
     \end{align}
     is unital, irreducible, and primitive, and satisfies
-    $q(\E_K)=1<2=i(K)$. This formalizes the strict-separation remark following
+    $q(\E_K)=1<2=i(K)$. This is the remark following
     Proposition~2 of~\cite{Sanz2010Quantum}.
 \end{example}
 
 \begin{proof}\leanok
     \uses{prop:positivity_improving_le_wielandt_index,
         lem:wolf_wielandt_index_minimal}
-    Direct multiplication gives $\sum_\alpha K_\alpha^\dagger K_\alpha=\Id$,
-    the closed form for $\E_K$, and $\E_K(\Id)=\Id$. Every density matrix
-    $\rho\in\MN{2}$ has eigenvalues in $[0,1]$, so $2\Id-\rho>0$ and $\E_K$ is
-    positivity-improving in one step; since $D=2$, $q(\E_K)=1$, which also
-    implies irreducibility and primitivity. Every matrix in $S_1(K)$ is
-    traceless, so $S_1(K)\neq\MN{2}$ and $i(K)\ge 2$. Conversely, with
-    $K_0=\sigma_x/\sqrt{3}$, $K_1=\sigma_y/\sqrt{3}$, $K_2=\sigma_z/\sqrt{3}$,
-    the length-$2$ Kraus products satisfy
-    \begin{align}
-        K_0^2   & = \tfrac{1}{3}\Id,      &
-        K_1 K_2 & = \tfrac{i}{3}\sigma_x, &
-        K_2 K_0 & = \tfrac{i}{3}\sigma_y, &
-        K_0 K_1 & = \tfrac{i}{3}\sigma_z,
-        \notag
-    \end{align}
-    so $\Id,\sigma_x,\sigma_y,\sigma_z\in S_2(K)$, hence $S_2(K)=\MN{2}$ and
-    $i(K)=2$.
+    A density matrix has $2\Id-\rho>0$, so $\E_K$ is positivity-improving, hence irreducible and primitive, and
+    $q(\E_K)=1$, as $D=2$. The matrices in $S_1(K)$ are traceless, so $i(K)\ge2$. By $\sigma_x^2=\Id$ and
+    $\sigma_x\sigma_y=i\sigma_z$, with its cyclic versions, $S_2(K)=\MN{2}$.
 \end{proof}
 
 \begin{theorem}[One-shot zero-error dichotomy at the positivity-improving index]
@@ -965,28 +873,28 @@ irreducibility. The dimension $d$ is positive.
         \notag
     \end{align}
     $E^{q(E)}$ is positivity-improving, and no power $E^n$ with $n\ge q(E)$
-    transmits one bit with zero error in a single use. This establishes the
-    one-shot footnote form of~\cite[Theorem~2]{Sanz2010Quantum} at the exact
-    source threshold $q(E)$.
+    transmits one bit with zero error in a single use. This is the one-shot form
+    of~\cite[Theorem~2]{Sanz2010Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{lem:positivity_improving_persistence,
         prop:positivity_improving_le_wielandt_index,
-        thm:wolf_6_9_quantum_wielandt}
-    If $E$ is not irreducible, two linearly independent positive fixed points
-    yield two orthogonal fixed states; if $E$ is irreducible but not primitive,
-    a peripheral root-of-unity eigenvalue $\mu\neq 1$ of order $p$ yields two
-    orthogonal fixed states $\tau_0,\tau_1$ of $E^p$, and the shifted inputs
-    $E^{p-(n\bmod p)}(\tau_j)$ transmit a one-shot zero-error bit at every
-    $n\ge 0$. Otherwise $E$ is irreducible and primitive, so
-    Theorem~\ref{thm:wolf_6_9_quantum_wielandt} and
-    Proposition~\ref{prop:positivity_improving_le_wielandt_index} give
-    $q(E)\le i(K)\le (D^2-\krausrk(K)+1)D^2$ and positivity improvement at $q(E)$.
-    Lemma~\ref{lem:positivity_improving_persistence} propagates positivity
-    improvement to every $n\ge q(E)$, excluding orthogonal outputs.
+        thm:wolf_6_9_quantum_wielandt, thm:zero_error_dichotomy}
+    By the proof of Theorem~\ref{thm:zero_error_dichotomy}, every $E^n$ transmits the bit unless $E$ is irreducible and primitive. Then use
+    Theorem~\ref{thm:wolf_6_9_quantum_wielandt}, Proposition~\ref{prop:positivity_improving_le_wielandt_index} and
+    Lemma~\ref{lem:positivity_improving_persistence}; a positivity-improving map has no orthogonal outputs.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{E}{gate, orange}
+    \tndeclare{X}{gate, yellow, wide=4}
+    \tndeclare{N_0,N_1,N_{k-1}}{gate, violet}
+    \tndeclare{\bar\varphi}{state, green, wide=4, down}
+    \tndeclare{\psi}{state, green, wide=4}
+    \tndeclare{A,A^\dagger}{mps, gray}
+    \tndeclare{\rho_0,\rho_1}{matrix, green}
+\end{tntensors}
 \begin{definition}[Tensor powers and regularized zero-error capacity]
     \label{def:regularized_zero_error_capacity}
     \lean{tensorPowMatrix, tensorPowMatrix_apply, tensorPowLinearMap,
@@ -999,6 +907,10 @@ irreducibility. The dimension $d$ is positive.
     its values on product matrices, $(A_0\otimes\cdots\otimes A_{k-1})\mapsto E(A_0)\otimes\cdots\otimes E(A_{k-1})$,
     and for a finite Kraus family $K$ let $K^{\otimes k}$ denote the family of
     $k$-fold tensor products $K_{\alpha_0}\otimes\cdots\otimes K_{\alpha_{k-1}}$.
+    In the picture each line stands for the matrices $\MN{D}$ of one factor:
+    \begin{tnmath}
+        \[ E^{\otimes k}(X) = \tn{ E & E & \cdots & E \\ X : state & & & } \]
+    \end{tnmath}
     A map $E$ transmits a \emph{$k$-shot zero-error bit} if there are density
     matrices $\rho_0,\rho_1$ on $(\C^D)^{\otimes k}$ with
     $\tr(E^{\otimes k}(\rho_0)E^{\otimes k}(\rho_1))=0$, and has \emph{nonzero
@@ -1028,9 +940,8 @@ irreducibility. The dimension $d$ is positive.
 
 \begin{proof}\leanok
     \uses{def:one_shot_zero_error_bit, def:regularized_zero_error_capacity}
-    Expanding the product of sums over $k$-tuples of Kraus indices evaluates
-    both sides identically on every tensor-product matrix unit
-    $e_{x_0,y_0}\otimes\cdots\otimes e_{x_{k-1},y_{k-1}}$, since
+    On a tensor product of matrix units
+    $e_{x_0,y_0}\otimes\cdots\otimes e_{x_{k-1},y_{k-1}}$,
     \begin{align}
         \sum_{\alpha}
         \bigotimes_{j=0}^{k-1} K_{\alpha_j} e_{x_j,y_j} K_{\alpha_j}^\dagger
@@ -1038,9 +949,7 @@ irreducibility. The dimension $d$ is positive.
         = \bigotimes_{j=0}^{k-1} \E_K(e_{x_j,y_j}).
         \notag
     \end{align}
-    For $k=1$, the canonical reindexing $(\C^D)^{\otimes 1}\cong\C^D$
-    intertwines $E^{\otimes 1}$ with $E$ and preserves positive semidefiniteness
-    and traces, identifying $1$-shot and one-shot zero-error bit pairs.
+    For $k=1$, $(\C^D)^{\otimes 1}\cong\C^D$ identifies $E^{\otimes 1}$ with $E$.
 \end{proof}
 
 \begin{theorem}[Tensor-power positivity improvement from full Kraus span]
@@ -1066,30 +975,19 @@ irreducibility. The dimension $d$ is positive.
 \begin{proof}\leanok
     \uses{thm:tensor_power_kraus_and_one_shot, thm:kraus_transfer_map_block,
         thm:kraus_blocking_word_span}
-    Induction on the number of factors by multilinearity shows that
-    $M_0\otimes\cdots\otimes M_{k-1}\in\spn_{\C}\{K^{\otimes k}_f\}$ whenever
-    each $M_j\in\spn_{\C}\{K_i\}$. Each matrix unit on $(\C^D)^{\otimes k}$
-    factors as
+    The first claim is multilinearity. If $S_n(K)=\MN{D}$, it applies to the matrix units
     \begin{align}
         e_{x,y} & = \bigotimes_{j=0}^{k-1} e_{x_j,y_j},
         \notag
     \end{align}
-    and each single-site factor $e_{x_j,y_j}$ lies in $S_n(K)=\MN{D}$, so
-    every $e_{x,y}$ lies in the span of the $k$-fold tensor-product Kraus
-    family $A=(K^{[n]})^{\otimes k}$. For any spanning Kraus family $A$ on
-    $\MN{m}$ and any nonzero $\varphi\in\C^m$, choosing a coordinate
-    $\varphi_j\neq 0$ gives $(\ketbra{v}{e_j}/\varphi_j)\varphi=v$, so
-    $\spn_{\C}\{A_i\varphi\}=\C^m$. Evaluating $\E_A$ on a rank-one matrix
-    yields the frame operator
+    so $A=(K^{[n]})^{\otimes k}$ spans the full matrix algebra. For a vector $\varphi$ with $\varphi_j\neq0$,
+    $(\ketbra{v}{e_j}/\varphi_j)\varphi=v$, so the $A_i\varphi$ span the whole space, and
     \begin{align}
         \E_A(\ketbra{\varphi}{\varphi})
-         & = \sum_i \ketbra{A_i\varphi}{A_i\varphi} > 0,
+         & = \sum_i \ketbra{A_i\varphi}{A_i\varphi} > 0.
         \notag
     \end{align}
-    and decomposing any nonzero $X\ge 0$ into a sum of rank-one terms shows that
-    $\E_A=(\E_K^n)^{\otimes k}$ is positivity-improving. Thus every pair of
-    output states $\rho_0',\rho_1'>0$ satisfies $\tr(\rho_0'\rho_1')>0$,
-    excluding $k$-shot zero-error bits for all $k\ge 1$.
+    By positivity $\E_A=(\E_K^n)^{\otimes k}$ is positivity-improving, so all output states satisfy $\tr(\rho_0'\rho_1')>0$.
 \end{proof}
 
 \begin{theorem}[Regularized zero-error dichotomy at the word-span index]
@@ -1101,7 +999,10 @@ irreducibility. The dimension $d$ is positive.
         thm:tensor_power_positivity_improving_full_span}
     Let $D>0$ and let $K$ be a trace-preserving finite Kraus family on $\MN{D}$
     whose channel $E=\E_K$ has a full-rank fixed point. Then either $C_0(E^n)>0$
-    for every $n\ge 0$, or $C_0(E^n)=0$ for every $n\ge i(K)$.
+    for every $n\ge 0$, or $C_0(E^n)=0$ for every $n\ge i(K)$. For
+    $q(E)\le n<i(K)$ the capacity $C_0(E^n)$ vanishes if $D\le 5$ or the
+    confusability span has codimension at most $8$ (below); for $D\ge 6$ the
+    general case is open, see~\cite{gap:spwc10_zero_error_capacity}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -1109,11 +1010,9 @@ irreducibility. The dimension $d$ is positive.
         thm:tensor_power_kraus_and_one_shot,
         thm:tensor_power_positivity_improving_full_span,
         lem:wolf_wielandt_index_minimal}
-    By Theorem~\ref{thm:zero_error_dichotomy_positivity_improving}, either every
-    power $E^n$ transmits a one-shot zero-error bit (hence $C_0(E^n)>0$ at
-    $k=1$), or $K$ has full word span at every $n\ge i(K)$, in which case
-    Theorem~\ref{thm:tensor_power_positivity_improving_full_span} yields
-    $C_0(E^n)=0$.
+    Either every $E^n$ transmits a one-shot zero-error bit, or $K$ has full word span at every $n\ge i(K)$
+    (Theorem~\ref{thm:zero_error_dichotomy_positivity_improving}); then use
+    Theorem~\ref{thm:tensor_power_positivity_improving_full_span}.
 \end{proof}
 
 For the remaining lengths $q(E)\le n<i(K)$, the results below prove
@@ -1125,7 +1024,8 @@ in~\cite{gap:spwc10_zero_error_capacity}.
 By Theorem~\ref{thm:kraus_transfer_map_block}, $\E_K^n$ is the map of the
 blocked family $K^{[n]}$. Every statement below about a finite Kraus family
 whose map is positivity-improving therefore applies to each
-positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
+positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$. Trace
+preservation is assumed only where it is stated.
 
 \begin{definition}[Confusability span]
     \label{def:confusability_span}
@@ -1162,16 +1062,9 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 \end{theorem}
 
 \begin{proof}\leanok
-    For~(1), trace preservation gives
-    $\Id=\sum_{i\in\iota} K_i^\dagger K_i\in S(K)$. For~(2), each generator
-    satisfies $(K_i^\dagger K_j)^\dagger=K_j^\dagger K_i\in S(K)$, so
-    conjugate-linear extension closes $S(K)$ under conjugate transpose. If
-    $Z\in S(K)^\perp$, then for every $X\in S(K)$ we have $X^\dagger\in S(K)$
-    and hence $\tr(XZ^\dagger)=\overline{\tr(X^\dagger Z)}=0$, so
-    $Z^\dagger\in S(K)^\perp$. Both $H_1=Z+Z^\dagger$ and
-    $H_2=i(Z-Z^\dagger)$ are Hermitian elements of $S(K)^\perp$, and since
-    $2Z=H_1+(Z-Z^\dagger)$, at least one of $H_1,H_2$ is nonzero whenever
-    $Z\neq 0$.
+    For~(1), $\Id=\sum_{i\in\iota} K_i^\dagger K_i$. For~(2), $(K_i^\dagger K_j)^\dagger=K_j^\dagger K_i\in S(K)$. If
+    $Z\in S(K)^\perp$, then $\tr(XZ^\dagger)=\overline{\tr(X^\dagger Z)}=0$ for $X\in S(K)$. So $H_1=Z+Z^\dagger$ and
+    $H_2=i(Z-Z^\dagger)$ are Hermitian elements of $S(K)^\perp$, and as $2Z=H_1-iH_2$, one is nonzero if $Z\neq0$.
 \end{proof}
 
 \begin{theorem}[Tensor-power overlap and confusability-span characterization]
@@ -1209,11 +1102,9 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
         \item The map $\E_K$ transmits a $k$-shot zero-error bit if and only if
               there exist nonzero vectors $\varphi,\psi\in(\C^D)^{\otimes k}$
               such that
-              \begin{align}
-                  \bra{\varphi}(N_0\otimes\cdots\otimes N_{k-1})\ket{\psi}
-                   & = 0
-                  \notag
-              \end{align}
+              \begin{tnmath}
+                  \[ \bra{\varphi}(N_0\otimes\cdots\otimes N_{k-1})\ket{\psi} = \tn{ \bar\varphi & & & \\ N_0 & N_1 & \cdots & N_{k-1} \\ \psi & & & } = 0 \]
+              \end{tnmath}
               for every $k$-tuple $(N_0,\dots,N_{k-1})$ of matrices in $S(K)$
               (cf.~\cite[Lemma~1]{Duan2009SuperActivation}
               and~\cite{Cubitt2009Superactivation}).
@@ -1223,26 +1114,16 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 \begin{proof}\leanok
     \uses{thm:tensor_power_kraus_and_one_shot,
         thm:tensor_power_positivity_improving_full_span}
-    Sitewise multiplication and conjugate transposition of Kronecker products
-    follow from distributing products over sums. Expanding
-    $\E_K^{\otimes k}=\E_{K^{\otimes k}}$ by
-    Theorem~\ref{thm:tensor_power_kraus_and_one_shot} and cycling each outer
-    Kraus factor inside the trace gives
-    \begin{align}
-        \tr\bigl(A_f\rho_0 A_f^\dagger A_g\rho_1 A_g^\dagger\bigr)
-         & = \tr\bigl(\rho_0 (A_f^\dagger A_g)\rho_1(A_f^\dagger A_g)^\dagger\bigr),
-        \notag
-    \end{align}
-    and $A_f^\dagger A_g=M^{\otimes k}_{(f,g)}$ yields the trace identity.
-    Decomposing any positive-semidefinite density matrices
-    $\rho_0=\sum_a\ketbra{u_a}{u_a}$ and $\rho_1=\sum_b\ketbra{v_b}{v_b}$
-    turns the overlap into the nonnegative sum
-    $\sum_{a,b,p}|\bra{u_a}M^{\otimes k}_p\ket{v_b}|^2$. Its vanishing forces
-    nonzero terms $u_{a_0},v_{b_0}$ to be annihilated by every $M^{\otimes k}_p$,
-    hence by every tensor product of elements of $S(K)$ by
-    Theorem~\ref{thm:tensor_power_positivity_improving_full_span}.
-    Conversely, normalizing any such nonzero pair $\varphi,\psi$ produces pure
-    density matrices whose outputs under $\E_K^{\otimes k}$ are orthogonal.
+    Kronecker products multiply sitewise. By Theorem~\ref{thm:tensor_power_kraus_and_one_shot}
+    $\E_K^{\otimes k}=\E_A$ with $A=K^{\otimes k}$, and
+    \begin{tnmath}
+        \[ \tn[trace]{ A : up=@f & \rho_0 & A^\dagger : up=@f & A : up=@g & \rho_1 & A^\dagger : up=@g } = \tn[trace]{ \rho_0 & A^\dagger : up=@f & A : up=@g & \rho_1 & A^\dagger : up=@g & A : up=@f } , \]
+    \end{tnmath}
+    where $A_f^\dagger A_g=M^{\otimes k}_{(f,g)}$. For $\rho_0=\sum_a\ketbra{u_a}{u_a}$ and
+    $\rho_1=\sum_b\ketbra{v_b}{v_b}$ this is $\sum_{a,b,p}|\bra{u_a}M^{\otimes k}_p\ket{v_b}|^2$. If it vanishes, then
+    $\bra{u_a}N\ket{v_b}=0$ for nonzero $u_a,v_b$, for all $N=M^{\otimes k}_p$ and hence, by
+    Theorem~\ref{thm:tensor_power_positivity_improving_full_span}, for tensor products of elements of $S(K)$. Conversely, take
+    the pure states of $\varphi$ and $\psi$.
 \end{proof}
 
 \begin{theorem}[Combinatorial minimum-agreement criterion and full-span vanishing]
@@ -1270,27 +1151,16 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 \begin{proof}\leanok
     \uses{thm:confusability_span_unital_star, thm:confusability_span_kshot_char,
         thm:kraus_transfer_map_block}
-    For~(1), choose a pair $(x_0,y_0)$ in the product of supports of $\varphi$
-    and $\psi$ minimizing the number of coordinates $j$ where
-    $(x_0)_j=(y_0)_j$. Set $N_j=\Id$ where $(x_0)_j=(y_0)_j$ and
-    $N_j=e_{(x_0)_j,(y_0)_j}$ otherwise, so $N_j\in S$. Any pair $(x,y)$
-    contributing a nonzero summand to
-    $\bra{\varphi}(N_0\otimes\cdots\otimes N_{k-1})\ket{\psi}$ agrees with
-    $(x_0,y_0)$ off the agreement set $E_0$ of $(x_0,y_0)$ and satisfies
-    $x_j=y_j$ on $E_0$; hence the agreement set $E_1$ of $(x_0,y)$ is
-    contained in $E_0$ and has at least $|E_0|$ elements by minimality,
-    forcing $E_1=E_0$ and therefore $(x,y)=(x_0,y_0)$. The unique surviving
-    summand is $\overline{\varphi(x_0)}\psi(y_0)\neq 0$. Statement~(2) follows
-    immediately from~(1) and Theorem~\ref{thm:confusability_span_kshot_char}. For~(3), conjugating inputs by
-    $U^{\otimes k}$ preserves density matrices and satisfies
+    For~(1), let $x_0,y_0$ in the supports of $\varphi,\psi$ have the smallest agreement set $E_0=\{j:(x_0)_j=(y_0)_j\}$, and let
+    $N_j=\Id$ on $E_0$ and $N_j=e_{(x_0)_j,(y_0)_j}$ otherwise. A pair $(x,y)$ contributes to
+    $\bra{\varphi}(N_0\otimes\cdots\otimes N_{k-1})\ket{\psi}$ only if it equals $(x_0,y_0)$ off $E_0$ and $x_j=y_j$ on $E_0$. Then
+    $x_0$ and $y$ agree at most on $E_0$, by minimality on all of it, so $(x,y)=(x_0,y_0)$ and the sum is
+    $\overline{\varphi(x_0)}\psi(y_0)\neq0$. Part~(2) follows from~(1) by Theorem~\ref{thm:confusability_span_kshot_char}, and~(3) from
     \begin{align}
-        \E_{KU}^{\otimes k}\bigl((U^{\otimes k})^\dagger \rho\, U^{\otimes k}\bigr)
-         & = \E_K^{\otimes k}(\rho)
-        \notag
+    \E_{KU}^{\otimes k}\bigl((U^{\otimes k})^\dagger \rho\, U^{\otimes k}\bigr)
+    & = \E_K^{\otimes k}(\rho).
+    \notag
     \end{align}
-    for every $\rho\in\MN{D}^{\otimes k}$, so orthogonal pairs of outputs of
-    $\E_K^{\otimes k}$ correspond to orthogonal pairs of outputs of
-    $\E_{KU}^{\otimes k}$.
 \end{proof}
 
 \begin{corollary}[Regularized vanishing for the three-Pauli channel]
@@ -1302,8 +1172,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     For the three-Pauli Kraus family
     $K=(\sigma_x/\sqrt{3},\sigma_y/\sqrt{3},\sigma_z/\sqrt{3})$ on $\MN{2}$,
     the confusability span is full, $S(K)=\MN{2}$, and consequently
-    $C_0(\E_K)=0$. This resolves regularized zero-error vanishing at the
-    strict-separation threshold $n=1=q(\E_K)<2=i(K)$.
+    $C_0(\E_K)=0$, although $q(\E_K)=1<2=i(K)$.
 \end{corollary}
 
 \begin{proof}\leanok
@@ -1336,12 +1205,9 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \uses{lem:positivity_improving_persistence,
         thm:zero_error_dichotomy_positivity_improving,
         thm:tensor_power_kraus_and_one_shot}
-    Apply Theorem~\ref{thm:zero_error_dichotomy_positivity_improving}. In the
-    first alternative, one-shot transmission gives $C_0(E^n)>0$ at $k=1$ for
-    every $n$ by Theorem~\ref{thm:tensor_power_kraus_and_one_shot}. In the
-    second alternative, Lemma~\ref{lem:positivity_improving_persistence} makes
-    $E^n$ positivity-improving for every $n\ge q(E)$, so the assumed
-    positivity-improving vanishing yields $C_0(E^n)=0$.
+    In Theorem~\ref{thm:zero_error_dichotomy_positivity_improving} either $C_0(E^n)>0$ by
+    Theorem~\ref{thm:tensor_power_kraus_and_one_shot}, or $E^n$ is positivity-improving for $n\ge q(E)$ by
+    Lemma~\ref{lem:positivity_improving_persistence}; use the hypothesis.
 \end{proof}
 
 \begin{theorem}[Universal rank obstruction in the orthogonal complement of the confusability span]
@@ -1350,27 +1216,21 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \leanok
     \uses{def:positivity_improving_index, def:confusability_span}
     Let $D\in\N$ and let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
-    $\MN{D}$ whose map $\E_K$ is positivity-improving (without assuming trace
-    preservation). Every nonzero matrix $Z\in\MN{D}$ satisfying $\tr(XZ)=0$ for
+    $\MN{D}$ whose map $\E_K$ is positivity-improving. Every nonzero matrix $Z\in\MN{D}$ satisfying $\tr(XZ)=0$ for
     all $X\in S(K)$ has $\rank(Z)\ge 3$.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:determinantal_rank_avoiding_subspace_bound,
         thm:kraus_rank_lower_bound_positivity_improving}
-    Let $k=\rank(Z)\ge 1$. For $A,B\in S_1(K)$ we have $A^\dagger B\in S(K)$,
-    so $\tr(A^\dagger B Z)=0$ and
-    $\tr\bigl(A\,(B Z)^\dagger\bigr)=\overline{\tr(A^\dagger B Z)}=0$. By
-    Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving}(1), every
-    nonzero product $B Z$ with $B\in S_1(K)$ therefore has rank at least $2$, and
-    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) gives
-    $\dim_{\C} S_1(K)Z\le(D-1)(k-1)$. By
-    Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving}(2),
+    Let $k=\rank(Z)\ge1$. For $A,B\in S_1(K)$, $\tr\bigl(A\,(BZ)^\dagger\bigr)=\overline{\tr(A^\dagger BZ)}=0$, so
+    $\rank(BZ)\ge2$ if $BZ\neq0$, by Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving}(1). By its part~(2) and
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2)
     \begin{align}
         D+k-1\le\dim_{\C} S_1(K)Z\le(D-1)(k-1),
         \notag
     \end{align}
-    which fails for $k=1$ and for $k=2$.
+    which fails for $k\le2$.
 \end{proof}
 
 \begin{theorem}[Regularized vanishing for simultaneously diagonalizable and commuting orthogonal complements]
@@ -1397,38 +1257,28 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 \begin{proof}\leanok
     \uses{thm:confusability_span_unital_star, thm:confusability_span_kshot_char,
         thm:confusability_span_codim_one}
-    For~(1), set $K'_i=K_i U$. Then $K'$ is trace-preserving, so
-    $\Id\in S(K')$ by Theorem~\ref{thm:confusability_span_unital_star}, and
-    $U^\dagger S(K)U\subseteq S(K')$. For every off-diagonal matrix unit
-    $e_{a,b}$ ($a\neq b$) and every $Z\in S(K)^\perp$,
+    For~(1), let $K'_i=K_iU$. Then $\Id\in S(K')$ (Theorem~\ref{thm:confusability_span_unital_star}), and for $a\neq b$ and
+    $Z\in S(K)^\perp$
     \begin{align}
         \tr(Z U e_{a,b} U^\dagger)
          & = \tr\bigl((U^\dagger Z U) e_{a,b}\bigr)
         = (U^\dagger Z U)_{b,a} = 0,
         \notag
     \end{align}
-    so $U e_{a,b} U^\dagger\in (S(K)^\perp)^\perp=S(K)$ and hence
-    $e_{a,b}\in S(K')$. By Theorem~\ref{thm:confusability_span_codim_one} and
-    Theorem~\ref{thm:confusability_span_kshot_char}, unitary right
-    multiplication preserves $k$-shot zero-error transmission while
-    $\Id,e_{a,b}\in S(K')$ excludes $k$-shot zero-error bits for every
-    $k\ge 1$, giving $C_0(\E_K)=0$.
+    so $e_{a,b}\in U^\dagger S(K)U\subseteq S(K')$. By Theorems~\ref{thm:confusability_span_codim_one}
+    and~\ref{thm:confusability_span_kshot_char} $K'$ transmits no $k$-shot zero-error bit, and neither does $K$.
 
-    For~(2), the pairwise commuting family of Hermitian matrices in
-    $S(K)^\perp$ admits a common orthonormal eigenbasis of $\C^D$ by the
-    orthogonal joint-eigenspace decomposition. Assembling this
-    joint eigenbasis as the columns of a unitary $U$ diagonalizes every
-    Hermitian element of $S(K)^\perp$. Because $S(K)^\perp$ is closed under
-    conjugate transpose (Theorem~\ref{thm:confusability_span_unital_star}),
-    every $Z\in S(K)^\perp$ decomposes as
-    $Z=\tfrac{1}{2}(Z+Z^\dagger)-\tfrac{i}{2}\cdot i(Z-Z^\dagger)$ into two
-    Hermitian elements of $S(K)^\perp$, so $U$ diagonalizes all of
-    $S(K)^\perp$ and~(1) applies.
-
-    For~(3), $\dim_{\C} S(K)^\perp\le 1$, so any two elements of $S(K)^\perp$
-    commute and~(2) applies.
+    For~(2), $S(K)^\perp$ is closed under conjugate transpose, hence spanned by its Hermitian matrices; let the columns of $U$ be a common
+    orthonormal eigenbasis of these. For~(3), $\dim_{\C}S(K)^\perp\le1$, so~(2) applies.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{X,Y^\dagger}{gate, yellow}
+    \tndeclare{A}{gate, violet}
+    \tndeclare{B}{gate, blue}
+    \tndeclare{\bar\varphi}{state, green, wide=2, down}
+    \tndeclare{\psi}{state, green, wide=2}
+\end{tntensors}
 \begin{lemma}[Two-shot reshaping and exact rank-sum identity]
     \label{lem:confusability_span_two_shot_rank_sum}
     \lean{Kraus.twoShot_trace_eq, Kraus.finrank_map_add_finrank_inf_range_eq}
@@ -1439,11 +1289,9 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
         \item For all vectors $\varphi,\psi\in(\C^D)^{\otimes 2}$ with reshaped
               matrices $Y_{a,b}=\varphi(a,b)$ and $X_{c,d}=\psi(c,d)$ in
               $\MN{D}$ and all $A,B\in\MN{D}$,
-              \begin{align}
-                  \tr(Y^\dagger A X B^T)
-                   & = \bra{\varphi}(A\otimes B)\ket{\psi}.
-                  \notag
-              \end{align}
+              \begin{tnmath}
+                  \[ \bra{\varphi}(A\otimes B)\ket{\psi} = \tn{ \bar\varphi & \\ A & B \\ \psi & } = \tn{ \cap & \\ Y^\dagger & | \\ A & B \\ X & | \\ \cup & } = \tr(Y^\dagger A X B^T) . \]
+              \end{tnmath}
         \item For every subspace $S\subseteq\MN{D}$ with trace-orthogonal
               complement $W=S^\perp$ and all $X,Y\in\MN{D}$, the two-sided
               multiplication maps $\Phi(A)=Y^\dagger A X$ and
@@ -1458,14 +1306,9 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 
 \begin{proof}\leanok
     \uses{thm:rect_two_sided_rank_sum_and_bound}
-    For~(1), expanding the matrix product trace and the two-copy inner product
-    in the computational basis pairs each term
-    $\overline{\varphi(a,b)}A_{a,c}\psi(c,d)B_{b,d}$ identically on both sides.
-    For~(2), specializing the rectangular two-sided rank-nullity identity of
-    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound} to $m=n=D$ yields
-    $\dim_{\C}\Phi(S)+\dim_{\C}(W\cap\ran\Psi)=\rank(X)\rank(Y)$ directly,
-    since $R_{Y^\dagger,X}(A)=Y^\dagger A X$ and
-    $R_{X,Y^\dagger}(C)=X C Y^\dagger$ on $\MN{D}$.
+    For~(1), bend the second leg: the loop, read downwards from $Y^\dagger$, meets $B$ from below, which gives $B^T$. In indices
+    all is $\sum_{a,b,c,d}\overline{\varphi(a,b)}A_{a,c}\psi(c,d)B_{b,d}$. Part~(2) is
+    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}, $m=n=D$, with $R_{Y^\dagger,X}=\Phi$ and $R_{X,Y^\dagger}=\Psi$.
 \end{proof}
 
 \begin{lemma}[Rank-preserving compression of two-sided matrix ranges]
@@ -1481,22 +1324,14 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Pick a basis of $\ran(A)\subseteq\C^p$ of size $a=\rank(A)$ and
-    assemble its vectors as the columns of $P\in M_{p\times a}(\C)$. Because
-    $P$ is injective, it admits a left inverse $P_L\in M_{a\times p}(\C)$
-    satisfying $P(P_L A)=A$. Applying the same factorization to $B^T$ and
-    transposing yields $R_R\in M_{s\times b}(\C)$ and $R\in M_{b\times s}(\C)$
-    for $b=\rank(B)$ with $B(R_R R)=B$. The linear compression
-    $f(Z)=P_L Z R_R\in M_{a\times b}(\C)$ satisfies
+    Let the columns of $P\in M_{p\times a}(\C)$, $a=\rank(A)$, be a basis of $\ran(A)$ and $P_L$ a left inverse, so
+    $PP_LA=A$. Likewise for $B^T$: $BR_RR=B$ with $R_R\in M_{s\times b}(\C)$, $R\in M_{b\times s}(\C)$, $b=\rank(B)$. For
+    $f(Z)=P_LZR_R$
     \begin{align}
-        P\,f(A C B)\,R & = (P P_L A)\,C\,(B R_R R) = A C B
+        P\,f(A C B)\,R & = (P P_L A)\,C\,(B R_R R) = A C B.
         \notag
     \end{align}
-    for every $C\in M_{q\times r}(\C)$. On $U\subseteq\ran(C\mapsto A C B)$,
-    $f$ is therefore injective and satisfies
-    $\rank(Z)=\rank(P f(Z) R)\le\rank(f(Z))$, so
-    $V=f(U)\subseteq M_{a\times b}(\C)$ satisfies $\dim_{\C} V=\dim_{\C} U$
-    and $\rank(N)>t$ for every nonzero $N\in V$.
+    So $f$ is injective on $U$, and $\rank(Z)=\rank(Pf(Z)R)\le\rank(f(Z))$. Take $V=f(U)$.
 \end{proof}
 
 \begin{theorem}[Sharp complex determinantal rank-avoiding subspace bound]
@@ -1529,70 +1364,23 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 \begin{proof}\leanok
     \uses{lem:rank_preserving_two_sided_compression,
         thm:rect_two_sided_rank_sum_and_bound}
-    For~(1), if $m\le r$ or $n\le r$, every $M\in M_{m\times n}(\C)$ has
-    $\rank(M)\le\min(m,n)\le r$, forcing $U=\{0\}$. Assume therefore that
-    $r<m$ and $r<n$, and set $s=mn-\dim_{\C} U$ and
-    $N=(m-r)r+r(n-r)+r^2=mn-(m-r)(n-r)$. Let $R=\C[X_{i,j}]$ be the
-    polynomial ring in $mn$ indeterminates, let
-    $\varphi:R\to\C[P_{i,k},Q_{k,j}]$ send $X_{i,j}$ to
-    $\sum_{k=0}^{r-1} P_{i,k} Q_{k,j}$, and set $\mathfrak{p}_r=\ker\varphi$.
-    Because $\varphi$ maps every $(r+1)\times(r+1)$ submatrix of $X$ to a
-    product of an $(r+1)\times r$ matrix and an $r\times(r+1)$ matrix, padding
-    with a zero column and a zero row shows that every $(r+1)\times(r+1)$
-    minor of $X$ lies in $\mathfrak{p}_r$. Conversely, any matrix
-    $A\in M_{m\times n}(\C)$ with $\rank(A)>r$ admits $r+1$ linearly
-    independent columns and hence $r+1$ linearly independent rows within those
-    columns, giving a nonvanishing $(r+1)\times(r+1)$ minor.
+    For~(1), $U=\{0\}$ if $r\ge\min(m,n)$. Otherwise let $s=mn-\dim_{\C}U$ and $N=(m-r)r+r(n-r)+r^2=mn-(m-r)(n-r)$; the claim
+    is $N\le s$. Let $\mathfrak{p}_r$ be the kernel of $\varphi:\C[X_{i,j}]\to\C[P_{i,k},Q_{k,j}]$,
+    $X_{i,j}\mapsto\sum_{k=0}^{r-1}P_{i,k}Q_{k,j}$. It contains the $(r+1)\times(r+1)$ minors of $X$, so its common zeros have
+    rank at most $r$.
 
-    Choose $s$ linear forms $\ell_0,\dots,\ell_{s-1}\in R$ cutting out $U$ via
-    a basis of $M_{m\times n}(\C)/U$, and set
-    $J=\mathfrak{p}_r+(\ell_0,\dots,\ell_{s-1})\subseteq R$. Every common zero
-    $A$ of $J$ lies in $U$ and has all $(r+1)\times(r+1)$ minors vanishing,
-    hence $\rank(A)\le r$, which forces $A=0$. By Hilbert's Nullstellensatz,
-    $\sqrt{J}=\mathfrak{m}_0$, the maximal ideal of polynomials vanishing at
-    $0$. Passing to the Noetherian quotient ring $R/\mathfrak{p}_r$, the image
-    $\overline{\mathfrak{m}}_0=\mathfrak{m}_0/\mathfrak{p}_r$ is a minimal
-    prime over the ideal generated by the $s$ images
-    $\overline{\ell}_0,\dots,\overline{\ell}_{s-1}$, so Krull's height theorem
-    yields $\operatorname{ht}(\overline{\mathfrak{m}}_0)\le s$.
+    Let the linear forms $\ell_0,\dots,\ell_{s-1}$ cut out $U$. Then $0$ is the only common zero of
+    $\mathfrak{p}_r+(\ell_0,\dots,\ell_{s-1})$, so by Hilbert's Nullstellensatz its radical is the maximal ideal
+    $\mathfrak{m}_0$ of $0$, and $\operatorname{ht}(\mathfrak{m}_0/\mathfrak{p}_r)\le s$ by Krull's height theorem.
 
-    For the reverse bound $\operatorname{ht}(\overline{\mathfrak{m}}_0)\ge N$,
-    factor $\varphi$ through the specialization $\sigma_0$ into
-    $T=\C[t,Y,Q_2,Q_1]$ sending $P\mapsto\binom{t\Id_r}{Y}$ and
-    $Q\mapsto(Q_1,Q_2)$, where $Y$ has $(m-r)r$ entries, $Q_2$ has $r(n-r)$
-    entries, and $Q_1$ has $r^2$ entries. Ordering these $N$ variables with
-    all entries of $Y$ first, then $Q_2$, then $Q_1$, let $\pi_u:T\to T$
-    ($0\le u\le N$) fix $t$, annihilate the first $u$ variables, and fix the
-    rest, and set $\mathfrak{q}_u=\ker(\pi_u\circ\sigma_0\circ\varphi)$. Each
-    $\mathfrak{q}_u$ is prime because $T$ is a domain,
-    $\mathfrak{p}_r\subseteq\mathfrak{q}_0\subseteq\dots\subseteq\mathfrak{q}_N=\mathfrak{m}_0$,
-    and every inclusion $\mathfrak{q}_u\subsetneq\mathfrak{q}_{u+1}$ is
-    strict: when the $u$-th variable is $Y_{a,k}$, no entry of $Q_1$ has yet
-    been annihilated and the polynomial $f=(X_{21}\operatorname{adj}(X_{11}))_{a,k}$
-    satisfies
-    \begin{align}
-        t\,(\pi_w\circ\sigma_0\circ\varphi)(f)
-         & = \det(t Q_1)\,\pi_w(Y_{a,k})
-        \notag
-    \end{align}
-    for $w\in\{u,u+1\}$ with $\det(t Q_1)\neq 0$ (verified at $t=1$,
-    $Q_1=\Id_r$), giving $f\in\mathfrak{q}_{u+1}\setminus\mathfrak{q}_u$;
-    when the $u$-th variable is $Q_{2;k,b}$ or $Q_{1;k,l}$, the coordinate
-    polynomial $X_{k,r+b}$ or $X_{k,l}$ lies in
-    $\mathfrak{q}_{u+1}\setminus\mathfrak{q}_u$. Pushing this chain to
-    $R/\mathfrak{p}_r$ yields $N$ strict prime inclusions below
-    $\overline{\mathfrak{m}}_0$, so
-    $N\le\operatorname{ht}(\overline{\mathfrak{m}}_0)\le s=mn-\dim_{\C} U$ and
-    hence $\dim_{\C} U\le mn-N=(m-r)(n-r)$.
+    This height is at least $N$: substitute $P=\binom{t\Id_r}{Y}$ and $Q=(Q_1,Q_2)$ in $\varphi$ and annihilate the $N$ entries of $Y$,
+    $Q_2$, $Q_1$ one by one, in this order. The kernels are primes
+    $\mathfrak{p}_r\subseteq\mathfrak{q}_0\subseteq\dots\subseteq\mathfrak{q}_N=\mathfrak{m}_0$. The step that annihilates $Q_{2;k,b}$ or
+    $Q_{1;k,l}$ adds $X_{k,r+b}$ or $X_{k,l}$. The step that annihilates $Y_{a,k}$ adds $f=(X_{21}\operatorname{adj}(X_{11}))_{a,k}$, as
+    $t$ times the image of $f$ is $\det(tQ_1)Y_{a,k}$ and $\det(tQ_1)\neq0$. So all $N$ inclusions are strict.
 
-    For~(2), Lemma~\ref{lem:rank_preserving_two_sided_compression} compresses
-    $U\subseteq\ran(R_{A,B})$ rank-preservingly to a complex subspace
-    $V\subseteq M_{\rank(A)\times\rank(B)}(\C)$ with $\dim_{\C} V=\dim_{\C} U$
-    whose nonzero elements all satisfy $\rank(N)>t$, and applying~(1) to $V$
-    yields $\dim_{\C} U=\dim_{\C} V\le(\rank(A)-t)_+(\rank(B)-t)_+$. The square
-    case $p=q=r'=s=D$ follows immediately by rewriting
-    $(C\mapsto A C)\circ(C\mapsto C B)=R_{A,B}$ via
-    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}.
+    For~(2), apply~(1) to the subspace $V\subseteq M_{\rank(A)\times\rank(B)}(\C)$ of
+    Lemma~\ref{lem:rank_preserving_two_sided_compression}.
 \end{proof}
 
 \begin{lemma}[Rank product bound for a split witness]
@@ -1613,11 +1401,10 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 
 \begin{proof}\leanok
     \uses{thm:rect_two_sided_rank_sum_and_bound}
-    By Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound}, the image of $S$
-    under $A\mapsto Y^\dagger A X$ and the intersection of $S^\perp$ with the
-    range of $C\mapsto X C Y^\dagger$ have dimensions adding up to $x y$.
-    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) bounds the
-    first by $(y-s)_+(x-s)_+$ and the second by $(x-t)_+(y-t)_+$.
+    By Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound} the spaces $\{Y^\dagger AX:A\in S\}$ and
+    $S^\perp\cap\{XCY^\dagger\}$ have dimensions with sum $xy$. By
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) these are at most $(y-s)_+(x-s)_+$ and
+    $(x-t)_+(y-t)_+$.
 \end{proof}
 
 \begin{theorem}[Universal bound on the codimension of the confusability span]
@@ -1626,7 +1413,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \leanok
     \uses{def:positivity_improving_index, def:confusability_span}
     Let $D\in\N$ and let $K$ be a finite Kraus family on $\MN{D}$ whose map
-    $\E_K$ is positivity-improving (without assuming trace preservation). Then
+    $\E_K$ is positivity-improving. Then
     $\dim_{\C} S(K)^\perp\le (D-2)_+^2$.
 \end{theorem}
 
@@ -1647,7 +1434,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
         def:confusability_span}
     Let $D\in\N$ and let $K$ be a finite Kraus family on $\MN{D}$ whose map
-    $\E_K$ is positivity-improving (without assuming trace preservation).
+    $\E_K$ is positivity-improving.
     \begin{enumerate}
         \item If nonzero matrices $X,Y\in\MN{D}$ satisfy
               $\tr(Y^\dagger A X B^T)=0$ for all $A,B\in S(K)$, then
@@ -1674,32 +1461,23 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
         lem:confusability_span_two_shot_rank_sum,
         thm:determinantal_rank_avoiding_subspace_bound,
         lem:reshaped_witness_rank_product}
-    For~(1), set $S=S(K)$, $W=S^\perp$, $\Phi(A)=Y^\dagger A X$,
-    $\Psi(C)=X C Y^\dagger$, $W_1=\Phi(S)\subseteq\ran\Phi$, and
-    $W_2=W\cap\ran\Psi\subseteq\ran\Psi$. The transpose of every element of
-    $W_1$ lies in $W$, and $W_2\subseteq W$, so every nonzero matrix in $W_1$
-    or $W_2$ has rank at least three by
-    Theorem~\ref{thm:confusability_span_rank_obstructions}. Applying
-    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound} with $r=2$
-    to $W_1$ and $W_2$ gives
-    $\dim_{\C} W_1,\dim_{\C} W_2\le(x-2)_+(y-2)_+$. Combining
-    these with $\dim_{\C} W_1+\dim_{\C} W_2=xy$ from
-    Lemma~\ref{lem:confusability_span_two_shot_rank_sum} yields
-    $0<xy\le 2(x-2)_+(y-2)_+$. Hence $x,y\ge 3$, and the inequality rearranges
-    to $(x-4)(y-4)\ge 8$, which excludes $x\in\{3,4\}$ and $y\in\{3,4\}$. Set
-    $a=x-4\ge 1$ and $b=y-4\ge 1$. Then $\max(x,y)\ge 7$
-    (since $x,y\le 6$ implies $ab\le 4$), $(a+b)^2\ge 4ab\ge 32>25$ forces
-    $a+b\ge 6$ and $x+y\ge 14$, and checking $a\in\{1,2\}$ or $b\in\{1,2\}$
-    versus $a,b\ge 3$ gives $xy=(a+4)(b+4)\ge 48$.
+    For~(1), let $S=S(K)$, $W=S^\perp$, $W_1=Y^\dagger S X$ and $W_2=W\cap X\MN{D}Y^\dagger$. As
+    $W_1^T,W_2\subseteq W$, nonzero matrices in $W_1$ and $W_2$ have rank at least three
+    (Theorem~\ref{thm:confusability_span_rank_obstructions}), so
+    Lemma~\ref{lem:confusability_span_two_shot_rank_sum} and
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound} with $r=2$ give
+    $xy=\dim_{\C} W_1+\dim_{\C} W_2\le 2(x-2)_+(y-2)_+$. Hence $x,y\ge 3$ and $(x-4)(y-4)\ge 8$, so
+    $a=x-4$ and $b=y-4$ are positive, $\max(a,b)\ge 3$, $a+b\ge 6$ and $xy=ab+4(a+b)+16\ge 48$.
 
-    For~(2), a two-shot zero-error bit produces nonzero $X,Y\in\MN{D}$
-    satisfying the hypotheses of~(1) via
-    Theorem~\ref{thm:confusability_span_kshot_char} and
-    Lemma~\ref{lem:confusability_span_two_shot_rank_sum}, and
-    $48\le\rank(X)\rank(Y)=\dim_{\C} W_1+\dim_{\C} W_2\le 2\dim_{\C} W\le 46$
-    since $\dim_{\C} W_1,\dim_{\C} W_2\le\dim_{\C} W\le 23$, a contradiction.
+    For~(2), Theorem~\ref{thm:confusability_span_kshot_char} would give $X,Y$ as in~(1), and
+    $48\le xy=\dim_{\C} W_1+\dim_{\C} W_2\le 2\dim_{\C} W\le 46$.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{X,Y^\dagger}{matrix, yellow}
+    \tndeclare{A}{matrix, violet}
+    \tndeclare{C}{matrix, blue}
+\end{tntensors}
 \begin{theorem}[Rectangular two-sided multiplication and rank-nullity]
     \label{thm:rect_two_sided_rank_sum_and_bound}
     \lean{Kraus.rectTwoSidedMul,
@@ -1724,21 +1502,21 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 \end{theorem}
 
 \begin{proof}\leanok
-    The square-matrix coincidence $(C\mapsto AC)\circ(C\mapsto CB)=R_{A,B}$
-    follows directly from matrix associativity. For the rank-nullity identity,
-    cycling factors inside the trace gives $\tr(\Psi(C)A)=\tr(C\Phi(A))$ for
-    all $A\in\MN{m}$ and $C\in\MN{n}$. By nondegeneracy and reflexivity of the
-    trace pairing on $\MN{m}$ and $\MN{n}$, $(\ran\Psi)^\perp=\ker\Phi$, hence
-    $(\ker\Phi)^\perp=\ran\Psi$ and $W\cap\ran\Psi=(S+\ker\Phi)^\perp$.
-    Vectorizing matrix spaces identifies $R_{A,B}$ with the Kronecker matrix
-    $A\otimes B^T$, whose rank is $\rank(A)\rank(B)$, giving
-    $\dim_{\C}\ran\Phi=\rank(Y^\dagger)\rank(X)=\rank(X)\rank(Y)$. Combining
-    rank-nullity for $\Phi$ and $\Phi|_S$ with
-    $\dim_{\C}(S+\ker\Phi)+\dim_{\C}(S\cap\ker\Phi)=\dim_{\C} S+\dim_{\C}\ker\Phi$
-    and $\dim_{\C}(S+\ker\Phi)^\perp=m^2-\dim_{\C}(S+\ker\Phi)$ yields the
-    identity.
+    For $A\in\MN{m}$ and $C\in\MN{n}$ the loop
+    \begin{tnmath}
+        \[ \tn[trace]{ X & C & Y^\dagger & A } \]
+    \end{tnmath}
+    is both $\tr(\Psi(C)A)$ and $\tr(C\Phi(A))$, so $\ran\Psi=(\ker\Phi)^\perp$ and
+    $W\cap\ran\Psi=(S+\ker\Phi)^\perp$. Now
+    $\dim_{\C}\Phi(S)=\dim_{\C}(S+\ker\Phi)-\dim_{\C}\ker\Phi$, and the rank of
+    $\Phi\cong Y^\dagger\otimes X^T$ is $\rank(X)\rank(Y)$.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{X,Y^\dagger}{gate, yellow}
+    \tndeclare{A}{gate, violet}
+    \tndeclare{B}{gate, blue}
+\end{tntensors}
 \begin{theorem}[Inductive multi-shot witness rank and codimension lower bounds]
     \label{thm:confusability_span_inductive_multishot_bounds}
     \lean{Kraus.exists_reshaped_succShot_rank_bounds}
@@ -1746,7 +1524,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
         def:confusability_span}
     Let $D,k\in\N$ and let $K$ be a finite Kraus family on $\MN{D}$ whose map
-    $\E_K$ is positivity-improving (without assuming trace preservation). If
+    $\E_K$ is positivity-improving. If
     $\E_K$ admits no $k$-shot zero-error bit and admits a $(k+1)$-shot
     zero-error bit, then there exist nonzero reshaped witness matrices
     $X,Y\in M_{D\times D^k}(\C)$ whose ranks $x=\rank(X)$ and $y=\rank(Y)$
@@ -1773,53 +1551,26 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
         thm:rect_two_sided_rank_sum_and_bound,
         thm:determinantal_rank_avoiding_subspace_bound,
         lem:reshaped_witness_rank_product}
-    By Theorem~\ref{thm:confusability_span_kshot_char}, a $(k+1)$-shot
-    zero-error bit provides nonzero vectors
-    $\varphi,\psi\in(\C^D)^{\otimes(k+1)}$ such that
-    $\bra{\varphi}(N_0\otimes\cdots\otimes N_k)\ket{\psi}=0$ for all
-    $N_0,\dots,N_k\in S:=S(K)$. Fixing a bijection
-    $e:\{0,\dots,D-1\}^k\xrightarrow{\sim}\{0,\dots,D^k-1\}$, reshape
-    $\varphi$ and $\psi$ along the first tensor factor into nonzero
-    rectangular matrices $Y,X\in M_{D\times D^k}(\C)$ with entries
-    $Y_{a,t}=\varphi(a,e^{-1}(t))$ and $X_{c,s}=\psi(c,e^{-1}(s))$. For every
-    $A\in S$ and every tuple $(M_0,\dots,M_{k-1})\in S^k$, writing
-    $B_{t,s}=(M_0\otimes\cdots\otimes M_{k-1})_{e^{-1}(t),e^{-1}(s)}$,
-    expanding the matrix product trace gives
-    \begin{align}
-        \tr(Y^\dagger A X B^T)
-         & = \bra{\varphi}\bigl(A\otimes M_0\otimes\cdots\otimes M_{k-1}\bigr)\ket{\psi}
-        = 0.
-        \notag
-    \end{align}
+    A $(k+1)$-shot zero-error bit gives nonzero $\varphi,\psi\in(\C^D)^{\otimes(k+1)}$
+    (Theorem~\ref{thm:confusability_span_kshot_char}), reshaped along the first factor into
+    $Y,X\in M_{D\times D^k}(\C)$. For $A,M_0,\dots,M_{k-1}\in S:=S(K)$ and
+    $B=M_0\otimes\cdots\otimes M_{k-1}$,
+    \begin{tnmath}
+        \[ \tr(Y^\dagger A X B^T) = \tn{ \cap & \\ Y^\dagger & | \\ A & B \\ X & | \\ \cup & } = \bra{\varphi}\bigl(A\otimes M_0\otimes\cdots\otimes M_{k-1}\bigr)\ket{\psi} = 0 . \]
+    \end{tnmath}
 
-    Set $W=S^\perp$, $\Phi(A)=Y^\dagger A X\in\MN{D^k}$,
-    $\Psi(C)=X C Y^\dagger\in\MN{D}$, $W_1=\Phi(S)\subseteq\ran\Phi$, and
-    $W_2=W\cap\ran\Psi\subseteq\ran\Psi$. If some nonzero $Z=\Phi(A)\in W_1$
-    had $\rank(Z)\le 1$, then $Z=u w^T$ for nonzero vectors $u,w\in\C^{D^k}$,
-    and the nonzero vectors $\varphi'(b)=\overline{u(e(b))}$ and
-    $\psi'(d)=w(e(d))$ in $(\C^D)^{\otimes k}$ would satisfy
-    $\bra{\varphi'}(M_0\otimes\cdots\otimes M_{k-1})\ket{\psi'}=\tr(Z B^T)=0$
-    for all $M_0,\dots,M_{k-1}\in S$, producing a $k$-shot zero-error bit via
-    Theorem~\ref{thm:confusability_span_kshot_char}, a contradiction. Hence
-    every nonzero $Z\in W_1$ satisfies $\rank(Z)>1$. Meanwhile every nonzero
-    $Z\in W_2\subseteq W$ satisfies $\rank(Z)>2$ by
-    Theorem~\ref{thm:confusability_span_rank_obstructions}. Combining the
-    rectangular rank-nullity identity of
-    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound} with
-    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) applied to
-    $W_1$ ($t=1$) and $W_2$ ($t=2$) together with $\dim_{\C} W_2\le\dim_{\C} W$
-    yields
+    Let $W=S^\perp$, $W_1=Y^\dagger S X$ and $W_2=W\cap X\MN{D^k}Y^\dagger$. A rank-one matrix in $W_1$
+    would give a $k$-shot zero-error bit, and $W_2$ avoids rank at most two
+    (Theorem~\ref{thm:confusability_span_rank_obstructions}). So
+    Theorems~\ref{thm:rect_two_sided_rank_sum_and_bound}
+    and~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) give
     \begin{align}
         xy & = \dim_{\C} W_1+\dim_{\C} W_2
         \le (x-1)(y-1)+\min\bigl(\dim_{\C} W,\,(x-2)_+(y-2)_+\bigr).
         \notag
     \end{align}
-    Since $x,y\ge 1$, the case $\min(x,y)\le 2$ would give
-    $xy\le(x-1)(y-1)=xy-x-y+1$ and $x+y\le 1$, impossible. Thus $x,y\ge 3$ and
-    $xy\le(x-1)(y-1)+(x-2)(y-2)$ rearranges to $(x-3)(y-3)\ge 4$. Setting
-    $a=x-3$ and $b=y-3$ forces $a,b\ge 1$ (so $x,y\ge 4$), $\max(a,b)\ge 2$
-    (so $\max(x,y)\ge 5$), $(a+b)^2\ge 4ab\ge 16$ (so $a+b\ge 4$ and
-    $x+y\ge 10$), $xy=(a+3)(b+3)=ab+3(a+b)+9\ge 25$, and
+    This forces $x,y\ge 3$ and $(x-3)(y-3)\ge 4$. Hence $a=x-3$ and $b=y-3$ satisfy $\max(a,b)\ge 2$,
+    $a+b\ge 4$ and $xy=ab+3(a+b)+9\ge 25$, and
     $\dim_{\C} W\ge xy-(x-1)(y-1)=x+y-1\ge 9$.
 \end{proof}
 
@@ -1831,7 +1582,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
         def:confusability_span}
     Let $D\in\N$ and let $K$ be a finite Kraus family on $\MN{D}$ whose map
-    $\E_K$ is positivity-improving (without assuming trace preservation). If
+    $\E_K$ is positivity-improving. If
     $D^2\le\dim_{\C} S(K)+8$ (equivalently
     $\operatorname{codim}_{\C} S(K)\le 8$), then $\E_K$ transmits no $k$-shot
     zero-error bit for any $k\in\N$, and hence $C_0(\E_K)=0$.
@@ -1839,14 +1590,9 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 
 \begin{proof}\leanok
     \uses{thm:confusability_span_inductive_multishot_bounds}
-    Proceed by induction on $k$. At $k=0$, the $0$-fold tensor power acts as
-    the identity on $1\times 1$ matrices, so any pair of trace-one states
-    satisfies $\tr(\rho_0\rho_1)=\tr(\rho_0)\tr(\rho_1)=1\neq 0$; thus no
-    linear map admits a $0$-shot zero-error bit. If $\E_K$ admits no $k$-shot
-    zero-error bit yet admits a $(k+1)$-shot zero-error bit, then
-    Theorem~\ref{thm:confusability_span_inductive_multishot_bounds} gives
-    $\dim_{\C} S(K)^\perp\ge 9$, contradicting
-    $\dim_{\C} S(K)^\perp=D^2-\dim_{\C} S(K)\le 8$. Hence $C_0(\E_K)=0$.
+    Induct on $k$. No map has a $0$-shot zero-error bit, as $\tr(\rho_0\rho_1)=1$ for states on $\C$, and a
+    first bit at $k+1$ shots needs $\dim_{\C} S(K)^\perp\ge 9$ by
+    Theorem~\ref{thm:confusability_span_inductive_multishot_bounds}.
 \end{proof}
 
 \begin{theorem}[Products of the Kraus span with a fixed matrix and the universal Kraus-rank lower bound]
@@ -1857,8 +1603,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \leanok
     \uses{def:positivity_improving_index, def:wolf_kraus_rank_wielandt_index}
     Let $D\in\N$ and let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
-    $\MN{D}$ whose map $\E_K$ is positivity-improving (without assuming trace
-    preservation).
+    $\MN{D}$ whose map $\E_K$ is positivity-improving.
     \begin{enumerate}
         \item Every nonzero $M\in\MN{D}$ with $\tr(A M)=0$ for all
               $A\in S_1(K)$ has rank at least $2$.
@@ -1875,24 +1620,17 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \uses{prop:positivity_improving_le_wielandt_index,
         thm:determinantal_rank_avoiding_subspace_bound,
         thm:rect_two_sided_rank_sum_and_bound}
-    For~(1), suppose $M=\ketbra{u}{v}$ with nonzero $u,v\in\C^D$. Then
-    $\braket{v}{K_i u}=\tr(K_i M)=0$ for every $i\in\iota$, so $v$ is orthogonal
-    to $H_1(K,u)$, which is $\C^D$ by
-    Proposition~\ref{prop:positivity_improving_le_wielandt_index}. Hence $v=0$,
-    a contradiction.
+    For~(1), if $M=\ketbra{u}{v}$, then $\braket{v}{K_i u}=\tr(K_i M)=0$ for all $i$, so
+    $v\perp H_1(K,u)=\C^D$ (Proposition~\ref{prop:positivity_improving_le_wielandt_index}) and $v=0$.
 
-    For~(2), let $k=\rank(X)$ and let $S_1(K)^\perp$ be the trace-orthogonal
-    complement of $S_1(K)$.
-    Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound} with $Y=\Id$ gives
+    For~(2), let $k=\rank(X)$. Theorem~\ref{thm:rect_two_sided_rank_sum_and_bound} with $Y=\Id$ gives
     \begin{align}
         \dim_{\C} S_1(K)X
-        +\dim_{\C}\bigl(S_1(K)^\perp\cap\ran(C\mapsto X C)\bigr) & = kD.
+        +\dim_{\C}\bigl(S_1(K)^\perp\cap\ran(C\mapsto X C)\bigr) & = kD,
         \notag
     \end{align}
-    By~(1) and Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2)
-    with $t=1$, the second dimension is at most $(k-1)(D-1)$, which
-    gives~(\ref{eq:ch10_kraus_span_times_matrix}). Part~(3) is~(2) for $X=\Id$
-    when $D\ge 1$, and is trivial when $D=0$.
+    where the second dimension is at most $(k-1)(D-1)$ by~(1) and
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2). Part~(3) is $X=\Id$, and trivial for $D=0$.
 \end{proof}
 
 \begin{theorem}[Kraus-span rank-nullity bound and sharpened codimension bound]
@@ -1903,8 +1641,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \uses{def:positivity_improving_index, def:kraus_exact_word_span,
         def:confusability_span}
     Let $D\in\N$ and let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
-    $\MN{D}$ whose map $\E_K$ is positivity-improving (without assuming trace
-    preservation). Write $k_+=\max(k,0)$ for truncated subtraction.
+    $\MN{D}$ whose map $\E_K$ is positivity-improving. Write $k_+=\max(k,0)$ for truncated subtraction.
     \begin{enumerate}
         \item For every matrix $B\in S_1(K)$,
               \begin{align}
@@ -1923,35 +1660,19 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
         thm:confusability_span_rank_obstructions,
         thm:determinantal_rank_avoiding_subspace_bound,
         thm:rect_two_sided_rank_sum_and_bound}
-    For~(1), set $W=S(K)^\perp$, $K^\dagger=\spn_{\C}\{K_i^\dagger : i\in\iota\}$,
-    and $V=(K^\dagger)^\perp$. For every $Z\in W$ and every $i\in\iota$,
-    expanding $B\in S_1(K)=\spn_{\C}\{K_j\}$ gives $\tr(K_i^\dagger B Z)=0$
-    because each $K_i^\dagger K_j\in S(K)$, so $B Z\in V$. Consider left
-    multiplication $f:W\to\MN{D}$, $f(Z)=B Z$, for which rank-nullity gives
-    $\dim_{\C}\ran(f)+\dim_{\C}\ker(f)=\dim_{\C} W$. Every element of
-    $\ran(f)$ belongs to $V\cap\ran(R_{B,\Id})$, and every nonzero element of
-    $V$ has rank exceeding one (as proved in
-    Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving}), so
-    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) with $t=1$
-    and $\rank(\Id)=D$ yields
-    $\dim_{\C}\ran(f)\le (\rank(B)-1)_+(D-1)_+$. Choosing a complement of
-    $\ker(B)$ in $\C^D$ supplies a linear projection $P\in\MN{D}$ onto
-    $\ker(B)$ with $\rank(P)=D-\rank(B)$ and $P Z=Z$ whenever $B Z=0$. Hence
-    $\ker(f)\subseteq W\cap\ran(R_{P,\Id})$, and every nonzero element of $W$
-    has rank exceeding two by
-    Theorem~\ref{thm:confusability_span_rank_obstructions}. Applying
-    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) with $t=2$
-    gives $\dim_{\C}\ker(f)\le (D-\rank(B)-2)_+(D-2)_+$. Adding the two bounds
-    yields~(\ref{eq:ch10_kraus_rank_nullity}).
+    For~(1), let $f(Z)=BZ$ on $W=S(K)^\perp$. As $K_i^\dagger B\in S(K)$, its range lies in
+    $\{M:\tr(K_i^\dagger M)=0\ \forall i\}$, which avoids rank one as in
+    Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving}, so
+    $\dim_{\C}\ran(f)\le(\rank(B)-1)_+(D-1)_+$ by
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) with $t=1$. Its kernel lies in
+    $W\cap\ran(C\mapsto PC)$, $P$ the projection onto $\ker(B)$, and $W$ avoids rank at most two
+    (Theorem~\ref{thm:confusability_span_rank_obstructions}), so $t=2$ gives
+    $\dim_{\C}\ker(f)\le (D-\rank(B)-2)_+(D-2)_+$.
 
-    For~(2), since $D\ge 3$, we have $2\le s\le D-1\le (D-2)^2+1$ and
-    $s^2\le 2D-2<2D-1\le\krausrk(K)$ by
-    Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving}. If every
-    nonzero $B\in S_1(K)$ satisfied $\rank(B)>D-s$, then
-    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(1) with
-    $r=D-s$ would give $\krausrk(K)=\dim_{\C} S_1(K)\le s^2$, a contradiction.
-    Choose a nonzero $B\in S_1(K)$ with $1\le\rank(B)\le D-s\le D-2$.
-    Substituting $B$ into~(\ref{eq:ch10_kraus_rank_nullity}) yields
+    For~(2), $s\ge 2$ and $s^2\le 2D-2<\krausrk(K)$
+    (Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving}), so by
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(1) with $r=D-s$ some nonzero $B\in S_1(K)$
+    has $\rank(B)\le D-s\le D-2$. By~(\ref{eq:ch10_kraus_rank_nullity})
     \begin{align}
         \dim_{\C} S(K)^\perp
          & \le (\rank(B)-1)(D-1)+(D-\rank(B)-2)(D-2)
@@ -1976,15 +1697,13 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
         thm:zero_error_dichotomy_positivity_improving}
     Let $D\in\N$ and let $K$ be a finite Kraus family on $\MN{D}$.
     \begin{enumerate}
-        \item (Full confusability span for $D\le 3$, without trace
-              preservation.) If $D\le 3$ and $\E_K$ is positivity-improving,
+        \item If $D\le 3$ and $\E_K$ is positivity-improving,
               then $S(K)=\MN{D}$.
-        \item (Unconditional $D\le 5$ all-shot and regularized vanishing,
-              without trace preservation.) If $D\le 5$ and $\E_K$ is
+        \item If $D\le 5$ and $\E_K$ is
               positivity-improving, then $\dim_{\C} S(K)^\perp\le 8$, $\E_K$
               transmits no $k$-shot zero-error bit for any $k\in\N$, and hence
               $C_0(\E_K)=0$.
-        \item (Unconditional $D\le 5$ regularized dichotomy at $q(E)$.) If
+        \item If
               $1\le D\le 5$, $K$ is trace-preserving, and $E=\E_K$ has a
               full-rank fixed point, then either $C_0(E^n)>0$ for every
               $n\ge 0$, or $E$ is irreducible and primitive with
@@ -1994,14 +1713,11 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
               \end{align}
               $E^{q(E)}$ is positivity-improving, and $C_0(E^n)=0$ for every
               $n\ge q(E)$.
-        \item (Unconditional $D\le 7$ two-shot vanishing, without trace
-              preservation.) If $D\le 7$ and $\E_K$ is positivity-improving,
+        \item If $D\le 7$ and $\E_K$ is positivity-improving,
               then $\dim_{\C} S(K)^\perp\le 23$ and $\E_K$ transmits no
               two-shot zero-error bit.
     \end{enumerate}
-    Part~(3) is the regularized form of~\cite[Theorem~2]{Sanz2010Quantum} at the
-    exact threshold $q(E)$ for $1\le D\le 5$. For $D\ge 6$ the results below
-    exclude zero-error transmission only under further hypotheses;
+    Part~(3) is~\cite[Theorem~2]{Sanz2010Quantum} for $1\le D\le 5$. For $D\ge 6$
     see~\cite{gap:spwc10_zero_error_capacity}.
 \end{theorem}
 
@@ -2012,30 +1728,13 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
         thm:confusability_span_two_shot_codim_twenty_three,
         thm:regularized_zero_error_dichotomy_of,
         thm:kraus_transfer_map_block}
-    For~(1), if $D\le 2$ then
-    Theorem~\ref{thm:confusability_span_sharp_universal_lower_bound} gives
-    $\dim_{\C} S(K)^\perp\le (D-2)_+^2=0$; if $D=3$ then
-    Theorem~\ref{thm:confusability_span_kraus_rank_nullity_bound}(2) gives
-    $\dim_{\C} S(K)^\perp\le (3-2)^2+1-\lfloor\sqrt{4}\rfloor=0$. In either
-    case $\dim_{\C} S(K)=D^2$, so $S(K)=\MN{D}$.
-
-    For~(2), if $D\le 2$ then $\dim_{\C} S(K)^\perp=0\le 8$, while if
-    $3\le D\le 5$ then $\lfloor\sqrt{2D-2}\rfloor\ge 2$ and $(D-2)^2\le 9$, so
-    Theorem~\ref{thm:confusability_span_kraus_rank_nullity_bound}(2) yields
-    $\dim_{\C} S(K)^\perp\le 9+1-2=8$. Hence $D^2\le\dim_{\C} S(K)+8$, so
-    Theorem~\ref{thm:confusability_span_multishot_codim_eight} excludes $k$-shot zero-error bits for every $k\in\N$ and gives
-    $C_0(\E_K)=0$. Part~(3) follows from
-    Theorem~\ref{thm:regularized_zero_error_dichotomy_of} by applying~(2) to the
-    blocked family $K^{[n]}$, whose map is $\E_K^n$ by
-    Theorem~\ref{thm:kraus_transfer_map_block}.
-
-    For~(4), if $D\le 5$ then~(2) gives $\dim_{\C} S(K)^\perp\le 8\le 23$,
-    while if $6\le D\le 7$ then $\lfloor\sqrt{2D-2}\rfloor\ge 3$ and
-    $(D-2)^2\le 25$, so
-    Theorem~\ref{thm:confusability_span_kraus_rank_nullity_bound}(2) gives
-    $\dim_{\C} S(K)^\perp\le 25+1-3=23$. Thus $D^2\le\dim_{\C} S(K)+23$, and
-    Theorem~\ref{thm:confusability_span_two_shot_codim_twenty_three}(2)
-    excludes two-shot zero-error bits.
+    For $D\le 2$, $S(K)^\perp=0$ by Theorem~\ref{thm:confusability_span_sharp_universal_lower_bound}.
+    Theorem~\ref{thm:confusability_span_kraus_rank_nullity_bound}(2) bounds
+    $\dim_{\C} S(K)^\perp$ by $1+1-2=0$ for $D=3$, by $9+1-2=8$ for $3\le D\le 5$ and by $25+1-3=23$ for
+    $6\le D\le 7$. Theorem~\ref{thm:confusability_span_multishot_codim_eight} gives~(2), and
+    Theorem~\ref{thm:confusability_span_two_shot_codim_twenty_three}(2) gives~(4). Part~(3) is
+    Theorem~\ref{thm:regularized_zero_error_dichotomy_of}, with~(2) for the blocked families $K^{[n]}$ of map
+    $\E_K^n$ (Theorem~\ref{thm:kraus_transfer_map_block}).
 \end{proof}
 
 \begin{theorem}[Inertia of Hermitian matrices orthogonal to the confusability span]
@@ -2048,8 +1747,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \leanok
     \uses{def:positivity_improving_index, def:confusability_span}
     Let $D\in\N$, let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
-    $\MN{D}$ whose map $\E_K$ is positivity-improving (without assuming trace
-    preservation), and let $H\in\MN{D}$ be a nonzero Hermitian matrix satisfying
+    $\MN{D}$ whose map $\E_K$ is positivity-improving, and let $H\in\MN{D}$ be a nonzero Hermitian matrix satisfying
     $\tr(X H)=0$ for all $X\in S(K)$. Let $p$ and $q$ be the numbers of strictly
     positive and strictly negative eigenvalues of $H$, counted with
     multiplicity; these are the ranks of the positive and negative parts
@@ -2066,28 +1764,21 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 
 \begin{proof}\leanok
     \uses{thm:kraus_rank_lower_bound_positivity_improving}
-    Let $A\in S_1(K)$. Then $A^\dagger A\in S(K)$, so
-    $\tr(A^\dagger A H^+)=\tr(A^\dagger A H^-)$. Both sides are traces of
-    products of positive semidefinite matrices, and such a trace vanishes only if
-    the product does. Hence
+    For $A\in S_1(K)$, $A^\dagger A\in S(K)$ gives $\tr(A^\dagger A H^+)=\tr(A^\dagger A H^-)$, and each
+    trace vanishes only with the product. Hence
     \begin{align}
         A H^+=0 \iff A H^-=0,
         \label{eq:ch10_pos_neg_part_annihilation}
     \end{align}
-    and either equation implies $A H=0$.
-
-    For~(1), let $T$ be one of $H^+$ and $H^-$. The kernel of $A\mapsto A T$ on
-    $S_1(K)$ is contained in the kernel of $A\mapsto A H$, so
-    Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving}(2) gives
+    and both imply $AH=0$. For $T\in\{H^+,H^-\}$, the kernel of $A\mapsto AT$ on $S_1(K)$ thus lies in that of
+    $A\mapsto AH$, and Theorem~\ref{thm:kraus_rank_lower_bound_positivity_improving}(2) gives
     \begin{align}
         D+\rank(H)-1\le\dim_{\C} S_1(K)H\le\dim_{\C} S_1(K)T\le D\rank(T).
         \notag
     \end{align}
 
-    For~(2), if $p=0$, then~(\ref{eq:ch10_hermitian_inertia_bound}) reads
-    $D+q\le 1$, while $q=\rank(H)\ge 1$ and $D\ge 1$, a contradiction. If $p=1$, it
-    reads $D+q\le D\min(1,q)$, so $q=0$ and $D\le 0$, a contradiction. The
-    argument for $q$ is the same.
+    If $\min(p,q)\le 1$, then $p+q\le 1$ by~(\ref{eq:ch10_hermitian_inertia_bound}), so
+    $\min(p,q)=0$ and $D+p+q\le 1$, which is false.
 \end{proof}
 
 \begin{definition}[Projection-supported slice]
@@ -2109,8 +1800,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \uses{def:positivity_improving_index, def:confusability_span,
         def:block_proj_and_supported_slice}
     Let $D\in\N$, let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
-    $\MN{D}$ whose map $\E_K$ is positivity-improving (without assuming trace
-    preservation), and write $W=S(K)^\perp$. For every $P\in\MN{D}$ and every
+    $\MN{D}$ whose map $\E_K$ is positivity-improving, and write $W=S(K)^\perp$. For every $P\in\MN{D}$ and every
     $B\in S_1(K)$,
     \begin{align}
         \dim_{\C} W_P
@@ -2124,17 +1814,13 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 \begin{proof}\leanok
     \uses{thm:confusability_span_rank_obstructions,
         thm:determinantal_rank_avoiding_subspace_bound}
-    Let $m=\rank(P)$ and $V=(K^\dagger)^\perp$, which avoids rank one.
-    Consider left multiplication $f(Z)=(B P)Z=B Z$ on $W_P$. Every
-    $Z\in W_P$ satisfies $Z=P Z=Z P$, so $\ran(f)\subseteq V\cap\ran(C\mapsto(B P)C P)$
-    avoids rank one, giving $\dim_{\C}\ran(f)\le(\rank(B P)-1)_+(m-1)_+$ by
-    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2).
-    Picking a linear projection $Q$ onto $\ker(B P)\cap\ran(P)$ of rank
-    $m-\rank(B P)$ gives $\ker(f)\subseteq W\cap\ran(C\mapsto Q C P)$, which
-    avoids rank two by
-    Theorem~\ref{thm:confusability_span_rank_obstructions} and therefore has
-    dimension at most $(m-\rank(B P)-2)_+(m-2)_+$. Rank-nullity on $W_P$
-    yields~(\ref{eq:ch10_slice_rank_nullity}).
+    Let $m=\rank(P)$ and $V=(K^\dagger)^\perp$, which avoids rank one. As $Z=PZ=ZP$ on $W_P$, the map
+    $f(Z)=BZ$ has range in $V\cap\ran(C\mapsto BPCP)$, so
+    $\dim_{\C}\ran(f)\le(\rank(BP)-1)_+(m-1)_+$ by
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2). With $Q$ a projection onto
+    $\ker(BP)\cap\ran(P)$, of rank $m-\rank(BP)$, its kernel lies in $W\cap\ran(C\mapsto QCP)$, which avoids
+    rank two (Theorem~\ref{thm:confusability_span_rank_obstructions}), so
+    $\dim_{\C}\ker(f)\le(m-\rank(BP)-2)_+(m-2)_+$.
 \end{proof}
 
 \begin{definition}[Adjoint Kraus span]
@@ -2161,8 +1847,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \uses{def:positivity_improving_index, def:confusability_span,
         def:conj_kraus_span}
     Let $D,N\in\N$, let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
-    $\MN{D}$ whose map $\E_K$ is positivity-improving (without assuming trace
-    preservation), and write $W=S(K)^\perp$ and $V=(S_1(K)^\dagger)^\perp$.
+    $\MN{D}$ whose map $\E_K$ is positivity-improving, and write $W=S(K)^\perp$ and $V=(S_1(K)^\dagger)^\perp$.
     \begin{enumerate}
         \item Every nonzero matrix $M\in V$ satisfies $\rank(M)>1$, and for
               every $A\in S_1(K)$ and $Z\in W$ we have $A Z\in V$.
@@ -2184,30 +1869,16 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \uses{thm:confusability_span_unital_star,
         thm:confusability_span_rank_obstructions,
         thm:determinantal_rank_avoiding_subspace_bound}
-    For~(1), if a rank-one matrix $M=\ketbra{u}{v}$ lay in $V$, then
-    $0=\tr(K_i^\dagger M)=\langle K_i v,u\rangle$ for all $i\in\iota$,
-    contradicting $\spn_{\C}\{K_i v : i\in\iota\}=\C^D$ from positivity
-    improvement. For $A\in S_1(K)$ and $Z\in W$, cyclicity of the trace gives
-    $\tr(K_i^\dagger A Z)=0$ because $K_i^\dagger A\in S(K)$, so $A Z\in V$.
+    For~(1), $\ketbra{u}{v}\in V$ would give $\langle K_i v,u\rangle=0$ for all $i$, against
+    $\spn_{\C}\{K_i v\}=\C^D$; and $K_i^\dagger A\in S(K)$ gives $\tr(K_i^\dagger AZ)=0$ for $Z\in W$.
+    For~(2), sum $\ketbra{e_\alpha}{e_\alpha}$ over an orthonormal basis of $E$.
 
-    For~(2), an orthonormal basis $(e_\alpha)$ of $E$ defines
-    $P=\sum_\alpha \ketbra{e_\alpha}{e_\alpha}$, which is Hermitian,
-    idempotent, of rank $\dim_{\C} E$, and satisfies $\ran(P)=E$.
-
-    For~(3), set $W_2=W\cap\ran(C\mapsto X C Y^\dagger)$ and consider left
-    multiplication $f(Z)=B Z$ on $W_2$. By~(1),
-    $\ran(f)\subseteq V\cap\ran(C\mapsto (B X)C Y^\dagger)$ avoids rank one, so
-    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) with $t=1$
-    yields $\dim_{\C}\ran(f)\le(b-1)_+(y-1)_+$. Let $P_0$ be the orthogonal
-    projection onto $\ran(X)\cap\ker(B)$, whose dimension is $x-b$ by
-    rank-nullity of $B$ restricted to $\ran(X)$. Every $Z\in\ker(f)$ satisfies
-    $\ran(Z)\subseteq\ran(X)\cap\ker(B)$ and hence $Z=P_0 Z$, placing
-    $\ker(f)\subseteq W\cap\ran(C\mapsto P_0 C Y^\dagger)$; because $W$ avoids
-    rank at most two
-    (Theorem~\ref{thm:confusability_span_rank_obstructions}),
-    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2) with $t=2$
-    yields $\dim_{\C}\ker(f)\le(x-b-2)_+(y-2)_+$. Rank-nullity on $W_2$ gives
-    (\ref{eq:ch10_asym_slice_left}).
+    For~(3), let $f(Z)=BZ$ on $W\cap\ran(C\mapsto XCY^\dagger)$. Its range lies in
+    $V\cap\ran(C\mapsto BXCY^\dagger)$, so $\dim_{\C}\ran(f)\le(b-1)_+(y-1)_+$ by~(1) and
+    Theorem~\ref{thm:determinantal_rank_avoiding_subspace_bound}(2). Its kernel lies in
+    $W\cap\ran(C\mapsto P_0CY^\dagger)$, $P_0$ the projection onto $\ran(X)\cap\ker(B)$, of rank $x-b$. As $W$
+    avoids rank at most two (Theorem~\ref{thm:confusability_span_rank_obstructions}),
+    $\dim_{\C}\ker(f)\le(x-b-2)_+(y-2)_+$.
 \end{proof}
 
 \begin{theorem}[Gauge equivalence to trace preservation]
@@ -2217,8 +1888,7 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
     \uses{def:positivity_improving_index, def:regularized_zero_error_capacity,
         def:confusability_span, def:trace_preserving}
     Let $D\in\N$ and let $K=(K_i)_{i\in\iota}$ be a finite Kraus family on
-    $\MN{D}$ whose map $\E_K$ is positivity-improving (without assuming trace
-    preservation). There exists a trace-preserving finite Kraus family
+    $\MN{D}$ whose map $\E_K$ is positivity-improving. There exists a trace-preserving finite Kraus family
     $\tilde K$ on $\MN{D}$ whose map $\E_{\tilde K}$ is positivity-improving,
     with the same Kraus rank, the same $\dim_{\C} S(\tilde K)=\dim_{\C} S(K)$,
     the same $\dim_{\C} S(\tilde K)^\perp=\dim_{\C} S(K)^\perp$, and
@@ -2227,20 +1897,11 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 
 \begin{proof}\leanok
     \uses{thm:confusability_span_unital_star, thm:confusability_span_kshot_char}
-    Set $G=\sum_{i\in\iota} K_i^\dagger K_i$. Because $\E_K$ is
-    positivity-improving, every nonzero $v\in\C^D$ satisfies
-    $\bra{v}G\ket{v}=\sum_i\|K_i v\|_2^2>0$, so $G>0$ is strictly positive
-    definite. Spectral decomposition gives positive definite Hermitian inverses
-    $R=G^{-1/2}$ and $S=G^{1/2}$ with $R S=S R=\Id$ and $R G R=\Id$; setting
-    $\tilde K_i=K_i R$ yields $\sum_i\tilde K_i^\dagger\tilde K_i=R G R=\Id$,
-    so $\tilde K$ is trace-preserving. Right multiplication by $R$ is a linear
-    automorphism preserving Kraus rank and positivity improvement, congruence
-    $A\mapsto R A R$ gives $S(\tilde K)=R S(K) R$ and
-    $S(\tilde K)^\perp=S S(K)^\perp S$ (preserving both dimensions), and for
-    $k\ge 1$ the invertible tensor factor $S^{\otimes k}$ (with inverse
-    $R^{\otimes k}$) preserves $k$-shot orthogonal pure states via
-    Theorem~\ref{thm:confusability_span_kshot_char}, while $k=0$ fails for both
-    maps.
+    Positivity improvement makes $G=\sum_i K_i^\dagger K_i$ positive definite, and
+    $\tilde K_i=K_iG^{-1/2}$ is trace-preserving, positivity-improving and of the same Kraus rank, with
+    $S(\tilde K)=G^{-1/2}S(K)G^{-1/2}$ and $S(\tilde K)^\perp=G^{1/2}S(K)^\perp G^{1/2}$. For $k\ge 1$,
+    $(G^{1/2})^{\otimes k}$ carries the states of Theorem~\ref{thm:confusability_span_kshot_char} for $K$ to
+    those for $\tilde K$; for $k=0$ there are none.
 \end{proof}
 
 \begin{lemma}[Hermitian parts, projections, and confusability-span identities]
@@ -2285,15 +1946,10 @@ positivity-improving power $\E_K^n$, with $K$ replaced by $K^{[n]}$.
 
 \begin{proof}\leanok
     \uses{thm:confusability_span_unital_star}
-    For the Hermitian part, the real-linear map
-    $X\mapsto\tfrac{1}{2i}(X-X^\dagger)$ on $T$, a real space of dimension
-    $2\dim_{\C} T$, has range $T_H$ (it sends $iX$ to $X$ for $X\in T_H$) and
-    kernel $T_H$, so $2\dim_{\C} T=2\dim_{\R} T_H$. Part~(2) combines
-    rank-nullity, nondegeneracy of the trace pairing, star-closure of $S(K)$
-    (Theorem~\ref{thm:confusability_span_unital_star}), and the real-linear
-    conjugate-transpose involution on matrix subspaces. Part~(3) follows from
-    rank-nullity on the restriction of $A$ to $\ran(\Id-P)$, since $A$
-    vanishes on $\ran(P)$.
+    For~(1), the real-linear map $X\mapsto\tfrac{1}{2i}(X-X^\dagger)$ on $T$ has range and kernel $T_H$, so
+    $2\dim_{\C} T=2\dim_{\R} T_H$. Part~(2) is rank-nullity, nondegeneracy of the trace pairing and
+    star-closure of $S(K)$ (Theorem~\ref{thm:confusability_span_unital_star}). For~(3), $A=A(\Id-P)$ has
+    full rank on $\ran(\Id-P)$.
 \end{proof}
 
 \begin{lemma}[Simultaneous congruence]

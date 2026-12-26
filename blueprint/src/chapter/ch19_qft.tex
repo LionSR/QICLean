@@ -3,14 +3,21 @@
 
 This chapter writes the quantum Fourier transform on $n$ qudits of dimension $d$ as a
 unitary circuit of one- and two-qudit gates, in the form of
-\cite[Fig.~5.1]{NielsenChuang2010}, and proves that its Kraus operator is the Fourier
-matrix. The proof is given once, for every order of the gates in which each controlled
+\cite[Fig.~5.1]{NielsenChuang2010}, for every order of the gates in which each controlled
 phase acts after the Fourier gate on its target and before the Fourier gate on its
 control. Scheduling the gates by time in $2n-1$ layers of disjoint gates, followed by
-one layer of swaps, is such an order, and gives a circuit of depth at most $2n$ with
-the same gates. The qubit circuit of \cite[Fig.~5.1]{NielsenChuang2010} is the case
-$d=2$, with the depth and gate counts unchanged. The chapter uses the circuits of
+one layer of swaps, is such an order, and gives a circuit of depth at most $2n$. The
+chapter uses the circuits of
 Chapter~\ref{ch:circuits} on the geometry of sites and pairs.
+
+In the circuits time runs to the right, and the box $R_k$ joined to a
+dot is the controlled phase of order $k$ with its control at the dot.
+
+\begin{tntensors}
+    \tndeclare[circuit]{F_d}{op, blue}
+    \tndeclare[circuit]{R}{op, yellow}
+    \tndeclare[circuit]{U}{op, orange}
+\end{tntensors}
 
 \section{Qudits and gates}
 \label{sec:qft_qubits}
@@ -47,12 +54,10 @@ Chapter~\ref{ch:circuits} on the geometry of sites and pairs.
     $H_{yx}=(-1)^{xy}/\sqrt2$; the phase gate is
     $R_k=\operatorname{diag}(1,e^{2\pi i/2^k})$, and the controlled gate of a matrix $U$
     is the controlled element $C(p,x)=px+(1-p)$ of $p=\lvert1\rangle\langle1\rvert\otimes1$
-    and $x=1\otimes U$,
-    \begin{align}
-        C(p,x)&=\lvert0\rangle\langle0\rvert\otimes1+\lvert1\rangle\langle1\rvert\otimes U,
-        \notag
-    \end{align}
-    the control first.
+    and $x=1\otimes U$, the control first,
+    \begin{tnmath}
+        \[ C(p,x) = \circuit{ & \bullet & \\ & U & } = \circuit{ & \lvert0\rangle\langle0\rvert & \\ & & } + \circuit{ & \lvert1\rangle\langle1\rvert & \\ & U & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The gates are unitary]
@@ -71,9 +76,8 @@ Chapter~\ref{ch:circuits} on the geometry of sites and pairs.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:weyl_fourier}
-    For $d\geq1$, $F_d$ is unitary by Lemma~\ref{lem:weyl_fourier}, since $e^{2\pi i/d}$ is a
-    primitive $d$-th root of unity; for $d=0$ there is nothing to prove. A diagonal matrix of phases is unitary.
-    The controlled gate of a unitary matrix is block diagonal with unitary blocks, and
+    For $d\geq1$ the matrix $F_d$ is unitary by Lemma~\ref{lem:weyl_fourier}, as $e^{2\pi i/d}$ is a primitive $d$-th
+    root of unity; for $d=0$ it is empty. Phases are diagonal, controlled gates block diagonal with unitary blocks, and
     $F^\dagger=F$, $F^2=1$.
 \end{proof}
 
@@ -107,10 +111,9 @@ Chapter~\ref{ch:circuits} on the geometry of sites and pairs.
     \leanok
     \uses{def:qft_gate_table}
     The Fourier matrix on $n$ qudits is unitary, and
-    \begin{align}
+    \begin{align*}
         F_{yx}&=d^{-n/2}\,e^{2\pi i\langle y\rangle\langle x\rangle/d^n}.
-        \label{eq:qft_dft_entries}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:qft_gates_unitary, thm:gate_inv_sqrt_two}
@@ -142,9 +145,7 @@ Chapter~\ref{ch:circuits} on the geometry of sites and pairs.
     \lean{QuantumCircuit.Qudit.prod_gateOp_core, QuantumCircuit.Qudit.prod_gateOp_eq_dft}
     \leanok
     \uses{def:qft_order}
-    Every admissible order of the Fourier and controlled phase gates computes the quantum
-    Fourier transform, with the qudits in reverse order until the swaps restore it.
-    Precisely, let a sequence of the Fourier and controlled phase cells contain each of
+    Let a sequence of the Fourier and controlled phase cells contain each of
     them once and be admissible from the empty set. The product of the placed gates along it, the
     first on the right, has the entry $F_{\bar yx}$ at $(y,x)$, where
     $\bar y_i=y_{n-1-i}$. Followed by the swaps, the product is $F$, the Fourier matrix of
@@ -152,23 +153,19 @@ Chapter~\ref{ch:circuits} on the geometry of sites and pairs.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:circuits_local_gate_unitary, lem:qft_gates_unitary, lem:qft_dft}
-    Follow the column $e_x$ of a basis vector. After a prefix of the sequence the
-    column is the product state in which every transformed qudit $k$ carries
-    $d^{-1/2}\sum_ce^{2\pi i\,c\,\theta_k}\lvert c\rangle$ and every other qudit its
-    input digit $x_k$. The Fourier gate on a qudit $a$ still in its basis state gives
-    it the phase $\theta_a=x_a/d$, by Lemma~\ref{lem:circuits_local_gate_unitary}. The
-    controlled phase $(j,i)$ is diagonal; since its control $j$ is still in the basis
-    state $x_j$ and its target $i$ is transformed, it adds $x_jd^{-(j-i+1)}$ to
-    $\theta_i$. Hence after the whole sequence
+    By Lemma~\ref{lem:circuits_local_gate_unitary} the gates act on a basis vector $e_x$ as
+    \begin{tnmath}
+        \[ \circuit{ |x_a\rangle & F_d & } = \circuit{ |\theta_a\rangle & & }\,,\quad \theta_a=\frac{x_a}d\,, \qquad\qquad
+            \circuit{ |\theta_i\rangle & R_{j-i+1} & \\ |x_j\rangle & \bullet & } = \circuit{ |\theta_i+x_jd^{-(j-i+1)}\rangle & & \\ |x_j\rangle & & }\,, \]
+    \end{tnmath}
+    with $\lvert\theta\rangle=d^{-1/2}\sum_ce^{2\pi i\,c\,\theta}\lvert c\rangle$, since a controlling qudit is
+    not yet transformed. In any admissible order they give
     \begin{align}
         \theta_k&=\frac{x_k}d+\sum_{j>k}\frac{x_j}{d^{j-k+1}},
         \notag
     \end{align}
-    independently of the order, and the entry at $y$ is
-    $d^{-n/2}\prod_ke^{2\pi i\,y_k\theta_k}$. The sum $\sum_ky_k\theta_k$ differs from
-    $\langle\bar y\rangle\langle x\rangle/d^n$ by an integer: the terms
-    $x_jy_kd^{j-k-1}$ with $j<k$ omitted from it are integers. The swap of $k$ and
-    $n-1-k$ exchanges the two coordinates, so the swaps reverse the order of the
+    and the entry $d^{-n/2}\prod_ke^{2\pi i\,y_k\theta_k}$ at $y$. Here $\sum_ky_k\theta_k$ differs from
+    $\langle\bar y\rangle\langle x\rangle/d^n$ by the integers $x_jy_kd^{k-j-1}$, $j<k$. The swaps reverse the
     qudits.
 \end{proof}
 
@@ -191,6 +188,11 @@ Chapter~\ref{ch:circuits} on the geometry of sites and pairs.
     admissible and contains each Fourier and controlled phase cell once, $n(n+1)/2$
     cells in all. The Fourier circuit is the textbook circuit followed by the swaps,
     one per layer.
+    For $n=4$,
+    \begin{tnmath}
+        \[ \circuit{ 0 : qubit & F_d & R_2 & R_3 & R_4 & & & & & & & \times & & \\ 1 : qubit & & \bullet & & & F_d & R_2 & R_3 & & & & & \times & \\
+                2 : qubit & & & \bullet & & & \bullet & & F_d & R_2 & & & \times & \\ 3 : qubit & & & & \bullet & & & \bullet & & \bullet & F_d & \times & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[The textbook circuit computes the Fourier transform]
@@ -225,9 +227,8 @@ Chapter~\ref{ch:circuits} on the geometry of sites and pairs.
 \begin{proof}\leanok
     \uses{lem:circuits_seq, thm:circuits_of_cells, def:qft_gate_table,
         thm:circuits_cost_subadditive}
-    Every layer holds one unitary gate of cost $1$ and has one outcome, so by
-    Lemma~\ref{lem:circuits_seq} the gate count is the number of layers, and the depth
-    is at most the gate count.
+    Every layer holds one unitary gate of cost $1$, with one outcome, so the gate count is the number of
+    layers (Lemma~\ref{lem:circuits_seq}) and bounds the depth.
 \end{proof}
 
 \section{The Fourier transform in linear depth}
@@ -250,6 +251,12 @@ Chapter~\ref{ch:circuits} on the geometry of sites and pairs.
     $2n-1$. The scheduled circuit is the sequence of the layers of the gates at the
     times $0,\dots,2n-2$, followed by the layer of all swaps. The order of the times is
     admissible: $2i<i+j<2j$ for $i<j$.
+    For $n=4$, with dashed lines between the times,
+    \begin{tnmath}
+        \[ \circuit{ 0 : qubit & F_d & R_2 & & R_3 & & R_4 & & & & & \times & & \\ 1 : qubit & & \bullet & F_d & & R_2 & & & R_3 & & & & \times & \\
+                2 : qubit & & & & \bullet & \bullet & & F_d & & R_2 & & & \times & \\ 3 : qubit & & & & & & \bullet & & \bullet & \bullet & F_d & \times & & \\
+                : cut, gray, dashes \on (2.5,1)..(2.5,4) \\ : cut, gray, dashes \on (3.5,1)..(3.5,4) \\ : cut, gray, dashes \on (5.5,1)..(5.5,4) \\ : cut, gray, dashes \on (7.5,1)..(7.5,4) \\ : cut, gray, dashes \on (9.5,1)..(9.5,4) \\ : cut, gray, dashes \on (10.5,1)..(10.5,4) \\ : cut, gray, dashes \on (11.5,1)..(11.5,4) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[The scheduled circuit computes the Fourier transform in depth $2n$]
@@ -266,12 +273,7 @@ Chapter~\ref{ch:circuits} on the geometry of sites and pairs.
 \begin{proof}\leanok
     \uses{thm:circuits_of_cells, lem:circuits_seq, thm:qft_order, thm:qft_cost,
         thm:circuits_cost_subadditive}
-    By Theorem~\ref{thm:circuits_of_cells} the Kraus operator of a layer is the
-    product of the placements of its gates, in any order; ordering each layer as its
-    time class, the product of the layers is the product along the concatenation of
-    the time classes, followed by the swaps, and Theorem~\ref{thm:qft_order} applies.
-    The time classes partition the Fourier and controlled phase cells, so the gate
-    count is the number of these cells plus $\lfloor n/2\rfloor$, as for the Fourier
-    circuit. Each of the $2n$ layers has depth at most $1$, and the depth of a sequence
-    is at most the sum of the depths of its layers; for $n=0$ the only layer is empty.
+    A layer is the product of its gates in any order (Theorem~\ref{thm:circuits_of_cells}), so
+    Theorem~\ref{thm:qft_order} applies to the concatenated time classes, followed by the swaps. The time classes
+    partition the Fourier and controlled phase cells; with the swaps there are $2n$ layers of depth at most $1$.
 \end{proof}

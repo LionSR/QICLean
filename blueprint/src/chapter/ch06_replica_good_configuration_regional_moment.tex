@@ -1,5 +1,10 @@
 \section{Regional moments of the good-copy density}
 \label{sec:replica_good_configuration_regional_moment}
+\begin{tntensors}
+    \tndeclare{\Omega}{state, green, wide=2}
+    \tndeclare{H}{gate, orange, wide=2}
+    \tndeclare{\sigma_U}{gate, green}
+\end{tntensors}
 
 \begin{theorem}[Regional observable identity]
 \label{thm:replica_good_configuration_regional_expectation}
@@ -21,12 +26,14 @@ All coordinate changes are induced by the chosen bipartite decomposition.
 This is the regional reduction in
 \cite[Section~8, lines~550--560]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:replica_good_configuration_physical_expectation,thm:partial_trace_tensor_power_reindex}
-First trace the auxiliary coordinates, then trace the good copies of
-$T$. The tensor-product partial-trace identity gives
-$\sigma_U^{\otimes m}$.
+\begin{proof}\leanok
+    \uses{thm:replica_good_configuration_physical_expectation,thm:partial_trace_tensor_power_reindex}
+    Trace the auxiliary coordinates, then the good copies of $T$; this leaves
+    $\|w\|^2\sigma_U^{\otimes m}$. For $m=2$, with the first copy of $U$ drawn on the right,
+    \begin{tnmath}
+    \[ \tn{ \bar\Omega : down & & \bar\Omega : down & \\ | & H & & | \\ \Omega & & \Omega & }
+    = \tn[trace=y]{ H & \\ \sigma_U & \sigma_U }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Signed regional label moments]
@@ -39,7 +46,6 @@ of $U^{\otimes m}$. For every real $a$,
  \operatorname{Tr}\bigl(\rho_G(e^{aF_{U,m}}\otimes I)\bigr)
  =\|w\|^2\operatorname{Tr}(\sigma_U^{\otimes m}e^{aF_{U,m}}).
 \end{align*}
-The component may vanish; no division by its mass is involved.
 \end{theorem}
 \begin{proof}
 \leanok

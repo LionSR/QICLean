@@ -12,6 +12,14 @@ two results are the matrix steps in the decomposition of a gate of constant
 size into elementary gates in~\cite[caption of Fig.~1 and paragraph ``The
 sequential-RG circuit'']{Malz2024Preparation}.
 
+\begin{tntensors}
+    \tndeclare[circuit]{v,v',w,w',x,y,xy,vwv',vwv'w'}{op, yellow}
+    \tndeclare[circuit]{\mathcal D_A,R_t}{op, blue}
+    \tndeclare[circuit]{A,P,G}{op, orange}
+    \tndeclare[circuit]{V}{op, yellow}
+    \tndeclare[circuit]{R_P,-R_{VV^\dagger}}{op, blue}
+\end{tntensors}
+
 \section{Real square roots in the complex numbers}
 \label{sec:gate_complex_sqrt}
 
@@ -52,11 +60,9 @@ sequential-RG circuit'']{Malz2024Preparation}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gate_ofreal_sqrt_sq}
-    For $x>0$, $\sqrt x>0$, so its inverse is nonzero and $c_x\sqrt x=\sqrt x\,c_x=1$.
-    For $x\geq0$, $(\sqrt x)^2=x$ (Theorem~\ref{thm:gate_ofreal_sqrt_sq}) gives
-    $c_x\cdot c_x=x^{-1}$, hence $c_x^nc_x^nx^n=(c_x\cdot c_x\cdot x)^n=1$ for $x>0$. The
-    number $c_x$ is real, so conjugation fixes it, and $\sqrt{x^n}=(\sqrt x)^n$ for $x\geq0$
-    by induction on $n$. The identities for $c$ are those at $x=2$.
+    As $(\sqrt x)^2=x$ (Theorem~\ref{thm:gate_ofreal_sqrt_sq}), $c_x\cdot c_x=x^{-1}$, and
+    $c_x^nc_x^nx^n=(c_x\cdot c_x\cdot x)^n=1$ for $x>0$. Moreover $c_x$ is real and
+    $\sqrt{x^n}=(\sqrt x)^n$. For $c$ take $x=2$.
 \end{proof}
 
 \section{Two-level operators}
@@ -115,16 +121,10 @@ sequential-RG circuit'']{Malz2024Preparation}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gate_two_level_entries}
-    For the product, fix $x,y$. If $x,y\in\{a,b\}$, the sum
-    $\sum_zG_{ab}(g)_{xz}G_{ab}(h)_{zy}$ has only the terms $z=a$ and $z=b$,
-    by Theorem~\ref{thm:gate_two_level_entries}, and these give
-    $(gh)_{\iota_a(x)\,\iota_a(y)}$. If $x\notin\{a,b\}$ or
-    $y\notin\{a,b\}$, one of the two factors has the entries of the identity
-    and the sum collapses to $\delta_{xy}$. The identities for $1$ and for
-    the adjoint are entrywise, the formula for a list follows by induction on
-    its length, and unitarity follows from
-    $G_{ab}(g)^\dagger G_{ab}(g)=G_{ab}(g^\dagger g)=1$ and the same
-    computation in the other order.
+    By Theorem~\ref{thm:gate_two_level_entries}, for $x,y\in\{a,b\}$ the sum
+    $\sum_zG_{ab}(g)_{xz}G_{ab}(h)_{zy}$ has only the terms $z=a,b$, which give
+    $(gh)_{\iota_a(x)\,\iota_a(y)}$; otherwise one factor has the entries of the identity and the sum is
+    $\delta_{xy}$. Unitarity is $G_{ab}(g)^\dagger G_{ab}(g)=G_{ab}(g^\dagger g)=1$.
 \end{proof}
 
 \begin{theorem}[Action of a two-level operator]
@@ -158,10 +158,8 @@ sequential-RG circuit'']{Malz2024Preparation}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gate_two_level_entries}
-    Order the basis so that $a,b$ come first. By
-    Theorem~\ref{thm:gate_two_level_entries} the matrix of $G_{ab}(g)$ is then
-    block diagonal with blocks $g$ and $1$, and the determinant does not
-    depend on the order of the basis.
+    With $a,b$ first in the basis, the matrix is block diagonal with blocks $g$ and $1$ by
+    Theorem~\ref{thm:gate_two_level_entries}.
 \end{proof}
 
 \begin{definition}[Rotations and phases]
@@ -200,11 +198,9 @@ sequential-RG circuit'']{Malz2024Preparation}.
     $|\nu|=1$.
 \end{theorem}
 \begin{proof}\leanok
-    The identities are verified entry by entry; the product formula is the
-    formula for the real and imaginary parts of $zw$. For $|z|=1$,
-    $R(z)^\dagger R(z)=R(\overline zz)=R(1)=1$, and likewise in the other
-    order. For $D(\nu)$, $J$ and $Q$ the two products with the adjoint are
-    computed entry by entry, using $\overline\nu\nu=1$ for $D(\nu)$.
+    The identities are entrywise; the product formula is that for $zw$. For $|z|=1$,
+    $R(z)^\dagger R(z)=R(\overline zz)=1$. For $J$, $Q$ and $D(\nu)$, with $\overline\nu\nu=1$, multiply by
+    the adjoint.
 \end{proof}
 
 \begin{theorem}[Squares as commutators]
@@ -327,15 +323,10 @@ sequential-RG circuit'']{Malz2024Preparation}.
 \begin{proof}\leanok
     \uses{thm:gate_two_level_algebra, thm:gate_special_two,
         thm:gate_two_level_det}
-    Items (1)--(3) concatenate lists of factors; the last part of (3) uses
-    the product formula for a list in
-    Theorem~\ref{thm:gate_two_level_algebra}. For (4), the adjoint of a
-    product is the product of the adjoints in the reverse order, with
-    $G_{ab}(g)^\dagger=G_{ab}(g^\dagger)$ and $g^\dagger$ again a rotation or
-    phase of unit modulus (Theorems~\ref{thm:gate_two_level_algebra}
-    and~\ref{thm:gate_special_two}). Each factor is unitary, and has
-    determinant $\det g_j=1$ by Theorems~\ref{thm:gate_two_level_det}
-    and~\ref{thm:gate_special_two}.
+    For (1)--(3) concatenate the lists, with Theorem~\ref{thm:gate_two_level_algebra}. For (4) reverse the
+    list: $G_{ab}(g)^\dagger=G_{ab}(g^\dagger)$, and $g^\dagger$ is a rotation or phase of unit modulus
+    (Theorem~\ref{thm:gate_special_two}). Factors are unitary of determinant $\det g_j=1$
+    (Theorem~\ref{thm:gate_two_level_det}).
 \end{proof}
 
 \begin{definition}[Operators fixing the basis vectors outside a set]
@@ -362,10 +353,8 @@ sequential-RG circuit'']{Malz2024Preparation}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gate_two_level_entries}
-    For the product, if $x\notin T$ then $X_{xz}=\delta_{xz}$ for all $z$, so
-    $(XY)_{xy}=Y_{xy}=\delta_{xy}$; the case $y\notin T$ is symmetric. The
-    statement for $G_{ab}(g)$ is Theorem~\ref{thm:gate_two_level_entries}.
-    The other two statements are immediate from the definition.
+    If $x\notin T$ then $X_{xz}=\delta_{xz}$, so $(XY)_{xy}=Y_{xy}=\delta_{xy}$; $y\notin T$ is symmetric.
+    For $G_{ab}(g)$ see Theorem~\ref{thm:gate_two_level_entries}.
 \end{proof}
 
 \begin{theorem}[Eliminating one coordinate of a pair]
@@ -379,13 +368,10 @@ sequential-RG circuit'']{Malz2024Preparation}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gate_unit_sqrt, thm:gate_rot_diag_unitary}
-    If $y=0$ take $k=0$. If $y\neq0$ and $x=0$ take $g=Q=R(-i)$
-    (Theorem~\ref{thm:gate_rot_diag_unitary}). Otherwise write $x=|x|p$ and
-    $y=|y|q$ with $|p|=|q|=1$, choose $\nu$ with $|\nu|=1$ and
-    $\nu^2=\overline pq$ by Theorem~\ref{thm:gate_unit_sqrt}, so that
-    $\overline\nu q=\nu p$, and put $r=\sqrt{|x|^2+|y|^2}$ and
-    $z=(|x|-i|y|)/r$, so that $|z|=1$. Then $g=R(z)D(\nu)$ has
-    $g_{10}=-|y|\nu/r$ and $g_{11}=|x|\overline\nu/r$, and
+    For $y=0$ take $k=0$, and for $x=0\neq y$ take $g=Q=R(-i)$ (Theorem~\ref{thm:gate_rot_diag_unitary}).
+    Otherwise write $x=|x|p$ and $y=|y|q$, choose $|\nu|=1$ with $\nu^2=\overline pq$ by
+    Theorem~\ref{thm:gate_unit_sqrt}, so that $\overline\nu q=\nu p$, and put $r=\sqrt{|x|^2+|y|^2}$ and
+    $z=(|x|-i|y|)/r$. Then $g=R(z)D(\nu)$ has $g_{10}=-|y|\nu/r$ and $g_{11}=|x|\overline\nu/r$, so
     $g_{10}x+g_{11}y=\bigl(-|x||y|\nu p+|x||y|\overline\nu q\bigr)/r=0$.
 \end{proof}
 
@@ -402,16 +388,11 @@ sequential-RG circuit'']{Malz2024Preparation}.
 \begin{proof}\leanok
     \uses{thm:gate_two_level_elim, thm:gate_two_level_word_closure,
         thm:gate_fixes_outside, thm:gate_two_level_action}
-    By induction on $R$. For $R=\emptyset$ take $W=1$. For $R\cup\{b\}$ with
-    $b\notin R$ and $b\neq a$, let $W$ be the word for $R$ and choose
-    $g=g_1\cdots g_k$, $k\leq2$, by Theorem~\ref{thm:gate_two_level_elim}
-    with $g_{10}(WX)_{aa}+g_{11}(WX)_{ba}=0$. Put $W'=G_{ab}(g)W$. It is a
-    two-level word of length at most $2+2|R|$
-    (Theorem~\ref{thm:gate_two_level_word_closure}) and fixes the basis
-    vectors outside $R\cup\{a,b\}$ (Theorem~\ref{thm:gate_fixes_outside}).
-    By Theorem~\ref{thm:gate_two_level_action}, the row of $W'X$ at $b$ is
-    $g_{10}(WX)_{a\,\cdot}+g_{11}(WX)_{b\,\cdot}$, which vanishes in the
-    column $a$, and the rows at $c\in R$ are those of $WX$.
+    Induct on $R$. Given $W$ for $R$ and $b\notin R\cup\{a\}$, choose $g=g_1\cdots g_k$, $k\leq2$, with
+    $g_{10}(WX)_{aa}+g_{11}(WX)_{ba}=0$ by Theorem~\ref{thm:gate_two_level_elim}, and put $W'=G_{ab}(g)W$
+    (Theorems~\ref{thm:gate_two_level_word_closure}, \ref{thm:gate_fixes_outside}). By
+    Theorem~\ref{thm:gate_two_level_action} the row of $W'X$ at $b$ is
+    $g_{10}(WX)_{a\,\cdot}+g_{11}(WX)_{b\,\cdot}$, and the rows at $c\in R$ are those of $WX$.
 \end{proof}
 
 \begin{theorem}[Givens decomposition]
@@ -430,32 +411,17 @@ sequential-RG circuit'']{Malz2024Preparation}.
         thm:gate_fixes_outside, thm:gate_two_level_action,
         thm:gate_two_level_det, thm:gate_two_level_algebra,
         thm:gate_special_two}
-    By induction on $T$. If $T=\emptyset$, then $X=1$
-    (Theorem~\ref{thm:gate_fixes_outside}). For $T\cup\{a\}$ with
-    $a\notin T$, Theorem~\ref{thm:gate_column_elim} gives a two-level word
-    $W$ of length at most $2|T|$, fixing the basis vectors outside
-    $T\cup\{a\}$, such that $Y=WX$ has $Y_{ca}=0$ for all $c\neq a$. The
-    matrix $Y$ is unitary with $\det Y=1$ and fixes the basis vectors
-    outside $T\cup\{a\}$. Put $\lambda=Y_{aa}$. The column of $Y$ at $a$ is
-    $\lambda\ket a$, so $|\lambda|=1$, and orthogonality of the columns gives
-    $Y_{ac}=0$ for $c\neq a$.
-
-    If $T=\emptyset$, then $Y$ is diagonal with the entry $\lambda$ at $a$
-    and $1$ elsewhere, so $\lambda=\det Y=1$, $Y=1$ and
-    $X=W^\dagger$. Otherwise choose $b\in T$ and put
-    $Z=G_{ab}(D(\overline\lambda))Y$. By
-    Theorem~\ref{thm:gate_two_level_action}, $Z$ fixes the basis vectors
-    outside $T$; it is unitary with $\det Z=1$
-    (Theorems~\ref{thm:gate_two_level_det} and~\ref{thm:gate_special_two}).
-    By the induction hypothesis $Z$ is a two-level word of length at most
-    $3|T|^2$, and
+    Induct on $T$ from Theorem~\ref{thm:gate_fixes_outside}. For $T\cup\{a\}$,
+    Theorem~\ref{thm:gate_column_elim} gives a word $W$ of length at most $2|T|$ such that $Y=WX$ has
+    $Y_{ca}=0$ for $c\neq a$. As $Y$ is unitary, $Y_{ac}=0$ and $|\lambda|=1$ for $\lambda=Y_{aa}$. If
+    $T=\emptyset$, then $\lambda=\det Y=1$ and $X=W^\dagger$. Otherwise choose $b\in T$; then
+    $Z=G_{ab}(D(\overline\lambda))Y$ fixes the basis vectors outside $T$ and has $\det Z=1$
+    (Theorems~\ref{thm:gate_two_level_action}, \ref{thm:gate_two_level_det} and~\ref{thm:gate_special_two}). By
+    induction and Theorem~\ref{thm:gate_two_level_word_closure},
     \begin{align}
         X=W^\dagger\,G_{ab}(D(\lambda))\,Z
     \end{align}
-    is a two-level word of length at most
-    $2|T|+1+3|T|^2\leq3(|T|+1)^2$ by
-    Theorem~\ref{thm:gate_two_level_word_closure}. The last statement is the
-    case $T=I$.
+    has length at most $2|T|+1+3|T|^2\leq3(|T|+1)^2$.
 \end{proof}
 
 \section{Controlled elements of a ring}
@@ -476,19 +442,28 @@ sequential-RG circuit'']{Malz2024Preparation}.
     \leanok
     \uses{def:gate_ctrl_elem}
     Let $p,q,p_1,p_2,x,y,v,v',w$ be elements of a ring.
+    Draw $C(p,x)$ as a dot on a wire $p$ joined to $x$, as if $p$ were the projection onto the
+    label $1$ of a control wire, and a product $xy$ as $y$ followed by $x$.
     \begin{enumerate}
-        \item $C(p,1)=1$ and $C(p_1,C(p_2,w))=C(p_1p_2,w)$.
-        \item If $p^2=p$ and $px=xp$, then $C(p,x)C(p,y)=C(p,xy)$.
-        \item If $pv=vp$ and $vv'=1$, then $vC(p,w)v'=C(p,vwv')$.
+        \item $C(p,1)=1$ and
+              \begin{tnmath}
+                  \[ \circuit{ p_1 : qubit & \bullet : link=1 & \\ p_2 : qubit & \bullet & \\ & w & } = C(p_1,C(p_2,w)) = C(p_1p_2,w)\,. \]
+              \end{tnmath}
+        \item If $p^2=p$ and $px=xp$, then
+              \begin{tnmath}
+                  \[ \circuit{ p : qubit & \bullet & \bullet & \\ & y & x & } = \circuit{ p : qubit & \bullet & \\ & xy & }\,. \]
+              \end{tnmath}
+        \item If $pv=vp$ and $vv'=1$, then
+              \begin{tnmath}
+                  \[ \circuit{ p : qubit & & \bullet & & \\ & v' & w & v & } = \circuit{ p : qubit & \bullet & \\ & vwv' & }\,. \]
+              \end{tnmath}
         \item If $p$ commutes with $q$ and with $x$, then $p$ commutes with
               $C(q,x)$.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    Item (1) is an expansion. For (2), expand the product into four terms:
-    $px\,py=p(xy)$, $px(1-p)=0$, $(1-p)py=0$ and $(1-p)^2=1-p$. For (3),
-    $vC(p,w)v'=vpwv'+vv'-vpv'=p\,vwv'+1-p$. Item (4) holds because $C(q,x)$
-    is built from $q$, $x$ and $1$ by sums and products.
+    Expand. In (2), $px\,py=p(xy)$, $px(1-p)=(1-p)py=0$ and $(1-p)^2=1-p$. In (3),
+    $vC(p,w)v'=vpwv'+vv'-vpv'=p\,vwv'+1-p$. In (4), $C(q,x)$ is a sum of products of $q$, $x$ and $1$.
 \end{proof}
 
 \begin{theorem}[Controlled commutators]
@@ -499,26 +474,22 @@ sequential-RG circuit'']{Malz2024Preparation}.
     Let $p_1,p_2$ be commuting idempotents of a ring and let $v,v',w,w'$
     satisfy $vv'=1$ and $ww'=1$. Suppose that $p_1$ commutes with $v$ and
     $w$, and that $p_2$ commutes with $v$, $v'$ and $w$. Then
-    \begin{align}
-        C(p_1,v)\,C(p_2,w)\,C(p_1,v')\,C(p_2,w')=C(p_1p_2,\,vwv'w').
-        \label{eq:gate_ctrl_commutator}
-    \end{align}
+    \begin{tnmath}
+        \[ \circuit{ p_1 : qubit & & \bullet : link=2 & & \bullet : link=2 & \\ p_2 : qubit & \bullet & & \bullet & & \\ & w' & v' & w & v & }
+            = \circuit{ p_1 : qubit & \bullet : link=1 & \\ p_2 : qubit & \bullet & \\ & vwv'w' & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gate_ctrl_elem_algebra}
-    Put $A=C(p_1,v)$ and $A'=C(p_1,v')$. By
-    Theorem~\ref{thm:gate_ctrl_elem_algebra}, $AA'=C(p_1,vv')=1$, and $p_2$
-    commutes with $A$ and $A'$. Expanding and using that $p_1$ is an
-    idempotent commuting with $v$ and $w$ gives
-    $AwA'=p_1\,vwv'+(1-p_1)w$, hence $AwA'w'=C(p_1,vwv'w')$. Therefore, by
+    For $A=C(p_1,v)$ and $A'=C(p_1,v')$, $AA'=C(p_1,vv')=1$, and $p_2$ commutes with both. As $p_1$ is an
+    idempotent commuting with $v$ and $w$, $AwA'=p_1\,vwv'+(1-p_1)w$, hence $AwA'w'=C(p_1,vwv'w')$. By
     items (3), (2) and (1) of Theorem~\ref{thm:gate_ctrl_elem_algebra},
     \begin{align}
         A\,C(p_2,w)\,A'\,C(p_2,w')
         =C(p_2,AwA')\,C(p_2,w')
         =C(p_2,C(p_1,vwv'w'))
-        =C(p_2p_1,vwv'w'),
+        =C(p_2p_1,vwv'w').
     \end{align}
-    and $p_2p_1=p_1p_2$.
 \end{proof}
 
 \section{Basis inclusions}
@@ -572,20 +543,18 @@ sequential-RG circuit'']{Malz2024Preparation}.
     \uses{def:gate_partial_isometry_dilation}
     If $AA^\dagger A=A$, then $\mathcal D_A$ is unitary. For every matrix $V$
     with rows indexed by $I$,
-    \begin{align}
-        \mathcal D_A\binom V0=\binom{AV}{(1-A^\dagger A)V}.
-        \label{eq:gate_dilation_action}
-    \end{align}
-    If $AA^\dagger A=A$, the Gram matrix of the left-hand side
-    of~(\ref{eq:gate_dilation_action}) is $V^\dagger V$. For arbitrary $A$,
-    the Gram matrix of its first block is $(AV)^\dagger AV$.
+    the two blocks of $\mathcal D_A\binom V0$ are $AV$ and $(1-A^\dagger A)V$: with
+    $\C^I\oplus\C^I=\C^2\otimes\C^I$ and the first factor on the upper line,
+    \begin{tnmath}
+        \begin{equation} \circuit{ |0\rangle & \mathcal D_A : tall=2 & \langle0| \\ & & } = \circuit{ & A & }\,, \qquad\qquad
+            \circuit{ |0\rangle & \mathcal D_A : tall=2 & \langle1| \\ & & } = \circuit{ & 1-A^\dagger A & }\,. \label{eq:gate_dilation_action} \end{equation}
+    \end{tnmath}
+    If $AA^\dagger A=A$, the Gram matrix of $\mathcal D_A\binom V0$ is $V^\dagger V$. For
+    arbitrary $A$, the Gram matrix of its first block is $(AV)^\dagger AV$.
 \end{theorem}
 \begin{proof}\leanok
-    If $AA^\dagger A=A$, both $A^\dagger A$ and $AA^\dagger$ are idempotent,
-    and block multiplication gives $\mathcal D_A^\dagger\mathcal D_A=1$.
-    Block multiplication also gives~(\ref{eq:gate_dilation_action}) and the
-    Gram matrix of its first block; the total Gram matrix follows from
-    unitarity.
+    As $A^\dagger A$ and $AA^\dagger$ are idempotent, block multiplication gives
+    $\mathcal D_A^\dagger\mathcal D_A=1$, and also~(\ref{eq:gate_dilation_action}) and the Gram matrices.
 \end{proof}
 
 \section{Exact amplification of a uniform success probability}
@@ -622,12 +591,9 @@ in $\C^{I\times M}$, and $P\in\C^{I\times I}$.
     is an orthogonal projection, $Q_\theta$ is unitary.
 \end{theorem}
 \begin{proof}\leanok
-    For an orthogonal projection $P$, $R_P$ is self-adjoint with
-    $R_P^2=1-4P+4P^2=1$. If $V^\dagger V=1$, then
-    $(VV^\dagger)^2=V(V^\dagger V)V^\dagger=VV^\dagger$. The Gram matrix of
-    $V_\theta$ is $(\sin^2\theta+\cos^2\theta)\,1$ because the mixed terms
-    vanish. Finally $Q_\theta$ is minus a product of two unitary
-    reflections.
+    The self-adjoint $R_P$ has $R_P^2=1-4P+4P^2=1$, and $(VV^\dagger)^2=V(V^\dagger V)V^\dagger$. The Gram
+    matrix of $V_\theta$ is $(\sin^2\theta+\cos^2\theta)\,1$, as the mixed terms vanish. Finally
+    $Q_\theta$ is minus a product of two reflections.
 \end{proof}
 
 \begin{theorem}[Exact rotation of an isometric subspace]
@@ -647,25 +613,16 @@ in $\C^{I\times M}$, and $P\in\C^{I\times I}$.
     $\theta=\pi/(4\ell+2)$, $Q_\theta^\ell V_\theta=G$.
 \end{theorem}
 \begin{proof}\leanok
-    Since $PG=G$ and $PH=0$, $R_PV_\phi=-\sin\phi\,G+\cos\phi\,H$, and the
-    Gram identities give
-    $V_\theta^\dagger R_PV_\phi
-    =(\cos\theta\cos\phi-\sin\theta\sin\phi)\,1=\cos(\theta+\phi)\,1$.
-    Hence
+    Here $R_PV_\phi=-\sin\phi\,G+\cos\phi\,H$ and $V_\theta^\dagger R_PV_\phi
+    =(\cos\theta\cos\phi-\sin\theta\sin\phi)\,1=\cos(\theta+\phi)\,1$, so by the addition formulas
     \begin{align}
         Q_\theta V_\phi
          & =-R_PV_\phi+2V_\theta V_\theta^\dagger R_PV_\phi \notag                \\
          & =\bigl(\sin\phi+2\sin\theta\cos(\theta+\phi)\bigr)G
         +\bigl(2\cos\theta\cos(\theta+\phi)-\cos\phi\bigr)H \notag             \\
-         & =\sin(\phi+2\theta)\,G+\cos(\phi+2\theta)\,H=V_{\phi+2\theta},
+         & =\sin(\phi+2\theta)\,G+\cos(\phi+2\theta)\,H=V_{\phi+2\theta}.
     \end{align}
-    where the last line uses
-    $\sin(\phi+2\theta)=\sin\phi\cos2\theta+\cos\phi\sin2\theta$ and
-    $\cos(\phi+2\theta)=\cos\phi\cos2\theta-\sin\phi\sin2\theta$ with
-    $\sin2\theta=2\sin\theta\cos\theta$ and
-    $\cos2\theta=1-2\sin^2\theta=2\cos^2\theta-1$. Induction on $k$ gives
-    the second identity, and the final angle is
-    $(2\ell+1)\pi/(4\ell+2)=\pi/2$, where $V_{\pi/2}=G$.
+    Induct on $k$. The final angle is $(2\ell+1)\pi/(4\ell+2)=\pi/2$, where $V_{\pi/2}=G$.
 \end{proof}
 
 \begin{definition}[Uniform success and failure maps]
@@ -697,13 +654,9 @@ in $\C^{I\times M}$, and $P\in\C^{I\times I}$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gate_ofreal_sqrt_sq}
-    Since $P$ is an orthogonal projection, $(PV)^\dagger PV=V^\dagger PV=p^2$
-    and $((1-P)V)^\dagger(1-P)V=V^\dagger V-V^\dagger PV=1-p^2$, and the
-    mixed Gram matrix $(PV)^\dagger(1-P)V$ vanishes. Dividing by $p$ and by
-    $\sqrt{1-p^2}$, whose square is $1-p^2$ by
-    Theorem~\ref{thm:gate_ofreal_sqrt_sq}, gives the Gram identities. The
-    identities $PG=G$ and $PH=0$ follow from $P^2=P$, and
-    $pG+\sqrt{1-p^2}\,H=PV+(1-P)V=V$.
+    The Gram matrices of $PV$ and $(1-P)V$ are $V^\dagger PV=p^2$ and $V^\dagger V-V^\dagger PV=1-p^2$,
+    and the mixed one vanishes. Divide by $p$ and $\sqrt{1-p^2}$
+    (Theorem~\ref{thm:gate_ofreal_sqrt_sq}). Finally $P^2=P$ and $PV+(1-P)V=V$.
 \end{proof}
 
 \begin{theorem}[Exact amplification from the initial isometry]
@@ -722,24 +675,21 @@ in $\C^{I\times M}$, and $P\in\C^{I\times I}$.
     \begin{align}
         V=V_\theta,\qquad Q^kV=V_{\theta+2k\theta}.
     \end{align}
-    For an integer $\ell\geq1$ and $\theta=\pi/(4\ell+2)$,
-    $Q^\ell V=(\sin\theta)^{-1}PV$. If instead $V^\dagger PV=1$, then
-    $PV=V$.
+    For an integer $\ell\geq1$ and $\theta=\pi/(4\ell+2)$, $Q^\ell V=(\sin\theta)^{-1}PV$, that is
+    \begin{tnmath}
+        \[ \circuit{ \C^M : qubit & V & \{ R_P & -R_{VV^\dagger} \}^{\ell} & \C^I : qubit }
+            = \frac1{\sin\theta}\;\circuit{ \C^M : qubit & V & P & \C^I : qubit }  = \circuit{ \C^M : qubit & G & \C^I : qubit }\,. \]
+    \end{tnmath}
+    If instead $V^\dagger PV=1$, then $PV=V$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gate_amplification_reflections,
         thm:gate_subspace_amplification,
         thm:gate_uniform_postselection_decomposition}
-    Unitarity of $Q$ is Theorem~\ref{thm:gate_amplification_reflections}.
-    For $0<\theta<\pi/2$ one has $0<\sin\theta<1$ and
-    $\sqrt{1-\sin^2\theta}=\cos\theta$, so
-    Theorem~\ref{thm:gate_uniform_postselection_decomposition} gives
-    $V=V_\theta$ together with the hypotheses of
-    Theorem~\ref{thm:gate_subspace_amplification}; since $Q=Q_\theta$, that
-    theorem gives the rotation identity and the value at
-    $\theta=\pi/(4\ell+2)$, which lies in $(0,\pi/2)$ for $\ell\geq1$. If
-    $V^\dagger PV=1$, the Gram matrix of $(1-P)V$ is
-    $V^\dagger V-V^\dagger PV=0$, so $(1-P)V=0$.
+    Unitarity is Theorem~\ref{thm:gate_amplification_reflections}. As $\sqrt{1-\sin^2\theta}=\cos\theta$,
+    Theorem~\ref{thm:gate_uniform_postselection_decomposition} gives $V=V_\theta$ and the hypotheses of
+    Theorem~\ref{thm:gate_subspace_amplification}, which gives the rest since $Q=Q_\theta$. If
+    $V^\dagger PV=1$, the Gram matrix of $(1-P)V$ is $V^\dagger V-V^\dagger PV=0$.
 \end{proof}
 
 \begin{definition}[Attenuation by one binary flag]
@@ -754,8 +704,10 @@ in $\C^{I\times M}$, and $P\in\C^{I\times I}$.
         \qquad V_t=\begin{pmatrix}tV\\sV\end{pmatrix},
         \qquad P_t=\begin{pmatrix}P&0\\0&0\end{pmatrix}.
     \end{align}
-    The two row blocks of $V_t$ and $P_t$ are the two values of a binary
-    flag.
+    The two row blocks are the values of a binary flag, here on the upper line:
+    \begin{tnmath}
+        \[ V_t = \circuit{ |0\rangle & R_t & \\ & V & }\,, \qquad\qquad P_tV_t = \circuit{ |0\rangle & R_t & \langle0| & |0\rangle & \\ & V & P & & } = t\;\circuit{ |0\rangle & & \\ & V & P & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Exact attenuation of a uniform success probability]
@@ -775,12 +727,10 @@ in $\C^{I\times M}$, and $P\in\C^{I\times I}$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gate_rot_diag_unitary, thm:gate_ofreal_sqrt_sq}
-    For $t^2\leq1$ the complex number $z=t+is$ has $|z|^2=t^2+s^2=1$, and
-    $R_t=R(z)$ is unitary by Theorem~\ref{thm:gate_rot_diag_unitary}. Block
-    multiplication gives $V_t^\dagger V_t=(t^2+s^2)V^\dagger V$, with
-    $s^2=1-t^2$ by Theorem~\ref{thm:gate_ofreal_sqrt_sq}, and
-    $V_t^\dagger P_tV_t=t^2\,V^\dagger PV$. The matrix $P_t$ is
-    self-adjoint and idempotent when $P$ is.
+    For $t^2\leq1$, $s^2=1-t^2$ by Theorem~\ref{thm:gate_ofreal_sqrt_sq}, so $R_t=R(t+is)$ is unitary by
+    Theorem~\ref{thm:gate_rot_diag_unitary}. Block multiplication gives
+    $V_t^\dagger V_t=(t^2+s^2)V^\dagger V$ and $V_t^\dagger P_tV_t=t^2\,V^\dagger PV$, and $P_t$ is a
+    projection with $P$.
 \end{proof}
 
 \begin{definition}[The number of amplification rounds]
@@ -815,9 +765,7 @@ in $\C^{I\times M}$, and $P\in\C^{I\times I}$.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    Since $\pi\leq4$, $\pi r/4\leq r$ and its ceiling is at most $r$; for
-    $r\geq1$ it is positive. The angle is positive, and for $\ell(r)\geq1$
-    it is below $\pi/2$. From $\ell(r)\geq\pi r/4$ follows
-    $4\ell(r)+2\geq\pi r+2$, so $\theta(r)\leq1/r$. Finally
-    $0<\sin\theta\leq\theta$ on $(0,\pi/2)$.
+    Since $\pi\leq4$, the ceiling $\ell(r)$ of $\pi r/4$ is at most $r$, and it is positive for $r\geq1$,
+    so $\theta(r)<\pi/2$. As $4\ell(r)+2\geq\pi r+2$, $\theta(r)\leq1/r$. Finally
+    $0<\sin\theta\leq\theta$.
 \end{proof}

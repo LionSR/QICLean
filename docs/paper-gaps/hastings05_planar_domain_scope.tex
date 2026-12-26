@@ -34,7 +34,7 @@ $(\beta/\beta_0)l^d$ for its extension to every temperature
 
 \section{Arbitrary finite metric lattices}
 
-The product form is now proved on every finite set of sites with prescribed
+The product form is proved on every finite set of sites with prescribed
 coefficient neighborhoods $N_i$, with no planar embedding or connectivity
 assumption. A finite metric lattice is the instance
 $N_i=\{j:d(i,j)\le l\}$. Coefficient locality is preserved by products:
@@ -65,24 +65,16 @@ and
 \leanid{ManyBody.ClusterExpansion.hasProductForm_truncatedExp_pow_of_even_of_dist_le},
 in \doclink{QICLean/ManyBody/Hamiltonian/ClusterExpansion/ProductForm}.}
 The nonempty-site convention is that of the source, which has $N\ge1$.
-The previous planar predicate
-\texttt{\detokenize{TNLean.Lattice.ClusterExpansion.IsLargeWalk}} is replaced by
-\leanid{ManyBody.ClusterExpansion.IsLargeSupport}, defined for any
-coefficient neighborhoods; the metric specialization is equivalent to
-\leanid{ClusterExpansion.IsLargeDiam}. The former assertion
-\texttt{\detokenize{TNLean.Lattice.ClusterExpansion.IsValidCluster.exists_walk}} is
-correspondingly replaced by
-\leanid{ManyBody.ClusterExpansion.IsValidCluster.related}, which
-states locality for two sites of a valid cluster without imposing a walk metric.
-
-Thus the former restriction to planar domains is removed. Both the Trotter
-index count and the local index range of the cluster-truncated operator are
-proved below. The dimensional bound makes explicit the volume growth of
-the lattice; that growth is not implied by the axioms of a metric.
+Large clusters are defined for any coefficient
+neighborhoods;\footnote{Declarations:
+\leanid{ManyBody.ClusterExpansion.IsLargeSupport} and
+\leanid{ManyBody.ClusterExpansion.IsValidCluster.related}.} in a metric space
+the condition is equivalent to diameter larger than $l$
+(\leanid{ClusterExpansion.IsLargeDiam}).
 
 \section{The Trotter index count}
 
-The index type may now depend on the site, as in the source's indices
+The index type may depend on the site, as in the source's indices
 $\alpha_i$, and so may the local dimension $d_j$. For an operator supported
 on $X$, the construction assigns a matrix-unit label with $d_j^2$ values at
 each site $j\in X$ and a one-element index set at every other site. The
@@ -166,10 +158,7 @@ corresponding volume bound including this multiplicity.
 
 An arbitrary metric lattice need not have polynomial volume growth.
 Its source-faithful local statement is the bound in terms of $M_i$;
-the dimensional interpretation requires the specified geometry. This
-clarification replaces the former planar scope restriction and completes
-the geometry and index-count obligations of
-\href{https://github.com/LionSR/TNLean/issues/9854}{issue 9854}.
+the dimensional interpretation requires the specified geometry.
 
 \bibliographystyle{unsrt}
 \bibliography{references}

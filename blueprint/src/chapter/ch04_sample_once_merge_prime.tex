@@ -1,16 +1,17 @@
 \section{Sample-once interleaved merge with sharp single-base analysis}
 \label{sec:sample_once_merge_prime}
 
-This section develops the abstract sample-once merge procedure of Arad,
-Landau, Vazirani and Vidick~\cite[Figure~\texttt{fig:merge-prime}, lines 1664--1673,
-    and lines 1777--1817]{Arad2016RigorousRG}: given two regional viable
-subspaces on disjoint regions, one forms their tensor merge, draws a single
-Haar-random subspace of bounded dimension, and applies $k$ deterministic
-rounds of operator-family application interleaved with collective trimming.
+The sample-once merge of Arad, Landau, Vazirani and
+Vidick~\cite[Figure~\texttt{fig:merge-prime}, lines 1664--1673,
+    and lines 1777--1817]{Arad2016RigorousRG} takes viable subspaces $V_1,V_2$ on
+disjoint regions to one on their union by one random sample and $k$ deterministic
+rounds:
+\begin{tnmath}
+    \[ \diagram{ (V_1,V_2) & V_1\otimes V_2 & W' & \mathcal T^{(k)}(W')\,. \\ \text{tensor} \wire (1,1), (2,1) \\ \text{Haar sample} \wire (2,1), (3,1) \\ (A_i,\ \text{trim})^k \wire (3,1), (4,1) } \]
+\end{tnmath}
 Six local adjustments relative to the printed text are recorded
 in~\cite{gap:alvv16_bootstrap_constants}: the recursive update
-$V_{j+1}=\operatorname{Trim}_\xi(\spn_i A_iV_j)$ replacing the literal
-repeated $W'$ assignment, sharp normalized error reduction
+$V_{j+1}=\operatorname{Trim}_\xi(\spn_i A_iV_j)$ replacing the repeated $W'$ assignment, sharp normalized error reduction
 $\Delta\delta/(1-\delta+\Delta\delta)$, quadratic reference closeness
 $\varepsilon_R\le a^2/16384$ to the improving target $\tilde T$, exit
 tolerance $1/400$ so that transfer back to the raw ground space yields
@@ -50,17 +51,11 @@ term is $2\xi\sqrt{mb}$ (Lemma~\ref{lem:reference_trimming_weighted}).
     $0\le u_j<1$ for every $j\in\N$ and $u_n\le\tau_{\mathrm{exit}}$.
 \end{lemma}
 \begin{proof}\leanok
-    Put $b=1-z\ge a$ and $d=b+\Delta z>0$, so that $1-\Phi(z)=b/d-a/16$.
-    If $b\ge\beta$, then $\Delta z\le\beta^2\le\beta d$, giving
-    $\Phi(z)\le\beta+a/16\le\tau_{\mathrm{exit}}\le 1/2\le 1-a$.
-    If $b\le\beta$, then $\Delta\le\beta$ implies $d\le 2\beta$ and
-    $2Rd\le 1$, while $Rb+a/16\le 2Rb$, so $(Rb+a/16)d\le b$ and hence
-    $1-\Phi(z)\ge Rb\ge a$.
-    Induction yields~(\ref{eq:interleaved_exit_dichotomy}) because
-    $u_j\le\tau_{\mathrm{exit}}$ forces
-    $1-u_j\ge 1-\tau_{\mathrm{exit}}\ge\tau_{\mathrm{exit}}\ge\beta$.
-    At $j=n-1$, either branch gives $1-u_{n-1}\ge\beta$, so one more step
-    of~(\ref{eq:interleaved_exit_step}) produces
+    Put $b=1-z\ge a$ and $d=b+\Delta z$, so $1-\Phi(z)=b/d-a/16$. If $b\ge\beta$, then
+    $\Delta z\le\beta^2\le\beta d$ and $\Phi(z)\le\beta+a/16\le\tau_{\mathrm{exit}}\le 1/2\le 1-a$. If
+    $b\le\beta$, then $\Delta\le\beta$, $d\le 2\beta$, $2Rd\le 1$ and $Rb+a/16\le 2Rb$, so
+    $(Rb+a/16)d\le b$ and $1-\Phi(z)\ge Rb\ge a$. Induct: $u_j\le\tau_{\mathrm{exit}}$ forces
+    $1-u_j\ge 1-\tau_{\mathrm{exit}}\ge\tau_{\mathrm{exit}}\ge\beta$. Either way $1-u_{n-1}\ge\beta$, so
     $u_n\le\tau_{\mathrm{exit}}$.
 \end{proof}
 
@@ -124,12 +119,9 @@ term is $2\xi\sqrt{mb}$ (Lemma~\ref{lem:reference_trimming_weighted}).
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    For the first item, $s\ge 2$ gives $k\ge 1$, the ceiling logarithm
-    satisfies $B^{k-1}<s\le B^k$, and multiplying by $B$ and $s$ gives
-    $B^k\le Bs$ and $B^ks\le Bs^2$.
-    For the second item, put $c=\lceil\log_D s\rceil\ge 1$. Then
-    $k\ge 1$ and $c\le 2k\le c+1$, so $s\le D^c\le D^{2k}\le D\cdot D^c\le D^2s$.
-    When $c$ is even, $2k=c$, reducing directly to the first item.
+    First, $B^{k-1}<s\le B^k$; multiply by $B$ and $s$. Second, $c=\lceil\log_D s\rceil\ge 1$ satisfies
+    $c\le 2k\le c+1$, so $s\le D^c\le D^{2k}\le D\cdot D^c\le D^2s$. If $c$ is even, $2k=c$ as in the
+    first item.
 \end{proof}
 
 \subsection{Interleaved operator-family application and collective trimming}
@@ -179,15 +171,9 @@ operators on $\mathcal H$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    One round maps $U$ into $\spn_i A_iU$ of dimension at most
-    $|I|\dim U$, and collective trimming cannot increase dimension; induction
-    on $k$ yields~(\ref{eq:family_trim_unconditional_dim}).
-    When $k=k'+1\ge 1$, the last round trims the standard orthonormal basis
-    of $Y=\spn_i A_i\mathcal T^{(k')}(U)$, whose cardinality satisfies
-    $t=\dim Y\le |I|\dim\mathcal T^{(k')}(U)\le |I|^k\dim U$.
-    Applying the collective trimming Schmidt-rank bound to those $t$ trimmed
-    basis vectors gives $\xi^2\SR_{C_c}(v_i)\le t\le |I|^k\dim U$, proving
-    (\ref{eq:family_trim_unconditional_sr}).
+    One round maps $U$ into $\spn_i A_iU$, and collective trimming cannot increase dimension. The last
+    round trims $t=\dim\spn_i A_i\mathcal T^{(k-1)}(U)\le|I|^k\dim U$ orthonormal vectors, and the
+    collective trimming bound is $\xi^2\SR_{C_c}(v_i)\le t$.
 \end{proof}
 
 \begin{lemma}[Canonical range identity and Borel measurability]
@@ -209,12 +195,8 @@ operators on $\mathcal H$.
     $k\in\N$.
 \end{lemma}
 \begin{proof}\leanok
-    The range of $Y_U$ is $\spn_{i\in I}A_iU$, so basis independence of the
-    canonical range trim identifies it with the trim of the standard
-    orthonormal basis of $\spn_{i\in I}A_iU$.
-    Composing the Borel measurability of the family-image trim map with
-    $x\mapsto P_{S(x)}$ proves one-step measurability, and induction on $k$
-    gives the $k$-round statement.
+    The range of $Y_U$ is $\spn_{i\in I}A_iU$, and the canonical range trim is basis independent. Compose
+    the Borel family-image trim map with $x\mapsto P_{S(x)}$; induct on $k$.
 \end{proof}
 
 \begin{lemma}[One interleaved round against a low-Schmidt-rank reference]
@@ -235,12 +217,8 @@ operators on $\mathcal H$.
     $(f+a/16)$-close to $\tilde T$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $\Delta\ge 0$ and $0\le\delta<1$, the denominator
-    $1-\delta+\Delta\delta$ is positive and $0\le f\le 1$.
-    Applying weighted reference trimming with weight $\theta=a/64$ to the
-    standard orthonormal basis of $\spn_i A_iU$ and then
-    Lemma~\ref{lem:interleaved_reference_trim_budget} bounds the trimmed error
-    by $f+a/16$.
+    Apply weighted reference trimming with weight $\theta=a/64$ to the standard orthonormal basis of
+    $\spn_i A_iU$, and Lemma~\ref{lem:interleaved_reference_trim_budget} with $0\le f\le 1$.
 \end{proof}
 
 \begin{theorem}[Deterministic single-base convergence of interleaved trimming]
@@ -275,16 +253,11 @@ operators on $\mathcal H$.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    Let $u_0=1-a$ and $u_{j+1}=\Delta u_j/(1-u_j+\Delta u_j)+a/16$.
-    By Lemma~\ref{lem:interleaved_single_base_stopping}, $0\le u_j<1$ for all
-    $j$ and $u_k\le 1/400$. Induction using
-    Lemma~\ref{lem:family_trim_step_reference} shows that
-    $\mathcal T^{(j)}(U)$ is $u_j$-close to $\tilde T$ for every $j$, hence
-    $1/400$-close at $j=k$. Transitivity of subspace closeness against
-    $1/200$-closeness of $\tilde T$ to $G_{\mathrm{raw}}$ yields error
-    $2(1/400+1/200)=3/200$, and
-    Lemma~\ref{lem:family_trim_iterate_unconditional_bounds} gives the
-    dimension bound.
+    Let $u_0=1-a$ and $u_{j+1}=\Delta u_j/(1-u_j+\Delta u_j)+a/16$. By
+    Lemma~\ref{lem:interleaved_single_base_stopping}, $0\le u_j<1$ and $u_k\le 1/400$. By induction with
+    Lemma~\ref{lem:family_trim_step_reference}, $\mathcal T^{(j)}(U)$ is $u_j$-close to $\tilde T$.
+    Transitivity gives $2(1/400+1/200)=3/200$ for $G_{\mathrm{raw}}$, and
+    Lemma~\ref{lem:family_trim_iterate_unconditional_bounds} the dimension.
 \end{proof}
 
 \subsection{Sample-once merge and canonical coordinate-chart probability}
@@ -293,7 +266,7 @@ operators on $\mathcal H$.
     \label{def:uniform_merge_sample_size}
     \lean{Entropy.uniformMergeSampleSize}\leanok
     \uses{thm:viable_node_uniform_sampling_size}
-    For integers $D,r\in\N$ and a real parameter $\beta>0$, define the
+    For integers $D,r\ge1$ and a real parameter $0<\beta\le1$, define the
     uniform sample size
     \begin{align}
         s(D,r,\beta)=\bigl\lceil 4096r\bigl(1+\log r+\log D+\log(1/\beta)\bigr)\bigr\rceil.
@@ -356,20 +329,12 @@ operators on $\mathcal H$.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    Item~1 follows directly from
-    Lemma~\ref{lem:family_trim_iterate_unconditional_bounds} since
-    $\dim W'(U)=\min(s,q)\le s$.
-    For item~2, put $a=3/(32B^{2k}s)\le 1/2$.
-    If $q\le s$, then $W'(U)=W$ for every $U$, and $1/4\le 1-a$ so $W$ is
-    $(1-a)$-close to $\tilde T$; taking $G=\operatorname{U}(q)$ gives
-    complement measure $0=\eta$ and Theorem~\ref{thm:family_trim_iterate_single_base}
-    applies to every $U$.
-    If $q>s$, then $q>0$ and the sample-or-full Haar theorem yields a Borel
-    event $G$ with complement measure at most $\eta(q,s,r_{\tilde T})$ on
-    which $W'(U)$ has error at most $1-(3/4)\min(s,q)/(8q)\le 1-a$ by
-    Lemma~\ref{lem:single_base_sample_overlap_lower}; applying
-    Theorem~\ref{thm:family_trim_iterate_single_base} on $G$ completes the
-    proof.
+    Item~1 is Lemma~\ref{lem:family_trim_iterate_unconditional_bounds}, as $\dim W'(U)=\min(s,q)\le s$.
+    For item~2, Theorem~\ref{thm:family_trim_iterate_single_base} needs $W'(U)$ to be $(1-a)$-close to
+    $\tilde T$, $a=3/(32B^{2k}s)\le 1/2$. If $q\le s$, then $W'(U)=W$ and $1/4\le 1-a$; take
+    $G=\operatorname{U}(q)$. If $q>s$, the sample-or-full Haar theorem gives a Borel $G$ with
+    $\mu_{\operatorname{U}(q)}(G^{\mathrm c})\le\eta(q,s,r_{\tilde T})$ and error at most
+    $1-(3/4)\min(s,q)/(8q)\le 1-a$ by Lemma~\ref{lem:single_base_sample_overlap_lower}.
 \end{proof}
 
 \begin{definition}[Canonical coordinate-chart sample-once interleaved trim]
@@ -410,12 +375,8 @@ operators on $\mathcal H$.
     is Borel measurable.
 \end{lemma}
 \begin{proof}\leanok
-    Joint Borel measurability of the canonical sample projection, transport by
-    $I_e$, and $k$-fold composition via
-    Lemma~\ref{lem:family_trim_iterate_borel} establish projection
-    measurability. Pulling back the true viability event along the canonical
-    product-tensor isometry gives Borel measurability
-    of~(\ref{eq:canonical_sample_once_borel_event}).
+    Apply Lemma~\ref{lem:family_trim_iterate_borel} to the jointly Borel canonical sample projection,
+    transported by $I_e$, and pull the event back along the product-tensor isometry.
 \end{proof}
 
 \begin{theorem}[True failure probability of the canonical sample-once merge]
@@ -453,14 +414,10 @@ operators on $\mathcal H$.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    Transporting the canonical orthonormal basis of $\ran P$ by $I_e$
-    identifies $\mathcal M^{\mathrm{can}}_e(P,U)$ with
-    $\mathcal M_{b,s,k}(U_{\rank P})$. Pushing forward along the
-    measure-preserving coordinate projection $U\mapsto U_{\rank P}$ transfers
-    both items of Theorem~\ref{thm:sample_once_interleaved_trim_event} to
-    $\Omega_d$. Item~3 then follows from the uniform sampling-size estimate
-    of Lemma~\ref{thm:viable_node_uniform_sampling_size} and monotonicity of
-    $\eta$ in $\dim\tilde T\le r$.
+    Transport by $I_e$ identifies $\mathcal M^{\mathrm{can}}_e(P,U)$ with $\mathcal M_{b,s,k}(U_{\rank P})$,
+    and $U\mapsto U_{\rank P}$ preserves measure, so Theorem~\ref{thm:sample_once_interleaved_trim_event}
+    applies. Item~3 is Lemma~\ref{thm:viable_node_uniform_sampling_size}, as $\eta$ is monotone in
+    $\dim\tilde T\le r$.
 \end{proof}
 
 \subsection{Abstract regional sample-once merge and adaptive binary composition}
@@ -516,13 +473,10 @@ $e:\Fin{d}\to(\{0,\ldots,q-1\}^{A\cup B'})$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    The canonical sample has dimension at most $s$ by
-    Lemma~\ref{lem:canonical_range_sample_dimension}, so
-    Lemma~\ref{lem:family_trim_iterate_unconditional_bounds} proves item~1.
-    For item~2, compose Borel measurability of the regional tensor merge
-    projection, continuous chart reindexing, and
-    Lemma~\ref{lem:canonical_sample_once_interleaved_trim_borel}, then apply
-    the true regional viability measurability criterion.
+    Item~1 is Lemmas~\ref{lem:canonical_range_sample_dimension}
+    and~\ref{lem:family_trim_iterate_unconditional_bounds}. For item~2, compose the regional merge
+    projection, the chart reindexing and Lemma~\ref{lem:canonical_sample_once_interleaved_trim_borel}, and
+    apply the measurability criterion for viability.
 \end{proof}
 
 \begin{theorem}[Fixed-child failure probability for the regional sample-once merge]
@@ -556,18 +510,11 @@ $e:\Fin{d}\to(\{0,\ldots,q-1\}^{A\cup B'})$.
     most $\beta$.
 \end{theorem}
 \begin{proof}\leanok
-    By Lemma~\ref{thm:actual_regional_viability_merge},
-    $W=V_1\otimes_{\mathrm{reg}}V_2$ is $3/100$-viable for $G_{\mathrm{raw}}$
-    and has dimension $Q\le(B^ks)^2$. Transitivity with $1/200$-closeness of
-    $G_{\mathrm{raw}}$ to $\tilde T$ gives error
-    $2(3/100+1/200)=7/100\le 1/4$.
-    Reindexing the orthogonal projection of $W$ along $e$ preserves rank and
-    recovers $W$ as $I_e(\ran P_W)$, so
-    Theorem~\ref{thm:canonical_sample_once_interleaved_trim_probability}
-    yields~(\ref{eq:regional_merge_prime_fixed_child_eta}).
-    Under $B^k\le D^6s^2$ we have $Q\le(B^ks)^2\le D^{12}s^6$, so
-    Lemma~\ref{thm:viable_node_uniform_sampling_size} bounds
-    $\eta(Q,s,\dim\tilde T)\le\beta$.
+    By Lemma~\ref{thm:actual_regional_viability_merge}, $W=V_1\otimes_{\mathrm{reg}}V_2$ is
+    $3/100$-viable for $G_{\mathrm{raw}}$ and $Q\le(B^ks)^2$, and by transitivity its error for $\tilde T$
+    is $2(3/100+1/200)=7/100\le 1/4$. Theorem~\ref{thm:canonical_sample_once_interleaved_trim_probability}
+    applies with $W=I_e(\ran P_W)$. If $B^k\le D^6s^2$, then $Q\le D^{12}s^6$;
+    use Lemma~\ref{thm:viable_node_uniform_sampling_size}.
 \end{proof}
 
 \begin{theorem}[Adaptive binary composition and rounded round-count corollaries]
@@ -618,16 +565,9 @@ $e:\Fin{d}\to(\{0,\ldots,q-1\}^{A\cup B'})$.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    Items~1 and Borel measurability follow from
-    Lemma~\ref{lem:canonical_regional_merge_prime_unconditional_and_borel}
-    after lifting the child projections to $(\alpha\times\gamma)\times\Omega_d$.
-    For every pair $(x,y)$ where both $V_1(x)$ and $V_2(y)$ are
-    $3/200$-viable,
-    Theorem~\ref{thm:canonical_regional_merge_prime_fixed_child} bounds the
-    section failure measure by $\beta$.
-    Applying the binary adaptive section inequality
-    (Lemma~\ref{lem:binary_sampling_sections}) yields~(\ref{eq:regional_merge_prime_binary_prob}).
-    Items~3 and~4 verify $s\ge 2$, $s\le B^k$, and $B^k\le D^6s^2$ from
-    Lemma~\ref{lem:merge_integer_round_counts} and invoke the general binary
-    composition statement.
+    Lemma~\ref{lem:canonical_regional_merge_prime_unconditional_and_borel}, for the children lifted to
+    $(\alpha\times\gamma)\times\Omega_d$, gives item~1 and measurability. If both are $3/200$-viable, the
+    section failure is at most $\beta$ by Theorem~\ref{thm:canonical_regional_merge_prime_fixed_child};
+    use Lemma~\ref{lem:binary_sampling_sections}. For items~3 and~4, $s\ge 2$, $s\le B^k$ and
+    $B^k\le D^6s^2$ by Lemma~\ref{lem:merge_integer_round_counts}.
 \end{proof}

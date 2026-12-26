@@ -34,9 +34,8 @@
          & =\inf\mathcal V_{\alpha,\varepsilon}(\rho).\label{eq:smooth_renyi_infimum}
     \end{align}
     Here $\|\cdot\|_1$ is the full trace norm. The source
-    \cite{SchuchWolfVerstraeteCirac2007} writes a minimum. Whenever the
-    infimum is attained, the two values agree. The witness theorem below
-    does not assume attainment.
+    \cite{SchuchWolfVerstraeteCirac2007} writes a minimum, which agrees with
+    the infimum whenever it is attained.
     % The source's minimum-attainment assertion is not formalized here.
     % At order zero the relevant argument uses lower semicontinuity of rank.
 \end{definition}
@@ -56,14 +55,10 @@
         \label{eq:renyi_le_shannon_of_one_lt}
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
-    By the concavity of the logarithm with weights $p_i$ on the support of
-    $p$,
-    $\log\sum_ip_i^\alpha=\log\sum_ip_i\,p_i^{\alpha-1}
-        \ge(\alpha-1)\sum_ip_i\log p_i$. Dividing by $1-\alpha<0$ gives
-    (\ref{eq:renyi_le_shannon_of_one_lt}); for a density matrix apply it to
-    the eigenvalues, which are nonnegative and sum to the trace.
+\begin{proof}\leanok
+    By concavity of the logarithm with the weights $p_i$,
+    $\log\sum_ip_i\,p_i^{\alpha-1}\ge(\alpha-1)\sum_ip_i\log p_i$. Divide by $1-\alpha<0$. For $\rho$ take
+    the eigenvalues.
 \end{proof}
 
 \begin{theorem}[The original density is an admissible smoothing witness]
@@ -93,7 +88,6 @@
 \begin{proof}
     \leanok
     \uses{thm:renyi_smoothing_self_witness}
-    The set of admissible entropy values is nonempty. If none of its
-    elements were below $T$, then $T$ would be a lower bound, contradicting
-    $\inf\mathcal V_{\alpha,\varepsilon}(\rho)<T$.
+    The set $\mathcal V_{\alpha,\varepsilon}(\rho)$ is nonempty, so $T$ is not
+    a lower bound for it.
 \end{proof}

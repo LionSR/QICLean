@@ -1,6 +1,10 @@
 \section{Replica metrics of nested regional bands}
 \label{sec:replica_laminar_band_metrics}
 
+\begin{tntensors}
+    \tndefine{\band}[3]{ Q_{#1} : region, blue, inside \on (1,#1)..(#2,#1) \\ Y_{#1} : region, orange, inside \on (#2+1,#1)..(#3,#1) }
+\end{tntensors}
+
 Let $F$ be a finite set of sites with finite local configuration sets.
 All replica weights below are computed using the same full local family.
 
@@ -42,13 +46,13 @@ is positive definite. In particular, each single squared factor is positive
 definite. The empty product is included. This is the positive laminar
 product used in \cite[Section~8, lines~367--378]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:laminar_subsystem_label_commutation,thm:replica_metric_basic}
-All regions occurring in the product are nested or disjoint. Their central
-metrics and inverse metrics therefore commute. Each metric is positive
-definite, as is its inverse; products of commuting positive definite
-matrices are positive definite.
+\begin{proof}\leanok
+    \uses{thm:laminar_subsystem_label_commutation,thm:replica_metric_basic}
+    All regions are nested or disjoint; for a row of sites and $g=0,1,2$,
+    \begin{tnmath}
+    \[ \tn[lattice, gap=1.2]{ \band{0}{3}{6} \\ \band{1}{7}{10} \\ \band{2}{11}{14} }\,. \]
+    \end{tnmath}
+    So the positive definite metrics and their inverses commute.
 \end{proof}
 
 \begin{theorem}[Commutation across all band statuses]
@@ -68,13 +72,10 @@ Every $D_{jg}$ is positive definite, and $D_{jg}$ commutes with $D_{j'h}$
 whenever $g\ne h$. This is the cross-status commutation in
 \cite[Section~7, lines~268--276; Section~8, lines~20--37]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:positive_laminar_replica_product,thm:laminar_subsystem_label_commutation}
-If $g<h$, every region from the earlier factor lies in $Q_{j'h}$.
-It is therefore contained in both later inner regions and disjoint from
-the later band. All constituent central observables commute. The case
-$h<g$ follows by symmetry; positivity is the single-band case above.
+\begin{proof}\leanok
+    \uses{thm:positive_laminar_replica_product,thm:laminar_subsystem_label_commutation}
+    For $g<h$ the earlier regions lie in $Q_{j'h}$, hence off $Y_{j'h}$, and all central observables commute.
+    Positivity is Theorem~\ref{thm:positive_laminar_replica_product}.
 \end{proof}
 
 \begin{theorem}[The far-region factor on the symmetric space]
@@ -89,14 +90,11 @@ $Q,Y\subseteq F$, with no disjointness assumption, put
 \]
 Both matrices commute with $\Pi$, and $A\Pi=\Pi D$.
 Thus the original far-region factor and the laminar factor agree on the
-actual symmetric space, as used in
+symmetric space, as used in
 \cite[Section~8, lines~299--308]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:schur_label_commutation,thm:signed_subgroup_label_symmetric_nonnegative}
-Every subsystem central observable commutes with simultaneous symmetry.
-Complementary label projections agree after multiplication by $\Pi$;
-summing them with the reciprocal weights gives the corresponding inverse
-metric identity. Multiply the three intertwining identities and square.
+\begin{proof}\leanok
+    \uses{thm:schur_label_commutation,thm:signed_subgroup_label_symmetric_nonnegative}
+    Central observables commute with $\Pi$, and by complementary labels
+    $W((Q\cup Y)^c)^{-1}\Pi=W(Q\cup Y)^{-1}\Pi$. Multiply by the other factors and square.
 \end{proof}

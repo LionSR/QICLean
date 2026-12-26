@@ -12,8 +12,12 @@ $H_2=H_V$. For $j\in\{0,1,2\}$, let
  e_j:H_Q\otimes H_Y\otimes H_V
  \longrightarrow H_j\otimes\bigotimes_{l\ne j}H_l
 \end{align*}
-be the coordinate identification that places the $j$th factor first
-and retains the original labels on its complement. On $m$ copies,
+be the coordinate identification that places the $j$th factor first:
+\begin{tnmath}
+    \[ e_0 = \tn{ : perm={1,2,3}, wide=3, up={Q,Y,V}, down={Q,Y,V} }\,, \qquad e_1 = \tn{ : perm={2,1,3}, wide=3, up={Y,Q,V}, down={Q,Y,V} }\,, \qquad
+    e_2 = \tn{ : perm={3,1,2}, wide=3, up={V,Q,Y}, down={Q,Y,V} }\,. \]
+\end{tnmath}
+On $m$ copies,
 let $c_j$ apply this identification to every copy and collect the
 copies of the two factors. This is the regional decomposition used in
 \cite[Section~8, lines~550--560]{OpenAI2026AreaLaw}.
@@ -33,10 +37,9 @@ $(Q_GY_GV_G),(C_GR_G)$. Then the observable $L_{\{j\}}(f)$ is
 where $L_{j,m}(f)$ belongs to the original copy action on $H_j^{\otimes m}$.
 \end{theorem}
 \begin{proof}\leanok
-\uses{def:physical_singleton_equiv}
-The singleton subsystem action permutes precisely the copies of
-the distinguished coordinate and fixes its complement and both
-auxiliary registers. Extend this identity to the group algebra.
+    \uses{def:physical_singleton_equiv}
+    Permutations in the action of $\{j\}$ move only the copies of $H_j$; extend linearly to the group
+    algebra.
 \end{proof}
 
 \begin{theorem}[The singleton exponential]
@@ -70,7 +73,6 @@ $j\in\{0,1,2\}$ and $a\in\mathbb R$,
  \operatorname{Tr}\bigl(\rho_G e^{aF_{\{j\}}}\bigr)
  =\|w\|^2\operatorname{Tr}\bigl(\rho_j^{\otimes m}e^{aF_{j,m}}\bigr).
 \end{align*}
-No permutation invariance or nonvanishing of the component is required.
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:five_factor_singleton_label_exponential,thm:replica_good_configuration_regional_label_moment}

@@ -1,9 +1,8 @@
 \section{Exponential bounds on invariant subspaces}
 
 The inverse metric comparison in \cite[Section~8]{OpenAI2026AreaLaw}
-uses exponential inequalities on invariant subspaces. All matrices below
-act on finite-dimensional complex inner product spaces, which may have
-dimension zero. Matrix order means positive semidefinite order.
+uses exponential inequalities on invariant subspaces. All matrices act on
+finite-dimensional complex inner product spaces.
 
 \begin{theorem}[Exponential order for commuting matrices]
   \label{thm:commuting_exponential_order}
@@ -27,12 +26,8 @@ dimension zero. Matrix order means positive semidefinite order.
   and $c\in\mathbb R$ satisfy $f(x)\leq c$ whenever $x\geq b$, then
   $Pf(A)P\leq cP$.
 \end{theorem}
-\begin{proof}
-  \leanok
-  The Hermitian matrix $B=PA+b(I-P)$ satisfies $B\geq bI$.
-  Functional calculus on its finite spectrum gives $f(B)\leq cI$.
-  Since $PA=PB$, the restrictions of $f(A)$ and $f(B)$ to the range
-  of $P$ agree. Compressing the inequality gives the result.
+\begin{proof}\leanok
+    $B=PA+b(I-P)\geq bI$ gives $f(B)\leq cI$, and $f(A)$ and $f(B)$ agree on the range of $P$, as $PA=PB$.
 \end{proof}
 
 \begin{theorem}[Nonpositive powers under a scalar lower bound]
@@ -40,7 +35,7 @@ dimension zero. Matrix order means positive semidefinite order.
     \lean{Matrix.PosDef.rpow_le_smul_one_of_scalar_floor}
     \leanok
     Let $M$ be a positive definite complex matrix on a finite-dimensional
-    space, which may have dimension zero. Suppose that $b>0$, $s\le0$,
+    space. Suppose that $b>0$, $s\le0$,
     and $bI\le M$. Then $M^s\le b^sI$, with powers defined by spectral
     functional calculus.
 \end{theorem}
@@ -48,9 +43,8 @@ dimension zero. Matrix order means positive semidefinite order.
 \begin{proof}
     \leanok
     \uses{thm:invariant_range_functional_bound}
-    For every $x\ge b>0$, one has $x^s\le b^s$.
-    Apply Theorem~\ref{thm:invariant_range_functional_bound} with
-    $P=I$ and $f(x)=x^s$.
+    Theorem~\ref{thm:invariant_range_functional_bound} with $P=I$ and $f(x)=x^s$, which
+    is at most $b^s$ on $[b,\infty)$.
 \end{proof}
 
 \begin{theorem}[Negative exponential on an invariant range]
@@ -110,12 +104,9 @@ dimension zero. Matrix order means positive semidefinite order.
   and $AB=BA$. If $Pe^BP\leq cP$ for $c\in\mathbb R$, then
   $Pe^{A+B}P\leq cPe^AP$.
 \end{theorem}
-\begin{proof}
-  \leanok
-  \uses{thm:fixed_vector_exp_comparison}
-  Apply the fixed-vector comparison to $Pv$ for every $v$.
-  The two compressed matrices are Hermitian, so their quadratic-form
-  comparison is equivalent to their matrix order.
+\begin{proof}\leanok
+    \uses{thm:fixed_vector_exp_comparison}
+    Apply the fixed-vector comparison to every $Pv$; both compressed matrices are Hermitian.
 \end{proof}
 
 \begin{theorem}[Exponential comparison for a supported density]
@@ -126,12 +117,8 @@ dimension zero. Matrix order means positive semidefinite order.
   let $\rho\geq0$ satisfy $P\rho=\rho$. Then
   $\operatorname{Re}\operatorname{tr}(\rho e^{A+B})
   \leq c\operatorname{Re}\operatorname{tr}(\rho e^A)$.
-  No trace normalization is required.
 \end{theorem}
-\begin{proof}
-  \leanok
-  \uses{thm:compressed_exp_comparison}
-  Taking adjoints gives $\rho P=\rho$. Pair the compressed matrix
-  inequality with $\rho$, using positivity of the trace pairing.
-  Cyclicity and the two support identities remove both projections.
+\begin{proof}\leanok
+    \uses{thm:compressed_exp_comparison}
+    Pair the inequality of Theorem~\ref{thm:compressed_exp_comparison} with $\rho=P\rho=\rho P\geq0$.
 \end{proof}

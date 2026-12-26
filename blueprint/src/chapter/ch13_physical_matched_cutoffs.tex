@@ -1,5 +1,9 @@
 \section{Transferring cutoffs between comparable regions}
 
+\begin{tntensors}
+    \tndefine{\row}[2]{ : point \for x=#1..#2, y=1 }        % sites in a row
+\end{tntensors}
+
 \begin{theorem}[Dimension of an occurring label]
     \label{thm:occurring_label_dimension}
     \lean{PermutationRepresentation.dim_le_card_of_labelProj_ne_zero}
@@ -29,10 +33,8 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:subsystem_label_projection_coordinates,thm:occurring_label_dimension}
-    In regional and complementary coordinates the projector is
-    $I\otimes\pi^\lambda$ on the $k$ copies of $\mathcal H_B$.
-    A nonzero subsystem projector therefore gives a nonzero regional
-    projector. Apply the dimension estimate to its coordinate space.
+    In regional and complementary coordinates the projector is $I\otimes\pi^\lambda$ on the $k$ copies of
+    $\mathcal H_B$, so $\pi^\lambda\ne0$ there. Apply the dimension estimate.
 \end{proof}
 
 \begin{theorem}[Absorption of cutoffs on comparable regions]
@@ -50,14 +52,12 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:schur_label_merge_dimensions,thm:occurring_subsystem_label_dimension}
-    Resolve the identity into labels on the difference region. On a
-    nonzero joint block, the compatible-label dimension inequalities and
-    the difference-region dimension estimate give
+    Resolve the identity into labels on the difference region. On a nonzero joint block the compatible-label
+    inequalities and Theorem~\ref{thm:occurring_subsystem_label_dimension} give
     \begin{align*}
         \log\dim\nu\leq\log\dim\lambda+k\log\dim\mathcal H_{B\triangle Q}.
     \end{align*}
-    Thus every nonzero joint block retained by $P_B(a)$ is retained by
-    $P_Q(t)$. Summing the joint blocks proves the identity.
+    So $P_Q(t)$ retains the blocks of $P_B(a)$.
 \end{proof}
 
 \begin{theorem}[Transfer of a cutoff with a spectator factor]
@@ -76,7 +76,6 @@
         \quad\Longrightarrow\quad
         (I\otimes P_Q(k(B_{\rm sh}/z+B_{\rm exc})))\varphi=\varphi.
     \end{align*}
-    No normalization of $\varphi$ is required.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:matched_schur_cutoff_absorption}
@@ -115,9 +114,12 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:exterior_region_symmetric_difference,def:compressed_site_region_coordinates}
-    The set $B\triangle Q$ is disjoint from $X$. Its exterior
-    configurations are in bijection with its original physical
-    configurations, and the auxiliary coordinate does not occur.
+    As $B\triangle Q$ is disjoint from $X$, its exterior and physical configurations are in bijection. For
+    $B\subseteq Q$
+    \begin{tnmath}
+        \[ V : \tn[lattice, gap=1.2]{ X : region, gray, above \on (1,1)..(3,1) \\ Q : region, blue, above \on (4,1)..(9,1) \\ \row{1}{11} \\ B : brace, below \on (4,1)..(7,1) \\ B\triangle Q : brace, below \on (8,1)..(9,1) } \qquad
+            \widehat V : \tn[lattice, gap=1.2]{ \widehat Q : region, blue, above \on (4,1)..(9,1) \\ : point, red \at (3,1) \\ {*} : note, above \on (3,1) \\ \row{4}{11} \\ \widehat B : brace, below \on (4,1)..(7,1) \\ \widehat B\triangle\widehat Q : brace, below \on (8,1)..(9,1) }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Matched cutoffs in the original physical dimensions]
@@ -142,14 +144,12 @@
     \begin{align*}
         (I\otimes\widehat P_{\widehat Q}(k(B_{\rm sh}/z+B_{\rm exc})))\varphi=\varphi.
     \end{align*}
-    The vector $\Omega$ need not be normalized. This is the matched-region
+    This is the matched-region
     implication in \cite[Section~8, lines~332--365]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:compressed_regional_threshold_lifted,thm:lifted_physical_regions_nested,thm:exterior_difference_dimension,thm:matched_schur_cutoff_vector}
-    Use the supplied range equation for $B$ and substitute
+    The exterior lifts are comparable, with difference of the original dimension. Apply the spectator-factor
+    cutoff transfer with $\mathcal D=\mathcal L_k$ to the range equation for $B$ with
     $a_k(\widehat B)=k(S(\rho_B^\Omega)/z+1)$.
-    The exterior lifts remain comparable, and their difference has
-    exactly the original physical dimension. Apply the spectator-factor
-    cutoff transfer with $\mathcal D=\mathcal L_k$ to the same $\varphi$.
 \end{proof}

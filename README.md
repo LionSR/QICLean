@@ -38,7 +38,7 @@
   </picture>
 </p>
 
-**QICLean** is a [Lean 4](https://lean-lang.org/) library built on [Mathlib](https://github.com/leanprover-community/mathlib4) (Lean `v4.37.0-rc2`) that formalizes finite-dimensional quantum information theory, quantum channel and semigroup theory, quantum entropy and matrix concentration, and the generic many-body and circuit primitives used in gapped Hamiltonian and area-law proofs. The first three parts of the library closely follow M. M. Wolf's *Quantum Channels & Operations: A Guided Tour*; the remaining parts develop entropy, spectral filters, Lieb–Robinson dynamics, Schur–Weyl replicas, and quantum circuits.
+**QICLean** is a [Lean 4](https://lean-lang.org/) library built on [Mathlib](https://github.com/leanprover-community/mathlib4) (Lean `v4.38.0-rc1`) that formalizes finite-dimensional quantum information theory, quantum channel and semigroup theory, quantum entropy and matrix concentration, and the generic many-body and circuit primitives used in gapped Hamiltonian and area-law proofs. The first three parts of the library closely follow M. M. Wolf's *Quantum Channels & Operations: A Guided Tour*; the remaining parts develop entropy, spectral filters, Lieb–Robinson dynamics, Schur–Weyl replicas, and quantum circuits.
 
 QICLean was extracted from [TNLean](https://github.com/LionSR/TNLean), which formalizes tensor-network theory and consumes QICLean as a one-way Lake dependency (with prebuilt release archives via `preferReleaseBuild = true`). QICLean contains no tensor-network vocabulary. Every result is checked by Lean down to its axioms; the `sorries` and `axioms` badges above track the live counts, and discrepancies found against cited sources are documented in the [paper-gap notes](https://sirui-lu.com/QICLean/paper-gaps/) (`docs/paper-gaps/`).
 
@@ -167,6 +167,7 @@ leanblueprint web   # or: leanblueprint pdf
 | Guide | Covers |
 | --- | --- |
 | [`docs/getting_started.md`](docs/getting_started.md) | Installation, first reading path, and entry-point modules |
+| [`docs/open_problems.md`](docs/open_problems.md) | Conjectures stated in the library, open problems with sources and status, and how to contribute |
 | [`docs/library_layers.md`](docs/library_layers.md) | Acyclic layer architecture and module placement rules |
 | [`docs/import_structure.md`](docs/import_structure.md) | Import hierarchy and Archive policy |
 | [`docs/project_conventions.md`](docs/project_conventions.md) · [`CLAUDE.md`](CLAUDE.md) | Local development workflow, cache policy, and style rules |

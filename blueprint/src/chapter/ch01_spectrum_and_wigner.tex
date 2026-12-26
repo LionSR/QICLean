@@ -2,10 +2,10 @@
 
 For a matrix $A\in M_d(\C)$, the spectrum $\sigma(A)$ is a set: it does not
 record how often a root of the characteristic polynomial occurs. Wolf's
-spectrum-preserver hypothesis is precisely equality of these sets on
-Hermitian inputs. The next results justify the continuity argument in
-\cite[Chapter~1, Spectrum preserving maps]{Wolf2012Quantum} without replacing
-that hypothesis by multiplicity preservation.
+spectrum preservers preserve this set for Hermitian matrices. By the
+continuity argument of
+\cite[Chapter~1, Spectrum preserving maps]{Wolf2012Quantum} they preserve the
+multiplicities too.
 
 \begin{theorem}[Hermitian trace power sums]
     \label{thm:hermitian_trace_power_sum}
@@ -17,7 +17,6 @@ that hypothesis by multiplicity preservation.
         \tr(A^k)=\sum_{i=0}^{d-1}\lambda_i^k.
         \label{eq:ch01_trace_power_sum}
     \end{align}
-    This includes $d=0$, when both sides are empty sums.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -35,10 +34,10 @@ that hypothesis by multiplicity preservation.
     Let $A=U\operatorname{diag}(\lambda_0,\ldots,\lambda_{d-1})U^\dagger$
     be Hermitian with $\lambda_0\ge\cdots\ge\lambda_{d-1}$. For
     $\varepsilon\in\R$, define
-    \begin{align}
+    \begin{align*}
         \lambda_i(\varepsilon)
         &=\lambda_i+\varepsilon(d-i).
-    \end{align}
+    \end{align*}
     Define the corresponding Hermitian matrix by
     \begin{align}
         A_\varepsilon
@@ -65,20 +64,18 @@ that hypothesis by multiplicity preservation.
     of $\chi_{A_\varepsilon}$ have no repetitions. Moreover,
     $A_\varepsilon\to A$ as $\varepsilon\to0$. In particular, the positive
     sequence $\varepsilon_n=1/(n+1)$ gives simple-spectrum matrices
-    $A_{\varepsilon_n}\to A$. All assertions remain valid for $d=0$.
+    $A_{\varepsilon_n}\to A$.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{def:hermitian_simple_spectrum_perturbation}
-    For $i<j$, monotonicity of the ordered eigenvalues and positivity of
-    $\varepsilon$ give
-    \begin{align}
+    For $i<j$ and $\varepsilon>0$ the ordered eigenvalues satisfy
+    \begin{align*}
         \lambda_j+\varepsilon(d-j)
         <\lambda_i+\varepsilon(d-i).
-    \end{align}
-    Thus the diagonal entries in (\ref{eq:ch01_simple_perturbation}) are
-    distinct. The same formula is continuous in $\varepsilon$, and at
-    $\varepsilon=0$ it is the spectral decomposition of $A$.
+    \end{align*}
+    So (\ref{eq:ch01_simple_perturbation}) has distinct diagonal entries. It is continuous in
+    $\varepsilon$, and at $\varepsilon=0$ it is $A$.
 \end{proof}
 
 \begin{theorem}[Set spectrum determines multiplicities at simple spectrum]
@@ -91,11 +88,8 @@ that hypothesis by multiplicity preservation.
 \end{theorem}
 
 \begin{proof}\leanok
-    The common spectrum is the common finite set underlying the two root
-    multisets. The roots of $\chi_A$ are distinct, so this set has $d$
-    elements. Both characteristic polynomials split over $\C$ and have degree
-    $d$, so the root multiset of $\chi_B$ also has cardinality $d$. Hence it
-    cannot repeat any root, and the two root multisets agree.
+    The common spectrum has $d$ elements, the distinct roots of $\chi_A$. So the $d$ roots of $\chi_B$ are
+    these, without repetition.
 \end{proof}
 
 \begin{theorem}[Hermitian trace powers from simple set spectrum]
@@ -139,18 +133,13 @@ that hypothesis by multiplicity preservation.
     It is enough to assume this equality for $1 \le k \le n$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Let $e_m$ denote the $m$th elementary symmetric polynomial in the
-    eigenvalues, with $e_0 = 1$. The Newton--Girard recursion
-    \begin{align}
+\begin{proof}\leanok
+    Let $e_m$ be the elementary symmetric polynomials in the eigenvalues, $e_0=1$. The recursion
+    \begin{align*}
         m e_m
          & = \sum_{i=1}^m (-1)^{i-1} e_{m-i} \tr(A^i)
-    \end{align}
-    expresses the coefficients of the characteristic polynomial in terms
-    of the power-sum traces $\tr(A^i)$. Equal power sums for $A$ and $B$
-    therefore give equal coefficients, hence equal characteristic
-    polynomials.
+    \end{align*}
+    expresses them, and so the characteristic polynomial, by $\tr(A^i)$, $1\le i\le n$.
 \end{proof}
 
 \begin{theorem}[Characteristic-polynomial preservation from Hermitian set spectra]
@@ -164,9 +153,7 @@ that hypothesis by multiplicity preservation.
         \label{eq:ch01_set_spectrum_hypothesis}
     \end{align}
     for every Hermitian $A$. Then every Hermitian $A$ satisfies
-    \begin{align}
-        \chi_{T(A)}=\chi_A.
-    \end{align}
+    $\chi_{T(A)}=\chi_A$.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -175,29 +162,16 @@ that hypothesis by multiplicity preservation.
       thm:hermitian_set_spectrum_multiplicity,
       thm:matrix_trace_power_continuity,
       thm:newton_girard}
-    Fix Hermitian $A$ and use the positive simple-spectrum perturbations
-    $A_{\varepsilon_n}$ from
-    Theorem~\ref{thm:hermitian_simple_spectrum_perturbation}. The hypothesis
-    (\ref{eq:ch01_set_spectrum_hypothesis}) and
+    For the perturbations $A_{\varepsilon_n}\to A$ of
+    Theorem~\ref{thm:hermitian_simple_spectrum_perturbation}, (\ref{eq:ch01_set_spectrum_hypothesis}) and
     Theorem~\ref{thm:hermitian_set_spectrum_multiplicity} give
-    \begin{align}
+    \begin{align*}
         \tr\bigl(T(A_{\varepsilon_n})^k\bigr)
         =\tr(A_{\varepsilon_n}^k)
-    \end{align}
-    for every $n$ and $k$. Linearity makes $T$ continuous in finite
-    dimension. Since $A_{\varepsilon_n}\to A$, continuity from
-    Theorem~\ref{thm:matrix_trace_power_continuity} yields
-    $\tr(T(A)^k)=\tr(A^k)$. For $1\le k\le d$, Newton--Girard identities
-    determine all coefficients of the degree-$d$ characteristic polynomial,
-    proving $\chi_{T(A)}=\chi_A$. When $d=0$, the same argument consists of
-    empty sums and degree-zero characteristic polynomials.
+    \end{align*}
+    for every $k$. By continuity (Theorem~\ref{thm:matrix_trace_power_continuity})
+    $\tr(T(A)^k)=\tr(A^k)$; apply Theorem~\ref{thm:newton_girard}.
 \end{proof}
-
-
-
-For a finite Hermitian matrix, the characteristic polynomial records the
-ordered eigenvalues with their multiplicities. This determines the matrix up
-to unitary conjugation.
 
 \begin{theorem}[Hermitian matrices with the same characteristic polynomial]
     \label{thm:hermitian_charpoly_unitary_conjugacy}
@@ -205,29 +179,14 @@ to unitary conjugation.
     \leanok
     Let $A,B\in M_d(\C)$ be Hermitian. If their characteristic polynomials
     agree, then there is a unitary matrix $U\in M_d(\C)$ such that
-    \begin{align}
-        B=UAU^\dagger.
-    \end{align}
+    $B=UAU^\dagger$.
 \end{theorem}
 
 \begin{proof}\leanok
     Equality of the characteristic polynomials gives equality of the ordered
     eigenvalue lists. Write the two spectral decompositions as
-    \begin{align}
-        A=U_A D U_A^\dagger.
-    \end{align}
-    Likewise,
-    \begin{align}
-        B=U_B D U_B^\dagger.
-    \end{align}
-    Set
-    \begin{align}
-        U=U_BU_A^\dagger.
-    \end{align}
-    This matrix is unitary, and cancellation of $U_A^\dagger U_A$ gives
-    \begin{align}
-        B=UAU^\dagger.
-    \end{align}
+    $A=U_A D U_A^\dagger$ and $B=U_B D U_B^\dagger$. The unitary
+    $U=U_BU_A^\dagger$ gives $B=UAU^\dagger$.
 \end{proof}
 
 \section{Enclosing disks of unit phases}
@@ -253,10 +212,8 @@ family of unit phases.
 \end{lemma}
 
 \begin{proof}\leanok
-    Probability averages form a convex set containing the family,
-    and each average belongs to the convex hull. The supporting
-    inequality is the real Hilbert-space projection inequality
-    at the projection of zero onto $K$.
+    The averages form a convex set between the family and its hull. The inequality is that of the
+    projection $z$ of zero onto $K$.
 \end{proof}
 
 \begin{theorem}[Center and radius of the smallest enclosing disk]
@@ -272,20 +229,16 @@ family of unit phases.
     $\sqrt{1-|z|^2}$. Its radius is one exactly when the hull
     contains zero. More generally, if $y$ is any hull point and
     a disk of radius $R$ centered at $c$ contains all the $v_i$, then
-    \begin{align}
+    \begin{align*}
         1-|y|^2+|c-y|^2\le R^2.
-    \end{align}
+    \end{align*}
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{lem:unit_phase_finite_averages_and_support}
-    The convex hull of a finite family is compact. At its
-    nearest point $z$, expand $|v_i-z|^2$ and apply the supporting
-    inequality to bound it by $1-|z|^2$. If $y=\sum_i p_i v_i$,
-    then the weighted mean of $|v_i-c|^2$ is
-    $1-|y|^2+|c-y|^2$, which is at most $R^2$.
-    Take $y=z$ to see that no smaller radius works and that
-    the center at the optimal radius must be $z$.
+    The supporting inequality at $z$ gives $|v_i-z|^2\le1-|z|^2$. For $y=\sum_i p_i v_i$ the weighted mean
+    of $|v_i-c|^2$ is $1-|y|^2+|c-y|^2\le R^2$. At $y=z$ this gives $R^2\ge1-|z|^2$, with equality only for
+    $c=z$.
 \end{proof}
 
 \begin{theorem}[Longest chord when the hull misses zero]
@@ -301,17 +254,10 @@ family of unit phases.
 
 \begin{proof}\leanok
     \uses{lem:unit_phase_finite_averages_and_support}
-    Write $z$ as a probability average of the phases.
-    All positive-weight phases satisfy
-    $\operatorname{Re}(\overline{z}v_i)=|z|^2$: each real part is at
-    least $|z|^2$, and their weighted mean equals $|z|^2$.
-    The imaginary parts of the positive-weight terms have
-    equal absolute value and weighted mean zero, so we can
-    choose terms with opposite imaginary parts. Their midpoint
-    is $z$. By the parallelogram law, the squared half-length
-    of a chord is one minus its midpoint's squared modulus.
-    Every other chord midpoint lies in the same hull and has
-    modulus at least $|z|$.
+    Let $z=\sum_ip_iv_i$. As $\operatorname{Re}(\overline{z}v_i)\ge|z|^2$ has mean $|z|^2$, equality holds when
+    $p_i>0$. The numbers $\operatorname{Im}(\overline zv_i)$ with $p_i>0$ have equal modulus and mean zero, so
+    two are opposite, and the chord has midpoint $z$. A chord with midpoint $m$ has squared half-length
+    $1-|m|^2$, and $|m|\ge|z|$ in the hull.
 \end{proof}
 
 \section{Pure states, projective rays, and Wigner's theorem}
@@ -329,10 +275,8 @@ $v$ is multiplied by a nonzero scalar.
     \label{def:projective_pure_state_matrix}
     \lean{Projectivization.pureStateMatrix}
     \leanok
-    For a ray $p=[v]$ in $\C^d$, define
-    \begin{align}
-        P_p=\frac{\ketbra{v}{v}}{\langle v,v\rangle}.
-    \end{align}
+    For a ray $p=[v]$ in $\C^d$, let $P_p$ be the matrix
+    (\ref{eq:projective_pure_state_matrix}).
 \end{definition}
 
 \begin{definition}[Projective transition probability]
@@ -340,13 +284,13 @@ $v$ is multiplied by a nonzero scalar.
     \lean{Projectivization.transitionProbability}
     \leanok
     For each ray $p$, fix a nonzero representative $p^{\mathrm{rep}}$. Define
-    \begin{align}
+    \begin{align*}
         \operatorname{tp}(p,q)
         =\frac{\langle p^{\mathrm{rep}},q^{\mathrm{rep}}\rangle
           \langle q^{\mathrm{rep}},p^{\mathrm{rep}}\rangle}
         {\langle p^{\mathrm{rep}},p^{\mathrm{rep}}\rangle
           \langle q^{\mathrm{rep}},q^{\mathrm{rep}}\rangle}.
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{theorem}[Projective rays as normalized pure states]
@@ -362,38 +306,29 @@ $v$ is multiplied by a nonzero scalar.
       def:projective_pure_state_matrix,
       def:projective_transition_probability}
     The matrix $P_p$ is an orthogonal projection with trace one, and
-    \begin{align}
-        \tr(P_pP_q)=\operatorname{tp}(p,q).
-    \end{align}
-    The map $p\mapsto P_p$ is injective. Moreover, a unitary $U$ and
+    $\tr(P_pP_q)=\operatorname{tp}(p,q)$. The map $p\mapsto P_p$ is injective. Moreover, a unitary $U$ and
     coordinatewise conjugation act by
-    \begin{align}
+    \begin{align*}
         P_{U\cdot p}&=UP_pU^\dagger,
         &
         P_{\overline p}&=P_p^{\mathsf T}.
-    \end{align}
+    \end{align*}
     These are the pure-state matrix identities used in
     \cite[Chapter~1, Wigner's theorem]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
-    The rank-one identity
-    $\ketbra{v}{v}^2=\langle v,v\rangle\ketbra{v}{v}$ gives idempotence,
-    while taking the adjoint gives Hermiticity. The trace of
-    $\ketbra{v}{v}$ is $\langle v,v\rangle$, and
-    \begin{align}
+    Use $\ketbra{v}{v}^2=\langle v,v\rangle\ketbra{v}{v}$, $\tr\ketbra{v}{v}=\langle v,v\rangle$ and
+    \begin{align*}
         \tr(P_pP_q)
         &=\frac{\langle p^{\mathrm{rep}},q^{\mathrm{rep}}\rangle
           \langle q^{\mathrm{rep}},p^{\mathrm{rep}}\rangle}
         {\langle p^{\mathrm{rep}},p^{\mathrm{rep}}\rangle
           \langle q^{\mathrm{rep}},q^{\mathrm{rep}}\rangle}
         =\operatorname{tp}(p,q).
-    \end{align}
-    Equality $P_p=P_q$ implies that a representative of one ray is a
-    nonzero scalar multiple of a representative of the other. Finally,
-    matrix multiplication sends $\ketbra{v}{v}$ to
-    $\ketbra{Uv}{Uv}$, and coordinatewise conjugation exchanges the two
-    factors of the outer product.
+    \end{align*}
+    If $P_p=P_q$, then the representatives are proportional. Finally
+    $U\ketbra{v}{v}U^\dagger=\ketbra{Uv}{Uv}$, and conjugation exchanges the two factors.
 \end{proof}
 
 \begin{theorem}[Recognizing pure states by the characteristic polynomial]
@@ -402,25 +337,14 @@ $v$ is multiplied by a nonzero scalar.
     \leanok
     \uses{def:projective_pure_state_matrix}
     Let $A\in M_d(\C)$ be Hermitian, and let $p$ be a projective ray. If
-    \begin{align}
-        \chi_A=\chi_{P_p},
-    \end{align}
-    then there is a projective ray $q$ such that
-    \begin{align}
-        P_q=A.
-    \end{align}
+    $\chi_A=\chi_{P_p}$, then there is a projective ray $q$ such that $P_q=A$.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:hermitian_charpoly_unitary_conjugacy,
       thm:projective_pure_state_bridge}
     The matrix $P_p$ is Hermitian. Equality of the characteristic polynomials
-    therefore gives a unitary $U$ such that
-    \begin{align}
-        A=UP_pU^\dagger.
-    \end{align}
-    Taking $q=U\cdot p$ and using $P_{U\cdot p}=UP_pU^\dagger$ proves the
-    claim.
+    therefore gives a unitary $U$ such that $A=UP_pU^\dagger=P_{U\cdot p}$.
 \end{proof}
 
 \begin{theorem}[Normalized and unnormalized pure states]
@@ -429,9 +353,7 @@ $v$ is multiplied by a nonzero scalar.
     \leanok
     \uses{def:projective_pure_state_matrix}
     For every nonzero $v\in\C^d$,
-    \begin{align}
-        \langle v,v\rangle P_{[v]}=\ketbra{v}{v}.
-    \end{align}
+    $\langle v,v\rangle P_{[v]}=\ketbra{v}{v}$.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -446,11 +368,7 @@ $v$ is multiplied by a nonzero scalar.
     \leanok
     \uses{def:projective_pure_state_matrix}
     Let $E$ be a complex module and let $T,S:\MN{d}\to E$ be
-    complex-linear maps. If
-    \begin{align}
-        T(P_p)=S(P_p)
-    \end{align}
-    for every ray $p$ in $\C^d$, then $T=S$.
+    complex-linear maps. If $T(P_p)=S(P_p)$ for every ray $p$ in $\C^d$, then $T=S$.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -468,11 +386,11 @@ $v$ is multiplied by a nonzero scalar.
     \leanok
     \uses{def:projective_transition_probability}
     For arbitrary nonzero representatives $v,w\in\C^d$,
-    \begin{align}
+    \begin{align*}
         \operatorname{tp}([v],[w])
         =\frac{\langle v,w\rangle\langle w,v\rangle}
         {\langle v,v\rangle\langle w,w\rangle}.
-    \end{align}
+    \end{align*}
 \end{theorem}
 
 \begin{proof}\leanok
@@ -480,13 +398,13 @@ $v$ is multiplied by a nonzero scalar.
       thm:projective_pure_state_bridge}
     By the trace-product identity above,
     $\operatorname{tp}([v],[w])=\tr(P_{[v]}P_{[w]})$. Moreover,
-    \begin{align}
+    \begin{align*}
         \tr(P_{[v]}P_{[w]})
         &=\frac{\tr(\ketbra{v}{v}\ketbra{w}{w})}
           {\langle v,v\rangle\langle w,w\rangle}
         =\frac{\langle v,w\rangle\langle w,v\rangle}
           {\langle v,v\rangle\langle w,w\rangle},
-    \end{align}
+    \end{align*}
     which gives the displayed quotient.
 \end{proof}
 
@@ -500,9 +418,9 @@ $v$ is multiplied by a nonzero scalar.
     \uses{def:projective_pure_state_matrix}
     There are no projective rays when $d=0$. When $d=1$, every pure-state
     matrix is the identity and
-    \begin{align}
+    \begin{align*}
         \chi_{P_p+P_q}(X)=X-2.
-    \end{align}
+    \end{align*}
     If $d\geq2$, then
     \begin{align}
         \chi_{P_p+P_q}(X)
@@ -519,36 +437,17 @@ $v$ is multiplied by a nonzero scalar.
 
 \begin{proof}\leanok
     \uses{thm:projective_pure_state_bridge}
-    For $d\geq2$, choose nonzero representatives $v,w$ of $p,q$, and define
-    $A\in M_{d,2}(\C)$ and $B\in M_{2,d}(\C)$ by
-    \begin{align}
-        A=\begin{pmatrix}v&w\end{pmatrix}.
-    \end{align}
-    Define the second factor by
-    \begin{align}
-        B=\begin{pmatrix}
-          \langle v,v\rangle^{-1}v^\dagger\\
-          \langle w,w\rangle^{-1}w^\dagger
+    For $d\geq2$ and representatives $v,w$ of $p,q$ let
+    \begin{align*}
+        A&=\begin{pmatrix}v&w\end{pmatrix}, &
+        B&=\begin{pmatrix}
+            \langle v,v\rangle^{-1}v^\dagger\\
+            \langle w,w\rangle^{-1}w^\dagger
         \end{pmatrix}.
-    \end{align}
-    Then $AB=P_p+P_q$. The characteristic-polynomial identity for rectangular
-    products gives
-    \begin{align}
-        \chi_{AB}(X)=X^{d-2}\chi_{BA}(X).
-    \end{align}
-    Direct calculation yields
-    \begin{align}
-        \tr(BA)=2.
-    \end{align}
-    It also gives
-    \begin{align}
-        \det(BA)=1-\tr(P_pP_q).
-    \end{align}
-    Substitution into the quadratic characteristic polynomial of $BA$ proves
-    (\ref{eq:charpoly_sum_two_pure_states}). In dimension one, trace one forces
-    each pure-state matrix to equal the identity. The zero-dimensional claim
-    follows because a projective ray would require a nonzero vector in
-    $\C^0$.
+    \end{align*}
+    Then $P_p+P_q=AB$ and $\chi_{AB}(X)=X^{d-2}\chi_{BA}(X)$, where $\tr(BA)=2$ and
+    $\det(BA)=1-\tr(P_pP_q)$. For $d=1$ the pure-state matrices are the identity; for $d=0$ there are no
+    rays.
 \end{proof}
 
 \begin{theorem}[Recovering transition probability from sum characteristic polynomials]
@@ -557,22 +456,13 @@ $v$ is multiplied by a nonzero scalar.
     \leanok
     \uses{def:projective_pure_state_matrix}
     For projective rays $p,q,r,s$ in $\C^d$, if
-    \begin{align}
-        \chi_{P_p+P_q}=\chi_{P_r+P_s},
-    \end{align}
-    then
-    \begin{align}
-        \tr(P_pP_q)=\tr(P_rP_s).
-    \end{align}
+    $\chi_{P_p+P_q}=\chi_{P_r+P_s}$, then $\tr(P_pP_q)=\tr(P_rP_s)$.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:charpoly_sum_two_pure_states}
-    For $d\geq2$, apply
-    (\ref{eq:charpoly_sum_two_pure_states}) to both sums and cancel the nonzero
-    polynomial $X^{d-2}$. Equality of the remaining constant terms gives the
-    result. In dimension one both traces equal one, while in dimension zero
-    there are no rays.
+    For $d\geq2$ compare the constant terms in (\ref{eq:charpoly_sum_two_pure_states}) after division by
+    $X^{d-2}$. For $d=1$ both traces are one.
 \end{proof}
 
 \begin{theorem}[Linear maps preserving pure states and orthogonality]
@@ -590,44 +480,24 @@ $v$ is multiplied by a nonzero scalar.
 \begin{proof}\leanok
     \uses{thm:projective_pure_state_bridge,
       thm:linear_map_eq_of_eq_on_pure_state_matrix}
-    The spectral decomposition $A=\sum_i\lambda_iP_{p_i}$ of a Hermitian matrix
-    has mutually orthogonal terms, so $T(A^2)=T(A)^2$. Applying this to $A+B$
-    and extending linearly gives, for all matrices,
-    \begin{align}
-        T(AB+BA)=T(A)T(B)+T(B)T(A),
-    \end{align}
-    and since $ABC+CBA$ is a combination of iterated anticommutators,
+    Spectral decompositions give $T(A^2)=T(A)^2$ for Hermitian $A$, so $T$ respects anticommutators and
     \begin{align}
         T(ABC+CBA)=T(A)T(B)T(C)+T(C)T(B)T(A).
         \label{eq:pure_state_preserver_triple}
     \end{align}
-    The map $T$ preserves the trace, because it does so on pure states.
-
-    Let $d\geq1$, let $E_{ij}$ be the matrix units, and let
-    $J=\sum_{i,j}E_{ij}$. Since $d^{-1}J$ is a pure state, $T(J)=ww^\dagger$ for
-    some $w\in\C^d$. Let $V$ be the matrix with columns $T(E_{ii})w$. Then
+    Let $J=\sum_{i,j}E_{ij}$. As $d^{-1}J$ is pure, $T(J)=ww^\dagger$. For $V$ with columns $T(E_{ii})w$,
     \begin{align}
         VE_{ij}V^\dagger=T(E_{ii})T(J)T(E_{jj}).
         \label{eq:pure_state_preserver_frame}
     \end{align}
-    As $E_{ii}JE_{jj}=E_{ij}$, (\ref{eq:pure_state_preserver_triple}) gives
-    $VE_{ii}V^\dagger=T(E_{ii})$ and
-    $V(E_{ij}+E_{ji})V^\dagger=T(E_{ij}+E_{ji})$. The trace of
-    (\ref{eq:pure_state_preserver_frame}) with $i$ and $j$ exchanged is
-    $(V^\dagger V)_{ij}$; it is one for $i=j$ and zero for $i\neq j$, because
-    $T(E_{ii})T(E_{jj})=0$. So $V$ is unitary, and $S(X)=V^\dagger T(X)V$
-    respects anticommutators and fixes every $E_{ii}$ and every
+    Its trace gives $V^\dagger V=\Id$, and as $E_{ii}JE_{jj}=E_{ij}$,
+    (\ref{eq:pure_state_preserver_triple}) shows that $S(X)=V^\dagger T(X)V$ fixes $E_{ii}$ and
     $E_{ij}+E_{ji}$.
 
-    Let $i\neq j$ and $M=S(E_{ij})$. The relations
-    $M=E_{ii}M+ME_{ii}=E_{jj}M+ME_{jj}$ give $M=aE_{ij}+bE_{ji}$. From
-    $M^2=0$ follows $ab=0$, and the anticommutator of $M$ with
-    $S(E_{ji})=E_{ij}+E_{ji}-M$, which is $E_{ii}+E_{jj}$, gives $a+b=1$. So
-    $S(E_{ij})$ is $E_{ij}$ or $E_{ji}$. If $S(E_{ij})=E_{ij}$ for one pair,
-    then $S(E_{ji})=E_{ji}$, and for $k\neq i,j$ the anticommutator of $E_{ij}$
-    with $E_{jk}+E_{kj}$ gives $S(E_{ik})=E_{ik}$; hence $S$ fixes all matrix
-    units and is the identity. Otherwise $S(E_{ij})=E_{ji}$ for all pairs, and
-    $S$ is the transposition. The claim follows with $U=V$.
+    For $i\neq j$ the anticommutators of $S(E_{ij})$ with $E_{ii}$ and $E_{jj}$ give
+    $S(E_{ij})=aE_{ij}+bE_{ji}$. Here $ab=0$ by $S(E_{ij})^2=0$, and $a+b=1$ by the anticommutator with
+    $S(E_{ji})$. So $S(E_{ij})$ is $E_{ij}$ or $E_{ji}$, for all pairs alike by the anticommutators with
+    $E_{jk}+E_{kj}$.
 \end{proof}
 
 \begin{theorem}[Projective Wigner rigidity]
@@ -636,9 +506,9 @@ $v$ is multiplied by a nonzero scalar.
     \leanok
     \uses{def:projective_transition_probability}
     Let $f$ be a map on the rays of $\C^d$ such that
-    \begin{align}
+    \begin{align*}
         \operatorname{tp}(f(p),f(q))=\operatorname{tp}(p,q)
-    \end{align}
+    \end{align*}
     for all rays $p,q$. Then there is a unitary $U$ such that either
     $f(p)=U\cdot p$ for every $p$, or
     $f(p)=U\cdot\overline p$ for every $p$.
@@ -648,20 +518,14 @@ $v$ is multiplied by a nonzero scalar.
     \uses{thm:projective_pure_state_bridge,
       thm:linear_map_eq_of_eq_on_pure_state_matrix,
       thm:pure_state_preserver_classification}
-    Suppose that $\sum_ic_iP_{p_i}=0$, and let $X=\sum_ic_iP_{f(p_i)}$. For every
-    ray $q$,
-    \begin{align}
+    If $\sum_ic_iP_{p_i}=0$, let $X=\sum_ic_iP_{f(p_i)}$. For every ray $q$,
+    \begin{align*}
         \tr(XP_{f(q)})=\sum_ic_i\tr(P_{p_i}P_q)=0.
-    \end{align}
-    Since $X^\dagger$ is a combination of the matrices $P_{f(p_i)}$, this gives
-    $\tr(XX^\dagger)=0$ and $X=0$. The pure states span $\MN{d}$, so there is a
-    complex-linear map $T$ on $\MN{d}$ with $T(P_p)=P_{f(p)}$ for every ray $p$.
-    If $P_pP_q=0$, then $\tr(P_{f(p)}P_{f(q)})=0$, and the product of the two
-    positive matrices $P_{f(p)}$ and $P_{f(q)}$ vanishes. By
-    Theorem~\ref{thm:pure_state_preserver_classification} there is a unitary $U$
-    with $P_{f(p)}=UP_pU^\dagger=P_{U\cdot p}$ for all $p$, or
-    $P_{f(p)}=UP_p^{\mathsf T}U^\dagger=P_{U\cdot\overline p}$ for all $p$. A ray
-    is determined by its pure-state matrix.
+    \end{align*}
+    So $\tr(XX^\dagger)=0$ and $X=0$, and $P_p\mapsto P_{f(p)}$ extends to a linear map on $\MN{d}$. If
+    $P_pP_q=0$, then $\tr(P_{f(p)}P_{f(q)})=0$, so $P_{f(p)}P_{f(q)}=0$. Apply
+    Theorem~\ref{thm:pure_state_preserver_classification}, with $UP_pU^\dagger=P_{U\cdot p}$ and
+    $UP_p^{\mathsf T}U^\dagger=P_{U\cdot\overline p}$.
 \end{proof}
 
 \begin{theorem}[Wigner's theorem]\label{thm:wigner}
@@ -673,22 +537,14 @@ $v$ is multiplied by a nonzero scalar.
     Then there is a unitary $U$ such that either
     $F(P)=UPU^\dagger$ for every $P$, or
     $F(P)=UP^{\mathsf T}U^\dagger$ for every $P$.
-    This is a disjunction, not an exclusive alternative. For $d=0$ the set of
-    pure states is empty, while for $d=1$ it is a singleton and the two
-    alternatives coincide.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:projective_pure_state_bridge,
       thm:projective_wigner_rigidity}
-    Use the bijection between rays and the range of $p\mapsto P_p$ to regard
-    $F$ as a map of projective rays. The trace identity
-    $\tr(P_pP_q)=\operatorname{tp}(p,q)$ shows that this map preserves
-    transition probabilities. Projective Wigner rigidity gives a unitary $U$
-    and either $p\mapsto U\cdot p$ or
-    $p\mapsto U\cdot\overline p$. The identities
-    $P_{U\cdot p}=UP_pU^\dagger$ and
-    $P_{\overline p}=P_p^{\mathsf T}$ give the two stated formulas.
+    As $\tr(P_pP_q)=\operatorname{tp}(p,q)$, $F$ is a map of rays that preserves transition probabilities. By
+    Theorem~\ref{thm:projective_wigner_rigidity} it is $p\mapsto U\cdot p$ or $p\mapsto U\cdot\overline p$; use
+    $P_{U\cdot p}=UP_pU^\dagger$ and $P_{\overline p}=P_p^{\mathsf T}$.
 \end{proof}
 
 \begin{theorem}[Spectrum preserving maps]
@@ -696,23 +552,10 @@ $v$ is multiplied by a nonzero scalar.
     \lean{Projectivization.exists_unitary_conj_or_transpose_of_preserves_hermitian_spectrum}
     \leanok
     Let $T:\MN{d}\to\MN{d}$ be complex linear. Suppose that
-    \begin{align}
-        T(X^\dagger)=T(X)^\dagger
-    \end{align}
-    for every $X\in\MN{d}$, and that
-    \begin{align}
-        \sigma(T(A))=\sigma(A)
-    \end{align}
-    for every Hermitian $A\in\MN{d}$. Then there is a unitary $U$ such that
-    either
-    \begin{align}
-        T(X)=UXU^\dagger
-    \end{align}
-    for every $X\in\MN{d}$, or
-    \begin{align}
-        T(X)=UX^{\mathsf T}U^\dagger
-    \end{align}
-    for every $X\in\MN{d}$. This is the spectrum-preserver classification
+    $T(X^\dagger)=T(X)^\dagger$ for every $X\in\MN{d}$, and that
+    $\sigma(T(A))=\sigma(A)$ for every Hermitian $A\in\MN{d}$. Then there is a
+    unitary $U$ such that either $T(X)=UXU^\dagger$ for every $X\in\MN{d}$, or
+    $T(X)=UX^{\mathsf T}U^\dagger$ for every $X\in\MN{d}$. This is the spectrum-preserver classification
     in \cite[Chapter~1, Spectrum preserving maps]{Wolf2012Quantum}.
 \end{theorem}
 
@@ -721,19 +564,9 @@ $v$ is multiplied by a nonzero scalar.
       thm:pure_state_matrix_of_hermitian_charpoly_eq,
       thm:projective_pure_state_bridge,
       thm:pure_state_preserver_classification}
-    The adjoint identity shows that $T(A)$ is Hermitian whenever $A$ is
-    Hermitian. Hence Theorem~\ref{thm:hermitian_set_spectrum_charpoly} gives
-    \begin{align}
-        \chi_{T(A)}=\chi_A
-    \end{align}
-    for every Hermitian $A$. In particular every $T(P_p)$ is a pure state, and
-    $\tr(T(A)^2)=\tr(A^2)$ for every Hermitian $A$, since both sides are the sum
-    of the squares of the eigenvalues. For $A=P_p+P_q$ the latter says
-    \begin{align}
-        \tr(T(P_p)T(P_q))=\tr(P_pP_q).
-    \end{align}
-    If $P_pP_q=0$, the product of the positive matrices $T(P_p)$ and $T(P_q)$
-    therefore vanishes, and
+    By Theorem~\ref{thm:hermitian_set_spectrum_charpoly}, $\chi_{T(A)}=\chi_A$ for Hermitian $A$. So every
+    $T(P_p)$ is a pure state, and $\tr(T(A)^2)=\tr(A^2)$; for $A=P_p+P_q$ this says
+    $\tr(T(P_p)T(P_q))=\tr(P_pP_q)$. So $P_pP_q=0$ implies $T(P_p)T(P_q)=0$, and
     Theorem~\ref{thm:pure_state_preserver_classification} applies.
 \end{proof}
 
@@ -745,8 +578,7 @@ $v$ is multiplied by a nonzero scalar.
     \leanok
     For a complex square matrix $A$, the expectation on a vector $u$ is
     $u^\dagger A u$. The numerical range $W(A)$ consists of these
-    expectations for the unit vectors $u$. No assumption of normality
-    is imposed on $A$.
+    expectations for the unit vectors $u$.
 \end{definition}
 
 \begin{theorem}[Toeplitz--Hausdorff]
@@ -755,28 +587,17 @@ $v$ is multiplied by a nonzero scalar.
       Matrix.convex_numericalRange}
     \leanok
     The vector expectation is continuous and $W(A)$ is compact and
-    convex over $\R$. This includes the empty numerical range
-    in dimension zero. See
+    convex over $\R$. See
     \cite[Theorem~3.54]{Watrous2018TheoryQuantumInformation}.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{def:matrix_numerical_range}
-    Compactness follows by taking the continuous image of the unit
-    sphere. For convexity, choose two distinct expectations $a,b$,
-    realized by unit vectors $u,v$. For $B=(A-bI)/(a-b)$ their
-    expectations are $1$ and $0$. Put
-    $\alpha=u^\dagger Bv$ and $\beta=v^\dagger Bu$. Choose a unit phase
-    $c$ so that $c(\alpha-\overline\beta)$ is real. Along
-    $w(t)=tu+(1-t)cv$, the expectations of $B$ are real because
-    $\operatorname{Im}(c\alpha+\overline c\,\beta)=0$.
-    The vector $w(t)$ cannot vanish: the distinct expectations imply
-    that $u$ and $v$ cannot be proportional.
-    For $r\in[0,1]$ apply the intermediate value theorem to the real
-    function $w(t)^\dagger B w(t)-r\|w(t)\|^2$, which takes the values
-    $-r$ and $1-r$ at the endpoints. Normalizing at a zero gives a
-    unit vector with expectation $r$ for $B$, hence expectation
-    $ra+(1-r)b$ for $A$.
+    Compactness is that of the unit sphere. For convexity let the unit vectors $u,v$ have the expectations
+    $a\ne b$; for $B=(A-bI)/(a-b)$ these are $1$ and $0$. Choose a unit phase $c$ with
+    $c(u^\dagger Bv-\overline{v^\dagger Bu})$ real. Then $B$ has real expectations along
+    $w(t)=tu+(1-t)cv\ne0$, and $w(t)^\dagger B w(t)-r\|w(t)\|^2$ goes from $-r$ to $1-r$. At a zero, $B$ has the
+    expectation $r$, and $A$ has $ra+(1-r)b$.
 \end{proof}
 
 \begin{theorem}[Density expectations and pure-state attainment]
@@ -791,16 +612,11 @@ $v$ is multiplied by a nonzero scalar.
 
 \begin{proof}\leanok
     \uses{thm:matrix_numerical_range_compact_convex}
-    Spectral decomposition writes any density matrix $\rho$ with
-    orthonormal eigenvectors $v_i$ and eigenvalues $\lambda_i\ge 0$
-    satisfying $\sum_i\lambda_i=1$ as
-    \begin{align}
+    By spectral decomposition
+    \begin{align*}
       \rho &= \sum_i \lambda_i v_i v_i^\dagger, \\
       \operatorname{Tr}(A\rho) &= \sum_i \lambda_i\,(v_i^\dagger A v_i),
-    \end{align}
-    which is a convex combination of points of $W(A)$ and therefore
-    belongs to $W(A)$. Conversely each
-    unit vector specifies a density matrix $uu^\dagger$ with the
-    same expectation. In positive dimension $W(A)$ is nonempty,
-    and its compactness gives a point of smallest modulus.
+    \end{align*}
+    which lies in the convex set $W(A)$. Conversely take $\rho=uu^\dagger$. The compact set $W(A)$ has a
+    point of smallest modulus.
 \end{proof}

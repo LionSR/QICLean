@@ -27,10 +27,8 @@ constructing the witness `w = pinv(E(B†B)) · E(B†A) · v` explicitly for
 every `v`, using the kernel-inclusion clause of the Schur complement
 (`ker_inclusion_of_fromBlocks_posSemidef`) and the support-projection
 absorption lemma
-`Matrix.IsHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le`, rather
-than the `EuclideanSpace`/`PiLp` range-ker duality route that caused
-`whnf` timeouts (documented in
-`docs/paper-gaps/wolf_ch5_two_variable_unconditional.tex`).
+`Matrix.IsHermitian.mul_supportProj_eq_self_of_mulVec_kernel_le`.  See
+`docs/paper-gaps/wolf_ch5_two_variable_unconditional.tex`.
 
 ## Main results
 

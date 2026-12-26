@@ -4,7 +4,7 @@
 The blueprint links the mathematics to its Lean formalization. A reader should be able to read a blueprint entry and immediately understand the corresponding Lean declaration. Conversely, someone reading the Lean code should find the blueprint proof sketch faithful to what the code actually does.
 
 ## General Principles
-1. **Blueprint ↔ Lean must match.** Every `\lean{X}` tag must correspond to an actual Lean declaration. Every proof sketch must match what the Lean proof actually does — not a hand-wavy version of it.
+1. **Blueprint ↔ Lean must match.** Every `\lean{X}` tag must correspond to an actual Lean declaration. Every proof agrees with the Lean proof and says its idea in a few words; it does not retell the verification ([below](#proofs-are-short-and-agree-with-lean)).
    Each Lean declaration is tagged in exactly one blueprint entry: the entry of the chapter that defines the object, or, for a theorem, the entry whose statement is the Lean statement. Any other entry about the same declaration drops the tag and cites the owner through `\uses` (in the statement when the owner is needed to state it, in the proof when the argument relies on it). CI enforces this with `python3 scripts/blueprint_decls.py`.
 2. **Standalone document.** `blueprint/` carries its own preamble, prose macros,
    bibliography, and build entry points, using the companion
@@ -82,13 +82,28 @@ The blueprint links the mathematics to its Lean formalization. A reader should b
       independently cited. References to a different earlier display must use
       its label.
 
-## Proof Sketches Must Match Lean
-This is the most important rule. Every proof in the blueprint must faithfully describe what the Lean proof does:
+## Proofs Are Short and Agree With Lean
+The complete proof is one click away: every statement links to its declaration in Lean. The proof in the blueprint is for the
+reader who wants to know **why** the statement is true. It gives the idea, the decisive formula or estimate, and the lemmas
+that it uses, and nothing else. Beside its formulas and pictures most proofs need no more than 25 words. Above 60, the text
+retells the verification: cut it, draw it, or state a step as a lemma of its own.
 
-- **Reference the actual lemmas used.** If the Lean proof calls `evalWord_gauge`, the blueprint proof should say "By Lemma X.Y (word evaluation under conjugation)..." and list it in `\uses`.
-- **Describe the actual proof structure.** If Lean does induction on `w`, say "By induction on the word $w$." If Lean uses a specific decomposition, name it.
-- **Don't hand-wave where Lean is specific.** "Standard argument" is not acceptable if Lean uses three specific lemmas. Name them.
-- **Don't be more specific than Lean.** If Lean uses `simp` to close a goal, a one-line sketch is fine.
+What does not go into a proof:
+
+- the statement once more, the plan of the proof, "this proves the lemma";
+- a formula told in words, before or after the formula;
+- what the reader does in the head: linearity, cyclicity of the trace, the unfolding of a definition, a finite sum in another
+  order, the base case or the converse when nothing happens in it, positivity of a denominator, nonempty index sets;
+- "Lemma A gives $X$. Lemma B gives $Y$. Combining these, $Z$." It is "By Lemmas A and B, $Z$."
+
+What it says agrees with Lean:
+
+- **Name the lemmas used**, by `\ref`, and list them in `\uses`. "Standard argument" is not a reason; nor are "clearly",
+  "routine" and "straightforward".
+- **Say the real idea.** If Lean does induction on the word `w`, the text does too. A step that Lean closes with `simp` is not
+  mentioned.
+- **Keep the numbers.** Constants, exponents, the choice of a parameter and the cases stand in the text, for they are the proof
+  of an estimate.
 - **`\uses` in proofs must be accurate.** Only list what the proof actually uses, not what the statement mentions. If the proof uses `lem:eval_word_gauge` but the statement mentions `def:gauge_equiv`, the proof's `\uses` should list the lemma, not the definition (unless the proof also directly unfolds the definition).
 - **Do not present local auxiliary routes as source mathematics.** If a proof uses
   a formal auxiliary lemma not stated in the cited source, name the mathematical
@@ -150,8 +165,8 @@ That document covers:
    naming, and definitions-vs-theorems.
 
 These rules apply to ALL reader-facing text — blueprint `.tex` files AND Lean
-docstrings, sectioning comments, and `section`/`namespace` names — and are
-enforced by the dedicated `Blueprint Sync & Prose Review` CI workflow.
+docstrings, sectioning comments, and `section`/`namespace` names. No CI workflow
+checks them.
 
 ## `\uses` Dependency Guidelines
 - **Statement `\uses`**: list only what's needed to *state* the result (typically definitions of the objects involved). Keep minimal — transitive deps are automatic.
@@ -196,10 +211,8 @@ supporting results in appendices at the end of the document.
    mathematical results introduced by the project also remain there.
 2. Each retained result has a genuine mathematical proof or proof sketch. A
    proof consisting only of “see Appendix” is not acceptable.
-3. A proof sketch states the central construction, the main implication or
-   equations, the order of the argument, and why the hypotheses suffice. It
-   identifies the precise technical points deferred to the appendices and cites
-   their labels.
+3. A proof gives the central construction, the decisive equation, and the labels
+   of the technical points deferred to the appendices.
 4. Definitions and notation needed to understand a result appear before their
    first use. They are not deferred merely because their formal definitions are
    verbose.
@@ -207,23 +220,18 @@ supporting results in appendices at the end of the document.
    when it is not named in the source. Reader comprehension, not only the
    explicit `\uses` graph, determines whether a result belongs to the narrative.
 
-A suitable main-text proof sketch has the following form:
+A suitable main-text proof has the following form:
 
 ```latex
 \begin{proof}
-    Normalize the faithful fixed point and decompose its support into minimal
-    invariant components. Perron--Frobenius theory gives a positive gauge on
-    each component, and a common blocking length removes the residual periods.
-    The resulting tensor is therefore a weighted direct sum of primitive
-    left-canonical blocks. Lemma~\ref{lem:app_support_compression} proves that
-    the support reduction preserves the matrix product vectors, while
-    Proposition~\ref{prop:app_common_blocking} supplies the common blocking
-    length.
+    Decompose the support of the faithful fixed point into minimal invariant
+    components (Lemma~\ref{lem:app_support_compression}). Perron--Frobenius
+    theory gives a positive gauge on each, and a common blocking length removes
+    the periods (Proposition~\ref{prop:app_common_blocking}).
 \end{proof}
 ```
 
-This sketch explains why the result is true and tells the reader exactly what
-is verified later. Do not replace it by a vague reference to an entire appendix.
+It says why the result is true and what is verified later. Do not replace it by a vague reference to an entire appendix.
 
 #### What may move to a supporting appendix
 
@@ -262,9 +270,9 @@ file. It must read like an appendix written by a mathematician:
 4. State results at their natural mathematical level. Group immediate
    projections, equivalent formulations, and bookkeeping variants under the
    substantive parent entry according to the display hierarchy below.
-5. Give complete mathematical proofs with the important equations visible.
-   Explain the reason for a support restriction, reindexing, or preservation
-   step; do not narrate tactics or type-checking operations.
+5. Give the proofs as short as in a main chapter, with the important equations
+   visible. Say the reason for a support restriction, reindexing, or preservation
+   step; do not narrate the verification.
 6. End a technical chain by stating explicitly which step of the main theorem it
    supplies. Use exact theorem and lemma references in both directions.
 7. Preserve useful existing labels when moving material. Labels are global, so
@@ -326,23 +334,69 @@ label. Redirect genuine dependencies to the retained parent result, and keep
 all declaration links on that result so that formalization coverage remains
 visible.
 
-Tensor-network diagram conventions are recorded in the manual of the companion
-[tenkz](https://github.com/LionSR/tenkz) package. The blueprint loads `tenkz` directly. Chapter
-sources write native grid, lattice, commutative-diagram, or free-placement
-bodies beside the mathematics they depict; there is no central figure
-catalogue. The generic web bridge captures those same bodies verbatim and
-compiles them against the repository package.
+### Draw it instead of describing it
 
-Every diagram source must include adjacent comments stating the represented
-formula or source passage, the ink-to-index correspondence, the contracted and
-open legs, and the resulting boundary signature. Prefer exact mathematics to
-a decorative picture when the source does not specify an unambiguous network.
+The blueprint is read by people. Where a tensor network or a circuit can be drawn, the picture is the statement, and
+nothing repeats it. The rules are those of Edward Tufte.
 
-Blueprint statements should keep the relevant tensor-network diagram
-attached to the theorem, lemma, or definition whose content it depicts. If the
-source paper proves a step by a diagrammatic equality or a blocked-region
-picture, the blueprint entry should contain the corresponding native diagram and
-the proof sketch should name the regions or inserted tensors appearing in it.
+1. **The picture replaces the formula.** A sum over indices, a product of traces or a list of gates that a picture shows is
+   deleted, and its label moves to the picture. `\label{eq:...}` within a `tnmath` is an equation of the text like any other.
+   Only the first chapter that introduces a picture keeps both, where the pictures are explained.
+2. **Names stand in the picture**, at the tensor, leg, wire or region that has them. No sentence tells what is red.
+3. **A picture as small as a word stands in the sentence**: "the tensor `\tninline{\tn{ A }}` is normal". So do a row, a gate,
+   a product. Where a letter says as much, the letter stays.
+4. **What is compared stands side by side**, drawn alike, and colour marks only what changes. A proof is a chain of such
+   pictures with its reason over the equality sign.
+5. **Every sentence earns its place.** Left are the hypotheses, the choices, the estimates, the theorem that a step cites,
+   and one line that says why the result is true. What goes: the formula in words, the plan of a proof that the proof then
+   repeats, "note that", "in other words", "is a conclusion rather than an assumption", three adjectives where a number would do.
+6. **No picture is decoration.** Each says exactly one formula or one geometry.
+
+The statement keeps every hypothesis, `\label`, `\lean`, `\leanok`, `\uses`, source citation and paper-gap note.
+
+Before:
+
+```tex
+The \emph{transfer map} of $A$ is the linear map $\E_A:\MN{D}\to\MN{D}$ defined by
+\begin{align} \E_A(X) = \sum_{i=0}^{d-1} A^i X (A^i)^\dagger. \label{eq:mps_transfer_map} \end{align}
+In pictures, the two copies of $A$ are joined by their physical legs, and $X$ closes the bonds on the right:
+\begin{tnmath} \[ \E_A(X) = \tn{ A & X) \\ \bar A & } \] \end{tnmath}
+```
+
+After:
+
+```tex
+The \emph{transfer map} of $A$ is the linear map on $\MN{D}$
+\begin{tnmath}
+    \begin{equation} \E_A(X) = \tn{ A & X) \\ \bar A & } \label{eq:mps_transfer_map} \end{equation}
+\end{tnmath}
+```
+
+The pictures are symbols in formulas, in the language of tenkz 2. `.deps/tenkz/v2/README.md` describes it, and
+`.deps/tenkz/v2/blueprint/README.md` the environments `tntensors` and `tnmath`, the formulas used most, and the rules for
+labels. This book writes
+
+| Formula | Picture |
+|---|---|
+| $\sum_iK_iXK_i^\dagger$, $\sum_iK_i^\dagger YK_i$ | `\tn{ K & X) \\ \bar K & }`, `\tn{ (Y & K \\ & \bar K }` |
+| the Choi matrix | `\tn{ K : left=a, right=i \\ \bar K : left=b, right=j }` |
+| $V^\dagger(\rho\otimes\mathbb 1)V$, $\operatorname{Tr}_B\rho$ | `\tn{ V^\dagger & \\ \rho & \| \\ V & }`, `\tn[trace=y_2]{ \rho : wide=2 & }` |
+| $\langle\psi\vert E\otimes M\vert\psi\rangle$ | `\tn{ \bar\psi : down & \\ E & M \\ \psi & }` |
+
+with the declarations
+
+```tex
+\tndeclare{K}{mps, gray} \tndeclare{L}{mps, blue} \tndeclare{X,Y}{matrix, yellow}
+\tndeclare{\rho,\sigma}{gate, green} \tndeclare{\psi,\Omega}{state, green, wide=2}
+\tndeclare{V}{isometry, yellow} \tndeclare{V^\dagger}{coisometry, yellow} \tndeclare{E,M}{gate, orange}
+```
+
+Two scripts help:
+
+```bash
+python3 .deps/tenkz/v2/blueprint/check_pictures.py                                      # labels, and formulas within formulas
+.deps/tenkz/v2/blueprint/typeset_chapter.sh /tmp/out ch12_entropy_physical_buffer_overlap  # as in print: /tmp/out/chapter.pdf
+```
 
 ## Lean Blueprint Macros
 - `\lean{Namespace.DeclName}` — links to Lean declaration

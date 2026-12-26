@@ -3,8 +3,8 @@
 The random sampling lemma of Arad, Landau, Vazirani and
 Vidick~\cite[lines 532--547]{Arad2016RigorousRG} bounds the squared norm of the
 projection of a fixed unit vector onto a uniformly random subspace by a
-standard concentration argument. The identity below reduces that random
-projection to independent Gaussian coordinates.
+standard concentration argument. This section reduces it to independent
+Gaussian coordinates.
 
 Let $\iota$ be a finite index set, let $A\subseteq\iota$, and let $W_0$ be the
 span of the standard basis vectors $e_i$ with $i\in A$. Let $U$ be distributed
@@ -42,24 +42,11 @@ Gaussians.
     \]
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Let $K$ be the set of vectors $y$ with
-    $\sum_{i\in A}\lvert y_i\rvert^2\le c\sum_i\lvert y_i\rvert^2$; it is
-    closed and invariant under multiplication by nonzero complex scalars. By
-    the lemma, and since $\lVert U^\dagger x\rVert=1$, the left side is the
-    Haar probability of $U^\dagger x\in K$. The vector $g$ is $2^{-1/2}$ times
-    a standard Gaussian vector $y$ of $\mathbb{C}^\iota$ regarded as a real
-    space, so the right side is the probability of $y\in K$.
-
-    Integrate the indicator of $U^\dagger y\in K$ against the product of the
-    Haar measure and the law of $y$ in both orders. For fixed $U$, the law of
-    $y$ is invariant under the real isometry $U^\dagger$, so the inner integral
-    is the probability of $y\in K$. For fixed $y\neq0$, choose a unitary $V$
-    with $Vx=y/\lVert y\rVert$; then
-    $U^\dagger y=\lVert y\rVert\,(V^\dagger U)^\dagger x$, and invariance of
-    the Haar measure under left multiplication by $V^\dagger$ shows that the
-    inner integral is the Haar probability of $U^\dagger x\in K$. The origin is
-    a null set for the Gaussian, so both iterated integrals agree with the two
-    sides of the identity.
+\begin{proof}\leanok
+    The set $K=\{y:\sum_{i\in A}\lvert y_i\rvert^2\le c\sum_i\lvert y_i\rvert^2\}$ is invariant under nonzero
+    scalars. The two sides are the probabilities of $U^\dagger x\in K$
+    (Theorem~\ref{thm:haar_projection_coordinate_weight}) and of $g\in K$. Both are the probability of
+    $U^\dagger g\in K$ for independent $U$ and $g$: for fixed $U$, $U^\dagger g$ has the law of $g$; for fixed
+    $g\neq0$ and a unitary $V$ with $Vx=g/\lVert g\rVert$, $U^\dagger g=\lVert g\rVert\,(V^\dagger U)^\dagger x$,
+    and Haar measure is left invariant.
 \end{proof}

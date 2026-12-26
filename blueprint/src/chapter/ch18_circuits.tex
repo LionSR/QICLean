@@ -9,9 +9,21 @@ to layer, so that ancillas can be prepared and discarded and local dimensions ca
 change. Later layers may depend on the outcomes of earlier ones. Unitary circuits,
 channels, measurement with classical feedback, block encodings and circuits with
 oracle queries are circuits of this one kind, distinguished by properties of their
-Kraus families \cite{NielsenChuang2010}. The chapter proves, once for all of them,
-the composition of circuits, the subadditivity of depth and gate count, trace
-preservation, and the backward light cone.
+Kraus families \cite{NielsenChuang2010}.
+
+In the pictures of this chapter a wire is a site and a box the gate, or the Kraus operator, on the
+sites it covers. Time runs upwards where the sites are drawn next to each other, and to the right
+elsewhere. A double wire carries an outcome.
+
+\begin{tntensors}
+    \tndeclare[circuit]{g_1,g_2,g_3,g_b,g,K_i,K}{op, blue}
+    \tndeclare[circuit]{L,L_1,L_2,L_m,L_i,c,k_p}{op, blue}
+    \tndeclare[circuit]{L_1^\dagger,L_2^\dagger,L_m^\dagger}{op, blue}
+    \tndeclare[circuit]{k,k_3,k_6}{op, yellow}
+    \tndeclare[circuit]{A,B}{op, red}
+    \tndeclare[circuit]{U}{op, blue, wide=2, label=none}
+    \tndeclare{K_N,K_F}{gate, blue} \tndeclare{A_1,B_2}{gate, red}
+\end{tntensors}
 
 \section{Geometries, gates and layers}
 \label{sec:circuits_layers}
@@ -42,12 +54,8 @@ preservation, and the backward light cone.
     $m\leq n$ then $\mathcal N^m(R)\subseteq\mathcal N^n(R')$.
 \end{lemma}
 \begin{proof}\leanok
-    A site of $\mathcal N(R)$ lies in $R\subseteq R'$ or in a cell meeting $R$, which
-    then meets $R'$. The second statement follows by induction on $n$: if
-    $m\leq n$ then
-    $\mathcal N^m(R)\subseteq\mathcal N^n(R')\subseteq\mathcal N^{n+1}(R')$, and
-    if $m=n+1$ then $\mathcal N^{n+1}(R)=\mathcal N(\mathcal N^n(R))\subseteq
-        \mathcal N(\mathcal N^n(R'))$ by the first statement.
+    A cell that meets $R$ meets $R'$. The second statement follows by induction on $n$ from the first and
+    $\mathcal N^n(R')\subseteq\mathcal N^{n+1}(R')$.
 \end{proof}
 
 \begin{definition}[The ring geometry]
@@ -88,10 +96,8 @@ preservation, and the backward light cone.
 \begin{proof}\leanok
     \uses{def:circuits_geometry, def:circuits_ring_geometry, def:sites_ring_ball,
         lem:sites_ring_ball}
-    A cell $\{k,k+1\}$ meeting $R$ lies within distance $1$ of $R$, and a site $x+m$ with
-    $x\in R$ and $m\in\{-1,0,1\}$ lies in $R$ or in the cell $\{x-1,x\}$ or $\{x,x+1\}$,
-    which meets $R$. The second statement follows by induction on $r$ from
-    Lemma~\ref{lem:sites_ring_ball}.
+    A cell $\{k,k+1\}$ meeting $R$ lies within distance $1$ of $R$, and for $x\in R$ the sites $x\pm1$
+    lie in the cells $\{x-1,x\}$ and $\{x,x+1\}$. Induct on $r$ with Lemma~\ref{lem:sites_ring_ball}.
 \end{proof}
 
 \begin{definition}[Blocking of geometries]
@@ -117,6 +123,11 @@ preservation, and the backward light cone.
     $\{\lfloor p/k\rfloor,\lfloor p/k\rfloor+1\}$, and gives the cell $\{j,j+1\}$ the colour
     $2$ if $M$ is odd and $j=M-1$, and the colour $j\bmod2$ otherwise. It has two colours for
     $M$ even and three for $M$ odd.
+    For $k=3$, with the cell $\{j+1,j+2\}$ that covers $\{p,p+1\}$ dark,
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ j+1 : region, orange, above, strong \on (4,1)..(6,1) \\ j : region, orange, above \on (1,1)..(3,1) \\ j+2 : region, orange, above, strong \on (7,1)..(9,1) \\ j+3 : region, orange, above \on (10,1)..(12,1) \\
+                \wire (x,1), (x+1,1) \for x=1..5 \\ \wire (x,1), (x+1,1) \for x=7..11 \\ \wire (6,1), (7,1) : red \\ : point \for x=1..12 \\ p : note, below \on (6,1) \\ p+1 : note, below \on (7,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Gate families and interpretations]
@@ -130,10 +141,7 @@ preservation, and the backward light cone.
     $D$ from $X$ to $Y$, each with a finite set of outcomes. An interpretation
     assigns to every outcome of every gate a matrix in
     $\C^{Y_D\times X_D}$. The plain gates on $D$ are the finite Kraus families
-    from $\C^{X_D}$ to $\C^{Y_D}$, each interpreted as itself. Keeping the
-    matrices out of the gates allows one circuit to be evaluated against
-    different oracles, and allows gates that are themselves formal expressions,
-    such as weighted sums of circuits.
+    from $\C^{X_D}$ to $\C^{Y_D}$, each interpreted as itself.
 \end{definition}
 
 \begin{definition}[Layer]
@@ -149,15 +157,16 @@ preservation, and the backward light cone.
     carrying a gate $g_b$ on $C_b$, and of a finite Kraus family
     $(k_{s,\omega})_\omega$ from $\C^{X_s}$ to $\C^{Y_s}$ at every site $s$ met by
     no cell. Its outcomes are the choices $i$ of an outcome for every cell and
-    every remaining site, and its Kraus operators are
-    \begin{align}
-        (K_i)_{yx} & =\prod_b g_b(i_b)_{y|_{C_b},x|_{C_b}}\prod_sk_{s,i_s}(y_s,x_s).
-        \notag
-    \end{align}
+    every remaining site, and its Kraus operators are the tensor products
+    $K_i=\bigotimes_bg_b(i_b)\otimes\bigotimes_sk_{s,i_s}$ of the chosen local operators.
     A property of Kraus families holds locally on the layer when it holds for
     every gate, as interpreted, and every onsite family. The backward light cone
     of a region $R$ through the layer is $R$ together with every cell of the layer
-    that meets $R$.
+    that meets $R$. For example,
+    \begin{tnmath}
+        \[ \circuit[upward]{ g_1 : wide=2 & & k_3 & g_2 : wide=2 & & k_6 & k_7 }\,, \qquad\qquad
+            \circuit[upward]{ & & & A & & & \\ g_1 : wide=2 & & k_3 & g_2 : wide=2 & & k_6 & k_7 \\ : region, orange \past A }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[A single gate is its placement]
@@ -171,9 +180,8 @@ preservation, and the backward light cone.
     placement of $V$ on $C_b$.
 \end{lemma}
 \begin{proof}\leanok
-    At a site outside $C_b$ the entry of the identity is $1$ when the two
-    configurations agree there and $0$ otherwise; the product of these entries is
-    the condition in the formula for the entries of a placed matrix.
+    Outside $C_b$ the entries of the identities have the product $1$ if the two configurations agree
+    there and $0$ otherwise.
 \end{proof}
 
 \begin{definition}[A layer changing the system on one cell or at one site]
@@ -229,14 +237,9 @@ preservation, and the backward light cone.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:circuits_layer_single, def:sites_place_between}
-    The entry of the Kraus operator at $(y,x)$ is the entry of $M$ at the parts of $y$ and
-    $x$ on $C_b$ times the product over the sites $s\notin C_b$ of the entries of the
-    identifications, which is $1$ exactly when $y$ and $x$ agree outside $C_b$; this is the
-    entry of $M\otimes1$ in Definition~\ref{def:sites_place_between}. For the layer at
-    $s_0$, split off the factor at $s_0$ from the product over all sites. A family
-    consisting of the matrix of the identification $X_s=Y_s$ is the family $\{1\}$ after
-    relabelling, so $P$ holds for it. The layer of $g$ has the single cell $b$, so its
-    weights are those of $b$, and the layer at $s_0$ has no cell.
+    The Kraus operator has the entries of $M$ on $C_b$ times those of the identifications outside
+    (Definition~\ref{def:sites_place_between}); at $s_0$ split off the factor there. The family of an identification
+    $X_s=Y_s$ is $\{1\}$ up to relabelling, so $P$ holds for it. Costs are those of $b$, or zero without a cell.
 \end{proof}
 
 \begin{lemma}[A layer is the tensor product of its local maps]
@@ -244,20 +247,15 @@ preservation, and the backward light cone.
     \lean{QuantumCircuit.Layer.map_matrixUnit_apply}
     \leanok
     \uses{def:circuits_layer}
-    The map of the layer is the tensor product of the maps of its gates and onsite families: on a
-    matrix unit $\ketbra{x}{x'}$ its entry at $(y,y')$ is
-    \begin{align}
-        \prod_b\Phi_{g_b}\bigl(\ketbra{x|_{C_b}}{x'|_{C_b}}\bigr)_{y|_{C_b},y'|_{C_b}}
-        \prod_s\Phi_{k_s}\bigl(\ketbra{x_s}{x'_s}\bigr)_{y_s,y'_s}.
-        \notag
-    \end{align}
+    The map of the layer is the tensor product
+    $\bigotimes_b\Phi_{g_b}\otimes\bigotimes_s\Phi_{k_s}$ of the maps of its gates and onsite
+    families.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:kraus_family_channel}
     The entry of $\sum_iK_i\ketbra{x}{x'}K_i^\dagger$ is
-    $\sum_i(K_i)_{yx}\overline{(K_i)_{y'x'}}$; each $K_i$ is a product of local entries, and
-    the sum over the choices $i$ of one outcome per cell and remaining site is the product
-    of the local sums.
+    $\sum_i(K_i)_{yx}\overline{(K_i)_{y'x'}}$. Each $K_i$ is a product of local entries, so the sum over
+    the outcomes factorizes.
 \end{proof}
 
 \section{The Heisenberg picture of a layer}
@@ -289,39 +287,28 @@ and each Kraus operator is a product of local entries over the blocks.
     system of a product over the blocks of functions of the restrictions is the product over
     the blocks of the sums over their configurations. Let $D$ be the union of a set $N$ of
     blocks of a layer. In the cut along $D$,
-    every Kraus operator is $K_i=K^{\mathrm{near}}_{i_N}\otimes K^{\mathrm{far}}_{i_F}$,
-    the products of the local entries over the blocks in $N$ and over the
-    remaining blocks $F$, and for all $M$ on $\C^{Y_D}$ and $N$ on $\C^{Y_{V\setminus D}}$
-    \begin{align}
-        \sum_iK_i^\dagger(M\otimes N)K_i
-         & =\Bigl(\sum_{i_N}(K^{\mathrm{near}}_{i_N})^\dagger MK^{\mathrm{near}}_{i_N}\Bigr)
-        \otimes\Bigl(\sum_{i_F}(K^{\mathrm{far}}_{i_F})^\dagger NK^{\mathrm{far}}_{i_F}\Bigr).
-        \notag
-    \end{align}
+    every Kraus operator is $K_i=K_N\otimes K_F$, where $K_N=K^{\mathrm{near}}_{i_N}$ and
+    $K_F=K^{\mathrm{far}}_{i_F}$ are the products of the local entries over the blocks in $N$
+    and over the remaining blocks $F$, and for all $A_1$ on $\C^{Y_D}$ and $B_2$ on
+    $\C^{Y_{V\setminus D}}$
+    \begin{tnmath}
+        \begin{equation} \sum_i\;\tn{ K_i^\dagger : gate, blue, wide=2 & \\ A_1 & B_2 \\ K_i : gate, blue, wide=2 & }
+            = \Bigl(\sum_{i_N}\;\tn{ K_N^\dagger \\ A_1 \\ K_N }\Bigr)\otimes\Bigl(\sum_{i_F}\;\tn{ K_F^\dagger \\ B_2 \\ K_F }\Bigr)\,.
+            \label{eq:circuits_near_far} \end{equation}
+    \end{tnmath}
     If the families on the blocks in $F$ are trace-preserving, then
-    $\sum_{i_F}(K^{\mathrm{far}}_{i_F})^\dagger K^{\mathrm{far}}_{i_F}=1$, so for every
-    $A_1$ on $\C^{Y_D}$
-    \begin{align}
-        \sum_iK_i^\dagger(A_1\otimes1)K_i
-         & =\Bigl(\sum_{i_N}(K^{\mathrm{near}}_{i_N})^\dagger A_1
-        K^{\mathrm{near}}_{i_N}\Bigr)\otimes1.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \sum_{i_F}\;\tn{ K_F^\dagger \\ K_F } = \tn{ | }\,, \qquad\qquad
+            \sum_i\;\tn{ K_i^\dagger : gate, blue, wide=2 & \\ A_1 & | \\ K_i : gate, blue, wide=2 & }
+            = \sum_{i_N}\;\tn{ K_N^\dagger & | \\ A_1 & | \\ K_N & | }\,.
+            \label{eq:circuits_far_removed} \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    The first statement is Lemma~\ref{lem:sites_partition} with $D$ empty.
-    Splitting the product over the blocks into the blocks in $N$ and the others
-    gives the Kronecker factorization. Then
-    $K_i^\dagger(M\otimes N)K_i=((K^{\mathrm{near}})^\dagger MK^{\mathrm{near}})
-        \otimes((K^{\mathrm{far}})^\dagger NK^{\mathrm{far}})$, and the sum over the
-    outcomes splits into a sum over $i_N$ and a sum over $i_F$; the second identity is
-    the case $M=A_1$, $N=1$. By
-    Lemma~\ref{lem:sites_partition} the entry of
-    $\sum_{i_F}(K^{\mathrm{far}}_{i_F})^\dagger K^{\mathrm{far}}_{i_F}$ at $(w',w)$
-    is the product over the blocks in $F$ of the entries of their effects at the
-    restrictions of $w'$ and $w$. Each effect is the identity, so the product is
-    $1$ when $w'$ and $w$ agree on every block and $0$ otherwise; since the blocks
-    cover $V\setminus D$, this is the identity.
+    The first statement is Lemma~\ref{lem:sites_partition} with $D$ empty. Products and outcomes split
+    into those of the blocks in $N$ and in $F$, which is~(\ref{eq:circuits_near_far}). By the same lemma
+    $\sum_{i_F}K_F^\dagger K_F$ is the tensor product of the effects of the blocks in $F$, all
+    identities, so (\ref{eq:circuits_near_far}) with $B_2=1$ is~(\ref{eq:circuits_far_removed}).
 \end{proof}
 
 \begin{theorem}[Trace preservation of a layer]
@@ -350,11 +337,9 @@ and each Kraus operator is a product of local entries over the blocks.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:circuits_layer_factorization, thm:sites_supported_subalgebra}
-    Let $N$ be the blocks meeting $R$ and $D$ their union. Every site of $R$ lies in
-    a block meeting $R$, so $R\subseteq D$ and $A=A_1\otimes1$ for an operator
-    $A_1$ on $D$. By Lemma~\ref{lem:circuits_layer_factorization} the Heisenberg
-    image is the placement of an operator on $D$, hence supported on $D$. A block
-    of $N$ is either a cell meeting $R$ or a site of $R$.
+    Let $D$ be the union of the blocks meeting $R$: cells meeting $R$ and sites of $R$. Then
+    $A=A_1\otimes1$ with $A_1$ on $D$, and so is its Heisenberg image by
+    Lemma~\ref{lem:circuits_layer_factorization}.
 \end{proof}
 
 \begin{lemma}[Disjoint light cones through a layer]
@@ -368,21 +353,13 @@ and each Kraus operator is a product of local entries over the blocks.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:circuits_layer_factorization}
-    Cut along the union $D$ of the blocks meeting the support of $A$. Then
-    $A=A_1\otimes1$, and $B=1\otimes B_2$ because the support of $B$ is disjoint from
-    $D$, which lies in the light cone of the support of $A$. The near and far families are
-    trace-preserving, so by the identity for $M\otimes N$ in
-    Lemma~\ref{lem:circuits_layer_factorization}, with $(M,N)$ equal to $(A_1,1)$, $(1,B_2)$
-    and $(A_1,B_2)$,
-    \begin{align}
-        \sum_iK_i^\dagger(A_1\otimes B_2)K_i
-         & =\Bigl(\sum_{i_N}(K^{\mathrm{near}}_{i_N})^\dagger A_1K^{\mathrm{near}}_{i_N}\Bigr)
-        \otimes\Bigl(\sum_{i_F}(K^{\mathrm{far}}_{i_F})^\dagger B_2K^{\mathrm{far}}_{i_F}\Bigr)
-        \notag                                                                                 \\
-         & =\Bigl(\sum_iK_i^\dagger(A_1\otimes1)K_i\Bigr)
-        \Bigl(\sum_iK_i^\dagger(1\otimes B_2)K_i\Bigr).
-        \notag
-    \end{align}
+    Cut along the union $D$ of the blocks meeting the support of $A$. Then $A=A_1\otimes1$, and
+    $B=1\otimes B_2$ because $D$ lies in the light cone of $A$. By trace preservation
+    \begin{tnmath}
+        \[ \sum_i\;\tn{ K_i^\dagger : gate, blue, wide=2 & \\ A_1 & B_2 \\ K_i : gate, blue, wide=2 & }
+            \by{\eqref{eq:circuits_near_far}} \Bigl(\sum_{i_N}\;\tn{ K_N^\dagger & | \\ A_1 & | \\ K_N & | }\Bigr)\Bigl(\sum_{i_F}\;\tn{ | & K_F^\dagger \\ | & B_2 \\ | & K_F }\Bigr)
+            \by{\eqref{eq:circuits_far_removed}} \Bigl(\sum_i\;\tn{ K_i^\dagger : gate, blue, wide=2 & \\ A_1 & | \\ K_i : gate, blue, wide=2 & }\Bigr)\Bigl(\sum_i\;\tn{ K_i^\dagger : gate, blue, wide=2 & \\ | & B_2 \\ K_i : gate, blue, wide=2 & }\Bigr)\,. \]
+    \end{tnmath}
 \end{proof}
 
 \section{Circuits}
@@ -409,6 +386,10 @@ and each Kraus operator is a product of local entries over the blocks.
     picture of the first layer applied to those of the continuations. A single layer is
     a circuit, and a finite sequence of layers on one system applied from the first is an
     unbranched circuit.
+    A circuit of three layers is
+    \begin{tnmath}
+        \[ \circuit{ & L : tall=2, in_2=none, out_2[double]=i & L_i : tall=3, in_3=none, out_2[double]=i, out_3[double]=j & L_{ij} : tall=3, op, blue, out_2=none, out_3=none & \\ & & & & \\ & & & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Duality, the empty circuit and circuits of one layer]
@@ -425,8 +406,8 @@ and each Kraus operator is a product of local entries over the blocks.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:kraus_family_trace_duality}
-    Apply trace duality to the circuit's Kraus family. The empty circuit has the one Kraus operator $1$, and the
-    circuit of one layer has one continuation, the empty circuit, for every outcome.
+    This is trace duality for the Kraus family. The empty circuit has the one Kraus operator $1$ and
+    continues the circuit of one layer after every outcome.
 \end{proof}
 
 \begin{lemma}[The Heisenberg picture of a circuit is the adjoint of its map]
@@ -457,7 +438,11 @@ and each Kraus operator is a product of local entries over the blocks.
     \uses{def:circuits_circuit}
     Attaching a circuit $k_p$ to every branch $p$ of a circuit $c$ gives a circuit
     whose branches are the pairs $(p,q)$ of a branch of $c$ and a branch of $k_p$,
-    with Kraus operators $K^{k_p}_qK^c_p$, and its map sends $\rho$ to
+    with Kraus operators $K^{k_p}_qK^c_p$,
+    \begin{tnmath}
+        \[ \circuit{ & c : tall=2, in_2=none, out_2[double]=p & k_p : tall=3, in_3=none, out_2[double]=p, out_3[double]=q & \\ & & & \\ & & & }\,. \]
+    \end{tnmath}
+    Its map sends $\rho$ to
     $\sum_p\Phi_{k_p}(K^c_p\rho K^{c\dagger}_p)$; for a circuit starting with a layer
     this is the map layer by layer, and the map of the circuit of one layer is the map
     of the layer's Kraus family. For a continuation independent of $p$ the map of the
@@ -468,18 +453,14 @@ and each Kraus operator is a product of local entries over the blocks.
     composition, and composition is associative.
 \end{theorem}
 \begin{proof}\leanok
-    Induction on $c$; the branches of the composite are rearranged by the
-    associativity of dependent pairs, which gives $K_{(p,q)}=K^{k_p}_qK^c_p$. For a
-    continuation $c'$ independent of $p$,
+    Induct on $c$ for $K_{(p,q)}=K^{k_p}_qK^c_p$. For a continuation $c'$ independent of $p$,
     \begin{align}
         \sum_{p,q}K'_qK_p\,\rho\,(K'_qK_p)^\dagger
          & =\sum_qK'_q\Bigl(\sum_pK_p\rho K_p^\dagger\Bigr)K'^\dagger_q,
         \notag
     \end{align}
-    the map of $c'$ applied to the map of $c$. The empty circuit has the single
-    Kraus operator $1$; composing with it on the right changes no layer, by
-    induction on $c$. Associativity is also an induction on $c$: both bracketings follow the
-    layers of $c$ by those of $c'$ and then of $c''$.
+    the map of $c'$ applied to that of $c$. Associativity and the identity on the right are also
+    inductions on $c$.
 \end{proof}
 
 \section{Costs}
@@ -541,9 +522,8 @@ and each Kraus operator is a product of local entries over the blocks.
     sequence of layers is at most the sum of the costs of its layers.
 \end{theorem}
 \begin{proof}\leanok
-    Induction on the circuit. The depth of a layer is at most its gate count,
-    because a cell of positive cost contributes at least $1$ to the sum of costs,
-    and accumulation along branches is monotone.
+    Induct on the circuit; accumulation along branches is monotone. A cell of positive cost adds at least
+    $1$ to the gate count of its layer.
 \end{proof}
 
 \begin{definition}[Bounded local bases]
@@ -636,16 +616,13 @@ and each Kraus operator is a product of local entries over the blocks.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:circuits_layer_tp, lem:kraus_family_channel, lem:circuits_effect_identities}
-    By induction the Heisenberg picture fixes the identity. For a circuit that
-    starts with a layer $L$ with Kraus operators $K_i$ and continues with $c_i$,
+    Induct on the circuit. If it starts with a layer with Kraus operators $K_i$ and continues with $c_i$,
     \begin{align}
         \sum_iK_i^\dagger\Bigl(\sum_pK^{c_i\dagger}_p\,1\,K^{c_i}_p\Bigr)K_i
          & =\sum_iK_i^\dagger K_i=1,
         \notag
     \end{align}
-    by the induction hypothesis in the middle and Theorem~\ref{thm:circuits_layer_tp}
-    at the end. Then $\sum_pK_p^\dagger K_p=1$ for the branches $p$ of the
-    circuit.
+    by the induction hypothesis and Theorem~\ref{thm:circuits_layer_tp}.
 \end{proof}
 
 \begin{theorem}[Trace nonincrease of layers and circuits]
@@ -670,30 +647,23 @@ and each Kraus operator is a product of local entries over the blocks.
     \uses{lem:circuits_layer_factorization, lem:sites_partition,
         cor:finite_kronecker_contractions, lem:psd_trace_product_nonneg,
         lem:circuits_effect_identities, lem:kraus_family_trace_effect}
-    Restriction to the blocks identifies global configurations with families
-    of block configurations. Write $K_{\beta,j}$ for the local Kraus operators
-    and $E_\beta=\sum_jK_{\beta,j}^\dagger K_{\beta,j}$. For an onsite block this
-    is the onsite effect after identifying a singleton configuration with its
-    coordinate. Thus $0\le E_\beta\le1$. Factoring the sums over output
-    configurations and Kraus outcomes gives
+    Let $0\le E_\beta\le1$ be the effects of the blocks. The sums over output configurations and
+    outcomes factorize,
     \begin{align}
         (E_L)_{x,y}
          & =\prod_\beta (E_\beta)_{x|_\beta,y|_\beta}.
         \notag
     \end{align}
-    Corollary~\ref{cor:finite_kronecker_contractions} gives $E_L\le1$.
-    Induct on the circuit. The empty circuit fixes $1$. If a layer $L$ has
-    continuation $c_i$ after outcome $i$, positivity of conjugation gives
+    So $E_L\le1$ by Corollary~\ref{cor:finite_kronecker_contractions}. Induct on the circuit: if $L$
+    continues with $c_i$ after the outcome $i$,
     \begin{align}
         \Phi_c^*(1)
          & =\sum_iK_i^\dagger\Phi_{c_i}^*(1)K_i
         \le\sum_iK_i^\dagger K_i=E_L\le1.
         \notag
     \end{align}
-    Finally, cyclicity of trace gives
-    $\operatorname{tr}\Phi_c(\rho)=\operatorname{tr}(E_c\rho)$, and
-    $\operatorname{tr}((1-E_c)\rho)\ge0$ because both factors are positive
-    semidefinite. Complete positivity follows directly from the Kraus form.
+    Finally $\operatorname{tr}\Phi_c(\rho)=\operatorname{tr}(E_c\rho)$ and
+    $\operatorname{tr}((1-E_c)\rho)\ge0$.
 \end{proof}
 
 \begin{lemma}[Trace preservation keeps bases nonempty]
@@ -722,10 +692,8 @@ and each Kraus operator is a product of local entries over the blocks.
     Heisenberg picture of a circuit with one branch $p$ is $A\mapsto K_p^\dagger AK_p$.
 \end{lemma}
 \begin{proof}\leanok
-    Induction on the circuit: the outcomes of a layer are a choice of an outcome of every
-    gate and onsite family, and the branches of a circuit that starts with a layer are an
-    outcome of the layer and a branch of the continuation. The Heisenberg picture is the
-    sum over the branches.
+    Induct on the circuit: a layer has one outcome, its continuation one branch. The Heisenberg picture
+    is the sum over the branches.
 \end{proof}
 
 \begin{definition}[Circuits with one branch]
@@ -771,12 +739,9 @@ and each Kraus operator is a product of local entries over the blocks.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:circuits_unique_branch, thm:circuits_composition, thm:circuits_tni}
-    Since there is one branch, its Kraus operator does not depend on the choice of a
-    branch, and the formulas follow from those for the Kraus operators of a step and of a
-    composition. A family $\{V\}$ is trace-nonincreasing exactly when $V^\dagger V\le1$,
-    that is $\lVert V\rVert^2=\lVert V^\dagger V\rVert\le1$. A circuit whose gates and
-    onsite families are trace-nonincreasing has a trace-nonincreasing family of Kraus
-    operators, which for a single circuit has the one member $K_c$.
+    There is one branch, so the formulas are those for a step and a composition. A family $\{V\}$ is
+    trace-nonincreasing exactly when $\lVert V\rVert^2=\lVert V^\dagger V\rVert\le1$, and $\{K_c\}$ is by
+    Theorem~\ref{thm:circuits_tni}.
 \end{proof}
 
 \begin{definition}[Conditions on the gates of a circuit]
@@ -816,12 +781,9 @@ and each Kraus operator is a product of local entries over the blocks.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:circuits_costs}
-    Induction on the circuit. For a circuit starting with a layer $L$, the weight along
-    $(i,q)$ is the weight of $L$ plus the weight along $q$ in the continuation after $i$,
-    which by induction is at most the cost of that continuation and hence at most the
-    largest cost of a continuation. In an unbranched circuit all continuations after $L$
-    are the same circuit, so the largest cost is attained. The gate count and the
-    participation are, by definition, the costs for these layer weights.
+    Induct on the circuit. The weight along $(i,q)$ is that of the first layer plus that along $q$, at
+    most the largest cost of a continuation, with equality if all continuations agree. Gate count and
+    participation are such costs by definition.
 \end{proof}
 
 \begin{theorem}[Backward light cone of a circuit]
@@ -836,27 +798,16 @@ and each Kraus operator is a product of local entries over the blocks.
     the backward light cone of $R$
     \cite{BravyiHastingsVerstraete2006LiebRobinson}. If the geometry has finitely
     many cells and every cell has positive cost, the backward light cone lies in the $T$-fold neighbourhood of $R$, where
-    $T$ is the depth.
+    $T$ is the depth. For gates on neighbouring pairs, $\Phi^\dagger(A)$ depends only on the shaded gates:
+    \begin{tnmath}
+        \[ \circuit[upward]{ & & & & A & & & & \\ & U & & U & & U & & U & \\ U & & U & & U & & U & & \\ & U & & U & & U & & U & \\ : region, orange \past A }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:circuits_layer_light_cone, lem:circuits_neighbourhood_mono,
         lem:circuits_layer_factorization}
-    Induction on the circuit. For an unbranched circuit the Heisenberg picture is
-    that of the first layer applied to that of the common continuation, and
-    Theorem~\ref{thm:circuits_layer_light_cone} applies. If every cell has positive
-    cost, a layer of depth $0$ has no cells and adds nothing, and a layer of depth
-    $1$ adds at most the neighbourhood. Both hypotheses are needed: with feedback
-    from a measurement far from $R$ the Heisenberg picture depends on the measured
-    site. Without trace preservation, in the factorization of
-    Lemma~\ref{lem:circuits_layer_factorization} the far factor is the effect
-    \begin{align}
-        \sum_{i_F}(K^{\mathrm{far}}_{i_F})^\dagger K^{\mathrm{far}}_{i_F} & =E_F,
-        \notag
-    \end{align}
-    so $\sum_iK_i^\dagger(A_1\otimes1)K_i
-        =\bigl(\sum_{i_N}(K^{\mathrm{near}}_{i_N})^\dagger A_1K^{\mathrm{near}}_{i_N}\bigr)
-        \otimes E_F$, which is not supported on $D$ when $E_F$ is not a multiple of the
-    identity.
+    Induct on the circuit with Theorem~\ref{thm:circuits_layer_light_cone}. If all costs are positive, a
+    layer of depth $0$ has no cells, and one of depth $1$ adds at most the neighbourhood.
 \end{proof}
 
 \begin{theorem}[Light-cone factorization]
@@ -878,11 +829,9 @@ and each Kraus operator is a product of local entries over the blocks.
 \begin{proof}\leanok
     \uses{lem:circuits_layer_dual_mul, lem:sites_product_state_factorization,
         lem:circuits_duality}
-    Induction on the circuit, with Lemma~\ref{lem:circuits_layer_dual_mul} for the first
-    layer: the light cones of $A$ and $B$ through the common continuation lie in their
-    light cones through the circuit. For the expectation, write it as
-    $\operatorname{tr}(\rho\,\Phi^\dagger(A)\Phi^\dagger(B))$ by duality. The two
-    Heisenberg images are supported on disjoint regions, so it factorizes by
+    Induct on the circuit with Lemma~\ref{lem:circuits_layer_dual_mul}; light cones through the
+    continuation lie in those through the circuit. By duality the expectation is
+    $\operatorname{tr}(\rho\,\Phi^\dagger(A)\Phi^\dagger(B))$, with disjoint supports. Apply
     Lemma~\ref{lem:sites_product_state_factorization}.
 \end{proof}
 
@@ -907,10 +856,8 @@ and each Kraus operator is a product of local entries over the blocks.
     circuit, is the sum of the two costs.
 \end{lemma}
 \begin{proof}\leanok
-    Induction on $m$. The Kraus operator of $L_1$ followed by the rest along a
-    branch $(i,p)$ is the Kraus operator of the rest along $p$ times $U_1$. When
-    every layer has an outcome, the largest cost of a continuation is the cost of
-    the common continuation.
+    Induct on $m$: along $(i,p)$ the Kraus operator is that of the rest along $p$ times $U_1$. If every
+    layer has an outcome, the common continuation has the largest cost.
 \end{proof}
 
 \begin{definition}[Adjoint of a layer and of a sequence]
@@ -920,9 +867,11 @@ and each Kraus operator is a product of local entries over the blocks.
     \uses{def:circuits_layer, def:kraus_family}
     The adjoint of a finite Kraus family $(K_i)_i$ is $(K_i^\dagger)_i$. The adjoint
     of a layer of plain gates from $X$ to $Y$ is the layer from $Y$ to $X$ on the
-    same cells, with the adjoint gates and onsite families. The adjoint of a sequence
-    of layers of plain gates on one system is the sequence of the adjoint layers in
-    reverse order.
+    same cells, with the adjoint gates and onsite families. For a sequence
+    of layers of plain gates on one system
+    \begin{tnmath}
+        \[ \Bigl(\;\circuit{ & L_1 & L_2 & \cdots & L_m & }\;\Bigr)^{\dagger} = \circuit{ & L_m^\dagger & \cdots & L_2^\dagger & L_1^\dagger & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Kraus operators of adjoints]
@@ -935,18 +884,12 @@ and each Kraus operator is a product of local entries over the blocks.
     operator of the adjoint sequence is $(U_m\cdots U_1)^\dagger$.
 \end{lemma}
 \begin{proof}\leanok
-    The entry of a Kraus operator of a layer is a product of entries of the gates and
-    onsite families; conjugating it and exchanging the configurations gives the
-    entry of the adjoint. The rest is Lemma~\ref{lem:circuits_seq}, with
-    $U_1^\dagger\cdots U_m^\dagger=(U_m\cdots U_1)^\dagger$.
+    Conjugate the product of local entries and exchange the configurations. The rest is
+    Lemma~\ref{lem:circuits_seq}, with $U_1^\dagger\cdots U_m^\dagger=(U_m\cdots U_1)^\dagger$.
 \end{proof}
 
-Adjoints are taken only of sequences on one system. In a branching circuit the
-later layers depend on the outcomes of the earlier ones, and in the reverse order
-they would have to be chosen before those outcomes exist, so the reversal is not a
-circuit. An unbranched circuit whose systems change from layer to layer reverses to
-a chain of layers through the same systems in the opposite order, which is not a
-sequence on one system.
+A branching circuit has no such adjoint, since its later layers depend on the outcomes of
+the earlier ones.
 
 \begin{definition}[A layer of gates on given cells]
     \label{def:circuits_of_cells}
@@ -976,12 +919,13 @@ sequence on one system.
         lem:sites_place_hom, def:sites_product_family}
     Let $b_1,\dots,b_m$ be an enumeration without repetition of a set of pairwise
     disjoint cells carrying gates $g_{b_k}$, under any interpretation. The Kraus
-    operator of the layer at an outcome $i$ is
-    \begin{align}
-        K_i & =(g_{b_1}(i_{b_1})\otimes1)\cdots(g_{b_m}(i_{b_m})\otimes1),
-        \notag
-    \end{align}
-    the product of the placements of the matrices of the gates at $i$, and the map of
+    operator of the layer at an outcome $i$ is the product of the placements of the
+    matrices $g_k=g_{b_k}(i_{b_k})$ in this order; for $m=3$,
+    \begin{tnmath}
+        \[ \circuit[upward]{ g_1 : wide=2 & & g_2 : wide=2 & & & g_3 : wide=2 & }
+            = \circuit[upward]{ g_1 : wide=2 & & & & & & \\ & & g_2 : wide=2 & & & & \\ & & & & & g_3 : wide=2 & }\,. \]
+    \end{tnmath}
+    The map of
     the layer is the composite of the maps of the families of placements of the
     $g_{b_k}$, in this order. A property of Kraus families holding for every gate and
     for the identity holds locally on the layer; in particular a layer of
@@ -996,21 +940,10 @@ sequence on one system.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:sites-regional-union}
-    By Lemma~\ref{lem:sites-regional-union}, placements on disjoint regions $D_1,D_2$
-    multiply to the placement on $D_1\cup D_2$ of the operator whose entry at $(y,x)$
-    is the product of the entries of the two factors at the restrictions of $y$ and
-    $x$. By induction on $m$ the product of the placements is the placement on the
-    union of the cells of the product of the local entries, which is the formula for
-    the Kraus operator of a layer, the identity at the remaining sites contributing
-    the condition that $y$ and $x$ agree there. For the maps, the composite of the
-    maps of families $F_1,\dots,F_m$ is the map of the family indexed by a choice of
-    an index at every position, with the products of the operators as Kraus
-    operators, by induction on $m$:
-    $\sum_{\omega,\omega'}(K_\omega K'_{\omega'})\rho(K_\omega K'_{\omega'})^\dagger
-        =\sum_\omega K_\omega\bigl(\sum_{\omega'}K'_{\omega'}\rho K_{\omega'}'^\dagger\bigr)
-        K_\omega^\dagger$. The choices of an index at every position of the enumeration are
-    the outcomes of the layer. A layer with no cells has an outcome at every site, which is
-    an outcome of the product family, with the same product operator.
+    By Lemma~\ref{lem:sites-regional-union} the product of the placements is the placement of the product of the
+    local entries on the union of the cells: the Kraus operator of the layer. One index for each of the families is
+    an outcome of the layer, so the composite of their maps is its map. Without cells, a layer has the outcomes and
+    the operators of the product family.
 \end{proof}
 
 \section{Gates on sites and pairs}
@@ -1045,9 +978,8 @@ sequence on one system.
     with $\sigma$ except at $a$, where it is $b$.
 \end{lemma}
 \begin{proof}\leanok
-    Relabelling rows and columns along one bijection preserves unitarity. The action
-    on a vector is the formula of Definition~\ref{def:sites_place}, with the
-    configurations of $\{a\}$ identified with $X_a$.
+    Relabelling rows and columns along one bijection preserves unitarity. The action on a vector is the
+    formula of Definition~\ref{def:sites_place}, read on $X_a$.
 \end{proof}
 
 \section{Moving circuits}
@@ -1157,12 +1089,9 @@ are embedded.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:circuits_circuit, thm:circuits_composition, def:circuits_costs}
-    Induction on the circuit, along the bijection of branches. For a circuit starting with a
-    layer $L$ and a branch $(i,q)$ of the image, the Kraus operator is
-    $K'_{q}K'_{L',i}=\Phi(K_{q'})\Phi(K_{L,i})=\Phi(K_{q'}K_{L,i})$ by the induction
-    hypothesis and multiplicativity, where $q'$ corresponds to $q$; the empty circuit uses
-    $\Phi(1)=1$. For the cost, the largest cost of a continuation of the image is the largest
-    cost of a continuation of the circuit, reindexed along the bijection of Kraus indices.
+    Induct on the circuit, along the bijection of branches. If $q$ corresponds to $q'$, then
+    $K'_{q}K'_{L',i}=\Phi(K_{q'})\Phi(K_{L,i})=\Phi(K_{q'}K_{L,i})$; the empty circuit uses
+    $\Phi(1)=1$. The largest costs of a continuation agree along the bijection.
 \end{proof}
 
 \begin{definition}[Morphisms of geometries]
@@ -1207,11 +1136,9 @@ are embedded.
     of the weight of the images of its gates on the layer.
 \end{theorem}
 \begin{proof}\leanok
-    The cells of the image layer are the images of the cells of the layer, with the
-    same regions, so the remaining sites and the onsite families do not change, and
-    the product of local entries is the same product. The gates of the image layer
-    are the images of the gates, one on each image cell, which gives the weights.
-    Theorem~\ref{thm:circuits_layer_map} gives the statements about circuits.
+    The cells of the image layer have the same regions and carry the images of the gates, and the onsite
+    families are the same. So the products of local entries agree. Apply
+    Theorem~\ref{thm:circuits_layer_map}.
 \end{proof}
 
 \begin{definition}[Systems on a larger set of sites]
@@ -1256,12 +1183,12 @@ are embedded.
     Along a morphism of geometries over $\iota$ and a transport of gates, every
     circuit from $X$ to $Z$ on $V$ has an image from the extended $X$ to the
     extended $Z$ on $V'$, carrying the identity at the idle sites. With a compatible
-    transport, along corresponding branches
-    \begin{align}
-        K'_p & =K_p\otimes1_{W},
-        \notag
-    \end{align}
-    in the identification of the configurations of $V'$ with pairs, so the map of the
+    transport, along corresponding branches, in the identification of the configurations of
+    $V'$ with pairs,
+    \begin{tnmath}
+        \[ \circuit{ \mathcal H_X : qubit & K_p' : op, blue, tall=2 & \mathcal H_Z : qubit \\ \mathcal H_W : qubit & & } = \circuit{ \mathcal H_X : qubit & K_p : op, blue & \mathcal H_Z : qubit \\ \mathcal H_W : qubit & & }\,, \]
+    \end{tnmath}
+    so the map of the
     image sends $\rho\otimes\omega$ to $\Phi(\rho)\otimes\omega$. A property of
     Kraus families invariant under relabelling of bases and outcomes, and holding for
     the identity, holds locally on the image if it holds locally on the circuit. A
@@ -1269,15 +1196,10 @@ are embedded.
     the value of the weight of the transported gates on the layer.
 \end{theorem}
 \begin{proof}\leanok
-    The cells of the image layer are the images of the cells, and its remaining sites
-    are the images of the remaining sites of the layer together with the idle sites.
-    Its outcomes are those of the gates, of the onsite families at the images, and
-    the single outcome of the identity at each idle site. In the product of local
-    entries the factors at the cells and at the images of the remaining sites are
-    those of the layer, and the factors at the idle sites form the identity on
-    $\C^{W}$. The map $K\mapsto K\otimes1_W$ sends $1$ to $1$ and products to
-    products, so Theorem~\ref{thm:circuits_layer_map} applies. The gates of the image
-    layer are the transported gates, one on each image cell, which gives the weights.
+    The image layer has the images of the cells, with the transported gates, and of the remaining sites,
+    and the idle sites with the identity on $\C^W$. So its Kraus operators are $K\otimes1_W$, with the
+    same outcomes. As $K\mapsto K\otimes1_W$ preserves $1$ and products,
+    Theorem~\ref{thm:circuits_layer_map} applies.
 \end{proof}
 
 \begin{theorem}[A circuit tensored with an environment at every site]
@@ -1305,20 +1227,17 @@ are embedded.
     depth and gate count are those of the circuit. If the circuit is bounded by $B$ on a set
     $A$ of sites and $W_s$ has one element at every $s\in A$, the image is bounded by $B$
     on $A$.
+    For a gate $g$ on two sites $s,s'$ the new gate is
+    \begin{tnmath}
+        \[ \circuit{ X_s : qubit & g : tall=3, in_2=none, out_2=none & Y_s : qubit \\ W_s : qubit & & W_s : qubit \\ X_{s'} : qubit & & Y_{s'} : qubit \\ W_{s'} : qubit & & W_{s'} : qubit }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:circuits_layer_map, lem:kraus_family_prod}
-    The image layer has the cells and the remaining sites of the layer, and the
-    outcomes of its gates and onsite families are those of the layer. In the product of
-    local entries every factor is the entry of the layer's gate or onsite family times
-    the entry of the identity on the local environment, and the latter multiply to the
-    identity on $\C^W$ because the cells and the remaining sites partition the sites.
-    The map $K\mapsto K\otimes1_W$ sends $1$ to $1$ and products to products, so
-    Theorem~\ref{thm:circuits_layer_map} applies. Tensor products and relabellings of
-    trace-preserving or unitary families are trace-preserving or unitary, by
-    Lemma~\ref{lem:kraus_family_prod}, and the cells, hence the costs, of every layer
-    are unchanged. Every basis of the image at a site $s$ is $Y_s\times W_s$ for a basis $Y_s$
-    of the circuit at $s$, and at $s\in A$ it has $\lvert Y_s\rvert$ elements.
+    Every local factor of the image layer is that of the layer times the identity on the local
+    environment, so its Kraus operators are $K\otimes1_W$. As $K\mapsto K\otimes1_W$ preserves $1$ and products,
+    Theorem~\ref{thm:circuits_layer_map} applies. Lemma~\ref{lem:kraus_family_prod} gives trace preservation and
+    unitarity. At $s\in A$ the basis $Y_s\times W_s$ has $\lvert Y_s\rvert$ elements.
 \end{proof}
 
 \begin{theorem}[Substituting circuits for layers]
@@ -1330,17 +1249,19 @@ are embedded.
     matrices of each system $X$, and let $K\in\N$. Suppose that every layer $L$ on
     nonempty bases with trace-preserving gates and onsite families is realised by an unbranched circuit on
     $V'$ with trace-preserving local families and depth at most $K$ times that of $L$,
-    whose map $\Psi$ satisfies $\Psi\circ\iota_X=\iota_Y\circ\Phi_L$. Then every
+    whose map $\Psi$ makes the diagram
+    \begin{tnmath}
+        \[ \diagram{ X & Y \\ X' & Y' \\ \Phi_L \wire (1,2), (2,2) \\ \Psi : label=below \wire (1,1), (2,1) \\ \iota_X : label=left \wire (1,2), (1,1) \\ \iota_Y : label=right \wire (2,2), (2,1) } \]
+    \end{tnmath}
+    commute. Then every
     unbranched circuit with trace-preserving local families on nonempty bases is realised
     in the same way, with depth at most $K$ times its depth.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:circuits_tp_nonempty}
-    Induction on the circuit. A circuit starting with a layer $L$ has, by
-    Lemma~\ref{lem:circuits_tp_nonempty}, an outcome of $L$, and being unbranched it
-    continues with one circuit $c$; it is the composition of the circuit of $L$ with $c$.
-    Composing their realisations adds the depths, and the maps compose. A layer of depth
-    $0$ must be realised at depth $0$.
+    Induct on the circuit. By Lemma~\ref{lem:circuits_tp_nonempty} an unbranched circuit that starts with
+    $L$ is the composition of $L$ with one circuit. Depths of the realisations add, and their maps
+    compose.
 \end{proof}
 
 \begin{theorem}[Coarsening a layer]
@@ -1354,30 +1275,24 @@ are embedded.
     whenever they are distinct. Then there is a layer $L'$ of plain gates on $\Gamma'$ from
     the blocked system of $X$ to that of $Y$ whose cells are the cells $\bar b$, which is
     trace-preserving when $L$ is, and whose map, read on the sites, is the map of $L$.
+    For blocks of three sites, with the gates of $L$ and the cells $\beta'_k$ of $L'$,
+    \begin{tnmath}
+        \[ \circuit[upward]{ U & & U & & U & & k_7 & U & & k_{10} & U & \\ \beta'_1 : region, orange, above \on (1,1)..(6,1) \\ \beta'_2 : region, orange, above \on (7,1)..(9,1) \\ \beta'_3 : region, orange, above \on (10,1)..(12,1) }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:circuits_layer_factorization, def:circuits_of_cells, def:sites_product_family,
         thm:sites_product_family_tp, def:kraus_family_prod, lem:kraus_family_prod,
         thm:circuits_composition}
-    The covering cells are pairwise disjoint, so they are the cells of a layer on $\Gamma'$;
-    its blocks are these cells and the remaining blocks of $f$. Send each block of $L$ to a
-    block of $L'$: a cell $b$ to $\bar b$, and a remaining site $v$ to the block of $L'$
-    containing $f(v)$. The blocks of $L$ sent to a block $\beta'$ of $L'$ partition the
-    preimage of $\beta'$, because a site of a cell $b$ lies after $f$ in $\bar b$ and distinct
-    blocks of $L'$ are disjoint. The family of $L'$ on $\beta'$ is the product of the families
-    of $L$ on these blocks, read on the configurations of $\beta'$ through this partition, and
-    it is trace-preserving when they are by Theorem~\ref{thm:sites_product_family_tp}. By
-    Lemma~\ref{lem:circuits_layer_factorization} a Kraus operator of either layer is the
-    product of its local entries over its blocks. A Kraus index of $L'$ is an outcome on every
-    block of $L$, grouped by the blocks of $L'$, so the indices of $L'$ and $L$ correspond and
-    the corresponding operators $K'_i$ and $K_i$ satisfy
+    The blocks of $L'$ are the cells $\bar b$ and the remaining blocks of $f$. Send a cell $b$ to $\bar b$ and a
+    remaining site $v$ to the block containing $f(v)$; the blocks of $L$ sent to $\beta'$ partition its preimage.
+    Give $\beta'$ the product of their families, trace-preserving if they are
+    (Theorem~\ref{thm:sites_product_family_tp}). By Lemma~\ref{lem:circuits_layer_factorization}
     \begin{align}
         K'_i(z,w) & =\prod_{\beta'}\prod_{\beta\mapsto\beta'}K_{i,\beta}(z|_\beta,w|_\beta)
         =\prod_\beta K_{i,\beta}(z|_\beta,w|_\beta)=K_i(z,w).
         \notag
     \end{align}
-    Equal Kraus operators up to the identification of the configurations give equal maps up
-    to it.
 \end{proof}
 
 \begin{definition}[Coarsening a circuit]
@@ -1417,14 +1332,9 @@ are embedded.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:circuits_coarsen, def:circuits_circuit}
-    Induction on the circuit. The empty circuit has the Kraus operator $1$, which read on
-    the blocks is $1$. For a circuit starting with a layer $L$, the Kraus operator of the
-    coarsened circuit along $(i',q)$ is the Kraus operator of the coarsened continuation
-    along $q$ times that of $L'$ at $i'$; by the induction hypothesis and the proof of
-    Theorem~\ref{thm:circuits_coarsen} both are the corresponding operators of $c$ read on
-    the blocks, and reading on the blocks commutes with products. For the last statement
-    $f(C_b)$ covers itself, and two cells of a layer with at most one cell are equal, so
-    their covering cells are equal.
+    Induct on the circuit. Along $(i',q)$ the Kraus operator is that of the continuation along $q$ times
+    that of $L'$ at $i'$, both read on the blocks by induction and the proof of
+    Theorem~\ref{thm:circuits_coarsen}. With one cell per layer the cells $f(C_b)$ satisfy the conditions.
 \end{proof}
 
 \section{Sums of gate families, oracle calls and measurement}
@@ -1486,6 +1396,10 @@ are embedded.
     \uses{def:circuits_outcome, thm:circuits_of_cells, def:sites_place}
     The Kraus operator of the outcome $x$ of the measurement of a region $D$ is the
     placed projection $\lvert x\rangle\langle x\rvert\otimes1$.
+    For a region of one site, the measurement and its Kraus operator at the outcome $x$ are
+    \begin{tnmath}
+        \[ \circuit{ s : qubit & \meter & x : qubit }\,, \qquad\qquad \circuit{ s : qubit & \langle x| & |x\rangle & \\ V\setminus\{s\} : qubit & & & }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     By Theorem~\ref{thm:circuits_of_cells} it is
@@ -1502,8 +1416,10 @@ are embedded.
     $\lvert b\rangle$ from the one-point basis, and the discard of a basis $B$ is the
     family of the operators $\langle b\rvert$, $b\in B$, onto the one-point basis. Both
     are trace-preserving; the first maps $\lambda$ to
-    $\lambda\lvert b\rangle\langle b\rvert$ and the second maps $\rho$ to
-    $\operatorname{tr}\rho$.
+    $\lambda\lvert b\rangle\langle b\rvert$ and the second $\rho$ to
+    \begin{tnmath}
+        \[ \circuit{ \rho : qubit & & \ground } = \sum_b\;\circuit{ \rho : qubit & & \langle b| } = \operatorname{tr}\rho\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     $\langle b\vert b\rangle=1$ and $\sum_b\lvert b\rangle\langle b\rvert=1$.
@@ -1543,6 +1459,11 @@ are embedded.
     gate $g_k$ on each $T_k$, the layer of colour $i$ carries the gates $g_k$,
     $k\in C_i$, and the identity elsewhere, and the product-formula circuit with $n$
     sweeps is the sequence of the $m$ colour layers in order, repeated $n$ times.
+    For the pairs of neighbours of a chain, $m=2$ and $n=2$,
+    \begin{tnmath}
+        \[ \circuit[upward]{ & U & & U & & U & & U & \\ U & & U & & U & & U & & \\ & U & & U & & U & & U & \\ U & & U & & U & & U & & \\
+                \text{sweep }1 : brace, right \on (9,1)..(9,2) \\ \text{sweep }2 : brace, right \on (9,3)..(9,4) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Colour classes]
@@ -1556,8 +1477,7 @@ are embedded.
     colour classes lists every index exactly once.
 \end{lemma}
 \begin{proof}\leanok
-    Distinct indices whose regions meet are adjacent, so they have different
-    colours. Every index lies in the class of its colour and in no other.
+    Indices whose regions meet are adjacent, so they have different colours. Every index has one colour.
 \end{proof}
 
 \begin{theorem}[Costs and light cone of a product-formula circuit]
@@ -1578,10 +1498,8 @@ are embedded.
     supported on the $nm$-fold neighbourhood of $R$.
 \end{theorem}
 \begin{proof}\leanok
-    Each colour layer has depth at most $1$, costs $|C_i|$, and meets $s$ in the
-    gates of $C_i$ whose regions contain $s$; the classes partition $K$. The light
-    cone of a circuit whose cells have positive cost lies in the neighbourhood
-    iterated as often as its depth.
+    Sum over the colour layers: each has depth at most $1$ and $|C_i|$ gates, of which those with
+    $s\in T_k$ meet $s$. The light cone is Theorem~\ref{thm:circuits_light_cone}.
 \end{proof}
 
 \begin{theorem}[Plain gates]
@@ -1599,10 +1517,8 @@ are embedded.
     $A\mapsto W^*AW$.
 \end{theorem}
 \begin{proof}\leanok
-    The Kraus operator of a colour layer is the product of the placed gates of its
-    class; the sequence multiplies these, the first layer on the right, and the
-    order of the classes collects them into the product along $o$. Every layer has
-    one outcome, so the circuit has one branch.
+    The Kraus operator of a colour layer is the product of the placed gates of its class. Multiply along
+    $o$, the first layer on the right. Every layer has one outcome.
 \end{proof}
 
 \section{The Trotter circuit}
@@ -1644,11 +1560,9 @@ are embedded.
     with $c(o)=\sum_{i<j}\lVert[h_{o_i}\otimes1,h_{o_j}\otimes1]\rVert$.
 \end{theorem}
 \begin{proof}\leanok
-    The placement commutes with the exponential, so the placed gates are
-    $e^{-it(h_k\otimes1)/n}$, and Theorem~\ref{thm:circuits_product_formula_single}
-    gives the Kraus operator and the Heisenberg picture. The bounds are those of
-    Theorem~\ref{thm:dynamics_trotter_error} for the order $o$, which lists every index
-    once.
+    The placed gates are $e^{-it(h_k\otimes1)/n}$. Apply
+    Theorem~\ref{thm:circuits_product_formula_single}, and for the bounds
+    Theorem~\ref{thm:dynamics_trotter_error} in the order $o$.
 \end{proof}
 
 \begin{theorem}[Only the light cone matters]
@@ -1664,15 +1578,17 @@ are embedded.
     of $A$ differs from $e^{itH}Ae^{-itH}$ by at most
     $2\lVert A\rVert\frac{t^2}{2n}c_L(o)+\lVert e^{itH_L}Ae^{-itH_L}-e^{itH}Ae^{-itH}\rVert$,
     where $c_L(o)$ is the commutator sum of the restricted family.
+    For the chain above, with the gates that the restriction to $L$ replaces by the identity in
+    gray,
+    \begin{tnmath}
+        \[ \circuit[upward]{ & & & & & A & & & & & & \\ & U & & U & & U & & U & & U & & \\ U : gray & & U & & U & & U & & U & & U : gray & \\ & U & & U & & U & & U & & U & & \\ U : gray & & U & & U & & U & & U & & U : gray & \\
+                : region, orange \past A \\ L : brace, below \on (2,1)..(11,1) }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
-    Follow the operator through the layers from the last. A gate whose region misses
-    the current support commutes with the operator, since the gates of a layer have
-    disjoint regions, and drops out of the conjugation; a gate whose region meets the
-    current support lies in its neighbourhood, hence in $L$, so it is a gate of the
-    restriction too. The support grows by one neighbourhood per layer. The bound
-    follows from the triangle inequality and Theorem~\ref{thm:circuits_trotter} for
-    the restricted family.
+    Follow $A$ through the layers from the last. Gates that miss the current support drop out; the others
+    lie in its neighbourhood, hence in $L$, and remain in the restriction. Each layer adds one
+    neighbourhood. For the bound apply Theorem~\ref{thm:circuits_trotter} to the restricted family.
 \end{proof}
 
 \begin{lemma}[Hamiltonian of the restricted family]
@@ -1731,26 +1647,19 @@ are embedded.
 \begin{proof}\leanok
     \uses{lem:circuits_restricted_hamiltonian, thm:circuits_trotter,
         thm:circuits_trotter_restrict, thm:dynamics_spatial_truncation}
-    The placed matrices form the interaction $\Phi$ with support $T_k$.
     Substitute~(\ref{eq:circuits_restricted_hamiltonian}) into
-    Theorem~\ref{thm:dynamics_spatial_truncation}, and use
-    $\|\tau^{H_L}_t(A)-\tau^H_t(A)\|=\|\tau^H_t(A)-\tau^{H_L}_t(A)\|$
-    to obtain~(\ref{eq:circuits_truncation_error}). The triangle inequality gives
+    Theorem~\ref{thm:dynamics_spatial_truncation} for~(\ref{eq:circuits_truncation_error}). Then
     \begin{align}
         \|U_{L,n}(t)^*AU_{L,n}(t)-\tau^H_t(A)\|
          & \leq\|U_{L,n}(t)^*AU_{L,n}(t)-\tau^{H_L}_t(A)\|\notag \\
          & \quad+\|\tau^{H_L}_t(A)-\tau^H_t(A)\|.\notag
     \end{align}
-    Apply Theorem~\ref{thm:circuits_trotter} to the restricted family and
-    (\ref{eq:circuits_truncation_error}) to prove
-    (\ref{eq:circuits_restricted_trotter_error}). For the full circuit, insert
-    (\ref{eq:circuits_truncation_error}) into the exact-evolution remainder of
-    Theorem~\ref{thm:circuits_trotter_restrict}.
+    Theorem~\ref{thm:circuits_trotter} for the restricted family bounds the first term. For the full
+    circuit use the remainder in Theorem~\ref{thm:circuits_trotter_restrict}.
 \end{proof}
 
 For fixed $t$ and $\mu>0$, the truncation contribution $E_L(t)$ decays exponentially
 in $d$ when $|R|$, $\|A\|$, $M_L$, $r$, $v$, and $|b|$ are uniformly bounded.
-The product-formula contribution also depends on $c_L(o)$ and the step count $n$.
 
 \begin{theorem}[Boundary form of the Trotter-circuit error]
     \label{thm:circuits_trotter_spatial_error_boundary}
@@ -1771,4 +1680,3 @@ The product-formula contribution also depends on $c_L(o)$ and the step count $n$
     Theorem~\ref{thm:dynamics_spatial_truncation_boundary} into the exact-evolution remainder
     of Theorem~\ref{thm:circuits_trotter_restrict}.
 \end{proof}
-% Infinite-system dynamics remain outside these statements.

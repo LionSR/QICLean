@@ -18,17 +18,12 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Every ratio $\bar\mu\lambda$ again has modulus one, and
-    $\bar\mu\lambda=1$ forces $\lambda=\mu$, since $\mu\bar\mu=1$. The term
-    $\mu=\lambda$ therefore equals $1$ for every $n$ and contributes $1$ to
-    the mean. For $\mu\neq\lambda$ set $\zeta=\bar\mu\lambda\neq1$; the
-    geometric sum
+    The terms with $\mu=\lambda$ equal $1$. For $\mu\neq\lambda$, $\zeta=\bar\mu\lambda\neq1$ has modulus one, and
     \begin{align}
         \sum_{n=1}^{N}\zeta^{n}
          & =\frac{\zeta-\zeta^{N+1}}{1-\zeta}
     \end{align}
-    is bounded by $2/\lvert1-\zeta\rvert$ uniformly in $N$, so dividing by
-    $N$ sends it to zero.
+    is bounded by $2/\lvert1-\zeta\rvert$, so its mean tends to zero.
 \end{proof}
 
 \begin{lemma}[Ces\`aro means of a vanishing sequence]
@@ -87,16 +82,10 @@
 
 \begin{proof}\leanok
     \uses{lem:unit_modulus_phase_cesaro, lem:cesaro_mean_of_null_sequence}
-    For (i) it suffices to treat a $\lambda$-eigenvector $X$ with
-    $\lambda\in s$, because the span is the sum of the eigenspaces. There
-    $(\bar\mu T)^{n}(X)=(\bar\mu\lambda)^{n}X$, so
-    $C_{N}(T,s)(X)$ is the scalar
-    $\frac{1}{N}\sum_{n=1}^{N}\sum_{\mu\in s}(\bar\mu\lambda)^{n}$ times $X$,
-    which tends to $X$ by (\ref{eq:unit_modulus_phase_cesaro}).
-    For (ii), multiplication by a unit-modulus scalar does not change norms,
-    so $\lVert(\bar\mu T)^{n}(X)\rVert=\lVert T^{n}(X)\rVert\to0$ for every
-    $\mu\in s$; the inner sum is finite, hence also tends to zero, and its
-    Ces\`aro means tend to zero.
+    (i)~For $T(X)=\lambda X$, $\lambda\in s$, $(\bar\mu T)^{n}(X)=(\bar\mu\lambda)^{n}X$, so $C_{N}(T,s)(X)\to X$
+    by~(\ref{eq:unit_modulus_phase_cesaro}); the span is the sum of the eigenspaces.
+    (ii)~$\lVert(\bar\mu T)^{n}(X)\rVert=\lVert T^{n}(X)\rVert\to0$ for the finitely many $\mu\in s$, and so do the
+    Ces\`aro means.
 \end{proof}
 
 \begin{theorem}[Phase-weighted Ces\`aro formula for $T_\phi$]
@@ -140,17 +129,8 @@
         thm:positive_trace_preserving_mean_ergodic_projection,
         lem:weighted_cesaro_mean_on_splitting,
         lem:tendsto_clm_of_tendsto_apply}
-    Split $X=T_\phi(X)+(X-T_\phi(X))$ along the complementary spectral
-    subspaces. Bounded forward orbits force every eigenvalue to have modulus
-    at most one, so every eigenvalue outside the peripheral spectrum has
-    modulus strictly below one and $T^{n}(Y)\to0$ for every $Y$ in the
-    non-peripheral
-    subspace; part (ii) of
-    Lemma~\ref{lem:weighted_cesaro_mean_on_splitting} sends the second
-    summand to zero. Triviality of the peripheral Jordan blocks identifies
-    the peripheral subspace with the span of the peripheral eigenspaces, on
-    which part (i) of the same lemma acts as the identity, so the first
-    summand converges to $T_\phi(X)$. Pointwise convergence of
-    endomorphisms of a finite-dimensional space is convergence in operator
-    norm.
+    On the non-peripheral subspace $T^{n}\to0$, so the means tend to zero by
+    Lemma~\ref{lem:weighted_cesaro_mean_on_splitting}(ii). The peripheral Jordan blocks are trivial, so the
+    range of $T_\phi$ is spanned by eigenvectors, where the means tend to the identity by~(i). In finite
+    dimension this is norm convergence.
 \end{proof}

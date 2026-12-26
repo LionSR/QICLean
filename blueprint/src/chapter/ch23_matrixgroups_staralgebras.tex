@@ -18,12 +18,9 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     element. These identifications retain both multiplication and star.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Restrict the injective homomorphism to its image, using the usual
-    algebra isomorphism, and retain its preservation of star. The equality
-    identification changes the membership proof and leaves the element
-    itself unchanged, so it also preserves star.
+\begin{proof}\leanok
+    The algebra isomorphism onto the image preserves star, and the identification of equal subalgebras
+    leaves every element unchanged.
 \end{proof}
 
 \begin{definition}[Multiplication of commuting factors]
@@ -52,29 +49,24 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     \uses{def:qca_commuting_factor_multiplication}
     The image of $\mu_{\mathcal A,\mathcal B}$ is the algebraic join
     $\mathcal A\vee\mathcal B$.  Its underlying complex vector space is
-    \begin{align}
+    \begin{align*}
         \mathcal A\mathcal B
          & =\operatorname{span}_{\mathbb C}
         \{ab\mid a\in\mathcal A,\ b\in\mathcal B\}.
-        \label{eq:qca_commuting_factor_product_span}
-    \end{align}
+    \end{align*}
     Thus every element of the join is a finite complex-linear sum of
     products $ab$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:qca_commuting_factor_multiplication}
-    The involution reverses products.  Since $a^*\in\mathcal A$ and
-    $b^*\in\mathcal B$ commute,
-    \begin{align}
+    Since $a^*$ and $b^*$ commute,
+    \begin{align*}
         \mu_{\mathcal A,\mathcal B}\bigl((a\otimes b)^*\bigr)
          & =a^*b^*=b^*a^*=(ab)^*.
-    \end{align}
-    The image contains both factors because $a=a\mathbf 1$ and
-    $b=\mathbf 1b$.  Conversely, every pure tensor maps to an element of
-    the join, and linearity gives the reverse inclusion.  The description
-    of the underlying vector space is the range formula for the linear
-    multiplication map.
+    \end{align*}
+    The image contains $a=a\mathbf 1$ and $b=\mathbf 1b$ and lies in the join. As the range of a linear map
+    it is $\mathcal A\mathcal B$.
 \end{proof}
 
 \begin{lemma}[Product of two full matrix factors]
@@ -112,17 +104,9 @@ star-isomorphism between full matrix algebras on two coordinate sets.
 \begin{proof}\leanok
     \uses{def:qca_commuting_factor_multiplication,
         thm:qca_commuting_factor_product}
-    The source of the multiplication homomorphism is
-    \begin{align}
-        M_p(\mathbb C)\otimes_{\mathbb C}M_q(\mathbb C)
-         & \cong M_{pq}(\mathbb C).
-    \end{align}
-    This is a simple ring.  The kernel of a unital homomorphism from a
-    simple ring to a nonzero ring is not the whole ring, and is therefore
-    zero.  Hence multiplication is injective.  Its image is the join by
-    Lemma~\ref{thm:qca_commuting_factor_product}; the matrix presentation
-    and dimension formula in
-    Equation~(\ref{eq:qca_commuting_full_matrix_product}) follow.
+    The source $M_p(\mathbb C)\otimes_{\mathbb C}M_q(\mathbb C)\cong M_{pq}(\mathbb C)$ is a simple ring,
+    so a unital homomorphism from it to a nonzero ring is injective. Its image is the join by
+    Lemma~\ref{thm:qca_commuting_factor_product}.
 \end{proof}
 
 \begin{lemma}[Prescribed coordinates of commuting products]
@@ -136,19 +120,16 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     prescribed presentations $e_R$ and $e_S$, multiplication identifies
     $\mathcal R\otimes\mathcal S$ with $\mathcal R\vee\mathcal S$, and the
     induced matrix coordinates $e_{R\vee S}$ of the join satisfy
-    \begin{align}
+    \begin{align*}
         e_{R\vee S}(ab) & =e_R(a)\otimes e_S(b).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:qca_commuting_full_matrix_product}
-    Multiplication is injective by
-    Lemma~\ref{thm:qca_commuting_full_matrix_product} and has the join as its
-    range. Transport the tensor product of the two presentations through this
-    multiplication isomorphism. A pure tensor maps to its product in the
-    ambient algebra and to its Kronecker coordinates.
+    Transport the tensor product of the presentations through multiplication, an isomorphism onto the join
+    by Lemma~\ref{thm:qca_commuting_full_matrix_product}: $a\otimes b$ maps to $ab$ and to
+    $e_R(a)\otimes e_S(b)$.
 \end{proof}
 
 \begin{definition}[Central and joint block projections]
@@ -174,11 +155,10 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     projections $p_\mu\in\mathcal A$ and $q_\nu\in\mathcal B$ are the
     preimages under $e_{\mathcal A}$ and $e_{\mathcal B}$ of the coordinate
     identities supported at $\mu$ and $\nu$, respectively. Their products
-    \begin{align}
+    \begin{align*}
         e_{\mu\nu}
          & =p_\mu q_\nu\in\mathcal A\vee\mathcal B
-        \label{eq:ch23_joint_block_proj}
-    \end{align}
+    \end{align*}
     are the joint block projections.
 \end{definition}
 
@@ -212,25 +192,20 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:commuting_block_projections}
-    Since $e_{\mathcal A}^{-1}$ is a unital star-algebra homomorphism, the
-    identities for $p_\mu$ transport directly from coordinate-supported
-    identities in $\prod_{\mu\in\alpha}M_{n(\mu)}(\C)$:
+    The unital star-algebra homomorphism $e_{\mathcal A}^{-1}$ transports the identities in
+    $\prod_{\mu\in\alpha}M_{n(\mu)}(\C)$:
     \begin{align}
         p_{\mu_1}p_{\mu_2}
          & =e_{\mathcal A}^{-1}(\delta_{\mu_1}\Id\cdot\delta_{\mu_2}\Id)
         =\delta_{\mu_1\mu_2}p_{\mu_1},
         \notag
     \end{align}
-    $p_\mu^*=p_\mu$, and $\sum_{\mu\in\alpha}p_\mu=e_{\mathcal A}^{-1}(\Id)=\Id$
-    when $\alpha$ is finite. Bilinearity then yields
+    $p_\mu^*=p_\mu$ and $\sum_{\mu\in\alpha}p_\mu=e_{\mathcal A}^{-1}(\Id)=\Id$. Hence
     $\sum_{\mu\in\alpha}\sum_{\nu\in\beta}p_\mu q_\nu
-        =(\sum_{\mu\in\alpha}p_\mu)(\sum_{\nu\in\beta}q_\nu)=\Id$.
-    When $\mathcal A$ and $\mathcal B$ commute elementwise, $p_\mu$ and $q_\nu$
-    commute, giving $e_{\mu\nu}^*=q_\nu^*p_\mu^*=p_\mu q_\nu=e_{\mu\nu}$
-    and
+    =(\sum_{\mu\in\alpha}p_\mu)(\sum_{\nu\in\beta}q_\nu)=\Id$. If $p_\mu$ and $q_\nu$ commute,
+    $e_{\mu\nu}^*=q_\nu^*p_\mu^*=p_\mu q_\nu=e_{\mu\nu}$ and
     \begin{align}
         e_{\mu_1\nu_1}e_{\mu_2\nu_2}
          & =(p_{\mu_1}p_{\mu_2})(q_{\nu_1}q_{\nu_2})
@@ -249,19 +224,14 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     $\Phi$ is injective.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Let $X\in M_\kappa(\C)$ satisfy $\Phi(X)=0$. Suppose for contradiction
-    that $X_{ab}\neq 0$ for some $a,b\in\kappa$. With matrix units
-    $E_{rs}\in M_\kappa(\C)$, every $i\in\kappa$ satisfies
-    $E_{ia}XE_{bi}=X_{ab}E_{ii}$, and summing over $i\in\kappa$ gives
+\begin{proof}\leanok
+    If $X_{ab}\neq0$, then $E_{ia}XE_{bi}=X_{ab}E_{ii}$ for the matrix units, and
     \begin{align}
         \sum_{i\in\kappa}X_{ab}^{-1}E_{ia}XE_{bi}
-         & =\sum_{i\in\kappa}E_{ii}=\Id_\kappa.
+         & =\sum_{i\in\kappa}E_{ii}=\Id_\kappa,
         \notag
     \end{align}
-    Applying $\Phi$ yields $\Phi(\Id_\kappa)=0$, contradicting
-    $\Phi(\Id_\kappa)\neq 0$. Thus $X=0$, and additivity gives injectivity.
+    so $\Phi(X)=0$ would give $\Phi(\Id_\kappa)=0$.
 \end{proof}
 
 \begin{definition}[Block-pair multiplication homomorphism]
@@ -299,11 +269,9 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     $M\in M_{n(\mu)\times m(\nu)}(\C)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:commuting_block_projections, def:commuting_block_pair_mul_map}
-    Since $\Id=\Id_{n(\mu)}\otimes\Id_{m(\nu)}$, applying
-    (\ref{eq:ch23_block_pair_mul}) gives
+    By (\ref{eq:ch23_block_pair_mul}) for $\Id=\Id_{n(\mu)}\otimes\Id_{m(\nu)}$,
     \begin{align}
         \Phi_{\mu\nu}(\Id)
          & =e_{\mathcal A}^{-1}(\delta_\mu\Id_{n(\mu)})\,
@@ -311,12 +279,8 @@ star-isomorphism between full matrix algebras on two coordinate sets.
         =p_\mu q_\nu=e_{\mu\nu}.
         \notag
     \end{align}
-    For every elementary Kronecker product $a\otimes b$, both factors on the
-    right-hand side of (\ref{eq:ch23_block_pair_mul}) lie in
-    $\mathcal A\vee\mathcal B$, so $\Phi_{\mu\nu}(a\otimes b)\in
-        \mathcal A\vee\mathcal B$; linearity over finite sums of Kronecker
-    products yields $\Phi_{\mu\nu}(M)\in\mathcal A\vee\mathcal B$ for
-    every $M$.
+    For a Kronecker product $a\otimes b$ both factors on the right of (\ref{eq:ch23_block_pair_mul}) lie in
+    $\mathcal A\vee\mathcal B$; extend linearly.
 \end{proof}
 
 \begin{theorem}[Dichotomy and orthogonality of block-pair representations]
@@ -340,28 +304,22 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:commuting_block_projections,
         lem:commuting_block_projections,
         def:commuting_block_pair_mul_map,
         lem:commuting_block_pair_mul_map_range,
         thm:nonunital_matrix_star_hom_injective}
-    For any $M$, multiplicativity gives
-    $\Phi_{\mu\nu}(M)=\Phi_{\mu\nu}(\Id)\Phi_{\mu\nu}(M)=
-        e_{\mu\nu}\Phi_{\mu\nu}(M)$, which vanishes when $e_{\mu\nu}=0$.
-    When $e_{\mu\nu}\neq 0$, we have $\Phi_{\mu\nu}(\Id)\neq 0$, so
-    Theorem~\ref{thm:nonunital_matrix_star_hom_injective} yields injectivity.
-    For distinct pairs $(\mu_1,\nu_1)\neq(\mu_2,\nu_2)$, inserting the block
-    identities gives
+    Since $\Phi_{\mu\nu}(M)=e_{\mu\nu}\Phi_{\mu\nu}(M)$, $\Phi_{\mu\nu}$ vanishes for $e_{\mu\nu}=0$; for
+    $e_{\mu\nu}=\Phi_{\mu\nu}(\Id)\neq0$ it is injective by
+    Theorem~\ref{thm:nonunital_matrix_star_hom_injective}. For distinct pairs
     \begin{align}
         \Phi_{\mu_1\nu_1}(M_1)\,\Phi_{\mu_2\nu_2}(M_2)
          & =\Phi_{\mu_1\nu_1}(M_1)\,
         (e_{\mu_1\nu_1}e_{\mu_2\nu_2})\,\Phi_{\mu_2\nu_2}(M_2)=0
         \notag
     \end{align}
-    by orthogonality of the joint projections in
-    Lemma~\ref{lem:commuting_block_projections}.
+    by Lemma~\ref{lem:commuting_block_projections}.
 \end{proof}
 
 \begin{theorem}[Direct-sum product of commuting matrix star-subalgebras]
@@ -397,26 +355,18 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     Proposition~\texttt{Cscom}~\cite[lines~2119--2138]{SchumacherWerner2004QCA}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:commuting_block_projections,
         lem:commuting_block_projections,
         def:commuting_block_pair_mul_map,
         lem:commuting_block_pair_mul_map_range,
         thm:commuting_block_pair_dichotomy}
-    Define $\Psi\colon\bigoplus_{(\mu,\nu)\in S}M_{n(\mu)\times m(\nu)}(\C)
-        \to\mathcal A\vee\mathcal B$ by
-    $\Psi(X)=\sum_{(\mu,\nu)\in S}\Phi_{\mu\nu}(X_{\mu\nu})$.
-    By Lemma~\ref{lem:commuting_block_projections} and
-    Theorem~\ref{thm:commuting_block_pair_dichotomy}, distinct summands
-    annihilate each other and
-    $\Psi(\Id)=\sum_{(\mu,\nu)\in S}e_{\mu\nu}=\sum_{\mu,\nu}e_{\mu\nu}=\Id$,
-    so $\Psi$ is a unital star-algebra homomorphism. If $\Psi(X)=0$,
-    multiplying on the left by $e_{\mu\nu}$ for $(\mu,\nu)\in S$ leaves
-    $\Phi_{\mu\nu}(X_{\mu\nu})=0$, hence $X_{\mu\nu}=0$ by
-    Theorem~\ref{thm:commuting_block_pair_dichotomy}; thus $\Psi$ is
-    injective. For any $a\in\mathcal A$ and $b\in\mathcal B$, adding back the
-    vanishing inactive terms yields
+    Put $\Psi(X)=\sum_{(\mu,\nu)\in S}\Phi_{\mu\nu}(X_{\mu\nu})$. By
+    Lemma~\ref{lem:commuting_block_projections} and Theorem~\ref{thm:commuting_block_pair_dichotomy},
+    distinct summands annihilate each other and
+    $\Psi(\Id)=\sum_{(\mu,\nu)\in S}e_{\mu\nu}=\Id$, so $\Psi$ is a unital star-algebra homomorphism. If
+    $\Psi(X)=0$, multiplication by $e_{\mu\nu}$ gives $\Phi_{\mu\nu}(X_{\mu\nu})=0$, hence $X_{\mu\nu}=0$.
+    As the inactive terms vanish,
     \begin{align}
         \Psi\bigl({({e_{\mathcal A}(a)}_\mu\otimes {e_{\mathcal B}(b)}_\nu)}_S\bigr)
          & =\sum_{\mu\in\alpha}\sum_{\nu\in\beta}
@@ -425,11 +375,7 @@ star-isomorphism between full matrix algebras on two coordinate sets.
         =ab.
         \notag
     \end{align}
-    Taking $b=\Id$ and $a=\Id$ shows that the image of $\Psi$ contains both
-    $\mathcal A$ and $\mathcal B$, hence equals $\mathcal A\vee\mathcal B$.
-    Therefore $\Psi^{-1}$ realizes (\ref{eq:ch23_commuting_direct_sum_equiv})
-    with the stated action on products, and taking complex dimensions gives
-    (\ref{eq:ch23_commuting_direct_sum_finrank}).
+    So the image contains $\mathcal A$ and $\mathcal B$ and equals $\mathcal A\vee\mathcal B$.
 \end{proof}
 
 \begin{theorem}[Range dimension of a matrix star-homomorphism]
@@ -446,20 +392,10 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Set $P_i=\Phi(E_{ii})$ for $i\in\kappa$. Then $P_i P_j=\delta_{ij}P_i$ and
-    $\sum_{i\in\kappa}P_i=\Phi(\Id_\kappa)$, so the summation map
-    $\bigoplus_{i\in\kappa}\operatorname{ran}(P_i)\to
-        \operatorname{ran}(\Phi(\Id_\kappa))$ is a linear isomorphism with inverse
-    $w\mapsto{(P_i w)}_{i\in\kappa}$. For each $i\in\kappa$, left
-    multiplication by $\Phi(E_{i i_0})$ and $\Phi(E_{i_0 i})$ yields mutually
-    inverse linear equivalences between $\operatorname{ran}(P_{i_0})$ and
-    $\operatorname{ran}(P_i)$, because
-    $\Phi(E_{i_0 i})\Phi(E_{i i_0})=P_{i_0}$ and
-    $\Phi(E_{i i_0})\Phi(E_{i_0 i})=P_i$. Hence every summand has the same
-    dimension as $\operatorname{ran}(P_{i_0})$, giving
-    (\ref{eq:ch23_matrix_star_hom_range_dim}).
+\begin{proof}\leanok
+    The $P_i=\Phi(E_{ii})$ are orthogonal idempotents with sum $\Phi(\Id_\kappa)$, whose range is therefore
+    $\bigoplus_{i\in\kappa}\operatorname{ran}(P_i)$. All summands have the same dimension, as
+    $\Phi(E_{i_0 i})\Phi(E_{i i_0})=P_{i_0}$ and $\Phi(E_{i i_0})\Phi(E_{i_0 i})=P_i$.
 \end{proof}
 
 \begin{definition}[Block-pair representation multiplicity]
@@ -473,12 +409,11 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     (\ref{eq:ch23_direct_sum_presentations}) of positive block sizes
     $n(\mu)>0$ and $m(\nu)>0$. The ambient representation multiplicity of
     pair $(\mu,\nu)\in\alpha\times\beta$ is
-    \begin{align}
+    \begin{align*}
         r_{\mu\nu}
          & =\dim_{\C}\operatorname{ran}\bigl(
         \Phi_{\mu\nu}(E_{(0,0),(0,0)})\bigr)\in\N.
-        \label{eq:ch23_block_pair_multiplicity}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{theorem}[Ambient space decomposition and the multiplicity equation]
@@ -512,28 +447,17 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:commuting_block_projections,
         lem:commuting_block_projections,
         def:commuting_block_pair_mul_map,
         lem:commuting_block_pair_mul_map_range,
         thm:matrix_star_hom_range_dimension}
-    Since the joint projections $e_{\mu\nu}$ are pairwise orthogonal
-    idempotents summing to $\Id_I$ by
-    Lemma~\ref{lem:commuting_block_projections}, the canonical summation
-    map from $\bigoplus_{\mu,\nu}\operatorname{ran}(e_{\mu\nu})$ onto
-    $\operatorname{ran}(\Id_I)=\C^I$ is a linear isomorphism, giving the
-    internal direct sum and
-    $\sum_{\mu,\nu}\dim_{\C}\operatorname{ran}(e_{\mu\nu})=|I|$.
-    Applying Theorem~\ref{thm:matrix_star_hom_range_dimension} to
-    $\Phi_{\mu\nu}$ with $\Phi_{\mu\nu}(\Id)=e_{\mu\nu}$ yields
-    (\ref{eq:ch23_joint_proj_range_dim}). Since $n(\mu)m(\nu)>0$,
-    (\ref{eq:ch23_joint_proj_range_dim}) implies $r_{\mu\nu}=0$ if and only
-    if $\operatorname{ran}(e_{\mu\nu})=\{0\}$, which is equivalent to
-    $e_{\mu\nu}=0$, proving (\ref{eq:ch23_multiplicity_zero_iff}).
-    Substituting (\ref{eq:ch23_joint_proj_range_dim}) into the dimension sum
-    gives (\ref{eq:ch23_sw_multip}).
+    By Lemma~\ref{lem:commuting_block_projections} the $e_{\mu\nu}$ are pairwise orthogonal idempotents with
+    sum $\Id_I$, which gives the direct sum. Theorem~\ref{thm:matrix_star_hom_range_dimension} for
+    $\Phi_{\mu\nu}$, with $\Phi_{\mu\nu}(\Id)=e_{\mu\nu}$, is (\ref{eq:ch23_joint_proj_range_dim}). It implies
+    (\ref{eq:ch23_multiplicity_zero_iff}), as $n(\mu)m(\nu)>0$, and by summation
+    (\ref{eq:ch23_sw_multip}).
 \end{proof}
 
 \begin{theorem}[Single-block ambient multiplicity equation]
@@ -578,18 +502,12 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     as complex star-algebras.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:starSubalgebra_unitary_block_diagonal_iff}
-    By Theorem~\ref{thm:starSubalgebra_unitary_block_diagonal_iff}, there
-    exist $K\in\N$, positive dimensions $d_k$ and multiplicities $m_k$, an
-    index identification, and a unitary $U\in M_I(\C)$ characterizing
-    membership in $S$ via (\ref{eq:spectral_full_block}). The map
-    $B\mapsto U\bigl(\bigoplus_{k=0}^{K-1}\Id_{m_k}\otimes B_k\bigr)U^\dagger$
-    is a unital star-algebra homomorphism into $S$. It is surjective by
-    (\ref{eq:spectral_full_block}) and injective because $m_k>0$ allows
-    reading each block $B_k$ off the $(0,0)$-multiplicity corner after
-    undoing conjugation by $U$. Its inverse is the desired star-isomorphism.
+    By Theorem~\ref{thm:starSubalgebra_unitary_block_diagonal_iff}, $S$ is given by
+    (\ref{eq:spectral_full_block}) with a unitary $U$ and positive $d_k,m_k$, so
+    $B\mapsto U\bigl(\bigoplus_{k=0}^{K-1}\Id_{m_k}\otimes B_k\bigr)U^\dagger$ is a unital star-algebra
+    homomorphism onto $S$. It is injective because $m_k>0$.
 \end{proof}
 
 \begin{theorem}[Commuting matrix star-subalgebras: general decomposition and multiplicity]
@@ -620,20 +538,14 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     resolving~\cite{gap:gnvw12_cscom_single_block_scope}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:star_subalgebra_pi_matrix_equiv,
         thm:commuting_direct_sum_product,
         thm:commuting_direct_sum_multiplicity}
-    Apply Theorem~\ref{thm:star_subalgebra_pi_matrix_equiv} to obtain
-    direct-sum star-isomorphisms for $\mathcal A$ and $\mathcal B$, then
-    apply Theorems~\ref{thm:commuting_direct_sum_product}
-    and~\ref{thm:commuting_direct_sum_multiplicity}. By
-    (\ref{eq:ch23_multiplicity_zero_iff}), the active index set
-    $\{(\mu,\nu)\mid e_{\mu\nu}\neq 0\}$ agrees with
-    $\{(\mu,\nu)\mid r_{\mu\nu}\neq 0\}$, transferring the isomorphism
-    (\ref{eq:ch23_commuting_direct_sum_equiv}) to the nonzero-multiplicity
-    pairs while (\ref{eq:ch23_sw_multip}) supplies the dimension identity.
+    Take the presentations of Theorem~\ref{thm:star_subalgebra_pi_matrix_equiv} and apply
+    Theorems~\ref{thm:commuting_direct_sum_product} and~\ref{thm:commuting_direct_sum_multiplicity}. By
+    (\ref{eq:ch23_multiplicity_zero_iff}) the pairs in (\ref{eq:ch23_commuting_direct_sum_equiv}) are those
+    with $r_{\mu\nu}\neq0$, and (\ref{eq:ch23_sw_multip}) is the last identity.
 \end{proof}
 
 \begin{definition}[Conjugation by a rectangular unitary]
@@ -656,35 +568,37 @@ star-isomorphism between full matrix algebras on two coordinate sets.
     $f:M_I(\C)\to M_J(\C)$ be a complex star-algebra
     isomorphism. Then $|I|=|J|$ and there is a unitary map
     $U:\C^I\to\C^J$ with
-    \begin{align}
+    \begin{align*}
         U^\dagger U=\Id_I,\qquad UU^\dagger=\Id_J,\qquad
         f(A)=UAU^\dagger\quad(A\in M_I(\C)).
-    \end{align}
+    \end{align*}
     This applies between distinct coordinate sets, as required for the
     unitaries in \cite[equations~\texttt{bruleU} and~\texttt{bruleV},
         lines~980--1001]{SchumacherWerner2004QCA}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Every algebra isomorphism between the algebras of linear endomorphisms of
-    two finite-dimensional spaces is conjugation by an invertible linear map, so
-    $f(A)=PAP^{-1}$ with $P:\C^I\to\C^J$ invertible and $|I|=|J|$. Since $f$
-    preserves adjoints, $P^\dagger P$ commutes with every matrix, so
-    $P^\dagger P=c\,\Id_I$ with $c>0$, and $U=c^{-1/2}P$ has the stated
-    properties.
+\begin{proof}\leanok
+    An isomorphism of full matrix algebras is $f(A)=PAP^{-1}$ with $P:\C^I\to\C^J$ invertible. Since $f$
+    preserves adjoints, $P^\dagger P$ commutes with every matrix, so $P^\dagger P=c\,\Id_I$ with $c>0$; put
+    $U=c^{-1/2}P$.
 \end{proof}
 
 \section{Support algebras of tensor-product star-algebras}
 
-This section develops the basis-independent support star-subalgebras of a
-unital subalgebra inside a tensor product of complex star-algebras,
-establishing the general coefficient-generation, leastness, commutant, and
+This section develops the support star-subalgebras of a
+unital subalgebra of a tensor product of complex star-algebras, without a choice of bases, and
+proves the coefficient-generation, leastness, commutant, and
 two-factor containment assertions of
 \cite[Lemma~7 and equation~(22), lines~1181--1219]{Gross2012IndexTheory}
 (compare \cite[Section~4.3, lines~1137--1169]{SchumacherWerner2004QCA}) and
 identifying the full-matrix specialization through the Kronecker
 star-isomorphism.
+\begin{tntensors}
+    \tndeclare{a}{state, green, wide=2}
+    \tndeclare{\omega,\varphi}{state, orange, down}
+    \tndeclare{e,f}{state, blue}
+    \tndeclare{X}{gate, gray, wide=2}
+\end{tntensors}
 
 \begin{definition}[Coefficient slices and tensor-product subspaces]
     \label{def:tensor_support_slices}
@@ -705,7 +619,10 @@ star-isomorphism.
     \end{align}
     are the unique complex-linear maps acting on simple tensors by
     $(\operatorname{id}\otimes\omega)(x\otimes y)=\omega(y)x$ and
-    $(\varphi\otimes\operatorname{id})(x\otimes y)=\varphi(x)y$.
+    $(\varphi\otimes\operatorname{id})(x\otimes y)=\varphi(x)y$,
+    \begin{tnmath}
+        \[ (\operatorname{id}\otimes\omega)(a) = \tn{ | : up=\mathcal B_1 & \omega \\ a & }\,, \qquad\qquad (\varphi\otimes\operatorname{id})(a) = \tn{ \varphi & | : up=\mathcal B_2 \\ a & }\,. \]
+    \end{tnmath}
     For subspaces $S\subseteq\mathcal B_1$ and $T\subseteq\mathcal B_2$, their
     tensor-product subspace $S\otimes_{\C} T\subseteq\mathcal B_1\otimes_{\C}\mathcal B_2$
     is the image of the canonical inclusion map
@@ -721,32 +638,24 @@ star-isomorphism.
     Let $(e_\mu)_\mu$ be a finite basis of $\mathcal B_2$ with dual basis
     $(\omega_\mu)_\mu$. Every element $a\in\mathcal B_1\otimes_{\C}\mathcal B_2$
     admits the expansion
-    \begin{align}
-        a & =\sum_\mu (\operatorname{id}\otimes\omega_\mu)(a)\otimes e_\mu.
-        \label{eq:tensor_dual_basis_left}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ a & } = \sum_\mu\;\tn{ | & e_\mu \\ | & \omega_\mu \\ a & }\,.
+            \label{eq:tensor_dual_basis_left}
+        \end{equation}
+    \end{tnmath}
     Symmetrically, for any finite basis $(f_\nu)_\nu$ of $\mathcal B_1$ with
     dual basis $(\varphi_\nu)_\nu$,
-    \begin{align}
-        a & =\sum_\nu f_\nu\otimes (\varphi_\nu\otimes\operatorname{id})(a).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ a & } = \sum_\nu\;\tn{ f_\nu & | \\ \varphi_\nu & | \\ a & }\,. \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}
     \leanok
     \uses{def:tensor_support_slices}
-    By linearity it suffices to verify the identity on a simple tensor
-    $x\otimes y$. Expanding $y=\sum_\mu \omega_\mu(y)e_\mu$ and pulling the
-    scalars across the tensor product yields
-    \begin{align}
-        x\otimes y
-         & =\sum_\mu (\omega_\mu(y)x)\otimes e_\mu
-        =\sum_\mu (\operatorname{id}\otimes\omega_\mu)(x\otimes y)\otimes e_\mu.
-        \notag
-    \end{align}
-    The right-factor identity follows symmetrically by expanding $x$ in the
-    basis $(f_\nu)_\nu$.
+    By linearity it suffices to take a simple tensor $x\otimes y$, and there the identities are
+    $y=\sum_\mu\omega_\mu(y)e_\mu$ and $x=\sum_\nu\varphi_\nu(x)f_\nu$.
 \end{proof}
 
 \begin{theorem}[Slice characterization of tensor-product subspaces]
@@ -762,17 +671,10 @@ star-isomorphism.
     for every $\varphi\in\mathcal B_1^*$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:tensor_support_slices}
-    If $a$ lies in the image of $S\otimes_{\C} T$, induction on simple tensors
-    $x\otimes y$ with $x\in S$ and $y\in T$ gives
-    $(\operatorname{id}\otimes\omega)(x\otimes y)=\omega(y)x\in S$ and
-    $(\varphi\otimes\operatorname{id})(x\otimes y)=\varphi(x)y\in T$.
-    Conversely, choose linear projections $q\colon\mathcal B_1\to S$ and
-    $p\colon\mathcal B_2\to T$ along complementary subspaces, with inclusions
-    $\iota_S\colon S\hookrightarrow\mathcal B_1$ and
-    $\iota_T\colon T\hookrightarrow\mathcal B_2$. For every
+    On simple tensors the slices are $\omega(y)x\in S$ and $\varphi(x)y\in T$. Conversely, let $q$ and $p$ be
+    linear projections onto $S$ and $T$, with inclusions $\iota_S$ and $\iota_T$. For every
     $\omega\in\mathcal B_2^*$,
     \begin{align}
         (\operatorname{id}\otimes\omega)\bigl((\iota_S\circ q\otimes\operatorname{id})(a)\bigr)
@@ -780,12 +682,8 @@ star-isomorphism.
         =(\operatorname{id}\otimes\omega)(a),
         \notag
     \end{align}
-    so slice extensionality in a basis of $\mathcal B_2$ yields
-    $(\iota_S\circ q\otimes\operatorname{id})(a)=a$. Symmetrically,
-    $(\operatorname{id}\otimes\iota_T\circ p)(a)=a$. Composing the two
-    identities gives
-    $(\iota_S\otimes\iota_T)\bigl((q\otimes p)(a)\bigr)=a$, so
-    $a\in S\otimes_{\C} T$.
+    so $(\iota_S\circ q\otimes\operatorname{id})(a)=a$. Symmetrically
+    $(\operatorname{id}\otimes\iota_T\circ p)(a)=a$, so $(\iota_S\otimes\iota_T)\bigl((q\otimes p)(a)\bigr)=a$.
 \end{proof}
 
 \begin{definition}[Basis-independent support star-subalgebras]
@@ -849,20 +747,16 @@ star-isomorphism.
     \cite[Lemma~7, lines~1188--1191]{Gross2012IndexTheory}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:tensor_support_star_subalgebra}
-    Every dual-basis functional $\omega_\mu$ belongs to $\mathcal B_2^*$, giving
-    the reverse inclusion. Conversely, any $\omega\in\mathcal B_2^*$ expands as
-    $\omega=\sum_\mu \omega(e_\mu)\omega_\mu$, so linearity in the functional
-    gives
+    The $\omega_\mu$ belong to $\mathcal B_2^*$, and conversely
+    $\omega=\sum_\mu \omega(e_\mu)\omega_\mu$ gives
     \begin{align}
         (\operatorname{id}\otimes\omega)(a)
-         & =\sum_\mu \omega(e_\mu)\,(\operatorname{id}\otimes\omega_\mu)(a),
+         & =\sum_\mu \omega(e_\mu)\,(\operatorname{id}\otimes\omega_\mu)(a).
         \notag
     \end{align}
-    which lies in the star-subalgebra generated by the dual-basis coefficients.
-    The right-factor statement is symmetric.
+    The right factor is symmetric.
 \end{proof}
 
 \begin{theorem}[Exact leastness and one-sided containment of support algebras]
@@ -890,18 +784,11 @@ star-isomorphism.
     \cite[Lemma~7, lines~1181--1191]{Gross2012IndexTheory}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:tensor_support_star_subalgebra,thm:mem_tensor_submodule_iff}
-    By definition of the generated star-subalgebra,
-    $\operatorname{Spp}(\mathcal A,\mathcal B_1)\subseteq\mathcal C_1$ holds if
-    and only if $(\operatorname{id}\otimes\omega)(a)\in\mathcal C_1$ for all
-    $a\in\mathcal A$ and $\omega\in\mathcal B_2^*$. By
-    Theorem~\ref{thm:mem_tensor_submodule_iff} applied to
-    $S=\mathcal C_1$ and $T=\mathcal B_2$, this is equivalent to
-    $\mathcal A\subseteq\mathcal C_1\otimes_{\C}\mathcal B_2$. Taking
-    $\mathcal C_1=\operatorname{Spp}(\mathcal A,\mathcal B_1)$ gives the
-    one-sided containment. The right-factor statements are symmetric.
+    The left side says that $(\operatorname{id}\otimes\omega)(a)\in\mathcal C_1$ for $a\in\mathcal A$ and
+    $\omega\in\mathcal B_2^*$. By Theorem~\ref{thm:mem_tensor_submodule_iff} with $S=\mathcal C_1$ and
+    $T=\mathcal B_2$ this is the right side. The right factor is symmetric.
 \end{proof}
 
 \begin{theorem}[Two-factor support containment]
@@ -995,25 +882,13 @@ star-isomorphism.
     \cite{gap:gnvw12_support_algebra_star_closure}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:tensor_support_star_subalgebra}
-    Suppose first that $b\otimes 1\in\mathcal A'$. For every $a\in\mathcal A$
-    and $\omega\in\mathcal B_2^*$, applying $\operatorname{id}\otimes\omega$ to
-    $a(b\otimes 1)=(b\otimes 1)a$ gives
-    $(\operatorname{id}\otimes\omega)(a)\,b=b\,(\operatorname{id}\otimes\omega)(a)$.
-    Define $\omega^*\in\mathcal B_2^*$ by $\omega^*(y)=\overline{\omega(y^*)}$.
-    Induction on simple tensors shows
-    $\bigl((\operatorname{id}\otimes\omega)(a)\bigr)^*=(\operatorname{id}\otimes\omega^*)(a^*)$,
-    and because $\mathcal A$ is closed under the involution, the set of left
-    slices of $\mathcal A$ is itself star-closed. Hence $b$ commutes with the
-    entire generated star-subalgebra
-    $\operatorname{Spp}(\mathcal A,\mathcal B_1)$. Conversely, if
-    $b\in\operatorname{Spp}(\mathcal A,\mathcal B_1)'$, then for every
-    $a\in\mathcal A$ and $\omega\in\mathcal B_2^*$ we have
-    $(\operatorname{id}\otimes\omega)(a(b\otimes 1))=(\operatorname{id}\otimes\omega)((b\otimes 1)a)$,
-    and slice extensionality yields $a(b\otimes 1)=(b\otimes 1)a$. The
-    right-factor equivalence is symmetric.
+    By slice extensionality $a(b\otimes 1)=(b\otimes 1)a$ for all $a\in\mathcal A$ exactly when $b$ commutes
+    with the slices $(\operatorname{id}\otimes\omega)(a)$. These form a star-closed set, as
+    $\bigl((\operatorname{id}\otimes\omega)(a)\bigr)^*=(\operatorname{id}\otimes\omega^*)(a^*)$ with
+    $\omega^*(y)=\overline{\omega(y^*)}$, so $b$ commutes with the star-subalgebra that they generate. The
+    right factor is symmetric.
 \end{proof}
 
 \begin{theorem}[Identification with full-matrix support algebras]
@@ -1030,7 +905,10 @@ star-isomorphism.
     be the Kronecker star-algebra isomorphism. For any $X\in M_{I\times J}(\C)$,
     evaluating the left slice of $\Phi^{-1}(X)$ against the dual basis
     functional of the matrix unit $E_{ij}\in M_J(\C)$ extracts the matrix block
-    $(a,b)\mapsto X((a,i),(b,j))$, and symmetrically for the right factor.
+    \begin{tnmath}
+        \[ (a,b) \longmapsto X((a,i),(b,j)) = \tn{ X : up={a,i}, down={b,j} }\,, \]
+    \end{tnmath}
+    and symmetrically for the right factor.
     Consequently, for every unital star-subalgebra
     $\mathcal A\subseteq M_{I\times J}(\C)$, its matrix-coordinate left and
     right support algebras coincide with
@@ -1040,30 +918,24 @@ star-isomorphism.
     $S\otimes_{\C} T$ under $\Phi$ is the Kronecker span of $S$ and $T$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:tensor_support_slices,thm:tensor_support_basis_generation}
-    On a simple tensor $P\otimes Q$, the dual basis functional of $E_{ij}$
-    returns the entry $Q_{ij}$, so the left slice evaluates to $Q_{ij}P$, whose
-    $(a,b)$-entry is $P_{ab}Q_{ij}=(P\otimes Q)((a,i),(b,j))$. By linearity
-    this holds for all $X\in M_{I\times J}(\C)$. Applying
-    Theorem~\ref{thm:tensor_support_basis_generation} to the matrix-unit basis
-    of $M_J(\C)$ identifies the generating sets of the two left support
-    algebras; the right-factor identification is symmetric. The subspace
-    identification follows directly from transporting the bilinear tensor map
-    through $\Phi$.
+    The slice of $P\otimes Q$ at the dual functional of $E_{ij}$ is $Q_{ij}P$, with the entries
+    $P_{ab}Q_{ij}=(P\otimes Q)((a,i),(b,j))$; extend linearly. By
+    Theorem~\ref{thm:tensor_support_basis_generation} for the matrix units, both support algebras have these
+    generators. The right factor is symmetric, and $\Phi$ transports $S\otimes_{\C}T$.
 \end{proof}
 
 \section{Structure theorem for abstract finite-dimensional $C^*$-algebras}
 
-This section establishes the full abstract structure theorem for
+This section proves the structure theorem for
 finite-dimensional complex unital $C^*$-algebras (and, more generally,
 finite-dimensional complex unital $*$-algebras whose involution satisfies
 $x^*x=0\implies x=0$), together with its internal central-cut decomposition,
 uniqueness of the sorted block sizes, and the finite-dimensional
 Gelfand--Naimark matrix representation. This formalizes Schumacher--Werner
-Proposition~``Csform''~\cite[lines~2082--2098]{SchumacherWerner2004} in full
-abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
+Proposition~``Csform''~\cite[lines~2082--2098]{SchumacherWerner2004} for abstract algebras
+and resolves~\cite{gap:sw04_csform_matrix_scope}.
 
 \begin{lemma}[Nilpotent self-adjoint elements vanish under a proper involution]
     \label{lem:proper_star_nilpotent_selfadjoint}
@@ -1075,15 +947,9 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
     if $x^*x$ is nilpotent for $x\in R$, then $x=0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Show by induction on $k\in\N$ that $z^{2^k}=0$ implies $z=0$: the base case
-    $k=0$ is immediate, and for the step $k+1$ the element $y=z^{2^k}$ is
-    self-adjoint with $y^*y=y^2=z^{2^{k+1}}=0$, hence $y=0$ by faithfulness of
-    the involution and $z=0$ by the induction hypothesis. Since $z^n=0$ implies
-    $z^{2^n}=0$ via $n\le 2^n$, every nilpotent self-adjoint element vanishes.
-    Applying this to the self-adjoint element $x^*x$ gives $x^*x=0$, whence
-    $x=0$.
+\begin{proof}\leanok
+    If $z^{2^{k+1}}=0$, then $y=z^{2^k}$ is self-adjoint with $y^*y=y^2=0$, so $y=0$. By induction
+    $z^{2^k}=0$ implies $z=0$, and $z^n=0$ implies $z^{2^n}=0$. Apply this to $z=x^*x$.
 \end{proof}
 
 \begin{theorem}[Abstract semisimplicity from a proper involution]
@@ -1095,14 +961,10 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
     semisimple ring.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:proper_star_nilpotent_selfadjoint}
-    Because $A$ is finite-dimensional over $K$, it is Artinian, so its Jacobson
-    radical $J(A)$ is nilpotent and $A$ is semisimple if and only if $J(A)=0$.
-    For every $x\in J(A)$, the element $x^*x$ belongs to the left ideal $J(A)$
-    and is therefore nilpotent. By
-    Lemma~\ref{lem:proper_star_nilpotent_selfadjoint}, $x=0$, so $J(A)=0$.
+    As $A$ is Artinian, its Jacobson radical $J(A)$ is nilpotent, and $A$ is semisimple if $J(A)=0$. For
+    $x\in J(A)$, $x^*x\in J(A)$ is nilpotent, so $x=0$ by Lemma~\ref{lem:proper_star_nilpotent_selfadjoint}.
 \end{proof}
 
 \begin{lemma}[Definiteness of Hermitian matrices with nonvanishing quadratic form]
@@ -1114,19 +976,9 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
     positive definite or $-H$ is positive definite.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Diagonalize $H$ by a unitary $U\in M_m(\C)$ as
-    $U^\dagger H U=\operatorname{diag}(\lambda_i)_{i\in m}$ with real
-    eigenvalues $\lambda_i$. The hypothesis $v^\dagger H v\neq 0$ for $v\neq 0$
-    transforms into $\sum_i \lambda_i |x_i|^2\neq 0$ for every nonzero
-    $x\in\C^m$. Testing standard basis vectors shows $\lambda_i\neq 0$ for all
-    $i$. If $\lambda_i>0$ and $\lambda_j<0$ occurred simultaneously, the
-    nonzero vector
-    $x=\sqrt{-\lambda_j}\,e_i+\sqrt{\lambda_i}\,e_j$ would satisfy
-    $\sum_k\lambda_k|x_k|^2=\lambda_i(-\lambda_j)+\lambda_j\lambda_i=0$, a
-    contradiction. Hence either every $\lambda_i>0$ (so $H$ is positive
-    definite) or every $\lambda_i<0$ (so $-H$ is positive definite).
+\begin{proof}\leanok
+    For nonempty $m$, $\C^m\setminus\{0\}$ is connected, as $\C^m$ has real dimension at least two. The real
+    continuous function $v\mapsto v^\dagger Hv$ has no zero there, so its sign is constant.
 \end{proof}
 
 \begin{theorem}[Abstract adjoint-preserving correction onto a full matrix algebra]
@@ -1142,32 +994,19 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
     algebra. Then $A$ is $*$-isomorphic to $M_m(\C)$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:matrix_innerAlgEquiv, thm:skolem_noether,
         lem:hermitian_nonvanishing_definite}
-    Transporting the involution of $A$ through $\varphi$ produces the
-    $\C$-algebra automorphism
-    $Z\mapsto\varphi\bigl(\varphi^{-1}(Z)^*\bigr)^\dagger$ of $M_m(\C)$. By
-    Theorem~\ref{thm:skolem_noether}, there exist invertible matrices $H,K$
-    with $HK=KH=\Id$ such that $\varphi(y^*)=K\varphi(y)^\dagger H$ for all
-    $y\in A$. Applying this identity twice shows that $KH^\dagger$ is central,
-    hence $H^\dagger=c_0 H$ for a scalar $c_0\in\C$, and taking adjoints again
-    gives $|c_0|^2=1$. Setting $u=i$ if $c_0=-1$ and $u=1+c_0$ otherwise gives
-    $u\neq 0$ with $\overline{u}\,c_0=u$, so $H_1=uH$ is Hermitian and
-    $K_1=u^{-1}K$ still satisfies $\varphi(y^*)=K_1\varphi(y)^\dagger H_1$.
+    By Theorem~\ref{thm:skolem_noether} for the automorphism
+    $Z\mapsto\varphi\bigl(\varphi^{-1}(Z)^*\bigr)^\dagger$, $\varphi(y^*)=K\varphi(y)^\dagger H$ with
+    $K=H^{-1}$. Applied twice, this makes $KH^\dagger$ central, so $H^\dagger=c_0H$, $|c_0|=1$. Let $u=i$ if
+    $c_0=-1$ and $u=1+c_0$ otherwise. Then $\overline{u}\,c_0=u\neq0$, so $H_1=uH$ is Hermitian, and
+    $\varphi(y^*)=K_1\varphi(y)^\dagger H_1$ for $K_1=u^{-1}K$.
 
-    For any nonzero $v\in\C^m$ and fixed coordinate vector $w=e_{j_0}$, set
-    $Y=vw^\dagger\neq 0$ and $y=\varphi^{-1}(Y)\neq 0$. Then
-    $\varphi(y^*y)=K_1 Y^\dagger H_1 Y=(v^\dagger H_1 v)\,K_1 ww^\dagger$. By
-    faithfulness of the involution, $y^*y\neq 0$, hence
-    $v^\dagger H_1 v\neq 0$ for every $v\neq 0$. By
-    Lemma~\ref{lem:hermitian_nonvanishing_definite}, either $H'=H_1$ or
-    $H'=-H_1$ is positive definite, with matching inverse $K'=\pm K_1$.
-    Factoring $H'=R^\dagger R$ with $R$ invertible gives
-    $K'=R^{-1}(R^{-1})^\dagger$, and conjugating $\varphi$ by $R$ via
-    Definition~\ref{def:matrix_innerAlgEquiv} yields a $*$-isomorphism
-    $y\mapsto R\varphi(y)R^{-1}$ onto $M_m(\C)$.
+    For $v\ne0$, $w=e_{j_0}$ and $\varphi(y)=vw^\dagger$,
+    $0\ne\varphi(y^*y)=(v^\dagger H_1 v)\,K_1 ww^\dagger$. So $\pm H_1$ is positive definite for one sign
+    (Lemma~\ref{lem:hermitian_nonvanishing_definite}), hence $R^\dagger R$, and $y\mapsto R\varphi(y)R^{-1}$
+    (Definition~\ref{def:matrix_innerAlgEquiv}) is a $*$-isomorphism.
 \end{proof}
 
 \begin{definition}[Central projections and central cuts]
@@ -1196,7 +1035,7 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
 \begin{proof}
     \leanok
     \uses{def:central_projection_cut}
-    Because multiplication and involution in $zA$ are inherited from $A$,
+    Since multiplication and involution in $zA$ are inherited from $A$,
     $x^*x=0$ in $zA$ gives $x^*x=0$ in $A$, hence $x=0$ in $A$ and thus in $zA$.
 \end{proof}
 
@@ -1212,17 +1051,11 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
     $z_i=\varphi^{-1}(e_i)$ is self-adjoint: $z_i^*=z_i$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Each $z_i^*$ is again a central idempotent of $A$, so every coordinate
-    $\varphi(z_i^*)_j$ is a central idempotent in $M_{d_j}(\C)$, hence scalar
-    and equal to $0$ or $\Id_{d_j}$. First, $\varphi(z_i^*)_i=\Id_{d_i}$, since
-    otherwise $\varphi(z_i^* z_i)=0$, giving $z_i^* z_i=0$ and thus $z_i=0$, a
-    contradiction because $d_i>0$. Second, if $\varphi(z_i^*)_j=\Id_{d_j}$ for
-    some $j\neq i$, then $z_j z_i^*=z_j$; applying the involution yields
-    $z_i z_j^*=z_j^*$, whose $j$-th coordinate under $\varphi$ equals both
-    $0\cdot\varphi(z_j^*)_j=0$ and $\varphi(z_j^*)_j=\Id_{d_j}$, a
-    contradiction. Hence $\varphi(z_i^*)=e_i=\varphi(z_i)$, so $z_i^*=z_i$.
+\begin{proof}\leanok
+    As $z_i^*$ is a central idempotent, each $\varphi(z_i^*)_j$ is $0$ or $\Id_{d_j}$. If
+    $\varphi(z_i^*)_i=0$, then $z_i^*z_i=0$ and $z_i=0$, which is false. If $\varphi(z_i^*)_j=\Id_{d_j}$ for
+    some $j\neq i$, then $z_jz_i^*=z_j$, so $z_iz_j^*=z_j^*$, whose $j$-th coordinate would be $0$ and
+    $\varphi(z_j^*)_j=\Id_{d_j}$.
 \end{proof}
 
 \begin{theorem}[Structure theorem for finite-dimensional proper $*$-algebras]
@@ -1240,27 +1073,19 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:proper_star_semisimple,
         lem:wedderburn_central_idempotents_selfadjoint,
         def:central_projection_cut,
         lem:central_cut_is_proper_star,
         thm:abstract_star_upgrade_matrix}
-    By Theorem~\ref{thm:proper_star_semisimple}, $A$ is semisimple, so the
-    Wedderburn--Artin theorem over the algebraically closed field $\C$ produces
-    a $\C$-algebra isomorphism
-    $\varphi\colon A\xrightarrow{\sim}\prod_{i=0}^{K-1} M_{d_i}(\C)$ with
-    $d_i>0$. By Lemma~\ref{lem:wedderburn_central_idempotents_selfadjoint},
-    each coordinate idempotent $z_i=\varphi^{-1}(e_i)$ is a central projection
-    (Definition~\ref{def:central_projection_cut}). Restricting $\varphi$ to the
-    central cut $z_i A$ yields a $\C$-algebra isomorphism onto $M_{d_i}(\C)$,
-    which Theorem~\ref{thm:abstract_star_upgrade_matrix} upgrades to a
-    $*$-isomorphism $\psi_i\colon z_i A\xrightarrow{\sim} M_{d_i}(\C)$.
-    Because the $z_i$ are pairwise orthogonal central projections summing to
-    $1$, the map $a\mapsto (\psi_i(z_i a))_{i=0}^{K-1}$ is a $*$-isomorphism
-    onto $\prod_{i=0}^{K-1} M_{d_i}(\C)$. Reindexing the factors into
-    non-increasing order yields~(\ref{eq:ch23_abstract_csform}).
+    By Theorem~\ref{thm:proper_star_semisimple} and the Wedderburn--Artin theorem there is a $\C$-algebra
+    isomorphism $\varphi\colon A\xrightarrow{\sim}\prod_{i=0}^{K-1} M_{d_i}(\C)$. By
+    Lemma~\ref{lem:wedderburn_central_idempotents_selfadjoint} the $z_i=\varphi^{-1}(e_i)$ are central
+    projections (Definition~\ref{def:central_projection_cut}). By
+    Theorem~\ref{thm:abstract_star_upgrade_matrix} for the restriction of $\varphi$ there are
+    $*$-isomorphisms $\psi_i\colon z_iA\xrightarrow{\sim}M_{d_i}(\C)$. Take
+    $a\mapsto(\psi_i(z_ia))_{i=0}^{K-1}$ and order the factors.
 \end{proof}
 
 \begin{theorem}[Uniqueness of sorted block sizes]
@@ -1278,17 +1103,10 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
     then $K_1=K_2$ and $d_i=d'_i$ for every $0\le i<K_1$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    In a finite product of nonzero full complex matrix algebras, the minimal
-    nonzero central idempotents are precisely the coordinate units $e_i$. Any
-    $\C$-algebra isomorphism preserves minimal nonzero central idempotents and
-    therefore induces a bijection $\pi\colon\{0,\ldots,K_1-1\}\xrightarrow{\sim}
-    \{0,\ldots,K_2-1\}$ with $e(e_i)=e'_{\pi(i)}$, yielding $K_1=K_2$. For each
-    $i$, restricting $e$ gives a $\C$-linear isomorphism
-    $M_{d_i}(\C)\cong M_{d'_{\pi(i)}}(\C)$, so $d_i^2={(d'_{\pi(i)})}^2$ and
-    hence $d_i=d'_{\pi(i)}$. Since both tuples are non-increasing and agree up
-    to permutation, they are equal entrywise.
+\begin{proof}\leanok
+    The minimal nonzero central idempotents of such a product are the coordinate units, so an isomorphism
+    maps them by a bijection $\pi$. Hence $K_1=K_2$ and $M_{d_i}(\C)\cong M_{d'_{\pi(i)}}(\C)$, so
+    $d_i=d'_{\pi(i)}$ by dimension. Both sequences are non-increasing.
 \end{proof}
 
 \begin{theorem}[Central-cut decomposition of finite-dimensional proper $*$-algebras]
@@ -1306,24 +1124,17 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
     $*$-isomorphic to $M_{d_i}(\C)$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:abstract_csform_direct_sum, def:central_projection_cut}
-    Take the $*$-isomorphism $e\colon A\xrightarrow{\sim}\prod_{i=0}^{K-1}
-    M_{d_i}(\C)$ of Theorem~\ref{thm:abstract_csform_direct_sum} and set
-    $z_i=e^{-1}(e_i)$. Since $e_i e_j=\delta_{ij}e_i$ and $\sum_i e_i=1$ in the
-    product algebra, applying $e^{-1}$ gives
+    Let $e$ be the $*$-isomorphism of Theorem~\ref{thm:abstract_csform_direct_sum} and
+    $z_i=e^{-1}(e_i)\ne0$. Then
     \begin{align}
         z_i z_j & =\delta_{ij}z_i, & \sum_{i=0}^{K-1} z_i & =1,
         \notag
     \end{align}
-    with $z_i\neq 0$ because $d_i>0$. For minimality, if $q$ is a central
-    projection satisfying $qz_i=q$, then $e(q)_j=0$ for $j\neq i$, while
-    $e(q)_i$ is a central idempotent in $M_{d_i}(\C)$, hence $0$ or
-    $\Id_{d_i}$, forcing $q=0$ or $q=z_i$. Orthogonality and $\sum_i z_i=1$
-    make the summation map $\bigoplus_i z_i A\to A$ a linear isomorphism with
-    inverse $a\mapsto (z_i a)_i$. Restricting $e$ to each cut $z_i A$ yields a
-    $*$-isomorphism onto $M_{d_i}(\C)$, whose centre is scalar.
+    which gives the internal direct sum. If a central projection $q$ satisfies $qz_i=q$, then $e(q)_j=0$ for
+    $j\neq i$ and $e(q)_i$ is $0$ or $\Id_{d_i}$, so $q$ is $0$ or $z_i$. Finally $e$ maps $z_iA$ onto
+    $M_{d_i}(\C)$, whose centre is scalar.
 \end{proof}
 
 \begin{theorem}[Abstract single-block structure theorem]
@@ -1335,15 +1146,10 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
     exists $r\ge 1$ such that $A\cong M_r(\C)$ as complex $*$-algebras.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:abstract_csform_central_cut}
-    Apply Theorem~\ref{thm:abstract_csform_central_cut} to obtain minimal
-    nonzero orthogonal central projections $z_0,\ldots,z_{K-1}$ summing to $1$.
-    Because the centre of $A$ is scalar, each $z_i$ is a nonzero scalar
-    idempotent and hence equals $1$. Orthogonality forces $K\le 1$, while
-    nontriviality excludes $K=0$ since $\sum_i z_i=1$. Thus $K=1$, $z_0=1$,
-    and $A=z_0 A\cong M_{d_0}(\C)$.
+    The nonzero orthogonal central projections $z_i$ of Theorem~\ref{thm:abstract_csform_central_cut} are
+    scalar idempotents, hence $1$, so $K\le1$. As their sum is $1$, $K=1$ and $A=z_0A\cong M_{d_0}(\C)$.
 \end{proof}
 
 \begin{theorem}[Faithful matrix representation of finite-dimensional proper $*$-algebras]
@@ -1357,16 +1163,10 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
     \subseteq M_D(\C)$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:abstract_csform_direct_sum}
-    Compose the $*$-isomorphism
-    $e\colon A\xrightarrow{\sim}\prod_{i=0}^{K-1} M_{d_i}(\C)$ of
-    Theorem~\ref{thm:abstract_csform_direct_sum} with the block-diagonal
-    embedding into $M_{\bigsqcup_i \{0,\ldots,d_i-1\}}(\C)$ and reindex the
-    finite disjoint union by $\{0,\ldots,D-1\}$ where $D=\sum_i d_i$. The
-    composite map $\pi$ is an injective unital $*$-homomorphism, hence a
-    $*$-isomorphism onto its range.
+    Compose the $*$-isomorphism of Theorem~\ref{thm:abstract_csform_direct_sum} with the block-diagonal
+    embedding of $\prod_{i=0}^{K-1}M_{d_i}(\C)$ into $M_D(\C)$, $D=\sum_id_i$.
 \end{proof}
 
 \begin{theorem}[Isometric structure theorem for finite-dimensional $C^*$-algebras]
@@ -1393,16 +1193,11 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
     resolving~\cite{gap:sw04_csform_matrix_scope}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:abstract_csform_direct_sum, thm:abstract_csform_single_block}
-    In a $C^*$-algebra the $C^*$-identity $\|x^*x\|=\|x\|^2$ implies
-    $x^*x=0\implies x=0$, so Theorems~\ref{thm:abstract_csform_direct_sum}
-    and~\ref{thm:abstract_csform_single_block} produce the respective
-    $*$-isomorphisms $e\colon A\xrightarrow{\sim}\prod_i M_{d_i}(\C)$ and
-    $e\colon A\xrightarrow{\sim} M_r(\C)$. Since every injective
-    $*$-homomorphism between complex $C^*$-algebras is automatically isometric,
-    $e$ is an isometry in both cases.
+    The identity $\|x^*x\|=\|x\|^2$ gives $x^*x=0\implies x=0$, so
+    Theorems~\ref{thm:abstract_csform_direct_sum} and~\ref{thm:abstract_csform_single_block} apply. An
+    injective $*$-homomorphism between $C^*$-algebras is isometric.
 \end{proof}
 
 \begin{theorem}[Finite-dimensional Gelfand--Naimark theorem]
@@ -1416,11 +1211,8 @@ abstract generality and resolves~\cite{gap:sw04_csform_matrix_scope}.
     $\operatorname{ran}(\pi)\subseteq M_D(\C)$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:algebraic_finite_gelfand_naimark}
-    Apply Theorem~\ref{thm:algebraic_finite_gelfand_naimark} to obtain an
-    injective unital $*$-homomorphism $\pi\colon A\to M_D(\C)$. Since both $A$
-    and $M_D(\C)$ (under the $L^2$ operator norm) are complex $C^*$-algebras,
-    injectivity of $\pi$ implies that $\pi$ is an isometry.
+    The injective $*$-homomorphism of Theorem~\ref{thm:algebraic_finite_gelfand_naimark} is one between
+    $C^*$-algebras, hence isometric.
 \end{proof}

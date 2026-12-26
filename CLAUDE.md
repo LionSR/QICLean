@@ -8,7 +8,7 @@ QICLean is a Lean 4 formalization of finite-dimensional **quantum-channel
 theory** (following Wolf's *Quantum Channels & Operations*), **quantum
 Wielandt theory**, and the **spectral / quantum Perron-Frobenius (QPF)
 theory** that channel irreducibility and primitivity rest on. Built on
-Mathlib v4.37.0-rc2.
+Mathlib v4.38.0-rc1.
 
 QICLean was extracted from TNLean (the tensor-network / matrix-product-state
 library), which formalizes the fundamental theorem of matrix product states
@@ -58,9 +58,9 @@ lake-manifest revisions in the same PR. See
 
 ## Lean Toolchain & Dependencies
 
-- **Lean**: v4.37.0-rc2 (pinned in `lean-toolchain`; TNLean follows the released
+- **Lean**: v4.38.0-rc1 (pinned in `lean-toolchain`; TNLean follows the released
   upgrade according to `docs/UPGRADE_RUNBOOK.md`)
-- **Mathlib**: v4.37.0-rc2
+- **Mathlib**: v4.38.0-rc1
 - **checkdecls**: Blueprint declaration checker (PatrickMassot/checkdecls)
 
 ### Lean Options (lakefile.toml)
@@ -380,6 +380,8 @@ for consumers.
 | `LinearMap.exists_pencil_kernel`, `Matrix.exists_mulVec_eq_smul` | helper theorems | A nontrivial combination `α f + β g` of maps into a space of no larger dimension with a kernel; an eigenvector of a complex square matrix, instead of `Module.End.exists_eigenvalue` on `mulVecLin` | `QICLean/Algebra/Module/PencilKernel.lean` |
 | `Submodule.exists_mem_notMem_span_range`, `LinearIndependent.exists_snoc_mem` | helper theorems | Choosing an element outside the span of fewer vectors than the dimension, or extending an independent family inside a larger subspace | `QICLean/Algebra/Module/FinSpanOfFinrank.lean` |
 | `Submodule.finrank_inf_selfAdjoint`, `finrank_selfAdjoint` | helper theorems | The real dimension of the Hermitian part of a subspace closed under `star`, or of a whole complex star algebra | `QICLean/Algebra/Hermitian/HermitianPartSum.lean` |
+| `Matrix.quantumRelativeEntropy_map_le_of_ker_le`, `quantumRelativeEntropy_product_marginals` | helper theorems | Data processing for the mutual information or another entropy inequality that is a relative entropy, on singular states, instead of a Stinespring dilation followed by strong subadditivity | `QICLean/Entropy/Relative/TensorAdditivity.lean`, `QICLean/Entropy/MutualInformation/ProductMarginals.lean` |
+| `Matrix.PosSemidef.supportProj_posSemidef`, `Matrix.IsHermitian.mul_supportProj_self`, `Matrix.IsHermitian.supportProj_mulVec_eq_zero_of_mulVec_eq_zero` | helper theorems | Separating the kernel of a matrix from its support by the projection `supportProj`, instead of normalizing a kernel vector and forming its rank-one projection | `QICLean/Analysis/FunctionalCalculus/MatrixSqrt.lean`, `QICLean/Analysis/Projection/PosSemidefSupport.lean` |
 | `Entropy.IsClippedFilter` | definition | Stating that a regional filter commutes with the regional state and that its logarithmic spectrum is clipped with weight `a` against that of the state, instead of repeating the common diagonalization | `QICLean/ManyBody/Entropy/Filter/Optimizer.lean` |
 | `Matrix.piKronecker_mul`, `ManyBody.linearMap_ext_piKronecker` | helper theorems | Computing with operators that are products over the sites: multiply them site by site, and compare two linear maps on product operators, instead of summing over configurations | `QICLean/Algebra/Kronecker/PiKronecker.lean`, `QICLean/ManyBody/Sites/Product/ProductOperatorTrace.lean` |
 | `ManyBody.cutRank_tensor`, `ManyBody.cutRank_comp_blockConfigEquiv`, `QuantumCircuit.Layer.cutRank_conjTranspose_kraus_mulVec_le` | helper theorems | Bounding the cut rank of a tensor product of vectors, of a blocked vector, or after a branch of a layer or its adjoint, instead of a new Schmidt decomposition | `QICLean/ManyBody/Sites/CutMatrix.lean`, `QICLean/Circuit/Compile/PortLightCone.lean` |
@@ -391,7 +393,8 @@ for consumers.
 | `ClusterExpansion.setPart`, `ClusterExpansion.norm_le_exp_sum_largeConnected_sub_one` | definition and helper theorem | Bounding a function of a set of terms that vanishes when no cluster is large by the exponential of the sum over large connected sets, instead of redoing the inclusion--exclusion over admissible families | `QICLean/Analysis/ClusterExpansion/SetFunction.lean` |
 | `ManyBody.HasClusterWeight` | definition | Stating a high-temperature result for any bound `K w^{#C}` of the contribution of a cluster, and proving it once for both ways of paying for the boundary of a cluster | `QICLean/ManyBody/Thermal/ClusterWeight.lean` |
 | `NormedSpace.hasDerivAt_exp_add_smul`, `NormedSpace.exp_sub_exp_eq_integral` | helper theorems | The derivative of `s ↦ e^{x + s w}` and the Duhamel formula for `e^y - e^x` when the exponents do not commute | `QICLean/Analysis/Exponential/DuhamelDerivative.lean` |
-| `ManyBody.trace_mul_mul_trace_one_of_disjoint` | helper theorem | Factorizing the trace of a product of two operators supported on disjoint regions | `QICLean/ManyBody/Thermal/Clustering.lean` |
+| `ManyBody.trace_mul_mul_trace_one_of_disjoint` | helper theorem | Factorizing the trace of a product of two operators supported on disjoint regions | `QICLean/ManyBody/Sites/Product/ProductOperatorTrace.lean` |
+| `ManyBody.exists_isGapped_factor_of_place_add` | helper theorem | Factorizing a gapped unique ground vector along a cut when the Hamiltonian is a sum of one operator on the region and one on its complement, instead of passing to a Kronecker sum by hand | `QICLean/ManyBody/Hamiltonian/KroneckerSum.lean` |
 | `Matrix.isOperatorMonotoneOn_integral`, `Matrix.IsOperatorConvexOn.add`, `.const_mul`, `.add_const`, `.comp_add_const`, `Matrix.isOperatorConvexOn_affine`, `Matrix.isOperatorConvexOn_sq` | helper theorems | Showing an integral of operator-monotone functions is operator monotone, or building operator-convex functions from sums, nonnegative multiples, shifts, affine functions and the square, instead of re-diagonalizing | `QICLean/Channel/Convexity/IntegralJensen.lean`, `QICLean/Channel/Convexity/OperatorMonotoneDual.lean` |
 | `PermutationRepresentation.exists_labelResolution_three` | helper theorem | Working with the joint label projections `π^α π^β π^γ` of three permutation representations whose label projections commute: the orthogonal resolution, Hermiticity of its members, and functions of one label as functions of that representation, instead of nesting `IsOrthogonalResolution.prod` and `prod_hom_fst/snd` | `QICLean/Representation/Permutation/SchurSurprisal.lean` |
 | `ManyBody.IsGapped.isLowEnergyPatch_vecMulVec`, `Matrix.trace_vecMulVec_star_mul`, `Matrix.norm_commutator_vecMulVec_le` | helper theorems | Deriving a statement on a unique gapped ground state from the one on a low-energy patch of rank `p`, with `p = 1` and width `0`, instead of a second proof | `QICLean/ManyBody/Hamiltonian/GroundPatch.lean`, `QICLean/Analysis/Exponential/AlmostInvariantProjection.lean` |
@@ -400,3 +403,6 @@ for consumers.
 | `Matrix.piKronecker_spectral_form` | helper theorem | Diagonalizing a product operator by the products of the eigenvectors of its factors | `QICLean/Analysis/FunctionalCalculus/FiniteKroneckerPowers.lean` |
 | `ManyBody.nonempty_config_of_norm_eq_one`, `Matrix.IsHermitian.nonempty_of_spectralRestrictionMass_pos` | helper theorems | Obtaining a configuration from a unit vector, or a selected eigenvalue from a positive spectral mass, instead of an argument by contradiction | `QICLean/ManyBody/Sites/RegionState.lean`, `QICLean/Entropy/Typical/Density.lean` |
 | `ManyBody.exists_norm_heisenbergEvolution_sub_le_of_radius_le`, `ManyBody.exists_norm_propagator_sub_le_of_radius`, `ManyBody.exists_norm_heisenbergAverage_sub_le_rpow` | helper theorems | Localizing the evolution, a flow or a time average for terms on balls of bounded radius whose norms about a site decay with an exponent `p > kg + 1` in the radius, up to powers of `(R + 1)^{1 + ε} / (l + 1)`, instead of a decay function of the distance, which needs `p > 2 (kg + 1)` | `QICLean/ManyBody/Dynamics/MultiscalePropagation.lean`, `QICLean/ManyBody/Hamiltonian/SpectralFlow/MultiscaleLocality.lean` |
+| `Matrix.IsOperatorMonotoneOn.isOperatorConvexOn_id_mul` | helper theorem | Showing `x h(x)` is operator convex on `[0, ∞)` from operator monotonicity of `h` | `QICLean/Channel/Convexity/OperatorMonotoneDual.lean` |
+| `Matrix.conjTranspose_mul_cfc_mul_of_intertwine` | helper theorem | Evaluating `Wᴴ f(Y) W = f(X)` for an isometry with `Y W = W X`, instead of block matrices or a unitary dilation | `QICLean/Channel/Convexity/OperatorConvexJensen.lean` |
+| `IsStarProjection.list_prod`, `IsStarProjection.one_sub_list_prod_le` | helper theorems | Showing a product of commuting projections is a projection, or the union bound `1 - ∏ Pᵢ ≤ ∑ (1 - Pᵢ)`, instead of an induction over the factors | `QICLean/Analysis/Projection/CommutingProjectionProduct.lean` |

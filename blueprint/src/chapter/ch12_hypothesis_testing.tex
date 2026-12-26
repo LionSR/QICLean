@@ -1,9 +1,6 @@
 \section{Relative entropies and binary hypothesis testing}
 \label{sec:hypothesis_testing}
 
-This section compares the relative entropy with the quotients built from the
-ordinary overlap, determines the optimal error for discriminating two states
-by one measurement, and bounds the trace distance below by the overlap.
 
 \begin{definition}[Tsallis relative entropy]
     \label{def:tsallis_relative_entropy}
@@ -37,22 +34,13 @@ by one measurement, and bounds the trace distance below by the overlap.
     whenever $\mu_j=0$.
     This is \cite[Equations~(8.36)--(8.37)]{Wolf2012Quantum}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Conjugating by the two eigenvector unitaries reduces the trace to a
-    product of two diagonal matrices and the overlap matrix
-    $W_{ij}=\braket{x_i}{y_j}$, which gives
-    (\ref{eq:trace_function_double_sum}). For the support statement take
-    $f(x)=x$ and $g=\mathbf 1_{\{0\}}$ in
-    (\ref{eq:trace_function_double_sum}):
-    \begin{align}
-        \sum_{i}\sum_{j:\,\mu_j=0}\lambda_iP_{ij}
-            &=\operatorname{Re}\tr\bigl[\rho\,\mathbf 1_{\{0\}}(\sigma)\bigr]
-             =\sum_{j:\,\mu_j=0}\braket{y_j}{\rho\,y_j}=0,
-        \label{eq:trace_function_kernel_weight}
-    \end{align}
-    since $\rho y_j=0$ whenever $\sigma y_j=0$. Every term $\lambda_iP_{ij}$ is
-    nonnegative, so each vanishes.
+\begin{proof}\leanok
+    Insert the two spectral decompositions. For the support statement take $f(x)=x$ and
+    $g=\mathbf 1_{\{0\}}$ in (\ref{eq:trace_function_double_sum}):
+    \[ \sum_{i}\sum_{j:\,\mu_j=0}\lambda_iP_{ij}
+            =\operatorname{Re}\tr\bigl[\rho\,\mathbf 1_{\{0\}}(\sigma)\bigr]
+             =\sum_{j:\,\mu_j=0}\braket{y_j}{\rho\,y_j}=0, \]
+    since $y_j\in\ker\sigma\subseteq\ker\rho$. All terms are nonnegative.
 \end{proof}
 
 \begin{theorem}[Finite relation among relative entropies]
@@ -76,25 +64,17 @@ by one measurement, and bounds the trace distance below by the overlap.
         \label{eq:relative_entropy_relations_finite}
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:trace_function_double_sum}
-    By Lemma~\ref{lem:trace_function_double_sum} every trace in
-    (\ref{eq:relative_entropy_relations_common}) is a double sum against
-    $P_{ij}$, and the terms with $\lambda_i>0$, $\mu_j=0$ have $P_{ij}=0$.
-    For $\lambda,\mu>0$ the inequality $\log x\le x-1$ at
-    $x=(\mu/\lambda)^{1-a}$ gives
+    In the double sums of Lemma~\ref{lem:trace_function_double_sum}, $P_{ij}=0$ if $\lambda_i>0$ and
+    $\mu_j=0$. For $\lambda,\mu>0$, $\log x\le x-1$ at $x=(\mu/\lambda)^{1-a}$ gives
     \begin{align}
         \lambda-\lambda^a\mu^{1-a}
             &\le(1-a)\,\lambda(\log\lambda-\log\mu),
         \notag
     \end{align}
-    which is \cite[Equation~(8.39)]{Wolf2012Quantum} with $s=1-a$ or
-    $s=a-1$. For $\lambda=0$ the left side is $-0^a\mu^{1-a}\le0$ and the
-    right side vanishes. Summing gives
-    (\ref{eq:relative_entropy_relations_common}); dividing by $1-\alpha>0$ and by
-    $1-\beta<0$ gives the two halves of
-    (\ref{eq:relative_entropy_relations_finite}).
+    which is \cite[Equation~(8.39)]{Wolf2012Quantum} with $s=1-a$ or $s=a-1$. For $\lambda=0$ it reads
+    $-0^a\mu^{1-a}\le0$. Divide by $1-\alpha>0$ and by $1-\beta<0$.
 \end{proof}
 
 \begin{definition}[Extended Tsallis relative entropy]
@@ -157,8 +137,7 @@ by one measurement, and bounds the trace distance below by the overlap.
               continuously at $\alpha=1$.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:trace_function_double_sum}
     By Lemma~\ref{lem:trace_function_double_sum}, for every real $\alpha$,
     \begin{align}
@@ -166,40 +145,17 @@ by one measurement, and bounds the trace distance below by the overlap.
             &=\sum_{i,j}(\lambda_i-\lambda_i^\alpha\mu_j^{1-\alpha})P_{ij}.
         \label{eq:tsallis_limit_double_sum}
     \end{align}
-    For (1), dividing (\ref{eq:tsallis_limit_double_sum}) by $1-\alpha$ gives a
-    finite sum of terms
-    $\frac{\lambda_i-\lambda_i^\alpha\mu_j^{1-\alpha}}{1-\alpha}P_{ij}$.
-    Terms with $P_{ij}=0$ vanish identically, and terms with $\lambda_i=0$
-    vanish for all $\alpha>0$. For every remaining pair,
-    Lemma~\ref{lem:trace_function_double_sum} gives $\mu_j>0$; differentiating
-    $f(\alpha)=\lambda_i^\alpha\mu_j^{1-\alpha}$ at $\alpha=1$ yields
-    $f'(1)=\lambda_i(\log\lambda_i-\log\mu_j)$, so the difference quotient
-    $(f(1)-f(\alpha))/(1-\alpha)=(f(\alpha)-f(1))/(\alpha-1)$ converges to
-    $\lambda_i(\log\lambda_i-\log\mu_j)$. Summing over $(i,j)$ recovers
-    $D(\rho\Vert\sigma)$.
+    (1) Divide by $1-\alpha$. Terms with $P_{ij}=0$ or $\lambda_i=0$ vanish for $\alpha>0$. In the others
+    $\mu_j>0$ by the lemma, and the quotient converges to the derivative
+    $\lambda_i(\log\lambda_i-\log\mu_j)$ of $\alpha\mapsto\lambda_i^\alpha\mu_j^{1-\alpha}$ at $\alpha=1$.
 
-    For (2), let $g=\mathbf{1}_{\{0\}}$ and conjugate $\rho$ by the eigenvector
-    unitary $U_\sigma$ of $\sigma$ to form $M=U_\sigma^\dagger\rho U_\sigma\ge 0$.
-    Then $c=\operatorname{Re}\tr[\rho\,g(\sigma)]=\sum_{j:\,\mu_j=0}M_{jj}\ge 0$.
-    If $c=0$, then every diagonal entry $M_{jj}$ with $\mu_j=0$ vanishes, so
-    positivity of $M$ forces $Me_j=0$ for each such $j$; expanding any
-    $v\in\ker\sigma$ in the eigenbasis of $\sigma$ gives $M(U_\sigma^\dagger v)=0$
-    and hence $\rho v=0$, contradicting $\ker\sigma\not\subseteq\ker\rho$. Thus
-    $c>0$. For $\alpha\in(0,1)$, terms in (\ref{eq:tsallis_limit_double_sum})
-    with $\mu_j=0$ equal $\lambda_i P_{ij}$ identically, terms with $\lambda_i=0$
-    vanish, and terms with $\lambda_i,\mu_j>0$ tend to $0$ as $\alpha\to 1^-$.
-    Hence $\operatorname{Re}\tr[\rho-\rho^\alpha\sigma^{1-\alpha}]\to c>0$ as
-    $\alpha\to 1^-$, and dividing by $1-\alpha\to 0^+$ sends
-    $S^{(\alpha)}(\rho|\sigma)\to+\infty$.
+    (2) $c$ is the trace of the compression of $\rho\ge0$ to $\ker\sigma$; if $c=0$, $\rho$ vanishes there, a
+    contradiction. As $\alpha\to1^-$, the terms with $\mu_j=0$ stay $\lambda_iP_{ij}$ and the others vanish, so
+    (\ref{eq:tsallis_limit_double_sum}) tends to $c>0$.
 
-    For (3), under $\ker\sigma\subseteq\ker\rho$ the punctured limit follows
-    from (1) by continuity of the embedding $\R\hookrightarrow[-\infty,+\infty]$.
-    Under $\ker\sigma\not\subseteq\ker\rho$, part~(2) gives
-    $\widehat{S}^{(\alpha)}(\rho|\sigma)\to+\infty$ as $\alpha\to 1^-$ while
-    $\widehat{S}^{(\alpha)}(\rho|\sigma)=+\infty$ identically on $(1,\infty)$,
-    so the two-sided punctured limit is $+\infty=\widehat{D}(\rho\Vert\sigma)$.
-    Since $\widehat{S}^{(1)}(\rho|\sigma)=\widehat{D}(\rho\Vert\sigma)$,
-    continuity at $\alpha=1$ follows immediately.
+    (3) If $\ker\sigma\not\subseteq\ker\rho$, use (2) from the left and
+    $\widehat{S}^{(\alpha)}(\rho|\sigma)=+\infty=\widehat{D}(\rho\Vert\sigma)$ for $\alpha>1$. Moreover
+    $\widehat{S}^{(1)}(\rho|\sigma)=\widehat{D}(\rho\Vert\sigma)$.
 \end{proof}
 
 \begin{theorem}[Relation among relative entropies]
@@ -225,18 +181,11 @@ by one measurement, and bounds the trace distance below by the overlap.
     \path{docs/paper-gaps/wolf_ch8_relative_entropy_relations.tex} and
     \path{docs/paper-gaps/wolf_ch8_tsallis_negative_exponent_footnote.tex}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:relative_entropy_relations_finite}
-    At $\alpha=1$ or $\beta=1$ the corresponding inequality is an equality by
-    (\ref{eq:extended_tsallis_relative_entropy}). For $\alpha<1$ and $\beta>1$,
-    if $\ker\sigma\subseteq\ker\rho$ both inequalities reduce to
-    Theorem~\ref{thm:relative_entropy_relations_finite}. If
-    $\ker\sigma\not\subseteq\ker\rho$, then
-    $\widehat{D}(\rho\Vert\sigma)=+\infty$ and
-    $\widehat{S}^{(\beta)}(\rho|\sigma)=+\infty$, so the left inequality reads
-    $S^{(\alpha)}(\rho|\sigma)\le+\infty$ and the right inequality reads
-    $+\infty\le+\infty$.
+    For $\alpha=1$ or $\beta=1$ there is equality by (\ref{eq:extended_tsallis_relative_entropy}).
+    Otherwise use Theorem~\ref{thm:relative_entropy_relations_finite} if $\ker\sigma\subseteq\ker\rho$. If
+    not, $\widehat{D}(\rho\Vert\sigma)=\widehat{S}^{(\beta)}(\rho|\sigma)=+\infty$.
 \end{proof}
 
 \begin{theorem}[Trace payoff of one effect]
@@ -255,15 +204,10 @@ by one measurement, and bounds the trace distance below by the overlap.
     These are the optimization and normalization used in
     \cite[proof around Equation~(8.42)]{Wolf2012Quantum}.
 \end{theorem}
-\begin{proof}
-    \leanok
-    The loss relative to $\tr H_+$ equals
-    $\operatorname{Re}\tr((\Id-E)H_+)+\operatorname{Re}\tr(EH_-)$.
-    Both terms are nonnegative. For positive semidefinite matrices, vanishing
-    trace pairing forces their product to vanish, giving the equality clause.
-    The positive support projection attains equality. Adding the trace and
-    nuclear-norm identities for the positive and negative parts gives the
-    normalization.
+\begin{proof}\leanok
+    The loss $\operatorname{Re}\tr((\Id-E)H_+)+\operatorname{Re}\tr(EH_-)$ relative to $\tr H_+$ is
+    nonnegative and vanishes exactly when both products vanish, as for the positive support projection.
+    Moreover $\tr H=\tr H_+-\tr H_-$ and $\lVert H\rVert_1=\tr H_++\tr H_-$.
 \end{proof}
 
 \begin{definition}[Independent effect payoffs]
@@ -294,13 +238,9 @@ by one measurement, and bounds the trace distance below by the overlap.
     negative part. If $t=0$, the largest payoff is $N/2$ even if some individual
     traces do not vanish.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Select each positive support projection separately for the upper endpoint,
-    and apply the same argument to $-H$ for the lower endpoint. A sum of
-    nonnegative losses vanishes exactly when every loss vanishes. Interpolating
-    the two endpoint effect families with the same weights in every coordinate
-    produces every intermediate payoff.
+\begin{proof}\leanok
+    Apply Theorem~\ref{thm:effect_testing_positive_part} to every $H_i$, and to $-H_i$ for the lower
+    endpoint. Interpolate between the two extreme effect families.
 \end{proof}
 
 \begin{definition}[Error of a binary test]
@@ -341,25 +281,15 @@ by one measurement, and bounds the trace distance below by the overlap.
     and priors, with the equality clause corrected as in
     \path{docs/paper-gaps/wolf_ch8_neyman_pearson_kernel.tex}.
 \end{theorem}
-\begin{proof}
-    \leanok
-    With $\tr\rho=\tr\sigma=1$, a direct computation gives
+\begin{proof}\leanok
+    Since $\lVert A\rVert_1=\tr A_++\tr A_-$ and $\tr A=2p-1=\tr A_+-\tr A_-$,
     \begin{align}
         e(P)-\tfrac12\bigl(1-\lVert A\rVert_1\bigr)
-            &=\operatorname{Re}\tr[(\Id-P)A_+]+\operatorname{Re}\tr[PA_-],
+            &=\operatorname{Re}\tr[(\Id-P)A_+]+\operatorname{Re}\tr[PA_-].
         \label{eq:quantum_neyman_pearson_excess}
     \end{align}
-    using $\lVert A\rVert_1=\tr A_++\tr A_-$ and $\tr A=2p-1=\tr A_+-\tr A_-$.
-    For an effect both terms are traces of products of positive semidefinite
-    matrices, hence nonnegative. Such a trace vanishes only if the product
-    vanishes, which gives the equality condition. Writing $\Pi_+$ for the
-    projection onto the range of $A_+$,
-    \begin{align}
-        \Pi_+A_+&=A_+, & \Pi_+A_-&=0,
-        \label{eq:quantum_neyman_pearson_attainment}
-    \end{align}
-    so both terms of (\ref{eq:quantum_neyman_pearson_excess}) vanish at
-    $P=\Pi_+$.
+    Both terms are nonnegative for an effect, and vanish exactly when $(\Id-P)A_+=0$ and $PA_-=0$, as for the
+    projection onto $\operatorname{ran}A_+$.
 \end{proof}
 
 \begin{corollary}[Equality clause and the kernel of the difference]
@@ -400,11 +330,9 @@ by one measurement, and bounds the trace distance below by the overlap.
     The second inequality is \cite[Equation~(8.54)]{Wolf2012Quantum}. Singular
     matrices and the endpoints $s=0,1$ are included.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Put $C=(A-B)_+$ and $M=B+C$. Then $A\le M$ and $B\le M$, so operator
-    monotonicity of $X\mapsto X^t$ for $t\in[0,1]$ gives $A^t\le M^t$ and
-    $B^t\le M^t$. Since $\tr[XY]\ge0$ for positive semidefinite $X,Y$,
+\begin{proof}\leanok
+    Put $C=(A-B)_+$ and $M=B+C$. Then $A,B\le M$, so $A^t,B^t\le M^t$ for $t\in[0,1]$ by operator
+    monotonicity. Since $\tr[XY]\ge0$ for $X,Y\ge0$,
     \begin{align}
         \tr A=\tr[A^sA^{1-s}]&\le\tr[A^sM^{1-s}],
         \label{eq:trace_norm_overlap_first}\\
@@ -414,16 +342,21 @@ by one measurement, and bounds the trace distance below by the overlap.
         \tr B=\tr[B^sB^{1-s}]&\le\tr[M^sB^{1-s}].
         \label{eq:trace_norm_overlap_third}
     \end{align}
-    Adding these gives (\ref{eq:trace_norm_overlap_posPart}), because
-    $\tr M-\tr B=\tr C$. Finally
-    $\lVert A-B\rVert_1=\tr(A-B)_++\tr(A-B)_-$ and
-    $\tr(A-B)=\tr(A-B)_+-\tr(A-B)_-$ give
-    $\tr[A+B]-\lVert A-B\rVert_1=2\tr A-2\tr(A-B)_+$, so
-    (\ref{eq:trace_norm_overlap_posPart}) implies
-    (\ref{eq:trace_norm_overlap_bound}).
+    Add these, with $\tr M-\tr B=\tr C$. As $\tr[A+B]-\lVert A-B\rVert_1=2\tr A-2\tr(A-B)_+$,
+    (\ref{eq:trace_norm_overlap_posPart}) implies (\ref{eq:trace_norm_overlap_bound}).
 \end{proof}
 
 \section{Finite-copy Chernoff bounds}
+\begin{tntensors}
+    \tndeclare{A^s}{gate, green}
+    \tndeclare{C^s}{gate, green}
+    \tndeclare{B^{1-s}}{gate, blue}
+    \tndeclare{D^{1-s}}{gate, blue}
+    \tndeclare{\lambda}{matrix, green}
+    \tndeclare{F}{matrix, orange}
+    \tndeclare{A}{matrix, orange}
+    \tndeclare{U,V}{matrix, blue}
+\end{tntensors}
 
 \begin{theorem}[Powers and traces of finite tensor products]
     \label{thm:testing_tensor_calculus}
@@ -447,19 +380,11 @@ by one measurement, and bounds the trace distance below by the overlap.
     $(cA)^s=c^sA^s$. Powers at zero use $0^0=1$ and $0^s=0$ for $s\ne0$.
     The empty tensor product is the identity on a one-dimensional space.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:rpow_kronecker_possemidef, lem:elementary_finite_tensor_product_algebra}
-    The entry formula $(\bigotimes_i A_i)_{x,y}=\prod_i(A_i)_{x_i,y_i}$
-    gives multiplication and trace by distributing finite sums over products.
-    Induct on the number of factors for powers. After separating the first
-    factor by the coordinate change, apply
-    \begin{align}
-        \left(A_0\otimes\bigotimes_{i=1}^N A_i\right)^s
-          &=A_0^s\otimes\left(\bigotimes_{i=1}^N A_i\right)^s.
-    \end{align}
-    The induction hypothesis then factors the remaining power.
-    Scalar homogeneity follows from $(cx)^s=c^sx^s$ on the nonnegative spectrum.
+    Products and traces follow from the entry formula. Powers factor by induction, as
+    $(A_0\otimes\bigotimes_{i=1}^N A_i)^s=A_0^s\otimes(\bigotimes_{i=1}^N A_i)^s$, and
+    $(cx)^s=c^sx^s$ for $x\ge0$.
 \end{proof}
 
 \begin{definition}[Minimum testing error]
@@ -491,17 +416,10 @@ by one measurement, and bounds the trace distance below by the overlap.
     It is at most the error of every effect. If $\rho,\sigma\ge0$ and
     $p\in[0,1]$, it is nonnegative.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:quantum_neyman_pearson}
-    The quantum Neyman--Pearson theorem gives an attained least error and
-    its trace-norm formula. Unit trace gives
-    \begin{align}
-        e(0)&=p\tr\rho=p, & e(\Id)&=(1-p)\tr\sigma=1-p.
-    \end{align}
-    Since the minimum is at most either value, the two upper bounds follow.
-    For density matrices and a probability prior, both trace
-    pairings in the error of an optimal effect are nonnegative.
+    Theorem~\ref{thm:quantum_neyman_pearson} gives an optimal effect and the formula. Moreover $e(0)=p$ and
+    $e(\Id)=1-p$, and errors are nonnegative if $\rho,\sigma\ge0$, $p\in[0,1]$.
 \end{proof}
 
 \begin{theorem}[Products of ordinary overlaps]
@@ -518,25 +436,14 @@ by one measurement, and bounds the trace distance below by the overlap.
           &=\prod_i Q_s(A_i,B_i).
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:testing_tensor_calculus}
-    Real matrix powers are positive semidefinite, so
-    $\tr[A^sB^{1-s}]\in\R_{\ge0}$. For positive semidefinite factors,
-    scalar homogeneity and tensor factorization give
-    \begin{align}
-        \tr[(aA)^s(bB)^{1-s}]
-          &=a^sb^{1-s}\tr[A^sB^{1-s}],\\
-        \tr[(A\otimes C)^s(B\otimes D)^{1-s}]
-          &=\tr[(A^s\otimes C^s)(B^{1-s}\otimes D^{1-s})]\\
-          &=\tr[A^sB^{1-s}]\tr[C^sD^{1-s}],\\
-        \tr\left[\left(\bigotimes_i A_i\right)^s
-            \left(\bigotimes_i B_i\right)^{1-s}\right]
-          &=\tr\left[\bigotimes_i(A_i^sB_i^{1-s})\right]
-           =\prod_i\tr[A_i^sB_i^{1-s}].
-    \end{align}
-    Each trace factor is real, so taking real parts yields the three
-    overlap identities. The empty product has trace one.
+    Powers are positive semidefinite, so overlaps are nonnegative. As
+    $(aA)^s(bB)^{1-s}=a^sb^{1-s}A^sB^{1-s}$ and powers factor,
+    \begin{tnmath}
+        \[ \tn[trace=y]{ A^s & C^s \\ B^{1-s} & D^{1-s} } = \tn[trace=y]{ A^s \\ B^{1-s} } \cdot \tn[trace=y]{ C^s \\ D^{1-s} }\, \]
+    \end{tnmath}
+    and likewise for more columns.
 \end{proof}
 
 \begin{theorem}[Finite-copy Chernoff upper bound]
@@ -564,20 +471,17 @@ by one measurement, and bounds the trace distance below by the overlap.
     This is the direct finite-copy estimate towards
     \cite[Equation~(8.44)]{Wolf2012Quantum}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:trace_norm_overlap_bound, thm:optimal_testing_error,
         thm:testing_overlap_products, thm:testing_tensor_calculus}
-    Apply the trace-distance overlap bound to $A=p\rho$ and $B=(1-p)\sigma$;
-    their traces sum to one, so
+    For $A=p\rho$ and $B=(1-p)\sigma$, of total trace one, Lemma~\ref{lem:trace_norm_overlap_bound} gives
     \begin{align}
         \|p\rho-(1-p)\sigma\|_1
         &\ge 1-2Q_s(p\rho,(1-p)\sigma)\\
-        &=1-2p^s(1-p)^{1-s}Q_s(\rho,\sigma).
+        &=1-2p^s(1-p)^{1-s}Q_s(\rho,\sigma),
     \end{align}
-    Substituting the minimum-error formula gives the one-copy bound. Tensor products preserve positivity and unit trace,
-    and their overlaps multiply. Taking an infimum over $s$ gives the last bound
-    without requiring an optimizing exponent.
+    which is the one-copy bound by the minimum-error formula. Overlaps multiply over tensor products; take
+    the infimum over $s$.
 \end{proof}
 
 \begin{theorem}[Exponential decay from an overlap]
@@ -591,14 +495,11 @@ by one measurement, and bounds the trace distance below by the overlap.
     $e_N\le\exp(N\log Q_s(\rho,\sigma))$ for every $N$.
     If $Q_s(\rho,\sigma)<1$, then $e_N\to0$, including when the overlap is zero.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:finite_copy_chernoff, thm:optimal_testing_error,
         thm:testing_overlap_products}
-    The prior factor $p^s(1-p)^{1-s}$ is at most one. For positive overlap,
-    $Q_s^N=\exp(N\log Q_s)$. For $q=Q_s(\rho,\sigma)$ with $0\le q<1$,
-    $q^N\to0$ as $N\to\infty$, and the nonnegative minimum errors are squeezed between zero and
-    the bound in~(\ref{eq:finite_copy_chernoff}).
+    In~(\ref{eq:finite_copy_chernoff}) $p^s(1-p)^{1-s}\le1$ and $Q_s^N=\exp(N\log Q_s)$ if $Q_s>0$, while
+    $Q_s^N\to0$ if $0\le Q_s<1$.
 \end{proof}
 
 \begin{definition}[Classical common-support Chernoff overlap]
@@ -676,20 +577,15 @@ by one measurement, and bounds the trace distance below by the overlap.
           &\ge \tfrac12\exp\bigl(N(\log q_{\mathrm{cl}}(P,Q)-\varepsilon)\bigr).
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
-    On $S(P,Q)$ each summand satisfies $P(x)^s Q(x)^{1-s}=Q(x)(P(x)/Q(x))^s$,
-    giving the stated derivative and continuity on $\R$. By compactness of
-    $[0,1]$, $Q_{\mathrm{cl}}(P,Q;\cdot)$ attains its minimum
-    $q^*=q_{\mathrm{cl}}(P,Q)>0$ at some $s_0\in[0,1]$. Define the tilted
-    probability distribution on $\alpha$ supported on $S(P,Q)$ by
+\begin{proof}\leanok
+    On $S(P,Q)$ the summand $Q(x)(P(x)/Q(x))^s$ has the stated derivative. Let $s_0\in[0,1]$ minimize
+    $Q_{\mathrm{cl}}(P,Q;\cdot)$ with the value $q^*=q_{\mathrm{cl}}(P,Q)>0$, and put
     \begin{align}
         R(x)
           &=\frac{P(x)^{s_0}Q(x)^{1-s_0}}{q^*}
             \quad(x\in S(P,Q)),
     \end{align}
-    and $R(x)=0$ outside $S(P,Q)$. Writing $g'=Q'_{\mathrm{cl}}(P,Q;s_0)$,
-    first-order optimality at $s_0\in[0,1]$ yields $g'\ge 0$ if $s_0<1$ and
+    and $R(x)=0$ outside $S(P,Q)$. Optimality gives $g'=Q'_{\mathrm{cl}}(P,Q;s_0)\ge 0$ if $s_0<1$ and
     $g'\le 0$ if $s_0>0$. Hence
     \begin{align}
         \sum_{x\in S(P,Q)} R(x)\log\frac{P(x)}{R(x)}
@@ -699,9 +595,7 @@ by one measurement, and bounds the trace distance below by the overlap.
           &=\log q^* - s_0\frac{g'}{q^*}\\
           &\ge \log q^*.
     \end{align}
-    Under the product distribution $R^{\otimes N}$ on $\alpha^N$, the sample
-    averages of $\log(P/R)$ and $\log(Q/R)$ have variance $O(1/N)$. By
-    Chebyshev's inequality, for all sufficiently large $N$ the typical set
+    By Chebyshev's inequality for $R^{\otimes N}$, for large $N$ the set
     \begin{align}
         \mathcal{G}_N
           &=\left\{\omega\in S(P,Q)^N :
@@ -709,10 +603,8 @@ by one measurement, and bounds the trace distance below by the overlap.
               \sum_{t=1}^N \log\frac{Q(\omega_t)}{R(\omega_t)}\ge N(\log q^*-\varepsilon)
             \right\}
     \end{align}
-    has $R^{\otimes N}(\mathcal{G}_N)\ge\tfrac12$. Every $\omega\in\mathcal{G}_N$
-    satisfies $\min(P^{\otimes N}(\omega),Q^{\otimes N}(\omega))\ge
-    R^{\otimes N}(\omega)\exp(N(\log q^*-\varepsilon))$; summing over
-    $\mathcal{G}_N$ yields the claim.
+    has $R^{\otimes N}(\mathcal{G}_N)\ge\tfrac12$. On it
+    $\min(P^{\otimes N},Q^{\otimes N})\ge R^{\otimes N}\exp(N(\log q^*-\varepsilon))$; sum.
 \end{proof}
 
 \begin{definition}[Nussbaum--Szko\l{}a distributions]
@@ -770,44 +662,33 @@ by one measurement, and bounds the trace distance below by the overlap.
         \label{eq:iid_nussbaum_szkola_lower}
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:optimal_testing_error, thm:quantum_neyman_pearson,
         thm:testing_tensor_calculus}
-    Spectral functional calculus yields
-    $\rho^s=U\operatorname{diag}(\lambda^s)U^\dagger$ and
-    $\sigma^{1-s}=V\operatorname{diag}(\mu^{1-s})V^\dagger$. By cyclicity of the
-    trace with $W=U^\dagger V$,
+    In the spectral decompositions, with $W=U^\dagger V$,
     \begin{align}
         Q_s(\rho,\sigma)
           &=\sum_{i,j}\lambda_i^s\mu_j^{1-s}|W_{i,j}|^2\\
           &=\sum_{i,j}\bigl(\lambda_i|W_{i,j}|^2\bigr)^s
-            \bigl(\mu_j|W_{i,j}|^2\bigr)^{1-s},
+            \bigl(\mu_j|W_{i,j}|^2\bigr)^{1-s}.
     \end{align}
-    proving~\eqref{eq:nussbaum_szkola_overlap}. For an orthogonal projection $E$
-    and $F=\Id-E$, set $A=U^\dagger FV$ and $B=U^\dagger EV$. Since $F^2=F$ and
-    $E^2=E$, inserting $VV^\dagger=\Id$ and $UU^\dagger=\Id$ gives
-    \begin{align}
-        \operatorname{Re}\tr\bigl[U\operatorname{diag}(\lambda)U^\dagger F\bigr]
-          &=\sum_{i,j}\lambda_i|A_{i,j}|^2,\\
-        \operatorname{Re}\tr\bigl[V\operatorname{diag}(\mu)V^\dagger E\bigr]
-          &=\sum_{i,j}\mu_j|B_{i,j}|^2.
-    \end{align}
-    Because $A+B=U^\dagger V$, the scalar inequality
-    $|A_{i,j}+B_{i,j}|^2\le 2(|A_{i,j}|^2+|B_{i,j}|^2)$ implies
+    For a projection $E$ and $F=\Id-E$ put $A=U^\dagger FV$ and $B=U^\dagger EV$. Then
+    \begin{tnmath}
+        \[ \tn[trace]{ \lambda & U^\dagger & F & U }
+        = \tn[trace]{ \lambda & U^\dagger & F & V & V^\dagger & F & U }
+        = \tn[trace]{ \lambda & A & A^\dagger }\,, \]
+    \end{tnmath}
+    which is $\sum_{i,j}\lambda_i|A_{i,j}|^2$, and likewise
+    $\tr[V\operatorname{diag}(\mu)V^\dagger E]=\sum_{i,j}\mu_j|B_{i,j}|^2$. As $A+B=U^\dagger V$,
     \begin{align}
         \tfrac12\min(\lambda_i,\mu_j)\bigl|(U^\dagger V)_{i,j}\bigr|^2
           &\le \min(\lambda_i,\mu_j)\bigl(|A_{i,j}|^2+|B_{i,j}|^2\bigr)\\
           &\le \lambda_i|A_{i,j}|^2+\mu_j|B_{i,j}|^2,
     \end{align}
-    and summing over $i,j$ gives~\eqref{eq:spectral_proj_error_lower}. Finally,
-    on $N$ identical copies the optimal error is attained by the positive-part
-    support projection $E$ of $p\rho^{\otimes N}-(1-p)\sigma^{\otimes N}$, whose
-    weighted error is at least $\min(p,1-p)$ times the unweighted sum. Applying
-    \eqref{eq:spectral_proj_error_lower} to the tensor-product spectral
-    decompositions $U^{\otimes N}\operatorname{diag}(\lambda^{\otimes N})(U^{\otimes N})^\dagger$
-    and $V^{\otimes N}\operatorname{diag}(\mu^{\otimes N})(V^{\otimes N})^\dagger$
-    gives~\eqref{eq:iid_nussbaum_szkola_lower}.
+    and summing gives~\eqref{eq:spectral_proj_error_lower}. For $N$ copies the support projection $E$ of the
+    positive part of $p\rho^{\otimes N}-(1-p)\sigma^{\otimes N}$ is optimal. Its error is at least
+    $\min(p,1-p)$ times the left side of \eqref{eq:spectral_proj_error_lower} for $U^{\otimes N}$,
+    $V^{\otimes N}$, $\lambda^{\otimes N}$, $\mu^{\otimes N}$.
 \end{proof}
 
 \begin{definition}[Optimal Chernoff overlap and extended error rate]
@@ -880,36 +761,24 @@ by one measurement, and bounds the trace distance below by the overlap.
         establishing \cite[Equation~(8.44)]{Wolf2012Quantum}.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:classical_chernoff_converse, thm:nussbaum_szkola_lower_bound,
         thm:finite_copy_chernoff, thm:chernoff_overlap_decay,
         thm:optimal_testing_error}
-    By~\eqref{eq:nussbaum_szkola_overlap}, $Q_s(\rho,\sigma)$ coincides with
-    $Q_{\mathrm{cl}}(P_{\mathrm{NS}},Q_{\mathrm{NS}};s)$ on $(0,1)$ and
-    dominates it at the endpoints $s=0,1$. Continuity of
-    $Q_{\mathrm{cl}}(P_{\mathrm{NS}},Q_{\mathrm{NS}};\cdot)$ on $[0,1]$
-    therefore implies $q_*(\rho,\sigma)=q_{\mathrm{cl}}(P_{\mathrm{NS}},Q_{\mathrm{NS}})$.
+    By~\eqref{eq:nussbaum_szkola_overlap}, $Q_s(\rho,\sigma)$ equals
+    $Q_{\mathrm{cl}}(P_{\mathrm{NS}},Q_{\mathrm{NS}};s)$ on $(0,1)$ and dominates it at $s=0,1$. By
+    continuity $q_*(\rho,\sigma)=q_{\mathrm{cl}}(P_{\mathrm{NS}},Q_{\mathrm{NS}})$.
 
-    When $q_*(\rho,\sigma)>0$, the common support
-    $S(P_{\mathrm{NS}},Q_{\mathrm{NS}})$ is nonempty. Combining
-    \eqref{eq:iid_nussbaum_szkola_lower} with the classical Chernoff converse
-    gives the eventual lower bound
-    $e_N\ge\tfrac14\min(p,1-p)\exp(N(\log q_*(\rho,\sigma)-\varepsilon))$,
-    yielding $\limsup_{N\to\infty}-(1/N)\log e_N\le-\log q_*(\rho,\sigma)$.
-    Conversely, for any $\varepsilon>0$ choose $s_1\in[0,1]$ with
-    $Q_{s_1}(\rho,\sigma)<q_*(\rho,\sigma)e^\varepsilon$; the finite-copy
-    exponential upper bound gives
-    $e_N\le\exp(N\log Q_{s_1}(\rho,\sigma))$, hence
-    $-(1/N)\log e_N>-\log q_*(\rho,\sigma)-\varepsilon$. Together these prove
-    $-(1/N)\log e_N\to-\log q_*(\rho,\sigma)$ in $\R$, and hence in
-    $[-\infty,+\infty]$ since $e_N>0$ eventually.
+    If $q_*(\rho,\sigma)>0$, then $S(P_{\mathrm{NS}},Q_{\mathrm{NS}})\ne\emptyset$, and
+    \eqref{eq:iid_nussbaum_szkola_lower} with Theorem~\ref{thm:classical_chernoff_converse} gives the lower
+    bound, so $\limsup_{N\to\infty}-(1/N)\log e_N\le-\log q_*(\rho,\sigma)$. Conversely, let
+    $Q_{s_1}(\rho,\sigma)<q_*(\rho,\sigma)e^\varepsilon$. By Theorem~\ref{thm:chernoff_overlap_decay}
+    $e_N\le\exp(N\log Q_{s_1}(\rho,\sigma))$, so
+    $-(1/N)\log e_N>-\log q_*(\rho,\sigma)-\varepsilon$.
 
-    When $q_*(\rho,\sigma)=0$, positivity of $Q_{\mathrm{cl}}$ on nonempty
-    common support forces $S(P_{\mathrm{NS}},Q_{\mathrm{NS}})=\emptyset$, so
-    $Q_{1/2}(\rho,\sigma)=0$. The finite-copy upper bound with $s=1/2$ then
-    gives $0\le e_N\le p^{1/2}(1-p)^{1/2}\cdot 0^N=0$ for every $N\ge 1$, so
-    $r(e_N,N)=+\infty=\operatorname{nlog}(0)$ for all $N\ge 1$.
+    If $q_*(\rho,\sigma)=0$, then $S(P_{\mathrm{NS}},Q_{\mathrm{NS}})=\emptyset$, as otherwise
+    $Q_{\mathrm{cl}}>0$. So $Q_{1/2}(\rho,\sigma)=0$, and (\ref{eq:finite_copy_chernoff}) with $s=1/2$ gives
+    $e_N=0$ and $r(e_N,N)=+\infty$ for $N\ge1$.
 \end{proof}
 
 \section{Hiai--Petz pinching and the Quantum Stein lemma}
@@ -920,12 +789,11 @@ by one measurement, and bounds the trace distance below by the overlap.
     \lean{Matrix.quantumRelativeEntropy_map_le_of_ker_le,
         Matrix.ker_kronecker_le,
         Matrix.ker_piKronecker_le,
-        Matrix.quantumRelativeEntropy_kronecker_of_ker_le,
         Matrix.quantumRelativeEntropy_piKronecker_of_ker_le}
     \leanok
     \uses{def:quantum_relative_entropy,
         thm:relative_entropy_data_processing_support,
-        lem:trace_function_double_sum}
+        thm:relative_entropy_ancilla_additivity_support}
     Let $\rho,\sigma,\rho_1,\sigma_1,\rho_2,\sigma_2$ be positive semidefinite
     matrices on finite coordinate spaces.
     \begin{enumerate}
@@ -942,39 +810,18 @@ by one measurement, and bounds the trace distance below by the overlap.
               and, for every $n\in\mathbb{N}$,
               $\ker\sigma^{\otimes n}\subseteq\ker\rho^{\otimes n}$ whenever
               $\ker\sigma\subseteq\ker\rho$.
-        \item Under $\ker\sigma_1\subseteq\ker\rho_1$ and
-              $\ker\sigma_2\subseteq\ker\rho_2$,
-              \begin{align}
-                  D(\rho_1\otimes\rho_2\Vert\sigma_1\otimes\sigma_2)
-                    &= (\operatorname{Re}\tr\rho_2)\,D(\rho_1\Vert\sigma_1)
-                      + (\operatorname{Re}\tr\rho_1)\,D(\rho_2\Vert\sigma_2),
-                  \label{eq:relative_entropy_kronecker_add}
-              \end{align}
-              and if $\tr\rho=1$ and $\ker\sigma\subseteq\ker\rho$, then
+        \item If $\tr\rho=1$ and $\ker\sigma\subseteq\ker\rho$, then
               $D(\rho^{\otimes n}\Vert\sigma^{\otimes n})=n\,D(\rho\Vert\sigma)$
               for all $n\in\mathbb{N}$.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
-    For (1), Stinespring dilation $T(X)=\tr_E(VXV^\dagger)$ preserves
-    $D(\cdot\Vert\cdot)$ under the isometric embedding $V$ (since
-    $x\log x$ vanishes at $0$ and $\ker(V\sigma V^\dagger)\subseteq\ker(V\rho V^\dagger)$),
-    and partial-trace data processing
-    (Theorem~\ref{thm:relative_entropy_data_processing_support}) gives
-    (\ref{eq:relative_entropy_cptp_dpi}).
-    For (2), $\ker\sigma_k\subseteq\ker\rho_k$ implies $\rho_k\le c_k\sigma_k$
-    for some $c_k\ge 0$, whence $\rho_1\otimes\rho_2\le (c_1c_2)(\sigma_1\otimes\sigma_2)$
-    and $\ker(\sigma_1\otimes\sigma_2)\subseteq\ker(\rho_1\otimes\rho_2)$; induction
-    on $n$ gives the $n$-fold statement.
-    For (3), using Lemma~\ref{lem:trace_function_double_sum} in the product
-    eigenbases of $\rho_1\otimes\rho_2$ and $\sigma_1\otimes\sigma_2$, the
-    logarithm splits on strictly positive eigenvalue products as
-    $\log(\lambda_1\lambda_2)=\log\lambda_1+\log\lambda_2$ and
-    $\log(\mu_1\mu_2)=\log\mu_1+\log\mu_2$, while kernel inclusion kills every
-    cross term with $\mu_1\mu_2=0$ and $\lambda_1\lambda_2>0$. Factoring the
-    unitary overlap sums yields (\ref{eq:relative_entropy_kronecker_add}), and
-    induction on $n$ with $\tr\rho=1$ gives $D(\rho^{\otimes n}\Vert\sigma^{\otimes n})=nD(\rho\Vert\sigma)$.
+\begin{proof}\leanok
+    (1) Let $T(X)=\tr_E(VXV^\dagger)$. The isometry $V$ preserves $D(\cdot\Vert\cdot)$, as $x\log x$
+    vanishes at $0$; apply Theorem~\ref{thm:relative_entropy_data_processing_support}.
+    (2) As $\rho_k\le c_k\sigma_k$ with $c_k\ge0$,
+    $\rho_1\otimes\rho_2\le (c_1c_2)(\sigma_1\otimes\sigma_2)$. Use induction on $n$.
+    (3) Apply (\ref{eq:entropy_tensor_additivity}) of
+    Theorem~\ref{thm:relative_entropy_ancilla_additivity_support} and induct on $n$, using $\tr\rho=1$ and (2).
 \end{proof}
 
 \begin{definition}[Spectral pinching channel]
@@ -987,11 +834,7 @@ by one measurement, and bounds the trace distance below by the overlap.
     $P_\mu=\mathbf{1}_{\{\mu\}}(A)$ be the orthogonal projection onto the
     $\mu$-eigenspace of $A$, and define the \emph{spectral pinching map}
     $T_A:\MN d\to\MN d$ by
-    \begin{align}
-        T_A(X)
-          &= \sum_{\mu\in\operatorname{spec}(A)} P_\mu X P_\mu.
-        \label{eq:spectral_pinch_def}
-    \end{align}
+    \[ T_A(X) = \sum_{\mu\in\operatorname{spec}(A)} P_\mu X P_\mu. \]
 \end{definition}
 
 \begin{lemma}[Properties of spectral pinching]
@@ -1021,18 +864,12 @@ by one measurement, and bounds the trace distance below by the overlap.
               \end{align}
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    The spectral projections $P_\mu$ are Hermitian, pairwise orthogonal, and
-    sum to $\Id$, so $T_A$ is Kraus CPTP. Since each $P_\mu$ commutes with
-    $A$, $T_A(A)=\sum_\mu P_\mu A P_\mu = A\sum_\mu P_\mu = A$, and
-    $T_A(X)P_\mu=P_\mu X P_\mu=P_\mu T_A(X)$ gives $[T_A(X),A]=0$. Cyclicity
-    of the trace yields $\tr[X T_A(Y)]=\tr[T_A(X)Y]$. Part~(3) is
-    Theorem~\ref{thm:projective_povm_pinching} for the spectral projections of
-    $A$. For (4), every eigenvalue of
-    $\sigma^{\otimes n}$ is a product $\prod_{t=1}^n \mu_{\omega(t)} =
-    \prod_{j=1}^d \mu_j^{c_j(\omega)}$ determined by the multiplicity tuple
-    $(c_1,\dots,c_d)\in\{0,\dots,n\}^d$, giving at most $(n+1)^d$ distinct values.
+\begin{proof}\leanok
+    The $P_\mu$ are orthogonal projections with sum $\Id$ that commute with $A$. So $T_A$ is Kraus CPTP,
+    $T_A(A)=A$, $T_A(X)P_\mu=P_\mu X P_\mu=P_\mu T_A(X)$ and $\tr[X T_A(Y)]=\tr[T_A(X)Y]$. Part~(3) is
+    Theorem~\ref{thm:projective_povm_pinching}. For (4), an eigenvalue
+    $\prod_{t=1}^n \mu_{\omega(t)} =\prod_{j=1}^d \mu_j^{c_j(\omega)}$ of $\sigma^{\otimes n}$ is determined
+    by $(c_1,\dots,c_d)\in\{0,\dots,n\}^d$.
 \end{proof}
 
 \begin{theorem}[Hiai--Petz pinching inequality]
@@ -1071,31 +908,20 @@ by one measurement, and bounds the trace distance below by the overlap.
           &= D(\rho\Vert\sigma).
         \label{eq:wolf_8_49}
     \end{align}
-    This establishes \cite[Equations~(8.46) and~(8.49)]{Wolf2012Quantum} on the
+    This is \cite[Equations~(8.46) and~(8.49)]{Wolf2012Quantum} on the
     finite relative-entropy domain $\ker\sigma\subseteq\ker\rho$; see
     \cite{gap:wolf_ch8_petz_reverse_and_stein_domain}.
 \end{theorem}
-\begin{proof}
-    \leanok
-    The lower bound $D(T_A(\rho)\Vert A)\le D(\rho\Vert A)$ follows directly
-    from Theorem~\ref{thm:relative_entropy_cptp_and_tensor_additivity} and
-    $T_A(A)=A$. For (\ref{eq:one_shot_hiai_petz}), let $k=\lvert\operatorname{spec}(A)\rvert\ge 1$.
-    For every $\varepsilon>0$, part~(3) of Lemma~\ref{lem:spectral_pinch_properties}
-    gives $\rho+\varepsilon\Id\le k(T_A(\rho)+\varepsilon\Id)$ between positive
-    definite matrices. Operator monotonicity of the logarithm yields
-    $\log(\rho+\varepsilon\Id)\le\log(T_A(\rho)+\varepsilon\Id)+(\log k)\Id$.
-    Pairing with $\rho\ge 0$, using that $\log(T_A(\rho)+\varepsilon\Id)$
-    commutes with every $P_\mu$ so that
-    $\tr[\rho\log(T_A(\rho)+\varepsilon\Id)]=\tr[T_A(\rho)\log(T_A(\rho)+\varepsilon\Id)]$,
-    and letting $\varepsilon\to 0^+$ yields
-    $\operatorname{Re}\tr[\rho\log\rho]\le\operatorname{Re}\tr[T_A(\rho)\log T_A(\rho)]
-    +(\log k)\operatorname{Re}\tr\rho$. Subtracting
-    $\operatorname{Re}\tr[\rho\log A]=\operatorname{Re}\tr[T_A(\rho)\log A]$
-    gives (\ref{eq:one_shot_hiai_petz}). Applying both one-shot bounds to
-    $(\rho^{\otimes n},\sigma^{\otimes n})$ with tensor additivity
-    (Theorem~\ref{thm:relative_entropy_cptp_and_tensor_additivity}) and
-    (\ref{eq:distinct_eigenvalues_bound}) yields (\ref{eq:wolf_8_46}), and
-    dividing by $n$ with $\log(n+1)/n\to 0$ gives (\ref{eq:wolf_8_49}).
+\begin{proof}\leanok
+    As $T_A(A)=A$, the lower bound is
+    Theorem~\ref{thm:relative_entropy_cptp_and_tensor_additivity}(1). Let
+    $k=\lvert\operatorname{spec}(A)\rvert$ and $\varepsilon>0$. By
+    Lemma~\ref{lem:spectral_pinch_properties}(3) and operator monotonicity,
+    $\log(\rho+\varepsilon\Id)\le\log(T_A(\rho)+\varepsilon\Id)+(\log k)\Id$. Pair this with $\rho$, let
+    $\varepsilon\to0^+$ and subtract $\operatorname{Re}\tr[\rho\log A]$. As $\log(T_A(\rho)+\varepsilon\Id)$
+    and $\log A$ commute with every $P_\mu$, their pairings with $\rho$ and $T_A(\rho)$ agree. For
+    (\ref{eq:wolf_8_46}), use $(\rho^{\otimes n},\sigma^{\otimes n})$, tensor additivity and
+    (\ref{eq:distinct_eigenvalues_bound}).
 \end{proof}
 
 \begin{definition}[Asymmetric testing error and Stein error exponent]
@@ -1148,22 +974,16 @@ by one measurement, and bounds the trace distance below by the overlap.
               \end{align}
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Nonnegativity holds because $\tr[\sigma^{\otimes n}P]\ge 0$ for every
-    $P\ge 0$; the feasible effect $P=\Id$ witnesses $\beta_n(\varepsilon)\le 1$.
-    Under $\ker\sigma\subseteq\ker\rho$, Lemma~\ref{lem:trace_function_double_sum}
-    eliminates every cross term with $\lambda_i>0$ and $\mu_j=0$, giving
+\begin{proof}\leanok
+    The effect $P=\Id$ is feasible, so $0\le\beta_n(\varepsilon)\le1$. By
+    Lemma~\ref{lem:trace_function_double_sum} the terms with $\lambda_i>0$, $\mu_j=0$ vanish:
     \begin{align}
         Q_{1+s}(\rho,\sigma)
           &= \sum_{\lambda_i>0,\,\mu_j>0} \lambda_i(\lambda_i/\mu_j)^s P_{ij}
           \qquad (s>-1).
     \end{align}
-    At $s=0$ this sum equals $\tr\rho=1$, so at least one term is strictly
-    positive and $Q_{1+s}(\rho,\sigma)>0$ for all $s>-1$. Termwise
-    differentiation at $s=0$ gives
-    $\sum_{\lambda_i>0,\,\mu_j>0}\lambda_i(\log\lambda_i-\log\mu_j)P_{ij}=D(\rho\Vert\sigma)$,
-    and dividing by $Q_1(\rho,\sigma)=1$ yields (\ref{eq:stein_cumulant_deriv}).
+    At $s=0$ this is $\tr\rho=1$, so some term is positive, for every $s$. The derivative at $0$ is
+    $\sum_{\lambda_i>0,\,\mu_j>0}\lambda_i(\log\lambda_i-\log\mu_j)P_{ij}=D(\rho\Vert\sigma)$.
 \end{proof}
 
 \begin{theorem}[Quantum Stein converse]
@@ -1188,15 +1008,12 @@ by one measurement, and bounds the trace distance below by the overlap.
           &\ge \tfrac12(1-\varepsilon)\,e^{-n(D(\rho\Vert\sigma)+\delta)}.
         \label{eq:stein_asymptotic_converse}
     \end{align}
-    This establishes \cite[Equations~(8.51)--(8.53)]{Wolf2012Quantum}.
+    This is \cite[Equations~(8.51)--(8.53)]{Wolf2012Quantum}.
 \end{theorem}
-\begin{proof}
-    \leanok
-    For any feasible effect $0\le P\le\Id$ with
-    $\operatorname{Re}\tr[\rho^{\otimes n}(\Id-P)]\le\varepsilon$, apply
-    Theorem~\ref{thm:posPart_rpow_mul_rpow_neg_bound} to $A=\rho^{\otimes n}$
-    and $B=e^{\lambda n}\sigma^{\otimes n}$ (whose kernel inclusion follows
-    from Theorem~\ref{thm:relative_entropy_cptp_and_tensor_additivity}):
+\begin{proof}\leanok
+    For a feasible effect $P$, Theorem~\ref{thm:posPart_rpow_mul_rpow_neg_bound} with $A=\rho^{\otimes n}$
+    and $B=e^{\lambda n}\sigma^{\otimes n}$, of nested kernels by
+    Theorem~\ref{thm:relative_entropy_cptp_and_tensor_additivity}, gives
     \begin{align}
         (1-\varepsilon)-e^{\lambda n}\operatorname{Re}\tr[\sigma^{\otimes n}P]
           &\le \operatorname{Re}\tr\bigl[(A-B)P\bigr]
@@ -1205,13 +1022,9 @@ by one measurement, and bounds the trace distance below by the overlap.
            = e^{-s\lambda n}\,Q_{1+s}(\rho,\sigma)^n
            = e^{-(\lambda s-f(s))n}.
     \end{align}
-    Multiplying by $e^{-\lambda n}$ and taking the infimum over feasible $P$
-    yields (\ref{eq:wolf_8_53}). For (\ref{eq:stein_asymptotic_converse}), set
-    $\lambda=D(\rho\Vert\sigma)+\delta$. Since $f(0)=0$ and
-    $f'(0)=D(\rho\Vert\sigma)<\lambda$ by Lemma~\ref{lem:quantum_stein_basic},
-    there exists $s\in(0,1)$ with $\lambda s-f(s)>0$; for all sufficiently
-    large $n$, $e^{-(\lambda s-f(s))n}\le (1-\varepsilon)/2$, and
-    (\ref{eq:wolf_8_53}) gives (\ref{eq:stein_asymptotic_converse}).
+    For (\ref{eq:stein_asymptotic_converse}) put $\lambda=D(\rho\Vert\sigma)+\delta$. By
+    Lemma~\ref{lem:quantum_stein_basic} $f(0)=0$ and $f'(0)<\lambda$, so $\lambda s-f(s)>0$ for some
+    $s\in(0,1)$, and $e^{-(\lambda s-f(s))n}\le (1-\varepsilon)/2$ for large $n$.
 \end{proof}
 
 \begin{theorem}[Quantum Stein lemma]
@@ -1251,42 +1064,25 @@ by one measurement, and bounds the trace distance below by the overlap.
               \cite{gap:wolf_ch8_petz_reverse_and_stein_domain}.
     \end{enumerate}
 \end{theorem}
-\begin{proof}
-    \leanok
-    For (1), if $D(\rho\Vert\sigma)-\delta\le 0$ then
-    $\beta_n(\varepsilon)\le 1\le e^{-n(D-\delta)}$ holds for all $n$.
-    Otherwise put $\eta=\delta/3>0$. By Theorem~\ref{thm:hiai_petz}, choose a
-    block length $b\ge 1$ with
-    $b(D-\eta)<D(T_b(\rho^{\otimes b})\Vert\sigma^{\otimes b})$. Since
-    $T_b(\rho^{\otimes b})$ and $\sigma^{\otimes b}$ commute, simultaneously
-    diagonalize them by a unitary $U$ with eigenvalue distributions $p,q$, so
-    that $\sum_x p(x)f(x)=D(T_b(\rho^{\otimes b})\Vert\sigma^{\otimes b})\ge b(D-\eta)$
-    for $f(x)=\log p(x)-\log q(x)$ and $q(x)=0\implies p(x)=0$. Each rank-one
-    projection $E_x=U E_{xx} U^\dagger$ commutes with $\sigma^{\otimes b}$, so
-    Lemma~\ref{lem:spectral_pinch_properties} gives
-    $\tr[\rho^{\otimes b} E_x]=\tr[T_b(\rho^{\otimes b})E_x]=p(x)$ and
-    $\tr[\sigma^{\otimes b} E_x]=q(x)$. For $n=kb+r$ ($k=\lfloor n/b\rfloor$,
-    $0\le r<b$), let
-    $A_k=\{\omega : \forall t,\; p(\omega_t)>0 \text{ and } \sum_{t=1}^k f(\omega_t)\ge k b(D-2\eta)\}$,
-    set $Q_k=\sum_{\omega\in A_k}\bigotimes_{t=1}^k E_{\omega_t}$, and lift
-    $P_n=Q_k\otimes\Id^{\otimes r}$. Lemma~\ref{lem:classical_chebyshev_tail}
-    gives $\operatorname{Re}\tr[\rho^{\otimes n}(\Id-P_n)]=1-p^{\otimes k}(A_k)\le\varepsilon$
-    for large $k$, while on $A_k$ every term satisfies
-    $\prod_t q(\omega_t)=(\prod_t p(\omega_t))e^{-\sum_t f(\omega_t)}
-    \le (\prod_t p(\omega_t))e^{-kb(D-2\eta)}$, giving
-    $\operatorname{Re}\tr[\sigma^{\otimes n}P_n]\le e^{-kb(D-2\eta)}\le e^{-n(D-\delta)}$
-    for large $n$. Combining this upper bound with
-    Theorem~\ref{thm:quantum_stein_converse} yields (\ref{eq:wolf_8_50_finite}).
+\begin{proof}\leanok
+    (1) As $\beta_n(\varepsilon)\le1$, let $D=D(\rho\Vert\sigma)>\delta$, and put $\eta=\delta/3$. By
+    Theorem~\ref{thm:hiai_petz}, $b(D-\eta)<D(T_b(\rho^{\otimes b})\Vert\sigma^{\otimes b})$ for some
+    $b\ge 1$. A unitary $U$ diagonalizes these commuting matrices, with eigenvalue distributions $p,q$. For
+    $f=\log p-\log q$, $\sum_x p(x)f(x)\ge b(D-\eta)$, and $q(x)=0\implies p(x)=0$. As
+    $E_x=U E_{xx} U^\dagger$ commutes with $\sigma^{\otimes b}$, Lemma~\ref{lem:spectral_pinch_properties} gives
+    $\tr[\rho^{\otimes b} E_x]=p(x)$ and $\tr[\sigma^{\otimes b} E_x]=q(x)$.
 
-    For (2), choose a unit vector $u\in\ker\sigma$ with $\rho u\neq 0$, set
-    $P_1=\ketbra{u}{u}$ and $Q_1=\Id-P_1$, and define
-    $P_n=\Id-Q_1^{\otimes n}$. Then $0\le P_n\le\Id$, $\sigma Q_1=\sigma$ gives
-    $\sigma^{\otimes n}P_n=0$, and
-    $\operatorname{Re}\tr[\rho^{\otimes n}(\Id-P_n)]=(\operatorname{Re}\tr[\rho Q_1])^n
-    =(1-\braket{u}{\rho u})^n\to 0$, so $\beta_n(\varepsilon)=0$ for all large $n$.
+    For $n=kb+r$, $0\le r<b$, let
+    $A_k=\{\omega : \forall t,\; p(\omega_t)>0 \text{ and } \sum_{t=1}^k f(\omega_t)\ge k b(D-2\eta)\}$
+    and $P_n=\sum_{\omega\in A_k}\bigotimes_{t=1}^k E_{\omega_t}\otimes\Id^{\otimes r}$. By
+    Lemma~\ref{lem:classical_chebyshev_tail},
+    $\operatorname{Re}\tr[\rho^{\otimes n}(\Id-P_n)]=1-p^{\otimes k}(A_k)\le\varepsilon$ for large $k$. On
+    $A_k$, $\prod_t q(\omega_t)\le(\prod_t p(\omega_t))e^{-kb(D-2\eta)}$, so
+    $\operatorname{Re}\tr[\sigma^{\otimes n}P_n]\le e^{-kb(D-2\eta)}\le e^{-n(D-\delta)}$ for large $n$. The
+    converse is Theorem~\ref{thm:quantum_stein_converse}, which gives $\beta_n(\varepsilon)>0$ eventually for~(3).
 
-    Part~(3) follows immediately from (1) (where $\beta_n(\varepsilon)>0$
-    eventually by Theorem~\ref{thm:quantum_stein_converse}) and (2) (where
-    $r_{\mathrm{Stein}}(n;\rho,\sigma,\varepsilon)=+\infty=\widehat{D}(\rho\Vert\sigma)$
-    eventually).
+    (2) Let $Q$ be the support projection of $\sigma$ and put $q=\tr[\rho Q]\in[0,1]$. If $q=1$, then
+    $\tr[\rho(\Id-Q)]=0$, hence $\rho=\rho Q$ and $\ker\sigma\subseteq\ker\rho$, contrary to assumption; so
+    $q<1$. The projection $P_n=\Id-Q^{\otimes n}$ satisfies $\sigma^{\otimes n}P_n=0$, since $\sigma Q=\sigma$, and
+    $\tr[\rho^{\otimes n}(\Id-P_n)]=q^n\to 0$, so $\beta_n(\varepsilon)=0$ for all large $n$, giving~(3) in this case as well.
 \end{proof}

@@ -33,15 +33,11 @@ Arad--Landau--Vazirani--Vidick is the following finite logarithmic series
     $H_m=\sum_{j=1}^m 1/j>\log m$~\cite{gap:alvv16_soft_truncation_log_bound}.
 \end{theorem}
 \begin{proof}\leanok
-    Put $y=x/t$, $a(y)=1-e^{-y}$, and
-    $g_m(y)=\sum_{j=1}^{m}{a(y)}^{j}/j$. The finite geometric sum gives
-    $g_m'(y)=1-{a(y)}^{m}$. Since $0\leq a(y)\leq\min\{1,y\}$ for $y\geq0$,
-    the functions $y-g_m(y)$ and $g_m(y)-y+y^m/m$ are nondecreasing and
-    vanish at zero. This proves~(\ref{eq:scalar_soft_truncation_order}) and
-    (\ref{eq:scalar_soft_truncation_remainder}). Finally,
-    ${a(y)}^{j}\leq1$, so the harmonic estimate
-    $\sum_{j=1}^{m}1/j\leq1+\log m$ proves
-    (\ref{eq:scalar_soft_truncation_log_bound}).
+    Put $y=x/t$, $a(y)=1-e^{-y}$ and $g_m(y)=\sum_{j=1}^{m}{a(y)}^{j}/j$. By the geometric sum
+    $g_m'(y)=1-{a(y)}^{m}$. As $0\leq a(y)\leq\min\{1,y\}$, $y-g_m(y)$ and $g_m(y)-y+y^m/m$ are
+    nondecreasing from $0$: this is~(\ref{eq:scalar_soft_truncation_order}),
+    (\ref{eq:scalar_soft_truncation_remainder}). Finally ${a(y)}^{j}\leq1$ and
+    $\sum_{j=1}^{m}1/j\leq1+\log m$.
 \end{proof}
 
 \begin{lemma}[A matrix bound for soft truncation]
@@ -53,8 +49,7 @@ Arad--Landau--Vazirani--Vidick is the following finite logarithmic series
     $h_{m,t}(A)\le t(1+\log m)I$.
 \end{lemma}
 \begin{proof}\leanok
-    Every spectral value of $A$ is nonnegative. Apply the scalar bound
-    at each spectral value and use the order-preserving functional calculus.
+    Apply (\ref{eq:scalar_soft_truncation_log_bound}) to the eigenvalues of $A$.
 \end{proof}
 
 \begin{lemma}[Geometric remainder]
@@ -68,9 +63,8 @@ Arad--Landau--Vazirani--Vidick is the following finite logarithmic series
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    The derivative of the remainder at $u\geq0$ is $(1-e^{-u/t})^m$.
-    On $[0,x]$ it is bounded above by $(1-e^{-x/t})^m$, and the
-    remainder vanishes at zero. The mean value inequality gives the result.
+    The remainder vanishes at $0$, and its derivative $(1-e^{-u/t})^m$ is at most $(1-e^{-x/t})^m$ on
+    $[0,x]$.
 \end{proof}
 
 \begin{lemma}[Exponential weight for the remainder]
@@ -102,8 +96,7 @@ Arad--Landau--Vazirani--Vidick is the following finite logarithmic series
 
 For a probability spectral measure with exponential moment at most $M$,
 integration gives a mean remainder at most
-$2M\theta^{-1}e^{-\theta m/2}$. Application to a regional Hamiltonian
-requires a bound on that physical exponential moment.
+$2M\theta^{-1}e^{-\theta m/2}$.
 
 
 \begin{lemma}[Monotonicity of soft truncation]
@@ -156,14 +149,11 @@ requires a bound on that physical exponential moment.
         \leq h_{m,t}(A)\leq A.
         \label{eq:matrix_soft_hard_truncation}
     \end{align}
-    Here $\min(A,(t/2)I)$ denotes the function $x\mapsto\min\{x,t/2\}$
-    applied to $A$.
+    Here $\min(A,sI)$ is the function $x\mapsto\min\{x,s\}$ of $A$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:scalar_soft_hard_truncation}
-    The spectrum of $A$ is nonnegative. Apply
-    (\ref{eq:scalar_soft_hard_truncation}) at each spectral value and use
-    order preservation of the functional calculus for this fixed matrix.
+    Apply (\ref{eq:scalar_soft_hard_truncation}) to the eigenvalues of $A$.
 \end{proof}
 
 
@@ -185,10 +175,8 @@ requires a bound on that physical exponential moment.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:scalar_soft_truncation_exp_weight}
-    Substitute in the defining finite sum. For the remainder take
-    $s=m$ and apply the equal-scale weighted bound at
-    $\theta=t/(8m)\leq1/2$. The prefactor becomes $16$, and the
-    exponent becomes $x/8-t/16$.
+    Substitute in the defining sum. For the remainder take $s=m$ and the equal-scale weighted bound at
+    $\theta=t/(8m)\leq1/2$.
 \end{proof}
 
 \begin{definition}[Finite heat coefficients]
@@ -199,8 +187,7 @@ requires a bound on that physical exponential moment.
     \begin{align*}
         c_a(t,m)=t(-1)^a\sum_{j=1}^{m}\frac{\binom ja}{j}.
     \end{align*}
-    Binomial coefficients with $a>j$ are zero. The constant
-    coefficient is retained.
+    Binomial coefficients with $a>j$ are zero.
 \end{definition}
 
 \begin{lemma}[The exact scalar and matrix heat expansion]
@@ -220,12 +207,7 @@ requires a bound on that physical exponential moment.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:soft_truncation_heat_coefficients}
-    Expand each $(1-e^{-x/t})^j$ by the binomial theorem, include
-    the zero binomial terms to give all inner sums the same upper
-    limit, and interchange the two finite sums. The identity
-    $(e^{-x/t})^a=e^{-ax/t}$ identifies the heat times.
-    Continuous functional calculus preserves these finite sums
-    and scalar multiples.
+    Expand $(1-e^{-x/t})^j$ by the binomial theorem; functional calculus gives the matrix identity.
 \end{proof}
 
 \begin{lemma}[Absolute coefficient budget]
@@ -246,7 +228,6 @@ requires a bound on that physical exponential moment.
         =t\sum_{j=1}^m\frac{2^j}{j}
         \leq t\sum_{j=1}^m2^j\leq t2^{m+1}.
     \end{align*}
-    The coefficient bound retains the factor $t$.
 \end{proof}
 
 \begin{lemma}[A logarithmic order for an exponential geometric tail]

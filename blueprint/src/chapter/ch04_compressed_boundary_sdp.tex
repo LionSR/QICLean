@@ -4,10 +4,15 @@
 In the size-trimming step of Landau, Vazirani and
 Vidick~\cite[lines 472--476]{Landau2013PolynomialTime}, the left density
 matrix is restricted to the range of a column isometry $Z$ and constrained in
-trace norm after tracing out the leftmost register. This section formulates
-the resulting finite-dimensional compressed boundary semidefinite program,
-its entrywise and Gershgorin perturbation bounds, and the repair of
-approximately semidefinite certificates into exact density matrices.
+trace norm after tracing out the leftmost register. Approximately semidefinite
+certificates of this semidefinite program are repaired into exact density
+matrices.
+
+\begin{tntensors}
+    \tndeclare{Z}{isometry, yellow, wide=3}
+    \tndeclare{Z^\dagger}{coisometry, yellow, wide=3}
+    \tndeclare{\sigma}{gate, green}
+\end{tntensors}
 
 \begin{definition}[Compressed boundary contraction map]
     \label{def:compressed_boundary_lm}
@@ -23,9 +28,12 @@ approximately semidefinite certificates into exact density matrices.
     \uses{def:boundary_contraction, lem:boundary_trace_norm_algebra}
     For a column isometry $Z$ mapping $\mathbb C^n$ into
     $(\mathcal A\otimes\mathcal S)\otimes\mathcal B$, the compressed boundary
-    linear map sends a matrix $\sigma$ on $\mathbb C^n$ to
-    $\Phi_Z(\sigma)=\operatorname{tr}_{\mathcal A}(Z\sigma Z^\dagger)$ on
-    $\mathcal S\otimes\mathcal B$. It is contractive in rectangular trace
+    linear map sends a matrix $\sigma$ on $\mathbb C^n$ to the matrix on
+    $\mathcal S\otimes\mathcal B$
+    \begin{tnmath}
+        \[ \Phi_Z(\sigma)=\operatorname{tr}_{\mathcal A}(Z\sigma Z^\dagger) = \tn[trace=y_1]{ Z : up_2=\mathcal S, up_3=\mathcal B & & \\ & \sigma & \\ Z^\dagger & & } \]
+    \end{tnmath}
+    It is contractive in rectangular trace
     norm: $\|\Phi_Z(\sigma)-\Phi_Z(\tau)\|_1\le\|\sigma-\tau\|_1$.
     Consequently, perturbing a compressed density matrix $\sigma$ in trace
     norm perturbs both its boundary contraction and its compressed energy
@@ -80,13 +88,8 @@ approximately semidefinite certificates into exact density matrices.
     entrywise bounds.
 \end{theorem}
 \begin{proof}\leanok
-    Entrywise bounds on products, Gram matrices, and traces follow from the
-    triangle inequality over finite sums. Gershgorin's theorem bounds the
-    minimum eigenvalue of a Hermitian matrix from its diagonal and off-diagonal
-    entry bounds, and $M+\varepsilon I\ge0$ is equivalent to
-    $-\varepsilon\le\lambda_{\min}(M)$. The slack-matrix reformulation of
-    $\|\Phi_Z(\sigma)-X\|_1\le\eta$ follows directly from
-    Lemma~\ref{lem:boundary_trace_norm_algebra}.
+    Use the triangle inequality and Gershgorin's theorem for the least eigenvalue; $M+\varepsilon I\ge0$ means
+    $-\varepsilon\le\lambda_{\min}(M)$. For the slack matrices use Lemma~\ref{lem:boundary_trace_norm_algebra}.
 \end{proof}
 
 \begin{theorem}[SDP minimization, finite nets and semidefinite repair]
@@ -150,15 +153,9 @@ approximately semidefinite certificates into exact density matrices.
     with explicitly controlled energy and boundary-contraction tolerances.
 \end{theorem}
 \begin{proof}\leanok
-    Compactness of the set of density matrices together with continuity of
-    $\Phi_Z$ and the energy functional yields existence of an exact
-    minimizer. Given an approximately semidefinite Hermitian matrix $\sigma$
-    with $\lambda_{\min}(\sigma)\ge-\varepsilon$, replacing $\sigma$ by its
-    positive part (or shifting by $\varepsilon I$) and renormalizing produces
-    a density matrix at trace-norm distance $O(n\varepsilon)$ plus the trace
-    defect; applying the same repair to the slack pair $(P,N)$ yields exact
-    positive semidefinite matrices with controlled trace sum and boundary
-    residual.
+    A minimizer exists by compactness. If $\lambda_{\min}(\sigma)\ge-\varepsilon$, the normalized positive part
+    of $\sigma$ (or $\sigma+\varepsilon I$) is a density matrix at trace-norm distance $O(n\varepsilon)$ plus the
+    trace defect. Repair $(P,N)$ in the same way.
 \end{proof}
 
 \begin{theorem}[All-spectral approximate SDP certificates and density recovery]
@@ -180,8 +177,6 @@ approximately semidefinite certificates into exact density matrices.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:compressed_boundary_sdp_repair}
-    Exact feasibility gives zero spectral, trace, residual, and objective
-    defects. Density recovery applies the semidefinite-repair estimates of
-    Theorem~\ref{thm:compressed_boundary_sdp_repair} simultaneously to the
-    primary matrix $\sigma$ and the slack pair $(P,N)$.
+    Exact feasibility has zero defects. For the recovery apply
+    Theorem~\ref{thm:compressed_boundary_sdp_repair} to $\sigma$ and to $(P,N)$.
 \end{proof}

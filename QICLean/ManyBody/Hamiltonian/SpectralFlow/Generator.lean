@@ -64,9 +64,15 @@ theorem continuous_heisenbergEvolution (H A : Matrix n n ℂ) :
   continuous_hermitianUnitaryPath_conj H H A
 
 /-- A matrix commuting with `H` commutes with the unitary path of `H`. -/
-private theorem commute_hermitianUnitaryPath {H M : Matrix n n ℂ} (h : Commute M H) (t : ℝ) :
+theorem commute_hermitianUnitaryPath {H M : Matrix n n ℂ} (h : Commute M H) (t : ℝ) :
     Commute M (hermitianUnitaryPath H t) :=
   ((h.smul_right Complex.I).smul_right t).exp_right
+
+/-- A matrix commuting with `H` is not moved by the evolution. -/
+theorem heisenbergEvolution_of_commute {H A : Matrix n n ℂ} (h : Commute A H) (t : ℝ) :
+    heisenbergEvolution H t A = A := by
+  rw [heisenbergEvolution, ← (commute_hermitianUnitaryPath h t).eq, mul_assoc,
+    hermitianUnitaryPath_mul_neg, mul_one]
 
 /-- A matrix commuting with `H` can be taken out of the evolution on the left. -/
 theorem heisenbergEvolution_mul_left {H M : Matrix n n ℂ} (h : Commute M H) (t : ℝ)

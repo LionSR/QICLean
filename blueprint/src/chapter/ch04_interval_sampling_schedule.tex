@@ -1,10 +1,9 @@
 \section{Uniform thresholds, stopping rounds, and total failure}
 
-The following numerical bounds choose all scalar constants before the chain
-length and target multiplicity. They support finite repeated sampling in
-\cite[lines 749--755 and 1777--1817]{Arad2016RigorousRG}; no sampling-success
-or running-time assertion is made. The failure function retains the complex
-sphere correction in~\cite{gap:alvv16_random_sampling_net_count}.
+All scalar constants of the repeated sampling in
+\cite[lines 749--755 and 1777--1817]{Arad2016RigorousRG} are chosen before the
+chain length and the target multiplicity. The failure function has the complex
+sphere correction of~\cite{gap:alvv16_random_sampling_net_count}.
 
 \begin{theorem}[The total inverse-square failure budget]
     \label{thm:interval_sampling_failure_budget}
@@ -21,11 +20,7 @@ sphere correction in~\cite{gap:alvv16_random_sampling_net_count}.
     the finite real factors embedded there. The cases $N=0,1$ are included.
 \end{theorem}
 \begin{proof}\leanok
-    Cancel $q$ and use $\max\{N-1,0\}\le N$. The left side of
-    (\ref{eq:interval_sampling_failure_budget}) is at most
-    $N^2/(N+2)^4$. Since $N^2(N+1)^2\le(N+2)^4$, this is at most
-    $(N+1)^{-2}$. The extended nonnegative assertion follows by the
-    monotonicity and multiplicativity of the embedding on nonnegative reals.
+    As $\max\{N-1,0\}\le N$, the left side is at most $N^2/(N+2)^4\le(N+1)^{-2}$.
 \end{proof}
 
 \begin{theorem}[One scalar schedule before length and multiplicity]
@@ -52,19 +47,13 @@ sphere correction in~\cite{gap:alvv16_random_sampling_net_count}.
         \le\frac{1}{(N+1)^2}
         \label{eq:uniform_interval_sampling_total_failure}
     \end{align}
-    also holds in the extended nonnegative reals. No sampling carrier,
-    retained subspace, or successful event is an input to these choices.
+    also holds in the extended nonnegative reals.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bootstrap_failure_polynomial_threshold,
         thm:interval_sampling_failure_budget}
-    Apply the uniform bootstrap threshold with exponent $4$ and error
-    coefficient $1/q$. This chooses $K$ before $N,r,Q$ and gives
-    (\ref{eq:uniform_interval_sampling_threshold}).
-    Choose $C$ as in (\ref{eq:uniform_interval_sampling_schedule}).
-    Since $q\le2^q$, one has $q^s\le q^N\le2^{qN}$.
-    The inequalities $N+2\le2(N+1)$ and $r+1\le(r+1)^2$ give
-    $D^2\theta\le4D^2KZ^2$. Also $q^w\le q^wZ^2$, proving
-    $M\le CZ^2$. Apply Theorem~\ref{thm:interval_sampling_failure_budget}
-    to obtain (\ref{eq:uniform_interval_sampling_total_failure}).
+    The uniform bootstrap threshold with exponent $4$ and error coefficient $1/q$ gives $K$ and
+    (\ref{eq:uniform_interval_sampling_threshold}). As $q\le2^q$, $q^s\le2^{qN}$. As $N+2\le2(N+1)$,
+    $D^2\theta\le4D^2KZ^2$, so $M\le CZ^2$. The last bound is
+    Theorem~\ref{thm:interval_sampling_failure_budget}.
 \end{proof}

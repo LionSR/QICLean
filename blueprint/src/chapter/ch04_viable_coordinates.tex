@@ -31,12 +31,9 @@ right.
     Schmidt rank across $D$ at most that of $w$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Each statement is a computation of the coefficient matrix in the cut
-    coordinates, using the product form of an operator supported in or
-    outside $D$; an operator on the right factor multiplies the coefficient
-    matrix on the right, which does not increase its rank.
+\begin{proof}\leanok
+    Operators on a factor multiply the coefficient matrix, which does not increase its rank; a slice in
+    $b$ keeps some columns.
 \end{proof}
 
 \begin{theorem}[Viability in coordinates]
@@ -56,12 +53,9 @@ right.
     when $S$ is $\delta$-viable for the image of $T$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Under an isometry $\Phi$, the projection onto $\Phi U$ is $\Phi P_U\Phi^{-1}$,
-    so the vector form of closeness transfers. A vector $w$ with slices in $S$
-    is $\sum_b w(\cdot,b)\otimes e_b$, and $x\otimes y$ with $x\in S$ has slices
-    $y_b\,x\in S$.
+\begin{proof}\leanok
+    For an isometry $\Phi$, $P_{\Phi U}=\Phi P_U\Phi^{-1}$. If $w$ has slices in $S$, then
+    $w=\sum_b w(\cdot,b)\otimes e_b$; for $x\in S$, $x\otimes y$ has slices $y_b\,x$.
 \end{proof}
 
 \begin{theorem}[Matrix units applied to a nonzero subspace]
@@ -73,12 +67,10 @@ right.
     \begin{align}
         \sum_{i,j}(b_i b_j^*)S=E.
     \end{align}
-    The basis need not be finite; the sum denotes the algebraic sum of subspaces.
 \end{theorem}
 \begin{proof}\leanok
-    Choose $x\in S\setminus\{0\}$ and $j$ with $b_j^*(x)\ne0$.
-    Each basis vector $b_i$ is a scalar multiple of $(b_i b_j^*)x$.
-    Thus the sum contains a basis and equals $E$.
+    Choose $x\in S\setminus\{0\}$ and $j$ with $b_j^*(x)\ne0$. Then $(b_ib_j^*)x$ is
+    a nonzero multiple of $b_i$ for every $i$.
 \end{proof}
 
 \begin{theorem}[A viable subspace for a nonzero target is nonzero]
@@ -107,13 +99,10 @@ right.
     \begin{align}
         \sum_{j=0}^{M-1}B_jS=\sum_{i\in I}A_iS.
     \end{align}
-    The family $B$ is chosen before $S$. Neither completeness nor finite
-    dimension of $E$ is required.
 \end{theorem}
 \begin{proof}\leanok
-    Enumerate $I$ inside the first $M$ integers, place $A_i$ at its image,
-    and put zero elsewhere. Every image subspace on either side is then
-    either an original image or the zero subspace.
+    Enumerate $I$ inside the first $M$ integers; the added maps contribute zero
+    subspaces.
 \end{proof}
 
 \begin{lemma}[Normalized projections from close subspaces]
@@ -130,7 +119,6 @@ right.
         |\langle\phi,\psi\rangle|^2&\ge1-\delta, &
         \|\phi-\psi\|^2&\le2\delta.
     \end{align}
-    In particular, the phase of $\phi$ is aligned with $\psi$.
 \end{lemma}
 \begin{proof}\leanok
     Closeness gives $1-\delta\le\|p\|^2$, so $p\ne0$.
@@ -174,21 +162,11 @@ right.
     in~\cite[lines 1080--1094]{Arad2016RigorousRG}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:viable_coordinates, lem:close_normalized_projection}
-    Let $\mathcal S$ be the subspace of arrays whose columns lie in $S$,
-    and put $p=P_{\mathcal S}\psi$. Viability in coordinates gives
-    $\|p\|^2\ge1-\delta>0$. The normalized projection
-    $\phi=p/\|p\|$ belongs to $\mathcal S$ and satisfies
-    $|\langle\phi,\psi\rangle|^2=\|p\|^2$.
-    The column space of its coefficient matrix is contained in $S$,
-    so its rank is at most $\dim S$.
-    For the formulation on $E$, apply the coordinate assertion to
-    $e\psi_0$, obtaining $\chi$, and set $\phi_0=e^{-1}\chi$.
-    Then $\|\phi_0\|=\|\chi\|=1$ and
-    $\langle\phi_0,\psi_0\rangle=\langle\chi,e\psi_0\rangle$.
-    The column and rank assertions follow from $e\phi_0=\chi$.
+    Let $p$ be the projection of $\psi$ onto the arrays with columns in $S$. Viability in coordinates gives
+    $\|p\|^2\ge1-\delta>0$, so $\phi=p/\|p\|$ has $|\langle\phi,\psi\rangle|^2=\|p\|^2$, and the column
+    space of its coefficient matrix lies in $S$. On $E$ put $\phi_0=e^{-1}\phi$ for $\psi=e\psi_0$.
 \end{proof}
 
 \begin{theorem}[Leading marginal mass from viability]
@@ -239,9 +217,9 @@ right.
 
 \section{Canonical low-energy spaces under scalar shifts}
 
-The following identities identify the original low-energy spaces used in
-the low-density construction of \cite{Arad2016RigorousRG}. All scalar
-normalizations of one Hermitian matrix lead to the same original windows.
+The low-energy spaces in the low-density construction of
+\cite{Arad2016RigorousRG} do not depend on the eigenbasis, and a scalar shift of
+the Hermitian matrix only shifts their cutoff.
 
 \begin{lemma}[Independence of the complete eigenbasis]
     \label{lem:closed_spectral_basis_independence}
@@ -254,14 +232,10 @@ normalizations of one Hermitian matrix lead to the same original windows.
       \operatorname{span}\{b_i:a_i\le c\}
        =\operatorname{span}\{b'_j:a'_j\le c\}.
     \end{align*}
-    Repeated eigenvalues and the zero-dimensional space are included.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Expand $b_i$ in the second basis. A coefficient at $b'_j$ is zero
-    whenever $a_i\ne a'_j$, by applying $H$ to the expansion. Thus an
-    eigenvector with $a_i\le c$ has zero coefficients at every $a'_j>c$.
-    The reverse inclusion follows by exchanging the bases.
+\begin{proof}\leanok
+    Apply $H$ to $b_i=\sum_j\beta_jb'_j$: $\beta_j=0$ unless $a_i=a'_j$. Exchange the bases for the reverse
+    inclusion.
 \end{proof}
 
 \begin{lemma}[A scalar shift of a spectral cutoff]
@@ -277,7 +251,7 @@ normalizations of one Hermitian matrix lead to the same original windows.
 \end{lemma}
 \begin{proof}
     \leanok
-    The two inequalities select precisely the same indices.
+    The two inequalities select the same indices.
 \end{proof}
 
 \begin{theorem}[The canonical spectral space after a scalar shift]
@@ -286,8 +260,7 @@ normalizations of one Hermitian matrix lead to the same original windows.
     \leanok
     Let $H$ be a finite Hermitian matrix and $s,c\in\mathbb R$.
     The canonical spectral space of $H-s\Id$ below $c-s$ equals the
-    canonical spectral space of $H$ below $c$. No relation between
-    independently selected eigenbases is assumed.
+    canonical spectral space of $H$ below $c$.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -297,7 +270,7 @@ normalizations of one Hermitian matrix lead to the same original windows.
     eigenbasis, followed by the scalar-cutoff identity.
 \end{proof}
 
-\begin{corollary}[Original windows from actual centered ground data]
+\begin{corollary}[Original windows from centered ground data]
     \label{cor:canonical_centered_ground_window}
     \lean{Matrix.IsHermitian.spectralSpanLE_centered_ground}
     \lean{Matrix.IsHermitian.spectralSpanLE_centered_ground_of_eq}
@@ -337,19 +310,15 @@ normalizations of one Hermitian matrix lead to the same original windows.
         =\operatorname{rank}\rho_A(\psi).
         \label{eq:regional_cut_full_exterior}
     \end{align}
-    No exterior factor is traced out before computing the Schmidt rank.
 \end{lemma}
 \begin{proof}\leanok
-    The two coefficient matrices differ only by the row identification of
-    $A$ and the column identification
-    $(J\setminus A)\sqcup J^c\cong A^c$. Reindexing preserves rank.
-    For the coefficient matrix $C$ one has $\rho_A=CC^\dagger$ and
-    $\operatorname{rank}C=\operatorname{rank}(CC^\dagger)$, which gives
-    (\ref{eq:regional_cut_full_exterior}).
+    Both coefficient matrices are $C$, up to identifications of the rows and of the columns
+    $(J\setminus A)\sqcup J^c\cong A^c$, and $\operatorname{rank}C=\operatorname{rank}(CC^\dagger)$,
+    $\rho_A=CC^\dagger$.
 \end{proof}
 
 
-\begin{lemma}[Actual regional tensor coordinates]
+\begin{lemma}[Regional tensor coordinates]
     \label{thm:regional_tensor_viability}
     \lean{Entropy.regionTensorCoordinates,
         Entropy.isCloseTo_prodExt_region_iff_isViable,
@@ -366,18 +335,13 @@ normalizations of one Hermitian matrix lead to the same original windows.
     gives the same isometry.
 \end{lemma}
 \begin{proof}\leanok
-    The Euclidean tensor isometry carries a coordinate extension onto the
-    tensor product subspace. Let $F_J'$ first split a configuration into
-    its exterior and retained parts, apply $E_{J^c,J}$, and then exchange
-    the factors by $\Sigma$. By (\ref{eq:tensor_exchange_coordinates}),
-    for $x\in\mathcal H_J$, $y\in\mathcal H_{J^c}$ and every configuration
-    $c$ of $V$,
+    The tensor isometry carries coordinate extensions to tensor product subspaces. Let $F_J'$ split off the exterior
+    first and then exchange the factors. By (\ref{eq:tensor_exchange_coordinates})
     \[
         \bigl(F_J^{-1}(x\otimes y)\bigr)(c)=x(c|_J)\,y(c|_{J^c})
-        =\bigl({F_J'}^{-1}(x\otimes y)\bigr)(c).
+        =\bigl({F_J'}^{-1}(x\otimes y)\bigr)(c)
     \]
-    Product vectors span $\mathcal H_J\otimes\mathcal H_{J^c}$, so
-    $F_J=F_J'$.
+    and product vectors span, so $F_J=F_J'$.
 \end{proof}
 
 
@@ -406,15 +370,9 @@ normalizations of one Hermitian matrix lead to the same original windows.
     $c\mapsto x(e(c)_1)y(e(c)_2)$.
 \end{lemma}
 \begin{proof}\leanok
-    Tensor product subspaces are generated by their pure tensors.
-    Transport each generator and extend linearly. The tensor product of
-    the two inclusions has range $S_E\otimes S_F$, so
-    \[
-        \dim(S_E\otimes S_F)\le\dim S_E\cdot\dim S_F.
-    \]
-    Transport the two viability inequalities to the same three-factor
-    space and apply tensoring there. The coordinate formula is the
-    product formula for pure tensors after the specified reindexing.
+    Transport pure tensors, which generate the tensor products. The inclusions tensor to a map with range
+    $S_E\otimes S_F$, so $\dim(S_E\otimes S_F)\le\dim S_E\cdot\dim S_F$. Transport the viability
+    inequalities to the same three-factor space and tensor there.
 \end{proof}
 
 
@@ -432,27 +390,25 @@ normalizations of one Hermitian matrix lead to the same original windows.
     \leanok
     \uses{thm:regional_tensor_viability,thm:viable_tensor_factor_changes}
     Let $A,B\subseteq V$ be disjoint and write $R=(A\cup B)^c$.
-    The actual configuration restrictions define isometries
-    $\mathcal U:\mathcal H_{A\cup B}\to\mathcal H_A\otimes\mathcal H_B$,
-    $\mathcal H_{A^c}\to\mathcal H_B\otimes\mathcal H_R$ and
-    $\mathcal H_{B^c}\to\mathcal H_A\otimes\mathcal H_R$.
-    Let $\mathcal C:\mathcal H_V\to
-        (\mathcal H_A\otimes\mathcal H_B)\otimes\mathcal H_R$
-    first split the union from $R$ and then apply $\mathcal U$.
-    Reassociating $\mathcal C$ equals the actual split at $A$ followed by
-    the indicated split of $A^c$. Exchanging $A,B$ and reassociating equals
-    the actual split at $B$ followed by the indicated split of $B^c$.
+    Restriction of configurations defines isometries, among them
+    $\mathcal U:\mathcal H_{A\cup B}\to\mathcal H_A\otimes\mathcal H_B$, for which the
+    diagram
+    \begin{tnmath}
+        \[ \diagram{ \mathcal H_A\otimes\mathcal H_{A^c} & \mathcal H_V & \mathcal H_B\otimes\mathcal H_{B^c} \\
+            \mathcal H_A\otimes(\mathcal H_B\otimes\mathcal H_R) & (\mathcal H_A\otimes\mathcal H_B)\otimes\mathcal H_R & \mathcal H_B\otimes(\mathcal H_A\otimes\mathcal H_R) \\
+            \wire (2,2), (1,2) \\ \wire (2,2), (3,2) \\ \mathcal C : right \wire (2,2), (2,1) \\ \wire (1,2), (1,1) \\ \wire (3,2), (3,1) \\ \simeq \wire (2,1), (1,1) \\ \simeq \wire (2,1), (3,1) } \]
+    \end{tnmath}
+    commutes. Here $\mathcal C$ splits $A\cup B$ from $R$ and then applies
+    $\mathcal U$, and $\simeq$ reassociates, on the right after exchanging the factors
+    $A$ and $B$.
 \end{lemma}
 \begin{proof}\leanok
-    Compare the inverse maps on $x\otimes(y\otimes z)$.
-    In each case the value at a global configuration $c$ is the product
-    $x(c|_A)y(c|_B)z(c|_R)$, in the appropriate order. Associativity and
-    commutativity of scalars give equality. Extend linearly from pure
-    tensors; the whole exterior $R$ is retained.
+    Every path in either diagram, inverted, sends $x\otimes y\otimes z$ to the vector
+    with the value $x(c|_A)y(c|_B)z(c|_R)$ at a configuration $c$ of $V$.
 \end{proof}
 
 
-\begin{lemma}[Merging the actual regional viable spaces]
+\begin{lemma}[Merging the regional viable spaces]
     \label{thm:actual_regional_viability_merge}
     \lean{Entropy.regionTensorMerge, Entropy.isViable_regionTensorMerge,
         Entropy.finrank_regionTensorMerge_le, Entropy.isViable_region_congr}
@@ -460,26 +416,20 @@ normalizations of one Hermitian matrix lead to the same original windows.
     \uses{thm:regional_tensor_diagrams,thm:viable_tensor_factor_changes}
     Let $A,B\subseteq V$ be disjoint, and fix one arbitrary global target
     $G\subseteq\mathcal H_V$. Suppose $S_A\subseteq\mathcal H_A$ is
-    $\delta_A$-viable for $G$ in the actual $A:A^c$ split and
-    $S_B\subseteq\mathcal H_B$ is $\delta_B$-viable in the actual
-    $B:B^c$ split. Then
+    $\delta_A$-viable for $G$ in the $A:A^c$ split and
+    $S_B\subseteq\mathcal H_B$ is $\delta_B$-viable in the $B:B^c$ split. Then
     $S_{A\cup B}=\mathcal U^{-1}(S_A\otimes S_B)$ is
-    $(\delta_A+\delta_B)$-viable for the same $G$ in the actual
-    $(A\cup B):(A\cup B)^c$ split, and
+    $(\delta_A+\delta_B)$-viable for the same $G$ in the $(A\cup B):(A\cup B)^c$ split, and
     $\dim S_{A\cup B}\le(\dim S_A)(\dim S_B)$.
-    The target may be entangled across all three factors.
     Equal regions identify these viable spaces by their canonical
     configuration equivalence.
 \end{lemma}
 \begin{proof}\leanok
-    The two proved tensor diagrams carry both hypotheses to the one
-    target $\mathcal CG$. Tensor there and transport the actual candidate
-    back through $\mathcal U$. The dimension bound is preserved by this
-    isometry. For equal regions, the canonical configuration equivalence
-    is the identity after identifying the regions.
+    The diagram of Lemma~\ref{thm:regional_tensor_diagrams} carries both hypotheses to
+    the one target $\mathcal CG$. Tensor there and transport back through $\mathcal U$.
 \end{proof}
 
-\begin{lemma}[A regional operator in its actual tensor coordinates]
+\begin{lemma}[A regional operator in its tensor coordinates]
     \label{lem:regional_operator_tensor_coordinates}
     \lean{Entropy.localLift_middleFirst_conjugation,
         Entropy.regionTensorCoordinates_conjugation_localLift}
@@ -494,15 +444,8 @@ normalizations of one Hermitian matrix lead to the same original windows.
     \end{align}
     The explicit coordinate map obtained by placing the exterior first
     and then exchanging the tensor factors gives the same identity.
-    Empty regions and zero local dimensions are included; positivity
-    is not required.
 \end{lemma}
 \begin{proof}\leanok
-    In the exterior-first configuration split, the entries of
-    $\widehat K$ are those of $I_{J^c}\otimes K$: they vanish when
-    the two exterior configurations differ, and otherwise equal the
-    corresponding entry of $K$. Apply the conjugated tensor-sum identity
-    to this singleton sum. Exchange of the two tensor factors gives
-    $K\otimes I_{J^c}$, and the two standard coordinate constructions
-    are the same isometry.
+    With the exterior first, $\widehat K$ has the entries of $I_{J^c}\otimes K$. Apply the conjugated
+    tensor-sum identity and exchange the factors; both coordinate constructions are the same isometry.
 \end{proof}

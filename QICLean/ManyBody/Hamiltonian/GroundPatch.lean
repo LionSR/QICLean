@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
 public import QICLean.Spectral.Projection.KernelCompletion
+public import QICLean.Spectral.Projection.GroundProjection
 import QICLean.Algebra.Matrix.MatrixRankBaseChange
 import QICLean.Analysis.Norm.ApproximateProjector
 import QICLean.Analysis.Projection.MatrixStarProjection
@@ -70,13 +71,11 @@ theorem trace_groundProjection (hH : H.IsHermitian) :
   · exact fun hv ↦ ⟨WithLp.ofLp v, ⟨WithLp.ofLp v,
       (groundProjection_mulVec_eq_self_iff hH).mpr hv⟩, rfl⟩
 
-/-- **A unique gapped ground state as a low-energy patch of rank one.** -/
-theorem IsGapped.isLowEnergyPatch_vecMulVec (hH : H.IsHermitian) (h : IsGapped H E δ)
+/-- The orthogonal projection onto a one-dimensional eigenspace. -/
+theorem kernelProjection_eq_vecMulVec_of_groundSpace_eq_span (hH : H.IsHermitian)
     {Ω : EuclideanSpace ℂ n} (hΩ : ‖Ω‖ = 1) (hline : groundSpace H E = Submodule.span ℂ {Ω}) :
-    IsLowEnergyPatch H (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) 0 δ := by
-  have hP := h.isLowEnergyPatch hH
-  suffices h1 : kernelProjection (H - (E : ℂ) • 1) =
-      vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)) by rwa [← h1]
+    kernelProjection (H - (E : ℂ) • 1) = vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)) := by
+  have hP := isStarProjection_kernelProjection (H - (E : ℂ) • 1)
   set K := kernelProjection (H - (E : ℂ) • 1)
   set P := vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)) with hPdef
   have hPs : IsStarProjection P := isStarProjection_vecMulVec_of_norm_eq_one hΩ
@@ -88,7 +87,7 @@ theorem IsGapped.isLowEnergyPatch_vecMulVec (hH : H.IsHermitian) (h : IsGapped H
     rw [← mulVec_mulVec]
     have h2 : WithLp.toLp 2 (K *ᵥ Pi.single i 1) ∈ groundSpace H E :=
       (groundProjection_mulVec_eq_self_iff hH).mp
-        (by rw [mulVec_mulVec, hP.isStarProjection.isIdempotentElem])
+        (by rw [mulVec_mulVec, hP.isIdempotentElem])
     rw [hline] at h2
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp h2
     have h3 : K *ᵥ Pi.single i 1 = a • WithLp.ofLp Ω := (congrArg WithLp.ofLp ha).symm
@@ -98,7 +97,33 @@ theorem IsGapped.isLowEnergyPatch_vecMulVec (hH : H.IsHermitian) (h : IsGapped H
       simpa using congrArg WithLp.ofLp h5
     rw [h3, mulVec_smul, h4]
   have h6 := congrArg star hKP
-  rw [star_mul, hPs.isSelfAdjoint, hP.isStarProjection.isSelfAdjoint] at h6
+  rw [star_mul, hPs.isSelfAdjoint, hP.isSelfAdjoint] at h6
   exact hPK.symm.trans h6
+
+/-- **A unique gapped ground state as a low-energy patch of rank one.** -/
+theorem IsGapped.isLowEnergyPatch_vecMulVec (hH : H.IsHermitian) (h : IsGapped H E δ)
+    {Ω : EuclideanSpace ℂ n} (hΩ : ‖Ω‖ = 1) (hline : groundSpace H E = Submodule.span ℂ {Ω}) :
+    IsLowEnergyPatch H (vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) 0 δ := by
+  rw [← kernelProjection_eq_vecMulVec_of_groundSpace_eq_span hH hΩ hline]
+  exact h.isLowEnergyPatch hH
+
+/-- Identify the projection at the infimum of the spectrum with the outer
+product of the unique normalized ground vector. -/
+theorem IsGapped.groundProjection_eq_vecMulVec (hH : H.IsHermitian)
+    (h : IsGapped H E δ) (hδ : 0 ≤ δ)
+    {Ω : EuclideanSpace ℂ n} (hΩ : ‖Ω‖ = 1) (hline : groundSpace H E = Submodule.span ℂ {Ω}) :
+    groundProjection H = vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)) := by
+  have he : IsLeast (spectrum ℝ H) E := by
+    rw [hH.spectrum_real_eq_range_eigenvalues]
+    constructor
+    · have hEV : Module.End.HasEigenvalue (toEuclideanLin H) (E : ℂ) := h.1
+      obtain ⟨i, hi⟩ := hH.hasEigenvalue_toEuclideanLin_iff.mp hEV
+      exact ⟨i, Complex.ofReal_inj.mp hi.symm⟩
+    · rintro _ ⟨i, rfl⟩
+      rcases ((isGapped_iff_eigenvalues hH).mp h).2 i with hi | hi
+      · exact hi.ge
+      · exact (le_add_of_nonneg_right hδ).trans hi
+  rw [groundProjection, he.csInf_eq, ← Complex.coe_smul]
+  exact kernelProjection_eq_vecMulVec_of_groundSpace_eq_span hH hΩ hline
 
 end ManyBody

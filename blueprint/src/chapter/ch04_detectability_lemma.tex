@@ -86,15 +86,11 @@ product $Q_{m-1}\cdots Q_0$ removes from $\psi$. It is Lemma~lem:dl of
     $\langle\varphi|H|\varphi\rangle\le g^2(\|\psi\|^2-\|\varphi\|^2)$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Let $A_i$ be the set of $k$ with $i<k<m$ for which $h_k$ does not
-    commute with $h_i$, and $a_k=\|h_k\psi_k\|$. By the previous theorem
-    and the Cauchy--Schwarz inequality,
-    $\|h_i\varphi\|^2\le|A_i|\sum_{k\in A_i}a_k^2\le g\sum_{k\in A_i}a_k^2$.
-    Each $k$ lies in $A_i$ for at most $g$ indices $i$, so
-    $\langle\varphi|H|\varphi\rangle=\sum_i\|h_i\varphi\|^2
-        \le g^2\sum_{k<m}a_k^2=g^2(\|\psi\|^2-\|\varphi\|^2)$.
+\begin{proof}\leanok
+    Let $A_i$ be the set of $k$, $i<k<m$, for which $h_k$ does not commute with $h_i$, and
+    $a_k=\|h_k\psi_k\|$. By Theorem~\ref{thm:detectability_one_term} and Cauchy--Schwarz,
+    $\|h_i\varphi\|^2\le g\sum_{k\in A_i}a_k^2$. As each $k$ lies in at most $g$ of the $A_i$,
+    $\langle\varphi|H|\varphi\rangle\le g^2\sum_{k<m}a_k^2=g^2(\|\psi\|^2-\|\varphi\|^2)$.
 \end{proof}
 
 \begin{theorem}[Detectability lemma, normalized form]
@@ -147,14 +143,10 @@ product $Q_{m-1}\cdots Q_0$ removes from $\psi$. It is Lemma~lem:dl of
     $\|PP'x\|^2\ge1-3(\|x-Px\|^2+\|x-P'x\|^2)$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Put $u=x-Px$ and $w=x-P'x$. Then
-    $\langle x,PP'x\rangle=\langle x-u,x-w\rangle$, whose real part is
-    $1-\|u\|^2-\|w\|^2+\operatorname{Re}\langle u,w\rangle
-        \ge1-\tfrac32(\|u\|^2+\|w\|^2)$. This real part is at most
-    $\|PP'x\|$, and squaring gives the claim when
-    $1-\tfrac32(\|u\|^2+\|w\|^2)\ge0$; otherwise the right side is negative.
+\begin{proof}\leanok
+    For $u=x-Px$ and $w=x-P'x$, $\operatorname{Re}\langle x,PP'x\rangle
+    =1-\|u\|^2-\|w\|^2+\operatorname{Re}\langle u,w\rangle\ge1-\tfrac32(\|u\|^2+\|w\|^2)$. If the last number is
+    nonnegative, square; otherwise the claimed bound is negative.
 \end{proof}
 
 \begin{theorem}[Converse of the detectability lemma]
@@ -174,12 +166,17 @@ product $Q_{m-1}\cdots Q_0$ removes from $\psi$. It is Lemma~lem:dl of
     By the previous two theorems with $\|\psi-P\psi\|^2=1-\|P\psi\|^2$.
 \end{proof}
 
-For a nearest-neighbour chain whose terms are projectors, the even and the
-odd terms form two such families, and $PP'$ is the operator $\mathrm{DL}(H)$ of
-\cite[Definition def:DLO]{Arad2016RigorousRG}. The converse above holds for
-every unit vector, not only for eigenvectors of $H$, and its bound
-$1-3\langle\psi|H|\psi\rangle$ implies the printed bound
-$1-4\langle\psi|H|\psi\rangle$.
+\begin{tntensors}
+    \tndeclare{Q}{gate, violet, wide=2}
+\end{tntensors}
+For a nearest-neighbour chain of projectors the even and the odd terms are two
+such families, and $PP'$ is the operator $\mathrm{DL}(H)$ of
+\cite[Definition def:DLO]{Arad2016RigorousRG}, here on six sites:
+\begin{tnmath}
+    \[ PP' = \tn{ Q_0 & & Q_1 & & Q_2 & \\ | & Q'_0 & & Q'_1 & & | } \]
+\end{tnmath}
+The bound $1-3\langle\psi|H|\psi\rangle$, for every unit vector $\psi$, implies the printed
+$1-4\langle\psi|H|\psi\rangle$ for eigenvectors.
 
 \begin{theorem}[Order and kernels under range projection]
     \label{thm:support_projection_order_kernel}
@@ -197,11 +194,8 @@ $1-4\langle\psi|H|\psi\rangle$.
     \cite[Section 6.1]{Arad2016RigorousRG}.
 \end{theorem}
 \begin{proof}\leanok
-    In an orthonormal eigenbasis, $P_A$ has diagonal entries zero or one.
-    On the spectrum of a positive contraction, $x\le\mathbf1_{x\ne0}$.
-    Functional calculus gives the order comparison. A positive sum annihilates
-    a vector precisely when every summand does. Each positive matrix and its
-    range projection have the same kernel, proving the last identity.
+    Use functional calculus, with $x\le\mathbf1_{x\ne0}$ on $[0,1]$. The kernel of a positive sum is the
+    intersection of the kernels, and $\ker h_i=\ker P_{h_i}$.
 \end{proof}
 
 \begin{theorem}[The common kernel of complementary projection products]
@@ -211,17 +205,12 @@ $1-4\langle\psi|H|\psi\rangle$.
     Let $(h_k)_{k\ge0}$ be orthogonal projections on a complete inner-product
     space. For $n\ge0$, put $P_n=(I-h_{n-1})\cdots(I-h_0)$, with $P_0=I$.
     Then $P_nx=x$ if and only if $h_kx=0$ for every $k<n$.
-    The projections need not commute.
-\end{theorem}
+    \end{theorem}
 \begin{proof}\leanok
     \uses{def:complement_product,thm:complement_product_removed_mass}
-    If $P_nx=x$, the removed-mass identity gives
-    $\sum_{k<n}\|h_kP_kx\|^2=0$. Every summand vanishes. Inductively
-    $P_kx=x$ for $k\le n$, so $h_kx=0$ for every $k<n$.
-    Conversely, if all these terms annihilate $x$, each complementary
-    factor fixes $x$, and induction gives $P_nx=x$.
-    This is the kernel identity used in the frustration-free truncation
-    of \cite{Arad2016RigorousRG}.
+    If $P_nx=x$, Theorem~\ref{thm:complement_product_removed_mass} gives $\sum_{k<n}\|h_kP_kx\|^2=0$, so by
+    induction $P_kx=x$ and $h_kx=0$. The converse is an induction. The identity is used in the
+    frustration-free truncation of \cite{Arad2016RigorousRG}.
 \end{proof}
 
 \begin{theorem}[Partition of a commuting complementary product]
@@ -233,25 +222,21 @@ $1-4\langle\psi|H|\psi\rangle$.
     Set $u_k=h_k$ and $v_k=0$ for $k\in S$, and $u_k=0$ and $v_k=h_k$ otherwise.
     Write $P_n(h)=(I-h_{n-1})\cdots(I-h_0)$, with $P_0(h)=I$.
     Then $P_n(h)=P_n(u)P_n(v)$ for every $n\ge0$.
-    No projection or completeness hypothesis is required.
-\end{theorem}
+    \end{theorem}
 \begin{proof}\leanok
     \uses{def:complement_product,thm:commuting_complement_product}
-    Induct on $n$, starting from $P_0(h)=P_0(u)P_0(v)=I$.
-    If $n\in S$, then $u_n=h_n$ and $v_n=0$, so
+    Induct on $n$. If $n\in S$, then
     \begin{align*}
         P_{n+1}(h) & =(I-h_n)P_n(u)P_n(v)
         =P_{n+1}(u)P_{n+1}(v).
     \end{align*}
-    If $n\notin S$, then $u_n=0$ and $v_n=h_n$.
-    Every factor of $P_n(u)$ commutes with $h_n$, and hence
+    If $n\notin S$, then $h_n$ commutes with $P_n(u)$, so
     \begin{align*}
         P_{n+1}(h) & =(I-h_n)P_n(u)P_n(v)
         =P_n(u)(I-h_n)P_n(v)                \\
                    & =P_{n+1}(u)P_{n+1}(v).
     \end{align*}
-    This is the parity regrouping used in the regional frustration-free
-    construction of \cite[Section 6.1]{Arad2016RigorousRG}.
+    This parity regrouping is used in \cite[Section 6.1]{Arad2016RigorousRG}.
 \end{proof}
 
 \begin{theorem}[A projection residual with a perturbed input]
@@ -289,8 +274,8 @@ directly to this setting, with commutation factor $(d+1)^2$.
         ContinuousLinearMap.sqrtComplementProd_succ,
         ContinuousLinearMap.sqrtComplementProd_succ_apply}
     \leanok
-    For bounded operators $(k_j)_{j\ge0}$ on a complex Hilbert space $E$,
-    define $D_0=1$ and $D_{n+1}=(1-k_n)^{1/2}D_n$, so that
+    For self-adjoint bounded operators $(k_j)_{j\ge0}$ on a complex Hilbert
+    space $E$ with $k_j\le1$, define $D_0=1$ and $D_{n+1}=(1-k_n)^{1/2}D_n$, so that
     $D_n=(1-k_{n-1})^{1/2}\cdots(1-k_0)^{1/2}$ with $(1-k_0)^{1/2}$ acting
     first.
 \end{definition}
@@ -315,20 +300,14 @@ directly to this setting, with commutation factor $(d+1)^2$.
     If $Ax=0$, then $Gx=x$.
 \end{theorem}
 \begin{proof}\leanok
-    Since $K$ and $G$ are self-adjoint with $K^2=A$ and $G^2=1-A$,
-    $\operatorname{Re}\langle x,Ax\rangle=\langle Kx,Kx\rangle=\|Kx\|^2$,
-    and the same identity for $1-A$ gives $\|Gx\|^2=\|x\|^2-\|Kx\|^2$, hence
-    $\|Kx\|\le\|x\|$ and $\|Gx\|\le\|x\|$. Setting $R=G^{1/2}$ gives
-    $RGR=G^2$ and $\|Rx\|^2=\operatorname{Re}\langle x,Gx\rangle$; applying
-    Cauchy--Schwarz and $\|Gy\|\le\|y\|$ at $y=Rx$ yields
-    \begin{align}
+    As $K^2=A$ and $G^2=1-A$, $\operatorname{Re}\langle x,Ax\rangle=\|Kx\|^2$ and
+    $\|Gx\|^2=\|x\|^2-\|Kx\|^2$, so $K$ and $G$ are contractions. For $R=G^{1/2}$,
+    \begin{align*}
         \|Gx\|^2=\operatorname{Re}\langle Rx,GRx\rangle
-        \le\|Rx\|^2=\operatorname{Re}\langle x,Gx\rangle. \notag
-    \end{align}
-    Expanding $\|(1-G)x\|^2=\|x\|^2-2\operatorname{Re}\langle x,Gx\rangle+\|Gx\|^2$
-    then gives $\|(1-G)x\|^2\le\|x\|^2-\|Gx\|^2=\|Kx\|^2$, proving
-    (\ref{eq:dl_pc_root_sub}). If $Ax=0$, then $\|Kx\|=0$, so
-    $\|(1-G)x\|=0$ and $Gx=x$.
+        \le\|Rx\|^2=\operatorname{Re}\langle x,Gx\rangle.
+    \end{align*}
+    So $\|(1-G)x\|^2=\|x\|^2-2\operatorname{Re}\langle x,Gx\rangle+\|Gx\|^2\le\|x\|^2-\|Gx\|^2=\|Kx\|^2$, which
+    is (\ref{eq:dl_pc_root_sub}) and gives the last claim.
 \end{proof}
 
 \begin{theorem}[Telescoping mass and projection specialization]
@@ -340,18 +319,15 @@ directly to this setting, with commutation factor $(d+1)^2$.
     When every $k_i$ ($i<m$) is an orthogonal projection,
     $D_m=(1-k_{m-1})\cdots(1-k_0)$. When $0\le k_i\le 1$ for all $i<m$,
     every $x\in E$ satisfies
-    \begin{align}
-        \sum_{i=0}^{m-1}\|K_iv_i\|^2=\|x\|^2-\|D_mx\|^2. \notag
-    \end{align}
+    \begin{align*}
+        \sum_{i=0}^{m-1}\|K_iv_i\|^2=\|x\|^2-\|D_mx\|^2.
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:positive_contraction_root_identities}
-    When $k_i$ is an orthogonal projection, $1-k_i$ is a positive
-    idempotent, so $(1-k_i)^{1/2}=1-k_i$, and induction on $m$ identifies
-    the two products. For general positive contractions, applying
-    $\|G_iv_i\|^2=\|v_i\|^2-\|K_iv_i\|^2$ from
-    Theorem~\ref{thm:positive_contraction_root_identities} at each step
-    telescopes the sum.
+    If $k_i$ is a projection, $(1-k_i)^{1/2}=1-k_i$. In general
+    $\|G_iv_i\|^2=\|v_i\|^2-\|K_iv_i\|^2$ by Theorem~\ref{thm:positive_contraction_root_identities}, and the sum
+    telescopes.
 \end{proof}
 
 \begin{theorem}[Per-term norm bound along a positive-contraction sweep]
@@ -361,20 +337,16 @@ directly to this setting, with commutation factor $(d+1)^2$.
     \uses{def:sqrt_complement_product}
     Suppose $0\le k_j\le 1$ for every $j<n$. For every $i<n$ and every
     $x\in E$,
-    \begin{align}
+    \begin{align*}
         \|K_iv_n\|
-        \le\|K_iv_i\|+\sum_{\substack{i<j<n \\ [k_i,k_j]\ne 0}}\|K_jv_j\|. \notag
-    \end{align}
+        \le\|K_iv_i\|+\sum_{\substack{i<j<n \\ [k_i,k_j]\ne 0}}\|K_jv_j\|.
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:positive_contraction_root_identities}
-    Induct on $n$. At $n=i+1$, $k_i$ commutes with $1-k_i$, so $K_i$
-    commutes with $G_i$ by functional calculus; therefore
-    $\|K_iv_{i+1}\|=\|G_iK_iv_i\|\le\|K_iv_i\|$. For the step from $n$ to
-    $n+1$ with $i<n$, if $k_i$ commutes with $k_n$, then $K_i$ commutes with
-    $G_n$ and $\|K_iv_{n+1}\|=\|G_nK_iv_n\|\le\|K_iv_n\|$. Otherwise write
-    $K_iv_{n+1}=K_iv_n-K_i(1-G_n)v_n$; the triangle inequality,
-    $\|K_iy\|\le\|y\|$, and (\ref{eq:dl_pc_root_sub}) give
+    Induct on $n$. As $K_i$ commutes with $G_i$, $\|K_iv_{i+1}\|=\|G_iK_iv_i\|\le\|K_iv_i\|$. In the step to
+    $n+1$, if $k_i$ commutes with $k_n$, then $\|K_iv_{n+1}\|=\|G_nK_iv_n\|\le\|K_iv_n\|$. Otherwise
+    $K_iv_{n+1}=K_iv_n-K_i(1-G_n)v_n$ and (\ref{eq:dl_pc_root_sub}) give
     $\|K_iv_{n+1}\|\le\|K_iv_n\|+\|K_nv_n\|$.
 \end{proof}
 
@@ -395,15 +367,10 @@ directly to this setting, with commutation factor $(d+1)^2$.
     \uses{thm:positive_contraction_root_identities,
         thm:sqrt_complement_removed_mass,
         thm:positive_contraction_detectability_one_term}
-    Put $S_i=\{i\}\cup\{j:i<j<m,\,[k_i,k_j]\ne 0\}$ and $u_j=\|K_jv_j\|$.
-    Then $|S_i|\le d+1$ for every $i<m$, and each $j<m$ belongs to $S_i$ for
-    at most $d+1$ indices $i<m$. By
-    Theorem~\ref{thm:positive_contraction_detectability_one_term} and
-    Cauchy--Schwarz,
-    $\|K_iDx\|^2\le|S_i|\sum_{j\in S_i}u_j^2\le(d+1)\sum_{j\in S_i}u_j^2$.
-    Summing over $i<m$, exchanging the order of summation, and applying
-    Theorem~\ref{thm:sqrt_complement_removed_mass} yields
-    (\ref{eq:dl_pc_energy_loss}).
+    Put $S_i=\{i\}\cup\{j:i<j<m,\,[k_i,k_j]\ne 0\}$ and $u_j=\|K_jv_j\|$. As $|S_i|\le d+1$,
+    Theorem~\ref{thm:positive_contraction_detectability_one_term} and Cauchy--Schwarz give
+    $\|K_iDx\|^2\le(d+1)\sum_{j\in S_i}u_j^2$. Each $j$ lies in at most $d+1$ of the $S_i$; sum over $i$ and
+    use Theorem~\ref{thm:sqrt_complement_removed_mass}.
 \end{proof}
 
 \begin{theorem}[Fixed vectors and ground projections of a positive-contraction sweep]
@@ -422,11 +389,8 @@ directly to this setting, with commutation factor $(d+1)^2$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:positive_contraction_root_identities}
-    By Theorem~\ref{thm:positive_contraction_root_identities}, each factor
-    $G_i$ is self-adjoint and fixes every vector in $\ker k_i$. Induction on
-    $m$ yields $D\Omega=\Omega$, preservation of $\langle\Omega,v\rangle$,
-    and $DP=P$. Taking adjoints of $G_iP=P$ gives $PG_i=P$ when $P$ is
-    self-adjoint, and induction gives $PD=P$.
+    By Theorem~\ref{thm:positive_contraction_root_identities}, each $G_i$ is self-adjoint and fixes
+    $\ker k_i$. Take products, and adjoints of $G_iP=P$ for the last claim.
 \end{proof}
 
 \begin{theorem}[Geometric contraction of a positive-contraction sweep]
@@ -444,21 +408,21 @@ directly to this setting, with commutation factor $(d+1)^2$.
         \item If $P$ is self-adjoint with $k_iP=0$ for all $i<m$ and
         $g\|v\|^2\le\operatorname{Re}\langle v,Hv\rangle$ whenever $Pv=0$,
         then for every $v\in E$ with $Pv=0$,
-        \begin{align}
-            \bigl((d+1)^2+g\bigr)\|Dv\|^2\le(d+1)^2\|v\|^2. \notag
-        \end{align}
+        \begin{align*}
+            \bigl((d+1)^2+g\bigr)\|Dv\|^2\le(d+1)^2\|v\|^2.
+        \end{align*}
         \item If $g\ge 0$ and $P$ is an orthogonal projection with $k_iP=0$
         for all $i<m$ and $g(1-P)\le H$, then for every $t\in\mathbb N$,
-        \begin{align}
-            \|D^t(1-P)\|\le\theta^t. \notag
-        \end{align}
+        \begin{align*}
+            \|D^t(1-P)\|\le\theta^t.
+        \end{align*}
         \item If $g\ge 0$ and $\Omega\in E$ satisfies $k_i\Omega=0$ for all
         $i<m$ and $g\|v\|^2\le\operatorname{Re}\langle v,Hv\rangle$ for every
         $v\perp\Omega$, then for every $v\perp\Omega$ and every
         $t\in\mathbb N$,
-        \begin{align}
-            \|D^tv\|\le\theta^t\|v\|. \notag
-        \end{align}
+        \begin{align*}
+            \|D^tv\|\le\theta^t\|v\|.
+        \end{align*}
     \end{enumerate}
     This is the positive-contraction sweep contraction of
     \cite{Anshu2016Simple} and \cite[Section 10]{OpenAI2026AreaLaw}.
@@ -467,23 +431,14 @@ directly to this setting, with commutation factor $(d+1)^2$.
     \uses{thm:positive_contraction_detectability_lemma,
         thm:positive_contraction_sweep_invariance,
         thm:star_projection_identities}
-    In part~(1), Theorem~\ref{thm:positive_contraction_sweep_invariance}
-    gives $PDv=Pv=0$, so the gap bound and (\ref{eq:dl_pc_energy_loss})
-    combine to give $\bigl((d+1)^2+g\bigr)\|Dv\|^2\le(d+1)^2\|v\|^2$.
-    For $g\ge 0$, dividing by $(d+1)^2$ and taking square roots yields the
-    one-step contraction $\|Dv\|\le\theta\|v\|$ on any $D$-invariant
-    subspace satisfying this squared-norm estimate, and induction on $t$
-    gives $\|D^tv\|\le\theta^t\|v\|$. In part~(2), for every $v\in\ker P$ we
-    have $(1-P)v=v$, so $g(1-P)\le H$ yields
-    \begin{align}
+    In~(1), $PDv=Pv=0$ by Theorem~\ref{thm:positive_contraction_sweep_invariance}, so the gap bound for $Dv$
+    combines with (\ref{eq:dl_pc_energy_loss}). For $g\ge0$ this is $\|Dv\|\le\theta\|v\|$, which iterates on
+    invariant subspaces. In~(2), for $v\in\ker P$,
+    \begin{align*}
         g\|v\|^2
         =\operatorname{Re}\langle v,g(1-P)v\rangle
-        \le\operatorname{Re}\langle v,Hv\rangle. \notag
-    \end{align}
-    For every $x\in E$ the
-    vector $w=(1-P)x$ lies in $\ker P$ with $\|w\|\le\|x\|$ by
-    Theorem~\ref{thm:star_projection_identities}, yielding
-    $\|D^t(1-P)x\|\le\theta^t\|x\|$. Part~(3) follows in the same way using
-    the $D$-invariance of $\Omega^\perp$ from
-    Theorem~\ref{thm:positive_contraction_sweep_invariance}.
+        \le\operatorname{Re}\langle v,Hv\rangle.
+    \end{align*}
+    Apply~(1) to $w=(1-P)x$, where $\|w\|\le\|x\|$ by Theorem~\ref{thm:star_projection_identities}. In~(3)
+    $D$ preserves $\Omega^\perp$.
 \end{proof}

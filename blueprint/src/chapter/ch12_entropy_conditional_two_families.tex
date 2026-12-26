@@ -47,11 +47,10 @@
     \end{align}
     This is the entropy estimate inside the proof of
     \cite[Lemma~3.2]{OpenAI2026PolynomialPEPS}, before the geometric counting
-    argument. No nonempty-region or sign condition on the errors is required.
+    argument.
 \end{theorem}
 \begin{proof}\leanok
-    Write $A_0=\bigcup_iX_i$ and $A_1=\bigcup_jY_j$. Apply the conditional
-    chain identity to the three blocks in the order $A_0,D,A_1$:
+    With $A_0=\bigcup_iX_i$ and $A_1=\bigcup_jY_j$, the conditional chain identity gives
     \begin{align}
         I_\psi(G:C\mid B)
         &=I_\psi(A_0:C\mid B)
@@ -59,13 +58,9 @@
           +I_\psi(A_1:C\mid B\cup A_0\cup D).
         \notag
     \end{align}
-    The first term is bounded by the sum of the first family's ordinary
-    informations with its whole exterior and preceding union. The second
-    term is at most $2S_\psi(D)$. Pure-state duality on the entire last block
-    gives $I_\psi(A_1:C\mid B\cup A_0\cup D)=I_\psi(A_1:C\mid F)$.
-    Expand this last quantity in the second family's forward order and bound
-    each conditional term by information with $C\cup F\cup Q_j$.
-    Substitution of the two error bounds proves the result.
+    The first term is at most $\sum_iI_\psi(X_i:C\cup B\cup P_i)$, and the second at most $2S_\psi(D)$. By
+    pure-state duality the third is $I_\psi(A_1:C\mid F)$, at most $\sum_jI_\psi(Y_j:C\cup F\cup Q_j)$ by expansion
+    in forward order.
 \end{proof}
 
 \begin{theorem}[The complementary exterior in the two-family bound]

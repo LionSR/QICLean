@@ -3,6 +3,17 @@
 Throughout, $\lVert\cdot\rVert$ is the operator norm of a complex matrix acting
 between Euclidean spaces, and a contraction is a matrix or operator of norm at
 most one.
+In the pictures a vertical line is a tensor factor, products run from below upwards, and lines side by
+side are tensor products; a product of matrices on one line is read from left to right.
+
+\begin{tntensors}
+    \tndeclare{A_1,B_1,A_2,B_2}{gate, gray}
+    \tndeclare{K,L}{gate, orange}
+    \tndeclare{\psi}{state, green, wide=2}
+    \tndeclare{\Psi}{matrix, green}
+    \tndeclare{\eta}{state, green}
+    \tndeclare{v}{state, blue}
+\end{tntensors}
 
 \begin{lemma}[Elementary contractions]
     \label{lem:matrix_l2_contractions}
@@ -29,12 +40,9 @@ most one.
 \end{lemma}
 
 \begin{proof}\leanok
-    The identity $\lVert A^\dagger A\rVert=\lVert A\rVert^2$ gives the first
-    statement. The second and third follow from submultiplicativity, the
-    identity $\lVert A^\dagger\rVert=\lVert A\rVert$, induction on the length
-    of the product, and $\lVert A\otimes B\rVert\le\lVert A\rVert\,\lVert B\rVert$.
-    The matrix of a bijection is a relabelling of the identity matrix, and
-    relabelling coordinates is conjugation by isometries.
+    Use $\lVert A^\dagger A\rVert=\lVert A\rVert^2$, $\lVert A^\dagger\rVert=\lVert A\rVert$,
+    submultiplicativity and $\lVert A\otimes B\rVert\le\lVert A\rVert\,\lVert B\rVert$. The matrix of a
+    bijection relabels the identity matrix, and relabelling is conjugation by isometries.
 \end{proof}
 
 \begin{lemma}[Operator norm of a block-diagonal matrix]
@@ -53,12 +61,8 @@ most one.
 \end{lemma}
 
 \begin{proof}\leanok
-    For a vector $v$, the entry $(Yv)_a$ involves only the coordinates $v_b$
-    with $u'(b)=u(a)$, so the Cauchy--Schwarz inequality bounds
-    $\lvert(Yv)_a\rvert^2$ by the squared Hilbert--Schmidt norm of the row
-    restricted to that block times the squared norm of the corresponding part
-    of $v$. Summing over $a$, grouped by labels, gives
-    $\lVert Yv\rVert^2\le c^2\lVert v\rVert^2$.
+    The entry $(Yv)_a$ involves only the $v_b$ with $u'(b)=u(a)$, so by the Cauchy--Schwarz inequality
+    $\sum_{u(a)=z}\lvert(Yv)_a\rvert^2\le c^2\sum_{u'(b)=z}\lvert v_b\rvert^2$. Sum over $z$.
 \end{proof}
 
 \begin{lemma}[Regrouping Kronecker products]
@@ -67,26 +71,20 @@ most one.
         Matrix.toMatrix_toPEquiv_prodCongr,
         Matrix.toMatrix_toPEquiv_submatrix}
     \leanok
-    For complex matrices $A_1,B_1,A_2,B_2$,
-    \begin{align}
-        (A_1\otimes B_1)\otimes(A_2\otimes B_2)
-        =\Pi\,\bigl((A_1\otimes A_2)\otimes(B_1\otimes B_2)\bigr)\,\Pi'^{\dagger},
-        \notag
-    \end{align}
-    where $\Pi$ and $\Pi'$ exchange the two middle factors of the row and
-    column coordinates. The matrix of a product $f\times g$ of bijections is the
+    For complex matrices $A_1,B_1,A_2,B_2$, exchanging the two middle factors of the row
+    and of the column coordinates gives
+    \begin{tnmath}
+        \[ \tn{ A_1 & B_1 & A_2 & B_2 } = \tn{ | & \times & & | \\ A_1 & A_2 & B_1 & B_2 \\ | & \times & & | }\,. \]
+    \end{tnmath}
+    The matrix of a product $f\times g$ of bijections is the
     Kronecker product of the matrices of $f$ and $g$, and relabelling the
     coordinates of the matrix of a bijection gives the matrix of the composed
     bijection.
 \end{lemma}
 
 \begin{proof}\leanok
-    Compare entries: at corresponding coordinates both sides of the first identity
-    have the entry
-    \[
-        (A_1)_{aa'}(B_1)_{bb'}(A_2)_{cc'}(B_2)_{dd'},
-    \]
-    and the matrix of a bijection has entry one exactly on its
+    Both sides of the first identity have the entries
+    $(A_1)_{aa'}(B_1)_{bb'}(A_2)_{cc'}(B_2)_{dd'}$; the matrix of a bijection is the indicator of its
     graph.
 \end{proof}
 
@@ -137,17 +135,16 @@ most one.
     and $\|x\|=1$, then $|\langle x,y\rangle|\le\|Ay\|$ for every $y$. The norm of any slice of a vector on
     a product index set is at most the norm of the vector. For a vector $\psi$
     on a product $\alpha\times\beta$ with coefficient matrix
-    $\Psi_{ab}=\psi_{(a,b)}$ and matrices $K,L$ on the two factors, the vector
-    $(K\otimes L)\psi$ has coefficient matrix $K\Psi L^{\mathsf T}$ (and in
-    particular $(K\otimes I)\psi$ has coefficient matrix $K\Psi$).
+    $\Psi_{ab}=\psi_{(a,b)}$ and matrices $K,L$ on the two factors,
+    \begin{tnmath}
+        \[ \psi = \tn{ \llcorner & \Psi & \lrcorner }\,, \qquad\qquad (K\otimes L)\psi = \tn{ K & & L \\ \llcorner & \Psi & \lrcorner } = \tn{ \llcorner & K : matrix & \Psi & L^{\mathsf T} : matrix, orange & \lrcorner }\,; \]
+    \end{tnmath}
+    in particular $(K\otimes I)\psi$ has coefficient matrix $K\Psi$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The action identities, trace formula, slice bound, and Kronecker
-    coefficient formulas are direct computations in coordinates. If $A$ is
-    Hermitian, $Ax=x$ and $\|x\|=1$, then
-    $|\langle x,y\rangle|=|\langle Ax,y\rangle|=|\langle x,Ay\rangle|\le\|Ay\|$
-    by Cauchy--Schwarz.
+    By Cauchy--Schwarz $|\langle x,y\rangle|=|\langle Ax,y\rangle|=|\langle x,Ay\rangle|\le\|Ay\|$. The
+    other assertions are computations in coordinates.
 \end{proof}
 
 \begin{lemma}[Orthonormal diagonal contractions and isometric compressions]
@@ -166,11 +163,9 @@ most one.
     $|(Z^\dagger HZ)_{ij}|\le\|H\|$.
 \end{lemma}
 \begin{proof}\leanok
-    Bessel's inequality bounds
-    $\|Dv\|^2=\sum_\alpha|O_\alpha|^2|\langle\psi_\alpha,v\rangle|^2\le\|v\|^2$.
-    For an isometry $Z$, submultiplicativity with $\|Z\|=\|Z^\dagger\|\le1$
-    gives $\|Z^\dagger HZ\|\le\|H\|$, and every entry is bounded by the
-    operator norm applied to a standard basis vector.
+    By Bessel's inequality
+    $\|Dv\|^2=\sum_\alpha|O_\alpha|^2|\langle\psi_\alpha,v\rangle|^2\le\|v\|^2$. Since
+    $\|Z\|=\|Z^\dagger\|\le1$, $\|Z^\dagger HZ\|\le\|H\|$, which bounds every entry.
 \end{proof}
 
 \begin{lemma}[Rescaling an approximate contraction]
@@ -204,13 +199,16 @@ and let $m\ge1$.
         CyclicInsertion.idealInsertion}
     \leanok
     For $k\in\{0,\dots,m-1\}$, let $I_k:\mathcal W\to\mathcal W^{\otimes m}$
-    place its input in factor $k$ and $\eta$ in the remaining $m-1$ factors.
-    Define the cyclic and ideal insertion maps by
-    \begin{align}
-        T_m & =\frac1m\sum_{k=0}^{m-1} I_k,          &
-        P_m & =|\eta^{\otimes m}\rangle\langle\eta|.
-        \label{eq:peps_cyclic_insertion}
-    \end{align}
+    put its input in factor $k$. With $I_k$, the cyclic insertion map $T_m$ and the ideal
+    insertion map $P_m$ are
+    \begin{tnmath}
+        \begin{align}
+            I_k &= \tn{ \eta & \cdots & \eta & | & \eta & \cdots & \eta \\ k : brace, below \on (1,1)..(3,1) }\,, &
+            T_m &= \frac1m\sum_{k=0}^{m-1} I_k\,, &
+            P_m &= \tn{ \eta & \eta & \cdots & \eta & \eta \\ & & \bar\eta : down & & }\,.
+            \label{eq:peps_cyclic_insertion}
+        \end{align}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Insertions as permutations of the factors]
@@ -228,8 +226,10 @@ and let $m\ge1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Verify $I_{\sigma(k)}=U_\sigma I_k$ and the pair-coordinate action of
-    $U_\sigma$ on product basis vectors.
+    Compare both sides on product basis vectors; for $m=4$,
+    \begin{tnmath}
+        \[ U_{(+1)}I_0 = \tn{ : perm={4,1,2,3}, wide=4 & & & \\ | & \eta & \eta & \eta } = \tn{ \eta & | & \eta & \eta } = I_1\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Contractivity and the fixed vector]
@@ -266,14 +266,15 @@ and let $m\ge1$.
 \begin{proof}\leanok
     \uses{thm:peps_cyclic_insertion_basic}
     For $v\perp\eta$ and $j\neq k$,
-    $\langle I_jv,I_kv\rangle=|\langle v,\eta\rangle|^2\|\eta\|^{2(m-2)}=0$
-    and $\|I_kv\|=\|v\|$, so $\|\sum_{k=0}^{m-1}I_kv\|^2=m\|v\|^2$ and
-    $\|T_mv\|=\|v\|/\sqrt m$. For any $v\in\mathcal W$, set
-    $v_\perp=v-\langle\eta,v\rangle\eta\perp\eta$; by
-    Lemma~\ref{thm:peps_cyclic_insertion_basic},
-    $\|(T_m-P_m)v\|=\|T_mv_\perp\|=\|v_\perp\|/\sqrt m\le\|v\|/\sqrt m$, with
-    equality on any nonzero $v\in\{\eta\}^\perp$. Tensoring with
-    $\mathbf 1_{\mathcal S}$ preserves the norm bound.
+    \begin{tnmath}
+        \[ \langle I_jv,I_kv\rangle = \tn{ \bar\eta : down & \cdots & \bar v : down & \cdots & \bar\eta : down & \cdots & \bar\eta : down \\ \eta & \cdots & \eta & \cdots & v & \cdots & \eta \\ j : note, below \on (3,1) \\ k : note, below \on (5,1) }
+        = |\langle v,\eta\rangle|^2\,\|\eta\|^{2(m-2)} = 0\,, \]
+    \end{tnmath}
+    and $\|I_kv\|=\|v\|$, so $\|\sum_{k=0}^{m-1}I_kv\|^2=m\|v\|^2$ and $\|T_mv\|=\|v\|/\sqrt m$. For any
+    $v\in\mathcal W$ and $v_\perp=v-\langle\eta,v\rangle\eta$,
+    Lemma~\ref{thm:peps_cyclic_insertion_basic} gives
+    $\|(T_m-P_m)v\|=\|T_mv_\perp\|=\|v_\perp\|/\sqrt m\le\|v\|/\sqrt m$, with equality on
+    $\{\eta\}^\perp$.
 \end{proof}
 
 \begin{lemma}[Combining pair vectors]
@@ -282,7 +283,10 @@ and let $m\ge1$.
     \leanok
     For $\eta\in\mathcal U\otimes\mathcal V$ and
     $\eta'\in\mathcal U'\otimes\mathcal V'$, the regrouped pair vector
-    $\eta\otimes\eta'\in(\mathcal U\otimes\mathcal U')\otimes(\mathcal V\otimes\mathcal V')$
+    $\eta\otimes\eta'\in(\mathcal U\otimes\mathcal U')\otimes(\mathcal V\otimes\mathcal V')$,
+    \begin{tnmath}
+        \[ \tn{ | : up=\mathcal U & \times : up={\mathcal U',\mathcal V} & & | : up=\mathcal V' \\ \eta : wide=2 & & \eta' : wide=2 & }\,, \]
+    \end{tnmath}
     satisfies $\|\eta\otimes\eta'\|=\|\eta\|\,\|\eta'\|$.
 \end{lemma}
 
@@ -303,6 +307,10 @@ and let $m\ge1$.
     coordinatewise by
     $\bigl(\bigotimes_{i\in I}\eta_i\bigr)_{(x,y)}=\prod_{i\in I}(\eta_i)_{(x_i,y_i)}$
     for $x\in\prod_{i\in I}\alpha_i$ and $y\in\prod_{i\in I}\beta_i$.
+    For three pair vectors this is
+    \begin{tnmath}
+        \[ \tn{ : perm={1,3,5,2,4,6}, wide=6, up={\mathcal U_1,\mathcal U_2,\mathcal U_3,\mathcal V_1,\mathcal V_2,\mathcal V_3} & & & & & \\ \eta_1 : wide=2 & & \eta_2 : wide=2 & & \eta_3 : wide=2 & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Norm of a finite product of pair vectors]
@@ -338,7 +346,12 @@ and let $m\ge1$.
     $\operatorname{splice}_n(x,y)$ agree with $x$ on coordinates $<n$ and with
     $y$ on coordinates $\ge n$. If $f:\alpha^K\to\mathbb C$ satisfies
     $f(x_0)\ne0$ and $f(x)f(y)=f(\operatorname{splice}_n(x,y))f(\operatorname{splice}_n(y,x))$
-    for all $n,x,y$, then
+    for all $n,x,y$, for instance, for $K=7$ and $n=3$,
+    \begin{tnmath}
+        \[ f\bigl(\tn[lattice, gap=.6]{ : point, red \for x=1..7 \\ x : brace, red, below \on (1,1)..(7,1) }\bigr)\, f\bigl(\tn[lattice, gap=.6]{ : point, blue \for x=1..7 \\ y : brace, blue, below \on (1,1)..(7,1) }\bigr)
+        = f\bigl(\tn[lattice, gap=.6]{ : point, red \for x=1..3 \\ : point, blue \for x=4..7 }\bigr)\, f\bigl(\tn[lattice, gap=.6]{ : point, blue \for x=1..3 \\ : point, red \for x=4..7 }\bigr)\,, \]
+    \end{tnmath}
+    then
     \begin{align}
         f(x)=f(x_0)\prod_{i=0}^{K-1}\frac{f(x_0[i\mapsto x_i])}{f(x_0)}.
         \notag
@@ -350,8 +363,6 @@ and let $m\ge1$.
     $\bigotimes_i v_i$ admits normalized factors $u_i$ with the same product.
 \end{lemma}
 \begin{proof}\leanok
-    Induct on $n\le K$ using the cross-multiplication relation to peel off one
-    updated coordinate at a time. When $\|\bigotimes_i v_i\|=1$, the product
-    of norms $\prod_i\|v_i\|=1$, so rescaling each $v_i$ by $\|v_i\|^{-1}$
-    preserves the product vector and normalizes every factor.
+    Peel off one coordinate at a time, by induction on $n\le K$. If
+    $\|\bigotimes_iv_i\|=\prod_i\|v_i\|=1$, take $u_i=v_i/\|v_i\|$.
 \end{proof}

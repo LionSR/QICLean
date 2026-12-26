@@ -1,5 +1,13 @@
 \section{Elementary facts on finite groups and matrices}
 \label{sec:characters_elementary}
+\begin{tntensors}
+    \tndeclare{T}{matrix, yellow, taper-right, right[blue]}
+    \tndeclare{T^*}{matrix, yellow, taper-left, left[blue]}
+    \tndeclare{D}{matrix, orange, bond[blue]}
+    \tndeclare{P}{matrix, gray, bond[blue]}
+    \tndeclare{Y}{matrix, green}
+    \tndeclare{U}{matrix, orange}
+\end{tntensors}
 
 \begin{lemma}[Integer coordinates below a cyclic modulus]%
     \label{thm:peps_zmod_small_difference}
@@ -10,9 +18,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Equality of the images is equivalent to $n\mid b-a$.
-    A nonzero multiple of $n$ has absolute value at least $n$,
-    so the strict bound forces $b-a=0$. The converse is immediate.
+    The images are equal exactly when $n\mid b-a$, and $0$ is the only multiple of $n$ of absolute value
+    less than $n$.
 \end{proof}
 
 \begin{lemma}[Commutation from simultaneous permutation invariance]
@@ -77,10 +84,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    By induction on a finite set $S\subseteq I$, the element equal to $f$ on
-    $S$ and to the identity elsewhere has the property: adding a coordinate
-    $a$ multiplies it on the left by the element supported at $a$ with value
-    $f(a)$. Taking $S=I$ gives $f$.
+    Add the coordinates of $f$ one at a time: each step multiplies on the left by the element supported at
+    one coordinate $a$ with value $f(a)$.
 \end{proof}
 
 \begin{lemma}[Independent finite choices]%
@@ -99,8 +104,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Distributing the finite product over the finite sums reduces each summand to a product of
-    zero-one indicators, which is the indicator of the conjunction of their conditions.
+    Distribute the product over the sums; a product of zero-one indicators is the indicator of the
+    conjunction.
 \end{proof}
 
 \begin{lemma}[Uniqueness of finite product factors]%
@@ -139,11 +144,9 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_product_factor_uniqueness}
-    Each invertible matrix on a nonzero space has a nonzero entry.
-    Choosing one such entry for each factor gives a nonzero reference product.
-    Lemma~\ref{thm:peps_product_factor_uniqueness}, applied to the
-    translation by $t$, gives proportionality of its factors. Take $t=p$
-    and inspect the factor at position zero.
+    Each $E_{r,p}$ is invertible, so some reference product is nonzero.
+    Lemma~\ref{thm:peps_product_factor_uniqueness} for the translation by $t=p$ gives proportional factors;
+    compare those at position zero.
 \end{proof}
 
 \begin{lemma}[A projector and its complement]
@@ -191,10 +194,11 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_binary_projection_family}
-    Combining $T^*T=cP$, $DP=PD$, and $TP=T$ gives $QT=TD$.
-    Hermiticity follows from that of $D$, and $D^2=D$ then gives $Q^2=Q$;
-    applying the preceding binary projection identity and expanding $(\Id-Q)T$
-    completes the proof.
+    By $T^*T=cP$, $DP=PD$ and $TP=T$, in this order,
+    \begin{tnmath}
+        \[ QT = c^{-1}\,\tn{ T & D & T^* & T } = \tn{ T & D & P } = \tn{ T & P & D } = \tn{ T & D }\,. \]
+    \end{tnmath}
+    Since $D$ is a Hermitian idempotent, so is $Q$; apply the preceding binary projection identity.
 \end{proof}
 
 \begin{lemma}[Exchanging two invariant orthogonal unit vectors]%
@@ -218,12 +222,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Put $v=x-y$ and $P=vv^\dagger$. Orthogonality and normalization give
-    $v^\dagger v=2$, hence $P^2=2P$ and $S^\dagger S=(\Id-P)^2=\Id$.
-    Since $v^\dagger x=1$ and $v^\dagger y=-1$, the claimed actions on
-    $x$ and $y$ follow. Orthogonal vectors are annihilated by $P$.
-    Finally, $Uv=v$ and unitarity give $v^\dagger U=v^\dagger$.
-    Consequently $UP=PU=P$, which proves commutation with $S$.
+    Put $v=x-y$ and $P=vv^\dagger$. Then $v^\dagger v=2$, so $P^2=2P$ and $S^\dagger S=(\Id-P)^2=\Id$, while
+    $v^\dagger x=1$ and $v^\dagger y=-1$ give $Sx=y$ and $Sy=x$. If $Uv=v$, unitarity gives
+    $v^\dagger U=v^\dagger$, so $UP=PU=P$.
 \end{proof}
 
 \begin{definition}[Singlet matrix]
@@ -234,8 +235,11 @@
     \begin{align}
         Y & =\begin{pmatrix}0&-1\\1&0\end{pmatrix}, \notag
     \end{align}
-    the coefficient matrix of the spin-$\tfrac12$ singlet
-    $\ket{01}-\ket{10}$ \cite[Appendix~A]{Cirac2021Matrix}.
+    the matrix that gives the spin-$\tfrac12$ singlet
+    $\ket{01}-\ket{10}$ \cite[Appendix~A]{Cirac2021Matrix}: with $\cup=\ket{00}+\ket{11}$,
+    \begin{tnmath}
+        \[ \ket{01}-\ket{10} = \tn{ | & Y : gate, green \\ \cup & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Properties of the singlet matrix]
@@ -248,7 +252,9 @@
     The entries are $Y_{ab}=(-1)^b\delta_{a,1-b}$, and $YY^T=\Id$. Every
     $2\times2$ matrix $U$ satisfies $UY=Y(\operatorname{adj}U)^T$. The
     adjugate of a special unitary matrix is its conjugate transpose, so
-    $UY=Y\bar U$ for $U\in SU(2)$.
+    \begin{tnmath}
+        \[ \tn{ U & Y } = \tn{ Y & \bar U } \qquad (U\in SU(2))\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -271,9 +277,6 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The matrix of an endomorphism in the basis attached to a coordinate
-    isomorphism is the matrix of the conjugated endomorphism. In the basis
-    collected from bases of the summands, an endomorphism preserving every
-    summand has block-diagonal matrix with the matrices of its restrictions
-    on the diagonal.
+    In the basis collected from the bases of the summands, $f_i$ maps the basis vectors of $W_k$ into
+    $W_k$, by the matrix of its restriction.
 \end{proof}

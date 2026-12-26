@@ -40,19 +40,16 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
     $v\perp\ker H$, then $H$ has gap $\gamma$ above its kernel; on a finite-dimensional
     space the converse holds. If moreover $H\ge0$ and the space is finite-dimensional,
     then $H$ has gap $\gamma$ above its kernel if and only if $\gamma$ is a norm gap of
-    $H$. No sign of $\gamma$ and no nonzero kernel is assumed.
+    $H$.
 \end{lemma}
 \begin{proof}\leanok
     If $H\psi=\mu\psi$ with $\mu\neq0$ and $w\in\ker H$, then
-    $\mu\langle w,\psi\rangle=\langle Hw,\psi\rangle=0$. The eigenvalue $\mu$ of a
-    symmetric operator is real, and $\operatorname{Re}\langle\psi,H\psi\rangle=
-        \mu\lVert\psi\rVert^2$, so the quadratic-form bound at $\psi$ gives $\mu\ge\gamma$.
-    Conversely, expand $v\perp\ker H$ in an orthonormal eigenbasis $H\psi_k=\lambda_k\psi_k$
-    as $v=\sum_kc_k\psi_k$; then $c_k=0$ whenever $\lambda_k=0$, and
-    $\operatorname{Re}\langle v,Hv\rangle=\sum_k\lambda_k\lvert c_k\rvert^2
-        \ge\gamma\lVert v\rVert^2$. For $H\ge0$, the Cauchy--Schwarz inequality turns the
-    quadratic-form bound into the norm gap, and a norm gap at an eigenvector $\psi$ with
-    eigenvalue $\mu\neq0$ gives $\gamma\le\lvert\mu\rvert=\mu$, since $\mu\ge0$.
+    $\mu\langle w,\psi\rangle=\langle Hw,\psi\rangle=0$, and
+    $\operatorname{Re}\langle\psi,H\psi\rangle=\mu\lVert\psi\rVert^2$ gives $\mu\ge\gamma$. Conversely, let
+    $v=\sum_kc_k\psi_k\perp\ker H$ in an orthonormal eigenbasis $H\psi_k=\lambda_k\psi_k$. Then $c_k=0$ for
+    $\lambda_k=0$, so $\operatorname{Re}\langle v,Hv\rangle=\sum_k\lambda_k\lvert c_k\rvert^2
+    \ge\gamma\lVert v\rVert^2$. For $H\ge0$ this gives the norm gap by Cauchy--Schwarz, and a norm gap at
+    $\psi$ gives $\gamma\le\lvert\mu\rvert=\mu$.
 \end{proof}
 
 \begin{lemma}[A quadratic-form inequality gives a norm gap]
@@ -93,13 +90,11 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:gap_quadratic_form_to_norm}
-    Expand $\langle Hv,Hv\rangle=\sum_i\langle P_iv,v\rangle+\sum_{i\ne j}
-        \langle P_iv,P_jv\rangle$, using $P_i^2=P_i$. Pairing the terms $(i,j)$ and $(j,i)$
-    and summing the hypothesis, the bounds on the row and column sums give
+    As $P_i^2=P_i$, $\langle Hv,Hv\rangle=\sum_i\langle P_iv,v\rangle+\sum_{i\ne j}\langle P_iv,P_jv\rangle$.
+    Sum the hypothesis over pairs with the bounds on rows and columns:
     $\operatorname{Re}\langle Hv,Hv\rangle\ge\operatorname{Re}\langle Hv,v\rangle
-        -(1-\gamma)\operatorname{Re}\langle Hv,v\rangle=\gamma\operatorname{Re}\langle Hv,v\rangle$.
-    The operator $H$ is positive as a sum of projections, and
-    Lemma~\ref{lem:gap_quadratic_form_to_norm} gives the eigenvalue bound.
+    -(1-\gamma)\operatorname{Re}\langle Hv,v\rangle$. As $H\ge0$, use
+    Lemma~\ref{lem:gap_quadratic_form_to_norm}.
 \end{proof}
 
 \begin{lemma}[A gap above the kernel gives the quadratic-form inequality]
@@ -126,8 +121,7 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
     \leanok
     Let $H$ be an operator on a complex inner product space. If
     $\kappa\lVert v\rVert^2\le\operatorname{Re}\langle Hv,v\rangle$ for every
-    $v\perp\ker H$, then $H$ has norm gap $\kappa$. Neither finite dimension nor
-    positivity is needed.
+    $v\perp\ker H$, then $H$ has norm gap $\kappa$.
 \end{lemma}
 \begin{proof}\leanok
     By the Cauchy--Schwarz inequality,
@@ -145,9 +139,8 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
     $\delta\lVert v\rVert\le\lVert fv\rVert$ for every $v\perp\ker f$.
 \end{lemma}
 \begin{proof}\leanok
-    The restriction of $f$ to $(\ker f)^\perp$ is injective, and an injective linear
-    map on a finite-dimensional space is bounded below: it is antilipschitz with
-    some constant $K>0$, and $\delta=K^{-1}$ works.
+    The restriction of $f$ to $(\ker f)^\perp$ is injective on a finite-dimensional space, hence bounded
+    below.
 \end{proof}
 
 \begin{lemma}[The gap above the kernel in operator form]
@@ -168,15 +161,10 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:gap_eigenvalue_forms, lem:gap_orthogonal_kernel}
-    Since $H$ annihilates $\ker H$ and, for $H\ge0$, is symmetric,
-    $\langle Hv,v\rangle=\langle HPv,Pv\rangle$ and
-    $\langle Pv,v\rangle=\lVert Pv\rVert^2$ for every $v$. Hence $\gamma P\le H$ says
-    exactly that $\gamma\lVert w\rVert^2\le\operatorname{Re}\langle Hw,w\rangle$ for
-    every $w\perp\ker H$, and Lemma~\ref{lem:gap_eigenvalue_forms} turns this into the
-    eigenvalue bound and back; the operator $H$ is symmetric when $\gamma P\le H$, since
-    $H-\gamma P$ and $\gamma P$ are. Lemma~\ref{lem:gap_orthogonal_kernel} gives a norm
-    gap $\gamma>0$, and $C=\lVert H\rVert+1$ bounds
-    $\operatorname{Re}\langle Hw,w\rangle\le\lVert H\rVert\lVert w\rVert^2$.
+    If $\gamma P\le H$ or $H\ge0$, then $H$ is symmetric, so $\langle Hv,v\rangle=\langle HPv,Pv\rangle$, and
+    $\gamma P\le H$ means $\gamma\lVert w\rVert^2\le\operatorname{Re}\langle Hw,w\rangle$ for
+    $w\perp\ker H$. Use Lemma~\ref{lem:gap_eigenvalue_forms}. Lemma~\ref{lem:gap_orthogonal_kernel} gives a
+    norm gap $\gamma>0$; take $C=\lVert H\rVert+1$.
 \end{proof}
 
 \begin{lemma}[The gap on the orthogonal complement of a subspace in operator form]
@@ -227,13 +215,10 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:gap_eigenvalue_forms}
-    The quadratic form of a positive operator vanishes only on its kernel; evaluating
-    the order relations at kernel vectors gives the inclusions. The operator $Q$ is
-    positive, since $mQ\ge\kappa P\ge0$. On the common orthogonal complement of the
-    kernel, Lemma~\ref{lem:gap_eigenvalue_forms} gives
-    $\operatorname{Re}\langle v,Pv\rangle\ge\gamma\lVert v\rVert^2$, hence
-    $m\operatorname{Re}\langle v,Qv\rangle\ge\kappa\gamma\lVert v\rVert^2$, and
-    Lemma~\ref{lem:gap_eigenvalue_forms} again gives the eigenvalue bound for $Q$.
+    The quadratic form of a positive operator vanishes only on its kernel, which gives the inclusions. Here
+    $mQ\ge\kappa P\ge0$, and by Lemma~\ref{lem:gap_eigenvalue_forms}
+    $m\operatorname{Re}\langle v,Qv\rangle\ge\kappa\operatorname{Re}\langle v,Pv\rangle
+    \ge\kappa\gamma\lVert v\rVert^2$ for $v\perp\ker P=\ker Q$; use the lemma again for $Q$.
 \end{proof}
 
 \begin{lemma}[Gap transfer from a positively weighted sum]
@@ -246,15 +231,10 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
     $\gamma\|v\|\leq\|Pv\|$ for every $v\perp\ker P$, then
     $\gamma\|v\|\leq\|Qv\|$ for every $v\perp\ker Q$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The nonnegative quadratic forms of the $P_i$ and strict positivity
-    of the weights imply that both kernels are $\bigcap_i\ker P_i$.
-    Since $Q-P=\sum_i(1-w_i)P_i\geq0$, the quadratic form of $Q$ is at
-    least that of $P$. The norm gap of $P$ yields the quadratic-form
-    bound $\gamma\|v\|^2$ on the common kernel complement by expanding
-    in a positive spectral basis. Cauchy--Schwarz then gives the norm
-    gap of $Q$.
+\begin{proof}\leanok
+    As $P_i\ge0$ and $w_i>0$, both kernels are $\bigcap_i\ker P_i$, and $Q-P=\sum_i(1-w_i)P_i\geq0$. By a
+    spectral basis the norm gap of $P$ gives
+    $\gamma\|v\|^2\le\langle v,Pv\rangle\le\langle v,Qv\rangle\le\|v\|\|Qv\|$ on the complement of the kernel.
 \end{proof}
 
 \subsection{Reducing projections}
@@ -273,12 +253,8 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
     commuting orthogonal projections, then $1-RCP\le(1-P)+(1-R)+(1-C)$.
 \end{lemma}
 \begin{proof}\leanok
-    The identity $\langle Tu,w\rangle=\langle u,Tw\rangle$ makes $S^\perp$ invariant
-    under $T$ as well, so $TP_S=P_ST$. For commuting $P,Q$ the product $PQ$ is
-    symmetric and idempotent, and
-    $(1-P)+(1-Q)-(1-PQ)=(1-P)(1-Q)\ge0$ as a product of commuting orthogonal
-    projections. For three projections, $RC$ is an orthogonal projection commuting
-    with $P$, so $1-RCP\le(1-RC)+(1-P)\le(1-R)+(1-C)+(1-P)$.
+    As $T$ is symmetric, it also preserves $S^\perp$. For commuting $P,Q$ the product $PQ$ is symmetric and
+    idempotent, and $(1-P)+(1-Q)-(1-PQ)=(1-P)(1-Q)\ge0$. Apply this to $RC$ and $P$, and to $R$ and $C$.
 \end{proof}
 
 \begin{lemma}[The kernel from a reducing projection]
@@ -318,21 +294,16 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:gap_reducing_projection_kernel, lem:gap_eigenvalue_forms}
-    If $Qv=0$, then $\lVert v\rVert^2=\langle(1-Q)v,v\rangle\le2\operatorname{Re}\langle
-        Hv,v\rangle$. For the gap, $\ker H=\ker K$ by
-    Lemma~\ref{lem:gap_reducing_projection_kernel}, and $Q$ fixes this kernel. Let
-    $v\perp\ker H$ and write $v=x+y$ with $x=Qv$ and $y=(1-Q)v$. Then $x\perp\ker K$,
-    since $\langle x,w\rangle=\langle v,Qw\rangle=\langle v,w\rangle=0$ for
-    $w\in\ker K$, and the cross terms vanish because $Q$ commutes with $H$. Since
-    $Hx=HQv=KQv=Kx$ and the gap $\delta$ of $K\ge0$ above its kernel bounds its
-    quadratic form on $(\ker K)^\perp$ (Lemma~\ref{lem:gap_eigenvalue_forms}),
+    If $Qv=0$, then $\lVert v\rVert^2=\langle(1-Q)v,v\rangle\le2\operatorname{Re}\langle Hv,v\rangle$. For the
+    gap, $\ker H=\ker K$ by Lemma~\ref{lem:gap_reducing_projection_kernel}, and $Q$ fixes it. For
+    $v\perp\ker H$ let $x=Qv$ and $y=(1-Q)v$. Then $x\perp\ker K$, $Hx=HQv=KQv=Kx$, and the cross terms vanish
+    as $Q$ commutes with $H$. By Lemma~\ref{lem:gap_eigenvalue_forms} for $K$ and then for $H$,
     \begin{align*}
         \operatorname{Re}\langle Hv,v\rangle
         =\operatorname{Re}\langle Kx,x\rangle+\operatorname{Re}\langle Hy,y\rangle
         \ge\delta\lVert x\rVert^2+\tfrac12\lVert y\rVert^2
-        \ge\min(\delta,1/2)\lVert v\rVert^2,
+        \ge\min(\delta,1/2)\lVert v\rVert^2.
     \end{align*}
-    and Lemma~\ref{lem:gap_eigenvalue_forms} gives the gap of $H$ above its kernel.
 \end{proof}
 
 \subsection{Isometries}
@@ -352,20 +323,12 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
     and let $P$ on $E$ and $Q$ on $F$ satisfy $Q=UPU^{-1}$. Then $UPx=QUx$,
     $\ker Q=U(\ker P)$ and $(\ker Q)^\perp=U((\ker P)^\perp)$. For every $\delta\in\R$,
     $\delta$ is a norm gap of $P$ if and only if it is a norm gap of $Q$, and $P$ and $Q$
-    have the same eigenvalues. Neither finite dimension nor positivity is needed for
-    these statements. If $E$ and $F$ are finite-dimensional, then $U$ conjugates the
+    have the same eigenvalues. If $E$ and $F$ are finite-dimensional, then $U$ conjugates the
     orthogonal projection onto $\ker P$ to the orthogonal projection onto $\ker Q$.
 \end{lemma}
 \begin{proof}\leanok
-    Substituting $Ux$ in the conjugation gives $UPx=QUx$. Injectivity of $U$
-    identifies kernel membership, and surjectivity gives the kernel equality. The
-    identity $\langle Uz,Ux\rangle=\langle z,x\rangle$ identifies the orthogonal
-    complements, and applying the norm estimate at $x$ and at $Ux$, with
-    $\lVert Ux\rVert=\lVert x\rVert$, gives the equivalence. The map $U$ carries an
-    eigenvector of $P$ to an eigenvector of $Q$ with the same eigenvalue, and $U^{-1}$
-    carries them back. Finally, the orthogonal projection onto the image $U(\ker P)$ of a
-    subspace under a surjective isometry is $U$ composed with the projection onto
-    $\ker P$ and with $U^{-1}$.
+    Evaluate $Q=UPU^{-1}$ at $Ux$. As $U$ is bijective and preserves inner products, it carries kernels,
+    orthogonal complements, norm estimates, eigenvectors and the projection onto $\ker P$ to those of $Q$.
 \end{proof}
 
 \begin{lemma}[Projection onto an isometric image]
@@ -405,13 +368,10 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
         \ker K            & =U^{-1}(\ker H)=U^*(\ker H), &
         U((\ker K)^\perp) & \subseteq(\ker H)^\perp.
     \end{align*}
-    Neither surjectivity of $U$ nor symmetry of $H$ is needed.
 \end{lemma}
 \begin{proof}\leanok
-    Combining $U^*U=1$ with the commutation gives $UK=UU^*HU=HU$ and
-    $KU^*=U^*HUU^*=U^*H$. Injectivity of $U$ gives $\ker K=U^{-1}(\ker H)$. The second
-    identity maps $\ker H$ into $\ker K$, and $v=U^*(Uv)$ gives the reverse inclusion
-    in $U^*(\ker H)$. If $v\perp\ker K$ and $w\in\ker H$, then
+    As $U^*U=1$, $UK=UU^*HU=HU$ and $KU^*=U^*HUU^*=U^*H$. So $\ker K=U^{-1}(\ker H)$, $U^*$ maps $\ker H$ into
+    $\ker K$, and $v=U^*(Uv)$. If $v\perp\ker K$ and $w\in\ker H$, then
     $\langle w,Uv\rangle=\langle U^*w,v\rangle=0$.
 \end{proof}
 
@@ -447,8 +407,6 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
     put $h=1-P_S$ and $Q=P_F$. Then $QP_S=P_SQ=P_S$, $Qh=hQ$ and $1-Q\le h$; also
     $hv=v$ for $v\in F^\perp$, and
     $\lVert P_{F^\perp}v\rVert^2\le\operatorname{Re}\langle hv,v\rangle$ for every $v$.
-    Equivalently, $h-(1-Q)\ge0$, so the quadratic form of $1-Q$ is bounded by that
-    of $h$ at every vector.
 \end{lemma}
 \begin{proof}\leanok
     Projection onto $F$ fixes $S$, which gives $QP_S=P_S$; taking adjoints gives
@@ -479,13 +437,9 @@ $\ker H\neq0$ it is the gap at energy $0$ of Theorem~\ref{thm:hamiltonians_kerne
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:gap_supported_projection, lem:gap_isometric_image_projection}
-    Lemma~\ref{lem:gap_isometric_image_projection} with $G=E$ gives
-    $P_{\operatorname{ran}U}=UU^*$, and Lemma~\ref{lem:gap_supported_projection} with
-    $F=\operatorname{ran}U$ gives the commutation. The identities $U^*U=1$ and
-    $S\subseteq\operatorname{ran}U$ give $U(U^*S)=S$. By
-    Lemma~\ref{lem:gap_isometric_image_projection}, $P_S=P_{U(U^*S)}=UP_{U^*S}U^*$;
-    multiplying by $U^*$ on the left and $U$ on the right gives $U^*P_SU=P_{U^*S}$,
-    and its complement and kernel follow.
+    By Lemma~\ref{lem:gap_isometric_image_projection} $P_{\operatorname{ran}U}=UU^*$, which commutes with
+    $1-P_S$ by Lemma~\ref{lem:gap_supported_projection}. As $S\subseteq\operatorname{ran}U$, $U(U^*S)=S$, so
+    $P_S=UP_{U^*S}U^*$ by the first lemma, and $U^*P_SU=P_{U^*S}$.
 \end{proof}
 
 Let $U:E\to F$ be an isometry of finite-dimensional complex inner product spaces, $K$ an
@@ -501,7 +455,7 @@ Write $q_H(y)=\operatorname{Re}\langle Hy,y\rangle$, and likewise $q_K$.
     \lean{LinearIsometry.ker_eq_map_of_intertwines_of_inactive_bound}
     \leanok
     If $HU=UK$, $c>0$, and $c\lVert y\rVert^2\le q_H(y)$ whenever $U^*y=0$, then
-    $\ker H=U(\ker K)$. No symmetry or positivity is needed.
+    $\ker H=U(\ker K)$.
 \end{lemma}
 \begin{proof}\leanok
     If $Hv=0$, the decomposition~(\ref{eq:gap_inclusion_split}) gives $Hy=-UKx$, so
@@ -517,8 +471,7 @@ Write $q_H(y)=\operatorname{Re}\langle Hy,y\rangle$, and likewise $q_K$.
     \leanok
     Suppose $H$ is symmetric, $HU=UK$, $\delta,c\in\R$, $\delta\lVert x\rVert^2\le
         q_K(x)$ for $x\perp\ker K$, and $c\lVert y\rVert^2\le q_H(y)$ whenever $U^*y=0$.
-    Then $\min\{\delta,c\}\lVert v\rVert^2\le q_H(v)$ for $v\perp\ker H$. Neither
-    constant needs to be nonnegative. In particular, on finite-dimensional spaces, if $K$
+    Then $\min\{\delta,c\}\lVert v\rVert^2\le q_H(v)$ for $v\perp\ker H$. In particular, on finite-dimensional spaces, if $K$
     has gap $\delta$ above its kernel, then $H$ has gap $\min\{\delta,c\}$ above its
     kernel.
 \end{lemma}
@@ -542,8 +495,7 @@ Write $q_H(y)=\operatorname{Re}\langle Hy,y\rangle$, and likewise $q_K$.
     \lean{LinearEquiv.ker_adjoint_congruence}
     \leanok
     Let $e:E\to F$ be an invertible linear map of finite-dimensional complex Hilbert
-    spaces and $P$ an operator on $F$. Then $\ker(e^*Pe)=e^{-1}(\ker P)$. No
-    positivity is needed.
+    spaces and $P$ an operator on $F$. Then $\ker(e^*Pe)=e^{-1}(\ker P)$.
 \end{lemma}
 \begin{proof}\leanok
     If $e^*Pev=0$, then $\langle Pev,Pev\rangle=\langle e^*Pev,e^{-1}Pev\rangle=0$,
@@ -562,19 +514,15 @@ Write $q_H(y)=\operatorname{Re}\langle Hy,y\rangle$, and likewise $q_K$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:gap_congruence_kernel}
-    The quadratic form of $Q$ is $\langle Qv,v\rangle=\langle Pev,ev\rangle$, so
-    $Q\ge0$, and Lemma~\ref{lem:gap_congruence_kernel} gives the kernel. Let
-    $v\perp\ker Q$, and split $ev=P_{\ker P}ev+w$ with $w\perp\ker P$. The vector
-    $u=e^{-1}P_{\ker P}ev$ lies in $\ker Q$, so $v\perp u$ and $e^{-1}w=v-u$; hence
-    $\lVert v\rVert\le\lVert v-u\rVert=\lVert e^{-1}w\rVert\le C\lVert w\rVert$.
-    Since $Pev=Pw$,
+    As $\langle Qv,v\rangle=\langle Pev,ev\rangle$, $Q\ge0$; Lemma~\ref{lem:gap_congruence_kernel} gives its
+    kernel. For $v\perp\ker Q$ let $ev=P_{\ker P}ev+w$. Then $u=e^{-1}P_{\ker P}ev\in\ker Q$, so $v\perp u$ and
+    $\lVert v\rVert\le\lVert v-u\rVert=\lVert e^{-1}w\rVert\le C\lVert w\rVert$. As $Pev=Pw$ and
+    $w\perp\ker P$,
     \begin{align*}
         \tfrac{\delta}{C^2}\lVert v\rVert^2\le\delta\lVert w\rVert^2
         \le\operatorname{Re}\langle Pw,w\rangle=\operatorname{Re}\langle Qv,v\rangle
-        \le\lVert Qv\rVert\lVert v\rVert,
+        \le\lVert Qv\rVert\lVert v\rVert.
     \end{align*}
-    where the second inequality is the quadratic form of the positive operator $P$ on
-    $(\ker P)^\perp$. Dividing by $\lVert v\rVert$ gives the norm gap.
 \end{proof}
 
 \subsection{Uniform gaps on compact sets}
@@ -592,7 +540,7 @@ Write $q_H(y)=\operatorname{Re}\langle Hy,y\rangle$, and likewise $q_K$.
     $\delta_x\lVert v\rVert\le\lVert H_N(y)v\rVert$ whenever $y\in U_x$, $N\ge N_x$ and
     $v\in V_N(y)$. Then one $\delta>0$ and one $N_0$ give
     $\delta\lVert v\rVert\le\lVert H_N(x)v\rVert$ for every $x\in S$, $N\ge N_0$ and
-    $v\in V_N(x)$. The maps need not be linear. This is the norm form of the
+    $v\in V_N(x)$. This is the norm form of the
     compactness argument of~\cite[Appendix~A]{Schuch2011Phases}.
 \end{lemma}
 \begin{proof}\leanok
@@ -609,18 +557,15 @@ Write $q_H(y)=\operatorname{Re}\langle Hy,y\rangle$, and likewise $q_K$.
     Let $E$ be a finite-dimensional complex Hilbert space, and let $x\mapsto H_x$ be a
     continuous family of operators on $E$ such that the orthogonal projection onto
     $\ker H_x$ is continuous in $x$. For every compact parameter set $S$ there is
-    $\delta>0$ that is a norm gap of $H_x$ for every $x\in S$. No positivity or
-    symmetry is required. This is the step of~\cite[Appendix~A, lines
+    $\delta>0$ that is a norm gap of $H_x$ for every $x\in S$. This is the step of~\cite[Appendix~A, lines
         2575--2578]{Schuch2011Phases} that makes a gap uniform over a compact set.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:gap_orthogonal_kernel, lem:kernel_gap_perturbation,
         lem:compact_uniform_pos_nat_bounds}
-    By Lemma~\ref{lem:gap_orthogonal_kernel}, each $H_x$ has a positive norm gap.
-    By Lemma~\ref{lem:kernel_gap_perturbation}, half of it is a norm gap of $H_y$ for
-    all $y$ near $x$, by continuity of the operator and of its kernel projection.
-    Lemma~\ref{lem:compact_uniform_pos_nat_bounds} gives one positive constant on
-    $S$.
+    Each $H_x$ has a norm gap by Lemma~\ref{lem:gap_orthogonal_kernel}, and half of it is one of $H_y$ for
+    $y$ near $x$ by Lemma~\ref{lem:kernel_gap_perturbation}. Use
+    Lemma~\ref{lem:compact_uniform_pos_nat_bounds}.
 \end{proof}
 
 \subsection{Products of commuting projections}
@@ -641,6 +586,22 @@ Write $q_H(y)=\operatorname{Re}\langle Hy,y\rangle$, and likewise $q_K$.
     hence $\operatorname{ran}D\subseteq\ker\sum_iP_i$. Conversely, if $\sum_iP_iv=0$,
     then $\sum_i\lVert P_iv\rVert^2=0$, so $P_iv=0$ for every $i$, and $Dv=v$. A
     product of commuting idempotents is idempotent.
+\end{proof}
+
+\begin{lemma}[Union bound for commuting projections]
+    \label{lem:gap_commuting_projection_union_bound}
+    \lean{IsStarProjection.list_prod, IsStarProjection.one_sub_list_prod_le}
+    \leanok
+    Let $P_1,\dots,P_N$ be pairwise commuting projections in a star-ordered ring, for
+    example orthogonal projections on a finite-dimensional complex inner product space.
+    Then $P_1\cdots P_N$ is a projection and
+    \[
+        1-P_1P_2\cdots P_N\le\sum_{i=1}^N(1-P_i).
+    \]
+\end{lemma}
+\begin{proof}\leanok
+    For commuting projections $P$ and $R$, $PR$ and $(1-P)(1-R)$ are projections, so
+    $1-PR=(1-P)+(1-R)-(1-P)(1-R)\le(1-P)+(1-R)$. Induct with $R=P_2\cdots P_N$.
 \end{proof}
 
 \section{Nachtergaele's martingale method}
@@ -685,11 +646,8 @@ treats the argument for an abstract decreasing family of projections.
     source, $\sum_{n=0}^{N}E_n=1$.
 \end{lemma}
 \begin{proof}\leanok
-    If $m\le n$, nestedness and orthogonality give $G_mG_n=G_nG_m=G_n$. Hence
-    $E_n^2=(G_n-G_{n+1})^2=G_n-G_{n+1}=E_n$ and $E_mE_n=0$ for $m\neq n$, and
-    $E_n^*=E_n$ because $G_n$ and $G_{n+1}$ are symmetric. The orthogonality of the
-    images follows from $\langle E_mx,E_ny\rangle=\langle x,E_mE_ny\rangle$, and the
-    sum telescopes.
+    For $m\le n$, $G_mG_n=G_nG_m=G_n$. So $E_n^2=G_n-G_{n+1}=E_n=E_n^*$, and $E_mE_n=0$ for $m\neq n$, which
+    gives $\langle E_mx,E_ny\rangle=\langle x,E_mE_ny\rangle=0$. The sum telescopes.
 \end{proof}
 
 \begin{lemma}[Truncated reconstruction]
@@ -772,10 +730,8 @@ treats the argument for an abstract decreasing family of projections.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:martingale_differences}
-    For an index outside the window, $E_mQE_n=QE_mE_n=0$ by
-    Lemma~\ref{lem:martingale_differences}, since $m\neq n$. Hence only
-    $n-l\le m\le n$ remains, and $n<N$ places these indices in the range of the sum.
-    Symmetry of $E_m$ gives $\langle v,E_mQE_nv\rangle=\langle E_mv,QE_nv\rangle$.
+    Outside the window $E_mQE_n=QE_mE_n=0$ by Lemma~\ref{lem:martingale_differences}. For $n<N$ the window lies
+    in the range of the sum. Finally $\langle v,E_mQE_nv\rangle=\langle E_mv,QE_nv\rangle$.
 \end{proof}
 
 \begin{lemma}[Weighted inner-product estimate]
@@ -799,8 +755,7 @@ treats the argument for an abstract decreasing family of projections.
     \leanok
     Let $P$ be an orthogonal projection on a complex inner product space and $Q$ a
     bounded operator from that space to another with $\lVert QP\rVert\le\epsilon$.
-    Then $\lVert QPv\rVert^2\le\epsilon^2\lVert Pv\rVert^2$ for every $v$; the case
-    $\epsilon=0$ is included. This is the form of condition C3
+    Then $\lVert QPv\rVert^2\le\epsilon^2\lVert Pv\rVert^2$ for every $v$. This is the form of condition C3
     of~\cite[lines 1083--1094]{Nachtergaele1996Spectral} used at lines 1240--1249.
 \end{lemma}
 \begin{proof}\leanok
@@ -825,15 +780,10 @@ treats the argument for an abstract decreasing family of projections.
     are omitted on the left.
 \end{lemma}
 \begin{proof}\leanok
-    With $k=n-m$, each pair in the double sum has $0\le k\le l$. For fixed $k$, the map
-    $n\mapsto n-k$ is injective with image in $\{0,\dots,N-1\}$, so nonnegativity bounds
-    its contribution by $\sum_{m=0}^{N-1}a_m$; summing over the $l+1$ values of $k$
-    gives~(\ref{eq:martingale_moving_window}). This is the count after \textup{Enpsi2}
-    in the proof of~\cite[Theorem~2.1(i), lines 1220--1255]{Nachtergaele1996Spectral}:
-    for $a_m=\lVert E_m\psi\rVert^2$, each term occurs in at most $l+1$ windows. For
-    (\ref{eq:martingale_moving_window_threshold}), replace $a_m$ by the sequence that
-    vanishes below $n_0-l$ and agrees with $a_m$ from there on; every window with
-    $n\ge n_0$ is unchanged, and~(\ref{eq:martingale_moving_window}) applies.
+    Each $a_m$ occurs only in the at most $l+1$ windows with $m\le n\le m+l$, as
+    in~\cite[Theorem~2.1(i), lines 1220--1255]{Nachtergaele1996Spectral}.
+    For~(\ref{eq:martingale_moving_window_threshold}) replace $a_m$ by zero for $m<n_0-l$, which changes no
+    window with $n\ge n_0$.
 \end{proof}
 
 \begin{theorem}[The energy estimate above a threshold]
@@ -883,32 +833,23 @@ treats the argument for an abstract decreasing family of projections.
     \uses{lem:martingale_reconstruction, lem:martingale_pythagorean,
         lem:martingale_outside_window, lem:martingale_weighted_inner,
         lem:martingale_c3_projection, lem:martingale_moving_window}
-    Put $P=\sum_{n=n_0}^{N-1}\lVert E_nv\rVert^2$ and
-    $S=\sum_{m=n_0-l}^{n_0-1}\lVert E_mv\rVert^2$. The reconstruction
-    $v=\sum_{n=0}^{N-1}E_nv$ of Lemma~\ref{lem:martingale_reconstruction} and the
-    cancellation~(\ref{eq:martingale_outside_window}) reduce the identity
-    \textup{Enpsi} at each index $n_0\le n<N$ to the window $n-l\le m\le n$. Put
-    $s=\sqrt{l+1}$, $c=1-\epsilon_ls$ and $w_n=\sum_{m=n-l}^{n}E_mv$. The first inner
-    product in \textup{Enpsi} is bounded by Lemma~\ref{lem:martingale_weighted_inner}
-    with weight $c$ and C2. By Lemma~\ref{lem:martingale_c3_projection} and C3, the
-    second is at most
+    Put $P=\sum_{n=n_0}^{N-1}\lVert E_nv\rVert^2$, $S=\sum_{m=n_0-l}^{n_0-1}\lVert E_mv\rVert^2$,
+    $s=\sqrt{l+1}$, $c=1-\epsilon_ls$ and $w_n=\sum_{m=n-l}^{n}E_mv$. In the identity \textup{Enpsi}, reduced to
+    the window by Lemma~\ref{lem:martingale_reconstruction} and~(\ref{eq:martingale_outside_window}), bound the
+    first inner product by Lemma~\ref{lem:martingale_weighted_inner} with weight $c$ and C2, the second by
+    Lemma~\ref{lem:martingale_c3_projection} and C3:
     \begin{align*}
         \epsilon_l\lVert w_n\rVert\lVert E_nv\rVert
         \le\frac{\epsilon_l}{2s}\lVert w_n\rVert^2+\frac{\epsilon_ls}2\lVert E_nv\rVert^2.
     \end{align*}
-    Sum over $n_0\le n<N$. Lemma~\ref{lem:martingale_pythagorean} splits each window norm
-    into its summands, and~(\ref{eq:martingale_moving_window_threshold}) bounds the double
-    sum by $s^2(S+P)$. With C1 this gives
+    Sum over $n_0\le n<N$. As $\sum_n\lVert w_n\rVert^2\le s^2(S+P)$ by Lemma~\ref{lem:martingale_pythagorean}
+    and~(\ref{eq:martingale_moving_window_threshold}), C1 gives
     \begin{align*}
         (1-\epsilon_ls)P
-        \le\frac{d_{l+1}}{c\,\gamma_{l+1}}\operatorname{Re}\langle Hv,v\rangle+\epsilon_lsS,
+        \le\frac{d_{l+1}}{c\,\gamma_{l+1}}\operatorname{Re}\langle Hv,v\rangle+\epsilon_lsS.
     \end{align*}
-    and multiplying by $c\,\gamma_{l+1}/d_{l+1}$
-    gives~(\ref{eq:martingale_threshold_estimate}). For $\epsilon_l>0$ these are the
-    source's weights $c_1=1-\epsilon_l\sqrt{l+1}$ and $c_2=\epsilon_l/\sqrt{l+1}$. The
-    source requires $c_2>0$, which excludes $\epsilon_l=0$; taking $\epsilon_l$ out of
-    the second inner product before the weighted estimate covers this case as well. This
-    local fix of the zero constant is recorded
+    Multiply by $c\,\gamma_{l+1}/d_{l+1}$. The source's weight $c_2=\epsilon_l/\sqrt{l+1}$ excludes $\epsilon_l=0$;
+    taking $\epsilon_l$ out first, as here, covers it. This local fix is recorded
     in~\cite{gap:nachtergaele96_theorem_2_1_lower_endpoint}.
 \end{proof}
 
@@ -936,13 +877,11 @@ treats the argument for an abstract decreasing family of projections.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:martingale_threshold_estimate, lem:martingale_norm_decomposition}
-    Condition C1 on $n_0\le n<N$ follows: its upper bound by subtracting the sum over
-    $l\le n<n_0$, nonnegative by C1 at the volume $\Lambda_{n_0}$, and its nonnegativity
-    termwise from C2. The correction in~(\ref{eq:martingale_threshold_estimate}) is a
-    sum of squared norms of martingale differences with index below $n_0$, hence zero.
-    Lemma~\ref{lem:martingale_norm_decomposition} splits $\lVert v\rVert^2$ into the sum
-    over $n<n_0$, which is zero for the same reason, and the martingale mass above the
-    threshold, which is therefore $\lVert v\rVert^2$.
+    C1 holds on $n_0\le n<N$: subtract the sum over $l\le n<n_0$, nonnegative by C1 at $\Lambda_{n_0}$, and
+    use C2 for the lower bound. As $E_nv=0$ for $n<n_0$, the correction
+    in~(\ref{eq:martingale_threshold_estimate}) vanishes, and by
+    Lemma~\ref{lem:martingale_norm_decomposition} the martingale mass above the threshold is
+    $\lVert v\rVert^2$.
 \end{proof}
 
 \begin{theorem}[The source conditions on their own ranges do not give the estimate]
@@ -973,33 +912,18 @@ treats the argument for an abstract decreasing family of projections.
     in~\cite{gap:nachtergaele96_theorem_2_1_lower_endpoint}.
 \end{theorem}
 \begin{proof}\leanok
-    We exhibit data satisfying every hypothesis, for $l=0$, $n_0=1$, $N=k+1$,
-    $\gamma_1=d_1=1$ and $\epsilon_0=0$, with
+    Let $l=0$, $n_0=1$, $N=k+1$, $\gamma_1=d_1=1$ and $\epsilon_0=0$. We give data, diagonal in an orthonormal
+    basis $e_0,\dots,e_{k+1}$, with
     \begin{align}
         \operatorname{Re}\langle H_{\Lambda_N}v,v\rangle=\tfrac12\lVert v\rVert^2
         <\frac{\gamma_1}{d_1}(1-\epsilon_0)^2\lVert v\rVert^2.
         \label{eq:martingale_lower_endpoint}
     \end{align}
-    Fix an orthonormal basis $e_0,\dots,e_{k+1}$ in which every operator is diagonal;
-    the first $N=k+1$ vectors carry the single excitations of a chain of $N$ sites and
-    the last its ground state. Let $G_n$ have weight $1$ at $e_i$ when $n\le i$ and $0$
-    otherwise. Then $G_0=1$, $G_{N+1}=0$, every $G_n$ with $n\le N$ retains $e_{k+1}$,
-    $G_N$ is the projection onto $e_{k+1}$, and $E_n$ is the projection onto $e_n$ for
-    $n<N$. Let $c_0=\tfrac12$, $c_i=1$ for $1\le i\le k$ and $c_{k+1}=0$; let
-    $H_{\Lambda_M}$ have weight $c_i$ at $e_i$ when $i<M$ and $0$ otherwise, let $H_n$
-    have weight $c_n$ at $e_n$ and $0$ elsewhere, and let $Q_n=1-E_n$, nonzero since the
-    dimension is at least two. Diagonality gives the commutations, and $Q_nE_n=0$ gives
-    C3 with $\epsilon_0=0$. The sum of the $H_n$ over $0\le n<M$ is $H_{\Lambda_M}$, and
-    the weights are nonnegative, so C1 holds at every volume with $d_1=1$. Since
-    $c_i\neq0$ for $i\le k$, the kernel of $H_{\Lambda_M}$ is spanned by the $e_i$ with
-    $i\ge M$ when $M\le N$, which is $\operatorname{ran}G_M$, and the kernel of $H_n$
-    is spanned by the $e_i$ with $i\neq n$, which is $\operatorname{ran}Q_n$. For
-    $1\le n<N$, $c_n=1$, so $\lVert(1-Q_n)x\rVert^2=\lVert E_nx\rVert^2=
-        \operatorname{Re}\langle H_nx,x\rangle$, which is C2 with $\gamma_1=1$. The vector
-    $v=e_0$ is orthogonal to $\operatorname{ran}G_N=\C e_{k+1}$, and
-    $\operatorname{Re}\langle H_{\Lambda_N}v,v\rangle=c_0=\tfrac12$ while
-    $\lVert v\rVert=1$, which is~(\ref{eq:martingale_lower_endpoint}). The whole
-    martingale mass of $v$ sits at $n=0$, which C1 covers while C2 and C3 exclude it.
+    Let $G_n$ project onto the span of the $e_i$ with $i\ge n$, so $E_n$ projects onto $e_n$ for $n<N$. Let
+    $H_n=c_nE_n$ with $c_0=\tfrac12$ and $c_n=1$ for $1\le n\le k$, $H_{\Lambda_M}=\sum_{n<M}H_n$ and
+    $Q_n=1-E_n$. Then $d_1=1$ in C1, C2 is an equality for $n\ge1$, and $Q_nE_n=0$ is C3. The kernels are right, as
+    $c_n\ne0$. The vector $v=e_0$ has energy $\tfrac12$: its martingale mass sits at $n=0$, which C2 and C3
+    exclude.
 \end{proof}
 
 \begin{theorem}[The energy estimate on the full range]
@@ -1060,17 +984,12 @@ treats the argument for an abstract decreasing family of projections.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:gap_quadratic_form_to_norm, lem:gap_eigenvalue_forms}
-    If $z\in U\cap V$ and $z\perp W$, then $\lVert z\rVert=\lVert(P_W-P_UP_V)z\rVert\le
-        c\lVert z\rVert$, hence $z=0$; subtracting $P_Wv$ from $v\in U\cap V$ shows
-    $W=U\cap V$. Put $L=(1-P_U)+(1-P_V)$. The projection defect bounds the cosine of the
-    Friedrichs angle between $U$ and $V$ by $c$, and the anticommutator inequality for
-    the complementary projections gives $L^2\ge(1-c)L$, with $\ker L=U\cap V=W$.
-    Lemma~\ref{lem:gap_quadratic_form_to_norm} gives
-    $(1-c)\lVert v\rVert^2\le\langle Lv,v\rangle$ for $v\perp W$, and $\kappa L\le H$
-    with the Cauchy--Schwarz inequality gives
-    $\kappa(1-c)\lVert v\rVert^2\le\langle Hv,v\rangle\le\lVert Hv\rVert\lVert v\rVert$.
-    Since $L\ge0$ and $\kappa\ge0$, also $H\ge\kappa L\ge0$, and
-    Lemma~\ref{lem:gap_eigenvalue_forms} turns the norm gap into the gap above the kernel.
+    If $z\in U\cap V$ and $z\perp W$, then $\lVert z\rVert=\lVert(P_W-P_UP_V)z\rVert\le c\lVert z\rVert$, so
+    $W=U\cap V=\ker L$ for $L=(1-P_U)+(1-P_V)$. The cosine of the Friedrichs angle between $U$ and $V$ is at
+    most $c$, so $L^2\ge(1-c)L$ by the anticommutator inequality for the complementary projections. By
+    Lemma~\ref{lem:gap_quadratic_form_to_norm} and $0\le\kappa L\le H$,
+    $\kappa(1-c)\lVert v\rVert^2\le\kappa\langle Lv,v\rangle\le\langle Hv,v\rangle$ for $v\perp W$; use
+    Lemma~\ref{lem:gap_eigenvalue_forms}.
 \end{proof}
 
 \begin{lemma}[Ground-space subtraction in the commutator gap estimate]
@@ -1126,9 +1045,8 @@ treats the argument for an abstract decreasing family of projections.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:martingale_ground_projection_commutator_gap}
-    For all sufficiently large $n$, (\ref{eq:martingale_ground_commutator}) gives the
-    inequality before taking limits. Its left side tends to $\gamma(a-0)=\gamma a$ and
-    its right side to $e$, and the order of $\R$ is closed.
+    Pass to the limit in (\ref{eq:martingale_ground_commutator}), whose left side tends to
+    $\gamma(a-0)$ and whose right side to $e$.
 \end{proof}
 
 \begin{corollary}[Limiting gap for one-dimensional ground spaces]
@@ -1146,9 +1064,7 @@ treats the argument for an abstract decreasing family of projections.
 \end{corollary}
 \begin{proof}\leanok
     \uses{lem:martingale_ground_projection_commutator_gap}
-    The rank-one projection formula makes the subtracted term the squared absolute
-    value of the mean, which tends to zero, so the finite-volume estimate passes to the
-    limit.
+    The subtracted term is now $\lvert\langle\psi_n,X_n\psi_n\rangle\rvert^2$, which tends to zero.
 \end{proof}
 
 \subsection{Overlaps with a sum of subspaces}
@@ -1212,10 +1128,9 @@ of the martingale method is reduced to the pairwise overlaps of the sectors.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:martingale_overlap_sum}
-    The overlap bounds give $\lVert P_{\sum_iU_i}-\sum_iP_{U_i}\rVert\leq\delta/(1-\delta)$, and the
-    same for the families $V$ and $W$, and they bound the off-diagonal terms of
-    $\bigl(\sum_iP_{U_i}\bigr)\bigl(\sum_jP_{V_j}\bigr)$ by $\delta/(1-\delta)^2$. Replace the
-    three projections onto sums by the sums of projections and collect the errors.
+    The overlaps give $\lVert P_{\sum_iU_i}-\sum_iP_{U_i}\rVert\leq\delta/(1-\delta)$, also for $V$ and $W$,
+    and bound the off-diagonal terms of $\bigl(\sum_iP_{U_i}\bigr)\bigl(\sum_jP_{V_j}\bigr)$ by
+    $\delta/(1-\delta)^2$. Replace the projections onto sums by the sums of projections.
 \end{proof}
 
 \section{Sweeps of projections}
@@ -1243,14 +1158,11 @@ of the martingale method is reduced to the pairwise overlaps of the sectors.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:detectability_lemma}
-    The detectability lemma, Theorem~\ref{thm:detectability_lemma}, gives
-    $\langle Dv,\sum_i\Pi_iDv\rangle\le d^2(\lVert v\rVert^2-\lVert Dv\rVert^2)$. Each
-    factor $1-\Pi_i$ is symmetric and fixes $\Omega$, so $D\Omega=\Omega$, $D^*\Omega=
-        \Omega$, and $Dv\perp\Omega$; the left side is therefore at least
-    $\gamma\lVert Dv\rVert^2$. Adding $(2d+1)\lVert Dv\rVert^2\le(2d+1)\lVert v\rVert^2$,
-    which holds because $D$ is a product of orthogonal projections, gives the first
-    bound. Since $D$ preserves the orthogonal complement of $\Omega$, the second bound
-    follows by induction on $t$.
+    By Theorem~\ref{thm:detectability_lemma}
+    $\langle Dv,\sum_i\Pi_iDv\rangle\le d^2(\lVert v\rVert^2-\lVert Dv\rVert^2)$. Each $1-\Pi_i$ is symmetric
+    and fixes $\Omega$, so $D\Omega=D^*\Omega=\Omega$ and $Dv\perp\Omega$, and the left side is at least
+    $\gamma\lVert Dv\rVert^2$. Add $(2d+1)\lVert Dv\rVert^2\le(2d+1)\lVert v\rVert^2$. The second bound follows
+    by induction on $t$.
 \end{proof}
 
 \begin{lemma}[Range projections of positive local terms]
@@ -1270,6 +1182,13 @@ of the martingale method is reduced to the pairwise overlaps of the sectors.
     $x\le Jf(x)$, so $A\le J\Pi_A$. Corollary~\ref{cor:sites_cfc_support} shows that
     $f(A)$ is supported on $D$.
 \end{proof}
+
+\begin{tntensors}
+    \tndeclare{S_{am},S_{mb}}{gate, blue, wide=2}
+    \tndeclare{1-h_0,1-h_1}{gate, blue, wide=2}
+    \tndeclare{P,1-P}{gate, green, wide=3}
+    \tndeclare{O_a,O_b}{gate, red}
+\end{tntensors}
 
 \section{Commuting parent Hamiltonians on three regions}
 \label{sec:martingale_commuting_parent}
@@ -1308,11 +1227,9 @@ $V\setminus a=m\cup b$. This section restates~\cite[Appendix~D.2, lines
     read in the coordinates $X_a\times X_m$ and $X_m\times X_b$ in the last two cases.
 \end{lemma}
 \begin{proof}\leanok
-    Compare matrix elements with Definition~\ref{def:sites_place}: the element of the
-    placement at $(\sigma,\tau)$ is $K_{\sigma|_D,\tau|_D}$ when $\sigma$ and $\tau$
-    agree outside $D$ and $0$ otherwise, which is the element of $K\otimes1$ at
-    $(g\sigma,g\tau)$. The tripartite coordinates satisfy these hypotheses for each of
-    the four regions.
+    By Definition~\ref{def:sites_place} the element at $(\sigma,\tau)$ is $K_{\sigma|_D,\tau|_D}$ if $\sigma$
+    and $\tau$ agree outside $D$ and $0$ otherwise, as for $K\otimes1$ at $(g\sigma,g\tau)$. Apply this to the
+    four regions.
 \end{proof}
 
 \begin{lemma}[Decorrelation on a system of sites]
@@ -1323,8 +1240,12 @@ $V\setminus a=m\cup b$. This section restates~\cite[Appendix~D.2, lines
     Following~\cite[Definition~D.1, lines 2187--2191]{Cirac2016MPDO_arXiv}, the regions
     $a$ and $b$ are decorrelated in an operator $P$ on
     $\mathcal H_a\otimes\mathcal H_m\otimes\mathcal H_b$ when
-    $P(O_a\otimes1\otimes1)(1-P)(1\otimes1\otimes O_b)P=0$ for all complex matrices $O_a$
-    on $\mathcal H_a$ and $O_b$ on $\mathcal H_b$. The source tests Hermitian $O_a,O_b$;
+    \begin{tnmath}
+        \[ \tn{ P & & \\ O_a & | & | \\ 1-P & & \\ | & | & O_b \\ P & & } = 0 \]
+    \end{tnmath}
+    for all complex matrices $O_a$
+    on $\mathcal H_a$ and $O_b$ on $\mathcal H_b$, with the regions $a$, $m$ and $b$ on
+    the three wires and time upwards. The source tests Hermitian $O_a,O_b$;
     since every matrix is $O=O'+iO''$ with $O',O''$ Hermitian, the two forms agree. For an
     operator $P$ on $\mathcal H_X$, the regions are decorrelated in $P$ read in the
     tripartite coordinates if and only if $P\,O_a\,(1-P)\,O_b\,P=0$ for all operators
@@ -1332,9 +1253,8 @@ $V\setminus a=m\cup b$. This section restates~\cite[Appendix~D.2, lines
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:commuting_parent_placement, lem:sites_place_hom}
-    Reading matrices in the tripartite coordinates is an isomorphism of algebras, and by
-    Lemma~\ref{lem:commuting_parent_placement} it carries the placements on $a$ and on
-    $b$ to $O_a\otimes1\otimes1$ and $1\otimes1\otimes O_b$.
+    The tripartite coordinates give an isomorphism of algebras, which carries the placements to
+    $O_a\otimes1\otimes1$ and $1\otimes1\otimes O_b$ (Lemma~\ref{lem:commuting_parent_placement}).
 \end{proof}
 
 \begin{definition}[Commuting parent Hamiltonian]
@@ -1358,15 +1278,14 @@ $V\setminus a=m\cup b$. This section restates~\cite[Appendix~D.2, lines
     \uses{def:commuting_parent_hamiltonian}
     Let $P$ be an orthogonal projection, and let $\Phi=(h_0,h_1)$ be as in
     Definition~\ref{def:commuting_parent_hamiltonian}. Then
-    $(1-h_0)(1-h_1)=P=(1-h_1)(1-h_0)$.
+    \begin{tnmath}
+        \[ \tn{ 1-h_0 & & | \\ | & 1-h_1 & } = \tn{ P & & } = \tn{ | & 1-h_1 & \\ 1-h_0 & & | }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:hamiltonians_zero_space}
-    The operators $1-h_0$ and $1-h_1$ are commuting orthogonal projections, so their
-    product is an orthogonal projection whose range consists of the vectors fixed by
-    both, $\operatorname{ran}(1-h_0)\cap\operatorname{ran}(1-h_1)=\ker h_0\cap\ker h_1$.
-    This is the zero space of $\Phi$, which is $\operatorname{ran}P$. Orthogonal
-    projections with the same range are equal, and the factors commute.
+    The product of the commuting projections $1-h_0$ and $1-h_1$ is the projection onto
+    $\ker h_0\cap\ker h_1=\operatorname{ran}P$.
 \end{proof}
 
 \begin{theorem}[Commuting parent Hamiltonians and decorrelation]
@@ -1384,27 +1303,14 @@ $V\setminus a=m\cup b$. This section restates~\cite[Appendix~D.2, lines
 \begin{proof}\leanok
     \uses{lem:commuting_parent_product, lem:commuting_parent_placement,
         thm:sites_place_range, lem:sites_place_hom}
-    Read every operator in the tripartite coordinates. Suppose $P$ has a commuting
-    parent Hamiltonian $(h_0,h_1)$. By Theorem~\ref{thm:sites_place_range} and
-    Lemma~\ref{lem:commuting_parent_placement}, $S_{am}=1-h_0$ is $G\otimes1$ and
-    $S_{mb}=1-h_1$ is $1\otimes G'$, so $S_{mb}$ commutes with $O_a\otimes1\otimes1$ and
-    $S_{am}$ with $1\otimes1\otimes O_b$. By Lemma~\ref{lem:commuting_parent_product},
-    $P=S_{am}S_{mb}=S_{mb}S_{am}$, so $S_{mb}PS_{am}=(S_{mb}S_{am})^2=P^2=P$ and
-    $S_{mb}(1-P)S_{am}=P-P=0$. Hence
-    \begin{align*}
-        P(O_a\otimes1\otimes1)(1-P)(1\otimes1\otimes O_b)P
-        =S_{am}(O_a\otimes1\otimes1)\bigl[S_{mb}(1-P)S_{am}\bigr]
-        (1\otimes1\otimes O_b)S_{mb}=0.
-    \end{align*}
-    Conversely, suppose $a$ and $b$ are decorrelated in $P$. Let $G_{am}$ and $G_{mb}$ be
-    the projections onto the supports of the marginals of $P$ on $V\setminus b$ and on
-    $V\setminus a$. By~\cite[lines 2225--2277]{Cirac2016MPDO_arXiv}, decorrelation gives
-    $(1\otimes G_{mb})(G_{am}\otimes1)=P=(G_{am}\otimes1)(1\otimes G_{mb})$. Placing
-    $G_{am}$ on $V\setminus b$ and $G_{mb}$ on $V\setminus a$ gives orthogonal
-    projections that commute and whose product is $P$, and the interaction with terms
-    $h_0=1-G_{am}$ and $h_1=1-G_{mb}$, placed, has commuting orthogonal projections as
-    terms. A vector is annihilated by both terms exactly when it is fixed by both placed
-    support projections, hence by their product $P$; conversely, a vector fixed by $P$
-    is fixed by each factor, since each factor is idempotent and the factors commute.
-    Thus the zero space is $\operatorname{ran}P$.
+    Let $(h_0,h_1)$ be a commuting parent Hamiltonian. In the tripartite coordinates $S_{am}=1-h_0=G\otimes1$ and
+    $S_{mb}=1-h_1=1\otimes G'$ (Theorem~\ref{thm:sites_place_range}, Lemma~\ref{lem:commuting_parent_placement}),
+    and $P=S_{am}S_{mb}=S_{mb}S_{am}$ by Lemma~\ref{lem:commuting_parent_product}. So $S_{mb}(1-P)S_{am}=0$ and
+    \begin{tnmath}
+        \[ \tn{ P & & \\ O_a & | & | \\ 1-P & & \\ | & | & O_b \\ P & & } = \tn{ S_{am} & & | \\ | & S_{mb} & \\ O_a & | & | \\ 1-P & & \\ | & | & O_b \\ S_{am} & & | \\ | & S_{mb} & } = \tn{ S_{am} & & | \\ O_a & | & | \\ | & S_{mb} & \\ 1-P & & \\ S_{am} & & | \\ | & | & O_b \\ | & S_{mb} & } = 0\,. \]
+    \end{tnmath}
+    Conversely, let $G_{am}$ and $G_{mb}$ be the support projections of the marginals of $P$ on
+    $V\setminus b$ and $V\setminus a$. Decorrelation gives
+    $(1\otimes G_{mb})(G_{am}\otimes1)=P=(G_{am}\otimes1)(1\otimes G_{mb})$
+    by~\cite[lines 2225--2277]{Cirac2016MPDO_arXiv}. Take $h_0=1-G_{am}$ and $h_1=1-G_{mb}$, placed.
 \end{proof}

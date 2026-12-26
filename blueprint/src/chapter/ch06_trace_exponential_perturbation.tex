@@ -20,10 +20,8 @@ operator norm.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:weyl_monotonicity_loewner}
-    The trace of $e^{A}$ is $\sum_j e^{\lambda_j(A)}$, where
-    $\lambda_1(A)\ge\lambda_2(A)\ge\cdots$ are the eigenvalues of $A$ in
-    decreasing order. By Weyl's monotonicity theorem $\lambda_j(A)\le\lambda_j(B)$
-    for every $j$, and the exponential is increasing.
+    By Weyl's monotonicity theorem $\lambda_j(A)\le\lambda_j(B)$ for the ordered eigenvalues, and
+    $\operatorname{tr}e^A=\sum_je^{\lambda_j(A)}$.
 \end{proof}
 
 \begin{theorem}[A Hermitian perturbation in the exponent]
@@ -89,9 +87,6 @@ operator norm.
     For zero-dimensional matrices the assertion uses the convention $0^{-1}=0$.
 \end{theorem}
 \begin{proof}\leanok
-    By the triangle inequality $\|\sum_{k\in T}H_k\|\le|T|J$, and
-    Theorem~\ref{thm:hastings_single_perturbation} applies with
-    $V=\sum_{k\in T}H_k$; dividing by $Z$, which is positive for matrices of
-    positive size, gives the claim. In dimension zero the left-hand side is
-    zero and the right-hand side is nonnegative.
+    Apply Theorem~\ref{thm:hastings_single_perturbation} to $V=\sum_{k\in T}H_k$, $\|V\|\le|T|J$, and divide
+    by $Z>0$. In dimension zero the left side is zero.
 \end{proof}

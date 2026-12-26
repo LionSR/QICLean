@@ -24,12 +24,11 @@
     For a Hermitian operator $Z$ and unit vectors $\phi,\psi$, with
     $\langle Z\rangle_\chi=\bra{\chi}Z\ket{\chi}$ and
     $\sigma_\chi(Z)=\lVert(Z-\langle Z\rangle_\chi)\chi\rVert$,
-    \begin{align}
+    \begin{align*}
         \lvert\braket{\phi}{\psi}\rvert\,
         \lvert\langle Z\rangle_\phi-\langle Z\rangle_\psi\rvert
          & \le\sigma_\phi(Z)+\sigma_\psi(Z).
-        \label{eq:ldp_expectation_overlap}
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -51,19 +50,14 @@
     where $x_w$ and $y_w$ denote the ordered products along $w$, then
     $\phi(y_w)=c_1^{|w|}\phi(x_w)$ for every word $w$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Nondegeneracy against the spanning family $(y_i)$ makes $x_i\mapsto y_i$
-    a well-defined linear map $L$: if $\sum_ia_ix_i=0$, then
-    $\phi\bigl((\sum_ia_iy_i)y_j\bigr)=c_2\phi\bigl((\sum_ia_ix_i)x_j\bigr)=0$
-    for every $j$. By multilinearity,
-    $\phi(LX)=c_1\phi(X)$, $\phi(LX\,LY)=c_2\phi(XY)$ and
-    $\phi(LX\,LY\,LZ)=c_3\phi(XYZ)$ for all $X,Y,Z$. The map $L$ is onto, so
-    pairing against $LZ$ gives $LX\,LY=L(XY)L(1)$ and $c_1L(1)=c_2\cdot1$.
-    Since $\phi(1)\neq0$ lies in the image of $\phi\circ L=c_1\phi$, we have
-    $c_1\neq0$; applying $\phi$ to $c_1L(1)=c_2\cdot1$ gives $c_2=c_1^2$,
-    hence $L(1)=c_1\cdot1$ and $LX\,LY=c_1L(XY)$. Induction on the word
-    gives $y_w\,L(1)=c_1^{|w|}L(x_w)$, and applying $\phi$ proves the claim.
+\begin{proof}\leanok
+    If $\sum_ia_ix_i=0$, then
+    $\phi\bigl((\sum_ia_iy_i)y_j\bigr)=c_2\phi\bigl((\sum_ia_ix_i)x_j\bigr)=0$ for every $j$, so
+    $x_i\mapsto y_i$ defines a linear map $L$, which is onto. Then $\phi(LX)=c_1\phi(X)$,
+    $\phi(LX\,LY)=c_2\phi(XY)$ and $\phi(LX\,LY\,LZ)=c_3\phi(XYZ)$, and pairing against $LZ$ gives
+    $LX\,LY=L(XY)L(1)$ and $c_1L(1)=c_2\cdot1$. As $\phi(1)\neq0$ lies in the image of
+    $\phi\circ L=c_1\phi$, $c_1\neq0$; applying $\phi$, $c_2=c_1^2$, so $L(1)=c_1\cdot1$ and
+    $LX\,LY=c_1L(XY)$. By induction $y_w\,L(1)=c_1^{|w|}L(x_w)$; apply $\phi$.
 \end{proof}
 
 \begin{lemma}[Enumerations listing a subset first]
@@ -103,11 +97,9 @@
     of $Q$ is orthogonal to every vector for the polar form, so the zero set of
     $Q$ is its radical, a linear subspace. If $Q\neq0$ this subspace is proper.
 \end{lemma}
-\begin{proof}
-    \leanok
-    If $Q(x)=0$ and $p$ is the polar value of $x$ and $y$, then for
-    $t=-p/(Q(y)+1)$ one has $Q(x+ty)=-p^2/(Q(y)+1)^2\ge0$, so $p=0$. The radical
-    of the whole space would make $Q$ vanish identically.
+\begin{proof}\leanok
+    If $Q(x)=0$ and $p$ is the polar value of $x$ and $y$, then $t=-p/(Q(y)+1)$ gives
+    $Q(x+ty)=-p^2/(Q(y)+1)^2\ge0$, so $p=0$. If $Q\ne0$, not every vector is a zero.
 \end{proof}
 
 \begin{lemma}[Compactness of finite convex weights]
@@ -122,13 +114,11 @@
     For any family of tests $x$, if
     $f(x)-\sum_jw_j(n)g_j(x)\longrightarrow0$ for every test $x$,
     then one choice of normalized weights satisfies
-    $f(x)=\sum_jp_jg_j(x)$ for all tests. The test family need not be countable.
+    $f(x)=\sum_jp_jg_j(x)$ for all tests.
 \end{lemma}
 \begin{proof}\leanok
-    Extract a convergent subsequence in the compact cube $[0,1]^J$.
-    Continuity of the finite sum shows that the limit has total mass one.
-    For each test, compare the assumed limit with the evaluation along
-    this same subsequence. Uniqueness of limits gives the asserted identity.
+    By compactness of $[0,1]^J$ a subsequence converges, to a limit of mass one, and along it the assumption
+    gives the identity for every test.
 \end{proof}
 
 \begin{lemma}[Uniform upper bounds from all selections]
@@ -140,16 +130,13 @@
     Suppose $e(i,x_i)\to0$ along $\mathcal F$ for every function
     $i\mapsto x_i$ from $I$ to $X$. Then, for every $\varepsilon>0$,
     eventually $e(i,x)\leq\varepsilon$ simultaneously for every $x\in X$.
-    No topology or countability assumption on $X$ is required, and $e$
-    need not be nonnegative. This elementary implication applies to the
+    This applies to the
     uniform projection estimates in
     \cite[Lemma~commutation(ii)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    For each $i$, select a parameter violating the upper bound if one exists;
-    otherwise select any element of $X$.
-    Convergence along this selection gives $e(i,x_i)<\varepsilon$ eventually.
-    The choice of $x_i$ then implies $e(i,x)\leq\varepsilon$ for every $x$.
+    For each $i$ let $x_i$ violate $e(i,x_i)\le\varepsilon$ if some element does, and be arbitrary otherwise.
+    Since eventually $e(i,x_i)<\varepsilon$, then no element does.
 \end{proof}
 
 \begin{lemma}[Filtered indexed unions]

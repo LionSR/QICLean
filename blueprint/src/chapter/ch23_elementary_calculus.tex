@@ -2,6 +2,15 @@
 
 Matrix-valued functions of a real parameter are differentiated entry by
 entry, without fixing a matrix norm.
+\begin{tntensors}
+    \tndeclare{V}{mps, gray}
+    \tndeclare{\widehat V}{mps, blue}
+    \tndeclare{G,Q}{gate, yellow}
+    \tndeclare{X}{gate, orange}
+    \tndeclare{X_1,X_2,X_3}{matrix, orange}
+    \tndeclare{g_1(t),g_2(t),g_3(t)^{-1}}{matrix, yellow}
+    \tndeclare{L}{fuse, green}
+\end{tntensors}
 
 \begin{lemma}[A first-order quotient rule]
     \label{lem:glm_l_path_quotient_rule}
@@ -17,13 +26,9 @@ entry, without fixing a matrix norm.
     $R'$ and $P'$. Then the entries of $L$ are differentiable at $\gamma_0$,
     with derivative $R'-L(\gamma_0)P'$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The determinant of $P$ is a polynomial in its entries. It is therefore
-    differentiable at $\gamma_0$, and it is nonzero near $\gamma_0$ because
-    $\det P(\gamma_0)=1$. By Cramer's rule the entries of $P^{-1}$ are
-    differentiable at $\gamma_0$. Near $\gamma_0$ we have $L=RP^{-1}$, so
-    $L$ is differentiable there. The product rule applied to $R=LP$ gives
+\begin{proof}\leanok
+    As $\det P$ is a polynomial in the entries and $\det P(\gamma_0)=1$, Cramer's rule makes the entries of
+    $P^{-1}$ and of $L=RP^{-1}$ differentiable at $\gamma_0$. The product rule gives
     $R'=L'P(\gamma_0)+L(\gamma_0)P'=L'+L(\gamma_0)P'$.
 \end{proof}
 
@@ -36,34 +41,23 @@ entry, without fixing a matrix norm.
     Let $U\subseteq\mathbb R$ be open and connected, and let $V^i(\gamma)$,
     $i=1,\ldots,M$, be complex matrices of a fixed size depending on
     $\gamma\in U$. Suppose that at every $\gamma\in U$ the entries of each
-    $V^i$ are differentiable, with
-    \[
-        \frac{d}{d\gamma}V^i(\gamma)=\sum_{i'}X(\gamma)_{ii'}V^{i'}(\gamma)
-    \]
-    for some square matrix $X(\gamma)$, and that there are matrices
+    $V^i$ are differentiable and that there are a square matrix $X(\gamma)$, matrices
     $\widehat V^k(\gamma)$ and a scalar $c(\gamma)$ with
-    $c(\gamma)\operatorname{tr}(V^i(\gamma)\widehat V^k(\gamma))=\delta_{ik}$.
+    \begin{tnmath}
+        \[ \frac{d}{d\gamma}\,\tn{ V(\gamma) : up=i } = \tn{ X(\gamma) : up=i \\ V(\gamma) }\,, \qquad\qquad c(\gamma)\,\tn[trace]{ V(\gamma) : up=i & \widehat V(\gamma) : up=k } = \delta_{ik}\,. \]
+    \end{tnmath}
     Then for $\gamma_0,\gamma\in U$ there is an invertible matrix $G$ with
-    $V^i(\gamma)=\sum_kG_{ik}V^k(\gamma_0)$ for every $i$. No continuity of
-    $\gamma\mapsto X(\gamma)$ is assumed.
+    \begin{tnmath}
+        \[ \tn{ V(\gamma) : up=i } = \tn{ G : up=i \\ V(\gamma_0) }\,. \]
+    \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:glm_l_path_quotient_rule}
-    Fix $t\in U$ and put
-    $Q(\gamma)_{ik}=c(t)\operatorname{tr}(V^i(\gamma)\widehat V^k(t))$. Then
-    $Q(t)=1$ and $Q'=XQ$ wherever the derivative hypothesis holds. The
-    determinant of $Q$ is differentiable at $t$, so $Q$ is invertible on a
-    ball around $t$. On that ball the entries of $Q^{-1}$ are differentiable
-    by Cramer's rule, and differentiating $Q^{-1}Q=1$ gives
-    $(Q^{-1})'=-Q^{-1}Q'Q^{-1}=-Q^{-1}X$. Hence
-    $(Q^{-1}V)'=-Q^{-1}XV+Q^{-1}XV=0$, so $Q^{-1}V$ is constant on the ball
-    and equals $V(t)$. Thus $V(\gamma)=Q(\gamma)V(t)$ near $t$.
-
-    The relation ``$V(\gamma)=GV(\gamma')$ for an invertible $G$'' is
-    reflexive, symmetric and transitive, and by the first step it holds for
-    all $\gamma$ near any $\gamma'\in U$. Its classes are therefore open, and
-    since $U$ is connected there is only one class.
+    Fix $t\in U$ and put $Q(\gamma)_{ik}=c(t)\operatorname{tr}(V^i(\gamma)\widehat V^k(t))$. Then $Q(t)=1$
+    and $Q'=XQ$, so near $t$ the matrix $Q$ is invertible with $(Q^{-1})'=-Q^{-1}Q'Q^{-1}=-Q^{-1}X$. Hence
+    $(Q^{-1}V)'=-Q^{-1}XV+Q^{-1}XV=0$ and $V(\gamma)=Q(\gamma)V(t)$ near $t$. So the classes of the
+    equivalence relation ``$V(\gamma)=GV(\gamma')$ for an invertible $G$'' are open, and as $U$ is
+    connected there is only one.
 \end{proof}
 
 \begin{lemma}[Transport by a continuous matrix differential equation]
@@ -94,29 +88,25 @@ entry, without fixing a matrix norm.
     \]
     More generally, let $X_1,X_2,X_3$ be continuous matrix coefficients
     and let $g_\nu'=X_\nu g_\nu$, $g_\nu(t_0)=1$. If
-    $L'= (X_1\otimes1+1\otimes X_2)L-LX_3$, then
-    \begin{align}
-        L(t) & =(g_1(t)\otimes g_2(t))L(t_0)g_3(t)^{-1}.
-        \label{eq:glm_l_path_integrated}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ L' : fuse, green & \\ & } = \tn{ X_1 & L & \\ - & & } + \tn{ - & L & \\ X_2 & & } - \tn{ L & X_3 \\ & }\,, \]
+    \end{tnmath}
+    then
+    \begin{tnmath}
+        \begin{equation}
+            \tn{ L(t) & \\ & } = \tn{ g_1(t) & L(t_0) & g_3(t)^{-1} \\ g_2(t) & & }\,.
+            \label{eq:glm_l_path_integrated}
+        \end{equation}
+    \end{tnmath}
     All derivatives are assumed to exist at every point of $I$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Continuity bounds $\|X(t)\|$ on the compact interval. Uniqueness for a
-    uniformly Lipschitz differential equation applies both forwards and
-    backwards from $t_0$. Comparing $F$ with $gF(t_0)$ gives transport.
-    If $g(t)U=g(t)V$, uniqueness backwards to $t_0$ gives $U=V$;
-    finite dimensionality therefore makes $g(t)$ invertible.
-    Apply transport columnwise to rectangular matrices. For the two-sided
-    equation, the product rule gives
+\begin{proof}\leanok
+    As $\|X(t)\|$ is bounded on $I$, solutions are unique forwards and backwards from $t_0$, so $F=gF(t_0)$,
+    columnwise. If $g(t)U=g(t)V$, uniqueness backwards gives $U=V$, so $g(t)$ is invertible. The product
+    rule gives
     \[
-        (FH)'=(XF-FY)H+F(YH)=X(FH),\qquad (FH)(t_0)=F(t_0).
+        (FH)'=(XF-FY)H+F(YH)=X(FH),\qquad (FH)(t_0)=F(t_0),
     \]
-    Rectangular transport yields $F(t)H(t)=G(t)F(t_0)$; multiplying by
-    the inverse of $H(t)$ proves the two-sided formula. The product rule
-    gives $(Lg_3)'=(X_1\otimes1+1\otimes X_2)Lg_3$ and
-    $(g_1\otimes g_2)'=(X_1\otimes1+1\otimes X_2)(g_1\otimes g_2)$.
-    Transport of $Lg_3$, followed by multiplication by $g_3^{-1}$,
-    proves~(\ref{eq:glm_l_path_integrated}).
+    hence $F(t)H(t)=G(t)F(t_0)$. Likewise $Lg_3$ and $g_1\otimes g_2$ solve
+    $F'=(X_1\otimes1+1\otimes X_2)F$, which gives~(\ref{eq:glm_l_path_integrated}).
 \end{proof}

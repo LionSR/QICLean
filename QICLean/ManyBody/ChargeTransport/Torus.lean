@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.ChargeTransport.Charge
 public import QICLean.ManyBody.Sites.CircleCoordinate
 public import QICLean.ManyBody.Sites.GraphBall
+public import QICLean.ManyBody.Sites.Lattice.RectangularTorus
 public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.Analysis.Exponential.VectorVariance
 public import Mathlib.Combinatorics.SimpleGraph.Circulant
@@ -88,20 +89,12 @@ omit [NeZero L] in
 theorem torusShift_apply (j : Fin d) (x : Fin d → ZMod L) :
     torusShift L j x = x + Pi.single j 1 := rfl
 
+omit [NeZero L] in
 /-- **The torus** `ℤ_L^d` is translated along the circle of its `j`-th coordinate. -/
 theorem isCircleTranslation_torusShift (j : Fin d) :
     IsCircleTranslation (torusGraph d L) (fun x ↦ x j) (torusShift L j) where
-  natAbs_valMinAbs_sub_le_one x y hxy := by
-    have hunit (i : Fin d) : ((Pi.single i 1 : Fin d → ZMod L) j).valMinAbs.natAbs ≤ 1 := by
-      rcases eq_or_ne i j with rfl | hi
-      · simpa using natAbs_valMinAbs_one_le
-      · simp [Pi.single_eq_of_ne hi.symm]
-    rw [torusGraph, SimpleGraph.circulantGraph_adj] at hxy
-    obtain ⟨-, ⟨i, hi⟩ | ⟨i, hi⟩⟩ := hxy
-    · rw [← ZMod.natAbs_valMinAbs_neg, neg_sub, ← Pi.sub_apply, ← hi]
-      exact hunit i
-    · rw [← Pi.sub_apply, ← hi]
-      exact hunit i
+  natAbs_valMinAbs_sub_le_one x y hxy :=
+    rectangularTorusGraph.adj_isNear (L := fun _ ↦ L) j hxy
   map_apply x := by simp [torusShift_apply]
   edist_apply_le x := by
     rcases eq_or_ne x (torusShift L j x) with h | h
@@ -111,6 +104,7 @@ theorem isCircleTranslation_torusShift (j : Fin d) :
       rw [torusGraph, SimpleGraph.circulantGraph_adj]
       exact ⟨h, Or.inr ⟨j, by rw [torusShift_apply, add_sub_cancel_left]⟩⟩
 
+omit [NeZero L] in
 /-- The `j`-th coordinates of two sites are no further apart than the sites. -/
 theorem natAbs_valMinAbs_sub_le_torusGraph_edist (j : Fin d) (x y : Fin d → ZMod L) :
     ((y j - x j).valMinAbs.natAbs : ℕ∞) ≤ (torusGraph d L).edist x y :=

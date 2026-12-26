@@ -45,11 +45,10 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     \leanok
     Let $A$ be a module over a commutative ring, equipped with a linear action
     $\rho$ of a group $G$. On cochains $f\colon G^3\to A$, set
-    \begin{align}
+    \begin{align*}
         (d^3f)(a,b,c,d)
          & =\rho(a)f(b,c,d)-f(ab,c,d)+f(a,bc,d)-f(a,b,cd)+f(a,b,c).
-        \label{eq:mpug_h3_general_d3}
-    \end{align}
+    \end{align*}
     Write $Z^3=\ker d^3$ and $B^3=\operatorname{im}d^2$. Since $d^3d^2=0$,
     the short complex $(d^2,d^3)$ is isomorphic to the degree-three short
     complex of the inhomogeneous cochain complex, defining
@@ -65,7 +64,6 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
          & =\frac{(a\cdot\beta(b,c))\,\beta(a,bc)}{\beta(ab,c)\,\beta(a,b)}.
         \label{eq:mpug_h3_mul_coboundary}
     \end{align}
-    Neither the cochains nor the coboundaries are required to be normalized.
 \end{definition}
 
 \begin{theorem}[Equality of third cohomology classes]
@@ -81,11 +79,8 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:mpug_h3_coefficient_action}
-    The isomorphism between the tuple short complex and the degree-three
-    inhomogeneous short complex transfers $\pi_3$ to the quotient projection
-    $Z^3\to Z^3/B^3$, which is surjective with kernel $B^3$. Thus
-    $\pi_3(x)=0$ if and only if $x\in B^3$, and linearity gives
-    $\pi_3(x)=\pi_3(y)$ if and only if $x-y\in B^3$.
+    The isomorphism of the tuple complex with the degree-three inhomogeneous complex turns $\pi_3$ into the
+    quotient map $Z^3\to Z^3/B^3$.
 \end{proof}
 
 \begin{definition}[Normalized scalar cochains]
@@ -139,6 +134,20 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     \end{align}
     and the ratio $\omega_1/\omega_2$ is a multiplicative $3$-coboundary if and
     only if $\omega_1=(d\beta)\omega_2$ for some scalar $2$-cochain $\beta$.
+
+    With the scalar $\omega(g,h,k)$ on the arrow from the bracketing $(gh)k$ to $g(hk)$,
+    (\ref{eq:mpug_three_cocycle}) says that the two paths have the same product of scalars,
+    \begin{tnmath}
+        \[ \diagram{ \tree{ (((g h) k) l) } & \tree{ ((g h) (k l)) } & \tree{ (g (h (k l))) } \\
+        \tree{ ((g (h k)) l) } & & \tree{ (g ((h k) l)) } \\
+        \omega(gh,k,l) \wire (1,2), (2,2) \\ \omega(g,h,kl) \wire (2,2), (3,2) \\
+        \omega(g,h,k) \wire (1,2), (1,1) : left \\ \omega(g,hk,l) \wire (1,1), (3,1) : below \\
+        \omega(h,k,l) \wire (3,1), (3,2) : right } \]
+    \end{tnmath}
+    and the numerator and the denominator of $(d\beta)(g,h,k)$ are the products of $\beta$ over the vertices of
+    \begin{tnmath}
+        \[ \tree{ (g (h k)_{hk:right})_{ghk} } \qquad\text{and}\qquad \tree{ ((g h)_{gh:left} k)_{ghk} }\,. \]
+    \end{tnmath}
     % Source anchor: arXiv:2502.20257, eq:3-cocycle and eq:omegagauge.
 \end{lemma}
 \begin{proof}\leanok
@@ -188,14 +197,10 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpug_scalar_cochains, def:mpug_three_cocycle}
-    Setting one argument at a time equal to $e$ in
-    (\ref{eq:mpug_coboundary}), if $d\beta$ is normalized, then
-    (\ref{eq:mpug_three_normalized}) for $d\beta$ at $(e,e,g)$ and at
-    $(g,e,e)$ gives $\beta(e,g)=\beta(e,e)=\beta(g,e)$. Conversely,
-    (\ref{eq:mpug_coboundary_normalized_iff}) makes all three identity-axis
-    restrictions of $d\beta$ equal to $1$. Taking $c=1$ proves the
-    normalized-$\beta$ corollary, and pointwise multiplication and inversion
-    preserve (\ref{eq:mpug_three_normalized}).
+    If $d\beta$ is normalized, (\ref{eq:mpug_coboundary}) at $(e,e,g)$ and $(g,e,e)$ gives
+    $\beta(e,g)=\beta(e,e)=\beta(g,e)$. Conversely, (\ref{eq:mpug_coboundary_normalized_iff}) makes
+    $d\beta=1$ on the three identity axes. For normalized $\beta$, $c=1$. Products and inverses preserve
+    (\ref{eq:mpug_three_normalized}).
 \end{proof}
 
 \begin{lemma}[Coboundary-ratio equivalence and classes in $H^3(G,\C^\times)$]
@@ -228,17 +233,12 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     \end{align}
     with $[1]=0$ and $[\omega_1\omega_2]=[\omega_1]+[\omega_2]$. Every class
     in $H^3(G,\C^\times_{\mathrm{triv}})$ is the class of a scalar
-    $3$-cocycle. No normalization is assumed.
+    $3$-cocycle.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_h3_coefficient_action_eq}
-    The quotient characterization identifies $\omega_1/\omega_2\in B^3$ with
-    equality of cosets modulo $B^3$. On cocycles,
-    Theorem~\ref{thm:mpug_h3_coefficient_action_eq} gives
-    (\ref{eq:mpug_h3_cohomologous}), (\ref{eq:mpug_h3_trivial}), and
-    surjectivity onto $H^3(G,\C^\times_{\mathrm{triv}})$, while additivity of
-    $\pi_3$ turns pointwise multiplication of cocycles into addition of
-    classes.
+    By Theorem~\ref{thm:mpug_h3_coefficient_action_eq} cosets modulo $B^3$ on cocycles are the classes in
+    $H^3(G,\C^\times_{\mathrm{triv}})$, and all occur; $\pi_3$ is additive.
 \end{proof}
 
 \begin{lemma}[Normalization of scalar three-cocycles]
@@ -299,17 +299,12 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:mpug_h3_scalar_values}
-    The inclusion of three-cocycles into three-cochains composes with the
-    degree-three differential to zero and is injective, as is the additive
-    identification between $A$ and $\C^\times$. Hence a three-cocycle is
-    uniquely determined by its multiplicative values, the zero element maps to
-    $1$, and negation becomes inversion. Expanding the degree-three
-    inhomogeneous differential with trivial action at $(a,b,c,d)$ turns
-    $df=0$ into
-    \begin{align}
+    The inclusion of cocycles into cochains and the identification of $A$ with $\C^\times$ are injective
+    homomorphisms. With trivial action, $df=0$ at $(a,b,c,d)$ reads
+    \begin{align*}
         \omega_f(ab,c,d)\,\omega_f(a,b,cd)
          & =\omega_f(a,b,c)\,\omega_f(a,bc,d)\,\omega_f(b,c,d).
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{definition}[Cyclic invariant of a three-cochain]
@@ -321,11 +316,10 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     \uses{def:mpug_scalar_cochains}
     For a $3$-cochain $\omega:G^3\to M$ with values in a commutative group $M$,
     an element $g\in G$, and a natural number $n$, set
-    \begin{align}
+    \begin{align*}
         I_{g,n}(\omega)
          & =\prod_{k=0}^{n-1}\omega(g,g^k,g).
-        \label{eq:mpug_cyclic_invariant}
-    \end{align}
+    \end{align*}
     In particular, $I_{g,2}(\omega)=\omega(g,e,g)\omega(g,g,g)$, and every
     group homomorphism $f:M\to N$ into a commutative group $N$ satisfies
     $f(I_{g,n}(\omega))=I_{g,n}(f\circ\omega)$.
@@ -347,16 +341,16 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     $H^3(G,\C^\times_{\mathrm{triv}})$ — have the same cyclic invariant, and
     $I_{g,n}(\omega)\neq 1$ certifies that $\omega$ is not a coboundary (and
     hence defines a nonzero class in $H^3(G,\C^\times_{\mathrm{triv}})$ when
-    $\omega$ is a cocycle). No normalization is assumed.
+    $\omega$ is a cocycle).
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpug_cyclic_invariant, def:mpug_three_cocycle, thm:mpug_h3_group_cohomology}
     By (\ref{eq:mpug_coboundary}),
-    \begin{align}
+    \begin{align*}
         (d\beta)(g,g^k,g)
          & =\frac{\beta(g,g^{k+1})}{\beta(g,g^k)}\cdot
         \frac{\beta(g^k,g)}{\beta(g^{k+1},g)}.
-    \end{align}
+    \end{align*}
     Both quotients telescope over $k=0,\ldots,n-1$, giving
     $\beta(g,g^n)/\beta(g,e)$ and $\beta(e,g)/\beta(g^n,g)$, which equal $1$
     because $g^n=e$. Multiplicativity of $I_{g,n}$ then yields invariance
@@ -390,11 +384,8 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpug_h3_coefficient_action, thm:mpug_h3_group_cohomology}
-    Equivariance of $\varphi$ and multiplicativity of $f$ make precomposition
-    commute with $d^2$ and $d^3$ and with the tuple-to-inhomogeneous
-    isomorphisms, so it intertwines $\pi_3$ with the induced map on $H^3$.
-    Specializing to the identity on $\C^\times_{\mathrm{triv}}$ gives
-    $f^*[\omega]=[f^*\omega]$.
+    As $\varphi$ is equivariant and $f$ multiplicative, precomposition commutes with $d^2$, $d^3$ and the
+    tuple-to-inhomogeneous isomorphisms, hence with $\pi_3$.
 \end{proof}
 
 \begin{definition}[Unimodular square root and modulus of a phase]
@@ -441,25 +432,20 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     same cohomology class. This is the scalar conclusion
     of~\cite[Section~4.3]{GarreRubio2023MPOSym} that, in the presence of a
     time-reversal symmetry, the three-cocycle can be gauge transformed to a
-    real number; no finiteness of $G$ is needed.
+    real number.
     % Source anchor: arXiv:2203.12563, lines 873--891.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpug_three_cocycle, thm:mpug_phase_root}
-    The differential $d$ is multiplicative in $\beta$ and commutes with complex
-    conjugation. Writing $\beta=s^2N$ with $N(g,h)=|\beta(g,h)|$ and using
-    $\overline s=s^{-1}$ gives
-    \begin{align}
+    Write $\beta=s^2N$ with $N=|\beta|$. As $\overline s=s^{-1}$,
+    \begin{align*}
         \overline{(ds)\omega}
          & =(ds^{-1})\overline\omega
         =(ds^{-1})(ds^2)(dN)\omega
         =(dN)(ds)\omega.
-    \end{align}
-    The values of $dN$ are positive real numbers, so
-    Lemma~\ref{thm:mpug_phase_root} gives $dN=1$ and
-    $\overline{(ds)\omega}=(ds)\omega$. If $\omega/\overline\omega=d\beta$,
-    conjugating gives $(d\overline\beta)\omega=\overline\omega$, and the first
-    part applies.
+    \end{align*}
+    As $dN>0$, $dN=1$ by Lemma~\ref{thm:mpug_phase_root}. If $\omega/\overline\omega=d\beta$, then
+    $(d\overline\beta)\omega=\overline\omega$, and the first part applies.
 \end{proof}
 
 \begin{definition}[Inversion cochains]
@@ -475,10 +461,9 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     \cite[lines~5910--5916 and 5967--5973]{FrancoRubio2025MPUGauging}.
     For a scalar $1$-cochain $\sigma\colon G\to\C^\times$, the first
     differential for the trivial action is
-    \begin{align}
+    \begin{align*}
         (d\sigma)(g,h) & =\frac{\sigma(g)\sigma(h)}{\sigma(gh)}.
-        \label{eq:mpug_one_coboundary}
-    \end{align}
+    \end{align*}
     The hat reverses the arguments and replaces each group element by its
     inverse:
     \begin{align}
@@ -488,14 +473,13 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
         \label{eq:mpug_three_hat}
     \end{align}
     Define the inversion cochains by
-    \begin{align}
+    \begin{align*}
         \Xi(g,h)  & =
         \frac{\omega(h^{-1},g^{-1},g)}
         {\omega(h^{-1}g^{-1},g,h)},
-        \label{eq:mpug_intro_Xi}         \\
+         \\
         \sigma(g) & =\omega(g,g^{-1},g).
-        \label{eq:mpug_intro_sigma}
-    \end{align}
+    \end{align*}
     % Source anchors: arXiv:2502.20257, lines 5910--5916 and eq:introXi.
 \end{definition}
 
@@ -507,12 +491,11 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     \uses{def:mpug_inversion_cochains}
     Let $G$ be an arbitrary group. Every scalar $2$-cochain $\beta$ and every
     scalar $3$-cochain $\omega$ satisfy
-    \begin{align}
+    \begin{align*}
         \widehat{\widehat\beta}  & =\beta,
-        \label{eq:mpug_two_hat_hat}         \\
+         \\
         \widehat{\widehat\omega} & =\omega.
-        \label{eq:mpug_three_hat_hat}
-    \end{align}
+    \end{align*}
     % Source anchor: arXiv:2502.20257, line 5912.
 \end{lemma}
 \begin{proof}\leanok
@@ -576,24 +559,21 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpug_three_cocycle, def:mpug_inversion_cochains, thm:mpug_inversion_cochain_formulas}
-    For (\ref{eq:mpug_hat_omega}), multiplying the cocycle identities at
-    \begin{align}
+    Multiply the cocycle identities at
+    \begin{align*}
          & (k^{-1},h^{-1},g^{-1},g),\quad
         (k^{-1},h^{-1}g^{-1},g,h),\quad
         (k^{-1}h^{-1}g^{-1},g,h,k),
-    \end{align}
-    and cancelling the normalized factors gives the equality. For
-    (\ref{eq:mpug_Xi_hat_sigma}), substituting the second expression in
-    (\ref{eq:mpug_Xi_two_formulas}) for $\widehat\Xi$ and combining the
-    identities at
-    \begin{align}
+    \end{align*}
+    and cancel the normalized factors for (\ref{eq:mpug_hat_omega}). For (\ref{eq:mpug_Xi_hat_sigma}) take
+    $\widehat\Xi$ from the second expression in (\ref{eq:mpug_Xi_two_formulas}); the identities at
+    \begin{align*}
          & (h^{-1}g^{-1},g,h,h^{-1}g^{-1}),\quad
         (h^{-1},h,h^{-1},g^{-1}),\quad
         (h^{-1},g^{-1},g,g^{-1}),\quad
         (g,g^{-1},g,g^{-1})
-    \end{align}
-    gives (\ref{eq:mpug_sigma_inverse}) in the three required places at $g$,
-    $h$, and $gh$.
+    \end{align*}
+    give (\ref{eq:mpug_sigma_inverse}) at $g$, $h$ and $gh$.
 \end{proof}
 
 \begin{lemma}[Trivial scalar coboundary criterion for $\Z_2$]
@@ -614,19 +594,14 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpug_three_cocycle, thm:mpug_gauge_preserves_normalization}
-    Suppose first that $\omega=d\beta$ for an arbitrary scalar $2$-cochain
-    $\beta$. Although $\beta$ need not be normalized, the normalization of
-    $d\beta$ implies that there is a constant $c\in\C^\times$ such that
-    $\beta(e,h)=\beta(h,e)=c$ for every $h\in\Z_2$. Since $s^2=e$,
-    \begin{align}
+    If $\omega=d\beta$ is normalized, there is a constant $c$ with $\beta(e,h)=\beta(h,e)=c$ for all $h$, and,
+    as $s^2=e$,
+    \begin{align*}
         (d\beta)(s,s,s)
          & =\frac{\beta(s,e)\beta(s,s)}
         {\beta(s,s)\beta(e,s)}=\frac{c}{c}=1.
-        \label{eq:mpug_z2_coboundary_generator}
-    \end{align}
-    Thus $\sigma(s)=1$. Conversely, normalization determines every value of
-    $\omega$ except $\omega(s,s,s)=\sigma(s)$, so
-    (\ref{eq:mpug_z2_trivial_sigma}) makes $\omega$ the constant cochain $1$.
+    \end{align*}
+    Conversely, normalization fixes every value of $\omega$ except $\omega(s,s,s)=\sigma(s)$.
 \end{proof}
 
 \begin{lemma}[Sign dichotomy for the $\Z_2$ inversion scalar]
@@ -656,10 +631,9 @@ Cirac~\cite{FrancoRubio2025MPUGauging}.
     cohomology classification used in the proof at
     \cite[lines~5339--5341]{FrancoRubio2025MPUGauging} states that
     $[\omega]\neq 0$ in $H^3(\Z_2,\C^\times_{\mathrm{triv}})$ if and only if
-    \begin{align}
+    \begin{align*}
         \sigma(s) & =-1.
-        \label{eq:mpug_z2_nontrivial_sigma}
-    \end{align}
+    \end{align*}
     % Source anchor: arXiv:2502.20257, lines 5339--5341.
 \end{lemma}
 \begin{proof}\leanok

@@ -1,12 +1,21 @@
 \section{Congruence normal forms of symmetric and skew-symmetric unitaries}
 
-This section treats unitaries $x$ related to their entrywise conjugates and
-transposes. It proves the congruence normal forms $x=S^T\Lambda S$ of
+This section proves the congruence normal forms $x=S^T\Lambda S$ of
 symmetric and skew-symmetric unitaries
 \cite[Lemma~\texttt{lemma:\allowbreak conjclass-\allowbreak normalform-\allowbreak continuous}]{Cirac2017MPU},
 the real normal form of a skew-symmetric orthogonal matrix, and the gauges
 that make a pair $u,v$ with $\overline u=(x\otimes y)u$ and
 $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
+
+\begin{tntensors}
+    \tndeclare{u,\widetilde u}{isometry, violet}
+    \tndeclare{v,\widetilde v}{coisometry, violet}
+    \tndeclare{x,y,x^\dagger,y^\dagger}{gate, orange}
+    \tndeclare{U,V,\overline U,\overline V,U^\dagger,V^\dagger}{gate, yellow}
+    \tndeclare{\Lambda,\Lambda^\dagger,\Lambda',\Lambda'^\dagger}{gate, blue}
+    \tndeclare{Y}{gate, blue}
+    \tndeclare{R,R^T,R^\dagger}{gate, yellow, wide=2}
+\end{tntensors}
 
 \begin{lemma}[Scalar phase from a unitary relation]
     \label{thm:mpug_unitary_entrywise_scalar_phase}
@@ -16,10 +25,9 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     unitary, and let $\sigma\in\C$. As in
     \cite[lines~1557--1562]{FrancoRubio2025MPUGauging}, if the product of
     $T$ and the entrywise conjugate $S^*$ of $S$ satisfies
-    \begin{align}
+    \begin{align*}
         TS^* & =\sigma\mathbf 1,
-        \label{eq:mpug_unitary_entrywise_scalar_relation}
-    \end{align}
+    \end{align*}
     then the scalar $\sigma$ has unit modulus:
     \begin{align}
         \sigma\overline\sigma & =1.
@@ -29,10 +37,10 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
 
 \begin{proof}\leanok
     The matrix $S^*$ is unitary, so $TS^*=\sigma\mathbf 1$ is unitary. Hence
-    \begin{align}
+    \begin{align*}
         (\sigma\mathbf 1)(\sigma\mathbf 1)^\dagger
          & =\sigma\overline\sigma\,\mathbf 1=\mathbf 1.
-    \end{align}
+    \end{align*}
     Evaluating a diagonal entry gives
     (\ref{eq:mpug_unitary_entrywise_scalar_phase}).
 \end{proof}
@@ -53,22 +61,17 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
         \label{eq:mpug_unitary_entrywise_rel_st}
     \end{align}
     then
-    \begin{align}
+    \begin{align*}
         \sigma\tau & =1.
-        \label{eq:mpug_unitary_entrywise_paired_scalars}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpug_unitary_entrywise_scalar_phase}
-    Multiplying~(\ref{eq:mpug_unitary_entrywise_rel_ts}) by $T^{-1}$ on the
-    left and $T$ on the right gives $S^*T=\sigma\mathbf 1$. Entrywise
-    conjugation of~(\ref{eq:mpug_unitary_entrywise_rel_st}) gives
-    $S^*T=\overline\tau\,\mathbf 1$. A diagonal entry therefore gives
-    $\sigma=\overline\tau$. Applying
-    Lemma~\ref{thm:mpug_unitary_entrywise_scalar_phase}
-    to~(\ref{eq:mpug_unitary_entrywise_rel_st}) yields $\tau\overline\tau=1$,
-    and hence $\sigma\tau=1$.
+    Multiplying~(\ref{eq:mpug_unitary_entrywise_rel_ts}) by $T^{-1}$ and $T$ gives $S^*T=\sigma\mathbf 1$,
+    and entrywise conjugation of~(\ref{eq:mpug_unitary_entrywise_rel_st}) gives
+    $S^*T=\overline\tau\,\mathbf 1$, so $\sigma=\overline\tau$. By
+    Lemma~\ref{thm:mpug_unitary_entrywise_scalar_phase}, $\tau\overline\tau=1$.
 \end{proof}
 
 \begin{lemma}[Sign dichotomy in the self relation]
@@ -81,15 +84,13 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     $\Id=xx^\dagger=e^{2i\phi}\Id$ of \cite[lines~1036--1038]{Cirac2017MPU} and
     the involution conclusion of
     \cite[lines~1563--1567]{FrancoRubio2025MPUGauging}, if
-    \begin{align}
+    \begin{align*}
         TT^* & =\sigma\mathbf 1,
-        \label{eq:mpug_unitary_entrywise_self_relation}
-    \end{align}
+    \end{align*}
     then
-    \begin{align}
+    \begin{align*}
         \sigma & \in\{1,-1\}.
-        \label{eq:mpug_unitary_entrywise_self_sign}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -109,13 +110,13 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     \uses{thm:mpug_kronecker_identity_factors, thm:mpug_unitary_entrywise_self_sign}
     Let $x$ and $y$ be unitary matrices over $\mathbb C$, indexed by nonempty
     finite sets, whose entrywise conjugates satisfy
-    \begin{align}
+    \begin{align*}
         \overline xx\otimes\overline yy & =\Id.
-    \end{align}
+    \end{align*}
     Then there is a sign $\sigma\in\{1,-1\}$ with
-    \begin{align}
+    \begin{align*}
         x & =\sigma x^T, & y & =\sigma y^T.
-    \end{align}
+    \end{align*}
     Equivalently, either $x=x^T$ and $y=y^T$, or $x=-x^T$ and $y=-y^T$.
     This is the algebraic conclusion of \cite[lines~1033--1038]{Cirac2017MPU}.
 \end{lemma}
@@ -123,13 +124,9 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
 \begin{proof}\leanok
     \uses{thm:mpug_kronecker_identity_factors, thm:mpug_unitary_entrywise_self_sign}
     A Kronecker product equal to the identity has reciprocal scalar factors, so
-    $\overline xx=e^{i\phi}\Id$ and $\overline yy=e^{-i\phi}\Id$. Since $x$ is
-    unitary, $x^T\overline x=\Id$; multiplying $\overline xx=e^{i\phi}\Id$ on
-    the left by $x^T$ gives $x=e^{i\phi}x^T$, and similarly
-    $y=e^{-i\phi}y^T$. Transposing $x=e^{i\phi}x^T$ gives $x^T=e^{i\phi}x$,
-    hence $x=e^{2i\phi}x$; since $x$ is invertible, $e^{2i\phi}=1$, so
-    $e^{i\phi}=\pm1$ and $e^{-i\phi}=e^{i\phi}$. The two matrices therefore
-    carry one transpose sign.
+    $\overline xx=e^{i\phi}\Id$ and $\overline yy=e^{-i\phi}\Id$. Since $x^T\overline x=\Id$,
+    $x=e^{i\phi}x^T$, and similarly $y=e^{-i\phi}y^T$. Transposing gives $x=e^{2i\phi}x$, so
+    $e^{i\phi}=\pm1=e^{-i\phi}$.
 \end{proof}
 
 \begin{lemma}[Symmetric branch of the unitary congruence normal form]
@@ -138,27 +135,21 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     \leanok
     Let $x$ be a symmetric unitary matrix. There is a symmetric unitary matrix
     $S$ such that
-    \begin{align}
+    \begin{align*}
         x & = S^T S.
-    \end{align}
+    \end{align*}
     This is the symmetric branch of
     \cite[Lemma~\texttt{lemma:\allowbreak conjclass-\allowbreak normalform-\allowbreak continuous}]{Cirac2017MPU}.
     % Source lines: paper_v2.tex 1054--1064.
 \end{lemma}
 
 \begin{proof}\leanok
-    The finite spectral decomposition of $x$ takes the form
-    \begin{align}
-        x & = \sum_{\lambda\in\sigma(x)} \lambda P_\lambda;
-    \end{align}
-    set
-    \begin{align}
-        S & = \sum_{\lambda\in\sigma(x)} \sqrt{\lambda}\,P_\lambda.
-    \end{align}
-    Each spectral value has modulus one, so its square root has modulus one,
-    and hence $S$ is unitary and $S^2=x$. On the finite spectrum, interpolate
-    the square-root function by a polynomial $q$. Then $S=q(x)$, and
-    $x^T=x$ implies $S^T=q(x^T)=q(x)=S$. Therefore $x=S^2=S^T S$.
+    In the spectral decomposition $x=\sum_{\lambda\in\sigma(x)}\lambda P_\lambda$ every $|\lambda|=1$, so
+    \begin{align*}
+        S & = \sum_{\lambda\in\sigma(x)} \sqrt{\lambda}\,P_\lambda
+    \end{align*}
+    is unitary with $S^2=x$. If a polynomial $q$ interpolates the square root on $\sigma(x)$, then
+    $S^T=q(x^T)=q(x)=S$.
 \end{proof}
 
 \begin{lemma}[Determinant of $i$ times a traceless Hermitian involution]
@@ -167,9 +158,9 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     \leanok
     Let $I$ be a finite set and let $H\in\operatorname{Mat}_I(\mathbb C)$ be
     Hermitian with $H^2=\Id$ and $\operatorname{tr}H=0$. Then
-    \begin{align}
+    \begin{align*}
         \det(iH) & =1.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -177,12 +168,12 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     $H^2=\Id$ to an eigenvector gives $\mu_j^2=1$, so $\mu_j=\pm1$ and
     $i\mu_j=e^{i\pi\mu_j/2}$. The trace condition gives $\sum_j\mu_j=0$.
     Hence
-    \begin{align}
+    \begin{align*}
         \det(iH)
          & =\prod_j i\mu_j
         =\exp\Bigl(\frac{i\pi}{2}\sum_j\mu_j\Bigr)
         =1.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Skew congruence from paired spectral projectors]
@@ -194,22 +185,22 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     let $P_k$ be Hermitian projectors on $\mathbb C^I$. Suppose that the family
     $\{P_k,P_k^T\}_{k\in K}$ consists of mutually orthogonal projectors and
     sums to the identity. Define
-    \begin{align}
+    \begin{align*}
         x & = \sum_{k\in K} e^{-iE_k}(P_k-P_k^T).
-    \end{align}
+    \end{align*}
     Then the matrices
-    \begin{align}
+    \begin{align*}
         S & = e^{-i\pi/4}\sum_{k\in K} e^{-iE_k/2}(P_k+P_k^T),
-    \end{align}
+    \end{align*}
     and
-    \begin{align}
+    \begin{align*}
         \widetilde\Lambda & = i\sum_{k\in K}(P_k-P_k^T)
-    \end{align}
+    \end{align*}
     are unitary, $S^T=S$, $\overline{\widetilde\Lambda}=\widetilde\Lambda$,
     $\widetilde\Lambda^T=-\widetilde\Lambda$, $\det\widetilde\Lambda=1$, and
-    \begin{align}
+    \begin{align*}
         x & = S^T\widetilde\Lambda S.
-    \end{align}
+    \end{align*}
     This is the paired-projector construction for the skew branch of
     \cite[Lemma~\texttt{lemma:\allowbreak conjclass-\allowbreak normalform-\allowbreak continuous}]{Cirac2017MPU}.
     % Source lines: paper_v2.tex 1066--1083.
@@ -217,27 +208,11 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
 
 \begin{proof}\leanok
     \uses{lem:mpu_det_i_hermitian_involution}
-    Viewing the two projectors in each pair as separate members of one
-    complete orthogonal family shows that a weighted sum of this family is
-    unitary whenever every weight has modulus one. This applies to $S$, whose
-    two weights at $k$ both equal $e^{-i\pi/4}e^{-iE_k/2}$, and to
-    $\widetilde\Lambda$, whose weights are $i$ and $-i$.
-    Transposition exchanges the two members of each pair, proving the symmetry
-    of $S$ and the skew symmetry of $\widetilde\Lambda$. Hermiticity gives
-    $\overline{P_k}=P_k^T$, hence
-    $\overline{\widetilde\Lambda}=\widetilde\Lambda$. Finally, orthogonality
-    reduces the product to its weights, and
-    \begin{align}
-        \left(e^{-i\pi/4}e^{-iE_k/2}\right)^2 i & = e^{-iE_k}.
-    \end{align}
-    The transposed member has the negative weight, which gives
-    $x=S^T\widetilde\Lambda S$. For the determinant, the same reduction gives
-    $\widetilde\Lambda^2=-\Id$, so $\widetilde\Lambda=iH$ with
-    $H=\sum_{k\in K}(P_k-P_k^T)$ a Hermitian involution. Since
-    $\operatorname{tr}P_k^T=\operatorname{tr}P_k$, the trace of $H$ vanishes,
-    and Lemma~\ref{lem:mpu_det_i_hermitian_involution} gives
-    $\det\widetilde\Lambda=1$. These are the eigenvalue pairs $\pm i$ of the
-    source.
+    The $P_k$ and $P_k^T=\overline{P_k}$ form one complete orthogonal family, so sums with weights of modulus one
+    are unitary. Transposition and conjugation exchange the members of a pair. In $S^T\widetilde\Lambda S$ the
+    weight of $P_k$ is $\left(e^{-i\pi/4}e^{-iE_k/2}\right)^2 i=e^{-iE_k}$, and that of $P_k^T$ its negative. For
+    $\det\widetilde\Lambda$ apply Lemma~\ref{lem:mpu_det_i_hermitian_involution} to the Hermitian involution
+    $\sum_{k\in K}(P_k-P_k^T)$ of trace zero.
 \end{proof}
 
 \begin{lemma}[Transpose pairing of spectral projectors]
@@ -251,27 +226,24 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     $\mu\in\mathbb C$ let $P_\mu$ be the spectral projector of $x$ at $\mu$,
     that is, the indicator function of the point $\mu$ applied to $x$. Then
     each $P_\mu$ is Hermitian,
-    \begin{align}
+    \begin{align*}
         P_\mu P_\nu                     & =\delta_{\mu\nu}P_\mu, \\
         \sum_{\mu\in\sigma(x)}P_\mu     & =\Id,                  \\
         \sum_{\mu\in\sigma(x)}\mu P_\mu & =x.
-    \end{align}
+    \end{align*}
     If in addition $x^T=-x$, then
-    \begin{align}
+    \begin{align*}
         P_\mu^T & =P_{-\mu}.
-    \end{align}
+    \end{align*}
     This relation pairs $P_E$ with $P_E^T$ in the skew branch of
     \cite[Lemma~\texttt{lemma:\allowbreak conjclass-\allowbreak normalform-\allowbreak continuous}]{Cirac2017MPU}.
     % Source lines: paper_v2.tex 1066--1070.
 \end{lemma}
 
 \begin{proof}\leanok
-    The first three identities hold for the indicator functions on
-    $\sigma(x)$. For the last, interpolate the indicator of $\mu$ on the
-    finite set $\sigma(x)$ by a polynomial $q$, so that $P_\mu=q(x)$. Then
-    $P_\mu^T=q(x^T)=q(-x)$. Since $\sigma(x)=\sigma(x^T)=-\sigma(x)$, the
-    polynomial $z\mapsto q(-z)$ agrees on $\sigma(x)$ with the indicator of
-    $-\mu$, and hence $q(-x)=P_{-\mu}$.
+    The first three identities hold for the indicator functions on $\sigma(x)$. If a polynomial $q$ is the
+    indicator of $\mu$ on $\sigma(x)$, then $P_\mu^T=q(x^T)=q(-x)$, and since
+    $\sigma(x)=\sigma(x^T)=-\sigma(x)$, $z\mapsto q(-z)$ is there the indicator of $-\mu$.
 \end{proof}
 
 \begin{lemma}[Paired spectral data of a skew-symmetric unitary]
@@ -284,9 +256,9 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     Hermitian projectors $P_k$ and numbers $E_k\in[0,\pi)$, for $k\in K$,
     such that the family $\{P_k,P_k^T\}_{k\in K}$ consists of mutually
     orthogonal projectors summing to the identity, and
-    \begin{align}
+    \begin{align*}
         x & = \sum_{k\in K} e^{-iE_k}(P_k-P_k^T).
-    \end{align}
+    \end{align*}
     This is the spectral decomposition in the skew branch of
     \cite[Lemma~\texttt{lemma:\allowbreak conjclass-\allowbreak normalform-\allowbreak continuous}]{Cirac2017MPU}.
     % Source lines: paper_v2.tex 1066--1070.
@@ -294,16 +266,10 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
 
 \begin{proof}\leanok
     \uses{lem:mpu_transpose_spectral_projector}
-    Every spectral value of $x$ has modulus one, so it is nonzero and differs
-    from its negative. By
-    Lemma~\ref{lem:mpu_transpose_spectral_projector}, $\sigma(x)=-\sigma(x)$
-    and $P_\lambda^T=P_{-\lambda}$. A nonzero complex number has argument in
-    $(-\pi,0]$ exactly when its negative does not, so let $K$ be the set of
-    spectral values with argument in $(-\pi,0]$; it contains exactly one
-    member of each pair $\{\lambda,-\lambda\}$. For $\lambda\in K$ put
-    $P_\lambda$ and $E_\lambda=-\arg\lambda\in[0,\pi)$. The spectral
-    decomposition of $x$ then splits into the two members of each pair, with
-    $-\lambda=-e^{-iE_\lambda}$ carrying the projector $P_\lambda^T$.
+    By Lemma~\ref{lem:mpu_transpose_spectral_projector}, $\sigma(x)=-\sigma(x)$ and
+    $P_\lambda^T=P_{-\lambda}$. Let $K$ be the spectral values with argument in $(-\pi,0]$, one of each pair
+    $\{\lambda,-\lambda\}$ as $|\lambda|=1$. For $\lambda\in K$ take $P_\lambda$ and
+    $E_\lambda=-\arg\lambda\in[0,\pi)$; then $-\lambda=-e^{-iE_\lambda}$ carries $P_\lambda^T$.
 \end{proof}
 
 \begin{lemma}[Skew branch of the unitary congruence normal form]
@@ -315,9 +281,9 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     Let $x$ be a unitary matrix with $x^T=-x$. There are a symmetric unitary
     matrix $S$ and a real skew-symmetric unitary matrix $\widetilde\Lambda$
     with $\det\widetilde\Lambda=1$ such that
-    \begin{align}
+    \begin{align*}
         x & = S^T\widetilde\Lambda S.
-    \end{align}
+    \end{align*}
     This is the skew branch of
     \cite[Lemma~\texttt{lemma:\allowbreak conjclass-\allowbreak normalform-\allowbreak continuous}]{Cirac2017MPU}.
     % Source lines: paper_v2.tex 1066--1083.
@@ -338,9 +304,9 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     \uses{lem:mpu_symmetric_unitary_congruence, lem:mpu_skew_unitary_congruence}
     Let $x$ be unitary and satisfy $x=x^T$ or $x=-x^T$. There are a symmetric
     unitary $S$ and a matrix $\widetilde\Lambda$ such that
-    \begin{align}
+    \begin{align*}
         x & =S^T\widetilde\Lambda S, & S & =S^T.
-    \end{align}
+    \end{align*}
     In the symmetric case, $\widetilde\Lambda$ is real and symmetric. In the
     skew-symmetric case, it is real and skew-symmetric. In both cases,
     $\det(\widetilde\Lambda)=1$. This is
@@ -350,11 +316,9 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
 
 \begin{proof}\leanok
     \uses{lem:mpu_symmetric_unitary_congruence, lem:mpu_skew_unitary_congruence}
-    In the symmetric case, Lemma~\ref{lem:mpu_symmetric_unitary_congruence}
-    gives $x=S^TS$, so $\widetilde\Lambda=\Id$ works. The skew-symmetric case
-    is Lemma~\ref{lem:mpu_skew_unitary_congruence}. A matrix that is both
-    symmetric and skew-symmetric vanishes, and a vanishing unitary exists
-    only on the zero space, where both conditions on $\widetilde\Lambda$ hold.
+    In the symmetric case take $\widetilde\Lambda=\Id$ in Lemma~\ref{lem:mpu_symmetric_unitary_congruence};
+    the skew-symmetric case is Lemma~\ref{lem:mpu_skew_unitary_congruence}. Both occur together only on the
+    zero space.
 \end{proof}
 
 \begin{lemma}[Invariant orthogonal planes]
@@ -376,14 +340,9 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
 \end{lemma}
 
 \begin{proof}\leanok
-    Isometry and $J^2=-\Id$ give
-    $\langle x,Jy\rangle=-\langle Jx,y\rangle$. Taking $x=y=v$ shows
-    $\langle v,Jv\rangle=0$. The identities $Jv=-(-Jv)$ and
-    $J(-Jv)=v$ give invariance and the displayed orientation. For an invariant
-    subspace $W$, the same skew-adjoint identity gives
-    $\langle w,Jz\rangle=-\langle Jw,z\rangle=0$ for $w\in W$ and
-    $z\in W^\perp$, proving invariance of the complement. Finally,
-    $A^T=-A$ and $AA^T=\Id$ imply $A^2=-\Id$.
+    Isometry and $J^2=-\Id$ give $\langle x,Jy\rangle=-\langle Jx,y\rangle$, so $\langle v,Jv\rangle=0$. The
+    plane is invariant with matrix $Y$ as $Jv=-(-Jv)$ and $J(-Jv)=v$, and its complement by
+    $\langle w,Jz\rangle=-\langle Jw,z\rangle=0$. Finally, $A^T=-A$ and $AA^T=\Id$ imply $A^2=-\Id$.
 \end{proof}
 
 \begin{lemma}[Sign and indexing of the standard skew form]
@@ -402,9 +361,8 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
 \end{lemma}
 
 \begin{proof}\leanok
-    Compare the four choices of the two binary coordinates. The two diagonal
-    blocks vanish, and the off-diagonal blocks are $\Id_I$ and $-\Id_I$
-    in that order. Reindexing preserves these entries.
+    In the binary coordinates the diagonal blocks vanish, and the off-diagonal ones are $\Id_I$ and $-\Id_I$ in
+    that order.
 \end{proof}
 
 \begin{lemma}[Paired orthonormal basis]
@@ -420,11 +378,8 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
 
 \begin{proof}\leanok
     \uses{lem:mpu_skew_orthogonal_plane}
-    Induct on $m$. The empty basis covers $m=0$. Otherwise choose a unit
-    vector $v$ and use the ordered orthonormal pair $(v,-Jv)$.
-    Its invariant orthogonal complement has dimension $2m-2$.
-    Append its inductively constructed paired basis to this pair.
-    The resulting orthonormal family has $2m$ members and therefore spans $E$.
+    Induct on $m$: choose a unit vector $v$, and append to the orthonormal pair $(v,-Jv)$ a paired basis of
+    its invariant orthogonal complement, of dimension $2m-2$.
 \end{proof}
 
 \begin{lemma}[Real skew-orthogonal normal form]
@@ -445,10 +400,8 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
 
 \begin{proof}\leanok
     \uses{lem:mpu_skew_paired_orthonormal_basis, lem:mpu_standard_skew_indexing}
-    The action of $A$ is an isometry squaring to $-\Id$. In the paired
-    orthonormal basis of Lemma~\ref{lem:mpu_skew_paired_orthonormal_basis},
-    its matrix is $\Sigma_m$. The orthogonal change of coordinates from
-    the original basis to this paired basis gives the displayed congruence.
+    The action of $A$ is an isometry squaring to $-\Id$, with matrix $\Sigma_m$ in the basis of
+    Lemma~\ref{lem:mpu_skew_paired_orthonormal_basis}; $O$ is the change to this basis.
 \end{proof}
 
 \begin{lemma}[Complex skew-unitary normal form]
@@ -465,10 +418,8 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
 
 \begin{proof}\leanok
     \uses{lem:mpu_skew_unitary_congruence, thm:mpu_real_skew_orthogonal_normal_form}
-    The skew congruence factorization gives $x=S^T\Lambda S$ with $S$
-    unitary and $\Lambda$ real, skew-symmetric and unitary.
-    The real normal form gives $\Lambda=O^T\Sigma_m O$ with $O$ orthogonal.
-    Regard $O$ as a complex unitary matrix and set $U=OS$.
+    The skew congruence factorization is $x=S^T\Lambda S$ with $S$ unitary and $\Lambda$ real, skew-symmetric and
+    unitary, and the real normal form is $\Lambda=O^T\Sigma_m O$, $O$ orthogonal. Set $U=OS$.
 \end{proof}
 
 \begin{lemma}[Orthogonal and symplectic gauges of conjugation-covariant unitaries]
@@ -488,22 +439,22 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     Let $u:\mathbb C^P\to\mathbb C^\ell\otimes\mathbb C^r$ and
     $v:\mathbb C^r\otimes\mathbb C^\ell\to\mathbb C^P$, and let $x,y$ be
     unitaries with
-    \begin{align}
-        \overline u & =(x\otimes y)u, & \overline v & =v(y^\dagger\otimes x^\dagger).
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \overline u & } = \tn{ x & y \\ u & }\,, \qquad \tn{ \overline v & } = \tn{ v & \\ y^\dagger & x^\dagger }\,. \]
+    \end{tnmath}
     If $x=U^T\Lambda U$ and $y=V^T\Lambda'V$ with $U,V$ unitary, then
     $u'=(U\otimes V)u$ and $v'=v(V^\dagger\otimes U^\dagger)$ satisfy
-    \begin{align}
+    \begin{align*}
         \overline{u'} & =(\Lambda\otimes\Lambda')u',                 &
         \overline{v'} & =v'(\Lambda'^\dagger\otimes\Lambda^\dagger).
-    \end{align}
+    \end{align*}
     Consequently, if $x,y$ are symmetric, then $u',v'$ can be chosen real; if
     $x,y$ are skew-symmetric, then $\ell,r$ are even and $u',v'$ can be chosen
     with
-    \begin{align}
+    \begin{align*}
         \overline{u'} & =(\Sigma_\ell\otimes\Sigma_r)u', &
         \overline{v'} & =v'(\Sigma_r\otimes\Sigma_\ell),
-    \end{align}
+    \end{align*}
     where $\Sigma_x=\Id_{x/2}\otimes Y$.
 
     Conversely, let $\ell,r>0$, let $u'$ satisfy $u'u'^\dagger=\Id$ and
@@ -526,33 +477,27 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     % Source lines: paper_v2.tex 1129--1163.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lemma:conjclass-normalform-continuous,
         thm:mpu_complex_skew_unitary_normal_form,
         thm:mpug_kronecker_identity_factors}
-    For a unitary $U$, $\overline UU^T=\Id$, hence
-    $\overline U\,U^T\Lambda U=\Lambda U$ and
-    $(U^T\Lambda U)^\dagger U^T=U^\dagger\Lambda^\dagger$. Conjugating $u'$
-    and $v'$ and inserting the two equations gives the first claim. Symmetric
-    unitaries are $S^TS$ with $S$ unitary, by
-    Lemma~\ref{lemma:conjclass-normalform-continuous}; skew-symmetric
-    unitaries have even dimension, since an invertible skew-symmetric matrix
-    of odd size would have determinant zero, and are $U^T\Sigma U$ by
-    Lemma~\ref{thm:mpu_complex_skew_unitary_normal_form}. Since
-    $\Sigma^\dagger=-\Sigma$, the two signs cancel in
-    $\Sigma_r^\dagger\otimes\Sigma_\ell^\dagger$.
+    As $\overline UU^T=\Id$, $\overline U\,U^T\Lambda U=\Lambda U$ and
+    $(U^T\Lambda U)^\dagger U^T=U^\dagger\Lambda^\dagger$, so
+    \begin{tnmath}
+        \begin{gather*}
+        \tn{ \overline{u'} : isometry, violet & } = \tn{ \overline U & \overline V \\ x & y \\ u & } = \tn{ \Lambda & \Lambda' \\ U & V \\ u & } = \tn{ \Lambda & \Lambda' \\ u' & }\,, \\
+        \tn{ \overline{v'} : coisometry, violet & } = \tn{ v & \\ y^\dagger & x^\dagger \\ V^T : gate, yellow & U^T : gate, yellow } = \tn{ v & \\ V^\dagger & U^\dagger \\ \Lambda'^\dagger & \Lambda^\dagger } = \tn{ v' & \\ \Lambda'^\dagger & \Lambda^\dagger }\,.
+        \end{gather*}
+    \end{tnmath}
+    Symmetric unitaries are $S^TS$ (Lemma~\ref{lemma:conjclass-normalform-continuous}). Skew-symmetric ones have
+    even dimension, as their determinant is not zero, and are $U^T\Sigma U$
+    (Lemma~\ref{thm:mpu_complex_skew_unitary_normal_form}); the signs of $\Sigma^\dagger=-\Sigma$ cancel.
 
-    For the converse, conjugating $(a\otimes b)u'$ and cancelling $u'$ on the
-    right gives
-    $\overline a\Lambda\otimes\overline b\Lambda'=\Lambda a\otimes\Lambda' b$.
-    Multiplying by the adjoint of the right side, a Kronecker product equals
-    the identity, so $\overline a\Lambda=c\Lambda a$ and
-    $\overline b\Lambda'=c^{-1}\Lambda'b$ for a scalar $c$, which has modulus
-    one since both sides are unitary. A square root $w$ of $c$ has
-    $\overline wc=w$, which gives the two intertwining relations. Finally
-    $\overline S\Sigma=\Sigma S$ and $S^T\overline S=\Id$ give
-    $S^T\Sigma S=\Sigma$.
+    For the converse, conjugate $(a\otimes b)u'$ and cancel $u'$:
+    $\overline a\Lambda\otimes\overline b\Lambda'=\Lambda a\otimes\Lambda' b$. So
+    $\overline a\Lambda=c\Lambda a$ and $\overline b\Lambda'=c^{-1}\Lambda'b$ with $|c|=1$. A square root $w$ of
+    $c$, with $\overline wc=w$, gives the intertwining relations, and
+    $S^T\Sigma S=S^T\overline S\Sigma=\Sigma$.
 \end{proof}
 
 \begin{lemma}[The four-dimensional symplectic congruence]
@@ -563,10 +508,10 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     Let $Y=\begin{pmatrix}0&1\\-1&0\end{pmatrix}$ and
     $R=\frac{1-i}{2}[\Id_4+i(Y\otimes Y)]$, with the two Kronecker factors in
     that order. Then
-    \begin{align}
+    \begin{align*}
         R^\dagger R      & =\Id_4, \\
         R^T(Y\otimes Y)R & =\Id_4.
-    \end{align}
+    \end{align*}
     These are the identities of \cite[lines~1165--1185]{Cirac2017MPU}.
 \end{lemma}
 
@@ -585,19 +530,19 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     \leanok
     \uses{lem:mpu_symplectic_four_congruence}
     Let $\ell,r$ be even, and let $u',v'$ satisfy
-    \begin{align}
+    \begin{align*}
         \overline{u'} & =(\Sigma_\ell\otimes\Sigma_r)u', &
         \overline{v'} & =v'(\Sigma_r\otimes\Sigma_\ell).
-    \end{align}
+    \end{align*}
     After regrouping coordinates one can write
-    \begin{align}
+    \begin{align*}
         u' & =(\Id_{r\ell/4}\otimes R)\widetilde u, &
         v' & =\widetilde v(\Id_{r\ell/4}\otimes R),
-    \end{align}
+    \end{align*}
     where $\widetilde u$ and $\widetilde v$ are real,
-    \begin{align}
+    \begin{align*}
         R & =\frac{1-i}{2}[\Id_4+i(Y\otimes Y)],
-    \end{align}
+    \end{align*}
     and $\widetilde u,\widetilde v$ are unitary between their coordinate
     spaces whenever $u',v'$ are. The Kronecker factors are ordered so that
     the two factors $Y$ of $\Sigma_\ell\otimes\Sigma_r$ act on the factor of
@@ -606,20 +551,16 @@ $\overline v=v(y^\dagger\otimes x^\dagger)$ real or symplectic.
     % Source lines: paper_v2.tex 1165--1191.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:mpu_symplectic_four_congruence}
-    Regroup the coordinates so that
-    $\Sigma_\ell\otimes\Sigma_r=\Id_{r\ell/4}\otimes(Y\otimes Y)$. The matrix
-    $R$ is unitary and symmetric, and $R^T(Y\otimes Y)R=\Id_4$ gives
-    $R^T(Y\otimes Y)=R^\dagger$ and $(Y\otimes Y)R^T=R^\dagger$. Set
-    $\widetilde u=(\Id\otimes R^\dagger)u'$ and
-    $\widetilde v=v'(\Id\otimes R^\dagger)$. Then
-    \begin{align}
-        \overline{\widetilde u} & =(\Id\otimes R^T)(\Id\otimes Y\otimes Y)u'=\widetilde u, \\
-        \overline{\widetilde v} & =v'(\Id\otimes Y\otimes Y)(\Id\otimes R^T)=\widetilde v,
-    \end{align}
-    and $\widetilde u,\widetilde v$ are unitary whenever $u',v'$ are.
+    Regroup so that $\Sigma_\ell\otimes\Sigma_r=\Id_{r\ell/4}\otimes(Y\otimes Y)$. As $R$ is unitary and
+    symmetric with $R^T(Y\otimes Y)R=\Id_4$, $R^T(Y\otimes Y)=R^\dagger=(Y\otimes Y)R^T$. For
+    $\widetilde u=(\Id\otimes R^\dagger)u'$ and $\widetilde v=v'(\Id\otimes R^\dagger)$,
+    \begin{tnmath}
+        \[ \tn{ \overline{\widetilde u} : isometry, violet, wide=3 & & } = \tn{ | & R^T & \\ | & Y & Y \\ u' : isometry, violet, wide=3 & & } = \tn{ | : up=\C^{r\ell/4} & R^\dagger & \\ u' : isometry, violet, wide=3 & & }\,, \qquad
+        \tn{ \overline{\widetilde v} : coisometry, violet, wide=3 & & } = \tn{ v' : coisometry, violet, wide=3 & & \\ | & Y & Y \\ | & R^T & } = \tn{ v' : coisometry, violet, wide=3 & & \\ | & R^\dagger & }\,, \]
+    \end{tnmath}
+    so both are real, and unitary whenever $u',v'$ are.
 \end{proof}
 
 \begin{lemma}[An involution converts a combined fixed equation]

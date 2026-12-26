@@ -11,7 +11,7 @@ public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 public import Mathlib.Analysis.Matrix.Order
 public import QICLean.Channel.Schwarz.TwoPositive
-import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import QICLean.Channel.Choi.Rectangular
 
 /-!
 # Conditional expectations onto fixed-point algebras
@@ -61,7 +61,7 @@ Theorem 6.14.
 
 @[expose] public section
 
-open scoped Matrix ComplexOrder MatrixOrder Matrix.Norms.Frobenius BigOperators
+open scoped Kronecker Matrix ComplexOrder MatrixOrder Matrix.Norms.Frobenius BigOperators
 open Matrix Finset Complex
 
 namespace Kraus
@@ -196,98 +196,22 @@ theorem adjointMap_absorbs_scalarConditionalExpectation
 The scalar conditional expectation `E_σ` is completely positive whenever `σ`
 is positive semidefinite.
 
-The proof constructs a Kraus representation with operators
-`K_{j,i} = |j⟩⟨i| · √σ` (indexed by `Fin D × Fin D`). Their Kraus sum
-evaluates to `tr(σ X) • 1`, and we then scale by the nonnegative real factor
-`(σ.trace.re)⁻¹` using the PSD closure of complete positivity. When `σ = 0`
-the scale factor is `0`, covered uniformly by the convention `(0 : ℝ)⁻¹ = 0`
-and `0 / 0 = 0`. -/
+The normalized Choi matrix of `E_σ` is `(D tr σ)⁻¹ • (1 ⊗ₖ σᵀ)`, which is positive
+semidefinite. When `σ = 0` the scale factor is `0`, by the convention `0⁻¹ = 0`. -/
 theorem scalarConditionalExpectation_isCPMap
     (σ : Mat) (hσ : σ.PosSemidef) :
     IsCPMap (scalarConditionalExpectation σ) := by
-  classical
-  have hσ_nn : (0 : Mat) ≤ σ := Matrix.nonneg_iff_posSemidef.mpr hσ
-  -- S := √σ, S Hermitian, S * S = σ.
-  set S : Mat := CFC.sqrt σ with hS_def
-  have hSS : S * S = σ := CFC.sqrt_mul_sqrt_self σ hσ_nn
-  have hS_psd : S.PosSemidef :=
-    Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg σ)
-  have hSH : Sᴴ = S := hS_psd.isHermitian.eq
-  -- Unnormalised Kraus family: `K_{j,i} = |j⟩⟨i| · S`.
-  let K : Fin D × Fin D → Mat :=
-    fun p => Matrix.single p.1 p.2 (1 : ℂ) * S
-  -- Core identity: `Kraus.mapLM K X = trace (σ * X) • 1`.
-  have hunnorm : ∀ X : Mat,
-      Kraus.mapLM K X = (Matrix.trace (σ * X)) • (1 : Mat) := by
-    intro X
-    change Kraus.map K X = _
-    rw [Kraus.map_apply]
-    -- Step A: simplify each term K(j,i) X K(j,i)ᴴ.
-    have step : ∀ p : Fin D × Fin D,
-        K p * X * (K p)ᴴ =
-          Matrix.single p.1 p.1 ((S * X * S) p.2 p.2) := by
-      rintro ⟨j, i⟩
-      change Matrix.single j i (1 : ℂ) * S * X *
-            (Matrix.single j i (1 : ℂ) * S)ᴴ =
-          Matrix.single j j ((S * X * S) i i)
-      rw [Matrix.conjTranspose_mul, hSH, Matrix.conjTranspose_single, star_one]
-      -- Goal: single j i 1 * S * X * (S * single i j 1) =
-      --      single j j ((S * X * S) i i)
-      have hrearr :
-          Matrix.single j i (1 : ℂ) * S * X * (S * Matrix.single i j (1 : ℂ)) =
-            Matrix.single j i (1 : ℂ) * (S * X * S) *
-              Matrix.single i j (1 : ℂ) := by
-        simp only [Matrix.mul_assoc]
-      rw [hrearr, Matrix.single_mul_mul_single]
-      simp
-    calc
-      ∑ p : Fin D × Fin D, K p * X * (K p)ᴴ
-          = ∑ p : Fin D × Fin D,
-              Matrix.single p.1 p.1 ((S * X * S) p.2 p.2) :=
-            Finset.sum_congr rfl (fun p _ => step p)
-      _ = ∑ j : Fin D, ∑ i : Fin D,
-              Matrix.single j j ((S * X * S) i i) := by
-            rw [Fintype.sum_prod_type]
-      _ = ∑ j : Fin D,
-              Matrix.single j j (∑ i : Fin D, (S * X * S) i i) := by
-            refine Finset.sum_congr rfl (fun j _ => ?_)
-            -- `Matrix.single j j` is an additive homomorphism in the scalar
-            -- argument, so it commutes with finite sums.
-            exact
-              (map_sum (Matrix.singleAddMonoidHom (α := ℂ) j j)
-                (fun i => (S * X * S) i i) Finset.univ).symm
-      _ = ∑ j : Fin D, Matrix.single j j (Matrix.trace (S * X * S)) := by
-            simp [Matrix.trace, Matrix.diag]
-      _ = (Matrix.trace (S * X * S)) • (1 : Mat) := by
-            rw [Matrix.sum_single_eq_diagonal, Matrix.smul_one_eq_diagonal]
-      _ = (Matrix.trace (σ * X)) • (1 : Mat) := by
-            congr 1
-            calc Matrix.trace (S * X * S)
-                = Matrix.trace (S * (X * S)) := by rw [Matrix.mul_assoc]
-              _ = Matrix.trace ((X * S) * S) := Matrix.trace_mul_comm _ _
-              _ = Matrix.trace (X * (S * S)) := by rw [Matrix.mul_assoc]
-              _ = Matrix.trace (X * σ) := by rw [hSS]
-              _ = Matrix.trace (σ * X) := Matrix.trace_mul_comm _ _
-  -- The Kraus family yields a CP map.
-  have hcpK : IsCPMap (Kraus.mapLM K) := Kraus.isCPMap_mapLM K
-  -- Rewrite `scalarConditionalExpectation σ` as `(σ.trace.re)⁻¹ • Kraus.mapLM K`.
-  have htr_nn : (0 : ℂ) ≤ σ.trace := Matrix.PosSemidef.trace_nonneg hσ
-  have htr_re_nn : (0 : ℝ) ≤ σ.trace.re := (RCLike.nonneg_iff.mp htr_nn).1
-  have htr_eq : ((σ.trace.re : ℝ) : ℂ) = σ.trace :=
-    (RCLike.ofReal_eq_re_of_isSelfAdjoint
-      (IsSelfAdjoint.of_nonneg htr_nn)).mp rfl
-  -- `scalarConditionalExpectation σ = ((σ.trace.re)⁻¹ : ℂ) • Kraus.mapLM K`.
-  have hrw : scalarConditionalExpectation σ =
-      (((σ.trace.re : ℝ)⁻¹ : ℝ) : ℂ) • Kraus.mapLM K := by
-    ext X
-    rw [LinearMap.smul_apply, hunnorm X, scalarConditionalExpectation_apply,
-      smul_smul]
-    -- Goal: (trace (σ * X) / σ.trace) • 1 =
-    --      (((σ.trace.re : ℝ)⁻¹ : ℂ) * trace (σ * X)) • 1
-    rw [Complex.ofReal_inv, htr_eq, div_eq_mul_inv, mul_comm]
-  rw [hrw]
-  -- The scaling factor is a nonneg real, so CP is preserved.
-  exact hcpK.smul_nonneg (inv_nonneg.mpr htr_re_nn)
+  rw [ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef]
+  have h : ChoiRectangular.choiMatrix (scalarConditionalExpectation σ) =
+      ((D : ℂ)⁻¹ * σ.trace⁻¹) • ((1 : Mat) ⊗ₖ σᵀ) := by
+    ext ⟨i, j⟩ ⟨k, l⟩
+    simp only [ChoiRectangular.choiMatrix_apply_single, scalarConditionalExpectation_apply,
+      trace_mul_single]
+    simp
+    ring
+  rw [h]
+  exact (PosSemidef.one.kronecker hσ.transpose).smul
+    (mul_nonneg (inv_nonneg.2 (Nat.cast_nonneg D)) (inv_nonneg.2 hσ.trace_nonneg))
 
 /-- **Wolf Corollary 6.6, trace-preservation part.**
 

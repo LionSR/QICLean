@@ -188,13 +188,10 @@ the overlap graph, in which two terms are adjacent when their supports meet.
     $B(C_i)$, so the operator above is the source's $\rho(\beta,C_1,\dots,C_m)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:hastings_cluster_part_percb2}
-    The union of the clusters has $\sum_in_{C_i}$ sites, and the union of the
-    boundaries has at most $\sum_in_{B(C_i)}$ terms, so the union satisfies
-    $n_C+n_{B(C)}\le Sn_C$. Lemma~\ref{thm:hastings_cluster_part_percb2} gives
-    $\|O\|y^{\sum_in_{C_i}}Z=\|O\|\prod_iy^{n_{C_i}}Z$.
+    The union has $\sum_in_{C_i}$ sites and its boundary at most $\sum_in_{B(C_i)}$ terms, so
+    $n_C+n_{B(C)}\le Sn_C$. Apply Lemma~\ref{thm:hastings_cluster_part_percb2}.
 \end{proof}
 
 \begin{lemma}[The cluster part between thermal factors]
@@ -214,28 +211,21 @@ the overlap graph, in which two terms are adjacent when their supports meet.
     where $\rho(\beta)=e^{-\beta H}$; the source proves it as (percb2).
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:hastings_cluster_part, thm:hastings_cluster_removal_trace,
         thm:hastings_cluster_exp_count, thm:trace_exp_alternating_sum_between_pow}
-    Put $Y=\beta(H-H_C-H_{B(C)})$. As in the proof of
-    Lemma~\ref{thm:hastings_cluster_part_bound}, $\rho(\beta/n,C)$ is the alternating sum of
-    the $e^{-(Y+\sum_{i\in E}\beta H_i)/n}$ over $E\subseteq C$. The bound for alternating
-    sums between thermal factors (Theorem~\ref{thm:trace_exp_alternating_sum_between_pow}),
-    with the weights $k/n$, $1/n$ and $(n-k-1)/n$ and the terms $\beta H_i$ of norm at most
-    $\beta J$, gives
+    Put $Y=\beta(H-H_C-H_{B(C)})$. As for Lemma~\ref{thm:hastings_cluster_part_bound}, $\rho(\beta/n,C)$ is
+    the alternating sum of the $e^{-(Y+\sum_{i\in E}\beta H_i)/n}$ over $E\subseteq C$, and
+    Theorem~\ref{thm:trace_exp_alternating_sum_between_pow} with weights $k/n$, $1/n$ and $(n-k-1)/n$ gives
     \begin{align}
         \left|\operatorname{tr}\bigl(Oe^{-k\beta H/n}\rho(\beta/n,C)
         e^{-(n-k-1)\beta H/n}\bigr)\right|
         \le\|O\|\bigl(e^{J\beta/n}-1\bigr)^{n_C}Z^{(n-1)/n}
         \bigl(\operatorname{tr}e^{-Y}\bigr)^{1/n}.\notag
     \end{align}
-    Lemma~\ref{thm:hastings_cluster_removal_trace} gives
-    $\operatorname{tr}e^{-Y}\le e^{(n_C+n_{B(C)})J\beta}Z$. Taking
-    $1/n$-th powers and using $Z^{(n-1)/n}Z^{1/n}=Z$ bounds the right side by
-    $\|O\|(e^{J\beta/n}-1)^{n_C}e^{(n_C+n_{B(C)})J\beta/n}Z$, and
-    Lemma~\ref{thm:hastings_cluster_exp_count}, with $\beta/n$ in place of
-    $\beta$, bounds $e^{(n_C+n_{B(C)})J\beta/n}$ by $e^{SJ\beta n_C/n}$.
+    By Lemma~\ref{thm:hastings_cluster_removal_trace}
+    $\operatorname{tr}e^{-Y}\le e^{(n_C+n_{B(C)})J\beta}Z$, and by
+    Lemma~\ref{thm:hastings_cluster_exp_count} $e^{(n_C+n_{B(C)})J\beta/n}\le e^{SJ\beta n_C/n}$.
 \end{proof}
 
 \begin{lemma}[Products of cluster parts]
@@ -260,24 +250,20 @@ the overlap graph, in which two terms are adjacent when their supports meet.
     of~\cite[lines 1334--1341]{Hastings2006Solving}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:hastings_cluster_part, thm:hastings_cluster_removal_trace,
         thm:hastings_cluster_exp_count, thm:trace_exp_alternating_sum_product_pow}
-    Put $Y_j=\beta(H-H_{C_j}-H_{B_j})$, so that $\rho(\beta/n,C_j)$ is the alternating sum of
-    the $e^{-(Y_j+\sum_{i\in E}\beta H_i)/n}$ over $E\subseteq C_j$. The bound for products of
-    alternating sums (Theorem~\ref{thm:trace_exp_alternating_sum_product_pow}), with
-    the operator $O$ before the first factor, the identity before the others, the weight $1/n$
-    on every factor and the terms $\beta H_i$ of norm at most $\beta J$, gives
+    Put $Y_j=\beta(H-H_{C_j}-H_{B_j})$. Then $\rho(\beta/n,C_j)$ is the alternating sum of the
+    $e^{-(Y_j+\sum_{i\in E}\beta H_i)/n}$ over $E\subseteq C_j$, and
+    Theorem~\ref{thm:trace_exp_alternating_sum_product_pow}, with $O$ before the first factor and weights
+    $1/n$, gives
     \begin{align}
         \left|\operatorname{tr}\bigl(O\rho(\beta/n,C_0)\cdots\rho(\beta/n,C_{n-1})\bigr)\right|
         \le\|O\|\prod_j\bigl(e^{J\beta/n}-1\bigr)^{n_{C_j}}
         \bigl(\operatorname{tr}e^{-Y_j}\bigr)^{1/n}.\notag
     \end{align}
-    Lemmas~\ref{thm:hastings_cluster_removal_trace} and~\ref{thm:hastings_cluster_exp_count},
-    the latter with $\beta/n$ in place of $\beta$, give
-    $(\operatorname{tr}e^{-Y_j})^{1/n}\le e^{Sn_{C_j}J\beta/n}Z^{1/n}$, and the $n$ factors
-    $Z^{1/n}$ multiply to $Z$.
+    By Lemmas~\ref{thm:hastings_cluster_removal_trace} and~\ref{thm:hastings_cluster_exp_count}
+    $(\operatorname{tr}e^{-Y_j})^{1/n}\le e^{Sn_{C_j}J\beta/n}Z^{1/n}$.
 \end{proof}
 
 \section{The truncated expansion as an inclusion--exclusion sum}
@@ -313,6 +299,13 @@ consists of terms whose supports meet the cluster support
     A \emph{cluster} of $A\subseteq K$ is a $G$-connected subset $C\subseteq A$
     with $A\cap\partial C=\emptyset$. A family $U$ of subsets of $K$ is
     \emph{admissible} if $C\cap\partial C'=\emptyset$ for all $C,C'\in U$.
+    For terms on the edges of a square lattice, two clusters of a set $A$ (red) and the boundary of each of them
+    (orange):
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.4]{ \wire (2,2), (3,2) : red \\ \wire (3,2), (3,3) : red \\ \wire (7,2), (8,2) : red \\
+                \wire (1,2), (2,2) : orange \\ \wire (2,1), (2,2) : orange \\ \wire (2,2), (2,3) : orange \\ \wire (3,1), (3,2) : orange \\ \wire (3,2), (4,2) : orange \\ \wire (2,3), (3,3) : orange \\ \wire (3,3), (4,3) : orange \\ \wire (3,3), (3,4) : orange \\
+                \wire (6,2), (7,2) : orange \\ \wire (7,1), (7,2) : orange \\ \wire (7,2), (7,3) : orange \\ \wire (8,1), (8,2) : orange \\ \wire (8,2), (8,3) : orange \\ \wire (8,2), (9,2) : orange \\ : point \for x=1..9, y=1..4 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Clusters that meet]
@@ -331,13 +324,10 @@ consists of terms whose supports meet the cluster support
     $n_C+n_{\partial C}\le Sn_C$ for all $C\in U$, then
     $n_{C_U}+n_{\partial C_U}\le Sn_{C_U}$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    If $C$ is connected, $C\cap C'\ne\emptyset$, and $C\cap\partial C'=\emptyset$,
-    any path in $C$ from $C\cap C'$ stays in $C'$, so $C\subseteq C'$; symmetry
-    gives equality for intersecting clusters of $A$ and pairwise disjointness for
-    admissible families, whence $\partial C_U=\bigcup_{C\in U}\partial C$ and
-    the additive size bound.
+\begin{proof}\leanok
+    If $C$ is connected, $C\cap C'\ne\emptyset$ and $C\cap\partial C'=\emptyset$, a path in $C$ from
+    $C\cap C'$ stays in $C'$, so $C\subseteq C'$. By symmetry clusters that meet coincide. Add the size
+    bounds.
 \end{proof}
 
 \begin{lemma}[Words containing a set of terms]
@@ -666,11 +656,9 @@ nearest-neighbour threshold $l_{\rm proj}+1$ of
     \cite[line 1235]{Hastings2006Solving},
     \cite{gap:hastings05_percolation_cluster_size}.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Any two sites in the support of $C$ are connected by an overlap walk of at
-    most $n$ supports of diameter $\le2R$, giving distance $\le2Rn$, and each
-    $k\in\partial C$ overlaps some $c\in C$.
+\begin{proof}\leanok
+    An overlap walk of at most $n$ supports of diameter $\le2R$ joins any two sites, so their distance is
+    $\le2Rn$. Each $k\in\partial C$ overlaps some $c\in C$.
 \end{proof}
 
 \begin{lemma}[The percolation bound for clusters of large diameter]
@@ -718,9 +706,7 @@ cluster expansion. The first turns its bound on expectation values into a bound
 in trace norm. The second extends the expansion to every temperature by taking an
 even power of the high-temperature operator, eq.~(mplt) of
 \cite[lines 1303--1317]{Hastings2006Solving}. This section proves the first step
-and the positivity of the even power for general operators. The truncated
-density matrix $\rho(\beta,l_{\mathrm{proj}})$ of the cluster expansion enters
-only through the hypotheses. Its error bound at every temperature
+and the positivity of the even power; the error bound at every temperature
 \cite[lines 1322--1349]{Hastings2006Solving} is proved in
 Section~\ref{sec:hastings_temperature_error}. The trace norm of a square matrix $D$ is
 $\|D\|_1=\operatorname{Tr}\sqrt{D^\dagger D}$, and $\|O\|$ is the operator norm.
@@ -735,12 +721,8 @@ $\|D\|_1=\operatorname{Tr}\sqrt{D^\dagger D}$, and $\|O\|$ is the operator norm.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:trace_norm_duality_any_index}
-    The polar decomposition writes $D=U\sqrt{D^\dagger D}$ with $U$ unitary.
-    Then $O=U^\dagger$ has $\|O\|\le1$ and
-    $\operatorname{Tr}(OD)=\operatorname{Tr}\sqrt{D^\dagger D}=\|D\|_1$. For a
-    Hermitian $D$ this $O$ may be taken to be the operator of signs of the
-    eigenvalues of $D$ that \cite[lines 1291--1294]{Hastings2006Solving} uses;
-    the polar decomposition removes the need for $D$ to be Hermitian.
+    Let $D=U\sqrt{D^\dagger D}$ be the polar decomposition and take $O=U^\dagger$. For Hermitian $D$ this
+    may be the operator of signs in \cite[lines 1291--1294]{Hastings2006Solving}.
 \end{proof}
 
 \begin{theorem}[The trace-norm form of the cluster-expansion bound]
@@ -811,12 +793,9 @@ $\|D\|_1=\operatorname{Tr}\sqrt{D^\dagger D}$, and $\|O\|$ is the operator norm.
 \begin{proof}\leanok
     \uses{thm:hastings_truncation_inclusion_exclusion,
         thm:hastings_even_powers}
-    Each $\rho(\beta,C)$ is a sum of the exponentials $e^{-\beta(H-H_B-H_D)}$ of
-    Hermitian operators with coefficients $\pm1$, hence Hermitian. By
-    Lemma~\ref{thm:hastings_truncation_inclusion_exclusion}, $\rho(\beta,l)$ is a
-    sum of the $\rho(\beta,U)$ with coefficients $\pm1$, hence Hermitian, and
-    Lemma~\ref{thm:hastings_even_powers} gives the positivity of
-    its even powers.
+    Each $\rho(\beta,C)$ is a sum of exponentials $e^{-\beta(H-H_B-H_D)}$ with coefficients $\pm1$, and
+    $\rho(\beta,l)$ of the $\rho(\beta,U)$ (Lemma~\ref{thm:hastings_truncation_inclusion_exclusion}). For
+    even powers use Lemma~\ref{thm:hastings_even_powers}.
 \end{proof}
 
 \begin{lemma}[The least sufficient even number of factors]
@@ -839,11 +818,8 @@ $\|D\|_1=\operatorname{Tr}\sqrt{D^\dagger D}$, and $\|O\|$ is the operator norm.
     error estimate\cite{gap:hastings05_temperature_factor_count}.
 \end{lemma}
 \begin{proof}\leanok
-    The ceiling lies between $\beta/(2\beta_0)$ and
-    $\beta/(2\beta_0)+1$. Multiplication by two gives the displayed
-    interval and $\beta/n\le\beta_0$. Any sufficient positive even
-    integer is $2k$ with $k\ge\beta/(2\beta_0)$, hence is at least $n$.
-    The last inequality follows from monotonicity of the exponential.
+    Double $\beta/(2\beta_0)\le\lceil\beta/(2\beta_0)\rceil<\beta/(2\beta_0)+1$. An even integer $2k$
+    suffices exactly when $k\ge\beta/(2\beta_0)$.
 \end{proof}
 
 \section{The error of the truncated expansion at every temperature}
@@ -878,28 +854,17 @@ $Z=\operatorname{tr}e^{-\beta H}$.
     summed over the large connected sets $C$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:hastings_truncation_inclusion_exclusion,
         thm:hastings_words_inclusion_exclusion, thm:hastings_cluster_part_product,
         thm:hastings_percolation_exp, thm:hastings_clusters_meet}
-    By Lemma~\ref{thm:hastings_truncation_inclusion_exclusion} at the inverse
-    temperature $\beta/n$, each factor is $\sum_U(-1)^{|U|}\rho(\beta/n,U)$ over
-    the admissible families $U$ of large connected sets, and the empty family
-    gives $e^{-\beta H/n}$. Expanding the $n$-th power gives a sum over the
-    sequences $(U_0,\dots,U_{n-1})$ of admissible families of the ordered
-    products $\prod_j(-1)^{|U_j|}\rho(\beta/n,U_j)$, and the sequence of empty
-    families gives $e^{-\beta H}$. The members of an admissible family are
-    pairwise disjoint (Lemma~\ref{thm:hastings_clusters_meet}), so the union
-    of $U_j$ has $\sum_{C\in U_j}n_C$ terms and satisfies the hypothesis of
-    Lemma~\ref{thm:hastings_cluster_part_product}, which bounds the term of
-    every other sequence by $\|O\|Z\prod_jf(U_j)$ with
-    $f(U)=\prod_{C\in U}y^{n_C}$. Summing over the sequences other than the
-    empty one gives $\|O\|Z\bigl((\sum_Uf(U))^n-1\bigr)$. The nonempty admissible
-    families are among the nonempty sets of large connected sets, so
-    Lemma~\ref{thm:hastings_percolation_exp} gives
-    $\sum_Uf(U)\le\exp(\sum_Cy^{n_C})$, and the $n$-th power of this is the
-    exponential in~(\ref{eq:hastings_temperature_error}).
+    By Lemma~\ref{thm:hastings_truncation_inclusion_exclusion}
+    $\rho(\beta/n,l)=\sum_U(-1)^{|U|}\rho(\beta/n,U)$ over the admissible families $U$ of large connected sets. In
+    the $n$th power the empty families give $e^{-\beta H}$. The members of $U_j$ are disjoint
+    (Lemma~\ref{thm:hastings_clusters_meet}), so by Lemma~\ref{thm:hastings_cluster_part_product} the other
+    sequences contribute at most $\|O\|Z\prod_jf(U_j)$ each, $f(U)=\prod_{C\in U}y^{n_C}$, and
+    $\|O\|Z\bigl((\sum_Uf(U))^n-1\bigr)$ together, where $\sum_Uf(U)\le\exp(\sum_Cy^{n_C})$ by
+    Lemma~\ref{thm:hastings_percolation_exp}.
 \end{proof}
 
 Grouping the sequences by their total number $m$ of large clusters recovers the
@@ -1001,14 +966,10 @@ of~\cite[lines 1334--1341]{Hastings2006Solving}.
         thm:hastings_large_diameter_count, thm:hastings_connected_set_count,
         thm:hastings_percolation_large_diameter,
         thm:hastings_even_temperature_factors}
-    Supply Theorem~\ref{thm:hastings_temperature_error_percolation} with the
-    boundary count $S=\Delta+1$ and size threshold
-    $l=\lfloor l_{\mathrm{proj}}/(2R)\rfloor$ from
-    Lemma~\ref{thm:hastings_large_diameter_count} and the connected-set count
-    $Nx^k$ from Lemma~\ref{thm:hastings_connected_set_count}. Passing from
-    cluster size to distance via $l\ge l_{\mathrm{proj}}/(2R)-1$ gives the
-    second inequality, and Lemma~\ref{thm:hastings_even_temperature_factors}
-    replaces $n$ by $\beta/\beta_0+2$ in the first bound.
+    In Theorem~\ref{thm:hastings_temperature_error_percolation} take $S=\Delta+1$ and
+    $l=\lfloor l_{\mathrm{proj}}/(2R)\rfloor$ (Lemma~\ref{thm:hastings_large_diameter_count}) and the count
+    $Nx^k$ (Lemma~\ref{thm:hastings_connected_set_count}). Then use $l\ge l_{\mathrm{proj}}/(2R)-1$ and, for
+    $n$, Lemma~\ref{thm:hastings_even_temperature_factors}.
 \end{proof}
 
 \begin{theorem}[Trace differences from a relative trace-norm bound]
@@ -1112,16 +1073,10 @@ of~\cite[lines 1334--1341]{Hastings2006Solving}.
         thm:hastings_thermal_trace_norm, thm:hastings_truncated_positivity,
         thm:hastings_trace_differences, thm:hastings_positive_perturbed_trace,
         thm:hastings_normalized_trace_norm_error}
-    Combine Corollary~\ref{cor:hastings_temperature_error_large_diameter} with
-    Theorem~\ref{thm:hastings_thermal_trace_norm} to obtain
-    (\ref{eq:hastings_thermal_trace_norm_large_diameter}). For a nonempty space
-    and even $m$, $e^{-\beta H}$ is positive semidefinite with $Z>0$ and
-    $\sigma$ is positive semidefinite by
-    Lemma~\ref{thm:hastings_truncated_positivity}, so
-    Theorems~\ref{thm:hastings_trace_differences},
-    \ref{thm:hastings_positive_perturbed_trace}, and
-    \ref{thm:hastings_normalized_trace_norm_error} give the trace-difference,
-    nonvanishing, and normalized bounds, respectively.
+    The first bound is Corollary~\ref{cor:hastings_temperature_error_large_diameter} with
+    Theorem~\ref{thm:hastings_thermal_trace_norm}. For even $m$, $\sigma$ is positive semidefinite by
+    Lemma~\ref{thm:hastings_truncated_positivity}; use Theorems~\ref{thm:hastings_trace_differences},
+    \ref{thm:hastings_positive_perturbed_trace} and~\ref{thm:hastings_normalized_trace_norm_error}.
 \end{proof}
 
 \section{Cluster truncation on a chain of interaction labels}
@@ -1156,8 +1111,6 @@ obstructions are recorded in~\cite{gap:alvv16_cluster_approximation}.
         \leq(e^\beta-1)^{|U|}.
         \label{eq:mandatory_cluster_part_norm}
     \end{align}
-    The real number $\lambda$ is any supplied lower energy. The background
-    $H$ need not be the sum of the selected terms.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:hastings_cluster_part}
@@ -1181,20 +1134,15 @@ obstructions are recorded in~\cite{gap:alvv16_cluster_approximation}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_cluster_part_words, def:hastings_cluster_operator}
-    At each word length, partition the words containing $U$ according to
-    their exact letter set $A$. The possible sets $A$ form a finite
-    family. Summing their convergent word series gives
-    (\ref{eq:mandatory_cluster_part_support_sum}). Word order and repeated
-    occurrences of a label are retained in this partition.
+    Group the words of each length that contain $U$ by their exact letter set $A$, and sum the convergent
+    series.
 \end{proof}
 
 
 \subsection{A normalized tail for an interaction-label cutoff}
 
-The cutoff in this subsection counts interaction labels. It differs from
-both physical-site support and the unrestricted estimate discussed
-in~\cite{gap:alvv16_cluster_approximation}. No positivity of the individual
-interactions is imposed.
+The cutoff in this subsection counts interaction labels, not sites, unlike the
+unrestricted estimate discussed in~\cite{gap:alvv16_cluster_approximation}.
 
 \begin{definition}[Intervals of interaction labels]
     \label{def:cluster_label_intervals}
@@ -1232,18 +1180,9 @@ interactions is imposed.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_clusters_meet}
-    A walk cannot cross a missing label: adjacent labels differ by one.
-    Conversely, the induced path on an interval is the Hasse graph of its
-    inherited order and is connected. A nonempty interval is determined
-    by its minimum and maximum. Its size is the difference of these
-    endpoints plus one, which gives a length-$r$ subinterval and the
-    injectivity of the left endpoint for fixed length. The pair of
-    endpoints gives the bound $N^2$.
-
-    If a window meets a component of a support containing it, connectedness
-    and avoidance of the component boundary force the window to lie in
-    that component. This proves both the cutoff characterization and
-    the assertion about unions of windows.
+    A walk on the path cannot skip a label, so the connected supports are the intervals. A nonempty interval is
+    determined by its minimum and maximum, whence $N^2$, and at fixed length by its left endpoint. A window is
+    connected, so in a support containing it it lies in one component.
 \end{proof}
 
 \begin{lemma}[Inclusion and exclusion over mandatory windows]
@@ -1277,14 +1216,9 @@ interactions is imposed.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mandatory_cluster_part_support_sum, thm:cluster_union_coefficient_bound}
-    Apply finite inclusion and exclusion to the events $I\subseteq A$,
-    then sum over $A$. For each $F$, the intersection of these events is
-    $\bigcup F\subseteq A$, whose exact-support sum is
-    $R_{\bigcup F}^H(\beta)$.
-    A contributing family with union $U$ consists of windows contained in
-    $U$. Their selected labels are distinct elements of $U$, so there
-    are at most $|U|$ such windows and at most $2^{|U|}$ contributing
-    families. Each sign has absolute value one.
+    Apply inclusion and exclusion to the events $I\subseteq A$ and sum over $A$: those of $F$ intersect in
+    $\bigcup F\subseteq A$, with sum $R_{\bigcup F}^H(\beta)$. If $\bigcup F=U$, the selected labels in $F$
+    are distinct elements of $U$, so at most $2^{|U|}$ families contribute.
 \end{proof}
 
 \begin{lemma}[Weighted unions of windows]
@@ -1336,16 +1270,12 @@ interactions is imposed.
         \leq\exp(N^2b^r)-1.
         \label{eq:normalized_cluster_label_tail}
     \end{align}
-    The number $\lambda$ is any lower energy. No commutation of the terms
-    is required for this estimate.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:mandatory_cluster_part_norm, thm:cluster_label_window_geometry,
         thm:cluster_window_inclusion_exclusion, thm:cluster_label_window_weights}
-    The cutoff characterization and inclusion and exclusion group the
-    discarded operator by required label union.
-    The left endpoints provide the distinct selected labels for the
-    coefficient bound. Hence
+    Group the discarded operator by inclusion and exclusion over windows, which are labelled by their left
+    endpoints:
     \begin{align}
         e^{\beta\lambda}\|e^{-\beta H}-M_r\|
          & \leq\sum_{U\in\mathcal U_r}|c_U|(e^\beta-1)^{|U|}
@@ -1353,9 +1283,7 @@ interactions is imposed.
         \leq\exp(N^2b^r)-1.
         \label{eq:normalized_cluster_label_tail_proof}
     \end{align}
-    This changes both the normalization and the cutoff of the printed
-    estimate in~\cite[lines 1270--1291 and 1935--1968]{Arad2016RigorousRG}.
-    It does not assert that estimate or a matrix product representation.
+    Normalization and cutoff differ from~\cite[lines 1270--1291 and 1935--1968]{Arad2016RigorousRG}.
 \end{proof}
 
 
@@ -1369,8 +1297,6 @@ For a fixed criterion of large components, write
             A\text{ has no large component}}}E_A.
     \label{eq:retained_allowed_labels}
 \end{align}
-Every operator in (\ref{eq:retained_allowed_labels}) is a finite sum of
-the existing exact-label coefficients.
 
 \begin{lemma}[Clusters of separated supports]
     \label{thm:clusters_separated_supports}
@@ -1389,11 +1315,8 @@ the existing exact-label coefficients.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_clusters_meet}
-    The two supports have no edges between them. A connected component
-    meeting one side therefore stays on that side. Conversely, a
-    component of one side has no adjacent vertex in the other side.
-    The assertions about a connected set follow from uniqueness of
-    a component meeting it.
+    No edge joins $B$ and $D$, so a component that meets one of them stays in it, and a component of one has
+    no neighbour in the other.
 \end{proof}
 
 \begin{lemma}[Finite retained sums on separated label sets]
@@ -1408,11 +1331,8 @@ the existing exact-label coefficients.
 \begin{proof}\leanok
     \uses{thm:clusters_separated_supports,
         thm:hastings_truncation_cluster_products}
-    The maps $A\mapsto(A\cap B,A\cap D)$ and
-    $(A_1,A_2)\mapsto A_1\cup A_2$ are inverse on the retained
-    supports. The selector separates over the two parts, and
-    $E_{A_1\cup A_2}=E_{A_1}E_{A_2}$. Distributing the two finite
-    sums gives the identity.
+    The retained supports are the unions $A=A_1\cup A_2$ of retained $A_1\subseteq B$ and
+    $A_2\subseteq D$, and $E_{A_1\cup A_2}=E_{A_1}E_{A_2}$.
 \end{proof}
 
 \begin{lemma}[Grouping by the component containing a label]
@@ -1433,12 +1353,8 @@ the existing exact-label coefficients.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_clusters_meet, thm:clusters_separated_supports}
-    Choose the unique component $C$ of $A$ containing $p$ and put
-    $B=A\setminus C$. Then $B$ avoids both $C$ and $\partial C$.
-    Conversely, any retained $B\subseteq K\setminus(C\cup\partial C)$
-    gives a retained support $C\cup B$ whose component containing $p$
-    is exactly $C$. These maps are inverse, and the exact-label
-    operator factors as $E_{C\cup B}=E_CE_B$.
+    Let $C$ be the component of $A$ containing $p$ and $B=A\setminus C$. This is a bijection onto the pairs
+    with $B$ a retained subset of $K\setminus(C\cup\partial C)$, and $E_{C\cup B}=E_CE_B$.
 \end{proof}
 
 \begin{lemma}[The two exterior sides of an interval]
@@ -1457,17 +1373,17 @@ the existing exact-label coefficients.
         \label{eq:cluster_path_exterior_sides}
     \end{align}
     The exterior $K\setminus(C\cup\partial C)$ equals $L(C)\cup R(C)$,
-    and these sets are disjoint and have no edge between them.
+    and these sets are disjoint and have no edge between them:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ L(C) : region, blue, below \on (1,1)..(4,1) \\ C : region, red, below \on (6,1)..(9,1) \\ R(C) : region, blue, below \on (11,1)..(13,1) \\ \wire (x,1), (x+1,1) \for x=1..12 \\ : point \for x=1..13 \\ : point, orange \at (5,1), (10,1) \\ \partial C : note, above \on (5,1) \\ \partial C : note, above \on (10,1) }\,. \]
+    \end{tnmath}
     Similarly, deleting a single label $p$ leaves the separated sets
     $L_p=\{j:j<p\}$ and $R_p=\{j:p<j\}$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:cluster_label_window_geometry}
-    The set $C$ is an interval. A vertex outside it lies entirely
-    on one side; avoiding its boundary increases the separation by
-    one label. The displayed inequalities also prove disjointness
-    and the absence of an edge. The assertion about a single deleted
-    label follows by splitting its complement according to order.
+    Since $C$ is an interval, a label outside it lies on one side, and at distance at least two if it avoids
+    $\partial C$. For the last claim split by order.
 \end{proof}
 
 \begin{lemma}[Counting crossing label intervals]
@@ -1496,8 +1412,7 @@ For the density matrix at nonzero temperature, \cite[lines
 every site carries one index, every site carries an operator acting on it
 alone, and the coefficients are products of functions of finite range. Every
 Trotter product of the terms of an interaction has this form exactly, with
-indices only on the supports of its factors. The error between a Trotter
-product and the Gibbs operator is not estimated here. The neighbourhoods are
+indices only on the supports of its factors. The neighbourhoods are
 arbitrary; on a finite metric lattice they are the balls of radius $R$ about
 the centres of the terms, as in the source.
 
@@ -1543,21 +1458,14 @@ the centres of the terms, as in the source.
     $X\subseteq N_{i_0}$.
     Every operator supported on $X$ has a matrix product form with these
     coefficient neighborhoods.
-    The centre need not belong to $X$, and $X$ may be empty.
     This is the supported-factor expansion
     in~\cite[lines 1053--1061]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok
-    At each site $j\in X$ take $\mathcal A_j=\{1,\dots,d_j\}^2$, with a single value at the other sites, and let the single-site operators be
-    the matrix units $|a_j\rangle\langle b_j|$. Attach to $i_0$ the matrix
-    element between the configurations equal to $a$ and $b$ on $X$ and
-    equal to $a_{i_0}$ off $X$. At every site outside $X$, multiply the
-    coefficient by the indicator of $a_j=b_j$, including at $i_0$ if
-    $i_0\notin X$. The matrix element reads only indices on $X$ and at
-    $i_0$, all in $N_{i_0}$; each diagonal indicator reads only its
-    own index. Supported operators vanish between configurations differing
-    off $X$, and their other entries depend only on the labels on $X$.
-    Thus~(\ref{eq:hastings_mpf}) holds entry by entry.
+    At $j\in X$ take $\mathcal A_j=\{1,\dots,d_j\}^2$ with the matrix units $|a_j\rangle\langle b_j|$, and
+    one value elsewhere. Supported operators vanish between configurations differing off $X$ and otherwise
+    depend only on the labels on $X\subseteq N_{i_0}$. So attach their matrix elements to $i_0$ and multiply by
+    the indicators of $a_j=b_j$ for $j\notin X$, which gives~(\ref{eq:hastings_mpf}).
 \end{proof}
 
 \begin{lemma}[Operators supported on a small set]
@@ -1606,8 +1514,7 @@ the centres of the terms, as in the source.
         \label{eq:hastings_trotter_product_radius}
         \Bigl[\prod_{j=1}^m\exp\bigl(\tfrac zn H_{k_j}\bigr)\Bigr]^n
     \end{align}
-    has a matrix product form with the neighbourhoods $N_i$. Neither Hermiticity nor
-    nonempty supports are required. On a finite metric lattice with $N_i$ the
+    has a matrix product form with the neighbourhoods $N_i$. On a finite metric lattice with $N_i$ the
     radius-$R$ ball about $i$ and $z=-\beta$, this is the radius-based construction
     of~\cite[lines 1053--1077]{Hastings2006Solving}: the Trotter product has a matrix
     product form of range $R$.
@@ -1649,15 +1556,10 @@ the centres of the terms, as in the source.
     \cite[lines 1068--1075]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok
-    Expand a factor only in matrix units at its supporting sites, and use a
-    one-element index set elsewhere. The matrix-element coefficient is
-    attached to the factor's centre and depends only on its support.
-    At a site $j$, the indices of an ordered product therefore have
-    $(d_j^2)^{a_j}$ values, where $a_j$ is the number of its factors acting
-    at $j$. Such a factor has its centre within distance $R$ of $j$;
-    distinctness of the centres gives $a_j\le S$.
-    In $n$ copies of the product the site index sets are multiplied $n$
-    times, which gives $(d_j^2)^{na_j}\le(d_j^2)^{nS}$.
+    Expand each factor in matrix units at its supporting sites, with one index elsewhere, and attach the
+    coefficient to its centre. An ordered product has $(d_j^2)^{a_j}$ indices at $j$ if $a_j$ factors act
+    there. Their distinct centres lie within $R$ of $j$, so $a_j\le S$, and $n$ copies have
+    $(d_j^2)^{na_j}\le(d_j^2)^{nS}$.
 \end{proof}
 
 \begin{lemma}[Matrix product form with the counted index sets]
@@ -1677,17 +1579,10 @@ the centres of the terms, as in the source.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_product_form_mul}
-    The exponential of an operator acting on $X_i$ again acts on $X_i$,
-    since these operators form a closed algebra. Expand each factor in
-    matrix units at the sites of its support, with a one-element index set
-    elsewhere, and attach the matrix-element coefficient to its centre
-    $i$; this coefficient reads only indices in $X_i\subseteq N_i$.
-    Multiplying such forms pairs the indices at each site, so an ordered
-    product carries one pair of physical indices at $j$ for every factor
-    acting at $j$. A sweep contains $c_j$ such factors, and $n$ sweeps give
-    $nc_j$ pairs, each with $d_j^2$ values. If some local dimension is
-    zero there are no configurations, and index sets of these cardinalities
-    with vanishing coefficients give a matrix product form.
+    Expand each factor in matrix units at the sites of its support $X_i$ and attach the coefficient, which reads
+    only indices in $X_i\subseteq N_i$, to its centre $i$. Each factor acting at $j$ contributes there a pair of
+    physical indices, with $d_j^2$ values, so $n$ sweeps contribute $nc_j$. If some $d_j=0$ there are no
+    configurations; take vanishing coefficients.
 \end{proof}
 
 \section{The truncated operator of an interaction}
@@ -1733,22 +1628,16 @@ form \cite[lines 1256--1320]{Hastings2006Solving}.
     than $l$. Then the truncated operator $\rho(\beta,l)$ is in matrix product
     form of range $l$. This is the matrix product form at high temperature
     of~\cite[lines 1256--1279]{Hastings2006Solving}, on every finite metric
-    lattice. The local index count is given below.
+    lattice.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:hastings_truncation_cluster_products,
         thm:hastings_cluster_operator_support,
         thm:hastings_product_form_supported_radius, thm:hastings_product_form_mul}
-    By Lemmas~\ref{thm:hastings_truncation_cluster_products}
-    and~\ref{thm:hastings_cluster_operator_support},
-    $\rho(\beta,l)=\sum_A\prod_{C\in\mathrm{clusters}(A)}E_C$, where empty-support
-    terms factor out as a scalar multiple of $1$ and each remaining cluster $C$
-    acts on $S_C=\bigcup_{k\in C}S_k$ with $\operatorname{diam}S_C\le l$ and
-    pairwise disjoint $S_C$. Indexing each site by its containing cluster (if
-    any) and matrix-unit labels $(a_j,b_j)$ expresses $\sum_A\prod_CE_C$ in the
-    form (\ref{eq:hastings_mpf}) of range $l$; conclude by
-    Lemma~\ref{thm:hastings_product_form_mul}.
+    By Lemmas~\ref{thm:hastings_truncation_cluster_products} and~\ref{thm:hastings_cluster_operator_support}
+    $\rho(\beta,l)=\sum_A\prod_{C\in\mathrm{clusters}(A)}E_C$. Empty supports give scalars; the other $E_C$
+    act on disjoint sets $\bigcup_{k\in C}S_k$ of diameter at most $l$. Index a site by its cluster, if any,
+    and matrix-unit labels $(a_j,b_j)$; conclude by Lemma~\ref{thm:hastings_product_form_mul}.
 \end{proof}
 
 \begin{lemma}[Local index ranges of the truncated operator]
@@ -1774,7 +1663,7 @@ form \cite[lines 1256--1320]{Hastings2006Solving}.
     \begin{align*}
         M_i=\#\{k:d(i,c_k)\le l+R\}.
     \end{align*}
-    The actual diameter-truncated operator $\rho(\beta,l)$ has a matrix
+    The diameter-truncated operator $\rho(\beta,l)$ has a matrix
     product form of range $l$ with site index sets satisfying
     \begin{align*}
         |\mathcal A_i|\le d_i^2(1+2^{M_i}).
@@ -1793,14 +1682,9 @@ form \cite[lines 1256--1320]{Hastings2006Solving}.
     alone does not imply such growth\cite{gap:hastings05_planar_domain_scope}.
 \end{lemma}
 \begin{proof}\leanok
-    Delete index values that record a cluster not containing their site;
-    its coefficient is zero at that site. A retained cluster containing $i$
-    has diameter at most $l$. Each of its terms acts on some site $j$, so
-    $d(i,c_k)\le d(i,j)+d(j,c_k)\le l+R$. There are at most $2^{M_i}$
-    possible sets of these terms. The additional value records no cluster,
-    and each choice has $d_i^2$ matrix-unit labels. Empty-support terms split
-    off as a scalar factor whose index sets have one element.
-    Products multiply the index cardinalities, giving the bound for powers.
+    The index at $i$ records a cluster containing $i$, or none, and one of $d_i^2$ matrix units. The cluster has
+    diameter at most $l$, so a term $H_k$ of it that acts at $j$ has $d(i,c_k)\le d(i,j)+d(j,c_k)\le l+R$, and
+    there are at most $2^{M_i}$ such sets of terms. In products the cardinalities multiply.
 \end{proof}
 
 \begin{theorem}[The matrix product form at every temperature]
@@ -1818,17 +1702,12 @@ form \cite[lines 1256--1320]{Hastings2006Solving}.
     eq.~(mplt) of \cite[lines 1303--1317]{Hastings2006Solving}, with positive
     semidefiniteness in place of the source's positive definiteness, which
     would need $\rho(\beta/m,l_{\mathrm{proj}})$ to be
-    invertible~\cite{gap:hastings05_mplt_positivity}. The local index ranges
-    and their growth under powers are proved in
-    Lemma~\ref{thm:hastings_truncated_index_count}.
+    invertible~\cite{gap:hastings05_mplt_positivity}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hastings_product_form_mul}
-    For $m=2k$, $\rho^m=(\rho^k)^\dagger\rho^k$ since $\rho^k$ is Hermitian, and
-    this is positive semidefinite. Products of operators in matrix product form
-    of range $l$ are again in that form, with the indices at each site grouped
-    into one (Lemma~\ref{thm:hastings_product_form_mul}). For the number of
-    factors take $m=2(\lceil\beta/\beta_0\rceil+1)$.
+    For $m=2k$, $\rho^m=(\rho^k)^\dagger\rho^k$, and by Lemma~\ref{thm:hastings_product_form_mul} it is in
+    matrix product form of range $l$. Take $m=2(\lceil\beta/\beta_0\rceil+1)$.
 \end{proof}
 
 \begin{lemma}[The truncated operator at every temperature]
@@ -1879,27 +1758,19 @@ every cut \cite[lines 1298--1303 and 1971--2013]{Arad2016RigorousRG}.
     $r\geq1$ and a label $p$, corresponding to the physical cut after
     site $p$. In (\ref{eq:retained_allowed_labels}), retain supports
     whose label components have fewer than $r$ labels. For every real
-    $\beta$, their actual selected expansion satisfies
+    $\beta$, their selected expansion satisfies
     \begin{align}
         M_r=F(L_p)F(R_p)+
         \sum_{\substack{C\text{ an interval of labels} \\p\in C,\ |C|<r}}
         E_C\bigl(F(L(C))F(R(C))\bigr).
         \label{eq:physical_cluster_crossing_decomposition}
     \end{align}
-    All factors are the finite sums in
-    (\ref{eq:retained_allowed_labels}). Neither Hermiticity nor
-    positivity of the interactions is needed for this identity.
-    When $r=1$ the sum over crossing components is empty.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:retained_crossing_component_sum,
         thm:cluster_path_exterior_sides, thm:retained_separated_sum_product}
-    The overlap graph of the designated pairs $\{i,i+1\}$ is exactly
-    the path on the interaction labels. Nonadjacent terms act on
-    disjoint physical sites and commute. Split the retained supports
-    according to whether they contain $p$. The first family is a
-    product of the two sums on $L_p$ and $R_p$. In the second family,
-    use the unique component containing $p$ and split its exterior
+    The overlap graph is the path on the labels, and nonadjacent terms commute. The retained supports
+    without $p$ give $F(L_p)F(R_p)$. For the others split the exterior of the component $C$ containing $p$
     into $L(C)$ and $R(C)$.
 \end{proof}
 
@@ -1922,12 +1793,8 @@ every cut \cite[lines 1298--1303 and 1971--2013]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_cluster_operator_support}
-    Each summand $E_A$, $A\subseteq B$, is supported on
-    $\bigcup_{i\in A}X_i\subseteq\bigcup_{i\in B}X_i$.
-    The support algebra is closed under finite sums. For a bond
-    label $i$, both endpoints $i$ and $i+1$ lie in the stated physical
-    interval. The two one-sided conclusions follow from the strict
-    inequalities relative to $p$.
+    Each $E_A$ with $A\subseteq B$ is supported on $\bigcup_{i\in A}X_i\subseteq\bigcup_{i\in B}X_i$. In
+    the other cases both $i$ and $i+1$ lie in the stated interval.
 \end{proof}
 
 \begin{lemma}[Two-sided rank of a crossing interval]
@@ -1946,16 +1813,13 @@ every cut \cite[lines 1298--1303 and 1971--2013]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_cluster_operator_support, thm:cluster_label_window_geometry}
-    Write $C=[a,b]$. All its bonds act within the physical interval
-    $[a,b+1]$, which has $|C|+1\leq r$ sites. On a designated support
-    $X$, the matrix-unit bound on the two sides of a cut $A$ gives
+    The bonds of $C=[a,b]$ act within $[a,b+1]$, of $|C|+1\leq r$ sites. Apply to $E_C$ the matrix-unit
+    bound for an operator $T$ supported on $X$,
     \begin{align}
         \operatorname{OSR}_A(T)
         \leq\min\{q^{2|X\cap A|},q^{2|X\setminus A|}\}
         \leq q^{|X|}.\notag
     \end{align}
-    The two parts partition $X$, so twice the smaller cardinality
-    is at most $|X|$. Apply this to the proved support of $E_C$.
 \end{proof}
 
 \begin{lemma}[All cut ranks of the label truncation]
@@ -1964,23 +1828,18 @@ every cut \cite[lines 1298--1303 and 1971--2013]{Arad2016RigorousRG}.
         ManyBody.ClusterExpansion.operatorSchmidtRank_truncatedExp_nearestNeighbor_le}
     \leanok
     \uses{def:hastings_truncated_expansion}
-    Let $r\geq1$, $q\geq1$, and let the interactions have the actual
-    designated nearest-neighbour supports. For every real $\beta$,
+    Let $r\geq1$, $q\geq1$, and let the interactions have the designated nearest-neighbour supports. For every real $\beta$,
     at an interior cut the selected operator satisfies
     \begin{align}
         \operatorname{OSR}(M_r)
         \leq1+(r-1)^2q^r\leq r^2q^r.\notag
     \end{align}
-    No Hermiticity or positivity is required.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_cluster_crossing_decomposition,
         thm:retained_cluster_physical_support,
         thm:physical_cluster_interval_rank, thm:physical_cluster_crossing_count}
-    In the exact crossing decomposition, the product with no
-    crossing component has rank at most one. Each crossing term
-    has rank at most $q^r$: its central factor has this rank, and
-    both exterior factors act on only one side. Subadditivity and
-    submultiplicativity of operator Schmidt rank give the first
-    inequality. For $r\geq1$, $1+(r-1)^2\leq r^2$ and $q^r\geq1$.
+    In the crossing decomposition the term without crossing component has rank at most one. The other
+    $\leq(r-1)^2$ terms have rank at most $q^r$, as their exterior factors act on one side. Finally
+    $1+(r-1)^2\leq r^2$.
 \end{proof}

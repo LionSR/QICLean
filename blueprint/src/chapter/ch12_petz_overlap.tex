@@ -1,19 +1,27 @@
 \section{Ordinary Petz overlap under quantum channels}
 \label{sec:petz_overlap}
 
+\begin{tntensors}
+    \tndeclare{\rho^\alpha,\sigma^{1-\alpha},\tau^\alpha,\tau^{1-\alpha},\tau}{gate, green}
+    \tndeclare{X}{gate, orange}
+    \tndeclare{V}{gate, yellow, wide=2, down_1=none}
+    \tndeclare{V^\dagger}{gate, yellow, wide=2, up_1=none}
+\end{tntensors}
+
 \begin{definition}[Ordinary Petz overlap]
     \label{def:petz_overlap}
     \lean{Matrix.petzOverlap}
     \leanok
     For positive semidefinite matrices $\rho,\sigma$ on the same finite
-    coordinate space and $\alpha\in[0,1]$, set
+    coordinate space and $\alpha\in\R$, set
     \begin{align}
         Q_\alpha(\rho,\sigma)
             &=\operatorname{Re}\tr(\rho^\alpha\sigma^{1-\alpha}).
         \label{eq:petz_overlap_definition}
     \end{align}
-    Powers are defined by spectral calculus, with $x^0=1$ also at $x=0$.
-    In particular, the zeroth power of a singular matrix is the identity.
+    Powers are defined by spectral calculus, with $x^0=1$ also at $x=0$, so $\rho^0=\Id$, and
+    $0^s=0$ for every real $s\ne0$. A negative power of a singular matrix is
+    therefore the power on its support, extended by zero.
 \end{definition}
 
 \begin{lemma}[Endpoint values and invariance]
@@ -27,24 +35,21 @@
     $Q_0(\rho,\sigma)=\operatorname{Re}\tr\sigma$ and
     $Q_1(\rho,\sigma)=\operatorname{Re}\tr\rho$.
     Simultaneous unitary conjugation and changes of finite coordinates
-    preserve $Q_\alpha$. If $\tau$ is any density matrix, then
+    preserve $Q_\alpha$ for every real $\alpha$. If $\tau$ is any density
+    matrix and $\alpha\in[0,1]$, then
     \begin{align}
         Q_\alpha(\rho\otimes\tau,\sigma\otimes\tau)
             &=Q_\alpha(\rho,\sigma).
         \label{eq:petz_overlap_ancilla}
     \end{align}
-    Singular states and singular ancillas are permitted.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Spectral calculus gives the endpoint identities and commutes with
-    unitary conjugation and changes of coordinates. Cyclicity of the trace
-    then proves the corresponding invariances. Powers factor across tensor
-    products of positive semidefinite matrices. Since $\alpha$ and $1-\alpha$
-    are nonnegative, the scalar identity
-    $x^\alpha x^{1-\alpha}=x$ holds for $x\ge0$, including $x=0$.
-    Therefore $\tau^\alpha\tau^{1-\alpha}=\tau$, and the tensor trace
-    factors with multiplier $\tr\tau=1$.
+\begin{proof}\leanok
+    Functional calculus gives the endpoint values and commutes with unitary conjugation and changes of
+    coordinates. Powers factor over tensor products, and $\tau^\alpha\tau^{1-\alpha}=\tau$ as
+    $\alpha,1-\alpha\ge0$, so
+    \begin{tnmath}
+        \[ \tn[trace=y]{ \rho^\alpha & \tau^\alpha \\ \sigma^{1-\alpha} & \tau^{1-\alpha} } = \tn[trace=y]{ \rho^\alpha \\ \sigma^{1-\alpha} } \cdot \tn[trace=y]{ \tau } = \tn[trace=y]{ \rho^\alpha \\ \sigma^{1-\alpha} }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Data processing for the ordinary Petz overlap]
@@ -65,22 +70,15 @@
     semidefinite $\rho,\sigma$ when $d\ge1$, without trace normalization.
     In particular, discarding a nonzero right tensor factor increases the
     overlap; the retained coordinate space may have dimension zero.
-    The reverse inequality for negative exponents is a separate assertion.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:lieb_concavity_psd, lem:petz_overlap_invariance,
         thm:convex_functional_monotonicity, thm:convex_functional_partial_trace}
-    Lieb's theorem with the auxiliary matrix equal to the identity makes
-    $-Q_\alpha$ jointly convex on pairs of positive semidefinite matrices.
-    The domain is convex and closed under simultaneous unitary conjugation,
-    tensoring with a density matrix, and changes of coordinates.
-    Lemma~\ref{lem:petz_overlap_invariance} proves invariance of the value.
-    A completely positive map preserves positivity, so the image pair belongs
-    to the output domain. Theorem~\ref{thm:convex_functional_monotonicity}
-    applied to $-Q_\alpha$ proves the inequality. A trace-one input supplies
-    $d\ge1$. The partial-trace assertion follows from
-    Theorem~\ref{thm:convex_functional_partial_trace} on the same domain.
+    By Lieb's theorem with the identity as auxiliary matrix, $-Q_\alpha$ is jointly convex on pairs of
+    positive semidefinite matrices. This domain is preserved by $T$ and by the operations of
+    Lemma~\ref{lem:petz_overlap_invariance}, which leave $Q_\alpha$ invariant. Apply
+    Theorem~\ref{thm:convex_functional_monotonicity}, and
+    Theorem~\ref{thm:convex_functional_partial_trace} for the last assertion.
 \end{proof}
 
 \begin{lemma}[Negative-exponent regularization, partial trace, and isometric invariance]
@@ -92,17 +90,17 @@
     \leanok
     \uses{def:petz_overlap, thm:lieb_convexity_posDef}
     Let $\rho,\sigma$ be positive semidefinite matrices on a finite coordinate
-    space, and let $\alpha\in[-1,0]$.
+    space.
     \begin{enumerate}
         \item For any real $\alpha$ and positive definite density matrix $\tau$,
               $Q_\alpha(\rho\otimes\tau,\sigma\otimes\tau)=Q_\alpha(\rho,\sigma)$.
-        \item If $\ker\rho\subseteq\ker\sigma$, then
+        \item If $\alpha\in[-1,0]$ and $\ker\rho\subseteq\ker\sigma$, then
               \begin{align}
                   \lim_{\varepsilon\to 0^+} Q_\alpha(\rho+\varepsilon\Id,\sigma)
                     &= Q_\alpha(\rho,\sigma).
                   \label{eq:petz_overlap_reg_limit}
               \end{align}
-        \item For bipartite positive semidefinite $\rho,\sigma$ on $m\times n$
+        \item For $\alpha\in[-1,0]$ and bipartite positive semidefinite $\rho,\sigma$ on $m\times n$
               ($n$ nonempty) with $\ker\rho\subseteq\ker\sigma$,
               \begin{align}
                   Q_\alpha\bigl(\tr_2\rho,\tr_2\sigma\bigr)
@@ -113,29 +111,17 @@
               $Q_\alpha(V\rho V^\dagger,V\sigma V^\dagger)=Q_\alpha(\rho,\sigma)$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
-    For (1), positive definiteness of $\tau$ ensures $\tau^\alpha\tau^{1-\alpha}=\tau$
-    for every $\alpha\in\R$, so the tensor trace factors with multiplier $\tr\tau=1$.
-    For (2), expanding $Q_\alpha(\rho+\varepsilon\Id,\sigma)$ in the eigenbases of
-    $\rho$ and $\sigma$ gives
-    $\sum_{i,j}(\lambda_i+\varepsilon)^\alpha\mu_j^{1-\alpha}\lvert\braket{x_i}{y_j}\rvert^2$.
-    Whenever $\lambda_i=0$ and $\mu_j>0$, the kernel inclusion $\ker\rho\subseteq\ker\sigma$
-    forces $\braket{x_i}{y_j}=0$, while $\mu_j=0$ makes $\mu_j^{1-\alpha}=0$ since
-    $1-\alpha\ge 1>0$; every remaining term has $\lambda_i>0$ and converges to
-    $\lambda_i^\alpha\mu_j^{1-\alpha}\lvert\braket{x_i}{y_j}\rvert^2$.
-    For (3), on $\rho>0$ and $\sigma\ge 0$, averaging over the Heisenberg--Weyl
-    unitaries on the second factor expresses
-    $(\tr_2\rho)\otimes(\Id_n/\lvert n\rvert)$ and $(\tr_2\sigma)\otimes(\Id_n/\lvert n\rvert)$
-    as convex combinations of unitarily conjugated copies of $(\rho,\sigma)$.
-    Joint convexity of $Q_\alpha$ on positive definite first arguments and positive
-    semidefinite second arguments (Theorem~\ref{thm:lieb_convexity_posDef}) together
-    with (1) yields (\ref{eq:petz_overlap_reverse_partial_trace}) for $\rho>0$;
-    passing to $\varepsilon\to 0^+$ in $(\rho+\varepsilon\Id,\sigma)$ via (2) extends
-    it to $\ker\rho\subseteq\ker\sigma$.
-    For (4), $x\mapsto x^\alpha$ and $x\mapsto x^{1-\alpha}$ vanish at $0$ when
-    $\alpha<0$, so spectral calculus commutes with isometric conjugation $X\mapsto VXV^\dagger$,
-    and cyclicity of the trace with $V^\dagger V=\Id$ gives equality.
+\begin{proof}\leanok
+    (1) $\tr(\tau^\alpha\tau^{1-\alpha})=\tr\tau=1$.
+    (2) In eigenbases $Q_\alpha(\rho+\varepsilon\Id,\sigma)=
+    \sum_{i,j}(\lambda_i+\varepsilon)^\alpha\mu_j^{1-\alpha}\lvert\braket{x_i}{y_j}\rvert^2$. The terms with
+    $\lambda_i=0$ vanish: if $\mu_j>0$, then $\braket{x_i}{y_j}=0$ as $\ker\rho\subseteq\ker\sigma$, and
+    otherwise $\mu_j^{1-\alpha}=0$. The others converge.
+    (3) For $\rho>0$, averaging over the Heisenberg--Weyl unitaries on the second factor makes
+    $(\tr_2\rho)\otimes(\Id_n/\lvert n\rvert)$ and $(\tr_2\sigma)\otimes(\Id_n/\lvert n\rvert)$ convex
+    combinations of unitary conjugates. Use joint convexity (Theorem~\ref{thm:lieb_convexity_posDef}) and
+    (1), then (2).
+    (4) Both powers vanish at $0$, so they commute with $X\mapsto VXV^\dagger$.
 \end{proof}
 
 \begin{theorem}[Reverse data processing for the Petz overlap]
@@ -164,23 +150,21 @@
     on its maximal finite domain $\ker\rho\subseteq\ker\sigma$; see
     \cite{gap:wolf_ch8_petz_reverse_and_stein_domain}.
 \end{theorem}
-\begin{proof}
-    \leanok
-    For $\alpha=0$, both sides of (\ref{eq:petz_overlap_reverse_data_processing})
-    equal $\operatorname{Re}\tr\sigma$ because $T$ is trace preserving and $X^0=\Id$.
-    For $\alpha\in[-1,0)$, take a Stinespring isometry $V$ with
-    $T(X)=\tr_E(VXV^\dagger)$ and nonempty environment $E$. The kernel inclusion
-    transfers to $\ker(V\rho V^\dagger)\subseteq\ker(V\sigma V^\dagger)$ because
-    $V^\dagger V=\Id$. Combining parts~(3) and~(4) of
-    Lemma~\ref{lem:petz_overlap_reverse_helpers} gives
+\begin{proof}\leanok
+    For $\alpha=0$ both sides are $\operatorname{Re}\tr\sigma$. For $\alpha<0$ take a Stinespring isometry
+    $V$ with nonempty environment $E$,
+    \begin{tnmath}
+        \[ T(X) = \tr_E(VXV^\dagger) = \tn[trace=y_1]{ V : up_1[blue]=E & \\ & X \\ V^\dagger & }\,. \]
+    \end{tnmath}
+    Then $\ker(V\rho V^\dagger)\subseteq\ker(V\sigma V^\dagger)$, and by
+    Lemma~\ref{lem:petz_overlap_reverse_helpers}(3) and~(4)
     \begin{align}
         Q_\alpha(T(\rho),T(\sigma))
           &= Q_\alpha\bigl(\tr_E(V\rho V^\dagger),\tr_E(V\sigma V^\dagger)\bigr)
            \le Q_\alpha(V\rho V^\dagger,V\sigma V^\dagger)
            = Q_\alpha(\rho,\sigma).
     \end{align}
-    Setting $\alpha=-s$, $\rho=B$, and $\sigma=A$ yields
-    (\ref{eq:rpow_one_add_mul_rpow_neg_dpi}) by cyclicity of the trace.
+    Put $\alpha=-s$, $\rho=B$ and $\sigma=A$.
 \end{proof}
 
 \begin{theorem}[Positive-part trace bound for negative exponents]
@@ -198,18 +182,12 @@
     This is \cite[Equation~(8.55)]{Wolf2012Quantum} on its maximal finite domain
     $\ker B\subseteq\ker A$; see \cite{gap:wolf_ch8_petz_reverse_and_stein_domain}.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Let $U$ be a unitary diagonalizing the Hermitian matrix $A-B$ with eigenvalues
-    $\lambda_i$, and let $T(X)=\operatorname{diag}\bigl((U^\dagger XU)_{ii}\bigr)$
-    be the channel that measures in its eigenbasis, with Kraus operators
-    $E_{ii}U^\dagger$. Then $T(A)=\operatorname{diag}(a)$ and
-    $T(B)=\operatorname{diag}(b)$ commute, with
-    $a_i=(U^\dagger A U)_{ii}\ge 0$, $b_i=(U^\dagger B U)_{ii}\ge 0$,
-    $a_i-b_i=\lambda_i$, and $b_i=0\implies a_i=0$ (from $\ker B\subseteq\ker A$).
-    For every $a,b\ge 0$ with $b=0\implies a=0$ and $s\ge 0$,
-    $\max(a-b,0)\le a(a/b)^s=a^{1+s}b^{-s}$. Summing over $i$ and applying
-    Theorem~\ref{thm:petz_overlap_reverse_data_processing} yields
+\begin{proof}\leanok
+    Let the unitary $U$ diagonalize $A-B$, with eigenvalues $\lambda_i$, and let
+    $T(X)=\operatorname{diag}\bigl((U^\dagger XU)_{ii}\bigr)$, a channel with Kraus operators
+    $E_{ii}U^\dagger$. For $a_i=(U^\dagger A U)_{ii}\ge0$ and $b_i=(U^\dagger B U)_{ii}\ge0$,
+    $a_i-b_i=\lambda_i$, and $b_i=0\implies a_i=0$ as $\ker B\subseteq\ker A$. So
+    $\max(a_i-b_i,0)\le a_i(a_i/b_i)^s$, and Theorem~\ref{thm:petz_overlap_reverse_data_processing} gives
     \begin{align}
         \operatorname{Re}\tr\bigl[(A-B)_+\bigr]
           &= \sum_i \max(a_i-b_i,0)

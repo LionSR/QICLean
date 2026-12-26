@@ -7,6 +7,12 @@
 \section{A compactly supported spectral filter}
 \label{ch:spectral_filter}
 
+\begin{tntensors}
+    \tndeclare{A,B}{gate, orange} \tndeclare{G,K}{gate, yellow}
+    \tndeclare{e^{itH},e^{-itH}}{gate, blue}
+    \tndeclare{\Omega,v,w}{state, green} \tndeclare{\bar v}{state, green, down}
+\end{tntensors}
+
 Quasi-local spectral filters remove the matrix elements of an operator
 between the ground space and the excited states of a gapped Hamiltonian
 exactly, while their time kernel decays fast enough to be combined with
@@ -56,11 +62,9 @@ Throughout, $p\ge1$ is an integer, $\alpha=p/(p+1)$, and $\delta>0$.
     \]
 \end{theorem}
 \begin{proof}\leanok
-    The first bound is Cauchy's estimate on the circle of radius $w/(12p)$
-    about $u$, where $|g|\le e\,e^{-w^{-p}/2}$ by
-    Lemma~\ref{lem:spectral_filter_re_bound}. For the second, put
-    $s=w^{-p}$, so that $w^{-n}=w^{pk-n}s^k$, and use
-    $s^ke^{-s/2}\le 2^k k!$, which follows from the exponential series.
+    Use Cauchy's estimate on the circle of radius $w/(12p)$ about $u$, where $|g|\le e\,e^{-w^{-p}/2}$ by
+    Lemma~\ref{lem:spectral_filter_re_bound}. The second bound follows with $s=w^{-p}$ from
+    $w^{-n}=w^{pk-n}s^k$ and $s^ke^{-s/2}\le 2^k k!$.
 \end{proof}
 
 \subsection{The cutoff}
@@ -91,16 +95,12 @@ Throughout, $p\ge1$ is an integer, $\alpha=p/(p+1)$, and $\delta>0$.
     \]
 \end{theorem}
 \begin{proof}\leanok
-    Let $D_n$ be the $n$-th derivative of $g$ on $(-1,1)$, extended by zero.
-    By Theorem~\ref{thm:spectral_filter_profile_cauchy} with $k=n+1$,
-    $|D_n(u)|\le C_n|1-u^2|$, so each $D_n$ is continuous at $\pm1$. On
-    $(-1,1)$ the derivative of $D_n$ is $D_{n+1}$, outside $[-1,1]$ both
-    vanish, and at $\pm1$ a function continuous at a point whose derivative
-    extends continuously there is differentiable there with that derivative.
-    Hence $D_0$ is infinitely differentiable with $n$-th derivative $D_n$,
-    and $\chi(\omega)=D_0(\omega/\delta)$. The bound is the
-    Gevrey estimate $\|\chi^{(m)}\|_\infty\le C_1^{m+1}(m!)^{1+1/p}$
-    of~\cite[Lemma~4.2]{OpenAI2026AreaLaw}, written with integer exponents.
+    Let $D_n$ be $g^{(n)}$ on $(-1,1)$, extended by zero. By
+    Theorem~\ref{thm:spectral_filter_profile_cauchy} with $k=n+1$, $|D_n(u)|\le C_n|1-u^2|$, so every
+    $D_n$ is continuous at $\pm1$. The derivative of $D_n$ off $\pm1$ is therefore $D_{n+1}$ with a
+    continuous extension, hence also at $\pm1$, and $\chi(\omega)=D_0(\omega/\delta)$ is smooth. The bound
+    is the Gevrey estimate $\|\chi^{(m)}\|_\infty\le C_1^{m+1}(m!)^{1+1/p}$
+    of~\cite[Lemma~4.2]{OpenAI2026AreaLaw}, with integer exponents.
 \end{proof}
 
 \subsection{The time kernel}
@@ -129,10 +129,8 @@ Throughout, $p\ge1$ is an integer, $\alpha=p/(p+1)$, and $\delta>0$.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    Evenness of $\chi$ removes the sine part of $e^{-it\omega}$.
-    Integrating by parts $n$ times, with no boundary terms, gives
-    $(it)^n\int\chi e^{-it\omega}=\int\chi^{(n)}e^{-it\omega}$; the
-    integrand is supported in $[-\delta,\delta]$ and bounded by
+    As $\chi$ is even, the sine part vanishes. Integrate by parts $n$ times,
+    $(it)^n\int\chi e^{-it\omega}=\int\chi^{(n)}e^{-it\omega}$, over $[-\delta,\delta]$, and use
     Theorem~\ref{thm:spectral_cutoff_smooth}.
 \end{proof}
 
@@ -180,11 +178,9 @@ Throughout, $p\ge1$ is an integer, $\alpha=p/(p+1)$, and $\delta>0$.
     $\int_{\R} f=1$.
 \end{theorem}
 \begin{proof}\leanok
-    The Fourier transform of $\chi$ at $\xi$ is $2\pi f(2\pi\xi)$, which is
-    integrable by Theorem~\ref{thm:spectral_kernel_decay}. Fourier inversion
-    for a continuous integrable function with integrable transform, followed
-    by the substitution $t=2\pi\xi$, gives the first identity; $\omega=0$
-    gives $\int f=\chi(0)=1$.
+    The Fourier transform $2\pi f(2\pi\xi)$ of $\chi$ is integrable by
+    Theorem~\ref{thm:spectral_kernel_decay}. Fourier inversion with $t=2\pi\xi$ gives the first identity;
+    at $\omega=0$ it is $\int f=\chi(0)=1$.
 \end{proof}
 
 \subsection{Spectral filtering of a finite matrix}
@@ -240,14 +236,17 @@ Throughout, $p\ge1$ is an integer, $\alpha=p/(p+1)$, and $\delta>0$.
     projection of $Aw$ onto the $E'$-eigenspace.
 \end{theorem}
 \begin{proof}\leanok
-    The exponential series gives $e^{-itH}w=e^{-itE'}w$ and
-    $\langle v,e^{itH}y\rangle=e^{itE}\langle v,y\rangle$, so the integrand
-    has matrix element $f(t)e^{it(E-E')}\langle v,Aw\rangle$, and Fourier
-    inversion (Theorem~\ref{thm:quasilocal_filter}) evaluates the integral.
-    For the last claim, $\chi(0)=1$ and $\chi$ vanishes outside
-    $(-\delta,\delta)$, so the coefficients of $\mathcal F_H(A)w$ in the
-    eigenbasis are $\langle u_k,Aw\rangle$ when $\lambda_k=E'$ and zero
-    otherwise.
+    As $e^{-itH}w=e^{-itE'}w$ and $\langle v,e^{itH}y\rangle=e^{itE}\langle v,y\rangle$,
+    Theorem~\ref{thm:quasilocal_filter} gives
+    \begin{tnmath}
+        \[
+            \langle v,\mathcal F_H(A)w\rangle
+            =\int_{\R}f(t)\;\tn{ \bar v \\ e^{itH} \\ A \\ e^{-itH} \\ w }\;dt
+            =\int_{\R}f(t)e^{it(E-E')}\,dt\;\;\tn{ \bar v \\ A \\ w }
+            =\chi(E-E')\;\tn{ \bar v \\ A \\ w }\,.
+        \]
+    \end{tnmath}
+    For the last claim, $\chi(0)=1$ and $\chi$ vanishes outside $(-\delta,\delta)$.
 \end{proof}
 
 \subsection{Positive replacement of a gapped Hamiltonian}
@@ -267,12 +266,9 @@ $P_\Omega=|\Omega\rangle\langle\Omega|$.
     for every matrix $A$.
 \end{lemma}
 \begin{proof}\leanok
-    Test against an orthonormal eigenbasis $(u_k)$ of $H$. If
-    $\lambda_k=E_0$, the gap inequality at $u_k$ gives
-    $\Delta(1-|\langle\Omega,u_k\rangle|^2)\le0$, hence
-    $\|u_k-\langle\Omega,u_k\rangle\Omega\|^2=1-|\langle\Omega,u_k\rangle|^2=0$,
-    and $\chi(0)=1$. If $\lambda_k\ne E_0$, then $u_k\perp\Omega$, so the gap
-    inequality gives $\lambda_k-E_0\ge\Delta\ge\delta$ and $\chi$ vanishes.
+    Test against an orthonormal eigenbasis $(u_k)$. If $\lambda_k=E_0$, the gap inequality gives
+    $\Delta(1-|\langle\Omega,u_k\rangle|^2)\le0$, so $u_k=\langle\Omega,u_k\rangle\Omega$, and
+    $\chi(0)=1$. Otherwise $u_k\perp\Omega$, so $\lambda_k-E_0\ge\Delta\ge\delta$ and $\chi$ vanishes.
 \end{proof}
 
 \begin{theorem}[Centered filtered terms]
@@ -305,11 +301,10 @@ $P_\Omega=|\Omega\rangle\langle\Omega|$.
     $\||a|-|b|\|\le((\|a\|+\|b\|)\|a-b\|)^{1/2}$.
 \end{lemma}
 \begin{proof}\leanok
-    With $\epsilon=\|a-b\|$, operator monotonicity of the square root gives
-    $a^{1/2}\le(b+\epsilon)^{1/2}\le b^{1/2}+\epsilon^{1/2}$, the last step
-    because $b+\epsilon\le(b^{1/2}+\epsilon^{1/2})^2$. Exchanging $a$ and $b$
-    bounds the norm. For the absolute values apply this to $a^2,b^2$ and use
-    $a^2-b^2=a(a-b)+(a-b)b$.
+    For $\epsilon=\|a-b\|$, operator monotonicity gives
+    $a^{1/2}\le(b+\epsilon)^{1/2}\le b^{1/2}+\epsilon^{1/2}$, as
+    $b+\epsilon\le(b^{1/2}+\epsilon^{1/2})^2$. Exchange $a$ and $b$. For the absolute values apply this to
+    $a^2,b^2$, with $a^2-b^2=a(a-b)+(a-b)b$.
 \end{proof}
 
 \begin{theorem}[Positive replacement, spectral part]
@@ -357,7 +352,12 @@ $P_\Omega=|\Omega\rangle\langle\Omega|$.
     if $k\Omega=0$, then $K\Omega=0$
     and $G\Omega=\Omega$. The map $\mathcal E(B)=GBG+KBK$ is unital and
     completely positive, and for every finite auxiliary system the extension
-    $\mathcal E\otimes\mathrm{id}$ is a contraction in operator norm.
+    \begin{tnmath}
+        \[
+            (\mathcal E\otimes\mathrm{id})\bigl(\tn{ B : wide=2 & }\bigr)=\tn{ G & | \\ B : wide=2 & \\ G & | }+\tn{ K & | \\ B : wide=2 & \\ K & | }
+        \]
+    \end{tnmath}
+    is a contraction in operator norm.
     Moreover, uniformly in the auxiliary dimension,
     \[
         \|(\mathcal E-\mathcal E')\otimes\mathrm{id}\|
@@ -366,13 +366,10 @@ $P_\Omega=|\Omega\rangle\langle\Omega|$.
     and $\mathcal E$ fixes every matrix commuting with $k$.
 \end{theorem}
 \begin{proof}\leanok
-    The map $v\mapsto Gv\oplus Kv$ is an isometry, and $\mathcal E(B)$ is the
-    compression of $B\oplus B$ by it; tensoring with the identity preserves
-    $G^2+K^2=I$. The difference bound follows from
-    $ABA-A'BA'=(A-A')BA+A'B(A-A')$ and $\|A\otimes I\|\le\|A\|$. The root
-    tails are Lemma~\ref{lem:sqrt_holder}. A matrix commuting with $k$
-    commutes with both square roots, so its image is itself times
-    $G^2+K^2=I$.
+    As $G^2+K^2=I$, $v\mapsto Gv\oplus Kv$ is an isometry, and it compresses $B\oplus B$ to
+    $\mathcal E(B)$, also after tensoring with the identity. The difference bound is
+    $ABA-A'BA'=(A-A')BA+A'B(A-A')$, and the root tails are Lemma~\ref{lem:sqrt_holder}. A matrix commuting
+    with $k$ commutes with $G$ and $K$.
 \end{proof}
 
 \begin{theorem}[Channel words on a common annihilated vector]
@@ -392,15 +389,16 @@ $P_\Omega=|\Omega\rangle\langle\Omega|$.
         (\mathcal E_{i_m}\circ\cdots\circ\mathcal E_{i_1})(B)\Omega
          & =G_{i_m}\cdots G_{i_1}B\Omega.
     \end{align}
-    No normalization of $\Omega$ is required. Repeated letters and the empty
-    word are allowed, with both sides equal to $B\Omega$ for the empty word.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:root_channel}
-    The identities $K_i\Omega=0$ and $G_i\Omega=\Omega$ give
-    $G_iBG_i\Omega+K_iBK_i\Omega=G_iB\Omega$.
-    Iterating this equality in the order of the word proves the assertion;
-    each later contraction acts on the left.
+    As $K_i\Omega=0$ and $G_i\Omega=\Omega$,
+    \begin{tnmath}
+        \[
+            \mathcal E_i(B)\Omega=\tn{ G_i \\ B \\ G_i \\ \Omega }+\tn{ K_i \\ B \\ K_i \\ \Omega }=\tn{ G_i \\ B \\ \Omega }=G_iB\Omega\,.
+        \]
+    \end{tnmath}
+    Iterate this in the order of the word.
 \end{proof}
 
 % Source: OpenAI/math revision adc7f1241b42e322a6451854ab7e4b4c146bf78a,
@@ -408,8 +406,7 @@ $P_\Omega=|\Omega\rangle\langle\Omega|$.
 This is the finite-dimensional channel identity used in the amplification
 argument of \cite{OpenAI2026AreaLaw}.
 For lifted constraints $k_i\otimes I$, take $\Omega\otimes\xi$ with arbitrary
-auxiliary vector $\xi$; the same identity applies on the enlarged Hilbert space.
-The identity supplies no estimate for spatial localization or omitted channels.
+auxiliary vector $\xi$.
 
 \subsection{Locality of the positive constraints}
 \label{sec:positive_locality}
@@ -514,11 +511,9 @@ $\tau_t(A)=e^{itH}Ae^{-itH}$ and $\alpha=p/(p+1)$.
     two pure states is at most $(2\epsilon/g)^{1/2}$.
 \end{theorem}
 \begin{proof}\leanok
-    A minimizer of the quadratic form on the unit sphere is an eigenvector.
-    For $\psi\perp\Omega_0$, a combination of $\psi$ and $\Omega_0$ orthogonal
-    to $\Omega$ has energy at least $(g-\epsilon)$ times its squared norm,
-    while the $\Omega_0$ component carries energy $e_0\le g-\epsilon$; hence
-    $\langle\psi,H'\psi\rangle\ge(g-\epsilon)\|\psi\|^2$. Testing on $\Omega$
-    gives $e_0\le\epsilon$, and the gap of $H_F$ at $\Omega_0$ gives
+    A minimizer $\Omega_0$ of the form on the unit sphere is an eigenvector, and testing on $\Omega$ gives
+    $e_0\le\epsilon$. For $\psi\perp\Omega_0$, a combination of $\psi$ and $\Omega_0$ orthogonal to
+    $\Omega$ has energy at least $(g-\epsilon)$ times its squared norm. As $e_0\le g-\epsilon$, this gives
+    $\langle\psi,H'\psi\rangle\ge(g-\epsilon)\|\psi\|^2$. The gap of $H_F$ at $\Omega_0$ gives
     $g(1-|\langle\Omega,\Omega_0\rangle|^2)\le2\epsilon$.
 \end{proof}

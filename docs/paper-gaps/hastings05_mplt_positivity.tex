@@ -38,9 +38,10 @@ approximation in trace norm need not be invertible.
 
 \section{The statement proved}
 The formalization proves that the even power is positive semidefinite, which is
-what the evenness of $n$ guarantees. Positive definiteness holds under the
-additional hypothesis that $\rho(\beta/n,l_{\mathrm{proj}})$ is invertible,
-which is not established. Nothing later in the source's argument uses strict
+what the evenness of $n$ guarantees. The false step is the inference from
+evenness alone: every power of a singular Hermitian matrix is singular. The
+power is positive definite if and only if $\rho(\beta/n,l_{\mathrm{proj}})$ is
+invertible, which the source does not establish and which is not settled here. Nothing later in the source's argument uses strict
 positivity: the purpose of the even power is that
 $\rho(\beta,l_{\mathrm{proj}})$ be a positive operator, as a density matrix
 should be, and semidefiniteness suffices for that.

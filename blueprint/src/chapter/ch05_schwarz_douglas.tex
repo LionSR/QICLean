@@ -13,13 +13,9 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The inequality $AA^\dagger\leq\mu BB^\dagger$ implies
-    $\ker B^\dagger\subseteq\ker A^\dagger$ by testing on vectors in
-    $\ker B^\dagger$. Taking orthogonal complements gives range inclusion,
-    which yields the right factorization by
-    Theorem~\ref{thm:douglas_range_inclusion_factorization}. Conversely, if
-    $A=BC$, then $AA^\dagger=BCC^\dagger B^\dagger
-    \leq \lVert C\rVert^2BB^\dagger$.
+    From $AA^\dagger\leq\mu BB^\dagger$, $\ker B^\dagger\subseteq\ker A^\dagger$; complements give the range
+    inclusion, and Theorem~\ref{thm:douglas_range_inclusion_factorization} the factorization. If $A=BC$,
+    then $AA^\dagger=BCC^\dagger B^\dagger\leq\lVert C\rVert^2BB^\dagger$.
 \end{proof}
 
 \begin{definition}[Pseudoinverse]\label{def:pinv}
@@ -40,9 +36,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Substitution gives $BB^+=BB^\dagger(BB^\dagger)^{-1}_{\mathrm{supp}}$.
-    By diagonalization this product acts by one on the positive eigenspaces
-    and by zero on the kernel.
+    $BB^+=BB^\dagger(BB^\dagger)^{-1}_{\mathrm{supp}}$ is one on the positive
+    eigenspaces of $BB^\dagger$ and zero on its kernel.
 \end{proof}
 
 \begin{theorem}[Explicit factorization via pseudoinverse]\label{thm:factorization_pinv}
@@ -62,13 +57,12 @@
   \leanok
   \uses{def:pinv}
   If $A = B C_1 = B C_2$ and $\range(C_1), \range(C_2) \subseteq \range(B^\dagger)$,
-  then $C_1 = C_2$. In particular, $C = B^+ A$ is the unique such factor.
+  then $C_1 = C_2$.
 \end{theorem}
 
 \begin{proof}\leanok
     The columns of $C_1-C_2$ lie both in $\range(B^\dagger)$ and in
     $\ker B$, which are orthogonal complements. Thus $C_1-C_2=0$.
-    The range of $B^+A$ lies in $\range(B^\dagger)$ by the formula for $B^+$.
 \end{proof}
 
 \begin{theorem}[Norm-minimal factorization]\label{thm:pinv_norm_minimal}
@@ -82,4 +76,30 @@
 \begin{proof}\leanok
     The matrix $B^+B$ is the orthogonal projection onto $\range(B^\dagger)$.
     Thus $B^+A=B^+BC$ and $\|B^+BC\|\leq\|C\|$.
+\end{proof}
+
+\begin{theorem}[The factor supported on the range of the adjoint]
+  \label{thm:douglas_unique_factor}
+  \lean{Douglas.existsUnique_factorization, Douglas.norm_pinv_mul_sq_le}
+  \leanok
+  Let $A,B\in\MN{D}$ with $\range(A)\subseteq\range(B)$. There is a unique
+  $C\in\MN{D}$ with $A=BC$ and
+  \begin{enumerate}
+    \item $\ker(A)\subseteq\ker(C)$,
+    \item $\range(C)\subseteq\range(B^\dagger)$,
+    \item $\lVert C\rVert_\infty^2
+      =\min\{\mu\ge0: AA^\dagger\le\mu BB^\dagger\}$.
+  \end{enumerate}
+  It is $C=B^+A$. Together with Theorem~\ref{thm:douglas_tfae} this is
+  Douglas' theorem as stated in \cite[Chapter~5]{Wolf2012Quantum}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:factorization_pinv, thm:factorization_unique, thm:douglas_tfae}
+    For $C=B^+A$, $A=BC$ by Theorem~\ref{thm:factorization_pinv}, and
+    $B^+=B^\dagger(BB^\dagger)^{-1}_{\mathrm{supp}}$ gives the range inclusion. Here
+    $AA^\dagger=BCC^\dagger B^\dagger\le\lVert C\rVert_\infty^2BB^\dagger$, and
+    $AA^\dagger\le\mu BB^\dagger$ conjugated by $B^+$ gives
+    $CC^\dagger\le\mu\,(B^+B)(B^+B)^\dagger\le\mu\Id$. Uniqueness is
+    Theorem~\ref{thm:factorization_unique}.
 \end{proof}

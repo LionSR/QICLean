@@ -1,9 +1,5 @@
 \section{Supporting results for the Wielandt bound}
 \label{ch:wielandt_supporting_results}
-The following sections collect the results on exact words, eigenvectors and
-blocked families used by the quantitative arguments earlier in this chapter,
-and end with an example in which cumulative spanning does not give exact
-spanning.
 
 \section{Exact-word and block-injectivity support}
 \label{sec:app_wielandt_exact_word_support}
@@ -16,20 +12,14 @@ spanning.
     Let $K=(K_i)_{i=0}^{d-1}$ be a family in $\MN{D}$ and let $L\geq0$.
     The length-$L$ products of the adjoint family $(K_i^\dagger)_i$ span
     $\MN{D}$ if and only if the length-$L$ products of $K$ span $\MN{D}$.
-    This includes $L=0$, $d=0$, and $D=0$.
 \end{theorem}
 
 \begin{proof}\leanok
     For $w=(i_1,\ldots,i_L)$, conjugate transposition gives
     $(K_{i_1}^\dagger\cdots K_{i_L}^\dagger)^\dagger
-    =K_{i_L}\cdots K_{i_1}$.
-    Reversal permutes the length-$L$ words. Induction on linear combinations,
-    using $(aX)^\dagger=\overline aX^\dagger$ and
-    $(X+Y)^\dagger=X^\dagger+Y^\dagger$, therefore sends the span for the
-    adjoint family into the span for $K$.
-    If the former is full, apply this inclusion to $X^\dagger$ to obtain
-    every $X\in\MN{D}$ in the latter. Applying the same argument to the
-    adjoint family proves the converse because $(K_i^\dagger)^\dagger=K_i$.
+    =K_{i_L}\cdots K_{i_1}$, and reversal permutes the words of length $L$. So
+    $X\mapsto X^\dagger$, which maps $\MN{D}$ onto itself, exchanges the two
+    spans.
 \end{proof}
 
 \begin{lemma}[Two-sided span from one nonzero matrix]
@@ -55,10 +45,6 @@ spanning.
 \section{Cumulative-span and spectral linear algebra}
 \label{sec:app_wielandt_cumulative_support}
 
-Eigenvector spreading starts from a word with a nonzero eigenvalue. This
-section extracts such an eigenvalue from a nonzero trace, and splits an
-endomorphism into its nilpotent and invertible parts, as needed when that word
-is not invertible.
 
 \begin{theorem}[Fitting decomposition]\label{thm:fitting_decomp}
     \lean{Wielandt.isNilpotent_restrict_maxGenEigenspace_zero,
@@ -69,19 +55,10 @@ is not invertible.
     invertible on each generalized $\mu$-eigenspace with $\mu\neq0$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Nilpotency on the zero generalized eigenspace follows from
-    the definition of generalized eigenspaces.
-    Invertibility on nonzero generalized eigenspaces follows
-    because $f-\mu$ is nilpotent there, so
-    $f=\mu(1-(1-f/\mu))$ is invertible.
-    Over an algebraically closed field the generalized eigenspaces are
-    independent and span $V$, so these are the two parts of the Fitting
-    decomposition of $f$.
-    In~\cite{Sanz2010Quantum} and \cite[Lemma~6.3(b)]{Wolf2012Quantum},
-    the Jordan normal form is used directly.
-    The argument is phrased in terms of generalized eigenspaces instead.
+\begin{proof}\leanok
+    On the generalized $\mu$-eigenspace $f-\mu$ is nilpotent, so $f=\mu(1-(1-f/\mu))$ is invertible there for
+    $\mu\neq0$. Over an algebraically closed field these spaces decompose $V$;
+    \cite{Sanz2010Quantum} and \cite[Lemma~6.3(b)]{Wolf2012Quantum} use the Jordan normal form here.
 \end{proof}
 
 \begin{theorem}[Nilpotent power bound]\label{thm:nilpotent_pow_bound}
@@ -115,6 +92,10 @@ is not invertible.
 \label{sec:app_wielandt_blocking_support}
 \label{sec:rectangular_span}
 
+\begin{tntensors}
+    \tndeclare{K,K^{[L]}}{mps, gray}
+    \tndeclare{X}{matrix, yellow}
+\end{tntensors}
 \begin{definition}[Blocked family]
     \label{def:kraus_block}
     \lean{Kraus.block}
@@ -122,8 +103,10 @@ is not invertible.
     \uses{def:kraus_eval_word}
     Let $K=\{K_i\}_{i\in I}$ be a family of matrices on~$\C^n$ and $L\geq0$.
     The \emph{blocked family} $K^{[L]}$ is indexed by the words
-    $w=(w_0,\ldots,w_{L-1})\in I^L$ of length~$L$, with
-    $K^{[L]}_w=K_{w_0}\cdots K_{w_{L-1}}$.
+    $w=(w_0,\ldots,w_{L-1})\in I^L$ of length~$L$:
+    \begin{tnmath}
+        \[ \tn{ K^{[L]} : up[heavy]=w } = \tn{ K : up=w_0 & K : up=w_1 & \cdots & K : up=w_{L-1} } . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Words of blocks]
@@ -135,13 +118,12 @@ is not invertible.
     \uses{def:kraus_block}
     A word of blocks $(w^1,\ldots,w^N)$ evaluates under $K^{[L]}$ to the
     evaluation under~$K$ of the concatenated word $w^1\cdots w^N$ of
-    length~$NL$; in particular $(K^{[L]})^{[M]}=K^{[ML]}$ once a word of
+    length~$NL$. In particular $(K^{[L]})^{[M]}=K^{[ML]}$, where a word of
     $M$ blocks of length~$L$ is read as a word of length~$ML$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Induction on the number of blocks, using that word evaluation sends
-    concatenation to multiplication.
+    Word evaluation sends concatenation to multiplication.
 \end{proof}
 
 \begin{theorem}[Blocking identities for exact word spans]
@@ -163,9 +145,7 @@ is not invertible.
 \end{theorem}
 
 \begin{proof}\leanok
-    The first statement holds by definition. The displayed equality follows by
-    induction on~$N$ from $S_{N+1}=S_N S_1$. For eventual fullness,
-    sufficiently large $N$ also makes $NL$ exceed the original threshold.
+    The equality follows by induction on~$N$ from $S_{N+1}=S_N S_1$, and $NL\ge N$ gives eventual fullness.
 \end{proof}
 
 \begin{theorem}[Transfer map of a blocked family]
@@ -177,9 +157,10 @@ is not invertible.
 \end{theorem}
 
 \begin{proof}\leanok
-    Induction on~$L$: splitting a word of length $L+1$ into its first letter
-    and the rest writes $\E_{K^{[L+1]}}(X)$ as
-    $\sum_i K_i\,\E_{K^{[L]}}(X)\,K_i^\dagger$.
+    A sum over words of length $L$ is a sum over each of their letters:
+    \begin{tnmath}
+        \[ \E_{K^{[L]}}(X) = \sum_{|w|=L}K_wXK_w^\dagger = \tn{ K & K & \cdots & K & X) \\ \bar K & \bar K & \cdots & \bar K & } = (\E_K)^L(X) . \]
+    \end{tnmath}
 \end{proof}
 
 \section{Cumulative spanning without exact spanning}

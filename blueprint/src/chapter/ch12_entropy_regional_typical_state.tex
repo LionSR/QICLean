@@ -1,5 +1,10 @@
 \subsection{Typical truncation on a physical region}
 
+\begin{tntensors}
+    \tndeclare{\psi}{state, green, wide=2}
+    \tndeclare{P_E}{gate, yellow}
+\end{tntensors}
+
 \begin{definition}[Regional typical pure vector]
 \label{def:entropy_regional_typical_state}
 \lean{ManyBody.typicalPureState,ManyBody.split_typicalPureState}
@@ -11,10 +16,9 @@ $\rho_X=\operatorname{tr}_{X^c}|\psi\rangle\langle\psi|$.
 Given a set $E$ of its eigenvalue indices, let $P_E$ be the selected spectral
 projection and let $z=\operatorname{tr}(P_E\rho_X)$.
 If $z>0$, the global selected vector is
-\begin{align}
- \psi_E=z^{-1/2}(P_E\otimes I_{X^c})\psi,
-\end{align}
-expressed in the original product basis. This vector is fixed by $X$ and $E$.
+\begin{tnmath}
+    \[ \psi_E = z^{-1/2}\;\tn{ P_E : up=X & | : up=X^c \\ \psi & }\,. \]
+\end{tnmath}
 \end{definition}
 
 \begin{theorem}[Normalization and regional marginal]
@@ -28,11 +32,9 @@ If $z>0$, then $\|\psi_E\|=1$ and
    =z^{-1}P_E\rho_XP_E.
 \end{align}
 \end{theorem}
-\begin{proof}
-\leanok
-The canonical decomposition into configurations on $X$ and $X^c$ is an isometry.
-The claims follow from the normalization and first marginal of the selected
-bipartite vector in these coordinates.
+\begin{proof}\leanok
+    In the isometric decomposition into configurations on $X$ and $X^c$, these are the norm and first marginal of the
+    selected bipartite vector.
 \end{proof}
 
 \begin{theorem}[Marginal estimates on every disjoint physical region]
@@ -52,12 +54,7 @@ If also $\|\psi\|=1$, then
 These are the disjoint-region estimates of
 \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-Decompose the configurations on $X^c$ into those on $B$ and those on
-$(X\cup B)^c$. Reindexing the complementary basis preserves the marginal on $X$
-and commutes with the selected projection. Thus the same global vector is the
-three-factor selected vector in these coordinates. Taking the partial traces
-over $X$ and $(X\cup B)^c$ gives precisely the actual regional marginal on $B$.
-Apply the three-factor positive-semidefinite and entropy inequalities.
+\begin{proof}\leanok
+    Split $X^c$ into $B$ and $(X\cup B)^c$. Then $\rho_{\psi_E,B}$ is a marginal of the three-factor selected vector;
+    apply its positive-semidefinite and entropy inequalities.
 \end{proof}

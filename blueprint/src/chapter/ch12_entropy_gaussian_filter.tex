@@ -21,14 +21,10 @@ both the suppression of excited energies and the cost of truncating time.
     \lean{GaussianFilter.kernel, GaussianFilter.kernel_eq,
         GaussianFilter.kernel_zero}
     \leanok
-    For $h>0$, define the centered Gaussian density of variance $h$ by
-    \begin{align}
-        g_h(t)&=(2\pi h)^{-1/2}\exp\!\left(-\frac{t^2}{2h}\right).
-        \label{eq:gaussian_density}
-    \end{align}
-    Write $\mu_h$ for the corresponding probability measure. At $h=0$,
-    set $\mu_0=\delta_0$ and $g_0(t)=0$ for every $t$.
-    Thus $g_0$ is not a density of $\mu_0$ with respect to Lebesgue measure.
+    For $h>0$, the centered Gaussian density of variance $h$ is
+    \[ g_h(t)=(2\pi h)^{-1/2}\exp\!\left(-\frac{t^2}{2h}\right), \]
+    and $\mu_h$ is the corresponding probability measure. At $h=0$,
+    set $\mu_0=\delta_0$ and $g_0(t)=0$ for every $t$; this $g_0$ is not a density of $\mu_0$.
 \end{definition}
 
 \begin{theorem}[Positivity and normalization]
@@ -68,10 +64,7 @@ both the suppression of excited energies and the cost of truncating time.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:gaussian_time_density}
-    Substitute $d\mu_h(t)=g_h(t)\,dt$ in the integrability criterion and
-    the integral. Apply the same identity to $\mathbf 1_Sf$ for the
-    restricted integral. The scalar mass identity is the density formula
-    for $\mu_h$.
+    Substitute $d\mu_h(t)=g_h(t)\,dt$, for $f$, for $\mathbf 1_Sf$ and for $f=1$.
 \end{proof}
 
 \begin{theorem}[Characteristic integral and exponential moments]
@@ -87,25 +80,19 @@ both the suppression of excited energies and the cost of truncating time.
         \label{eq:gaussian_characteristic}\\
         \int_{\R}e^{st}\,d\mu_h(t)&\le e^{hs^2/2}. \notag
     \end{align}
-    In particular, all these exponential moments are finite, and the
+    In particular, the
     centered Gaussian is sub-Gaussian with variance parameter $h$.
     For $h>0$, the first integral also equals
     $\int_{\R}g_h(t)e^{i\omega t}\,dt$.
-    The frequency $\omega$ is angular frequency, so no additional factor
-    of $2\pi$ occurs in the exponent.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gaussian_density_integrals}
-    The characteristic function gives the first identity. The exact
-    Gaussian moment-generating function is $e^{hs^2/2}$, which implies
-    the exponential-moment and sub-Gaussian bounds. For $h>0$, use
-    (\ref{eq:gaussian_density_integral}) to obtain the density integral.
+    The first identity is the characteristic function, and the moment-generating function is exactly $e^{hs^2/2}$.
+    For $h>0$, use (\ref{eq:gaussian_density_integral}).
 \end{proof}
 
 For $T\ge0$, write $I_T=[-T,T]$. Set
 $\tau_h(T)=\exp(-T^2/(2h))$ for $h>0$, and $\tau_0(T)=1$.
-The value at zero permits a common bound for all nonnegative variances;
-the actual mass of $I_T^c$ under $\mu_0=\delta_0$ is zero.
 
 \begin{theorem}[Discarded Gaussian mass]
     \label{thm:gaussian_tail}
@@ -122,12 +109,9 @@ the actual mass of $I_T^c$ under $\mu_0=\delta_0$ is zero.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gaussian_density_integrals}
-    Let $h>0$. The substitution $t=T+s$ and $(T+s)^2\ge T^2+s^2$ for
-    $s,T\ge0$ give $\int_T^\infty g_h(t)\,dt\le e^{-T^2/(2h)}
-    \int_0^\infty g_h(s)\,ds=\tfrac12e^{-T^2/(2h)}$. The density is even, so
-    the left tail has the same mass, and the union bound gives
-    $\mu_h(I_T^c)\le e^{-T^2/(2h)}$. At $h=0$,
-    the discarded mass is zero. The density identity follows from
+    Let $h>0$. With $t=T+s$, $(T+s)^2\ge T^2+s^2$ gives
+    $\int_T^\infty g_h(t)\,dt\le e^{-T^2/(2h)}\int_0^\infty g_h(s)\,ds=\tfrac12e^{-T^2/(2h)}$, and the left tail is
+    equal. At $h=0$ the discarded mass is zero. For the density use
     Theorem~\ref{thm:gaussian_density_integrals}.
 \end{proof}
 
@@ -167,11 +151,8 @@ the actual mass of $I_T^c$ under $\mu_0=\delta_0$ is zero.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:gaussian_filter_integrals}
-    Continuity follows from continuity of the matrix exponential and
-    multiplication. For Hermitian generators, both exponential factors
-    are unitary, so left and right multiplication preserve the operator
-    norm. The constant $\|W\|$ is integrable under the probability
-    measure $\mu_h$, and also under its restriction.
+    The exponentials are continuous, and unitary for Hermitian generators. So $\|A_t\|=\|W\|$, which is integrable
+    against $\mu_h$ and its restriction.
 \end{proof}
 
 \begin{theorem}[Density formulas and zero variance]
@@ -227,10 +208,7 @@ the actual mass of $I_T^c$ under $\mu_0=\delta_0$ is zero.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gaussian_integrand, thm:gaussian_tail}
-    Integrating $\|A_t\|=\|W\|$ gives the full and restricted norm
-    bounds. Since $A_t$ is integrable, the difference $M_h-M_h^T$ is
-    its integral over $[-T,T]^c$. Bound its norm by the integral of
-    $\|W\|$ and apply Theorem~\ref{thm:gaussian_tail}.
+    Integrate $\|A_t\|=\|W\|$ over $\R$, $[-T,T]$ and $[-T,T]^c$, and use Theorem~\ref{thm:gaussian_tail}.
 \end{proof}
 
 \begin{theorem}[Adjoints exchange the generators]
@@ -252,7 +230,6 @@ the actual mass of $I_T^c$ under $\mu_0=\delta_0$ is zero.
     \uses{def:gaussian_filter_integrals}
     Taking the adjoint commutes with the integral, and
     $A_t^\dagger=e^{it\mathbb H}W^\dagger e^{-it\mathbb H'}$.
-    This identity holds for the full measure and for its restriction.
 \end{proof}
 
 \begin{theorem}[Matrix elements and the Gaussian multiplier]
@@ -275,14 +252,10 @@ the actual mass of $I_T^c$ under $\mu_0=\delta_0$ is zero.
             &=e^{-h(E-E')^2/2}\langle v,Ww\rangle.
         \label{eq:gaussian_multiplier}
     \end{align}
-    The vectors need not be normalized or real. In coordinates,
-    $\langle v,M_hw\rangle=\sum_j\overline{v_j}(M_hw)_j$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gaussian_integrand, thm:gaussian_characteristic}
-    The right eigenvector contributes $e^{-itE'}$; the left covector
-    contributes $e^{itE}$, because the first argument of the inner
-    product is conjugate-linear. Their product proves
+    The eigenvector $w$ contributes $e^{-itE'}$ and $\langle v,\cdot\,\rangle$ contributes $e^{itE}$, which is
     (\ref{eq:gaussian_integrand_coefficient}). The continuous linear
     functional $A\mapsto\langle v,Aw\rangle$ commutes with the
     integrable matrix average. Apply
@@ -314,20 +287,15 @@ the actual mass of $I_T^c$ under $\mu_0=\delta_0$ is zero.
         \label{eq:gaussian_commutator_series}
     \end{align}
     The series converges in operator norm. For $h=q/\Delta E^2$ this is
-    the expansion in \cite{Hastings2006Solving}, source lines 1005--1009,
+    the expansion in \cite{Hastings2006Solving},
     with variance power $r$ at commutator order $2r$
     \cite{gap:hastings05_gaussian_series_coefficients}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gaussian_filter_multiplier, def:gaussian_commutator_operator}
-    Choose an orthonormal eigenbasis $He_j=E_je_j$.
-    The $(i,j)$ matrix coefficient of $\operatorname{ad}_H(A)$ is
-    $(E_i-E_j)\langle e_i,Ae_j\rangle$. The exponential in
-    (\ref{eq:gaussian_commutator_series}) therefore multiplies this
-    coefficient by $e^{-h(E_i-E_j)^2/2}$, as does the Gaussian average.
-    Equality of all coefficients proves the first equality. Apply the
-    norm-convergent exponential series to the continuous linear operator
-    $-(h/2)\operatorname{ad}_H^2$, and evaluate it at $A$.
+    In an orthonormal eigenbasis $He_j=E_je_j$, $\operatorname{ad}_H$ multiplies the coefficient
+    $\langle e_i,Ae_j\rangle$ by $E_i-E_j$, so the exponential multiplies it by $e^{-h(E_i-E_j)^2/2}$, as does the
+    Gaussian average. The exponential series of $-(h/2)\operatorname{ad}_H^2$ converges in norm.
 \end{proof}
 
 \subsection{Spectral gaps and ground-vector estimates}
@@ -342,8 +310,8 @@ the actual mass of $I_T^c$ under $\mu_0=\delta_0$ is zero.
         K-\mathcal E I&\ge\Delta(I-\ketbra{\Omega}{\Omega}).
         \label{eq:gaussian_lower_gap}
     \end{align}
-    For an orthonormal eigenbasis $Ku_k=\lambda_ku_k$, each $k$
-    satisfies one of the following alternatives:
+    Fix an orthonormal eigenbasis $Ku_k=\lambda_ku_k$ supplied by the
+    spectral theorem. Each $k$ satisfies one of the following alternatives:
     \begin{align}
         \lambda_k&=\mathcal E, &
         u_k&=\langle\Omega,u_k\rangle\Omega;
@@ -351,8 +319,6 @@ the actual mass of $I_T^c$ under $\mu_0=\delta_0$ is zero.
         \lambda_k-\mathcal E&\ge\Delta, &
         \langle u_k,\Omega\rangle&=0. \notag
     \end{align}
-    Thus $\Delta$ is a lower bound on the gap; equality with the least
-    excitation energy is not required.
 \end{theorem}
 \begin{proof}\leanok
     When $\lambda_k=\mathcal E$, the quadratic-form inequality
@@ -398,8 +364,7 @@ the actual mass of $I_T^c$ under $\mu_0=\delta_0$ is zero.
             =q^2\|x\|^2.
         \label{eq:gaussian_parseval}
     \end{align}
-    Taking square roots proves~(\ref{eq:gaussian_coefficient_decay}),
-    with no factor depending on $\dim\mathcal H$.
+    Take square roots.
 \end{proof}
 
 Let $\mathbb H',\mathbb H$ now be Hermitian, with unit vectors
@@ -427,7 +392,6 @@ $q_h=e^{-h\Delta^2/2}$.
         \|M_h\Psi-z\Phi\|&\le q_h\|W\|.
         \label{eq:gaussian_ground_estimate}
     \end{align}
-    Only the target Hamiltonian $\mathbb H'$ needs a gap for this bound.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gaussian_filter_multiplier, thm:gaussian_coefficient_decay}
@@ -442,8 +406,7 @@ $q_h=e^{-h\Delta^2/2}$.
     Apply Theorem~\ref{thm:gaussian_coefficient_decay} with
     $x=W\Psi$, $y=M_h\Psi$, and $\Omega=\Phi$.
     Since $\|W\Psi\|\le\|W\|\|\Psi\|=\|W\|$, this proves
-    (\ref{eq:gaussian_ground_estimate}). Thus the spectral coefficient
-    identity is obtained from the integral itself.
+    (\ref{eq:gaussian_ground_estimate}).
 \end{proof}
 
 \begin{theorem}[Two-sided ground-vector estimate]
@@ -501,10 +464,8 @@ $q_h=e^{-h\Delta^2/2}$.
 \end{proof}
 
 In the reset argument of~\cite{OpenAI2026PolynomialPEPS}, the overlap
-$z$ is a purity and is therefore real and nonnegative. This is the
-real-overlap hypothesis used in~(\ref{eq:gaussian_real_overlap});
-Hermiticity of $W$ alone does not make $\langle\Phi,W\Psi\rangle$
-real for two different vectors.
+$z$ is a purity and is therefore real and nonnegative. Hermiticity of $W$ alone does not make $\langle\Phi,W\Psi\rangle$
+    real for two different vectors.
 
 \begin{theorem}[Forward estimate after time truncation]
     \label{thm:gaussian_truncated_ground}
@@ -521,11 +482,8 @@ real for two different vectors.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gaussian_ground_estimate, thm:gaussian_filter_contraction}
-    Split $M_h^T\Psi-z\Phi=(M_h\Psi-z\Phi)+(M_h^T-M_h)\Psi$.
-    The triangle inequality, $\|\Psi\|=1$, and
-    (\ref{eq:gaussian_truncation_error}) bound the two terms by
-    $q_h\|W\|$ and $\tau_h(T)\|W\|\le2\tau_h(T)\|W\|$; the factor $2$ is the
-    tail constant of the source passage.
+    In $M_h^T\Psi-z\Phi=(M_h\Psi-z\Phi)+(M_h^T-M_h)\Psi$ the terms are at most $q_h\|W\|$ and, by
+    (\ref{eq:gaussian_truncation_error}), $\tau_h(T)\|W\|$. The factor $2$ is that of~\cite{OpenAI2026PolynomialPEPS}.
 \end{proof}
 
 \begin{theorem}[Two-sided estimate after time truncation]
@@ -541,23 +499,45 @@ real for two different vectors.
         \|(M_h^T)^\dagger\Phi-\overline z\Psi\|&\le\varepsilon.
         \label{eq:gaussian_truncated_two_sided}
     \end{align}
-    In particular, at positive variance the common bound is exactly
-    \begin{align}
-        \varepsilon&=\left(e^{-h\Delta^2/2}
-            +2e^{-T^2/(2h)}\right)\|W\|.
-        \label{eq:gaussian_truncated_error}
-    \end{align}
+    For $h>0$, $\varepsilon=\bigl(e^{-h\Delta^2/2}+2e^{-T^2/(2h)}\bigr)\|W\|$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gaussian_truncated_ground, thm:gaussian_filter_adjoint}
-    Apply Theorem~\ref{thm:gaussian_truncated_ground} to the original
-    and exchanged generators. The truncated identity in
-    (\ref{eq:gaussian_adjoint}) converts the second result to the
-    adjoint estimate, with overlap $\overline z$ and unchanged norm
-    $\|W^\dagger\|=\|W\|$.
+    Apply Theorem~\ref{thm:gaussian_truncated_ground} to the original and the exchanged generators, and
+    (\ref{eq:gaussian_adjoint}) to the second result.
+\end{proof}
+
+\begin{theorem}[Energy after the Gaussian filter]
+    \label{thm:gaussian_filter_energy}
+    \lean{GaussianFilter.re_inner_normalized_gaussianIntertwiner_le}
+    \leanok
+    \uses{def:gaussian_filter_integrals}
+    Let $\Gamma$ be a unit vector with $H\Gamma=E_0\Gamma$ and
+    $H-E_0\ge\Delta(1-\lvert\Gamma\rangle\langle\Gamma\rvert)$, $\Delta>0$. Let
+    $0<\eta\le1$ and $q=4\log(1/\eta)+24$, let
+    $\lvert E_0-E\rvert\le\Delta/\sqrt q$, and put
+    $A=e^{-q(H-E)^2/(2\Delta^2)}$; this is the Gaussian integral of variance
+    $q/\Delta^2$ for the generators $H-E$ and $0$ and the perturbation $1$.
+    If $\Phi$ is a unit vector with
+    $\lvert\langle\Gamma,\Phi\rangle\rvert\ge19/20$, then
+    $\lVert A\Phi\rVert\ge1/2$, and the unit vector
+    $\varphi=A\Phi/\lVert A\Phi\rVert$ satisfies
+    $\langle\varphi,H\varphi\rangle\le E_0+\eta\Delta/100$. This
+    is~\cite[Lemma~18]{Huang2014PolynomialTime}.
+\end{theorem}
+\begin{proof}\leanok
+    The component of $A\Phi$ along $\Gamma$ has norm at least $\tfrac{19}{20}e^{-1/2}\ge\tfrac12$. The other eigenvalues
+    $\lambda$ of $H$ have $x=\lambda-E\ge\Delta/2$ and $\lambda-E_0\le2x$, so the excess energy is at most
+    $8\max_{x\ge\Delta/2}xe^{-qx^2/\Delta^2}=4\Delta e^{-q/4}=4e^{-6}\eta\Delta\le\eta\Delta/100$.
 \end{proof}
 
 \subsection{The filter on the original physical buffer}
+
+\begin{tntensors}
+    \tndeclare[circuit]{\Omega}{op, green, tall=3, in=none}
+    \tndeclare[circuit]{\Omega^\dagger}{op, green, tall=3, out=none}
+    \tndeclare[circuit]{W}{op, blue, tall=4, in_{2,3}=none, out_{2,3}=none}
+\end{tntensors}
 
 Let $\mathcal H=\mathcal H_R\otimes\mathcal H_C\otimes\mathcal H_Q$.
 Regroup the two replicas by the permutation unitary $U_e$ defined on
@@ -616,16 +596,9 @@ For an operator $H$ on $\mathcal H$ and a vector $\Omega\in\mathcal H$, set
 \begin{proof}\leanok
     \uses{thm:doubled_vector_properties, thm:doubled_lower_gap,
         thm:doubled_unitary_transport, thm:physical_gaussian_hermitian}
-    Doubling gives $\|\Omega\otimes\Omega\|=\|\Omega\|^2=1$,
-    ground energy $2E_0$, and the same lower gap $\Delta$ by
-    Theorems~\ref{thm:doubled_vector_properties} and
-    \ref{thm:doubled_lower_gap}.
-    Conjugation by $U_e$ transports the gap residual and eigenvector
-    equation to $\mathbb H,\Psi$.
-    Since $S$ is unitary, a second conjugation transports them to
-    $\mathbb H',\Phi$ and preserves normalization.
-    The two residuals imply Hermiticity by
-    Theorem~\ref{thm:physical_gaussian_hermitian}.
+    Theorems~\ref{thm:doubled_vector_properties} and~\ref{thm:doubled_lower_gap} give the statement for
+    $\Omega\otimes\Omega$ and the doubled Hamiltonian. Conjugation by $U_e$ transports it to $\mathbb H,\Psi$, and the
+    unitary $S$ to $\mathbb H',\Phi$. Hermiticity follows by Theorem~\ref{thm:physical_gaussian_hermitian}.
 \end{proof}
 
 \begin{theorem}[Entropy-controlled physical-buffer Gaussian filter]
@@ -641,9 +614,11 @@ For an operator $H$ on $\mathcal H$ and a vector $\Omega\in\mathcal H$, set
     There are a Hermitian contraction $W$ on $\mathcal H_Q^{\otimes2}$
     and a real number $z\ge e^{-2b}$ such that, with
     $V=I_{(RC)^{\otimes2}}\otimes W$,
-    $\langle\Phi,V\Psi\rangle=z$.
+    \begin{tnmath}
+        \[ z = \langle\Phi,V\Psi\rangle = \circuit{ \Omega : out[inside]={C,Q,R} & & & \Omega^\dagger \\ & W & & \\ & & \times & \\ \Omega : out[inside]={R,Q,C} & & \times & \Omega^\dagger \\ & & & \\ & & & }\,. \]
+    \end{tnmath}
     The same $W,z$ satisfy the following statements for every $h\ge0$
-    and $T\ge0$. For the actual integrals
+    and $T\ge0$. For
     $M_h=M_h(\mathbb H',\mathbb H;V)$ and
     $M_h^T=M_h^T(\mathbb H',\mathbb H;V)$,
     \begin{align}
@@ -657,22 +632,13 @@ For an operator $H$ on $\mathcal H$ and a vector $\Omega\in\mathcal H$, set
                 e^{-h\Delta^2/2}+2\tau_h(T).
             \notag
     \end{align}
-    For $h>0$, $2\tau_h(T)=2e^{-T^2/(2h)}$. At $h=0$, the probability
-    integral gives $M_0=V$ and the displayed bounds use $2\tau_0(T)=2$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:physical_buffer_controlled_overlap,
         thm:physical_gaussian_ground_pair, thm:gaussian_real_overlap,
         thm:gaussian_filter_contraction, thm:gaussian_truncated_two_sided}
-    Theorem~\ref{thm:physical_buffer_controlled_overlap} supplies $W,z$
-    before $h,T$ are chosen. Tensoring with the identity is contractive,
-    so $\|V\|\le\|W\|\le1$.
-    Theorem~\ref{thm:physical_gaussian_ground_pair} supplies both normalized
-    ground vectors, their common energy, and both lower-gap estimates
-    from the original Hamiltonian.
-    Apply Theorem~\ref{thm:gaussian_real_overlap} with the real coefficient
-    $z$ to obtain the full-integral bounds. Apply
-    Theorems~\ref{thm:gaussian_filter_contraction} and
-    \ref{thm:gaussian_truncated_two_sided} to obtain the truncated bounds,
-    using $\overline z=z$ and $\|V\|\le1$.
+    Theorem~\ref{thm:physical_buffer_controlled_overlap} gives $W,z$ before $h,T$ are chosen, and
+    $\|V\|\le\|W\|\le1$. Theorem~\ref{thm:physical_gaussian_ground_pair} gives the ground vectors and gaps. As $z$ is
+    real, Theorem~\ref{thm:gaussian_real_overlap} gives the full-integral bounds, and
+    Theorems~\ref{thm:gaussian_filter_contraction} and~\ref{thm:gaussian_truncated_two_sided} the truncated ones.
 \end{proof}

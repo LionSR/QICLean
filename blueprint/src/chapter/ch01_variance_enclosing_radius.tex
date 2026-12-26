@@ -3,9 +3,7 @@
 For finitely many points in a real inner-product space, the exact largest
 variance of a distribution supported on the points equals the squared
 radius of their smallest enclosing ball. For the complex plane, this is
-\cite[Theorem~3 and Lemma~2]{Audenaert2010VarianceBounds}. The proof below
-also explains which distributions give equality without assuming the ambient
-space is complete or finite-dimensional.
+\cite[Theorem~3 and Lemma~2]{Audenaert2010VarianceBounds}.
 
 \begin{definition}[Probability vectors]
     \label{def:probability_simplex}
@@ -45,18 +43,16 @@ space is complete or finite-dimensional.
       FinitePointFamily.variance_add_sq_dist_le_of_enclosing}
     \leanok
     For every center $c$,
-    \begin{align}
+    \begin{align*}
       \sum_i p_i\|x_i-c\|^2=V(p)+\|m_p-c\|^2.
-    \end{align}
+    \end{align*}
     If $\|x_i-c\|^2\le s$ for every $i$, the right-hand side is at most~$s$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:finite_point_family_variance}
-    Expand each squared norm around $m_p$. The mixed term vanishes
-    because $\sum_i p_i(x_i-m_p)=0$. An enclosing squared radius bounds
-    the weighted average because the weights are nonnegative and total one.
+    Expand around $m_p$; the mixed term vanishes, as $\sum_i p_i(x_i-m_p)=0$. The left side is a weighted
+    mean.
 \end{proof}
 
 \begin{lemma}[Attainment and characterization of maximum variance]
@@ -70,16 +66,11 @@ space is complete or finite-dimensional.
     $\|x_i-m_p\|^2\le V(p)$ for every~$i$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:finite_point_variance_recenter}
-    The variance is continuous on the compact probability simplex.
-    For a maximizing $p$, move toward the point mass at $i$ with weight $t$.
-    The new mean is $(1-t)m_p+t x_i$, and recentering gives the new variance
-    $(1-t)V(p)+t(1-t)D_i$, where $D_i=\|x_i-m_p\|^2$.
-    If $D_i>V(p)$, choosing $t=(D_i-V(p))/(2D_i)$ strictly increases the variance.
-    Conversely, if $m_p$ encloses all points at squared radius $V(p)$,
-    recentering bounds every other variance by $V(p)$.
+    The simplex is compact. Moving $p$ toward the point mass at $i$ with weight $t$ gives the variance
+    $(1-t)V(p)+t(1-t)D_i$, $D_i=\|x_i-m_p\|^2$. If $D_i>V(p)$, this is larger at $t=(D_i-V(p))/(2D_i)$.
+    Conversely, use Lemma~\ref{lem:finite_point_variance_recenter} with $c=m_p$ and $s=V(p)$.
 \end{proof}
 
 \begin{lemma}[Equality for an enclosing ball]
@@ -90,13 +81,10 @@ space is complete or finite-dimensional.
     and every index with positive weight lies on the boundary.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:finite_point_variance_recenter}
-    Equality forces the displacement term to vanish and each
-    positive-weight squared distance to be $s$. Conversely, if
-    both conditions hold, the weighted squared distances about $m_p$
-    sum to $s$.
+    In $V(p)=\sum_ip_i\|x_i-c\|^2-\|m_p-c\|^2\le s$ equality means $m_p=c$ and $\|x_i-c\|^2=s$ whenever
+    $p_i>0$.
 \end{proof}
 
 \begin{theorem}[Exact enclosing radius and a certificate of its center]

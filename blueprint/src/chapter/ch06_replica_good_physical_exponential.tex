@@ -20,19 +20,15 @@ For every $a\geq0$,
  \operatorname{Re}\operatorname{Tr}\bigl(\rho_G e^{a(D_C+D_R-G)}\bigr)
  \leq\operatorname{Re}\operatorname{Tr}\bigl(\rho_G e^{a(D_C+D_R)}\bigr).
 \end{align*}
-The vector $u$ need not be symmetric or normalized. This is the
+This is the
 physical spectral restriction used in
 \cite[Section~8, lines~501--555]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:supported_trace_exponential_drop,thm:replica_good_configuration_pair_marginal,thm:replica_good_configuration_support,thm:physical-label-projection,thm:physical-label-merge-commutation}
-The physical symmetrizer fixes $\rho_G$, and its range is contained
-in the nonnegative spectral subspace of $G$. Thus, for
-$P=\mathbf1_{[0,\infty)}(G)$, one has $P\rho_G=\rho_G$.
-The nested and disjoint permutation actions imply that $G$ commutes
-with $D_C+D_R$. Apply the exponential comparison for a supported
-positive trace weight to these two Hermitian matrices.
+\begin{proof}\leanok
+    \uses{thm:supported_trace_exponential_drop,thm:replica_good_configuration_pair_marginal,thm:replica_good_configuration_support,thm:physical-label-projection,thm:physical-label-merge-commutation}
+    The physical symmetrizer fixes $\rho_G$, and its range lies in the nonnegative spectral subspace of $G$, so
+    $P\rho_G=\rho_G$ for $P=\mathbf1_{[0,\infty)}(G)$. As $G$ commutes with $D_C+D_R$, the exponential comparison for a
+    supported positive trace weight applies.
 \end{proof}
 
 \begin{theorem}[The rough good-copy estimate]
@@ -48,15 +44,13 @@ If $a\geq0$ and $2a\leq1$, then
  \leq
  \frac{(m+1)^{(d_Qd_C)^2}+(m+1)^{(d_Vd_R)^2}}{2}\,\|w\|^2.
 \end{align*}
-The component $w$ may vanish. No normalization of $u$ or $w$ is
-required, and the conclusion includes $m=0$. This is the rough
+This is the rough
 good-copy moment estimate in
 \cite[Section~8, lines~520--555]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}
 \leanok
 \uses{thm:replica_good_physical_exponential_removal,thm:replica_good_configuration_merge_moment_bound}
-Remove the physical deficit by the preceding theorem, and apply the
-two-merge moment estimate to the same good-copy density.
-Its mass is the squared norm of the same component $w$.
+Theorems~\ref{thm:replica_good_physical_exponential_removal}
+and~\ref{thm:replica_good_configuration_merge_moment_bound}.
 \end{proof}

@@ -16,6 +16,16 @@ state off such operators.
 Here $\lVert\cdot\rVert$ is the operator norm of a matrix, $\lVert\cdot\rVert_{\tr}$ its trace norm,
 and a contraction is a matrix with $\lVert X\rVert\le1$.
 
+In the pictures time runs upwards for operators on a vector, and to the right in circuits.
+
+\begin{tntensors}
+    \tndeclare{\psi,\varphi}{state, green, wide=2}
+    \tndeclare{U}{gate, blue}
+    \tndeclare{M,N,V}{matrix, green}
+    \tndeclare[circuit]{W,X,Y}{op, blue}
+    \tndeclare[circuit]{A,B}{op, orange}
+\end{tntensors}
+
 \section{Close expectations and nearby unitaries}
 \label{sec:region_correlations_unitary}
 
@@ -30,10 +40,9 @@ and a contraction is a matrix with $\lVert X\rVert\le1$.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    This is the argument of Powers and St{\o}rmer~\cite{PowersStormer1970}. Let $Z$ be the sign of
-    $A-B$ and write $A-B=S_1-S_2$ with $S_1$, $S_2$ its positive and negative parts. Since $Z$
-    commutes with $A-B$, the right-hand side is $\tr\bigl((S_1+S_2)(A+B)\bigr)$, and
-    $(S_1+S_2)\pm(A-B)$ and $(A+B)\pm(A-B)$ are positive semidefinite.
+    As in~\cite{PowersStormer1970}, let $Z$ be the sign of $A-B=S_1-S_2$ with positive and negative parts
+    $S_1$, $S_2$. The right-hand side is $\tr\bigl((S_1+S_2)(A+B)\bigr)$, and $(S_1+S_2)\pm(A-B)\ge0$,
+    $(A+B)\pm(A-B)\ge0$.
 \end{proof}
 
 \begin{theorem}[Uhlmann's theorem for expectations]
@@ -71,9 +80,11 @@ and a contraction is a matrix with $\lVert X\rVert\le1$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:uhlmann_expectations}
-    Read $\psi$ and $\varphi$ as matrices $M$ and $N$ from the configurations outside $D$ to those of
-    $D$ and apply Theorem~\ref{thm:uhlmann_expectations}. Multiplication by $V$ on the right is the
-    action of a unitary supported outside $D$.
+    Read $\psi$ and $\varphi$ as matrices $M$ and $N$ from the configurations outside $D$ to those of $D$,
+    and apply Theorem~\ref{thm:uhlmann_expectations}. A unitary on the right acts outside $D$:
+    \begin{tnmath}
+        \[ \tn{ | & U \\ \psi & }\approx\tn{ \varphi & }\,, \qquad\qquad \tn{ M & V : yellow }\approx\tn{ N }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \section{From product operators to all operators}
@@ -132,9 +143,9 @@ and a contraction is a matrix with $\lVert X\rVert\le1$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:product_functional_extension, lem:sites-regional-expectations}
-    The projection $P_0$ moves each of $\psi$ and $\varphi$ by at most $\sqrt\tau$, so replacing $Z$ by
-    $P_0ZP_0$ changes each expectation by at most $2\sqrt\tau\lVert Z\rVert$. The rest is
-    Lemma~\ref{lem:product_functional_extension} for the difference of the two expectations.
+    The projection $P_0$ moves $\psi$ and $\varphi$ by at most $\sqrt\tau$, so replacing $Z$ by $P_0ZP_0$
+    costs at most $2\sqrt\tau\lVert Z\rVert$ in each expectation. Use
+    Lemma~\ref{lem:product_functional_extension}.
 \end{proof}
 
 \begin{corollary}[A unitary outside two regions]
@@ -175,9 +186,8 @@ and a contraction is a matrix with $\lVert X\rVert\le1$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:state_weighted_cauchy_schwarz}
-    By the Cauchy--Schwarz inequality in the state $\rho_c\otimes\rho_b$, replacing $S$ by $XY$ in
-    $\tr((\rho_c\otimes\rho_b)S^\dagger ZS)$ costs at most $2\varepsilon\lVert Z\rVert$. The second
-    hypothesis for $X^\dagger ZX$ in place of $Z$ gives the remaining error.
+    By Cauchy--Schwarz in the state $\rho_c\otimes\rho_b$, replacing $S$ by $XY$ costs at most
+    $2\varepsilon\lVert Z\rVert$. Use the second hypothesis for $X^\dagger ZX$.
 \end{proof}
 
 \begin{lemma}[Isometries with nearly product output]
@@ -223,21 +233,21 @@ and a contraction is a matrix with $\lVert X\rVert\le1$.
         \operatorname{Re}\tr\bigl((\rho_a\otimes\rho_b)(W-A\otimes B)^\dagger(W-A\otimes B)\bigr)
         \le2(2\varepsilon+\varepsilon')\Bigl(1+\frac1p\Bigr).
     \]
+    The assumption and the conclusion are, in the states given above,
+    \begin{tnmath}
+        \[ \circuit{ a : qubit & W : tall=3, in_2=none, out_2=none & \\ c : qubit & & \\ b : qubit & & }\approx\circuit{ a : qubit & & X : tall=2 & \\ c : qubit & Y : tall=2 & & \\ b : qubit & & & } \qquad\Longrightarrow\qquad \circuit{ a : qubit & W : tall=2 & \\ b : qubit & & }\approx\circuit{ a : qubit & A & \\ b : qubit & B & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:isometry_through_third_system, lem:isometry_product_output,
         thm:state_weighted_cauchy_schwarz}
-    Purify $\rho_a$ by a second copy $a'$ of $a$, and let $S$ be the isometry from $b$ to
-    $(a\otimes a')\otimes b$ that adjoins this purification and applies $W$. In the state
-    $\rho_c\otimes\rho_b$ the operator $S$ is within $\varepsilon$ of the same operator with $XY$ in
-    place of $W$. By Lemma~\ref{lem:isometry_through_third_system} the matrix $S\rho_bS^\dagger$ is within $2\varepsilon+\varepsilon'$ of a product
-    $\mu\otimes\sigma_b$. By Lemma~\ref{lem:isometry_product_output} it has a large overlap with a
-    unit vector $\alpha$ of $a\otimes a'$. Read $W(\sqrt{\rho_a}\otimes\sqrt{\rho_b})$ as a
-    matrix from the indices of $b$ to those of $a$. The overlap says that it is close in
-    Hilbert--Schmidt norm to $\lvert\alpha\rangle\langle\beta\rvert$, where
-    $\langle\beta\rvert$ is $\langle\alpha\rvert$ applied to it, and
-    $\lVert\beta\rVert\le1$. The matrix $B$ is $\langle\alpha\rvert S$, and $A$ is obtained in the
-    same way from the direction of $\beta$. Both are contractions as compressions of $W$.
+    Purify $\rho_a$ on $a\otimes a'$, and let $S$ from $b$ to $(a\otimes a')\otimes b$ adjoin it and apply
+    $W$. Replacing $W$ by $XY$ costs $\varepsilon$ in $\rho_c\otimes\rho_b$, so by
+    Lemma~\ref{lem:isometry_through_third_system} $S\rho_bS^\dagger$ is within $2\varepsilon+\varepsilon'$ of
+    some $\mu\otimes\sigma_b$, and by Lemma~\ref{lem:isometry_product_output} has a large overlap with a unit
+    vector $\alpha$ of $a\otimes a'$. So $W(\sqrt{\rho_a}\otimes\sqrt{\rho_b})$, as a matrix from $b$ to $a$,
+    is close to $\lvert\alpha\rangle\langle\beta\rvert$, with $\langle\beta\rvert$ its product with
+    $\langle\alpha\rvert$. Take $B=\langle\alpha\rvert S$, and $A$ likewise from $\beta$.
 \end{proof}
 
 \begin{definition}[Small correlations]
@@ -274,11 +284,9 @@ and a contraction is a matrix with $\lVert X\rVert\le1$.
 \begin{proof}\leanok
     \uses{thm:unitary_through_third_system, thm:trace_norm_product_correlation,
         lem:sites-regional-union}
-    By Theorem~\ref{thm:trace_norm_product_correlation} the state of $\psi$ on $a\cup b\cup c$ is
-    within $2D^4\eta$ of $\rho_a\otimes\rho_b\otimes\rho_c$ in trace norm, and the states of $\psi$ and
-    $\varphi$ on $c\cup b$ are within $D^2\eta$ of products. This gives the hypotheses of
-    Theorem~\ref{thm:unitary_through_third_system} with $\sigma_c$ and $\sigma_b$ the states of
-    $\varphi$, with $\varepsilon+3D^2\sqrt\eta$ in place of $\varepsilon$ and with
-    $2\varepsilon+2D^2\eta$ in place of $\varepsilon'$. Its conclusion is transferred back from
-    $\rho_a\otimes\rho_b$ to $\psi$ in the same way.
+    By Theorem~\ref{thm:trace_norm_product_correlation} the state of $\psi$ on $a\cup b\cup c$ is within
+    $2D^4\eta$ of $\rho_a\otimes\rho_b\otimes\rho_c$ in trace norm, and those of $\psi$ and $\varphi$ on
+    $c\cup b$ within $D^2\eta$ of products. Use Theorem~\ref{thm:unitary_through_third_system} with
+    $\sigma_c$, $\sigma_b$ from $\varphi$, $\varepsilon+3D^2\sqrt\eta$ for $\varepsilon$ and
+    $2\varepsilon+2D^2\eta$ for $\varepsilon'$, and return to $\psi$.
 \end{proof}

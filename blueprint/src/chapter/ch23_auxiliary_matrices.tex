@@ -1,4 +1,20 @@
 \section{Matrix identities, isometric frames and nonnegative matrices}
+In the pictures of this section a product of matrices on a horizontal line is read from left to right.
+
+\begin{tntensors}
+    \tndeclare{F,J}{matrix, yellow, taper-right, right[blue]}
+    \tndeclare{F^\dagger}{matrix, yellow, taper-left, left[blue]}
+    \tndeclare{S_g}{matrix, blue, bond[blue]}
+    \tndeclare{V_g,U_g}{matrix, orange}
+    \tndeclare{K}{matrix, yellow, taper-right, right[blue]}
+    \tndeclare{K^\dagger}{matrix, yellow, taper-left, left[blue]}
+    \tndeclare{X}{matrix, blue, bond[blue]}
+    \tndeclare{a}{mps, gray, left=none}
+    \tndeclare{b}{mps, green, left=none}
+    \tndeclare{a'}{mps, gray, right=none}
+    \tndeclare{b'}{mps, green, right=none}
+    \tndeclare{g^{\mathsf T}}{matrix, yellow}
+\end{tntensors}
 
 \begin{definition}[Embedding replacing an occupied frame]
     \label{def:isometric_frame_embedding}
@@ -37,12 +53,13 @@
 
 \begin{proof}\leanok
     \uses{def:isometric_frame_embedding}
-    With $P=FF^\dagger$, idempotence and self-adjointness $P^2=P=P^\dagger$
-    give $E^\dagger E=FJ^\dagger JF^\dagger+(I-P)^2=P+I-P=I$ and $EF=(J,0)$.
-    Taking adjoints of $U_gF=FS_g$ and multiplying by the unitary actions
-    gives $F^\dagger U_g=S_gF^\dagger$. Thus $U_gP=PU_g$ and
-    $V_gJF^\dagger=JF^\dagger U_g$, establishing the two components of the
-    intertwining identity.
+    With $P=FF^\dagger$, $E^\dagger E=FJ^\dagger JF^\dagger+(I-P)^2=P+I-P=I$ and $EF=(J,0)$. The adjoint
+    of $U_gF=FS_g$ gives $F^\dagger U_g=S_gF^\dagger$, so
+    \begin{tnmath}
+        \begin{gather*} \tn{ V_g & J & F^\dagger } = \tn{ J & S_g & F^\dagger } = \tn{ J & F^\dagger & U_g }\,, \\
+            \tn{ U_g & F & F^\dagger } = \tn{ F & S_g & F^\dagger } = \tn{ F & F^\dagger & U_g }\,, \end{gather*}
+    \end{tnmath}
+    the two components of the intertwining identity.
 \end{proof}
 
 \begin{lemma}[Inverse of a unitary invertible matrix]
@@ -111,18 +128,10 @@
 
 \begin{proof}\leanok
     \uses{lem:coordinate_inclusion}
-    Expanding $(J_e x)_a=\sum_{b\in n}\delta_{a,e(b)}x_b$ leaves the single
-    term $b=i$ when $a=e(i)$ by injectivity of $e$, and leaves no nonzero term
-    when $a\in m\setminus e(n)$. Likewise,
-    $(J_e^\dagger x)_i=\sum_{a\in m}\delta_{a,e(i)}x_a=x_{e(i)}$. For the
-    range characterization, every vector $J_e\chi$ vanishes outside $e(n)$;
-    conversely, if $\psi$ vanishes outside $e(n)$, setting
-    $\chi_b=\psi_{e(b)}$ gives $J_e\chi=\psi$ at every coordinate. When $e$ is
-    a bijection, the entries $0,1$ are real and
-    $a=e(b)\iff b=e^{-1}(a)$, so
-    $(J_e^\dagger)_{b,a}=\overline{\delta_{a,e(b)}}=\delta_{b,e^{-1}(a)}$,
-    which identifies $J_e^\dagger$ with $J_{e^{-1}}$; evaluating
-    $(J_e x)_{e(e^{-1}(y))}$ then gives $x_{e^{-1}(y)}$.
+    By injectivity $(J_e x)_a=\sum_{b\in n}\delta_{a,e(b)}x_b$ is $x_i$ for $a=e(i)$ and $0$ outside
+    $e(n)$, and $(J_e^\dagger x)_i=\sum_{a\in m}\delta_{a,e(i)}x_a=x_{e(i)}$. If $\psi$ vanishes outside
+    $e(n)$, it is $J_e\chi$ with $\chi_b=\psi_{e(b)}$. For a bijection,
+    $\delta_{a,e(b)}=\delta_{b,e^{-1}(a)}$.
 \end{proof}
 
 \begin{lemma}[Anticommuting invertible operators force even dimension]
@@ -140,19 +149,22 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Taking determinants in $fg=-gf$ gives
-    $\det f\det g=(-1)^{\dim V}\det g\det f$ with $\det f\det g\neq0$, so
-    $(-1)^{\dim V}=1$. For the second statement, $X$ and $Y$ map each eigenspace
-    of $\Lambda$ into itself, and their restrictions are invertible and
-    anticommute.
+    Taking determinants, $\det f\det g=(-1)^{\dim V}\det g\det f\neq0$, so $(-1)^{\dim V}=1$. On each
+    eigenspace of $\Lambda$, $X$ and $Y$ restrict to invertible anticommuting operators.
 \end{proof}
 
 \begin{definition}[Extension of a matrix along an isometry]
     \label{def:spt_supported_matrix_extension}
     \lean{Matrix.isometryExtendByIdentity}
     \leanok
-    For an isometry $K:\C^D\to\C^k$ and a matrix $X\in\MN{D}$, set
-    $\widetilde X=KXK^\dagger+(I-KK^\dagger)$.
+    For an isometry $K:\C^D\to\C^k$,
+    \begin{tnmath}
+        \[ \tn{ K^\dagger & K } = \tn{ - : blue, left=\C^D, right=\C^D }\,, \]
+    \end{tnmath}
+    and a matrix $X\in\MN{D}$, set
+    \begin{tnmath}
+        \[ \widetilde X = \tn{ K & X & K^\dagger } + \tn{ - } - \tn{ K & K^\dagger }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Comparison of supported frames]
@@ -184,13 +196,13 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Multiply the defining matrix extension by $K$ and $K^\dagger$ and
-    use $K^\dagger K=I$. The support projection absorbs $\sigma$ on
-    both sides, giving the reconstruction identity. The same identities
-    prove the commutation and nested-compression assertions.
-    Multiplication of $KK^\dagger JJ^\dagger=JJ^\dagger$ by $J$ gives
-    frame absorption. If $D=0$, the support is zero and hence
-    $\sigma=0$, contradicting its trace.
+    Since $K^\dagger K=I$,
+    \begin{tnmath}
+        \[ \widetilde XK = \tn{ K & X & K^\dagger & K } + \tn{ K } - \tn{ K & K^\dagger & K } = \tn{ K & X }\,, \]
+    \end{tnmath}
+    and $K^\dagger\widetilde X=XK^\dagger$ in the same way. The support projection absorbs $\sigma$ on
+    both sides; commutation and nested compression follow. Multiply $KK^\dagger JJ^\dagger=JJ^\dagger$ by
+    $J$. If $D=0$, then $\sigma=0$.
 \end{proof}
 
 \begin{lemma}[Matrices of orthogonal projections]
@@ -222,13 +234,12 @@
     \leanok
     For finite families $c_\alpha,d_\beta\in\C$ and compatible rectangular
     matrices $K_\alpha,L_\beta,R$,
-    \begin{align}
+    \begin{align*}
         \Bigl(\sum_\alpha c_\alpha K_\alpha\Bigr)R
         \Bigl(\sum_\beta d_\beta L_\beta\Bigr)^\dagger
          & =\sum_{\alpha,\beta}c_\alpha\overline{d_\beta}
         K_\alpha R L_\beta^\dagger.
-        \label{eq:peps_weighted_density_sum}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -260,26 +271,27 @@
     \leanok
     Let $K$ be a finite set and let $a_\mu,b_\mu$ and $a'_\mu,b'_\mu$, for
     $\mu\in K$, be complex-valued functions on sets $V_1$ and $V_2$ with
-    \begin{align}
-        \sum_{\mu\in K}a_\mu(p)\,a'_\mu(q)=\sum_{\nu\in K}b_\nu(p)\,b'_\nu(q)
-        \qquad(p\in V_1,\ q\in V_2).
-        \label{eq:equal_bipartite_sums}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation}
+            \sum_{\mu\in K}a_\mu(p)\,a'_\mu(q) = \tn{ a : up=p & a' : up=q } = \tn{ b : up=p & b' : up=q }
+            \qquad(p\in V_1,\ q\in V_2).
+            \label{eq:equal_bipartite_sums}
+        \end{equation}
+    \end{tnmath}
     If the family $(a'_\mu)$ is linearly independent, there is a matrix $g$
     with $a_\mu=\sum_\nu g_{\mu\nu}b_\nu$. If moreover $(b_\nu)$ is linearly
-    independent, then $b'_\nu=\sum_\mu g_{\mu\nu}a'_\mu$ with the same $g$.
+    independent, then $b'_\nu=\sum_\mu g_{\mu\nu}a'_\mu$ with the same $g$:
+    \begin{tnmath}
+        \[ \tn{ a : right=\mu } = \tn{ b & g^{\mathsf T} : right=\mu }\,, \qquad\qquad \tn{ b' : left=\nu } = \tn{ g^{\mathsf T} : left=\nu & a' }\,. \]
+    \end{tnmath}
     If $(a_\mu)$ is linearly independent, $a=gb$ and $b=g'a$, then
     $gg'=I$.
 \end{lemma}
 
 \begin{proof}\leanok
-    A linearly independent family has dual functionals isolating each member:
-    take the coordinate functional on its span and extend it. Applying the
-    functional dual to $a'_\mu$ to~(\ref{eq:equal_bipartite_sums}) gives the
-    first expansion, with $g_{\mu\nu}$ its value on $b'_\nu$. Substituting
-    it into~(\ref{eq:equal_bipartite_sums}) and applying the dual functionals
-    of $(b_\nu)$ gives the second. Finally $a=gg'a$ and linear independence
-    of $(a_\mu)$ give $gg'=I$. This is the linear algebra
+    Applying to~(\ref{eq:equal_bipartite_sums}) the functional dual to $a'_\mu$ gives the first
+    expansion, with $g_{\mu\nu}$ its value on $b'_\nu$. Substitute it and apply the functionals dual to
+    $(b_\nu)$ for the second. Finally $a=gg'a$ gives $gg'=I$. This is the linear algebra
     of~\cite[Lemma~5]{Molnar2018NormalPEPS}.
 \end{proof}
 
@@ -292,9 +304,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Choose an injective linear map from $W$ into $K^D$ and a left inverse
-    $h:K^D\to W$. The images under $h$ of the standard basis vectors span the
-    range of $h$, which is $W$.
+    Take an injective linear map $W\to K^D$ and a left inverse $h$; it maps the standard basis to a
+    spanning set of $W$.
 \end{proof}
 
 \begin{definition}[Exchange of the middle coordinates]
@@ -308,6 +319,7 @@
                       & \longrightarrow(A\times O)\times(B\times C),\notag \\
         ((b,o),(a,c)) & \longmapsto((a,o),(b,c)).\notag
     \end{align}
+    It exchanges the sets $A$ and $B$ and leaves $O$ and $C$ in their places.
     Let $R$ be a set with distinguished elements $0,1$ and a binary
     multiplication. For arbitrary sets $Y,Z$ and a matrix $X$ on $Y\times Z$
     over $R$, write $X^{\mathrm R}_{yy'}$ for the matrix on $Z$ with entries
@@ -319,7 +331,6 @@
     \end{align}
     For an arbitrary index set $I$ and a family $(V_t)_{t\in I}$, apply
     this definition to each $V_t$.
-    The resulting family depends only on the original middle matrices.
 \end{definition}
 
 \begin{lemma}[Matrix-unit expansion after exchanging the middle]
@@ -331,28 +342,22 @@
     Let $A,B$ be finite sets with decidable equality, let $C,O$ be arbitrary
     sets, and let $R$ be a semiring. Let $M$ be a matrix on $B\times O$ and $V$
     a matrix on $A\times C$, both over $R$. Transporting both indices by $\Phi$ gives
-    \begin{align}
-        (M\otimes V)^\Phi
-         & =\sum_{a,a'\in A}\sum_{b,b'\in B}
-        \bigl(E_{aa'}\otimes M^{\mathrm R}_{bb'}\bigr)\otimes V_{a,a',b,b'}.\notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*} (M\otimes V)^\Phi &= \tn{ : perm={3,2,1,4}, wide=4, up={a,o,b,c} & & & \\ M : gate, gray, wide=2 & & V : gate, orange, wide=2 & \\ : perm={3,2,1,4}, wide=4, down={a',o',b',c'} & & & }
+        \\ &= \sum_{a,a'\in A}\sum_{b,b'\in B}\; \tn{ E_{aa'} : gate, blue & M^{\mathrm R}_{bb'} : gate, gray & E_{bb'} : gate, blue & V^{\mathrm R}_{aa'} : gate, orange \\ V_{a,a',b,b'} : brace, below \on (3,1)..(4,1) }\,. \end{align*}
+    \end{tnmath}
     For a finite index set $I$ and prescribed matrices $V_t$, the same
     family $(V_{t,a,a',b,b'})$ therefore gives such a decomposition of
     $(\sum_{t\in I}M_t\otimes V_t)^\Phi$ for every family $(M_t)$.
-    No commutativity of $R$ or nonemptiness of the index sets is required.
     This is the change of the two cuts in~\cite[Proposition~5.7]{Arad2016RigorousRG}.
 \end{lemma}
 
 \begin{proof}\leanok
-    At row $((a,o),(b,c))$ and column $((a',o'),(b',c'))$, the matrix
-    units leave exactly the summand with these four transferred labels.
-    Its entry is
+    At row $((a,o),(b,c))$ and column $((a',o'),(b',c'))$ only the summand with these $a,a',b,b'$ is
+    nonzero, and both sides have the entry
     \begin{align}
-        M_{(b,o),(b',o')}\,V_{(a,c),(a',c')},\notag
+        M_{(b,o),(b',o')}\,V_{(a,c),(a',c')}.\notag
     \end{align}
-    which is the corresponding entry on the left, in the same
-    multiplication order. This proves the first identity. Summing it over
-    $t$ proves the finite-family assertion.
 \end{proof}
 
 \begin{lemma}[Number of exchanged middle factors]
@@ -404,34 +409,28 @@
     \end{align}
     Every displayed product is taken in increasing order. Empty products are
     identity matrices, and the empty alphabet and empty matrix index sets are
-    included. No commutativity assumption is made on the matrices.
+    included. For $h=4$ and $w=(a,b)$ one of the six terms of $C_R(s,w)\otimes N_aN_b$ is
+    \begin{tnmath}
+        \[ \tn{ K_0 : matrix, box, yellow, bond[ink] & c_1R_a : matrix, box, orange & K_2 : matrix, box, yellow, bond[ink] & c_3R_b : matrix, box, orange \\ - & N_a : matrix, box, gray & - & N_b : matrix, box, gray }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:core_word_coefficients}
-    Introduce a central formal variable $X$ and the matrix polynomial
-    \begin{align}
+    For a central variable $X$ and
+    \begin{align*}
         P_s(X)=\prod_{(K,c)\in s}
         \left(K\otimes \Id_n+X\sum_{a\in I}(cR_a)\otimes N_a\right),
-        \label{eq:core_word_polynomial}
-    \end{align}
-    with the product in list order. Induction on $s$, using the coefficient
-    recurrence for left multiplication by a linear polynomial, gives
+    \end{align*}
+    in list order, induction on $s$ gives
     \begin{align}
         [X^t]P_s(X)=\sum_{w\in I^t}C_R(s,w)\otimes
         \left(\prod_{j=0}^{t-1}N_{w_j}\right).
         \label{eq:core_word_coefficient}
     \end{align}
-    At a positive degree, split each word into its first letter and remaining
-    word. The constant term of the new factor contributes
-    $K C_R(s,aw)$, while its linear term contributes $cR_a C_R(s,w)$.
-    These are the two terms in~(\ref{eq:core_word_recursion}).
-
-    The same recursion shows that $C_R(s,w)=0$ when $|w|>|s|$. Thus
-    $\deg P_s\le h$. Evaluation at $X=1$ preserves the ordered product because
-    the identity matrix commutes with every coefficient. Summing
-    (\ref{eq:core_word_coefficient}) over $0\le t\le h$ gives
-    (\ref{eq:core_word_product}).
+    The constant term of a new factor contributes $KC_R(s,aw)$ and its linear term $cR_aC_R(s,w)$, the two
+    terms in~(\ref{eq:core_word_recursion}). As $C_R(s,w)=0$ for $|w|>|s|$, $\deg P_s\le h$; evaluate at
+    $X=1$.
 \end{proof}
 
 \begin{definition}[Crossing words and ordinary run lengths]
@@ -440,12 +439,11 @@
     \leanok
     For nonnegative integers $r,i,j,u,v$, let $\mathcal I_{r,i,j}^{u,v}$ consist
     of pairs $(w,g)$ with
-    \begin{align}
+    \begin{align*}
         w & :\{0,\ldots,i+j-1\}\longrightarrow
-        \{0,\ldots,u-1\}\sqcup\{0,\ldots,v-1\},\notag       \\
+        \{0,\ldots,u-1\}\sqcup\{0,\ldots,v-1\},       \\
         g & :\{0,\ldots,i+j\}\longrightarrow\{0,\ldots,r\},
-        \label{eq:two_marker_index_data}
-    \end{align}
+    \end{align*}
     such that $w$ takes $i$ values in the first summand and $j$ values in the
     second summand, and $\sum_{h=0}^{i+j}g_h+i+j\le r$. An interval
     $\{0,\ldots,h-1\}$ is empty when $h=0$.
@@ -467,6 +465,10 @@
     \end{align}
     The product over $h$ is taken in increasing order, and an empty product is
     the identity.
+    For $i=2$, $j=1$ and $g=(2,1,0,3)$ a middle product is
+    \begin{tnmath}
+        \[ \tn{ A : matrix, gray & A : matrix, gray & U_s : matrix, box, red & A : matrix, gray & V_t : matrix, box, blue, bond[ink] & U_{s'} : matrix, box, red & A : matrix, gray & A : matrix, gray & A : matrix, gray \\ g_0 : brace, below, ink \on (1,1)..(2,1) \\ g_1 : brace, below, ink \on (4,1)..(4,1) \\ g_3 : brace, below, ink \on (7,1)..(9,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Two distinguished frequencies]
@@ -475,12 +477,10 @@
     \leanok
     Let $D,U,V$ belong to a semiring. With two central formal variables $x,y$,
     define
-    \begin{align}
+    \begin{align*}
         C_{r,i,j}(D,U,V) & =[x^i y^j](D+yV+xU)^r.
-        \label{eq:two_marker_coefficient}
-    \end{align}
-    The variable $x$ counts $U$ and $y$ counts $V$; the elements $D,U,V$ need
-    not commute.
+    \end{align*}
+    The variable $x$ counts $U$ and $y$ counts $V$.
 \end{definition}
 
 \begin{theorem}[Operator blocks of sums and tensor products]
@@ -488,14 +488,13 @@
     \lean{Matrix.operatorBlock_sum, Matrix.operatorBlock_kronecker_eq_smul}
     \leanok
     For a finite family of complex matrices $M_\alpha$ indexed by $m\times n$,
-    and complex matrices $E$ and $W$ indexed by $m$ and $n$, respectively,
-    \begin{align}
+    and complex matrices $E$ and $W$ indexed by $m$ and $n$, respectively, with $m$ and $n$
+    arbitrary sets,
+    \begin{align*}
         \left(\sum_\alpha M_\alpha\right)^{\mathrm R}_{ab}
-                                      & =\sum_\alpha(M_\alpha)^{\mathrm R}_{ab},\notag \\
+                                      & =\sum_\alpha(M_\alpha)^{\mathrm R}_{ab}, \\
         (E\otimes W)^{\mathrm R}_{ab} & =E_{ab}W.
-        \label{eq:two_marker_block_identities}
-    \end{align}
-    No finiteness assumption on $m$ or $n$ is required.
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     Both identities follow by comparing the entry indexed by $x,y\in n$.
@@ -510,12 +509,11 @@
     Let $m,n$ be finite sets. Choose complex matrices $E,E_s^U,E_t^V$ indexed
     by $m$ and $A,U_s^M,V_t^M$ indexed by $n$, with $0\le s<u$ and $0\le t<v$.
     Put
-    \begin{align}
-        D & =E\otimes\Id_n+\Id_m\otimes A,\notag       \\
-        U & =\sum_{s=0}^{u-1}E_s^U\otimes U_s^M,\notag \\
+    \begin{align*}
+        D & =E\otimes\Id_n+\Id_m\otimes A,       \\
+        U & =\sum_{s=0}^{u-1}E_s^U\otimes U_s^M, \\
         V & =\sum_{t=0}^{v-1}E_t^V\otimes V_t^M.
-        \label{eq:two_marker_split_letters}
-    \end{align}
+    \end{align*}
     For all nonnegative integers $k,i,j$ and all complex numbers
     $c_0,\ldots,c_k$, there are complex matrices $B_{w,g}$ indexed by $m$ such
     that
@@ -532,31 +530,17 @@
     \uses{thm:operator_schmidt_prescribed_factors,
         thm:two_marker_block_identities, def:two_marker_middle_index,
         def:two_marker_middle_product, def:two_marker_coefficient}
-    Induction on $r$ shows that every right operator block of
-    $C_{r,i,j}(D,U,V)$ belongs to the span of the products indexed by
-    $\mathcal I_{r,i,j}^{u,v}$. At degree zero, the coefficient is $\Id$ for
-    $i=j=0$ and zero otherwise. The positive-frequency recurrence is
+    Induct on $r$ by
     \begin{align}
         C_{r+1,i+1,j+1}
          & =C_{r,i+1,j+1}D+C_{r,i+1,j}V+C_{r,i,j+1}U.
         \notag
     \end{align}
-    When one frequency vanishes, the corresponding last-letter term is absent.
-    Right multiplication by $E\otimes\Id_n$ preserves a middle word and
-    enlarges its degree bound. Right multiplication by $\Id_m\otimes A$
-    increases its final ordinary run. The $U$ and $V$ terms append the
-    corresponding crossing letter, retaining the order
-    in~(\ref{eq:two_marker_middle_product}).
-    Theorem~\ref{thm:operator_schmidt_prescribed_factors} and
-    Theorem~\ref{thm:two_marker_block_identities} justify these span
-    operations.
-
-    If $r\le k$, the same crossing letters and run lengths define an element
-    of $\mathcal I_{k,i,j}^{u,v}$ with the same ordered product. Thus all right
-    operator blocks on the left side of~(\ref{eq:two_marker_common_middle})
-    belong to the span of the single displayed middle family. Applying
-    Theorem~\ref{thm:operator_schmidt_prescribed_factors} once more yields the
-    matrices $B_{w,g}$.
+    Here $E\otimes\Id_n$ preserves a middle word, $\Id_m\otimes A$ lengthens its final ordinary run, and $U$ and
+    $V$ append a crossing letter. So the right operator blocks of $C_{r,i,j}(D,U,V)$ lie in the span of the
+    products~(\ref{eq:two_marker_middle_product}) indexed by $\mathcal I_{r,i,j}^{u,v}$
+    (Theorem~\ref{thm:two_marker_block_identities}). For $r\le k$ these occur in $\mathcal I_{k,i,j}^{u,v}$, and
+    Theorem~\ref{thm:operator_schmidt_prescribed_factors} gives the $B_{w,g}$.
 \end{proof}
 
 \begin{theorem}[Number of prescribed middle factors]
@@ -565,17 +549,14 @@
     \leanok
     \uses{def:two_marker_middle_index}
     For all nonnegative integers $r,i,j,q$,
-    \begin{align}
+    \begin{align*}
         \bigl|\mathcal I_{r,i,j}^{q^2,q^2}\bigr|
          & \le 2^{i+j}q^{2(i+j)}(r+1)^{i+j+1}.
-        \label{eq:two_marker_middle_cardinality}
-    \end{align}
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:two_marker_middle_index}
-    There are at most $(2q^2)^{i+j}$ choices for the decorated word and
-    $(r+1)^{i+j+1}$ choices for its run lengths. Discarding the frequency and
-    total-length restrictions gives their product as an upper bound.
+    There are at most $(2q^2)^{i+j}$ decorated words and $(r+1)^{i+j+1}$ choices of run lengths.
 \end{proof}
 
 \begin{theorem}[Counting crossing decorations and ordinary runs]
@@ -592,39 +573,27 @@
         \binom{k+i+1}{2i+1}\binom{k+j+1}{2j+1}.
         \label{eq:two_marker_index_two_binomial}
     \end{align}
-    No positivity assumption on $k,u,v$ is required. This is the finite count
+    This is the finite count
     used in~\cite[Proposition~5.7]{Arad2016RigorousRG}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:two_marker_middle_index}
-    Put $m=i+j$. If $m>k$, the set is empty. Suppose $m\le k$.
-    The positions mapping to the first summand form an $i$-element subset of
-    $\{0,\ldots,m-1\}$. Recording this subset and the labels in its two
-    complementary parts determines the crossing word, giving at most
-    $\binom{m}{i}u^i v^j$ choices. Adjoining the unused degree to the $m+1$
-    ordinary run lengths gives a weak composition of $k-m$ into $m+2$ parts;
-    deleting the added coordinate recovers the run lengths, so their number is
-    at most $\binom{k+1}{m+1}$. Therefore
-    \begin{align}
-        \bigl|\mathcal I_{k,i,j}^{u,v}\bigr|
-         & \le u^i v^j\binom{k+1}{m+1}\binom{m}{i}.\notag
-    \end{align}
-    Pascal's identity and the binomial product identity give
+    For $m=i+j>k$ the set is empty. The positions of the $i$ letters from the first summand and the labels give at
+    most $\binom{m}{i}u^i v^j$ crossing words. The $m+1$ run lengths and the unused degree have sum $k-m$: at most
+    $\binom{k+1}{m+1}$ choices. Now
     \begin{align}
         \binom{k+1}{m+1}\binom{m}{i}
          & \le\binom{k+1}{m+1}\binom{m+1}{i+1}
         =\binom{k+1}{i+1}\binom{k-i}{j}\notag         \\
          & \le\binom{k+1}{i+1}\binom{k+1}{j+1}.\notag
     \end{align}
-    Symmetry and monotonicity in the upper argument yield
+    Here, and likewise for $j$,
     \begin{align}
         \binom{k+1}{i+1}
          & =\binom{k+1}{k-i}
         \le\binom{k+i+1}{k-i}
         =\binom{k+i+1}{2i+1}.\notag
     \end{align}
-    Applying the same inequality to $j$ proves~(\ref{eq:two_marker_index_two_binomial}).
-    Empty label sets are included, with $0^0=1$.
 \end{proof}
 
 \begin{theorem}[Weak Perron--Frobenius theorem]
@@ -642,19 +611,11 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Choose a complex eigenvalue $\mu$ with $|\mu|=\rho$ and
-    an eigenvector $u\neq0$, and let $|u|$ be the vector of moduli
-    $|u_i|$. The triangle inequality gives $M|u|\geq\rho\,|u|$ entrywise.
-    Hence the set $K$ of vectors $x$ with nonnegative entries,
-    $\sum_ix_i=1$ and $Mx\geq\rho x$ entrywise is nonempty; it is compact
-    and convex. For $x\in K$ the vector $(M+1)x$ is nonnegative with
-    positive entry sum, and the map
-    $x\mapsto(M+1)x/\sum_i((M+1)x)_i$ sends $K$ into itself, because
-    $M(M+1)x-\rho(M+1)x=(M+1)(Mx-\rho x)$ and $M+1$ has nonnegative
-    entries. Because this map is continuous on $K$, Brouwer's fixed-point
-    theorem yields a nonnegative fixed point $x\neq0$ with $Mx=sx$ for some
-    real $s$. Since $x\in K$ forces $s\geq\rho$ while $s$ is an eigenvalue
-    of $M$ and therefore satisfies $s\leq\rho$, we obtain $Mx=\rho x$.
+    If $Mu=\mu u$ with $|\mu|=\rho$, $u\ne0$, the triangle inequality gives $M|u|\geq\rho\,|u|$, so the
+    compact convex set $K=\{x\ge0:\sum_ix_i=1,\ Mx\ge\rho x\}$ is nonempty. The continuous map
+    $x\mapsto(M+1)x/\sum_i((M+1)x)_i$ preserves $K$, as
+    $M(M+1)x-\rho(M+1)x=(M+1)(Mx-\rho x)\ge0$. Brouwer's theorem yields a fixed point, $Mx=sx$, where
+    $s\geq\rho$ as $x\in K$ and $s\leq\rho$ as $s$ is an eigenvalue.
 \end{proof}
 
 \begin{lemma}[Spectral radius from a positive left eigenvector]
@@ -685,10 +646,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    With $t=\min_iw_i/u_i$, the vector $w-tu$ is a nonnegative eigenvector
-    with a vanishing entry $i_0$. The $i_0$ entry of $M(w-tu)$ is a sum of
-    nonnegative terms with positive coefficients that equals zero, so
-    $w-tu=0$.
+    With $t=\min_iw_i/u_i$, the vector $w-tu$ is nonnegative with a vanishing entry $i_0$. There
+    $M(w-tu)=\rho(w-tu)$ vanishes too, so $w-tu=0$ as $M$ has positive entries.
 \end{proof}
 
 \begin{theorem}[Positivity from scaled fiber pullbacks]
@@ -708,19 +667,13 @@
         \notag
     \end{align}
     If $B_{r(k)}$ is positive semidefinite for every reached label
-    $k\in\omega(I)$, then $M$ is positive semidefinite. Neither bijectivity of
-    $f_k$ nor invertibility of $s_k(a)$ is required.
+    $k\in\omega(I)$, then $M$ is positive semidefinite.
 \end{theorem}
 
 \begin{proof}\leanok
-    Restricting $\omega$ to its image $\omega(I)$, the matrix $M$ vanishes
-    outside the fibers $I_k$ and is therefore positive semidefinite if and only
-    if each finite fiber block $M^{(k)}$ on $I_k$ is positive semidefinite. For
-    $k\in\omega(I)$, pulling back $B_{r(k)}$ along $f_k$ gives the matrix
-    $T_k\in R^{I_k\times I_k}$ with $(T_k)_{a,b}=(B_{r(k)})_{f_k(a),\,f_k(b)}$,
-    which remains positive semidefinite. With $D_k=\diag(s_k)$, the entry
-    relation reads $M^{(k)}=D_k T_k D_k^\dagger$, which is positive semidefinite
-    by congruence.
+    The matrix $M$ is block diagonal over the fibers $I_k$, $k\in\omega(I)$. The block is
+    $D_kT_kD_k^\dagger$, where $D_k=\diag(s_k)$ and $T_k$, the pullback of $B_{r(k)}$ along $f_k$, is
+    positive semidefinite.
 \end{proof}
 
 \begin{theorem}[Positivity after removing a paired kernel Gram lift]
@@ -735,18 +688,13 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Set $P=\Id_I-c^{-1}UV^\dagger$. Since $\overline{t}=t$, the matrix
-    $tVV^\dagger$ is Hermitian, so Hermiticity of $M+tVV^\dagger$ implies
-    $M^\dagger=M$. Using $V^\dagger U=c\Id_J$ and $MU=0$ gives
-    $V^\dagger P=V^\dagger-c^{-1}(V^\dagger U)V^\dagger=0$ and
-    $MP=M-c^{-1}(MU)V^\dagger=M$; taking conjugate transposes of $MP=M$ gives
-    $P^\dagger M=M$. Consequently,
+    Since $tVV^\dagger$ is Hermitian, $M^\dagger=M$. With $P=\Id_I-c^{-1}UV^\dagger$, $V^\dagger P=0$ and
+    $MP=M=P^\dagger M$, so
     \begin{align}
         P^\dagger(M+tVV^\dagger)P & =P^\dagger MP+tP^\dagger V(V^\dagger P)=M,
         \notag
     \end{align}
-    so congruence of $M+tVV^\dagger\ge0$ by $P$ yields $M\ge0$. Specializing to
-    $U=V$ gives the orthogonal case.
+    which is positive by congruence.
 \end{proof}
 
 \begin{definition}[Seed-kernel completion]
@@ -802,9 +750,8 @@
     Kronecker product of two continuous matrix-valued maps is continuous.
 \end{lemma}
 \begin{proof}\leanok
-    The first three statements follow from linearity of trace, addition of
-    the Hermitian matrix $c\Id$, and commutation with scalar multiples of the
-    identity. Continuity of the Kronecker product holds coordinatewise.
+    The matrix $c\Id$ is Hermitian and commutes with $A$; the entries of a Kronecker product are
+    products of entries.
 \end{proof}
 
 \begin{lemma}[Column orthonormality and entry bounds of isometries]
@@ -819,9 +766,8 @@
     of every $A_s$ has modulus at most one.
 \end{lemma}
 \begin{proof}\leanok
-    Taking the $(j,j)$ entry of $V^\dagger V=\Id$ or $\sum_s A_s^\dagger A_s=\Id$
-    yields a sum of nonnegative squared moduli equal to one, so each individual
-    squared modulus is at most one.
+    The $(j,j)$ entry of $V^\dagger V=\Id$ or $\sum_s A_s^\dagger A_s=\Id$ writes one as a sum of squared
+    moduli.
 \end{proof}
 
 \begin{lemma}[Rank-one projections and coordinate reindexing of projections]
@@ -883,19 +829,10 @@
 
 \begin{proof}\leanok
     \uses{def:coordinate_range_projector,lem:star_projection_matrices}
-    By Definition~\ref{def:coordinate_range_projector} and
-    Lemma~\ref{lem:star_projection_matrices}, $\Pi_S$ represents the orthogonal
-    projection $P_S$ in the standard basis and is therefore self-adjoint and
-    idempotent. For any $x\in\C^I$, applying the bijection $\Phi$ yields
-    $\Phi(\Pi_S x)=P_S(\Phi x)$, so $\Pi_S x=x$ holds if and only if
-    $P_S(\Phi x)=\Phi x$, which holds if and only if $\Phi x\in\Phi(S)$, that
-    is, $x\in S$. If $x=\Pi_S y\in\ran(L_{\Pi_S})$, then idempotence gives
-    $\Pi_S x=\Pi_S^2 y=\Pi_S y=x$, so $x\in S$; conversely, every $x\in S$
-    satisfies $x=\Pi_S x\in\ran(L_{\Pi_S})$, proving $\ran(L_{\Pi_S})=S$.
-    Finally, if $Q\in\C^{I\times I}$ is self-adjoint and idempotent with
-    $\ran(L_Q)=S=\ran(L_{\Pi_S})$, then each matrix fixes the columns of the
-    other on the left, giving $Q\Pi_S=\Pi_S$ and $\Pi_S Q=Q$; taking conjugate
-    transposes of $Q\Pi_S=\Pi_S$ yields $\Pi_S Q=\Pi_S$, hence $Q=\Pi_S$.
+    By Definition~\ref{def:coordinate_range_projector} and Lemma~\ref{lem:star_projection_matrices},
+    $\Pi_S$ represents the orthogonal projection onto $S$, which gives the first three assertions. If $Q$
+    is self-adjoint and idempotent with the same range, $Q\Pi_S=\Pi_S$ and $\Pi_SQ=Q$; the adjoint of the
+    first is $\Pi_SQ=\Pi_S$.
 \end{proof}
 
 \begin{theorem}[Orthogonality and coordinate-map laws of coordinate projectors]
@@ -933,37 +870,10 @@
 
 \begin{proof}\leanok
     \uses{def:coordinate_range_projector,thm:coordinate_range_projector_basic,lem:star_projection_matrices}
-    Part~(1) is immediate from the self-adjoint idempotence of $\Pi_S$ in
-    Theorem~\ref{thm:coordinate_range_projector_basic}, and Part~(2) follows
-    directly from Definition~\ref{def:coordinate_range_projector} by inverting
-    the basis representation between matrices and operators on $\ell^2(I)$.
-
-    For Part~(3), the orthogonality hypothesis means
-    $\Phi(\xi)\in\Phi(S)^\perp=\ker P_S$. By Part~(2),
-    $\Phi(\Pi_S\xi)=P_S(\Phi\xi)=0$, and applying $\Phi^{-1}$ yields
-    $\Pi_S\xi=0$.
-
-    For Part~(4), fix $\xi\in\C^I$. By
-    Theorem~\ref{thm:coordinate_range_projector_basic}, the vector
-    $\Pi_{S_2}\xi$ belongs to $\ran(L_{\Pi_{S_2}})=S_2$, so
-    $\sum_{i\in I}\overline{(\eta_1)_i}\,(\Pi_{S_2}\xi)_i=0$ for every
-    $\eta_1\in S_1$. Part~(3) applied to $\Pi_{S_1}$ and $\Pi_{S_2}\xi$ then
-    gives $(\Pi_{S_1}\Pi_{S_2})\xi=\Pi_{S_1}(\Pi_{S_2}\xi)=0$. Since this holds
-    for every $\xi\in\C^I$, we conclude that $\Pi_{S_1}\Pi_{S_2}=0$.
-
-    For Part~(5), evaluating Part~(2) at $\Phi(v)$ for each $v\in\C^I$ and
-    applying $\Phi^{-1}$ gives $L_{\Pi_S}=\Phi^{-1}\circ P_S\circ\Phi$.
-    Composition of left-multiplication operators corresponds to matrix
-    multiplication, so $L_{\Pi_S}^2=L_{\Pi_S^2}=L_{\Pi_S}$ by Part~(1). For
-    each $v\in\C^I$, the orthogonal decomposition in $\ell^2(I)$ gives
-    $P_S(\Phi v)=\Phi v-P_{S^\perp}(\Phi v)$, and applying $\Phi^{-1}$ yields
-    $L_{\Pi_S}(v)=v-\Phi^{-1}(P_{S^\perp}(\Phi v))$, that is,
-    $L_{\Pi_S}=\Id-\Phi^{-1}\circ P_{S^\perp}\circ\Phi$.
-
-    For Part~(6), let $Q\in\C^{I\times I}$ be the standard-basis matrix of $T$,
-    so $L_Q=T$ and the Euclidean operator of $Q$ is
-    $\Phi\circ T\circ\Phi^{-1}$. By Lemma~\ref{lem:star_projection_matrices},
-    $Q$ is self-adjoint and idempotent, and $\ran(L_Q)=\ran(T)=S$. Applying
-    Theorem~\ref{thm:coordinate_range_projector_basic} yields $Q=\Pi_S$, and
-    hence $T=L_Q=L_{\Pi_S}$.
+    Part~(1) is Theorem~\ref{thm:coordinate_range_projector_basic} and Part~(2)
+    Definition~\ref{def:coordinate_range_projector}; Part~(5) is Part~(2) conjugated by $\Phi$, with
+    $P_S=\Id-P_{S^\perp}$. In Part~(3), $\Phi(\xi)\in\Phi(S)^\perp=\ker P_S$; for Part~(4) apply this to
+    $\Pi_{S_2}\xi\in S_2$. In Part~(6) the standard-basis matrix $Q$ of $T$ is self-adjoint and idempotent
+    by Lemma~\ref{lem:star_projection_matrices}, with $\ran(L_Q)=S$, so $Q=\Pi_S$ by
+    Theorem~\ref{thm:coordinate_range_projector_basic}.
 \end{proof}

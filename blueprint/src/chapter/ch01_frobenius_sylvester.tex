@@ -1,8 +1,9 @@
 \section{Frobenius separation and interlaced spectra}
 
 For the Frobenius norm, a bound by the distance between two spectra does
-not require the spectra to lie in disjoint intervals. The distinction
-between this norm and the operator norm is important for gap estimates.
+not require the spectra to lie in disjoint intervals; in the operator norm the same
+bound can fail for interlaced spectra
+(Theorem~\ref{thm:interlaced_sylvester_opnorm}).
 Both the Frobenius argument and the interlaced example appear
 in~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
 
@@ -15,9 +16,13 @@ in~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
 \end{lemma}
 \begin{proof}
     \leanok
-    The squared Frobenius norm is $\operatorname{tr}(X^*X)$. In the
-    corresponding trace for $UXV$, cancel $U^*U$ and use cyclicity
-    to cancel $VV^*$.
+    \begin{tntensors}
+        \tndeclare{X,X^*}{matrix, yellow}
+        \tndeclare{U,V,U^*,V^*}{matrix, violet}
+    \end{tntensors}
+    \begin{tnmath}
+        \[ \|UXV\|_F^2 = \tn[trace]{ V^* & X^* & U^* & U & X & V } = \tn[trace]{ X^* & X } = \|X\|_F^2 . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Diagonal Sylvester equation]
@@ -35,13 +40,9 @@ in~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
     of unit Frobenius norm. If $a_i\ne b_j$ for every pair, each datum has
     a unique solution.
 \end{theorem}
-\begin{proof}
-    \leanok
-    In the $(i,j)$ entry the image is $(a_i-b_j)X_{ij}$. Square
-    absolute values and sum to obtain the bound. A single entry equal
-    to one at a minimizing pair attains it. When no cross difference
-    vanishes, set $X_{ij}=Y_{ij}/(a_i-b_j)$; the same entry equations
-    force uniqueness.
+\begin{proof}\leanok
+    The image has entries $(a_i-b_j)X_{ij}$; square and sum. The matrix unit of a minimizing pair attains
+    the bound. If $a_i\ne b_j$ always, the only solution is $X_{ij}=Y_{ij}/(a_i-b_j)$.
 \end{proof}
 
 \begin{theorem}[Sharp Frobenius solution bound in unitary eigenbases]
@@ -63,18 +64,14 @@ in~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
     satisfies $\|X\|_F\le\|Y\|_F/d$, with best constant $1/d$ when $d$ is
     the distance of a closest pair.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:frobenius_unitary_sandwich,thm:frobenius_diagonal_sylvester}
-    Choose the diagonal forms $UAU^*$ and $V^*BV$.
-    More explicitly, $X\mapsto UXV$ is a bijection preserving the
-    Frobenius norm and sends the Sylvester image to
-    \begin{align}
+    Let $UAU^*$ and $V^*BV$ be diagonal. The bijection $X\mapsto UXV$ preserves $\|\cdot\|_F$, and
+    \begin{align*}
         U(AX-XB)V &=(UAU^*)(UXV)-(UXV)(V^*BV).
-    \end{align}
-    Apply the diagonal result to $UXV$. Transporting back the matrix unit
-    for a closest pair gives the test for the smallest solution constant.
-    For Hermitian matrices the spectral theorem gives the two bases.
+    \end{align*}
+    Apply Theorem~\ref{thm:frobenius_diagonal_sylvester}. The matrix unit of a closest pair gives the best
+    constant.
 \end{proof}
 
 \begin{theorem}[Interlacing obstruction in operator norm]
@@ -88,19 +85,15 @@ in~\cite[Section 10]{BhatiaRosenthal1997Sylvester}.
     \leanok
     Let $A=\operatorname{diag}(3,-1)$, $B=\operatorname{diag}(-3,1)$, and
     $s=\sqrt{15}$. With
-    \begin{align}
+    \begin{align*}
         X &= \begin{pmatrix}1&s\\s&3\end{pmatrix}, &
         Y &= \begin{pmatrix}6&2s\\2s&-6\end{pmatrix},
-    \end{align}
+    \end{align*}
     one has $AX-XB=Y$. The minimum cross distance is $2$,
     but $\|Y\|_{\mathrm{op}}=4\sqrt6<12=2\|X\|_{\mathrm{op}}$.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Check the four entries and cross distances directly.
-    The Gram matrix $Y^*Y$ is $96I$, and that of $X-2I$ is $16I$.
-    Consequently $\|Y\|_{\mathrm{op}}=4\sqrt6$ and the triangle
-    inequality bounds $\|X\|_{\mathrm{op}}$ above by $6$.
-    The vector $(3,s)^{\mathsf{T}}$ is a nonzero eigenvector of $X$
-    with eigenvalue $6$, attaining the upper bound.
+\begin{proof}\leanok
+    The identity and the distances are computed entrywise. As $Y^*Y=96I$ and $(X-2I)^*(X-2I)=16I$,
+    $\|Y\|_{\mathrm{op}}=4\sqrt6$ and $\|X\|_{\mathrm{op}}\le4+2=6$, which the eigenvector
+    $(3,s)^{\mathsf{T}}$ of eigenvalue $6$ attains.
 \end{proof}

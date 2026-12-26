@@ -17,36 +17,24 @@
     \end{align}
     The coordinate image of each connected component is order-convex:
     if $x,y$ belong to that image, every integer between $x$ and $y$ belongs to
-    the same image. No finiteness assumption on $S$ is needed.
+    the same image.
 
     If $S$ is finite, the graph induced on each connected component $C$ is
     isomorphic to the path $P_{|C|}$ on $|C|$ vertices. Here $P_n$ has vertices
     $0,\ldots,n-1$ and edges between consecutive vertices. This is the induced
     integer geometry used in the reduction to connected domains
     in~\cite[Part~I]{TNLean2026OneDimensional}.
+    For instance, with the nine integers of $S$ as filled dots,
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ C_1 : region, blue, below \on (1,1)..(3,1) \\ C_2 : region, blue, below \on (6,1)..(6,1) \\ C_3 : region, blue, below \on (8,1)..(12,1) \\ \wire (x,1), (x+1,1) \for x=1..2 \\ \wire (x,1), (x+1,1) \for x=8..11 \\ : point \for x=1..3 \\ : point \at (6,1) \\ : point \for x=8..12 \\ \circ : point \at (4,1), (5,1), (7,1), (13,1) }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    Fix an integer $z\notin S$. If two vertices are adjacent, their integer
-    coordinates are consecutive and neither equals $z$. Thus either both
-    coordinates are less than $z$, or neither is. This property is preserved
-    along a walk. A walk therefore cannot join vertices on opposite sides of
-    a missing integer, which proves the forward implication.
-
-    Conversely, suppose first that $x\le y$ and that every integer in $[x,y]$
-    belongs to $S$. Induction by integer successors joins $x$ to each integer
-    $n$ with $x\le n\le y$. Reversing the walk handles $y\le x$.
-
-    If $x,y$ are in one connected component and $z$ lies between them, the
-    criterion places $z$ in $S$, and the reverse implication joins $x$ to $z$.
-    Hence $z$ lies in that same component.
-
-    For finite $S$, give a component $C$ the order inherited from the integers.
-    Its coordinate map is an order embedding with order-convex image, so it
-    preserves and reflects the covering relation. The increasing enumeration
-    of the finite linear order $C$ is an order isomorphism from
-    $\{0,\ldots,|C|-1\}$ to $C$. In either graph, adjacency is the symmetric
-    covering relation, so this enumeration is a graph isomorphism.
+    Adjacent vertices are consecutive integers, so a walk cannot pass a missing integer, while the integers of
+    $[x,y]\subseteq S$ form a walk. So components are order-convex. The increasing enumeration of a finite
+    component $C$ by $\{0,\ldots,|C|-1\}$ is therefore a graph isomorphism: in both graphs adjacent means
+    consecutive in the order.
 \end{proof}
 
 \begin{lemma}[Extended distance under graph maps]
@@ -62,11 +50,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    A homomorphism maps walks of length $\ell$ to walks of length $\ell$, so
-    taking infima (with $\inf\varnothing=\infty$) gives
-    $d_H(f(x),f(y))\le d_G(x,y)$, and applying this to $f$ and $f^{-1}$ gives
-    equality for isomorphisms. Every walk in $G$ starting at $x\in C$ stays in
-    $C$, so walks between $x,y\in C$ in $G$ and $G[C]$ coincide.
+    A homomorphism maps walks to walks of the same length; for an isomorphism use $f^{-1}$ as well. A
+    walk in $G$ from $x\in C$ stays in $C$.
 \end{proof}
 
 \begin{lemma}[Greedy colouring]
@@ -99,10 +84,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    A character turns the shifts into multiplication by $\chi(\pm1)$, and the
-    mean of $e^{\pm2\pi\mathrm i/N}$ is $\cos(2\pi/N)$. For $N\ge2$ the angle
-    $2\pi/N$ lies in $(0,\pi]$, where the cosine is below one, and continuity
-    of the cosine at zero gives the limit.
+    A character turns the shifts into multiplication by $\chi(\pm1)$. The mean of
+    $e^{\pm2\pi\mathrm i/N}$ is $\cos(2\pi/N)$, below one for $2\pi/N\in(0,\pi]$ and with limit one.
 \end{proof}
 
 \begin{lemma}[One-magnon vectors and exchange sums]
@@ -123,9 +106,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    A swap moves the down spin of a one-down configuration and fixes the set
-    of configurations with a different number of down spins. On the
-    configuration with its down spin at $j$, the swap of $i$ and $e(i)$ acts
-    nontrivially only for $i=j$ and $i=e^{-1}(j)$, which gives the two
-    neighbouring terms.
+    A swap moves the down spin,
+    \begin{tnmath}
+        \[ \tn{ \times & \\ \downarrow : state, blue & \uparrow : state, gray } = \tn{ \uparrow : state, gray & \downarrow : state, blue }\,, \]
+    \end{tnmath}
+    and on the configuration with its down spin at $j$ only the swaps with $i=j$ and $i=e^{-1}(j)$ act
+    nontrivially.
 \end{proof}

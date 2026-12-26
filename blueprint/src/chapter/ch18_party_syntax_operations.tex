@@ -1,13 +1,10 @@
 \section{Operations on circuits on parties}
 \label{sec:party_syntax_operations}
 
-This section runs a circuit on parties beside untouched spectator factors, reads
-a circuit without gates party by party, moves pair sources along a map of
-parties, and reads a word on blocks of parties, on a subset of parties, and on
-the parties of one cell. In each case the operator of the new circuit is the
-operator of the old one tensored with an identity or relabelled along a
-bijection of configurations, as in \cite[Section~5.1]{OpenAI2026PolynomialPEPS},
-where an operation acts on some registers and leaves the others untouched.
+Each operation of this section gives a circuit whose operator is that of the old one,
+tensored with an identity or relabelled along a bijection of configurations, as in
+\cite[Section~5.1]{OpenAI2026PolynomialPEPS}, where an operation acts on some registers and
+leaves the others untouched.
 
 Throughout, $P$ is a set of parties, a system is a family $X=(X_p)_{p\in P}$ of
 finite basis sets, and, when $P$ is finite, $\mathcal H_X=\bigotimes_p\C^{X_p}$
@@ -18,6 +15,13 @@ $\mathcal H_Y$; for a word, the interpretation is that of pair sources. For a
 region $D\subseteq P$ and a matrix $K$ from $\C^{X_D}$ to $\C^{Y_D}$, where $Y$
 agrees with $X$ outside $D$, $K\otimes1$ is its placement between $X$ and $Y$
 (Definition~\ref{def:sites_place_between}).
+
+\begin{tntensors}
+    \tndeclare[circuit]{c}{op, blue}
+    \tndeclare[circuit]{w,w|_S}{op, blue}
+    \tndeclare[circuit]{A,A_1,A_2,B_1,B_2,A_p,A_q}{op, yellow}
+    \tndeclare[circuit]{\eta,\eta_1,\eta_2}{op, green, tall=2, in=none}
+\end{tntensors}
 
 \subsection{Circuits beside spectator factors}
 \label{sec:party_frame}
@@ -57,6 +61,11 @@ on a region $D$ are paired with $W_D\times X_D$.
     same cell, a local operation $A$ at $p$ becomes $1_{W_p}\otimes A$ at $p$, local
     operations $A_p$ at every party become $1_{W_p}\otimes A_p$, and a composition
     becomes the composition of the framed circuits.
+    For a source and a local operation at $p$, the circuit and the circuit beside $W$ are
+    \begin{tnmath}
+        \[ \circuit{ X_p : qubit & & A : tall=2 & \\ & \eta & & \\ & & & \\ X_q : qubit & & & }\,, \qquad\qquad
+            \circuit{ W_p : qubit & & & \\ X_p : qubit & & A : tall=2 & \\ & \eta & & \\ & & & \\ X_q : qubit & & & \\ W_q : qubit & & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Framing keeps the syntax]
@@ -92,13 +101,9 @@ on a region $D$ are paired with $W_D\times X_D$.
     all of whose gates are pair effects stays such a chain.
 \end{theorem}
 \begin{proof}\leanok
-    By induction on the circuit. Framing does not change the cell of a gate or the
-    pair data of a source or an effect, and it adds no gate. For the parties
-    outside $R$ at which the local operations $A_p$ are the identifications of
-    equal bases $Y_p=X_p$, the matrices $1_{W_p}\otimes A_p$ are the
-    identifications of $W_p\times Y_p=W_p\times X_p$. The list of gates of a
-    composition is the concatenation of the two lists, so the lists of pair sources
-    and pair effects of a monomial are those of the framed monomial.
+    Induct on the circuit. Framing changes neither cells nor pair data and adds no gate, and compositions
+    concatenate the lists of gates. If $A_p$ is the identification $Y_p=X_p$, then $1_{W_p}\otimes A_p$ is
+    that of $W_p\times Y_p=W_p\times X_p$.
 \end{proof}
 
 \begin{theorem}[Pair sources and pair effects beside spectators]
@@ -117,14 +122,9 @@ on a region $D$ are paired with $W_D\times X_D$.
     framing.
 \end{theorem}
 \begin{proof}\leanok
-    The cell $D$ consists of the two endpoints. The element of the matrix of the
-    framed source at a pair of configurations vanishes unless the spectator parts
-    agree at both endpoints, that is, on all of $D$, and it is then the element of
-    $M$ at the remaining parts; this is the element of $1_{W_D}\otimes M$. The
-    matrix of a pair effect is the adjoint of the matrix of the source with the same
-    pair data, and the adjoint of $1_{W_D}\otimes M$, relabelled, is
-    $1_{W_D}\otimes M^\dagger$, relabelled. A gate of a monomial is one or the
-    other.
+    The cell $D$ consists of the two endpoints. An entry of the framed source vanishes unless the
+    spectator parts agree at both, and is then the entry of $M$ at the remaining parts, as for
+    $1_{W_D}\otimes M$. Pair effects are adjoints of sources.
 \end{proof}
 
 \begin{theorem}[The operator of a circuit beside spectators]
@@ -137,10 +137,9 @@ on a region $D$ are paired with $W_D\times X_D$.
     Let $P$ be finite, let the gates have one outcome each, and let $\mathrm{ev}$ be
     compatible with framing. For every party circuit $c$ from $X$ to $Y$ and every
     spectator system $W$,
-    \begin{align}
-        [c^W]=1_{W_P}\otimes[c],
-        \label{eq:party_op_frame}
-    \end{align}
+    \begin{tnmath}
+        \[ \circuit{ W_P : qubit & c^W : op, blue, tall=2 & W_P : qubit \\ X_P : qubit & & Y_P : qubit } = \circuit{ W_P : qubit & & W_P : qubit \\ X_P : qubit & c & Y_P : qubit }\,, \]
+    \end{tnmath}
     read along the pairings $(W\times X)_P\cong W_P\times X_P$ and
     $(W\times Y)_P\cong W_P\times Y_P$. In particular this holds for every word.
     If every $W_p$ has one element, then the element of $[c^W]$ at $(y,x)$ is the
@@ -149,18 +148,13 @@ on a region $D$ are paired with $W_D\times X_D$.
 \begin{proof}\leanok
     \uses{thm:party_frame_pair_compatible, lem:sites_place_between_products,
         thm:sites_product_span, def:circuits_single}
-    By induction on the circuit. The empty circuit gives $1=1\otimes1$. For a gate
-    $g$ on $D$, the operator of $g^W$ is the placement of
-    $\mathrm{ev}(g^W,o)=1_{W_D}\otimes\mathrm{ev}(g,o')$
-    by~(\ref{eq:party_frame_compatible}), the outcomes being unique, and placing
-    $1_{W_D}\otimes K$ between $W\times X$ and $W\times Y$ gives
-    $1_{W_P}\otimes(K\otimes1)$ by Lemma~\ref{lem:sites_place_between_products}. A
-    local operation $1_{W_p}\otimes A$, read on the one-party region $\{p\}$, is
-    $1_{W_{\{p\}}}\otimes A$ read there, and the same lemma applies. For local
-    operations at every party, $\bigotimes_p(1_{W_p}\otimes A_p)
-        =1_{W_P}\otimes\bigotimes_pA_p$ after regrouping the factors. For a
-    composition, $(1\otimes[c'])(1\otimes[c])=1\otimes[c'][c]$. If every $W_p$ has
-    one element, $1_{W_P}$ is the $1\times1$ identity.
+    Induct on the circuit. For a gate $g$ on $D$,
+    $\mathrm{ev}(g^W,o)=1_{W_D}\otimes\mathrm{ev}(g,o')$ by~(\ref{eq:party_frame_compatible}), with the
+    placement $1_{W_P}\otimes(\mathrm{ev}(g,o')\otimes1)$ by
+    Lemma~\ref{lem:sites_place_between_products}, and likewise for one local operation. Local operations
+    at every party satisfy $\bigotimes_p(1_{W_p}\otimes A_p)=1_{W_P}\otimes\bigotimes_pA_p$, and
+    compositions $(1\otimes[c'])(1\otimes[c])=1\otimes[c'][c]$. If every $W_p$ has one element, $1_{W_P}$
+    is the $1\times1$ identity.
 \end{proof}
 
 \begin{theorem}[Weighted gates beside spectators]
@@ -172,12 +166,8 @@ on a region $D$ are paired with $W_D\times X_D$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_op_frame, thm:party_frame_pair_compatible}
-    The matrix of a weighted gate is $\sum_tc_t[M_t]$ over its terms, and that of the
-    framed gate is $\sum_tc_t[M_t^W]$. By Theorem~\ref{thm:party_op_frame}, applied
-    to the monomials with the compatible interpretation of their gates,
-    $[M_t^W]=1\otimes[M_t]$, read along the pairings. By induction on the list of
-    terms, the Kronecker product with $1$ and the relabelling are linear, which
-    gives $1\otimes\sum_tc_t[M_t]$.
+    By Theorem~\ref{thm:party_op_frame} for the monomials, $[M_t^W]=1\otimes[M_t]$, so
+    $\sum_tc_t[M_t^W]=1\otimes\sum_tc_t[M_t]$.
 \end{proof}
 
 \begin{theorem}[Framing keeps circuits allowed]
@@ -199,15 +189,10 @@ on a region $D$ are paired with $W_D\times X_D$.
 \begin{proof}\leanok
     \uses{thm:detailed_balance_tensor_norm, lem:matrix_l2_contractions,
         thm:party_frame_pair_compatible}
-    By induction on the circuit. A gate $g^W$ has by~(\ref{eq:party_frame_compatible})
-    the matrix $1\otimes\mathrm{ev}(g,o')$, relabelled, whose norm is at most
-    $\lVert1\otimes\mathrm{ev}(g,o')\rVert\le\lVert\mathrm{ev}(g,o')\rVert\le1$, and
-    it satisfies the condition on gates by hypothesis. A local operation
-    $1\otimes A$ has $\lVert1\otimes A\rVert\le\lVert A\rVert\le1$. For words and
-    monomials the interpretations of pair sources and of the gates of monomials are
-    compatible by Theorem~\ref{thm:party_frame_pair_compatible}, and the condition on
-    their gates concerns the vectors, which framing keeps, so the first statement
-    applies; every framed monomial of an allowed weighted gate is then allowed.
+    Induct on the circuit. The matrices of $g^W$ (by~(\ref{eq:party_frame_compatible})) and of local
+    operations are $1\otimes\mathrm{ev}(g,o')$ and $1\otimes A$, of norm at most one.
+    Theorem~\ref{thm:party_frame_pair_compatible} covers words, monomials and thus weighted gates: the
+    condition on their gates concerns the vectors, which framing keeps.
 \end{proof}
 
 \subsection{Circuits without gates}
@@ -261,20 +246,18 @@ on a region $D$ are paired with $W_D\times X_D$.
     $[c]=c_R\otimes\bigotimes_{p\notin R}c_p$. This is the collection of the local
     maps of a word without pair sources by party in the proof of
     \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
+    For two parties and local operations $A_1$ at $1$, then $A_2$ at $2$, then $(B_1,B_2)$,
+    \begin{tnmath}
+        \[ \circuit{ & A_1 & & B_1 & \\ & & A_2 & B_2 & } = \circuit{ & B_1A_1 : op, yellow & \\ & B_2A_2 : op, yellow & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:party_circuit, def:sites_place_between, thm:sites_product_span,
         lem:sites_product_intertwine}
-    The element of the placement of $A$ at $(y,x)$ is $A_{y_px_p}$ if $y$ and $x$
-    agree outside $p$ through the identifications, and $0$ otherwise; the element
-    of $\bigotimes_sm_s$ is $A_{y_px_p}\prod_{s\neq p}(m_s)_{y_sx_s}$, and the product
-    over $s\neq p$ is $1$ exactly when $y$ and $x$ agree outside $p$. The identity
-    (\ref{eq:party_local_op}) follows by induction on the circuit: the empty circuit
-    gives $1=\bigotimes_p1$, local operations at every party have the product
-    operator as their operator, and for a composition
-    $(\bigotimes_pc'_p)(\bigotimes_pc_p)=\bigotimes_pc'_pc_p$. The last statement is
-    (\ref{eq:party_local_op}) with the product split along the cut, by
-    Lemma~\ref{lem:sites_product_intertwine}.
+    Both the placement of $A$ and $\bigotimes_sm_s$ have at $(y,x)$ the entry $A_{y_px_p}$ if $y$ and $x$
+    agree outside $p$, and $0$ otherwise. Induct on the circuit for (\ref{eq:party_local_op}), with
+    $(\bigotimes_pc'_p)(\bigotimes_pc_p)=\bigotimes_pc'_pc_p$. For the last statement split the product
+    along the cut (Lemma~\ref{lem:sites_product_intertwine}).
 \end{proof}
 
 \begin{theorem}[The party operations of an allowed circuit are contractions]
@@ -295,11 +278,9 @@ on a region $D$ are paired with $W_D\times X_D$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:matrix_l2_contractions, thm:party_local_op}
-    The matrix of an identification of bases is a contraction. By induction on
-    the circuit, $c_p$ is $1$, $0$, a member of the party family of a contraction,
-    the contraction $A_p$, or a product $c'_pc_p$ of two contractions. A product of
-    contractions on the parties of $R$ is a contraction. For a local circuit take
-    $B_p=c_p$ in (\ref{eq:party_local_op}); a word without pair sources is local.
+    By induction on the circuit, $c_p$ is $1$, $0$, the contraction $A_p$, an identification of bases or a
+    product of two contractions; so $c_R$ is a contraction. For a local circuit, such as a word without
+    pair sources, take $B_p=c_p$ in (\ref{eq:party_local_op}).
 \end{proof}
 
 \begin{theorem}[The parties of a word]
@@ -312,11 +293,9 @@ on a region $D$ are paired with $W_D\times X_D$.
     parties lie in $R$. In particular a word uses only its own parties.
 \end{theorem}
 \begin{proof}\leanok
-    By induction on the word. A source uses only $R$ when its cell lies in $R$, a
-    local operation at $p$ when $p\in R$, local operations at every party when they
-    are identifications of equal bases at every party outside $R$, and a
-    composition when both parts do; the parties of a composition are the union of
-    those of its parts.
+    Induct on the word. A source uses only $R$ when its cell lies in $R$, a local operation at $p$ when
+    $p\in R$, operations at every party when they are identifications of equal bases outside $R$, and a
+    composition when both parts do.
 \end{proof}
 
 \subsection{Maps of source owners}
@@ -345,6 +324,12 @@ on a region $D$ are paired with $W_D\times X_D$.
     the one exterior party $\ast$; thus $\omega_A(p)=\ast$ if and only if
     $p\notin A$. This is the grouping of parties in the proof of
     \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
+    With the parties as points and the pair sources as lines, for example,
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.3]{ A : region, orange, above \on (3,1)..(4,2) \\ : point \for x=1..6, y=1..2 \\ \wire (1,1), (2,1) \\ \wire (1,2), (2,2) \\ \wire (2,1), (3,1) \\ \wire (2,2), (3,2) \\ \wire (3,1), (3,2) \\ \wire (3,2), (4,2) \\ \wire (4,1), (5,1) \\ \wire (5,2), (6,2) \\ \wire (5,1), (5,2) }
+            \quad\longmapsto\quad
+            \tn[lattice, gap=1.3]{ : region, orange \on (3,1)..(4,2) \\ : point \at (3,1), (3,2), (4,1), (4,2), (5.5,1.5) \\ \wire (3,1), (3,2) \\ \wire (3,2), (4,2) \\ \wire (4,1), (5.5,1.5) \\ \wire (3,1), (5.5,1.5) : bend=-60 \\ \wire (3,2), (5.5,1.5) : bend=60 \\ \ast : note, right \on (5.5,1.5) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Moved lists of pair sources]
@@ -367,10 +352,8 @@ on a region $D$ are paired with $W_D\times X_D$.
     endpoint pair of $S$ \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
 \end{theorem}
 \begin{proof}\leanok
-    The list $f_*S$ is obtained from $S$ by keeping the moved sources whose image
-    endpoints differ, which gives the membership and emptiness statements; a moved
-    source has the vector of the source. The list identity follows by induction on
-    $S$, splitting on whether the endpoints of the first source have the same image.
+    The list $f_*S$ keeps the moved sources whose image endpoints differ, with their vectors. The list
+    identity follows by induction on $S$.
 \end{proof}
 
 \begin{theorem}[Affected owners]
@@ -398,13 +381,9 @@ on a region $D$ are paired with $W_D\times X_D$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_owner_map}
-    Split on whether $p$ and $q$ are affected: two affected parties have the same
-    owner exactly when they are equal, an affected party and an unaffected one never
-    do, and two unaffected parties always do. The endpoints of a source are distinct,
-    so they share an owner exactly when both are unaffected. The statements on
-    $(\omega_A)_*S$ follow from Theorem~\ref{thm:party_owner_map}, and the list
-    identity by induction on $S$. When every party is affected, the preimage of
-    $\ast$ is empty and its configurations form the empty product.
+    Distinct affected parties have distinct owners, and the unaffected ones share another. So the two
+    endpoints of a source share an owner exactly when both are unaffected. Apply
+    Theorem~\ref{thm:party_owner_map}, and induct on $S$ for the list.
 \end{proof}
 
 \subsection{Words along a map of parties}
@@ -456,6 +435,12 @@ $\gamma_g\colon Y_P\to(\alpha_g\times\beta_g)\times X_P$.
     This is the reading on the affected and exterior systems in the proof of
     \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}, where sources inside one block
     become local preparations.
+    For the blocks $b_1=\{1,2\}$ and $b_2=\{3,4\}$, for example,
+    \begin{tnmath}
+        \[ \circuit{ 1 : qubit & & & \\ & \eta_1 & & \\ & & & \\ 2 : qubit & & & \\ & & \eta_2 & \\ & & & \\ 3 : qubit & & & \\ 4 : qubit & & & }
+            \quad\longmapsto\quad
+            \circuit{ b_1 : qubit & & & \\ & |\eta_1\rangle & & \\ & & \eta_2 & \\ & & & \\ b_2 : qubit & & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[The coarse source on configurations]
@@ -471,12 +456,8 @@ $\gamma_g\colon Y_P\to(\alpha_g\times\beta_g)\times X_P$.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    The fresh parts agree by construction. Compare the old parts at a block $b$ and a
-    site $v$ of $f^{-1}(b)$. If $b$ is the block of an endpoint and $v$ is that
-    endpoint, both are the old part at the endpoint; if $v$ is another site of that
-    block, it lies outside the cell, since the other endpoint is in another block, and
-    both are $z$ at $v$. If $b$ is neither block, $v$ lies outside the cell and both
-    are again $z$ at $v$.
+    The fresh parts agree by construction. Compare the old parts at a site $v$ of a block $b$. If $v$ is an
+    endpoint, both are the old part there; otherwise $v$ lies outside the cell, and both are $z$ at $v$.
 \end{proof}
 
 \begin{theorem}[The operator of a word read on blocks]
@@ -497,18 +478,11 @@ $\gamma_g\colon Y_P\to(\alpha_g\times\beta_g)\times X_P$.
 \begin{proof}\leanok
     \uses{thm:party_coarse_source, lem:sites_place_between_blocks,
         lem:sites_subregion_place_between, thm:sites_block_prod, def:party_word}
-    By induction on the word. A pair source inside the block $b$ becomes the placement
-    at $b$ of its extended matrix; by Lemma~\ref{lem:sites_place_between_blocks} this
-    is, on the configurations of the parties, the extended matrix placed on $f^{-1}(b)$,
-    which is the matrix of the source placed on its cell by
-    Lemma~\ref{lem:sites_subregion_place_between}. A local operation is treated in the
-    same way. The operator of a pair source joining two blocks is the preparation of
-    its vector with the output read through $\gamma_g$, and
-    (\ref{eq:party_coarse_source}) compares $\gamma_{g^f}$ with $\gamma_g$. Local
-    operations at every party give, by Theorem~\ref{thm:sites_block_prod}, the product
-    over the blocks of the products over the parties of each block. Products of
-    relabelled matrices are relabelled products. The statement on linear combinations
-    follows from (\ref{eq:party_op_coarsen}) entrywise.
+    Induct on the word. A pair source inside a block becomes the placement of its extended matrix, which
+    is its matrix placed on its cell (Lemmas~\ref{lem:sites_place_between_blocks}
+    and~\ref{lem:sites_subregion_place_between}); for one joining two blocks
+    (\ref{eq:party_coarse_source}) compares $\gamma_{g^f}$ with $\gamma_g$. Local operations are similar, at every
+    party by Theorem~\ref{thm:sites_block_prod}.
 \end{proof}
 
 \begin{theorem}[Sources and allowedness of a word read on blocks]
@@ -522,12 +496,9 @@ $\gamma_g\colon Y_P\to(\alpha_g\times\beta_g)\times X_P$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:sites_subregion_place_between, def:party_pair_gates}
-    By induction on the word. A pair source inside one block becomes a local operation
-    and is dropped by $f_*$; one joining two blocks becomes $g^f$, which is $f_*g$. The
-    lists of a composition are concatenated and $f_*$ preserves concatenation. The
-    extension of a matrix to a block does not increase its norm, the matrix of a pair
-    source has norm at most that of its vector, and a product of contractions is a
-    contraction.
+    Induct on the word. A pair source inside a block becomes a local operation and is dropped by $f_*$; one
+    joining two blocks becomes $g^f=f_*g$. Extending a matrix to a block does not increase its norm, for a
+    pair source at most that of its vector.
 \end{proof}
 
 \subsection{Words restricted to a set of parties}
@@ -563,10 +534,8 @@ $\gamma_g\colon Y_P\to(\alpha_g\times\beta_g)\times X_P$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:matrix_l2_contractions}
-    By induction on the word. The inclusion is injective, so it keeps every source and
-    moves it back to its endpoints in $P$; $f_*$ preserves concatenation. The matrix of
-    a restricted source is a relabelling of the matrix of the source, which does not
-    increase its norm, and its vector is unchanged.
+    Induct on the word. The inclusion is injective, so $f_*$ keeps every source and moves it back to its
+    endpoints. A restricted source has the same vector and, up to relabelling, the same matrix.
 \end{proof}
 
 \begin{theorem}[A word using a set of parties is placed there]
@@ -575,30 +544,21 @@ $\gamma_g\colon Y_P\to(\alpha_g\times\beta_g)\times X_P$.
     \leanok
     \uses{def:party_restrict, def:sites_place_between}
     Let $P$ be finite and let a word $w$ from $X$ to $Y$ use only the parties of a
-    finite set $S$. Then $Y$ agrees with $X$ outside $S$, and
-    \begin{align}
-        [w]=[w|_S]\otimes1,
-        \label{eq:party_op_restrict}
-    \end{align}
-    the operator of the restricted word placed on $S$ between $X$ and $Y$: the
-    registers outside $S$ are untouched \cite[Section~5.1]{OpenAI2026PolynomialPEPS}.
+    finite set $S$. Then $Y$ agrees with $X$ outside $S$, and $[w]$ is $[w|_S]\otimes1$, the operator of the
+    restricted word placed on $S$ between $X$ and
+    $Y$ \cite[Section~5.1]{OpenAI2026PolynomialPEPS}:
+    \begin{tnmath}
+        \[ \circuit{ S : qubit & w : tall=2 & \\ P\setminus S : qubit & & } = \circuit{ S : qubit & w|_S & \\ P\setminus S : qubit & & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:party_word, lem:sites_place_between_products,
         lem:sites_subregion_place_between, thm:party_local_op,
         lem:sites_place_between_algebra}
-    By induction on the word. The empty word gives $1=\bigotimes_p1$, and placing the
-    product operator of identities on $S$ gives it back, by
-    Lemma~\ref{lem:sites_place_between_products}. A pair source on $D\subseteq S$ is
-    the placement of its matrix on $D$, and by
-    Lemma~\ref{lem:sites_subregion_place_between} this is the placement on $S$ of its
-    extension from $D$ to $S$, which is the operator of the restricted source. A local
-    operation at $p\in S$ is the product operator of its party family by
-    Theorem~\ref{thm:party_local_op}, and so is its restriction; placing the latter on
-    $S$ gives the product operator equal to the family on $S$ and to the
-    identifications outside $S$, which is the former. Local operations at every party
-    are the identifications of equal bases outside $S$, and the same comparison
-    applies. A composition follows from
+    Induct on the word. A pair source on $D\subseteq S$ is its matrix placed on $D$, or its extension to $S$
+    placed there (Lemma~\ref{lem:sites_subregion_place_between}). Local operations are product operators
+    (Theorem~\ref{thm:party_local_op}) that are identifications outside $S$, so they are the placements of
+    their restrictions (Lemma~\ref{lem:sites_place_between_products}). For compositions
     $([w'|_S]\otimes1)([w|_S]\otimes1)=[w'|_S][w|_S]\otimes1$.
 \end{proof}
 
@@ -632,29 +592,20 @@ $\gamma_g\colon Y_P\to(\alpha_g\times\beta_g)\times X_P$.
         QuantumCircuit.Party.Word.sources_onCell}
     \leanok
     \uses{def:party_on_cell, def:sites_place_between, def:party_owner_map}
-    Let $P$ be finite. For every word $w$ on the parties of $D$,
-    \begin{align}
-        [\widehat w]=[w]\otimes1,
-        \label{eq:party_op_on_cell}
-    \end{align}
-    the operator of $w$ placed on $D$ between $X$ and $Y$: an operation on the parties
-    of a cell acts as the identity on the other parties
-    \cite[Section~5.1]{OpenAI2026PolynomialPEPS}. The word $\widehat w$ is allowed
+    Let $P$ be finite. For every word $w$ on the parties of $D$, $[\widehat w]$ is $[w]\otimes1$, the operator of
+    $w$ placed on $D$ between $X$ and $Y$ \cite[Section~5.1]{OpenAI2026PolynomialPEPS}:
+    \begin{tnmath}
+        \[ \circuit{ D : qubit & \widehat w : op, blue, tall=2 & \\ P\setminus D : qubit & & } = \circuit{ D : qubit & w & \\ P\setminus D : qubit & & }\,. \]
+    \end{tnmath}
+    The word $\widehat w$ is allowed
     when $w$ is, and its sources are those of $w$ moved along $\iota$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_op_frame, thm:party_op_coarsen, def:party_relabel,
         thm:party_frame_allowed, thm:party_coarsen_sources, thm:party_frame_syntax}
-    The operator of $\widehat w$ is the product of the two relabellings with
-    $[(w^\iota)^W]$, which is $1_{W_P}\otimes[w^\iota]$ by
-    Theorem~\ref{thm:party_op_frame} and, by Theorem~\ref{thm:party_op_coarsen},
-    $1_{W_P}\otimes[w]$ read on the configurations of $D$. Under the relabellings, the
-    block part of a configuration $y$ of $Y$ is its restriction to $D$ and its
-    spectator part is its restriction outside $D$, read in $X$. The element at $(y,x)$
-    is therefore $[w]_{y|_D,x|_D}$ if $y$ and $x$ agree outside $D$ and $0$ otherwise,
-    which is the element of $[w]\otimes1$. Relabellings are allowed and have no
-    sources, framing keeps words allowed and keeps their sources by
-    Theorems~\ref{thm:party_frame_allowed} and~\ref{thm:party_frame_syntax}, and
-    reading on blocks does so up to moving the sources along $\iota$, by
-    Theorem~\ref{thm:party_coarsen_sources}.
+    Between two relabellings, the operator of $\widehat w$ is
+    $[(w^\iota)^W]=1_{W_P}\otimes[w^\iota]$ (Theorem~\ref{thm:party_op_frame}), with $[w]$ read on $D$ for
+    $[w^\iota]$ (Theorem~\ref{thm:party_op_coarsen}). So its entry at $(y,x)$ is $[w]_{y|_D,x|_D}$ if $y$ and $x$
+    agree outside $D$ and $0$ otherwise. For allowedness and sources use Theorems~\ref{thm:party_frame_allowed},
+    \ref{thm:party_frame_syntax} and~\ref{thm:party_coarsen_sources}.
 \end{proof}

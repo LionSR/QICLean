@@ -31,11 +31,13 @@ less than `L`. The error decays exponentially in `L` for a fixed number of terms
   approximation for a given weight of the clusters.
 * `ManyBody.Interaction.exists_productForm_traceNorm_gibbsState_sub_le`: the approximation at high
   temperature.
+* `ManyBody.Interaction.exists_productForm_traceNorm_gibbsState_sub_le_epsilon`: the size of the
+  tensors for a given error, and the version `_chain`, which is polynomial.
 
 ## References
 
 * M. Kliesch, C. Gogolin, M. J. Kastoryano, A. Riera, J. Eisert, *Locality of temperature*,
-  arXiv:1309.0816, Theorem `MPO_approx` and Lemma `hastings`.
+  arXiv:1309.0816, Theorem `MPO_approx`, Corollary `cor:tensor_size` and Lemma `hastings`.
 * M. B. Hastings, *Solving gapped Hamiltonians locally*, arXiv:cond-mat/0508554v3.
 -/
 
@@ -217,5 +219,126 @@ theorem Interaction.exists_productForm_traceNorm_gibbsState_sub_le [Nonempty V]
   have h := Φ.exists_productForm_traceNorm_gibbsState_sub_le_of_hasClusterWeight hΦ hJ0 hJ hα0 hα
     hw hr hL
   rwa [one_mul] at h
+
+/-! ### The tensor size for a given error -/
+
+/-- The length for which the error of the product form is at most `ε`. The real number
+`x = log (2 a / ((1 - q) ε)) / log (1 / q)` gives `e^{a q^L / (1 - q)} - 1 ≤ ε` for `L > x`. -/
+private theorem exp_mul_pow_sub_one_le {a q ε : ℝ} (ha : 0 ≤ a) (hq0 : 0 ≤ q) (hq : q < 1)
+    (hε0 : 0 < ε) (hε : ε ≤ 1) {L : ℕ} (hL : 0 < L)
+    (hLx : Real.log (2 * a / ((1 - q) * ε)) / Real.log (1 / q) ≤ L) :
+    Real.exp (a * (q ^ L / (1 - q))) - 1 ≤ ε := by
+  have h1q : 0 < 1 - q := sub_pos.mpr hq
+  have hx : a * (q ^ L / (1 - q)) ≤ ε / 2 := by
+    rcases ha.eq_or_lt with rfl | ha
+    · rw [zero_mul]
+      positivity
+    rcases hq0.eq_or_lt with rfl | hq0
+    · rw [zero_pow hL.ne', zero_div, mul_zero]
+      positivity
+    have hlog : 0 < Real.log (1 / q) := Real.log_pos (one_lt_one_div hq0 hq)
+    have hy : 0 < 2 * a / ((1 - q) * ε) := by positivity
+    rw [div_le_iff₀ hlog, ← Real.log_pow, Real.log_le_log_iff hy (by positivity), one_div, inv_pow,
+      div_le_iff₀ (by positivity), ← div_eq_inv_mul, le_div_iff₀ (by positivity)] at hLx
+    rw [mul_div_assoc', div_le_iff₀ h1q]
+    linarith
+  have hx0 : 0 ≤ a * (q ^ L / (1 - q)) := by positivity
+  have h := Real.abs_exp_sub_one_le (abs_le.mpr ⟨by linarith, by linarith⟩ :
+    |a * (q ^ L / (1 - q))| ≤ 1)
+  rw [abs_of_nonneg hx0] at h
+  linarith [le_abs_self (Real.exp (a * (q ^ L / (1 - q))) - 1)]
+
+/-- **The tensor size for error `ε`** (arXiv:1309.0816, Corollary `cor:tensor_size`). Let
+`q = α w < 1`, and suppose that at most `M L^D` terms contain a site at distance less than `L` from
+a given site, for all `L ≥ 1`. With `n` terms and `0 < ε ≤ 1` the thermal state is within `ε`, in
+trace norm, of a product form whose index sets have at most `(2^{M (x + 1)^D} + 1) d_i²` elements,
+where `x = log (1 + C n / ε) / log (1 / q)` and `C = 2 K / (1 - q)`. -/
+theorem Interaction.exists_productForm_traceNorm_gibbsState_sub_le_epsilon
+    [Nonempty V] (Φ : Interaction X T) (hΦ : ∀ k, (Φ.term k).IsHermitian) {J : ℝ} (hJ0 : 0 ≤ J)
+    (hJ : ∀ k, ‖Φ.term k‖ ≤ J) {α : ℝ} (hα0 : 0 ≤ α) (hα : HasGrowthConstant T α) {β K w : ℝ}
+    (hweight : HasClusterWeight T (|β| * J) K w) (hr : α * w < 1) {M : ℝ} {D : ℕ}
+    (hM : ∀ i, ∀ L : ℕ, 0 < L →
+      (#{k | ∃ j ∈ T k, connectingDist T {i} {j} < L} : ℝ) ≤ M * (L : ℝ) ^ D)
+    {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1) :
+    ∃ (L : ℕ) (ρL : Matrix (Config X) (Config X) ℂ), ρL.IsHermitian ∧
+      Matrix.traceNorm (gibbsState β Φ.hamiltonian - ρL) ≤ ε ∧
+      ∃ P : ProductForm X (fun i j ↦ connectingDist T {i} {j} < L) ρL, ∀ i,
+        (Fintype.card (P.Index i) : ℝ) ≤
+          ((2 : ℝ) ^ (M * (Real.log (1 + 2 * K / (1 - α * w) * Fintype.card κ / ε) /
+              Real.log (1 / (α * w)) + 1) ^ D) + 1) * (Fintype.card (X i) : ℝ) ^ 2 := by
+  have hK0 : 0 ≤ K := hweight.1
+  have hw0 : 0 ≤ w := hweight.2.1
+  have hq0 : 0 ≤ α * w := mul_nonneg hα0 hw0
+  have h1q : 0 < 1 - α * w := sub_pos.mpr hr
+  set y := 2 * K / (1 - α * w) * Fintype.card κ / ε with hy
+  set x := Real.log (1 + y) / Real.log (1 / (α * w)) with hx
+  have hy0 : 0 ≤ y := by positivity
+  have hq1 : 0 ≤ Real.log (1 / (α * w)) := by
+    rcases hq0.eq_or_lt with h | h
+    · rw [← h, div_zero, Real.log_zero]
+    · exact Real.log_nonneg (one_le_one_div h hr.le)
+  have hx0 : 0 ≤ x := div_nonneg (Real.log_nonneg (by linarith)) hq1
+  obtain ⟨ρL, hρL, herr, P, hP⟩ :=
+    Φ.exists_productForm_traceNorm_gibbsState_sub_le_of_hasClusterWeight hΦ hJ0 hJ hα0 hα hweight hr
+      (Nat.succ_pos ⌊x⌋₊)
+  refine ⟨⌊x⌋₊ + 1, ρL, hρL, herr.trans ?_, P, fun i ↦ ?_⟩
+  · rw [← mul_assoc]
+    refine exp_mul_pow_sub_one_le (by positivity) hq0 hr hε0 hε (Nat.succ_pos _) ?_
+    have hyx : 2 * (K * Fintype.card κ) / ((1 - α * w) * ε) = y := by
+      rw [hy]
+      field_simp
+    rw [hyx]
+    have hlog : Real.log y ≤ Real.log (1 + y) := by
+      rcases hy0.eq_or_lt with h | h
+      · rw [← h, Real.log_zero, add_zero, Real.log_one]
+      · exact Real.log_le_log h (by linarith)
+    refine (div_le_div_of_nonneg_right hlog hq1).trans ?_
+    push_cast
+    exact (Nat.lt_floor_add_one x).le
+  · have hM0 : 0 ≤ M := by
+      have h := (Nat.cast_nonneg _).trans (hM i 1 one_pos)
+      simpa using h
+    have hcount := hM i (⌊x⌋₊ + 1) (Nat.succ_pos _)
+    have hpow : M * ((⌊x⌋₊ + 1 : ℕ) : ℝ) ^ D ≤ M * (x + 1) ^ D := by
+      push_cast
+      gcongr
+      exact Nat.floor_le hx0
+    have hP' : (Fintype.card (P.Index i) : ℝ) ≤
+        ((2 : ℝ) ^ #{k | ∃ j ∈ T k, connectingDist T {i} {j} < (⌊x⌋₊ + 1 : ℕ)} + 1) *
+          ((Fintype.card (X i) : ℝ) * Fintype.card (X i)) := by
+      exact_mod_cast hP i
+    refine hP'.trans ?_
+    rw [← sq, ← Real.rpow_natCast 2]
+    gcongr
+    · norm_num
+    · exact hcount.trans hpow
+
+/-- **The tensor size on a chain is polynomial** in the number of terms and the inverse error
+(arXiv:1309.0816, Corollary `cor:tensor_size` for `D = 1`). If at most `M L` terms contain a site at
+distance less than `L` from a given site, the index sets have at most
+`(2^M (1 + C n / ε)^{M log 2 / log (1 / q)} + 1) d_i²` elements. -/
+theorem Interaction.exists_productForm_traceNorm_gibbsState_sub_le_epsilon_chain
+    [Nonempty V] (Φ : Interaction X T) (hΦ : ∀ k, (Φ.term k).IsHermitian) {J : ℝ} (hJ0 : 0 ≤ J)
+    (hJ : ∀ k, ‖Φ.term k‖ ≤ J) {α : ℝ} (hα0 : 0 ≤ α) (hα : HasGrowthConstant T α) {β K w : ℝ}
+    (hweight : HasClusterWeight T (|β| * J) K w) (hr : α * w < 1) {M : ℝ}
+    (hM : ∀ i, ∀ L : ℕ, 0 < L → (#{k | ∃ j ∈ T k, connectingDist T {i} {j} < L} : ℝ) ≤ M * L)
+    {ε : ℝ} (hε0 : 0 < ε) (hε : ε ≤ 1) :
+    ∃ (L : ℕ) (ρL : Matrix (Config X) (Config X) ℂ), ρL.IsHermitian ∧
+      Matrix.traceNorm (gibbsState β Φ.hamiltonian - ρL) ≤ ε ∧
+      ∃ P : ProductForm X (fun i j ↦ connectingDist T {i} {j} < L) ρL, ∀ i,
+        (Fintype.card (P.Index i) : ℝ) ≤
+          ((2 : ℝ) ^ M * (1 + 2 * K / (1 - α * w) * Fintype.card κ / ε) ^
+              (M * Real.log 2 / Real.log (1 / (α * w))) + 1) * (Fintype.card (X i) : ℝ) ^ 2 := by
+  obtain ⟨L, ρL, hρL, herr, P, hP⟩ :=
+    Φ.exists_productForm_traceNorm_gibbsState_sub_le_epsilon hΦ hJ0 hJ hα0 hα hweight hr (D := 1)
+      (by simpa only [pow_one] using hM) hε0 hε
+  refine ⟨L, ρL, hρL, herr, P, fun i ↦ (hP i).trans_eq ?_⟩
+  have hK0 : 0 ≤ K := hweight.1
+  have h1q : 0 < 1 - α * w := sub_pos.mpr hr
+  have hy : 0 < 1 + 2 * K / (1 - α * w) * Fintype.card κ / ε := by positivity
+  rw [pow_one, Real.rpow_def_of_pos hy, Real.rpow_def_of_pos two_pos, Real.rpow_def_of_pos two_pos,
+    ← Real.exp_add]
+  congr 4
+  ring
 
 end ManyBody

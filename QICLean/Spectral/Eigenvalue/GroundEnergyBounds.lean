@@ -216,7 +216,7 @@ original spectrum. Auxiliary to ALVV, arXiv:1602.08828v2,
 Assumption (DG), lines 267–280, and Theorem t:ais, lines 1010–1024.
 The ground eigenspace may have arbitrary multiplicity. -/
 theorem IsHermitian.original_basis_centered_gap_data
-    {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
+    {n : Type*} [Fintype n] [DecidableEq n]
     {H : Matrix n n ℂ} (hH : H.IsHermitian) (mu g S E0 : ℝ)
     (hmu : mu ∈ spectrum ℝ H)
     (hgap : ∀ lam ∈ spectrum ℝ H, lam = mu ∨ mu + g ≤ lam) (hg : 0 < g)
@@ -228,6 +228,10 @@ theorem IsHermitian.original_basis_centered_gap_data
         (hH.eigenvectorBasis i) = ((hH.eigenvalues i - S : ℝ) : ℂ) •
           hH.eigenvectorBasis i) ∧
       ∀ i, hH.eigenvalues i - S = E0 ∨ E0 + g ≤ hH.eigenvalues i - S := by
+  have : Nonempty n := by
+    by_contra h
+    rw [not_nonempty_iff] at h
+    simp [dotProduct] at hzunit
   have hmurange : mu ∈ Set.range hH.eigenvalues := by
     rw [← hH.spectrum_real_eq_range_eigenvalues]
     exact hmu

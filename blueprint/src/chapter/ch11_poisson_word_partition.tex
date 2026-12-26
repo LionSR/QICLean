@@ -1,5 +1,10 @@
 \section{Thinning by a subset of the alphabet}
 \label{sec:poisson_word_partition}
+\begin{tntensors}
+    \tndeclare{E}{matrix, blue}
+    \tndeclare{E_{i_1}-1,E_{i_3}-1}{matrix, orange}
+    \tndeclare{x}{end, green}
+\end{tntensors}
 
 % Derived supporting identities for the label selection in
 % 09-amplification.tex at adc7f1241b42e322a6451854ab7e4b4c146bf78a,
@@ -42,10 +47,8 @@ where both lists retain increasing order of the original positions.
 \leanok
 \uses{def:poisson_word_partition, def:poisson_word_filters,
 def:poisson_word_relabel}
-For each letter $i$, the left filter retains $c(i)$ exactly when $p(i)$
-holds, and the right filter retains it exactly when $\neg p(i)$ holds.
-In either case the inclusion into $I$ returns $i$. Applying this identity
-at every position proves both equalities, preserving the original order.
+The left filter retains $c(i)$ exactly when $p(i)$ holds, the right filter
+otherwise, and both preserve the order.
 \end{proof}
 
 \begin{theorem}[Omitted-letter telescoping]
@@ -68,16 +71,20 @@ $R_j=A((w_{<j})_S)x$. Then
 The sum is over positions, so repeated letters contribute separately.
 \end{theorem}
 \begin{proof}\leanok
-\uses{thm:poisson_partition_letters, def:poisson_word_split}
-Put $H_j=A(w_{\geq j})R_j$. The endpoint identities are
-$H_0=A(w)x$ and $H_m=A(w_S)x$. If $p(i_j)$ holds, then
-$R_{j+1}=E_{i_j}R_j$ and $H_j-H_{j+1}=0$. Otherwise,
-$R_{j+1}=R_j$, and linearity gives
-\begin{align}
+    \uses{thm:poisson_partition_letters, def:poisson_word_split}
+    Put $H_j=A(w_{\geq j})R_j$, so that $H_0=A(w)x$ and $H_m=A(w_S)x$. If $p(i_j)$ holds, then
+    $R_{j+1}=E_{i_j}R_j$ and $H_{j+1}=H_j$. Otherwise $R_{j+1}=R_j$ and
+    \begin{align}
  H_j-H_{j+1}
  &=A(w_{\geq j+1})(E_{i_j}R_j-R_j).
-\end{align}
-Summing these consecutive differences proves the identity.
+    \end{align}
+    Sum over $j$. For $m=5$, when $p$ fails exactly for $i_1$ and $i_3$, this reads
+    \begin{tnmath}
+    \begin{gather*}
+    \tn{ E_{i_4} & E_{i_3} & E_{i_2} & E_{i_1} & E_{i_0} & x } - \tn{ E_{i_4} & E_{i_2} & E_{i_0} & x } \\
+    {}= \tn{ E_{i_4} & E_{i_3} & E_{i_2} & E_{i_1}-1 & E_{i_0} & x } + \tn{ E_{i_4} & E_{i_3}-1 & E_{i_2} & E_{i_0} & x }\,.
+    \end{gather*}
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Norm bound for omitted letters]
@@ -98,10 +105,8 @@ Then
 \end{theorem}
 \begin{proof}\leanok
 \uses{thm:poisson_word_omission_telescope}
-Every chronological composition of the maps is contractive: the inequality
-$\|y\|\leq\|x\|$ is preserved at each step starting from $x$.
-Apply the triangle inequality to the telescoping sum, and then use
-contractivity of each full suffix on its corresponding defect.
+Apply the triangle inequality to~(\ref{eq:poisson_word_omission_telescope});
+each $A(w_{\geq j+1})$ is a contraction.
 \end{proof}
 
 \begin{theorem}[Independent subset thinning]
@@ -131,6 +136,5 @@ Applying the joint filtered-word law to this measure gives
   =(L,R)_*\mu_{S\sqcup T,t}
   =\mu_{S,t}\otimes\mu_{T,t}.
 \end{align}
-Both factors have mass one, so coordinate projections give the stated
-marginals. Their product is the joint law, which proves independence.
+Both factors have mass one, so they are the marginals.
 \end{proof}

@@ -29,15 +29,11 @@
       &\leq \|w\|^2
         \exp\!\left(-amS_j+2mKa^2+\frac{d_j^2}{2}\log(m+1)\right).
   \end{align*}
-  The vector $u$ need not be a unit vector or permutation invariant,
-  and $w$ may vanish. These are the signed physical moments used in
+  These are the signed physical moments used in
   \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{thm:physical_singleton_density_positive,thm:physical_singleton_density_trace,thm:replica_good_configuration_singleton_moment,thm:iid_schur_exponential_moments}
-  The original marginal is positive semidefinite and has trace one.
-  The singleton trace identity expresses each displayed expectation
-  as the corresponding expectation in $\rho_j^{\otimes m}$ multiplied
-  by $\|w\|^2$. Apply the two uncentered signed Schur bounds and
-  multiply by this nonnegative factor.
+    \uses{thm:physical_singleton_density_positive,thm:physical_singleton_density_trace,thm:replica_good_configuration_singleton_moment,thm:iid_schur_exponential_moments}
+    By the singleton trace identity each expectation is $\|w\|^2$ times that in $\rho_j^{\otimes m}$. Apply
+    Theorem~\ref{thm:iid_schur_exponential_moments}.
 \end{proof}

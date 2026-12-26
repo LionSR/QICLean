@@ -15,16 +15,13 @@
     \begin{align*}
         \|NPu\|\le \|AZ^*u\|.
     \end{align*}
-    Neither matrix is required to be positive, and either Hilbert space
-    may have dimension zero.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:mean_intertwiner_sandwich,def:construction_domain_extension}
-    Taking adjoints gives $NP=PZAZ^*$. Contractivity of $P$ and the
-    isometry property of $Z$ therefore yield
+    Taking adjoints, $NP=PZAZ^*$, so
     \begin{align*}
         \|NPu\|=\|PZAZ^*u\|\le\|ZAZ^*u\|=\|AZ^*u\|.
     \end{align*}
-    This is the norm comparison used for the restricted metric powers in
+    The restricted metric powers use this in
     \cite[\texttt{07-comparators.tex}, lines 283--308 and 370--381]{OpenAI2026AreaLaw}.
 \end{proof}

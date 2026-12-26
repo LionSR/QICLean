@@ -33,7 +33,13 @@ ground energy, hence $\|H-\varepsilon_0 I\|\le n$. If
 $|a|\ge1-\delta$ and $\delta\ge0$, then
 $1-|a|^2=(1-|a|)(1+|a|)\le2\delta$. Applying
 (\ref{eq:lvv13_witness_energy_overlap}) with $\delta=c_\varepsilon/n$
-gives the corrected excess $2c_\varepsilon$.
+gives the corrected excess $2c_\varepsilon$.\footnote{Formal declarations:
+    \leanid{LinearMap.IsSymmetric.re_inner_sub_eigenvalue_le_of_norm_sub_le} in
+    \doclink{QICLean/Spectral/Perturbation/GapPerturbation}, which is
+    (\ref{eq:lvv13_witness_energy_overlap}), and, for a chain with terms of
+    norm at most one,
+    \leanid{ManyBody.ChainInteraction.re_inner_sub_le_of_overlap_of_range_one} in
+    \doclink{QICLean/ManyBody/Hamiltonian/Chain/RangeOne}.}
 
 The factor cannot be removed from this overlap inference. For
 $H=\operatorname{diag}(0,M)$, $\Gamma=(1,0)$ and

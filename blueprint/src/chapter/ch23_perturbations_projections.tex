@@ -13,21 +13,15 @@ map $T$.
     \leanok
     Let $E$ be a finite-dimensional Hilbert space, $F$ a Hilbert space, and
     $T_x\colon E\to F$ a family of bounded maps continuous at $x_0$, with
-    $T_{x_0}$ injective. Then $x\mapsto P_{T_x}$ is continuous at $x_0$; no
-    injectivity of $T_x$ for $x\neq x_0$ is assumed. In particular, for a
+    $T_{x_0}$ injective. Then $x\mapsto P_{T_x}$ is continuous at $x_0$. In particular, for a
     continuous family of injective maps, the orthogonal projection
     $T_x(T_x^\dagger T_x)^{-1}T_x^\dagger$ onto the range of $T_x$ depends
     continuously on $x$. A family of maps out of $\C^I$, for a finite set $I$,
     is continuous when its values on the standard basis vectors are.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Injectivity is an open condition, so near $x_0$ the projection is
-    $T_x(T_x^\dagger T_x)^{-1}T_x^\dagger$. The Gram operator
-    $T_x^\dagger T_x$ is continuous in $x$ and invertible at $x_0$, and
-    inversion is continuous at invertible elements of a Banach algebra. The
-    last statement holds because a vector is a finite combination of the
-    standard basis vectors.
+\begin{proof}\leanok
+    Near $x_0$ injectivity persists and the projection is $T_x(T_x^\dagger T_x)^{-1}T_x^\dagger$; inversion is
+    continuous on invertible elements. Vectors of $\C^I$ are finite combinations of basis vectors.
 \end{proof}
 
 \begin{lemma}[Differentiability of injective range projectors]
@@ -40,12 +34,9 @@ map $T$.
     for $n\le\infty$. Then $x\mapsto P_{T_x}$ is $n$ times continuously
     differentiable on $S$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    On $S$ the projection is $T_x(T_x^\dagger T_x)^{-1}T_x^\dagger$. The adjoint
-    is a bounded real-linear map, the composition of bounded maps is a bounded
-    bilinear map, and inversion is infinitely differentiable at the invertible
-    elements of a Banach algebra.
+\begin{proof}\leanok
+    In $T_x(T_x^\dagger T_x)^{-1}T_x^\dagger$ the adjoint is bounded and real-linear, composition bounded and
+    bilinear, and inversion infinitely differentiable at invertible elements.
 \end{proof}
 
 \begin{lemma}[Supported Gram inverses and range projections]
@@ -70,15 +61,10 @@ map $T$.
     \cite[Lemma~6.1(ii)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    The vector $THT^*x$ lies in $\operatorname{ran}T$. Taking adjoints of
-    $TQ=T$ gives $QT^*=T^*$, so
-    $T^*(x-THT^*x)=T^*x-QT^*x=0$. Thus $THT^*$ is the orthogonal range
-    projection. For the three-map identity, self-adjointness of $H_T$ gives
-    $H_T(T^*T)=Q_T$. Consequently
-    $TH_T(T^*T)=T$ and $(L^*L)H_LL^*=L^*$.
-    Expanding the right-hand side of~(\ref{eq:ph_supported_gram_residual})
-    and using $TJ_1=C$ and $J_2^*L^*=C^*$ gives
-    $P_TP_L-CH_CC^*$.
+    The vector $THT^*x$ lies in $\operatorname{ran}T$, and $T^*(x-THT^*x)=T^*x-QT^*x=0$ as $QT^*=T^*$, so
+    $P_T=THT^*$. For the three maps, $H_T=H_T^*$ gives $H_T(T^*T)=Q_T$, so $TH_T(T^*T)=T$; also
+    $(L^*L)H_LL^*=L^*$. With $TJ_1=C$ and $J_2^*L^*=C^*$ the right-hand side
+    of~(\ref{eq:ph_supported_gram_residual}) is $P_TP_L-CH_CC^*$.
 \end{proof}
 
 \begin{lemma}[Norm control from supported projector cancellation]
@@ -105,9 +91,7 @@ map $T$.
     The spaces may vary with the index.
 \end{lemma}
 \begin{proof}\leanok
-    Apply submultiplicativity of the operator norm and $\|L^*\|=\|L\|$.
-    The eventual bound then gives a constant multiple of $\|R\|$;
-    squeeze the nonnegative projection norm between zero and this quantity.
+    The norm is submultiplicative, $\|L^*\|=\|L\|$, and a bounded multiple of $\|R\|$ tends to zero.
 \end{proof}
 
 \begin{lemma}[Three-operator perturbation estimate]
@@ -116,13 +100,12 @@ map $T$.
     \leanok
     For bounded linear operators $A,a:G\to W$, $B,b:F\to G$, and
     $C,c:E\to F$ between normed spaces,
-    \begin{align}
+    \begin{align*}
         \|ABC-abc\|\le
         \|A-a\|\|B\|\|C\|+
         \|a\|\|B-b\|\|C\|+
         \|a\|\|b\|\|C-c\|.
-    \end{align}
-    No finite-dimensional or completeness hypothesis is required.
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     Use $ABC-abc=(A-a)BC+a(B-b)C+ab(C-c)$, the triangle inequality,
@@ -152,14 +135,13 @@ map $T$.
     \leanok
     Let $U,V,W$ be closed subspaces of a Hilbert space and let $F$ be a
     surjective linear isometry to another Hilbert space. Then
-    \begin{align}
+    \begin{align*}
         \|P_{FU}P_{FV}-P_{FW}\|=\|P_W-P_VP_U\|.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    Orthogonal projections are conjugated by $F$, and conjugation by a
-    surjective isometry preserves the operator norm. Taking the adjoint
-    reverses the order of the two projections and preserves the norm.
+    Conjugation by $F$ maps orthogonal projections to orthogonal projections and preserves the norm. The
+    adjoint reverses the two projections.
 \end{proof}
 
 \begin{lemma}[Finite sector projection estimate]
@@ -172,21 +154,17 @@ map $T$.
     $e_U=\|P_U-\sum_iP_{S_i}\|$,
     $e_V=\|P_V-\sum_iP_{T_i}\|$, and
     $e_W=\|\sum_iP_{C_i}-P_W\|$. Then
-    \begin{align}
+    \begin{align*}
         \|P_UP_V-P_W\|
         \leq e_U+|I|e_V+
         \sum_{i,j\in I}\|P_{S_i}P_{T_j}-\delta_{ij}P_{C_i}\|+e_W.
-    \end{align}
-    No orthogonality of the sector subspaces is required.
-    This finite-sum estimate assembles the projection comparisons in
+    \end{align*}
+    This assembles the projection comparisons in
     \cite[Lemmas~commutation(ii) and disjoint]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    Put $P=\sum_iP_{S_i}$, $Q=\sum_iP_{T_i}$, and $Z=\sum_iP_{C_i}$.
-    Expand
-    $P_UP_V-P_W=(P_U-P)P_V+P(P_V-Q)+(PQ-Z)+(Z-P_W)$.
-    Every orthogonal projection has norm at most one, so $\|P\|\leq|I|$.
-    Expand $PQ-Z$ as the stated double sum and apply the triangle inequality.
+    With $P=\sum_iP_{S_i}$, $Q=\sum_iP_{T_i}$ and $Z=\sum_iP_{C_i}$,
+    $P_UP_V-P_W=(P_U-P)P_V+P(P_V-Q)+(PQ-Z)+(Z-P_W)$. Here $\|P\|\leq|I|$, and $PQ-Z$ is the double sum.
 \end{proof}
 
 \begin{lemma}[Vanishing sector defects give a vanishing joint projection defect]
@@ -204,9 +182,7 @@ map $T$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:finite_sector_projection_estimate}
-    The finite double sum of sector errors tends to zero.
-    Apply Lemma~\ref{thm:finite_sector_projection_estimate} and squeeze the
-    nonnegative joint defect between zero and its vanishing upper bound.
+    All terms in the bound of Lemma~\ref{thm:finite_sector_projection_estimate} tend to zero.
 \end{proof}
 
 \begin{lemma}[Expectation bounds for approximate rank-one projector factorizations]
@@ -256,23 +232,12 @@ map $T$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    For the first statement, self-adjointness gives
-    $(P_\Psi O-P_\Psi)^\dagger=(O-I)P_\Psi=\ketbra{(O-I)\Psi}{\Psi}$, whose
-    norm is $\|O\Psi-\Psi\|$. For the second, apply
-    $O_BZ-P_\Psi$ to $\Psi$, use the triangle inequality and contractivity of
-    $O_B$, and note that for an orthogonal projection $Z$ one has
-    $(O_BZ-P_\Psi)(I-Z)=-P_\Psi(I-Z)$, of norm $\|(I-Z)\Psi\|$, and
-    $\|Z\Psi\|^2=1-\|(I-Z)\Psi\|^2$. For commuting orthogonal projections
-    $O_L,O_R$, both $O_L-O_LO_R$ and $O_R-O_LO_R$ are positive semidefinite,
-    and the second statement applies to $Z=O_LO_R$.
+    For~(1), $(P_\Psi O-P_\Psi)^\dagger=\ketbra{(O-I)\Psi}{\Psi}$. For~(2), apply $O_BZ-P_\Psi$ to $\Psi$; for a
+    projection $Z$, $(O_BZ-P_\Psi)(I-Z)=-P_\Psi(I-Z)$ has norm $\|(I-Z)\Psi\|$, and
+    $\|Z\Psi\|^2=1-\|(I-Z)\Psi\|^2$. For~(3), $O_L,O_R\ge O_LO_R$; apply~(2) to $Z=O_LO_R$.
 
-    For the last statement, each of the three positive contractions $O$ has
-    $\|O\Psi\|\ge1-\varepsilon$, hence
-    $\|O\Psi-\Psi\|\le\sqrt{2\varepsilon}$. Inserting $O_R$ on the right and
-    $O_B$ on the left of $AB_L$ therefore changes the expectation by at most
-    $\sqrt{2\varepsilon}$ each. The commutation relations and
-    $B_L\Psi=B_R\Psi$ turn the result into the expectation of
-    $AO_BO_RB_R$, and inserting $O_L$ on the right costs a third
-    $\sqrt{2\varepsilon}$ and gives $A(O_BO_LO_R)B_R$. Replacing the middle
-    product by $P_\Psi$ costs $\varepsilon$.
+    For~(4), the three positive contractions satisfy $\|O\Psi\|\ge1-\varepsilon$, hence
+    $\|O\Psi-\Psi\|\le\sqrt{2\varepsilon}$. At this cost each, insert in $\langle\Psi,AB_L\Psi\rangle$ first $O_B$
+    and $O_R$, which gives $\langle\Psi,AO_BO_RB_R\Psi\rangle$ by the commutation relations and
+    $B_L\Psi=B_R\Psi$, and then $O_L$. Replacing $O_BO_LO_R$ by $P_\Psi$ in $A(O_BO_LO_R)B_R$ costs $\varepsilon$.
 \end{proof}

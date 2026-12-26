@@ -1,0 +1,136 @@
+\chapter{Loop fluxes and the ground energy of rotor networks}
+\label{ch:rotor_sign}
+
+A network of quantum rotors carries a phase on each link of a finite graph. In the basis of charges,
+the sign problem of the network is controlled by the fluxes of these phases through the loops of the
+graph~\cite{Acharya2026Rotor}. The source proves that the basis of charges can be made free of signs
+exactly when every loop flux vanishes. From exact diagonalization it also reads off that the average
+sign $Z(\theta)/Z(0)$ never exceeds one, and that the frustration rate
+$\Delta_0(\theta)=E_0(\theta)-E_0(0)$ is positive away from vanishing fluxes. This chapter proves
+the first of these two observations and the second within a sector of fixed charge, from a comparison
+of matrices whose off-diagonal entries differ by phases.
+
+\section{The comparison of energies}
+
+\begin{theorem}
+  \label{thm:diamagnetic_min_eigenvalue}
+  \lean{Matrix.minEigenvalue_le_minEigenvalue_of_norm_le}
+  \leanok
+  Let $H_0$ be a Hermitian matrix whose off-diagonal entries are real and nonpositive, and let $H$ be
+  a Hermitian matrix with the same diagonal and $|H_{ij}|\le|(H_0)_{ij}|$ for all $i,j$. Then the
+  least eigenvalue of $H_0$ is at most that of $H$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  For every vector $v$, let $|v|$ be the vector of moduli of its entries. Term by term,
+  $\operatorname{Re}\overline{v_i}H_{ij}v_j\ge-|H_{ij}||v_i||v_j|\ge(H_0)_{ij}|v_i||v_j|$ for $i\ne j$,
+  with equality on the diagonal, so the energy of $v$ under $H$ is at least the energy of $|v|$ under
+  $H_0$. Apply this to a unit ground vector of $H$.
+\end{proof}
+
+\begin{theorem}
+  \label{thm:diamagnetic_equality}
+  \lean{Matrix.exists_phase_of_minEigenvalue_eq, Matrix.minEigenvalue_eq_of_phase}
+  \leanok
+  \uses{thm:diamagnetic_min_eigenvalue}
+  In the situation of Theorem~\ref{thm:diamagnetic_min_eigenvalue}, suppose that every nonempty proper
+  set of indices has a nonzero entry of $H_0$ leaving it. If the least eigenvalues of $H$ and $H_0$ are
+  equal, there are numbers $d_i$ of modulus one with $H_{ij}=d_i(H_0)_{ij}\overline{d_j}$. Conversely,
+  such a conjugation preserves the least eigenvalue.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Let $u$ be a unit ground vector of $H$. All the inequalities in the proof of
+  Theorem~\ref{thm:diamagnetic_min_eigenvalue} become equalities, so $|u|$ is a ground vector of
+  $H_0$. If $u_j=0$, the $j$-th row of $(H_0-E_0)|u|=0$ is a sum of nonpositive terms
+  $(H_0)_{jk}|u_k|$, so $|u_k|=0$ whenever $(H_0)_{jk}\ne0$; the hypothesis then forces $u=0$. So
+  every $u_i$ is nonzero, and equality in
+  $\operatorname{Re}\overline{u_i}H_{ij}u_j\ge-|H_{ij}||u_i||u_j|$ gives
+  $\overline{u_i}H_{ij}u_j=(H_0)_{ij}|u_i||u_j|$; put $d_i=u_i/|u_i|$.
+\end{proof}
+
+\begin{theorem}
+  \label{thm:diamagnetic_trace}
+  \lean{Matrix.re_trace_exp_neg_smul_le}
+  \leanok
+  In the situation of Theorem~\ref{thm:diamagnetic_min_eigenvalue},
+  $\operatorname{Re}\tr e^{-\beta H}\le\tr e^{-\beta H_0}$ for every $\beta\ge0$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  For a real $c$ larger than every diagonal entry of $H_0$, the matrix $c-H_0$ has nonnegative
+  entries which dominate the moduli of the entries of $c-H$. The domination passes to every power, by
+  induction, and so to the series of the exponential and to its trace.
+\end{proof}
+
+\section{Rotor networks}
+
+\begin{definition}
+  \label{def:rotor_network}
+  \lean{RotorNetwork, RotorNetwork.hamiltonian}
+  \leanok
+  A rotor network on a finite graph with oriented edges $e$ from $\operatorname{tgt}e$ to
+  $\operatorname{src}e$ has integer charges $|n_v|\le N$ on the sites. Its Hamiltonian with link
+  phases $\theta$ is the matrix in the basis of charge configurations with diagonal
+  $\sum_v4E_C(n_v-n_{g,v})^2$ and, for every edge $e$, the entry $-\tfrac12E_e e^{-i\theta_e}$ from
+  a configuration to the one with a pair moved from $\operatorname{tgt}e$ to $\operatorname{src}e$,
+  and its conjugate for the reverse move~\cite{Acharya2026Rotor}.
+\end{definition}
+
+\begin{theorem}
+  \label{thm:rotor_average_sign}
+  \lean{RotorNetwork.re_trace_exp_le, RotorNetwork.minEigenvalue_le}
+  \leanok
+  \uses{def:rotor_network, thm:diamagnetic_min_eigenvalue, thm:diamagnetic_trace}
+  If all $E_e\ge0$, then for all link phases $\theta$ and all $\beta\ge0$, the average sign
+  $Z(\theta)/Z(0)$ is at most one, and $E_0(\theta)\ge E_0(0)$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Without link phases the off-diagonal entries are nonpositive; with them, they change by phases on
+  each edge. Apply Theorems~\ref{thm:diamagnetic_trace} and~\ref{thm:diamagnetic_min_eigenvalue}.
+\end{proof}
+
+\begin{theorem}
+  \label{thm:rotor_flux_free}
+  \lean{RotorNetwork.minEigenvalue_eq_of_gradient}
+  \leanok
+  \uses{def:rotor_network, thm:diamagnetic_equality}
+  If $\theta_e=\alpha_{\operatorname{tgt}e}-\alpha_{\operatorname{src}e}$ modulo $2\pi$ for some
+  $\alpha$, that is, if every loop flux vanishes, then $E_0(\theta)=E_0(0)$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  Conjugate by the phases $e^{i\sum_v\alpha_vn_v}$ of the configurations.
+\end{proof}
+
+\begin{theorem}
+  \label{thm:rotor_unfrustrated_sector}
+  \lean{RotorNetwork.exists_phase_of_minEigenvalue_eq,
+    RotorNetwork.exists_int_flux_eq_of_minEigenvalue_eq}
+  \leanok
+  \uses{def:rotor_network, thm:diamagnetic_equality}
+  Let the graph have no two edges with the same endpoints, let all $E_e>0$, and let the
+  configurations of total charge $Q$ be connected by moves of single pairs. If the least energy of
+  the sector does not change under the link phases $\theta$, then there are phases $d$ of the
+  configurations with $e^{-i\theta_e}=d_m\overline{d_n}$ whenever $m$ arises from $n$ by a move along
+  $e$. In particular, if a pair can be carried around a loop by moves inside the sector, the flux of
+  the loop is a multiple of $2\pi$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  On a sector connected by moves, Theorem~\ref{thm:diamagnetic_equality} applies; since no two edges
+  share their endpoints, each matrix element of a move is the amplitude of a single edge. Along a
+  closed sequence of moves the product of the phases $d_{m}\overline{d_n}$ telescopes to one.
+\end{proof}
+
+The source also states that on a lattice with two loops the frustration rate rises to its maximum at
+fluxes $(\pi,\pi)$. This is not a property of the model: on two triangles sharing an edge with
+$E_e=1$, $n_g=0$ and small $E_C$, the maximum of the numerically computed rate lies off $(\pi,\pi)$.
+That is a numerical finding and is not formalized here.

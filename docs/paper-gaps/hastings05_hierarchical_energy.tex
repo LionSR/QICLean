@@ -26,7 +26,31 @@ state $\alpha^h$, and one may show''
 \end{align}
 No argument is given.
 
-\section{What is proved}
+\section{The bound for every final state}
+Let $T=\sum M$ be the sum of the pair operators over the binary tree of
+blocks. Each window of level $m+1$ is centred at the expectation of its pair
+operator in $\Psi_a$ and has radius $x_m\ge0$. A unit vector $\alpha$ in the
+range of the projection of the last level is kept by every window of the tree,
+so the expectation of each pair operator in $\alpha$ is within the radius of
+its window from the expectation in $\Psi_a$. Summing over the tree gives
+\begin{align}
+ \operatorname{Re}\langle\alpha,T\alpha\rangle
+ \le\operatorname{Re}\langle\Psi_a,T\Psi_a\rangle
+ +\sum_{\text{pairs in the tree}}x_m .
+ \label{eq:hastings05_hierarchical_energy_every_state}
+\end{align}
+This is (\ref{eq:hastings05_hierarchical_energy_hchy}) for every final state
+$\alpha^h$, with the sum of the window radii in place of the printed error. One
+further window of radius $x_W$ for a closing operator $W$ gives the same bound
+for $T+W$, with $x_W$ added to the error. When this error is small enough
+compared with the gap, the number of orthonormal final states is at most twice
+the ground-space dimension.\footnote{\leanid{Matrix.re_inner_hierarchySum_le_add},
+    \leanid{Matrix.re_inner_hierarchySum_add_le_add},
+    \leanid{Matrix.card_le_two_mul_re_trace_of_hierarchy} and
+    \leanid{Matrix.card_le_two_mul_re_trace_of_closingLink}
+    in \doclink{QICLean/Spectral/LowEnergy/HierarchyEnergy}.}
+
+\section{The normalized image of the ground state}
 Let $Q$ be the projection onto the states kept at the last level and suppose
 $\|\Psi_a-Q\Psi_a\|\le b<1$, the norm form of the deficiency used for every
 level. Then $\phi=Q\Psi_a/\|Q\Psi_a\|$ is a unit vector with $Q\phi=\phi$ and
@@ -40,20 +64,22 @@ $\|\phi-\Psi_a\|\le2b$, and for every operator $M$
 by writing the difference of the two expectations as
 $\langle\phi-\Psi_a,M\phi\rangle+\langle\Psi_a,M(\phi-\Psi_a)\rangle$. For
 $M=\sum_{i<N}M_i$ with $\|M_i\|\le J$ the error term is $4NJb$, so with $b=b_h$
-(\ref{eq:hastings05_hierarchical_energy_proved}) is
+(\ref{eq:hastings05_hierarchical_energy_proved}) has the form of
 (\ref{eq:hastings05_hierarchical_energy_hchy}) with the explicit constant
 $4NJb_h$.\footnote{\leanid{Matrix.exists_mem_range_re_inner_le_add}
     and
     \leanid{Matrix.exists_mem_range_re_inner_sum_le_add}
     in \doclink{QICLean/Spectral/LowEnergy/HierarchyLevels}.}
 
+This also shows that a final state exists. It holds for any sum of terms, and
+the deficiency $b_h$ is bounded in
+\href{https://sirui-lu.com/QICLean/paper-gaps/hastings05_hierarchical_projection.pdf}{the
+note on the hierarchical projection}.
+
 \section{Scope}
-The state produced is the normalized image of $\Psi_a$, a unit vector in the
-span of the final states $\alpha^h$, rather than one of the $\alpha^h$
-themselves. The bound holds for any sum of terms. The deficiency $b$ of the last
-level is a hypothesis; it is bounded by an induction over the $h$ levels of the
-projection. Eq.~(hchy) for every final state $\alpha^h$, rather than for this
-normalized image, is a separate statement and is not treated in this note.
+The bound over the tree takes as a hypothesis that the projections of the two
+halves of a block commute. Both bounds keep the window radii and the deficiency explicit; the
+printed error $NJ\,O(\cdot)$ is not identified with them.
 \bibliographystyle{unsrt}
 \bibliography{references}
 \end{document}

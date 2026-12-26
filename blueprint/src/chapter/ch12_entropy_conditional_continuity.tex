@@ -1,10 +1,10 @@
 \section{Conditional entropy and its continuity}
 
-This section proves the continuity estimate for conditional entropy of
-Alicki and Fannes~\cite{AlickiFannes2004Continuity} in the sharp form of
+The continuity estimate for conditional entropy of
+Alicki and Fannes~\cite{AlickiFannes2004Continuity}, in the sharp form of
 Winter~\cite[Lemma~2]{Winter2016Tight}, as stated in Lemma~2.1 of the
-two-dimensional area-law preprint~\cite{OpenAI2026AreaLaw}. All finite
-mixtures are handled with unnormalized positive semidefinite summands, so
+two-dimensional area-law preprint~\cite{OpenAI2026AreaLaw}. Mixtures have
+unnormalized positive semidefinite summands, so
 zero weights and singular states need no separate treatment. Throughout,
 $\eta(x)=-x\log x$ with $\eta(0)=0$, and $S(A)=\sum_i\eta(\lambda_i)$ for a
 Hermitian matrix $A$ with eigenvalues $\lambda_i$.
@@ -30,12 +30,10 @@ Hermitian matrix $A$ with eigenvalues $\lambda_i$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The parts satisfy $(\rho-\sigma)^++(\rho-\sigma)^-=\lvert\rho-\sigma\rvert$
-    and $(\rho-\sigma)^+-(\rho-\sigma)^-=\rho-\sigma$, whose trace vanishes.
-    With $\Pi$ the support projection of $(\rho-\sigma)^+$,
-    $\delta=\tr\Pi\rho-\tr\Pi\sigma\le\tr\rho=1$. For the partial trace,
-    pair the positive part of the reduced difference with $\Pi'\otimes1$,
-    where $\Pi'$ is its support projection, and use $0\le\Pi'\otimes1\le1$.
+    The parts have sum $\lvert\rho-\sigma\rvert$ and difference $\rho-\sigma$ of trace zero. With $\Pi$ the
+    support projection of $(\rho-\sigma)^+$, $\delta=\tr\Pi\rho-\tr\Pi\sigma\le\tr\rho=1$. For the partial trace,
+    pair $\rho-\sigma$ with $\Pi'\otimes1\le1$, $\Pi'$ the support projection of the positive part of the reduced
+    difference.
 \end{proof}
 
 \begin{theorem}[Subadditivity of unnormalized entropy]
@@ -50,11 +48,8 @@ Hermitian matrix $A$ with eigenvalues $\lambda_i$.
 \end{theorem}
 
 \begin{proof}\leanok
-    For positive definite $A,B$, operator monotonicity of the logarithm gives
-    $\log A\le\log(A+B)$ and $\log B\le\log(A+B)$; pairing with $A$ and $B$
-    yields $S(A+B)\le S(A)+S(B)$. The positive semidefinite case follows by
-    replacing $A,B$ by $A+t\,1,B+t\,1$ and letting $t\to0^+$, and the finite
-    case by induction.
+    For $A,B>0$, operator monotonicity of the logarithm gives $\log A,\log B\le\log(A+B)$; pair with
+    $A$ and $B$. For $A,B\geq0$ add $t\,1$ and let $t\to0^+$. Then induct.
 \end{proof}
 
 \begin{theorem}[Strong subadditivity for unnormalized matrices]
@@ -72,12 +67,9 @@ Hermitian matrix $A$ with eigenvalues $\lambda_i$.
 
 \begin{proof}\leanok
     \uses{thm:strong_subadditivity}
-    Normalize by the trace and apply strong subadditivity; the scaling law
-    $S(c\,\omega)=cS(\omega)+\eta(c)\tr\omega$ contributes the same correction
-    to both sides. Subadditivity is the case of a one-dimensional middle
-    system. For the triangle inequality, write $\omega=CC^\dagger$, exchange
-    the roles of $B$ and the purifying system, apply subadditivity, and use
-    that $XX^\dagger$ and $X^\dagger X$ have the same entropy.
+    By $S(c\,\omega)=cS(\omega)+\eta(c)\tr\omega$, normalizing gives both sides of strong subadditivity the same
+    correction. For subadditivity, the middle system is one-dimensional. For the triangle inequality, write
+    $\omega=CC^\dagger$, exchange $B$ and the purifying system, and use $S(XX^\dagger)=S(X^\dagger X)$.
 \end{proof}
 
 \begin{definition}[Conditional entropy]\label{def:conditional_entropy}
@@ -93,20 +85,28 @@ Hermitian matrix $A$ with eigenvalues $\lambda_i$.
     \lean{Entropy.sum_conditionalEntropy_le, Entropy.conditionalEntropy_sum_le, Entropy.conditionalEntropy_mixture_mem_Icc}
     \leanok
     \uses{def:conditional_entropy}
-    For states $\tau_j$ on $D\otimes E$ and probability weights $p_j$,
-    \[
+    For finitely many positive semidefinite matrices $A_j$ on $D\otimes E$
+    of arbitrary traces, with sum $A=\sum_jA_j$,
+    \begin{align}
+      0\le S(D|E)_A-\sum_jS(D|E)_{A_j}
+        \le\sum_j\eta(\tr A_j)-\eta(\tr A).
+      \label{eq:conditional_entropy_mixture_unnormalized}
+    \end{align}
+    In particular, for states $\tau_j$ on $D\otimes E$ and probability
+    weights $p_j$,
+    \begin{align}
       0\le S(D|E)_{\sum_jp_j\tau_j}-\sum_jp_jS(D|E)_{\tau_j}\le H(p).
-    \]
+      \label{eq:conditional_entropy_mixture}
+    \end{align}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:ssa_unnormalized, thm:entropy_add_le}
-    Strong subadditivity for the block-diagonal matrix
-    $\sum_jp_j\tau_j\otimes\lvert j\rangle\langle j\rvert$ on
-    $D\otimes E\otimes J$ shows that conditioning on the register $J$
-    decreases the conditional entropy, which is the lower bound. The upper
-    bound combines the mixing bound for $S(DE)$ with concavity of $S(E)$; the
-    latter is the lower bound for a one-dimensional first system.
+    The lower bound in~(\ref{eq:conditional_entropy_mixture_unnormalized}) is strong subadditivity for
+    $\sum_jA_j\otimes\lvert j\rangle\langle j\rvert$. The upper bound combines $S(A)\le\sum_jS(A_j)$ with the
+    concavity $\sum_j\bigl(S(B_j)-\eta(\tr B_j)\bigr)\le S(B)-\eta(\tr B)$ on $E$, where $B_j=\tr_DA_j$ and
+    $B=\sum_jB_j$, which is subadditivity for $\sum_jB_j\otimes\lvert j\rangle\langle j\rvert$. For $A_j=p_j\tau_j$,
+    $S(D|E)_{p_j\tau_j}=p_jS(D|E)_{\tau_j}$ and $\eta(1)=0$ give~(\ref{eq:conditional_entropy_mixture}).
 \end{proof}
 
 \begin{lemma}[Dimension bound for conditional entropy]
@@ -131,27 +131,26 @@ Hermitian matrix $A$ with eigenvalues $\lambda_i$.
     Let $\rho,\sigma$ be states on $D\otimes E$, put
     $\delta=\delta(\rho,\sigma)$ and $d_D=\dim D$, and let
     $h(u)=-u\log u-(1-u)\log(1-u)$. Then
-    \[
+    \begin{align}
       \lvert S(D|E)_\rho-S(D|E)_\sigma\rvert
-      \le2\delta\log d_D+(1+\delta)\,h\!\left(\frac{\delta}{1+\delta}\right)
-      \le4\sqrt\delta\,\log(e\,d_D).
-    \]
+      &\le2\delta\log d_D+(1+\delta)\,h\!\left(\frac{\delta}{1+\delta}\right),
+      \label{eq:conditional_entropy_continuity}\\
+      \lvert S(D|E)_\rho-S(D|E)_\sigma\rvert
+      &\le4\sqrt\delta\,\log(e\,d_D).
+      \label{eq:conditional_entropy_continuity_sqrt}
+    \end{align}
     Neither bound depends on the dimension of $E$.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{lem:trace_distance_jordan, lem:conditional_entropy_mixture,
       lem:conditional_entropy_dimension}
-    Let $P,N$ be the positive and negative parts of $\rho-\sigma$; both have
-    trace $\delta$ and $\rho+N=\sigma+P$. The unnormalized mixture bounds
-    applied to both decompositions of this matrix, together with
-    $\lvert S(D|E)_P\rvert,\lvert S(D|E)_N\rvert\le\delta\log d_D$, give the
-    first inequality in the form $2\delta\log d_D+\eta(\delta)-\eta(1+\delta)$,
-    which equals the stated one. The case $\delta=0$ is included, since no
-    division by $\delta$ occurs. For the second inequality,
-    $\eta(\delta)-\eta(1+\delta)=\log(1+\delta)+\delta\log(1+1/\delta)
-    \le4\sqrt\delta$ by $\log(1+x)\le2\sqrt x$, and $\delta\le\sqrt\delta$
-    because $\delta\le1$.
+    The positive and negative parts $P,N$ of $\rho-\sigma$ have trace $\delta$, and $\rho+N=\sigma+P$. The
+    bounds~(\ref{eq:conditional_entropy_mixture_unnormalized}) for both decompositions and
+    $\lvert S(D|E)_P\rvert,\lvert S(D|E)_N\rvert\le\delta\log d_D$ give (\ref{eq:conditional_entropy_continuity}) in
+    the form $2\delta\log d_D+\eta(\delta)-\eta(1+\delta)$. By $\log(1+x)\le2\sqrt x$,
+    $\eta(\delta)-\eta(1+\delta)=\log(1+\delta)+\delta\log(1+1/\delta)\le4\sqrt\delta$, and
+    $\delta\le\sqrt\delta$, which is~(\ref{eq:conditional_entropy_continuity_sqrt}).
 \end{proof}
 
 \begin{corollary}[Continuity of entropy and mutual information]

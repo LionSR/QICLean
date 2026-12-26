@@ -5,6 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Analysis.Majorization.DoublySubstochastic
 public import QICLean.Analysis.Majorization.VectorMajorization
 public import Mathlib.Topology.Order.IntermediateValue
 public import Mathlib.Topology.Algebra.Order.Field
@@ -47,11 +48,6 @@ variable {d : ℕ}
 Wolf, Chapter 8, Theorem "Submajorization", clause 1. -/
 def VectorSubmajorized (x y : Fin d → ℝ) : Prop :=
   ∀ k ≤ d, vectorPrefix (decreasingSort x) k ≤ vectorPrefix (decreasingSort y) k
-
-/-- A real matrix is doubly substochastic if its entries are nonnegative and every row sum and
-every column sum is at most one. -/
-def IsDoublySubstochastic (M : Matrix (Fin d) (Fin d) ℝ) : Prop :=
-  (∀ i j, 0 ≤ M i j) ∧ (∀ i, ∑ j, M i j ≤ 1) ∧ ∀ j, ∑ i, M i j ≤ 1
 
 /-- Adding one more coordinate to a prefix sum. -/
 theorem vectorPrefix_add_one (v : Fin d → ℝ) {k : ℕ} (hk : k < d) :
@@ -211,7 +207,7 @@ theorem vectorSubmajorized_tfae (x y : Fin d → ℝ) :
 for negative entries; see `docs/paper-gaps/wolf_ch8_submajorization_nonnegative.tex`. -/
 theorem vectorSubmajorized_iff_exists_doublySubstochastic {x y : Fin d → ℝ} (hx : ∀ i, 0 ≤ x i)
     (hy : ∀ i, 0 ≤ y i) :
-    VectorSubmajorized x y ↔ ∃ M, IsDoublySubstochastic M ∧ x = M *ᵥ y := by
+    VectorSubmajorized x y ↔ ∃ M ∈ doublySubstochastic (Fin d), x = M *ᵥ y := by
   classical
   constructor
   · intro h

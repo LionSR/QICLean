@@ -37,11 +37,8 @@ Definition~\ref{def:global_replica_low_defect_projection},
 This is the energy expectation in the cutoff estimate of
 \cite[Section~8, lines~421--443]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{def:global_replica_low_defect_projection,def:global_replica_mean_hamiltonian,thm:global_replica_auxiliary_labels,thm:regional_low_defect_projection_global,thm:replica_low_defect_projection_gap_mass}
-Transport $v$ to the fixed physical-copy coordinates. The exact symmetry
-and auxiliary identities put it in the original joint sector, and the
-regrouping preserves its norm. Apply the replica gap estimate, then
-transport the projection and energy quadratic forms back by $G_k$.
+\begin{proof}\leanok
+    \uses{def:global_replica_low_defect_projection,def:global_replica_mean_hamiltonian,thm:global_replica_auxiliary_labels,thm:regional_low_defect_projection_global,thm:replica_low_defect_projection_gap_mass}
+    Apply Theorem~\ref{thm:replica_low_defect_projection_gap_mass} to $v$ in physical-copy coordinates, where
+    it stays in the original joint sector, and transport back by $G_k$.
 \end{proof}

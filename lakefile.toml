@@ -3,8 +3,6 @@ version = "0.1.0"
 keywords = ["math"]
 # The default target builds the whole QICLean library.
 defaultTargets = ["QICLean"]
-# Every module of the library uses the module system. The two files under `comparator/` do not.
-allowNonModules = true
 
 # A dependent project downloads the compiled library when it requires a tagged commit whose
 # GitHub release has an archive (docs/UPGRADE_RUNBOOK.md). Lake would derive the address from
@@ -21,7 +19,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.37.0-rc2"
+rev = "v4.38.0-rc1"
 
 [[require]]
 name = "checkdecls"
@@ -43,3 +41,21 @@ name = "GlobalMarkovSolution"
 srcDir = "comparator/GlobalMarkov"
 roots = []
 globs = ["Solution"]
+
+# Statements and proofs submitted to the Palomar registry, one directory for each result.
+[[lean_lib]]
+name = "QICLeanComparator"
+srcDir = "comparator"
+roots = []
+globs = [
+  "QICLeanComparator.GKSL.Challenge",
+  "QICLeanComparator.GKSL.Solution",
+  "QICLeanComparator.GlobalMarkov.Challenge",
+  "QICLeanComparator.GlobalMarkov.Solution",
+  "QICLeanComparator.LiebRobinson.Challenge",
+  "QICLeanComparator.LiebRobinson.Solution",
+  "QICLeanComparator.StrongSubadditivity.Challenge",
+  "QICLeanComparator.StrongSubadditivity.Solution",
+  "QICLeanComparator.Wielandt.Challenge",
+  "QICLeanComparator.Wielandt.Solution",
+]

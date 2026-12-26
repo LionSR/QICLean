@@ -1,14 +1,16 @@
 \section{Supporting results on the peripheral spectrum}
 \label{ch:spectral_supporting_results}
 
-This section collects a trace expansion, the positivity of $\tr(AB)$ for
-positive semidefinite $A$ and $B$, the decay of powers below unit spectral
-radius, the rank-one projection onto the fixed point of a primitive channel, and
-the cyclic projections and corners used in
-Section~\ref{sec:peripheral_refinements}.
+These results support Section~\ref{sec:peripheral_refinements}: trace identities, the
+decay of powers below unit spectral radius, the Perron projection, and the
+restriction to cyclic corners, which removes periodicity.
 
 \section{Auxiliary trace identities}
 \label{sec:app_spectral_mixed_trace}
+\begin{tntensors}
+    \tndeclare{T}{gate, orange, wide=2}
+    \tndeclare{X,\rho}{state, green, wide=2}
+\end{tntensors}
 
 
 \begin{lemma}[Trace expansion over matrix units]\label{lem:trace_expansion}
@@ -29,7 +31,10 @@ Section~\ref{sec:peripheral_refinements}.
 \begin{proof}\leanok
     The operator trace is
     $\Tr(T)=\sum_{p,q}\tr(T(E_{pq})E_{qp})$, and
-    $\tr(ME_{qp})=M_{pq}$.
+    $\tr(ME_{qp})=M_{pq}$. The two sums are the loops of the row and the column index,
+    \begin{tnmath}
+        \[ \Tr(T) = \tn[trace=y]{ T & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 
@@ -76,15 +81,13 @@ Section~\ref{sec:peripheral_refinements}.
 \section{Rank-one Perron projection}
 \label{sec:app_spectral_perron_projection}
 
-Let $E$ be a trace-preserving linear map on $\MN{D}$ and let $\rho$ satisfy
-$E(\rho)=\rho$ and $\tr(\rho)\neq0$. Write
-\begin{align}
-    P(X)
-     & =\frac{\tr(X)}{\tr(\rho)}\rho
-    \notag
-\end{align}
-for the fixed-point projection of Definition~\ref{def:fixed_point_proj}, and
-$N:=E-P$. The power decomposition
+For a linear map $E$ on matrices and a fixed point $\rho$ of it with
+$\tr(\rho)\neq0$, write
+\begin{tnmath}
+\[ P(X) = \frac{\tr(X)}{\tr(\rho)}\rho = \frac1{\tr(\rho)}\; \tn{ \rho & \\ \cap & \\ X & } \]
+\end{tnmath}
+and $N:=E-P$ for the complementary part, where the two legs of a matrix are its row
+and its column index. The power decomposition
 (Theorem~\ref{thm:pow_decomp}) gives
 $E^n=P+N^n$ for $n\geq1$.
 
@@ -97,10 +100,10 @@ $E^n=P+N^n$ for $n\geq1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    $P$ has the rank-one form $P(X)=f(X)\rho$ for the linear functional
-    $f(X)=\tr(X)/\tr(\rho)$. The operator trace of a rank-one endomorphism
-    $X\mapsto f(X)\rho$ equals $f(\rho)$, and
-    $f(\rho)=\tr(\rho)/\tr(\rho)=1$.
+    Closing $P$ joins $\rho$ to the cap:
+    \begin{tnmath}
+        \[ \Tr(P) = \frac1{\tr(\rho)}\; \tn{ \cap & \\ \rho & } = 1. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Spectral-radius criterion from eigenvalue bounds]
@@ -129,20 +132,13 @@ $E^n=P+N^n$ for $n\geq1$.
 
 \begin{proof}\leanok
     \uses{thm:primitive_compl_lt_one,thm:spectralRadius_lt_one_of_eigenvalues_lt_one}
-    Positive semidefiniteness and $\rho\ne0$ imply $\tr(\rho)\ne0$.
-    Every eigenvalue of $E-P$ has modulus strictly less than one by
-    irreducibility and primitivity. Since $\MN{D}$ is finite-dimensional,
-    the maximum eigenvalue modulus equals the spectral radius.
+    As $0\neq\rho\geq0$, $\tr(\rho)\neq0$. By irreducibility and primitivity every eigenvalue of $E-P$ has modulus
+    less than one.
 \end{proof}
 
 \section{Periodicity removal}
 \label{sec:app_spectral_periodicity}
 
-This section proves the lemmas behind
-Theorem~\ref{thm:cyclic_decomposition_irreducible_schwarz}: normalizing a
-peripheral eigenvector to a unitary, forming its discrete Fourier (cyclic)
-spectral projections, and tracking how the channel shifts the resulting
-corners.
 
 \begin{lemma}[Cyclic projections from a peripheral unitary]
     \label{lem:cyclic_projections_from_peripheral_unitary}
@@ -156,22 +152,11 @@ corners.
 \end{lemma}
 
 \begin{proof}\leanok
-    Define $P_k=m^{-1}\sum_{j=0}^{m-1}\overline\gamma^{kj}U^j$.
-    Finite geometric sums give $\sum_kP_k=\Id$ and
-    $U=\sum_k\gamma^kP_k$. The identities
-    $UP_k=P_kU=\gamma^kP_k$ give orthogonality for distinct indices,
-    idempotence follows from the resolution of the identity, and taking
-    adjoints proves self-adjointness. The power identities for $T$ shift
-    each Fourier mode by one step, giving $T(P_{k+1})=P_k$.
+    Let $P_k=m^{-1}\sum_{j=0}^{m-1}\overline\gamma^{kj}U^j=P_k^\dagger$. Geometric sums give $\sum_kP_k=\Id$ and
+    $U=\sum_k\gamma^kP_k$. From $UP_k=P_kU=\gamma^kP_k$ they are orthogonal, hence idempotent. As
+    $T(U^j)=\gamma^jU^j$, $T(P_{k+1})=P_k$.
 \end{proof}
 
-Combining these lemmas proves Theorem~\ref{thm:cyclic_decomposition_irreducible_schwarz}:
-Theorem~\ref{thm:schwarz_peripheral_unitary} supplies a unitary generator of
-exact order $m$ for a primitive $m$-th peripheral root, and
-Lemma~\ref{lem:cyclic_projections_from_peripheral_unitary} builds the $m$
-Fourier projections out of its powers, using
-Theorem~\ref{thm:schwarz_unitary_powers} to identify how the channel shifts
-them.
 
 \subsection{Cyclic corners and restricted primitivity}
 
@@ -222,9 +207,8 @@ them.
 \end{lemma}
 
 \begin{proof}\leanok
-    Take for the columns of $V$ an orthonormal basis of the range of $P$. Then
-    $V^\dagger V=\Id_n$ and $VV^\dagger=P$, and $Y\mapsto V^\dagger YV$ is the
-    inverse map, since $VV^\dagger YVV^\dagger=PYP=Y$ on the corner.
+    In a unitary eigenbasis $P$ is $\Id_n\oplus0$, and $PXP=X$ means that $X$ vanishes outside the first $n$ rows
+    and columns.
 \end{proof}
 
 \begin{lemma}[Rank equals trace for an orthogonal projection]%
@@ -236,10 +220,7 @@ them.
 \end{lemma}
 
 \begin{proof}\leanok
-    The eigenvalues of an orthogonal (Hermitian idempotent) projection are
-    $0$ or $1$: the eigenvalues $\lambda$ satisfy $\lambda^2=\lambda$ from
-    $P^2=P$. The trace is the sum of the eigenvalues, which counts the
-    eigenvalue-$1$ multiplicities, i.e.\ the rank $n$.
+    The eigenvalues of $P$ are $0$ and $1$, and $1$ has multiplicity $n$.
 \end{proof}
 
 \begin{lemma}[Power maps preserve each cyclic sector]
@@ -254,11 +235,12 @@ them.
 \end{lemma}
 
 \begin{proof}\leanok
-    Induction on the exponent, using the left- and right-multiplicative
-    domain identities on each sector projection $P_k$, shows
-    $T^n(P_{k+n\bmod m}XP_{k+n\bmod m})=P_k\,T^n(X)\,P_k$; specializing to
-    $n=m$, where $P_{k+m}=P_k$, gives that $T^m$ preserves the corner
-    $P_k\MN{D}P_k$.
+    By induction with the multiplicative-domain identities for $P_k$,
+    $T^n(P_{k'}XP_{k'})=P_k\,T^n(X)\,P_k$ with $k'=k+n\bmod m$.
+    Let $n=m$:
+    \begin{tnmath}
+        \[ \diagram{ P_{k+2}\MN{D}P_{k+2} & P_{k+1}\MN{D}P_{k+1} & P_k\MN{D}P_k\,. \\ T \wire (1,1), (2,1) \\ T \wire (2,1), (3,1) } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Primitivity passes to a fixed corner]
@@ -272,16 +254,10 @@ them.
     corner $P\MN{D}P$ is again primitive.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:corner_restriction}
-    The corner projection $P$ lies in its own corner and is fixed by the
-    restriction, so $1$ is a peripheral eigenvalue of the restriction.
-    Conversely, every eigenvalue of the restriction of unit modulus arises
-    from a nonzero corner element $X$ with $E(X)=\mu X$; viewing $X$ as an
-    element of $\MN{D}$ exhibits $\mu$ as a peripheral eigenvalue of $E$.
-    Primitivity of $E$ forces $\mu=1$, so the peripheral spectrum of the
-    restriction is exactly $\{1\}$ and the restriction is primitive.
+    The restriction fixes $P\neq0$, so $1$ is an eigenvalue. A peripheral eigenvalue of the restriction is one of
+    $E$, hence $1$ by primitivity.
 \end{proof}
 
 \begin{lemma}[Irreducibility of restricted sector dynamics]
@@ -298,11 +274,8 @@ them.
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $Q$ be an orthogonal projection with $QP_k=P_kQ=Q$ whose corner is
-    preserved by $T^m$. The hypothesis supplies an invariant projection $R$ for
-    $T$ with $Q=0\iff R=0$ and
-    $Q=P_k\iff R=\Id$. Irreducibility of $T$ forces $R=0$ or $R=\Id$, hence
-    $Q=0$ or $Q=P_k$ by the two biconditionals.
+    For an invariant $Q$ let $R$ be as in the hypothesis. As $T$ is irreducible, $R\in\{0,\Id\}$, so
+    $Q\in\{0,P_k\}$.
 \end{proof}
 
 \begin{lemma}[Primitivity of restricted sector dynamics]
@@ -318,10 +291,8 @@ them.
 
 \begin{proof}\leanok
     \uses{lem:primitivity_corner_restriction}
-    Every peripheral eigenvalue of $T$ is an $m$-th root of unity, so the
-    peripheral spectrum of $T^m$ is exactly $\{1\}$; combined with
-    $T^m(P_k)=P_k$, Lemma~\ref{lem:primitivity_corner_restriction} makes the
-    corner restriction of $T^m$ to $P_k\MN{D}P_k$ primitive.
+    The peripheral eigenvalues of $T$ are $m$-th roots of unity, so the peripheral spectrum of $T^m$ is $\{1\}$. As
+    $T^m(P_k)=P_k$, apply Lemma~\ref{lem:primitivity_corner_restriction}.
 \end{proof}
 
 \begin{lemma}[Corner invariance at the period]
@@ -336,19 +307,7 @@ them.
 \end{lemma}
 
 \begin{proof}\leanok
-    By induction on $n$,
-    $T^n(P_{\sigma^n(k)}XP_{\sigma^n(k)})=P_kT^n(X)P_k$. For
-    $n=\operatorname{ord}(\sigma)$ this reads
-    $T^n(P_kXP_k)=P_kT^n(X)P_k$, which lies in $P_k\MN{D}P_k$.
+    Argue as for Lemma~\ref{lem:corner_pow_preserved}, with a permutation $\sigma$ of the sectors for
+    $k\mapsto k+1$ and $n=\mathrm{ord}(\sigma)$.
 \end{proof}
 
-\subsection{Group structure and multiplicity one}
-
-Simplicity of every peripheral eigenspace
-(Theorem~\ref{thm:schwarz_peripheral_simple}) follows from the same
-multiplicative-domain argument: given a peripheral unitary eigenvector $U$
-for $\gamma$ (Theorem~\ref{thm:schwarz_peripheral_unitary}), the
-multiplicative-domain identity gives $T(XU^\dagger)=XU^\dagger$ for any
-$\gamma$-eigenvector $X$, so the scalar fixed-point theorem for irreducible
-unital positive maps (Theorem~\ref{thm:schwarz_scalar_fixed_points}) gives
-$XU^\dagger=c\Id$, hence $X=cU$ and the eigenspace is one-dimensional.

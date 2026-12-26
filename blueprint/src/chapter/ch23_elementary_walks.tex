@@ -14,11 +14,8 @@ edges.
     if $(a,b)$ lies in the reflexive transitive closure of $E$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    A walk gives an element of the reflexive transitive closure by induction
-    on its edges. Conversely, appending the final edge at each induction step
-    in the reflexive transitive closure constructs a finite directed walk.
+\begin{proof}\leanok
+    Induct on the edges of the walk, and conversely on the closure, appending the final edge at each step.
 \end{proof}
 
 \begin{lemma}[Finite cyclic form of a closed directed walk]
@@ -33,11 +30,9 @@ edges.
     $\operatorname{wt}(w)=\prod_{n=0}^{N-1}\kappa_{v_n,v_{n+1}}$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Enumerating the sources of the successive edges gives the vertices, with
-    the last edge ending at the initial vertex because the walk is closed. The
-    product identity follows by induction on the number of edges.
+\begin{proof}\leanok
+    The $v_n$ are the sources of the successive edges, and the last edge ends at $v_0$, as the walk is closed.
+    Induct for the product.
 \end{proof}
 
 \begin{lemma}[Closed-walk criterion for vertex weights]
@@ -54,14 +49,11 @@ edges.
     \cite[Appendix~C.2, lines~1446--1450]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Reachability is an equivalence relation because every edge has a return
-    walk. Choosing one representative vertex in each reachability class and a
-    walk from that representative to every vertex $a$ in its class defines
-    $z_a$ as the product of the edge weights along this walk. If two such walks
-    have the same endpoints, appending a common return walk produces two closed
-    walks of weight one, so the original walk weights agree. Comparing the
-    chosen walk to $b$ with the chosen walk to $a$ followed by the edge
-    $a\to b$ gives $z_b=z_a\kappa_{a,b}$.
+\begin{proof}\leanok
+    Return walks make reachability an equivalence relation. Let $z_a$ be the weight of any walk to $a$ from a
+    chosen representative $r$ of its class: a common return walk completes all of these to weight one, so they
+    agree. For an edge $a\to b$
+    \begin{tnmath}
+        \[ \diagram{ r & a \\ & b \\ z_a \wire r, a \\ \kappa_{a,b} \wire a, b \\ z_b : below \wire r, b }\,. \]
+    \end{tnmath}
 \end{proof}

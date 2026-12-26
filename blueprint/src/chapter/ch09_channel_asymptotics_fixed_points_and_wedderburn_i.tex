@@ -4,12 +4,9 @@ This section follows~\cite[Section~6.4]{Wolf2012Quantum}; the conditional
 expectation is built from the fixed-point algebra
 of~\cite[Theorem~6.14]{Wolf2012Quantum}
 via~\cite[(1.40)]{Wolf2012Quantum}.
-The scalar conditional expectation $E_\sigma$ is the special case where
-the fixed-point $*$-subalgebra is the scalar algebra $\C\cdot\Id$
-(the primitive-channel case). The general case, including the irreducible
-case with nontrivial period, is covered by the adjoint of the mean-ergodic
-projection; the period never enters the hypotheses, so the argument is
-uniform in $h$.
+The scalar conditional expectation $E_\sigma$ is the case of the fixed-point
+algebra $\C\cdot\Id$; in general the conditional expectation is the adjoint of
+the mean-ergodic projection.
 
 \begin{definition}[Conditional expectation]\label{def:is_conditional_expectation}
     \lean{Kraus.IsConditionalExpectation}
@@ -20,13 +17,20 @@ uniform in $h$.
     satisfies $P(X)=X$ for every $X\in S$.
 \end{definition}
 
+\begin{tntensors}
+    \tndeclare{T^*}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{\sigma}{matrix, green}
+    \tndeclare{X}{matrix, yellow}
+\end{tntensors}
 \begin{definition}[Scalar conditional expectation]\label{def:scalar_conditional_expectation}
     \lean{Kraus.scalarConditionalExpectation}
     \leanok
     \uses{def:is_conditional_expectation}
     For $\sigma\geq0$ with $\tr(\sigma)\neq0$, define
-    $E_\sigma(X):=\tr(\sigma X)\tr(\sigma)^{-1}\Id$.
-\end{definition}
+    \begin{tnmath}
+        \[ E_\sigma(X) = \frac1{\tr(\sigma)}\; \tn{ ) & (\sigma & X) \\ & & } . \]
+        \end{tnmath}
+        \end{definition}
 
 \begin{lemma}[Evaluation formula]\label{lem:scalar_conditional_expectation_apply}
     \lean{Kraus.scalarConditionalExpectation_apply}
@@ -36,8 +40,7 @@ uniform in $h$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Evaluate the defining functional $X\mapsto\tr(\sigma X)/\tr(\sigma)$
-    and multiply by the identity.
+    The closed part of the picture is $\tr(\sigma X)$.
 \end{proof}
 
 \begin{lemma}[Unitality]\label{thm:scalar_conditional_expectation_unital}
@@ -48,7 +51,7 @@ uniform in $h$.
 \end{lemma}
 
 \begin{proof}\leanok
-    At $X=\Id$ the numerator is $\tr(\sigma)$, so the scalar coefficient is one.
+    At $X=\Id$ the closed part is $\tr(\sigma)$.
 \end{proof}
 
 \begin{lemma}[Idempotence]\label{thm:scalar_conditional_expectation_idempotent}
@@ -59,8 +62,10 @@ uniform in $h$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The map sends $X$ to a scalar multiple of $\Id$. It fixes this multiple
-    by linearity and unitality.
+    The closed part in the middle is $\tr(\sigma)$:
+    \begin{tnmath}
+        \[ E_\sigma(E_\sigma(X)) = \frac1{\tr(\sigma)^2}\; \tn{ ) & (\sigma & ) & (\sigma & X) \\ & & & & } = \frac1{\tr(\sigma)}\; \tn{ ) & (\sigma & X) \\ & & } = E_\sigma(X) . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Range is scalar]\label{lem:scalar_conditional_expectation_range_scalar}
@@ -94,8 +99,10 @@ uniform in $h$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Trace adjointness gives $\tr(\sigma T^*(X))=\tr(T(\sigma)X)$.
-    Use $T(\sigma)=\sigma$.
+    The map $T^*$ closed with $\sigma$ on the left is $T(\sigma)=\sigma$:
+    \begin{tnmath}
+        \[ \tn{ ) & (\sigma & T^* & X) \\ & & & } = \tn{ ) & (\sigma & X) \\ & & } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Adjoint map absorbs scalar projection]
@@ -108,8 +115,10 @@ uniform in $h$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Trace preservation gives $T^*(\Id)=\Id$, so $T^*$ fixes the scalar
-    matrix $E_\sigma(X)$.
+    Trace preservation gives $T^*(\Id)=\Id$, so
+    \begin{tnmath}
+        \[ \tn{ T^* & ) & (\sigma & X) \\ & & & } = \tn{ ) & (\sigma & X) \\ & & } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Complete positivity of the scalar conditional expectation]
@@ -122,21 +131,14 @@ uniform in $h$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Write $S=\sqrt{\sigma}$ and define the Kraus family
-    $K_{j,i}=\ketbra{j}{i}S$, indexed by
-    $(j,i)\in\{1,\ldots,D\}^2$. Using
-    $\ketbra{j}{i}M\ketbra{i}{j}=M_{ii}\ketbra{j}{j}$ and summing first over
-    $i$ and then over $j$ gives
+    \uses{thm:choi_rect_cp}
+    The normalized Choi matrix of $E_\sigma$ is
     \begin{align}
-        \sum_{j,i}K_{j,i}XK_{j,i}^\dagger
-        &=\sum_j\ketbra{j}{j}\tr(SXS)
-          =\tr(\sigma X)\Id.
-        \label{eq:spectral_scalar_ce_kraus}
+        \frac1{D\tr(\sigma)}\,\Id\otimes\sigma^{\mathsf T}\geq0,
+        \notag
     \end{align}
-    Here cyclicity of the trace and $S^2=\sigma$ were used. Thus
-    $E_\sigma$ is the Kraus map in
-    (\ref{eq:spectral_scalar_ce_kraus}) scaled by the non-negative real
-    number $\tr(\sigma)^{-1}$, and is therefore completely positive.
+    so $E_\sigma$ is completely positive by Theorem~\ref{thm:choi_rect_cp}.
+    For $\sigma=0$ the map $E_\sigma$ is zero.
 \end{proof}
 
 \begin{theorem}[Scalar map is a conditional expectation]
@@ -158,10 +160,8 @@ uniform in $h$.
         thm:scalar_conditional_expectation_idempotent,
         thm:adjointMap_absorbs_scalarConditionalExpectation,
         lem:scalar_conditional_expectation_fixes_scalar}
-    Complete positivity implies positivity. The evaluation formula gives
-    unitality and idempotence, while trace preservation places the range in
-    the adjoint fixed-point algebra. Every element of that algebra is scalar
-    by hypothesis, and $E_\rho$ fixes every scalar matrix.
+    $E_\rho$ is completely positive, unital and idempotent. By trace preservation and the hypothesis its range
+    $\C\Id$ is the adjoint fixed-point algebra.
 \end{proof}
 
 \begin{theorem}[Conditional expectation onto the fixed-point algebra]
@@ -181,11 +181,8 @@ uniform in $h$.
 \begin{proof}\leanok
     \uses{thm:positive_unital_adjoint_mean_ergodic_retraction,
         thm:fixedPointsStarSubalgebra}
-    The trace adjoint of the mean-ergodic projection is positive, unital, and
-    idempotent, and its fixed points are exactly the fixed points of $T^*$.
-    The Schwarz inequality and the faithful fixed point make this fixed-point
-    space a $*$-subalgebra. Hence the projection is a conditional expectation
-    onto that algebra.
+    The map is positive, unital and idempotent, and its range is the set of fixed points of $T^*$. This is a
+    $*$-subalgebra by the Schwarz inequality and $\rho>0$.
 \end{proof}
 
 \begin{lemma}[$\sigma$-trace preservation of the scalar conditional expectation]
@@ -198,36 +195,27 @@ uniform in $h$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Direct computation gives
-    \begin{align}
-        \tr\!\left(\sigma\frac{\tr(\sigma X)}{\tr(\sigma)}\Id\right)
-        &=\frac{\tr(\sigma X)}{\tr(\sigma)}\tr(\sigma)
-          =\tr(\sigma X).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tr(\sigma E_\sigma(X)) = \frac1{\tr(\sigma)}\; \tn{ (\sigma & ) & (\sigma & X) \\ & & & } = \tn{ (\sigma & X) \\ & } . \]
+    \end{tnmath}
 \end{proof}
 
 \section{Stationary support}
 
-This section develops the support-projection theory behind stationary states,
-following~\cite[Section~6.4, Propositions~6.9--6.11]{Wolf2012Quantum}.
+This section follows~\cite[Section~6.4]{Wolf2012Quantum}.
 
 \begin{remark}[Stationary-support formulations]%
     \label{rem:stationary_support_todo}
     Wolf's Proposition~6.9 is
-    Theorem~\ref{thm:maximalSupport_fixedPoint}, and Propositions~6.10
-    and~6.11 are Theorems~\ref{thm:wolf_stationary_subspaces}
+    Theorem~\ref{thm:maximalSupport_fixedPoint}; Propositions~6.10 and~6.11
+    are Theorems~\ref{thm:wolf_stationary_subspaces}
     and~\ref{thm:wolf_stationary_subspaces_ii}.
 \end{remark}
 
 \subsection{Faithful compression onto the support sector}
 
-This subsection establishes the results on the corner algebra,
-$*$-structure, and compression of a PSD fixed point onto its support sector
-used in \cite[Corollary~6.6]{Wolf2012Quantum}: the corner carries a
-$\C$-algebra and $*$-structure, the two standard presentations of the corner
-are identified, and the compression of a PSD fixed point onto its support
-sector is positive definite.
+The results on the corner algebra below are used in
+\cite[Corollary~6.6]{Wolf2012Quantum}.
 
 \begin{lemma}[Support projection annihilates the kernel]%
     \label{lem:supportProj_mulVec_eq_zero_of_mulVec_eq_zero}
@@ -270,6 +258,12 @@ sector is positive definite.
     over~$\C$.
 \end{remark}
 
+\begin{tntensors}
+    \tndeclare{A,C}{mps, gray}
+    \tndeclare{X}{matrix, green}
+    \tndeclare{V}{matrix, yellow, taper-right}
+    \tndeclare{V^\dagger}{matrix, yellow, taper-left}
+\end{tntensors}
 \begin{theorem}[Compression of a supported finite Kraus family]%
     \label{thm:supported_kraus_corner_compression}
     \lean{Kraus.exists_corner_compression_of_supported_projection}
@@ -324,10 +318,11 @@ sector is positive definite.
 \end{theorem}
 
 \begin{proof}\leanok
-    Diagonalize $P$ and let $V$ include its eigenvalue-one coordinates into
-    $\C^D$. Then $V^\dagger V=\Id_n$ and $VV^\dagger=P$. Define
-    $C_i=V^\dagger A_iV$ and $\varphi(X)=VXV^\dagger$. The support relation
-    $PA_iP=A_i$ gives $\varphi(C_i)=A_i$, while
+    Let $V:\C^n\to\C^D$ be an isometry onto the range of $P$. As $PA_iP=A_i$,
+    \begin{tnmath}
+        \[ \tn{ C } = \tn{ V^\dagger & A & V } \qquad\qquad \tn{ A } = \tn{ V & C & V^\dagger } \]
+    \end{tnmath}
+    and
     \begin{align}
         \sum_i C_i^\dagger C_i
          & =V^\dagger\left(\sum_iA_i^\dagger A_i\right)V
@@ -335,9 +330,11 @@ sector is positive definite.
           =\Id_n.
         \notag
     \end{align}
-    Inserting $VV^\dagger=P$ and using $PA_iP=A_i$ gives the intertwining,
-    product, and adjoint identities in
-    (\ref{eq:spectral_supported_kraus_intertwining}).
+    Hence $CV^\dagger=V^\dagger A$ and
+    \begin{tnmath}
+        \[ \varphi(T_C^*(X)) = \tn{ (X & C & V^\dagger \\ & \bar C & \bar V^\dagger } = \tn{ (X & V^\dagger & A \\ & \bar V^\dagger & \bar A } = T_A^*(\varphi(X)) . \]
+    \end{tnmath}
+    The other identities follow from $V^\dagger V=\Id_n$.
 \end{proof}
 
 \begin{theorem}[Faithful compression onto the support]%
@@ -353,14 +350,9 @@ sector is positive definite.
 
 \begin{proof}\leanok
     \uses{lem:supportProj_mulVec_eq_zero_of_mulVec_eq_zero}
-    Hermiticity follows from Hermiticity of $\rho$ and the product-star
-    identity. For strict positivity, let $w\neq0$ and set $u:=V^\dagger w$.
-    The identity $VV^\dagger=\Id_k$ gives $u\neq0$, while
-    $V^\dagger V=P$ gives $Pu=u$. The quadratic form satisfies
-    $w^\dagger(V\rho V^\dagger)w=u^\dagger\rho u\geq0$. If it vanishes,
-    then $\rho u=0$, so
-    Lemma~\ref{lem:supportProj_mulVec_eq_zero_of_mulVec_eq_zero} gives
-    $Pu=0$, contradicting $Pu=u\neq0$.
+    For $w\neq0$ put $u=V^\dagger w$, so $u\neq0$ and $Pu=u$. If $w^\dagger(V\rho V^\dagger)w=u^\dagger\rho u\geq0$
+    vanishes, then $\rho u=0$ and $Pu=0$ by Lemma~\ref{lem:supportProj_mulVec_eq_zero_of_mulVec_eq_zero}, a
+    contradiction.
 \end{proof}
 
 \begin{theorem}[Corner-restricted fixed points form a $*$-algebra]%
@@ -382,42 +374,26 @@ sector is positive definite.
     \cite[Corollary~6.6 and Equation~(6.61)]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Let $E(Y)=QT^*(Y)Q$. It is linear and commutes with the adjoint, and
-    $\tr(\rho E(B))=\tr(T(\rho)B)=\tr(\rho B)$ because $Q\rho=\rho=\rho Q$.
-    If $B\succeq0$ and $\tr(\rho B)=0$, then $\rho B=0$ and hence $QB=0$.
-    For $B=T^*(\Id-Q)$ this gives $QT^*(\Id-Q)=0$, so
-    $E(Q)=QT^*(\Id)Q=Q$ is the unit.
-
-    Let $E(Y)=Y$. The Schwarz inequality for $T^*$ and $Q\preceq\Id$ give
+\begin{proof}\leanok
+    $E(Y)=QT^*(Y)Q$ commutes with the adjoint, and $\tr(\rho E(B))=\tr(T(\rho)B)=\tr(\rho B)$, as
+    $Q\rho=\rho=\rho Q$. If $B\succeq0$ and $\tr(\rho B)=0$, then $\rho B=0$ and $QB=0$. For $B=T^*(\Id-Q)$ this
+    gives $E(Q)=QT^*(\Id)Q=Q$. Let $E(Y)=Y$. By the Schwarz inequality
     \begin{align}
         E(Y^\dagger Y)-Y^\dagger Y
          & =Q\bigl(T^*(Y^\dagger Y)-T^*(Y)^\dagger T^*(Y)\bigr)Q
         +QT^*(Y)^\dagger(\Id-Q)T^*(Y)Q\succeq0.
         \notag
     \end{align}
-    The trace of this matrix against $\rho$ is zero, so $Q$ annihilates it;
-    since it lies in the corner, it vanishes. Thus
-    $E(Y^\dagger Y)=Y^\dagger Y$ for every fixed $Y$. Applying this to
-    $Y_1^\dagger$, $Y_2$, $Y_1^\dagger+Y_2$, and
-    $Y_1^\dagger+\mathrm{i}Y_2$ gives $E(Y_1Y_2)=Y_1Y_2$ by polarization.
+    This corner matrix has trace zero against $\rho$, so it vanishes. Thus $E(Y^\dagger Y)=Y^\dagger Y$; polarize
+    with $Y_1^\dagger$, $Y_2$, $Y_1^\dagger+Y_2$ and $Y_1^\dagger+\mathrm{i}Y_2$ to get $E(Y_1Y_2)=Y_1Y_2$.
 \end{proof}
 
 \section{Wedderburn decomposition of the fixed-point algebra}
 
-This section proves the structure theorem for the fixed-point algebra of a
-trace-preserving Kraus map,
-following~\cite[Theorems~6.12--6.14]{Wolf2012Quantum}. The proof uses the
-Jacobson radical characterization of semisimplicity together with the
-Wedderburn--Artin structure theorem for finite-dimensional semisimple
-algebras over an algebraically closed field.
-
-The algebraic core is the semisimplicity of an arbitrary $*$-subalgebra of a
-complex matrix algebra, from which the abstract Wedderburn--Artin
-decomposition follows. The fixed-point algebra of a trace-preserving Kraus
-map is the special case used in this section. Throughout, a $*$-subalgebra of
-$\MN{D}$ contains the identity matrix.
+The fixed-point algebra of a trace-preserving Kraus map is a $*$-subalgebra of
+a matrix algebra, and every such subalgebra is unitarily equivalent to a direct
+sum of matrix blocks with
+multiplicities~\cite[Theorems~6.12--6.14]{Wolf2012Quantum}.
 
 \begin{lemma}[A $*$-subalgebra of a matrix algebra is semisimple]%
     \label{lem:starSubalgebra_isSemisimpleRing}
@@ -426,14 +402,9 @@ $\MN{D}$ contains the identity matrix.
     Every $*$-subalgebra of $\MN{D}$ is a semisimple ring.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The subalgebra is finite-dimensional, hence Artinian, so its Jacobson
-    radical $J$ is nilpotent. If $x\in J$, then $x^*x\in J$ because the
-    radical is a two-sided ideal. Thus $x^*x$ is a positive semidefinite
-    nilpotent matrix, so all its eigenvalues vanish and hence $x^*x=0$.
-    Therefore $x=0$, the radical vanishes, and the subalgebra is
-    semisimple.
+\begin{proof}\leanok
+    The Jacobson radical $J$ of a finite-dimensional algebra is nilpotent. For $x\in J$ the positive semidefinite
+    $x^*x\in J$ is nilpotent, so $x=0$. Hence $J=0$.
 \end{proof}
 
 \begin{theorem}[Abstract Wedderburn--Artin decomposition for $*$-subalgebras]%
@@ -455,12 +426,9 @@ $\MN{D}$ contains the identity matrix.
     algebras over the algebraically closed field $\C$.
 \end{proof}
 
-The abstract decomposition records only the ring structure. To realize it by
-a single unitary change of basis, as
-in~\cite[Theorem~6.14]{Wolf2012Quantum}, one uses the spatial feature of a
-$*$-subalgebra: it reduces orthogonally. Whenever a subspace is invariant,
-so is its orthogonal complement, so the representation space splits into
-mutually orthogonal invariant pieces rather than merely into a direct sum.
+A single unitary realizes this decomposition, as
+in~\cite[Theorem~6.14]{Wolf2012Quantum}, because invariant subspaces of a
+$*$-subalgebra have invariant orthogonal complements.
 
 \begin{lemma}[Orthogonal reducibility of a $*$-subalgebra]%
     \label{lem:starSubalgebra_orthogonal_reducibility}
@@ -499,17 +467,9 @@ mutually orthogonal invariant pieces rather than merely into a direct sum.
 \begin{proof}
     \leanok
     \uses{lem:starSubalgebra_orthogonal_reducibility}
-    In a finite-dimensional inner-product space, the orthogonal complement
-    of a subspace is a vector-space complement. Its invariance is
-    Lemma~\ref{lem:starSubalgebra_orthogonal_reducibility}.
+    This is Lemma~\ref{lem:starSubalgebra_orthogonal_reducibility}.
 \end{proof}
 
-Orthogonal reducibility is the inductive step behind a full orthogonal
-decomposition. A subspace with no proper nonzero invariant subspace is
-irreducible; a subspace that has one splits off its orthogonal complement,
-and both pieces are again invariant and strictly smaller. Iterating on
-dimension exhausts the space into irreducible pieces, mutually orthogonal
-because at each step the two pieces are.
 
 \begin{definition}[Irreducible invariant subspace]%
     \label{def:starSubalgebra_irreducibleSubspace}
@@ -532,16 +492,11 @@ because at each step the two pieces are.
     $W$, each irreducible under $S$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:starSubalgebra_isCompl_orthogonal}
-    Induct on the dimension of $W$. If $W=0$, the empty family works; if
-    $W$ is irreducible, the family $\{W\}$ works. Otherwise, $W$ has a
-    proper nonzero invariant subspace $U$. By
-    Lemma~\ref{lem:starSubalgebra_isCompl_orthogonal}, the orthogonal
-    complement of $U$ inside $W$ is invariant. Both subspaces are strictly
-    smaller than $W$ and span it. Their inductive decompositions lie in
-    orthogonal subspaces, so their union is the required family.
+    Induct on $\dim W$. If $W$ is neither $0$ nor irreducible, it has a proper nonzero invariant subspace, whose
+    orthogonal complement in $W$ is invariant by Lemma~\ref{lem:starSubalgebra_isCompl_orthogonal}. Join the two
+    families.
 \end{proof}
 
 \begin{theorem}[Orthogonal irreducible decomposition]%
@@ -551,8 +506,7 @@ because at each step the two pieces are.
     \uses{lem:starSubalgebra_orthogonal_irreducible_invariant}
     Let $S$ be a $*$-subalgebra of $\MN{D}$. Then $\C^D$ is the sum of a
     finite family of pairwise orthogonal subspaces, each irreducible under
-    $S$; that is, $\C^D$ is an orthogonal direct sum of irreducible
-    invariant subspaces.
+    $S$.
 \end{theorem}
 
 \begin{proof}
@@ -563,9 +517,6 @@ because at each step the two pieces are.
     $W=\C^D$, which is invariant under every member of $S$.
 \end{proof}
 
-The irreducibility notion just used is simplicity in the language of modules.
-The members of $S$ act on $\C^D$ as the operators represented by their
-matrices, making $\C^D$ a module over the algebra $S$.
 
 \begin{lemma}[Irreducible invariant subspaces are the simple submodules]%
     \label{lem:starSubalgebra_irreducible_iff_simple}
@@ -580,17 +531,10 @@ matrices, making $\C^D$ a module over the algebra $S$.
     irreducible under $S$ precisely when it is a simple $S$-module.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:starSubalgebra_irreducibleSubspace}
-    The underlying set of an $S$-submodule of $\C^D$ is closed under
-    addition and under the action of every member of $S$. Since the complex
-    scalars lie in $S$, it is an invariant complex subspace. Conversely, an
-    invariant complex subspace is closed under addition and the action of
-    every member of $S$, so it underlies an $S$-submodule with the same
-    elements. Under this correspondence, submodules are exactly invariant
-    subspaces. Thus the absence of nonzero proper submodules is equivalent
-    to irreducibility.
+    As $\C\Id\subseteq S$, the $S$-submodules of $\C^D$ are the invariant complex subspaces, and irreducible means
+    simple.
 \end{proof}
 
 \begin{lemma}[Euclidean space is a semisimple module over the subalgebra]%
@@ -611,12 +555,9 @@ matrices, making $\C^D$ a module over the algebra $S$.
     semisimple ring is semisimple.
 \end{proof}
 
-The next step towards the structure theorem groups the irreducible pieces by
-isomorphism type. The grouping is governed by Schur's lemma: a map commuting
-with $S$ between two pieces is either zero or an isomorphism, and over the
-complex numbers the commutant of $S$ on a single piece is the scalars.
+By Schur's lemma the irreducible subspaces group into isomorphism types.
 
-\begin{lemma}[Schur's lemma: an intertwiner of irreducible pieces is zero or an isomorphism]%
+\begin{lemma}[Schur's lemma: an intertwiner of irreducible subspaces is zero or an isomorphism]%
     \label{lem:starSubalgebra_intertwiner_irreducible}
     \lean{StarSubalgebra.intertwiner_zero_or_isomorphism}
     \leanok
@@ -628,17 +569,12 @@ complex numbers the commutant of $S$ on a single piece is the scalars.
     on $W$, or $f$ is injective on $W$ and maps $W$ onto $W'$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:starSubalgebra_irreducibleSubspace}
-    The kernel of $f$ in $W$ is invariant under $S$, so it is either $W$ or
-    $\{0\}$. In the first case $f$ vanishes on $W$; in the second, $f$ is
-    injective on $W$. Likewise, $f(W)$ is an invariant subspace of $W'$, so
-    it is either $\{0\}$ or $W'$. Thus $f$ is zero on $W$, or it is
-    injective there with image $W'$.
+    The kernel of $f$ in $W$ is invariant, so it is $W$ or $\{0\}$. Likewise $f(W)\subseteq W'$ is $\{0\}$ or $W'$.
 \end{proof}
 
-\begin{lemma}[Scalar commutant on an irreducible piece]%
+\begin{lemma}[Scalar commutant on an irreducible subspace]%
     \label{lem:starSubalgebra_scalar_commutant_irreducible}
     \lean{StarSubalgebra.exists_eq_smul_of_commute_of_irreducible}
     \leanok
@@ -650,23 +586,12 @@ complex numbers the commutant of $S$ on a single piece is the scalars.
     $c\in\C$ such that $fx=cx$ for every $x\in W$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:starSubalgebra_irreducibleSubspace}
-    Restricting $f$ to $W$ gives an operator on a nonzero
-    finite-dimensional complex vector space, so it has an eigenvalue $c$
-    and an eigenvector in $W$. The $c$-eigenspace in $W$ is nonzero and
-    invariant under $S$, because $f$ commutes with every member of $S$ on
-    $W$. By irreducibility it is all of $W$, so $f$ acts as multiplication
-    by $c$ throughout $W$.
+    On $W\neq0$ the map $f$ has an eigenvalue $c$. Its eigenspace in $W$ is invariant, as $f$ commutes with $S$ on
+    $W$, so it is $W$.
 \end{proof}
 
-Schur's lemma turns the qualitative notion of two pieces ``looking the same''
-into a usable relation. Call a linear operator on $\C^D$ an intertwiner from
-$W$ into $W'$ when it carries $W$ into $W'$ and commutes on $W$ with every
-member of $S$. Two pieces are of the same type when some intertwiner between
-them does not vanish on the source; on irreducible pieces such an
-intertwiner is automatically an isomorphism.
 
 \begin{definition}[Intertwiner between subspaces]%
     \label{def:starSubalgebra_intertwiner}
@@ -678,9 +603,7 @@ intertwiner is automatically an isomorphism.
     $f(Ax)=A(fx)$ for every $A\in S$ and $x\in W$.
 \end{definition}
 
-An intertwiner whose source is irreducible scales the inner product by one
-non-negative real factor; when the intertwiner does not vanish on the source,
-that factor is positive, so after rescaling it is an isometry. This is the
+This is the
 metric ingredient that turns each same-type isomorphism into a partial
 isometry.
 
@@ -701,23 +624,13 @@ isometry.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:starSubalgebra_intertwiner, def:starSubalgebra_irreducibleSubspace,
         lem:starSubalgebra_scalar_commutant_irreducible}
-    Let $P_W$ be the orthogonal projection onto $W$. The operator
-    $g=P_Wf^*f$ maps $W$ into itself and commutes there with every member of
-    $S$. Indeed, for $A\in S$, the adjoint $A^*$ also belongs to $S$, and
-    the intertwining identity for $f$, paired against vectors in $W$, gives
-    $g(Ax)=A(gx)$. By
-    Lemma~\ref{lem:starSubalgebra_scalar_commutant_irreducible},
-    $gx=\lambda x$ on $W$. Pairing with $y\in W$ and using that $P_W$ is
-    invisible against $W$ gives
-    $\langle f(x),f(y)\rangle
-    =\overline{\lambda}\langle x,y\rangle$.
-    Taking $x=y\neq0$ shows that
-    $c=\overline{\lambda}=\lVert f(x)\rVert^2/\lVert x\rVert^2$ is
-    non-negative, proving (\ref{eq:spectral_intertwiner_inner_scale}).
+    For the orthogonal projection $P_W$ onto $W$, $g=P_Wf^*f$ commutes with $S$ on $W$, as $A^*\in S$ for $A\in S$.
+    So $gx=\lambda x$ by Lemma~\ref{lem:starSubalgebra_scalar_commutant_irreducible}, and
+    $\langle f(x),f(y)\rangle=\overline{\lambda}\langle x,y\rangle$. For $x=y\neq0$ this is
+    $c=\overline{\lambda}=\lVert f(x)\rVert^2/\lVert x\rVert^2\geq0$.
 \end{proof}
 
 \begin{lemma}[Nonzero intertwiner scales by a positive factor]%
@@ -745,7 +658,7 @@ isometry.
     \leanok
     \uses{def:starSubalgebra_intertwiner}
     Let $S$ be a $*$-subalgebra of $\MN{D}$, and let
-    $W,W'\subseteq\C^D$ be invariant under $S$. The pieces $W$ and $W'$
+    $W,W'\subseteq\C^D$ be invariant under $S$. They
     are of the same type when there is an intertwiner from $W$ into $W'$
     that is nonzero on $W$.
 \end{definition}
@@ -761,17 +674,13 @@ isometry.
     $W'$ that is injective on $W$ and maps $W$ onto $W'$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:starSubalgebra_sameIsotype, lem:starSubalgebra_intertwiner_irreducible}
-    If $W$ and $W'$ are of the same type, then a nonzero intertwiner is
-    injective on $W$ with image $W'$ by
-    Lemma~\ref{lem:starSubalgebra_intertwiner_irreducible}. Conversely, an
-    intertwiner injective on $W$ with image $W'$ cannot vanish on $W$,
-    because $W'$ is nonzero.
+    By Lemma~\ref{lem:starSubalgebra_intertwiner_irreducible} a nonzero intertwiner is injective on $W$ with image
+    $W'$. Conversely, such a map is nonzero, as $W'\neq0$.
 \end{proof}
 
-\begin{lemma}[Same-type pieces are unitarily identified]%
+\begin{lemma}[Same-type subspaces are unitarily identified]%
     \label{lem:starSubalgebra_sameIsotype_isometry}
     \lean{StarSubalgebra.exists_isometry_intertwiner_of_sameIsotype}
     \leanok
@@ -783,18 +692,11 @@ isometry.
     $\langle u(x),u(y)\rangle=\langle x,y\rangle$ for all $x,y\in W$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:starSubalgebra_sameIsotype_iso, lem:starSubalgebra_intertwiner_inner_scale_pos}
-    By Lemma~\ref{lem:starSubalgebra_sameIsotype_iso}, same type gives an
-    intertwiner $f$ that is injective on $W$ with image $W'$. Since $W'$
-    is nonzero, $f$ does not vanish on $W$, so
-    Lemma~\ref{lem:starSubalgebra_intertwiner_inner_scale_pos} gives
-    $c>0$ such that
-    $\langle f(x),f(y)\rangle=c\langle x,y\rangle$. Set
-    $u=f/\sqrt{c}$. Scaling by the nonzero factor $1/\sqrt{c}$ preserves
-    the intertwining identity and the image $W'$, and gives
-    $\langle u(x),u(y)\rangle=\langle x,y\rangle$.
+    Take $f$ from Lemma~\ref{lem:starSubalgebra_sameIsotype_iso}; it is nonzero on $W$, so by
+    Lemma~\ref{lem:starSubalgebra_intertwiner_inner_scale_pos}
+    $\langle f(x),f(y)\rangle=c\langle x,y\rangle$ with $c>0$. Put $u=f/\sqrt{c}$.
 \end{proof}
 
 \begin{lemma}[Reflexivity of the same-type relation]%
@@ -827,18 +729,10 @@ isometry.
 \begin{proof}
     \leanok
     \uses{lem:starSubalgebra_sameIsotype_iso}
-    An isomorphism $f$ from $W$ onto $W'$ has an inverse $g$, obtained by
-    projecting onto $W'$, inverting on that subspace, and including into
-    $W$. For every $A\in S$ and $w\in W'$,
-    \begin{align}
-        g(Aw)
-        &=f^{-1}(Aw)
-          =f^{-1}\!\left(Af(f^{-1}w)\right)
-          =A\,g(w).
-        \notag
-    \end{align}
-    Thus $g$ is an intertwiner from $W'$ into $W$, injective on $W'$ with
-    image $W$, and the two pieces are of the same type in the reverse order.
+    Let $f$ map $W$ isomorphically onto $W'$, and let $g$ be the orthogonal
+    projection onto $W'$ followed by $f^{-1}:W'\to W$. For $A\in S$ and
+    $w\in W'$, $g(Aw)=f^{-1}(Af(f^{-1}w))=A\,g(w)$, so $g$ is an intertwiner
+    from $W'$ onto $W$.
 \end{proof}
 
 \begin{lemma}[Transitivity of the same-type relation]%
@@ -855,17 +749,9 @@ isometry.
 \begin{proof}
     \leanok
     \uses{lem:starSubalgebra_sameIsotype_iso}
-    Compose an isomorphism $f:W\to W'$ with an isomorphism $g:W'\to W''$.
-    For every $A\in S$ and $x\in W$,
-    \begin{align}
-        (g\circ f)(Ax)
-        &=g(f(Ax))
-          =g(Af(x))
-          =A(g\circ f)(x).
-        \notag
-    \end{align}
-    Thus $g\circ f$ is an intertwiner from $W$ into $W''$, injective on
-    $W$ with image $W''$, and is nonzero on $W$ because $W''$ is nonzero.
+    Compose intertwiners $f$ mapping $W$ isomorphically onto $W'$ and $g$
+    mapping $W'$ isomorphically onto $W''$: on $W$,
+    $gfA=gAf=Agf$, and $gf$ maps $W$ onto $W''\neq0$.
 \end{proof}
 
 \begin{lemma}[The orthogonal projection onto an invariant subspace commutes with the subalgebra]%
@@ -884,16 +770,10 @@ isometry.
     \uses{lem:starSubalgebra_orthogonal_reducibility}
     Decompose $x=Px+P^\perp x$. Each member of $S$ sends $Px$ into $W$ and
     $P^\perp x$ into $W^\perp$ by
-    Lemma~\ref{lem:starSubalgebra_orthogonal_reducibility}. Therefore
-    \begin{align}
-        P(Ax)
-        &=P(APx+AP^\perp x)
-          =APx.
-        \notag
-    \end{align}
+    Lemma~\ref{lem:starSubalgebra_orthogonal_reducibility}, so $P(Ax)=APx$.
 \end{proof}
 
-\begin{lemma}[Pieces of different type are orthogonal]%
+\begin{lemma}[Subspaces of different type are orthogonal]%
     \label{lem:starSubalgebra_isOrtho_not_sameIsotype}
     \lean{StarSubalgebra.isOrtho_of_not_sameIsotype}
     \leanok
@@ -904,28 +784,14 @@ isometry.
     not of the same type, then $W\perp W'$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:starSubalgebra_intertwiner_irreducible, lem:starSubalgebra_projection_commutant,
         lem:starSubalgebra_sameIsotype_iso}
-    The orthogonal projection $P_{W'}$ onto $W'$ commutes with every member
-    of $S$ by Lemma~\ref{lem:starSubalgebra_projection_commutant} and
-    carries $W$ into $W'$, so it is an intertwiner. By
-    Lemma~\ref{lem:starSubalgebra_intertwiner_irreducible}, it is either an
-    isomorphism, which would make the pieces of the same type, or zero on
-    $W$. Thus $P_{W'}x=0$ for $x\in W$. For $x\in W$ and $y\in W'$,
-    \begin{align}
-        \langle x,y\rangle
-        &=\langle x,P_{W'}y\rangle
-          =\langle P_{W'}x,y\rangle
-          =0.
-        \notag
-    \end{align}
+    By Lemma~\ref{lem:starSubalgebra_projection_commutant} the orthogonal projection $P_{W'}$ commutes with $S$, so
+    it is an intertwiner from $W$ into $W'$. As the types differ, it vanishes on $W$ by
+    Lemma~\ref{lem:starSubalgebra_intertwiner_irreducible}.
 \end{proof}
 
-Each isotypic component is the supremum of one same-type class; the suprema
-of two different classes are orthogonal, and the classes cover the whole
-family, so the components span $\C^D$.
 
 \begin{lemma}[Suprema of cross-type classes are orthogonal]%
     \label{lem:starSubalgebra_isOrtho_sSup_not_sameIsotype}
@@ -934,7 +800,7 @@ family, so the components span $\C^D$.
     \uses{lem:starSubalgebra_isOrtho_not_sameIsotype}
     Let $S$ be a $*$-subalgebra of $\MN{D}$, and let
     $\mathcal D_1,\mathcal D_2$ be sets of subspaces irreducible under $S$.
-    If no piece of $\mathcal D_1$ is of the same type as any piece of
+    If no member of $\mathcal D_1$ is of the same type as any member of
     $\mathcal D_2$, then
     \begin{align}
         \bigvee_{W\in\mathcal D_1}W
@@ -944,18 +810,12 @@ family, so the components span $\C^D$.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:starSubalgebra_isOrtho_not_sameIsotype}
-    Each pair $W\in\mathcal D_1$, $W'\in\mathcal D_2$ is of different
-    type, hence orthogonal by
-    Lemma~\ref{lem:starSubalgebra_isOrtho_not_sameIsotype}. Orthogonality
-    to a fixed subspace is preserved by suprema on each side, so the two
-    suprema are orthogonal.
+    Members of the two sets are orthogonal by Lemma~\ref{lem:starSubalgebra_isOrtho_not_sameIsotype}, and
+    orthogonality passes to suprema.
 \end{proof}
 
-An irreducible subspace of the supremum of a same-type class need not be one
-of its pieces, but its type is determined by the class.
 
 \begin{lemma}[Irreducible subspaces of a supremum inherit a type]%
     \label{lem:starSubalgebra_sameIsotype_of_le_sSup}
@@ -965,15 +825,11 @@ of its pieces, but its type is determined by the class.
     Let $S$ be a $*$-subalgebra of $\MN{D}$, let $\mathcal D$ be a family
     of subspaces irreducible under $S$, and let $W$ be irreducible under
     $S$, with $W\leq\bigvee_{W'\in\mathcal D}W'$. Then $W$ is of the same
-    type as some piece of $\mathcal D$.
+    type as some member of $\mathcal D$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:starSubalgebra_isOrtho_not_sameIsotype}
-    Suppose $W$ is of a different type from every piece of $\mathcal D$.
-    By Lemma~\ref{lem:starSubalgebra_isOrtho_not_sameIsotype}, $W$ is
-    orthogonal to every piece of $\mathcal D$, hence to their supremum and
-    therefore to itself. This contradicts the nonvanishing condition in
-    irreducibility.
+    Otherwise $W\neq0$ is orthogonal to every member of $\mathcal D$ by
+    Lemma~\ref{lem:starSubalgebra_isOrtho_not_sameIsotype}, hence to the supremum and to itself.
 \end{proof}

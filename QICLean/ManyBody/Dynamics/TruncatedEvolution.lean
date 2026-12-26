@@ -13,6 +13,7 @@ import QICLean.Algebra.Combinatorics.GateIncidence
 import QICLean.ManyBody.Dynamics.GraphPropagation
 import QICLean.ManyBody.Sites.Placement.Basic
 import Mathlib.Analysis.Calculus.MeanValue
+import QICLean.ManyBody.Dynamics.LocalInteractionOperations
 
 /-!
 # Comparison of Hamiltonian evolutions
@@ -234,21 +235,13 @@ theorem norm_heisenbergEvolution_sub_spatial_truncation_le_boundary
         (∑ j ∈ Finset.univ.filter (fun j ↦ ¬ T j ⊆ L ∧ ¬ Disjoint (T j) L), ‖Φ.term j‖) *
         Real.exp ((4 * vR * |b| * Real.exp (2 * μ * R)) * |t| - μ * d)) * |t| := by
   classical
-  -- The interaction of the kept terms, the others replaced by `0`.
-  let Ψ : Interaction X T := ⟨fun j ↦ if T j ⊆ L then Φ.term j else 0, fun j ↦ by
-    split_ifs
-    exacts [Φ.mem j, zero_mem _]⟩
-  have hΨ : Ψ.hamiltonian = ∑ j ∈ Finset.univ.filter (fun j ↦ T j ⊆ L), Φ.term j := by
-    simp only [LocalInteraction.hamiltonian, Ψ, Finset.sum_filter]
-  have hΨHerm (j : ι) : (Ψ.term j).IsHermitian := by
-    change (if T j ⊆ L then Φ.term j else 0).IsHermitian
-    split_ifs
-    exacts [hHerm j, isHermitian_zero]
-  have hΨBudget (x : V) :
-      ∑ j ∈ Finset.univ.filter (fun j ↦ x ∈ T j), ‖Ψ.term j‖ ≤ b :=
-    (Finset.sum_le_sum fun j _ ↦ by
-      change ‖if T j ⊆ L then Φ.term j else 0‖ ≤ ‖Φ.term j‖
-      split_ifs <;> simp).trans (hBudget x)
+  let Ψ := Φ.restrict fun j ↦ T j ⊆ L
+  have hΨ : Ψ.hamiltonian = ∑ j ∈ Finset.univ.filter (fun j ↦ T j ⊆ L), Φ.term j :=
+    Φ.hamiltonian_restrict _
+  have hΨHerm (j : ι) : (Ψ.term j).IsHermitian :=
+    LocalInteraction.isHermitian_restrict_term (hHerm j)
+  have hΨBudget (x : V) : ∑ j ∈ Finset.univ.filter (fun j ↦ x ∈ T j), ‖Ψ.term j‖ ≤ b :=
+    (Finset.sum_le_sum fun j _ ↦ Φ.norm_restrict_term_le _ j).trans (hBudget x)
   have hKL : Ψ.hamiltonian ∈ supportedOperators X L := by
     rw [hΨ]
     exact sum_mem fun j hj ↦ supportedOperators_mono (Finset.mem_filter.mp hj).2 (Φ.mem j)

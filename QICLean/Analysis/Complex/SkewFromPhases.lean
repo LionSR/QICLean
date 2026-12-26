@@ -17,6 +17,7 @@ import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Complex.Hadamard
 import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 /-!
 # Departure from the positive axis from phase control

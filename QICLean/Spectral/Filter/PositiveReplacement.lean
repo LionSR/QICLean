@@ -147,48 +147,29 @@ theorem filterIntegral_mulVec_of_posSemidef_gap {p : ℕ} (hp : 1 ≤ p) {δ Δ 
       dotProduct_comm]
   rw [dotProduct_sub, dotProduct_smul,
     dotProduct_filterIntegral_mulVec hp hδ hH A hHu hHΩ, smul_eq_mul]
-  by_cases hlam : lam = E₀
-  · -- Ground eigenvector: `b k = ⟨Ω, b k⟩ Ω`.
-    rw [hlam, sub_self, spectralCutoff_zero p hδ, Complex.ofReal_one, one_mul]
-    set a := ⟪Ω, b k⟫_ℂ with ha
-    have ha1 : 1 ≤ ‖a‖ ^ 2 := by
-      by_contra hlt
-      push Not at hlt
-      have : 0 < Δ * (1 - ‖a‖ ^ 2) := mul_pos hΔ (by linarith)
-      linarith
-    have hsq : ‖b k - a • Ω‖ ^ 2 = 1 - ‖a‖ ^ 2 := by
-      rw [@norm_sub_sq ℂ, hbk, inner_smul_right, norm_smul, hΩ, mul_one]
-      have : ⟪b k, Ω⟫_ℂ = star a := (inner_conj_symm _ _).symm
-      rw [this, Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-      simp only [RCLike.re_to_complex, Complex.ofReal_re]
-      ring
-    have hzero : b k = a • Ω := by
-      have : ‖b k - a • Ω‖ ^ 2 ≤ 0 := by rw [hsq]; linarith
-      have h0 : ‖b k - a • Ω‖ = 0 := by
-        nlinarith only [ha1, hsq]
-      exact sub_eq_zero.mp (norm_eq_zero.mp h0)
-    have hu' : u = a • ω := by rw [hu, hzero]; rfl
-    rw [hu', star_smul, smul_dotProduct, smul_dotProduct, hωω, ← hc]
-    simp only [smul_eq_mul, mul_one]
-    ring
-  · -- Excited eigenvector: orthogonal to `Ω` and at energy at least `E₀ + Δ`.
-    have horth : star u ⬝ᵥ ω = 0 := by
+  by_cases horth : star u ⬝ᵥ ω = 0
+  · -- Orthogonal to `Ω`, hence at energy at least `E₀ + Δ`.
+    rw [hinner, horth, star_zero, norm_zero] at hgk
+    rw [horth, spectralCutoff_eq_zero_of_le_abs p (hδΔ.trans (le_abs.mpr (.inl (by linarith))))]
+    simp
+  · -- Not orthogonal to `Ω`, hence at energy `E₀`, and `b k = ⟨Ω, b k⟩ Ω`.
+    have hlam : (lam : ℂ) = E₀ := by
       have h1 : star (H *ᵥ u) ⬝ᵥ ω = star u ⬝ᵥ (H *ᵥ ω) := by
         rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, hH.eq]
-      rw [hHu, hHΩ, star_smul, smul_dotProduct, dotProduct_smul] at h1
-      have hlc : star (lam : ℂ) = lam := Complex.conj_ofReal lam
-      rw [hlc, smul_eq_mul, smul_eq_mul] at h1
-      have : ((lam : ℂ) - E₀) * (star u ⬝ᵥ ω) = 0 := by rw [sub_mul, h1, sub_self]
-      rcases mul_eq_zero.mp this with h | h
-      · exact absurd (by exact_mod_cast sub_eq_zero.mp h) hlam
-      · exact h
-    have hgap' : Δ ≤ lam - E₀ := by
-      rw [hinner, horth, star_zero, norm_zero] at hgk
-      linarith
-    have hcut : spectralCutoff p δ (lam - E₀) = 0 :=
-      spectralCutoff_eq_zero_of_le_abs p (by
-        rw [abs_of_nonneg (by linarith)]; linarith)
-    rw [hcut, horth]; simp
+      rw [hHu, hHΩ, star_smul, smul_dotProduct, dotProduct_smul, Complex.star_def,
+        Complex.conj_ofReal] at h1
+      exact smul_left_injective ℂ horth h1
+    rw [Complex.ofReal_inj] at hlam
+    have h1 : ‖⟪Ω, b k⟫_ℂ‖ = ‖Ω‖ * ‖b k‖ := by
+      have hle := norm_inner_le_norm (𝕜 := ℂ) Ω (b k)
+      rw [hΩ, hbk, one_mul] at hle ⊢
+      rw [hlam, sub_self] at hgk
+      nlinarith only [hle, nonpos_of_mul_nonpos_right hgk hΔ, norm_nonneg ⟪Ω, b k⟫_ℂ]
+    obtain ⟨a, -, ha⟩ := (norm_inner_eq_norm_iff (norm_ne_zero_iff.mp (by simp [hΩ]))
+      (norm_ne_zero_iff.mp (by simp [hbk]))).mp h1
+    rw [show u = a • ω from congrArg WithLp.ofLp ha, hlam, sub_self, spectralCutoff_zero p hδ,
+      star_smul, smul_dotProduct, smul_dotProduct, hωω, ← hc]
+    simp [mul_comm]
 
 /-! ### The centered filtered terms -/
 

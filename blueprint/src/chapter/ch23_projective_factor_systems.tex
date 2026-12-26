@@ -49,12 +49,16 @@
     \end{align}
 \end{lemma}
 
-\begin{proof}\leanok\uses{def:projective_rep}
-    Expanding $\rho(g)\,(\rho(h)\rho(k))$ and
-    $(\rho(g)\rho(h))\rho(k)$ with the projective multiplication law
-    (\ref{eq:symmetry_projective_law}) and equating the results by matrix
-    associativity relates the scalar factors; since $D > 0$, cancelling the
-    invertible matrix factor gives (\ref{eq:symmetry_cocycle_identity}).
+\begin{proof}\leanok
+    \uses{def:projective_rep}
+    Expand $\rho(g)\rho(h)\rho(k)$ in two ways by (\ref{eq:symmetry_projective_law}); along an arrow with the
+    scalar $z$ the source is $z$ times the target:
+    \begin{tnmath}
+        \[ \diagram{ \rho(g)\rho(h)\rho(k) & \rho(gh)\rho(k) \\ \rho(g)\rho(hk) & \rho(ghk) \\
+        \omega(g,h) \wire (1,2), (2,2) \\ \omega(gh,k) : right \wire (2,2), (2,1) \\
+        \omega(h,k) : left \wire (1,2), (1,1) \\ \omega(g,hk) : below \wire (1,1), (2,1) } \]
+    \end{tnmath}
+    As $D>0$, $\rho(ghk)$ cancels.
 \end{proof}
 
 \begin{lemma}[A projective factor system is a cocycle]
@@ -94,11 +98,10 @@
     Let $G$ act trivially on $\C^{\times}$.
     A scalar 2-cochain $\omega$ is a \emph{coboundary} if there exists
     $\varphi \colon G \to \C^{\times}$ such that, for all $g,h \in G$,
-    \begin{align}
+    \begin{align*}
         \omega(g,h)
          & =\varphi(g)\varphi(h)\varphi(gh)^{-1}.
-        \label{eq:symmetry_coboundary}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[The trivial action on scalar coefficients]
@@ -123,11 +126,10 @@
         lem:scalar_cohomology_trivial_action}
     Let $G$ act trivially on $\C^{\times}$. The second cohomology group
     is the quotient
-    \begin{align}
+    \begin{align*}
         H^2(G,\C^{\times})
          & :=Z^2(G,\C^{\times})/B^2(G,\C^{\times})
-        \label{eq:symmetry_h2_quotient}
-    \end{align}
+    \end{align*}
     of $2$-cocycles by coboundaries. The \emph{class} $[\omega]$ of a
     $2$-cocycle $\omega$ is its image in this quotient.
 \end{definition}
@@ -169,18 +171,13 @@
     where $1(g,h)=1$ for all $g,h$.
     Equivalently, $\omega_1$ and $\omega_2$ have the same image in
     $C^2(G,\C^\times)/B^2(G,\C^\times)$, where $C^2$ is the group of all
-    scalar two-cochains and $B^2$ its subgroup of coboundaries. This quotient
-    includes arbitrary cochains, not only cocycles.
+    scalar two-cochains and $B^2$ its subgroup of coboundaries.
 \end{lemma}
 
-\begin{proof}\leanok\uses{def:is_coboundary, def:cohomologous_to}
-    Dividing both sides of (\ref{eq:symmetry_cohomologous}) by
-    $\omega_2(g,h)$ and reordering the factors of
-    $\varphi(g)\varphi(h)\varphi(gh)^{-1}$ in the commutative group
-    $\C^\times$ identify $\omega_1\omega_2^{-1}$ as a coboundary; for
-    $\omega_2=1$ the ratio reduces to $\omega_1$ itself.
-    Equality in the quotient by $B^2$ is exactly membership of
-    $\omega_1\omega_2^{-1}$ in $B^2$.
+\begin{proof}\leanok
+    \uses{def:is_coboundary, def:cohomologous_to}
+    Divide (\ref{eq:symmetry_cohomologous}) by $\omega_2(g,h)$ and reorder the factors in $\C^\times$.
+    Equality modulo $B^2$ is membership of $\omega_1\omega_2^{-1}$ in $B^2$.
 \end{proof}
 
 \begin{lemma}[Coboundary changes preserve the cocycle equation]%
@@ -232,15 +229,10 @@
 \begin{proof}\leanok
     \uses{def:is_coboundary, def:cohomologous_to, def:is_cocycle,
         thm:coboundary_iff_cohomologous_one}
-    Since $\C^\times$ is commutative,
-    (\ref{eq:mpug_h2_cocycle_comparison}) is obtained from the cocycle
-    equation by interchanging the two factors on each side.
-    By Lemma~\ref{thm:coboundary_iff_cohomologous_one},
-    $\omega_1\sim\omega_2$ holds when $\omega_1\omega_2^{-1}$ is a
-    coboundary. In additive notation this ratio is the difference of the
-    corresponding cochains, so the quotient criterion for $\pi$ gives
-    (\ref{eq:mpug_h2_class_comparison}). The statement for families follows
-    pointwise.
+    As $\C^\times$ is commutative, the two cocycle equations agree. By
+    Lemma~\ref{thm:coboundary_iff_cohomologous_one}, $\omega_1\sim\omega_2$ exactly when
+    $\omega_1\omega_2^{-1}$, additively the difference, is a coboundary, which is the quotient criterion for
+    $\pi$. Families are compared pointwise.
 \end{proof}
 
 \begin{lemma}[Every class has a scalar cocycle representative]
@@ -254,11 +246,10 @@
     (\ref{eq:mpug_h2_class_comparison}), this identifies the group
     $H^2(H,\C^\times)$ of \cite[lines~1927--1931]{FrancoRubio2025MPUGauging}
     with the scalar $2$-cocycles modulo $\sim$:
-    \begin{align}
+    \begin{align*}
         Z^2(G,\C^\times)/{\sim}
          & \simeq H^2\bigl(G,\C^\times_{\mathrm{triv}}\bigr).
-        \label{eq:mpug_h2_equivalence}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -330,13 +321,10 @@
     pair $g,h$, then $\omega$ has a non-trivial class.
 \end{lemma}
 
-\begin{proof}\leanok\uses{thm:comm_phase_invariant, thm:trivial_class}
-    The trivial cocycle has commutator phase $1$ at every pair, so by
-    Lemma~\ref{thm:comm_phase_invariant} and
-    (\ref{eq:symmetry_comm_phase_invariance}), any cocycle cohomologous to it
-    has $\beta=1$ at every commuting pair. Contrapositively,
-    $\beta_\omega(g,h)\neq 1$ for one commuting pair forces $\omega$ to be
-    non-cohomologous to the trivial cocycle.
+\begin{proof}\leanok
+    \uses{thm:comm_phase_invariant, thm:trivial_class}
+    By Lemma~\ref{thm:comm_phase_invariant} and (\ref{eq:symmetry_comm_phase_invariance}), a cocycle
+    cohomologous to the trivial one has phase $1$ at every commuting pair.
 \end{proof}
 
 \begin{lemma}[The commutator phase of a cocycle is a bicharacter]
@@ -363,9 +351,8 @@
 
 \begin{proof}\leanok
     \uses{def:comm_phase, def:is_cocycle}
-    The cocycle equation at $(g,e,e)$ and $(e,e,g)$ gives the values at the
-    identity. For (\ref{eq:symmetry_comm_phase_bicharacter}), the cocycle
-    equation at $(g,h,k)$, $(h,g,k)$ and $(h,k,g)$ reads
+    For the values at the identity use the cocycle equation at $(g,e,e)$ and $(e,e,g)$. At $(g,h,k)$, $(h,g,k)$
+    and $(h,k,g)$, with $hg=gh$ and $kg=gk$, it reads
     \begin{align}
         \omega(g,h)\omega(gh,k) & =\omega(g,hk)\omega(h,k),
         \notag                                              \\
@@ -374,11 +361,8 @@
         \omega(h,k)\omega(hk,g) & =\omega(h,gk)\omega(k,g),
         \notag
     \end{align}
-    using $hg=gh$ and $kg=gk$. Dividing the first by the third and
-    substituting the second for $\omega(h,gk)$ gives
-    $\omega(g,hk)/\omega(hk,g)
-        =\omega(g,h)\omega(g,k)/(\omega(h,g)\omega(k,g))$. Antisymmetry gives
-    the first argument, and induction on $n$ gives the powers.
+    so $\omega(g,hk)/\omega(hk,g)=\omega(g,h)\omega(g,k)/(\omega(h,g)\omega(k,g))$. Antisymmetry gives the
+    first argument, and induction the powers.
 \end{proof}
 
 \begin{lemma}[No one-dimensional eigenspace for a commutant of a non-trivial
@@ -420,23 +404,14 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:mpug_h2_trivial_coefficients, thm:stampfli_unconditional_derivation_norm}
-    Assume the first condition and write $V_g=c_gW_gU_g$ with
-    $\|W_g-\Id\|\le\varepsilon$. The eigenvalues of $W_g$ have arguments of modulus
-    at most $\frac{\pi}{2}\varepsilon$. Let $a_g$ be the mean of these arguments, so
-    that $e^{iDa_g}=\det W_g$ and $|a_g|\le\frac{\pi}{2}\varepsilon$. Replace $U_g$
-    by $c_ge^{ia_g}U_g$, which does not change the class of the factor system. Now
-    $\det U_g=\det V_g$ for all $g$, so the $D$-th powers of the two factor systems
-    agree and their ratio at $(g,h)$ is $e^{i\theta}$ with $D\theta\in2\pi\mathbb Z$.
-    Before the change by the phases $e^{ia_g}$ this ratio differs from $1$ by at
-    most $3\varepsilon$, so one can take
-    $|\theta|\le\frac{\pi}{2}(3\varepsilon)+3\cdot\frac{\pi}{2}\varepsilon
-        =3\pi\varepsilon$.
-    Hence $D|\theta|<2\pi$ and $\theta=0$.
+    Under~(1) write $V_g=c_gW_gU_g$ with $\|W_g-\Id\|\le\varepsilon$, and let $a_g$ be the mean of the arguments of
+    the eigenvalues of $W_g$, so $|a_g|\le\frac{\pi}{2}\varepsilon$ and $e^{iDa_g}=\det W_g$. Replacing $U_g$ by
+    $c_ge^{ia_g}U_g$ keeps the class and makes $\det U_g=\det V_g$. So the factor systems have a ratio
+    $e^{i\theta(g,h)}$ with $D\theta\in2\pi\mathbb Z$, and without the $e^{ia_g}$ it is within $3\varepsilon$ of
+    $1$. One can take
+    $|\theta|\le\frac{\pi}{2}(3\varepsilon)+3\cdot\frac{\pi}{2}\varepsilon=3\pi\varepsilon<2\pi/D$, so $\theta=0$.
 
-    Under the second condition put $W=V_gU_g^\dagger$. Then
-    $\|WR-RW\|\le\varepsilon$ for every unitary $R$. By
-    Theorem~\ref{thm:stampfli_unconditional_derivation_norm} there are a scalar $c$ and a unitary $R$ with
-    $\|WR-RW\|=2\|W-c\Id\|$, so $\|W-c\Id\|\le\varepsilon/2$. Since $\|W\|=1$, also
-    $\bigl|1-|c|\bigr|\le\varepsilon/2$, and
-    $\|W-\frac{c}{|c|}\Id\|\le\varepsilon$. This is the first condition.
+    Under~(2), $W=V_gU_g^\dagger$ satisfies $\|WR-RW\|\le\varepsilon$ for every unitary $R$, so
+    $\|W-c\Id\|\le\varepsilon/2$ for a scalar $c$ (Theorem~\ref{thm:stampfli_unconditional_derivation_norm}).
+    Then $\bigl|1-|c|\bigr|\le\varepsilon/2$, and $\|W-\frac{c}{|c|}\Id\|\le\varepsilon$, which is~(1).
 \end{proof}

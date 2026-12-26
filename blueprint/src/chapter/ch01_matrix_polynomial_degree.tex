@@ -17,12 +17,9 @@ support the parameter interpolation in
     \[
         \deg_+ (AB)_{jk}\leq a+b.
     \]
-    No commutativity of $R$ is required.
 \end{lemma}
 \begin{proof}\leanok
-    Each entry is the finite sum $\sum_{i\in I}A_{ji}B_{ik}$.
-    The degree of a sum is at most the largest degree of its terms,
-    and the degree of a product is at most the sum of the degrees.
+    The degree of $\sum_{i\in I}A_{ji}B_{ik}$ is at most the largest $\deg_+A_{ji}+\deg_+B_{ik}$.
 \end{proof}
 
 \begin{lemma}[Degree under matrix powers]
@@ -40,7 +37,7 @@ support the parameter interpolation in
     \uses{lem:matrix_polynomial_degree_mul}
     The identity matrix has constant entries. Induction on $r$, using
     $A^{r+1}=A^rA$ and Lemma~\ref{lem:matrix_polynomial_degree_mul},
-    gives the assertion. Empty index sets are included.
+    gives the assertion.
 \end{proof}
 
 \begin{lemma}[Degree after evaluation of a scalar polynomial]
@@ -53,13 +50,9 @@ support the parameter interpolation in
     \[
         \deg_+\bigl(P(A)_{ij}\bigr)\leq (\deg_+P)d.
     \]
-    The coefficient matrices of $A$ need not commute.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:matrix_polynomial_degree_pow}
-    Expand $P(A)=\sum_{r=0}^{\deg_+P}p_rA^r$.
-    Multiplication by the scalar coefficient $p_r$ does not increase
-    degree. Each summand has degree at most $rd\leq(\deg_+P)d$ by
-    Lemma~\ref{lem:matrix_polynomial_degree_pow}; the same bound holds
-    for their sum.
+    In $P(A)=\sum_{r=0}^{\deg_+P}p_rA^r$ each term has degree at most $rd\leq(\deg_+P)d$ by
+    Lemma~\ref{lem:matrix_polynomial_degree_pow}.
 \end{proof}

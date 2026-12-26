@@ -15,27 +15,29 @@
         p_a&\ge0, & \sum_a p_a&=1, & S(\rho)&=H(p).
     \end{align*}
     This single distribution has the following property for every real
-    $\delta<1$, every subspace $S\subseteq\C^\sigma$, and every integer $R\ge0$:
+    $\delta$, every subspace $S\subseteq\C^\sigma$, and every integer $R\ge0$:
     if $\dim S\le R$ and $S$ is $\delta$-viable for $UG$, then
     \begin{align}
         \sum_{\substack{0\le a<|\sigma|\\R\le a}}p_a&\le\delta.
         \label{eq:unit_cut_spectral_tail}
     \end{align}
-    The distribution is determined before the choices of $\delta,S,R$.
     This is the finite-dimensional spectral step in
     \cite[proof of Theorem~4.9]{Arad2016RigorousRG}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:viable_leading_marginal_mass, thm:entropy_ordered_eigenvalues}
-    Positivity of $CC^\dagger$ gives $p_a\ge0$, while
-    $\tr(CC^\dagger)=\|\psi\|^2=1$ gives normalization.
-    The spectral entropy identity gives $S(\rho)=H(p)$.
-    The leading-marginal-mass estimate and monotonicity of the Ky Fan sums give
-    $\sum_{a<R}p_a\ge1-\delta$; subtract this inequality from the total mass.
+    Here $\tr(CC^\dagger)=\|\psi\|^2=1$, and the spectral entropy identity gives $S(\rho)=H(p)$. By the
+    leading-marginal-mass estimate and monotonicity of Ky Fan sums $\sum_{a<R}p_a\ge1-\delta$.
 \end{proof}
 
-\begin{theorem}[The actual regional marginal in tensor coordinates]
+\begin{tntensors}
+    \tndeclare{\psi}{state, green, wide=2}
+    \tndeclare{\bar\psi}{state, green, down, wide=2}
+    \tndeclare{C,C^\dagger}{gate, yellow}
+    \tndeclare{P}{gate, violet}
+    \tndeclare{\rho}{gate, green, wide=2}
+\end{tntensors}
+\begin{theorem}[The regional marginal in tensor coordinates]
     \label{thm:actual_region_split_entropy}
     \lean{Submodule.actualRegionSplit_marginal_and_entropy}
     \leanok
@@ -48,24 +50,21 @@
     $\C^\beta\otimes\C^\sigma$ by separating the exterior coordinates,
     and then with $\C^\sigma\otimes\C^\beta$ by exchanging tensor factors.
     For an arbitrary vector $\psi$, let $C$ be its coefficient matrix in
-    these coordinates. Then
-    \begin{align}
-        C_{ab}&=\psi(a\cup b), &
-        CC^\dagger&=\tr_{J^c}\ketbra{\psi}{\psi}, &
-        S(CC^\dagger)&=S(\rho_J).
-        \label{eq:actual_region_split_entropy}
-    \end{align}
-    Here $a\cup b$ is the full configuration with restrictions $a,b$, and
-    $\rho_J=\tr_{J^c}\ketbra{\psi}{\psi}$.
-    Neither normalization nor a nonempty region is assumed.
+    these coordinates, that is, $C_{ab}=\psi(a\cup b)$ by
+    Theorem~\ref{thm:tensor_exchange_product_coordinates}, where $a\cup b$ is the
+    full configuration with restrictions $a,b$. With
+    $\rho_J=\tr_{J^c}\ketbra{\psi}{\psi}$,
+    \begin{tnmath}
+        \begin{equation} \psi = \tn[up={a,b}]{ \psi & } = \tn[up={a,b}]{ C & | \\ \cup & } , \qquad
+            CC^\dagger = \tn{ C \\ C^\dagger } = \tn[trace=y_2]{ \psi & \\ \bar\psi & } = \rho_J , \qquad S(CC^\dagger)=S(\rho_J) . \label{eq:actual_region_split_entropy} \end{equation}
+    \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{thm:tensor_exchange_product_coordinates, thm:complementary_reduced_ranks}
-    Tensor exchange gives $C_{ab}=\psi(a\cup b)$.
-    Thus $(CC^\dagger)_{aa'}=\sum_b\psi(a\cup b)\overline{\psi(a'\cup b)}$,
-    which is precisely the partial trace. Equality of the matrices gives
-    equality of their entropies.
+    Tensor exchange gives $C_{ab}=\psi(a\cup b)$, and
+    $(CC^\dagger)_{aa'}=\sum_b\psi(a\cup b)\overline{\psi(a'\cup b)}$ is the partial
+    trace.
 \end{proof}
 
 \begin{theorem}[Projection matrix onto a coordinate extension]
@@ -78,16 +77,10 @@
     matrix onto the coordinate extension
     $S\otimes\C^\beta\subseteq\C^{\sigma\times\beta}$ is $P_S\otimes\Id_\beta$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:star_projection_matrices}
-    For any $w\in\C^{\sigma\times\beta}$, the vector
-    $u=(P_S\otimes\Id_\beta)w$ has slices $u(\cdot,b)=P_S w(\cdot,b)\in S$ for
-    every $b\in\beta$, so $u\in S\otimes\C^\beta$. For every
-    $z\in S\otimes\C^\beta$, each slice $z(\cdot,b)\in S$ is orthogonal to
-    $w(\cdot,b)-P_S w(\cdot,b)$, hence $\braket{w-u}{z}=0$. Therefore
-    $P_S\otimes\Id_\beta$ acts as the orthogonal projection onto
-    $S\otimes\C^\beta$.
+    The vector $u=(P_S\otimes\Id_\beta)w$ has slices $P_S w(\cdot,b)\in S$, and the slices of $w-u$ are
+    orthogonal to $S$, so $w-u\perp S\otimes\C^\beta$.
 \end{proof}
 
 \begin{theorem}[Mixed-state spectral distribution and Ky Fan bound from viable subspaces]
@@ -115,37 +108,27 @@
         \sum_{\substack{0\le a<|\sigma|\\R\le a}}p_a&\le\delta.
         \label{eq:mixed_cut_spectral_tail}
     \end{align}
-    This extends Theorem~\ref{thm:unit_cut_spectral_probability} to arbitrary
-    density matrices supported on $G$ and supplies the mixed-state spectral
-    step in \cite[proof of Theorem~4.9]{Arad2016RigorousRG} via Ky Fan's
+    This is Theorem~\ref{thm:unit_cut_spectral_probability} for
+    density matrices supported on $G$, the mixed-state spectral step in \cite[proof of Theorem~4.9]{Arad2016RigorousRG} via Ky Fan's
     principle \cite[Chapter~3, Lemma~3.1]{Wolf2012Quantum}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:entropy_ordered_eigenvalues, thm:viable_coordinates,
         thm:star_projection_matrix_prod_ext, thm:trace_star_projection_matrix,
         thm:ky_fan_upper_bound, thm:ky_fan_eigenvalue_tail}
-    Positivity and unit trace pass to $\rho_\sigma$, giving $p_a\ge0$,
-    $\sum_a p_a=1$, and $S(\rho_\sigma)=H(p)$. Put $P=P_S$ and
-    $Q=(P\otimes\Id_\beta)_{c,c}$. Partial-trace duality yields
-    $\tr(P\rho_\sigma)=\tr(Q\rho)$, and
-    Theorem~\ref{thm:star_projection_matrix_prod_ext} identifies $Q$ in cut
-    coordinates with the orthogonal projection onto $S\otimes\C^\beta$.
-    Expanding $\re\tr(Q\rho)$ in an orthonormal eigenbasis $\{v_k\}$ of $\rho$
-    with eigenvalues $\{\lambda_k\}$ gives
+    Positivity and trace pass to $\rho_\sigma$. By Theorem~\ref{thm:star_projection_matrix_prod_ext},
+    $Q=(P\otimes\Id_\beta)_{c,c}$, $P=P_S$, is the projection onto $S\otimes\C^\beta$ in
+    \begin{tnmath}
+        \[ \tr(P\rho_\sigma) = \tn[trace=y]{ P & | \\ \rho & } = \tr(Q\rho). \]
+    \end{tnmath}
+    In an orthonormal eigenbasis $\{v_k\}$ of $\rho$, with the coordinate isometry $U_c$ of $c$,
     \begin{align}
         \re\tr(P\rho_\sigma)
-        &=\sum_k \lambda_k\,\|P_{S\otimes\C^\beta}(U_c v_k)\|^2,
+        &=\sum_k \lambda_k\,\|P_{S\otimes\C^\beta}(U_c v_k)\|^2.
         \notag
     \end{align}
-    where $U_c:\C^\alpha\to\C^{\sigma\times\beta}$ is the coordinate isometry
-    induced by $c$. Every eigenvector with $\lambda_k\neq0$ lies in
-    $\ran(\rho)\subseteq G$, so $\delta$-viability gives
-    $\|P_{S\otimes\C^\beta}(U_c v_k)\|^2\ge1-\delta$ and hence
-    $\re\tr(P\rho_\sigma)\ge1-\delta$. Since
-    $\re\tr(P)=\dim_{\C} S$ by Theorem~\ref{thm:trace_star_projection_matrix},
-    Theorem~\ref{thm:ky_fan_upper_bound} and monotonicity of the Ky Fan sums give
-    $\re\tr(P\rho_\sigma)\le\sum_{a<R}p_a$. Subtracting $1-\delta\le\sum_{a<R}p_a$ from
-    $\tr(\rho_\sigma)=1$ via Theorem~\ref{thm:ky_fan_eigenvalue_tail} yields
-    the second inequality in~(\ref{eq:mixed_cut_spectral_tail}).
+    If $\lambda_k\neq0$, then $v_k\in G$ and $\|P_{S\otimes\C^\beta}(U_c v_k)\|^2\ge1-\delta$. So
+    $1-\delta\le\re\tr(P\rho_\sigma)\le\sum_{a<R}p_a$ by Theorems~\ref{thm:trace_star_projection_matrix}
+    and~\ref{thm:ky_fan_upper_bound}, as $\tr P=\dim_{\C}S\le R$. The tail is
+    Theorem~\ref{thm:ky_fan_eigenvalue_tail}.
 \end{proof}

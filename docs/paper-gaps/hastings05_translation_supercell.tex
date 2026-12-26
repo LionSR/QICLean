@@ -46,12 +46,14 @@ sector, and choosing $\vec x'$ to place the second site at a distance of order
 the linear size of the system makes the commutator exponentially small in that
 size (lines 1634--1641).
 
-\section{The former restriction}
-The first formalization did not derive the supercell from the momenta. It
-assumed directly a subgroup $S$ of the symmetry group whose site permutations
-$P_g$ leave every ground vector unchanged, $P_gv=v$ for $g\in S$ and $v$ in
-the ground space, which is the conclusion of lines 1626--1630. From this it
-proved, for covariant terms $H_{g\cdot k}=P_gH_kP_g^\dagger$ and an invariant
+The commutator bound is proved both by the supercell argument for momenta of
+bounded denominator and, in Section~\ref{sec:hastings05_translation_arbitrary},
+without any condition on the momenta.
+
+\section{The supercell argument}
+Let $S$ be a subgroup of the symmetry group whose site permutations $P_g$ leave
+every ground vector unchanged, $P_gv=v$ for $g\in S$ and $v$ in the ground
+space. For covariant terms $H_{g\cdot k}=P_gH_kP_g^\dagger$ and an invariant
 Hamiltonian,
 \begin{align}
     PM_{g\cdot j}P & =PM_jP,
@@ -63,15 +65,9 @@ and, in the setting of eq.~\texttt{blecm}, the decay of the low-energy
 commutator at any separation $l$ of the supports of $H_i$ and
 $H_{g\cdot j}$.\footnote{\leanid{ManyBody.groundCompression_sitePermOp_conj},
     \leanid{ManyBody.groundCompression_commutator_eq_of_mem_supercell},
-    \leanid{ManyBody.norm_groundCompression_commutator_le_of_mem_supercell}
-    in \doclink{QICLean/ManyBody/Hamiltonian/Translation}, and
+    \leanid{ManyBody.norm_groundCompression_commutator_le_of_mem_supercell} and
     \leanid{ManyBody.norm_groundCompression_commutator_le_of_supercell_separation}
     in \doclink{QICLean/ManyBody/Hamiltonian/Translation}.}
-These results still take $S$ as a hypothesis; they are the steps of the
-argument below.
-
-\section{Removing the supercell assumption}
-The restriction was removed in two steps.
 
 \emph{The supercell from the momenta.} For an abelian group $G$, such as the
 translations of a lattice, the operators $P_g$ commute with an invariant $H$
@@ -130,7 +126,7 @@ under $H$ satisfies
 \end{align}
 and the
 low-energy commutator of the $M_i$ obeys eq.~\texttt{blecm} directly
-(lines 1555--1601). This is formalized. Each $M_i$ acts on a set $K_i\ni i$ of
+(lines 1555--1601). Each $M_i$ acts on a set $K_i\ni i$ of
 diameter at most $R'$; with covariant truncations, $s_{g\cdot k}=g\cdot s_k$,
 one has $M_{g\cdot k}=P_gM_kP_g^\dagger$, so $PM_{g\cdot j}P=PM_jP$ for $g$ in
 the supercell. Eq.~\texttt{blecm} applied to $M_i$ and $M_{g\cdot j}$ then
@@ -146,6 +142,7 @@ At line 1638 the source writes the distance ``between $(\vec x_1,y_2)$ and
 $(\vec x_2+\vec x',y_2)$''; the first site is $(\vec x_1,y_1)$.
 
 \section{Arbitrary momentum denominators}
+\label{sec:hastings05_translation_arbitrary}
 
 Lines 1644--1654 assert exponential smallness even when the momentum
 denominators grow with the system size, but omit the proof. A

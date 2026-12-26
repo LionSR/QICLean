@@ -7,7 +7,7 @@ ground space and bounds the commutators of these compressions by the
 distance between the supports. This chapter chooses a basis of the ground
 space in which the compressions are nearly diagonal, with off-diagonal parts
 summable over the terms. Theorem~\ref{thm:hastings_tree_full_counterexample}
-formalizes the tree counterexample to the unrestricted bound in
+is a counterexample on a tree to the unrestricted bound in
 \cite[Appendix B]{Hastings2006Solving}.
 
 
@@ -66,6 +66,10 @@ and the basis bounds below are the corrected statements under
     with entries $D_{cv}=\delta_{v,c}-a\delta_{v,p(c)}$.
     Its associated difference is $f(c)-af(p(c))$.
     \cite[Section~2]{gap:hastings05_tree_basis_counterexample}.
+    For $b=2$ and $L=3$ the tree and its depth profile are
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ \wire (0,4), (-4,3) \\ \wire (0,4), (4,3) \\ \wire (4*k,3), (4*k-2,2) \for k=-1..1 \where k*k=1 \\ \wire (4*k,3), (4*k+2,2) \for k=-1..1 \where k*k=1 \\ \wire (4*k-2,2), (4*k-3,1) \for k=-1..2 \\ \wire (4*k-2,2), (4*k-1,1) \for k=-1..2 \\ : point \at (0,4), (-4,3), (4,3) \\ : point \at (4*k-2,2) \for k=-1..2 \\ : point \at (2*k-1,1) \for k=-3..4 \\ 1 : note, right \on (0,4) \\ a : note, right \on (4,3) \\ a^2 : note, right \on (6,2) \\ a^3 : note, right \on (7,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Incidence recurrence and its kernel]
@@ -83,10 +87,8 @@ and the basis bounds below are the corrected statements under
     In this case $t=f(r)$.
 \end{theorem}
 \begin{proof}\leanok
-    In the row sum defining $(Df)(c)$, the two delta terms give $f(c)$
-    and $af(p(c))$. Vanishing forces $f(c)=af(p(c))$; induction on word
-    length gives $f(v)=a^{\operatorname{depth}(v)}f(r)$.
-    Conversely, every multiple of the depth profile satisfies the recurrence.
+    The two delta terms of the row give $f(c)$ and $af(p(c))$. If $f(c)=af(p(c))$ for all $c$, then
+    $f(v)=a^{\operatorname{depth}(v)}f(r)$ by induction on the word length.
 \end{proof}
 
 \begin{theorem}[Squared weight of the depth profile]
@@ -129,9 +131,8 @@ and the basis bounds below are the corrected statements under
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hastings_tree_incidence_kernel, thm:hastings_tree_profile_weight}
-    The profile is a multiple of the kernel vector. Dividing by $\sqrt S$
-    gives squared norm $1$. The root squared coefficient is $1/S\ge63/64$;
-    the squared mass away from the root is $1-1/S$.
+    The profile is the kernel vector divided by $\sqrt S$. Its squared root coefficient is $1/S\ge63/64$, and
+    the rest has mass $1-1/S$.
 \end{proof}
 
 \begin{theorem}[Sizes of the child and parent fibers]
@@ -144,8 +145,7 @@ and the basis bounds below are the corrected statements under
     most $b$ edges.
 \end{theorem}
 \begin{proof}\leanok
-    The child word is the edge label. If the parent is fixed, edges are
-    determined by their final letter, which takes at most $b$ values.
+    The child word labels the edge. Given the parent, the last letter does, with at most $b$ values.
 \end{proof}
 
 \begin{theorem}[Lower bound for the adjoint incidence map]
@@ -165,13 +165,10 @@ and the basis bounds below are the corrected statements under
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hastings_tree_edge_fibers}
-    Write $D^*y=Jy-aPy$, with $(Jy)_v$ the sum over edges with child $v$
-    and $(Py)_v$ the sum over edges with parent $v$.
-    By Theorem~\ref{thm:hastings_tree_edge_fibers}, the first sum has at
-    most one term, so $\|Jy\|_2=\|y\|_2$. Cauchy--Schwarz gives
-    $|(Py)_v|^2\le b\sum_{c:p(c)=v}|y_c|^2$. Summing over $v$ gives
-    $\|Py\|_2\le\sqrt b\|y\|_2$. Apply the reverse triangle inequality,
-    and use $\langle y,DD^*y\rangle=\|D^*y\|_2^2$.
+    Let $D^*y=Jy-aPy$, where $(Jy)_v$ and $(Py)_v$ sum over the edges with child $v$ and with parent $v$. By
+    Theorem~\ref{thm:hastings_tree_edge_fibers} $\|Jy\|_2=\|y\|_2$, and
+    $|(Py)_v|^2\le b\sum_{c:p(c)=v}|y_c|^2$ by Cauchy--Schwarz, so $\|Py\|_2\le\sqrt b\|y\|_2$. Finally
+    $\langle y,DD^*y\rangle=\|D^*y\|_2^2$.
 \end{proof}
 
 \begin{definition}[Vertex Gram matrix and its normalized mode]
@@ -208,15 +205,10 @@ and the basis bounds below are the corrected statements under
     \uses{thm:hastings_tree_adjoint_bound, thm:hastings_tree_incidence_kernel,
         thm:hastings_tree_mode_tail, thm:hastings_tree_profile_weight,
         thm:matrix_support_projection_gap}
-    If $D^*Dx=\mu x$ for $\mu\ne0$ and $x\ne0$, then $Dx\ne0$ and
-    $DD^*(Dx)=\mu Dx$. The edge-space quadratic-form bound gives
-    $(49/64)\|Dx\|_2^2\le\mu\|Dx\|_2^2$. Apply
-    Theorem~\ref{thm:matrix_support_projection_gap} to obtain $A\ge(49/64)P$.
-    The normalization is nonzero because the squared profile weight is at
-    least one. Since $\ker(D^*D)=\ker D$, the incidence recurrence identifies
-    the kernel with the span of the normalized mode. The complementary
-    projection fixes $\psi$ and maps every $x$ to a multiple of $\psi$.
-    By self-adjointness that coefficient is $\langle\psi,x\rangle$.
+    If $D^*Dx=\mu x$ with $\mu\ne0$ and $x\ne0$, then $DD^*(Dx)=\mu Dx\ne0$, and the edge bound gives
+    $(49/64)\|Dx\|_2^2\le\mu\|Dx\|_2^2$. So $A\ge(49/64)P$ by
+    Theorem~\ref{thm:matrix_support_projection_gap}. The kernel $\ker(D^*D)=\ker D$ is $\C\psi$ by the
+    incidence recurrence, so $I-P=|\psi\rangle\langle\psi|$.
 \end{proof}
 
 \begin{definition}[The tree Hamiltonian on hard-core qubits]
@@ -293,9 +285,8 @@ and the basis bounds below are the corrected statements under
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hastings_tree_mode_tail, thm:hastings_tree_vertex_gap, thm:hardcore_sector_energy}
-    The depth mode is real and has unit norm and squared mass at most
-    $1/64$ off the root. Apply the hard-core sector inequality to
-    $A\ge(49/64)(I-|\psi\rangle\langle\psi|)$.
+    The unit vector $\psi$ is real with squared mass at most $1/64$ off the root. Apply the hard-core sector
+    inequality to $A\ge(49/64)(I-|\psi\rangle\langle\psi|)$.
 \end{proof}
 
 \begin{theorem}[The tree Hamiltonian on fixed particle sectors]
@@ -313,9 +304,8 @@ and the basis bounds below are the corrected statements under
 \begin{proof}\leanok
     \uses{thm:hardcore_occupation_preservation, thm:hardcore_number_sector_restriction,
         thm:hastings_tree_vacuum, thm:hardcore_one_particle_lift}
-    The hard-core lift preserves occupation. The zero-particle component
-    is a multiple of the vacuum and the vacuum is annihilated. The
-    one-particle lift applied to $A$ gives $H_LJ=JA$.
+    The hard-core lift preserves occupation and annihilates the vacuum, and on one particle the lift of $A$
+    gives $H_LJ=JA$.
 \end{proof}
 
 \begin{theorem}[Full spectral gap of the Hastings Hamiltonian]
@@ -332,13 +322,9 @@ and the basis bounds below are the corrected statements under
     \uses{thm:hardcore_number_sector_restriction, thm:hastings_tree_sector_actions,
         thm:hardcore_one_particle_coordinates, thm:hastings_tree_vertex_gap,
         thm:hastings_tree_high_sector_energy, thm:hastings_tree_vacuum}
-    For a nonzero eigenvector $x$ with eigenvalue $\mu\ne0$, choose a
-    nonzero component $P_m x$; it satisfies $H_LP_m x=\mu P_m x$.
-    The case $m=0$ is impossible. For $m=1$ write $P_1 x=Jz$; intertwining
-    and injectivity give $Az=\mu z$, so $\mu\ge49/64$. For $m\ge2$,
-    the higher-sector energy bound gives
-    $\mu\|P_m x\|^2\ge(735/2048)\|P_m x\|^2$.
-    The nonzero vacuum gives the zero eigenvalue.
+    If $H_Lx=\mu x$ with $\mu\ne0$, choose $P_mx\ne0$; then $H_LP_mx=\mu P_mx$ and $m\ne0$. For $m=1$ let
+    $P_1x=Jz$; then $Az=\mu z$ and $\mu\ge49/64$. For $m\ge2$ use the bound on higher sectors. The vacuum has
+    energy zero.
 \end{proof}
 
 \begin{definition}[Physical vacuum and depth mode]
@@ -373,13 +359,9 @@ and the basis bounds below are the corrected statements under
     \uses{thm:hardcore_number_sector_restriction, thm:hastings_tree_sector_actions,
         thm:hardcore_one_particle_coordinates, thm:hastings_tree_vertex_gap,
         thm:hastings_tree_high_sector_energy, thm:hastings_tree_vacuum}
-    The vacuum and the mode are annihilated. For $H_Lx=0$ the
-    higher-sector bound forces $P_m x=0$ for every $m\ge2$.
-    The $m=0$ component is a vacuum multiple; for $m=1$
-    the equation $Az=0$ forces $P_1x=Jz$ to be a multiple of $J\psi$.
-    This determines every occupation coordinate of $x$.
-    The vacuum is a normalized basis vector and $\|J\psi\|=1$
-    by the isometry. Their supports are disjoint.
+    Both vectors are annihilated, and orthonormal as $J$ is an isometry and the supports are disjoint. If
+    $H_Lx=0$, then $P_mx=0$ for $m\ge2$ by the bound on higher sectors, and $P_1x=Jz$ with $Az=0$, so
+    $z\in\C\psi$.
 \end{proof}
 
 \section{Low-energy commutators and ground-space bases}
@@ -620,14 +602,10 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_offdiagonal_commutator,def:hastings05_basis_split_projection}
-    The sum of the $m-1$ adjacent gaps of the ordered spectrum is $\rho$,
-    so one gap is at least $\rho/(m-1)$. Split the eigenbasis across this
-    gap into nonempty complementary sets $S$ and $S^c$. The identity
-    $\langle v_a,[A,B]v_c\rangle=(\lambda_a-\lambda_c)\langle v_a,Bv_c\rangle$
-    bounds each cross coefficient; since both sides are proper subsets,
-    $|S|\le m-1$ and $|S^c|\le m-1$, giving at most $(m-1)^2$ cross
-    coefficients. In the same eigenbasis every eigenvalue of
-    $A-\lambda_{\min}(A)1$ lies in $[0,\rho]$.
+    One of the $m-1$ gaps of the ordered spectrum is at least $\rho/(m-1)$; split the eigenbasis there. As
+    $\langle v_a,[A,B]v_c\rangle=(\lambda_a-\lambda_c)\langle v_a,Bv_c\rangle$, each of the at most
+    $(m-1)^2$ cross coefficients is at most $(m-1)\|[A,B]\|/\rho$. The eigenvalues of
+    $A-\lambda_{\min}(A)1$ lie in $[0,\rho]$.
 \end{proof}
 
 \begin{lemma}[A uniform split of a Hermitian family]
@@ -646,11 +624,9 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_spectral_split}
-    Choose a term of maximal spectral spread $\rho$. If $\rho=0$, every
-    term is scalar. Otherwise the selected spectral projection satisfies
-    $\|PD_i(1-P)\|\le\rho$ and
-    $\rho\|PD_i(1-P)\|\le(m-1)^3Cf(i,j)$. Multiplying these estimates and
-    taking square roots proves the result. The reverse block is the adjoint.
+    Choose $D_j$ of maximal spectral spread $\rho$. If $\rho>0$, the projection of
+    Lemma~\ref{thm:hastings05_spectral_split} satisfies $\|PD_i(1-P)\|\le\rho$ and
+    $\rho\|PD_i(1-P)\|\le(m-1)^3Cf(i,j)$; multiply. The other block is the adjoint.
 \end{proof}
 
 \begin{lemma}[Commutators after a spectral split]
@@ -703,11 +679,9 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
     Compression does not increase the operator norm; extension by zero preserves it.
 \end{lemma}
 \begin{proof}\leanok
-    The product of the two bases maps to the full space by $(x,y)\mapsto x+y$.
-    Orthogonality makes the resulting basis orthonormal. Within either subspace
-    its matrix entries equal those of the corresponding compression. Between the
-    two subspaces, $|\langle x,Ay\rangle|\le\|P_KAP_{K^\perp}\|\|x\|\|y\|$;
-    symmetry gives the reversed bound.
+    Within either subspace the matrix entries are those of the compression. Between them
+    $|\langle x,Ay\rangle|\le\|P_KAP_{K^\perp}\|\|x\|\|y\|$, and the reversed bound follows as $A$ is
+    Hermitian.
 \end{proof}
 
 \begin{definition}[Successive square-root decay kernels]
@@ -749,12 +723,9 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
     $k_t(i,j)=e^{-\gamma d(i,j)/2^t}$, with value zero at infinite distance.
 \end{lemma}
 \begin{proof}\leanok
-    Positivity, symmetry and the upper bound by one persist under square roots.
-    The multiplicative triangle inequality persists because
-    $\sqrt{x}\sqrt{y}=\sqrt{xy}$ for $x,y\ge0$.
-    On $[0,1]$, $x\le\sqrt{x}$. The graph triangle inequality gives the initial
-    multiplicative inequality, including infinite distances, and
-    $\sqrt{e^x}=e^{x/2}$ gives the rate at each level.
+    Square roots preserve all three properties, as $\sqrt{x}\sqrt{y}=\sqrt{xy}$, and $x\le\sqrt{x}$ on
+    $[0,1]$. For the graph kernel use the triangle inequality, also for infinite distances, and
+    $\sqrt{e^x}=e^{x/2}$.
 \end{proof}
 
 \begin{definition}[Coefficients of the uniform basis construction]
@@ -788,26 +759,16 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
     \begin{align*}
         |\langle v_a,A_iv_b\rangle|\le D_n(C)\sum_{j\in s}k_{n-1}(i,j).
     \end{align*}
-    No inverse spectral gap or separation of scalar eigenspaces is assumed.
     This constructs the basis in~\cite[lines 1695--1708]{Hastings2006Solving}
     while retaining the compression cross terms~\cite{gap:hastings05_two_dim_ground_basis}.
 \end{lemma}
 \begin{proof}\leanok
-    Fix the total dimension $N=n$. At depth $t$ and current dimension $m$, maintain
-    $t+m\le N$ and commutator coefficient $C_t$ with kernel $k_t$.
-    If $m\le1$ the off-diagonal condition is vacuous. Otherwise $m\ge2$, so
-    $t\le N-2$ and $t+1\le N-1$. A non-scalar family admits a proper binary
-    spectral split with cross-block coefficient $\sqrt{(m-1)^3C_t}$ and kernel
-    $k_{t+1}$. Both compression cross terms give the child coefficient
-    $C_t+2(m-1)^3C_t\le C_{t+1}$. The child dimensions $p,q$ are positive and
-    satisfy $p+q=m$, so both strictly decrease. At every split node,
-    $\sqrt{(m-1)^3C_t}\le D_N(C)$ and $k_{t+1}\le k_{N-1}$.
-    Apply induction on each child, combine their bases, and concatenate their
-    lists with the new anchor. The length is at most
-    $(p-1)+(q-1)+1=m-1$, and the three matrix-element bounds add by
-    Lemma~\ref{thm:hastings05_orthogonal_basis_refinement}.
-    A scalar family terminates in any orthonormal basis, even when its subspace
-    has dimension greater than one.
+    Split recursively, with dimension $m$ at depth $t$, $t+m\le n$, and commutator bound $C_tk_t$, until the
+    family is scalar or $m\le1$. Lemma~\ref{thm:hastings05_uniform_family_split} gives a proper split $p+q=m$ with
+    cross blocks at most $\sqrt{(m-1)^3C_t}\,k_{t+1}\le D_n(C)k_{n-1}$. With these cross terms the compressions
+    have the coefficient $C_t+2(m-1)^3C_t\le C_{t+1}$. Combine the two bases, whose bounds add by
+    Lemma~\ref{thm:hastings05_orthogonal_basis_refinement}, and the lists with the new anchor, of length at most
+    $(p-1)+(q-1)+1=m-1$.
 \end{proof}
 
 \begin{lemma}[A uniform summed ground-space basis bound]
@@ -839,8 +800,7 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
     \end{align}
     The same basis and bound apply to their Gaussian filters for every
     nonnegative variance. All displayed constants are independent of the
-    number of sites when the sphere-growth constants are fixed; no lower bound
-    on a compressed spectral gap and no separation of eigenvalues is assumed. For
+    number of sites when the sphere-growth constants are fixed. For
     $n=2$ the right-hand side is $\sqrt{C}\,|b_0||K_g|S_{\gamma/2,k_g}$.
     Polynomial sphere growth is additional to the source setting, so this is a
     restricted form of (oibu)~\cite{gap:hastings05_geometric_growth_scope}; the
@@ -853,14 +813,10 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
     \uses{thm:hastings05_recursive_uniform_basis,thm:hastings05_blecm_exp,thm:hastings_gaussian_filtered_spectral,
         thm:hastings05_orthogonal_basis_refinement,thm:hastings05_offdiagonal_part,
         thm:hastings05_shell_sum}
-    Normalize the ground-space compressions by $\|h_i\|$, assigning zero to
-    zero terms. Apply the recursive basis theorem, then restore the weights.
-    Its anchor list has at most $n-1$ entries. Each matrix element is bounded
-    by $D_n(C)\|h_i\|$ times the sum of the corresponding graph kernels at
-    rate $\gamma/2^{n-1}$. The norm of the off-diagonal part is at most $n-1$
-    times its largest matrix element. Sum each anchor row using the local
-    norm budget and polynomial sphere growth. Gaussian filtering preserves
-    every ground-space compression.
+    Apply Lemma~\ref{thm:hastings05_recursive_uniform_basis} to the compressions divided by $\|h_i\|$: each
+    matrix element is at most $D_n(C)\|h_i\|$ times a sum of at most $n-1$ graph kernels at rate
+    $\gamma/2^{n-1}$, and the off-diagonal norm at most $n-1$ times the largest. Sum over $i$ by the norm budget
+    and sphere growth. Gaussian filtering preserves the compressions.
 \end{proof}
 
 \begin{lemma}[Ground-space commutator decay for local observables]
@@ -876,8 +832,7 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
     additional polynomial sphere bound
     (\ref{eq:hastings05_polynomial_sphere_scope}). Let $W_i$ be local
     observables, with chosen centres $c_i$ in their supports, support diameter
-    at most $R_W$ and support cardinality at most $v_W$. No Hermiticity
-    assumption on the observables is needed. Put
+    at most $R_W$ and support cardinality at most $v_W$. Put
     $\gamma=\gamma(R,v_R,b_0,\Delta E)$ and
     $C_W=C(R,v_W,b_0,|K_g|,k_g)e^{\gamma(2R_W+1)}$.
     Their ground-space compressions satisfy
@@ -891,14 +846,9 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_blecm_exp,thm:hastings_gaussian_filtered_spectral}
-    Gaussian filter the observables under the original Hamiltonian. This
-    preserves their ground-space compressions. Apply the separated-support
-    low-energy commutator estimate, choosing the Gaussian variance and time
-    window from the original propagation velocity. Each support lies within
-    distance $R_W$ of its chosen centre. Absorbing the two support radii and
-    the integer-distance rounding into the exponential gives the factor
-    $e^{\gamma(2R_W+1)}$. At shorter separations use the elementary norm
-    bound $\|[A,B]\|\le2\|A\|\|B\|$.
+    Gaussian filtering under $H$ preserves the compressions. Apply the commutator estimate for separated
+    supports, with variance and time window from the original velocity; the support radii and the rounding of
+    the distance give $e^{\gamma(2R_W+1)}$. At shorter separations use $\|[A,B]\|\le2\|A\|\|B\|$.
 \end{proof}
 
 \section{Separation in a metric space}
@@ -931,20 +881,16 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
     If every physical distance between $X$ and $Y$ is at least $l$, then
     (\ref{eq:hastings05_growth_free_blecm_graph}) holds with
     $e^{-\gamma m}$ replaced by $e^{-\lambda l}$.
-    No sphere or volume growth hypothesis is required.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_low_energy_commutator}
-    Use the numerical finite-support propagation estimate on the time
-    window $T=m/(4v)$ and choose the second Gaussian parameter $q=T\Delta$.
-    The three exponential errors are bounded by $e^{-\gamma m}$;
-    their coefficients sum to $4|X|+4$. For physical support separation,
-    the interaction graph has support diameter at most two, cardinality
-    bound $S+1$, and site budget $SJ$. Physical separation $l$ gives graph
-    separation at least $\lceil l/R\rceil$.
+    Use the propagation estimate for finite supports with $T=m/(4v)$ and second Gaussian parameter
+    $q=T\Delta$; the three errors are at most $e^{-\gamma m}$ times coefficients of sum $4|X|+4$. The metric
+    interaction graph has support diameter at most two, cardinality bound $S+1$ and site budget $SJ$, and
+    distance $l$ gives graph distance at least $\lceil l/R\rceil$.
 \end{proof}
 
-\begin{lemma}[The source's low-energy commutator for the actual truncated terms]
+\begin{lemma}[The source's low-energy commutator for the truncated terms]
     \label{thm:hastings05_growth_free_metric_blecm}
     \lean{ManyBody.norm_groundCompression_commutator_le_metricBalls,
         ManyBody.norm_groundCompression_metric_truncated_commutator_le}
@@ -959,8 +905,7 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
          & \le(4N_j+4)\|W\|\|B\|e^{2\lambda\rho}e^{-\lambda d(i,j)}.
         \label{eq:hastings05_growth_free_metric_blecm}
     \end{align}
-    In particular, for every initial Gaussian parameter $q$, the actual
-    truncated terms at radius $\rho\ge R$ satisfy this bound with
+    In particular, for every initial Gaussian parameter $q$, the truncated terms at radius $\rho\ge R$ satisfy this bound with
     $\|W\|\|B\|$ replaced by $J^2$. The second Gaussian filter is under
     the original Hamiltonian and is chosen independently of $q$.
     The explicit cardinality is the support factor of
@@ -969,12 +914,9 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_growth_free_blecm_separation,thm:hastings05_metric_filter_properties}
-    Physical support separation is at least $d(i,j)-2\rho$.
-    Interchange $W,B$ in
-    Lemma~\ref{thm:hastings05_growth_free_blecm_separation} so that the
-    prefactor uses the second observable's support, and factor
-    $e^{-\lambda(d(i,j)-2\rho)}=e^{2\lambda\rho}e^{-\lambda d(i,j)}$.
-    The actual truncated terms have the stated support and norm at most $J$.
+    The supports have distance at least $d(i,j)-2\rho$. Apply
+    Lemma~\ref{thm:hastings05_growth_free_blecm_separation} with $W,B$ interchanged. The truncated terms have
+    norm at most $J$.
 \end{proof}
 
 \section{A counterexample to a sharper bound}
@@ -998,11 +940,8 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
     configurations.
 \end{lemma}
 \begin{proof}\leanok
-    Sum the terms: the operators on site $0$ add to zero. The remaining
-    operator is diagonal in the product basis, with diagonal entry
-    $-s_1+\sum_{i\ge2}s_i$ for spins $s_i=\pm\tfrac12$. Each summand is at
-    least $-\tfrac12$, with equality exactly for $s_1=\tfrac12$ and
-    $s_i=-\tfrac12$, $i\ge2$.
+    The operators on site $0$ cancel. The diagonal entries $-s_1+\sum_{i\ge2}s_i$, $s_i=\pm\tfrac12$, are
+    least exactly for $s_1=\tfrac12$ and $s_i=-\tfrac12$, $i\ge2$.
 \end{proof}
 
 \begin{lemma}[The truncated filtered terms equal the original terms]
@@ -1023,11 +962,8 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_low_energy_example_hamiltonian}
-    The non-diagonal part of every $H_i$ acts only on spin~$0$, while $H$
-    is diagonal and independent of that spin. Thus $[H,H_i]=0$ and
-    $e^{itH}H_ie^{-itH}=H_i$. Every pair of sites is at distance at most
-    $m+2\le l_{\mathrm{proj}}-2$, so $H_{\mathrm{loc},i}=H$.
-    The Gaussian measure has total mass one, giving $M_i=H_i$.
+    The non-diagonal part of $H_i$ acts on spin~$0$, and $H$ is diagonal and independent of it, so
+    $[H,H_i]=0$. As distances are at most $m+2\le l_{\mathrm{proj}}-2$, $H_{\mathrm{loc},i}=H$.
 \end{proof}
 
 \begin{lemma}[The compressions fail to commute near site $0$]
@@ -1047,14 +983,10 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_low_energy_example_truncated}
-    On the ground space $S^z_k$ is a scalar for every $k\neq0$, and an
-    operator on site $0$ acts through its $2\times2$ matrix. So $PH_0P$,
-    $PH_1P$ and $PH_2P$ are, up to scalar multiples of $P$, the
-    compressions of $S^x_0+S^y_0$, $-S^x_0$ and $-S^y_0$, and their
-    commutators are $\pm$ the compression of $[S^x_0,S^y_0]=iS^z_0\neq0$. For
-    $i\ge3$, $PH_iP$ is a scalar multiple of $P$. Theorem~
-    \ref{thm:hastings_low_energy_example_truncated} gives the statements
-    for $M_i$.
+    On the ground space $S^z_k$ is a scalar for $k\neq0$. So $PH_0P$, $PH_1P$ and $PH_2P$ are, up to
+    multiples of $P$, the compressions of $S^x_0+S^y_0$, $-S^x_0$ and $-S^y_0$, with commutators $\pm$ that
+    of $[S^x_0,S^y_0]=iS^z_0\neq0$. For $M_i$ use
+    Theorem~\ref{thm:hastings_low_energy_example_truncated}.
 \end{proof}
 
 \section{Hard-core qubits and the positive quadratic lift}
@@ -1063,10 +995,7 @@ Definition~\ref{def:hastings_gaussian_filtered_term}.
 The counterexample to (oibu) on trees \cite{gap:hastings05_tree_basis_counterexample}
 uses hard-core qubits: no bosonic commutation relation holds, and the
 many-body estimates below are derived from the qubit lowerings and the
-particle number alone. This section proves the particle-number identity, the
-positivity of the quadratic lift of a coefficient matrix, and the resulting
-energy bound on the sectors with at least two particles; the tree incidence
-matrix and its one-particle bound are not part of these statements.
+particle number alone.
 
 \begin{definition}[Qubit lowering and particle number]
     \label{def:hardcore_number}
@@ -1098,11 +1027,8 @@ matrix and its one-particle bound are not part of these statements.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:sites_place_at}
-    The first identity is a computation of $2\times2$ matrices. Placement at a site is
-    multiplicative and compatible with adjoints, so $a_v^\dagger a_v$ is
-    $\operatorname{diag}(0,1)$ placed at $v$, the diagonal matrix with entries
-    $\sigma_v$. These entries are $0$ or $1$, so it is a self-adjoint idempotent, and
-    summing over $v$ gives $N$. A projection has norm at most $1$, and
+    Placement is multiplicative and commutes with adjoints, so $a_v^\dagger a_v$ is $\operatorname{diag}(0,1)$
+    placed at $v$, with entries $\sigma_v\in\{0,1\}$. Sum over $v$, and use
     $\lVert a_v\rVert^2=\lVert a_v^\dagger a_v\rVert$.
 \end{proof}
 
@@ -1146,11 +1072,8 @@ matrix and its one-particle bound are not part of these statements.
     $\Lambda_s(1)=\sum_vs_v^\dagger s_v$.
 \end{theorem}
 \begin{proof}\leanok
-    The first identity is the expansion of $s(w)^\dagger s(w)$ as a double sum. Writing
-    $D^\dagger D=\sum_k\overline{D_k}\,D_k^{\mathsf T}$ and using linearity gives the
-    second. A positive semidefinite $A$ is $B^\dagger B$ for some $B$, and then
-    $\Lambda_s(A)$ is a sum of operators $X^\dagger X$. The last identity is the
-    definition at $A_{uv}=\delta_{uv}$.
+    Expand $s(w)^\dagger s(w)$ as a double sum, and use $D^\dagger D=\sum_k\overline{D_k}\,D_k^{\mathsf T}$.
+    A matrix $A\ge0$ is some $B^\dagger B$.
 \end{proof}
 
 \begin{theorem}[A one-particle gap lifts to a many-body inequality]
@@ -1190,15 +1113,11 @@ matrix and its one-particle bound are not part of these statements.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:hardcore_number_diagonal, lem:hardcore_sector_identity}
-    Split $s(w)\varphi=w_rs_r\varphi+\sum_{i\neq r}w_is_i\varphi$. The first term has
-    norm at most $\lVert\varphi\rVert$, since $|w_r|\le1$. By the triangle and
-    Cauchy--Schwarz inequalities the second has norm at most
-    $\tfrac18\cdot\sqrt m\,\lVert\varphi\rVert$. Thus
-    $\lVert s(w)\varphi\rVert\le(1+\sqrt m/8)\lVert\varphi\rVert$, and
-    $1+\sqrt m/8\le\tfrac78\sqrt m$ because $\sqrt m\ge4/3$. Squaring gives the second
-    bound. For the qubit lowerings, Lemma~\ref{lem:hardcore_number_diagonal} gives
-    $\lVert a_r\varphi\rVert\le\lVert\varphi\rVert$ and
-    Lemma~\ref{lem:hardcore_sector_identity} gives the sector identity.
+    In $s(w)\varphi=w_rs_r\varphi+\sum_{i\neq r}w_is_i\varphi$ the first term has norm at most
+    $\lVert\varphi\rVert$, and by Cauchy--Schwarz the second at most
+    $\tfrac18\sqrt m\,\lVert\varphi\rVert$. Now $1+\sqrt m/8\le\tfrac78\sqrt m$, as $\sqrt m\ge4/3$. The
+    qubit lowerings satisfy the hypotheses by Lemmas~\ref{lem:hardcore_number_diagonal}
+    and~\ref{lem:hardcore_sector_identity}.
 \end{proof}
 
 \begin{theorem}[The energy bound on sectors of several particles]
@@ -1255,16 +1174,12 @@ matrix and its one-particle bound are not part of these statements.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:hardcore_number_diagonal}
-    A nonzero entry of $a_v$ changes the input bit at $v$ from $1$ to $0$
-    and leaves all other bits fixed. Expanding the matrix product gives
+    A nonzero entry of $a_v$ changes only the bit at $v$, from $1$ to $0$, so in
     \[
         (a_u^\dagger a_v)_{\sigma\tau}
         =\sum_\eta\overline{(a_u)_{\eta\sigma}}\,(a_v)_{\eta\tau},
     \]
-    so every nonzero summand satisfies $|\sigma|=|\eta|+1=|\tau|$, and
-    linear combinations retain this support. Since $N=\operatorname{diag}(|\sigma|)$
-    and $A_{\sigma\tau}=0$ whenever $|\sigma|\ne|\tau|$, every
-    occupation-preserving matrix $A$ satisfies
+    nonzero summands have $|\sigma|=|\eta|+1=|\tau|$. If $A_{\sigma\tau}=0$ whenever $|\sigma|\ne|\tau|$, then
     \[
         (AN)_{\sigma\tau}=|\tau|\,A_{\sigma\tau}=|\sigma|\,A_{\sigma\tau}=(NA)_{\sigma\tau}.
     \]
@@ -1292,12 +1207,9 @@ matrix and its one-particle bound are not part of these statements.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:hardcore_number_diagonal}
-    The occupation mask selects the diagonal eigenvalue $m$ of $N$.
-    A sum of nonnegative occupation bits is zero only if each bit is zero.
-    For the commutation, the coefficient of $BP_m x$ at $\sigma$ is
-    $\sum_{\tau:\,\operatorname{occ}(\tau)=m}B_{\sigma\tau}x_\tau$.
-    This equals $(Bx)_\sigma$ if $\operatorname{occ}(\sigma)=m$ and is
-    zero otherwise, because $B_{\sigma\tau}$ vanishes between sectors.
+    On the configurations of occupation $m$, $N$ is $m$. The coefficient of $BP_mx$ at $\sigma$ is
+    $\sum_{\tau:\,\operatorname{occ}(\tau)=m}B_{\sigma\tau}x_\tau$, which is $(Bx)_\sigma$ if
+    $\operatorname{occ}(\sigma)=m$ and zero otherwise.
 \end{proof}
 
 \begin{definition}[The one-particle occupation embedding]
@@ -1329,17 +1241,12 @@ matrix and its one-particle bound are not part of these statements.
     $N y=y$ precisely when it is $Jx$ for some $x$.
 \end{theorem}
 \begin{proof}\leanok
-    A sum of bits equals one if and only if one site is occupied. Since
-    $(Jx)(e_v)=x_v$ and $(Jx)(\sigma)=0$ for every other configuration $\sigma$,
+    A sum of bits is one exactly when one site is occupied. As $(Jx)(e_v)=x_v$ and $Jx$ vanishes elsewhere,
     \[
         \sum_\sigma|(Jx)(\sigma)|^2=\sum_v|x_v|^2.
     \]
-    Since $N=\operatorname{diag}(|\sigma|)$, the equation $N y=y$ forces
-    $y_\sigma=0$ unless $\sigma=e_v$ for some $v$, in which case $y=Jx$ with
-    $x_v=y_{e_v}$. Conversely, since $N|e_v\rangle=|e_v\rangle$,
-    \[
-        N(Jx)=\sum_v x_v\,N|e_v\rangle=\sum_v x_v|e_v\rangle=Jx.
-    \]
+    Since $N=\operatorname{diag}(|\sigma|)$, $Ny=y$ means that $y$ vanishes off the $e_v$, that is, $y=Jx$
+    with $x_v=y_{e_v}$.
 \end{proof}
 
 \begin{theorem}[Site lowering and raising on the one-particle coordinates]
@@ -1411,14 +1318,12 @@ matrix and its one-particle bound are not part of these statements.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hastings_tree_edge_fibers}
-    By Theorem~\ref{thm:hastings_tree_edge_fibers}, the child map bijects edges
-    onto nonroot vertices. Hence $\sum_v\sum_{c:p(c)=v}V_c=\sum_c V_c$, which equals
-    $\sum_{v\ne r}V_v$, and therefore
+    By Theorem~\ref{thm:hastings_tree_edge_fibers} the child map is a bijection from edges to nonroot
+    vertices, so
     \[
         \sum_v T_v=\sum_{v\ne r}V_v-\sum_c V_c=\sum_{v\ne r}V_v-\sum_{v\ne r}V_v=0.
     \]
-    The remaining sum counts each edge square once, at its parent, giving
-    $\sum_v h_v=\sum_c d_c^\dagger d_c+\sum_v T_v=H_L$.
+    Each edge square occurs once, at its parent.
 \end{proof}
 
 \begin{theorem}[Hermiticity, support and norm of a local term]
@@ -1438,12 +1343,8 @@ matrix and its one-particle bound are not part of these statements.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hastings_tree_edge_fibers}
-    By Theorem~\ref{thm:hastings_tree_edge_fibers}, a vertex has at most $256$
-    outgoing edges. Their endpoint lowerings,
-    and the placed Pauli fields, belong to the algebra of operators
-    supported at the vertex and its children. Each Pauli field has norm
-    at most one. Each edge square has norm at most $(1+1/128)^2<2$,
-    so the triangle inequality yields $2\cdot256+257=769$.
+    By Theorem~\ref{thm:hastings_tree_edge_fibers} a vertex has at most $256$ outgoing edges. Each edge
+    square has norm at most $(1+1/128)^2<2$ and each Pauli field at most one, and $2\cdot256+257=769$.
 \end{proof}
 
 \begin{definition}[The tree graph metric]
@@ -1473,13 +1374,9 @@ matrix and its one-particle bound are not part of these statements.
     $258$ sites in any such ball for branching number $256$.
 \end{theorem}
 \begin{proof}\leanok
-    Every vertex can be reached from the root by successively adding letters
-    to the empty word. The undirected edges correspond to nonroot vertices:
-    the orientation is recovered from the depths, and the deeper endpoint
-    determines the edge. Thus there is one fewer edge than vertices, and
-    connectedness implies that the graph is a tree. An integer distance
-    at most one is zero or one; these cases give the centre and its graph
-    neighbours. The centre has at most $256$ children and at most one parent.
+    Appending letters reaches every vertex from the root, and every nonroot vertex is the deeper endpoint of
+    one edge. So the graph is connected with one edge fewer than vertices, a tree. A radius-one ball has a
+    centre, at most $256$ children and one parent.
 \end{proof}
 
 \begin{definition}[The interaction on metric balls]
@@ -1539,12 +1436,9 @@ matrix and its one-particle bound are not part of these statements.
 \begin{proof}\leanok
     \uses{thm:hastings_tree_ground_space, thm:hardcore_one_particle_ladder,
         thm:hastings_tree_incidence_kernel, thm:hastings_tree_mode_tail}
-    The two columns are orthonormal and span the ground space.
-    The relations $s_v|\mathrm{vac}\rangle=0$ and
-    $s_v J\psi=\psi_v|\mathrm{vac}\rangle$ determine both columns of
-    $s_v B$. For an edge, $\psi_c-\psi_{p(c)}/128=0$, hence $d_cB=0$
-    and $B^\dagger d_c^\dagger d_cB=0$. Use $X=s+s^\dagger$ and
-    $Y=i(s^\dagger-s)$ and the reality of $\psi_v$ for the field.
+    The orthonormal columns span the ground space, and $s_v|\mathrm{vac}\rangle=0$,
+    $s_vJ\psi=\psi_v|\mathrm{vac}\rangle$. For an edge $\psi_c-\psi_{p(c)}/128=0$, so $d_cB=0$. For the fields
+    use $X=s+s^\dagger$, $Y=i(s^\dagger-s)$ and $\psi_v\in\R$.
 \end{proof}
 
 \begin{theorem}[Compressed terms at the root, internal vertices, and leaves]
@@ -1566,11 +1460,8 @@ matrix and its one-particle bound are not part of these statements.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hastings_tree_compressed_fields, thm:hastings_tree_edge_fibers}
-    An internal vertex has exactly $256$ children, one for each appended
-    letter. They all have amplitude $\psi_v/128$ and depth $j+1$, so
-    their compressed fields sum to $2\psi_v\sigma_{j+1}$.
-    The parent field is omitted at the root and the sum of child fields
-    is empty at a leaf. The edge squares contribute zero in all cases.
+    Edge squares contribute zero. An internal vertex has $256$ children of amplitude $\psi_v/128$ and depth
+    $j+1$, whose fields sum to $2\psi_v\sigma_{j+1}$. The root has no parent field, and a leaf no children.
 \end{proof}
 
 \begin{lemma}[Spectral spread in dimension two]
@@ -1586,10 +1477,8 @@ matrix and its one-particle bound are not part of these statements.
     spread of $A$ is $2r$.
 \end{lemma}
 \begin{proof}\leanok
-    Expanding in an orthonormal eigenbasis shows that $A$ is scalar when its
-    eigenvalues agree. If $A^2=r^2I$, each eigenvalue $\lambda$ obeys
-    $\lambda^2=r^2$. If $r=0$, both eigenvalues are zero. Otherwise equal
-    eigenvalues would make $A$ scalar, so the two values are $r$ and $-r$.
+    By an orthonormal eigenbasis $A$ is scalar if its eigenvalues agree. If $A^2=r^2I$, they are $\pm r$, and
+    for $r\ne0$ both occur, as $A$ is not scalar.
 \end{proof}
 
 \begin{theorem}[Maximal spread of the compressed Hastings interaction]
@@ -1609,11 +1498,9 @@ matrix and its one-particle bound are not part of these statements.
     spread of the compressed local terms. Its spread is $4\psi_r\in[3,4]$.
 \end{theorem}
 \begin{proof}\leanok
-    Each compressed term is Hermitian with zero diagonal. For its
-    off-diagonal entry $z$, the square is $|z|^2I$, so the spread is $2|z|$.
-    The root has $|z|=2\psi_r$. At all other sites, the triangle
-    inequality gives $|z|\le3\psi_v\le3\psi_r/128$, so no other term
-    has a greater spread. The normalized root amplitude is in $[3/4,1]$.
+    A compressed term has zero diagonal and an off-diagonal entry $z$, so its square is $|z|^2I$ and its
+    spread $2|z|$. At the root $|z|=2\psi_r$ with $\psi_r\in[3/4,1]$, elsewhere
+    $|z|\le3\psi_v\le3\psi_r/128$.
 \end{proof}
 
 \begin{lemma}[Two alternating Pauli matrices in any basis]
@@ -1628,11 +1515,9 @@ matrix and its one-particle bound are not part of these statements.
     $Q$ is the preceding-depth Pauli, then $2x+z\ge2/3$.
 \end{lemma}
 \begin{proof}\leanok
-    Write the unitary columns as $(a,b)$ and $(c,d)$ and let
-    $t=\overline{c}b$, $s=\overline{d}a$. The entries are $t+s$ and $i(s-t)$.
-    The row and column norms imply $|t|+|s|=1$. The triangle inequality gives
-    $|t+s|+|s-t|\ge2\max(|t|,|s|)\ge1$. If $y$ is the magnitude for $Q$,
-    then $y\le z+2x$ and $x+y\ge1$. Thus $3(2x+z)\ge2$.
+    For unitary columns $(a,b)$ and $(c,d)$ let $t=\overline{c}b$ and $s=\overline{d}a$. The entries are
+    $t+s$ and $i(s-t)$, and $|t|+|s|=1$, so $|t+s|+|s-t|\ge2\max(|t|,|s|)\ge1$. The magnitude $y$ for $Q$
+    satisfies $y\le z+2x$ and $x+y\ge1$, so $3(2x+z)\ge2$.
 \end{proof}
 
 \begin{theorem}[The last two levels force growth in every basis]
@@ -1648,10 +1533,8 @@ matrix and its one-particle bound are not part of these statements.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:hastings_tree_pauli_basis_bound, thm:hastings_tree_max_spread}
-    There are $256^j$ vertices at depth $j$, each with amplitude
-    $\psi_r(1/128)^j$. Keeping only the last two levels gives
-    $\psi_r 2^{n+1}(2x+z)\ge2^n$ since $\psi_r\ge3/4$.
-    Each operator norm is at least the magnitude of its lower-left entry.
+    At depth $j$ there are $256^j$ vertices of amplitude $\psi_r(1/128)^j$, and a norm is at least the
+    lower-left entry. The last two levels give $\psi_r2^{n+1}(2x+z)\ge2^n$, as $\psi_r\ge3/4$.
 \end{proof}
 
 \begin{theorem}[The Hastings tree counterexample]
@@ -1673,9 +1556,7 @@ matrix and its one-particle bound are not part of these statements.
         thm:hastings_tree_metric_balls, thm:hastings_tree_truncated_filter_exact,
         thm:hastings_tree_compressed_fields, thm:hastings_tree_max_spread,
         thm:hastings_tree_offdiag_growth}
-    The metric interaction has the same Hamiltonian as the hard-core lift.
-    The two ground columns give orthonormal coordinates onto its ground
-    space, so every orthonormal basis is a unitary change of those coordinates.
-    The metric truncation fixes every local term, and the two-level norm
-    bound therefore applies to the actual truncated terms.
+    The metric interaction has the Hamiltonian $H_L$, and its truncation fixes every local term. The columns
+    of $B$ are an orthonormal ground-space basis, so any other is a unitary change of it, and the bound from
+    two levels applies.
 \end{proof}

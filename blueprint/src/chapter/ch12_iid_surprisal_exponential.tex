@@ -1,7 +1,6 @@
 \section{Centered exponential moments of tensor powers}
 
-The scalar product identity gives an exact matrix identity for the
-independent-copy step in \cite[Section~8]{OpenAI2026AreaLaw}.
+The independent-copy step of \cite[Section~8]{OpenAI2026AreaLaw} uses an exact identity.
 
 \begin{theorem}[Centering inside the functional calculus]
   \label{thm:hermitian_centered_exponential_cfc}
@@ -30,15 +29,11 @@ independent-copy step in \cite[Section~8]{OpenAI2026AreaLaw}.
       \rho^{\otimes k}e^{u(-\log\rho^{\otimes k}-sI)}\right]
       &=e^{-us}M_p(u)^k.
   \end{align}
-  The logarithm is assigned the value zero on the kernel. No trace
-  normalization is assumed. Zero copies give the identity on the
+  The logarithm is assigned the value zero on the kernel. Zero copies give the identity on the
   one-dimensional space of empty configurations.
 \end{theorem}
-\begin{proof}
-  \leanok
-  \uses{thm:hermitian_centered_exponential_cfc,thm:surprisal_product_moment}
-  The tensor-power spectral weights are $\prod_jp_{x_j}$. Apply the
-  centered scalar function to this spectral resolution. Extract the
-  factor $e^{-us}$ and apply the product moment identity. Configurations
-  with zero product weight make zero contribution.
+\begin{proof}\leanok
+    \uses{thm:hermitian_centered_exponential_cfc,thm:surprisal_product_moment}
+    The spectral weights of $\rho^{\otimes k}$ are $\prod_jp_{x_j}$. Extract $e^{-us}$ and apply the
+    product moment identity; zero weights contribute zero.
 \end{proof}

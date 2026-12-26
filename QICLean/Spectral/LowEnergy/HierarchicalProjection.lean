@@ -65,14 +65,17 @@ so the residual must be compared with `Ψ_a`. If consecutive normalized vectors 
 most `2 b_j`, the triangle inequality gives distance at most `2 ∑_{j<m} b_j`. This yields
 an accumulated scalar majorant `(ε + 2 ∑_{j<m} b_j)^s`, whose coefficient bound grows like
 `3^{m-1}`. It does not establish the source's smaller recurrence, nor show that a sharper
-argument is impossible. The identification of either majorant with the complete hierarchy
-remains open. The recursion theorems below concern the printed scalar recurrence only.
+argument is impossible. Neither majorant is identified with the deficiencies of the complete
+hierarchy. `QICLean.Spectral.LowEnergy.HierarchyLevels` bounds all levels by a different
+recurrence, measuring every deficiency against `Ψ_a`. The recursion theorems below concern the
+printed scalar recurrence only.
 Documented in
 `docs/paper-gaps/hastings05_hierarchical_projection.tex`.
 
-Not formalized here: the supersite grouping of lines 609–628, the energy bound eq. `hchy` and
-the count of at most `2n` final states (lines 709–730), which the source states with "one may
-show", and the extensions to higher dimensions (lines 745–756).
+The energy bound eq. `hchy` and the count of at most `2n` final states (lines 709–730), which
+the source states with "one may show", are in `QICLean.Spectral.LowEnergy.HierarchyEnergy`. Not
+formalized here: the supersite grouping of lines 609–628 and the extensions to higher
+dimensions (lines 745–756).
 
 ## Main statements
 
@@ -169,7 +172,7 @@ theorem norm_sub_mul_sq_le_of_isStarProjection {P : Matrix ι ι ℂ} (hP : IsSt
       ← toEuclideanLin_mul_apply, hP.isIdempotentElem.eq, sub_self, inner_zero_left]
   have hcontr : ‖toEuclideanLin P w‖ ≤ ‖w‖ :=
     (Matrix.norm_toEuclideanLin_apply_le P w).trans
-      (mul_le_of_le_one_left (norm_nonneg _) (IsStarProjection.norm_le P hP))
+      (mul_le_of_le_one_left (norm_nonneg _) (IsStarProjection.norm_le hP))
   rw [hsplit, ← sq_abs, abs_norm, sq, norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _
     horth]
   have := pow_le_pow_left₀ (norm_nonneg _) hcontr 2
@@ -432,7 +435,7 @@ theorem norm_sub_ofReal_smul_one_le (M : Matrix ι ι ℂ) (c : ℝ) :
     ‖M - (c : ℂ) • 1‖ ≤ ‖M‖ + |c| := by
   refine (norm_sub_le _ _).trans (add_le_add_right ?_ _)
   rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
-  exact mul_le_of_le_one_right (abs_nonneg c) (IsStarProjection.norm_le _ (IsStarProjection.one _))
+  exact mul_le_of_le_one_right (abs_nonneg c) (IsStarProjection.norm_le (IsStarProjection.one _))
 
 /-- `‖M - c‖ ≤ 2 ‖M‖` when `|c| ≤ ‖M‖`, as for `c = ⟨ψ, M ψ⟩` with a unit vector `ψ`
 (`abs_re_inner_toEuclideanLin_le`). The source's perturbation term `2 b₁ J l_proj`
@@ -477,7 +480,7 @@ theorem norm_toEuclideanLin_compress_sub_le {Q : Matrix ι ι ℂ} (hQ : IsStarP
       toEuclideanLin_mul_apply, toEuclideanLin_one_apply, hφ]
   rw [h]
   exact (Matrix.norm_toEuclideanLin_apply_le Q _).trans
-    (mul_le_of_le_one_left (norm_nonneg _) (IsStarProjection.norm_le Q hQ))
+    (mul_le_of_le_one_left (norm_nonneg _) (IsStarProjection.norm_le hQ))
 
 /-- The spectral window inside the preceding subspace moves a vector in that subspace by
 at most its uncompressed residual divided by the window radius. Hastings,
@@ -518,8 +521,8 @@ section Recursion
 
 /-- The scalar recurrence stated for the deficiencies in arXiv:cond-mat/0508554v3, `proj3new.tex`,
 lines 696–704: `b₀ = 0` and `b_{m+1} = (ε + a b_m)^s`. The source takes `a = 2` and
-`s = 1 - 1/h`, so that `b₁ = ε^{1 - 1/h}`. Identifying this sequence with the
-deficiencies of the complete hierarchy remains open; see the module docstring. -/
+`s = 1 - 1/h`, so that `b₁ = ε^{1 - 1/h}`. This sequence is not identified with the
+deficiencies of the complete hierarchy; see the module docstring. -/
 noncomputable def levelDeficiency (ε a s : ℝ) : ℕ → ℝ
   | 0 => 0
   | m + 1 => (ε + a * levelDeficiency ε a s m) ^ s

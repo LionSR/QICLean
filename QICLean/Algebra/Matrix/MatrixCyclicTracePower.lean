@@ -134,74 +134,27 @@ Source: arXiv:1606.00608, Appendix C.2, Lemma C.5, lines 1473--1499. -/
 theorem trace_pow_eq_sum_cyclic_product (S : Matrix n n R) {N : ℕ} [NeZero N] :
     Matrix.trace (S ^ N) = ∑ k : Fin N → n, ∏ i : Fin N, S (k i) (k (i + 1)) := by
   obtain ⟨M, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne N)
-  have htrace : Matrix.trace (S ^ (M + 1)) = ∑ a : n, (S ^ (M + 1)) a a := by
-    simp [Matrix.trace, Matrix.diag]
-  rw [htrace]
-  simp_rw [pow_apply_eq_sum_path_indicator S (M + 1)]
-  rw [Finset.sum_comm]
-  have hcollapseA : ∀ v : Fin (M + 2) → n,
-      (∑ a : n, if v 0 = a ∧ v (Fin.last (M + 1)) = a then
-        (∏ i : Fin (M + 1), S (v i.castSucc) (v i.succ)) else 0) =
-      if v 0 = v (Fin.last (M + 1)) then
-        (∏ i : Fin (M + 1), S (v i.castSucc) (v i.succ)) else 0 := by
-    intro v
-    by_cases h : v 0 = v (Fin.last (M + 1))
-    · rw [ite_eq_left h]
-      have hswap : (fun a => if v 0 = a ∧ v (Fin.last (M + 1)) = a then
-          (∏ i : Fin (M + 1), S (v i.castSucc) (v i.succ)) else (0 : R)) =
-        (fun a => if v 0 = a then (if v (Fin.last (M + 1)) = a then
-          (∏ i : Fin (M + 1), S (v i.castSucc) (v i.succ)) else 0) else 0) :=
-        funext (fun a => by by_cases ha : v 0 = a <;> simp [ha])
-      rw [hswap]
-      simp [h]
-    · rw [ite_eq_right h]
-      apply Finset.sum_eq_zero
-      intro a _
-      rw [ite_eq_right]
-      rintro ⟨ha1, ha2⟩
-      exact h (ha1.trans ha2.symm)
-  simp_rw [hcollapseA]
-  rw [← Finset.sum_filter]
-  apply Finset.sum_nbij' (fun v : Fin (M + 2) → n => Fin.init v)
-    (fun k : Fin (M + 1) → n => Fin.snoc k (k 0))
-  · intro v _
-    exact Finset.mem_univ _
-  · intro k _
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    change (Fin.snoc k (k 0) : Fin (M + 2) → n) 0 =
-      (Fin.snoc k (k 0) : Fin (M + 2) → n) (Fin.last (M + 1))
-    rw [Fin.snoc_last]
-    have hz : (0 : Fin (M + 2)) = (Fin.castSucc (0 : Fin (M + 1))) := (Fin.castSucc_zero).symm
-    rw [hz, Fin.snoc_castSucc]
-  · intro v hv
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hv
-    change (Fin.snoc (Fin.init v) ((Fin.init v) 0) : Fin (M + 2) → n) = v
-    rw [show (Fin.init v) 0 = v (Fin.last (M + 1)) from by
-      change v ((0 : Fin (M + 1)).castSucc) = v (Fin.last (M + 1))
-      rw [Fin.castSucc_zero]
-      exact hv]
-    exact Fin.snoc_init_self v
-  · intro k _
-    funext i
-    change (Fin.snoc k (k 0) : Fin (M + 2) → n) i.castSucc = k i
-    simp only [Fin.snoc_castSucc]
-  · intro v hv
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hv
-    apply Finset.prod_congr rfl
-    intro i _
-    have hi1 : v i.castSucc = (Fin.init v) i := rfl
-    have hi2 : (Fin.init v) (i + 1) = v (i + 1).castSucc := rfl
-    rw [hi1, hi2]
-    congr 1
-    cases i using Fin.lastCases with
-    | last =>
-      rw [Fin.succ_last, Fin.last_add_one]
-      have hz : (Fin.castSucc (0 : Fin (M + 1)) : Fin (M + 2)) = (0 : Fin (M + 2)) :=
-        Fin.castSucc_zero
-      rw [hz]
-      exact hv.symm
-    | cast j =>
-      rw [Fin.coeSucc_eq_succ]
-      exact congrArg v (Fin.castSucc_succ j).symm
+  simp_rw [Matrix.trace, Matrix.diag, pow_apply_eq_sum_path_indicator S (M + 1)]
+  rw [Finset.sum_comm, ← (Fin.snocEquiv fun _ : Fin (M + 2) ↦ n).sum_comp, Fintype.sum_prod_type,
+    Finset.sum_comm]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  -- The closed path `k₀, …, k_M, k₀` is the only one contributing to `k`.
+  let v (x : n) : Fin (M + 2) → n := Fin.snocEquiv (fun _ ↦ n) (x, k)
+  have hc (x : n) (i : Fin (M + 1)) : v x i.castSucc = k i :=
+    Fin.snoc_castSucc (α := fun _ ↦ n) x k i
+  have hl (x : n) : v x (Fin.last (M + 1)) = x := Fin.snoc_last (α := fun _ ↦ n) x k
+  have h (x a : n) (F : R) : (if v x 0 = a ∧ v x (Fin.last (M + 1)) = a then F else 0) =
+      if x = k 0 then if a = k 0 then F else 0 else 0 := by
+    rw [hl, ← Fin.castSucc_zero, hc]
+    grind
+  change (∑ x, ∑ a, if v x 0 = a ∧ v x (Fin.last (M + 1)) = a then
+    ∏ i : Fin (M + 1), S (v x i.castSucc) (v x i.succ) else 0) = _
+  simp only [h, Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq', Finset.mem_univ,
+    ite_true]
+  refine Finset.prod_congr rfl fun i _ ↦ ?_
+  rw [hc]
+  cases i using Fin.lastCases with
+  | last => rw [Fin.succ_last, hl, Fin.last_add_one]
+  | cast j => rw [Fin.succ_castSucc, hc, Fin.coeSucc_eq_succ]
 
 end cyclicTrace

@@ -2,8 +2,7 @@
 
 Let $A$ and $B$ be finite complex Hermitian matrices, with sizes that
 need not agree. The rectangular Sylvester map sends $X$ to $AX-XB$.
-Both its input and its output are equipped with the Euclidean operator
-norm. The results here give the Hermitian case of the norm problem in
+Both sides carry the Euclidean operator norm. The results here give the Hermitian case of the norm problem in
 \href{https://doi.org/10.2140/pjm.1970.33.737}{Stampfli's Section~3,
 Theorem~8}, and identify the spectral endpoints and a rank-one test
 that attains the norm.
@@ -34,9 +33,8 @@ that attains the norm.
     $\|H-cI\|=\max\{|a-c|,|b-c|\}$.
 \end{lemma}
 \begin{proof}\leanok
-    A unitary change of basis diagonalizes $H$, so the norm is the
-    largest absolute value among the shifted eigenvalues. All of them
-    lie between $a-c$ and $b-c$, and both endpoints are attained.
+    The norm is the largest $|\lambda-c|$ over the eigenvalues $\lambda\in[a,b]$, and $a$, $b$ are
+    eigenvalues.
 \end{proof}
 
 \begin{lemma}[Opposite endpoints and midpoints]
@@ -56,11 +54,8 @@ that attains the norm.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:matrix_hermitian_shift_far_endpoint}
-    For one interval, the farther endpoint distance equals its
-    half-width plus the distance to its midpoint. Apply this to
-    $[a-e,b-d]$ with shift zero to get the displayed identity.
-    With a common shift between the two spectral midpoints, the
-    distances from the shift to those midpoints sum to their separation.
+    The farther endpoint of $[a-e,b-d]$ has modulus half the width plus the modulus of the midpoint. A
+    shift between the midpoints splits their distance.
 \end{proof}
 
 \begin{lemma}[Eigenvector dyads as tests]
@@ -96,8 +91,6 @@ that attains the norm.
 \begin{proof}\leanok
     \uses{lem:matrix_sylvester_shift,lem:matrix_sylvester_midpoint_bound,
       lem:matrix_sylvester_eigenvector_dyads}
-    The midpoint shift gives the upper bound. Testing the two
-    opposite endpoint pairs gives both lower bounds; choose the
-    pair with the larger separation for the attaining dyad.
-    Every other complex shift is bounded below by the Sylvester norm.
+    The midpoint shift gives the upper bound; the dyad of the farther opposite endpoint pair attains it.
+    By Lemma~\ref{lem:matrix_sylvester_shift} no complex shift does better.
 \end{proof}

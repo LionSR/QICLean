@@ -3,45 +3,29 @@
 
 In Chapter~\ref{ch:protocols}, bounded protocols on the ring were compiled to unitary dilations on
 the ring with physical ports of dimension $d$, with intersite depth overhead $2\lceil\log_d B\rceil$
-for intermediate local dimension bound $B$. This chapter establishes both the sharpness of that
-overhead and its extension to site blocking, uniform-dimension asymptotic phase equivalence, and
-adaptive protocols with bounded classical communication, following~\cite{Piroli2021LOCC}.
+for intermediate local dimension bound $B$. Following~\cite{Piroli2021LOCC}, this chapter shows that
+the overhead is sharp up to a constant factor, and extends the compilation to blocked sites and to
+adaptive protocols with bounded classical communication.
 
-First, every depth-$T$ circuit on the port chain or the port ring with port dimension at most $d$
-and arbitrary local ancillas obeys a cut Schmidt-rank light cone: $d^{2T}$ across a chain cut and
-$d^{4T}$ across a ring interval, completely independent of the local ancilla dimensions. Comparing
-this bound with a depth-$1$ enlarged-site preparation of a $B$-dimensional maximally entangled pair
-proves that the $2\lceil\log_d B\rceil$ overhead is tight up to a universal constant factor, and
-that unbounded intermediate dimensions $B(N)=d^N$ strictly separate depth-$1$ enlarged-site channels
-from all polylogarithmic-depth fixed-physical-qudit circuits.
+A circuit of depth $T$ raises the Schmidt rank by a factor of at most $d^{2T}$ across a cut of the
+port chain and $d^{4T}$ across an interval of the port ring, whatever the dimensions of the
+ancillas, whereas a single layer on sites of dimension $B$ prepares a maximally entangled pair of
+rank $B$. A gate on two blocks of $q$ sites costs depth at most $2q-1$ on the original ring and
+$q^2+q$ on the port ring with $2q+1$ wires per site, where its $2q^2$ port gates cannot be reduced
+by any sequential swap schedule. An adaptive protocol of $K$ blocks compiles to one of $K$ blocks,
+with depth overhead $2\lceil\log_d B\rceil$, and every protocol lifts to a larger set of sites at
+no cost.
 
-Second, site blocking by blocks of size at most $k$ preserves boundedness with explicit bound
-$B^k$, and conversely every one- or two-block gate on the $q$-blocked ring of $M\ge 2$ blocks
-compiles back to the original ring of $Mq$ sites in depth at most $2q-1<2q^2$ using at most
-$4q-3<2q^2$ nearest-neighbour two-site gates, while every depth-$T$ protocol on the $q$-blocked
-ring compiles back to the original ring in depth at most $\max(2(q-1),\,qT+q-1)$ (at most
-$(2q-1)T<2q^2 T$ for $T\ge 1$) preserving any local dimension bound $B$ verbatim and lifting to
-fixed-physical-qudit unitary dilations on the original port ring. Compiling directly onto the
-physical-port ring with $2q+1$ wires per site sharpens these physical-port-ring bounds to depth at most
-$q(q-1)<q^2$ for one-block gates and layers, depth at most $q^2+q$ ($<2q^2$ for $q\ge 2$) and port
-gate count at most $2q^2$ for two-block gates (with depth at most $1$ for $q=1$ unitary layers),
-and depth at most $\max(q(q-1),\,(q^2+q)T)$ ($<2q^2 T$ for $q\ge 2$, $T\ge 1$) for
-$B\le d^q$ blocked protocols, matched by a tight $2q^2$ sequential port-swap lower bound.
-Quantifying $B$ before the chain
-length $N$ yields uniform-dimension asymptotic conversions that compile directly to
-polylogarithmic-depth fixed-physical-qudit unitary dilations on the original ports.
+In the pictures of the port chain and the port ring a column is a site and its points are the
+wires of the site. In the circuits time runs to the right, or upwards
+where the ports are drawn next to each other.
 
-Third, structuring adaptive protocols on the ring into a fixed number $K$ of bounded
-quantum-circuit-and-classical-communication blocks---each consisting of a bounded quantum circuit
-followed by sequential classical control with internal causal order and at most one measurement
-per site---bridges one-round measurement conversions of Chapter~\ref{ch:measurement} and compiles
-every $K$-block bounded adaptive protocol to a $K$-block fixed-physical-qudit adaptive protocol on
-the port ring with preserved block count $K$ and quantum intersite depth at most
-$2\lceil\log_d B\rceil T$. Finally, any $\mathrm{QCcc}$ protocol lifts along a cost-nonincreasing
-geometry morphism into a larger site set with zero overhead in block count, depth, and dimension
-bound while acting as the identity on all idle sites; specializing to the port-wire embedding of
-the ring lifts environment-free ring $\mathrm{QCcc}$ conversions and phase equivalences verbatim to
-the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1$.
+\begin{tntensors}
+    \tndeclare[circuit]{U}{op, blue, wide=2, label=none}
+    \tndeclare[circuit]{\Phi_{Q,1},\Phi_{Q,2},\Phi_{Q,3}}{op, blue, tall=3}
+    \tndeclare[circuit]{\Phi_{C,1},\Phi_{C,2}}{op, yellow, tall=3}
+    \tndeclare[circuit]{E}{op, yellow}
+\end{tntensors}
 
 \section{Cut Schmidt-rank light cones on port chains and rings}
 \label{sec:port_light_cones}
@@ -64,6 +48,10 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     (Definition~\ref{def:sites_block}), containing all wires of every site in $I$. Prefix and
     interval site cuts are the chain intervals $\{i\in\Fin{N}\colon 0\le i<m\}$ and
     $\{i\in\Fin{N}\colon a\le i<b\}$ of Definition~\ref{def:sites_chain_support}.
+    For $N=8$ and $W=3$, a single cell crosses the cut after the fourth site:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ \text{ports} : region, orange, left \on (1,1)..(8,1) \\ \wire (x,1), (x+1,1) \for x=1..3 \\ \wire (x,1), (x+1,1) \for x=5..7 \\ \wire (4,1), (5,1) : red \\ \wire (x,1), (x,3) \for x=1..8 \\ : point \for x=1..8, y=1..3 \\ : cut, dashes, gray \on (4.5,.5)..(4.5,3.5) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Per-layer cut Schmidt-rank light cone]
@@ -98,16 +86,11 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:circuits_layer_factorization}
-    A gate or onsite family whose sites lie in $C$, or outside $C$, acts on one side of the cut.
-    The other gates read the configurations of $C$ only on $S_{\mathrm{cross}}(L,C)$. Once the
-    input and output configurations there are fixed, all matrix entries of $K$ factor across the
-    cut, so $K=\sum_{t=1}^{r}A_t\otimes B_t$ with
-    $r=\prod_{s\in S_{\mathrm{cross}}(L,C)}|Y_s|\,|X_s|$. For equal bases this is an
-    operator-Schmidt decomposition, which is~(1). For~(2), let $M$ be the cut matrix of $\psi$;
-    that of $K\psi$ is $\sum_{t=1}^{r}A_tMB_t^{\mathsf T}$, of rank at most
-    $r\operatorname{rank}(M)$. The adjoint $K^\dagger=\sum_tA_t^\dagger\otimes B_t^\dagger$ has a
-    decomposition of the same length. If every straddling cell has positive cost and $L$ has depth
-    $0$, no cell of $L$ straddles $C$, and the empty product is $1$.
+    Gates on one side of the cut factor, and the others read $C$ only on $S_{\mathrm{cross}}(L,C)$. So
+    $K=\sum_{t=1}^{r}A_t\otimes B_t$ with one term for each input and output configuration there,
+    $r=\prod_{s\in S_{\mathrm{cross}}(L,C)}|Y_s|\,|X_s|$; this is~(1). If $M$ is the cut matrix of $\psi$,
+    that of $K\psi$ is $\sum_{t=1}^{r}A_tMB_t^{\mathsf T}$, of rank at most $r\operatorname{rank}(M)$;
+    similarly for $K^\dagger$.
 \end{proof}
 
 \begin{theorem}[Depth-$T$ cut Schmidt-rank light cones on port chains and rings]
@@ -133,20 +116,16 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
               cut rank of $\psi$ across any interval cut $C=\{a\le i<b\}\times\Fin{W}$ on the port
               ring.
     \end{enumerate}
-    Both bounds are completely independent of the local ancilla dimensions on the non-port
-    wires~\cite{Piroli2021LOCC}.
+    The bounds do not depend on the dimensions of the non-port wires~\cite{Piroli2021LOCC}.
 \end{theorem}
 \begin{proof}\leanok
-    Decompositions $\sum_{t=1}^{r}A_t\otimes B_t$ across a cut multiply: the product of two
-    operators with $r$ and $r'$ terms has one with $rr'$ terms. By
-    Lemma~\ref{lem:port_layer_light_cone} it remains to count, for one layer, the crossing sites
-    inside the cut. An onsite cell lies in a single site and never crosses. A port pair crosses at
-    a boundary bond of the cut and contributes the port wire of its end inside the cut, whose input
-    and output dimensions are at most $d$. A prefix of the chain has one boundary bond and an
-    interval of the ring at most two, so a layer of depth $1$ contributes a factor $d^2$ on the
-    chain and $d^4$ on the ring, and a layer of depth $0$ contributes $1$. Hence $K$ has a
-    decomposition with at most $d^{2T}$ terms on the chain and $d^{4T}$ on the ring, which bounds
-    the operator-Schmidt rank in~(1) and the growth of the cut rank in~(2).
+    Decompositions $\sum_{t=1}^{r}A_t\otimes B_t$ across a cut multiply, so consider one layer. By
+    Lemma~\ref{lem:port_layer_light_cone} each crossing port pair contributes at most $d^2$, from its one port wire
+    inside. Such pairs lie at the boundary bonds of the cut: one for a prefix, at most two for an interval of the
+    ring. For $T=4$ the crossing gates are shaded:
+    \begin{tnmath}
+        \[ \circuit[upward]{ & U & & U & & U & & \\ U & & U & & U & & U & \\ & U & & U & & U & & \\ U & & U & & U & & U & \\ : region, orange \on (4,2)..(5,2) \\ : region, orange \on (4,4)..(5,4) \\ : cut, dashes, gray \on (4.5,1)..(4.5,4) }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \section{Depth lower bounds, tightness of the compiler, and unbounded dimension}
@@ -161,11 +140,9 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     For $N\ge2$ and $B\ge1$, the \emph{enlarged-site Bell state} $\ket{\Phi_B}$ on $N$ sites of
     local dimension $B$ is the maximally entangled pair between sites $0$ and $1$ tensored with
     $\ket{0}$ on all remaining sites:
-    \begin{equation}
-        \ket{\Phi_B}
-        = \frac{1}{\sqrt{B}} \sum_{x=0}^{B-1} \ket{x}_0 \ket{x}_1 \bigotimes_{i=2}^{N-1} \ket{0}_i.
-        \notag
-    \end{equation}
+    \begin{tnmath}
+        \[ \ket{\Phi_B} = \frac1{\sqrt B}\;\circuit{ ( & & 0 : qubit \\ & & 1 : qubit \\ |0\rangle & & 2 : qubit \\ \vdots & & \\ |0\rangle & & N-1 : qubit }\,. \]
+    \end{tnmath}
     It is a unit vector whose cut rank across the single-site cut $\{0\}$ is exactly $B$. Given
     sitewise injective codes $a_i$ into the wire registers of each site on $\Fin{N}\times\Fin{W}$,
     the \emph{port-encoded pure state} $J_a\ket{\psi}$ is the isometric image of $\ket{\psi}$ in
@@ -184,11 +161,11 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     the protocol is $B$-bounded.
 \end{lemma}
 \begin{proof}\leanok
-    Apply one layer: on the bond $\{0,1\}$ the channel
-    $\rho\mapsto\Tr(\rho)\,\ketbra{\varphi}{\varphi}$ with
-    $\ket\varphi=\frac{1}{\sqrt{B}}\sum_{x=0}^{B-1}\ket{x,x}$, and on every remaining site the channel
-    $\rho\mapsto\Tr(\rho)\,\ketbra{0}{0}$. It has depth $1$, input dimension $d$ and output dimension
-    $B$ at every site, and it maps every state to $\ketbra{\Phi_B}{\Phi_B}$.
+    One layer, of input dimension $d$ and output dimension $B$, discards every input and prepares
+    $\ket\varphi=\frac{1}{\sqrt{B}}\sum_{x=0}^{B-1}\ket{x,x}$ on the bond $\{0,1\}$:
+    \begin{tnmath}
+        \[ \circuit{ 0 : qubit & \ground & \varphi : tall=2, left=none, blue & \\ 1 : qubit & \ground & & \\ 2 : qubit & \ground & |0\rangle & \\ \vdots & & & \\ N-1 : qubit & \ground & |0\rangle & } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Depth lower bounds and compiler tightness]
@@ -219,10 +196,9 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:qccc_port_ring, thm:qccc_bell_depth_lower_bound}
-    By Theorem~\ref{thm:qccc_port_ring}, $\Phi'$ is a single $\mathrm{QCcc}$ block of depth at most
-    $T$, one without measurements. Theorem~\ref{thm:qccc_bell_depth_lower_bound} with $k=1$ gives
-    $(1-\varepsilon)B\le d^{4T}$ on the port ring and $(1-\varepsilon)B\le d^{2T}$ on the port chain,
-    which are stronger than the stated bounds because $\varepsilon\ge0$.
+    By Theorem~\ref{thm:qccc_port_ring}, $\Phi'$ is a single $\mathrm{QCcc}$ block of depth at most $T$.
+    Theorem~\ref{thm:qccc_bell_depth_lower_bound} with $k=1$ gives the stronger bounds
+    $(1-\varepsilon)B\le d^{4T}$ on the ring and $(1-\varepsilon)B\le d^{2T}$ on the chain.
 \end{proof}
 
 \begin{theorem}[Asymptotic separation for unbounded intermediate dimensions]
@@ -243,8 +219,7 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:qccc_port_ring, thm:qccc_unbounded_separation}
-    Depth-$1$ preparation on the ring is Lemma~\ref{lem:port_bell_depth_one}. Conversely, a family of
-    unitary dilations of polylogarithmic depth with errors tending to zero is an asymptotic
+    The preparation is Lemma~\ref{lem:port_bell_depth_one}. Such dilations would be an asymptotic
     $\mathrm{QCcc}$ conversion with one block (Theorem~\ref{thm:qccc_port_ring}), which
     Theorem~\ref{thm:qccc_unbounded_separation} excludes.
 \end{proof}
@@ -276,10 +251,8 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     and at most $3T$ for $M$ odd.
 \end{corollary}
 \begin{proof}\leanok
-    Every fibre of the ring blocking has exact cardinality $k$, and the local dimension bound
-    on any site of the nonempty ring implies $B\ge 1$. Applying
-    Theorem~\ref{thm:protocols_block_bounded} to the ring blocking with $2$ or $3$ colours
-    according to the parity of $M$ gives the stated bound.
+    Every block has $k$ sites, and $B\ge1$. Apply Theorem~\ref{thm:protocols_block_bounded} with $2$ or $3$
+    colours according to the parity of $M$.
 \end{proof}
 
 \begin{theorem}[Unblocking depth and gate-count bounds]
@@ -328,18 +301,18 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
 \begin{proof}\leanok
     \uses{def:circuits_ring_blocking, def:circuits_ring_geometry, lem:circuits_layer_single,
         def:circuits_dim_bounded, lem:protocols_dilation_circuits}
-    For a two-block gate on $\{b,b+1\}$, gather the $q$ sites of block $b$ onto its right boundary
-    site $bq+(q-1)$ and the $q$ sites of block $b+1$ onto its left boundary site
-    $((b+1)\bmod M)q$ in $q-1$ nearest-neighbour reblocking layers, each using at most two
-    disjoint nearest-neighbour unitary swapping cells (at most $2(q-1)$ gates in total). Because
-    the boundary sites of blocks $b$ and $b+1$ form a single nearest-neighbour cell on the ring
-    of $Mq$ sites, the two-block gate acts in $1$ layer of $1$ gate on that boundary edge, after
-    which the reverse $q-1$ nearest-neighbour layers scatter the registers back to their original
-    sites. Total depth is at most $(q-1)+1+(q-1)=2q-1$, total gate count is at most
-    $2(q-1)+1+2(q-1)=4q-3$, and every intermediate site holds a sub-block of a single block, so
-    its cardinality is at most the corresponding blocked site dimension, preserving $B$ verbatim.
-    For a one-block channel on block $b$, tensoring with the identity on block $b+1$ reduces to
-    the two-block statement.
+    In $q-1$ layers, each of at most two disjoint nearest-neighbour swapping cells, gather block $b$
+    onto its right end and block $b+1$ onto its left end. These ends form one cell, on which $g$ acts as one gate;
+    then reverse the layers. The depth is at most $(q-1)+1+(q-1)=2q-1$, the gate count at most
+    $2(q-1)+1+2(q-1)=4q-3$. Intermediate sites hold sub-blocks of one block. Tensor a one-block channel
+    with the identity on block $b+1$. For $q=3$,
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.3]{ b : region, blue, below \on (1,1)..(3,1) \\ b+1 : region, blue, below \on (4,1)..(6,1) \\ \wire (x,1), (x+1,1) \for x=1..5 \\ : point \for x=1..6 \\ \wire (1,1), (3,1) : bend=50, ->, red \\ \wire (2,1), (3,1) : bend=50, ->, red \\ \wire (6,1), (4,1) : bend=-50, ->, red \\ \wire (5,1), (4,1) : bend=-50, ->, red }
+            \;\longrightarrow\;
+            \tn[lattice, gap=1.3]{ b : region, blue, below \on (1,1)..(3,1) \\ b+1 : region, blue, below \on (4,1)..(6,1) \\ : region, orange \on (3,1)..(4,1) \\ \wire (x,1), (x+1,1) \for x=1..5 \\ : point \for x=1..6 \\ g : note, above \on (3.5,1) }
+            \;\longrightarrow\;
+            \tn[lattice, gap=1.3]{ b : region, blue, below \on (1,1)..(3,1) \\ b+1 : region, blue, below \on (4,1)..(6,1) \\ \wire (x,1), (x+1,1) \for x=1..5 \\ : point \for x=1..6 \\ \wire (3,1), (1,1) : bend=-50, ->, red \\ \wire (3,1), (2,1) : bend=-50, ->, red \\ \wire (4,1), (6,1) : bend=50, ->, red \\ \wire (4,1), (5,1) : bend=50, ->, red }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Parking schedule]
@@ -355,11 +328,13 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     parked data in depth at most $aT+s(T-1)$, and one of depth $0$ in depth $0$.
 \end{lemma}
 \begin{proof}\leanok
-    The gates of a layer are disjoint and $M\ge 2$, so block $b+1$ carries no gate when block $b$
-    does. Hence parking the data of $b$ at the right end exactly when $b$ carries a gate serves
-    every gate of the layer. Before each layer with a gate, other than the first, park the data as
-    that layer requires; a layer without gates serves any parking and needs no change. Each of the
-    $T$ layers with gates costs $a$, and the $T-1$ changes of parking between them cost $s$ each.
+    Gates of a layer are disjoint, so block $b+1$ carries no gate when $b$ does: park the data of $b$ at
+    the right end exactly when $b$ carries a gate. The $T$ layers cost $a$ each, the $T-1$ changes of parking
+    $s$. For four blocks of three sites and two layers, the lower one first, with shaded gates and red parked data,
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ : region, orange \on (3,1)..(4,1) \\ : region, orange \on (9,1)..(10,1) \\ : region, orange \on (6,2)..(7,2) \\ \wire (x,y), (x+1,y) \for x=1..11, y=1..2 \\ : point, gray \at (1,1), (2,1), (5,1), (6,1), (7,1), (8,1), (11,1), (12,1), (2,2), (3,2), (4,2), (5,2), (8,2), (9,2), (11,2), (12,2) \\ : point, red \at (3,1), (4,1), (9,1), (10,1), (1,2), (6,2), (7,2), (10,2) \\
+                b : brace, below \on (1,1)..(3,1) \\ b+1 : brace, below \on (4,1)..(6,1) \\ b+2 : brace, below \on (7,1)..(9,1) \\ b+3 : brace, below \on (10,1)..(12,1) }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Unblocking layers and protocols on the ring]
@@ -397,29 +372,22 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
         \item Every $B$-bounded depth-$T$ protocol $\Phi$ on the $M$-block ring has unblocked
               channel $\widetilde{\Phi} = \mathcal R_Z \circ \Phi \circ \mathcal R_X^{-1}$ realising a
               $B$-bounded protocol on the ring of $Mq$ sites of depth at most
-              $\max(2(q-1),\, qT+(q-1))$, preserving the local dimension bound $B$ verbatim.
+              $\max(2(q-1),\, qT+(q-1))$.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:circuits_ring_blocking, thm:circuits_coarsen, def:protocols_protocol,
         thm:protocols_comp, thm:port_unblock_arith, lem:port_parking_schedule}
-    Park the data of a block, all on one site, at an end site of the block. A gate on blocks
-    $b,b+1$ whose data are parked at the right end of $b$ and at the left end of $b+1$ acts on one
-    nearest-neighbour cell, so by coarsening (Theorem~\ref{thm:circuits_coarsen}) a layer is
-    carried out in its own depth. Moving the data of all blocks from one end to the other takes
-    $q-1$ layers, as do gathering the data of the blocks at the chosen ends and scattering them
-    again. A single layer therefore needs depth $2(q-1)+\operatorname{depth}(L)$, which is part~(1).
+    Park the data of a block on one of its end sites. If every gate finds its data on two neighbouring ends,
+    a layer keeps its depth (Theorem~\ref{thm:circuits_coarsen}). Gathering, scattering and moving all data
+    to the other ends take $q-1$ layers each, which gives~(1). Intermediate sites hold sub-blocks of one block.
 
-    By Lemma~\ref{lem:port_parking_schedule} with $a=1$ and $s=q-1$, a circuit of depth $T\ge 1$ is
-    carried out between parked data in depth $T+(q-1)(T-1)=qT-(q-1)$. With the first gathering and
-    the last scattering the depth is at most
+    By Lemma~\ref{lem:port_parking_schedule} with $a=1$ and $s=q-1$, a circuit of depth $T\ge1$ needs, with the
+    first gathering and the last scattering,
     \begin{align}
-        (q-1) + \bigl(qT-(q-1)\bigr) + (q-1) & = qT + (q-1) \notag
+        (q-1) + \bigl(qT-(q-1)\bigr) + (q-1) & = qT + (q-1). \notag
     \end{align}
-    for $T\ge 1$, and $2(q-1)$ for $T=0$.
-    Every intermediate site holds either a single block or a sub-block thereof, so the dimension
-    bound $B$ is preserved verbatim. Part~(2) for $T\ge 1$ follows from
-    Theorem~\ref{thm:port_unblock_arith}.
+    For $(2q-1)T$ use Theorem~\ref{thm:port_unblock_arith}. Depth $0$ needs only $2(q-1)$.
 \end{proof}
 
 \begin{corollary}[Compiling bounded blocked protocols to the original port ring]
@@ -469,10 +437,7 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    Since $q(q-1)$ is even for every $q\in\N$, $2\lfloor q(q-1)/2\rfloor = q(q-1)$. Each
-    remaining identity and inequality follows directly from integer arithmetic on $q\ge 1$
-    (respectively $q\ge 2$ and $T\ge 1$), since $q(q-1) = q^2-q < q^2$, $q^2-q+2q = q^2+q$, and
-    $q^2+q < 2q^2$ whenever $q\ge 2$.
+    The product $q(q-1)$ is even, $q(q-1)=q^2-q$, and $q<q^2$ for $q\ge2$.
 \end{proof}
 
 \begin{definition}[Port-ring cells and reversible permutation circuit pairs]
@@ -533,18 +498,13 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:protocols_perm_layer, def:circuits_adjoint, thm:circuits_composition,
-        thm:circuits_cost_subadditive, thm:protocols_dilation}
-    The cell membership, cost, disjointness, single-layer gate-count, and wire-dimension
-    identities follow directly from the definitions of the port-ring geometry and circuits. The
-    empty circuit realizes the identity permutation; sequential composition composes forward
-    circuits in order and inverse circuits in reverse order, adding depth and gate-count bounds by
-    Theorem~\ref{thm:circuits_cost_subadditive} and multiplying permutation operators via
-    $P_{\pi_2}P_{\pi_1}=P_{\pi_2\pi_1}$. Any single unitary layer with unique Kraus operator
-    $P_\pi$ pairs with its adjoint layer (Definition~\ref{def:circuits_adjoint}) to give a
-    reversible permutation circuit pair; applying Lemma~\ref{lem:protocols_perm_layer} to all
-    whole-site cells realizes every sitewise wire permutation at cost $0$. Finally, because $F$
-    and $B$ are unbranched unitary circuits bounded by $d$ on all wires,
-    Theorem~\ref{thm:protocols_dilation} yields unitary dilations for every $D$.
+        thm:circuits_cost_subadditive, thm:protocols_local_dilation}
+    Part~(1) is read off the definitions. Inverse circuits compose in reverse order, with
+    $P_{\pi_2}P_{\pi_1}=P_{\pi_2\pi_1}$; the bounds add by Theorem~\ref{thm:circuits_cost_subadditive}.
+    Single layers pair with their adjoints (Definition~\ref{def:circuits_adjoint}), and
+    Lemma~\ref{lem:protocols_perm_layer} on all whole-site cells gives the sitewise permutations. For~(3), $F$ and
+    $B$ are unitary and bounded by $d$ on all wires, so Theorem~\ref{thm:protocols_local_dilation} applies to
+    every $D$.
 \end{proof}
 
 \begin{definition}[Data and scratch wires, block coordinates, and slot embeddings]
@@ -602,23 +562,26 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
               $(jq+(q-1),\,1+r)\mapsto(((j+1)\bmod M)q,\,1+q+r)$ for all $j\in C$ and $r<m$, while
               fixing all other data wires $(s,1+r)$.
     \end{enumerate}
+    For $q=3$, $\delta(j)=1$ and $\delta(j+1)=0$, the gather in the two blocks (red) and the
+    transfer of block $j$ (blue) are
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.4]{ \text{ports} : region, orange, left \on (1,1)..(6,1) \\ \text{data} : region, blue, left \on (1,2)..(6,4) \\ \text{scratch} : region, gray, left \on (1,5)..(6,7) \\ : point \for x=1..6, y=1..7 \\
+                \wire (1,2), (3,2) : bend=25, ->, red \\ \wire (2,3), (3,3) : bend=25, ->, red \\ \wire (6,4), (4,4) : bend=-25, ->, red \\ \wire (5,3), (4,3) : bend=-25, ->, red \\
+                \wire (3,2), (4,5) : ->, blue \\ \wire (3,3), (4,6) : ->, blue \\ \wire (3,4), (4,7) : ->, blue \\
+                \text{block }j : brace, below \on (1,1)..(3,1) \\ \text{block }j+1 : brace, below \on (4,1)..(6,1) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:port_unblock_perm_circ, lem:protocols_perm_layer}
-    Part~(1) follows from division with remainder modulo $q$ and the definition of ring cells on
-    $\Fin{M}$ for $M\ge 2$. For part~(2), induct on the number of gathered offsets
-    $k=0,\dots,q-2$: at step $k$, an onsite swap moves the $k$-th register (counting from the far
-    end of block $j\in A$ toward $\alpha_\delta(j)$) onto port wire $0$, $q-1-k$ disjoint
-    nearest-neighbour port-swap layers (built via Lemma~\ref{lem:protocols_perm_layer} and
-    Lemma~\ref{lem:port_unblock_perm_circ}) hop it across the block to the port wire of
-    $\alpha_\delta(j)$ using $\lvert A\rvert(q-1-k)$ port gates while fixing all non-port wires,
-    and an onsite swap deposits it into its matching data wire at $\alpha_\delta(j)$. Summing over
-    $k<q-1$ gives $\sum_{k=0}^{q-2}(q-1-k)=q(q-1)/2$ layers and $\lvert A\rvert\cdot q(q-1)/2$
-    port gates. For part~(3), induct on $m\le q$: each round swaps data wire $1+r$ into port wire
-    $0$ at the right endpoint of each $j\in C$, swaps port wires across the pairwise disjoint
-    boundary cells $\{jq+(q-1),((j+1)\bmod M)q\}$ in $1$ layer (or $0$ if $C=\emptyset$) using
-    $\lvert C\rvert$ port gates, and swaps port wire $0$ into scratch wire $1+q+r$ at the left
-    endpoint of block $(j+1)\bmod M$.
+    Part~(1) is division with remainder. For~(2), let $k=0,\dots,q-2$. An onsite swap moves the $k$-th
+    register from the far end of each block $j\in A$ onto port wire $0$, $q-1-k$ port-swap layers with
+    $\lvert A\rvert(q-1-k)$ port gates carry it to $\alpha_\delta(j)$
+    (Lemmas~\ref{lem:protocols_perm_layer} and~\ref{lem:port_unblock_perm_circ}), and an onsite swap puts it on
+    its data wire; $\sum_{k=0}^{q-2}(q-1-k)=q(q-1)/2$.
+
+    For~(3), each of the $m$ rounds $r<m$ swaps data wire $1+r$ into port wire $0$ at the right endpoint of each $j\in C$,
+    crosses the disjoint cells $\{jq+(q-1),((j+1)\bmod M)q\}$ in one layer of $\lvert C\rvert$ port gates, and
+    swaps port wire $0$ into scratch wire $1+q+r$.
 \end{proof}
 
 \begin{definition}[Spectator-lifted channels and port-wire site splitting]
@@ -677,16 +640,10 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:protocols_encoding, def:hastings_site_permutation, lem:qccc_port_zero_encode_identities}
-    The permutation-operator and reindexing identities follow by direct entrywise evaluation using
-    the definition of $P_\pi$ and basis inclusions (Lemma~\ref{lem:protocols_encoding}); closure
-    of unitarity off $D$ under circuit composition follows by structural induction on the first
-    circuit. For spectator lifting, $(K_i\otimes I)^\dagger(K_i\otimes I)=(K_i^\dagger K_i)\otimes I$
-    preserves completeness and unitarity, and extracting a block family of a layer uses either the
-    cell gate directly or reindexing of a single-site family. Finally, the matrix-entry formula
-    for the spectator-lifted cell channel follows by expanding the Kronecker product with the
-    identity on the spectator wires, where the spectator input configurations vanish identically
-    because every spectator wire originates from a non-port wire
-    (Lemma~\ref{lem:qccc_port_zero_encode_identities}).
+    Compare the entries for~(1) (Lemma~\ref{lem:protocols_encoding}); for unitarity off $D$ induct on the
+    first circuit. Part~(2) is $(K_i\otimes I)^\dagger(K_i\otimes I)=(K_i^\dagger K_i)\otimes I$; a block
+    family is a cell gate or a relabelled single-site family. For~(3), every spectator wire comes from a
+    non-port wire and is $0$ at the input (Lemma~\ref{lem:qccc_port_zero_encode_identities}).
 \end{proof}
 
 \begin{theorem}[Direct physical-port compilation of blocked gates and layers]
@@ -705,83 +662,62 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     wires per site to $\ket{0}$, composed with the site-to-wire reblocking isomorphism, and let
     $\mathcal R_{\mathrm{blk}}$ denote the reblocking isomorphism identifying the $q$-blocked ring
     of $M$ blocks with the $Mq$ physical sites. Let $D\subseteq\Fin{Mq}\times\Fin{2q+1}$ be any
-    wire set containing at least one wire at every physical site.
+    wire set containing at least one wire at every physical site. A circuit $c$ on the port ring
+    \emph{implements} a channel $\Phi$ on the $M$-block ring when
+    \begin{tnmath}
+        \[ \diagram{ M\text{ blocks} & M\text{ blocks} \\ Mq\text{ sites} & Mq\text{ sites} \\ \text{port ring} & \text{port ring} \\ \Phi \wire (1,3), (2,3) \\ \Phi_c : label=below \wire (1,1), (2,1) \\ \mathcal R_{\mathrm{blk}} : label=left \wire (1,3), (1,2) \\ \mathcal R_{\mathrm{blk}} : label=right \wire (2,3), (2,2) \\ \mathcal E_{\mathrm{port}} : label=left \wire (1,2), (1,1) \\ \mathcal E_{\mathrm{port}} : label=right \wire (2,2), (2,1) } \]
+    \end{tnmath}
+    commutes.
     \begin{enumerate}
         \item \emph{Single one-block gate.} For every block $b\in\Fin{M}$ and every
               trace-preserving channel $g$ on block $b$, there is an unbranched trace-preserving
               circuit $c$ on the port ring that preserves unitarity of $g$, is unitary off $D$, has
               all wire dimensions bounded by $d$, has depth at most $q(q-1)<q^2$ and port gate
-              count at most $q(q-1)$, and satisfies
-              \begin{align}
-                  \Phi_c \circ \mathcal E_{\mathrm{port}}
-                   & = \mathcal E_{\mathrm{port}} \circ \mathcal R_{\mathrm{blk}} \circ
-                  \Phi_{\{b\},g} \circ \mathcal R_{\mathrm{blk}}^{-1}. \notag
-              \end{align}
+              count at most $q(q-1)$, and implements the layer $\Phi_{\{b\},g}$ of $g$.
         \item \emph{Single two-block gate.} If $M\ge 2$, then for every ring cell $b\in\Fin{M}$
               and every trace-preserving two-block channel $g$ on $\{b,b+1\}$, there is an
               unbranched trace-preserving circuit $c$ on the port ring that preserves unitarity of
               $g$, is unitary off $D$, has all wire dimensions bounded by $d$, has depth at most
               $q(q-1)+2q = q^2+q$ (strictly less than $2q^2$ for $q\ge 2$) and port gate count at
-              most $2q^2$, and intertwines $\mathcal E_{\mathrm{port}}$ with the conjugated
-              single-cell layer of $g$.
+              most $2q^2$, and implements the single-cell layer of $g$.
         \item \emph{Full one-block and two-block layers.} For every family $(o_j)_{j\in\Fin{M}}$ of
               trace-preserving onsite block channels, there is an unbranched trace-preserving
               circuit $c$ on the port ring (unitary if every $o_j$ is unitary, unitary off $D$,
               wire-dimension bounded by $d$) of depth at most $q(q-1)$ and port gate count at most
-              $Mq(q-1)$ intertwining $\mathcal E_{\mathrm{port}}$ with the onsite layer. If
+              $Mq(q-1)$ that implements the onsite layer. If
               $M\ge 2$ and $L$ is any trace-preserving layer on the $M$-block ring with active
               cell set $C$ of cardinality $\lvert C\rvert$, there is an unbranched trace-preserving
               circuit $c$ on the port ring (unitary if $L$ is unitary, unitary off $D$,
               wire-dimension bounded by $d$) of depth at most $q(q-1)+2q\operatorname{depth}(L)$
-              and port gate count at most $Mq(q-1)+2q\lvert C\rvert$ intertwining
-              $\mathcal E_{\mathrm{port}}$ with $L$.
+              and port gate count at most $Mq(q-1)+2q\lvert C\rvert$ that implements $L$.
         \item \emph{Unit-block unitary layer ($q=1$).} If $M\ge 2$, $q=1$, and $L$ is a unitary
               layer on the $M$-block ring with active cell set $C$ of cardinality $\lvert C\rvert$,
               there is an unbranched unitary circuit $c$ on the port ring of $M$ sites with $3$
               wires per site (wire-dimension bounded by $d$) of depth at most
               $\operatorname{depth}(L)\le 1 < 2$ and port gate count at most $\lvert C\rvert$,
               yielding a unitary dilation for every environment set $D$ of intersite depth at most
-              $\operatorname{depth}(L)$ and intertwining $\mathcal E_{\mathrm{port}}$ with $L$.
+              $\operatorname{depth}(L)$ and implementing $L$.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:protocols_perm_layer, thm:protocols_dilation, thm:port_unblock_direct_arith,
         lem:port_unblock_perm_circ, lem:port_unblock_routing, lem:port_unblock_gate_encoding}
-    Gather the registers on which a gate acts at one site, apply the gate there at no cost, and
-    undo the routing. Outside the last case, which needs no routing, all of the depth is that of
-    the routing, counted twice.
-    Partition the $2q+1$ wires at each physical site into the port wire $0$, $q$ data wires
-    $\{1,\dots,q\}$, and $q$ scratch wires $\{q+1,\dots,2q\}$. A zero-cost onsite permutation
-    (Lemma~\ref{lem:port_unblock_perm_circ} and Lemma~\ref{lem:port_unblock_routing}) first moves
-    each site's port register onto the data wire indexed by its intra-block offset $s\bmod q$. For
-    any subset $A\subseteq\Fin{M}$ of blocks and any Boolean endpoint choice
-    $\delta\colon\Fin{M}\to\{0,1\}$, the reversible bucket-brigade schedule of
-    Lemma~\ref{lem:port_unblock_routing}(2) gathers the $q$ data registers of each block $j\in A$
-    onto the chosen endpoint (left or right boundary site) of block $j$ in
-    $\sum_{k=0}^{q-2}(q-1-k)=q(q-1)/2$ unit-cost port-swap layers and at most
-    $\lvert A\rvert\cdot q(q-1)/2$ port gates. For any pairwise disjoint set of ring cells
-    $C\subseteq\Fin{M}$ (with $M\ge 2$), Lemma~\ref{lem:port_unblock_routing}(3) uses $q$
-    additional port-swap layers when $C\ne\emptyset$ and $0$ layers when $C=\emptyset$ (using
-    $q\lvert C\rvert$ port gates in both cases) to shuttle all $q$ data registers from the right
-    boundary of each $b\in C$ onto the scratch wires at the left boundary of block $b+1$.
+    Gather the registers of a gate at one site, apply it there at no cost, and undo the routing.
 
-    At each host site, all active registers of a one- or two-block gate now reside inside a single
-    zero-cost whole-site cell, alongside spectator wires that remain initialized to $\ket{0}$.
-    Tensoring each block channel with the identity on the spectator wires
-    (Lemma~\ref{lem:port_unblock_gate_encoding}) preserves trace preservation, unitarity, wire
-    dimension $d$, and unitarity off $D$ (since $D$ meets every whole-site cell), at zero depth
-    and zero port gate count. Applying the exact inverse routing circuit restores all registers to
-    their original port wires, doubling the routing depth and gate count:
-    $2\cdot q(q-1)/2 = q(q-1)$ for one-block gates (with $\lvert A\rvert=1$) and one-block layers
-    (with $\lvert A\rvert=M$), and $q(q-1)+2q = q^2+q$ depth with gate count
-    $2(q(q-1)+q) = 2q^2$ for a single two-block gate (with $\lvert A\rvert\le 2$,
-    $\lvert C\rvert=1$), or $q(q-1)+2q\operatorname{depth}(L)$ depth and
-    $Mq(q-1)+2q\lvert C\rvert$ gate count for a general layer $L$ with active cell set $C$ (noting
-    that $\operatorname{depth}(L)=1$ when $C\ne\emptyset$ and $\operatorname{depth}(L)=0$ when
-    $C=\emptyset$). The unitary dilation corollaries follow from
-    Theorem~\ref{thm:protocols_dilation}. For $q=1$ and a unitary layer $L$, each two-block gate
-    acts directly on the adjacent port-pair cell $\{(b,0),(b+1,0)\}$ and each free site gate acts
-    on port wire $0$, requiring no routing swaps.
+    An onsite permutation of cost zero (Lemma~\ref{lem:port_unblock_perm_circ}) moves each port register onto the
+    data wire $s\bmod q$. By Lemma~\ref{lem:port_unblock_routing} each block of $A$ is gathered at one of its ends in
+    $q(q-1)/2$ layers with at most $\lvert A\rvert\cdot q(q-1)/2$ port gates, and for disjoint ring cells $C$ the
+    data of each $b\in C$ reach the scratch wires at the left end of $b+1$ in $q$ layers
+    ($0$ if $C=\emptyset$) with $q\lvert C\rvert$ port gates.
+
+    Each gate now acts in one whole-site cell. Tensored with the identity on the other wires
+    (Lemma~\ref{lem:port_unblock_gate_encoding}) it stays trace-preserving or unitary, also off $D$, as $D$ meets
+    every such cell. For $q=1$ and $L$ unitary nothing is routed.
+
+    The inverse routing doubles these numbers. One-block gates and layers, $\lvert A\rvert\in\{1,M\}$, have depth
+    $q(q-1)$; one two-block gate, $\lvert A\rvert\le2$ and $\lvert C\rvert=1$, has depth $q(q-1)+2q=q^2+q$ and
+    $2(q(q-1)+q)=2q^2$ port gates; a layer $L$ has depth $q(q-1)+2q\operatorname{depth}(L)$ and
+    $Mq(q-1)+2q\lvert C\rvert$ port gates. For the dilations use Theorem~\ref{thm:protocols_dilation}.
 \end{proof}
 
 \begin{theorem}[Direct physical-port compilation of bounded blocked protocols]
@@ -816,23 +752,17 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
         thm:protocols_dilation_comp, lem:protocols_perm_layer, thm:qccc_port_ring,
         thm:port_unblock_direct_arith, lem:port_unblock_perm_circ, lem:port_unblock_routing,
         lem:port_unblock_gate_encoding, lem:port_parking_schedule}
-    First recode the sitewise input code $a$ at depth $0$ (Lemma~\ref{lem:protocols_port_recode})
-    so that each physical site $s$ stores its $d$-level basis in data wire $1+(s\bmod q)$, and
-    apply the bucket-brigade gather circuit of depth $q(q-1)/2$
-    (Lemma~\ref{lem:port_unblock_routing} and Lemma~\ref{lem:port_unblock_perm_circ}) to park
-    every block $j\in\Fin{M}$ in the $q$ data wires of a chosen endpoint site $\alpha(j)$.
-    A layer $L$ on the $M$-block ring whose gates find their data at adjacent ends is coarsened
-    (Theorem~\ref{thm:circuits_coarsen}) onto those ends, encoded into $q$-qudit registers
-    ($B\le d^q$, Theorem~\ref{thm:protocols_encoded_layer}), and compiled onto the port ring in
-    intersite depth $2q\operatorname{depth}(L)$ by Lemma~\ref{lem:protocols_port_routing}. Parking
-    the data anew costs one scattering and one gathering, of depth $q(q-1)$ together. By
-    Lemma~\ref{lem:port_parking_schedule} with $a=2q$ and $s=q(q-1)$, a circuit of depth $T'\ge 1$
-    is carried out between parked encodings in depth
-    $2qT'+q(q-1)(T'-1)=(q^2+q)T'-q(q-1)$, and one of depth $0$ is a recoding of depth $0$.
-    Wrapping with the initial gather ($q(q-1)/2$), final scatter ($q(q-1)/2$), and depth-$0$ output
-    recoding to $b$ via Theorem~\ref{thm:protocols_dilation_comp} yields total intersite depth at
-    most $\max\bigl(q(q-1),\,(q^2+q)T'\bigr)\le\max\bigl(q(q-1),\,(q^2+q)T\bigr)$. Passing from a
-    unitary dilation to a single $\mathrm{QCcc}$ block is Theorem~\ref{thm:qccc_port_ring}.
+    Recode $a$ at depth $0$ (Lemma~\ref{lem:protocols_port_recode}) so that site $s$ stores its basis in data
+    wire $1+(s\bmod q)$, and gather every block at one of its ends in depth $q(q-1)/2$
+    (Lemmas~\ref{lem:port_unblock_routing} and~\ref{lem:port_unblock_perm_circ}). A layer $L$ whose gates
+    find their data at adjacent ends is coarsened (Theorem~\ref{thm:circuits_coarsen}), encoded into
+    $q$-qudit registers, as $B\le d^q$ (Theorem~\ref{thm:protocols_encoded_layer}), and compiled in depth
+    $2q\operatorname{depth}(L)$ (Lemma~\ref{lem:protocols_port_routing}).
+
+    Parking anew has depth $q(q-1)$, so by Lemma~\ref{lem:port_parking_schedule} depth $T'\in[1,T]$
+    becomes $2qT'+q(q-1)(T'-1)=(q^2+q)T'-q(q-1)$ between parked encodings, and depth $0$ a recoding. The
+    first gathering, last scattering and recoding to $b$ (Theorem~\ref{thm:protocols_dilation_comp}) add
+    $q(q-1)$. For $\mathrm{QCcc}$ use Theorem~\ref{thm:qccc_port_ring}.
 \end{proof}
 
 \begin{definition}[Sequential physical-port swap schedules and site potential]
@@ -882,16 +812,10 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:port_swap_schedule}
-    Pair index $i$ with $2q-1-i$ for $0\le i<q$: by the triangle inequality,
-    $\lvert i-h\rvert+\lvert(2q-1-i)-h\rvert\ge 2(q-1-i)+1$, and summing over $0\le i<q$ yields
-    $\sum_{i=0}^{q-1}(2(q-1-i)+1) = q^2$, proving~(1). For~(2), onsite steps preserve every site
-    coordinate and thus leave $\Phi_h$ invariant, while a port swap between $(p,0)$ and $(p+1,0)$
-    moves at most one tracked qudit if only one of the two ports is occupied (changing $\Phi_h$ by
-    at most $1$), and leaves $\Phi_h$ unchanged if both or neither are occupied (by injectivity).
-    Inducting along any sequence of steps shows that $\Phi_h$ changes by at most the port-swap
-    count. When all $2q$ qudits reach $h$, the potential drops from at least $q^2$ to $0$, giving
-    (3); scattering back to any permutation of $\{0,\dots,2q-1\}$ raises the potential from $0$ to
-    at least $q^2$ again, giving (4).
+    For $0\le i<q$, $\lvert i-h\rvert+\lvert(2q-1-i)-h\rvert\ge2(q-1-i)+1$, and
+    $\sum_{i=0}^{q-1}(2(q-1-i)+1)=q^2$, which is~(1). Onsite steps leave $\Phi_h$ invariant, and a port swap
+    changes it by at most $1$, as $\ell$ is injective; this is~(2). Gathering lowers $\Phi_h$ from at least $q^2$
+    to $0$, and scattering raises it to at least $q^2$ again.
 \end{proof}
 
 \subsection{Uniform-dimension asymptotic compilation}
@@ -958,13 +882,10 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     unit environment vector $\ket{\eta_N}$~\cite{Piroli2021LOCC}.
 \end{theorem}
 \begin{proof}\leanok
-    Since the initial systems are physical $d$-level qudits, $d\le B$ for any $N\ge 2$, so
-    $k=\lceil\log_d B\rceil\ge 1$, $B\le d^k$, and $2k+1\ge 3$, whence $D_N$ meets every site at
-    wire $1$. Applying Theorem~\ref{thm:protocols_port_code} (respectively,
-    Theorem~\ref{thm:protocols_port_output}) at each $N\ge 2$ with the physical port wire
-    embeddings and environments in $D_N$ yields the compiled channel (respectively, unitary
-    circuit) with intersite depth $2kT_N$, while the isometric port encoding preserves trace-norm
-    distance and $\sqrt{2\varepsilon_N}\to 0$ by continuity of the square root.
+    Since $d\le B$, $k\ge1$ and $B\le d^k$, and $D_N$ contains wire $1$ of every site. Apply
+    Theorem~\ref{thm:protocols_port_code}, for pure states Theorem~\ref{thm:protocols_port_output}, at each
+    $N\ge2$ with the port wire embeddings. The depth is $2kT_N$, and the isometric encoding preserves the
+    trace-norm distance.
 \end{proof}
 
 \section{Bounded adaptive protocols and source-block port compilation}
@@ -1006,6 +927,10 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
               \emph{$K$-block bounded adaptive protocols} are those over the class of bounded
               sequential classical controls with full site budget $\Fin{N}$.
     \end{enumerate}
+    A $K$-block protocol with $K=2$ is
+    \begin{tnmath}
+        \[ \circuit{ & \Phi_{Q,1} & \Phi_{C,1} & \Phi_{Q,2} & \Phi_{C,2} & \Phi_{Q,3} & \\ & & & & & & \\ & & & & & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Closure and embedding of bounded adaptive protocols]
@@ -1032,11 +957,9 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     bounded adaptive protocol of the same depth.
 \end{lemma}
 \begin{proof}\leanok
-    Each measurement step in bounded sequential classical control is a single onsite layer of depth
-    $0$ (with the identity Kraus family on all $s\ne s_0$), so Lemma~\ref{lem:protocols_feedforward}
-    yields an adaptive protocol of depth $0$ by structural induction. Monotonicity in $K$ pads with
-    identity blocks, and composition merges the trailing quantum circuit of the first protocol into
-    the leading quantum circuit of the first block of the second.
+    A measurement step is one onsite layer of depth $0$, so Lemma~\ref{lem:protocols_feedforward} and
+    induction give an adaptive protocol of depth $0$. Identity blocks increase $K$, and a composition merges
+    the trailing circuit of the first protocol into the first block of the second.
 \end{proof}
 
 \begin{theorem}[One-round measurement conversions are $1$-block bounded adaptive protocols]
@@ -1051,23 +974,11 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     $\Phi(\ketbra{\varphi}{\varphi})=\ketbra{\psi}{\psi}$.
 \end{theorem}
 \begin{proof}\leanok
-    The pre- and post-measurement unitary circuits have fixed local bases of size in $[1,B]$ and
-    hence define $B$-bounded protocols of depths $T_1$ and $T_2$. Inducting over the measured site
-    subset $D\subseteq\Fin{N}$ realizes the projective computational-basis measurement on $D$
-    followed by outcome-conditioned onsite unitaries as bounded sequential classical control with
-    one measurement per site of $D$. Combining the pre-measurement unitary and sequential control
-    into one block followed by the trailing post-measurement unitary gives a $1$-block protocol
-    $\Phi$ of depth $T_1+T_2$ satisfying
-    $\Phi(\ketbra{\varphi}{\varphi})=\bigl(\sum_m z_m\overline{z_m}\bigr)\ketbra{\psi}{\psi}$.
-    Since $\Phi$ is trace-preserving and $\varphi,\psi$ are unit vectors,
-    \[
-        1
-        = \operatorname{Tr}(\ketbra{\varphi}{\varphi})
-        = \operatorname{Tr}\bigl(\Phi(\ketbra{\varphi}{\varphi})\bigr)
-        = \Bigl(\sum_m z_m\overline{z_m}\Bigr)\operatorname{Tr}(\ketbra{\psi}{\psi})
-        = \sum_m z_m\overline{z_m},
-    \]
-    so $\Phi(\ketbra{\varphi}{\varphi})=\ketbra{\psi}{\psi}$.
+    By induction on the measured set $D\subseteq\Fin{N}$, the measurement with its conditioned onsite
+    unitaries is bounded sequential classical control. With the first circuit it forms one block, which the
+    second circuit follows. So
+    $\Phi(\ketbra{\varphi}{\varphi})=\bigl(\sum_mz_m\overline{z_m}\bigr)\ketbra{\psi}{\psi}$, and the sum is
+    $1$ because $\Phi$ preserves the trace.
 \end{proof}
 
 \begin{definition}[Fixed-physical-qudit adaptive protocols on the port ring]
@@ -1123,24 +1034,16 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    For bounded sequential classical control, induct on the derivation: the identity case uses
-    Lemma~\ref{lem:protocols_port_recode}; an onsite layer uses
-    Theorem~\ref{thm:protocols_encoded_layer} and Lemma~\ref{lem:protocols_port_sites} at depth
-    $0$; and a measurement $M$ at site $s_0$ is encoded on the wire register of $s_0$ by
-    Definition~\ref{def:protocols_encoded_family}, yielding encoded measurement operators whose
-    branches satisfy
+    For classical control induct on the derivation: the identity is Lemma~\ref{lem:protocols_port_recode},
+    an onsite layer Theorem~\ref{thm:protocols_encoded_layer} with Lemma~\ref{lem:protocols_port_sites}. A
+    measurement $M$ at $s_0$ is encoded on its wires (Definition~\ref{def:protocols_encoded_family}), with
     \[
         K_z J_a = 0 \quad (z\text{ off-code}),
         \qquad
         K_m J_a = J_a M_m \quad (m\text{ on-code}),
     \]
-    so $\mathcal K_z\circ\mathcal E_a = 0$ for off-code $z$ and
-    $\mathcal K_m\circ\mathcal E_a = \mathcal E_a\circ\mathcal M_m$ for on-code $m$, where
-    $\mathcal K_i(\rho)=K_i\rho K_i^\dagger$ and $\mathcal M_m(\rho)=M_m\rho M_m^\dagger$.
-    Single-block compilation composes
-    Theorem~\ref{thm:protocols_port_code} on the quantum circuit with depth-$0$ compilation of
-    sequential control, and $K$-block compilation follows by induction on $K$ with additive depths
-    $\sum 2kT_j \le 2kT$.
+    so off-code branches vanish after $\mathcal E_a$. For blocks add Theorem~\ref{thm:protocols_port_code},
+    and induct on $K$, with $\sum2kT_j\le2kT$.
 \end{proof}
 
 \begin{theorem}[Uniform-$(B,K)$ asymptotic adaptive compilation]
@@ -1176,11 +1079,9 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     \end{equation}
 \end{theorem}
 \begin{proof}\leanok
-    Composition uses trace-norm contractivity of adaptive protocols together with
-    Lemma~\ref{lem:port_bounded_adaptive_props}. Compilation applies
-    Theorem~\ref{thm:port_adaptive_compile} at every $N\ge 2$ with the physical port embeddings
-    and non-port environment wires $D_N$, preserving both $K$ and the trace-norm error bound via
-    the isometric port encoding.
+    Adaptive protocols contract the trace norm; with Lemma~\ref{lem:port_bounded_adaptive_props} they
+    compose. Compile by Theorem~\ref{thm:port_adaptive_compile} at every $N\ge2$, with the port embeddings
+    and $D_N$; the isometric encoding preserves the errors.
 \end{proof}
 
 \section{Zero-overhead site-morphism lifting for $\mathrm{QCcc}$}
@@ -1214,17 +1115,10 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:circuits_layer_map, thm:circuits_map_sites}
-    For~(1), structural induction on $c$ reduces to checking local basis cardinalities on
-    $S'\setminus D'$: sites of the form $e^{-1}(\mathrm{inl}(s))\notin D'$ have $s\notin D$ since
-    $\iota(D)\subseteq D'$ and inherit the bound from $c$, while idle sites
-    $e^{-1}(\mathrm{inr}(r))\notin D'$ satisfy $1\le |W_r|\le B$ by hypothesis. For~(2), any
-    positive-cost active cell $h(b)$ of the transported layer has positive cost in $\Gamma$ since
-    $\operatorname{cost}_{\Gamma'}(h(b))\le\operatorname{cost}_\Gamma(b)$, so layer depth cannot
-    increase; propagating this layer-depth bound along the deepest branch via
-    Theorem~\ref{thm:circuits_layer_map} yields the circuit depth bound. For~(3), unitarity is
-    preserved under Kraus-index and basis reindexing and holds for the single-operator identity
-    family on idle sites, so local-property transport in Theorem~\ref{thm:circuits_map_sites}
-    applies directly.
+    A site $e^{-1}(\mathrm{inl}(s))\notin D'$ has $s\notin D$, as $\iota(D)\subseteq D'$, and keeps the bound of
+    $c$; idle sites are bounded by hypothesis. For~(2), a cell $h(b)$ of positive cost comes from a cell $b$ of
+    positive cost; pass to circuits by Theorem~\ref{thm:circuits_layer_map}. For~(3), idle sites carry the
+    identity; apply Theorem~\ref{thm:circuits_map_sites}.
 \end{proof}
 
 \begin{lemma}[Sitewise relabelling and idle-site lifting of sequential site LOCC]
@@ -1256,17 +1150,11 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
 \begin{proof}\leanok
     \uses{def:qccc_sequential_locc, lem:protocols_dilation_circuits,
         thm:qccc_converse_ordered_adaptive}
-    Both parts proceed by structural induction on the derivation of sequential site LOCC
-    (Definition~\ref{def:qccc_sequential_locc}). For~(1), each onsite unitary layer
-    $\bigotimes_s V_s$ is conjugated sitewise to $\bigotimes_s \sigma_s V_s \sigma_s^{-1}$, and
-    each single-site projective measurement at $s\in\Lambda$ branches through the bijection
-    $\sigma_s$ on outcomes, commuting with $\mathcal R_\sigma$ entrywise on the diagonal projectors.
-    For~(2), each onsite unitary layer $\bigotimes_s V_s$ lifts to the onsite unitary layer acting
-    as $V_s$ on $\iota(s)$ and as the identity on every idle site $e^{-1}(\mathrm{inr}(r))$, whose
-    Kronecker product is $(\bigotimes_s V_s)\otimes I$ under the configuration splitting; each
-    single-site measurement at $s$ lifts to the single-site measurement at $\iota(s)$, whose
-    diagonal Kraus projectors satisfy $P'_{\iota(s),y} = (P_{s,y}\otimes I)$ under the splitting
-    and preserve every idle-site operator $\omega$ branch by branch.
+    Induct on the derivation (Definition~\ref{def:qccc_sequential_locc}). For~(1), an onsite unitary layer
+    $\bigotimes_sV_s$ becomes $\bigotimes_s\sigma_sV_s\sigma_s^{-1}$, and a measurement at $s\in\Lambda$
+    has its outcomes relabelled by $\sigma_s$. For~(2), $\bigotimes_sV_s$ is extended by the identity on the
+    idle sites to $(\bigotimes_sV_s)\otimes I$, and a measurement at $s$ is moved to $\iota(s)$, with
+    $P'_{\iota(s),y}=P_{s,y}\otimes I$.
 \end{proof}
 
 \begin{theorem}[Zero-overhead relabelling and site-morphism lifting for $\mathrm{QCcc}$]
@@ -1282,8 +1170,7 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
     \begin{enumerate}
         \item \emph{Sitewise basis relabelling.} Conjugating any $\mathrm{QCcc}$ block $\Phi$ on
               $(\Gamma,D,B,\ell)$ by sitewise input and output basis bijections
-              $(\sigma_X,\sigma_Z)$ yields a $\mathrm{QCcc}$ block on $(\Gamma,D,B,\ell)$ with the
-              exact same parameters; similarly, conjugating any endomorphism $k$-block
+              $(\sigma_X,\sigma_Z)$ yields a $\mathrm{QCcc}$ block on $(\Gamma,D,B,\ell)$; similarly, conjugating any endomorphism $k$-block
               $\mathrm{QCcc}$ protocol $\Phi$ on $(\Gamma,D,B,k,\ell)$ by a sitewise basis
               bijection $\sigma$ yields a $k$-block $\mathrm{QCcc}$ protocol on
               $(\Gamma,D,B,k,\ell)$ (including $k=0$).
@@ -1295,31 +1182,23 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
               $\iota(D)\subseteq D'$ and $1\le |W_r|\le B$ whenever
               $e^{-1}(\mathrm{inr}(r))\notin D'$. Then every $\mathrm{QCcc}$ block $\Phi$ on
               $(\Gamma,D,B,\ell)$ lifts to a $\mathrm{QCcc}$ block $\Phi'$ on $(\Gamma',D',B,\ell)$
-              with the exact same depth $\ell$ and bound $B$ acting as $\Phi\otimes\mathrm{id}$ on
-              the idle sites $R$. Inducting over blocks, every $k$-block $\mathrm{QCcc}$ protocol
+              acting as $\Phi\otimes\mathrm{id}$ on
+              the idle sites $R$. Every $k$-block $\mathrm{QCcc}$ protocol
               $\Phi$ on $(\Gamma,D,B,k,\ell)$ lifts to a $k$-block $\mathrm{QCcc}$ protocol $\Phi'$
-              on $(\Gamma',D',B,k,\ell)$ with the exact same $(k,\ell,B)$ acting as
+              on $(\Gamma',D',B,k,\ell)$ acting as
               $\Phi\otimes\mathrm{id}$ on $R$~\cite{Piroli2021LOCC}.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:protocols_dilation_circuits, thm:circuits_map_sites, thm:circuits_layer_map,
         lem:qccc_map_sites_invariants, lem:qccc_locc_relabel_and_map_sites}
-    For~(1), compose the unitary circuit $u$ of a block on both sides with depth-$0$ sitewise
-    relabelling circuits (Lemma~\ref{lem:protocols_dilation_circuits}), which preserve unitarity,
-    unbranchedness, dimension bounds, and depth, and transport the sequential site LOCC circuit
-    $c$ via Lemma~\ref{lem:qccc_locc_relabel_and_map_sites}(1); induction on $k\ge 1$ handles
-    multi-block protocols, while $k=0$ simplifies to the identity. For~(2), given a block with
-    environments $(E,F)$, extend $E$ and $F$ by trivial $1$-dimensional bases on the idle sites
-    $R$ (so they remain subsingletons outside $D'$), transport the unitary circuit $u$ along
-    $(e,W,h)$ via Theorem~\ref{thm:circuits_map_sites} and compose it on both sides with depth-$0$
-    sitewise distributivity bijections between extended product bases, preserving unitarity,
-    unbranchedness (Theorem~\ref{thm:circuits_layer_map}), the bound $B$ outside $D'$, and depth
-    at most $\ell$ by Lemma~\ref{lem:qccc_map_sites_invariants}. Lifting $c$ via
-    Lemma~\ref{lem:qccc_locc_relabel_and_map_sites}(2) and relabelling via
-    Lemma~\ref{lem:qccc_locc_relabel_and_map_sites}(1) produces a single block $\Phi'$ satisfying
-    $\Phi'(\rho\otimes\omega) = \Phi(\rho)\otimes\omega$ under the configuration splitting;
-    induction on the block count $k$ yields the protocol lift verbatim.
+    For~(1), compose the unitary circuit of a block on both sides with relabellings of depth $0$
+    (Lemma~\ref{lem:protocols_dilation_circuits}) and relabel its site LOCC circuit $c$ by
+    Lemma~\ref{lem:qccc_locc_relabel_and_map_sites}. For~(2), extend the environments by one-dimensional
+    bases on $R$, transport the unitary circuit along $(e,W,h)$ (Theorems~\ref{thm:circuits_map_sites}
+    and~\ref{thm:circuits_layer_map}) with its bounds (Lemma~\ref{lem:qccc_map_sites_invariants}), and lift
+    $c$. Then $\Phi'(\rho\otimes\omega)=\Phi(\rho)\otimes\omega$, up to sitewise bijections of depth $0$. Induct on
+    $k$ for protocols.
 \end{proof}
 
 \begin{definition}[Physical-port ring morphism and zero-initialized port encoding]
@@ -1352,6 +1231,10 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
               $\mathcal E_{\mathrm{port},0}(\rho) = J_{\iota_{\mathrm{port},0}}\rho
                   J_{\iota_{\mathrm{port},0}}^\dagger$.
     \end{enumerate}
+    For $N=2$ and $W=3$ the isometry $J_{\iota_{\mathrm{port},0}}$ is
+    \begin{tnmath}
+        \[ \circuit{ 0 : qubit & & (0{,}0) : qubit \\ & |0\rangle & (0{,}1) : qubit \\ & |0\rangle & (0{,}2) : qubit \\ 1 : qubit & & (1{,}0) : qubit \\ & |0\rangle & (1{,}1) : qubit \\ & |0\rangle & (1{,}2) : qubit }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Port-zero encoding identities]
@@ -1384,13 +1267,9 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:protocols_port_code, lem:protocols_encoding}
-    All three parts follow directly from the definition of $\iota_{\mathrm{port},0}$ and the
-    basis-inclusion identities of Lemma~\ref{lem:protocols_encoding}: evaluating
-    $J_{\iota_{\mathrm{port},0}} A J_{\iota_{\mathrm{port},0}}^\dagger$ entrywise restricts to
-    configurations vanishing on non-port wires, when $W=2k+1$ with $k\in\N$ the configuration
-    embedding agrees pointwise with the composition of the sitewise port-wire embedding and the
-    block-configuration reindexing, and $\iota_{\mathrm{port},0}$ maps the all-zero configuration
-    on $\Fin{N}$ to the all-zero configuration on $\Fin{N}\times\Fin{W}$.
+    The entries of $J_{\iota_{\mathrm{port},0}}AJ_{\iota_{\mathrm{port},0}}^\dagger$ vanish off the
+    configurations that are $0$ on the non-port wires (Lemma~\ref{lem:protocols_encoding}). For $W=2k+1$ the
+    embedding is the port-wire embedding up to relabelling, and it fixes the all-zero configuration.
 \end{proof}
 
 \begin{theorem}[Zero-overhead ring-to-port-ring lifting for $\mathrm{QCcc}$]
@@ -1416,24 +1295,18 @@ the physical-port ring for every wire width $W\ge 1$ and local dimension $d\ge 1
         \item Consequently, every approximate $\mathrm{QCcc}$ conversion with parameters
               $(k,\ell,B,\varepsilon)$, every asymptotic $\mathrm{QCcc}$ conversion with uniform
               bound $B$, and every $\mathrm{QCcc}$ phase equivalence on the environment-free ring
-              of $d$-level qudits lifts verbatim under $\mathcal E_{\mathrm{port},0}$ to the
+              of $d$-level qudits lifts under $\mathcal E_{\mathrm{port},0}$ to the
               physical-port ring of wire width $W$ with environment sets $(D'_N)$ obeying the same
-              non-port bound, preserving block counts, depth bounds, dimension bound $B$, and
-              trace-norm errors identically~\cite{Piroli2021LOCC}.
+              non-port bound, with the same block counts, depth bounds, dimension bound $B$, and
+              trace-norm errors~\cite{Piroli2021LOCC}.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:qccc_map_sites, def:qccc_port_ring_embedding, lem:protocols_encoding,
         lem:random_kraus_trace_norm_contraction}
-    Apply Theorem~\ref{thm:qccc_map_sites}(2) to the cost-preserving morphism of
-    Definition~\ref{def:qccc_port_ring_embedding} with $D=\emptyset$ and constant $d$-level idle
-    bases, then reindex the extended system back to the uniform $d$-level qudit register on
-    $\Fin{N}\times\Fin{W}$ via Theorem~\ref{thm:qccc_map_sites}(1). Under this reindexing,
-    $\mathcal E_{\mathrm{port},0}(\rho)$ corresponds to tensoring $\rho$ with the all-zero state
-    $\ketbra{0\cdots 0}{0\cdots 0}$ on the non-port wires, so the lifted channel intertwines
-    $\mathcal E_{\mathrm{port},0}$. Trace-norm contractivity of the trace-preserving isometric
-    encoding $\mathcal E_{\mathrm{port},0}$ (Lemma~\ref{lem:protocols_encoding} and
-    Lemma~\ref{lem:random_kraus_trace_norm_contraction}) preserves the error bound $\varepsilon$ for
-    approximate conversions, and applying the lift site-size-wise preserves asymptotic conversions
-    and phase equivalence verbatim.
+    Apply Theorem~\ref{thm:qccc_map_sites}(2) to the morphism of
+    Definition~\ref{def:qccc_port_ring_embedding} with $D=\emptyset$ and $d$-level idle bases, and reindex to
+    $\Fin{N}\times\Fin{W}$ by part~(1). As $\mathcal E_{\mathrm{port},0}$ tensors with the all-zero state of
+    the non-port wires, the lift intertwines it. For~(2), it does not increase the trace norm
+    (Lemmas~\ref{lem:protocols_encoding} and~\ref{lem:random_kraus_trace_norm_contraction}).
 \end{proof}

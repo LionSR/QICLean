@@ -1,12 +1,9 @@
 \section{Channel roots, sparse couplings and face perturbations}
 
-This section collects the matrix and channel tools supporting root-rank
-bounds in the converse of \cite[Theorem~4.1]{DeLasCuevas2017Irreducible}:
-Choi-rank monotonicity under unital channels and projected Markovian
-semigroups, trace and unitality rigidity for roots of irreducible powers,
-sparse Kraus couplings of positive marginals, word-space and orthogonal
-noise decompositions, and power-preserving corner and positive-pencil
-boundary perturbations.
+This section bounds the Choi rank of a root of a channel, as needed for the converse of
+\cite[Theorem~4.1]{DeLasCuevas2017Irreducible}: the rank grows under unital channels and
+projected Markovian semigroups, and it can be lowered along perturbations that keep every power
+from the second on.
 
 \begin{lemma}[Rank under an identity- and trace-preserving positive map]
     \label{lem:periodic_unital_positive_rank}
@@ -15,19 +12,13 @@ boundary perturbations.
     Let $T$ be a positive endomorphism of a finite complex matrix algebra
     satisfying $T(\Id)=\Id$ and $\tr T(X)=\tr X$.
     For every $X\ge0$, one has $\operatorname{rank}X\le\operatorname{rank}T(X)$.
-    The map need not be injective.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:periodic_rank_comparison_reindex}
-    Let $P$ and $Q$ be the support projections of $X$ and $T(X)$.
-    Positivity carries the support face of $X$ into that of $T(X)$,
-    so $QT(P)Q=T(P)$. Since $0\le P\le\Id$, unital positivity gives
-    $0\le T(P)\le\Id$. Compressing $\Id-T(P)$ by $Q$ gives
-    $Q-T(P)\ge0$. Taking traces yields
-    $\operatorname{rank}X=\tr P=\tr T(P)
-        \le\tr Q=\operatorname{rank}T(X)$.
+    Let $P$ and $Q$ be the support projections of $X$ and $T(X)$. By positivity $QT(P)Q=T(P)$, and
+    $0\le T(P)\le\Id$ as $T$ is unital. So $T(P)\le Q$ and
+    $\operatorname{rank}X=\tr T(P)\le\tr Q=\operatorname{rank}T(X)$.
 \end{proof}
 
 \begin{lemma}[Choi rank under composition by a unital channel]
@@ -39,7 +30,6 @@ boundary perturbations.
         \operatorname{rank}C_{\mathcal F\circ\mathcal G}$.
     Consequently, for every $p>0$,
     $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
-    The maps may be singular.
 \end{lemma}
 
 \begin{proof}
@@ -84,20 +74,14 @@ boundary perturbations.
         \label{eq:periodic_root_linearization_zero}
     \end{align}
     then $\tr H(X)=0$ for every $X\in\MN{D}$.
-    No assumption of Hermiticity preservation on $H$ is required.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:periodic_positive_root_trace_preservation}
-    Put $T=\mathcal F^\dagger$ and $u=H^\dagger(\Id)$.
-    Lemma~\ref{lem:periodic_positive_root_trace_preservation} gives
-    $T(\Id)=\Id$. Taking the adjoint of~(\ref{eq:periodic_root_linearization_zero}),
-    evaluating at $\Id$, and reversing the summation order gives
-    $\sum_{k=0}^{p-1}T^ku=0$. Applying $T-\Id$ yields $T^pu=u$.
-    Irreducibility of $\mathcal F^p$ gives $u=c\Id$, so $Tu=u$.
-    The sum is therefore $pu=0$. Since $p>0$, $u=0$; trace duality
-    gives $\tr H(X)=\tr(uX)=0$.
+    Put $T=\mathcal F^\dagger$ and $u=H^\dagger(\Id)$. As $T(\Id)=\Id$ by
+    Lemma~\ref{lem:periodic_positive_root_trace_preservation}, the adjoint
+    of~(\ref{eq:periodic_root_linearization_zero}) at $\Id$ is $\sum_{k=0}^{p-1}T^ku=0$. Apply $T-\Id$:
+    $T^pu=u$, so $u=c\Id$ by irreducibility of $\mathcal F^p$, and $pu=0$. Hence $\tr H(X)=\tr(uX)=0$.
 \end{proof}
 
 \begin{lemma}[Roots of irreducible unital channels]
@@ -108,22 +92,17 @@ boundary perturbations.
     Let $\mathcal F$ be a channel and suppose that $\mathcal F^p$ is
     irreducible and unital. Then $\mathcal F(\Id)=\Id$. If $p>0$, then
     $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
-    The dimension is arbitrary and the power may be singular.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:periodic_unital_composition_choi_rank}
-    Commutation and unitality of the power give
+    Since
     \begin{align}
         \mathcal F^p(\mathcal F(\Id))
         =\mathcal F(\mathcal F^p(\Id))=\mathcal F(\Id). \notag
     \end{align}
-    Perron uniqueness gives $\mathcal F(\Id)=c\Id$.
-    In positive dimension, trace preservation yields
-    $cD=\tr\mathcal F(\Id)=\tr\Id=D$, so $c=1$; dimension zero is
-    immediate. Lemma~\ref{lem:periodic_unital_composition_choi_rank}
-    then gives the Choi-rank inequality.
+    Perron uniqueness gives $\mathcal F(\Id)=c\Id$, and $cD=\tr\mathcal F(\Id)=D$. The rank bound is
+    Lemma~\ref{lem:periodic_unital_composition_choi_rank}.
 \end{proof}
 
 \begin{lemma}[Choi rank along a channel semigroup]
@@ -134,7 +113,6 @@ boundary perturbations.
     and let $\mathcal P$ be any completely positive map. If $0\le s\le t$,
     then $\operatorname{rank}C_{\mathcal S_s\circ\mathcal P}\le
         \operatorname{rank}C_{\mathcal S_t\circ\mathcal P}$.
-    The map $\mathcal P$ may be singular and nonunital.
 \end{lemma}
 
 \begin{proof}
@@ -158,7 +136,6 @@ boundary perturbations.
     $\mathcal F^p=\mathcal S_t\circ\mathcal P$ and
     $\operatorname{rank}C_{\mathcal F}\le
         \operatorname{rank}C_{\mathcal S_t\circ\mathcal P}$.
-    No unitality, irreducibility, or invertibility of the target is assumed.
 \end{lemma}
 
 \begin{proof}
@@ -183,15 +160,10 @@ boundary perturbations.
     This includes probability lists as the case of total mass one.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Normalize the common mass to one. The pair of marginal vectors belongs
-    to the convex hull of pairs of standard basis vectors.
-    Carath\'eodory's theorem supplies an affinely independent subfamily.
-    Since the first marginal of each point has total one, that family is
-    also linearly independent. It lies in the codimension-one subspace
-    where the two marginal totals agree, so its cardinality is at most
-    $m+n-1$. Undo normalization to obtain the weighted pairs.
+\begin{proof}\leanok
+    For total mass one, the pair of marginals is a convex combination of pairs of standard basis vectors.
+    Carath\'eodory's theorem gives an affinely independent subfamily, linearly independent as first marginals
+    have total one, in the hyperplane of equal totals; so $r\le m+n-1$.
 \end{proof}
 
 \begin{lemma}[Sparse Kraus coupling of positive marginals]
@@ -205,15 +177,10 @@ boundary perturbations.
     $\sum_iK_iK_i^\dagger=A$ and $\sum_iK_i^\dagger K_i=B$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:periodic_sparse_positive_coupling}
-    Diagonalize the two marginals and discard their zero eigenvalues.
-    Apply Lemma~\ref{thm:periodic_sparse_positive_coupling} to their
-    positive eigenvalue lists. For each weighted pair use
-    $K_k=\sqrt{w_k}\ketbra{u_{i_k}}{v_{j_k}}$, where $u_i,v_j$
-    are unit eigenvectors. The two marginal identities follow by summing
-    the row and column masses.
+    Apply Lemma~\ref{thm:periodic_sparse_positive_coupling} to the positive eigenvalues of $A$ and $B$, and
+    take $K_k=\sqrt{w_k}\ketbra{u_{i_k}}{v_{j_k}}$ with unit eigenvectors $u_i$, $v_j$.
 \end{proof}
 
 \begin{lemma}[Sparse Kraus coupling of a faithful input and trace effect]
@@ -226,16 +193,12 @@ boundary perturbations.
     There exist $r\le\operatorname{rank}A+\operatorname{rank}B-1$
     matrices $K_i\in M_{n,m}(\C)$ satisfying
     $\sum_iK_i\rho K_i^\dagger=A$ and $\sum_iK_i^\dagger K_i=B$.
-    Trace one is not required of $\rho$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:periodic_sparse_kraus_marginals}
-    Apply Lemma~\ref{thm:periodic_sparse_kraus_marginals} to $A$ and
-    $D=\rho^{1/2}B\rho^{1/2}$. They have the same positive trace, and
-    $D$ has the rank of $B$. If $L_i$ are the resulting matrices, take
-    $K_i=L_i\rho^{-1/2}$ and use the two inverse-square-root identities.
+    Apply Lemma~\ref{thm:periodic_sparse_kraus_marginals} to $A$ and $\rho^{1/2}B\rho^{1/2}$, which has the
+    trace of $A$ and the rank of $B$, and put $K_i=L_i\rho^{-1/2}$ for the matrices $L_i$ obtained.
 \end{proof}
 
 \begin{lemma}[Connected coefficient graphs and word spaces]
@@ -259,17 +222,11 @@ boundary perturbations.
     $x_i$ are nonzero: a suitable $f$ then exists.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Apply the linear contraction
-    $\delta_f(xy^{\mathsf T})=f(y)x-f(x)y$.
-    Along a graph path, every coefficient belongs to
-    $\delta_f(W)+Kx_{i_0}$, so the coefficient span has dimension at most
-    $\dim\delta_f(W)+1$. Rank-nullity gives the first bound.
-    The nonzero diagonal outer product belongs to the kernel of the
-    restricted contraction, which gives the stronger bound.
-    Over an infinite field, choose the functional outside the finitely
-    many proper hyperplanes annihilating a coefficient.
+\begin{proof}\leanok
+    With $\delta_f(xy^{\mathsf T})=f(y)x-f(x)y$, along a path from $x_{i_0}$ every $x_i$ lies in
+    $\delta_f(W)+Kx_{i_0}$, of dimension at most $\dim W+1$. If $x_{i_0}x_{i_0}^{\mathsf T}\in W$, it is a nonzero
+    element of $\ker\delta_f|_W$, which saves the $1$. Over an infinite field some $f$ avoids the finitely many
+    proper hyperplanes $\{f(x_i)=0\}$.
 \end{proof}
 
 \begin{lemma}[Orthogonal decomposition of coefficient noise]
@@ -289,12 +246,9 @@ boundary perturbations.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Take $v_{0,j}$ to be the orthogonal projection of $v_j$ onto $W$,
-    and let $v_{1,j}=v_j-v_{0,j}$. Orthogonality gives the inner product
-    identities. The full coefficient span is the orthogonal sum of $W$
-    and the residual span, so the dimensions add.
+\begin{proof}\leanok
+    Let $v_{0,j}$ be the orthogonal projection of $v_j$ onto $W$. All $u_i,v_j$ span the orthogonal sum of $W$
+    and $\operatorname{span}\{v_{1,j}\}$.
 \end{proof}
 
 \begin{lemma}[Exact powers under an annihilating perturbation]
@@ -322,11 +276,9 @@ boundary perturbations.
     $FH+HF=0$, $H^2=0$, and $F^2H=0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    For every $k\ge2$, the identity $F^kH=0$ follows by factoring out
-    $F^2H$. Induction now multiplies the preserved power by $F+H$.
-    The special case follows by expanding the square.
+\begin{proof}\leanok
+    For $k\ge2$, $F^kH=0$, so $(F+H)^{k+1}=F^k(F+H)=F^{k+1}$ by induction. In the special case
+    $(F+H)^2=F^2+(FH+HF)+H^2=F^2$.
 \end{proof}
 
 \begin{lemma}[An annihilating direction in an isolated matrix corner]
@@ -349,15 +301,11 @@ boundary perturbations.
     $FK=KF=K^2=0$, so $(F+K)^p=F^p$ for every $p\ge2$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:periodic_annihilating_power_perturbation}
-    Extracting the input corner of the output corner gives zero by
-    $V^\dagger W=0$. The two branch identities and the two constraints
-    on $L$ give $FK=KF=0$; the corner orthogonality gives $K^2=0$.
-    The isometric left inverses show that $K$ cannot vanish unless $L$
-    vanishes. Cyclicity of trace and Hermitian congruence give the
-    remaining properties. Apply
+    By the branch identities $FK(X)=\tr(L(V^\dagger XV))\sigma=0$ and $KF(X)=\phi(X)WL(\rho)W^\dagger=0$, and
+    $K^2=0$ as $V^\dagger W=0$. Since $L(Y)=W^\dagger K(VYV^\dagger)W$, $K\ne0$. Finally
+    $\tr K(X)=\tr L(V^\dagger XV)=0$, and $K$ preserves Hermitian matrices as $L$ does. Apply
     Lemma~\ref{thm:periodic_annihilating_power_perturbation}.
 \end{proof}
 
@@ -376,16 +324,11 @@ boundary perturbations.
     without a supplied map $L$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:periodic_annihilating_corner_lift}
-    Choose distinct input coordinates $i,j$. If $\rho_{ii}=0$, use
-    $\psi(Y)=Y_{ii}$; otherwise use
-    $\psi(Y)=\rho_{jj}Y_{ii}-\rho_{ii}Y_{jj}$.
-    This is a nonzero complex-linear functional, real on Hermitian
-    inputs, with $\psi(\rho)=0$. For distinct output coordinates $u,v$,
-    set $L(Y)=\psi(Y)(E_{uu}-E_{vv})$. This has all claimed properties.
-    Apply Lemma~\ref{thm:periodic_annihilating_corner_lift}.
+    For $i\ne j$ let $\psi(Y)=Y_{ii}$ if $\rho_{ii}=0$ and $\psi(Y)=\rho_{jj}Y_{ii}-\rho_{ii}Y_{jj}$ otherwise.
+    Then $\psi\ne0$ is real on Hermitian matrices, and $\psi(\rho)=0$. For $u\ne v$ use
+    $L(Y)=\psi(Y)(E_{uu}-E_{vv})$ in Lemma~\ref{thm:periodic_annihilating_corner_lift}.
 \end{proof}
 
 \begin{lemma}[A coupled perturbation in two adjacent corners]
@@ -419,23 +362,21 @@ boundary perturbations.
     $(F+tK)^p=F^p$ for every $t\in\C$ and $p\ge2$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:periodic_square_preserving_power_perturbation}
-    Compression of $K(X)$ to $V$ is zero and compression to $W$ is
-    $H(P(V^\dagger XV))$. Thus $K^2=0$ follows from $H^2=0$.
-    The branch identities~(\ref{eq:periodic_two_corner_branch_identities})
-    applied to~(\ref{eq:periodic_two_corner_direction}) give
-    \begin{align}
-        F(K(X))   & =UQ(H(P(V^\dagger XV)))U^\dagger=-K(F(X)), \notag \\
+    The compressions of $K(X)$ to $V$ and $W$ are $0$ and $H(P(V^\dagger XV))$, so $K^2=0$ as $H^2=0$.
+    By~(\ref{eq:periodic_two_corner_branch_identities}),
+    \begin{align*}
+        F(K(X))   & =UQ(H(P(V^\dagger XV)))U^\dagger=-K(F(X)), \\
         F^2(K(X)) & =\tr(Q(H(P(V^\dagger XV))))\sigma=0.
-        \label{eq:periodic_two_corner_cancellation}
-    \end{align}
-    On an input $WYW^\dagger$, the $U$ compression of $K$ recovers
-    $-Q(H(Y))$, so $QH\ne0$ gives $K\ne0$. Cyclicity of trace and
-    Hermitian congruence give the remaining properties. Apply
-    Lemma~\ref{thm:periodic_square_preserving_power_perturbation}
-    to $tK$.
+    \end{align*}
+    On the corners of $V$, $W$ and $U$, with $F$ horizontal and $K$ vertical, the square
+    \begin{tnmath}
+        \[ \diagram{ \MN{a} & \MN{b} \\ \MN{b} & \MN{c} \\ P \wire (1,2), (2,2) \\ HP : left \wire (1,2), (1,1) \\
+        -QH : right \wire (2,2), (2,1) \\ Q : below \wire (1,1), (2,1) } \]
+    \end{tnmath}
+    anticommutes. The compression of $K(WYW^\dagger)$ to $U$ is $-Q(H(Y))$, so $K\ne0$. Apply
+    Lemma~\ref{thm:periodic_square_preserving_power_perturbation} to $tK$.
 \end{proof}
 
 \begin{lemma}[Rank reduction on a positive matrix face]
@@ -452,26 +393,10 @@ boundary perturbations.
     smaller rank than $VGV^\dagger$ for some nonzero real $t$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The positive semidefinite matrices of fixed trace form a compact set.
-    The nonconstant affine line has compact inverse image, so its
-    admissible parameters have a maximum. At that parameter the matrix
-    cannot be positive definite, since positive definiteness is the
-    interior of the positive semidefinite cone in the Hermitian space.
-    Its rank is therefore smaller. If $V^\dagger V=\Id_r$, then
-    $B\succeq0$ implies $VBV^\dagger\succeq0$, and
-    \begin{align}
-        V^\dagger(VBV^\dagger)V & =B.
-        \label{eq:periodic_positive_face_recovery}
-    \end{align}
-    Consequently
-    \begin{align}
-        \operatorname{rank}B\le\operatorname{rank}(VBV^\dagger)
-        \le\operatorname{rank}B,
-        \label{eq:periodic_positive_face_rank}
-    \end{align}
-    which transports the rank decrease to the ambient face.
+\begin{proof}\leanok
+    The $t$ with $A+tH\succeq0$ form a compact set, as the positive semidefinite matrices of fixed trace do. At
+    the largest one $A+tH$ is not positive definite, an open condition, so its rank is smaller. For
+    $B\succeq0$, $VBV^\dagger\succeq0$ has the rank of $B$, as $V^\dagger(VBV^\dagger)V=B$.
 \end{proof}
 
 \begin{lemma}[Channel rank reduction inside a supported Choi face]
@@ -491,35 +416,18 @@ boundary perturbations.
     $(\mathcal F+t\mathcal K)^p=\mathcal F^p$ for every integer $p\ge2$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:periodic_positive_pencil_boundary,
         thm:periodic_annihilating_power_perturbation}
-    For real $t$,
-    \begin{align}
-        \tr((\mathcal F+t\mathcal K)(X))
-        =\tr\mathcal F(X)+t\tr\mathcal K(X)=\tr X.
-        \label{eq:periodic_supported_choi_trace_preservation}
-    \end{align}
-    Thus $\tr C_{\mathcal F+\mathcal K}=\tr C_{\mathcal F}=1$, and
-    \begin{align}
+    As $\tr\mathcal K(X)=0$, $\mathcal F+t\mathcal K$ preserves the trace, and
+    \begin{align*}
         \tr J=\tr(JV^\dagger V)=\tr(VJV^\dagger)
         =\tr C_{\mathcal K}
         =\tr C_{\mathcal F+\mathcal K}-\tr C_{\mathcal F}=0.
-        \label{eq:periodic_supported_choi_direction_trace}
-    \end{align}
-    Apply Lemma~\ref{thm:periodic_positive_pencil_boundary} to $G+tJ$.
-    Since
-    \begin{align}
-        C_{\mathcal F+t\mathcal K}
-        =C_{\mathcal F}+tC_{\mathcal K}=V(G+tJ)V^\dagger,
-        \label{eq:periodic_supported_choi_endpoint}
-    \end{align}
-    the endpoint gives complete positivity and the strict Choi-rank
-    decrease. The identities
-    $\mathcal F(t\mathcal K)=(t\mathcal K)\mathcal F=(t\mathcal K)^2=0$
-    and Lemma~\ref{thm:periodic_annihilating_power_perturbation} give
-    every claimed power identity.
+    \end{align*}
+    Apply Lemma~\ref{thm:periodic_positive_pencil_boundary} to $G+tJ$, with
+    $C_{\mathcal F+t\mathcal K}=V(G+tJ)V^\dagger$, and
+    Lemma~\ref{thm:periodic_annihilating_power_perturbation} to $t\mathcal K$.
 \end{proof}
 
 \begin{lemma}[Channel rank reduction along a coupled direction]
@@ -538,35 +446,18 @@ boundary perturbations.
     $(\mathcal F+t\mathcal K)^p=\mathcal F^p$ for every integer $p\ge2$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:periodic_positive_pencil_boundary,
         thm:periodic_square_preserving_power_perturbation}
-    The zero-output-trace condition gives
-    $\tr C_{\mathcal F+\mathcal K}=\tr C_{\mathcal F}=1$ and
-    \begin{align}
+    As $\tr\mathcal K(X)=0$, $\mathcal F+t\mathcal K$ preserves the trace, and
+    \begin{align*}
         \tr J=\tr(JV^\dagger V)=\tr(VJV^\dagger)
         =\tr C_{\mathcal K}
         =\tr C_{\mathcal F+\mathcal K}-\tr C_{\mathcal F}=0.
-        \label{eq:periodic_coupled_choi_direction_trace}
-    \end{align}
-    Apply Lemma~\ref{thm:periodic_positive_pencil_boundary} to $G+tJ$.
-    The identity
-    \begin{align}
-        C_{\mathcal F+t\mathcal K}=V(G+tJ)V^\dagger
-        \label{eq:periodic_coupled_choi_endpoint}
-    \end{align}
-    gives complete positivity and the Choi-rank comparison, while
-    $\tr((\mathcal F+t\mathcal K)(X))=\tr X$ gives trace preservation.
-    Finally,
-    \begin{align}
-        \mathcal F(t\mathcal K)+(t\mathcal K)\mathcal F
-        =t(\mathcal F\mathcal K+\mathcal K\mathcal F)=0, \notag \\
-        (t\mathcal K)^2=t^2\mathcal K^2=0, \notag               \\
-        \mathcal F^2(t\mathcal K)=t\mathcal F^2\mathcal K=0.
-        \label{eq:periodic_coupled_scaled_direction}
-    \end{align}
-    Apply Lemma~\ref{thm:periodic_square_preserving_power_perturbation}.
+    \end{align*}
+    Apply Lemma~\ref{thm:periodic_positive_pencil_boundary} to $G+tJ$, with
+    $C_{\mathcal F+t\mathcal K}=V(G+tJ)V^\dagger$, and
+    Lemma~\ref{thm:periodic_square_preserving_power_perturbation} to $t\mathcal K$.
 \end{proof}
 
 \begin{theorem}[Real dimension of Hermitian matrices]
@@ -595,23 +486,14 @@ boundary perturbations.
     $\rank B < \rank A$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:compact_spectral_isometry, thm:finrank_selfAdjoint_matrix,
         thm:periodic_positive_pencil_boundary}
-    Set $r=\rank A$. By Lemma~\ref{lem:compact_spectral_isometry}, write
-    $A=UGU^\dagger$ with $U^\dagger U=\Id_r$ and $G=\diag(a)$ positive definite.
-    Consider the real-linear map $J\mapsto(\re(\tr J), F(UJU^\dagger))$ from the
-    Hermitian matrices in $\MN{r}$ to $\R\times E$. By
-    Theorem~\ref{thm:finrank_selfAdjoint_matrix}, its domain has real dimension
-    $r^2 > 1+\dim_{\R}E = \dim_{\R}(\R\times E)$, so the map is not injective
-    and admits a nonzero Hermitian kernel element $J$. Since $J$ is Hermitian,
-    its eigenvalues are real, so $\re(\tr J)=0$ implies $\tr J=0$, while
-    $F(UJU^\dagger)=0$. By Lemma~\ref{thm:periodic_positive_pencil_boundary},
-    there is a nonzero real $t$ such that $G+tJ\succeq 0$ and
-    $\rank(G+tJ) < \rank G \le r$. Setting $B=U(G+tJ)U^\dagger = A+tUJU^\dagger$
-    gives $B\succeq 0$, $\tr B = \tr A + t\tr(U^\dagger UJ) = \tr A$,
-    $F(B)=F(A)$, and $\rank B \le \rank(G+tJ) < r = \rank A$.
+    Let $r=\rank A$. By Lemma~\ref{lem:compact_spectral_isometry}, $A=UGU^\dagger$ with $U^\dagger U=\Id_r$ and
+    $G$ positive definite. By Theorem~\ref{thm:finrank_selfAdjoint_matrix} the Hermitian matrices in $\MN{r}$
+    have real dimension $r^2>1+\dim_{\R}E$, so some $J\ne0$ has $\re(\tr J)=0$, hence $\tr J=0$, and
+    $F(UJU^\dagger)=0$. By Lemma~\ref{thm:periodic_positive_pencil_boundary}, $G+tJ\succeq0$ has rank below $r$
+    for some $t\neq0$. Put $B=A+tUJU^\dagger$.
 \end{proof}
 
 \begin{theorem}[Squared-rank bound under real-linear measurements]
@@ -625,13 +507,9 @@ boundary perturbations.
     $F(B)=F(A)$, and $(\rank B)^2\le 1+\dim_{\R}E$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:exists_lower_rank_same_measurements}
-    The set of ranks of positive semidefinite matrices $B$ satisfying
-    $\tr B=\tr A$ and $F(B)=F(A)$ is nonempty because it contains $\rank A$.
-    Choose a feasible matrix $B$ attaining the least such rank. If
-    $1+\dim_{\R}E < (\rank B)^2$, then
-    Theorem~\ref{thm:exists_lower_rank_same_measurements} produces a feasible
-    matrix $C$ with $\rank C < \rank B$, contradicting minimality.
+    Among the $B\succeq0$ with $\tr B=\tr A$ and $F(B)=F(A)$ take one of least rank. If
+    $1+\dim_{\R}E < (\rank B)^2$, Theorem~\ref{thm:exists_lower_rank_same_measurements} gives one of smaller
+    rank.
 \end{proof}

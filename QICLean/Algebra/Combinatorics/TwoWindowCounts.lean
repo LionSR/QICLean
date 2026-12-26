@@ -40,7 +40,7 @@ is at most `(d * k) ^ (17 * (ℓ + b))`. Every degree from zero through `k` is r
 
 **Local fix (count):** The ordered-gap factors used in the sum estimate retain the
 additional `+1` documented in the paper-gap note
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
+docs/paper-gaps/aklv13_interpolation_and_word_count.tex.
 
 ## Main results
 
@@ -285,10 +285,7 @@ The binomial frequency sum is bounded by a power whose exponent is linear in the
 window width and in the degree divided by that width. No operator or spectral
 hypothesis enters these natural-number inequalities.
 
-Source: AKLV, arXiv:1301.1162v1, Lemma 4.2 (`l:agsp`), lines 651--663.
-**Local fix (count):** The corrected exponent-tuple count is documented at
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf.
--/
+Source: AKLV, arXiv:1301.1162v1, Lemma 4.2 (`l:agsp`), lines 651--663. -/
 
 namespace Nat
 

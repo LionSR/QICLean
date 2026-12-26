@@ -25,6 +25,7 @@ For a system of finitely many sites with finite basis types `X`, the family is
 * `ManyBody.LocalInteraction`: terms indexed by a type, each localized in a given region.
 * `ManyBody.LocalInteraction.hamiltonian`: the sum of the terms.
 * `ManyBody.LocalInteraction.termCentralizer`: the operators commuting with every term.
+* `ManyBody.interactionBoundary`: the sites of a region that a term connects to its exterior.
 
 ## Main results
 
@@ -43,6 +44,41 @@ subobjects, so that `ManyBody.Interaction` is a case of it.
 @[expose] public section
 
 namespace ManyBody
+
+section Boundary
+
+variable {V ι : Type*}
+
+open scoped Classical in
+/-- The sites of `A` that an interaction term connects to the exterior of `A`. Only nonzero terms
+should be indexed: the support of every index counts. Nachtergaele, Sims and Young,
+arXiv:1810.02428, Section 3.1. -/
+noncomputable def interactionBoundary (S : ι → Finset V) (A : Finset V) : Finset V :=
+  {a ∈ A | ∃ i, a ∈ S i ∧ ¬ S i ⊆ A}
+
+theorem mem_interactionBoundary {S : ι → Finset V} {A : Finset V} {a : V} :
+    a ∈ interactionBoundary S A ↔ a ∈ A ∧ ∃ i, a ∈ S i ∧ ¬ S i ⊆ A := by
+  simp [interactionBoundary]
+
+/-- The boundary of a region is part of the region. -/
+theorem interactionBoundary_subset (S : ι → Finset V) (A : Finset V) :
+    interactionBoundary S A ⊆ A := fun _ h ↦ (mem_interactionBoundary.mp h).1
+
+/-- A support that meets a region and leaves it meets the boundary of the region. -/
+theorem not_disjoint_interactionBoundary {S : ι → Finset V} {A : Finset V} {i : ι}
+    (h : ¬ Disjoint A (S i)) (h' : ¬ S i ⊆ A) : ¬ Disjoint (interactionBoundary S A) (S i) := by
+  obtain ⟨a, ha, hai⟩ := Finset.not_disjoint_iff.mp h
+  exact Finset.not_disjoint_iff.mpr
+    ⟨a, mem_interactionBoundary.mpr ⟨ha, i, hai, h'⟩, hai⟩
+
+/-- A support that meets a region and leaves it has at least two sites. -/
+theorem one_lt_card_of_crossing {S : ι → Finset V} {A : Finset V} {i : ι}
+    (h : ¬ Disjoint A (S i)) (h' : ¬ S i ⊆ A) : 1 < (S i).card := by
+  obtain ⟨a, ha, hai⟩ := Finset.not_disjoint_iff.mp h
+  obtain ⟨c, hci, hc⟩ := Finset.not_subset.mp h'
+  exact Finset.one_lt_card.mpr ⟨a, hai, c, hci, fun hac ↦ hc (hac ▸ ha)⟩
+
+end Boundary
 
 /-- An interaction with supports `S` for the family `region` of local operators: a term for every
 index `i`, localized in the region `S i`. Several terms may share a support. Hermiticity and norm

@@ -1,8 +1,5 @@
 \section{Schwarz inequalities for positive maps}
 
-The following consequences of positivity and the Kadison--Schwarz inequality
-concern normal, subnormal, and commuting-dominant operators. They provide
-matrix-order tools used independently of the Fundamental Theorem.
 
 \subsection{Schwarz inequality for normal operators}
 
@@ -39,7 +36,7 @@ matrix-order tools used independently of the Fundamental Theorem.
     \uses{def:positive_map}
     Let $T:\MN{D}\to\MN{D}$ be a positive linear map with
     $T(\Id)\le\Id$. If $A\in\MN{D}$ is subnormal (i.e.\ there exists a
-    normal operator on a larger space whose compression to $\C^D$ is $A$),
+    normal operator on a larger space that leaves $\C^D$ invariant and restricts to $A$ there),
     then
     \begin{align}
         T(A^\dagger)T(A)&\le T(A^\dagger A), \notag\\
@@ -49,15 +46,11 @@ matrix-order tools used independently of the Fundamental Theorem.
     This is \cite[Theorem~5.5]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:schwarz_normal_operator}
-    Let $N$ be a normal operator on $\C^D\oplus\C^E$ that leaves $\C^D$ invariant
-    and restricts to $A$ there, so that $(N^\dagger N)_{11}=A^\dagger A$. The map
-    $X\mapsto T(X_{11})$, where $X_{11}$ is the northwest block of $X$, is positive
-    and subunital. Theorem~\ref{thm:schwarz_normal_operator}, applied to it and to
-    the normal operators $N$ and $N^\dagger$, gives the two inequalities, since
-    $N^\dagger N=NN^\dagger$.
+    Let $N$ be normal on $\C^D\oplus\C^E$, leave $\C^D$ invariant and restrict to $A$ there, so
+    $(NN^\dagger)_{11}=(N^\dagger N)_{11}=A^\dagger A$. Apply Theorem~\ref{thm:schwarz_normal_operator} to
+    $N$, $N^\dagger$ and the positive subunital map $X\mapsto T(X_{11})$ of the northwest block.
 \end{proof}
 
 \begin{theorem}[Schwarz inequality for commuting-dominant operators]\label{thm:schwarz_commuting_dominant}
@@ -76,18 +69,15 @@ matrix-order tools used independently of the Fundamental Theorem.
     This is \cite[Theorem~5.6]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:schwarz_normal_operator}
-    The operator $Q=AA^\dagger$ commutes with $B$, and
+    $Q=AA^\dagger$ commutes with $B$, and
     \begin{align}
         Q^2=A(A^\dagger A)A^\dagger\le ABA^\dagger=BQ,
         \notag
     \end{align}
-    so that the joint eigenvalues $b,q\ge0$ of $B$ and $Q$ satisfy $q^2\le bq$ and hence
-    $q\le b$; that is, $AA^\dagger\le B$. Let $R=(B-A^\dagger A)^{1/2}$ and
-    $L=(B-AA^\dagger)^{1/2}$. From $(B-AA^\dagger)A=A(B-A^\dagger A)$ one gets $LA=AR$,
-    and therefore
+    so $AA^\dagger\le B$ by the joint eigenvalues. Let $R=(B-A^\dagger A)^{1/2}$ and
+    $L=(B-AA^\dagger)^{1/2}$. From $(B-AA^\dagger)A=A(B-A^\dagger A)$, $LA=AR$, so
     \begin{align}
         N
         =
@@ -99,9 +89,8 @@ matrix-order tools used independently of the Fundamental Theorem.
         N^\dagger N=NN^\dagger=B\oplus B.
         \notag
     \end{align}
-    As in the proof of Theorem~\ref{thm:schwarz_subnormal}, apply
-    Theorem~\ref{thm:schwarz_normal_operator} to the positive subunital map
-    $X\mapsto T(X_{11})$ and to the normal operators $N$ and $N^\dagger$.
+    As for Theorem~\ref{thm:schwarz_subnormal}, apply Theorem~\ref{thm:schwarz_normal_operator} to
+    $X\mapsto T(X_{11})$, $N$ and $N^\dagger$.
 \end{proof}
 
 \section{Diagonal Jensen inequality}
@@ -121,22 +110,11 @@ matrix-order tools used independently of the Fundamental Theorem.
 \end{lemma}
 
 \begin{proof}\leanok
-    Write $A=U\diag(\mu)U^\dagger$ by the spectral theorem and set
-    $w=U^\dagger v$. Since $U$ is unitary,
-    $p_i:=\lvert w_i\rvert^2$ satisfies
-    $\sum_i p_i=\lVert v\rVert^2=1$, so $(p_i)$ is a probability distribution
-    on $n$. The eigenvalues $\mu_i$ lie in $[0,\infty)$ because $A$ is positive
-    semidefinite. A direct computation yields
-    \begin{align}
-        \re\langle v,Av\rangle
-        &=\sum_i p_i\mu_i,
-        \notag\\
-        \re\langle v,f(A)v\rangle
-        &=\sum_i p_i f(\mu_i).
-        \notag
-    \end{align}
-    so the scalar Jensen inequality applied to the weights $(p_i)$ and points
-    $(\mu_i)$ gives the conclusion. See
+    Write $A=U\diag(\mu)U^\dagger$ with $\mu_i\ge0$ and put
+    $p_i=\lvert(U^\dagger v)_i\rvert^2$, so that $\sum_i p_i=1$. Then
+    $\re\langle v,Av\rangle=\sum_i p_i\mu_i$ and
+    $\re\langle v,f(A)v\rangle=\sum_i p_i f(\mu_i)$, and the claim is the scalar
+    Jensen inequality. See
     \cite[Chapter~V]{Bhatia1997Matrix}.
 \end{proof}
 
@@ -153,31 +131,13 @@ matrix-order tools used independently of the Fundamental Theorem.
         \re\tr\!\left((tA_1+(1-t)A_2)^p\right).
         \notag
     \end{align}
-    This follows from operator concavity of $x\mapsto x^p$ composed with trace
-    monotonicity on the Loewner order.
 \end{theorem}
 
 \begin{proof}\leanok
-    Let $A=tA_1+(1-t)A_2$, and let $\{\psi_j\}$ be an orthonormal eigenbasis
-    of $A$ with eigenvalues $\mu_j\ge0$. A direct computation gives
-    \begin{align}
-        \re\tr(A^p)
-        &=\sum_j\mu_j^p,
-        \notag\\
-        \mu_j
-        &=t\,a_j+(1-t)b_j,
-        \notag\\
-        a_j
-        &=\re\langle\psi_j,A_1\psi_j\rangle,
-        \notag\\
-        b_j
-        &=\re\langle\psi_j,A_2\psi_j\rangle.
-        \notag
-    \end{align}
-    Scalar concavity of $x\mapsto x^p$ on $[0,\infty)$ yields
-    $\mu_j^p\ge t\,a_j^p+(1-t)b_j^p$. Applying
-    Lemma~\ref{lem:diagonal_jensen_of_convexOn} to the convex function
-    $x\mapsto-x^p$ and multiplying by $-1$ gives
+    Let $\{\psi_j\}$ be an orthonormal eigenbasis of $A=tA_1+(1-t)A_2$ with eigenvalues
+    $\mu_j=t\,a_j+(1-t)b_j$, $a_j=\re\langle\psi_j,A_1\psi_j\rangle$,
+    $b_j=\re\langle\psi_j,A_2\psi_j\rangle$. Then $\mu_j^p\ge t\,a_j^p+(1-t)b_j^p$ by concavity, and by
+    Lemma~\ref{lem:diagonal_jensen_of_convexOn} for $-x^p$
     \begin{align}
         a_j^p
         &\ge\re\langle\psi_j,A_1^p\psi_j\rangle,
@@ -186,9 +146,7 @@ matrix-order tools used independently of the Fundamental Theorem.
         &\ge\re\langle\psi_j,A_2^p\psi_j\rangle.
         \notag
     \end{align}
-    Summing over $j$ and using
-    $\sum_j\re\langle\psi_j,M\psi_j\rangle=\re\tr M$ yields the conclusion.
-    See \cite[Chapter~V]{Bhatia1997Matrix}.
+    Sum over $j$. See \cite[Chapter~V]{Bhatia1997Matrix}.
 \end{proof}
 
 \begin{theorem}[Trace convexity of real powers]\label{thm:trace_rpow_convex}
@@ -202,15 +160,11 @@ matrix-order tools used independently of the Fundamental Theorem.
         t\,\re\tr(A_1^p)+(1-t)\re\tr(A_2^p).
         \notag
     \end{align}
-    This follows from operator convexity of $x\mapsto x^p$ composed with trace
-    monotonicity on the Loewner order.
 \end{theorem}
 
 \begin{proof}\leanok
-    Use the eigenbasis reduction from
-    Theorem~\ref{thm:trace_rpow_concave}, with scalar convexity rather than
-    concavity of $x\mapsto x^p$ on $[0,\infty)$ for $p\ge1$ and the convex
-    form of the diagonal Jensen inequality.
+    The proof of Theorem~\ref{thm:trace_rpow_concave} applies, with $x\mapsto x^p$ convex and the convex
+    diagonal Jensen inequality.
 \end{proof}
 
 \section{Operator convexity of real powers}
@@ -227,203 +181,23 @@ matrix-order tools used independently of the Fundamental Theorem.
         \le t\,a^p+(1-t)b^p.
         \notag
     \end{align}
-    This is the convex counterpart of the operator concavity of
-    $x\mapsto x^p$ for exponents $p\in[0,1]$.
 \end{theorem}
 
 \begin{proof}\leanok
-    For $p\in(1,2)$ one uses the integral representation
-    $a^p=\int_0^\infty f_{p,s}(a)\,d\mu(s)$ of Carlen
-    \cite[Lemma~2.8]{carlen2010}, whose integrand
-    $f_{p,s}(x)=s^{p-1}(s^{-1}x+s(s+x)^{-1}-1)$ is operator convex:
-    it decomposes into a linear term, a non-negative multiple of the operator
-    convex resolvent $x\mapsto(s\cdot1+x)^{-1}$, and a constant.
-    Since
-    $f_{p,s}(ta+(1-t)b)\le t\,f_{p,s}(a)+(1-t)f_{p,s}(b)$ for every $s>0$,
-    integrating this pointwise Loewner inequality against $\mu$ gives
-    \begin{align}
-        (ta+(1-t)b)^p
-        &=\int_0^\infty f_{p,s}(ta+(1-t)b)\,d\mu(s) \notag\\
-        &\le
-        t\int_0^\infty f_{p,s}(a)\,d\mu(s)
-        +(1-t)\int_0^\infty f_{p,s}(b)\,d\mu(s) \notag\\
-        &=t\,a^p+(1-t)b^p.
-        \notag
-    \end{align}
-    The endpoint $p=1$ is the identity, and $p=2$ is $a\mapsto a^2$, operator
-    convex because
-    $t\,a^2+(1-t)b^2-(ta+(1-t)b)^2=t(1-t)(a-b)^2\ge0$.
-    See \cite[Chapter~V]{Bhatia1997Matrix}.
+    Let $1<p<2$. In Carlen's representation $a^p=\int_0^\infty f_{p,s}(a)\,d\mu(s)$
+    \cite[Lemma~2.8]{carlen2010}, $f_{p,s}(x)=s^{p-1}(s^{-1}x+s(s+x)^{-1}-1)$ is operator convex: linear
+    plus a nonnegative multiple of the resolvent $(s\cdot1+x)^{-1}$ plus a constant. Integrate. For $p=2$,
+    $t\,a^2+(1-t)b^2-(ta+(1-t)b)^2=t(1-t)(a-b)^2\ge0$. See \cite[Chapter~V]{Bhatia1997Matrix}.
 \end{proof}
 
-\section{Operator Jensen inequality for positive maps}
+\section{General operator convexity, operator monotonicity, and positive-map Jensen inequalities}
 
-\begin{lemma}[Positive-map resolvent inequality]\label{lem:operator_jensen_positive_map_resolvent}
-    \lean{Matrix.positiveMap_resolvent_inv_le}
-    \leanok
-    \uses{thm:wolf_thm_5_11_subunital_jensen}
-    Let $T$ be a positive subunital map, let $A\ge0$, and let $t>0$. Then
-    \begin{align}
-        (T(A)+t\Id)^{-1}
-        \le
-        T\!\left((A+t\Id)^{-1}\right)+t^{-1}(\Id-T(\Id)).
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:wolf_thm_5_11_subunital_jensen}
-    The function $x\mapsto(x+t)^{-1}$ is operator convex on $[0,\infty)$, since
-    $x\mapsto-(x+t)^{-1}$ is operator monotone there. Its value at $0$ is
-    $t^{-1}$, so the subunital Jensen inequality with defect term
-    (\ref{eq:wolf_subunital_defect}) is the assertion.
-\end{proof}
-
-\begin{lemma}[Positive-map convex real-power integrand inequality]
-    \label{lem:operator_jensen_positive_map_rpow_integrand_convex}
-    \lean{Matrix.positiveMap_rpowIntegrand₁₂_jensen}
-    \leanok
-    \uses{lem:operator_jensen_positive_map_resolvent}
-    Let $T$ be a positive subunital map, let $A\ge0$, let
-    $p\in\R$, and let $t>0$. Then
-    \begin{align}
-        g_{p,t}(T(A))
-        &\le T\!\left(g_{p,t}(A)\right), \notag\\
-        g_{p,t}(x)
-        &=t^{p-2}x+t^p(t+x)^{-1}-t^{p-1}.
-        \notag
-    \end{align}
-    The inequality is reversed relative to the concave integrand, since
-    $g_{p,t}$ is operator convex; the range $p\in(1,2)$ enters only through the
-    integral representation of $x^p$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:operator_jensen_positive_map_resolvent}
-    Rewrite the continuous functional calculus in resolvent form as
-    $g_{p,t}(X)=t^{p-2}X+t^p(t\Id+X)^{-1}-t^{p-1}\Id$.
-    Under the linear map $T$, the leading $t^{p-2}$ terms cancel and the
-    constant $t^{p-1}$ terms combine, so the difference
-    $T(g_{p,t}(A))-g_{p,t}(T(A))$ is exactly $t^p$ times the positive matrix
-    supplied by the positive-map resolvent inequality, using
-    $t^pt^{-1}=t^{p-1}$.
-\end{proof}
-
-\begin{theorem}[Jensen for concave real powers]\label{thm:posMap_rpow_concave_jensen}
-    \lean{posMap_rpow_concave_jensen}
-    \leanok
-    \uses{def:positive_map}
-    For a positive subunital map $T$, a positive semidefinite matrix~$A$,
-    and $p\in[0,1]$, one has $T(A^p)\le(T(A))^p$.
-    This is \cite[Theorem~5.13]{Wolf2012Quantum} for concave~$f(x)=x^p$.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{lem:standard_operator_monotone_convex, thm:wolf_thm_5_13_monotone_jensen}
-    The function $x\mapsto x^p$ is operator monotone on $[0,\infty)$ and
-    nonnegative at $0$, so this is the operator Jensen inequality for
-    operator-monotone functions,
-    Theorem~\ref{thm:wolf_thm_5_13_monotone_jensen}.
-\end{proof}
-
-\begin{theorem}[Jensen for convex real powers]\label{thm:posMap_rpow_convex_jensen}
-    \lean{posMap_rpow_convex_jensen}
-    \leanok
-    \uses{def:positive_map}
-    For a positive subunital map $T$, a positive semidefinite matrix~$A$,
-    and $p\in[1,2]$, one has $(T(A))^p\le T(A^p)$.
-    This is \cite[Theorem~5.11]{Wolf2012Quantum} for the subunital
-    operator-convex case $f(x)=x^p$.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{lem:standard_operator_monotone_convex, thm:wolf_thm_5_11_subunital_jensen}
-    The function $x\mapsto x^p$ is operator convex on $[0,\infty)$ and vanishes
-    at $0$, so this is the subunital operator Jensen inequality,
-    Theorem~\ref{thm:wolf_thm_5_11_subunital_jensen}.
-\end{proof}
-
-\begin{theorem}[Jensen for concave log]\label{thm:posMap_log_concave_jensen}
-    \lean{posMap_log_concave_jensen}
-    \leanok
-    \uses{def:positive_map, thm:posMap_rpow_concave_jensen}
-    For a positive \emph{unital} map $T$ and positive-definite~$A$, one has
-    $T(\log A)\le\log(T(A))$.
-    This is the corrected logarithmic specialization associated with
-    \cite[Corollary~5.2(3)]{Wolf2012Quantum}.  The printed common hypothesis
-    $T(\Id)\le\Id$ is insufficient: in dimension one, for $0<c<1$, the
-    positive subunital map $T(x)=cx$ and $A=1$ would give
-    $0=T(\log A)\le\log(T(A))=\log c$.  The corrected theorem instead assumes
-    $T(\Id)=\Id$; see \cite{gap:wolf_ch5_operator_jensen_lieb}.
-\end{theorem}
-
-\begin{proof}\leanok
-    Apply Theorem~\ref{thm:posMap_rpow_concave_jensen} to $0<p<1$ and rewrite
-    it as an inequality for $(A^p-\Id)/p$. The continuous functional calculus
-    gives $(A^p-\Id)/p\to\log A$ as $p\to0^+$, and the same limit holds for
-    $T(A)$. Since the Loewner order graph is closed in finite dimension, the
-    limiting inequality is $T(\log A)\le\log(T(A))$.
-\end{proof}
-
-\subsection{The entropic operator inequality}
-
-\begin{theorem}[Entropic Jensen inequality for positive subunital maps]
-    \label{thm:entropic_jensen_subunital}
-    \lean{IsPositiveMap.entropic_jensen_subunital}
-    \leanok
-    Let $T\colon\MN{d}\to\MN{d'}$ be a positive linear map with
-    $T(\Id)\le\Id$, and let $\rho\ge0$. Then
-    \begin{align}
-        T(\rho)\log T(\rho)&\le T(\rho\log\rho).
-        \label{eq:entropic_jensen}
-    \end{align}
-    The product $x\log x$ takes its continuous value zero at $x=0$.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:posMap_rpow_convex_jensen}
-    For $1<p<2$, subtract $T(\rho)$ from the
-    convex power inequality of Theorem~\ref{thm:posMap_rpow_convex_jensen}
-    and divide by $p-1$:
-    \begin{align}
-        \frac{(T(\rho))^p-T(\rho)}{p-1}
-        &\le T\left(\frac{\rho^p-\rho}{p-1}\right).
-        \label{eq:entropic_power_quotient}
-    \end{align}
-    For each $x>0$, $(x^p-x)/(p-1)\to x\log x$ as $p\to1^+$.
-    For $x=0$ the quotient is identically zero. Each spectrum is finite,
-    so the spectral theorem gives convergence in operator norm.
-    Continuity of $T$ and closedness of the Loewner order pass
-    (\ref{eq:entropic_power_quotient}) to the limit, which is
-    (\ref{eq:entropic_jensen}).
-\end{proof}
-
-\begin{theorem}[Entropic operator inequality]
-    \label{thm:entropic_jensen}
-    \lean{IsPositiveMap.entropic_jensen}
-    \leanok
-    Let $T\colon\MN{d}\to\MN{d'}$ be positive and unital.
-    For every $\rho\ge0$, $T(\rho)\log T(\rho)\le T(\rho\log\rho)$,
-    with $0\log0=0$. This is \cite[Corollary~5.1, Equation~(5.33)]{Wolf2012Quantum}.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:entropic_jensen_subunital}
-    Unitality implies subunitality, so apply
-    Theorem~\ref{thm:entropic_jensen_subunital}.
-\end{proof}
-
-\subsection{Special functions and the general inequalities}
-
-The power, logarithm, and entropic inequalities above are special cases of the
-general function-theoretic results in Wolf's Section~5.3.  The general
-positive-map Jensen and projection-characterization theorems (Theorems~5.10--5.13
-and Corollary~5.3) are established below directly for arbitrary operator-convex
-and operator-monotone functions without relying on integral representations,
-followed by L\"owner's theorem (Theorem~5.9) and the integral characterization of
-operator-convex functions on $[0,\infty)$ (Theorem~5.8); the correction to the
+The positive-map Jensen inequalities of Wolf's Section~5.3
+(Theorems~5.10--5.13 and Corollary~5.3) are proved below for arbitrary
+operator-convex and operator-monotone functions. The inequalities for powers,
+the logarithm, and $x\log x$ are then special cases.
+L\"owner's theorem (Theorem~5.9) and the integral characterization of
+operator-convex functions on $[0,\infty)$ (Theorem~5.8) follow. The correction to the
 logarithmic clause is recorded in \cite{gap:wolf_ch5_operator_jensen_lieb}, the
 half-line domain correction for Theorem~5.13 and Corollary~5.3(1) is recorded
 in \cite{gap:wolf_ch5_thm513_and_perspective_domain}, the constant-function
@@ -438,132 +212,6 @@ $0\leq f(x)-a-bx\leq(c+M)x^2$ near zero. The operator-convex
 function $x^{3/2}$ violates this bound; both the counterexample and the exact
 corrected integral characterization are proved below and recorded in
 \cite{gap:wolf_ch5_finite_measure_representation}.
-
-\begin{lemma}[Ordered integration through a linear map]
-\label{lem:ordered-integral-linear-map}
-\lean{Matrix.integral_le_map_integral}
-\leanok
-Let $T$ be a complex linear map between finite matrix algebras, possibly of
-unequal dimensions. For integrable matrix-valued functions $F$ and $G$
-satisfying $G(t)\leq T(F(t))$ almost everywhere,
-\begin{align}
- \int G(t)\,d\mu(t)&\leq T\!\left(\int F(t)\,d\mu(t)\right).
-    \label{eq:ch06_ordered_integral_linear_map}
-\end{align}
-No positivity assumption on $T$ is needed beyond the displayed hypothesis.
-\end{lemma}
-\begin{proof}\leanok
-Finite dimensionality makes $T$ continuous. Consequently $T\circ F$ is
-integrable, and
-\begin{align}
- \int G(t)\,d\mu(t)&\leq\int T(F(t))\,d\mu(t)
- =T\!\left(\int F(t)\,d\mu(t)\right).
-    \label{eq:ch06_ordered_integral_linear_map_proof}
-\end{align}
-The inequality integrates the almost-everywhere hypothesis; continuity and
-linearity give the equality.
-\end{proof}
-
-\begin{lemma}[Integral assembly of Jensen inequalities]
-\label{lem:integral-jensen-assembly}
-\lean{Matrix.cfc_jensen_of_integral_representation}
-\leanok
-Let $T$ be a linear map between finite matrix algebras. Suppose
-$f(A)=\int k_t(A)\,d\mu(t)$ and $f(T(A))=\int k_t(T(A))\,d\mu(t)$,
-with both integrands integrable. If $k_t(T(A))\leq T(k_t(A))$ almost
-everywhere, then $f(T(A))\leq T(f(A))$.
-\end{lemma}
-\begin{proof}\leanok
-\uses{lem:ordered-integral-linear-map}
-Integration preserves the almost-everywhere operator inequality, and the
-finite-dimensional linear map $T$ is continuous. Thus
-\begin{align}
- f(T(A))&=\int k_t(T(A))\,d\mu(t)
- \leq\int T(k_t(A))\,d\mu(t)
- =T\!\left(\int k_t(A)\,d\mu(t)\right)=T(f(A)).
-    \label{eq:ch06_integral_jensen_assembly}
-\end{align}
-\end{proof}
-
-\begin{lemma}[Integration on a finite spectrum]
-\label{lem:finite-spectrum-integral}
-\lean{Matrix.IsHermitian.integrable_cfc_of_eigenvalues, Matrix.IsHermitian.cfc_integral_of_eigenvalues}
-\leanok
-Let $A$ be Hermitian and let $k_t$ be real functions such that
-$t\mapsto k_t(\lambda)$ is integrable at every eigenvalue $\lambda$ of $A$.
-Then $t\mapsto k_t(A)$ is integrable and
-$(\int k_t\,d\mu)(A)=\int k_t(A)\,d\mu$.
-\end{lemma}
-\begin{proof}\leanok
-Choose a unitary diagonalization
-$A=U\operatorname{diag}(\lambda_1,\ldots,\lambda_n)U^\dagger$. Then
-\begin{align}
- k_t(A)&=U\operatorname{diag}(k_t(\lambda_1),\ldots,k_t(\lambda_n))U^\dagger.
-    \label{eq:ch06_spectral_kernel_diagonalization}
-\end{align}
-The map $v\mapsto U\operatorname{diag}(v)U^\dagger$ is continuous and
-real linear. The finite vector $(k_t(\lambda_i))_i$ is integrable by the
-coordinate hypotheses. Commuting this map with integration gives
-\begin{align}
- \int k_t(A)\,d\mu(t)
- &=U\operatorname{diag}\left(\int k_t(\lambda_i)\,d\mu(t)\right)_i U^\dagger
- =\left(\int k_t\,d\mu\right)(A).
-    \label{eq:ch06_finite_spectrum_integral}
-\end{align}
-\end{proof}
-
-\begin{corollary}[Jensen from scalar spectral integrals]
-\label{cor:scalar-spectral-integral-jensen}
-\lean{Matrix.cfc_jensen_of_scalar_integral}
-\leanok
-Let $T$ be a complex linear map between finite matrix algebras, and suppose
-$A$ and $T(A)$ are Hermitian. Let $k_t$ be real functions integrable in $t$
-at every eigenvalue of both matrices. If
-$k_t(T(A))\leq T(k_t(A))$ almost everywhere, then, writing
-$f(x)=\int k_t(x)\,d\mu(t)$, one has $f(T(A))\leq T(f(A))$.
-\end{corollary}
-\begin{proof}\leanok
-\uses{lem:finite-spectrum-integral, lem:integral-jensen-assembly}
-The finite-spectrum lemma gives the integrable representations
-\begin{align}
- f(T(A))&=\int k_t(T(A))\,d\mu(t),\notag\\
- f(A)&=\int k_t(A)\,d\mu(t).
-    \label{eq:ch06_scalar_spectral_representations}
-\end{align}
-Integral assembly applied to these representations and the assumed
-almost-everywhere kernel inequality gives the conclusion.
-\end{proof}
-
-\begin{theorem}[Jensen for integrable resolvent mixtures]
-\label{thm:resolvent-mixture-jensen}
-\lean{Matrix.cfc_jensen_of_resolvent_representation}
-\leanok
-\uses{def:positive_map}
-Fix $p\in\R$ and put
-\begin{align}
- k_s(x)&=s^{p-1}\bigl(s^{-1}x+s(s+x)^{-1}-1\bigr),\qquad s>0.
-    \label{eq:ch06_resolvent_mixture_kernel}
-\end{align}
-Let $T:\MN{d}\to\MN{d}$ be positive and subunital, let $A\geq0$,
-and let $s(t)>0$ almost everywhere for a positive measure $\mu$.
-Suppose both matrix-valued kernels below are integrable and a real function
-$f$ satisfies
-\begin{align}
- f(A)&=\int k_{s(t)}(A)\,d\mu(t),\notag\\
- f(T(A))&=\int k_{s(t)}(T(A))\,d\mu(t).
-    \label{eq:ch06_resolvent_mixture_representations}
-\end{align}
-Then $f(T(A))\leq T(f(A))$. No finite-measure assumption is required.
-\end{theorem}
-\begin{proof}\leanok
-\uses{lem:operator_jensen_positive_map_rpow_integrand_convex, lem:integral-jensen-assembly}
-The positive-map integrand inequality gives
-$k_{s(t)}(T(A))\leq T(k_{s(t)}(A))$ almost everywhere.
-Apply integral assembly to the two assumed representations.
-\end{proof}
-
-\section{General operator convexity, operator monotonicity, and positive-map Jensen inequalities}
-
 \begin{definition}[Operator convexity, operator monotonicity, and anti-monotonicity]
     \label{def:operator_convex_monotone}
     \lean{Matrix.IsOperatorConvexOn, Matrix.IsOperatorMonotoneOn,
@@ -612,11 +260,9 @@ Apply integral assembly to the two assumed representations.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    Sign reversal commutes with functional calculus and reverses the Loewner
-    order. Reindexing by a bijection preserves Hermiticity, spectrum, order,
-    and functional calculus. Spectral diagonalization yields the diagonal
-    spectrum and negation composition. For~(5), diagonalizing
-    $Z=U\operatorname{diag}(\lambda_i)U^\dagger$ with $\lambda_i\ge 0$ gives
+    Sign reversal commutes with functional calculus and reverses the order; reindexing preserves both and
+    the spectrum. Diagonalize for~(3)--(5): if $Z=U\operatorname{diag}(\lambda_i)U^\dagger$ with
+    $\lambda_i\ge 0$, then
     \begin{align*}
         h\bigl(Z+(k+1)^{-1}\Id\bigr)
           &= U\operatorname{diag}\bigl(h(\lambda_i+(k+1)^{-1})\bigr)U^\dagger
@@ -624,8 +270,7 @@ Apply integral assembly to the two assumed representations.
           U\operatorname{diag}\bigl(h(\lambda_i)\bigr)U^\dagger
           = h(Z)
     \end{align*}
-    as $k\to\infty$, by continuity of $h$ on $[0,\infty)$ and continuity of
-    conjugation.
+    by continuity of $h$.
 \end{proof}
 
 \begin{lemma}[Spectral isometric dilation for positive subunital maps]
@@ -646,14 +291,11 @@ Apply integral assembly to the two assumed representations.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Write $A=\sum_i \lambda_i\ketbra{u_i}{u_i}$ in an orthonormal eigenbasis.
-    Each $T(\ketbra{u_i}{u_i})\ge 0$ decomposes as a sum of $n$ rank-one
-    matrices $\ketbra{v_{ij}}{v_{ij}}$; similarly
-    $\Id-T(\Id)=\sum_r \ketbra{w_r}{w_r}$. Stacking the rows
-    $\bra{v_{ij}}$ (paired with $\lambda_i$) and $\bra{w_r}$ (paired with $0$)
-    forms $W$ with $W^\dagger W=\sum_{i,j}\ketbra{v_{ij}}{v_{ij}}+
-    \sum_r\ketbra{w_r}{w_r}=T(\Id)+(\Id-T(\Id))=\Id$, and evaluating
-    $W^\dagger f(D)W$ recovers (\ref{eq:subunital_spectral_dilation}).
+    Let $A=\sum_i \lambda_i\ketbra{u_i}{u_i}$ in an orthonormal eigenbasis,
+    $T(\ketbra{u_i}{u_i})=\sum_{j\le n}\ketbra{v_{ij}}{v_{ij}}$ and
+    $\Id-T(\Id)=\sum_r \ketbra{w_r}{w_r}$. Let $W$ have the rows $\bra{v_{ij}}$, with $\lambda_i$ in $D$, and
+    $\bra{w_r}$, with $0$. Then $W^\dagger W=T(\Id)+(\Id-T(\Id))=\Id$, and $W^\dagger f(D)W$ is
+    (\ref{eq:subunital_spectral_dilation}).
 \end{proof}
 
 \begin{theorem}[Operator Jensen inequality for unital positive maps]
@@ -668,20 +310,19 @@ Apply integral assembly to the two assumed representations.
         f(T(A))&\le T(f(A)).
         \label{eq:wolf_thm_5_12}
     \end{align}
-    This is \cite[Theorem~5.12]{Wolf2012Quantum}. Neither $0\in I$ nor
-    $f(0)\le 0$ is assumed.
+    This is \cite[Theorem~5.12]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
-    Writing $A=\sum_i\lambda_i Q_i$ in its spectral rank-one decomposition and
-    stacking the rows of $\sqrt{T(Q_i)}$ yields directly an isometry $W$ on
-    $m\times n$ and a real diagonal matrix $D$ with
-    $\operatorname{spec}(D)\subseteq\operatorname{spec}(A)\subseteq I$
-    satisfying $T(A)=W^\dagger DW$ and $T(f(A))=W^\dagger f(D)W$. Set
-    $P=WW^\dagger$ and $U=2P-\Id$ (unitary involution). Then
-    $Y:=\tfrac12(D+UDU^\dagger)$ intertwines $W$ via $YW=W(W^\dagger DW)$, so
-    functional calculus and operator convexity give
-    $f(W^\dagger DW)=W^\dagger f(Y)W\le\tfrac12 W^\dagger(f(D)+Uf(D)U^\dagger)W
-    =W^\dagger f(D)W$.
+    \uses{lem:subunital_spectral_dilation, thm:wolf_thm_5_11_subunital_jensen}
+    As $T(\Id)=\Id$, the entries of $D$ on the defect space in Lemma~\ref{lem:subunital_spectral_dilation}
+    may be an eigenvalue of $A$, so $\operatorname{spec}(D)\subseteq I$, $T(A)=W^\dagger DW$ and
+    $T(f(A))=W^\dagger f(D)W$. For $P=WW^\dagger$, $(PDP)W=W(W^\dagger DW)$ gives
+    $W^\dagger f(PDP)W=f(W^\dagger DW)$. As $(\Id-P)W=0$, (\ref{eq:wolf_5_25}) for $D$ and $P$, compressed by
+    $W$, is
+    \begin{align}
+        f(W^\dagger DW)&\le W^\dagger f(D)W.
+        \label{eq:isometry_jensen_convex}
+    \end{align}
 \end{proof}
 
 \begin{theorem}[Projection compression and subunital operator Jensen]
@@ -717,16 +358,11 @@ Apply integral assembly to the two assumed representations.
     \cite[Corollary~5.1]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
-    For~(1), set $U=2P-\Id$ (unitary involution) and
-    $X=\tfrac12(A+UAU^\dagger)=PAP+P^\perp AP^\perp$. Since $P$ commutes with
-    $X$ and $PX=PAP$, functional calculus yields $f(PAP)=Pf(X)P+f(0)P^\perp$.
-    Operator convexity of $f$ on $I$ gives
-    $f(X)\le\tfrac12(f(A)+Uf(A)U^\dagger)$, and compressing by $P$ (using
-    $PU=P=UP$) yields $Pf(X)P\le Pf(A)P$, establishing~(\ref{eq:wolf_5_25}).
-    For~(2), applying the isometric Jensen step to the spectral dilation of
-    Lemma~\ref{lem:subunital_spectral_dilation} gives
-    (\ref{eq:wolf_subunital_defect}), and for~(3), $f(0)\le 0$ with
-    $\Id-T(\Id)\ge 0$ drops the defect term.
+    (1)~For $U=2P-\Id$ and $X=\tfrac12(A+UAU^\dagger)=PAP+P^\perp AP^\perp$,
+    $f(PAP)=Pf(X)P+f(0)P^\perp$. By convexity $f(X)\le\tfrac12(f(A)+Uf(A)U^\dagger)$, and compression by $P$
+    gives $Pf(X)P\le Pf(A)P$, as $PU=P=UP$. (2)~Compress~(\ref{eq:wolf_5_25}) for $P=WW^\dagger$ by the
+    isometry $W$ of Lemma~\ref{lem:subunital_spectral_dilation}, as in~(\ref{eq:isometry_jensen_convex}).
+    (3)~Drop $f(0)\bigl(\Id-T(\Id)\bigr)\le0$.
 \end{proof}
 
 \begin{theorem}[Converse from the projection compression inequality]
@@ -750,13 +386,10 @@ Apply integral assembly to the two assumed representations.
     This is \cite[Theorem~5.10, Equations~(5.22)--(5.23)]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
-    Taking $d=1$, $A=0$, and $P=0$ gives $f(0)\le 0$. For (2), embed the
-    spectral dilation $(W,D)$ of Lemma~\ref{lem:subunital_spectral_dilation}
-    into a block space via the projection $P=WW^\dagger$, apply the assumed
-    compression inequality, and drop $f(0)(\Id-T(\Id))\le 0$. For (3), apply
-    (2) to the positive unital map
-    $T\begin{pmatrix}X&*\\ *&Y\end{pmatrix}=tX+(1-t)Y$ on
-    $\operatorname{diag}(A,B)$.
+    For~(1) take $d=1$, $A=0$, $P=0$. For~(2) take $(W,D)$ from
+    Lemma~\ref{lem:subunital_spectral_dilation}, compress the hypothesis for $D$ and $P=WW^\dagger$ by $W$ to
+    $f(W^\dagger DW)\le W^\dagger f(D)W$, and drop $f(0)(\Id-T(\Id))\le 0$. For~(3) apply (2) to
+    $T\begin{pmatrix}X&*\\ *&Y\end{pmatrix}=tX+(1-t)Y$ on $\operatorname{diag}(A,B)$.
 \end{proof}
 
 \begin{definition}[Block-diagonal map assembly]
@@ -789,10 +422,8 @@ Apply integral assembly to the two assumed representations.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    Principal submatrices of positive semidefinite matrices are positive
-    semidefinite, so $\widetilde T$ is positive. Block-diagonal unitary
-    diagonalization gives the functional calculus formula, and blockwise
-    inversion gives the spectrum inclusion.
+    Principal submatrices of positive matrices are positive, hence $\widetilde T$ is. The rest follows by
+    block-diagonal unitary diagonalization.
 \end{proof}
 
 \begin{corollary}[Finite-family operator-convex Jensen inequality]
@@ -817,6 +448,38 @@ Apply integral assembly to the two assumed representations.
     Lemma~\ref{lem:sum_block_map_props}.
 \end{proof}
 
+\begin{lemma}[Jensen's inequality for an operator-monotone function and an isometry]
+    \label{lem:operator_monotone_isometry_jensen}
+    \lean{Matrix.IsOperatorMonotoneOn.isometry_jensen,
+        Matrix.IsOperatorMonotoneOn.jensen_subunital_smul,
+        Matrix.conjTranspose_mul_cfc_mul_of_intertwine}
+    \leanok
+    \uses{def:operator_convex_monotone, def:positive_map}
+    Let $f$ be operator monotone on $[0,\infty)$, with no continuity
+    assumption, and let $t>0$.
+    \begin{enumerate}
+        \item If $W$ is an isometry and $D\ge 0$, then
+              $W^\dagger f(D)W\le f\bigl((1+t)W^\dagger DW\bigr)$.
+        \item If $T$ is a positive map with $T(\Id)\le\Id$ and $A\ge 0$, then
+              \begin{align}
+                  T(f(A))+f(0)\bigl(\Id-T(\Id)\bigr)
+                    &\le f\bigl((1+t)T(A)\bigr).
+                  \label{eq:monotone_jensen_scaled}
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:subunital_spectral_dilation}
+    Let $P=WW^\dagger$ and $Q=\Id-P$. From $t\,(P-t^{-1}Q)D(P-t^{-1}Q)\ge 0$ and
+    $QDQ\le\lVert D\rVert Q$,
+    \begin{align}
+        D&\le C:=(1+t)\,PDP+(1+t^{-1})\lVert D\rVert\,Q.
+        \notag
+    \end{align}
+    As $CW=W\bigl((1+t)W^\dagger DW\bigr)$, $W^\dagger f(D)W\le W^\dagger f(C)W=f((1+t)W^\dagger DW)$. For~(2)
+    take $W$ and $D$ from Lemma~\ref{lem:subunital_spectral_dilation}.
+\end{proof}
+
 \begin{lemma}[Contraction Jensen inequality and automatic regularity on $(0,\infty)$]
     \label{lem:wolf_eq_5_36_and_regularity}
     \lean{Matrix.IsOperatorMonotoneOn.jensen_contraction_add_eps,
@@ -824,7 +487,7 @@ Apply integral assembly to the two assumed representations.
         Matrix.IsOperatorMonotoneOn.continuousOn_Ioi}
     \leanok
     \uses{def:operator_convex_monotone, lem:operator_convex_monotone_basic}
-    Let $f$ be operator monotone on $[0,\infty)$ (with no continuity assumption).
+    Let $f$ be operator monotone on $[0,\infty)$.
     \begin{enumerate}
         \item For every square contraction $X$ ($X^\dagger X\le\Id$), every
               $A\ge 0$, and every $\varepsilon>0$,
@@ -839,17 +502,17 @@ Apply integral assembly to the two assumed representations.
     $\Id-X^\dagger X$.
 \end{lemma}
 \begin{proof}\leanok
-    Form the unitary dilation
-    $U=\begin{pmatrix}X&D_L\\D_R&-X^\dagger\end{pmatrix}$ with
-    $D_L=(\Id-XX^\dagger)^{1/2}$ and $D_R=(\Id-X^\dagger X)^{1/2}$. By Schur
-    complements, $U^\dagger\operatorname{diag}(A,0)U\le
-    \operatorname{diag}(X^\dagger AX+\varepsilon\Id,\delta\Id)$ for
-    sufficiently large $\delta>0$. Applying operator monotonicity of $f$ on
-    $[0,\infty)$ and taking the $(1,1)$ block gives (\ref{eq:wolf_5_36}).
-    Evaluating (\ref{eq:wolf_5_36}) on $2\times 2$ diagonal matrices gives
-    $t f(x)+(1-t)f(y)\le f(tx+(1-t)y+\varepsilon)$ for all $\varepsilon>0$, so
-    the right limit $f_+(u)=\inf_{v>u}f(v)$ is concave on $[0,\infty)$, hence
-    continuous on $(0,\infty)$, forcing $f_+=f$ on $(0,\infty)$.
+    \uses{lem:operator_monotone_isometry_jensen}
+    (1)~For $B=X^\dagger AX$ and $t=\varepsilon/(\lVert B\rVert+1)$, $(1+t)B\le B+\varepsilon\Id$;
+    use~(\ref{eq:monotone_jensen_scaled}) for $T(M)=X^\dagger MX$.
+
+    (2)~For $x,y>0$, $a,b\ge 0$, $a+b=1$ and $0<s<1$, use~(\ref{eq:monotone_jensen_scaled}) with
+    $t=s/(1-s)$ for $\operatorname{diag}(x,y)$ and $T(M)=(1-s)(aM_{11}+bM_{22})$. As $(1+t)(1-s)=1$,
+    \begin{align}
+        (1-s)\bigl(af(x)+bf(y)\bigr)+sf(0)&\le f(ax+by).
+        \notag
+    \end{align}
+    Let $s\to 0$; concave functions on open intervals are continuous.
 \end{proof}
 
 \begin{theorem}[Operator Jensen inequality for operator-monotone functions]
@@ -859,7 +522,7 @@ Apply integral assembly to the two assumed representations.
         Matrix.IsOperatorMonotoneOn.jensen_subunital_Iic}
     \leanok
     \uses{def:operator_convex_monotone, def:positive_map,
-        lem:subunital_spectral_dilation, lem:wolf_eq_5_36_and_regularity}
+        lem:operator_monotone_isometry_jensen, lem:wolf_eq_5_36_and_regularity}
     Let $T\colon\MN m\to\MN n$ be positive and subunital ($T(\Id)\le\Id$).
     \begin{enumerate}
         \item If $f$ is operator monotone on $[0,\infty)$ with $f(0)\ge 0$ and
@@ -874,24 +537,40 @@ Apply integral assembly to the two assumed representations.
     \cite{gap:wolf_ch5_thm513_and_perspective_domain}.
 \end{theorem}
 \begin{proof}\leanok
-    Put $c_0=\inf_{v>0}f(v)\ge f(0)$ and
-    $h(x)=(f(x)-c_0)\mathbf 1_{x>0}$. By
-    Lemma~\ref{lem:wolf_eq_5_36_and_regularity}, $h$ is continuous and operator
-    monotone on $[0,\infty)$ with $h(0)=0$. Embedding the spectral dilation
-    $(W,D)$ of Lemma~\ref{lem:subunital_spectral_dilation} into a contraction
-    $X=\begin{pmatrix}0&W\\0&0\end{pmatrix}$, applying (\ref{eq:wolf_5_36}),
-    and letting $\varepsilon\to 0^+$ yields $T(h(A))\le h(T(A))$. Since
-    $f(M)=h(M)+f(0)\Id+(c_0-f(0))P_M$ for every $M\ge 0$ and
-    $T(P_A)\le P_{T(A)}$, adding $f(0)T(\Id)\le f(0)\Id$ and
-    $(c_0-f(0))T(P_A)\le (c_0-f(0))P_{T(A)}$ yields (1). Replacing $f$ by $-f$
-    and by $x\mapsto -f(-x)$ yields (2) and (3).
+    As $f(0)(\Id-T(\Id))\ge 0$, (\ref{eq:monotone_jensen_scaled}) gives
+    $T(f(A))\le f\bigl((1+t)T(A)\bigr)$; let $t\to 0$. At the eigenvalue $0$ the right side is constant, and
+    $f$ is continuous on $(0,\infty)$ by Lemma~\ref{lem:wolf_eq_5_36_and_regularity}. For (2) and (3) take
+    $-f$ and $-f(-x)$.
+\end{proof}
+
+\begin{lemma}[Operator-convex functions from operator-monotone ones]
+    \label{lem:operator_convex_of_monotone}
+    \lean{Matrix.IsOperatorMonotoneOn.isOperatorConvexOn_neg,
+        Matrix.IsOperatorMonotoneOn.isOperatorConvexOn_id_mul}
+    \leanok
+    \uses{def:operator_convex_monotone}
+    If $h$ is operator monotone on $[0,\infty)$, then $x\mapsto-h(x)$ and
+    $x\mapsto x\,h(x)$ are operator convex on $[0,\infty)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:wolf_thm_5_13_monotone_jensen, thm:wolf_thm_5_10_proj_converse}
+    By Theorem~\ref{thm:wolf_thm_5_10_proj_converse} compressions by a projection $P$ suffice. For $-h$
+    subtract a constant so that $h(0)=0$, and use Theorem~\ref{thm:wolf_thm_5_13_monotone_jensen}(1) for
+    $T(X)=PXP$. For $x\,h(x)$ and $A=C^\dagger C$, $C^\dagger h(CC^\dagger)C=C^\dagger C\,h(C^\dagger C)$, for
+    $C$ and $CP$, turns the inequality into
+    \begin{align}
+        PC^\dagger\,h(CPC^\dagger)\,CP&\le PC^\dagger\,h(CC^\dagger)\,CP,
+        \notag
+    \end{align}
+    which holds because $CPC^\dagger\le CC^\dagger$.
 \end{proof}
 
 \begin{corollary}[Finite-family operator-monotone Jensen inequalities]
     \label{cor:wolf_cor_5_3_monotone}
     \lean{Matrix.IsOperatorMonotoneOn.jensen_sum_subunital,
         Matrix.IsOperatorAntitoneOn.jensen_sum_subunital,
-        Matrix.IsOperatorMonotoneOn.jensen_sum_subunital_Iic}
+        Matrix.IsOperatorMonotoneOn.jensen_sum_subunital_Iic,
+        Matrix.IsOperatorMonotoneOn.jensen_sum_subunital_of_isUpperSet}
     \leanok
     \uses{thm:wolf_thm_5_13_monotone_jensen, lem:sum_block_map_props}
     Let $T_i\colon\MN m\to\MN n$ be finitely many positive maps with
@@ -907,13 +586,21 @@ Apply integral assembly to the two assumed representations.
               $-A_i\ge 0$, then
               $f(\sum_i T_i(A_i))\le\sum_i T_i(f(A_i))$.
     \end{enumerate}
-    Part~(1) is \cite[Corollary~5.3(1), Equation~(5.37)]{Wolf2012Quantum} on
-    the corrected half-line domain $[0,\infty)$; see
+    Part~(1) holds more generally for $f$ operator monotone on an interval $I\ni0$
+    unbounded above, with $f(0)\ge0$ and Hermitian $A_i$ with
+    $\operatorname{spec}(A_i)\subseteq I$. This is
+    \cite[Corollary~5.3(1), Equation~(5.37)]{Wolf2012Quantum} with the corrected
+    condition on the interval; see
     \cite{gap:wolf_ch5_thm513_and_perspective_domain}.
 \end{corollary}
 \begin{proof}\leanok
     Apply Theorem~\ref{thm:wolf_thm_5_13_monotone_jensen} to $\widetilde T$ and
-    $\operatorname{blockDiag}(A)$ using Lemma~\ref{lem:sum_block_map_props}.
+    $\operatorname{blockDiag}(A)$ using Lemma~\ref{lem:sum_block_map_props}. For
+    an interval $I$ unbounded above and Hermitian $A,B$ with spectra in $I$, let
+    $c\in I$ be their least eigenvalue. The function $x\mapsto f(x+c)$ is operator
+    monotone on $[0,\infty)$, so part~(1), applied to $X\mapsto tX$ and
+    $X\mapsto(1-t)X$ after subtracting $f(c)$, shows that $-f$ is operator convex on
+    $I$. Corollary~\ref{cor:wolf_cor_5_3_convex} for $-f$ is the claim.
 \end{proof}
 
 \begin{theorem}[Domain counterexamples to printed Theorem~5.13 and Corollary~5.3(1)]
@@ -943,20 +630,162 @@ Apply integral assembly to the two assumed representations.
     $T(f(A))=-\tfrac14\Id>-\tfrac13\Id=f(T(A))$.
 \end{proof}
 
+\subsection{Powers, the logarithm, and the entropic inequality}
+
+\begin{theorem}[Jensen for concave real powers]\label{thm:posMap_rpow_concave_jensen}
+    \lean{posMap_rpow_concave_jensen}
+    \leanok
+    \uses{def:positive_map}
+    For a positive subunital map $T\colon\MN m\to\MN n$, a positive semidefinite
+    matrix~$A$, and $p\in[0,1]$, one has $T(A^p)\le(T(A))^p$.
+    This is \cite[Theorem~5.13]{Wolf2012Quantum} for $f(x)=x^p$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wolf_thm_5_13_monotone_jensen, lem:standard_operator_monotone_convex}
+    The function $x\mapsto x^p$ is operator monotone on $[0,\infty)$ and
+    non-negative at zero. Apply
+    Theorem~\ref{thm:wolf_thm_5_13_monotone_jensen}~(1).
+\end{proof}
+
+\begin{theorem}[Jensen for convex real powers]\label{thm:posMap_rpow_convex_jensen}
+    \lean{posMap_rpow_convex_jensen}
+    \leanok
+    \uses{def:positive_map}
+    For a positive subunital map $T\colon\MN m\to\MN n$, a positive semidefinite
+    matrix~$A$, and $p\in[1,2]$, one has $(T(A))^p\le T(A^p)$.
+    This is \cite[Theorem~5.11]{Wolf2012Quantum} for $f(x)=x^p$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wolf_thm_5_11_subunital_jensen, lem:standard_operator_monotone_convex}
+    The function $x\mapsto x^p$ is operator convex on $[0,\infty)$ and vanishes
+    at zero. Apply Theorem~\ref{thm:wolf_thm_5_11_subunital_jensen}.
+\end{proof}
+
+\begin{theorem}[Jensen for concave log]\label{thm:posMap_log_concave_jensen}
+    \lean{posMap_log_concave_jensen}
+    \leanok
+    \uses{def:positive_map}
+    For a positive \emph{unital} map $T\colon\MN m\to\MN n$ and a positive
+    definite~$A$, one has $T(\log A)\le\log(T(A))$.
+    This is the corrected form of \cite[Corollary~5.2(3)]{Wolf2012Quantum}.
+    The printed hypothesis $T(\Id)\le\Id$ is insufficient: in dimension one, for
+    $0<c<1$, the positive subunital map $T(x)=cx$ and $A=1$ would give
+    $0=T(\log A)\le\log(T(A))=\log c$; see
+    \cite{gap:wolf_ch5_operator_jensen_lieb}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wolf_thm_5_12_unital_jensen}
+    The logarithm is operator concave on $(0,\infty)$, so $-\log$ is operator
+    convex there. Apply Theorem~\ref{thm:wolf_thm_5_12_unital_jensen} to $-\log$.
+\end{proof}
+
+\begin{theorem}[Entropic Jensen inequality for positive subunital maps]
+    \label{thm:entropic_jensen_subunital}
+    \lean{IsPositiveMap.entropic_jensen_subunital}
+    \leanok
+    \uses{def:positive_map}
+    Let $T\colon\MN{d}\to\MN{d'}$ be a positive linear map with
+    $T(\Id)\le\Id$, and let $\rho\ge0$. Then
+    \begin{align}
+        T(\rho)\log T(\rho)&\le T(\rho\log\rho).
+        \label{eq:entropic_jensen}
+    \end{align}
+    The product $x\log x$ takes its continuous value zero at $x=0$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wolf_thm_5_11_subunital_jensen, lem:standard_operator_monotone_convex}
+    The function $x\mapsto x\log x$ is operator convex on $[0,\infty)$ and
+    vanishes at zero. Apply Theorem~\ref{thm:wolf_thm_5_11_subunital_jensen}.
+\end{proof}
+
+\begin{theorem}[Entropic operator inequality]
+    \label{thm:entropic_jensen}
+    \lean{IsPositiveMap.entropic_jensen}
+    \leanok
+    \uses{def:positive_map}
+    Let $T\colon\MN{d}\to\MN{d'}$ be positive and unital.
+    For every $\rho\ge0$, $T(\rho)\log T(\rho)\le T(\rho\log\rho)$,
+    with $0\log0=0$. This is \cite[Corollary~5.1, Equation~(5.33)]{Wolf2012Quantum}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:entropic_jensen_subunital}
+    Unitality implies subunitality, so apply
+    Theorem~\ref{thm:entropic_jensen_subunital}.
+\end{proof}
+
 \section{L\"owner's theorem and integral representations}
 
-This section establishes L\"owner's characterization of operator-monotone
+This section treats L\"owner's characterization of operator-monotone
 functions on $(0,\infty)$ \cite[Theorem~5.9, Equation~(5.19)]{Wolf2012Quantum}
 and the integral characterization of operator-convex functions on $[0,\infty)$
 associated with \cite[Theorem~5.8, Equation~(5.18)]{Wolf2012Quantum}. The
 implication from operator monotonicity to the integral representation follows
 Hansen's Krein--Milman argument \cite{Hansen2013FastTrack}: Jensen's inequality
 yields Kraus's theorem on divided differences of operator-convex functions;
-operator-monotone duality and smooth mollification
-produce Hansen's splitting lemma; Krein--Milman and Prokhorov compactness yield
+applied to $-h(x)$ and $x\,h(x)$ for an operator-monotone $h$, this theorem
+gives Hansen's splitting lemma; Krein--Milman and Prokhorov compactness yield
 the integral representation on $[0,\infty)$; and a shift-and-limit argument
 passes to $(0,\infty)$. The converse from Pick analytic continuations uses the
 Poisson formula on the unit disk.
+
+\subsection{Matrix-valued integrals}
+
+\begin{lemma}[Ordered integration through a linear map]
+\label{lem:ordered-integral-linear-map}
+\lean{Matrix.integral_le_map_integral}
+\leanok
+Let $T$ be a complex linear map between finite matrix algebras, possibly of
+unequal dimensions. For integrable matrix-valued functions $F$ and $G$
+satisfying $G(t)\leq T(F(t))$ almost everywhere,
+\begin{align}
+ \int G(t)\,d\mu(t)&\leq T\!\left(\int F(t)\,d\mu(t)\right).
+    \label{eq:ch06_ordered_integral_linear_map}
+\end{align}
+No positivity assumption on $T$ is needed beyond the displayed hypothesis.
+\end{lemma}
+\begin{proof}\leanok
+Finite dimensionality makes $T$ continuous. Consequently $T\circ F$ is
+integrable, and
+\begin{align}
+ \int G(t)\,d\mu(t)&\leq\int T(F(t))\,d\mu(t)
+ =T\!\left(\int F(t)\,d\mu(t)\right).
+    \label{eq:ch06_ordered_integral_linear_map_proof}
+\end{align}
+The inequality integrates the almost-everywhere hypothesis; continuity and
+linearity give the equality.
+\end{proof}
+
+\begin{lemma}[Integration on a finite spectrum]
+\label{lem:finite-spectrum-integral}
+\lean{Matrix.IsHermitian.integrable_cfc_of_eigenvalues, Matrix.IsHermitian.cfc_integral_of_eigenvalues}
+\leanok
+Let $A$ be Hermitian and let $k_t$ be real functions such that
+$t\mapsto k_t(\lambda)$ is integrable at every eigenvalue $\lambda$ of $A$.
+Then $t\mapsto k_t(A)$ is integrable and
+$(\int k_t\,d\mu)(A)=\int k_t(A)\,d\mu$.
+\end{lemma}
+\begin{proof}\leanok
+Choose a unitary diagonalization
+$A=U\operatorname{diag}(\lambda_1,\ldots,\lambda_n)U^\dagger$. Then
+\begin{align}
+ k_t(A)&=U\operatorname{diag}(k_t(\lambda_1),\ldots,k_t(\lambda_n))U^\dagger.
+    \label{eq:ch06_spectral_kernel_diagonalization}
+\end{align}
+The map $v\mapsto U\operatorname{diag}(v)U^\dagger$ is continuous and
+real linear. The finite vector $(k_t(\lambda_i))_i$ is integrable by the
+coordinate hypotheses. Commuting this map with integration gives
+\begin{align}
+ \int k_t(A)\,d\mu(t)
+ &=U\operatorname{diag}\left(\int k_t(\lambda_i)\,d\mu(t)\right)_i U^\dagger
+ =\left(\int k_t\,d\mu\right)(A).
+    \label{eq:ch06_finite_spectrum_integral}
+\end{align}
+\end{proof}
 
 \subsection{L\"owner matrices and Kraus's divided-difference theorem}
 
@@ -972,7 +801,8 @@ Poisson formula on the unit disk.
     \label{thm:kraus_divided_diff}
     \lean{Matrix.isOperatorMonotoneOn_of_loewnerMatrix_posSemidef,
         Matrix.IsOperatorConvexOn.isOperatorMonotoneOn_dividedDiff,
-        Matrix.isOperatorMonotoneOn_div_of_isOperatorConvexOn}
+        Matrix.isOperatorMonotoneOn_div_of_isOperatorConvexOn,
+        Matrix.IsOperatorConvexOn.isOperatorMonotoneOn_dividedDiff_of_mem}
     \leanok
     \uses{def:operator_convex_monotone, def:divided_difference}
     Let $I\subseteq\R$ be an open interval.
@@ -982,61 +812,47 @@ Poisson formula on the unit disk.
               family $(\lambda_i)$ in $I$, then $q$ is operator monotone on $I$.
         \item If $0\in I$, $f$ is operator convex on $I$ and differentiable at
               $0$, and $f(0)=0$, then $q(x)=f^{[1]}(x,0)$ is operator monotone on $I$.
+        \item If $c\in I$ and $f$ is operator convex on $I$ and differentiable
+              at $c$, then $x\mapsto f^{[1]}(x,c)$ is operator monotone on $I$.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
     \uses{cor:wolf_cor_5_3_convex}
-    For (1), let $A\le B$ have spectra in $[a,b]\subseteq I$, and put $H=B-A$
-    and $A_t=A+tH$. For a polynomial $p$, the product rule shows, by induction
-    on the degree, that in an eigenbasis of $A_t$ the derivative
-    $\frac{d}{dt}p(A_t)$ is the Schur product of $H$ with the matrix of divided
-    differences of $p$ at the eigenvalues of $A_t$. Given $\varepsilon>0$,
-    choose $p$ with $p(a)=q(a)$ and $\lvert p'-q'\rvert\le\varepsilon$ on
-    $[a,b]$. Then $\lvert p-q\rvert\le\varepsilon(b-a)$ on $[a,b]$ and
-    $\lvert p^{[1]}-q^{[1]}\rvert\le\varepsilon$ on $[a,b]^2$. By the Schur
-    product theorem applied to the L\"owner matrix of $q$, there is a constant
-    $C$, independent of $\varepsilon$ and $t$, with
-    $\frac{d}{dt}p(A_t)\ge-C\varepsilon\Id$. Hence
-    $q(A)\le q(B)+(C+2(b-a))\varepsilon\Id$, and $\varepsilon\to 0$ gives
-    $q(A)\le q(B)$.
+    (1)~Let $A\le B$ have spectra in $[a,b]\subseteq I$ and $A_t=A+t(B-A)$. For a polynomial $p$,
+    $\frac{d}{dt}p(A_t)$ is, in an eigenbasis of $A_t$, the Schur product of $B-A$ with the divided differences
+    of $p$. If $\lvert p'-q'\rvert\le\varepsilon$ on $[a,b]$, these are within $\varepsilon$ of the L\"owner
+    matrix of $q$, so $\frac{d}{dt}p(A_t)\ge-C\varepsilon\Id$ by the Schur product theorem, with $C$
+    independent of $\varepsilon$ and $t$. Take $p(a)=q(a)$ and let $\varepsilon\to0$.
 
-    For (2), first let $A\le B$ be invertible with spectra in $I$ and
-    $B^{-1}\le A^{-1}$. Let $P$ and $M$ be the functions of $A$ equal to
-    $x^{-1/2}$ on $x>0$ and to $(-x)^{-1/2}$ on $x<0$, and zero elsewhere, and
-    let $P'$ and $M'$ be those of $B$. Then $P^2-M^2=A^{-1}$ and
-    $PAP-MAM=\Id$, and similarly for $B$. Hence, with $S=P^2+M'^2$,
+    (2)~First let $A\le B$ be invertible with $B^{-1}\le A^{-1}$. Let $P$ and $M$ be the functions
+    $x^{-1/2}\mathbf 1_{x>0}$ and $(-x)^{-1/2}\mathbf 1_{x<0}$ of $A$, and $P'$, $M'$ those of $B$. For
+    $S=P^2+M'^2$,
     \begin{align}
         S-(M^2+P'^2)&=A^{-1}-B^{-1}\ge 0,
         &
-        PAP+M'BM'&=MAM+P'BP'.
+        PAP+M'BM'&=MAM+P'BP'
         \notag
     \end{align}
-    Since $S+(M^2+P'^2)=\lvert A\rvert^{-1}+\lvert B\rvert^{-1}$ is positive
-    definite, so is $S$. Moreover $M'S^{-1}P=0$. Indeed, let $E$ be the
-    spectral projection of $A$ on $(0,\infty)$ and put
-    $Z_1=E-PS^{-1}P$ and $Z_2=M'S^{-1}P$. Then $PZ_1=M'Z_2$, and
+    and $S+(M^2+P'^2)=\lvert A\rvert^{-1}+\lvert B\rvert^{-1}>0$, so $S>0$. With
+    $E=\mathbf 1_{(0,\infty)}(A)$, $Z_1=E-PS^{-1}P$ and $Z_2=M'S^{-1}P$, $PZ_1=M'Z_2$ and
     \begin{align}
         Z_1^\dagger Z_1&=(PZ_1)^\dagger A(PZ_1)
         \le (M'Z_2)^\dagger B(M'Z_2)=-Z_2^\dagger Z_2,
         \notag
     \end{align}
-    so both vanish. It follows that $PS^{-1/2}$ and $M'S^{-1/2}$ intertwine
-    $Z=S^{-1/2}(PAP+M'BM')S^{-1/2}$ with $A$ and $B$, and
+    so both vanish. Hence $PS^{-1/2}$ and $M'S^{-1/2}$ intertwine $Z=S^{-1/2}(PAP+M'BM')S^{-1/2}$ with $A$
+    and $B$, and Jensen's inequality for the subunital maps of $MS^{-1/2}$ and $P'S^{-1/2}$ gives
     \begin{align}
         S^{-1/2}\bigl(Pf(A)P+M'f(B)M'\bigr)S^{-1/2}&=f(Z)
         \le S^{-1/2}\bigl(Mf(A)M+P'f(B)P'\bigr)S^{-1/2}
         \notag
     \end{align}
-    by Jensen's inequality for the subunital maps given by $MS^{-1/2}$ and
-    $P'S^{-1/2}$. Rearranging gives $f(A)A^{-1}\le f(B)B^{-1}$.
+    that is, $f(A)A^{-1}\le f(B)B^{-1}$.
 
-    Next let $A\le B$ with $A$ invertible, and let $A_t=A+t(B-A)$. If $A_t$ is
-    invertible for all $t\in[s,s']$, then $A_{s'}^{-1}\le A_s^{-1}$, so
-    $q(A_s)\le q(A_{s'})$ by the first step. The matrix $A_t$ is singular for
-    only finitely many $t$, and $t\mapsto q(A_t)$ is continuous on $[0,1]$
-    because $q$ is continuous on $I$. Hence $q(A)\le q(B)$. In general, apply
-    this to $A+\eta\Id$ and $B+\eta\Id$ for small $\eta>0$ with $A+\eta\Id$
-    invertible, and let $\eta\to 0$.
+    In general add $\eta\Id$ to $A$ and $B$. Then $A_t$ is singular for finitely many $t$ only; between them
+    $A_t^{-1}$ decreases, so $q(A_t)$ increases, on all of $[0,1]$ as $q$ is continuous. Let $\eta\to0$.
+
+    (3)~Apply~(2) to $s\mapsto f(s+c)-f(c)$.
 \end{proof}
 
 \subsection{Duality, Hansen's splitting lemma, and the Krein--Milman representation}
@@ -1046,6 +862,7 @@ Poisson formula on the unit disk.
     \lean{Matrix.dualOpMon, Matrix.IsOperatorMonotoneOn.dual,
         Matrix.IsOperatorMonotoneOn.continuousOn_Ioi_of_Ioi,
         Matrix.IsOperatorMonotoneOn.Ici_of_Ioi_continuousOn,
+        Matrix.IsOperatorMonotoneOn.exists_dividedDiff_split_Ioi,
         Matrix.IsOperatorMonotoneOn.exists_dividedDiff_split}
     \leanok
     \uses{def:operator_convex_monotone}
@@ -1058,36 +875,41 @@ Poisson formula on the unit disk.
               its dual $h^*(t)=t\,h(t^{-1})$ for $t>0$ (with
               $h^*(0)=\lim_{s\to\infty}h(s)/s$) is operator monotone on
               $[0,\infty)$.
-        \item If $h$ is operator monotone on $[0,\infty)$, right-continuous at
-              $0$, with $h(0)=0$ and $h(1)=1$, then there exists $\alpha\in[0,1]$
-              such that $g(t)=\alpha$ for $t=1$ and $g(t)=(h(t)-1)/(t-1)$ for
-              $t\neq 1$ satisfies that both $t\mapsto 1-g(t)$ and
-              $t\mapsto t\,g(t)$ are operator monotone on $[0,\infty)$.
+        \item If $h$ is operator monotone on $[0,\infty)$ with $h(0)\ge 0$ and
+              $h(1)=1$, then there exists $\alpha\in\R$ such that $g(t)=\alpha$
+              for $t=1$ and $g(t)=(h(t)-1)/(t-1)$ for $t\neq 1$ satisfies that
+              both $t\mapsto 1-g(t)$ and $t\mapsto t\,g(t)$ are operator
+              monotone on $(0,\infty)$. If moreover $h(0)=0$ and $h$ is
+              right-continuous at $0$, then $\alpha$ can be chosen in $[0,1]$
+              such that both are operator monotone on $[0,\infty)$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:wolf_eq_5_36_and_regularity, lem:operator_convex_monotone_basic,
-        thm:wolf_thm_5_13_monotone_jensen, thm:kraus_divided_diff}
-    Part~(1) follows from shifting by $u/2>0$ and invoking automatic continuity
-    on $(0,\infty)$ (Lemma~\ref{lem:wolf_eq_5_36_and_regularity}), together
-    with continuity of functional calculus under $A+\varepsilon\Id\to A$.
-    For Part~(2), given positive definite $A\le B$, set $V=A^{1/2}B^{-1/2}$;
-    then $V^\dagger V\le\Id$ and $V^\dagger A^{-1}V=B^{-1}$. Applying
-    Theorem~\ref{thm:wolf_thm_5_13_monotone_jensen} to the positive subunital
-    map $T(X)=V^\dagger X V$ at $A^{-1}$ gives
-    $V^\dagger h(A^{-1})V\le h(B^{-1})$, and conjugating by $B^{1/2}$ yields
-    $A^{1/2}h(A^{-1})A^{1/2}\le B^{1/2}h(B^{-1})B^{1/2}$; extending to
-    positive semidefinite $A\le B$ via $A+(k+1)^{-1}\Id\to A$ concludes
-    Part~(2).
-    For Part~(3), convolving $h$ with compactly supported smooth nonnegative
-    mollifiers gives $C^\infty$ approximations $f_k$ that are operator monotone
-    on $(-\varepsilon_k,\infty)$ with $f_k(0)=0$ and $f_k(1)=1$. Applying
-    Theorem~\ref{thm:kraus_divided_diff}(2) to $s\mapsto 1-f_k(s+1)$ and to
-    $s\mapsto 1-f_k^*(s+1)$ (combined with duality) shows that both
-    $1-f_k^{[1]}(\cdot,1)$ and $t\,f_k^{[1]}(t,1)$ are operator monotone on
-    $[0,\infty)$, while
-    $f_k'(1)\in[0,1]$. Passing to a convergent subsequence of
-    $f_k'(1)$ yields $\alpha\in[0,1]$.
+        thm:wolf_thm_5_13_monotone_jensen, thm:kraus_divided_diff,
+        lem:operator_convex_of_monotone}
+    (1)~Shift by $u/2>0$, use Lemma~\ref{lem:wolf_eq_5_36_and_regularity}, and let
+    $A+\varepsilon\Id\to A$.
+
+    (2)~For positive definite $A=C^\dagger C\le B=D^\dagger D$, $V=CD^{-1}$ is a contraction with
+    $V^\dagger(CC^\dagger)^{-1}V=(DD^\dagger)^{-1}$. Theorem~\ref{thm:wolf_thm_5_13_monotone_jensen} for
+    $T(X)=V^\dagger XV$, conjugated by $D$, gives
+    \begin{align}
+        h^*(A)=C^\dagger h\bigl((CC^\dagger)^{-1}\bigr)C
+          &\le D^\dagger h\bigl((DD^\dagger)^{-1}\bigr)D=h^*(B).
+        \notag
+    \end{align}
+    In general add $(k+1)^{-1}\Id$ and let $k\to\infty$.
+
+    (3)~Let $h$ be differentiable at $c_k\downarrow1$. By Lemma~\ref{lem:operator_convex_of_monotone} and
+    Theorem~\ref{thm:kraus_divided_diff}(3) for $-h(x)$ and $x\,h(x)$, $t\mapsto-h^{[1]}(t,c_k)$ and
+    \begin{align}
+        t\mapsto\frac{t\,h(t)-c_k h(c_k)}{t-c_k}-h(c_k)&=t\,h^{[1]}(t,c_k)
+        \notag
+    \end{align}
+    are operator monotone on $(0,\infty)$. So are their limits along a subsequence, with
+    $\alpha=\lim h^{[1]}(1,c_k)$. If $h$ is right-continuous at $0$, so are the limits, and~(1) applies; if
+    also $h(0)=0$, they vanish at $0$, so $0\le\alpha\le1$ by monotonicity.
 \end{proof}
 
 \begin{theorem}[Krein--Milman representation on the nonnegative half-line and shift-and-limit on $(0,\infty)$]
@@ -1128,40 +950,30 @@ Poisson formula on the unit disk.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:hansen_duality_splitting}
-    In the product topology on $\R^{\R}$, $K$ is convex and compact (bounded by
-    $0\le h(x)\le\max(1,x)$). Separating any jump at $0$ and applying
-    Lemma~\ref{lem:hansen_duality_splitting}(3) shows that every extreme point
-    of $K$ is one of the elementary kernels $t\mapsto t/((1-u)+ut)$ for
-    $u\in[0,1]$ (or $\mathbf 1_{(0,\infty)}$ at $u=1$). By the Krein--Milman
-    theorem and Prokhorov compactness of probability measures on $[0,1]$, this
-    gives (1).
+    (1)~In the product topology $K$ is convex and compact, as $0\le h(x)\le\max(1,x)$. Let $h$ be an extreme
+    point, with $\alpha$ and $g$ from Lemma~\ref{lem:hansen_duality_splitting}(3). By concavity
+    $t\le h(t)\le1$ on $(0,1)$, so the monotone $1-g$ and $t\,g$ are nonnegative. With the value $0$ at $0$ they
+    are operator monotone on $[0,\infty)$: subtract the right limit $c$ at $0$, as $c\,\mathbf 1_{(0,\infty)}$
+    is the limit of $c\,t/(\varepsilon+(1-\varepsilon)t)$. So $h=(1-g)+t\,g$ is a convex combination of elements
+    of $K$ with weights $1-\alpha$ and $\alpha$. By extremality $t\,g(t)=\alpha h(t)$, that is,
+    $h(t)=t/(\alpha+(1-\alpha)t)$. Apply the Krein--Milman theorem and Prokhorov compactness on $[0,1]$.
 
-    For the limit statement in (2), let $f_n$ have the form
-    (\ref{eq:loewner_compact_form}) with measures $\rho_n$, and let
-    $f_n\to f$ pointwise. At $x=2$ the kernel is $1/(1+u)\ge 1/2$, so
-    $\rho_n([0,1])\le 2(f_n(2)-f_n(1))$ is bounded, and the measures $\rho_n$
-    have a weak limit point $\rho$. For each $x>0$ the kernel is continuous in
-    $u\in[0,1]$, so $\rho$ represents $f$. If $f$ is operator monotone on
-    $[0,\infty)$, then (1), applied to
-    $t\mapsto(f(t)-f(0))/(f(1)-f(0))$, gives (\ref{eq:loewner_compact_form}),
-    because
+    (2)~Let $f_n\to f$ with measures $\rho_n$. The kernel at $x=2$ is $1/(1+u)\ge1/2$, so
+    $\rho_n([0,1])\le2(f_n(2)-f_n(1))$ is bounded, and a weak limit point represents $f$. If $f$ is operator
+    monotone on $[0,\infty)$ and not constant on $(0,\infty)$, apply~(1) to
+    $t\mapsto(f(t)-f(0))/(f(1)-f(0))$ with
     \begin{align}
-        \frac{t}{(1-u)+ut}-1&=(1-u)\,\frac{t-1}{(1-u)+ut};
+        \frac{t}{(1-u)+ut}-1&=(1-u)\,\frac{t-1}{(1-u)+ut}.
         \notag
     \end{align}
-    if $f(0)=f(1)$, then $f$ is constant on $(0,\infty)$. For $f$ operator
-    monotone on $(0,\infty)$, the functions $x\mapsto f(x+1/k)$ are
-    operator monotone on $[0,\infty)$ and converge to $f$, because $f$ is
-    continuous on $(0,\infty)$ (Lemma~\ref{lem:hansen_duality_splitting}(1)).
+    In general $f(x+1/k)\to f(x)$ by Lemma~\ref{lem:hansen_duality_splitting}(1).
 
-    For (3), let $b=\rho(\{0\})$, and on $(0,1]$ substitute $y=1-u^{-1}$. With
-    $w(u)=(u^2+(1-u)^2)^{-1}$,
+    (3)~With $b=\rho(\{0\})$, $y=1-u^{-1}$ on $(0,1]$ and $w(u)=(u^2+(1-u)^2)^{-1}$,
     \begin{align}
         \frac{x-1}{(1-u)+ux}&=(2u-1)\,w(u)+w(u)\,\frac{1+xy}{y-x},
         \notag
     \end{align}
-    so (\ref{eq:wolf_5_19_bp}) holds with $\mu$ the image of
-    $w\,\rho|_{(0,1]}$.
+    so $\mu$ is the image of $w\,\rho|_{(0,1]}$.
 \end{proof}
 
 \subsection{Herglotz--Nevanlinna representation and L\"owner's theorem}
@@ -1192,19 +1004,12 @@ Poisson formula on the unit disk.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    For (1), let $0<r<1$. On $\{\lvert w\rvert<r\}$ the integral of $\re g$
-    over the circle of radius $r$ against the kernel $(\zeta+w)/(\zeta-w)$ has
-    the same real part as $g$, by the Poisson formula, and is real at $w=0$.
-    Holomorphic functions with zero real part are constant, so the integral is
-    $g(w)-i\operatorname{Im} g(0)$. The kernel is invariant under dilation;
-    hence $w\mapsto g(rw)$ is represented on $\mathbb D$ by the measure with
-    density $(2\pi)^{-1}\re g(re^{i\theta})$ on $[0,2\pi]$, whose mass is
-    $\re g(0)$. A weak limit point of these measures as $r\uparrow 1$
-    represents $g$, and dividing it by its mass gives $\rho$. For (2), pull back $g(w)=-i F(i(1+w)/(1-w))$
-    by the Cayley transform $w=(z-i)/(z+i)$: the boundary atoms at
-    $\theta\in\{0,2\pi\}$ yield $bz$, and on $(0,2\pi)$ the substitution
-    $y=-\cot(\theta/2)$ transforms $i(e^{i\theta}+w)/(e^{i\theta}-w)$ directly
-    into $(1+zy)/(y-z)$.
+    (1)~By the Poisson formula, the measure with density $(2\pi)^{-1}\re g(re^{i\theta})$, $0<r<1$, of mass
+    $\re g(0)$, represents $g(rw)$: the real parts agree, and so do the values at $w=0$. Take a weak limit
+    point as $r\uparrow1$ and divide by the mass.
+
+    (2)~Apply~(1) to $g(w)=-iF(i(1+w)/(1-w))$, $w=(z-i)/(z+i)$. The atoms at $\theta\in\{0,2\pi\}$ give $bz$,
+    and $y=-\cot(\theta/2)$ turns $i(e^{i\theta}+w)/(e^{i\theta}-w)$ into $(1+zy)/(y-z)$.
 \end{proof}
 
 \begin{theorem}[L\"owner's theorem]
@@ -1240,55 +1045,39 @@ Poisson formula on the unit disk.
 \begin{proof}\leanok
     \uses{lem:ordered-integral-linear-map, lem:finite-spectrum-integral,
         thm:loewner_krein_milman}
-    $(1)\Rightarrow(3)$ is Theorem~\ref{thm:loewner_krein_milman}(3).
-    For $(3)\Rightarrow(1)$, each kernel
-    $(1+xy)/(y-x)=-y-(1+y^2)(x-y)^{-1}$ ($y\le 0$) is operator monotone on
-    $(0,\infty)$ by inverse antitonicity, and ordered integration
-    (Lemma~\ref{lem:ordered-integral-linear-map}) together with
-    Lemma~\ref{lem:finite-spectrum-integral} assembles the integral.
-    For $(1)\Rightarrow(2)$, let $\rho$ be the measure of
-    (\ref{eq:loewner_compact_form}). The function
-    $F(z)=f(1)+\int_{[0,1]}(z-1)/((1-u)+uz)\,d\rho(u)$ is holomorphic on
-    $\C\setminus(-\infty,0]$ by differentiation under the integral sign, and
+    $(1)\Rightarrow(3)$ is Theorem~\ref{thm:loewner_krein_milman}(3). For $(3)\Rightarrow(1)$, the kernels
+    $(1+xy)/(y-x)=-y-(1+y^2)(x-y)^{-1}$, $y\le0$, are operator monotone on $(0,\infty)$; integrate by
+    Lemmas~\ref{lem:ordered-integral-linear-map} and~\ref{lem:finite-spectrum-integral}.
+
+    For $(1)\Rightarrow(2)$, with $\rho$ from~(\ref{eq:loewner_compact_form}),
+    $F(z)=f(1)+\int_{[0,1]}(z-1)/((1-u)+uz)\,d\rho(u)$ is holomorphic on $\C\setminus(-\infty,0]$ and
     \begin{align}
         \operatorname{Im} F(z)&=\int_{[0,1]}
         \frac{\operatorname{Im} z}{\lvert(1-u)+uz\rvert^{2}}\,d\rho(u)
         \ge 0
         \notag
     \end{align}
-    for $\operatorname{Im} z>0$, with strict inequality unless $\rho=0$, that
-    is, unless $f$ is constant on $(0,\infty)$.
+    for $\operatorname{Im}z>0$, strictly unless $\rho=0$, that is, $f$ is constant on $(0,\infty)$.
 
-    For $(2)\Rightarrow(3)$, it suffices to obtain
-    (\ref{eq:loewner_compact_form}), since (3) follows from it as in
-    Theorem~\ref{thm:loewner_krein_milman}. Let $0<r<1$. The map
-    $w\mapsto((1+w)/(1-w))^2$ sends the unit disk to $\C\setminus(-\infty,0]$
-    and $0$ to $1$, so $H(w)=F(((1+rw)/(1-rw))^2)$ is holomorphic near the
-    closed unit disk with $H(0)=f(1)$. Let
+    For $(2)\Rightarrow(3)$, (\ref{eq:loewner_compact_form}) suffices, as in
+    Theorem~\ref{thm:loewner_krein_milman}. For $0<r<1$, $H(w)=F(((1+rw)/(1-rw))^2)$ is holomorphic near the
+    closed unit disk and $H(0)=f(1)$. Let
     \begin{align}
         g(w)&=(1-w^2)\,\frac{H(w)-H(0)}{w}.
         \notag
     \end{align}
-    On the unit circle $w=e^{i\theta}$ this is
-    $-2i\sin\theta\,(H(w)-H(0))$, whose real part
-    $2\sin\theta\operatorname{Im} H(e^{i\theta})$ is nonnegative, because
-    $((1+rw)/(1-rw))^2$ has positive or negative imaginary part according to
-    the sign of $\sin\theta$, and $F(\bar z)=\overline{F(z)}$. The Poisson
-    formula for $g$ at the real point $x=(\sqrt s-1)/(\sqrt s+1)$, together
-    with
+    For $w=e^{i\theta}$, $\re g(w)=2\sin\theta\operatorname{Im}H(w)\ge0$, as
+    $\operatorname{Im}((1+rw)/(1-rw))^2$ has the sign of $\sin\theta$ and $F(\bar z)=\overline{F(z)}$. The
+    Poisson formula at $x=(\sqrt s-1)/(\sqrt s+1)$ and
     \begin{align}
         \frac{x}{1-2x\cos\theta+x^2}&=\frac14\,\frac{s-1}{(1-u)+us},
         \qquad u=\frac{1-\cos\theta}{2},
         \notag
     \end{align}
-    gives (\ref{eq:loewner_compact_form}) for the function
-    $s\mapsto H(x)$. As $r\uparrow 1$ these functions converge to $f$
-    pointwise on $(0,\infty)$, and
-    Theorem~\ref{thm:loewner_krein_milman}(2) applies.
+    give~(\ref{eq:loewner_compact_form}) for $s\mapsto H(x)$. Let $r\uparrow1$
+    (Theorem~\ref{thm:loewner_krein_milman}(2)).
 
-    Finally, a holomorphic continuation of a constant function is constant on
-    $\C\setminus(-\infty,0]$ by the identity theorem, so its imaginary part
-    is zero.
+    Holomorphic continuations of constants are constant.
 \end{proof}
 
 \subsection{Integral characterization of operator-convex functions on \texorpdfstring{${[0,\infty)}$}{the nonnegative half-line}}
@@ -1331,52 +1120,27 @@ Poisson formula on the unit disk.
     \uses{lem:ordered-integral-linear-map, lem:finite-spectrum-integral,
         thm:wolf_thm_5_11_subunital_jensen, thm:wolf_thm_5_9_loewner,
         thm:operator_convexOn_rpow}
-    For the forward direction of (1), set $f_0(x)=f(x)-f(0)$. For positive
-    definite $A\le B$, the operator $V=A^{1/2}B^{-1/2}$ is a contraction
-    ($V^\dagger V\le\Id$, hence $VV^\dagger\le\Id$) with $VBV^\dagger=A$.
-    Applying subunital operator Jensen
-    (Theorem~\ref{thm:wolf_thm_5_11_subunital_jensen}(3)) to
-    $T(X)=VXV^\dagger$ and conjugating by $A^{-1/2}$ shows that
-    $x\mapsto(f(x)-f(0))/x$ is operator monotone on $(0,\infty)$. Applying
-    Theorem~\ref{thm:wolf_thm_5_9_loewner} and pushing the measure forward by
-    $s=-y$ yields (\ref{eq:wolf_5_18_corrected}). Conversely, for $s=0$ we have
-    $K(x,0)=-\mathbf 1_{x>0}$ (operator convex) and for $s>0$ we have
-    $K(x,s)=sx-(1+s^2)+s(1+s^2)(x+s)^{-1}$ (operator convex); ordered
-    integration (Lemma~\ref{lem:ordered-integral-linear-map}) and
-    Lemma~\ref{lem:finite-spectrum-integral} assemble
-    (\ref{eq:wolf_5_18_corrected}), and the same
-    decomposition $yx^2/(y+x)=yx-y^2+y^3(x+y)^{-1}$ proves (3).
-    For (2), $\lvert K(x,s)\rvert\le x^2+1\le 2$ for $x\in(0,1]$ and
-    $K(x,s)\to -\mathbf 1_{s=0}$ as $x\downarrow 0$, so dominated convergence
-    gives $\lim_{x\downarrow 0}f(x)=a-\nu(\{0\})$.
-    For (4), $x\mapsto x^{3/2}$ is operator convex by
-    Theorem~\ref{thm:operator_convexOn_rpow}, whereas any finite-measure
-    representation of the form (3) satisfies $0\le f(x)-a-bx\le(c+\mu((0,\infty)))x^2$
-    for all $x>0$, forcing $a=b=0$ and $x^{-1/2}\le c+\mu((0,\infty))$, a
-    contradiction for $x=(c+\mu((0,\infty))+1)^{-2}$.
+    (1)~Let $f_0=f-f(0)$, $q(x)=f_0(x)/x$ and $A=C^\dagger C\le B=D^\dagger D$ be positive definite. Then
+    $V=CD^{-1}$ is a contraction, $V(DD^\dagger)V^\dagger=CC^\dagger$ and
+    $q(A)=C^{-1}f_0(CC^\dagger)(C^{-1})^\dagger$, so
+    Theorem~\ref{thm:wolf_thm_5_11_subunital_jensen}(3) for $T(X)=VXV^\dagger$ gives $q(A)\le q(B)$.
+    Theorem~\ref{thm:wolf_thm_5_9_loewner} for $q$, with $s=-y$, is (\ref{eq:wolf_5_18_corrected}).
+    Conversely, $K(x,0)=-\mathbf 1_{x>0}$ and, for $s>0$, $K(x,s)=sx-(1+s^2)+s(1+s^2)(x+s)^{-1}$ are operator
+    convex; integrate by Lemmas~\ref{lem:ordered-integral-linear-map} and~\ref{lem:finite-spectrum-integral}.
+    For~(3) use $yx^2/(y+x)=yx-y^2+y^3(x+y)^{-1}$.
+
+    (2)~As $\lvert K(x,s)\rvert\le2$ on $(0,1]$ and $K(x,s)\to-\mathbf 1_{s=0}$ as $x\downarrow0$,
+    $\lim_{x\downarrow0}f(x)=a-\nu(\{0\})$ by dominated convergence.
+
+    (4)~$x^{3/2}$ is operator convex by Theorem~\ref{thm:operator_convexOn_rpow}. The form in~(3) would give
+    $0\le f(x)-a-bx\le(c+\mu((0,\infty)))x^2$ for all $x>0$, so $a=b=0$ and
+    $x^{-1/2}\le c+\mu((0,\infty))$, which fails as $x\downarrow0$.
 \end{proof}
 
 \section{Source boundary for Wolf's unitary comparison}
 
-Wolf's Proposition~5.3 claims that, for arbitrary Hermitian $A,B$, there is
-one unitary $U$ such that
-\begin{align}
-    f(A)\le U f(B)U^\dagger
-    \tag{Wolf (5.57)}
-\end{align}
-for every scalar non-decreasing function $f$ on an interval containing both
-spectra.  The statement is false without the hypothesis $A\le B$: in
-dimension one, $A=[1]$, $B=[0]$, and $f(x)=x$ would give $1\le0$.
-
-The corrected proposition assumes $A\le B$.  This is precisely the hypothesis
-of Weyl monotonicity in the immediately preceding Equation~(5.56), which gives
-$\lambda_j^\downarrow(A)\le\lambda_j^\downarrow(B)$ for each decreasingly
-ordered eigenvalue.  Applying $f$ entrywise and aligning the two ordered
-eigenbases proves the unitary comparison, with the same unitary for every
-$f$.  The exact correction and source proof route are recorded in
+Wolf's Proposition~5.3, one unitary $U$ with $f(A)\le U f(B)U^\dagger$ for every
+non-decreasing $f$, needs the hypothesis $A\le B$ of the Weyl monotonicity
+Equation~(5.56) before it: in dimension one, $A=[1]$, $B=[0]$ and $f(x)=x$ would
+give $1\le0$. The corrected statement is Theorem~\ref{thm:wolf_unitary_comparison}
 \cite{gap:wolf_ch5_unitary_comparison_missing_order}.
-
-% Formalization status: the current development has unitary covariance of
-% functional calculus, but not the required cross-matrix Weyl monotonicity
-% theorem for the Loewner order.  That spectral theorem is the remaining
-% dependency; no alternate proof route is asserted here.

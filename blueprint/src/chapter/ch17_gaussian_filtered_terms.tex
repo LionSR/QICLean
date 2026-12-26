@@ -7,8 +7,6 @@ M.~B. Hastings, \emph{Solving gapped Hamiltonians locally}. A term $W$ is
 replaced by its Heisenberg evolution averaged against a centred Gaussian in
 time; the average is nearly local, nearly preserves the ground space, and is
 approximated by the same average under the terms near the support of $W$.
-The counting results on graphs and lattices that these estimates use close the
-chapter.
 
 \section{Gaussian-filtered terms}
 \label{sec:gaussian_filtered_lemma1}
@@ -53,12 +51,9 @@ chapter.
     $\|(1-P_{\mathrm{gs}})\widetilde W\psi\|\le\|W\|e^{-q/2}\|\psi\|$.
 \end{lemma}
 \begin{proof}\leanok
-    In the $H$-eigenbasis, $\langle v,e^{iHt}We^{-iHt}w\rangle
-        =e^{i(E-E')t}\langle v,Ww\rangle$, whose Gaussian integral is
-    (\ref{eq:hastings_gaussian_filtered_matrix_element}). Unitaries preserve
-    $\|W\|$, and $e^{iHt}He^{-iHt}=H$. Since $|E-E_0|\ge\Delta E$ on the
-    excited subspace, each excited coefficient of $\widetilde W\psi$ is scaled
-    by at most $e^{-q/2}$.
+    For eigenvectors $\langle v,e^{iHt}We^{-iHt}w\rangle=e^{i(E-E')t}\langle v,Ww\rangle$, with Gaussian
+    integral (\ref{eq:hastings_gaussian_filtered_matrix_element}). Unitaries preserve $\|W\|$ and fix $H$.
+    As $|E-E_0|\ge\Delta E$ for excited $E$, those coefficients of $\widetilde W\psi$ carry a factor at most $e^{-q/2}$.
 \end{proof}
 
 \begin{lemma}[Filtered operators without ground components]
@@ -103,10 +98,9 @@ chapter.
     \cite[lines 816--828]{Hastings2007AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
-    Split (\ref{eq:hastings_gaussian_filtered_term}) at $|t|=T$. On $[-T,T]$
-    the integrand norm is at most $\varepsilon$; on $\mathbb R\setminus[-T,T]$
-    it is at most $2\|W\|\,\|O\|$, and with $h=q/\Delta E^2$ the substitution
-    $t=T+s$ and $(T+s)^2\ge T^2+s^2$ bound the tail mass by $e^{-T^2/(2h)}$.
+    In (\ref{eq:hastings_gaussian_filtered_term}) the integrand is at most $\varepsilon$ for $|t|\le T$ and
+    at most $2\|W\|\,\|O\|$ elsewhere, where with $h=q/\Delta E^2$ and $(T+s)^2\ge T^2+s^2$ the mass is at
+    most $e^{-T^2/(2h)}$.
 \end{proof}
 
 \begin{lemma}[Localization of filtered operators by partial trace]
@@ -191,10 +185,8 @@ chapter.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_commuting_filter_exact}
-    If $i\ne j$, the singleton supports are disjoint, so the terms commute.
-    If $i=j$, the commutator also vanishes. Summing the commutation
-    identities gives $[H_s,H_i]=0$, and
-    Lemma~\ref{thm:hastings_commuting_filter_exact} evaluates the filter.
+    Terms at different sites commute, so $[H_s,H_i]=0$; use
+    Lemma~\ref{thm:hastings_commuting_filter_exact}.
 \end{proof}
 
 \begin{lemma}[Exact truncation at zero interaction range]
@@ -211,15 +203,12 @@ chapter.
         (1-P_0)M_i\psi & =0.
     \end{align*}
     In particular, the approximation error in (apb) and the excited
-    component in (facld) both vanish, without a spectral-gap assumption.
+    component in (facld) both vanish.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_single_site_terms_commute, thm:hastings_commuting_filter_exact}
-    A closed ball of radius zero in a metric space is the singleton of its
-    centre. Apply Lemma~\ref{thm:hastings_single_site_terms_commute} to
-    $s$ and $\Lambda$. The eigenspace statement in
-    Lemma~\ref{thm:hastings_commuting_filter_exact} gives
-    $P_0H_i\psi=H_i\psi$, hence the last identity.
+    A closed ball of radius zero is its centre. Apply Lemma~\ref{thm:hastings_single_site_terms_commute} to
+    $s$ and $\Lambda$; then $P_0H_i\psi=H_i\psi$ by Lemma~\ref{thm:hastings_commuting_filter_exact}.
 \end{proof}
 
 
@@ -314,7 +303,7 @@ chapter.
     If $H$ is Hermitian and $\sum_iW_i=H$, then any operators $M_i$ satisfy
     $\|\sum_iM_i-H\|\le\sum_i\|\widetilde W_i-M_i\|$. This is the comparison of
     $H$ with $M=\sum_iM_i$ in~\cite[lines 359--374]{Hastings2006Solving}. The
-    consequence drawn there, that an actual ground state of $M$ has nonzero
+    consequence drawn there, that a ground state of $M$ has nonzero
     projection onto the ground eigenspace of $H$ at a radius of order
     $\log N$, is quantified in
     Lemma~\ref{thm:hastings05_metric_ground_overlap}.
@@ -337,6 +326,10 @@ chapter.
     $\widetilde W$ act on $K$; in particular, the filter $M_i$ of $h_i$ under the terms within distance
     $l_{proj}-R$ of $i$ acts within distance $l_{proj}$ of $i$
     \cite[lines 302--304]{Hastings2006Solving}.
+    On a chain, the filter uses the terms inside the shaded interval only:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ : region, orange \on (3,1)..(13,1) \\ \wire (x,1), (x+1,1) \for x=1..14 \\ : point \for x=1..15 \\ : point, red \at (8,1) \\ i : note, above \on (8,1) \\ l_{proj} : brace, below \on (8,1)..(13,1) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -448,9 +441,8 @@ chapter.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:dynamics_graph_ball}
-    A shortest path shows that every vertex of $B_G(x,r+1)$ is either
-    a vertex of $B_G(x,r)$ or a neighbour of one. Hence its cardinality
-    is at most $(D+1)|B_G(x,r)|$, and induction proves the bound.
+    Every vertex of $B_G(x,r+1)$ is in $B_G(x,r)$ or a neighbour of it, so
+    $|B_G(x,r+1)|\le(D+1)|B_G(x,r)|$.
 \end{proof}
 
 \begin{lemma}[Weighted local budgets]
@@ -469,10 +461,7 @@ chapter.
     $\sum_kw_kf(a_k)\le B\sum_yf(y)$.
 \end{lemma}
 \begin{proof}\leanok
-    Each term meeting $K$ contributes its weight to at least one site
-    budget in $K$. Summing those budgets proves
-    (\ref{eq:hastings05_weighted_region_budget}). The last assertion follows by grouping
-    the sum according to the anchor and applying the fibre bound.
+    Each term meeting $K$ is counted at some site of $K$. For the last claim group the sum by anchors.
 \end{proof}
 
 \begin{lemma}[Exponentially weighted graph tails]
@@ -495,19 +484,13 @@ chapter.
         \qquad \beta=\frac{\mu-\nu}{2}>0.
         \label{eq:hastings05_degree_exponential_tail}
     \end{align}
-    Thus summation over omitted terms requires only bounded local geometry
-    when the spatial decay rate is chosen above the graph growth rate.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_degree_ball, thm:hastings05_weighted_region_budget}
-    Group vertices by their finite distance $r$ from $x$. Each sphere has
-    at most $(D+1)^r$ vertices, so the sum is bounded by the geometric
-    series $\sum_{r\ge0}e^{-(\mu-\nu)r}$, proving
-    (\ref{eq:hastings05_degree_exponential_row}). On the omitted family,
-    $k_\mu(x,a_k)\le e^{-\beta m}k_{\mu-\beta}(x,a_k)$.
-    Grouping by anchors and applying
-    (\ref{eq:hastings05_degree_exponential_row}) at rate $\mu-\beta$
-    proves (\ref{eq:hastings05_degree_exponential_tail}).
+    Spheres of radius $r$ have at most $(D+1)^r$ vertices, so the row sum is at most
+    $\sum_{r\ge0}e^{-(\mu-\nu)r}$, which is~(\ref{eq:hastings05_degree_exponential_row}). For $k\in T$,
+    $k_\mu(x,a_k)\le e^{-\beta m}k_{\mu-\beta}(x,a_k)$. Group by anchors and
+    use~(\ref{eq:hastings05_degree_exponential_row}) at rate $\mu-\beta$.
 \end{proof}
 
 \begin{lemma}[Absorbing the time prefactor]
@@ -530,7 +513,7 @@ chapter.
     $u e^{-u}$ at $u=1$ with $u=\delta l/2$.
 \end{proof}
 
-\begin{lemma}[The spectral gap above the actual ground eigenspace]
+\begin{lemma}[The spectral gap above the ground eigenspace]
     \label{thm:hastings05_ground_space_quadratic_gap}
     \lean{ManyBody.groundSpace_gap_le_of_eigenvalues}
     \leanok
@@ -544,15 +527,12 @@ chapter.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    In an orthonormal eigenbasis $b_k$, the excess energy is
-    $\sum_k(\lambda_k-E_0)|\langle b_k,\psi\rangle|^2$.
-    The coefficients of $(1-P_0)\psi$ vanish when $\lambda_k=E_0$ and
-    otherwise equal those of $\psi$. Each remaining coefficient has
-    weight at least $\Delta$. Parseval and the orthogonal decomposition
-    $\psi=P_0\psi+(1-P_0)\psi$ give the inequality.
+    In an orthonormal eigenbasis $b_k$ the right side is
+    $\sum_k(\lambda_k-E_0)|\langle b_k,\psi\rangle|^2$, where the terms with $\lambda_k=E_0$ vanish. The
+    others have $\lambda_k-E_0\ge\Delta$, and their $|\langle b_k,\psi\rangle|^2$ add up to $\|(1-P_0)\psi\|^2$.
 \end{proof}
 
-\begin{lemma}[An actual ground vector of the approximate Hamiltonian]
+\begin{lemma}[A ground vector of the approximate Hamiltonian]
     \label{thm:hastings05_approximate_ground_vector_energy}
     \lean{ManyBody.exists_groundVector_energy_le_of_norm_sub_le}
     \leanok
@@ -565,16 +545,11 @@ chapter.
         \operatorname{Re}\langle\phi,H\phi\rangle-E_0\le2\epsilon.
         \label{eq:hastings05_approximate_ground_vector_energy}
     \end{align}
-    No spectral-gap hypothesis on $M$ is needed.
 \end{lemma}
 \begin{proof}\leanok
-    Minimize the Rayleigh quotient of $M$ on the unit sphere. A minimizer
-    is an eigenvector. The variational principle and the two norm-error
-    estimates give
-    $\langle\phi,H\phi\rangle
-        \le\langle\phi,M\phi\rangle+\epsilon
-        \le\langle\Omega,M\Omega\rangle+\epsilon
-        \le E_0+2\epsilon$, after taking real parts.
+    Let $\phi$ be a minimizer of the Rayleigh quotient of $M$ on the unit sphere, which is an eigenvector.
+    Then $\operatorname{Re}\langle\phi,H\phi\rangle\le\langle\phi,M\phi\rangle+\epsilon
+    \le\langle\Omega,M\Omega\rangle+\epsilon\le E_0+2\epsilon$.
 \end{proof}
 
 \begin{lemma}[Ground-space overlap]
@@ -584,8 +559,8 @@ chapter.
     \uses{thm:hastings05_approximate_ground_vector_energy, thm:hastings05_ground_space_quadratic_gap}
     Under the quadratic gap (\ref{eq:hastings05_ground_space_quadratic_gap})
     and the hypotheses of
-    Lemma~\ref{thm:hastings05_approximate_ground_vector_energy}, an actual
-    unit ground vector of $M$ can be chosen with
+    Lemma~\ref{thm:hastings05_approximate_ground_vector_energy}, a
+    unit ground vector $\phi$ of $M$ can be chosen with
     \begin{align}
         \Delta(1-\|P_0\phi\|^2)\le2\epsilon.
         \label{eq:hastings05_ground_overlap_norm_error}
@@ -613,7 +588,7 @@ chapter.
         \label{eq:hastings05_logarithmic_overlap_radius}
     \end{align}
     then $B e^{-\beta\ell}\le\Delta\tau/4$. Under the original ground-space
-    gap, there is an actual unit ground vector $\phi$ of $M_\ell$ with
+    gap, there is a unit ground vector $\phi$ of $M_\ell$ with
     $P_0\phi\ne0$ and $1-\|P_0\phi\|^2\le\eta$.
 \end{lemma}
 \begin{proof}\leanok
@@ -625,7 +600,7 @@ chapter.
     cannot vanish because $2\epsilon\le\Delta/2<\Delta$.
 \end{proof}
 
-\begin{lemma}[Ground-state overlap for the actual metric truncation]
+\begin{lemma}[Ground-state overlap for the metric truncation]
     \label{thm:hastings05_metric_ground_overlap}
     \lean{ManyBody.exists_metric_truncated_groundVector_projection}
     \leanok
@@ -643,9 +618,9 @@ chapter.
         \ln\frac{4\max(NJC,1)}{\Delta\min(\eta,1)}\right\},
         \label{eq:hastings05_metric_ground_overlap_radius}
     \end{align}
-    the actual truncated sum
+    the truncated sum
     $M_\ell=\sum_i M_i(c_1\ell\Delta,\Delta,\ell)$ has a unit ground vector
-    $\phi$ with nonzero projection onto the actual ground eigenspace of
+    $\phi$ with nonzero projection onto the ground eigenspace of
     $H$, and $1-\|P_0\phi\|^2\le\eta$.
     For fixed local parameters and accuracy, the required radius grows
     as $O(\log N)$, as asserted in
@@ -653,12 +628,9 @@ chapter.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_metric_filter_sum, thm:hastings05_ground_space_quadratic_gap, thm:hastings05_logarithmic_overlap_radius}
-    Each truncated term, hence their sum, is Hermitian.
-    Theorem~\ref{thm:hastings05_metric_filter_sum} bounds the norm error by
-    $NJC e^{-\beta\ell}$. The source's eigenvalue gap gives the quadratic
-    gap above the canonical ground eigenspace by
-    Lemma~\ref{thm:hastings05_ground_space_quadratic_gap}. Apply
-    Lemma~\ref{thm:hastings05_logarithmic_overlap_radius} with $B=NJC$.
+    By Theorem~\ref{thm:hastings05_metric_filter_sum} the error of the Hermitian $M_\ell$ is at most
+    $NJC e^{-\beta\ell}$. Apply Lemmas~\ref{thm:hastings05_ground_space_quadratic_gap}
+    and~\ref{thm:hastings05_logarithmic_overlap_radius} with $B=NJC$.
 \end{proof}
 
 
@@ -698,12 +670,8 @@ Lemma~\ref{thm:hastings05_degree_weighted_tail}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:dynamics_hamiltonian_comparison, thm:hastings_truncated_filter_comparison}
-    The finite-sum triangle inequality gives
-    $\|[H-H_s,\tau_t^s(W)]\|\le\sum_{j\notin s}C_j$.
-    The Duhamel formula therefore bounds the difference of the two
-    evolutions by $T\sum_{j\notin s}C_j$ on $[-T,T]$.
-    Gaussian integration adds the tail in
-    (\ref{eq:hastings05_termwise_gaussian_truncation}).
+    As $\|[H-H_s,\tau_t^s(W)]\|\le\sum_{j\notin s}C_j$, by Duhamel's formula the evolutions differ by at
+    most $T\sum_{j\notin s}C_j$ on $[-T,T]$. Add the Gaussian tail.
 \end{proof}
 
 \begin{lemma}[Propagation between anchored supports]
@@ -720,11 +688,9 @@ Lemma~\ref{thm:hastings05_degree_weighted_tail}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:dynamics_lieb_robinson}
-    If $d_G(z,b)>2r+l$, the triangle inequality separates $S$ and $Y$
-    by at least $l$. The finite-support propagation bound gives
-    $4|S|\|W\|\|B\|e^{v_\mu|t|-\mu l}$. Combine this with
-    $\|[B,e^{iHt}We^{-iHt}]\|\le2\|W\|\|B\|$ and absorb the integer
-    shift $2r+1$. At infinite anchor distance, let $l$ tend to infinity.
+    If $d_G(z,b)>2r+l$, then $S$ and $Y$ have distance at least $l$, and the propagation bound is
+    $4|S|\|W\|\|B\|e^{v_\mu|t|-\mu l}$. Combine it with $2\|W\|\|B\|$ and absorb the shift $2r+1$. At
+    infinite distance let $l\to\infty$.
 \end{proof}
 
 \begin{lemma}[Gaussian truncation with weighted omitted interactions]
@@ -739,8 +705,6 @@ Lemma~\ref{thm:hastings05_degree_weighted_tail}.
         +2\|W\|e^{-(T\Delta)^2/(2q)}.
         \label{eq:hastings05_weighted_gaussian_truncation}
     \end{align}
-    No cardinality bound is imposed on a region containing the retained
-    interactions.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_anchor_lr, thm:hastings05_termwise_gaussian_truncation}
@@ -794,10 +758,8 @@ For $\ell\ge R$ put
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_metric_retained_support, thm:hastings_truncated_support, thm:hastings_gaussian_filtered_spectral}
-    Every retained interaction and the initial $h_i$ act inside
-    $B_\ell(i)$. Their evolution, and hence its Gaussian average, has the
-    same support. Gaussian filtering preserves Hermitian operators and
-    contracts the operator norm.
+    The term $h_i$ and all retained terms act inside $B_\ell(i)$, and the Gaussian average preserves Hermitian operators and contracts
+    the norm.
 \end{proof}
 
 \begin{lemma}[Uniform metric truncation and leakage budget]
@@ -828,20 +790,15 @@ For $\ell\ge R$ put
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_degree_gaussian_truncation, thm:hastings05_metric_interaction_data, thm:hastings05_metric_graph_separation, lem:hastings05_gaussian_decay_absorption}
-    The metric interaction graph has degree at most $S$, support diameter
-    at most two and local norm budget $SJ$. Take anchors $a_j=j$, whose
-    norm budget is $J$. Omitted anchors have graph distance at least
-    $m=\lceil(\ell-R)/R\rceil$. With $\beta=1/2$,
-    $e^{-\beta m}\le e^{1/2}e^{-\ell/(2R)}$.
-    In (\ref{eq:hastings05_degree_gaussian_truncation}) take
-    $T=c_1\ell$ and $q=c_1\ell\Delta$; its Gaussian tail becomes
-    $2\|h_i\|e^{-q/2}$. Adding the spectral term gives
-    $3\|h_i\|e^{-c_1\Delta\ell/2}+A\|h_i\|\ell e^{-\gamma\ell}$.
-    The time-prefactor estimate bounds this by
-    $\|h_i\|C e^{-\delta\ell/2}$.
+    The metric interaction graph has degree at most $S$, support diameter at most two and norm budget $SJ$.
+    Take anchors $a_j=j$, with budget $J$; omitted ones have graph distance at least
+    $m=\lceil(\ell-R)/R\rceil$, and $e^{-m/2}\le e^{1/2}e^{-\ell/(2R)}$. For $T=c_1\ell$ and
+    $q=c_1\ell\Delta$ the tail in (\ref{eq:hastings05_degree_gaussian_truncation}) is $2\|h_i\|e^{-q/2}$, so
+    the left side is at most $3\|h_i\|e^{-c_1\Delta\ell/2}+A\|h_i\|\ell e^{-\gamma\ell}
+    \le\|h_i\|C e^{-\delta\ell/2}$.
 \end{proof}
 
-\begin{theorem}[Exponential localization of actual truncated terms]
+\begin{theorem}[Exponential localization of truncated terms]
     \label{thm:hastings05_metric_facld}
     \lean{ManyBody.exists_metric_truncated_filter_localization}
     \leanok
@@ -926,10 +883,8 @@ For $\ell\ge R$ put
     $\sum_{i:\,x\in B_R(i)}\|h_i\|\le SJ$ at every site $x$.
 \end{lemma}
 \begin{proof}\leanok
-    A graph neighbour lies in the metric ball. Two sites in one interaction
-    ball are joined through its centre by at most two graph edges.
-    By symmetry of the metric, the centres whose interaction balls contain
-    $x$ lie in $B_R(x)$. Sum their norm bounds.
+    Graph neighbours of $x$ lie in $B_R(x)$, and two sites of an interaction ball are joined through its
+    centre. The centres $i$ with $x\in B_R(i)$ lie in $B_R(x)$.
 \end{proof}
 
 \begin{lemma}[Physical separation and intrinsic graph distance]
@@ -945,10 +900,8 @@ For $\ell\ge R$ put
     physical distance lie in different graph components.
 \end{lemma}
 \begin{proof}\leanok
-    Sum the edge-length bounds along a shortest walk. Graph distance is an
-    integer, giving the ceiling bound; disconnected sites have infinite
-    extended graph distance. At range zero, every reachable pair has
-    physical distance zero.
+    Sum the edge lengths along a shortest walk. Graph distances are integers, or infinite between
+    components. For $R=0$ joined sites have distance zero.
 \end{proof}
 
 \begin{lemma}[The source's metric truncation preserves local support]
@@ -979,18 +932,33 @@ For $\ell\ge R$ put
     exists then.
 \end{lemma}
 
-\begin{proof}
+\begin{proof}\leanok
+    Such a set $S$ is the vertex set of a closed walk from $v$ of length $2(n-1)$: while the set $T$ reached is not
+    $S$, some edge $wu$ has $w\in T$ and $u\in S\setminus T$; insert the detour $w\to u\to w$. At most
+    $\Delta^{2(n-1)}$ walks of this length start at $v$.
+\end{proof}
+
+\begin{lemma}[Clusters through a vertex, linear in the degree]
+    \label{lem:connected_set_count_percolation}
+    \lean{SimpleGraph.card_connected_induce_mem_le_exp}
     \leanok
-    Let $S$ be such a set. Starting from $\{v\}$ and the walk of length zero,
-    add the vertices of $S$ one at a time: as long as the set $T$ reached so
-    far is a proper subset of $S$, a path inside $S$ from $v$ to a vertex of
-    $S\setminus T$ leaves $T$ along an edge $wu$ with $w\in T$ and
-    $u\in S\setminus T$. Inserting the detour $w\to u\to w$ into the current
-    closed walk at a visit of $w$ adds two to its length and exactly the vertex
-    $u$ to its vertex set. After $n-1$ steps this gives a closed walk from $v$
-    of length $2(n-1)$ whose vertex set is $S$. The walk determines $S$, so
-    distinct sets give distinct walks, and at most $\Delta^{L}$ walks of length
-    $L$ start at $v$, since each step has at most $\Delta$ choices.
+    Let $G$ be a finite simple graph in which every vertex has degree at most
+    $\Delta$, where $\Delta\ge1$, and let $v$ be a vertex. At most
+    $(e\Delta)^n$ sets of $n$ vertices contain $v$ and induce a connected
+    subgraph of $G$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:hastings_connected_set_count_mem}
+    For $\Delta=1$ or $n\le1$ use Lemma~\ref{thm:hastings_connected_set_count_mem}. Otherwise open every
+    vertex independently with probability $p=1/\Delta$. A connected $S\ni v$ (blue) is open with closed outer
+    boundary $\partial S$ (orange) with probability $p^{|S|}(1-p)^{|\partial S|}$:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ \wire (x,y), (x+1,y) : gray \for x=1..6, y=1..4 \\ \wire (x,y), (x,y+1) : gray \for x=1..7, y=1..3 \\ : point, orange \at (3,1), (4,1), (2,2), (5,2), (2,3), (6,3), (3,4), (4,4), (5,4) \\ : point, blue \at (3,2), (4,2), (3,3), (4,3), (5,3) \\ v : text \at (3.4,2.6) }\,. \]
+    \end{tnmath}
+    These events are disjoint. Every vertex of $S$ has a neighbour in $S$, so
+    $|\partial S|\le(\Delta-1)|S|$ and each probability is at least
+    $\bigl(\frac1\Delta(1-\frac1\Delta)^{\Delta-1}\bigr)^n\ge(e\Delta)^{-n}$.
 \end{proof}
 
 \begin{lemma}[Clusters of a given size]
@@ -1013,8 +981,7 @@ For $\ell\ge R$ put
     vertex; sum the bound of Lemma~\ref{thm:hastings_connected_set_count_mem}
     over the $N$ vertices.
     For $n\ge1$, $\Delta^{2(n-1)}=(\Delta^2)^{n-1}\le x^{n-1}\le x^n$,
-    since $x\ge1$. This choice also covers $\Delta=0$, when the connected
-    singleton sets would prevent taking $x=0$.
+    since $x\ge1$.
 \end{proof}
 
 
@@ -1036,10 +1003,8 @@ For $\ell\ge R$ put
     index count of the cluster expansion.
 \end{lemma}
 \begin{proof}\leanok
-    Every coordinate of a centre in the ball lies in an integer interval
-    with $2\lceil r\rceil+1$ elements. Containment in the product of these
-    intervals proves the first bound. The second follows from
-    $2\lceil r\rceil+1\le2(\lceil r\rceil+1)$.
+    Each coordinate of a centre in the ball lies in an interval of $2\lceil r\rceil+1\le2(\lceil r\rceil+1)$
+    integers.
 \end{proof}
 
 
@@ -1145,12 +1110,9 @@ For $\ell\ge R$ put
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_gaussian_absolute_moment}
-    The phases $e^{\pm ict}$ cancel in $e^{i(A+B+cI)t}e^{-i(A+cI)t}$, which
-    gives~(1). For~(2), $\|e^{iXt}-e^{iYt}\|\le|t|\,\|X-Y\|$ for Hermitian $X,Y$,
-    applied to each factor. For~(3), $U_{A,B}(t)=e^{i(A+B)t}e^{-iAt}$ and
-    $\|e^{iAt}X-X\|\le|t|\,\|AX\|$ bound the difference of the two averages
-    applied to $X=O_LO_R$ by $\delta\int|t|\,d\gamma_h(t)\le\sqrt h\,\delta$. For~(4),
-    the average of $e^{iHt}$ has eigenvalue $1$ on $\Omega$ and at most
-    $e^{-q/2}$ elsewhere; replacing $H$ by $M$ costs $\sqrt h\,\delta$, and
+    In~(1) the phases $e^{\pm ict}$ cancel. For~(2) use $\|e^{iXt}-e^{iYt}\|\le|t|\,\|X-Y\|$ in each factor.
+    For~(3) $\|e^{iAt}X-X\|\le|t|\,\|AX\|$ with $X=O_LO_R$, and
+    $\delta\int|t|\,d\gamma_h(t)\le\sqrt h\,\delta$. For~(4) the average of $e^{iHt}$ is $1$ on $\Omega$ and
+    at most $e^{-q/2}$ elsewhere; replacing $H$ by $M$ costs $\sqrt h\,\delta$, and
     $\|P_\Omega O-P_\Omega\|\le\eta$.
 \end{proof}

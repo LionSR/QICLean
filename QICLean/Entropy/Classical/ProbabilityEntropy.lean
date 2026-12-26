@@ -7,16 +7,15 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import QICLean.Init.EmptyIndex
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+import Mathlib.InformationTheory.KullbackLeibler.KLFun
 
 /-!
 # Entropy of a finite probability distribution
 
 This file proves that the entropy of a finite probability distribution is at most the logarithm
 of the cardinality of its support. The proof applies Jensen's inequality to the nonzero weights.
-It also proves the classical Gibbs inequality `∑ᵢⱼ pᵢ Pᵢⱼ log qⱼ ≤ ∑ᵢ pᵢ log pᵢ` for a doubly
-stochastic matrix `P` and its equality case (`KleinInequality.gibbs_core`,
-`KleinInequality.gibbs_core_eq`), the scalar core of Klein's inequality.
+It also proves the scalar inequality `a - b ≤ a (log a - log b)` with its equality case, on which
+the classical Gibbs inequality (`Entropy.sum_mul_log_le`) and Klein's inequality both rest.
 
 ## Implementation notes
 
@@ -97,144 +96,42 @@ theorem probabilityEntropy_le_log_card_support
   rw [hscaled, hright] at hmul
   simpa [k, t] using hmul
 
+/-- For `a, b ≥ 0`, with `a = 0` whenever `b = 0`, the difference
+`a (log a - log b) - (a - b)` is `b` times Mathlib's `klFun (a / b)`. -/
+private theorem mul_log_sub_log_sub_eq {a b : ℝ} (hab : b = 0 → a = 0) :
+    a * (Real.log a - Real.log b) - (a - b) = b * InformationTheory.klFun (a / b) := by
+  by_cases hb : b = 0
+  · simp [hb, hab hb]
+  by_cases ha : a = 0
+  · simp [ha, InformationTheory.klFun_zero]
+  rw [InformationTheory.klFun_apply, Real.log_div ha hb]
+  field_simp
+  ring
+
+/-- The scalar inequality `a - b ≤ a (log a - log b)` for `a, b ≥ 0`, with `a = 0` whenever
+`b = 0`. -/
+theorem sub_le_mul_log_sub_log {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : b = 0 → a = 0) :
+    a - b ≤ a * (Real.log a - Real.log b) := by
+  rw [← sub_nonneg, mul_log_sub_log_sub_eq hab]
+  exact mul_nonneg hb (InformationTheory.klFun_nonneg (div_nonneg ha hb))
+
+/-- Equality in `Entropy.sub_le_mul_log_sub_log` holds only for `a = b`. -/
+theorem eq_of_mul_log_sub_log_eq {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : b = 0 → a = 0)
+    (h : a * (Real.log a - Real.log b) = a - b) : a = b := by
+  by_cases hb0 : b = 0
+  · rw [hb0, hab hb0]
+  rw [← sub_eq_zero, mul_log_sub_log_sub_eq hab, mul_eq_zero, or_iff_right hb0,
+    InformationTheory.klFun_eq_zero_iff (div_nonneg ha hb), div_eq_one_iff_eq hb0] at h
+  exact h
+
+/-- **Gibbs' inequality.** For nonnegative weights `p` and positive weights `q` with
+`∑ q ≤ ∑ p`, `∑ p log q ≤ ∑ p log p`. -/
+theorem sum_mul_log_le {Z : Type*} [Fintype Z] {p q : Z → ℝ} (hp : ∀ z, 0 ≤ p z)
+    (hq : ∀ z, 0 < q z) (hsum : ∑ z, q z ≤ ∑ z, p z) :
+    ∑ z, p z * Real.log (q z) ≤ ∑ z, p z * Real.log (p z) := by
+  have h := Finset.sum_le_sum fun z (_ : z ∈ Finset.univ) ↦
+    sub_le_mul_log_sub_log (hp z) (hq z).le fun h ↦ absurd h (hq z).ne'
+  simp only [mul_sub, Finset.sum_sub_distrib] at h
+  linarith
+
 end Entropy
-
-namespace KleinInequality
-
-variable {n : Type*} [Fintype n] [DecidableEq n]
-
-omit [DecidableEq n] in
-/-- Doubly stochastic telescoping: for trace-one `p`, `q` and a doubly stochastic
-`P` (row and column sums one), `∑ᵢⱼ Pᵢⱼ (pᵢ − qⱼ) = ∑ᵢ pᵢ − ∑ⱼ qⱼ = 0`. The row
-sums collapse the `pᵢ` part and the column sums collapse the `qⱼ` part. -/
-private theorem doubly_stochastic_telescope (p q : n → ℝ) (P : n → n → ℝ)
-    (hp_sum : ∑ i, p i = 1) (hq_sum : ∑ j, q j = 1)
-    (hP_row : ∀ i, ∑ j, P i j = 1) (hP_col : ∀ j, ∑ i, P i j = 1) :
-    ∑ i, ∑ j, P i j * (p i - q j) = 0 := by
-  have hrow : ∀ i, ∑ j, P i j * (p i - q j)
-      = p i * (∑ j, P i j) - ∑ j, P i j * q j := fun i => by
-    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun j _ => by ring
-  simp only [hrow, hP_row]
-  rw [Finset.sum_sub_distrib]
-  simp only [mul_one]
-  have hswap : ∑ i, ∑ j, P i j * q j = ∑ j, q j := by
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [← Finset.sum_mul, hP_col j, one_mul]
-  rw [hp_sum, hswap, hq_sum, sub_self]
-
-omit [DecidableEq n] in
-/-- **Classical Gibbs / Klein core.** For a probability vector `p` (`pᵢ ≥ 0`,
-`∑ pᵢ = 1`), strictly positive `q` summing to one, and a doubly stochastic
-matrix `P` (nonnegative entries, row sums one and column sums one),
-`∑ᵢⱼ pᵢ Pᵢⱼ log qⱼ ≤ ∑ᵢ pᵢ log pᵢ`.
-
-The proof is the scalar Gibbs inequality: the per-term bound
-`pᵢ (log qⱼ − log pᵢ) ≤ qⱼ − pᵢ` from `log x ≤ x − 1`, summed against the
-doubly stochastic weights, telescopes to `∑ⱼ qⱼ − ∑ᵢ pᵢ = 0`. -/
-theorem gibbs_core (p q : n → ℝ) (P : n → n → ℝ)
-    (hp_nonneg : ∀ i, 0 ≤ p i) (hp_sum : ∑ i, p i = 1)
-    (hq_pos : ∀ j, 0 < q j) (hq_sum : ∑ j, q j = 1)
-    (hP_nonneg : ∀ i j, 0 ≤ P i j)
-    (hP_row : ∀ i, ∑ j, P i j = 1) (hP_col : ∀ j, ∑ i, P i j = 1) :
-    ∑ i, ∑ j, p i * P i j * Real.log (q j) ≤ ∑ i, p i * Real.log (p i) := by
-  -- Rewrite the right-hand side over the index pair using the row sums.
-  have hRHS : ∑ i, p i * Real.log (p i)
-      = ∑ i, ∑ j, p i * P i j * Real.log (p i) := by
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← Finset.sum_mul, ← Finset.mul_sum, hP_row i, mul_one]
-  rw [hRHS, ← sub_nonneg, ← Finset.sum_sub_distrib]
-  -- Per row, bound the difference below by `∑ⱼ Pᵢⱼ (pᵢ − qⱼ)`.
-  have hterm : ∀ i,
-      (∑ j, p i * P i j * Real.log (p i)) - (∑ j, p i * P i j * Real.log (q j))
-        ≥ ∑ j, P i j * (p i - q j) := by
-    intro i
-    rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_le_sum fun j _ => ?_
-    rcases eq_or_lt_of_le (hp_nonneg i) with hpi | hpi
-    · -- `pᵢ = 0`: the difference vanishes and `Pᵢⱼ (0 − qⱼ) ≤ 0`.
-      rw [← hpi]
-      simp only [zero_mul, sub_zero, zero_sub]
-      linarith [mul_nonneg (hP_nonneg i j) (hq_pos j).le]
-    · -- `0 < pᵢ`: scale the scalar tangent inequality `log x ≤ x − 1`.
-      have hlog : Real.log (q j) - Real.log (p i) ≤ q j / p i - 1 := by
-        rw [← Real.log_div (hq_pos j).ne' hpi.ne']
-        exact Real.log_le_sub_one_of_pos (div_pos (hq_pos j) hpi)
-      have hkey : p i * (Real.log (q j) - Real.log (p i)) ≤ q j - p i := by
-        have h := mul_le_mul_of_nonneg_left hlog hpi.le
-        rwa [show p i * (q j / p i - 1) = q j - p i by
-          rw [mul_sub, mul_one, mul_div_cancel₀ _ hpi.ne']] at h
-      have hmul := mul_le_mul_of_nonneg_left hkey (hP_nonneg i j)
-      linarith [hmul]
-  refine le_trans ?_ (Finset.sum_le_sum fun i _ => hterm i)
-  -- The lower bound sums to `∑ⱼ qⱼ − ∑ᵢ pᵢ = 0`.
-  rw [doubly_stochastic_telescope p q P hp_sum hq_sum hP_row hP_col]
-
-omit [DecidableEq n] in
-/-- **Equality case of the classical Gibbs bound.** Under the hypotheses of
-`gibbs_core`, if the bound `∑ᵢⱼ pᵢ Pᵢⱼ log qⱼ ≤ ∑ᵢ pᵢ log pᵢ` is an equality
-then every per-term slack vanishes:
-`pᵢ Pᵢⱼ (log pᵢ − log qⱼ) = Pᵢⱼ (pᵢ − qⱼ)` for all `(i, j)`.
-
-The total slack `∑ᵢⱼ [pᵢ Pᵢⱼ (log pᵢ − log qⱼ) − Pᵢⱼ (pᵢ − qⱼ)]` is a sum of
-nonnegative terms (the scalar tangent bound `log x ≤ x − 1` weighted by `Pᵢⱼ`,
-together with `Pᵢⱼ qⱼ ≥ 0` on the rows with `pᵢ = 0`) equal to the relative
-entropy, hence to `0`, so each summand is `0`. -/
-theorem gibbs_core_eq (p q : n → ℝ) (P : n → n → ℝ)
-    (hp_nonneg : ∀ i, 0 ≤ p i) (hp_sum : ∑ i, p i = 1)
-    (hq_pos : ∀ j, 0 < q j) (hq_sum : ∑ j, q j = 1)
-    (hP_nonneg : ∀ i j, 0 ≤ P i j)
-    (hP_row : ∀ i, ∑ j, P i j = 1) (hP_col : ∀ j, ∑ i, P i j = 1)
-    (heq : ∑ i, p i * Real.log (p i) = ∑ i, ∑ j, p i * P i j * Real.log (q j)) :
-    ∀ i j, p i * P i j * Real.log (p i) - p i * P i j * Real.log (q j)
-        = P i j * (p i - q j) := by
-  -- Per-term slack `sᵢⱼ ≥ 0`; their sum is the relative entropy `0`, so each is `0`.
-  set s : n → n → ℝ := fun i j =>
-    (p i * P i j * Real.log (p i) - p i * P i j * Real.log (q j)) - P i j * (p i - q j)
-    with hs_def
-  have hs_nonneg : ∀ i j, 0 ≤ s i j := by
-    intro i j
-    simp only [hs_def]
-    rcases eq_or_lt_of_le (hp_nonneg i) with hpi | hpi
-    · -- `pᵢ = 0`: the slack reduces to `Pᵢⱼ qⱼ ≥ 0`.
-      rw [← hpi]
-      simp only [zero_mul, sub_zero, zero_sub, mul_neg]
-      have : P i j * (0 - q j) ≤ 0 := by
-        have := mul_nonneg (hP_nonneg i j) (hq_pos j).le
-        nlinarith [this]
-      linarith
-    · -- `0 < pᵢ`: the scalar tangent inequality `log(qⱼ/pᵢ) ≤ qⱼ/pᵢ − 1`.
-      have hlog : Real.log (q j) - Real.log (p i) ≤ q j / p i - 1 := by
-        rw [← Real.log_div (hq_pos j).ne' hpi.ne']
-        exact Real.log_le_sub_one_of_pos (div_pos (hq_pos j) hpi)
-      have hkey : p i * (Real.log (q j) - Real.log (p i)) ≤ q j - p i := by
-        have h := mul_le_mul_of_nonneg_left hlog hpi.le
-        rwa [show p i * (q j / p i - 1) = q j - p i by
-          rw [mul_sub, mul_one, mul_div_cancel₀ _ hpi.ne']] at h
-      have hmul := mul_le_mul_of_nonneg_left hkey (hP_nonneg i j)
-      linarith [hmul]
-  have hsum_zero : ∑ i, ∑ j, s i j = 0 := by
-    have hexpand : ∑ i, ∑ j, s i j
-        = (∑ i, ∑ j, p i * P i j * Real.log (p i)
-            - ∑ i, ∑ j, p i * P i j * Real.log (q j))
-          - ∑ i, ∑ j, P i j * (p i - q j) := by
-      rw [hs_def]
-      simp only [Finset.sum_sub_distrib]
-    rw [hexpand]
-    have hdiag : ∑ i, ∑ j, p i * P i j * Real.log (p i) = ∑ i, p i * Real.log (p i) := by
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [← Finset.sum_mul, ← Finset.mul_sum, hP_row i, mul_one]
-    have hzero := doubly_stochastic_telescope p q P hp_sum hq_sum hP_row hP_col
-    rw [hdiag, hzero, heq, sub_self, sub_zero]
-  intro i j
-  have hzij : s i j = 0 := by
-    have h1 : ∀ i, 0 ≤ ∑ j, s i j := fun i => Finset.sum_nonneg fun j _ => hs_nonneg i j
-    have hrow_zero : ∀ i ∈ Finset.univ, ∑ j, s i j = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg fun i _ => h1 i).mp hsum_zero
-    exact (Finset.sum_eq_zero_iff_of_nonneg fun j _ => hs_nonneg i j).mp
-      (hrow_zero i (Finset.mem_univ i)) j (Finset.mem_univ j)
-  simp only [hs_def] at hzij
-  linarith [hzij]
-
-end KleinInequality

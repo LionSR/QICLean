@@ -22,20 +22,13 @@
             =\sum_{\substack{a\in\mathbb N^I\\\sum_i a_i=m}}
                 \left(\prod_{i\in I}z_i^{a_i}\right)f_a.
     \end{align*}
-    The formula includes an empty alphabet and zero powers; the empty word
-    contributes the identity. This identifies the distinguished-letter family
+    The empty word contributes the identity. This is the distinguished-letter family
     in the proof of~\cite[Lemma~4.2]{Arad2013AreaLaw}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:finite_sum_power_ordered_words,def:poisson_word_count_vector}
-    Expand the power into ordered words. A word contributes
-    $X^{n_\ast(w)}$ times its unchanged ordered operator product, multiplied by
-    $\prod_i z_i^{n_i(w)}$. Taking the coefficient of $X^k$ retains precisely
-    the words with $n_\ast(w)=k$. Their ordinary-letter counts sum to $m$.
-    Partition this finite sum by those counts and factor out the common scalar
-    on each part. This gives the displayed identity, with every word retained
-    with its original multiplicity.
+    In the expanded power a word contributes $X^{n_\ast(w)}\prod_i z_i^{n_i(w)}O(w)$. For $n_\ast(w)=k$ group
+    the words by the other counts, which sum to $m$.
 \end{proof}
 
 \begin{definition}[Full-frequency word coefficients]
@@ -81,16 +74,11 @@
         =\sum_{\alpha\in E_m^O}
         \lambda_{\iota_{u,k}(\alpha)}D_{m,k,\alpha}.
     \end{align*}
-    This identifies the actual coefficient family used in
+    This is the coefficient family of
     \cite[Lemma~4.2]{Arad2013AreaLaw}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:full_word_coefficient,def:insert_marker_frequency}
-    The bijection $O\sqcup\{*\}\to I$ sends $*$ to $u$ and fixes every
-    ordinary letter. It gives a bijection of the words in the two coefficient
-    sums, preserving their ordered products and all occurrence counts.
-    Insertion of the distinguished count is a bijection from $E_m^O$ to the
-    full-frequency slice. Summing the coefficient identity along this bijection
-    gives the weighted identity.
+    The bijection $O\sqcup\{*\}\to I$ with $*\mapsto u$ identifies the words of the two coefficient sums, with
+    their products and counts, and $\iota_{u,k}$ is a bijection from $E_m^O$ to the full-frequency slice.
 \end{proof}

@@ -4,9 +4,19 @@
 In this section every site has the levels $0,1,\ldots,d-1$, added modulo $d$. A register of
 $a$ data sites is followed by $a$ scratch sites, and a configuration of the $2a$ sites is a pair
 $(x,y)$ of a data configuration $x$ and a scratch configuration $y$; the scratch is clean when
-$y=0$. A reversible network of controlled increments computes in the scratch register whether
-the data are zero, a phase is applied to the last scratch site, and the network is undone.
-This reflects the zero data configuration and returns the scratch to zero on every data input.
+$y=0$. Computing in the scratch register whether the data are zero, applying a phase to the
+last scratch site and undoing the computation reflects the zero data configuration and returns
+the scratch to zero. In the circuits of this section a column with $\oplus$ adds $1$ at $\oplus$ if the
+label at every open dot is $0$ and the label at every filled dot is $1$; $\ominus$ subtracts.
+
+\begin{tntensors}
+    \tndeclare[circuit]{\Phi}{op, yellow}
+    \tndeclare[circuit]{R}{op, blue}
+    \tndeclare[circuit]{Z}{op, yellow}
+    \tndeclare{Z_s}{gate, yellow}
+    \tndefine{\ket}[1]{|#1\rangle : up, left=none, right=none}
+    \tndefine{\bra}[1]{\langle#1| : down, left=none, right=none}
+\end{tntensors}
 
 \begin{definition}[Reversible conjunction of zero tests]
     \label{def:zero_register_conjunction}
@@ -22,7 +32,11 @@ This reflects the zero data configuration and returns the scratch to zero on eve
     $T_j$ adding $c_j(x,y)$ to the scratch site $j$ and leaving every other site unchanged; it
     reads and changes only the data site $j$ and the scratch sites $j-1$ and $j$ (only the data
     site $j$ and the scratch site $j$ when $j=0$). The conjunction of the first $k$ steps is
-    $C_k=T_{k-1}\cdots T_1T_0$, steps beyond the register being absent.
+    $C_k=T_{k-1}\cdots T_1T_0$, steps beyond the register being absent. For $a=3$,
+    \begin{tnmath}
+        \[ C_3 = T_2T_1T_0 = \circuit{ x_0 : qubit & \circ & & & \\ x_1 : qubit & & \circ & & \\ x_2 : qubit & & & \circ & \\
+                y_0 : qubit & \oplus & \bullet & & \\ y_1 : qubit & & \oplus & \bullet & \\ y_2 : qubit & & & \oplus & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Conjunction on clean scratch]
@@ -35,23 +49,21 @@ This reflects the zero data configuration and returns the scratch to zero on eve
     The increment $c_j$ does not depend on the scratch site $j$, so each $T_j$ is a
     permutation of all configurations, with inverse subtracting $c_j$. Let $d\geq2$. For every
     data configuration $x$ and $k\leq a$,
-    \begin{align}
+    \begin{align*}
         C_k(x,0)=(x,y),\qquad y_j=
         \begin{cases}
             b_{j+1}(x) & j<k,     \\
             0          & j\geq k.
         \end{cases}
-    \end{align}
+    \end{align*}
     In particular, for $a\geq1$ the last scratch site of $C_a(x,0)$ is $1$ if and only if
     $x=0$.
 \end{lemma}
 \begin{proof}\leanok
-    The increment reads the data site $j$ and the scratch site $j-1\neq j$ only, so subtracting
-    it undoes $T_j$. Since $d\geq2$, the levels $0$ and $1$ are distinct, and $b_k(x)=1$
-    exactly when $x_i=0$ for all $i<k$. By induction on $k$, before step $k$ the scratch
-    site $k$ is still $0$ and the scratch site $k-1$ holds $b_k(x)$, so $c_k=1$ exactly when
-    $x_i=0$ for all $i\leq k$, and $T_k$ writes $b_{k+1}(x)$ into the scratch site $k$ without
-    changing any other site. The last scratch site of $C_a(x,0)$ holds $b_a(x)$.
+    The increment does not read the scratch site $j$, so subtracting it undoes $T_j$. As $d\geq2$,
+    $b_k(x)=1$ exactly when $x_i=0$ for all $i<k$. By induction, before step $k$ the scratch site $k$ is
+    $0$ and the site $k-1$ holds $b_k(x)$, so $T_k$ writes $b_{k+1}(x)$ into the site $k$; at the end
+    the last one holds $b_a(x)$.
 \end{proof}
 
 \begin{lemma}[Diagonal operators]
@@ -80,10 +92,9 @@ This reflects the zero data configuration and returns the scratch to zero on eve
     by the step.
 \end{lemma}
 \begin{proof}\leanok
-    The matrix element between $\sigma$ and $\tau$ is $1$ if $T_j\sigma=\tau$ and $0$
-    otherwise. Outside the sites of the step, $T_j\sigma$ agrees with $\sigma$, and on them it
-    depends only on $\sigma$ there, so the element vanishes when $\sigma$ and $\tau$ differ
-    outside these sites, and otherwise depends only on their parts on these sites.
+    The entry between $\sigma$ and $\tau$ is $1$ if $T_j\sigma=\tau$ and $0$ otherwise. As $T_j$ reads
+    and changes only the sites of the step, the entry vanishes when $\sigma$ and $\tau$ differ outside
+    these sites, and otherwise depends only on their parts on these sites.
 \end{proof}
 
 \begin{definition}[Zero-register reflection]
@@ -94,8 +105,11 @@ This reflects the zero data configuration and returns the scratch to zero on eve
     For $a\geq1$, let $\Phi$ be the diagonal operator with entry $-1$ at the configurations
     whose last scratch site is $1$ and $1$ elsewhere, and let $P$ be the permutation matrix of
     $C_a$, sending the basis vector $\ket{\sigma}$ to $\ket{C_a^{-1}\sigma}$. The
-    zero-register reflection is $R=P\,\Phi\,P^\dagger$: compute the conjunction, apply the
-    phase, and undo the conjunction.
+    zero-register reflection is $R=P\,\Phi\,P^\dagger$. For $a=3$,
+    \begin{tnmath}
+        \[ R = \circuit{ x_0 : qubit & \circ & & & & & & \circ & \\ x_1 : qubit & & \circ & & & & \circ & & \\ x_2 : qubit & & & \circ & & \circ & & & \\
+                y_0 : qubit & \oplus & \bullet & & & & \bullet & \ominus & \\ y_1 : qubit & & \oplus & \bullet & & \bullet & \ominus & & \\ y_2 : qubit & & & \oplus & \Phi & \ominus & & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Initialized-register reflection]
@@ -112,18 +126,17 @@ This reflects the zero data configuration and returns the scratch to zero on eve
     operator with entry $-1$ at the configurations $\sigma$ such that the last scratch site of
     $C_a\sigma$ is $1$, and $1$ elsewhere; it is unitary. Let $d\geq2$. For every data
     configuration $x$, $R\ket{x,0}=-\ket{x,0}$ if $x=0$ and $R\ket{x,0}=\ket{x,0}$ otherwise.
-    Equivalently, for the basis inclusion $J\ket x=\ket{x,0}$,
-    \begin{align}
-        RJ=J\bigl(\mathbf 1-2\ketbra{0}{0}\bigr).
-    \end{align}
+    Equivalently, with the data register on the upper line and the scratch register on the
+    lower one,
+    \begin{tnmath}
+        \[ \circuit{ x : qubit & R : tall=2 & \\ |0\rangle & & } = \circuit{ x : qubit & \mathbf 1-2\ketbra00 & \\ |0\rangle & & }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
-    The support of $\Phi$ is Lemma~\ref{lem:zero_register_diagonal}. Conjugating the diagonal
-    operator $\Phi$ by the permutation matrix $P$ gives the diagonal operator with entry
-    $\Phi_{C_a\sigma,C_a\sigma}$ at $\sigma$, whose entries are signs, hence unitary. By
-    Lemma~\ref{lem:zero_register_conjunction} the last scratch site of $C_a(x,0)$ is $1$
-    exactly when $x=0$, which gives the action on $\ket{x,0}$. The identity
-    $RJ=J(\mathbf 1-2\ketbra{0}{0})$ compares the columns of both sides at each $x$.
+    The support of $\Phi$ is Lemma~\ref{lem:zero_register_diagonal}. Conjugation by the permutation
+    matrix $P$ gives the diagonal of signs $\Phi_{C_a\sigma,C_a\sigma}$. By
+    Lemma~\ref{lem:zero_register_conjunction} the last scratch site of $C_a(x,0)$ is $1$ exactly when
+    $x=0$.
 \end{proof}
 
 \begin{definition}[Selected-flags reflection]
@@ -148,10 +161,8 @@ This reflects the zero data configuration and returns the scratch to zero on eve
     selected sites, whatever the other sites hold. For the empty family, $Z_s=-\mathbf 1$.
 \end{lemma}
 \begin{proof}\leanok
-    The diagonal entries are $1-2\cdot1=-1$ on the configurations with zero flags and
-    $1-2\cdot0=1$ elsewhere. Unitarity and support are
-    Lemma~\ref{lem:zero_register_diagonal}. For the empty family every configuration has all
-    its selected flags zero.
+    The diagonal entry is $1-2=-1$ where all selected flags are $0$ (everywhere for the empty family)
+    and $1$ elsewhere. Unitarity and support are Lemma~\ref{lem:zero_register_diagonal}.
 \end{proof}
 
 \begin{definition}[Zero-register reflection on selected sites]
@@ -163,7 +174,13 @@ This reflects the zero data configuration and returns the scratch to zero on eve
     register of $n$ sites. Let $e$ be the injection of the $2a$ sites of the zero register
     sending the data site $j$ to $s_j$ and the scratch site $j$ to the pool site $j$. The
     zero-register reflection on the selected sites, $R_s$, is the diagonal operator on the
-    $n+A$ sites with entry at $\sigma$ the entry of $R$ at $\sigma\circ e$.
+    $n+A$ sites with entry at $\sigma$ the entry of $R$ at $\sigma\circ e$. For $n=4$,
+    $a=2$, $A=3$, $s_0=0$ and $s_1=2$, the wires of the sites that $R_s$ does not touch pass
+    over $R$:
+    \begin{tnmath}
+        \[ R_s = \circuit{ x_{0} : qubit & R : tall=6, in_{2,4}=none, out_{2,4}=none & \\ x_{1} : qubit & & \\ x_{2} : qubit & & \\ x_{3} : qubit & & \\
+                y_{0} : qubit & & \\ y_{1} : qubit & & \\ y_{2} : qubit & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Selected flags with a shared clean pool]
@@ -187,12 +204,10 @@ This reflects the zero data configuration and returns the scratch to zero on eve
     $0$. Equivalently, $R_sJ=JZ_s$ for the basis inclusion $J\ket x=\ket{x,0}$.
 \end{theorem}
 \begin{proof}\leanok
-    By Theorem~\ref{thm:zero_register_reflection}, $R$ is diagonal, so the matrix element of
-    $R_s$ vanishes unless $\sigma=\tau$; if $\sigma\neq\tau$ agree outside the image of $e$,
-    then $\sigma\circ e\neq\tau\circ e$ and $R_{\sigma\circ e,\tau\circ e}=0$. Unitarity and
-    support are Lemma~\ref{lem:zero_register_diagonal}. For $\sigma=(x,0)$, the configuration
-    $\sigma\circ e$ is the pair of the selected flags of $x$ and the clean scratch, and
-    Theorem~\ref{thm:zero_register_reflection} gives the phase.
+    If $\sigma\neq\tau$ agree outside the image of $e$, then $\sigma\circ e\neq\tau\circ e$, and
+    $R_{\sigma\circ e,\tau\circ e}=0$ as $R$ is diagonal by Theorem~\ref{thm:zero_register_reflection}.
+    Unitarity and support are Lemma~\ref{lem:zero_register_diagonal}. For $\sigma=(x,0)$, $\sigma\circ e$
+    is the pair of the selected flags of $x$ and the clean scratch, to which the theorem applies.
 \end{proof}
 
 \begin{definition}[Inclusion with zero flags]
@@ -220,17 +235,18 @@ This reflects the zero data configuration and returns the scratch to zero on eve
     For an injective map $e$ of finite sets, $J_eJ_e^\dagger$ is the diagonal indicator of the
     image of $e$. The image of the zero-flag inclusion is the set of configurations whose
     selected flags are all $0$. Hence $E_sE_s^\dagger=Q_s$, an orthogonal projection, and the
-    selected-flags reflection is the reflection about the range of $E_s$:
-    \begin{align}
-        Z_s=\mathbf 1-2E_sE_s^\dagger.
-    \end{align}
+    selected-flags reflection is the reflection about the range of $E_s$,
+    $Z_s=\mathbf 1-2E_sE_s^\dagger$.
+    For four sites and the second and the fourth selected, from below upwards,
+    \begin{tnmath}
+        \[ E_s = \tn{ | & \ket{0} & | & \ket{0} }\,, \qquad\qquad
+            Z_s = \tn{ | & | & | & | } - 2\;\tn{ | & \ket{0} & | & \ket{0} \\ | & \bra{0} & | & \bra{0} }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    The entry $(J_eJ_e^\dagger)_{xy}$ counts the $k$ with $x=e(k)$ and $y=e(k)$, which is $1$
-    if $x=y$ lies in the image and $0$ otherwise. An included configuration has zero flags;
-    conversely a configuration with zero flags is the inclusion of its restriction to the
-    other sites. Since $E_s$ is an isometry, $E_sE_s^\dagger$ is an orthogonal projection, and
-    Lemma~\ref{lem:zero_register_selected} gives $Z_s=\mathbf 1-2Q_s$.
+    The entry $(J_eJ_e^\dagger)_{xy}$ counts the $k$ with $x=e(k)=y$. A configuration with zero flags is
+    the inclusion of its restriction to the other sites, so $E_sE_s^\dagger=Q_s$; use
+    Lemma~\ref{lem:zero_register_selected}.
 \end{proof}
 
 \begin{lemma}[Unitaries on a set of sites]
@@ -244,9 +260,8 @@ This reflects the zero data configuration and returns the scratch to zero on eve
     bases at the sites of $T$.
 \end{lemma}
 \begin{proof}\leanok
-    The unitary is the placement on $T$ of a unitary on the configurations of $T$. By two-site
-    universality on the sites of $T$, with the pairs inside $T$ as gates, that unitary is a
-    product of gates of cost at most $N_Tc_2$, and placing the circuit on $T$ keeps its cost.
+    The unitary is placed from one on the configurations of $T$, which by two-site universality is a
+    product of gates on pairs inside $T$ of cost at most $N_Tc_2$.
 \end{proof}
 
 \begin{theorem}[Gate counts of the zero-register reflection]
@@ -268,11 +283,9 @@ This reflects the zero data configuration and returns the scratch to zero on eve
     most $2\cdot2a\cdot12(d^3)^4a$.
 \end{theorem}
 \begin{proof}\leanok
-    A step is supported on at most three sites, and the universality count of three sites of
-    dimension $d$ is at most $6(d^3)^4$. The conjunction is the product of its steps, the
-    scratch phase acts on one site and is free, and the reflection is the conjunction, the
-    phase and the inverse conjunction. Routing each gate on a pair by swaps on the open chain of
-    $m$ sites costs at most $2m$ neighbouring gates.
+    A step acts on at most three sites: cost at most $6(d^3)^4$ by universality. The reflection is a free phase
+    conjugated by the conjunction. On the open chain of $m$ sites, swaps route a gate on a pair by at most $2m$
+    neighbouring gates.
 \end{proof}
 
 \begin{theorem}[Selected flags by neighbouring gates]
@@ -296,12 +309,9 @@ This reflects the zero data configuration and returns the scratch to zero on eve
     workspace; for $a=0$ the global phase $-\mathbf 1$ does so at no cost.
 \end{theorem}
 \begin{proof}\leanok
-    An injection of sites carries the cells on sites and ordered pairs of the zero register to
-    cells of the same cost of the $n+A$ sites. Relabelling the circuit of
-    Theorem~\ref{thm:zero_register_gate_count} along the injection of
-    Definition~\ref{def:zero_register_selected_reflection} and placing it on its image gives a
-    circuit of the same count, whose operator has the matrix elements of
-    Theorem~\ref{thm:zero_register_selected_reflection}. Routing gives the count on the chain,
-    and Theorem~\ref{thm:zero_register_selected_reflection} and
-    Lemma~\ref{lem:zero_register_flag_projection} give the clean implementations.
+    Relabel the circuit of Theorem~\ref{thm:zero_register_gate_count} along the injection of
+    Definition~\ref{def:zero_register_selected_reflection}, which keeps the costs. By
+    Theorem~\ref{thm:zero_register_selected_reflection} it computes $R_s$, which implements $Z_s$ with a
+    clean pool, and $Z_s=\mathbf 1-2E_sE_s^\dagger$ by Lemma~\ref{lem:zero_register_flag_projection}.
+    Routing gives the count on the chain.
 \end{proof}

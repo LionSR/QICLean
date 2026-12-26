@@ -21,16 +21,13 @@ for the failure probability of random sampling.
     most $q/2$.
 \end{theorem}
 
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:finite_image_span_dimension}
-    \leanok
-    By robustness, $W$ is $0.04$-viable for $T'$. Since $\eta(q)<1$, some
-    $s$-dimensional subspace $W'\subseteq W$ is $(1-\delta')$-viable for $T'$
-    with $\delta'=0.96\,s/(8q)$. The span $S$ of the $A_iW'$ has dimension at
-    most $D^2s\le q/2$ and is $\Delta/\delta'^2$-viable for $T'$. Since
-    $s\ge q/(4D^2)$, we have $\delta'\ge0.03/D^2$, and $D^{12}\Delta\le10^{-5}$
-    with $D\ge2$ gives $\Delta/\delta'^2\le0.0025$. Robustness again shows
-    that $S$ is $2(0.0025+0.005)=0.015$-viable for $T$.
+    By robustness, $W$ is $0.04$-viable for $T'$. As $\eta(q)<1$, some $W'\subseteq W$ of dimension $s$ is
+    $(1-\delta')$-viable for $T'$, $\delta'=0.96\,s/(8q)$. The span $S$ of the $A_iW'$ has
+    $\dim S\le D^2s\le q/2$ and error $\Delta/\delta'^2\le0.0025$, since $s\ge q/(4D^2)$ gives
+    $\delta'\ge0.03/D^2$, and $D^{12}\Delta\le10^{-5}$, $D\ge2$. By robustness $S$ is
+    $2(0.0025+0.005)=0.015$-viable for $T$.
 \end{proof}
 
 \begin{theorem}[Bootstrapping]
@@ -43,16 +40,14 @@ for the failure probability of random sampling.
     This is the abstract argument used in the proof of
     Proposition~prop:albootstrap-dg of~\cite[lines
         1062--1075]{Arad2016RigorousRG}, once the improving family and the
-    sampling bound have been supplied. The spatial scope of the physical
-    application and the corrected constants are recorded
-    in~\cite{gap:alvv16_bootstrap_constants}.
+    sampling bound have been supplied; the physical scope and the corrected constants
+    are recorded in~\cite{gap:alvv16_bootstrap_constants}.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    The whole factor $M$ is $0.015$-viable. Starting from it, apply the
-    previous theorem as long as the dimension is at least $q_1$; each step
-    halves the dimension.
+    Start from the whole factor $M$ and halve the dimension by
+    Theorem~\ref{thm:viable_bootstrap_step} as long as it is at least $q_1$.
 \end{proof}
 
 \begin{theorem}[A quantitative bootstrap bound]
@@ -78,22 +73,18 @@ for the failure probability of random sampling.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:viable_bootstrap}
-    Let $q\ge rD^{24}$ and $s=\lfloor q/(2D^2)\rfloor$.
-    Since $r\ge1$ and $D\ge2$, we have $q\ge4D^2$. The integer quotient
-    and the covering-net factor satisfy
+    For $q\ge rD^{24}$ and $s=\lfloor q/(2D^2)\rfloor$,
     \begin{align}
         s                               & \ge\frac{q}{4D^2}, &
-        1+\frac{2}{\sqrt{0.96\,s/(8q)}} & \le21D.
+        1+\frac{2}{\sqrt{0.96\,s/(8q)}} & \le21D
         \label{eq:bootstrap_quantitative_sample}
     \end{align}
-    The bound $q\ge rD^{24}$ also gives
+    and
     \begin{align}
-        \bigl(2r\log(21D)+\log q\bigr)256D^2\le2q.
+        \bigl(2r\log(21D)+\log q\bigr)256D^2\le2q,
         \label{eq:bootstrap_quantitative_log_budget}
     \end{align}
-    Substituting~(\ref{eq:bootstrap_quantitative_sample})
-    and~(\ref{eq:bootstrap_quantitative_log_budget}) into the sampling
-    failure probability yields
+    so the sampling failure probability is
     \begin{align}
         \eta(q) & \le\exp\bigl(2r\log(21D)+\log q-s/16\bigr)
         \le\exp\bigl(-q/(128D^2)\bigr)<1.
@@ -125,27 +116,21 @@ for the failure probability of random sampling.
     This is a quantitative consequence of the closeness transfers in
     \cite[Lemma~l:close and proof of Theorem~4.9]{Arad2016RigorousRG}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:subspace_close_trans, thm:viable_coordinates, thm:finite_image_span_dimension}
-    Since $1/(200m)\le0.005$, the first closeness transfer makes $W_0$
-    $0.04$-viable for $uT$. The improving estimate and $m\le D^{12}$ give
+    As $1/(200m)\le0.005$, $W_0$ is $0.04$-viable for $uT$. By the improving estimate and
+    $m\Delta\le10^{-5}$,
     \begin{align*}
         \frac{\Delta}{(1-0.04)^2}&\le\frac1{8m}, &
         2\left(\frac1{8m}+\frac1{200m}\right)&=\frac{13}{50m}\le\frac1{2m}.
     \end{align*}
-    For $\Delta\le0$ the first inequality is immediate; for $\Delta>0$
-    it follows from $m\Delta\le10^{-5}$.
-    Transfer back to $uG$. Finally,
-    $\dim\sum_j A_jW_0\le\sum_j\dim A_jW_0\le D^2\dim W_0$.
+    Transfer back to $uG$.
 \end{proof}
 
 \section{Finite dyadic estimates for polynomial-filter counts}
 
-These scalar estimates support the low-density dyadic argument of
-\cite{Arad2016RigorousRG}. They concern the actual natural
-ceiling used to choose a polynomial degree; the physical count and
-suppression estimates are separate assertions.
+These estimates of the polynomial degrees $\ell_g$ and counts $D_g$ enter the
+low-density dyadic argument of \cite{Arad2016RigorousRG}.
 
 \begin{lemma}[The ceiling scale]
     \label{lem:ceil_quadratic_scale}
@@ -234,21 +219,16 @@ suppression estimates are separate assertions.
     and $T_-$ is $\delta/100$-close to $G_-$.
     Let $A_1,\ldots,A_N$ be a fixed family on $M$ such that, for
     every $\epsilon<1$ and every $\epsilon$-viable $S$ for $T_+$,
-    the actual image $\sum_j A_jS$ has dimension at most $N\dim S$
-    and is $\Delta/(1-\epsilon)^2$-viable for $T_-$.
+    the image $\sum_j A_jS$
+    is $\Delta/(1-\epsilon)^2$-viable for $T_-$.
     If $\Delta\le\delta/8$, then $V=\sum_j A_jW_0$ has
     $\dim V\le N\dim W_0$ and is $\delta/2$-viable for
     $G_{\rm in}$.
-    The family and its improving property are hypotheses of this
-    conditional implication; it does not construct a physical filter.
 \end{lemma}
 \begin{proof}\leanok
-    The upper comparison gives input error
-    $2(3/200+\delta/100)\le1/20$. Applying the actual family gives
-    error at most $(\delta/8)/(19/20)^2\le\delta/5$ on $T_-$.
-    The lower comparison gives
-    $2(\delta/5+\delta/100)=21\delta/50\le\delta/2$ on $G_-$.
-    Restrict to its subspace $G_{\rm in}$.
+    The error for $T_+$ is $2(3/200+\delta/100)\le1/20$. The family gives error
+    $(\delta/8)/(19/20)^2\le\delta/5$ for $T_-$, so $2(\delta/5+\delta/100)=21\delta/50\le\delta/2$ for
+    $G_-\supseteq G_{\rm in}$.
 \end{proof}
 
 
@@ -264,18 +244,13 @@ suppression estimates are separate assertions.
           a_i,&a_i<h.
        \end{cases}
     \]
-    Then $a_R<h$. Thus the number of rounds can be prescribed before
-    the intermediate dimensions are known. This is a numerical auxiliary
-    for repeated amplification in
-    \cite{Arad2016RigorousRG};
-    no probability or viability assertion is part of the lemma.
+    Then $a_R<h$: the number of rounds of repeated amplification in
+    \cite{Arad2016RigorousRG} can be prescribed before the intermediate dimensions are
+    known.
 \end{lemma}
 \begin{proof}\leanok
-    Induction gives, for every $i\le R$, either $a_i<h$ or
-    $2^i a_i\le a_0$. Below $h$ the first alternative persists.
-    Otherwise a halving step preserves the second alternative.
-    At $i=R$, if $a_R\ge h\ge2$, the second alternative contradicts
-    $a_0\le2^R$.
+    By induction $a_i<h$ or $2^i a_i\le a_0$ for $i\le R$: the first persists, and halving preserves the
+    second. At $i=R$, $a_R\ge h\ge2$ contradicts $a_0\le2^R$.
 \end{proof}
 
 \begin{lemma}[The ambient dimension of a chain]
@@ -300,9 +275,7 @@ For $D\ge2$, $Q\ge4D^2$ and $r\in\mathbb N$, write
     f_D(Q,r)&=\left(1+\frac{2}{\sqrt{0.96s_Q/(8Q)}}\right)^{2r}
        Qe^{-s_Q/16}.
 \end{align}
-This is the corrected complex-sphere failure expression used in the
-bootstrap step. The sample dimension is the actual natural quotient,
-not a separately chosen real number.
+This is the failure bound of the bootstrap step.
 
 \begin{theorem}[Exponential decay above a sufficient dimension threshold]
     \label{thm:bootstrap_failure_exponential}
@@ -313,26 +286,19 @@ not a separately chosen real number.
     \begin{align}
         f_D(Q,r)\le e^{-Q/(128D^2)}.
     \end{align}
-    In particular, a target of dimension zero is included.
 \end{theorem}
 \begin{proof}\leanok
-    The threshold implies $Q\ge4D^2$ and $s_Q\ge Q/(4D^2)$.
-    Hence the covering-net base is at most $21D$. Put
-    $R=\max\{1,r\}$. The existing logarithmic estimate at
-    $Q\ge RD^{24}$ gives
+    The threshold gives $Q\ge4D^2$ and $s_Q\ge Q/(4D^2)$, so the covering-net base is at most $21D$. For
+    $R=\max\{1,r\}$
     \begin{align}
-        \bigl(2R\log(21D)+\log Q\bigr)256D^2\le2Q.
+        \bigl(2R\log(21D)+\log Q\bigr)256D^2\le2Q,
     \end{align}
-    Since $\log(21D)\ge0$, replace $R$ by $r$ in the left side.
-    Therefore
+    so that
     \begin{align}
         2r\log(21D)+\log Q-\frac{s_Q}{16}
         \le\frac{Q}{128D^2}-\frac{Q}{64D^2}
         =-\frac{Q}{128D^2}.
     \end{align}
-    Exponentiating proves the bound. The earlier strict failure
-    bound follows as a corollary, with its original threshold
-    $Q\ge rD^{24}$ when $r\ge1$.
 \end{proof}
 
 \begin{theorem}[One threshold for every target dimension and length]
@@ -347,7 +313,6 @@ not a separately chosen real number.
         Q\ge4D^2\quad\hbox{and}\quad
         f_D(Q,r)\le\frac{\eta}{(N+2)^a}.
     \end{align}
-    Both $r=0$ and $N=0$ are included, and $\eta$ need not be at most one.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bootstrap_failure_exponential}
@@ -366,7 +331,3 @@ not a separately chosen real number.
     The exponential bound is consequently at most
     $e^{\log\eta-a\log X}=\eta/X^a$.
 \end{proof}
-
-This is a sufficient polynomial threshold for the existing corrected
-failure estimate. It makes no claim about a logarithmically optimal
-threshold or the success probability of an adaptive randomized procedure.

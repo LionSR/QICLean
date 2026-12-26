@@ -24,6 +24,10 @@
     finite $I$ gives the source's finite tuples.
 \end{definition}
 
+\begin{tntensors}
+    \tndeclare{X}{gate, yellow, wide=2}
+    \tndeclare{W,W^\dagger}{gate, blue}
+\end{tntensors}
 \begin{lemma}[Finite complementary Weyl average]
     \label{lem:convex_functional_weyl_average}
     \lean{Matrix.ConvexMatrixFunctional.weyl_average_eq_partialTraceRight}
@@ -31,18 +35,14 @@
     Let $C$ be a finite coordinate space of dimension $m\ge1$ and choose
     a primitive $m$th root of unity. Relabel the corresponding Weyl
     operators as matrices $W_{ab}$ on $C$. For every matrix $X$ on $S\otimes C$,
-    \begin{align}
-        \frac1{m^2}\sum_{a,b}
-            (\Id_S\otimes W_{ab})X(\Id_S\otimes W_{ab})^\dagger
-            &=(\tr_C X)\otimes\frac{\Id_C}{m}.
-        \label{eq:convex_functional_twirl}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \frac1{m^2}\sum_{a,b}\; \tn{ | & W_{ab} \\ X & \\ | & W_{ab}^\dagger } = \frac1m\; \tn[trace=y_2]{ X & & | } = (\tr_C X)\otimes\frac{\Id_C}{m} . \label{eq:convex_functional_twirl} \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{lem:twirl_partial_trace}
-    Apply Lemma~\ref{lem:twirl_partial_trace} in the chosen basis of $C$,
-    then identify the real coefficient $m^{-2}$ with its complex scalar action.
+    Lemma~\ref{lem:twirl_partial_trace} in the chosen basis of $C$.
 \end{proof}
 
 \begin{theorem}[Partial-trace monotonicity]
@@ -54,19 +54,19 @@
     $\dim C=m\ge1$. If $A\in D_{\dim(S\otimes C)}$ and
     $(\tr_C A_i)_{i\in I}\in D_{\dim S}$, then
     $F_{\dim S}((\tr_C A_i)_i)\le F_{\dim(S\otimes C)}(A)$.
-    The retained space $S$ may have dimension zero.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:convex_functional_weyl_average, def:convex_matrix_functional}
-    Apply joint convexity to the uniform simultaneous Weyl conjugations in
-    (\ref{eq:convex_functional_twirl}), component by component. Unitary
-    invariance makes every summand's value $F(A)$. The matrix $\Id_C/m$ is
-    positive semidefinite with trace one, so
-    (\ref{eq:convex_functional_ancilla}) identifies the value at the average
-    with the value at the marginal tuple.
+    By joint convexity and unitary invariance the average~(\ref{eq:convex_functional_twirl}) of Weyl
+    conjugations has value at most $F(A)$. By~(\ref{eq:convex_functional_ancilla}) for the state
+    $\Id_C/m$ this is the value at the marginals.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{U,U^\dagger}{gate, blue, wide=2}
+    \tndeclare{X}{gate, yellow}
+    \tndeclare{\tau}{gate, green}
+\end{tntensors}
 \begin{theorem}[Rectangular unitary dilation with specified factor order]
     \label{thm:convex_functional_rectangular_dilation}
     \lean{Matrix.exists_rectangular_unitary_dilation}
@@ -75,29 +75,19 @@
     with $d\ge1$. There are an integer $r\ge1$, a density state
     $\tau$ on $C=\C^{d'}\otimes\C^r$, and a unitary $U$ on
     $C\otimes\C^d$ such that
-    \begin{align}
-        T(X)&=\tr_{\C^r\otimes\C^d}
-            \bigl[R U S(X\otimes\tau)S^\dagger U^\dagger R^\dagger\bigr].
-        \label{eq:convex_functional_rectangular_dilation}
-    \end{align}
-    Here $S:\C^d\otimes C\to C\otimes\C^d$ swaps factors and
-    $R:(\C^{d'}\otimes\C^r)\otimes\C^d
-       \to\C^{d'}\otimes(\C^r\otimes\C^d)$ reassociates them.
+    \begin{tnmath}
+        \begin{equation} T(X) = \tn[trace=y_2]{ U & \\ \tau & X \\ U^\dagger & } , \label{eq:convex_functional_rectangular_dilation} \end{equation}
+    \end{tnmath}
+    where the lower legs of $U$ are $C$ and $\C^d$, and its upper legs $\C^{d'}$ and
+    the traced $\C^r\otimes\C^d$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:stinespring_schrodinger_representation,
         lem:exists_unitary_mul_eq_of_gram_eq}
-    A Kraus representation gives an isometry $V:\C^d\to C$ with
-    $T(X)=\tr_{\C^r}(VXV^\dagger)$. The space $C$ is nonzero because
-    $V^\dagger V=\Id_d$. Choose basis vectors $c_0\in C$ and $a_0\in\C^d$.
-    The maps $Jx=c_0\otimes x$ and $EVx=Vx\otimes a_0$ have the same
-    Gram matrix $\Id_d$. Their unitary extension gives $EV=UJ$.
-    Set $\tau=\ketbra{c_0}{c_0}$. Then
-    $JXJ^\dagger=S(X\otimes\tau)S^\dagger$ and
-    $EVXV^\dagger E^\dagger=VXV^\dagger\otimes\ketbra{a_0}{a_0}$.
-    Reassociate and trace the last two factors to obtain
-    (\ref{eq:convex_functional_rectangular_dilation}).
+    Let $T(X)=\tr_{\C^r}(VXV^\dagger)$ with a Kraus isometry $V:\C^d\to C$, and choose basis vectors
+    $c_0\in C$, $a_0\in\C^d$. The maps $Jx=c_0\otimes x$ and $EVx=Vx\otimes a_0$ are isometries, so $EV=UJ$
+    for a unitary $U$. With $\tau=\ketbra{c_0}{c_0}$, $U(\tau\otimes X)U^\dagger=EVXV^\dagger E^\dagger
+    =VXV^\dagger\otimes\ketbra{a_0}{a_0}$; trace over $\C^r\otimes\C^d$.
 \end{proof}
 
 \begin{theorem}[Monotonicity under completely positive maps]
@@ -116,18 +106,13 @@
     In particular this holds for every tuple when $D_d=\MN{d}^{I}$ in
     every dimension. This is \cite[Theorem~5.16, Equation~(5.49)]{Wolf2012Quantum},
     with the displayed evaluations required to belong to their domains.
-    No positivity condition is imposed on the components of $A$.
     % Source well-definedness and zero-dimension convention:
     % docs/paper-gaps/wolf_ch5_monotonicity_domains.tex.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:convex_functional_rectangular_dilation,
         thm:convex_functional_partial_trace, def:convex_matrix_functional}
-    Use the dilation in
-    (\ref{eq:convex_functional_rectangular_dilation}). Tensor closure,
-    coordinate independence and unitary closure place the enlarged tuple
-    in its domain and preserve its value. Apply
-    Theorem~\ref{thm:convex_functional_partial_trace} to the environment
-    $\C^r\otimes\C^d$. Its marginal is exactly $(T(A_i))_i$.
+    By tensor closure, coordinate independence and unitary closure the tuple dilated
+    by~(\ref{eq:convex_functional_rectangular_dilation}) is in its domain with the same value. Apply
+    Theorem~\ref{thm:convex_functional_partial_trace} to $\C^r\otimes\C^d$.
 \end{proof}

@@ -46,25 +46,12 @@
   \begin{align*}
     b_k^{-1}P_Z\leq Z^*A_{Q,Y}Z.
   \end{align*}
-  The same constant, projection, and symmetric coordinates serve all cuts.
   This is the regional sharp lower bound under the original marginal
   moment hypotheses in \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{thm:actual_low_defect_sharp_lower_bound,thm:regional_physical_vector_norm,thm:regional_physical_spectral_statistics,thm:regional_low_defect_projection_global,thm:regional_squared_inverse_metric_coordinates}
-  Apply the five-factor sharp lower bound after grouping the original
-  physical sites into $Q,Y,F$. The grouping preserves the norm, and each
-  grouped marginal has exactly the entropy and surprisal moments of the
-  corresponding original reduction.
-
-  The polynomial exponent has the form $c_{Q,Y}+\Lambda_{Q,Y}$.
-  Take the maximum of these finitely many exponents and zero before
-  choosing the copy number, state, labels, moments, cutoff, or coordinates.
-  Replacing each exponent by this maximum increases the positive
-  coefficient $b_k$ and weakens its reciprocal lower bound.
-
-  Pull back the resulting matrix inequality along the actual regional
-  coordinate equivalence and conjugate by $Z$. The projection and metric
-  identities give $P_{\mathrm{glob}}$ and $A_{Q,Y}$, respectively.
-  The common projection theorem gives the projection property of $P_Z$.
+    \uses{thm:actual_low_defect_sharp_lower_bound,thm:regional_physical_vector_norm,thm:regional_physical_spectral_statistics,thm:regional_low_defect_projection_global,thm:regional_squared_inverse_metric_coordinates}
+    Grouped into the sites $Q,Y,F$, this is the five-factor sharp lower bound conjugated by $Z$, with
+    polynomial exponent $c_{Q,Y}+\Lambda_{Q,Y}$. Let $c$ be the maximum of zero and these finitely many
+    exponents. The common projection theorem covers $P_Z$.
 \end{proof}

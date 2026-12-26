@@ -12,6 +12,11 @@ in a box are boundaries. The result is Theorem~\ref{thm:toric_code_stability}: t
 degeneracy of the toric code and the bands of its spectrum are stable, uniformly in the size of the
 torus.
 
+\begin{tntensors}
+    \tndeclare{X^{a_1},X^{a_2},X^{a_n}}{gate, red}
+    \tndeclare{Z^{b_1},Z^{b_2},Z^{b_n}}{gate, blue}
+\end{tntensors}
+
 \section{Commuting terms}
 \label{sec:commuting_stability_criterion}
 
@@ -167,10 +172,9 @@ $u$, and $P_B$ is the projection onto the kernel of $H_B=\sum_{T_i\subseteq B}h_
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:tqo_annihilation, lem:tqo_local_global, lem:gap_stability_region_projection}
-    Let $B=b_u(r+R)$ and let $z$ be the scalar with $P_0OP_0=zP_0$. By
-    Lemma~\ref{lem:tqo_local_global} the operator $P_BOP_B-zP_B\in\mathcal A_B$ annihilates $P_0$. By
-    TQO-2 and Lemma~\ref{lem:tqo_annihilation} it annihilates $P_{b_u(r+R+w)}$, hence also
-    $P=P_{b_u(r+l)}$. Multiply by $P$ from the left and use $PP_B=P_BP=P$.
+    Let $B=b_u(r+R)$ and $P_0OP_0=zP_0$. By Lemma~\ref{lem:tqo_local_global} $P_BOP_B-zP_B\in\mathcal A_B$
+    annihilates $P_0$, so by TQO-2 and Lemma~\ref{lem:tqo_annihilation} it annihilates $P_{b_u(r+R+w)}$ and
+    $P=P_{b_u(r+l)}$. Multiply by $P$ from the left; $PP_B=P_BP=P$.
 \end{proof}
 
 \begin{theorem}[Stability of topological quantum order]
@@ -212,6 +216,10 @@ $\tau\in\mathbb F_2^V$. Write $a\cdot b=\sum_va_vb_v$ for $a,b\in\mathbb F_2^V$.
     For $a,b\in\mathbb F_2^V$ the Pauli string $X^aZ^b$ is the matrix with
     $X^aZ^b\ket\tau=(-1)^{b\cdot\tau}\ket{\tau+a}$. It is the tensor product over $v\in V$ of the
     matrices $X^{a_v}Z^{b_v}$.
+    For $V=\{1,\dots,n\}$, with one wire for every qubit and time upwards,
+    \begin{tnmath}
+        \[ X^aZ^b = \tn{ X^{a_1} & X^{a_2} & \cdots & X^{a_n} \\ Z^{b_1} & Z^{b_2} & \cdots & Z^{b_n} }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Algebra of Pauli strings]
@@ -248,9 +256,8 @@ $\tau\in\mathbb F_2^V$. Write $a\cdot b=\sum_va_vb_v$ for $a,b\in\mathbb F_2^V$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:pauli_string_algebra}
-    The first claim follows from the tensor product. For the second, one of the two Pauli matrices
-    $X$ and $Z$ at the site $v$ anticommutes with $X^aZ^b$; call it $Q$. It commutes with $O$ and
-    $Q^2=1$, so the trace equals its own negative by cyclicity.
+    For the second claim, one of $X$ and $Z$ at $v$ anticommutes with $X^aZ^b$. It commutes with $O$ and has
+    square $1$, so the trace is its own negative.
 \end{proof}
 
 \begin{theorem}[Compressions to the ground space of a stabilizer Hamiltonian]
@@ -268,11 +275,11 @@ $\tau\in\mathbb F_2^V$. Write $a\cdot b=\sum_va_vb_v$ for $a,b\in\mathbb F_2^V$.
 \begin{proof}\leanok
     \uses{lem:pauli_string_algebra, lem:pauli_string_support,
         lem:gap_stability_region_projection}
-    By Lemmas~\ref{lem:pauli_string_algebra} and~\ref{lem:pauli_string_support} it suffices to take
-    $O=X^aZ^b$ with $a$ and $b$ vanishing outside $B$. Write $S_i=c_iX^{x_i}Z^{z_i}$; then
-    $S_iP_{B'}=P_{B'}S_i=P_{B'}$ when $T_i\subseteq B'$. If $O$ anticommutes with some such $S_i$, then
-    $P_{B'}OP_{B'}=P_{B'}S_iOP_{B'}=-P_{B'}OS_iP_{B'}=-P_{B'}OP_{B'}$ vanishes. Otherwise $O$ is, up to a
-    scalar, a product of strings $S_i$ with $T_i\subseteq B'$, so $OP_{B'}$ is a multiple of $P_{B'}$.
+    By Lemmas~\ref{lem:pauli_string_algebra} and~\ref{lem:pauli_string_support} let $O=X^aZ^b$ with $a$ and
+    $b$ vanishing outside $B$. For $T_i\subseteq B'$ the string $S_i=c_iX^{x_i}Z^{z_i}$ satisfies
+    $S_iP_{B'}=P_{B'}S_i=P_{B'}$. If $O$ anticommutes with some $S_i$, then
+    $P_{B'}OP_{B'}=P_{B'}S_iOP_{B'}=-P_{B'}OS_iP_{B'}=-P_{B'}OP_{B'}$. Otherwise $O$ is a multiple of a
+    product of such $S_i$, and $OP_{B'}$ one of $P_{B'}$.
 \end{proof}
 
 \begin{theorem}[Stability of stabilizer Hamiltonians]
@@ -304,12 +311,10 @@ $\tau\in\mathbb F_2^V$. Write $a\cdot b=\sum_va_vb_v$ for $a,b\in\mathbb F_2^V$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:commuting_band_stability, thm:stabilizer_compression, lem:pauli_string_algebra}
-    Let $l\ge R+w$. If $T_i$ is not contained in $b_u(r+l)$, it does not meet $b_u(r)$, so
-    $X^{x_i}Z^{z_i}$ commutes with every Pauli string on $b_u(r)$. Hence a Pauli string on $b_u(r)$
-    that commutes with the generators in $b_u(r+l)$ commutes with all of them, and by the two
-    conditions it is a product of generators in $b_u(r+w)\subseteq b_u(r+l)$ up to a phase.
-    Theorem~\ref{thm:stabilizer_compression} gives the hypothesis on compressions of
-    Theorem~\ref{thm:commuting_band_stability} with $c=R+w$.
+    For $l\ge R+w$, supports $T_i\not\subseteq b_u(r+l)$ do not meet $b_u(r)$. So a Pauli string on
+    $b_u(r)$ that commutes with the generators in $b_u(r+l)$ commutes with all, and is up to a phase a
+    product of generators in $b_u(r+w)$. By Theorem~\ref{thm:stabilizer_compression}
+    Theorem~\ref{thm:commuting_band_stability} applies with $c=R+w$.
 \end{proof}
 
 \section{Generators of type \texorpdfstring{$X$}{X} and of type \texorpdfstring{$Z$}{Z}}
@@ -358,11 +363,9 @@ $\tau\in\mathbb F_2^V$. Write $a\cdot b=\sum_va_vb_v$ for $a,b\in\mathbb F_2^V$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:pauli_string_algebra, lem:gap_stability_kernel_projection}
-    Let $E=\sum_{c,d}X^{\sum_ic_ix_i}Z^{\sum_jd_jz_j}$. Multiplication by $X^{x_i}$ or $Z^{z_j}$
-    permutes the summands, so $X^{x_i}E=E=Z^{z_j}E$ and $P_0E=E$. Every summand acts on the range of
-    $P_0$ as the identity, so $P_0E=2^{\lvert I\rvert+\lvert J\rvert}P_0$. Hence
-    $E=2^{\lvert I\rvert+\lvert J\rvert}P_0$, and Lemma~\ref{lem:pauli_string_algebra} gives the
-    trace of $E$.
+    Let $E=\sum_{c,d}X^{\sum_ic_ix_i}Z^{\sum_jd_jz_j}$. Multiplication by $X^{x_i}$ or $Z^{z_j}$ permutes
+    the summands, so $P_0E=E$. As all are the identity on the range of $P_0$,
+    $P_0E=2^{\lvert I\rvert+\lvert J\rvert}P_0$. Use Lemma~\ref{lem:pauli_string_algebra}.
 \end{proof}
 
 \section{Flat connections and gauge invariance}
@@ -382,6 +385,10 @@ from zero on the circle.
     consists of the sites $s$ with $\lvert\pi(s)_i-x_i\rvert\le r$ for $i=1,2$. In the box graph of
     $S$ two distinct sites $s$ and $t$ are adjacent if $\lvert\pi(s)_i-\pi(t)_i\rvert\le1$ for
     $i=1,2$.
+    For one site at every position, a piece of the torus with the box of radius $1$ about the red site:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ \Lambda_x(1) : region, orange, right \on (3,2)..(5,4) \\ : point \for x=1..7, y=1..5 \\ : point, red \at (4,3) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Balls of the box graph]
@@ -395,9 +402,8 @@ from zero on the circle.
     most $(2r+1)^2$ sites.
 \end{lemma}
 \begin{proof}\leanok
-    A path of length $r$ changes each coordinate by at most $r$. Conversely, if every position is
-    taken, a path that changes both coordinates by at most one in each step reaches every site of
-    $\Lambda_{\pi(s)}(r)$ in at most $\max(r,1)$ steps.
+    A path of length $r$ changes each coordinate by at most $r$. If every position is taken, steps that
+    change both coordinates reach all of $\Lambda_{\pi(s)}(r)$ in $\max(r,1)$ steps.
 \end{proof}
 
 \begin{definition}[Flat connections]
@@ -410,6 +416,10 @@ from zero on the circle.
     \begin{align*}
         a'_y=g_{y+e_1}a_yg_y^{-1},\qquad b'_y=g_{y+e_2}b_yg_y^{-1}.
     \end{align*}
+    Flatness says that the two ways around the plaquette agree:
+    \begin{tnmath}
+        \[ \diagram{ p+e_2 & p+e_1+e_2 \\ p & p+e_1 \\ a_p : label=below \wire (1,1), (2,1) \\ b_p : label=left \wire (1,1), (1,2) \\ a_{p+e_2} : label=above \wire (1,2), (2,2) \\ b_{p+e_1} : label=right \wire (2,1), (2,2) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Flat connections on a box]
@@ -422,20 +432,17 @@ from zero on the circle.
     on every edge with both ends in $\Lambda_x(r)$.
 \end{theorem}
 \begin{proof}\leanok
-    Since $2r+2\le m,n$, the box is a rectangle with $2r+1$ vertices on each side. Let $g=1$ at its
-    lower left corner. The equations $g_{y+e_1}=a'_yg_ya_y^{-1}$ along the bottom row and
-    $g_{y+e_2}=b'_yg_yb_y^{-1}$ along the columns determine $g$ on the box. If
-    $a'_pg_p=g_{p+e_1}a_p$, then
+    As $2r+2\le m,n$, the box is a rectangle. Determine $g$ by $g=1$ at a lower corner,
+    $g_{y+e_1}=a'_yg_ya_y^{-1}$ along the bottom row and $g_{y+e_2}=b'_yg_yb_y^{-1}$ along the columns. The
+    first equation passes from row to row: if $a'_pg_p=g_{p+e_1}a_p$, then by flatness at $p$
     \begin{align*}
         a'_{p+e_2}g_{p+e_2}
          & =a'_{p+e_2}b'_pg_pb_p^{-1}
         =b'_{p+e_1}a'_pg_pb_p^{-1}
         =b'_{p+e_1}g_{p+e_1}a_pb_p^{-1} \\
          & =g_{p+e_1+e_2}b_{p+e_1}a_pb_p^{-1}
-        =g_{p+e_1+e_2}a_{p+e_2}
+        =g_{p+e_1+e_2}a_{p+e_2}.
     \end{align*}
-    by flatness of both connections at $p$. So the first equation of the gauge transformation passes
-    from each row to the next.
 \end{proof}
 
 \begin{theorem}[Flat connections that agree outside a box]
@@ -450,15 +457,10 @@ from zero on the circle.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:flat_connection_box}
-    Let $g=1$ on the row below the box, and determine $g$ on the $2r+2$ rows above it by
-    $g_{y+e_2}=b'_yg_yb_y^{-1}$. In the columns outside the box $b'=b$, so $g=1$. On the first row
-    $a'=a$, so $a'_yg_y=g_{y+e_1}a_y$ there. As in the proof of
-    Theorem~\ref{thm:flat_connection_box}, this equation passes from each row to the next: a
-    plaquette in these rows has all corners in $\Lambda_x(r+1)$ or lies in two columns outside the
-    box, where the equation reads $a'_y=a_y$. On the row above the box $a'=a$, so
-    $a_yg_y=g_{y+e_1}a_y$, and $g_y=1$ implies $g_{y+e_1}=1$. Since $g=1$ at the vertices of this row
-    in the columns outside the box, $g=1$ on this row. So $g$ extended by $1$ to the other rows has
-    the required properties.
+    Let $g=1$ on the row below the box and $g_{y+e_2}=b'_yg_yb_y^{-1}$ on the $2r+2$ rows above it, so that $g=1$
+    in the columns outside the box, where $b'=b$. The equation $a'_yg_y=g_{y+e_1}a_y$ passes upwards as for
+    Theorem~\ref{thm:flat_connection_box}, by plaquettes with all corners in $\Lambda_x(r+1)$; outside the columns
+    of the box $a'_y=a_y$. On the last row $a'=a$, so $g=1$ passes along it from these columns.
 \end{proof}
 
 \begin{theorem}[Compressions to gauge-invariant functions]
@@ -480,21 +482,13 @@ from zero on the circle.
     and is $\Gamma$-invariant. Then $POP$ is a multiple of $P$ for every $O\in\mathcal A_B$.
 \end{theorem}
 \begin{proof}\leanok
-    For $\sigma\in F$ let $f(\sigma)=\sum_{\tau\in F}O_{\sigma\tau}$. If $O_{\sigma\tau}\ne0$ with
-    $\tau\in F$, then $\sigma$ and $\tau$ agree outside $B$, so $\tau$ lies in the orbit of $\sigma$.
-    Hence $(O\psi)(\sigma)=f(\sigma)\psi(\sigma)$ for every $\psi$ in the range of $P$ and
-    $\sigma\in F$.
+    For $\sigma\in F$ let $f(\sigma)=\sum_{\tau\in F}O_{\sigma\tau}$. If $O_{\sigma\tau}\ne0$, then $\sigma$ and
+    $\tau$ agree outside $B$ and lie in one orbit, so $(O\psi)(\sigma)=f(\sigma)\psi(\sigma)$ for $\psi$ in the
+    range of $P$.
 
-    The value $f(\sigma)$ depends only on the restriction of $\sigma$ to $B$. Indeed, let
-    $\sigma,\sigma'\in F$ agree on $B$, let $\tau\in F$ agree with $\sigma$ outside $B$, and let
-    $\tau'$ agree with $\tau$ on $B$ and with $\sigma'$ outside $B$. With $\tau=g\sigma$ as in the
-    second condition, $\tau'=g\sigma'\in F$. So $\tau\mapsto\tau'$ is a bijection between the
-    configurations that contribute to $f(\sigma)$ and to $f(\sigma')$, and
-    $O_{\sigma\tau}=O_{\sigma'\tau'}$.
-
-    By the third condition the average $z$ of $f$ over the orbit of $\sigma\in F$ does not depend on
-    $\sigma$. For $\varphi,\psi$ in the range of $P$ the function $\bar\varphi\psi$ is invariant and
-    vanishes outside $F$, so
+    If $\sigma,\sigma'\in F$ agree on $B$, then $f(\sigma)=f(\sigma')$: for $\tau=g\sigma$ as in the second
+    condition, $\tau'=g\sigma'$ gives $O_{\sigma\tau}=O_{\sigma'\tau'}$. So by the third condition $f$ has the same
+    average $z$ over every orbit in $F$. As $\bar\varphi\psi$ is invariant for $\varphi,\psi$ in the range of $P$,
     \begin{align*}
         \langle\varphi,O\psi\rangle=\sum_{\sigma\in F}\overline{\varphi(\sigma)}\psi(\sigma)f(\sigma)
         =z\langle\varphi,\psi\rangle .
@@ -553,6 +547,10 @@ on the circle.
     \begin{align*}
         H_0=\sum_{s\in\Z_L^2}\tfrac12(1-A_s)+\sum_{p\in\Z_L^2}\tfrac12(1-B_p).
     \end{align*}
+    On a piece of the lattice, $A_s$ acts on the red edges, at the vertex $s$, and $B_p$ on the blue ones:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=2]{ \wire (x,y), (x+1,y) : gray \for x=0..5, y=0..3 \\ \wire (x,y), (x,y+1) : gray \for x=0..6, y=0..2 \\ \wire (1,2), (3,2) : red \\ \wire (2,1), (2,3) : red \\ \wire (4,1), (5,1), (5,2), (4,2), (4,1) : blue \\ : point, red \at (2,2) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Stars and plaquettes]
@@ -566,11 +564,15 @@ on the circle.
     For all $s,p\in\Z_L^2$, $\mathrm s_s\cdot\partial p=0$, so the terms of $H_0$ commute. For
     $c:\Z_L^2\to\mathbb F_2$ each of the equations $\sum_sc_s\mathrm s_s=0$ and
     $\sum_pc_p\partial p=0$ holds if and only if $c$ is constant.
+    A star and the boundary of a plaquette have no edge in common or two, as here the edges drawn in orange:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.8]{ \wire (0,1), (1,1) : red \\ \wire (1,0), (1,1) : red \\ \wire (2,1), (2,2) : blue \\ \wire (1,2), (2,2) : blue \\ \wire (1,1), (2,1) : orange \\ \wire (1,1), (1,2) : orange \\ : point \at (1,1), (0,1), (1,0), (2,1), (1,2), (2,2) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    A star and the boundary of a plaquette have an even number of edges in common. The value of
-    $\sum_sc_s\mathrm s_s$ at the edge from $y$ to $y+e_i$ is $c_y+c_{y+e_i}$, and the value of
-    $\sum_pc_p\partial p$ at $(y,0)$ and $(y,1)$ is $c_y+c_{y-e_2}$ and $c_y+c_{y-e_1}$.
+    A star and a plaquette have an even number of common edges. At the edge from $y$ to $y+e_i$ the sum
+    $\sum_sc_s\mathrm s_s$ is $c_y+c_{y+e_i}$, and at $(y,0)$ and $(y,1)$ the sum $\sum_pc_p\partial p$ is
+    $c_y+c_{y-e_2}$ and $c_y+c_{y-e_1}$.
 \end{proof}
 
 \begin{theorem}[Ground space of the toric code]
@@ -598,16 +600,18 @@ on the circle.
     boundaries $\partial p$ with $\lvert p_i-x_i\rvert\le r$ for $i=1,2$. If $a\cdot\partial p=0$ for
     every plaquette with boundary contained in $\Lambda_x(r+1)$, then $a$ is a sum of
     $\mathrm s_s$ with $\lvert s_i-x_i\rvert\le r$ for $i=1,2$.
+    For example, a closed chain $a$ (red) is the sum of the boundaries of the plaquettes with a dot:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.3]{ : point, blue \at (2.5,1.5), (3.5,1.5), (3.5,2.5) \\ \wire (x,y), (x+1,y) : gray \for x=1..4, y=1..4 \\ \wire (x,y), (x,y+1) : gray \for x=1..5, y=1..3 \\ \wire (2,1), (4,1), (4,3), (3,3), (3,2), (2,2), (2,1) : red }\,. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:flat_connection_filling}
-    Suppose that $a\cdot\partial p=0$ for every plaquette with boundary in $\Lambda_x(r+1)$. Then $a$
-    is a connection with values in $\mathbb F_2$ that is flat at these plaquettes and agrees outside
-    $\Lambda_x(r)$ with the trivial connection. Theorem~\ref{thm:flat_connection_filling} gives
-    $c:\Z_L^2\to\mathbb F_2$ that vanishes outside the box with $a(y,0)=c_{y+e_1}+c_y$ and
-    $a(y,1)=c_{y+e_2}+c_y$ for all $y$, that is, $a=\sum_sc_s\mathrm s_s$. The first claim follows by
-    the reflection $(y,0)\mapsto(-y,1)$ and $(y,1)\mapsto(-y,0)$ of the edges, which exchanges the
-    star of $s$ with the boundary of the plaquette $-s$.
+    For the second claim, $a$ is a connection with values in $\mathbb F_2$, flat at these plaquettes and
+    trivial outside $\Lambda_x(r)$. By Theorem~\ref{thm:flat_connection_filling} $a(y,0)=c_{y+e_1}+c_y$ and
+    $a(y,1)=c_{y+e_2}+c_y$ with $c$ zero outside the box, so $a=\sum_sc_s\mathrm s_s$. For the first claim,
+    the reflection $(y,0)\mapsto(-y,1)$, $(y,1)\mapsto(-y,0)$ exchanges the star of $s$ and the boundary of
+    $-s$.
 \end{proof}
 
 \begin{theorem}[Local topological quantum order of the toric code]
@@ -640,10 +644,9 @@ on the circle.
     its other eigenvalues are at least $e+\delta$.
 \end{lemma}
 \begin{proof}\leanok
-    Let $Hv=tv$ with $v\ne0$. Since $P$ commutes with $H$, both $Pv$ and $(1-P)v$ are zero or
-    eigenvectors for $t$. If $Pv\ne0$, then $\lvert t-e\rvert\le\varepsilon$; if $(1-P)v\ne0$, then
-    $t\ge e+\delta$. As $\varepsilon<\delta$, exactly one of the two holds, and $Pv=v$ or
-    $Pv=0$. In an orthonormal basis of eigenvectors, $\tr P$ counts the vectors with $Pv=v$.
+    Let $Hv=tv$. As $P$ commutes with $H$, $Pv\ne0$ gives $\lvert t-e\rvert\le\varepsilon$, and
+    $(1-P)v\ne0$ gives $t\ge e+\delta$. Since $\varepsilon<\delta$, each vector of an eigenbasis has $Pv=v$
+    or $Pv=0$; the first case occurs $\tr P$ times.
 \end{proof}
 
 \begin{theorem}[Stability of the toric code]
@@ -674,14 +677,11 @@ on the circle.
     \uses{thm:commuting_band_stability, thm:toric_code_tqo, thm:toric_code_ground_dimension,
         lem:toric_code_relations, lem:toric_code_balls, lem:spectral_patch_eigenvalues,
         lem:gap_stability_stretched_rate_operations}
-    Let $M$ be the largest integer with $2M+3\le L$. Then
-    $\lvert E_L\rvert=2L^2\le50(M+1)^2$. By Theorem~\ref{thm:toric_code_tqo} the hypotheses of
-    Theorem~\ref{thm:commuting_band_stability} hold up to the scale $M$ with $c=1$ and constants that
-    do not depend on $L$. The box $\Lambda_x(r)$ lies in the ball of radius $r+1$ about $(x,0)$, and
-    $r\mapsto f(\max(r-1,0))$ still decays rapidly, with the same stretched-exponential rates. The projection $P$ of
-    Theorem~\ref{thm:commuting_band_stability} has trace four by
-    Theorem~\ref{thm:toric_code_ground_dimension}, and
-    Lemma~\ref{lem:spectral_patch_eigenvalues} gives the number of eigenvalues near $e$.
+    Let $M$ be the largest integer with $2M+3\le L$, so $\lvert E_L\rvert=2L^2\le50(M+1)^2$. By
+    Theorem~\ref{thm:toric_code_tqo} Theorem~\ref{thm:commuting_band_stability} applies up to the scale $M$
+    with $c=1$ and constants independent of $L$: $\Lambda_x(r)$ lies in the ball of radius $r+1$ about
+    $(x,0)$, and $f(\max(r-1,0))$ decays like $f$. By Theorem~\ref{thm:toric_code_ground_dimension}
+    $\tr P=4$; use Lemma~\ref{lem:spectral_patch_eigenvalues}.
 \end{proof}
 
 \begin{corollary}[Exponentially decaying perturbations]

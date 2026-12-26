@@ -37,20 +37,8 @@ $\operatorname{tr}T\le1/4$ at its stated starting radius. These are
 auxiliary implications with their hypotheses explicitly stated; they do not
 assert those hypotheses at every minimizer of the ordered patch objective.
 
-\section{Original continuation}
-The remaining work is to derive the commutation and derivative identities
-for the actual ordered objective by descending trace calculations, with
-the same normalized output marginals as in the source. Closed-simplex
-first-order conditions can then imply the density order, and the regulator
-estimate can be applied without an additional hypothesis on minimizers.
-A separable scalar shifted-power objective is sufficient for the last-filter
-calculation; it must not be identified with the full ordered objective
-without this argument. Before the continuation was proved, the
-unconditional active-minimizer trace bound and Proposition 4.1 were
-unformalized.
-
-\section{Resolution}
-The continuation is proved in \path{QICLean/ManyBody/Entropy/Filter/PatchStationarity.lean}.
+\section{Stationarity at every minimizer}
+The hypotheses on commutation and density order are proved in \path{QICLean/ManyBody/Entropy/Filter/PatchStationarity.lean}.
 For an ordered list of factors with nested regions, positive exponents and
 density matrices $x_j$ minimizing $\|L_m\cdots L_1\Omega\|$ over the
 densities, every regional state $\rho_j$ of the normalized output satisfies

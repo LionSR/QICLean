@@ -130,7 +130,7 @@ theorem coeff_coeff_pow_two_markers_eq_sum_full_counts
       (List.ofFn (fun p ↦ if w p = b then 1 else 0)).sum =
         WordMultiplicity.countsFinsupp w b := by
     simp only [Fin.sum_ofFn, WordMultiplicity.countsFinsupp,
-      Finsupp.finsetSum_apply, Finsupp.single_apply]
+      sum_apply, Finsupp.single_apply, eq_comm (a := b)]
   have hword (w : Fin k → ι) :
       (List.ofFn (fun p ↦ P (w p))).prod =
         monomial (WordMultiplicity.countsFinsupp w u)
@@ -219,7 +219,7 @@ coefficients is required, and noncommutative products retain their order.
 interpolation; evaluated operator families need not be bases. This is the
 finite scalar recovery supplied by QICLean. The source distinction is
 recorded at:
-https://sirui-lu.com/QICLean/paper-gaps/aklv13_interpolation_and_word_count.pdf
+docs/paper-gaps/aklv13_interpolation_and_word_count.tex
 
 ### References
 
