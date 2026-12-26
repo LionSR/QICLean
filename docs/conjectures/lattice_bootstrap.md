@@ -400,3 +400,53 @@ constraint, much cheaper than an SDP block. It suffices for convergence on a fin
 * For infinite lattices, steps 4–5 of the first proof would need an Archimedean representation
   theorem and the uniqueness of left-invariant distributions. Neither is in Mathlib; this part
   stays on paper.
+
+## Averaged Schwinger–Dyson equations and loop equations (paper)
+
+The Lean theorems impose `ω(P(D_{e,X} g + g D_{e,X} S)) = 0` for every link `e`, generator `X`
+and polynomial `g`. The two directions relating these to the loop equations differ in difficulty:
+
+* **Loop equations lie in this span (short).** Take a loop through `e`, `W = tr(U_e A)` with `A`
+  the open line from `t(e)` back to `s(e)`, and let `g_a = tr(T_a U_e A)` for an orthonormal basis
+  `T_a` of the Lie algebra. The loop equation of the source (eqs. 2.4–2.6) is
+  `Σ_a ω(D_{e,T_a} g_a + g_a D_{e,T_a} S) = 0`. The sum over `a` is the Casimir contraction. It is
+  gauge invariant, so `P` fixes it, and the loop equation is the sum over `a` of averaged
+  equations.
+* **The span is spanned by loop equations (needs the first fundamental theorem).** For an
+  arbitrary polynomial `g`, `P(D g + g DS)` is an invariant polynomial. To write it as a
+  combination of loop equations one needs that invariant polynomials of the links are spanned by
+  products of Wilson loops, and that averaging the covariant pieces produces only Casimir
+  contractions. This is the first fundamental theorem of invariant theory for `U(N)` / `SU(N)`.
+  For `SU(N)` it includes the ε-tensor invariants: baryonic loops, or equivalently the trace
+  relations from `det U = 1`. It is not in Mathlib, so this direction stays on paper.
+
+## Is `m = 1` positivity enough? (paper)
+
+**With polynomial-in-loop coefficients: yes, on a finite lattice.**
+
+*Setting.* Positivity at `m = 1` with polynomial-in-loop coefficients means
+`ω(tr(O†O)) ≥ 0` for `O = Σ_i q_i L_i`. Here the `L_i` are open lines based at a site `x`, and
+the `q_i` are polynomials in Wilson loops.
+
+*The bound.*
+1. With `O = q·1`: `N ω(|q|²) ≥ 0`, so `ω` is positive on polynomials in loops.
+2. For a loop `W = tr L` based at `x`, put `M = L - (tr L / N)·1`. Then
+   `N² - |W|² = N tr(M†M)`, because `tr(L†L) = N` for a unitary word. With `O = qM`, which is
+   allowed:
+   `ω((N² - |W|²)|q|²) = N ω(tr((qM)†(qM))) ≥ 0`.
+3. By induction on the number of traces, `ω(|W_1 ⋯ W_l|²) ≤ N^{2l}`.
+4. Write a product of traces as `p̄ q` with `p`, `q` products of traces; `p̄` is again a product of
+   traces, of the reversed loops. Cauchy–Schwarz gives `|ω(W_1 ⋯ W_l)| ≤ N^l`.
+
+*Convergence.* `N^l` is exponential in the degree. Run the ultrafilter argument of
+`SchwingerDyson.tendsto_gibbs` on the invariant algebra, with ℓ¹ norms in products of traces;
+these are submultiplicative. Then `eq_gibbs_of_conditionalExpectation` identifies the limit.
+
+*What is used.* That products of traces span the invariant algebra is again the first fundamental
+theorem. The bound itself uses only `m = 1` positivity.
+
+**Constant coefficients only (pure single trace): open.** Positivity of `ω(tr(O†O))` for
+`O = Σ c_i L_i` with constant `c_i` bounds single traces, `|ω(tr L)| ≤ N`. It says nothing
+directly about products of traces, which enter only through the loop equations at finite `N`. In
+the one-matrix model the single-trace bootstrap does converge numerically (the table above), but
+neither a proof nor a counterexample is known.
