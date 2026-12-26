@@ -1325,6 +1325,7 @@ public import QICLean.Entropy.MultiEntropy.BinaryGaussSum
 public import QICLean.Entropy.MultiEntropy.CoarseningReduction
 public import QICLean.Entropy.MultiEntropy.CubeRootFourier
 public import QICLean.Entropy.MultiEntropy.GenuineMultiEntropy
+public import QICLean.Entropy.MultiEntropy.GenuineMultiEntropyFive
 public import QICLean.Entropy.MultiEntropy.GraphStatePolar
 public import QICLean.Entropy.MultiEntropy.GraphStateReplica
 public import QICLean.Entropy.MultiEntropy.RenyiThree

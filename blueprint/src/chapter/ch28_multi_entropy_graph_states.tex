@@ -75,3 +75,47 @@ the results below are stated for graph states only.
   the four parties share a label. Collecting the coefficients of the fifteen patterns gives the
   identity.
 \end{proof}
+
+\section{More parties}
+
+\begin{theorem}[Reduction to three parties]
+  \label{thm:multi_entropy_three_coarsenings}
+  \lean{MultiEntropy.multiEntropy_three_eq_coarsenings,
+    MultiEntropy.multiEntropy_three_coarsening_eq,
+    MultiEntropy.sum_multiEntropy_three_coarsenings_eq}
+  \uses{thm:renyi_three_graph_state}
+  \leanok
+  For a graph state distributed over $q$ parties,
+  \[
+    S_3^{(q)}=\frac1{4\cdot3^{q-2}}\sum_{k\in\mathbb{Z}_3^{q-1}}
+    \Bigl(6S_3^{(3)}(\pi_k)-2\sum_{j\in\mathbb{Z}_3}S_3^{(2)}(\pi_{k,j})\Bigr),
+  \]
+  where $\pi_k$ groups the parties into the three classes of the labels $k_i$ and $\pi_{k,j}$
+  separates the class $j$ from the rest. Hence every linear combination of R\'enyi-three
+  multi-entropies of coarsenings of the parties, in particular every genuine multi-entropy, is a
+  combination of multi-entropies of at most three parties with coefficients that do not depend on
+  the state.
+\end{theorem}
+\begin{proof}
+  \leanok
+  By Theorem~\ref{thm:renyi_three_graph_state}, $6S_3^{(3)}(\pi_k)$ and $2S_3^{(2)}(\pi_{k,j})$
+  are, up to the factor $\log 2$, sums of ranks of the cut matrices of relabellings of the three
+  classes. Twice the rank of the cut matrix of $k$ plus the ranks of the cuts of the three classes
+  against the rest equals the sum of the ranks over the relabellings $(a,b,0)$.
+\end{proof}
+
+\begin{theorem}[Five parties]
+  \label{thm:genuine_multi_entropy_five}
+  \lean{MultiEntropy.genuineMultiEntropyFive_three_graphState}
+  \uses{thm:renyi_three_graph_state}
+  \leanok
+  For the genuine five-partite multi-entropy $\mathrm{GM}^{(5)}_n(b)$ with its free parameter $b$
+  and its derivative $\partial_b\mathrm{GM}^{(5)}_n$, as written in~\cite{Camargo2026Gaussian}, every
+  graph state of qubits satisfies
+  $\mathrm{GM}^{(5)}_3(b)=\bigl(b+\tfrac19\bigr)\partial_b\mathrm{GM}^{(5)}_3$. The source proves this
+  identity for Gaussian states.
+\end{theorem}
+\begin{proof}
+  \leanok
+  As for Theorem~\ref{thm:genuine_multi_entropy_graph_state}, with the patterns of five labels.
+\end{proof}

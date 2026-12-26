@@ -15,6 +15,8 @@ Appendix A for an arbitrary state; graph states enter only in the theorems.
 | `Z_n^{(q)}`, `S_n^{(q)}`, `I_{3,n}`, `GM_n^{(4)}(a)` | `replicaContraction`, `multiEntropy`, `tripartiteInformation`, `genuineMultiEntropy` |
 | For a graph state, `S_3^{(q)} = (log 2 / (4 · 3^{q-2})) Σ_k rank_{F_2}(cut matrix of k)` | `multiEntropy_three_graphState` |
 | `GM_3^{(4)}(a) = (1/9 - a) I_{3,3}` for every graph state and four-party map | `genuineMultiEntropy_three_graphState` |
+| Every Rényi-3 multi-entropy, and every combination of them over coarsenings (every `GM_3^{(q)}`), is a combination of multi-entropies of at most three parties with state-independent coefficients: the collapse conjectured in arXiv:2607.06050 (line 99) at `n = 3`, `q ≥ 5` | `multiEntropy_three_eq_coarsenings`, `sum_multiEntropy_three_coarsenings_eq` |
+| `GM_3^{(5)}(b) = (b + 1/9) ∂_b GM_3^{(5)}` with `eq:GM5`, `eq:dGM5` of arXiv:2612.15680 (proved there for Gaussian states only) | `genuineMultiEntropyFive_three_graphState` |
 | `Z_3^{(q)} = 2^{-r/2} > 0` for every graph state | `replicaContraction_three_graphState`, `replicaContraction_three_graphState_pos` |
 
 The Lean proof does not use the normal form of Bravyi, Fattal and Gottesman. The Gauss sum of the replica
