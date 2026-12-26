@@ -1,9 +1,11 @@
 # Genuine multi-entropy of qubit stabilizer states at Rényi index 3
 
-**Status.** Proved in Lean for graph states, without `sorry`; the reduction from stabilizer states to
-graph states (local Clifford equivalence) is a paper step, recorded as a scope restriction in
-`docs/paper-gaps/multi_entropy_graph_states.tex`. The full paper proof below covers all qubit stabilizer
-states.
+**Status.** Proved in Lean for all stabilizer states of qubits, without `sorry`. The graph-state case is
+proved first; the local Clifford reduction (Van den Nest, Dehaene, De Moor, arXiv:quant-ph/0308151,
+Theorem 1, `StabilizerGraph.exists_localUnitary_graphState`) and the invariance of the replica
+contraction under local unitaries (`MultiEntropy.replicaContraction_piKronecker_mulVec`) carry it to
+stabilizer states (`QICLean/Representation/StabilizerGraph/MultiEntropyStabilizer.lean`). The scope
+restriction in `docs/paper-gaps/multi_entropy_graph_states.tex` is resolved.
 
 ## In Lean
 
@@ -17,6 +19,7 @@ Appendix A for an arbitrary state; graph states enter only in the theorems.
 | `GM_3^{(4)}(a) = (1/9 - a) I_{3,3}` for every graph state and four-party map | `genuineMultiEntropy_three_graphState` |
 | Every Rényi-3 multi-entropy, and every combination of them over coarsenings (every `GM_3^{(q)}`), is a combination of multi-entropies of at most three parties with state-independent coefficients: the collapse conjectured in arXiv:2607.06050 (line 99) at `n = 3`, `q ≥ 5` | `multiEntropy_three_eq_coarsenings`, `sum_multiEntropy_three_coarsenings_eq` |
 | `GM_3^{(5)}(b) = (b + 1/9) ∂_b GM_3^{(5)}` with `eq:GM5`, `eq:dGM5` of arXiv:2612.15680 (proved there for Gaussian states only) | `genuineMultiEntropyFive_three_graphState` |
+| For every stabilizer state: `GM_3^{(4)}`, `GM_3^{(5)}`, the Rényi-3 collapse, `Z_3 > 0` | `StabilizerGraph.genuineMultiEntropy_three_of_isStabilizerState`, `StabilizerGraph.genuineMultiEntropyFive_three_of_isStabilizerState`, `StabilizerGraph.sum_multiEntropy_three_coarsenings_eq_of_isStabilizerState`, `StabilizerGraph.replicaContraction_three_pos_of_isStabilizerState` |
 | `Z_3^{(q)} = 2^{-r/2} > 0` for every graph state | `replicaContraction_three_graphState`, `replicaContraction_three_graphState_pos` |
 
 The Lean proof does not use the normal form of Bravyi, Fattal and Gottesman. The Gauss sum of the replica

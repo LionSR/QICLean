@@ -9,7 +9,7 @@
 \date{2026-12-26}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source}
 
@@ -65,27 +65,32 @@ $\mathrm{GM}^{(4)}_3(a)-(\tfrac19-a)I_{3,3}=-\tfrac29\log3$. In the proof the
 group algebra of the copies $\mathbb{F}_2[\mathbb{Z}_3^{3}]$ is semisimple
 because $3$ is odd; over $\mathbb{F}_3$ it is not.
 
-\section{The missing reduction}
+\section{The reduction}
 
-The source states the identity for all stabilizer states. Every stabilizer state
-is carried to a graph state by a product of single-qubit Clifford unitaries
-(Van den Nest, Dehaene and De Moor, \emph{Phys.\ Rev.\ A} 69, 022316, 2004), and
-the replica contraction does not change when the same single-qubit unitary is
-applied to every copy of a qubit, because such a unitary commutes with the
-permutation of the copies. The formal development does not contain the first of
-these two facts. Elimination: formalize the local Clifford equivalence of
-stabilizer and graph states, or compute the replica contraction directly from
-the stabilizer group.
+The sources state these identities for all stabilizer states. Every stabilizer
+state is carried to a graph state by a product of single-qubit Clifford unitaries
+(Van den Nest, Dehaene and De Moor, \emph{Phys.\ Rev.\ A} 69, 022316, 2004,
+arXiv:quant-ph/0308151, Theorem 1), and the replica contraction does not change
+when the same single-qubit unitary is applied to every copy of a qubit, because
+such a unitary commutes with the permutation of the copies.
 
-What the elimination needs beyond the present development: the eigen-Pauli labels
-of a stabilizer state form a Lagrangian subspace of $\mathbb{F}_2^{2N}$ with a sign
-function that determines the state up to a phase; the action of the Hadamard and
-phase gates on these labels and signs; a choice of qubits on which Hadamard gates
-make the $X$ part of a basis invertible, after which the basis takes the form
-$(I \mid \Gamma)$ with $\Gamma$ symmetric and phase gates clear its diagonal; and
-the identification of the state with stabilizer $(I \mid \Gamma)$ and given signs
-as a graph state up to Pauli $Z$ corrections. The development defines stabilizer
-states and Pauli strings with their products, but none of these steps, so the
-reduction is comparable in size to the graph-state proof itself.
+Both facts are now formalized.\footnote{\leanid{StabilizerGraph.exists_localUnitary_graphState}
+    in \doclink{QICLean/Representation/StabilizerGraph/GraphReduction} and
+    \leanid{MultiEntropy.replicaContraction_piKronecker_mulVec} in
+    \doclink{QICLean/Entropy/MultiEntropy/LocalUnitary}.}
+The proof of the first follows the binary picture of the source.
+\begin{itemize}
+  \item The labels of the Pauli strings that stabilize a stabilizer state form an
+    isotropic subgroup with $2^N$ elements.
+  \item Hadamard gates on a set of qubits on which the $Z$-type stabilizers are
+    determined make the projection to the $X$ part bijective.
+  \item Phase gates then remove the diagonal of the resulting symmetric matrix.
+  \item A state stabilized by $X^aZ^{\Gamma a}$ for every $a$ is a Pauli $Z$
+    correction of the graph state with adjacency matrix $\Gamma$.
+\end{itemize}
+The statements for stabilizer states, in the form of the sources, are in
+\doclink{QICLean/Representation/StabilizerGraph/MultiEntropyStabilizer}. The
+restriction to graph states is therefore removed. It remains only in the
+statements for graph states, which are now intermediate results.
 
 \end{document}

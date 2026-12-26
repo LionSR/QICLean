@@ -36,8 +36,8 @@ proved for graph states hold for stabilizer states, as their sources state them.
 * `StabilizerGraph.genuineMultiEntropyFive_three_of_isStabilizerState` — arXiv:2612.15680,
   `eq:GM5`, `eq:dGM5`: `GM_3^{(5)}(b) = (b + 1/9) ∂_b GM_3^{(5)}`.
 * `StabilizerGraph.sum_multiEntropy_three_coarsenings_eq_of_isStabilizerState` — every
-  combination of Rényi-3 multi-entropies of coarsenings is a combination of multi-entropies of at most three
-  parties (arXiv:2607.06050, line 99, at `n = 3`).
+  combination of Rényi-3 multi-entropies of coarsenings is a combination of multi-entropies of
+  at most three parties (arXiv:2607.06050, line 99, at `n = 3`).
 * `StabilizerGraph.replicaContraction_three_pos_of_isStabilizerState` — `Z_3^{(q)} > 0`.
 -/
 

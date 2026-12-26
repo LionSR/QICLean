@@ -5,9 +5,8 @@ The R\'enyi multi-entropy of a pure state of $q$ parties is defined by a contrac
 copies of the state~\cite{Akella2026Toric}. For stabilizer states the source observes numerically
 that the genuine four-partite multi-entropy at R\'enyi index three is a multiple of the tripartite
 information, and leaves a counting argument for this as an open question. This chapter proves the
-identity for graph states of qubits. Every stabilizer state is carried to a graph state by local
-Clifford unitaries, which do not change the multi-entropies; this reduction is not formalized, so
-the results below are stated for graph states only.
+identity for graph states of qubits and then, through the local Clifford equivalence of
+stabilizer states and graph states, for all stabilizer states of qubits.
 
 \section{Definitions}
 
@@ -173,4 +172,65 @@ For graph states we prove it for every $q$.
   ratio of the numbers of admissible $d_A$ with and without the condition on $\Gamma d_A$. This
   ratio is the contraction for the bipartition that puts the parties in $A$ together with the last
   one.
+\end{proof}
+
+\section{Stabilizer states}
+
+\begin{theorem}[Local Clifford equivalence]
+  \label{thm:stabilizer_local_clifford_graph}
+  \lean{StabilizerGraph.exists_twist_bijective, StabilizerGraph.exists_localUnitary_graphState}
+  \leanok
+  Every stabilizer state of qubits is, up to a phase, a product of single-qubit unitaries applied
+  to a graph state (Van den Nest, Dehaene and De Moor, Theorem 1); the unitaries are products of
+  Hadamard, phase and Pauli $Z$ gates.
+\end{theorem}
+\begin{proof}
+  \leanok
+  The labels $(a,b)$ of the Pauli strings $X^aZ^b$ stabilizing the state form a group of $2^N$
+  elements on which the symplectic form $a\cdot b'+b\cdot a'$ vanishes. Let $T$ be a set of
+  qubits of minimal size on which the labels $(0,b)$ of the group are determined; then their
+  restrictions to $T$ are all vectors on $T$. Exchanging $a_v$ and $b_v$ for $v\in T$ (Hadamard
+  gates) makes $(a,b)\mapsto a$ injective on the group, hence bijective, so the group becomes
+  $\{(a,Ma)\}$ with $M$ symmetric. Phase gates on the qubits with $M_{vv}=1$ give
+  $\{(a,\Gamma a)\}$ with $\Gamma$ the adjacency matrix of a graph. A vector $f$ stabilized by
+  every $X^aZ^{\Gamma a}$ satisfies $f(a)=\lambda(a)f(0)$, and $\lambda(a)(-1)^{\varphi(a)}$ is a
+  character of $\mathbb{F}_2^N$; hence $f$ is a Pauli $Z$ correction of the graph state.
+\end{proof}
+
+\begin{theorem}[Local unitaries]
+  \label{thm:replica_local_unitary}
+  \lean{MultiEntropy.replicaContraction_piKronecker_mulVec, MultiEntropy.replicaContraction_smul}
+  \uses{def:replica_multi_entropy}
+  \leanok
+  The replica contraction does not change when a unitary is applied to every site, or when the
+  state is multiplied by a phase.
+\end{theorem}
+\begin{proof}
+  \leanok
+  In the sum over configurations, the unitary at a site enters every copy once with its conjugate
+  in the partner copy, and $\sum_t\overline{U_{ta}}\,U_{tb}=\delta_{ab}$.
+\end{proof}
+
+\begin{theorem}[Stabilizer states]
+  \label{thm:multi_entropy_stabilizer}
+  \lean{StabilizerGraph.replicaContraction_two_eq_prod_of_isStabilizerState,
+    StabilizerGraph.multiEntropy_two_eq_sum_of_isStabilizerState,
+    StabilizerGraph.genuineMultiEntropy_three_of_isStabilizerState,
+    StabilizerGraph.genuineMultiEntropyFive_three_of_isStabilizerState,
+    StabilizerGraph.sum_multiEntropy_three_coarsenings_eq_of_isStabilizerState,
+    StabilizerGraph.replicaContraction_three_pos_of_isStabilizerState}
+  \uses{thm:stabilizer_local_clifford_graph, thm:replica_local_unitary,
+    thm:renyi_two_bipartitions, thm:genuine_multi_entropy_graph_state,
+    thm:genuine_multi_entropy_five, thm:multi_entropy_three_coarsenings}
+  \leanok
+  Theorems~\ref{thm:renyi_two_bipartitions}, \ref{thm:genuine_multi_entropy_graph_state},
+  \ref{thm:genuine_multi_entropy_five} and~\ref{thm:multi_entropy_three_coarsenings} hold for
+  every stabilizer state of qubits, as stated in their sources~\cite{Akella2026Multi,
+  Akella2026Toric, Camargo2026Gaussian}.
+\end{theorem}
+\begin{proof}
+  \leanok
+  By Theorems~\ref{thm:stabilizer_local_clifford_graph} and~\ref{thm:replica_local_unitary} the
+  replica contractions of a stabilizer state, for every R\'enyi index and every distribution of
+  the qubits over parties, are those of one graph state.
 \end{proof}

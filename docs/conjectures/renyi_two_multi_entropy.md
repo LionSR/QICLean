@@ -1,9 +1,10 @@
 # The Rényi-2 multi-entropy of stabilizer states is a sum over bipartitions
 
-**Status.** Proved in Lean for graph states of qubits and every number of parties, without `sorry` and with
-the standard axioms only. The reduction from stabilizer states to graph states (local Clifford
-equivalence) is a paper step, recorded as a scope restriction in
-`docs/paper-gaps/multi_entropy_graph_states.tex`. Numerically checked exactly on 290 random graph
+**Status.** Proved in Lean for all stabilizer states of qubits and every number of parties, without
+`sorry` and with the standard axioms only: `StabilizerGraph.replicaContraction_two_eq_prod_of_isStabilizerState`
+and `StabilizerGraph.multiEntropy_two_eq_sum_of_isStabilizerState`, from the graph-state case below
+through the formalized local Clifford reduction (`docs/paper-gaps/multi_entropy_graph_states.tex`,
+resolved). Numerically checked exactly on 290 random graph
 states with up to seven parties.
 
 ## In Lean
@@ -118,8 +119,8 @@ Write `K = 2^m` and index the copies by `r ∈ F_2^m`. Let `e(v)` be the unit ve
 For a general stabilizer state, a product of single-qubit unitaries applied to every copy commutes with
 the permutation of the copies, so `Z` is invariant under local unitaries. Every stabilizer state is
 local-Clifford equivalent to a graph state (Van den Nest, Dehaene, De Moor, Phys. Rev. A 69, 022316,
-2004), and `tr ρ_R²` is invariant as well. This step is not formalized (see
-`docs/paper-gaps/multi_entropy_graph_states.tex`).
+2004), and `tr ρ_R²` is invariant as well. Both steps are formalized
+(`QICLean/Representation/StabilizerGraph/`).
 
 An independent fact, not needed above: `Z_2^{(q)} > 0` for every state. Splitting the copies along one
 party gives `Z = ‖M‖_F²`, and the trace of `M` is the contraction with that party merged into the last.
