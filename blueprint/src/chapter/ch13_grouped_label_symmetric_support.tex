@@ -1,6 +1,11 @@
 \section{Subgroup labels and simultaneous symmetry}
 \label{sec:grouped_label_symmetric_support}
 
+\begin{tntensors}
+    \tndeclare{\Pi}{gate, yellow} \tndeclare{F}{gate, orange}
+    \tndefine{\copies}[2]{ : point \for x=1..#1, y=1..#2 }   % a column for every copy, a row for every site
+\end{tntensors}
+
 For a permutation action $\phi$ of $S_r$, write $\Pi_\phi$ for the
 projection onto its fixed subspace and
 $F_\phi=\sum_\lambda\log(\dim\lambda)\pi_\phi^\lambda$.
@@ -47,9 +52,16 @@ $\Pi=\Pi_V^\theta$,
 \begin{proof}\leanok
 Centrality on a smaller region and commutation with its disjoint
 complement give the first assertion. Complementary labels replace
-$F_Y^\theta\Pi$ by $F_{P\cup F}^\theta\Pi$. Thus
+$F_Y^\theta\Pi$ by $F_{P\cup F}^\theta\Pi$; for two copies,
+\begin{tnmath}
+    \[
+        \tn[up={P,P,F,F,Y,Y}]{ | & | & | & | & F_Y^\theta : wide=2 & \\ \Pi : wide=6 & & & & & }
+        =\tn[up={P,P,F,F,Y,Y}]{ F_{P\cup F}^\theta : wide=4 & & & & | & | \\ \Pi : wide=6 & & & & & }\,.
+    \]
+\end{tnmath}
+Thus
 $G\Pi=D\Pi$, where
-$D=F_P^\theta+F_F^\theta-F_{P\cup F}^\theta\ge0$ is the actual
+$D=F_P^\theta+F_F^\theta-F_{P\cup F}^\theta\ge0$ is the
 merge deficit. Hence $\Pi G\Pi=\Pi D\Pi\ge0$.
 \end{proof}
 
@@ -66,7 +78,12 @@ $m$ and $r$, every real label observable of the first group commutes
 with every such observable of the second group. It also commutes
 with the simultaneous symmetric projection of the second group.
 These are the subgroup commutations used in
-\cite[Section~8, lines 454--480]{OpenAI2026AreaLaw}.
+\cite[Section~8, lines 454--480]{OpenAI2026AreaLaw}. With a column for every
+copy and a row for every factor, an operator of the first group on $S$ and one of
+the second group on $T$ act on disjoint sets of points:
+\begin{tnmath}
+    \[ \tn[lattice, gap=1.2]{ S : region, blue, left \on (1,2)..(5,4) \\ T : region, orange, right \on (6,1)..(8,3) \\ \copies{8}{4} \\ {[m]} : brace, below \on (1,1)..(5,1) \\ {[r]} : brace, below \on (6,1)..(8,1) }\,. \]
+\end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
 On the intersection of the two subsystems, the induced actions

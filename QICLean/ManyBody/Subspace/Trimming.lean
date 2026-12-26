@@ -34,7 +34,7 @@ the right of every cut.
 `trimStep D ξ u j` is the projection `P^{j+1}` of the cut `D j`, the spectral projection onto
 `[ξ², ∞)` of the left marginal of the partially trimmed `ψ`. Because a spectral projection with a
 positive threshold lies in the range of the vector it is computed from, the projections are
-nested: `trimProj (j + 1)` is the lift of `trimStep j` (`trimProj_succ_eq_localLift`), and
+nested: `trimProj (j + 1)` is the lift of `trimStep j` (`trimProj_succ`), and
 `trimProj j` decreases in `j` (`trimProj_mul_trimProj_of_le`).
 
 ## Lemma `lem:trimming`
@@ -66,7 +66,7 @@ scope).
 
 ## Main results
 
-* `Entropy.trimProj_succ_eq_localLift`, `Entropy.trimProj_mul_trimProj_of_le`: nesting.
+* `Entropy.trimProj_succ`, `Entropy.trimProj_mul_trimProj_of_le`: nesting.
 * `Entropy.isCloseTo_prodExt_trimSubspace`, `Entropy.isCloseTo_prodExt_trimSubspace_printed`:
   Lemma `lem:trimming`, viability.
 * `Entropy.schmidtRank_cutVector_trimmed_le`: Lemma `lem:trimming`, the Schmidt ranks.

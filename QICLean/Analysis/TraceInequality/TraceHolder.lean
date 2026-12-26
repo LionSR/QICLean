@@ -22,7 +22,7 @@ so the scalar Hölder inequality applies on the product index set.
 
 ## Main results
 
-* `Matrix.trace_mul_eq_sum_eigenvalues_mul_normSq`: the doubly stochastic expansion.
+* `Matrix.trace_mul_eq_sum_mul_normSq`: the doubly stochastic expansion.
 * `Matrix.PosSemidef.re_trace_mul_le`: the trace Hölder inequality.
 
 ## References

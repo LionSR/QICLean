@@ -43,7 +43,7 @@ The predicate "uses only the parties of `R`" is the one of every gate family
 
 * `QuantumCircuit.Party.Monomial.op_eq_placeBetween_restrict` — the factorization.
 * `QuantumCircuit.Party.Monomial.isAllowed_restrict`, `numGates_restrict`,
-  `effectCount_restrict`, `sourceCount_restrict`, `sources_restrict`.
+  `effectCount_restrict`, `sourceCount_restrict`.
 * `QuantumCircuit.Party.WeightedGate.length_terms_restrict`, `map_fst_terms_restrict`,
   `exists_mem_terms_of_mem_restrict`, `isAllowed_restrict`, `ev_eq_subregionPlaceBetween_restrict`,
   `op_gate_restrict`.
@@ -260,46 +260,12 @@ private theorem length_filterMap_chainEffect?_restrict : {A B : ↥D → Type} �
     rw [List.filterMap_append, List.filterMap_append, List.length_append, List.length_append,
       length_filterMap_chainEffect?_restrict M h.1, length_filterMap_chainEffect?_restrict M' h.2]
 
-/-- The pair sources of the restriction, their endpoints read in `D`, are those of the monomial,
-along the gates. -/
-private theorem mapOwner_filterMap_chainSource?_restrict : {A B : ↥D → Type} →
-    (M : Monomial D A B) → (h : M.UsesOnly S) →
-      SourceInventory.mapOwner (fun s ↦ (⟨s.val, hSD s.property⟩ : ↥D))
-          ((restrict S hSD M h).gates.filterMap chainSource?) = M.gates.filterMap chainSource?
-  | _, _, .done _, _ => rfl
-  | _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ (.inl g), _ => by
-    change SourceInventory.mapOwner _ [(g.restrictSubset hSD _).toPairSource] = [g.toPairSource]
-    rw [SourceInventory.mapOwner_cons, SourceInventory.mapOwner_nil, PairSource.mapOwner]
-    split_ifs with hd
-    · exact absurd hd g.distinct
-    · rfl
-  | _, _, @PartyCircuit.gate _ _ _ _ _ _ _ _ (.inr _), _ => rfl
-  | _, _, @PartyCircuit.localOp _ _ _ _ _ _ _ _ _, _ => rfl
-  | _, _, @PartyCircuit.localOps _ _ _ _ _ _ _, _ => rfl
-  | _, _, @PartyCircuit.comp _ _ _ _ _ _ _ M M', h => by
-    change SourceInventory.mapOwner _ (((restrict S hSD M h.1).gates ++
-        (restrict S hSD M' h.2).gates).filterMap chainSource?) =
-          (M.gates ++ M'.gates).filterMap chainSource?
-    rw [List.filterMap_append, List.filterMap_append, SourceInventory.mapOwner_append,
-      mapOwner_filterMap_chainSource?_restrict M h.1,
-      mapOwner_filterMap_chainSource?_restrict M' h.2]
-
 variable {A B : ↥D → Type}
 
 /-- The restriction keeps the number of pair effects. -/
 @[simp] theorem effectCount_restrict (M : Monomial D A B) (h : M.UsesOnly S) :
     (restrict S hSD M h).effectCount = M.effectCount :=
   length_filterMap_chainEffect?_restrict S hSD M h
-
-/-- **The pair sources of the restriction** are those of the monomial, their endpoints read on the
-parties of `S`. -/
-theorem sources_restrict (M : Monomial D A B) (h : M.UsesOnly S) :
-    SourceInventory.mapOwner (fun s ↦ (⟨s.val, hSD s.property⟩ : ↥D)) (restrict S hSD M h).sources =
-      M.sources := by
-  change SourceInventory.mapOwner _ ((restrict S hSD M h).gates.filterMap chainSource?).reverse =
-    (M.gates.filterMap chainSource?).reverse
-  rw [SourceInventory.mapOwner, List.filterMap_reverse]
-  exact congrArg List.reverse (mapOwner_filterMap_chainSource?_restrict S hSD M h)
 
 /-- The restriction keeps the number of pair sources. -/
 @[simp] theorem sourceCount_restrict (M : Monomial D A B) (h : M.UsesOnly S) :

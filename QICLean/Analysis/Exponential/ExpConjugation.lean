@@ -228,7 +228,7 @@ theorem norm_commutator_le_of_nonneg (h O : Matrix n n ℂ) (h0 : 0 ≤ h) :
     IsSelfAdjoint.smul (IsSelfAdjoint.all (‖h‖ / 2 : ℝ)) (IsSelfAdjoint.one (Matrix n n ℂ))
   have hcenterself : IsSelfAdjoint (h - c) := (IsSelfAdjoint.of_nonneg h0).sub hcself
   have hnorm1 : ‖(1 : Matrix n n ℂ)‖ ≤ 1 :=
-    IsStarProjection.norm_le _ (IsStarProjection.one (Matrix n n ℂ))
+    IsStarProjection.norm_le (IsStarProjection.one (Matrix n n ℂ))
   have hcnorm : ‖c‖ ≤ ‖h‖ / 2 := by
     calc
       ‖c‖ = ‖h‖ / 2 * ‖(1 : Matrix n n ℂ)‖ := by

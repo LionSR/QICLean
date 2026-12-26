@@ -536,7 +536,7 @@ theorem probabilityEntropy_le_of_geometricRankTailBounds
     (by simpa only [Nat.add_zero] using pow_pos hDpos a)
     (by
       intro i _hi
-      exact pow_le_pow_right' hD (Nat.add_le_add_left (Nat.le_succ i) a))
+      exact pow_le_pow_right hD (Nat.add_le_add_left (Nat.le_succ i) a))
     hcover htail
   change probabilityEntropy p ≤
     Real.log (((D ^ (a + 0)) : ℕ) : ℝ) + Real.log 2 * (1 + s) +

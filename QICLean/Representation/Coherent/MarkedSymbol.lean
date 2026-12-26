@@ -98,10 +98,11 @@ theorem commute_placeOp_siteOp (ι : Fin m ↪ Fin k) (G : Matrix (Fin m → Ω)
     {j : Fin k} (hj : ∀ a, ι a ≠ j) (A : Matrix Ω Ω ℂ) :
     Commute (placeOp ι G) (siteOp j A) := by
   classical
-  have key : ∀ x y : Fin k → Ω, (placeOp ι G * siteOp j A) x y =
-      G (x ∘ ι) (y ∘ ι) * A (x j) (y j) *
+  -- The entries of `G_ι a^{(j)}`; the other order follows by taking adjoints.
+  have key : ∀ (G : Matrix (Fin m → Ω) (Fin m → Ω) ℂ) (A : Matrix Ω Ω ℂ) (x y : Fin k → Ω),
+      (placeOp ι G * siteOp j A) x y = G (x ∘ ι) (y ∘ ι) * A (x j) (y j) *
         if ∀ i, (∀ a, ι a ≠ i) → i ≠ j → x i = y i then 1 else 0 := by
-    intro x y
+    intro G A x y
     rw [Matrix.mul_apply, Finset.sum_eq_single (Function.update y j (x j))]
     · rw [placeOp_apply', siteOp_apply]
       have h1 : (Function.update y j (x j)) ∘ ι = y ∘ ι := funext fun a => by
@@ -133,43 +134,13 @@ theorem commute_placeOp_siteOp (ι : Fin m ↪ Fin k) (G : Matrix (Fin m → Ω)
         · rw [Function.update_of_ne hij]; exact hzy i hij
       · rw [ite_eq_right hzy, mul_zero]
     · simp
-  have key' : ∀ x y : Fin k → Ω, (siteOp j A * placeOp ι G) x y =
-      G (x ∘ ι) (y ∘ ι) * A (x j) (y j) *
-        if ∀ i, (∀ a, ι a ≠ i) → i ≠ j → x i = y i then 1 else 0 := by
-    intro x y
-    rw [Matrix.mul_apply, Finset.sum_eq_single (Function.update x j (y j))]
-    · rw [placeOp_apply', siteOp_apply]
-      have h1 : (Function.update x j (y j)) ∘ ι = x ∘ ι := funext fun a => by
-        simp [Function.update_of_ne (hj a)]
-      rw [h1, ite_eq_left (fun i hi => (Function.update_of_ne hi _ _).symm), Function.update_self]
-      by_cases hc : ∀ i, (∀ a, ι a ≠ i) → i ≠ j → x i = y i
-      · rw [ite_eq_left, ite_eq_left hc]
-        · ring
-        · intro i hi
-          by_cases hij : i = j
-          · subst hij; simp
-          · rw [Function.update_of_ne hij]; exact hc i hi hij
-      · rw [ite_eq_right, ite_eq_right hc]
-        · ring
-        · intro h
-          apply hc
-          intro i hi hij
-          have := h i hi
-          rwa [Function.update_of_ne hij] at this
-    · intro z _ hz
-      rw [siteOp_apply]
-      by_cases hzx : ∀ i, i ≠ j → x i = z i
-      · rw [ite_eq_left hzx, placeOp_apply', ite_eq_right, mul_zero, mul_zero]
-        intro h
-        apply hz
-        funext i
-        by_cases hij : i = j
-        · subst hij; rw [Function.update_self]; exact h _ hj
-        · rw [Function.update_of_ne hij]; exact (hzx i hij).symm
-      · rw [ite_eq_right hzx, zero_mul]
-    · simp
   ext x y
-  rw [key, key']
+  have h : (siteOp j A * placeOp ι G) x y = star ((placeOp ι Gᴴ * siteOp j Aᴴ) y x) := by
+    rw [← conjTranspose_apply, conjTranspose_mul, conjTranspose_placeOp, conjTranspose_siteOp,
+      conjTranspose_conjTranspose, conjTranspose_conjTranspose]
+  rw [h, key, key]
+  simp only [conjTranspose_apply, star_mul', star_star, apply_ite star, star_one, star_zero,
+    @eq_comm _ (y _)]
 
 theorem l2_opNorm_oneCopy (a : Matrix Ω Ω ℂ) : ‖oneCopy a‖ = ‖a‖ := by
   rw [oneCopy, l2_opNorm_reindex]

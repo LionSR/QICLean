@@ -30,7 +30,7 @@ the recursion `D_λ = ∑_i D_{λ - e_i}` this gives `d_λ ≤ D_λ`; with the r
 ## Main declarations
 
 * `TensorPower.dim_eq_hookFormula` — `d_λ = D_λ`.
-* `TensorPower.dim_eq_hookFormula_of_le` — any padding length.
+* `TensorPower.dim_eq_hookFormula_of_rows` — any padding length.
 * `TensorPower.branchMult_eq_one_iff` — the branching rule.
 -/
 

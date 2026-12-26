@@ -170,6 +170,7 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Channel/Convexity` | Lieb concavity and convexity proved with positive maps, the operator Jensen inequality |
 | `Channel/Determinant` | the determinant of a positive trace-preserving map, its bounds and saturation |
 | `Channel/Dilation` | Stinespring and environment dilations, open systems |
+| `Channel/Distance` | the induced trace norm and the diamond norm of maps, fidelity over purifications |
 | `Channel/Entanglement` | entanglement witnesses, the maximally entangled vector, PPT |
 | `Channel/FixedPoint/Algebra` | the fixed-point algebra of a Schwarz map, its block form and conditional expectation |
 | `Channel/FixedPoint/DensityBlock` | the density-block form of the fixed points (Wolf Theorem 6.14) |
@@ -186,7 +187,7 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Channel/Measurement` | effects and instruments |
 | `Channel/OperatorMean` | derivatives of operator means, which are n-positive maps, and transport along mean trees |
 | `Channel/OperatorSystem` | operator systems and their extensions |
-| `Channel/POVM` | measurements with values in positive operators, instruments, the Naimark dilation, symmetric informationally complete measurements, replacement radii |
+| `Channel/POVM` | measurements with values in positive operators, instruments, the Naimark dilation, symmetric informationally complete measurements, replacement radii, projection-valued measures, the Holevo–Helstrom theorems, the fidelity as the least Bhattacharyya coefficient of a measurement (Fuchs–Caves) |
 | `Channel/PSDConeAutomorphism` | rank under positive maps, automorphisms of the positive cone, roots of irreducible positive maps, rank reduction under linear constraints |
 | `Channel/PartialTrace` | marginals: supports, ranks and contractions under the partial trace |
 | `Channel/Peripheral/Asymptotic` | the asymptotic image and the convergence of states, the inverse on it and the structure of cycles (Wolf Theorem 6.16), positive maps of determinant of modulus one |
@@ -211,7 +212,6 @@ fixed tripartite state (`Entropy/MutualInformation`), mention no sites and stay 
 | `Kraus/Wielandt` | the quantum Wielandt inequality and primitivity criteria |
 | `Kraus/Wielandt/Inequality` | the quantum Wielandt inequality |
 | `Kraus/Wielandt/Primitivity` | primitivity from word spans |
-| `Kraus/Wielandt/RankOne` | rank-one elements in word spans |
 | `Kraus/Wielandt/RectangularSpan` | spans of rectangular products of words |
 | `Kraus/Wielandt/RectangularSpan/UniversalityAux` | rank-one elements and eigenvectors of rectangular spans, the nilpotent index |
 | `Kraus/Wielandt/Shitov` | Shitov's quadratic bound for exact word spans: basic words, their prefixes and periodic continuations |

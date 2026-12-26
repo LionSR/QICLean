@@ -6,14 +6,18 @@
 
 \section{Expected trace error of corrected sources}\label{ch:source_error}
 
-The Gaussian replacement of a Schmidt source is unbiased. Its centered
-entries have diagonal covariance, and fresh independent slots preserve
-that covariance under tensor products. Quarter-power comparisons and
-finite block aggregation then bound the expected trace error for a fixed
-contraction between the complete free input spaces.
-Finite branch sums and insertion of physical matrix units preserve the
-required trace-norm estimates.
-These are the source calculations in
+\begin{tntensors}
+    \tndeclare{U_j,V_j}{gate, red}
+    \tndeclare{\sqrt\lambda,\sqrt\mu}{gate, green}
+    \tndeclare{K,K^\dagger,L,L^\dagger}{matrix, yellow}
+    \tndeclare{A}{matrix, orange}
+    \tndeclare{O}{gate, blue, wide=2}
+    \tndeclare{z}{gate, red}
+    \tndeclare{\tau^{1/2},\widetilde\tau^{1/2},\tau^{1/4},\widetilde\tau^{1/4},p^{1/4},\widetilde p^{1/4}}{gate, green}
+\end{tntensors}
+
+The Gaussian replacement of a Schmidt source is unbiased, and its centered
+entries have diagonal covariance; this bounds the expected trace error. These are the source calculations in
 \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
 
 \subsection{An unbiased product-operator source}
@@ -34,18 +38,15 @@ These are the source calculations in
     $|\widetilde\eta\rangle=\sum_c\sqrt{\mu_c}|c,c\rangle$.
     For independent standard circular complex Gaussian coordinates
     $g^{(j)}_{ac}$, with $\mathbb E|g^{(j)}_{ac}|^2=1$, set
-    \begin{align}
-        (U_j)_{ac} & =(\lambda_a\mu_c)^{1/4}g^{(j)}_{ac},
-        \label{eq:source_u}                                          \\
-        (V_j)_{bd} & =(\lambda_b\mu_d)^{1/4}\overline{g^{(j)}_{bd}},
-        \label{eq:source_v}                                          \\
-        \widehat X & =\frac1k\sum_{j=0}^{k-1}U_j\otimes V_j,
-        \label{eq:source_sampled}                                    \\
-        X          & =|\eta\rangle\langle\widetilde\eta|,
-        \label{eq:source_target}                                     \\
-        \Delta     & =\widehat X-X.
-        \label{eq:source_correction}
-    \end{align}
+    \begin{align*}
+        (U_j)_{ac} & =(\lambda_a\mu_c)^{1/4}g^{(j)}_{ac}, &
+        (V_j)_{bd} & =(\lambda_b\mu_d)^{1/4}\overline{g^{(j)}_{bd}}.
+    \end{align*}
+    With $\sqrt\lambda=\diag(\sqrt{\lambda_a})$ and $\sqrt\mu=\diag(\sqrt{\mu_c})$, the
+    average of products, the target and the correction are
+    \begin{tnmath}
+        \begin{equation} \widehat X = \frac1k\sum_{j=0}^{k-1}\;\tn[up={A,A},down={C,C}]{ U_j & V_j }\,,\qquad X = |\eta\rangle\langle\widetilde\eta| = \tn[up={A,A},down={C,C}]{ \sqrt\lambda & | \\ \cup & \\ \cap & \\ \sqrt\mu & | }\,,\qquad \Delta = \widehat X-X\,. \label{eq:source_sampled} \end{equation}
+    \end{tnmath}
     Thus $X_{(a,b),(c,d)}=\sqrt{\lambda_a\mu_c}\delta_{ab}\delta_{cd}$,
     and
     \begin{align}
@@ -59,7 +60,7 @@ These are the source calculations in
     % The matrices have shape (A x A) by (C x C); the two supports may differ.
 \end{definition}
 
-\begin{theorem}[Unbiasedness and actual correction-entry covariance]
+\begin{theorem}[Unbiasedness and correction-entry covariance]
     \label{thm:source_unbiased}
     \lean{QICLean.ComplexGaussian.weighted_delta_eq_schmidtOuterProduct}
     \lean{QICLean.ComplexGaussian.sampleAverage_eq_average_sub_delta}
@@ -94,7 +95,6 @@ These are the source calculations in
         \delta_{pr}\delta_{qt}.
         \label{eq:source_entry_covariance}
     \end{align}
-    No normalization of the weight lists is required for these identities.
     These are the unbiasedness and covariance calculations in
     \cite[Equation~(5.6) and Equations~(5.7)--(5.8)]{OpenAI2026PolynomialPEPS}.
     % Source: eq:compression-random-source, eq:compression-gaussian-covariance,
@@ -131,8 +131,6 @@ These are the source calculations in
          & \leq\sum_{\beta\in B}|c_\beta|\lVert A_\beta\rVert_1.
         \label{eq:source_branch_sum}
     \end{align}
-    Taking all $c_\beta=1$ gives the unweighted finite-sum estimate; the
-    empty branch family gives zero.
     These are the trace-norm properties used in the summation leading to
     \cite[Equation~(5.19)]{OpenAI2026PolynomialPEPS}.
     % Source: eq:compression-total-error, 04-compression.tex:540--551.
@@ -169,14 +167,12 @@ These are the source calculations in
     In particular, for finite physical ket and bra registers with
     coordinates $x,y$, let $J_xv=|x\rangle\otimes v$ and
     $J_yw=|y\rangle\otimes w$. These maps are isometries and satisfy
-    \begin{align}
-        J_xAJ_y^\dagger                            & =|x\rangle\langle y|\otimes A,
-        \label{eq:source_matrix_unit}                                               \\
-        \lVert|x\rangle\langle y|\otimes A\rVert_1 & =\lVert A\rVert_1.
-        \label{eq:source_physical_reinsertion}
-    \end{align}
-    The physical registers may differ, and no positivity or Hermiticity
-    assumption on $A$ is required.
+    \begin{tnmath}
+        \begin{align}
+            J_xAJ_y^\dagger & = \tn{ |x\rangle : up & | \\ & A : gate \\ \langle y| : down & | } = |x\rangle\langle y|\otimes A\,, \label{eq:source_matrix_unit} \\
+            \lVert|x\rangle\langle y|\otimes A\rVert_1 & = \lVert A\rVert_1\,. \label{eq:source_physical_reinsertion}
+        \end{align}
+    \end{tnmath}
     This is the reinsertion step following
     \cite[Equation~(5.18)]{OpenAI2026PolynomialPEPS}.
     % Source: eq:compression-one-choice, 04-compression.tex:535--538.
@@ -188,7 +184,9 @@ These are the source calculations in
     Applying left and right trace-norm contraction gives one direction of
     (\ref{eq:source_isometric_insertion}). For the reverse direction,
     apply the adjoint contractions to $KAL^\dagger$ and use
-    $K^\dagger(KAL^\dagger)L=A$.
+    \begin{tnmath}
+        \[ \tn{ K^\dagger & K & A & L^\dagger & L } = \tn{ A }\,. \]
+    \end{tnmath}
     The identities $J_x^\dagger J_x=\Id$ and
     (\ref{eq:source_matrix_unit}) follow by coordinate evaluation.
     Substitute these isometries into (\ref{eq:source_isometric_insertion})
@@ -226,14 +224,11 @@ These are the source calculations in
          & =\kappa\sqrt{p_i\widetilde p_l}\delta_{ii'}\delta_{ll'}.
         \label{eq:source_covariance}
     \end{align}
-    Define
-    \begin{align}
-        Z & =\sum_{i,l}z_{il}\tau^{1/2}O_{li}^{T}\widetilde\tau^{1/2},
-        \label{eq:source_exterior_input}                               \\
-        H & =\sum_{i,l}z_{il}\widetilde\tau^{1/4}O_{li}\tau^{1/4}.
-        \label{eq:source_quarter_sum}
-    \end{align}
-    The transpose is ordinary full transpose, preserving the coefficients.
+    With the coefficients as a matrix $z=(z_{il}):\C^L\to\C^I$ and the ordinary
+    transpose $Z^T$, define $Z$ and $H$ by
+    \begin{tnmath}
+        \begin{equation} Z^T = \tn[trace=y_1, up=U, down=T]{ | & \widetilde\tau^{1/2} \\ z & | \\ O & \\ | & \tau^{1/2} }\,,\qquad H = \tn[trace=y_1, up=U, down=T]{ | & \widetilde\tau^{1/4} \\ z & | \\ O & \\ | & \tau^{1/4} }\,. \label{eq:source_exterior_input} \end{equation}
+    \end{tnmath}
     The functions $\lVert Z\rVert_1$ and $\lVert H\rVert_2$ are integrable,
     and
     \begin{align}
@@ -260,7 +255,11 @@ These are the source calculations in
     $R=\diag(p)\otimes\tau$ and
     $\widetilde R=\diag(\widetilde p)\otimes\widetilde\tau$.
     Their diagonal lists $p_i\tau_t$ and $\widetilde p_l\widetilde\tau_u$
-    sum to one. Entrywise expansion gives the exact block aggregation
+    sum to one. The blocks of
+    \begin{tnmath}
+        \[ \widetilde R^{1/4}OR^{1/4} = \tn[up={L,U},down={I,T}]{ \widetilde p^{1/4} & \widetilde\tau^{1/4} \\ O & \\ p^{1/4} & \tau^{1/4} } \]
+    \end{tnmath}
+    are $(p_i\widetilde p_l)^{1/4}\,\widetilde\tau^{1/4}O_{li}\tau^{1/4}$, so that
     \begin{align}
         \sum_{i,l}\sqrt{p_i\widetilde p_l}
         \lVert\widetilde\tau^{1/4}O_{li}\tau^{1/4}\rVert_2^2
@@ -293,14 +292,13 @@ These are the source calculations in
     Let $\tau,\widetilde\tau$ be nonnegative diagonal trace-one matrices,
     and let $O$ be a contraction between the complete free registers.
     For every positive sample count $k$, define $Z,H$ by
-    (\ref{eq:source_exterior_input}) and (\ref{eq:source_quarter_sum}).
+    (\ref{eq:source_exterior_input}).
     Then $\lVert Z\rVert_1$ is integrable, the second moment of $H$ is
     (\ref{eq:source_block_moment}) with $\kappa=k^{-s}$, and
     \begin{align}
         \mathbb E\lVert Z\rVert_1 & \leq k^{-s/2}.
         \label{eq:source_gaussian_error}
     \end{align}
-    Here the expectation uses the constructed independent Gaussian law.
     This is \cite[Equation~(5.18)]{OpenAI2026PolynomialPEPS}.
     % Source: eq:compression-product-covariance, eq:compression-block-second-moment,
     % eq:compression-dimension-free, eq:compression-one-choice, 04-compression.tex:394--538.
@@ -310,7 +308,7 @@ These are the source calculations in
 
 \begin{proof}\leanok
     \uses{thm:random_gaussian_slots, thm:source_covariance_error}
-    The actual independent Gaussian law supplies the diagonal covariance
+    The independent Gaussian law supplies the diagonal covariance
     (\ref{eq:source_covariance}) with $\kappa=k^{-s}$ and supplies pair-product
     integrability. Normalization of the endpoint lists gives normalization
     of the product lists $p,\widetilde p$.

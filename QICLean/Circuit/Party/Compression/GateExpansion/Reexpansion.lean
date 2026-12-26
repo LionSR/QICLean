@@ -84,14 +84,6 @@ def reexpandGateMaps : {X Y : P → Type} → (c : EffectCircuit X Y) → (lists
   | _, _, PartyCircuit.comp c c', lists, G =>
     (reexpandGateMaps c lists.1 G.1, reexpandGateMaps c' lists.2 G.2)
 
-section Rules
-
-variable {X Y Z : P → Type}
-
-variable [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-
-end Rules
-
 /-- **The circuit of the gate maps does not depend on the gate expansions.** Source: Theorem 5.2,
 `04-compression.tex`, lines 590–598. -/
 theorem evalWithGateMaps_reexpand [Fintype P] : {X Y : P → Type} → [∀ p, Fintype (X p)] →

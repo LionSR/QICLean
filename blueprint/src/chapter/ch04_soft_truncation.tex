@@ -53,8 +53,7 @@ Arad--Landau--Vazirani--Vidick is the following finite logarithmic series
     $h_{m,t}(A)\le t(1+\log m)I$.
 \end{lemma}
 \begin{proof}\leanok
-    Every spectral value of $A$ is nonnegative. Apply the scalar bound
-    at each spectral value and use the order-preserving functional calculus.
+    Apply (\ref{eq:scalar_soft_truncation_log_bound}) to the eigenvalues of $A$.
 \end{proof}
 
 \begin{lemma}[Geometric remainder]
@@ -102,8 +101,7 @@ Arad--Landau--Vazirani--Vidick is the following finite logarithmic series
 
 For a probability spectral measure with exponential moment at most $M$,
 integration gives a mean remainder at most
-$2M\theta^{-1}e^{-\theta m/2}$. Application to a regional Hamiltonian
-requires a bound on that physical exponential moment.
+$2M\theta^{-1}e^{-\theta m/2}$.
 
 
 \begin{lemma}[Monotonicity of soft truncation]
@@ -156,14 +154,11 @@ requires a bound on that physical exponential moment.
         \leq h_{m,t}(A)\leq A.
         \label{eq:matrix_soft_hard_truncation}
     \end{align}
-    Here $\min(A,(t/2)I)$ denotes the function $x\mapsto\min\{x,t/2\}$
-    applied to $A$.
+    Here $\min(A,sI)$ is the function $x\mapsto\min\{x,s\}$ of $A$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:scalar_soft_hard_truncation}
-    The spectrum of $A$ is nonnegative. Apply
-    (\ref{eq:scalar_soft_hard_truncation}) at each spectral value and use
-    order preservation of the functional calculus for this fixed matrix.
+    Apply (\ref{eq:scalar_soft_hard_truncation}) to the eigenvalues of $A$.
 \end{proof}
 
 
@@ -199,8 +194,7 @@ requires a bound on that physical exponential moment.
     \begin{align*}
         c_a(t,m)=t(-1)^a\sum_{j=1}^{m}\frac{\binom ja}{j}.
     \end{align*}
-    Binomial coefficients with $a>j$ are zero. The constant
-    coefficient is retained.
+    Binomial coefficients with $a>j$ are zero.
 \end{definition}
 
 \begin{lemma}[The exact scalar and matrix heat expansion]
@@ -220,12 +214,8 @@ requires a bound on that physical exponential moment.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:soft_truncation_heat_coefficients}
-    Expand each $(1-e^{-x/t})^j$ by the binomial theorem, include
-    the zero binomial terms to give all inner sums the same upper
-    limit, and interchange the two finite sums. The identity
-    $(e^{-x/t})^a=e^{-ax/t}$ identifies the heat times.
-    Continuous functional calculus preserves these finite sums
-    and scalar multiples.
+    Expand each $(1-e^{-x/t})^j$ by the binomial theorem and interchange the two
+    finite sums. The matrix identity is the functional calculus of the scalar one.
 \end{proof}
 
 \begin{lemma}[Absolute coefficient budget]
@@ -246,7 +236,6 @@ requires a bound on that physical exponential moment.
         =t\sum_{j=1}^m\frac{2^j}{j}
         \leq t\sum_{j=1}^m2^j\leq t2^{m+1}.
     \end{align*}
-    The coefficient bound retains the factor $t$.
 \end{proof}
 
 \begin{lemma}[A logarithmic order for an exponential geometric tail]

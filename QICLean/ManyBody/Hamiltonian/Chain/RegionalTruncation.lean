@@ -69,7 +69,7 @@ private theorem norm_sub_half_one_le {n : Type*} [Fintype n] [DecidableEq n]
         norm_num [norm_smul]
       _ ≤ (1 / 2 : ℝ) * 1 :=
         mul_le_mul_of_nonneg_left
-          (IsStarProjection.norm_le _ (IsStarProjection.one (Matrix n n ℂ))) (by norm_num)
+          (IsStarProjection.norm_le (IsStarProjection.one (Matrix n n ℂ))) (by norm_num)
       _ = 1 / 2 := by ring
   exact hb.trans (by simpa only [norm_neg, max_self] using hnorm)
 
@@ -217,19 +217,19 @@ theorem norm_exp_conjugation_boundary_sum_le
   classical
   intro H
   have hI : H = ∑ i ∈ I, (Φ.restrict (· ∈ I ∪ J)).term i :=
-    (ManyBody.Interaction.partialHamiltonian_restrict_of_forall fun _ hi ↦
+    (ManyBody.LocalInteraction.partialHamiltonian_restrict_of_forall fun _ hi ↦
       Finset.mem_union_left J hi).symm
   have hJ : Φ.partialHamiltonian J = ∑ j ∈ J, (Φ.restrict (· ∈ I ∪ J)).term j :=
-    (ManyBody.Interaction.partialHamiltonian_restrict_of_forall fun _ hj ↦
+    (ManyBody.LocalInteraction.partialHamiltonian_restrict_of_forall fun _ hj ↦
       Finset.mem_union_right I hj).symm
   rw [hI, hJ]
-  exact (Φ.restrict (· ∈ I ∪ J)).norm_exp_conjugation_shift_sum_le I J (k := 2) (g := 2)
+  exact Interaction.norm_exp_conjugation_shift_sum_le (Φ.restrict (· ∈ I ∪ J)) I J (k := 2) (g := 2)
     (fun i ↦ by
-      rw [ManyBody.Interaction.restrict_term]
+      rw [ManyBody.LocalInteraction.restrict_term]
       split_ifs with hi
       exacts [h0 i hi, le_rfl])
     (fun i ↦ by
-      rw [ManyBody.Interaction.restrict_term]
+      rw [ManyBody.LocalInteraction.restrict_term]
       split_ifs with hi
       exacts [h1 i hi, zero_le_one])
     (fun i ↦ by simpa using ManyBody.card_interval_le (L := L) i.val (i.val + 2))

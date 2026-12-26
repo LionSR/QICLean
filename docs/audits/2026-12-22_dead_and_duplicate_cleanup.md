@@ -633,3 +633,15 @@ in `docs/paper-gaps/spwc10_zero_error_capacity.tex`, which closed no dimension a
 users. `Kraus.exists_isTracePreserving_same_zeroError_of_isPositivityImproving` moved from
 `ConfusabilityDualCompression` to `ConfusabilityKrausRankBound`. The removed modules remain in the
 history at commit `fe90125`.
+
+## Spin statements replaced by statements for observable nets
+
+With the generator of flux threading for observable nets (2026-12-25), these spin statements were
+replaced by the statements for a net with localizing expectations and removed:
+
+- `ManyBody.regionExpectation_mul_comm`: `ManyBody.IsLocalExpectation.mul_comm_of_disjoint`.
+- `ManyBody.regionExpectation_mem_of_mem`: `ManyBody.IsLocalExpectation.mem_inter`.
+- `ManyBody.commute_regionExpectation_regionCharge`: `ManyBody.commute_expectation_regionCharge`.
+- `ManyBody.regionShell_mem_supportedOperators`: `ManyBody.regionShell_mem`.
+- `ManyBody.commute_chargeCurrent`: a step in the proof of
+  `ManyBody.exists_localInteraction_regionCharge_sub_localFluctuation`, its only use.

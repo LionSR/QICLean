@@ -16,7 +16,7 @@ region that is a union of blocks, and an operator supported on `T` is supported 
 
 ## Main results
 
-* `ManyBody.regionEntropy_block`: the entropy of a region of the blocked system.
+* `ManyBody.regionEntropy_blockVector`: the entropy of a region of the blocked system.
 * `ManyBody.reindex_blockConfigEquiv_symm_mem_supportedOperators`: supports after blocking.
 -/
 

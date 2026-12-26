@@ -121,7 +121,7 @@ theorem torusBox_subset_torusBox {x : ZMod m × ZMod n} {r s : ℕ} {e : S}
   · simpa using h.2.add hf.2
 
 /-- The number of residues near zero is at most `2r + 1`. -/
-private theorem card_isNear_le [NeZero m] (r : ℕ) (c : ZMod m) :
+theorem card_isNear_le [NeZero m] (r : ℕ) (c : ZMod m) :
     (Finset.univ.filter fun a : ZMod m ↦ IsNear r (a - c)).card ≤ 2 * r + 1 := by
   calc _ ≤ ((Finset.Icc (-r : ℤ) r).image fun k : ℤ ↦ (k : ZMod m) + c).card := by
         refine Finset.card_le_card fun a ha ↦ ?_

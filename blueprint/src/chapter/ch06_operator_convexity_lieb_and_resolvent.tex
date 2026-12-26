@@ -1,4 +1,9 @@
 \section{Lieb concavity theorem}
+\begin{tntensors}
+    \tndeclare{K,K^\dagger}{gate, gray}
+    \tndeclare{A^x}{gate, blue}
+    \tndeclare{B^y,(B^\top)^y}{gate, orange}
+\end{tntensors}
 
 The Lieb concavity theorem is the trace form of the joint operator concavity of
 $(A,B)\mapsto A^x\otimes B^y$ for $x,y\ge0$ with $x+y\le1$.
@@ -51,18 +56,11 @@ $(A,B)\mapsto A^x\otimes B^y$ for $x,y\ge0$ with $x+y\le1$.
     \uses{cor:wolf_cor_5_5_multi_factor}
     By Corollary~\ref{cor:wolf_cor_5_5_multi_factor}(1), applied to $A$ and
     $B^\top$, the map $(A,B)\mapsto A^x\otimes(B^\top)^y$ is jointly operator
-    concave. Pairing with the vectorization of $K^\top$,
-    \begin{align}
-        \left\langle
-            \opvec K^\top,
-            (A^x\otimes(B^\top)^y)\opvec K^\top
-        \right\rangle
-        &= \tr(K^\dagger A^x K B^y),
-        \notag
-    \end{align}
-    expresses the trace functional as the quadratic form of the Kronecker
-    product at that vector. Applying this positive quadratic form to the
-    Loewner inequality gives the concavity of the real part of the trace.
+    concave, and the trace functional is its quadratic form at $\opvec K^\top$:
+    \begin{tnmath}
+        \[ \tn{ \cap & \\ K^\dagger & | \\ A^x & (B^\top)^y \\ K & | \\ \cup & }
+        = \tn[trace]{ K^\dagger : matrix & A^x : matrix & K : matrix & B^y : matrix } = \tr(K^\dagger A^x K B^y). \]
+        \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Variational bound for the Ando--Lieb functional]
@@ -119,7 +117,6 @@ $(A,B)\mapsto A^x\otimes B^y$ for $x,y\ge0$ with $x+y\le1$.
     Evaluate at $X=A_t^{x-1}KB_t^y$, which attains equality in
     (\ref{eq:opconv_lieb_variational}) at the mixed pair, and apply that bound
     at each original pair. This proves (\ref{eq:opconv_lieb_joint_convexity}).
-    The argument includes the exponent and mixing endpoints.
 \end{proof}
 
 \section{Inversion and the Loewner order}

@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.Complex.Liouville
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 /-!
 # Cauchy estimates for the profile of a compactly supported spectral filter

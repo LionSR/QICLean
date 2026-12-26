@@ -124,7 +124,7 @@ theorem exists_interaction_spectralFlow {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ) (
       HasDerivWithinAt (fun s ↦ (Φ s).hamiltonian) (Φ' s).hamiltonian (Set.Icc 0 1) s :=
     HasDerivWithinAt.fun_sum fun i _ ↦ (hI s hs).2.2.2.1 i
   have hH'c : ContinuousOn (fun s ↦ (Φ' s).hamiltonian) (Set.Icc 0 1) :=
-    Interaction.continuousOn_hamiltonian hΦ'c
+    LocalInteraction.continuousOn_hamiltonian hΦ'c
   obtain ⟨U, hU0, hUu, hU, hPU⟩ := exists_spectralFlow (p := 1) le_rfl hδ hH hH' hH'c
     (fun s hs ↦ (hI s hs).2.2.2.2) hPc
   obtain ⟨Ω, hΩc, hΩ⟩ := hgen G Φ Φ' (Set.Icc 0 1)
@@ -173,7 +173,7 @@ theorem exists_quasilocal_spectralFlow {δ : ℝ} (hδ : 0 < δ) (R vR : ℕ) (b
   obtain ⟨b, c, α, hb, hc, hα, hα1, hflow⟩ :=
     exists_interaction_spectralFlow.{uV, uX, uk} hδ R vR b₀ b₁ Kg kg
   obtain ⟨C, hC, hloc⟩ :=
-    exists_norm_propagator_sub_regionExpectation_le.{uV, uX, uk} Kg kg b hc hα hα1
+    exists_norm_propagator_sub_regionExpectation_le.{uV, max uV uX, uk} Kg kg b hc hα hα1
   refine ⟨(b + 1) * C, c, α, by positivity, hc, hα, hα1, ?_⟩
   intro V _ _ X _ _ ι _ T G Φ Φ' β P hI hβ hΦ'c hPc
   obtain ⟨U, Ω, β', ⟨hU0, hU⟩, ⟨hΩc, hΩ, hdecay⟩, hsymm, -⟩ := hflow G Φ Φ' β P hI hβ hΦ'c hPc

@@ -1,29 +1,60 @@
 \section{Hierarchical window energies, closing links and edge partitions}
 \label{sec:hierarchy_energy}
 
-In hierarchical low-energy constructions, a Hermitian operator is partitioned
-across scales or edges, and the energy of a state approximated by window
-projections or a closing-link window is tracked by telescoping sums and
-rank-trace counts \cite{Arad2016RigorousRG,Hastings2007AreaLaw}.
+In hierarchical low-energy constructions, a Hamiltonian is assembled along a
+binary tree of blocks, and the vectors kept by the spectral windows of all
+joining terms have an energy close to that of a reference vector
+\cite{Arad2016RigorousRG,Hastings2007AreaLaw}. All matrices act on one
+finite-dimensional complex Hilbert space.
 
-\begin{definition}[Hierarchical level sums and nearby-vector energy bounds]
+\begin{definition}[Sums over the binary tree of blocks]
     \label{def:hierarchy_sum_and_levels}
     \lean{Matrix.hierarchySum,
         Matrix.hierarchySum_zero,
         Matrix.hierarchySum_succ,
         Matrix.map_hierarchySum,
-        Matrix.hierarchySum_one,
-        Matrix.exists_mem_range_re_inner_sum_le_add,
+        Matrix.hierarchySum_one}
+    \leanok
+    Let $f(m,k)$, $m,k\ge0$, be elements of an additive commutative monoid.
+    The hierarchy sum below block $k$ of level $m$ is defined by
+    \begin{align}
+        \Sigma_0f(k)     & =0, &
+        \Sigma_{m+1}f(k) & =f(m,k)+\Sigma_mf(2k)+\Sigma_mf(2k+1).
+        \label{eq:hierarchy_sum}
+    \end{align}
+    For three levels, $\Sigma_3f(0)$ is the sum over the nodes of the tree
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.6]{ \wire (4.5,3), (2.5,2) \\ \wire (4.5,3), (6.5,2) \\ \wire (2.5,2), (1.5,1) \\ \wire (2.5,2), (3.5,1) \\ \wire (6.5,2), (5.5,1) \\ \wire (6.5,2), (7.5,1) \\ : point \at (4.5,3), (2.5,2), (6.5,2), (1.5,1), (3.5,1), (5.5,1), (7.5,1) \\ f(2,0) : text \at (4.5,3.35) \\ f(1,0) : text \at (1.65,2.15) \\ f(1,1) : text \at (7.35,2.15) \\ f(0,0) : text \at (1.5,.6) \\ f(0,1) : text \at (3.5,.6) \\ f(0,2) : text \at (5.5,.6) \\ f(0,3) : text \at (7.5,.6) }\,. \]
+    \end{tnmath}
+    It commutes with additive homomorphisms, $g(\Sigma_mf(k))=\Sigma_m(g\circ f)(k)$,
+    and for the constant family $f=1$ of natural numbers it equals $2^m-1$.
+\end{definition}
+
+\begin{lemma}[Energies of nearby vectors]
+    \label{lem:nearby_vector_energy_overlap}
+    \lean{Matrix.exists_mem_range_re_inner_sum_le_add,
         Matrix.nearby_unit_vector_energy_and_overlap_bounds}
     \leanok
-    For a sequence of elements $(T_k)$ in an additive commutative monoid,
-    their $L$-level hierarchy sum is $\sum_{k=0}^{L-1}T_k$, satisfying the
-    standard zero, successor, unit-length, and additive-homomorphism
-    identities. Given a Hermitian sum whose projection onto a subspace admits
-    a low-energy witness, there exists a unit vector in the range attaining
-    the additive energy bound, and any unit vector close to a low-energy
-    vector inherits explicit energy and ground-state overlap bounds.
-\end{definition}
+    \begin{enumerate}
+        \item Let $Q$ be an orthogonal projection, let $\Psi$ be a unit vector
+              with $\|\Psi-Q\Psi\|\le b<1$, and let $M=\sum_{i=1}^NM_i$ with
+              $\|M_i\|\le J$. Then there is a unit vector $\varphi$ with
+              $Q\varphi=\varphi$ and
+              $\operatorname{Re}\langle\varphi,M\varphi\rangle
+                  \le\operatorname{Re}\langle\Psi,M\Psi\rangle+4NJb$.
+        \item Let $\Gamma,v,v'$ be unit vectors with $\|v'-v\|\le\zeta$, let
+              $\operatorname{Re}\langle v,Hv\rangle\le E$ and
+              $|\langle\Gamma,v\rangle|\ge a$. Then
+              $\operatorname{Re}\langle v',Hv'\rangle\le E+2\|H\|\zeta$ and
+              $|\langle\Gamma,v'\rangle|\ge a-\zeta$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    For unit vectors the expectations of $H$ in $v$ and $v'$ differ by at most
+    $2\|H\|\|v'-v\|$, and $|\langle\Gamma,v-v'\rangle|\le\|v-v'\|$; this is the
+    second part. For the first, $Q\Psi\ne0$ since $b<1$; its normalization is
+    at distance at most $2b$ from $\Psi$, and $\|M\|\le NJ$.
+\end{proof}
 
 \begin{theorem}[Window-projection and closing-link hierarchical energy bounds]
     \label{thm:hierarchy_energy_and_closing_link}
@@ -40,32 +71,107 @@ rank-trace counts \cite{Arad2016RigorousRG,Hastings2007AreaLaw}.
         Matrix.card_le_two_mul_re_trace_of_approximation}
     \leanok
     \uses{def:hierarchy_sum_and_levels}
-    Let $A$ be a Hermitian matrix and $v$ a unit vector.
+    For a Hermitian $A$, $c\in\mathbb R$ and $x\ge0$, let $\Pi_{c,x}(A)$ be the
+    spectral projection of $A$ onto $[c-x,c+x]$, and for an orthogonal
+    projection $Q$ put $\Pi^Q_{c,x}(A)=Q\,\Pi_{c,x}(QAQ)$.
     \begin{enumerate}
-        \item Approximating $A$ on a window projection or compressed window
-              projection perturbs $\operatorname{Re}\langle v,Av\rangle$ by
-              at most the operator-norm residual times the complementary
-              projection defect; summing over $L$ hierarchy levels bounds the
-              total hierarchy expectation and yields a trace count bound for
-              orthonormal families of low-energy states.
-        \item Adding a closing-link term whose window approximation controls
-              the boundary norm error preserves both the additive energy
-              bound and the factor-of-two trace count bound.
-        \item For any two unit vectors or Hermitian operators within an
-              explicit norm tolerance, the difference of real expectations is
-              bounded by the norm discrepancy, transferring the trace count
-              bound to the approximating operator.
+        \item If $\Pi_{c,x}(A)\varphi=\varphi$, or if
+              $\Pi^Q_{c,x}(A)\varphi=\varphi$, then
+              $|\operatorname{Re}\langle\varphi,A\varphi\rangle-c\|\varphi\|^2|
+                  \le x\|\varphi\|^2$. In the second case also $Q\varphi=\varphi$.
+        \item Let $M(m,k)$ be Hermitian, $c(m,k)$ real and $x(m)\ge0$ for
+              $m,k\ge0$. Put $P_0(k)=I$ and
+              \begin{align}
+                  P_{m+1}(k)=\Pi^{Q}_{c(m,k),x(m)}(M(m,k)),
+                  \qquad Q=P_m(2k)P_m(2k+1),
+                  \label{eq:hierarchy_projections}
+              \end{align}
+              and suppose that $P_m(2k)$ and $P_m(2k+1)$ always commute. If
+              $P_m(k)\varphi=\varphi$, then
+              \begin{align}
+                  \bigl|\operatorname{Re}\langle\varphi,\Sigma_mM(k)\varphi\rangle
+                  -\Sigma_mc(k)\|\varphi\|^2\bigr|\le\Sigma_mx(k)\|\varphi\|^2,
+                  \label{eq:hierarchy_energy_window}
+              \end{align}
+              where $x$ is regarded as independent of $k$. In particular, if
+              $\Psi$ is a vector,
+              $c(m,k)=\operatorname{Re}\langle\Psi,M(m,k)\Psi\rangle$ and
+              $\|\varphi\|=1$, then
+              $\operatorname{Re}\langle\varphi,\Sigma_mM(k)\varphi\rangle
+                  \le\operatorname{Re}\langle\Psi,\Sigma_mM(k)\Psi\rangle
+                  +\Sigma_mx(k)$.
+        \item With these $P$, $M$, $x$ and $c(m,k)=\operatorname{Re}\langle\Psi,M(m,k)\Psi\rangle$,
+              let $W$ be Hermitian, $x_W\ge0$, and
+              $P^W=\Pi^{P_h(0)}_{c_W,x_W}(W)$ with
+              $c_W=\operatorname{Re}\langle\Psi,W\Psi\rangle$. If $\|\varphi\|=1$
+              and $P^W\varphi=\varphi$, then, with $T=\Sigma_hM(0)+W$,
+              $\operatorname{Re}\langle\varphi,T\varphi\rangle
+                  \le\operatorname{Re}\langle\Psi,T\Psi\rangle
+                  +\Sigma_hx(0)+x_W$.
+        \item Let $P_*$ be an orthogonal projection, $\Delta>0$, and let
+              $T$ satisfy
+              \begin{align}
+                  \operatorname{Re}\langle v,Tv\rangle-E_0\|v\|^2
+                  \ge\Delta(\|v\|^2-\langle v,P_*v\rangle)
+                  \label{eq:hierarchy_gap}
+              \end{align}
+              for every vector $v$. If $T=\Sigma_hM(0)$ and
+              $\operatorname{Re}\langle\Psi,T\Psi\rangle+\Sigma_hx(0)
+                  \le E_0+\Delta/2$, then every finite orthonormal family of
+              vectors fixed by $P_h(0)$ has at most $2\operatorname{tr}P_*$
+              members. The same holds for $T=\Sigma_hM(0)+W$ and vectors fixed
+              by $P^W$ if $\operatorname{Re}\langle\Psi,T\Psi\rangle+\Sigma_hx(0)+x_W
+                  \le E_0+\Delta/2$.
+        \item In the setting of~(\ref{eq:hierarchy_projections}), with
+              arbitrary real centres $c(m,k)$, $c_W$ and with $x(m)>0$, let
+              $\psi$ be a unit vector such that every
+              $D=M(m,k)-c(m,k)I$, and also $D=W-c_WI$, satisfies
+              $\|D\psi\|\le\varepsilon$ and $\|D\|\le K$. Then
+              $\Pi^{P_h(0)}_{c_W,x(h)}(W)$ is an orthogonal projection and
+              \begin{align}
+                  \|\psi-\Pi^{P_h(0)}_{c_W,x(h)}(W)\psi\| & \le D_{h+1},\notag \\
+                  D_0=0,\qquad
+                  D_{m+1}                                 & =\Bigl(2D_m^2
+                  +\Bigl(\frac{\varepsilon+2KD_m}{x(m)}\Bigr)^2\Bigr)^{1/2}.
+                  \label{eq:hierarchy_deficiency}
+              \end{align}
+        \item For all matrices $H,T$ and vectors $v$,
+              $|\operatorname{Re}\langle v,Hv\rangle-\operatorname{Re}\langle v,Tv\rangle|
+                  \le\|H-T\|\|v\|^2$; for a unit vector and
+              $\|H-T\|\le\delta$ this is at most $\delta$. Suppose
+              that~(\ref{eq:hierarchy_gap}) holds with $H$ in place of $T$,
+              that $\|\Psi\|=1$, $\operatorname{Re}\langle\Psi,H\Psi\rangle=E_0$,
+              $\|H-T\|\le\delta$ and $2\delta+\eta\le\Delta/2$. Then every finite
+              orthonormal family of vectors $\varphi$ with
+              $\operatorname{Re}\langle\varphi,T\varphi\rangle
+                  \le\operatorname{Re}\langle\Psi,T\Psi\rangle+\eta$ has at most
+              $2\operatorname{tr}P_*$ members.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    Decompose the quadratic form along the window projection and its
-    complement using Cauchy--Schwarz and operator-norm submultiplicativity.
-    Summing level by level bounds the hierarchical sum and the closing-link
-    addition, and summing over an orthonormal family of unit vectors converts
-    individual energy bounds into a trace lower bound.
+    On the range of $\Pi_{c,x}(A)$ the operator $A-cI$ has norm at most $x$.
+    A vector fixed by $\Pi^Q_{c,x}(A)$ lies in the range of $Q$, where the
+    forms of $A$ and $QAQ$ agree. A vector fixed by $P_{m+1}(k)$ is
+    therefore fixed by the commuting projections $P_m(2k)$ and $P_m(2k+1)$;
+    add the window estimate for $M(m,k)$ to the two estimates of the lower
+    level given by induction on $m$. The closing term adds one more window.
+
+    A unit vector $\varphi$ with
+    $\operatorname{Re}\langle\varphi,T\varphi\rangle\le E_0+\Delta/2$ satisfies
+    $\langle\varphi,P_*\varphi\rangle\ge1/2$ by~(\ref{eq:hierarchy_gap}).
+    Summing over an orthonormal family gives at most $2\operatorname{tr}P_*$
+    members. Under $\|H-T\|\le\delta$, the energies of $\varphi$ and of $\Psi$
+    each change by at most $\delta$, which costs $2\delta$.
+
+    For~(\ref{eq:hierarchy_deficiency}), each of the two commuting block
+    projections of level $m$ moves $\psi$ by at most $D_m$, so their product
+    loses at most $2D_m^2$ in squared norm. Compressing by them
+    changes the residual $\varepsilon$ to at most $\varepsilon+2KD_m$, and
+    Chebyshev's inequality bounds the loss outside a window of radius $x(m)$
+    by the quotient. The two losses are orthogonal.
 \end{proof}
 
-\begin{lemma}[Edge partitions of finite Hermitian sums]
+\begin{lemma}[Edge partitions of finite sums]
     \label{lem:hierarchy_edge_partition}
     \lean{Matrix.edgePartition,
         Matrix.sum_edgePartition,
@@ -76,16 +182,24 @@ rank-trace counts \cite{Arad2016RigorousRG,Hastings2007AreaLaw}.
         Matrix.centeredNorm_edgePartition_le,
         Matrix.centeredNorm_edgePartition_le_two_mul}
     \leanok
-    Given a finite family of Hermitian matrices $(H_e)$ indexed by edges and
-    a partition of the edge set into blocks, summing $H_e$ over each block
-    defines an edge partition whose total sum equals $\sum_e H_e$. Each block
-    is Hermitian, its operator norm is bounded by the sum of the norms of its
-    edges, subtracting scalar shifts centers each block compatibly with the
-    partition, and both the residual norm and centered operator norm satisfy
-    the corresponding triangle-inequality bounds.
+    Let $(a_i)_{i\in I}$ be a finite family of matrices, let $f:I\to B$ be a
+    map to a finite set, and put $a^f_j=\sum_{f(i)=j}a_i$ for $j\in B$. Then
+    $\sum_ja^f_j=\sum_ia_i$, and every $a^f_j$ is Hermitian if all $a_i$ are.
+    For a vector $\psi$ put
+    $\mathring a=a-\operatorname{Re}\langle\psi,a\psi\rangle I$. Then
+    $\mathring{(a^f_j)}=\sum_{f(i)=j}\mathring a_i$. If
+    $\|a_i\|\le J$, $\|\mathring a_i\psi\|\le\varepsilon$, or
+    $\|\mathring a_i\|\le K$ for all $i\in I$, then respectively
+    \begin{align}
+        \|a^f_j\|                  & \le|I|J,           &
+        \|\mathring{(a^f_j)}\psi\| & \le|I|\varepsilon, &
+        \|\mathring{(a^f_j)}\|     & \le|I|K.
+    \end{align}
+    If $\|\psi\|=1$ and $\|a_i\|\le J$ for all $i$, then
+    $\|\mathring{(a^f_j)}\|\le2|I|J$.
 \end{lemma}
 \begin{proof}\leanok
-    The partition sum identity follows from decomposing a finite sum over a
-    disjoint union of subsets. Hermiticity, centering, and operator-norm
-    bounds follow termwise from the triangle inequality.
+    The sets $f^{-1}(j)$ partition $I$, and the expectation in $\psi$ is
+    additive. Each bound is the triangle inequality for a sum of at most $|I|$
+    terms; for the last one, $\|\mathring a_i\|\le2\|a_i\|$.
 \end{proof}

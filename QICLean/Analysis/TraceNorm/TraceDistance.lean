@@ -27,8 +27,7 @@ distance under partial traces.
 ## Main results
 
 * `Matrix.traceDistance_eq_traceNorm`: `δ(ρ, σ) = ½ ‖ρ - σ‖₁` on `Fin D`.
-* `Matrix.re_trace_posPart_eq_traceDistance`,
-  `Matrix.re_trace_negPart_eq_traceDistance`: `tr (ρ - σ)^± = δ(ρ, σ)` for
+* `Matrix.re_trace_posPart_eq_traceDistance`: `tr (ρ - σ)^+ = δ(ρ, σ)` for
   Hermitian matrices of equal trace.
 * `Matrix.traceDistance_le_one`: `δ(ρ, σ) ≤ 1` for states.
 * `Matrix.traceDistance_partialTraceRight_le`: the partial trace does not

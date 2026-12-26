@@ -34,9 +34,8 @@
          & =\inf\mathcal V_{\alpha,\varepsilon}(\rho).\label{eq:smooth_renyi_infimum}
     \end{align}
     Here $\|\cdot\|_1$ is the full trace norm. The source
-    \cite{SchuchWolfVerstraeteCirac2007} writes a minimum. Whenever the
-    infimum is attained, the two values agree. The witness theorem below
-    does not assume attainment.
+    \cite{SchuchWolfVerstraeteCirac2007} writes a minimum, which agrees with
+    the infimum whenever it is attained.
     % The source's minimum-attainment assertion is not formalized here.
     % At order zero the relevant argument uses lower semicontinuity of rank.
 \end{definition}
@@ -93,7 +92,6 @@
 \begin{proof}
     \leanok
     \uses{thm:renyi_smoothing_self_witness}
-    The set of admissible entropy values is nonempty. If none of its
-    elements were below $T$, then $T$ would be a lower bound, contradicting
-    $\inf\mathcal V_{\alpha,\varepsilon}(\rho)<T$.
+    The set $\mathcal V_{\alpha,\varepsilon}(\rho)$ is nonempty, so $T$ is not
+    a lower bound for it.
 \end{proof}

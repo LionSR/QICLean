@@ -436,139 +436,6 @@ end
 
 end IsPositiveMap
 
-/-- **Wolf Theorem 6.3, Perron pair from the lower maximizer.**
-
-An irreducible positive map on a nonzero matrix algebra has a density matrix
-`X > 0` and a real `r ≥ 0` such that `T X = r X`.  Moreover, `r` is the largest
-lower Collatz--Wielandt feasible value.
-
-The proof follows Wolf's Equation (6.31).  If the residual at a lower
-maximizer were nonzero, the growth condition of Theorem 6.2 would make both
-the transformed maximizer and transformed residual positive definite.  A
-small positive multiple of the former could then be subtracted from the
-latter, producing a strictly larger feasible value. -/
-theorem exists_posDef_eigenvector_of_irreducible_positive [NeZero D]
-    (T : Mat →ₗ[ℂ] Mat) (hT : IsPositiveMap T) (hIrr : IsIrreducibleMap T) :
-    ∃ X : Mat, ∃ r : ℝ,
-      X ∈ densityMatrices D ∧ 0 ≤ r ∧ X.PosDef ∧ T X = (r : ℂ) • X ∧
-        ∀ Y : Mat, ∀ a : ℝ, LowerCollatzWielandtFeasible T Y a → a ≤ r := by
-  obtain ⟨X, r, hr, hXr, hmax⟩ := exists_lowerCollatzWielandt_maximizer T hT
-  have hX_ne : X ≠ 0 := by
-    intro hXzero
-    have htrace := hXr.1.2
-    rw [hXzero, Matrix.trace_zero] at htrace
-    norm_num at htrace
-  let A : Mat := T X - (r : ℂ) • X
-  have hA : A.PosSemidef := hXr.2
-  have hA_zero : A = 0 := by
-    by_contra hA_ne
-    let S : Module.End ℂ Mat := (LinearMap.id + T) ^ (D - 1)
-    have hSX : (S X).PosDef := by
-      simpa [S] using growth_posDef_of_irreducible T hT hIrr X hXr.1.1 hX_ne
-    have hSA : (S A).PosDef := by
-      simpa [S] using growth_posDef_of_irreducible T hT hIrr A hA hA_ne
-    have hEq31 : S A = T (S X) - (r : ℂ) • S X := by
-      simpa [S, A] using
-        idPlus_pow_apply_map_sub_smul T X (r : ℂ) (D - 1)
-    let t : ℝ := (Matrix.trace (S X)).re
-    have ht : 0 < t := by
-      exact (Complex.lt_def.mp hSX.trace_pos).1
-    have htraceSX : Matrix.trace (S X) = (t : ℂ) := by
-      apply Complex.ext
-      · simp [t]
-      · simpa using (Complex.nonneg_iff.mp hSX.posSemidef.trace_nonneg).2.symm
-    let s : ℝ := t⁻¹
-    let Y : Mat := (s : ℂ) • S X
-    have hs_nonneg : (0 : ℂ) ≤ (s : ℂ) := by
-      exact_mod_cast inv_nonneg.mpr ht.le
-    have hYpsd : Y.PosSemidef := hSX.posSemidef.smul hs_nonneg
-    have hYtrace : Matrix.trace Y = 1 := by
-      change Matrix.trace ((t⁻¹ : ℝ) • S X) = 1
-      rw [Matrix.trace_smul, htraceSX]
-      rw [Complex.real_smul]
-      norm_cast
-      exact inv_mul_cancel₀ ht.ne'
-    let μ : ℝ := minEigenvalue hSA.isHermitian
-    have hμ : 0 < μ := minEigenvalue_pos_of_posDef hSA.isHermitian hSA
-    have hSA_mu : (S A - (μ : ℂ) • (1 : Mat)).PosSemidef := by
-      simpa [μ] using sub_minEigenvalue_smul_one_posSemidef hSA.isHermitian
-    have htrace_gap : ((t : ℂ) • (1 : Mat) - S X).PosSemidef := by
-      simpa [htraceSX] using hSX.posSemidef.trace_smul_one_sub_self_posSemidef
-    let δ : ℝ := μ / t
-    have hδ : 0 < δ := div_pos hμ ht
-    have hδ_nonneg : (0 : ℂ) ≤ (δ : ℂ) := by exact_mod_cast hδ.le
-    have hδt : (δ : ℂ) * (t : ℂ) = (μ : ℂ) := by
-      exact_mod_cast div_mul_cancel₀ μ ht.ne'
-    have hscaled_gap := htrace_gap.smul hδ_nonneg
-    have hSA_delta : (S A - (δ : ℂ) • S X).PosSemidef := by
-      have heq :
-          (S A - (μ : ℂ) • (1 : Mat)) +
-              (δ : ℂ) • ((t : ℂ) • (1 : Mat) - S X) =
-            S A - (δ : ℂ) • S X := by
-        rw [smul_sub, smul_smul, hδt]
-        module
-      rw [← heq]
-      exact hSA_mu.add hscaled_gap
-    have hres_unscaled :
-        T (S X) - ((r + δ : ℝ) : ℂ) • S X =
-          S A - (δ : ℂ) • S X := by
-      calc
-        T (S X) - ((r + δ : ℝ) : ℂ) • S X =
-            (T (S X) - (r : ℂ) • S X) - (δ : ℂ) • S X := by
-              push_cast
-              module
-        _ = S A - (δ : ℂ) • S X := by rw [← hEq31]
-    have hYresidual :
-        (T Y - ((r + δ : ℝ) : ℂ) • Y).PosSemidef := by
-      have hscaled := hSA_delta.smul hs_nonneg
-      have heq :
-          T Y - ((r + δ : ℝ) : ℂ) • Y =
-            (s : ℂ) • (S A - (δ : ℂ) • S X) := by
-        calc
-          T Y - ((r + δ : ℝ) : ℂ) • Y =
-              (s : ℂ) •
-                (T (S X) - ((r + δ : ℝ) : ℂ) • S X) := by
-                  simp only [Y, map_smul]
-                  module
-          _ = (s : ℂ) • (S A - (δ : ℂ) • S X) := by rw [hres_unscaled]
-      rw [heq]
-      exact hscaled
-    have hYfeasible : LowerCollatzWielandtFeasible T Y (r + δ) :=
-      ⟨⟨hYpsd, hYtrace⟩, hYresidual⟩
-    exact (not_lt_of_ge (hmax Y (r + δ) hYfeasible)) (lt_add_of_pos_right r hδ)
-  have hEig : T X = (r : ℂ) • X := by
-    apply sub_eq_zero.mp
-    simpa [A] using hA_zero
-  have hXpd : X.PosDef :=
-    posDef_of_posSemidef_eigenvector_irreducible
-      T hT hIrr X (r : ℂ) hXr.1.1 hX_ne hEig
-  exact ⟨X, r, hXr.1, hr, hXpd, hEig, hmax⟩
-
-/-- **Wolf Theorem 6.3, nonzero-map form.**
-
-If the irreducible positive map is nonzero, the Perron value supplied by
-`exists_posDef_eigenvector_of_irreducible_positive` is strictly positive.
-The explicit hypothesis is necessary in dimension one: the zero map on
-`M₁(ℂ)` is irreducible under Wolf's projection definition, but its only
-eigenvalue is zero. -/
-theorem exists_posDef_eigenvector_of_irreducible_positive_of_ne_zero [NeZero D]
-    (T : Mat →ₗ[ℂ] Mat) (hT : IsPositiveMap T) (hIrr : IsIrreducibleMap T)
-    (hT_ne : T ≠ 0) :
-    ∃ X : Mat, ∃ r : ℝ,
-      X ∈ densityMatrices D ∧ 0 < r ∧ X.PosDef ∧ T X = (r : ℂ) • X ∧
-        ∀ Y : Mat, ∀ a : ℝ, LowerCollatzWielandtFeasible T Y a → a ≤ r := by
-  obtain ⟨X, r, hX, hr, hXpd, hEig, hmax⟩ :=
-    exists_posDef_eigenvector_of_irreducible_positive T hT hIrr
-  have hrpos : 0 < r := by
-    apply lt_of_le_of_ne hr
-    intro hzero
-    apply hT_ne
-    apply hT.eq_zero_of_map_posDef_eq_zero hXpd
-    simpa [hzero.symm] using hEig
-  exact ⟨X, r, hX, hrpos, hXpd, hEig, hmax⟩
-
-/-! ## Wolf Equation (6.32): one-dimensional Perron eigenspace -/
-
 /-- **Critical scalar lemma for Perron–Frobenius uniqueness**:
 Given two PosDef matrices `ρ` and `σ`, there exists a positive scalar `c₀` such that
 `σ - c₀ • ρ` is PSD but **not** PosDef. This is the key linear-algebraic ingredient
@@ -627,6 +494,74 @@ lemma exists_critical_scalar [Nonempty (Fin D)]
   · rw [h_key]
     intro h_pd
     exact hHc_not_pd ((Matrix.IsUnit.posDef_star_right_conjugate_iff hS_unit).mp h_pd)
+
+/-- **Wolf Theorem 6.3, Perron pair from the lower maximizer.**
+
+An irreducible positive map on a nonzero matrix algebra has a density matrix
+`X > 0` and a real `r ≥ 0` such that `T X = r X`.  Moreover, `r` is the largest
+lower Collatz--Wielandt feasible value.
+
+The proof follows Wolf's Equation (6.31).  If the residual at a lower
+maximizer were nonzero, the growth condition of Theorem 6.2 would make both
+the transformed maximizer and transformed residual positive definite.  A
+small positive multiple of the former could then be subtracted from the
+latter, producing a strictly larger feasible value. -/
+theorem exists_posDef_eigenvector_of_irreducible_positive [NeZero D]
+    (T : Mat →ₗ[ℂ] Mat) (hT : IsPositiveMap T) (hIrr : IsIrreducibleMap T) :
+    ∃ X : Mat, ∃ r : ℝ,
+      X ∈ densityMatrices D ∧ 0 ≤ r ∧ X.PosDef ∧ T X = (r : ℂ) • X ∧
+        ∀ Y : Mat, ∀ a : ℝ, LowerCollatzWielandtFeasible T Y a → a ≤ r := by
+  obtain ⟨X, r, hr, hXr, hmax⟩ := exists_lowerCollatzWielandt_maximizer T hT
+  have hX_ne : X ≠ 0 := by
+    rintro rfl
+    simpa using hXr.1.2
+  have hEig : T X = (r : ℂ) • X := by
+    rw [← sub_eq_zero]
+    by_contra hA
+    -- Growth makes `S X` and `S (T X - r X) = T (S X) - r S X` positive definite.
+    have hSX := growth_posDef_of_irreducible T hT hIrr X hXr.1.1 hX_ne
+    have hSA := growth_posDef_of_irreducible T hT hIrr _ hXr.2 hA
+    dsimp only at hSX hSA
+    rw [idPlus_pow_apply_map_sub_smul] at hSA
+    set Z := ((LinearMap.id + T : Module.End ℂ Mat) ^ (D - 1)) X
+    obtain ⟨δ, hδ, hZδ, -⟩ := exists_critical_scalar hSX hSA
+    -- So `r + δ` is feasible at the normalization of `S X`.
+    have ht : 0 ≤ Z.trace⁻¹ := inv_nonneg.2 hSX.posSemidef.trace_nonneg
+    refine (lt_add_of_pos_right r hδ).not_ge (hmax (Z.trace⁻¹ • Z) (r + δ)
+      ⟨⟨hSX.posSemidef.smul ht, ?_⟩, ?_⟩)
+    · rw [trace_smul, smul_eq_mul, inv_mul_cancel₀ hSX.trace_pos.ne']
+    · convert hZδ.smul ht using 1
+      rw [map_smul]
+      push_cast
+      module
+  exact ⟨X, r, hXr.1, hr,
+    posDef_of_posSemidef_eigenvector_irreducible T hT hIrr X (r : ℂ) hXr.1.1 hX_ne hEig,
+    hEig, hmax⟩
+
+/-- **Wolf Theorem 6.3, nonzero-map form.**
+
+If the irreducible positive map is nonzero, the Perron value supplied by
+`exists_posDef_eigenvector_of_irreducible_positive` is strictly positive.
+The explicit hypothesis is necessary in dimension one: the zero map on
+`M₁(ℂ)` is irreducible under Wolf's projection definition, but its only
+eigenvalue is zero. -/
+theorem exists_posDef_eigenvector_of_irreducible_positive_of_ne_zero [NeZero D]
+    (T : Mat →ₗ[ℂ] Mat) (hT : IsPositiveMap T) (hIrr : IsIrreducibleMap T)
+    (hT_ne : T ≠ 0) :
+    ∃ X : Mat, ∃ r : ℝ,
+      X ∈ densityMatrices D ∧ 0 < r ∧ X.PosDef ∧ T X = (r : ℂ) • X ∧
+        ∀ Y : Mat, ∀ a : ℝ, LowerCollatzWielandtFeasible T Y a → a ≤ r := by
+  obtain ⟨X, r, hX, hr, hXpd, hEig, hmax⟩ :=
+    exists_posDef_eigenvector_of_irreducible_positive T hT hIrr
+  have hrpos : 0 < r := by
+    apply lt_of_le_of_ne hr
+    intro hzero
+    apply hT_ne
+    apply hT.eq_zero_of_map_posDef_eq_zero hXpd
+    simpa [hzero.symm] using hEig
+  exact ⟨X, r, hX, hrpos, hXpd, hEig, hmax⟩
+
+/-! ## Wolf Equation (6.32): one-dimensional Perron eigenspace -/
 
 /-- Two positive-definite fixed points are proportional if every nonzero
 positive-semidefinite fixed point is positive definite. -/

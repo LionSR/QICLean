@@ -190,7 +190,7 @@ theorem exists_hamiltonian_eq_add_crossing (A : Finset V) :
       (Finset.mem_filter.mp hi).2 (mem_crossingTerms.mpr ⟨⟨v, hv, hvA⟩, w, hw, hwA⟩)
   · rw [← Φ.partialHamiltonian_filter_add_filter_not (· ∈ crossingTerms S A),
       Finset.filter_mem_eq_inter, Finset.univ_inter, add_right_comm, add_comm]
-    simp only [partialHamiltonian, rest, Finset.sum_filter_add_sum_filter_not]
+    simp only [LocalInteraction.partialHamiltonian, rest, Finset.sum_filter_add_sum_filter_not]
 
 /-- **The thermal area law for an interaction** (arXiv:0704.3906, eq. `QthermalArea` and the text
 after it). For the Gibbs state of an interaction on any finite family of supports, the mutual

@@ -15,21 +15,21 @@ import QICLean.Channel.KrausMap.KrausAction
 /-!
 # Trace-nonincreasing maps on finite sums of matrix algebras
 
-The canonical block-diagonal extension transfers trace nonincrease and fixed
-product generators from a finite direct sum to a full matrix algebra.  The
-full-matrix product-span theorem then gives trace preservation on the original
-direct sum.  For a trace-preserving endomorphism, the same extension also
-produces a componentwise positive-definite fixed family.
+A positive trace-nonincreasing endomorphism of a full matrix algebra has a
+positive-definite fixed point when products of its fixed points span the identity.
+The canonical block-diagonal extension transfers fixed product generators from a
+finite direct sum to a full matrix algebra.  A trace-preserving positive
+endomorphism of the direct sum therefore has a componentwise positive-definite
+fixed family.
 
 This is the finite-direct-sum form needed for arXiv:1606.00608, Appendix C.4.
 Lines 1974--1980 identify the fixed contraction families, and lines
 1980--1995 place them in the spanning argument.
 
-It also contains the following results.
+## Main results
 
-* `IsPositiveMap.exists_posDef_fixedPoint_of_traceNonincreasing_of_fixed_product_span`,
-  `IsPositiveMap.tracePreserving_of_traceNonincreasing_of_fixed_product_span`: trace preservation
-  from fixed product generators.
+* `IsPositiveMap.exists_posDef_fixedPoint_of_traceNonincreasing_of_fixed_product_span`
+* `Matrix.IsPositiveDirectSumMap.exists_posDef_fixedFamily_of_fixed_product_span`
 -/
 
 @[expose] public section
@@ -37,24 +37,18 @@ It also contains the following results.
 section TraceNonincreasingProductSpan
 
 /-!
-## Trace preservation from fixed product generators
+## Faithful fixed points from fixed product generators
 
-A positive trace-nonincreasing endomorphism is trace preserving when a
+A positive trace-nonincreasing endomorphism has a positive-definite fixed point when a
 positive-length product family of its fixed points spans the identity.  The
 mean-ergodic image of the identity has maximal support among fixed points.
 Every product of fixed generators remains on that support; spanning the
-identity therefore makes the mean-ergodic fixed point faithful.  The positive
-trace-loss functional must then vanish.
+identity therefore makes the mean-ergodic fixed point faithful.
 
 This supplies the channel hypothesis used silently for the transported
 vertical-sector composites in arXiv:1606.00608, Appendix C.4.  Lines
 1974--1980 identify the fixed contraction generators, and lines 1980--1995
 place them in the spanning argument.
-
-### Main results
-
-* `IsPositiveMap.exists_posDef_fixedPoint_of_traceNonincreasing_of_fixed_product_span`
-* `IsPositiveMap.tracePreserving_of_traceNonincreasing_of_fixed_product_span`
 
 ### References
 
@@ -268,53 +262,6 @@ theorem IsPositiveMap.exists_posDef_fixedPoint_of_traceNonincreasing_of_fixed_pr
       _ = Φ ρ := by rw [hΦρ, hρFinFixed]
   exact ⟨ρ, hρ, hρFixed⟩
 
-/-- A positive trace-nonincreasing endomorphism of a finite matrix algebra is
-trace preserving when the identity lies in the span of positive-length
-products of a fixed family.
-
-This coordinate-free finite-index form is obtained from the preceding
-`Fin`-indexed argument by simultaneous matrix reindexing.  In
-arXiv:1606.00608, Appendix C.4, lines 1974--1980 supply the fixed factors to
-which this criterion is applied. -/
-theorem IsPositiveMap.tracePreserving_of_traceNonincreasing_of_fixed_product_span
-    {n J : Type*} [Fintype n] [DecidableEq n]
-    {T : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
-    (hT : IsPositiveMap T) (hTNI : IsTraceNonincreasingMap T)
-    (V : J → Matrix n n ℂ) (L : ℕ) (hL : 0 < L)
-    (hFixed : ∀ j, T (V j) = V j)
-    (hOne : (1 : Matrix n n ℂ) ∈
-      Submodule.span ℂ (Set.range fun x : Fin L → J =>
-        (List.ofFn fun t => V (x t)).prod)) :
-    IsTracePreservingMap T := by
-  obtain ⟨ρ, hρposDef, hρfixed⟩ :=
-    hT.exists_posDef_fixedPoint_of_traceNonincreasing_of_fixed_product_span
-      hTNI V L hL hFixed hOne
-  let gap : Matrix n n ℂ := 1 - Matrix.traceAdjointMap T 1
-  have hAdjointOne : (Matrix.traceAdjointMap T 1).PosSemidef :=
-    IsPositiveMap.traceAdjointMap hT 1 Matrix.PosSemidef.one
-  have hGapHermitian : gap.IsHermitian := by
-    exact Matrix.IsHermitian.sub Matrix.isHermitian_one hAdjointOne.isHermitian
-  have hGap : gap.PosSemidef := by
-    apply Matrix.PosSemidef.of_forall_trace_mul_nonneg hGapHermitian
-    intro X hX
-    have hloss : 0 ≤ Matrix.trace X - Matrix.trace (T X) :=
-      sub_nonneg.mpr (hTNI X hX)
-    simpa only [gap, Matrix.sub_mul, Matrix.trace_sub, Matrix.one_mul,
-      Matrix.trace_traceAdjointMap_mul] using hloss
-  have hGapTrace : Matrix.trace (ρ * gap) = 0 := by
-    calc
-      Matrix.trace (ρ * gap) = Matrix.trace (gap * ρ) := Matrix.trace_mul_comm _ _
-      _ = Matrix.trace ρ - Matrix.trace (T ρ) := by
-        simp only [gap, Matrix.sub_mul, Matrix.trace_sub, Matrix.one_mul,
-          Matrix.trace_traceAdjointMap_mul]
-      _ = 0 := by rw [hρfixed, sub_self]
-  have hGapZero : gap = 0 :=
-    Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hGap hρposDef hGapTrace
-  change 1 - Matrix.traceAdjointMap T 1 = 0 at hGapZero
-  have hAdjointOneEq : Matrix.traceAdjointMap T 1 = 1 :=
-    (sub_eq_zero.mp hGapZero).symm
-  exact isTracePreservingMap_iff_traceAdjointMap_one.mpr hAdjointOneEq
-
 end TraceNonincreasingProductSpan
 
 section TraceNonincreasingDirectSum
@@ -326,98 +273,6 @@ namespace Matrix
 variable {ι : Type*} {n : ι → Type*}
 variable [Fintype ι] [DecidableEq ι]
 variable [(k : ι) → Fintype (n k)] [(k : ι) → DecidableEq (n k)]
-
-/-- The total trace on a finite direct sum of matrix algebras, as a complex
-linear functional. -/
-noncomputable def directSumTraceLinearMap :
-    (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ] ℂ where
-  toFun A := ∑ k, (A k).trace
-  map_add' A B := by simp only [Pi.add_apply, trace_add, Finset.sum_add_distrib]
-  map_smul' c A := by
-    simp only [Pi.smul_apply, trace_smul, RingHom.id_apply, Finset.smul_sum]
-
-/-- A map between two finite direct sums does not increase the total trace of
-a positive family. -/
-def IsTraceNonincreasingBetweenDirectSums
-    {κ : Type*} {m : κ → Type*} [Fintype κ] [(l : κ) → Fintype (m l)]
-    (T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ l, Matrix (m l) (m l) ℂ)) : Prop :=
-  ∀ A, (∀ k, (A k).PosSemidef) →
-    (∑ l, (T A l).trace) ≤ ∑ k, (A k).trace
-
-omit [DecidableEq ι] [(k : ι) → DecidableEq (n k)] in
-/-- Equality of total traces on positive families extends to every family. -/
-theorem isTracePreservingBetweenDirectSums_of_posSemidef
-    {κ : Type*} {m : κ → Type*}
-    [Fintype κ] [(l : κ) → Fintype (m l)]
-    {T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ l, Matrix (m l) (m l) ℂ)}
-    (hT : ∀ A, (∀ k, (A k).PosSemidef) →
-      (∑ l, (T A l).trace) = ∑ k, (A k).trace) :
-    IsTracePreservingDirectSumMap T := by
-  classical
-  let τin : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ] ℂ := directSumTraceLinearMap
-  let τout : (∀ l, Matrix (m l) (m l) ℂ) →ₗ[ℂ] ℂ := directSumTraceLinearMap
-  have h : τout ∘ₗ T = τin := LinearMap.pi_ext' fun k =>
-    Matrix.linearMap_ext_of_posSemidef fun A hA => hT (Pi.single k A) fun l => by
-      rcases eq_or_ne l k with rfl | hl
-      · simpa using hA
-      · simpa [Pi.single_eq_of_ne hl] using PosSemidef.zero
-  exact LinearMap.congr_fun h
-
-omit [DecidableEq ι] [(k : ι) → DecidableEq (n k)] in
-/-- If two positive trace-nonincreasing maps have a trace-preserving square
-composite, then the first map preserves the total trace.
-
-For a positive input, trace nonincrease gives
-`tr(S(T(X))) ≤ tr(T(X)) ≤ tr(X)`, while preservation by the composite makes
-the endpoints equal. -/
-theorem isTracePreservingBetweenDirectSums_of_comp_of_traceNonincreasing
-    {κ : Type*} {m : κ → Type*}
-    [Fintype κ] [(l : κ) → Fintype (m l)]
-    {T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ l, Matrix (m l) (m l) ℂ)}
-    {S : (∀ l, Matrix (m l) (m l) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ)}
-    (hTpos : ∀ A, (∀ k, (A k).PosSemidef) →
-      ∀ l, (T A l).PosSemidef)
-    (hTNI : IsTraceNonincreasingBetweenDirectSums T)
-    (hSNI : IsTraceNonincreasingBetweenDirectSums S)
-    (hComp : IsTracePreservingDirectSumMap (S.comp T)) :
-    IsTracePreservingDirectSumMap T := by
-  apply isTracePreservingBetweenDirectSums_of_posSemidef
-  intro A hA
-  apply le_antisymm (hTNI A hA)
-  rw [← hComp A]
-  exact hSNI (T A) (hTpos A hA)
-
-omit [(k : ι) → DecidableEq (n k)] in
-/-- Trace nonincrease passes to the canonical full-matrix extension. -/
-theorem IsTraceNonincreasingBetweenDirectSums.directSumExtension
-    {T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ)}
-    (hT : IsTraceNonincreasingBetweenDirectSums T) :
-    IsTraceNonincreasingMap (directSumExtension T) := by
-  intro A hA
-  rw [directSumExtension_apply, directSumDiagonalEmbedding_apply, Matrix.trace_blockDiagonal']
-  exact (hT (directSumDiagonalCompression A) fun k =>
-    directSumDiagonalCompression_posSemidef hA k).trans_eq
-      (sum_trace_directSumDiagonalCompression A)
-
-omit [(k : ι) → DecidableEq (n k)] in
-/-- Trace preservation of the full-matrix extension restricts to preservation
-of the total trace on the direct sum. -/
-theorem IsTracePreservingMap.isTracePreservingDirectSumMap_of_extension
-    {T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ)}
-    (hT : IsTracePreservingMap (directSumExtension T)) :
-    IsTracePreservingDirectSumMap T := by
-  intro A
-  have h := hT (directSumDiagonalEmbedding A)
-  rw [directSumExtension_apply, directSumDiagonalCompression_embedding,
-    directSumDiagonalEmbedding_apply, directSumDiagonalEmbedding_apply,
-    Matrix.trace_blockDiagonal', Matrix.trace_blockDiagonal'] at h
-  exact h
 
 /-- The block-diagonal embedding carries identity membership in a span of
 pointwise products to identity membership in the corresponding full-matrix
@@ -472,47 +327,6 @@ private theorem directSumDiagonalEmbedding_one_mem_product_span
       rw [_root_.map_smul]
       exact Submodule.smul_mem productSpan c hX)
     hOne
-
-omit [DecidableEq ι] in
-/-- A positive trace-nonincreasing endomorphism of a finite sum of matrix
-algebras preserves the total trace when the identity family lies in the span
-of positive-length products of fixed families.
-
-The block-diagonal embedding preserves products and the identity, so the
-full-matrix fixed-product criterion applies to the canonical extension.  This
-is the finite-sector form of the channel-hypothesis step in
-arXiv:1606.00608, Appendix C.4.  Lines 1974--1980 supply the fixed
-contraction families; lines 1980--1995 supply their spanning context. -/
-theorem IsPositiveDirectSumMap.tracePreserving_of_traceNonincreasing_of_fixed_product_span
-    {J : Type*}
-    {T : (∀ k, Matrix (n k) (n k) ℂ) →ₗ[ℂ]
-      (∀ k, Matrix (n k) (n k) ℂ)}
-    (hT : IsPositiveDirectSumMap T)
-    (hTNI : IsTraceNonincreasingBetweenDirectSums T)
-    (V : J → (∀ k, Matrix (n k) (n k) ℂ))
-    (L : ℕ) (hL : 0 < L)
-    (hFixed : ∀ j, T (V j) = V j)
-    (hOne : (1 : ∀ k, Matrix (n k) (n k) ℂ) ∈
-      Submodule.span ℂ (Set.range fun x : Fin L → J ↦
-        (List.ofFn fun t ↦ V (x t)).prod)) :
-    IsTracePreservingDirectSumMap T := by
-  classical
-  let E := directSumExtension T
-  let W : J → Matrix ((k : ι) × n k) ((k : ι) × n k) ℂ :=
-    fun j ↦ directSumDiagonalEmbedding (V j)
-  have hEpos : IsPositiveMap E := hT.directSumExtension_isPositiveMap
-  have hETNI : IsTraceNonincreasingMap E := hTNI.directSumExtension
-  have hWFixed (j : J) : E (W j) = W j := by
-    exact (directSumExtension_embedding_eq_self_iff T (V j)).2 (hFixed j)
-  have hOneFull :
-      (1 : Matrix ((k : ι) × n k) ((k : ι) × n k) ℂ) ∈
-        Submodule.span ℂ (Set.range fun x : Fin L → J ↦
-          (List.ofFn fun t ↦ W (x t)).prod) := by
-    simpa only [W] using directSumDiagonalEmbedding_one_mem_product_span V L hOne
-  have hETrace : IsTracePreservingMap E :=
-    hEpos.tracePreserving_of_traceNonincreasing_of_fixed_product_span
-      hETNI W L hL hWFixed hOneFull
-  exact Matrix.IsTracePreservingMap.isTracePreservingDirectSumMap_of_extension hETrace
 
 omit [DecidableEq ι] in
 /-- A positive trace-preserving endomorphism of a finite product of matrix

@@ -87,7 +87,7 @@ theorem norm_gaussianIntertwiner_ground_le (h : ℝ≥0) {H' H : Matrix n n ℂ}
   have hnorm : ‖toEuclideanLin W Ψ‖ ≤ ‖W‖ := by
     simpa only [hΨ, mul_one, EuclideanSpace.equiv,
       PiLp.continuousLinearEquiv_symm_apply, Matrix.toLpLin_apply] using W.l2_opNorm_mulVec Ψ
-  exact (norm_sub_ground_le_of_coefficients hH' hΦ hH'Φ hgap' hΔ h.property
+  exact (norm_sub_ground_le_of_coefficients hH' hΦ hH'Φ hgap' hΔ h.val_nonneg
     hcoeff).trans (mul_le_mul_of_nonneg_left hnorm (Real.exp_pos _).le)
 
 /-- Both ground-vector estimates for the actual Gaussian filter, with the conjugate

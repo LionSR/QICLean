@@ -1,5 +1,9 @@
 \section{Regional entropy and two ordered families}
 
+\begin{tntensors}
+    \tndeclare{\psi}{state, green, wide=2}
+\end{tntensors}
+
 Let $\Lambda$ be a finite set of sites, with a finite local basis $E_v$ at
 site $v$. For $R\subseteq\Lambda$, write $E_R=\prod_{v\in R}E_v$.
 The empty product has one element.
@@ -9,9 +13,10 @@ The empty product has one element.
     \lean{ManyBody.regionMutualInformation}
     \leanok
     \uses{def:von_neumann_entropy, def:sites-regional-state}
-    For a vector $\psi\in\mathbb C^{E_\Lambda}$, identify its coordinates with
-    a coefficient matrix $M_R$ indexed by $E_R\times E_{R^c}$. Define
-    $\rho_R=M_RM_R^\dagger$ and $S_\psi(R)=S(\rho_R)$.
+    For a vector $\psi\in\mathbb C^{E_\Lambda}$, put
+    \begin{tnmath}
+        \[ \rho_R = \tn[trace=y_2]{ \psi : up_1=R & \\ \bar\psi : down & \\ R^c : note, right \on (2,1)..(2,2) }\,, \qquad S_\psi(R)=S(\rho_R). \]
+    \end{tnmath}
     For arbitrary $R,T$, define the entropy combination
     $I_\psi(R:T)=S_\psi(R)+S_\psi(T)-S_\psi(R\cup T)$.
     If $\|\psi\|=1$, each $\rho_R$ has trace one. For disjoint $R,T$,
@@ -28,10 +33,8 @@ The empty product has one element.
     $S_\psi(R^c)=S_\psi(R)$.
 \end{theorem}
 \begin{proof}\leanok
-    The two marginal matrices are $M_RM_R^\dagger$ and
-    $\overline{M_R^\dagger M_R}$, after identifying the double complement
-    with $R$. Cyclic invariance gives the same nonzero eigenvalues for the
-    two Gram matrices, and complex conjugation preserves Hermitian entropy.
+    Let $M_R$ be the matrix of coefficients of $\psi$, indexed by $E_R\times E_{R^c}$. The two marginals are
+    $M_RM_R^\dagger$ and $\overline{M_R^\dagger M_R}$, which have the same nonzero eigenvalues.
 \end{proof}
 
 \begin{theorem}[Regional subadditivity]
@@ -44,9 +47,8 @@ The empty product has one element.
 \end{theorem}
 \begin{proof}\leanok
     Split the reduced state on $R\cup T$ into the two product bases and
-    insert a one-dimensional middle factor. Its two nontrivial marginals
-    are exactly $\rho_R$ and $\rho_T$, by composition of partial traces.
-    Subadditivity with that middle factor proves the inequality.
+    insert a one-dimensional middle factor. By composition of partial traces its two nontrivial marginals
+    are $\rho_R$ and $\rho_T$, and subadditivity with that middle factor applies.
 \end{proof}
 
 \begin{theorem}[Complementary regional matrix as a left partial trace]
@@ -61,52 +63,30 @@ The empty product has one element.
     exterior configurations of $A$ and configurations of $A^c$.
 \end{theorem}
 \begin{proof}\leanok
-    Let $\iota_A\colon E_\Lambda \to E_A \times E_{A^c}$ denote the canonical
-    cut bijection separating sites in $A$ from sites in $A^c$, and let
-    $f\colon E_{(A^c)^c}\to E_A$ and $g\colon E_{A^c}\to E_{A^c}$ be the
-    canonical restrictions identifying exterior configurations of $A^c$ with
-    $E_A$ and configurations on $A^c$ with exterior configurations of $A$. Then
-    $\iota_{A^c}^{-1}(x, z) = \iota_A^{-1}(f(z), g(x))$ for every
-    $x\in E_{A^c}$ and $z\in E_{(A^c)^c}$. Expanding both sides entrywise and
-    reindexing the sum along $f$ gives
-    \begin{align*}
-        \rho_{A^c}(x,y)
-         & = \sum_{z\in E_{(A^c)^c}} \rho\bigl(\iota_{A^c}^{-1}(x,z),\iota_{A^c}^{-1}(y,z)\bigr) \\
-         & = \sum_{w\in E_A} \rho\bigl(\iota_A^{-1}(w,g(x)),\iota_A^{-1}(w,g(y))\bigr)
-        = \bigl(\tr_L(\rho\circ\iota_A^{-1})\bigr)\bigl(g(x),g(y)\bigr).
-    \end{align*}
-\end{proof}
-
-\begin{theorem}[Regional von Neumann entropy respects region equality]
-    \label{thm:region_matrix_entropy_congr_region}
-    \lean{ManyBody.regionMatrix_vonNeumannEntropy_congr_region}
-    \leanok
-    \uses{def:von_neumann_entropy, def:sites_config}
-    For any Hermitian matrix $\rho$ on $\C^{E_\Lambda}$ and equal regions
-    $R=T\subseteq\Lambda$, the reduced matrices satisfy
-    $S(\rho_R)=S(\rho_T)$.
-\end{theorem}
-\begin{proof}\leanok
-    Substitute $R=T$ directly.
+    Both sides close the line of $A$ and leave that of $A^c$ open,
+    \begin{tnmath}
+        \[ \rho_{A^c}(x,y) = \tn[trace=y_1]{ \rho : gate, green, wide=2, up_2=g(x), down_2=g(y) & }\,, \]
+    \end{tnmath}
+    where $g$ identifies configurations on $A^c$ with exterior configurations of $A$. The configurations over which
+    the two sides sum, those on $(A^c)^c$ and on $A$, are identified by restriction.
 \end{proof}
 
 \begin{theorem}[Mixed-state regional subadditivity]
     \label{thm:region_matrix_entropy_subadditivity}
-    \lean{ManyBody.regionMatrix_vonNeumannEntropy_union_le}
+    \lean{ManyBody.regionMatrix_vonNeumannEntropy_union_le,
+        ManyBody.regionMatrix_vonNeumannEntropy_congr_region}
     \leanok
-    \uses{def:von_neumann_entropy, def:sites_config,
-        thm:entropy_subadditivity_trivial_B}
+    \uses{def:von_neumann_entropy, def:sites_config}
     Let $\rho$ be a density matrix on $\C^{E_\Lambda}$ (positive semidefinite
     with $\tr(\rho)=1$) and let $R,T\subseteq\Lambda$ be disjoint regions. Then
     $S(\rho_{R\cup T})\le S(\rho_R)+S(\rho_T)$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:entropy_subadditivity_trivial_B}
+    \uses{thm:mutual_information_nonneg}
     Reindex $\rho_{R\cup T}$ into the product coordinates $E_R\times E_T$. The
     reindexed matrix is positive semidefinite with unit trace, and its right
-    and left partial traces are $\rho_R$ and $\rho_T$. Applying bipartite
-    subadditivity and reindexing invariance of the von Neumann entropy yields
-    $S(\rho_{R\cup T})\le S(\rho_R)+S(\rho_T)$.
+    and left partial traces are $\rho_R$ and $\rho_T$. Bipartite
+    subadditivity applies, and reindexing does not change the entropy.
 \end{proof}
 
 \begin{theorem}[Cut-bipartition quantum mutual information]
@@ -151,8 +131,7 @@ The empty product has one element.
 \begin{proof}\leanok
     Insert the indices in increasing order. The definition of mutual
     information expresses each entropy increment as
-    $S_\psi(X_i)-I_\psi(X_i:B\cup P_i)$. Summing telescopes, also when
-    the index set is empty.
+    $S_\psi(X_i)-I_\psi(X_i:B\cup P_i)$, and the sum telescopes.
 \end{proof}
 
 \begin{theorem}[Two-family entropy cancellation]
@@ -174,8 +153,7 @@ The empty product has one element.
         S_\psi(A)\le S_\psi(D)+\frac12\sum_i\varepsilon_i.
         \notag
     \end{align}
-    This is \cite[Lemma~11.1]{OpenAI2026AreaLaw}. Empty families,
-    empty regions, and varying local dimensions are permitted.
+    This is \cite[Lemma~11.1]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
     Set $A_f=\bigcup_{i\in\mathcal I_f}X_i$,
@@ -189,8 +167,7 @@ The empty product has one element.
          \le S_\psi(D)+T_{1-f}.
         \notag
     \end{align}
-    Adding the two inequalities cancels $T_0$ and $T_1$.
-    Dividing by two gives the asserted constant.
+    Adding the two inequalities cancels $T_0$ and $T_1$; divide by two.
 \end{proof}
 
 \begin{definition}[Regional conditional information]
@@ -198,7 +175,7 @@ The empty product has one element.
     \lean{ManyBody.conditionalMutualInformation}
     \leanok
     \uses{def:finite_product_regional_entropy}
-    For regional subsystems define the entropy expression
+    For regions $X,C,Z$ put
     \begin{align}
         I_\psi(X:C\mid Z)
         &=S_\psi(X\cup Z)+S_\psi(C\cup Z)-S_\psi(Z)-S_\psi(X\cup C\cup Z).
@@ -266,7 +243,7 @@ The empty product has one element.
          & \le I_\psi(B:C)+\sum_{i\in S}c_i.
         \notag
     \end{align}
-    The vector need not be normalized, and the regions may overlap.
+    The regions may overlap.
     This is the finite summation used in the proof of
     \cite[Proposition~3.4]{OpenAI2026PolynomialPEPS}.
 \end{theorem}

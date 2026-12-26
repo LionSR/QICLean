@@ -57,15 +57,6 @@ namespace ManyBody
 variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Fintype (X v)]
   [∀ v, DecidableEq (X v)]
 
-/-- On disjoint regions the normalized trace is multiplicative: `Tr(M N) Tr 1 = Tr M Tr N`. -/
-theorem trace_mul_mul_trace_one_of_disjoint {R R' : Finset V} (hR : Disjoint R R')
-    {M N : Matrix (Config X) (Config X) ℂ} (hM : M ∈ supportedOperators X R)
-    (hN : N ∈ supportedOperators X R') :
-    (M * N).trace * (1 : Matrix (Config X) (Config X) ℂ).trace = M.trace * N.trace := by
-  have h := trace_piKronecker_mul_mul_mul_trace hR
-    (fun v : V ↦ (1 : Matrix (X v) (X v) ℂ)) hM hN
-  rwa [Matrix.piKronecker_one, Matrix.one_mul, Matrix.one_mul, Matrix.one_mul] at h
-
 /-- **The covariance of independent parts vanishes.** If `Y = Y₁ + Y₂`, where `A` and `Y₁` act on a
 region `R` and `B` and `Y₂` act on a region `R'` disjoint from `R`, then
 `Tr(A e^{pY} B e^{qY}) Tr e^Y = Tr(A e^Y) Tr(B e^Y)` for `p + q = 1`. -/

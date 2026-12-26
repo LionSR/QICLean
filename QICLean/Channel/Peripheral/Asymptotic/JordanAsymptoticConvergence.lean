@@ -903,7 +903,7 @@ theorem IsPositiveMap.l2_opNorm_pow_sub_peripheralWeightedProjection_of_diagonal
               (⟨T.subperipheralModulus ^ n,
                 pow_nonneg T.subperipheralModulus_nonneg n⟩ : NNReal) =
                 ‖jordanBlock (D_b i) (a i) ^ n‖₊ := by
-            apply Subtype.ext
+            apply NNReal.eq
             change T.subperipheralModulus ^ n = ‖jordanBlock (D_b i) (a i) ^ n‖
             rw [hblock1 i, hi, hz_norm]
           exact hval.le.trans hle
@@ -911,7 +911,7 @@ theorem IsPositiveMap.l2_opNorm_pow_sub_peripheralWeightedProjection_of_diagonal
             T.subperipheralModulus_eq_zero_of_empty (Set.not_nonempty_iff_eq_empty.mp hne)
           have h0 : (⟨T.subperipheralModulus ^ n, pow_nonneg T.subperipheralModulus_nonneg n⟩ :
               NNReal) = 0 :=
-            Subtype.ext (by simp [hμ0, zero_pow hn.ne'])
+            (Nonneg.mk_eq_zero _).mpr (by simp [hμ0, zero_pow hn.ne'])
           rw [h0]
           exact bot_le
     exact congrArg NNReal.toReal hnn

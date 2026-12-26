@@ -14,7 +14,7 @@ orthonormal basis of $W$.
     \leanok
     Let $D\ge2$ and $s\ge1$ be integers. Suppose that $W$ is
     $1/4$-viable for $T\subseteq\mathbb C^d\otimes F$, where $F$ is
-    any finite-dimensional complex Hilbert space,
+    a finite-dimensional complex Hilbert space,
     $\dim T\le r$, and $Q\le D^{12}s^6$. Put
     $a=3/(32D^{12}s^5)$. Then
     \begin{align}
@@ -31,7 +31,7 @@ orthonormal basis of $W$.
     \uses{thm:rank_product_sampling_failure,thm:rank_product_full_sample}
     If $Q\le s$, the sample equals $W$ for every $U$.
     Since $D^{12}s^5\ge1$, one has $a\le3/4$, so the claimed
-    viability follows from that of $W$. This also covers $Q=0$.
+    viability follows from that of $W$.
     Otherwise the sampling theorem gives overlap $c=3s/(32Q)$,
     and the dimension bound gives $c\ge a$.
     Thus failure at overlap $a$ implies failure at overlap $c$.
@@ -61,16 +61,12 @@ orthonormal basis of $W$.
     The scalar sampling estimate bounds the two cases in
     Theorem~\ref{thm:polynomial_rank_sampling_failure} by
     $e^{-s/64}\le\beta$, uniformly over all
-    $Q\le D^{12}s^6$. Neither $s$ nor the product Haar law depends on
-    the subsequently chosen input matrix or target.
+    $Q\le D^{12}s^6$.
 \end{proof}
 
 These estimates support the merge analysis of
-\cite[lines 1777--1817]{Arad2016RigorousRG}; their explicit numerical
-constant is an auxiliary choice. The exponent $2r$ retains the corrected
+\cite[lines 1777--1817]{Arad2016RigorousRG}. The exponent $2r$ is the corrected
 complex sphere-net count~\cite{gap:alvv16_random_sampling_net_count}.
-The theorems concern every fixed input separately and make no assertion
-about the probability of an entire recursively sampled construction.
 
 \subsection{The same estimate in physical configuration coordinates}
 
@@ -86,7 +82,7 @@ about the probability of an entire recursively sampled construction.
     For every $W\subseteq\mathbb C^C$ and
     $T\subseteq\mathbb C^C\otimes F$ with
     $\dim W\le D^{12}s^6$, $\dim T\le r$, and $W$ quarter-viable
-    for $T$, let $P_e$ be the matrix of the actual orthogonal
+    for $T$, let $P_e$ be the matrix of the orthogonal
     projection onto $W$, relabeled by $e$ in both indices.
     Sample its canonical range with the same product seed, obtaining
     $W_{e,s}(U)\subseteq\mathbb C^d$. Then
@@ -94,22 +90,17 @@ about the probability of an entire recursively sampled construction.
         \mu_d\{U:I_eW_{e,s}(U)
         \text{ is not }(1-a)\text{-viable for }T\}\le\beta.
     \end{align}
-    The sample size is chosen before $W$ and $T$.
-    Empty coordinate sets and zero-dimensional ranges are included.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:uniform_rank_sampling_failure,thm:viable_tensor_factor_changes,
         lem:borel_actual_tensor_projection_coordinates}
-    Relabeling the projection gives the actual orthogonal projection
+    Relabeling the projection gives the orthogonal projection
     onto $I_e^{-1}W$. Consequently
     $\operatorname{range}P_e=I_e^{-1}W$ and
     $\operatorname{rank}P_e=\dim W$.
     The tensor isometry $I_e^{-1}\otimes1_F$ carries $T$ to a target
     $T_e$ of the same dimension and preserves viability. Apply
     Theorem~\ref{thm:uniform_rank_sampling_failure} to $P_e,T_e$.
-    For every individual seed $U$, transporting the sample back by
-    $I_e$ preserves its viability for the transported target.
-    Hence the native true failure set is contained in the already
-    bounded coordinate failure set. No change of seed or comparison
-    of randomly chosen bases is required.
+    For every seed $U$, transporting the sample back by $I_e$ preserves viability, so
+    the failure set is that of $P_e,T_e$.
 \end{proof}

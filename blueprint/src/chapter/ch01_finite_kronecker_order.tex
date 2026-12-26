@@ -12,7 +12,6 @@ comparison of \cite[Section~8]{OpenAI2026AreaLaw}.
     Let $A,B$ be complex matrices indexed by $I$, and let $C,D$ be complex
     matrices indexed by $J$. Suppose that $A\le B$, $C\le D$, $B\ge0$, and
     $C\ge0$. Then $A\otimes C\le B\otimes D$.
-    The matrix $A$ need not be positive semidefinite.
 \end{theorem}
 
 \begin{proof}
@@ -20,9 +19,9 @@ comparison of \cite[Section~8]{OpenAI2026AreaLaw}.
     Since $B$ and $C$ are positive semidefinite, the linear maps
     $X\mapsto X\otimes C$ and $Y\mapsto B\otimes Y$ are positive and hence
     preserve order. Consequently,
-    \begin{align}
+    \begin{align*}
         A\otimes C\le B\otimes C\le B\otimes D.
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{theorem}[Order of finite tensor products]
@@ -32,24 +31,19 @@ comparison of \cite[Section~8]{OpenAI2026AreaLaw}.
     Let $N\ge0$. For each $0\le i<N$, let $I_i$ be a finite set and let
     $A_i,B_i$ be complex matrices indexed by $I_i$.
     If $0\le A_i\le B_i$ for every $i$, then
-    \begin{align}
+    \begin{align*}
         \bigotimes_{i=0}^{N-1}A_i\le\bigotimes_{i=0}^{N-1}B_i.
-    \end{align}
-    The matrices act on $\bigotimes_{i=0}^{N-1}\mathbb C^{I_i}$.
-    When $N=0$, both products are the identity on the one-dimensional
-    empty tensor product.
+    \end{align*}
 \end{theorem}
 
 \begin{proof}
     \leanok
     \uses{thm:kronecker_order_two_factors}
-    Induct on $N$. The empty product gives equality. For the induction
-    step, write $A'$ and $B'$ for the products of all factors after the
+    Induct on $N$. For $N=0$ both products are the number one. Otherwise write $A'$ and $B'$ for the products of all factors after the
     first. The induction hypothesis gives $A'\le B'$, and positivity of
     tensor products gives $A'\ge0$. Since $B_0\ge A_0\ge0$,
     Theorem~\ref{thm:kronecker_order_two_factors} gives
-    $A_0\otimes A'\le B_0\otimes B'$. Separating the first coordinate
-    identifies these two matrices with the original tensor products.
+    $A_0\otimes A'\le B_0\otimes B'$.
 \end{proof}
 
 \begin{corollary}[Products of positive contractions]
@@ -60,11 +54,10 @@ comparison of \cite[Section~8]{OpenAI2026AreaLaw}.
     and let $0\le A_b\le1$ on $\mathbb C^{I_b}$. If
     $f:J\to\prod_{b\in B}I_b$ is injective, then the matrix with entries
     $M_{xy}=\prod_{b\in B}(A_b)_{f(x)_b,f(y)_b}$ satisfies $M\le1$.
-    The sets of factors and basis indices may be empty.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:finite_kronecker_order}
-    Enumerate $B$ by a finite initial interval. Theorem~\ref{thm:finite_kronecker_order}
+    Theorem~\ref{thm:finite_kronecker_order}
     gives $\bigotimes_b A_b\le\bigotimes_b1$. Restrict both matrix indices along $f$;
     this preserves positivity of the difference. Since $f$ is injective, the
     restriction of $\bigotimes_b1$ is the identity on $\mathbb C^J$.

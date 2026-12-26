@@ -1,19 +1,27 @@
 \section{Ordinary Petz overlap under quantum channels}
 \label{sec:petz_overlap}
 
+\begin{tntensors}
+    \tndeclare{\rho^\alpha,\sigma^{1-\alpha},\tau^\alpha,\tau^{1-\alpha},\tau}{gate, green}
+    \tndeclare{X}{gate, orange}
+    \tndeclare{V}{gate, yellow, wide=2, down_1=none}
+    \tndeclare{V^\dagger}{gate, yellow, wide=2, up_1=none}
+\end{tntensors}
+
 \begin{definition}[Ordinary Petz overlap]
     \label{def:petz_overlap}
     \lean{Matrix.petzOverlap}
     \leanok
     For positive semidefinite matrices $\rho,\sigma$ on the same finite
-    coordinate space and $\alpha\in[0,1]$, set
+    coordinate space and $\alpha\in\R$, set
     \begin{align}
         Q_\alpha(\rho,\sigma)
             &=\operatorname{Re}\tr(\rho^\alpha\sigma^{1-\alpha}).
         \label{eq:petz_overlap_definition}
     \end{align}
-    Powers are defined by spectral calculus, with $x^0=1$ also at $x=0$.
-    In particular, the zeroth power of a singular matrix is the identity.
+    Powers are defined by spectral calculus, with $x^0=1$ also at $x=0$, so $\rho^0=\Id$, and
+    $0^s=0$ for every real $s\ne0$. A negative power of a singular matrix is
+    therefore the power on its support, extended by zero.
 \end{definition}
 
 \begin{lemma}[Endpoint values and invariance]
@@ -27,13 +35,13 @@
     $Q_0(\rho,\sigma)=\operatorname{Re}\tr\sigma$ and
     $Q_1(\rho,\sigma)=\operatorname{Re}\tr\rho$.
     Simultaneous unitary conjugation and changes of finite coordinates
-    preserve $Q_\alpha$. If $\tau$ is any density matrix, then
+    preserve $Q_\alpha$ for every real $\alpha$. If $\tau$ is any density
+    matrix and $\alpha\in[0,1]$, then
     \begin{align}
         Q_\alpha(\rho\otimes\tau,\sigma\otimes\tau)
             &=Q_\alpha(\rho,\sigma).
         \label{eq:petz_overlap_ancilla}
     \end{align}
-    Singular states and singular ancillas are permitted.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -43,8 +51,11 @@
     products of positive semidefinite matrices. Since $\alpha$ and $1-\alpha$
     are nonnegative, the scalar identity
     $x^\alpha x^{1-\alpha}=x$ holds for $x\ge0$, including $x=0$.
-    Therefore $\tau^\alpha\tau^{1-\alpha}=\tau$, and the tensor trace
-    factors with multiplier $\tr\tau=1$.
+    Therefore $\tau^\alpha\tau^{1-\alpha}=\tau$, and
+    \begin{tnmath}
+        \[ \tn[trace=y]{ \rho^\alpha & \tau^\alpha \\ \sigma^{1-\alpha} & \tau^{1-\alpha} } = \tn[trace=y]{ \rho^\alpha \\ \sigma^{1-\alpha} } \cdot \tn[trace=y]{ \tau } = \tn[trace=y]{ \rho^\alpha \\ \sigma^{1-\alpha} }\,, \]
+    \end{tnmath}
+    whose real part is (\ref{eq:petz_overlap_ancilla}).
 \end{proof}
 
 \begin{theorem}[Data processing for the ordinary Petz overlap]
@@ -65,7 +76,6 @@
     semidefinite $\rho,\sigma$ when $d\ge1$, without trace normalization.
     In particular, discarding a nonzero right tensor factor increases the
     overlap; the retained coordinate space may have dimension zero.
-    The reverse inequality for negative exponents is a separate assertion.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -92,17 +102,17 @@
     \leanok
     \uses{def:petz_overlap, thm:lieb_convexity_posDef}
     Let $\rho,\sigma$ be positive semidefinite matrices on a finite coordinate
-    space, and let $\alpha\in[-1,0]$.
+    space.
     \begin{enumerate}
         \item For any real $\alpha$ and positive definite density matrix $\tau$,
               $Q_\alpha(\rho\otimes\tau,\sigma\otimes\tau)=Q_\alpha(\rho,\sigma)$.
-        \item If $\ker\rho\subseteq\ker\sigma$, then
+        \item If $\alpha\in[-1,0]$ and $\ker\rho\subseteq\ker\sigma$, then
               \begin{align}
                   \lim_{\varepsilon\to 0^+} Q_\alpha(\rho+\varepsilon\Id,\sigma)
                     &= Q_\alpha(\rho,\sigma).
                   \label{eq:petz_overlap_reg_limit}
               \end{align}
-        \item For bipartite positive semidefinite $\rho,\sigma$ on $m\times n$
+        \item For $\alpha\in[-1,0]$ and bipartite positive semidefinite $\rho,\sigma$ on $m\times n$
               ($n$ nonempty) with $\ker\rho\subseteq\ker\sigma$,
               \begin{align}
                   Q_\alpha\bigl(\tr_2\rho,\tr_2\sigma\bigr)
@@ -168,8 +178,11 @@
     \leanok
     For $\alpha=0$, both sides of (\ref{eq:petz_overlap_reverse_data_processing})
     equal $\operatorname{Re}\tr\sigma$ because $T$ is trace preserving and $X^0=\Id$.
-    For $\alpha\in[-1,0)$, take a Stinespring isometry $V$ with
-    $T(X)=\tr_E(VXV^\dagger)$ and nonempty environment $E$. The kernel inclusion
+    For $\alpha\in[-1,0)$, take a Stinespring isometry $V$ with nonempty environment $E$,
+    \begin{tnmath}
+        \[ T(X) = \tr_E(VXV^\dagger) = \tn[trace=y_1]{ V : up_1[blue]=E & \\ & X \\ V^\dagger & }\,. \]
+    \end{tnmath}
+    The kernel inclusion
     transfers to $\ker(V\rho V^\dagger)\subseteq\ker(V\sigma V^\dagger)$ because
     $V^\dagger V=\Id$. Combining parts~(3) and~(4) of
     Lemma~\ref{lem:petz_overlap_reverse_helpers} gives

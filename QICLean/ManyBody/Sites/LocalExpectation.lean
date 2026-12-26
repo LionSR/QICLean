@@ -42,11 +42,22 @@ parity of the complement of `D` as a factor.
 open Matrix
 open scoped Matrix.Norms.L2Operator
 
+open scoped ComplexOrder in
+/-- An element of a `*`-algebra of matrices is determined by its traces against the elements of the
+algebra. -/
+theorem StarSubalgebra.eq_of_forall_trace_mul_eq {n : Type*} [Fintype n] [DecidableEq n]
+    {𝓐 : StarSubalgebra ℂ (Matrix n n ℂ)} {A B : Matrix n n ℂ} (hA : A ∈ 𝓐) (hB : B ∈ 𝓐)
+    (h : ∀ C ∈ 𝓐, (A * C).trace = (B * C).trace) : A = B := by
+  have hC : (A - B)ᴴ ∈ 𝓐 := star_mem (sub_mem hA hB)
+  refine sub_eq_zero.mp (trace_mul_conjTranspose_self_eq_zero_iff.mp ?_)
+  rw [sub_mul, trace_sub, h _ hC, sub_self]
+
 namespace ManyBody
 
 /-- The maps `E D` localize the observables of the net `region`: they are linear contractions
 compatible with the adjoint, the value on an observable of `D'` is an observable of `D ∩ D'`, only
-the multiples of the identity are observables of `∅`, observables of `D` are fixed, and the error on
+the multiples of the identity are observables of `∅`, observables of `D` are fixed, the traces
+against observables of `D` do not change, and the error on
 `B` is at most the sum over the sites `y ∉ D` of the bounds for the commutators of `B` with the
 unitaries of `field {y}`. The net determines `field` and `E`. -/
 class IsLocalExpectation {V n : Type*} [Fintype V] [DecidableEq V] [Fintype n] [DecidableEq n]
@@ -65,6 +76,8 @@ class IsLocalExpectation {V n : Type*} [Fintype V] [DecidableEq V] [Fintype n] [
   exists_eq_smul_one : ∀ B ∈ region ∅, ∃ c : ℂ, B = c • 1
   /-- The observables of the region are fixed. -/
   eq_self : ∀ D, ∀ B ∈ region D, E D B = B
+  /-- The value has the same traces against the observables of the region. -/
+  trace_mul : ∀ D B, ∀ C ∈ region D, (E D B * C).trace = (B * C).trace
   /-- The error is bounded by commutators with the unitaries of the sites outside the region. -/
   norm_sub_le : ∀ (D : Finset V) (B : Matrix n n ℂ) (ε : V → ℝ),
     (∀ y ∉ D, ∀ U ∈ field {y}, U ∈ unitary (Matrix n n ℂ) → ‖B * U - U * B‖ ≤ ε y) →
@@ -105,6 +118,34 @@ theorem exists_norm_sub_smul_one_le {S S' : Finset V} (hS : Disjoint S S') {A B 
   obtain ⟨c, hc⟩ := exists_eq_smul_one (E := E) _ h
   exact ⟨c, hc ▸ norm_sub_le_two_mul_norm_sub S' A hB⟩
 
+/-- **The maps are module maps**: `E_D(B C) = E_D(B) C` for observables `B`, and `C` of `D`. -/
+theorem mul_right [IsLocalNet 𝓡] {D : Finset V} {B C : Matrix n n ℂ} (hB : B ∈ 𝓡 Finset.univ)
+    (hC : C ∈ 𝓡 D) : E D (B * C) = E D B * C := by
+  have hCu : C ∈ 𝓡 Finset.univ := IsLocalNet.mono (Finset.subset_univ D) hC
+  refine StarSubalgebra.eq_of_forall_trace_mul_eq (𝓐 := 𝓡 D) (mem D _ (mul_mem hB hCu))
+    (mul_mem (mem D B hB) hC) fun C' hC' ↦ ?_
+  rw [trace_mul D _ C' hC', mul_assoc, mul_assoc, trace_mul D B _ (mul_mem hC hC')]
+
+/-- `E_D(C B) = C E_D(B)` for observables `B`, and `C` of `D`. -/
+theorem mul_left [IsLocalNet 𝓡] {D : Finset V} {B C : Matrix n n ℂ} (hB : B ∈ 𝓡 Finset.univ)
+    (hC : C ∈ 𝓡 D) : E D (C * B) = C * E D B := by
+  have hB' : Bᴴ ∈ 𝓡 Finset.univ := star_mem hB
+  have hC' : Cᴴ ∈ 𝓡 D := star_mem hC
+  have h := congrArg Matrix.conjTranspose (mul_right (E := E) hB' hC')
+  rwa [← conjTranspose_mul, conjTranspose (region := 𝓡), conjTranspose (region := 𝓡),
+    conjTranspose_mul, conjTranspose_conjTranspose, conjTranspose_conjTranspose,
+    conjTranspose_conjTranspose] at h
+
+/-- **The maps are cyclic on the complement**: `E_D(C B) = E_D(B C)` for observables `B`, and `C` of
+a region disjoint from `D`. -/
+theorem mul_comm_of_disjoint [IsLocalNet 𝓡] {D D' : Finset V} (hD : Disjoint D' D)
+    {B C : Matrix n n ℂ} (hB : B ∈ 𝓡 Finset.univ) (hC : C ∈ 𝓡 D') : E D (C * B) = E D (B * C) := by
+  have hCu : C ∈ 𝓡 Finset.univ := IsLocalNet.mono (Finset.subset_univ D') hC
+  refine StarSubalgebra.eq_of_forall_trace_mul_eq (𝓐 := 𝓡 D) (mem D _ (mul_mem hCu hB))
+    (mem D _ (mul_mem hB hCu)) fun C' hC' ↦ ?_
+  rw [trace_mul D _ C' hC', trace_mul D _ C' hC', mul_assoc, trace_mul_comm C, mul_assoc,
+    mul_assoc, (IsLocalNet.commute_of_disjoint hD hC hC').eq]
+
 end IsLocalExpectation
 
 /-- The region expectations of a system of sites with finite basis types localize its supported
@@ -142,6 +183,10 @@ instance isLocalExpectation_regionExpectation {V : Type*} [Fintype V] [Decidable
         (Finset.disjoint_empty_left _)).symm
     exact ⟨c, by rw [← hc, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]⟩
   eq_self _ _ hB := regionExpectation_of_mem_supportedOperators hB
+  trace_mul D B C hC := by
+    have h := regionExpectation_mul_mul (A := B) (one_mem _) hC
+    rw [one_mul, one_mul] at h
+    rw [← h, trace_regionExpectation]
   norm_sub_le := norm_sub_regionExpectation_le
 
 end ManyBody

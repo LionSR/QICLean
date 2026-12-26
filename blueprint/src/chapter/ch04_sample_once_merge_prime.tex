@@ -1,16 +1,17 @@
 \section{Sample-once interleaved merge with sharp single-base analysis}
 \label{sec:sample_once_merge_prime}
 
-This section develops the abstract sample-once merge procedure of Arad,
-Landau, Vazirani and Vidick~\cite[Figure~\texttt{fig:merge-prime}, lines 1664--1673,
-    and lines 1777--1817]{Arad2016RigorousRG}: given two regional viable
-subspaces on disjoint regions, one forms their tensor merge, draws a single
-Haar-random subspace of bounded dimension, and applies $k$ deterministic
-rounds of operator-family application interleaved with collective trimming.
+The sample-once merge of Arad, Landau, Vazirani and
+Vidick~\cite[Figure~\texttt{fig:merge-prime}, lines 1664--1673,
+    and lines 1777--1817]{Arad2016RigorousRG} takes viable subspaces $V_1,V_2$ on
+disjoint regions to one on their union by one random sample and $k$ deterministic
+rounds:
+\begin{tnmath}
+    \[ \diagram{ (V_1,V_2) & V_1\otimes V_2 & W' & \mathcal T^{(k)}(W')\,. \\ \text{tensor} \wire (1,1), (2,1) \\ \text{Haar sample} \wire (2,1), (3,1) \\ (A_i,\ \text{trim})^k \wire (3,1), (4,1) } \]
+\end{tnmath}
 Six local adjustments relative to the printed text are recorded
 in~\cite{gap:alvv16_bootstrap_constants}: the recursive update
-$V_{j+1}=\operatorname{Trim}_\xi(\spn_i A_iV_j)$ replacing the literal
-repeated $W'$ assignment, sharp normalized error reduction
+$V_{j+1}=\operatorname{Trim}_\xi(\spn_i A_iV_j)$ replacing the repeated $W'$ assignment, sharp normalized error reduction
 $\Delta\delta/(1-\delta+\Delta\delta)$, quadratic reference closeness
 $\varepsilon_R\le a^2/16384$ to the improving target $\tilde T$, exit
 tolerance $1/400$ so that transfer back to the raw ground space yields
@@ -293,7 +294,7 @@ operators on $\mathcal H$.
     \label{def:uniform_merge_sample_size}
     \lean{Entropy.uniformMergeSampleSize}\leanok
     \uses{thm:viable_node_uniform_sampling_size}
-    For integers $D,r\in\N$ and a real parameter $\beta>0$, define the
+    For integers $D,r\ge1$ and a real parameter $0<\beta\le1$, define the
     uniform sample size
     \begin{align}
         s(D,r,\beta)=\bigl\lceil 4096r\bigl(1+\log r+\log D+\log(1/\beta)\bigr)\bigr\rceil.

@@ -12,7 +12,11 @@ $\tau_t(A)=e^{itH}Ae^{-itH}$ for a Hamiltonian $H$.
     \lean{ManyBody.ringSupportDistance}\leanok
     For nonempty $X,Y\subseteq\Lambda$, let $d(X,Y)$ be the least integer $r\geq0$
     for which there exist $x\in X$, $y\in Y$, and $m\in\mathbb Z$ such that
-    $|m|\leq r$ and $y=x+m\pmod N$.
+    $|m|\leq r$ and $y=x+m\pmod N$. For two arcs $X$ and $Y$, on their nearer side,
+    \begin{tnmath}
+        \[ \tn[lattice]{ X : region, blue, above \on (1,1)..(3,1) \\ Y : region, green, above \on (7,1)..(9,1) \\
+        \wire (x,1), (x+1,1) \for x=0..9 \\ : point \for x=1..9 \\ d(X,Y) : brace, below \on (3,1)..(7,1) }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Distance on the ring and cycle-graph distance]

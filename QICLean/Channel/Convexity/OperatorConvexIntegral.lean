@@ -10,13 +10,11 @@ public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import QICLean.Channel.Convexity.OperatorPerspective
-import Aesop.Main
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Topology.Separation.CompletelyRegular
-import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import QICLean.Analysis.FunctionalCalculus.TraceCFC
 import QICLean.Channel.Convexity.IntegralJensen
 import QICLean.Channel.Convexity.LoewnerKreinMilman
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Channel.Convexity.LoewnerRepresentation
 import QICLean.Channel.Convexity.OperatorMonotoneDual
 import QICLean.Channel.Convexity.OperatorMonotoneJensen
@@ -155,19 +153,23 @@ private theorem isOperatorConvexOn_opConvexKernel {s : ℝ} (hs : 0 ≤ s) :
 
 /-! ### Hansen--Pedersen division lemma on `[0, ∞)` -/
 
-private theorem posDef_rpow_neg_half_conj_cfc {d : ℕ} {M : Matrix (Fin d) (Fin d) ℂ}
-    (hM : M.PosDef) (g : ℝ → ℝ) :
-    M ^ (-(1 / 2 : ℝ)) * cfc g M * M ^ (-(1 / 2 : ℝ)) = cfc (fun x ↦ g x / x) M := by
-  have hc : ∀ f : ℝ → ℝ, ContinuousOn f (spectrum ℝ M) :=
-    fun f ↦ M.finite_real_spectrum.continuousOn f
-  rw [CFC.rpow_eq_cfc_real hM.posSemidef.nonneg, ← cfc_mul _ _ M (hc _) (hc _),
-    ← cfc_mul _ _ M (hc _) (hc _)]
-  refine cfc_congr fun x hx ↦ ?_
-  rw [hM.isHermitian.spectrum_real_eq_range_eigenvalues] at hx
-  obtain ⟨i, rfl⟩ := hx
-  have hx0 := hM.eigenvalues_pos i
-  rw [mul_right_comm, ← Real.rpow_add hx0]
-  norm_num [Real.rpow_neg_one, div_eq_inv_mul]
+private theorem inv_mul_cfc_mul_inv_conjTranspose {n : Type*} [Fintype n] [DecidableEq n]
+    {C : Matrix n n ℂ} (hC : IsUnit C) (g : ℝ → ℝ) :
+    C⁻¹ * cfc g (C * Cᴴ) * (C⁻¹)ᴴ = cfc (fun x ↦ g x / x) (Cᴴ * C) := by
+  have hCdet := (Matrix.isUnit_iff_isUnit_det C).mp hC
+  have hA := isHermitian_conjTranspose_mul_self C
+  have hAu : IsUnit (Cᴴ * C) := hC.star.mul hC
+  have h1 := ConditionalMovement.QuantumSSA.cfc_intertwine
+    (isHermitian_mul_conjTranspose_self C) hA C (Matrix.mul_assoc _ _ _) g
+  have h2 : C⁻¹ * cfc g (C * Cᴴ) = cfc g (Cᴴ * C) * C⁻¹ := by
+    rw [← Matrix.mul_nonsing_inv_cancel_right C (cfc g (C * Cᴴ)) hCdet, h1, Matrix.mul_assoc C,
+      Matrix.nonsing_inv_mul_cancel_left C _ hCdet]
+  have hc (f : ℝ → ℝ) : ContinuousOn f (spectrum ℝ (Cᴴ * C)) :=
+    Matrix.finite_real_spectrum.continuousOn f
+  rw [h2, Matrix.mul_assoc, conjTranspose_nonsing_inv, ← Matrix.mul_inv_rev,
+    Matrix.nonsing_inv_eq_ringInverse, ← cfc_ringInverse_id (R := ℝ) _ hAu hA.isSelfAdjoint,
+    ← cfc_mul _ _ _ (hc _) (hc _)]
+  rfl
 
 /-- **Hansen--Pedersen division lemma:** If `f` is operator convex on `[0, ∞)` (without any
 smoothness or continuity assumption), then `x ↦ (f x - f 0) / x` is operator monotone on
@@ -181,66 +183,35 @@ theorem IsOperatorConvexOn.isOperatorMonotoneOn_div_of_Ici {f : ℝ → ℝ}
       (hf.add (isOperatorConvexOn_affine (Set.Ici (0 : ℝ)) (-f 0) 0))
       fun x _ ↦ by dsimp [f₀]; ring
   intro d A B hA hB hspA hspB hAB
-  have hA_pd : A.PosDef := hA.posDef_iff_eigenvalues_pos.mpr fun i ↦
-    hspA (hA.eigenvalues_mem_spectrum_real i)
-  have hB_pd : B.PosDef := hB.posDef_iff_eigenvalues_pos.mpr fun i ↦
-    hspB (hB.eigenvalues_mem_spectrum_real i)
-  let K : Matrix (Fin d) (Fin d) ℂ := A ^ (1 / 2 : ℝ) * B ^ (-(1 / 2 : ℝ))
-  have hK_conj : Kᴴ = B ^ (-(1 / 2 : ℝ)) * A ^ (1 / 2 : ℝ) := by
-    dsimp [K]
-    rw [conjTranspose_mul, (isHermitian_rpow _ _).eq, (isHermitian_rpow _ _).eq]
-  have hB_inv : B ^ (-(1 / 2 : ℝ)) * B * B ^ (-(1 / 2 : ℝ)) = 1 := by
-    have h1 : B ^ (-(1 / 2 : ℝ)) * B = B ^ (1 / 2 : ℝ) := by
-      conv_lhs => arg 2; rw [← hB_pd.rpow_one]
-      rw [hB_pd.rpow_mul_rpow]; norm_num
-    rw [h1, hB_pd.rpow_mul_rpow]; norm_num; exact hB_pd.rpow_zero
-  have hA_sq : A ^ (1 / 2 : ℝ) * A ^ (1 / 2 : ℝ) = A := by
-    rw [hA_pd.rpow_mul_rpow]; norm_num; exact hA_pd.rpow_one
-  have hA_inv : A ^ (-(1 / 2 : ℝ)) * A ^ (1 / 2 : ℝ) = 1 := by
-    rw [hA_pd.rpow_mul_rpow]; norm_num; exact hA_pd.rpow_zero
-  have hA_inv' : A ^ (1 / 2 : ℝ) * A ^ (-(1 / 2 : ℝ)) = 1 := by
-    rw [hA_pd.rpow_mul_rpow]; norm_num; exact hA_pd.rpow_zero
-  have hKK_le : Kᴴ * K ≤ 1 := hA_pd.rpow_half_mul_rpow_neg_half_contraction hB_pd hAB
-  have hKK_sub : K * Kᴴ ≤ 1 := contraction_mul_conjTranspose_le_one K hKK_le
-  let T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ :=
-    { toFun := fun X ↦ K * X * Kᴴ
-      map_add' := fun X Y ↦ by rw [Matrix.mul_add, Matrix.add_mul]
-      map_smul' := fun c X ↦ by simp }
-  have hT_pos : IsPositiveMap T := fun X hX ↦ hX.mul_mul_conjTranspose_same K
-  have hT_sub : T 1 ≤ 1 := by simpa [T] using hKK_sub
-  have hTB : T B = A := by
-    change K * B * Kᴴ = A
-    rw [hK_conj]; dsimp [K]
-    calc A ^ (1 / 2 : ℝ) * B ^ (-(1 / 2 : ℝ)) * B * (B ^ (-(1 / 2 : ℝ)) * A ^ (1 / 2 : ℝ))
-        = A ^ (1 / 2 : ℝ) * (B ^ (-(1 / 2 : ℝ)) * B * B ^ (-(1 / 2 : ℝ))) * A ^ (1 / 2 : ℝ) := by
-          simp only [Matrix.mul_assoc]
-      _ = A ^ (1 / 2 : ℝ) * 1 * A ^ (1 / 2 : ℝ) := by rw [hB_inv]
-      _ = A := by rw [Matrix.mul_one, hA_sq]
-  have hjensen := hf₀.jensen_subunital (Set.mem_Ici.mpr le_rfl) (by simp [f₀]) hT_pos hT_sub hB
-    (hspB.trans Set.Ioi_subset_Ici_self)
-  rw [hTB] at hjensen
-  have hconj : A ^ (-(1 / 2 : ℝ)) * cfc f₀ A * A ^ (-(1 / 2 : ℝ)) ≤
-      A ^ (-(1 / 2 : ℝ)) * T (cfc f₀ B) * A ^ (-(1 / 2 : ℝ)) := by
-    rw [Matrix.le_iff] at hjensen ⊢
-    have hrew : A ^ (-(1 / 2 : ℝ)) * T (cfc f₀ B) * A ^ (-(1 / 2 : ℝ)) -
-        A ^ (-(1 / 2 : ℝ)) * cfc f₀ A * A ^ (-(1 / 2 : ℝ)) =
-        (A ^ (-(1 / 2 : ℝ)))ᴴ * (T (cfc f₀ B) - cfc f₀ A) * A ^ (-(1 / 2 : ℝ)) := by
-      rw [(isHermitian_rpow _ _).eq, Matrix.mul_sub, Matrix.sub_mul]
-    rw [hrew]
-    exact hjensen.conjTranspose_mul_mul_same _
-  have hrhs : A ^ (-(1 / 2 : ℝ)) * T (cfc f₀ B) * A ^ (-(1 / 2 : ℝ)) =
-      B ^ (-(1 / 2 : ℝ)) * cfc f₀ B * B ^ (-(1 / 2 : ℝ)) := by
-    change A ^ (-(1 / 2 : ℝ)) * (K * cfc f₀ B * Kᴴ) * A ^ (-(1 / 2 : ℝ)) = _
-    rw [hK_conj]; dsimp [K]
-    calc A ^ (-(1 / 2 : ℝ)) * (A ^ (1 / 2 : ℝ) * B ^ (-(1 / 2 : ℝ)) * cfc f₀ B *
-            (B ^ (-(1 / 2 : ℝ)) * A ^ (1 / 2 : ℝ))) * A ^ (-(1 / 2 : ℝ))
-        = (A ^ (-(1 / 2 : ℝ)) * A ^ (1 / 2 : ℝ)) * (B ^ (-(1 / 2 : ℝ)) * cfc f₀ B *
-            B ^ (-(1 / 2 : ℝ))) * (A ^ (1 / 2 : ℝ) * A ^ (-(1 / 2 : ℝ))) := by
-          simp only [Matrix.mul_assoc]
-      _ = B ^ (-(1 / 2 : ℝ)) * cfc f₀ B * B ^ (-(1 / 2 : ℝ)) := by
-          rw [hA_inv, hA_inv', Matrix.one_mul, Matrix.mul_one]
-  rw [hrhs, posDef_rpow_neg_half_conj_cfc hA_pd f₀, posDef_rpow_neg_half_conj_cfc hB_pd f₀] at hconj
-  exact hconj
+  obtain ⟨C, hC, rfl⟩ := CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.mp
+    (CStarAlgebra.isStrictlyPositive_iff_isSelfAdjoint_and_spectrum_pos.mpr ⟨hA, hspA⟩)
+  obtain ⟨D, hD, rfl⟩ := CStarAlgebra.isStrictlyPositive_iff_eq_star_mul_self.mp
+    (CStarAlgebra.isStrictlyPositive_iff_isSelfAdjoint_and_spectrum_pos.mpr ⟨hB, hspB⟩)
+  simp only [star_eq_conjTranspose] at hAB ⊢
+  rw [← inv_mul_cfc_mul_inv_conjTranspose hC f₀, ← inv_mul_cfc_mul_inv_conjTranspose hD f₀]
+  have hC' := (Matrix.isUnit_iff_isUnit_det C).mp hC
+  have hD' := (Matrix.isUnit_iff_isUnit_det D).mp hD
+  -- `K = C D⁻¹` is a contraction with `K (D Dᴴ) Kᴴ = C Cᴴ`
+  set K := C * D⁻¹
+  have hKD : K * D = C := Matrix.nonsing_inv_mul_cancel_right _ C hD'
+  have hCK : C⁻¹ * K = D⁻¹ := Matrix.nonsing_inv_mul_cancel_left C _ hC'
+  have hjensen := hf₀.jensen_subunital Set.self_mem_Ici (sub_self _).le
+    (T := LinearMap.mulLeftRight ℂ (K, Kᴴ)) (fun X hX ↦ hX.mul_mul_conjTranspose_same K)
+    (by
+      simpa using contraction_mul_conjTranspose_le_one K
+        (conjTranspose_mul_self_mul_inv_le_one hD hAB))
+    (isHermitian_mul_conjTranspose_self D)
+    fun x hx ↦ spectrum_nonneg_of_nonneg (posSemidef_self_mul_conjTranspose D).nonneg hx
+  simp only [LinearMap.mulLeftRight_apply] at hjensen
+  rw [show K * (D * Dᴴ) * Kᴴ = C * Cᴴ by
+    rw [← Matrix.mul_assoc, hKD, Matrix.mul_assoc, ← conjTranspose_mul, hKD]] at hjensen
+  have h := (Matrix.le_iff.mp hjensen).mul_mul_conjTranspose_same C⁻¹
+  rw [Matrix.le_iff]
+  convert h using 1
+  rw [Matrix.mul_sub, Matrix.sub_mul]
+  congr 1
+  rw [← hCK]
+  simp only [conjTranspose_mul, Matrix.mul_assoc]
 
 /-! ### Exact integral characterization of operator convexity on `[0, ∞)` -/
 
@@ -435,13 +406,7 @@ theorem isOperatorConvexOn_Ici_continuousWithinAt_zero_iff {f : ℝ → ℝ}
   · intro hzero
     have hlim0 : Tendsto f (𝓝[>] (0 : ℝ)) (𝓝 (f 0)) := by
       simpa [hf0, hzero] using hlim_f
-    rw [ContinuousWithinAt, Metric.tendsto_nhdsWithin_nhds]
-    intro ε hε
-    obtain ⟨δ, hδ, hball⟩ := Metric.tendsto_nhdsWithin_nhds.mp hlim0 ε hε
-    refine ⟨δ, hδ, fun x hx hxd ↦ ?_⟩
-    rcases eq_or_lt_of_le (show (0 : ℝ) ≤ x from hx) with rfl | hxpos
-    · simpa using hε
-    · exact hball hxpos hxd
+    exact continuousWithinAt_Ioi_iff_Ici.mp hlim0
 
 /-! ### Wolf's printed Eq. (5.18): sufficiency and `x ^ (3 / 2)` counterexample -/
 

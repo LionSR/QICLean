@@ -49,7 +49,7 @@ theorem Interaction.sum_norm_smul_block_le {Y : Fin L → Type*} [∀ x, Fintype
     (Ψ : Interaction Y T) (hr' : 0 < r') (β : ℝ) {J : ℝ} (hJ0 : 0 ≤ J)
     (hJ : ∀ x, ∑ k with x ∈ T k, ‖Ψ.term k‖ ≤ J) (j : ℕ) :
     ∑ k with ∃ x ∈ T k, x.val / r' = j, ‖(β • Ψ).term k‖ ≤ |β| * (r' * J) := by
-  simp only [norm_smul_term]
+  simp only [LocalInteraction.norm_smul_term]
   rw [← mul_sum]
   gcongr
   calc _ ≤ ∑ x : Fin L with x.val / r' = j, ∑ k with x ∈ T k, ‖Ψ.term k‖ := by

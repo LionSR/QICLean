@@ -31,6 +31,9 @@ Lemma 1 of Hastings' area law (arXiv:0705.2024v4, `law16.tex`, appendix, lines 7
 `Real.add_one_pow_mul_exp_neg_le` and `Real.sum_add_one_pow_mul_exp_neg_le` bound
 `(x + 1)^k e^{-γx}` and its sums over the naturals by `Real.shellSumConst`.
 
+`Real.one_le_or_rpow_div_rpow_le` and `Real.exists_cutoff_rpow` compare errors in powers of
+`a^{1 + ε} / b` with powers of `b`.
+
 A square-root prefactor cannot be absorbed into a constant at a given exponential rate, but it
 can at every slower rate: with `δ = 1/(6ξ) − 1/ξ' > 0`, `sup_{l ≥ 0} √l e^{-δl} = (2eδ)^{-1/2}`,
 attained at `l = 1/(2δ)`. This turns the final bound `O(√(l/ξ) ξ² e^{-l/6ξ})` of the proof of
@@ -155,6 +158,50 @@ theorem sum_add_one_pow_mul_exp_neg_le {γ : ℝ} (hγ : 0 < γ) (k : ℕ) (τ :
         rw [Finset.range_eq_Ico]
         exact h
     _ = shellSumConst γ k := by rw [shellSumConst, hM, hr]; ring
+
+/-- An error `a^B / b^Q` with `B ≤ (1 + ε) Q` is at most `(a^{1+ε} / b)^P` for `P ≤ Q`, unless the
+latter is at least `1`. -/
+theorem one_le_or_rpow_div_rpow_le {a b ε P Q B : ℝ} (ha : 1 ≤ a) (hb : 0 < b)
+    (hP : 0 ≤ P) (hPQ : P ≤ Q) (hB : B ≤ (1 + ε) * Q) :
+    1 ≤ (a ^ (1 + ε) / b) ^ P ∨ a ^ B / b ^ Q ≤ (a ^ (1 + ε) / b) ^ P := by
+  have ha0 : 0 < a := one_pos.trans_le ha
+  have hx : 0 < a ^ (1 + ε) / b := by positivity
+  rcases le_total 1 (a ^ (1 + ε) / b) with h | h
+  · exact Or.inl (one_le_rpow h hP)
+  · refine Or.inr (le_trans ?_ (rpow_le_rpow_of_exponent_ge hx h hPQ))
+    rw [div_rpow (by positivity) hb.le, ← rpow_mul ha0.le]
+    gcongr
+
+/-- A cutoff `R + 1 ≈ (l + 1)^{1 - η}` for errors in powers of `(R + 1)^{1 + η} / (l + 1)` and of
+`1 / (R + 1)`. -/
+theorem exists_cutoff_rpow {Q : ℝ} (hQ : 0 ≤ Q) :
+    ∃ η P C : ℝ, 0 < η ∧ 0 ≤ P ∧ 0 < C ∧ ∀ l : ℕ, ∃ R : ℕ,
+      (((R : ℝ) + 1) ^ (1 + η) / ((l : ℝ) + 1)) ^ P ≤ C / ((l : ℝ) + 1) ^ Q ∧
+      1 / ((R : ℝ) + 1) ^ (Q + 1 / 2) ≤ 1 / ((l : ℝ) + 1) ^ Q := by
+  set η := 1 / (2 * Q + 1) with hη
+  have hη0 : 0 < η := by positivity
+  have hη1 : η ≤ 1 := by rw [hη, div_le_one (by positivity)]; linarith
+  have hηQ : (1 - η) * (Q + 1 / 2) = Q := by rw [hη]; field_simp; ring
+  refine ⟨η, Q / η ^ 2, (2 ^ (1 + η)) ^ (Q / η ^ 2), hη0, by positivity, by positivity,
+    fun l ↦ ⟨⌊((l : ℝ) + 1) ^ (1 - η)⌋₊, ?_, ?_⟩⟩
+  all_goals
+    have hy : (1 : ℝ) ≤ (l : ℝ) + 1 := by simp
+    have hy0 : (0 : ℝ) < (l : ℝ) + 1 := by positivity
+    set y := (l : ℝ) + 1
+    have h1 : 1 ≤ y ^ (1 - η) := one_le_rpow hy (by linarith)
+  · have h2 : (⌊y ^ (1 - η)⌋₊ : ℝ) + 1 ≤ 2 * y ^ (1 - η) := by
+      linarith [Nat.floor_le (a := y ^ (1 - η)) (by positivity)]
+    have h3 : (2 * y ^ (1 - η)) ^ (1 + η) / y = 2 ^ (1 + η) * y ^ (-η ^ 2) := by
+      rw [mul_rpow zero_le_two (by positivity), ← rpow_mul hy0.le, mul_div_assoc,
+        ← rpow_sub_one hy0.ne']
+      ring_nf
+    calc _ ≤ ((2 * y ^ (1 - η)) ^ (1 + η) / y) ^ (Q / η ^ 2) := by gcongr
+      _ = _ := by
+        rw [h3, mul_rpow (by positivity) (by positivity), ← rpow_mul hy0.le,
+          show -η ^ 2 * (Q / η ^ 2) = -Q by field_simp, rpow_neg hy0.le, ← div_eq_mul_inv]
+  · gcongr 1 / ?_
+    calc y ^ Q = (y ^ (1 - η)) ^ (Q + 1 / 2) := by rw [← rpow_mul hy0.le, hηQ]
+      _ ≤ _ := by gcongr; exact (Nat.lt_floor_add_one _).le
 
 end Real
 

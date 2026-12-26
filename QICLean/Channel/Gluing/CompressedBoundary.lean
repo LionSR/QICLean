@@ -138,7 +138,7 @@ exact density with slack `2 ‖K‖ ε` in the one-sided energy objective and `2
 tolerance. -/
 theorem exists_normalizedPositiveMatrix_approximate_program
     {a s b : Type*} [Fintype a] [Fintype s] [Fintype b]
-    [DecidableEq s] [DecidableEq b] {n : ℕ} (x₀ : Fin n)
+    [DecidableEq s] [DecidableEq b] {n : ℕ}
     (Z : Matrix ((a × s) × b) (Fin n) ℂ) (hZ : Zᴴ * Z = 1)
     (τ σ K : Matrix (Fin n) (Fin n) ℂ)
     (X : Matrix (s × b) (s × b) ℂ) (E η ε : ℝ)
@@ -151,7 +151,7 @@ theorem exists_normalizedPositiveMatrix_approximate_program
       traceNorm (compressedBoundaryLM Z σ₀ - X) ≤ η + 2 * ε := by
   classical
   obtain ⟨σ₀, hσ₀psd, hσ₀trace, hσ₀close⟩ :=
-    exists_normalizedPositiveMatrix_close_of_close x₀ τ σ ε hτtrace hσpsd hclose
+    exists_normalizedPositiveMatrix_close_of_close τ σ ε hτtrace hσpsd hclose
   obtain ⟨_htrace, henergyError, hboundary₀⟩ :=
     compressedDensity_program_perturbation Z hZ τ σ₀ K X η (2 * ε)
       hσ₀close hboundary
@@ -194,7 +194,7 @@ expanding isometrically produces a density with energy error at most `2 ‖Zᴴ 
 boundary tolerance `η + 2 ε`. -/
 theorem exists_normalized_isometricDensityExpansion_program_perturbation
     {a s b : Type*} [Fintype a] [Fintype s] [Fintype b]
-    [DecidableEq s] [DecidableEq b] {n : ℕ} (x₀ : Fin n)
+    [DecidableEq s] [DecidableEq b] {n : ℕ}
     (Z : Matrix ((a × s) × b) (Fin n) ℂ) (hZ : Zᴴ * Z = 1)
     (τ σ : Matrix (Fin n) (Fin n) ℂ)
     (H : Matrix ((a × s) × b) ((a × s) × b) ℂ)
@@ -209,7 +209,7 @@ theorem exists_normalized_isometricDensityExpansion_program_perturbation
         |(ρσ * H).trace.re - (ρτ * H).trace.re| ≤ ‖Zᴴ * H * Z‖ * (2 * ε) ∧
         traceNorm (partialTraceFirst ρσ - X) ≤ η + 2 * ε := by
   obtain ⟨σ₀, hσ₀psd, hσ₀trace, hσ₀close⟩ :=
-    exists_normalizedPositiveMatrix_close_of_close x₀ τ σ ε hτtrace hσpsd hclose
+    exists_normalizedPositiveMatrix_close_of_close τ σ ε hτtrace hσpsd hclose
   refine ⟨σ₀, hσ₀psd, hσ₀trace, ?_⟩
   exact isometricDensityExpansion_program_perturbation Z hZ τ σ₀ H X η (2 * ε)
     hσ₀psd hσ₀trace hσ₀close hboundary

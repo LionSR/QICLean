@@ -17,12 +17,14 @@
 
 \begin{proof}
     \leanok
-    Composition becomes matrix multiplication under the transfer-matrix
-    representation.  Hermiticity preservation identifies the transfer matrix
-    of $T^*$ with $\widehat T^\dagger$, so applying the representation to both
-    sides of $\Sigma T^*=T\Sigma$ gives the displayed identity.
+    Hermiticity preservation identifies the transfer matrix
+    of $T^*$ with $\widehat T^\dagger$.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{\sqrt\sigma,\overline{\sqrt\sigma}}{matrix, green, left, right}
+    \tndeclare{X}{matrix, yellow}
+\end{tntensors}
 \begin{theorem}[Matrix representation of the square-root sandwich]
     \label{thm:sigma_sandwich_transfer_matrix}
     \lean{transferMatrix_sigmaSandwich_eq_kronecker_and_posDef}
@@ -39,8 +41,11 @@
 
 \begin{proof}
     \leanok
-    Vectorizing conjugation by $\sqrt\sigma$ gives the displayed Kronecker
-    product.  The square root is positive definite, and its entrywise
+    From
+    \begin{tnmath}
+        \[ \Sigma(X) = \tn{ \sqrt\sigma & X) \\ \overline{\sqrt\sigma} & } \qquad\text{one reads off}\qquad \widehat\Sigma = \tn{ \sqrt\sigma \\ \overline{\sqrt\sigma} } . \]
+    \end{tnmath}
+    The square root is positive definite, and its entrywise
     conjugate is its transpose because it is Hermitian.  Transposition and
     Kronecker products preserve positive definiteness.
 \end{proof}
@@ -88,8 +93,6 @@
         \lVert P\rVert_\infty\lVert Q\rVert_\infty
         =\sqrt{\lVert S\rVert_\infty\lVert S^{-1}\rVert_\infty}.
     \end{align}
-    This is a statement about Wolf's displayed, chosen diagonalizing basis;
-    it does not identify that factor with the infimum $\kappa_T$.
 \end{theorem}
 
 \begin{proof}
@@ -143,7 +146,7 @@
     \lean{Matrix.exists_unit_toEuclideanLin_norm_eq_l2_opNorm}
     \leanok
     A rectangular complex matrix with at least one column attains its Euclidean
-    operator norm at a unit vector. No condition on the number of rows is needed.
+    operator norm at a unit vector.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -161,8 +164,7 @@
     $\lVert A\otimes B\rVert_\infty=\lVert A\rVert_\infty\lVert B\rVert_\infty$.
     If $\lVert Ax\rVert=\lVert A\rVert_\infty$ and
     $\lVert By\rVert=\lVert B\rVert_\infty$, their product vector has output
-    norm $\lVert A\rVert_\infty\lVert B\rVert_\infty$, without any
-    normalization hypothesis on $x,y$. For nonempty input spaces, one
+    norm $\lVert A\rVert_\infty\lVert B\rVert_\infty$. For nonempty input spaces, one
     can choose both $x,y$ to be unit vectors, so their product is a
     maximizing unit vector. For nonzero matrices, a product of two unit
     vectors is maximizing if and only if each vector maximizes its own
@@ -287,14 +289,12 @@
     The diagonalizing basis $P=S^{1/2}U$ is admissible, so the infimum
     is at most $\lVert P\rVert_\infty\lVert P^{-1}\rVert_\infty
     =\sqrt{\kappa(S)}$.
-    For the specialization put $R=\sqrt\sigma$. The verified representation
-    is $\widehat\Sigma=R^{\mathsf T}\otimes R$ and its inverse is
+    For the specialization put $R=\sqrt\sigma$. Then $\widehat\Sigma=R^{\mathsf T}\otimes R$ and its inverse is
     $(R^{-1})^{\mathsf T}\otimes R^{-1}$. Thus
     \begin{align}
       \kappa(\widehat\Sigma)
       \le\lVert R\rVert_\infty^2\lVert R^{-1}\rVert_\infty^2
       =\kappa(\sigma).
     \end{align}
-    Apply monotonicity of the square root. The zero-dimensional case has
-    condition number zero.
+    Take square roots.
 \end{proof}

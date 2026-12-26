@@ -30,8 +30,8 @@ provided the right-hand integrand is integrable.
 
 ## Main results
 
-* `Matrix.ResolventCompression.norm_phaseGap_le` — the phase gap on the imaginary axis is
-  bounded by `|sinh π u| / π · ∫₀^∞ √(h(v) / v) dv`.
+* `Matrix.ResolventCompression.dotProduct_phaseGap_eq_integral` — the phase gap on the imaginary
+  axis as an integral of the discrepancy.
 
 ## References
 

@@ -58,9 +58,6 @@ theorem bitSign_add (x y : ZMod 2) : bitSign (x + y) = bitSign x * bitSign y := 
 @[simp] theorem star_bitSign (x : ZMod 2) : star (bitSign x) = bitSign x := by
   unfold bitSign; split_ifs <;> simp
 
-theorem bitSign_ne_zero (x : ZMod 2) : bitSign x ≠ 0 := by
-  unfold bitSign; split_ifs <;> simp
-
 theorem bitSign_sum {ι : Type*} (s : Finset ι) (f : ι → ZMod 2) :
     bitSign (∑ i ∈ s, f i) = ∏ i ∈ s, bitSign (f i) := by
   classical

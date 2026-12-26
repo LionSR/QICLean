@@ -6,22 +6,20 @@
     \leanok
     Let $\mathcal R$ be a semiring, let $D,T\in\mathcal R$, and let
     $P\in\mathcal R[X]$, where $X$ is central. For a natural number $n$,
-    \begin{align}
+    \begin{align*}
         [X^{n+1}]\bigl((D+TX)P\bigr)
-            =D[X^{n+1}]P+T[X^n]P.\notag
-    \end{align}
-    No commutation of $D$, $T$ or the coefficients of $P$ is required.
+            =D[X^{n+1}]P+T[X^n]P.
+    \end{align*}
 \end{theorem}
 \begin{proof}
     \leanok
     Write $P=\sum_{a\ge0}p_aX^a$, with only finitely many nonzero terms.
     Distributivity gives
-    \begin{align}
+    \begin{align*}
         (D+TX)P=\sum_{a\ge0}(Dp_a)X^a+
-            \sum_{a\ge0}(Tp_a)X^{a+1}.\notag
-    \end{align}
-    Taking the coefficient of degree $n+1$ proves the identity and retains
-    the displayed order of each product.
+            \sum_{a\ge0}(Tp_a)X^{a+1}.
+    \end{align*}
+    Take the coefficient of degree $n+1$.
 \end{proof}
 
 \begin{theorem}[Ordered gap expansion of a coefficient]
@@ -36,8 +34,6 @@
         =\sum_{\substack{n_0,\ldots,n_k\ge0\\n_0+\cdots+n_k=m}}
             D^{n_0}TD^{n_1}\cdots TD^{n_k}.
     \end{align*}
-    The factors retain their displayed order. At $k=0$ the sum is $D^m$;
-    at $m=0$ it is $T^k$.
     This identity gives the ordered collection step in the proof of
     \cite[Lemma~4.2]{Arad2013AreaLaw}, before expanding the two commuting
     contributions within each gap.
@@ -63,6 +59,4 @@
         F_{0,k}=G_{0,k}=T^k.
     \end{align*}
     Induction on $m$, followed by induction on $k$, proves $F_{m,k}=G_{m,k}$.
-    The list of gap tuples has no repetitions, so its sum equals the sum
-    over the corresponding finite set of tuples.
 \end{proof}

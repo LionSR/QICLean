@@ -203,7 +203,7 @@ theorem domainConstraintWord_truncation {C μ c α : ℝ} (hC : 0 ≤ C) (hμ : 
     rw [Fintype.card_subtype]; exact card_filter_anchor_mem_graphNeighborhood_le a hμ hfiber S r
   have hε0 : 0 ≤ ε := by positivity
   calc ε * Fintype.card {i // P i} * t ≤ ε * (2 * μ * S.card * (1 + (r : ℝ)) ^ 2) * t :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcardP hε0) t.property
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcardP hε0) t.val_nonneg
     _ = _ := by rw [hε_def]; ring
 
 end Lattice

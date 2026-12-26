@@ -147,49 +147,40 @@ theorem IsCPMap.radon_nikodym_of_stinespring
       ∀ i A,
         Tᵢ i A = Vᴴ * Matrix.kroneckerMap (· * ·) A (P i) * V := by
   classical
-  by_cases hd' : d' = 0
-  · subst d'
-    let i₀ : ι := Classical.choice ‹Nonempty ι›
-    refine ⟨fun i ↦ if i = i₀ then 1 else 0, fun i ↦ ?_, by simp,
-      fun i A ↦ by simp [Subsingleton.elim A 0]⟩
-    dsimp only
+  obtain ⟨m, K, Q, hQ, hQsum, hTQ⟩ := exists_labeled_dilation Tᵢ hTᵢ
+  have hK : ∀ A, T A = (stinespringV K)ᴴ * stinespringPi (r := m) A * stinespringV K := by
+    intro A
+    have h : stinespringPi (r := m) A = ∑ i, Matrix.kroneckerMap (· * ·) A (Q i) := by
+      ext x y
+      simp only [stinespringPi, ← hQsum, Matrix.sum_apply, kroneckerMap_apply, Finset.mul_sum]
+    simp only [h, Matrix.mul_sum, Matrix.sum_mul, ← hsum, LinearMap.sum_apply, hTQ]
+  have hT : IsCPMap T := ⟨m, fun j ↦ (K j)ᴴ, fun A ↦ by
+    simp only [hK, stinespringPi, stinespring_dual_representation, conjTranspose_conjTranspose]⟩
+  obtain ⟨C, hC, hfactor, -⟩ :=
+    CPDominates.exists_supplied_stinespring_contraction hT hT (CPDominates.refl T)
+      (stinespringV K) V hK hV
+  have hE : ∀ i A, Tᵢ i A = Vᴴ * Matrix.kroneckerMap (· * ·) A (Cᴴ * Q i * C) * V :=
+    fun i A ↦ by rw [hTQ, hfactor, conjTranspose_mul_kronecker_mul_of_factor]
+  have hR : ∀ A : Matrix (Fin d') (Fin d') ℂ,
+      Vᴴ * Matrix.kroneckerMap (· * ·) A (1 - Cᴴ * C) * V = 0 := by
+    intro A
+    have h := hK A
+    rw [hfactor, stinespringPi, conjTranspose_mul_kronecker_mul_of_factor, Matrix.mul_one,
+      hV] at h
+    have hsub : Matrix.kroneckerMap (· * ·) A (1 - Cᴴ * C) =
+        Matrix.kroneckerMap (· * ·) A 1 - Matrix.kroneckerMap (· * ·) A (Cᴴ * C) := by
+      ext
+      simp [mul_sub]
+    rw [hsub, Matrix.mul_sub, Matrix.sub_mul, h, sub_self]
+  let i₀ : ι := Classical.choice ‹Nonempty ι›
+  refine ⟨fun i ↦ Cᴴ * Q i * C + if i = i₀ then 1 - Cᴴ * C else 0, fun i ↦ ?_, ?_, fun i A ↦ ?_⟩
+  · refine ((hQ i).conjTranspose_mul_mul_same C).add ?_
     split_ifs
-    exacts [.one, .zero]
-  · let _ : NeZero d' := ⟨hd'⟩
-    obtain ⟨m, K, Q, hQ, hQsum, hTQ⟩ := exists_labeled_dilation Tᵢ hTᵢ
-    have hK : ∀ A, T A = (stinespringV K)ᴴ * stinespringPi (r := m) A * stinespringV K := by
-      intro A
-      have h : stinespringPi (r := m) A = ∑ i, Matrix.kroneckerMap (· * ·) A (Q i) := by
-        ext x y
-        simp only [stinespringPi, ← hQsum, Matrix.sum_apply, kroneckerMap_apply, Finset.mul_sum]
-      simp only [h, Matrix.mul_sum, Matrix.sum_mul, ← hsum, LinearMap.sum_apply, hTQ]
-    have hT : IsCPMap T := ⟨m, fun j ↦ (K j)ᴴ, fun A ↦ by
-      simp only [hK, stinespringPi, stinespring_dual_representation, conjTranspose_conjTranspose]⟩
-    obtain ⟨C, hC, hfactor, -⟩ :=
-      CPDominates.exists_supplied_stinespring_contraction hT hT (CPDominates.refl T)
-        (stinespringV K) V hK hV
-    have hE : ∀ i A, Tᵢ i A = Vᴴ * Matrix.kroneckerMap (· * ·) A (Cᴴ * Q i * C) * V :=
-      fun i A ↦ by rw [hTQ, hfactor, conjTranspose_mul_kronecker_mul_of_factor]
-    have hR : ∀ A : Matrix (Fin d') (Fin d') ℂ,
-        Vᴴ * Matrix.kroneckerMap (· * ·) A (1 - Cᴴ * C) * V = 0 := by
-      intro A
-      have h := hK A
-      rw [hfactor, stinespringPi, conjTranspose_mul_kronecker_mul_of_factor, Matrix.mul_one,
-        hV] at h
-      have hsub : Matrix.kroneckerMap (· * ·) A (1 - Cᴴ * C) =
-          Matrix.kroneckerMap (· * ·) A 1 - Matrix.kroneckerMap (· * ·) A (Cᴴ * C) := by
-        ext
-        simp [mul_sub]
-      rw [hsub, Matrix.mul_sub, Matrix.sub_mul, h, sub_self]
-    let i₀ : ι := Classical.choice ‹Nonempty ι›
-    refine ⟨fun i ↦ Cᴴ * Q i * C + if i = i₀ then 1 - Cᴴ * C else 0, fun i ↦ ?_, ?_, fun i A ↦ ?_⟩
-    · refine ((hQ i).conjTranspose_mul_mul_same C).add ?_
-      split_ifs
-      exacts [Matrix.le_iff.mp hC, .zero]
-    · rw [Finset.sum_add_distrib, ← Matrix.sum_mul, ← Matrix.mul_sum, hQsum]
-      simp
-    · rw [Matrix.kroneckerMap_add_right _ mul_add, Matrix.mul_add, Matrix.add_mul, ← hE]
-      split_ifs <;> simp [hR]
+    exacts [Matrix.le_iff.mp hC, .zero]
+  · rw [Finset.sum_add_distrib, ← Matrix.sum_mul, ← Matrix.mul_sum, hQsum]
+    simp
+  · rw [Matrix.kroneckerMap_add_right _ mul_add, Matrix.mul_add, Matrix.add_mul, ← hE]
+    split_ifs <;> simp [hR]
 
 /-! ### Wolf Theorem 2.4 (Radon–Nikodym, binary form) -/
 

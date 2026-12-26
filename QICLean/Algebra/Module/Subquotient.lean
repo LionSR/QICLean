@@ -39,8 +39,6 @@ Moved from TNLean, `TNLean/Algebra/Subquotient.lean` at commit `49b78ed821` (Apa
 ## Main results
 
 * `Submodule.subquotCongr`: rewriting the two submodules.
-* `Submodule.subquotMapEquiv`: subquotients are transported along the inclusion of a submodule.
-* `Submodule.subquotTopEquiv`: the subquotient `⊤ ⧸ A` is the quotient `M ⧸ A`.
 * `finrank_eq_sum_of_flag`, `exists_linearEquiv_blockTriangular_of_flag`: flag-adapted coordinates
   give block-triangular matrices.
 
@@ -78,34 +76,6 @@ def subquotMap (A B : Submodule R M) (f : M →ₗ[R] M) (hA : ∀ x ∈ A, f x 
 def subquotCongr {A A' B B' : Submodule R M} (hA : A = A') (hB : B = B') :
     subquot A B ≃ₗ[R] subquot A' B' := by
   subst hA; subst hB; exact LinearEquiv.refl R _
-
-/-- Transport of a subquotient along the inclusion of a submodule `K`: the subquotient inside
-`K` is the subquotient of the images in the ambient module. -/
-noncomputable def subquotMapEquiv (K : Submodule R M) (A B : Submodule R K) :
-    subquot A B ≃ₗ[R] subquot (A.map K.subtype) (B.map K.subtype) :=
-  Submodule.Quotient.equiv _ _ (Submodule.equivMapOfInjective K.subtype K.subtype_injective B) (by
-    ext ⟨y, hy⟩
-    simp only [Submodule.mem_map, Submodule.mem_comap, LinearEquiv.coe_toLinearMap,
-      Submodule.subtype_apply, Subtype.ext_iff, Submodule.coe_equivMapOfInjective_apply]
-    constructor
-    · rintro ⟨x, hxA, hxe⟩
-      exact ⟨x, hxA, hxe⟩
-    · rintro ⟨a, haA, hay⟩
-      obtain ⟨b, hbB, hby⟩ := hy
-      have hab : a = b := Subtype.coe_injective (hay.trans hby.symm)
-      subst hab
-      exact ⟨⟨a, hbB⟩, haA, hay⟩)
-
-/-- The subquotient `⊤ ⧸ A` is the quotient by `A`. -/
-noncomputable def subquotTopEquiv (A : Submodule R M) : subquot A ⊤ ≃ₗ[R] (M ⧸ A) :=
-  Submodule.Quotient.equiv _ _ (Submodule.topEquiv (R := R) (M := M)) (by
-    ext x
-    simp only [Submodule.mem_map, Submodule.mem_comap, Submodule.subtype_apply]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact hy
-    · intro hx
-      exact ⟨⟨x, trivial⟩, hx, rfl⟩)
 
 end Submodule
 

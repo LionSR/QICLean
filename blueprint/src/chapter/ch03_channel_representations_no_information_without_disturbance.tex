@@ -5,12 +5,15 @@
 An \emph{instrument} on $\MN{d}$ (Definition~\ref{def:instrument}) is a finite
 family $\{T_\alpha:\MN{d}\to\MN{d}\}$ of completely positive maps whose sum is
 trace-preserving; the outcome $\alpha$ occurs with probability
-$\tr[T_\alpha(\rho)]$ on the input $\rho$. The instrument leaves the input
-undisturbed on average when
-$\sum_\alpha T_\alpha=\id$. In that case the outcome distribution is the
-same for every input, so the measurement returns no information about
-$\rho$. This is the proposition ``No information without disturbance'' of
-\cite[Chapter~2]{Wolf2012Quantum}.
+$\tr[T_\alpha(\rho)]$ on the input $\rho$. If it leaves the input undisturbed
+on average, $\sum_\alpha T_\alpha=\id$, then the outcome distribution is the
+same for every input. This is the proposition ``No information without
+disturbance'' of \cite[Chapter~2]{Wolf2012Quantum}.
+
+\begin{tntensors}
+    \tndeclare{\tau_\alpha}{gate, green, wide=2}
+    \tndeclare{T_\alpha}{block, orange, tall=2, left*2, right*2}
+\end{tntensors}
 
 \begin{lemma}[Domination by the maximally entangled projector]
     \label{lem:le_omega_proj_eq_nonneg_smul}
@@ -25,12 +28,8 @@ $\rho$. This is the proposition ``No information without disturbance'' of
 \begin{proof}
     \leanok
     \uses{lem:posSemidef_rankone_domination}
-    The projector $\ketbra{\Omega}{\Omega}$ is the rank-one matrix built
-    from the vector $\ket{\Omega}$, so this is
-    Lemma~\ref{lem:posSemidef_rankone_domination} with $c=1$ and
-    $\psi=\Omega$, read after transporting along a bijection between the
-    pair index set of the bipartite space $\C^d\otimes\C^d$ and a single
-    index set of the same cardinality $d^2$.
+    This is Lemma~\ref{lem:posSemidef_rankone_domination} with $c=1$ and
+    $\psi=\Omega$.
 \end{proof}
 
 \begin{theorem}[No information without disturbance]
@@ -49,16 +48,15 @@ $\rho$. This is the proposition ``No information without disturbance'' of
     \uses{def:choi_matrix_rect, def:maximally_entangled,
         thm:choi_rect_cp, thm:choi_matrix_id,
         thm:choi_rect_mutual_inverse, lem:le_omega_proj_eq_nonneg_smul}
-    Pass to Choi matrices. The Choi matrix of $\id$ is
-    $\ketbra{\Omega}{\Omega}$ and the Choi correspondence is linear, so the
-    hypothesis reads $\ketbra{\Omega}{\Omega}=\sum_\alpha\tau_\alpha$,
-    where $\tau_\alpha$ is the Choi matrix of $T_\alpha$. Each $\tau_\alpha$
-    is positive semidefinite because $T_\alpha$ is completely positive, so
-    every summand is dominated by the whole sum:
-    $\tau_\alpha\leq\ketbra{\Omega}{\Omega}$. Then
+    For the Choi matrices $\tau_\alpha$ of $T_\alpha$ the hypothesis reads
+    \begin{tnmath}
+        \[ \sum_\alpha \tn{ T_\alpha \\ } = \tn{ - \\ - } \qquad\Longleftrightarrow\qquad \sum_\alpha \tn{ \tau_\alpha & } = \frac1d\; \tn{ \cup & \\ \cap & } . \]
+    \end{tnmath}
+    Each $\tau_\alpha$ is positive semidefinite because $T_\alpha$ is completely
+    positive, so $\tau_\alpha\leq\ketbra{\Omega}{\Omega}$, and
     Lemma~\ref{lem:le_omega_proj_eq_nonneg_smul} gives
-    $\tau_\alpha=c_\alpha\ketbra{\Omega}{\Omega}$ with $c_\alpha\geq0$. The
-    right-hand side is the Choi matrix of $c_\alpha\id$, so
+    $\tau_\alpha=c_\alpha\ketbra{\Omega}{\Omega}$ with $c_\alpha\geq0$. This is
+    the Choi matrix of $c_\alpha\id$, so
     Theorem~\ref{thm:choi_rect_mutual_inverse} gives $T_\alpha=c_\alpha\id$.
 \end{proof}
 
@@ -75,9 +73,8 @@ $\rho$. This is the proposition ``No information without disturbance'' of
 \begin{proof}
     \leanok
     \uses{thm:no_information_without_disturbance}
-    Evaluate $\sum_\alpha T_\alpha=\id$ at the identity matrix and take the
-    trace: the left-hand side gives $d\sum_\alpha c_\alpha$ and the
-    right-hand side gives $d$. Divide by $d\geq1$.
+    The trace of $\sum_\alpha T_\alpha(\Id)=\Id$ is $d\sum_\alpha c_\alpha=d$,
+    with $d\geq1$.
 \end{proof}
 
 \begin{theorem}[The outcome probability is independent of the input]
@@ -88,9 +85,7 @@ $\rho$. This is the proposition ``No information without disturbance'' of
     Under the hypotheses of
     Theorem~\ref{thm:no_information_without_disturbance} there is, for every
     $\alpha$, a constant $c_\alpha\geq0$ with
-    $\tr[T_\alpha(\rho)]=c_\alpha$ for every $\rho$ of unit trace. The
-    probability of the outcome $\alpha$ therefore does not depend on the
-    input, so no information is gained.
+    $\tr[T_\alpha(\rho)]=c_\alpha$ for every $\rho$ of unit trace.
 \end{theorem}
 
 \begin{proof}
@@ -114,7 +109,5 @@ $\rho$. This is the proposition ``No information without disturbance'' of
 \begin{proof}
     \leanok
     \uses{thm:no_information_probability}
-    The component maps of an instrument are completely positive and their sum
-    is the identity by hypothesis, so
-    Theorem~\ref{thm:no_information_probability} applies.
+    Apply Theorem~\ref{thm:no_information_probability} to the maps $\Phi_i$.
 \end{proof}

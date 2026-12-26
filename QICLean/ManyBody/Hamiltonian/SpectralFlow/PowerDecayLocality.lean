@@ -256,14 +256,14 @@ theorem exists_norm_heisenbergAverage_sub_le_of_tail {β C₀ c₀ : ℝ} (hβ :
   have hΘh (k) : (Θ.term k).IsHermitian := Interaction.forall_append_term hΦh hΨh k
   let Ψ' (R : ℕ) := Ψ.restrict fun k ↦ (k.2 : ℕ) ≤ R
   have hΨ'h (R : ℕ) (k) : ((Ψ' R).term k).IsHermitian :=
-    Interaction.isHermitian_restrict_term (hΨh k)
+    LocalInteraction.isHermitian_restrict_term (hΨh k)
   have hΨ' (R : ℕ) (k) : ‖(Ψ' R).term k‖ ≤ if (k.2 : ℕ) ≤ R then f k.2 else 0 := by
     by_cases hkR : (k.2 : ℕ) ≤ R
     · simpa [Ψ', hkR] using hΨ k
     · simp [Ψ', hkR]
   have hrest (R : ℕ) : (Θ.restrict fun k ↦ rad k ≤ R) = Φ.append (Ψ' R) :=
     LocalInteraction.ext (funext fun
-      | .inl k => Interaction.restrict_term_of_pos (Nat.zero_le R)
+      | .inl k => LocalInteraction.restrict_term_of_pos (Nat.zero_le R)
       | .inr k => by
         change (if (k.2 : ℕ) ≤ R then _ else _) = if (k.2 : ℕ) ≤ R then _ else _
         split_ifs <;> rfl)
@@ -281,7 +281,7 @@ theorem exists_norm_heisenbergAverage_sub_le_of_tail {β C₀ c₀ : ℝ} (hβ :
     simpa [rad, Θ, Interaction.append] using h
   set Θ' := Θ.restrict fun k ↦ rad k ≤ R with hΘ'
   have hΘ'h (k) : (Θ'.term k).IsHermitian :=
-    Interaction.forall_restrict_term isHermitian_zero (hΘh k)
+    LocalInteraction.forall_restrict_term isHermitian_zero (hΘh k)
   have hH := Interaction.isHermitian_hamiltonian hΘh
   have hH' := Interaction.isHermitian_hamiltonian hΘ'h
   -- the average for the remaining interaction

@@ -1,45 +1,40 @@
 \section{Maximally entangled states and Choi matrices}
 \label{sec:choi_jamiolkowski}
 
-The maximally entangled state and the flip operator give the basic matrices
-used by the Choi--Jamio\l{}kowski correspondence.
+\begin{tntensors}
+    \tndeclare{K,K_i}{gate, gray}
+    \tndeclare{A,B}{mps, gray}
+    \tndeclare{V}{gate, violet}
+    \tndeclare{X}{matrix, yellow}
+    \tndeclare{T}{block, orange, tall=2, left*2, right*2}
+    \tndeclare{\tau}{gate, green, wide=2}
+\end{tntensors}
 
 \begin{definition}[Maximally entangled state]\label{def:maximally_entangled}
-    \lean{Matrix.omegaProj}
+    \lean{Matrix.omegaProj, Matrix.omegaProj_apply_ite,
+        Matrix.trace_omegaProj, Matrix.omegaProj_mul_self}
     \leanok
     For every $d\in\N$, define $\ketbra{\Omega}{\Omega}$ on
     $\C^d\otimes\C^d$ using
-    \begin{align}
-        \ket{\Omega}
-        &= \frac{1}{\sqrt{d}} \sum_{j=0}^{d-1} \ket{j,j}.
-        \label{eq:representations_max_entangled}
-    \end{align}
+    \begin{tnmath}
+        \[ \ket\Omega = \frac1{\sqrt d}\sum_{j=0}^{d-1}\ket{j,j} = \frac1{\sqrt d}\; \tn{ \cup & } . \]
+    \end{tnmath}
     When $d\geq1$, this is the \emph{maximally entangled state}: a rank-one
-    projector with
-    $(\ketbra{\Omega}{\Omega})_{(i_1,i_2),(j_1,j_2)}
-        = \frac{1}{d}\delta_{i_1 i_2}\delta_{j_1 j_2}$
-    and $\tr(\ketbra{\Omega}{\Omega})=1$.
+    projector,
+    \begin{tnmath}
+        \[ \ketbra{\Omega}{\Omega} = \frac1d\; \tn{ \cup & \\ \cap & }
+            \qquad\quad \tr\bigl(\ketbra{\Omega}{\Omega}\bigr) = \frac1d\; \tn[trace=y]{ \cup & \\ \cap & } = 1 . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Flip operator]\label{def:flip_operator}
     \lean{Matrix.swapMatrix}
     \leanok
-    The \emph{flip operator} $F$ on $\C^d \otimes \C^d$ is
-    \begin{align}
-        F
-        &= \sum_{i,j=0}^{d-1} \ket{ij}\!\bra{ji}.
-        \label{eq:representations_flip}
-    \end{align}
-    Its matrix entries are
-    \begin{align}
-        F_{(i_1,i_2),(j_1,j_2)}
-        &=
-        \begin{cases}
-            1, & i_1=j_2 \text{ and } i_2=j_1,\\
-            0, & \text{otherwise}.
-        \end{cases}
-        \notag
-    \end{align}
+    The \emph{flip operator} on $\C^d \otimes \C^d$ is
+    \begin{tnmath}
+        \[ F = \sum_{i,j=0}^{d-1} \ket{ij}\!\bra{ji} = \tn{ \times } , \qquad
+            F_{(i_1,i_2),(j_1,j_2)} = \tn{ \times : up={i_1,i_2}, down={j_1,j_2} } = \delta_{i_1j_2}\,\delta_{i_2j_1} . \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Two-dimensional antisymmetric vector]
@@ -47,8 +42,6 @@ used by the Choi--Jamio\l{}kowski correspondence.
     \lean{Matrix.finTwoAntisymmVec}
     \leanok
     In $\C^2 \otimes \C^2$, let $v = \ket{01} - \ket{10}$.
-    Equivalently, $v_{(0,1)}=1$, $v_{(1,0)}=-1$, and all other coefficients
-    are zero.
 \end{definition}
 
 \begin{definition}[Tensor product of a map with identity]\label{def:tensor_map_id}
@@ -57,23 +50,23 @@ used by the Choi--Jamio\l{}kowski correspondence.
     Given a linear map $T : \MN{D_{\rm in}} \to \MN{D_{\rm out}}$ and an
     auxiliary dimension $k$, the \emph{tensor extension} (or $k$-fold blockwise
     ampliation) $T \otimes \id_k$, also written $T^{(k)}$, acts on bipartite
-    matrices $X \in \MN{D_{\rm in} \times k}$ by applying $T$ to each
-    ``slice'':
-    \begin{align}
-        (T \otimes \id_k)(X)_{(i_1,i_2),(j_1,j_2)}
-        &= (T(X^{(i_2,j_2)}))_{i_1 j_1},
-        \label{eq:representations_tensor_map_id}
-    \end{align}
-    where $X^{(i_2,j_2)}_{ab} = X_{(a,i_2),(b,j_2)}$ is the
-    bipartite slice.
+    matrices $X \in \MN{D_{\rm in} \times k}$ by applying $T$ to each slice
+    $X^{(i_2,j_2)}_{ab} = X_{(a,i_2),(b,j_2)}$:
+    \begin{tnmath}
+        \[ (T\otimes\id_k)(X) = \tn[left={i_1,j_1}, right={i_2,j_2}]{ T & X : block, tall=2, left*2, right*2 \\ & }
+            = \tn[up={i_1,i_2}, down={j_1,j_2}]{ K : left=@i & | \\ X : gate, wide=2 & \\ K^\dagger : left=@i & | }
+            \quad\text{for } T(Y)=\sum_iK_iYK_i^\dagger . \]
+    \end{tnmath}
 \end{definition}
 
 %% =========================================================
 
-The Choi--Jamio\l{}kowski isomorphism bends the input legs of the channel $T$
-around the maximally entangled pair $\ket{\Omega}$, presenting the map as the
-Choi matrix $\tau=(T\otimes\id)\ketbra{\Omega}{\Omega}$ of
-Definition~\ref{def:choi_matrix_rect}.
+The Choi matrix $\tau=(T\otimes\id)(\ketbra{\Omega}{\Omega})$ of
+Definition~\ref{def:choi_matrix_rect} is $T$ with its input lines bent upwards
+and downwards:
+\begin{tnmath}
+    \[ \tn{ \tau } = \frac1D\; \tn{ K : left=@i & | \\ \cup & \\ \cap & \\ K^\dagger : left=@i & | } . \]
+\end{tnmath}
 
 \begin{theorem}[Choi matrix of the identity map]\label{thm:choi_matrix_id}
     \lean{ChoiJamiolkowski.choiMatrix_id}
@@ -84,7 +77,11 @@ Definition~\ref{def:choi_matrix_rect}.
 \end{theorem}
 
 \begin{proof}\leanok
-    Apply the identity map in the definition of the Choi matrix.
+    For $T=\id$,
+    \begin{tnmath}
+        \[ \frac1D\; \tn{ T : left={i_1,j_1}, right={i_2,j_2} \\ } = \frac1D\; \tn{ - : left=i_1, right=i_2 \\ - : left=j_1, right=j_2 }
+            = \frac1D\; \tn[up={i_1,i_2}, down={j_1,j_2}]{ \cup & \\ \cap & } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Choi matrix of transposition]\label{thm:choi_transpose_flip}
@@ -92,21 +89,18 @@ Definition~\ref{def:choi_matrix_rect}.
     \leanok
     \uses{def:choi_matrix_rect, def:flip_operator, def:maximally_entangled}
     Let $\theta(X)=X^T$ be matrix transposition on $\MN{D}$, with $D \ge 1$.
-    Then
-    \begin{align}
-        (\theta\otimes\id)(\ketbra{\Omega}{\Omega})
-        &= \frac{1}{D}F.
-        \label{eq:representations_transpose_choi}
-    \end{align}
+    Then $(\theta\otimes\id)(\ketbra{\Omega}{\Omega})=\frac{1}{D}F$.
     This is \cite[Equation~3.1]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{def:choi_matrix_rect, def:flip_operator}
-    The $(i_2,j_2)$ slice of $\ketbra{\Omega}{\Omega}$ is
-    $D^{-1}E_{i_2j_2}$. Transposition sends this matrix unit to
-    $D^{-1}E_{j_2i_2}$, whose $(i_1,j_1)$ entry is $D^{-1}$ exactly when
-    $i_1=j_2$ and $i_2=j_1$.
+    Transposition crosses the two lines of $X$, and bending the lines of the
+    input leaves the crossing $F$:
+    \begin{tnmath}
+        \[ X^{\mathsf T} = \tn{ \times : tall=2 & X) \\ & } \qquad\quad
+            \frac1D\; \tn{ \times : tall=2, left={i_1,j_1}, right={i_2,j_2} \\ } = \frac1D\; \tn{ \times : up={i_1,i_2}, down={j_1,j_2} } . \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Choi decomposition of a Kraus map]\label{thm:choi_kraus_outer_product}
@@ -114,37 +108,34 @@ Definition~\ref{def:choi_matrix_rect}.
     \leanok
     \uses{def:choi_matrix_rect}
     Let $D\geq1$ and let
-    $T(X)=\sum_{i=0}^{r-1}K_iXK_i^\dagger$. Define the vector $v_i$ by
-    $(v_i)_{(a,b)}=D^{-1/2}K_i(a,b)$, without transposing the matrix indices.
-    Then
-    \begin{align}
-        \tau_T
-        &= \sum_{i=0}^{r-1}\ketbra{v_i}{v_i}.
-        \label{eq:representations_choi_kraus_outer_product}
-    \end{align}
+    $T(X)=\sum_{i=0}^{r-1}K_iXK_i^\dagger$. Then
+    \begin{tnmath}
+        \[ \tau_T = \frac1D\; \tn{ K : left=@i & | \\ \cup & \\ \cap & \\ K^\dagger : left=@i & | } = \sum_{i=0}^{r-1}\ketbra{v_i}{v_i}
+            \qquad\text{with}\qquad \ket{v_i} = \frac1{\sqrt D}\; \tn[up={a,b}]{ K_i & | \\ \cup & } . \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{def:choi_matrix_rect}
-    The $(i_2,j_2)$ slice of $\ketbra{\Omega}{\Omega}$ is
-    $D^{-1}E_{i_2j_2}$. Therefore the
-    $((i_1,i_2),(j_1,j_2))$ entry of the Choi matrix is
-    \begin{align}
-        \frac{1}{D}\sum_x K_x(i_1,i_2)\overline{K_x(j_1,j_2)},
-    \end{align}
-    which is the corresponding entry of the stated sum of outer products.
+    The map $T$ acts on the first factor of
+    $\ketbra{\Omega}{\Omega}=\frac1D\sum_{b,b'}E_{bb'}\otimes E_{bb'}$, so
+    $(\tau_T)_{(a,b),(a',b')}=\frac1D\sum_iK_i(a,b)\overline{K_i(a',b')}$.
 \end{proof}
 
 \begin{theorem}[Rectangular Kraus freedom]\label{thm:kraus_rectangular_freedom}
     \lean{kraus_rectangular_freedom}
     \leanok
     \uses{def:cp_map}
-    If $\sum_\alpha B_\alpha X B_\alpha^\dagger = \sum_j A_j X A_j^\dagger$
-    for all $X$ and $r_2 \le r_1$ (where $\{B_\alpha\}_{\alpha=0}^{r_1-1}$
-    is the larger family and $\{A_j\}_{j=0}^{r_2-1}$ the smaller),
-    then there exists a rectangular isometry
-    $V$ ($r_1 \times r_2$, $V^\dagger V = \Id_{r_2}$) such that
-    $B_\alpha = \sum_j V_{\alpha j}\,A_j$.
+    Let $\{B_\alpha\}_{\alpha=0}^{r_1-1}$ and $\{A_j\}_{j=0}^{r_2-1}$ be
+    families of Kraus operators with $r_2 \le r_1$. If they define the same map,
+    \begin{tnmath}
+        \[ \tn{ B & X) \\ \bar B & } = \tn{ A & X) \\ \bar A & } \quad\text{for all } X , \]
+    \end{tnmath}
+    then there is a rectangular isometry $V:\C^{r_2}\to\C^{r_1}$ such that
+    $B_\alpha = \sum_j V_{\alpha j}\,A_j$:
+    \begin{tnmath}
+        \[ \tn{ B : down=\alpha } = \tn[rowgap=1.3]{ A : down=j \\ V : down=\alpha } \qquad\qquad \tn{ V^\dagger \\ V } = \tn{ | } . \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}

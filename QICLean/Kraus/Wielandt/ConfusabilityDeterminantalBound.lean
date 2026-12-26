@@ -567,7 +567,7 @@ theorem finrank_le_mul_sub_of_forall_rank_gt {m n r : ℕ}
     exact h.trans htot
   let b : Module.Basis (Fin s) ℂ V := Module.finBasis ℂ V
   let L : Fin s → (Matrix (Fin m) (Fin n) ℂ →ₗ[ℂ] ℂ) := fun t ↦
-    (Finsupp.lapply t).comp (b.repr.toLinearMap.comp U.mkQ)
+    (FunLike.evalLinearMap _ _ t).comp (b.repr.toLinearMap.comp U.mkQ)
   let ℓ : Fin s → MvPolynomial (Fin m × Fin n) ℂ := fun t ↦
     ∑ i : Fin m, ∑ j : Fin n,
       MvPolynomial.C (L t (Matrix.single i j (1 : ℂ))) * MvPolynomial.X (i, j)

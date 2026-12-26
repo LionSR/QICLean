@@ -1,0 +1,75 @@
+\documentclass{article}
+\usepackage[margin=28mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+\providecommand{\gapnote}[2]{\par\noindent\textbf{Verdict:} #1 (#2).\par}
+\providecommand{\leanid}[1]{\textsf{\detokenize{#1}}}
+\title{Three Printed Slips on Hilbert's Projective Metric}
+\author{}
+\date{2026-12-25}
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+The slips are in Reeb, Kastoryano and
+Wolf~\cite{ReebKastoryanoWolf2011Hilbert},
+\href{https://arxiv.org/abs/1102.5170}{arXiv:1102.5170}. None affects a
+numbered result.
+
+\section{The base norm ratio in Appendix~C}
+For the map constructed there and $v=\lambda_1b_1-\lambda_2b_2$ the source gives
+the ratio $\lVert Tv\rVert_{B'}/\lVert v\rVert_B$ with a prefactor
+$2/\cosh\Delta$. The correct formula, with $r=\lambda_1/\lambda_2$, is
+\begin{align}
+  \frac{\lVert Tv\rVert_{B'}}{\lVert v\rVert_B}
+  =\tanh\frac\Delta2-\frac{2}{\sinh\Delta}\,
+   \frac{\sqrt{\lambda_1\lambda_2}}{\lambda_1+\lambda_2}
+   \Bigl[\bigl(e^{\Delta/4}-e^{-\Delta/4}\bigr)^2
+     -\bigl(r^{1/4}-r^{-1/4}\bigr)^2\Bigr].
+  \label{eq:rkw11_ratio}
+\end{align}
+For $\lambda_1=\lambda_2$ and $t=\Delta/4$ the right side is
+$\tanh2t-\tanh t/\cosh2t=\tanh t$, which agrees with the ratio of the
+negativities computed in the source. With $\cosh\Delta$ it does not.
+The bracket tends to zero as $r\nearrow e^\Delta$ in either case, so the
+conclusion that $\tanh(\Delta/2)$ is optimal is correct. It is proved in
+\leanid{ProperCone.exists_lt_baseNorm_map}.
+
+\section{Example~(c) in Appendix~A}
+The example is a qubit map $\vec r\mapsto\Lambda\vec r$ with
+$\Lambda_{12}=1$, $\Lambda_{21}=\Lambda_{33}=\tfrac12$ and all other entries
+zero, called a unital channel. It is positive but not completely positive.
+The matrix $\Lambda$ is a rotation times a diagonal matrix with entries
+$s_1,s_2,s_3$ such that $\lvert s_1\rvert=\lvert s_2\rvert=\tfrac12$,
+$\lvert s_3\rvert=1$ and $s_1s_2s_3=\det\Lambda=-\tfrac14$. The map is
+completely positive if and only if
+\begin{align}
+  \lvert s_1+s_2\rvert\le1+s_3,\qquad \lvert s_1-s_2\rvert\le1-s_3 .
+  \notag
+\end{align}
+If $s_3=1$, then $s_1=-s_2$ and the second condition fails. If $s_3=-1$, then
+$s_1=s_2$ and the first condition fails.
+Replacing $\Lambda_{12}=1$ by $\Lambda_{12}=-1$ makes the determinant positive and
+both conditions hold. The argument of the example, that the
+projective diameter becomes finite on a smaller cone, uses only the image of
+the ball and applies to the repaired map.
+
+\section{The trace-preserving extension after Theorem~21}
+For a completely positive map $T:M_d\to M_{d'}$ the source defines
+\begin{align}
+  \widetilde T(\rho)=cT(\rho)\otimes|1\rangle\langle1|
+    +B\rho B^\dagger\otimes|0\rangle\langle0|,\qquad
+  B=\sqrt{1-cT^*(1)},
+  \notag
+\end{align}
+as a map into $M_{d'}\otimes M_2$. The matrix $B\rho B^\dagger$ has size $d$, so
+this is defined only for $d=d'$. For $d\ne d'$ replace it by
+$\operatorname{tr}(B\rho B^\dagger)\,\tau$ with any density matrix
+$\tau\in M_{d'}$. The interpretation is unchanged. The statement is
+\leanid{Matrix.exists_isCPMap_trace_smul_add_eq}.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

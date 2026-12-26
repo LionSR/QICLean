@@ -20,6 +20,7 @@ import Mathlib.RingTheory.FiniteLength
 import Mathlib.RingTheory.SimpleModule.IsAlgClosed
 import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
 import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import Mathlib.Analysis.Normed.Module.Connected
 
 /-!
 # Algebraic structure theorem for abstract finite-dimensional proper ⋆-algebras
@@ -140,68 +141,30 @@ theorem posDef_or_neg_posDef_of_dotProduct_ne_zero {m : Type*} [Fintype m]
     {H : Matrix m m ℂ} (hH : H.IsHermitian)
     (hne : ∀ v : m → ℂ, v ≠ 0 → star v ⬝ᵥ H *ᵥ v ≠ 0) : H.PosDef ∨ (-H).PosDef := by
   classical
-  set U : Matrix m m ℂ := (hH.eigenvectorUnitary : Matrix m m ℂ) with hUdef
-  have hUstarU : Uᴴ * U = 1 := by
-    simpa [hUdef, Matrix.star_eq_conjTranspose] using
-      Unitary.coe_star_mul_self hH.eigenvectorUnitary
-  have hUUstar : U * Uᴴ = 1 := by
-    simpa [hUdef, Matrix.star_eq_conjTranspose] using
-      Unitary.coe_mul_star_self hH.eigenvectorUnitary
-  have hdiag : Uᴴ * H * U = Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues) := by
-    simpa [hUdef, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose, mul_assoc] using
-      hH.conjStarAlgAut_star_eigenvectorUnitary
-  have hquad : ∀ x : m → ℂ, x ≠ 0 →
-      star x ⬝ᵥ Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues) *ᵥ x ≠ 0 := fun x hx ↦ by
-    have hUx : U *ᵥ x ≠ 0 := fun h0 ↦ hx <| by
-      simpa [Matrix.mulVec_mulVec, hUstarU] using congrArg (Uᴴ *ᵥ ·) h0
-    have heq : star (U *ᵥ x) ⬝ᵥ H *ᵥ (U *ᵥ x) =
-        star x ⬝ᵥ Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues) *ᵥ x := by
-      rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec,
-        Matrix.mulVec_mulVec, hdiag]
-    exact heq ▸ hne (U *ᵥ x) hUx
-  have hev_ne : ∀ i : m, hH.eigenvalues i ≠ 0 := fun i hi ↦
-    hquad (Pi.single i 1) (fun h ↦ by simpa using congrFun h i) (by simp [dotProduct, hi])
-  have hsame : ∀ i j : m, ¬ (0 < hH.eigenvalues i ∧ hH.eigenvalues j < 0) := fun i j ⟨hi, hj⟩ ↦ by
-    have hij : i ≠ j := fun h ↦ by subst h; linarith
-    let a : ℝ := Real.sqrt (-hH.eigenvalues j); let b : ℝ := Real.sqrt (hH.eigenvalues i)
-    let x : m → ℂ := Pi.single i (a : ℂ) + Pi.single j (b : ℂ)
-    have hx_ne : x ≠ 0 := fun h0 ↦ by
-      have hxi : x i = 0 := congrFun h0 i
-      simp only [x, Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne hij, add_zero] at hxi
-      exact (Real.sqrt_pos.mpr (by linarith) : 0 < a).ne' (Complex.ofReal_eq_zero.mp hxi)
-    apply hquad x hx_ne
-    have hsum : star x ⬝ᵥ Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues) *ᵥ x =
-        ∑ k : m, star (x k) * ((hH.eigenvalues k : ℂ) * x k) := by
-      simp [dotProduct, Matrix.mulVec_diagonal]
-    rw [hsum, Finset.sum_eq_add i j hij]
-    · simp only [x, Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne hij,
-        Pi.single_eq_of_ne hij.symm, add_zero, zero_add, Complex.star_def, Complex.conj_ofReal]
-      have ha2 : a * a = -hH.eigenvalues j := Real.mul_self_sqrt (by linarith)
-      have hb2 : b * b = hH.eigenvalues i := Real.mul_self_sqrt (by linarith)
-      exact_mod_cast (by nlinarith only [ha2,
-        hb2] : a * (hH.eigenvalues i * a) + b * (hH.eigenvalues j * b) = 0)
-    · intro k _ ⟨hki, hkj⟩; simp [x, Pi.single_eq_of_ne hki, Pi.single_eq_of_ne hkj]
-    · exact fun h ↦ absurd (Finset.mem_univ i) h
-    · exact fun h ↦ absurd (Finset.mem_univ j) h
-  rcases isEmpty_or_nonempty m with _ | hne_m
-  · exact Or.inl (hH.posDef_iff_eigenvalues_pos.mpr fun i ↦ isEmptyElim i)
-  · obtain ⟨j₀⟩ := hne_m
-    rcases lt_or_gt_of_ne (hev_ne j₀) with hneg | hpos
-    · right
-      have hall : ∀ i : m, hH.eigenvalues i < 0 := fun i ↦
-        (lt_or_gt_of_ne (hev_ne i)).elim id fun hi ↦ absurd ⟨hi, hneg⟩ (hsame i j₀)
-      have hdn : -(Matrix.diagonal (RCLike.ofReal ∘ hH.eigenvalues) : Matrix m m ℂ) =
-          Matrix.diagonal (fun i ↦ ((-hH.eigenvalues i : ℝ) : ℂ)) := by
-        ext r s; by_cases hrs : r = s <;> simp [hrs]
-      have hspec : -H = U * Matrix.diagonal (fun i ↦ ((-hH.eigenvalues i : ℝ) : ℂ)) * star U := by
-        have hS := congrArg Neg.neg hH.spectral_theorem
-        rw [Unitary.conjStarAlgAut_apply] at hS
-        rw [hS, ← Matrix.neg_mul, ← Matrix.mul_neg, hdn]
-      rw [hspec, Matrix.IsUnit.posDef_star_right_conjugate_iff
-        (⟨⟨U, Uᴴ, hUUstar, hUstarU⟩, rfl⟩ : IsUnit U), Matrix.posDef_diagonal_iff]
-      exact fun i ↦ by exact_mod_cast (neg_pos.mpr (hall i))
-    · exact Or.inl <| hH.posDef_iff_eigenvalues_pos.mpr fun i ↦
-        (lt_or_gt_of_ne (hev_ne i)).elim (fun hi ↦ absurd ⟨hpos, hi⟩ (hsame j₀ i)) id
+  rcases isEmpty_or_nonempty m with _ | _
+  · exact Or.inl (.of_dotProduct_mulVec_pos hH fun x hx ↦ (hx (Subsingleton.elim _ _)).elim)
+  -- The nonzero vectors form a connected set, on which the real form has no zero.
+  let q (v : m → ℂ) : ℝ := (star v ⬝ᵥ H *ᵥ v).re
+  have hq (v : m → ℂ) : star v ⬝ᵥ H *ᵥ v = q v :=
+    Complex.ext rfl (hH.im_star_dotProduct_mulVec_self v)
+  have hcont : Continuous q := by fun_prop
+  have hrank : 1 < Module.rank ℝ (m → ℂ) := by
+    have h1 : 0 < Fintype.card m := Fintype.card_pos
+    rw [← Module.finrank_eq_rank, ← Module.finrank_mul_finrank ℝ ℂ (m → ℂ),
+      Complex.finrank_real_complex, Module.finrank_fintype_fun_eq_card]
+    exact_mod_cast (by omega : 1 < 2 * Fintype.card m)
+  by_contra! h
+  obtain ⟨h1, h2⟩ := h
+  obtain ⟨u, hu, hu'⟩ : ∃ u, u ≠ 0 ∧ q u ≤ 0 := by
+    by_contra! h
+    exact h1 (.of_dotProduct_mulVec_pos hH fun x hx ↦ by rw [hq]; exact_mod_cast h x hx)
+  obtain ⟨v, hv, hv'⟩ : ∃ v, v ≠ 0 ∧ 0 ≤ q v := by
+    by_contra! h
+    exact h2 (.of_dotProduct_mulVec_pos hH.neg fun x hx ↦ by
+      rw [neg_mulVec, dotProduct_neg, hq]; exact_mod_cast neg_pos.2 (h x hx))
+  obtain ⟨w, hw, hw0⟩ := (isConnected_compl_singleton_of_one_lt_rank hrank
+    (0 : m → ℂ)).isPreconnected.intermediate_value hu hv hcont.continuousOn ⟨hu', hv'⟩
+  exact hne w hw (by rw [hq, hw0, Complex.ofReal_zero])
 
 end Matrix.IsHermitian
 

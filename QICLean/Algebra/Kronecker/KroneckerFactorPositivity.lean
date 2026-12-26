@@ -192,68 +192,18 @@ theorem exists_pos_real_smul_eq_of_smul_posSemidef
     ∃ t : ℝ, 0 < t ∧ c₁ = (t : ℂ) * c₂ := by
   let := Fintype.ofFinite n
   classical
-  -- A nonzero scalar multiple of a nonzero matrix cannot vanish.
-  have hscalar : ∀ (X : Matrix n n ℂ), X ≠ 0 → ∀ k : ℂ, k • X = 0 → k = 0 := by
-    intro X hX k hk
-    by_contra hkne
-    apply hX
-    have := congrArg (fun Y => k⁻¹ • Y) hk
-    simpa [smul_smul, inv_mul_cancel₀ hkne] using this
-  have hMH : Mᴴ ≠ 0 := fun h => hM (by
-    rw [← Matrix.conjTranspose_conjTranspose M, h, Matrix.conjTranspose_zero])
-  have herm₁ : star c₁ • Mᴴ = c₁ • M := by
-    have := h₁.isHermitian
-    rwa [Matrix.IsHermitian, Matrix.conjTranspose_smul] at this
-  have herm₂ : star c₂ • Mᴴ = c₂ • M := by
-    have := h₂.isHermitian
-    rwa [Matrix.IsHermitian, Matrix.conjTranspose_smul] at this
-  -- The two Hermitian identities force `c₂ * star c₁ = c₁ * star c₂`.
-  have hcross : (c₂ * star c₁ - c₁ * star c₂) • Mᴴ = 0 := by
-    have e1 : (c₂ * star c₁) • Mᴴ = (c₁ * c₂) • M := by
-      rw [mul_smul, herm₁, ← mul_smul, mul_comm c₂ c₁]
-    have e2 : (c₁ * star c₂) • Mᴴ = (c₁ * c₂) • M := by
-      rw [mul_smul, herm₂, ← mul_smul]
-    rw [sub_smul, e1, e2, sub_self]
-  have hcoeff : c₂ * star c₁ = c₁ * star c₂ := by
-    have h0 := hscalar Mᴴ hMH _ hcross
-    linear_combination h0
-  -- `z := c₁ * star c₂` is a nonzero real number, say `z = (s : ℂ)`.
-  have hzreal : star (c₁ * star c₂) = c₁ * star c₂ := by
-    rw [star_mul, star_star]
-    exact hcoeff
-  have hconj : (starRingEnd ℂ) (c₁ * star c₂) = c₁ * star c₂ := by
-    rw [← Complex.star_def]
-    exact hzreal
-  obtain ⟨s, hs⟩ := Complex.conj_eq_iff_real.mp hconj
-  -- `c₂ ≠ 0` makes `normSq c₂` a positive real, giving the ratio `t = s / normSq c₂`.
-  have hnormSq_pos : 0 < Complex.normSq c₂ := Complex.normSq_pos.mpr hc₂
-  have hc2ne : (Complex.normSq c₂ : ℂ) ≠ 0 := by exact_mod_cast hnormSq_pos.ne'
-  have hmul : c₁ * (star c₂ * c₂) = (s : ℂ) * c₂ := by rw [← mul_assoc, ← hs]
-  rw [mul_comm (star c₂) c₂, Complex.star_def, Complex.mul_conj] at hmul
-  set t : ℝ := s / Complex.normSq c₂ with ht_def
-  have ht : c₁ = (t : ℂ) * c₂ := by
-    rw [ht_def]; push_cast
-    rw [div_mul_eq_mul_div, eq_div_iff hc2ne]
-    linear_combination hmul
-  refine ⟨t, ?_, ht⟩
-  have htne : t ≠ 0 := by
-    rintro h0
-    rw [h0] at ht
-    simp only [Complex.ofReal_zero, zero_mul] at ht
-    exact hc₁ ht
-  rcases lt_or_gt_of_ne htne with htneg | htpos
-  · exfalso
-    -- If `t < 0`, then `c₁ • M` and its negation are both positive
-    -- semidefinite, forcing `c₁ • M = 0` and hence `M = 0`.
-    have hnegM : c₁ • M = (t : ℂ) • (c₂ • M) := by rw [ht, smul_smul]
-    have hnegPos : (-(c₁ • M)).PosSemidef := by
-      rw [hnegM, ← neg_smul]
-      have ht' : (0 : ℂ) ≤ -(t : ℂ) := by
-        simpa using Complex.zero_le_real.mpr (show (0:ℝ) ≤ -t by linarith)
-      exact h₂.smul ht'
-    have hMzero : c₁ • M = 0 := PosSemidef.eq_zero_of_neg_posSemidef h₁ hnegPos
-    exact hc₁ (hscalar M hM c₁ hMzero)
-  · exact htpos
+  -- Both traces are positive, and their quotient is `c₁ / c₂`.
+  have key {c : ℂ} (h : (c • M).PosSemidef) (hc : c ≠ 0) : 0 < c * M.trace := by
+    rw [← smul_eq_mul, ← trace_smul]
+    exact h.trace_nonneg.lt_of_ne' fun h0 ↦ smul_ne_zero hc hM (h.trace_eq_zero_iff.1 h0)
+  obtain ⟨x, hx, h1⟩ := RCLike.pos_iff_exists_ofReal.1 (key h₁ hc₁)
+  obtain ⟨y, hy, h2⟩ := RCLike.pos_iff_exists_ofReal.1 (key h₂ hc₂)
+  have hy0 : (y : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hy.ne'
+  have htr : M.trace ≠ 0 := fun h ↦ hy0 (by rw [show (y : ℂ) = _ from h2, h, mul_zero])
+  refine ⟨x / y, div_pos hx hy, mul_right_cancel₀ htr ?_⟩
+  rw [mul_assoc, ← show (y : ℂ) = _ from h2, ← show (x : ℂ) = _ from h1]
+  push_cast
+  exact (div_mul_cancel₀ _ hy0).symm
 
 /-! ### Kronecker products over the sites `Fin N` -/
 

@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.Interaction
+public import QICLean.ManyBody.Dynamics.LocalInteractionOperations
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 public import QICLean.ManyBody.Sites.Support
 public import QICLean.Spectral.Gap.DoubledSystemGap
@@ -71,32 +72,24 @@ SwappedPlaneInteraction`), the doubled interaction conjugated by `ManyBody.pairS
 
 ## Main definitions
 
-* `ManyBody.Interaction.partialHamiltonian`, `ManyBody.Interaction.relabel`,
+* `ManyBody.Interaction.relabel`,
   `ManyBody.Interaction.extend`, `ManyBody.Interaction.doubled`,
   `ManyBody.Interaction.ofPlace`, `ManyBody.Interaction.pushforward`,
   `ManyBody.Interaction.pad`, `ManyBody.Interaction.append`, `ManyBody.Interaction.conj`,
   `ManyBody.Interaction.ofPlaceAlong`, `ManyBody.Interaction.translates`,
-  `ManyBody.Interaction.mapTerm`,
-  `ManyBody.Interaction.restrict`, `ManyBody.Interaction.supportProj`, and the instance
-  `SMul ℝ (ManyBody.Interaction X S)`.
+  `ManyBody.Interaction.mapTerm`, `ManyBody.Interaction.supportProj`.
+
+Partial Hamiltonians, real multiples and restrictions are defined for every net, in
+`QICLean.ManyBody.Dynamics.LocalInteractionOperations`.
 
 ## Main results
 
-* `ManyBody.Interaction.partialHamiltonian_univ`,
-  `ManyBody.Interaction.partialHamiltonian_filter_add_filter_not`,
-  `ManyBody.Interaction.partialHamiltonian_mem_supportedOperators`,
-  `ManyBody.Interaction.norm_partialHamiltonian_le`.
-* `ManyBody.Interaction.hamiltonian_smul`, `ManyBody.Interaction.hamiltonian_relabel`,
+* `ManyBody.Interaction.hamiltonian_relabel`,
   `ManyBody.Interaction.hamiltonian_extend`, `ManyBody.Interaction.hamiltonian_doubled`,
   `ManyBody.Interaction.hamiltonian_ofPlace`, `ManyBody.Interaction.hamiltonian_pushforward`,
   `ManyBody.Interaction.hamiltonian_pad`, `ManyBody.Interaction.hamiltonian_append`,
-  `ManyBody.Interaction.hamiltonian_conj`, `ManyBody.Interaction.hamiltonian_mapTerm`,
-  `ManyBody.Interaction.hamiltonian_restrict` — the Hamiltonians of the new interactions.
-* `ManyBody.Interaction.hamiltonian_restrict_le`,
-  `ManyBody.Interaction.hamiltonian_restrict_add_hamiltonian_restrict_le`,
-  `ManyBody.Interaction.sum_hamiltonian_restrict_eq_hamiltonian_restrict`,
-  `ManyBody.Interaction.commute_hamiltonian_restrict` — order, sums and commutation of the
-  Hamiltonians of restrictions.
+  `ManyBody.Interaction.hamiltonian_conj`, `ManyBody.Interaction.hamiltonian_mapTerm` — the
+  Hamiltonians of the new interactions.
 * `ManyBody.Interaction.hamiltonian_le_hamiltonian_supportProj`,
   `ManyBody.Interaction.hamiltonian_supportProj_mulVec_eq_zero_iff` — the range projections lie
   above the terms of norm at most one and keep the kernel of the Hamiltonian.
@@ -119,86 +112,10 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*} [∀ v, Finty
 
 /-! ### Partial Hamiltonians -/
 
-section Partial
-
-/-- The partial Hamiltonian `H_s = ∑_{i ∈ s} hᵢ` of a finite set `s` of indices. Hastings,
-arXiv:0705.2024v4, `law16.tex`, lines 775–778. -/
-noncomputable def partialHamiltonian (Φ : Interaction X S) (s : Finset ι) :
-    Matrix (Config X) (Config X) ℂ :=
-  ∑ i ∈ s, Φ.term i
-
-variable (Φ : Interaction X S)
-
-/-- The partial Hamiltonian of the empty set of indices vanishes. -/
-@[simp]
-theorem partialHamiltonian_empty : Φ.partialHamiltonian ∅ = 0 :=
-  Finset.sum_empty
-
-/-- The partial Hamiltonian of all indices is the Hamiltonian. -/
-@[simp]
-theorem partialHamiltonian_univ [Fintype ι] : Φ.partialHamiltonian Finset.univ = Φ.hamiltonian :=
-  rfl
-
-/-- The Hamiltonian is the sum of the partial Hamiltonians of the indices with a property and of
-those without it. -/
-theorem partialHamiltonian_filter_add_filter_not [Fintype ι] (p : ι → Prop) [DecidablePred p] :
-    Φ.partialHamiltonian (Finset.univ.filter p) +
-        Φ.partialHamiltonian (Finset.univ.filter fun i ↦ ¬ p i) = Φ.hamiltonian :=
-  Finset.sum_filter_add_sum_filter_not _ _ _
-
 /-- A partial Hamiltonian of terms supported in `D` is supported on `D`. -/
-theorem partialHamiltonian_mem_supportedOperators {s : Finset ι} {D : Finset V}
-    (hs : ∀ i ∈ s, S i ⊆ D) : Φ.partialHamiltonian s ∈ supportedOperators X D :=
-  sum_mem fun i hi ↦ supportedOperators_mono (hs i hi) (Φ.mem i)
-
-variable {Φ}
-
-/-- A partial Hamiltonian of Hermitian terms is Hermitian. -/
-theorem isHermitian_partialHamiltonian {s : Finset ι}
-    (hΦ : ∀ i ∈ s, (Φ.term i).IsHermitian) : (Φ.partialHamiltonian s).IsHermitian :=
-  (isSelfAdjoint_sum s fun i hi ↦ (hΦ i hi).isSelfAdjoint).isHermitian
-
-/-- A partial Hamiltonian of `|s|` terms of norm at most `J` has norm at most `|s| J`. -/
-theorem norm_partialHamiltonian_le {s : Finset ι} {J : ℝ} (hΦ : ∀ i ∈ s, ‖Φ.term i‖ ≤ J) :
-    ‖Φ.partialHamiltonian s‖ ≤ s.card * J := by
-  refine (norm_sum_le _ _).trans ?_
-  simpa using Finset.sum_le_card_nsmul s _ _ hΦ
-
-end Partial
-
-/-! ### Real multiples -/
-
-section Smul
-
-/-- The real multiple `c Φ = (c hᵢ)ᵢ` of an interaction, with the same supports. -/
-noncomputable instance : SMul ℝ (Interaction X S) :=
-  ⟨fun c Φ ↦ ⟨fun i ↦ c • Φ.term i, fun i ↦ by
-    rw [RCLike.real_smul_eq_coe_smul (K := ℂ) c (Φ.term i)]
-    exact (supportedOperators X (S i)).smul_mem (Φ.mem i) (c : ℂ)⟩⟩
-
-variable (c : ℝ) (Φ : Interaction X S)
-
-@[simp]
-theorem smul_term (i : ι) : (c • Φ).term i = c • Φ.term i :=
-  rfl
-
-/-- The Hamiltonian of `c Φ` is `c H`. -/
-theorem hamiltonian_smul [Fintype ι] : (c • Φ).hamiltonian = c • Φ.hamiltonian :=
-  (Finset.smul_sum ..).symm
-
-variable {Φ}
-
-/-- Real multiples of Hermitian terms are Hermitian. -/
-theorem isHermitian_smul_term {i : ι} (hΦ : (Φ.term i).IsHermitian) :
-    ((c • Φ).term i).IsHermitian :=
-  hΦ.smul (IsSelfAdjoint.all c)
-
-variable (Φ) in
-/-- The terms of `c Φ` have norm `|c| ‖hᵢ‖`. -/
-theorem norm_smul_term (i : ι) : ‖(c • Φ).term i‖ = |c| * ‖Φ.term i‖ := by
-  rw [smul_term, RCLike.real_smul_eq_coe_smul (K := ℂ), norm_smul, RCLike.norm_ofReal]
-
-end Smul
+theorem partialHamiltonian_mem_supportedOperators (Φ : Interaction X S) {s : Finset ι}
+    {D : Finset V} (hs : ∀ i ∈ s, S i ⊆ D) : Φ.partialHamiltonian s ∈ supportedOperators X D :=
+  Φ.partialHamiltonian_mem hs
 
 /-! ### Relabelling sites and basis labels -/
 
@@ -624,142 +541,6 @@ theorem hamiltonian_mapTerm [Fintype ι] : (Φ.mapTerm f hf).hamiltonian = ∑ i
   rfl
 
 end MapTerm
-
-/-! ### Restriction to a set of indices -/
-
-section Restrict
-
-variable (Φ : Interaction X S) (p : ι → Prop) [DecidablePred p]
-
-/-- **Restricting an interaction to the indices with a property.** The interaction with the
-supports of `Φ` whose term with index `i` is `hᵢ` when `p i` holds and `0` otherwise. The
-Hamiltonian of the restriction is the partial Hamiltonian of the indices with the property,
-and its terms are the terms of `Φ` or zero, so they keep every termwise bound that zero
-satisfies. -/
-def restrict : Interaction X S :=
-  Φ.mapTerm (fun i A ↦ if p i then A else 0) fun i A hA ↦ by
-    split_ifs
-    · exact hA
-    · exact zero_mem _
-
-theorem restrict_term (i : ι) : (Φ.restrict p).term i = if p i then Φ.term i else 0 :=
-  rfl
-
-variable {Φ p}
-
-@[simp]
-theorem restrict_term_of_pos {i : ι} (hi : p i) : (Φ.restrict p).term i = Φ.term i :=
-  by simp [restrict_term, hi]
-
-@[simp]
-theorem restrict_term_of_neg {i : ι} (hi : ¬ p i) : (Φ.restrict p).term i = 0 :=
-  by simp [restrict_term, hi]
-
-/-- A property of operators that holds for zero and for the term of `Φ` with index `i` holds for
-the term of the restriction with index `i`. -/
-theorem forall_restrict_term {P : Matrix (Config X) (Config X) ℂ → Prop} (h0 : P 0) {i : ι}
-    (hΦ : P (Φ.term i)) : P ((Φ.restrict p).term i) := by
-  by_cases hi : p i
-  · simpa [hi] using hΦ
-  · simpa [hi] using h0
-
-variable (Φ p)
-
-/-- A partial Hamiltonian of the restriction is the partial Hamiltonian of the indices with the
-property. -/
-theorem partialHamiltonian_restrict (s : Finset ι) :
-    (Φ.restrict p).partialHamiltonian s = Φ.partialHamiltonian (s.filter p) :=
-  Finset.sum_filter _ _ |>.symm
-
-/-- The Hamiltonian of the restriction is the partial Hamiltonian of the indices with the
-property. -/
-theorem hamiltonian_restrict [Fintype ι] :
-    (Φ.restrict p).hamiltonian = Φ.partialHamiltonian (Finset.univ.filter p) :=
-  partialHamiltonian_restrict Φ p Finset.univ
-
-variable {Φ p}
-
-/-- On a set of indices with the property, the restriction has the partial Hamiltonian of `Φ`. -/
-theorem partialHamiltonian_restrict_of_forall {s : Finset ι} (hs : ∀ i ∈ s, p i) :
-    (Φ.restrict p).partialHamiltonian s = Φ.partialHamiltonian s :=
-  Finset.sum_congr rfl fun _ hi ↦ restrict_term_of_pos (hs _ hi)
-
-/-- On a set of indices without the property, the partial Hamiltonian of the restriction
-vanishes. -/
-theorem partialHamiltonian_restrict_eq_zero {s : Finset ι} (hs : ∀ i ∈ s, ¬ p i) :
-    (Φ.restrict p).partialHamiltonian s = 0 :=
-  Finset.sum_eq_zero fun _ hi ↦ restrict_term_of_neg (hs _ hi)
-
-/-- The restriction of a Hermitian term is Hermitian. -/
-theorem isHermitian_restrict_term {i : ι} (hΦ : (Φ.term i).IsHermitian) :
-    ((Φ.restrict p).term i).IsHermitian :=
-  forall_restrict_term isHermitian_zero hΦ
-
-/-- The restriction of a positive term is positive. -/
-theorem restrict_term_nonneg {i : ι} (hΦ : 0 ≤ Φ.term i) : 0 ≤ (Φ.restrict p).term i :=
-  forall_restrict_term le_rfl hΦ
-
-/-- The restriction of a term bounded by the identity is bounded by the identity. -/
-theorem restrict_term_le_one {i : ι} (hΦ : Φ.term i ≤ 1) : (Φ.restrict p).term i ≤ 1 :=
-  forall_restrict_term (P := fun M ↦ M ≤ 1) zero_le_one hΦ
-
-variable (Φ p) in
-/-- The terms of the restriction have at most the norms of the terms. -/
-theorem norm_restrict_term_le (i : ι) : ‖(Φ.restrict p).term i‖ ≤ ‖Φ.term i‖ :=
-  forall_restrict_term (P := fun M ↦ ‖M‖ ≤ ‖Φ.term i‖) (by simp) le_rfl
-
-variable [Fintype ι]
-
-/-- The Hamiltonians of two restrictions of an interaction commute when every term of the first
-commutes with every term of the second. -/
-theorem commute_hamiltonian_restrict (p q : ι → Prop) [DecidablePred p] [DecidablePred q]
-    (h : ∀ i j, p i → q j → Commute (Φ.term i) (Φ.term j)) :
-    Commute (Φ.restrict p).hamiltonian (Φ.restrict q).hamiltonian :=
-  Commute.sum_left _ _ _ fun i _ ↦ Commute.sum_right _ _ _ fun j _ ↦ by
-    by_cases hi : p i
-    · by_cases hj : q j
-      · simpa [hi, hj] using h i j hi hj
-      · simp [hj]
-    · simp [hi]
-
-/-- For positive terms, the Hamiltonian of a restriction of an interaction is below the
-Hamiltonian. -/
-theorem hamiltonian_restrict_le (hΦ : ∀ i, 0 ≤ Φ.term i) (p : ι → Prop) [DecidablePred p] :
-    (Φ.restrict p).hamiltonian ≤ Φ.hamiltonian :=
-  Finset.sum_le_sum fun i _ ↦ forall_restrict_term (P := (· ≤ Φ.term i)) (hΦ i) le_rfl
-
-/-- Summing the Hamiltonians of a family of restrictions of an interaction gives the Hamiltonian
-of one restriction when every index of the latter lies in exactly one member of the family and
-no other index lies in any. -/
-theorem sum_hamiltonian_restrict_eq_hamiltonian_restrict {κ : Type*} (s : Finset κ)
-    (P : κ → ι → Prop) [∀ n, DecidablePred (P n)] (Q : ι → Prop) [DecidablePred Q] (g : ι → κ)
-    (hg : ∀ i, Q i → g i ∈ s) (h : ∀ i, ∀ n ∈ s, P n i ↔ Q i ∧ n = g i) :
-    ∑ n ∈ s, (Φ.restrict (P n)).hamiltonian = (Φ.restrict Q).hamiltonian := by
-  simp only [LocalInteraction.hamiltonian, restrict_term]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  by_cases hQ : Q i
-  · rw [ite_eq_left hQ, Finset.sum_eq_single_of_mem (g i) (hg i hQ) fun n hn hne ↦
-      ite_eq_right fun hP ↦ hne ((h i n hn).mp hP).2]
-    exact ite_eq_left ((h i _ (hg i hQ)).mpr ⟨hQ, rfl⟩)
-  · rw [ite_eq_right hQ]
-    exact Finset.sum_eq_zero fun n hn ↦ ite_eq_right fun hP ↦ hQ ((h i n hn).mp hP).1
-
-/-- For positive terms, the Hamiltonians of two restrictions of an interaction to disjoint
-sets of indices add up to at most the Hamiltonian. -/
-theorem hamiltonian_restrict_add_hamiltonian_restrict_le (hΦ : ∀ i, 0 ≤ Φ.term i)
-    (p q : ι → Prop) [DecidablePred p] [DecidablePred q] (hpq : ∀ i, p i → ¬q i) :
-    (Φ.restrict p).hamiltonian + (Φ.restrict q).hamiltonian ≤ Φ.hamiltonian := by
-  simp only [LocalInteraction.hamiltonian, restrict_term]
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_le_sum fun i _ ↦ ?_
-  by_cases hp : p i
-  · rw [ite_eq_left hp, ite_eq_right (hpq i hp), add_zero]
-  · rw [ite_eq_right hp, zero_add]
-    split_ifs
-    exacts [le_rfl, hΦ i]
-
-end Restrict
 
 /-! ### The range projections of positive terms -/
 

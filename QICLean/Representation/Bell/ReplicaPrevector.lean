@@ -109,7 +109,7 @@ private theorem norm_mulVec_projection_le {C : Type*} [Fintype C]
   have h := l2_opNorm_mulVec P (WithLp.toLp 2 w)
   change ‖WithLp.toLp 2 (P *ᵥ w)‖ ≤ ‖P‖ * ‖WithLp.toLp 2 w‖ at h
   exact h.trans (by simpa only [one_mul] using
-    mul_le_mul_of_nonneg_right (IsStarProjection.norm_le P hP) (norm_nonneg (WithLp.toLp 2 w)))
+    mul_le_mul_of_nonneg_right (IsStarProjection.norm_le hP) (norm_nonneg (WithLp.toLp 2 w)))
 
 private theorem isStarProjection_one_kronecker_label (d k : ℕ)
     (l : IrrepLabel (Equiv.Perm (Fin k))) :

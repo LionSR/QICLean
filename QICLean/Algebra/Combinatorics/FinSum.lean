@@ -382,20 +382,6 @@ end FinsetComplSubtype
 
 namespace Fin
 
-/-- Classification of the nearest-neighbour bonds `{i, i + 1}` of a chain of `L` sites at four
-ordered cuts: a bond crosses a cut exactly when it is internal to none of the five intervals. -/
-private theorem four_cut_crossing_iff_not_internal
-    {L k1 k2 k3 k4 : ℕ} (h12 : k1 ≤ k2) (h23 : k2 ≤ k3)
-    (h34 : k3 ≤ k4) (i : Fin (L - 1)) :
-    (i.val + 1 = k1 ∨ i.val + 1 = k2 ∨ i.val + 1 = k3 ∨ i.val + 1 = k4) ↔
-      ¬ ((0 ≤ i.val ∧ i.val + 1 < k1) ∨
-        (k1 ≤ i.val ∧ i.val + 1 < k2) ∨
-        (k2 ≤ i.val ∧ i.val + 1 < k3) ∨
-        (k3 ≤ i.val ∧ i.val + 1 < k4) ∨
-        (k4 ≤ i.val ∧ i.val + 1 < L)) := by
-  have hi := i.isLt
-  omega
-
 /-- **Splitting a sum over the bonds of a chain at four cuts.** For cuts `k1 ≤ k2 ≤ k3 ≤ k4`, a
 sum over `Fin (L - 1)` is the sum over the indices `i` with `i, i + 1` in one of the five
 intervals `[0, k1)`, `[k1, k2)`, `[k2, k3)`, `[k3, k4)`, `[k4, L)`, plus the sum over the

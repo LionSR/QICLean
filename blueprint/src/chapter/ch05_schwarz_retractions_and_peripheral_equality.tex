@@ -1,12 +1,14 @@
 \section{Trace adjoints and positive retractions}
 
-The trace-duality identities and positivity results behind the applications
-below are proved in Section~\ref{sec:app_schwarz_trace_order}. The density and
-rank-one support arguments for the retraction theorem are collected in
-Section~\ref{sec:app_schwarz_retractions}.
+The elementary facts used here are proved in
+Sections~\ref{sec:app_schwarz_trace_order} and~\ref{sec:app_schwarz_retractions}.
 
 % Scope restriction documented in
 % docs/paper-gaps/wolf_prop1_5_one_factor_scope.tex.
+\begin{tntensors}
+    \tndeclare{\rho}{gate, green}
+    \tndeclare{A}{gate, yellow, wide=2}
+\end{tntensors}
 \begin{theorem}[Positive retractions onto one matrix factor]
     \label{thm:positive_retraction_one_matrix_factor}
     \lean{Matrix.exists_density_of_positive_retraction_onto_right_factor}
@@ -16,12 +18,9 @@ Section~\ref{sec:app_schwarz_retractions}.
     image of $E$ is contained in $\Id_m\otimes\MN{d}$ and that
     $E(\Id_m\otimes X)=\Id_m\otimes X$ for every $X\in\MN{d}$. Then there is
     a density matrix $\rho\in\MN{m}$ such that, for every $A\in\MN{md}$,
-    \begin{align}
-        E(A)
-         & =\Id_m\otimes
-        \tr_m\!\left((\rho\otimes\Id_d)A\right).
-        \label{eq:schwarz_positive_retraction_factor}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} E(A) = \tn[trace=y_2]{ | & \rho & | \\ | & A & } = \Id_m\otimes\tr_m\!\left((\rho\otimes\Id_d)A\right) . \label{eq:schwarz_positive_retraction_factor} \end{equation}
+    \end{tnmath}
     This is the one-factor case of
     \cite[Proposition~1.5 and Equation~(1.40)]{Wolf2012Quantum}.
 \end{theorem}
@@ -60,12 +59,10 @@ Section~\ref{sec:app_schwarz_retractions}.
     \begin{align}
         \tr_m\!\left((\rho\otimes\Id_d)(Y\otimes X)\right)
          & =\tr(\rho Y)X
-        =R(Y\otimes X).
+        =R(Y\otimes X),
         \notag
     \end{align}
-    Since matrix units are simple tensors, linearity proves
-    (\ref{eq:schwarz_positive_retraction_factor}) for every
-    $A\in\MN{md}$.
+    and simple tensors span $\MN{md}$.
 \end{proof}
 
 % The remaining fixed-point-projection application is documented in
@@ -91,8 +88,8 @@ Section~\ref{sec:app_schwarz_retractions}.
              \tr_{m_k}\!\left((\rho_k\otimes\Id_{d_k})(U^*AU)_{kk}\right)\right)U^*.
         \label{eq:schwarz_star_algebra_retraction}
     \end{align}
-    Equivalently, cyclicity of the partial trace permits the factor
-    $\rho_k\otimes\Id_{d_k}$ to be placed on the right of $(U^*AU)_{kk}$.
+    The factor $\rho_k\otimes\Id_{d_k}$ may as well stand on the right of
+    $(U^*AU)_{kk}$.
     This is \cite[Proposition~1.5 and Equation~(1.40)]{Wolf2012Quantum}.
 \end{theorem}
 
@@ -111,13 +108,11 @@ Section~\ref{sec:app_schwarz_retractions}.
     summand is a positive retraction onto
     $\Id_{m_k}\otimes\MN{d_k}$, so the one-factor theorem gives the density
     matrix $\rho_k$. Taking the direct sum and conjugating back proves
-    (\ref{eq:schwarz_star_algebra_retraction}). Entrywise expansion of the
-    partial trace gives
-    \begin{align}
-        \tr_{m_k}((\rho_k\otimes\Id)A_{kk})
-         & =\tr_{m_k}(A_{kk}(\rho_k\otimes\Id)).
-        \notag
-    \end{align}
+    (\ref{eq:schwarz_star_algebra_retraction}). In the partial trace $\rho_k$ moves around the loop:
+    \begin{tnmath}
+        \[ \tr_{m_k}((\rho_k\otimes\Id)A_{kk}) = \tn[trace=y_1]{ \rho_k & | \\ A_{kk} & } = \tn[trace=y_1]{ A_{kk} & \\ \rho_k & | }
+            = \tr_{m_k}(A_{kk}(\rho_k\otimes\Id)) . \]
+    \end{tnmath}
 \end{proof}
 
 
@@ -148,12 +143,16 @@ Section~\ref{sec:app_schwarz_retractions}.
 
 \begin{proof}
     \leanok
-    The pointwise hypothesis is exactly $\ran(A)\subseteq\ran(B)$.
-    Apply the preceding range-inclusion factorization theorem.
+    Theorem~\ref{thm:douglas_range_inclusion_factorization}.
 \end{proof}
 
 \section{Peripheral Schwarz equality with a faithful fixed point}
 
+\begin{tntensors}
+    \tndeclare{K}{mps, gray}
+    \tndeclare{\rho}{matrix, green}
+    \tndeclare{X^\dagger X}{matrix, yellow}
+\end{tntensors}
 \begin{theorem}[Fixed-point peripheral eigenvectors satisfy KS equality]
     \label{thm:ks_equality_of_peripheral_eigenvector_of_fixedPoint}
     \lean{Kraus.ks_equality_of_peripheral_eigenvector_of_fixedPoint}
@@ -172,22 +171,13 @@ Section~\ref{sec:app_schwarz_retractions}.
         lem:posDef_weighted_trace_faithful}
     Define the Kadison--Schwarz gap
     $G=E(X^\dagger X)-E(X)^\dagger E(X)$. By
-    Theorem~\ref{thm:kadison_schwarz}, $G\succeq0$. The adjointness identity of
-    Lemma~\ref{lem:trace_mul_map_eq_trace_adjointMap_mul}, the fixed-point
-    equation $E^*(\rho)=\rho$, the eigenvalue equation $E(X)=\mu X$, and
-    $|\mu|=1$ give
-    \begin{align}
-        \tr(\rho G)
-         & =\tr(\rho E(X^\dagger X))
-        -\tr(\rho E(X)^\dagger E(X)) \notag     \\
-         & =\tr(E^*(\rho)X^\dagger X)
-        -\tr(\rho(\mu X)^\dagger(\mu X)) \notag \\
-         & =\tr(\rho X^\dagger X)
-        -|\mu|^2\tr(\rho X^\dagger X)
-        =0.
-        \notag
-    \end{align}
-    Since $\rho>0$ and $G\succeq0$,
+    Theorem~\ref{thm:kadison_schwarz}, $G\succeq0$. By
+    Lemma~\ref{lem:trace_mul_map_eq_trace_adjointMap_mul} and $E^*(\rho)=\rho$,
+    \begin{tnmath}
+        \[ \tr(\rho\, E(X^\dagger X)) = \tn{ (\rho & K & X^\dagger X) \\ & \bar K & } = \tn{ (\rho & X^\dagger X) \\ & } = \tr(\rho X^\dagger X) , \]
+        \end{tnmath}
+        and $\tr(\rho\, E(X)^\dagger E(X))=|\mu|^2\tr(\rho X^\dagger X)$ is the same number,
+        so $\tr(\rho G)=0$. Since $\rho>0$ and $G\succeq0$,
     Lemma~\ref{lem:posDef_weighted_trace_faithful} yields
-    $G=0$, which is the asserted equality.
+    $G=0$.
 \end{proof}

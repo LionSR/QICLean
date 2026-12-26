@@ -57,45 +57,14 @@ variable {d L : ℕ} [NeZero L]
 
 /-- A ball of radius `r` in the torus has at most `(2 r + 1)^d` sites. -/
 theorem card_graphBall_torusGraph_le (x : Fin d → ZMod L) (r : ℕ) :
-    (graphBall (torusGraph d L) x r).card ≤ (2 * r + 1) ^ d := by
-  have hcoord (a : ZMod L) :
-      (Finset.univ.filter fun b : ZMod L ↦ (b - a).valMinAbs.natAbs ≤ r).card ≤ 2 * r + 1 := by
-    have h : (Finset.univ.filter fun b : ZMod L ↦ (b - a).valMinAbs.natAbs ≤ r).card ≤
-        (Finset.Icc (-(r : ℤ)) r).card := by
-      refine Finset.card_le_card_of_injOn (fun b ↦ (b - a).valMinAbs) (fun b hb ↦ ?_) ?_
-      · have := (Finset.mem_filter.mp hb).2
-        simp only [Finset.mem_coe, Finset.mem_Icc]
-        omega
-      · intro b _ b' _ h
-        exact sub_left_injective (ZMod.injective_valMinAbs h)
-    refine h.trans ?_
-    rw [Int.card_Icc]
-    omega
-  calc (graphBall (torusGraph d L) x r).card
-      ≤ (Fintype.piFinset fun j ↦
-          Finset.univ.filter fun b : ZMod L ↦ (b - x j).valMinAbs.natAbs ≤ r).card := by
-        refine Finset.card_le_card fun y hy ↦ ?_
-        rw [mem_graphBall] at hy
-        simp only [Fintype.mem_piFinset, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact fun j ↦ by exact_mod_cast (natAbs_valMinAbs_sub_le_torusGraph_edist j x y).trans hy
-    _ ≤ ∏ _j : Fin d, (2 * r + 1) := by
-        rw [Fintype.card_piFinset]
-        exact Finset.prod_le_prod fun j _ ↦ hcoord (x j)
-    _ = _ := by simp
+    (graphBall (torusGraph d L) x r).card ≤ (2 * r + 1) ^ d :=
+  rectangularTorusGraph.card_graphBall_le (L := fun _ : Fin d ↦ L) x r
 
 /-- The sphere of radius `r` in the torus has at most `2^d (r + 1)^d` sites. -/
 theorem card_edist_eq_torusGraph_le (x : Fin d → ZMod L) (r : ℕ) :
     ((Finset.univ.filter fun y ↦ (torusGraph d L).edist x y = r).card : ℝ) ≤
-      2 ^ d * ((r : ℝ) + 1) ^ d := by
-  have h : (Finset.univ.filter fun y ↦ (torusGraph d L).edist x y = r).card ≤ (2 * r + 1) ^ d :=
-    (Finset.card_le_card fun y hy ↦
-      mem_graphBall.mpr (Finset.mem_filter.mp hy).2.le).trans (card_graphBall_torusGraph_le x r)
-  calc _ ≤ (((2 * r + 1) ^ d : ℕ) : ℝ) := by exact_mod_cast h
-    _ ≤ (2 * ((r : ℝ) + 1)) ^ d := by
-        push_cast
-        gcongr
-        linarith
-    _ = _ := mul_pow _ _ _
+      2 ^ d * ((r : ℝ) + 1) ^ d :=
+  rectangularTorusGraph.card_sphere_le (L := fun _ : Fin d ↦ L) x r
 
 /-- **Finite range and finite interaction strength.** Let the terms of an interaction on the torus
 have distinct nonempty supports of diameter at most `R`, and norms at most `J`. Then the interaction

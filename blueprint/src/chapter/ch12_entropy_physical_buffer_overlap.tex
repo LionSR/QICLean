@@ -1,9 +1,15 @@
 \section{A controlled overlap on the physical buffer}
 \label{sec:physical_buffer_overlap}
 
-All registers in this section have arbitrary finite bases. Their dimensions
-may differ, and the algebraic identities also allow empty bases. A normalized
-vector can exist only when its ambient space is nonzero.
+\begin{tntensors}
+    \tndeclare{V}{isometry, yellow, wide=2}
+    \tndeclare{V^\dagger}{coisometry, yellow, wide=2}
+    \tndeclare{\chi}{state, green, wide=2}
+    \tndeclare{\Omega}{state, green, wide=3}
+    \tndeclare{\sigma_L}{matrix, green}
+\end{tntensors}
+
+All registers in this section have arbitrary finite bases, possibly empty and of different dimensions.
 
 \begin{definition}[Partial swap and its compression]
     \label{def:physical_buffer_compression}
@@ -12,58 +18,16 @@ vector can exist only when its ambient space is nonzero.
         Matrix.partialSwap_mulVec, Matrix.compressedPartialSwap}
     \leanok
     For two registers $A,B$, the partial swap $F_A$ exchanges the $A$
-    factors of two replicas:
-    \begin{align}
-        F_A\bigl((a_1,b_1),(a_2,b_2)\bigr)
-        &=\bigl((a_2,b_1),(a_1,b_2)\bigr).
-        \label{eq:buffer_partial_swap}
-    \end{align}
+    factors of two replicas,
+    \begin{tnmath}
+        \begin{equation} F_A = \tn[up={B,A,A,B}]{ | & \times & & | }\,. \label{eq:buffer_partial_swap} \end{equation}
+    \end{tnmath}
     For a linear map $V:\mathcal H_Q\to\mathcal H_A\otimes\mathcal H_B$,
     put $K=V\otimes V$ and define the compression
-    \begin{align}
-        W=K^\dagger F_AK
-        &=(V^\dagger\otimes V^\dagger)F_A(V\otimes V)
-        \in\mathcal L(\mathcal H_Q^{\otimes2}).
-        \label{eq:buffer_compression}
-    \end{align}
-    The contraction below is read from left to right: first $K$, then
-    $F_A$, then $K^\dagger$. Each external leg is an original copy of $Q$;
-    each internal leg bundles one copy of $A\otimes B$.
-    % Exact tensor contraction: W_{q'_1 q'_2,q_1 q_2} =
-    % sum_{u,v} conjugate(K_{u,q'_1 q'_2}) (F_A)_{u,v} K_{v,q_1 q_2}.
-    % Every port is a Hilbert-space index, explicitly typed physical.
-    % Source: pinned 02-information.tex:400--404. No literal pipe in labels.
-    % The complete-book preamble must load the pinned Tenkz pipeline.
-    \begin{tenkzequation}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire,wire}, cols=5, bonds=none]
-            \tn[at=(1,1), name=bufferK, skin=box, wires=2,
-                ports={180@1:physical,180@2:physical,
-                    0@1:physical,0@2:physical}]{K}
-            \tn[at=(1,3), name=bufferF, skin=box, wires=2,
-                ports={180@1:physical,180@2:physical,
-                    0@1:physical,0@2:physical}]{F_A}
-            \tn[at=(1,5), name=bufferKd, skin=box, wires=2,
-                ports={180@1:physical,180@2:physical,
-                    0@1:physical,0@2:physical}]{K^\dagger}
-            \tnwire[dir=to, name=bufferInOne]{open w}{bufferK.180@1}
-            \tnwire[dir=to, name=bufferInTwo]{open w}{bufferK.180@2}
-            \tnwire[dir=to, name=bufferInnerOne]{bufferK.0@1}{bufferF.180@1}
-            \tnwire[dir=to, name=bufferInnerTwo]{bufferK.0@2}{bufferF.180@2}
-            \tnwire[dir=to, name=bufferInnerThree]{bufferF.0@1}{bufferKd.180@1}
-            \tnwire[dir=to, name=bufferInnerFour]{bufferF.0@2}{bufferKd.180@2}
-            \tnwire[dir=to, name=bufferOutOne]{bufferKd.0@1}{open e}
-            \tnwire[dir=to, name=bufferOutTwo]{bufferKd.0@2}{open e}
-            \tnmark[form=label, label pos=n]{on bufferInOne 0.5}{$Q$}
-            \tnmark[form=label, label pos=s]{on bufferInTwo 0.5}{$Q$}
-            \tnmark[form=label, label pos=n]{on bufferOutOne 0.5}{$Q$}
-            \tnmark[form=label, label pos=s]{on bufferOutTwo 0.5}{$Q$}
-            \tnmark[form=label, label pos=n]{on bufferInnerOne 0.5}{$A\otimes B$}
-            \tnmark[form=label, label pos=s]{on bufferInnerTwo 0.5}{$A\otimes B$}
-            \tnmark[form=label, label pos=n]{on bufferInnerThree 0.5}{$A\otimes B$}
-            \tnmark[form=label, label pos=s]{on bufferInnerFour 0.5}{$A\otimes B$}
-        \end{tenkz}
-    \end{tenkzequation}
+    \begin{tnmath}
+        \begin{equation} W = K^\dagger F_AK = \tn{ V^\dagger : up=Q & & V^\dagger : up=Q & \\ | & \times & & | \\ V : up={B,A}, down=Q & & V : up={A,B}, down=Q & }
+            \in\mathcal L(\mathcal H_Q^{\otimes2}). \label{eq:buffer_compression} \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Hermitian contraction on the original register]
@@ -87,8 +51,6 @@ vector can exist only when its ambient space is nonzero.
     $W^\dagger=W$. For an isometry $V$, also $K^\dagger K=I$ and
     $\|K\|\le1$; hence
     $\|K^\dagger F_AK\|\le\|K\|^2\|F_A\|\le1$.
-    The norm inequalities, rather than norm equalities for unitaries,
-    cover zero-dimensional spaces as well.
 \end{proof}
 
 \begin{theorem}[Exact overlap under compression]
@@ -107,8 +69,6 @@ vector can exist only when its ambient space is nonzero.
         &=\langle\widetilde x,(F\otimes F_A)\widetilde y\rangle.
         \label{eq:buffer_overlap_transport}
     \end{align}
-    This is an equality of complex numbers. Neither normalization nor
-    an isometry hypothesis is needed.
 \end{theorem}
 \begin{proof}\leanok
     Move the adjoint of $I_T\otimes K$ across the inner product and use
@@ -133,12 +93,11 @@ vector can exist only when its ambient space is nonzero.
         \label{eq:buffer_fourth_power}
     \end{align}
     and the exact complex swap identity is
-    \begin{align}
-        \langle\chi^{\otimes2},F_L\chi^{\otimes2}\rangle
-        &=\operatorname{Tr}(\sigma_L^2).
-        \label{eq:buffer_swap_purity}
-    \end{align}
-    No normalization of $\chi$ is required.
+    \begin{tnmath}
+        \begin{equation} \langle\chi^{\otimes2},F_L\chi^{\otimes2}\rangle
+            = \tn{ \bar\chi : down & & \bar\chi : down & \\ | & \times & & | \\ \chi : up={M,L} & & \chi : up={L,M} & } = \operatorname{Tr}(\sigma_L^2).
+            \label{eq:buffer_swap_purity} \end{equation}
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     Let $C$ be the coefficient matrix of $\chi$, so that
@@ -151,10 +110,8 @@ vector can exist only when its ambient space is nonzero.
           \le\operatorname{Tr}((CC^\dagger)^2).
         \notag
     \end{align}
-    Expanding both sides of~(\ref{eq:buffer_swap_purity}) in coordinates
-    yields the same four finite sums. In particular, the swap identity
-    also holds when either basis is empty. The product estimate then
-    has no unit-vector inputs; singleton factors require no separate case.
+    In~(\ref{eq:buffer_swap_purity}) each line $M$ joins a $\chi$ to a $\bar\chi$ and makes a $\sigma_L$ of them; the
+    crossed lines $L$ close the two $\sigma_L$ to one loop.
 \end{proof}
 
 \begin{definition}[Replica and purification coordinates]
@@ -167,17 +124,13 @@ vector can exist only when its ambient space is nonzero.
     (\mathcal H_X\otimes\mathcal H_Y)$ with
     $(\mathcal H_R\otimes\mathcal H_X)\otimes
     (\mathcal H_C\otimes\mathcal H_Y)$.
-    For a vector $\Omega$ on $RCQ$, write its two replicas with both
-    reference registers before both buffer registers:
-    \begin{align}
-        \Psi((r_1,c_1),(r_2,c_2);q_1,q_2)
-        &=\Omega(r_1,c_1,q_1)\Omega(r_2,c_2,q_2),\notag\\
-        \Phi((r_1,c_1),(r_2,c_2);q_1,q_2)
-        &=\Psi((r_2,c_1),(r_1,c_2);q_1,q_2).
-        \notag
-    \end{align}
-    Thus $\Psi$ is the regrouped $\Omega^{\otimes2}$ and $\Phi=F_R\Psi$;
-    both copies of $C$ and $Q$ retain their coordinates.
+    For a vector $\Omega$ on $RCQ$, let $\Psi$ be $\Omega^{\otimes2}$ in the coordinates
+    $((r_1,c_1),(r_2,c_2);q_1,q_2)$, both reference registers before both buffer registers, and let
+    $\Phi=F_R\Psi$,
+    \begin{tnmath}
+        \[ \Psi = \tn{ \Omega : up={C,Q,R} & & & \Omega : up={R,Q,C} & & }\,, \qquad
+           \Phi = \tn{ | : up=C & | : up=Q & \times : up={R,R} & & | : up=Q & | : up=C \\ \Omega & & & \Omega & & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Regrouped compression equals purity]
@@ -199,24 +152,22 @@ vector can exist only when its ambient space is nonzero.
     $RX\mid CY$. Put $\sigma=\operatorname{Tr}_{CY}
     \vert\chi\rangle\langle\chi\vert$ and use
     $W=(V\otimes V)^\dagger F_X(V\otimes V)$. Then
-    \begin{align}
-        \langle\Phi,(I\otimes W)\Psi\rangle
-        &=\langle\chi^{\otimes2},F_RF_X\chi^{\otimes2}\rangle
-         =\operatorname{Tr}(\sigma^2).
-        \label{eq:buffer_regrouped_purity}
-    \end{align}
+    \begin{tnmath}
+        \[ \langle\Phi,(I\otimes W)\Psi\rangle
+         = \tn{ \bar\Omega : down, wide=4, down_3=none & & & & \bar\Omega : down, wide=4, down_2=none & & & \\
+              | & V^\dagger : gate, up_2=none & & | & | & V^\dagger : gate, up_1=none & & | \\
+              | & | & \times : perm={4,3,2,1} & & & & | & | \\
+              | & V : gate, down_2=none, up={Y,X} & & | & | & V : gate, down_1=none, up={X,Y} & & | \\
+              \Omega : wide=4, up_3=none & & & & \Omega : wide=4, up_2=none & & & }
+         = \operatorname{Tr}(\sigma^2). \]
+    \end{tnmath}
     Regrouping preserves inner products, $\|\Psi\|^2=\|\Omega\|^4$, and
     a tensor product of two unit purifications is again a unit vector.
 \end{theorem}
 \begin{proof}\leanok
-    The buffer action has coordinates
-    $\chi(r,c,x,y)=\sum_q V(x,y;q)\Omega(r,c,q)$.
-    Expanding the two independent sums shows that applying $V$ in each
-    replica commutes with duplication and regrouping. The two swaps act
-    independently on $R$ and $X$, while the identity fixes $C$ and $Y$;
-    together they are the swap of the $RX$ factors.
-    Apply~(\ref{eq:buffer_overlap_transport}) and
-    (\ref{eq:buffer_swap_purity}). Reindexing finite sums proves inner-product
+    By~(\ref{eq:buffer_overlap_transport}) the left side is
+    $\langle\chi^{\otimes2},F_RF_X\chi^{\otimes2}\rangle$, and $F_RF_X$ is the swap of the $RX$ factors, so
+    (\ref{eq:buffer_swap_purity}) applies. Reindexing finite sums proves inner-product
     invariance; factoring the two norm sums proves both normalization identities.
 \end{proof}
 
@@ -281,10 +232,8 @@ vector can exist only when its ambient space is nonzero.
          =\operatorname{Tr}(\sigma^2).
         \notag
     \end{align}
-    The trace is real because $\sigma$ is Hermitian. Taking
-    $z=\operatorname{Tr}(\sigma^2)$ proves
-    (\ref{eq:buffer_controlled_overlap}). The auxiliary factors occur
-    only inside the construction of $W$.
+    The trace is real because $\sigma$ is Hermitian. Take
+    $z=\operatorname{Tr}(\sigma^2)$.
 \end{proof}
 
 % Formalization status: all three production modules pass native builds and

@@ -321,7 +321,7 @@ theorem PosSemidef.norm_orthogonal_component_le_shifted_residual
       (2 * μ - 1) * ‖w‖ ^ 2 ≤ (⟪w, K w⟫_ℂ).re := by
     intro w hw
     have hh := PosSemidef.re_inner_le_one_sub_eigenvalue_of_orthogonal
-      hσ htr hu huσ hμ hw
+      hσ htr hu huσ hw
     have h1 : toEuclideanLin (1 : Matrix n n ℂ) w = w := by simp [toLpLin_one]
     have hscalar : (⟪w, (μ : ℂ) • w⟫_ℂ).re = μ * ‖w‖ ^ 2 := by
       rw [inner_smul_right, Complex.re_ofReal_mul,

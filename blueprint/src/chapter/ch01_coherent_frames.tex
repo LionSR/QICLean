@@ -2,9 +2,7 @@
 \label{sec:coherent_frames}
 
 All spaces in this section are finite-dimensional complex Euclidean spaces.
-The norm on matrices is the induced operator norm. The cross matrix of two
-column matrices retains their relative phases; its entries are not replaced
-by absolute overlaps.
+The norm on matrices is the induced operator norm.
 
 \begin{theorem}[Norm of an isometric frame]
     \label{thm:frame_isometry_norm}
@@ -13,8 +11,7 @@ by absolute overlaps.
     If $W:\C^n\to\C^m$ satisfies $W^\dagger W=I_n$, then $\|W\|\le1$.
 \end{theorem}
 \begin{proof}\leanok
-    The identity $\|W\|^2=\|W^\dagger W\|=\|I_n\|\le1$ gives the conclusion,
-    including a zero-dimensional domain.
+    $\|W\|^2=\|W^\dagger W\|=\|I_n\|\le1$.
 \end{proof}
 
 \begin{lemma}[Norm of a submatrix]
@@ -39,10 +36,9 @@ by absolute overlaps.
     \leanok
     Let $V,W:\C^n\to\C^m$ and suppose $W^\dagger W=I_n$. Set
     $G=V^\dagger V$ and $Z=W^\dagger V$. Then
-    \begin{align}
+    \begin{align*}
         \|V-W\|^2\le\|G-I_n\|+2\|Z-I_n\|.
-        \label{eq:frame_gram_cross_bound}
-    \end{align}
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     Expanding the Gram matrix of the difference gives
@@ -70,13 +66,12 @@ by absolute overlaps.
     In an orthonormal reference basis, write
     $\xi=\sum_{r=1}^k\xi_r\otimes e_r$. The coordinate formula for the
     Kronecker product and orthogonality give
-    \begin{align}
+    \begin{align*}
         \|(A\otimes I_k)\xi\|^2
          & =\sum_r\|A\xi_r\|^2
         \le\|A\|^2\sum_r\|\xi_r\|^2
         =\|A\|^2\|\xi\|^2.
-        \label{eq:frame_reference_slices}
-    \end{align}
+    \end{align*}
     Taking nonnegative square roots proves (\ref{eq:frame_reference_bound}).
 \end{proof}
 
@@ -87,12 +82,10 @@ by absolute overlaps.
     Let $F,G:\C^n\to\C^m$ and $U:\C^m\to\C^m$ satisfy
     $\|UF-G\|\le\varepsilon$. For every finite-dimensional reference
     $\C^k$ and every $\xi\in\C^n\otimes\C^k$,
-    \begin{align}
+    \begin{align*}
         \|(U\otimes I_k)(F\otimes I_k)\xi-(G\otimes I_k)\xi\|
         \le\varepsilon\|\xi\|.
-        \label{eq:frame_encoder_reference}
-    \end{align}
-    Neither normalization of $\xi$ nor isometricity of $F$ and $G$ is required.
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:frame_reference_amplification}

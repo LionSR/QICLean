@@ -34,9 +34,9 @@ All functions of `A` and `B` are taken through the given eigenbases:
 
 ## Main results
 
-* `Matrix.ResolventCompression.defect_eq_quadratic` — `h(v) = ⟨δ_v, (A + v) δ_v⟩`.
+* `Matrix.ResolventCompression.discrepancy_quadratic` — `h(v) = ⟨δ_v, (A + v) δ_v⟩`.
 * `Matrix.ResolventCompression.defect_nonneg` — `h(v) ≥ 0`.
-* `Matrix.ResolventCompression.norm_discrepancy_sq_le` — `v ‖δ_v‖² ≤ h(v)`.
+* `Matrix.ResolventCompression.mul_norm_discrepancy_sq_le` — `v ‖δ_v‖² ≤ h(v)`.
 
 ## References
 

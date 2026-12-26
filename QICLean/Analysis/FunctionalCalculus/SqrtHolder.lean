@@ -288,21 +288,6 @@ variable {ι : (j : Fin b) → Fin (Dj j) → Fin D}
 
 variable {Aj : (j : Fin b) → (Fin d → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)}
 
-open scoped Matrix.Norms.L2Operator in
-/-- **Hölder bound for positive parts.** For every matrix `B` and every positive semidefinite
-`P`, `‖(Bᴴ B)^{1/2} - P‖ ≤ ‖Bᴴ B - P²‖^{1/2}`: the bound `‖√a - √b‖ ≤ √‖a - b‖`
-(`CFC.norm_sqrt_sub_sqrt_le`; arXiv:2103.13367, Supplemental Material, eq. (26)) at `b = P²`. -/
-theorem Matrix.norm_polarPos_sub_le_sqrt {m n : Type*} [Fintype m] [Fintype n]
-    [DecidableEq n] (B : Matrix m n ℂ) {P : Matrix n n ℂ} (hP : P.PosSemidef) :
-    ‖Matrix.polarPos B - P‖ ≤ Real.sqrt ‖Bᴴ * B - P * P‖ := by
-  have hsq : CFC.sqrt (P * P) = P := CFC.sqrt_unique rfl hP.nonneg
-  have hnn : 0 ≤ P * P := by
-    have h := Matrix.posSemidef_conjTranspose_mul_self P
-    rw [hP.isHermitian.eq] at h
-    exact h.nonneg
-  have h := CFC.norm_sqrt_sub_sqrt_le (Matrix.posSemidef_conjTranspose_mul_self B).nonneg hnn
-  rwa [hsq] at h
-
 end
 
 end

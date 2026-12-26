@@ -27,8 +27,7 @@ of Lemma 5.1: `length_wordList_le`, `sum_norm_replacementCoefficients_le`, `stac
 
 ## Main results
 
-* `QuantumCircuit.Party.EffectCircuit.numGates_replacement`,
-  `participationCount_replacement`.
+* `QuantumCircuit.Party.EffectCircuit.participationCount_replacement`.
 * `QuantumCircuit.Party.OriginalCircuit.participationCount_replacement(_le)`.
 * `QuantumCircuit.Party.WeightedGate.sum_norm_coeff_wordList`, `length_wordList_le`,
   `sum_norm_replacementCoefficients(_le)`, `card_replacementLabels_le`, `stackLength_le`,

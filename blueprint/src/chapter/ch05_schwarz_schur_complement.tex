@@ -16,10 +16,10 @@
       $P\geq QR^+Q^\dagger$.
     \item One has $\ker(R)\subseteq\ker(Q)$,
       $\ker(P)\subseteq\ker(Q^\dagger)$, and
-      $Q=P^{1/2}KR^{1/2}$ for the canonical support contraction $K$, with
-      $\lVert K\rVert_\infty\leq1$.
+      $\lVert P^{-1/2}QR^{-1/2}\rVert_\infty\leq1$.
   \end{enumerate}
-  Here $R^+$ denotes the pseudoinverse. The second support condition in the
+  Here $R^+$ denotes the pseudoinverse, and $P^{-1/2}$ and $R^{-1/2}$ are the
+  inverse square roots on the supports, extended by zero. The second support condition in the
   third clause is necessary in the singular case and is absent from the
   printed statement of Wolf's Theorem~5.2.
 \end{theorem}
@@ -33,7 +33,7 @@
     This gives the second criterion. With both kernel inclusions, restrict
     to the supports of $P$ and $R$ and conjugate by their inverse square
     roots there. The diagonal blocks become identities and the off-diagonal
-    block is $K$. Completing the square gives positivity exactly when
+    block is $K=P^{-1/2}QR^{-1/2}$. Completing the square gives positivity exactly when
     $K^\dagger K\leq\Id$. Without the inclusion at $P$, the scalar example
     $P=0$, $Q=R=1$ has $K=0$ but the original block form takes a negative
     value on $(1,-1)$.
@@ -55,8 +55,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Taking the adjoint exchanges the off-diagonal blocks and takes the
-    adjoint of each diagonal block. This leaves the displayed matrix fixed.
+    The adjoint exchanges $Q$ and $Q^\dagger$ and fixes $P$ and $R$.
 \end{proof}
 
 \begin{definition}[Schur complement]\label{def:schurComplement}

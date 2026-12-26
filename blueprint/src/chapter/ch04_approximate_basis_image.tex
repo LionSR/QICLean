@@ -1,13 +1,10 @@
 \section{The image of an approximately preserved orthonormal basis}
 
-The following elementary estimates turn approximations to individual basis
-vectors into a subspace comparison. The linear map and its range are
-constructed from the prescribed vectors; their independence is a conclusion.
-This is useful for the mathematical basis consequence described in
+Approximations to the vectors of an orthonormal basis give an approximation to
+their span, as used in
 \cite[line 288 and Theorem~thm:al-ld, lines 1096--1105]{Arad2016RigorousRG}.
-It does not construct a Hamiltonian filter or an efficient algorithm.
 
-\begin{lemma}[The error of the actual basis-defined map]
+\begin{lemma}[The error of a map defined on a basis]
     \label{lem:approximate_basis_map_error}
     \lean{OrthonormalBasis.norm_constr_sub_sq_le_sum}
     \leanok
@@ -28,13 +25,13 @@ It does not construct a Hamiltonian filter or an efficient algorithm.
     Cauchy--Schwarz, and use $\sum_i|c_i|^2=\|x\|^2$.
 \end{proof}
 
-\begin{lemma}[The actual image subspace]
+\begin{lemma}[The image subspace]
     \label{lem:approximate_basis_image_close}
     \lean{OrthonormalBasis.range_constr_isCloseTo_of_sum_norm_sq_le}
     \leanok
     Suppose the ambient inner product space is finite dimensional and
     $\sum_i\|\phi_i-b_i\|^2\le\delta<1$.
-    Then the same map $F$ is injective, and its actual range $V$ satisfies
+    Then the same map $F$ is injective, and its range $V$ satisfies
     \[
         V=\operatorname{span}\{\phi_i\},\qquad
         \dim V=\dim T.
@@ -47,8 +44,7 @@ It does not construct a Hamiltonian filter or an efficient algorithm.
     \uses{lem:approximate_basis_map_error}
     The error estimate shows that $Fx=0$ implies
     $(1-\delta)\|x\|^2\le0$, hence $x=0$.
-    The basis-defined map has range exactly the span of its recorded
-    basis images, and injectivity gives the dimension equality.
+    The range is the span of the $\phi_i$, and injectivity gives its dimension.
     Orthogonal projection onto $V$ is a best approximation, so
     $\|x-P_Vx\|^2\le\|x-Fx\|^2\le\delta\|x\|^2$ for $x\in T$.
     Pythagoras gives the first closeness assertion. Equal-dimensional

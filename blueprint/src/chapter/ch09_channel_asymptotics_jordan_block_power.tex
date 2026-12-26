@@ -24,12 +24,8 @@
 
 \begin{proof}
   \leanok
-  Because $\lambda I$ and $N$ commute, the ordinary binomial theorem expands
-  $(\lambda I+N)^{n}$ into a sum of terms $\binom{n}{k}(\lambda I)^{n-k}N^{k}$
-  for $0\le k\le n$.  Substituting $(\lambda I)^{n-k}=\lambda^{n-k}I$ and
-  observing that $N^{k}=0$ whenever $k\ge D$ truncates the sum at
-  $k\le\min\{n,D-1\}$.  The superdiagonal formula $N^{k}_{i,j}=1$ iff $j=i+k$
-  is a straightforward induction on $k$ using the definition of $N$.
+  $\lambda I$ and $N$ commute, so the binomial theorem applies, and $N^{k}=0$ for
+  $k\ge D$ truncates the sum. The formula for $N^{k}$ follows by induction on $k$.
 \end{proof}
 
 % Source: Wolf (2012), Chapter 8, Equation (8.104), lines 1197--1215
@@ -67,9 +63,7 @@
     carries the entries $\lambda^{n-k}\binom{n}{k}$.  Since
     $|A_{i,j}|\le\|A\|_{\infty}$ for every matrix $A$ and every pair of
     indices, reading the entry in row $0$ and column $k_{0}$, whose value is
-    $\lambda^{\,n-k_{0}}\binom{n}{k_{0}}$, gives the left inequality; the
-    hypothesis $k_{0}\le\min\{n,D-1\}$ is exactly what places that entry
-    inside the matrix and inside the range of summation.  For the right
+    $\lambda^{\,n-k_{0}}\binom{n}{k_{0}}$, gives the left inequality.  For the right
     inequality, the triangle inequality distributes the norm over the same
     expansion, and $\|N^{k}\|_{\infty}\le 1$ for every $k$: the Gram matrix
     $N^{\dagger}N$ is the diagonal projection

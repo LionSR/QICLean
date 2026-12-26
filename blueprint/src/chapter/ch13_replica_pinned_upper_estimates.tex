@@ -1,6 +1,13 @@
 \section{Bounds for the original replica metrics}
 \label{sec:replica_pinned_upper_estimates}
 
+\begin{tntensors}
+    \tndeclare{W}{gate, blue} \tndeclare{e^{uF}}{gate, orange}
+    \tndeclare{Q_\lambda,Q^e_\lambda,S_k,S^e_k,\Pi}{gate, yellow}
+    \tndeclare{b^{\otimes k},b_E,b_E^{\otimes k},\chi_E,\Psi,v}{state, green}
+    \tndeclare{\bar b^{\otimes k},\bar b_E^{\otimes k},\bar\Psi}{state, green, down}
+\end{tntensors}
+
 The estimates below are the quadratic-form and inverse-power steps in
 \cite[Section~8, lines~367--418]{OpenAI2026AreaLaw}. All replica weights
 are computed from the original full system.
@@ -24,8 +31,7 @@ are computed from the original full system.
          & \le (k+2)^C
         \exp\bigl(2t(F_{U,k}+F_{U\cup Y,k}-F_{Y,k})\bigr).
     \end{align*}
-    The inequality holds on the whole copy space. Empty regions and
-    zero copies are included. With $a=2t$, it gives the exponential
+    With $a=2t$, it gives the exponential
     comparison in the proof of the sharp upper bound
     in \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
@@ -34,7 +40,15 @@ are computed from the original full system.
     \uses{thm:replica_metric_three_regions,thm:schur_label_commutation}
     Since $U\subseteq U\cup Y$, $Y\subseteq U\cup Y$, and
     $U\cap Y=\varnothing$, the three families of label projections
-    commute. The assertion is the first bound of
+    commute. With all copies of a region on one line,
+    \begin{tnmath}
+        \[
+            W_{U,k}^{-1}W_{U\cup Y,k}^{-1}W_{Y,k}
+            =\tn[up={U,Y}]{ W_U^{-1} & | \\ W_{U\cup Y}^{-1} : wide=2 & \\ | & W_Y }
+            =\tn[up={U,Y}]{ W_U^{-1} & W_Y \\ W_{U\cup Y}^{-1} : wide=2 & }\,.
+        \]
+    \end{tnmath}
+    The assertion is the first bound of
     Theorem~\ref{thm:replica_metric_three_regions} for $U,U\cup Y,Y$.
 \end{proof}
 
@@ -57,8 +71,7 @@ are computed from the original full system.
         \bigl(\operatorname{Re}\operatorname{Tr}(\rho e^{3aF_{U\cup Y}})\bigr)^{1/3}
         \bigl(\operatorname{Re}\operatorname{Tr}(\rho e^{-3aF_Y})\bigr)^{1/3}.
     \end{align}
-    The matrix $\rho$ need not have trace one or commute with the three
-    label observables. This is the three-factor inequality used in
+    This is the three-factor inequality used in
     \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}
@@ -91,8 +104,16 @@ are computed from the original full system.
     The central function $\lambda\mapsto e^{u\log\dim\lambda}$ gives
     $e^{uF_{Q\setminus X}^{\mathrm{full}}}J_k
       =J_ke^{uF_Q^{\mathrm{ext}}}$. Multiplication on the left by
-    $J_k^*$ and $J_k^*J_k=I$ prove the identity. No metric weight is
-    changed by this calculation.
+    $J_k^*$ and $J_k^*J_k=I$ prove the identity: with the copies of $XC$,
+    of $Q\setminus X$ and of the remaining coordinates on three lines,
+    and $F$ the label entropy of $Q\setminus X$,
+    \begin{tnmath}
+        \[
+            \tn{ \bar b^{\otimes k} & \bar\Psi : wide=2 & \\ | & e^{uF} & | \\ b^{\otimes k} & \Psi : wide=2 & }
+            =\langle b,b\rangle^k\;\tn{ \bar\Psi : wide=2 & \\ e^{uF} & | \\ \Psi : wide=2 & }
+            =\tn{ \bar\Psi : wide=2 & \\ e^{uF} & | \\ \Psi : wide=2 & }\,.
+        \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[A sharp upper bound for a pinned leaf]
@@ -127,8 +148,6 @@ are computed from the original full system.
         &+C\log(k+2)+\frac{(\dim H_Y)^2}{6}\log(k+1).
         \label{eq:pinned_sharp_leaf_rate}
     \end{align}
-    The fixed constant $C$ may depend on the full augmented family and
-    on $a$. Singular marginals, empty regions and zero copies are included.
     This is the leaf estimate in the sharp-upper proof of
     \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
@@ -174,7 +193,14 @@ $0\le g<K$. Suppose
 \end{align*}
 If $R$ is one of $U_g,Y_g,U_g\cup Y_g$ and $S$ is one of
 $U_h,Y_h,U_h\cup Y_h$, then $R\subseteq S$, $S\subseteq R$, or
-$R\cap S=\varnothing$.
+$R\cap S=\varnothing$. For intervals and three bands, with the set $F$
+drawn once for every band,
+\begin{tnmath}
+    \[ \tn[lattice, gap=1.2]{ U_0 : region, blue, above \on (1,5)..(2,5) \\ Y_0 : region, orange, above \on (3,5)..(4,5) \\
+        U_1 : region, blue, above \on (1,3)..(5,3) \\ Y_1 : region, orange, above \on (6,3)..(7,3) \\
+        U_2 : region, blue, above \on (1,1)..(8,1) \\ Y_2 : region, orange, above \on (9,1)..(11,1) \\
+        : point \for x=1..11, y=1..5..2 }\,. \]
+\end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok
@@ -206,8 +232,7 @@ inclusions in their union.
                     & \le(k+2)^C e^{tT}.
     \end{align*}
     These estimates supply the individual metric factors in the rough
-    upper comparison of \cite[Section~8, upper comparisons]{OpenAI2026AreaLaw}. They retain the label weights of
-    the original full system.
+    upper comparison of \cite[Section~8, upper comparisons]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -256,7 +281,7 @@ inclusions in their union.
         \operatorname{Re}\langle\varphi,A\varphi\rangle
         &\le (k+2)^{CK}\exp(4tKT)\|\varphi\|^2.
     \end{align*}
-    The vector $\varphi$ is arbitrary in the stated cutoffs. This is the physical-region
+    This is the physical-region
     product in \cite[\texttt{07-comparators.tex},
     \texttt{comparator:pinned-metric}, lines 356--373]{OpenAI2026AreaLaw};
     Theorem~\ref{thm:bell_band_product_pin_action} identifies it with the band product
@@ -268,16 +293,22 @@ inclusions in their union.
     Write $C_0$ for the exponent in the metric cutoff estimate and put
     $p=(k+2)^{C_0}$ and $e=\exp(tT)$. The region relations make every
     pair among the regions $U_g,Y_g,U_g\cup Y_g$ nested or disjoint.
-    Their central label functions commute. Hence each metric and inverse
+    Their central label functions commute. For two bands, with the copies of
+    $U_0$, $Y_0$, $U_1\setminus(U_0\cup Y_0)$ and $Y_1$ on four lines,
+    \begin{tnmath}
+        \[
+            A^{1/2}=\tn[up={U_0,Y_0,,Y_1}]{ W_{U_0}^{-1} & W_{Y_0} & | & | \\ W_{U_0\cup Y_0}^{-1} : wide=2 & & | & | \\
+                W_{U_1}^{-1} : wide=3 & & & W_{Y_1} \\ W_{U_1\cup Y_1}^{-1} : wide=4 & & & }\,.
+        \]
+    \end{tnmath}
+    Hence each metric and inverse
     metric preserves the common cutoff space.
 
     On this space, the two inverse factors have norm at most $pe$,
     and the third factor has norm at most $p$. Each squared factor
     therefore has norm at most $p^6e^4$, and their ordered product has
     norm at most $p^{6K}e^{4K}$. Cauchy--Schwarz gives the stated
-    expectation bound with $C=6C_0$. The same argument applies to the
-    empty product and to zero copies. It also applies to negative $T$,
-    for which the cutoff may have zero range.
+    expectation bound with $C=6C_0$.
 \end{proof}
 
 
@@ -317,9 +348,6 @@ inclusions in their union.
         \langle\phi,\log(T(A))\phi\rangle
         \leq-\log q+\sum_jw_j\log\langle p,A_jp\rangle.
     \]
-    The original vector need not have norm one. The leaves need not
-    commute with one another. Repeated labels and zero terminal weights
-    remain included.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -350,13 +378,11 @@ inclusions in their union.
             \log\langle p,A_jp\rangle\right)
         \leq\|T(A)^{-s}Pp\|^2.
     \]
-    This is a one-band statement. It neither selects the projection
-    nor supplies a lower bound on its mass.
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{thm:mean_tree_supplied_projection_upper}
-    Apply inverse-power exponential Jensen to the literal normalized
+    Apply inverse-power exponential Jensen to the normalized
     vector $Pp/\|Pp\|$ and then undo normalization. The retained factor
     $q$ and the conditioning term $-\log q$ give
     $q\exp(2s\log q)=q^{1+2s}$.
@@ -385,8 +411,6 @@ inclusions in their union.
         &\leq-G\log q+
             \sum_{g=1}^G\sum_jw_{j,g}\log\langle p,A_{j,g}p\rangle.
     \end{align}
-    No normalization of $p$ or mutual commutation of leaves in a single
-    band is required. Empty band products are included.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -433,8 +457,13 @@ inclusions in their union.
     the corresponding selected Bell vector. In the original physical
     coordinates augmented by $E$ and $\{1,\ldots,|E|\}$, define
     $\mathrm{post}_k=J_{b_E}\chi_E^{\otimes k}$, where $J_{b_E}$ is
-    the literal Bell insertion, with the physical coordinates unchanged.
-    The algebraic definitions also apply at zero selected mass and zero copies.
+    the Bell insertion, with the physical coordinates unchanged.
+    For one copy, with $R=\{1,\ldots,|E|\}$,
+    \begin{tnmath}
+        \[
+            \mathrm{post}_1=\tn[up={X,E,R,X^c}]{ b_E : wide=2 & & \chi_E : wide=2 & }\,.
+        \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Terminal-weighted sharp bounds for the selected postvector]
@@ -461,7 +490,7 @@ inclusions in their union.
     Let $T$ be a finite weighted mean tree with terminal weights $w_j$,
     let $W$ use the original full-family replica weights at $a/2$, and
     write $\operatorname{ext}Q$ for the physical coordinates of $Q\setminus X$
-    in the augmented family. Define the actual exterior factors by
+    in the augmented family. Define the exterior factors by
     \begin{align}
         D_{j,g}
         &=\left(W_{\operatorname{ext}U_{j,g}}^{-1}
@@ -485,7 +514,6 @@ inclusions in their union.
         \langle\phi,\log M\,\phi\rangle&\leq-G\log q+L_k,\\
         q^{1+2sG}\exp(-2sL_k)&\leq\|M^{-s}P\mathrm{post}_k\|^2.
     \end{align}
-    The label $\lambda$ is arbitrary subject to $q>0$.
     Theorem~\ref{thm:selected_bell_post_inverse_transport} compares the inverse norm
     with that of the original physical prevector.
 \end{theorem}
@@ -498,12 +526,12 @@ inclusions in their union.
     factors required for positivity. Nesting gives positive definite
     pinned factors and cross-band commutation. A one-site central label
     projection commutes with every subsystem label observable, hence with
-    the actual metric factors and their inverses.
+    the metric factors and their inverses.
 
     Let $C_0$ be the uniform replica-weight coefficient in the sharp
     leaf bound and choose
     $C=C_0+\sum_{Q\subseteq V}(\dim H_Q)^2/6$.
-    Since $\log(k+1)\leq\log(k+2)$, this one fixed coefficient absorbs
+    Since $\log(k+1)\leq\log(k+2)$, it absorbs
     every leaf's dimensional remainder. Apply the sharp leaf estimate
     to $\Omega$ and $E$ for every leaf, multiply by $w_j\geq0$ and
     sum. The identity $\sum_jw_j=1$ leaves one cost $-k\log z$ per band.
@@ -524,20 +552,26 @@ inclusions in their union.
     copies. Then $Q_\lambda J_b=J_bQ^e_\lambda$.
     If $\|b\|=1$, every exterior vector $\psi$ satisfies
     $\|Q_\lambda J_b\psi\|=\|Q^e_\lambda\psi\|$.
-    These assertions include zero copies and empty coordinate spaces.
 \end{theorem}
 \begin{proof}
     \leanok
     \uses{thm:bell_insertion_label_intertwining,thm:bell_insertion_isometry_symmetry}
     Apply the auxiliary-label observable identity to the indicator
-    function $\mu\mapsto\mathbf1_{\{\mu=\lambda\}}$.
+    function $\mu\mapsto\mathbf1_{\{\mu=\lambda\}}$: with the copies of $XC$, $R$
+    and $X^c$ on three lines,
+    \begin{tnmath}
+        \[
+            Q_\lambda J_b=\tn[up={XC,R,X^c}]{ | & Q_\lambda & | \\ b^{\otimes k} & | & | }
+            =\tn[up={XC,R,X^c}]{ b^{\otimes k} & | & | \\ & Q^e_\lambda & | }=J_bQ^e_\lambda\,.
+        \]
+    \end{tnmath}
     A unit inserted vector gives $J_b^*J_b=I$, so
     $\|Q_\lambda J_b\psi\|=\|J_bQ^e_\lambda\psi\|
       =\|Q^e_\lambda\psi\|$.
 \end{proof}
 
 Fix a physical vector $\Omega$, a region $X$, and a set $E$ of spectral
-indices for its actual marginal on $X$. Put $d=|E|$, and retain the fixed
+indices for its marginal on $X$. Put $d=|E|$, and retain the fixed
 enumeration of $E$ by $\{0,\ldots,d-1\}$. The left auxiliary register is
 $C=E$; the right register is $R=\{0,\ldots,d-1\}$.
 Let $B$ be the physical coordinate set on $X^c$.
@@ -550,7 +584,7 @@ vector of Definition~\ref{def:selected_bell_postvector}.
     \label{thm:selected_bell_post_mass}
     \lean{TensorPower.norm_sq_labelProj_selectedBellPost_eq,TensorPower.norm_sq_labelProj_selectedBellPost_prod}
     \leanok
-    Suppose the actual selected mass $z$ is positive. Let
+    Suppose the selected mass $z$ is positive. Let
     $\psi(b,r)=\chi_E(\iota^{-1}(r),b)$ put the physical complement first,
     and group its $k$ physical factors before its $k$ auxiliary factors.
     For every $k\ge0$ and every supplied label $\lambda$,
@@ -559,8 +593,6 @@ vector of Definition~\ref{def:selected_bell_postvector}.
         &=\|Q^e_\lambda\Psi_k\|^2
           =\|(I_{B^k}\otimes\Pi^{d,k}_\lambda)\psi^{\otimes k}\|^2.
     \end{align*}
-    No normalization of $\Omega$ is required. In particular, the equality
-    holds pointwise along any already chosen label sequence.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -577,13 +609,17 @@ vector of Definition~\ref{def:selected_bell_postvector}.
     \leanok
     Let $\tau_k$ separate the selected Bell coordinates from the
     exterior coordinates, and let $W_kf=f\circ\tau_k$.
-    The literal postvector satisfies
+    The postvector satisfies
     \begin{align*}
         \mathrm{post}_k
         &=W_k\bigl(b_E^{\otimes k}\otimes\Psi_k\bigr).
     \end{align*}
-    This coordinate equality requires no normalization or positive-mass
-    hypothesis and includes zero copies.
+    For two copies, with the coordinates of the first copy in front of those of the second,
+    \begin{tnmath}
+        \[
+            \mathrm{post}_2=\tn[up={XC,RX^c,XC,RX^c}]{ | & \times & & | \\ b_E & b_E & \chi_E & \chi_E }\,.
+        \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}
     \leanok
@@ -601,7 +637,6 @@ vector of Definition~\ref{def:selected_bell_postvector}.
     Let $S_k$ average simultaneous permutations of the original copies.
     For every supplied label $\lambda$,
     $S_kQ_\lambda\mathrm{post}_k=Q_\lambda\mathrm{post}_k$.
-    No normalization or positive selected-mass hypothesis is required.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -610,12 +645,15 @@ vector of Definition~\ref{def:selected_bell_postvector}.
     If $S^e_k$ is exterior copy symmetry, the pure tensor satisfies
     $S^e_k\Psi_k=\Psi_k$ and the central auxiliary projection commutes
     with $S^e_k$. Since $S_kJ_{b_E}=J_{b_E}S^e_k$,
-    \begin{align*}
-        S_kQ_\lambda J_{b_E}\Psi_k
-        &=J_{b_E}S^e_kQ^e_\lambda\Psi_k
-          =J_{b_E}Q^e_\lambda\Psi_k
-          =Q_\lambda J_{b_E}\Psi_k.
-    \end{align*}
+    \begin{tnmath}
+        \[
+            S_kQ_\lambda J_{b_E}\Psi_k
+            =\tn[up={XC,R,X^c}]{ S_k : wide=3 & & \\ b_E^{\otimes k} & Q_\lambda & | \\ & \Psi_k : wide=2 & }
+            =\tn[up={XC,R,X^c}]{ b_E^{\otimes k} & S^e_k : wide=2 & \\ & Q^e_\lambda & | \\ & \Psi_k : wide=2 & }
+            =\tn[up={XC,R,X^c}]{ b_E^{\otimes k} & Q^e_\lambda & | \\ & \Psi_k : wide=2 & }
+            =Q_\lambda J_{b_E}\Psi_k\,.
+        \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[The exact symmetric Bell pin]
@@ -625,14 +663,20 @@ vector of Definition~\ref{def:selected_bell_postvector}.
     Suppose $z>0$. Let $v_{k,\lambda}$ be the original physical prevector
     with its supplied auxiliary label, expressed in the original physical
     sites, selected left register $E$, and enumerated right register $R$.
-    Set $\mathsf P_k=J_{b_E}S^e_kJ_{b_E}^*$. Then
+    Set
+    \begin{tnmath}
+        \[
+            \mathsf P_k=J_{b_E}S^e_kJ_{b_E}^*
+            =\tn{ b_E^{\otimes k} & | \\ & S^e_k \\ \bar b_E^{\otimes k} & | }\,.
+        \]
+    \end{tnmath}
+    Then
     \begin{align*}
         \mathsf P_kv_{k,\lambda}
         &=\left(\frac{\sqrt z}{d}\right)^k
             Q_\lambda\mathrm{post}_k.
     \end{align*}
-    The state, selected set, enumeration and label are the same on both
-    sides. This holds for every $k\ge0$, without a unit-norm condition on
+    This holds for every $k\ge0$, without a unit-norm condition on
     $\Omega$, and is the symmetric-pin form of
     \cite[\texttt{07-comparators.tex}, lines 283--290]{OpenAI2026AreaLaw}.
 \end{theorem}
@@ -642,7 +686,7 @@ vector of Definition~\ref{def:selected_bell_postvector}.
         thm:schmidt_bell_witness_auxiliary_label,thm:selected_bell_post_pullback,
         thm:selected_bell_post_sector_symmetry,thm:bell_insertion_isometry_symmetry}
     Pull back the selected Bell identity by $\tau_k$. The two projection
-    identities and the literal postvector equality give
+    identities and the postvector equality give
     $J_{b_E}J_{b_E}^*v_{k,\lambda}
       =(\sqrt z/d)^kQ_\lambda\mathrm{post}_k$.
     Insertion symmetry gives
@@ -668,7 +712,7 @@ vector of Definition~\ref{def:selected_bell_postvector}.
           \|N^{-s}Q_\lambda\mathrm{post}_k\|^2
         &\le\|M^{-s}Z^*v_{k,\lambda}\|^2.
     \end{align*}
-    Empty band products and zero copies are included. This is the
+    This is the
     finite-copy pin-norm comparison used in
     \cite[\texttt{07-comparators.tex}, lines 283--308 and 383--418]{OpenAI2026AreaLaw}.
 \end{theorem}
@@ -678,7 +722,7 @@ vector of Definition~\ref{def:selected_bell_postvector}.
         thm:bell_band_product_pin_action,thm:bell_symmetric_pin_projection,
         thm:projection_intertwining_norm}
     The unit physical state and positive selected mass imply nonempty
-    original coordinate sets. The actual band-product theorems give
+    original coordinate sets. The band-product theorems give
     positive $M,N$ and
     $(ZM^{-s}Z^*)\mathsf P_k=\mathsf P_kN^{-s}$.
     Since $b_E$ is unit, $\mathsf P_k$ is an orthogonal projection.
@@ -714,7 +758,7 @@ vector of Definition~\ref{def:selected_bell_postvector}.
         R_{d,c,G}(k)
         &:=\frac{\log4+(d^2+cG)\log(k+2)}{k}.
     \end{align*}
-    For fixed $d,c,G$, this remainder tends to zero as $k\to\infty$.
+    For fixed $d,c,G$, $R_{d,c,G}(k)\to0$ as $k\to\infty$.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -741,9 +785,9 @@ vector of Definition~\ref{def:selected_bell_postvector}.
 
     There is $c\ge0$ and a threshold such that, for every larger $k$, every
     supplied symmetric isometry $Z$, every band count $G$, and every weighted
-    mean tree $\mathcal T$ with terminal weights $w_j$, the following holds.
-    The regions $U_{j,g},Y_{j,g}$ are disjoint from $X$, satisfy the band
-    disjointness and cross-terminal nesting conditions, and their three
+    mean tree $\mathcal T$ with terminal weights $w_j$, the following holds
+    for all regions $U_{j,g},Y_{j,g}$ that are disjoint from $X$, satisfy the band
+    disjointness and cross-terminal nesting conditions, and whose three
     marginals satisfy the physical surprisal moment bound with coefficient
     $K$ for all parameters of absolute value at most $r_0$. Put
     \begin{align*}
@@ -751,8 +795,8 @@ vector of Definition~\ref{def:selected_bell_postvector}.
         &=\sum_{g<G}\sum_jw_j
           \bigl(S(U_{j,g})+S(U_{j,g}\cup Y_{j,g})-S(Y_{j,g})\bigr).
     \end{align*}
-    Let $M_k$ be the actual compressed product of band means at metric scale
-    $a/2$, with the original full-family weights, and let $v_k$ be the actual
+    Let $M_k$ be the compressed product of band means at metric scale
+    $a/2$, with the original full-family weights, and let $v_k$ be the
     physical prevector with left register $E$ and right register
     $\{0,\ldots,d-1\}$. For every $0\le2s\le1$,
     \begin{align*}
@@ -761,8 +805,7 @@ vector of Definition~\ref{def:selected_bell_postvector}.
         &\le 2\log d-\log z+2sa\Sigma+24sGKa^2-2sG\log z
           +R_{d,c,G}(k).
     \end{align*}
-    The constant and threshold precede the symmetric coordinates, bands,
-    regions and tree. For every fixed $G$, $R_{d,c,G}(k)\to0$.
+    For every fixed $G$, $R_{d,c,G}(k)\to0$.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -781,7 +824,7 @@ vector of Definition~\ref{def:selected_bell_postvector}.
     \leanok
     The preceding conclusion holds for the original physical prevector with
     both auxiliary registers $\{0,\ldots,d-1\}$, its supplied symmetric
-    coordinates, and the actual compressed metric formed from that full
+    coordinates, and the compressed metric formed from that full
     augmented family. The label sequence, column space, entropy sum,
     constant and vanishing remainder are unchanged.
 \end{theorem}
@@ -791,13 +834,10 @@ vector of Definition~\ref{def:selected_bell_postvector}.
     Enumerate $E$ and pull the supplied isometry back along that row-coordinate
     equivalence. Equivariance transports the symmetric projection and
     preserves the isometry identities. The coordinate equalities
-    identify both the actual compressed band product and the compressed
+    identify both the compressed band product and the compressed
     prevector on the same column space. Consequently their inverse-power
     squared norm is identical, so the preceding estimate applies directly.
 \end{proof}
-
-Both theorems hold for every label sequence satisfying the stated lower bound on
-the auxiliary-sector mass.
 
 \section{Uniform quadratic-form bounds through a mean tree}
 \label{sec:mean_tree_uniform_expectation}
@@ -868,7 +908,7 @@ in \cite[Section~8, upper comparisons]{OpenAI2026AreaLaw}.
     Apply the uniform power bound with $p=2s$.
 \end{proof}
 
-\begin{theorem}[The actual product of band roots]
+\begin{theorem}[The product of band roots]
 
     \label{thm:replica_pinned_tree_band_product}
     \lean{TensorPower.replicaPinnedTree_eval_eq_prod}
@@ -911,7 +951,7 @@ in \cite[Section~8, upper comparisons]{OpenAI2026AreaLaw}.
     a weighted mean tree across commuting bands.
 \end{proof}
 
-\begin{theorem}[An inverse-power estimate for the actual band product]
+\begin{theorem}[An inverse-power estimate for the band product]
 
     \label{thm:replica_pinned_tree_inverse_overlap}
     \lean{TensorPower.exists_replicaPinnedTree_inverse_norm_bound}
@@ -932,9 +972,8 @@ in \cite[Section~8, upper comparisons]{OpenAI2026AreaLaw}.
         \bigl((k+2)^{CK}\exp(4tKa)\bigr)^{2s}
         \|M^{-s}u\|^2.
     \end{align*}
-    The constant is chosen before $k,K$, the regions, the tree, the
-    cutoff, and the vectors. The statements include $k=0$, $K=0$,
-    and negative cutoff thresholds. This is the inverse-power step of
+    The constant $C$ does not depend on the regions, the cutoff or the
+    vectors. This is the inverse-power step of
     \cite[\texttt{07-comparators.tex}, lines 367--381]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}
@@ -946,6 +985,6 @@ in \cite[Section~8, upper comparisons]{OpenAI2026AreaLaw}.
     leaf product. Each such product is positive definite. Vector Jensen,
     spectral Jensen, and Cauchy--Schwarz with opposite powers yield
     $|\langle\varphi,u\rangle|^2\le L^{2s}\|\mathcal T(A)^{-s}u\|^2$.
-    The preceding exact factorization replaces this root by the actual
+    The preceding factorization replaces this root by the
     ordered product $M$ of the band roots.
 \end{proof}

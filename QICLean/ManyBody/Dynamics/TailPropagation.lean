@@ -83,7 +83,7 @@ theorem exists_norm_propagator_sub_regionExpectation_le_of_tail (Kg : ℝ) (kg :
       sum_graphBall_tail_le (β := fun k : V × Fin N ↦ f k.2) hG hf0 hφ R (fun k ↦ le_rfl) y
   -- the propagator without the terms of large radius
   have hrh (s) (hs : s ∈ Set.Icc (0 : ℝ) 1) (k) : (((Ω s).restrict p).term k).IsHermitian :=
-    Interaction.isHermitian_restrict_term (hΩh s hs k)
+    LocalInteraction.isHermitian_restrict_term (hΩh s hs k)
   have hrc (k) : ContinuousOn (fun t ↦ ((Ω t).restrict p).term k) (Set.Icc 0 1) := by
     by_cases hk : p k
     · simpa [hk] using hΩc k

@@ -77,7 +77,7 @@ theorem ChainInteraction.term_commutator_partialHamiltonian_eq
     h.term X * h.partialHamiltonian S - h.partialHamiltonian S * h.term X =
       ∑ Y ∈ S.filter (fun Y ↦ ¬Disjoint Y.val X.val),
         (h.term X * h.term Y - h.term Y * h.term X) := by
-  rw [Interaction.partialHamiltonian, Finset.mul_sum, Finset.sum_mul,
+  rw [LocalInteraction.partialHamiltonian, Finset.mul_sum, Finset.sum_mul,
     ← Finset.sum_sub_distrib]
   refine (Finset.sum_filter_of_ne (p := fun Y : ChainSupport L R ↦ ¬Disjoint Y.val X.val)
     fun Y _ hne hdis ↦ hne ?_).symm

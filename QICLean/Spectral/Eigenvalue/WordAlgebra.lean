@@ -120,9 +120,6 @@ lemma aug_mul_right {p : WordAlgebra ι} (hp : aug p = 0) (q : WordAlgebra ι) :
     aug (p * q) = 0 := by
   rw [map_mul, hp, zero_mul]
 
-lemma aug_pow {p : WordAlgebra ι} (hp : aug p = 0) {n : ℕ} (hn : 0 < n) : aug (p ^ n) = 0 := by
-  rw [map_pow, hp, zero_pow hn.ne']
-
 /-- A linear functional is determined on the kernel of the augmentation by its values on the
 nonempty words: the difference of two functionals agreeing there is a multiple of the
 augmentation. -/

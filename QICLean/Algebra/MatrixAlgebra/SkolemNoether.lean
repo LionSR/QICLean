@@ -29,8 +29,6 @@ This file provides the "abstract algebra" ingredients for the Fundamental Theore
   `Matrix n n ℂ` is inner (conjugation by an invertible matrix).
 * **`linearMapToAlgHom`**: Promotes a multiplicative surjective linear map to an algebra
   homomorphism (proving `T 1 = 1`).
-* `linearMap_ne_zero_of_map_one`: a unital linear endomorphism of a matrix algebra
-  is nonzero.
 * **`exists_inner_of_linear_mul_endomorphism`**: the packaged gauge-extraction ladder —
   a nonzero multiplicative linear endomorphism is inner (simplicity gives bijectivity,
   and Skolem–Noether turns the resulting algebra equivalence into conjugation by an
@@ -72,16 +70,6 @@ theorem linear_mul_endomorphism_bijective
       intro A B hAB
       exact (TwoSidedIdeal.ker_eq_bot (f := f)).1 hker hAB
     exact ⟨hinj, LinearMap.surjective_of_injective hinj⟩
-
-/-- A unital linear endomorphism of a matrix algebra is nonzero. -/
-theorem linearMap_ne_zero_of_map_one {D : ℕ} [NeZero D]
-    (T : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ)
-    (hOne : T 1 = 1) : T ≠ 0 := by
-  intro h0
-  have h10 : (1 : Matrix (Fin D) (Fin D) ℂ) = 0 := by
-    rw [← hOne, h0]
-    rfl
-  exact one_ne_zero h10
 
 /-- Full matrix algebras over `ℂ` can be algebra-isomorphic only when their
 matrix sizes agree.
