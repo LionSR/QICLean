@@ -528,8 +528,16 @@ The convergence expectation is at line 1000.
 4. Hence every feasible `w_1` satisfies `|w_1 − w*_1| ≤ 2/|d_n| ≤ 2/((n−1)! λ^{n−1})`.
 5. `w*` is feasible: its Toeplitz matrix is that of the Fourier coefficients of the positive
    measure `e^{(2/λ) cos θ} dθ`, and integration by parts gives the recursion.
-6. Conclusion: the two-sided bounds converge to the exact value, superexponentially, for every
-   `λ > 0`.
+6. Conclusion: for every fixed `λ > 0`, the two-sided bounds converge to the exact value
+   superexponentially in `n`.
+7. The bound is not uniform in `λ`. At weak coupling it is vacuous at the source's cutoffs: about
+   4.6e3 for `λ = 0.1`, `n = 15`. It therefore does not explain the precision the source reports
+   there. The source's exponential law in `L_max` concerns the maximum of the width over `λ`.
+8. The identification `w*_m = I_m/I_0` is at tex line 719 (and eq. `wlthetap`). The printed
+   eq. `factorize` (line 715) carries an exponent `|m_i|` on each factor that contradicts both;
+   it is a misprint.
+9. An independent audit (120 digits) confirms the bound, within about a factor 2, and confirms
+   that the source's `L_max = 60` intervals contain the true ones.
 
 **Numerics** (`u1_2d_bootstrap.py`, 80 digits).
 
