@@ -7,7 +7,7 @@ module
 
 public import QICLean.Entropy.MultiEntropy.Replica
 public import QICLean.Algebra.Kronecker.PauliString
-public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Basic
 
 /-!
 # The replica contraction of graph states
@@ -39,11 +39,11 @@ theorem replicaContraction_one {m : ℕ} (ψ : (V → β) → ℂ) (p : V → Fi
   rw [Fintype.prod_unique]
   simp [e, Complex.conj_mul']
 
-variable (G : SimpleGraph V) [DecidableRel G.Adj]
+variable [LinearOrder V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
-/-- The phase `Σ_{uv ∈ E} x_u x_v` of the graph state. -/
+/-- The phase `Σ_{uv ∈ E} x_u x_v` of the graph state, each edge counted once as `u < v`. -/
 def graphPhase (x : V → ZMod 2) : ZMod 2 :=
-  ∑ e ∈ G.edgeFinset, Sym2.lift ⟨fun u v ↦ x u * x v, fun _ _ ↦ mul_comm _ _⟩ e
+  ∑ u, ∑ v, if u < v ∧ G.Adj u v then x u * x v else 0
 
 /-- **The graph state** `2^{-N/2} (-1)^{Σ_{uv ∈ E} x_u x_v}`. -/
 noncomputable def graphState (x : V → ZMod 2) : ℂ :=
