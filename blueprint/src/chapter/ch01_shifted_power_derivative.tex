@@ -47,10 +47,7 @@ semidefinite. Norms are Euclidean operator norms.
     For every $b>0$, one has $\|b(A+b\Id)^{-1}\|\le1$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:shifted_power_functional_calculus}
-    The matrix is the functional calculus of $t\mapsto b/(t+b)$ at $A$.
-    Every eigenvalue $t$ of $A$ is nonnegative, so $0\le b/(t+b)\le1$.
-    The operator norm bound follows from this scalar bound on the spectrum.
+    The matrix is the function $t\mapsto b/(t+b)$ of $A$, and $0\le b/(t+b)\le1$ for $t\ge0$.
 \end{proof}

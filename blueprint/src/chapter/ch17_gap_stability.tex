@@ -56,9 +56,8 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     $\varphi:\N\to\N$ with $r\le2\varphi(r)+1$.
 \end{lemma}
 \begin{proof}\leanok
-    The function $(r+1)^ke^{-cr^\alpha/2}$ is bounded, which gives the statements on the product and
-    on rapid decay. For the last claim, $r^\alpha\le(2\varphi(r)+1)^\alpha\le2\varphi(r)^\alpha+1$
-    for $\alpha\le1$. The others are immediate.
+    The function $(r+1)^ke^{-cr^\alpha/2}$ is bounded. For the last claim,
+    $r^\alpha\le(2\varphi(r)+1)^\alpha\le2\varphi(r)^\alpha+1$ if $\alpha\le1$.
 \end{proof}
 
 \begin{lemma}[Operations on functions of rapid decay]
@@ -76,10 +75,9 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     Moreover, $f(r)\to0$ as $r\to\infty$.
 \end{lemma}
 \begin{proof}\leanok
-    The product uses the exponent $q+k$ and the square root the exponent $2q$. For the
-    last claim, $r+1\le2(\varphi(r)+1)$, so $\lvert f(\varphi(r))\rvert\le
-        C(\varphi(r)+1)^{-q}\le2^qC(r+1)^{-q}$. The limit is the case $q=1$ of the
-    definition.
+    The product uses the exponent $q+k$, the square root $2q$. For the last claim, $r+1\le2(\varphi(r)+1)$
+    gives $\lvert f(\varphi(r))\rvert\le C(\varphi(r)+1)^{-q}\le2^qC(r+1)^{-q}$. The limit is the case
+    $q=1$.
 \end{proof}
 
 \begin{lemma}[Nonincreasing majorants]
@@ -94,11 +92,9 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     stretched-exponential rate $\alpha\in(0,1]$ that $f$ has.
 \end{lemma}
 \begin{proof}\leanok
-    For the first claim take $F(l)=\sup_{m\ge l}\max(\lvert f(m)\rvert,\delta_{m,0})$. For the
-    second take $F(q)=\sum_{r\ge0}f(q+r)$. The exponent $p+2$ gives
-    $f(q+r)\le C(q+1)^{-p}(r+1)^{-2}$, so the series converges and
-    $F(q)\le C(q+1)^{-p}\sum_{r\ge0}(r+1)^{-2}$. If $f(r)\le Ce^{-cr^\alpha}$, use
-    $(q+r)^\alpha\ge\frac12(q^\alpha+r^\alpha)$ and the summability of $e^{-cr^\alpha/2}$.
+    Take $F(l)=\sup_{m\ge l}\max(\lvert f(m)\rvert,\delta_{m,0})$ and $F(q)=\sum_{r\ge0}f(q+r)$. The
+    exponent $p+2$ gives $f(q+r)\le C(q+1)^{-p}(r+1)^{-2}$, so $F(q)\le C(q+1)^{-p}\sum_{r\ge0}(r+1)^{-2}$.
+    If $f(r)\le Ce^{-cr^\alpha}$, use $(q+r)^\alpha\ge\frac12(q^\alpha+r^\alpha)$.
 \end{proof}
 
 \begin{lemma}[Operations on power decay]
@@ -134,12 +130,9 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    The first two parts are elementary; take
-    $F(l)=\sup_{m\ge l}\max(\lvert f(m)\rvert,\delta_{m,0})$. The third part compares the sum with
-    a telescoping sum of the powers $(r+1)^{-(p-k-1)}$. In the fourth part
-    $\varphi(R)=\sum_{r\ge R}w(r)$ is the least bound of the tails. In the last part take
-    $R(l)=\lfloor l^{1-\eta}\rfloor$ with a small $\eta>0$ such that $(1-\eta)a>\nu$. Then
-    $l/(R(l)+1)\ge l^\eta/2$, so the exponential decays rapidly.
+    In (2) take $F(l)=\sup_{m\ge l}\max(\lvert f(m)\rvert,\delta_{m,0})$. For (3) compare with a telescoping
+    sum of the $(r+1)^{-(p-k-1)}$. In (4) take $\varphi(R)=\sum_{r\ge R}w(r)$. In (5) take
+    $R(l)=\lfloor l^{1-\eta}\rfloor$ with $\eta>0$ and $(1-\eta)a>\nu$; then $l/(R(l)+1)\ge l^\eta/2$.
 \end{proof}
 
 \begin{definition}[Dyadic weights]
@@ -274,10 +267,8 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:gap_stability_kernel_projection, cor:sites_cfc_support}
-    The functional calculus preserves supports, which gives $P_B\in\mathcal A_B$. A sum of
-    positive semidefinite matrices annihilates a vector exactly when every summand does,
-    which gives the description of the range; the range of $P_{B'}$ is therefore contained
-    in that of $P_B$ for $B\subseteq B'$.
+    Functional calculus preserves supports. A sum of positive semidefinite matrices annihilates a vector
+    exactly when every summand does, so $P_{B'}\le P_B$ for $B\subseteq B'$.
 \end{proof}
 
 \section{Relative boundedness}
@@ -323,10 +314,9 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
 \begin{proof}\leanok
     \uses{lem:gap_stability_order_bound, lem:gap_stability_ball_cover,
         lem:gap_stability_region_projection}
-    By Lemma~\ref{lem:gap_stability_order_bound} and the local gaps,
-    $W_u(r)\le w(r)(1-P_{b_u(r)})\le(w(r)/g(r))H_{b_u(r)}$. Summing over $u$ with
-    Lemma~\ref{lem:gap_stability_ball_cover} and then over $r$ gives the upper bound; the
-    lower bound is the upper bound for $-W_u(r)$.
+    By Lemma~\ref{lem:gap_stability_order_bound} and the local gaps
+    $W_u(r)\le w(r)(1-P_{b_u(r)})\le(w(r)/g(r))H_{b_u(r)}$. Sum over $u$ with
+    Lemma~\ref{lem:gap_stability_ball_cover}, then over $r$; apply this also to $-W_u(r)$.
 \end{proof}
 
 \section{The local block decomposition}
@@ -383,11 +373,9 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:gap_stability_region_projection, lem:gap_stability_nested_norms}
-    Put $P=P_{b_u(r+l)}$ and $e=\tr(PO)/\tr P$, which is real for Hermitian $O$. Since
-    $P_0P=P_0$, the condition compressed to $P_0$ gives the second estimate, and the first
-    follows from $eP_0=P_0OP_0-P_0(O-e)P_0$ and $\lVert P_0\rVert=1$. The last claim is
-    Lemma~\ref{lem:gap_stability_nested_norms} with the condition for
-    $O^\dagger O\in\mathcal A_{b_u(r)}$.
+    Let $P=P_{b_u(r+l)}$ and $e=\tr(PO)/\tr P$. As $P_0P=P_0$, compress the condition to $P_0$, and use
+    $eP_0=P_0OP_0-P_0(O-e)P_0$. The last claim is Lemma~\ref{lem:gap_stability_nested_norms} with the
+    condition for $O^\dagger O$.
 \end{proof}
 
 \begin{lemma}[Compressions and reduced states]
@@ -413,14 +401,11 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    For the first part, $\lvert\langle\psi,O\psi\rangle-c\rvert\le\lVert O\rVert\delta$ for unit
-    vectors in the range of $P$. The trace norm of $\rho_\psi(A)-\rho_\varphi(A)$ is the largest
-    absolute value of $\langle\psi,O\psi\rangle-\langle\varphi,O\varphi\rangle$ for
-    $O\in\mathcal A_A$ with $\lVert O\rVert\le1$. For the second part put
-    $\varepsilon=\lVert O\rVert\delta$. The expectations of $O$ in two unit vectors of the range of
-    $P$ differ by at most $\varepsilon$. The number $c=\tr(PO)/\tr P$ is an average of such
-    expectations, so $\lvert\langle v,(POP-cP)v\rangle\rvert\le\varepsilon\lVert v\rVert^2$ for
-    every $v$. By polarization the norm of a matrix is at most twice its numerical radius.
+    In (1) $\lvert\langle\psi,O\psi\rangle-c\rvert\le\lVert O\rVert\delta$ for unit vectors in the range of
+    $P$; maximize the difference of two expectations over $\lVert O\rVert\le1$. In (2) $c=\tr(PO)/\tr P$ is an
+    average of expectations in the range of $P$, which differ by at most $\lVert O\rVert\delta$, so
+    $\lvert\langle v,(POP-cP)v\rangle\rvert\le\lVert O\rVert\delta\lVert v\rVert^2$. The norm is at most
+    twice the numerical radius.
 \end{proof}
 
 \begin{theorem}[Local indistinguishability]
@@ -452,9 +437,8 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     $P\varphi=\varphi$ that is a product of a vector on $B$ and a vector on $V\setminus B$.
 \end{lemma}
 \begin{proof}\leanok
-    Choose a basis configuration $\tau$ of $V\setminus B$ at which $\psi$ does not vanish. The
-    projection $E$ onto $\tau$ commutes with $P$, so $PE\psi=E\psi\ne0$, and $E\psi$ is the
-    product of a vector on $B$ and $\ket\tau$. Normalize it.
+    Let $\tau$ be a configuration of $V\setminus B$ at which $\psi$ does not vanish. The projection $E$ onto
+    $\tau$ commutes with $P$; normalize $E\psi=PE\psi\ne0$.
 \end{proof}
 
 \begin{theorem}[Local topological order implies an area law]
@@ -479,14 +463,13 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
     \uses{lem:gap_stability_product_ground_state, lem:gap_stability_compression_reduced_states,
         thm:finite_product_araki_lieb, thm:conditional_entropy_continuity,
         lem:gap_stability_region_projection}
-    Put $A=b_u(r)$ and $B=b_u(r+l)$. If $l>r+1$, the bound follows from
-    $S(\rho_\psi(A))\le\lvert A\rvert\log D$. Let $l\le r+1$, and let $\varphi$ be the vector of
-    Lemma~\ref{lem:gap_stability_product_ground_state} for $P=P_B$. Its entropy on $B$ is zero, so
-    its entropy on $A$ is at most that on $B\setminus A$, which is at most
-    $\lvert B\setminus A\rvert\log D\le\mathcal K\,l\,2^k(r+1)^k\log D$. The trace distance of
-    $\rho_\psi(A)$ and $\rho_\varphi(A)$ is at most $\Delta(l)$. By continuity the two entropies
-    differ by at most $2\Delta(l)\lvert A\rvert\log D+2\log2$, and
-    $\Delta(l)\lvert A\rvert\le\mathcal K\,l\,(r+1)^k$. If $D=1$, the entropy is zero.
+    Let $A=b_u(r)$ and $B=b_u(r+l)$. For $l>r+1$ use $S(\rho_\psi(A))\le\lvert A\rvert\log D$. For
+    $l\le r+1$ the $\varphi$ of Lemma~\ref{lem:gap_stability_product_ground_state} for $P=P_B$ is pure on
+    $B$, so its entropy on $A$ is at most
+    $\lvert B\setminus A\rvert\log D\le\mathcal K\,l\,2^k(r+1)^k\log D$. The states $\rho_\psi(A)$ and
+    $\rho_\varphi(A)$ have trace distance at most $\Delta(l)$, so for $D\geq2$ their entropies differ by at
+    most $2\Delta(l)\lvert A\rvert\log D+2\log2$, where
+    $\Delta(l)\lvert A\rvert\le\mathcal K\,l\,(r+1)^k$.
 \end{proof}
 
 \begin{corollary}[Exponential local topological order]
@@ -580,31 +563,28 @@ semidefinite. An orthogonal projection is a Hermitian idempotent matrix.
 \begin{proof}\leanok
     \uses{lem:gap_stability_tqo_consequences, lem:gap_stability_telescoping,
         lem:gap_stability_compressions}
-    Let $S_q=E_{b_u(q)}(Y)$ and $P_q=P_{b_u(q)}$. The region expectation commutes with the
-    conjugation by a product of unitaries at the sites, so $S_q$ is symmetric. For $M\ge1$ let $e$ be the constant of
-    Lemma~\ref{lem:gap_stability_tqo_consequences} for $S_{\lfloor M/2\rfloor}$ and
-    $l=M-\lfloor M/2\rfloor$; for $M=0$ let $e=0$. Put $A_q=S_q-e$, so that
-    $\lVert A_q\rVert\le Jg(0)(2+E(0))$. Since $Y$ commutes with $P_0$,
+    Let $S_q=E_{b_u(q)}(Y)$, $P_q=P_{b_u(q)}$ and $A_q=S_q-e$, where $e$ is the constant
+    of Lemma~\ref{lem:gap_stability_tqo_consequences} for $S_{\lfloor M/2\rfloor}$ and
+    $l=M-\lfloor M/2\rfloor$, and $e=0$ if $M=0$. Then $\lVert A_q\rVert\le Jg(0)(2+E(0))$ and, since $Y$
+    commutes with $P_0$,
     \begin{align*}
         \lVert(Y-e)P_0\rVert=\lVert P_0(Y-e)P_0\rVert
         \le J\bigl(g(\lfloor M/2\rfloor)+g(0)E(\lfloor M/2\rfloor)\bigr).
     \end{align*}
-    Let $1\le q\le M$ and $j=\lfloor q/2\rfloor$. Then
-    $\lVert A_jP_0\rVert\le J(2g(j)+g(0)E(j))$, and
-    Lemma~\ref{lem:gap_stability_tqo_consequences} with $l=q-j$ bounds $\lVert A_jP_q\rVert$ by
-    this number plus $Jg(0)(2+E(0))\sqrt{2E(j)}$. Since $\lVert A_q-A_j\rVert\le2Jg(j)$,
+    For $1\le q\le M$ and $j=\lfloor q/2\rfloor$, $\lVert A_jP_0\rVert\le J(2g(j)+g(0)E(j))$, and the lemma
+    with $l=q-j$ adds $Jg(0)(2+E(0))\sqrt{2E(j)}$ for $\lVert A_jP_q\rVert$. As
+    $\lVert A_q-A_j\rVert\le2Jg(j)$ and $E(0)\ge1$,
     \begin{align*}
         \lVert A_qP_q\rVert+Jg(q)\le Jw(q).
     \end{align*}
-    This also holds for $q=0$, because $E(0)\ge1$. Let $\rho(q)$ be the largest power of two that is
-    at most $q$, and $\rho(0)=0$. Lemma~\ref{lem:gap_stability_telescoping} gives operators $W_q$
-    that vanish unless $q$ is zero or a power of two, with
+    Telescope over powers of two: with $\rho(q)$ the largest one that is at most $q$, and $\rho(0)=0$,
+    Lemma~\ref{lem:gap_stability_telescoping} gives $W_q$ with
     \begin{align*}
         \lVert W_{q+1}\rVert\le2Jg(\rho(q))+2\lVert A_{\rho(q)}P_{\rho(q)}\rVert
         \le2Jw(\rho(q))\le2Jw(\lfloor(q+1)/2\rfloor).
     \end{align*}
     The remainder $D=(Y-S_{\rho(M)})+\bigl(A_{\rho(M)}
-        -(1-P_{\rho(M)})A_{\rho(M)}(1-P_{\rho(M)})\bigr)$ has norm at most $2Jw(\rho(M))$, and
+    -(1-P_{\rho(M)})A_{\rho(M)}(1-P_{\rho(M)})\bigr)$ has $\lVert D\rVert\le2Jw(\rho(M))$, and
     $\rho(M)\ge\lfloor M/2\rfloor$.
 \end{proof}
 
@@ -626,10 +606,9 @@ ordered eigenvalues.
     matrices that agree on all eigenvectors of $A$ are equal.
 \end{lemma}
 \begin{proof}\leanok
-    With $q(t)=(f(t)-f(x))/(t-x)$ for $t\ne x$ and $q(x)=0$ one has
-    $f(A)=q(A)(A-x)+f(x)$, which gives the first claim. If $x$ is not an eigenvalue
-    $\lambda_i(A)$, then the indicator function of $x$ gives $0$ at $A$, while it fixes
-    $v$, so $v=0$. The remaining claims follow from an orthonormal eigenbasis.
+    Let $q(t)=(f(t)-f(x))/(t-x)$ for $t\ne x$ and $q(x)=0$; then $f(A)=q(A)(A-x)+f(x)$. If $x$ is no
+    $\lambda_i(A)$, its indicator function vanishes at $A$ but fixes $v$, so $v=0$. Finally use an
+    eigenbasis.
 \end{proof}
 
 \begin{theorem}[Continuous spectral projections]
@@ -647,12 +626,9 @@ ordered eigenvalues.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:gap_stability_eigenvectors}
-    The first claim is Weyl's perturbation bound. Let
-    $m(s)=(\lambda_i(H(s))+\lambda_{i+1}(H(s)))/2$ and
-    $\varphi(t)=\max(0,\min(1,\tfrac12-t/\delta))$, and put $P(s)=\varphi(H(s)-m(s))$. The
-    function $\varphi$ is continuous, so $P$ is continuous on $I$. It equals $1$ for
-    $t\le-\delta/2$ and $0$ for $t\ge\delta/2$, so $\varphi(x-m(s))$ is $1$ for the
-    eigenvalues $x\le\lambda_{i+1}(H(s))$ and $0$ for all others.
+    The first claim is Weyl's perturbation bound. Let $m(s)=(\lambda_i(H(s))+\lambda_{i+1}(H(s)))/2$ and
+    $P(s)=\varphi(H(s)-m(s))$ with the continuous $\varphi(t)=\max(0,\min(1,\tfrac12-t/\delta))$, which is
+    $1$ for $t\le-\delta/2$ and $0$ for $t\ge\delta/2$.
 \end{proof}
 
 \section{The continuity argument}
@@ -673,13 +649,10 @@ Definition~\ref{def:spectral_patch}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:gap_stability_order_bound}
-    For $v$ in the range of $P_0$ both $\langle v,(cH_0+W)v\rangle$ and
-    $\langle v,(cH_0-W)v\rangle$ are nonnegative, and $H_0v=0$, so
-    $\langle v,(cH_0+W)v\rangle=0$ and $Wv=0$. Hence $A=H_0+W+D$ satisfies $AP_0=DP_0$, and
-    $(H-e)P=UDP_0U^\dagger$ gives the first claim. Since $H$ commutes with $P$, $A$ commutes
-    with $P_0$. From $A\ge(1-c)H_0-\eta\ge(1-c)\gamma(1-P_0)-\eta$, conjugation with $1-P_0$
-    gives $A(1-P_0)\ge((1-c)\gamma-\eta)(1-P_0)$, and conjugation with $U$ gives the second
-    claim.
+    For $v$ in the range of $P_0$, $\langle v,(cH_0\pm W)v\rangle\ge0$ and $H_0v=0$, so
+    $\langle v,(cH_0+W)v\rangle=0$ and $Wv=0$. So $A=H_0+W+D$ satisfies $AP_0=DP_0$, and
+    $(H-e)P=UDP_0U^\dagger$. As $A$ commutes with $P_0$, compress
+    $A\ge(1-c)H_0-\eta\ge(1-c)\gamma(1-P_0)-\eta$ by $1-P_0$ and conjugate with $U$.
 \end{proof}
 
 \begin{lemma}[Eigenvalues after the transformation]
@@ -725,28 +698,15 @@ Definition~\ref{def:spectral_patch}.
 \begin{proof}\leanok
     \uses{lem:gap_stability_transformed_energies, lem:gap_stability_eigenvectors,
         lem:gap_stability_transformed_eigenvalues, thm:gap_stability_continuous_projection}
-    It suffices to find a continuous family of patches on $[0,1]$; the claims then follow
-    from Lemmas~\ref{lem:gap_stability_transformed_energies}
-    and~\ref{lem:gap_stability_transformed_eigenvalues} at $s_0=1$, because
-    $(1-c)\gamma-\eta\ge\tfrac{23}{39}\gamma$. An eigenvector of $H_0$ has eigenvalue $0$ and
-    lies in the range of $P_0$, or has eigenvalue at least $\gamma$ and lies in the kernel of
-    $P_0$. If only one of the two cases occurs, then $P_0\in\{0,1\}$ and the constant family
-    is one of patches. Otherwise there is an index $i$ with
-    $\lambda_i(H_0)\ge\gamma$ and $\lambda_{i+1}(H_0)=0$. Let
-    $g(s)=\lambda_i(H(s))-\lambda_{i+1}(H(s))$, a continuous function with
-    $g(0)\ge\gamma$.
+    By Lemmas~\ref{lem:gap_stability_transformed_energies} and~\ref{lem:gap_stability_transformed_eigenvalues}
+    at $s_0=1$, a continuous family of patches on $[0,1]$ suffices, as $(1-c)\gamma-\eta\ge\tfrac{23}{39}\gamma$.
+    If $P_0\in\{0,1\}$, take the constant family. Otherwise $\lambda_i(H_0)\ge\gamma$ and $\lambda_{i+1}(H_0)=0$ for
+    some $i$. Let $g(s)=\lambda_i(H(s))-\lambda_{i+1}(H(s))$.
 
-    Suppose $g\ge\gamma/2$ on $[0,s_0]$. Theorem~\ref{thm:gap_stability_continuous_projection}
-    gives a continuous family $P(s)$ of patches with separation $\gamma/2$ on $[0,s_0]$, and
-    $P(0)=P_0$ because both agree on the eigenvectors of $H_0$. By
-    Lemma~\ref{lem:gap_stability_transformed_eigenvalues},
-    $\lambda_{i+1}(H(s_0))\le e+\eta$ and
-    $\lambda_i(H(s_0))\ge e+(1-c)\gamma-\eta$, so
-    $g(s_0)\ge(1-c)\gamma-2\eta\ge\tfrac{20}{39}\gamma>\gamma/2$.
-
-    If $g(s)\le\gamma/2$ for some $s\in[0,1]$, let $t$ be the least such $s$. The intermediate
-    value theorem gives $g\ge\gamma/2$ on $[0,t]$, so $g(t)>\gamma/2$, a contradiction.
-    Hence $g>\gamma/2$ on $[0,1]$, and the family of patches exists on $[0,1]$.
+    If $g\ge\gamma/2$ on $[0,s_0]$, Theorem~\ref{thm:gap_stability_continuous_projection} gives patches
+    $P(s)$ there, and Lemma~\ref{lem:gap_stability_transformed_eigenvalues}
+    $g(s_0)\ge(e+(1-c)\gamma-\eta)-(e+\eta)\ge\tfrac{20}{39}\gamma>\gamma/2$. As $g(0)\ge\gamma$, $g>\gamma/2$ on
+    $[0,1]$ by continuity.
 \end{proof}
 
 \section{The gap from a quasi-local transformation}
@@ -805,25 +765,21 @@ Definition~\ref{def:spectral_patch}.
         thm:gap_stability_continuity, lem:gap_stability_power_decay_operations,
         lem:gap_stability_dyadic_sum, lem:gap_stability_block_rate_decay,
         lem:gap_stability_region_projection}
-    Let $E$ be the nonincreasing majorant of $\Delta$ from
-    Lemma~\ref{lem:gap_stability_power_decay_operations} and $w=w_{E,g}$. By
-    Lemma~\ref{lem:gap_stability_block_rate_decay} the function $w$ decays with the exponent
-    $\mu=\min(\nu,\omega/2)>k+1+m$. By Lemma~\ref{lem:gap_stability_dyadic_sum} there is $S\ge0$
-    with
+    Let $E$ be the majorant of $\Delta$ from Lemma~\ref{lem:gap_stability_power_decay_operations}. By
+    Lemma~\ref{lem:gap_stability_block_rate_decay} $w=w_{E,g}$ decays with the exponent
+    $\mu=\min(\nu,\omega/2)>k+1+m$, so by Lemma~\ref{lem:gap_stability_dyadic_sum} for some $S\ge0$ and all
+    $M$
     \begin{align*}
-        \sum_{r\le M}\frac{w^{\mathrm d}(r)}{g_0(r+1)^{-m}}\lvert\mathcal K\rvert(r+1)^{k+1}\le S
+        \sum_{r\le M}\frac{w^{\mathrm d}(r)}{g_0(r+1)^{-m}}\lvert\mathcal K\rvert(r+1)^{k+1}\le S.
     \end{align*}
-    for every $M$. Put $J_0=1/(3(S+1))$, $c_1=S$ and
-    $\varepsilon(M)=2\lvert\mathcal K\rvert(M+1)^{k+1}J_0w(\lfloor M/2\rfloor)$, which decays with the
-    exponent $\mu-(k+1)>0$, and let $M_0$ be such that $\varepsilon(M)\le\gamma/13$ for $M\ge M_0$.
+    Put $J_0=1/(3(S+1))$, $c_1=S$ and
+    $\varepsilon(M)=2\lvert\mathcal K\rvert(M+1)^{k+1}J_0w(\lfloor M/2\rfloor)$, with decay exponent
+    $\mu-(k+1)>0$, and $M_0$ such that $\varepsilon(M)\le\gamma/13$ for $M\ge M_0$.
 
-    Apply Theorem~\ref{thm:gap_stability_block_decomposition} at every $u$ to obtain
-    $Y_u=\sum_{r\le M}W_u(r)+D_u+e_u1$, and let
-    $W=\sum_u\sum_{r\le M}W_u(r)$, $D=\sum_uD_u$ and $e=\sum_ue_u$. A ball of radius $r$ has at
-    most $\lvert\mathcal K\rvert(r+1)^{k+1}$ sites, because it is the union of $r+1$ spheres. By
-    Theorem~\ref{thm:gap_stability_relative_bound} with
-    $\lVert W_u(r)\rVert\le Jw^{\mathrm d}(r)$, $-JSH\le W\le JSH$, and $JS\le1/3$. Moreover,
-    $\lVert D\rVert\le2\lvert V\rvert Jw(\lfloor M/2\rfloor)\le\varepsilon(M)\le\gamma/13$. Hence
-    the hypothesis of Theorem~\ref{thm:gap_stability_continuity} holds with $c=JS$ and
-    $\eta=\varepsilon(M)$, and that theorem gives the claim.
+    By Theorem~\ref{thm:gap_stability_block_decomposition} $Y_u=\sum_{r\le M}W_u(r)+D_u+e_u1$. Let
+    $W=\sum_u\sum_{r\le M}W_u(r)$, $D=\sum_uD_u$ and $e=\sum_ue_u$. As
+    $\lvert b_u(r)\rvert\le\lvert\mathcal K\rvert(r+1)^{k+1}$,
+    Theorem~\ref{thm:gap_stability_relative_bound} gives $-JSH\le W\le JSH$ with $JS\le1/3$. As
+    $\lVert D\rVert\le2\lvert V\rvert Jw(\lfloor M/2\rfloor)\le\varepsilon(M)$, apply
+    Theorem~\ref{thm:gap_stability_continuity} with $c=JS$ and $\eta=\varepsilon(M)$.
 \end{proof}

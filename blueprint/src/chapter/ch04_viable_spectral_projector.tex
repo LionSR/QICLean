@@ -85,19 +85,14 @@ $T=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
     conditions and the hypothesis $\delta<1$ that its proof uses.
 \end{theorem}
 
-\begin{proof}
+\begin{proof}\leanok
     \uses{thm:finite_image_span_dimension}
-    \leanok
-    The dimension bound holds because $V$ is the sum of the $D^2$ images
-    $A_iS$. By the previous theorem, $K$ satisfies the hypotheses of the
-    error reduction by a contraction, so
-    $K(\mathcal H_L\otimes S\otimes\mathcal H_R)$ is
-    $\Delta/(1-\delta)^2$-close to $T$. It lies in
-    $\mathcal H_L\otimes V\otimes\mathcal H_R$, since
+    By the previous theorem $K$ satisfies the hypotheses of the error reduction by a contraction, so
+    $K(\mathcal H_L\otimes S\otimes\mathcal H_R)$ is $\Delta/(1-\delta)^2$-close to $T$. So is the larger
+    $\mathcal H_L\otimes V\otimes\mathcal H_R$, as
     \begin{tnmath}
-        \[ K(l\otimes s\otimes r) = \tn{ L & A & R \\ l & s & r } = \sum_iL_il\otimes A_is\otimes R_ir , \]
+        \[ K(l\otimes s\otimes r) = \tn{ L & A & R \\ l & s & r } = \sum_iL_il\otimes A_is\otimes R_ir . \]
     \end{tnmath}
-    and closeness passes to the larger subspace.
 \end{proof}
 
 \begin{theorem}[Dimension of a finite sum of linear images]
@@ -141,10 +136,9 @@ $T=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
 \begin{proof}\leanok
     \uses{thm:subspace_close_nested_contract, thm:subspace_close_mono,
         thm:finite_image_span_dimension, lem:tensor_family_image_containment}
-    Apply nested-target error reduction to $S\otimes\mathcal H_R$. By
-    Lemma~\ref{lem:tensor_family_image_containment} its image lies in
-    $V\otimes\mathcal H_R$, and closeness passes to this larger
-    space. The dimension bound is Theorem~\ref{thm:finite_image_span_dimension}.
+    Theorem~\ref{thm:subspace_close_nested_contract} applies to $S\otimes\mathcal H_R$, whose image lies in
+    $V\otimes\mathcal H_R$ by Lemma~\ref{lem:tensor_family_image_containment}.
+    Theorem~\ref{thm:finite_image_span_dimension} bounds the dimension.
 \end{proof}
 
 \begin{theorem}[Contraction at distinct spectral cutoffs]
@@ -162,24 +156,17 @@ $T=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
     In particular, $c=\eta_1$ is admissible without a spectral gap.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:spectral_projector}
-    Write $\hat x_j=\langle b_j,x\rangle$. Since $Kb_j=k_jb_j$ with $k_j$
-    real, Parseval's identity gives
+    With $\hat x_j=\langle b_j,x\rangle$ and $Kb_j=k_jb_j$, $k_j$ real,
     \begin{align}
         \widehat{(Kx)}_j=k_j\hat x_j,\qquad
         \lVert x\rVert^2=\sum_j\lvert\hat x_j\rvert^2,\qquad
         \lVert Kx\rVert^2=\sum_jk_j^2\lvert\hat x_j\rvert^2.\notag
     \end{align}
-    A vector $x$ lies in $T_-$ exactly when $\hat x_j=0$ whenever
-    $h_j>\eta_0$, and in $T_+^\perp$ exactly when $\hat x_j=0$ whenever
-    $h_j\le c$. Multiplication by $k_j$ preserves both vanishing conditions,
-    so $K$ preserves $T_-$ and $T_+^\perp$. For $t\in T_-$, every nonzero
-    coefficient has $h_j\le\eta_0$, hence $k_j^2\ge1$ and
-    $\lVert Kt\rVert^2\ge\lVert t\rVert^2$. For $q\in T_+^\perp$, every
-    nonzero coefficient has $h_j>c$, hence $h_j\ge\eta_1$, $k_j^2\le\Delta$
-    and $\lVert Kq\rVert^2\le\Delta\lVert q\rVert^2$.
+    A vector lies in $T_-$ exactly if $\hat x_j=0$ for $h_j>\eta_0$, and in $T_+^\perp$ exactly if
+    $\hat x_j=0$ for $h_j\le c$; $K$ preserves both. The other coefficients have $k_j^2\ge1$ on $T_-$, and
+    $h_j\ge\eta_1$, $k_j^2\le\Delta$ on $T_+^\perp$.
 \end{proof}
 
 \begin{theorem}[Viability reduction between spectral cutoffs]
@@ -231,11 +218,8 @@ $T=\operatorname{span}\{b_j:h_j\le\eta_0\}$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:chebyshev_spectral_projector, thm:viable_spectral_distinct_cutoffs}
-    Conjugation by $\mathcal T$ preserves self-adjointness and identifies
-    all closed spectral spaces. The Chebyshev filter expands below $a$
-    and contracts squared norms above $b$ by $\Delta$.
-    Apply the assumed decomposition to this one polynomial and then
-    spectral error reduction between the two cutoffs.
+    Conjugate by $\mathcal T$. The Chebyshev filter expands below $a$ and contracts squared norms above $b$
+    by $\Delta$; apply its decomposition and error reduction between the two cutoffs.
 \end{proof}
 
 \begin{tntensors}

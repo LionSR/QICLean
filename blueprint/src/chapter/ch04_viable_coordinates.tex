@@ -31,11 +31,9 @@ right.
     Schmidt rank across $D$ at most that of $w$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    An operator on the left or right factor multiplies the coefficient matrix from
-    the left or right, which does not increase its rank; a slice in $b$ keeps some
-    of its columns.
+\begin{proof}\leanok
+    Operators on a factor multiply the coefficient matrix, which does not increase its rank; a slice in
+    $b$ keeps some columns.
 \end{proof}
 
 \begin{theorem}[Viability in coordinates]
@@ -55,12 +53,9 @@ right.
     when $S$ is $\delta$-viable for the image of $T$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Under an isometry $\Phi$, the projection onto $\Phi U$ is $\Phi P_U\Phi^{-1}$,
-    so the vector form of closeness transfers. A vector $w$ with slices in $S$
-    is $\sum_b w(\cdot,b)\otimes e_b$, and $x\otimes y$ with $x\in S$ has slices
-    $y_b\,x\in S$.
+\begin{proof}\leanok
+    For an isometry $\Phi$, $P_{\Phi U}=\Phi P_U\Phi^{-1}$. If $w$ has slices in $S$, then
+    $w=\sum_b w(\cdot,b)\otimes e_b$; for $x\in S$, $x\otimes y$ has slices $y_b\,x$.
 \end{proof}
 
 \begin{theorem}[Matrix units applied to a nonzero subspace]
@@ -167,21 +162,11 @@ right.
     in~\cite[lines 1080--1094]{Arad2016RigorousRG}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:viable_coordinates, lem:close_normalized_projection}
-    Let $\mathcal S$ be the subspace of arrays whose columns lie in $S$,
-    and put $p=P_{\mathcal S}\psi$. Viability in coordinates gives
-    $\|p\|^2\ge1-\delta>0$. The normalized projection
-    $\phi=p/\|p\|$ belongs to $\mathcal S$ and satisfies
-    $|\langle\phi,\psi\rangle|^2=\|p\|^2$.
-    The column space of its coefficient matrix is contained in $S$,
-    so its rank is at most $\dim S$.
-    For the formulation on $E$, apply the coordinate assertion to
-    $e\psi_0$, obtaining $\chi$, and set $\phi_0=e^{-1}\chi$.
-    Then $\|\phi_0\|=\|\chi\|=1$ and
-    $\langle\phi_0,\psi_0\rangle=\langle\chi,e\psi_0\rangle$.
-    The column and rank assertions follow from $e\phi_0=\chi$.
+    Let $p$ be the projection of $\psi$ onto the arrays with columns in $S$. Viability in coordinates gives
+    $\|p\|^2\ge1-\delta>0$, so $\phi=p/\|p\|$ has $|\langle\phi,\psi\rangle|^2=\|p\|^2$, and the column
+    space of its coefficient matrix lies in $S$. On $E$ put $\phi_0=e^{-1}\phi$ for $\psi=e\psi_0$.
 \end{proof}
 
 \begin{theorem}[Leading marginal mass from viability]
@@ -248,12 +233,9 @@ the Hermitian matrix only shifts their cutoff.
        =\operatorname{span}\{b'_j:a'_j\le c\}.
     \end{align*}
 \end{lemma}
-\begin{proof}
-    \leanok
-    Expand $b_i$ in the second basis. A coefficient at $b'_j$ is zero
-    whenever $a_i\ne a'_j$, by applying $H$ to the expansion. Thus an
-    eigenvector with $a_i\le c$ has zero coefficients at every $a'_j>c$.
-    The reverse inclusion follows by exchanging the bases.
+\begin{proof}\leanok
+    Apply $H$ to $b_i=\sum_j\beta_jb'_j$: $\beta_j=0$ unless $a_i=a'_j$. Exchange the bases for the reverse
+    inclusion.
 \end{proof}
 
 \begin{lemma}[A scalar shift of a spectral cutoff]
@@ -330,12 +312,9 @@ the Hermitian matrix only shifts their cutoff.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    The two coefficient matrices differ only by the row identification of
-    $A$ and the column identification
-    $(J\setminus A)\sqcup J^c\cong A^c$. Reindexing preserves rank.
-    For the coefficient matrix $C$ one has $\rho_A=CC^\dagger$ and
-    $\operatorname{rank}C=\operatorname{rank}(CC^\dagger)$, which gives
-    (\ref{eq:regional_cut_full_exterior}).
+    Both coefficient matrices are $C$, up to identifications of the rows and of the columns
+    $(J\setminus A)\sqcup J^c\cong A^c$, and $\operatorname{rank}C=\operatorname{rank}(CC^\dagger)$,
+    $\rho_A=CC^\dagger$.
 \end{proof}
 
 
@@ -356,18 +335,13 @@ the Hermitian matrix only shifts their cutoff.
     gives the same isometry.
 \end{lemma}
 \begin{proof}\leanok
-    The Euclidean tensor isometry carries a coordinate extension onto the
-    tensor product subspace. Let $F_J'$ first split a configuration into
-    its exterior and retained parts, apply $E_{J^c,J}$, and then exchange
-    the factors by $\Sigma$. By (\ref{eq:tensor_exchange_coordinates}),
-    for $x\in\mathcal H_J$, $y\in\mathcal H_{J^c}$ and every configuration
-    $c$ of $V$,
+    The tensor isometry carries coordinate extensions to tensor product subspaces. Let $F_J'$ split off the exterior
+    first and then exchange the factors. By (\ref{eq:tensor_exchange_coordinates})
     \[
         \bigl(F_J^{-1}(x\otimes y)\bigr)(c)=x(c|_J)\,y(c|_{J^c})
-        =\bigl({F_J'}^{-1}(x\otimes y)\bigr)(c).
+        =\bigl({F_J'}^{-1}(x\otimes y)\bigr)(c)
     \]
-    Product vectors span $\mathcal H_J\otimes\mathcal H_{J^c}$, so
-    $F_J=F_J'$.
+    and product vectors span, so $F_J=F_J'$.
 \end{proof}
 
 
@@ -396,15 +370,9 @@ the Hermitian matrix only shifts their cutoff.
     $c\mapsto x(e(c)_1)y(e(c)_2)$.
 \end{lemma}
 \begin{proof}\leanok
-    Tensor product subspaces are generated by their pure tensors.
-    Transport each generator and extend linearly. The tensor product of
-    the two inclusions has range $S_E\otimes S_F$, so
-    \[
-        \dim(S_E\otimes S_F)\le\dim S_E\cdot\dim S_F.
-    \]
-    Transport the two viability inequalities to the same three-factor
-    space and apply tensoring there. The coordinate formula is the
-    product formula for pure tensors after the specified reindexing.
+    Transport pure tensors, which generate the tensor products. The inclusions tensor to a map with range
+    $S_E\otimes S_F$, so $\dim(S_E\otimes S_F)\le\dim S_E\cdot\dim S_F$. Transport the viability
+    inequalities to the same three-factor space and tensor there.
 \end{proof}
 
 
@@ -478,11 +446,6 @@ the Hermitian matrix only shifts their cutoff.
     and then exchanging the tensor factors gives the same identity.
 \end{lemma}
 \begin{proof}\leanok
-    In the exterior-first configuration split, the entries of
-    $\widehat K$ are those of $I_{J^c}\otimes K$: they vanish when
-    the two exterior configurations differ, and otherwise equal the
-    corresponding entry of $K$. Apply the conjugated tensor-sum identity
-    to this singleton sum. Exchange of the two tensor factors gives
-    $K\otimes I_{J^c}$, and the two standard coordinate constructions
-    are the same isometry.
+    With the exterior first, $\widehat K$ has the entries of $I_{J^c}\otimes K$. Apply the conjugated
+    tensor-sum identity and exchange the factors; both coordinate constructions are the same isometry.
 \end{proof}

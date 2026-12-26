@@ -188,29 +188,9 @@ variable (n : Type*) [Fintype n] [DecidableEq n]
 instance instNormedSpaceRealMatrixComplex : NormedSpace ℝ (Matrix n n ℂ) :=
   NormedSpace.restrictScalars ℝ ℂ (Matrix n n ℂ)
 
-omit [DecidableEq n] [Fintype n] in
-instance : SMulCommClass ℂ ℝ (Matrix n n ℂ) where
-  smul_comm z r A := by
-    ext i j
-    simp [Complex.real_smul, mul_left_comm, mul_comm]
-
-omit [DecidableEq n] [Fintype n] in
-instance : IsScalarTower ℝ ℂ (Matrix n n ℂ) where
-  smul_assoc r z A := by
-    ext i j
-    simp [Complex.real_smul, mul_assoc]
-
 instance complexPosSMulMono : PosSMulMono ℝ ℂ :=
   PosSMulMono.of_smul_nonneg fun a ha b hb => by
     simpa using smul_nonneg ha hb
-
-instance : ContinuousSMul ℝ ℂ :=
-  show ContinuousSMul ℝ (RestrictScalars ℝ ℂ ℂ) from inferInstance
-
-instance (n : Type*) [Finite n] : ContinuousSMul ℝ (Matrix n n ℂ) := by
-  classical
-  let : Fintype n := Fintype.ofFinite n
-  exact show ContinuousSMul ℝ (RestrictScalars ℝ ℂ (Matrix n n ℂ)) from inferInstance
 
 omit [DecidableEq n] [Fintype n] in
 instance : LinearMap.CompatibleSMul (Matrix n n ℂ) (Matrix n n ℂ) ℝ ℂ :=

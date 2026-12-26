@@ -40,12 +40,9 @@ side are tensor products; a product of matrices on one line is read from left to
 \end{lemma}
 
 \begin{proof}\leanok
-    The identity $\lVert A^\dagger A\rVert=\lVert A\rVert^2$ gives the first
-    statement. The second and third follow from submultiplicativity, the
-    identity $\lVert A^\dagger\rVert=\lVert A\rVert$, induction on the length
-    of the product, and $\lVert A\otimes B\rVert\le\lVert A\rVert\,\lVert B\rVert$.
-    The matrix of a bijection is a relabelling of the identity matrix, and
-    relabelling coordinates is conjugation by isometries.
+    Use $\lVert A^\dagger A\rVert=\lVert A\rVert^2$, $\lVert A^\dagger\rVert=\lVert A\rVert$,
+    submultiplicativity and $\lVert A\otimes B\rVert\le\lVert A\rVert\,\lVert B\rVert$. The matrix of a
+    bijection relabels the identity matrix, and relabelling is conjugation by isometries.
 \end{proof}
 
 \begin{lemma}[Operator norm of a block-diagonal matrix]
@@ -64,12 +61,8 @@ side are tensor products; a product of matrices on one line is read from left to
 \end{lemma}
 
 \begin{proof}\leanok
-    For a vector $v$, the entry $(Yv)_a$ involves only the coordinates $v_b$
-    with $u'(b)=u(a)$, so the Cauchy--Schwarz inequality bounds
-    $\lvert(Yv)_a\rvert^2$ by the squared Hilbert--Schmidt norm of the row
-    restricted to that block times the squared norm of the corresponding part
-    of $v$. Summing over $a$, grouped by labels, gives
-    $\lVert Yv\rVert^2\le c^2\lVert v\rVert^2$.
+    The entry $(Yv)_a$ involves only the $v_b$ with $u'(b)=u(a)$, so by the Cauchy--Schwarz inequality
+    $\sum_{u(a)=z}\lvert(Yv)_a\rvert^2\le c^2\sum_{u'(b)=z}\lvert v_b\rvert^2$. Sum over $z$.
 \end{proof}
 
 \begin{lemma}[Regrouping Kronecker products]
@@ -90,8 +83,8 @@ side are tensor products; a product of matrices on one line is read from left to
 \end{lemma}
 
 \begin{proof}\leanok
-    At corresponding coordinates both sides of the first identity
-    have the entry $(A_1)_{aa'}(B_1)_{bb'}(A_2)_{cc'}(B_2)_{dd'}$, and the matrix of a bijection has entry one exactly on its
+    Both sides of the first identity have the entries
+    $(A_1)_{aa'}(B_1)_{bb'}(A_2)_{cc'}(B_2)_{dd'}$; the matrix of a bijection is the indicator of its
     graph.
 \end{proof}
 
@@ -150,11 +143,8 @@ side are tensor products; a product of matrices on one line is read from left to
 \end{lemma}
 
 \begin{proof}\leanok
-    The action identities, trace formula, slice bound, and Kronecker
-    coefficient formulas are direct computations in coordinates. If $A$ is
-    Hermitian, $Ax=x$ and $\|x\|=1$, then
-    $|\langle x,y\rangle|=|\langle Ax,y\rangle|=|\langle x,Ay\rangle|\le\|Ay\|$
-    by Cauchy--Schwarz.
+    By Cauchy--Schwarz $|\langle x,y\rangle|=|\langle Ax,y\rangle|=|\langle x,Ay\rangle|\le\|Ay\|$. The
+    other assertions are computations in coordinates.
 \end{proof}
 
 \begin{lemma}[Orthonormal diagonal contractions and isometric compressions]
@@ -173,11 +163,9 @@ side are tensor products; a product of matrices on one line is read from left to
     $|(Z^\dagger HZ)_{ij}|\le\|H\|$.
 \end{lemma}
 \begin{proof}\leanok
-    Bessel's inequality bounds
-    $\|Dv\|^2=\sum_\alpha|O_\alpha|^2|\langle\psi_\alpha,v\rangle|^2\le\|v\|^2$.
-    For an isometry $Z$, submultiplicativity with $\|Z\|=\|Z^\dagger\|\le1$
-    gives $\|Z^\dagger HZ\|\le\|H\|$, and every entry is bounded by the
-    operator norm applied to a standard basis vector.
+    By Bessel's inequality
+    $\|Dv\|^2=\sum_\alpha|O_\alpha|^2|\langle\psi_\alpha,v\rangle|^2\le\|v\|^2$. Since
+    $\|Z\|=\|Z^\dagger\|\le1$, $\|Z^\dagger HZ\|\le\|H\|$, which bounds every entry.
 \end{proof}
 
 \begin{lemma}[Rescaling an approximate contraction]
@@ -277,18 +265,16 @@ and let $m\ge1$.
 
 \begin{proof}\leanok
     \uses{thm:peps_cyclic_insertion_basic}
-    For $v\perp\eta$ and $j\neq k$, factor by factor,
+    For $v\perp\eta$ and $j\neq k$,
     \begin{tnmath}
         \[ \langle I_jv,I_kv\rangle = \tn{ \bar\eta : down & \cdots & \bar v : down & \cdots & \bar\eta : down & \cdots & \bar\eta : down \\ \eta & \cdots & \eta & \cdots & v & \cdots & \eta \\ j : note, below \on (3,1) \\ k : note, below \on (5,1) }
         = |\langle v,\eta\rangle|^2\,\|\eta\|^{2(m-2)} = 0\,, \]
     \end{tnmath}
-    and $\|I_kv\|=\|v\|$, so $\|\sum_{k=0}^{m-1}I_kv\|^2=m\|v\|^2$ and
-    $\|T_mv\|=\|v\|/\sqrt m$. For any $v\in\mathcal W$, set
-    $v_\perp=v-\langle\eta,v\rangle\eta\perp\eta$; by
-    Lemma~\ref{thm:peps_cyclic_insertion_basic},
-    $\|(T_m-P_m)v\|=\|T_mv_\perp\|=\|v_\perp\|/\sqrt m\le\|v\|/\sqrt m$, with
-    equality on any nonzero $v\in\{\eta\}^\perp$. Tensoring with
-    $\mathbf 1_{\mathcal S}$ preserves the norm bound.
+    and $\|I_kv\|=\|v\|$, so $\|\sum_{k=0}^{m-1}I_kv\|^2=m\|v\|^2$ and $\|T_mv\|=\|v\|/\sqrt m$. For any
+    $v\in\mathcal W$ and $v_\perp=v-\langle\eta,v\rangle\eta$,
+    Lemma~\ref{thm:peps_cyclic_insertion_basic} gives
+    $\|(T_m-P_m)v\|=\|T_mv_\perp\|=\|v_\perp\|/\sqrt m\le\|v\|/\sqrt m$, with equality on
+    $\{\eta\}^\perp$.
 \end{proof}
 
 \begin{lemma}[Combining pair vectors]
@@ -377,8 +363,6 @@ and let $m\ge1$.
     $\bigotimes_i v_i$ admits normalized factors $u_i$ with the same product.
 \end{lemma}
 \begin{proof}\leanok
-    Induct on $n\le K$ using the cross-multiplication relation to peel off one
-    updated coordinate at a time. When $\|\bigotimes_i v_i\|=1$, the product
-    of norms $\prod_i\|v_i\|=1$, so rescaling each $v_i$ by $\|v_i\|^{-1}$
-    preserves the product vector and normalizes every factor.
+    Peel off one coordinate at a time, by induction on $n\le K$. If
+    $\|\bigotimes_iv_i\|=\prod_i\|v_i\|=1$, take $u_i=v_i/\|v_i\|$.
 \end{proof}

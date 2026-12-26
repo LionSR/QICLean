@@ -25,14 +25,9 @@ nonnegative entries is doubly stochastic when all its rows and all its columns s
 \end{theorem}
 
 \begin{proof}\leanok
-    By the Birkhoff--von Neumann decomposition every doubly stochastic matrix is a convex combination of
-    permutation matrices; the converse holds because the doubly stochastic matrices form a convex set. Let a permutation
-    matrix be $P_\sigma=tA+(1-t)B$, where $0<t<1$ and $A,B$ are doubly stochastic.
-    Nonnegativity gives $A_{ij}=B_{ij}=0$ for $j\ne\sigma(i)$, and then the row sums give
-    $A_{i,\sigma(i)}=B_{i,\sigma(i)}=1$. Thus $A=B=P_\sigma$, so every permutation matrix is extreme.
-    Any other doubly stochastic matrix has a decomposition
-    with at least two distinct permutation matrices and is
-    not extreme.
+    By the Birkhoff--von Neumann decomposition every doubly stochastic matrix is a convex combination of permutation
+    matrices, so only these can be extreme. If $P_\sigma=tA+(1-t)B$ with $0<t<1$ and doubly stochastic $A,B$, then
+    $A_{ij}=B_{ij}=0$ for $j\ne\sigma(i)$ by nonnegativity, and $A=B=P_\sigma$ by the row sums.
 \end{proof}
 
 \begin{definition}[Doubly substochastic matrices and partial permutations]
@@ -67,10 +62,8 @@ nonnegative entries is doubly stochastic when all its rows and all its columns s
     partial permutation matrices in each dimension.
 \end{lemma}
 \begin{proof}\leanok
-    Each row and column of a partial permutation matrix sums to zero or
-    one. Conversely, two entries equal to one in one row or column would
-    force its sum to be at least two. Finiteness follows because each of
-    the $d^2$ entries has only two possible values.
+    For entries in $\{0,1\}$, the row and column sums are at most one exactly when no row or column contains two ones.
+    There are $2^{d^2}$ matrices of zeros and ones.
 \end{proof}
 
 \begin{theorem}[Doubly stochastic completion]
@@ -81,11 +74,8 @@ nonnegative entries is doubly stochastic when all its rows and all its columns s
     of a doubly stochastic matrix in $M_{2d}(\R)$.
 \end{theorem}
 \begin{proof}\leanok
-    Write $u_i=\sum_jM_{ij}$, $v_j=\sum_iM_{ij}$ and
-    $s=\sum_i u_i=\sum_jv_j$. For $s>0$, set $B_{ji}=v_ju_i/s$.
-    Its row sums are $v_j$ and its column sums are $u_i$. For $s=0$,
-    nonnegativity forces $u=v=0$, so $B=0$ has the same row and column
-    sums. In both cases the nonnegative block matrix
+    Write $u_i=\sum_jM_{ij}$, $v_j=\sum_iM_{ij}$ and $s=\sum_i u_i=\sum_jv_j$. Set $B_{ji}=v_ju_i/s$, or $B=0$ if $s=0$,
+    when $u=v=0$. It has row sums $v_j$ and column sums $u_i$, so the nonnegative matrix
     \begin{align}
         \widetilde M
         &=\begin{pmatrix}
@@ -93,7 +83,7 @@ nonnegative entries is doubly stochastic when all its rows and all its columns s
             \operatorname{diag}(1-v)&B
           \end{pmatrix}
     \end{align}
-    has all row and column sums equal to one.
+    is doubly stochastic.
 \end{proof}
 
 \begin{theorem}[Birkhoff for doubly substochastic matrices]
@@ -110,19 +100,9 @@ nonnegative entries is doubly stochastic when all its rows and all its columns s
 \begin{proof}\leanok
     \uses{lem:doubly_substochastic_bounds, lem:partial_permutation_matrices,
         thm:doubly_substochastic_completion, thm:birkhoff_doubly_stochastic}
-    Complete $M$ to $\widetilde M$ and decompose $\widetilde M$ as a convex
-    combination of permutation matrices. Restricting each summand to its
-    upper-left block gives a partial permutation matrix. Conversely,
-    partial permutation matrices belong to the convex set of doubly
-    substochastic matrices. This proves the convex-hull equality, and
-    finiteness of the partial permutations gives the polytope assertion.
-
-    Every extreme point of this convex hull belongs to its generating
-    set. For the converse, let $P=tA+(1-t)C$ be a partial permutation
-    matrix, where $0<t<1$ and $A,C$ are doubly substochastic. Every entry
-    of $A$ and $C$ is in $[0,1]$. If $P_{ij}=0$, then
-    $A_{ij}=C_{ij}=0$; if $P_{ij}=1$, then $A_{ij}=C_{ij}=1$.
-    Thus $A=C=P$, proving that $P$ is extreme.
+    Decompose the completion $\widetilde M$ into permutation matrices; their upper-left blocks are partial permutation
+    matrices. There are finitely many of these, and all extreme points lie among them. Conversely, a partial
+    permutation matrix is extreme, as its entries are extreme points of $[0,1]$.
 \end{proof}
 
 \section{Majorization of real vectors}
@@ -171,18 +151,11 @@ nonnegative entries is doubly stochastic when all its rows and all its columns s
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:vector_majorization}
-    For $d=0$ all scalar products vanish. For $d>0$, let $a\in\R^d$.
-    Subtracting the last coordinate of $a^\downarrow$ gives nonnegative
-    decreasing weights. Abel's inequality applied to
-    (\ref{eq:vector_majorization_prefix}), followed by cancellation using
-    (\ref{eq:vector_majorization_total}), gives
-    $a^\downarrow\cdot x^\downarrow\leq
-    a^\downarrow\cdot y^\downarrow$.
-    The rearrangement inequality therefore gives a coordinate permutation
-    $y\circ\sigma$ with $a\cdot x\leq a\cdot(y\circ\sigma)$.
-    The convex hull of the finitely many coordinate permutations of $y$
-    is closed. If $x$ lay outside it, strict separation by a linear
-    functional would contradict this scalar-product inequality.
+    Let $a\in\R^d$. As $a^\downarrow$ minus its last coordinate is nonnegative and decreasing, Abel's inequality with
+    (\ref{eq:vector_majorization_prefix}) and (\ref{eq:vector_majorization_total}) gives
+    $a^\downarrow\cdot x^\downarrow\leq a^\downarrow\cdot y^\downarrow$. By the rearrangement inequality
+    $a\cdot x\leq a\cdot(y\circ\sigma)$ for some $\sigma$, so no linear functional strictly separates $x$ from the
+    closed convex hull of the $y\circ\sigma$.
 \end{proof}
 
 \begin{theorem}[Stochastic and convex characterizations of majorization]
@@ -207,25 +180,19 @@ nonnegative entries is doubly stochastic when all its rows and all its columns s
 \begin{proof}\leanok
     \uses{def:vector_majorization, lem:vector_majorization_convex_hull,
         thm:birkhoff_doubly_stochastic}
-    The convex hull characterization and Birkhoff's theorem give a
-    doubly stochastic matrix $M$ with $x=My$. Conversely, Jensen's
-    inequality in each row gives $f(x_i)\leq\sum_j M_{ij}f(y_j)$.
-    Summing over $i$ and using the column sums proves the convex inequalities;
-    for $f(t)=t$ this is
+    (1)$\Rightarrow$(2) is the convex hull characterization with Birkhoff's theorem. (2)$\Rightarrow$(3) is Jensen's
+    inequality in each row, $f(x_i)\leq\sum_j M_{ij}f(y_j)$, with the column sums; for $f(t)=t$ it reads
     \begin{tnmath}
         \[ \sum_ix_i=\tn{ \mathbf 1 & x }=\tn{ \mathbf 1 & M & y }=\tn{ \mathbf 1 & y }=\sum_iy_i\,. \]
     \end{tnmath}
 
-    To recover majorization, apply the convex inequalities to $f(t)=t$
-    and $f(t)=-t$, obtaining (\ref{eq:vector_majorization_total}).
-    For $0\leq k<d$, set $a=y^\downarrow_{k+1}$ and use
-    $f(t)=\max(t-a,0)$. Decreasing order gives
+    (3)$\Rightarrow$(1): $f(t)=\pm t$ gives (\ref{eq:vector_majorization_total}), and $f(t)=\max(t-a,0)$ with
+    $a=y^\downarrow_{k+1}$, $0\leq k<d$,
     \begin{align*}
         S_k(x^\downarrow)
         &\leq ka+\sum_i\max(x_i-a,0)\\
         &\leq ka+\sum_i\max(y_i-a,0)=S_k(y^\downarrow).
     \end{align*}
-    The case $k=d$ follows from equality of the total sums.
 \end{proof}
 
 \begin{theorem}[The orthostochastic characterization of majorization]
@@ -243,22 +210,14 @@ nonnegative entries is doubly stochastic when all its rows and all its columns s
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:vector_majorization_equivalences}
-    The matrix $(O_{ij}^2)$ is doubly stochastic, which gives one direction.
-    For the other, permutation matrices reduce to decreasingly sorted $x$ and
-    $y$. Among the vectors $z_i=\sum_jO_{ij}^2y_j$ with $O$ orthogonal,
-    consider those with $\sum_{i\le t}x_i\le\sum_{i\le t}z_i$ for all $t$ and
-    equality for $t=d$; the vector $y$ is one of them. If $z\ne x$, equality
-    of the total sums gives a first index $k$ with $z_k<x_k$. The inequality
-    for $t=k$ then gives an index $i<k$ with $z_i>x_i$. For an angle $\theta$
-    replace the rows $O_i$ and $O_k$ by $\cos\theta\,O_i+\sin\theta\,O_k$ and
-    $-\sin\theta\,O_i+\cos\theta\,O_k$. The matrix stays orthogonal, the other
-    coordinates of $z$ and the sum $z_i+z_k$ do not change, and the new
-    $z_i$ varies continuously from $z_i$ to $z_k$ on $[0,\pi/2]$. Since
-    $z_k<x_k\le x_i<z_i$, there is an angle for which the new value of $z_i$
-    is $\max(x_i,z_i+z_k-x_k)$. Then $z_i=x_i$ or $z_k=x_k$, so $z$ and $x$
-    agree in one more coordinate. The partial sums up to $t<k$ still dominate
-    those of $x$ because each term does, and the later ones are unchanged.
-    After at most $d$ steps $z=x$.
+    The matrix $(O_{ij}^2)$ is doubly stochastic. Conversely, sort $x$ and $y$ decreasingly, and consider the vectors
+    $z_i=\sum_jO_{ij}^2y_j$, $O$ orthogonal, with $\sum_{i\le t}x_i\le\sum_{i\le t}z_i$ for all $t$ and equality for
+    $t=d$, such as $y$.
+
+    If $z\ne x$, there is a first $k$ with $z_k<x_k$, and some $i<k$ has $z_i>x_i$. Rotating the rows $O_i,O_k$ by
+    $\theta\in[0,\pi/2]$ keeps $z_i+z_k$ and moves $z_i$ continuously to $z_k<x_k\le x_i$, through
+    $\max(x_i,z_i+z_k-x_k)$, where $z_i=x_i$ or $z_k=x_k$. The partial sums still dominate. After at most $d$
+    steps $z=x$.
 \end{proof}
 
 \begin{theorem}[Submajorization]
@@ -283,16 +242,10 @@ nonnegative entries is doubly stochastic when all its rows and all its columns s
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:vector_majorization_equivalences}
-    For sorted $x$, choose $\theta$ with $\sum_i\max(x_i,\theta)=\sum_iy_i$ by
-    the intermediate value theorem, and put $z=\max(x,\theta)$. Prefix sums of
-    $z$ are bounded by those of $y$ by induction: where $x_k\ge\theta$ they are
-    those of $x$; where $\theta\le y_k$ the new terms compare; and otherwise
-    every later entry of $z$ exceeds that of $y$, so the complementary sums
-    compare. Monotone convex functions then pass from $x$ to $z$ and from $z$
-    to $y$. The hinge functions $\max(t-a,0)$ recover the prefix sums. For the
-    substochastic clause, rescale the rows of a doubly stochastic $D$ with
-    $z=Dy$, and conversely use Jensen's inequality with the remaining row weight
-    on $0$.
+    For sorted $x$ put $z=\max(x,\theta)$ with $\sum_iz_i=\sum_iy_i$. Its prefix sums are at most those of $y$: they are
+    those of $x$ while $x_k\ge\theta$, then gain $\theta\le y_k$, and once $\theta>y_k$ the complementary sums compare.
+    Monotone convex functions pass from $x$ to $z$ to $y$, and $\max(t-a,0)$ recovers the prefix sums. For $x,y\ge0$
+    rescale the rows of a doubly stochastic $D$ with $z=Dy$; conversely, use Jensen with the remaining weight on $0$.
 \end{proof}
 
 \section{Entropy increasing maps}
@@ -310,17 +263,9 @@ nonnegative entries is doubly stochastic when all its rows and all its columns s
     without trace normalization or strict concavity.
 \end{theorem}
 \begin{proof}\leanok
-    Choose unitary matrices $U,V$ diagonalizing $A,T(A)$, with eigenvalues
-    $\lambda_j,\mu_i$, and set
-    $S(X)=V^*T(UXU^*)V$ and $M_{ij}=(S(E_{jj}))_{ii}$.
-    Positivity gives $M_{ij}\ge0$, unitality gives $\sum_jM_{ij}=1$,
-    and trace preservation gives $\sum_iM_{ij}=1$.
-    Moreover, $\mu_i=\sum_jM_{ij}\lambda_j$.
-    The eigenvalues $\lambda_j$ are nonnegative, so scalar Jensen for $h$ on
-    $[0,\infty)$ and the column sums yield
-    $\sum_jh(\lambda_j)\le\sum_ih(\mu_i)$.
-    The spectral formula for the functional calculus identifies these sums
-    with the two traces.
+    Diagonalize $A,T(A)$ by unitaries $U,V$, with eigenvalues $\lambda_j,\mu_i$, and set $S(X)=V^*T(UXU^*)V$ and
+    $M_{ij}=(S(E_{jj}))_{ii}$. As $T$ is positive, unital and trace preserving, $M$ is doubly stochastic, and
+    $\mu_i=\sum_jM_{ij}\lambda_j$. Jensen for $h$ on $[0,\infty)$ gives $\sum_jh(\lambda_j)\le\sum_ih(\mu_i)$.
 \end{proof}
 
 \begin{theorem}[Uniform bound for concave traces]
@@ -347,9 +292,7 @@ nonnegative entries is doubly stochastic when all its rows and all its columns s
     If $d\,h(1/d)\le\operatorname{tr}h(A)$, then $A=I/d$.
 \end{theorem}
 \begin{proof}\leanok
-    The assumed inequality reverses uniform Jensen. Its strict equality
-    criterion makes all eigenvalues equal. Their sum is one, so each is
-    $1/d$. The spectral decomposition then gives $A=I/d$.
+    The inequality reverses uniform Jensen, so by strictness all eigenvalues are equal, hence $1/d$.
 \end{proof}
 
 \begin{theorem}[Entropy increasing maps]
@@ -366,16 +309,9 @@ nonnegative entries is doubly stochastic when all its rows and all its columns s
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:concave_trace_positive_map,thm:strict_concave_trace_uniform}
-    The forward implication follows from
-    Theorem~\ref{thm:concave_trace_positive_map}.
-    For the converse, suppose $d>0$ and take $\rho=I/d$.
-    Its image is positive semidefinite with trace one, and the assumed
-    entropy increase gives
-    $d\,h(1/d)\le\operatorname{tr}h(T(I/d))$.
-    The eigenvalues of $T(I/d)$ are nonnegative, so
-    Theorem~\ref{thm:strict_concave_trace_uniform} gives $T(I/d)=I/d$;
-    linearity implies $T(I)=I$.
-    When $d=0$, all matrices are equal and unitality is automatic.
+    The forward implication is Theorem~\ref{thm:concave_trace_positive_map}. Conversely, let $d>0$. For $\rho=I/d$,
+    $T(\rho)\ge0$ has trace one and $d\,h(1/d)\le\operatorname{tr}h(T(I/d))$, so $T(I/d)=I/d$ by
+    Theorem~\ref{thm:strict_concave_trace_uniform}.
 \end{proof}
 
 \begin{theorem}[Majorization and doubly stochastic positive maps]
@@ -397,17 +333,10 @@ nonnegative entries is doubly stochastic when all its rows and all its columns s
 \begin{proof}\leanok
     \uses{thm:concave_trace_positive_map, thm:density_matrix_majorization,
         thm:entropy_increasing_maps}
-    The equivalence of~(2) and~(3) follows from
-    Theorem~\ref{thm:density_matrix_majorization}.
-    Applying Theorem~\ref{thm:concave_trace_positive_map} to the concave
-    function $-f$ gives $(1)\Rightarrow(3)$.
-    Conversely, assuming~(2), the trace-equality condition in
-    $\rho\succ T(\rho)$ yields $\tr(T(\rho))=\tr(\rho)$ on all density
-    matrices, and therefore on all of $M_d(\mathbb C)$ by scaling, splitting
-    Hermitian matrices into positive and negative parts, and Cartesian
-    decomposition $X=H_1+iH_2$. Applying~(2) to the strictly concave function
-    $h(x)=-x^2$ (via $-h(x)=x^2$) and invoking
-    Theorem~\ref{thm:entropy_increasing_maps} yields $T(I)=I$.
+    (2)$\Leftrightarrow$(3) is Theorem~\ref{thm:density_matrix_majorization}, and (1)$\Rightarrow$(3) is
+    Theorem~\ref{thm:concave_trace_positive_map} for $-f$. Given~(2), $\tr T(\rho)=\tr\rho$ on density matrices, which
+    span $M_d(\mathbb C)$, and Theorem~\ref{thm:entropy_increasing_maps} for the strictly concave $h(x)=-x^2$ gives
+    $T(I)=I$.
 \end{proof}
 
 \begin{theorem}[Measurements and convex functions]
@@ -425,17 +354,14 @@ nonnegative entries is doubly stochastic when all its rows and all its columns s
     \cite[Theorem~8.9, Equation~(8.23)]{Wolf2012Quantum}.
 \end{theorem}
 \begin{proof}\leanok
-    Fix $i$ and let $t\mapsto f(p_i)+s(t-p_i)$ be a supporting line of $f$ at
-    $p_i$. It lies below $f$, so
-    $f(\rho)\geq(f(p_i)-sp_i)\Id+s\rho$, and pairing with $P_i\geq0$ gives
+    A supporting line $f(p_i)+s(t-p_i)$ of $f$ at $p_i$ gives $f(\rho)\geq(f(p_i)-sp_i)\Id+s\rho$. Pair with
+    $P_i\geq0$:
     \begin{align*}
         \operatorname{tr}(P_if(\rho))\geq\tfrac dm\,(f(p_i)-sp_i)+sp_i
         =f(p_i)-\bigl(1-\tfrac dm\bigr)(f(p_i)-sp_i)
-        \geq f(p_i)-\bigl(1-\tfrac dm\bigr)f(0).
+        \geq f(p_i)-\bigl(1-\tfrac dm\bigr)f(0),
     \end{align*}
-    The last step is the supporting line at $t=0$ together with $d\leq m$.
-    Summing over $i$ yields
-    $\sum_if(p_i)\leq\operatorname{tr}f(\rho)+(m-d)f(0)
-        \leq\operatorname{tr}f(\rho)$.
+    where the last step is the line at $t=0$ and $d\leq m$. Sum over $i$:
+    $\sum_if(p_i)\leq\operatorname{tr}f(\rho)+(m-d)f(0)\leq\operatorname{tr}f(\rho)$.
 \end{proof}
 

@@ -58,9 +58,8 @@ read from the pair of lines on the right to the pair on the left.
 
 \begin{proof}\leanok
     \uses{thm:transfer_matrix_functoriality}
-    Functoriality proves the power identity by induction.  For the trace
-    identity, expand the operator trace in the matrix-unit basis.  The two
-    diagonal sums differ only by exchanging the row and column indices.
+    The transfer matrix respects composition, and in the matrix units the two traces differ by exchanging
+    the row and column indices.
 \end{proof}
 
 \begin{theorem}[Properties of a map read from its transfer matrix]
@@ -87,10 +86,8 @@ read from the pair of lines on the right to the pair on the left.
 \end{theorem}
 
 \begin{proof}\leanok
-    Each property is linear or antilinear in $X$, so it holds for every $X$ if and
-    only if it holds on the matrix units. The three displayed conditions are
-    $\tr T(E_{kl})=\tr E_{kl}$, the $(i,j)$ entry of
-    $\sum_kT(E_{kk})=\Id$, and the $(i,j)$ entry of $T(E_{kl})^\dagger=T(E_{lk})$.
+    It suffices to test matrix units. The conditions are $\tr T(E_{kl})=\tr E_{kl}$ and the $(i,j)$ entries
+    of $\sum_kT(E_{kk})=\Id$ and of $T(E_{kl})^\dagger=T(E_{lk})$.
 \end{proof}
 
 \begin{theorem}[Unitary conjugation of a transfer matrix]

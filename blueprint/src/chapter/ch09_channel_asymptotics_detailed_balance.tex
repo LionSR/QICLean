@@ -39,15 +39,12 @@
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     From
     \begin{tnmath}
         \[ \Sigma(X) = \tn{ \sqrt\sigma & X) \\ \overline{\sqrt\sigma} & } \qquad\text{one reads off}\qquad \widehat\Sigma = \tn{ \sqrt\sigma \\ \overline{\sqrt\sigma} } . \]
     \end{tnmath}
-    The square root is positive definite, and its entrywise
-    conjugate is its transpose because it is Hermitian.  Transposition and
-    Kronecker products preserve positive definiteness.
+    The conjugate of $\sqrt\sigma>0$ is its transpose, hence positive definite, and so is the Kronecker product.
 \end{proof}
 
 \begin{theorem}[Hermitian representative from detailed balance]
@@ -95,15 +92,10 @@
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:detailed_balance_hermitian_representative}
-    The preceding theorem makes $B=S^{-1/2}AS^{1/2}$ Hermitian.  Diagonalize
-    it unitarily as $B=UDU^\dagger$ and conjugate back to obtain $A=PDQ$.
-    Unitarity gives the two inverse identities and leaves the operator norm
-    unchanged.  Finally the isometric functional calculus gives
-    $\lVert S^{1/2}\rVert_\infty=\sqrt{\lVert S\rVert_\infty}$ and the
-    corresponding identity for $S^{-1/2}$.
+    By the preceding theorem $S^{-1/2}AS^{1/2}$ is Hermitian, hence $UDU^\dagger$, and $A=PDQ$. Unitaries
+    preserve the norm, and $\lVert S^{\pm1/2}\rVert_\infty=\sqrt{\lVert S^{\pm1}\rVert_\infty}$.
 \end{proof}
 
 \begin{theorem}[Fixed point from the detailed-balance sandwich]
@@ -132,13 +124,9 @@
     the left with an identity does not increase the operator norm:
     $\lVert I\otimes B\rVert_\infty\le\lVert B\rVert_\infty$.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Transposition is an injective $*$-algebra homomorphism into the opposite
-    algebra, hence preserves the norm. For rectangular $B$,
-    $\lVert I\otimes B\rVert_\infty\le\lVert B\rVert_\infty$ follows from
-    $\lVert B\otimes I\rVert_\infty\le\lVert B\rVert_\infty$ by permuting the
-    tensor factors.
+\begin{proof}\leanok
+    Transposition is an injective $*$-homomorphism into the opposite algebra, hence isometric. Permute the
+    factors in $\lVert B\otimes I\rVert_\infty\le\lVert B\rVert_\infty$.
 \end{proof}
 
 \begin{lemma}[Unit vector attaining a rectangular operator norm]
@@ -148,10 +136,8 @@
     A rectangular complex matrix with at least one column attains its Euclidean
     operator norm at a unit vector.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The norm of the image is continuous on the nonempty compact unit sphere,
-    so it attains its maximum there. The maximum is the operator norm.
+\begin{proof}\leanok
+    The norm of the image is continuous on the nonempty compact unit sphere.
 \end{proof}
 
 \begin{theorem}[Exact rectangular Kronecker operator norm]
@@ -170,22 +156,16 @@
     vectors is maximizing if and only if each vector maximizes its own
     factor norm.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:rectangular_l2_norm_attainment, thm:detailed_balance_tensor_norm,
       lem:kronecker_vectors}
-    The known upper bound applies to all sizes. If an input space is zero,
-    the corresponding factor is zero. Otherwise the factorwise action
-    and the product-vector norm give
+    The upper bound is known; if an input space is zero, so is its factor. Otherwise
     \begin{align}
       \lVert x\otimes y\rVert&=\lVert x\rVert\lVert y\rVert, \notag\\
-      \lVert(A\otimes B)(x\otimes y)\rVert &= \lVert Ax\rVert\lVert By\rVert. \notag
+      \lVert(A\otimes B)(x\otimes y)\rVert &= \lVert Ax\rVert\lVert By\rVert \notag
     \end{align}
-    Apply these formulas to maximizing unit vectors to obtain the lower
-    bound. For the converse, each output norm is at most its factor norm.
-    If the factors are nonzero and either bound is strict, then
-    $\lVert Ax\rVert\lVert By\rVert<\lVert A\rVert_\infty\lVert B\rVert_\infty$,
-    contradicting attainment.
+    and maximizing unit vectors give the lower bound. If $A,B\neq0$ and one unit vector does not maximize, then
+    $\lVert Ax\rVert\lVert By\rVert<\lVert A\rVert_\infty\lVert B\rVert_\infty$.
 \end{proof}
 
 \begin{corollary}[Rectangular identity amplification]
@@ -223,19 +203,16 @@
     rectangular complex matrices is the product of their operator norms.
     The empty family gives the identity on the singleton product, of norm one.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:rectangular_kronecker_norm_exact, lem:rectangular_l2_norm_reindex,
       lem:party_pi_kronecker_split}
-    For a selected index $v$, split the row and column products at $v$.
-    Relabelling preserves the norm, and the binary formula gives
+    By relabelling and the binary formula
     \begin{align}
       \Bigl\lVert\bigotimes_k K_k\Bigr\rVert_\infty
       &=\lVert K_v\rVert_\infty\,
         \Bigl\lVert\bigotimes_{k\ne v}K_k\Bigr\rVert_\infty. \notag
     \end{align}
-    Induct on the number of factors, using the norm of the
-    one-dimensional identity for the empty family.
+    Induct from the empty family.
 \end{proof}
 
 \begin{lemma}[Perturbing Kronecker factors]
@@ -253,12 +230,9 @@
       +\lVert A-C\rVert_\infty\lVert D\rVert_\infty. \notag
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:rectangular_kronecker_norm_exact}
-    Bilinearity and the exact norm formula give the distance with one factor
-    fixed. Use the triangle inequality with intermediate matrix $C\otimes B$
-    for the first bound, and with $A\otimes D$ for the second.
+    Use bilinearity, the exact norm formula, and the triangle inequality through $C\otimes B$ and $A\otimes D$.
 \end{proof}
 
 \begin{theorem}[Jordan condition number under detailed balance]
@@ -280,21 +254,17 @@
     More generally, $S>0$ and $SA^\dagger=AS$ imply
     $\kappa_A\le\sqrt{\kappa(S)}$ for arbitrary square complex matrices.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:detailed_balance_transfer_matrix,
       thm:detailed_balance_diagonalizing_similarity,
       thm:wolf_jordan_condition_infimum, thm:sigma_sandwich_transfer_matrix,
       thm:detailed_balance_tensor_norm}
-    The diagonalizing basis $P=S^{1/2}U$ is admissible, so the infimum
-    is at most $\lVert P\rVert_\infty\lVert P^{-1}\rVert_\infty
-    =\sqrt{\kappa(S)}$.
-    For the specialization put $R=\sqrt\sigma$. Then $\widehat\Sigma=R^{\mathsf T}\otimes R$ and its inverse is
-    $(R^{-1})^{\mathsf T}\otimes R^{-1}$. Thus
+    The basis $P=S^{1/2}U$ is admissible, so
+    $\kappa_A\le\lVert P\rVert_\infty\lVert P^{-1}\rVert_\infty=\sqrt{\kappa(S)}$. For $R=\sqrt\sigma$,
+    $\widehat\Sigma=R^{\mathsf T}\otimes R$ has the inverse $(R^{-1})^{\mathsf T}\otimes R^{-1}$, so
     \begin{align}
       \kappa(\widehat\Sigma)
       \le\lVert R\rVert_\infty^2\lVert R^{-1}\rVert_\infty^2
       =\kappa(\sigma).
     \end{align}
-    Take square roots.
 \end{proof}

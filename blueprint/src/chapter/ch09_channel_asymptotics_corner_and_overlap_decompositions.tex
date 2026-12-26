@@ -27,19 +27,10 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Choose isometries $V_P:\mathbb C^{n_P}\to\mathbb C^D$ and
-    $V_Q:\mathbb C^{n_Q}\to\mathbb C^D$ with $V_PV_P^*=P$ and $V_QV_Q^*=Q$.
-    Then $\Phi_P(X)=V_PXV_P^*$ and $\Phi_Q(X)=V_QXV_Q^*$ are linear
-    isomorphisms from $\MN{n_P}$ and $\MN{n_Q}$ onto the two corners which
-    preserve multiplication and the adjoint, with inverses
-    $Y\mapsto V_P^*YV_P$ and $Y\mapsto V_Q^*YV_Q$. The composite
-    $\Phi_P^{-1}\Psi\Phi_Q$ is a linear isomorphism, so equality of dimensions
-    gives $n_Q^2=n_P^2$, and hence $n_Q=n_P$. It is a star-algebra automorphism
-    of $\MN{n_Q}$, so the unitary Skolem--Noether theorem writes it as
-    $X\mapsto WXW^*$ for a unitary $W$; if $n_Q=0$ there is nothing to prove.
-    Take $U=V_PWV_Q^*$. The identities $V_P^*V_P=I$, $V_Q^*V_Q=I$ and
-    $W^*W=WW^*=I$ give the three support identities, and for
-    $X\in Q\MN DQ$
+    Let $V_P:\mathbb C^{n_P}\to\mathbb C^D$ and $V_Q:\mathbb C^{n_Q}\to\mathbb C^D$ be isometries with
+    $V_PV_P^*=P$ and $V_QV_Q^*=Q$. Then $X\mapsto V_P^*\Psi(V_QXV_Q^*)V_P$ is a star-algebra isomorphism of
+    $\MN{n_Q}$ onto $\MN{n_P}$, so $n_Q=n_P$, and by the unitary Skolem--Noether theorem it is
+    $X\mapsto WXW^*$ with $W$ unitary. For $U=V_PWV_Q^*$ and $X\in Q\MN DQ$
     \begin{tnmath}
         \[ \Psi(X) = \Phi_P\bigl(W(V_Q^*XV_Q)W^*\bigr)
             = \tn{ V_P & W & V_Q^* & X & V_Q & W^* & V_P^* } = UXU^*. \]
@@ -107,13 +98,9 @@
     nonempty.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Product, adjoint, sum, and scalar identities follow entrywise from the
-    Kronecker formulas.  Insert the two middle support projections and use
-    $PQ=0$ for the annihilation statement.  For positivity reflection, compress
-    the lifted matrix to a principal submatrix obtained by fixing one basis
-    vector in the complementary factor.
+\begin{proof}\leanok
+    The identities hold entrywise, and $PQ=0$ annihilates the product. For positivity, the local operator is the
+    principal submatrix of its lift for one fixed basis vector of the complementary factor.
 \end{proof}
 
 \begin{theorem}[Coefficient form of the commuting-overlap spatial decomposition]%
@@ -143,17 +130,12 @@
     \cite[Lemma~2.1]{Beigi2012Classification}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:commuting_overlapping_middle_coefficients}
-    Let $S$ be the commutant of the family $(Y_{cc'})_{c,c'}$ together with
-    its adjoints. Hermiticity gives $Y_{cc'}^*=Y_{c'c}$.
-    Theorem~\ref{thm:commuting_overlapping_middle_coefficients} therefore
-    places every $X_{aa'}$ in $S$. Conversely, every $Y_{cc'}$ commutes
-    with all members of $S$. Apply the complementary spatial-actions
-    Theorem~\ref{thm:starSubalgebra_complementary_spatial_actions}
-    to $S$. Its two action formulas, specialized to $X_{aa'}$ and $Y_{cc'}$,
-    give (\ref{eq:spectral_overlap_coeff_actions}).
+    Let $S$ be the commutant of the $Y_{cc'}$, a $*$-algebra, as $Y_{cc'}^*=Y_{c'c}$. By
+    Theorem~\ref{thm:commuting_overlapping_middle_coefficients} it contains every $X_{aa'}$, and every
+    $Y_{cc'}$ commutes with it. The action formulas of
+    Theorem~\ref{thm:starSubalgebra_complementary_spatial_actions} are~(\ref{eq:spectral_overlap_coeff_actions}).
 \end{proof}
 
 \begin{theorem}[Explicit unitary block actions for commuting overlaps]%
@@ -178,21 +160,13 @@
     in~\cite[Lemma~2.1]{Beigi2012Classification}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:commuting_overlapping_coefficient_spatial_decomposition}
-    Use the orthonormal decomposition from
-    Theorem~\ref{thm:commuting_overlapping_coefficient_spatial_decomposition}.
-    Let $U$ be the unitary whose columns are the adapted basis vectors.
-    Assemble the coefficient matrices $(B_q^{aa'})_{a,a'}$ into a matrix
-    $R_q$ on $H_A\otimes H_{q,l}$, and similarly assemble
-    $(C_q^{cc'})_{c,c'}$ into a matrix $S_q$ on
-    $H_{q,r}\otimes H_C$. Taking matrix entries in the adapted basis turns
-    (\ref{eq:spectral_overlap_coeff_actions}) into
-    (\ref{eq:spectral_overlap_block_actions}). Unitary conjugation preserves
-    Hermiticity. Restricting the two conjugated Hermitian operators to a
-    summand, and fixing one basis vector in the nonempty complementary
-    factor, shows that every $R_q$ and every $S_q$ is Hermitian.
+    Let $U$ be the unitary of the adapted basis from
+    Theorem~\ref{thm:commuting_overlapping_coefficient_spatial_decomposition}, and let $R_q$ and $S_q$ have the
+    blocks $(B_q^{aa'})_{a,a'}$ and $(C_q^{cc'})_{c,c'}$. Then (\ref{eq:spectral_overlap_coeff_actions})
+    is~(\ref{eq:spectral_overlap_block_actions}). For a fixed basis vector of the nonempty complementary factor,
+    $R_q$ and $S_q$ are principal submatrices of Hermitian matrices.
 \end{proof}
 
 \begin{theorem}[Block-sum equalities for commuting overlapping operators]%

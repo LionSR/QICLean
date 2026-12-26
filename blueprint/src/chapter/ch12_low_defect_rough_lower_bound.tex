@@ -82,16 +82,10 @@
   with the polynomial and subset-counting factors displayed explicitly.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{thm:actual_component_inverse_rough_uniform,thm:replica_low_defect_compression_from_components,thm:reindexed_inverse_compression_lower_bound,thm:compressed_actual_low_defect_projection}
-  The squared metric of the disjoint regions is positive definite, and so
-  is its inverse after changing coordinates. Every vector in the range of
-  $P$ satisfies the original symmetry and the two label equations. Apply
-  Theorem~\ref{thm:actual_component_inverse_rough_uniform} to each of its
-  excitation components. The excitation compression inequality bounds
-  the sum by the number of retained subsets, at most $(k+1)e^{kh(\tau)}$,
-  which gives $P(UA_k^{-1}U^*)P\leq b_kP$.
-
-  Since $b_k>0$, the fixed-coordinate lower bound applies, first with the
-  identity matrix and then with $Z$. The compressed projection property
-  follows from the symmetry and label projection identities.
+    \uses{thm:actual_component_inverse_rough_uniform,thm:replica_low_defect_compression_from_components,thm:reindexed_inverse_compression_lower_bound,thm:compressed_actual_low_defect_projection}
+    Theorem~\ref{thm:actual_component_inverse_rough_uniform} bounds every excitation component of a vector
+    in the range of $P$. The excitation compression inequality multiplies by the number of retained
+    subsets, at most $(k+1)e^{kh(\tau)}$, and gives $P(UA_k^{-1}U^*)P\leq b_kP$. As $A_k>0$, the
+    fixed-coordinate lower bound applies, with the identity and with $Z$. The symmetry and label identities
+    make $P_Z$ a projection.
 \end{proof}

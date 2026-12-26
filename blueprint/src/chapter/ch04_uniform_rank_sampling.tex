@@ -29,14 +29,9 @@ orthonormal basis of $W$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:rank_product_sampling_failure,thm:rank_product_full_sample}
-    If $Q\le s$, the sample equals $W$ for every $U$.
-    Since $D^{12}s^5\ge1$, one has $a\le3/4$, so the claimed
-    viability follows from that of $W$.
-    Otherwise the sampling theorem gives overlap $c=3s/(32Q)$,
-    and the dimension bound gives $c\ge a$.
-    Thus failure at overlap $a$ implies failure at overlap $c$.
-    The corrected net estimate gives the asserted measure bound;
-    replacing its exponent $2\dim T$ by $2r$ enlarges the bound.
+    If $Q\le s$, the sample is $W$, and $a\le3/4$ as $D^{12}s^5\ge1$. Otherwise the sampling theorem has
+    overlap $c=3s/(32Q)\ge a$, and failure at $a$ implies failure at $c$. Use the corrected net estimate
+    and $\dim T\le r$.
 \end{proof}
 
 \begin{theorem}[One sample size before every input range]
@@ -94,13 +89,7 @@ complex sphere-net count~\cite{gap:alvv16_random_sampling_net_count}.
 \begin{proof}\leanok
     \uses{thm:uniform_rank_sampling_failure,thm:viable_tensor_factor_changes,
         lem:borel_actual_tensor_projection_coordinates}
-    Relabeling the projection gives the orthogonal projection
-    onto $I_e^{-1}W$. Consequently
-    $\operatorname{range}P_e=I_e^{-1}W$ and
-    $\operatorname{rank}P_e=\dim W$.
-    The tensor isometry $I_e^{-1}\otimes1_F$ carries $T$ to a target
-    $T_e$ of the same dimension and preserves viability. Apply
+    $P_e$ projects onto $I_e^{-1}W$, so $\operatorname{rank}P_e=\dim W$, and $I_e^{-1}\otimes1_F$ carries
+    $T$ to some $T_e$ with $\dim T_e=\dim T$ and preserves viability. Apply
     Theorem~\ref{thm:uniform_rank_sampling_failure} to $P_e,T_e$.
-    For every seed $U$, transporting the sample back by $I_e$ preserves viability, so
-    the failure set is that of $P_e,T_e$.
 \end{proof}

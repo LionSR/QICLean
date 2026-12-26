@@ -32,11 +32,8 @@ The independent-copy step of \cite[Section~8]{OpenAI2026AreaLaw} uses an exact i
   The logarithm is assigned the value zero on the kernel. Zero copies give the identity on the
   one-dimensional space of empty configurations.
 \end{theorem}
-\begin{proof}
-  \leanok
-  \uses{thm:hermitian_centered_exponential_cfc,thm:surprisal_product_moment}
-  The tensor-power spectral weights are $\prod_jp_{x_j}$. Apply the
-  centered scalar function to this spectral resolution. Extract the
-  factor $e^{-us}$ and apply the product moment identity. Configurations
-  with zero product weight make zero contribution.
+\begin{proof}\leanok
+    \uses{thm:hermitian_centered_exponential_cfc,thm:surprisal_product_moment}
+    The spectral weights of $\rho^{\otimes k}$ are $\prod_jp_{x_j}$. Extract $e^{-us}$ and apply the
+    product moment identity; zero weights contribute zero.
 \end{proof}

@@ -33,12 +33,8 @@ For $k\geq0$ and $t>0$, write
   $\operatorname{Re}\langle f,A_k^{-1}f\rangle\leq c_k\|w\|^2$.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{thm:actual_component_inverse_rough,thm:replica_component_uniform_prefactor}
-  The average of the two merge polynomials is bounded by
-  $(k-|B|+1)^D$. Apply the uniform scalar estimate with zero physical
-  entropy and quadratic moment terms, retaining polynomial degree $D$.
-  The original label lower bound supplies $2kS-\varepsilon$, and
-  $\log\binom{k}{|B|}\leq kh(\tau)$ accounts for all three binomial
-  contributions. Multiply this scalar bound by the squared
-  component norm.
+    \uses{thm:actual_component_inverse_rough,thm:replica_component_uniform_prefactor}
+    The two merge polynomials average to at most $(k-|B|+1)^D$. Apply the uniform scalar estimate with
+    degree $D$ and zero physical entropy and quadratic terms, using the label bound and
+    $\log\binom{k}{|B|}\leq kh(\tau)$.
 \end{proof}

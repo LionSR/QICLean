@@ -38,25 +38,21 @@
     \cite[Lemma~4.2]{Arad2013AreaLaw}, before expanding the two commuting
     contributions within each gap.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:polynomial_linear_factor_coefficient}
-    Let $F_{m,k}$ be the coefficient on the left and $G_{m,k}$ the gap sum
-    on the right. Theorem~\ref{thm:polynomial_linear_factor_coefficient},
-    applied after multiplying the polynomial power on the left by $D+TX$, gives
+    Let $F_{m,k}$ be the left side and $G_{m,k}$ the right. By
+    Theorem~\ref{thm:polynomial_linear_factor_coefficient},
     \begin{align*}
         F_{m+1,k+1}=D F_{m,k+1}+T F_{m+1,k}.
     \end{align*}
-    For the gap sum, removing one $D$ from a positive first gap gives the
-    first term, while removing the first $T$ when its preceding gap is zero
-    gives the second. Thus
+    Splitting off the first factor, $D$ or $T$,
     \begin{align*}
         G_{m+1,k+1}=D G_{m,k+1}+T G_{m+1,k}.
     \end{align*}
-    The boundary identities are
+    The boundary values are
     \begin{align*}
         F_{m,0}=G_{m,0}=D^m, \\
         F_{0,k}=G_{0,k}=T^k.
     \end{align*}
-    Induction on $m$, followed by induction on $k$, proves $F_{m,k}=G_{m,k}$.
+    Induct on $m$, then on $k$.
 \end{proof}

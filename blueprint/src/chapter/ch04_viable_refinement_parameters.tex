@@ -50,16 +50,13 @@ in~\cite{Arad2016RigorousRG}.
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    Both square roots in the displayed estimates are at most
-    $b\sqrt{L+1}$. Hence their product with $\xi$ is at most $1/(1000N)$.
-    The ceiling choice gives
+    Both square roots are at most $b\sqrt{L+1}$, so their products with $\xi$ are at most
     \[
         \frac1{1000N}\le\frac p{100000D_{\rm filter}^{12}}
         \le\frac\eta{200000D_{\rm filter}^{12}}
-        <\frac\eta{10000D_{\rm filter}^{12}}.
+        <\frac\eta{10000D_{\rm filter}^{12}}
     \]
-    This also fits the budget $p/48$. The common denominator dominates
-    the tree denominator, giving the first threshold bound.
+    and at most $p/48$. The first bound is $D_{\rm common}\ge D_{\rm tree}$.
 \end{proof}
 
 \begin{lemma}[A linear bound for the reference logarithm]
@@ -77,10 +74,8 @@ in~\cite{Arad2016RigorousRG}.
     \cite[Figure~\texttt{fig:algo1}, lines 1633--1640]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
-    The standard inequality $\log b\le4b^{1/4}$ and $b^{3/4}\le b$
-    imply the first estimate. For the second, expand the left-hand side,
-    use $1+\log b\le b$ on its first term and the first estimate on its
-    second term.
+    The first estimate follows from $\log b\le4b^{1/4}$ and $b^{3/4}\le b$, the second from it and
+    $1+\log b\le b$.
 \end{proof}
 
 \begin{lemma}[Exponentiating a linear logarithmic bound]
@@ -117,9 +112,8 @@ in~\cite{Arad2016RigorousRG}.
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    Substitution gives the identities. After expansion, each difference
-    between the stated upper bound and its left-hand side is a polynomial
-    in $x,y$ with nonnegative coefficients.
+    Substitute. The upper bounds exceed the left sides by polynomials in $x,y$ with nonnegative
+    coefficients.
 \end{proof}
 
 

@@ -30,8 +30,7 @@ commuting Hermitian operator to be at least two-fold degenerate
 
 \begin{proof}\leanok
     \uses{lem:eigenspace_dim_of_independent_pair}
-    Let $H\ket{\psi}=\lambda\ket{\psi}$ with $\ket{\psi}\neq 0$.  Hermiticity
-    gives $\lambda\in\R$, while commutation and anti-linearity give
+    Let $H\ket{\psi}=\lambda\ket{\psi}$ with $\ket{\psi}\neq 0$; then $\lambda\in\R$ and
     \begin{align}
         H T\ket{\psi}
          & =T H\ket{\psi}
@@ -39,17 +38,14 @@ commuting Hermitian operator to be at least two-fold degenerate
         =\overline\lambda T\ket{\psi}
         =\lambda T\ket{\psi}.
     \end{align}
-    The vectors $\ket{\psi}$ and $T\ket{\psi}$ are
-    linearly independent: if $T\ket{\psi}=a\ket{\psi}$, then
+    If $T\ket{\psi}=a\ket{\psi}$, then
     \begin{align}
         -\ket{\psi}=T^2\ket{\psi}
         =T\bigl(a\ket{\psi}\bigr)
         =\overline a a\ket{\psi},
     \end{align}
-    which is impossible because $\overline a a=|a|^2\geq0$.  Hence the
-    eigenspace of $\lambda$ has dimension at least two by
-    Lemma~\ref{lem:eigenspace_dim_of_independent_pair}.  Of antiunitarity
-    the argument uses only that $T$ is anti-linear.
+    which is impossible because $\overline a a\geq0$. So $\ket{\psi}$ and $T\ket{\psi}$ are independent; use
+    Lemma~\ref{lem:eigenspace_dim_of_independent_pair}. Only the anti-linearity of $T$ is used.
 \end{proof}
 
 Writing $T=\Gamma V$ with $\Gamma$ complex conjugation and $V$ unitary, the

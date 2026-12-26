@@ -84,13 +84,10 @@
     $\lVert\sqrt a-\sqrt b\rVert\le K\lVert a-b\rVert$ for every positive
     element $a$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ldp_sqrt_lipschitz}
-    If the algebra is zero, take $K=0$. Otherwise the spectrum of $b$ is a
-    compact subset of $(0,\infty)$, so $b\ge c\,\Id$ for some real $c>0$, and
-    Lemma~\ref{thm:ldp_sqrt_lipschitz} gives the bound with
-    $K=1/\sqrt c$.
+    The spectrum of $b$ is a compact subset of $(0,\infty)$, so $b\ge c\,\Id$ with $c>0$, and
+    Lemma~\ref{thm:ldp_sqrt_lipschitz} gives $K=1/\sqrt c$.
 \end{proof}
 
 \begin{lemma}[Entries and the operator norm]
@@ -122,21 +119,16 @@
     Then
     $\lVert X\rVert\leq n^2\lambda^{-1/2}\lVert Z\rVert$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:perturbations_matrix_entries}
-    In orthonormal eigenbases $P=\sum_ap_af_af_a^\dagger$ and $S=\sum_is_ie_ie_i^\dagger$ the
-    equation reads
+    In orthonormal eigenbases $P=\sum_ap_af_af_a^\dagger$ and $S=\sum_is_ie_ie_i^\dagger$,
     \begin{tnmath}
         \begin{align*}
             (p_a+s_i)\;\tn{ \bar f_a & X & e_i }&=\tn{ \bar f_a & P & X & e_i }+\tn{ \bar f_a & X & S & e_i } \\
             &=\tn{ \bar f_a & R & Z & e_i }=\langle R^\dagger f_a,Ze_i\rangle\,.
         \end{align*}
     \end{tnmath}
-    From
-    $\lambda RR^\dagger\leq P^2$, $\lVert R^\dagger f_a\rVert\leq\lambda^{-1/2}p_a$, so
-    $\lvert\braket{f_a}{Xe_i}\rvert\leq\lambda^{-1/2}\lVert Z\rVert$ whenever
-    $p_a+s_i>0$, since $p_a/(p_a+s_i)\leq1$. When $p_a=s_i=0$ the entry vanishes, because
-    $f_a^\dagger P=0$ and $Se_i=0$. The operator norm is at most the sum of the moduli of
-    the $n^2$ entries, each matrix unit having norm one.
+    By $\lambda RR^\dagger\leq P^2$, $\lVert R^\dagger f_a\rVert\leq\lambda^{-1/2}p_a$, so
+    $\lvert\braket{f_a}{Xe_i}\rvert\leq\lambda^{-1/2}\lVert Z\rVert$ if $p_a+s_i>0$. If $p_a=s_i=0$, the
+    entry vanishes, because $f_a^\dagger P=0$ and $Se_i=0$. There are $n^2$ entries.
 \end{proof}

@@ -168,15 +168,12 @@
     equivalences.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Associativity proves the single-Kraus composition identity,
+\begin{proof}\leanok
+    By associativity
     \begin{tnmath}
         \[ \mathcal K_V\bigl(\mathcal K_W(Y)\bigr) = \tn{ V & W & Y) \\ \bar V & \bar W & } = \mathcal K_{VW}(Y) . \]
     \end{tnmath}
-    The two
-    trace-adjoint assertions follow from cyclicity and non-degeneracy of the
-    trace pairing. The transport assertions follow by inserting the
+    Cyclicity and nondegeneracy of the trace pairing give the trace adjoints. For the transport insert the
     vectorization and its inverse.
 \end{proof}
 
@@ -209,13 +206,11 @@
     Frobenius transport is at most one.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:unital_kraus_eigenvalue_bound,
         def:frobenius_superoperator_transport, thm:kraus_tp_spectral_radius_bound}
-    A unital completely positive map is contractive in the matrix operator
-    norm, so every eigenvalue has modulus at most one, and similarity under
-    Frobenius vectorization preserves the spectrum.
+    A unital completely positive map is a contraction in the operator norm, so its eigenvalues have
+    modulus at most one. Vectorization is a similarity.
 \end{proof}
 
 \begin{definition}[Full-support weighted channel map]
@@ -255,28 +250,25 @@
     output weight.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:kraus_trace_adjoint_frobenius_adjoint,
         lem:weighted_channel_transport_identities,
         thm:unital_kraus_frobenius_spectral_radius,
         thm:is_kraus_cptp_trace_adjoint_one,
         def:weighted_hilbert_schmidt_map}
-    Write $\Gamma_a(X)=aXa$.  The completely positive map
+    With $\Gamma_a(X)=aXa$, the completely positive map
     \begin{align*}
         E&=\Phi^*\circ\Gamma_{\tau^{1/2}}^{-1}
              \circ\Phi\circ\Gamma_{\sigma^{1/2}}
     \end{align*}
-    is unital because $\Phi(\sigma)=\tau$ and trace preservation gives
-    $\Phi^*(\Id)=\Id$.  The adjoint-square of the Frobenius transport of $L$
-    is similar, by congruence with $\sigma^{1/4}$, to the Frobenius transport
-    of $E$:
+    is unital, as $\Phi(\sigma)=\tau$ and $\Phi^*(\Id)=\Id$. Congruence with $\sigma^{1/4}$ makes
+    $\widehat L^\dagger\widehat L$ similar to $\widehat E$:
     \begin{tnmath}
         \[ \widehat L^\dagger\widehat L = \tn{ \sigma^{\frac14} & K^\dagger & \tau^{-\frac12} & K & \sigma^{\frac14} \\ \bar\sigma^{\frac14} & \bar K^\dagger & \bar\tau^{-\frac12} & \bar K & \bar\sigma^{\frac14} }
             \qquad\quad \widehat E = \tn{ K^\dagger & \tau^{-\frac12} & K & \sigma^{\frac12} \\ \bar K^\dagger & \bar\tau^{-\frac12} & \bar K & \bar\sigma^{\frac12} } . \]
     \end{tnmath}
-    Its spectral radius is therefore at most one, and it equals the operator
-    norm $\|\widehat L\|^2$ because $\widehat L^\dagger\widehat L$ is positive.
+    By Theorem~\ref{thm:unital_kraus_frobenius_spectral_radius} the spectral radius $\|\widehat L\|^2$ is at
+    most one.
 \end{proof}
 
 \begin{theorem}[Functional calculus under support compression]
@@ -311,12 +303,9 @@
     $Z\in\mathbb C^{L\times L}$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The square-root identity follows from uniqueness of the positive square
-    root.  The support inverse identities follow from the corresponding
-    cancellation relations on the positive spectral subspace.  The norm
-    identity follows by cyclicity of the trace and $W^\dagger W=\Id$.
+\begin{proof}\leanok
+    Use uniqueness of the positive square root, the cancellation relations on the positive spectral
+    subspace, and $W^\dagger W=\Id$ under the trace.
 \end{proof}
 
 \begin{definition}[Output-support compression]
@@ -345,16 +334,13 @@
     $\Psi(X)=V^\dagger\Phi(X)V$ is completely positive and trace preserving.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Choose Kraus operators $A_i$ for $\Phi$.  The joint column Gram matrix of
-    $A_i\sqrt\sigma$ is $\tau$, so its column support is $P$.  Since
-    $\sqrt\sigma$ is invertible, $PA_i=A_i$ for every $i$,
+\begin{proof}\leanok
+    For Kraus operators $A_i$ of $\Phi$, $\tau$ is the joint column Gram matrix of the $A_i\sqrt\sigma$, and
+    $\sqrt\sigma$ is invertible, so
     \begin{tnmath}
         \[ \tn{ P & A : mps, gray } = \tn{ A : mps, gray } , \]
     \end{tnmath}
-    which gives the two support identities.  Cyclicity of the trace then shows that compression
-    by $V$ preserves the trace of every output.
+    and compression by $V$ preserves the trace of every output.
 \end{proof}
 
 \begin{definition}[Support-weighted channel map]
@@ -394,30 +380,19 @@
     and output weights.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:weighted_hilbert_schmidt_contraction_full_support,
         thm:functional_calculus_support_compression,
         thm:channel_output_support_from_faithful_input}
-    Suppose first that $\sigma>0$.
-    Let $P$ be the support projection of $\tau$, and choose an isometry
-    $V:\operatorname{supp}\tau\to\mathbb C^J$ with $VV^\dagger=P$.  By
-    Theorem~\ref{thm:channel_output_support_from_faithful_input},
-    $\Psi(A)=V^\dagger\Phi(A)V$ is completely positive and trace preserving,
-    while $\tau_c=V^\dagger\tau V$ is positive definite and
-    $\Psi(\sigma)=\tau_c$.  The full-support estimate applies to $\Psi$.
-    Functional calculus on the support gives
-    $V^\dagger\tau^{-1/4}_{\operatorname{supp}}V=\tau_c^{-1/4}$, and
-    $Z\mapsto VZV^\dagger$ preserves the Hilbert--Schmidt norm. This proves the
-    result for $\sigma>0$.
+    Let $\sigma>0$, and let the isometry $V$ satisfy $VV^\dagger=P$, the support projection of $\tau$. By
+    Theorem~\ref{thm:channel_output_support_from_faithful_input}, $\Psi(A)=V^\dagger\Phi(A)V$ is a channel with
+    $\Psi(\sigma)=\tau_c=V^\dagger\tau V>0$. Apply
+    Theorem~\ref{thm:weighted_hilbert_schmidt_contraction_full_support}, as
+    $V^\dagger\tau^{-1/4}_{\operatorname{supp}}V=\tau_c^{-1/4}$.
 
-    For $\sigma\geq0$ let $W$ be an isometry onto the support of $\sigma$ and
-    put $\sigma'=W^\dagger\sigma W>0$ and $\Phi'(A)=\Phi(WAW^\dagger)$. Then
-    $\Phi'$ is completely positive and trace preserving,
-    $\Phi'(\sigma')=\tau$, and $\sigma^{1/4}=W\sigma'^{1/4}W^\dagger$, so the
-    left-hand side for $(\Phi,\sigma,X)$ is the one for
-    $(\Phi',\sigma',W^\dagger XW)$. The first case bounds it by
-    $\|W^\dagger XW\|_2\leq\|X\|_2$.
+    For $\sigma\geq0$ let $W$ be an isometry onto its support, $\sigma'=W^\dagger\sigma W>0$ and
+    $\Phi'(A)=\Phi(WAW^\dagger)$. As $\sigma^{1/4}=W\sigma'^{1/4}W^\dagger$, the first case for
+    $(\Phi',\sigma',W^\dagger XW)$ gives the bound $\|W^\dagger XW\|_2\leq\|X\|_2$.
 \end{proof}
 
 %% =========================================================
@@ -513,14 +488,10 @@ Theorem~\ref{thm:pureEnsembleDensity_eq_iff_exists_unitary_mixing}.
     pure state equals the identity.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:linearMap_eq_of_eq_on_rankOne}
-    The maps $T$ and $\id$ agree on every $\ketbra{v}{v}$. By polarization
-    these matrices span $\MN{D}$, so
-    Theorem~\ref{thm:linearMap_eq_of_eq_on_rankOne} gives $T=\id$. For a
-    channel, preserving the projections onto unit vectors suffices, since both
-    sides scale by $\|v\|^2$.
+    The matrices $\ketbra{v}{v}$ span $\MN{D}$ by polarization; use
+    Theorem~\ref{thm:linearMap_eq_of_eq_on_rankOne}. For a channel, unit vectors suffice by scaling.
 \end{proof}
 
 \begin{definition}[Pure-state ensemble density]
@@ -574,15 +545,10 @@ Theorem~\ref{thm:pureEnsembleDensity_eq_iff_exists_unitary_mixing}.
     $V^\dagger V = \Id$ and $\psi_i = \sum_j V_{ij} \phi_j$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:pureEnsembleDensity, thm:gram_equal_isometry}
-    Let $\Psi$ and $\Phi$ be the matrices whose rows are the vectors
-    $\psi_i$ and $\phi_j$. Then $\Psi^\dagger\Psi$ and
-    $\Phi^\dagger\Phi$ are the transposes of the two density operators,
-    so they are equal. Theorem~\ref{thm:gram_equal_isometry} gives an
-    isometry $V$ with $\Psi=V\Phi$, that is,
-    $\psi_i=\sum_jV_{ij}\phi_j$.
+    Let $\Psi$, $\Phi$ have the rows $\psi_i$, $\phi_j$. Then $\Psi^\dagger\Psi=\Phi^\dagger\Phi$, the transposed
+    density operator, and Theorem~\ref{thm:gram_equal_isometry} gives an isometry with $\Psi=V\Phi$.
 \end{proof}
 
 \begin{theorem}[Hughston--Jozsa--Wootters equivalence]
@@ -827,13 +793,10 @@ A Kraus representation writes the channel as
     cardinality.
 \end{remark}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:kraus_rect_rank_minimal}
-    The Kraus formula writes $\tau_E = \sum_j v_j v_j^\dagger$ with one vector
-    $v_j$ for each Kraus operator, so $\rank(\tau_E)\le r$. Conversely, the
-    rescaled eigenvectors of the positive semidefinite matrix $\tau_E$ for its
-    nonzero eigenvalues are Kraus operators.
+    Each Kraus operator gives one term of $\tau_E = \sum_j v_j v_j^\dagger$, so $\rank(\tau_E)\le r$.
+    Conversely, the rescaled eigenvectors of $\tau_E$ for nonzero eigenvalues are Kraus operators.
 \end{proof}
 
 %% =========================================================

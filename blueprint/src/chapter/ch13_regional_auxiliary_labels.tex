@@ -25,15 +25,11 @@ sites. The identities give the auxiliary-coordinate
 identification used in
 \cite[Section~8, lines~421--443]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{def:regional_five_factor_coordinates}
-The regrouping intertwines the permutation of the $C$ copies with the
-same permutation of the original $C$ site, and similarly for $R$.
-For two copies,
-\begin{tnmath}
+\begin{proof}\leanok
+    \uses{def:regional_five_factor_coordinates}
+    The regrouping intertwines the copy permutations of $C$ with those of the original $C$ site, hence their
+    central idempotents; $R$ is similar. For two copies,
+    \begin{tnmath}
     \[ G_2^*(I\otimes P_C\otimes I)G_2 = \tn[up={\mathcal H,C,R,\mathcal H,C,R}, down={\mathcal H,C,R,\mathcal H,C,R}]{ : perm={1,3,5,2,4,6} & & & & & \\ | & | & P_C & & | & | \\ : perm={1,4,2,5,3,6} & & & & & }\,. \]
-\end{tnmath}
-Taking the central idempotent of each label gives the two identities.
-The other coordinate factors carry the identity.
+    \end{tnmath}
 \end{proof}

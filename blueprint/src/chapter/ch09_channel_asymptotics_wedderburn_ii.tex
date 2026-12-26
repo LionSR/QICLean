@@ -13,29 +13,18 @@
     $C\neq C'$, no subspace irreducible under $S$ contained in $C$ is of the same type as any subspace irreducible under $S$ contained in $C'$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:starSubalgebra_orthogonal_irreducible_decomposition,
         lem:starSubalgebra_isOrtho_sSup_not_sameIsotype, lem:starSubalgebra_sameIsotype_of_le_sSup,
         lem:starSubalgebra_sameIsotype_refl, lem:starSubalgebra_sameIsotype_symm, lem:starSubalgebra_sameIsotype_trans}
-    Theorem~\ref{thm:starSubalgebra_orthogonal_irreducible_decomposition} supplies a finite, pairwise orthogonal family $\mathcal{D}$ of
-    irreducible subspaces with $\bigvee_{W\in\mathcal{D}}W=\C^D$. By
-    Lemmas~\ref{lem:starSubalgebra_sameIsotype_refl},
-    \ref{lem:starSubalgebra_sameIsotype_symm}
-    and~\ref{lem:starSubalgebra_sameIsotype_trans}, being of the same type is an
-    equivalence relation $\sim$ on irreducible subspaces. Let $\mathcal{D}_W$ be
-    the class of $W$ in $\mathcal{D}$ and $C_W$ its supremum. The classes are
-    nonempty and cover $\mathcal{D}$, so the $C_W$ span $\C^D$.
+    Take $\mathcal{D}$ from Theorem~\ref{thm:starSubalgebra_orthogonal_irreducible_decomposition}. Being of the same
+    type is an equivalence relation $\sim$ by Lemmas~\ref{lem:starSubalgebra_sameIsotype_refl},
+    \ref{lem:starSubalgebra_sameIsotype_symm} and~\ref{lem:starSubalgebra_sameIsotype_trans}. The components are the
+    suprema $C_W$ of its classes $\mathcal{D}_W$. They span $\C^D$ and are orthogonal by
+    Lemma~\ref{lem:starSubalgebra_isOrtho_sSup_not_sameIsotype}.
 
-    Distinct components come from $W\not\sim W'$, so no member of
-    $\mathcal{D}_W$ is of the same type as a member of $\mathcal{D}_{W'}$, and
-    Lemma~\ref{lem:starSubalgebra_isOrtho_sSup_not_sameIsotype} makes the
-    components orthogonal.
-
-    Finally, let $V\leq C_W$ and $V'\leq C_{W'}$ be irreducible under $S$, with $C_W\neq C_{W'}$. By
-    Lemma~\ref{lem:starSubalgebra_sameIsotype_of_le_sSup}, there are $a\in\mathcal{D}_W$ and $b\in\mathcal{D}_{W'}$ with $V\sim a$ and
-    $V'\sim b$. Then $V\sim V'$ would give $W\sim a\sim V\sim V'\sim b\sim W'$,
-    a contradiction.
+    Let $V\leq C_W$ and $V'\leq C_{W'}$ be irreducible, $C_W\neq C_{W'}$. By
+    Lemma~\ref{lem:starSubalgebra_sameIsotype_of_le_sSup}, $V\sim W$ and $V'\sim W'$, so $V\not\sim V'$.
 \end{proof}
 
 \begin{tntensors}
@@ -63,19 +52,12 @@
     of~\cite[Theorem~6.14]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:starSubalgebra_sameIsotype_isometry, lem:starSubalgebra_sameIsotype_refl}
-    Fix $W\in\mathcal{D}$, of dimension $d$, with an orthonormal basis $e_0,\ldots,e_{d-1}$, and enumerate
-    $\mathcal{D}=\{W'_0,\ldots,W'_{m-1}\}$. By Lemmas~\ref{lem:starSubalgebra_sameIsotype_refl}
-    and~\ref{lem:starSubalgebra_sameIsotype_isometry} there are
-    intertwiners $u_i$ mapping $W$ onto $W'_i$ and preserving the inner product on $W$. Set $f_{i,j}=u_i(e_j)$.
-
-    For fixed $i$ the vectors $f_{i,j}$ are an orthonormal basis of $W'_i$, because $u_i$ preserves inner products; for different $i$ they are
-    orthogonal because the $W'_i$ are. Together they span $C$.
-
-    For $A\in S$, invariance of $W$ gives $Ae_j=\sum_{j'}B_{j'j}e_{j'}$, where
-    $B_{j'j}=\langle e_{j'},Ae_j\rangle$. This matrix does not depend on $i$, and
+    Fix $W\in\mathcal{D}$ with an orthonormal basis $e_0,\ldots,e_{d-1}$. By
+    Lemmas~\ref{lem:starSubalgebra_sameIsotype_refl} and~\ref{lem:starSubalgebra_sameIsotype_isometry} there are
+    intertwiners $u_i$ of $W$ onto the members $W'_i$ of $\mathcal{D}$ that preserve inner products, so the
+    $f_{i,j}=u_i(e_j)$ form an orthonormal basis of $C$. With $B_{j'j}=\langle e_{j'},Ae_j\rangle$, independent of $i$,
     \begin{align}
         A f_{i,j}
         &=A\,u_i(e_j)
@@ -132,18 +114,12 @@
     same type.
     \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:starSubalgebra_orthogonal_isotypic_decomposition,
         thm:starSubalgebra_adapted_orthonormal_basis}
-    Apply Theorem~\ref{thm:starSubalgebra_adapted_orthonormal_basis} to each
-    isotypic component of
-    Theorem~\ref{thm:starSubalgebra_orthogonal_isotypic_decomposition} and
-    concatenate the bases. Here $m_k>0$ is the size of the class of the $k$-th
-    component and $d_k>0$ the common dimension of its members. The components
-    are orthogonal with supremum $\C^D$, so the result is an orthonormal basis of
-    $\C^D$. Irreducible subspaces in distinct components are never of the same
-    type, by the same theorem.
+    Join the bases that Theorem~\ref{thm:starSubalgebra_adapted_orthonormal_basis} gives for the isotypic components of
+    Theorem~\ref{thm:starSubalgebra_orthogonal_isotypic_decomposition}. These are orthogonal with supremum $\C^D$, and
+    irreducible subspaces in distinct ones have different types.
 \end{proof}
 
 
@@ -213,14 +189,10 @@
     members of $S$, then $T\in S$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:starSubalgebra_isSemisimpleModule}
-    The module $\C^D$ over $S$ is semisimple by
-    Lemma~\ref{lem:starSubalgebra_isSemisimpleModule}, and the linear
-    operators commuting with $S$ are its endomorphisms. By hypothesis $T$ is
-    linear over them, so by the Jacobson density theorem some member of $S$
-    agrees with $T$ on a basis of $\C^D$, and hence equals $T$.
+    By Lemma~\ref{lem:starSubalgebra_isSemisimpleModule} $\C^D$ is a semisimple $S$-module, and $T$ commutes with its
+    endomorphisms. By Jacobson's density theorem some member of $S$ agrees with $T$ on a basis.
 \end{proof}
 
 \begin{theorem}[Complementary spatial actions of a $*$-subalgebra and its commutant]%
@@ -246,22 +218,16 @@
     proof of~\cite[Lemma~2.1]{Beigi2012Classification}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:starSubalgebra_global_adapted_orthonormal_basis}
-    Take the adapted orthonormal basis for $S$; it satisfies
-    (\ref{eq:spec_subalgebra_action}). If $T$ commutes with $S$, the row transport
+    The adapted basis for $S$ gives (\ref{eq:spec_subalgebra_action}). If $T$ commutes with $S$, so do
     \begin{align}
         \tau_{k,i',i}(v)
         &:=\sum_j\langle f_{k,i',j},v\rangle f_{k,i,j}
         \notag
     \end{align}
-    also commutes with $S$, and so does $\tau_{k,i',i}T$. Schur's lemma
-    makes this composite scalar on each irreducible row and makes its matrix
-    coefficients vanish between distinct isotypic components. Expanding
-    $Tf_{k,i,j}$ in the orthonormal basis therefore gives
-    (\ref{eq:spec_commutant_action}), with coefficients
-    $(C_k)_{i'i}$ independent of $j$.
+    and $\tau_{k,i',i}T$. By Schur's lemma this is scalar on each row, and coefficients between distinct components vanish,
+    which is (\ref{eq:spec_commutant_action}).
 \end{proof}
 
 
@@ -290,61 +256,35 @@
     $*$-subalgebra contains the identity matrix, so there is no zero block.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:starSubalgebra_global_adapted_orthonormal_basis,
         lem:starSubalgebra_unitary_change_of_basis_block,
         lem:starSubalgebra_double_commutant,
         lem:starSubalgebra_scalar_commutant_irreducible, def:starSubalgebra_intertwiner,
         def:starSubalgebra_sameIsotype}
-    Let $(f_{k,i,j})$ be the adapted orthonormal basis of
-    Theorem~\ref{thm:starSubalgebra_global_adapted_orthonormal_basis}, write
-    $W_{k,i}$ for the span of the row $(f_{k,i,j})_{j<d_k}$, and let $U$ be
-    the unitary supplied by
-    Lemma~\ref{lem:starSubalgebra_unitary_change_of_basis_block}. Every
-    member of $S$ satisfies (\ref{eq:spectral_full_block}).
+    For the basis of Theorem~\ref{thm:starSubalgebra_global_adapted_orthonormal_basis} and the unitary $U$ of
+    Lemma~\ref{lem:starSubalgebra_unitary_change_of_basis_block}, members of $S$ satisfy (\ref{eq:spectral_full_block}).
+    Conversely, let $T$ have the blocks $(B_k)_k$, that is, $TF_k=F_k(\Id\otimes B_k)$. By
+    Lemma~\ref{lem:starSubalgebra_double_commutant} it suffices that $T$ commutes with every $g$ that commutes with $S$.
 
-    For the reverse inclusion, fix blocks $(B_k)_k$ and let $T$ act on the
-    adapted basis by $TF_k=F_k(\Id\otimes B_k)$. By
-    Lemma~\ref{lem:starSubalgebra_double_commutant}, it suffices to show that
-    $T$ commutes with every operator $g$ that commutes with all members of
-    $S$. For a component index $k$ and multiplicity indices $i,i'$, consider
+    As $S$ acts on the rows $(f_{k,i',j})_j$ and $(f_{k,i,j})_j$ by the same matrices, it commutes with
     \begin{align}
-        \tau(v)
-        &:=\sum_j\langle f_{k,i',j},v\rangle f_{k,i,j}.
-        \notag
+    \tau(v)
+    &:=\sum_j\langle f_{k,i',j},v\rangle f_{k,i,j}
+    \notag
     \end{align}
-    Because every member of $S$ acts on the rows $(k,i')$ and $(k,i)$ by
-    the same matrix, $\tau$ commutes with all members of $S$, and so does
-    $\tau\circ g$. The composite maps $\C^D$ into $W_{k,i}$, and
-    $W_{k,i}$ is irreducible. Hence
-    Lemma~\ref{lem:starSubalgebra_scalar_commutant_irreducible} gives a
-    scalar $\gamma^{(k)}_{i'i}\in\C$ such that
-    $\tau(gx)=\gamma^{(k)}_{i'i}x$ for every $x\in W_{k,i}$. Evaluating at
-    $x=f_{k,i,j}$ gives
+    and with $\tau\circ g$, which is a scalar $\gamma^{(k)}_{i'i}$ on the span of the second row by
+    Lemma~\ref{lem:starSubalgebra_scalar_commutant_irreducible}. Hence
     \begin{align}
         \langle f_{k,i',j'},g f_{k,i,j}\rangle
         &=\gamma^{(k)}_{i'i}\delta_{j'j}.
         \label{eq:spectral_commutant_coeff}
     \end{align}
-
-    Matrix coefficients of $g$ between distinct components vanish. Indeed,
-    for $k'\neq k$, define $\tau$ using the row $(k',i')$. Then
-    $\tau\circ g$ is an intertwiner from $W_{k,i}$ into $W_{k',i'}$. A
-    nonzero coefficient would make this intertwiner nonzero on $W_{k,i}$,
-    so the two rows would be of the same type, contrary to
-    Theorem~\ref{thm:starSubalgebra_global_adapted_orthonormal_basis}.
-    With (\ref{eq:spectral_commutant_coeff}) this says
-    $gF_k=F_k(C_k\otimes\Id)$ for $(C_k)_{i'i}=\gamma^{(k)}_{i'i}$, so
+    Between rows with $k'\neq k$ the components of $g$ intertwine different types and vanish. So $gF_k=F_k(C_k\otimes\Id)$ with
+    $(C_k)_{i'i}=\gamma^{(k)}_{i'i}$, and
     \begin{tnmath}
         \[ \tn{ g & \\ T & \\ F_k & } = \tn{ F_k & \\ C_k & B_k } = \tn{ T & \\ g & \\ F_k & } . \]
         \end{tnmath}
-        Hence $Tg=gT$. By
-    Lemma~\ref{lem:starSubalgebra_double_commutant}, $T\in S$.
-
-    Finally, if $A$ satisfies (\ref{eq:spectral_full_block}), then
-    $U^\dagger AU=U^\dagger TU$ for the member $T\in S$ constructed from
-    the blocks $(B_k)_k$. Hence $A=T\in S$.
 \end{proof}
 
 \begin{remark}[Block form of the fixed-point algebra]
@@ -484,25 +424,17 @@
     positive semidefinite families.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:direct_sum_full_matrix_extension}
-    The defining trace identity
-    (\ref{eq:spectral_direct_sum_adjoint}) and nondegeneracy of the trace
-    pairing give the identity and composition formulas in
-    (\ref{eq:spectral_direct_sum_adjoint_laws}). Total-trace preservation
-    gives, for every $X\in\mathcal A$,
+    The laws (\ref{eq:spectral_direct_sum_adjoint_laws}) follow from (\ref{eq:spectral_direct_sum_adjoint}) and
+    nondegeneracy of the trace pairing. If $T$ preserves the total trace, then for all $X\in\mathcal A$
     \begin{align}
         \sum_{k\in I}\tr(T^*(\Id_{\mathcal B})_kX_k)
         &=\sum_{l\in J}\tr(T(X)_l)
-          =\sum_{k\in I}\tr(X_k),
+          =\sum_{k\in I}\tr(X_k).
         \notag
     \end{align}
-    so $T^*(\Id_{\mathcal B})=\Id_{\mathcal A}$. Finally, if
-    $\widehat T(X)=\sum_aK_aXK_a^*$, cyclicity of the trace gives
-    $(\widehat T)^*(Y)=\sum_aK_a^*YK_a$. Thus the adjoint again has a
-    Kraus representation, and compression of positive block-diagonal
-    matrices gives the stated positivity.
+    If $\widehat T(X)=\sum_aK_aXK_a^*$, then $(\widehat T)^*(Y)=\sum_aK_a^*YK_a$, and compression to the blocks is positive.
 \end{proof}
 
 \begin{lemma}[Trace adjoint of a trace-preserving star isomorphism]
@@ -562,34 +494,24 @@
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:direct_sum_full_matrix_extension,lem:direct_sum_rectangular_trace_adjoint}
-    For the matrix $R_k$ formed from the column blocks of $A$ outside the
-    $k$-th diagonal block, diagonal compression satisfies
+    For $R_k$ formed from the column blocks of $A$ outside the $k$-th diagonal block
     \begin{align}
         \pi(A^*A)_k-\pi(A)_k^*\pi(A)_k
         &=R_k^*R_k\succeq0.
         \notag
     \end{align}
-    Block-diagonal embedding is a positive algebra homomorphism and converts
-    the sum of the block traces into the full trace. It follows that
-    positivity, both stated Schwarz implications, and trace preservation
-    pass to $\widehat T$. The embedding and compression satisfy
+    As the positive algebra homomorphism $\iota$ preserves the total trace, positivity, both Schwarz inequalities and trace
+    preservation pass to $\widehat T$. With (\ref{eq:spectral_direct_sum_extension}) and
+    (\ref{eq:spectral_direct_sum_adjoint}),
     \begin{align}
         \tr(\iota(A)X)
-        &=\sum_k\tr(A_k\pi(X)_k).
+        &=\sum_k\tr(A_k\pi(X)_k)
         \notag
     \end{align}
-    Substituting (\ref{eq:spectral_direct_sum_extension}) and using
-    (\ref{eq:spectral_direct_sum_adjoint}) gives
-    $(\widehat T)^*=\widehat{T^*}$.
-
-    If $\widehat T(X)=X$, then $X=\iota(T(\pi(X)))$, so
-    $\pi(X)=T(\pi(X))$ because $\pi\circ\iota=\id$, and $X=\iota(\pi(X))$.
-    Conversely, if $T(A)=A$, then
-    $\widehat T(\iota(A))=\iota(T(\pi(\iota(A))))=\iota(A)$. This proves
-    (\ref{eq:spectral_extension_fixed_points}).
+    gives $(\widehat T)^*=\widehat{T^*}$. If $X=\widehat T(X)=\iota(T(\pi(X)))$, then $\pi(X)=T(\pi(X))$ and $X=\iota(\pi(X))$.
+    Conversely, $\widehat T(\iota(A))=\iota(T(A))$.
 \end{proof}
 
 \section{Unital embeddings of full matrix algebras}
@@ -615,12 +537,9 @@ inclusions~\cite[Section~7]{GrossNesmeVogtsWerner2012}.
     simple module over $M_n(K)$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    A nonzero vector space over a division ring is a simple module over its
-    ring of endomorphisms. The algebra isomorphism
-    $M_n(K)\cong\operatorname{End}_K(K^n)$ sending $A$ to $v\mapsto Av$
-    transports that simplicity to $M_n(K)$.
+\begin{proof}\leanok
+    A nonzero vector space is simple over its ring of endomorphisms, and $M_n(K)\cong\operatorname{End}_K(K^n)$ by
+    $A\mapsto(v\mapsto Av)$.
 \end{proof}
 
 \begin{lemma}[Uniqueness of the simple module]%
@@ -631,13 +550,9 @@ inclusions~\cite[Section~7]{GrossNesmeVogtsWerner2012}.
     isomorphic.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    A simple Artinian ring is semisimple, so every simple module over it is
-    isomorphic to a simple left ideal, and the regular module of a simple
-    Artinian ring is isotypic: its simple left ideals are mutually isomorphic.
-    Composing the two isomorphisms with one between the ideals gives the
-    claim.
+\begin{proof}\leanok
+    A simple Artinian ring is semisimple, so simple modules are isomorphic to simple left ideals, which are mutually
+    isomorphic, as the regular module is isotypic.
 \end{proof}
 
 \begin{theorem}[Equality of matrix sizes]%
@@ -648,16 +563,11 @@ inclusions~\cite[Section~7]{GrossNesmeVogtsWerner2012}.
     complex algebras with $\Phi(\MN{p})'=\C\Id$. Then $p=q$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:matrix_defining_module_simple,
         lem:simple_artinian_simple_modules_isomorphic}
-    Pulling the matrix action back along $\Phi$ makes $\C^q$ a module over
-    $\MN{p}$, with $A\cdot v=\Phi(A)v$; scalars act compatibly because $\Phi$
-    is complex-linear. Since $\MN{p}$ is simple Artinian, this module is
-    semisimple, so every submodule $W$ has a complement, and the projection
-    $\pi$ onto $W$ along that complement is a module map. Read as a $q\times q$
-    matrix, $\pi$ satisfies
+    Let $\MN{p}$ act on $\C^q$ by $A\cdot v=\Phi(A)v$. As $\MN{p}$ is simple Artinian, this module is semisimple, so every
+    submodule $W$ is the range of a module projection $\pi$. Then
     \begin{align}
         \pi\Phi(A)v
         &=\pi(A\cdot v)
@@ -665,14 +575,9 @@ inclusions~\cite[Section~7]{GrossNesmeVogtsWerner2012}.
           =\Phi(A)\pi v,
         \label{eq:spectral_projection_commutes}
     \end{align}
-    so $\pi\in\Phi(\MN{p})'=\C\Id$, say $\pi=c\Id$. If $c=0$ then $\pi=0$ and
-    $W=0$; if $c\neq0$ then $\pi(c^{-1}v)=v$ for every $v$ and $W=\C^q$. Hence
-    $\C^q$ is a simple module over $\MN{p}$. By
-    Lemma~\ref{lem:matrix_defining_module_simple} so is the defining module
-    $\C^p$, and by
-    Lemma~\ref{lem:simple_artinian_simple_modules_isomorphic} the two are
-    isomorphic as modules over $\MN{p}$, hence as complex vector spaces.
-    Comparing complex dimensions gives $p=q$.
+    so $\pi=c\Id$, and $W$ is $0$ or $\C^q$. Thus $\C^q$ is simple, as is $\C^p$ by
+    Lemma~\ref{lem:matrix_defining_module_simple}. By Lemma~\ref{lem:simple_artinian_simple_modules_isomorphic} they are
+    isomorphic; compare dimensions.
 \end{proof}
 
 \begin{theorem}[Scalar relative commutant forces surjectivity]%
@@ -683,15 +588,10 @@ inclusions~\cite[Section~7]{GrossNesmeVogtsWerner2012}.
     complex algebras with $\Phi(\MN{p})'=\C\Id$. Then $\Phi$ is onto.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:matrix_alg_hom_size_eq_of_scalar_relative_commutant}
-    The kernel of $\Phi$ is a two-sided ideal of the simple ring $\MN{p}$ and does
-    not contain $\Id$, so $\Phi$ is injective. By
-    Theorem~\ref{thm:matrix_alg_hom_size_eq_of_scalar_relative_commutant},
-    $p=q$, so source and target have the same finite complex dimension $p^2$,
-    and an injective linear map between spaces of equal finite dimension is
-    onto.
+    The kernel of $\Phi$ is an ideal of the simple ring $\MN{p}$ without $\Id$, so $\Phi$ is injective, and $p=q$ by
+    Theorem~\ref{thm:matrix_alg_hom_size_eq_of_scalar_relative_commutant}.
 \end{proof}
 
 \begin{corollary}[Star-homomorphism form]%

@@ -54,18 +54,15 @@ span of the $b'_j$ with $a'_j\le c$.
     This is a variational estimate for use with the restricted perturbation
     bounds in~\cite[lines 955--968]{Arad2016RigorousRG}.
 \end{theorem}
-\begin{proof}
-    \leanok
-    The first $i+1$ eigenvectors of $H$ and the last $d-i$ eigenvectors of
-    $F$ span subspaces with a common nonzero vector $x$. The latter subspace
-    is contained in $G$. Spectral expansion and the residual estimate give
+\begin{proof}\leanok
+    The first $i+1$ eigenvectors of $H$ and the last $d-i$ eigenvectors of $F$, which lie in $G$, span
+    subspaces with a common nonzero vector $x$, and
     \begin{align*}
         \lambda_i(H)\|x\|^2
          & \le \operatorname{Re}\langle Hx,x\rangle
         \le \operatorname{Re}\langle Fx,x\rangle+\xi\|x\|^2
         \le (\lambda_i(F)+\xi)\|x\|^2.
     \end{align*}
-    Divide by $\|x\|^2>0$.
 \end{proof}
 
 \begin{theorem}[One window]
@@ -102,21 +99,15 @@ span of the $b'_j$ with $a'_j\le c$.
     corrected~\cite{gap:alvv16_hard_truncation_windows}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Cover $[m,c]$ by the $N$ closed windows of width $2h$ centred at
-    $c-h-2hw$ for $w<N$. Split $\varphi\in T(c)$ as
-    $\varphi=\sum_{w<N}\psi_w$, where $\psi_w$ keeps the coefficients of the
-    $b_j$ with $\lceil(c-a_j)/(2h)\rceil-1=w$, counting $a_j=c$ in the top
-    window. Each $\psi_w$ lies in $T(c)$ and is supported within $h$ of its
-    centre, and every centre plus $c'-c+h$ is at most $c'$. By the previous
-    theorem and the Cauchy--Schwarz inequality,
+\begin{proof}\leanok
+    Split $\varphi=\sum_{w<N}\psi_w$, where $\psi_w\in T(c)$ keeps the $b_j$ with
+    $\lceil(c-a_j)/(2h)\rceil-1=w$, counting $a_j=c$ in the top window. Their eigenvalues $a_j$ lie within $h$ of the
+    centre $c-h-2hw$, so Theorem~\ref{thm:spectral_span_window} and Cauchy--Schwarz give
     \[
         (c'-c+h)\|P'^\perp\varphi\|\le(\xi+h)\sum_w\|\psi_w\|
         \le(\xi+h)\sqrt{N}\,\|\varphi\|,
     \]
-    so $\|P'^\perp\varphi\|^2\le\delta\|\varphi\|^2$ and
-    $\|P'\varphi\|^2\ge(1-\delta)\|\varphi\|^2$.
+    and $\|P'^\perp\varphi\|^2\le\delta\|\varphi\|^2$.
 \end{proof}
 
 \begin{theorem}[Energy on a low spectral subspace]
@@ -189,24 +180,17 @@ span of the $b'_j$ with $a'_j\le c$.
         thm:spectral_span_close_of_perturbation,
         thm:subspace_close_nested_equal,thm:subspace_close_dimension,
         thm:spectral_span_quadratic_form}
-    The original dichotomy gives the quadratic lower bound $e$.
-    On the perturbed low space, the second residual bound then gives the
-    lower spectral bound $e-\xi$. Apply the low-energy perturbation estimate
-    in both directions with window width $h=\tau\gamma/10^6$ and cutoff
-    separation $\gamma/40$. Each window count is at most $500001/\tau$, and
+    As $H\ge e$, the second residual bound gives $H'\ge e-\xi$ on its low space. Apply
+    Theorem~\ref{thm:spectral_span_close_of_perturbation} in both directions with $h=\tau\gamma/10^6$ and
+    cutoff separation $\gamma/40$. Each window count \cite{gap:alvv16_hard_truncation_windows} is at most
+    $500001/\tau$, and
     \begin{align*}
         N(\xi+h)^2
         \le\frac{500001}{\tau}\left(\frac{2\tau\gamma}{10^6}\right)^2
         \le\frac{\tau}{200}\left(\frac{\gamma}{40}\right)^2.
     \end{align*}
-    Thus $U$ is $\tau/200$-close to $G$, and $G$ is $\tau/200$-close to $V$.
-    Since $U\subseteq V$, the nested-space theorem gives equality and the
-    intermediate-cutoff assertions. An eigenvector with eigenvalue strictly
-    between the two outer cutoffs would belong to $V$ but not $U$;
-    their equality excludes it. This scales the spectral comparison in
-    \cite[lines 955--968 and 1010--1024]{Arad2016RigorousRG} without
-    replacing either residual by a full operator-norm hypothesis. The window
-    count uses the correction in~\cite{gap:alvv16_hard_truncation_windows}.
+    So $U$ is $\tau/200$-close to $G$ and $G$ to $V$, and $U\subseteq V$ gives $U=V$. This scales
+    \cite[lines 955--968 and 1010--1024]{Arad2016RigorousRG} with restricted residuals.
 \end{proof}
 
 \begin{theorem}[Relative low-energy spaces above the actual ground energies]
@@ -234,29 +218,20 @@ span of the $b'_j$ with $a'_j\le c$.
     ground-energy shift corrected in
     \cite{gap:alvv16_hard_truncation_windows}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:low_spectral_eigenvalue_comparison,
         thm:spectral_span_close_of_perturbation}
-    Weyl monotonicity gives $E'\le E$. Since the lowest eigenvalue of
-    $F$ lies below $E+\eta$, the restricted eigenvalue comparison gives
-    $E\le E'+\xi$.
-    Apply the window estimate with width $h=\xi$ to the spaces of $H$
-    between $E$ and $E+\eta$. For the enlarged target cutoff, the
-    denominator satisfies
+    Weyl monotonicity gives $E'\le E$, and Theorem~\ref{thm:low_spectral_eigenvalue_comparison} for the
+    lowest eigenvalue of $F$ gives $E\le E'+\xi$. Apply
+    Theorem~\ref{thm:spectral_span_close_of_perturbation} with $h=\xi$ between $E$ and $E+\eta$, where
     \begin{align*}
         (E'+\eta')-(E+\eta)+\xi
          & \ge\xi+2\xi\sqrt{N/\delta}
         \ge2\xi\sqrt{N/\delta}.
     \end{align*}
-    Its squared value times $\delta$ is at least $N(2\xi)^2$, so the
-    finite-window budget holds. The target cutoff is at least the source
-    cutoff by the same ground-energy comparison.
-    For the reverse direction, $E'\le E$ gives
-    $T_F(E'+\eta)\subseteq T_F(E+\eta)$, so the second residual estimate
-    remains valid on the smaller space. Its spectral width is again
-    $\eta$, and the reverse target denominator is larger still.
-    Apply the same window argument with $H,F$ interchanged.
+    Its square times $\delta$ is at least $N(2\xi)^2$. In the reverse direction
+    $T_F(E'+\eta)\subseteq T_F(E+\eta)$ keeps the second residual bound, the width is again $\eta$, and the
+    denominator is larger.
 \end{proof}
 
 \begin{lemma}[A common scalar spectral-window count]
@@ -277,8 +252,6 @@ span of the $b'_j$ with $a'_j\le c$.
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    The ceiling is at most its argument plus one. Expanding the first
-    product gives at most $2\eta\xi+4\xi^2$, and $\xi^2\le\xi$ proves
-    the first assertion. Apply it to $E+\eta$, use $E\le4$, and then
-    apply the prescribed budget and $w^2\le(w+\xi)^2$.
+    As $\lceil x\rceil\le x+1$, the product is at most $2\eta\xi+4\xi^2\le2(\eta+2)\xi$. Apply this to
+    $E+\eta$, with $E\le4$ and $w^2\le(w+\xi)^2$.
 \end{proof}

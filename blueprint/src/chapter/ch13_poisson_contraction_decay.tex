@@ -49,21 +49,17 @@ bound in \emph{A two-dimensional area law from a global spectral gap},
     $\zeta\in\mathcal H\otimes\mathcal K$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:contraction_spectator_decay, thm:contraction_spectator_projection,
         thm:contraction_spectator_large_gap, thm:poisson_word_decay}
-    Suppose first that $g\le N$.  The finite-word bound gives
-    $\sum_{|w|=m}F_\xi(w)\le(N-g)^m\|\xi\|^2$.
-    The weighted summation theorem proves integrability and gives
+    For $g\le N$ the finite-word bound $\sum_{|w|=m}F_\xi(w)\le(N-g)^m\|\xi\|^2$ and the weighted summation
+    theorem give integrability and
     \begin{align}
         \int F_\xi\,d\mu_t
         &\le e^{-Nt}\sum_{m\ge0}\frac{t^m(N-g)^m}{m!}\|\xi\|^2
          =e^{-gt}\|\xi\|^2.
         \label{eq:poisson_contraction_series}
     \end{align}
-    If $g>N$, the one-step gap inequality forces $\xi=0$, so both sides
-    vanish.  The complementary ground projection puts every physical
-    coordinate slice in $\Omega^\perp$, proving the last assertion.
+    For $g>N$, $\xi=0$ by the one-step gap inequality. Moreover, $I-P_\Omega$ puts every slice in $\Omega^\perp$.
 \end{proof}
 

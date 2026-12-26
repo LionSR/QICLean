@@ -167,16 +167,12 @@
     The controlled dependent partial trace is trace-preserving and completely
     positive.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Choose Kraus operators $(V_{i,a})_a$ for $\tr_{B_i}$ and extend each
-    $V_{i,a}$ by zero outside the $i$th summand. Their controlled family
-    satisfies
+\begin{proof}\leanok
+    Extend Kraus operators $(V_{i,a})_a$ for $\tr_{B_i}$ by zero outside the $i$th summand. Then
     \begin{align}
         \sum_{i,a}\widetilde V_{i,a}^{\dagger}\widetilde V_{i,a}
          & =\bigoplus_i\left(\sum_aV_{i,a}^{\dagger}V_{i,a}\right)
         =\bigoplus_i \Id_{A_i\otimes B_i}
         =\Id_H. \notag
     \end{align}
-    This is trace preservation; the Kraus form is complete positivity.
 \end{proof}

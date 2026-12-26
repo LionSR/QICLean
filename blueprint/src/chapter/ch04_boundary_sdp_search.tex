@@ -39,13 +39,9 @@ certificates that is sound, complete and of bounded bit cost.
     and Gram grids.
 \end{theorem}
 \begin{proof}\leanok
-    Shifted positive semidefiniteness supplies Gram factors with controlled
-    entry bounds. Perturbation of $K,X,Z$ shifts the energy and boundary
-    residuals by the Lipschitz estimates of
-    Theorem~\ref{thm:compressed_boundary_sdp_basic}, and rounding each
-    matrix and Gram factor to the rational meshes of
-    Theorem~\ref{thm:boundary_sdp_meshes_and_input_encoding} yields a
-    rational certificate in the finite grid.
+    Shifted positive matrices have Gram factors with bounded entries. Combine the Lipschitz estimates of
+    Theorem~\ref{thm:compressed_boundary_sdp_basic} for $K,X,Z$ with rounding to the meshes of
+    Theorem~\ref{thm:boundary_sdp_meshes_and_input_encoding}.
 \end{proof}
 
 \begin{definition}[Uniform certificate rounding and rational code search grids]
@@ -166,10 +162,8 @@ certificates that is sound, complete and of bounded bit cost.
     explicit bound on the cardinality of the search grid.
 \end{theorem}
 \begin{proof}\leanok
-    Combine the coordinate-grid cardinality bounds on the six matrix blocks
-    with the height bounds for products, traces, shifted Gram residuals, and
-    compressed boundary residuals, then apply monotonicity of the schoolbook
-    operation cost in the operand bit length.
+    Multiply the grid cardinalities of the six matrix blocks, and bound the heights of products, traces
+    and residuals. The schoolbook cost increases with the operand bit length.
 \end{proof}
 
 \begin{theorem}[Soundness, completeness and canonical search over approximate rational data]
@@ -236,13 +230,8 @@ certificates that is sound, complete and of bounded bit cost.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    Soundness converts accepted shifted-Gram residual bounds into lower
-    bounds on the minimum eigenvalues via Gershgorin's inequality and bounds
-    the boundary trace norm by the entrywise residual bound. Completeness
-    rounds the exact or approximate certificate and its Gram factors onto the
-    uniform mesh and checks that the rounding perturbation stays inside the
-    enlarged rational thresholds. Combining the input-encoding height bounds
-    of Theorem~\ref{thm:boundary_sdp_meshes_and_input_encoding} with
-    Theorem~\ref{thm:boundary_sdp_search_cost} yields the canonical search
-    existence and bit-cost theorem.
+    For soundness, Gershgorin's inequality turns shifted-Gram residuals into eigenvalue bounds, and
+    entrywise residuals bound the boundary trace norm. For completeness, round a certificate and its Gram
+    factors to the mesh, inside the enlarged thresholds. The rest is
+    Theorems~\ref{thm:boundary_sdp_meshes_and_input_encoding} and~\ref{thm:boundary_sdp_search_cost}.
 \end{proof}

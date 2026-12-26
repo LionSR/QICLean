@@ -76,13 +76,8 @@ with $d^2d^1=0$ and $d^3d^2=0$.
 
 \begin{proof}\leanok
     \uses{thm:mpug_permutation_differentials, def:mpug_generalized_hat}
-    Applying (\ref{eq:mpug_generalized_hat_one}) twice and cancelling each
-    group element with its inverse gives
-    (\ref{eq:mpug_generalized_hat_hat_one}), and applying
-    (\ref{eq:mpug_generalized_hat_two}) twice gives
-    (\ref{eq:mpug_generalized_hat_hat_two}). For
-    (\ref{eq:mpug_generalized_hat_coboundary}), the action law
-    $g(hx)=(gh)x$ and $g^{-1}((gh)x)=hx$ give
+    Applying (\ref{eq:mpug_generalized_hat_one}) or (\ref{eq:mpug_generalized_hat_two}) twice cancels each
+    group element with its inverse. By $g(hx)=(gh)x$ and $g^{-1}((gh)x)=hx$,
     \begin{align*}
         (d\widehat\chi)^x_{g,h}
          & =\frac{\widehat\chi^{\,hx}_g\widehat\chi^{\,x}_h}
@@ -92,8 +87,6 @@ with $d^2d^1=0$ and $d^3d^2=0$.
         =(d\chi)^{(gh)x}_{h^{-1},g^{-1}}
         =\widehat{d\chi}^{\,x}_{g,h}.
     \end{align*}
-    The two sides therefore carry the same three values of $\chi$, reordered
-    in $\C^\times$.
 \end{proof}
 
 \begin{definition}[Regular-action matrices]
@@ -179,19 +172,13 @@ with $d^2d^1=0$ and $d^3d^2=0$.
 \begin{proof}\leanok
     \uses{def:mpug_generalized_regular_matrices,
         thm:mpug_generalized_regular_multiplication}
-    Let $P_g$ be the regular-action permutation matrix defined by
-    $P_g\ket{k}=\ket{gk}$, and set
-    $D^x_g=\operatorname{diag}(\Omega^{k^{-1}x}_{g,k})_{k\in G}$. Then
-    $X^x_g=P_gD^x_g$. Since $\det P_g\in\{1,-1\}$ and every diagonal entry of
-    $D^x_g$ is nonzero, $\det X^x_g\neq 0$. Taking determinants in
-    (\ref{eq:mpug_generalized_regular_multiplication}) gives
+    With $P_g\ket{k}=\ket{gk}$ and $D^x_g=\operatorname{diag}(\Omega^{k^{-1}x}_{g,k})_{k\in G}$,
+    $X^x_g=P_gD^x_g$ has determinant $\neq0$. By (\ref{eq:mpug_generalized_regular_multiplication})
     \begin{align*}
         \det X^{hx}_g\det X^x_h
-         & =\left(\Omega^x_{g,h}\right)^{|G|}\det X^x_{gh},
+         & =\left(\Omega^x_{g,h}\right)^{|G|}\det X^x_{gh}.
     \end{align*}
-    and dividing by $\det X^x_{gh}$ proves
-    (\ref{eq:mpug_generalized_power_coboundary}), i.e., $|G|\cdot F=d^1c$,
-    whence $|G|\cdot[F]=0$ in $H^2(G,A)$.
+    Divide by $\det X^x_{gh}$.
 \end{proof}
 
 \begin{lemma}[Positive permutation two-cocycles are coboundaries]
@@ -226,21 +213,16 @@ with $d^2d^1=0$ and $d^3d^2=0$.
 \begin{proof}\leanok
     \uses{def:mpug_positive_generalized_cochains,
         thm:mpug_generalized_cocycle_power}
-    With $\delta^x_g=\det X^x_g$ denoting the determinant cochain from
-    Lemma~\ref{thm:mpug_generalized_cocycle_power}, set
+    With $\delta^x_g=\det X^x_g$ as in Lemma~\ref{thm:mpug_generalized_cocycle_power}, set
     \begin{align*}
         \chi^x_{0,g}
          & =\lvert\delta^x_g\rvert^{1/\lvert G\rvert}.
     \end{align*}
-    As recorded in
-    \cite{gap:fbc25_positive_generalized_cocycle_determinant_sign}, because
-    the regular-action permutation can contribute a sign to $\delta^x_g$, its
-    norm is taken before the positive $\lvert G\rvert$-th root. Since $\Omega$
-    is positive and the complex norm is multiplicative, taking norms in
-    (\ref{eq:mpug_generalized_power_coboundary}) gives
-    $\Omega^{\lvert G\rvert}=d\lvert\delta\rvert$, hence
-    $(d\chi_0)^{\lvert G\rvert}=\Omega^{\lvert G\rvert}$. Injectivity of the
-    $\lvert G\rvert$-th power on $\mathbb R_{>0}$ gives $F=d^1c_0$.
+    The norm removes a possible sign of the regular-action permutation
+    \cite{gap:fbc25_positive_generalized_cocycle_determinant_sign}. As $\Omega>0$, norms in
+    (\ref{eq:mpug_generalized_power_coboundary}) give
+    $\Omega^{\lvert G\rvert}=d\lvert\delta\rvert=(d\chi_0)^{\lvert G\rvert}$, and the power is injective on
+    $\mathbb R_{>0}$.
 \end{proof}
 
 \begin{lemma}[Hat-compatible positive primitive]
@@ -269,19 +251,14 @@ with $d^2d^1=0$ and $d^3d^2=0$.
 \begin{proof}\leanok
     \uses{thm:mpug_generalized_hat_coboundary,
         thm:mpug_positive_generalized_cocycle}
-    Let $c_0$ satisfy $F=d^1c_0$ as in
-    Lemma~\ref{thm:mpug_positive_generalized_cocycle}, with label coordinates
-    $\chi_{0,g}^x$. Define $c$ by
+    Let $c_0$, with label coordinates $\chi_{0,g}^x$, be as in
+    Lemma~\ref{thm:mpug_positive_generalized_cocycle}, and define $c$ by
     \begin{align}
         \chi^x_g
          & =\sqrt{\frac{\chi^x_{0,g}}{\widehat\chi^{\,x}_{0,g}}}
         =\sqrt{\frac{\chi^x_{0,g}}{\chi^{\,gx}_{0,g^{-1}}}}.
         \label{eq:mpug_positive_hat_witness}
     \end{align}
-    All values are positive, so the positive square roots are unambiguous.
-    Using (\ref{eq:mpug_generalized_hat_coboundary}) and $F+\widehat F=0$
-    gives $d\chi=\sqrt{d\chi_0/d\widehat\chi_0}=\sqrt{\Omega/\widehat\Omega}
-        =\sqrt{\Omega^2}=\Omega$, hence $F=d^1c$. The same substitution in
-    (\ref{eq:mpug_positive_hat_witness}) gives $\widehat\chi=\chi^{-1}$,
-    proving $c+\widehat c=0$.
+    Then $\widehat\chi=\chi^{-1}$, and by (\ref{eq:mpug_generalized_hat_coboundary}) and $F+\widehat F=0$,
+    $d\chi=\sqrt{d\chi_0/d\widehat\chi_0}=\sqrt{\Omega/\widehat\Omega}=\sqrt{\Omega^2}=\Omega$.
 \end{proof}

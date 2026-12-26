@@ -27,14 +27,10 @@ $\|\cdot\|$ is the Euclidean norm.
     Expectations are unchanged when the vector is multiplied by a scalar of
     modulus one.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Expanding the expectation difference as
-    $\langle\psi-\phi|A\psi\rangle+
-        \langle\phi|A(\psi-\phi)\rangle$ and applying Cauchy--Schwarz
-    gives the first bound. Splitting the difference of the two products
-    of expectations into two terms then bounds the covariance difference
-    by three expectation differences, each at most $2\|\psi-\phi\|$.
+\begin{proof}\leanok
+    The first difference is $\langle\psi-\phi|A\psi\rangle+\langle\phi|A(\psi-\phi)\rangle$; use
+    Cauchy--Schwarz. Splitting the difference of the products bounds the second by three such
+    differences.
 \end{proof}
 
 \begin{lemma}[Superpositions of two basis vectors]

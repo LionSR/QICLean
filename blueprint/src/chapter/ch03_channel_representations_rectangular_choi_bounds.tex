@@ -105,15 +105,13 @@
 
 \begin{proof}\leanok
     \uses{def:linear_map_matrix, thm:rectangular_choi_parseval}
-    Set $G=C(\mathcal L)^\dagger C(\mathcal L)$. The contraction inequality
-    applied in the matrix-unit bases shows that every eigenvalue of the
-    positive semidefinite matrix $G$ is at most one. Hence
+    As $\mathcal L$ is a contraction, the eigenvalues of $G=C(\mathcal L)^\dagger C(\mathcal L)\geq0$ are at
+    most one, so
     \begin{align*}
         \tr G
          & \leq\#\{k:\lambda_k(G)\neq0\}
         =\rank C(\mathcal L)
         =\dim_{\C}\range\mathcal L.
     \end{align*}
-    Theorem~\ref{thm:rectangular_choi_parseval} identifies the left-hand side
-    with $\|J(\mathcal L)\|_F^2$.
+    By Theorem~\ref{thm:rectangular_choi_parseval} $\tr G=\|J(\mathcal L)\|_F^2$.
 \end{proof}

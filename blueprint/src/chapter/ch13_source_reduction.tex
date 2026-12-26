@@ -92,12 +92,9 @@ These calculations give the source and error estimates used in
 
 \begin{proof}\leanok
     \uses{def:reduction_ambient_transport}
-    Expand both finite matrix products in
-    $\mathcal T(M)=(E\otimes F)M(\widetilde E\otimes\widetilde F)^{\dagger}$.
-    The term indexed by $(a,b,c,d)$ at row $(w,x)$ and column $(y,z)$ is
-    $M_{(a,b),(c,d)}E_{wa}F_{xb}
-        \overline{\widetilde E_{yc}\widetilde F_{zd}}$, which is the corresponding
-    entry of the rank-one summand in (\ref{eq:reduction_rank_one_expansion}).
+    In $\mathcal T(M)=(E\otimes F)M(\widetilde E\otimes\widetilde F)^{\dagger}$ the term $(a,b,c,d)$ at row
+    $(w,x)$ and column $(y,z)$ is
+    $M_{(a,b),(c,d)}E_{wa}F_{xb}\overline{\widetilde E_{yc}\widetilde F_{zd}}$.
 \end{proof}
 
 \begin{theorem}[Unbiased ambient product sources]
@@ -132,15 +129,9 @@ These calculations give the source and error estimates used in
 
 \begin{proof}\leanok
     \uses{thm:source_unbiased}
-    Each factor entry is a finite linear combination of integrable
-    Gaussian coordinates. Finite matrix evaluation gives factor
-    integrability. The transport identities express every ambient source
-    entry as a finite linear combination of coordinate source entries.
-    Integrate these sums and use $\mathbb E\widehat X=X$ from
-    Theorem~\ref{thm:source_unbiased}. Transport of the target gives
-    (\ref{eq:reduction_ambient_mean}); subtracting it gives
-    (\ref{eq:reduction_ambient_centered}). Finite evaluation combines the
-    entry identities into the matrix-valued identities.
+    Factor entries are finite linear combinations of integrable Gaussian coordinates, and by the transport
+    identities ambient source entries are such combinations of coordinate source entries. Integrate with
+    $\mathbb E\widehat X=X$ (Theorem~\ref{thm:source_unbiased}).
 \end{proof}
 
 \subsection{Subnormalized vectors and changing memories}
@@ -176,15 +167,10 @@ These calculations give the source and error estimates used in
 \begin{proof}\leanok
     \uses{thm:random_trace_duality, thm:source_branch_sum,
         thm:random_exterior_contraction}
-    The trace pairing is
-    $\tr((|u\rangle\langle v|)^\dagger U)=\langle u,Uv\rangle$.
-    A test contraction $U$ and Cauchy--Schwarz bound its absolute value by
-    $\lVert u\rVert\lVert v\rVert$, so trace-norm duality gives the
-    outer-product bound. Split the density difference as
-    $|v-w\rangle\langle v|+|w\rangle\langle v-w|$ and use the triangle
-    inequality to obtain (\ref{eq:reduction_pure_error}). Partial-trace
-    contraction gives the retained-density bound. The two upper norm
-    bounds give the factor two.
+    For a contraction $U$,
+    $|\tr((|u\rangle\langle v|)^\dagger U)|=|\langle u,Uv\rangle|\leq\lVert u\rVert\lVert v\rVert$, which
+    is the first bound by duality. Split the difference as
+    $|v-w\rangle\langle v|+|w\rangle\langle v-w|$. The partial trace is a contraction.
 \end{proof}
 
 \begin{theorem}[Telescoping and rescaling through changing memory spaces]
@@ -221,18 +207,12 @@ These calculations give the source and error estimates used in
 \end{theorem}
 
 \begin{proof}\leanok
-    A product of contractions is a contraction. Exchange $G_t$ for $H_t$ one gate
-    after the other, beginning with $t=0$:
+    Exchange $G_t$ for $H_t$ one gate after the other:
     \begin{tnmath}
         \[ \Pi_G(n)-\Pi_H(n) = \sum_{t=0}^{n-1}\;\tn{ G_{n-1} & \cdots & G_{t+1} & G_t-H_t & H_{t-1} & \cdots & H_0 }\,. \]
     \end{tnmath}
-    By submultiplicativity the term of index $t$ has norm at most
-    $\lVert G_t-H_t\rVert$. If the gates agree outside $S$, only indices in
-    $S\cap\{0,\ldots,n-1\}$ contribute; their number is at most $|S|$.
-    For rescaling, $\lVert A\rVert\leq1+\delta$ gives the contraction
-    bound. The decomposition
-    $A/(1+\delta)-G=(A-G)/(1+\delta)
-        +((1+\delta)^{-1}-1)G$ gives the error bound $2\delta$.
+    The term $t$ has norm at most $\lVert G_t-H_t\rVert$, and is zero for $t\notin S$. For rescaling,
+    $\lVert A\rVert\leq1+\delta$ and $A/(1+\delta)-G=(A-G)/(1+\delta)+((1+\delta)^{-1}-1)G$.
 \end{proof}
 
 \subsection{Readout densities and marked error budgets}
@@ -273,13 +253,9 @@ These calculations give the source and error estimates used in
 
 \begin{proof}\leanok
     \uses{thm:reduction_chain, thm:reduction_pure_error}
-    The common readout gives
-    $v_H-v_G=K(\Pi_H(n)-\Pi_G(n))\psi$; its contraction bound and
-    $\lVert\psi\rVert\leq1$ give the vector estimate. Prefix and readout
-    contraction also give the two upper vector norm bounds. Apply
-    Theorem~\ref{thm:reduction_pure_error}, then
-    (\ref{eq:reduction_telescoping}). At zero length both prefixes are
-    the same identity, so the densities agree.
+    Here $v_H-v_G=K(\Pi_H(n)-\Pi_G(n))\psi$, and $K$ and the prefixes are contractions. Apply
+    Theorem~\ref{thm:reduction_pure_error} and (\ref{eq:reduction_telescoping}). For $n=0$ both prefixes
+    are the identity.
 \end{proof}
 
 \begin{theorem}[Half-accuracy density budget for marked approximate gates]
@@ -327,14 +303,9 @@ These calculations give the source and error estimates used in
 
 \begin{proof}\leanok
     \uses{thm:reduction_chain, thm:reduction_readout}
-    Rescaling gives $\lVert H_t\rVert\leq1$ and
-    $\lVert H_t-G_t\rVert\leq2\delta$ on $S$; outside $S$ the error
-    is zero. The supported telescoping bound gives prefix error at most
-    $2|S|\delta$. Formula (\ref{eq:reduction_readout_error}) doubles this
-    to (\ref{eq:reduction_marked_error}). For positive $|S|$,
-    $4|S|\epsilon/(8|S|)=\epsilon/2$.
-    The uniform case uses the uniform telescoping estimate in the same
-    way. An empty marked set makes the two chains identical.
+    Rescaling gives $\lVert H_t\rVert\leq1$ and $\lVert H_t-G_t\rVert\leq2\delta$ on $S$, so the prefix
+    error is at most $2|S|\delta$, which (\ref{eq:reduction_readout_error}) doubles. The uniform case is
+    the same, with $n$ for $|S|$.
 \end{proof}
 
 \subsection{A product reference with private norm loss}
@@ -368,14 +339,10 @@ These calculations give the source and error estimates used in
 
 \begin{proof}\leanok
     \uses{thm:reduction_pure_error}
-    The partial trace closes the wire of $\Xi$ on itself, which is the first
-    identity. Its difference from $|\Omega\rangle\langle\Omega|$ has
-    trace norm $1-\lVert\Xi\rVert^2$. Both joint vectors have norm at
-    most one, so Theorem~\ref{thm:reduction_pure_error} bounds the density
-    difference between $\Psi$ and $\Omega\otimes\Xi$ by twice their
-    vector difference. The triangle inequality gives the stated bound.
-    Finally, for $s=\lVert\Xi\rVert$, one has
-    $1-s^2\leq2(1-s)\leq2\delta$.
+    The partial trace closes the wire of $\Xi$, so the reference density differs from
+    $|\Omega\rangle\langle\Omega|$ by $1-\lVert\Xi\rVert^2\leq2(1-\lVert\Xi\rVert)\leq2\delta$ in trace
+    norm, and from $\rho_\Psi$ by at most $2\lVert\Psi-\Omega\otimes\Xi\rVert$ by
+    Theorem~\ref{thm:reduction_pure_error}.
 \end{proof}
 
 \begin{corollary}[Retained norm and compression error]
@@ -404,12 +371,8 @@ These calculations give the source and error estimates used in
 
 \begin{proof}\leanok
     \uses{thm:product_reference_density_error}
-    The reverse triangle inequality gives the norm bound. Since
-    $\tr\rho_\Psi=\lVert\Psi\rVert^2$, the inequality
-    $1-t^2\leq2(1-t)$ gives the trace-deficit bound even when
-    $1-\delta-\varepsilon$ is negative. The last estimate is the
-    triangle inequality through the density of the same joint vector
-    $\Psi$.
+    The first bound is the reverse triangle inequality, the second $\tr\rho_\Psi=\lVert\Psi\rVert^2$ with
+    $1-t^2\leq2(1-t)$, and the third the triangle inequality.
 \end{proof}
 
 \begin{lemma}[Independence of finite coordinate enumerations]
@@ -421,9 +384,7 @@ These calculations give the source and error estimates used in
 \end{lemma}
 
 \begin{proof}\leanok
-    The two coordinate changes are isometries. Multiplication by their
-    matrices on the left and right preserves all singular values and
-    hence their sum.
+    Multiplication by permutation matrices on the left and right preserves the singular values.
 \end{proof}
 
 \subsection{Error and normalization of a contractive protocol}
@@ -460,25 +421,16 @@ These calculations give the source and error estimates used in
 \end{theorem}
 
 \begin{proof}\leanok
-    Induct on $n$. At $n=0$, $\lVert x_0\rVert\leq\lVert x_0\rVert$ holds
-    and $x_0=r_0$ makes both sides of (\ref{eq:reduction_protocol_telescoping})
-    vanish.
-    At $n+1$, contractivity of $S_n$ yields
-    $\lVert x_{n+1}\rVert=\lVert S_n x_n\rVert\leq\lVert x_n\rVert\leq\lVert x_0\rVert$,
-    and linearity gives
-    $S_n x_n-r_{n+1}=S_n(x_n-r_n)+(S_n r_n-r_{n+1})$, hence
+    Contractivity gives $\lVert x_{n+1}\rVert\leq\lVert x_n\rVert$. By linearity
+    $S_n x_n-r_{n+1}=S_n(x_n-r_n)+(S_n r_n-r_{n+1})$, so
     \begin{align}
         \lVert x_{n+1}-r_{n+1}\rVert
          & \leq\lVert S_n(x_n-r_n)\rVert+\lVert S_n r_n-r_{n+1}\rVert
         \leq\lVert x_n-r_n\rVert+\lVert S_n r_n-r_{n+1}\rVert,
         \notag
     \end{align}
-    which closes the induction for (\ref{eq:reduction_protocol_telescoping}).
-    Summing the uniform step bound $C_{\mathrm{step}}L^{-20}$ over $t<n$
-    gives $\lVert x_n-r_n\rVert\leq n C_{\mathrm{step}}L^{-20}
-        \leq C_{\mathrm{ch}}L^3\cdot C_{\mathrm{step}}L^{-20}
-        =C_{\mathrm{ch}}C_{\mathrm{step}}L^{-17}$,
-    proving (\ref{eq:reduction_protocol_vec_err}).
+    and induction gives (\ref{eq:reduction_protocol_telescoping}). With the step bound the sum is at most
+    $n C_{\mathrm{step}}L^{-20}\leq C_{\mathrm{ch}}L^3\cdot C_{\mathrm{step}}L^{-20}$.
 \end{proof}
 
 \begin{theorem}[Protocol density and compressed density estimates]
@@ -528,17 +480,12 @@ These calculations give the source and error estimates used in
 
 \begin{proof}\leanok
     \uses{thm:reduction_protocol_telescoping, thm:product_reference_density_error, thm:source_branch_sum}
-    Since $0\leq n\leq C_{\mathrm{ch}}L^3$ and $L\geq1$, one has
-    $C_{\mathrm{ch}}\geq0$. Because $K$ is an isometry,
+    Here $C_{\mathrm{ch}}\geq0$, and $K$ is an isometry, so
     Theorem~\ref{thm:reduction_protocol_telescoping} gives
     $\lVert\Psi\rVert=\lVert x_n\rVert\leq\lVert r_0\rVert\leq1$ and
-    $\lVert\Psi-\Omega\otimes\Xi\rVert=\lVert x_n-r_n\rVert
-        \leq C_{\mathrm{ch}}C_{\mathrm{step}}L^{-17}$,
-    establishing (\ref{eq:reduction_protocol_readout_vec}).
-    Applying Theorem~\ref{thm:product_reference_density_error} with
-    $\varepsilon=C_{\mathrm{ch}}C_{\mathrm{step}}L^{-17}$ and
-    $\delta=C_{\mathrm{hole}}L^{-57}$, and using $L^{-17}\leq L^{-10}$ and
-    $L^{-57}\leq L^{-10}$ for $L\geq1$, gives
+    $\lVert\Psi-\Omega\otimes\Xi\rVert=\lVert x_n-r_n\rVert\leq C_{\mathrm{ch}}C_{\mathrm{step}}L^{-17}$.
+    By Theorem~\ref{thm:product_reference_density_error} with
+    $\varepsilon=C_{\mathrm{ch}}C_{\mathrm{step}}L^{-17}$ and $\delta=C_{\mathrm{hole}}L^{-57}$,
     \begin{align}
         \lVert\rho_\Psi-|\Omega\rangle\langle\Omega|\rVert_1
          & \leq 2C_{\mathrm{ch}}C_{\mathrm{step}}L^{-17}
@@ -546,18 +493,15 @@ These calculations give the source and error estimates used in
         \leq(2C_{\mathrm{ch}}C_{\mathrm{step}}+2C_{\mathrm{hole}})L^{-10},
         \notag
     \end{align}
-    which is (\ref{eq:reduction_protocol_density}). For $\sigma$, the
-    triangle inequality for the nuclear norm, (\ref{eq:reduction_protocol_density}),
-    and $L^{-10}\leq L^{-5}$ yield
+    and by the triangle inequality
     \begin{align}
         \lVert\sigma-|\Omega\rangle\langle\Omega|\rVert_1
          & \leq\lVert\sigma-\rho_\Psi\rVert_1
         +\lVert\rho_\Psi-|\Omega\rangle\langle\Omega|\rVert_1
         \leq C_{\mathrm{comp}}L^{-5}
-        +(2C_{\mathrm{ch}}C_{\mathrm{step}}+2C_{\mathrm{hole}})L^{-5},
+        +(2C_{\mathrm{ch}}C_{\mathrm{step}}+2C_{\mathrm{hole}})L^{-5}.
         \notag
     \end{align}
-    proving (\ref{eq:reduction_compressed_density}).
 \end{proof}
 
 \begin{theorem}[Retained norm and trace deficit of a contractive protocol]

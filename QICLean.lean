@@ -215,10 +215,12 @@ public import QICLean.Algebra.Word.WordMultiplicity
 public import QICLean.Analysis.Calculus.CauchyTransform
 public import QICLean.Analysis.Calculus.IntegralGronwall
 public import QICLean.Analysis.Calculus.Kernel
+public import QICLean.Analysis.Calculus.LinearEvolution
 public import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
 public import QICLean.Analysis.Calculus.MatrixFrameDeriv
 public import QICLean.Analysis.Calculus.MatrixLinearODE
 public import QICLean.Analysis.Calculus.NeumannInverse
+public import QICLean.Analysis.Calculus.PowerSeriesPropagator
 public import QICLean.Analysis.Calculus.RectangleSimplePoles
 public import QICLean.Analysis.Calculus.SinhRatioDensity
 public import QICLean.Analysis.Calculus.SinhRatioFourier
@@ -229,6 +231,7 @@ public import QICLean.Analysis.Calculus.VolterraComparison
 public import QICLean.Analysis.ClusterExpansion.ClusterPart
 public import QICLean.Analysis.ClusterExpansion.CommutingTerms
 public import QICLean.Analysis.ClusterExpansion.Factorization
+public import QICLean.Analysis.ClusterExpansion.Mobius
 public import QICLean.Analysis.ClusterExpansion.Path
 public import QICLean.Analysis.ClusterExpansion.Percolation
 public import QICLean.Analysis.ClusterExpansion.SetFunction
@@ -329,6 +332,10 @@ public import QICLean.Analysis.FunctionalCalculus.SqrtHolder
 public import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
 public import QICLean.Analysis.FunctionalCalculus.TraceCFC
 public import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
+public import QICLean.Analysis.Gevrey.InterpolatedInverse
+public import QICLean.Analysis.Gevrey.Jet
+public import QICLean.Analysis.Gevrey.ReducedResolvent
+public import QICLean.Analysis.Gevrey.Reparametrization
 public import QICLean.Analysis.Isometry.CoisometricCompression
 public import QICLean.Analysis.Isometry.CompressedPartialSwap
 public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
@@ -469,10 +476,12 @@ public import QICLean.Analysis.Projection.Geometry
 public import QICLean.Analysis.Projection.HermitianFactorRepair
 public import QICLean.Analysis.Projection.InjectiveRangeProjector
 public import QICLean.Analysis.Projection.IsometricProjectorTransport
+public import QICLean.Analysis.Projection.LayeredWord
 public import QICLean.Analysis.Projection.MatrixStarProjection
 public import QICLean.Analysis.Projection.MeanErgodic
 public import QICLean.Analysis.Projection.OverlapMatrix
 public import QICLean.Analysis.Projection.PhaseError
+public import QICLean.Analysis.Projection.PhaseReflection
 public import QICLean.Analysis.Projection.PosSemidefSupport
 public import QICLean.Analysis.Projection.PositiveContractionDetectability
 public import QICLean.Analysis.Projection.ProductOverlapReplacement
@@ -489,6 +498,7 @@ public import QICLean.Analysis.Projection.TwoProjectionCompression
 public import QICLean.Analysis.Projection.TwoProjectionCompressionSpectrum
 public import QICLean.Analysis.Projection.TwoProjectionDefectBlockSum
 public import QICLean.Analysis.Projection.TwoProjectionReducedProjection
+public import QICLean.Analysis.Projection.WalkPolynomial
 public import QICLean.Analysis.Projection.WeightedProjection
 public import QICLean.Analysis.ProjectiveFixedRay
 public import QICLean.Analysis.Real.AntitoneDecay
@@ -535,6 +545,7 @@ public import QICLean.Analysis.Real.LogRankRounding
 public import QICLean.Analysis.Real.LogarithmicWeight
 public import QICLean.Analysis.Real.MeasurementFidelity
 public import QICLean.Analysis.Real.OptimizedPureTraceError
+public import QICLean.Analysis.Real.PolynomialGrowth
 public import QICLean.Analysis.Real.PositiveMatrixProjectiveDiameter
 public import QICLean.Analysis.Real.PowerExponential
 public import QICLean.Analysis.Real.PowerMeanCosh
@@ -739,6 +750,7 @@ public import QICLean.Channel.Entanglement.ChoiDistillability
 public import QICLean.Channel.Entanglement.CoherenceAmplification
 public import QICLean.Channel.Entanglement.CoherenceCopies
 public import QICLean.Channel.Entanglement.CompletelyPPTPreserving
+public import QICLean.Channel.Entanglement.Conjectures
 public import QICLean.Channel.Entanglement.DecomposableWitness
 public import QICLean.Channel.Entanglement.DistillationNonadditivity
 public import QICLean.Channel.Entanglement.DistillationWitness
@@ -1187,6 +1199,7 @@ public import QICLean.Circuit.Model.QCccOneRound
 public import QICLean.Circuit.Model.Unitary
 public import QICLean.Circuit.Model.UnitaryPlacement
 public import QICLean.Circuit.Model.UnitaryRegion
+public import QICLean.Circuit.Model.UnitaryResources
 public import QICLean.Circuit.Model.UnitaryRing
 public import QICLean.Circuit.Party.Compression.Construction
 public import QICLean.Circuit.Party.Compression.CorrectedSources.BranchOutput
@@ -1289,8 +1302,18 @@ public import QICLean.Circuit.Party.Syntax.RestrictMonomial
 public import QICLean.Circuit.Party.Syntax.UsesOnly
 public import QICLean.Circuit.Party.Syntax.Word
 public import QICLean.Circuit.ProductFormula
+public import QICLean.Circuit.Protocol.ContractionWordDilation
+public import QICLean.Circuit.Protocol.FlaggedReflection
 public import QICLean.Circuit.Protocol.GHZ
+public import QICLean.Circuit.Protocol.GroundStateReflection
+public import QICLean.Circuit.Protocol.LocalExpectation
+public import QICLean.Circuit.Protocol.PolylogEvolution
+public import QICLean.Circuit.Protocol.PowerSeriesWord
+public import QICLean.Circuit.Protocol.ProductFormulaEvolution
 public import QICLean.Circuit.Protocol.QCccLightConeSeparation
+public import QICLean.Circuit.Protocol.QubitAncillas
+public import QICLean.Circuit.Protocol.SegmentSimulation
+public import QICLean.Circuit.Protocol.SmoothEvolution
 public import QICLean.Circuit.Protocol.Teleportation.BridgedChains
 public import QICLean.Circuit.Protocol.Teleportation.Chains
 public import QICLean.Circuit.Protocol.Teleportation.GeneralLongRangeGates
@@ -1299,6 +1322,7 @@ public import QICLean.Circuit.Protocol.Teleportation.LongRangeGates
 public import QICLean.Circuit.Protocol.Teleportation.OverlappingLongRangeGates
 public import QICLean.Circuit.Protocol.Teleportation.RegisterGates
 public import QICLean.Circuit.Protocol.Teleportation.Round
+public import QICLean.Circuit.Protocol.WalkReflection
 public import QICLean.Circuit.Protocol.WeightedGHZ
 public import QICLean.Circuit.Protocol.ZeroRegister.Conjunction
 public import QICLean.Circuit.Protocol.ZeroRegister.GateCount
@@ -1506,6 +1530,7 @@ public import QICLean.Kraus.WordSpan
 public import QICLean.ManyBody.ChargeTransport.Additivity
 public import QICLean.ManyBody.ChargeTransport.Bloch
 public import QICLean.ManyBody.ChargeTransport.Charge
+public import QICLean.ManyBody.ChargeTransport.ChargeAverage
 public import QICLean.ManyBody.ChargeTransport.CircleIndex
 public import QICLean.ManyBody.ChargeTransport.CircleLayer
 public import QICLean.ManyBody.ChargeTransport.ConnectedTransport
@@ -1560,6 +1585,7 @@ public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.ManyBody.Dynamics.LocalInteraction
 public import QICLean.ManyBody.Dynamics.LocalInteractionOperations
+public import QICLean.ManyBody.Dynamics.LocalizedPath
 public import QICLean.ManyBody.Dynamics.MetricGraph
 public import QICLean.ManyBody.Dynamics.Multiscale.LengthDecay
 public import QICLean.ManyBody.Dynamics.Multiscale.Localizing
@@ -1695,7 +1721,12 @@ public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeMode
 public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeSpectrum
 public import QICLean.ManyBody.Hamiltonian.HardCore.RootedTreeSpread
 public import QICLean.ManyBody.Hamiltonian.HermitianPart
+public import QICLean.ManyBody.Hamiltonian.HighTemperature.AdiabaticPath
+public import QICLean.ManyBody.Hamiltonian.HighTemperature.Gap
+public import QICLean.ManyBody.Hamiltonian.HighTemperature.ParentTerm
+public import QICLean.ManyBody.Hamiltonian.HighTemperature.Truncation
 public import QICLean.ManyBody.Hamiltonian.InteractionPicture
+public import QICLean.ManyBody.Hamiltonian.KernelDimensionGap
 public import QICLean.ManyBody.Hamiltonian.KernelGap
 public import QICLean.ManyBody.Hamiltonian.KroneckerSum
 public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
@@ -1748,6 +1779,7 @@ public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Projection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.QuasiLocalFlow
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.TransformedHamiltonian
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Unitary
+public import QICLean.ManyBody.Hamiltonian.SquareGap
 public import QICLean.ManyBody.Hamiltonian.Stability.BlockDecomposition
 public import QICLean.ManyBody.Hamiltonian.Stability.Commuting
 public import QICLean.ManyBody.Hamiltonian.Stability.CommutingCSS
@@ -2234,6 +2266,15 @@ public import QICLean.Representation.UnitaryCompletionClass
 public import QICLean.Representation.YoungSubgroup.GroupedCopies
 public import QICLean.Representation.YoungSubgroup.GroupedLabelEntropy
 public import QICLean.Representation.ZMod2Representation
+public import QICLean.Spectral.Adiabatic.BandDerivative
+public import QICLean.Spectral.Adiabatic.Coefficients
+public import QICLean.Spectral.Adiabatic.CongruenceGap
+public import QICLean.Spectral.Adiabatic.Expansion
+public import QICLean.Spectral.Adiabatic.GapBound
+public import QICLean.Spectral.Adiabatic.Gevrey
+public import QICLean.Spectral.Adiabatic.NearGround
+public import QICLean.Spectral.Adiabatic.Sequential
+public import QICLean.Spectral.Adiabatic.SpectralBand
 public import QICLean.Spectral.Eigenvalue.AnticommutingEvenDimension
 public import QICLean.Spectral.Eigenvalue.CompactSVD
 public import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds

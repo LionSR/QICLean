@@ -57,14 +57,11 @@ $S=\mathbb E K$ is the Shannon entropy.
     $|x|\le1/(8\ell)$.
 \end{lemma}
 \begin{proof}\leanok
-    The three-lines theorem on the strips between real parts $0$ and $\pm1/4$
-    gives $|f(z)|\le c\,m^{4|\operatorname{Re}z|}\le\mathrm ec$. Put
-    $k(z)=f(z)+f(-z)-2f(0)$, so that $k(0)=k'(0)=0$ and $|k|\le4\mathrm ec$
-    on the disk of radius $\delta=1/(8\ell)$. The function $k(z)/z^2$ is
-    entire, and the maximum principle bounds it by $4\mathrm ec/\delta^2$ on
-    the disk. Since $\operatorname{Re}f(-x)=\operatorname{Re}f(x)$, the
-    quantity $\operatorname{Re}(f(x)-f(0))$ equals $\operatorname{Re}k(x)/2$.
-    Only the real part of the linear Taylor coefficient vanishes.
+    Three lines between real parts $0$ and $\pm1/4$ gives
+    $|f(z)|\le c\,m^{4|\operatorname{Re}z|}\le\mathrm ec$. Let $k(z)=f(z)+f(-z)-2f(0)$. As $k(0)=k'(0)=0$,
+    $k(z)/z^2$ is entire, and by the maximum principle at most $4\mathrm ec/\delta^2$ on the disk of radius
+    $\delta=1/(8\ell)$. Since $\operatorname{Re}f(-x)=\operatorname{Re}f(x)$,
+    $\operatorname{Re}(f(x)-f(0))=\operatorname{Re}k(x)/2$.
 \end{proof}
 
 \begin{lemma}[Halving recurrence and exponential tails]
@@ -78,10 +75,8 @@ $S=\mathbb E K$ is the Shannon entropy.
     $r>0$, then $\Pr\{|K-S|>w\}\le2\mathrm e^{Cr^2}\mathrm e^{-rw}$.
 \end{lemma}
 \begin{proof}\leanok
-    The recurrence gives $L(u)\le2L(u/2)+2K_0u^2$ because
-    $-\log(1-v)\le2v$ for $0\le v\le1/2$. Iterating, $2^jL(u/2^j)\to uS$, and
-    the geometric series of quadratic terms sums to at most
-    $4K_0u^2$. The tail is exponential Markov at $u=\pm r$.
+    As $-\log(1-v)\le2v$ for $0\le v\le1/2$, $L(u)\le2L(u/2)+2K_0u^2$. Iterate, with
+    $2^jL(u/2^j)\to uS$ and $\sum_{j\ge0}2^{-j}2K_0u^2=4K_0u^2$. The tail is exponential Markov at $u=\pm r$.
 \end{proof}
 
 \subsection{Modular conjugation}
@@ -112,13 +107,10 @@ $\sigma=\operatorname{diag}(s)$:
     $\ell\ge1$, $\log(2N)\le2\ell$ and $|x|\le1/(8\ell)$.
 \end{lemma}
 \begin{proof}\leanok
-    On the imaginary axis $f$ is an expectation in a vector with the same
-    norm. For a product, write $\Theta_j=\sqrt{s_j}\,\omega_j$ with orthonormal
-    $\omega_j$. The weights satisfy
-    $|s_j^{1/2+z}s_k^{1/2-z}|\le s_j+s_k$, and Cauchy--Schwarz with Bessel's
-    inequality bounds every row and column sum of
-    $|c_{jk}\langle\omega_j,d\,\omega_k\rangle|$ by $\lVert c\rVert \lVert d\rVert $. The last
-    claim is Lemma~\ref{lem:strip_quadratic} with $m=2N$.
+    On the imaginary axis $f$ is an expectation in a vector of equal norm. For $c\otimes d$ put
+    $\Theta_j=\sqrt{s_j}\,\omega_j$ with orthonormal $\omega_j$. Then $|s_j^{1/2+z}s_k^{1/2-z}|\le s_j+s_k$,
+    and by Cauchy--Schwarz and Bessel the row and column sums of $|c_{jk}\langle\omega_j,d\,\omega_k\rangle|$
+    are at most $\lVert c\rVert\lVert d\rVert$. Use Lemma~\ref{lem:strip_quadratic} with $m=2N$.
 \end{proof}
 
 \subsection{The moment and tail bounds}
@@ -153,13 +145,9 @@ $\sigma=\operatorname{diag}(s)$:
     and the gap gives $(1-128\mathrm e\vartheta\mathcal Bu^2)M(u)\le M(u/2)^2$.
 \end{lemma}
 \begin{proof}\leanok
-    Summing the value at $z_u$ over all terms gives
-    $\langle F^2\Psi,\mathsf H\Psi\rangle/M(u)=E_0$. The excitation energy is
-    therefore the sum of $\operatorname{Re}(f_i(0)-f_i(z_u))$ over the crossing
-    terms, each bounded by Lemma~\ref{lem:modular_conjugation_quadratic}
-    since $|z_u|\le|u|$. The gap inequality
-    $\mathsf H-E_0\ge g_0(1-\ket\Psi\bra\Psi)$ then bounds
-    $1-|\langle\Psi,\Theta\rangle|^2$.
+    At $z_u$ all terms sum to $\langle F^2\Psi,\mathsf H\Psi\rangle/M(u)=E_0$, so the excitation energy is
+    $\sum_i\operatorname{Re}(f_i(0)-f_i(z_u))$ over the crossing terms. Use
+    Lemma~\ref{lem:modular_conjugation_quadratic}, as $|z_u|\le|u|$, and the gap.
 \end{proof}
 
 \begin{theorem}[Marginal moment and tail bounds, bipartite form]
@@ -186,15 +174,11 @@ $\sigma=\operatorname{diag}(s)$:
     \]
 \end{theorem}
 \begin{proof}\leanok
-    Conjugating by $U^*\otimes1$, where $U$ diagonalizes $\rho$, preserves
-    one-sided terms, product decompositions with their factor norms, the
-    eigenvalue equation and the gap inequality, and makes the marginal
-    diagonal. On the admissible interval every halving stays admissible,
-    $|u|\le1/32$, $\log(\mathrm ed_i)\le\sqrt{\mathcal B}$ and
-    $128\mathrm e\vartheta\mathcal Bu^2\le1/2$, so
-    Lemmas~\ref{lem:marginal_tilt} and~\ref{lem:surprisal_halving} give the
-    moment bound. At $u=\pm1/(32\sqrt{(1+\vartheta)\mathcal B})$ the
-    quadratic term is at most $\mathrm e/2$, which gives the tail.
+    Conjugation by $U^*\otimes1$, where $U$ diagonalizes $\rho$, makes the marginal diagonal. The admissible
+    interval is closed under halving, with $|u|\le1/32$, $\log(\mathrm ed_i)\le\sqrt{\mathcal B}$ and
+    $128\mathrm e\vartheta\mathcal Bu^2\le1/2$, so Lemmas~\ref{lem:marginal_tilt}
+    and~\ref{lem:surprisal_halving} apply. At $u=\pm1/(32\sqrt{(1+\vartheta)\mathcal B})$ the quadratic term is
+    at most $\mathrm e/2$.
 \end{proof}
 
 \subsection{Designated supports}
@@ -219,21 +203,16 @@ depend on the common values there.
     $d=\prod_{v\in D}n_v$.
 \end{lemma}
 \begin{proof}\leanok
-    The factor $c_\alpha$ is a matrix unit on $D\cap B$ tensored with the
-    identity on $B\setminus D$, written as $S_aS_b^*$ for isometries
-    $S_a$. The factor $d_\alpha$ is the compression $T_a^*hT_b$ along the
-    isometries $T_a\colon\psi\mapsto e_a\otimes\psi$. On the sites of $D$,
-    with those of $D\cap B$ on the left, and with $a$ and $b$ running over the
-    basis of $\mathcal H_{D\cap B}$,
+    Let $c_\alpha=S_aS_b^*$ be the matrix units on $D\cap B$, with isometries $S_a$, and $d_\alpha=T_a^*hT_b$
+    with $T_a\psi=e_a\otimes\psi$. On the sites of $D$, those of $D\cap B$ on the left,
     \begin{tnmath}
         \[
             \tn{ h : wide=2 & }
             =\sum_{a,b}\;\tn{ a & \bar a & | \\ & h : wide=2 & \\ \bar b & b & | }\,.
         \]
     \end{tnmath}
-    The identity
-    $h=\sum c_\alpha\otimes d_\alpha$ follows entrywise from the support
-    property, and there are $(\prod_{v\in D\cap B}n_v)^2\le d^2$ terms.
+    So $h=\sum c_\alpha\otimes d_\alpha$ by the support property, with
+    $(\prod_{v\in D\cap B}n_v)^2\le d^2$ terms.
 \end{proof}
 
 \begin{definition}[Cut budget of a family of supports]
@@ -300,11 +279,8 @@ depend on the common values there.
     holds for every real $w$.
 \end{theorem}
 \begin{proof}\leanok
-    Pass to cut coordinates. The operator norm, Hermiticity, the eigenvalue
-    equation and the gap inequality are preserved by the relabelling.
-    Lemma~\ref{lem:supported_product_decomposition} supplies the one-sided
-    terms and the product decompositions of the crossing terms. Every local
-    dimension is positive, since $\Psi\ne0$. Apply
+    Cut coordinates preserve the hypotheses, and Lemma~\ref{lem:supported_product_decomposition} supplies
+    one-sided terms and product decompositions. Local dimensions are positive, as $\Psi\ne0$. Apply
     Theorem~\ref{thm:marginal_tails}.
 \end{proof}
 
@@ -341,17 +317,14 @@ depend on the common values there.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:homogeneous_overlap_ky_fan}
-    In the overlap case, write the ground vector $\Psi$ and the unit
-    witness $\Phi$ in the tensor factors of the cut. Since
-    $\SR(\Phi)\le D$, Theorem~\ref{thm:homogeneous_overlap_ky_fan}
-    gives
+    In the overlap case the unit witness $\Phi$ has $\SR(\Phi)\le D$, so by
+    Theorem~\ref{thm:homogeneous_overlap_ky_fan}
     \[
         p\le |\langle\Psi,\Phi\rangle|^2\le\|\rho\|_{(D)}.
     \]
-    In either case choose $w=32\sqrt{(1+\vartheta)\mathcal B}
-    (\mathrm e/2+\log(4/p))$. Theorem~\ref{thm:marginal_tails_supports}
-    bounds $T(S(\rho),w)$ by $p/2$. Lemma~\ref{lem:surprisal_rank_mass}
-    now gives $p/2\le D\exp(w-S(\rho))$. Taking logarithms proves the bound.
+    Let $w=32\sqrt{(1+\vartheta)\mathcal B}(\mathrm e/2+\log(4/p))$. Then $T(S(\rho),w)\le p/2$ by
+    Theorem~\ref{thm:marginal_tails_supports}, so $p/2\le D\exp(w-S(\rho))$ by
+    Lemma~\ref{lem:surprisal_rank_mass}.
 \end{proof}
 
 \begin{corollary}[Regional entropy from a nearby purification]
@@ -370,22 +343,17 @@ depend on the common values there.
 \begin{proof}\leanok
     \uses{thm:schmidt_rank_basic_bounds, thm:homogeneous_overlap_ky_fan,
         thm:spectral_tail_stability}
-    Let $\chi$ be the unit purification of the comparison state $\sigma$.
-    Theorem~\ref{thm:schmidt_rank_basic_bounds} gives $\SR(\chi)\le D$.
-    Applying Theorem~\ref{thm:homogeneous_overlap_ky_fan} to $\chi$
-    against itself yields
+    As $\SR(\chi)\le D$ by Theorem~\ref{thm:schmidt_rank_basic_bounds},
+    Theorem~\ref{thm:homogeneous_overlap_ky_fan} for $\chi$ and itself gives
     \[
-        1=|\langle\chi,\chi\rangle|^2\le\|\sigma\|_{(D)}\le\tr\sigma=1.
+        1=|\langle\chi,\chi\rangle|^2\le\|\sigma\|_{(D)}\le\tr\sigma=1
     \]
-    Both states have trace one, so Theorem~\ref{thm:spectral_tail_stability}
-    gives
+    and Theorem~\ref{thm:spectral_tail_stability}
     \[
         1-\|\rho\|_{(D)}
         \le 1-\|\sigma\|_{(D)}+\tfrac12\|\rho-\sigma\|_1
         \le\delta.
     \]
-    Thus $\|\rho\|_{(D)}\ge1-\delta$, as required by
-    Corollary~\ref{cor:regional_entropy_cut_rank_overlap}.
 \end{proof}
 
 \begin{lemma}[Typical sets]
@@ -418,11 +386,8 @@ depend on the common values there.
     least $1-(N+2)^{-M}$ \cite[Section~3]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
-    The eigenvalues of $\rho$ are nonnegative and sum to $1$. By
-    Lemma~\ref{lem:typical_set} the typical mass is at least one minus the tail
-    probability at $w$, and by Theorem~\ref{thm:marginal_tails_supports} this tail
-    is at most
-    $2\mathrm e^{\mathrm e/2}\exp(-w/(32\sqrt{(1+\vartheta)\mathcal B}))=(N+2)^{-M}$.
+    By Lemma~\ref{lem:typical_set} and Theorem~\ref{thm:marginal_tails_supports} the other eigenvalues carry
+    at most $2\mathrm e^{\mathrm e/2}\exp(-w/(32\sqrt{(1+\vartheta)\mathcal B}))=(N+2)^{-M}$.
 \end{proof}
 
 \subsection{Normalized filters}
@@ -512,11 +477,8 @@ depend on the common values there.
     \le2\lVert c\rVert\lVert d\rVert$.
 \end{lemma}
 \begin{proof}\leanok
-    The diagonal weighting identity follows by pulling the self-adjoint
-    factor $L\otimes1$ across the inner product. Pairing $(j,k)$ with $(k,j)$
-    using Hermiticity of $X$ expresses the real part of the difference via
-    $\cosh\log(l_j/l_k)-1$. The weighted row and column bound follows from
-    Lemma~\ref{lem:modular_conjugation_quadratic}.
+    Pull the self-adjoint $L\otimes1$ across the inner product, and pair $(j,k)$ with $(k,j)$, as $X$ is
+    Hermitian. The last bound is from Lemma~\ref{lem:modular_conjugation_quadratic}.
 \end{proof}
 
 \begin{lemma}[Local lifts and the trace argument]
@@ -537,12 +499,8 @@ depend on the common values there.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:sites_place_range, lem:sites-regional-expectations, lem:sites_place_hom}
-    The algebraic properties hold for $K\otimes1$ and survive the relabelling.
-    The regional state is the partial trace of a positive semidefinite
-    matrix, and is therefore Hermitian.
-    The expectation formula is the defining property of the partial trace,
-    and the last identity follows from cyclicity of the trace, since
-    $K^{-1}\rho_{\varphi,D}K=\rho_{\varphi,D}$. With $\rho=\rho_{\varphi,D}$,
+    The algebraic properties are those of $K\otimes1$, and the regional state is a partial trace, which gives
+    the expectation formula. As $K^{-1}\rho K=\rho$ for $\rho=\rho_{\varphi,D}$,
     \begin{tnmath}
         \[
             \tn{ \bar\varphi : wide=2 & \\ K & | \\ Y & | \\ K^{-1} & | \\ \varphi : wide=2 & }
@@ -583,14 +541,13 @@ depend on the common values there.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:local_lift}
-    In the cut coordinates of $B$, an operator supported on $D\subseteq B$ is
-    $X_B\otimes1$, and $X_B\otimes1$ commutes with $1\otimes K$:
+    In the cut coordinates of $B$, $X$ is $X_B\otimes1$:
     \begin{tnmath}
         \[
             \tn[up={B,B^{\mathrm c}}]{ X_B & | \\ | & K }=\tn[up={B,B^{\mathrm c}}]{ X_B & K }=\tn[up={B,B^{\mathrm c}}]{ | & K \\ X_B & | }\,.
         \]
     \end{tnmath}
-    The second statement is the definition of the cut vector.
+    The second statement defines the cut vector.
 \end{proof}
 
 \begin{theorem}[Three-way cut coordinates]
@@ -615,11 +572,9 @@ depend on the common values there.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:supported_product_decomposition}
-    An operator supported on $D$ has matrix elements that depend only on the
-    configurations on $D$ and vanish unless the two configurations agree off
-    $D$. For $D\subseteq B$ this gives $M\otimes1$ with $M$ the slice at any
-    fixed $z_0$, and for $D$ disjoint from $A$ it gives $1\otimes K$ with $K$
-    the slice at any fixed $x_0$. For an operator $X$ of the first kind, for instance,
+    The matrix elements of an operator supported on $D$ depend only on the configurations on $D$, and vanish
+    unless the two configurations agree off $D$. So let $M$ be the slice at any $z_0$ and $K$ that at any $x_0$.
+    For an operator $X$ supported inside $B$, for instance,
     \begin{tnmath}
         \[
             \tn[up={A,B\setminus A,B^{\mathrm c}}]{ X : wide=3 & & }
@@ -693,14 +648,10 @@ depend on the common values there.
     commutes with $\rho_{\psi,D}$.
 \end{lemma}
 \begin{proof}\leanok
-    Differentiating along $\mathrm e^{tB}K\mathrm e^{-tB}$ with $B^*=-B$ gives
-    $\operatorname{Re}\langle\psi,A(BK-KB)w'\rangle=0$. Since
-    $BK-KB=(B-KBK^{-1})K$, the descending trace argument of
-    Lemma~\ref{lem:local_lift} removes the outer filters, and the expectation
-    of $B$ is imaginary. Hence $\operatorname{Re}\Tr(K^{-1}\rho KB)=0$ for every
-    skew-Hermitian $B$, so $K^{-1}\rho K$ is Hermitian, that is,
-    $K^{-1}\rho K=K\rho K^{-1}$. Hence $\rho$ commutes with $K^2$, and so with its
-    positive square root $K$.
+    Differentiate along $\mathrm e^{tB}K\mathrm e^{-tB}$ with $B^*=-B$. As $BK-KB=(B-KBK^{-1})K$, the descending
+    trace argument of Lemma~\ref{lem:local_lift} removes the outer filters, and the expectation of $B$ is
+    imaginary, so $\operatorname{Re}\Tr(K^{-1}\rho KB)=0$ for all $B$. Hence $K^{-1}\rho K=K\rho K^{-1}$, and
+    $\rho$ commutes with $K^2$ and $K$.
 \end{proof}
 
 \begin{lemma}[Simultaneous diagonalization]
@@ -734,12 +685,9 @@ depend on the common values there.
     positive $q_i,q_k$.
 \end{lemma}
 \begin{proof}\leanok
-    Moving mass from coordinate $i$ to coordinate $k$ is feasible for small
-    $t>0$. Its first-order effect on the squared output norm is
-    $a\operatorname{Re}\Tr\rho G$ with $G=U\operatorname{diag}(v/x)U^*$, after
-    the descending trace argument, and equals $a(q_k/x_k-q_i/x_i)$. The
-    floor-constrained optimality condition and the contraction of a common
-    floor give the rest.
+    For $x_i>f$ mass may move from $i$ to $k$, which by the descending trace argument changes the squared
+    output norm to first order by $a\operatorname{Re}\Tr\rho G=a(q_k/x_k-q_i/x_i)$ with
+    $G=U\operatorname{diag}(v/x)U^*$. Use optimality under the floor and the contraction of a common floor.
 \end{proof}
 
 \begin{theorem}[Conjugation by a filter commuting with the marginal]
@@ -784,16 +732,10 @@ depend on the common values there.
     $\ell=\log(\mathrm e d)$.
 \end{theorem}
 \begin{proof}\leanok
-    Transport by $U^*\otimes1$ to the Schmidt coordinates and apply
-    Lemma~\ref{lem:filter_conjugation}. For disjoint supports, both operators
-    are of the forms $A\otimes1$ and $1\otimes B$ across the same cut.
-
     \uses{lem:strip_quadratic, lem:supported_product_decomposition,
         lem:sites_supported_commute}
-    In the common eigenbasis, write the rows of
-    $(U^*\otimes I)\varphi$ as $\sqrt{p_i}\,\omega_i$. The nonzero
-    $\omega_i$ are orthonormal. Clipping and
-    $a|\operatorname{Re}z|\le1$ give
+    Write the rows of $(U^*\otimes I)\varphi$ as $\sqrt{p_i}\,\omega_i$, with orthonormal $\omega_i$ for
+    $p_i>0$. For $a|\operatorname{Re}z|\le1$ and $p_i,p_k>0$ clipping gives
     \begin{align*}
         \sqrt{p_ip_k}\,
         \exp\bigl(\operatorname{Re}z(\log l_i-\log l_k)\bigr)
@@ -801,28 +743,19 @@ depend on the common values there.
         \exp\bigl(\tfrac12|\log p_i-\log p_k|\bigr) \\
          & =\max\{p_i,p_k\}\le p_i+p_k
     \end{align*}
-    for positive $p_i,p_k$. If either probability vanishes, its
-    Schmidt row vanishes. The weighted row and column estimate in
-    Lemma~\ref{lem:filter_conjugation} therefore bounds a product term by
-    $2\|c_r\|\|d_r\|$ throughout this strip. Summing proves the asserted
-    bound for $g$. On the imaginary axis $L^{\mathrm iy}$ is unitary, and
-    Hermiticity gives $g(-x)=\overline{g(x)}$ for real $x$.
+    so by Lemma~\ref{lem:filter_conjugation} a product term is at most $2\|c_r\|\|d_r\|\le2c_0$. On the
+    imaginary axis $L^{\mathrm iy}$ is unitary, and $g(-x)=\overline{g(x)}$ for real $x$.
 
-    If $a=0$, clipping makes the filter eigenvalues equal on the positive
-    marginal support, so $g$ is constant. If $N=0$, then $X=0$. Otherwise,
-    for $a>0$ put $f(w)=g(4w/a)$. On
-    $|\operatorname{Re}w|\le1/4$ one has $|f(w)|\le2Nc_0$, while
-    $|f(\mathrm iy)|\le c_0$. Lemma~\ref{lem:strip_quadratic}, with
-    $m=2N$ and $x=a/4$, gives
+    If $a=0$, $g$ is constant. For $a>0$, $f(w)=g(4w/a)$ satisfies $|f(w)|\le2Nc_0$ for
+    $|\operatorname{Re}w|\le1/4$ and $|f(\mathrm iy)|\le c_0$, so Lemma~\ref{lem:strip_quadratic} with $m=2N$
+    and $x=a/4\le1/(8\ell)$ gives
     \begin{align*}
         \bigl|\operatorname{Re}\bigl(g(1)-g(0)\bigr)\bigr|
          & \le128\mathrm e\,c_0\ell^2(a/4)^2
         =8\mathrm e\,c_0\ell^2a^2.
     \end{align*}
-    The smallness condition ensures $a/4\le1/(8\ell)$. Finally,
-    $N\le d^2$ and $d\ge1$ imply
-    $\log(2N)\le2\log(\mathrm e d)$; the supported decomposition is
-    Lemma~\ref{lem:supported_product_decomposition}.
+    For supported terms Lemma~\ref{lem:supported_product_decomposition} gives $N\le d^2$ and
+    $\log(2N)\le2\log(\mathrm e d)$.
 \end{proof}
 
 \begin{proposition}[Stationary filters are clipped]
@@ -847,12 +780,9 @@ depend on the common values there.
     $|\log(l_i/l_k)|\le\frac a2|\log(q_i/q_k)|$ for positive $q_i,q_k$.
 \end{proposition}
 \begin{proof}\leanok
-    Unitary conjugation preserves feasibility, so Lemma~\ref{lem:filter_stationarity}
-    gives commutation. In a common eigenbasis the eigenvalues of $K$ are
-    $x^{a/2}$ with $x\ge f$, $\sum x=1$: comparing the traces of functions of $K$
-    in the two bases, the indicator of an eigenvalue shows that it is some
-    $y_j^{a/2}$, and the power $2/a$ gives $\sum x=\sum y$. Moreover diagonal variations in that basis are feasible.
-    Lemma~\ref{lem:filter_clipping} applies with $\sum q=\lVert\psi\rVert^2>0$.
+    Unitary conjugation preserves feasibility, so Lemma~\ref{lem:filter_stationarity} gives commutation. In a
+    common eigenbasis $K$ has eigenvalues $x^{a/2}$ with $x\ge f$ and $\sum x=\Tr K^{2/a}=1$, and diagonal
+    variations are feasible. Apply Lemma~\ref{lem:filter_clipping}, with $\sum q=\lVert\psi\rVert^2>0$.
 \end{proof}
 
 \begin{theorem}[Positivity of feasible filters]
@@ -888,11 +818,9 @@ depend on the common values there.
     its eigenvector unitary, then
     $A=U\operatorname{diag}(\lambda_i)U^*$.
 \end{theorem}
-\begin{proof}
-    \leanok
-    The spectral theorem gives the decomposition. Functional calculus
-    applies $g$ to the diagonal entries; cyclicity of the trace removes
-    the unitary conjugation and leaves the sum of those entries.
+\begin{proof}\leanok
+    By the spectral theorem and functional calculus $g(A)=U\operatorname{diag}(g(\lambda_i))U^*$; the trace is
+    cyclic.
 \end{proof}
 
 \begin{theorem}[Trace normalization of feasible filters]
@@ -909,22 +837,12 @@ depend on the common values there.
     eigenvalues $\lambda_i$, feasibility holds if and only if
     $\sum_i\lambda_i^{2/a}=1$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:feasible_filter_posSemidef, prop:stationary_filter_clipped,
         thm:hermitian_spectral_trace}
-    For a representation in~(\ref{eq:feasible_filter_coordinates}) with
-    $f=0$, positivity follows from
-    Theorem~\ref{thm:feasible_filter_posSemidef}. Compute the trace in
-    the basis given by $U$. Since $a>0$, the identity
-    $(y_i^{a/2})^{2/a}=y_i$ holds even when $y_i=0$, so the trace is
-    $\sum_i y_i=1$.
-
-    Conversely, diagonalize $K\ge0$ and put $y_i=\lambda_i^{2/a}$.
-    The trace condition gives $\sum_i y_i=1$, while $y_i\ge0$ and
-    $y_i^{a/2}=\lambda_i$. This reconstructs
-    (\ref{eq:feasible_filter_coordinates}) at floor zero. The same
-    trace computation gives the eigenvalue formulation.
+    In~(\ref{eq:feasible_filter_coordinates}) with $f=0$, $K\ge0$ by
+    Theorem~\ref{thm:feasible_filter_posSemidef}, and $\Tr K^{2/a}=\sum_i(y_i^{a/2})^{2/a}=\sum_iy_i=1$, also
+    if some $y_i=0$. Conversely, diagonalize $K\ge0$ and take $y_i=\lambda_i^{2/a}$.
 \end{proof}
 
 This is the trace normalization of the companion filter construction of
@@ -941,12 +859,8 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
     arbitrary real numbers. Reindexing both matrix indices by $e$
     preserves feasibility at floor $f$ and weight $a$ in both directions.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Transport $U$ by the same row and column bijection and replace the
-    weights by $y\circ e^{-1}$. Matrix multiplication, adjoints, the
-    identity, and the sum of the weights are preserved. The inverse
-    bijection gives the converse.
+\begin{proof}\leanok
+    Reindex the rows and columns of $U$ and take the weights $y\circ e^{-1}$; for the converse use $e^{-1}$.
 \end{proof}
 
 \begin{theorem}[Selected regional matrix products]
@@ -982,12 +896,9 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
     also satisfies $\|T\Omega\|=\|\Omega\|$ by
     Lemma~\ref{lem:sites-regional-relabel}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:sites-regional-relabel}
-    Changing variables in the finite matrix-vector sum gives the first
-    identity. The configuration bijection acts on Euclidean space as
-    a permutation isometry, which gives the norm identity.
+    Change variables in the finite sum. The configuration bijection acts as a permutation isometry.
 \end{proof}
 
 \begin{theorem}[Successive matrix actions]
@@ -1002,12 +913,9 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
     $\psi_m=M_{m-1}\cdots M_0\Omega$. In particular, successive applications
     of the local lifts $L_j$ give their product in decreasing index order.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:selected_filter_product}
-    Induction on the list uses $\psi_{j+1}=M_j\psi_j$ and associativity of
-    matrix action. Appending the first applied factor on the right of
-    the remaining reversed product preserves the order of all factors.
+    Induct on $m$, by associativity; the factor applied first stands on the right.
 \end{proof}
 
 \begin{theorem}[Ordered local products under site bijections]
@@ -1032,10 +940,9 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
     \end{align}
     Here $0^{-1}=0$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:coordinate_matrix_action, thm:selected_filter_product}
-    With $T=U_{D_j}\otimes U_{D_j^{\mathrm c}}$ the first identity is
+    With $T=U_{D_j}\otimes U_{D_j^{\mathrm c}}$
     \begin{tnmath}
         \[
             TL_j=\tn[down={D_j,D_j^{\mathrm c}}]{ U_{D_j} & U_{D_j^{\mathrm c}} \\ K_j & | }
@@ -1043,9 +950,7 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
             =\tn[down={D_j,D_j^{\mathrm c}}]{ K'_j & | \\ U_{D_j} & U_{D_j^{\mathrm c}} }=L'_jT\,.
         \]
     \end{tnmath}
-    Hence $TA=A'T$ for the ordered products. Since $T$ preserves
-    norms and scalar multiplication, it also preserves normalization,
-    even when the output vanishes.
+    So $TA=A'T$, and $T$ preserves norms and scalar multiples.
 \end{proof}
 
 \begin{theorem}[Global comparison under site bijections]
@@ -1062,14 +967,10 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
     for $K'$ and $T\Omega$ against every feasible family on the regions
     $D'_j$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:filter_output_relabel, thm:feasible_filter_reindex}
-    The regional bijections preserve feasibility and the norm of every
-    ordered output. Every competitor on the target regions is the image
-    of its inverse-reindexed family. Applying the inequality to that
-    family proves one direction, and reindexing a source competitor
-    proves the other.
+    Reindexing preserves feasibility and output norms, and by the inverse bijection every competitor on either
+    side is an image.
 \end{proof}
 
 % These are generic matrix identities for the ascending application convention
@@ -1096,9 +997,8 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
     \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
-    Descending induction on $j$: the outer filters form a descending chain by
-    the induction hypothesis, and replacing $K_j$ alone keeps the product
-    feasible, so Proposition~\ref{prop:stationary_filter_clipped} applies.
+    By descending induction on $j$ the outer filters satisfy the hypotheses of
+    Proposition~\ref{prop:stationary_filter_clipped}; $K_j$ alone may be varied.
 \end{proof}
 
 \begin{proposition}[Existence of an optimal nested product]
@@ -1117,11 +1017,8 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
     vector.
 \end{proposition}
 \begin{proof}\leanok
-    The feasible filters are the continuous image of the product of the compact
-    unitary group and the compact floored simplex, and the uniform filter is
-    feasible. The norm is continuous in the filters, so it attains its maximum
-    on the compact product of the feasible sets. Feasible filters with positive
-    floors are positive definite, hence invertible, and so is their product.
+    The feasible filters are the continuous image of a nonempty compact set, unitary group times floored
+    simplex, and the norm is continuous. With positive floors they are positive definite, hence invertible.
 \end{proof}
 
 \begin{lemma}[The nested product around one interaction term]
@@ -1146,10 +1043,8 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    A region contained in $D_j$ does not contain $S$, and a region containing $D_j$ meets $S$;
-    since neither splits $S$, the first is disjoint from $S$ and the second contains it. Filters
-    on regions disjoint from $S$ commute with $X$. For three regions and $j=1$, on
-    the same four groups of sites as in Theorem~\ref{thm:all_filters_clipped},
+    As they do not split $S$, the regions before $D_j$ miss $S$, so their filters commute with $X$, and those
+    after it contain $S$. For three regions and $j=1$, on the sites of Theorem~\ref{thm:all_filters_clipped},
     \begin{tnmath}
         \[
             KXK^{-1}=\tn{ K_2 : wide=3 & & & | \\ K_1 : wide=2 & & | & | \\ K_0 & | & | & | \\ | & X : wide=2 & & | \\ K_0^{-1} & | & | & | \\ K_1^{-1} : wide=2 & & | & | \\ K_2^{-1} : wide=3 & & & | }
@@ -1177,12 +1072,10 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
     The area-law manuscript has $\kappa=4$ and $a_j\le\tfrac12$.
 \end{theorem}
 \begin{proof}\leanok
-    Since $KHK^{-1}\varphi=E_0\varphi$, the left side is the sum over $i$ of
-    $\Re\bigl(\langle\varphi,h_i\varphi\rangle-\langle\varphi,Kh_iK^{-1}\varphi\rangle\bigr)$.
-    By Theorem~\ref{thm:all_filters_clipped} every filter commutes with the regional state of
-    $\varphi$ and is clipped relative to it, so Theorem~\ref{thm:patch_sharp_chain} bounds each
-    term by $\sum_ja_j^2d_{S_i\cap D_j}^2c_0$. Bound this by $\sum_j\kappa a_j^2d_{S_i}^2c_0$ and
-    exchange the two sums.
+    As $KHK^{-1}\varphi=E_0\varphi$, the left side is
+    $\sum_i\Re\bigl(\langle\varphi,h_i\varphi\rangle-\langle\varphi,Kh_iK^{-1}\varphi\rangle\bigr)$. By
+    Theorem~\ref{thm:all_filters_clipped} Theorem~\ref{thm:patch_sharp_chain} applies, and bounds the $i$-th
+    term by the sum of $a_j^2d_{S_i\cap D_j}^2c_0\le\kappa a_j^2d_{S_i}^2c_0$ over the $D_j$ that split $S_i$.
 \end{proof}
 
 \begin{lemma}[One step of the first norm comparison]
@@ -1259,13 +1152,10 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
     the local energy coefficient of
     \href{https://github.com/LionSR/TNLean/blob/67ea93e29f7c088f766b271208a2fde4cccf04a6/docs/notes/one_dimensional_note/part1_arealaw.tex#L711-L734}{Remark~6.3 of the one-dimensional note}.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:chain_energy,thm:filter_max_logarithmic_energy}
-    Theorems~\ref{thm:chain_energy} and~\ref{thm:filter_max_logarithmic_energy} bound the energy of
-    a maximizing prefix of length $k$ by the corresponding sum over $j<k$. Every summand is
-    nonnegative, since $\lVert h_i\rVert\le c_0$ gives $c_0\ge0$ as soon as there is a term, so
-    the sum over $j<k$ is at most the sum over $j<m$.
+    Theorems~\ref{thm:chain_energy} and~\ref{thm:filter_max_logarithmic_energy} bound the energy at length $k$
+    by the sum over $j<k$, whose terms are nonnegative, as $c_0\ge\lVert h_i\rVert$.
 \end{proof}
 
 \begin{theorem}[The first norm comparison]
@@ -1295,14 +1185,11 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
     \end{align}
     The real square root is zero on nonpositive arguments.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:prefix_step,prop:filter_maximizer}
-    Choose a maximizing family of length $k+1$ and normalize its output, which is nonzero because
-    the floors are positive. Its energy is at most $E_0+E$ by hypothesis, so
-    the gap gives squared overlap at least $1-E/\Delta$ with $\Omega$,
-    and Lemma~\ref{lem:prefix_step} gives the successor inequality.
-    Iterate it using $x_j\ge0$ and $N_0=1$.
+    As the floors are positive, a maximizing family of length $k+1$ has nonzero output. By the energy bound and
+    the gap its normalization has squared overlap at least $1-E/\Delta$ with $\Omega$. Apply
+    Lemma~\ref{lem:prefix_step} and iterate from $N_0=1$.
 \end{proof}
 
 \begin{theorem}[The first norm comparison at floor zero]
@@ -1327,16 +1214,11 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
         \le\prod_{j=0}^{m-1}x_j.\notag
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:first_norm_comparison}
-    Since $\Omega\ne0$, each $r_j=\dim\mathcal H_{D_j}$ is positive.
-    For $0<\delta<1$, replace the
-    spectral parameters $y_{j,r}$ by $(1-\delta)y_{j,r}+\delta/r_j$.
-    The resulting filters are feasible at floors $\delta/r_j$ and converge
-    to $K_j$. Neither $E$ nor the bounds $x_j$ depend on $\delta$.
-    Apply Theorem~\ref{thm:first_norm_comparison} and pass to the limit
-    using continuity of the product and its norm.
+    Let $r_j=\dim\mathcal H_{D_j}$. With $(1-\delta)y_{j,r}+\delta/r_j$ for $y_{j,r}$, $0<\delta<1$, the
+    filters are feasible at floors $\delta/r_j$ and converge to $K_j$. Apply
+    Theorem~\ref{thm:first_norm_comparison}, where $E$ and $x_j$ do not depend on $\delta$.
 \end{proof}
 
 \begin{theorem}[Closed conditions for maximizing filters]
@@ -1353,14 +1235,9 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
 \end{theorem}
 \begin{proof}\leanok
     \uses{prop:filter_maximizer,thm:zero_floor_comparison,thm:buffer_discount}
-    Positive-floor feasible families belong to the compact set of
-    zero-floor feasible families. Choose $\delta_k=1/(2(k+1))$ and a
-    convergent subsequence of the corresponding maximizers. Closedness
-    preserves the stated condition. Every family at a fixed positive
-    floor is admissible along a sufficiently late part of the subsequence,
-    so continuity bounds its output norm by the limiting norm.
-    Approximation by positive-floor families gives the same comparison
-    at floor zero.
+    Take maximizers in the closed set for $\delta_k=1/(2(k+1))$. The floor-zero families are compact, so a
+    subsequence converges, within the closed set. Families with positive floors are eventually admissible, so
+    the limit dominates them and, by approximation, those of floor zero.
 \end{proof}
 
 \begin{lemma}[Nonzero output from norm dominance]
@@ -1375,10 +1252,7 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
 \end{lemma}
 \begin{proof}\leanok
     \uses{prop:filter_maximizer,thm:buffer_discount}
-    The uniform family is feasible at floors $1/(2d_j)$, where
-    $d_j=\dim\mathcal H_{D_j}$, and its product is invertible.
-    Its output on $\Omega$ has positive norm, which is a lower bound
-    for the output norm of the given family.
+    The uniform family is feasible with invertible product, so its output has positive norm.
 \end{proof}
 
 \begin{lemma}[Trial filters on a disjoint union]
@@ -1401,9 +1275,8 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:sites_place, lem:sites-regional-union}
-    On a disjoint union the lift of $A\otimes B$ is the product of the lifts of $A$ and of $B$.
-    The projection $P_i$ commutes with the filters on the $T_j$, is idempotent, and does not
-    increase norms. For two regions $T_0\subseteq T_1$ the lifts of $M_0$ and $M_1$ satisfy
+    Lifts on a disjoint union multiply, and $P_i$ commutes with the filters on the $T_j$ and does not increase
+    norms. For $T_0\subseteq T_1$
     \begin{tnmath}
         \[
             \tn[up={X,T_0,T_1\setminus T_0,}]{ P_i & M_1 : wide=2 & & | \\ P_i & M_0 & | & | \\ \Omega : wide=4 & & & }
@@ -1433,13 +1306,11 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
     $\sum_{j<k}\Re\langle\xi,\log M_j\,\xi\rangle\le\log B$.
 \end{theorem}
 \begin{proof}\leanok
-    The function $F(z)=M_{k-1}^z\cdots M_0^z\xi$ is entire and bounded on the strip
-    $0\le\Re z\le1$. On $\Re z=0$ every factor is unitary. On $\Re z=1$ the identity
-    $M_{k-1}^{1+iy}\cdots M_0^{1+iy}=(U_{k-1}\cdots U_0)(V_{k-2}^*M_{k-1}V_{k-2})\cdots M_0$,
-    with $U_j=M_j^{iy}$ and $V_j=U_j\cdots U_0$, writes $F(1+iy)$ as a unitary applied to a
-    nested product of unitary conjugates. The three-lines theorem gives $\lVert F(x)\rVert\le
-        B^x$. Since $F(0)=\xi$, the one-sided derivative of $\lVert F(x)\rVert^2-B^{2x}$ at $x=0$
-    is nonpositive, which is the second claim.
+    The function $F(z)=M_{k-1}^z\cdots M_0^z\xi$ is entire and bounded for $0\le\Re z\le1$, and unitary factors
+    give $\lVert F(iy)\rVert=1$. With $U_j=M_j^{iy}$ and $V_j=U_j\cdots U_0$,
+    $M_{k-1}^{1+iy}\cdots M_0^{1+iy}=(U_{k-1}\cdots U_0)(V_{k-2}^*M_{k-1}V_{k-2})\cdots M_0$, so
+    $\lVert F(1+iy)\rVert\le B$. By the three-lines theorem $\lVert F(x)\rVert\le B^x$, with equality at $x=0$;
+    differentiate $\lVert F(x)\rVert^2-B^{2x}$ there.
 \end{proof}
 
 \begin{theorem}[Strong subadditivity for regions]
@@ -1521,25 +1392,20 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
     This is the pair of norm comparisons and the strong-subadditivity
     argument of \cite[Lemma~3.2]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:zero_floor_comparison,lem:region_filter_norm,lem:trial_filters,
         thm:filter_three_lines,thm:region_ssa}
-    Theorem~\ref{thm:zero_floor_comparison} and
-    Lemma~\ref{lem:region_filter_norm} bound every feasible product at
-    floor zero by $B=\prod_{j<m}x_j/(\sqrt{1-E/\Delta})^m$, where the
-    positive numbers $x_j$ satisfy $x_j^2=\exp(-a_jS(D_j)+1024\mathrm e\vartheta\mathcal B_ja_j^2)$.
-    Schmidt pinning, the trial filters and the three-lines argument give
-    $-2\log B\le S(X)+\sum_{j<m}a_jS(T_j)$. On the other hand,
+    By Theorem~\ref{thm:zero_floor_comparison} and Lemma~\ref{lem:region_filter_norm} every feasible product at
+    floor zero is at most $B=\prod_{j<m}x_j/(\sqrt{1-E/\Delta})^m$ with
+    $x_j^2=\exp(-a_jS(D_j)+1024\mathrm e\vartheta\mathcal B_ja_j^2)$, so
     \begin{align}
         2\log B=-\sum_{j=0}^{m-1}a_jS(D_j)
         +1024\mathrm e\vartheta\sum_{j=0}^{m-1}\mathcal B_ja_j^2
         -m\log(1-E/\Delta).\notag
     \end{align}
-    Combining these inequalities gives the weighted estimate without a
-    total-mass assumption. Strong subadditivity gives
-    $S(X\mid T')\le S(X\mid T_j)$; multiplication by $a_j>0$ and summation
-    give the full discount when the total mass is two.
+    Schmidt pinning, the trial filters and the three-lines argument give
+    $-2\log B\le S(X)+\sum_{j<m}a_jS(T_j)$. Add these. At last, $S(X\mid T')\le S(X\mid T_j)$ by strong
+    subadditivity.
 \end{proof}
 
 \begin{corollary}[The buffered discount with explicit energy budgets]
@@ -1564,13 +1430,10 @@ matrix in dimension two is feasible, but its zeroth power has trace two.
     \end{align*}
     The first budget with $\kappa=4$ is that of \cite[Lemma~3.2]{OpenAI2026AreaLaw}.
 \end{corollary}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:buffer_discount,lem:prefix_energy_budgets}
-    Either budget gives the energy bound for the maximizing prefixes by
-    Lemma~\ref{lem:prefix_energy_budgets}. For the second one, write $\ell_i=\log(\mathrm e d_i)$:
-    the admissibility condition and $\ell_i^2\le\mathcal B_j$ for $i\in\mathcal C_j$ give
-    $32a_j\ell_i\le1-a_j$, hence $2a_j\ell_i\le1$.
+    Apply Lemma~\ref{lem:prefix_energy_budgets}. For the second budget, with $\ell_i=\log(\mathrm e d_i)$, the
+    admissibility condition and $\ell_i^2\le\mathcal B_j$ give $32a_j\ell_i\le1-a_j$, hence $2a_j\ell_i\le1$.
 \end{proof}
 
 \subsubsection{Sharp one-crossing estimate for polynomial patches}
@@ -1596,12 +1459,8 @@ from the same Hermitian pairing and weighted row and column bounds.
     \end{align*}
 \end{theorem}
 \begin{proof}\leanok
-    In the power series after its constant term, every exponent is at
-    least two, so $a^{2k}\le a^2$ for $k\ge1$. For positive $p,q$, set
-    $z=(\log p-\log q)/2$. The clipping condition and monotonicity of
-    $\cosh$ in the absolute value of its argument give the bound, using
-    $\sqrt{pq}\cosh z=(p+q)/2$. If $a<0$, the clipping condition forces
-    $t=0$. If either probability vanishes, the left side vanishes.
+    In the power series $a^{2k}\le a^2$ for $k\ge1$. For $p,q>0$ and $z=(\log p-\log q)/2$ use $|t|\le a|z|$ and
+    $\sqrt{pq}\cosh z=(p+q)/2$; if $a<0$, then $t=0$. For $pq=0$ the left side vanishes.
 \end{proof}
 
 \begin{theorem}[Inside-support matrix-unit count]
@@ -1631,9 +1490,7 @@ from the same Hermitian pairing and weighted row and column bounds.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:bipartite_operator_schmidt_rank}
-    Without the norm bounds, the sum is an operator-Schmidt decomposition of
-    $X$ with at most $N$ summands, and the operator-Schmidt rank is at most
-    the number of summands of any such decomposition.
+    This is an operator-Schmidt decomposition of $X$ with at most $N$ summands.
 \end{proof}
 
 \begin{theorem}[Operator-Schmidt rank from designated supports]
@@ -1656,14 +1513,10 @@ from the same Hermitian pairing and weighted row and column bounds.
     \uses{def:bipartite_operator_schmidt_rank,
         lem:patch_inside_decomposition, lem:supported_product_decomposition,
         lem:product_decomposition_operator_schmidt_rank}
-    If the global configuration space is empty, $T=0$ and its
-    operator-Schmidt rank is zero. Otherwise, choose one configuration.
-    Theorem~\ref{lem:patch_inside_decomposition} supplies a product
-    decomposition with at most $(\prod_{v\in S\cap B}n_v)^2$ terms, and
-    Lemma~\ref{lem:product_decomposition_operator_schmidt_rank} gives the
-    first conclusion. For one-sided support,
-    Lemma~\ref{lem:supported_product_decomposition} writes $T$ as
-    $U\otimes1$ or $1\otimes W$, each a one-term decomposition.
+    Without configurations $T=0$. Otherwise Theorem~\ref{lem:patch_inside_decomposition} gives at most
+    $(\prod_{v\in S\cap B}n_v)^2$ products; use Lemma~\ref{lem:product_decomposition_operator_schmidt_rank}.
+    For one-sided support $T$ is $U\otimes1$ or $1\otimes W$ by
+    Lemma~\ref{lem:supported_product_decomposition}.
 \end{proof}
 
 \begin{theorem}[Operator-Schmidt rank of an ordered local product]
@@ -1696,15 +1549,10 @@ from the same Hermitian pairing and weighted row and column bounds.
 \begin{proof}\leanok
     \uses{thm:supported_operator_schmidt_rank,
         thm:operator_schmidt_rank_algebra}
-    Induct on the ordered word. The identity is supported on the empty
-    set, so its rank is at most one. For a nonempty word, the change to
-    cut coordinates preserves multiplication of the first letter by the
-    remaining ordered product.
-    Theorem~\ref{thm:supported_operator_schmidt_rank} bounds the first operator by
-    $q^{2|X_t\cap B|}$ if it crosses the cut, and by one otherwise.
-    Multiply this bound with the induction hypothesis using
-    Theorem~\ref{thm:operator_schmidt_rank_algebra}. The powers combine by
-    addition of the exponents, including when $q=0$.
+    Induct on the word; the identity has rank at most one. By
+    Theorem~\ref{thm:supported_operator_schmidt_rank} the first letter has rank at most $q^{2|X_t\cap B|}$ if it
+    crosses the cut and at most one otherwise. Multiply with the induction hypothesis
+    (Theorem~\ref{thm:operator_schmidt_rank_algebra}).
 \end{proof}
 
 \begin{theorem}[Sharp clipped conjugation]
@@ -1730,10 +1578,8 @@ from the same Hermitian pairing and weighted row and column bounds.
 \begin{proof}\leanok
     \uses{lem:patch_cosh_scaling, lem:filter_conjugation,
         lem:patch_inside_decomposition}
-    Use the coefficient $a^2(p_i+p_k)/2$ in the Hermitian pairing.
-    The weighted row and column estimate contributes the factor two.
-    Unitary transport gives the common-basis statement. For supported
-    operators use the matrix-unit decomposition just proved.
+    In the common basis use the coefficient $a^2(p_i+p_k)/2$ in the Hermitian pairing; the weighted row and
+    column estimate gives a factor two.
 \end{proof}
 
 \begin{theorem}[A single crossing in a nested chain]
@@ -1756,10 +1602,8 @@ from the same Hermitian pairing and weighted row and column bounds.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:chain_term_conjugation, thm:patch_sharp_conjugation}
-    Filters outside the crossing region drop out by the descending
-    trace identity; filters inside it have disjoint support and commute
-    with $X$. Apply the sharp supported bound to the remaining filter.
-    If there is no crossing, the expectation difference is zero.
+    Outer filters drop out by the descending trace identity, and inner ones commute with $X$ by disjointness.
+    Apply Theorem~\ref{thm:patch_sharp_conjugation} to the crossing filter, if any.
 \end{proof}
 
 \begin{theorem}[Logarithmic cost of one splitting filter]
@@ -1801,20 +1645,12 @@ from the same Hermitian pairing and weighted row and column bounds.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:filter_energy_term, lem:patch_inside_decomposition}
-    The existence of the unit vector implies $n_v\ge1$ at every site,
-    so $d_S\ge1$ and $\ell_S\ge1$. By
-    Theorem~\ref{lem:patch_inside_decomposition}, the operator in cut
-    coordinates has a product decomposition with
-    $N\le d_{S\cap B}^2\le d_S^2$ terms and product norms at most
-    $c_0$. Hence
+    As $\varphi$ exists, $n_v\ge1$ and $\ell_S\ge1$. By Theorem~\ref{lem:patch_inside_decomposition} $X$ is in
+    cut coordinates a sum of $N\le d_{S\cap B}^2\le d_S^2$ products of norm at most $c_0$, so
     \begin{align*}
         \log(2N)\le2\log(\mathrm e d_S)=2\ell_S;
     \end{align*}
-    if $N=0$, the operator vanishes and the conclusion is immediate.
-    Relabelling tensor coordinates preserves the operator norm and
-    the expectation. The logarithmic estimate of
-    Theorem~\ref{thm:filter_energy_term}, applied to the common
-    eigenbasis of the filter and the marginal, gives the result.
+    if $N=0$, then $X=0$. Apply Theorem~\ref{thm:filter_energy_term} in the common eigenbasis.
 \end{proof}
 
 \begin{theorem}[Logarithmic cost of a single crossing in a nested chain]
@@ -1853,16 +1689,10 @@ from the same Hermitian pairing and weighted row and column bounds.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:split_filter_conjugation_logarithmic, lem:local_lift}
-    If $j\in\mathcal J_S$, nesting and the single-crossing assumption
-    imply that every earlier region is disjoint from $S$ and every
-    later region contains $S$. The earlier filters commute with $X$.
-    The later filters commute with their marginals, and the
-    trace identity of Lemma~\ref{lem:local_lift} removes them from
-    the expectation, starting with the outermost filter. The remaining
-    expectation difference is the conjugation by $\widehat K_j$.
-    Apply Theorem~\ref{thm:split_filter_conjugation_logarithmic}.
-    If $\mathcal J_S$ is empty, the same disjoint-support and trace
-    identities leave the expectation unchanged, and the sum is zero.
+    Let $j\in\mathcal J_S$. By nesting the earlier regions miss $S$, so their filters commute with $X$; the
+    later ones contain $S$, and Lemma~\ref{lem:local_lift} removes their filters, outermost first. Apply
+    Theorem~\ref{thm:split_filter_conjugation_logarithmic} to $\widehat K_j$. If $\mathcal J_S=\varnothing$, all
+    filters disappear.
 \end{proof}
 
 \begin{theorem}[Sharp stationary-chain excitation energy]
@@ -1881,12 +1711,8 @@ from the same Hermitian pairing and weighted row and column bounds.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:patch_sharp_chain}
-    Expand the expectation difference as a sum over $i$, bound each
-    summand by its absolute value, and apply
-    Theorem~\ref{thm:patch_sharp_chain}. Interchange the finite sums to
-    group the interactions by their crossing region. The eigenvector
-    equation and unit normalization identify the conjugated expectation
-    with $E_0$.
+    As $\langle\phi,KHK^{-1}\phi\rangle=E_0$, the left side is the sum of the expectation differences for the
+    $h_i$. Apply Theorem~\ref{thm:patch_sharp_chain} and interchange the sums.
 \end{proof}
 
 \begin{theorem}[Logarithmic energy of a stationary nested product]
@@ -1929,17 +1755,10 @@ from the same Hermitian pairing and weighted row and column bounds.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:chain_term_conjugation_logarithmic}
-    Unit normalization and the conjugated eigenvector equation give
-    $\langle\varphi,KHK^{-1}\varphi\rangle=E_0$. Thus the energy
-    difference is the sum, over $i$, of the real expectation
-    differences for $h_i$. Bound each summand by its absolute value
-    and apply Theorem~\ref{thm:chain_term_conjugation_logarithmic}.
-    The smallness assumption applies precisely at the region that
-    splits $S_i$, if such a region exists. Interchanging the finite
-    sums gives the stated expression. The coefficient is that of
-    \href{https://github.com/LionSR/TNLean/blob/67ea93e29f7c088f766b271208a2fde4cccf04a6/docs/notes/one_dimensional_note/part1_arealaw.tex#L711-L734}{Remark~6.3 of the one-dimensional note};
-    the summation is the passage to the product energy in the
-    area-law manuscript, \texttt{02-initial.tex}, lines 407--441.
+    As $\langle\varphi,KHK^{-1}\varphi\rangle=E_0$, sum
+    Theorem~\ref{thm:chain_term_conjugation_logarithmic} over the $h_i$. The coefficient is that of
+    \href{https://github.com/LionSR/TNLean/blob/67ea93e29f7c088f766b271208a2fde4cccf04a6/docs/notes/one_dimensional_note/part1_arealaw.tex#L711-L734}{Remark~6.3 of the one-dimensional note},
+    the summation that of the area-law manuscript, \texttt{02-initial.tex}, lines 407--441.
 \end{proof}
 
 \begin{theorem}[Logarithmic energy of a maximizing nested product]
@@ -1983,20 +1802,10 @@ from the same Hermitian pairing and weighted row and column bounds.
 \begin{proof}\leanok
     \uses{prop:filter_maximizer, thm:all_filters_clipped,
         thm:chain_logarithmic_energy}
-    Positive floors make every $K_j$ invertible, so
-    Proposition~\ref{prop:filter_maximizer} gives $\psi\ne0$ and
-    $\varphi$ is a unit vector. Maximality gives marginal
-    commutation and common-basis clipping for $\psi$ by
-    Theorem~\ref{thm:all_filters_clipped}. Normalization multiplies
-    each marginal by the same positive scalar
-    $\lVert\psi\rVert^{-2}$. Commutation is preserved, and the
-    added constant in each logarithmic marginal eigenvalue cancels
-    in differences on the positive spectrum. The filters therefore
-    satisfy the same clipping inequalities relative to the
-    marginals of $\varphi$. The eigenvector equation gives
-    $KHK^{-1}\varphi=E_0\varphi$. Apply
-    Theorem~\ref{thm:chain_logarithmic_energy}. These are the
-    optimizer and normalization passages in the area-law manuscript,
+    By Proposition~\ref{prop:filter_maximizer} $\psi\ne0$. By Theorem~\ref{thm:all_filters_clipped} the filters
+    commute with the marginals of $\psi$ and are clipped, and so for $\varphi$, whose marginals differ by the
+    factor $\lVert\psi\rVert^{-2}$. As $KHK^{-1}\varphi=E_0\varphi$, apply
+    Theorem~\ref{thm:chain_logarithmic_energy}. This follows the area-law manuscript,
     \texttt{02-initial.tex}, lines 342--441.
 \end{proof}
 
@@ -2027,15 +1836,9 @@ from the same Hermitian pairing and weighted row and column bounds.
 \begin{proof}\leanok
     \uses{thm:all_filters_clipped,prop:stationary_filter_clipped,
         prop:filter_maximizer,thm:chain_energy,thm:patch_sharp_energy}
-    Positive floors make the output nonzero. Clipping and commutation
-    hold for every filter by Theorem~\ref{thm:all_filters_clipped} and
-    persist after normalization. The conjugated eigenvector equation is
-    $KHK^{-1}\phi=E_0\phi$, so Theorem~\ref{thm:patch_sharp_energy}
-    gives the upper bound with (\ref{eq:filter_inside_budget}).
-    Apply the same argument to $-h_i$ and eigenvalue $-E_0$.
-    The feasible family and its maximizing property are unchanged;
-    supports, Hermiticity and norm bounds are preserved. The second
-    inequality bounds the negative of the same energy difference.
+    Positive floors make the output nonzero. By Theorem~\ref{thm:all_filters_clipped} clipping and commutation
+    hold, also after normalization. As $KHK^{-1}\phi=E_0\phi$, Theorem~\ref{thm:patch_sharp_energy} gives the
+    upper bound with (\ref{eq:filter_inside_budget}), and with $-h_i$, $-E_0$ and the same family the lower one.
 \end{proof}
 
 \begin{theorem}[Sharp absolute energy without a positive floor]
@@ -2058,19 +1861,14 @@ from the same Hermitian pairing and weighted row and column bounds.
 \begin{proof}\leanok
     \uses{thm:filter_max_sharp_energy,thm:filter_zero_floor_closed_max,
         lem:filter_zero_floor_nonzero,prop:filter_maximizer}
-    At each positive floor, Theorem~\ref{thm:filter_max_sharp_energy}
-    gives, after multiplication by the squared output norm,
+    At positive floors Theorem~\ref{thm:filter_max_sharp_energy}, multiplied by $\lVert\psi\rVert^2$, gives
     \begin{align*}
         |\operatorname{Re}\langle\psi,H\psi\rangle-E_0\lVert\psi\rVert^2|
          & \le B_{\mathrm{in}}\lVert\psi\rVert^2.
     \end{align*}
-    The absolute homogeneous difference
-    is continuous in the filter matrices, including at zero output.
-    Its sublevel condition is therefore closed. Apply
-    Theorem~\ref{thm:filter_zero_floor_closed_max} to obtain a
-    maximizing family satisfying that condition.
-    Lemma~\ref{lem:filter_zero_floor_nonzero} proves nonvanishing,
-    after which division by the squared norm gives the normalized bound.
+    Both sides are continuous in the filters, so this condition is closed, and by
+    Theorem~\ref{thm:filter_zero_floor_closed_max} some maximizing family satisfies it. By
+    Lemma~\ref{lem:filter_zero_floor_nonzero} $\psi\ne0$; divide.
 \end{proof}
 
 \begin{theorem}[Two-sided operator Schmidt bounds from support]
@@ -2094,12 +1892,9 @@ from the same Hermitian pairing and weighted row and column bounds.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:supported_operator_schmidt_rank, thm:operator_schmidt_factor_exchange}
-    Complementary cut coordinates differ by exchange of the two
-    tensor factors followed by separate changes of coordinates
-    within them. Both operations preserve operator Schmidt rank.
-    Apply the existing support bound to $A$ and $A^c$. In uniform
-    dimension, the two exponents are $2|X\cap A|$ and
-    $2|X\setminus A|$; their minimum is at most $|X|$.
+    Complementary cut coordinates differ by the exchange of the tensor factors and coordinate changes within
+    them, which preserve the rank. Apply Theorem~\ref{thm:supported_operator_schmidt_rank} to $A$ and $A^c$,
+    with $\min\{2|X\cap A|,2|X\setminus A|\}\le|X|$.
 \end{proof}
 
 \begin{lemma}[A positive regional matrix for a supported operator]
@@ -2112,16 +1907,13 @@ from the same Hermitian pairing and weighted row and column bounds.
     that $X=K\otimes I$ and $\|K\|\le M$.
 \end{lemma}
 \begin{proof}\leanok
-    If a full configuration exists, fix its complementary coordinates
-    and restrict $X$ to the corresponding principal slice. This gives
-    $K\ge0$; restricting $X\le MI$ gives $K\le MI$ and hence its norm
-    bound. Designated support identifies its identity extension with
-    $X$: for the fixed configuration $z$ of $D^{\mathrm c}$,
+    Let $K$ be the principal slice of $X$ at a configuration $z$ of $D^{\mathrm c}$. As $0\le X\le MI$,
+    $0\le K\le MI$, and by the support of $X$
     \begin{tnmath}
         \[
             \tn[up=D]{ K }=\tn[up=D]{ | & \bar z \\ X : wide=2 & \\ | & z }\,,\qquad
             \tn[up={D,D^{\mathrm c}}]{ X : wide=2 & }=\tn[up={D,D^{\mathrm c}}]{ K & | }\,.
         \]
     \end{tnmath}
-    If there is no full configuration, take $K=0$.
+    Without configurations take $K=0$.
 \end{proof}

@@ -49,13 +49,12 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:coherent_resolution}
-    Continuity bounds the density on the compact unitary group. For $\rho\ge0$,
-    drawn for $k=3$,
+    The density is continuous on a compact group, hence bounded. For $\rho\ge0$, drawn for $k=3$,
     \begin{tnmath}
         \[ \operatorname{Tr}(\rho P_{\theta,k}) = \tn{ \bar\theta & \bar\theta & \bar\theta \\ \rho : wide=3 & & \\ \theta & \theta & \theta } = \langle\theta^{\otimes k},\rho\,\theta^{\otimes k}\rangle\ge0\,. \]
     \end{tnmath}
-    Change of measure gives (\ref{eq:replica_coherent_integral}). Taking $f=1$
-    and using $D_k\int P_{Ue_a,k}\,dH(U)=\Pi_k$ gives the mass statement.
+    Change measure for (\ref{eq:replica_coherent_integral}). For the mass use
+    $D_k\int P_{Ue_a,k}\,dH(U)=\Pi_k$.
 \end{proof}
 
 \begin{definition}[Fourier-weighted terminal measure]
@@ -113,14 +112,10 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:replica_coherent_measure_integral, lem:replica_transport_states}
-    Write $\sigma_{j,u}=\Phi_j^*(|M^{-iu}v\rangle\langle M^{-iu}v|)$. The function
-    $(W,U)\mapsto q_{\Phi_j^*(|Wv\rangle\langle Wv|)}(U)$ is continuous on
-    $U(\mathcal V^{\otimes k})\times U(\mathcal V)$, hence bounded. Since
-    $M^{-iu}$ is unitary and $\int m_{1/4}=1/2$, this bounds the absolute joint
-    density by an integrable function. The same argument includes a continuous
-    spherical symbol. Positivity of the actual terminal state removes the positive
-    part, and Fubini's theorem gives (\ref{eq:replica_fourier_integral}). For
-    nonzero terminal weight the trace of the state is one; at zero weight the
-    normalized derivative map is zero. Apply the coherent mass formula and
-    $\int m_{1/4}=1/2$.
+    Let $\sigma_{j,u}=\Phi_j^*(|M^{-iu}v\rangle\langle M^{-iu}v|)$. The function
+    $(W,U)\mapsto q_{\Phi_j^*(|Wv\rangle\langle Wv|)}(U)$ is continuous on the compact
+    $U(\mathcal V^{\otimes k})\times U(\mathcal V)$, hence bounded. As $M^{-iu}$ is unitary and
+    $\int m_{1/4}=1/2$, the joint density is integrable, and Fubini's theorem applies; the positive part drops
+    out, as $\sigma_{j,u}\ge0$. For the mass use Theorem~\ref{thm:replica_coherent_measure_integral}: the state
+    has trace one, or is zero at zero weight.
 \end{proof}

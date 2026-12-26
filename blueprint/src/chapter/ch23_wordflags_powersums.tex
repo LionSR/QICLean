@@ -12,18 +12,14 @@
     $\Lambda$ is empty.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    List the distinct entries of the two multisets as
-    $z_0,\ldots,z_{r-1}$, and let $b_j$ be the difference of their
-    multiplicities. For a threshold $N_0$ and each $0\leq i<r$,
+\begin{proof}\leanok
+    Let $z_0,\ldots,z_{r-1}$ be the distinct entries and $b_j$ the differences of their multiplicities. For a
+    threshold $N_0$ and $0\leq i<r$,
     \begin{align}
         \sum_{j=0}^{r-1}(b_jz_j^{N_0})z_j^i & = 0.
         \notag
     \end{align}
-    The Vandermonde matrix is invertible, so $b_jz_j^{N_0}=0$.
-    Since $z_j\neq0$, all multiplicities agree. Comparison with the empty
-    multiset proves the vanishing assertion.
+    The Vandermonde matrix is invertible and $z_j\neq0$, so $b_j=0$.
 \end{proof}
 
 \begin{lemma}[Power sums of modulus one]
@@ -35,15 +31,11 @@
     $|\mu_1|=1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_tail_weights}
-    For $L\geq1$,
-    $\sum_{k,l}(\mu_k\bar\mu_l)^L=\left|\sum_k\mu_k^L\right|^2=1$, so the
-    $n^2$ nonzero numbers $\mu_k\bar\mu_l$ have the power sums of the single
-    number $1$ at every positive exponent. By uniqueness of power sums on a
-    tail they coincide with $\{1\}$ as a multiset, so $n^2=1$. The case $L=1$
-    gives $|\mu_1|=1$.
+    As $\sum_{k,l}(\mu_k\bar\mu_l)^L=\left|\sum_k\mu_k^L\right|^2=1$ for $L\geq1$, the $n^2$ nonzero numbers
+    $\mu_k\bar\mu_l$ have the power sums of the single number $1$. So $n^2=1$ by
+    Lemma~\ref{thm:asym_tail_weights}, and $L=1$ gives $|\mu_1|=1$.
 \end{proof}
 
 \begin{lemma}[Nilpotency from vanishing trace powers]
@@ -54,11 +46,8 @@
     whose positive powers have vanishing trace, is nilpotent.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The characteristic polynomial is determined by the power sums of its
-    roots (Newton's identities), so vanishing trace powers force it to
-    equal $X^{\dim}$; the Cayley--Hamilton theorem then gives nilpotency.
+\begin{proof}\leanok
+    By Newton's identities the characteristic polynomial is $X^{\dim}$; apply the Cayley--Hamilton theorem.
 \end{proof}
 
 \begin{lemma}[Constant trace powers are integral]
@@ -71,16 +60,11 @@
     polynomial $p$, and $c$ is a nonnegative integer.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:asym_nilpotent_trace_powers}
-    The formula for $\tr p(N)$ holds for every power of $X$, hence for every
-    $p$ by linearity. For $p=(X^2-X)^k$ with $k>0$ both $p(0)$ and $p(1)$
-    vanish, so every positive power of $N^2-N$ has trace zero and its
-    characteristic polynomial is a power of $X$. By spectral mapping every
-    eigenvalue $\lambda$ of $N$ satisfies $\lambda^2=\lambda$, so
-    $c=\tr N$ is the number of eigenvalues equal to $1$, counted with
-    multiplicity.
+    The formula holds for powers of $X$, hence for every $p$. For $p=(X^2-X)^k$, $k>0$, $p(0)=p(1)=0$, so all
+    positive powers of $N^2-N$ have trace zero, and its characteristic polynomial is $X^n$. So every eigenvalue
+    of $N$ satisfies $\lambda^2=\lambda$, and $c=\tr N$ is the multiplicity of $1$.
 \end{proof}
 
 \begin{lemma}[Semisimple rank-one Jordan--Chevalley reduction]
@@ -109,21 +93,8 @@
     this identity provides the generic Jordan--Chevalley step.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    In any basis of $V$, the matrix $A$ of $cS$ has trace one at every power
-    above one, so its characteristic polynomial is $X^{\dim V-1}(X-1)$.
-    Since $cS$ is semisimple, its generalized zero-eigenspace is its kernel,
-    whose dimension is the root multiplicity of zero, namely $\dim V-1$.
-    Rank--nullity and $c\ne0$ give $\dim\operatorname{range}(S)=1$.
-
-    For $k>0$, commutation gives the binomial expansion
-    $(N+S)^k=\sum_{m=0}^k \binom{k}{m}N^mS^{k-m}$. Every summand with $m>0$
-    is nilpotent and has trace zero, so only the term $m=0$ remains.
-
-    Commutation makes $\operatorname{range}(S)$ invariant under $N$. The
-    restriction of $N$ to this one-dimensional space is both nilpotent and a
-    scalar, hence zero. Therefore $NS=0$, and commutation also gives $SN=0$.
-    By induction $(N+S)^k=N^k+S^k$ for $k>0$, and taking $J$ at least the
-    nilpotency index of $N$ removes the first summand.
+\begin{proof}\leanok
+    The traces give $cS$ the characteristic polynomial $X^{\dim V-1}(X-1)$, so the semisimple $S$ has rank one. On
+    the line $\operatorname{range}(S)$, invariant under $N$, the nilpotent $N$ is zero, so $NS=SN=0$. Hence
+    $(N+S)^k=N^k+S^k$ for $k>0$, where $N^k$ is nilpotent, and zero for large $k$.
 \end{proof}

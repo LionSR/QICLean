@@ -30,17 +30,13 @@ with~\cite{gap:alvv16_random_sampling_net_count}.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    Put $x=\log D$. The square-root bound gives
-    $1+2/\sqrt\alpha\le13D^3$. Thus the logarithm of the expression
-    is at most
+    Put $x=\log D$. As $1+2/\sqrt\alpha\le13D^3$, the logarithm of the expression is at most
     \[
         2r\log13+6rx+\log r+\frac{13}{2}x-\frac{s}{16}
         \le13rx-\frac{s}{16}.
     \]
-    Here $\log13\le12$, $\log r\le r$, $r\ge1$ and $x\ge100$.
-    The exponential series gives
+    Here $\log13\le12$ and $\log r\le r$. This is negative, since $s>rD/4$ and
     $D=e^x\ge x^3/6>832x$.
-    Since $s>rD/4$, the last displayed expression is negative.
 \end{proof}
 
 \begin{lemma}[Sampling error bound]
@@ -104,10 +100,7 @@ with~\cite{gap:alvv16_random_sampling_net_count}.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    Squaring the first hypothesis and using the second gives
-    $Q^2\le16D^{11}s^2$, which proves the squared assertion.
-    Since $D^7\le D^8$, the second hypothesis also gives
-    $Q\le pD^4\le4D^6s$. Substitution in $\alpha$ yields
+    The hypotheses give $Q^2\le16D^{11}s^2$ and, as $D^7\le D^8$, $Q\le pD^4\le4D^6s$. So
     $\alpha\ge3/(100D^6)\ge1/(36D^6)$.
 \end{proof}
 
@@ -131,10 +124,10 @@ with~\cite{gap:alvv16_random_sampling_net_count}.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    The count comparison and the fraction bounds give the two lower bounds
-    on $\alpha$ and the logarithmic upper bound on $Q$.
-    Moreover, $rD^3<p\le4D^2s$ implies $s>rD/4$.
-    The failure and error lemmas therefore apply.
+    \uses{lem:nested_sampling_count_comparison, lem:nested_sampling_fraction_bounds, lem:nested_sampling_failure, lem:nested_sampling_error}
+    By Lemmas~\ref{lem:nested_sampling_count_comparison} and~\ref{lem:nested_sampling_fraction_bounds}, and
+    since $rD^3<p\le4D^2s$ gives $s>rD/4$, Lemmas~\ref{lem:nested_sampling_failure}
+    and~\ref{lem:nested_sampling_error} apply.
 \end{proof}
 
 \subsection{The integer sample}
@@ -221,10 +214,8 @@ in the chosen orthonormal coordinates of $W$.
     In particular, $V$ is $3/200$-viable for $G_-$.
 \end{lemma}
 \begin{proof}\leanok
-    The input $W$ is $1/25$-viable for $T_{\rm hi}$ by closeness.
-    The strict failure bound supplies a successful unitary.
-    Apply the improving family to that sample, transfer its image
-    to $G_-$, and use $D^2s\le\lfloor p/2\rfloor$.
+    By closeness $W$ is $1/25$-viable for $T_{\rm hi}$, and the strict failure bound gives a unitary. Apply
+    the improving family to its sample and transfer the image to $G_-$, with $D^2s\le\lfloor p/2\rfloor$.
 \end{proof}
 
 \begin{lemma}[Strict decrease from the count comparison]

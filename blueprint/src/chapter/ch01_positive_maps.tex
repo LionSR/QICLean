@@ -30,9 +30,8 @@ positivity once the range of $T$, or of $T^*$, is commutative.
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $T(a_{ij})^\dagger=T(a_{ji})$, the images commute with each other's
-    adjoints, so they are diagonal in a common orthonormal basis $\{u_k\}$.
-    With $C_k(i,j)=\bra{u_k}T(a_{ij})\ket{u_k}$, therefore,
+    As $T(a_{ij})^\dagger=T(a_{ji})$, the images are diagonal in a common orthonormal basis $\{u_k\}$. With
+    $C_k(i,j)=\bra{u_k}T(a_{ij})\ket{u_k}$,
     \begin{align}
         [T(a_{ij})]=\sum_k\ketbra{u_k}{u_k}\otimes C_k.
         \notag
@@ -43,8 +42,7 @@ positivity once the range of $T$, or of $T^*$, is commutative.
         =\bra{u_k}T\Bigl(\sum_{i,j}\overline{w_i}w_j\,a_{ij}\Bigr)\ket{u_k}\ge0,
         \notag
     \end{align}
-    because $\sum_{i,j}\overline{w_i}w_j\,a_{ij}$ is a compression of $[a_{ij}]$
-    and $T$ is positive. Hence each $C_k\ge0$, and so is the sum.
+    as $\sum_{i,j}\overline{w_i}w_j\,a_{ij}$ is a compression of $[a_{ij}]$.
 \end{proof}
 
 \begin{lemma}[Complete positivity from positivity, commutative codomain]
@@ -151,24 +149,18 @@ positivity once the range of $T$, or of $T^*$, is commutative.
     \uses{thm:cp_from_positivity_commutative,
       thm:matrix_star_subalgebra_cptp_conditional_expectation,
       thm:abstract_md_characterization}
-    Let $E:\MN{D}\to\MN{D}$ be the trace-preserving conditional expectation
-    onto $\mathcal A$ of
-    Theorem~\ref{thm:matrix_star_subalgebra_cptp_conditional_expectation} and
-    put $T=S\circ E$, a positive map with $T|_{\mathcal A}=S$ and range in
-    $\mathcal B$. If $\mathcal B$ is commutative, then $T$ has commutative
-    range. Suppose that $\mathcal A$ is commutative. For $a\in\mathcal A$ one
-    has $E(a^\dagger a)=E(a)^\dagger E(a)$ and $E(aa^\dagger)=E(a)E(a)^\dagger$,
-    so by Theorem~\ref{thm:abstract_md_characterization} $E(aX)=aE(X)$ and
-    $E(Xa)=E(X)a$ for all $X$. Let $A=T^*(W)$. For every $Z$, trace
-    preservation and $T\circ E=T$ give
+    Let $E$ be the conditional expectation onto $\mathcal A$ of
+    Theorem~\ref{thm:matrix_star_subalgebra_cptp_conditional_expectation}. The positive map $T=S\circ E$
+    extends $S$, with commutative range if $\mathcal B$ is commutative. If $\mathcal A$ is, then
+    $E(aX)=aE(X)$ and $E(Xa)=E(X)a$ for $a\in\mathcal A$ by
+    Theorem~\ref{thm:abstract_md_characterization}, so for $A=T^*(W)$
     \begin{align}
         \tr(E(A)Z)=\tr(E(A)E(Z))=\tr(AE(Z))=\tr(W\,T(E(Z)))
         =\tr(W\,T(Z))=\tr(AZ).
         \notag
     \end{align}
-    Hence $T^*(W)=E(T^*(W))\in\mathcal A$, and $T^*$ has commutative range. In
-    both cases Theorem~\ref{thm:cp_from_positivity_commutative} shows that $T$
-    is completely positive.
+    Hence $A=E(A)\in\mathcal A$, and $T^*$ has commutative range. Apply
+    Theorem~\ref{thm:cp_from_positivity_commutative}.
 \end{proof}
 
 \section{Partial trace over subsystems}
@@ -405,19 +397,14 @@ identities and the positivity of the partial traces.
       lem:is_kraus_cp_basic,
       thm:cp_is_positive,
       thm:mpdo_left_partial_trace_kronecker}
-    $E$ interchanges the two factors
-    (Theorem~\ref{thm:mpdo_equiv_reindex_cptp}), traces out the new right factor
-    (Lemma~\ref{lem:mpdo_right_partial_trace_cptp}), prepares
-    $m^{-1}\mathbb1_m$ (Lemma~\ref{lem:mpdo_state_preparation_cptp}, by
-    Theorems~\ref{thm:maximally_mixed_pos} and~\ref{thm:maximally_mixed_trace}),
-    and interchanges the factors back. Each step is trace-preserving and
-    completely positive, and so is $E$ by Lemma~\ref{lem:is_kraus_cptp_comp}.
-    A closed line is $m$, so
+    $E$ interchanges the factors (Theorem~\ref{thm:mpdo_equiv_reindex_cptp}), traces one out
+    (Lemma~\ref{lem:mpdo_right_partial_trace_cptp}), prepares $m^{-1}\mathbb1_m$
+    (Lemma~\ref{lem:mpdo_state_preparation_cptp}, Theorems~\ref{thm:maximally_mixed_pos}
+    and~\ref{thm:maximally_mixed_trace}) and interchanges back; use
+    Lemma~\ref{lem:is_kraus_cptp_comp}. A closed line is $m$, so
     \begin{tnmath}
         \[ E(\mathbb1_m\otimes X) = \frac1m\; \tn{ | }\;\; \tn[trace=y]{ | }\;\; \tn{ X } = \mathbb1_m\otimes X . \]
     \end{tnmath}
-    Hence $E$ fixes the subalgebra, which contains its range and the unit, and
-    is idempotent and unital.
 \end{proof}
 
 % Coordinate finite-direct-sum consequence of the preceding one-block result.
@@ -465,13 +452,9 @@ identities and the positivity of the partial traces.
 
 \begin{proof}\leanok
     \uses{thm:right_factor_conditional_expectation, lem:direct_sum_kraus_composition_schwarz, thm:direct_sum_full_matrix_extension_compatibility, thm:direct_sum_extension_embedding_fixed, def:channel, lem:is_kraus_cp_basic, thm:cp_is_positive}
-    Compress $A$ to the family $(A_{kk})_{k\in K}$ and apply
-    Theorem~\ref{thm:right_factor_conditional_expectation} in each block.
-    The map on the direct sum is completely positive since each of its blocks
-    is, and its extension to $\End(\mathcal H)$ discards the off-diagonal
-    blocks. The trace is the sum of the block traces, which are preserved. The
-    range lies in the coordinate subalgebra, which $E$ fixes block by block;
-    idempotence and unitality follow.
+    Compress $A$ to $(A_{kk})_{k\in K}$ and apply Theorem~\ref{thm:right_factor_conditional_expectation} in
+    each block; complete positivity and the trace are blockwise. The range lies in the coordinate
+    subalgebra, which $E$ fixes.
 \end{proof}
 
 % Unitary coordinate changes associated with Equation (1.39).
@@ -535,15 +518,11 @@ identities and the positivity of the partial traces.
       lem:is_kraus_cptp_comp,
       lem:is_kraus_cp_basic,
       thm:cp_is_positive}
-    By Theorem~\ref{thm:starSubalgebra_unitary_block_diagonal_iff}, choose
-    unitary coordinates $\Phi$ in which
-    $\Phi(\mathcal B)=\bigoplus_k\bigl(\mathbb1_{m_k}\otimes\MN{d_k}\bigr)$. Let
-    $E_0$ be the expectation of
-    Theorem~\ref{thm:coordinate_direct_sum_conditional_expectation} onto
-    $\Phi(\mathcal B)$ and set $E=\Phi^{-1}\circ E_0\circ\Phi$. The three maps
-    are unital channels (Theorem~\ref{thm:unitary_reindex_channels}), hence so
-    is $E$. Since $E_0$ is idempotent with range $\Phi(\mathcal B)$, which it
-    fixes, $E$ is idempotent with range $\mathcal B$, which it fixes.
+    Theorem~\ref{thm:starSubalgebra_unitary_block_diagonal_iff} gives unitary coordinates $\Phi$ with
+    $\Phi(\mathcal B)=\bigoplus_k\bigl(\mathbb1_{m_k}\otimes\MN{d_k}\bigr)$. With $E_0$ from
+    Theorem~\ref{thm:coordinate_direct_sum_conditional_expectation} for this algebra,
+    $E=\Phi^{-1}\circ E_0\circ\Phi$ is a composition of unital channels
+    (Theorem~\ref{thm:unitary_reindex_channels}) and fixes its range $\mathcal B$.
 \end{proof}
 
 \section{Extending completely positive maps from operator systems}
@@ -604,17 +583,10 @@ write $X_{ab}=\bigl((X_k)_{ab}\bigr)_{k<r}\in\mathcal A$ for its $(a,b)$ entry.
 \end{theorem}
 
 \begin{proof}\leanok
-    Let $\varphi$ be the functional. For a self-adjoint $x\in\mathcal C$ one
-    has $\|x\|\mathbb1+x\ge0$. For $x\in M$ this gives
-    $\|x\|\varphi(\mathbb1)+\varphi(x)\ge0$, so $\varphi(x)$ is real. It also
-    shows that every self-adjoint element of $\mathcal C$ becomes positive
-    after adding a self-adjoint element of $M$. The M.~Riesz extension theorem
-    therefore extends $\varphi$ from the self-adjoint elements of $M$ to a
-    real-linear functional $g$ on the self-adjoint elements of $\mathcal C$
-    that is nonnegative on the positive ones. The complex-linear extension
-    $\psi(x)=g(\re x)+\mathrm{i}\,g(\operatorname{Im}x)$ agrees with
-    $\varphi$ on $M$, because $M$ contains the real and imaginary parts of its
-    elements.
+    As $\|x\|\mathbb1+x\ge0$ for self-adjoint $x$, the functional is real on the self-adjoint part of $M$, and
+    by the M.~Riesz extension theorem extends to a real-linear $g$ on the self-adjoint elements of
+    $\mathcal C$, nonnegative on the positive ones. Take
+    $\psi(x)=g(\re x)+\mathrm{i}\,g(\operatorname{Im}x)$.
 \end{proof}
 
 \begin{lemma}[Complete positivity from a positive functional]
@@ -650,20 +622,16 @@ write $X_{ab}=\bigl((X_k)_{ab}\bigr)_{k<r}\in\mathcal A$ for its $(a,b)$ entry.
 
 \begin{proof}\leanok
     \uses{thm:krein_positive_extension, lem:cp_direct_sum_of_functional}
-    Let $\ket\Omega=p^{-1/2}\sum_a\ket{aa}$ and consider Wolf's functional
+    For $\ket\Omega=p^{-1/2}\sum_a\ket{aa}$ take the functional of Wolf
     \[
         \tau(X)=p\,\bra\Omega(T\otimes\id_p)(X)\ket\Omega
         =\sum_{a,b<p}T(X_{ab})_{ab}
         \qquad(X\in S\otimes\MN{p}).
     \]
-    It is nonnegative on positive elements because $T$ is completely positive.
-    The subspace $S\otimes\MN{p}$ contains the unit and is closed under the
-    adjoint, so Theorem~\ref{thm:krein_positive_extension} extends $\tau$ to a
-    functional $\psi$ on $\mathcal A\otimes\MN{p}$ that is nonnegative on
-    positive elements. By Lemma~\ref{lem:cp_direct_sum_of_functional} the map
-    $T'(A)_{ab}=\psi(A\otimes\ket a\bra b)$ is completely positive. For
-    $A\in S$ the element $A\otimes\ket a\bra b$ lies in $S\otimes\MN{p}$ and
-    $\tau(A\otimes\ket a\bra b)=T(A)_{ab}$, so $T'$ agrees with $T$ on $S$.
+    It is nonnegative on positive elements, as $T$ is completely positive. Extend it to $\psi$ on
+    $\mathcal A\otimes\MN{p}$ by Theorem~\ref{thm:krein_positive_extension}. Then
+    $T'(A)_{ab}=\psi(A\otimes\ket a\bra b)$ is completely positive by
+    Lemma~\ref{lem:cp_direct_sum_of_functional}, and is $\tau(A\otimes\ket a\bra b)=T(A)_{ab}$ for $A\in S$.
 \end{proof}
 
 \begin{theorem}[Complete positivity and trace preservation after tensoring with the identity]
@@ -686,13 +654,11 @@ write $X_{ab}=\bigl((X_k)_{ab}\bigr)_{k<r}\in\mathcal A$ for its $(a,b)$ entry.
         \[ (\Phi\otimes\id_j)(X) = \tn{ A : left=@i & | \\ X : wide=2 & \\ A^\dagger : left=@i & | } \qquad\quad
             (\id_j\otimes\Phi)(X) = \tn{ | & A : right=@i \\ X : wide=2 & \\ | & A^\dagger : right=@i } \]
     \end{tnmath}
-    Each summand preserves positive semidefiniteness. When
-    $\sum_i A_i^\dagger A_i=\mathbb1$,
+    When $\sum_i A_i^\dagger A_i=\mathbb1$,
     \begin{tnmath}
         \[ \sum_i(A_i\otimes\mathbb1_j)^\dagger(A_i\otimes\mathbb1_j) = \tn{ A^\dagger : left=@i & | \\ A : left=@i & | } = \tn{ | & | } , \]
     \end{tnmath}
-    so $\Phi\otimes\id_j$ is trace-preserving. Conjugation by the swaps of the
-    input and output factors, which are channels, gives $\id_j\otimes\Phi$.
+    so $\Phi\otimes\id_j$ is trace-preserving. Conjugate by the swaps for $\id_j\otimes\Phi$.
 \end{proof}
 
 % Wolf Chapter 1, lines 616--626: matrix-realized finite-dimensional codomain.
@@ -732,15 +698,10 @@ write $X_{ab}=\bigl((X_k)_{ab}\bigr)_{k<r}\in\mathcal A$ for its $(a,b)$ entry.
       thm:matrix_star_subalgebra_cptp_conditional_expectation,
       lem:is_kraus_cp_basic,
       thm:cp_direct_sum_postcomp_kraus}
-    Theorem~\ref{thm:extend_cp_operator_system_direct_sum} gives a completely
-    positive extension $F$ with values in $\MN{p}$. Choose the conditional
-    expectation $E:\MN{p}\to\MN{p}$ from
-    Theorem~\ref{thm:matrix_star_subalgebra_cptp_conditional_expectation}; its
-    range lies in $\mathcal B$. Set $G=E\circ F$.
-    Theorem~\ref{thm:cp_direct_sum_postcomp_kraus} shows that $G$ is completely
-    positive, while $E(\MN{p})\subseteq\mathcal B$.
-    For $x\in S$, one has $F(x)=T(x)\in\mathcal B$, and therefore
-    $G(x)=E(T(x))=T(x)$.
+    Let $F$ be the extension of Theorem~\ref{thm:extend_cp_operator_system_direct_sum} and $E$ the
+    expectation onto $\mathcal B$ of Theorem~\ref{thm:matrix_star_subalgebra_cptp_conditional_expectation}.
+    Then $G=E\circ F$ is completely positive by Theorem~\ref{thm:cp_direct_sum_postcomp_kraus}, and
+    $G(x)=E(T(x))=T(x)$ for $x\in S$.
 \end{proof}
 
 \begin{theorem}[Extending cp maps from operator systems to matrix subalgebras]
@@ -1028,12 +989,9 @@ write $X_{ab}=\bigl((X_k)_{ab}\bigr)_{k<r}\in\mathcal A$ for its $(a,b)$ entry.
     trace-preserving.
 \end{lemma}
 \begin{proof}\leanok
-    The first two statements hold entrywise, since
-    $(K_\omega\otimes L_\nu)^\dagger=K_\omega^\dagger\otimes L_\nu^\dagger$ and
-    $(A\otimes B)(C\otimes D)=AC\otimes BD$. Tensor products span the matrices of a
-    product index set. Relabelling along bijections commutes with products and
-    adjoints. For the partial trace,
-    $(1\otimes\bra f)\rho(1\otimes\ket f)$ is the block of $\rho$ at $(f,f)$, and
+    Use $(K_\omega\otimes L_\nu)^\dagger=K_\omega^\dagger\otimes L_\nu^\dagger$ and
+    $(A\otimes B)(C\otimes D)=AC\otimes BD$. Tensor products span all matrices, and relabelling commutes with
+    products and adjoints. Finally $(1\otimes\bra f)\rho(1\otimes\ket f)$ is the $(f,f)$ block of $\rho$, and
     $\sum_f(1\otimes\ket f)(1\otimes\bra f)=1$.
 \end{proof}
 

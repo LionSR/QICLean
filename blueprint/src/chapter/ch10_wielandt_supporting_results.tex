@@ -55,17 +55,10 @@
     invertible on each generalized $\mu$-eigenspace with $\mu\neq0$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Nilpotency on the zero generalized eigenspace follows from
-    the definition of generalized eigenspaces.
-    Invertibility on nonzero generalized eigenspaces follows
-    because $f-\mu$ is nilpotent there, so
-    $f=\mu(1-(1-f/\mu))$ is invertible.
-    Over an algebraically closed field the generalized eigenspaces are independent
-    and span $V$, so these are the two parts of the Fitting decomposition of $f$.
-    The Jordan normal form is used in the same place
-    in~\cite{Sanz2010Quantum} and \cite[Lemma~6.3(b)]{Wolf2012Quantum}.
+\begin{proof}\leanok
+    On the generalized $\mu$-eigenspace $f-\mu$ is nilpotent, so $f=\mu(1-(1-f/\mu))$ is invertible there for
+    $\mu\neq0$. Over an algebraically closed field these spaces decompose $V$;
+    \cite{Sanz2010Quantum} and \cite[Lemma~6.3(b)]{Wolf2012Quantum} use the Jordan normal form here.
 \end{proof}
 
 \begin{theorem}[Nilpotent power bound]\label{thm:nilpotent_pow_bound}
@@ -155,9 +148,7 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The first statement holds by definition. The displayed equality follows by
-    induction on~$N$ from $S_{N+1}=S_N S_1$. For eventual fullness,
-    sufficiently large $N$ also makes $NL$ exceed the original threshold.
+    The equality follows by induction on~$N$ from $S_{N+1}=S_N S_1$, and $NL\ge N$ gives eventual fullness.
 \end{proof}
 
 \begin{theorem}[Transfer map of a blocked family]

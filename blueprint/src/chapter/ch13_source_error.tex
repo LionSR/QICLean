@@ -102,14 +102,10 @@ entries have diagonal covariance; this bounds the expected trace error. These ar
 \end{theorem}
 
 \begin{proof}\leanok
-    Expanding the Kronecker product gives (\ref{eq:source_sampled_entry}).
-    The quarter weight times $\delta_{ab}\delta_{cd}$ equals $X$ entrywise,
-    giving (\ref{eq:source_correction_entry}). The average of the centered
-    Gaussian products has mean zero and covariance $k^{-1}$ times the
-    product of coordinate deltas, proving (\ref{eq:source_entry_covariance}).
-    Its $L^2$ bound gives entry and pair-product integrability. Finite
-    coordinate evaluation gives matrix integrability and permits the
-    entrywise expectations to be combined into the matrix identities.
+    Expand the Kronecker product for (\ref{eq:source_sampled_entry}). The quarter weight times
+    $\delta_{ab}\delta_{cd}$ is $X$ entrywise, which gives (\ref{eq:source_correction_entry}). The average
+    of the centered Gaussian products has mean zero and covariance $k^{-1}$ times the coordinate deltas;
+    its $L^2$ bound gives integrability.
 \end{proof}
 
 \subsection{Finite branch sums and physical matrix entries}
@@ -138,14 +134,9 @@ entries have diagonal covariance; this bounds the expected trace error. These ar
 
 \begin{proof}\leanok
     \uses{thm:trace_norm_homogeneous, thm:random_trace_duality}
-    For any contraction $V$, expanding the trace pairing of the finite sum into
-    $\sum_\beta\tr(A_\beta^\dagger V)$ and applying contraction duality
-    (Theorem~\ref{thm:random_trace_duality}) yields the unweighted finite-sum
-    bound, and scalar homogeneity (Theorem~\ref{thm:trace_norm_homogeneous})
-    then gives (\ref{eq:source_branch_sum}). Adjointing the test contraction
-    and cyclically permuting the trace gives
-    $\lVert A^\dagger\rVert_1\leq\lVert A\rVert_1$; applying this to $A^\dagger$
-    gives equality.
+    Expand the pairing $\sum_\beta\tr(A_\beta^\dagger V)$ with a contraction $V$ and use
+    Theorems~\ref{thm:random_trace_duality} and~\ref{thm:trace_norm_homogeneous}. Taking the adjoint of $V$
+    gives $\lVert A^\dagger\rVert_1\leq\lVert A\rVert_1$, and equality by applying this to $A^\dagger$.
 \end{proof}
 
 \begin{theorem}[Exact physical matrix-unit reinsertion]
@@ -180,17 +171,12 @@ entries have diagonal covariance; this bounds the expected trace error. These ar
 
 \begin{proof}\leanok
     \uses{thm:random_exterior_contraction, thm:frame_isometry_norm}
-    The isometry equations imply the operator contraction bounds.
-    Applying left and right trace-norm contraction gives one direction of
-    (\ref{eq:source_isometric_insertion}). For the reverse direction,
-    apply the adjoint contractions to $KAL^\dagger$ and use
+    Isometries are contractions, so $\lVert KAL^\dagger\rVert_1\leq\lVert A\rVert_1$; the converse is the
+    same bound for
     \begin{tnmath}
         \[ \tn{ K^\dagger & K & A & L^\dagger & L } = \tn{ A }\,. \]
     \end{tnmath}
-    The identities $J_x^\dagger J_x=\Id$ and
-    (\ref{eq:source_matrix_unit}) follow by coordinate evaluation.
-    Substitute these isometries into (\ref{eq:source_isometric_insertion})
-    to obtain (\ref{eq:source_physical_reinsertion}).
+    For (\ref{eq:source_physical_reinsertion}) take $K=J_x$ and $L=J_y$.
 \end{proof}
 
 \subsection{Covariance and weighted block errors}
@@ -248,33 +234,23 @@ entries have diagonal covariance; this bounds the expected trace error. These ar
 
 \begin{proof}\leanok
     \uses{thm:random_quarter_weights, thm:random_matrix_moments}
-    Quarter-power comparison and ordinary transpose give
-    $\lVert Z\rVert_1\leq\lVert H\rVert_2$.
-    Diagonal covariance and Theorem~\ref{thm:random_matrix_moments} give
-    (\ref{eq:source_block_moment}). Put
-    $R=\diag(p)\otimes\tau$ and
-    $\widetilde R=\diag(\widetilde p)\otimes\widetilde\tau$.
-    Their diagonal lists $p_i\tau_t$ and $\widetilde p_l\widetilde\tau_u$
-    sum to one. The blocks of
+    Quarter-power comparison and transposition give $\lVert Z\rVert_1\leq\lVert H\rVert_2$, and
+    Theorem~\ref{thm:random_matrix_moments} gives (\ref{eq:source_block_moment}). For
+    $R=\diag(p)\otimes\tau$ and $\widetilde R=\diag(\widetilde p)\otimes\widetilde\tau$, of trace one, the
+    blocks of
     \begin{tnmath}
         \[ \widetilde R^{1/4}OR^{1/4} = \tn[up={L,U},down={I,T}]{ \widetilde p^{1/4} & \widetilde\tau^{1/4} \\ O & \\ p^{1/4} & \tau^{1/4} } \]
     \end{tnmath}
-    are $(p_i\widetilde p_l)^{1/4}\,\widetilde\tau^{1/4}O_{li}\tau^{1/4}$, so that
+    are $(p_i\widetilde p_l)^{1/4}\,\widetilde\tau^{1/4}O_{li}\tau^{1/4}$, so
     \begin{align}
         \sum_{i,l}\sqrt{p_i\widetilde p_l}
         \lVert\widetilde\tau^{1/4}O_{li}\tau^{1/4}\rVert_2^2
          & =\lVert\widetilde R^{1/4}OR^{1/4}\rVert_2^2\leq1.
         \label{eq:source_aggregation}
     \end{align}
-    Pair-product integrability makes the Gram matrix $Z^\dagger Z$
-    almost everywhere measurable; taking its positive square root and
-    trace gives almost everywhere strong measurability of
-    $\lVert Z\rVert_1$.
-    The integrable square of $\lVert H\rVert_2$ gives its integrability,
-    and the pointwise comparison gives integrability of $\lVert Z\rVert_1$.
-    Finally, Cauchy--Schwarz on the probability space yields
-    $\mathbb E\lVert Z\rVert_1\leq\mathbb E\lVert H\rVert_2
-        \leq\sqrt{\mathbb E\lVert H\rVert_2^2}\leq\sqrt\kappa$.
+    Integrable pair products make $Z^\dagger Z$, hence $\lVert Z\rVert_1$, measurable, and by
+    Cauchy--Schwarz $\mathbb E\lVert Z\rVert_1\leq\mathbb E\lVert H\rVert_2
+    \leq\sqrt{\mathbb E\lVert H\rVert_2^2}\leq\sqrt\kappa$.
 \end{proof}
 
 \begin{theorem}[Trace error under the constructed independent Gaussian law]
@@ -308,10 +284,6 @@ entries have diagonal covariance; this bounds the expected trace error. These ar
 
 \begin{proof}\leanok
     \uses{thm:random_gaussian_slots, thm:source_covariance_error}
-    The independent Gaussian law supplies the diagonal covariance
-    (\ref{eq:source_covariance}) with $\kappa=k^{-s}$ and supplies pair-product
-    integrability. Normalization of the endpoint lists gives normalization
-    of the product lists $p,\widetilde p$.
-    Apply Theorem~\ref{thm:source_covariance_error} and use
-    $\sqrt{k^{-s}}=k^{-s/2}$ for $k>0$.
+    The Gaussian law has covariance (\ref{eq:source_covariance}) with $\kappa=k^{-s}$ and integrable pair
+    products, and $p,\widetilde p$ are normalized. Apply Theorem~\ref{thm:source_covariance_error}.
 \end{proof}

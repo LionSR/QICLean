@@ -104,14 +104,12 @@ original copy coordinates to these five-factor coordinates.
   Inversion is extended by zero to singular matrices.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{thm:regional_replica_metric_coordinates}
-  Conjugation by the coordinate permutation preserves inversion. With
-  $W_i=W^{\mathrm{original}}_{t,k}(\widetilde S_i)$ and $U^* U=1$ it
-  preserves multiplication,
-  \begin{tnmath}
-      \[ \tn{ U & W_1^{-1} & U^* & U & W_2^{-1} & U^* } = \tn{ U & W_1^{-1} & W_2^{-1} & U^* }\,, \]
+    \uses{thm:regional_replica_metric_coordinates}
+    Conjugation by the coordinate permutation preserves inverses, and products: with
+    $W_i=W^{\mathrm{original}}_{t,k}(\widetilde S_i)$,
+    \begin{tnmath}
+      \[ \tn{ U & W_1^{-1} & U^* & U & W_2^{-1} & U^* } = \tn{ U & W_1^{-1} & W_2^{-1} & U^* }\,. \]
   \end{tnmath}
-  and in the same way the product with $W_3$ and the square.
 \end{proof}
 
 These identities retain the original full-system weights of

@@ -242,11 +242,6 @@ private theorem blockKrausLM_fromBlocks {r : ℕ} (A : Fin r → Matrix n m ℂ)
   ext (x | x) (y | y) <;>
     simp [fromBlocks_conjTranspose, fromBlocks_multiply, Matrix.sum_apply]
 
-omit [DecidableEq m] in
-private theorem trace_fromBlocks' (P Q R S : Matrix m m ℂ) :
-    (fromBlocks P Q R S).trace = P.trace + S.trace := by
-  simp [trace, Fintype.sum_sum_type]
-
 /-- **Completely positive trace-preserving maps contract the trace norm** of every matrix:
 $\lVert T(X)\rVert_1\le\lVert X\rVert_1$, with no Hermiticity hypothesis on `X`. The
 Hermitian double $\bigl(\begin{smallmatrix}0&X\\X^\dagger&0\end{smallmatrix}\bigr)$ has
@@ -274,8 +269,8 @@ theorem traceNorm_map_le_of_isCPMap {T : Matrix m m ℂ →ₗ[ℂ] Matrix n n �
       rw [blockKrausLM_apply]
       exact posSemidef_sum _ fun i _ ↦ hY.mul_mul_conjTranspose_same _
     have htr₂ : (T₂ Y).trace = Y.trace := by
-      rw [← fromBlocks_toBlocks Y, blockKrausLM_fromBlocks, trace_fromBlocks',
-        trace_fromBlocks', ← hA, ← hA, htp, htp]
+      rw [← fromBlocks_toBlocks Y, blockKrausLM_fromBlocks, trace_fromBlocks,
+        trace_fromBlocks, ← hA, ← hA, htp, htp]
     rw [traceNorm_eq_re_trace_of_posSemidef hpsd, htr₂, htr, Complex.one_re]
   have h := traceNorm_map_le_mul_of_density_bound_isHermitian T₂ hdens
     (isHermitian_hermitianDilation X)

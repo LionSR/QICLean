@@ -15,15 +15,9 @@ Definition~\ref{def:density_matrices}.
     $\mc{D}_D$ is compact in the entrywise topology on $\MN{D}$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The positive semidefinite cone is closed, being the preimage of the closed
-    non-negative cone under continuous quadratic forms. If $\rho \ge 0$ with
-    $\tr(\rho) = 1$, then each entry satisfies
-    $|\rho_{ij}|^2 \le \rho_{ii}\rho_{jj} \le 1$: the diagonal entries are
-    non-negative and sum to~$1$, and the off-diagonal bound is the positive
-    semidefinite Cauchy--Schwarz inequality. Hence the matrix entries are
-    uniformly bounded, and Heine--Borel gives compactness.
+\begin{proof}\leanok
+    $\mc{D}_D$ is closed, and $|\rho_{ij}|^2\le\rho_{ii}\rho_{jj}\le1$ for $\rho\ge0$ with $\tr(\rho)=1$. Apply
+    Heine--Borel.
 \end{proof}
 
 \begin{theorem}[Density matrices are convex]\label{thm:density_convex}
@@ -74,22 +68,16 @@ Definition~\ref{def:density_matrices}.
     continuous map from $K$ to itself has a fixed point.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    A bounded uniformly continuous self-map $f$ of a Euclidean space has a
-    fixed point. Otherwise a smooth approximation $h$ of $f$ has no fixed
-    point either, and multiplying $h$ by a cutoff function $\chi$ and
-    normalizing $x-\chi(x)h(x)$ to norm $R$ gives a smooth map $x+g(x)$ of
-    constant norm $R$ with $g=0$ on the sphere of radius $R$. Let $B$ be the
-    ball of radius $R$. For small $t>0$ the map $x\mapsto x+t\,g(x)$ is a
-    bijection of $B$ onto itself, so that $\int_B\det(\Id+t\,g'(x))\,dx$ is
-    the volume of $B$. The integral is a polynomial in $t$, hence it has this
-    value at $t=1$ too, where the integrand vanishes because $x+g(x)$ has
-    constant norm; this is a contradiction. Composition with the
-    coordinatewise projection onto a closed cube transfers the theorem to
-    closed cubes. After choosing linear coordinates on $E$, apply the fixed-point
-    theorem on a cube containing $K$ to the composite of the self-map with
-    the retraction. The zero-dimensional case is immediate.
+\begin{proof}\leanok
+    If a bounded uniformly continuous self-map of a Euclidean space has no fixed point, neither has a smooth
+    approximation $h$. With a cutoff function $\chi$, normalizing $x-\chi(x)h(x)$ to norm $R$ gives a smooth map
+    $x+g(x)$ of constant norm $R$ with $g=0$ on the sphere of radius $R$.
+
+    For small $t>0$, $x\mapsto x+t\,g(x)$ maps the ball $B$ of radius $R$ bijectively onto itself, so the
+    polynomial $\int_B\det(\Id+t\,g'(x))\,dx$ in $t$ is the volume of $B$. But at $t=1$ the integrand vanishes,
+    as $x+g(x)$ has constant norm.
+
+    For $K$ compose with $r$ and with the coordinatewise projection onto a cube containing $K$.
 \end{proof}
 
 \begin{theorem}[Brouwer fixed point on density matrices]%
@@ -125,11 +113,7 @@ Definition~\ref{def:density_matrices}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Positivity and trace preservation imply that every iterate
-    $E^n(\rho)$ belongs to $\mc{D}_D$. Equation
-    (\ref{eq:qpf_cesaro_density}) is their convex average: positivity is
-    preserved by sums and multiplication by $(N+1)^{-1}$, while its trace is
-    $(N+1)^{-1}\sum_{n=0}^{N}1=1$.
+    Every $E^n(\rho)$ belongs to the convex set $\mc{D}_D$.
 \end{proof}
 
 \begin{lemma}[Subsequential Ces\`aro limits are fixed points]
@@ -150,17 +134,13 @@ Definition~\ref{def:density_matrices}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Lemma~\ref{lem:cesaro_mean_density} and closedness of the compact set
-    $\mc{D}_D$ give $\sigma\in\mc{D}_D$. The telescope identity yields
+    By Lemma~\ref{lem:cesaro_mean_density} and closedness $\sigma\in\mc{D}_D$. In the telescope identity
     \begin{align}
         E(\sigma_{\psi(k)+1})-\sigma_{\psi(k)+1}
-         & =\frac{E^{\psi(k)+1}(\rho)-\rho}{\psi(k)+1}.
+         & =\frac{E^{\psi(k)+1}(\rho)-\rho}{\psi(k)+1},
         \notag
     \end{align}
-    Both $E^{\psi(k)+1}(\rho)$ and $\rho$ lie in the compact set
-    $\mc{D}_D$, so their difference is uniformly bounded. The right-hand
-    side tends to zero. Continuity of $E$ and convergence of the subsequence
-    therefore give $E(\sigma)-\sigma=0$.
+    the right side tends to zero, as $\mc{D}_D$ is bounded; use continuity of $E$.
 \end{proof}
 
 \section{Canonical-gauge algebra}
@@ -275,14 +255,8 @@ Definition~\ref{def:density_matrices}.
 \end{theorem}
 
 \begin{proof}\leanok
-    If the map vanishes, evaluating at $\Id$ gives
-    $\sum_i K_i K_i^\dagger = 0$.
-    Since each summand $K_i K_i^\dagger$ is positive semidefinite,
-    each $K_i K_i^\dagger = 0$ and hence each $K_i = 0$.
-    Applying this to $K_i = (A^i)^\dagger$ and using
-    $A^i \neq 0 \iff (A^i)^\dagger \neq 0$ shows that the adjoint transfer
-    map $\E_A^\dagger(X) = \sum_i (A^i)^\dagger X A^i$ of a tensor with some
-    $A^i \neq 0$ is nonzero.
+    If the map vanishes, $\sum_iK_iK_i^\dagger=0$ at $\Id$, so every $K_i=0$. For $K_i=(A^i)^\dagger$ this is the
+    adjoint transfer map $\E_A^\dagger(X)=\sum_i(A^i)^\dagger XA^i$.
 \end{proof}
 
 \begin{theorem}[Kraus maps are completely positive]%
@@ -309,13 +283,8 @@ Definition~\ref{def:density_matrices}.
 
 \begin{proof}\leanok
     \uses{thm:kraus_lower_zero_invariant_compression}
-    If $P$ is invariant for the Kraus map of $\{K_i^\dagger\}$, so that
-    $(\Id-P)K_i^\dagger P=0$ for all $i$, then taking adjoints gives
-    $PK_i(\Id-P)=0$; by
-    Theorem~\ref{thm:kraus_lower_zero_invariant_compression}, $\Id-P$ is
-    invariant for $\mathcal K_K$.
-    Irreducibility of $\mathcal K_K$ forces $\Id-P \in \{0,\Id\}$, hence
-    $P \in \{0,\Id\}$, so the Kraus map of $\{K_i^\dagger\}$ is irreducible.
+    If $(\Id-P)K_i^\dagger P=0$ for all $i$, then $PK_i(\Id-P)=0$, so $\Id-P$ is invariant for $\mathcal K_K$ by
+    Theorem~\ref{thm:kraus_lower_zero_invariant_compression}, and $P\in\{0,\Id\}$.
 \end{proof}
 
 \section{Exponential truncation and scalar reformulations}
@@ -339,12 +308,8 @@ Definition~\ref{def:density_matrices}.
     \cite[Theorem~6.2(3)]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:growth_pd_irred}
-    If a nonzero vector $v$ annihilated the quadratic form in
-    (\ref{eq:qpf_exp_truncation}), positivity of every summand would make
-    $E^k(A)v=0$ for $0\leq k\leq D-1$. Expanding
-    $(\Id+E)^{D-1}(A)$ by the binomial theorem would then make it annihilate
-    $v$, contrary to Theorem~\ref{thm:growth_pd_irred}.
+    If the quadratic form vanishes at $v$, positivity gives $E^k(A)v=0$ for $0\leq k\leq D-1$, so
+    $(\Id+E)^{D-1}(A)v=0$, against Theorem~\ref{thm:growth_pd_irred}.
 \end{proof}

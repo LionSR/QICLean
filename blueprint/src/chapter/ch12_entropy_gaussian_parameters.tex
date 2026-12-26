@@ -42,22 +42,12 @@ parameter and system size.
     (\ref{eq:gaussian_parameter_gap}) and (\ref{eq:gaussian_parameter_tail}).
 \end{theorem}
 \begin{proof}\leanok
-    Choose $A=2(30+r)/\Delta^2$ and
-    $T_0=\sqrt{2A(30+r)}$. Both constants are positive, and
-    (\ref{eq:gaussian_parameter_gap}) and
-    (\ref{eq:gaussian_parameter_tail}) hold with equality.
-    Since $\log L\ge0$, one has $B_*\ge1$.
-    For any $c\ge30+r$, the inequalities $c\ge10$ and $c\ge r$ give
-    $cB_*=c+cb+c\log L\ge10b+r\log L$, and hence
+    Choose $A=2(30+r)/\Delta^2$ and $T_0=\sqrt{2A(30+r)}$, which give equality in (\ref{eq:gaussian_parameter_gap}) and
+    (\ref{eq:gaussian_parameter_tail}). For $c\ge30+r$, $cB_*=c+cb+c\log L\ge10b+r\log L$, so
     \begin{align}
         e^{-cB_*}&\le e^{-10b-r\log L}=e^{-10b}L^{-r}.
         \label{eq:gaussian_parameter_scalar}
     \end{align}
-    Apply~(\ref{eq:gaussian_parameter_scalar}) first to
-    $c=A\Delta^2/2$ and then to $c=T_0^2/(2A)$, using
-    $h\Delta^2/2=(A\Delta^2/2)B_*$ and
-    $T^2/(2h)=(T_0^2/(2A))B_*$.
-    Multiplying the second estimate by $2$ gives
-    (\ref{eq:gaussian_parameter_truncation}).
+    Take $c=A\Delta^2/2$ and $c=T_0^2/(2A)$, for which $cB_*$ is $h\Delta^2/2$ and $T^2/(2h)$.
 \end{proof}
 

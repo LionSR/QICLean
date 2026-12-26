@@ -33,35 +33,24 @@ without the centered-norming hypothesis
         thm:matrix_right_variance_norming_range,
         thm:matrix_density_support_lifts_norming_vectors,
         thm:matrix_numerical_range_density_image}
-    Put $B=A-cI$. By Theorem~\ref{thm:matrix_right_variance_norming_range},
-    $(B^\dagger B)\rho=\|B\|^2\rho$.
-    Theorem~\ref{thm:matrix_density_support_lifts_norming_vectors} supplies
-    an isometry $U:\C^r\to\C^d$ (where $r=\operatorname{rank}\rho$) and a
-    positive definite density matrix $D\in M_r(\C)$ such that
+    Put $B=A-cI$. As $(B^\dagger B)\rho=\|B\|^2\rho$ by Theorem~\ref{thm:matrix_right_variance_norming_range},
+    Theorem~\ref{thm:matrix_density_support_lifts_norming_vectors} gives $\rho=UDU^\dagger$ with an isometry
+    $U$ such that $\|BUw\|=\|B\|$ for every unit vector $w$. As
     \begin{align}
         \tr\bigl((U^\dagger BU)D\bigr)
-         & =\tr(D(U^\dagger BU))=\tr(\rho B)=\tr((A-cI)\rho)=0,
+         & =\tr(D(U^\dagger BU))=\tr(\rho B)=\tr((A-cI)\rho)=0.
         \label{eq:ch01_stampfli_compressed_trace}
     \end{align}
-    and such that every unit vector $w\in\C^r$ lifts to a unit vector
-    $v=Uw\in\C^d$ satisfying $\|Bv\|=\|B\|$ and
-    $v^\dagger Xv=w^\dagger(U^\dagger XU)w$ for every $X\in M_d(\C)$.
-    By (\ref{eq:ch01_stampfli_compressed_trace}) and
-    Theorem~\ref{thm:matrix_numerical_range_density_image},
-    $0\in W(U^\dagger BU)$, so there is a unit vector $w\in\C^r$ with
-    $w^\dagger(U^\dagger BU)w=0$. Its lift $v=Uw$ satisfies
-    $\langle v,Bv\rangle=0$, $\|Bv\|=\|B\|$, and
+    Theorem~\ref{thm:matrix_numerical_range_density_image} gives $w$ with $w^\dagger(U^\dagger BU)w=0$. For
+    $v=Uw$, by Lemma~\ref{lem:matrix_right_variance_centering} and
+    Theorem~\ref{thm:matrix_right_variance_scalar_certificate},
     \begin{align*}
         V_A(vv^\dagger)
          & =V_B(vv^\dagger)
         =E_B(vv^\dagger)-|\tr(Bvv^\dagger)|^2
         =\|Bv\|^2=\|B\|^2=V_A(\rho),
     \end{align*}
-    using Lemma~\ref{lem:matrix_right_variance_centering} and
-    Theorem~\ref{thm:matrix_right_variance_scalar_certificate}.
-    Choosing a maximizer $\rho$ from
-    Lemma~\ref{lem:matrix_right_variance_peak}, and using
-    $\langle v,Av\rangle=c$, gives the last assertion.
+    and $\langle v,Av\rangle=c$. A maximizer $\rho$ exists by Lemma~\ref{lem:matrix_right_variance_peak}.
 \end{proof}
 
 \begin{theorem}[Unconditional existence of a centered norming pair]
@@ -82,16 +71,10 @@ without the centered-norming hypothesis
     \uses{lem:matrix_right_variance_peak,
         thm:matrix_right_variance_scalar_certificate,
         thm:matrix_pure_state_centered_norming_of_maximizer}
-    Choose a bijection between the finite index set and $\{0,\dots,d-1\}$
-    with $d>0$, and let $A'\in M_d(\C)$ be the reindexed matrix.
-    Lemma~\ref{lem:matrix_right_variance_peak} provides a right-variance
-    maximizer $\rho$ for $A'$ with expectation $c=\tr(A'\rho)$.
-    Theorem~\ref{thm:matrix_pure_state_centered_norming_of_maximizer} gives
-    a unit vector $v'\in\C^d$ centered and norming for $A'-cI$, and
-    Theorem~\ref{thm:matrix_right_variance_scalar_certificate} gives the
-    displacement bound $\|A'-cI\|^2+|c-z|^2\le\|A'-zI\|^2$ for all
-    $z\in\C$. Pulling $v'$ back along the coordinate isometry preserves
-    inner products, vector norms, and the operator norms $\|A-zI\|$.
+    Reindexing by $\{0,\dots,d-1\}$ changes no norm. Take a maximizer $\rho$ of the right variance
+    (Lemma~\ref{lem:matrix_right_variance_peak}) and $c=\tr(A\rho)$.
+    Theorem~\ref{thm:matrix_pure_state_centered_norming_of_maximizer} gives $v$, and
+    Theorem~\ref{thm:matrix_right_variance_scalar_certificate} the displacement bound.
 \end{proof}
 
 \begin{theorem}[Uniqueness and characterization of the optimal scalar shift]
@@ -109,16 +92,9 @@ without the centered-norming hypothesis
 \begin{proof}\leanok
     \uses{thm:matrix_exists_centered_norming_pair,
         thm:matrix_commutator_centered_norming}
-    Let $(c_0,v_0)$ be the pair supplied by
-    Theorem~\ref{thm:matrix_exists_centered_norming_pair}. For every
-    $z\in\C$, (\ref{eq:ch01_stampfli_quadratic_displacement}) implies
-    $\|A-c_0I\|\le\|A-zI\|$, and any $z$ achieving
-    $\|A-zI\|\le\|A-c_0I\|$ satisfies $|c_0-z|^2\le0$, hence $z=c_0$.
-    Thus $c_0$ is the unique minimizer and supplies the forward
-    implication of the characterization. Conversely, if $v$ is a centered
-    norming unit vector for $A-cI$, then
-    Theorem~\ref{thm:matrix_commutator_centered_norming} shows that $c$
-    minimizes $z\mapsto\|A-zI\|$.
+    By (\ref{eq:ch01_stampfli_quadratic_displacement}) the $c_0$ of
+    Theorem~\ref{thm:matrix_exists_centered_norming_pair} is the unique minimizer. The converse is
+    Theorem~\ref{thm:matrix_commutator_centered_norming}.
 \end{proof}
 
 \begin{theorem}[Stampfli's unconditional derivation norm theorem]
@@ -145,17 +121,11 @@ without the centered-norming hypothesis
     \uses{lem:matrix_unit_line_reflection,
         thm:matrix_exists_centered_norming_pair,
         thm:matrix_commutator_centered_norming}
-    If the index set is empty, $D_A=0$ and $\|A-cI\|=0$ for every $c\in\C$,
-    so both sides of (\ref{eq:ch01_stampfli_derivation_norm}) vanish.
-    Otherwise, let $(c,v)$ be the centered norming pair from
-    Theorem~\ref{thm:matrix_exists_centered_norming_pair}.
-    Lemma~\ref{lem:matrix_unit_line_reflection} shows that $J_v$ is
-    Hermitian and unitary, and
-    Theorem~\ref{thm:matrix_commutator_centered_norming} gives
-    $\|D_A(J_v)\|=\|D_A\|=2\|A-cI\|$ together with
-    $\|A-cI\|\le\|A-dI\|$ for every $d\in\C$. Hence
-    $\inf_{d\in\C}\|A-dI\|=\|A-cI\|$, yielding
-    (\ref{eq:ch01_stampfli_derivation_norm}).
+    On the empty index set both sides vanish. Otherwise take $(c,v)$ from
+    Theorem~\ref{thm:matrix_exists_centered_norming_pair}. The Hermitian unitary $J_v$
+    (Lemma~\ref{lem:matrix_unit_line_reflection}) satisfies
+    $\|D_A(J_v)\|=\|D_A\|=2\|A-cI\|=2\inf_{d\in\C}\|A-dI\|$ by
+    Theorem~\ref{thm:matrix_commutator_centered_norming}.
 \end{proof}
 
 \begin{theorem}[Unconditional stabilization under adjoining an identity]
@@ -176,16 +146,11 @@ without the centered-norming hypothesis
         thm:stampfli_unconditional_derivation_norm,
         lem:matrix_commutator_reference_bounds,
         cor:matrix_commutator_reference_reflection}
-    When the primary index set is empty, both $D_{A\otimes I}$ and $D_A$
-    vanish. When it is nonempty,
-    Theorem~\ref{thm:stampfli_unconditional_derivation_norm} gives a scalar
-    $c$ with $\|D_A\|=2\|A-cI\|$, so
-    Lemma~\ref{lem:matrix_commutator_reference_bounds} yields
-    $\|D_{A\otimes I}\|=\|D_A\|$. Applying
-    Corollary~\ref{cor:matrix_commutator_reference_reflection} to the
-    centered norming pair $(c,v)$ from
-    Theorem~\ref{thm:matrix_exists_centered_norming_pair} produces the
-    attaining Hermitian unitary $J_v\otimes I$.
+    On an empty index set both vanish. Otherwise
+    Theorem~\ref{thm:stampfli_unconditional_derivation_norm} gives $\|D_A\|=2\|A-cI\|$, and
+    $\|D_{A\otimes I}\|=\|D_A\|$ by Lemma~\ref{lem:matrix_commutator_reference_bounds}. For $J_v\otimes I$ use
+    Corollary~\ref{cor:matrix_commutator_reference_reflection} with
+    Theorem~\ref{thm:matrix_exists_centered_norming_pair}.
 \end{proof}
 
 \begin{theorem}[Maximal pure-state variance and the derivation norm]
@@ -207,28 +172,14 @@ without the centered-norming hypothesis
 \begin{proof}\leanok
     \uses{thm:matrix_exists_centered_norming_pair,
         thm:stampfli_unconditional_derivation_norm}
-    When the index set is empty, the unit sphere is empty and both sides of
-    (\ref{eq:ch01_stampfli_pure_variance_sq}) vanish. Otherwise, for any
-    unit vector $u$ and any scalar $c\in\C$, writing $a=\langle u,Au\rangle$
-    decomposes $(A-cI)u=(Au-au)+(a-c)u$ into orthogonal summands, so
-    Pythagoras gives
+    On the empty index set both sides vanish. For a unit vector $u$, as $Au-\langle u,Au\rangle u\perp u$,
     \begin{align}
         \|(A-cI)u\|^2
          & =\bigl(\|Au\|^2-|\langle u,Au\rangle|^2\bigr)
         +|\langle u,Au\rangle-c|^2.
         \label{eq:ch01_stampfli_vector_pythagoras}
     \end{align}
-    Let $(c,v)$ be the centered norming pair from
-    Theorem~\ref{thm:matrix_exists_centered_norming_pair}, so that
-    $\inf_{d\in\C}\|A-dI\|=\|A-cI\|$. For every unit vector $u$,
-    (\ref{eq:ch01_stampfli_vector_pythagoras}) implies
-    $\|Au\|^2-|\langle u,Au\rangle|^2\le\|(A-cI)u\|^2\le\|A-cI\|^2$.
-    At $u=v$, the centering condition $\langle v,(A-cI)v\rangle=0$ yields
-    $\langle v,Av\rangle=c$, so (\ref{eq:ch01_stampfli_vector_pythagoras})
-    reduces to $\|Av\|^2-|\langle v,Av\rangle|^2=\|(A-cI)v\|^2=\|A-cI\|^2$.
-    Thus the supremum is attained at $v$ and equals $\|A-cI\|^2$, proving
-    (\ref{eq:ch01_stampfli_pure_variance_sq}). Taking square roots and
-    combining with (\ref{eq:ch01_stampfli_derivation_norm}) from
-    Theorem~\ref{thm:stampfli_unconditional_derivation_norm} gives
-    (\ref{eq:ch01_stampfli_variance_formula}).
+    So the variance at $u$ is at most $\|A-cI\|^2$. For $(c,v)$ from
+    Theorem~\ref{thm:matrix_exists_centered_norming_pair} it equals $\|A-cI\|^2=\inf_{d\in\C}\|A-dI\|^2$ at
+    $u=v$. Combine with (\ref{eq:ch01_stampfli_derivation_norm}).
 \end{proof}

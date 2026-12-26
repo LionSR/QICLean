@@ -70,11 +70,8 @@ elsewhere.
     positions.
 \end{lemma}
 \begin{proof}\leanok
-    The neighbourhood of $R$ adds the two ends of every edge meeting $R$, which are
-    the sites at distance at most $1$ from $R$, so $\mathcal N(R)=N_1(R)$. By
-    induction on $r$ and $N_{r+1}(R)=N_1(N_r(R))$, $\mathcal N^r(R)=N_r(R)$, and
-    regions separated by $2r$ have disjoint neighbourhoods $N_r$. On the path the
-    graph distance is the distance of positions.
+    The neighbourhood of $R$ adds the ends of the edges meeting $R$, so $\mathcal N(R)=N_1(R)$ and, by
+    induction, $\mathcal N^r(R)=N_r(R)$. On the path the graph distance is that of positions.
 \end{proof}
 
 \section{Unitary circuits and their costs}
@@ -122,11 +119,8 @@ elsewhere.
     $A\mapsto U^\dagger AU$, and $U$ is unitary.
 \end{lemma}
 \begin{proof}\leanok
-    Every layer has a Kraus index, so the cost of the sequence is the sum of the
-    costs of the layers. The circuit has one branch, so its Heisenberg picture is
-    conjugation by $U$; its families are trace-preserving, so the Heisenberg picture
-    fixes $1$, which is $U^\dagger U=1$, and $UU^\dagger=1$ follows for square
-    matrices.
+    Every layer has a Kraus index, so costs add. The circuit has one branch, so its Heisenberg picture is
+    conjugation by $U$, which fixes $1$ because the families are trace-preserving.
 \end{proof}
 
 \begin{theorem}[Identity, composition and inverse]
@@ -152,11 +146,8 @@ elsewhere.
     operator $U^\dagger$ and the depth and gate count of $c$.
 \end{theorem}
 \begin{proof}\leanok
-    The sequence of a concatenation of layers is the composition of the two
-    sequences, whose Kraus operators multiply, and scalars commute with matrices. The
-    adjoint of a sequence of layers of single operators has the adjoint Kraus
-    operator, and $\bar\mu=\mu^{-1}$ for $|\mu|=1$; a layer and its adjoint use the
-    same cells, so they have the same costs.
+    Concatenating layers multiplies the Kraus operators. The adjoint of a sequence of layers of single
+    operators has the adjoint Kraus operator, on the same cells, and $\bar\mu=\mu^{-1}$.
 \end{proof}
 
 \begin{lemma}[One gate and one-site unitaries]
@@ -185,8 +176,8 @@ elsewhere.
     $\mu1$ and depth and gate count $0$.
 \end{lemma}
 \begin{proof}\leanok
-    The layer of one gate has the placed matrix as Kraus operator and one cell; the
-    layer of onsite families has the product of the onsite operators and no cell.
+    One gate is one cell with its placed matrix as Kraus operator; onsite families have no cells and the
+    product of their operators.
 \end{proof}
 
 \begin{theorem}[Light cone of a unitary circuit]
@@ -208,10 +199,8 @@ elsewhere.
     \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
-    The Heisenberg picture of the circuit is $A\mapsto U^\dagger AU$; the circuit is
-    unbranched and trace-preserving, so the light cone of
-    Chapter~\ref{ch:circuits} applies, and it lies in the $T$-fold neighbourhood
-    when the cells have positive cost.
+    The circuit is unbranched and trace-preserving, so the light cone of Chapter~\ref{ch:circuits}
+    applies to its Heisenberg picture $A\mapsto U^\dagger AU$.
 \end{proof}
 
 \section{Depth and gate count}
@@ -254,11 +243,9 @@ elsewhere.
     product of gates of cost $K$ is a circuit of depth $K$.
 \end{theorem}
 \begin{proof}\leanok
-    By Theorem~\ref{thm:unitary_circuit_composition} and
-    Lemma~\ref{lem:unitary_circuit_gate}. A unitary supported on $C_b$ is $V\otimes1$ for
-    a matrix $V$ on $C_b$ (when every basis set is nonempty; otherwise every matrix is
-    zero), and $V$ is unitary because placement is injective and multiplicative. The
-    depth of a circuit is at most its gate count.
+    Use Theorem~\ref{thm:unitary_circuit_composition} and Lemma~\ref{lem:unitary_circuit_gate}. A unitary
+    supported on $C_b$ is $V\otimes1$ with $V$ on $C_b$, unitary because placement is injective and
+    multiplicative if no basis set is empty; otherwise every matrix is zero. The depth is at most the gate count.
 \end{proof}
 
 \begin{theorem}[Light cone of a circuit of depth $T$]
@@ -308,11 +295,9 @@ elsewhere.
     $\bra\pi AB\ket\pi\braket\pi\pi=\bra\pi A\ket\pi\bra\pi B\ket\pi$.
 \end{lemma}
 \begin{proof}\leanok
-    Both sides are bilinear in $(A,B)$, so it suffices to take product operators
-    $A=\bigotimes_vm_v$, $B=\bigotimes_vm'_v$ with $m_v=1$ outside the first region and
-    $m'_v=1$ outside the second. Then $\bra\pi\bigotimes_vm_v\ket\pi=
-        \prod_v\bra{v_v}m_v\ket{v_v}$, and at every site one of $m_v$, $m'_v$ is the identity,
-    so the two sides agree site by site.
+    By bilinearity take $A=\bigotimes_vm_v$ and $B=\bigotimes_vm'_v$, where at every site $m_v$ or
+    $m'_v$ is the identity. As $\bra\pi\bigotimes_vm_v\ket\pi=\prod_v\bra{v_v}m_v\ket{v_v}$, the two
+    sides agree site by site.
 \end{proof}
 
 \begin{theorem}[No connected correlations beyond the light cone]
@@ -336,13 +321,10 @@ elsewhere.
     \cite[Supplemental Material, proof of Theorem~1]{Malz2024Preparation}.
 \end{theorem}
 \begin{proof}\leanok
-    Write $\psi=U\pi$ with $\pi$ a product vector. Then
-    $\bra\psi M\ket\psi=\bra\pi U^\dagger MU\ket\pi$ and
-    $U^\dagger ABU=(U^\dagger AU)(U^\dagger BU)$. By
-    Theorem~\ref{thm:unitary_classes_light_cone} the two factors are supported on the
-    disjoint neighbourhoods, and Lemma~\ref{lem:unitary_product_vector} applies. On the
-    ring, regions at ring distance larger than $2T$ have disjoint balls of radius $T$.
-    For $T=2$ the two light cones are
+    Write $\psi=U\pi$ with a product vector $\pi$. In $U^\dagger ABU=(U^\dagger AU)(U^\dagger BU)$ the
+    factors are supported on the disjoint neighbourhoods (Theorem~\ref{thm:unitary_classes_light_cone}),
+    which are balls of radius $T$ in the case of the ring; apply Lemma~\ref{lem:unitary_product_vector}. For $T=2$
+    the two light cones are
     \begin{tnmath}
         \[ \circuit[upward]{ & A & & & & & & B & & \\ W & & W & & W & & W & & W & \\ & W & & W & & W & & W & & \\ |v_1\rangle & |v_2\rangle & |v_3\rangle & |v_4\rangle & |v_5\rangle & |v_6\rangle & |v_7\rangle & |v_8\rangle & |v_9\rangle & |v_{10}\rangle \\ : region, orange \past A \\ : region, orange \past B }\,. \]
     \end{tnmath}
@@ -365,9 +347,8 @@ elsewhere.
     factor is unitary.
 \end{lemma}
 \begin{proof}\leanok
-    The product of the placed gates on disjoint cells is the Kraus operator of the layer of
-    these gates with the identity elsewhere; multiplying by the product operator puts the
-    onsite entries at the free sites, and the entries agree with those of the layer.
+    The product of the placed gates is the Kraus operator with the identity at the free sites, where the
+    product operator puts the onsite entries.
 \end{proof}
 
 \begin{theorem}[Substitution of gates]
@@ -385,9 +366,8 @@ elsewhere.
     $\Gamma$ is a product of gates of cost $CK$ on $\Gamma'$.
 \end{theorem}
 \begin{proof}\leanok
-    Write every layer as in Lemma~\ref{lem:unitary_layer_factorization}; the placed gates are
-    replaced by their products on $\Gamma'$, the onsite product costs nothing, and costs add
-    under products.
+    Factor every layer by Lemma~\ref{lem:unitary_layer_factorization} and replace the placed gates by their
+    products on $\Gamma'$. The onsite product is free.
 \end{proof}
 
 \section{Swap routing on the open chain}
@@ -434,12 +414,9 @@ of two sites is the operator of the transposition of the sites.
     gates. This is the use of swap gates in \cite{Malz2024Preparation} (paragraph ``The sequential-RG circuit'').
 \end{theorem}
 \begin{proof}\leanok
-    A neighbouring swap is supported on its pair. For $i<j$, conjugating a unitary supported
-    on $\{i,j-1\}$ by the neighbouring swap of $j-1$ and $j$ gives one supported on
-    $\{i,j\}$, and induction on $j-i$ gives the count. A permutation is a product of at most
-    $n$ transpositions by Lemma~\ref{lem:unitary_swap_factors}. The last two statements are
-    Theorem~\ref{thm:unitary_gate_substitution}; one-site gates are free, and a window of two
-    sites lies in a neighbouring pair.
+    For $i<j$, conjugation by the swap of $j-1$ and $j$ turns unitaries on $\{i,j-1\}$ into those on
+    $\{i,j\}$; induct on $j-i$. A permutation is a product of at most $n$ transpositions
+    (Lemma~\ref{lem:unitary_swap_factors}). The rest is Theorem~\ref{thm:unitary_gate_substitution}.
     For $j=i+3$, a unitary $V$ on the sites $i$ and $j$ is
     \begin{tnmath}
         \[ \circuit{ i : qubit & V : tall=4, in_2=none, in_3=none, out_2=none, out_3=none & \\ i+1 : qubit & & \\ i+2 : qubit & & \\ j : qubit & & }
@@ -492,10 +469,9 @@ of two sites is the operator of the transposition of the sites.
     $C_{V\setminus\{t\},a,t}$ of the two-level operator between the levels $a_t$ and $a'_t$.
 \end{lemma}
 \begin{proof}\leanok
-    The projections are diagonal with entries in $\{0,1\}$. The commutator identity is that of
-    controlled elements of a ring applied to the idempotents $p_{R,c}$ and $p_{\{s\},c}$. The
-    two-level operator acts as the identity on the configurations differing from $a$ away
-    from $t$, which is the controlled form.
+    The projections are diagonal with entries in $\{0,1\}$; use the commutator identity for controlled
+    elements of a ring with $p_{R,c}$ and $p_{\{s\},c}$. The two-level operator fixes the configurations
+    that differ from $a$ away from $t$.
 \end{proof}
 
 \begin{theorem}[Universality relative to the cost of two-site unitaries]
@@ -524,15 +500,10 @@ of two sites is the operator of the transposition of the sites.
     \cite[caption of Fig.~1]{Malz2024Preparation}.
 \end{theorem}
 \begin{proof}\leanok
-    A controlled operation with no control is a one-site unitary. Every rotation or phase of
-    the special form is a commutator $g_1g_2g_1^\dagger g_2^\dagger$ with $g_1$ of the same
-    form, so Lemma~\ref{lem:unitary_ctrl_op_algebra} removes one control at the cost of two
-    controlled operations with one control, which are two-site unitaries. A two-level
-    operator between configurations at Hamming distance $h+1$ is conjugated by a quarter
-    turn on a pair at distance $1$ into one between configurations at distance $h$; with
-    $n-1$ controls this gives the second count. A unitary is a phase times a unitary of
-    determinant $1$, and the Givens decomposition writes the latter as at most $3m^2$
-    two-level rotations and phases.
+    Such a rotation or phase is a commutator $g_1g_2g_1^\dagger g_2^\dagger$ with $g_1$ of the same form, so
+    $c_j\le2c_{j-1}+2k$ for the cost with $j$ controls (Lemma~\ref{lem:unitary_ctrl_op_algebra}).
+    Conjugation by quarter turns with $n-1$ controls lowers the Hamming distance of a two-level operator to $1$,
+    at the cost of $2(n-1)$ of them. Up to a phase, the Givens decomposition has at most $3m^2$ such factors.
 \end{proof}
 
 \begin{theorem}[Universality of neighbouring gates on the open chain]
@@ -628,12 +599,9 @@ of two sites is the operator of the transposition of the sites.
     (eq.~(10) and the paragraph ``The sequential-RG circuit'').
 \end{theorem}
 \begin{proof}\leanok
-    Layers of the two circuits are merged greedily: a leading layer of depth $0$ is kept
-    alone, and two leading layers of depth $1$ become one layer with the cells of both, which
-    are disjoint since nonempty cells lie in disjoint regions. Depth then counts the merged
-    pairs once, so the depth of the merged circuit is at most the larger depth. The operators
-    of the two circuits commute, being supported on disjoint regions, so the operator of the
-    merge is $U_1U_2$.
+    Merge the layers greedily: a leading layer of depth $0$ stays alone, and two of depth $1$ are joined, as
+    their nonempty cells are disjoint. So the depth is at most the larger one. Operators on disjoint regions
+    commute, which gives $U_1U_2$.
     For $T_1=3$ and $T_2=1$,
     \begin{tnmath}
         \[ \circuit[upward]{ & W & & & & \\ W & & & & & \\ & W & & W & & \\ R_1 : brace, below \on (1,1)..(3,1) \\ R_2 : brace, below \on (4,1)..(6,1) }\,. \]
@@ -663,9 +631,8 @@ of two sites is the operator of the transposition of the sites.
     depth $K$ inside $D$ and a product of gates of cost $K$.
 \end{theorem}
 \begin{proof}\leanok
-    Layer by layer, the cells and the onsite families at sites of $D$ are kept, and the
-    identity is added at the sites outside $D$; the Kraus operator is the placement of that of
-    the layer, and placement is multiplicative.
+    Keep the cells and onsite families of each layer and add the identity outside $D$; this places its Kraus
+    operator, and placement is multiplicative.
 \end{proof}
 
 \begin{theorem}[Relabelling sites]
@@ -693,10 +660,8 @@ of two sites is the operator of the transposition of the sites.
     \cite{Malz2024Preparation}.
 \end{theorem}
 \begin{proof}\leanok
-    The layers are moved cell by cell along the bijection and the operators are relabelled
-    along the induced bijection of configurations. Consecutive sites go to cells of the ring
-    or of the chain, which gives a morphism of geometries into the cells inside the placed
-    sites, and Theorem~\ref{thm:unitary_place} applies.
+    Move the layers cell by cell along the bijection. Neighbouring sites go to cells inside the placed
+    sites; apply Theorem~\ref{thm:unitary_place}.
 \end{proof}
 
 \begin{theorem}[Relabelling local site bases]
@@ -721,9 +686,8 @@ of two sites is the operator of the transposition of the sites.
     circuits of depth $T$.
 \end{theorem}
 \begin{proof}\leanok
-    Each layer keeps its cells and reindexes each gate and onsite family along the local basis
-    bijections, leaving unitarity, depth, and gate count unchanged and relabelling its Kraus
-    operator entrywise. Composing layer by layer gives the relabelled circuit operator.
+    Reindex every gate and onsite family along the $f_v$, on the same cells. This keeps unitarity and costs
+    and relabels the Kraus operators.
 \end{proof}
 
 \begin{theorem}[Gates on windows through neighbouring gates]
@@ -740,9 +704,8 @@ of two sites is the operator of the transposition of the sites.
     factor independent of the length of the chain \cite[caption of Fig.~1]{Malz2024Preparation}.
 \end{theorem}
 \begin{proof}\leanok
-    The window is a chain of at most $m$ sites placed on consecutive sites; universality on it
-    (Theorem~\ref{thm:unitary_chain_universality}) and Theorem~\ref{thm:unitary_relabel} give
-    the first count, and Theorem~\ref{thm:unitary_gate_substitution} the second.
+    Apply universality on the chain of at most $m$ sites (Theorem~\ref{thm:unitary_chain_universality}),
+    placed by Theorem~\ref{thm:unitary_relabel}, and then Theorem~\ref{thm:unitary_gate_substitution}.
 \end{proof}
 
 \section{Clean workspaces and reflections}
@@ -811,9 +774,8 @@ of two sites is the operator of the transposition of the sites.
     conjugate of a clean implementation, so one workspace can be reused by many calls.
 \end{theorem}
 \begin{proof}\leanok
-    The isometry extends to a unitary with the prescribed columns, which is a product of
-    gates by hypothesis. The site permutation leaves the workspace sites unchanged, and the
-    identity is checked entry by entry; conjugation uses Lemma~\ref{lem:unitary_clean_closure}.
+    Extend the isometry to a unitary with the prescribed columns. The site permutation fixes the workspace;
+    compare entries. For conjugation use Lemma~\ref{lem:unitary_clean_closure}.
 \end{proof}
 
 \begin{theorem}[Reflections about implemented images]

@@ -34,10 +34,9 @@ filtered operator of Definition~\ref{def:filter_integral}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    For $\lvert t\rvert\le m/(2v)$ the second bound is at most $Ke^{-m/2}$, and
-    $m/2\ge cm^\alpha-\tfrac12$ for $c\le\tfrac12$. For larger $\lvert t\rvert$ use the first
-    bound and half of the exponent of the kernel, which is at least
-    $\tfrac{c_0}2(m/2v)^\alpha$. The other half is integrable.
+    For $\lvert t\rvert\le m/(2v)$ use the second bound, at most $Ke^{-m/2}\le Ke^{1/2-cm^\alpha}$ if
+    $c\le\tfrac12$; beyond, the first and half of the exponent of the kernel, at least
+    $\tfrac{c_0}2(m/2v)^\alpha$.
 \end{proof}
 
 \begin{theorem}[Locality of the generator]
@@ -59,10 +58,9 @@ filtered operator of Definition~\ref{def:filter_integral}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:kernel_locality, thm:spectral_flow_kernel_decay}
-    The Lieb--Robinson bound on graph neighbourhoods has the form
-    $\lVert\tau_t(A)-E_{N_l(S)}(\tau_t(A))\rVert\le B\lVert A\rVert e^{v\lvert t\rvert-l/2}$. Apply
-    Lemma~\ref{lem:kernel_locality} to $f(t)=\tau_t(A)$, $L=1-E_{N_l(S)}$ and the kernel of
-    the flow, which decays as a stretched exponential with exponent $p/(p+1)$.
+    Apply Lemma~\ref{lem:kernel_locality} to the kernel of the flow, a stretched exponential with exponent
+    $p/(p+1)$, $f(t)=\tau_t(A)$ and $L=1-E_{N_l(S)}$. The Lieb--Robinson bound is
+    $\lVert\tau_t(A)-E_{N_l(S)}(\tau_t(A))\rVert\le B\lVert A\rVert e^{v\lvert t\rvert-l/2}$.
 \end{proof}
 
 \section{Quasi-local operators as interactions}
@@ -105,12 +103,10 @@ filtered operator of Definition~\ref{def:filter_integral}.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    The region expectation is covariant under products of on-site unitaries, which gives the
-    commutation. The sum telescopes to $E_{N_l(S)}(A)$ with $l=\lvert V\rvert$. A shortest path has fewer
-    than $\lvert V\rvert$ edges, so $N_l(S)$ is the same set for all $l\ge\lvert V\rvert$, and
-    the hypothesis for $l\to\infty$ gives $A=E_{N_l(S)}(A)$. For $l\ge1$ the shell $\sigma_l(A)$ is
-    the difference of the errors at the radii $l-1$ and $l$, which gives the second bound, and
-    with $l^\alpha\le(l-1)^\alpha+1$ the first.
+    Region expectations are covariant under on-site unitaries. The sum telescopes to $E_{N_l(S)}(A)$,
+    $l=\lvert V\rvert$, which is $A$, as $N_l(S)$ is constant for $l\ge\lvert V\rvert$ and $E(l)\to0$.
+    For $l\ge1$ the shell is the difference of the errors at $l-1$ and $l$; for the first bound use
+    $l^\alpha\le(l-1)^\alpha+1$.
 \end{proof}
 
 \begin{theorem}[The generator as an interaction]
@@ -132,10 +128,8 @@ filtered operator of Definition~\ref{def:filter_integral}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:quasilocal_generator, lem:region_shell, thm:spectral_flow_generator}
-    The generator is linear in its second argument, so it is the sum of the operators
-    $D(H_{\Phi(s)},\Psi_i(s))$. Let $\Omega_{i,l}(s)$ be the shells of this operator about
-    $T_i$, and apply Theorem~\ref{thm:quasilocal_generator} and
-    Lemma~\ref{lem:region_shell}.
+    Let $\Omega_{i,l}(s)$ be the shells of $D(H_{\Phi(s)},\Psi_i(s))$ about $T_i$, and apply
+    Theorem~\ref{thm:quasilocal_generator} and Lemma~\ref{lem:region_shell}.
 \end{proof}
 
 \section{The quasi-local spectral flow}
@@ -170,13 +164,11 @@ $P(s)$ is a continuous family of spectral patches of $H(s)$ with separation $\de
 \begin{proof}\leanok
     \uses{thm:spectral_flow, thm:spectral_flow_symmetry, thm:flow_interaction,
         thm:decay_bound_neighborhoods}
-    Let $U$ be the spectral flow of Theorem~\ref{thm:spectral_flow} with $p=1$. By
-    Theorem~\ref{thm:flow_interaction} its generator is the Hamiltonian of an interaction
-    whose terms on $N_l(T_i)$ have norm at most $\beta'_{i,l}=\beta_iCe^{-cl^{1/2}}$, and
-    Theorem~\ref{thm:decay_bound_neighborhoods} gives a decay bound proportional to
-    $\lvert b_1\rvert$. A matrix that commutes with $\Phi_i(s)$ for all $s$ commutes with the
-    derivative $\Phi_i'(s)$. The remaining claims are Theorems~\ref{thm:spectral_flow_symmetry}
-    and~\ref{thm:flow_interaction}.
+    Let $U$ be the spectral flow of Theorem~\ref{thm:spectral_flow} with $p=1$. Theorem~\ref{thm:flow_interaction}
+    gives the terms of its generator, with $\beta'_{i,l}=\beta_iCe^{-cl^{1/2}}$ and a decay bound
+    proportional to $\lvert b_1\rvert$ by Theorem~\ref{thm:decay_bound_neighborhoods}, and their symmetry, as what commutes
+    with all $\Phi_i(s)$ commutes with all $\Phi_i'(s)$. For $U(s)$ use
+    Theorem~\ref{thm:spectral_flow_symmetry}.
 \end{proof}
 
 \begin{theorem}[Quasi-local spectral flow]
@@ -269,9 +261,8 @@ $P(s)$ is a continuous family of spectral patches of $H(s)$ with separation $\de
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:region_shell}
-    The sum telescopes, and the balls of radius at least $\lvert V\rvert$ about $u$ are equal. If
-    $q\ge2$ is a power of two, then $\rho(q-1)=q/2$, and $Z_q(A)$ is the difference of the errors at
-    the radii $q/2$ and $q$.
+    The sum telescopes, and $b_u(r)$ is constant for $r\ge\lvert V\rvert$. For $q\ge2$ a power of two
+    $\rho(q-1)=q/2$, so $Z_q(A)$ is the difference of the errors at $q/2$ and $q$.
 \end{proof}
 
 \begin{lemma}[Operators about the balls of one centre]
@@ -344,9 +335,9 @@ $\lVert V_{u,r}\rVert\le Jf(r)$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:decay_bound_neighborhoods}
-    Decay bounds of two families add. The supports of $\Phi$ have diameter at most $R$, so their
-    terms have the decay bound $\lvert b_0\rvert/F_{c,\alpha,k+2}(R)$.
-    Theorem~\ref{thm:decay_bound_neighborhoods} gives a bound for the balls.
+    Decay bounds add. The terms of $\Phi$, of diameter at most $R$, have the bound
+    $\lvert b_0\rvert/F_{c,\alpha,k+2}(R)$; for the balls use
+    Theorem~\ref{thm:decay_bound_neighborhoods}.
 \end{proof}
 
 For terms that decay like a power of the radius, the propagation bound with a power of the distance
@@ -375,11 +366,10 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:stretched_decay_tail}
-    Two sites of a ball of radius $r$ have distance $d\le2r$, and a site lies in at most
-    $\lvert\mathcal K\rvert(r+1)^{k+1}$ balls of radius $r$. Since $(r+1)^{k+3+n}f(r)$ is bounded,
-    $f(r)\le B(r+1)^{-(k+3)}(d+1)^{-n}$, and the sum over $r$ converges. For
-    $r\le\rho$ one has $e^{-d/(\rho+1)}\ge e^{-2}$, so the exponential factor costs only the
-    constant $e^2$. The second part is a tail sum of $(r+1)^{k+1}f(r)$.
+    Sites of a ball of radius $r$ have distance $d\le2r$, and a site lies in at most
+    $\lvert\mathcal K\rvert(r+1)^{k+1}$ such balls. Since $(r+1)^{k+3+n}f(r)$ is bounded,
+    $f(r)\le B(r+1)^{-(k+3)}(d+1)^{-n}$; sum over $r\le\rho$, where $e^{-d/(\rho+1)}\ge e^{-2}$. The
+    second part is a tail of $\sum_r(r+1)^{k+1}f(r)$.
 \end{proof}
 
 \begin{theorem}[Removing terms from an interaction]
@@ -398,11 +388,10 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:decaying_propagation}
-    By Duhamel's formula the difference is at most $|t|$ times the supremum over $|s|\le|t|$ of
-    $\sum_i\lVert[\tau^{H'}_s(A),h_i]\rVert$, summed over the removed terms. If $T_i$ meets $D$,
-    the commutator is at most $2\lVert A\rVert\lVert h_i\rVert$. Otherwise
-    Theorem~\ref{thm:decaying_propagation} bounds it by a sum over $y\in T_i$. Exchange the sums
-    over the terms and over the sites.
+    By Duhamel's formula the difference is at most
+    $|t|\sup_{|s|\le|t|}\sum_i\lVert[\tau^{H'}_s(A),h_i]\rVert$ over the removed terms. If $T_i$ meets
+    $D$, use $2\lVert A\rVert\lVert h_i\rVert$, otherwise Theorem~\ref{thm:decaying_propagation}, a sum
+    over $y\in T_i$. Exchange the sums.
 \end{proof}
 
 \begin{theorem}[Localization of the flow by the tails]
@@ -425,15 +414,11 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
 \begin{proof}\leanok
     \uses{thm:decaying_propagation, thm:decaying_localization, thm:stretched_decay_function,
         lem:stretched_decay_tail}
-    Let $W$ be the flow of the terms of radius at most $R$. For a small $\epsilon>0$ they have an
-    $F$-decay bound with $F(d)=e^{-d/(R+1)}(d+1)^{-(k+1+\epsilon)}$ that does not depend on $R$, and
-    the propagation bound for times at most one gives the first error. By Duhamel's formula the
-    removed terms change $U^\dagger AU$ by at most the integral of the norms of their commutators with
-    $A$ evolved by $W$ between two times. A term on $T$ contributes at most a constant times
-    its norm, $\lVert A\rVert$ and $\sum_{y\in T}w(y)$, where $w=1$ on $S$ and
-    $w(y)=C\sum_{x\in S}F(d(x,y))$ elsewhere. The sum of $w$ over all sites is at most a constant
-    times $\lvert S\rvert$, and the removed terms at a site sum to at most a constant times
-    $\varphi(R)$.
+    The terms of radius at most $R$ have an $F$-decay bound for
+    $F(d)=e^{-d/(R+1)}(d+1)^{-(k+1+\epsilon)}$, $\epsilon>0$ small, that does not depend on $R$, so propagation
+    gives the first error. By Duhamel's formula a removed term on $T$ adds at most a constant times its norm,
+    $\lVert A\rVert$ and $\sum_{y\in T}w(y)$, where $w=1$ on $S$ and $w(y)=C\sum_{x\in S}F(d(x,y))$ elsewhere.
+    The norms sum to at most $C'\varphi(R)$ at each $y$, and $w$ to at most $C'\lvert S\rvert$.
 \end{proof}
 
 \begin{theorem}[Removing the terms of large radius]
@@ -459,15 +444,12 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:removed_terms, thm:decaying_propagation, lem:stretched_decay_tail}
-    Consider unitaries at two sites at distance $j\ge1$, and remove the terms of radius greater than
-    $\lfloor j^{1-\eta}\rfloor$. For $\lvert t\rvert\le cj^\eta$, Theorem~\ref{thm:removed_terms} with
-    the ball of radius $j$ and Theorem~\ref{thm:decaying_propagation} bound the commutator of the
-    evolved unitary with the other one by
-    $C'e^{-c'j^\eta}+C'\lvert t\rvert(j+1)^{k+1}\varepsilon(\lfloor j^{1-\eta}\rfloor)$. The other
-    pairs of sites have distance at most a power of $1+\lvert t\rvert$. Hence the sum of these bounds
-    over one of the two sites is at most $C'(1+\lvert t\rvert)^P$. A commutator of operators on
-    disjoint regions is at most four times their norms times the sum over the pairs of sites.
-    Insert this into Duhamel's formula for the removed terms.
+    By Duhamel's formula it is enough to bound commutators, and these by sums over pairs of sites. For
+    unitaries at distance $j\ge1$, one of them evolved, remove the terms of radius greater than
+    $\lfloor j^{1-\eta}\rfloor$. If $\lvert t\rvert\le cj^\eta$, Theorem~\ref{thm:removed_terms} for the
+    ball of radius $j$ and Theorem~\ref{thm:decaying_propagation} give
+    $C'e^{-c'j^\eta}+C'\lvert t\rvert(j+1)^{k+1}\varepsilon(\lfloor j^{1-\eta}\rfloor)$; the other $j$ concern
+    at most a power of $1+\lvert t\rvert$ sites. Sum over $j$.
 \end{proof}
 
 \begin{theorem}[Time averages for a perturbation of bounded radius]
@@ -491,12 +473,10 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
 \begin{proof}\leanok
     \uses{thm:decaying_propagation, thm:stretched_decay_function, lem:stretched_decay_tail,
         lem:kernel_locality, lem:perturbed_decay_bound}
-    The terms have an $F$-decay bound with $F(d)=e^{-d/(R+1)}(d+1)^{-a}$ that does not depend on $R$:
-    a term on $b_u(r)$ with $r\le R$ has diameter at most $2r$, and $e^{2r/(R+1)}\le e^2$. Since
-    $a>k+1$, the convolution constant of $F$ and the velocity do not depend on $R$ either. The
-    evolution of $A$ at the time $t$ is therefore localized on $N_l(S)$ up to a constant times
-    $\lVert A\rVert\lvert S\rvert e^{v\lvert t\rvert-l/(R+1)}$, and the average against $g$ has the
-    stated error by Lemma~\ref{lem:kernel_locality}.
+    As $e^{2r/(R+1)}\le e^2$ for $r\le R$, the decay bound with $F(d)=e^{-d/(R+1)}(d+1)^{-a}$ does not
+    depend on $R$, nor do the convolution constant, since $a>k+1$, and the velocity. The error of
+    $\tau_t(A)$ on $N_l(S)$ is at most a constant times
+    $\lVert A\rVert\lvert S\rvert e^{v\lvert t\rvert-l/(R+1)}$. Apply Lemma~\ref{lem:kernel_locality}.
 \end{proof}
 
 \begin{theorem}[Locality of the generator for a perturbation with power decay]
@@ -532,17 +512,12 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
         thm:spectral_kernel_decay, lem:kernel_locality, lem:perturbed_decay_bound,
         lem:gap_stability_power_decay_operations}
     If $f$ has the rate $\alpha$, use Lemma~\ref{lem:perturbed_decay_bound} and
-    Theorem~\ref{thm:decaying_generator_locality}. In general, let
-    $\varphi(R)$ bound the tails of $\sum_r(r+1)^{k+1}f(r)$. By
-    Lemma~\ref{lem:gap_stability_power_decay_operations} it decays with the exponent
-    $a=q-(k+2)>2(k+1)$. Let $H^R$ be the sum of all terms except the $V_{u,r}$ with $r>R$. By
-    Theorem~\ref{thm:bounded_radius_average} the average for $H^R$ has an error of the order
-    $e^{-c(l/(R+1))^\beta}$. The removed terms at a site sum
-    to at most a constant times $\varphi(R)$, and
-    $\sum_j(j+1)^{2k+1}\varphi(\lfloor j^{1-\eta}\rfloor)$ is finite for small $\eta$. By
-    Theorem~\ref{thm:removed_large_terms} their removal changes the average by at most a constant
-    times $\lVert A\rVert\lvert S\rvert\varphi(R)$, since all moments of the kernel are finite. The
-    choice of $R$ in Lemma~\ref{lem:gap_stability_power_decay_operations} gives $E$.
+    Theorem~\ref{thm:decaying_generator_locality}. In general the tails of $\sum_r(r+1)^{k+1}f(r)$ have
+    a bound $\varphi(R)$ with the exponent $a=q-(k+2)>2(k+1)$. Without the $V_{u,r}$, $r>R$, the error is
+    of the order $e^{-c(l/(R+1))^\beta}$ (Theorem~\ref{thm:bounded_radius_average}); these add at most a constant
+    times $\lVert A\rVert\lvert S\rvert\varphi(R)$ (Theorem~\ref{thm:removed_large_terms}), as
+    $\sum_j(j+1)^{2k+1}\varphi(\lfloor j^{1-\eta}\rfloor)<\infty$ for small $\eta$. Choose $R$ by
+    Lemma~\ref{lem:gap_stability_power_decay_operations}.
 \end{proof}
 
 \section{The transformation of a perturbed Hamiltonian}
@@ -575,18 +550,14 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
     \uses{thm:power_generator_locality, lem:one_centre_localization, lem:dyadic_shell,
         thm:tail_flow_localization, thm:decay_bound_neighborhoods, thm:decaying_localization,
         lem:gap_stability_power_decay_operations, lem:gap_stability_dyadic_sum}
-    For a site $u$ let $D_u(s)=\sum_rD(H_0+ss_0W,s_0V_{u,r})$. A ball of radius $r$ has at most
-    $\lvert\mathcal K\rvert(r+1)^{k+1}$ sites, so Theorem~\ref{thm:power_generator_locality}
-    and Lemma~\ref{lem:one_centre_localization} localize $D_u(s)$ on the balls $b_u(\rho)$ up to
-    $Jh(\rho)$, where $h$ is nonincreasing and decays with any given exponent less than $q-(k+2)$. By
-    Lemma~\ref{lem:dyadic_shell} the generator is the Hamiltonian of the interaction of the dyadic
-    shells of the $D_u(s)$, whose terms on $b_u(q')$ have norm at most $h^{\mathrm d}(q')$. By
-    Lemma~\ref{lem:gap_stability_dyadic_sum} the tails of
-    $\sum_{q'}(q'+1)^{k+1}h^{\mathrm d}(q')$ decay with any given exponent less than
-    $q-(2k+3)$, and $q-(2k+3)>k+1$. Theorem~\ref{thm:tail_flow_localization} and the choice of
-    $R$ in Lemma~\ref{lem:gap_stability_power_decay_operations} give $E$. If $f$ has a
-    stretched-exponential rate, so has $h$, and Theorems~\ref{thm:decay_bound_neighborhoods}
-    and~\ref{thm:decaying_localization} apply.
+    By Theorem~\ref{thm:power_generator_locality} and Lemma~\ref{lem:one_centre_localization},
+    $D_u(s)=\sum_rD(H_0+ss_0W,s_0V_{u,r})$ is localized on $b_u(\rho)$ up to $Jh(\rho)$, with a
+    nonincreasing $h$ of any exponent less than $q-(k+2)$. Its dyadic shells on $b_u(q')$ have norm at most
+    $h^{\mathrm d}(q')$ (Lemma~\ref{lem:dyadic_shell}), and the tails of $\sum_{q'}(q'+1)^{k+1}h^{\mathrm d}(q')$
+    any exponent less than $q-(2k+3)>k+1$ (Lemma~\ref{lem:gap_stability_dyadic_sum}).
+    Theorem~\ref{thm:tail_flow_localization}, with $R$ as in
+    Lemma~\ref{lem:gap_stability_power_decay_operations}, gives $E$; for stretched-exponential rates use
+    Theorems~\ref{thm:decay_bound_neighborhoods} and~\ref{thm:decaying_localization}.
 \end{proof}
 
 \begin{lemma}[Symmetries of the transformed terms]
@@ -600,10 +571,9 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spectral_flow}
-    Let $M$ be the matrix. It commutes with $H'(s)$, hence with the generator of the flow. Therefore
-    $MU(s)$ and $U(s)M$ solve the same linear equation with the same initial value and agree. Since
-    $U(s)$ is unitary, $M$ commutes with $U(s)^\dagger$. It commutes with the filtered matrix, an
-    integral of $e^{itH(s)}K(s)e^{-itH(s)}$ with a scalar weight.
+    The matrix commutes with $H'(s)$, hence with the generator of the flow and with $U(s)$ and
+    $U(s)^\dagger$. It commutes with the filtered matrix, an average of
+    $e^{itH(s)}K(s)e^{-itH(s)}$.
 \end{proof}
 
 \begin{theorem}[The transformation]
@@ -630,19 +600,17 @@ than $l^{1-\eta}$, with a small $\eta>0$, are therefore treated separately.
         thm:perturbed_flow_locality, thm:power_generator_locality, lem:quasilocal_flow_symmetry,
         lem:one_centre_localization, lem:quasilocal_conjugation, lem:gap_stability_dyadic_sum,
         lem:gap_stability_power_decay_operations}
-    Let $U(s)$ be the spectral flow of the path $s\mapsto H_0+ss_0W$, $0\le s\le1$, and
-    $U=U(1)$. By Theorem~\ref{thm:spectral_flow_frame},
-    $U^\dagger(H_0+s_0W)U=H_0+\sum_uY_u$ with
+    Theorem~\ref{thm:spectral_flow_frame}, for the spectral flow $U(s)$ of $s\mapsto H_0+ss_0W$ and
+    $U=U(1)$, gives
     \begin{align}
         Y_u & =\int_0^1U(s)^\dagger\mathcal F_{H_0+ss_0W}\Bigl(s_0\sum_rV_{u,r}\Bigr)U(s)\,ds,
         \notag
     \end{align}
-    and every $Y_u$ commutes with $P(0)$. By Theorem~\ref{thm:spectral_flow_frame_bound} its norm is
-    at most a constant times $J$. As in the preceding proof, the filtered operator is localized on the
-    balls $b_u(\rho)$ up to $Jh(\rho)$. Lemma~\ref{lem:quasilocal_conjugation} with the function $E$ of
-    Theorem~\ref{thm:perturbed_flow_locality} localizes its conjugate by $U(s)$ up to a constant
-    times $J(E(\lfloor\rho/2\rfloor)+h(\lfloor\rho/4\rfloor))$ for every $s$, and so is the integral.
-    The last claim is Lemma~\ref{lem:quasilocal_flow_symmetry}.
+    which commute with $P(0)$, and Theorem~\ref{thm:spectral_flow_frame_bound} bounds their norms. With
+    $h$ as in the preceding proof and the $E$ of Theorem~\ref{thm:perturbed_flow_locality},
+    Lemma~\ref{lem:quasilocal_conjugation} localizes them on $b_u(\rho)$ up to a constant times
+    $J(E(\lfloor\rho/2\rfloor)+h(\lfloor\rho/4\rfloor))$. The last claim is
+    Lemma~\ref{lem:quasilocal_flow_symmetry}.
 \end{proof}
 
 Theorem~\ref{thm:decaying_propagation} needs the norms of the terms that contain two given sites to be
@@ -669,16 +637,14 @@ and every $R\in\N$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:decaying_propagation}
-    The commutators of the evolved terms with an operator at the site $y$ satisfy the integral
-    inequalities in the proof of Theorem~\ref{thm:decaying_propagation}, and every function that
-    satisfies the reversed inequalities is an upper bound. For an operator on $b_u(r)$ take a multiple
-    of $\psi_{u,r}(t)=e^te^{2r/\ell}e^{-d(u,y)/\ell}$. If $b_u(r)$ meets $b_{a_i}(r_i)$, then
-    $d(u,a_i)\le r+r_i$, and the triangle inequality for $y$ gives
+    As for Theorem~\ref{thm:decaying_propagation}, any solution of the reversed integral inequalities
+    bounds the commutators of the evolved terms with an operator at $y$. For operators on $b_u(r)$ a multiple of
+    $\psi_{u,r}(t)=e^te^{2r/\ell}e^{-d(u,y)/\ell}$ is one: if $b_u(r)$ meets $b_{a_i}(r_i)$, then
+    $d(u,a_i)\le r+r_i$ and
     \begin{align}
         e^{2r_i/\ell}e^{-d(a_i,y)/\ell}\le e^{2r/\ell}e^{-d(u,y)/\ell}\,e^{4r_i/\ell}e^{-d(u,a_i)/\ell}.\notag
     \end{align}
-    Multiply by $2\beta_i$ and sum over $i$. The factor $2bM\le1$ occurs, and
-    $\int_0^te^s\,ds\le e^t$ gives the reversed inequality. Now sum over $y\notin N_l(S)$.
+    Sum with the factors $2\beta_i$, using $2bM\le1$ and $\int_0^te^s\,ds\le e^t$, then over $y\notin N_l(S)$.
 \end{proof}
 
 \begin{theorem}[Propagation by induction on the radius]
@@ -699,37 +665,31 @@ and every $R\in\N$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:length_propagation}
-    Put $D=k+1$, and let $C$ denote constants that depend on $\mathcal K,k,p$ only. Consider more
-    generally the evolution $U$ of terms $h_i(t)$, $t\in[0,1]$, with weights $\beta_i$.
+    Put $D=k+1$, let $C$ depend on $\mathcal K,k,p$ only, and let $U$ more generally be the evolution of
+    terms $h_i(t)$, $t\in[0,1]$, with weights $\beta_i$.
 
-    \emph{Small terms.} There are $\eta,K>0$ such that for $J\le\eta$, radii at most $R$ and all
-    $t\in[0,1]$
+    \emph{Small terms.} There are $\eta,K>0$ such that for $J\le\eta$ and radii at most $R$
     \begin{align}
         \lVert U(t)^\dagger AU(t)-E_{N_l(S)}(U(t)^\dagger AU(t))\rVert
         \le K(R+1)^{2D}\lVert A\rVert\,\lvert S\rvert\,e^{-l/(8(R+1))}.
         \label{eq:multiscale_small}
     \end{align}
-    The proof is by induction on $R$. For $R$ below a number $R_0$ it is
-    Theorem~\ref{thm:length_propagation} with $\ell=R+1$, if $\eta$ is small enough. For $R\ge R_0$ let
-    $\rho=\lfloor(R+1)^\gamma\rfloor$ with $D/p<\gamma<1$, and let $W$ be the evolution of the terms
-    of radius at most $\rho$. The product $X=W^\dagger U$ is the evolution of the terms
-    $W^\dagger h_iW$ with $\rho<r_i\le R$. By the induction hypothesis for $W$, each of them is a sum
-    of operators on the balls about $a_i$ of the radii $m(R+1)$, $m\in\N$, with norms at most
-    $C\beta_ie^{-16m}$. Here the factor $K(\rho+1)^{2D}$ and the volume of the ball of radius $R$ are
-    absorbed by $e^{-R/(8(\rho+1))}$, since $R_0$ may depend on $K$. The new terms about one site have
-    total weight at most $C(\rho+1)^{-p}$, which is small compared with $(R+1)^{-D}$. By Theorem~\ref{thm:length_propagation} with $\ell=R+1$, the
-    conjugation by $X$ is localized up to $C(R+1)^De^{-l/(2(R+1))}$. Finally
-    $U^\dagger AU=X^\dagger(W^\dagger AW)X$. Give each conjugation one half of $l$. The first one
-    contributes a constant times $K(\rho+1)^{2D}$, which is at most $\tfrac12K(R+1)^{2D}$. The second
-    one contributes $C(R+1)^{2D}$, where $K$ does not occur. A large $K$ closes the induction.
+    For $R<R_0$ and small $\eta$ this is Theorem~\ref{thm:length_propagation} with $\ell=R+1$. For
+    $R\ge R_0$ induct on $R$: let $W$ be the evolution of the terms of radius at most
+    $\rho=\lfloor(R+1)^\gamma\rfloor$, $D/p<\gamma<1$. Then $X=W^\dagger U$ is the evolution of the
+    $W^\dagger h_iW$, $\rho<r_i\le R$.
 
-    \emph{Arbitrary strength.} Divide the time into $n\le C(1+J)$ intervals. On each of them the
-    evolution, run through in the time $1$, has terms whose weights are smaller by the factor $n$, so
-    \eqref{eq:multiscale_small} applies. The composition of the $n$ conjugations is localized up to
-    $Cn(l+1)^D(R+1)^{2D}e^{-\lfloor l/n\rfloor/(8(R+1))}$. An exponential is smaller than every power,
-    so this is at most $C_Q(1+J)^N(R+1)^{3D+Q}(l+1)^{-Q}$ for every $Q$. If $(R+1)^{1+\epsilon}\ge l+1$,
-    the trivial bound $2\lVert A\rVert$ suffices. Otherwise take $Q\ge P$ with $\epsilon Q\ge3D$. The
-    evolution for the time $t$ is the one for the time $1$ with the terms $th_i$.
+    By induction these are sums of operators on the balls about $a_i$ of the radii $m(R+1)$ with norms at most
+    $C\beta_ie^{-16m}$, if $R_0$ is large depending on $K$. Their weight about a site, at most $C(\rho+1)^{-p}$, is
+    small against $(R+1)^{-D}$, so the same theorem localizes conjugation by $X$ up to
+    $C(R+1)^De^{-l/(2(R+1))}$. With $l$ split in half, $U^\dagger AU=X^\dagger(W^\dagger AW)X$ has the constant
+    $\tfrac12K(R+1)^{2D}+C(R+1)^{2D}\le K(R+1)^{2D}$ for large $K$.
+
+    \emph{Arbitrary strength.} Divide the time into $n\le C(1+J)$ intervals with small rescaled weights. By
+    \eqref{eq:multiscale_small} the composition is localized up to
+    $Cn(l+1)^D(R+1)^{2D}e^{-\lfloor l/n\rfloor/(8(R+1))}\le C_Q(1+J)^N(R+1)^{3D+Q}(l+1)^{-Q}$ for every
+    $Q$. If $(R+1)^{1+\epsilon}\ge l+1$, use the bound $2\lVert A\rVert$, otherwise $Q\ge P$ with
+    $\epsilon Q\ge3D$. For the time $t$ take the terms $th_i$.
 \end{proof}
 
 \begin{theorem}[Locality of a flow by its large radii]
@@ -752,15 +712,11 @@ and every $R\in\N$.
 \begin{proof}\leanok
     \uses{thm:multiscale_propagation}
     Let $W$ be the evolution of the terms of radius at most $R$. The proof of
-    Theorem~\ref{thm:multiscale_propagation} gives its bound also for $W(t)W(s)^\dagger$, and hence
-    the first error. By Duhamel's formula $U^\dagger AU-W^\dagger AW$ is bounded by the integral of the
-    norms of the commutators of the removed terms with $A$ evolved between two times. Decompose
-    the evolved operator into the shells of $N_m(S)$, $m\in\N$. The shell at $m$ has norm at most
-    $C\lVert A\rVert\lvert S\rvert((R+1)^2/(m+1))^{k+3}$ and commutes with the terms that do not meet
-    $N_m(S)$. The removed terms that meet $N_m(S)$ have total weight at most
-    $C\lvert S\rvert(m+1)^{k+1}\theta$. The sum over $m$ is
-    $C\lVert A\rVert\lvert S\rvert^2(R+1)^{2(k+3)}\theta$. The difference is also at most
-    $2\lVert A\rVert$, and the geometric mean of the two bounds is linear in $\lvert S\rvert$.
+    Theorem~\ref{thm:multiscale_propagation} bounds also $W(t)W(s)^\dagger$, hence the first error. By
+    Duhamel's formula the second comes from commutators of the removed terms with $A$ evolved between two times,
+    whose shell on $N_m(S)$ has norm at most $C\lVert A\rVert\lvert S\rvert((R+1)^2/(m+1))^{k+3}$ and meets removed
+    terms of weight at most $C\lvert S\rvert(m+1)^{k+1}\theta$. Take the geometric mean of the total,
+    $C\lVert A\rVert\lvert S\rvert^2(R+1)^{2(k+3)}\theta$, and $2\lVert A\rVert$.
 \end{proof}
 
 \begin{theorem}[Time averages by induction on the radius]
@@ -814,64 +770,51 @@ and every $R\in\N$.
         thm:spectral_flow_kernel_decay, thm:spectral_kernel_decay, lem:dyadic_shell,
         thm:multiscale_flow, lem:quasilocal_conjugation, lem:gap_stability_dyadic_sum,
         lem:quasilocal_flow_symmetry}
-    One may enlarge $\nu$, so let $k+1<\nu<q-1$. Fix small $\sigma,\epsilon>0$ with
-    $\sigma+(1+2\epsilon)\nu+1<q$, let $\tau_r=1-(r+1)^{-\sigma}$, and let $\chi_r$ be smooth, equal to
-    $0$ before $\tau_r$ and to $1$ after $\tau_{2r+1}$, with $0\le\chi_r\le1$ and
-    $\lvert\chi_r'\rvert\le C_\sigma(r+1)^\sigma$. If $\chi_r'(s)\ne0$, then $\chi_\rho=0$ on $[0,s]$
-    for all $\rho>2r+1$. Until the terms of radius $r$ are switched on, the path thus contains only
-    terms of radius at most $2r+1$. Below, $C$ denotes constants that depend on the data and on the
-    exponents only, and $n_r=(r+1)^\sigma f(r)$.
+    Enlarge $\nu$ to $k+1<\nu<q-1$, and fix small $\sigma,\epsilon>0$ with
+    $\sigma+(1+2\epsilon)\nu+1<q$. Let $0\le\chi_r\le1$ be smooth, $0$ before $\tau_r=1-(r+1)^{-\sigma}$
+    and $1$ after $\tau_{2r+1}$, with $\lvert\chi_r'\rvert\le C_\sigma(r+1)^\sigma$. So where
+    $\chi_r'(s)\ne0$, only radii up to $2r+1$ occur in $H$ on $[0,s]$. Put $n_r=(r+1)^\sigma f(r)$.
 
-    \emph{The filtered terms.} Let $B$ be one of $D(H(s),\chi_r'(s)V_{u,r})$ and
-    $\mathcal F_{H(s)}(\chi_r'(s)V_{u,r})$, and let $P\ge0$. Then $\lVert B\rVert\le CJn_r$ and
+    \emph{The filtered terms.} Let $B$ be $D(H(s),\chi_r'(s)V_{u,r})$ or
+    $\mathcal F_{H(s)}(\chi_r'(s)V_{u,r})$. Then $\lVert B\rVert\le CJn_r$ and, for $P\ge0$,
     \begin{align}
         \lVert B-E_{b_u(\rho)}(B)\rVert\le CJn_r\Bigl(\frac{(r+1)^{1+\epsilon}}{\rho+1}\Bigr)^P
         \quad\text{for all }\rho.\label{eq:ordered_filtered_terms}
     \end{align}
-    Indeed, assign to every term of $\Phi$ one of its sites and the radius $R$. All terms of $H(s)$
-    have radius at most $2r+1+R$, and their norms have a tail with the exponent $q-1>k+1$. For
-    $\rho\ge2r$, Theorem~\ref{thm:multiscale_average} with $\epsilon/2$ bounds the left side by
-    $CJn_r(r+1)^{k+1}((r+1)^{1+\epsilon/2}/(\rho+1))^Q$ for every $Q$. For $\rho<2r$, and if
-    $(r+1)^{1+\epsilon}\ge\rho+1$, the norm bound suffices. Otherwise take $Q\ge P$ with
-    $\epsilon Q\ge2(k+1)$.
+    For $\rho<2r$ or $\rho+1\le(r+1)^{1+\epsilon}$ this is the norm bound, otherwise
+    Theorem~\ref{thm:multiscale_average} for radii at most $2r+1+R$ and the tail exponent $q-1>k+1$,
+    with $\epsilon/2$ for $\epsilon$ and an exponent $Q\ge P$, $\epsilon Q\ge2(k+1)$.
 
-    \emph{The flow.} Let $U(s)$ be the spectral flow of the path, and suppose that only radii up to
-    $R'$ occur in $H$ on $[0,s]$. Put $\mu=2(Q+2k+4)$ for a given $Q\ge0$. Summing
-    \eqref{eq:ordered_filtered_terms} over $r$, once with $P=\nu$ and once with $P=\mu$, localizes the
-    generator about $u$ on $b_u(\rho)$ up to
+    \emph{The flow.} Let $U(s)$ be the spectral flow, and let only radii up to $R'$ occur in $H$ on
+    $[0,s]$. For $Q\ge0$ put $\mu=2(Q+2k+4)$. Summed over $r$, \eqref{eq:ordered_filtered_terms} with
+    $P=\nu$ and $P=\mu$ localizes the generator about $u$ on $b_u(\rho)$ up to
     \begin{align}
         CJ\min\Bigl\{(\rho+1)^{-\nu},\ (R'+1)^{(1+\epsilon)\mu}(\rho+1)^{-\mu}\Bigr\}.\notag
     \end{align}
-    Decompose it into dyadic shells as in Theorem~\ref{thm:perturbed_flow_locality}. By the first
-    bound and Lemma~\ref{lem:gap_stability_dyadic_sum}, Theorem~\ref{thm:multiscale_flow} applies with
-    the exponent $\nu>k+1$, and its constant does not depend on $R'$. By the second bound one can
-    take $\theta=C(R'+1)^{(1+\epsilon)\mu}(R+1)^{-(\mu-k-1)}$ there. Let $R=\lfloor(l+1)^{1-\eta}\rfloor$
-    with $\eta=1/(2Q+1)$. Then $(R+1)^{k+3}\sqrt\theta$ is at most a constant times
-    $(R'+1)^{(1+\epsilon)\mu/2}(l+1)^{-Q}$, and the other error is at most $C(l+1)^{-Q}$ if the parameters
-    $\eta$ and $Q/\eta^2$ are used for $\epsilon$ and $P$. Hence
+    Apply Theorem~\ref{thm:multiscale_flow} to its dyadic shells, as in
+    Theorem~\ref{thm:perturbed_flow_locality}. The first bound gives the exponent $\nu>k+1$
+    (Lemma~\ref{lem:gap_stability_dyadic_sum}) and a constant independent of $R'$, the second
+    $\theta=C(R'+1)^{(1+\epsilon)\mu}(R+1)^{-(\mu-k-1)}$. For $R=\lfloor(l+1)^{1-\eta}\rfloor$,
+    $\eta=1/(2Q+1)$, with $\eta$ and $Q/\eta^2$ for $\epsilon$ and $P$, this is
     \begin{align}
         \lVert U(s)^\dagger AU(s)-E_{N_l(S)}(U(s)^\dagger AU(s))\rVert
-        \le C\lVert A\rVert\,\lvert S\rvert\,\frac{(R'+1)^{(1+\epsilon)(Q+2k+4)}}{(l+1)^Q}
+        \le C\lVert A\rVert\,\lvert S\rvert\,\frac{(R'+1)^{(1+\epsilon)(Q+2k+4)}}{(l+1)^Q}.
         \label{eq:ordered_flow}
     \end{align}
-    for $A$ supported on $S$ and $l\in\N$.
 
     \emph{Conjugation.} By Theorem~\ref{thm:spectral_flow_frame} one can take $Y_u=\sum_rY_{u,r}$ with
     \begin{align}
         Y_{u,r}=\int U(s)^\dagger\mathcal F_{H(s)}(\chi_r'(s)V_{u,r})U(s)\,ds.\notag
     \end{align}
-    The integrand vanishes unless $\chi_r'(s)\ne0$, and then \eqref{eq:ordered_flow} holds with
-    $R'=2r+1$. Apply Lemma~\ref{lem:quasilocal_conjugation} with \eqref{eq:ordered_filtered_terms} for
-    $P=\nu$ and with \eqref{eq:ordered_flow}. The error on $b_u(\rho)$ is at most
+    By Lemma~\ref{lem:quasilocal_conjugation}, \eqref{eq:ordered_flow} for $R'=2r+1$ and
+    \eqref{eq:ordered_filtered_terms} for $P=\nu$ the error on $b_u(\rho)$ is at most
     \begin{align}
         CJn_r\Bigl((r+1)^{(1+\epsilon)(\nu+Q+2k+4)}(\rho+1)^{-Q}
         +(r+1)^{(1+\epsilon)\nu}(\rho+1)^{-\nu}\Bigr).\notag
     \end{align}
-    Choose $Q\ge\nu$ with $\epsilon Q\ge(1+\epsilon)(\nu+2k+4)$. The first exponent of $r+1$ is then at
-    most $(1+2\epsilon)Q$, and, as above, the error is at most
-    $CJn_r((r+1)^{1+2\epsilon}/(\rho+1))^\nu$. By the choice of $\sigma$ and $\epsilon$ the sum
-    $\sum_rn_r(r+1)^{(1+2\epsilon)\nu}$ is finite. The last claim is
-    Lemma~\ref{lem:quasilocal_flow_symmetry}.
+    For $Q\ge\nu$ with $\epsilon Q\ge(1+\epsilon)(\nu+2k+4)$ this is at most
+    $CJn_r((r+1)^{1+2\epsilon}/(\rho+1))^\nu$, summable over $r$ as $\sigma+(1+2\epsilon)\nu+1<q$. The last claim
+    is Lemma~\ref{lem:quasilocal_flow_symmetry}.
 \end{proof}
 
 \section{Stability of the gap}
@@ -918,11 +861,10 @@ and every $R\in\N$.
         thm:gap_stability_transformation, lem:gap_stability_power_decay_operations,
         lem:gap_stability_stretched_rate_operations}
     Choose $\nu$ with $\max(\kappa+k+1,k+1+m)<\nu<q-1$. Theorem~\ref{thm:ordered_transformation} with
-    $\delta=\gamma/2$ gives the transformation that Theorem~\ref{thm:gap_stability_transformation}
-    requires, along a path from $H_0$ to $H_0+W$ and with the profile $g(r)=C(r+1)^{-\nu}$. The
-    exponent of $\varepsilon$ is $\min(\nu,\omega/2)-(k+1)\ge\kappa$. If $f$ decays rapidly, use
-    Theorem~\ref{thm:quasilocal_transformation} and the path $H_0+sW$ instead, with $p\ge1$ such that
-    $\alpha p/(p+1)\ge\beta$. Then $g$ decays rapidly. If $f$ has the rate $\alpha$, then $g$ has the rate $\alpha p/(p+1)$, hence also the rate $\beta$.
+    $\delta=\gamma/2$ gives the transformation in Theorem~\ref{thm:gap_stability_transformation}, with
+    $g(r)=C(r+1)^{-\nu}$, and $\varepsilon$ has the exponent $\min(\nu,\omega/2)-(k+1)\ge\kappa$. For
+    rapid decay or a rate $\alpha$ use Theorem~\ref{thm:quasilocal_transformation} and the path
+    $H_0+sW$, with $p\ge1$ such that $\alpha p/(p+1)\ge\beta$.
 \end{proof}
 
 \begin{corollary}[Stability of the gap under perturbations with power decay]
@@ -1033,7 +975,6 @@ and every $R\in\N$.
         thm:gap_stability_transformation}
     The operators $Y_u$ of the transformation are symmetric, and
     Theorem~\ref{thm:gap_stability_transformation} needs the condition for symmetric operators only.
-    The rest is the proof of the two theorems, which are the case $\mathcal S=\emptyset$.
 \end{proof}
 
 \begin{definition}[Ising interaction with a field]
@@ -1061,13 +1002,11 @@ and every $R\in\N$.
     $X^{\otimes V}$.
 \end{lemma}
 \begin{proof}\leanok
-    A basis state has energy zero in a ball $b$ exactly when its spins in $b$ are equal. Let
-    $O\in\mathcal A_{b_u(r)}$ commute with $X^{\otimes V}$, and let $\sigma,\tau$ be basis states that
-    are constant on $b_u(r+l)$. If $\sigma=\tau$, then $\langle\sigma|O|\sigma\rangle$ depends only on
-    the constant, and not even on it, because the flip exchanges its two values. If $\sigma\ne\tau$ and
-    $\langle\sigma|O|\tau\rangle\ne0$, then $\sigma$ and $\tau$ agree outside $b_u(r)$. Since
-    $b_u(r)\ne V$ and $\mathcal G$ is connected, $b_u(r+l)$ has a site outside $b_u(r)$. So the
-    constants agree and $\sigma=\tau$, a contradiction. Hence $POP$ is a multiple of $P$.
+    Basis states of energy zero in a ball are constant there. Let $O\in\mathcal A_{b_u(r)}$ commute with
+    $X^{\otimes V}$, and let $\sigma,\tau$ be constant on $b_u(r+l)$. If
+    $\langle\sigma|O|\tau\rangle\ne0$, they agree outside $b_u(r)$, where $b_u(r+l)$ has a site by
+    connectedness, so $\sigma=\tau$. And $\langle\sigma|O|\sigma\rangle$ depends only on the constant,
+    whose values the flip exchanges.
 \end{proof}
 
 \begin{theorem}[The ferromagnetic Ising model under symmetric perturbations]
@@ -1092,9 +1031,9 @@ and every $R\in\N$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:symmetric_band_stability, lem:ising_symmetric_tqo}
-    A basis state that is not constant on a ball has energy at least one there, so the local gaps are
-    at least one. Apply Theorem~\ref{thm:symmetric_band_stability} with $\mathcal S$ consisting of the
-    family $w_v=X$ and Lemma~\ref{lem:ising_symmetric_tqo}.
+    Basis states that are not constant on a ball have energy at least one there. Apply
+    Theorem~\ref{thm:symmetric_band_stability}, with $\mathcal S$ the family $w_v=X$, and
+    Lemma~\ref{lem:ising_symmetric_tqo}.
 \end{proof}
 
 \begin{lemma}[A ground line from the quadratic form]
@@ -1107,10 +1046,8 @@ and every $R\in\N$.
     is a line, its energy is at most $a$, and every other eigenvalue is at least $c$.
 \end{lemma}
 \begin{proof}\leanok
-    The least eigenvalue $E$ is at most $\langle\psi,K\psi\rangle\le a$. For $E\le t<c$ the span of
-    the eigenvectors with eigenvalue at most $t$ meets the complement of $\psi$ only in $0$, since
-    $\langle v,Kv\rangle\le t\lVert v\rVert^2$ on it. So it has dimension one and equals the ground
-    space.
+    Since $\langle\psi,K\psi\rangle\le a$, the least eigenvalue is at most $a$. For $t<c$ the eigenvectors
+    with eigenvalue at most $t$ span a space that meets $\psi^\perp$ only in $0$, hence at most a line.
 \end{proof}
 
 \begin{lemma}[A patch with one state]
@@ -1125,14 +1062,11 @@ and every $R\in\N$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:gap_stability_ground_line_form}
-    The range of $P$ is spanned by a unit vector $\psi$, and $H$ maps it to itself, so
-    $H\psi=E\psi$ with $E=\langle\psi,H\psi\rangle$ real and
-    $\lvert E-e\rvert=\lvert\langle\psi,(H-e)P\psi\rangle\rvert\le\eta$. For $w\perp\psi$ the
-    second bound gives $\langle w,Hw\rangle\ge(e+\delta)\lVert w\rVert^2$, and
-    $E\le e+\eta<e+\delta$. By Lemma~\ref{lem:gap_stability_ground_line_form} with $a=E$ and
-    $c=e+\delta$ the ground space is a line, its energy is at most $E$, and every other eigenvalue
-    is at least $c$. The eigenvalue $E<c$ is therefore the ground energy, and the gap is at least
-    $e+\delta-E\ge\delta-\eta$.
+    A unit vector $\psi$ in the range of $P$ has $H\psi=E\psi$ with
+    $\lvert E-e\rvert=\lvert\langle\psi,(H-e)P\psi\rangle\rvert\le\eta$. For $w\perp\psi$,
+    $\langle w,Hw\rangle\ge(e+\delta)\lVert w\rVert^2$, and $E\le e+\eta<e+\delta$. By
+    Lemma~\ref{lem:gap_stability_ground_line_form} with $a=E$, $c=e+\delta$ the ground energy is $E$ and
+    the gap at least $e+\delta-E\ge\delta-\eta$.
 \end{proof}
 
 \begin{lemma}[A small perturbation of a unique gapped ground state]
@@ -1183,12 +1117,10 @@ and every $R\in\N$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:gap_stability, lem:gap_stability_patch_rank_one, lem:gap_stability_small_norm}
-    Take $M_0$ so large that Theorem~\ref{thm:gap_stability} applies with
-    $\varepsilon(M)\le\gamma/4$ for $M\ge M_0$. For these $M$ apply
-    Lemma~\ref{lem:gap_stability_patch_rank_one} with $\delta=\gamma/2$ and $\eta=\gamma/4$. If
-    $M<M_0$, the number of sites is at most a constant $K$ that depends on $M_0$ and on the growth
-    of the balls, so $\lVert W\rVert\le JK\sum_rf(r)$, which is at most $\gamma/8$ for $J_0$ small.
-    Apply Lemma~\ref{lem:gap_stability_small_norm} with $\eta=\gamma/8$.
+    For $M\ge M_0$ Theorem~\ref{thm:gap_stability} applies with $\varepsilon(M)\le\gamma/4$; use
+    Lemma~\ref{lem:gap_stability_patch_rank_one} with $\delta=\gamma/2$ and $\eta=\gamma/4$. For
+    $M<M_0$ the number of sites is at most a constant $K$, so $\lVert W\rVert\le JK\sum_rf(r)\le\gamma/8$
+    for small $J_0$. Apply Lemma~\ref{lem:gap_stability_small_norm} with $\eta=\gamma/8$.
 \end{proof}
 
 \begin{theorem}[Neither condition for stability can be dropped]
@@ -1213,16 +1145,10 @@ and every $R\in\N$.
     and for the second the interaction used here on the square lattice.
 \end{theorem}
 \begin{proof}\leanok
-    All terms are diagonal. Take $w=1/\lvert V\rvert$ at every site in the first case and $w=1$ at
-    one site $v_0$ and zero elsewhere in the second. A basis state that is not constant on a ball
-    has two neighbours in the ball with different spins, because every site of the ball is joined to
-    the centre by a path in the ball. Hence its energy in the ball is at least one. The state
-    $\ket{1\cdots1}$ has energy $\sum_vw(v)=1$. This gives the ground state and the gap. In the
-    first case the only basis state of energy zero in a ball is the one with all spins $0$ there, so
-    $POP$ is a multiple of $P$. In the second case a constant spin on a ball has the energy zero or
-    one.
-
-    The perturbation $-\lvert V\rvert^{-1}\sum_v\ketbra11_v$ lowers every energy by at most one, and
-    it lowers that of $\ket{1\cdots1}$ by one. So all energies stay nonnegative, and
-    $\ket{0\cdots0}$ and $\ket{1\cdots1}$ both have energy zero.
+    All terms are diagonal. Take $w=1/\lvert V\rvert$ in the first case, and $w=1$ at one site and $0$ elsewhere
+    in the second. Basis states that are not constant on a ball have energy at least one there, and
+    $\ket{1\cdots1}$ has $\sum_vw(v)=1$. In the first case only the spins $0$ have
+    energy zero in a ball, so $POP$ is a multiple of $P$; in the second constant spins have energy zero or one. The
+    perturbation $-\lvert V\rvert^{-1}\sum_v\ketbra11_v$ lowers energies by at most one, that of
+    $\ket{1\cdots1}$ to zero.
 \end{proof}

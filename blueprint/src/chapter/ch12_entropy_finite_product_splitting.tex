@@ -65,17 +65,10 @@ put $U=\Lambda\setminus(T\cup E)$, and set $d_T=|E_T|$, $d_E=|E_E|$.
     \cite[Lemma~6.4]{OpenAI2026PolynomialPEPS}.
 \end{theorem}
 \begin{proof}\leanok
-    The joint marginal is the reduced density of $\widetilde\psi$ by
-    Theorem~\ref{thm:finite_product_splitting_marginal}, and its matrix
-    mutual information is $b$. Its support is contained in the support of
-    $\rho_T\otimes\rho_E$, so
-    $D(\rho_{TE}\Vert\rho_T\otimes\rho_E)=b$.
-    The purification splitting theorem gives an isometry on the entire
-    complement and two unit marginal purifications, with the first bound
-    in~(\ref{eq:finite_product_splitting_error}). Its proof uses the
-    root-fidelity lower bound $F\ge e^{-b/2}$ and the purification overlap
-    supplied by Uhlmann's theorem. Finally, $2(1-e^{-b/2})\le b$ gives the
-    second bound in~(\ref{eq:finite_product_splitting_error}).
+    By Theorem~\ref{thm:finite_product_splitting_marginal} the reduced density of $\widetilde\psi$ has mutual information
+    $b$, and its support lies in that of $\rho_T\otimes\rho_E$, so $D(\rho_{TE}\Vert\rho_T\otimes\rho_E)=b$. The
+    purification splitting theorem, by the root-fidelity bound $F\ge e^{-b/2}$ and Uhlmann's theorem, gives the isometry, the
+    purifications and the first bound; $2(1-e^{-b/2})\le b$ gives the second.
 \end{proof}
 
 \begin{theorem}[Splitting at polynomial accuracy]

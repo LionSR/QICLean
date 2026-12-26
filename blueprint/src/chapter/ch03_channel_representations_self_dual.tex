@@ -130,23 +130,20 @@ Hermitian exactly when $T$ is self-dual. The families are not assumed Hermitian.
 
 \begin{proof}\leanok
     \uses{def:trace_pairing_adjoint, def:mpu_transfer_matrix}
-    By Hermiticity preservation and the identity $\tr(AT^*(B))=\tr(T(A)B)$, the
-    $(\alpha,\beta)$ entry of $(\widehat T)^\dagger$ is
+    As $T$ preserves Hermiticity, the $(\alpha,\beta)$ entry of $(\widehat T)^\dagger$ is
     \begin{align*}
         \overline{\tr\bigl(\sigma_\beta^\dagger T(\sigma_\alpha)\bigr)}
         &= \tr\bigl(T(\sigma_\alpha)^\dagger\sigma_\beta\bigr)
          = \tr\bigl(T(\sigma_\alpha^\dagger)\sigma_\beta\bigr)
          = \tr\bigl(\sigma_\alpha^\dagger T^*(\sigma_\beta)\bigr).
     \end{align*}
-
-    In the matrix units, with $E_{ij}^\dagger=E_{ji}$, the same two steps are
+    In the matrix units
     \begin{align*}
         \overline{\bigl(T(E_{ij})\bigr)_{k\ell}}
         &= \bigl(T(E_{ji})\bigr)_{\ell k}
          = \bigl(T^*(E_{k\ell})\bigr)_{ij},
     \end{align*}
-    and these are the $\bigl((j,i),(\ell,k)\bigr)$ entries of
-    $(\widehat T)^\dagger$ and of $\widehat{T^*}$.
+    the $\bigl((j,i),(\ell,k)\bigr)$ entries of $(\widehat T)^\dagger$ and of $\widehat{T^*}$.
 \end{proof}
 
 \begin{lemma}[Dual map of a Kraus family]
@@ -177,15 +174,13 @@ Hermitian exactly when $T$ is self-dual. The families are not assumed Hermitian.
 \end{lemma}
 
 \begin{proof}\leanok
-    Put $A_j=\tfrac12(K_j+K_j^\dagger)$ and $B_j=\tfrac{i}{2}(K_j^\dagger-K_j)$, so that
-    $K_j=A_j+iB_j$ with $A_j$ and $B_j$ Hermitian. Averaging the two representations gives
+    Write $K_j=A_j+iB_j$ with $A_j$ and $B_j$ Hermitian. In the average of the two representations
     \begin{align*}
         T(X)
         &= \frac12\sum_j\bigl(K_jXK_j^\dagger+K_j^\dagger XK_j\bigr)
          = \sum_j\bigl(A_jXA_j+B_jXB_j\bigr),
     \end{align*}
-    because the mixed terms cancel. The matrices $A_j$ and $B_j$ are the
-    required family.
+    the mixed terms cancel.
 \end{proof}
 
 \begin{lemma}[Self-duality against Hermiticity of the transfer matrix]
@@ -257,11 +252,8 @@ Hermitian exactly when $T$ is self-dual. The families are not assumed Hermitian.
 
 \begin{proof}\leanok
     \uses{thm:mpu_transfer_matrix_vectorization, thm:transfer_matrix_power_trace}
-    Column vectorization is a Hilbert--Schmidt isometry, and
-    Theorem~\ref{thm:mpu_transfer_matrix_vectorization} identifies the action
-    of $S$ with multiplication by $\widehat S$. Thus the two induced operator
-    norms agree. Linearity and compatibility with composition give the
-    subtraction and power identities.
+    Column vectorization is a Hilbert--Schmidt isometry that turns $S$ into multiplication by $\widehat S$
+    (Theorem~\ref{thm:mpu_transfer_matrix_vectorization}).
 \end{proof}
 
 \begin{lemma}[The same equivalence in the matrix units]
@@ -310,16 +302,13 @@ Hermitian exactly when $T$ is self-dual. The families are not assumed Hermitian.
 \begin{proof}\leanok
     \uses{lem:transfer_matrix_of_basis_hermitian_iff, lem:trace_adjoint_of_kraus,
         lem:hermitian_kraus_of_self_dual}
-    Conditions~1 and~2 are equivalent by
-    Lemma~\ref{lem:transfer_matrix_of_basis_hermitian_iff}, since a completely
-    positive map preserves Hermiticity. By
+    Lemma~\ref{lem:transfer_matrix_of_basis_hermitian_iff} gives $1\Leftrightarrow2$. By
     Lemma~\ref{lem:trace_adjoint_of_kraus},
     \[
         T(X)=\sum_jK_jXK_j^\dagger
         \quad\Longrightarrow\quad
         T^*(X)=\sum_j K_j^\dagger XK_j .
     \]
-    For Hermitian $K_j$ the two sums agree, which is $3\Rightarrow1$. If
-    $T=T^*$, both sums represent $T$, and
-    Lemma~\ref{lem:hermitian_kraus_of_self_dual} gives condition~3.
+    For Hermitian $K_j$ the sums agree. If $T=T^*$, both represent $T$, and
+    Lemma~\ref{lem:hermitian_kraus_of_self_dual} gives~3.
 \end{proof}

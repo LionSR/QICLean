@@ -45,10 +45,8 @@ Gaussian error in the gap.
     observables containing $A$ and $\Id$, as well as the commutator with $B$.
 \end{lemma}
 \begin{proof}\leanok
-    Use Cauchy--Schwarz, the operator-norm bound, and the triangle
-    inequality. Expand the scalar identity and use that $\|\psi\|^2>0$. The expectation is
-    linear in $A$ and real for Hermitian $A$, and it is $E$ at an eigenvector with eigenvalue
-    $E$.
+    Cauchy--Schwarz bounds the expectation, which is linear in $A$, real for Hermitian $A$ and $E$ at
+    an eigenvector with eigenvalue $E$. Expand.
 \end{proof}
 
 \begin{definition}[The energy-lowering part of an observable]
@@ -89,18 +87,9 @@ Gaussian error in the gap.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    The ground energy cannot be lowered, so $A^-\psi=0$. Every
-    matrix element of $A$ from a vector orthogonal to the ground
-    eigenspace to $\psi$ lowers the energy and is retained by $A^-$, so
-    $\langle\psi,A(1-P_0)B\psi\rangle=\langle\psi,A^-B\psi\rangle$. If the ground eigenspace is
-    $\mathbb C\psi$, then
-    \[
-        P_0x=\frac{\langle\psi,x\rangle}{\|\psi\|^2}\,\psi,
-        \qquad
-        \langle\psi,AP_0B\psi\rangle
-        =\frac{\langle\psi,A\psi\rangle\langle\psi,B\psi\rangle}{\|\psi\|^2},
-    \]
-    and substituting this into the first identity gives the second.
+    The ground energy cannot be lowered, so $A^-\psi=0$, while $A^-$ retains the matrix elements of $A$
+    to $\psi$ from the complement of the ground eigenspace. If the ground eigenspace is $\mathbb C\psi$, then
+    $P_0x=\langle\psi,x\rangle\psi/\|\psi\|^2$.
 \end{proof}
 
 The sharp energy-lowering part need not be local; its Gaussian
@@ -132,12 +121,8 @@ regularization is a time integral of the local evolution.
     $\alpha=\Delta^2/(2q)$.
 \end{lemma}
 \begin{proof}\leanok
-    The moment-generating function is
-    $\mathbb E(e^{tX})=\exp(\Delta^2t^2/(2q))$.
-    Chernoff's bound at $\Delta$ is $e^{-q/2}$. The positive-frequency
-    statement follows by inclusion of the corresponding tail events.
-    The complementary event for $\omega\le-\Delta$ is contained in
-    $\{-X\ge\Delta\}$, and $-X$ has the same sub-Gaussian bound.
+    Since $\mathbb E(e^{tX})=\exp(\Delta^2t^2/(2q))$, Chernoff's bound at $\Delta$ is $e^{-q/2}$, for
+    $X$ and for $-X$.
 \end{proof}
 
 
@@ -219,16 +204,9 @@ regularization is a time integral of the local evolution.
     $F_{q,\Delta}$ above and its explicit gap-error bounds.
 \end{lemma}
 \begin{proof}\leanok
-    Insert the half-line Laplace representation of the Cauchy
-    denominator. Under $\nu_h\otimes ds$ on $s>0$, the absolute value of
-    the joint integrand is $e^{-\varepsilon s}$, which is integrable.
-    Fubini and the exact Gaussian characteristic function give the first
-    identity. For the limit, the translated Gaussian
-    $e^{-h(\omega+s)^2/2}$ is an integrable majorant independent of
-    $\varepsilon>0$. Apply dominated convergence.
-    The density formula for $\nu_{1/h}$, translation invariance
-    of Lebesgue integration, and equality of open and closed integral
-    endpoints give the normalization to the probability tail.
+    Insert $1/(\varepsilon-it)=\int_0^\infty e^{-(\varepsilon-it)s}\,ds$; Fubini and the Gaussian
+    characteristic function give the first identity. For the limit, dominated convergence applies with
+    the majorant $e^{-h(\omega+s)^2/2}$, and $c_he^{-hx^2/2}$ is the density of $\nu_{1/h}$.
 \end{proof}
 
 
@@ -276,11 +254,8 @@ regularization is a time integral of the local evolution.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    Unitary conjugation preserves the norm, and the rational factor has
-    norm at most $\varepsilon^{-1}$, so the finite Gaussian measure
-    gives integrability. Between energy eigenvectors the
-    Heisenberg evolution contributes $e^{it(E-E')}$, which gives the
-    scalar transform, and Lemma~\ref{lem:hk_gaussian_cauchy_limit} its limit.
+    The rational factor has norm at most $\varepsilon^{-1}$. Between energy eigenvectors the evolution
+    contributes $e^{it(E-E')}$; Lemma~\ref{lem:hk_gaussian_cauchy_limit} gives the limit.
 \end{proof}
 
 \begin{lemma}[Uniform locality after cancelling the Cauchy singularity]
@@ -299,13 +274,9 @@ regularization is a time integral of the local evolution.
     The bound does not depend on $\varepsilon$.
 \end{lemma}
 \begin{proof}\leanok
-    The rational factor is at most $|t|^{-1}$ for $t\ne0$.
-    For $|t|\le T$, the inequality $e^x-1\le xe^x$ cancels this
-    factor against the short-time increment. At $t=0$ the
-    commutator vanishes. Outside the time window, the rational factor
-    is at most $T^{-1}$ and the commutator norm at most
-    $2\|A\|\|B\|$. Split the integral at $T$ and apply the
-    Gaussian tail bound.
+    For $0<|t|\le T$ the rational factor is at most $|t|^{-1}$, which $e^x-1\le xe^x$ cancels. For
+    $|t|>T$ it is at most $T^{-1}$ and the commutator at most $2\|A\|\|B\|$; use the Gaussian tail
+    bound.
 \end{proof}
 
 \begin{lemma}[Gaussian ground-vector separation]
@@ -333,25 +304,21 @@ regularization is a time integral of the local evolution.
     Here $\psi$ need not be a unit vector, and $B$ is arbitrary.
 \end{lemma}
 \begin{proof}\leanok
-    Let $b_i$ be an orthonormal energy basis, $Hb_i=E_ib_i$, and write
-    $F=F_{q,\Delta}$. The matrix-element limit gives
+    Let $Hb_i=E_ib_i$ be an orthonormal energy basis and $F=F_{q,\Delta}$. By
+    Lemma~\ref{lem:hk_regularized_frequency_matrix_elements},
     \[
         \langle b_i,\xi\rangle=F(E_i-E_0)\langle b_i,A\psi\rangle,
         \qquad
         \langle b_i,\eta\rangle=F(E_0-E_i)\langle b_i,A^\dagger\psi\rangle.
     \]
-    If $E_i=E_0$, then $b_i\in\mathbb C\psi$, and centering gives
-    $\langle b_i,A\psi\rangle=\langle b_i,A^\dagger\psi\rangle=0$.
-    Otherwise $E_i-E_0\ge\Delta$, so $F(E_i-E_0)\le e^{-q/2}$ and
-    $|1-F(E_0-E_i)|\le e^{-q/2}$. By Parseval,
+    Both vanish if $E_i=E_0$, by centering; otherwise $F(E_i-E_0)$ and $|1-F(E_0-E_i)|$ are at most
+    $e^{-q/2}$. By Parseval,
     \[
         \|\xi\|^2=\sum_i|\langle b_i,\xi\rangle|^2
         \le e^{-q}\sum_i|\langle b_i,A\psi\rangle|^2
         =e^{-q}\|A\psi\|^2,
     \]
-    and in the same way
-    $\|A^\dagger\psi-\eta\|^2\le e^{-q}\|A^\dagger\psi\|^2$.
-    Finally,
+    and likewise $\|A^\dagger\psi-\eta\|^2\le e^{-q}\|A^\dagger\psi\|^2$. Finally,
     \[
         \langle\psi,AB\psi\rangle-
         \langle\psi,(A^-B-BA^-)\psi\rangle
@@ -359,8 +326,7 @@ regularization is a time integral of the local evolution.
         \langle A^\dagger\psi-\eta,B\psi\rangle
         +\langle B^\dagger\psi,\xi\rangle,
     \]
-    and Cauchy--Schwarz bounds each term by
-    $e^{-q/2}\|A\|\|B\|\|\psi\|^2$.
+    where each term is at most $e^{-q/2}\|A\|\|B\|\|\psi\|^2$.
 \end{proof}
 
 

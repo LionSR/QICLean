@@ -25,9 +25,6 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:matrix_polynomial_degree_aeval,lem:matrix_polynomial_lagrange}
-    Form the matrix $\mathcal B(X)$ with polynomial entries
-    $C_{ij}+\sum_a X^a(B_a)_{ij}$. Each entry has degree at most $m$,
-    so every entry of $P(\mathcal B(X))$ has degree at most $mk$.
-    Apply Lemma~\ref{lem:matrix_polynomial_lagrange} to $P(\mathcal B(X))$;
-    evaluation at $z$ is an algebra homomorphism and sends it to $P(B(z))$.
+    The entries $C_{ij}+\sum_a X^a(B_a)_{ij}$ of $\mathcal B(X)$ have degree at most $m$, those of
+    $P(\mathcal B(X))$ at most $mk$. Apply Lemma~\ref{lem:matrix_polynomial_lagrange} and evaluate at $z$.
 \end{proof}
