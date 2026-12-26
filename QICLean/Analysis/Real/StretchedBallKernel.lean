@@ -54,21 +54,21 @@ open Classical in
 /-- Actual quadratic label counts give genuine convergence of every entry's
 shell series, before any exchange of a finite site sum with an infinite sum. -/
 theorem summable_stretchedBallKernel (anchor : ι → κ) {C c α B : ℝ}
-    (hC : 0 ≤ C) (hc : 0 < c) (hα : 0 < α) (y z : κ)
+    (hc : 0 < c) (hα : 0 < α) (y z : κ)
     (hlabels : ∀ n : ℕ,
       ((Finset.univ.filter fun i : ι ↦ edist y (anchor i) ≤ (n : ℝ≥0)).card : ℝ) ≤
         B * (1 + (n : ℝ)) ^ 2) :
     Summable (fun n : ℕ ↦ C * Real.exp (-c * (n : ℝ) ^ α) *
       ballIncidenceKernel anchor (n : ℝ≥0) y z) := by
-  apply ((Real.summable_nat_pow_mul_exp_neg_mul_rpow 2 hc hα).mul_left (C * B)).of_norm_bounded
-  intro n
-  rw [Real.norm_of_nonneg (mul_nonneg (mul_nonneg hC (Real.exp_pos _).le)
+  simp only [mul_assoc C]
+  refine Summable.mul_left C <|
+    ((Real.summable_nat_pow_mul_exp_neg_mul_rpow 2 hc hα).mul_left B).of_norm_bounded fun n ↦ ?_
+  rw [Real.norm_of_nonneg (mul_nonneg (Real.exp_pos _).le
     (ballIncidenceKernel_nonneg anchor _ y z))]
   calc
-    _ ≤ C * Real.exp (-c * (n : ℝ) ^ α) * (B * (1 + (n : ℝ)) ^ 2) :=
+    _ ≤ Real.exp (-c * (n : ℝ) ^ α) * (B * (1 + (n : ℝ)) ^ 2) :=
       mul_le_mul_of_nonneg_left
-        ((ballIncidenceKernel_le_card_labels anchor _ y z).trans (hlabels n))
-        (mul_nonneg hC (Real.exp_pos _).le)
+        ((ballIncidenceKernel_le_card_labels anchor _ y z).trans (hlabels n)) (Real.exp_pos _).le
     _ = _ := by ring
 
 open Classical in
@@ -78,7 +78,7 @@ geometric counting bounds enter the constant. The remaining stretched-
 exponential rate is exactly `c - a * 2 ^ α`. -/
 theorem sum_stretchedBallKernel_mul_exp_le [Fintype κ]
     (anchor : ι → κ) {C c α a B V : ℝ}
-    (hC : 0 ≤ C) (ha : 0 ≤ a) (hα : 0 < α) (hB : 0 ≤ B) (hV : 0 ≤ V)
+    (hC : 0 ≤ C) (ha : 0 ≤ a) (hα : 0 < α) (hV : 0 ≤ V)
     (hdecay : 0 < c - a * 2 ^ α)
     (hlabels : ∀ (n : ℕ) (y : κ),
       ((Finset.univ.filter fun i : ι ↦ edist y (anchor i) ≤ (n : ℝ≥0)).card : ℝ) ≤
@@ -94,7 +94,7 @@ theorem sum_stretchedBallKernel_mul_exp_le [Fintype κ]
   have hc : 0 < c := by
     have hnonneg : 0 ≤ a * (2 : ℝ) ^ α := mul_nonneg ha (Real.rpow_nonneg (by norm_num) _)
     linarith
-  have hentry (z : κ) := summable_stretchedBallKernel anchor hC hc hα y z
+  have hentry (z : κ) := summable_stretchedBallKernel (C := C) anchor hc hα y z
     (fun n ↦ hlabels n y)
   have hweighted (z : κ) := (hentry z).mul_right (Real.exp (a * (edist y z).toReal ^ α))
   have hrows := summable_sum (fun z (_ : z ∈ (Finset.univ : Finset κ)) ↦ hweighted z)
@@ -106,7 +106,7 @@ theorem sum_stretchedBallKernel_mul_exp_le [Fintype κ]
       C * B * V * ((1 + (n : ℝ)) ^ 4 *
         Real.exp (-(c - a * 2 ^ α) * (n : ℝ) ^ α)) := by
     have hone := sum_ballIncidenceKernel_mul_exp_le anchor (n : ℝ≥0)
-      ha hα.le (mul_nonneg hB (sq_nonneg _)) (mul_nonneg hV (sq_nonneg _)) y
+      ha hα.le (mul_nonneg hV (sq_nonneg _)) y
       (hlabels n y) (hballs n)
     have hexp : Real.exp (-c * (n : ℝ) ^ α) *
         Real.exp (a * (2 * (n : ℝ)) ^ α) =
@@ -142,7 +142,7 @@ open Classical in
 original decay rate, making the uniform fourth-moment constant concrete. -/
 theorem sum_stretchedBallKernel_mul_exp_half_rate_le [Fintype κ]
     (anchor : ι → κ) {C c α B V : ℝ}
-    (hC : 0 ≤ C) (hc : 0 < c) (hα : 0 < α) (hB : 0 ≤ B) (hV : 0 ≤ V)
+    (hC : 0 ≤ C) (hc : 0 < c) (hα : 0 < α) (hV : 0 ≤ V)
     (hlabels : ∀ (n : ℕ) (y : κ),
       ((Finset.univ.filter fun i : ι ↦ edist y (anchor i) ≤ (n : ℝ≥0)).card : ℝ) ≤
         B * (1 + (n : ℝ)) ^ 2)
@@ -160,7 +160,7 @@ theorem sum_stretchedBallKernel_mul_exp_half_rate_le [Fintype κ]
     field_simp
     ring
   refine ⟨ha, fun y ↦ ?_⟩
-  simpa only [hrate] using sum_stretchedBallKernel_mul_exp_le anchor hC ha.le hα hB hV
+  simpa only [hrate] using sum_stretchedBallKernel_mul_exp_le anchor hC ha.le hα hV
     (show 0 < c - c / (2 * 2 ^ α) * 2 ^ α by rw [hrate]; exact half_pos hc)
     hlabels hballs y
 

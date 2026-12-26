@@ -247,11 +247,12 @@
     \label{thm:wolf_eq_108_subperipheral_jordan_similarity}
     \lean{IsPositiveMap.transferMatrix_sub_peripheralWeightedProjection_eq_conj_subperipheralJordan,
       IsPositiveMap.l2_opNorm_pow_sub_peripheralWeightedProjection_jordanConditionNumber_bounds}
-    \uses{def:wolf_jordan_condition_number, def:wolf_subperipheral_jordan_matrix}
+    \uses{def:wolf_jordan_condition_number, def:wolf_subperipheral_jordan_matrix,
+      def:peripheral_spectral_projections}
     \leanok
     Let $D\ge1$ and let $T:M_D(\mathbb C)\to M_D(\mathbb C)$ be a positive and
-    trace-preserving linear map with phase-weighted peripheral map
-    $T_\varphi=TT_\phi$. For any normalized Jordan similarity
+    trace-preserving linear map with peripheral spectral projection $T_\phi$
+    and phase-weighted peripheral map $T_\varphi=TT_\phi$. For any normalized Jordan similarity
     $\widehat T=P\bigl(\bigoplus_i J_{d_i}(\lambda_i)\bigr)_\sigma Q$ with
     $PQ=QP=I$ and $d_i>0$, the subperipheral Jordan matrix $J_{\mathrm{sub}}$
     satisfies
@@ -316,8 +317,9 @@
                 &\le C_2\mu^n n^{d_\mu-1}.
             \end{align}
     \end{enumerate}
-    This is Wolf's Theorem ``Asymptotic convergence I'', Equations~(8.106)--(8.107)~\cite[Chapter~8, lines~1225--1267]{Wolf2012Quantum}, for $\mu>0$ and $n\ge1$
-    (for $\mu=0$ see Theorem~\ref{thm:wolf_asymptotic_convergence_i_zero_modulus}).
+    This is Wolf's Theorem ``Asymptotic convergence I'', \cite[Equations~(8.106)--(8.107)]{Wolf2012Quantum}, for $\mu>0$ and
+    $n\ge1$. The case $\mu=0$ is
+    Theorem~\ref{thm:wolf_asymptotic_convergence_i_zero_modulus}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:wolf_jordan_normal_form_existence,

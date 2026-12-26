@@ -60,7 +60,7 @@ restriction to cyclic corners, which removes periodicity.
     because $U^\dagger AU\geq0$ and $\Lambda_{ii}\geq0$ for every $i$.
 \end{proof}
 
-\section{Spectral-radius decay and overlap limits}
+\section{Decay of powers below unit spectral radius}
 \label{sec:app_spectral_decay}
 
 \begin{lemma}[Powers vanish below unit spectral radius]%
@@ -95,7 +95,8 @@ $E^n=P+N^n$ for $n\geq1$.
     \lean{fixedPointProj_trace}
     \leanok
     \uses{def:fixed_point_proj}
-    The fixed-point projection $P$ has operator trace $\Tr(P)=1$.
+    If $\tr(\rho)\neq0$, the map $P(X)=\frac{\tr(X)}{\tr(\rho)}\rho$ has operator
+    trace $\Tr(P)=1$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -183,7 +184,9 @@ $E^n=P+N^n$ for $n\geq1$.
 \begin{definition}[Irreducible restriction on a corner]
     \lean{IsIrreducibleOnCorner}
     \leanok
-    Irreducibility of the corner-restricted map.
+    Let $P$ be an orthogonal projection. The map $E$ is irreducible on the
+    corner $P\MN{D}P$ if every orthogonal projection $Q$ with $QP=PQ=Q$ whose
+    corner $Q\MN{D}Q$ is preserved by $E$ is equal to $0$ or $P$.
 \end{definition}
 
 \begin{definition}[Rank of an orthogonal projection]
@@ -195,13 +198,12 @@ $E^n=P+N^n$ for $n\geq1$.
 
 \begin{lemma}[Compression isometry for an orthogonal projection]%
     \label{thm:compression_isometry_projection}
-    \lean{cornerSubmoduleMatrixLinearEquiv}
+    \lean{IsOrthogonalProjection.exists_cornerRank_isometry,
+        cornerSubmoduleMatrixLinearEquiv}
     \leanok
-    Let $P\in\MN{D}$ be an orthogonal projection of rank $n$. The corner
-    algebra $P\MN{D}P$ is linearly isomorphic to the full matrix algebra
-    $\MN{n}$. The isomorphism is built from the spectral diagonalisation
-    of $P$ by conjugating the top-left $n\times n$ block by the unitary
-    diagonalising $P$.
+    Let $P\in\MN{D}$ be an orthogonal projection of rank $n$. There is an
+    isometry $V:\C^n\to\C^D$ with $VV^\dagger=P$, and $X\mapsto VXV^\dagger$ is a
+    linear isomorphism of $\MN{n}$ onto the corner $P\MN{D}P$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -225,7 +227,11 @@ $E^n=P+N^n$ for $n\geq1$.
     \label{lem:corner_pow_preserved}
     \lean{preserves_corner_pow_of_cyclic_decomp}
     \leanok
-    Appropriate powers of the channel preserve each sector corner.
+    Let $T$ be a linear map on $\MN{D}$, let $m\geq1$, and let
+    $(P_k)_{k\in\Z_m}$ be orthogonal projections with $\sum_kP_k=\Id$ and
+    $T(P_{k+1})=P_k$. Suppose that $T(P_kX)=T(P_k)T(X)$ and
+    $T(XP_k)=T(X)T(P_k)$ for all $k$ and all $X\in\MN{D}$. Then $T^m$ preserves
+    every corner $P_k\MN{D}P_k$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -258,13 +264,13 @@ $E^n=P+N^n$ for $n\geq1$.
     \label{lem:corner_restriction_irreducible}
     \lean{isIrreducible_restriction_of_cyclic_decomp}
     \leanok
-    Let $T$ be irreducible, let $P_0,\ldots,P_{m-1}$ be orthogonal
-    projections summing to $\Id$ and cyclically permuted by $T$, and
-    suppose that every orthogonal projection $Q$ with $QP_k=P_kQ=Q$ that
-    is invariant under the corner restriction of $T^m$ to $P_k\MN{D}P_k$
-    admits an orthogonal projection $R$ invariant under $T$ on the full
-    algebra with $Q=0\iff R=0$ and $Q=P_k\iff R=\Id$. Then, for every $k$,
-    the restriction of $T^m$ to the corner $P_k\MN{D}P_k$ is irreducible.
+    Let $T$ be irreducible, let $P_0,\ldots,P_{m-1}\in\MN{D}$, and suppose that every orthogonal projection $Q$ with $QP_k=P_kQ=Q$ that
+    satisfies $T^m(Q\MN{D}Q)\subseteq Q\MN{D}Q$ admits an orthogonal projection
+    $R$ with $T(R\MN{D}R)\subseteq R\MN{D}R$, $Q=0\iff R=0$ and
+    $Q=P_k\iff R=\Id$. Then, for every $k$, $T^m$ is irreducible on the corner
+    $P_k\MN{D}P_k$. When $P_k\neq0$ is a projection, the hypothesis on
+    $P_k$ is equivalent to the conclusion; the lemma only records this
+    reduction.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -276,7 +282,11 @@ $E^n=P+N^n$ for $n\geq1$.
     \label{lem:corner_restriction_primitive}
     \lean{isPrimitive_restriction_of_cyclic_decomp}
     \leanok
-    Each sector restriction is primitive.
+    In the situation of Lemma~\ref{lem:corner_pow_preserved}, suppose also that
+    every $P_k\neq0$ and that the peripheral spectrum of $T$ is
+    $\{\gamma^j:0\leq j<m\}$ for a primitive $m$-th root of unity $\gamma$.
+    Then, for every $k$, the only peripheral eigenvalue of the restriction of
+    $T^m$ to $P_k\MN{D}P_k$ is $1$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -289,7 +299,11 @@ $E^n=P+N^n$ for $n\geq1$.
     \label{lem:corner_invariance_perm}
     \lean{preserves_corner_pow_orderOf_of_perm_decomp}
     \leanok
-    The channel raised to the period preserves every cyclic corner.
+    Let $T$ be a linear map on $\MN{D}$, let $(P_k)_{k\in I}$ be a finite family
+    of orthogonal projections, and let $\sigma$ be a permutation of $I$ with
+    $T(P_{\sigma(k)})=P_k$. If $T(P_kX)=T(P_k)T(X)$ and $T(XP_k)=T(X)T(P_k)$ for
+    all $k$ and all $X$, then $T^{\operatorname{ord}(\sigma)}$ preserves every
+    corner $P_k\MN{D}P_k$.
 \end{lemma}
 
 \begin{proof}\leanok

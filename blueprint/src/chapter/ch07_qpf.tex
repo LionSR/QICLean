@@ -233,7 +233,9 @@ and~\cite{Evans1978Spectral}.
     and let $A, B \ge 0$ be nonzero positive semidefinite matrices
     with $\tr(BA) = 0$.
     Then there exists $t$ with $1 \le t \le D - 1$ such that
-    $\tr(BE^t(A)) > 0$.
+    $\tr(BE^t(A)) > 0$. Irreducibility is used only through
+    $(\Id+E)^{D-1}(A)>0$; the conclusion holds for every positive $E$ and every
+    $A\geq0$ with this property.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -379,16 +381,16 @@ and~\cite{Evans1978Spectral}.
     \lean{isIrreducibleMap_full_similarity}
     \leanok
     \uses{def:irreducible_cp}
-    Let $E$ be an irreducible linear map on $\MN{D}$,
-    let $C \in \MN{D}$ be invertible, with $\det C \neq 0$, and let
-    $c > 0$.
+    Let $E$ be an irreducible linear map on $\MN{D}$, let
+    $C\in\MN{D}$ be invertible, and let $c>0$.
     Define the similarity-transformed map by
     \begin{align}
         E'(X)
          & = cC^{-1}E(CXC^\dagger)(C^\dagger)^{-1}.
         \notag
     \end{align}
-    Then $E'$ is also irreducible.
+    Then $E'$ is also irreducible. For positive $E$ this is
+    \cite[Proposition~6.6]{Wolf2012Quantum}; positivity is not needed.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -406,8 +408,9 @@ and~\cite{Evans1978Spectral}.
     \uses{def:irreducible_cp}
     If $E$ is an irreducible map and $c \neq 0$, then $cE$
     is also irreducible.
-    For positive real $c$, this is the scalar case $C=\Id$ of
-    \cite[Proposition~6.6]{Wolf2012Quantum}.
+    For positive $E$ and real $c>0$ this is the case $C=\Id$ of
+    \cite[Proposition~6.6]{Wolf2012Quantum}; here $E$ may be any linear map and
+    $c$ any nonzero complex number.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -417,12 +420,11 @@ and~\cite{Evans1978Spectral}.
 \section{Perron--Frobenius eigenvector existence}%
 \label{sec:pf_eigenvector}
 
-A positive map has a positive semidefinite eigenvector, which for the adjoint
-transfer map gives the trace-preserving gauge.
-The eigenvector step corresponds to~\cite[Theorem~6.5]{Wolf2012Quantum}
-(general positive maps) and~\cite{Evans1978Spectral}; the upgrade to positive
-definiteness uses the irreducible-map theory of~\cite[Theorem~6.3]{Wolf2012Quantum}.
-The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
+This section proves that every positive map on $\MN{D}$, $D\geq1$, has a
+nonzero positive semidefinite eigenvector with a non-negative eigenvalue, the
+existence part of~\cite[Theorem~6.5]{Wolf2012Quantum} (see
+also~\cite{Evans1978Spectral}), and that the peripheral eigenvalues of a
+positive trace-preserving or unital map have trivial Jordan blocks.
 
 \begin{theorem}[PSD eigenvector existence for a positive map]
     \label{thm:pf_eigenvector_existence_general}
@@ -480,7 +482,7 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     \leanok
     \uses{def:positive_map, def:trace_preserving}
     Let $T:\MN{D}\to\MN{D}$ be a positive trace-preserving or unital
-    linear map with $D>0$.  If $\lambda$ is an eigenvalue of $T$ with
+    linear map.  If $\lambda$ is an eigenvalue of $T$ with
     $|\lambda|=1$, then $\ker(T-\lambda)^k=\ker(T-\lambda)$ for all
     $k\ge1$.  This is \cite[Proposition~6.2]{Wolf2012Quantum}.
 \end{theorem}
@@ -530,8 +532,8 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
          & :=\inf_{X\geq0,\,\tr X=1}\widetilde r_T(X).
         \label{eq:qpf_cw_global_values}
     \end{align}
-    The trace-one condition is Wolf's homogeneous normalization from local
-    source lines~634--637. A pair $(X,a)$ is lower feasible when
+    The trace-one condition is the normalization that Wolf uses for these
+    homogeneous functions. A pair $(X,a)$ is lower feasible when
     $X\geq0$, $\tr X=1$, and $a\in L_T(X)$; it is upper feasible when the
     first two conditions hold and $a\in U_T(X)$.
 \end{definition}
@@ -582,7 +584,8 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
          & =a=\widetilde r_T(X).
         \label{eq:qpf_cw_eigenvector}
     \end{align}
-    This is the pointwise equality used at local source lines~649--651.
+    This equality is used in the proof of
+    \cite[Theorem~6.3]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -600,8 +603,8 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
     \uses{def:positive_map, def:irreducible_cp}
     Let $T:\MN{D}\to\MN{D}$ be positive, and let $T^*$ denote its adjoint
     for the trace pairing. Then $T$ is irreducible if and only if $T^*$ is
-    irreducible. This is the observation at local source lines~604--606,
-    immediately preceding \cite[Theorem~6.3]{Wolf2012Quantum}.
+    irreducible. This is the remark preceding
+    \cite[Theorem~6.3]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -725,8 +728,9 @@ The TP-gauge application follows~\cite[Appendix~A]{Cirac2016MPDO_arXiv}.
 
 \begin{proof}\leanok
     \uses{thm:pf_eigenvector_existence}
-    The Perron--Frobenius theorem
-    (Theorem~\ref{thm:pf_eigenvector_existence}) gives a PSD
+    For nonzero $\sigma\geq0$ we have $\tr T(\sigma)=\tr\sigma>0$, so
+    $T(\sigma)\neq0$. The Perron--Frobenius theorem
+    (Theorem~\ref{thm:pf_eigenvector_existence}) therefore gives a PSD
     eigenvector $T(\rho)=r\rho$ with $r>0$.  Trace preservation forces
     $r=1$ because $\tr(T(\rho))=\tr(\rho)$.
 \end{proof}
@@ -829,11 +833,15 @@ $T^m$: with $m$ tensors in each row,
         \bigl(\exists q\ \forall m\geq q, \tau_m>0\bigr).
         \notag
     \end{align}
+    Moreover, both sides of the second equivalence hold as soon as
+    $K_N=\MN{D}$ for a single $N\geq1$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    This is the meaning of ``for every sufficiently large $m$''.
+    In each case, ``for every sufficiently large $m$'' means exactly that
+    there is a lower threshold beyond which the property holds. The last
+    assertion is Lemma~\ref{lem:kraus_normal_iff_eventually_full_word_span}.
 \end{proof}
 
 \begin{theorem}[Completely positive primitive maps]
@@ -877,14 +885,35 @@ $T^m$: with $m$ tensors in each row,
 
 \section{General Brouwer and stationary states}
 
-\begin{theorem}[Brouwer's fixed point theorem]
-    \label{thm:brouwer_compact_convex}
-    \lean{brouwer_fixedPoint_compactConvex}
+\begin{lemma}[Nearest-point projection onto a convex set]
+    \label{lem:compact_convex_nearest_point}
     \lean{CompactConvex.metricProjection, CompactConvex.metricProjection_mem}
     \lean{CompactConvex.metricProjection_isMinOn, CompactConvex.nearest_inner_nonpos}
     \lean{CompactConvex.metricProjection_norm_sub_le}
     \lean{CompactConvex.metricProjection_lipschitzWith}
     \lean{CompactConvex.continuous_metricProjection, CompactConvex.metricProjection_eq_self}
+    \leanok
+    Let $K$ be a nonempty compact convex subset of a real inner product space
+    $E$. Every $x\in E$ has a nearest point $\pi_K(x)\in K$, and
+    $\langle x-\pi_K(x),y-\pi_K(x)\rangle\leq0$ for every $y\in K$. The map
+    $\pi_K:E\to K$ is $1$-Lipschitz and is the identity on $K$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The continuous function $z\mapsto\lVert x-z\rVert^2$ attains its minimum on
+    $K$ at some $p=\pi_K(x)$. For $y\in K$ its derivative at $p$ in the direction
+    $y-p$ is $-2\langle x-p,y-p\rangle$, and it is non-negative since the
+    segment from $p$ to $y$ lies in $K$. For $x=y\in K$ the inequality gives
+    $\lVert x-p\rVert^2\leq0$. Adding the inequalities for two points $x,x'$
+    with nearest points $p,p'$ gives
+    $\lVert p-p'\rVert^2\leq\langle x-x',p-p'\rangle$, and the Lipschitz bound
+    follows from the Cauchy--Schwarz inequality.
+\end{proof}
+
+\begin{theorem}[Brouwer's fixed point theorem]
+    \label{thm:brouwer_compact_convex}
+    \lean{brouwer_fixedPoint_compactConvex}
     \leanok
     Let $T$ be a continuous map from a nonempty, compact, convex set
     $S$ of a finite-dimensional real normed space into itself. Then there is an
@@ -939,6 +968,7 @@ $T^m$: with $m$ tensors in each row,
 \begin{theorem}[Positive fixed-point decomposition]\label{thm:positive_fixedpoint_decomp}
     \lean{IsPositiveMap.exists_posSemidef_fixedPoints_decomposition}
     \lean{IsPositiveMap.posSemidef_parts_of_hermitian_fixedPoint}
+    \lean{IsPositiveMap.posPart_negPart_fixed_of_hermitian_fixedPoint}
     \leanok
     \uses{def:positive_map, def:trace_preserving}
     Let $E\colon M_D(\mathbb C)\to M_D(\mathbb C)$ be a positive,

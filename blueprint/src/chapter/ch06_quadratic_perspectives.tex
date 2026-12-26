@@ -125,7 +125,8 @@
     \leanok
     For $f\colon\R\to\R$ and matrix-valued maps $g\colon E_2\to\MN n$,
     $h\colon E_1\to\MN n$, define the \emph{operator perspective}
-    $F\colon E_1\times E_2\to\MN n$ by
+    $F(L,R)\in\MN n$, for $(L,R)\in E_1\times E_2$ with $g(R)>0$ and $h(L)$
+    Hermitian, by
     \begin{align}
         F(L,R)
           &= g(R)^{1/2}\,f\!\left(g(R)^{-1/2}h(L)g(R)^{-1/2}\right)g(R)^{1/2}.
@@ -221,6 +222,9 @@
     $x\log(x+\varepsilon)$ is operator convex by Lemma~\ref{lem:operator_convex_of_monotone}; let
     $\varepsilon\to0$.
 \end{proof}
+
+Powers of positive semidefinite matrices are defined by functional calculus with
+$0^0=1$, so $A^0=\Id$ also for singular $A$.
 
 \begin{corollary}[Operator-perspective power and sum corollaries]
     \label{cor:wolf_cor_5_4_general}

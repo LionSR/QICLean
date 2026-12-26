@@ -54,20 +54,6 @@ ambient map.
 
 There is a fixed point whose support carries every fixed point.
 
-\begin{lemma}[The transfer map of a trace-preserving family is a channel]%
-    \label{lem:kraus_map_is_channel}
-    \leanok
-    \uses{def:channel, def:tp_kraus}
-    Let $K_0,\ldots,K_{d-1}$ be a trace-preserving Kraus family. The map
-    $E(X)=\sum_iK_iXK_i^\dagger$ is a quantum channel. This is
-    Theorem~\ref{thm:transfer_channel}.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:transfer_channel}
-    The Kraus form is completely positive, and
-    $\sum_iK_i^\dagger K_i=\Id$ gives $\tr(E(X))=\tr(X)$.
-\end{proof}
 
 \begin{lemma}[Scalar Loewner domination transfers the support]%
     \label{lem:stationaryProj_absorb_of_le}
@@ -143,8 +129,9 @@ There is a fixed point whose support carries every fixed point.
     \leanok
     \uses{thm:positive_trace_preserving_mean_ergodic_projection,
         thm:maximalSupport_fixedPoint_of_bounded_orbits}
-    Theorem~\ref{thm:positive_trace_preserving_mean_ergodic_projection}
-    gives bounded orbits. Apply
+    For $A\succeq0$, positivity and trace preservation give $T^n(A)\succeq0$ and
+    $\tr T^n(A)=\tr A$, so $\{T^n(A)\}_n$ is bounded; since positive semidefinite
+    matrices span $\MN{D}$, the map $T$ has bounded orbits. Now apply
     Theorem~\ref{thm:maximalSupport_fixedPoint_of_bounded_orbits}.
 \end{proof}
 
@@ -309,6 +296,3 @@ There is a fixed point whose support carries every fixed point.
     \end{align}
     The converse is~(\ref{eq:spectral_ds_compression_intertwining}).
 \end{proof}
-
-The next three theorems are facts on finite matrices, used for Theorem~6.14
-of~\cite{Wolf2012Quantum}.

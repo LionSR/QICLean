@@ -36,9 +36,8 @@ family, the components span the whole space.
   which is the supremum of a finite, nonempty same-type class of pairwise orthogonal
   irreducible pieces; irreducible subspaces contained in distinct components are never of the
   same type.
-* `StarSubalgebra.exists_adapted_orthonormal_family_of_sameIsotype`,
-  `StarSubalgebra.exists_isotypic_tensor_factorization`: tensor factorization of the isotypic
-  components of a star-subalgebra.
+* `StarSubalgebra.exists_adapted_orthonormal_family_of_sameIsotype`: the adapted orthonormal
+  basis of an isotypic component of a star-subalgebra.
 -/
 
 @[expose] public section
@@ -193,9 +192,6 @@ $\mathbf{1}_{m} \otimes B$ with $B$ a $d \times d$ matrix.
   of pairwise orthogonal irreducible pieces of one type has an adapted orthonormal basis of its
   span, on which every member of the subalgebra acts by a matrix on the irreducible index,
   identically across the multiplicity index.
-* `StarSubalgebra.exists_isotypic_tensor_factorization` -- the whole representation space is
-  the supremum of a finite, pairwise orthogonal family of isotypic components, each carrying
-  such an adapted orthonormal basis.
 
 The adapted bases realize the action of the subalgebra on each isotypic component as
 matrix-times-identity blocks. The global change of basis, which concatenates the adapted bases
@@ -332,30 +328,6 @@ theorem exists_adapted_orthonormal_family_of_sameIsotype
           refine Finset.sum_congr rfl fun j' _ => ?_
           rw [Submodule.coe_inner]
           rfl
-
-/-- **Spatial tensor factorization of the isotypic components.** For a star-subalgebra $S$ of
-complex matrices, $\mathbb{C}^{D}$ is the supremum of a finite family of pairwise orthogonal
-isotypic components, and each component carries an orthonormal basis $(f_{i,j})$, indexed by a
-multiplicity index $i < m$ and an irreducible index $j < d$, on which every $A \in S$ acts
-by
-$$A\,f_{i,j} = \sum_{j'} B_{j'j}\, f_{i,j'}$$
-for a matrix $B \in M_{d}(\mathbb{C})$ depending only on $A$ and the component. In the adapted
-basis the action
-of $S$ on each component is by matrices of the form $\mathbf{1}_{m} \otimes B$; these are the
-matrix-times-identity blocks of *Quantum Channels & Operations* (Wolf 2012), Theorem 6.14. -/
-theorem exists_isotypic_tensor_factorization :
-    ∃ C : Set (Submodule ℂ (EuclideanSpace ℂ n)), C.Finite ∧
-      C.Pairwise (· ⟂ ·) ∧ sSup C = ⊤ ∧
-      ∀ c ∈ C, ∃ (d m : ℕ) (f : Fin m × Fin d → EuclideanSpace ℂ n),
-        Orthonormal ℂ f ∧ Submodule.span ℂ (Set.range f) = c ∧
-        ∀ A ∈ S, ∃ B : Matrix (Fin d) (Fin d) ℂ, ∀ (i : Fin m) (j : Fin d),
-          Matrix.toEuclideanLin A (f (i, j)) = ∑ j', B j' j • f (i, j') := by
-  obtain ⟨C, hCfin, hCpair, hCsup, hC, -⟩ := S.exists_orthogonal_isotypic_decomposition
-  refine ⟨C, hCfin, hCpair, hCsup, fun c hc => ?_⟩
-  obtain ⟨Dc, hne, hfin, hirr, rfl, hortho, hsame⟩ := hC c hc
-  obtain ⟨d, m, f, -, -, -, hon, hspan, hact⟩ :=
-    S.exists_adapted_orthonormal_family_of_sameIsotype hne hfin hirr hortho hsame
-  exact ⟨d, m, f, hon, hspan, hact⟩
 
 end StarSubalgebra
 

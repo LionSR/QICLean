@@ -91,7 +91,7 @@ The exponent retains the exact factor `2 * r`; zero radii and empty label
 or site types require no exceptions. -/
 theorem sum_ballIncidenceKernel_mul_exp_le [Fintype κ]
     (anchor : ι → κ) (r : ℝ≥0) {a α B V : ℝ}
-    (ha : 0 ≤ a) (hα : 0 ≤ α) (hB : 0 ≤ B) (hV : 0 ≤ V)
+    (ha : 0 ≤ a) (hα : 0 ≤ α) (hV : 0 ≤ V)
     (y : κ)
     (hlabels : ((Finset.univ.filter fun i : ι ↦ edist y (anchor i) ≤ r).card : ℝ) ≤ B)
     (hballs : ∀ i : ι,
@@ -134,7 +134,7 @@ theorem sum_ballIncidenceKernel_mul_exp_le [Fintype κ]
     _ = ((Finset.univ.filter fun i : ι ↦ edist y (anchor i) ≤ r).card : ℝ) * (V * E) := by
       rw [← Finset.sum_filter]
       simp
-    _ ≤ B * (V * E) := mul_le_mul hlabels le_rfl (mul_nonneg hV hE) hB
+    _ ≤ B * (V * E) := mul_le_mul_of_nonneg_right hlabels (mul_nonneg hV hE)
     _ = _ := (mul_assoc B V E).symm
 
 end Metric

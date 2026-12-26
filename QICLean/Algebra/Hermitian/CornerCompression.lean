@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import QICLean.Algebra.Matrix.MatrixRankBaseChange
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Tactic.Linter.HaveILetI
 public import Mathlib.Tactic.Linter.Style
@@ -26,12 +27,14 @@ orthogonal projection in a full complex matrix algebra.
   between a matrix algebra and a projection corner.
 * `ProjectionSpectralSplit` — the spectral splitting of an orthogonal projection
   into its eigenvalue-`1` and eigenvalue-`0` sectors.
-* `cornerRank` — the matrix size of a projection corner.
+* `cornerRank` — the rank of an orthogonal projection, which is the matrix size of its corner.
+* `cornerSubmoduleMatrixLinearEquiv` — the matrix algebra of that size as the corner.
 
 ## Main statements
 
-* `cornerRank_eq_trace` — the corner rank agrees with the trace of the
-  projection.
+* `cornerRank_eq_trace` — the rank of an orthogonal projection is its trace.
+* `IsOrthogonalProjection.exists_cornerRank_isometry` — the isometry whose range projection
+  is the given projection.
 
 Moved from TNLean, `TNLean/MPS/CanonicalForm/Periodic/CyclicSectors/FixedAdjoint.lean` at commit
 `021ba0bd19` (Apache-2.0).
@@ -293,40 +296,37 @@ noncomputable def ProjectionSpectralSplit.ofOrthogonalProjection {D : ℕ}
       htrace := htrace
       trace_conj := trace_conj }
 
-/-- **Compression isometry for a projection (existence form).**
-
-Given an orthogonal projection `P : M_D(ℂ)` of rank `n = trace P`, there is a linear
-isomorphism between `M_n(ℂ)` and the corner submodule `P · M_D(ℂ) · P`, namely conjugation by an
-isometry with range projection `P`. The public interface is `cornerRank`,
-`cornerSubmoduleMatrixLinearEquiv` and `cornerRank_eq_trace`. -/
-lemma exists_cornerSubmodule_matrixLinearEquiv_aux {D : ℕ}
-    (P : MatrixAlg D) (hP : IsOrthogonalProjection P) :
-    ∃ (n : ℕ) (_ : Matrix (Fin n) (Fin n) ℂ ≃ₗ[ℂ] cornerSubmodule P),
-      (n : ℂ) = Matrix.trace P := by
-  obtain ⟨n, V, htrace, hV, hVP⟩ := hP.exists_support_isometry
-  exact ⟨n, cornerCompressionLinearEquiv V hV hVP, htrace⟩
-
-/-- The rank of an orthogonal projection `P : M_D(ℂ)`, defined so that
-`cornerSubmoduleMatrixLinearEquiv` produces an isometry `M_{cornerRank P hP}(ℂ) ≃ₗ
-cornerSubmodule P` and `cornerRank_eq_trace` witnesses `(cornerRank P hP : ℂ) = tr P`. -/
+/-- The rank of an orthogonal projection `P : M_D(ℂ)`. It is the size of the matrix algebra
+isomorphic to the corner `P · M_D(ℂ) · P`. -/
 noncomputable def cornerRank {D : ℕ} (P : MatrixAlg D)
-    (hP : IsOrthogonalProjection P) : ℕ :=
-  (exists_cornerSubmodule_matrixLinearEquiv_aux P hP).choose
+    (_hP : IsOrthogonalProjection P) : ℕ :=
+  P.rank
+
+/-- The rank of an orthogonal projection equals its trace. -/
+lemma cornerRank_eq_trace {D : ℕ} (P : MatrixAlg D) (hP : IsOrthogonalProjection P) :
+    (cornerRank P hP : ℂ) = Matrix.trace P :=
+  (Matrix.trace_eq_rank_of_idempotent P hP.2).symm
+
+/-- An orthogonal projection `P` of rank `n` is the range projection of an isometry
+`ℂⁿ → ℂᴰ`. -/
+lemma IsOrthogonalProjection.exists_cornerRank_isometry {D : ℕ}
+    {P : MatrixAlg D} (hP : IsOrthogonalProjection P) :
+    ∃ V : Matrix (Fin D) (Fin (cornerRank P hP)) ℂ, Vᴴ * V = 1 ∧ V * Vᴴ = P := by
+  obtain ⟨n, V, htrace, hV, hVP⟩ := hP.exists_support_isometry
+  obtain rfl : n = cornerRank P hP :=
+    Nat.cast_injective (R := ℂ) (htrace.trans (cornerRank_eq_trace P hP).symm)
+  exact ⟨V, hV, hVP⟩
 
 /-- **Compression isometry for a projection.**
 
-For an orthogonal projection `P : M_D(ℂ)`, the corner algebra `P · M_D(ℂ) · P` is
-linearly isomorphic to the matrix algebra `M_{cornerRank P hP}(ℂ)` by conjugation
-with an isometry whose range projection is `P`. -/
+For an orthogonal projection `P : M_D(ℂ)` of rank `n`, the matrix algebra `M_n(ℂ)` is linearly
+isomorphic to the corner `P · M_D(ℂ) · P` by `X ↦ V * X * Vᴴ`, where `V` is the isometry of
+`IsOrthogonalProjection.exists_cornerRank_isometry`. -/
 noncomputable def cornerSubmoduleMatrixLinearEquiv {D : ℕ}
     (P : MatrixAlg D) (hP : IsOrthogonalProjection P) :
     Matrix (Fin (cornerRank P hP)) (Fin (cornerRank P hP)) ℂ ≃ₗ[ℂ] cornerSubmodule P :=
-  (exists_cornerSubmodule_matrixLinearEquiv_aux P hP).choose_spec.choose
-
-/-- The rank of the corner submodule equals the trace of the projection. -/
-lemma cornerRank_eq_trace {D : ℕ} (P : MatrixAlg D) (hP : IsOrthogonalProjection P) :
-    (cornerRank P hP : ℂ) = Matrix.trace P :=
-  (exists_cornerSubmodule_matrixLinearEquiv_aux P hP).choose_spec.choose_spec
+  cornerCompressionLinearEquiv hP.exists_cornerRank_isometry.choose
+    hP.exists_cornerRank_isometry.choose_spec.1 hP.exists_cornerRank_isometry.choose_spec.2
 
 section
 

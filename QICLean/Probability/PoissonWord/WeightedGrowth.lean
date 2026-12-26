@@ -206,7 +206,7 @@ theorem integrable_and_integral_le_of_spatial_growth (t : ℝ≥0)
     exact (hinitial z).trans (mul_le_mul_of_nonneg_left
       (Metric.indicator_one_le_exponentialDistanceProfile S a hα z) hC)
   · exact hstep
-  · exact Metric.sum_mul_exponentialDistanceProfile_le S A ha hα hα₁ hA hsupport hrow
+  · exact Metric.sum_mul_exponentialDistanceProfile_le S A ha hα.le hα₁ hA hsupport hrow
 
 /-- At infinite distance from the initial support, the observable vanishes at
 every actual word. In particular, an empty initial support stays identically zero. -/
@@ -227,7 +227,7 @@ theorem eq_zero_of_spatial_growth_of_infEDist_eq_top
     exact (hinitial z).trans (mul_le_mul_of_nonneg_left
       (Metric.indicator_one_le_exponentialDistanceProfile S a hα z) hC)
   · exact hstep
-  · exact Metric.sum_mul_exponentialDistanceProfile_le S A ha hα hα₁ hA hsupport hrow
+  · exact Metric.sum_mul_exponentialDistanceProfile_le S A ha hα.le hα₁ hA hsupport hrow
   · exact (Metric.exponentialDistanceProfile_eq_zero_iff S a α y).2 hy
 
 end PoissonWord
@@ -287,7 +287,7 @@ theorem integrable_and_integral_le_of_shell_growth (t : ℝ≥0)
       ∀ y : κ, Metric.infEDist y S = ∞ → ∀ u : Word ι, f u y = 0 := by
   dsimp only
   obtain ⟨ha, hrow⟩ := Metric.sum_stretchedBallKernel_mul_exp_half_rate_le
-    anchor hC hc hα hB hV hlabels hballs
+    anchor hC hc hα hV hlabels hballs
   have hv : 0 ≤ C * B * V * ∑' n : ℕ,
       (1 + (n : ℝ)) ^ 4 * Real.exp (-(c / 2) * (n : ℝ) ^ α) := by
     apply mul_nonneg (mul_nonneg (mul_nonneg hC hB) hV)

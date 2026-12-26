@@ -68,24 +68,6 @@
           \end{align}
 \end{proof}
 
-\begin{theorem}[Spatial tensor factorization of the isotypic components]%
-    \label{thm:starSubalgebra_isotypic_tensor_factorization}
-    \lean{StarSubalgebra.exists_isotypic_tensor_factorization}
-    \leanok
-    \uses{thm:starSubalgebra_orthogonal_isotypic_decomposition,
-        thm:starSubalgebra_adapted_orthonormal_basis} Let $S$ be a $*$-subalgebra of $\MN{D}$. Then $\C^D$ is the supremum
-    of a finite family of pairwise orthogonal isotypic components, and each component carries an orthonormal basis $(f_{i,j})$, indexed by a
-    multiplicity index $i<m$ and an irreducible index $j<d$, in which every $A\in S$ acts
-    by~(\ref{eq:spectral_adapted_action}), with a matrix $B\in\MN{d}$ depending only on $A$ and the component. These are the blocks
-    $\MN{d_k}\otimes\Id_{m_k}$ of~\cite[Theorem~6.14]{Wolf2012Quantum}.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:starSubalgebra_orthogonal_isotypic_decomposition,
-        thm:starSubalgebra_adapted_orthonormal_basis} Apply Theorem~\ref{thm:starSubalgebra_adapted_orthonormal_basis} to the class of each component
-        in Theorem~\ref{thm:starSubalgebra_orthogonal_isotypic_decomposition}.
-\end{proof}
 
 \begin{tntensors}
 \tndeclare{F_k}{coisometry, violet}

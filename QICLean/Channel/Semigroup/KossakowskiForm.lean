@@ -25,8 +25,10 @@ generator (Wolf Equation 7.23) and proves its equivalence with the Lindblad form
 
 ## Main results
 
-* `gksl_iff_tracelessBasisKossakowskiForm` — Wolf's Theorem 7.1,
-  Equation (7.23), at the source-facing basis-level boundary.
+* `gksl_iff_basis_kossakowskiForm` — Wolf's Theorem 7.1, Equation (7.23), for any prescribed
+  basis of the traceless matrices.
+* `exists_basis_kossakowskiForm_iff_lindbladForm` — Kossakowski form in a prescribed basis ↔
+  Lindblad form.
 * `kossakowski_iff_lindblad` — algebraic Kossakowski ↔ Lindblad conversion.
 
 ## References
@@ -251,24 +253,23 @@ theorem kossakowski_iff_lindblad
       (by rw [Matrix.conjTranspose_one, Matrix.one_mul])]
     simp [Matrix.one_apply]
 
-/-- A linear map has Wolf's basis-level Kossakowski form (Theorem 7.1,
-Equation (7.23)) if and only if it has Lindblad form (Equations (7.21)--(7.22)).
+/-- For any basis `b` of the traceless matrices, a linear map has a Kossakowski form in the basis
+`b` (Wolf, Theorem 7.1, Equation (7.23)) if and only if it has Lindblad form
+(Equations (7.21)--(7.22)).
 
 The reverse implication follows Wolf's proof: choose traceless Lindblad
-operators, expand `Lⱼ = ∑ₖ Mⱼₖ Fₖ` in a basis of the traceless matrices,
+operators, expand `Lⱼ = ∑ₖ Mⱼₖ Fₖ` in the given basis of the traceless matrices,
 and take the Kossakowski matrix `C = MᴴM`. -/
-theorem tracelessBasisKossakowski_iff_lindbladForm
+theorem exists_basis_kossakowskiForm_iff_lindbladForm
+    (b : Module.Basis (Fin (D ^ 2 - 1)) ℂ (tracelessMatrixSubspace D))
     (L : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
-    (∃ K : TracelessBasisKossakowskiForm D, L = K.toLinearMap) ↔
+    (∃ K : TracelessBasisKossakowskiForm D, K.F = b ∧ L = K.toLinearMap) ↔
     (∃ F : LindbladForm D, L = F.toLinearMap) := by
   constructor
-  · rintro ⟨K, hK⟩
+  · rintro ⟨K, -, hK⟩
     exact (kossakowski_iff_lindblad L).mp ⟨K.toKossakowskiForm, hK⟩
   · rintro ⟨G, hG⟩
     obtain ⟨G', hG', htr⟩ := G.exists_traceless
-    let b : Module.Basis (Fin (D ^ 2 - 1)) ℂ (tracelessMatrixSubspace D) :=
-      Module.finBasisOfFinrankEq ℂ (tracelessMatrixSubspace D)
-        finrank_tracelessMatrixSubspace
     let v : Fin G'.r → tracelessMatrixSubspace D := fun j ↦
       ⟨G'.L j, by
         change trace (G'.L j) = 0
@@ -284,15 +285,38 @@ theorem tracelessBasisKossakowski_iff_lindbladForm
     let K : TracelessBasisKossakowskiForm D :=
       ⟨G'.H, b, Mᴴ * M, G'.H_hermitian,
         Matrix.posSemidef_conjTranspose_mul_self M⟩
-    refine ⟨K, hG.trans (hG'.symm.trans ?_)⟩
+    refine ⟨K, rfl, hG.trans (hG'.symm.trans ?_)⟩
     refine Eq.trans ?_ (K.toKossakowskiForm.toLinearMap_eq_lindblad_of_factor M rfl).symm
     exact congrArg (fun L' ↦ (LindbladForm.mk G'.r G'.H L' G'.H_hermitian).toLinearMap)
       (funext h_expand)
 
-/-- **Wolf Theorem 7.1, Equation (7.23).** A linear map generates a semigroup
-of quantum channels if and only if it has a
-Kossakowski representation in a fixed basis of the traceless matrices with a
-positive semidefinite Kossakowski matrix. -/
+/-- A linear map has a Kossakowski form in some basis of the traceless matrices if and only if it
+has Lindblad form. The basis can be prescribed:
+`exists_basis_kossakowskiForm_iff_lindbladForm`. -/
+theorem tracelessBasisKossakowski_iff_lindbladForm
+    (L : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
+    (∃ K : TracelessBasisKossakowskiForm D, L = K.toLinearMap) ↔
+    (∃ F : LindbladForm D, L = F.toLinearMap) := by
+  refine ⟨fun ⟨K, hK⟩ ↦ (exists_basis_kossakowskiForm_iff_lindbladForm K.F L).1 ⟨K, rfl, hK⟩,
+    fun h ↦ ?_⟩
+  obtain ⟨K, -, hK⟩ := (exists_basis_kossakowskiForm_iff_lindbladForm
+    (Module.finBasisOfFinrankEq ℂ (tracelessMatrixSubspace D) finrank_tracelessMatrixSubspace)
+    L).2 h
+  exact ⟨K, hK⟩
+
+/-- **Wolf Theorem 7.1, Equation (7.23).** Let `b` be any basis of the traceless matrices. A
+linear map generates a semigroup of quantum channels if and only if it has a Kossakowski
+representation in the basis `b` with a positive semidefinite Kossakowski matrix. -/
+theorem gksl_iff_basis_kossakowskiForm
+    (b : Module.Basis (Fin (D ^ 2 - 1)) ℂ (tracelessMatrixSubspace D))
+    (L : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
+    IsGKSLGenerator L ↔
+      ∃ K : TracelessBasisKossakowskiForm D, K.F = b ∧ L = K.toLinearMap := by
+  rw [gksl_iff_lindbladForm, exists_basis_kossakowskiForm_iff_lindbladForm b]
+
+/-- A linear map generates a semigroup of quantum channels if and only if it has a Kossakowski
+representation in some basis of the traceless matrices with a positive semidefinite Kossakowski
+matrix. For a prescribed basis see `gksl_iff_basis_kossakowskiForm`. -/
 theorem gksl_iff_tracelessBasisKossakowskiForm
     (L : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) :
     IsGKSLGenerator L ↔

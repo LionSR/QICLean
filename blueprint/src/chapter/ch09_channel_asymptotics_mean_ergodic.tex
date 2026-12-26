@@ -10,6 +10,9 @@
     $\{f^n x:n\in\N\}$ is bounded.
 \end{definition}
 
+For $N\geq1$ write
+$A_N(x)=\frac1N\sum_{n=0}^{N-1}f^nx$ for the Ces\`aro averages of $f$.
+
 \begin{lemma}[Ces\`aro averages of range elements]
     \label{lem:mean_ergodic_range_limit}
     \lean{LinearMap.HasBoundedOrbits.tendsto_birkhoffAverage_of_mem_range_sub_one}
@@ -130,11 +133,10 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    For $X\succeq0$, $X\preceq(\tr X)\cdot\Id$, so as $T(\Id)=\Id$
-    \[
-        T^n(X)\preceq(\tr X)\cdot\Id.
-    \]
-    For general $X$ argue as for Theorem~\ref{thm:positive_trace_nonincreasing_bounded_orbits}.
+    For $X\succeq0$ one has $X\preceq(\tr X)\Id$. Since $T$ preserves the order
+    and $T(\Id)=\Id$, induction gives $0\preceq T^n(X)\preceq(\tr X)\Id$ for
+    every $n$, so the orbit is bounded. A general matrix is a linear combination
+    of four positive semidefinite matrices.
 \end{proof}
 
 \begin{theorem}[Positive trace-preserving mean-ergodic projection]

@@ -108,7 +108,8 @@
         &=0.
         \label{eq:semigroup_kernel_commutators}
     \end{align}
-    This is \cite[Theorem~7.2]{Wolf2012Quantum}.
+    That is, $\ker(L^*)\subseteq\{H,L_j,L_j^\dagger\}'$.
+    This is the nontrivial inclusion of \cite[Theorem~7.2]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}
@@ -249,12 +250,15 @@ The four conditions below are equivalent~\cite[Proposition~7.6]{Wolf2012Quantum}
 
 \begin{theorem}[Rank-deficient fixed densities and kernel elements]
     \label{thm:wolf_prop_7_6_one_iff_two}
-    \lean{wolf_prop_7_6_one_iff_two}\leanok
+    \lean{wolf_prop_7_6_one_iff_two,
+        expSemigroup_apply_eq_self_of_generator_apply_eq_zero,
+        generator_apply_eq_zero_of_expSemigroup_apply_eq_self}\leanok
     \uses{def:has_rank_deficient_fixed_density,
         def:has_rank_deficient_kernel_element}
-    A rank-deficient density matrix is a fixed point of $e^{tL}$ for all
-    $t\ge0$ if and only if it lies in $\ker L$.
-    This is \cite[Proposition~7.6, (1)$\Leftrightarrow$(2)]{Wolf2012Quantum}.
+    Let $L\in\End_{\C}(\MN{D})$. For every $X\in\MN{D}$, one has $e^{tL}(X)=X$
+    for all $t\ge0$ if and only if $L(X)=0$. In particular, a rank-deficient
+    fixed density matrix exists if and only if $\ker L$ contains a
+    rank-deficient density matrix. The last statement is \cite[Proposition~7.6, (1)$\Leftrightarrow$(2)]{Wolf2012Quantum}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -284,17 +288,20 @@ The four conditions below are equivalent~\cite[Proposition~7.6]{Wolf2012Quantum}
     \lean{hasBlockUpperTriangularLindblad_of_hasInvariantCompression}\leanok
     \uses{def:has_invariant_compression, def:has_block_upper_triangular_lindblad,
         def:is_gksl_generator, def:generator_preserves_compression_ch12}
-    If a GKSL generator preserves a nontrivial compression, then its Lindblad data can be chosen
-    block-upper-triangular with respect to that compression.
+    If the semigroup of a GKSL generator preserves a nontrivial compression, then the generator has
+    a Lindblad form that is block-upper-triangular with respect to some nontrivial projection.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{thm:generator_preserves_compression_from_semigroup_ch12}
-    First pass from semigroup invariance to generator invariance by
-    Theorem~\ref{thm:generator_preserves_compression_from_semigroup_ch12}.
-    The generator-level vanishing condition forces $(\Id-P)L_jP=0$ and
-    $(\Id-P)\kappa P=0$ through the sum-of-squares identity.
+    \uses{thm:generator_preserves_compression_from_semigroup_ch12,
+        thm:gksl_iff_lindblad, thm:kappa_block_generator_compression}
+    Let $e^{tL}$ preserve $P\MN{D}P$ for all $t\geq0$. By
+    Theorem~\ref{thm:generator_preserves_compression_from_semigroup_ch12} the
+    generator preserves $P\MN{D}P$. Take any Lindblad form of $L$, which exists
+    by Theorem~\ref{thm:gksl_iff_lindblad}.
+    Theorem~\ref{thm:kappa_block_generator_compression} shows that it is
+    block-upper-triangular with respect to the same projection $P$.
 \end{proof}
 
 \begin{theorem}[Block-upper-triangular Lindblad data yield invariant compression]
@@ -302,15 +309,18 @@ The four conditions below are equivalent~\cite[Proposition~7.6]{Wolf2012Quantum}
     \lean{hasInvariantCompression_of_hasBlockUpperTriangularLindblad}\leanok
     \uses{def:has_invariant_compression, def:has_block_upper_triangular_lindblad,
         def:generator_preserves_compression_ch12}
-    If the Lindblad data are block-upper-triangular with respect to a nontrivial projection,
-    then the associated semigroup preserves that compression.
+    If a generator has a Lindblad form that is block-upper-triangular with respect to a nontrivial
+    projection, then its semigroup preserves some nontrivial compression.
 \end{theorem}
 
 \begin{proof}
     \leanok
     \uses{thm:semigroup_preserves_compression_from_generator_ch12}
-    The block-upper-triangular relations imply generator-level compression invariance; then apply
-    Theorem~\ref{thm:semigroup_preserves_compression_from_generator_ch12}.
+    Let the form be block-upper-triangular with respect to $P$. The relations say $L_jP=PL_jP$ and
+    $\kappa P=P\kappa P$. Hence, for $Y=PXP$, each of $L_jYL_j^\dagger$, $\kappa Y$ and
+    $Y\kappa^\dagger$ lies in $P\MN{D}P$, and therefore so does $L(Y)$. Now
+    Theorem~\ref{thm:semigroup_preserves_compression_from_generator_ch12} shows that the semigroup
+    preserves $P\MN{D}P$.
 \end{proof}
 
 \begin{theorem}[Invariant compression and triangular Lindblad data]
@@ -342,6 +352,9 @@ The four conditions below are equivalent~\cite[Proposition~7.6]{Wolf2012Quantum}
     then there exists a density matrix $\rho_0$ with nontrivial kernel
     satisfying $L(\rho_0)=0$.
     This is \cite[Proposition~7.6, (4)$\Rightarrow$(2)]{Wolf2012Quantum}.
+    It rests on the following fact: if a positive trace-preserving map $E$ on
+    $\MN{D}$ preserves $P\MN{D}P$ for an orthogonal projection $P\neq0$, then it
+    has a fixed density matrix $\rho$ with $P\rho P=\rho$.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -381,7 +394,7 @@ The four conditions below are equivalent~\cite[Proposition~7.6]{Wolf2012Quantum}
 
 %% Source: \cite[Corollary~7.2]{Wolf2012Quantum}.
 
-\subsection{Necessary conditions for relaxation}
+\subsection{Sufficient conditions for relaxation}
 \label{sec:cor_7_2_sufficient_conditions}
 
 \begin{definition}[Lindblad span]\label{def:lindblad_span}
@@ -399,8 +412,10 @@ The four conditions below are equivalent~\cite[Proposition~7.6]{Wolf2012Quantum}
 \begin{definition}[Trivial Lindblad commutant]\label{def:has_lindblad_span_trivial_commutant}
     \lean{HasLindbladSpanTrivialCommutant}\leanok
     \uses{def:lindblad_form}
-    The commutant of the Lindblad family $\{L_j\}'$ equals $\C\cdot\Id$,
-    i.e.\ the Lindblad operators act irreducibly on $\MN{D}$.
+    The commutant of the Lindblad family is trivial: every $A\in\MN{D}$ with
+    $AL_j=L_jA$ for all $j$ is a scalar multiple of $\Id$. If the span of the
+    $L_j$ is also closed under Hermitian conjugation, this says that the $L_j$
+    act irreducibly on $\C^D$; without that closure it does not.
 \end{definition}
 
 \begin{definition}[Kossakowski rank]\label{def:kossakowski_rank}
@@ -463,23 +478,31 @@ The four conditions below are equivalent~\cite[Proposition~7.6]{Wolf2012Quantum}
     Theorem~\ref{thm:generatorDecomp_traceless_unique}.
 \end{proof}
 
-\begin{theorem}[$\kappa$ block vanishing from generator compression]%
+\begin{theorem}[Invariant compressions make every Lindblad form triangular]%
     \label{thm:kappa_block_generator_compression}
-    \lean{kappa_block_of_generatorPreservesCompression}\leanok
+    \lean{lindblad_block_of_generatorPreservesCompression,
+        kappa_block_of_generatorPreservesCompression}\leanok
     \uses{def:lindblad_form, def:has_block_upper_triangular_lindblad}
     Let $(H,\{L_j\})$ be a Lindblad form with
     $\kappa=iH+\tfrac{1}{2}\sum_jL_j^\dagger L_j$, and let $P$ be an
     orthogonal projection such that the generator preserves the compression
     $P\MN{D}P$.
-    If $(\Id-P)L_jP=0$ for every $j$, then $(\Id-P)\kappa P=0$.
+    Then $(\Id-P)L_jP=0$ for every $j$, and $(\Id-P)\kappa P=0$.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{def:lindblad_form}
-    From $L=\varphi-\kappa(\cdot)-(\cdot)\kappa^\dagger$ and
-    $(\Id-P)L(P)=0$: the $(\Id-P)\varphi(P)$ term vanishes because each
-    $(\Id-P)L_jP=0$, and the $(\Id-P)(P\kappa^\dagger)$ term vanishes
-    because $(\Id-P)P=0$. What remains is $(\Id-P)\kappa P=0$.
+    Since $L(P)=PL(P)P$, multiplying
+    $L(P)=\sum_jL_jPL_j^\dagger-\kappa P-P\kappa^\dagger$ on the left by $\Id-P$
+    gives
+    \begin{align}
+        (\Id-P)\sum_jL_jPL_j^\dagger&=(\Id-P)\kappa P.
+        \notag
+    \end{align}
+    Multiply on the right by $\Id-P$ and put $X_j=(\Id-P)L_jP$. The right-hand
+    side becomes zero and the left-hand side becomes $\sum_jX_jX_j^\dagger$, so
+    every $X_j=0$. The left-hand side of the display is then zero, that is,
+    $(\Id-P)\kappa P=0$.
 \end{proof}
 
 \begin{theorem}[Full algebra generation forbids block-upper-triangular form]%
@@ -487,10 +510,12 @@ The four conditions below are equivalent~\cite[Proposition~7.6]{Wolf2012Quantum}
     \lean{full_algebra_generation_implies_no_blockUpperTriangular}\leanok
     \uses{def:lindblad_form, def:has_block_upper_triangular_lindblad,
         thm:kappa_block_generator_compression}
-    Let $(H,\{L_j\})$ be a Lindblad form.
+    Let $(H,\{L_j\})$ be a Lindblad form with
+    $\kappa=iH+\tfrac12\sum_jL_j^\dagger L_j$.
     If the algebra generated by $\{L_j\}$ and $\kappa$ is the entire
-    matrix algebra $\MN{D}$, then the Lindblad data do not admit a
-    block-upper-triangular decomposition.
+    matrix algebra $\MN{D}$, then no Lindblad form of the generator defined by
+    $(H,\{L_j\})$ is block-upper-triangular with respect to a nontrivial
+    projection.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -548,8 +573,8 @@ The four conditions below are equivalent~\cite[Proposition~7.6]{Wolf2012Quantum}
         def:has_lindblad_span_trivial_commutant,
         def:has_block_upper_triangular_lindblad}
     If the Lindblad span is closed under Hermitian conjugation and its
-    commutant is $\C\cdot\Id$, then the Lindblad data do not admit a
-    block-upper-triangular decomposition.
+    commutant is $\C\cdot\Id$, then no Lindblad form of the same generator is
+    block-upper-triangular with respect to a nontrivial projection.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -596,7 +621,7 @@ The four conditions below are equivalent~\cite[Proposition~7.6]{Wolf2012Quantum}
     \uses{def:has_invariant_compression,
         def:qds_faithful_relaxation}
     For a GKSL generator $L$, the semigroup is not reducible if and only if
-    $e^{t_0L}$ is irreducible for some $t_0>0$.  Consequently, a
+    $e^{t_0L}$ is irreducible for some $t_0>0$.  Consequently, if $D\geq1$, a
     non-reducible semigroup relaxes to a faithful stationary density matrix
     $\rho_\infty$, and $\rho_\infty$ spans $\ker L$.
 \end{theorem}
@@ -615,8 +640,10 @@ The four conditions below are equivalent~\cite[Proposition~7.6]{Wolf2012Quantum}
     \uses{def:is_gksl_generator, def:lindblad_form,
         thm:full_algebra_gen_no_block_ut,
         thm:not_isReducibleQDS_of_no_blockUpperTriangular_ch12}
+    Let $(H,\{L_j\})$ be a Lindblad form of $L$ and
+    $\kappa=iH+\tfrac12\sum_jL_j^\dagger L_j$.
     If the algebra generated by $\{L_j\}$ and $\kappa$ is the entire
-    matrix algebra $\MN{D}$, then the QDS is not reducible.
+    matrix algebra $\MN{D}$, then the semigroup $e^{tL}$ is not reducible.
     This is \cite[Corollary~7.2(1)]{Wolf2012Quantum}.
 \end{theorem}
 
@@ -662,7 +689,7 @@ The four conditions below are equivalent~\cite[Proposition~7.6]{Wolf2012Quantum}
     and~\ref{thm:not_isReducibleQDS_of_no_blockUpperTriangular_ch12}.
 \end{proof}
 
-\begin{theorem}[Necessary conditions for relaxation]
+\begin{theorem}[Sufficient conditions for relaxation]
     \label{thm:wolf_corollary_7_2}
     \lean{relaxation_and_simple_kernel_of_generates_full_algebra,
         relaxation_and_simple_kernel_of_hermitian_span_trivial_commutant,
@@ -671,9 +698,12 @@ The four conditions below are equivalent~\cite[Proposition~7.6]{Wolf2012Quantum}
     \uses{def:lindblad_span, def:is_lindblad_span_hermitian_closed,
         def:has_lindblad_span_trivial_commutant, def:kossakowski_form,
         def:qds_faithful_relaxation}
-    Let $T_t=e^{tL}:\MN{d}\to\MN{d}$ be a dynamical semigroup of
-    trace-preserving completely positive maps, with generator represented as
-    in Theorem~7.1.  There is a positive-definite stationary density matrix
+    Let $d\geq1$ and let $T_t=e^{tL}:\MN{d}\to\MN{d}$ be a dynamical semigroup of
+    trace-preserving completely positive maps.  Let $(H,\{L_j\})$ be a Lindblad
+    form of $L$, $\kappa=iH+\tfrac12\sum_jL_j^\dagger L_j$, and $C$ the matrix of
+    a Kossakowski form of $L$ in a basis of the traceless matrices
+    (Theorems~\ref{thm:gksl_iff_lindblad}
+    and~\ref{thm:gksl_iff_basis_kossakowski}).  There is a positive-definite stationary density matrix
     $\rho_\infty$ such that
     \begin{align}
         \lim_{t\to\infty}T_t(\rho)&=\rho_\infty
@@ -684,11 +714,11 @@ The four conditions below are equivalent~\cite[Proposition~7.6]{Wolf2012Quantum}
               $\kappa$ is all of $\MN{d}$;
         \item the linear span of $\{L_j\}$ is Hermitian and has commutant
               $\C\Id$;
-        \item the Kossakowski matrix in a fixed traceless basis satisfies
-              $\rank(C)>d^2-d$.
+        \item $\rank(C)>d^2-d$.
     \end{enumerate}
     Moreover, the same $\rho_\infty$ spans $\ker L$.
-    This is \cite[Corollary~7.2]{Wolf2012Quantum}.
+    This is \cite[Corollary~7.2]{Wolf2012Quantum}, whose title calls these
+    sufficient conditions necessary.
 \end{theorem}
 
 \begin{proof}\leanok
