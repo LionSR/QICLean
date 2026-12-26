@@ -12,6 +12,7 @@ complete. Claims held by other sessions are left out.
 | The least value of `(1 - Ω)^{⊗n}` on unit vectors of Schmidt rank at most two is `(1 - 2/d)(1 - 1/d)^{n-1}` for `d ≥ 3` | arXiv:2612.02372, Supplemental Material | **Proved**, for `d ≥ 2`, in Lean; see [`schmidt_rank_two_margins.md`](schmidt_rank_two_margins.md) |
 | The stabilizer entropy gap of a gauge-invariant subspace is nonzero for nonabelian gauge groups: "We expect non-abelianity of the gauge group directly affects the computational cost in terms of non-stabilizer resource" | arXiv:2601.15842, conclusions | An expectation; a precise form is **proved in Lean** for groups of odd order and **refuted in Lean** for even order, see [`gauge_stabilizer_gap.md`](gauge_stabilizer_gap.md) |
 | The ground space of the doubled Fibonacci string-net model on the torus has no orthogonal basis of states with quantized mutual information | arXiv:2605.22424, section on the Fibonacci string-net model | **Proved** in Lean, in the stronger form that no two such states are orthogonal; see [`fibonacci_mutual_information.md`](fibonacci_mutual_information.md) |
+| The Wigner distance of an `n`-qubit GHZ phase state to the stabilizer polytope is `2^{⌊n/2⌋-1}(|sin φ| + |cos φ| - 1)` for every `n ≥ 2` | arXiv:2603.20792, `conj:ghz_parity` | **Proved** in Lean, see [`ghz_wigner_distance.md`](ghz_wigner_distance.md) |
 
 ## Considered
 
@@ -21,6 +22,7 @@ complete. Claims held by other sessions are left out.
 | Long-time spin correlations of the `t`-`J_z` chain at infinite temperature are given by the conserved pattern alone | arXiv:1910.06341 | Precise, but needs a limit of long times and of large size in a nonintegrable model |
 | The largest Krylov sector of a dipole-conserving chain is exponentially small in the localized phase, and its complement in the thermal phase | arXiv:2210.02469, "Scaling conjecture" | Asymptotic; the critical filling is derived from it |
 | Inverse scars and the phase diagram of dipole-conserving chains | arXiv:2408.10321 | Numerical and not one statement |
+| Every multi-qubit state of purity at most `1/(d - 1/2)` is a mixture of stabilizer states; equivalently `tr A² ≤ 2 (tr A)²` if `tr(Aσ) ≥ 0` for all stabilizer states `σ` | arXiv:2512.16777, `conj:minimal_purity`; arXiv:2602.22336, `Conjecture:LambdaOutradius` | Open. Known for one and two qubits; arXiv:2609.03944 has the constant `2.182` instead of `2` for every number of qubits. Our 400 random searches for three qubits gave no value above `2` |
 | A free string of length at least 3 generates a sector close to the size of the symmetry sector | arXiv:2506.10806 | "Close to" is not made precise |
 
 Read without finding a precise unproved claim of this kind: arXiv:2108.10324, 2109.00548, 2604.23659,

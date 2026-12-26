@@ -1,0 +1,116 @@
+\chapter{The Wigner distance of GHZ phase states}
+\label{ch:ghz_wigner_distance}
+
+The Wigner distance of a state of $n$ qubits is the $\ell^1$ distance of its discrete Wigner function to
+the Wigner functions of mixtures of stabilizer states~\cite{DuttaTushar2026Wigner}. For GHZ phase states the
+source proves a lower bound for every $n$ and equality for $n=2$, and conjectures equality for every
+$n$. This chapter proves equality.
+
+\section{Definitions}
+
+Vectors in $\C^{2^n}$ are indexed by $\{0,1\}^n$; we write $0$ and $1$ also for the two constant
+strings.
+
+\begin{definition}
+  \label{def:qubit_stabilizer_state}
+  \lean{StabilizerPolytope.IsStabilizerState, StabilizerPolytope.pureStabilizerStates}
+  \leanok
+  A \emph{pure stabilizer state} of $n$ qubits is a unit vector that is an eigenvector of $2^n$ of the
+  $4^n$ Pauli strings $X^aZ^b$.
+\end{definition}
+
+\begin{definition}
+  \label{def:wigner_distance}
+  \lean{StabilizerPolytope.phasePoint, StabilizerPolytope.phasePointOp, StabilizerPolytope.wigner,
+    StabilizerPolytope.wignerDistance, StabilizerPolytope.stabilizerRobustness}
+  \uses{def:qubit_stabilizer_state}
+  \leanok
+  For $\alpha=(q_k,p_k)_{k\le n}$ with $q_k,p_k\in\{0,1\}$ let $A_\alpha$ be the tensor product of the
+  matrices $\frac12(1+(-1)^{p_k}X+(-1)^{q_k+p_k}Y+(-1)^{q_k}Z)$, and let
+  $W_\rho(\alpha)=2^{-n}\tr(\rho A_\alpha)$. The \emph{Wigner distance} is
+  \[
+    C(\rho)=\min_\sigma\sum_\alpha|W_\rho(\alpha)-W_\sigma(\alpha)|
+  \]
+  over the convex hull of the pure stabilizer states. The \emph{robustness} $\Gamma(\rho)$ is the least
+  value of $\sum_i|x_i|$ over the decompositions $\rho=\sum_ix_i\sigma_i$ with $x_i\in\R$ and pure
+  stabilizer states $\sigma_i$.
+\end{definition}
+
+\section{The corner entry}
+
+\begin{lemma}
+  \label{lem:stabilizer_corner}
+  \lean{StabilizerPolytope.isStabilizerState_iff, StabilizerPolytope.IsStabilizerState.abs_re_add_abs_im_le}
+  \uses{def:qubit_stabilizer_state}
+  \leanok
+  For a stabilizer state $\psi$ of $n\ge1$ qubits, the expectation value of a Pauli string vanishes
+  unless $\psi$ is an eigenvector. The number $z=\psi(1)\overline{\psi(0)}$ satisfies
+  $|\re z|+|\operatorname{Im} z|\le\frac12$.
+\end{lemma}
+\begin{proof}
+  \leanok
+  The squares of the moduli of the $4^n$ expectation values add up to $2^n$, and each of the $2^n$
+  strings with eigenvector $\psi$ contributes one. For the second claim,
+  $2^n\bar z$ is the sum over $b$ of the expectation values of $X^1Z^b$. Two strings with nonzero
+  expectation value commute, so all $b$ that contribute have the same parity. There are $2^{n-1}$ of
+  them, and their contributions are all real or all imaginary.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:phase_point_corner}
+  \lean{StabilizerPolytope.sum_trace_mul_phasePointOp, StabilizerPolytope.corner_sq,
+    StabilizerPolytope.abs_corner_le, StabilizerPolytope.sum_abs_corner}
+  \uses{def:wigner_distance}
+  \leanok
+  Let $v_\alpha$ be the entry of $A_\alpha$ at $(1,0)$, let $\varepsilon_1,\varepsilon_2\in\{1,-1\}$ and
+  $x_\alpha=\varepsilon_1\re v_\alpha+\varepsilon_2\operatorname{Im} v_\alpha$. Then $x_\alpha$ is zero or has modulus
+  $2^{-\lfloor n/2\rfloor}$, and $\sum_\alpha|x_\alpha|=2^{n+\lfloor n/2\rfloor}$ for $n\ge1$.
+\end{lemma}
+\begin{proof}
+  \leanok
+  The number $v_\alpha$ is a product of $n$ numbers $\frac12(\pm1\pm i)$. For even $n$ it is
+  $2^{-n/2}$ times a power of $i$, for odd $n$ it is $2^{-(n+1)/2}(\pm1\pm i)$. Hence
+  $x_\alpha^2=2^{-\lfloor n/2\rfloor}|x_\alpha|$. The orthogonality of the operators $A_\alpha$ gives
+  $\sum_\alpha|v_\alpha|^2=2^n$ and $\sum_\alpha v_\alpha^2=0$, so $\sum_\alpha x_\alpha^2=2^n$.
+\end{proof}
+
+\section{GHZ phase states}
+
+\begin{theorem}[Conjecture \texttt{conj:ghz\_parity} of~\cite{DuttaTushar2026Wigner}]
+  \label{thm:ghz_wigner_distance}
+  \lean{StabilizerPolytope.isLeast_wignerDistances_ghzPhaseState,
+    StabilizerPolytope.wignerDistance_ghzPhaseState,
+    StabilizerPolytope.isLeast_stabilizerWeights_ghzPhaseState,
+    StabilizerPolytope.tightnessRatio_ghzPhaseState}
+  \uses{lem:stabilizer_corner, lem:phase_point_corner, def:wigner_distance}
+  \leanok
+  Let $n\ge2$ and let $\Phi_\phi$ be the state $(\ket{0\cdots0}+e^{i\phi}\ket{1\cdots1})/\sqrt2$. Then
+  \[
+    C(\Phi_\phi)=2^{\lfloor n/2\rfloor-1}\bigl(|\sin\phi|+|\cos\phi|-1\bigr),\qquad
+    \Gamma(\Phi_\phi)=|\sin\phi|+|\cos\phi| .
+  \]
+  If $\Phi_\phi$ is not a stabilizer state, then
+  $(\Gamma(\Phi_\phi)-1)/C(\Phi_\phi)=2^{1-\lfloor n/2\rfloor}$.
+\end{theorem}
+\begin{proof}
+  \leanok
+  Let $\varepsilon_1,\varepsilon_2$ be the signs of $\cos\phi$ and $\sin\phi$, and put
+  $\delta=|\sin\phi|+|\cos\phi|-1\ge0$. The entry of $\Phi_\phi$ at $(1,0)$ is $\frac12e^{i\phi}$.
+
+  \emph{Lower bound.} Let $\sigma$ be a mixture of stabilizer states and $M=\Phi_\phi-\sigma$. By
+  Lemma~\ref{lem:stabilizer_corner}, $\varepsilon_1\re M_{10}+\varepsilon_2\operatorname{Im} M_{10}\ge\frac12\delta$.
+  Since $M=\sum_\alpha W_M(\alpha)A_\alpha$, the left side is $\sum_\alpha W_M(\alpha)x_\alpha$, at most
+  $2^{-\lfloor n/2\rfloor}\sum_\alpha|W_M(\alpha)|$.
+
+  \emph{Upper bound.} Let $\sigma$ be the mixture of the GHZ states with relative phases
+  $\varepsilon_1$ and $i\varepsilon_2$ and weights $\frac12(1+|\cos\phi|-|\sin\phi|)$ and
+  $\frac12(1+|\sin\phi|-|\cos\phi|)$. It differs from $\Phi_\phi$ only in the entry at $(1,0)$, by
+  $\frac\delta4(\varepsilon_1+i\varepsilon_2)$, and in the conjugate entry. So
+  $W_{\Phi_\phi}(\alpha)-W_\sigma(\alpha)=2^{-n}\frac\delta2x_\alpha$, and
+  Lemma~\ref{lem:phase_point_corner} gives the value.
+
+  \emph{Robustness.} The lower bound follows from Lemma~\ref{lem:stabilizer_corner} applied to each term.
+  For the upper bound, $\Phi_\phi$ is the combination of the GHZ states with relative phases
+  $\varepsilon_1$, $i\varepsilon_2$ and $-\varepsilon_1$ with the coefficients
+  $\frac12(1+|\cos\phi|-|\sin\phi|)$, $|\sin\phi|$ and $-\frac12\delta$.
+\end{proof}
