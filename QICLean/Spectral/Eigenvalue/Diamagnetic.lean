@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+public import QICLean.Analysis.Exponential.DiamagneticTrace
 
 /-!
 # The diamagnetic inequality for the least eigenvalue
@@ -50,15 +51,6 @@ omit [Fintype n] [DecidableEq n] in
 theorem absVec_apply (v : n → ℂ) (i : n) : absVec v i = (‖v i‖ : ℂ) := rfl
 
 omit [Fintype n] [DecidableEq n] in
-/-- A complex number `z ≤ 0` has real part `-‖z‖`. -/
-theorem re_eq_neg_norm_of_nonpos {z : ℂ} (hz : z ≤ 0) : z.re = -‖z‖ := by
-  obtain ⟨hre, him⟩ := Complex.le_def.mp hz
-  simp only [Complex.zero_re, Complex.zero_im] at hre him
-  have : z = (z.re : ℂ) := Complex.ext rfl (by simp [him])
-  rw [this, Complex.norm_real, Real.norm_eq_abs, abs_of_nonpos hre]
-  simp
-
-omit [Fintype n] [DecidableEq n] in
 /-- Term-by-term comparison of the energies of `|v|` under `H₀` and of `v` under `H`. -/
 theorem re_star_mul_mul_abs_le {H₀ H : Matrix n n ℂ} (h₀ : H₀.IsHermitian)
     (hdiag : ∀ i, H i i = H₀ i i) (hoff : ∀ i j, i ≠ j → H₀ i j ≤ 0)
@@ -82,7 +74,7 @@ theorem re_star_mul_mul_abs_le {H₀ H : Matrix n n ℂ} (h₀ : H₀.IsHermitia
           ((‖v i‖ * ‖v j‖ : ℝ) : ℂ) * H₀ i j := by
         simp only [absVec_apply, Complex.star_def, Complex.conj_ofReal]
         push_cast; ring
-      rw [this, Complex.re_ofReal_mul, re_eq_neg_norm_of_nonpos (hoff i j hij)]
+      rw [this, Complex.re_ofReal_mul, Complex.re_eq_neg_norm_of_nonpos (hoff i j hij)]
       ring
     rw [hl]
     have hr : -‖star (v i) * (H i j * v j)‖ ≤ (star (v i) * (H i j * v j)).re := by
@@ -165,7 +157,7 @@ theorem eq_neg_of_re_eq_neg_of_norm_le {z : ℂ} {r : ℝ} (hre : z.re = -r) (hn
 omit [Fintype n] [DecidableEq n] in
 /-- A complex number `z ≤ 0` is `-‖z‖`. -/
 theorem eq_neg_norm_of_nonpos {z : ℂ} (hz : z ≤ 0) : z = -(‖z‖ : ℂ) :=
-  eq_neg_of_re_eq_neg_of_norm_le (re_eq_neg_norm_of_nonpos hz) le_rfl
+  eq_neg_of_re_eq_neg_of_norm_le (Complex.re_eq_neg_norm_of_nonpos hz) le_rfl
 
 /-- **Equality in the diamagnetic inequality.** Under the hypotheses of
 `minEigenvalue_le_minEigenvalue_of_norm_le`, suppose that `H₀` is irreducible, in the sense that
@@ -268,7 +260,7 @@ theorem exists_phase_of_minEigenvalue_eq [Nonempty n] {H₀ H : Matrix n n ℂ}
       (Finset.mem_univ _)
     have hji : i ≠ j := fun e ↦ hjS (e ▸ hiS)
     rw [show w i = ((‖u i‖ : ℝ) : ℂ) from rfl, Complex.re_mul_ofReal,
-      re_eq_neg_norm_of_nonpos (hoff j i (Ne.symm hji))] at hz
+      Complex.re_eq_neg_norm_of_nonpos (hoff j i (Ne.symm hji))] at hz
     have hn0 : ‖H₀ j i‖ = 0 := by
       have := norm_pos_iff.mpr hui
       nlinarith [norm_nonneg (H₀ j i)]
@@ -294,7 +286,7 @@ theorem exists_phase_of_minEigenvalue_eq [Nonempty n] {H₀ H : Matrix n n ℂ}
         have : star (w i) * (H₀ i j * w j) = ((‖u i‖ * ‖u j‖ : ℝ) : ℂ) * H₀ i j := by
           simp only [w, absVec_apply, Complex.star_def, Complex.conj_ofReal]
           push_cast; ring
-        rw [this, Complex.re_ofReal_mul, re_eq_neg_norm_of_nonpos (hoff i j hij)]
+        rw [this, Complex.re_ofReal_mul, Complex.re_eq_neg_norm_of_nonpos (hoff i j hij)]
         ring
       have hre : (star (u i) * (H i j * u j)).re = -(‖u i‖ * ‖H₀ i j‖ * ‖u j‖) := by
         rw [← hterm i j, hl]

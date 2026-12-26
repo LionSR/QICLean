@@ -264,6 +264,7 @@ public import QICLean.Analysis.Exponential.ApproximateEigenvector
 public import QICLean.Analysis.Exponential.CommutingTransport
 public import QICLean.Analysis.Exponential.CommutingTransportTrace
 public import QICLean.Analysis.Exponential.ContinuousSemigroup
+public import QICLean.Analysis.Exponential.DiamagneticTrace
 public import QICLean.Analysis.Exponential.DuhamelDerivative
 public import QICLean.Analysis.Exponential.EntrywiseNonneg
 public import QICLean.Analysis.Exponential.ExpConjugation
