@@ -36,15 +36,31 @@ Two triangles sharing an edge (sites 0--3, edges 01, 12, 20, 13, 30, fluxes `W�
 | `|n| ≤ 2` | 0.1 | 1.39757 | 1.27822 |
 | `|n| ≤ 3` | 0.1 | 1.42819 | 1.30793 |
 | `|n| ≤ 4` | 0.1 | 1.42912 | 1.30886 |
-| `|n| ≤ 1` | 0.05 | `E₀(3π/4,5π/4) − E₀(π,π) = +0.157` | |
+
+At the smaller truncation `|n| ≤ 1` (81 configurations), same lattice and couplings,
+`E₀(3π/4, 5π/4) − E₀(π, π)` (the `E₀(0)` cancels) on a `16 × 16` flux grid:
+
+| `E_C` | `E₀(3π/4,5π/4) − E₀(π,π)` | maximum of `Δ₀` at |
+|---|---|---|
+| 0.01 | +0.17096 | `(3π/4, 11π/8)` |
+| 0.03 | +0.17058 | `(3π/4, 11π/8)` |
+| 0.05 | +0.15653 | `(3π/4, 5π/4)` |
+| 0.1 | +0.09403 | `(3π/4, 5π/4)` |
+| 0.2 | +0.00885 | `(7π/8, 9π/8)` |
+
+An exact certificate of the counterexample is not attempted: at `|n| ≤ 1` it would concern another
+truncation than the source's `|n| ≤ 2`.
 
 The square ladder with two plaquettes (the `L = 2` end of a ladder the source uses) at `|n| ≤ 2`:
 the maximum lies at `(5π/4, 3π/4)` for `E_C = 0.03` (1.35373 against 1.32382 at `(π, π)`) and
 `E_C = 0.1` (1.12473 against 1.12212), and at `(π, π)` for `E_C = 0.3` and `1.0`. The source does
 not name its two-loop lattices or `E_C`, so this shows only that the stated feature is not a
-property of the model. In the classical limit `E_C → 0` the frustration energy of the two triangles
-is `2` at `(π, π)`, where the outer loop carries flux `2π`, and `3 − 1/√2 ≈ 2.293` at
-`(3π/4, 5π/4)` (numerical minimization).
+property of the model.
+
+*Remark (classical limit).* As `E_C → 0` the frustration energy of the two triangles,
+`min_φ −Σ cos(φ_i − φ_j − θ_ij) + 5`, is `2` at `(π, π)`, where the outer loop carries flux
+`2π ≡ 0`, and `3 − 1/√2 ≈ 2.2929` at `(3π/4, 5π/4)` (numerical minimization), the largest value
+on the line `W₁ + W₂ = 2π`; this explains the displacement of the maximum at small `E_C`.
 
 Scripts: `rotor.py`, `scan2.py`, `scan3.py`, `ladder.py`, `small.py` (session scratch, not in the
 repository).
