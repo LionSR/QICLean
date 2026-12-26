@@ -21,14 +21,11 @@ If $\mu_t(C_n)\ne0$, then the conditional word law is
 For $t>0$, every count vector $n$ satisfies $\mu_t(C_n)>0$, so this
 conditional identity holds for every $n\in\N^I$.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{lem:poisson_word_count_fiber, lem:poisson_count_event_mass,
+\begin{proof}\leanok
+    \uses{lem:poisson_word_count_fiber, lem:poisson_count_event_mass,
 lem:poisson_word_normalization, thm:finite_uniform_conditioning}
-Every word in the finite set $C_n$ has the same mass $e^{-Nt}t^m/m!$, where
-$m=\sum_in_i$ and $N=|I|$, so
-Theorem~\ref{thm:finite_uniform_conditioning} applies.
-For $t>0$ this mass is positive, and $C_n$ is nonempty.
+    Every word in the finite nonempty set $C_n$ has mass $e^{-Nt}t^m/m!$, positive for $t>0$, where
+    $m=\sum_in_i$ and $N=|I|$. Apply Theorem~\ref{thm:finite_uniform_conditioning}.
 \end{proof}
 
 \begin{lemma}[Null count events at zero time]
@@ -81,18 +78,11 @@ For every $t\ge0$,
 \end{align}
 In particular, $\widehat\mu_t$ is a probability measure.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:poisson_independent_counts, thm:poisson_conditional_order,
+\begin{proof}\leanok
+    \uses{thm:poisson_independent_counts, thm:poisson_conditional_order,
 lem:poisson_word_normalization}
-Fix a word $w$. In (\ref{eq:poisson_counts_then_uniform}), only
-$n=C(w)$ can contribute to its singleton mass: all other uniform measures
-are supported on disjoint fibers. The count law gives
-$\nu_t(\{n\})=\mu_t(C_n)$.
-If this mass is positive, (\ref{eq:poisson_conditional_order}) shows that
-its contribution is $\mu_t(C_n)\mu_t(\{w\}\mid C_n)=\mu_t(\{w\})$.
-If the fiber has zero mass, both the contribution and $\mu_t(\{w\})$
-vanish. Thus the two measures agree on every singleton of the countable
-word space.
+    In (\ref{eq:poisson_counts_then_uniform}) only $n=C(w)$ contributes to the mass of a word $w$: if
+    $\mu_t(C_n)>0$, by $\mu_t(C_n)\mu_t(\{w\}\mid C_n)=\mu_t(\{w\})$, see
+    (\ref{eq:poisson_conditional_order}); otherwise $\mu_t(\{w\})=0$ too. The word space is countable.
 \end{proof}
 

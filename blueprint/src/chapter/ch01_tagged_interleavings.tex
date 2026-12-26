@@ -26,13 +26,9 @@ words obtained by prepending the right-tagged $b$ to each member of $I(u,v')$.
 A word $w$ occurs in $I(u,v)$ if and only if
 $\pi_A(w)=u$ and $\pi_B(w)=v$.
 \end{lemma}
-\begin{proof}
-\leanok
-Induct on the two prescribed words.  When one is empty, every letter must
-carry the other tag, so the remaining filtered word uniquely determines
-$w$.  When both are nonempty, the first tag of $w$ determines which recursive
-case applies.  Removing that first letter reduces the assertion to the
-corresponding shorter pair of words.
+\begin{proof}\leanok
+    Induct on the two words. If one is empty, the other determines $w$. Otherwise the first tag of $w$
+    determines the recursive case; remove that letter.
 \end{proof}
 
 \begin{lemma}[Number of tagged interleavings]
@@ -44,14 +40,9 @@ TaggedInterleavings.length_taggedInterleavings}
 The list $I(u,v)$ has no repeated words and has
 $\binom{|u|+|v|}{|u|}$ members, even if $u$ or $v$ repeats letters.
 \end{lemma}
-\begin{proof}
-\leanok
-Induct on the two prescribed words.  Prepending a fixed letter preserves
-distinctness, and the two nonempty recursive cases have different first
-tags.  Thus each recursive step preserves the absence of repeated words.
-If either word is empty, there is one interleaving.  Otherwise the number
-of interleavings is the sum of the two shorter counts, which equals
-$\binom{|u|+|v|}{|u|}$ by Pascal's identity.
+\begin{proof}\leanok
+    Induct on the two words. The two recursive cases have different first tags, so no word repeats, and
+    their counts add by Pascal's identity. If one word is empty, there is one interleaving.
 \end{proof}
 
 \begin{lemma}[Lengths of the filtered words]
@@ -64,10 +55,8 @@ Every word over $A\sqcup B$ satisfies
 $|\pi_A(w)|+|\pi_B(w)|=|w|$.
 Consequently, every member of $I(u,v)$ has length $|u|+|v|$.
 \end{lemma}
-\begin{proof}
-\leanok
-\uses{lem:tagged_interleavings_filter}
-Each letter contributes one to exactly one of the two filtered lengths.
-Induction on $w$ gives the first identity.  Substitute the two prescribed
-filtered words to obtain the consequence.
+\begin{proof}\leanok
+    \uses{lem:tagged_interleavings_filter}
+    Each letter counts in exactly one of the two filtered lengths. For $w$ in $I(u,v)$ these are $|u|$ and
+    $|v|$.
 \end{proof}

@@ -24,15 +24,11 @@ This is the
 physical spectral restriction used in
 \cite[Section~8, lines~501--555]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:supported_trace_exponential_drop,thm:replica_good_configuration_pair_marginal,thm:replica_good_configuration_support,thm:physical-label-projection,thm:physical-label-merge-commutation}
-The physical symmetrizer fixes $\rho_G$, and its range is contained
-in the nonnegative spectral subspace of $G$. Thus, for
-$P=\mathbf1_{[0,\infty)}(G)$, one has $P\rho_G=\rho_G$.
-The nested and disjoint permutation actions imply that $G$ commutes
-with $D_C+D_R$. Apply the exponential comparison for a supported
-positive trace weight to these two Hermitian matrices.
+\begin{proof}\leanok
+    \uses{thm:supported_trace_exponential_drop,thm:replica_good_configuration_pair_marginal,thm:replica_good_configuration_support,thm:physical-label-projection,thm:physical-label-merge-commutation}
+    The physical symmetrizer fixes $\rho_G$, and its range lies in the nonnegative spectral subspace of $G$, so
+    $P\rho_G=\rho_G$ for $P=\mathbf1_{[0,\infty)}(G)$. As $G$ commutes with $D_C+D_R$, the exponential comparison for a
+    supported positive trace weight applies.
 \end{proof}
 
 \begin{theorem}[The rough good-copy estimate]

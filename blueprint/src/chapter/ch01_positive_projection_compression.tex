@@ -27,18 +27,12 @@ the restricted replica metrics in
 \cite[Section~8, lines~80--110, 299--308 and 370--381,
 equation \textup{(comparator:pinned-metric)}]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-
-The isometry equations give $PZ=ZZ^*Z=Z$. Hence
-\begin{align}
+\begin{proof}\leanok
+    As $PZ=ZZ^*Z=Z$,
+    \begin{align}
  MZ&=MPZ=PNZ=NPZ=NZ.
  \label{eq:positive_compression_equal_actions}
-\end{align}
-Multiplication by $Z^*$ gives $B=Z^*NZ$. The map $Z$ is injective,
-so $\langle x,Bx\rangle=\langle Zx,NZx\rangle>0$ for every nonzero
-$x\in\mathcal K$; also $B$ is Hermitian because $N$ is Hermitian.
-Finally, $NZ=PNZ=ZZ^*NZ=ZB$. Combining this with
-(\ref{eq:positive_compression_equal_actions}) proves
-(\ref{eq:positive_compression_conclusions}).
+    \end{align}
+    So $B=Z^*NZ$, and $\langle x,Bx\rangle=\langle Zx,NZx\rangle>0$ for $x\ne0$. By
+    (\ref{eq:positive_compression_equal_actions}), $MZ=NZ=PNZ=ZZ^*NZ=ZB$.
 \end{proof}

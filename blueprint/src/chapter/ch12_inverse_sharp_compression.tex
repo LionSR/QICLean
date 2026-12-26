@@ -44,17 +44,11 @@ eigenvalues contribute zero.
   The constant is chosen before all state, label, copy, moment and
   cutoff data.
 \end{theorem}
-\begin{proof}
-  \leanok
-  \uses{thm:actual_component_inverse_sharp,
+\begin{proof}\leanok
+    \uses{thm:actual_component_inverse_sharp,
     thm:physical_singleton_entropy_difference,
     thm:replica_component_uniform_prefactor}
-  Purity and subadditivity give $g\geq0$. The auxiliary dimensions
-  give $d\geq0$, and $\Lambda\geq0$.
-  Apply the uniform scalar estimate to the sharp component bound.
-  The number of good copies is at least $(1-\tau)k$, while $K\geq0$
-  permits replacing it by $k$ in the quadratic loss.
-  All three binomial factors are bounded using
-  $\log\binom{k}{|B|}\leq kh(\tau)$.
-  Multiply by the squared component norm.
+    Purity and subadditivity give $g\geq0$, and $d,\Lambda\geq0$. Apply the uniform scalar estimate to the
+    sharp component bound, with at least $(1-\tau)k$ good copies, at most $k$ in the quadratic loss, and
+    $\log\binom{k}{|B|}\leq kh(\tau)$.
 \end{proof}

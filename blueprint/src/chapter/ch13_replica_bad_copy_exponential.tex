@@ -27,13 +27,9 @@ on the bad copies, then every $a\ge0$ satisfies
 Both expectations are real.
 \end{theorem}
 \begin{proof}\leanok
-Let $\Pi_b$ be simultaneous symmetry on the bad copies. Its
-compression of $G_b$ is nonnegative and it commutes with $G_b$.
-Functional calculus on its range gives
-$\Pi_b e^{-aG_b}\Pi_b\le\Pi_b$.
-The good operator commutes with $\Pi_b$ and $G_b$. Apply
-Theorem~\ref{thm:fixed_vector_exp_contraction} with
-$A=-aG_g$ and $B=-aG_b$.
+    The projection $\Pi_b$ onto simultaneous symmetry of the bad copies, $G_g$ and $G_b$ commute pairwise, and
+    $\Pi_bG_b\Pi_b\ge0$, so $\Pi_b e^{-aG_b}\Pi_b\le\Pi_b$. Apply
+    Theorem~\ref{thm:fixed_vector_exp_contraction} with $A=-aG_g$ and $B=-aG_b$.
 \end{proof}
 
 Let the five factors be ordered as $Q,Y,V,C,R$. Denote by $\Gamma_k$
@@ -68,17 +64,13 @@ This is the symmetry inheritance in
 \cite[Section~8, lines 441--456]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
-The equivalence $\Gamma_k$ carries simultaneous copy permutation
-to its physical and two auxiliary tensor factors. A permutation
-within $B$ preserves $B$, so covariance of the excitation operators
-gives $U_\sigma E_B=E_BU_\sigma$. For $B$ of the last two copies out of
-three,
-\begin{tnmath}
+    A permutation $\sigma$ within $B$ preserves $B$, so $U_\sigma E_B=E_BU_\sigma$; for the last two of three
+    copies,
+    \begin{tnmath}
     \[ \tn{ | & \times & \\ R_\Omega & I-R_\Omega & I-R_\Omega } = \tn{ R_\Omega & I-R_\Omega & I-R_\Omega \\ | & \times & }\,. \]
-\end{tnmath}
-Thus the physical excitation
-operation preserves the original simultaneous symmetry for every
-bad-copy permutation. Pulling back by $\Gamma_k$ proves the claim.
+    \end{tnmath}
+    So $w$ keeps the symmetry of $u$ under these permutations, which $\Gamma_k$ carries to the three tensor
+    factors.
 \end{proof}
 
 \begin{theorem}[Removal for the excitation component]

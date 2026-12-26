@@ -21,16 +21,12 @@ $H'=UHU^*$ and $\Omega'=U\Omega$. Then
  D_{\Omega,k}=\sum_{i=1}^k(I-|\Omega\rangle\langle\Omega|)^{(i)}.
 \end{align}
 \end{theorem}
-\begin{proof}
-\leanok
-The one-copy rank-one matrix transforms as
-$|\Omega'\rangle\langle\Omega'|=U|\Omega\rangle\langle\Omega|U^*$.
-Each tensor summand transforms by the same coordinate equivalence, since $UU^*=I$ on the other copies: for $k=3$ and
-$i=2$,
-\begin{tnmath}
+\begin{proof}\leanok
+    As $|\Omega'\rangle\langle\Omega'|=U|\Omega\rangle\langle\Omega|U^*$ and $UU^*=I$ on the other copies, each
+    summand transforms: for $k=3$ and $i=2$,
+    \begin{tnmath}
     \[ \tn{ | & H' & | } = \tn{ U & U & U \\ | & H & | \\ U^* & U^* & U^* }\,. \]
-\end{tnmath}
-Sum over the copy index.
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Transport of the cutoff and labels]
@@ -50,12 +46,8 @@ cutoff $\tau k$, satisfy
 This is the coordinate invariance required by
 \cite[Section~8, lines~421--456 and~603--615]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:replica_physical_operator_coordinate_covariance,thm:symmetric_projection_equivariant_coordinates}
-Functional calculus transports the spectral cutoff of the Hermitian
-defect count. The two auxiliary-label projectors remain unchanged.
-The physical coordinate equivalence intertwines simultaneous copy
-permutations, so their average transports as well. Multiply these three
-factor identities.
+\begin{proof}\leanok
+    \uses{thm:replica_physical_operator_coordinate_covariance,thm:symmetric_projection_equivariant_coordinates}
+    Functional calculus transports the defect cutoff, the auxiliary-label projections are unchanged, and
+    $\widehat U$ intertwines the copy permutations, hence their averages. Multiply.
 \end{proof}

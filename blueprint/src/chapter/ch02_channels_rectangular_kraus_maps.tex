@@ -160,35 +160,20 @@
     $\tr H(X)=0$ for every $X$, and $QH\ne0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Choose a unitary $V$ with $V^\dagger\rho V$ diagonal, write
-    $Y(X)=V^\dagger XV$, choose distinct coordinates $p,q$ and define
+\begin{proof}\leanok
+    Let $V^\dagger\rho V$ be diagonal with $V$ unitary, $Y(X)=V^\dagger XV$, $p\ne q$ and
     \[
         f(X)=Y(X)_{pq}+Y(X)_{qp},\qquad
         g(X)=\mathrm{i}\bigl(Y(X)_{pq}-Y(X)_{qp}\bigr).
     \]
-    Since $Y(\rho)$ is diagonal, $f(\rho)=g(\rho)=0$. For Hermitian $X$ the
-    matrix $Y(X)$ is Hermitian, so $f(X)$ and $g(X)$ are real. With the
-    matrix units $E_{pq}$, the matrices $X_1=VE_{pq}V^\dagger$ and
-    $X_2=-\tfrac{\mathrm{i}}2V(E_{pq}-E_{qp})V^\dagger$ have
-    \[
-        f(X_1)=1,\qquad f(X_2)=0,\qquad g(X_2)=1.
-    \]
-    If $f(u)=0$, take $\phi=f$, with $\phi(X_1)=1$. Otherwise take
-    $\phi=g(u)f-f(u)g$, with $\phi(X_2)=-f(u)\ne0$. In both cases
-    $\phi(\rho)=\phi(u)=0$, and $\phi(X)$ is real for every Hermitian $X$,
-    since $f(u)$ and $g(u)$ are.
-
-    Under the additional hypotheses on $\tr u$ and $Q$, set
-    $H(X)=\phi(X)u$. Then
+    These are linearly independent, real for Hermitian $X$, and vanish at $\rho$. Take $\phi=f$ if
+    $f(u)=0$, and $\phi=g(u)f-f(u)g$ otherwise. For $H(X)=\phi(X)u$,
     \[
         H(\rho)=\phi(\rho)u=0,\qquad
         H^2(X)=\phi(X)\phi(u)u=0,\qquad
         \tr H(X)=\phi(X)\tr u=0,
     \]
-    $H(X)$ is Hermitian for Hermitian $X$, and $QH(X)=\phi(X)Q(u)\ne0$
-    whenever $\phi(X)\ne0$.
+    and $QH(X)=\phi(X)Q(u)\ne0$ whenever $\phi(X)\ne0$.
 \end{proof}
 
 \begin{lemma}[Nilpotent directions for a complex-linear map]
@@ -205,14 +190,11 @@
     and $QH\ne0$. No positivity of $\rho$ or $Q$ is required.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:hermitian_pair_annihilator}
     If $Q$ killed every traceless Hermitian matrix, then
-    $Q(Y)-\tr(Y)Q(\rho)=Q(Y-\tr(Y)\rho)=0$ for every Hermitian $Y$, and by
-    complex linearity $Q(X)=\tr(X)Q(\rho)$ for every $X$, contradicting the
-    hypothesis on $Q$.
-    Apply Lemma~\ref{thm:hermitian_pair_annihilator} to this $u$.
+    $Q(Y)-\tr(Y)Q(\rho)=Q(Y-\tr(Y)\rho)=0$ for Hermitian $Y$, hence for all $Y$. Apply
+    Lemma~\ref{thm:hermitian_pair_annihilator} to $u$.
 \end{proof}
 
 \section{The Choi--Jamiolkowski representation of maps between matrix algebras}
@@ -458,26 +440,19 @@ $\tr_B$.
     \cite[Proposition~2.2]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:choi_matrix_rect, lem:choi_rect_linear, thm:choi_rect_mutual_inverse, thm:choi_rect_cp, thm:choi_rect_hermiticity}
-    The assignment $T\leftrightarrow\tau$ is linear by
-    Lemma~\ref{lem:choi_rect_linear} and one-to-one by
-    Theorem~\ref{thm:choi_rect_mutual_inverse}, so it suffices to decompose
-    $\tau$. The identity
+    As $T\leftrightarrow\tau$ is linear and one-to-one (Lemma~\ref{lem:choi_rect_linear},
+    Theorem~\ref{thm:choi_rect_mutual_inverse}), decompose $\tau$. In
     \begin{align}
         \tau
           &= \frac{\tau+\tau^\dagger}{2}
              + i\,\frac{i\tau^\dagger-i\tau}{2}
         \label{eq:choi_rect_hermitian_split}
     \end{align}
-    has two Hermitian terms, and each is the difference of its positive and
-    negative parts. The four parts are the Choi matrices of completely positive
-    maps by Theorem~\ref{thm:choi_rect_cp}, with coefficients $1,-1,i,-i$. If
-    $T$ is Hermitian then $\tau$ is Hermitian by
-    Theorem~\ref{thm:choi_rect_hermiticity}, and only the first term
-    of~(\ref{eq:choi_rect_hermitian_split}) is left, with coefficients $1$ and
-    $-1$.
+    split each Hermitian term into its positive and negative parts, which belong to completely positive
+    maps by Theorem~\ref{thm:choi_rect_cp}. If $T$ is Hermitian, then so is $\tau$
+    (Theorem~\ref{thm:choi_rect_hermiticity}), and the second term vanishes.
 \end{proof}
 
 \section{The Kraus representation theorem for rectangular matrix algebras}
@@ -507,13 +482,10 @@ $\tr_B$.
     This is item~1 of \cite[Theorem~2.1]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:kraus_sum_conjTranspose_mul_of_tp}
-    Cyclicity of the trace gives
-    $\tr\bigl(\bigl(\sum_j K_j^\dagger K_j\bigr)X\bigr)=\tr(T(X))$ for every
-    $X$, so the trace-preserving equivalence follows from nondegeneracy of
-    the trace pairing; the unital equivalence is the evaluation at $X=\Id_d$.
+    As $\tr\bigl(\bigl(\sum_j K_j^\dagger K_j\bigr)X\bigr)=\tr(T(X))$ for every $X$, the first equivalence is
+    nondegeneracy of the trace pairing. The second is $X=\Id_d$.
 \end{proof}
 
 \begin{definition}[Kraus cardinality and Kraus rank]
@@ -545,18 +517,10 @@ $\tr_B$.
     item~2 of \cite[Theorem~2.1]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:choi_rect_cp}
-    Every $r$-operator Kraus family gives
-    $\tau=\sum_{j=1}^{r}\ketbra{\psi_j}{\psi_j}$, so
-    $\operatorname{rank}(\tau)\leq r$. Conversely, the spectral
-    decomposition of $\tau\geq0$ into $\operatorname{rank}(\tau)$ rank-one
-    outer products yields a Kraus family of exactly
-    $\operatorname{rank}(\tau)$ operators by
-    Theorem~\ref{thm:choi_rect_cp}, and
-    $\operatorname{rank}(\tau)\leq dd'$ since $\tau$ acts on a
-    $dd'$-dimensional space.
+    From $\tau=\sum_{j=1}^{r}\ketbra{\psi_j}{\psi_j}$ for $r$ Kraus operators, $\operatorname{rank}(\tau)\leq r$.
+    The spectral decomposition of $\tau\geq0$ gives equality by Theorem~\ref{thm:choi_rect_cp}.
 \end{proof}
 
 \begin{theorem}[Orthogonal minimal Kraus family]
@@ -574,14 +538,10 @@ $\tr_B$.
     This is item~3 of \cite[Theorem~2.1]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:kraus_rect_rank_minimal}
-    Choose the $\psi_j$ in the spectral decomposition of
-    Theorem~\ref{thm:kraus_rect_rank_minimal} to be orthogonal
-    eigenvectors; the corresponding Kraus operators then satisfy
-    $\tr[K_i^\dagger K_j]=d\,\lambda_i\,\delta_{ij}$, where $\lambda_i$ is
-    the $i$-th nonzero eigenvalue of $\tau$.
+    Orthogonal eigenvectors $\psi_j$ in Theorem~\ref{thm:kraus_rect_rank_minimal} give
+    $\tr[K_i^\dagger K_j]=d\,\lambda_i\,\delta_{ij}$ with $\lambda_i$ the nonzero eigenvalues of $\tau$.
 \end{proof}
 
 \begin{theorem}[Unitary freedom of Kraus representations]
@@ -602,19 +562,14 @@ $\tr_B$.
     This is item~4 of \cite[Theorem~2.1]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:kraus_conjTranspose_mul_eq_of_map_eq, thm:kraus_dual_eq_of_map_eq, thm:kraus_isometry_freedom_iff, thm:kraus_rectangular_freedom, thm:kraus_same_map_of_isometry_combination, thm:kraus_unitary_freedom_iff}
-    An isometric combination preserves the map, since $U$ acts on the line of
-    the Kraus index:
+    A unitary acts on the line of the Kraus index:
     \begin{tnmath}
         \[ \tn{ K & X) \\ \bar K & } = \tn[rowgap=1.3]{ \widetilde K : down=\ell & X) \\ U : down=j & \\ U^\dagger : down=\ell' & \\ \bar{\widetilde K} & } = \tn{ \widetilde K & X) \\ \bar{\widetilde K} & } . \]
     \end{tnmath}
-    Conversely, equal maps have equal
-    trace-pairing adjoints, hence equal Gram matrices
-    for the vectorized Kraus operators $(K_j)_{ab}$; equal Gram matrices
-    are related by a unitary, whose rectangular submatrix is the claimed
-    isometry after zero-padding.
+    Conversely, equal maps give equal Gram matrices of the vectorized Kraus operators. These are related
+    by a unitary, and $V$ is its rectangular submatrix after zero-padding.
 \end{proof}
 
 \begin{lemma}[Compact spectral factorization]
@@ -652,21 +607,15 @@ $\tr_B$.
     positive, normalized, or faithful.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:compact_spectral_isometry}
-    Factor $B=SS^\dagger$ with $b$ columns. Diagonalize the Hermitian
-    matrix $S^\dagger\rho S$ as $V\operatorname{diag}(\lambda_j)V^\dagger$,
-    where $V$ is unitary and $\sum_j\lambda_j=T$.
-    Write $A=U\operatorname{diag}(\alpha_i)U^\dagger$, with
-    $U^\dagger U=\Id_a$, $\alpha_i>0$, and $\sum_i\alpha_i=T$.
-    For $0\le k<N$, let $(R_k)_{ij}=\sqrt{\alpha_i/T}$ when
-    $i-j=k$ modulo $N$, and zero otherwise. Each matching has at most
-    one nonzero entry in each row and column. Each pair $(i,j)$ occurs
-    once, so $\sum_k R_k^\dagger R_k=\Id_b$ and
-    $\sum_k R_k\operatorname{diag}(\lambda_j)R_k^\dagger
-      =\operatorname{diag}(\alpha_i)$.
-    Set $K_k=UR_kV^\dagger S^\dagger$ and use these two identities.
+    Let $B=SS^\dagger$ with $b$ columns, $S^\dagger\rho S=V\operatorname{diag}(\lambda_j)V^\dagger$ with $V$
+    unitary, and $A=U\operatorname{diag}(\alpha_i)U^\dagger$ with $U^\dagger U=\Id_a$, $\alpha_i>0$; then
+    $\sum_j\lambda_j=\sum_i\alpha_i=T$. For $0\le k<N$ let $(R_k)_{ij}=\sqrt{\alpha_i/T}$ when $i-j=k$ modulo
+    $N$, and zero otherwise. Each $R_k$ is a matching and each pair $(i,j)$ occurs once, so
+    $\sum_k R_k^\dagger R_k=\Id_b$ and
+    $\sum_k R_k\operatorname{diag}(\lambda_j)R_k^\dagger=\operatorname{diag}(\alpha_i)$. Set
+    $K_k=UR_kV^\dagger S^\dagger$.
 \end{proof}
 
 \section{Flagged trace-preserving completion}
@@ -729,12 +678,10 @@ $\tr_B$.
 
 \begin{proof}\leanok
     \uses{lem:kraus_flagged_operations, thm:trace_pairing_adjoint_identity, lem:mpdo_single_kraus_map_cp, lem:is_kraus_cp_comp, def:trace_prepare_map}
-    Since $B$ is the positive square root of $I-S^*(I)$, both failure
-    operations are completely positive and have trace
-    $\tr(BXB^\dagger)=\tr((I-S^*(I))X)=\tr(X)-\tr(S(X))$. The square failure
-    term in \cite[Eq.~(8.97)]{Wolf2012Quantum} acts on the input space;
-    the trace-and-prepare failure term belongs to the output space even
-    when the dimensions differ \cite{gap:wolf_eq897_rectangular_failure}.
+    As $B=(I-S^*(I))^{1/2}$, both failure operations are completely positive with trace
+    $\tr((I-S^*(I))X)=\tr(X)-\tr(S(X))$. The square one of \cite[Eq.~(8.97)]{Wolf2012Quantum} acts on the
+    input space; trace-and-prepare also works between different dimensions
+    \cite{gap:wolf_eq897_rectangular_failure}.
 \end{proof}
 
 \begin{theorem}[Probabilistic realization of prescribed state transformations]
@@ -761,10 +708,7 @@ $\tr_B$.
 
 \begin{proof}\leanok
     \uses{thm:kraus_flagged_defect_completion, thm:trace_pairing_adjoint_identity, thm:trace_adjoint_smul, lem:is_kraus_cp_basic, lem:is_kraus_cp_nonnegative_smul}
-    Positivity of the adjoint gives $0\le E\le\|E\|_\infty I$, so
-    $(cT)^*(I)=cE\le I$. Scaling the Kraus operators by $\sqrt c$ shows that
-    $cT$ is still completely positive. Apply the square or rectangular
-    completion and read off the flag-one block. For any transformation in
-    a nonempty family, $\tr(E X)=\tr(T(X))=r>0$ forces $E\ne0$, and its
-    output state may also serve as $\tau$.
+    As $0\le E\le\|E\|_\infty I$, $(cT)^*(I)=cE\le I$. Apply Theorem~\ref{thm:kraus_flagged_defect_completion}
+    and read off the flag-one block. For a transformation of the family $\tr(E X)=\tr(T(X))=r>0$, so
+    $E\ne0$, and its output serves as $\tau$.
 \end{proof}

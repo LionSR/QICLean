@@ -164,10 +164,8 @@ translates of one term closes the chapter.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_supercell_compression,thm:hastings05_low_energy_commutator,thm:hastings05_blecm}
-    The compression of $M_k$ is that of $h_k$, and the compression of
-    $h_{g\cdot j}=P_gh_jP_g^\dagger$ is that of $h_j$ by
-    Lemma~\ref{thm:hastings_supercell_compression}. Apply the bound for
-    separated operators to $h_i$ and $h_{g\cdot j}$.
+    By Lemma~\ref{thm:hastings_supercell_compression} the compressions of $h_{g\cdot j}=P_gh_jP_g^\dagger$
+    and $h_j$ agree, and those of $M_k$ and $h_k$ do too. Apply the bound for separated operators.
 \end{proof}
 
 \begin{definition}[Momentum sector]
@@ -192,15 +190,9 @@ translates of one term closes the chapter.
     the sum of the momentum sectors of the characters of $G$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $H$ is invariant, each $P_g$ maps the eigenspace into itself. A
-    permutation has finite order, so $P_g^N=1$ for some $N\ge1$, and since
-    $X^N-1$ has no repeated roots the restriction of $P_g$ is diagonalizable.
-    These restrictions commute, so they are simultaneously diagonalizable: the
-    eigenspace is the sum of the joint eigenspaces on which each $P_g$ acts as
-    a scalar $\chi(g)$. On a nonzero joint eigenspace,
-    $P_{gh}=P_gP_h$ and $P_1=1$ give $\chi(gh)=\chi(g)\chi(h)$ and $\chi(1)=1$,
-    so $\chi$ is a character and the joint eigenspace lies in its momentum
-    sector.
+    The commuting $P_g$ preserve the eigenspace and have finite order, so they are simultaneously
+    diagonalizable on it. Where $P_g=\chi(g)$ for all $g$, on a nonzero space, $P_{gh}=P_gP_h$ makes
+    $\chi$ a character.
 \end{proof}
 
 \begin{definition}[The supercell of the momenta]
@@ -224,11 +216,9 @@ translates of one term closes the chapter.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_momentum_sectors_span}
-    If $g$ lies in the supercell, then $P_g$ fixes every vector of each nonzero
-    momentum sector, hence of their sum, which is the eigenspace by
-    Lemma~\ref{thm:hastings_momentum_sectors_span}. Conversely, if $P_g$ fixes
-    the eigenspace and $v\ne0$ lies in the sector of $\chi$, then
-    $\chi(g)v=P_gv=v$, so $\chi(g)=1$.
+    An element $g$ of the supercell fixes the nonzero momentum sectors, which span the eigenspace by
+    Lemma~\ref{thm:hastings_momentum_sectors_span}. Conversely $\chi(g)v=P_gv=v$ for $v\ne0$ in the
+    sector of $\chi$ gives $\chi(g)=1$.
 \end{proof}
 
 \begin{lemma}[Momenta of bounded denominator]
@@ -253,9 +243,8 @@ translates of one term closes the chapter.
     $d(x,y)$ for graph distance, $|\pi(y)-\pi(x)|_n\le r\,d(x,y)$.
 \end{lemma}
 \begin{proof}\leanok
-    Along an edge the circular distance to $\pi(x)$ changes by at most $r$,
-    so a walk of length $m$ gives displacement at most $rm$. Take a shortest
-    walk; for disconnected vertices the graph distance is infinite.
+    Along an edge the circular distance to $\pi(x)$ changes by at most $r$. Take a shortest walk, if
+    $d(x,y)<\infty$.
 \end{proof}
 
 \begin{lemma}[Multiples of $N$ reach far]
@@ -324,13 +313,11 @@ translates of one term closes the chapter.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_site_invariant_sum,thm:hastings_supercell_of_momenta,thm:hastings_supercell_far,thm:hastings_supercell_decay}
-    The sum of covariant terms is invariant. By
-    Lemma~\ref{thm:hastings_supercell_far} some $g$ in the supercell carries
-    $j$ to distance more than $\lfloor n/2\rfloor-N\ge2R+l$ from $i$, so the
-    sites within distance $l$ of $X_i$ miss $X_{g\cdot j}$. The supercell fixes the
-    ground space by Lemma~\ref{thm:hastings_supercell_of_momenta}, so
-    Lemma~\ref{thm:hastings_supercell_decay} applies, and
-    $\|h_{g\cdot j}\|=\|P_gh_jP_g^\dagger\|=\|h_j\|$.
+    Since $H$ is invariant, the supercell fixes the ground space
+    (Lemma~\ref{thm:hastings_supercell_of_momenta}). By Lemma~\ref{thm:hastings_supercell_far} some $g$
+    in it has $d(i,g\cdot j)>\lfloor n/2\rfloor-N\ge2R+l$, so the sites within distance $l$ of $X_i$ miss
+    $X_{g\cdot j}$. Apply Lemma~\ref{thm:hastings_supercell_decay}, with
+    $\|h_{g\cdot j}\|=\|h_j\|$.
 \end{proof}
 
 \begin{lemma}[A closed exponential bound for filtered low-energy commutators]
@@ -360,26 +347,22 @@ translates of one term closes the chapter.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_site_invariant_sum,thm:hastings_supercell_of_momenta,thm:hastings_supercell_far,thm:hastings_supercell_commutator,thm:hastings_supercell_commutator_small,thm:hastings05_low_energy_commutator,thm:hastings05_blecm_exp}
-    If $\lfloor n/2\rfloor\ge N+2R$, take
-    $l=\lfloor n/2\rfloor-N-2R$.
-    Lemma~\ref{thm:hastings_supercell_far} gives a supercell translation $g$
-    such that
+    If $\lfloor n/2\rfloor\ge N+2R$, take $l=\lfloor n/2\rfloor-N-2R$ and, by
+    Lemma~\ref{thm:hastings_supercell_far}, $g$ in the supercell with
     \begin{align}
         d(i,g\cdot j)                            & >\lfloor n/2\rfloor-N=2R+l,\notag \\
         X_{g\cdot j}\cap\bigcup_{x\in X_i}B_l(x) & =\varnothing.\notag
     \end{align}
-    The supercell fixes the ground space, and covariance preserves the norm:
+    As $g$ fixes the ground space,
     \begin{align}
         [P\tilde H_iP,P\tilde H_{g\cdot j}P]
                          & =[P\tilde H_iP,P\tilde H_jP],\notag   \\
         \|h_{g\cdot j}\| & =\|P_gh_jP_g^\dagger\|=\|h_j\|.\notag
     \end{align}
-    Lemma~\ref{thm:hastings05_blecm_exp} now gives
-    (\ref{eq:hastings_supercell_exp}).
-    Otherwise the exponential in (\ref{eq:hastings_supercell_exp}) is at least
-    one. The commutator is at most $2\|h_i\|\,\|h_j\|$, and $C\ge6$.
-    The filter parameter is arbitrary, since $P\tilde H_kP=Ph_kP$ by
-    Lemma~\ref{thm:hastings05_low_energy_commutator}.
+    Apply Lemma~\ref{thm:hastings05_blecm_exp}; the filter parameter is arbitrary, since
+    $P\tilde H_kP=Ph_kP$ (Lemma~\ref{thm:hastings05_low_energy_commutator}). For smaller $n$ the
+    exponential in (\ref{eq:hastings_supercell_exp}) is at least one, $C\ge6$, and the commutator is at
+    most $2\|h_i\|\,\|h_j\|$.
 \end{proof}
 
 \begin{lemma}[The truncated terms up to their truncation errors]
@@ -427,13 +410,10 @@ translates of one term closes the chapter.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:hastings_site_invariant_sum,thm:hastings_supercell_compression,thm:hastings_supercell_of_momenta,thm:hastings_supercell_far,thm:hastings05_blecm}
-    Covariance of the terms and of the truncations gives
-    $M_{g\cdot k}=P_gM_kP_g^\dagger$, since conjugation by $P_g$ commutes with
-    the Gaussian filter. Each $M_k$ acts on $K_k$. Take $g$ in the supercell
-    carrying $j$ to distance more than $\lfloor n/2\rfloor-N\ge2R'+l$ from $i$, so
-    that the sites within distance $l$ of $K_i$ miss $K_{g\cdot j}$. Then
-    $PM_{g\cdot j}P=PM_jP$, eq.~\texttt{blecm} applies to $M_i$ and
-    $M_{g\cdot j}$, and $\lVert M_{g\cdot j}\rVert=\lVert M_j\rVert$.
+    Covariance passes to the filtered terms, $M_{g\cdot k}=P_gM_kP_g^\dagger$. Take $g$ in the supercell
+    with $d(i,g\cdot j)>\lfloor n/2\rfloor-N\ge2R'+l$; then the sites within distance $l$ of $K_i$ miss
+    $K_{g\cdot j}$. Since $PM_{g\cdot j}P=PM_jP$ and $\lVert M_{g\cdot j}\rVert=\lVert M_j\rVert$, apply
+    eq.~\texttt{blecm} to $M_i$ and $M_{g\cdot j}$.
 \end{proof}
 
 \section{Translated terms}
@@ -466,14 +446,9 @@ translates of one term closes the chapter.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings05_recursive_uniform_basis,thm:hastings05_observable_commutator_decay}
-    Each $M_i$ is Hermitian, has norm at most $\|h_i\|$ and acts on its
-    prescribed local region. Apply the low-energy commutator estimate to
-    these observables by filtering them again under the original
-    Hamiltonian. Its velocity uses the original interaction range and
-    norm budget; only the observable support size and separation correction
-    use $v_M,R_M$. Normalize the ground-space compressions by $\|h_i\|$,
-    construct the recursive basis, and sum its anchor rows as in
-    Lemma~\ref{thm:hastings05_uniform_ground_basis}.
+    As $\|M_i\|\le\|h_i\|$, $M_i$, filtered again under the original Hamiltonian, obeys the low-energy commutator
+    estimate with the original velocity; only the support size and the separation involve $v_M,R_M$. Continue as in
+    Lemma~\ref{thm:hastings05_uniform_ground_basis}, with the compressions divided by $\|h_i\|$.
 \end{proof}
 
 \begin{lemma}[Stability of the summed off-diagonal bound]
@@ -499,11 +474,8 @@ translates of one term closes the chapter.
     of~\cite[lines 300--320 and 1678--1708]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok
-    Taking the off-diagonal part is linear and has operator norm at most
-    $n-1$, by the matrix-element estimate. Apply the triangle inequality to
-    $\operatorname{off}_v(B)+\operatorname{off}_v(A-B)$.
-    Compression by an orthogonal projection is contractive on differences;
-    sum the resulting inequalities over the family.
+    By the matrix-element estimate $\operatorname{off}_v$ is linear of norm at most $n-1$, and
+    compression by $P$ is contractive.
 \end{proof}
 
 \begin{lemma}[The basis bound with a growing localization radius]
@@ -526,10 +498,8 @@ translates of one term closes the chapter.
     constants \cite{gap:hastings05_geometric_growth_scope}.
 \end{lemma}
 \begin{proof}\leanok
-    Choose the basis from the original terms, and use
-    $P\operatorname{Filter}_{r,\Delta E}(H,h_i)P=Ph_iP$ for every $r\ge0$.
-    Apply Lemma~\ref{thm:hastings05_basis_perturbation} to the truncated
-    terms and these first filters under the full Hamiltonian.
+    Choose the basis from the original terms, use $P\operatorname{Filter}_{r,\Delta E}(H,h_i)P=Ph_iP$
+    and compare these filters with $M_i$ by Lemma~\ref{thm:hastings05_basis_perturbation}.
 \end{proof}
 
 \section{Finite translation orbits}
@@ -591,11 +561,9 @@ translates of one term closes the chapter.
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Translation by $e^r$ adds $r$ to the coordinate. The initial
-    difference is a signed residue of absolute value at most
-    $\lfloor L/2\rfloor$, and adding $kL\le mL\le N/2-L$ places it between
-    $\lfloor L/2\rfloor$ and $N-\lfloor L/2\rfloor$. Summing the coordinate changes along a
-    graph path gives the graph-distance bound.
+    The initial coordinate difference is a residue of absolute value at most $\lfloor L/2\rfloor$. Adding
+    $kL\le mL\le N/2-L$ places it between $\lfloor L/2\rfloor$ and $N-\lfloor L/2\rfloor$. Sum the
+    coordinate changes along a graph path.
 \end{proof}
 
 \begin{lemma}[A commutator from finitely many translation iterates]
@@ -610,19 +578,13 @@ translates of one term closes the chapter.
     then $\|[A,B]\|\le(2^{n^2}-1)C$.
 \end{lemma}
 \begin{proof}\leanok
-    Put $m=n^2$ and let $p(z)=\sum_{k=0}^m p_kz^k$ be the
-    characteristic polynomial of $T$. A nonzero eigenvector and norm
-    preservation imply that every root has modulus one. Thus
-    $|p_0|=1$, and the coefficient bound for a monic polynomial with
-    roots on the unit circle gives
-    $\sum_{k=1}^m|p_k|\le2^m-1$.
+    Put $m=n^2$, and let $p(z)=\sum_{k=0}^mp_kz^k$ be the characteristic polynomial of $T$. As $T$
+    preserves the norm, all roots have modulus one. So $|p_0|=1$ and $\sum_{k=1}^m|p_k|\le2^m-1$, and
     Cayley--Hamilton gives
     \[
         B=-\sum_{k=1}^m p_0^{-1}p_k T^k(B).
     \]
-    Apply the linear map $B\mapsto[A,B]$ and the triangle inequality.
-    The operator space has dimension $n^2$, as used above. When
-    $n=0$, all its operators vanish and the conclusion still holds.
+    Apply $[A,\cdot\,]$ and the triangle inequality.
 \end{proof}
 
 \begin{lemma}[The integer orbit spacing]
@@ -705,12 +667,10 @@ translates of one term closes the chapter.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:hastings_finite_translation_spacing,thm:hastings_finite_translation_commutator,lem:hastings_ground_translation_compression}
-    For initially separated centres use the identity translation.
-    Otherwise translate by $e^{kL}$, for $1\le k\le(\dim K)^2$,
-    and apply the finite-dimensional recurrence to $T_{e^L}$.
-    Norms before and after restriction to $K$ agree. If $L=0$, the
-    original pair already satisfies the hypothesis. Finally
-    $1\le2^m-1$ absorbs the cases needing no nontrivial translate.
+    If the centres are separated or $L=0$, the identity translation suffices, since $1\le2^m-1$.
+    Otherwise translate by $e^{kL}$, $1\le k\le(\dim K)^2$, and apply
+    Lemma~\ref{thm:hastings_finite_translation_commutator} to $T_{e^L}$. Norms before and after
+    restriction to $K$ agree.
 \end{proof}
 
 \begin{lemma}[Exponential smallness under invariant-Hamiltonian translations]
@@ -741,17 +701,12 @@ translates of one term closes the chapter.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:hastings_finite_observable_orbit,thm:hastings05_growth_free_blecm_separation,lem:hastings_translation_near_far_decay}
-    Set $L=\lfloor N/[2(m+1)]\rfloor$. A translation preserves the
-    second support's radius and its operator norm. If its centre is
-    at distance at least $D$ from $i$, the support separation is at
-    least $D-2\rho$. The propagation and original-gap estimate bounds
-    the commutator by
-    $(4v_{\rm obs}+4)\|W\|\|B\|e^{-\gamma(D-2\rho)}$, with natural
-    subtraction when the separation is an integer. Apply
-    Lemma~\ref{lem:hastings_finite_observable_orbit} at $D=\lfloor L/2\rfloor$. The floor and support
-    losses are absorbed by the scalar estimates, yielding
-    (\ref{eq:hastings_finite_translation_exp}). For small $N$, use
-    $\|[PWP,PBP]\|\le2\|W\|\|B\|$ and the same prefactor.
+    Set $L=\lfloor N/[2(m+1)]\rfloor$. If a translate of $B$ has its centre at distance at least $D$ from
+    $i$, the supports are $D-2\rho$ apart, and propagation and the gap bound the commutator by
+    $(4v_{\rm obs}+4)\|W\|\|B\|e^{-\gamma(D-2\rho)}$. Apply
+    Lemma~\ref{lem:hastings_finite_observable_orbit} at $D=\lfloor L/2\rfloor$. The prefactor of
+    (\ref{eq:hastings_finite_translation_exp}) absorbs the floors and, for small $N$, the bound
+    $2\|W\|\|B\|$.
 \end{proof}
 
 \begin{lemma}[The truncated Gaussian terms without momentum restrictions]
@@ -774,10 +729,9 @@ translates of one term closes the chapter.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_finite_translation_exp,thm:hastings_truncated_support,thm:hastings_gaussian_filtered_spectral}
-    The retained Hamiltonian and the initial term have the stated
-    support, so their Gaussian evolution and its integral have that
-    support. Gaussian filtering contracts the norm, giving
-    $\|M_i\|\le J$. Apply Lemma~\ref{thm:hastings_finite_translation_exp} with $W=M_i$, $B=M_j$.
+    The evolution under the retained Hamiltonian keeps the support, and Gaussian filtering contracts the
+    norm, so $\|M_i\|\le J$. Apply Lemma~\ref{thm:hastings_finite_translation_exp} with $W=M_i$,
+    $B=M_j$.
 \end{proof}
 
 \section{A variational lower bound}
@@ -853,12 +807,9 @@ translates of one term closes the chapter.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:hastings_site_permutation}
-    The map $g\mapsto P_g$ is multiplicative, so conjugation by $P_h$ permutes
-    the translates and fixes $H$, and each $P_h$ is a unitary commuting with $H$.
-    Lemma~\ref{thm:hastings_variational_lower_bound} applies. For Hermitian
-    $K$, its real spectrum is finite, and every spectral value is at least
-    its infimum. The spectral theorem therefore gives
-    $K-\lambda_{\min}(K)\ge0$, yielding the stated specialization.
+    Conjugation by $P_h$ permutes the translates, so $P_h$ commutes with $H$ and
+    Lemma~\ref{thm:hastings_variational_lower_bound} applies. For Hermitian $K$,
+    $K-\lambda_{\min}(K)\ge0$.
 \end{proof}
 
 \begin{lemma}[The Gaussian-filtered variational lower bound]
@@ -880,9 +831,7 @@ translates of one term closes the chapter.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:hastings_variational_lower_bound,thm:hastings_gaussian_filtered_spectral,thm:hastings_filtered_term_translate}
-    Covariance of the Gaussian average gives
-    $U_iKU_i^\dagger=\widetilde{U_iH_0U_i^\dagger}$, because $U_i$ fixes $H$.
-    The filtered terms sum to $H$. Apply
-    Lemma~\ref{thm:hastings_variational_lower_bound} with local term $K$
-    and all commutator coefficients zero.
+    Since $U_i$ fixes $H$, $U_iKU_i^\dagger=\widetilde{U_iH_0U_i^\dagger}$, and these terms sum to $H$.
+    Apply Lemma~\ref{thm:hastings_variational_lower_bound} with local term $K$ and all commutator
+    coefficients zero.
 \end{proof}

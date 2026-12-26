@@ -25,12 +25,9 @@ of their whole span.
     satisfies $\langle x,Hx\rangle\le e\|x\|^2$.
 \end{lemma}
 \begin{proof}\leanok
-    The first $i+1$ eigenvectors span a space whose dimension, added to
-    that of $V$, exceeds $d$. Their intersection therefore contains a
-    nonzero vector $x$. Its spectral expansion gives
-    $\lambda_i\|x\|^2\le\langle x,Hx\rangle\le e\|x\|^2$.
-    For $r=\dim V$ the eigenvalues of the last $r$ eigenvectors are therefore at
-    most $e$, and the spectral expansion gives the bound on their span.
+    As $i+1+\dim V>d$, the span of the first $i+1$ eigenvectors meets $V$ in some $x\ne0$, and
+    $\lambda_i\|x\|^2\le\langle x,Hx\rangle\le e\|x\|^2$. For $r=\dim V$ the last $r$ eigenvalues are
+    therefore at most $e$.
 \end{proof}
 
 \begin{lemma}[The compression and its Ritz space]
@@ -78,17 +75,14 @@ of their whole span.
     $\varepsilon/\gamma$-close.
 \end{lemma}
 \begin{proof}\leanok
-    By Lemma~\ref{lem:ritz_actual_compression} the energy bound holds on $R_r$, so
-    the spectral gap gives
+    By Lemma~\ref{lem:ritz_actual_compression} and the gap,
     \begin{align}
         \gamma\|P_{G^\perp}x\|^2
         \le\langle x,Hx\rangle-\mu\|x\|^2
-        \le\varepsilon\|x\|^2 \qquad(x\in R_r).
+        \le\varepsilon\|x\|^2 \qquad(x\in R_r),
     \end{align}
-    Pythagoras gives closeness to $G$ with squared loss
-    $\varepsilon/\gamma$. The two spaces have dimension $r$, so
-    Lemma~\ref{lem:subspace_close_equal_dimension_symmetry} gives the same error in the
-    reverse direction.
+    so $R_r$ is $\varepsilon/\gamma$-close to $G$ by Pythagoras. The dimensions agree, so
+    Lemma~\ref{lem:subspace_close_equal_dimension_symmetry} gives the reverse.
 \end{proof}
 
 
@@ -108,16 +102,13 @@ of their whole span.
     $\operatorname{Re}\langle Au,u\rangle\le c$.
 \end{lemma}
 \begin{proof}\leanok
-    Expand $w=\sum_jx_j\otimes e_j$ in an orthonormal basis of $F$.
-    Each $x_j$ lies in $S$, and
+    In an orthonormal basis of $F$, $w=\sum_jx_j\otimes e_j$ with $x_j\in S$ and
     \[
         \|w\|^2=\sum_j\|x_j\|^2,\qquad
         \operatorname{Re}\langle(A\otimes I_F)w,w\rangle
         =\sum_j\operatorname{Re}\langle Ax_j,x_j\rangle.
     \]
-    Some $x_j$ is nonzero. If each nonzero $x_j$ had Rayleigh quotient
-    strictly greater than $c$, summing would contradict the hypothesis.
-    Normalize a nonzero slice whose Rayleigh quotient is at most $c$.
+    So some $x_j\ne0$ has Rayleigh quotient at most $c$; normalize it.
 \end{proof}
 
 \begin{lemma}[The local compressed minimum]
@@ -222,10 +213,8 @@ of their whole span.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    The line $\mathbb Cv$ lies in $\ker H$, and the hypothesis is the reverse
-    inclusion. In the second part no eigenvalue is negative, so $T_H(0)$ is
-    spanned by eigenvectors of eigenvalue $0$ and equals $\ker H$. A matrix
-    with a nonzero kernel vector is not invertible.
+    Always $\mathbb Cv\subseteq\ker H$; the hypothesis is the reverse inclusion. Without negative
+    eigenvalues $T_H(0)=\ker H$. If $v\ne0$, $H$ is not invertible.
 \end{proof}
 
 \begin{theorem}[Ritz window extraction from close subspaces]
@@ -269,18 +258,13 @@ of their whole span.
     not part of it.
 \end{theorem}
 \begin{proof}\leanok
-    Closeness with $d<1$ makes $P_R$ injective on $G_c$, so
-    $\dim V=\dim G_c$. For $g\in G_c$ one has $\|P_Rg\|^2\ge(1-d)\|g\|^2$ and
-    $\|g-P_Rg\|^2\le d\|g\|^2$. Since $H-E_0I\ge0$, the weighted
-    Cauchy--Schwarz inequality for its form gives
+    As $d<1$, $P_R$ is injective on $G_c$, with $\|P_Rg\|^2\ge(1-d)\|g\|^2$ and
+    $\|g-P_Rg\|^2\le d\|g\|^2$. Weighted Cauchy--Schwarz for the form of $H-E_0I\ge0$ gives
     \begin{align*}
         \langle P_Rg,(H-E_0I)P_Rg\rangle
         \le\bigl((1+1/\rho)c+(1+\rho)Ad\bigr)\|g\|^2.
     \end{align*}
-    Dividing by $1-d$ bounds the energy on $V$, and the variational principle
-    with trial space $V\subseteq R$ gives the same bound on $R_c$. For the
-    second part, $c/\rho\le\delta/3$ and
-    $d\bigl((1+\rho)A+c+\delta\bigr)\le\delta/3$, so
-    $c+c/\rho+(1+\rho)Ad\le(1-d)(c+\delta)$. An orthonormal basis of $R_c$ is
-    the required family.
+    Divide by $1-d$; the variational principle with trial space $V$ carries the bound to $R_c$. For the
+    second part, $c/\rho\le\delta/3$ and $d\bigl((1+\rho)A+c+\delta\bigr)\le\delta/3$, so
+    $c+c/\rho+(1+\rho)Ad\le(1-d)(c+\delta)$.
 \end{proof}

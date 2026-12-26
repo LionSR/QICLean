@@ -37,13 +37,9 @@ Thus all cuts have the same projection in the fixed
 symmetric coordinates. See
 \cite[Section~8, lines~20--37, 421--456 and~603--615]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{def:regional_five_factor_coordinates,thm:replica_low_defect_coordinate_covariance,thm:symmetric_projection_equivariant_coordinates,thm:contained_projection_compression,thm:replica_low_defect_projection_conditions}
-The fixed regrouping intertwines the simultaneous permutations.
-The native cutoff ends with their symmetry projection, giving the
-containment after pullback. Projection compression then gives the
-fixed-coordinate assertion. Finally physical coordinate covariance
-identifies the regional cutoff with the same original cutoff, and the
-three equivalences in $\Xi_{Q,Y,k}$ cancel in their stated order.
+\begin{proof}\leanok
+    \uses{def:regional_five_factor_coordinates,thm:replica_low_defect_coordinate_covariance,thm:symmetric_projection_equivariant_coordinates,thm:contained_projection_compression,thm:replica_low_defect_projection_conditions}
+    The cutoff ends with the symmetry projection, which the regrouping intertwines; this gives the first two
+    claims. By coordinate covariance the regional cutoff is the original one, and the equivalences in
+    $\Xi_{Q,Y,k}$ cancel.
 \end{proof}

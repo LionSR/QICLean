@@ -383,23 +383,16 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Diagonalize $\rho=\sum_i p_i\ketbra{e_i}{e_i}$ and
-    $\sigma=\sum_j q_j\ketbra{f_j}{f_j}$ in their eigenbases, with all
-    $q_j>0$ since $\sigma$ has full rank. The overlap numbers
-    $P_{ij}=\lvert\braket{e_i}{f_j}\rvert^2$ are non-negative with row sums and
-    column sums equal to $1$, because the two eigenbases are orthonormal. Thus
-    $\re\tr(\rho\log\rho)=\sum_i p_i\log p_i$ and
-    $\re\tr(\rho\log\sigma)=\sum_{i,j}p_iP_{ij}\log q_j$, and
-    $\sum_{i,j}P_{ij}(p_i-q_j)=\sum_i p_i-\sum_jq_j=0$. Hence
+    Let $\rho=\sum_i p_i\ketbra{e_i}{e_i}$ and $\sigma=\sum_j q_j\ketbra{f_j}{f_j}$ with $q_j>0$. The
+    overlaps $P_{ij}=\lvert\braket{e_i}{f_j}\rvert^2$ have row and column sums $1$, so
+    $\sum_{i,j}P_{ij}(p_i-q_j)=0$ and
     \begin{align}
         D(\rho\Vert\sigma)
          & =\sum_{i,j}P_{ij}
         \bigl[p_i\log p_i-p_i\log q_j-(p_i-q_j)\bigr].
         \notag
     \end{align}
-    Each bracket is non-negative. If $p_i>0$, put $x=q_j/p_i>0$; the bracket
-    is $p_i(x-1-\log x)\geq0$ by $\log x\leq x-1$. If $p_i=0$, the bracket
-    equals $q_j>0$. Therefore $D(\rho\Vert\sigma)\geq0$.
+    The bracket is $q_j>0$ if $p_i=0$. Otherwise it is $p_i(x-1-\log x)\geq0$ with $x=q_j/p_i$.
 \end{proof}
 
 \begin{theorem}[Klein's inequality, support form]\label{thm:klein_inequality_general}
@@ -412,21 +405,17 @@
 
 \begin{proof}\leanok
     \uses{thm:klein_inequality}
-    For $\varepsilon>0$ the density matrix
-    $\sigma_\varepsilon'=(1+\varepsilon D)^{-1}(\sigma+\varepsilon\Id)$
-    has full rank, so $D(\rho\Vert\sigma_\varepsilon')\ge0$ by
-    Theorem~\ref{thm:klein_inequality}. It shares the
-    eigenbasis $\{\ket{f_j}\}$ of $\sigma$, with eigenvalues $q_j$, so
+    For $\varepsilon>0$ the density matrix $\sigma_\varepsilon'=(1+\varepsilon
+    D)^{-1}(\sigma+\varepsilon\Id)$ has full rank, so $D(\rho\Vert\sigma_\varepsilon')\ge0$ by
+    Theorem~\ref{thm:klein_inequality}. In the eigenbasis of $\sigma$
     \begin{align}
         \re\tr(\rho\log\sigma_\varepsilon')
          & =\sum_j\bra{f_j}\rho\ket{f_j}
         \log\!((1+\varepsilon D)^{-1}(q_j+\varepsilon)).
         \notag
     \end{align}
-    For $q_j>0$ the scalar logarithm converges to $\log q_j$; for $q_j=0$ the
-    eigenvector $\ket{f_j}$ lies in $\ker\sigma\subseteq\ker\rho$, so its diagonal
-    weight $\bra{f_j}\rho\ket{f_j}$ vanishes. Hence
-    $D(\rho\Vert\sigma_\varepsilon')\to D(\rho\Vert\sigma)$ as $\varepsilon\to0^+$.
+    Let $\varepsilon\to0^+$. If $q_j=0$, then $\ket{f_j}\in\ker\sigma\subseteq\ker\rho$ has weight zero, so
+    $D(\rho\Vert\sigma_\varepsilon')\to D(\rho\Vert\sigma)$.
 \end{proof}
 
 \begin{theorem}[Equality case of Klein's inequality]
@@ -440,25 +429,17 @@
 
 \begin{proof}\leanok
     \uses{lem:quantum_relative_entropy_self}
-    If $\rho=\sigma$, this is Lemma~\ref{lem:quantum_relative_entropy_self}.
-    For the converse, diagonalize $\rho=\sum_i p_i\ketbra{e_i}{e_i}$ and
-    $\sigma=\sum_j q_j\ketbra{f_j}{f_j}$, with all $q_j>0$ by full rank, and set
-    $P_{ij}=\lvert\braket{e_i}{f_j}\rvert^2$. As in
-    Theorem~\ref{thm:klein_inequality},
+    If $\rho=\sigma$, this is Lemma~\ref{lem:quantum_relative_entropy_self}. For the converse, with the
+    $P_{ij}$ of Theorem~\ref{thm:klein_inequality},
     \begin{align}
         D(\rho\Vert\sigma)
          & =\sum_{i,j}P_{ij}
             [p_i\log p_i-p_i\log q_j-(p_i-q_j)],
         \notag
     \end{align}
-    a sum of non-negative terms.
-    If the total vanishes then every term vanishes. If $p_i=0$, the term
-    is $P_{ij}q_j$, so $P_{ij}=0$. If $p_i>0$ and $P_{ij}\neq0$, then
-    $\log(q_j/p_i)=q_j/p_i-1$, and $\log x<x-1$ for $x\neq1$ gives $q_j=p_i$. Hence $q_j=p_i$ whenever
-    $\braket{e_i}{f_j}\neq0$. For $W=U_\rho^\dagger U_\sigma$, the overlap
-    of the eigenvector unitaries, this says
-    $W\diag(q)=\diag(p)W$. Thus
-    $U_\rho^\dagger\sigma U_\rho=W\diag(q)W^\dagger=\diag(p)$, and
+    with nonnegative terms, which all vanish. For $p_i=0$ the term is $P_{ij}q_j$, so $P_{ij}=0$. If
+    $p_i>0$ and $P_{ij}\neq0$, then $\log(q_j/p_i)=q_j/p_i-1$, so $q_j=p_i$. Hence, for the eigenvector
+    unitaries $U_\rho,U_\sigma$, $W=U_\rho^\dagger U_\sigma$ satisfies $W\diag(q)=\diag(p)W$, and
     $\sigma=U_\rho\diag(p)U_\rho^\dagger=\rho$.
 \end{proof}
 
@@ -473,23 +454,16 @@
 
 \begin{proof}\leanok
     \uses{thm:lieb_concavity_psd}
-    For $s\in[0,1)$ consider the approximant
+    For $s\in[0,1)$ the approximant
     \begin{align}
         g_s(\rho,\sigma)
-         & =\frac{\tr\rho-\re\tr(\rho^s\sigma^{1-s})}{1-s}.
+         & =\frac{\tr\rho-\re\tr(\rho^s\sigma^{1-s})}{1-s}
         \label{eq:entropy_convex_approximant}
     \end{align}
-    It is jointly convex, since $\tr\rho$ is real-affine and
-    $(\rho,\sigma)\mapsto\re\tr(\rho^s\sigma^{1-s})$ is jointly concave by
-    the $K=\Id$ case of the Lieb concavity theorem
-    (Theorem~\ref{thm:lieb_concavity_psd} with $K=\Id$).
-
-    Writing $\rho$ and $\sigma$ in their eigenbases with eigenvalues $p_i,q_j>0$
-    and overlap weights $P_{ij}=\lvert\braket{e_i}{f_j}\rvert^2$, one has
-    $g_s(\rho,\sigma)=\sum_{i,j}(1-s)^{-1}(p_i-p_i^sq_j^{1-s})P_{ij}$. As
-    $s\to1^-$ each term converges to
-    $p_i(\log p_i-\log q_j)P_{ij}$, because $(c^u-1)/u\to\log c$ as $u\to0$. The sum of these is
-    $D(\rho\Vert\sigma)$, and a pointwise limit of convex functions is convex.
+    is jointly convex by Theorem~\ref{thm:lieb_concavity_psd} with $K=\Id$. In the eigenbases it is
+    $\sum_{i,j}(1-s)^{-1}(p_i-p_i^sq_j^{1-s})P_{ij}$ with $P_{ij}=\lvert\braket{e_i}{f_j}\rvert^2$. As
+    $(c^u-1)/u\to\log c$ for $u\to0$, it converges to $D(\rho\Vert\sigma)$ for $s\to1^-$, and convexity
+    passes to the limit.
 \end{proof}
 
 \begin{theorem}[Joint convexity on the support domain]
@@ -504,31 +478,20 @@
 
 \begin{proof}\leanok
     \uses{thm:relative_entropy_joint_convexity}
-    The domain is convex. A positive semidefinite matrix annihilates exactly the vectors of zero quadratic form,
-    so for $a,b>0$
+    The domain is convex, since for $a,b>0$
     \[ \ker(a\sigma_1+b\sigma_2)=\ker\sigma_1\cap\ker\sigma_2\subseteq\ker\rho_1\cap\ker\rho_2=\ker(a\rho_1+b\rho_2). \]
-
-    For $\varepsilon>0$ the affine map
-    $M_\varepsilon=(1+\varepsilon N)^{-1}(M+\varepsilon\Id)$, where $N$
-    is the matrix dimension, sends density matrices to positive definite ones and commutes with
-    convex combinations. So Theorem~\ref{thm:relative_entropy_joint_convexity} gives
-    the convexity inequality for the regularized pairs, and it remains to show that
-    $D(\rho_\varepsilon\Vert\sigma_\varepsilon)
-        \to D(\rho\Vert\sigma)$ as $\varepsilon\to0^+$ on the support domain.
-    Since $M_\varepsilon$ has the eigenbasis of $M$, each
-    trace-logarithm term is the diagonal sum
-    $\sum_jw_j(\varepsilon)
-        \log((1+\varepsilon N)^{-1}(q_j+\varepsilon))$,
-    where $q_j$ runs over the eigenvalues of $\sigma$ and
-    $w_j(\varepsilon)$ is the corresponding diagonal weight of $\rho_\varepsilon$. For $q_j>0$, the
-    logarithm converges to $\log q_j$. For $q_j=0$ the support condition gives
-    $w_j(\varepsilon)=(1+\varepsilon N)^{-1}\varepsilon$, so the summand is
+    Theorem~\ref{thm:relative_entropy_joint_convexity} applies to the regularized matrices
+    $M_\varepsilon=(1+\varepsilon N)^{-1}(M+\varepsilon\Id)$, $N$ the matrix dimension. Let
+    $\varepsilon\to0^+$. The cross term of $D(\rho_\varepsilon\Vert\sigma_\varepsilon)$ is
+    $\sum_jw_j(\varepsilon)\log((1+\varepsilon N)^{-1}(q_j+\varepsilon))$, with the eigenvalues $q_j$ of
+    $\sigma$ and the diagonal weights $w_j(\varepsilon)$ of $\rho_\varepsilon$ in its eigenbasis. For
+    $q_j=0$ the support condition gives $w_j(\varepsilon)=(1+\varepsilon N)^{-1}\varepsilon$, and
     \begin{align}
          & (1+\varepsilon N)^{-1}\varepsilon
-        \log((1+\varepsilon N)^{-1}\varepsilon)\longrightarrow0
+        \log((1+\varepsilon N)^{-1}\varepsilon)\longrightarrow0.
         \notag
     \end{align}
-    by $x\log x\to0$ as $x\to0^+$.
+    The other term is of the same form.
 \end{proof}
 
 \begin{lemma}[Functional calculus under unitary conjugation]
@@ -604,13 +567,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The tensor product factors as
-    $\rho\otimes\tau=(\rho\otimes\Id)(\Id\otimes\tau)$ into a
-    pair of commuting positive definite matrices, so its logarithm
-    is the sum of theirs. The embeddings
-    $A\mapsto A\otimes\Id$ and $B\mapsto\Id\otimes B$ are
-    continuous star-algebra homomorphisms, hence commute with the functional
-    calculus.
+    The factors of $\rho\otimes\tau=(\rho\otimes\Id)(\Id\otimes\tau)$ commute, so their logarithms add. The
+    embeddings are continuous star-algebra homomorphisms and commute with the functional calculus.
 \end{proof}
 
 \begin{theorem}[Ancilla additivity of the quantum relative entropy]
@@ -672,8 +630,7 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The cyclic shift is the permutation matrix of a cyclic permutation. The
-    clock operator is diagonal, with powers of $\zeta$, of modulus one, on the diagonal.
+    The shift is a permutation matrix, and the clock operator is diagonal with entries of modulus one.
 \end{proof}
 
 \begin{theorem}[Weyl-operator unitary 1-design twirl]
@@ -695,13 +652,10 @@
 
 \begin{proof}\leanok
     \uses{lem:root_of_unity_orthogonality}
-    The clock average $\sum_bZ^bM(Z^b)^\dagger$ multiplies the entry
-    $M_{ij}$ by $\sum_b\zeta^{bi}\overline{\zeta^{bj}}$, which by
-    Lemma~\ref{lem:root_of_unity_orthogonality} is $d$ when $i=j$ and $0$
-    otherwise; the result is $d$ times the diagonal part of $M$. The shift
-    average $\sum_aX^a(\diag v)(X^a)^\dagger$
-    cyclically permutes the diagonal entries, so each diagonal position receives
-    $\sum_kv_k$. For $v=d\,(M_{kk})_k$ and with the prefactor $d^{-2}$ this is $(\tr M/d)\Id$.
+    By Lemma~\ref{lem:root_of_unity_orthogonality},
+    $\sum_b\zeta^{bi}\overline{\zeta^{bj}}=d\,\delta_{ij}$, so $\sum_bZ^bM(Z^b)^\dagger$ is $d$ times the
+    diagonal part of $M$. The shifts permute its entries cyclically, so their sum gives
+    $d\,(\tr M)\Id$.
 \end{proof}
 
 \begin{lemma}[The Fourier matrix]
@@ -722,12 +676,9 @@
 
 \begin{proof}\leanok
     \uses{lem:root_of_unity_orthogonality}
-    The entry of $FF^\dagger$ at $(a,b)$ is
-    $d^{-1}\sum_c\zeta^{ca}\overline{\zeta^{cb}}$, which is $\delta_{ab}$ by
-    Lemma~\ref{lem:root_of_unity_orthogonality}. The entry of $FX$ at $(a,b)$ is
-    $F_{a,b-1}=\zeta^{a(b-1)}/\sqrt d$, and that of $Z(\zeta^{-1})F$ is
-    $\zeta^{-a}\zeta^{ab}/\sqrt d$; they agree because $\zeta^d=1$, so powers of
-    $\zeta$ depend only on the exponent modulo $d$.
+    By Lemma~\ref{lem:root_of_unity_orthogonality},
+    $(FF^\dagger)_{ab}=d^{-1}\sum_c\zeta^{ca}\overline{\zeta^{cb}}=\delta_{ab}$. Both sides of
+    (\ref{eq:entropy_weyl_fourier_shift}) have the entries $\zeta^{a(b-1)}/\sqrt d$, as $\zeta^d=1$.
 \end{proof}
 
 \begin{lemma}[Twirl as partial trace tensored with the maximally mixed ancilla]
@@ -746,8 +697,7 @@
 
 \begin{proof}\leanok
     \uses{thm:weyl_twirl}
-    Conjugation by $\Id_S\otimes W_g$ acts on each block of $M$, indexed by the first factor, as conjugation by
-    $W_g$. By Theorem~\ref{thm:weyl_twirl} the average replaces the block by its
+    By Theorem~\ref{thm:weyl_twirl} the average replaces each block of $M$, indexed by $\mc H_S$, by its
     trace, an entry of $\tr_C M$, times $\Id_C/d_C$.
 \end{proof}
 
@@ -857,27 +807,22 @@
 
 \begin{proof}\leanok
     \uses{thm:relative_entropy_data_processing}
-    Let $N$ be the dimension of the joint space. For $\varepsilon>0$ the matrices
-    $M_\varepsilon=(1+N\varepsilon)^{-1}(M+\varepsilon\Id)$, $M=\rho,\sigma$, are
-    positive definite, so Theorem~\ref{thm:relative_entropy_data_processing} gives
+    For $\varepsilon>0$ put $M_\varepsilon=(1+N\varepsilon)^{-1}(M+\varepsilon\Id)$, with $N$ the
+    dimension of the joint space. By Theorem~\ref{thm:relative_entropy_data_processing}
     \begin{align}
         D(\tr_C\rho_\varepsilon\Vert\tr_C\sigma_\varepsilon)
          & \le D(\rho_\varepsilon\Vert\sigma_\varepsilon).
         \notag
     \end{align}
-    The right-hand side converges to $D(\rho\Vert\sigma)$ as
-    $\varepsilon\to0^+$, by the limit in the proof of
-    Theorem~\ref{thm:relative_entropy_joint_convexity_support}.
-
-    The left-hand side has the same kind of limit, $D(\tr_C\rho\Vert\tr_C\sigma)$, because
+    Let $\varepsilon\to0^+$ as in the proof of
+    Theorem~\ref{thm:relative_entropy_joint_convexity_support}. This covers the left side too, as
     \begin{align}
         \tr_C M_\varepsilon
          & =(1+N\varepsilon)^{-1}
         (\tr_C M+d_C\varepsilon\Id)
         \notag
     \end{align}
-    is again an affine regularization and the support condition passes to the marginals. Indeed, if
-    $(\tr_C\sigma)w=0$, then $0=\langle w,(\tr_C\sigma)w\rangle=\sum_r\langle w\otimes e_r,\sigma(w\otimes e_r)\rangle$
-    for an orthonormal basis $(e_r)$ of the ancilla. Each term is non-negative, so
-    $w\otimes e_r\in\ker\sigma\subseteq\ker\rho$ for every $r$, and $(\tr_C\rho)w=0$.
+    and the marginals satisfy the support condition: if $(\tr_C\sigma)w=0$, then
+    $\sum_r\langle w\otimes e_r,\sigma(w\otimes e_r)\rangle=0$ for an orthonormal basis $(e_r)$, so all
+    $w\otimes e_r\in\ker\sigma\subseteq\ker\rho$ and $(\tr_C\rho)w=0$.
 \end{proof}

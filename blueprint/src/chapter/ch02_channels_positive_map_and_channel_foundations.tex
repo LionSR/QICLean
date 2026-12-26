@@ -61,12 +61,8 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Let $B:\C^I\to\C^n$ be the synthesis map with columns $v_i$.
-    The frame operator is $BB^\dagger$, while the vectors span exactly when
-    $B$ is surjective. A right inverse of $B$ makes $B^\dagger$ injective,
-    which gives positive definiteness of $BB^\dagger$. Conversely, if
-    $BB^\dagger$ is positive definite, then
-    $B^\dagger(BB^\dagger)^{-1}$ is a right inverse of $B$.
+    Let $B:\C^I\to\C^n$ have the columns $v_i$. The $v_i$ span exactly when $B$ is onto, that is when
+    $B^\dagger$ is injective, that is when $\sum_i\ketbra{v_i}{v_i}=BB^\dagger>0$.
 \end{proof}
 
 \begin{definition}[Completely positive map]\label{def:cp_map}
@@ -222,11 +218,7 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The spectral decomposition expresses every density matrix as a convex
-    combination of its unit rank-one eigenprojectors, with the eigenvalues as
-    nonnegative weights summing to one. Conversely, positivity forces every
-    positive summand dominated by a rank-one projector to lie on the same
-    nonnegative ray; the trace-one condition fixes its coefficient to one.
-    An extreme density matrix therefore equals one of the rank-one projections
-    in its spectral decomposition.
+    By spectral decomposition a density matrix is a convex combination of rank-one projections, so an
+    extreme one is such a projection. Conversely, a positive matrix below a rank-one projection is a
+    multiple of it, fixed by the trace.
 \end{proof}

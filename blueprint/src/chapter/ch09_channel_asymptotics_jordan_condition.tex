@@ -31,14 +31,11 @@
     $c<\kappa_X+\varepsilon$.
     On the zero-dimensional space, $\kappa_X=0$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:wolf_jordan_condition_number}
-    A diagonal matrix is the sum of its one-dimensional blocks.
-    Submultiplicativity gives $1=\lVert PQ\rVert_\infty
-    \le\lVert P\rVert_\infty\lVert Q\rVert_\infty$ on a nonzero space.
-    The greatest-lower-bound property proves the inequalities and the
-    $\varepsilon$ approximation. On the zero space all matrix norms vanish.
+    Diagonal matrices consist of one-dimensional blocks. On a nonzero space
+    $1=\lVert PQ\rVert_\infty\le\lVert P\rVert_\infty\lVert Q\rVert_\infty$; on the zero space all norms vanish. The
+    rest is the definition of an infimum.
 \end{proof}
 
 \begin{theorem}[Uniform comparisons pass to the infimum]
@@ -55,22 +52,19 @@
       \kappa_X^{-1}r\le\lVert X^n\rVert_\infty\le\kappa_Xr.
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:wolf_jordan_condition_infimum, lem:wolf_jordan_similarity_comparison}
-    For $s>0$, $r/s$ is a lower bound for $\mathcal C_X$, hence
-    $r/s\le\kappa_X$. For $r>0$, apply the same argument to $s/r$.
-    If either is zero, use any member of the nonempty family.
-    For each admissible $X=PJQ$ with $PQ=QP=I$, the similarity comparison gives
+    For $s>0$, $r/s$ is a lower bound for $\mathcal C_X$, so $r/s\le\kappa_X$; for $r>0$ use $s/r$. If one of them
+    is zero, use any $c\in\mathcal C_X$. For $X=PJQ$
     \begin{align}
       (\lVert P\rVert_\infty\lVert Q\rVert_\infty)^{-1}
         \lVert J^n\rVert_\infty
       \le\lVert X^n\rVert_\infty
       \le\lVert P\rVert_\infty\lVert Q\rVert_\infty
-        \lVert J^n\rVert_\infty.
+        \lVert J^n\rVert_\infty,
     \end{align}
-    Take $c=\lVert P\rVert_\infty\lVert Q\rVert_\infty$,
-    $s=\lVert X^n\rVert_\infty$ and the common value $r=\lVert J^n\rVert_\infty$.
+    so take $c=\lVert P\rVert_\infty\lVert Q\rVert_\infty$, $s=\lVert X^n\rVert_\infty$ and
+    $r=\lVert J^n\rVert_\infty$.
 \end{proof}
 
 \begin{theorem}[Scaling after a supplied Jordan similarity]
@@ -133,21 +127,12 @@
     $X=PJQ$, the admissible family $\mathcal C_X$ is always nonempty, and
     $1\le\kappa_X$ whenever the underlying space has positive dimension.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:wolf_jordan_condition_infimum}
-    Regard $V$ as a module over $\C[x]$ on which $x$ acts as the given
-    endomorphism $f$. It is finitely generated and torsion, so by the structure
-    theorem over a principal ideal domain it is a direct sum of modules
-    $\C[x]/(p^e)$ with $p$ irreducible. Up to a unit, $p=x-a$ for some
-    $a\in\C$. The classes $v_j$ of $(x-a)^{e-1-j}$, $0\le j<e$, span
-    $\C[x]/(p^e)$, by expansion in powers of $x-a$, and are therefore a basis,
-    since the dimension is $e$. They satisfy $xv_0=av_0$ and
-    $xv_j=av_j+v_{j-1}$ for $j\ge1$, so they form a Jordan chain. The union
-    over the summands with $e>0$ is a Jordan basis. If $f^k=0$, then the
-    diagonal entries $a^k$ of the $k$-th powers of the blocks vanish, so every
-    $a$ is zero. The change of basis gives $X=PJQ$, proving
-    $\mathcal C_X\neq\varnothing$ and hence $1\le\kappa_X$ on nonzero spaces.
+    Let $x$ act on $V$ as the given endomorphism $f$. By the structure theorem over $\C[x]$, $V$ is a direct sum of
+    modules $\C[x]/((x-a)^e)$, $e>0$. The classes $v_j$ of $(x-a)^{e-1-j}$, $0\le j<e$, are a Jordan chain:
+    $xv_0=av_0$, $xv_j=av_j+v_{j-1}$. If $f^k=0$, the diagonal entries $a^k$ of its blocks vanish. The change of
+    basis gives $X=PJQ$, so $\mathcal C_X\neq\varnothing$, and $1\le\kappa_X$ on nonzero spaces.
 \end{proof}
 
 \begin{theorem}[Weyr characteristic and uniqueness of Jordan blocks]
@@ -172,26 +157,17 @@
     and agrees across all normalized Jordan forms similar to $X$; in
     particular, the set of $(\lambda_i,d_i)$ block pairs is similarity-invariant.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:jordan_block_power}
-    For a single block $J_d(a)$, if $a\neq\lambda$ then $J_d(a)-\lambda I$ is
-    upper triangular with determinant $(a-\lambda)^d\neq0$, so
-    $\dim\ker((J_d(a)-\lambda I)^m)=0$; if $a=\lambda$ then
-    $J_d(\lambda)-\lambda I=N_d$ satisfies $(N_d^m)_{ij}=\mathbf 1_{j=i+m}$, so
-    $\ker(N_d^m)=\operatorname{span}\{e_0,\dots,e_{\min(d,m)-1}\}$ has
-    dimension $\min(d,m)$. Blockwise subtraction
-    $\bigl(\bigoplus_i J_{d_i}(\lambda_i)\bigr)-\lambda I
-      =\bigoplus_i(J_{d_i}(\lambda_i)-\lambda I)$,
-    coordinate reindexing, and conjugation by $P,Q$ preserve kernel dimensions,
-    yielding $\nu_X(\lambda,m):=\dim\ker((X-\lambda I)^m)
-      =\sum_{i:\lambda_i=\lambda}\min(d_i,m)$. For each $d\ge1$,
+    If $a\neq\lambda$, $J_d(a)-\lambda I$ is invertible. For $N_d=J_d(\lambda)-\lambda I$,
+    $(N_d^m)_{ij}=\mathbf 1_{j=i+m}$, so $\ker(N_d^m)=\operatorname{span}\{e_0,\dots,e_{\min(d,m)-1}\}$. Summing over
+    the blocks, $\nu_X(\lambda,m):=\dim\ker((X-\lambda I)^m)=\sum_{i:\lambda_i=\lambda}\min(d_i,m)$. For $d\ge1$
     \begin{align}
       \#\{i:\lambda_i=\lambda,\ d_i=d\}
         +\nu_X(\lambda,d+1)+\nu_X(\lambda,d-1)
         &=2\nu_X(\lambda,d),
     \end{align}
-    uniquely determining every block multiplicity.
+    which determines every multiplicity.
 \end{proof}
 
 \begin{theorem}[Invariance of Jordan-power norms and infimum similarity comparison]
@@ -211,19 +187,15 @@
         \le\kappa_X\lVert J^n\rVert_\infty.
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:wolf_jordan_normal_form_existence,
       thm:wolf_jordan_normal_form_uniqueness,
       thm:wolf_jordan_infimum_comparison,
       thm:wolf_finite_block_diagonal_norm_maximum}
-    Coordinate reindexing preserves $\lVert\cdot\rVert_\infty$, so
-    $\lVert J_k^n\rVert_\infty=\max_i\lVert J_{d_i}(\lambda_i)^n\rVert_\infty$
-    depends only on the set of $(\lambda_i,d_i)$ block pairs, which is
-    invariant by Theorem~\ref{thm:wolf_jordan_normal_form_uniqueness}.
-    Nonemptiness from Theorem~\ref{thm:wolf_jordan_normal_form_existence} and
-    Theorem~\ref{thm:wolf_jordan_infimum_comparison} yield the two-sided
-    infimum comparison.
+    $\lVert J_k^n\rVert_\infty=\max_i\lVert J_{d_i}(\lambda_i)^n\rVert_\infty$ depends only on the pairs
+    $(\lambda_i,d_i)$, which are invariant by Theorem~\ref{thm:wolf_jordan_normal_form_uniqueness}. Apply
+    Theorem~\ref{thm:wolf_jordan_infimum_comparison}; $\mathcal C_X\neq\varnothing$ by
+    Theorem~\ref{thm:wolf_jordan_normal_form_existence}.
 \end{proof}
 
 \begin{lemma}[Jordan block dimensions, eigenvalues, and diagonalizability]
@@ -248,20 +220,14 @@
             forces $d_i=1$ for every block $i$.
     \end{enumerate}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:wolf_jordan_normal_form_existence,
       thm:wolf_jordan_normal_form_uniqueness}
-    By Theorem~\ref{thm:wolf_jordan_normal_form_uniqueness},
-    $m\mapsto\dim\ker((X-\lambda I)^m)=\sum_{i:\lambda_i=\lambda}\min(d_i,m)$
-    stabilizes at $M=\max\{d_i:\lambda_i=\lambda\}$ and strictly increases at
-    every $n<M$, proving (1). Setting $m=1$ gives
-    $\dim\ker(X-\lambda I)=\#\{i:\lambda_i=\lambda\}$, proving (2). If
-    $X=P\,\mathrm{diag}(d)\,Q$, then $\ker((X-\lambda I)^m)=\ker(X-\lambda I)$
-    for all $m\ge1$; conversely, if every maximal generalized eigenspace
-    coincides with its eigenspace, then $\nu_X(\lambda_i)\le 1$, so (1) forces
-    $d_i=1$ for every block in a Jordan form of $X$, making the Jordan form
-    diagonal.
+    By Theorem~\ref{thm:wolf_jordan_normal_form_uniqueness}
+    $\dim\ker((X-\lambda I)^m)=\sum_{i:\lambda_i=\lambda}\min(d_i,m)$ increases strictly up to
+    $m=\max\{d_i:\lambda_i=\lambda\}$ and is then constant, which is~(1); $m=1$ gives~(2). For diagonalizable $X$,
+    $\ker((X-\lambda I)^m)=\ker(X-\lambda I)$ for $m\ge1$. Conversely, if generalized eigenspaces are eigenspaces,
+    $\nu_X(\lambda_i)\le1$, so $d_i=1$ by~(1).
 \end{proof}
 
 \begin{definition}[Subperipheral Jordan matrix]
@@ -300,8 +266,7 @@
     \end{align}
     where $\kappa_T=\kappa_{\widehat T}$ is Wolf's Jordan condition number~\cite[Chapter~8, Eq.~(8.108)]{Wolf2012Quantum}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:wolf_positive_power_nonperipheral_identity,
       thm:wolf_jordan_normal_form_existence,
       thm:wolf_jordan_normal_form_uniqueness,
@@ -309,21 +274,14 @@
       lem:wolf_jordan_block_dim_and_diagonalizability,
       lem:wolf_jordan_similarity_comparison,
       thm:wolf_finite_block_diagonal_norm_maximum}
-    Each basis column $w_p=Pe_p$ with $\sigma(p)=(k,r)$ satisfies
-    $(\widehat T-\lambda_k I)^{d_k}w_p=0$, placing its de-vectorized matrix in
-    the maximal generalized $\lambda_k$-eigenspace of $T$. Positivity and trace
-    preservation imply $|\lambda_k|\le1$. If $|\lambda_k|<1$, then $T_\phi$
-    annihilates that vector, so $(\widehat T-\widehat T_\varphi)w_p=\widehat Tw_p
-    =PJ_{\mathrm{sub}}e_p$; if $|\lambda_k|=1$, then $T_\phi$ fixes it, so
-    $(\widehat T-\widehat T_\varphi)w_p=0=PJ_{\mathrm{sub}}e_p$. Thus
-    $\widehat T-\widehat T_\varphi=PJ_{\mathrm{sub}}Q$. For $n\ge1$,
-    $\widehat T^n-\widehat T_\varphi^n=(\widehat T-\widehat T_\varphi)^n$ and
-    $\lVert J_{\mathrm{sub}}^n\rVert_\infty
-      =\max_{|\lambda_i|<1}\lVert J_{d_i}(\lambda_i)^n\rVert_\infty$
-    depends only on the similarity-invariant set of subperipheral block pairs
-    (Theorem~\ref{thm:wolf_jordan_normal_form_uniqueness}). Applying
-    Theorem~\ref{thm:wolf_jordan_infimum_comparison} over all admissible
-    similarities of $\widehat T$ gives Equation~(8.108).
+    For $\sigma(p)=(k,r)$, $w_p=Pe_p$ satisfies $(\widehat T-\lambda_kI)^{d_k}w_p=0$, and $|\lambda_k|\le1$. If
+    $|\lambda_k|<1$, $T_\phi$ annihilates $w_p$, so
+    $(\widehat T-\widehat T_\varphi)w_p=\widehat Tw_p=PJ_{\mathrm{sub}}e_p$; if $|\lambda_k|=1$, it fixes $w_p$, and
+    both ends are zero. So $\widehat T-\widehat T_\varphi=PJ_{\mathrm{sub}}Q$, and
+    $\widehat T^n-\widehat T_\varphi^n=(\widehat T-\widehat T_\varphi)^n$ for $n\ge1$. As
+    $\lVert J_{\mathrm{sub}}^n\rVert_\infty=\max_{|\lambda_i|<1}\lVert J_{d_i}(\lambda_i)^n\rVert_\infty$ depends only on
+    block pairs, which are invariant by Theorem~\ref{thm:wolf_jordan_normal_form_uniqueness},
+    Theorem~\ref{thm:wolf_jordan_infimum_comparison} applies.
 \end{proof}
 
 \begin{theorem}[Asymptotic convergence I: positive subperipheral modulus (Wolf Eqs.~(8.106)--(8.107))]
@@ -361,31 +319,23 @@
     This is Wolf's Theorem ``Asymptotic convergence I'', Equations~(8.106)--(8.107)~\cite[Chapter~8, lines~1225--1267]{Wolf2012Quantum}, for $\mu>0$ and $n\ge1$
     (for $\mu=0$ see Theorem~\ref{thm:wolf_asymptotic_convergence_i_zero_modulus}).
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:wolf_jordan_normal_form_existence,
       thm:wolf_eq_108_subperipheral_jordan_similarity,
       lem:wolf_subperipheral_max_jordan_dim,
       lem:wolf_jordan_block_dim_and_diagonalizability,
       thm:wolf_finite_jordan_sum_polynomial_scaling,
       thm:jordan_block_power_norm}
-    Take a normalized Jordan similarity of $\widehat T$
-    (Theorem~\ref{thm:wolf_jordan_normal_form_existence}). By
-    Lemma~\ref{lem:wolf_subperipheral_max_jordan_dim} and
-    Lemma~\ref{lem:wolf_jordan_block_dim_and_diagonalizability}, the
-    subperipheral blocks contain a lexicographically maximal block of modulus
-    $\mu$ and dimension $d_\mu$, and for $n\ge1$,
-    $\lVert J_{\mathrm{sub}}^n\rVert_\infty$ equals the power norm of the
-    direct sum of subperipheral blocks. Combining
-    Theorem~\ref{thm:wolf_eq_108_subperipheral_jordan_similarity} with
-    Theorem~\ref{thm:wolf_finite_jordan_sum_polynomial_scaling} yields (1) and
-    (3) directly. For (2), the explicit constant in (1) covers $n\ge d_\mu-1$,
-    while for $1\le n<d_\mu-1$ the $k_0=0$ case of
-    Theorem~\ref{thm:jordan_block_power_norm} gives
-    $\mu^n\le\lVert J_{\mathrm{sub}}^n\rVert_\infty$ and
-    $n^{d_\mu-1}\le(d_\mu-1)^{d_\mu-1}$, so
+    Take a Jordan form of $\widehat T$ (Theorem~\ref{thm:wolf_jordan_normal_form_existence}). By
+    Lemmas~\ref{lem:wolf_subperipheral_max_jordan_dim}
+    and~\ref{lem:wolf_jordan_block_dim_and_diagonalizability} its lexicographically maximal subperipheral block has
+    modulus $\mu$ and dimension $d_\mu$, so
+    Theorems~\ref{thm:wolf_eq_108_subperipheral_jordan_similarity}
+    and~\ref{thm:wolf_finite_jordan_sum_polynomial_scaling} give (1) and~(3), hence~(2) for $n\ge d_\mu-1$. For
+    $1\le n<d_\mu-1$, $\mu^n\le\lVert J_{\mathrm{sub}}^n\rVert_\infty$ by
+    Theorem~\ref{thm:jordan_block_power_norm} with $k_0=0$, and $n^{d_\mu-1}\le(d_\mu-1)^{d_\mu-1}$. Take
     $C_1=\min\bigl(\kappa_T^{-1}(\mu(d_\mu-1))^{-(d_\mu-1)},
-      \kappa_T^{-1}(d_\mu-1)^{-(d_\mu-1)}\bigr)>0$ works for all $n\ge1$.
+    \kappa_T^{-1}(d_\mu-1)^{-(d_\mu-1)}\bigr)$.
 \end{proof}
 
 \begin{theorem}[Asymptotic convergence I: zero subperipheral modulus]
@@ -404,19 +354,15 @@
     for all $n\ge1$) and nilpotent zero-eigenvalue blocks ($d_\mu(T)\ge1$,
     vanishing from the largest block dimension onward).
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:wolf_jordan_normal_form_existence,
       thm:wolf_eq_108_subperipheral_jordan_similarity,
       thm:wolf_finite_jordan_sum_nilpotence,
       lem:wolf_jordan_block_dim_and_diagonalizability}
-    In a normalized Jordan form of $\widehat T$, if
-    $\operatorname{spec}_{<1}(T)=\varnothing$ then $J_{\mathrm{sub}}=0$;
-    otherwise all subperipheral blocks have eigenvalue $0$ and dimension at
-    most $d_\mu(T)$, so $J_{\mathrm{sub}}^n=0$ for $n\ge d_\mu(T)$ by
-    Theorem~\ref{thm:wolf_finite_jordan_sum_nilpotence}. The upper bound of
-    Theorem~\ref{thm:wolf_eq_108_subperipheral_jordan_similarity} then forces
-    $\lVert\widehat T^n-\widehat T_\varphi^n\rVert_\infty=0$.
+    If $\operatorname{spec}_{<1}(T)=\varnothing$, then $J_{\mathrm{sub}}=0$. Otherwise its blocks have eigenvalue $0$
+    and dimension at most $d_\mu(T)$, so $J_{\mathrm{sub}}^n=0$ for $n\ge d_\mu(T)$ by
+    Theorem~\ref{thm:wolf_finite_jordan_sum_nilpotence}. Use
+    Theorem~\ref{thm:wolf_eq_108_subperipheral_jordan_similarity}.
 \end{proof}
 
 \begin{corollary}[Asymptotic convergence I: diagonalizable case (Wolf Eq.~(8.109))]
@@ -437,17 +383,11 @@
     \end{align}
     giving $C_1=\kappa_T^{-1}$ and $C_2=\kappa_T$~\cite[Chapter~8, Eq.~(8.109)]{Wolf2012Quantum}.
 \end{corollary}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:wolf_jordan_normal_form_existence,
       thm:wolf_eq_108_subperipheral_jordan_similarity,
       lem:wolf_jordan_block_dim_and_diagonalizability}
-    By Lemma~\ref{lem:wolf_jordan_block_dim_and_diagonalizability}, every
-    Jordan block in a normalized Jordan form of $\widehat T$ has dimension $1$,
-    so $\lVert J_1(\lambda_i)^n\rVert_\infty=|\lambda_i|^n$ and hence
-    $\lVert J_{\mathrm{sub}}^n\rVert_\infty=\max_{|\lambda_i|<1}|\lambda_i|^n
-      =\mu(T)^n$ for every $n\ge1$ (including the empty/zero case since
-    $0^n=0$). Substituting into
-    Theorem~\ref{thm:wolf_eq_108_subperipheral_jordan_similarity} yields
-    Equation~(8.109).
+    By Lemma~\ref{lem:wolf_jordan_block_dim_and_diagonalizability} all Jordan blocks have dimension $1$, so
+    $\lVert J_{\mathrm{sub}}^n\rVert_\infty=\max_{|\lambda_i|<1}|\lambda_i|^n=\mu(T)^n$ for $n\ge1$, also when
+    $\mu(T)=0$. Use Theorem~\ref{thm:wolf_eq_108_subperipheral_jordan_similarity}.
 \end{proof}

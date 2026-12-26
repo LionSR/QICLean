@@ -70,9 +70,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Conjugation commutes with transpose. Transpose reverses the two outer
-    factors of $X^\dagger M X$, giving the additional conjugation of $X$.
-    Induction on the number of factors gives the ordered-product identity.
+    Conjugation commutes with transpose, which reverses the outer factors of $X^\dagger MX$ and so
+    conjugates $X$ once more. Induct on the number of factors.
 \end{proof}
 
 \begin{definition}[Twisted circle cocycles and conjugate-projective representations]
@@ -152,8 +151,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The matrices $L_g$ with entries $L_g(x,y)=\omega(g,y)$ when $x=gy$ and
-    zero otherwise are permutation matrices with unit-modulus weights, hence
-    unitary, and the two-cocycle equation at $(g,h,y)$ gives
+    The matrices with $L_g(x,y)=\omega(g,y)$ for $x=gy$ and zero otherwise are permutation matrices with
+    weights of modulus one. The cocycle equation at $(g,h,y)$ is
     $L_gC_{t(g)+r(g)}(L_h)=\omega(g,h)L_{gh}$ entrywise.
 \end{proof}

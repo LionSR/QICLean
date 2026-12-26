@@ -16,12 +16,9 @@ in~\cite[lines 1102--1168]{Arad2014Connecting} and
     Then $WQ=QW$ and $W_-W=\Id$. Any matrix $X$ commuting with $A$ commutes
     with $W$ and $Q$. If $s\ge0$, then $\|W(1-Q)\|\le1$.
 \end{theorem}
-\begin{proof}
-    \leanok
-    All the stated weights and projections are functions of $A$.
-    On its spectrum, their scalar products give the commutations and inverse.
-    For $s\ge0$, the low part has scalar value $e^{s(r-c)}$ when $r<c$
-    and zero otherwise, whose absolute value is at most one.
+\begin{proof}\leanok
+    All are functions of $A$. For $s\ge0$ that of $W(1-Q)$ is $e^{s(r-c)}\le1$ when $r<c$ and zero
+    otherwise.
 \end{proof}
 
 \begin{theorem}[Norms of projected and forcing terms]
@@ -54,11 +51,9 @@ in~\cite[lines 1102--1168]{Arad2014Connecting} and
     \end{align*}
     The same estimate holds with $x-t$ replaced by $\max(x-t,0)$.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Apply $ye^{-y}\le e^{-1}$ to $y=s(x-t)$, multiply by
-    $e^{-s(t-u)}$ and divide by $s$. The right side is positive, so taking
-    the positive part of the left factor preserves the bound.
+\begin{proof}\leanok
+    Multiply $ye^{-y}\le e^{-1}$ at $y=s(x-t)$ by $e^{-s(t-u)}/s$. The right side is positive, so the
+    positive part is allowed.
 \end{proof}
 
 \begin{theorem}[Truncation excess on a weighted restriction]

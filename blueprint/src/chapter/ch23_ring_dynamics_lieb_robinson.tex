@@ -42,9 +42,8 @@ $\tau_t(A)=e^{itH}Ae^{-itH}$ for a Hamiltonian $H$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:sites_ring_ball}
-    A minimizing displacement places a site of $Y$ in the ball of radius $d(X,Y)$ about a
-    site of $X$; conversely $d(X,Y)$ is at most the cycle-graph distance of any two such
-    sites.
+    By a minimizing displacement some sites of $X$ and $Y$ are at distance at most $d(X,Y)$, and none are
+    closer.
 \end{proof}
 
 \begin{lemma}[Lieb--Robinson bound on the ring]
@@ -65,11 +64,9 @@ $\tau_t(A)=e^{itH}Ae^{-itH}$ for a Hamiltonian $H$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:dynamics_lieb_robinson_hastings_koma, aux:ring-support-distance-cycle}
-    Apply Theorem~\ref{thm:dynamics_lieb_robinson_hastings_koma} on the cycle graph with
-    $\mu=a$ and $n=d(X,Y)$, which is at most the cycle-graph distance between the supports
-    by Lemma~\ref{aux:ring-support-distance-cycle}. Each bond $e_j$ has at most two sites
-    and diameter at most one, and at most two bonds meet a site, so the site budget is at
-    most $s=4e^a$ and $2s=8e^a$.
+    Apply Theorem~\ref{thm:dynamics_lieb_robinson_hastings_koma} with $\mu=a$ and $n=d(X,Y)$, at most the
+    distance of the supports by Lemma~\ref{aux:ring-support-distance-cycle}. Two bonds at most, of two sites and
+    diameter one, meet a site, so the site budget is at most $s=4e^a$.
 \end{proof}
 
 \begin{lemma}[Lieb--Robinson bound of a translation-invariant interaction]

@@ -105,10 +105,8 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
 \end{theorem}
 
 \begin{proof}\leanok
-    If $\tr(P)=1$, then every eigenvalue of $P$ is at most $1$, so $\Id-P\geq0$.
-    Moreover $\tr(P(\Id-P))=\tr(P)-\tr(P^2)=0$. Two positive semidefinite
-    matrices whose product has trace zero have product zero. Thus $P^2=P$, and
-    its rank equals its trace, namely one. The converse is clear.
+    If $\tr(P)=1$, then $0\leq P\leq\Id$ and $\tr(P(\Id-P))=\tr(P)-\tr(P^2)=0$, so $P^2=P$, with rank
+    $\tr(P)=1$.
 \end{proof}
 
 \section{The SIC--POVM overlap bound}
@@ -162,13 +160,9 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
 
 \begin{proof}\leanok
     \uses{thm:finite_cauchy_schwarz_equality, thm:sic_hermitian_trace_square_equality, thm:sic_psd_unit_purity_equality}
-    Equality in the final estimate forces equality at every preceding step.
-    Thus $\tr(P_i)=1$ for every $i$, so each $P_i$ is a rank-one orthogonal
-    projection. Equality in the trace-square inequality makes $Q$ scalar; its
-    trace is $n$, whence $Q=(n/d)\Id$. Equality in finite
-    Cauchy--Schwarz makes all off-diagonal overlaps equal, and their sum then
-    fixes their common value as $(n-d)/((n-1)d)$. Conversely, these three
-    conditions give equality by direct substitution.
+    Equality must hold at every step: $\tr(P_i)=1$, so $P_i$ is a rank-one projection by
+    Theorem~\ref{thm:sic_psd_unit_purity_equality}; $Q=\sum_iP_i$ is scalar of trace $n$; and by
+    Cauchy--Schwarz the off-diagonal overlaps are equal, with the value fixed by their sum.
 \end{proof}
 
 \begin{theorem}[Linear independence of nondegenerate equality families]
@@ -270,14 +264,12 @@ and for the eigenvalues in \cite[Chapter~2, Proposition ``SIC POVMs'',
 \end{theorem}
 
 \begin{proof}\leanok
-    Suppose that $\sum_i c_iP_i=0$. Taking the trace gives
-    $\sum_i c_i=0$. Pairing with $P_j$ and using the constant overlaps gives
+    If $\sum_i c_iP_i=0$, the trace gives $\sum_i c_i=0$, and pairing with $P_j$ gives
     \begin{align*}
         0=c_j+\frac1{d+1}\sum_{i\ne j}c_i
         =\frac d{d+1}c_j.
     \end{align*}
-    Since $d\ge1$, every $c_j$ vanishes. Thus the projectors are linearly
-    independent. Since $\dim\MN{d}=d^2$, they form a basis.
+    So the $d^2$ projectors are independent.
 \end{proof}
 
 \begin{theorem}[Diagonal representation]

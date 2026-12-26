@@ -77,12 +77,9 @@ space. The order is the positive-semidefinite order.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:normalized_eigenvector_energies}
-    The supplied unit vector attains the lower bound of $H-s\Id$.
-    A unit $\mu$-eigenvector attains the lower bound $\mu$ of $H$.
-    Comparing their Rayleigh quotients in both directions gives
-    $\mu=E_0+s$. Subtract $s$ in each original eigenvector equation and in
-    its spectral alternative. This retains the original basis, as needed
-    for the comparison in~\cite[lines 909--960]{Arad2016RigorousRG}.
+    The Rayleigh quotients of $z$ for $H$ and of a unit $\mu$-eigenvector for $H-s\Id$ give $\mu=E_0+s$.
+    Shift the eigenvector equations and the alternative by $s$; the basis is the same, as needed
+    in~\cite[lines 909--960]{Arad2016RigorousRG}.
 \end{proof}
 
 \begin{lemma}[An attained minimum identifies the canonical least energy]

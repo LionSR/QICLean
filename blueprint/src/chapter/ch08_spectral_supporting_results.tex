@@ -131,10 +131,8 @@ $E^n=P+N^n$ for $n\geq1$.
 
 \begin{proof}\leanok
     \uses{thm:primitive_compl_lt_one,thm:spectralRadius_lt_one_of_eigenvalues_lt_one}
-    Positive semidefiniteness and $\rho\ne0$ imply $\tr(\rho)\ne0$.
-    Every eigenvalue of $E-P$ has modulus strictly less than one by
-    irreducibility and primitivity. Since $\MN{D}$ is finite-dimensional,
-    the maximum eigenvalue modulus equals the spectral radius.
+    As $0\neq\rho\geq0$, $\tr(\rho)\neq0$. By irreducibility and primitivity every eigenvalue of $E-P$ has modulus
+    less than one.
 \end{proof}
 
 \section{Periodicity removal}
@@ -153,13 +151,9 @@ $E^n=P+N^n$ for $n\geq1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Define $P_k=m^{-1}\sum_{j=0}^{m-1}\overline\gamma^{kj}U^j$.
-    Finite geometric sums give $\sum_kP_k=\Id$ and
-    $U=\sum_k\gamma^kP_k$. The identities
-    $UP_k=P_kU=\gamma^kP_k$ give orthogonality for distinct indices,
-    idempotence follows from the resolution of the identity, and taking
-    adjoints proves self-adjointness. The power identities for $T$ shift
-    each Fourier mode by one step, giving $T(P_{k+1})=P_k$.
+    Let $P_k=m^{-1}\sum_{j=0}^{m-1}\overline\gamma^{kj}U^j=P_k^\dagger$. Geometric sums give $\sum_kP_k=\Id$ and
+    $U=\sum_k\gamma^kP_k$. From $UP_k=P_kU=\gamma^kP_k$ they are orthogonal, hence idempotent. As
+    $T(U^j)=\gamma^jU^j$, $T(P_{k+1})=P_k$.
 \end{proof}
 
 
@@ -211,10 +205,8 @@ $E^n=P+N^n$ for $n\geq1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    In a unitary eigenbasis of $P$, its first $n$ diagonal entries are
-    one and the others are zero. The equation $PXP=X$ forces all entries
-    of $X$ outside the first $n$ rows and columns to vanish. Taking that
-    square block and extending it by zeros are inverse linear maps.
+    In a unitary eigenbasis $P$ is $\Id_n\oplus0$, and $PXP=X$ means that $X$ vanishes outside the first $n$ rows
+    and columns.
 \end{proof}
 
 \begin{lemma}[Rank equals trace for an orthogonal projection]%
@@ -237,11 +229,9 @@ $E^n=P+N^n$ for $n\geq1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Induction on the exponent, using the left- and right-multiplicative
-    domain identities on each sector projection $P_k$, shows
-    $T^n(P_{k+n\bmod m}XP_{k+n\bmod m})=P_k\,T^n(X)\,P_k$; specializing to
-    $n=m$, where $P_{k+m}=P_k$, gives that $T^m$ preserves the corner
-    $P_k\MN{D}P_k$:
+    By induction with the multiplicative-domain identities for $P_k$,
+    $T^n(P_{k'}XP_{k'})=P_k\,T^n(X)\,P_k$ with $k'=k+n\bmod m$.
+    Let $n=m$:
     \begin{tnmath}
         \[ \diagram{ P_{k+2}\MN{D}P_{k+2} & P_{k+1}\MN{D}P_{k+1} & P_k\MN{D}P_k\,. \\ T \wire (1,1), (2,1) \\ T \wire (2,1), (3,1) } \]
     \end{tnmath}
@@ -258,16 +248,10 @@ $E^n=P+N^n$ for $n\geq1$.
     corner $P\MN{D}P$ is again primitive.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:corner_restriction}
-    The corner projection $P$ lies in its own corner and is fixed by the
-    restriction, so $1$ is a peripheral eigenvalue of the restriction.
-    Conversely, every eigenvalue of the restriction of unit modulus arises
-    from a nonzero corner element $X$ with $E(X)=\mu X$; viewing $X$ as an
-    element of $\MN{D}$ exhibits $\mu$ as a peripheral eigenvalue of $E$.
-    Primitivity of $E$ forces $\mu=1$, so the peripheral spectrum of the
-    restriction is exactly $\{1\}$ and the restriction is primitive.
+    The restriction fixes $P\neq0$, so $1$ is an eigenvalue. A peripheral eigenvalue of the restriction is one of
+    $E$, hence $1$ by primitivity.
 \end{proof}
 
 \begin{lemma}[Irreducibility of restricted sector dynamics]
@@ -284,11 +268,8 @@ $E^n=P+N^n$ for $n\geq1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Let $Q$ be an invariant projection for the corner restriction of $T^m$
-    on $P_k\MN{D}P_k$. The orbit-sum hypothesis supplies an ambient
-    invariant projection $R$ for $T$ with $Q=0\iff R=0$ and
-    $Q=P_k\iff R=\Id$. Irreducibility of $T$ forces $R=0$ or $R=\Id$, hence
-    $Q=0$ or $Q=P_k$ by the two biconditionals.
+    For an invariant $Q$ let $R$ be as in the hypothesis. As $T$ is irreducible, $R\in\{0,\Id\}$, so
+    $Q\in\{0,P_k\}$.
 \end{proof}
 
 \begin{lemma}[Primitivity of restricted sector dynamics]
@@ -300,10 +281,8 @@ $E^n=P+N^n$ for $n\geq1$.
 
 \begin{proof}\leanok
     \uses{lem:primitivity_corner_restriction}
-    Every peripheral eigenvalue of $T$ is an $m$-th root of unity, so the
-    peripheral spectrum of $T^m$ is exactly $\{1\}$; combined with
-    $T^m(P_k)=P_k$, Lemma~\ref{lem:primitivity_corner_restriction} makes the
-    corner restriction of $T^m$ to $P_k\MN{D}P_k$ primitive.
+    The peripheral eigenvalues of $T$ are $m$-th roots of unity, so the peripheral spectrum of $T^m$ is $\{1\}$. As
+    $T^m(P_k)=P_k$, apply Lemma~\ref{lem:primitivity_corner_restriction}.
 \end{proof}
 
 \begin{lemma}[Corner invariance at the period]
@@ -314,9 +293,7 @@ $E^n=P+N^n$ for $n\geq1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The same induction as in Lemma~\ref{lem:corner_pow_preserved}, with the
-    cyclic shift $k\mapsto k+1$ replaced by a permutation $\sigma$ of the
-    sector index set, shows that $T^{\mathrm{ord}(\sigma)}$ preserves each
-    corner $P_k\MN{D}P_k$.
+    Argue as for Lemma~\ref{lem:corner_pow_preserved}, with a permutation $\sigma$ of the sectors for
+    $k\mapsto k+1$ and $n=\mathrm{ord}(\sigma)$.
 \end{proof}
 

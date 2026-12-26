@@ -29,17 +29,12 @@ Then
 for every weighted mean tree $T$, the same in every band, as in
 \cite[Section~8, lines~114--121]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:replica_symmetric_band_compressions,thm:mean_tree_properties,
+\begin{proof}\leanok
+    \uses{thm:replica_symmetric_band_compressions,thm:mean_tree_properties,
   thm:matrix_ordered_product_intertwining}
-The identities $A_{j,g}Z=ZB_{j,g}$ multiply in the original
-order, and multiplication by $Z^*$ gives the first equality. For three
-bands, without the index $j$,
-\begin{tnmath}
+    Multiply the identities $A_{j,g}Z=ZB_{j,g}$ in order, and by $Z^*$; for three bands, without $j$,
+    \begin{tnmath}
     \[ \tn{ Z^* & A_0 & A_1 & A_2 & Z } = \tn{ Z^* & Z & B_0 & B_1 & B_2 } = \tn{ B_0 & B_1 & B_2 }\,. \]
-\end{tnmath}
-The compressed band factors are positive definite and different bands
-commute for every pair of statuses. The product identity for finite
-mean trees gives the second equality.
+    \end{tnmath}
+    The positive definite $B_{j,g}$ commute across bands; apply Theorem~\ref{thm:mean_tree_properties}.
 \end{proof}

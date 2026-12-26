@@ -77,17 +77,14 @@ and $(s\otimes e)\otimes(X\otimes Y)$ for the column operator.
     $T^\dagger=T$. In the source $T$ is also an orthogonal projection.
 \end{theorem}
 \begin{proof}\leanok
-    Orthogonality of the ancillary output vectors removes unequal pairs
-    of summation indices. Since $Q^\dagger Q=Q$ and $T^\dagger=T$, the block with input vector $b$ is
+    Orthogonal ancillary outputs leave only equal summation indices. As $Q^\dagger Q=Q$ and
+    $T^\dagger=T$, the block with input vector $b$ is
     \begin{tnmath}
         \begin{equation} \tn{ \lvert b\rangle & | \\ \langle x\rvert & T \\ Q & \\ Q & \\ \lvert x\rangle & T \\ \langle b\rvert & | } = \tn{ \lvert b\rangle & | \\ \langle x\rvert & T \\ Q & \\ \lvert x\rangle & T \\ \langle b\rvert & | }\,. \label{eq:restore_block} \end{equation}
     \end{tnmath}
-    Taking $b=0_X$ gives~(\ref{eq:restore_rgram}); taking $b=y$ and
-    using $\sum_{y\in\mathsf X}|y\rangle\langle y|=I_X$ gives
-    (\ref{eq:restore_bgram}). Each summand of~(\ref{eq:restore_gram}) is
-    a positive scalar multiple of the Hermitian congruence
-    $T\langle x|Q|x\rangle T$ of the positive compression
-    $\langle x|Q|x\rangle$.
+    Take $b=0_X$ for~(\ref{eq:restore_rgram}), and $b=y$ with $\sum_{y\in\mathsf X}|y\rangle\langle y|=I_X$ for
+    (\ref{eq:restore_bgram}). Each summand of~(\ref{eq:restore_gram}) is a positive multiple of
+    $T\langle x|Q|x\rangle T\ge0$.
 \end{proof}
 
 \subsection{The reduced matrix}

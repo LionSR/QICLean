@@ -80,11 +80,8 @@ In the circuits time runs to the right, and the last wire is the target.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:circuits_seq, thm:circuits_layer_map}
-    The circuit before the measurement has one branch, so its cost is the sum of the
-    costs of its parts. Only the layers of calls contain a call, one each, and there
-    are $\sum_{j<t}2^{t-1-j}$ of them. The inverse Fourier transform consists of plain
-    gates included in the sum, and the measurement has no cells, so neither contains a
-    call.
+    Before the measurement the circuit has one branch, so costs add. Only the $\sum_{j<t}2^{t-1-j}$
+    layers of calls contain a call, one each, and the measurement has no cells.
 \end{proof}
 
 \begin{theorem}[Amplitudes of the outcomes]
@@ -108,22 +105,16 @@ In the circuits time runs to the right, and the last wire is the target.
 \begin{proof}\leanok
     \uses{thm:qft_kraus, lem:qft_dft, thm:circuits_map_sites, thm:circuits_map_gate,
         lem:circuits_adjoint, lem:circuits_prob_pure}
-    The circuit has one branch before the measurement. The Hadamard gates map
-    $\lvert0\cdots0\rangle\otimes u$ to $2^{-t/2}\sum_x\lvert x\rangle\otimes u$. A call
-    controlled by the qubit $j$ acts by
+    The Hadamard gates give $2^{-t/2}\sum_x\lvert x\rangle\otimes u$. A call controlled by the qubit $j$
+    acts by
     \begin{tnmath}
         \[ \circuit{ |1\rangle & \bullet & \\ u : qubit & U & } = e^{2\pi i\varphi}\;\circuit{ |1\rangle & & \\ u : qubit & & }\,, \qquad\qquad
             \circuit{ |0\rangle & \bullet & \\ u : qubit & U & } = \circuit{ |0\rangle & & \\ u : qubit & & }\,, \]
     \end{tnmath}
-    so the calls give
-    $2^{-t/2}\sum_xe^{2\pi i\varphi\langle x\rangle}\lvert x\rangle\otimes u$. The inverse
-    Fourier transform, the adjoint of the Fourier matrix of
-    Theorem~\ref{thm:qft_kraus} tensored with the identity on the target, gives
-    $\sum_k\alpha_k\lvert k\rangle\otimes u$. The measurement of the control register
-    with outcome $k$ keeps the component $\alpha_k\lvert k\rangle\otimes u$, of squared
-    norm $\lvert\alpha_k\rvert^2$, and the readout is a bijection from the branches onto
-    the outcomes. The sum of the $\lvert\alpha_k\rvert^2$ is $1$ because the Fourier matrix
-    is unitary (Lemma~\ref{lem:qft_dft}).
+    so the calls give $2^{-t/2}\sum_xe^{2\pi i\varphi\langle x\rangle}\lvert x\rangle\otimes u$, and the
+    inverse Fourier transform (Theorem~\ref{thm:qft_kraus}) gives $\sum_k\alpha_k\lvert k\rangle\otimes
+    u$. The outcome $k$ keeps the component $\alpha_k\lvert k\rangle\otimes u$. As the Fourier matrix is
+    unitary (Lemma~\ref{lem:qft_dft}), $\sum_k\lvert\alpha_k\rvert^2=1$.
 \end{proof}
 
 \begin{corollary}[Exact phases]
@@ -151,26 +142,20 @@ In the circuits time runs to the right, and the last wire is the target.
     \cite[eq.~(5.35)]{NielsenChuang2010}.
 \end{theorem}
 \begin{proof}\leanok
-    Write $2^t\varphi=b+\delta$ with $b$ an integer and $0\le\delta<1$, and for an
-    outcome $k$ let $r$ be the integer nearest to $k/2^t-\varphi$ and
-    $\ell=k-b-2^tr$, so that $\lvert k/2^t-\varphi-r\rvert=\lvert\ell-\delta\rvert/2^t\le1/2$;
-    distinct outcomes give distinct $\ell$. For $\lvert x-r\rvert\le1/2$ one has
-    $\lvert e^{2\pi ix}-1\rvert=2\lvert\sin\pi(x-r)\rvert\ge4\lvert x-r\rvert$, so summing
-    the geometric series,
+    Write $2^t\varphi=b+\delta$ with $b$ an integer and $0\le\delta<1$, let $r$ be the integer nearest to
+    $k/2^t-\varphi$, and $\ell=k-b-2^tr$, distinct for distinct $k$. Then
+    $\lvert k/2^t-\varphi-r\rvert=\lvert\ell-\delta\rvert/2^t\le1/2$. The geometric series gives, with
+    $\lvert e^{2\pi ix}-1\rvert=2\lvert\sin\pi(x-r)\rvert\ge4\lvert x-r\rvert$ for $\lvert x-r\rvert\le1/2$,
     \begin{align}
         \lvert\alpha_k\rvert&\le\frac{2^{-t}\cdot2}{4\lvert\varphi-k/2^t+r\rvert}
         =\frac1{2\lvert\ell-\delta\rvert}.
         \notag
     \end{align}
-    Let $M=2^{t-n}$. An outcome farther than $2^{-n}$ from $\varphi$ modulo $1$ has
-    $\lvert\ell-\delta\rvert>M$, hence $\ell\ge M+1$, with $\lvert\ell-\delta\rvert\ge\ell-1$,
-    or $-\ell\ge M$, with $\lvert\ell-\delta\rvert\ge-\ell$. Since
-    $1/a^2\le1/(a-1)-1/a$, a sum of $1/a^2$ over distinct integers $a\ge M$ is at most
-    $1/(M-1)$, so these outcomes have total probability at most
-    $\frac14\cdot\frac2{M-1}=1/(2(M-1))$. This is the estimate of
-    \cite[eqs.~(5.30)--(5.34)]{NielsenChuang2010} with $e=M-1$, slightly sharper. Finally
-    $M\ge2+1/(2\varepsilon)$ gives $1/(2(M-1))\le\varepsilon$, and the probabilities of
-    all outcomes sum to $1$.
+    Let $M=2^{t-n}$. A failing outcome has $\lvert\ell-\delta\rvert>M$, so $\ell\ge M+1$ with
+    $\lvert\ell-\delta\rvert\ge\ell-1$, or $-\ell\ge M$ with $\lvert\ell-\delta\rvert\ge-\ell$. As
+    $1/a^2\le1/(a-1)-1/a$, the failure probability is at most
+    $\frac14\cdot\frac2{M-1}=1/(2(M-1))\le\varepsilon$, since $M\ge2+1/(2\varepsilon)$. This slightly
+    sharpens \cite[eqs.~(5.30)--(5.34)]{NielsenChuang2010}, with $e=M-1$.
 \end{proof}
 
 \section{Semiclassical phase estimation}
@@ -261,12 +246,9 @@ In the circuits time runs to the right, and the last wire is the target.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:qft_kraus, lem:qft_dft, def:circuits_outcome}
-    Evaluate $K_{\mathrm{semi}}(q)$ on each computational basis vector
-    $\lvert x\rangle\otimes\lvert a\rangle$. Along the branch with outcomes $B$, the
-    corrected measurement of qubit $j$ produces the entry
-    $(H\operatorname{diag}(1,e^{-2\pi i\theta_j}))_{B_j,x_j}\lvert B_j\rangle$. Writing
-    $k=\langle B^{\mathrm{rev}}\rangle=\sum_j B_j 2^j$, one has
-    $2^{t-1-j}k/2^t\equiv B_j/2+\theta_j\pmod 1$, so
+    Along the branch with outcomes $B$, the corrected measurement of qubit $j$ has on $\lvert x\rangle$
+    the entry $(H\operatorname{diag}(1,e^{-2\pi i\theta_j}))_{B_j,x_j}$. With $k=\langle
+    B^{\mathrm{rev}}\rangle=\sum_jB_j2^j$, $2^{t-1-j}k/2^t\equiv B_j/2+\theta_j\pmod1$, so
     \begin{align}
         \prod_{j=0}^{t-1}(H\operatorname{diag}(1,e^{-2\pi i\theta_j}))_{B_j,x_j}
          & =2^{-t/2}\exp\!\left(-2\pi i\frac{\langle x\rangle k}{2^t}\right)
@@ -283,17 +265,8 @@ In the circuits time runs to the right, and the last wire is the target.
             \tau_{\mathrm{tgt}}=\sigma_{\mathrm{tgt}}}
         (F_t^\dagger)_{B^{\mathrm{rev}},\,\operatorname{ctrl}(\sigma)}, \notag
     \end{align}
-    so $K_{\mathrm{semi}}(q)_{\tau,\sigma}=K_{\mathrm{coh}}(p)_{\operatorname{rev}(\tau),\,\sigma}$.
-    Summing over the bijection $\operatorname{rev}$ yields
-    $K_{\mathrm{semi}}(q)^\dagger K_{\mathrm{semi}}(q)=K_{\mathrm{coh}}(p)^\dagger K_{\mathrm{coh}}(p)$,
-    and cyclicity of the trace gives
-    \[
-        \operatorname{tr}(K_{\mathrm{semi}}(q)\rho K_{\mathrm{semi}}(q)^\dagger)
-        =\operatorname{tr}(K_{\mathrm{coh}}(p)\rho K_{\mathrm{coh}}(p)^\dagger)
-    \]
-    for every $\rho$. Multiplying on the right by the unique Kraus operator of the preparation
-    gives the same identity for the full phase-estimation circuits, and bijectivity of both
-    readouts equates the outcome probabilities.
+    which is the first identity. Summing over the bijection $\operatorname{rev}$ gives the second, so
+    matching branches have equal probabilities for every $\rho$, also after the preparation.
 \end{proof}
 
 \begin{theorem}[Semiclassical phase estimation]
@@ -312,10 +285,8 @@ In the circuits time runs to the right, and the last wire is the target.
 \begin{proof}\leanok
     \uses{thm:phase_estimation_semiclassical_general, thm:phase_estimation_amplitude,
         thm:phase_estimation_success, thm:phase_estimation_query_count}
-    Specialize Theorem~\ref{thm:phase_estimation_semiclassical_general} to the pure input
-    $\rho=(\lvert0\cdots0\rangle\otimes u)(\lvert0\cdots0\rangle\otimes u)^\dagger$ and apply
-    Theorem~\ref{thm:phase_estimation_amplitude} to obtain probability $\lvert\alpha_k\rvert^2$.
-    The success probability then follows from Theorem~\ref{thm:phase_estimation_success}.
-    The measurements contain no calls, so the number of calls is that of the
-    preparation.
+    Apply Theorem~\ref{thm:phase_estimation_semiclassical_general} to
+    $\rho=(\lvert0\cdots0\rangle\otimes u)(\lvert0\cdots0\rangle\otimes u)^\dagger$, then
+    Theorems~\ref{thm:phase_estimation_amplitude} and~\ref{thm:phase_estimation_success}. Only the
+    preparation contains calls.
 \end{proof}

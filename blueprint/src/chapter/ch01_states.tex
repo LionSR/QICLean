@@ -29,11 +29,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Identify $\psi$ with its coefficient matrix $C\in \MN{d_A,d_B}$. The
-    spectral theorem applied to the positive semidefinite matrix $C\,C^\dagger$
-    supplies the eigenbasis $\{e_j\}$ of $\C^{d_A}$ and the eigenvalues
-    $\lambda_j$; the normalized images of the eigenvectors under $C^\dagger$,
-    conjugated and completed to an orthonormal basis, supply $\{f_j\}$.
+    Let $C\in\MN{d_A,d_B}$ be the coefficient matrix of $\psi$, and $\{e_j\}$ an eigenbasis of $C\,C^\dagger$
+    with eigenvalues $\lambda_j$. The normalized $C^\dagger e_j$, conjugated and completed to an orthonormal
+    basis, are $\{f_j\}$.
 \end{proof}
 
 \begin{proposition}[Schmidt decomposition]\label{prop:schmidt_decomposition}
@@ -46,9 +44,8 @@
 
 \begin{proof}\leanok
     \uses{lem:schmidt_decomposition_le}
-    For $d_A\le d_B$ this is Lemma~\ref{lem:schmidt_decomposition_le}; for
-    $d_B<d_A$, apply the lemma to $\psi$ with its two factors exchanged. The
-    $\sqrt{\lambda_j}$ are the singular values of the coefficient matrix.
+    For $d_A\le d_B$ this is Lemma~\ref{lem:schmidt_decomposition_le}; for $d_B<d_A$, exchange the factors.
+    The $\sqrt{\lambda_j}$ are the singular values of the coefficient matrix.
 \end{proof}
 
 \begin{theorem}[Schmidt rank counts the nonzero Schmidt coefficients]
@@ -62,9 +59,8 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The coefficient matrix of $\psi$ is the diagonal matrix of the
-    $\sqrt{\lambda_j}$ between matrices with orthonormal columns $e_j$ and
-    $f_j$, so its rank is the number of nonzero $\lambda_j$.
+    The coefficient matrix of $\psi$ is the diagonal matrix of the $\sqrt{\lambda_j}$ between matrices with
+    orthonormal columns.
 \end{proof}
 
 \section{Quantum steering}
@@ -112,9 +108,8 @@ An observer on the purifying system of a density operator can prepare, or
 \end{theorem}
 
 \begin{proof}\leanok
-    The first equality is $\tr[T(M)]=\tr[M\,T^*(\Id)]$ on the second factor.
-    Bending the line of this factor turns $\psi$ into $C$ and $E$ into its
-    transpose. Wolf has the case $\psi=(\sqrt\rho\otimes\Id)\ket\Omega$.
+    Use $\tr[T(M)]=\tr[M\,T^*(\Id)]$ on the second factor and bend its line, which transposes $E$. Wolf has
+    the case $\psi=(\sqrt\rho\otimes\Id)\ket\Omega$.
 \end{proof}
 
 \begin{theorem}[Quantum steering]\label{thm:quantum_steering}
@@ -131,14 +126,10 @@ An observer on the purifying system of a density operator can prepare, or
 
 \begin{proof}\leanok
     \uses{thm:transpose_trick, lem:unnormalized_povm_steering}
-    Write $C$ for the coefficient matrix of $\psi$, so $C\,C^\dagger=\rho$.
-    Lemma~\ref{lem:unnormalized_povm_steering}, applied to the positive
-    summands $\lambda_i\rho_i$ of $\rho$, gives positive operators $E_i$ on
-    $\C^{d_B}$ with $\sum_iE_i=\Id$ and
-    $C\,E_i^{\mathsf T}\,C^\dagger=\lambda_i\rho_i$. Write
-    $E_i=K_i^\dagger K_i$ and let $T_i(\sigma)=K_i\sigma K_i^\dagger$. Then
-    $T_i^*(\Id)=E_i$, so $\{T_i\}$ is an instrument, and,
-    by Theorem~\ref{thm:transpose_trick},
+    Let $C$ be the coefficient matrix of $\psi$, so $C\,C^\dagger=\rho$.
+    Lemma~\ref{lem:unnormalized_povm_steering} gives positive $E_i=K_i^\dagger K_i$ with $\sum_iE_i=\Id$ and
+    $C\,E_i^{\mathsf T}\,C^\dagger=\lambda_i\rho_i$. For $T_i(\sigma)=K_i\sigma K_i^\dagger$, $T_i^*(\Id)=E_i$, and
+    by Theorem~\ref{thm:transpose_trick}
     \begin{tnmath}
         \[ \tr_B\bigl[(\id\otimes T_i)(\ketbra{\psi}{\psi})\bigr] = \tn[trace=y_2]{ | & K_i : gate, orange \\ \psi & \\ \bar\psi & \\ | & K_i^\dagger : gate, orange }
             = \tn[trace=y_2]{ | & E_i \\ \psi & \\ \bar\psi & } = \tn{ C & E_i^{\mathsf T}) : matrix, orange, wide=1 \\ \bar C & } = \lambda_i\rho_i . \]
@@ -171,14 +162,12 @@ An observer on the purifying system of a density operator can prepare, or
 \end{lemma}
 
 \begin{proof}\leanok
-    Write $P$ for the support projection of $A$ and $Q=c\,A^{-1/2}BA^{-1/2}\ge0$.
-    The norm condition says that $Q\le1$. The kernel inclusion gives $PBP=B$, so
+    Let $P$ be the support projection of $A$ and $Q=c\,A^{-1/2}BA^{-1/2}\ge0$. As $PBP=B$,
     \begin{align*}
         A^{-1/2}(A-cB)A^{-1/2} &= P - Q,\\
         A^{1/2}(1 - Q)A^{1/2} &= A-cB.
     \end{align*}
-    If $A-cB\ge0$, then $Q\le P\le1$ by the first identity. If $Q\le1$, then
-    $A-cB\ge0$ by the second.
+    If $A-cB\ge0$, then $Q\le P\le1$ by the first; if $Q\le1$, then $A-cB\ge0$ by the second.
 \end{proof}
 
 \begin{lemma}[Necessity of the kernel inclusion]
@@ -217,20 +206,8 @@ An observer on the purifying system of a density operator can prepare, or
 
 \begin{proof}\leanok
     \uses{lem:sub_smul_posSemidef_iff, lem:ker_subset_of_convex_decomposition}
-    Necessity of the kernel inclusion is
-    Lemma~\ref{lem:ker_subset_of_convex_decomposition}.
-
-    The existence of a decomposition with weight $c$ on $\rho_1$ is
-    equivalent to $\rho-c\rho_1\ge0$: given a
-    decomposition, its remaining terms sum to $\rho-c\rho_1$, which is
-    therefore positive semidefinite; conversely, when
-    $\rho-c\rho_1\ge0$ its trace is $1-c\ge0$, so either $c=1$ and
-    $\rho=\rho_1$ (a zero-trace positive-semidefinite matrix vanishes), or
-    $c<1$ and $\sigma:=(1-c)^{-1}(\rho-c\rho_1)$ is a density operator with
-    $\rho=c\rho_1+(1-c)\sigma$.
-
-    Finally $\rho-c\rho_1\ge0$ is equivalent to
-    $c\|\rho^{-1/2}\rho_1\rho^{-1/2}\|_\infty\le1$ by
-    Lemma~\ref{lem:sub_smul_posSemidef_iff}, applied with $A=\rho$,
-    $B=\rho_1$ under the kernel inclusion.
+    The kernel inclusion is necessary by Lemma~\ref{lem:ker_subset_of_convex_decomposition}. A decomposition
+    exists exactly when $\rho-c\rho_1\ge0$: this is the sum of the other terms, and conversely, of trace
+    $1-c$, it is $0$ for $c=1$ or $(1-c)\sigma$ with a density operator $\sigma$. Now use
+    Lemma~\ref{lem:sub_smul_posSemidef_iff}.
 \end{proof}

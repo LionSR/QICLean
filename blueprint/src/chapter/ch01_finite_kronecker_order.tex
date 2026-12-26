@@ -36,14 +36,10 @@ comparison of \cite[Section~8]{OpenAI2026AreaLaw}.
     \end{align*}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:kronecker_order_two_factors}
-    Induct on $N$. For $N=0$ both products are the number one. Otherwise write $A'$ and $B'$ for the products of all factors after the
-    first. The induction hypothesis gives $A'\le B'$, and positivity of
-    tensor products gives $A'\ge0$. Since $B_0\ge A_0\ge0$,
-    Theorem~\ref{thm:kronecker_order_two_factors} gives
-    $A_0\otimes A'\le B_0\otimes B'$.
+    Induct on $N$; for $N=0$ both are one. The products $A'$, $B'$ of the factors after the first satisfy
+    $0\le A'\le B'$, so $A_0\otimes A'\le B_0\otimes B'$ by Theorem~\ref{thm:kronecker_order_two_factors}.
 \end{proof}
 
 \begin{corollary}[Products of positive contractions]
@@ -57,8 +53,6 @@ comparison of \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:finite_kronecker_order}
-    Theorem~\ref{thm:finite_kronecker_order}
-    gives $\bigotimes_b A_b\le\bigotimes_b1$. Restrict both matrix indices along $f$;
-    this preserves positivity of the difference. Since $f$ is injective, the
-    restriction of $\bigotimes_b1$ is the identity on $\mathbb C^J$.
+    By Theorem~\ref{thm:finite_kronecker_order}, $\bigotimes_b A_b\le\bigotimes_b1$. Restrict both indices
+    along the injective $f$.
 \end{proof}

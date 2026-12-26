@@ -76,19 +76,12 @@ and
 is integrable on $(0,T]$.  Each kernel $F(\cdot,i)$ belongs to
 $L^1(\mu_{I,s})$ for every $s\geq0$.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{lem:poisson_word_real_length, lem:poisson_word_bounded_signed,
+\begin{proof}\leanok
+    \uses{lem:poisson_word_real_length, lem:poisson_word_bounded_signed,
 lem:poisson_word_normalization}
-The triangle inequality gives
-$|\sum_{j<|w|}F(w_{<j},w_j)|\leq C|w|$.
-The length is integrable by Lemma~\ref{lem:poisson_word_real_length},
-so the marked-prefix sum is integrable.  For each $i$, the function
-$F(\cdot,i)$ is integrable and has a measurable expectation by
-Lemma~\ref{lem:poisson_word_bounded_signed}.  Since $\mu_{I,s}$ has
-mass one, its expectation has absolute value at most $C$.
-It is therefore integrable on an interval of finite length; summing
-over the finite alphabet proves time integrability.
+    The marked-prefix sum is at most $C|w|$ in absolute value, integrable by
+    Lemma~\ref{lem:poisson_word_real_length}. By Lemma~\ref{lem:poisson_word_bounded_signed}, $F(\cdot,i)$ is
+    integrable with measurable expectation, bounded by $C$ and so integrable on $(0,T]$.
 \end{proof}
 
 \begin{theorem}[Signed marked-prefix expectation]
@@ -168,16 +161,11 @@ for every $u,i$.  Then
  \label{eq:poisson_jump_upper}
 \end{align}
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:poisson_word_prefix_increment,
+\begin{proof}\leanok
+    \uses{thm:poisson_word_prefix_increment,
 lem:poisson_word_bounded_signed, thm:poisson_word_real_prefix}
-Sum the increment bounds along the prefixes of a fixed word.
-The telescope~(\ref{eq:poisson_jump_telescope}) gives
-$f(w)-f(\varnothing)\leq\sum_{j<|w|}G(w_{<j},w_j)$.
-Both sides are integrable: $f$ is bounded, and the right side is at most
-$D|w|$.  Integrate this inequality, apply the real marked-prefix
-identity~(\ref{eq:poisson_word_real_prefix}) to $G$, and add
-$f(\varnothing)$.
+    By the telescope~(\ref{eq:poisson_jump_telescope}),
+    $f(w)-f(\varnothing)\leq\sum_{j<|w|}G(w_{<j},w_j)\leq D|w|$. Integrate the first inequality and
+    apply~(\ref{eq:poisson_word_real_prefix}) to $G$.
 \end{proof}
 

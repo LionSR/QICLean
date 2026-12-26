@@ -50,10 +50,9 @@ finite-dimensional complex Hilbert space.
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    For unit vectors the expectations of $H$ in $v$ and $v'$ differ by at most
-    $2\|H\|\|v'-v\|$, and $|\langle\Gamma,v-v'\rangle|\le\|v-v'\|$; this is the
-    second part. For the first, $Q\Psi\ne0$ since $b<1$; its normalization is
-    at distance at most $2b$ from $\Psi$, and $\|M\|\le NJ$.
+    The energies of $v$ and $v'$ differ by at most $2\|H\|\|v'-v\|$, and
+    $|\langle\Gamma,v-v'\rangle|\le\|v-v'\|$. For the first part normalize $Q\Psi\ne0$, which gives a vector at
+    distance at most $2b$ from $\Psi$, and use $\|M\|\le NJ$.
 \end{proof}
 
 \begin{theorem}[Window-projection and closing-link hierarchical energy bounds]
@@ -149,26 +148,16 @@ finite-dimensional complex Hilbert space.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    On the range of $\Pi_{c,x}(A)$ the operator $A-cI$ has norm at most $x$.
-    A vector fixed by $\Pi^Q_{c,x}(A)$ lies in the range of $Q$, where the
-    forms of $A$ and $QAQ$ agree. A vector fixed by $P_{m+1}(k)$ is
-    therefore fixed by the commuting projections $P_m(2k)$ and $P_m(2k+1)$;
-    add the window estimate for $M(m,k)$ to the two estimates of the lower
-    level given by induction on $m$. The closing term adds one more window.
+    On the range of $\Pi_{c,x}(A)$, $\|A-cI\|\le x$, and on that of $Q$ the forms of $A$ and $QAQ$ agree. By
+    induction each level adds one window, as does the closing term.
 
-    A unit vector $\varphi$ with
-    $\operatorname{Re}\langle\varphi,T\varphi\rangle\le E_0+\Delta/2$ satisfies
-    $\langle\varphi,P_*\varphi\rangle\ge1/2$ by~(\ref{eq:hierarchy_gap}).
-    Summing over an orthonormal family gives at most $2\operatorname{tr}P_*$
-    members. Under $\|H-T\|\le\delta$, the energies of $\varphi$ and of $\Psi$
-    each change by at most $\delta$, which costs $2\delta$.
+    By~(\ref{eq:hierarchy_gap}), $\langle\varphi,P_*\varphi\rangle\ge1/2$ for a unit vector $\varphi$ of energy
+    at most $E_0+\Delta/2$; sum over the family. If $\|H-T\|\le\delta$, the energies of $\varphi$ and $\Psi$
+    change by at most $\delta$ each.
 
-    For~(\ref{eq:hierarchy_deficiency}), each of the two commuting block
-    projections of level $m$ moves $\psi$ by at most $D_m$, so their product
-    loses at most $2D_m^2$ in squared norm. Compressing by them
-    changes the residual $\varepsilon$ to at most $\varepsilon+2KD_m$, and
-    Chebyshev's inequality bounds the loss outside a window of radius $x(m)$
-    by the quotient. The two losses are orthogonal.
+    For~(\ref{eq:hierarchy_deficiency}), each block projection of level $m$ moves $\psi$ by at most $D_m$, so
+    their product loses at most $2D_m^2$ in squared norm and the residual is at most $\varepsilon+2KD_m$.
+    Chebyshev's inequality bounds the loss outside the window.
 \end{proof}
 
 \begin{lemma}[Edge partitions of finite sums]
@@ -199,7 +188,6 @@ finite-dimensional complex Hilbert space.
     $\|\mathring{(a^f_j)}\|\le2|I|J$.
 \end{lemma}
 \begin{proof}\leanok
-    The sets $f^{-1}(j)$ partition $I$, and the expectation in $\psi$ is
-    additive. Each bound is the triangle inequality for a sum of at most $|I|$
-    terms; for the last one, $\|\mathring a_i\|\le2\|a_i\|$.
+    The sets $f^{-1}(j)$ partition $I$, and expectations are additive. The bounds are triangle
+    inequalities, the last with $\|\mathring a_i\|\le2\|a_i\|$.
 \end{proof}

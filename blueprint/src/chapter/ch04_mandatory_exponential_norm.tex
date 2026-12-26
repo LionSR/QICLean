@@ -29,38 +29,26 @@ approximation estimate are recorded in~\cite{gap:alvv16_cluster_approximation}.
     equal the sum of the selected terms.
 \end{lemma}
 \begin{proof}\leanok
-    For $u\geq0$, the scalar spectral lower bound gives
-    $\|e^{-uH}\|\leq e^{-u\lambda}$. If $S$ is empty, this is exactly
-    (\ref{eq:mandatory_label_exp_norm}).
-
-    Suppose $S$ is nonempty and put $k=|S|$. Differentiating the finite sum
-    (\ref{eq:mandatory_label_exp_sum}) and collecting the subsets that
-    contain each label gives
+    For $S=\varnothing$ this is $\|e^{-uH}\|\leq e^{-u\lambda}$, $u\geq0$. For $k=|S|\geq1$, collecting the
+    subsets that contain each label gives
     \begin{align*}
         \frac{d}{ds}R_S^H(s)
          & =-H R_S^H(s)
         -\sum_{i\in S}h_iR_{S\setminus\{i\}}^{H-h_i}(s).
     \end{align*}
-    Also $R_S^H(0)=0$. For fixed $t$, differentiate
-    $e^{-(t-s)H}R_S^H(s)$ and integrate. The $H$ terms cancel in the
-    product rule, giving
+    As $R_S^H(0)=0$, integrating the derivative of $e^{-(t-s)H}R_S^H(s)$ gives
     \begin{align}
         R_S^H(t)
          & =-\int_0^t e^{-(t-s)H}
         \sum_{i\in S}h_iR_{S\setminus\{i\}}^{H-h_i}(s)\,ds.
         \label{eq:mandatory_label_exp_integral}
     \end{align}
-    The integrand is continuous. Since $h_i\leq I$, one has
-    $H-h_i\geq(\lambda-1)I$. Induction on the finite set $S$, followed by
-    submultiplicativity and the triangle inequality in
-    (\ref{eq:mandatory_label_exp_integral}), yields
+    Since $H-h_i\geq(\lambda-1)I$, by induction
     \begin{align*}
         \|R_S^H(t)\|
          & \leq e^{-t\lambda}k\int_0^t e^s(e^s-1)^{k-1}\,ds
         =e^{-t\lambda}(e^t-1)^k.
     \end{align*}
-    The final equality follows by differentiating $(e^s-1)^k$.
-    Multiplication by $e^{t\lambda}$ proves the claim.
 \end{proof}
 
 When $H$ is the sum of a full family of interactions, finite

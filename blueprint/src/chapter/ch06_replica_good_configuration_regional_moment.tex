@@ -26,17 +26,14 @@ All coordinate changes are induced by the chosen bipartite decomposition.
 This is the regional reduction in
 \cite[Section~8, lines~550--560]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:replica_good_configuration_physical_expectation,thm:partial_trace_tensor_power_reindex}
-First trace the auxiliary coordinates, then trace the good copies of
-$T$. The tensor-product partial-trace identity gives
-$\sigma_U^{\otimes m}$. For $m=2$, with the leg $U$ of the first copy drawn on the right and that of the second copy on
-the left,
-\begin{tnmath}
+\begin{proof}\leanok
+    \uses{thm:replica_good_configuration_physical_expectation,thm:partial_trace_tensor_power_reindex}
+    Trace the auxiliary coordinates, then the good copies of $T$; this leaves
+    $\|w\|^2\sigma_U^{\otimes m}$. For $m=2$, with the first copy of $U$ drawn on the right,
+    \begin{tnmath}
     \[ \tn{ \bar\Omega : down & & \bar\Omega : down & \\ | & H & & | \\ \Omega & & \Omega & }
     = \tn[trace=y]{ H & \\ \sigma_U & \sigma_U }\,. \]
-\end{tnmath}
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Signed regional label moments]

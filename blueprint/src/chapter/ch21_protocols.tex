@@ -63,9 +63,9 @@ trace over it.
     $T+T'$ by a protocol of the same class.
 \end{theorem}
 \begin{proof}\leanok
-    The empty circuit realises the identity. Compose the circuits. The map of the composite is $\Psi\circ\Phi$ and its depth is at
-    most $T+T'$; local trace preservation, being unbranched and the dimension bound pass to the
-    composite.
+    The composite of two circuits has the map $\Psi\circ\Phi$ and depth at most $T+T'$, and inherits
+    local trace preservation, one branch and the dimension bound. The empty circuit realises the
+    identity.
 \end{proof}
 
 \begin{lemma}[Classical feedforward]
@@ -84,9 +84,7 @@ trace over it.
     of~\cite{Piroli2021LOCC}, with the outcome $i$ on the double wire.
 \end{lemma}
 \begin{proof}\leanok
-    Let $c_i$ be the circuit of $\Psi_i$, and take the circuit that applies $L$ and then,
-    on the outcome $i$, continues with $c_i$. Its map is the displayed sum, its gates and
-    onsite families are those of $L$ and of the $c_i$, and its depth is $t$ plus the largest
+    Apply $L$ and then, on the outcome $i$, the circuit $c_i$ of $\Psi_i$. The depth is $t$ plus the largest
     depth of the $c_i$.
 \end{proof}
 
@@ -108,11 +106,8 @@ trace over it.
     statements hold for adaptive conversions.
 \end{lemma}
 \begin{proof}\leanok
-    The circuit of an adaptive protocol has trace-preserving gates and onsite families, so its
-    map is completely positive and trace-preserving by Theorem~\ref{thm:circuits_tp}. The
-    remaining statements follow from Theorem~\ref{thm:protocols_comp}, and such a map sends
-    positive semidefinite matrices of unit trace to positive semidefinite matrices of unit
-    trace.
+    All gates and onsite families are trace-preserving, so the map is a channel
+    (Theorem~\ref{thm:circuits_tp}). The rest is Theorem~\ref{thm:protocols_comp}.
 \end{proof}
 
 \begin{lemma}[Dimension bounds of protocols]
@@ -128,10 +123,8 @@ trace over it.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:circuits_tp_nonempty, thm:circuits_tp}
-    The input bases are bounded by definition. The map of a circuit whose gates and onsite
-    families are trace-preserving is trace-preserving by Theorem~\ref{thm:circuits_tp}, so on
-    nonempty input bases the circuit has a branch, and along it the output bases are bounded. A
-    bound by $B$ on every basis is a bound by every $C\ge B$. The last statement is
+    The circuit is trace-preserving (Theorem~\ref{thm:circuits_tp}), so on nonempty input bases it has a
+    branch, along which the output bases are bounded. The last statement is
     Lemma~\ref{lem:circuits_dim_bounded}.
 \end{proof}
 
@@ -169,10 +162,9 @@ ancillas do.
     the identity~\cite{Piroli2021LOCC}.
 \end{lemma}
 \begin{proof}\leanok
-    The operator for $w_k$ has the entries $\delta_{x'x}(w_k)_a$ at $((x',a),x)$, so the
-    entry of the map at $((x,a),(y,b))$ is $\rho_{xy}\sum_k(w_k)_a\overline{(w_k)_b}$, and the
-    product of the adjoint of the operator with itself is $\lVert w_k\rVert^2\,1$. The partial
-    trace of $\rho\otimes\tau$ is $(\tr\tau)\rho$ with $\tr\tau=\sum_k\lVert w_k\rVert^2$.
+    The operator for $w_k$ has the entries $\delta_{x'x}(w_k)_a$ at $((x',a),x)$, so the map has at
+    $((x,a),(y,b))$ the entry $\rho_{xy}\sum_k(w_k)_a\overline{(w_k)_b}$, and the effect is
+    $\sum_k\lVert w_k\rVert^2\,1$. The partial trace of $\rho\otimes\tau$ is $(\tr\tau)\rho$.
 \end{proof}
 
 \begin{lemma}[Feedforward after an instrument]
@@ -214,12 +206,9 @@ ancillas do.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:circuits_layer_dual_mul, lem:elementary_finite_tensor_product_algebra}
-    A sum over the choices $j$ of an index at every site of $\bigotimes_vf_v(j_v)$ is
-    $\bigotimes_v\sum_if_v(i)$, entrywise the expansion of a product of sums; apply it to
-    $f_v(i)=K^v_i\sigma_vK_i^{v\dagger}$, since product operators multiply sitewise. The layer
-    has no cells, so its light cone adds nothing to $R$, and
-    Theorem~\ref{thm:circuits_layer_light_cone} and Lemma~\ref{lem:circuits_layer_dual_mul}
-    apply.
+    Expand $\bigotimes_v\sum_if_v(i)$ with $f_v(i)=K^v_i\sigma_vK_i^{v\dagger}$ over the choices of an
+    index at every site. Without cells the light cone adds nothing to $R$; apply
+    Theorem~\ref{thm:circuits_layer_light_cone} and Lemma~\ref{lem:circuits_layer_dual_mul}.
 \end{proof}
 
 \begin{theorem}[Channel circuits and onsite channels are protocols]
@@ -244,13 +233,10 @@ ancillas do.
     $T$~\cite{Malz2024Preparation}.
 \end{theorem}
 \begin{proof}\leanok
-    The circuit of one layer has the depth and the map of the layer. A sequence of layers is
-    the circuit of its first layer followed by the rest, so its map is computed layer by layer
-    and its depth is at most the sum of the depths of its layers, each at most $1$. A layer
-    with no cells has depth $0$ and realises the product channel
-    (Lemma~\ref{lem:protocols_onsite}). The conversion is the composition of the three
-    protocols (Theorem~\ref{thm:protocols_comp}). The map of a circuit is the sum over its
-    branches of the conjugations by their Kraus operators.
+    Depths add, each at most $1$, and $0$ without cells, where a layer realises the product channel
+    (Lemma~\ref{lem:protocols_onsite}). The conversion composes three protocols
+    (Theorem~\ref{thm:protocols_comp}). A circuit acts as the sum of the conjugations by the Kraus operators of
+    its branches.
 \end{proof}
 
 \section{Approximate and asymptotic conversion}
@@ -294,16 +280,15 @@ without such a bound a conversion in the present model need not be one in theirs
     $\varepsilon_1+\varepsilon_2$.
 \end{theorem}
 \begin{proof}\leanok
-    The map of a protocol is that of a trace-preserving Kraus family, so
-    Lemma~\ref{lem:random_kraus_trace_norm_contraction} gives the contraction. For the
-    composite $\Psi\circ\Phi$ of Theorem~\ref{thm:protocols_comp},
+    Trace-preserving Kraus families contract the trace norm
+    (Lemma~\ref{lem:random_kraus_trace_norm_contraction}). For the composite of
+    Theorem~\ref{thm:protocols_comp},
     \begin{align}
         \lVert\Psi(\Phi(\rho))-\tau\rVert_1
         &\le\lVert\Psi(\Phi(\rho)-\sigma)\rVert_1+\lVert\Psi(\sigma)-\tau\rVert_1
         \le\varepsilon_1+\varepsilon_2.
         \notag
     \end{align}
-    The trace norm vanishes only at $0$, which gives the case of error $0$.
 \end{proof}
 
 \begin{definition}[Asymptotic conversion and phase equivalence]
@@ -370,11 +355,9 @@ for the map of a circuit it is the Heisenberg picture (Lemma~\ref{lem:circuits_t
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:circuits_light_cone, thm:circuits_light_cone_factorization}
-    By Lemma~\ref{lem:circuits_trace_adjoint}, $\Phi^*$ is the Heisenberg picture of the
-    circuit. Its backward light cone of $R$ lies in the $T$-fold neighbourhood of $R$ because
-    the geometry has finitely many cells, every cell has positive cost and the depth is at most
-    $T$, so Theorems~\ref{thm:circuits_light_cone}
-    and~\ref{thm:circuits_light_cone_factorization} apply.
+    By Lemma~\ref{lem:circuits_trace_adjoint}, $\Phi^*$ is the Heisenberg picture of the circuit, whose
+    backward light cone of $R$ lies in the $T$-fold neighbourhood. Apply
+    Theorems~\ref{thm:circuits_light_cone} and~\ref{thm:circuits_light_cone_factorization}.
 \end{proof}
 
 \begin{theorem}[Light cones of protocols on blocks]
@@ -393,16 +376,14 @@ for the map of a circuit it is the Heisenberg picture (Lemma~\ref{lem:circuits_t
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:sites_block_place, lem:trace_adjoint_reindex, thm:protocols_light_cone}
-    Write $\pi$ for the identification of the matrices on the blocked system with those on
-    the sites, induced by the identification of configurations. The map read on the sites is
-    $\Phi\circ\pi^{-1}$, and by Lemma~\ref{lem:trace_adjoint_reindex}
+    Let $\pi$ identify the matrices on the blocked system with those on the sites. Read on the sites,
+    the map is $\Phi\circ\pi^{-1}$, and by Lemma~\ref{lem:trace_adjoint_reindex}
     \begin{align}
         (\Phi\circ\pi^{-1})^*&=\pi\circ\Phi^*.
         \notag
     \end{align}
-    The map $\pi$ is multiplicative and, by Lemma~\ref{lem:sites_block_place}, sends an
-    operator placed on a region of blocks to the same operator placed on its preimage under
-    $f$; Theorem~\ref{thm:protocols_light_cone} applied to $\Phi^*$ gives both statements.
+    As $\pi$ is multiplicative and takes supports to preimages (Lemma~\ref{lem:sites_block_place}), apply
+    Theorem~\ref{thm:protocols_light_cone}.
 \end{proof}
 
 \begin{theorem}[Approximate factorization of correlations]
@@ -530,10 +511,9 @@ Section~\ref{sec:protocols_light_cones} are ring balls.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:circuits_ring_neighbourhood, thm:sites_ring_block_ball, lem:sites_supported_mono}
-    By Theorem~\ref{thm:protocols_light_cone_block} the operator is supported on the sites of
-    the blocks in the $T$-fold neighbourhood of $R$, which is the ball of radius $T$ about $R$
-    by Lemma~\ref{lem:circuits_ring_neighbourhood}. These sites lie in the ball of radius
-    $kT$ about the sites of $R$ by Theorem~\ref{thm:sites_ring_block_ball}.
+    By Theorem~\ref{thm:protocols_light_cone_block} and Lemma~\ref{lem:circuits_ring_neighbourhood} the
+    operator is supported on the blocks in the ball of radius $T$ about $R$, whose sites lie in the ball
+    of radius $kT$ (Theorem~\ref{thm:sites_ring_block_ball}).
 \end{proof}
 
 \section{Encoding into a constant alphabet}
@@ -589,13 +569,10 @@ depth.
     along $e$, since $J_{g\circ e}=J_gJ_e$.
 \end{lemma}
 \begin{proof}\leanok
-    The entries of $J_e$ are $(J_e)_{ba}=1$ if $b=e(a)$ and $0$ otherwise, and $e$ is
-    injective; $J_e^\dagger J_e=1$ by Lemma~\ref{lem:gate_basis_inclusion_isometry}. The effect
-    of the decoding is $J_eJ_e^\dagger+\sum_{b\notin e(\alpha)}\ket{b}\bra{b}$,
-    the sum of the projections onto the span of $e(\alpha)$ and onto its complement. On the
-    sites, a Kraus operator of the sitewise decoding times the basis inclusion of the product
-    map is the product of the operators at the sites times their basis inclusions, which is $1$
-    for the operators $J_{e_s}^\dagger$ at every site and $0$ otherwise.
+    As $e$ is injective, $J_e^\dagger J_e=1$ (Lemma~\ref{lem:gate_basis_inclusion_isometry}). The effect
+    of the decoding is $J_eJ_e^\dagger+\sum_{b\notin e(\alpha)}\ket{b}\bra{b}=1$. On the sites, a Kraus
+    operator of the decoding times the basis inclusion is $1$ if all its factors are $J_{e_s}^\dagger$,
+    and $0$ otherwise.
 \end{proof}
 
 \begin{definition}[Encoded family]
@@ -628,11 +605,9 @@ depth.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:gate_basis_inclusion_isometry}
-    The identities follow from $J_e^\dagger J_e=1$
-    (Lemma~\ref{lem:gate_basis_inclusion_isometry}). The effect of the carried family is
-    $J_e(\sum_iK_i^\dagger K_i)J_e^\dagger+(1-J_eJ_e^\dagger)$, which is $1$ if
-    $\sum_iK_i^\dagger K_i=1$. On a matrix $J_e\rho J_e^\dagger$ the operators of the second
-    kind contribute $0$, and those of the first kind give $J_fK_i\rho K_i^\dagger J_f^\dagger$.
+    Use $J_e^\dagger J_e=1$ (Lemma~\ref{lem:gate_basis_inclusion_isometry}). The effect of the carried
+    family is $J_e(\sum_iK_i^\dagger K_i)J_e^\dagger+(1-J_eJ_e^\dagger)$. On $J_e\rho J_e^\dagger$ the
+    operators of the second kind give $0$ and the others $J_fK_i\rho K_i^\dagger J_f^\dagger$.
 \end{proof}
 
 \begin{theorem}[Encoding of layers]
@@ -651,24 +626,16 @@ depth.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:circuits_tp_nonempty, lem:protocols_encoding}
-    The bases of $Y$ are nonempty by Lemma~\ref{lem:circuits_tp_nonempty}, so every basis of
-    $Y'$ has a vector $y_0$ in the image of $f$. Carry every gate and every onsite family along
-    the embeddings of its cell or site with this fallback, and write $J_e$ and $J_f$ for the
-    basis inclusions of the products of the $e_s$ and of the $f_s$. A Kraus operator $L'_p$ of
-    the new layer is the product of the operators on the cells and sites; call $p$ of the first
-    kind if all of them are of the first kind, and then let $L_p$ be the corresponding Kraus
-    operator of the layer. Then
+    Carry the gates and onsite families along the embeddings (Lemma~\ref{lem:protocols_encoded_family}), with a
+    fallback in the image of $f$, which is not empty (Lemma~\ref{lem:circuits_tp_nonempty}). Let the indices of
+    the first kind be those with all factors from Kraus operators of $L$. For the basis inclusions of the
+    products, factor by factor (Lemma~\ref{lem:protocols_encoding}),
     \begin{align}
         L'_pJ_e&=J_fL_p\quad\text{($p$ of the first kind)}, &
         L'_pJ_e&=0\quad\text{(otherwise)}.
         \notag
     \end{align}
-    On a configuration in the image of the $f_s$ the first identity is, factor by factor,
-    that of Lemma~\ref{lem:protocols_encoded_family}, and outside it the factor at a site off
-    the image vanishes by Lemma~\ref{lem:protocols_encoding}; the second holds because one
-    factor is of the second kind. The indices of the first kind are in bijection with the Kraus
-    indices of the layer, so
-    $\sum_pL'_pJ_e\rho J_e^\dagger L_p'^\dagger=J_f(\sum_pL_p\rho L_p^\dagger)J_f^\dagger$.
+    So $\Phi_{L'}(J_e\rho J_e^\dagger)=J_f\,\Phi_L(\rho)\,J_f^\dagger$.
 \end{proof}
 
 \begin{theorem}[Encoding into a constant alphabet]
@@ -693,17 +660,11 @@ depth.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:protocols_encoding, lem:protocols_encoded_family, lem:circuits_tp_nonempty}
-    By induction on the circuit. The empty circuit is replaced by the sitewise decoding along
-    $e$ followed by the sitewise encoding along $f$, of depth $0$, which acts on the image of
-    the encoding along $e$ as the encoding along $f$ by Lemma~\ref{lem:protocols_encoding}.
-    For a layer $L$ with continuations $c_i$, the layer has a Kraus index and nonempty output
-    bases by Lemma~\ref{lem:circuits_tp_nonempty}. Embed the bases after the layer into
-    $\{0,\dots,q-1\}$, which is possible because they have at most $B\le q$ elements, carry
-    the layer along the embeddings as in the proof of
-    Theorem~\ref{thm:protocols_encoded_layer}, and follow each Kraus index $p$ of the first kind
-    by the encoded continuation $c'_i$ of the corresponding index $i$ of the layer, and every
-    other index by the encoded continuation of a fixed index. With the identities of that
-    proof, the map $\Phi'$ of the new circuit satisfies
+    Induct on the circuit; the empty one becomes the decoding along $e$ and the encoding along $f$
+    (Lemma~\ref{lem:protocols_encoding}). For a layer $L$ with continuations $c_i$, embed the nonempty bases
+    after it (Lemma~\ref{lem:circuits_tp_nonempty}) by $g$ into $\{0,\dots,q-1\}$ and encode $L$ along $e$ and
+    $g$ (Theorem~\ref{thm:protocols_encoded_layer}). Continue with the encoded $c'_i$ on the indices of the
+    first kind and with a fixed one on the others, where $L'_pJ_e=0$:
     \begin{align}
         \Phi'(J_e\rho J_e^\dagger)
         &=\sum_{p\text{ of the first kind}}\Phi'_{c'_p}(L'_pJ_e\rho J_e^\dagger L_p'^\dagger)
@@ -711,11 +672,7 @@ depth.
         =J_f\Bigl(\sum_i\Phi_{c_i}(L_i\rho L_i^\dagger)\Bigr)J_f^\dagger,
         \notag
     \end{align}
-    where $J_g$ is the basis inclusion of the bases after the layer, since $L'_pJ_e=0$ for the
-    other indices. The encoded layer has the
-    cells of the layer and the continuations have the depths of the original ones, so the
-    depth is unchanged; equal continuations have equal encodings, so an unbranched circuit stays
-    unbranched.
+    and equal continuations have equal encodings.
 \end{proof}
 
 \begin{theorem}[Protocols on a fixed register]
@@ -737,16 +694,10 @@ depth.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:protocols_encoding, lem:circuits_tp_nonempty}
-    By induction on the circuit. The empty circuit is replaced by the encoding of the layer of
-    identities along $e$ and $f$ (Theorem~\ref{thm:protocols_encoded_layer}), a single layer on
-    the register without cells, which acts on the image of the encoding along $e$ as the
-    encoding along $f$. For a first layer $L$ with continuations, all equal since the circuit is
-    unbranched, the layer has a Kraus index and nonempty output bases
-    (Lemma~\ref{lem:circuits_tp_nonempty}); embed the bases after $L$ into the register by $g$,
-    encode $L$ along $e$ and $g$ on its own cells (Theorem~\ref{thm:protocols_encoded_layer}),
-    and put it in front of the sequence given by induction for the continuation along $g$ and
-    $f$. The encoded layer has the cells, hence the depth, of $L$, and the map of the sequence
-    is computed layer by layer (Theorem~\ref{thm:protocols_channel_circuits}).
+    Induct on the circuit; the empty one becomes the encoded layer of identities. All continuations of a first
+    layer $L$ are equal. Encode $L$ along $e$ and an embedding $g$ of the nonempty bases after it
+    (Theorem~\ref{thm:protocols_encoded_layer}, Lemma~\ref{lem:circuits_tp_nonempty}), and append the sequence
+    for the continuation (Theorem~\ref{thm:protocols_channel_circuits}).
 \end{proof}
 
 \section{Blocking protocols}
@@ -781,48 +732,30 @@ the depth is $2T$ for $M$ even and $3T$ for $M$ odd.
         thm:circuits_coarsen, thm:circuits_composition, thm:circuits_cost_subadditive,
         lem:circuits_duality, lem:circuits_local_gate_unitary, lem:kraus_family_channel,
         thm:protocols_comp}
-    Cells of $\Gamma'$ of one colour are disjoint, so the gates of a layer that lie in them form
-    one layer on the blocks; a layer therefore becomes at most $r$ layers. To split a
-    layer in this way its input and output systems must agree, and this is arranged by encoding
-    both in one register.
-    A block has at most $k$ sites, so a basis with between $1$ and $B$ elements at every site has
-    between $1$ and $B^k$ elements on every block. The circuit of $\Phi$ is unbranched, and
-    protocols on the blocks compose (Theorem~\ref{thm:protocols_comp}), so it suffices to realise
-    a single trace-preserving layer $L$ from $X$ to $Y$ by a protocol on $\Gamma'$ bounded by
-    $B^k$ of depth at most $r$ times the depth of $L$, intertwining $\pi_X$ and $\pi_Y$. If $L$
-    has no cells, Theorem~\ref{thm:circuits_coarsen} gives a layer on $\Gamma'$ with no cells, of
-    depth $0$. Otherwise $L$ has depth $1$, since the cells of $\Gamma$ have positive cost, and
-    all its parts are first made to act on one system. Let $W_s=\{0,\dots,B-1\}$ at every site,
-    and let $\mathcal E$, $\mathcal E_Y$ be the sitewise encodings of $X$ and $Y$ into $W$ and
-    $\mathcal D$ the decoding of $Y$ (Definition~\ref{def:protocols_encoding}).
-    Theorem~\ref{thm:protocols_encoded_layer} gives a trace-preserving layer $L'$ on $W$ with
-    the cells of $L$ and $\Phi_{L'}\circ\mathcal E=\mathcal E_Y\circ\Phi_L$, so
-    $\Phi_L=\mathcal D\circ\Phi_{L'}\circ\mathcal E$ by Lemma~\ref{lem:protocols_encoding}.
-    Split $L'$ into the layer $L'_c$ of its gates on the cells $b$ with
-    $\bar b$ of colour $c$, for $c<r$, and the layer $O$ with no cells carrying the onsite
-    families of $L'$ at the free sites and the identity elsewhere:
+    Split a layer by the colours of the covering cells: those of one colour are disjoint and make one layer on
+    the blocks.
+
+    By Theorem~\ref{thm:protocols_comp} it suffices to realise one trace-preserving layer $L$ on $\Gamma'$ in at
+    most $r$ times its depth; the bound is $B^k$, as blocks have at most $k$ sites. A layer without cells keeps
+    depth $0$ (Theorem~\ref{thm:circuits_coarsen}); otherwise $L$ has depth $1$.
+
+    Let $\mathcal E$, $\mathcal E_Y$ encode $X$ and $Y$ sitewise in $\{0,\dots,B-1\}$, and let $\mathcal D$
+    decode $Y$. The encoded layer $L'$ of Theorem~\ref{thm:protocols_encoded_layer} has the cells of $L$, and
+    $\Phi_L=\mathcal D\circ\mathcal E_Y\circ\Phi_L=\mathcal D\circ\Phi_{L'}\circ\mathcal E$
+    (Lemma~\ref{lem:protocols_encoding}). With the layers $L'_c$ of its gates of colour $c<r$
+    and $O$ of its onsite families,
     \begin{align}
         \Phi_L&=\mathcal D\circ\Phi_O\circ\Phi_{L'_0}\circ\dots\circ\Phi_{L'_{r-1}}\circ\mathcal E.
         \label{eq:protocols_block_split}
     \end{align}
-    The factorization $\Phi_{L'}=\Phi_O\circ\Phi_{L'_{\mathrm{cells}}}$ through the layer
-    $L'_{\mathrm{cells}}$ of all gates holds Kraus operator by Kraus operator. Let $w_0$ be the
-    configuration equal to $y$ on the cells and to $x$ at the free sites. Since $O_k$ is the
-    identity on the cells and the Kraus operator $C_i$ of $L'_{\mathrm{cells}}$ is the identity
-    at the free sites, every other term of the sum vanishes, and
+    Indeed, the $L'_c$ compose to the layer of all gates (Theorem~\ref{thm:circuits_of_cells}), with Kraus
+    operators $C_i$, and
     \begin{align}
         (O_kC_i)(y,x)&=\sum_wO_k(y,w)\,C_i(w,x)=O_k(y,w_0)\,C_i(w_0,x)=L'_{(i,k)}(y,x),
         \notag
     \end{align}
-    the Kraus operator of $L'$ with the outcomes $i$ of its gates and $k$ of its onsite
-    families. The layer of all gates is the
-    composite of the layers $L'_c$ by Theorem~\ref{thm:circuits_of_cells}, enumerating the
-    cells colour by colour. Each factor of~(\ref{eq:protocols_block_split}) is a
-    trace-preserving layer whose cells have pairwise disjoint covering cells, those of one
-    colour, so Theorem~\ref{thm:circuits_coarsen} gives a layer on $\Gamma'$ realising it,
-    of depth $0$ for $\mathcal E$, $O$ and $\mathcal D$, which have no cells, and at most $1$
-    for each $L'_c$. Composing these layers gives a protocol of depth at most $r$
-    bounded by $B^k$.
+    where $w_0$ is $y$ on the cells and $x$ elsewhere. By Theorem~\ref{thm:circuits_coarsen} each $L'_c$ is a
+    layer on $\Gamma'$ of depth at most $1$; the other factors have depth $0$.
 \end{proof}
 
 \begin{theorem}[Blocking a protocol]
@@ -838,10 +771,9 @@ the depth is $2T$ for $M$ even and $3T$ for $M$ odd.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:protocols_block_bounded, lem:circuits_dim_bounded}
-    The circuit of the protocol is trace-preserving on nonempty bases, so its bases have between
-    $1$ and $B$ elements for some $B$ (Lemma~\ref{lem:circuits_dim_bounded}). The depth in
-    Theorem~\ref{thm:protocols_block_bounded} does not depend on $B$, nor on the size
-    $k\le\lvert S\rvert$ of the blocks.
+    The bases of the circuit have between $1$ and $B$ elements for some $B$
+    (Lemma~\ref{lem:circuits_dim_bounded}), and the depth in Theorem~\ref{thm:protocols_block_bounded}
+    depends neither on $B$ nor on $k\le\lvert S\rvert$.
 \end{proof}
 
 \begin{theorem}[A conversion followed by a conversion on the blocks]
@@ -907,17 +839,12 @@ trace over the output environments.
 \begin{proof}\leanok
     \uses{lem:protocols_encoding, lem:kraus_family_prod, thm:circuits_tensor_right,
         lem:circuits_dim_bounded}
-    The three circuits are single layers with no cells, so their maps are tensor products of
-    the local maps: the encodings along $a\mapsto(a,e_s)$ and along bijections
-    (Lemma~\ref{lem:protocols_encoding}), and the partial traces over $\C^{F_s}$
-    (Lemma~\ref{lem:kraus_family_prod}). A sitewise encoding along bijections has unitary
-    onsite families, one Kraus index and no cells. The partial trace of $A\otimes\omega$ is
-    computed entrywise. Both sides of~(\ref{eq:protocols_trace_tensor_right}) are linear in
-    $N$, so it suffices to take $N=A\otimes\omega$; then the left side is
-    $\tr_F(\Phi(A)\otimes\omega)=(\tr\omega)\Phi(A)=\Phi(\tr_F(A\otimes\omega))$ by
-    Theorem~\ref{thm:circuits_tensor_right}. A relabelling is a bijection at every site, so its
-    output bases have as many elements as its input bases, and a circuit of one layer is bounded
-    when its input and output bases are (Lemma~\ref{lem:circuits_dim_bounded}).
+    As single layers without cells the circuits are products of local maps: encodings, bijections, which keep the
+    bounds, and partial traces (Lemmas~\ref{lem:protocols_encoding}, \ref{lem:circuits_dim_bounded}
+    and~\ref{lem:kraus_family_prod}). For $N=A\otimes\omega$, which suffices,
+    (\ref{eq:protocols_trace_tensor_right}) reads
+    $\tr_F(\Phi(A)\otimes\omega)=(\tr\omega)\Phi(A)=\Phi(\tr_F(A\otimes\omega))$
+    (Theorem~\ref{thm:circuits_tensor_right}).
 \end{proof}
 
 \begin{definition}[Unitary dilation]
@@ -973,11 +900,9 @@ trace over the output environments.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:protocols_dilation_circuits, lem:circuits_dim_bounded}
-    With one-element bases $E_s=F_s=\{*\}$, the empty circuit is the identity, and
-    $\tr_F(\rho\otimes\ketbra ee)=\rho$ because the sum over the configurations of $F$ has
-    one term; its only basis at $s$ is $X_s\times\{*\}$, with $\lvert X_s\rvert$ elements. A
-    circuit of depth at most $T$ has depth at most every $T'\geq T$, and a bound passes to every
-    larger bound (Lemma~\ref{lem:circuits_dim_bounded}).
+    Take one-element bases $E_s=F_s=\{*\}$ and the empty circuit; $\tr_F(\rho\otimes\ketbra ee)=\rho$
+    has one term, and the bases $X_s\times\{*\}$ have $\lvert X_s\rvert$ elements. Larger bounds are
+    Lemma~\ref{lem:circuits_dim_bounded}.
 \end{proof}
 
 \begin{theorem}[Unitary dilations compose]
@@ -992,24 +917,17 @@ trace over the output environments.
 \begin{proof}\leanok
     \uses{lem:protocols_dilation_circuits, thm:circuits_tensor_right, thm:circuits_composition,
         lem:circuits_dim_bounded, lem:circuits_unique_branch}
-    Let the dilations have environments $E_1,F_1$ and $E_2,F_2$; the composite has the
-    environments $E_1\times E_2$ and $F_2\times F_1$, which have at most one element outside $D$.
-    Prepare both environments and apply $c_1\otimes1_{E_2}$ and $c_2\otimes1_{F_1}$
-    (Theorem~\ref{thm:circuits_tensor_right}); the exchange of $F_1$ and $E_2$ between them is a
-    relabelling of depth $0$. By~(\ref{eq:protocols_trace_tensor_right}) the partial trace over $F_1$ moves through
-    $c_2\otimes1_{F_1}$:
+    Apply $c_1\otimes1_{E_2}$, exchange $F_1$ and $E_2$ in depth $0$, and apply $c_2\otimes1_{F_1}$
+    (Theorem~\ref{thm:circuits_tensor_right}), past which the trace over $F_1$ moves
+    by~(\ref{eq:protocols_trace_tensor_right}):
     \begin{tnmath}
         \[ \circuit{ & c_1 : tall=2 & & c_2 : tall=2 & \\ |e_1\rangle & & \times & & \ground \\ |e_2\rangle & & \times & & \ground }
         = \circuit{ & c_1 : tall=2 & & & c_2 : tall=2 & \\ |e_1\rangle & & \ground & |e_2\rangle & & \ground }
         = \circuit{ & \Phi_1 & \Phi_2 & }\,. \]
     \end{tnmath}
-    For the bound, a unitary circuit has a branch
-    (Lemma~\ref{lem:circuits_unique_branch}), so the output bases of $c_1$ and $c_2$ at a site
-    $s\notin D$ are bounded (Lemma~\ref{lem:circuits_dim_bounded}); in particular $F_1$ is
-    nonempty there, and $E_2$ contains $e_2$, so both have exactly one element at $s$. Tensoring
-    with them keeps the bound (Theorem~\ref{thm:circuits_tensor_right}), each regrouping has
-    input bases with as many elements as an input or output basis of $c_1$ or $c_2$, and bounds
-    pass to compositions.
+    At $s\notin D$ the output bases of $c_1$ and $c_2$ have between $1$ and $B$ elements, as a unitary circuit
+    has a branch (Lemmas~\ref{lem:circuits_unique_branch} and~\ref{lem:circuits_dim_bounded}). So $F_1$ and
+    $E_2$ have one element there, and the bound stays.
 \end{proof}
 
 \begin{theorem}[Unitary dilation of a layer]
@@ -1031,23 +949,15 @@ trace over the output environments.
     \uses{thm:kraus_family_unitary_dilation, lem:circuits_layer_entry, lem:kraus_family_channel,
         lem:circuits_layer_factorization, lem:kraus_family_prod, lem:circuits_dim_bounded,
         lem:circuits_tp_nonempty}
-    The dilating circuit is one layer of unitary gates on the same cells. Keep every unitary
-    gate and onsite family, with a one-element environment (relabelled along
-    $a\mapsto(a,*)$ it stays unitary, Lemma~\ref{lem:kraus_family_prod}), and replace every other one by its
-    unitary dilation (Theorem~\ref{thm:kraus_family_unitary_dilation}). The environment of a
-    gate is one basis for its whole cell; place it at one chosen site of the cell, a site of
-    $D$ if the cell meets $D$, and give the other sites of the cell a one-element basis, so that
-    the configurations of the environment on the cell are the environment of the gate. A site
-    $s\notin D$ then carries one-element bases only: a cell whose environment is placed at $s$
-    is disjoint from $D$, so its gate is unitary, and an onsite family at $s$ is unitary. The
-    dilated bases at such a site have as many elements as $X_s$ and $Y_s$, which the layer has
-    a Kraus index to bound (Lemma~\ref{lem:circuits_tp_nonempty}), so the dilating layer is
-    bounded by $B$ outside $D$ (Lemma~\ref{lem:circuits_dim_bounded}). A gate on an empty cell acts on a one-element basis, so
-    by trace preservation its map is the identity (Lemma~\ref{lem:kraus_family_channel});
-    replace it by the identity. Write
-    $U_b$ and $V_s$ for the dilations of the gate $g_b$ and of the onsite family $k_s$, with
-    environments $F_b$ and $F_s$ started in $e_b$ and $e_s$. By
-    Lemma~\ref{lem:circuits_layer_entry} for the dilated layer,
+    Dilate on their own cells the gates and onsite families that are not unitary
+    (Theorem~\ref{thm:kraus_family_unitary_dilation}); the others get a one-element environment
+    (Lemma~\ref{lem:kraus_family_prod}). The environment of a gate sits at one site of its cell, in $D$ if the
+    cell meets $D$; on an empty cell the gate is the identity (Lemma~\ref{lem:kraus_family_channel}). So off $D$
+    the environments have one element and the bases keep their sizes (Lemmas~\ref{lem:circuits_tp_nonempty}
+    and~\ref{lem:circuits_dim_bounded}).
+
+    If $U_b$ and $V_s$ dilate $g_b$ and $k_s$, with environments $F_b$ and $F_s$ started in $e_b$ and $e_s$, then
+    by Lemmas~\ref{lem:circuits_layer_entry} and~\ref{lem:circuits_layer_factorization}
     \begin{align}
         \tr_F\bigl(\Phi_U(\ketbra{x,e}{x',e})\bigr)_{yy'}
         &=\prod_b\sum_{f\in F_b}\Phi_{U_b}
@@ -1060,11 +970,7 @@ trace over the output environments.
         \prod_s\Phi_{k_s}\bigl(\ketbra{x_s}{x'_s}\bigr)_{y_s,y'_s},
         \notag
     \end{align}
-    by Theorem~\ref{thm:kraus_family_unitary_dilation} on every factor. By
-    Lemma~\ref{lem:circuits_layer_entry} again this is the entry of the map of the layer on
-    $\ketbra{x}{x'}$; the matrix units span. The sum over the configurations of $F$ factors
-    into the sums over the $F_b$ and the $F_s$ because the cells and the remaining sites
-    partition the sites (Lemma~\ref{lem:circuits_layer_factorization}).
+    the entry of the map of the layer on $\ketbra{x}{x'}$.
 \end{proof}
 
 \begin{theorem}[Unitary dilation with local environments]
@@ -1082,15 +988,11 @@ trace over the output environments.
 \begin{proof}\leanok
     \uses{lem:circuits_tp_nonempty, lem:protocols_dilation_id, thm:protocols_dilation_layer,
         thm:protocols_dilation_comp, lem:circuits_dim_bounded}
-    By induction on the circuit. The empty circuit is the identity, which has a dilation of
-    depth $0$ (Lemma~\ref{lem:protocols_dilation_id}). A layer of a trace-preserving circuit on
-    nonempty bases has a Kraus index and nonempty output bases (Lemma~\ref{lem:circuits_tp_nonempty}), so an
-    unbranched circuit is its first layer followed by one continuation. Compose the dilation of
-    the layer (Theorem~\ref{thm:protocols_dilation_layer}) with that of the continuation
-    (Theorem~\ref{thm:protocols_dilation_comp}); the first layer and the continuation are
-    unitary off $D$, the circuit of the first layer is bounded by the input bounds of the
-    circuit and of the continuation (Lemma~\ref{lem:circuits_dim_bounded}), and the depth of the circuit is that of the layer plus that of the
-    continuation.
+    Induct on the circuit, starting from Lemma~\ref{lem:protocols_dilation_id}. A layer has a Kraus
+    index and nonempty output bases (Lemma~\ref{lem:circuits_tp_nonempty}), so an unbranched circuit is
+    its first layer followed by one continuation, both unitary off $D$ and bounded
+    (Lemma~\ref{lem:circuits_dim_bounded}). Compose their dilations
+    (Theorems~\ref{thm:protocols_dilation_layer} and~\ref{thm:protocols_dilation_comp}).
 \end{proof}
 
 \begin{theorem}[Unitary dilation of a protocol]
@@ -1106,11 +1008,9 @@ trace over the output environments.
 \begin{proof}\leanok
     \uses{lem:protocols_unitary_off, thm:protocols_local_dilation, lem:circuits_dim_bounded,
         lem:protocols_dilation_id}
-    The circuit of the protocol is unitary off the set of all sites
+    Apply Theorem~\ref{thm:protocols_local_dilation} with $D$ all sites: the circuit is unitary off $D$
     (Lemma~\ref{lem:protocols_unitary_off}) and bounded by $0$ on the empty set
-    (Lemma~\ref{lem:circuits_dim_bounded}); apply
-    Theorem~\ref{thm:protocols_local_dilation} with $D$ the set of all sites, and pass to the
-    depth $T$ (Lemma~\ref{lem:protocols_dilation_id}).
+    (Lemma~\ref{lem:circuits_dim_bounded}). Pass to depth $T$ by Lemma~\ref{lem:protocols_dilation_id}.
 \end{proof}
 
 \begin{theorem}[Pure outputs of a unitary dilation]
@@ -1140,18 +1040,14 @@ trace over the output environments.
 \begin{proof}\leanok
     \uses{lem:protocols_dilation_circuits, lem:circuits_unique_branch, thm:circuits_tp,
         thm:pure_marginal_product_approximation}
-    A circuit of unitary local families has a unique branch
-    (Lemma~\ref{lem:circuits_unique_branch}), so it has one Kraus operator $U$, and
-    $U^\dagger U=1$ because the circuit is trace-preserving (Theorem~\ref{thm:circuits_tp}).
-    By Lemma~\ref{lem:protocols_dilation_circuits},
+    The circuit $c$ has one Kraus operator $U$ (Lemma~\ref{lem:circuits_unique_branch}), with $U^\dagger
+    U=1$ (Theorem~\ref{thm:circuits_tp}). By Lemma~\ref{lem:protocols_dilation_circuits},
     \begin{equation}
         \Phi(\ketbra\psi\psi)=\tr_F\ketbra\Omega\Omega,\qquad
         \Omega=U(\psi\otimes e),\qquad\lVert\Omega\rVert=\lVert\psi\rVert=1.
         \notag
     \end{equation}
-    The pure-marginal estimate (Theorem~\ref{thm:pure_marginal_product_approximation}) applied
-    to $\Omega$, read on the configurations of $Z$ and of $F$, gives
-    (\ref{eq:protocols_dilation_output}).
+    Apply the pure-marginal estimate (Theorem~\ref{thm:pure_marginal_product_approximation}) to $\Omega$.
 \end{proof}
 
 \begin{theorem}[Pure-output Kraus branches of a unitary dilation]
@@ -1172,14 +1068,12 @@ trace over the output environments.
 \begin{proof}\leanok
     \uses{thm:protocols_dilation_output, lem:protocols_dilation_circuits,
         lem:circuits_unique_branch}
-    By Lemma~\ref{lem:circuits_unique_branch} the unitary circuit has a unique Kraus operator $U$,
-    and Theorem~\ref{thm:protocols_dilation_output} at $\varepsilon=0$ yields a unit vector
-    $\eta\in\mathcal H_F$ with $U(\psi\otimes e)=\varphi\otimes\eta$. Define
+    The circuit has one Kraus operator $U$ (Lemma~\ref{lem:circuits_unique_branch}), and $U(\psi\otimes
+    e)=\varphi\otimes\eta$ by Theorem~\ref{thm:protocols_dilation_output} with $\varepsilon=0$. Put
     \begin{tnmath}
         \[ \circuit{ & K_f & } = \circuit{ & U : tall=2 & \\ |e\rangle & & \langle f| }\,, \]
     \end{tnmath}
-    so that expanding the partial trace over $F$ gives $\Phi(A)=\sum_f K_f A K_f^\dagger$ for
-    every $A$. At $\psi$,
+    so that the partial trace over $F$ gives $\Phi(A)=\sum_fK_fAK_f^\dagger$, and
     \begin{tnmath}
         \[ \circuit{ |\psi\rangle & K_f & } = \circuit{ |\psi\rangle & U : tall=2 & \\ |e\rangle & & \langle f| } = \circuit{ |\varphi\rangle & & \\ |\eta\rangle & & \langle f| } = \eta_f\;\circuit{ |\varphi\rangle & & }\,. \]
     \end{tnmath}
@@ -1264,10 +1158,9 @@ holding a local memory of qudits.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:protocols_dilation_layer, lem:circuits_dim_bounded}
-    Read the family of $L$ at every site as a gate on the cell of all the wires of the site, of
-    cost $0$. This layer has the Kraus operators of $L$ read on the wires and no free wire; each
-    of its gates acts on a cell meeting $D$, so it is unitary off $D$, and every basis is
-    $\{0,\dots,d-1\}$. Theorem~\ref{thm:protocols_dilation_layer} gives the dilation.
+    Read the family of $L$ at every site as a gate, of cost $0$, on the cell of all its wires. The cells
+    meet $D$, so the layer is unitary off $D$; apply Theorem~\ref{thm:protocols_dilation_layer}, with
+    bases $\{0,\dots,d-1\}$.
 \end{proof}
 
 \begin{lemma}[Layers of permutations of qudits]
@@ -1283,11 +1176,9 @@ holding a local memory of qudits.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:circuits_layer_entry}
-    The operator $g_C$ is the permutation matrix of the bijection $u\mapsto u\circ\pi^{-1}$ of
-    the configurations of $C$, since $\pi$ maps $C$ onto itself. By
-    Lemma~\ref{lem:circuits_layer_entry} the entry of the layer at $(y,x)$ is the product of
-    the entries $[x|_C=y|_C\circ\pi]$ over the cells and of $[x_v=y_v]=[x_v=y_{\pi(v)}]$ over
-    the other sites, which is $[x=y\circ\pi]$, the entry of $P_\pi$.
+    As $\pi$ preserves $C$, $g_C$ is the permutation matrix of $u\mapsto u\circ\pi^{-1}$. By
+    Lemma~\ref{lem:circuits_layer_entry} the layer has at $(y,x)$ the product of $[x|_C=y|_C\circ\pi]$
+    over the cells and of $[x_v=y_v]=[x_v=y_{\pi(v)}]$ over the other sites, which is $[x=y\circ\pi]$.
 \end{proof}
 
 \begin{lemma}[Routing a layer through the ports]
@@ -1311,52 +1202,36 @@ holding a local memory of qudits.
         thm:protocols_encoded_layer, lem:protocols_encoding, lem:protocols_unitary_off,
         thm:protocols_local_dilation, thm:protocols_dilation_layer, lem:protocols_dilation_id,
         thm:protocols_dilation_comp, lem:circuits_dim_bounded}
-    Exchange the registers of $j$, one qudit at a time, through the ports until they lie at the
-    site $j+1$; there the gate on $\{j,j+1\}$ acts on wires of one site and costs nothing; then
-    undo the exchanges. Only the exchanges of ports have cost, $k$ of them on the way there and
-    $k$ on the way back.
-    Let $C$ be the set of the left ends $j$ of the cells $\{j,j+1\}$ of $L$. Since $N\ge2$ the
-    sites $j$ and $j+1$ are distinct, so the disjointness of the cells gives $j+1\notin C$ for
-    $j\in C$. For each $t<k$ run three layers of exchanges of wires: the port with the wire
-    $1+t$ at the sites of $C$, the ports of $j$ and $j+1$ for $j\in C$, and the port with the
-    wire $1+k+t$ at the sites $j+1$. Each is a layer of unitary gates on pairwise disjoint
-    cells whose single Kraus operator is the permutation operator $P_\pi$ of the exchange $\pi$
-    (Lemma~\ref{lem:protocols_perm_layer});
-    only the middle one has cost, so the sequence $F$ of the $3k$ layers has depth at most $k$
-    times that of $L$, and by Lemma~\ref{lem:circuits_seq} its Kraus operator is $P=P_\tau$
-    for the product $\tau$ of the exchanges. Following the wires through the rounds,
+    Move the registers of $j$ through the ports to the site $j+1$, apply the gate on $\{j,j+1\}$ there at no
+    cost, and move them back.
+
+    Let $C$ be the set of left ends $j$ of the cells of $L$; then $j+1\notin C$, as $N\ge2$ and the cells are
+    disjoint. For each $t<k$ three layers exchange the port and the wire $1+t$ at $j$, the ports of $j$ and
+    $j+1$, and the port and the wire $1+k+t$ at $j+1$; only the second has cost. So the sequence $F$ of the $3k$
+    layers has depth at most $k$ times that of $L$, and the Kraus operator $P=P_\tau$
+    (Lemmas~\ref{lem:protocols_perm_layer} and~\ref{lem:circuits_seq}) with
     \begin{equation}
         \tau(j,1+t)=(j+1,1+k+t)\quad(j\in C),\qquad\tau(i,1+t)=(i,1+t)\quad(i\notin C).
         \label{eq:protocols_port_trajectory}
     \end{equation}
-    Let $h(j)=j+1$ for $j\in C$ and $h(i)=i$ otherwise. By
-    (\ref{eq:protocols_port_trajectory}) the wire $\tau(r,1+t)$ lies at the site $h(r)$, so
-    the registers of the sites $h^{-1}(i)$, moved along $\tau$, form a code in the wires of
-    the site $i$. Coarsen $L$ along $h$ (Theorem~\ref{thm:circuits_coarsen}): every cell
-    $\{j,j+1\}$ is carried to the single site $j+1$. Encode the coarse layer along these codes
-    (Theorem~\ref{thm:protocols_encoded_layer}), and read its families on single sites as gates
-    on all the wires of a site, at cost $0$; call this layer $M$. With $J$ the basis inclusion
-    of the data embedding, the code of the moved registers is the basis inclusion $PJ$, so
+
+    Now the registers of $i$ are at $h(i)=i+1$ if $i\in C$ and at $h(i)=i$ otherwise. Coarsen $L$ along $h$, so
+    that every cell lies at one site, and encode it along the moved registers
+    (Theorems~\ref{thm:circuits_coarsen} and~\ref{thm:protocols_encoded_layer}). This is a layer $M$ of cost
+    $0$. With $J$ the basis inclusion of the data embedding,
     \begin{equation}
         \Phi_M(PJ\rho J^\dagger P^\dagger)=PJ\,\Phi_L(\rho)\,J^\dagger P^\dagger.
         \notag
     \end{equation}
-    The adjoint sequence $F^\dagger$ (Definition~\ref{def:circuits_adjoint}) has the Kraus
-    operator $P^\dagger$ and the same depth, and every routing layer has a unique branch
-    (Lemma~\ref{lem:circuits_unique_branch}), so $F$ and $F^\dagger$ act as conjugation by $P$
-    and by $P^\dagger$. Since $P^\dagger P=1$, the circuit $F$, then $M$, then $F^\dagger$
-    sends $J\rho J^\dagger$ to $J\,\Phi_L(\rho)\,J^\dagger$, and its depth is at most $2k$
-    times that of $L$. The circuits $F$ and $F^\dagger$ are unitary, hence unitary off $D$
-    (Lemma~\ref{lem:protocols_unitary_off}), and have unitary dilations with environments in
-    $D$ (Theorem~\ref{thm:protocols_local_dilation}). The layer $M$ has no free site, and each
-    of its gates acts on all the wires of a site, a cell meeting $D$; so $M$ is unitary off $D$
-    and has a unitary dilation of depth $0$ with environments in $D$
-    (Theorem~\ref{thm:protocols_dilation_layer}, Lemma~\ref{lem:protocols_dilation_id}). Every
-    basis of $F$, $F^\dagger$ and $M$ at a wire is $\{0,\dots,d-1\}$, so these circuits are
-    bounded by $d$ (Lemma~\ref{lem:circuits_dim_bounded}) and all three dilations have bound
-    $d$.     They compose (Theorem~\ref{thm:protocols_dilation_comp}).
-    For $k=2$ and one cell $\{j,j+1\}$, with the exchanges of cost one shaded, $F$, $M$ and
-    $F^\dagger$ are
+    So $F$, then $M$, then the adjoint $F^\dagger$ (Definition~\ref{def:circuits_adjoint}) sends
+    $J\rho J^\dagger$ to $J\,\Phi_L(\rho)\,J^\dagger$ (Lemma~\ref{lem:circuits_unique_branch}), in depth at most
+    $2k$ times that of $L$.
+
+    As $F$ and $F^\dagger$ are unitary and the cells of $M$ meet $D$, all three have unitary dilations with
+    environments in $D$ and bound $d$ (Lemma~\ref{lem:protocols_unitary_off},
+    Theorems~\ref{thm:protocols_local_dilation} and~\ref{thm:protocols_dilation_layer}), which compose
+    (Theorem~\ref{thm:protocols_dilation_comp}). For $k=2$ and one cell, with the exchanges of cost one
+    shaded, they are
     \begin{tnmath}
         \[ \circuit{ (j{,}1) : qubit & \times & & & & & & & & & & & & \times & \\ (j{,}2) : qubit & & & & \times & & & & & & \times & & & & \\
                 (j{,}0) : qubit & \times & \times & & \times & \times & & & & \times & \times & & \times & \times & \\
@@ -1399,16 +1274,11 @@ holding a local memory of qudits.
 \begin{proof}\leanok
     \uses{lem:circuits_tp_nonempty, thm:protocols_encoded_layer, lem:protocols_port_routing,
         thm:protocols_dilation_comp, lem:protocols_dilation_id}
-    By induction on the unbranched circuit of $\Phi$. Every basis along it has between $1$ and
-    $B\le d^k$ elements, so each has an injective map into the registers. For the empty
-    circuit, encode the layer of identities along $e$ and $f$
-    (Theorem~\ref{thm:protocols_encoded_layer}); it has no cells, so its routing
-    (Lemma~\ref{lem:protocols_port_routing}) has depth $0$. For a circuit with a first layer
-    $L$ to a system $Y$, choose an encoding $g$ of $Y$, encode $L$ along $e$ and $g$
-    (Theorem~\ref{thm:protocols_encoded_layer}, with Lemma~\ref{lem:circuits_tp_nonempty} for
-    the nonempty bases), route the encoded layer, and compose its dilation with the one given by
-    induction for the continuation along $g$ and $f$
-    (Theorem~\ref{thm:protocols_dilation_comp}); the depths add.
+    Induct on the unbranched circuit of $\Phi$. As $B\le d^k$, its nonempty bases
+    (Lemma~\ref{lem:circuits_tp_nonempty}) embed into the registers. Encode a first layer
+    (Theorem~\ref{thm:protocols_encoded_layer}), route it (Lemma~\ref{lem:protocols_port_routing}), and compose
+    with the dilation of the continuation (Theorem~\ref{thm:protocols_dilation_comp}). The empty circuit is a
+    layer of identities, routed in depth $0$.
 \end{proof}
 
 \begin{remark}
@@ -1431,9 +1301,8 @@ holding a local memory of qudits.
 \begin{proof}\leanok
     \uses{lem:protocols_encoding}
     Encode the layer of identities on the single sites along $a$ and $a'$
-    (Theorem~\ref{thm:protocols_encoded_layer}) and apply Lemma~\ref{lem:protocols_port_sites}
-    to the encoded layer; the sitewise encodings do not depend on the geometry
-    (Lemma~\ref{lem:protocols_encoding}).
+    (Theorem~\ref{thm:protocols_encoded_layer}, Lemma~\ref{lem:protocols_encoding}) and apply
+    Lemma~\ref{lem:protocols_port_sites}.
 \end{proof}
 
 \begin{theorem}[Bounded protocols between codes on the wires]
@@ -1456,14 +1325,11 @@ holding a local memory of qudits.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:protocols_dilation_comp, lem:protocols_dimension_bound}
-    The bases of $\Phi$ have between $1$ and $B\le d^k$ elements
-    (Lemma~\ref{lem:protocols_dimension_bound}), so they have codes $e$ and $f$ in the
-    registers $\{0,\dots,d-1\}^k$ (every finite set of cardinality at most $B\le d^k$ embeds
-    into $\{0,\dots,d-1\}^k$). Change the code $a$ into the data code of $e$
-    (Lemma~\ref{lem:protocols_port_recode}), apply Theorem~\ref{thm:protocols_port_ring}, and
-    change the data code of $f$ into $b$; the dilations compose
-    (Theorem~\ref{thm:protocols_dilation_comp}) with depth $0+2kT+0$. The data code of $e$ is
-    the data embedding after $\mathcal E_e$ (Lemma~\ref{lem:protocols_encoding}).
+    The bases of $\Phi$ have codes $e$ and $f$ in $\{0,\dots,d-1\}^k$, as $B\le d^k$
+    (Lemma~\ref{lem:protocols_dimension_bound}). Change $a$ into the data code of $e$
+    (Lemmas~\ref{lem:protocols_port_recode} and~\ref{lem:protocols_encoding}), apply
+    Theorem~\ref{thm:protocols_port_ring}, and change the data code of $f$ into $b$, in depth $0+2kT+0$
+    (Theorem~\ref{thm:protocols_dilation_comp}).
 \end{proof}
 
 \begin{theorem}[Pure outputs on the ring with ports]
@@ -1488,12 +1354,9 @@ holding a local memory of qudits.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:gate_basis_inclusion_isometry, lem:protocols_encoding}
-    On the wires, $\mathcal E_a(\ketbra\psi\psi)=\ketbra{J_a\psi}{J_a\psi}$, and
-    $\Phi'(\ketbra{J_a\psi}{J_a\psi})=J_b\Phi(\ketbra\psi\psi)J_b^\dagger$. The isometries
-    $J_a$ and $J_b$ preserve the norm of vectors and, on both sides, the trace norm, so
-    $\lVert\Phi'(\ketbra{J_a\psi}{J_a\psi})-\ketbra{J_b\varphi}{J_b\varphi}\rVert_1\le
-    \varepsilon$ with unit vectors $J_a\psi$ and $J_b\varphi$. Theorem~\ref{thm:protocols_dilation_output}
-    applied to the dilation of $\Phi'$ gives the circuit.
+    On the wires, $\Phi'(\ketbra{J_a\psi}{J_a\psi})=J_b\Phi(\ketbra\psi\psi)J_b^\dagger$, within
+    $\varepsilon$ of $\ketbra{J_b\varphi}{J_b\varphi}$, since the isometry $J_b$ preserves the trace
+    norm. Apply Theorem~\ref{thm:protocols_dilation_output} to the dilation of $\Phi'$.
 \end{proof}
 
 \section{Entanglement capacity and port-depth separation}
@@ -1532,16 +1395,15 @@ and $\mathrm{SR}_A(\psi):=\operatorname{rank}(M_A(\psi))$ for its cut Schmidt ra
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:gate_basis_inclusion_isometry, thm:sites_cut_rank_local, lem:sites_cut_rank_tensor}
-    The cut matrix of a factorised vector is an outer product. The cut matrix of $\psi\otimes\eta$
-    is the Kronecker product $M_A(\psi)\otimes M_A(\eta)$, so
+    A product vector has an outer product as cut matrix, and $\psi\otimes\eta$ has $M_A(\psi)\otimes
+    M_A(\eta)$, so
     \begin{align}
         \mathrm{SR}_A(\psi\otimes\eta)&=\mathrm{SR}_A(\psi)\,\mathrm{SR}_A(\eta),
         \notag
     \end{align}
-    and a nonzero vector has cut Schmidt rank at least $1$; this gives (2) and (3). A sitewise
-    inclusion $J_e$ is a product operator across the cut, and so is $J_e^\dagger$. Neither
-    increases the cut Schmidt rank (Theorem~\ref{thm:sites_cut_rank_local}), and
-    $J_e^\dagger J_e=\Id$ by Lemma~\ref{lem:gate_basis_inclusion_isometry}, which gives (4).
+    which gives~(2) and~(3), as $\mathrm{SR}_A\ge1$ on nonzero vectors. The product operators $J_e$ and
+    $J_e^\dagger$ do not increase it (Theorem~\ref{thm:sites_cut_rank_local}), and $J_e^\dagger J_e=\Id$
+    (Lemma~\ref{lem:gate_basis_inclusion_isometry}).
 \end{proof}
 
 \begin{theorem}[Entanglement capacity and environment entanglement lower bound on the port ring]
@@ -1580,14 +1442,11 @@ and $\mathrm{SR}_A(\psi):=\operatorname{rank}(M_A(\psi))$ for its cut Schmidt ra
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:port_layer_light_cone, lem:protocols_cut_schmidt_rank_basic, thm:circuits_tp}
-    Across $\widetilde S_0$ a cell of cost $0$ never crosses, and a port pair crosses only at one
-    of the $b(S_0)$ boundary edges, where it meets $\widetilde S_0$ in one port wire of input and
-    output dimension at most $d$. As in Theorem~\ref{thm:port_circuit_light_cone}, $K_p$ is
-    therefore a sum of at most $d^{2b(S_0)\,\mathrm{depth}(c)}$ products across the cut, and so is
-    $K_p^\dagger$; this gives both capacity bounds. For the environment, apply the bound for the
-    adjoint to $U^\dagger(\varphi\otimes\eta)=\psi\otimes e_0$. By
-    Lemma~\ref{lem:protocols_cut_schmidt_rank_basic} the vector $\psi\otimes e_0$ has at least the
-    cut Schmidt rank of $\psi$, and $\varphi\otimes\eta$ at most that of $\eta$.
+    Only port pairs at one of the $b(S_0)$ boundary edges cross $\widetilde S_0$, with one port wire
+    inside, of input and output dimension at most $d$. As in Theorem~\ref{thm:port_circuit_light_cone},
+    $K_p$ and $K_p^\dagger$ are therefore sums of at most $d^{2b(S_0)\,\mathrm{depth}(c)}$ products
+    across the cut. For the environment use $U^\dagger(\varphi\otimes\eta)=\psi\otimes e_0$ and
+    Lemma~\ref{lem:protocols_cut_schmidt_rank_basic}(2),(3).
 \end{proof}
 
 \begin{theorem}[Port-depth separation for unbounded local dimensions]
@@ -1611,13 +1470,9 @@ and $\mathrm{SR}_A(\psi):=\operatorname{rank}(M_A(\psi))$ for its cut Schmidt ra
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:protocols_port_ring_capacity, lem:protocols_cut_schmidt_rank_basic}
-    On the cell $\{0,1\}$ of the ring, place the isometry preparing the maximally entangled
-    $m$-dimensional Bell pair $\frac{1}{\sqrt m}\sum_{r=0}^{m-1}\ket{r,r}$, and trivial
-    identities on all other sites; this is a single trace-preserving layer of depth $1$ whose
-    pure output has cut Schmidt rank $m$ across $\{0\}$. Conversely, any sitewise wire encoding
-    preserves cut Schmidt rank and tensoring with a nonzero $\eta$ cannot decrease it
-    (Lemma~\ref{lem:protocols_cut_schmidt_rank_basic}), while
-    Theorem~\ref{thm:protocols_port_ring_capacity} with $b(\{0\})=2$ bounds the output cut
-    Schmidt rank by $d^{4\,\mathrm{depth}(c)}$, forcing $m\le d^{4\,\mathrm{depth}(c)}$. Taking
-    $m=d^{4T}+1$ refutes $\mathrm{depth}(c)\le T$.
+    The layer that prepares $\frac{1}{\sqrt m}\sum_{r=0}^{m-1}\ket{r,r}$ on $\{0,1\}$ has depth $1$ and
+    an output of cut Schmidt rank $m$. Sitewise encodings keep the rank and a nonzero $\eta$ does not
+    decrease it (Lemma~\ref{lem:protocols_cut_schmidt_rank_basic}), so $m\le d^{4\,\mathrm{depth}(c)}$
+    by Theorem~\ref{thm:protocols_port_ring_capacity} with $b(\{0\})=2$. For $m=d^{4T}+1$ this excludes
+    $\mathrm{depth}(c)\le T$.
 \end{proof}

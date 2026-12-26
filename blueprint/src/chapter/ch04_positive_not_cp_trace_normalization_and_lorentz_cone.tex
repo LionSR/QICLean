@@ -18,14 +18,9 @@
 \begin{proof}\leanok
     \uses{lem:pos_def_inv_sqrt_invertible, lem:conj_inv_sqrt_normalizes,
         thm:trace_normalization_inverse_square_root}
-    Take $X=(T^*(\Id))^{-1/2}$. It is invertible by
-    Lemma~\ref{lem:pos_def_inv_sqrt_invertible}, and
-    Theorem~\ref{thm:trace_normalization_inverse_square_root} gives directly
-    that $\rho\mapsto T(X\rho X^\dagger)$ is positive and trace-preserving.
-    The normalization behind that theorem is
-    Lemma~\ref{lem:conj_inv_sqrt_normalizes}, which gives
-    $X^\dagger T^*(\Id)X=\Id$. Indeed, the trace-pairing identity and
-    cyclicity then give, for every $\rho$,
+    Take $X=(T^*(\Id))^{-1/2}$, invertible by Lemma~\ref{lem:pos_def_inv_sqrt_invertible}, in
+    Theorem~\ref{thm:trace_normalization_inverse_square_root}. By Lemma~\ref{lem:conj_inv_sqrt_normalizes}
+    $X^\dagger T^*(\Id)X=\Id$, so
     \begin{align}
         \tr\!(T(X\rho X^\dagger))
          & =\tr\!(\rho X^\dagger T^*(\Id)X)
@@ -74,17 +69,13 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Diagonalize $A$ with real eigenvalues $\lambda_i$. Suppose that some
-    eigenvalue $\lambda_0$ is negative. Set
-    $T=\sum_i\lambda_i$ and $R=\sum_{i\ne 0}\lambda_i$. Since $T\ge0$ and
-    $T=\lambda_0+R$, one has $T<R$, and hence $T^2<R^2$. Cauchy's inequality
-    gives
+    If $A$ has an eigenvalue $\lambda_0<0$, then $T=\sum_i\lambda_i\ge0$ and
+    $R=\sum_{i\ne0}\lambda_i=T-\lambda_0$ satisfy $T^2<R^2$, and Cauchy's inequality
     \begin{align}
         R^2
          & \le (D-1)\sum_{i\ne 0}\lambda_i^2
         \le (D-1)\sum_i\lambda_i^2,
         \notag
     \end{align}
-    contradicting (\ref{eq:channel_lorentz_converse}). Thus all eigenvalues
-    are non-negative.
+    contradicts (\ref{eq:channel_lorentz_converse}).
 \end{proof}

@@ -46,17 +46,14 @@ and use $[A,B]=AB-BA$.
     If these commutator norms are all at most a real number $r$, then
     $d_y(B)\le r$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:qc_site_oscillation}
-    The identity is an admissible unitary with zero commutator, and for each
-    admissible $U$ the operator $\widehat U$ is unitary, so
+    The identity is an admissible unitary with zero commutator, and for admissible $U$
     \begin{align*}
         \|[\widehat U,B]\|
          & \le\|\widehat UB\|+\|B\widehat U\|=2\|B\|.
     \end{align*}
-    The upper- and lower-bound properties of the supremum then yield the
-    stated inequalities, since reversing a commutator changes only its sign.
+    Reversing a commutator changes only its sign.
 \end{proof}
 
 \begin{lemma}[Subadditivity and absolute homogeneity]
@@ -82,26 +79,17 @@ and use $[A,B]=AB-BA$.
     For any finite set $F$ and any family $(B_k)_{k\in F}$,
     $d_y(\sum_{k\in F}B_k)\le\sum_{k\in F}d_y(B_k)$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:qc_site_oscillation_bounds,thm:qc_site_oscillation_commutant}
-    The identities
-    $[\widehat U,B+C]=[\widehat U,B]+[\widehat U,C]$ and
-    $[\widehat U,cB]=c[\widehat U,B]$, combined with the norm inequalities
-    and the supremum bound, give~(\ref{eq:qc_osc_subadditivity}) and
-    $d_y(cB)\le|c|d_y(B)$.
-    When $c\ne0$, applying this scalar bound to $c^{-1}$ and $cB$ yields
-    the reverse inequality in~(\ref{eq:qc_osc_homogeneity}), whereas $c=0$
-    reduces to $d_y(0)=0$.
-    Setting $c=-1$ gives invariance under negation, which together with
-    $B-C=B+(-C)$ yields the subtraction bound.
-    For a finite sum, distributing the commutator gives
+    Linearity of the commutator in $B$ and the norm inequalities give~(\ref{eq:qc_osc_subadditivity}),
+    $d_y(cB)\le|c|d_y(B)$ and
     \begin{align*}
         \Bigl\|\Bigl[\widehat U,\sum_{k\in F}B_k\Bigr]\Bigr\|
          & \le\sum_{k\in F}\|[\widehat U,B_k]\|
         \le\sum_{k\in F}d_y(B_k),
     \end{align*}
-    and taking the supremum over $U$ completes the bound.
+    and for $c\ne0$ the scalar bound for $c^{-1}$ and $cB$ is the reverse inequality
+    in~(\ref{eq:qc_osc_homogeneity}).
 \end{proof}
 
 \begin{lemma}[Vanishing on the physical commutant]
@@ -168,12 +156,10 @@ means using $K=I\setminus Q$.
         \[ E_K^{\mathcal K}(B) = q^{-|Q|}\;\tn[trace=y_3]{ B : up_1=K, up_2=\ast & & & | : up=Q }\,. \]
     \end{tnmath}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:qc_spectator_expectation,def:sites_region_expectation}
-    The sites outside $K\cup\{\ast\}$ are the physical sites outside $K$, so
-    both sides are $q^{-|Q|}$ times the partial trace over the configurations
-    $\rho$ of $Q$, taken with the spectator labels $a$ and $b$ held fixed.
+    The sites outside $K\cup\{\ast\}$ are those of $Q$, so both sides are $q^{-|Q|}$ times the partial trace
+    over $Q$ with $a$ and $b$ fixed.
 \end{proof}
 
 \begin{lemma}[Preservation of spectator factors]
@@ -194,19 +180,16 @@ means using $K=I\setminus Q$.
     \end{align}
     Retaining all physical sites gives $E_I^{\mathcal K}(B)=B$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:qc_spectator_blocks,def:sites_region_expectation,
         thm:sites_region_expectation}
     The loop over $Q=I\setminus K$ touches only $A$:
     \begin{tnmath}
         \[ E_K^{\mathcal K}(A\otimes S) = q^{-|Q|}\;\tn[trace=y_2]{ A : up_1=K & & | : up=Q & S : up=\ast }\,. \]
     \end{tnmath}
-    By Lemma~\ref{thm:qc_spectator_blocks}, the $(a,b)$ block of $A\otimes S$ is $S_{ab}A$, so linearity of $E_K$
-    gives $E_K(S_{ab}A)=S_{ab}E_K(A)$, proving~(\ref{eq:qc_spectator_tensor}).
-    Since $E_K$ fixes the physical identity, this identity
-    specializes to~(\ref{eq:qc_spectator_fixed}), and because every physical
-    matrix is supported on $I$, $E_I(B_{ab})=B_{ab}$ on every block.
+    The $(a,b)$ block of Lemma~\ref{thm:qc_spectator_blocks} is $S_{ab}A$, and $E_K(S_{ab}A)=S_{ab}E_K(A)$.
+    For~(\ref{eq:qc_spectator_fixed}) take $A=\mathbb 1$. As every physical matrix is supported on $I$,
+    $E_I(B_{ab})=B_{ab}$.
 \end{proof}
 
 \begin{lemma}[Commutation on the averaged sites]
@@ -217,17 +200,14 @@ means using $K=I\setminus Q$.
     For every $U\in\mathcal A_{I\setminus K}$,
     $[E_K^{\mathcal K}(B),\widehat U]=0$.
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:qc_spectator_blocks,def:sites_region_expectation}
-    By Lemma~\ref{thm:qc_spectator_blocks}, each block $E_K(B_{ab})$ is supported on $K$ by its partial-trace
-    formula, and $U$ slides along the free line of $Q$:
+    By Lemma~\ref{thm:qc_spectator_blocks} $E_K(B_{ab})$ is supported on $K$, so $U$ commutes with it,
+    sliding along the free line of $Q$:
     \begin{tnmath}
         \[ \tn{ | & | & & & U \\ | & | & \cap & & | \\ B & & & | & | \\ | & | & \cup & & | } = \tn{ | & | & \cap & & | \\ B & & & | & | \\ | & | & \cup & & | \\ | & | & & & U }\,. \]
     \end{tnmath}
-    Since operators on disjoint sets of physical sites commute,
-    $E_K(B_{ab})U=UE_K(B_{ab})$, and matrix multiplication by $\widehat U$
-    acts separately on each spectator block to give the commutation identity.
+    The operator $\widehat U$ acts on each spectator block separately.
 \end{proof}
 
 \begin{lemma}[Contraction with an arbitrary spectator]
@@ -258,16 +238,11 @@ means using $K=I\setminus Q$.
         \label{eq:qc_spectator_error}
     \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:qc_spectator_expectation,thm:sites_region_expectation_localization}
-    The sites of $I\sqcup\{\ast\}$ outside $K\cup\{\ast\}$ are the physical
-    sites $y\notin K$. An operator of the enlarged system acting on $\{y\}$ is
-    $\widehat U=U\otimes\mathbb 1_{\mathcal K}$ for an operator
-    $U\in\mathcal A_{\{y\}}$, which is unitary when $\widehat U$ is and
-    $\mathcal K\neq0$; when $\mathcal K=0$ every operator is zero. Hence the
-    hypothesis is that of Theorem~\ref{thm:sites_region_expectation_localization} for
-    the enlarged system, which gives~(\ref{eq:qc_spectator_error}).
+    In the enlarged system the sites outside $K\cup\{\ast\}$ are the $y\notin K$, with the operators
+    $\widehat U=U\otimes\mathbb 1_{\mathcal K}$, and $U$ is unitary when $\widehat U$ is and $\mathcal K\neq0$.
+    Apply Theorem~\ref{thm:sites_region_expectation_localization}; for $\mathcal K=0$ all operators vanish.
 \end{proof}
 
 For $q>0$, setting $K=I\setminus Q$ and $\varepsilon_y=d_y(B)$ in

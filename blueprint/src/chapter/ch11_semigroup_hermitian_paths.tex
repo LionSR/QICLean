@@ -27,11 +27,8 @@
     is a continuous homomorphism from $(\R,+)$ to the unitary group.
 \end{theorem}
 \begin{proof}\leanok
-    Continuity follows from continuity of the matrix exponential.
-    The exponentials of $isH$ and $itH$ multiply to $e^{i(s+t)H}$
-    because the two exponents commute. For Hermitian $H$,
-    $(itH)^\dagger=-itH$, so $U_H(t)^\dagger=e^{-itH}$ and
-    $U_H(t)U_H(t)^\dagger=e^0=\Id$.
+    The exponents $isH$ and $itH$ commute, so $U_H(s)U_H(t)=U_H(s+t)$. For $H=H^\dagger$,
+    $U_H(t)^\dagger=e^{-itH}$.
 \end{proof}
 
 \begin{theorem}[Comparison of two Hermitian exponential paths]
@@ -44,11 +41,9 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:unitary_evolution_error}
-    Both paths solve $\dot U=iGU$ with $U(0)=\Id$, for the constant
-    generators $G=M$ and $G=H$. By the Duhamel identity,
-    $U_H(t)^\dagger U_M(t)-\Id=\int_0^tU_H(s)^\dagger\,i(M-H)\,U_M(s)\,ds$,
-    and the integrand has norm $\lVert M-H\rVert$ because the paths are
-    unitary.
+    By the Duhamel identity,
+    $U_H(t)^\dagger U_M(t)-\Id=\int_0^tU_H(s)^\dagger\,i(M-H)\,U_M(s)\,ds$, and the paths are unitary, so the
+    integrand has norm $\lVert M-H\rVert$.
 \end{proof}
 
 \begin{theorem}[Nonscalar exponentials near the identity]
@@ -61,12 +56,8 @@
     $e^{itK}\notin\C\Id$ whenever $0<|t|<\varepsilon$.
 \end{theorem}
 \begin{proof}\leanok
-    Since the common commutant of the matrix units consists of scalar
-    matrices, there is a matrix unit $B$ with $BK-KB\ne0$.
-    Define $f(t)=Be^{itK}-e^{itK}B$. Then $f(0)=0$ and
-    $f'(0)=i(BK-KB)\ne0$. Hence $f(t)/t\to f'(0)$ as $t\to0$ through
-    nonzero values, and $f(t)\ne0$ throughout a sufficiently small
-    punctured neighborhood. A scalar $e^{itK}$ would instead give $f(t)=0$.
+    Some matrix unit $B$ has $BK-KB\ne0$. Then $f(t)=Be^{itK}-e^{itK}B$ has $f(0)=0$ and
+    $f'(0)=i(BK-KB)\ne0$, so $f(t)\ne0$ for small $t\neq0$, while a scalar $e^{itK}$ gives $f(t)=0$.
 \end{proof}
 
 \begin{theorem}[Exponentials of tensor-factor actions]
@@ -87,15 +78,13 @@
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    The continuous homomorphisms $X\mapsto X\otimes\Id$ and
-    $Y\mapsto\Id\otimes Y$ preserve the exponential series, and their images commute:
+    The homomorphisms $X\mapsto X\otimes\Id$ and $Y\mapsto\Id\otimes Y$ preserve the exponential, and
+    their images commute:
     \begin{tnmath}
         \[ e^{X\otimes\Id+\Id\otimes Y} = \tn{ e^X & | \\ | & e^Y } = \tn{ | & e^Y \\ e^X & | } = \tn{ e^X & e^Y }\,. \]
     \end{tnmath}
-    Transposition and adjunction
-    preserve the exponential, and their composition is entrywise
-    conjugation. Finally, $\overline{itH}=-it\overline H$; applying
-    the tensor-sum identity gives (\ref{eq:semigroup_doubled_exponential}).
+    Entrywise conjugation, a transposition after an adjunction, preserves it too, and
+    $\overline{itH}=-it\overline H$.
 \end{proof}
 
 \section{Hermitian derivatives of inner actions}
@@ -143,17 +132,15 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:matrix_unit_conjugator_intertwines}
-    Fix an index $a$. The function
+    For a fixed index $a$,
     \begin{align}
         q(s,t)=\tr\bigl(\alpha_s(E_{aa})\alpha_t(E_{aa})\bigr)
         =(Y_s^{-1}Y_t)_{aa}(Y_t^{-1}Y_s)_{aa}
     \end{align}
-    is continuous on $[0,1]^2$ and equals $1$ on the diagonal. By uniform
-    continuity there is $n$ with $(Y_s^{-1}Y_t)_{aa}\neq0$ whenever
-    $|s-t|\le1/n$. Put $c_k(t)=\min(t,k/n)$ and $P_0(t)=Y_0$, and let $P_{k+1}(t)$
-    be the matrix-unit conjugator of $\alpha_{c_{k+1}(t)}$ and $P_k(t)$. By
-    induction $P_k$ is continuous and $P_k(t)$ is a nonzero multiple of
-    $Y_{c_k(t)}$, since $|c_{k+1}(t)-c_k(t)|\le1/n$. Take $X_t=P_n(t)$.
+    is continuous on $[0,1]^2$ and $1$ on the diagonal, so for some $n$, $(Y_s^{-1}Y_t)_{aa}\neq0$ whenever
+    $|s-t|\le1/n$. Put $c_k(t)=\min(t,k/n)$ and $P_0(t)=Y_0$, and let $P_{k+1}(t)$ be the matrix-unit
+    conjugator of $\alpha_{c_{k+1}(t)}$ and $P_k(t)$. Inductively, $P_k$ is continuous and $P_k(t)$ a nonzero
+    multiple of $Y_{c_k(t)}$. Take $X_t=P_n(t)$.
 \end{proof}
 
 \begin{theorem}[Hermitian generator of a differentiable inner action]
@@ -174,12 +161,8 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:matrix_unit_conjugator_intertwines}
-    Fix an index $a$ and set $X(t)_{ij}=\alpha_t(E_{ja})_{ia}$.
-    This matrix is differentiable and $X(0)=\Id$. Write $Z=X'(0)$ and
-    $\delta(M)=\alpha'_0(M)$. Differentiating
-    $\alpha_t(M)X(t)=X(t)M$ gives $\delta(M)=ZM-MZ$.
-    Preservation of adjoints gives $\delta(M^\dagger)=\delta(M)^\dagger$,
-    hence $[Z+Z^\dagger,M]=0$ for all $M$.
-    Therefore $H=-\frac{i}{2}(Z-Z^\dagger)$ is Hermitian and
-    $i[H,M]=[Z,M]$, which proves (\ref{eq:inner_action_derivative}).
+    For fixed $a$, the matrix $X(t)_{ij}=\alpha_t(E_{ja})_{ia}$ is differentiable with $X(0)=\Id$. Put
+    $Z=X'(0)$ and $\delta=\alpha'_0$. Differentiating $\alpha_t(M)X(t)=X(t)M$ gives $\delta(M)=ZM-MZ$. As
+    $\delta(M^\dagger)=\delta(M)^\dagger$, $[Z+Z^\dagger,M]=0$ for all $M$, so
+    $H=-\frac{i}{2}(Z-Z^\dagger)$ has $i[H,M]=[Z,M]$.
 \end{proof}

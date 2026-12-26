@@ -103,11 +103,8 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     $\mathcal H_X$.
 \end{theorem}
 \begin{proof}\leanok
-    Sums, scalar multiples and adjoints preserve both conditions entrywise,
-    and the identity satisfies them. For a product,
-    $(AB)_{\sigma\tau}=\sum_\rho A_{\sigma\rho}B_{\rho\tau}$; only the $\rho$
-    that agree with $\sigma$ outside $D$ contribute, so the sum runs over
-    $\rho|_D\in X_D$, and each term depends only on the parts on $D$.
+    For products, only $\rho$ that agree with $\sigma$ outside $D$ contribute to
+    $(AB)_{\sigma\tau}=\sum_\rho A_{\sigma\rho}B_{\rho\tau}$, and each term depends only on the parts on $D$.
 \end{proof}
 
 \begin{lemma}[Monotonicity and the full region]
@@ -138,13 +135,9 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    In $(AB)_{\sigma\tau}=\sum_{\rho}A_{\sigma\rho}B_{\rho\tau}$ the factor
-    $A_{\sigma\rho}$ vanishes unless $\rho=\sigma$ outside $D$, and
-    $B_{\rho\tau}$ vanishes unless $\rho=\tau$ on $D$. If $\sigma$ and $\tau$
-    differ outside $D\cup D'$, both products lie in $\mathcal A_{D\cup D'}$ and
-    their entries vanish. Otherwise the single terms of $(AB)_{\sigma\tau}$ and
-    $(BA)_{\sigma\tau}$ are products of equal entries by
-    Definition~\ref{def:sites_supported}.
+    In $(AB)_{\sigma\tau}=\sum_{\rho}A_{\sigma\rho}B_{\rho\tau}$ only the $\rho$ with $\rho=\sigma$ outside
+    $D$ and $\rho=\tau$ on $D$ contributes. If $\sigma$, $\tau$ differ outside $D\cup D'$, both products
+    vanish. Otherwise the factors agree by Definition~\ref{def:sites_supported}.
 \end{proof}
 
 \begin{definition}[Net of local algebras]
@@ -208,11 +201,9 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     $Pc_a=-c_aP$.
 \end{lemma}
 \begin{proof}\leanok
-    Products of Kronecker products are taken mode by mode. If two Kronecker products commute at
-    every mode but one, where they anticommute, the products anticommute. For $a<b$ the factors of
-    $c_a$ and $c_b$ anticommute at $a$, where $\sigma Z=-Z\sigma$, and commute elsewhere. The
-    relation $\sigma\sigma^\dagger+\sigma^\dagger\sigma=1$ and $Z^2=1$ give the second relation for
-    $a=b$.
+    Kronecker products multiply mode by mode. For $a<b$ the factors of $c_a$ and $c_b$ anticommute at $a$,
+    where $\sigma Z=-Z\sigma$, and commute elsewhere. For $a=b$ use
+    $\sigma\sigma^\dagger+\sigma^\dagger\sigma=1$ and $Z^2=1$.
 \end{proof}
 
 \begin{definition}[Even algebras]
@@ -240,10 +231,8 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     number operators are even projections.
 \end{lemma}
 \begin{proof}\leanok
-    For $b\notin D$ the elements $A$ of the algebra of $D$ with $c_bA=PAP\,c_b$ and
-    $c_b^\dagger A=PAP\,c_b^\dagger$ form a $*$-subalgebra: taking adjoints of one identity and
-    conjugating by $P$ gives the other for $A^\dagger$. It contains the generators, which
-    anticommute with $c_b$, $c_b^\dagger$ and $P$. An even $A$ has $PAP=A$.
+    For $b\notin D$ the $A$ with $c_bA=PAP\,c_b$ and $c_b^\dagger A=PAP\,c_b^\dagger$ form a $*$-subalgebra
+    that contains the generators for $D$. An even $A$ has $PAP=A$.
 \end{proof}
 
 \begin{theorem}[Permutations of fermionic modes]
@@ -263,15 +252,10 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     particular the translations of a lattice act on lattice fermions.
 \end{theorem}
 \begin{proof}\leanok
-    For $a\ne b$ put $D=c_a-c_b$ and $W_{ab}=1-D^\dagger D$. The anticommutation relations give
-    $D^2=0$ and $DD^\dagger+D^\dagger D=2$, so $(D^\dagger D)^2=2D^\dagger D$ and $W_{ab}$ is a
-    Hermitian unitary. It is even. Since $c_a$ anticommutes with $D$ and
-    $D^\dagger c_a+c_aD^\dagger=1$, one has $D^\dagger Dc_a=c_aD^\dagger D-D$, and with $DD^\dagger D=2D$
-    this gives $W_{ab}c_a=c_bW_{ab}$. For a third mode $c$, $c_c$ anticommutes with $D$ and
-    $D^\dagger$ and commutes with $W_{ab}$. So $W_{ab}$ implements the exchange of $a$ and $b$, and
-    every permutation is a product of exchanges. Conjugation by $W$ is a $*$-automorphism which maps
-    the generators of the algebra of $D$ to those of the algebra of $s(D)$ and preserves the operators
-    commuting with $P$; the converse is the same statement for $W^\dagger$ and $s^{-1}$.
+    For $a\ne b$ put $D=c_a-c_b$ and $W_{ab}=1-D^\dagger D$. By $D^2=0$ and $DD^\dagger+D^\dagger D=2$ this is an
+    even Hermitian unitary, and $c_aD=-Dc_a$ and $D^\dagger c_a+c_aD^\dagger=1$ give $W_{ab}c_a=c_bW_{ab}$. It
+    commutes with every other $c_c$. Permutations are products of exchanges, and conjugation by $W$ maps the
+    generators for $D$ to those for $s(D)$.
 \end{proof}
 
 \begin{lemma}[Commuting site algebras]
@@ -288,9 +272,8 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     commutes with $\mathcal A_s$ for every $s\in D$ commutes with $\mathcal A(D)$.
 \end{lemma}
 \begin{proof}\leanok
-    The elements commuting with a given one form a subalgebra, which contains $\mathcal A(D)$ once
-    it contains its generators. Applied twice, this gives the commutation for disjoint regions.
-    A larger region has more generators.
+    A commutant is a subalgebra, so it contains $\mathcal A(D)$ once it contains the generators. Apply this
+    twice for disjoint regions.
 \end{proof}
 
 \begin{lemma}[Operators of one site on a tensor product]
@@ -353,9 +336,8 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     invertible, then $K^{-1}\otimes1$ is the inverse of $K\otimes1$, and $\Tr(K\otimes1)=|X_{V\setminus D}|\Tr K$.
 \end{lemma}
 \begin{proof}\leanok
-    The cut is a bijection of index sets, so reindexing along it is a
-    $*$-isomorphism of matrix algebras that preserves the trace; the
-    statements hold for $K\otimes1$ on $\C^{X_D}\otimes\C^{X_{V\setminus D}}$.
+    The cut is a bijection of index sets, so these are the statements for $K\otimes1$ on
+    $\C^{X_D}\otimes\C^{X_{V\setminus D}}$.
 \end{proof}
 
 \begin{theorem}[Supported operators are the placed matrices]
@@ -374,12 +356,10 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     from $D$ is $1\otimes B$ for a matrix $B$ on $\C^{X_{V\setminus D}}$.
 \end{theorem}
 \begin{proof}\leanok
-    The matrix elements of $K\otimes1$ given in
-    Definition~\ref{def:sites_place} satisfy both conditions of
-    Definition~\ref{def:sites_supported}. Conversely, if $\mathcal H_X\neq0$, fix a
-    configuration $\sigma_0$ and put $K_{ab}=A_{(a,\sigma_0|_{V\setminus D}),
-                (b,\sigma_0|_{V\setminus D})}$; the support conditions give
-    $A=K\otimes1$ entrywise. If $\mathcal H_X=0$, then $A=0=0\otimes1$.
+    The matrix elements of $K\otimes1$ (Definition~\ref{def:sites_place}) satisfy the conditions of
+    Definition~\ref{def:sites_supported}. Conversely, fix a configuration $\sigma_0$ and put
+    $K_{ab}=A_{(a,\sigma_0|_{V\setminus D}),(b,\sigma_0|_{V\setminus D})}$; the conditions give
+    $A=K\otimes1$. If $\mathcal H_X=0$, then $A=0$.
 \end{proof}
 
 \begin{theorem}[Supported operators are spanned by product operators]
@@ -399,13 +379,10 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
 \begin{proof}\leanok
     \uses{lem:elementary_finite_tensor_product_algebra, lem:elementary_tensor_power_label_map,
         lem:elementary_tensor_power_partial_isometry}
-    The matrix element of $\bigotimes_vm_v$ at $(\sigma,\tau)$ is
-    $\prod_v(m_v)_{\sigma_v\tau_v}$, and the factors at $v\notin D$ are
-    $\delta_{\sigma_v\tau_v}$, so these operators are supported on $D$.
-    Conversely, by Theorem~\ref{thm:sites_place_range} every supported operator
-    is $K\otimes1=\sum_{a,b\in X_D}K_{ab}\,(E_{ab}\otimes1)$, and the placed
-    matrix unit $E_{ab}\otimes1$ is the product operator with
-    $m_v=E_{a_vb_v}$ for $v\in D$ and $m_v=1$ for $v\notin D$.
+    The matrix element at $(\sigma,\tau)$ is $\prod_v(m_v)_{\sigma_v\tau_v}$, with factors
+    $\delta_{\sigma_v\tau_v}$ at $v\notin D$. Conversely, a supported operator is
+    $K\otimes1=\sum_{a,b\in X_D}K_{ab}\,(E_{ab}\otimes1)$ by Theorem~\ref{thm:sites_place_range}, and
+    $E_{ab}\otimes1$ is the product operator with $m_v=E_{a_vb_v}$ for $v\in D$.
 \end{proof}
 
 \begin{corollary}[Induction over product operators]
@@ -441,13 +418,10 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     $\operatorname{tr}\bigotimes_v\sigma_v$ equals the right side.
 \end{lemma}
 \begin{proof}\leanok
-    Both sides are bilinear in $(A,B)$, so by Corollary~\ref{cor:sites_product_induction}
-    it is enough to take product operators $A=\bigotimes_vm_v$ and
-    $B=\bigotimes_vm'_v$ with $m_v=1$ outside $D$ and $m'_v=1$ outside $D'$. Then both
-    sides are $\prod_v\operatorname{tr}(\sigma_vm_vm'_v)$, since at every site $m_v=1$
-    or $m'_v=1$ and $\operatorname{tr}\sigma_v=1$. Without the normalization, the same
-    computation gives $\prod_v\operatorname{tr}\sigma_v\operatorname{tr}(\sigma_vm_vm'_v)
-        =\prod_v\operatorname{tr}(\sigma_vm_v)\operatorname{tr}(\sigma_vm'_v)$.
+    By Corollary~\ref{cor:sites_product_induction} take $A=\bigotimes_vm_v$ and $B=\bigotimes_vm'_v$ with
+    $m_v=1$ outside $D$ and $m'_v=1$ outside $D'$. At every site one of them is $1$, so
+    $\operatorname{tr}\sigma_v\operatorname{tr}(\sigma_vm_vm'_v)
+    =\operatorname{tr}(\sigma_vm_v)\operatorname{tr}(\sigma_vm'_v)$; multiply over $v$.
 \end{proof}
 
 \begin{lemma}[A nonzero functional at a product of Hermitian matrices]
@@ -460,11 +434,9 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     $p_1,\dots,p_n$ on $\C^d$.
 \end{lemma}
 \begin{proof}\leanok
-    The Hermitian matrices span the matrices on $\C^d$, so they contain a basis
-    $(b_k)_k$. Suppose that $f$ vanishes at every product of Hermitian matrices. The map
-    $(p_i)_i\mapsto f(\bigotimes_ip_i)$ is multilinear and vanishes whenever every $p_i$
-    is one of the $b_k$, so it is zero. Since the product operators span all
-    operators, $f=0$.
+    If $f$ vanishes at all products of Hermitian matrices, the multilinear map
+    $(p_i)_i\mapsto f(\bigotimes_ip_i)$ vanishes on a Hermitian basis of the matrices, hence everywhere.
+    The product operators span, so $f=0$.
 \end{proof}
 
 \begin{lemma}[Product operators across a cut and intertwined placements]
@@ -490,13 +462,10 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:elementary_finite_tensor_product_algebra}
-    The matrix element of $\bigotimes_vm_v$ is the product over $V$ of the on-site
-    elements, which splits into the products over $D$ and over $V\setminus D$. If some $m_v=0$, every element of $\bigotimes_vm_v$ has a zero factor. Otherwise each
-    $m_v$ has a nonzero entry $(m_v)_{a_vb_v}$, and the element of $\bigotimes_vm_v$ at
-    $(a,b)$ is their product. For $m_v=1$ outside $D$ the second
-    factor of the cut is $1$. Finally
-    $(K\otimes1)(m_D\otimes m_{V\setminus D})=Km_D\otimes m_{V\setminus D}$, and a
-    tensor product with a nonzero factor vanishes only if the other factor does.
+    The matrix element is a product over $V$, which splits over $D$ and $V\setminus D$. If every $m_v$ has
+    a nonzero entry $(m_v)_{a_vb_v}$, the element at $(a,b)$ is nonzero. Finally
+    $(K\otimes1)(m_D\otimes m_{V\setminus D})=Km_D\otimes m_{V\setminus D}$, and a tensor product vanishes
+    only if a factor does.
 \end{proof}
 
 \begin{lemma}[Norm and order under placement]
@@ -513,12 +482,9 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     $K\otimes1\geq0$ if and only if $K\geq0$, and likewise for the order.
 \end{lemma}
 \begin{proof}\leanok
-    A $*$-homomorphism of finite-dimensional C*-algebras is contractive, and an
-    injective one is isometric. The tensor product of positive semidefinite
-    matrices is positive semidefinite. If every $X_v$ is nonempty, fix a
-    configuration $y$ of $V\setminus D$: the compression of $K\otimes1$ to the
-    configurations $(a,y)$, $a\in X_D$, is $K$, which gives injectivity and
-    the converse for positivity.
+    A $*$-homomorphism of C*-algebras is contractive, and isometric if injective, and tensor products
+    preserve positive semidefiniteness. Compressing $K\otimes1$ to the configurations $(a,y)$ with $y$
+    fixed gives $K$, hence injectivity and the converse.
 \end{proof}
 
 \begin{lemma}[Placement and the exponential]
@@ -532,9 +498,7 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     $\mathcal A_D$ is closed under the exponential and under $A\mapsto e^{itA}$.
 \end{lemma}
 \begin{proof}\leanok
-    The placement is a continuous unital ring homomorphism, and such a map
-    commutes with the exponential series. An element of $\mathcal A_D$ is some
-    $K\otimes1$, and its exponential is $e^K\otimes1$.
+    The placement is a continuous unital homomorphism, so it commutes with the exponential series.
 \end{proof}
 
 \begin{definition}[Placement into a larger region]
@@ -575,12 +539,9 @@ right. Time runs upwards, so $AB$ is $A$ above $B$. In the pictures of lattices 
     placed on $U$.
 \end{lemma}
 \begin{proof}\leanok
-    Both sides of each identity have the element $K_{\sigma|_R,\tau|_R}$ when $\sigma$
-    and $\tau$ agree outside $R$, and $0$ otherwise: agreeing on $U\setminus R$ and
-    outside $U$ is agreeing outside $R$. The remaining statements are those of
-    Lemmas~\ref{lem:sites_place_hom} and~\ref{lem:sites_place_norm_order} and
-    Theorem~\ref{thm:sites_place_range} for the placement in the system of sites of
-    $U$, since relabelling along a bijection preserves products, adjoints and norms.
+    Agreeing on $U\setminus R$ and outside $U$ is agreeing outside $R$, so both sides have the same
+    elements. The rest is Lemmas~\ref{lem:sites_place_hom} and~\ref{lem:sites_place_norm_order} and
+    Theorem~\ref{thm:sites_place_range} for the sites of $U$.
 \end{proof}
 
 \begin{lemma}[Placement into a larger region is isometric]
@@ -687,16 +648,9 @@ $D$. This section places a matrix between two such systems.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:matrix_l2_contractions, thm:detailed_balance_tensor_norm}
-    The placement is $K$ tensored with the matrix of the identification outside $D$,
-    relabelled along the two cuts. For $Y=X$ that matrix is the identity. Linearity
-    is linearity of the Kronecker product in its first factor, and finite sums follow
-    by induction. The product rule is $(K'\otimes P')(K\otimes P)=K'K\otimes P'P$,
-    where the product of the two identifications is the identification of the
-    composed agreement; the adjoint rule uses that the adjoint of the matrix of a
-    bijection is the matrix of its inverse. The norm of a Kronecker product is at
-    most the product of the norms, the matrix of a bijection is a contraction, and
-    relabelling the coordinates along bijections does not increase the norm; the
-    one-site region is in bijection with the site.
+    Relabelled along the cuts, the placement is $K\otimes P$ with $P$ the matrix of the identification outside
+    $D$. So $(K'\otimes P')(K\otimes P)=K'K\otimes P'P$, the adjoint of $P$ is the matrix of the inverse, and
+    $\lVert P\rVert\le1$. Configurations of $\{v_0\}$ are labels of $v_0$.
 \end{proof}
 
 \begin{lemma}[Placement beside spectators and of product operators]
@@ -721,15 +675,10 @@ $D$. This section places a matrix between two such systems.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:sites_place_between_algebra}
-    Compare matrix elements with the entry formula of
-    Definition~\ref{def:sites_place_between}. In the first statement two
-    configurations of $W\times X$ and $W\times Y$ agree outside $D$ exactly when
-    their $W$-parts agree outside $D$ and their remaining parts agree outside $D$;
-    when the $W$-parts differ somewhere both sides vanish, and otherwise both are
-    the entry of $K$. In the second, the product over $V$ splits into the product
-    over $D$, which is the entry of $\bigotimes_{w\in D}K_w$, and the product over
-    $V\setminus D$ of the entries of the identifications, which is $1$ exactly
-    when the two configurations agree outside $D$.
+    Compare the entries of Definition~\ref{def:sites_place_between}. In the first statement both sides
+    vanish when the $W$-parts differ, and otherwise are the entry of $K$. In the second the product over
+    $D$ is the entry of $\bigotimes_{w\in D}K_w$, and the rest is $1$ exactly when the configurations agree
+    outside $D$.
 \end{proof}
 
 \begin{lemma}[Placement between two systems through a larger region]
@@ -750,13 +699,9 @@ $D$. This section places a matrix between two such systems.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:sites_place_between_algebra}
-    The entry formula and the linear and norm statements are those of
-    Definition~\ref{def:sites_place_between} and
-    Lemma~\ref{lem:sites_place_between_algebra} in the system of the sites of $U$,
-    after relabelling the configurations of $D$ in that system. For the last
-    statement, both sides have the element $K_{\sigma|_D,\tau|_D}$ when $\sigma$ and
-    $\tau$ agree outside $D$, and $0$ otherwise, since agreeing on $U\setminus D$ and
-    outside $U$ is agreeing outside $D$.
+    The first statements are Definition~\ref{def:sites_place_between} and
+    Lemma~\ref{lem:sites_place_between_algebra} for the sites of $U$. For the last, agreeing on
+    $U\setminus D$ and outside $U$ is agreeing outside $D$.
 \end{proof}
 
 \begin{lemma}[Blocking commutes with placement between two systems]
@@ -775,10 +720,8 @@ $D$. This section places a matrix between two such systems.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:sites_block}
-    Two configurations agree at every block outside $D'$ exactly when they agree at
-    every site outside $f^{-1}(D')$, and their parts on $D'$ and on $f^{-1}(D')$
-    correspond; the two placements therefore have the same matrix elements. The
-    case of one block is the case $D'=\{b\}$.
+    Configurations agree at every block outside $D'$ exactly when they agree at every site outside
+    $f^{-1}(D')$, so the two placements have the same elements.
 \end{proof}
 
 \section{Placement along an injection of sites}
@@ -824,10 +767,8 @@ $D$. This section places a matrix between two such systems.
         \psi(g(a))$.
 \end{lemma}
 \begin{proof}\leanok
-    Relabelling along a bijection of configurations is a $*$-isomorphism that preserves
-    the trace and the exponential, so these are the statements of
-    Lemmas~\ref{lem:sites_place_hom} and~\ref{lem:sites_place_exp} and of
-    Definition~\ref{def:sites_place} for the placement on $w(W)$.
+    Relabelling is a trace-preserving $*$-isomorphism, so these are Lemmas~\ref{lem:sites_place_hom}
+    and~\ref{lem:sites_place_exp} and Definition~\ref{def:sites_place} on $w(W)$.
 \end{proof}
 
 \begin{theorem}[Supports of placements along an injection]
@@ -844,12 +785,9 @@ $D$. This section places a matrix between two such systems.
     placed along injections with disjoint images commute.
 \end{theorem}
 \begin{proof}\leanok
-    The first statement is Theorem~\ref{thm:sites_place_range} on $w(W)$, transported along
-    the identification of configurations. For the second, the element
-    $K_{\sigma\circ w,\tau\circ w}$ vanishes when $\sigma\circ w$ and $\tau\circ w$ differ
-    outside $S$, and otherwise depends only on the values on $w(S)$ and on the pattern of
-    coincidences outside. The last statement is
-    Lemma~\ref{lem:sites_supported_commute}.
+    The first statement is Theorem~\ref{thm:sites_place_range} on $w(W)$. For the second,
+    $K_{\sigma\circ w,\tau\circ w}$ vanishes if $\sigma\circ w$, $\tau\circ w$ differ outside $S$, and
+    otherwise depends only on the values on $w(S)$. The last is Lemma~\ref{lem:sites_supported_commute}.
 \end{proof}
 
 \begin{lemma}[Norm and order under placement along an injection]
@@ -883,10 +821,9 @@ $D$. This section places a matrix between two such systems.
     at $w(u)$ and to $1$ outside $w(W)$.
 \end{lemma}
 \begin{proof}\leanok
-    Compare matrix elements. Two configurations agree outside $w(w'(W'))$ exactly when they
-    agree outside $w(W)$ and their restrictions to $W$ agree outside $w'(W')$. For the product
-    operator, split the product over $V$ into the image of $w$ and its complement, where
-    the factors are $\delta_{\sigma_v\tau_v}$.
+    Two configurations agree outside $w(w'(W'))$ exactly when they agree outside $w(W)$ and their
+    restrictions to $W$ agree outside $w'(W')$. For the product operator, the factors outside $w(W)$ are
+    $\delta_{\sigma_v\tau_v}$.
 \end{proof}
 
 \begin{lemma}[Identical sites: permutations and translations]
@@ -908,10 +845,9 @@ $D$. This section places a matrix between two such systems.
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    The matrix element of $P_\pi AP_\pi^*$ at $(\sigma,\tau)$ is that of $A$ at
-    $(\sigma\circ\pi,\tau\circ\pi)$, and $\sigma\circ\pi$ and $\tau\circ\pi$ agree outside
-    $w(W)$ exactly when $\sigma$ and $\tau$ agree outside $\pi(w(W))$. For $P_\rho$, compare
-    the conditions $\tau\circ w=\sigma\circ w\circ\rho$ off and on the image.
+    The element of $P_\pi AP_\pi^*$ at $(\sigma,\tau)$ is that of $A$ at $(\sigma\circ\pi,\tau\circ\pi)$,
+    and these agree outside $w(W)$ exactly when $\sigma,\tau$ agree outside $\pi(w(W))$. For $P_\rho$ compare
+    $\tau\circ w=\sigma\circ w\circ\rho$ off and on the image.
 \end{proof}
 
 \begin{definition}[A matrix at one site]
@@ -946,11 +882,8 @@ $D$. This section places a matrix between two such systems.
     $\sigma$ except at $v$, where it is $b$.
 \end{lemma}
 \begin{proof}\leanok
-    The two operators have the same matrix elements: $p_{\sigma_v\tau_v}$ if $\sigma$ and
-    $\tau$ agree outside $v$, and $0$ otherwise. The product operator has the same matrix
-    elements, since the identity factors force agreement outside $v$, and the action on a
-    vector is the sum of these matrix elements over the configurations that agree with
-    $\sigma$ outside $v$.
+    All three operators have the elements $p_{\sigma_v\tau_v}$ if $\sigma$ and $\tau$ agree outside $v$,
+    and $0$ otherwise. Sum over such $\tau$ for the action on $\psi$.
 \end{proof}
 
 \begin{lemma}[The matrix of an operator of one site]
@@ -1016,27 +949,19 @@ $D$. This section places a matrix between two such systems.
     $\lVert A-E_D(A)\rVert\le2\lVert A-A_0\rVert$ for every $A_0\in\mathcal A_D$.
 \end{theorem}
 \begin{proof}\leanok
-    By~(\ref{eq:sites_region_expectation}), $E_D(A)$ is a multiple of a placed
-    matrix, so it lies in $\mathcal A_D$ by Theorem~\ref{thm:sites_place_range}, and
-    $B,C\in\mathcal A_D$ act on the first wire only:
+    By~(\ref{eq:sites_region_expectation}) and Theorem~\ref{thm:sites_place_range} $E_D(A)$ lies in
+    $\mathcal A_D$, and $B,C\in\mathcal A_D$ act on the first wire only:
     \begin{tnmath}
         \[ E_D(BAC) = \frac1c\;\tn[trace=y_2]{ B & | & | \\ A : wide=2 & & | \\ C & | & | } = \frac1c\;\tn{ B & & & | \\ | & \cap & & | \\ A : wide=2 & & | & | \\ | & \cup & & | \\ C & & & | } = B\,E_D(A)\,C\,. \]
     \end{tnmath}
-    In the coordinates of the cut along $D$, write $W_{yy'}=c^{-1/2}\,
-        (1\otimes\ket{y}\!\bra{y'})$ for configurations $y,y'$ of $V\setminus D$.
-    Then $E_D(A)=\sum_{y,y'}W_{yy'}^*AW_{yy'}$. From
-    Definition~\ref{def:sites_region_expectation},
-    $\Tr_{V\setminus D}(1)=c\cdot1$, so $E_D(1)=1$ when $c\neq0$; when $c=0$
-    the space $\mathcal H_X$ is zero. Hence $\sum_{y,y'}W_{yy'}^*W_{yy'}=1$, and
-    a sum $\sum_pW_p^*AW_p$ with $\sum_pW_p^*W_p=1$ preserves positivity and does
-    not increase the operator norm. The trace of the right side
-    of~(\ref{eq:sites_region_expectation}) is $c^{-1}\cdot c\Tr A$. The operators
-    $W_{yy'}^*$ are Kraus operators of $E_D$: $W_{yy'}^*=W_{y'y}$, so
-    $\sum W_{yy'}W_{yy'}^*=\sum W_{y'y}^*W_{y'y}=1$. Finally, for $A_0\in\mathcal A_D$,
+    In cut coordinates put $W_{yy'}=c^{-1/2}\,(1\otimes\ket{y}\!\bra{y'})$. Then
+    $E_D(A)=\sum_{y,y'}W_{yy'}^*AW_{yy'}$, and $\sum_{y,y'}W_{yy'}^*W_{yy'}=E_D(1)=1$ as
+    $\Tr_{V\setminus D}(1)=c\cdot1$ (Definition~\ref{def:sites_region_expectation}; if $c=0$, then
+    $\mathcal H_X=0$). Hence $E_D$ is completely positive and contractive. It preserves the trace, as
+    $W_{yy'}^*=W_{y'y}$ gives $\sum W_{yy'}W_{yy'}^*=1$. For $A_0\in\mathcal A_D$,
     \begin{align*}
-        A-E_D(A)=(A-A_0)-E_D(A-A_0),
+        A-E_D(A)=(A-A_0)-E_D(A-A_0).
     \end{align*}
-    and both terms have norm at most $\lVert A-A_0\rVert$.
 \end{proof}
 
 \begin{theorem}[Localization error through on-site commutators]
@@ -1054,28 +979,16 @@ $D$. This section places a matrix between two such systems.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:sites_region_expectation, thm:sites_supported_subalgebra}
-    If $\mathcal H_X=0$ both sides are trivial, since $\varepsilon(y)\geq
-        \lVert B\cdot1-1\cdot B\rVert=0$. Otherwise every $X_v$ is nonempty.
-    Enumerate $X_v$ as $\{0,\dots,N_v-1\}$, and for a sign vector
-    $s\in\{\pm1\}^{X_v}$ and $k\in\Z/N_v$ let $T_{s,k}$ map the basis vector
-    $j$ to $s_i\,i$, where $i=j+k$. Each $T_{s,k}$ is unitary, and
+    For $s\in\{\pm1\}^{X_v}$ and $k\in\Z/N_v$ let the unitary $T_{s,k}$ on $X_v=\{0,\dots,N_v-1\}$ map $j$ to
+    $s_i\,i$, $i=j+k$. Then
     \begin{align*}
         \sum_{s,k}(T_{s,k})_{ij}\,\overline{(T_{s,k})_{i'j'}}
         =2^{N_v}\,\delta_{ii'}\,\delta_{jj'}:
     \end{align*}
-    the sum over the signs vanishes unless $i=i'$, and then exactly one
-    translation maps $j$ to $i$. For a family $g=(s_v,k_v)_{v\in V}$ let
-    $W_g$ be the product of the operators $T_{s_v,k_v}$ at the sites outside
-    $K$ and of the identity on $K$. Since products of product operators are
-    formed sitewise, the average of $W_g\,B\,W_g^*$ over all $g$ is, entrywise,
-    a constant multiple of $E_K(B)$, and the constant is $1$ by $E_K(1)=1$.
-    Hence $B-E_K(B)$ is the average of $(BW_g-W_gB)W_g^*$, whose norm is
-    $\lVert BW_g-W_gB\rVert$. Writing $W_g$ as the product of its on-site
-    factors, which are unitaries in $\mathcal A_{\{y\}}$, and using
-    $B(UW)-(UW)B=(BU-UB)W+U(BW-WB)$ repeatedly bounds this by
-    $\sum_{y\notin K}\varepsilon(y)$. This is the argument
-    of~\cite[proof of Lemma~4.1]{OpenAI2026AreaLaw}, there for one local
-    dimension.
+    so for products $W_g$ of these operators at the sites outside $K$, the average of $W_g\,B\,W_g^*$ is
+    $E_K(B)$. Hence $B-E_K(B)$ is the average of $(BW_g-W_gB)W_g^*$, of norm at most
+    $\sum_{y\notin K}\varepsilon(y)$ by $B(UW)-(UW)B=(BU-UB)W+U(BW-WB)$. This
+    is~\cite[proof of Lemma~4.1]{OpenAI2026AreaLaw}, there for one local dimension.
 \end{proof}
 
 \begin{definition}[Localizing expectations]
@@ -1108,14 +1021,11 @@ $D$. This section places a matrix between two such systems.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:sites_region_expectation, thm:sites_region_expectation_localization}
-    The bounds, the traces and the values on $\mathcal A(D)$ are
-    Theorems~\ref{thm:sites_region_expectation}
-    and~\ref{thm:sites_region_expectation_localization}. Let $B$ be supported on $D'$ and
-    $y\notin D\cap D'$. An operator $U$ on the site $y$ commutes with $E_D(B)$: if $y\notin D$
-    because $E_D(B)$ is supported on $D$, and if $y\in D\setminus D'$ because
-    $E_D(B)U=E_D(BU)=E_D(UB)=UE_D(B)$. By the error bound $E_D(B)$ is fixed by the expectation onto
-    $D\cap D'$. An operator supported on $\emptyset$ commutes with every operator, so it is a multiple
-    of the identity.
+    The bounds, traces and values on $\mathcal A(D)$ are Theorems~\ref{thm:sites_region_expectation}
+    and~\ref{thm:sites_region_expectation_localization}. For $B$ supported on $D'$, operators $U$ on a
+    site $y\notin D\cap D'$ commute with $E_D(B)$, for $y\in D$ since
+    $E_D(B)U=E_D(BU)=E_D(UB)=UE_D(B)$. So the expectation onto $D\cap D'$ fixes $E_D(B)$ by the error
+    bound. An operator supported on $\emptyset$ commutes with all, so it is a multiple of the identity.
 \end{proof}
 
 \begin{lemma}[Module property]
@@ -1129,10 +1039,9 @@ $D$. This section places a matrix between two such systems.
     $D\cap D'=\emptyset$, $E_D(CB)=E_D(BC)$.
 \end{lemma}
 \begin{proof}\leanok
-    An element $Z$ of the $*$-algebra $\mathcal A(D)$ with $\Tr(ZC')=0$ for all
-    $C'\in\mathcal A(D)$ vanishes, since $\Tr(ZZ^\dagger)=0$. Both sides of each identity lie in
-    $\mathcal A(D)$ and have the same traces against $C'\in\mathcal A(D)$. In the last case this is
-    $\Tr(CBC')=\Tr(BC'C)=\Tr(BCC')$.
+    Both sides lie in $\mathcal A(D)$ and have the same traces against $C'\in\mathcal A(D)$, in the last
+    case $\Tr(CBC')=\Tr(BC'C)=\Tr(BCC')$. If all these traces of $Z\in\mathcal A(D)$ vanish, then
+    $\Tr(ZZ^\dagger)=0$.
 \end{proof}
 
 \begin{lemma}[Approximation by localizing expectations]
@@ -1178,33 +1087,21 @@ $D$. This section places a matrix between two such systems.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:sites_fermion_net, lem:sites_fermion_car}
-    The first statement is Lemma~\ref{lem:sites_fermion_net}. The Majorana operators are
-    self-adjoint unitaries, two different ones anticommute, and they anticommute with the parity
-    $P$.
+    The net is Lemma~\ref{lem:sites_fermion_net}. The Majorana operators $g$ are self-adjoint unitaries that
+    anticommute with each other and with the parity $P$.
 
-    Let $R$ be a composition of maps $R_g$ over self-adjoint unitaries $g$ in a $*$-algebra
-    $\mathcal S$. If $\lVert C-UBU^*\rVert\le r$ for all unitaries $U\in\mathcal S$, then
-    $\lVert C-R(B)\rVert\le r$, by induction on the number of factors: $C-R_g(A)$ is the mean of
-    $C-A$ and $g(gCg-A)g$, and $gCg$ satisfies the hypothesis as well. With $C=0$ this gives
-    $\lVert R(B)\rVert\le\lVert B\rVert$. With $C=B$ and the Majorana operators of one site $y$ it
-    bounds $\lVert B-R(B)\rVert$ by the largest $\lVert BU-UB\rVert$ over the unitaries $U$ of
-    $\mathcal F(\{y\})$. Telescoping over the sites outside $D$ gives the error bound.
+    A composition $R$ of maps $R_g$ averages conjugations by products of the $g$. So
+    $\lVert R(B)\rVert\le\lVert B\rVert$, and for the $g$ at a site $y$, $\lVert B-R(B)\rVert$ is at most the
+    largest $\lVert BU-UB\rVert$ over unitaries $U$ of $\mathcal F(\{y\})$; telescope over the sites outside $D$.
+    Even operators of $D$ commute with the $g$ outside $D$, so $E_D$ fixes them, and $\Tr(R_g(B)C)=\Tr(BC)$ if $C$
+    commutes with $g$.
 
-    An even operator of $D$ commutes with the Majorana operators outside $D$ and is fixed by $E_D$.
-    If $C$ commutes with $g$, then $\Tr(gBgC)=\Tr(BC)$, so $\Tr(R_g(B)C)=\Tr(BC)$; this gives the
-    traces against $C\in\mathcal A(D)$. The maps $R_g$ commute with the adjoint, and $\mathcal F(\emptyset)=\C1$.
-    It remains to show that $A=E_D(B)$ lies in $\mathcal A(D\cap D')$ for $B\in\mathcal A(D')$. The matrix $R_g(B)$
-    commutes with $g$, and $R_g$ preserves the matrices commuting with $h$ when $gh=\pm hg$. So $A$
-    commutes with $P$ and with $c_b$, $c_b^\dagger$ for all modes $b$ outside $D$. For the modes $b$ of $D$
-    outside $D'$ it does so as well, since $B$ does. All these modes are
-    removed one at a time. Let $b$ be a mode not in a set $M$ of modes, let $A$ belong to the algebra of
-    $M\cup\{b\}$, and let $\mathcal F_M$ be the algebra of $M$. By the
-    anticommutation relations
-    $A=X+Yc_b+Zc_b^\dagger+W(c_bc_b^\dagger-c_b^\dagger c_b)$ with $X,Y,Z,W\in\mathcal F_M$. Write
-    $X'=PXP$, $W'=PWP$ and $q=c_bc_b^\dagger-c_b^\dagger c_b$. Since $A$ commutes with $c_b$ and
-    $c_b^\dagger$,
-    $A=c_bAc_b^\dagger+c_b^\dagger Ac_b=X'-W'q$. Conjugation by $P$ gives $A=X-Wq$, and the first
-    identity applied to this expression gives $A=X'+W'q$. Hence $A=X'\in\mathcal F_M$.
+    Let $B\in\mathcal A(D')$. As $R_g(B)$ commutes with $g$, and $R_g$ preserves the commutant of $h$ when
+    $gh=\pm hg$, $A=E_D(B)$ commutes with $P$ and with $c_b$, $c_b^\dagger$ for $b$ outside $D\cap D'$. Remove
+    these modes one at a time: in the algebra of $M\cup\{b\}$, $A=X+Yc_b+Zc_b^\dagger+Wq$ with
+    $q=c_bc_b^\dagger-c_b^\dagger c_b$ and $X,Y,Z,W\in\mathcal F_M$. Then
+    $A=c_bAc_b^\dagger+c_b^\dagger Ac_b=PXP-PWPq$. Conjugation by $P$ gives $A=X-Wq$, so also $A=PXP+PWPq$, and
+    $A=PXP\in\mathcal F_M$.
 \end{proof}
 
 \begin{corollary}[The commutant of the complement]
@@ -1218,11 +1115,8 @@ $D$. This section places a matrix between two such systems.
 \begin{proof}\leanok
     \uses{lem:sites_supported_commute, lem:sites_supported_mono,
         thm:sites_region_expectation_localization, thm:sites_region_expectation}
-    Operators on disjoint regions commute
-    (Lemma~\ref{lem:sites_supported_commute}). Conversely, if $A$ commutes
-    with $\mathcal A_{V\setminus D}$, it commutes in particular with every
-    unitary supported on a site $y\notin D$, so
-    Theorem~\ref{thm:sites_region_expectation_localization} with
+    One direction is Lemma~\ref{lem:sites_supported_commute}. If $A$ commutes with
+    $\mathcal A_{V\setminus D}$, Theorem~\ref{thm:sites_region_expectation_localization} with
     $\varepsilon=0$ gives $A=E_D(A)\in\mathcal A_D$.
 \end{proof}
 
@@ -1265,12 +1159,8 @@ $D$. This section places a matrix between two such systems.
     every block. For $D$ empty, the configurations of $V\setminus D$ are those of $V$.
 \end{lemma}
 \begin{proof}\leanok
-    The inverse bijection takes a family of configurations of the blocks to the
-    configuration whose value at $v$ is read off the block containing $v$. The sum
-    of products over a product set is the product of the sums. If $w\neq w'$, the
-    bijection is injective, so $w|_{R_b}\neq w'|_{R_b}$ for some block $b$, and the
-    product over the blocks of the indicators of agreement has the factor $0$ at
-    $b$.
+    The inverse bijection reads the value at $v$ off the block containing $v$. A sum of products over a
+    product set is the product of the sums.
 \end{proof}
 
 \section{Products of Kraus families}
@@ -1297,13 +1187,10 @@ $D$. This section places a matrix between two such systems.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:sites_product_span}
-    Product operators multiply sitewise and their adjoints are the products of the
-    adjoints, so
+    Product operators multiply sitewise, so
     $\sum_j(\bigotimes_vK^v_{j_v})^\dagger\bigotimes_vK^v_{j_v}
-        =\sum_j\bigotimes_v(K^v_{j_v})^\dagger K^v_{j_v}$. Entrywise this is a sum over
-    $j\in\prod_v\Omega_v$ of products over $v$, which is the product over $v$ of the sums
-    over $\Omega_v$. If every $E_v$ is $1$, the product operator of the identities is $1$.
-    For two sites,
+    =\sum_j\bigotimes_v(K^v_{j_v})^\dagger K^v_{j_v}$, and a sum of products over $\prod_v\Omega_v$ is the
+    product of the sums. For two sites,
     \begin{tnmath}
         \[ \sum_{\omega,\omega'}\;\tn{ K_\omega^\dagger : blue & K_{\omega'}^\dagger : blue \\ K_\omega : blue & K_{\omega'} : blue } = \tn{ E_1 : gate, red & E_2 : gate, red }\,. \]
     \end{tnmath}
@@ -1352,10 +1239,7 @@ $D$. This section places a matrix between two such systems.
     of the product operators $\bigotimes_{v\in f^{-1}(b)}m_v$.
 \end{theorem}
 \begin{proof}\leanok
-    The entry of $\bigotimes_vm_v$ at a pair of configurations is $\prod_{v\in V}$ of the
-    entries of $m_v$, and $V$ is the disjoint union of the blocks $f^{-1}(b)$, so the product
-    over $V$ is the product over $b$ of the products over $f^{-1}(b)$.
-    For four sites in two blocks,
+    The entry is a product over $V$, the disjoint union of the blocks. For four sites in two blocks,
     \begin{tnmath}
         \[ \tn{ m_1 : gate, yellow & m_2 : gate, yellow & m_3 : gate, yellow & m_4 : gate, yellow } = \tn{ m_1\otimes m_2 : gate, yellow, wide=2 & & m_3\otimes m_4 : gate, yellow, wide=2 & }\,. \]
     \end{tnmath}
@@ -1390,11 +1274,9 @@ $D$. This section places a matrix between two such systems.
     If $K$ is invertible and commutes with $\rho_D$, conjugating an observable
     supported on $D$ by $K\otimes I$ preserves its expectation in $\psi$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Positivity and trace preservation follow from the partial trace.
-    The wire of $D^c$ closes the loop of $\rho_D$ in the expectation. The final
-    assertion follows by cyclicity of the trace.
+\begin{proof}\leanok
+    The partial trace preserves positivity and the trace. The wire of $D^c$ closes the loop of $\rho_D$.
+    The last assertion is cyclicity.
 \end{proof}
 
 \begin{lemma}[Disjoint regions]
@@ -1444,12 +1326,8 @@ $D$. This section places a matrix between two such systems.
     be regions. If $\operatorname{Tr}_{S^c}(A)=\operatorname{Tr}_{S^c}(B)$, then
     $\operatorname{Tr}_{R^c}(A)=\operatorname{Tr}_{R^c}(B)$.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Write $S=R\cup(S\setminus R)$ as a disjoint union. Reindexing the equal
-    regional matrices on $S$ along this equality gives equal regional matrices
-    on $R\cup(S\setminus R)$, and taking the partial trace over $S\setminus R$
-    recovers $\operatorname{Tr}_{R^c}(A)$ and $\operatorname{Tr}_{R^c}(B)$.
+\begin{proof}\leanok
+    The partial trace over $R^c$ is that over $S^c$ followed by that over $S\setminus R$.
 \end{proof}
 
 \begin{theorem}[Regional partial trace on the empty region]
@@ -1460,12 +1338,9 @@ $D$. This section places a matrix between two such systems.
     If $A$ and $B$ are operators on $\C^{X_V}$ with $\tr A=\tr B$, then
     $\operatorname{Tr}_{\emptyset^c}(A)=\operatorname{Tr}_{\emptyset^c}(B)$.
 \end{theorem}
-\begin{proof}
-    \leanok
-    The configuration space $X_\emptyset$ has a single element, so every matrix
-    on $X_\emptyset$ has a single entry equal to its trace. Since regional
-    partial trace preserves the full trace, that unique entry equals $\tr A$
-    for $A$ and $\tr B$ for $B$.
+\begin{proof}\leanok
+    As $X_\emptyset$ has one element, a matrix on it is its trace, and the partial trace preserves the
+    trace.
 \end{proof}
 
 \begin{theorem}[Gram factorization on a prescribed register]
@@ -1476,17 +1351,12 @@ $D$. This section places a matrix between two such systems.
     semidefinite with $\rank A\le|P|$. Then there exists a matrix
     $C\in\C^{B\times P}$ such that $CC^\dagger=A$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:compact_spectral_isometry, lem:coordinate_inclusion}
-    Set $r=\rank A$. By Lemma~\ref{lem:compact_spectral_isometry}, write
-    $A=UGU^\dagger$ with $U\in\C^{B\times r}$ satisfying $U^\dagger U=\Id_r$
-    and $G=\diag(a)$ positive definite. Since $r\le|P|$, choose an injection
-    $e:\Fin{r}\hookrightarrow P$ and let $K\in\C^{P\times r}$ be the coordinate
-    inclusion of Lemma~\ref{lem:coordinate_inclusion}, so $K^\dagger K=\Id_r$.
-    Let $S=\sqrt{G}$ be the positive semidefinite square root of $G$, so
-    $SS^\dagger=S^2=G$, and set $C=USK^\dagger\in\C^{B\times P}$. Then
-    $CC^\dagger=US(K^\dagger K)S^\dagger U^\dagger=UGU^\dagger=A$.
+    By Lemma~\ref{lem:compact_spectral_isometry}, $A=UGU^\dagger$ with $U^\dagger U=\Id_r$, $r=\rank A$,
+    and $G$ positive definite. As $r\le|P|$, Lemma~\ref{lem:coordinate_inclusion} gives
+    $K\in\C^{P\times r}$ with $K^\dagger K=\Id_r$. Put $C=U\sqrt GK^\dagger$; then
+    $CC^\dagger=U\sqrt G(K^\dagger K)\sqrt GU^\dagger=A$.
 \end{proof}
 
 \begin{theorem}[Unit purification on a prescribed register]
@@ -1544,10 +1414,8 @@ $D$. This section places a matrix between two such systems.
     have the same cut rank~\cite{PerezGarcia2007Matrix}.
 \end{lemma}
 \begin{proof}\leanok
-    The rank of a matrix is at most its numbers of rows and of columns, and is zero only
-    for the zero matrix, which is the cut matrix of the zero vector alone. The cut matrix
-    across $V\setminus D$ is the transpose of the cut matrix across $D$ after relabelling
-    rows and columns, and transposition preserves the rank.
+    The rank is at most the number of rows and of columns, and zero only for the zero matrix. The cut
+    matrix across $V\setminus D$ is a relabelled transpose of that across $D$.
 \end{proof}
 
 \begin{lemma}[Cut rank and regional state]
@@ -1587,9 +1455,7 @@ $D$. This section places a matrix between two such systems.
     has across the preimage $f^{-1}(D')$.
 \end{lemma}
 \begin{proof}\leanok
-    The configurations of $D'$ and of its complement are those of $f^{-1}(D')$
-    and of its complement, so the two cut matrices differ by a relabelling of
-    rows and columns.
+    The configurations of $D'$ and of its complement are those of $f^{-1}(D')$ and of its complement.
 \end{proof}
 
 \begin{theorem}[Local operators and the cut rank]
@@ -1611,9 +1477,8 @@ $D$. This section places a matrix between two such systems.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:sites_place_range}
-    The rank of a product is at most the rank of each factor.
-    An operator supported inside $D$ is the placement $K\otimes I$ of a matrix on $D$,
-    and one supported outside $D$ is $I\otimes B$ in cut coordinates.
+    The rank of a product is at most that of each factor. An operator supported inside $D$ is
+    $K\otimes I$, and one outside $D$ is $I\otimes B$.
 \end{proof}
 
 \begin{theorem}[A unitary away from a region]
@@ -1625,14 +1490,13 @@ $D$. This section places a matrix between two such systems.
     $\rho_D$ is the same for $U\psi$ as for $\psi$, for every vector $\psi$
     \cite[Section~10]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:sites-regional-expectations, lem:sites_supported_commute}
-    For every matrix $A$ on $D$, the placement of $A$ commutes with $U$, so
+    Every matrix $A$ on $D$ commutes with $U$, so
     \begin{tnmath}
         \[ \langle U\psi,(A\otimes I)U\psi\rangle = \tn{ \bar\psi : down & \\ | & U^\dagger \\ A & | \\ | & U \\ \psi & } = \tn{ \bar\psi : down & \\ A & | \\ | & U^\dagger \\ | & U \\ \psi & }  = \tn{ \bar\psi : down & \\ A & | \\ \psi & }\,. \]
     \end{tnmath}
-    The two regional states have the same trace pairing with every $A$, hence are equal.
+    These pairings determine the regional state.
 \end{proof}
 
 \begin{theorem}[A unitary polar factor on the same support]
@@ -1644,14 +1508,11 @@ $D$. This section places a matrix between two such systems.
     with $\lVert Ux-y\rVert\le\lVert Dx-y\rVert+\lVert D^*y-x\rVert$ for all
     vectors $x,y$ \cite[Section~2]{OpenAI2026PolynomialPEPS}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:sites_place_range, thm:unitary_polar_correction,
         thm:unitary_polar_spectator}
-    Write $D$ as the placement of an operator $K$ on $S$, take a unitary polar
-    factor $U'$ of $K$, and let $U$ be the placement of $U'$. In cut coordinates
-    $D=K\otimes I$ and $U=U'\otimes I$, and the estimate is the two-sided
-    correction bound for the polar factor tensored with the identity.
+    In cut coordinates $D=K\otimes I$. Take $U=U'\otimes I$ with a unitary polar factor $U'$ of $K$, and
+    use its two-sided correction bound, tensored with the identity.
 \end{proof}
 
 \begin{theorem}[The polar step of the information reset]
@@ -1713,13 +1574,9 @@ $D$. This section places a matrix between two such systems.
     system and $B\in\mathcal A_T$ on the second, then $A\otimes B$, an operator on
     the paired system, lies in $\mathcal A_{S\cup T}$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    The entry of $A\otimes B$ at two paired configurations is the product of the
-    entries of $A$ at their first components and of $B$ at their second
-    components. If the configurations differ at a site outside $S\cup T$, one of the
-    factors vanishes. Otherwise both factors depend only on the values on $S$ and
-    on $T$ and on the pattern of coincidences outside.
+\begin{proof}\leanok
+    The entry is a product of entries of $A$ and $B$. If the configurations differ outside $S\cup T$, one
+    factor vanishes; otherwise both depend only on the values on $S$ and $T$ and the coincidences outside.
 \end{proof}
 
 \begin{lemma}[Conjugation by on-site unitaries]
@@ -1765,11 +1622,9 @@ $D$. This section places a matrix between two such systems.
     a region $D$, the operator moving the content of every site along $\pi$ is
     supported on $D$.
 \end{theorem}
-\begin{proof}
-    \leanok
-    The permutation maps $D$ onto itself. Its matrix entry between $\sigma$ and
-    $\tau$ is $1$ exactly when $\tau=\sigma\circ\pi$; this vanishes when $\sigma$
-    and $\tau$ differ outside $D$, and depends only on the values on $D$ otherwise.
+\begin{proof}\leanok
+    The entry is $1$ exactly when $\tau=\sigma\circ\pi$. This fails if $\sigma$ and $\tau$ differ outside
+    $D$, and otherwise depends only on the values on $D=\pi(D)$.
 \end{proof}
 
 \section{Operator-Schmidt rank two at every cut}
@@ -1793,21 +1648,15 @@ $D$. This section places a matrix between two such systems.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:positive_factors_dimension_two}
-    Let $V_k$ be the span of the blocks of $\rho$ on the sites after the first
-    $k$. Then $V_k\subseteq\MN{d_{k+1}}\otimes V_{k+1}$, and $\dim V_k\le2$
-    for $0<k<N$. More generally, consider a pair $\rho_0,\rho_1\ge0$ in a space
-    whose blocks satisfy these bounds. By
-    Lemma~\ref{lem:positive_factors_dimension_two} there are
-    $\sigma_0,\sigma_1\ge0$ in the space of blocks after the first site,
-    the same for both matrices, and $\tau_{\alpha\beta}\ge0$ with
+    The blocks of $\rho$ after the first $k$ sites span a space $V_k\subseteq\MN{d_{k+1}}\otimes V_{k+1}$, with
+    $\dim V_k\le2$ for $0<k<N$. Start with $\rho_0=\rho$ and $\rho_1=0$. For $\rho_0,\rho_1\ge0$ in $V_k$
+    Lemma~\ref{lem:positive_factors_dimension_two} gives $\sigma_0,\sigma_1\ge0$ in $V_{k+1}$ and
+    $\tau_{\alpha\beta}\ge0$ with
     \begin{tnmath}
         \[ \rho_\alpha = \sum_\beta\tau_{\alpha\beta}\otimes\sigma_\beta = \tn{ \rho : gate, green, wide=4, left=\alpha & & & } = \tn{ \tau : mpo, green, left=\alpha & \sigma : gate, green, wide=3, left & & }\,. \]
     \end{tnmath}
-    Put $\sigma^{[1]}_{\alpha\beta}=\tau_{\alpha\beta}$
-    and apply the induction hypothesis to the pair $\sigma_0,\sigma_1$ on one
-    site less. For a single site take $\sigma^{[1]}_{\alpha0}=\rho_\alpha$ and
-    $\sigma^{[1]}_{\alpha1}=0$. The theorem is the case $\rho_0=\rho$,
-    $\rho_1=0$.
+    Take $\tau$ as the factor of site $k+1$ and continue with $\sigma_0,\sigma_1$. At the last site take
+    $\sigma^{[N]}_{\alpha0}=\rho_\alpha$ and $\sigma^{[N]}_{\alpha1}=0$.
 \end{proof}
 
 \section{Two replicas}
@@ -1845,13 +1694,10 @@ $D$. This section places a matrix between two such systems.
     exchange $F_R$ of the two copies on $V\sqcup V$ is the operator moving the content
     of every site along the relabelling $\pi_R$.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Two configurations of the replicas agree on $S\sqcup S$, or outside it, exactly
-    when their pairings agree on $S$, or outside it. The two conditions on matrix
-    entries defining support therefore correspond, and so do the entries of the two
-    placements. Both exchanges are permutation matrices, and they send a paired
-    configuration to the one with the two entries exchanged at the sites of $R$.
+\begin{proof}\leanok
+    Configurations of the replicas agree on $S\sqcup S$, or outside it, exactly when their pairings agree
+    on $S$, or outside it. Both exchanges are the permutation matrix that exchanges the two entries at the
+    sites of $R$.
 \end{proof}
 
 \begin{theorem}[The exchange of two copies and doubled operators]
@@ -1870,30 +1716,22 @@ $D$. This section places a matrix between two such systems.
     same holds when $S\cap R=\varnothing$, and in general $F_RA_dF_R^*$ is supported on
     $S$ \cite[Section~2]{OpenAI2026PolynomialPEPS}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:sites-replica-pair-transfer, lem:sites_supported_commute,
         thm:hastings_site_permutation_support}
-    The doubled operator is a sum of two paired products of operators supported on $S$,
-    hence supported on $S$. For the conjugation we pass to the two replicas $V\sqcup V$
-    by Theorem~\ref{thm:sites-replica-pair-transfer}, where $F_R$ moves sites along the
-    relabelling $\pi_R$ and $A_d$ is supported on $S\sqcup S$. Since
-    $\pi_R=\pi_{R\cap S}\pi_{R\setminus S}$, and the exchange on $R\setminus S$ is
-    supported on $(R\setminus S)\sqcup(R\setminus S)$, which is disjoint from
-    $S\sqcup S$,
+    Both terms of $A_d$ are supported on $S$. By Theorem~\ref{thm:sites-replica-pair-transfer}, on
+    $V\sqcup V$ the operator $F_R$ moves sites along $\pi_R=\pi_{R\cap S}\pi_{R\setminus S}$. The exchange
+    on $R\setminus S$ is supported away from $S\sqcup S$, so
     \[
         F_{R\setminus S}A_dF_{R\setminus S}^*=A_d,\qquad
         F_RA_dF_R^*=F_{R\cap S}\bigl(F_{R\setminus S}A_dF_{R\setminus S}^*\bigr)
         F_{R\cap S}^*=F_{R\cap S}A_dF_{R\cap S}^* .
     \]
-    Exchanging the copies on the whole support of $A$ swaps the two tensor
-    factors there, and $A$ acts as the identity off $S$: with the two copies of $S$ on
-    two wires,
+    With the two copies of $S$ on two wires,
     \begin{tnmath}
-        \[ F_S(A\otimes1)F_S^* = \tn{ \times & \\ A & | \\ \times & } = \tn{ | & A } = 1\otimes A\,. \]
+        \[ F_S(A\otimes1)F_S^* = \tn{ \times & \\ A & | \\ \times & } = \tn{ | & A } = 1\otimes A\, \]
     \end{tnmath}
-    Likewise $F_S(1\otimes A)F_S^*=A\otimes1$, so $F_SA_dF_S^*=A_d$. If $S\subseteq R$,
-    then $R\cap S=S$, and $F_RA_dF_R^*=A_d$.
+    and likewise $F_S(1\otimes A)F_S^*=A\otimes1$, so $F_SA_dF_S^*=A_d$. This is the case $S\subseteq R$.
 \end{proof}
 
 
@@ -1946,8 +1784,8 @@ Let $G$ be a graph on the finite set of sites $V$ and let $A\subseteq V$ be a re
     $\{u,v\}$ of $\partial A$ with $u\in A$ has $d_G(a,u)\le r$~\cite{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
-    The last site of the path in $A$ before its first site outside $A$ gives the edge,
-    and the initial segment of the path reaches it. Apply this to a shortest path.
+    Take the edge that leaves the last site of the path in $A$ before its first site outside $A$. For the
+    second claim apply this to a shortest path.
 \end{proof}
 
 \begin{lemma}[Degree counts]
@@ -1964,8 +1802,8 @@ Let $G$ be a graph on the finite set of sites $V$ and let $A\subseteq V$ be a re
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:sites_edge_boundary}
-    Every edge of $\partial A$ is incident to a site of $R$, and each site is incident to
-    at most $k$ edges. For the last bound, apply the first to the symmetric difference.
+    Every edge of $\partial A$ is incident to a site of $R$, and a site to at most $k$ edges. For the last
+    bound take the symmetric difference.
 \end{proof}
 
 \begin{definition}[Inner and endpoint boundaries]
@@ -1997,9 +1835,8 @@ Let $G$ be a graph on the finite set of sites $V$ and let $A\subseteq V$ be a re
     size of the inner boundary of $A$, and $2|\partial A|\le k|Z_A|$~\cite{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
-    The inner boundary of $A$ meets every edge of $\partial A$. Applying this to $A$ and to
-    $V\setminus A$, whose edge boundaries agree and whose inner boundaries are disjoint
-    with union $Z_A$, gives the second bound.
+    The inner boundary of $A$ meets every edge of $\partial A$, as does that of $V\setminus A$; they are
+    disjoint with union $Z_A$.
 \end{proof}
 
 \begin{lemma}[Regions without boundary edges]
@@ -2108,10 +1945,8 @@ supports of bounded range on them.
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Take $u<v$ in $X$ with exactly one of them in $D$. Membership in $D$ changes
-    between some consecutive positions $p,p+1$ with $u\le p<v$, and $p$ is a
-    boundary edge. For $x\in X$ the range condition gives $x\le u+R$ and
-    $v\le x+R$, so
+    Let $u<v$ in $X$ with exactly one of them in $D$. Membership in $D$ changes between some $p,p+1$ with
+    $u\le p<v$. For $x\in X$, $x\le u+R$ and $v\le x+R$, so
     \begin{align*}
         p+1-R\le v-R\le x\le u+R\le p+R<p+1+R.
     \end{align*}
@@ -2142,10 +1977,8 @@ supports of bounded range on them.
     path diameter at most $R$.
 \end{lemma}
 \begin{proof}\leanok
-    Each step of a walk changes the position by one, so $d(x,y)\ge\lvert x-y\rvert$, and
-    the walk along consecutive positions has length $\lvert x-y\rvert$. The sphere of
-    radius $r$ about $x$ lies in $\{x-r,x+r\}$, and points of a support of range $R$
-    satisfy $\lvert x-y\rvert\le R$.
+    A step changes the position by one, and the walk along consecutive positions has length
+    $\lvert x-y\rvert$. The sphere of radius $r$ about $x$ lies in $\{x-r,x+r\}$.
 \end{proof}
 
 \begin{lemma}[Balls and separation on the ring]
@@ -2164,9 +1997,8 @@ supports of bounded range on them.
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    A walk of length $\ell$ in the cycle graph moves by $\pm1$ at each step, so its end is
-    its start moved by at most $\ell$; conversely the walk along consecutive sites from $x$
-    to $x+m$ has length $\lvert m\rvert$.
+    A walk moves by $\pm1$ at each step; the walk along consecutive sites from $x$ to $x+m$ has length
+    $\lvert m\rvert$.
 \end{proof}
 
 \begin{lemma}[Balls on the ring]
@@ -2197,11 +2029,9 @@ supports of bounded range on them.
     and about $j$.
 \end{lemma}
 \begin{proof}\leanok
-    For the interval criterion, a site $y=x+m$ with $\lvert m\rvert\le s$ makes $N$ divide
-    $y-x-m$, which lies in $[0,N)$ by the two gap conditions; it is then $0$,
-    contradicting the bounds on the positions. For the last statement take $i=0$,
-    $j=2T+2$ and $k=T+1$, apply the interval criterion three times and
-    Lemma~\ref{lem:dynamics_graph_separated}.
+    If $y=x+m$ with $\lvert m\rvert\le s$, then $N$ divides $y-x-m$, which lies in $[0,N)$ by the gap
+    conditions, so it is $0$, against the bounds on the positions. Finally take $i=0$, $j=2T+2$ and
+    $k=T+1$, with Lemma~\ref{lem:dynamics_graph_separated}.
 \end{proof}
 
 \begin{theorem}[Balls on a blocked ring]
@@ -2364,14 +2194,9 @@ supports of bounded range on them.
     at most $v_R=1+2R(R+1)$ points~\cite{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
-    The first two claims restate the walk condition. Fix $a\in X$. Each step of
-    a walk in $\Lambda$ changes the $\ell^1$ distance in $\Z^2$ by at most one,
-    so every point joined to $a$ by a walk of length at most $R$, in particular
-    every point at graph distance at most $R$ from $a$, lies in the closed
-    $\ell^1$ ball of radius $R$ about $a$. Every point of $X$ is such a point.
-    That ball has $2(R-\lvert x\rvert)+1$ points with first coordinate
-    $a_1+x$, for $\lvert x\rvert\le R$, and these sum to $1+2R(R+1)$. A set
-    embedded injectively in the ball has at most that many points.
+    A step of a walk in $\Lambda$ changes the $\ell^1$ distance by at most one, so $X$ lies in the closed
+    $\ell^1$ ball of radius $R$ about any $a\in X$. This has $2(R-\lvert x\rvert)+1$ points with first
+    coordinate $a_1+x$, for $\lvert x\rvert\le R$, in total $1+2R(R+1)$.
 \end{proof}
 
 \begin{definition}[Oriented edges]
@@ -2438,8 +2263,8 @@ supports of bounded range on them.
     edge of its first endpoint.
 \end{lemma}
 \begin{proof}\leanok
-    In the lexicographic order the first endpoint of a horizontal edge is the
-    left one, and the first endpoint of a vertical edge is the lower one.
+    In the lexicographic order the left endpoint of a horizontal edge and the lower endpoint of a vertical
+    edge come first.
 \end{proof}
 
 \begin{definition}[The rectangle as a domain of the plane]
@@ -2468,9 +2293,8 @@ supports of bounded range on them.
     vertices and edges have distinct regions, and so distinct supports in the domain.
 \end{lemma}
 \begin{proof}\leanok
-    Two vertices are nearest neighbours exactly when their coordinates differ by one in
-    one coordinate and agree in the other. A vertex is the only label with a one-point
-    region, and an edge is determined by its two endpoints.
+    Nearest neighbours differ by one in one coordinate and agree in the other. Endpoints determine an edge,
+    and only vertices have one-point regions.
 \end{proof}
 
 \section{Binary spin parity and even-orbit expectations}
@@ -2505,13 +2329,8 @@ supports of bounded range on them.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:sites_ising_spin_parity_sum}
-    For $i\notin S$, let $e$ be the involution flipping only the $i$-th spin.
-    Since $f$ depends only on $S$, $f(e(s))=f(s)$ for every $s$, while the sign
-    product satisfies $\prod_{j\in V}z(e(s)_j)=-\prod_{j\in V}z(s_j)$.
-    Reindexing~(\ref{eq:sites_spin_parity_sum}) along $e$ gives $-C(f)=C(f)$,
-    whence $C(f)=0$. For a finite sum of such functions, distribute the sign
-    product over the sum, interchange the two finite sums, and apply the
-    single-function statement to each term.
+    Flipping the $i$-th spin, $i\notin S$, preserves $f$ and reverses the sign product
+    $\prod_{j\in V}z(s_j)$, so $C(f)=-C(f)$ by~(\ref{eq:sites_spin_parity_sum}). Finally $C$ is linear.
 \end{proof}
 
 \begin{definition}[Even-orbit expectation]
@@ -2547,15 +2366,10 @@ supports of bounded range on them.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:sites_even_orbit_expectation, def:sites_supported}
-    Since $i\notin D$ and $s_i\neq\bar s_i$, Definition~\ref{def:sites_supported}
-    implies that the two cross entries $A_{s,\bar s}$ and $A_{\bar s,s}$
-    vanish for every $s$. Whenever $x|_D=y|_D$, we also have
-    $\bar x|_D=\bar y|_D$, and every diagonal pair coincides at all sites
-    outside $D$; hence Definition~\ref{def:sites_supported} gives
-    $A_{x,x}=A_{y,y}$ and $A_{\bar x,\bar x}=A_{\bar y,\bar y}$, so
-    $E_A(x)=E_A(y)$ by~(\ref{eq:sites_even_orbit_expectation}). Additivity over
-    finite sums follows by induction on $T$ from linearity of matrix addition
-    and the real part in~(\ref{eq:sites_even_orbit_expectation}).
+    As $i\notin D$ and $s_i\neq\bar s_i$, Definition~\ref{def:sites_supported} gives
+    $A_{s,\bar s}=A_{\bar s,s}=0$, and for $x|_D=y|_D$ also $A_{x,x}=A_{y,y}$ and
+    $A_{\bar x,\bar x}=A_{\bar y,\bar y}$. Insert this in~(\ref{eq:sites_even_orbit_expectation}), which is
+    additive in $A$.
 \end{proof}
 
 \section{Spaces with an infinite basis}
@@ -2660,7 +2474,7 @@ vectors, and the statements below concern complex vector spaces without a chosen
     $f_jx=c_jx$, then $f_1\cdots f_nx=c_1\cdots c_nx$.
 \end{lemma}
 \begin{proof}\leanok
-    Induct on the number of vectors. Subtracting $\chi_a(\theta)$ times the relation from its
-    image under $T_\theta$ removes $m_a$ and multiplies $m_i$ by $\chi_i(\theta)-\chi_a(\theta)$,
-    which is nonzero for a suitable $\theta$. The second statement is an induction on $n$.
+    Induct on the number of vectors. Subtracting $\chi_a(\theta)$ times the relation from its image under
+    $T_\theta$ removes $m_a$ and multiplies $m_i$ by $\chi_i(\theta)-\chi_a(\theta)$, nonzero for a
+    suitable $\theta$.
 \end{proof}

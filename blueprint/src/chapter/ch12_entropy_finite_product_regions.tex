@@ -22,11 +22,9 @@ Definition~\ref{def:finite_product_regional_entropy}.
 \begin{proof}\leanok
     \uses{thm:finite_product_entropy_complement,
         thm:finite_product_entropy_subadditivity, thm:entropy_le_log_rank}
-    The complement of $R$ is the disjoint union of $(R\cup T)^c$ and $T$.
-    Subadditivity and the equality of complementary entropies give
-    $S_\psi(R)=S_\psi(R^c)\le S_\psi((R\cup T)^c)+S_\psi(T)
-    =S_\psi(R\cup T)+S_\psi(T)$. The reduction to $R$ is a density matrix on
-    $\mathcal H_R$, whose entropy is at most $\log\dim\mathcal H_R$.
+    As $R^c=(R\cup T)^c\mathbin{\dot\cup}T$, subadditivity and complementary entropies give
+    $S_\psi(R)=S_\psi(R^c)\le S_\psi((R\cup T)^c)+S_\psi(T)=S_\psi(R\cup T)+S_\psi(T)$. The dimension bound holds for
+    every density matrix.
 \end{proof}
 
 \begin{theorem}[Regions of zero entropy]
@@ -45,13 +43,9 @@ Definition~\ref{def:finite_product_regional_entropy}.
 \begin{proof}\leanok
     \uses{thm:finite_product_araki_lieb, thm:finite_product_entropy_subadditivity,
         thm:finite_product_entropy_submodular}
-    The Araki--Lieb inequality applied to $X$ and $P\setminus X$ in both orders
-    gives the first identity. For the second, subadditivity gives
-    $S_\psi(X\cup Y)\le S_\psi(X)+S_\psi(Y)$; submodularity for $P$ and $X\cup Y$,
-    whose intersection is $X$ and whose union is $Y\cup P$, together with the
-    Araki--Lieb inequality for $Y$ and $P$, gives the reverse inequality. Write
-    $A\mathbin{\triangle} P=(P\setminus(A\cap P))\cup(A\setminus P)$ and
-    $A=(A\cap P)\cup(A\setminus P)$ and apply both identities.
+    The first identity is the Araki--Lieb inequality in both orders. In the second, $\le$ is subadditivity, and $\ge$
+    submodularity for $P,X\cup Y$ with the Araki--Lieb inequality for $Y,P$. Apply both to
+    $A\mathbin{\triangle} P=(P\setminus(A\cap P))\cup(A\setminus P)$ and $A=(A\cap P)\cup(A\setminus P)$.
 \end{proof}
 
 \begin{theorem}[Trace distance of pure states and of their reductions]
@@ -100,15 +94,11 @@ Definition~\ref{def:finite_product_regional_entropy}.
     \uses{cor:entropy_mutual_information_continuity,
         thm:finite_product_reduced_trace_distance, thm:sites-regional-unitary,
         thm:finite_product_information_discarding}
-    The first bound is the continuity of mutual information in the dimension of
-    $X$ alone, together with
-    Theorem~\ref{thm:finite_product_reduced_trace_distance} applied to the
-    reduction to $X\cup J$. By Theorem~\ref{thm:sites-regional-unitary}, $U$ changes
-    none of the reductions to $X$, $J$ and $X\cup J$, so
-    $I_\varphi(X:J)=I_{U\varphi}(X:J)$, and $U\varphi$ is a unit vector. Under the
-    polynomial assumptions the bound is at most
-    $8\sqrt{C_1}(1+C_2)n^{2-K/4}\le8\sqrt{C_1}(1+C_2)n^{-M}$, and discarding part
-    of $X$ does not increase the mutual information.
+    The first bound is the continuity of mutual information in the dimension of $X$ alone, with
+    Theorem~\ref{thm:finite_product_reduced_trace_distance} for $X\cup J$. By
+    Theorem~\ref{thm:sites-regional-unitary}, $U$ changes none of the reductions, so
+    $I_\varphi(X:J)=I_{U\varphi}(X:J)$. The polynomial assumptions bound this by
+    $8\sqrt{C_1}(1+C_2)n^{2-K/4}\le8\sqrt{C_1}(1+C_2)n^{-M}$, and $I_\varphi(X':J)\le I_\varphi(X:J)$.
 \end{proof}
 
 \begin{theorem}[Regional entropies of a product over two systems of sites]
@@ -144,14 +134,12 @@ Definition~\ref{def:finite_product_regional_entropy}.
     \begin{tnmath}
         \[ \rho^{f\otimes g}_{R\sqcup T} = \tn[trace=y_{2,4}]{ f : up_1=R & & g : up_1=T & \\ \bar f : down & & \bar g : down & } = \rho^f_R\otimes\rho^g_T. \]
     \end{tnmath}
-    With $R$ and $T$ empty all lines are closed, and this is $\lVert f\otimes g\rVert^2=\lVert f\rVert^2\lVert g\rVert^2$.
-    The entropy of a Kronecker product of density matrices is the sum of their
-    entropies, which gives the entropy identity. The empty region of a unit vector
-    has entropy zero, so with $T=\emptyset$
+    For $R=T=\emptyset$ this is $\lVert f\otimes g\rVert^2=\lVert f\rVert^2\lVert g\rVert^2$. Entropies of Kronecker
+    products of density matrices add, and the empty region has entropy zero, so
     \begin{align*}
         I_{f\otimes g}(R:T')=S_f(R)+S_f(T')-S_f(R\cup T')=I_f(R:T'),
     \end{align*}
-    and with $R\sqcup\emptyset$ and $\emptyset\sqcup T$
+    and
     \begin{align*}
         I_{f\otimes g}(T:R)=S_g(T)+S_f(R)-\bigl(S_f(R)+S_g(T)\bigr)=0 .
     \end{align*}
@@ -173,9 +161,7 @@ Definition~\ref{def:finite_product_regional_entropy}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:sites-regional-relabel, thm:finite_product_sum_sites}
-    The vector $F_R(\Omega\otimes\Omega)$ is $\Omega\otimes\Omega$ relabelled along the
-    exchange, so the entropy of a region is that of its image. The first copy of
-    $R_0$ goes to the second copy, the first copy of $C_0$ stays, and their union goes
-    to $C_0\sqcup R_0$. By Theorem~\ref{thm:finite_product_sum_sites} the three
-    entropies are $S_\Omega(R_0)$, $S_\Omega(C_0)$ and $S_\Omega(C_0)+S_\Omega(R_0)$.
+    The exchange maps the first copy of $R_0$ to the second and fixes that of $C_0$, so by
+    Theorem~\ref{thm:finite_product_sum_sites} the three entropies are $S_\Omega(R_0)$, $S_\Omega(C_0)$ and
+    $S_\Omega(C_0)+S_\Omega(R_0)$.
 \end{proof}

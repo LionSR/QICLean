@@ -88,13 +88,8 @@ matrices.
     entrywise bounds.
 \end{theorem}
 \begin{proof}\leanok
-    Entrywise bounds on products, Gram matrices, and traces follow from the
-    triangle inequality over finite sums. Gershgorin's theorem bounds the
-    minimum eigenvalue of a Hermitian matrix from its diagonal and off-diagonal
-    entry bounds, and $M+\varepsilon I\ge0$ is equivalent to
-    $-\varepsilon\le\lambda_{\min}(M)$. The slack-matrix reformulation of
-    $\|\Phi_Z(\sigma)-X\|_1\le\eta$ follows directly from
-    Lemma~\ref{lem:boundary_trace_norm_algebra}.
+    Use the triangle inequality and Gershgorin's theorem for the least eigenvalue; $M+\varepsilon I\ge0$ means
+    $-\varepsilon\le\lambda_{\min}(M)$. For the slack matrices use Lemma~\ref{lem:boundary_trace_norm_algebra}.
 \end{proof}
 
 \begin{theorem}[SDP minimization, finite nets and semidefinite repair]
@@ -158,15 +153,9 @@ matrices.
     with explicitly controlled energy and boundary-contraction tolerances.
 \end{theorem}
 \begin{proof}\leanok
-    Compactness of the set of density matrices together with continuity of
-    $\Phi_Z$ and the energy functional yields existence of an exact
-    minimizer. Given an approximately semidefinite Hermitian matrix $\sigma$
-    with $\lambda_{\min}(\sigma)\ge-\varepsilon$, replacing $\sigma$ by its
-    positive part (or shifting by $\varepsilon I$) and renormalizing produces
-    a density matrix at trace-norm distance $O(n\varepsilon)$ plus the trace
-    defect; applying the same repair to the slack pair $(P,N)$ yields exact
-    positive semidefinite matrices with controlled trace sum and boundary
-    residual.
+    A minimizer exists by compactness. If $\lambda_{\min}(\sigma)\ge-\varepsilon$, the normalized positive part
+    of $\sigma$ (or $\sigma+\varepsilon I$) is a density matrix at trace-norm distance $O(n\varepsilon)$ plus the
+    trace defect. Repair $(P,N)$ in the same way.
 \end{proof}
 
 \begin{theorem}[All-spectral approximate SDP certificates and density recovery]
@@ -188,8 +177,6 @@ matrices.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:compressed_boundary_sdp_repair}
-    Exact feasibility gives zero spectral, trace, residual, and objective
-    defects. Density recovery applies the semidefinite-repair estimates of
-    Theorem~\ref{thm:compressed_boundary_sdp_repair} simultaneously to the
-    primary matrix $\sigma$ and the slack pair $(P,N)$.
+    Exact feasibility has zero defects. For the recovery apply
+    Theorem~\ref{thm:compressed_boundary_sdp_repair} to $\sigma$ and to $(P,N)$.
 \end{proof}

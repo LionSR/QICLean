@@ -26,12 +26,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Split the sum successively at $b+2\ell$, $b$, $a+2\ell$ and $a$.
-    The inequalities on the endpoints give the complementary lengths
-    in~(\ref{eq:chain_two_window_sum}). For a finite array, extend $f$ by zero
-    outside its domain and reindex each interval by its finite length.
-    Each shifted index is less than $N$, so the extension agrees with $f$
-    in every summand.
+    Split the sum successively at $b+2\ell$, $b$, $a+2\ell$ and $a$. A finite array is extended by zero;
+    all indices are less than $N$.
 \end{proof}
 
 \begin{lemma}[Two windows and three intervals of nearest-neighbour terms]
@@ -57,9 +53,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Partition the indices into the left interval, the first window,
-    the middle interval, the second window and the right interval,
-    and sum in each part. This keeps the original alphabet
+    The five sums partition the indices into intervals, with the original alphabet
     of~\cite[eq:H-mid-cut, lines 810--821]{Arad2016RigorousRG}.
 \end{proof}
 
@@ -95,17 +89,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    For every $\alpha:I\to\mathbb N$,
-    $\alpha(u)+\alpha(v)\le\sum_{a\in I}\alpha(a)$,
-    proving the empty case.
-    When the total is $m+i+j$, restricting to $I\setminus\{u,v\}$
-    is a bijection between $\mathcal F_{m+i+j,i,j}$ and the
-    nonnegative integer functions on $s+1$ labels whose sum is $m$.
-    Its inverse reinserts $i$ at $u$ and $j$ at $v$.
-    Identifying these functions with multisets of cardinality $m$
-    gives $\binom{m+s}{s}$.
-    When $i+j\le r$, substituting $m=r-i-j$
-    gives~(\ref{eq:chain_fixed_frequency_count}).
+    Since $\alpha(u)+\alpha(v)\le\sum_{a\in I}\alpha(a)$, the set is empty for $r<i+j$. For $r=m+i+j$,
+    restriction to $I\setminus\{u,v\}$ is a bijection onto the functions on $s+1$ labels with sum $m$,
+    that is, the multisets of cardinality $m$; there are $\binom{m+s}{s}$.
 \end{proof}
 
 \begin{lemma}[Uniform bound for frequency slices]
@@ -124,16 +110,13 @@
 
 \begin{proof}\leanok
     \uses{thm:chain_two_fixed_frequencies}
-    If $r<i+j$, the set is empty. Otherwise put $m=r-i-j$.
-    The exact count in~(\ref{eq:chain_fixed_frequency_count}) and the
-    elementary binomial estimate give
+    If $r<i+j$, the set is empty. Otherwise, with $m=r-i-j$,
+    (\ref{eq:chain_fixed_frequency_count}) gives
     \begin{align}
         |\mathcal F_{r,i,j}|=\binom{m+s}{s}
          & \le (m+1)^s\le(r+1)^s.
         \label{eq:chain_frequency_binomial_bound}
     \end{align}
-    Combining~(\ref{eq:chain_frequency_binomial_bound}) with the empty case
-    proves~(\ref{eq:chain_fixed_frequency_uniform_bound}).
 \end{proof}
 
 \begin{lemma}[Frequency slices through a prescribed degree]
@@ -189,18 +172,16 @@ $k,d,\ell,b$, write
 \end{lemma}
 
 \begin{proof}\leanok
-    For $r\le k$ and $i\le b\le k$, the elementary binomial estimate gives
+    For $r\le k$ and $i\le b\le k$,
     \begin{align}
         \binom{r+i+1}{2i+1}
          & \le (r+i+1)^{2i+1}
-        \le\bigl(2(k+1)\bigr)^{2b+1}.
+        \le\bigl(2(k+1)\bigr)^{2b+1}
         \label{eq:chain_two_window_gap_bound}
     \end{align}
-    Apply~(\ref{eq:chain_two_window_gap_bound}) to both binomials.
-    Also $(r+1)^{4\ell}\le(k+1)^{4\ell}$ and
-    $d^{2(i+j)+4\ell}\le d^{4b+4\ell}$, since $d\ge1$.
-    There are $(k+1)(b+1)^2$ triples. Multiplying by this number and by
-    $(2\ell)^2$ gives the product~(\ref{eq:chain_two_window_count_factor}).
+    and the same for $j$. Also $(r+1)^{4\ell}\le(k+1)^{4\ell}$ and
+    $d^{2(i+j)+4\ell}\le d^{4b+4\ell}$, and there are $(k+1)(b+1)^2$ triples. The product
+    is~(\ref{eq:chain_two_window_count_factor}).
 \end{proof}
 
 \begin{lemma}[An explicit bound for the counting product]
@@ -268,28 +249,16 @@ $k,d,\ell,b$, write
 
 \begin{proof}\leanok
     \uses{def:two_marker_ordinary_labels,def:full_word_coefficient}
-    The distinguished labels are distinct, so $\mathcal O=\mathcal O_{u,v}$
-    has $4\ell+1$ members. Put $G=\{0,\ldots,K\}^{\mathcal O}$.
-    The nodes $0,\ldots,K$ are distinct, so the Vandermonde matrix
-    $V_{s,t}=s^t$ is invertible. For $\alpha,g\in G$, define
-    $E_{g,\alpha}=\prod_{a\in\mathcal O}g(a)^{\alpha(a)}$ and
-    $R_{\alpha,g}=\prod_{a\in\mathcal O}(V^{-1})_{\alpha(a),g(a)}$; then
-    $\sum_{g\in G}R_{\alpha,g}E_{g,\beta}=\delta_{\alpha,\beta}$.
-    Take $z_g:I\to\C$ to agree with $g$ on $\mathcal O$ and to vanish
-    elsewhere.
-
-    Fix $i,j,\mu$. For $\alpha\in G$, let $\nu_{i,j,\alpha}$ be the
-    full count vector obtained by assigning $i$ at $u$, $j$ at $v$, and
-    $\alpha(a)$ at each ordinary label $a$, and put
+    Interpolate on the grid $G=\{0,\ldots,K\}^{\mathcal O}$, $\mathcal O=\mathcal O_{u,v}$, with $|G|=N$ points.
+    With the invertible Vandermonde matrix $V_{s,t}=s^t$ and
+    $R_{\alpha,g}=\prod_{a\in\mathcal O}(V^{-1})_{\alpha(a),g(a)}$,
+    \[ \sum_{g\in G}R_{\alpha,g}\prod_{a\in\mathcal O}g(a)^{\beta(a)}=\delta_{\alpha,\beta}
+    \qquad(\alpha,\beta\in G). \]
+    For $r\le K$ every count vector of the slice is $i$ at $u$, $j$ at $v$ and some $\alpha\in G$ on $\mathcal O$;
+    call it $\nu_{i,j,\alpha}$. Let $z_g$ be $g$ on $\mathcal O$ and zero elsewhere. Then
+    $[x^iy^j](D_g+yH_v+xH_u)^r$ is the sum of the $\mathcal W_{H,r}(\nu_{i,j,\alpha})$ with weights
+    $\prod_{a\in\mathcal O}g(a)^{\alpha(a)}$; sum over $g$ with
     $\gamma_g=\sum_{\alpha\in G}\mu(\nu_{i,j,\alpha})R_{\alpha,g}$.
-    For $r\le K$ every ordinary coordinate of a count vector in the slice is
-    at most $K$, so restriction to the ordinary labels identifies the slice
-    with a subset of $G$, and every slice sum is a zero-extended sum over $G$.
-    Substituting the recovery identity and exchanging the finite sums gives
-    recovery with the weights $\gamma_g$. The counted-word identity identifies
-    each evaluated ordinary monomial sum with $[x^iy^j](D_g+yH_v+xH_u)^r$,
-    preserving the order of the factors. The box has exactly $N$ elements;
-    reindexing it by $0\le t<N$ gives~(\ref{eq:two_window_common_scalar_recovery}).
 \end{proof}
 
 \begin{definition}[Crossing positions and low frequencies]
@@ -370,23 +339,11 @@ $k,d,\ell,b$, write
         thm:two_window_common_scalar_recovery,
         def:full_word_coefficient, def:two_marker_ordinary_labels,
         def:crossing_frequency_index, def:two_marker_coefficient}
-    Theorem~\ref{thm:two_window_common_cutoff_partition} chooses one selector
-    on the frequency vectors of each window before $H$ and all degrees $r\le k$,
-    so that every frequency vector of total $r\le k$ has selected counts at
-    most $\lfloor k/(2\ell)\rfloor$. For $\nu=(p,s,i,j)$, take the scalar mask
-    equal to $1$ when the two selectors choose $L_p$ and $R_s$ and $0$
-    otherwise. Theorem~\ref{thm:frequency_bin_weighted_slice} rewrites each
-    selected bin as the full-frequency slice with counts $i,j$ weighted by this
-    mask, and Lemma~\ref{thm:two_window_common_scalar_recovery} supplies
-    $z_{\nu,t}$ and $\gamma_{\nu,t}$ before $H$ and all degrees $r\le k$.
-
-    Partition each power into these bins, reindex the window labels and bounded
-    counts by~(\ref{eq:crossing_frequency_index}), and replace each masked
-    slice by~(\ref{eq:two_window_common_scalar_recovery}). Multiplying by
-    $c_r$ and interchanging the finite degree and sample sums
-    yields~(\ref{eq:global_two_window_recovery})
-    with~(\ref{eq:global_two_window_ordinary_sum}). All ordered products are
-    preserved.
+    Theorem~\ref{thm:two_window_common_cutoff_partition} chooses, before $H$ and $r\le k$, one selector for each
+    window, with selected counts at most $\lfloor k/(2\ell)\rfloor$. The bin $(p,s,i,j)$
+    of~(\ref{eq:crossing_frequency_index}) is the slice with counts $i,j$, weighted by $1$ where the selectors
+    choose $L_p$ and $R_s$, by $0$ elsewhere (Theorem~\ref{thm:frequency_bin_weighted_slice}). Apply
+    Lemma~\ref{thm:two_window_common_scalar_recovery} to each and sum over $r$ with $c_r$.
 \end{proof}
 
 \begin{definition}[Polynomially bounded functions]
@@ -515,11 +472,10 @@ $k,d,\ell,b$, write
 \end{lemma}
 
 \begin{proof}\leanok
-    The first threshold is obtained by raising $C/\eta\le x^{b-a}$ to the
-    power $1/(b-a)$. The second uses $\log x\le x^\varepsilon/\varepsilon$ with
-    $\varepsilon=a/(2(k+1))$ and the first threshold at exponent $a/2$. The
-    third reduces to the second, rounding $L$ up. The fourth compares $x^s$ with
-    the Taylor term $(cx^\theta)^m/m!$ of the exponential, $m=\lfloor s/\theta\rfloor+1$.
+    The first is $C/\eta\le x^{b-a}$. The second follows from it, at exponent $a/2$, by
+    $\log x\le x^\varepsilon/\varepsilon$ with $\varepsilon=a/(2(k+1))$, and the third from the second,
+    rounding $L$ up. The fourth compares $x^s$ with the Taylor term $(cx^\theta)^m/m!$ of the
+    exponential, $m=\lfloor s/\theta\rfloor+1$.
 \end{proof}
 
 \begin{lemma}[Elementary monotonicity and ceiling bounds]

@@ -32,11 +32,9 @@ If $z>0$, then $\|\psi_E\|=1$ and
    =z^{-1}P_E\rho_XP_E.
 \end{align}
 \end{theorem}
-\begin{proof}
-\leanok
-The canonical decomposition into configurations on $X$ and $X^c$ is an isometry.
-The claims follow from the normalization and first marginal of the selected
-bipartite vector in these coordinates.
+\begin{proof}\leanok
+    In the isometric decomposition into configurations on $X$ and $X^c$, these are the norm and first marginal of the
+    selected bipartite vector.
 \end{proof}
 
 \begin{theorem}[Marginal estimates on every disjoint physical region]
@@ -56,9 +54,7 @@ If also $\|\psi\|=1$, then
 These are the disjoint-region estimates of
 \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-Split $X^c$ into $B$ and $(X\cup B)^c$. In these coordinates $\psi_E$ is the three-factor selected vector, and
-tracing out $X$ and $(X\cup B)^c$ gives $\rho_{\psi_E,B}$. Apply the three-factor positive-semidefinite and
-entropy inequalities.
+\begin{proof}\leanok
+    Split $X^c$ into $B$ and $(X\cup B)^c$. Then $\rho_{\psi_E,B}$ is a marginal of the three-factor selected vector;
+    apply its positive-semidefinite and entropy inequalities.
 \end{proof}

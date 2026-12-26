@@ -54,17 +54,13 @@ of~\cite[lines 1010--1024]{Arad2016RigorousRG}.
         \label{eq:weighted_range_sylvester}
     \end{align}
 \end{theorem}
-\begin{proof}
-    \leanok
-    The commutations in~(\ref{eq:weighted_range_commutations}) imply that
-    $X+Y$ preserves $G$ and $X$ preserves $U$. The ranges of $WQ$, $J$
-    and $L$ lie in $U$. Before restriction, associativity, idempotence and the commutations give
+\begin{proof}\leanok
+    By~(\ref{eq:weighted_range_commutations}), $X+Y$ preserves $G$, $X$ preserves $U$, and
     \begin{align}
         X(WQR)-(WQR)(X+Y)=-J(WQR)-LR.
         \label{eq:weighted_ambient_sylvester}
     \end{align}
-    Since $R$ fixes $G$, restricting~(\ref{eq:weighted_ambient_sylvester})
-    yields~(\ref{eq:weighted_range_sylvester}).
+    The ranges of $WQ$, $J$ and $L$ lie in $U$. Restrict to $G$, where $R$ is the identity.
 \end{proof}
 
 \begin{theorem}[A lower quadratic bound on the projection range]

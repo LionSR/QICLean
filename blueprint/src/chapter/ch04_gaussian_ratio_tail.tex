@@ -25,13 +25,10 @@ that $\mathbb E\lvert g_i\rvert^2=1$.
     In particular $\mathbb E\exp(c\lvert g_i\rvert^2)=1/(1-c)$ for $c<1$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Write $\lvert g_i\rvert^2=(x_i^2+y_i^2)/2$. The exponential factors into
-    one factor for each of the $2q$ independent real coordinates, and for a
-    standard real Gaussian $t$ and $b<1/2$ the Gaussian integral gives
-    $\mathbb E e^{bt^2}=(1-2b)^{-1/2}$. With $b=c_i/2$ the two factors of the
-    $i$-th coordinate multiply to $1/(1-c_i)$.
+\begin{proof}\leanok
+    As $\lvert g_i\rvert^2=(x_i^2+y_i^2)/2$, the expectation is a product over $2q$ independent real
+    coordinates. For a standard real Gaussian $t$ and $b<1/2$, $\mathbb E e^{bt^2}=(1-2b)^{-1/2}$; take
+    $b=c_i/2$.
 \end{proof}
 
 \begin{theorem}[Lower tail of the coordinate ratio]
@@ -47,17 +44,13 @@ that $\mathbb E\lvert g_i\rvert^2=1$.
     \]
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Put $a=s/(2q)\le1/2$ and $w_i=1-a$ for $i\in A$, $w_i=-a$ otherwise. The
-    event is $Z\le0$ for $Z=\sum_iw_i\lvert g_i\rvert^2$, so Markov's
-    inequality for $e^{-Z/2}$ and the exponential moments above bound its
-    probability by $\prod_i(1+w_i/2)^{-1}$. Each factor $u$ satisfies
-    $u\le e^{u-1}$, so the probability is at most $e^E$ with
+\begin{proof}\leanok
+    Put $a=s/(2q)$ and $w_i=1-a$ for $i\in A$, $w_i=-a$ otherwise. The event is $Z\le0$ for
+    $Z=\sum_iw_i\lvert g_i\rvert^2$. By Markov's inequality for $e^{-Z/2}$ and
+    Theorem~\ref{thm:complex_gaussian_norm_sq_mgf} its probability is at most
+    $\prod_i(1+w_i/2)^{-1}\le e^E$, as $u\le e^{u-1}$, with
     \[
         E=-s\,\frac{2q-s}{6q-s}+(q-s)\frac{s}{4q-s}.
     \]
-    For $0<s\le q$, the inequality $E\le-s/16$ is equivalent, after
-    multiplying by $16(6q-s)(4q-s)/s>0$, to $s^2-26qs-8q^2\le0$, which holds
-    since $s\le q$. For $s=0$ both sides of the claim are trivial.
+    For $0<s\le q$, $E\le-s/16$ is equivalent to $s^2-26qs-8q^2\le0$, which holds. For $s=0$ the bound is $1$.
 \end{proof}

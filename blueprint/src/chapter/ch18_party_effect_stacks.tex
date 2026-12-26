@@ -85,14 +85,10 @@ the upper one owned by $p$ and the lower one by $q$.
 
 \begin{proof}\leanok
     \uses{thm:party_op_frame, def:party_relabel, thm:party_word_op}
-    The operator of a composition is the product of the operators; the two
-    relabellings are the permutation matrices of the identifications of bases, and
-    the framed circuit has the operator $1\otimes\mathrm{op}(c)$ by
-    Theorem~\ref{thm:party_op_frame}. Comparing entries gives the first identity,
-    and the second is its case $A=\alpha^n$, $B=\beta^n$. The operator of the pair
-    source is the preparation $x\mapsto\eta\otimes x$; both sides of the last
-    identity have the entry $\eta_{(a,b)}\,\mathrm{op}(c)_{yx}$ at the output
-    configuration $((a,b),y)$ and the input $x$.
+    By Theorem~\ref{thm:party_op_frame} the framed circuit has the operator $1\otimes\mathrm{op}(c)$, up to
+    the identifications of bases; for the stack take $A=\alpha^n$, $B=\beta^n$. The pair source is
+    $x\mapsto\eta\otimes x$, so both sides of the last identity have the entries
+    $\eta_{(a,b)}\,\mathrm{op}(c)_{yx}$.
 \end{proof}
 
 \begin{definition}[Stacks of pair registers]
@@ -147,11 +143,9 @@ the upper one owned by $p$ and the lower one by $q$.
 
 \begin{proof}\leanok
     \uses{def:party_relabel, thm:party_word_op, def:party_effect_matrices}
-    By induction on $n$. For $n=0$ the relabelling has the permutation matrix of
-    the identification of bases. For $n+1$, the operator of the pair source is the
-    preparation of $\eta$ in front of its input, and the entries of the product
-    match since
-    $\eta^{\otimes(n+1)}(f)=\eta(f_0)\,\eta^{\otimes n}(f_1,\dots,f_n)$.
+    Induct on $n$: the pair source prepares $\eta$ in front of its input, and
+    $\eta^{\otimes(n+1)}(f)=\eta(f_0)\,\eta^{\otimes n}(f_1,\dots,f_n)$. For $n=0$ the operator is the
+    identification of bases.
 \end{proof}
 
 \begin{definition}[Insertion words]
@@ -197,12 +191,9 @@ the upper one owned by $p$ and the lower one by $q$.
 
 \begin{proof}\leanok
     \uses{thm:party_op_prep_word, def:party_relabel, def:party_insertion_matrices}
-    The operator is the permutation matrix of the relabelling times the operator
-    $x\mapsto\eta^{\otimes(m-1)}\otimes x$ of Theorem~\ref{thm:party_op_prep_word}.
-    The insertion $I_k$ is the preparation of $\eta^{\otimes(m-1)}$ behind its input
-    followed by the relabelling $(i,f)\mapsto f'$, where $f'$ has $i$ at position $k$
-    and $f$ at the other positions in order. Comparing entries at $p$, at $q$ and at
-    the other parties proves the identity.
+    Both operators are $x\mapsto\eta^{\otimes(m-1)}\otimes x$, as in Theorem~\ref{thm:party_op_prep_word},
+    followed by the relabelling $(i,f)\mapsto f'$, where $f'$ has $i$ at position $k$ and $f$ at the other
+    positions in order.
 \end{proof}
 
 \subsection{The stacks of a list of effects}
@@ -256,13 +247,11 @@ registers on $p_e,q_e$ with pair basis $\alpha_e\times\beta_e$.
 
 \begin{proof}\leanok
     \uses{thm:party_op_prep_word, thm:party_op_lift_pair}
-    By induction on the list $E$. For $E=eE'$ the operator of the preparation is
-    the operator $y\mapsto\eta_e^{\otimes m}\otimes y$ of
-    Theorem~\ref{thm:party_op_prep_word} times $x\mapsto x\otimes\Gamma_m(E')$,
-    and $\Gamma_m(eE')=\eta_e^{\otimes m}\otimes\Gamma_m(E')$. The operator of a
-    word beside the stack of $e$ is $1\otimes\mathrm{op}(w')$ by
-    Theorem~\ref{thm:party_op_lift_pair}, with $w'$ the word beside the stacks of
-    $E'$; comparing entries gives both identities.
+    Induct on $E$. For $E=eE'$ the preparation is $y\mapsto\eta_e^{\otimes m}\otimes y$
+    (Theorem~\ref{thm:party_op_prep_word}) times $x\mapsto x\otimes\Gamma_m(E')$, and
+    $\Gamma_m(eE')=\eta_e^{\otimes m}\otimes\Gamma_m(E')$. A word beside the stack of $e$ is
+    $1\otimes\mathrm{op}(w')$ by Theorem~\ref{thm:party_op_lift_pair}, with $w'$ the word beside the
+    stacks of $E'$.
 \end{proof}
 
 \begin{theorem}[Ownership and dimensions of the stacks]
@@ -412,18 +401,12 @@ $F_nE_n\cdots E_1F_0$ is as in Definition~\ref{def:party_effect_chain}.
         def:party_insertion_word, def:party_lift_pair, thm:party_op_insertion_word,
         thm:party_op_lift_pair, def:party_effect_chain,
         def:party_effect_chain_replacement, thm:party_word_op}
-    Each statement is proved by induction on $c$, a composition $c'\circ c''$ using
-    the statement for $c''$ completed by $\Phi(c',k)$. A local operation or a pair
-    source joins the current word, whose operator is unchanged when it is read as a
-    circuit of pair sources and pair effects. For a pair effect $g$, the effect
-    matrix $E_g=\bra{\eta}\otimes1$ is the operator of $g$, so the chain evaluates
-    to $R\,E_g\,\mathrm{op}(w)$; the piece $F$ is a contraction by
-    Theorem~\ref{thm:party_op_contraction}; the insertion word and the word beside
-    the stack are allowed, have $m-1$ and $N$ further sources, and have the
-    operators $I_{\kappa_0}\otimes1$ and $1\otimes\mathrm{op}(R'_{m,\kappa'})$ by
-    Theorems~\ref{thm:party_op_insertion_word} and~\ref{thm:party_op_lift_pair},
-    which is the recursive formula of the replaced term after regrouping the stack
-    configurations.
+    Induct on $c$. Local operations and pair sources join the current word. For a pair effect $g$, with
+    matrix $E_g=\bra{\eta}\otimes1$, the chain evaluates to $R\,E_g\,\mathrm{op}(w)$, and $F$ is a
+    contraction (Theorem~\ref{thm:party_op_contraction}). The insertion word and the word beside the stack
+    are allowed, add $m-1$ and $N$ sources, and have the operators $I_{\kappa_0}\otimes1$ and
+    $1\otimes\mathrm{op}(R'_{m,\kappa'})$ of the replaced term
+    (Theorems~\ref{thm:party_op_insertion_word} and~\ref{thm:party_op_lift_pair}).
 \end{proof}
 
 \begin{theorem}[Monomials as effect chains]
@@ -457,13 +440,10 @@ $F_nE_n\cdots E_1F_0$ is as in Definition~\ref{def:party_effect_chain}.
 \begin{proof}\leanok
     \uses{thm:party_chain_form_invariants, thm:party_op_contraction,
         def:party_pair_gates}
-    Apply Theorem~\ref{thm:party_chain_form_invariants} with the completion $k_0$,
-    for which the chain of $k_0(v)$ is $\mathrm{op}(v)$, has no effect, and is
-    allowed for allowed $v$ by Theorem~\ref{thm:party_op_contraction}: the first
-    statement with $R=1$, the second, and the sixth with $E$ empty and $n=0$.
-    Normalization of the effects of an allowed monomial is part of allowedness.
-    The chains of a word and of $c\circ g\circ w$ follow from the fifth statement;
-    the operator of a pair effect has norm at most $\lVert\eta\rVert$.
+    For the completion $k_0$ the chain $\mathrm{op}(v)$ has no effect and is allowed for allowed $v$
+    (Theorem~\ref{thm:party_op_contraction}). Apply the first, second and sixth statements of
+    Theorem~\ref{thm:party_chain_form_invariants} with $R=1$, $E$ empty and $n=0$, and the fifth for words
+    and $c\circ g\circ w$; a pair effect has norm at most $\lVert\eta\rVert$.
 \end{proof}
 
 \begin{theorem}[The replaced terms of a monomial are source-only]
@@ -492,16 +472,11 @@ $F_nE_n\cdots E_1F_0$ is as in Definition~\ref{def:party_effect_chain}.
 \begin{proof}\leanok
     \uses{thm:party_chain_form_invariants, thm:party_monomial_chain,
         thm:party_op_effect_stack, thm:party_stack_ownership, def:party_effect_stack}
-    For the completion $k_0$, the word of a chain without effects is $v$ itself, and
-    the replaced term of the chain $\mathrm{op}(v)$ is $\mathrm{op}(v)$ followed by
-    the preparation of the unit vector of the one-point set. The fourth, second and
-    sixth statements of Theorem~\ref{thm:party_chain_form_invariants} give the
-    operator, allowedness and the source count. The operator of the preparation
-    follows from Theorem~\ref{thm:party_op_effect_stack} and the third statement,
-    its allowedness from the normalization of $E_M$
-    (Theorem~\ref{thm:party_monomial_chain}), and the ownership from
-    Theorem~\ref{thm:party_stack_ownership}, since the endpoints of $E_M$ are those
-    of the pair effects of $M$.
+    Use the completion $k_0$, for which a chain without effects has the word $v$ and the replaced term
+    $\mathrm{op}(v)$. Theorem~\ref{thm:party_chain_form_invariants} gives the operator, allowedness and
+    the source count, and with Theorem~\ref{thm:party_op_effect_stack} the preparation, allowed as the vectors of
+    $E_M$ are normalized (Theorem~\ref{thm:party_monomial_chain}). The last claim is
+    Theorem~\ref{thm:party_stack_ownership}.
 \end{proof}
 
 \subsection{Elimination of pair effects for a weighted gate}
@@ -592,19 +567,12 @@ list are those of Definition~\ref{def:party_gate_expansion}.
     \uses{thm:party_monomial_replaced_terms, thm:party_op_effect_stack,
         thm:party_stack_ownership, thm:party_monomial_chain,
         def:party_replaced_gate_output}
-    By induction on $L$. For $L=(c,M)L'$ the operator of $\pi_L$ is the product of
-    the operator $x\mapsto x\otimes\Gamma_{m}(C_M)$ of the preparation of the stacks
-    of $E_M$ (Theorem~\ref{thm:party_monomial_replaced_terms}) and that of
-    $\pi_{L'}$. A pair of the first kind has the
-    operator $(\mathrm{op}(\pi_{L'})\otimes1)\,\mathrm{op}(R^M_{m,\kappa})$ by
-    Theorem~\ref{thm:party_op_effect_stack}, which is the replaced term of $C_M$
-    followed by the preparation of the ideal vector of $\mathcal G_{L'}$, the term of
-    the term list; a pair of the second kind is a term of $L'$ followed by the
-    preparation of the ideal content of the stacks of $C_M$. Allowed words give
-    source-only terms. Ownership and dimensions follow from
-    Theorems~\ref{thm:party_monomial_replaced_terms}
-    and~\ref{thm:party_stack_ownership}, since the effects $E_M$ are the pair
-    effects of $M$.
+    Induct on $L=(c,M)L'$. The operator of $\pi_L$ is $x\mapsto x\otimes\Gamma_{m}(C_M)$
+    (Theorem~\ref{thm:party_monomial_replaced_terms}) times that of $\pi_{L'}$. By
+    Theorem~\ref{thm:party_op_effect_stack} a pair of the first kind has the operator
+    $(\mathrm{op}(\pi_{L'})\otimes1)\,\mathrm{op}(R^M_{m,\kappa})$; one of the second kind is a term of $L'$
+    followed by the preparation of the stacks of $C_M$. Both are as in the term list. For ownership use
+    Theorem~\ref{thm:party_stack_ownership}.
 \end{proof}
 
 \begin{theorem}[Elimination of normalized pair effects on parties]
@@ -643,16 +611,11 @@ Theorem~\ref{thm:party_pair_effect_elimination_grouped}.
     \uses{thm:party_replace_gate, def:party_weighted_expansion,
         thm:party_monomial_chain, thm:party_replaced_gate_words,
         def:party_replaced_gate_output}
-    Every chain of $\mathcal G_L$ is allowed and has as many effects as its monomial
-    (Theorem~\ref{thm:party_monomial_chain}), so Theorem~\ref{thm:party_replace_gate}
-    applies to $\mathcal G_L$: it gives the norm of $\Gamma_m$, the
-    error~(\ref{eq:party_elimination_error}), the expansion of $G'_m$ into the term
-    list, the bound on its length and the coefficient sum, since $\mathcal G_L$ has
-    $K$ terms with the coefficients of $L$. Theorem~\ref{thm:party_replaced_gate_words}
-    rewrites the term list as the word list and gives the preparation of
-    $\Gamma_m$, source-only terms and ownership, and
-    Definition~\ref{def:party_replaced_gate_output} gives that the words are
-    allowed.
+    By Theorem~\ref{thm:party_monomial_chain} the chains of $\mathcal G_L$ are allowed and have as many
+    effects as their monomials, so Theorem~\ref{thm:party_replace_gate} applies.
+    Theorem~\ref{thm:party_replaced_gate_words} rewrites its term list as the word list and gives the
+    preparation of $\Gamma_m$, source-only terms and ownership. The words are allowed by
+    Definition~\ref{def:party_replaced_gate_output}.
 \end{proof}
 
 \begin{definition}[Preparation and expansion of source inventories]
@@ -706,28 +669,15 @@ Theorem~\ref{thm:party_pair_effect_elimination_grouped}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:peps_pair_combine, def:party_source_inventory_prepare}
-    Two sources on the same pair of parties are one source with larger bases, so preparing the two
-    is preparing the one and then relabelling the registers of each party.
-    If $s$ and $t$ share the same unordered pair of parties, let $t'=t$ if their
-    ordered endpoints agree and $t'=t^{\mathrm{rev}}$ otherwise (so $\|t'\|=\|t\|=1$
-    and $\mathrm{op}(\mathrm{prep}_{t::T}(X))=\mathrm{op}(v_{\mathrm{rev}})\,\mathrm{op}(\mathrm{prep}_{t'::T}(X))$
-    for the local factor-swapping relabeling $v_{\mathrm{rev}}$). Combining the pair
-    vectors of $s$ and $t'$ via Lemma~\ref{thm:peps_pair_combine} yields a pair source
-    $u$ with $\|u\|=\|s\|\,\|t'\|=1$ and a source-free local coordinate-reindexing
-    word $v_{\mathrm{comb}}$ satisfying
+    Two sources on one pair of parties are one source with larger bases: for $t'=t$ or its relabelling
+    $t^{\mathrm{rev}}$, with the endpoints in the order of $s$, Lemma~\ref{thm:peps_pair_combine} gives $u$ with
+    $\|u\|=\|s\|\,\|t'\|=1$ and a source-free local word $v_{\mathrm{comb}}$ with
     \[
         \mathrm{op}(\mathrm{prep}_{s::t'::T}(X))
-        = \mathrm{op}(v_{\mathrm{comb}})\,\mathrm{op}(\mathrm{prep}_{u::T}(X))
+        = \mathrm{op}(v_{\mathrm{comb}})\,\mathrm{op}(\mathrm{prep}_{u::T}(X)).
     \]
-    for every finite spectator system $X$; composing with the relabeling for $t'$
-    when $t'=t^{\mathrm{rev}}$ shows that $u::T$ expands to $s::t::T$. Inducting
-    along a normalized inventory $S$, each source is inserted into the
-    already-grouped inventory either as a new pair or by combining with the existing
-    source on its unordered pair. Finally, factoring an allowed word $w$ into the
-    preparation of its sources followed by its source-free local part and replacing
-    its source inventory by the grouped inventory $G$ absorbs the expansion word
-    into the local part, yielding
-    $\mathrm{op}(w)=\mathrm{op}(v)\,\mathrm{op}(\mathrm{prep}_G(X))$.
+    So $u::T$ expands to $s::t::T$. Insert the sources of $S$ one by one into the
+    grouped inventory. In an allowed word prepare the sources first; its local part absorbs the expansion word.
 \end{proof}
 
 \begin{theorem}[Pair-effect elimination on parties with grouped sources]
@@ -760,9 +710,8 @@ Theorem~\ref{thm:party_pair_effect_elimination_grouped}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_pair_effect_elimination, thm:party_source_grouping}
-    Every word $w$ in the expansion of $G'_m$ is allowed by
-    Theorem~\ref{thm:party_pair_effect_elimination}, and $\pi_L$ is allowed when the
-    monomials in $L$ are. Apply Theorem~\ref{thm:party_source_grouping} to each of them.
+    The words $w$ are allowed by Theorem~\ref{thm:party_pair_effect_elimination}, and $\pi_L$ is because
+    the monomials in $L$ are. Apply Theorem~\ref{thm:party_source_grouping}.
 \end{proof}
 
 \begin{definition}[Rescaling a weighted gate]

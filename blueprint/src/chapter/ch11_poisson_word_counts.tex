@@ -37,14 +37,9 @@ with count vector $n$ is
 \end{align}
 If $\sum_{i\in I}n_i\ne m$, there are no such words.
 \end{lemma}
-\begin{proof}
-\leanok
-Expand $(\sum_{i\in I}X_i)^m$ by choosing a variable at each of the $m$
-positions. The monomial contributed by $w$ is
-$\prod_{j=0}^{m-1}X_{w(j)}=X^{C(w)}$.
-Hence the coefficient of $X^n$ counts exactly the words with $C(w)=n$.
-The multinomial theorem gives the same coefficient as the right side
-of (\ref{eq:word_multiplicity_card}).
+\begin{proof}\leanok
+    In the expansion of $(\sum_{i\in I}X_i)^m$, choosing a variable at each position gives for the word $w$ the
+    monomial $X^{C(w)}$, so the coefficient of $X^n$ counts the words. Use the multinomial theorem.
 \end{proof}
 
 \begin{lemma}[Cardinality of a count fiber]

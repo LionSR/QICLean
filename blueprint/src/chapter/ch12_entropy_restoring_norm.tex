@@ -100,21 +100,14 @@ of~\cite{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:restoring_gram_bound, thm:restoring_unit_blank, thm:restoring_grams}
-    Set $C=c_Xc_Qc_Y$. Theorem~\ref{thm:restoring_grams} gives $B_Y\ge0$,
-    and Theorem~\ref{thm:restoring_gram_bound} gives $B_Y\le CI_Y$.
-    Each normalized blank gives $0\le P_b\le I_X$ by
-    Theorem~\ref{thm:restoring_unit_blank}.
-    For positive $A,B$ satisfying $A\le I$ and $B\le cI$, positivity
-    of tensor products yields $A\otimes B\le I\otimes B\le cI$.
-    Apply this inequality to the tensor factors in both Gram formulas
-    (\ref{eq:restore_rgram}) and~(\ref{eq:restore_bgram}). Thus
+    Let $C=c_Xc_Qc_Y$. Theorems~\ref{thm:restoring_grams} and~\ref{thm:restoring_gram_bound} give $0\le B_Y\le CI_Y$, and
+    Theorem~\ref{thm:restoring_unit_blank} gives $0\le P_b\le I_X$ for normalized blanks. For positive $A\le I$ and
+    $B\le cI$, $A\otimes B\le cI$. So (\ref{eq:restore_rgram}) and~(\ref{eq:restore_bgram}) give
     \begin{align*}
         R_0^\dagger R_0&\le CI_{s\otimes(X\otimes Y)},\\
         B_0^\dagger B_0&\le CI_{(s\otimes e)\otimes(X\otimes Y)}.
     \end{align*}
-    For either operator $A$, positivity and this order bound give
-    $\|A\|^2=\|A^\dagger A\|\le C$. Taking the nonnegative square
-    root proves the two conclusions.
+    Use $\|A\|^2=\|A^\dagger A\|$.
 \end{proof}
 
 \begin{theorem}[Exponential specialization]

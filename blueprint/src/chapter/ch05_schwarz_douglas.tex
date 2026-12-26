@@ -13,13 +13,9 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    The inequality $AA^\dagger\leq\mu BB^\dagger$ implies
-    $\ker B^\dagger\subseteq\ker A^\dagger$ by testing on vectors in
-    $\ker B^\dagger$. Taking orthogonal complements gives range inclusion,
-    which yields the right factorization by
-    Theorem~\ref{thm:douglas_range_inclusion_factorization}. Conversely, if
-    $A=BC$, then $AA^\dagger=BCC^\dagger B^\dagger
-    \leq \lVert C\rVert^2BB^\dagger$.
+    From $AA^\dagger\leq\mu BB^\dagger$, $\ker B^\dagger\subseteq\ker A^\dagger$; complements give the range
+    inclusion, and Theorem~\ref{thm:douglas_range_inclusion_factorization} the factorization. If $A=BC$,
+    then $AA^\dagger=BCC^\dagger B^\dagger\leq\lVert C\rVert^2BB^\dagger$.
 \end{proof}
 
 \begin{definition}[Pseudoinverse]\label{def:pinv}
@@ -100,14 +96,10 @@
 
 \begin{proof}\leanok
     \uses{thm:factorization_pinv, thm:factorization_unique, thm:douglas_tfae}
-    Take $C=B^+A$. Then $A=BC$ by Theorem~\ref{thm:factorization_pinv}, the
-    kernel inclusion is immediate, and
-    $B^+=B^\dagger(BB^\dagger)^{-1}_{\mathrm{supp}}$ gives the range inclusion.
-    The number $\lVert C\rVert_\infty^2$ is admissible, since
-    $AA^\dagger=BCC^\dagger B^\dagger\le\lVert C\rVert_\infty^2BB^\dagger$.
-    If $\mu\ge0$ is admissible, conjugate $AA^\dagger\le\mu BB^\dagger$ by
-    $B^+$ to get
-    $CC^\dagger\le\mu\,(B^+B)(B^+B)^\dagger$. As $B^+B$ is an orthogonal
-    projection, $\lVert C\rVert_\infty^2\le\mu$. Uniqueness already follows from
-    the range inclusion, by Theorem~\ref{thm:factorization_unique}.
+    For $C=B^+A$, $A=BC$ by Theorem~\ref{thm:factorization_pinv}, and
+    $B^+=B^\dagger(BB^\dagger)^{-1}_{\mathrm{supp}}$ gives the range inclusion. Here
+    $AA^\dagger=BCC^\dagger B^\dagger\le\lVert C\rVert_\infty^2BB^\dagger$, and
+    $AA^\dagger\le\mu BB^\dagger$ conjugated by $B^+$ gives
+    $CC^\dagger\le\mu\,(B^+B)(B^+B)^\dagger\le\mu\Id$. Uniqueness is
+    Theorem~\ref{thm:factorization_unique}.
 \end{proof}

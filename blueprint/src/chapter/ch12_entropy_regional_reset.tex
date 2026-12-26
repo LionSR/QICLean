@@ -39,17 +39,10 @@
 \begin{proof}\leanok
     \uses{thm:gaussian_physical_uniform, lem:hamiltonians_gap_operator_inequality,
         thm:relative_entropy_product_marginals, thm:gaussian_reindex_filters}
-    The two numerical conditions of Theorem~\ref{thm:gaussian_physical_uniform} hold
-    with equality for $a$ and $T_0$, and $b\ge I_\Omega(R:C)\ge0$. Write one replica
-    in the coordinates of the two regions and the buffer. Then the gap hypotheses
-    transfer, and the relative entropy of the joint state of $R$ and $C$ from the
-    product of its marginals is $I_\Omega(R:C)\le b$. Theorem~\ref{thm:gaussian_physical_uniform}
-    provides $W$ and $z$. In the coordinates $(R\times C)^2\times Q^2$ of the two
-    replicas, the exchange $F_R$ is the partial swap of the two $R$ registers tensored
-    with the identity, $K$ is the doubled Hamiltonian of the regional coordinates,
-    $1\otimes W$ is the placement of $W$ on $Q\sqcup Q$, and the doubled vector is
-    $\Omega\otimes\Omega$. The Gaussian integral and the norms are unchanged by this
-    change of coordinates.
+    The numerical conditions of Theorem~\ref{thm:gaussian_physical_uniform} hold with equality for $a$ and $T_0$, and
+    the state of $R,C$ has relative entropy $I_\Omega(R:C)\le b$ from the product of its marginals. This gives $W$
+    and $z$. In the coordinates $(R\times C)^2\times Q^2$, $F_R$ is the partial swap of the $R$ registers,
+    $K$ the doubled Hamiltonian and $1\otimes W$ the placement $N$.
 \end{proof}
 
 \begin{theorem}[Two-sided residuals of a nearby operator]
@@ -102,10 +95,7 @@
 \begin{proof}\leanok
     \uses{thm:finite_product_information_perturbation,
         thm:finite_product_replica_swap_cores, thm:finite_product_sum_sites}
-    Both $\Omega\otimes\Omega$ and its exchange are unit vectors. In
-    $F_D(\Omega\otimes\Omega)$ the first copies of the cores have no mutual information,
-    and in $\Omega\otimes\Omega$ they have the mutual information $I_\Omega(R_0:C_0)$.
-    Theorem~\ref{thm:finite_product_information_perturbation}, for the unitary $U$
-    supported away from both cores, bounds it by $8\sqrt\delta\log(e\dim)$, where the
-    dimension of the first copy of $R_0$ is $\lvert\alpha\rvert^{\lvert R_0\rvert}$.
+    The first copies of the cores have no mutual information in $F_D(\Omega\otimes\Omega)$, and $I_\Omega(R_0:C_0)$ in
+    $\Omega\otimes\Omega$. Apply Theorem~\ref{thm:finite_product_information_perturbation} to $U$, supported away from
+    both; the first copy of $R_0$ has dimension $\lvert\alpha\rvert^{\lvert R_0\rvert}$.
 \end{proof}

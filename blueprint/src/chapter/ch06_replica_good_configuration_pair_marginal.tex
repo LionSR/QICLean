@@ -38,15 +38,10 @@ $Q_G,C_G,V_G,R_G,Y_G$
 where $\rho_{\mathrm{pair}}$ is the common good-pair marginal. This is the common density used
 in \cite[Section~8, lines~513--549]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{def:five_factor_pair_middle_equiv,thm:replica_good_pair_marginal_trace}
-Positivity follows from positivity of the vector density and partial
-trace. Both formulas for the common marginal sum the same matrix
-entries over, in order, the good middle coordinates, the bad physical
-coordinates, and the two bad auxiliary registers. The trace is preserved
-by the coordinate change and partial trace, and equals the squared norm
-of $w$.
+\begin{proof}\leanok
+    \uses{def:five_factor_pair_middle_equiv,thm:replica_good_pair_marginal_trace}
+    Partial traces preserve positivity and the trace $\|w\|^2$. Both formulas for the marginal sum the same
+    entries over the good middle, bad physical and bad auxiliary coordinates.
 \end{proof}
 
 \begin{theorem}[Expectations of paired observables]

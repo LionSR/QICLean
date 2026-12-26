@@ -20,12 +20,9 @@
     with $m=\operatorname{rank}P\ge0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Choose a basis of $\operatorname{ran}P$. Let $W$ include these
-    coordinates in $K^D$, and let $V$ take coordinates after applying $P$.
-    The identity $P^2=P$ says that $P$ is the identity on its range, hence
-    $VW=I_m$ and $WV=P$.
+\begin{proof}\leanok
+    In a basis of $\operatorname{ran}P$, let $W$ be the inclusion of the range and $V$ the coordinates of $P$,
+    which is the identity on its range.
 \end{proof}
 
 \begin{lemma}[Biorthogonal matrix-algebra representations]
@@ -52,18 +49,11 @@
     the decomposition of \cite[Appendix~A]{GarreRubio2023MPOSym}.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:glm_boundary_idempotent}
-    For a nonzero factor, put $E_{ij}=\rho(e_{c,ij})$ and choose
-    $E_{00}=CH$ with $HC=I$. The identities
-    $E_{ij}E_{kl}=\delta_{jk}E_{il}$ give
-    $(HE_{0i})(E_{j0}C)=\delta_{ij}I$ and
-    $(E_{i0}C)(HE_{0j})=E_{ij}$. Separate the common coordinate into
-    multiplicity indices and expand an arbitrary matrix in matrix units.
-    Distinct factors have annihilating support idempotents, so their
-    rectangular factors are mutually biorthogonal. Summing the factor
-    expansions gives (\ref{eq:glm_boundary_matrix_reconstruct}).
+    For a nonzero factor, put $E_{ij}=\rho(e_{c,ij})$ and split $E_{00}=CH$ with $HC=I$. By
+    $E_{ij}E_{kl}=\delta_{jk}E_{il}$, $(HE_{0i})(E_{j0}C)=\delta_{ij}I$ and $(E_{i0}C)(HE_{0j})=E_{ij}$; the
+    common coordinate is the multiplicity index. Distinct factors have annihilating support idempotents.
 \end{proof}
 
 \begin{definition}[Pre-bialgebra]
@@ -108,13 +98,9 @@
     Here multiplication is convolution, and $1$ is the counit.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    On a pure tensor, complex conjugation sends
-    $f(x^*)g(y^*)$ to $\kappa(f)(x)\kappa(g)(y)$.
-    Extend this identity additively to $\Delta(x)$ and use the
-    coproduct compatibility. Involutivity makes $\kappa$ a bijective
-    multiplicative map, so it fixes the unit.
+\begin{proof}\leanok
+    Complex conjugation sends $f(x^*)g(y^*)$ to $\kappa(f)(x)\kappa(g)(y)$; apply this to
+    $\Delta(x^*)=\Delta(x)^*$. The bijective multiplicative map $\kappa$ fixes the unit.
 \end{proof}
 
 \begin{lemma}[Representations of the Klein four-group by involutions]
@@ -164,32 +150,15 @@
     connected.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    For any $U \in \mathrm{SU}(2)$, unitarity together with $\det U = 1$ gives
-    $U^{\mathrm{adj}} = U^\dagger$, hence $U_{11} = \overline{U_{00}}$,
-    $U_{01} = -\overline{U_{10}}$, and $|U_{00}|^2 + |U_{10}|^2 = 1$. Thus
-    (\ref{eq:so3_su2_sphere3}) has the continuous inverse
-    $U \mapsto (\re U_{00}, \operatorname{Im} U_{00}, \re U_{10}, \operatorname{Im} U_{10})$.
-    Local path-connectedness of $S^3$ follows from its stereographic atlas over
-    $\R^3$. To prove that $S^3$ is simply connected, let
-    $\gamma\colon [0,1] \to S^3$ be a loop based at $x_0$. By uniform continuity
-    on $[0,1]$, choose $m \in \N$ such that $|a-b| \le 2^{-m}$ implies
-    $\|\gamma(a) - \gamma(b)\| < \tfrac{1}{2}$. By induction on $m$---using
-    convexity of the ball $B(\gamma(t), \tfrac{1}{2})$ in the base case $m=0$
-    and splitting $[0,1]$ at $\tfrac{1}{2}$ in the inductive step---$\gamma$ is
-    homotopic relative to $\{0,1\}$ to a normalized piecewise-linear chord loop
-    $\gamma'$ whose image lies in a finite union of two-dimensional subspaces
-    $\spn_{\R}\{u_k, v_k\} \subset \R^4$. Each subspace admits a nonzero
-    orthogonal vector $w_k \in \R^4$, and
-    $t \mapsto \langle w_k, (1, t, t^2, t^3)\rangle$ is a nonzero real
-    polynomial of degree at most $3$. Choosing $t_0 \in \R$ avoiding all
-    finitely many roots and normalizing $(1, t_0, t_0^2, t_0^3)$ produces a
-    point $p \in S^3 \setminus \range(\gamma')$. Stereographic projection from
-    $p$ identifies $S^3 \setminus \{p\} \cong \R^3$ and linearly contracts
-    $\gamma'$ to the constant loop at $x_0$. Transporting along
-    (\ref{eq:so3_su2_sphere3}) gives local path-connectedness and simple
-    connectedness of $\mathrm{SU}(2)$.
+\begin{proof}\leanok
+    For $U\in\mathrm{SU}(2)$, $U^{\mathrm{adj}}=U^\dagger$ gives $U_{11}=\overline{U_{00}}$,
+    $U_{01}=-\overline{U_{10}}$ and $|U_{00}|^2+|U_{10}|^2=1$, so (\ref{eq:so3_su2_sphere3}) has the continuous
+    inverse $U\mapsto(\re U_{00},\operatorname{Im}U_{00},\re U_{10},\operatorname{Im}U_{10})$. Stereographic
+    projections make $S^3$ locally path-connected.
+
+    For large $m$ each of $2^m$ arcs of a loop $\gamma$ in $S^3$ lies in a convex ball $B(\gamma(t),\tfrac12)$ and
+    is homotopic to its normalized chord. The new loop lies in finitely many planes of $\R^4$, which do not cover
+    $S^3$. So it avoids a point $p$ and contracts in $S^3\setminus\{p\}\cong\R^3$.
 \end{proof}
 
 \begin{definition}[Projective unitary group]%
@@ -233,22 +202,12 @@
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Evaluating $U^\dagger U = \Id_D$ on the $(0,0)$-entry of $U = c\Id_D$ gives
-    $|c| = 1$. Commuting $U \in Z(\mathrm{U}(D))$ with diagonal reflections
-    $\diag(1,\ldots,-1,\ldots,1)$ forces every off-diagonal entry of $U$ to
-    vanish, and commuting with transposition matrices equalizes all diagonal
-    entries, so $U = c\Id_D$ with $c \in \mathrm{U}(1)$; the coset relation
-    follows from $U^{-1}V \in Z(\mathrm{U}(D))$. Since $Z(\mathrm{U}(D))$ is
-    closed, $\mathrm{PU}(D)$ is Hausdorff. For any $U \in \mathrm{U}(D)$,
-    setting $\zeta = \exp(-i\arg(\det U)/D) \in \mathrm{U}(1)$ gives
-    $\zeta U \in \mathrm{SU}(D)$ in the same $\mathrm{PU}(D)$-coset, proving
-    surjectivity of $\pi_D$. Requiring $\det(c\Id_D) = c^D = 1$ identifies
-    $\ker\pi_D = \{c\Id_D : c^D = 1\}$, which is finite (as roots of $X^D - 1$)
-    and hence discrete. Because $\mathrm{SU}(D)$ is compact and
-    $\mathrm{PU}(D)$ is Hausdorff, the continuous surjection $\pi_D$ is a closed
-    quotient map with finite discrete kernel, hence a quotient covering map.
+\begin{proof}\leanok
+    A unitary that commutes with the reflections $\diag(1,\ldots,-1,\ldots,1)$ and transposition matrices is
+    scalar, $c\Id_D$ with $|c|=1$. By $\det(c\Id_D)=c^D$ the kernel of $\pi_D$ is $\mu_D\Id_D$, and the coset of
+    $U$ contains $\exp(-i\arg(\det U)/D)U\in\mathrm{SU}(D)$. As the center is closed, $\mathrm{PU}(D)$ is
+    Hausdorff, and a continuous homomorphism of a compact onto a Hausdorff group with finite kernel is a quotient
+    covering map.
 \end{proof}
 
 \begin{theorem}[Covering map $\mathrm{SU}(2) \to \mathrm{SO}(3)$ and fundamental group of $\mathrm{SO}(3)$]%
@@ -274,24 +233,13 @@
     Consequently, $\pi_1(\mathrm{SO}(3), \Id_3) \cong \Z_2$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:su2_simply_connected}
-    For $U \in \mathrm{SU}(2)$, unitarity identifies $U^{-1} = U^\dagger$, so
-    each entry $R(U)_{ij} = \re(\tfrac{1}{2}\tr(\sigma_i U \sigma_j U^\dagger))$
-    is polynomial in the entries of $U$ and $U^\dagger$; thus $R$ is continuous.
-    Any $2 \times 2$ complex matrix commuting with $\sigma_x, \sigma_y, \sigma_z$
-    is a scalar multiple of $\Id_2$: commutation with $\sigma_z$ kills the
-    off-diagonal entries and commutation with $\sigma_x$ equalizes the diagonal
-    entries. If $R(U) = \Id_3$, then $U$ commutes with all three Pauli matrices,
-    forcing $U = c\Id_2$; then $1 = \det U = c^2$ gives $c = \pm 1$, so
-    $\ker R = \{\Id_2, -\Id_2\}$. Since $\mathrm{SU}(2)$ is compact,
-    $\mathrm{SO}(3)$ is Hausdorff, $R$ is surjective by Euler-angle
-    factorization, and $\ker R$ is finite and discrete, $R$ is a quotient
-    covering map. Because $\mathrm{SU}(2)$ is simply connected
-    (Theorem~\ref{thm:su2_simply_connected}), covering-space theory identifies
-    $\pi_1(\mathrm{SO}(3), \Id_3)$ with the opposite group of
-    $\ker R \cong \Z_2$.
+    If $R(U)=\Id_3$, then $U$ commutes with $\sigma_z$ and $\sigma_x$, so $U=c\Id_2$ with $c^2=\det U=1$. By
+    Euler angles $R$ is onto, and a continuous homomorphism of a compact onto a Hausdorff group with finite
+    kernel is a quotient covering map. As $\mathrm{SU}(2)$ is simply connected
+    (Theorem~\ref{thm:su2_simply_connected}), $\pi_1(\mathrm{SO}(3),\Id_3)$ is the opposite group of
+    $\ker R\cong\Z_2$.
 \end{proof}
 
 \begin{lemma}[Descent of homomorphisms along $\mathrm{SU}(2) \to \mathrm{SO}(3)$]%
@@ -311,15 +259,10 @@
     continuous, then $\bar F$ is continuous.
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:su2_so3_covering}
-    Since $\ker R = \{\Id_2, -\Id_2\}$ by Theorem~\ref{thm:su2_so3_covering}
-    and $F(-\Id_2) = 1$, $F$ vanishes on $\ker R$ and therefore factors through
-    the isomorphism $\mathrm{SU}(2)/\ker R \cong \mathrm{SO}(3)$ to yield
-    $\bar F$ with $\bar F \circ R = F$. Because $R$ is a quotient map
-    (Theorem~\ref{thm:su2_so3_covering}), continuity of $\bar F \circ R = F$
-    implies continuity of $\bar F$.
+    By Theorem~\ref{thm:su2_so3_covering}, $F$ is trivial on $\ker R=\{\Id_2,-\Id_2\}$ and factors through
+    $\mathrm{SU}(2)/\ker R\cong\mathrm{SO}(3)$; as $R$ is a quotient map, $\bar F$ is continuous with $F$.
 \end{proof}
 
 \begin{theorem}[Unique $\mathrm{SU}(2)$ lift of a continuous projective representation of $\mathrm{SO}(3)$]%
@@ -344,19 +287,12 @@
     commutes.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:su2_simply_connected,thm:su_to_pu_covering,thm:su2_so3_covering}
-    By Theorem~\ref{thm:su2_simply_connected}, $\mathrm{SU}(2)$ is simply
-    connected and locally path-connected; by Theorem~\ref{thm:su_to_pu_covering}
-    and Theorem~\ref{thm:su2_so3_covering}, $\pi_D$ is a covering map and
-    $\rho \circ R$ is continuous. Covering-space lifting yields a unique
-    continuous map $\tilde\rho\colon \mathrm{SU}(2) \to \mathrm{SU}(D)$
-    satisfying $\tilde\rho(\Id_2) = \Id_D$ and (\ref{eq:so3_unique_lift}). For
-    any fixed $g \in \mathrm{SU}(2)$, both $h \mapsto \tilde\rho(gh)$ and
-    $h \mapsto \tilde\rho(g)\tilde\rho(h)$ are continuous lifts of
-    $h \mapsto \rho(R(gh))$ sending $\Id_2$ to $\tilde\rho(g)$, so lift
-    uniqueness forces $\tilde\rho(gh) = \tilde\rho(g)\tilde\rho(h)$.
+    By Theorems~\ref{thm:su2_simply_connected}, \ref{thm:su_to_pu_covering} and~\ref{thm:su2_so3_covering},
+    $\pi_D$ is a covering map and $\mathrm{SU}(2)$ is simply connected and locally path-connected, so
+    $\rho\circ R$ has a unique continuous lift with $\tilde\rho(\Id_2)=\Id_D$. For fixed $g$,
+    $\tilde\rho(gh)$ and $\tilde\rho(g)\tilde\rho(h)$ both lift $\rho(R(gh))$ and agree at $h=\Id_2$.
 \end{proof}
 
 \begin{definition}[Topological sign of a continuous projective representation of $\mathrm{SO}(3)$]%
@@ -389,17 +325,11 @@
     is identically $1$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:su2_simply_connected}
-    Since $\mathrm{SU}(2)$ is simply connected and locally path-connected
-    (Theorem~\ref{thm:su2_simply_connected}) and $t \mapsto e^{it}$ is a
-    covering homomorphism $\R \to \mathrm{U}(1)$, $\chi$ lifts to a continuous
-    homomorphism $\psi\colon \mathrm{SU}(2) \to \R$ with
-    $e^{i\psi(U)} = \chi(U)$. Because $\mathrm{SU}(2)$ is compact,
-    $\psi(\mathrm{SU}(2))$ is bounded in $\R$. If $\psi(U) \ne 0$, then
-    $|\psi(U^n)| = n|\psi(U)|$ would be unbounded as $n \to \infty$, a
-    contradiction; hence $\psi \equiv 0$ and $\chi \equiv 1$.
+    By Theorem~\ref{thm:su2_simply_connected}, $\chi$ lifts along the covering $t\mapsto e^{it}$ to a
+    continuous homomorphism $\psi\colon\mathrm{SU}(2)\to\R$. Its image is bounded by compactness, while
+    $|\psi(U^n)|=n|\psi(U)|$, so $\psi\equiv0$.
 \end{proof}
 
 \begin{theorem}[Linearizability criterion and multiplicativity of the $\mathrm{SO}(3)$ topological sign]%
@@ -429,38 +359,17 @@
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:so3_projective_sign,thm:so3_projective_lift,lem:descend_from_su2,thm:su2_so3_covering,thm:su2_circle_hom_trivial,thm:su_to_pu_covering}
-    For~(1), if $\varepsilon(\rho) = +1$, then $\tilde\rho(-\Id_2) = \Id_D$ by
-    (\ref{eq:so3_sign_def}), so $\tilde\rho$ kills
-    $\ker R = \{\pm\Id_2\}$ and descends via Lemma~\ref{lem:descend_from_su2}
-    along (\ref{eq:so3_su2_so3_exact}) to a continuous unitary lift
-    $\tau\colon \mathrm{SO}(3) \to \mathrm{U}(D)$. Conversely, given a
-    continuous lift $\tau$, the map $U \mapsto \det(\tau(R(U)))$ is a continuous
-    homomorphism $\mathrm{SU}(2) \to \mathrm{U}(1)$, hence identically $1$ by
-    Theorem~\ref{thm:su2_circle_hom_trivial}. Thus $\tau \circ R$ takes values
-    in $\mathrm{SU}(D)$ and coincides with $\tilde\rho$ by
-    Theorem~\ref{thm:so3_projective_lift}, giving
-    $\tilde\rho(-\Id_2) = \tau(R(-\Id_2)) = \tau(\Id_3) = \Id_D$ and therefore
-    $\varepsilon(\rho) = +1$.
+    For~(1), if $\varepsilon(\rho)=+1$, then $\tilde\rho(-\Id_2)=\Id_D$ by (\ref{eq:so3_sign_def}), and
+    $\tilde\rho$ descends along (\ref{eq:so3_su2_so3_exact}) (Lemma~\ref{lem:descend_from_su2}). Conversely,
+    $\det\circ\tau\circ R=1$ (Theorem~\ref{thm:su2_circle_hom_trivial}), so $\tau\circ R$ is the lift
+    $\tilde\rho$ (Theorem~\ref{thm:so3_projective_lift}), and $\tilde\rho(-\Id_2)=\tau(\Id_3)=\Id_D$.
 
-    For~(2), rescaling two unitary matrices by $c_1, c_2 \in \mathrm{U}(1)$
-    rescales their Kronecker product by $c_1 c_2 \in \mathrm{U}(1)$, so the
-    reindexed Kronecker product descends to a homomorphism
-    $\mathrm{PU}(D_1) \times \mathrm{PU}(D_2) \to \mathrm{PU}(D_1 D_2)$, which
-    is continuous because the quotient maps
-    $\mathrm{U}(D_k) \to \mathrm{PU}(D_k)$ are open. The reindexed lift
-    $U \mapsto \tilde\rho_1(U) \otimes \tilde\rho_2(U)$ lands in
-    $\mathrm{SU}(D_1 D_2)$ because
-    $\det(A \otimes B) = (\det A)^{D_2}(\det B)^{D_1} = 1$, is continuous, and
-    lifts $(\rho_1 \otimes \rho_2) \circ R$. By uniqueness
-    (Theorem~\ref{thm:so3_projective_lift}),
-    $\widetilde{\rho_1 \otimes \rho_2} = \tilde\rho_1 \otimes \tilde\rho_2$.
-    Evaluating at $-\Id_2$ via (\ref{eq:so3_sign_def}) gives
-    $(\varepsilon(\rho_1)\Id_{D_1}) \otimes (\varepsilon(\rho_2)\Id_{D_2})
-        = \varepsilon(\rho_1)\varepsilon(\rho_2)\Id_{D_1 D_2}$, proving
-    (\ref{eq:so3_sign_mul}).
+    For~(2), phases $c_1,c_2$ rescale a Kronecker product by $c_1c_2$, and the maps
+    $\mathrm{U}(D_k)\to\mathrm{PU}(D_k)$ are open, so $\rho_1\otimes\rho_2$ is well defined and continuous. By
+    $\det(A\otimes B)=(\det A)^{D_2}(\det B)^{D_1}$ its lift is $\tilde\rho_1\otimes\tilde\rho_2$; evaluate at
+    $-\Id_2$.
 \end{proof}
 
 \begin{theorem}[Agreement with the $H^2(\Z_2 \times \Z_2, \C^\times)$ obstruction]%
@@ -487,19 +396,13 @@
     nonzero if and only if $\varepsilon(\rho) = -1$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:so3_projective_sign,thm:so3_projective_lift,thm:so3_projective_classification,thm:su_to_pu_covering,thm:su2_so3_covering,thm:trivial_class,thm:nontrivial_of_comm_phase,def:cohomologous_to}
-    The $\mathrm{SU}(2)$ matrices $A_x = -i\sigma_x$ and $A_z = -i\sigma_z$
-    satisfy $A_x^2 = A_z^2 = -\Id_2$ and $A_x A_z = (-\Id_2) A_z A_x$, so
-    $R(A_x)$ and $R(A_z)$ are commuting involutions in $\mathrm{SO}(3)$. Since
-    none of $A_x$, $A_z$, and $A_x A_z$ belongs to
-    $\ker R = \{\pm\Id_2\}$ (Theorem~\ref{thm:su2_so3_covering}), the resulting
-    homomorphism $V_4 \to \mathrm{SO}(3)$ is injective. By
-    Theorem~\ref{thm:su_to_pu_covering}, the unitary representatives $U(g_1)$
-    and $U(g_2)$ of $\pi$ satisfy $U(g_1) = c_1 \tilde\rho(A_x)$ and
-    $U(g_2) = c_2 \tilde\rho(A_z)$ for phases $c_1, c_2 \in \mathrm{U}(1)$.
-    Using (\ref{eq:so3_sign_def}),
+    The matrices $A_x=-i\sigma_x$ and $A_z=-i\sigma_z$ satisfy
+    $A_x^2=A_z^2=-\Id_2$ and $A_xA_z=(-\Id_2)A_zA_x$, and none of $A_x,A_z,A_xA_z$ is in $\ker R$
+    (Theorem~\ref{thm:su2_so3_covering}), so $V_4\to\mathrm{SO}(3)$ is injective. By
+    Theorem~\ref{thm:su_to_pu_covering}, $U(g_1)=c_1\tilde\rho(A_x)$ and $U(g_2)=c_2\tilde\rho(A_z)$ with
+    phases $c_1,c_2$, and by (\ref{eq:so3_sign_def})
     \begin{align}
         \frac{\omega(g_1, g_2)}{\omega(g_2, g_1)}\,U(g_2) U(g_1)
          & = U(g_1) U(g_2)
@@ -508,15 +411,8 @@
         = \varepsilon(\rho)\,U(g_2) U(g_1).
         \notag
     \end{align}
-    Canceling the invertible matrix $U(g_2)U(g_1)$ yields
-    (\ref{eq:so3_v4_comm_phase}). If $\varepsilon(\rho) = -1$, then the
-    commutator phase is $-1 \ne 1$, so $[\omega] \ne 0$ in
-    $H^2(V_4, \C^\times)$ by Lemma~\ref{thm:nontrivial_of_comm_phase}.
-    Conversely, if $\varepsilon(\rho) = +1$, then
-    Theorem~\ref{thm:so3_projective_classification} provides a unitary lift
-    $\tau\colon \mathrm{SO}(3) \to \mathrm{U}(D)$, so
-    $U(g) = c(g)\tau(R_g)$ for phases $c(g) \in \mathrm{U}(1)$ and
-    $\omega(g,h) = c(g)c(h)c(gh)^{-1}$ is cohomologous to $1$
-    (Definition~\ref{def:cohomologous_to}), whence $[\omega] = 0$ by
-    Lemma~\ref{thm:trivial_class}.
+    If $\varepsilon(\rho)=-1$, then $[\omega]\ne0$ by Lemma~\ref{thm:nontrivial_of_comm_phase}. If
+    $\varepsilon(\rho)=+1$, the lift $\tau$ of Theorem~\ref{thm:so3_projective_classification} gives
+    $U(g)=c(g)\tau(R_g)$, so $\omega(g,h)=c(g)c(h)c(gh)^{-1}$ is cohomologous to $1$
+    (Definition~\ref{def:cohomologous_to}), and $[\omega]=0$ by Lemma~\ref{thm:trivial_class}.
 \end{proof}

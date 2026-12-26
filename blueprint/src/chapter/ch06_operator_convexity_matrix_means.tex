@@ -41,24 +41,12 @@ the first part of the transport section of
 \end{lemma}
 
 \begin{proof}\leanok
-    For an invertible $S$ put $\widehat A=S^*AS$ and
-    $U=A^{1/2}S\widehat A^{-1/2}$. Then $U^*U=I$, and
-    $\widehat A^{-1/2}S^*BS\widehat A^{-1/2}=U^*(A^{-1/2}BA^{-1/2})U$, so
-    unitary covariance of the functional calculus gives the congruence rule.
-    Scalar homogeneity follows from $(cX)^r=c^rX^r$. Congruence by
-    $A^{-1/2}$ reduces exchange symmetry to the identity
-    $C^p=C^{1/2}(C^{-1})^{1-p}C^{1/2}$ for $C=A^{-1/2}BA^{-1/2}$.
-    Monotonicity in $B$ follows from operator monotonicity of $C\mapsto C^p$
-    for $0\le p\le1$, and monotonicity in $A$ from exchange symmetry. For the
-    vector inequality, write $w=A^{1/2}z$; then
-    $\langle z,(A\#_pB)z\rangle=\langle w,C^pw\rangle$, and Jensen's inequality
-    for the concave function $x\mapsto x^p$ against the spectral measure of $C$
-    in the unit vector $w/\|w\|$ gives
-    $\langle w,C^pw\rangle\le\|w\|^{2(1-p)}\langle w,Cw\rangle^p$. For the
-    product rule, the inverse square root of $A_1A_2$ factors, the whitened
-    second argument is the product of the two commuting positive definite
-    matrices $A_g^{-1/2}B_gA_g^{-1/2}$, and the $p$th power of a product of
-    commuting positive definite matrices is the product of the powers.
+    Put $C=A^{-1/2}BA^{-1/2}$. For $\widehat A=S^*AS$, $U=A^{1/2}S\widehat A^{-1/2}$ is unitary and
+    $\widehat A^{-1/2}S^*BS\widehat A^{-1/2}=U^*CU$, which gives~(1). (2) is $(cX)^r=c^rX^r$, and (3), after
+    congruence by $A^{-1/2}$, $C^p=C^{1/2}(C^{-1})^{1-p}C^{1/2}$. In~(4), $C\mapsto C^p$ is operator
+    monotone, and (3) gives monotonicity in $A$; for $w=A^{1/2}z$, by Jensen's inequality
+    $\langle z,(A\#_pB)z\rangle=\langle w,C^pw\rangle\le\|w\|^{2(1-p)}\langle w,Cw\rangle^p$. In~(5), $C$ is
+    the product of the commuting matrices $A_g^{-1/2}B_gA_g^{-1/2}$.
 \end{proof}
 
 
@@ -123,25 +111,11 @@ the first part of the transport section of
 
 \begin{proof}\leanok
     \uses{lem:weighted_geometric_mean_vertex, lem:mean_tree_weights}
-    Positivity, congruence, monotonicity, homogeneity and the vector
-    inequality follow by induction from
-    Lemma~\ref{lem:weighted_geometric_mean_vertex}; in the inductive step for
-    the vector inequality the exponents combine because all terminal weights
-    are nonnegative. For the lower bound, fix $0<\varepsilon<1$ and choose
-    $\lambda_j>0$ with $A_j\ge\lambda_jI$. Then
-    $A_j-(1-\varepsilon)c_jP=(1-\varepsilon)(A_j-c_jP)+\varepsilon A_j
-    \ge\varepsilon\lambda_jI$, so a common $\delta>0$ with
-    $(1-\varepsilon)c_j\delta\le\varepsilon\lambda_j$ gives
-    $A_j\ge(1-\varepsilon)c_j(P+\delta I)$, a positive definite input.
-    Monotonicity, homogeneity, the sum rule for the terminal weights, and the
-    fact that a tree with a constant input $X$ returns $X$ give
-    $M\ge(1-\varepsilon)\bigl(\prod_jc_j^{w_j}\bigr)(P+\delta I)
-    \ge(1-\varepsilon)\bigl(\prod_jc_j^{w_j}\bigr)P$; let $\varepsilon\to0$.
-    For the band factorization, a matrix commuting with all inputs commutes
-    with the root, so the roots of trees with inputs from different bands
-    commute; induction over the tree with the product rule of
-    Lemma~\ref{lem:weighted_geometric_mean_vertex} handles two bands, and
-    induction on $K$ handles the general case.
+    Induction with Lemma~\ref{lem:weighted_geometric_mean_vertex} gives all but the last two claims. For
+    $0<\varepsilon<1$, $A_j\ge c_jP$ and $A_j>0$ give $A_j\ge(1-\varepsilon)c_j(P+\delta I)$ for some
+    $\delta>0$, so $M\ge(1-\varepsilon)\bigl(\prod_jc_j^{w_j}\bigr)(P+\delta I)$ by monotonicity and
+    homogeneity; let $\varepsilon\to0$. A matrix commuting with all inputs commutes with the root, so the $M_g$
+    commute; induct over the tree with the product rule, and on $K$.
 \end{proof}
 
 \subsection{Logarithmic estimates for products and positive floors}
@@ -218,12 +192,10 @@ scalar estimates preceding the logarithmic lower comparison in
 \end{theorem}
 
 \begin{proof}\leanok
-\uses{thm:log_floor_half_exp,lem:mean_tree_weights}
-By Lemma~\ref{lem:mean_tree_weights}, the weights are nonnegative and sum
-to one. Multiply the two inequalities of
-Theorem~\ref{thm:log_floor_half_exp} by $w_j$ and sum over $j\in J$.
-For the upper bound, use $L_j\le U$ and monotonicity of the positive part.
-Finally, $b+e^{L_j}/2\ge b$ gives $\ell\ge\log b$.
+    \uses{thm:log_floor_half_exp,lem:mean_tree_weights}
+    By Lemma~\ref{lem:mean_tree_weights} the weights are nonnegative with sum one. Average the inequalities
+    of Theorem~\ref{thm:log_floor_half_exp}, with $L_j\le U$ in the second; $b+e^{L_j}/2\ge b$ gives
+    $\ell\ge\log b$.
 \end{proof}
 
 \begin{theorem}[A logarithmic remainder uniform in the discarded mass]
@@ -252,20 +224,17 @@ lower comparison in \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
 
 \begin{proof}\leanok
-\uses{thm:mean_tree_weighted_log_floor_exp,lem:mean_tree_weights}
-Apply Theorem~\ref{thm:mean_tree_weighted_log_floor_exp} to the exponents
-$\kappa L_j-r$, whose common upper bound is $\kappa U-r$.
-Set $E=|r|+|\log b|+\log(3/2)\ge0$. Since the weights sum to one,
-\begin{align}
+    \uses{thm:mean_tree_weighted_log_floor_exp,lem:mean_tree_weights}
+    With $E=|r|+|\log b|+\log(3/2)$, Theorem~\ref{thm:mean_tree_weighted_log_floor_exp} for
+    $\kappa L_j-r\le\kappa U-r$ gives
+    \begin{align}
  \ell&\ge\kappa\sum_{j\in J}w_jL_j-r-\log2,\notag\\
  \ell-\log b
  &\le\max\{0,\kappa U-r-\log b\}+\log(3/2)\notag\\
  &\le\kappa\max\{0,U\}+E.
  \notag
-\end{align}
-Multiply the second bound by $\delta\ge0$ and subtract it
-from the first. The inequalities $\delta E\le E$ and $r\le|r|$ give the
-stated remainder.
+    \end{align}
+    Subtract $\delta$ times the second bound from the first, with $\delta E\le E$ and $r\le|r|$.
 \end{proof}
 
 \subsection{Normalized derivative maps}
@@ -292,13 +261,10 @@ semidefinite matrices.
 \end{lemma}
 
 \begin{proof}\leanok
-    Near $C$ every shift $t+X$ is invertible with
-    $\|(t+X)^{-1}\|\le2(t+c)^{-1}$, where $C\ge cI$; hence the derivative of
-    the integrand is dominated by a multiple of
-    $t^p\bigl(t^{-1}-(t+c)^{-1}\bigr)$, which is integrable, and one may
-    differentiate under the integral sign. Each integrand is a positive multiple
-    of a sandwich map, so the integral is completely positive. The identity
-    $D(C^p)[C]=pC^p$ is the derivative at $s=1$ of $(sC)^p=s^pC^p$.
+    If $C\ge cI$, then $\|(t+X)^{-1}\|\le2(t+c)^{-1}$ near $C$, and the derivative of the integrand is
+    dominated by a multiple of the integrable $t^p\bigl(t^{-1}-(t+c)^{-1}\bigr)$; differentiate under the
+    integral. The integrands are positive multiples of sandwich maps. Differentiate $(sC)^p=s^pC^p$ at
+    $s=1$.
 \end{proof}
 
 \begin{lemma}[Normalized derivative maps at a vertex]\label{lem:mean_vertex_derivative_maps}
@@ -317,13 +283,9 @@ semidefinite matrices.
 
 \begin{proof}\leanok
     \uses{lem:weighted_geometric_mean_vertex}
-    By the chain rule,
-    $\partial_BM[H]=A^{1/2}D(C^p)[A^{-1/2}HA^{-1/2}]A^{1/2}$ with
-    $C=A^{-1/2}BA^{-1/2}$, a composition of completely positive maps; at the
-    endpoints $p=0,1$ the derivative of the power is zero or the identity.
-    Exchange symmetry gives $\partial_A$. The identity $D(C^p)[C]=pC^p$ gives
-    $\partial_BM[B]=pM$, and symmetrically $\partial_AM[A]=(1-p)M$, which is
-    unitality.
+    With $C=A^{-1/2}BA^{-1/2}$, $\partial_BM[H]=A^{1/2}D(C^p)[A^{-1/2}HA^{-1/2}]A^{1/2}$ is completely
+    positive; for $p=0,1$, $D(C^p)$ is zero or the identity. From $D(C^p)[C]=pC^p$,
+    $\partial_BM[B]=pM$, which is unitality. By exchange symmetry $\partial_AM[A]=(1-p)M$.
 \end{proof}
 
 \begin{theorem}[Normalized derivative maps of a mean tree]\label{thm:mean_tree_leaf_maps}
@@ -348,12 +310,9 @@ semidefinite matrices.
 
 \begin{proof}\leanok
     \uses{thm:mean_tree_properties}
-    Since the leaves are distinct, at each vertex the input $A_j$ enters only one
-    child, and the chain rule applies with the partial derivatives of
-    Lemma~\ref{lem:mean_vertex_derivative_maps}. The square-root normalizations
-    cancel at successive vertices, so the normalized map at the root is the
-    composition of the normalized edge maps along the path. The Euler identities
-    propagate to $\partial_{A_j}M[A_j]=w_jM$, which gives unitality.
+    As the leaves are distinct, the chain rule runs along one path, with the derivatives of
+    Lemma~\ref{lem:mean_vertex_derivative_maps}, and the square-root normalizations cancel at successive
+    vertices. The Euler identities propagate to $\partial_{A_j}M[A_j]=w_jM$.
 \end{proof}
 
 \begin{theorem}[Block structure of the normalized derivative maps]\label{thm:mean_tree_leaf_maps_blocks}
@@ -370,13 +329,8 @@ semidefinite matrices.
 \end{theorem}
 
 \begin{proof}\leanok
-    The functional calculus of a block-diagonal Hermitian matrix acts blockwise,
-    so the mean and the root are block diagonal. In the derivative integral every
-    sandwich factor $(t+C)^{-1}$ is block diagonal, so the derivative of the
-    power commutes with compression to each block and acts on the diagonal
-    blocks as the derivatives at the diagonal blocks. These properties are
-    preserved by sums, compositions, positive multiples and sandwiches by block
-    diagonal matrices, which build the leaf maps.
+    Functional calculus and the sandwiches by $(t+C)^{-1}$ in the derivative integral act blockwise, and
+    so do sums, compositions, positive multiples and block-diagonal sandwiches, which build the leaf maps.
 \end{proof}
 
 \begin{corollary}[Leaf states]\label{cor:mean_tree_leaf_states}
@@ -466,11 +420,9 @@ If its positive definite inputs $A_j,B_j$ satisfy $A_jJ=JB_j$ for every
 label $j$, and its roots are $M_A=T(A)$ and $M_B=T(B)$, then $M_AJ=JM_B$.
 \end{theorem}
 \begin{proof}\leanok
-\uses{thm:mean_intertwiner_power,thm:mean_tree_properties}
-Intertwine the factors $A^{1/2}$ and $A^{-1/2}$ in the defining formula for
-the geometric mean, and then the power of $A^{-1/2}BA^{-1/2}$. This proves
-(\ref{eq:mean_intertwiner_binary}); induction over the tree proves the root
-identity.
+    \uses{thm:mean_intertwiner_power,thm:mean_tree_properties}
+    By functional calculus $J$ intertwines $A_1^{\pm1/2}$ with $A_2^{\pm1/2}$, hence also the powers of
+    $A_i^{-1/2}B_iA_i^{-1/2}$. Induct over the tree.
 \end{proof}
 
 \begin{theorem}[Power-derivative intertwining and compression]
@@ -490,13 +442,10 @@ $X$ on $\mathcal H_1$,
 \end{align}
 \end{theorem}
 \begin{proof}\leanok
-\uses{thm:mean_intertwiner_sandwich,lem:rpow_frechet_derivative}
-For $0<p<1$, the shifted resolvents obey
-$(tI+A)^{-1}J=J(tI+B)^{-1}$ for $t>0$. Apply
-Theorem~\ref{thm:mean_intertwiner_sandwich} to their sandwiches and integrate
-the power-derivative formula. The endpoint maps are zero at $p=0$ and the
-identity at $p=1$. For compression, take adjoints of $AJ=JB$ and apply the
-embedding identity to $J^*$.
+    \uses{thm:mean_intertwiner_sandwich,lem:rpow_frechet_derivative}
+    For $0<p<1$, $(tI+A)^{-1}J=J(tI+B)^{-1}$; apply Theorem~\ref{thm:mean_intertwiner_sandwich} and
+    integrate. For $p=0,1$ the maps are zero and the identity. For compression apply this to
+    $J^*A=BJ^*$.
 \end{proof}
 
 \begin{theorem}[Geometric-mean derivative intertwining and compression]
@@ -522,12 +471,10 @@ $\nu\in\{L,R\}$ and arbitrary matrices $H$ and $X$ on the respective spaces,
 \end{align}
 \end{theorem}
 \begin{proof}\leanok
-\uses{thm:mean_intertwiner_sandwich,thm:mean_intertwiner_power,
+    \uses{thm:mean_intertwiner_sandwich,thm:mean_intertwiner_power,
   thm:mean_intertwiner_power_derivative}
-For the second argument, intertwine the sandwiches by $A^{1/2}$ and
-$A^{-1/2}$ and the power derivative at the whitened input. The first-argument
-formula follows by exchanging the inputs and replacing $p$ by $1-p$.
-Apply the corresponding embedding identities to $J^*$ to obtain compression.
+    For the second argument intertwine the sandwiches by $A^{\pm1/2}$ and the power derivative between
+    them; for the first use $A\#_pB=B\#_{1-p}A$. For compression take $J^*$.
 \end{proof}
 
 \begin{theorem}[Recursive derivative and leaf-map covariance]
@@ -568,13 +515,10 @@ respective spaces,
 For $w_j=0$ the normalized map is zero.
 \end{theorem}
 \begin{proof}\leanok
-\uses{thm:mean_intertwiner_root,thm:mean_intertwiner_vertex_derivative,
+    \uses{thm:mean_intertwiner_root,thm:mean_intertwiner_vertex_derivative,
   thm:mean_intertwiner_sandwich,thm:mean_intertwiner_power}
-Induct over the tree, applying the two vertex derivative identities to the
-contributions of its children. Intertwine the normalizing sandwiches by
-$A_j^{1/2},B_j^{1/2}$ and $M_A^{-1/2},M_B^{-1/2}$ to obtain leaf-map
-covariance. Taking adjoints of each input intertwining equation gives
-the two compression identities.
+    Induct over the tree with the vertex identities. For $\Phi_j$ intertwine the sandwiches by
+    $A_j^{1/2},B_j^{1/2}$ and $M_A^{-1/2},M_B^{-1/2}$; for compression take adjoints.
 \end{proof}
 
 \begin{theorem}[Trace-adjoint leaf-map covariance]
@@ -620,15 +564,12 @@ $m_s(u)=\sin(2\pi s)/(\cosh(2\pi u)+\cos(2\pi s))$.
 \end{lemma}
 
 \begin{proof}\leanok
-    For fixed real $z\ne0$, integrate $e^{iuz}m_s(u)$ around the rectangle
-    between $\mathbb R$ and $\mathbb R+i$. The poles in the strip are
-    $i(1/2-s)$ and $i(1/2+s)$ with residues $\pm1/(2\pi i)$, and
-    $m_s(u+i)=m_s(u)$, so
-    $(1-e^{-z})\int e^{iuz}m_s(u)\,du=e^{-(1/2-s)z}-e^{-(1/2+s)z}$. Shifting the
-    contour of $m_{s/2}$ by $\pm is/2$ crosses no pole and gives $q_\pm$: in
-    the strip $|\operatorname{Im}w|\le s/2$ one has
-    $|\cosh(2\pi w)+\cos(\pi s)|\ge\cos(\pi s)\cosh(2\pi\operatorname{Re}w)$.
-    The shifted identities hold for every $0<s<1/2$, in particular for $s=1/4$.
+    For $z\ne0$ integrate $e^{iuz}m_s(u)$ around the rectangle between $\mathbb R$ and $\mathbb R+i$. The
+    poles $i(1/2\mp s)$ have residues $\pm1/(2\pi i)$, and $m_s(u+i)=m_s(u)$, so
+    $(1-e^{-z})\int e^{iuz}m_s(u)\,du=e^{-(1/2-s)z}-e^{-(1/2+s)z}$. Shifting the contour of $m_{s/2}$ by
+    $\pm is/2$ gives $q_\pm$ and crosses no pole, as
+    $|\cosh(2\pi w)+\cos(\pi s)|\ge\cos(\pi s)\cosh(2\pi\operatorname{Re}w)$ for
+    $|\operatorname{Im}w|\le s/2$.
 \end{proof}
 
 \begin{lemma}[Boundary integrals with simple poles]\label{lem:rectangle_simple_poles}
@@ -642,9 +583,8 @@ $m_s(u)=\sin(2\pi s)/(\cosh(2\pi u)+\cos(2\pi s))$.
 \end{lemma}
 
 \begin{proof}\leanok
-    On each edge a branch of the logarithm is a primitive of $(u-p)^{-1}$; the
-    four edge contributions sum to the change of argument $2\pi$. The regular
-    part has vanishing boundary integral by the Cauchy--Goursat theorem.
+    Branches of the logarithm are primitives of $(u-p)^{-1}$ on the edges, and the argument changes by
+    $2\pi$. Apply Cauchy--Goursat to the regular part.
 \end{proof}
 
 \begin{lemma}[Elementary properties of the multipliers]\label{lem:sinh_ratio_density_elementary}
@@ -660,13 +600,10 @@ $m_s(u)=\sin(2\pi s)/(\cosh(2\pi u)+\cos(2\pi s))$.
 \end{lemma}
 
 \begin{proof}\leanok
-    The function $u\mapsto\pi^{-1}\arctan\bigl((e^{2\pi u}+\cos2\pi s)/\sin2\pi s\bigr)$
-    has derivative $m_s$ and limits $1/2-2s$ and $1/2$ at $-\infty$ and
-    $+\infty$. Near $z=0$ both $\sinh(sz)/z$ and $\sinh(z/2)/z$ have limits
-    $s$ and $1/2$. The factorization follows from
-    $e^{sz}-1=2e^{sz/2}\sinh(sz/2)$. At $s=1/4$ and $c=\cosh2\pi u$,
-    $m_s(u)=c^{-1}$ and $m_{s/2}(u\pm is/2)=(c+1\pm i\sinh2\pi u)^{-1}$, whose
-    modulus is $(2c(c+1))^{-1/2}\le(\sqrt2\,c)^{-1}$.
+    The primitive $\pi^{-1}\arctan\bigl((e^{2\pi u}+\cos2\pi s)/\sin2\pi s\bigr)$ of $m_s$ has limits
+    $1/2-2s$ and $1/2$ at $\mp\infty$. As $z\to0$, $\sinh(sz)/z\to s$ and $\sinh(z/2)/z\to1/2$. The
+    factorization is $e^{sz}-1=2e^{sz/2}\sinh(sz/2)$. At $s=1/4$ and $c=\cosh2\pi u$, $m_s(u)=c^{-1}$ and
+    $|m_{s/2}(u\pm is/2)|=|c+1\pm i\sinh2\pi u|^{-1}=(2c(c+1))^{-1/2}\le(\sqrt2\,c)^{-1}$.
 \end{proof}
 
 
@@ -707,15 +644,12 @@ $\Phi_j$ are the normalized derivative maps of the interpolated tree.
 \end{lemma}
 
 \begin{proof}\leanok
-    The terminal weights of the interpolated tree are $w_h(1-p)$ at the old leaf
-    and $w_hp\,\pi_c^{S_h}$ at the new leaves. Differentiating the vertex
+    With terminal weights $w_h(1-p)$ at the old and $w_hp\,\pi_c^{S_h}$ at the new leaves, differentiating
     $A_h\#_pB_h=A_h^{1/2}C_h^pA_h^{1/2}$ and the tree gives
-    $M^{-1/2}\partial_pMM^{-1/2}=\sum_hw_h\Phi_{(h,\mathrm{old})}(\log C_h)$
-    (\texttt{06-transport.tex} lines 442--468). In an eigenbasis of $M$ the
-    derivative of $\|M^{-1/4}x\|^2$ has coefficients
-    $g_{1/4}(\log x_r-\log x_t)$, and the Fourier formula for $g_{1/4}$ turns
-    them into the integral over $u$ (lines 470--489). Passing each map to its
-    trace adjoint gives the stated form (lines 490--494).
+    $M^{-1/2}\partial_pMM^{-1/2}=\sum_hw_h\Phi_{(h,\mathrm{old})}(\log C_h)$ (\texttt{06-transport.tex}
+    lines 442--468). In an eigenbasis of $M$ the derivative of $\|M^{-1/4}x\|^2$ has coefficients
+    $g_{1/4}(\log x_r-\log x_t)$; insert the Fourier formula (lines 470--489) and take trace adjoints
+    (lines 490--494).
 \end{proof}
 
 \begin{lemma}[Integration over closed subintervals]\label{lem:transport_integrated_derivative}
@@ -731,10 +665,8 @@ $\Phi_j$ are the normalized derivative maps of the interpolated tree.
 \end{lemma}
 
 \begin{proof}\leanok
-    The derivative is bounded uniformly in $p$ by
-    $\sum_hw_h\,\|\log C_h\|\int m_{1/4}$, since the transport states are
-    density matrices. The fundamental theorem of calculus applies to the
-    continuous function $-\log N^2$ (\texttt{06-transport.tex} lines 769--779).
+    As the transport states are density matrices, $\sum_hw_h\,\|\log C_h\|\int m_{1/4}$ bounds the
+    derivative. Integrate the continuous $-\log N^2$ (\texttt{06-transport.tex} lines 769--779).
 \end{proof}
 
 \begin{lemma}[Transport states and the commutant]\label{lem:transport_states_commutant}
@@ -746,10 +678,8 @@ $\Phi_j$ are the normalized derivative maps of the interpolated tree.
 \end{lemma}
 
 \begin{proof}\leanok
-    Every map in the construction of the normalized derivative maps is a right
-    module map over $Z$, so $\Phi_j(XZ)=\Phi_j(X)Z$ and dually
-    $\Phi_j^\dagger(ZY)=Z\Phi_j^\dagger(Y)$. The matrix $Z$ commutes with the root
-    and hence fixes $M^{-iu}v$.
+    The normalized derivative maps are right module maps over $Z$, so $\Phi_j(XZ)=\Phi_j(X)Z$ and dually
+    $\Phi_j^\dagger(ZY)=Z\Phi_j^\dagger(Y)$. As $Z$ commutes with $M$, it fixes $M^{-iu}v$.
 \end{proof}
 
 \subsection{Covariance of filtering and transport matrices}
@@ -774,11 +704,9 @@ $y$ in the corresponding Hilbert space, define, for $q\in\{A,B\}$,
 \end{align}
 \end{theorem}
 \begin{proof}\leanok
-\uses{thm:mean_intertwiner_root,thm:mean_intertwiner_leaf_adjoint}
-Functional calculus intertwines $\log M$ and $\log N$; the exponential of
-$-iu\log M$ therefore intertwines with that of $-iu\log N$. Apply this to
-the tree roots, then apply trace-adjoint covariance to the rank-one matrix of
-$M_B^{-iu}v$.
+    \uses{thm:mean_intertwiner_root,thm:mean_intertwiner_leaf_adjoint}
+    Functional calculus intertwines $\log M$ and $\log N$, hence the imaginary powers. Take the roots and
+    apply trace-adjoint covariance to $|M_B^{-iu}v\rangle\langle M_B^{-iu}v|$.
 \end{proof}
 
 \begin{theorem}[Filtering along an intertwiner and an isometry]
@@ -826,14 +754,10 @@ norms.
 \end{lemma}
 
 \begin{proof}\leanok
-    Factor $h=T^*T$ with $T=h^{1/2}$; the source factors through the last copy,
-    and any factorization serves. An auxiliary second diagonal block $B_j$ gives
-    $Y_j^*Z_j=O_j$ with $(Y_j-Z_j)^*(Y_j-Z_j)=\mathsf D_j$, and $Y_j=Z_j$ off $S$
-    (\texttt{06-transport.tex} lines 604--656). On the doubled space a
-    block-rotation identity writes the rotated commutator as
-    $\sum_{j\in S}\pi_j\widehat\Phi_j(K_j)$. The Fourier densities $q_\pm$,
-    Cauchy--Schwarz and the Schwarz inequality for the unital two-positive leaf
-    maps bound both error vectors by $\tfrac14W\sum_{j\in S}\pi_j\int
-    m_{1/4}\operatorname{Tr}(\sigma_{j,u}\mathsf D_j)$ (lines 658--729), and the
-    similarity pairing closes the estimate (lines 730--766).
+    Let $h=T^*T$, $T=h^{1/2}$. An auxiliary second diagonal block $B_j$ gives $Y_j^*Z_j=O_j$ with
+    $(Y_j-Z_j)^*(Y_j-Z_j)=\mathsf D_j$, and $Y_j=Z_j$ off $S$ (\texttt{06-transport.tex} lines 604--656), so
+    only $j\in S$ enter the rotated commutator on the doubled space. Cauchy--Schwarz and the Schwarz
+    inequality for the leaf maps bound both error vectors by $\tfrac14W\sum_{j\in S}\pi_j\int
+    m_{1/4}\operatorname{Tr}(\sigma_{j,u}\mathsf D_j)$ (lines 658--729). Conclude by the similarity pairing
+    (lines 730--766).
 \end{proof}

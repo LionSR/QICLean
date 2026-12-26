@@ -162,23 +162,18 @@ These estimates are the metric step in \cite{OpenAI2026AreaLaw},
         \label{eq:exponential_distance_profile_transfer}
         \end{align}
 \end{lemma}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:exponential_distance_profile_zero,
         lem:exponential_distance_profile_nonneg,
         lem:exponential_distance_profile_finite,
         lem:exp_neg_mul_rpow_comparison}
-    If $D_S(z)=\infty$, the left side is zero by
-    Lemma~\ref{lem:exponential_distance_profile_zero}, and the right side
-    is nonnegative by Lemma~\ref{lem:exponential_distance_profile_nonneg}.
-    Otherwise the extended triangle inequality gives
+    If $D_S(z)=\infty$, use Lemmas~\ref{lem:exponential_distance_profile_zero}
+    and~\ref{lem:exponential_distance_profile_nonneg}. Otherwise
     \begin{align}
-        D_S(y) & \leq\delta(y,z)+D_S(z)<\infty.
+        D_S(y) & \leq\delta(y,z)+D_S(z)<\infty
         \label{eq:exponential_distance_profile_triangle}
     \end{align}
-    All three numbers are finite. Apply
-    Lemma~\ref{lem:exp_neg_mul_rpow_comparison} with $x=D_S(y)$,
-    $d=\delta(y,z)$ and $z=D_S(z)$.
+    and Lemma~\ref{lem:exp_neg_mul_rpow_comparison} applies to $D_S(y)$, $d=\delta(y,z)$ and $D_S(z)$.
 \end{proof}
 
 \begin{theorem}[Weighted row bound gives a profile supersolution]

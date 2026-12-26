@@ -24,18 +24,13 @@
 
 \begin{proof}\leanok
     \uses{thm:abstract_md_characterization}
-    Unitality and $U^\dagger U=UU^\dagger=\Id$ give equality in both
-    Schwarz inequalities at $U$, because $|\gamma|=1$. The
-    multiplicative-domain characterization gives the right multiplication
-    identity, and taking adjoints the left one. In their composition the scalars
-    cancel:
+    As $|\gamma|=1$, both Schwarz inequalities are equalities at $U$. The multiplicative-domain characterization
+    gives $T(XU)$, and adjoints $T(U^\dagger X)$. In the composition the scalars cancel:
     \begin{tnmath}
         \[ \diagram{ X & U^\dagger XU \\ T(X) & U^\dagger T(X)U\,. \\ \wire (1,2), (2,2) \\ T : left \wire (1,2), (1,1) \\
         T : right \wire (2,2), (2,1) \\ \wire (1,1), (2,1) } \]
     \end{tnmath}
-    Substituting
-    $T(X)=\mu X$ gives the eigenvector identities; multiplication by a
-    unitary is invertible and therefore preserves nonzero vectors.
+    Insert $T(X)=\mu X$ for the eigenvectors.
 \end{proof}
 
 \begin{proposition}[Covariance and eigensystem of irreducible maps]

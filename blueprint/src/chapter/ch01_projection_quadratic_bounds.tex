@@ -71,15 +71,9 @@ All matrices are indexed by the same finite set $I$.
     Then $(ab)I\le AB$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The bound $B\ge bI\ge0$ makes $B$ positive semidefinite.
-    The positive semidefinite matrices $A-aI$ and $B$ commute, so their
-    product is positive semidefinite. Since $a\ge0$, the identity
-    \begin{align*}
-        AB-abI=(A-aI)B+a(B-bI)\ge0
-    \end{align*}
-    gives the conclusion.
+\begin{proof}\leanok
+    The positive matrices $A-aI$ and $B\ge bI$ commute, and $a\ge0$, so
+    $AB-abI=(A-aI)B+a(B-bI)\ge0$.
 \end{proof}
 
 \begin{theorem}[A common scalar lower bound for an ordered product]
@@ -93,13 +87,8 @@ All matrices are indexed by the same finite set $I$.
     For the empty list the product is $I$, and $b^0=1$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:commuting_product_scalar_bound}
-    Induct on the length of the list. The empty product gives equality.
-    Write a nonempty list as $A$ followed by a list of length $m$ whose
-    ordered product is $B$. The induction hypothesis gives $b^m I\le B$.
-    Since $A$ commutes with every factor of $B$, it commutes with $B$.
-    Theorem~\ref{thm:commuting_product_scalar_bound}, applied to the scalar
-    bounds $bI\le A$ and $b^m I\le B$, gives $b^{m+1}I\le AB$.
+    Induct on the length. For the product $B$ after the first factor $A$, $bI\le A$, $b^m I\le B$ and $AB=BA$,
+    so $b^{m+1}I\le AB$ by Theorem~\ref{thm:commuting_product_scalar_bound}.
 \end{proof}

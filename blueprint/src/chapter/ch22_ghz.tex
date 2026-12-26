@@ -65,15 +65,11 @@ shallow circuit.
     product vector with one round of measurements, after a unitary circuit of depth $2$.
     Every outcome gives exactly this vector.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Start from
-    $\bigl(\sum_{i\in\beta}\alpha_i\ket i\bigr)_0\otimes\bigotimes_{n=1}^{M-1}
-    \bigl(\sum_{i\in\beta}\ket i\bigr)_{2n}\otimes\bigotimes_{n=0}^{M-1}\ket 0_{2n+1}$, which
-    is nonzero since $\alpha\neq0$. The layer of shifts
-    $\ket k_{2n}\ket a_{2n+1}\mapsto\ket k_{2n}\ket{a+k}_{2n+1}$ and then the layer
-    $\ket a_{2n+1}\ket k_{2n+2}\mapsto\ket{a-k}_{2n+1}\ket k_{2n+2}$, both for $0\le n<M-1$,
-    act on the cells $\{k,k+1\}$ of the ring, each layer on pairwise disjoint cells. With
+\begin{proof}\leanok
+    Start from $\bigl(\sum_{i\in\beta}\alpha_i\ket i\bigr)_0\otimes\bigotimes_{n=1}^{M-1}
+    \bigl(\sum_{i\in\beta}\ket i\bigr)_{2n}\otimes\bigotimes_{n=0}^{M-1}\ket 0_{2n+1}$. Apply the layers
+    $\ket k_{2n}\ket a_{2n+1}\mapsto\ket k_{2n}\ket{a+k}_{2n+1}$ and then $\ket a_{2n+1}\ket
+    k_{2n+2}\mapsto\ket{a-k}_{2n+1}\ket k_{2n+2}$, $0\le n<M-1$, each on disjoint cells. With
     $\ket\alpha=\sum_i\alpha_i\ket i$ and $\ket s=\sum_i\ket i$, the circuit for $M=3$ is
     \begin{tnmath}
         \[ \circuit{ 0 : qubit, right=none & |\alpha\rangle & \bullet & & & & \\
@@ -83,15 +79,14 @@ shallow circuit.
             4 : qubit, right=none & |s\rangle & & \bullet & & X^{p_2} & \\
             5 : qubit, right=none & |0\rangle & & & & & |0\rangle } \]
     \end{tnmath}
-    The two layers are permutations of the configurations and produce
+    The two layers produce
     \begin{align}
         \sum_{k\in\beta^M}\alpha_{k_0}\bigotimes_{n=0}^{M-1}\ket{k_n}_{2n}
         \bigotimes_{n=0}^{M-2}\ket{k_n-k_{n+1}}_{2n+1}\otimes\ket{0}_{2M-1}.\notag
     \end{align}
-    Measuring the ancillas $2n+1$ ($n<M-1$) with outcomes $m_n\in\beta$ fixes $k_n=k_0-p_n$,
-    where $p_n=\sum_{j=0}^{n-1}m_j$, and the onsite shifts
-    $\bigotimes_{n=0}^{M-1}X^{p_n}_{2n}\otimes\bigotimes_{n=0}^{M-2}X^{-m_n}_{2n+1}$ give
-    $\ket{\chi_M}_{\rm sys}\otimes\ket 0^{\otimes M}_{\rm anc}$.
+    Outcomes $m_n\in\beta$ of the ancillas $2n+1$ ($n<M-1$) fix $k_n=k_0-p_n$,
+    $p_n=\sum_{j=0}^{n-1}m_j$; correct by
+    $\bigotimes_{n=0}^{M-1}X^{p_n}_{2n}\otimes\bigotimes_{n=0}^{M-2}X^{-m_n}_{2n+1}$.
 \end{proof}
 
 \begin{lemma}[Classical expectations in a GHZ-type state]
@@ -105,16 +100,13 @@ shallow circuit.
     operator $D$, $\bra\chi D\ket\chi=\sum_j|\alpha_j|^2\bra{j^I}D\ket{j^I}$. The same holds
     for every operator supported on a region that leaves a site unobserved.
 \end{lemma}
-\begin{proof}
-    \leanok
-    Two different constant configurations $i^I$ and $j^I$ differ at every site, in particular at
-    the unobserved site outside the support of $A$, or at any site for a diagonal $A$, so the
-    cross terms vanish:
+\begin{proof}\leanok
+    Different constant configurations $i^I$ and $j^I$ differ at every site, also at one outside the
+    support of $A$, so the cross terms vanish, as for a diagonal $A$:
     \begin{tnmath}
         \[ \bra\chi A\ket\chi = \tn{ \bar\alpha & \cq & \cq & \cqend \\ & A : wide=2 & & | \\ \alpha & \cp & \cp & \cpend }
             = \sum_j|\alpha_j|^2\;\tn{ \bra{j} & \bra{j} & \bra{j} \\ A : wide=2 & & | \\ \ket{j} & \ket{j} & \ket{j} }\,. \]
     \end{tnmath}
-    The norm is the case $D=\mathbf 1$.
 \end{proof}
 
 \begin{lemma}[Separated correlations in a weighted GHZ vector]
@@ -132,13 +124,10 @@ shallow circuit.
     \end{align}
     and if $A$ and $B$ are unitary, its modulus is at most $4|a|^2|b|^2$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    By Lemma~\ref{lem:ghz_expectation} the three expectations are classical averages over the
-    two branches. Within each branch $\bra{s^I}AB\ket{s^I}=A_sB_s$ since the supports are
-    disjoint; subtracting the product of the two averages and using $|a|^2+|b|^2=1$ gives the
-    formula. The diagonal entries of a unitary have modulus at most $1$, so
-    $|A_0-A_1|,|B_0-B_1|\leq2$.
+\begin{proof}\leanok
+    By Lemma~\ref{lem:ghz_expectation} the expectations are averages over $s$ with the weights $|a|^2$,
+    $|b|^2$, and $\bra{s^I}AB\ket{s^I}=A_sB_s$. Subtract the product of the averages. For unitaries
+    $|A_s|,|B_s|\le1$.
 \end{proof}
 
 \begin{theorem}[Weighted GHZ correlations after a shallow circuit]
@@ -151,13 +140,10 @@ shallow circuit.
     are disjoint and leave a site unobserved. If $|a|^2+|b|^2=1$, the connected correlation of
     $A$ and $B$ in $U\bigl(a\ket{0^I}+b\ket{1^I}\bigr)$ has modulus at most $4|a|^2|b|^2$.
 \end{theorem}
-\begin{proof}
-    \leanok
-    The correlations in $U\chi$ are those of $U^\dagger AU$ and $U^\dagger BU$ in $\chi$, and
-    $U^\dagger ABU=(U^\dagger AU)(U^\dagger BU)$. By the light cone, $U^\dagger AU$ and
-    $U^\dagger BU$ are unitaries supported on the $T$-fold neighbourhoods of the supports of
-    $A$ and $B$, and Lemma~\ref{lem:ghz_weighted_covariance} applies. For cells of two
-    neighbouring sites and $T=2$, with the two neighbourhoods shaded,
+\begin{proof}\leanok
+    By the light cone $U^\dagger AU$ and $U^\dagger BU$ are unitaries supported on the $T$-fold
+    neighbourhoods; apply Lemma~\ref{lem:ghz_weighted_covariance}. For cells of two neighbouring sites
+    and $T=2$, with the two neighbourhoods shaded,
     \begin{tnmath}
         \[ \circuit[upward]{ & A & & & & & & B & & \\ U & & U & & U & & U & & U & \\ & U & & U & & U & & U & & \\ : region, orange \past A \\ : region, orange \past B } \]
     \end{tnmath}

@@ -18,12 +18,8 @@ restriction behind the maximal numerical range discussed in
     the support, these are also equivalent to $HU=cU$.
 \end{lemma}
 \begin{proof}\leanok
-    Write $P=\rho W$ using the spectral inverse on the nonzero
-    eigenspaces, and use $\rho=P\rho$ for the reverse implication.
-    Apply this to $H-cI$. The isometry satisfies $UU^*=P$ and
-    $U^*U=I$, so multiplying the projector identity by $U$ gives the
-    frame identity, and multiplying the frame identity by $U^*$
-    recovers the projector identity.
+    With $W$ the spectral inverse on the nonzero eigenspaces, $P=\rho W$; conversely $\rho=P\rho$. Apply
+    this to $H-cI$. As $UU^*=P$ and $U^*U=I$, multiply $HP=cP$ by $U$ and $HU=cU$ by $U^*$.
 \end{proof}
 
 \begin{lemma}[The compact spectral frame spans the support]
@@ -63,10 +59,9 @@ restriction behind the maximal numerical range discussed in
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:matrix_positive_diagonal_support_frame,lem:matrix_density_support_annihilation}
-    Take the positive eigenvalues, with multiplicity, for the
-    diagonal of $D$. Their eigenvectors are the columns of $U$. Then $\rho=UDU^*$, the trace
-    identity is cyclicity, and $B=I$ gives $\operatorname{tr}D=1$, so $r>0$. The left-action equivalence
-    follows because $U$ spans the support.
+    Let $D$ carry the positive eigenvalues and $U$ their eigenvectors. Then $\rho=UDU^*$, the trace identity is
+    cyclicity, and $B=I$ gives $\operatorname{tr}D=1$, so $r>0$. The last equivalence is
+    Lemma~\ref{lem:matrix_density_support_annihilation}.
 \end{proof}
 
 \begin{lemma}[Lifting vector expectations]
@@ -98,8 +93,6 @@ restriction behind the maximal numerical range discussed in
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:matrix_density_support_compression,lem:matrix_density_support_vector_lift}
-    For a unit vector in the eigenspace,
-    $\|Av\|^2=v^*A^*Av=s^2$. The density equation transports to $(A^*A)U=s^2U$ on the support
-    frame; hence every lifted unit vector satisfies the eigenvalue
-    equation, and lifting preserves the stated expectations.
+    First, $\|Av\|^2=v^*A^*Av=s^2$. The density equation gives $(A^*A)U=s^2U$, so $U$ lifts every unit vector
+    to an eigenvector.
 \end{proof}

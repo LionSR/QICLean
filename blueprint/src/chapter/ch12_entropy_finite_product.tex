@@ -46,9 +46,8 @@ The empty product has one element.
     $S_\psi(R\cup T)\le S_\psi(R)+S_\psi(T)$.
 \end{theorem}
 \begin{proof}\leanok
-    Split the reduced state on $R\cup T$ into the two product bases and
-    insert a one-dimensional middle factor. By composition of partial traces its two nontrivial marginals
-    are $\rho_R$ and $\rho_T$, and subadditivity with that middle factor applies.
+    Apply subadditivity, with a one-dimensional middle factor, to the reduced state on $R\cup T$; its marginals are
+    $\rho_R$ and $\rho_T$ by composition of partial traces.
 \end{proof}
 
 \begin{theorem}[Complementary regional matrix as a left partial trace]
@@ -67,8 +66,8 @@ The empty product has one element.
     \begin{tnmath}
         \[ \rho_{A^c}(x,y) = \tn[trace=y_1]{ \rho : gate, green, wide=2, up_2=g(x), down_2=g(y) & }\,, \]
     \end{tnmath}
-    where $g$ identifies configurations on $A^c$ with exterior configurations of $A$. The configurations over which
-    the two sides sum, those on $(A^c)^c$ and on $A$, are identified by restriction.
+    where $g$ identifies configurations on $A^c$ with exterior configurations of $A$. Those on $(A^c)^c$ and on $A$ are
+    identified by restriction.
 \end{proof}
 
 \begin{theorem}[Mixed-state regional subadditivity]
@@ -83,10 +82,8 @@ The empty product has one element.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:mutual_information_nonneg}
-    Reindex $\rho_{R\cup T}$ into the product coordinates $E_R\times E_T$. The
-    reindexed matrix is positive semidefinite with unit trace, and its right
-    and left partial traces are $\rho_R$ and $\rho_T$. Bipartite
-    subadditivity applies, and reindexing does not change the entropy.
+    In the coordinates $E_R\times E_T$, $\rho_{R\cup T}$ is a density matrix with partial traces $\rho_R$ and
+    $\rho_T$ and the same entropy. Apply bipartite subadditivity.
 \end{proof}
 
 \begin{theorem}[Cut-bipartition quantum mutual information]
@@ -106,11 +103,8 @@ The empty product has one element.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:region_matrix_compl_partial_trace_left}
-    In the cut coordinates $E_A\times E_{A^c}$, the matrix mutual information
-    equals the sum of the right and left marginal entropies minus $S(\rho)$.
-    The right marginal is $\rho_A$, and by
-    Theorem~\ref{thm:region_matrix_compl_partial_trace_left} the left marginal
-    is a reindexing of $\rho_{A^c}$, which has the same von Neumann entropy.
+    In the cut coordinates, the right marginal is $\rho_A$, and the left one a reindexing of $\rho_{A^c}$ by
+    Theorem~\ref{thm:region_matrix_compl_partial_trace_left}, with the same entropy.
 \end{proof}
 
 \begin{theorem}[Entropy chain along a finite total order]
@@ -217,10 +211,8 @@ The empty product has one element.
     $I_\psi(X:C\mid Z)=I_\psi(X:C\mid (X\cup C\cup Z)^c)$.
 \end{theorem}
 \begin{proof}\leanok
-    Subtract the two telescoping entropy-defect sums with initial regions
-    $C\cup Z$ and $Z$ to obtain the chain identity. For the second identity,
-    replace each of its four entropy terms by the entropy of the complementary
-    region and use disjointness.
+    The first identity is the difference of the telescoping entropy-defect sums from $C\cup Z$ and $Z$. For the
+    second, pass to complementary regions in all four entropies.
 \end{proof}
 
 \begin{theorem}[Summing conditional information costs]
@@ -249,11 +241,8 @@ The empty product has one element.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:finite_product_regional_entropy,def:finite_product_conditional_information}
-    Induct on the finite set $S$. The empty case is equality.
-    On adding a new index $i$, write $B'=B\cup\bigcup_{j\in S}G_j$.
-    Expanding the entropy expressions gives
-    $I_\psi(B'\cup G_i:C)=I_\psi(B':C)+I_\psi(G_i:C\mid B')$.
-    Apply the induction hypothesis and the assumed bound for the last term.
+    Induct on $S$. For a new index $i$ and $B'=B\cup\bigcup_{j\in S}G_j$,
+    $I_\psi(B'\cup G_i:C)=I_\psi(B':C)+I_\psi(G_i:C\mid B')$, and the last term is at most $c_i$.
 \end{proof}
 
 \input{chapter/ch12_entropy_finite_product_splitting}

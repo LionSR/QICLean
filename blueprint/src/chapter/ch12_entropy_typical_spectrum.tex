@@ -40,14 +40,11 @@ $e^{-S-w}\le p_i\le e^{-S+w}$ for every $i\in E$. Then
  \label{eq:entropy_typical_entropy_center}
 \end{align}
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:entropy_normalized_restriction}
-The positivity of $z$ implies $E\ne\varnothing$. Summing the bounds on $p_i$
-gives $|E|e^{-S-w}\le z\le |E|e^{-S+w}$. Taking logarithms proves
-(\ref{eq:entropy_typical_card_center}). Also, each $p_i'$ is positive and
-$S-w+\log z\le-\log p_i'\le S+w+\log z$. Multiplication by $p_i'$ and summation,
-using $\sum_i p_i'=1$, proves (\ref{eq:entropy_typical_entropy_center}).
+\begin{proof}\leanok
+    \uses{thm:entropy_normalized_restriction}
+    Sum the bounds to $|E|e^{-S-w}\le z\le |E|e^{-S+w}$ and take logarithms. For
+    (\ref{eq:entropy_typical_entropy_center}), average
+    $S-w+\log z\le-\log p_i'\le S+w+\log z$ with the weights $p_i'$.
 \end{proof}
 
 \begin{theorem}[Typical-spectrum cardinality and entropy]
