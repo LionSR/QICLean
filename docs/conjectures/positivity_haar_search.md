@@ -19,9 +19,62 @@
   that bounded *signed* solutions of the spin-flip (DLR) equations are unique in a single phase,
   for example in the Dobrushin regime. One also needs a chessboard argument for finite domains of
   `ℤ^d` rather than a torus.
-* **First numerical test (to do).** Bootstrap SDP with spin-flip equations plus reflection
-  positivity only, on the 13-site diamond in `d = 2`: check `|⟨s_A⟩| ≤ 1` and the probability
-  bounds. In `d = 1`, reproduce the failure.
+* **First numerical test** (`docs/conjectures/ising_rp_boot.py`, `ising_rp_runsq.py`,
+  `ising_rp_run1d.py`; SCS).
+  * Setup: variables `x_A` for `A` in a domain `D`, identified under translations and the point
+    group, as in the source. The spin-flip equations at every site of `D` whose neighbours lie in
+    `D` are imposed exactly through the Walsh expansion of
+    `exp(-2J s_z Σ_nn s - 2h s_z)`. Reflection positivity `⟨O O^R⟩ ≥ 0` is imposed for the site
+    (`c = 0`), link (`c = 1/2`) and diagonal reflections of (`twodrefl`), with matrices up to
+    64 × 64. No probability bounds and no Griffiths inequalities are imposed.
+  * Encoding check: the exact infinite-chain correlators (transfer matrix) satisfy all equations to
+    `1e-15`, and all reflection-positivity matrices are PSD.
+  * `d = 1`, chain of 8 sites, `J = 0.5`, `h = 0.3`, site and link reflections: `⟨s_0 s_1⟩` up to
+    1.998 and `⟨s_0 s_2⟩` up to 4.676. Both exceed 1, so the probability bounds fail, as Cho–Sun
+    state.
+  * `d = 2`, 3 × 3 domain, `J = 0.3`, `h = 0.1`. Lower and upper bounds:
+
+    | constraints | `⟨s_0⟩` | `⟨s_0 s_{e1}⟩` | `⟨s_{-e1} s_{e1}⟩` | `P(+,-,-)` on `{0, e1, e2}` |
+    |---|---|---|---|---|
+    | spin-flip only | (-∞, ∞) | (-∞, ∞) | (-∞, ∞) | (-∞, ∞) |
+    | + all three reflections | [0.5339, 0.5373] | [0.4874, 0.4887] | [0.3505, 0.3535] | [0.0271, 0.0274] |
+    | + site reflections only | [0.1181, 0.5570] | [0.4631, 0.6989] | [0.3503, **1.0000**] | [0.0086, 0.0491] |
+    | + diagonal reflections only | [0.3557, 0.5423] | [0.4837, 0.5693] | [0.3330, 0.5210] | [0.0254, 0.0427] |
+    | + link reflections only | [-10.7, 17.2] | [0.0009, 518.7] | [-819, 1317] | [-675, 0.18] |
+
+  * Reading: reflections whose plane contains sites (site and diagonal) give bounded,
+    probability-consistent bounds in `d = 2`. Link reflections, whose plane contains no sites, do
+    not. This is exactly the mechanism of the chessboard argument: plane factors cancel, since
+    `s_x² = 1`. With site reflections alone, the upper bound of `⟨s_{-e1} s_{e1}⟩` is exactly 1.
+    That is the hyperplane bound below: a set in one site plane has `|x_A| ≤ 1`.
+* **(a) Monomial bound: what is proved.**
+  * On a torus of even period in `d ≥ 2`: `|x_A| ≤ 1` from site reflection positivity alone. This
+    is `ReflectionBound.norm_le_one`; for spins the row identity is `s_x² = 1`.
+  * On `ℤ^d`, two elementary facts.
+    1. If `A` lies in one site plane, the Gram matrix of `O = s_A` and `O' = 1` gives
+       `|x_A| ≤ 1`, since `s_A s_{R(A)} = 1`. This needs `d ≥ 2`; in `d = 1` the planes are single
+       sites.
+    2. Reflecting at the lowest occupied plane gives `|x_A|² ≤ |x_{A' ∪ R(A')}|`. Iterating, if
+       `|x_A| ≤ exp(o(diam A))`, then `|x_A| ≤ 1`.
+  * Open: the bound at a finite domain `D` of `ℤ^d`. The torus argument needs a finite class
+    closed under the reflections, and finite domains of `ℤ^d` have none. The numbers above show
+    the bound holds empirically.
+* **(b) Uniqueness of bounded signed solutions: proved (paper).**
+  * The spin-flip equations at `z`, for all `A`, are equivalent to the single-site relations
+    `x_A = ⟨s_{A∖z} tanh(h + J S_z)⟩` for `z ∈ A`, with `S_z` the sum of the neighbours. Proof:
+    write `e^{-2 s_z u} = cosh 2u - s_z sinh 2u` and divide by `cosh u > 0`.
+  * Write `tanh(h + J S_z) = Σ_C c_C s_C` (Walsh). For two solutions with `sup_A |x_A| < ∞`, the
+    difference `δ` satisfies `δ_∅ = 0` and `|δ_A| ≤ q sup|δ|` with `q = Σ_C |c_C|`.
+  * So for `q < 1` the bounded solution is unique and equals the Gibbs state. No positivity and
+    no translation invariance are needed.
+  * Region: `d = 2`: `J < 0.2747` (`h = 0`), `J < 0.2362` (`h = 0.1`); `d = 3`: `J < 0.1642`
+    (`h = 0`). Compare `J_c(2D) = 0.4407`.
+  * Consequence: in that regime the conjecture with reflection positivity alone follows from (a)
+    at finite domains. By compactness, limit points of the SDP feasible points are bounded
+    solutions of all spin-flip equations, hence equal the Gibbs state. Without (a) the reduction
+    is still exact: (a) is the only missing step.
+  * Large fields are not covered by this crude `q`, since `c_∅ ≈ tanh h`. A Lee–Yang argument would
+    need a signed version, which I have not checked.
 
 ## 2. The permanent moment growth conjecture
 
