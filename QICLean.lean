@@ -748,6 +748,7 @@ public import QICLean.Channel.Entanglement.ChoiDistillability
 public import QICLean.Channel.Entanglement.CoherenceAmplification
 public import QICLean.Channel.Entanglement.CoherenceCopies
 public import QICLean.Channel.Entanglement.CompletelyPPTPreserving
+public import QICLean.Channel.Entanglement.Conjectures
 public import QICLean.Channel.Entanglement.DecomposableWitness
 public import QICLean.Channel.Entanglement.DistillationNonadditivity
 public import QICLean.Channel.Entanglement.DistillationWitness

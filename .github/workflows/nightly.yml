@@ -30,6 +30,9 @@ jobs:
       - name: Build
         run: lake build
 
+      - name: Build comparator challenges and solutions
+        run: lake build GlobalMarkovChallenge GlobalMarkovSolution QICLeanComparator
+
       # The paths are those of setup-lean.
       - name: Save Lean build cache
         if: github.ref == 'refs/heads/main'

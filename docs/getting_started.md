@@ -175,7 +175,6 @@ shortened module path with the `QICLean/` prefix dropped — for example
   must compile without a warning and in less than 50 seconds each (`scripts/build_changed.sh`,
   stopped after 25 minutes). It neither rebuilds the modules that import the changed ones nor
   compiles TeX.
-- `pr-review.yml`: one model review once PR CI passes (`.github/prompts/review.md`).
 - `nightly.yml`: the full build, `checkdecls` for the cited declarations, and `blueprint.yml`,
   which publishes the site from `main`. Its build of `main` is the only writer of the Lean build
   cache. `gh workflow run nightly.yml --ref <branch>` runs it on a branch.
