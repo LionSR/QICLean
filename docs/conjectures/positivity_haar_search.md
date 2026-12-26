@@ -128,5 +128,41 @@
   * The bound is nearly attained at `(3, 12)`, with `R = 1.99451`.
   * Along `k = 3` the ratio is not monotone: it rises to its maximum at `t = 12` and then
     decreases. The limit `C_3 = lim_t R(3,t)` in the conjecture is therefore below the maximum.
-* **A provable piece.** `k = 3` for all `t`. This needs the asymptotics of the explicit sum, which
-  runs over 3 × 3 matrices with given margins.
+* **Symmetry `k ↔ t` (proof).** Let `n = kt`, and let `R` and `C` be the row and column groups of
+  the `k × t` rectangle inside `S_n`.
+  1. Wick's theorem counts triples (permutations `π_1..π_t`, permutations `τ_1..τ_t`, matching
+     `β`) with `β` pairing equal factors.
+  2. Write the array `L(i,s) = π_s(i)` as `L_0 ∘ γ` with `γ ∈ C`, where `L_0(i,s) = i`. Matchings
+     permute cells within rows, `β ∈ R`.
+  3. The condition that the matched array again has permutation columns is `γβ ∈ RC`, because
+     the stabilizer of `L_0` is `R`.
+  4. Since `R ∩ C = 1`,
+     `E|Perm M|^{2t} = #{(c,r,r',c') ∈ C×R×R×C : cr = r'c'} = |CR ∩ RC|`.
+  5. This is symmetric under `R ↔ C`, that is under `k ↔ t`. The reference value is
+     `k!^{2t} t!^{2k}/(kt)! = |CR|·|RC|/n!`, so `R(k,t) = |CR ∩ RC| · n!/|CR|²`.
+* **χ² form.** `R(k,t) = Σ_A P_N(A)²/P_H(A) = 1 + χ²(P_N ‖ P_H)`. Here `P_N` is the law of
+  `Σ_{s≤t} P_{π_s}` for independent uniform permutations, and `P_H(A) = t!^{2k}/((kt)! Π a_ij!)` is
+  the hypergeometric law of `k × k` tables with all margins `t`.
+* **The constants `C_k`.**
+  * Both laws have mean `t/k` in every entry.
+  * Exact covariances, for entries in the same cell / the same row / disjoint rows and columns:
+    `Σ_N = t·((k-1)/k², -1/k², 1/(k²(k-1)))` and
+    `Σ_H = t²/(k²(kt-1))·((k-1)², -(k-1), 1)`. So `Σ_N = (k/(k-1))·Σ_H·(1 + O(1/t))`.
+  * On the `(k-1)²`-dimensional lattice of tables with margins `t`, the Gaussian approximation
+    gives `∫ φ_{cΣ}²/φ_Σ = (c(2-c))^{-d/2}` with `c = k/(k-1)`, `d = (k-1)²`:
+    **`C_k = (1 - 1/(k-1)²)^{-(k-1)²/2}`**.
+  * Values: `C_3 = 16/9`, `C_4 = (8/9)^{-9/2} ≈ 1.699`, `C_∞ = √e ≈ 1.6487`. For `k = 2`,
+    `c = 2` and the integral diverges, consistent with the hypothesis `k ≥ 3`.
+* **`k = 3`: exact values to `t = 130`** (`docs/conjectures/permanent_moments_k3.c`,
+  `O(t⁵)` per `t`, long double; it agrees with the Python script and with the coordinating
+  session's independent code to all printed digits).
+  * The maximum is `R(3,12) = 1.994510`. `R(3,t)` decreases for `t ≥ 13`, with `R(3,40) = 1.8608`,
+    `R(3,80) = 1.8182` and `R(3,95) = 1.8117`.
+  * A free fit on `t ≥ 40` gives `C_3 = 1.77779`, against the prediction `16/9 = 1.777778`.
+  * The fitted expansion is `R(3,t) = 16/9 + 3.163/t + 4.68/t² + 64/t³`, with residual `3·10⁻⁶`.
+* **Status of the `k = 3` (equivalently `t = 3`) case.**
+  * `R(3,t) ≤ 2` is checked exactly for `t ≤ 130`.
+  * For `t > 130`, the margin to 2 is above 0.18. A proof needs a rigorous local-limit bound
+    `R(3,t) ≤ 16/9 + K/t` with explicit `K < 28`. That is analysis with explicit Stirling and
+    lattice-sum error terms, not done here (time-boxed).
+  * The general conjecture, with the sharp constant 2 nearly attained at `(3,12)`, stays open.
