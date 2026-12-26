@@ -139,17 +139,16 @@ which is impossible because $X'>0$ has full support whereas $\tau$ lies in a
 proper corner.  This is precisely the contradiction at local source
 lines~715--720.
 
-Earlier formal versions assumed a finite Kraus family or complete positivity.
-They have been superseded by
+No finite Kraus family or complete positivity is assumed. The formal
+declarations are
 \leanid{isIrreducibleMap_of_positive_posDef_eigenvectors_unique} and
 \leanid{wolf_theorem_6_4} in
 \doclink{QICLean/Channel/Irreducible/PositiveMapSpectralCharacterization}.
 
 \section{Verdict}
 
-\textbf{Verdict: resolved, with one necessary source correction.}  The former
-Kraus/complete-positive restriction and the former uniqueness-only-among-PSD
-formulation have been removed from the source-facing theorem.  Ordinary
+\textbf{Verdict: resolved, with one necessary source correction.}  The
+theorem holds for arbitrary positive maps.  Ordinary
 eigenspace nondegeneracy and the trace-pairing left eigenvector are explicit.
 The additional hypothesis $T\neq0$ is necessary only because the printed
 equivalence fails for the irreducible zero map on $\MN{1}$.

@@ -35,19 +35,10 @@ Moreover, for every site $a$ and representation label $\ell$,
 This is the label-preservation step used in
 \cite[Section~7, lines~388--401; Section~8, lines~421--443]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:replica_symmetric_band_compressions,thm:replica_symmetric_band_mean_roots,thm:schur_label_commutation,thm:signed_subgroup_label_symmetric_nonnegative,thm:isometric_intertwining_commute,def:construction_domain_extension}
-The compressed leaves are positive definite, and the roots of distinct
-bands commute. Their ordered product is therefore positive definite.
-Since $\xi$ is nonzero and belongs to the range of $Z$, both $Z^*\xi$
-and $M^{-s}Z^*\xi$ are nonzero. The isometry then gives normalization
-and simultaneous symmetry of $v$.
-
-A singleton is contained in or disjoint from every region. Its original
-label projection $P$ consequently commutes with every regional factor
-and with $\Pi$. The relation $PZ=Z(Z^*PZ)$ passes this commutation to
-each compressed leaf, hence to each band root and to $M^{-s}$.
-The equation $P\xi=\xi$ is thus preserved by the inverse power, by
-normalization, and by the lift through $Z$.
+\begin{proof}\leanok
+    \uses{thm:replica_symmetric_band_compressions,thm:replica_symmetric_band_mean_roots,thm:schur_label_commutation,thm:signed_subgroup_label_symmetric_nonnegative,thm:isometric_intertwining_commute,def:construction_domain_extension}
+    By Theorems~\ref{thm:replica_symmetric_band_compressions} and~\ref{thm:replica_symmetric_band_mean_roots}
+    $M>0$, and $w\ne0$ as $ZZ^*\xi=\xi\ne0$. A singleton lies in or off every region, so its label projection
+    $P$ commutes with the regional factors and $\Pi$, hence $Z^*PZ$ with the compressed leaves, the band roots
+    and $M^{-s}$. So $P\xi=\xi$ gives $Pv=v$.
 \end{proof}

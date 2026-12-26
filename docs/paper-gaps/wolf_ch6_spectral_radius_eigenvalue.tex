@@ -36,124 +36,9 @@ This is Theorem~6.5 of Ref.~\cite{Wolf2012Quantum}. The local source is
 \path{Notes/WolfNoteTexSource/ch06_spectral_properties.tex},
 lines~743--747.
 
-\section{What is formalized}
-
-Two formal results establish separate parts of the source assertion. First,
-every positive linear map $E:\MN{D}\to\MN{D}$ has a nonnegative eigenvalue
-with a nonzero positive semidefinite eigenvector:
-\begin{align}
-    E(\rho)
-        &=r\rho,
-    \label{eq:wolf_ch6_spectral_radius_eigenvalue_formal_existence_equation}\\
-    \rho
-        &\succeq0,
-        \qquad \rho\neq0,
-        \qquad r\geq0.
-    \label{eq:wolf_ch6_spectral_radius_eigenvalue_formal_existence_conditions}
-\end{align}
-This is formalized by
-\leanid{exists_posSemidef_eigenvector_general}.\footnote{Formal module:
-    \doclink{QICLean/Channel/FixedPoint/Stationary/StationaryStates}. The stronger
-    declaration \leanid{exists_posSemidef_eigenvector} assumes that $E$
-    annihilates no nonzero positive semidefinite matrix and returns $r>0$.}
-
-Second, if a positive map has a positive eigenvalue with a positive definite
-eigenvector, then that eigenvalue equals the spectral radius:
-\begin{align}
-    E(\rho)=r\rho,
-    \quad \rho\succ0,
-    \quad r>0
-        \quad\Longrightarrow\quad
-        \varrho(E)=r.
-    \label{eq:wolf_ch6_spectral_radius_eigenvalue_positive_definite_identification}
-\end{align}
-This result requires neither irreducibility nor complete positivity. It is
-formalized by
-\leanid{spectralRadius_eq_of_posDef_eigenvector_of_positive}.\footnote{Formal
-    module: \doclink{QICLean/Channel/Irreducible/SpectralRadius}.}
-
-The declaration
-\leanid{exists_wolfTheorem63_of_irreducible_positive} constructs a positive
-definite Perron eigenvector and identifies its eigenvalue with the spectral
-radius for every irreducible positive map. The source-shaped variant
-\leanid{exists_wolfTheorem63_of_irreducible_positive_of_ne_zero} assumes the
-map is nonzero and returns an eigenvalue $r>0$.
-
-\section{Comparison}
-
-The existence result
-(\ref{eq:wolf_ch6_spectral_radius_eigenvalue_formal_existence_equation}) does
-not identify $r$ with the spectral radius. Such an identification is false
-for an arbitrary nonnegative eigenvalue of a positive map.
-
-For example, define the completely positive map $E:\MN{2}\to\MN{2}$ by
-\begin{align}
-    E(X)
-        &=X_{11}\one.
-    \label{eq:wolf_ch6_spectral_radius_eigenvalue_counterexample_map}
-\end{align}
-It satisfies
-\begin{align}
-    E(\one)
-        &=\one,
-    \label{eq:wolf_ch6_spectral_radius_eigenvalue_counterexample_unit_eigenvector}\\
-    \varrho(E)
-        &=1.
-    \label{eq:wolf_ch6_spectral_radius_eigenvalue_counterexample_spectral_radius}
-\end{align}
-However, the nonzero positive semidefinite matrix
-\begin{align}
-    X
-        &=\ketbra{2}{2}
-    \label{eq:wolf_ch6_spectral_radius_eigenvalue_counterexample_kernel_vector}
-\end{align}
-lies in the kernel:
-\begin{align}
-    E(X)
-        &=0,
-    \label{eq:wolf_ch6_spectral_radius_eigenvalue_counterexample_zero_eigenvalue}\\
-    0
-        &<\varrho(E).
-    \label{eq:wolf_ch6_spectral_radius_eigenvalue_counterexample_strict_gap}
-\end{align}
-Thus a general existence theorem may return $r=0$ even when the spectral
-radius is positive.
-
-The identification theorem
-(\ref{eq:wolf_ch6_spectral_radius_eigenvalue_positive_definite_identification})
-requires a positive definite eigenvector. Wolf's Theorem~6.5
-\cite{Wolf2012Quantum} must also cover reducible maps, for which a
-spectral-radius eigenvector may be singular. The irreducible case was proved
-first; the extension to reducible positive maps is resolved below.
-
-\section{Routes considered before the resolution}
-
-A proof for general positive maps can proceed by either of the following
-routes.
-\begin{enumerate}
-    \item Use the resolvent. For every
-        $\lambda>\varrho(T)$, prove that $(\lambda-T)^{-1}$ preserves
-        positivity. Then extract a positive semidefinite eigenvector from the
-        pole at $\lambda=\varrho(T)$. This route requires holomorphic
-        functional calculus and spectral projections.
-
-    \item Use invariant faces of the positive cone. Decompose the positive
-        map into irreducible components, apply the Perron--Frobenius theorem
-        to each component, and select a component with maximal spectral
-        radius. This route requires an invariant-face decomposition for
-        positive maps.
-\end{enumerate}
-
-Wolf's Theorem~6.3 for irreducible positive maps
-\cite{Wolf2012Quantum} is formalized. Its proof follows the lower-maximizer
-argument in Equations~(6.31)--(6.33) of Ref.~\cite{Wolf2012Quantum} and the
-positive-unital similarity argument; it does not require a separate
-pointwise Collatz--Wielandt theorem. The reducible-map step was eventually
-handled by the regularization argument below rather than by either route.
-
 \section{Resolution}
 
-The full source statement is now formalized by
+The source statement is formalized by
 \leanid{exists_density_eigenvector_spectralRadius}.\footnote{Formal module:
     \doclink{QICLean/Channel/Irreducible/SpectralRadius}.}
 For every positive linear map $T:\MN{D}\to\MN{D}$ with $D>0$ it returns a
@@ -165,7 +50,7 @@ density matrix $X$ and a number $r\geq0$ with
     \varrho(T)=r.
     \label{eq:wolf_ch6_spectral_radius_eigenvalue_resolution}
 \end{align}
-Neither of the two routes above is needed. For $\varepsilon>0$, the
+The proof is by regularization. For $\varepsilon>0$, the
 regularized map
 \begin{align}
     T_\varepsilon(Y)
@@ -180,6 +65,12 @@ Collatz--Wielandt bound gives $\varrho(T)\leq r_\varepsilon$. A convergent
 subsequence of $X_\varepsilon$ as $\varepsilon\to0$ has a density-matrix limit
 $X$ with $T(X)=rX$, where $r=\lim r_\varepsilon\geq\varrho(T)$. As $r$ is an
 eigenvalue, $r\leq\varrho(T)$.
+
+The identification of the eigenvalue is part of the assertion: a nonnegative
+eigenvalue with a nonzero positive semidefinite eigenvector need not be the
+spectral radius. For example, the completely positive map
+$E(X)=X_{11}\one$ on $\MN{2}$ has $E(\one)=\one$ and $\varrho(E)=1$, but
+$E(\ketbra{2}{2})=0$.
 
 \section{Conclusion}
 

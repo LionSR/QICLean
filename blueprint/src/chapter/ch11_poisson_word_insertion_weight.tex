@@ -29,17 +29,13 @@ The integrand is nonnegative and integrable.  Equivalently, the same
 identity holds as a nonnegative Lebesgue integral on $(0,T]$ after viewing
 the weights in $[0,\infty]$.
 \end{lemma}
-\begin{proof}
-\leanok
-At $T=0$, both sides vanish.  For $T>0$, the beta integral and its relation
-to the gamma function at positive integers give
-\begin{align}
+\begin{proof}\leanok
+    At $T=0$, both sides vanish. For $T>0$, the beta integral gives
+    \begin{align}
  \int_0^T s^m(T-s)^n\,ds
  &=T^{m+n+1}\frac{m!\,n!}{(m+n+1)!}.
  \label{eq:poisson_word_insertion_beta}
-\end{align}
-On the integration interval, the two exponential factors multiply to
-$e^{-NT}$.  Factoring out $e^{-NT}/(m!n!)$ proves the identity.
-The integrand is continuous and nonnegative.
+    \end{align}
+    Multiply by $e^{-NT}/(m!n!)$, where $e^{-NT}$ is the product of the two exponential factors.
 \end{proof}
 

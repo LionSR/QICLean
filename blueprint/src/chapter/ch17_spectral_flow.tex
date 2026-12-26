@@ -100,16 +100,14 @@ and $\chi(\omega)=0$ for $|\omega|\ge\delta$.
 \begin{proof}\leanok
     \uses{lem:spectral_flow_kernel_basic, thm:spectral_flow_kernel_decay,
         thm:quasilocal_filter}
-    Integrating by parts on the two half-lines, where $W'=-w$ and $W$ vanishes
-    at infinity,
+    Integrate by parts on the half-lines, where $W'=-w$:
     \begin{align}
         \int_0^\infty We^{i\omega t}\,dt    & =\frac{1}{i\omega}\Bigl(-G(0)
         +\int_0^\infty we^{i\omega t}\,dt\Bigr),                            \notag \\
         \int_{-\infty}^0 We^{i\omega t}\,dt & =\frac{1}{i\omega}\Bigl(G(0)-1
         +\int_{-\infty}^0 we^{i\omega t}\,dt\Bigr),                         \notag
     \end{align}
-    and the sum is $(\chi(\omega)-1)/(i\omega)$. The integral of $W$ vanishes
-    because $W$ is odd.
+    and the sum is $(\chi(\omega)-1)/(i\omega)$. Since $W$ is odd, $\int_{\R}W=0$.
 \end{proof}
 
 \section{Averages of the Heisenberg evolution}
@@ -162,10 +160,8 @@ and $\chi(\omega)=0$ for $|\omega|\ge\delta$.
     $A_f(H(s),K(s))$.
 \end{lemma}
 \begin{proof}\leanok
-    The evolution preserves the norm, commutes with multiplication by $M$, and
-    multiplies $\langle u,Kv\rangle$ by $e^{it(E-E')}$; each statement follows by
-    integration. Continuity is dominated convergence with the bound
-    $|f(t)|\sup\|K\|$ near a given $s$.
+    The evolution preserves the norm, commutes with multiplication by $M$, and multiplies
+    $\langle u,Kv\rangle$ by $e^{it(E-E')}$; integrate. Continuity is dominated convergence.
 \end{proof}
 
 \begin{theorem}[Properties of the generator]
@@ -211,11 +207,9 @@ and $\chi(\omega)=0$ for $|\omega|\ge\delta$.
 \begin{proof}\leanok
     \uses{thm:spectral_flow_generator, lem:heisenberg_average,
         thm:filter_integral_multiplier}
-    Between eigenvectors with energies $E\ne E'$ the first expression has the
-    matrix element
-    $(E-E')(1-\chi(E-E'))\frac{i}{E-E'}\langle u,Kv\rangle$, which is that of the
-    last one. For $E=E'$ both vanish, since $\chi(0)=1$. The first equality holds
-    because $H$ commutes with itself.
+    $H$ commutes with $e^{itH}$, hence the first equality. Between eigenvectors with energies
+    $E\ne E'$ the first and last expressions have the matrix element
+    $(E-E')(1-\chi(E-E'))\frac{i}{E-E'}\langle u,Kv\rangle$. For $E=E'$ both vanish, as $\chi(0)=1$.
 \end{proof}
 
 \section{The flow of a spectral patch}
@@ -250,11 +244,10 @@ and $\chi(\omega)=0$ for $|\omega|\ge\delta$.
     energy the projections onto the ground spaces are continuous.
 \end{theorem}
 \begin{proof}\leanok
-    From $H\ge E$ and $H'\ge H-\lVert H-H'\rVert$ follows $E'\ge E-\lVert H-H'\rVert$, and
-    the first bound follows by symmetry. The gap gives
-    $\lVert(1-P)X\rVert\le\delta^{-1}\lVert(H-E)X\rVert$ for every $X$. For $X=P'$,
-    $(H-E)P'=(H-H'-E+E')P'$, so $\lVert(1-P)P'\rVert\le2\lVert H-H'\rVert/\delta$. The same
-    holds with $H$ and $H'$ exchanged, and $P-P'=P(1-P')-(1-P)P'$.
+    As $H'\ge H-\lVert H-H'\rVert$, $|E-E'|\le\lVert H-H'\rVert$ by symmetry. The gap gives
+    $\lVert(1-P)X\rVert\le\delta^{-1}\lVert(H-E)X\rVert$. For $X=P'$,
+    $(H-E)P'=(H-H'-E+E')P'$, so $\lVert(1-P)P'\rVert\le2\lVert H-H'\rVert/\delta$, likewise with $H$ and
+    $H'$ exchanged, and $P-P'=P(1-P')-(1-P)P'$.
 \end{proof}
 
 \begin{theorem}[The filtered operator preserves a patch]
@@ -268,10 +261,8 @@ and $\chi(\omega)=0$ for $|\omega|\ge\delta$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:filter_integral_multiplier}
-    Take an orthonormal basis of common eigenvectors of $H$ and $P$. If $u$ is in
-    the range and $v$ in the kernel of $P$, or conversely, then
-    $\langle u,\mathcal F_H(K)v\rangle=\chi(E-E')\langle u,Kv\rangle=0$, since
-    $|E-E'|\ge\delta$.
+    Between common eigenvectors $u$ in the range and $v$ in the kernel of $P$, or conversely,
+    $\langle u,\mathcal F_H(K)v\rangle=\chi(E-E')\langle u,Kv\rangle=0$, as $|E-E'|\ge\delta$.
 \end{proof}
 
 \begin{theorem}[Derivative of a spectral patch]
@@ -294,21 +285,18 @@ and $\chi(\omega)=0$ for $|\omega|\ge\delta$.
 \begin{proof}\leanok
     \uses{thm:spectral_cutoff_commute, thm:spectral_flow_commutator,
         lem:heisenberg_average, thm:spectral_flow_generator}
-    Fix $s$, write $H=H(s)$, $P=P(s)$, $\Delta=P(r)-P$, and for a matrix $X$ let
+    Fix $s$, write $H=H(s)$, $P=P(s)$, $\Delta=P(r)-P$, and let
     $X_{\mathrm o}=PX(1-P)+(1-P)XP$. Since $\mathcal F_H(X)$ commutes with $P$,
-    $\mathcal F_H(X)_{\mathrm o}=0$, and~(\ref{eq:spectral_flow_commutator}) gives
-    $X_{\mathrm o}=-i\,D(H,[H,X])_{\mathrm o}$. As $[H(r),P(r)]=0$ and $[H,P]=0$,
-    one has $[H,\Delta]=[P(r),H(r)-H]$. Hence
+    (\ref{eq:spectral_flow_commutator}) gives $X_{\mathrm o}=-i\,D(H,[H,X])_{\mathrm o}$. As
+    $[H(r),P(r)]=0=[H,P]$, $[H,\Delta]=[P(r),H(r)-H]$. Hence
     \begin{align}
         \frac{\Delta_{\mathrm o}}{r-s}
          & =-i\,D\Bigl(H,\Bigl[P(r),\frac{H(r)-H}{r-s}\Bigr]\Bigr)_{\mathrm o}
         \longrightarrow-i\,D(H,[P,H'(s)])_{\mathrm o}=i\,[D(H,H'(s)),P],\notag
     \end{align}
-    because $P$ commutes with $H$ and $[P,D]$ has no diagonal blocks. Since $P$
-    and $P(r)$ are projections,
-    $\Delta-\Delta_{\mathrm o}=(1-P)\Delta^2(1-P)-P\Delta^2P$, of norm at most
-    $2\|\Delta\|^2$. As $\Delta\to0$, the difference quotients
-    $\Delta/(r-s)$ and $\Delta_{\mathrm o}/(r-s)$ have the same limit.
+    because $P$ commutes with $H$. This is the limit of $\Delta/(r-s)$, since
+    $\Delta-\Delta_{\mathrm o}=(1-P)\Delta^2(1-P)-P\Delta^2P$ has norm at most $2\|\Delta\|^2$ and
+    $\Delta\to0$.
 \end{proof}
 
 \begin{theorem}[The spectral flow]
@@ -349,9 +337,8 @@ and $\chi(\omega)=0$ for $|\omega|\ge\delta$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:spectral_flow_generator}
-    If $M$ commutes with $H(s)$ for all $s$, it commutes with $H'(s)$, hence with
-    the generator. Then $MU$ and $UM$ solve the same linear equation with the same
-    initial value.
+    If $M$ commutes with every $H(s)$, it commutes with the generator, so $MU$ and $UM$ solve the same
+    initial value problem.
 \end{proof}
 
 \section{The Hamiltonian in the frame of the flow}
@@ -398,11 +385,9 @@ and $\chi(\omega)=0$ for $|\omega|\ge\delta$.
 \begin{proof}\leanok
     \uses{thm:spectral_flow_frame_derivative, thm:spectral_cutoff_commute,
         thm:filter_integral_basic, lem:heisenberg_average}
-    Integrate~(\ref{eq:spectral_flow_frame_derivative}) over $[0,1]$; the
-    integrand is continuous, and $\mathcal F_H$ is linear. Since
-    $\mathcal F_{H(s)}(K_k(s))$ commutes with $P(s)=U(s)P(0)U(s)^\dagger$, the
-    integrand of~(\ref{eq:spectral_flow_frame_term}) commutes with $P(0)$ for
-    every $s$, and so does the integral.
+    Integrate~(\ref{eq:spectral_flow_frame_derivative}) over $[0,1]$. As $\mathcal F_{H(s)}(K_k(s))$
+    commutes with $P(s)=U(s)P(0)U(s)^\dagger$, the integrand of~(\ref{eq:spectral_flow_frame_term})
+    commutes with $P(0)$.
 \end{proof}
 
 \begin{theorem}[Size of the transformed terms]

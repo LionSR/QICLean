@@ -91,7 +91,7 @@ theorem relaxation_and_simple_kernel_of_generates_full_algebra
     (gksl_iff_lindbladForm F.toLinearMap).2 ⟨F, rfl⟩
   exact relaxation_and_simple_kernel_of_not_isReducibleQDS
     F.toLinearMap hGKSL
-      (not_isReducible_of_generates_full_algebra F hGKSL hGen)
+      (not_isReducible_of_generates_full_algebra F hGen)
 
 /-- Wolf, Corollary 7.2(2): if the Lindblad span is Hermitian and has scalar
 commutant, the semigroup relaxes to a faithful stationary density matrix. -/
@@ -108,7 +108,7 @@ theorem relaxation_and_simple_kernel_of_hermitian_span_trivial_commutant
   exact relaxation_and_simple_kernel_of_not_isReducibleQDS
     F.toLinearMap hGKSL
       (not_isReducible_of_hermitian_span_trivial_commutant
-        F hGKSL hHerm hComm)
+        F hHerm hComm)
 
 /-- Wolf, Corollary 7.2(3): under the literal source inequality
 `D ^ 2 - D < rank(C)`, the semigroup relaxes to a faithful stationary density

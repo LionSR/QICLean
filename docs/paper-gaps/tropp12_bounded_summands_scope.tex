@@ -40,53 +40,42 @@ Lieb's concave function~\cite[Corollary~3.3]{Tropp2012User}: for a fixed
 Hermitian matrix $H$ and a random Hermitian matrix $Y$,
 $\mathbb E\operatorname{tr}e^{H+Y}\le\operatorname{tr}\exp(H+\log\mathbb E\,e^{Y})$.
 
-\section{The original scope restriction}
+\section{The proved statements}
 
-The initial formalization proved the corollary and
-(\ref{eq:tropp12_scope_subadditivity}), with an additional fixed Hermitian
-matrix $H$ in the exponent on both sides, for summands that are almost surely
-bounded in operator norm, $\|Y_k\|\le R$, and proved
-(\ref{eq:tropp12_scope_bernstein}) under the two-sided bound
-\begin{align}
-    \|Y_k\| & \le R
-    \label{eq:tropp12_scope_two_sided}
-\end{align}
-almost surely in place of (\ref{eq:tropp12_scope_one_sided}).\footnote{Those
-    bounded-summand declarations are
-    \leanid{Matrix.integral_re_trace_exp_add_le} and
-    \leanid{Matrix.integral_re_trace_exp_add_sum_le} in
-    \doclink{QICLean/Probability/Concentration/MatrixCumulantSubadditivity}, and
-    \leanid{Matrix.integral_re_trace_exp_smul_sum_le} and
-    \leanid{Matrix.measureReal_exists_le_mem_spectrum_sum_le} in
-    \doclink{QICLean/Probability/Concentration/MatrixBernstein}.}
-
-Under (\ref{eq:tropp12_scope_two_sided}), the random matrix $e^{\theta Y_k}$
-takes values in the compact convex Loewner interval
-$[e^{-\theta R}\Id,e^{\theta R}\Id]$ of positive definite matrices, on which
-$A\mapsto\operatorname{tr}\exp(H+\log A)$ is continuous, so Jensen's inequality
-applies directly and every expectation is finite. Under
-(\ref{eq:tropp12_scope_one_sided}) alone, the values of $e^{\theta Y_k}$ may
-approach singular matrices, where $\log$ is unbounded, and the existence of the
-second moments $\mathbb E\,Y_k^2$, implicit in the source, must be stated
-explicitly.
-
-The rectangular matrix Bernstein inequality~\cite[Theorem~1.6]{Tropp2012User}
-assumes $\|Z_k\|\le R$ for its rectangular summands $Z_k$, and its proof applies
-the Hermitian inequality to the Hermitian dilations of the $Z_k$, which already
-satisfy (\ref{eq:tropp12_scope_two_sided}). Both the rectangular theorem and the
-average form derived from it therefore carried the exact source hypotheses from
-the outset.
-
-\section{Resolution}
-
-The scope restriction is now eliminated in full.\footnote{The unrestricted
-    declarations live in
+All three statements are proved with the hypotheses of the source: the
+corollary and (\ref{eq:tropp12_scope_subadditivity}), with an additional fixed
+Hermitian matrix $H$ in the exponent on both sides, when the matrix moment
+generating functions exist, and (\ref{eq:tropp12_scope_bernstein}) under
+(\ref{eq:tropp12_scope_one_sided}). The existence of the second moments
+$\mathbb E\,Y_k^2$, implicit in the source, is stated
+explicitly.\footnote{Declarations in
     \doclink{QICLean/Probability/Concentration/MatrixBernsteinOneSided}:
     \leanid{Matrix.posDef_integral_exp},
     \leanid{Matrix.integral_re_trace_exp_add_le_of_integrable_exp},
     \leanid{Matrix.integral_re_trace_exp_add_sum_le_of_integrable_exp},
     \leanid{Matrix.integral_re_trace_exp_smul_sum_le_of_le_smul_one}, and
     \leanid{Matrix.measureReal_exists_le_mem_spectrum_sum_le_of_le_smul_one}.}
+
+They are derived from the case of summands bounded in norm,
+\begin{align}
+    \|Y_k\| & \le R
+    \label{eq:tropp12_scope_two_sided}
+\end{align}
+almost surely.\footnote{\leanid{Matrix.integral_re_trace_exp_add_le} and
+    \leanid{Matrix.integral_re_trace_exp_add_sum_le} in
+    \doclink{QICLean/Probability/Concentration/MatrixCumulantSubadditivity}.}
+Under (\ref{eq:tropp12_scope_two_sided}), the random matrix $e^{\theta Y_k}$
+takes values in the compact convex Loewner interval
+$[e^{-\theta R}\Id,e^{\theta R}\Id]$ of positive definite matrices, on which
+$A\mapsto\operatorname{tr}\exp(H+\log A)$ is continuous, so Jensen's inequality
+applies directly and every expectation is finite. Under
+(\ref{eq:tropp12_scope_one_sided}) alone, the values of $e^{\theta Y_k}$ may
+approach singular matrices, where $\log$ is unbounded, and a limiting argument
+is needed. The rectangular inequality~\cite[Theorem~1.6]{Tropp2012User} assumes
+$\|Z_k\|\le R$ in the source, and its Hermitian dilations satisfy
+(\ref{eq:tropp12_scope_two_sided}).
+
+\section{The passage from bounded summands}
 
 First, for any almost surely Hermitian random matrix $Y$ whose exponential
 $e^{Y}$ is Bochner integrable, the expectation $\mathbb E\,e^{Y}$ is Hermitian

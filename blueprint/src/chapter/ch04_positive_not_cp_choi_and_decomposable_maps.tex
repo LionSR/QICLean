@@ -48,10 +48,9 @@ the maps are indecomposable, and even atomic.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    With the induced norm $A$ is the finite-dimensional $L^2$ space on $I$, where every linear map is
-    continuous. This is the boundedness hypothesis in Nowosad's Theorem~1.8.
+\begin{proof}\leanok
+    The induced norm is that of a finite-dimensional $L^2$ space. This is the boundedness hypothesis in
+    Nowosad's Theorem~1.8.
 \end{proof}
 
 \begin{theorem}[Value-class point derivations on $P(w)$]
@@ -74,9 +73,8 @@ the maps are indecomposable, and even atomic.
     then $D=0$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Lagrange interpolation places in $P(w)$, for each value $w_i$, the idempotent
+\begin{proof}\leanok
+    For each value $w_i$, Lagrange interpolation places in $P(w)$ the idempotent
     \begin{align}
         e_{[w_i]}(j)=
         \begin{cases}
@@ -85,9 +83,8 @@ the maps are indecomposable, and even atomic.
         \end{cases}
         \notag
     \end{align}
-    Since $e_{[w_i]}^2=e_{[w_i]}$, the Leibniz identity gives $D(e_{[w_i]})=0$. For
-    $q\in P(w)$, $qe_{[w_i]}=q_i e_{[w_i]}$, and a second application gives $D(q)=0$. This is the
-    point-derivation step following Nowosad's equations (1.28)--(1.29).
+    The Leibniz identity gives $D(e_{[w_i]})=0$ and then, as $qe_{[w_i]}=q_i e_{[w_i]}$, $D(q)=0$. This is the
+    step after Nowosad's equations (1.28)--(1.29).
 \end{proof}
 
 \begin{theorem}[Nowosad Theorem~1.8 in finite coordinates]
@@ -114,20 +111,12 @@ the maps are indecomposable, and even atomic.
     applying the local-minimum statement to $-T$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The first and second variations at the two local minima give
-    Nowosad's normalized variation data.  The comparison of the two positive
-    quadratic forms yields the power recursion (1.19)--(1.20), then the
-    Laurent-polynomial identity (1.23).  Finite value-class interpolation is
-    the coordinate analogue of the analytic extension (1.27), and gives the
-    product rule (1.28).  The null ideal in (1.29) is zero because $\varphi$ is
-    faithful.  Coordinate evaluation gives the point derivations
-    of Theorem~\ref{thm:nowosad_finite_laurent_derivation}, which vanish.
-    Undoing the normalization gives both conclusions.  This is the finite specialization of
-    Nowosad~\cite[pp.~409--418]{Nowosad1968Isoperimetric}.  Finally,
-    $\lambda_{-T}=-\lambda_T$, so negation exchanges local maxima and local
-    minima, as in Yamagami~\cite[p.~522]{Yamagami1993Cyclic}.
+\begin{proof}\leanok
+    Comparing the quadratic forms at the two minima gives the power recursion (1.19)--(1.20) and the Laurent
+    identity (1.23) of Nowosad~\cite[pp.~409--418]{Nowosad1968Isoperimetric}. Value-class interpolation gives
+    the product rule (1.28); the null ideal in (1.29) is zero as $\varphi$ is faithful. The point derivations
+    vanish by Theorem~\ref{thm:nowosad_finite_laurent_derivation}. For maxima use
+    $\lambda_{-T}=-\lambda_T$~\cite[p.~522]{Yamagami1993Cyclic}.
 \end{proof}
 
 \begin{definition}[Yamagami's transformed generator and Hessian matrix]
@@ -177,13 +166,11 @@ positive factor $s^{-3}$.
     \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:nowosad_finite_theorem_one_eight}
-    The map $x\mapsto Sx$ is an open map of $A_{++}$ into itself, and $\lambda_{S^{-1}}$
-    is invariant under positive rescaling; this gives the first statement. Both $b^t$ and
-    $\log b$ lie in $P(b)$, so the second and third are the constancy and the
-    multiplication conclusions of Theorem~\ref{thm:nowosad_finite_theorem_one_eight}.
+    The map $x\mapsto Sx$ is open on $A_{++}$, and $\lambda_{S^{-1}}$ is invariant under rescaling, which gives
+    the first statement. As $b^t,\log b\in P(b)$, the others are
+    Theorem~\ref{thm:nowosad_finite_theorem_one_eight}.
 \end{proof}
 
 \begin{theorem}[Uniqueness assertion in Yamagami's Lemma~3]
@@ -206,18 +193,11 @@ positive factor $s^{-3}$.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The row and column sum identities together with $H\succeq0$ give
-    Nowosad's first normalized variation package at $\mathbf 1$.
-    A local maximum at $a$ transfers under the invertible change of variables
-    to the normalized point $b=(Sa)/s$; the sign change $T\mapsto-T$
-    gives the second package.  The finite Laurent theorem applied to
-    $\log b\in P(b)$ makes the normalized operator vanish there.  Hence the
-    curve $x(t)=sS^{-1}(b^t)$ has tangent
-    $sS^{-1}(\log b)=\log b$, which lies in $\ker H$.  If $a$ is non-scalar,
-    so is this tangent, contradicting $\ker H=\R\mathbf 1$. This is the uniqueness
-    assertion of Yamagami's Lemma~3 on p.~522.
+\begin{proof}\leanok
+    The sum identities and $H\succeq0$ give Nowosad's variation data at $\mathbf 1$. A local maximum at $a$
+    gives them at $b=(Sa)/s$, with $T\mapsto-T$. By Theorem~\ref{thm:nowosad_finite_theorem_one_eight} for
+    $\log b\in P(b)$, the curve $x(t)=sS^{-1}(b^t)$ has the tangent $sS^{-1}(\log b)=\log b\in\ker H$, which is
+    non-scalar if $a$ is. This is Yamagami's Lemma~3, p.~522.
 \end{proof}
 
 \begin{definition}[Yamagami's stride-one cyclic reciprocal data]
@@ -251,20 +231,13 @@ positive factor $s^{-3}$.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    At $s=d$ there are two cases.  If $2m\le d$, strict convexity is applied to the
-    $m$ window characters together with the nonnegative real coefficient
-    $d/2-m$; if $d<2m$, the vanishing sum of the nontrivial character
-    replaces the window by its complement.  Translation of the eigenvalue by
-    $s-d$ gives the result for $s\ge d$.
+\begin{proof}\leanok
+    Translating the eigenvalue by $s-d$ reduces to $s=d$. If $2m\le d$, use strict convexity for the $m$ window
+    characters and the coefficient $d/2-m\geq0$; if $d<2m$, replace the window by its complement.
 
-    Yamagami's printed Lemma~6 permits $1\le m\le d-l$ and $s\ge d$
-    \cite[pp.~523--524]{Yamagami1993Cyclic}.  At $l=1$ its endpoint
-    $m=d-1$, $s=d$ is false: the cyclic matrix is
-    $I+C+\cdots+C^{d-1}$, every nontrivial-character eigenvalue is zero, and
-    the strict inequality becomes an equality.  The endpoint
-    is valid when $s>d$ \cite{gap:yamagami_lemma6_endpoint}.
+    Lemma~6 of \cite[pp.~523--524]{Yamagami1993Cyclic} permits $m=d-1$, $s=d$ at $l=1$, where the
+    inequality is not strict: the nontrivial eigenvalues of $I+C+\cdots+C^{d-1}$ vanish
+    \cite{gap:yamagami_lemma6_endpoint}.
 \end{proof}
 
 \begin{theorem}[Yamagami's cyclic Fourier--Hessian prerequisite]
@@ -333,22 +306,13 @@ positive factor $s^{-3}$.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:yamagami_stride_one_open_disk}
-    Formula~(\ref{eq:yamagami_forward_matrix}) gives nonnegativity and both
-    sum identities.  Translation is diagonal in the
-    character basis; expanding $H$ gives
-    (\ref{eq:yamagami_fourier_hessian}).  The corrected open-disk inequality
-    makes $q_j$ strictly positive off the constant character and also makes
-    every Fourier multiplier of $S$ nonzero.  Thus $S$ is invertible.
-    Parseval's identity proves $H\succeq0$ and identifies its kernel with the
-    constant vectors.  Finally $\lambda_{S^{-1}}(Sx)=\sum_i x_i/(Sx)_i$.
-
-    The matrix $H$ is that of Yamagami's Lemmas~2--3 on
-    p.~522; the cyclic diagonalization and disk criterion are Lemma~4 and
-    Corollary~5 on p.~523, followed by Lemma~6 on
-    pp.~523--524~\cite{Yamagami1993Cyclic}.
+    Characters diagonalize translations, which gives (\ref{eq:yamagami_fourier_hessian}). By
+    Lemma~\ref{lem:yamagami_stride_one_open_disk}, $q_j>0$ for $j\ne0$ and the multipliers of $S$ are
+    nonzero. So $S$ is invertible, and Parseval's identity gives $H\succeq0$ with the constant vectors as
+    kernel. Finally $\lambda_{S^{-1}}(Sx)=\sum_i x_i/(Sx)_i$. These are Lemmas~2--4 and~6 and Corollary~5
+    of~\cite[pp.~522--524]{Yamagami1993Cyclic}.
 \end{proof}
 
 \begin{theorem}[Yamagami's regular-boundary recurrence]
@@ -367,26 +331,11 @@ positive factor $s^{-3}$.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The coefficient of the distinguished coordinate is unchanged, since
-    $(s-1)-(m-1)=s-m$.  For every retained coordinate, the reduced
-    $(m-1)$-step forward window embeds in the original $m$-step window in
-    cyclic order.  Since $x\ge0$, the
-    reduced denominator is no larger than the original one.  If the
-    common numerator is positive, then $s-m>0$ makes the reduced denominator
-    positive, so the original summand is at most the reduced one.  If the
-    numerator is zero, both summands are zero.  Summing and removing the zero summand at $N-1$ proves
-    (\ref{eq:yamagami_regular_boundary_recurrence}), the
-    regular-boundary reduction on p.~525 of
-    \cite{Yamagami1993Cyclic}.
-
-    The comparison can be an equality.  For
-    $(N,m,s)=(5,2,5)$ and $x=(1,0,0,1,0)$, the original denominators are
-    $(3,1,1,4,1)$ and those of
-    $x'=(1,0,0,1)$ are $(3,0,1,4)$; both sides equal $7/12$.  So a
-    regular boundary point can become singular after deletion; the induction
-    below needs only the non-strict bound.
+\begin{proof}\leanok
+    As $(s-1)-(m-1)=s-m$ and the reduced window of a retained coordinate lies in the original one, its
+    denominator does not increase. If $x_i>0$ it stays positive, as $s-m>0$; if $x_i=0$ both summands
+    vanish \cite[p.~525]{Yamagami1993Cyclic}. Equality occurs: for $(N,m,s)=(5,2,5)$ and $x=(1,0,0,1,0)$ both
+    sides are $7/12$.
 \end{proof}
 
 \begin{lemma}[The first positive coordinate after a singular window]
@@ -414,13 +363,9 @@ positive factor $s^{-3}$.
     $a_j$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    A zero denominator gives a forward window of $m+1$ zero coordinates.
-    Starting immediately after this window, take the first positive
-    coordinate encountered cyclically; it exists because $a$ is nonzero.
-    Minimality gives the zero string.  For $m<N$ translation by $j$ is
-    injective on $1,\ldots,m$, so the indices are distinct.
+\begin{proof}\leanok
+    A zero denominator gives $m+1$ cyclically consecutive zero coordinates. Let $a_j$ be the first
+    positive coordinate after them. For $m<N$ translation is injective on $1,\ldots,m$.
 \end{proof}
 
 \begin{lemma}[Yamagami's simultaneous-singularity boundary estimate]
@@ -448,16 +393,10 @@ positive factor $s^{-3}$.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Choose $j$ from
-    Lemma~\ref{lem:yamagami_singular_zero_run}.  The $m$ summands immediately
-    preceding $j$ tend to zero: their numerators tend to zero, while their
-    limiting denominators contain $a_j>0$.  Every remaining positive summand
-    is nonnegative and at most $1/(s-m)$.  The complement has $N-m$ elements,
-    which gives the first bound; the second is elementary.  The count
-    covers any number of vanishing denominators; Yamagami
-    prints the case of one and indicates the other
+\begin{proof}\leanok
+    Take $j$ from Lemma~\ref{lem:yamagami_singular_zero_run}. The $m$ summands before $j$ tend to zero, since their
+    numerators do and their limiting denominators contain $a_j>0$. The other $N-m$ are at most $1/(s-m)$. Any number
+    of denominators may vanish; Yamagami prints the case of one
     \cite{gap:yamagami_simultaneous_singularity_boundary}.
 \end{proof}
 
@@ -472,14 +411,9 @@ positive factor $s^{-3}$.
     zero.  The case $B=N/s$ is the cyclic inequality itself.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Approximate $x\ge0$ by
-    $y_i^{(r)}=x_i+1/(r+1)$.  At every nonsingular limiting denominator the
-    summand converges to its direct boundary value.  The omitted singular
-    summands of the positive approximants are nonnegative, while their
-    totalized boundary values are zero.  Passing to the limit gives the
-    claim.
+\begin{proof}\leanok
+    Approximate $x$ by $y_i^{(r)}=x_i+1/(r+1)$. Summands with nonzero limiting denominator converge. The
+    others are nonnegative, with boundary value zero.
 \end{proof}
 
 \begin{theorem}[Yamagami's cardinal cyclic reciprocal inequality]
@@ -501,39 +435,17 @@ positive factor $s^{-3}$.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    For $m=N-1$ the window $x_{i+1},\ldots,x_{i+N-1}$ consists of all
-    coordinates except $x_i$, so every denominator equals
-    $x_i+\sum_{j\ne i}x_j=\sum_jx_j$. Hence
-    $f_{N,N-1,N}(x)=1$ for $x\ne0$, and $f_{N,N-1,N}(0)=0$.
+\begin{proof}\leanok
+    For $m=N-1$ every denominator is $\sum_jx_j$, and $m=1$ is
+    Lemma~\ref{lem:choi_type_first_cyclic_reciprocal}. Otherwise use induction on $N$. If a coordinate
+    vanishes, rotate it to $N-1$ and use Theorem~\ref{thm:yamagami_regular_boundary_recurrence}.
 
-    For $m\le N-2$, so that $N\ge3$, argue by strong induction on $N$.
-    For $m=1$, the product-one argument of
-    Lemma~\ref{lem:choi_type_first_cyclic_reciprocal} gives
-    (\ref{eq:yamagami_cardinal_cyclic}). Suppose next that $m\ge2$ and that
-    some coordinate of $x$ vanishes. Rotate that coordinate to $N-1$, apply
-    Theorem~\ref{thm:yamagami_regular_boundary_recurrence}, and use the
-    induction hypothesis for $(N-1,m-1,N-1)$.
-
-    It remains to consider a strictly positive $x$. Suppose that
-    $f_{N,m,N}(x)>1$, and let $M>1$ be the supremum of $f_{N,m,N}$ over the
-    strictly positive vectors; it is finite because every summand is at most
-    $1/(N-m)$. By homogeneity there are strictly positive vectors in the
-    standard simplex along which the functional tends to $M$, and by
-    compactness they may be taken to converge to some $b$. If $b$ had a zero
-    denominator, Lemma~\ref{lem:yamagami_simultaneous_singular_boundary}
-    would give $M\le1$. Hence all denominators at $b$ are nonzero, and
-    continuity gives $f_{N,m,N}(b)=M$. The inductive boundary
-    estimate shows that no coordinate of $b$ vanishes.
-
-    Thus $b$ is a global, hence local, maximum on the strictly
-    positive cone. Theorem~\ref{thm:yamagami_forward_fourier_hessian} verifies
-    the cyclic matrix hypotheses of
-    Theorem~\ref{thm:yamagami_lemma_three_uniqueness}, so $b$ is scalar.
-    Every positive scalar vector has functional value $1$, contradicting
-    $f_{N,m,N}(b)>1$. This is Yamagami's argument on
-    pp.~522--525~\cite{Yamagami1993Cyclic}.
+    Suppose that the supremum $M$ over strictly positive vectors exceeds $1$. A maximizing sequence in the
+    simplex converges to some $b$, whose denominators are nonzero by
+    Lemma~\ref{lem:yamagami_simultaneous_singular_boundary}. So $f_{N,m,N}(b)=M$, and $b$ is strictly positive
+    by the boundary case, hence scalar by Theorems~\ref{thm:yamagami_forward_fourier_hessian}
+    and~\ref{thm:yamagami_lemma_three_uniqueness}. But then $f_{N,m,N}(b)=1$
+    \cite[pp.~522--525]{Yamagami1993Cyclic}.
 \end{proof}
 
 \begin{tntensors}
@@ -665,14 +577,10 @@ positive factor $s^{-3}$.
     $T_C(\ketbra{v}{v})\ge0$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Negating the cyclic index turns the backward window in
-    (\ref{eq:choi_type_middle_reciprocal}) into Yamagami's forward window.
-    Apply Theorem~\ref{thm:yamagami_cardinal_cyclic} with
-    $(N,m,s)=(d,n,d)$ and $x_i=|v_i|^2$. The resulting reciprocal bound and
-    Lemma~\ref{lem:choi_type_rankone_positive_from_weight_bound} give the
-    rank-one statement.
+\begin{proof}\leanok
+    Negating the cyclic index turns the backward window into the forward one. Apply
+    Theorem~\ref{thm:yamagami_cardinal_cyclic} with $(N,m,s)=(d,n,d)$, then
+    Lemma~\ref{lem:choi_type_rankone_positive_from_weight_bound}.
 \end{proof}
 
 \begin{lemma}[The first cyclic reciprocal inequality]
@@ -693,29 +601,18 @@ positive factor $s^{-3}$.
     rank-one weights $a_i=(d-1)x_i+x_{i-1}$ is at most $1$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    As in Tanahashi--Tomiyama, Lemma~3, first suppose that every $x_i$ is
-    positive and set
-    $y_i=x_{i-1}/x_i$. Then $\prod_i y_i=1$, and the sum becomes
-    $\sum_i 1/(d-1+y_i)$. After clearing its positive common denominator,
-    multiply the resulting non-negative difference by the positive factor
-    $d-1$. The desired estimate then reduces to
+\begin{proof}\leanok
+    For positive $x_i$ let $y_i=x_{i-1}/x_i$, as in Tanahashi--Tomiyama, Lemma~3. Then $\prod_i y_i=1$, and
+    clearing denominators turns the claim $\sum_i 1/(d-1+y_i)\le1$ into
     \begin{align}
         \sum_{k=0}^{d}(k-1)(d-1)^{d-k}e_k(y)
          & \ge0,
         \notag
     \end{align}
-    where $e_k(y)$ is the $k$th elementary symmetric sum. The product of the
-    $k$-fold monomials occurring in $e_k(y)$ is $1$, so AM--GM gives
-    $e_k(y)\ge\binom{d}{k}$. The coefficients are non-negative for $k\ge2$,
-    while the $k=0,1$ terms are fixed, and substitution of
-    $e_k(y)=\binom{d}{k}$ gives equality by the binomial identity obtained at
-    $y_i=1$.
+    with the elementary symmetric sums $e_k$. Equality holds at $y_i=1$; as $e_k(y)\ge\binom{d}{k}$ by AM--GM
+    and only $e_0=1$ has a negative coefficient, this is the minimum.
 
-    If some $x_i$ vanishes, a case that Tanahashi--Tomiyama do not treat, at most $d-1$ summands
-    are nonzero, and each is at most $1/(d-1)$ because
-    $(d-1)x_i+x_{i-1}\ge(d-1)x_i$.
+    If some $x_i$ vanishes, at most $d-1$ summands are nonzero, each at most $1/(d-1)$.
 \end{proof}
 
 \begin{lemma}[Rank-one positivity at the bottom of the range]
@@ -782,29 +679,22 @@ positive factor $s^{-3}$.
     \end{align}
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    If $T=0$, every summand vanishes. Otherwise write
-    $\delta_i=x_i-x_{\sigma(i)}$. Each summand obeys
+\begin{proof}\leanok
+    Let $T>0$ and $\delta_i=x_i-x_{\sigma(i)}$. Then
     \begin{align}
         \frac{x_i}{T+\delta_i}
          & \le\frac{x_iT-x_i\delta_i+\delta_i^2/2}{T^2}.
         \notag
     \end{align}
-    For $\sigma(i)=i$ both sides equal $x_i/T$, and for $\sigma(i)\ne i$ the
-    difference of the two sides is
+    For $\sigma(i)=i$ this is an equality, and otherwise the difference is
     \begin{align}
         \frac{\delta_i^2(T-x_i-x_{\sigma(i)})}
         {2T^2(T+\delta_i)}
          & \ge0,
         \notag
     \end{align}
-    by the pair bound $x_i+x_{\sigma(i)}\le T$ and
-    $T+\delta_i\ge 2x_i\ge0$; a vanishing denominator forces $x_i=0$ and leaves
-    a non-negative right-hand side. Because $\sigma$ permutes the entries,
-    $\sum_i x_{\sigma(i)}^2=\sum_i x_i^2$, which gives the identity
-    $\sum_i x_i\delta_i=\tfrac12\sum_i\delta_i^2$. Summing the term bounds
-    therefore yields
+    since $x_i+x_{\sigma(i)}\le T$ and $T+\delta_i\ge 2x_i$; a vanishing denominator forces $x_i=0$. As
+    $\sigma$ permutes the entries, $\sum_i x_i\delta_i=\tfrac12\sum_i\delta_i^2$, so
     \begin{align}
         \sum_i\frac{x_i}{T+\delta_i}
          & \le
@@ -847,14 +737,10 @@ positive factor $s^{-3}$.
     $T_C(\ketbra{v}{v})\ge0$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    By Lemma~\ref{lem:choi_type_weight_top}, the reciprocal weight sum is
-    $\sum_i x_i/(T+x_i-x_{i+1})$ with $x_i=|v_i|^2$.
-    Lemma~\ref{lem:choi_type_perm_reciprocal}, applied to the cyclic shift
-    $\sigma(i)=i+1$, bounds this sum by $1$, and
-    Lemma~\ref{lem:choi_type_rankone_positive_from_weight_bound} turns the
-    bound into rank-one positivity.
+\begin{proof}\leanok
+    The reciprocal weight sum of Lemma~\ref{lem:choi_type_weight_top}, $\sum_i x_i/(T+x_i-x_{i+1})$ with
+    $x_i=|v_i|^2$, is at most $1$ by Lemma~\ref{lem:choi_type_perm_reciprocal}. Use
+    Lemma~\ref{lem:choi_type_rankone_positive_from_weight_bound}.
 \end{proof}
 
 \begin{theorem}[Choi-type maps at the top of the range are positive]
@@ -964,15 +850,10 @@ positive factor $s^{-3}$.
     in particular, $A_\gamma\ge0$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    For fixed $r$ and $i$, every column of $z_{r,i}$ except column $r$ is,
-    by~(\ref{eq:ha_phase_vectors}), a scalar multiple of $a_{i,0}$. Column
-    $r$ is the single exceptional vector $c_r\circ a_{i,r}$. Hence all
-    columns lie in the span of two vectors, so the Schmidt rank is at most
-    two. The two averages in~(\ref{eq:ha_root_average}) have non-negative
-    coefficients, which proves the cone membership and positive
-    semidefiniteness \cite{gap:ha98_choi_type_witness_scope}.
+\begin{proof}\leanok
+    By~(\ref{eq:ha_phase_vectors}) every column of $z_{r,i}$ except column $r$ is a multiple of $a_{i,0}$, so
+    the columns span at most two dimensions. The averages in~(\ref{eq:ha_root_average}) have nonnegative
+    coefficients \cite{gap:ha98_choi_type_witness_scope}.
 \end{proof}
 
 \begin{definition}[Ha's block-transpose vectors]
@@ -1037,17 +918,11 @@ positive factor $s^{-3}$.
     where $T_2$ denotes transposition in the second tensor factor.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The complete root sum and Ha's exponent-collision identity give the
-    entry formula for each $A_r$, hence for $A_\gamma^{T_2}$. For real $x,y$
-    the projector onto $x\,e_a\otimes e_b+y\,e_b\otimes e_a$ has diagonal
-    entries $x^2,y^2$ and off-diagonal entries $xy$ on the two pairs
-    $(a,b),(b,a)$. Every pair $(a,b)$ is diagonal, or a pair of cyclic
-    neighbours, or one of the remaining pairs indexing the $\beta_{i,j}$, so
-    summing the projectors in~(\ref{eq:ha_block_transpose_decomposition})
-    gives the same entry formula. Each of $u_i$, $v_i$,
-    $\alpha_i$, and $\beta_{i,j}$ has Schmidt rank at most two, so $B_\gamma\in V_2$.
+\begin{proof}\leanok
+    The root sum and Ha's exponent-collision identity give the entries of $A_\gamma^{T_2}$. They are those
+    of~(\ref{eq:ha_block_transpose_decomposition}): for $x,y\in\R$ the projector onto
+    $x\,e_a\otimes e_b+y\,e_b\otimes e_a$ has entries $x^2,y^2$ and $xy$, and every pair $(a,b)$ is diagonal,
+    cyclically adjacent, or indexes some $\beta_{i,j}$. These vectors have Schmidt rank at most two.
 \end{proof}
 
 \begin{tntensors}
@@ -1103,16 +978,13 @@ positive factor $s^{-3}$.
     coordinates of $A$ and of the domain and range coordinates of $\Phi$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    With $i,j$ on the left legs of $A^\sigma$ and $k,l$ on its right legs, both forms of the pairing are
+\begin{proof}\leanok
+    With $i,j$ on the left legs of $A^\sigma$ and $k,l$ on its right legs, both forms are
     \begin{tnmath}
         \[ \sum_{i,j,k,l} (a_{ij})_{kl}\,\Phi(e_{ij})_{kl} = \tn[trace]{ \Phi & A^\sigma \\ & } , \]
     \end{tnmath}
-    where the closing lines are $J_d$. As $J_d=d\ketbra{\Omega_d}{\Omega_d}$, this
-    is~(\ref{eq:ha_eom_kye_omega}). The reindexing assertion
-    follows by reindexing the four finite sums in
-    (\ref{eq:ha_eom_kye_pairing}).
+    where the closing lines are $J_d=d\ketbra{\Omega_d}{\Omega_d}$. A reindexing permutes the four sums
+    in~(\ref{eq:ha_eom_kye_pairing}).
 \end{proof}
 
 \begin{definition}[Finite and cyclic coordinates for Ha's pairing]
@@ -1146,14 +1018,10 @@ positive factor $s^{-3}$.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ha_root_average_two_simple, thm:ha_block_transpose_two_simple}
-    Tensor-factor exchange sends each projector onto a vector of Schmidt
-    rank at most two to another such projector, so $A_\gamma\in V_2$ gives $\rho_\gamma\in V_2$. As
-    $(A^\sigma)^{T_1}=(A^{T_2})^\sigma$,
-    Theorem~\ref{thm:ha_block_transpose_two_simple} gives the second
-    assertion in~(\ref{eq:ha_factor_swap_two_simple}).
+    Exchanging the tensor factors preserves $V_2$, and $(A^\sigma)^{T_1}=(A^{T_2})^\sigma$. Use
+    Theorems~\ref{thm:ha_root_average_two_simple} and~\ref{thm:ha_block_transpose_two_simple}.
 \end{proof}
 
 \begin{theorem}[Exact negative pairing for Ha's witness]
@@ -1186,25 +1054,21 @@ positive factor $s^{-3}$.
     (\ref{eq:ha_exact_negative_pairing}) is strictly negative.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:ha_pairing_coordinates, thm:ha_eom_kye_factor_swap}
-    In cyclic coordinates, expansion of $T_C$ reduces the pairing to
+    In cyclic coordinates the pairing is
     \begin{align}
         &(d-n)\sum_i A_{(i,i),(i,i)}
         -\sum_{i,j}A_{(i,i),(j,j)}
         +\sum_{k=1}^{n}\sum_i A_{(i,i-k),(i,i-k)}. \notag
     \end{align}
-    The correlated entries are all $1$. In the last sum, the column $k=1$
-    contributes $\gamma^2+d-1$, while each of the remaining $n-1$ columns
-    contributes $d$. Consequently,
+    Here $A_{(i,i),(j,j)}=1$. In the last sum $k=1$ contributes $\gamma^2+d-1$ and every other $k$
+    contributes $d$, so the total is
     \begin{align}
         d(d-n)-d^2+(\gamma^2+d-1)+d(n-1)
          &=\gamma^2-1. \notag
     \end{align}
-    Reindexing by
-    $\mathbb Z/d\mathbb Z\simeq\{0,\ldots,d-1\}$ gives the identity in standard coordinates,
-    and (\ref{eq:ha_eom_kye_omega}) its form with $\Omega_d$.
+    Reindex by $\mathbb Z/d\mathbb Z\simeq\{0,\ldots,d-1\}$ and use (\ref{eq:ha_eom_kye_omega}).
 \end{proof}
 
 \begin{theorem}[Indecomposability of Choi-type positive maps]
@@ -1221,21 +1085,13 @@ positive factor $s^{-3}$.
     witness from \cite[Theorem~2.1, pp.~593--595]{Ha1998AtomicPositiveMaps}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ha_factor_swap_two_simple, thm:ha_exact_negative_pairing,
         thm:indecomposable_of_ppt_witness, thm:choi_type_positive}
-    Set $\gamma=1/2$ and $\rho=A_\gamma^\sigma$. Both $\rho$ and
-    $\rho^{T_1}=(A_\gamma^{T_2})^\sigma$ belong to the cone generated by
-    projectors onto vectors of Schmidt rank at most two, so both are positive
-    semidefinite. If $T_C$ were decomposable, its ampliation would send
-    $\rho$ to a positive semidefinite matrix. This would imply
-    $d\,\bra{\Omega_d}(T_C\otimes\operatorname{id})(\rho)\ket{\Omega_d}\ge0$,
-    contradicting its value $\gamma^2-1=-3/4$ in
-    (\ref{eq:ha_exact_negative_pairing}).
-    This is in standard coordinates. Reindexing by $\mathbb Z/d\mathbb Z\simeq\{0,\ldots,d-1\}$
-    preserves Kraus forms and commutes with transposition, hence preserves
-    decomposability, so $T_C$ is not decomposable in cyclic coordinates either.
+    Set $\gamma=1/2$ and $\rho=A_\gamma^\sigma$. By Theorem~\ref{thm:ha_factor_swap_two_simple},
+    $\rho,\rho^{T_1}\ge0$. If $T_C$ were decomposable, $(T_C\otimes\operatorname{id})(\rho)$ would be positive
+    semidefinite, against the value $\gamma^2-1=-3/4$ in (\ref{eq:ha_exact_negative_pairing}). Reindexing by
+    $\mathbb Z/d\mathbb Z\simeq\{0,\ldots,d-1\}$ preserves decomposability, so cyclic coordinates are covered.
     Positivity is Theorem~\ref{thm:choi_type_positive}.
 \end{proof}
 
@@ -1269,14 +1125,10 @@ positive factor $s^{-3}$.
     map is indecomposable.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:cp_implies_k_positive}
-    Theorem~\ref{thm:cp_implies_k_positive} for
-    $\Phi\circ\theta$ shows that a completely copositive map is
-    $k$-copositive. For $k=2$, a decomposition
-    $\Phi=\Phi_{\mathrm{cp}}+\Phi_{\mathrm{ccp}}$ is therefore a sum of a $2$-positive map and a
-    $2$-copositive map, which an atomic positive map does not have.
+    By Theorem~\ref{thm:cp_implies_k_positive} for $\Phi\circ\theta$, completely copositive maps are
+    $k$-copositive. So a decomposable map is the sum of a $2$-positive and a $2$-copositive map.
 \end{proof}
 
 \begin{theorem}[Schmidt-number witness criterion for atomicity]
@@ -1298,19 +1150,17 @@ positive factor $s^{-3}$.
     $\Phi$ is positive, $\Phi$ is atomic.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:has_schmidt_number_le_tensor_map_id,
         thm:decomposable_map_tensor_id_ppt,
         thm:partial_transpose_left_involution}
-    Theorem~\ref{thm:has_schmidt_number_le_tensor_map_id} gives
-    $(\Phi_1\otimes\id_D)(\rho)\ge0$. For the second summand, two crossings cancel,
+    Theorem~\ref{thm:has_schmidt_number_le_tensor_map_id} gives $(\Phi_1\otimes\id_D)(\rho)\ge0$. Two crossings
+    cancel,
     \begin{tnmath}
         \[ (\Phi_2\otimes\id_D)(\rho) = \tn{ \Phi_2 & \rho \\ & } = \tn{ \Phi_2 & \times : tall=2 & \times : tall=2 & \rho \\ & & & }
             = ((\Phi_2\circ\theta)\otimes\id_D)(\rho^{T_1})\,, \]
     \end{tnmath}
-    and the same theorem applies, since $\Phi_2\circ\theta$ is $k$-positive and $\rho^{T_1}$ has Schmidt
-    number at most $k$. The sum of the two is $(\Phi\otimes\id_D)(\rho)\ge0$.
+    and the same theorem applies to $\Phi_2\circ\theta$ and $\rho^{T_1}$.
 \end{proof}
 
 \begin{theorem}[Coordinate reindexing preserves $k$-positivity and $k$-copositivity]
@@ -1323,12 +1173,9 @@ positive factor $s^{-3}$.
     $k$-copositivity for every $k\in\N$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The product bijection $e\times\id$ on $I\times\{0,\ldots,k-1\}$ preserves
-    positive semidefiniteness by simultaneous row and column permutation and
-    intertwines the blockwise ampliations, so $k$-positivity is preserved.
-    Reindexing commutes with transposition, so $k$-copositivity is too.
+\begin{proof}\leanok
+    The bijection $e\times\id$ permutes rows and columns simultaneously, which preserves positivity, and
+    intertwines the blockwise ampliations. Reindexing commutes with transposition.
 \end{proof}
 
 \begin{theorem}[Atomicity of Choi-type positive maps]
@@ -1346,21 +1193,14 @@ positive factor $s^{-3}$.
     map. This is \cite[Theorem~2.1, pp.~593--595]{Ha1998AtomicPositiveMaps}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:ha_factor_swap_two_simple, thm:ha_exact_negative_pairing,
         thm:atomic_of_schmidt_two_witness, thm:k_positive_reindex,
         thm:choi_type_positive}
-    Set $\gamma=1/2$ and $\rho=A_\gamma^\sigma$. By
-    Theorem~\ref{thm:ha_factor_swap_two_simple}, $\rho$ and
-    $\rho^{T_1}=(A_\gamma^{T_2})^\sigma$ belong to $V_2$, so both have Schmidt
-    number at most two. In standard coordinates $(T_C\otimes\id)(\rho)$ is not positive semidefinite, since
-    $\re\bigl(d\,\bra{\Omega_d}(T_C\otimes\id)(\rho)\ket{\Omega_d}\bigr)
-    =\gamma^2-1=-3/4<0$ by~(\ref{eq:ha_exact_negative_pairing}).
-    Theorem~\ref{thm:atomic_of_schmidt_two_witness} therefore excludes
-    $T_C=\Phi_1+\Phi_2$ with $\Phi_1$ $2$-positive and $\Phi_2$
-    $2$-copositive. By Theorem~\ref{thm:k_positive_reindex}, reindexing by
-    $\Z/d\Z\simeq\{0,\ldots,d-1\}$ excludes it in cyclic coordinates as well. Positivity is
+    For $\gamma=1/2$ and $\rho=A_\gamma^\sigma$, both $\rho$ and $\rho^{T_1}$ have Schmidt number at most two by
+    Theorem~\ref{thm:ha_factor_swap_two_simple}, and $(T_C\otimes\id)(\rho)\not\ge0$ by the value $-3/4$
+    in~(\ref{eq:ha_exact_negative_pairing}). Use Theorem~\ref{thm:atomic_of_schmidt_two_witness}, and
+    Theorem~\ref{thm:k_positive_reindex} for cyclic coordinates. Positivity is
     Theorem~\ref{thm:choi_type_positive}.
 \end{proof}
 
@@ -1507,32 +1347,16 @@ positive.
     and convex.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:decomposable_witness_convex, thm:density_finite_index_compact}
-    Let $\mathcal D$ be the set of positive semidefinite trace-one operators
-    on $\C^d\otimes\C^{d'}$.  Every positive semidefinite operator on this
-    space has Schmidt number at most $d$, because every vector in a
-    rank-one decomposition has Schmidt rank at most $d$.  Thus $\mathcal D$
-    is the compact Schmidt-number section $S_d$.  First-factor partial
-    transposition is a continuous coordinate permutation and commutes with
-    scalar multiplication.  The normalized decomposable set is therefore
-    the image of the compact set
-    $[0,1]\times\mathcal D\times\mathcal D$ under the continuous map
+    All density operators on $\C^d\otimes\C^{d'}$ form the compact set $\mathcal D=S_d$, and the normalized
+    decomposable set is the image of $[0,1]\times\mathcal D\times\mathcal D$ under the continuous map
     \begin{align}
         (a,P_1,P_2)\longmapsto aP_1+(1-a)P_2^{T_1}.
         \notag
     \end{align}
-
-    Its values are decomposable operators of trace one.
-    Conversely, write a trace-one decomposable operator as
-    $W=P_1+P_2^{T_1}$.  Positivity gives
-    $\tr(P_1),\tr(P_2)\geq0$, while
-    $\tr(P_1)+\tr(P_2)=1$.  Normalize each nonzero summand and use
-    $a=\tr(P_1)$.  A positive summand of trace zero vanishes and
-    may be replaced by any density operator.  Convexity follows by intersecting the
-    convex cone of Theorem~\ref{thm:decomposable_witness_convex} with the
-    affine trace-one hyperplane.
+    For $W=P_1+P_2^{T_1}$ of trace one take $a=\tr(P_1)$ and normalize, replacing zero by any density
+    operator. Convexity is Theorem~\ref{thm:decomposable_witness_convex}.
 \end{proof}
 
 \begin{lemma}[Trace adjointness of first-factor partial transpose]
@@ -1583,26 +1407,19 @@ positive.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    If $d'=0$, then $T=0$ and $\tau(T^*)=0$, and both conditions hold. Let
-    $d'\ge1$. Write a decomposable map in Wolf's form
-    $T=T_1+T_2\circ\theta$, with $T_1,T_2$ completely positive. The trace
-    adjoint reverses composition and transposition is self-adjoint, so
+\begin{proof}\leanok
+    For $d'=0$ both conditions hold. Let $d'\ge1$. For $T=T_1+T_2\circ\theta$ with $T_1,T_2$ completely
+    positive,
     \begin{align}
         T^*=T_1^*+\theta\circ T_2^*.
         \notag
     \end{align}
-    The output factor of a rectangular Choi matrix comes first, so $\theta$ is a crossing of its lines:
+    The output factor of the Choi matrix comes first, so $\theta$ crosses its lines:
     \begin{tnmath}
         \[ \tau(\theta\circ T_2^*) = \frac1{d'}\; \tn{ \times : tall=2 & T_2^* \\ & } = \tau(T_2^*)^{T_1} . \]
     \end{tnmath}
-    The Choi matrices of $T_1^*$ and $T_2^*$ are positive semidefinite by
-    complete positivity, which proves the forward implication. Conversely,
-    reconstruct completely positive maps $Q_1,Q_2\colon\MN{d'}\to\MN{d}$
-    from $P_1,P_2\geq0$. Choi injectivity gives
-    $T^*=Q_1+\theta\circ Q_2$; taking trace adjoints again yields
-    $T=Q_1^*+Q_2^*\circ\theta$, a decomposable map.
+    Thus $\tau(T^*)=\tau(T_1^*)+\tau(T_2^*)^{T_1}$. Conversely, let $Q_1,Q_2$ be the completely positive maps with
+    Choi matrices $P_1,P_2$. Then $T^*=Q_1+\theta\circ Q_2$, so $T=Q_1^*+Q_2^*\circ\theta$.
 \end{proof}
 
 \begin{theorem}[Decomposable maps preserve positivity on PPT states]
@@ -1644,17 +1461,12 @@ positive.
     \cite[Chapter~3, Proposition~3.5]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:has_schmidt_number_le_one_iff_separable,
         thm:exists_isNPositiveMap_detects, thm:decomposable_map_tensor_id_ppt}
-    By Theorem~\ref{thm:has_schmidt_number_le_one_iff_separable}, entanglement
-    means that $\rho$ has Schmidt number larger than one. The rectangular
-    detector in Theorem~\ref{thm:exists_isNPositiveMap_detects}, at $n=1$,
-    gives a positive map $T\colon\MN{d}\to\MN{d'}$ for which
-    $(T\otimes\id)(\rho)$ is not positive semidefinite. If $T$ were
-    decomposable, Theorem~\ref{thm:decomposable_map_tensor_id_ppt} would make
-    this ampliation positive because $\rho$ is PPT, a contradiction.
+    By Theorem~\ref{thm:has_schmidt_number_le_one_iff_separable} $\rho$ has Schmidt number larger than one, so
+    Theorem~\ref{thm:exists_isNPositiveMap_detects} at $n=1$ gives a positive map $T$ with
+    $(T\otimes\id)(\rho)\not\ge0$. By Theorem~\ref{thm:decomposable_map_tensor_id_ppt} it is not decomposable.
 \end{proof}
 
 \begin{theorem}[PPT separation of a normalized nondecomposable witness]
@@ -1673,26 +1485,20 @@ positive.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:normalized_decomposable_witness_compact_convex,
         thm:hermitian_trace_separation,
         lem:partial_transpose_left_trace_adjoint}
-    Let $\mathcal D_1$ be the compact convex set in
-    Theorem~\ref{thm:normalized_decomposable_witness_compact_convex}.
-    Since $W\notin\mathcal D_1$,
-    Theorem~\ref{thm:hermitian_trace_separation} gives a Hermitian $R$ with
+    Theorem~\ref{thm:hermitian_trace_separation} separates $W$ from the compact convex set $\mathcal D_1$ of
+    Theorem~\ref{thm:normalized_decomposable_witness_compact_convex} by a Hermitian $R$:
     \begin{align}
         \re\tr(WR)&<0,
         &\re\tr(DR)&>0 \qquad (D\in\mathcal D_1).
         \notag
     \end{align}
-    At the endpoint $a=1$, this gives $\re\tr(PR)\geq0$ for every positive
-    trace-one $P$; normalization extends the inequality to every $P\geq0$,
-    so self-duality of the positive cone gives $R\geq0$. At $a=0$, it gives
-    $\re\tr(Q^{T_1}R)\geq0$ for every positive trace-one $Q$. By
-    Lemma~\ref{lem:partial_transpose_left_trace_adjoint}, this is
-    $\re\tr(QR^{T_1})\geq0$, and the same argument gives $R^{T_1}\geq0$.
+    For $a=1$ this gives $\re\tr(PR)\geq0$ for every $P\geq0$, so $R\geq0$. For $a=0$, by
+    Lemma~\ref{lem:partial_transpose_left_trace_adjoint}, $\re\tr(QR^{T_1})=\re\tr(Q^{T_1}R)\geq0$ for every
+    $Q\ge0$, so $R^{T_1}\geq0$.
 \end{proof}
 
 \begin{theorem}[A normalized nondecomposable witness detects PPT entanglement]
@@ -1712,22 +1518,18 @@ positive.
     $\C^d\otimes\C^{d'}$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:normalized_nondecomposable_witness_ppt_separator,
         thm:not_has_schmidt_number_le_iff_exists_witness,
         thm:has_schmidt_number_le_one_iff_separable}
-    Take $R$ from
-    Theorem~\ref{thm:normalized_nondecomposable_witness_ppt_separator}.
-    The strict inequality $\re\tr(WR)<0$ implies $R\neq0$. Hence
-    $\tr(R)>0$, and
+    Take $R$ from Theorem~\ref{thm:normalized_nondecomposable_witness_ppt_separator}. As $\re\tr(WR)<0$,
+    $R\neq0$, and
     \begin{align}
         \rho&=\frac{R}{\tr(R)}
         \notag
     \end{align}
-    is a density operator with $\rho^{T_1}\geq0$ and
-    $\re\tr(W\rho)<0$. By the witness criterion $\rho$ has Schmidt number
-    larger than one, so it is not separable.
+    is a density operator with $\rho^{T_1}\geq0$ and $\re\tr(W\rho)<0$. By the witness criterion it is not
+    separable.
 \end{proof}
 
 \begin{theorem}[An indecomposable positive map yields PPT entanglement]
@@ -1740,36 +1542,29 @@ positive.
     is a PPT entangled density operator on $\C^d\otimes\C^{d'}$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:k_positive_trace_pairing_adjoint,
         thm:k_positive_schmidt_rank_choi_expectation,
         thm:decomposable_map_iff_decomposable_witness,
         thm:normalized_nondecomposable_witness_detects_ppt_entanglement}
-    Let $T^*\colon\MN{d'}\to\MN{d}$ be the trace-pairing adjoint and set
+    For the trace-pairing adjoint $T^*$ set
     \begin{align}
         W_0&=\tau(T^*)\in\MN{d}\otimes\MN{d'},
         \notag
     \end{align}
-    where the output factor, of dimension $d$, comes first. Positivity of $T^*$ and the Schmidt-rank Choi criterion give
+    with the output factor, of dimension $d$, first. By the Schmidt-rank Choi criterion
     \begin{align}
         \re\tr\!\left(W_0\ketbra{\psi}{\psi}\right)&\geq0
         \qquad\text{for every $\psi$ of Schmidt rank at most one}.
         \notag
     \end{align}
-    Indecomposability implies $T\neq0$. For a positive map,
-    $T(\Id_d)=0$ would imply $T=0$, so $T(\Id_d)$ is a nonzero positive
-    operator. The rectangular Choi trace formula therefore gives
+    As $T\neq0$ is positive, $T(\Id_d)\neq0$, so
     \begin{align}
         \tr(W_0)&=\frac{1}{d'}\tr\!\left(T(\Id_d)\right)>0.
         \notag
     \end{align}
-    Put $W=W_0/\tr(W_0)$. Then $W$ is Hermitian, has trace one, and retains
-    the preceding nonnegativity. If $W$ were decomposable, positive rescaling
-    and Theorem~\ref{thm:decomposable_map_iff_decomposable_witness} would make
-    $T$ decomposable. Thus $W$ is not decomposable, and
-    Theorem~\ref{thm:normalized_nondecomposable_witness_detects_ppt_entanglement}
-    gives the required state.
+    By Theorem~\ref{thm:decomposable_map_iff_decomposable_witness} $W=W_0/\tr(W_0)$ is not decomposable; use
+    Theorem~\ref{thm:normalized_nondecomposable_witness_detects_ppt_entanglement}.
 \end{proof}
 
 \begin{theorem}[PPT entanglement and indecomposable positive maps]

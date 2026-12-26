@@ -16,13 +16,12 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The Schur complement shows that each matrix
+    By Schur complements each
     \[
         \begin{pmatrix}L_i^\dagger R_i^{-1}L_i&L_i^\dagger\\L_i&R_i\end{pmatrix}
     \]
-    is positive semidefinite. Take their weighted sum and add the positive
-    block diagonal matrix with diagonal blocks $0$ and $S-\sum_iw_iR_i$.
-    The lower-right block is now $S$. Its Schur complement gives the result.
+    is positive semidefinite. Add $\operatorname{diag}(0,S-\sum_iw_iR_i)\ge0$ to their weighted sum and take
+    the Schur complement of the lower-right block $S$.
 \end{proof}
 
 \begin{theorem}[Quadratic perspective with a concave denominator]
@@ -41,13 +40,9 @@
 
 \begin{proof}\leanok
     \uses{lem:finite_quadratic_perspective}
-    For $a,b\geq0$ with $a+b=1$, concavity gives
-    $ag(R_1)+bg(R_2)\leq g(aR_1+bR_2)$. Apply
-    Lemma~\ref{lem:finite_quadratic_perspective} with these two weights.
-    An affine numerator preserves the convex combination used in this argument.
-    For Hermitian $L$, cancellation of the square roots in
-    $g(R)^{1/2}(g(R)^{-1/2}Lg(R)^{-1/2})^2g(R)^{1/2}$ gives
-    $Lg(R)^{-1}L$.
+    Apply Lemma~\ref{lem:finite_quadratic_perspective} with weights $a,b$ and
+    $S=g(aR_1+bR_2)\geq ag(R_1)+bg(R_2)$; an affine numerator preserves the combination. For Hermitian $L$
+    \[ g(R)^{1/2}\bigl(g(R)^{-1/2}Lg(R)^{-1/2}\bigr)^2g(R)^{1/2}=Lg(R)^{-1}L. \]
 \end{proof}
 
 \begin{corollary}[Inverse-power quadratic perspectives]
@@ -75,11 +70,8 @@
 
 \begin{proof}\leanok
     \uses{thm:quadratic_perspective_concave_denominator}
-    The power $R\mapsto R^\alpha$ is operator concave on positive matrices
-    for $0\leq\alpha\leq1$, and is positive definite when $R$ is.
-    Moreover $(R^\alpha)^{-1}=R^{-\alpha}$. Apply
+    As $R\mapsto R^\alpha$ is operator concave and positive definite for $R>0$, apply
     Theorem~\ref{thm:quadratic_perspective_concave_denominator}.
-    Finite convex combinations give the displayed inequality.
 \end{proof}
 
 \section{Two-factor tensor powers}
@@ -121,10 +113,8 @@
 
 \begin{proof}\leanok
     \uses{lem:vec_transpose_kronecker_quadratic, thm:lieb_convexity_posDef}
-    Apply the convex Ando--Lieb inequality with the second input transposed.
-    The vectorization identity tests the resulting operator inequality on
-    every vector. Transpose preserves positive definiteness, so all inverse
-    powers are defined on the required domain.
+    Apply the convex Ando--Lieb inequality with $B^{\mathsf T}>0$ in place of $B$; by the vectorization
+    identity it tests the operator inequality on every vector.
 \end{proof}
 
 \section{General operator perspectives and multi-factor tensor powers}
@@ -135,7 +125,8 @@
     \leanok
     For $f\colon\R\to\R$ and matrix-valued maps $g\colon E_2\to\MN n$,
     $h\colon E_1\to\MN n$, define the \emph{operator perspective}
-    $F\colon E_1\times E_2\to\MN n$ by
+    $F(L,R)\in\MN n$, for $(L,R)\in E_1\times E_2$ with $g(R)>0$ and $h(L)$
+    Hermitian, by
     \begin{align}
         F(L,R)
           &= g(R)^{1/2}\,f\!\left(g(R)^{-1/2}h(L)g(R)^{-1/2}\right)g(R)^{1/2}.
@@ -173,25 +164,18 @@
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    For (1), given $(L_1,R_1),(L_2,R_2)\in D_1\times D_2$ and convex weights
-    $a,b\ge 0$ ($a+b=1$), set $G_i=g(R_i)$, $G=g(aR_1+bR_2)$, $H_i=h(L_i)$,
-    $H=h(aL_1+bL_2)$, and
-    $K_1=\sqrt a\,G_1^{1/2}G^{-1/2}$, $K_2=\sqrt b\,G_2^{1/2}G^{-1/2}$.
-    Concavity of $g$ gives $K_1^\dagger K_1+K_2^\dagger K_2=
-    G^{-1/2}(aG_1+bG_2)G^{-1/2}\le\Id$. Putting
-    $X_i=G_i^{-1/2}H_iG_i^{-1/2}\ge 0$, concavity of $h$ and anti-monotonicity
-    of $f$ together with Corollary~\ref{cor:wolf_cor_5_3_monotone}(2) give
+    (1)~For $a,b\ge0$, $a+b=1$, let $G_i=g(R_i)$, $G=g(aR_1+bR_2)$, $H_i=h(L_i)$, $H=h(aL_1+bL_2)$,
+    $K_1=\sqrt a\,G_1^{1/2}G^{-1/2}$, $K_2=\sqrt b\,G_2^{1/2}G^{-1/2}$ and
+    $X_i=G_i^{-1/2}H_iG_i^{-1/2}\ge0$. Concavity of $g$ gives $K_1^\dagger K_1+K_2^\dagger K_2\le\Id$, and
+    concavity of $h$ with Corollary~\ref{cor:wolf_cor_5_3_monotone}(2) gives
     \begin{align}
         f(G^{-1/2}HG^{-1/2})
           &\le f\!\left(G^{-1/2}(aH_1+bH_2)G^{-1/2}\right)
            = f\!\left(\sum_{i=1}^2 K_i^\dagger X_i K_i\right)
            \le \sum_{i=1}^2 K_i^\dagger f(X_i)K_i.
     \end{align}
-    Conjugating by $G^{1/2}$ yields $F(aL_1+bL_2,aR_1+bR_2)\le
-    aF(L_1,R_1)+bF(L_2,R_2)$. Part~(2) follows from (1) via $h'=-h$ and
-    $f'(x)=f(-x)$. For (3), $g(R)=1$, $h(L)=-L$ on $\{L\ge 0\}$, and
-    $f(x)=1-(1-x)^{-1}$ on $(-\infty,0]$ give $F(L,R)=1-(1+L)^{-1}$, which
-    violates convexity at $L_1=0$, $L_2=2$, $a=b=\tfrac12$.
+    Conjugate by $G^{1/2}$. (2)~Take $-h$ and $f(-x)$ in~(1). (3)~For $g(R)=1$, $h(L)=-L$ on $\{L\ge0\}$ and
+    $f(x)=1-(1-x)^{-1}$, $F(L,R)=1-(1+L)^{-1}$ violates convexity at $L_1=0$, $L_2=2$, $a=b=\tfrac12$.
 \end{proof}
 
 \begin{theorem}[Joint operator convexity of convex operator perspectives]
@@ -234,12 +218,13 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:operator_convex_of_monotone}
-    The power statements follow from operator monotonicity of $X\mapsto X^p$
-    ($p\in[0,1]$) and operator convexity of $X\mapsto X^p$ ($p\in[1,2]$). For
-    $\varepsilon>0$, $x\mapsto\log(x+\varepsilon)$ is operator monotone on
-    $[0,\infty)$, so $x\mapsto x\log(x+\varepsilon)$ is operator convex by
-    Lemma~\ref{lem:operator_convex_of_monotone}. Let $\varepsilon\to 0$.
+    The powers are known. For $\varepsilon>0$, $\log(x+\varepsilon)$ is operator monotone, so
+    $x\log(x+\varepsilon)$ is operator convex by Lemma~\ref{lem:operator_convex_of_monotone}; let
+    $\varepsilon\to0$.
 \end{proof}
+
+Powers of positive semidefinite matrices are defined by functional calculus with
+$0^0=1$, so $A^0=\Id$ also for singular $A$.
 
 \begin{corollary}[Operator-perspective power and sum corollaries]
     \label{cor:wolf_cor_5_4_general}
@@ -302,14 +287,9 @@
     heterogeneous finite dimensions and singular positive semidefinite inputs.
 \end{corollary}
 \begin{proof}\leanok
-    For (1), when $x=1$ we have $y=0$ and the map is affine. For $x<1$, put
-    $\beta=y/(1-x)\in[0,1]$, apply Corollary~\ref{cor:wolf_cor_5_4_general}(1)
-    to $L=A\otimes\Id$ and $R=\Id\otimes(B+\varepsilon\Id)$ on $m\times n$,
-    and let $\varepsilon\to 0^+$ via
-    Lemma~\ref{lem:operator_convex_monotone_basic}(5). For (2), induct on $N$:
-    split factor~$0$ from the remaining $N$ factors via coordinate reindexing,
-    let $s=\sum_{j\ge 1}x_j$, handle $s=0$ directly, and for $s>0$ write
-    $\bigotimes_{j\ge 1}A_j^{x_j}=(\bigotimes_{j\ge 1}A_j^{x_j/s})^s$,
-    combining part~(1) with the induction hypothesis and operator monotonicity
-    of $X\mapsto X^s$.
+    (1)~If $x=1$, the map is affine. If $x<1$, apply Corollary~\ref{cor:wolf_cor_5_4_general}(1) with
+    $\beta=y/(1-x)\in[0,1]$ to $L=A\otimes\Id$ and $R=\Id\otimes(B+\varepsilon\Id)$, and let
+    $\varepsilon\to0^+$ by Lemma~\ref{lem:operator_convex_monotone_basic}(5). (2)~Induct on $N$ by~(1): for
+    $s=\sum_{j\ge1}x_j>0$, $\bigotimes_{j\ge1}A_j^{x_j}=(\bigotimes_{j\ge1}A_j^{x_j/s})^s$, and $X\mapsto X^s$
+    is operator monotone; $s=0$ is direct.
 \end{proof}

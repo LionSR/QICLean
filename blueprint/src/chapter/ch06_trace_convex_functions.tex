@@ -76,13 +76,9 @@
 \begin{proof}\leanok
     \uses{thm:convex_hermitian_spectral_domain, thm:expectation_spectral_interval,
         thm:diagonal_jensen_interval}
-    Put $M=tA+(1-t)B$. Its spectrum lies in $I$ by
-    Theorem~\ref{thm:convex_hermitian_spectral_domain}.
-    Choose an orthonormal eigenbasis $\{\psi_j\}$ of $M$, with eigenvalues
-    $\mu_j$. Set $a_j=\re\langle\psi_j,A\psi_j\rangle$ and
-    $b_j=\re\langle\psi_j,B\psi_j\rangle$. Both lie in $I$, and
-    $\mu_j=ta_j+(1-t)b_j$. Scalar convexity and
-    Theorem~\ref{thm:diagonal_jensen_interval} give
+    Let $\{\psi_j\}$ be an orthonormal eigenbasis of $M=tA+(1-t)B$, with eigenvalues $\mu_j=ta_j+(1-t)b_j$ in
+    $I$ by Theorem~\ref{thm:convex_hermitian_spectral_domain}, where $a_j=\re\langle\psi_j,A\psi_j\rangle$ and
+    $b_j=\re\langle\psi_j,B\psi_j\rangle$. By Theorem~\ref{thm:diagonal_jensen_interval}
     \begin{align}
         f(\mu_j)
         &\le t f(a_j)+(1-t)f(b_j) \notag\\
@@ -90,7 +86,7 @@
           +(1-t)\re\langle\psi_j,f(B)\psi_j\rangle.
         \notag
     \end{align}
-    Sum over $j$, using $\tr f(M)=\sum_j f(\mu_j)$.
+    Sum over $j$.
 \end{proof}
 
 \begin{theorem}[Finite mixtures of convex trace functions]%
@@ -145,9 +141,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    If $c=0$, all weights vanish. Otherwise divide by $c$ and apply finite
-    Jensen. In the second case, first add the point $0$ with weight
-    $c-\sum_kq_k\ge0$; its contribution $(c-\sum_kq_k)f(0)$ is nonpositive.
+    If $c=0$, all weights vanish. Otherwise use Jensen for the weights $q_k/c$, in the second case with the
+    point $0$ and weight $1-\sum_kq_k/c$ added.
 \end{proof}
 
 \begin{theorem}[Convex functions and positive maps under the trace]%
@@ -167,15 +162,14 @@
     This is \cite[Theorem~5.17, Equation~(5.51)]{Wolf2012Quantum} with a
     corrected hypothesis: the source asks only that $C$ commute with $f(Y)$,
     which is insufficient by Theorem~\ref{thm:trace_jensen_commutation_counterexample}.
-    The two conditions agree when $f$ is injective on $I$.
+    The two conditions agree when $f$ is injective on $I$. In the second case
+    $0\in I$ is implicit in the source's condition $f(0)\le0$.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{lem:unnormalized_jensen, lem:hermitian_cfc_eigenbasis_action}
-    Write $C=S^2$ with $S=C^{1/2}$; then $S$ commutes with $Y$ and with
-    $f(Y)$. For an orthonormal eigenbasis $Ye_k=y_ke_k$ put $v_k=Se_k$, so
-    $Yv_k=y_kv_k$ and $f(Y)v_k=f(y_k)v_k$. Since $\tr[CM]=\tr[SMS]$ for
-    every $M$,
+    Let $S=C^{1/2}$, which commutes with $Y$, and $v_k=Se_k$ for an orthonormal eigenbasis $Ye_k=y_ke_k$. Then
+    $Yv_k=y_kv_k$ and
     \begin{align}
         \re\tr[Cf(Y)]&=\sum_k\re\langle v_k,f(Y)v_k\rangle
             =\sum_k\lVert v_k\rVert^2f(y_k),
@@ -184,14 +178,13 @@
             &=\sum_k\sum_i\re\langle v_k,T_i(f(X_i))v_k\rangle.
         \notag
     \end{align}
-    Decompose each $X_i$ into rank-one spectral
-    projections $Q_{x,i}$ with eigenvalues $\mu_{x,i}$ and set
+    Let $X_i=\sum_x\mu_{x,i}Q_{x,i}$ with rank-one spectral projections and
     $q_{x,i}=\langle v_k,T_i(Q_{x,i})v_k\rangle\ge0$. Then
-    $\sum_{x,i}q_{x,i}\mu_{x,i}=\lVert v_k\rVert^2y_k$, and
-    $\sum_{x,i}q_{x,i}=\langle v_k,\sum_iT_i(\Id)v_k\rangle$ equals or is at
-    most $\lVert v_k\rVert^2$. Lemma~\ref{lem:unnormalized_jensen} gives
+    $\sum_{x,i}q_{x,i}\mu_{x,i}=\lVert v_k\rVert^2y_k$ and
+    $\sum_{x,i}q_{x,i}=\langle v_k,\sum_iT_i(\Id)v_k\rangle\le\lVert v_k\rVert^2$, with equality in the first
+    case. By Lemma~\ref{lem:unnormalized_jensen}
     $\lVert v_k\rVert^2f(y_k)\le\sum_{x,i}q_{x,i}f(\mu_{x,i})
-    =\sum_i\langle v_k,T_i(f(X_i))v_k\rangle$; sum over $k$.
+    =\sum_i\langle v_k,T_i(f(X_i))v_k\rangle$.
 \end{proof}
 
 \begin{theorem}[Commutation with the image is insufficient]%

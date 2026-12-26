@@ -20,7 +20,7 @@ measurement outcomes''. The source fixes no model of circuits with
 measurements and no restriction on the positions of the sites joined by a
 gate.
 
-\section{Original formalized scope}
+\section{The formal model and gates at odd separation}
 \begin{enumerate}
     \item \emph{The model.} A measurement circuit has unitary gates, onsite
           unitaries and measurements in the computational basis, and its later
@@ -39,24 +39,33 @@ gate.
           registers is moved along chains of hops of any length in one round of
           depth $2$; for every outcome the round acts as $d^{-H}$ times the
           permutation of sites, $H$ the number of hops.
-    \item \emph{Core odd-separation layer.} On the ring of $N$ sites, two-site
+    \item \emph{Gates at odd separation.} On the ring of $N$ sites, two-site
           gates on pairwise disjoint stretches $a,\dots,a+2L+1$, with the $2L$
           interior sites in $\ket0$, are applied by two rounds of total depth at
-          most $5$, whatever $L$. A gate joins $a$ and $a+2L+1$ at odd
-          separation. Gates on two registers of $s$ consecutive sites at the two
-          ends of such stretches are applied in depth at most $4s+K$, with $K$
-          the gate count of the register gate on the open chain of $2s$ sites.
+          most $5$, whatever $L$. Gates on two registers of $s$ consecutive sites
+          at the two ends of such stretches are applied in depth at most $4s+K$,
+          with $K$ the depth of a circuit applying the register gates on
+          neighbouring registers.\footnote{Formal declarations:
+              \leanid{QuantumCircuit.LongRangeGate.depth_rounds_le} and
+              \leanid{QuantumCircuit.LongRangeGate.isImplementationOn_rounds} in
+              \doclink{QICLean/Circuit/Protocol/Teleportation/LongRangeGates};
+              \leanid{QuantumCircuit.RegisterGate.depth_rounds_le} and
+              \leanid{QuantumCircuit.RegisterGate.isImplementationOn_rounds} in
+              \doclink{QICLean/Circuit/Protocol/Teleportation/RegisterGates}.}
 \end{enumerate}
-
-\section{The deviation}
-The core layer above covered only gates at odd separation $2L+1$ on pairwise
-disjoint stretches whose interior sites all carry $\ket0$, whereas the cited
-paragraph of~\cite{Malz2024Preparation} speaks of spatially separated sites in
-general.
+The source speaks of spatially separated sites in general, so these layers are
+restricted by the parity of the separation, the disjointness of the stretches
+and the state of the interior sites.
 
 \section{Resolution}
-Both restrictions have been eliminated without changing the measurement-circuit
-model.
+For two-site gates these restrictions are removed in the same circuit model:
+the parity restriction in item~1, and the disjointness of the stretches and the
+condition on intermediate data sites in item~3, at the cost of two ancillas per
+data site and with a depth proportional to the number of stretches over a site.
+The source allows a gate on any constant number of sites. For gates on more than
+two sites only the register statement above is proved, that is, for gates on two
+equally long registers of consecutive sites, on disjoint stretches, with an even
+number of sites in $\ket0$ between the two registers.
 
 \begin{enumerate}
     \item \emph{Arbitrary separations (odd and even) on the ring of $N$ sites.}
@@ -91,14 +100,22 @@ model.
           $m$ pairwise-disjoint-stretch layers $\mathcal L_1,\dots,\mathcal L_m$
           in which no earlier layer's endpoints meet a later layer's interiors
           (covering both nested tree-RG layers run outer-to-inner and
-          endpoint-sharing stretches) composes sequentially in depth at most $7m$.
+          endpoint-sharing stretches) composes sequentially in depth at most
+          $7m$.\footnote{Formal declarations:
+              \leanid{QuantumCircuit.GeneralLongRangeGate.depth_rounds_le},
+              \leanid{QuantumCircuit.GeneralLongRangeGate.isImplementationOn_rounds}, and
+              \leanid{QuantumCircuit.GeneralLongRangeGate.isImplementationOn_layerRounds} in
+              \doclink{QICLean/Circuit/Protocol/Teleportation/GeneralLongRangeGates}.}
     \item \emph{Circular-arc scheduling.} For any finite list of ring arcs
           $A_g=\{a_g,\dots,a_g+s_g\}$ such that every site $i$ lies in at most
           $k$ arcs, splitting into the at most $k$ arcs containing $0$ (each as a
           singleton layer) and the remaining non-wrapping arcs (greedily coloured
           in non-increasing order of starting site into $k$ buckets) partitions
           the list into $m\le 2k$ pairwise-disjoint layers, and $m\le k$ when no
-          arc contains $0$.
+          arc contains $0$.\footnote{Formal declarations:
+              \leanid{QuantumCircuit.exists_disjoint_arc_layers} and
+              \leanid{QuantumCircuit.exists_disjoint_arc_layers_of_notMem_zero} in
+              \doclink{QICLean/Circuit/Geometry/RingArcScheduling}.}
     \item \emph{Arbitrarily overlapping, crossing, and nested stretches via
           two ancillas per data site.} On a bare single-qudit-per-site ring, two
           genuinely crossing stretches (such as $\{0,\dots,4\}$ and $\{2,\dots,6\}$)
@@ -140,7 +157,12 @@ model.
           implements any family of two-site gates on pairwise disjoint data-site
           pairs with stretch multiplicity at most $k$ (allowing arbitrary
           parities, crossings, nestings, and wrapping) in constant depth at most
-          $18k$, and at most $9k$ when no stretch wraps past $0$.
+          $18k$, and at most $9k$ when no stretch contains
+          $0$.\footnote{Formal declarations:
+              \leanid{QuantumCircuit.DataLongRangeGate.isImplementationOn_disjointRounds},
+              \leanid{QuantumCircuit.DataLongRangeGate.exists_overlapping_rounds}, and
+              \leanid{QuantumCircuit.DataLongRangeGate.exists_overlapping_rounds_of_notMem_zero} in
+              \doclink{QICLean/Circuit/Protocol/Teleportation/OverlappingLongRangeGates}.}
 \end{enumerate}
 
 \bibliographystyle{alpha}

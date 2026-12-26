@@ -88,15 +88,11 @@ Then, for every $m\geq0$ and $y\in Y$,
  \label{eq:poisson_growth_length}
 \end{align}
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{lem:poisson_word_growth_recurrence}
-Induct on $m$, proving the bound for all $y$ at once.
-For $m=0$, it is the initial bound in~(\ref{eq:poisson_growth_profile}).
-For the induction step, set $q_m=(N+v)^m C\geq0$.
-By~(\ref{eq:poisson_growth_recurrence}), the induction hypothesis,
-and the nonnegativity of $N$ and $A$,
-\begin{align}
+\begin{proof}\leanok
+    \uses{lem:poisson_word_growth_recurrence}
+    Induct on $m$ with $q_m=(N+v)^m C$. By~(\ref{eq:poisson_growth_recurrence}), the induction hypothesis,
+    $A\geq0$, and~(\ref{eq:poisson_growth_profile}) in the last line,
+    \begin{align}
  \begin{aligned}
  S_{m+1}(y)
  &\leq Nq_m r(y)+\sum_{z\in Y}A(y,z)q_m r(z)\\
@@ -105,8 +101,7 @@ and the nonnegativity of $N$ and $A$,
   =(N+v)^{m+1}C r(y).
  \end{aligned}
  \label{eq:poisson_growth_induction}
-\end{align}
-The last inequality uses~(\ref{eq:poisson_growth_profile}) and $q_m\geq0$.
+    \end{align}
 \end{proof}
 
 \begin{theorem}[Integrability and exponential weighted growth]

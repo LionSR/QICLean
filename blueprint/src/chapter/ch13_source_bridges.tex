@@ -75,14 +75,9 @@ and fresh registers that stay idle until they are discarded.
 
 \begin{proof}\leanok
     \uses{def:reduction_ambient_transport, thm:reduction_ambient_unbiased}
-    Schmidt decomposition gives orthonormal families and nonnegative
-    weights with mass $\lVert\psi\rVert^2$
-    \cite[Proposition~1.1]{Wolf2012Quantum}.
-    Reindex the families into the ambient spaces. Their Gram matrices
-    are identities, giving the column-isometry equations.
-    Apply the same argument to $\phi$. Their outer product is exactly
-    $X_{\mathrm{amb}}$, so integrability and unbiasedness follow from
-    Theorem~\ref{thm:reduction_ambient_unbiased}.
+    Reindex the Schmidt decompositions of $\psi$ and $\phi$ \cite[Proposition~1.1]{Wolf2012Quantum} into
+    the ambient spaces. The outer product is $X_{\mathrm{amb}}$, and
+    Theorem~\ref{thm:reduction_ambient_unbiased} applies.
 \end{proof}
 
 
@@ -111,10 +106,9 @@ and fresh registers that stay idle until they are discarded.
 \end{definition}
 
 \begin{proof}\leanok
-    The first two equalities are $J^\dagger J=I_N$. The isometry and its adjoint
-    have operator norm at most one. Hence $\lVert BJ^\dagger\rVert\leq\lVert B\rVert$ and
-    $\lVert B\rVert=\lVert BJ^\dagger J\rVert\leq\lVert BJ^\dagger\rVert$.
-    Apply the same contraction and left-inverse argument to vectors.
+    The first two equalities are $J^\dagger J=I_N$. As $J$ and $J^\dagger$ are contractions,
+    $\lVert BJ^\dagger\rVert\leq\lVert B\rVert=\lVert BJ^\dagger J\rVert\leq\lVert BJ^\dagger\rVert$.
+    Vectors are treated in the same way.
 \end{proof}
 
 \begin{theorem}[Canonical private branch sectors]
@@ -159,12 +153,8 @@ and fresh registers that stay idle until they are discarded.
 
 \begin{proof}\leanok
     \uses{def:construction_domain_extension}
-    Canonical sector inclusions satisfy $J_\xi^\dagger J_\xi=I$
-    and $J_\xi^\dagger J_\zeta=0$ for distinct branches.
-    Apply Definition~\ref{def:construction_domain_extension}.
-    Tensor products of these isometries, including an identity on
-    external memory, remain isometries and give the two tensor
-    norm-preservation statements.
+    Apply Definition~\ref{def:construction_domain_extension}, as $J_\xi^\dagger J_\xi=I$ and
+    $J_\xi^\dagger J_\zeta=0$ for $\xi\ne\zeta$. Tensor products of isometries are isometries.
 \end{proof}
 
 \subsection{Multilinear contraction and correction positions}
@@ -230,11 +220,8 @@ and fresh registers that stay idle until they are discarded.
 
 \begin{proof}\leanok
     \uses{def:construction_contraction, thm:source_branch_sum}
-    Expand each corrected factor using multilinearity. Each choice
-    of the correction rather than the exact source determines one
-    subset $S$. The empty subset contributes $\mathcal C(X)$.
-    Subtract that term and apply the finite nuclear-norm triangle
-    inequality.
+    Expand by multilinearity; $S$ is the set of positions where the correction is chosen, and
+    $S=\varnothing$ gives $\mathcal C(X)$. Then use the triangle inequality.
 \end{proof}
 
 \subsection{A single probability space for all branch labels}
@@ -274,11 +261,8 @@ and fresh registers that stay idle until they are discarded.
 
 \begin{proof}\leanok
     \uses{thm:random_gaussian_slots}
-    Projection of a finite product probability measure onto selected
-    positions preserves the corresponding product measure.
-    At each selected position, projection onto the fixed branch
-    coordinate preserves its Gaussian law. Compose these projections
-    to obtain (\ref{eq:construction_selected_law}).
+    A projection of a product probability measure onto some factors is their product measure. Apply this to
+    the positions, then to the branch coordinates.
 \end{proof}
 
 \begin{theorem}[Selected moments on the global law]
@@ -319,10 +303,8 @@ and fresh registers that stay idle until they are discarded.
 
 \begin{proof}\leanok
     \uses{def:construction_global_law, thm:random_gaussian_slots}
-    The selected coefficients are compositions of the independent-slot
-    coefficients with $\pi_{S,\sigma}$. Its measure-preserving identity
-    transports their integrability, covariance, and centeredness to
-    the global law. The selected index set has cardinality $|S|$.
+    The coefficients are those of independent slots composed with $\pi_{S,\sigma}$, which preserves the
+    measure.
 \end{proof}
 
 \begin{theorem}[Unbiasedness of the coefficient-contracted sampled output]
@@ -386,20 +368,12 @@ and fresh registers that stay idle until they are discarded.
     % Circuit coefficient/branch identification remains a separate statement.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:construction_position_expansion, thm:construction_global_moments}
-    Each correction entry equals its selected Gaussian
-    coefficient. Factor its product into the constant outside entries
-    and the selected-position coefficient to obtain
-    (\ref{eq:construction_corrected_entry_factorization}).
-    Finite sums of these integrable scalar coefficients times fixed
-    matrices prove integrability of $Y_S$. Their nonempty selected
-    products have zero mean by
-    Theorem~\ref{thm:construction_global_moments}.
-    Integrate the nonempty-position expansion. Adding the
-    constant $Y$ gives both integrability of $\widehat Y$ and its
-    exact matrix-valued expectation.
+    Each correction entry is its selected Gaussian coefficient, which gives
+    (\ref{eq:construction_corrected_entry_factorization}). Hence $Y_S$ is a finite sum of integrable
+    coefficients times fixed matrices, with zero mean for $S\ne\varnothing$ by
+    Theorem~\ref{thm:construction_global_moments}. Sum over $S$; the empty set gives $Y$.
 \end{proof}
 
 \begin{theorem}[Global-law expected error for a fixed branch choice]
@@ -597,16 +571,11 @@ and fresh registers that stay idle until they are discarded.
 
 \begin{proof}\leanok
     \uses{def:construction_idle_gates, def:construction_inventory}
-    Induct on the chronological prefix using
-    (\ref{eq:construction_idle_action}). This gives
-    (\ref{eq:construction_chronological_prefix}).
-    Normalization of $\Gamma_t$ and
-    (\ref{eq:construction_pure_discard}) prove the discarded-density
-    identity. The gate and error bounds follow from
-    (\ref{eq:construction_append_norm})--(\ref{eq:construction_idle_error}).
-    The identity-amplified readout gives
-    (\ref{eq:construction_chronological_readout}); discard $J_t$ first
-    and then $E$ to obtain (\ref{eq:construction_original_density}).
+    Induct on the prefix with (\ref{eq:construction_idle_action}). The density identity follows from
+    $\lVert\Gamma_t\rVert=1$ and (\ref{eq:construction_pure_discard}), the bounds from
+    (\ref{eq:construction_append_norm})--(\ref{eq:construction_idle_error}). Amplify the readout for
+    (\ref{eq:construction_chronological_readout}), and discard $J_t$, then $E$, for
+    (\ref{eq:construction_original_density}).
 \end{proof}
 
 \begin{theorem}[Marked replacement error against the original physical density]
@@ -669,16 +638,8 @@ and fresh registers that stay idle until they are discarded.
 
 \begin{proof}\leanok
     \uses{thm:construction_chronological_density, thm:reduction_marked_budget}
-    Idle lifting bounds the augmented per-stage errors by the original
-    marked errors, and the ideal augmented stages are contractions.
-    The initial tensor vector has norm at most one, and identity
-    amplification gives a contractive common readout.
-    Theorem~\ref{thm:reduction_marked_budget} bounds the augmented readout
-    density error by $4|S|\delta$. Discard the remaining owned register
-    and use (\ref{eq:construction_original_density}) to identify the
-    ideal density with $\rho_G$. Partial trace cannot increase the
-    nuclear norm. The positive marked-count substitution gives the
-    half-accuracy bound.
-    An empty marked set leaves the ideal chain unchanged. With zero
-    stages, the only inventory is its initial scalar vector.
+    The ideal stages and the readout are contractions and idle lifting does not increase the errors, so
+    Theorem~\ref{thm:reduction_marked_budget} bounds the readout density error by $4|S|\delta$. Discarding a
+    register does not increase it, and (\ref{eq:construction_original_density}) identifies the ideal density
+    with $\rho_G$. For $S=\varnothing$ the chain is the ideal one.
 \end{proof}

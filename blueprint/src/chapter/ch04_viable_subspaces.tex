@@ -223,16 +223,13 @@ complex inner-product space, and the error parameters are real numbers.
     \cite[Definition of closeness, lines 469--474]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
-    The case $\delta\ge1$ is immediate. Otherwise $P_U:T\to U$ is
-    injective by the projection lower bound and hence bijective.
-    Given $u\in U$, choose $t\in T$ with $P_Ut=u$. Then
+    Let $\delta<1$. By the projection lower bound $P_U:T\to U$ is injective, hence bijective. For $u=P_Ut$,
     \begin{align}
         (1-\delta)\|t\|^2 & \le\|u\|^2,\notag                         \\
         \|u\|^2=|\langle t,u\rangle|
                           & =|\langle t,P_Tu\rangle|\le\|t\|\|P_Tu\|.
     \end{align}
-    Squaring and combining the inequalities gives
-    $(1-\delta)\|u\|^2\le\|P_Tu\|^2$; the zero vector is immediate.
+    Square and combine.
 \end{proof}
 
 \begin{lemma}[The projected trial space]
@@ -253,16 +250,12 @@ complex inner-product space, and the error parameters are real numbers.
     \cite[the proof of Theorem~\texttt{t:alg1}, lines 1811--1815]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
-    The map $P_U|_G$ is injective, since
-    $\lVert P_Ug\rVert^2\ge(1-\delta)\lVert g\rVert^2$.
-    Thus its image has dimension $\dim G$. For $x=P_Ug$, Pythagoras gives
+    $P_U$ is injective on $G$, as $\lVert P_Ug\rVert^2\ge(1-\delta)\lVert g\rVert^2$. For $x=P_Ug$,
     \[
         \lVert x-g\rVert^2\le\delta\lVert g\rVert^2
-        \le\frac{\delta}{1-\delta}\lVert x\rVert^2.
+        \le\frac{\delta}{1-\delta}\lVert x\rVert^2
     \]
-    Symmetry and $Hg=0$ imply
-    $\langle Hx,x\rangle=\langle H(x-g),x-g\rangle$.
-    Apply the operator-norm bound to this last quadratic form.
+    and $\langle Hx,x\rangle=\langle H(x-g),x-g\rangle$ by symmetry and $Hg=0$.
 \end{proof}
 
 
@@ -285,17 +278,13 @@ complex inner-product space, and the error parameters are real numbers.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:subspace_close_iff}
-    Positivity at $u-tv$ gives the weighted inequality
+    Positivity at $u-tv$ gives
     \[
         \operatorname{Re}\langle H(u+v),u+v\rangle
         \le(1+t^{-1})\operatorname{Re}\langle Hu,u\rangle
         +(1+t)\operatorname{Re}\langle Hv,v\rangle.
     \]
-    Write $x=P_Ug=g+(P_Ug-g)$. Pythagoras and closeness give
-    $\|P_Ug-g\|^2\le\delta\|g\|^2$ and
-    $(1-\delta)\|g\|^2\le\|P_Ug\|^2$.
-    Apply the weighted inequality and then the operator-norm bound to
-    the error term, and divide by the lower bound for the projected norm.
+    Take $u=g$ and $v=P_Ug-g$, with $\|v\|^2\le\delta\|g\|^2$ and $(1-\delta)\|g\|^2\le\|P_Ug\|^2$.
 \end{proof}
 
 \begin{lemma}[A constant regional energy bound]

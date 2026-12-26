@@ -28,17 +28,12 @@
         \le2\log d-\log z+8stKB+R_{d,c,K}(k).
     \end{align*}
 \end{theorem}
-\begin{proof}
-    \leanok
-    The left side of the assumed inequality and the coefficient of $r$
-    are positive, so $r>0$. Taking logarithms, expanding the products
-    and powers, and dividing by $k$ gives the stated leading terms with
-    remainder
+\begin{proof}\leanok
+    As the left side is positive, $r>0$. Take logarithms and divide by $k$; the remainder is
     \begin{align*}
         \frac{\log4+d^2\log(k+1)+2scK\log(k+2)}{k}.
     \end{align*}
-    Use $\log(k+1)\le\log(k+2)$ and $2s\le1$ to bound this remainder
-    by $R_{d,c,K}(k)$. This is the scalar step in
+    It is at most $R_{d,c,K}(k)$, as $2s\le1$. See
     \cite[\texttt{07-comparators.tex}, lines 153--163 and 332--381]{OpenAI2026AreaLaw}.
 \end{proof}
 

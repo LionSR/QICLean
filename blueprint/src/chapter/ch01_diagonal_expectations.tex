@@ -53,12 +53,10 @@ is used in \cite[Theorem~3.57]{Watrous2018TheoryQuantumInformation}.
     Both equal the set of averages $\sum_i p_i\lambda_i$ over all distributions $(p_i)$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:unitary_diagonal_density_weights,lem:unitary_diagonal_pure_weights}
-    Use the weights of each state in the unitary basis and realize any
-    distribution there by a pure state. For a unit vector $v$, the identity
-    $\operatorname{tr}(Avv^\dagger)=v^\dagger Av$ identifies the two pairings.
+    Take the weights of a state in the unitary basis; a pure state realizes any distribution there, and
+    $\operatorname{tr}(Avv^\dagger)=v^\dagger Av$.
 \end{proof}
 
 \begin{theorem}[Scalar shifts and spectral disks]
@@ -72,11 +70,8 @@ is used in \cite[Theorem~3.57]{Watrous2018TheoryQuantumInformation}.
     about $c$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Write $A-cI=U\operatorname{diag}(\lambda_i-c)U^\dagger$.
-    Both unitary factors preserve the operator norm, and the operator
-    norm of a diagonal matrix is the sup norm of its diagonal entries.
+\begin{proof}\leanok
+    The norm of $A-cI=U\operatorname{diag}(\lambda_i-c)U^\dagger$ is the sup norm of the diagonal.
 \end{proof}
 
 The smallest such disk is unique: for every matrix $A$ on a nonempty index set,

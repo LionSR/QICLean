@@ -49,13 +49,9 @@
 \begin{proof}\leanok
     \uses{thm:rank_unitary_haar_marginal,thm:viable_random_sampling,
         def:canonical_variable_rank_sample}
-    The failure set is the inverse image of the fixed-rank
-    failure set under coordinate evaluation. For every set $B$, a
-    measure-preserving map $f$ satisfies
-    $\mu_d(f^{-1}B)\le h_q(B)$; measurability of $B$ is not needed for
-    this outer-measure inequality. Apply the corrected sampling
-    bound. At a fixed matrix, the canonical sampler is this sampler at the rank of
-    the matrix, with $\min(s,q)$ columns.
+    Coordinate evaluation $f$ has $\mu_d(f^{-1}B)\le h_q(B)$ for every set $B$, measurable or not; take
+    the fixed-rank failure set and the corrected sampling bound. At fixed $P$ the canonical sampler is
+    this one with $q=\rank P$ and $\min(s,q)$ columns.
 \end{proof}
 
 The quantitative bound retains the corrected real sphere-net exponent

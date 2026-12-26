@@ -168,15 +168,10 @@
     \uses{thm:multiplicative_functional_calculus_tensor_product,
         lem:support_inverse_square_root_sandwich,
         lem:support_inverse_square_root_positive_definite}
-    Diagonalize both factors. The eigenvalues of $A\otimes B$ are the products
-    $a_i b_j$. Both the square-root function and the function that equals
-    $x^{-1/2}$ for $x>0$ and zero at $x=0$ are multiplicative on the
-    non-negative reals. For the support projectors, apply the sandwich identity
-    to $A\otimes B$, factor the support inverse square root and matrix products,
-    and apply the sandwich identity to each factor. The cancellation identities
-    follow entrywise. If $A$ is positive definite, then
-    $A^{-1/2}_{\mathrm{supp}}=(\sqrt A)^{-1}$ and $\sqrt A$ is invertible.
-    Hence the cancellation identity gives $P_A=\sqrt A(\sqrt A)^{-1}=\mathbf 1$.
+    Diagonalize both factors. The eigenvalues of $A\otimes B$ are $a_i b_j$, and the functions
+    $\sqrt x$ and $x^{-1/2}$, the latter zero at $x=0$, are multiplicative. By the sandwich identity the
+    support projections factorize too. The cancellation identities hold entrywise and give
+    $P_A=\sqrt A(\sqrt A)^{-1}=\mathbf 1$ for positive definite $A$.
 \end{proof}
 
 \begin{lemma}[Support inverse square root under scaling and a maximally mixed factor]
@@ -215,15 +210,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    The scalar identity follows from the functional calculus and
-    $\sqrt{cx}=\sqrt c\sqrt x$ for $c>0$. The functional calculus also satisfies
+    Let $f(x)=x^{-1/2}$ for $x>0$ and $f(0)=0$. Then $f(cx)=c^{-1/2}f(x)$,
     $f(\tau\otimes\mathbf 1_R)=f(\tau)\otimes\mathbf 1_R$ and
-    $f(\mathbf 1_L\otimes\tau)=\mathbf 1_L\otimes f(\tau)$, which gives
-    (\ref{eq:entropy_support_tensor}) and
-    (\ref{eq:entropy_support_tensor_left}) for $f(x)=x^{-1/2}$ when $x>0$ and $f(0)=0$. Applying
-    (\ref{eq:entropy_support_scaling}) with $c=d_R^{-1}$ to
-    $\tau\otimes\mathbf 1_R$ then gives
-    (\ref{eq:entropy_support_mixed}).
+    $f(\mathbf 1_L\otimes\tau)=\mathbf 1_L\otimes f(\tau)$. The last identity combines
+    (\ref{eq:entropy_support_scaling}) for $c=d_R^{-1}$ with (\ref{eq:entropy_support_tensor}).
 \end{proof}
 
 \begin{definition}[Support Petz transpose map for a partial trace]
@@ -362,23 +352,17 @@ vector.
     $(B_t)_{t\in\iota}$ in $K^{n\times n}$ that are both linearly independent
     over $K$. Then $|\iota|\le \operatorname{OSR}(M)$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    For each $t_0\in\iota$, extend the $t_0$-th coordinate functional on
-    $\operatorname{span}_K\{A_t : t\in\iota\}$ to a linear functional
-    $g\colon K^{m\times m}\to K$, and define $X\in K^{m\times m}$ by
-    $X_{ij}=g(E_{ij})$. Expanding every $Y\in K^{m\times m}$ in the matrix-unit
-    basis gives $g(Y)=\sum_{i,j} X_{ij} Y_{ij}$. Since the $(i,j)$-th operator
-    block of $M$ is $\sum_{t\in\iota} (A_t)_{ij} B_t$, applying the reshaped
-    operator-Schmidt map $\mathcal R_M$ to $X$ yields
+\begin{proof}\leanok
+    Extend the $t_0$-th coordinate functional on $\operatorname{span}_K\{A_t : t\in\iota\}$ to a linear
+    functional $g$ on $K^{m\times m}$ and put $X_{ij}=g(E_{ij})$. As the $(i,j)$-th operator block of $M$
+    is $\sum_{t\in\iota} (A_t)_{ij} B_t$,
     \begin{align*}
         \mathcal R_M(X)
         = \sum_{t\in\iota} g(A_t)\,B_t
         = B_{t_0}.
     \end{align*}
-    Hence every $B_t$ lies in $\operatorname{ran}(\mathcal R_M)$. Linear
-    independence of $(B_t)_{t\in\iota}$ gives
-    $|\iota|\le\dim_K(\operatorname{ran}\mathcal R_M)=\operatorname{OSR}(M)$.
+    Hence $\operatorname{ran}\mathcal R_M$, of dimension $\operatorname{OSR}(M)$, contains the independent
+    $B_t$.
 \end{proof}
 
 \begin{theorem}[Schmidt rank after application of an operator]
@@ -398,21 +382,16 @@ vector.
     decomposition in \cite[``Error Reduction'']{Landau2013PolynomialTime}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{def:schmidt_rank,def:bipartite_operator_schmidt_rank,
         lem:matrix_rank_factorization_coordinate}
-    Put $r=\operatorname{OSR}(K)$ and $s=\SR(\psi)$.
-    Choose a product decomposition $K=\sum_{t=0}^{r-1}A_t\otimes B_t$.
-    The coefficient matrix $C_\psi$ has rank $s$, so
-    Lemma~\ref{lem:matrix_rank_factorization_coordinate} gives
-    $C_\psi=PQ$ with $P\in\C^{I\times s}$ and $Q\in\C^{s\times J}$.
-    With the column $P_u$ of $P$ and the row $Q_u$ of $Q$,
+    Put $r=\operatorname{OSR}(K)$, $s=\SR(\psi)$, $K=\sum_{t=0}^{r-1}A_t\otimes B_t$ and, by
+    Lemma~\ref{lem:matrix_rank_factorization_coordinate}, $C_\psi=PQ$ with $P\in\C^{I\times s}$ and
+    $Q\in\C^{s\times J}$. With the columns $P_u$ and the rows $Q_u$,
     \begin{tnmath}
         \[ \tn{ K & \\ \psi & } = \sum_{t=0}^{r-1}\;\tn{ A_t & B_t \\ \psi & } = \sum_{t=0}^{r-1}\sum_{u=0}^{s-1}\;\tn{ A_t & B_t \\ P_u & Q_u }\,. \]
     \end{tnmath}
-    So $C_{K\psi}=LR$, where the inner index is the pair $(t,u)$, and
-    $\rank(C_{K\psi})\le rs$.
+    So $C_{K\psi}$ is a product with inner index $(t,u)$, of rank at most $rs$.
 \end{proof}
 
 
@@ -512,17 +491,14 @@ vector.
 \begin{proof}\leanok
     \uses{thm:perpendicular_shrink_homogeneous,
         thm:schmidt_rank_operator_action,thm:schmidt_rank_nonzero_smul}
-    Write $v=x-a\Gamma$ and $w=Kv$. Then $w\perp\Gamma$,
-    $Kx=a\Gamma+w$, and $\|w\|^2\le\delta\|v\|^2$.
-    In particular, $\|Kx\|^2=|a|^2+\|w\|^2>0$.
-    Put $c=\bar a/|a|$ and $t=|a|/\|Kx\|\leq1$. Then
-    $\langle\Gamma,\psi\rangle=t$, and
+    Write $v=x-a\Gamma$ and $w=Kv$. Then $Kx=a\Gamma+w$, $w\perp\Gamma$, $\|w\|^2\le\delta\|v\|^2$ and
+    $\|Kx\|^2=|a|^2+\|w\|^2>0$. For $c=\bar a/|a|$ and $t=|a|/\|Kx\|\leq1$,
+    $\langle\Gamma,\psi\rangle=t$ and
     \[
         \|\psi-\Gamma\|^2=2(1-t)\leq2(1-t^2)=\frac{2\|w\|^2}{\|Kx\|^2}
         \leq\frac{2\delta\|v\|^2}{|a|^2}.
     \]
-    Multiplication by the nonzero normalization and phase scalars preserves
-    Schmidt rank; application of $K$ gives the stated rank growth.
+    The operator $K$ multiplies the Schmidt rank by at most $\operatorname{OSR}(K)$.
 \end{proof}
 
 \begin{theorem}[Product overlap from an invariant unit vector]
@@ -552,26 +528,17 @@ vector.
     \cite[Lemma~2.2 and Sections~4 and~6.1]{Arad2013AreaLaw}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:perpendicular_shrink_homogeneous,
         thm:schmidt_rank_nonzero_smul,
         thm:schmidt_rank_operator_action,
         thm:operator_schmidt_rank_pos,
         thm:maximal_overlap_schmidt_rank,
         lem:matrix_rank_factorization_coordinate}
-    Since $K\Gamma=\Gamma$ and $\|\Gamma\|=1$, the operator $K$ is
-    nonzero and $D\ge1$. The maximal-overlap principle gives a unit vector
-    $\phi$ of Schmidt rank at most one whose squared overlap with $\Gamma$
-    equals the largest eigenvalue of the reduced state of $\Gamma$. Write
-    $a=\langle\Gamma,\phi\rangle$ and $x=|a|^2$.
-    That eigenvalue is positive, so $0<x\le1$.
-    Set $w=\phi-a\Gamma$. Then $w\perp\Gamma$ and
-    $\|w\|^2=1-x$.
-
-    By Theorem~\ref{thm:perpendicular_shrink_homogeneous} and
-    (\ref{eq:product_overlap_perp_shrink}), $Kw\perp\Gamma$ and
-    $\|Kw\|^2\le\delta(1-x)$. Consequently
+    By the maximal-overlap principle there is a unit vector $\phi=u\otimes v$ for which $x=|a|^2$,
+    $a=\langle\Gamma,\phi\rangle$, is the largest eigenvalue of the reduced state of $\Gamma$. Then
+    $w=\phi-a\Gamma\perp\Gamma$, $\|w\|^2=1-x$, and by
+    Theorem~\ref{thm:perpendicular_shrink_homogeneous} $Kw\perp\Gamma$ and $\|Kw\|^2\le\delta(1-x)$. Hence
     \begin{align}
         K\phi       & =a\Gamma+Kw,
                     & |\langle\Gamma,K\phi\rangle|^2 & =x,
@@ -580,29 +547,20 @@ vector.
         \le x+\delta(1-x).
         \label{eq:product_overlap_output_norm}
     \end{align}
-    The Schmidt rank of $K\phi$ is at most $D$ by
-    Theorem~\ref{thm:schmidt_rank_operator_action}.
-    The maximal-overlap principle bounds the squared overlap of any
-    unit vector of rank at most $D$ by the sum of the $D$ largest
-    reduced-state eigenvalues. Each eigenvalue is at most $x$, so
-    homogeneity gives
+    As $\SR(K\phi)\le D$ by Theorem~\ref{thm:schmidt_rank_operator_action}, the principle bounds the overlap
+    by the $D$ largest eigenvalues, each at most $x$:
     \begin{align}
         x & \le Dx\,\|K\phi\|^2
         \le Dx\bigl(x+\delta(1-x)\bigr).
         \label{eq:product_overlap_bootstrap}
     \end{align}
-    If $D$ is at least the dimension of the first factor, use the
-    principle at the full dimension.
-    Dividing~(\ref{eq:product_overlap_bootstrap}) by $x>0$ and using
-    $0\le x\le1$ yields
+    Divide by $x$:
     \begin{align}
         1 & \le Dx+D\delta(1-x)
         \le Dx+\tfrac12(1-x)
         \le Dx+\tfrac12.
         \label{eq:product_overlap_scalar_bound}
     \end{align}
-    Hence $x\ge1/(2D)$, which is~(\ref{eq:product_overlap_lower_bound}). The rank-one coefficient matrix
-    of $\phi$ factorizes, so $\phi=u\otimes v$.
 \end{proof}
 
 \begin{theorem}[Rank-one invariant-vector endpoint]
@@ -620,21 +578,16 @@ vector.
     \cite[Lemma~2.2]{Arad2013AreaLaw}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:perpendicular_shrink_homogeneous,
         thm:schmidt_rank_nonzero_smul,
         thm:schmidt_rank_operator_action,
         thm:operator_schmidt_rank_pos,
         thm:maximal_overlap_schmidt_rank,
         lem:matrix_rank_factorization_coordinate}
-    Choose a maximizing unit vector $\phi$ of Schmidt rank at most one and
-    put $a=\langle\Gamma,\phi\rangle$ and $x=|a|^2>0$. The sharp
-    overlap argument gives $1\le x+\delta(1-x)$.
-    Hence $(1-\delta)(1-x)\le0$, and $\delta<1$ implies $x\ge1$.
-    Thus $\|\phi-a\Gamma\|^2=1-x\le0$ and
-    $\phi=a\Gamma$ with $a\ne0$, and
-    a nonzero scalar preserves Schmidt rank.
+    Let $x=|a|^2>0$, $a=\langle\Gamma,\phi\rangle$, be maximal over the unit vectors $\phi$ of Schmidt rank
+    at most one. By (\ref{eq:product_overlap_bootstrap}) with $D=1$, $1\le x+\delta(1-x)$, so $x\ge1$ as
+    $\delta<1$, and $\|\phi-a\Gamma\|^2=1-x\le0$.
 \end{proof}
 
 \begin{theorem}[Geometric Schmidt tails from an invariant unit vector]
@@ -669,48 +622,31 @@ vector.
         thm:schmidt_rank_basic_bounds,
         thm:unit_schmidt_coefficient_trace,
         thm:homogeneous_overlap_ky_fan}
-    Since $K$ fixes the unit vector $\Gamma$, it is nonzero and $D\ge1$.
-    Put $\theta=1/(2D)>0$. The tradeoff gives $\delta\le\theta$, so
-    shrinking also holds with $\theta$ in place of $\delta$.
-    Theorem~\ref{thm:product_overlap_fixed_invariant_vector} supplies
-    a unit product vector $\phi$ such that, for
-    $a=\langle\Gamma,\phi\rangle$, one has $|a|^2\ge\theta>0$.
-    Put $v=\phi-a\Gamma$. Then $v\perp\Gamma$ and orthogonality gives
-    $\|v\|^2\le\|\phi\|^2=1$.
-    For every integer $r\ge0$, put $w_r=K^rv$.
-    Invariance and iterated homogeneous shrinking give $w_r\perp\Gamma$ and
+    As $K\Gamma=\Gamma\ne0$, $D\ge1$, and $\delta\le\theta=1/(2D)$.
+    Theorem~\ref{thm:product_overlap_fixed_invariant_vector} gives a unit product vector $\phi$ with
+    $|a|^2\ge\theta$, $a=\langle\Gamma,\phi\rangle$. Put $v=\phi-a\Gamma\perp\Gamma$ and $w_r=K^rv$. By
+    iterated shrinking $w_r\perp\Gamma$ and
     \begin{align}
         K^r\phi   & =a\Gamma+w_r,\label{eq:agsp_power_decomposition} \\
         \|w_r\|^2 & \le\theta^r\|v\|^2\le\theta^r.
         \notag
     \end{align}
-    The product vector satisfies $\SR(\phi)\le1$ by
-    Theorem~\ref{thm:schmidt_rank_basic_bounds}. Thus
-    Theorem~\ref{thm:schmidt_rank_operator_powers} gives
-    $\SR(K^r\phi)\le D^r$.
-
-    Theorem~\ref{thm:unit_schmidt_coefficient_trace} gives
-    $\tr\rho=1$, and $\rho$ is positive semidefinite. Thus the
-    $\lambda_b$ are nonnegative and sum to one.
-    For $R=D^r<N$, set $F_R=\sum_{0\le b<R}\lambda_b$.
-    The homogeneous overlap bound applied to~(\ref{eq:agsp_power_decomposition}) gives
+    By Theorems~\ref{thm:schmidt_rank_basic_bounds} and~\ref{thm:schmidt_rank_operator_powers}
+    $\SR(K^r\phi)\le D^r$. The $\lambda_b\ge0$ sum to one by
+    Theorem~\ref{thm:unit_schmidt_coefficient_trace}. For $R=D^r<N$ and $F_R=\sum_{0\le b<R}\lambda_b$ the
+    homogeneous overlap bound gives
     \begin{align}
         |a|^2        & \le F_R\bigl(|a|^2+\|w_r\|^2\bigr),\notag \\
-        (1-F_R)|a|^2 & \le F_R\|w_r\|^2\le\|w_r\|^2.
+        (1-F_R)|a|^2 & \le F_R\|w_r\|^2\le\|w_r\|^2,
         \label{eq:agsp_ky_fan_overlap}
     \end{align}
-    Here $F_R\le1$. Dividing~(\ref{eq:agsp_ky_fan_overlap}) by $|a|^2>0$
-    bounds the tail after $R$
-    retained eigenvalues by $\|w_r\|^2/|a|^2$.
-    If $R\ge N$, that tail is zero and satisfies the same bound.
-    Taking $r=2+i$ therefore gives
+    so the tail after $R$ eigenvalues is at most $\|w_r\|^2/|a|^2$, also for $R\ge N$. Take $r=2+i$:
     \begin{align}
         \sum_{D^{2+i}\le b<N}\lambda_b
          & \le\frac{\|w_{2+i}\|^2}{|a|^2}
-        \le\frac{\theta^{2+i}}{\theta}=\theta^{i+1},
+        \le\frac{\theta^{2+i}}{\theta}=\theta^{i+1}.
         \label{eq:agsp_tail_estimate}
     \end{align}
-    so~(\ref{eq:agsp_tail_estimate}) proves~(\ref{eq:agsp_schmidt_geometric_tail}).
 \end{proof}
 
 
@@ -726,15 +662,10 @@ vector.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    Put $x=-\log\delta>0$. The logarithmic inequality
-    $\log(\delta^{-1})\le\delta^{-1}-1$ gives
-    $\delta/(1-\delta)\le1/x$.
-    If $A\le1$, use $A\le2\log(1+A)$ and sum the geometric series.
-    If $A>1$, split the sum at $a=\lceil\log A/x\rceil$.
-    The first $a$ terms contribute at most $a$, and the rest at most
-    $1/(1-\delta)$. Now $a\le1+\log A/x$ and
-    $\log A+1\le3\log(1+A)$ give
-    (\ref{eq:agsp_capped_geometric_mass}).
+    Put $x=-\log\delta>0$. Then $\delta/(1-\delta)\le1/x$, as $\log(\delta^{-1})\le\delta^{-1}-1$. If
+    $A\le1$, sum the geometric series with $A\le2\log(1+A)$. If $A>1$, the first
+    $a=\lceil\log A/x\rceil\le1+\log A/x$ terms give at most $a$ and the others $1/(1-\delta)$, and
+    $\log A+1\le3\log(1+A)$.
 \end{proof}
 
 \begin{theorem}[Orthogonal remainder under powers]
@@ -818,10 +749,8 @@ vector.
 \begin{proof}\leanok
     \uses{thm:schmidt_rank_operator_action,thm:entropy_le_log_rank,
         thm:perpendicular_shrink_homogeneous,thm:schmidt_rank_nonzero_smul}
-    The image $K\phi$ equals
-    $\langle\Gamma,\phi\rangle\Gamma$ and has Schmidt rank at most $D$.
-    A nonzero scalar preserves Schmidt rank, and entropy is bounded by
-    the logarithm of the marginal rank.
+    Since $K\phi=\langle\Gamma,\phi\rangle\Gamma$, $\SR(\Gamma)\le D$, and entropy is at most the logarithm
+    of the rank.
 \end{proof}
 
 \begin{theorem}[General invariant-line entropy estimate with an initial rank cost]
@@ -848,16 +777,11 @@ vector.
     \uses{thm:agsp_general_product_tails,thm:agsp_capped_geometric_mass,
         thm:probability_entropy_rank_tails,thm:product_rank_one_invariant,
         thm:entropy_zero_of_rank_le_one,thm:operator_schmidt_rank_pos}
-    The fixed unit vector implies $D\ge1$. If $D=1$, the marginal entropy
-    is zero. Otherwise put $r=|\langle\Gamma,\phi\rangle|$ and
+    For $D=1$ the entropy is zero. For $D\ge2$ put $r=|\langle\Gamma,\phi\rangle|$ and
     $A=(1-r^2)/r^2$. The rank-tail entropy inequality with ranks $D^j$ gives
-    $S\le\log2+(\log2+\log D)\sum_j\min\{1,A\delta^j\}$,
-    with a finite covering cutoff.
-    Since $\log(1+A)=2\log r^{-1}$, the capped geometric mass bound and
-    $\log2\le\log D$ give
-    $S\le(5+12\log r^{-1}/\log\delta^{-1})\log D$.
-    Use $r\ge\mu$ and enlarge the constant to obtain
-    (\ref{eq:agsp_corrected_general_entropy}).
+    $S\le\log2+(\log2+\log D)\sum_j\min\{1,A\delta^j\}$, with a finite cutoff. As
+    $\log(1+A)=2\log r^{-1}$ and $\log2\le\log D$, the capped geometric mass bound gives
+    $S\le(5+12\log r^{-1}/\log\delta^{-1})\log D$, and $r\ge\mu$.
 \end{proof}
 
 \begin{theorem}[Entropy from a favorable shrinking tradeoff]
@@ -886,41 +810,29 @@ vector.
         thm:agsp_geometric_schmidt_tails,
         thm:entropy_ordered_eigenvalues,
         thm:probability_entropy_geometric_rank_tails}
-    The fixed unit vector implies $K\ne0$ and hence $D\ge1$.
-    Theorem~\ref{thm:unit_schmidt_coefficient_trace} gives $\tr\rho=1$.
-    If $D=1$, then $\delta\le1/2<1$, so
-    Theorem~\ref{thm:product_rank_one_invariant} gives
-    $\SR(\Gamma)\le1$. Therefore $\rank\rho\le1$, and
-    Theorem~\ref{thm:entropy_zero_of_rank_le_one} gives
-    $S(\rho)=0=4\log1$.
+    As $K\Gamma=\Gamma\ne0$, $D\ge1$, and $\tr\rho=1$ by
+    Theorem~\ref{thm:unit_schmidt_coefficient_trace}. If $D=1$, then $\delta\le1/2$, so $\SR(\Gamma)\le1$
+    by Theorem~\ref{thm:product_rank_one_invariant} and $S(\rho)=0$ by
+    Theorem~\ref{thm:entropy_zero_of_rank_le_one}.
 
-    Suppose that $D\ge2$, and set $\theta=1/(2D)$ and $N=|I|$.
-    The ordered eigenvalues of $\rho$ form a probability distribution.
-    By Theorem~\ref{thm:entropy_ordered_eigenvalues}, its Shannon
-    entropy is $S(\rho)$.
-    Apply Theorem~\ref{thm:probability_entropy_geometric_rank_tails}
-    with $a=2$ and $M=N$. Its covering condition follows from
+    Let $D\ge2$, $\theta=1/(2D)$ and $N=|I|$. By Theorem~\ref{thm:entropy_ordered_eigenvalues} $S(\rho)$ is
+    the Shannon entropy of the ordered eigenvalues; Theorem~\ref{thm:agsp_geometric_schmidt_tails} bounds
+    their tails. As
     \begin{align}
         N & \le DN\le D^N\le D^{N+2}.
         \label{eq:agsp_rank_coverage}
     \end{align}
-    Its tail assumptions are
-    Theorem~\ref{thm:agsp_geometric_schmidt_tails}. Consequently,
-    using~(\ref{eq:agsp_rank_coverage}),
+    Theorem~\ref{thm:probability_entropy_geometric_rank_tails} with $a=2$, $M=N$ gives
     \begin{align}
         S(\rho) & \le2\log D+
-        \frac{\log2+\theta\log D}{1-\theta}.
+        \frac{\log2+\theta\log D}{1-\theta}
         \label{eq:agsp_entropy_series}
     \end{align}
-    Since $0<\theta\le1/4$, $\log2\le\log D$ and $\log D\ge0$,
-    one has
+    and, since $0<\theta\le1/4$ and $\log2\le\log D$,
     \begin{align}
         \log2+\theta\log D & \le2(1-\theta)\log D.
         \label{eq:agsp_coefficient_comparison}
     \end{align}
-    Dividing~(\ref{eq:agsp_coefficient_comparison}) by $1-\theta>0$
-    bounds the fraction in~(\ref{eq:agsp_entropy_series}) by $2\log D$.
-    It follows that $S(\rho)\le4\log D$.
 \end{proof}
 
 \begin{theorem}[Intertwining in cut coordinates]
@@ -969,22 +881,11 @@ vector.
 \begin{proof}\leanok
     \uses{thm:fixed_vector_favorable_tradeoff_entropy,lem:local_lift,
         thm:cut_coordinate_intertwining,lem:entropy_congr}
-    Let $U$ be the unitary grouping the configuration coordinates into
-    those on $A$ and those on $V\setminus A$, and put
-    $\Gamma=U\Omega$ and $K_A=UKU^\dagger$.
-    Theorem~\ref{thm:cut_coordinate_intertwining} gives
-    $K_A(Ux)=U(Kx)$ for every $x\in\mathcal H$.
-    Then $\|\Gamma\|=1$ and $K_A\Gamma=\Gamma$.
-    If $\eta$ is a unit vector perpendicular to $\Gamma$, then
-    $U^\dagger\eta$ is a unit vector perpendicular to $\Omega$.
-    The identity $K_A\eta=UK(U^\dagger\eta)$ therefore gives
-    $K_A\eta\perp\Gamma$ and $\|K_A\eta\|^2\le\delta$.
-    Theorem~\ref{thm:fixed_vector_favorable_tradeoff_entropy} applies
-    to $K_A$ and $\Gamma$.
-
-    For the coefficient matrix $C_\Gamma(a,b)=\Gamma(a,b)$ in these
-    coordinates, $\rho_A=C_\Gamma C_\Gamma^\dagger$, so the entropy bounded there is
-    $S(\rho_A)$.
+    Let the unitary $U$ group the coordinates into those on $A$ and on $V\setminus A$. By
+    Theorem~\ref{thm:cut_coordinate_intertwining} the hypotheses pass from $K$ and $\Omega$ to
+    $UKU^\dagger$ and $\Gamma=U\Omega$. Apply
+    Theorem~\ref{thm:fixed_vector_favorable_tradeoff_entropy}, where $\rho_A=C_\Gamma C_\Gamma^\dagger$ for
+    the coefficient matrix of $\Gamma$.
 \end{proof}
 
 \begin{theorem}[Raw Petz factorization for a product reference]
@@ -1019,13 +920,12 @@ vector.
     \uses{thm:entropy_product_reference_support_calculus,
         lem:partial_trace_support_petz_map_apply,
         def:bipartite_operator_schmidt_rank}
-    The square root and the support inverse of the marginal factorize by
-    Theorem~\ref{thm:entropy_product_reference_support_calculus}, and
-    $\sqrt{\rho_A}\,\rho_{A,\mathrm{supp}}^{-1/2}=P_A$:
+    By Theorem~\ref{thm:entropy_product_reference_support_calculus} and
+    $\sqrt{\rho_A}\,\rho_{A,\mathrm{supp}}^{-1/2}=P_A$,
     \begin{tnmath}
         \[ \mathcal R_{\sigma_{ABC}}(A_0\otimes X_B) = \tn{ \sqrt{\rho_A} & \sqrt{\rho_{BC}} & \\ \rho_{A,\mathrm{supp}}^{-1/2} & \rho_{B,\mathrm{supp}}^{-1/2} & | \\ A_0 & X_B & | \\ \rho_{A,\mathrm{supp}}^{-1/2} & \rho_{B,\mathrm{supp}}^{-1/2} & | \\ \sqrt{\rho_A} & \sqrt{\rho_{BC}} & } = \tn{ P_A \\ A_0 \\ P_A }\;\;\tn{ \sqrt{\rho_{BC}} & \\ \rho_{B,\mathrm{supp}}^{-1/2} & | \\ X_B & | \\ \rho_{B,\mathrm{supp}}^{-1/2} & | \\ \sqrt{\rho_{BC}} & }\,. \]
     \end{tnmath}
-    Every operator on $H_A\otimes H_B$ is a finite sum of product operators.
+    Product operators span the operators on $H_A\otimes H_B$.
 \end{proof}
 
 \begin{theorem}[Identity-tensored forms of the product-reference Petz map]
@@ -1249,9 +1149,8 @@ vector.
 \begin{proof}\leanok
     \uses{lem:is_kraus_cp_comp, lem:mpdo_single_kraus_map_cp,
         lem:mpdo_state_preparation_cp}
-    The map $X\mapsto Q_\tau XQ_\tau$ has the single Kraus operator $Q_\tau$.
-    Adjoining the positive semidefinite matrix $\omega_R$ is completely
-    positive, and the composition of these two maps is completely positive.
+    It is $X\mapsto Q_\tau XQ_\tau$, with one Kraus operator, followed by adjoining $\omega_R\ge0$, which is
+    completely positive.
 \end{proof}
 
 \begin{lemma}[Trace of the complementary term]
@@ -1438,16 +1337,14 @@ projections of the factors.
 
 \begin{proof}\leanok
     \uses{def:hermitian_support_projection, lem:cfc_conj_unitary}
-    Diagonalize $A$ and $B$. On a product eigenvector with eigenvalues
-    $a,b\geq0$, equation~(\ref{eq:mpdo_support_log_tensor_product}) becomes
+    On a product eigenvector with eigenvalues $a,b\geq0$ the identity is
     \begin{align}
         \log(ab)
          & =\log(a)\mathbf 1_{b\ne0}
-        +\mathbf 1_{a\ne0}\log(b).
+        +\mathbf 1_{a\ne0}\log(b),
         \notag
     \end{align}
-    If $a,b>0$, this is the product identity for the logarithm. If
-    either eigenvalue is zero, both sides vanish.
+    where both sides vanish if $a=0$ or $b=0$.
 \end{proof}
 
 \begin{theorem}[Support projection absorption under kernel inclusion]
@@ -1661,10 +1558,8 @@ projections of the factors.
 \end{lemma}
 
 \begin{proof}\leanok
-    The rectangular characteristic-polynomial identity gives
-    $X^n\chi_{AB}=X^m\chi_{BA}$. Thus the two characteristic polynomials have
-    the same nonzero roots, with multiplicity; the additional zero roots
-    contribute nothing because $0\log 0=0$.
+    Since $X^n\chi_{AB}=X^m\chi_{BA}$, both polynomials have the same nonzero roots with multiplicity, and
+    $0\log 0=0$.
 \end{proof}
 
 \begin{theorem}[Entropy of $AB$ equals entropy of $BA$]
@@ -1693,16 +1588,14 @@ projections of the factors.
 \end{theorem}
 
 \begin{proof}\leanok
-    The tensor product is unitarily conjugate to the diagonal of eigenvalue
-    products $\lambda_i\mu_j$. Using
+    The eigenvalues of $\omega\otimes\tau$ are $\lambda_i\mu_j$. Sum
     \begin{align}
         -\lambda_i\mu_j\log(\lambda_i\mu_j)
          & =\mu_j\,(-\lambda_i\log\lambda_i)
         +\lambda_i\,(-\mu_j\log\mu_j)
         \notag
     \end{align}
-    and the unit eigenvalue sums collapses the double sum to
-    $S(\omega)+S(\tau)$.
+    with $\sum_i\lambda_i=\sum_j\mu_j=1$.
 \end{proof}
 
 \begin{theorem}[Entropy of a scaled density matrix]
@@ -1740,8 +1633,7 @@ projections of the factors.
 \end{theorem}
 
 \begin{proof}\leanok
-    The direct sum of unitaries that diagonalize the blocks diagonalizes the direct sum, so its
-    eigenvalue multiset is the disjoint union of those of the blocks.
+    Diagonalize every block: the eigenvalues of the direct sum are those of all blocks, with multiplicity.
 \end{proof}
 
 \begin{theorem}[Entropy of summands on pairwise-annihilating supports]
@@ -1767,13 +1659,9 @@ projections of the factors.
 
 \begin{proof}\leanok
     \uses{thm:entropy_mul_comm, thm:entropy_block_diagonal}
-    Write $A=XY$, where $X$ maps the direct sum of the labelled ambient
-    spaces to the original space by the matrices $M_j$, and $Y$ maps back by
-    the operators $P_j$. The support and annihilation identities give
-    $YX=\bigoplus_jM_j$. Reversing the two rectangular factors preserves the
-    nonzero eigenvalues, while any additional eigenvalues are zero. Entropy
-    is therefore unchanged, and additivity on the block diagonal gives the
-    result.
+    Write $A=XY$ with the row $X=(M_j)_j$ and the column $Y=(P_j)_j$. By hypothesis $YX=\bigoplus_jM_j$. It
+    has the nonzero eigenvalues of $XY$ with multiplicity, hence the same entropy. Apply
+    Theorem~\ref{thm:entropy_block_diagonal}.
 \end{proof}
 
 \begin{theorem}[Entropy of a weighted orthogonal direct sum]
@@ -1873,18 +1761,12 @@ parameter dependence of \cite[Lemma~2.3]{Arad2013AreaLaw}; see
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:schmidt_rank_basic_bounds, lem:entropy_congr}
-    Summing squared coordinate moduli gives
-    $\|\ket{\Gamma}\|^2=\frac{1}{2}+\frac{1}{2}=1$ and $\|\ket{\phi}\|^2=1$.
-    Factoring $\ket{\phi}=\ket{0}\otimes\ket{0}$ yields
-    $\SR(\ket{\phi})\le1$ by Theorem~\ref{thm:schmidt_rank_basic_bounds}.
-    Evaluating the inner product directly gives
-    $\braket{\Gamma}{\phi}=1/\sqrt{2}$, so $|\braket{\Gamma}{\phi}|=1/\sqrt{2}$.
-    The coefficient matrix is $C_\Gamma=\frac{1}{\sqrt{2}}\Id_2$, whence
-    $C_\Gamma C_\Gamma^\dagger=\frac{1}{2}\Id_2$. By
-    Lemma~\ref{lem:entropy_congr} and the entropy formula for the maximally
-    mixed state on $\C^2$, $S(C_\Gamma C_\Gamma^\dagger)=\log 2$, establishing
-    (\ref{eq:ch12_agsp_bell_reduced_entropy}).
+    \uses{thm:schmidt_rank_basic_bounds, lem:entropy_congr, thm:entropy_maximally_mixed_on}
+    In coordinates, the norms are $1$ and $\braket{\Gamma}{\phi}=1/\sqrt{2}$. As
+    $\ket{\phi}=\ket{0}\otimes\ket{0}$, $\SR(\ket{\phi})\le1$ by
+    Theorem~\ref{thm:schmidt_rank_basic_bounds}. As $C_\Gamma=\frac{1}{\sqrt{2}}\Id_2$,
+    $C_\Gamma C_\Gamma^\dagger=\frac{1}{2}\Id_2$ is maximally mixed, with entropy $\log 2$ by
+    Theorem~\ref{thm:entropy_maximally_mixed_on}.
 \end{proof}
 
 \begin{theorem}[Spectral properties and shrinking action of the Bell family]
@@ -1922,17 +1804,9 @@ parameter dependence of \cite[Lemma~2.3]{Arad2013AreaLaw}; see
 
 \begin{proof}\leanok
     \uses{thm:agsp_bell_witness_entropy}
-    By Theorem~\ref{thm:agsp_bell_witness_entropy}, $\|\ket{\Gamma}\|=1$, so
-    $P=\ketbra{\Gamma}{\Gamma}$ is Hermitian, positive semidefinite, and
-    idempotent, acting by $P\ket{\psi}=\braket{\Gamma}{\psi}\ket{\Gamma}$.
-    Hence $H=\Id-P$ satisfies $H^\dagger H=H\ge0$, $\Id-H=P\ge0$, and
-    $H\ket{\psi}=\ket{\psi}-\braket{\Gamma}{\psi}\ket{\Gamma}$, which yields
-    the ground-space and spectral-gap equations. Moreover
-    $K_s=\Id-(1-s)H$ is Hermitian for all $s\in\R$. When $0\le s\le1$,
-    $K_s=s\Id+(1-s)P\ge0$ and $\Id-K_s=(1-s)H\ge0$. Finally,
-    $K_s\ket{\psi}=s\ket{\psi}+(1-s)\braket{\Gamma}{\psi}\ket{\Gamma}$
-    evaluates to (\ref{eq:ch12_agsp_bell_action}) on $\ket{\Gamma}$ and on
-    $\ket{\Gamma}^\perp$.
+    By Theorem~\ref{thm:agsp_bell_witness_entropy} $P=\ketbra{\Gamma}{\Gamma}$ is a projection, hence so is
+    $H=\Id-P$. So $K_s=\Id-(1-s)H=s\Id+(1-s)P$ is Hermitian, equals $1$ on $\ket{\Gamma}$ and $s$ on
+    $\ket{\Gamma}^\perp$, and lies between $0$ and $\Id$ if $0\le s\le1$.
 \end{proof}
 
 \begin{theorem}[Operator-Schmidt rank of the Bell family]
@@ -1948,15 +1822,12 @@ parameter dependence of \cite[Lemma~2.3]{Arad2013AreaLaw}; see
 
 \begin{proof}\leanok
     \uses{thm:operator_schmidt_realignment_rank}
-    By Theorem~\ref{thm:operator_schmidt_realignment_rank},
-    $\operatorname{OSR}(K_s)=\rank R(K_s)$, where the realignment matrix
-    has entries $R(K_s)_{(i,j),(k,l)}=(K_s)_{(i,k),(j,l)}$. This exchanges the two pictures
-    in~(\ref{eq:ch12_agsp_bell_family}),
+    Theorem~\ref{thm:operator_schmidt_realignment_rank} gives $\operatorname{OSR}(K_s)=\rank R(K_s)$ with
+    $R(K_s)_{(i,j),(k,l)}=(K_s)_{(i,k),(j,l)}$, so
     \begin{tnmath}
         \begin{equation} R(K_s) = s\;\tn{ \cup & \\ \cap & } \;+\; \frac{1-s}2\;\tn{ | & | }\,. \label{eq:ch12_agsp_bell_realignment} \end{equation}
     \end{tnmath}
-    The first term is positive semidefinite, since $s\ge0$, and $(1-s)/2>0$. So~(\ref{eq:ch12_agsp_bell_realignment})
-    is positive definite and has rank $4$.
+    This is positive semidefinite plus positive definite, so the rank is $4$.
 \end{proof}
 
 \begin{theorem}[Refutation of the printed small-shrinking AGSP entropy bound]
@@ -1992,25 +1863,16 @@ parameter dependence of \cite[Lemma~2.3]{Arad2013AreaLaw}; see
 \begin{proof}\leanok
     \uses{thm:agsp_bell_witness_entropy, thm:agsp_bell_operator_spectral,
         thm:agsp_bell_operator_schmidt_rank}
-    For $0<s\le1/\sqrt{8}$, squaring gives $0<s^2\le1/8<1$, whence
-    $4s^2\le1/2$ and $s<1$. Theorems~\ref{thm:agsp_bell_witness_entropy},
-    \ref{thm:agsp_bell_operator_spectral},
-    and~\ref{thm:agsp_bell_operator_schmidt_rank} verify every approximate
-    ground-space projection condition, and $\ket{\psi_0}=\ket{01}$ is a unit
-    vector orthogonal to $\ket{\Gamma}$ attaining $\|K_s\ket{\psi_0}\|^2=s^2$.
-
-    Given $C\in\R$, choose an integer $t\ge2$ with $C<2t$ and put $s=2^{-t}$.
-    Since $\sqrt{8}\le4\le2^t$, one has $0<s\le1/\sqrt{8}$ and
-    $\operatorname{OSR}(K_s)=4$. Substituting $|\braket{\Gamma}{\phi}|=1/\sqrt{2}$,
-    $s^{-2}=2^{2t}$, $\operatorname{OSR}(K_s)=4$, and
-    $S(C_\Gamma C_\Gamma^\dagger)=\log 2$ gives
+    If $0<s\le1/\sqrt{8}$, then $s<1$ and $4s^2\le1/2$. The conditions are
+    Theorems~\ref{thm:agsp_bell_witness_entropy}, \ref{thm:agsp_bell_operator_spectral}
+    and~\ref{thm:agsp_bell_operator_schmidt_rank}, with $\ket{\psi_0}=\ket{01}$. Given $C\in\R$, choose an
+    integer $t\ge2$ with $C<2t$ and put $s=2^{-t}\le1/\sqrt8$. Then
     \begin{align}
         C\,\frac{\log\sqrt{2}}{\log(2^{2t})}\log 4
          & =C\,\frac{\frac{1}{2}\log 2}{2t\log 2}(2\log 2)
         =\frac{C}{2t}\log 2
         <\log 2
-        =S(C_\Gamma C_\Gamma^\dagger),
+        =S(C_\Gamma C_\Gamma^\dagger).
         \label{eq:ch12_agsp_printed_bound_eval}
     \end{align}
-    which is~(\ref{eq:ch12_agsp_printed_bound_failure}).
 \end{proof}

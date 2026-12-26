@@ -24,7 +24,7 @@ This proves the classification asserted in arXiv:2203.12563, Section 6,
 The source classifies `H³(ℤ₂ × ℤ₂, U(1))`. This module establishes the `ℂˣ`-valued
 classification; the degree-three comparison `H³(G, U(1)) ≃+ H³(G, ℂˣ)` for finite groups
 and the transported `U(1)`-valued Klein four-group classification are formalized in
-`QICLean.Algebra.Cohomology.KleinCocycleCircle` (resolving
+`QICLean.Analysis.Cohomology.KleinCocycleCircle` (resolving
 `docs/paper-gaps/glm23_klein_h3_circle_coefficients.tex`).
 
 The three order-two cyclic invariants detect cohomology classes without any

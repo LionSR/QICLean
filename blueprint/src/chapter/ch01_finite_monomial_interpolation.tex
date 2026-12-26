@@ -28,13 +28,9 @@
     \cite{gap:aklv13_interpolation_and_word_count}.
 \end{theorem}
 \begin{proof}\leanok
-    Over the infinite field $\mathbb C$ the functions $z\mapsto m_\beta(z)$ are
-    linearly independent. Consequently the evaluation vectors
-    $E_z=(m_\beta(z))_{\beta\in S}$ span $\mathbb C^S$.
-    Choose $t$ of them spanning this $t$-dimensional space.
-    Expressing each coordinate vector as a linear combination of those
-    evaluations gives the coefficients $c_{\alpha r}$.
-    For vector coefficients, interchange the two finite sums.
+    The monomials are linearly independent functions, as $\mathbb C$ is infinite, so $t$ of the vectors
+    $E_z=(m_\beta(z))_{\beta\in S}$ form a basis of $\mathbb C^S$. The coordinate vectors in this basis give
+    $c_{\alpha r}$.
 \end{proof}
 
 \begin{theorem}[Weighted recovery from prescribed interpolation data]
@@ -114,17 +110,14 @@
         \operatorname{OSR}\!\left(\sum_{\alpha\in U}f_\alpha\right)\le |S|r.
     \end{align*}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:finite_monomial_interpolation, thm:operator_schmidt_rank_algebra}
-    With $t=|S|$ and the points and coefficients of
-    Theorem~\ref{thm:finite_monomial_interpolation}, summing the recovery
-    formulas over $U$ gives
+    Theorem~\ref{thm:finite_monomial_interpolation} with $t=|S|$, summed over $U$, gives
     \begin{align*}
         \sum_{\alpha\in U}f_\alpha
         =\sum_{j=0}^{t-1}\left(\sum_{\alpha\in U}c_{\alpha j}\right)P_f(z_j).
     \end{align*}
-    Each term on the right has rank at most $r$, and the rank is subadditive.
+    Each term has rank at most $r$; the rank is subadditive.
 \end{proof}
 
 \begin{theorem}[Rank of a weighted coefficient sum]
@@ -142,18 +135,15 @@
         \le |T|r.
     \end{align*}
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:finite_monomial_interpolation,thm:operator_schmidt_rank_algebra}
-    Apply monomial recovery on the image of $\rho$. Injectivity identifies its
-    cardinality with $|T|$. For the resulting common points $z_j$ and recovery
-    coefficients $c_{\alpha j}$,
+    Monomial recovery on the image of $\rho$, of size $|T|$, gives $z_j$ and $c_{\alpha j}$ with
     \begin{align*}
         \sum_{\alpha\in T}\lambda_\alpha C_\alpha
         =\sum_{j=0}^{|T|-1}\left(\sum_{\alpha\in T}
         \lambda_\alpha c_{\alpha j}\right)P(z_j).
     \end{align*}
-    Subadditivity of the rank gives the assertion.
+    The rank is subadditive.
 \end{proof}
 
 For a rectangular family of monomials, the evaluation points in
@@ -237,7 +227,5 @@ product grid. This gives an explicit choice for the scalar interpolation in
     polynomial families in \cite[Proposition~5.7]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
-    Characteristic zero makes the $d+1$ integer nodes distinct.
-    Apply Lagrange interpolation to each entry, whose degree is less
-    than the number of nodes, and evaluate at $z$.
+    The $d+1$ nodes are distinct in characteristic zero. Interpolate each entry by Lagrange.
 \end{proof}

@@ -10,6 +10,9 @@
     $\{f^n x:n\in\N\}$ is bounded.
 \end{definition}
 
+For $N\geq1$ write
+$A_N(x)=\frac1N\sum_{n=0}^{N-1}f^nx$ for the Ces\`aro averages of $f$.
+
 \begin{lemma}[Ces\`aro averages of range elements]
     \label{lem:mean_ergodic_range_limit}
     \lean{LinearMap.HasBoundedOrbits.tendsto_birkhoffAverage_of_mem_range_sub_one}
@@ -94,14 +97,9 @@
 \begin{proof}\leanok
     \uses{def:has_bounded_orbits, lem:mean_ergodic_range_limit,
         lem:mean_ergodic_complementarity, def:mean_ergodic_projection}
-    By Lemma~\ref{lem:mean_ergodic_complementarity}, $x=P_fx+(x-P_fx)$ with
-    $P_fx\in\ker(f-\Id_V)$ and $x-P_fx\in\range(f-\Id_V)$. The first summand
-    has constant averages, and those of the second tend to zero by
-    Lemma~\ref{lem:mean_ergodic_range_limit}; this is
-    (\ref{eq:channel_mean_ergodic_limit}). In
-    (\ref{eq:channel_mean_ergodic_properties}), $fP_f=P_f$ because
-    $\range(P_f)=\ker(f-\Id_V)$, and $P_ff=P_f$ because $P_f$ vanishes on
-    $\range(f-\Id_V)$.
+    By Lemma~\ref{lem:mean_ergodic_complementarity} $x=P_fx+(x-P_fx)$ with $P_fx\in\ker(f-\Id_V)$ and
+    $x-P_fx\in\range(f-\Id_V)$. The averages fix $P_fx$ and tend to zero at $x-P_fx$ by
+    Lemma~\ref{lem:mean_ergodic_range_limit}. This splitting also gives (\ref{eq:channel_mean_ergodic_properties}).
 \end{proof}
 
 \begin{theorem}[Bounded orbits from trace nonincrease]
@@ -116,15 +114,12 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    For $X\succeq0$, positivity and induction on $n$ give
+    For $X\succeq0$, by induction on $n$
     \begin{align}
         T^n(X)      & \succeq0, \notag \\
-        \tr(T^n(X)) & \leq\tr(X).
+        \tr(T^n(X)) & \leq\tr(X),
     \end{align}
-    Thus the orbit lies in a bounded trace section of the positive cone.
-    Apply this to the positive and negative parts of a Hermitian matrix, and
-    then write an arbitrary matrix as a complex linear combination of two
-    Hermitian matrices.
+    which bounds the orbit. Split $X$ into Hermitian parts and these into positive and negative parts.
 \end{proof}
 
 \begin{theorem}[Bounded orbits from unitality]
@@ -138,14 +133,10 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    For $X\succeq0$, positivity and unitality give, by induction on $n$,
-    \[
-        T^n(X)\preceq(\tr X)\cdot\Id,
-    \]
-    since $X\preceq(\tr X)\cdot\Id$ for $X\succeq0$ and $T$ is order-preserving
-    with $T(\Id)=\Id$. Taking traces bounds $\tr(T^n(X))$ by $D\cdot\tr(X)$,
-    and general $X$ follows as in
-    Theorem~\ref{thm:positive_trace_nonincreasing_bounded_orbits}.
+    For $X\succeq0$ one has $X\preceq(\tr X)\Id$. Since $T$ preserves the order
+    and $T(\Id)=\Id$, induction gives $0\preceq T^n(X)\preceq(\tr X)\Id$ for
+    every $n$, so the orbit is bounded. A general matrix is a linear combination
+    of four positive semidefinite matrices.
 \end{proof}
 
 \begin{theorem}[Positive trace-preserving mean-ergodic projection]
@@ -232,19 +223,9 @@
     $E$. This is \cite[Proposition~6.8]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Positivity implies that $E$ preserves adjoints. Hence $H_1$ and $H_2$
-    are Hermitian fixed points. For either $H_j$, the fixed-point equation
-    gives the common difference
-    $Y=E(P_{j,+})-P_{j,+}=E(P_{j,-})-P_{j,-}$. Hence $P_{j,+}+Y$ and
-    $P_{j,-}+Y$ are positive semidefinite, while trace preservation gives
-    $\tr(Y)=0$. Diagonalize $P_{j,+}$. Orthogonality of the positive and
-    negative parts shows that each eigenvector belongs to the kernel of one
-    of them. Positivity of the corresponding matrix shows that every diagonal
-    coefficient of $Y$ in this basis is non-negative. Their sum is zero, so
-    every such coefficient vanishes. The positive semidefinite matrices then
-    annihilate the corresponding basis vectors, and therefore $Y=0$.
-    Applying this argument to $H_1$ and $H_2$ proves that all four parts are
-    fixed.
+\begin{proof}\leanok
+    As $E$ preserves adjoints, $H_1$ and $H_2$ are fixed, so
+    $Y=E(P_{j,+})-P_{j,+}=E(P_{j,-})-P_{j,-}$. Then $P_{j,\pm}+Y\succeq0$ and $\tr(Y)=0$. Each vector of an eigenbasis
+    of $P_{j,+}$ is annihilated by $P_{j,+}$ or $P_{j,-}$, so the diagonal entries of $Y$ in this basis are
+    nonnegative, hence zero. So the corresponding $P_{j,\pm}+Y\succeq0$ annihilates the vector, and $Y=0$.
 \end{proof}

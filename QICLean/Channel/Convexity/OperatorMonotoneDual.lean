@@ -21,7 +21,8 @@ This file develops the algebraic and duality properties of operator-monotone fun
 1. Closure of `IsOperatorMonotoneOn` under pointwise limits, restriction, congruence, affine
    combinations, and translations.
 2. Operator concavity of every operator-monotone function on `[0, ∞)`
-   (`Matrix.IsOperatorMonotoneOn.isOperatorConvexOn_neg`) and on shifted open rays `Ioi (-ε)`.
+   (`Matrix.IsOperatorMonotoneOn.isOperatorConvexOn_neg`) and on every interval unbounded above,
+   with Wolf's Corollary 5.3(1) there.
 3. Antitonicity and limit at infinity of the slope `s ↦ h s / s` for operator-monotone `h` on
    `[0, ∞)` vanishing at `0`.
 4. Duality `Matrix.dualOpMon h t = t * h (t⁻¹)` (extended continuously at `0`), proved operator
@@ -360,25 +361,46 @@ theorem IsOperatorMonotoneOn.isOperatorConvexOn_id_mul {h : ℝ → ℝ}
     (fun x hx ↦ spectrum_nonneg_of_nonneg (posSemidef_self_mul_conjTranspose _).nonneg hx)
     hle)).conjTranspose_mul_mul_same _
 
-/-- Shifted operator concavity: if `h` is operator monotone on `Ioi (-ε)`, then `x ↦ -h x` is
-operator convex on `Ioi (-ε)`. -/
-theorem IsOperatorMonotoneOn.isOperatorConvexOn_neg_Ioi {ε : ℝ} {h : ℝ → ℝ}
-    (hh : IsOperatorMonotoneOn (Set.Ioi (-ε)) h) :
-    IsOperatorConvexOn (Set.Ioi (-ε)) (fun x ↦ -h x) := by
+/-- Every operator-monotone function on an interval unbounded above is operator concave there. -/
+theorem IsOperatorMonotoneOn.isOperatorConvexOn_neg_of_isUpperSet {I : Set ℝ} {h : ℝ → ℝ}
+    (hh : IsOperatorMonotoneOn I h) (hI : IsUpperSet I) :
+    IsOperatorConvexOn I (fun x ↦ -h x) := by
   intro m A B hA hB hspecA hspecB t ht
-  -- both spectra lie in some `[c, ∞)` with `c > -ε`
-  obtain ⟨c, hc, hcs⟩ : ∃ c > -ε, spectrum ℝ A ∪ spectrum ℝ B ⊆ Set.Ici c := by
-    rcases (spectrum ℝ A ∪ spectrum ℝ B).eq_empty_or_nonempty with h0 | hne
-    · exact ⟨-ε + 1, by linarith, by simp [h0]⟩
-    · obtain ⟨c, hcs, hc⟩ := Set.exists_min_image _ id
-        (A.finite_real_spectrum.union B.finite_real_spectrum) hne
-      exact ⟨c, hcs.elim (@hspecA c) (@hspecB c), hc⟩
-  have h1 : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun x ↦ h (x + c)) :=
-    hh.comp_add_const fun x (hx : 0 ≤ x) ↦ show -ε < x + c by linarith
-  have h2 : IsOperatorConvexOn (Set.Ici c) (fun x ↦ -h (x + -c + c)) :=
-    h1.isOperatorConvexOn_neg.comp_add_const fun x (hx : c ≤ x) ↦ show 0 ≤ x + -c by linarith
-  simp only [neg_add_cancel_right] at h2
-  exact h2 m A B hA hB (Set.subset_union_left.trans hcs) (Set.subset_union_right.trans hcs) t ht
+  rcases (spectrum ℝ A ∪ spectrum ℝ B).eq_empty_or_nonempty with h0 | hne
+  · have : IsEmpty (Fin m) := ⟨fun i ↦ by
+      have := Set.mem_union_left (spectrum ℝ B) (hA.eigenvalues_mem_spectrum_real i)
+      simp [h0] at this⟩
+    exact le_of_eq (Subsingleton.elim _ _)
+  · obtain ⟨c, hc, hmin⟩ := Set.exists_min_image _ id
+      (A.finite_real_spectrum.union B.finite_real_spectrum) hne
+    have hcI : c ∈ I := hc.elim (@hspecA c) (@hspecB c)
+    have h1 : IsOperatorMonotoneOn (Set.Ici (0 : ℝ)) (fun x ↦ h (x + c)) :=
+      hh.comp_add_const fun x (hx : 0 ≤ x) ↦ hI (le_add_of_nonneg_left hx) hcI
+    have h2 : IsOperatorConvexOn (Set.Ici c) (fun x ↦ -h (x + -c + c)) :=
+      h1.isOperatorConvexOn_neg.comp_add_const fun x (hx : c ≤ x) ↦
+        show 0 ≤ x + -c by linarith
+    simp only [neg_add_cancel_right] at h2
+    exact h2 m A B hA hB (Set.subset_union_left.trans hmin)
+      (Set.subset_union_right.trans hmin) t ht
+
+/-- **Wolf Corollary 5.3(1), Equation (5.37), on an interval unbounded above.**
+For operator-monotone `f` on such an interval `I ∋ 0` with `f 0 ≥ 0`, positive `T_i` with
+`∑ i, T i 1 ≤ 1`, and Hermitian `A_i` with spectra in `I`,
+`∑ i, T i (cfc f (A i)) ≤ cfc f (∑ i, T i (A i))`.
+
+**Corrected (false-source, interval unbounded above):** Wolf states this for every interval
+`I ∋ 0`. It fails on `(-∞, 0]` and on every `[0, a]` with `a > 0`; see
+`docs/paper-gaps/wolf_ch5_thm513_and_perspective_domain.tex`. -/
+theorem IsOperatorMonotoneOn.jensen_sum_subunital_of_isUpperSet {I : Set ℝ} {f : ℝ → ℝ}
+    (hf : IsOperatorMonotoneOn I f) (hI : IsUpperSet I) (h0 : (0 : ℝ) ∈ I) (hf0 : 0 ≤ f 0)
+    {ι m n : Type*} [Fintype ι] [Fintype m] [DecidableEq m]
+    [Fintype n] [DecidableEq n] {T : ι → Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
+    (hT : ∀ i, IsPositiveMap (T i)) (hSub : ∑ i, T i 1 ≤ 1)
+    {A : ι → Matrix m m ℂ} (hA : ∀ i, (A i).IsHermitian) (hspA : ∀ i, spectrum ℝ (A i) ⊆ I) :
+    ∑ i, T i (cfc f (A i)) ≤ cfc f (∑ i, T i (A i)) := by
+  have h := (hf.isOperatorConvexOn_neg_of_isUpperSet hI).jensen_sum_subunital h0
+    (neg_nonpos.mpr hf0) hT hSub hA hspA
+  simpa [cfc_neg, Finset.sum_neg_distrib] using h
 
 end OperatorConcavity
 

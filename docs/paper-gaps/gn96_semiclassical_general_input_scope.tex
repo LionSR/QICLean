@@ -33,41 +33,8 @@ become phase gates on the later qubits chosen by the outcome. No property of
 the input is used.
 
 \section{The formalized statement}
-The formal theorem\footnote{Formal declarations:
-    \leanid{QuantumCircuit.PhaseEstimation.semiclassical_outcomeProb_eq} and
-    \leanid{QuantumCircuit.PhaseEstimation.semiclassical_accurate_prob_ge} in
-    \doclink{QICLean/Circuit/Algorithm/SemiclassicalPhaseEstimation}.}
-concerns the whole semiclassical phase-estimation circuit, the Hadamard
-gates and controlled calls of the oracle $U$ followed by the corrected
-measurements. Its input is $\lvert0\cdots0\rangle\otimes u$ with
-\begin{align}
-    Uu & =e^{2\pi i\varphi}u,\qquad \lVert u\rVert=1,
-    \label{eq:gn96_semiclassical_general_input_scope_eigenvector}
-\end{align}
-and its conclusion is that the readout $k$ has probability
-$\lvert\alpha_k\rvert^2$, with
-$\alpha_k=2^{-t}\sum_{l<2^t}e^{2\pi il(\varphi-k/2^t)}$, which is the outcome
-distribution of the coherent circuit on the same input. The eigenvector
-condition~\eqref{eq:gn96_semiclassical_general_input_scope_eigenvector} is a
-hypothesis absent from the source's statement about the semiclassical Fourier
-transform. It is the hypothesis of the phase-estimation theorem that the
-semiclassical theorem is applied to, so the success probability and the number
-of oracle calls of phase estimation are formalized with their source
-hypotheses.
-
-The proof uses the eigenvector input. After the calls the control register is
-the product state
-$\bigotimes_j2^{-1/2}(\lvert0\rangle+e^{2\pi i\varphi2^{t-1-j}}\lvert1\rangle)$
-and the target is $u$. Along a branch of outcomes $b_0,\dots,b_{j-1}$ the state
-stays a product, and the corrected measurement of the qubit $j$ multiplies its
-factor by an explicit scalar $\beta_j$. The probability of a branch is
-therefore $\prod_j\lvert\beta_j\rvert^2$, and this product is computed to be
-$\lvert\alpha_k\rvert^2$. For a general input the control register is
-entangled with the target after the calls, and no branch is a product state.
-
-\section{Resolution}
-The general-input identity is now formalized for every operator $\rho$ on the
-control register and the target, removing the eigenvector scope restriction.
+The identity is proved for every operator $\rho$ on the control register and
+the target, in two steps.
 \begin{enumerate}
     \item \emph{Deferred measurement.} Let $P_0,P_1$ be the projections of a
           control qubit on $\lvert0\rangle$ and $\lvert1\rangle$, and let
@@ -79,8 +46,7 @@ control register and the target, removing the eigenvector scope restriction.
                & =(1\otimes V^b)(P_b\otimes1)\rho(P_b\otimes1)(1\otimes V^b)^\dagger.
               \label{eq:gn96_semiclassical_general_input_scope_deferred}
           \end{align}
-          This is formalized in both Kraus-operator and instrument
-          forms.\footnote{Formal declarations:
+          This is proved for Kraus operators and for instruments.\footnote{Formal declarations:
               \leanid{QuantumCircuit.Qubit.single_kronecker_one_mul_controlled}
               and
               \leanid{QuantumCircuit.Qubit.controlled_deferred_measurement} in
@@ -128,10 +94,17 @@ control register and the target, removing the eigenvector scope restriction.
               \leanid{QuantumCircuit.PhaseEstimation.semiclassical_outcomeProb_eq_circuit}
               in \doclink{QICLean/Circuit/Algorithm/SemiclassicalPhaseEstimation}.}
 \end{enumerate}
-The eigenvector theorem is now a one-line specialization of
-\leanid{QuantumCircuit.PhaseEstimation.semiclassical_outcomeProb_eq_circuit}
-composed with the coherent phase-estimation theorem.\footnote{Formal
-    declaration: \leanid{QuantumCircuit.PhaseEstimation.outcomeProb_eq} in
+For the input $\lvert0\cdots0\rangle\otimes u$ with
+$Uu=e^{2\pi i\varphi}u$ and $\lVert u\rVert=1$, the outcome distribution of the
+coherent circuit then gives the readout $k$ the probability
+$\lvert\alpha_k\rvert^2$, where
+$\alpha_k=2^{-t}\sum_{l<2^t}e^{2\pi il(\varphi-k/2^t)}$. The eigenvector
+condition is the hypothesis of phase estimation, not of the general
+identity.\footnote{Formal declarations:
+    \leanid{QuantumCircuit.PhaseEstimation.semiclassical_outcomeProb_eq} and
+    \leanid{QuantumCircuit.PhaseEstimation.semiclassical_accurate_prob_ge} in
+    \doclink{QICLean/Circuit/Algorithm/SemiclassicalPhaseEstimation}, and
+    \leanid{QuantumCircuit.PhaseEstimation.outcomeProb_eq} in
     \doclink{QICLean/Circuit/Algorithm/PhaseEstimation}.}
 
 \bibliographystyle{alpha}

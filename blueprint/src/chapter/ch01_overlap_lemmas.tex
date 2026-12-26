@@ -46,23 +46,13 @@ Vidick~\cite[lines 297--317]{Landau2013PolynomialTime}.
     without its assumption $0\le\delta,\delta'\le1$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Write $v=\alpha w+u$ and $v'=\beta w+u'$ with
-    $\alpha=\langle w,v\rangle$, $\beta=\langle w,v'\rangle$ and $u,u'$
-    orthogonal to $w$. Then
-    $\langle v,v'\rangle=\bar\alpha\beta+\langle u,u'\rangle$,
-    $\lVert u\rVert^2=1-\lvert\alpha\rvert^2$ and
-    $\lVert u'\rVert^2=1-\lvert\beta\rvert^2$, and the Cauchy--Schwarz
-    inequality for $\langle u,u'\rangle$ gives
-    (\ref{eq:overlap_through_common_vector}). For the second statement,
-    $\delta,\delta'\ge0$ because overlaps of unit vectors are at most one, and
-    if $\delta$ or $\delta'$ exceeds one, the claimed lower bound is negative.
-    Otherwise
-    $1-\lvert\langle v,w\rangle\rvert^2\le1-(1-\delta)^2\le2\delta$ and
-    likewise for $v'$, so the square root is at most
-    $2\sqrt{\delta\delta'}\le\delta+\delta'$, while the product of the overlaps
-    is at least $(1-\delta)(1-\delta')\ge1-\delta-\delta'$.
+\begin{proof}\leanok
+    Write $v=\alpha w+u$ and $v'=\beta w+u'$ with $u,u'\perp w$. Then
+    $\langle v,v'\rangle=\bar\alpha\beta+\langle u,u'\rangle$, $\lVert u\rVert^2=1-\lvert\alpha\rvert^2$ and
+    $\lVert u'\rVert^2=1-\lvert\beta\rvert^2$. Next, $\delta,\delta'\ge0$, and if one exceeds one the claimed
+    bound is negative. Otherwise $1-\lvert\langle v,w\rangle\rvert^2\le1-(1-\delta)^2\le2\delta$, so the
+    square root is at most $2\sqrt{\delta\delta'}\le\delta+\delta'$, and the product at least
+    $(1-\delta)(1-\delta')\ge1-\delta-\delta'$.
 \end{proof}
 
 The next statements do not need a unique ground state. They are lemmas of

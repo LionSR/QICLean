@@ -35,15 +35,12 @@ The following scalar comparisons support the minimum-growth argument in the
     $f(\cdot,x_t)$ at $t$ exists and is at most $c$. Then every
     $r\in[a,b]$ satisfies $g(r)\le g(a)+c(r-a)$.
 \end{theorem}
-\begin{proof}
-    \leanok
-    Fix $t\in[a,b)$ and its contacting branch. For $t<z\le b$,
+\begin{proof}\leanok
+    For $t\in[a,b)$ and $t<z\le b$,
     \begin{align*}
         \frac{g(z)-g(t)}{z-t}
          & \le \frac{f(z,x_t)-f(t,x_t)}{z-t}.
     \end{align*}
-    For every $q>c$, the right-hand side is less than $q$ at points
-    arbitrarily close to $t$ from the right. The same holds for the
-    left-hand side. The one-sided slope comparison for continuous
-    functions, applied to the affine function $g(a)+c(r-a)$, gives the conclusion.
+    For $q>c$ both sides are less than $q$ arbitrarily close to $t$. Apply the one-sided slope comparison
+    to $g$ and $g(a)+c(r-a)$.
 \end{proof}

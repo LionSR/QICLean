@@ -27,18 +27,15 @@ These are the separate bounds before their
 combination in \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
-\uses{thm:replica_component_merge_moment,thm:pair_merge_deficit_traces,thm:replica_good_pair_marginal_right,thm:replica_good_pair_marginal_left}
-The first expectation needs only the $QC$ marginal $\rho_{QC}$: with the lines
-$Q,C,V,R$,
-\begin{tnmath}
-    \[ \tn[trace=y]{ e^{aD_{QC}} & & | & | \\ \rho_{\mathrm{pair}} & & & } = \tn[trace=y]{ e^{aD_{QC}} & \\ \rho_{QC} & }\,. \]
-\end{tnmath}
-For the second, exchange the two exterior physical regions
-and their auxiliary registers, preserving the middle region:
-\begin{tnmath}
-    \[ \tn{ : perm={3,4,1,2}, wide=4, up={V,R,Q,C}, down={Q,C,V,R} }\,. \]
-\end{tnmath}
-This
-exchange preserves the original ground norm, simultaneous symmetry,
-and component norm, so the same marginal estimate applies.
+    \uses{thm:replica_component_merge_moment,thm:pair_merge_deficit_traces,thm:replica_good_pair_marginal_right,thm:replica_good_pair_marginal_left}
+    With the lines $Q,C,V,R$,
+    \begin{tnmath}
+    \[ \tn[trace=y]{ e^{aD_{QC}} & & | & | \\ \rho_{\mathrm{pair}} & & & } = \tn[trace=y]{ e^{aD_{QC}} & \\ \rho_{QC} & }\, \]
+    \end{tnmath}
+    and the marginal estimate for $\rho_{QC}$ applies. For the second, exchange the exterior regions and
+    auxiliary registers,
+    \begin{tnmath}
+    \[ \tn{ : perm={3,4,1,2}, wide=4, up={V,R,Q,C}, down={Q,C,V,R} }\,, \]
+    \end{tnmath}
+    which preserves $\|\Omega\|$, $\|w\|$ and the symmetry.
 \end{proof}

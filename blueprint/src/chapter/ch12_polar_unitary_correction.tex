@@ -61,22 +61,16 @@ in their September 24, 2026 versions.
     The second inequality holds for every factorization $D=UP$ with $U$
     unitary and $P\ge0$.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:positive_two_residuals}
-    Set $P=(D^\dagger D)^{1/2}$. The equal Gram matrices
-    $D^\dagger D=P^\dagger P$ give an isometry from the range of $P$ to
-    the range of $D$, taking $Px$ to $Dx$. These ranges have equal
-    dimension, as do their orthogonal complements in $\mathcal H$.
-    Extending between the complements therefore gives a unitary $U$ on
-    $\mathcal H$ with $D=UP$.
-
-    Unitary invariance and Theorem~\ref{thm:positive_two_residuals} give
+    Put $P=(D^\dagger D)^{1/2}$. As $D^\dagger D=P^\dagger P$, $Px\mapsto Dx$ is an isometry from the range
+    of $P$ to that of $D$. The orthogonal complements have equal dimension, so it extends to a unitary $U$
+    with $D=UP$. By Theorem~\ref{thm:positive_two_residuals}
     \begin{align}
         \|(U-D)\psi\| & =\|(I-P)\psi\|
-        \le\|(I-P^2)\psi\|=\|(I-D^\dagger D)\psi\|.
+        \le\|(I-P^2)\psi\|=\|(I-D^\dagger D)\psi\|
     \end{align}
-    For the second inequality put $\xi=U^\dagger\eta$. Then
+    and, with $\xi=U^\dagger\eta$,
     \begin{align}
         \|U\phi-\eta\| & =\|\phi-\xi\|
         \le\|P\phi-\xi\|+\|P\xi-\phi\|

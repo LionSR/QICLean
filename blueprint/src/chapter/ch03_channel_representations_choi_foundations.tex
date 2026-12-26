@@ -138,15 +138,10 @@ and downwards:
     \end{tnmath}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:gram_equal_isometry}
-    Let $M_B$ be the matrix whose rows are the vectorized operators
-    $B_\alpha$, and define $M_A$ similarly. The $(c,a)$ entry of
-    $\sum_\alpha B_\alpha E_{eb}B_\alpha^\dagger$ is
-    $(M_B^\dagger M_B)_{(a,b),(c,e)}$, so equality of the two maps on
-    matrix units gives $M_B^\dagger M_B=M_A^\dagger M_A$.
-    Theorem~\ref{thm:gram_equal_isometry} gives an isometry $V$ with
-    $M_B=VM_A$, which read row by row is
-    $B_\alpha=\sum_jV_{\alpha j}A_j$.
+    Let $M_B$, $M_A$ have the vectorized $B_\alpha$, $A_j$ as rows. The $(c,a)$ entry of
+    $\sum_\alpha B_\alpha E_{eb}B_\alpha^\dagger$ is $(M_B^\dagger M_B)_{(a,b),(c,e)}$, so
+    $M_B^\dagger M_B=M_A^\dagger M_A$. Theorem~\ref{thm:gram_equal_isometry} gives an isometry with
+    $M_B=VM_A$.
 \end{proof}

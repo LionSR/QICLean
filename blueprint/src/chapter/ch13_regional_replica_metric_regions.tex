@@ -21,12 +21,9 @@ from left to right,
 These are the original metric regions of
 \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{def:regional_original_region}
-Evaluate the grouping map at each physical site and at the two
-auxiliary sites. Disjointness identifies the second physical block
-with all of $Y$.
+\begin{proof}\leanok
+    \uses{def:regional_original_region}
+    Evaluate the grouping map at each site. By disjointness the second block is $Y$.
 \end{proof}
 
 \begin{theorem}[Nesting after adjoining the auxiliary sites]
@@ -48,18 +45,14 @@ in the enlarged site set, and $L_{jg}\cup E_{jg}\subseteq L_{j'h}$
 whenever $g<h$. These are the lifted regions used in
 \cite[Section~8, lines~80--110 and~421--443]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{thm:regional_replica_metric_regions,thm:regional_replica_metric_partition}
-The two auxiliary sites are distinct and lie outside the physical sites.
-The induced partition gives disjointness. The complement identity follows
-by separating the two auxiliary sites from a physical site. Finally,
-$L_{jg}\cup E_{jg}=\{c\}\cup(Q_{jg}\cup Y_{jg})$; adjoining the same
-site to the given physical inclusion proves the nesting assertion:
-\begin{tnmath}
+\begin{proof}\leanok
+    \uses{thm:regional_replica_metric_regions,thm:regional_replica_metric_partition}
+    As $c\ne r$ are not physical, the partition gives disjointness and complements. Adjoin $c$ to
+    $Q_{jg}\cup Y_{jg}\subseteq Q_{j'h}$:
+    \begin{tnmath}
     \[ \tn[lattice, gap=1.2]{ L_{jg} : region, blue, left \on (1,1)..(4,1) \\ E_{jg} : region, orange, below \on (5,1)..(7,1) \\ F_{jg} : region, gray, right \on (8,1)..(14,1) \\ L_{j'h} : region, blue, left \on (1,2)..(9,2) \\ E_{j'h} : region, orange, above \on (10,2)..(12,2) \\ F_{j'h} : region, gray, right \on (13,2)..(14,2) \\
         \sites{2}{13}{1..2} \\ : point, red \for x=1, y=1..2 \\ : point, red \for x=14, y=1..2 \\ c : note, above \on (1,2) \\ r : note, above \on (14,2) }\,. \]
-\end{tnmath}
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[The induced partition]

@@ -58,10 +58,6 @@ excitation energy as well as overlap.
     Empty matrix index sets and $\tau=0$ are permitted.
 \end{lemma}
 \begin{proof}\leanok
-    Put $g(s)=1-s/A$ and $f(s)=sg(s)^{2\tau}$. The order bounds
-    on $H$ put its spectrum in $[0,A]$. The preceding scalar estimate
-    bounds $f$ at every nonzero spectral value, and the same inequality
-    holds at zero. Continuous functional calculus gives
-    $f(H)=H(I-H/A)^{2\tau}$ and transports both nonnegative scalar
-    inequalities to the asserted matrix inequalities.
+    By Lemma~\ref{lem:gap_energy_weighted_power}, $0\le s(1-s/A)^{2\tau}\le\gamma(1-\gamma/A)^\tau$ at every
+    nonzero spectral value $s$ of $H$, and it holds at $s=0$. Use functional calculus.
 \end{proof}

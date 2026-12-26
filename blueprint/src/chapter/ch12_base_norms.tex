@@ -50,11 +50,8 @@ The base of $C$ is $B=\{x\in C:e(x)=1\}$.
     See \cite[Equations~(15)--(18)]{ReebKastoryanoWolf2011Hilbert}.
 \end{theorem}
 \begin{proof}\leanok
-    The sublevel sets of $e$ on $C$ are bounded, so the infimum is attained by
-    compactness. The interior of $C$ makes $C$ generating, which gives
-    finiteness. Write $c_\pm=\lambda_\pm b_\pm$ with $b_\pm\in B$ to pass
-    between decompositions and convex combinations. The remaining claims
-    follow from an optimal decomposition.
+    Sublevel sets of $e$ on $C$ are compact, so the infimum is attained; it is finite, as $C$ has interior and so
+    is generating. For~(2) write $c_\pm=\lambda_\pm b_\pm$ with $b_\pm\in B$. An optimal decomposition gives the rest.
 \end{proof}
 
 \begin{theorem}[The trace norm is a base norm]
@@ -228,19 +225,16 @@ The base of $C$ is $B=\{x\in C:e(x)=1\}$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:negativity_hilbert_distance,thm:base_norm_duality}
-    By duality there are $b_1,b_2\in B$ and a functional $0\le f\le e$ with
-    $f(b_1)=1$ and $f(b_2)=0$; choose $b_1',b_2',f'$ in the same way for $C'$.
-    For $0<m<1<M$ map the base into the segment between $b_1'$ and $b_2'$ so that
-    the images of $b_1,b_2$ have ratios $m$ and $M$ and $T$ depends on $v$ only
-    through $e(v),f(v)$. On the segment the lower ratios are explicit, which gives
-    $\Delta_*(T)=\log(M/m)$, and
+    By duality $f(b_1)=1$ and $f(b_2)=0$ for some $b_1,b_2\in B$ and $0\le f\le e$; choose
+    $b_1',b_2',f'$ likewise for $C'$. For $0<m<1<M$ let $T$ depend on $v$ only through $e(v),f(v)$, map $B$ into the segment
+    from $b_1'$ to $b_2'$, and give $b_1,b_2$ the ratios $m,M$. The explicit lower ratios there give
+    $\Delta_*(T)=\log(M/m)$ and
     \begin{align}
         N\bigl(T(\alpha b_1-\beta b_2)\bigr)
           &\ge\frac{(\beta-\alpha m)(M-1)}{M-m}.
     \end{align}
-    The symmetric choice $Mm=1$ with $\alpha=\beta=1$ proves the first item.
-    For the second put $r=e^{-\Delta/2}$, take $\rho\in(r,1)$, $m=r\rho$,
-    $M=\rho/r$, $\alpha=1$ and $\beta=\rho^2$, and let $\rho\to r$.
+    For~(1) take $Mm=1$ and $\alpha=\beta=1$; for~(2) $r=e^{-\Delta/2}$, $\rho\in(r,1)$, $m=r\rho$, $M=\rho/r$, $\alpha=1$,
+    $\beta=\rho^2$, and let $\rho\to r$.
 \end{proof}
 
 \begin{theorem}[Monotonicity in the cones]
@@ -297,12 +291,9 @@ The base of $C$ is $B=\{x\in C:e(x)=1\}$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:cone_base_norm_properties}
-    If $v+c\in C$ with $c\in C$ and $0\le f\le e$, then
-    $f(v)\le f(v+c)\le e(v)+e(c)$, which gives the inequality.
-    For the converse, $N$ is subadditive and positively homogeneous. The
-    Hahn--Banach theorem gives a linear $g\le N$ with $g(v)=N(v)$. For $c\in C$
-    one has $N(c)=0$ and $N(-c)\le e(c)$, hence $0\le-g\le e$ on $C$.
-    The functional $f=e+g$ attains the value $2f(v)-e(v)=\lVert v\rVert_B$.
+    If $v+c\in C$ with $c\in C$ and $0\le f\le e$, then $f(v)\le f(v+c)\le e(v)+e(c)$, which gives the
+    inequality. Conversely, $N$ is sublinear, so by Hahn--Banach a linear $g\le N$ has $g(v)=N(v)$. On $C$,
+    $N(c)=0$ and $N(-c)\le e(c)$ give $0\le-g\le e$, and $f=e+g$ has $2f(v)-e(v)=\lVert v\rVert_B$.
 \end{proof}
 
 \begin{theorem}[Distinguishability and Hilbert's metric]
@@ -379,29 +370,25 @@ The base of $C$ is $B=\{x\in C:e(x)=1\}$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:petz_overlap_superadditive,thm:root_fidelity_variational}
-    For finite distance write $\sigma=SS^\dagger$ and $\rho=SXS^\dagger$ with the
-    spectrum of $X$ in $[m,M]$ and $\log(M/m)=\mathfrak h$. Decompose
-    $X=\sum_ix_iP_i$ into eigenprojections and set
-    $q_i=\operatorname{tr}(SP_iS^\dagger)$. Superadditivity of the overlap gives
+    Let $\mathfrak h<\infty$. Write $\sigma=SS^\dagger$ and $\rho=SXS^\dagger$, where $X=\sum_ix_iP_i$ has spectrum in
+    $[m,M]$ and $\log(M/m)=\mathfrak h$, and $q_i=\operatorname{tr}(SP_iS^\dagger)$. Superadditivity of the
+    overlap gives
     \begin{align}
         \operatorname{tr}(\rho^s\sigma^{1-s})
           \ge\sum_i\operatorname{tr}\bigl((x_iSP_iS^\dagger)^s
              (SP_iS^\dagger)^{1-s}\bigr)
           =\sum_iq_ix_i^s,
     \end{align}
-    where $\sum_iq_i=\sum_iq_ix_i=1$. Concavity of $x\mapsto x^s$ reduces the
-    right side to two points $m,M$. With $a=\log M$, $b=-\log m$ and
-    $t=s-\tfrac12$ the required bound becomes
+    where $\sum_iq_i=\sum_iq_ix_i=1$, and concavity of $x\mapsto x^s$ reduces this to the two points $m,M$.
+    With $a=\log M$, $b=-\log m$ and $t=s-\tfrac12$ the bound becomes
     \begin{align}
         2\sinh\frac{a+b}4\le e^{ta}\sinh\frac b2+e^{-tb}\sinh\frac a2 .
     \end{align}
-    Replace the arguments $\frac{a+b}4,\frac b2,\frac a2$ by
-    $\frac{a+b}2u,bu,au$. Equality holds at $u=0$. The derivative in $u$ of the
-    right side is at least $(a+b)\cosh(\kappa u)$ with
-    $\kappa=\frac{a^2+b^2}{a+b}\ge\frac{a+b}2$ by weighted convexity of the
-    exponential function, so it dominates that of the left side. The fidelity is at least the overlap at
-    $s=\tfrac12$. Now use $1-\cosh^{-2}x=\tanh^2x$ and
-    $\log\cosh x\le x$ for $x\ge0$. For infinite distance the right side is one.
+    With arguments $\frac{a+b}2u,bu,au$ the sides agree at $u=0$. By weighted convexity of $\exp$ the
+    derivative of the right one is at least $(a+b)\cosh(\kappa u)$,
+    $\kappa=\frac{a^2+b^2}{a+b}\ge\frac{a+b}2$, hence at least that of the left.
+
+    The fidelity is at least the overlap at $s=\tfrac12$. Use $1-\cosh^{-2}x=\tanh^2x$ and $\log\cosh x\le x$.
 \end{proof}
 
 \begin{lemma}[Superadditivity of the overlap]
@@ -442,13 +429,9 @@ The base of $C$ is $B=\{x\in C:e(x)=1\}$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:root_fidelity_variational,lem:classical_fidelity_total_variation}
-    A measurement does not decrease the fidelity, and a measurement in an
-    eigenbasis of the operator geometric mean attains it. With this measurement
-    the lower bound follows from
-    Lemma~\ref{lem:classical_fidelity_total_variation}. For the upper bound
-    choose purifications whose overlap is $F(\rho,\sigma)$. Two unit vectors
-    with overlap $F$ have trace distance $\sqrt{1-F^2}$, and the partial trace
-    does not increase it.
+    No measurement decreases the fidelity, and one in an eigenbasis of the operator geometric mean attains it;
+    use Lemma~\ref{lem:classical_fidelity_total_variation}. Purifications with overlap $F(\rho,\sigma)$ have trace distance
+    $\sqrt{1-F(\rho,\sigma)^2}$, which the partial trace does not increase.
 \end{proof}
 
 \begin{lemma}[Fidelity of probability distributions]
@@ -462,12 +445,9 @@ The base of $C$ is $B=\{x\in C:e(x)=1\}$.
     $F\ge1/\cosh(\tfrac14\log\tfrac1{\lambda\mu})$.
 \end{lemma}
 \begin{proof}\leanok
-    For the first chain use
-    $(\sqrt{p_i}-\sqrt{q_i})^2\le\lvert p_i-q_i\rvert
-     =\lvert\sqrt{p_i}-\sqrt{q_i}\rvert(\sqrt{p_i}+\sqrt{q_i})$ and the
-    Cauchy--Schwarz inequality. For the second write $p_i=x_iq_i$ with
-    $x_i\in[\lambda,\mu^{-1}]$ and use the inequality for mean-one
-    distributions in the proof of Theorem~\ref{thm:petz_overlap_hilbert_lower}
+    The first chain is $(\sqrt{p_i}-\sqrt{q_i})^2\le\lvert p_i-q_i\rvert
+    =\lvert\sqrt{p_i}-\sqrt{q_i}\rvert(\sqrt{p_i}+\sqrt{q_i})$ with Cauchy--Schwarz. For the second put $p_i=x_iq_i$,
+    $x_i\in[\lambda,\mu^{-1}]$, into the mean-one inequality in the proof of Theorem~\ref{thm:petz_overlap_hilbert_lower}
     with $s=\tfrac12$.
 \end{proof}
 
@@ -501,11 +481,9 @@ The base of $C$ is $B=\{x\in C:e(x)=1\}$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:classical_fidelity_total_variation}
-    A linear functional has the same supremum on a set and on its closed convex
-    hull, and the best group consists of the outcomes with $E_i(v)>0$. This gives
-    the formula for the norm. Apply
-    Lemma~\ref{lem:classical_fidelity_total_variation} to the distributions
-    $E_i(a)$ and $E_i(b)$, whose ratios are bounded by those of $a$ and $b$.
+    Linear functionals have the same supremum on the closed convex hull, and $\{i:E_i(v)>0\}$ is the best group, which gives
+    the norm. Apply Lemma~\ref{lem:classical_fidelity_total_variation} to $E_i(a)$ and $E_i(b)$, whose ratios are bounded by
+    those of $a$ and $b$.
 \end{proof}
 
 \section{Pairs of states with unequal supports}
@@ -525,16 +503,11 @@ The base of $C$ is $B=\{x\in C:e(x)=1\}$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:cp_two_state_projective_interpolation}
-    Equal kernels are Theorem~\ref{thm:cp_two_state_projective_interpolation}.
-    Otherwise the distance of the inputs is infinite and a map has to be
-    constructed. If neither kernel contains the other, choose $\varphi$ with
-    $\rho_2\varphi=0$, $\rho_1\varphi\ne0$ and $\psi$ with
-    $\rho_1\psi=0$, $\rho_2\psi\ne0$, and take
-    $T(X)=\langle\varphi,X\varphi\rangle\rho_1'
-        +\langle\psi,X\psi\rangle\rho_2'$.
-    If $\ker\rho_2\subsetneq\ker\rho_1$, choose $r>0$ with
-    $\rho_1'\le(r+1)\rho_2'$ and $\psi$ with $\rho_1\psi=0$,
-    $\rho_2\psi\ne0$, and take
+    For equal kernels use Theorem~\ref{thm:cp_two_state_projective_interpolation}; otherwise the inputs have infinite
+    distance. If neither kernel contains the other, take
+    $T(X)=\langle\varphi,X\varphi\rangle\rho_1'+\langle\psi,X\psi\rangle\rho_2'$ with $\rho_2\varphi=0$,
+    $\rho_1\varphi\ne0$, $\rho_1\psi=0$, $\rho_2\psi\ne0$. If $\ker\rho_2\subsetneq\ker\rho_1$, take $r>0$ with
+    $\rho_1'\le(r+1)\rho_2'$, the same $\psi$, and
     \begin{align}
         T(X)=\frac{\operatorname{tr}X}{r+1}\,\rho_1'
           +\frac{\langle\psi,X\psi\rangle}{\langle\psi,\rho_2\psi\rangle}
@@ -627,11 +600,9 @@ The base of $C$ is $B=\{x\in C:e(x)=1\}$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:qubit_hilbert_distance}
-    Write two Bloch vectors in the ball as $\vec v\pm\vec a$. The formula for the
-    distance gives $\lvert\vec a\rvert\le\tau(\mathfrak h)$, strictly when both
-    $\vec v$ and $\vec a$ are nonzero. Apply this to a maximizing unit vector
-    $\vec u$ of $\Lambda$ and its negative, where
-    $\vec a=\Lambda\vec u$. If $\vec v=0$, then any two points of the image have
-    norm at most $\lVert\Lambda\rVert$, and the triangle inequality through the
-    origin gives $\mathfrak h\le2\log\frac{1+\lVert\Lambda\rVert}{1-\lVert\Lambda\rVert}$.
+    For Bloch vectors $\vec v\pm\vec a$ in the ball, the distance formula gives
+    $\lvert\vec a\rvert\le\tau(\mathfrak h)$, strictly if $\vec v,\vec a\neq0$. Take
+    $\vec a=\Lambda\vec u$ with a maximizing unit vector $\vec u$ of $\Lambda$. If $\vec v=0$, the image has
+    radius $\lVert\Lambda\rVert$, and through the origin
+    $\mathfrak h\le2\log\frac{1+\lVert\Lambda\rVert}{1-\lVert\Lambda\rVert}$.
 \end{proof}

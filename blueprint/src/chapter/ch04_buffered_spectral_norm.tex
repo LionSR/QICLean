@@ -30,13 +30,9 @@ with the window count corrected in
     
 \end{lemma}
 \begin{proof}\leanok
-    Both matrices have norm at most $U$, so all their eigenvalues are at
-    least $-U\geq a$, while $a<c$. On every vector the perturbation has
-    norm at most $\xi$ times the vector norm. Apply the finite-window
-    comparison with window half-width $\xi$, lower endpoint $a$ and
-    target cutoff $c+w$. Its numerical condition is exactly
-    $n(2\xi)^2=\delta(w+\xi)^2$. Apply it a second time with the two
-    matrices exchanged. The lower endpoint and loss are unchanged.
+    All eigenvalues are at least $-U\geq a$. Apply the finite-window comparison with half-width $\xi$, lower
+    endpoint $a<c$ and target cutoff $c+w$, whose condition is $n(2\xi)^2=\delta(w+\xi)^2$, to $(H,B)$ and to
+    $(B,H)$.
 \end{proof}
 
 If $0<\xi\leq1$, then
@@ -70,14 +66,10 @@ accuracy therefore makes the loss inverse-polynomial.
 \begin{proof}\leanok
     \uses{lem:buffered_spectral_norm_pair,thm:subspace_close_nested_equal,
         thm:subspace_close_dimension}
-    Apply the buffered comparison with source cutoff $a$ and buffer
-    $b-a$, obtaining that $E_B(b)$ approximates $E_A(a)$ with loss
-    $\delta_-$. Apply the reverse comparison with source cutoff $c$
-    and buffer $d-c$, obtaining that $E_A(d)=E_A(a)$ approximates
-    $E_B(c)$ with loss $\delta_+$. The two losses below one imply
-    opposite dimension inequalities. Since $E_B(b)\subseteq E_B(c)$,
-    the two spaces coincide and have the asserted dimension. Monotonicity
-    gives equality and both estimates at every intermediate cutoff.
+    By Lemma~\ref{lem:buffered_spectral_norm_pair} with buffers $b-a$ and $d-c$, $E_B(b)$ is
+    $\delta_-$-close to $E_A(a)$ and $E_A(d)=E_A(a)$ is $\delta_+$-close to $E_B(c)$. As both losses are below
+    one, $\dim E_A(a)\le\dim E_B(b)\le\dim E_B(c)\le\dim E_A(a)$, so all cutoffs between $b$ and $c$ give the same
+    space.
 \end{proof}
 
 \begin{lemma}[A uniform bound for the finite-window loss]
@@ -140,9 +132,6 @@ accuracy therefore makes the loss inverse-polynomial.
 \end{corollary}
 \begin{proof}\leanok
     \uses{lem:spectral_window_uniform_envelope}
-    Both arguments of the minimum are positive. The minimum is at most
-    one and at most the displayed quotient, so the lemma applies.
-    The specialization follows from
-    $(\tau/200)(g/5)^2/[4(4+g+M+4)]
-        =\tau g^2/[20000(M+g+8)]$.
+    The minimum is positive, at most one and at most the quotient. For the special values
+    $(\tau/200)(g/5)^2/[4(4+g+M+4)]=\tau g^2/[20000(M+g+8)]$.
 \end{proof}

@@ -117,101 +117,14 @@ case gives the reverse inequality.
 The finite-measure necessity assertion in Wolf Theorem~5.8 is false,
 as witnessed by the operator-convex function $x^{3/2}$. This source error is
 classified separately in \cite{gap:wolf_ch5_finite_measure_representation},
-where both the counterexample and the exact replacement integral
-characterization (Section~6 below) are now formalized.
-
-\section{The initial special-function stage}
-
-Initially, the formal development proved Jensen inequalities only for the
-functions $x\mapsto x^p$ and $x\mapsto\log x$. For a positive subunital map $T$
-and a positive semidefinite operator $A$, it proved
-\begin{align}
-    T(A^p)&\leq(T(A))^p,
-    &
-    0&\leq p\leq 1,
-    \label{eq:wolf_ch5_operator_convexity_scope_power_concavity}\\
-    (T(A))^p&\leq T(A^p),
-    &
-    1&\leq p\leq 2.
-    \label{eq:wolf_ch5_operator_convexity_scope_power_convexity}
-\end{align}
-For a positive unital map $T$ and a positive-definite operator $A$, it also
-proves
-\begin{align}
-    T(\log A)&\leq\log(T(A)).
-    \label{eq:wolf_ch5_operator_convexity_scope_logarithm_concavity}
-\end{align}
-The unital hypothesis in
-Eq.~\ref{eq:wolf_ch5_operator_convexity_scope_logarithm_concavity} corrects
-the false common subunital hypothesis in Wolf's Corollary~5.2
-\cite[Corollary~5.2]{Wolf2012Quantum}.\footnote{The counterexample and
-corrected statement are recorded in
-\path{docs/paper-gaps/wolf_ch5_operator_jensen_lieb.tex}.}
-
-The formal proofs apply the operator Jensen inequalities for operator monotone
-and operator convex functions to the specified power functions, and derive the
-logarithmic case by a limit as $p\to 0^+$.\footnote{
-Formal declarations:
-\leanid{posMap_rpow_concave_jensen},
-\leanid{posMap_rpow_convex_jensen}, and
-\leanid{posMap_log_concave_jensen} in
-\doclink{QICLean/Channel/Convexity/LiebConcavity}.}
-
-The entropic inequality
-\ref{eq:wolf_ch5_operator_convexity_scope_source_entropy_inequality} is also
-proved for arbitrary positive unital maps between finite matrix algebras and
-all positive semidefinite $\rho$. In fact, subunitality suffices: take the
-right derivative at $p=1$ in the power inequality
-\ref{eq:wolf_ch5_operator_convexity_scope_power_convexity}. At a zero
-eigenvalue, $(0^p-0)/(p-1)=0$ for $p>1$; the finite spectral theorem therefore
-gives norm convergence without invertibility.\footnote{
-Formal declarations:
-\leanid{IsPositiveMap.entropic_jensen} and
-\leanid{IsPositiveMap.entropic_jensen_subunital} in
-\doclink{QICLean/Channel/Schwarz/TraceJensen}.}
-
-Equations~\ref{eq:wolf_ch5_operator_convexity_scope_power_concavity},
-\ref{eq:wolf_ch5_operator_convexity_scope_power_convexity},
-and~\ref{eq:wolf_ch5_operator_convexity_scope_logarithm_concavity} are
-instances of Wolf's general Jensen inequalities. By themselves, they did not
-yield the integral characterization of every operator-convex function,
-L\"owner's theorem, the projection equivalences, the arbitrary-function Jensen
-inequalities, or the finite-family corollary; those general results were
-supplied in the subsequent stages recorded in Sections~5 and~6 below.
-
-\section{Integral assembly prerequisite}
-
-For arbitrary positive measures, an integrable family of matrix inequalities
-$G(t)\leq T(F(t))$ yields $\int G\leq T(\int F)$, including when the input
-and output matrix dimensions differ. Consequently Jensen inequalities for
-functional-calculus kernels pass to their integral representations, provided
-the two matrix-valued integrals exist. For the resolvent kernels used in the
-power representation, positivity and subunitality establish the pointwise
-inequality. This proves Jensen for any function represented by such an
-integrable mixture, without assuming that the measure is finite.\footnote{
-Formal declarations: \leanid{Matrix.integral_le_map_integral},
-\leanid{Matrix.cfc_jensen_of_integral_representation}, and
-\leanid{Matrix.cfc_jensen_of_resolvent_representation} in
-\doclink{QICLean/Channel/Convexity/IntegralJensen}.}
-
-Scalar functional calculus also commutes with integration when each scalar
-kernel is integrable at every eigenvalue of the Hermitian matrix. This needs
-neither continuity of the kernels nor a finite measure: the spectral theorem
-reduces the assertion to a continuous linear map on a finite product of real
-lines.\footnote{Formal declarations:
-\leanid{Matrix.IsHermitian.integrable_cfc_of_eigenvalues} and
-\leanid{Matrix.IsHermitian.cfc_integral_of_eigenvalues} in
-\doclink{QICLean/Analysis/FunctionalCalculus/TraceCFC};
-\leanid{Matrix.cfc_jensen_of_scalar_integral} combines this with Jensen assembly.}
-At that stage, constructing representing measures and proving that every
-operator-convex function has such a representation remained open; those
-constructions are now completed in Section~6.
+which gives the counterexample and the exact replacement integral
+characterization.
 
 \section{General Jensen theorems}
 
 The general operator-convexity and operator-monotonicity Jensen theorems of
-Section~5.3 have now been formalized directly for arbitrary functions, without
-relying on integral representations:
+Section~5.3 are proved for arbitrary functions, without integral
+representations:
 \begin{itemize}
 \item Wolf Theorems~5.10, 5.11, and~5.12, the subunital defect inequality
 following Corollary~5.1, and Corollary~5.3(2) are proved for arbitrary
@@ -234,10 +147,22 @@ in \doclink{QICLean/Channel/Convexity/OperatorMonotoneJensen} and
 \doclink{QICLean/Channel/Convexity/OperatorConvexCounterexamples}.}
 \end{itemize}
 
+The entropic inequality
+\ref{eq:wolf_ch5_operator_convexity_scope_source_entropy_inequality} is proved
+for positive unital maps between matrix algebras of arbitrary dimensions and all
+positive semidefinite $\rho$, and subunitality suffices.\footnote{Formal
+declarations:
+\leanid{IsPositiveMap.entropic_jensen} and
+\leanid{IsPositiveMap.entropic_jensen_subunital} in
+\doclink{QICLean/Channel/Convexity/PowerJensen}.}
+
+The logarithmic inequality of Wolf's Corollary~5.2 is false under its printed
+subunital hypothesis; see \cite{gap:wolf_ch5_operator_jensen_lieb}.
+
 \section{Integral representation characterizations}
 
 The integral representation characterizations of Wolf Theorems~5.8 and~5.9 are
-now formalized in full:
+as follows:
 \begin{itemize}
 \item L\"owner's theorem (Wolf Theorem~5.9, Equation~(5.19)) is formalized in
 \doclink{QICLean/Channel/Convexity/LoewnerTheorem} via Hansen's
@@ -263,14 +188,11 @@ proved in \doclink{QICLean/Channel/Convexity/OperatorConvexIntegral}; see
 
 \section{Verdict}
 
-All operator-convexity and operator-monotonicity results of Wolf Section~5.3
-tracked by this scope note---Theorems~5.8--5.13 and Corollaries~5.1--5.3---are
-now formalized for arbitrary functions, with the documented source corrections
-recorded in \cite{gap:wolf_ch5_operator_jensen_lieb},
+Theorems~5.8--5.13 and Corollaries~5.1--5.3 of Wolf's Section~5.3 are
+formalized for arbitrary functions, with the source corrections recorded in \cite{gap:wolf_ch5_operator_jensen_lieb},
 \cite{gap:wolf_ch5_thm513_and_perspective_domain},
 \cite{gap:wolf_ch5_finite_measure_representation}, and
-\cite{gap:wolf_ch5_thm59_constant_pick_boundary}. This scope-restriction note
-is resolved.
+\cite{gap:wolf_ch5_thm59_constant_pick_boundary}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

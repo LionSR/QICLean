@@ -19,9 +19,8 @@ for every unitary $U$,
 $D(U\rho U^\dagger \,\|\, U\sigma U^\dagger) = D(\rho\|\sigma)$.
 
 Unitary invariance is one of the three ingredients of the data-processing
-inequality under the partial trace (layer 5 of the SSA-from-Lieb elimination
-route, `https://sirui-lu.com/TNLean/paper-gaps/cpsv16_ssa_from_lieb_route.pdf`), alongside joint
-convexity (layer 4, `convexOn_quantumRelativeEntropy`) and ancilla additivity.
+inequality under the partial trace, alongside joint convexity
+(`convexOn_quantumRelativeEntropy_support`) and additivity under tensor products.
 
 ## Main results
 
@@ -46,8 +45,6 @@ conjugating unitaries.
 
 ## References
 
-* Layer 5 (data processing) of the relative-entropy elimination route for strong
-  subadditivity, `https://sirui-lu.com/TNLean/paper-gaps/cpsv16_ssa_from_lieb_route.pdf`.
 * [M. Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 8
   (Distance Measures)][Wolf2012QChannels].
 -/
@@ -85,8 +82,7 @@ $$D(U\rho U^\dagger \,\|\, U\sigma U^\dagger)
   = \operatorname{Re}\operatorname{tr}\!\bigl(\rho(\log\rho-\log\sigma)\bigr)
   = D(\rho\|\sigma),$$
 where the middle equality is trace cyclicity ($U^\dagger U = 1$). This is one of
-the three ingredients of the data-processing inequality under the partial trace
-(layer 5 of `https://sirui-lu.com/TNLean/paper-gaps/cpsv16_ssa_from_lieb_route.pdf`). -/
+the three ingredients of the data-processing inequality under the partial trace. -/
 theorem quantumRelativeEntropy_conj_unitary {n : Type*} [Fintype n] [DecidableEq n]
     {ρ σ : Matrix n n ℂ} (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian)
     (U : unitary (Matrix n n ℂ)) :

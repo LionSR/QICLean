@@ -34,17 +34,14 @@
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:two_window_low_frequency_selectors,thm:finite_sum_power_ordered_words}
-    Choose the selectors by the local-selection theorem. Grouping ordered
-    words by their multiplicities gives
+    Take the selectors of Theorem~\ref{thm:two_window_low_frequency_selectors} and group words by
+    multiplicities:
     \begin{align*}
         \left(\sum_{a\in I}H_a\right)^r=\sum_{\alpha\in E_r}C_{r,\alpha}.
     \end{align*}
-    For each $\alpha\in E_r$, the identity
-    $\sum_a\alpha(a)=r\le k$ gives
-    $\alpha(u_\alpha)\le\lfloor k/|L|\rfloor$ and
-    $\alpha(v_\alpha)\le\lfloor k/|R|\rfloor$.
-    Thus $\lambda(\alpha)\in B_k$, and summing by the fibers of
-    $\lambda$ proves the formula.
+    For $\alpha\in E_r$, $\sum_a\alpha(a)=r\le k$ gives $\alpha(u_\alpha)\le\lfloor k/|L|\rfloor$ and
+    $\alpha(v_\alpha)\le\lfloor k/|R|\rfloor$, so $\lambda(\alpha)\in B_k$. Sum over the fibers of
+    $\lambda$.
 \end{proof}
 
 \begin{theorem}[One-window partition with a common cutoff]
@@ -67,12 +64,10 @@
     \end{align*}
     This is the one-window partition in \cite[Lemma~4.2]{Arad2013AreaLaw}.
 \end{theorem}
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:two_window_low_frequency_selectors,thm:finite_sum_power_ordered_words,
         def:full_word_coefficient}
-    Use the first of the two local selectors with both windows equal to $S$.
-    Group the ordered words by their full occurrence vector. Each resulting
-    vector has total $d\le\ell$, so its selected count lies in the displayed
-    range. Group these coefficients once more by the selected index and its count.
+    Take the first selector of Theorem~\ref{thm:two_window_low_frequency_selectors} with $L=R=S$. Group the
+    words by occurrence vector, then by the selected index and its count, at most
+    $\lfloor\ell/|S|\rfloor$ as $d\le\ell$.
 \end{proof}

@@ -92,24 +92,14 @@ the wires of one party are next to each other.
     \uses{lem:circuits_duality, lem:circuits_local_comp, def:circuits_gate_at,
         def:circuits_single, thm:circuits_single_op, lem:circuits_gate_at,
         thm:circuits_of_cells}
-    By induction on $c$. A gate, a local operation at one party and local operations
-    at every party give the circuit of one layer, which is unbranched
-    (Lemma~\ref{lem:circuits_duality}). Each of these layers is one step, and the
-    circuit of a layer of one step is sequential
-    (Definition~\ref{def:circuits_gate_at}); the layer of a gate with one outcome, and
-    a layer without cells whose onsite families have one member, give single circuits
-    (Definition~\ref{def:circuits_single}). The three properties pass to compositions
-    (Lemma~\ref{lem:circuits_local_comp} and Definitions~\ref{def:circuits_gate_at}
-    and~\ref{def:circuits_single}). The operator of a single circuit of one layer is a
-    Kraus operator of the layer (Theorem~\ref{thm:circuits_single_op}); for the layer
-    of a gate it is $M_g\otimes1$ at the unique outcome, for the layer of $A$ at $p$ it
-    is $A\otimes1$ (Lemma~\ref{lem:circuits_gate_at}), and for the layer without cells
-    it is $\bigotimes_pA_p$ (Theorem~\ref{thm:circuits_of_cells}). The operator of a
-    composition of single circuits is $T_{c'}T_c$ by
-    Theorem~\ref{thm:circuits_single_op}. For the last statement, show by induction on
-    a circuit $c$ from $Y$ to $Z$ that the property passes from $M$ to $T_cM$: a circuit
-    of one step is the hypothesis, and $T_{c'\circ c}M=T_{c'}(T_cM)$. Apply this to
-    $M=1$.
+    Induct on $c$. One step is a circuit of one layer, hence unbranched (Lemma~\ref{lem:circuits_duality}),
+    sequential, and single if outcomes are unique; compositions keep these properties
+    (Lemma~\ref{lem:circuits_local_comp}, Definitions~\ref{def:circuits_gate_at}
+    and~\ref{def:circuits_single}). The operator is a Kraus operator (Theorem~\ref{thm:circuits_single_op}),
+    multiplicative under composition; for a layer it is $M_g\otimes1$ or $A\otimes1$
+    (Lemma~\ref{lem:circuits_gate_at}) or, without cells, $\bigotimes_pA_p$
+    (Theorem~\ref{thm:circuits_of_cells}). The last statement is the induction from $M=1$, as
+    $T_{c'\circ c}M=T_{c'}(T_cM)$.
 \end{proof}
 
 \begin{definition}[Allowed and locally contractive party circuits]
@@ -143,17 +133,11 @@ the wires of one party are next to each other.
 \begin{proof}\leanok
     \uses{thm:circuits_single_op, lem:circuits_gate_at, lem:circuits_local_gate_unitary,
         lem:kraus_family_channel, lem:circuits_local_comp, thm:party_circuit_op}
-    By induction on $c$. A family with one member $V$ is trace-nonincreasing if and
-    only if $\lVert V\rVert\le1$ (Theorem~\ref{thm:circuits_single_op}); in
-    particular the family $\{1\}$ is, being unitary and hence trace-preserving
-    (Lemmas~\ref{lem:circuits_local_gate_unitary} and~\ref{lem:kraus_family_channel}).
-    Hence the layer of an allowed gate and the layer of a contraction at one party are
-    trace-nonincreasing at every gate and onsite family
-    (Lemma~\ref{lem:circuits_gate_at}), and so is the layer of contractions at every
-    party. The property passes to compositions (Lemma~\ref{lem:circuits_local_comp}).
-    Local contractivity is part of allowedness. Since $\widehat c$ is single
-    (Theorem~\ref{thm:party_circuit_op}), Theorem~\ref{thm:circuits_single_op} gives
-    $\lVert T_c\rVert\le1$.
+    A family $\{V\}$ is trace-nonincreasing if and only if $\lVert V\rVert\le1$
+    (Theorem~\ref{thm:circuits_single_op}). So the layers of an allowed gate and of contractions are locally
+    trace-nonincreasing (Lemma~\ref{lem:circuits_gate_at}), and so are their compositions
+    (Lemma~\ref{lem:circuits_local_comp}). As $\widehat c$ is single (Theorem~\ref{thm:party_circuit_op}),
+    $\lVert T_c\rVert\le1$ by the first theorem.
 \end{proof}
 
 \subsection{Gates along a party circuit and their counts}
@@ -219,11 +203,8 @@ included, costs $1$ (Definition~\ref{def:circuits_subsets_geometry}).
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:circuits_subsets_geometry}
-    By induction on $c$, the constructors of a composition adding on both sides. For a
-    gate on $D$ the cost of $D$ is at most $1$, it is $1$ when $|D|\neq1$, and it is
-    positive exactly when $|D|\neq1$ (Definition~\ref{def:circuits_subsets_geometry}).
-    The occurrences of a composition containing $p$ are the disjoint union of those of
-    the two parts.
+    Induct on $c$: all counts add under composition, also for the occurrences containing $p$. The cost of
+    a cell $D$ is $1$ if $|D|\neq1$ and $0$ otherwise (Definition~\ref{def:circuits_subsets_geometry}).
 \end{proof}
 
 \begin{theorem}[The counts of the circuit of a party circuit]
@@ -238,13 +219,10 @@ included, costs $1$ (Definition~\ref{def:circuits_subsets_geometry}).
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_circuit_op, lem:circuits_gate_at, def:circuits_costs, lem:circuits_seq}
-    By induction on $c$. The cost of the circuit of one layer is the cost of the
-    layer. The layer of a gate on $D$ has gate count the cost of $D$ and meets $p$ once
-    exactly when $p\in D$ and $D$ has positive cost, and the layer of a local operation
-    costs nothing (Lemma~\ref{lem:circuits_gate_at}); a layer without cells costs
-    nothing (Definition~\ref{def:circuits_costs}). For a composition, $\widehat c$ is
-    unbranched with a branch (Theorem~\ref{thm:party_circuit_op}), so the costs of
-    $\widehat c$ and $\widehat{c'}$ add (Lemma~\ref{lem:circuits_seq}).
+    Induct on $c$. The layer of a gate on $D$ has the cost of $D$ and meets $p$ once exactly when $p\in D$
+    and this cost is positive; local operations cost nothing (Lemma~\ref{lem:circuits_gate_at},
+    Definition~\ref{def:circuits_costs}). As $\widehat c$ is unbranched with a branch
+    (Theorem~\ref{thm:party_circuit_op}), costs add under composition (Lemma~\ref{lem:circuits_seq}).
 \end{proof}
 
 \subsection{Relabelling bases and replacing gates}
@@ -289,11 +267,8 @@ included, costs $1$ (Definition~\ref{def:circuits_subsets_geometry}).
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_circuit_op, thm:sites_product_span, lem:matrix_l2_contractions}
-    By Theorem~\ref{thm:party_circuit_op}, $T_{R_e}$ is the Kronecker product of the
-    matrices of the $e_s$, whose entry at $(y,x)$ is $\prod_s[e_s(y_s)=x_s]$, the
-    entry of the matrix of the bijection of configurations
-    (Theorem~\ref{thm:sites_product_span}). Multiplying by the matrix of a bijection
-    reindexes the rows. The matrix of a bijection is a contraction
+    By Theorems~\ref{thm:party_circuit_op} and~\ref{thm:sites_product_span} the entry of $T_{R_e}$ at
+    $(y,x)$ is $\prod_s[e_s(y_s)=x_s]$. The matrix of a bijection is a contraction
     (Lemma~\ref{lem:matrix_l2_contractions}).
 \end{proof}
 
@@ -321,10 +296,8 @@ included, costs $1$ (Definition~\ref{def:circuits_subsets_geometry}).
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_circuit_op, def:circuits_single, def:circuits_gate_morphism}
-    By induction on $c$. For a gate $g$ on $D$, compatibility and uniqueness of the
-    outcome give $M_{\varphi(g)}=M_g$, so the placements on $D$ agree
-    (Theorem~\ref{thm:party_circuit_op}) and the norms agree; local operations and
-    compositions are unchanged.
+    Induct on $c$. For a gate $g$ on $D$, compatibility and the unique outcome give
+    $M_{\varphi(g)}=M_g$, so the placements (Theorem~\ref{thm:party_circuit_op}) and the norms agree.
 \end{proof}
 
 \subsection{Fresh pair registers}
@@ -396,15 +369,10 @@ included, costs $1$ (Definition~\ref{def:circuits_subsets_geometry}).
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:detailed_balance_tensor_norm, thm:sites_product_span}
-    The first statement is checked on the fresh parts and at every party separately.
-    Reindexing does not increase the norm, and
-    $\lVert1\otimes C\rVert\le\lVert C\rVert$
-    (Theorem~\ref{thm:detailed_balance_tensor_norm}). For the Kronecker product,
-    compute an entry with the first statement: the product over the parties of the
-    entries of the identity on the fresh factors is the entry of the identity on the
-    configurations of $F^{pq}_{\alpha\beta}$, that is of $1_{\alpha\times\beta}$, and
-    the product of the entries of the $C_s$ is the entry of $\bigotimes_sC_s$
-    (Theorem~\ref{thm:sites_product_span}).
+    The first statement is read party by party, and $\lVert1\otimes C\rVert\le\lVert C\rVert$
+    (Theorem~\ref{thm:detailed_balance_tensor_norm}). An entry of the Kronecker product is the product of
+    those of the identities on the fresh factors, that is of $1_{\alpha\times\beta}$, and those of the
+    $C_s$, that is of $\bigotimes_sC_s$ (Theorem~\ref{thm:sites_product_span}).
 \end{proof}
 
 \subsection{Pair sources, pair effects and monomials}
@@ -529,14 +497,10 @@ and~\ref{def:party_effect_matrices}).
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:sites_pair_factor_config, def:party_effect_matrices}
-    The entries of $S$ and of the preparation agree once the configurations of
-    $D=\{l,r\}$ are read as pairs (Definition~\ref{def:sites_pair_factor_config}), and
-    the entries of the effect are the conjugates of those of the source, transposed.
-    The norms are those of a preparation (Definition~\ref{def:party_effect_matrices}),
-    and $\lVert M^\dagger\rVert=\lVert M\rVert$. For two sources with bijections
-    $u_l,u_r$ and $u'_l,u'_r$, the relabelling is $u_l^{-1}u'_l$ at $l$,
-    $u_r^{-1}u'_r$ at $r$, and the identification of equal bases elsewhere; the
-    canonical source is one such source.
+    Read the configurations of $D=\{l,r\}$ as pairs (Definition~\ref{def:sites_pair_factor_config}). Then
+    $S$ is the preparation, with its norm (Definition~\ref{def:party_effect_matrices}), and the effect its
+    adjoint. Two sources with bijections $u_l,u_r$ and $u'_l,u'_r$ differ by the relabelling
+    $u_l^{-1}u'_l$ at $l$ and $u_r^{-1}u'_r$ at $r$; the canonical source is one such source.
 \end{proof}
 
 \begin{theorem}[The operator of one pair source or pair effect]
@@ -561,18 +525,12 @@ and~\ref{def:party_effect_matrices}).
 \begin{proof}\leanok
     \uses{thm:party_circuit_op, def:sites_place_between, lem:sites_place_between_algebra,
         thm:party_pair_gate_matrices, def:party_effect_matrices, def:circuits_gate_sum}
-    The canonical reading is checked coordinate by coordinate. By
-    Theorem~\ref{thm:party_circuit_op} the operator of the source is the placement
-    $S\otimes1$ between $X$ and $Y$ on $D$, whose entry at $(y,x)$ is the entry of $S$
-    when $y$ and $x$ agree outside $D$ (Definition~\ref{def:sites_place_between}). The
-    two conditions, $y_l\mapsto(a,x_l)$, $y_r\mapsto(b,x_r)$, and agreement outside
-    $D$, together say $\kappa(y)=((a,b),x)$, and the entry is then $\eta_{ab}$. For the
-    effect, $(E\otimes1)=(S'^\dagger\otimes1)=(S'\otimes1)^\dagger$ for the source $S'$
-    with the same data (Theorem~\ref{thm:party_pair_gate_matrices} and
-    Lemma~\ref{lem:sites_place_between_algebra}), and the adjoint of a preparation is
-    the effect with its columns reindexed (Definition~\ref{def:party_effect_matrices}).
-    The interpretation of the sum of the two gate families restricts to the
-    interpretations of each.
+    By Theorem~\ref{thm:party_circuit_op} the operator of the source is the placement $S\otimes1$ on $D$
+    (Definition~\ref{def:sites_place_between}). Its entry at $(y,x)$ is $\eta_{ab}$ if $y_l\mapsto(a,x_l)$,
+    $y_r\mapsto(b,x_r)$ and $y$, $x$ agree outside $D$, that is $\kappa(y)=((a,b),x)$, and $0$ otherwise.
+    The effect is the adjoint of the source with the same data
+    (Theorem~\ref{thm:party_pair_gate_matrices} and Lemma~\ref{lem:sites_place_between_algebra}), hence
+    $J_\kappa(\eta)^\dagger$ (Definition~\ref{def:party_effect_matrices}).
 \end{proof}
 
 \subsection{Weighted gates and original circuits}
@@ -660,11 +618,9 @@ and~\ref{def:party_effect_matrices}).
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_circuit_op, thm:party_op_contraction}
-    The induction is the induction on the underlying party circuit, the contractivity
-    of the local operations of a composition splitting into that of the two parts. The
-    operators are those of Theorem~\ref{thm:party_circuit_op}. Allowedness is checked
-    by induction on the party circuit: every original gate is a contraction with
-    allowed monomials. Theorem~\ref{thm:party_op_contraction} gives the norm bound.
+    Induct on the underlying party circuit, with the operators of Theorem~\ref{thm:party_circuit_op}. Every
+    original gate is a contraction with allowed monomials, so Theorem~\ref{thm:party_op_contraction}
+    applies.
 \end{proof}
 
 \begin{theorem}[The effect circuit of an original circuit]
@@ -686,10 +642,8 @@ and~\ref{def:party_effect_matrices}).
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_map_gates, thm:party_original_op}
-    The first statements follow by induction on the circuit from $|D|\neq1$ for every
-    original gate, the forgetful morphism keeping the cells. The forgetful morphism is
-    compatible with the interpretations and keeps the condition on the monomials, so
-    Theorem~\ref{thm:party_map_gates} transfers the operator and allowedness of
+    Original gates have $|D|\neq1$, and the forgetful morphism keeps the cells. It is compatible with the
+    interpretations and the condition on the monomials, so Theorem~\ref{thm:party_map_gates} transfers
     Theorem~\ref{thm:party_original_op}.
 \end{proof}
 
@@ -785,19 +739,13 @@ and~\ref{def:party_effect_matrices}).
     \uses{thm:party_circuit_op, thm:party_pair_gate_op, thm:party_relabel_op,
         def:sites_pair_factor_config, def:sites_place_between, thm:party_map_gates,
         def:circuits_gate_sum}
-    The composition and the local operations are Theorem~\ref{thm:party_circuit_op},
-    and one source is Theorem~\ref{thm:party_pair_gate_op}. The relabelling $R$ after
-    the canonical source reindexes the rows of $J_e(\eta)$ along the reading in
-    canonical form (Theorem~\ref{thm:party_relabel_op}), which is the operator of the
-    source. For the local preparation compare entries: the entry of the placement at
-    $(y,z)$ is $v_a$ when $e(y_p)=(a,z_p)$ and $y_s=z_s$ for $s\neq p$, which is the
-    condition that $\hat e(y)=(a,z)$ (Definition~\ref{def:sites_pair_factor_config});
-    the local bra is the same computation for the adjoint. For the product
-    preparation, the Kronecker product of the columns $\ket{\phi_p}$ applied to the
-    basis vector has the coefficient $\prod_p(\phi_p)_{x_p}$ at $x$. The inclusion of
-    pair sources among the gates of monomials is compatible with the interpretations
-    (Definition~\ref{def:circuits_gate_sum}), so Theorem~\ref{thm:party_map_gates}
-    applies.
+    Compositions and local operations are Theorem~\ref{thm:party_circuit_op}, and one source is
+    Theorem~\ref{thm:party_pair_gate_op}, where $R$ reindexes the rows of $J_e(\eta)$
+    (Theorem~\ref{thm:party_relabel_op}). The local preparation has at $(y,z)$ the entry $v_a$ if
+    $e(y_p)=(a,z_p)$ and $y_s=z_s$ for $s\neq p$, that is $\hat e(y)=(a,z)$
+    (Definition~\ref{def:sites_pair_factor_config}); the local bra is an adjoint. The product preparation
+    has the coefficients $\prod_p(\phi_p)_{x_p}$. For monomials (Definition~\ref{def:circuits_gate_sum}) use
+    Theorem~\ref{thm:party_map_gates}.
 \end{proof}
 
 \begin{theorem}[A fresh source commutes with local operations on the old factors]
@@ -816,12 +764,9 @@ and~\ref{def:party_effect_matrices}).
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_word_op, thm:party_add_pair_matrix, def:party_effect_matrices}
-    By Theorem~\ref{thm:party_word_op} both canonical sources are preparations of
-    $\eta$ along the bijections of configurations, and by
-    Theorem~\ref{thm:party_add_pair_matrix} the right-hand Kronecker product is
-    $1_{\alpha\times\beta}\otimes\bigotimes_sA_s$ along the same bijections. At the
-    configuration $((a,b),y')$ and the input $x$ both sides have the entry
-    $\eta_{ab}(\bigotimes_sA_s)_{y'x}$.
+    Both sources are preparations of $\eta$ (Theorem~\ref{thm:party_word_op}), and the product on the right
+    is $1_{\alpha\times\beta}\otimes\bigotimes_sA_s$ (Theorem~\ref{thm:party_add_pair_matrix}), along the
+    same bijections. So both sides have the entries $\eta_{ab}(\bigotimes_sA_s)_{y'x}$.
 \end{proof}
 
 \begin{theorem}[Allowed words]
@@ -848,12 +793,10 @@ and~\ref{def:party_effect_matrices}).
 \begin{proof}\leanok
     \uses{thm:party_pair_gate_matrices, def:party_effect_matrices,
         lem:matrix_l2_contractions, thm:party_map_gates}
-    A normalized source is a contraction
-    (Theorem~\ref{thm:party_pair_gate_matrices}). A preparation of a unit vector is a
-    contraction (Definition~\ref{def:party_effect_matrices}), and so is its adjoint;
-    the column $\ket{\phi_p}$ is the preparation of $\phi_p$ on a single basis vector.
-    The matrix of a bijection is a contraction (Lemma~\ref{lem:matrix_l2_contractions}).
-    Reading a word as a monomial keeps allowedness by Theorem~\ref{thm:party_map_gates}.
+    Normalized sources (Theorem~\ref{thm:party_pair_gate_matrices}), preparations of unit vectors, such as
+    $\ket{\phi_p}$, their adjoints (Definition~\ref{def:party_effect_matrices}) and bijections
+    (Lemma~\ref{lem:matrix_l2_contractions}) are contractions. For words read as monomials use
+    Theorem~\ref{thm:party_map_gates}.
 \end{proof}
 
 \begin{theorem}[Source lists of words]
@@ -875,10 +818,8 @@ and~\ref{def:party_effect_matrices}).
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_gate_count_relations, thm:party_map_gates}
-    By induction on $w$. A source has the cell $\{l,r\}$ with $l\neq r$, of two
-    parties, so Theorem~\ref{thm:party_gate_count_relations} gives $\#(w)=n(w)$. The
-    gates of the monomial are given by Theorem~\ref{thm:party_map_gates}. The other
-    statements are read off the rules.
+    Induct on $w$. A source has a cell $\{l,r\}$ with $l\neq r$, so $\#(w)=n(w)$ by
+    Theorem~\ref{thm:party_gate_count_relations}. For the monomial use Theorem~\ref{thm:party_map_gates}.
 \end{proof}
 
 \begin{definition}[Sources and effects of monomials]
@@ -913,9 +854,7 @@ and~\ref{def:party_effect_matrices}).
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:party_gate_count_relations, thm:party_word_sources}
-    Every gate of a monomial is a source or an effect, and the number of gates is the
-    length of the list of gates (Theorem~\ref{thm:party_gate_count_relations}); count
-    by induction on that list. The lists of gates of a composition are concatenated.
-    Normalization follows by induction on $M$. The gates of a word read as a monomial
+    Every gate of a monomial is a source or an effect. Count along the list of gates, of length $n(M)$
+    (Theorem~\ref{thm:party_gate_count_relations}); compositions concatenate the lists. The gates of a word
     are pair sources (Theorem~\ref{thm:party_word_sources}).
 \end{proof}

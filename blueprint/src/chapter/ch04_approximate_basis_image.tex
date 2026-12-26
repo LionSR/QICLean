@@ -42,11 +42,6 @@ their span, as used in
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:approximate_basis_map_error}
-    The error estimate shows that $Fx=0$ implies
-    $(1-\delta)\|x\|^2\le0$, hence $x=0$.
-    The range is the span of the $\phi_i$, and injectivity gives its dimension.
-    Orthogonal projection onto $V$ is a best approximation, so
-    $\|x-P_Vx\|^2\le\|x-Fx\|^2\le\delta\|x\|^2$ for $x\in T$.
-    Pythagoras gives the first closeness assertion. Equal-dimensional
-    subspace symmetry gives the reverse assertion with the same error.
+    If $Fx=0$, then $(1-\delta)\|x\|^2\le0$, so $F$ is injective onto the span of the $\phi_i$. For $x\in T$,
+    $\|x-P_Vx\|^2\le\|x-Fx\|^2\le\delta\|x\|^2$. Closeness of subspaces of equal dimension is symmetric.
 \end{proof}

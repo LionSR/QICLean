@@ -72,18 +72,17 @@ theorem lindblad_block_of_generatorPreservesCompression
         rw [one_sub_mul_apply_eq_of_generatorPreservesCompression hP F hgen, Matrix.mul_assoc _ P,
           IsIdempotentElem.mul_one_sub_self hP.2, Matrix.mul_zero]
 
-/-- If the generator preserves the compression and all Lindblad operators
-satisfy `(1-P)*Lⱼ*P = 0`, then the effective Hamiltonian `κ` also satisfies
+/-- If the generator preserves the compression, then the effective Hamiltonian `κ` satisfies
 `(1-P)*κ*P = 0`. This is a shared step used in both Wolf Proposition 7.6 and
 Corollary 7.2(1). -/
 theorem kappa_block_of_generatorPreservesCompression
     {P : Mat} (hP : IsOrthogonalProjection P) (F : LindbladForm D)
-    (hgen : GeneratorPreservesCompression F.toLinearMap P)
-    (hblock : ∀ j : Fin F.r, (1 - P) * F.L j * P = 0) :
+    (hgen : GeneratorPreservesCompression F.toLinearMap P) :
     (1 - P) * F.toGeneratorDecomp.κ * P = 0 := by
   rw [← one_sub_mul_apply_eq_of_generatorPreservesCompression hP F hgen, mul_sum]
   exact Finset.sum_eq_zero fun j _ ↦ by
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hblock j, Matrix.zero_mul]
+    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc,
+      lindblad_block_of_generatorPreservesCompression hP F hgen j, Matrix.zero_mul]
 
 /-- If the semigroup preserves the compression, then the generator does too.
 This follows from differentiating `(1-P) T_t(PXP) = 0` at `t = 0`. -/
@@ -113,7 +112,7 @@ theorem hasBlockUpperTriangularLindblad_of_hasInvariantCompression
   have hL_block : ∀ j : Fin F.r, (1 - P) * F.L j * P = 0 :=
     lindblad_block_of_generatorPreservesCompression hP F (hL_eq ▸ hgen)
   have hκ_block : (1 - P) * F.toGeneratorDecomp.κ * P = 0 :=
-    kappa_block_of_generatorPreservesCompression hP F (hL_eq ▸ hgen) hL_block
+    kappa_block_of_generatorPreservesCompression hP F (hL_eq ▸ hgen)
   exact ⟨P, F, hP_nt, hL_eq, hL_block, hκ_block⟩
 
 /-! ## (4) → (3): Block-upper-triangular → invariant compression -/

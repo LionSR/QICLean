@@ -19,11 +19,8 @@ step of \cite[Section~8]{OpenAI2026AreaLaw}.
   positive definite on the full configuration space.
 \end{theorem}
 \begin{proof}\leanok
-  Each metric is positive definite. Its inverse is a label observable
-  with reciprocal positive weights. Disjoint subsystems give commuting
-  permutation actions and hence commuting label observables.
-  A product of commuting positive definite matrices is positive
-  definite, as is its square.
+    The metrics and their inverses, which are label observables, are positive definite and commute for disjoint
+    subsystems.
 \end{proof}
 
 Choose a decomposition of the $k$ copies into $m$ good and $r$ bad copies,
@@ -44,15 +41,11 @@ observables of the blocks
   $e^{-aG}\leq\binom{k}{r}^{a}e^{-aG'}$.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{thm:commuting_exponential_order,thm:grouped_label_entropy_bounds}
-  The subgroup dimension bounds give
-  $L^g_S+L^b_S\leq L_S\leq L^g_S+L^b_S+\log\binom{k}{r}I$.
-  Apply the lower bound to $P,F$ and the upper bound to $Y$ to obtain
-  $G'-\log\binom{k}{r}I\leq G$. The whole and subgroup observables
-  in this inequality commute: within one region this follows from
-  centrality, and between the three regions it follows from disjointness.
-  Exponentiating after multiplication by $-a$ gives the result, since
-  $e^{a\log\binom{k}{r}}=\binom{k}{r}^a$.
+    \uses{thm:commuting_exponential_order,thm:grouped_label_entropy_bounds}
+    The subgroup dimension bounds
+    $L^g_S+L^b_S\leq L_S\leq L^g_S+L^b_S+\log\binom{k}{r}I$, from below for $P,F$ and from above for $Y$, give
+    $G'-\log\binom{k}{r}I\leq G$. These commute, within a region by centrality and between regions by
+    disjointness; multiply by $-a$ and exponentiate.
 \end{proof}
 
 \begin{theorem}[Grouped upper bound for the inverse replica metric]
@@ -69,9 +62,7 @@ observables of the blocks
   \end{align}
 \end{theorem}
 \begin{proof}\leanok
-  \uses{thm:replica_metric_whole_inverse,thm:grouped_label_exponential}
-  The whole-space inverse comparison gives the upper bound
-  $(k+2)^Ce^{-2tG}$ with $C$ depending only on $t$ and the fixed local
-  family. Apply the grouped label exponential theorem with $a=2t$
-  and multiply by the nonnegative factor $(k+2)^C$.
+    \uses{thm:replica_metric_whole_inverse,thm:grouped_label_exponential}
+    The whole-space inverse comparison gives $(k+2)^Ce^{-2tG}$ with $C$ depending only on $t$ and the local
+    family. Apply Theorem~\ref{thm:grouped_label_exponential} with $a=2t$.
 \end{proof}

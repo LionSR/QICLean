@@ -83,17 +83,14 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Multiplying the resolution of the identity on both sides by $Q_k$ gives
-    $\sum_j Q_kQ_jQ_k=Q_k$. Each summand is positive semidefinite because
-    $Q_kQ_jQ_k=(Q_jQ_k)^*(Q_jQ_k)$, while the $j=k$ summand is already $Q_k$.
-    Subtracting that term and taking traces gives
+    Multiply $\sum_jQ_j=\Id$ on both sides by $Q_k$, subtract $Q_k$ and take traces:
     \begin{align}
         0
          & =\sum_{j\ne k}\tr((Q_jQ_k)^*(Q_jQ_k))
         =\sum_{j\ne k}\lVert Q_jQ_k\rVert_{\mathrm F}^{2}.
         \notag
     \end{align}
-    Hence $Q_jQ_k=0$ for $j\ne k$, and taking adjoints gives $Q_kQ_j=0$.
+    So $Q_jQ_k=0$ for $j\ne k$.
 \end{proof}
 
 \begin{theorem}[Complement of an orthogonal projection]
@@ -145,16 +142,10 @@
     is injective.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The first two statements are the same equation. For the third, the
-    trace pairing $(M,X)\mapsto\operatorname{tr}(MX)$ on $\MN{n}$ is
-    nondegenerate. If the $A^i$ span $\MN{n}$ and $\operatorname{tr}(A^iX)=0$
-    for all $i$, then $\operatorname{tr}(MX)=0$ for every matrix $M$, and taking
-    the matrix units for $M$ gives $X=0$. Conversely, if the span of the $A^i$
-    is a proper subspace, a nonzero linear functional $\varphi$ vanishes on it;
-    writing $\varphi=\operatorname{tr}(\,\cdot\,X)$ with
-    $X_{ji}=\varphi(E_{ij})$ gives a nonzero $X$ in the kernel of the map.
+\begin{proof}\leanok
+    The first two statements are the same equation. The kernel of the third map is the annihilator of the
+    span of the $A^i$ under the nondegenerate pairing $(M,X)\mapsto\operatorname{tr}(MX)$, and vanishes
+    exactly when the span is $\MN{n}$.
 \end{proof}
 
 \begin{theorem}[Injectivity implies irreducibility]\label{thm:injective_irreducible}

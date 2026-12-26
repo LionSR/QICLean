@@ -102,19 +102,15 @@ pairing.
 \begin{proof}\leanok
     \uses{thm:trace_pairing_adjoint_identity, thm:trace_nondeg,
         thm:mean_ergodic_bounded_orbits}
-    Since $P_T^2=P_T$, the trace-pairing identity gives
-    $(P_T^*)^2=P_T^*$. If $T^*(Y)=Y$, decompose
-    $X-P_T(X)=(T-\Id)(Z)$. Then
+    As $P_T^2=P_T$, $(P_T^*)^2=P_T^*$. If $T^*(Y)=Y$ and $X-P_T(X)=(T-\Id)(Z)$, then
     \begin{align}
         \tr(Y(X-P_T(X)))
-         & =\tr((T^*(Y)-Y)Z)=0.
+         & =\tr((T^*(Y)-Y)Z)=0,
         \notag
     \end{align}
-    Nondegeneracy of the trace pairing gives $P_T^*(Y)=Y$. Conversely,
-    $P_TT=P_T$ gives $T^*P_T^*=P_T^*$, so every fixed point of $P_T^*$ is a
-    fixed point of $T^*$. The range of the idempotent $P_T^*$ is its set of
-    fixed points, which proves (\ref{eq:channel_adjoint_mean_ergodic}).
-    \end{proof}
+    so $P_T^*(Y)=Y$. Conversely, $P_TT=P_T$ gives $T^*P_T^*=P_T^*$. The range of an idempotent is its set of fixed
+    points.
+\end{proof}
 
 
 \section{Weighted traces and idempotent retractions}
@@ -141,7 +137,9 @@ Theorem~\ref{thm:map_mem_multiplicativeDomain_of_idempotent}.
     \label{thm:choi_effros_left}
     \lean{SchwarzMap.choi_effros_left}\leanok
     \uses{def:abstract_fixed_points, def:abstract_schwarz_inequality}
-    Under the same hypotheses, for all $X,Y\in\MN{D}$,
+    Let $E:\MN{D}\to\MN{D}$ be a positive linear map satisfying the Schwarz
+    inequality with $E^2=E$, and suppose that $E^*(\rho)=\rho$ for some
+    $\rho>0$. For all $X,Y\in\MN{D}$,
     $E(E(X)Y)=E(E(X)E(Y))$.
 \end{theorem}
 
@@ -157,7 +155,9 @@ Theorem~\ref{thm:map_mem_multiplicativeDomain_of_idempotent}.
     \label{thm:choi_effros_right}
     \lean{SchwarzMap.choi_effros_right}\leanok
     \uses{def:abstract_fixed_points, def:abstract_schwarz_inequality}
-    Under the same hypotheses, for all $X,Y\in\MN{D}$,
+    Let $E:\MN{D}\to\MN{D}$ be a positive linear map satisfying the Schwarz
+    inequality with $E^2=E$, and suppose that $E^*(\rho)=\rho$ for some
+    $\rho>0$. For all $X,Y\in\MN{D}$,
     $E(XE(Y))=E(E(X)E(Y))$.
 \end{theorem}
 
@@ -173,7 +173,9 @@ Theorem~\ref{thm:map_mem_multiplicativeDomain_of_idempotent}.
     \label{thm:choi_effros_left_eq_right}
     \lean{SchwarzMap.choi_effros_left_eq_right}\leanok
     \uses{def:abstract_fixed_points, def:abstract_schwarz_inequality}
-    Under the same hypotheses, for all $X,Y\in\MN{D}$,
+    Let $E:\MN{D}\to\MN{D}$ be a positive linear map satisfying the Schwarz
+    inequality with $E^2=E$, and suppose that $E^*(\rho)=\rho$ for some
+    $\rho>0$. For all $X,Y\in\MN{D}$,
     $E(E(X)Y)=E(XE(Y))$.
 \end{theorem}
 
@@ -198,28 +200,10 @@ Theorem~\ref{thm:map_mem_multiplicativeDomain_of_idempotent}.
     $U$ on $\C^m$ such that $B=UA$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Let $\mathcal R_A=\operatorname{ran}A$ and
-    $\mathcal R_B=\operatorname{ran}B$. Define
-    $V:\mathcal R_A\to\mathcal R_B$ by $V(Ax)=Bx$. This is well defined:
-    if $Ax=Ay$, then
-    \begin{align}
-        \lVert B(x-y)\rVert^2
-         & =\langle x-y,B^\dagger B(x-y)\rangle
-        =\langle x-y,A^\dagger A(x-y)\rangle
-        =\lVert A(x-y)\rVert^2=0.
-        \notag
-    \end{align}
-    The same calculation, with two vectors and polarization, gives
-    $\langle V(Ax),V(Ay)\rangle=\langle Ax,Ay\rangle$. Thus $V$ is an
-    isometry onto $\mathcal R_B$. In particular,
-    $\dim\mathcal R_A=\dim\mathcal R_B$, so their orthogonal complements
-    in $\C^m$ have equal dimension. Choose a unitary
-    $V^\perp:\mathcal R_A^\perp\to\mathcal R_B^\perp$ and set
-    $U=V\oplus V^\perp$ with respect to the two orthogonal decompositions of
-    $\C^m$. Then $U$ is unitary and $UAx=Bx$ for every $x\in\C^n$; hence
-    $B=UA$.
+\begin{proof}\leanok
+    As $\langle Bx,By\rangle=\langle x,B^\dagger By\rangle=\langle Ax,Ay\rangle$, $V(Ax)=Bx$ is a well defined isometry
+    of $\operatorname{ran}A$ onto $\operatorname{ran}B$. The orthogonal complements in $\C^m$ have equal dimension;
+    extend $V$ by a unitary between them.
 \end{proof}
 
 \begin{theorem}[Unitary completion of an isometric inclusion]
@@ -261,7 +245,7 @@ Theorem~\ref{thm:map_mem_multiplicativeDomain_of_idempotent}.
     \lean{IsPositiveMap.exists_posSemidef_trace_factors_of_finrank_range_eq_one_of_idempotent}
     \leanok
     \uses{def:positive_map}
-    Let $D>0$, and let $T:\MN{D}\to\MN{D}$ be a positive linear map
+    Let $T:\MN{D}\to\MN{D}$ be a positive linear map
     with one-dimensional range and $T^2=T$. There are positive semidefinite
     matrices $L,R\in\MN{D}$ such that
     \begin{tnmath}
@@ -273,12 +257,8 @@ Theorem~\ref{thm:map_mem_multiplicativeDomain_of_idempotent}.
     \uses{thm:positive_map_russo_dye_estimate,
         thm:trace_pairing_adjoint_positive,
         thm:trace_pairing_adjoint_identity}
-    Set $R=T(\Id)$. The positive-map norm estimate shows that $R\ne0$,
-    since otherwise $T=0$. Thus $R\ge0$ and $\tr R>0$. Put
-    $L=(\tr R)^{-1}T^*(\Id)$; positivity of the trace adjoint gives
-    $L\ge0$. Idempotence gives $T(R)=R$. Since the range of $T$ is spanned
-    by $R$, write $T(X)=c_XR$. The trace-pairing identity then gives
-    $\tr(LX)=c_X$, and its specialization to $X=R$ gives $\tr(LR)=1$.
+    By the positive-map norm estimate $R=T(\Id)\ge0$ is nonzero, as $T\neq0$. So $T(X)=c_XR$ and $T(R)=R$. For
+    $L=(\tr R)^{-1}T^*(\Id)\ge0$ the trace pairing gives $\tr(LX)=c_X$, and $\tr(LR)=1$.
 \end{proof}
 
 \section{Support absorption for finite Kraus families}

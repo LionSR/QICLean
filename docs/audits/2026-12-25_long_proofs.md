@@ -365,6 +365,22 @@ A proof leaves the list when its statement changes or when a new general lemma a
   `exists_hasRapidDecay_current` (`Bloch`) and `exists_hasRapidDecay_isChargeTransport_mul`
   (`Additivity`): each checks the hypotheses of one general theorem, one after the other.
 
+## ManyBody/ChargeTransport
+
+- `exists_hasRapidDecay_mul_hallConductance` (`Hall`): an assembly of four existing theorems: the
+  fluctuations at the two boundaries, the flux generator, the transport of a unitary connected to
+  the identity and the index theorem on the torus. Each step is one application, and the long part
+  is the choice of the three rapidly decaying errors and the function that dominates them. That
+  choice depends on the constants of all four theorems at once, and splitting it out would only
+  pass the same dozen quantities to a lemma. The error function itself is already a separate lemma,
+  `hasRapidDecay_hall_error`.
+- `exists_hasRapidDecay_propagatorTransport` (`TorusConnected`, formerly the proof of
+  `exists_hasRapidDecay_regionTransport`): the geometry of the strips, the Duhamel comparison and
+  the current through one boundary are separate lemmas (`section Strips`,
+  `norm_propagator_conj_sub_le`, `norm_propagator_sum_chargeCurrent_sub_le`). What remains is the
+  choice of the exceptional terms of diameter at least `L / 64` and of the rapidly decaying
+  function from the constants of the Lieb--Robinson bound, as in the Hall conductance.
+
 ## Possible small savings, not carried out
 
 - `ManyBody/Hamiltonian/PatchClustering`, `exists_shifted_filter`: a shorter proof changes a

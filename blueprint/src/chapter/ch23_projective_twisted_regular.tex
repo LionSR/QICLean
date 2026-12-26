@@ -128,9 +128,7 @@
 
 \begin{proof}\leanok
     \uses{def:mpug_twisted_regular_matrices}
-    Each matrix is a permutation matrix whose nonzero entries have modulus
-    one.  Distinct columns therefore have disjoint support, while every column
-    has squared norm one.
+    Each is a permutation matrix with nonzero entries of modulus one.
 \end{proof}
 
 \begin{lemma}[A coefficient identity for the circle phase]
@@ -185,13 +183,8 @@
 \begin{proof}\leanok
     \uses{thm:mpug_twisted_regular_multiplication,
         thm:mpug_twisted_regular_unitary, thm:mpug_circle_complex_units_h2}
-    The pointwise inverse $\omega^{-1}$ is again a cocycle, and its pointwise
-    phase is the inverse of the phase $\bar\omega=\omega/|\omega|$ of
-    $\omega$. By Lemma~\ref{thm:mpug_twisted_regular_multiplication}, the
-    twisted left regular matrices $L_g$ of $\omega^{-1}$ satisfy
-    $L_gL_h=\bar\omega(g,h)L_{gh}$, and by
-    Lemma~\ref{thm:mpug_twisted_regular_unitary} they are unitary, hence
-    invertible. Relabelling $G$ by $\{1,\dots,|G|\}$ gives the representation.
-    By Lemma~\ref{thm:mpug_circle_complex_units_h2}, $\bar\omega$ is
-    cohomologous to $\omega$ because $G$ is finite.
+    Put $\bar\omega=\omega/|\omega|$. By Lemmas~\ref{thm:mpug_twisted_regular_multiplication}
+    and~\ref{thm:mpug_twisted_regular_unitary}, the twisted left regular matrices of the cocycle
+    $\omega^{-1}$ are unitary with $L_gL_h=\bar\omega(g,h)L_{gh}$. As $G$ is finite, $\bar\omega\sim\omega$ by
+    Lemma~\ref{thm:mpug_circle_complex_units_h2}.
 \end{proof}

@@ -14,9 +14,8 @@ $\tr(T^*(\rho)X)=\tr(\rho T(X))$.
 \end{theorem}
 
 \begin{proof}\leanok
-    Since $T(\Id)=\Id$, the left Perron theorem at eigenvalue one gives a
-    positive-definite fixed point of $T^*$. Its trace is positive, so division
-    by its trace gives the required stationary state.
+    As $T(\Id)=\Id$, the left Perron theorem at eigenvalue one gives a positive definite fixed point of $T^*$;
+    normalize it.
 \end{proof}
 
 \begin{theorem}[Scalar fixed points of irreducible unital positive maps]
@@ -44,10 +43,8 @@ $\tr(T^*(\rho)X)=\tr(\rho T(X))$.
 
 \begin{proof}\leanok
     \uses{thm:abstract_md_characterization}
-    The Schwarz defect is positive semidefinite and its trace against
-    $\rho$ vanishes by invariance and $|\gamma|=1$. Faithfulness makes the
-    defect zero. Apply the same argument to $X^\dagger$, then use the
-    multiplicative-domain characterization.
+    By invariance and $|\gamma|=1$ the Schwarz defects at $X$ and $X^\dagger$ have trace zero against $\rho>0$, so
+    they vanish. Use the multiplicative-domain characterization.
 \end{proof}
 
 \begin{theorem}[Peripheral unitaries and phase normalization]
@@ -65,11 +62,8 @@ $\tr(T^*(\rho)X)=\tr(\rho T(X))$.
     \uses{thm:schwarz_faithful_adjoint_state,
         thm:schwarz_scalar_fixed_points, thm:schwarz_peripheral_domain,
         thm:schwarz_unitary_powers}
-    For a nonzero $\gamma$-eigenvector $X$, the Schwarz equality makes
-    $X^\dagger X=c\Id$ with $c>0$. Thus $c^{-1/2}X$ is unitary. Its $m$-th
-    power is fixed, hence equals $\alpha\Id$ with $|\alpha|=1$. Choose an
-    $m$-th root $\beta$ of $\alpha^{-1}$. Then $|\beta|=1$ and
-    $(\beta U)^m=\Id$.
+    For a $\gamma$-eigenvector $X\neq0$ the Schwarz equality gives $X^\dagger X=c\Id$, $c>0$, so $U=c^{-1/2}X$ is
+    unitary. $U^m$ is fixed, hence $\alpha\Id$ with $|\alpha|=1$; take $\beta U$ with $\beta^m=\alpha^{-1}$.
 \end{proof}
 
 \begin{theorem}[Powers of peripheral unitaries]
@@ -83,9 +77,7 @@ $\tr(T^*(\rho)X)=\tr(\rho T(X))$.
 
 \begin{proof}\leanok
     \uses{thm:abstract_md_characterization}
-    Unitality and unitarity give equality in the Schwarz inequality at $U$.
-    Right multiplication by $U$ is therefore preserved. Induction on $k$
-    proves the identity, starting from $T(\Id)=\Id$.
+    Equality holds in the Schwarz inequality at $U$, so $T(XU)=T(X)T(U)$. Induct on $k$ from $T(\Id)=\Id$.
 \end{proof}
 
 \begin{theorem}[Peripheral product closure]
@@ -135,13 +127,9 @@ $\tr(T^*(\rho)X)=\tr(\rho T(X))$.
 
 \begin{proof}\leanok
     \uses{thm:peripheral_finite}
-    Choose a nonzero eigenvector for each element of $S$. Distinct
-    eigenvalues give linearly independent vectors, proving the bound.
-    For $\mu\in S$, multiplication by $\mu$ injects the finite set $S$ into
-    itself, hence permutes it. Comparing products gives
-    $\prod_{\nu\in S}\nu=\mu^m\prod_{\nu\in S}\nu$, so $\mu^m=1$.
-    Thus $S$ is contained in the $m$-th roots of unity. Both sets have
-    cardinality $m$, so they coincide.
+    Eigenvectors for distinct eigenvalues are independent, which gives the bound. Multiplication by $\mu\in S$
+    permutes the finite set $S$, so $\prod_{\nu\in S}\nu=\mu^m\prod_{\nu\in S}\nu$ and $\mu^m=1$. There are $m$ such
+    roots, so $S$ contains them all.
 \end{proof}
 
 \begin{theorem}[Peripheral spectrum of irreducible Schwarz maps]
@@ -171,18 +159,13 @@ $\tr(T^*(\rho)X)=\tr(\rho T(X))$.
         thm:schwarz_unitary_powers,
         lem:cyclic_projections_from_peripheral_unitary,
         lem:orthogonal_projection_mul_eq_zero_of_sum_eq_one}
-    The identity is a nonzero fixed point, so $1\in S$. Product closure
-    and finite cyclicity give the canonical generator and
-    $m\leq\dim_{\C}\MN{D}=D^2$. Choose its normalized unitary eigenvector.
-    Its power identities give the Fourier spectral projections, on which $T$ acts as a
-    cycle, for $m=4$
+    As $T(\Id)=\Id$, $1\in S$. Product closure and finite cyclicity give $\gamma$ and $m\leq D^2$. The powers of the
+    normalized unitary eigenvector give the Fourier spectral projections, on which $T$ acts as a cycle, for $m=4$
     \begin{tnmath}
         \[ \diagram{ P_3 & P_2 \\ P_0 & P_1 \\ T \wire (1,2), (2,2) \\ T : right \wire (2,2), (2,1) \\ T : label=above \wire (2,1), (1,1) \\
         T : left \wire (1,1), (1,2) } \]
     \end{tnmath}
-    Orthogonal projections resolving the
-    identity are pairwise orthogonal. Simplicity is
-    Theorem~\ref{thm:schwarz_peripheral_simple}.
+    Simplicity is Theorem~\ref{thm:schwarz_peripheral_simple}.
 \end{proof}
 
 \input{chapter/ch08_spectral_schwarz_covariance}
@@ -205,7 +188,8 @@ Section~\ref{sec:app_spectral_periodicity}.
     by a primitive $m$-th root $\gamma$ with $m>0$, then there are a unitary
     $U$ and orthogonal projections $P_0,\ldots,P_{m-1}$ summing to $\Id$ such
     that $T(U)=\gamma U$, $T(U^k)=\gamma^kU^k$ for every $k\in\N$,
-    $U^m=\Id$, $U=\sum_{k=0}^{m-1}\gamma^kP_k$, and $T(P_{k+1})=P_k$.
+    $U^m=\Id$, $U=\sum_{k=0}^{m-1}\gamma^kP_k$, and $T(P_{k+1})=P_k$, with
+    indices modulo~$m$.
 \end{theorem}
 
 \begin{proof}

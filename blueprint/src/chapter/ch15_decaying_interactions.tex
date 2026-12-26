@@ -38,11 +38,9 @@ radius $r$ has at most $K_G(r+1)^k$ sites.
     $U(t)$.
 \end{theorem}
 \begin{proof}\leanok
-    On intervals of length less than $1/(2\max\lVert G\rVert)$ the integral
-    equation has a solution by contraction, and finitely many such solutions are
-    joined. Uniqueness is Gronwall's inequality. For Hermitian $G$ the derivative
-    of $U^\dagger U$ is $U^\dagger(-iG+iG)U=0$. If $W$ commutes with every $G(t)$,
-    then $WU$ and $UW$ solve the same equation with the same initial value.
+    Solve the integral equation by contraction on intervals shorter than $1/(2\max\lVert G\rVert)$.
+    Uniqueness is Gronwall's inequality. For Hermitian $G$, $(U^\dagger U)'=U^\dagger(-iG+iG)U=0$. If $W$
+    commutes with every $G(t)$, $WU$ and $UW$ solve the same problem.
 \end{proof}
 
 \begin{theorem}[Comparison and commutation of evolutions]
@@ -68,10 +66,8 @@ radius $r$ has at most $K_G(r+1)^k$ sites.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:decaying_unitary_evolution}
-    The derivative of $U^\dagger V$ is $iU^\dagger(H-G)V$, of norm at most
-    $\varepsilon$, which gives the first claim. The second and third are the
-    product rule. For the last, $K=U^\dagger W$ has the generator $U^\dagger HU$ and
-    $K_1K_2$ has the generator $G_1+G_2$, and
+    Here $\lVert(U^\dagger V)'\rVert=\lVert U^\dagger(H-G)V\rVert\le\varepsilon$. The next two claims are the
+    product rule. In the last $K=U^\dagger W$ has generator $U^\dagger HU$ and $K_1K_2$ has $G_1+G_2$, and
     $\lVert W-UK_1K_2\rVert=\lVert K-K_1K_2\rVert$.
 \end{proof}
 
@@ -89,12 +85,10 @@ radius $r$ has at most $K_G(r+1)^k$ sites.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:decaying_unitary_evolution, thm:sites_region_expectation}
-    An operator is supported on $D$ exactly when it commutes with all operators
-    supported on $V\setminus D$, so the first claim is the last statement of
-    Theorem~\ref{thm:decaying_unitary_evolution}. Conjugation by $W$ preserves the
-    operators supported on $D$. The operator $M=E_D(WAW^\dagger)-WE_D(A)W^\dagger$
-    is therefore supported on $D$, and $\Tr(BE_D(A))=\Tr(BA)$ for $B$ supported on
-    $D$ gives $\Tr(M^\dagger M)=0$.
+    Supported on $D$ means commuting with the operators supported on $V\setminus D$; apply
+    Theorem~\ref{thm:decaying_unitary_evolution}. Conjugation by $W$ preserves supports, so
+    $M=E_D(WAW^\dagger)-WE_D(A)W^\dagger$ is supported on $D$, and $\Tr(BE_D(A))=\Tr(BA)$ for such $B$
+    gives $\Tr(M^\dagger M)=0$.
 \end{proof}
 
 \section{Decay functions}
@@ -149,15 +143,14 @@ radius $r$ has at most $K_G(r+1)^k$ sites.
     with constants $N$ and $C$ for all $c\ge0$ and $0<\alpha\le1$.
 \end{theorem}
 \begin{proof}\leanok
-    The sum over the sites is at most $\sum_r|K_G|(r+1)^{-2}\le2|K_G|$. Since
-    $(r+s)^\alpha\le r^\alpha+s^\alpha$, the exponential factors satisfy
-    $e^{-cr^\alpha}e^{-cs^\alpha}\le e^{-ct^\alpha}$ for $t\le r+s$. For the
-    polynomial factors, $t+1\le2\max(r+1,s+1)$ gives
+    The sum over the sites is at most $\sum_r|K_G|(r+1)^{-2}\le2|K_G|$. For $t\le r+s$,
+    $(r+s)^\alpha\le r^\alpha+s^\alpha$ gives $e^{-cr^\alpha}e^{-cs^\alpha}\le e^{-ct^\alpha}$, and
+    $t+1\le2\max(r+1,s+1)$ gives
     \begin{align}
         \frac1{(r+1)^{k+2}(s+1)^{k+2}}\le\frac{2^{k+2}}{(t+1)^{k+2}}
-        \Bigl(\frac1{(r+1)^{k+2}}+\frac1{(s+1)^{k+2}}\Bigr), \notag
+        \Bigl(\frac1{(r+1)^{k+2}}+\frac1{(s+1)^{k+2}}\Bigr). \notag
     \end{align}
-    and the sum over the intermediate site is bounded as before.
+    Sum over the intermediate site as before.
 \end{proof}
 
 \begin{theorem}[Transformations of decay functions]
@@ -193,12 +186,9 @@ radius $r$ has at most $K_G(r+1)^k$ sites.
     \cite{gap:nsy19_decay_functions}.
 \end{theorem}
 \begin{proof}\leanok
-    The first statement follows from $g(r)\le g(s)+g(t)$ for $r\le s+t$ and the triangle
-    inequality, and the second is immediate. The third and the fourth are cases of the
-    second. A ball of radius $r$ contributes at least $F(r)$ for each of its sites to
-    the sum over all sites. For the last statement, convexity gives
-    $(1+\varepsilon r)^p\le2^{p-1}((1+\varepsilon s)^p+(1+\varepsilon t)^p)$ for
-    $r\le s+t$.
+    The first statement is $g(r)\le g(s)+g(t)$ for $r\le s+t$; the third and fourth are cases of the second.
+    Each site of a ball of radius $r$ adds at least $F(r)$ to the sum. The last is, by convexity,
+    $(1+\varepsilon r)^p\le2^{p-1}((1+\varepsilon s)^p+(1+\varepsilon t)^p)$ for $r\le s+t$.
 \end{proof}
 
 \begin{lemma}[The exponential alone]
@@ -268,11 +258,9 @@ radius $r$ has at most $K_G(r+1)^k$ sites.
     These are the basic interaction bounds of~\cite{NachtergaeleSimsYoung2019}.
 \end{theorem}
 \begin{proof}\leanok
-    Each term that meets the two regions is counted at least once in the sum over the
-    pairs of its sites. In the fourth statement a term of diameter $n$ lies in the ball of
-    radius $n$ about $x$ and contains two sites of this ball at the distance $n$. In the
-    last one a region with $x,y\in N_{n+1}(T_i)$ contains sites $w$ and $z$ within $n+1$ of
-    $x$ and $y$, and $d(w,z)\ge d(x,y)-2l$ for $n<l$.
+    A term that meets both regions is counted at a pair of its sites. In the fourth statement a term of
+    diameter $n$ lies in the ball of radius $n$ about $x$ and has two sites at distance $n$. In the last,
+    sites $w,z\in T_i$ within $n+1$ of $x,y$ have $d(w,z)\ge d(x,y)-2l$ for $n<l$.
 \end{proof}
 
 \begin{lemma}[Tail sums]
@@ -314,15 +302,13 @@ radius $r$ has at most $K_G(r+1)^k$ sites.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:stretched_decay_tail}
-    Two sites $x$ and $y$ of $N_r(S_i)$ have distance at most $2r+R$, so
+    Sites $x$ and $y$ of $N_r(S_i)$ have distance at most $2r+R$, so
     \begin{align}
         e^{-cr^\alpha}\le e^{c'R^\alpha}e^{-c'd(x,y)^\alpha}
         e^{-(c-2^\alpha c')r^\alpha}. \notag
     \end{align}
-    The weights $w_i$ with $x\in N_r(S_i)$
-    sum to at most $J|N_r(x)|$, which is polynomial in $r$, and the last factor
-    makes the sum over $r$ finite. The loss $2^\alpha$ in the rate comes from pairs
-    of sites on opposite sides of a ball.
+    The $w_i$ with $x\in N_r(S_i)$ sum to at most $J|N_r(x)|$, polynomial in $r$; the last factor makes the
+    sum over $r$ finite.
 \end{proof}
 
 \section{Propagation}
@@ -361,9 +347,8 @@ $\mathcal F(D)$ is generated by all its modes.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:decaying_propagation_boundaries}
-    This is Theorem~\ref{thm:decaying_propagation_boundaries} for a constant rate, with the sums
-    over the boundaries replaced by the sums over the regions. Rescaling the time and changing the sign of the interaction gives the
-    bound for all real times.
+    Take a constant rate in Theorem~\ref{thm:decaying_propagation_boundaries}, whose sums are smaller, and
+    rescale the time; for $t<0$ change the sign of the interaction.
 \end{proof}
 
 \begin{definition}[Boundary of a region for an interaction]
@@ -404,18 +389,17 @@ $\mathcal F(D)$ is generated by all its modes.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:decaying_unitary_evolution}
-    Remove from the evolution of $A$ the terms with support in $Y$; their evolution preserves
-    $\mathcal A(Y)$ and the norm. This gives, for the largest commutator $C_Y(t)$ of the
-    evolved operators of norm one in $\mathcal A(Y)$ with $B$,
+    Terms supported in $Y$ preserve $\mathcal A(Y)$ and the norm, so the largest commutator $C_Y(t)$ with
+    $B$ of evolved operators of norm one in $\mathcal A(Y)$ satisfies
     \begin{align}
         C_Y(t)\le C_Y(0)+2\sum_{T_i\cap Y\ne\emptyset,\ T_i\not\subseteq Y}
-        \int_0^t\beta_i(s)\,C_{T_i}(s)\,ds. \notag
+        \int_0^t\beta_i(s)\,C_{T_i}(s)\,ds, \notag
     \end{align}
-    Every term in the sum has at least two sites. With $E(t)=(e^{2C\int_0^tb}-1)/C$ the function
-    $2\lVert B\rVert E(t)\sum_{x\in\partial D}\sum_{y\in\partial Z}F(d(x,y))$, increased by
-    $2\lVert B\rVert$ for the regions $D$ that meet $Z$, satisfies the reversed inequalities by
-    (\ref{eq:decay_bound}) and (\ref{eq:decay_convolution}), so it bounds the solution. The
-    propagator from $s$ to $t$ is that of the interaction $(t-s)\Phi(s+r(t-s))$, $r\in[0,1]$.
+    where all $\lvert T_i\rvert\geq2$. With $E(t)=(e^{2C\int_0^tb}-1)/C$,
+    $2\lVert B\rVert E(t)\sum_{x\in\partial D}\sum_{y\in\partial Z}F(d(x,y))$, plus $2\lVert B\rVert$ if
+    $D\cap Z\ne\emptyset$, satisfies the reversed inequalities by (\ref{eq:decay_bound}) and
+    (\ref{eq:decay_convolution}), so it is a bound. From $s$ to $t$ use $(t-s)\Phi(s+r(t-s))$,
+    $r\in[0,1]$.
 \end{proof}
 
 \begin{theorem}[Difference of two evolutions]
@@ -445,12 +429,11 @@ $\mathcal F(D)$ is generated by all its modes.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:decaying_propagation_boundaries, thm:decay_bound_sums}
-    The derivative of $r\mapsto U(r,s)^\dagger W(t,r)^\dagger AW(t,r)U(r,s)$ has the norm of the
-    commutator of $W(t,r)^\dagger AW(t,r)$ with the difference of the Hamiltonians at $r$. The terms
-    of the difference that meet $S$ contribute at most $2\lVert A\rVert d(r)\sum F$ by the second
-    statement of Theorem~\ref{thm:decay_bound_sums}. For the others
-    (\ref{eq:decaying_propagation_boundaries}) and the third statement with
-    $F_1=F_{12}=F$ give $2\lVert A\rVert(e^{2C|\int_r^tb|}-1)d(r)\sum F$.
+    The derivative of $r\mapsto U(r,s)^\dagger W(t,r)^\dagger AW(t,r)U(r,s)$ has the norm of the commutator
+    of $W(t,r)^\dagger AW(t,r)$ with the difference of the Hamiltonians. Terms meeting $S$ contribute at most
+    $2\lVert A\rVert d(r)\sum F$ (Theorem~\ref{thm:decay_bound_sums}(2)), others
+    $2\lVert A\rVert(e^{2C|\int_r^tb|}-1)d(r)\sum F$ by (\ref{eq:decaying_propagation_boundaries}) and part~3
+    with $F_1=F_{12}=F$.
 \end{proof}
 
 \begin{theorem}[Localization of the evolution]
@@ -482,11 +465,9 @@ $\mathcal F(D)$ is generated by all its modes.
 \begin{proof}\leanok
     \uses{thm:decaying_propagation, thm:stretched_decay_function,
         lem:stretched_decay_tail}
-    The error of the expectation is at most the sum over $y\notin D$ of the
-    largest norm of the commutator with a unitary of $\mathcal F(\{y\})$, and
-    (\ref{eq:decaying_propagation}) bounds each. For the second claim,
-    $C^{-1}(e^{2bCt}-1)\le2be^{2b_1C}$, and the sums over $y\notin N_l(S)$ are
-    bounded by Lemma~\ref{lem:stretched_decay_tail}.
+    The error is at most the sum over $y\notin D$ of commutators with unitaries of $\mathcal F(\{y\})$,
+    bounded by (\ref{eq:decaying_propagation}). Use $C^{-1}(e^{2bCt}-1)\le2be^{2b_1C}$ and
+    Lemma~\ref{lem:stretched_decay_tail}.
 \end{proof}
 
 \begin{theorem}[Localization for power decay]
@@ -578,9 +559,8 @@ $\mathcal F(D)$ is generated by all its modes.
     \uses{thm:decaying_localization_all_times, thm:spectral_flow_kernel_decay,
         thm:spectral_kernel_decay}
     For $|t|\le cl^\alpha/(2v)$ the bound (\ref{eq:decaying_velocity}) is at most
-    $\lVert A\rVert|S|C'e^{-cl^\alpha/2}$. For larger $|t|$ the integrand has norm at most
-    $2\lVert A\rVert|f(t)|$, and the tail of $f$ is an exponential in
-    $(cl^\alpha)^\beta$. The two kernels have the required decay.
+    $\lVert A\rVert|S|C'e^{-cl^\alpha/2}$. Beyond, the integrand is at most $2\lVert A\rVert|f(t)|$, and
+    the tail of $f$, as of the two kernels, is an exponential in $(cl^\alpha)^\beta$.
 \end{proof}
 
 \section{Cutting an evolution along a region}
@@ -630,9 +610,8 @@ Section~\ref{sec:decaying_propagation}, and $J$ is a region.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:decaying_unitary_evolution, lem:decaying_support_symmetry}
-    The four generators are continuous and Hermitian and have the stated supports.
-    If a product unitary $W$ commutes with all terms, it commutes with $U_0$ and
-    $U_0^\dagger$, and so with the generators in (\ref{eq:cut_factor}).
+    Product unitaries that commute with all terms commute with $U_0$, and so with the generators
+    (\ref{eq:cut_factor}), which are continuous and Hermitian with these supports.
 \end{proof}
 
 \begin{theorem}[The factor of the crossing terms]
@@ -681,15 +660,11 @@ Section~\ref{sec:decaying_propagation}, and $J$ is a region.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:stretched_decay_tail}
-    A shortest path from $x$ to $y$ uses an edge between $J$ and $J^c$, which gives
-    the first part. For the second, a site $x$ of the support outside both
-    neighbourhoods and a site $y$ of the support on the other side of $J$ have a
-    $z\in D$ with $m<d(x,z)\le d(x,y)$. If there is no such site, the support has a
-    site $x\in N_m(D_1)$ and a site $y\in N_m(D_2)$, and $d(x,y)>m$ because
-    $N_{2m}(D_1)$ and $N_m(D_2)$ are disjoint. The third part is
-    (\ref{eq:decay_bound}) summed over $z$, $x$ and $y$. In the last part the sum over
-    $y$ is at most $2|K_G|e^{-c\max(d(x,z),m)^\alpha}$, and
-    $e^{-(c-c')d(x,z)^\alpha}$ is summable over $x$.
+    A shortest path from $x$ to $y$ uses an edge between $J$ and $J^c$. So if the support has $x$ outside both
+    neighbourhoods and $y$ across $J$, then $m<d(x,z)\le d(x,y)$ for some $z\in D$. Otherwise it has
+    $x\in N_m(D_1)$ and $y\in N_m(D_2)$, and $d(x,y)>m$ as $N_{2m}(D_1)\cap N_m(D_2)=\emptyset$. The third part
+    sums (\ref{eq:decay_bound}). In the last the sum over $y$ is at most
+    $2|K_G|e^{-c\max(d(x,z),m)^\alpha}$, and $e^{-(c-c')d(x,z)^\alpha}$ is summable.
 \end{proof}
 
 \begin{lemma}[Localization of the evolved crossing terms]
@@ -710,9 +685,8 @@ Section~\ref{sec:decaying_propagation}, and $J$ is a region.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:decaying_localization}
-    Sum the first bound of Theorem~\ref{thm:decaying_localization} over $i\in P$ and
-    exchange the sums over $i$ and $x\in T_i$. The weights of the terms containing $x$
-    sum to at most $bF(0)$.
+    Sum Theorem~\ref{thm:decaying_localization} over $i\in P$; the weights of the terms containing $x$ sum
+    to at most $bF(0)$.
 \end{proof}
 
 \begin{theorem}[Factorization across a cut]
@@ -741,18 +715,13 @@ Section~\ref{sec:decaying_propagation}, and $J$ is a region.
         thm:cut_interaction_picture, lem:cut_boundary_weight,
         lem:cut_term_localization, thm:stretched_decay_function,
         lem:stretched_decay_tail}
-    Let $m=\lfloor l/2\rfloor$. By Theorem~\ref{thm:decaying_evolution_comparison} the
-    left side is at most the largest norm of
-    $U_0^\dagger H_\partial U_0-\sum_jE_{Z_j}(U_0^\dagger H_{P_j}U_0)$. The sets $P_1$
-    and $P_2$ are disjoint, and by Lemma~\ref{lem:cut_boundary_weight} the crossing
-    terms outside $P_1\cup P_2$ have norm at most
-    $b(|D_1|+|D_2|)Me^{-2^\alpha c'm^\alpha}$. The operator $U_0$ is the propagator
-    of the terms that do not cross $J$, which have the same decay bound. By
-    Lemma~\ref{lem:cut_term_localization} with $N=N_m(D_j)$, the error of the $j$th
-    expectation is at most a constant times
-    $b|D_j|(m+1)^{k+1}e^{-cm^\alpha}$, since the sites of $N_m(D_j)$ have distance
-    greater than $m$ from the complement of $Z_j$. The power of $m$ is absorbed in the
-    rate $2^\alpha c'<c$, and $l^\alpha\le2^\alpha m^\alpha+1$.
+    Let $m=\lfloor l/2\rfloor$. By Theorem~\ref{thm:decaying_evolution_comparison} the left side is at
+    most the largest norm of $U_0^\dagger H_\partial U_0-\sum_jE_{Z_j}(U_0^\dagger H_{P_j}U_0)$. The
+    crossing terms outside the disjoint $P_1$, $P_2$ have norm at most
+    $b(|D_1|+|D_2|)Me^{-2^\alpha c'm^\alpha}$ (Lemma~\ref{lem:cut_boundary_weight}). As $N_m(D_j)$ is farther
+    than $m$ from the complement of $Z_j$, by Lemma~\ref{lem:cut_term_localization} the $j$th expectation
+    costs a constant times $b|D_j|(m+1)^{k+1}e^{-cm^\alpha}$. Finally $2^\alpha c'<c$ and
+    $l^\alpha\le2^\alpha m^\alpha+1$.
 \end{proof}
 
 \begin{theorem}[Conjugation by the uncut factor]
@@ -804,8 +773,6 @@ Section~\ref{sec:decaying_propagation}, and $J$ is a region.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:cut_factorization}
-    A sphere of the cycle graph has at most two sites. An edge between the arc and its
-    complement has $a$ or $a'$ as its endpoint in the arc. The conditions on $a$ and
-    $a'$ make the balls of radius $l$ around them disjoint, so
-    Theorem~\ref{thm:cut_factorization} applies with $D_1=\{a\}$ and $D_2=\{a'\}$.
+    Spheres have at most two sites, the crossing edges end in $a$ or $a'$, and $N_l(a)$, $N_l(a')$ are
+    disjoint. Use Theorem~\ref{thm:cut_factorization} with $D_1=\{a\}$, $D_2=\{a'\}$.
 \end{proof}

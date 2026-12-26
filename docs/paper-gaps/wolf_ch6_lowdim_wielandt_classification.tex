@@ -43,12 +43,11 @@ the exceptional type yields a channel with degenerate peripheral spectral
 radius \cite[Chapter~6]{Wolf2012Quantum}. The lecture notes do not contain the
 classification or the two obstruction arguments.
 
-Fasoli's classification of nilpotent linear spaces is a relevant external
-source \cite{Fasoli1997Classification}. The exact chain of results required
-for Wolf's low-dimensional corollary must nevertheless be reconstructed and
-checked.
+Fasoli classifies nilpotent linear spaces \cite{Fasoli1997Classification}. The
+arguments below prove the parts needed for Wolf's low-dimensional corollary
+directly.
 
-\section{Formalized part}
+\section{Dimension two and the square-zero branch}
 
 The dimension-two classification is complete.
 \leanid{QICLean.finrank\_le\_one\_of\_isNilpotent\_submodule\_fin\_two}
@@ -65,10 +64,8 @@ For $d=3$,
 \leanid{QICLean.exists\_common\_ker\_of\_forall\_sq\_eq\_zero} proves the
 square-zero branch, and
 \leanid{Kraus.exists\_mem\_wordSpan\_one\_sq\_ne\_zero\_fin\_three} excludes
-that branch for a trace-preserving family. The remaining
-nilpotency-index-three branch is not formalized. It includes both the
-exceptional similarity type and the proof that this type obstructs
-primitivity.
+that branch for a trace-preserving family. The branch of nilpotency index
+three, which contains the exceptional type, is treated in the next section.
 
 \section{The dimension-three classification}
 

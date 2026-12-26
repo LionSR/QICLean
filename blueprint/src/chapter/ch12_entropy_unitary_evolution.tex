@@ -30,46 +30,21 @@ evolution argument used in \cite{OpenAI2026PolynomialPEPS},
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    Fix a starting time $s\in\R$ and an initial matrix $X_0$.
-    Set $\rho=\|X_0\|+1$, $L=2(M+1)\rho$, and
-    $\delta=(2(M+1))^{-1}>0$.
-    The time-dependent vector field $f_s(r,X)=A(s+r)X$ is continuous
-    in $r$ and is $M$-Lipschitz in $X$, since
+    For $s\in\R$ the field $f_s(r,X)=A(s+r)X$ is continuous in $r$ and
     \begin{align}
         \|f_s(r,X)-f_s(r,Y)\|
             &\le\|A(s+r)\|\,\|X-Y\|\le M\|X-Y\|.
         \label{eq:matrix_evolution_lipschitz}
     \end{align}
-    If $\|X-X_0\|\le\rho$, then
-    $\|X\|\le\rho+\|X_0\|\le2\rho$, so
+    Set $\rho=\|X_0\|+1$, $L=2(M+1)\rho$ and $\delta=(2(M+1))^{-1}$. On $\|X-X_0\|\le\rho$
     \begin{align}
         \|f_s(r,X)\|&\le2M\rho\le L,
         \label{eq:matrix_evolution_lifespan}\\
-        L\delta&=\rho.\notag
+        L\delta&=\rho,\notag
     \end{align}
-    Picard--Lindel\"of on $[-\delta,\delta]$ therefore gives a local
-    solution $W$ with $W(0)=X_0$ and
-    $W^{\prime}(r)=A(s+r)W(r)$ for $|r|<\delta$.
-    The lifespan $\delta$ is independent of both $s$ and $X_0$.
-
-    On the real vector space $\R\times\mathcal M$, consider the
-    continuously differentiable autonomous vector field
-    $F(s,X)=(1,A(s)X)$. For every $(s,X_0)$ the curve
-    $r\mapsto(s+r,W(r))$ solves this autonomous equation on the same
-    interval $(-\delta,\delta)$.
-    Local uniqueness identifies overlapping integral curves, and
-    the common positive lifespan extends an integral curve past any
-    finite endpoint in either direction. This gives a global
-    integral curve $\gamma=(a,U)$ through $(0,X_0)$.
-    Its coordinates satisfy
-    \begin{align}
-        a^{\prime}(t)&=1, & a(0)&=0,
-        \label{eq:matrix_evolution_autonomous}\\
-        U^{\prime}(t)&=A(a(t))U(t), & U(0)&=X_0.\notag
-    \end{align}
-    The function $a(t)-t$ has zero derivative and vanishes at zero, so
-    $a(t)=t$. Substitution in~(\ref{eq:matrix_evolution_autonomous})
-    proves~(\ref{eq:matrix_evolution_ode}).
+    so Picard--Lindel\"of gives $W$ with $W(0)=X_0$ and $W^{\prime}(r)=A(s+r)W(r)$ for $|r|<\delta$. As
+    $\delta$ does not depend on $s$ and $X_0$, solutions extend, by local uniqueness, past every finite
+    endpoint.
 \end{proof}
 
 \begin{theorem}[Derivative of the relative evolution]
@@ -183,12 +158,8 @@ evolution argument used in \cite{OpenAI2026PolynomialPEPS},
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:relative_evolution_derivative}
-    Differentiability makes $U,V$ continuous. Thus the integrand in
-    (\ref{eq:unitary_evolution_duhamel}) is continuous and integrable
-    on $J_t$. Apply the fundamental theorem of calculus to
-    (\ref{eq:unitary_evolution_relative}) and use
-    $U(0)^\dagger V(0)=I$. The oriented integral gives the same
-    identity when $t<0$.
+    Integrate (\ref{eq:unitary_evolution_relative}), whose right side is continuous, from $0$ to $t$, with
+    $U(0)^\dagger V(0)=I$.
 \end{proof}
 
 \begin{theorem}[Duhamel estimate in operator norm]
@@ -209,19 +180,14 @@ evolution argument used in \cite{OpenAI2026PolynomialPEPS},
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:unitary_evolution_preserved, thm:unitary_evolution_duhamel}
-    Theorem~\ref{thm:unitary_evolution_preserved} makes both paths
-    unitary. Left and right multiplication by a unitary preserve the
-    Euclidean operator norm, including when $n$ is empty. Therefore
+    Both paths are unitary by Theorem~\ref{thm:unitary_evolution_preserved}, so
     \begin{align}
         \|U(t)-V(t)\|&=\|U(t)^\dagger V(t)-I\|,
         \label{eq:unitary_evolution_norm_invariance}\\
         \|U(s)^\dagger i(H(s)-G(s))V(s)\|
             &=\|G(s)-H(s)\|.\notag
     \end{align}
-    Substitute (\ref{eq:unitary_evolution_duhamel}) and apply the norm
-    bound for an oriented integral. The identities in
-    (\ref{eq:unitary_evolution_norm_invariance}) give
-    (\ref{eq:unitary_evolution_norm}).
+    Insert (\ref{eq:unitary_evolution_duhamel}) and bound the oriented integral.
 \end{proof}
 
 \begin{theorem}[Uniform generator error on the time interval]
@@ -266,15 +232,9 @@ evolution argument used in \cite{OpenAI2026PolynomialPEPS},
 \begin{proof}\leanok
     \uses{thm:matrix_evolution_exists, thm:unitary_evolution_preserved,
         thm:unitary_evolution_error}
-    The coefficient $A(t)=iG(t)$ is continuously differentiable and
-    satisfies $\|A(t)\|=\|G(t)\|\le M$.
-    Theorem~\ref{thm:matrix_evolution_exists}, with $X_0=I$, constructs
-    a global solution $U$. Theorem~\ref{thm:unitary_evolution_preserved}
-    proves its unitarity.
-    If $V$ is any other solution with $V(0)=I$, apply
-    Theorem~\ref{thm:unitary_evolution_error} to $V,U$ with the same
-    generator on both sides and $\varepsilon=0$. For every $t\in\R$,
-    $\|V(t)-U(t)\|\le0$, hence $V(t)=U(t)$ and $V=U$.
+    Since $\|iG(t)\|\le M$, Theorem~\ref{thm:matrix_evolution_exists} with $X_0=I$ gives $U$, which is
+    unitary by Theorem~\ref{thm:unitary_evolution_preserved}. For uniqueness, apply
+    Theorem~\ref{thm:unitary_evolution_error} to $V,U$ with the same generator and $\varepsilon=0$.
 \end{proof}
 
 \section{Projected interaction-picture generators}
@@ -312,12 +272,8 @@ norm. The map $P$ below is complex linear; it need not be idempotent.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:projected_generator}
-    The matrix exponential is real analytic. Composing it with the
-    real-linear map $t\mapsto itH$ gives the first assertion.
-    Matrix multiplication is continuous bilinear, and every linear map
-    on the finite-dimensional space $\mathcal M$ is continuous.
-    Composing $t\mapsto e^{itH}Be^{-itH}$ with $P$ proves the second
-    assertion for each $k$.
+    Compose the real analytic matrix exponential with the linear map $t\mapsto itH$, then with matrix
+    multiplication, which is bilinear, and with the linear map $P$.
 \end{proof}
 
 \begin{theorem}[Hermiticity of the projected generator]
@@ -384,13 +340,10 @@ norm. The map $P$ below is complex linear; it need not be idempotent.
 \begin{proof}\leanok
     \uses{thm:projected_generator_smooth,
         thm:projected_generator_hermitian, thm:unitary_evolution_unique}
-    Theorems~\ref{thm:projected_generator_smooth} and
-    \ref{thm:projected_generator_hermitian} give continuous
-    differentiability and pointwise Hermiticity of $G_{P,H,B}$. A linear map
-    on a finite-dimensional space is bounded, so there is $c\ge0$ with
-    $\|P(X)\|\le c\|X\|$ for all $X$. Since $e^{\pm itH}$ are unitary,
-    $\|G_{P,H,B}(t)\|\le c\|B\|$ for every $t$.
-    Apply Theorem~\ref{thm:unitary_evolution_unique} with $M=c\|B\|$.
+    By Theorems~\ref{thm:projected_generator_smooth} and~\ref{thm:projected_generator_hermitian}
+    $G_{P,H,B}$ is continuously differentiable and Hermitian. If $\|P(X)\|\le c\|X\|$ for all $X$, then
+    $\|G_{P,H,B}(t)\|\le c\|B\|$, as $e^{\pm itH}$ is unitary. Apply
+    Theorem~\ref{thm:unitary_evolution_unique} with $M=c\|B\|$.
 \end{proof}
 
 \begin{theorem}[Generator of the explicit interaction-picture product]
@@ -452,20 +405,11 @@ norm. The map $P$ below is complex linear; it need not be idempotent.
     \uses{thm:projected_unitary_evolution,
         thm:projected_generator_smooth, thm:projected_generator_hermitian,
         thm:interaction_picture_derivative, thm:unitary_evolution_error}
-    Since $H^{\prime}-H$ is Hermitian,
-    Theorem~\ref{thm:projected_unitary_evolution} constructs $U$ with
-    the initial value, differential equation, unitarity, and uniqueness
-    in the statement. This choice of $U$ depends only on $P,H^{\prime},H$.
-
-    Fix $t,\varepsilon\in\R$ and the stated bound on $J_t$.
-    Theorems~\ref{thm:projected_generator_smooth} and
-    \ref{thm:projected_generator_hermitian}, applied with $P$ and with
-    the identity map, show that $G_P$ and $G$ are continuous and
-    Hermitian at every time. Theorem~\ref{thm:interaction_picture_derivative}
-    gives $V^{\prime}=iGV$, and $V(0)=e^0e^0=I$.
-    Apply Theorem~\ref{thm:unitary_evolution_error} to $V,U$ and
-    their generators $G,G_P$. This proves
-    (\ref{eq:projected_comparison_error}) for the already chosen $U$.
+    Theorem~\ref{thm:projected_unitary_evolution} gives $U$, which depends only on $P,H^{\prime},H$. By
+    Theorems~\ref{thm:projected_generator_smooth} and~\ref{thm:projected_generator_hermitian}, for $P$ and
+    for the identity map, $G_P$ and $G$ are continuous and Hermitian. As $V^{\prime}=iGV$ by
+    Theorem~\ref{thm:interaction_picture_derivative}, Theorem~\ref{thm:unitary_evolution_error} for $V,U$
+    gives (\ref{eq:projected_comparison_error}).
 \end{proof}
 
 \begin{theorem}[Ordered products of commuting evolutions]
@@ -478,9 +422,7 @@ norm. The map $P$ below is complex linear; it need not be idempotent.
     $i\bigl(\sum_jG_j(t)\bigr)U_1(t)\cdots U_m(t)$ at $t$.
 \end{theorem}
 \begin{proof}\leanok
-    By induction on $m$, with the product rule: the derivative of
-    $U_1\cdot(U_2\cdots U_m)$ is
-    $iG_1U_1(U_2\cdots U_m)+U_1\,i\bigl(\sum_{k\ge2}G_k\bigr)(U_2\cdots U_m)$,
-    and $U_1$ commutes with $\sum_{k\ge2}G_k$. This is the product rule of the
-    block-evolution argument of~\cite{Osborne2006Efficient}.
+    Use induction on $m$, as in~\cite{Osborne2006Efficient}: the derivative of $U_1\cdot(U_2\cdots U_m)$
+    is $iG_1U_1(U_2\cdots U_m)+U_1\,i\bigl(\sum_{k\ge2}G_k\bigr)(U_2\cdots U_m)$, and $U_1$ commutes with
+    $\sum_{k\ge2}G_k$.
 \end{proof}

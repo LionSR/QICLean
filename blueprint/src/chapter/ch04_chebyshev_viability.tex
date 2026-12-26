@@ -57,15 +57,9 @@ of the unsquared filter is not required
 \begin{proof}\leanok
     \uses{thm:chebyshev_spectral_projector, thm:spectral_projector_contract,
         thm:viable_tensor_decomposition}
-    Choose the normalized real Chebyshev polynomial $Q$ of degree $k$ and
-    regard it as a complex polynomial. Then $Q(H)$ is a spectral projector
-    with parameter~(\ref{eq:cheb_viable_error}), and the closed spectral gap
-    gives invariance of $G$ and $G^\perp$, expansion on $G$ and contraction on
-    $G^\perp$. Polynomial evaluation commutes with the matrix action on
-    Euclidean space and with conjugation by $T$, so $Q(H)=TQ(H_0)T^{-1}$ has
-    the tensor decomposition~(\ref{eq:cheb_viable_family}). Error reduction
-    from this decomposition gives~(\ref{eq:cheb_viable_dimension})
-    and~(\ref{eq:cheb_viable_conclusion}).
+    For the normalized Chebyshev polynomial $Q$ of degree $k$, $Q(H)=TQ(H_0)T^{-1}$ is a spectral projector
+    with parameter~(\ref{eq:cheb_viable_error}) that expands on $G$ and contracts on $G^\perp$. Error
+    reduction applies to its decomposition~(\ref{eq:cheb_viable_family}).
 \end{proof}
 
 \begin{lemma}[Actual powers and ordered tensor words]
@@ -96,18 +90,14 @@ of the unsquared filter is not required
     The empty word and the empty alphabet are included.
 \end{lemma}
 \begin{proof}\leanok
-    In a common eigenbasis $Kb_j=k_jb_j$, one has $K^ab_j=k_j^ab_j$.
-    The line between $A$ and $B$ is the sum over $i\in I$, and $a$ of them
-    are the sum over $w\in I^a$:
+    In the common eigenbasis $K^ab_j=k_j^ab_j$, and
     \begin{tnmath}
         \begin{equation}
             K^a = \tn{ A : right=w_1 & B \\ \vdots & \vdots \\ A : right=w_a & B } = \sum_{w\in I^a}A_w\otimes B_w .
             \label{eq:operator_word_power_expansion}
         \end{equation}
     \end{tnmath}
-    Applying error reduction
-    to (\ref{eq:operator_word_power_expansion}) gives
-    (\ref{eq:operator_word_power_improvement}).
+    Apply error reduction to this decomposition.
 \end{proof}
 
 \begin{theorem}[One polynomial family for every filter power]
@@ -146,16 +136,11 @@ of the unsquared filter is not required
 \begin{proof}\leanok
     \uses{thm:canonical_isometric_spectral_data,thm:chebyshev_spectral_projector,
         thm:spectral_projector_contract,thm:spectral_operator_word_powers}
-    Transfer the low spectral spaces to an orthonormal eigenbasis of
-    $TBT^{-1}$. The equality $G_{\eta_0}=G_{\eta_1}$ gives the closed spectral
-    gap and the norm bound gives the upper spectral endpoint. Let $K$ be the
-    Chebyshev polynomial of degree $k$ evaluated at $TBT^{-1}$; its tensor
-    factors come from~(\ref{eq:cluster_polynomial_family}). Now use
-    (\ref{eq:operator_word_power_improvement}); the number of words is
-    $N^a\le C^a$. This is the finite-dimensional composition of the spectral
-    filter and error-reduction steps
-    of~\cite[Theorem 4.2 and Lemma 2.9]{Arad2016RigorousRG}; the boundary
-    convention is recorded in~\cite{gap:alvv16_spectral_projector_boundary}.
+    Let $K$ be the Chebyshev polynomial of degree $k$ at $TBT^{-1}$, with the tensor factors
+    of~(\ref{eq:cluster_polynomial_family}), for the gap $G_{\eta_0}=G_{\eta_1}$ and the endpoint
+    $\|B\|\le U$. Use (\ref{eq:operator_word_power_improvement}) with $N^a\le C^a$ words. These are the steps
+    of~\cite[Theorem 4.2 and Lemma 2.9]{Arad2016RigorousRG}, with the boundary convention
+    of~\cite{gap:alvv16_spectral_projector_boundary}.
 \end{proof}
 
 \begin{lemma}[A polynomial dimension scale for a powered step]
@@ -173,10 +158,8 @@ of the unsquared filter is not required
         \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    The defining inequalities for the upper integer logarithm give the
-    two bounds on $D^a$ and the cubic dimension bound.
-    In both cases $Q\le s$ and $s<Q$ one has
-    $Q\le D^{12}s^5\min(s,Q)$, yielding the second estimate.
+    The first bounds are the definition of $a$. For the last, $Q\le D^{12}s^5\min(s,Q)$ in both cases
+    $Q\le s$ and $s<Q$.
 \end{proof}
 
 \begin{lemma}[Powers of bounds on invariant subspaces]
@@ -194,9 +177,7 @@ of the unsquared filter is not required
     $\|K^rz\|^2\le\Delta^r\|z\|^2$ on $T^\perp$.
 \end{lemma}
 \begin{proof}\leanok
-    Induct on $r$. Invariance permits applying the next one-step bound
-    to $K^rt$ or $K^rz$; multiply the latter squared estimate by
-    $\Delta\ge0$. The zeroth power is the identity.
+    Induct on $r$, applying the one-step bounds to $K^rt\in T$ and $K^rz\in T^\perp$.
 \end{proof}
 
 \begin{lemma}[Unitary transport of the same invariant operator]
@@ -277,16 +258,10 @@ of the unsquared filter is not required
 \begin{proof}\leanok
     \uses{lem:buffered_spectral_norm_pair,thm:subspace_close_trans,
         thm:chebyshev_nested_polynomial_family}
-    Lemma~\ref{lem:buffered_spectral_norm_pair} with buffer $w/2$ shows that
-    $E_A(c_1+\tfrac12w)$ is $\ell(c_1)$-close to $E_B(c_1)$ and that
-    $E_B(c_0)$ is $\ell(c_0-\tfrac12w)$-close to $E_A(c_0-\tfrac12w)$. Since
-    $c_1+\tfrac12w=\mu+\eta-\tfrac12w$ and
-    $c_0-\tfrac12w=\mu+\eta-\tfrac52w+\rho$, composing with the two hypotheses
-    gives both comparisons, with twice the sum of the losses.
+    By Lemma~\ref{lem:buffered_spectral_norm_pair} with buffer $w/2$, $E_A(c_1+\tfrac12w)$ is
+    $\ell(c_1)$-close to $E_B(c_1)$ and $E_B(c_0)$ is $\ell(c_0-\tfrac12w)$-close to $E_A(c_0-\tfrac12w)$.
+    Compose with the hypotheses, at twice the sum of the losses.
 
-    The second part is Theorem~\ref{thm:chebyshev_nested_polynomial_family}: the Chebyshev polynomial of degree
-    $k$ normalized at $c_0$ is at least one on the spectrum of $B$ below $c_0$
-    and has square at most $\Delta$ on the spectrum in $[c_1,U]$, so it
-    improves viability from $TE_B(c_1)$ to $TE_B(c_0)$ without any condition
-    on the eigenvalues in between.
+    Viability is Theorem~\ref{thm:chebyshev_nested_polynomial_family} for the Chebyshev polynomial of degree
+    $k$ normalized at $c_0$, whose square is at most $\Delta$ on $[c_1,U]$.
 \end{proof}

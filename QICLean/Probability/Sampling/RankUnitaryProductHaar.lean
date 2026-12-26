@@ -171,12 +171,7 @@ seed, including rank zero.
 
 These are fixed-input estimates supporting ALVV, arXiv:1602.08828v2,
 Lemma `l:rs`, lines 530–558, and the merge analysis, lines 1777–1817.
-They do not assert a probability bound for an adaptively constructed tree.
-
-**Local fix (complex sphere net count):** The estimate uses twice the
-complex target dimension in the sphere-net exponent, as recorded in
-`docs/paper-gaps/alvv16_random_sampling_net_count.tex`.
--/
+They do not assert a probability bound for an adaptively constructed tree. -/
 
 open scoped TensorProduct
 

@@ -21,10 +21,8 @@ dimension of the region.
   This is the regional form of Lemma~2.1 used in the scanner argument
   of \cite[Section~9]{OpenAI2026AreaLaw}.
 \end{theorem}
-\begin{proof}
-  \leanok
-  \uses{cor:entropy_mutual_information_continuity,lem:trace_distance_jordan}
-  Apply the square-root continuity estimate to the two regional densities. The partial
-  trace over $V\setminus R$ contracts the trace distance, so theirs is at most $\delta$, and the
-  logarithmic factor is nonnegative because $\dim\mathcal H_R\ge1$.
+\begin{proof}\leanok
+    \uses{cor:entropy_mutual_information_continuity,lem:trace_distance_jordan}
+    Apply the square-root continuity estimate to the regional densities. The partial trace over
+    $V\setminus R$ contracts their trace distance to at most $\delta$.
 \end{proof}

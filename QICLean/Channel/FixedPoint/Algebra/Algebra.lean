@@ -118,7 +118,7 @@ end AdjointFixedPoints
 
 section Wolf612613
 
-/-- **Wolf Theorem 6.13** with the prompt's naming convention.
+/-- **Wolf Theorem 6.13**, first part.
 
 If `X` and `Xᴴ * X` are fixed by the Heisenberg-picture adjoint map `adjointMap K`,
 then `X` commutes with every Kraus operator `K i`. -/

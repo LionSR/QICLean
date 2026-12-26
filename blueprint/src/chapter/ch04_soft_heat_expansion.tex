@@ -21,16 +21,12 @@ operator construction of~\cite[lines 1262--1268]{Arad2016RigorousRG} needs.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    Put $d=-\log b>0$, $L=\log\log(1+\xi/W)$,
-    $a_0=2+|L|/d$ and $a_1=2/d$. With $X=N+1\ge1$, the ceiling
-    estimate gives
+    Put $d=-\log b>0$, $L=\log\log(1+\xi/W)$, $a_0=2+|L|/d$, $a_1=2/d$ and $X=N+1$. A natural ceiling is
+    zero or at most the argument plus one, and $\log\max\{1,N^2\}\le2\log X$, so
     \begin{align}
         r_N\le a_0+a_1\log X\le(a_0+a_1)X.
     \end{align}
-    For a negative argument the natural ceiling is zero; for a
-    nonnegative argument it is at most the argument plus one.
-    Also $\log\max\{1,N^2\}\le2\log X$.
-    Put $p_0=\lceil a_1\log q\rceil$. Since $q\ge1$,
+    With $p_0=\lceil a_1\log q\rceil$,
     \begin{align}
         q^{r_N}
          & \le e^{a_0\log q}X^{a_1\log q}
@@ -40,4 +36,4 @@ operator construction of~\cite[lines 1262--1268]{Arad2016RigorousRG} needs.
         K=2s(a_0+a_1)^2e^{a_0\log q}.
     \end{align}
     Take $C=\max\{1,\lceil K^{2k}\rceil\}$ and $p=(p_0+2)2k$.
-    \end{proof}
+\end{proof}

@@ -40,9 +40,12 @@ The argument as written therefore gives
     =\Big(1+4\sqrt{\frac{2q}{(1-\delta)s}}\Big)^{2r}qe^{-s/16}.
     \label{eq:alvv_rs_corrected_eta}
 \end{align}
-The printed value \eqref{eq:alvv_rs_printed_eta} undercounts the net twice:
-the exponent is the complex dimension $r$ instead of the real dimension $2r$,
-and the base omits the factor $\sqrt2$.
+The printed derivation of \eqref{eq:alvv_rs_printed_eta} undercounts the net
+twice: the exponent is the complex dimension $r$ instead of the real dimension
+$2r$, and the base omits the factor $\sqrt2$. This shows that the printed
+argument does not give \eqref{eq:alvv_rs_printed_eta}; it does not show that
+the printed value is too small for the lemma, and that question is not
+settled here.
 
 The correction is local. The conclusion and the value of $\delta'$ are
 unchanged, and the proof gives \eqref{eq:alvv_rs_corrected_eta} without
@@ -53,5 +56,8 @@ $\log q$ under either formula, so they are unaffected. The formalization
 proves \eqref{eq:alvv_rs_corrected_eta}, with the random subspace given by
 a Haar-random unitary applied to a fixed $s$-dimensional coordinate
 subspace of $W$, and the existence of a viable $W'$ whenever the corrected
-$\eta$ is less than one.
+$\eta$ is less than one.\footnote{Formal declarations:
+    \leanid{Submodule.unitaryHaar_not_isViable_randomSubspace_le} and
+    \leanid{Submodule.exists_isViable_randomSubspace} in
+    \doclink{QICLean/Probability/Sampling/ViableSubspaceRandomSampling}.}
 \end{document}

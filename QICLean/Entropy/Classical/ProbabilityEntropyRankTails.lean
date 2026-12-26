@@ -209,13 +209,8 @@ theorem probabilityEntropy_le_of_rankTailBounds
     dsimp [q]
     rw [← Finset.sum_div]
     exact div_self hZ.ne'
-  have hg := KleinInequality.gibbs_core p q
-    (fun a b ↦ if a = b then 1 else 0) hp hsum hq hqsum
-    (by intro a b; split_ifs <;> norm_num)
-    (by intro a; simp)
-    (by intro b; simp)
-  have hg' : (∑ a, p a * Real.log (q a)) ≤ ∑ a, p a * Real.log (p a) := by
-    simpa using hg
+  have hg' : (∑ a, p a * Real.log (q a)) ≤ ∑ a, p a * Real.log (p a) :=
+    Entropy.sum_mul_log_le hp hq (hqsum.trans hsum.symm).le
   let c : ℕ → ℝ := fun b ↦
     ((b + 1 : ℕ) : ℝ) * Real.log 2 + Real.log (R b : ℝ)
   have hlogq (a : Fin N) : Real.log (q a) = -c (j a) - Real.log Z := by

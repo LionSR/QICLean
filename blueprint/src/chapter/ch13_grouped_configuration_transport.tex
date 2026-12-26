@@ -27,16 +27,13 @@ becomes its usual copy action on the first $m$ copies, tensored with
 the identity on the remaining $r$ copies. The same coordinate identity
 holds for every real label observable.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{def:grouped_configuration_equiv}
-The subgroup permutes precisely its specified copies and fixes every
-other coordinate:
-\begin{tnmath}
+\begin{proof}\leanok
+    \uses{def:grouped_configuration_equiv}
+    The subgroup permutes its copies and fixes the others:
+    \begin{tnmath}
     \[ \tn[lattice, gap=1.2]{ S : region, gray, left \on (1,2)..(8,3) \\ "permuted" : region, red, above \on (1,2)..(5,3) \\ \copies{8}{4} \\ {[m]} : brace, below \on (1,1)..(5,1) \\ {[r]} : brace, below \on (6,1)..(8,1) }\,. \]
-\end{tnmath}
-Extend the identity from permutations to their
-group algebra, and then to the central label observables.
+    \end{tnmath}
+    Extend to the group algebra.
 \end{proof}
 
 \begin{theorem}[Exponential transport]

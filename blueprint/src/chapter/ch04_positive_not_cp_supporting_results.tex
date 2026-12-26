@@ -139,11 +139,9 @@ Theorems~\ref{thm:maximal_overlap_schmidt_rank},
     $B\in\MN{m,k}(\C)$ and $C\in\MN{k,n}(\C)$ such that $BC=A$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The range of the linear map represented by $A$ has dimension at most $k$.
-    Embed this range into $\C^k$: $C$ is $A$ followed by the embedding, and $B$
-    maps the embedded range back to $\C^m$.
+\begin{proof}\leanok
+    Let $C$ be $A$ followed by an embedding of its range, of dimension at most $k$, into $\C^k$, and let $B$
+    map this back to $\C^m$.
 \end{proof}
 
 \begin{tntensors}
@@ -256,11 +254,7 @@ for the sum introduced in Definition~\ref{def:ky_fan_norm}.
 
 \begin{proof}\leanok
     \uses{def:ky_fan_norm}
-    This is the leading-eigenvector construction underlying
-    \cite[Chapter~3, Lemma~3.1]{Wolf2012Quantum}.
-    In the chosen eigenbasis, $P_k$ is diagonal with entry one on the
-    first $\min(k,D)$ coordinates and zero elsewhere. Thus it is Hermitian
-    and idempotent, and
+    In the chosen eigenbasis $P_k$ is diagonal:
     \begin{align}
         P_ku_j=
         \begin{cases}
@@ -268,11 +262,8 @@ for the sum introduced in Definition~\ref{def:ky_fan_norm}.
             0,   & j\ge k.
         \end{cases}\notag
     \end{align}
-    Expanding a vector in this basis proves the asserted range equality.
-    The trace of $P_k$ counts the selected coordinates and equals its rank;
-    pairing the same diagonal with $A$ gives the sum $S_k(A)$.
-    Finally, $(\Id-P_k)A=A-P_kA$ and linearity of the trace give the
-    complementary mass. Empty sums give the same conclusions when $D=0$.
+    So its trace is its rank $\min(k,D)$, and pairing with $A$ gives $S_k(A)$. This is the construction
+    underlying \cite[Chapter~3, Lemma~3.1]{Wolf2012Quantum}.
 \end{proof}
 
 \begin{theorem}[Achievability of the largest-eigenvalue sum]
@@ -300,11 +291,9 @@ for the sum introduced in Definition~\ref{def:ky_fan_norm}.
 
 \begin{proof}\leanok
     \uses{def:ky_fan_norm}
-    Let $U$ be a unitary whose columns are eigenvectors of $A$ for
-    $\lambda_1\ge\cdots\ge\lambda_D$. Then $Q=U^\dagger PU$ is an orthogonal
-    projection of the same rank, and $\re\tr(PA)=\sum_iw_i\lambda_i$, where $w_i$ are the diagonal
-    entries of $Q$. Each $w_i$ lies in $[0,1]$ and the weights sum to
-    $\tr(P)=k$. With the threshold $c=\lambda_{\min(k+1,D)}$,
+    Let the unitary $U$ diagonalize $A$ with $\lambda_1\ge\cdots\ge\lambda_D$, and let $w_i$ be the diagonal
+    entries of $U^\dagger PU$. Then $\re\tr(PA)=\sum_iw_i\lambda_i$, $w_i\in[0,1]$ and $\sum_iw_i=k$. With
+    $c=\lambda_{\min(k+1,D)}$,
     \begin{align}
         \sum_{i\le k}\lambda_i-\sum_iw_i\lambda_i
          & =\sum_{i\le k}(\lambda_i-c)(1-w_i)
@@ -312,8 +301,7 @@ for the sum introduced in Definition~\ref{def:ky_fan_norm}.
         \ge0,
         \notag
     \end{align}
-    since for $i\le k$ the eigenvalues dominate $c$ while $1-w_i\ge0$, and
-    for $i>k$ they are dominated by $c$ while $w_i\ge0$.
+    as every product is nonnegative.
 \end{proof}
 
 
@@ -467,13 +455,10 @@ $\C^{d'}\otimes\C^k$.
     $\psi=R_X^\dagger\eta$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Let $C_\psi$ be the coefficient matrix of $\psi$. The rank assumption
-    gives a factorization $C_\psi=BC$ through $\C^k$
-    (Lemma~\ref{lem:matrix_rank_factorization_coordinate}). Take $X=C^\dagger$ and
-    let $\eta$ have the coefficient matrix $B$; that of $R_X^\dagger\eta$ is
-    $BX^\dagger=BC$.
+\begin{proof}\leanok
+    Factor the coefficient matrix of $\psi$ as $BC$ through $\C^k$
+    (Lemma~\ref{lem:matrix_rank_factorization_coordinate}). Take $X=C^\dagger$ and $\eta$ with the coefficient
+    matrix $B$; that of $R_X^\dagger\eta$ is $BX^\dagger=BC$.
 \end{proof}
 
 \begin{theorem}[Quadratic form of a right Choi compression]
@@ -655,13 +640,9 @@ section all maps are linear maps $\MN{D}\to\MN{D'}$, and $k\ge0$.
     Every $(k+1)$-positive map is $k$-positive.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Embed $\MN{k}$ as the upper-left corner of $\MN{k+1}$. For
-    $X\succeq0$ in $\MN{D}\otimes\MN{k}$, extend $X$ by a zero row and
-    column, apply the positive $(k+1)$-fold ampliation, and compress back to
-    the same corner. Compression preserves positive semidefiniteness, and the
-    compressed image is the $k$-fold ampliation of $X$.
+\begin{proof}\leanok
+    Extend $X\succeq0$ in $\MN{D}\otimes\MN{k}$ by zeros to $\MN{D}\otimes\MN{k+1}$ and apply the $(k+1)$-fold
+    ampliation. The corner of the result is the $k$-fold ampliation of $X$.
 \end{proof}
 
 \begin{theorem}[$k$-positive implies $m$-positive for $m \le k$]
@@ -748,16 +729,9 @@ hyperplane of Theorem~\ref{thm:not_has_schmidt_number_le_iff_exists_witness}.
     bound.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Each summand $\ket{\psi_i}\bra{\psi_i}$ is a rank-one positive semidefinite
-    matrix, and a finite sum of positive semidefinite matrices is positive
-    semidefinite. Concatenating two pure-state families realizes a sum as a single
-    finite sum of pure-state projectors of Schmidt rank at most $n$, and a pure
-    summand of Schmidt rank at most $n$ also has Schmidt rank at most any larger
-    bound. Multiplication by a non-negative real $a$ rescales each pure summand
-    $\psi_i$ to $\sqrt a\,\psi_i$, which leaves its Schmidt rank unchanged and
-    reproduces $a$ times the original state.
+\begin{proof}\leanok
+    A sum of projectors $\ket{\psi_i}\bra{\psi_i}$ is positive semidefinite, and families are concatenated for
+    sums. A factor $a\ge0$ replaces $\psi_i$ by $\sqrt a\,\psi_i$, whose Schmidt rank is not larger.
 \end{proof}
 
 \begin{theorem}[Convexity of the Schmidt-number set]
@@ -786,21 +760,10 @@ hyperplane of Theorem~\ref{thm:not_has_schmidt_number_le_iff_exists_witness}.
     $n$ is compact.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    A trace-one state of Schmidt number at most $n$ is a convex combination of pure
-    states $\ket{\psi}\bra{\psi}$ whose vector $\psi$ has unit norm and Schmidt rank
-    at most $n$, so $S_n$ is the convex hull of the set $P_n$ of those pure states.
-    The set $P_n$ is the image, under the continuous projector map
-    $\psi\mapsto\ket{\psi}\bra{\psi}$, of the unit vectors of Schmidt rank at most
-    $n$. In the Euclidean norm those unit vectors form the unit sphere, which is
-    compact in finite dimension, intersected with the closed set on which the Schmidt
-    rank is at most $n$ (the coefficient matrix depends continuously on the vector and
-    the matrices of rank at most $n$ form a closed set); hence $P_n$ is compact. The
-    trace of $\ket{\psi}\bra{\psi}$ is the squared Euclidean norm of $\psi$, so the
-    trace-one constraint is exactly the unit-norm constraint and the weights of the
-    convex decomposition are the squared norms, summing to the trace. The convex hull
-    of a compact set is compact in a finite-dimensional real normed space.
+\begin{proof}\leanok
+    The unit vectors $\psi$ of Schmidt rank at most $n$ form a compact set, as matrices of rank at most $n$ form
+    a closed one. $S_n$ is the convex hull of their projectors $\ket{\psi}\bra{\psi}$, which is compact in finite
+    dimension.
 \end{proof}
 
 \begin{theorem}[Trace-form representation of a real-linear functional]
@@ -812,18 +775,11 @@ hyperplane of Theorem~\ref{thm:not_has_schmidt_number_le_iff_exists_witness}.
     $g(X)=\re\tr(X H_0)$ for every Hermitian $X$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The real bilinear pairing $(X,H)\mapsto\re\tr(X H)$ is nondegenerate,
-    because on the diagonal pair $(H,H^{\dagger})$ it equals the squared Frobenius norm
-    $\re\tr(H H^{\dagger})=\sum_{i,j}\lvert H_{ij}\rvert^2$, which is positive
-    unless $H=0$. Hence the map sending $H$ to the functional
-    $X\mapsto\re\tr(X H)$ is an injective real-linear map from the matrix
-    space to its real dual. These two spaces have the same finite real dimension, so the
-    map is also surjective, and every $g$ is represented by some $H$. Replacing $H$ by
-    its Hermitian part $\tfrac12(H+H^{\dagger})$ keeps the value on Hermitian inputs,
-    since $\tr(X H^{\dagger})=\overline{\tr(X H)}$ when $X$ is Hermitian, and produces a
-    Hermitian representing matrix.
+\begin{proof}\leanok
+    The real pairing $(X,H)\mapsto\re\tr(X H)$ is nondegenerate, as
+    $\re\tr(H H^{\dagger})=\sum_{i,j}\lvert H_{ij}\rvert^2$, so every $g$ has the form $X\mapsto\re\tr(X H)$. The
+    Hermitian part of $H$ gives the same values on Hermitian $X$, since
+    $\tr(X H^{\dagger})=\overline{\tr(X H)}$.
 \end{proof}
 
 \begin{theorem}[Separating a Hermitian matrix from a compact convex set]
@@ -840,14 +796,11 @@ hyperplane of Theorem~\ref{thm:not_has_schmidt_number_le_iff_exists_witness}.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:exists_isHermitian_trace_form_re}
-    The geometric Hahn--Banach theorem gives a real-linear functional $f$ and
-    a constant $c$ with $f(\rho)<c<f(X)$ for every $X\in\mathcal K$. By
-    Theorem~\ref{thm:exists_isHermitian_trace_form_re} there is a Hermitian
-    $H$ with $f(X)=\re\tr(XH)$ for Hermitian $X$. Put $W=H-c\,\Id$. On
-    Hermitian matrices of trace one, $\re\tr(WX)=f(X)-c$.
+    By the geometric Hahn--Banach theorem and Theorem~\ref{thm:exists_isHermitian_trace_form_re} there are a
+    Hermitian $H$ and a real $c$ with $\re\tr(\rho H)<c<\re\tr(XH)$ for $X\in\mathcal K$. Put $W=H-c\,\Id$; all
+    traces are one.
 \end{proof}
 
 \begin{theorem}[Entanglement witness from a separating hyperplane]
@@ -871,16 +824,12 @@ hyperplane of Theorem~\ref{thm:not_has_schmidt_number_le_iff_exists_witness}.
     than $n$ is detected by an entanglement witness for $S_n$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:hermitian_trace_separation}
-    The set $S_n$ of trace-one states of Schmidt number at most $n$ is convex and
-    compact, and $\rho\notin S_n$.
-    Theorem~\ref{thm:hermitian_trace_separation} gives a Hermitian $W$ with
-    $\re\tr(W\rho)<0$ and $\re\tr(W\sigma)>0$ for every $\sigma\in S_n$. For a
-    nonzero vector $\psi$ of Schmidt rank at most $n$ the operator
-    $\ket{\psi}\bra{\psi}/\lVert\psi\rVert^2$ lies in $S_n$, so
-    $\re\bra{\psi}W\ket{\psi}>0$; for $\psi=0$ the value is $0$.
+    The set $S_n$ of trace-one states of Schmidt number at most $n$ is convex and compact, so
+    Theorem~\ref{thm:hermitian_trace_separation} gives a Hermitian $W$ with $\re\tr(W\rho)<0$ and
+    $\re\tr(W\sigma)>0$ for $\sigma\in S_n$. For $\psi\neq0$ take $\sigma=\ket{\psi}\bra{\psi}/\lVert\psi\rVert^2$; for
+    $\psi=0$ the value is $0$.
 \end{proof}
 
 \section{Entanglement witnesses and Choi trace pairing}
@@ -905,14 +854,10 @@ Theorem~\ref{thm:exists_isNPositiveMap_detects}.
     \cite[Chapter~3, Proposition~3.4]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    The explicit rectangular inverse gives $P\colon\MN{d'}\to\MN{d}$ with $\tau_P=W$.
-    Because $W$ is Hermitian, the Choi quadratic form
-    $\bra{\psi}W\ket{\psi}$ is real, and it equals the witness expectation
-    $\tr(W\ket{\psi}\bra{\psi})$; the witness condition makes it non-negative on every
-    vector of Schmidt rank at most $n$. This is exactly the Schmidt-rank Choi criterion
-    (\ref{thm:schmidt_rank_choi_test_iff}) for $n$-positivity of $P$.
+\begin{proof}\leanok
+    The explicit rectangular inverse gives $P$ with $\tau_P=W$. As $W$ is Hermitian,
+    $\bra{\psi}W\ket{\psi}$ is real, and the condition on $W$ is the criterion of
+    Theorem~\ref{thm:schmidt_rank_choi_test_iff} for $n$-positivity.
 \end{proof}
 
 \begin{theorem}[Choi trace pairing through the trace-pairing adjoint]
@@ -930,11 +875,9 @@ Theorem~\ref{thm:exists_isNPositiveMap_detects}.
     where $P^{*}\colon\MN{d}\to\MN{d'}$ is the trace-pairing adjoint of $P$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Draw $\rho^{\mathsf T}$ with its second factor on the left and its first on the
-    right. Read to the left, $P$ makes the Choi matrix; read to the right, the same
-    tensor is $P^*$ and acts on $\rho$. Both sides are
+\begin{proof}\leanok
+    With the factors of $\rho^{\mathsf T}$ exchanged, $P$ read to the left makes the Choi matrix, and read
+    to the right is $P^*$ acting on $\rho$:
     \begin{tnmath}
         \[ \tr(\tau_P\,\rho) = \frac1{d'}\; \tn[trace]{ \rho^{\mathsf T} & P \\ & } . \]
     \end{tnmath}

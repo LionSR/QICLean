@@ -100,18 +100,15 @@ All registers in this section have arbitrary finite bases, possibly empty and of
     \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
-    Let $C$ be the coefficient matrix of $\chi$, so that
-    $\sigma_L=CC^\dagger$. The product overlap is
-    $\langle a,C\overline{a^{\prime}}\rangle$. Cauchy--Schwarz and the
-    operator-norm bound by the Hilbert--Schmidt norm give
+    For the coefficient matrix $C$ of $\chi$, $\sigma_L=CC^\dagger$, and the product overlap is
+    $\langle a,C\overline{a^{\prime}}\rangle$. By Cauchy--Schwarz
     \begin{align}
         |\langle a,C\overline{a^{\prime}}\rangle|^4
         &\le\|C\|^4=\|CC^\dagger\|^2
           \le\operatorname{Tr}((CC^\dagger)^2).
         \notag
     \end{align}
-    In~(\ref{eq:buffer_swap_purity}) each line $M$ joins a $\chi$ to a $\bar\chi$ and makes a $\sigma_L$ of them; the
-    crossed lines $L$ close the two $\sigma_L$ to one loop.
+    In~(\ref{eq:buffer_swap_purity}) the lines $M$ make two $\sigma_L$, which the crossed lines $L$ close to one loop.
 \end{proof}
 
 \begin{definition}[Replica and purification coordinates]
@@ -165,10 +162,8 @@ All registers in this section have arbitrary finite bases, possibly empty and of
     a tensor product of two unit purifications is again a unit vector.
 \end{theorem}
 \begin{proof}\leanok
-    By~(\ref{eq:buffer_overlap_transport}) the left side is
-    $\langle\chi^{\otimes2},F_RF_X\chi^{\otimes2}\rangle$, and $F_RF_X$ is the swap of the $RX$ factors, so
-    (\ref{eq:buffer_swap_purity}) applies. Reindexing finite sums proves inner-product
-    invariance; factoring the two norm sums proves both normalization identities.
+    By~(\ref{eq:buffer_overlap_transport}) the left side is $\langle\chi^{\otimes2},F_RF_X\chi^{\otimes2}\rangle$, and
+    $F_RF_X$ is the swap of the $RX$ factors, so (\ref{eq:buffer_swap_purity}) applies. The norms factor.
 \end{proof}
 
 \begin{theorem}[Controlled physical-buffer overlap]
@@ -198,33 +193,25 @@ All registers in this section have arbitrary finite bases, possibly empty and of
     \cite{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
-    The purification-splitting estimate gives an isometry
-    $V:\mathcal H_Q\to\mathcal H_{b_R}\otimes\mathcal H_{b_C}$ and
-    normalized purifications $a_{Rb_R}$, $a^{\prime}_{Cb_C}$ such that, for
-    $\widetilde\Omega=(I_{RC}\otimes V)\Omega$,
+    Purification splitting gives an isometry $V:\mathcal H_Q\to\mathcal H_{b_R}\otimes\mathcal H_{b_C}$ and unit
+    purifications $a_{Rb_R}$, $a^{\prime}_{Cb_C}$ with, for $\widetilde\Omega=(I_{RC}\otimes V)\Omega$,
     \begin{align}
         \|\widetilde\Omega-a\otimes a^{\prime}\|
         &\le\sqrt{2(1-e^{-b/2})}.
         \label{eq:buffer_split_distance}
     \end{align}
-    Both vectors in~(\ref{eq:buffer_split_distance}) have norm one.
-    Expanding their squared distance therefore gives
-    $\operatorname{Re}\langle a\otimes a^{\prime},\widetilde\Omega\rangle
-    \ge e^{-b/2}$, and hence the same lower bound for its modulus.
-    Regroup across $Rb_R\mid Cb_C$ and put
-    $\sigma=\operatorname{Tr}_{Cb_C}
-        \vert\widetilde\Omega\rangle\langle\widetilde\Omega\vert$.
-    By~(\ref{eq:buffer_fourth_power}),
+    As these are unit vectors, $\operatorname{Re}\langle a\otimes a^{\prime},\widetilde\Omega\rangle\ge e^{-b/2}$. For
+    $\sigma=\operatorname{Tr}_{Cb_C}\vert\widetilde\Omega\rangle\langle\widetilde\Omega\vert$,
+    (\ref{eq:buffer_fourth_power}) gives
     \begin{align}
         \operatorname{Tr}(\sigma^2)
         &\ge|\langle a\otimes a^{\prime},\widetilde\Omega\rangle|^4
          \ge(e^{-b/2})^4=e^{-2b}.
         \notag
     \end{align}
-    Use~(\ref{eq:buffer_compression}) with $A=b_R$, $B=b_C$.
-    Theorem~\ref{thm:physical_buffer_contraction} makes $W$ a Hermitian
-    contraction. Combining~(\ref{eq:buffer_overlap_transport}) with
-    (\ref{eq:buffer_swap_purity}) gives
+    The $W$ of~(\ref{eq:buffer_compression}) with $A=b_R$, $B=b_C$ is a Hermitian contraction by
+    Theorem~\ref{thm:physical_buffer_contraction}, and (\ref{eq:buffer_overlap_transport}) and
+    (\ref{eq:buffer_swap_purity}) give
     \begin{align}
         \langle\Phi,(I\otimes W)\Psi\rangle
         &=\langle\widetilde\Omega^{\otimes2},
@@ -232,8 +219,7 @@ All registers in this section have arbitrary finite bases, possibly empty and of
          =\operatorname{Tr}(\sigma^2).
         \notag
     \end{align}
-    The trace is real because $\sigma$ is Hermitian. Take
-    $z=\operatorname{Tr}(\sigma^2)$.
+    Take $z=\operatorname{Tr}(\sigma^2)$.
 \end{proof}
 
 % Formalization status: all three production modules pass native builds and

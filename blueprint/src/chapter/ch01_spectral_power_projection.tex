@@ -29,18 +29,11 @@ construction. Locality enters only in the expansion and the Schmidt-rank estimat
     If $P\ne0$, then $\|A_m\|=1$. Here $\rho^0=1$, also when $\rho=0$.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:closed_threshold_projection}
-    In a spectral representation of $H$, put
-    $f(t)=(M-t)/(M-E_0)$ and $g(t)=\boldsymbol{1}_{\{E_0\}}(t)$.
-    On the spectrum, $f(E_0)=1$ and $0\le f(t)\le\rho<1$ for
-    $E_1\le t\le M$. Thus $f\ge0$, $f^m\ge0$, $f^mg=g$,
-    $|f^m-g|\le\rho^m$, and $|f^m|\le1$ on the spectrum.
-    The spectral theorem gives the assertions for $B=f(H)$,
-    $A_m=f(H)^m$, and $P=g(H)$. If $P\ne0$, absorption and the
-    operator norm give
-    $0<\|P\|=\|A_mP\|\le\|A_m\|\|P\|$, so $\|A_m\|\ge1$.
+    On the spectrum, $f(t)=(M-t)/(M-E_0)$ has $f(E_0)=1$ and $0\le f(t)\le\rho<1$ for $E_1\le t\le M$. With
+    $g=\boldsymbol{1}_{\{E_0\}}$, $f^m\ge0$, $f^mg=g$, $|f^m-g|\le\rho^m$ and $|f^m|\le1$; here $B=f(H)$ and
+    $P=g(H)$. If $P\ne0$, then $0<\|P\|=\|A_mP\|\le\|A_m\|\|P\|$.
 \end{proof}
 
 \begin{theorem}[Identification from a global gap]
@@ -61,15 +54,11 @@ construction. Locality enters only in the expansion and the Schmidt-rank estimat
     \end{align*}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:gaussian_gap_dichotomy}
-    Compare the two operators on an orthonormal eigenbasis of $H$.
-    By Theorem~\ref{thm:gaussian_gap_dichotomy}, each basis vector either
-    has energy $E_0$ and lies on the line spanned by $\Omega$, or has
-    energy at least $E_0+\Delta$ and is orthogonal to $\Omega$.
-    Both operators fix the vectors in the first case and annihilate
-    the vectors in the second case.
+    By Theorem~\ref{thm:gaussian_gap_dichotomy} an eigenbasis of $H$ consists of a multiple of $\Omega$ and
+    vectors orthogonal to $\Omega$ with energy at least $E_0+\Delta$. Both operators fix the first and
+    annihilate the others.
 \end{proof}
 
 \begin{theorem}[The power estimate from a lower bound on the gap]
@@ -102,29 +91,15 @@ construction. Locality enters only in the expansion and the Schmidt-rank estimat
     \cite{Landau2013PolynomialTime}, equation e:cutdown.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:spectral_power_ground_projection,thm:global_gap_ground_projection,
         thm:gaussian_gap_dichotomy}
-    Summing the upper bounds and evaluating on $\Omega$ gives
-    $E_0\le N-1<N$, so $a=N-E_0>0$.
-    The global gap dichotomy places the spectrum in
-    $\{E_0\}\cup[E_0+\Delta,N]$. Put
-    $E_*=\min\{E_0+\Delta,N\}$; then $E_0<E_*\le N$.
-    The two threshold projections at $E_*$ and $E_0+\Delta$
-    agree on every eigenspace. By
-    Theorem~\ref{thm:global_gap_ground_projection}, their complements
-    both equal $P$.
-    Apply Theorem~\ref{thm:spectral_power_ground_projection} at
-    $E_1=E_*$ and $M=N$. Its base is $T=(N\,1-H)/a$ and its rate is
-    $q=(N-E_*)/a\ge0$. If $E_0+\Delta\le N$, then
-    $q=1-\Delta/a\le e^{-\Delta/a}$; otherwise $q=0$.
-    In both cases $q^m\le e^{-m\Delta/a}$, including $m=0$.
-    This proves~(\ref{eq:lower_gap_power_properties})
-    and~(\ref{eq:lower_gap_power_error}), since $P\Omega=\Omega$
-    and $P\ne0$.
-    For $\psi\perp\Omega$, $T^m\psi=(T^m-P)\psi$.
-    The operator norm bound and Cauchy--Schwarz give the last two estimates.
+    As $h_i\le1$, $E_0\le N-1$, so $a=N-E_0>0$. By the gap dichotomy the spectrum lies in
+    $\{E_0\}\cup[E_0+\Delta,N]$, with ground projection $P$ by
+    Theorem~\ref{thm:global_gap_ground_projection}. Apply
+    Theorem~\ref{thm:spectral_power_ground_projection} with $M=N$, $E_1=\min\{E_0+\Delta,N\}$,
+    $T=(N\,1-H)/a$ and rate $q=(N-E_1)/a$. If $E_0+\Delta\le N$, then $q=1-\Delta/a\le e^{-\Delta/a}$;
+    otherwise $q=0$. For $\psi\perp\Omega$, $T^m\psi=(T^m-P)\psi$.
 \end{proof}
 
 \begin{theorem}[Lower-gap power approximation at a prescribed accuracy]
@@ -195,11 +170,8 @@ construction. Locality enters only in the expansion and the Schmidt-rank estimat
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:spectral_power_ground_projection,lem:full_isolated_ground_projection}
-    Theorem~\ref{thm:spectral_power_ground_projection} at exponent one gives
-    $BP=PB=P$ and $\|B-P\|\le1-c$. These identities give the two
-    invariant spaces. On $G^\perp$ one has $Px=0$, so
-    $\|Bx\|\le(1-c)\|x\|$. Since $0\le1-c\le1$, squaring gives
-    the stated bound.
+    Theorem~\ref{thm:spectral_power_ground_projection} at exponent one gives $BP=PB=P$ and $\|B-P\|\le1-c$. So
+    $\|Bx\|\le(1-c)\|x\|$ on $G^\perp$; square, as $0\le1-c\le1$.
 \end{proof}
 
 \begin{lemma}[Normalization of the affine filter]

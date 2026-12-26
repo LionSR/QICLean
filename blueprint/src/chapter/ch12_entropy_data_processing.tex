@@ -1,11 +1,5 @@
 \section{Data processing under local channels}
 
-\begin{tntensors}
-    \tndeclare{V_A}{gate, yellow, wide=2, down_1=none}
-    \tndeclare{V_A^\dagger}{gate, yellow, wide=2, up_1=none}
-    \tndeclare{\rho_{AB}}{gate, green, wide=2}
-\end{tntensors}
-
 \begin{theorem}[Data processing on the first tensor factor]
     \label{thm:mutual_information_data_processing_left}
     \lean{IsChannel.mutualInformation_tensorMapId_le}
@@ -18,16 +12,17 @@
 
 \begin{proof}
     \leanok
-    \uses{lem:tensor_map_id_pos}
-    Choose a rectangular Stinespring isometry $V_A$ for $\Phi_A$ and put
-    \begin{tnmath}
-        \[ \omega_{EA'B} = \tn{ V_A : up_1=E, up_2=A' & & | : up=B \\ & \rho_{AB} & \\ V_A^\dagger & & | }\,, \qquad\qquad (\Phi_A\otimes\id_B)(\rho_{AB}) = \tn[trace=y_1]{ V_A : up_2=A' & & | : up=B \\ & \rho_{AB} & \\ V_A^\dagger & & | }\,. \]
-    \end{tnmath}
-    Since $V_A^\dagger V_A=\id_A$, the marginals are $\omega_{A'E}=V_A\rho_A V_A^\dagger$ and
-    $\omega_B=\rho_B$. Isometries preserve entropy, so
-    $S(\omega_{A'EB})=S(\rho_{AB})$, $S(\omega_{A'E})=S(\rho_A)$, $S(\omega_B)=S(\rho_B)$, and
-    $I(A'E:B)_\omega=I(A:B)_\rho$.
-    Strong subadditivity in the form $I(B:A')\leq I(B:A'E)$ proves the inequality.
+    \uses{lem:tensor_map_id_pos, thm:relative_entropy_product_marginals,
+        lem:product_marginal_support, thm:relative_entropy_cptp_and_tensor_additivity}
+    By Theorem~\ref{thm:relative_entropy_product_marginals},
+    $I(A:B)_\rho=D(\rho_{AB}\,\|\,\rho_A\otimes\rho_B)$. The output
+    $\omega=(\Phi_A\otimes\id_B)(\rho)$ has marginals
+    $\omega_{A'}=\Phi_A(\rho_A)$ and $\omega_B=\rho_B$, so
+    $(\Phi_A\otimes\id_B)(\rho_A\otimes\rho_B)=\omega_{A'}\otimes\omega_B$.
+    The support of $\rho_{AB}$ lies in that of $\rho_A\otimes\rho_B$ by
+    Lemma~\ref{lem:product_marginal_support}, and data processing for the
+    relative entropy, Theorem~\ref{thm:relative_entropy_cptp_and_tensor_additivity},
+    gives the inequality.
 \end{proof}
 
 \begin{theorem}[Data processing on the second tensor factor]
@@ -43,8 +38,8 @@
 
 \begin{proof}\leanok
     \uses{lem:id_tensor_map_pos, thm:mutual_information_data_processing_left}
-    Exchange the two tensor factors and apply
-    Theorem~\ref{thm:mutual_information_data_processing_left}.
+    The proof of Theorem~\ref{thm:mutual_information_data_processing_left}
+    applies with the two tensor factors exchanged.
 \end{proof}
 
 \begin{theorem}[Data processing for bipartite mutual information]

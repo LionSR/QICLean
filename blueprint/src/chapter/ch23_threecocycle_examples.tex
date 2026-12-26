@@ -44,10 +44,8 @@ generator is the phase of an interchange of domain walls.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:asymex_z2_cocycles}
-    An identity argument excludes the triple $(s,s,s)$, proving
-    normalization, and checking the two choices for each of $a,b,c,d$
-    and for $p$ with $s^2=e$ verifies the cocycle equation.
-    Every value is either one or a power of $-1$, so its modulus is one.
+    An identity argument excludes $(s,s,s)$. The cocycle equation is checked for the two choices of each of
+    $a,b,c,d$ and $p$, with $s^2=e$. The values are $\pm1$.
 \end{proof}
 
 \begin{lemma}[Distinct classes in $H^3(\Z_2,\C^\times)$]
@@ -67,12 +65,9 @@ generator is the phase of an interchange of domain walls.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:asymex_z2_cocycles, thm:asymex_z2_properties, thm:mpug_z2_nontrivial_scalar_class}
-    Since $s^{-1}=s$, the inversion scalar equals $\omega_p(s,s,s)$. By
-    Lemma~\ref{thm:mpug_z2_nontrivial_scalar_class}, $[\omega_1]\neq 0$. If
-    $p\neq q$, one representative is $\omega_0=1$ and the other is $\omega_1$,
-    so $[\omega_p]=[\omega_q]$ contradicts $[\omega_1]\neq 0$. Finally,
-    substituting $s^2=e$ into (\ref{eq:mpug_coboundary}) and using
-    $\beta(e,s)=\beta(s,e)=1$ gives $((d\beta)\omega_p)(s,s,s)=(-1)^p$.
+    As $s^{-1}=s$, $\sigma_{\omega_p}(s)=\omega_p(s,s,s)$. If $p\neq q$, the two are $\omega_0=1$ and
+    $\omega_1$, and $[\omega_1]\neq0$ by Lemma~\ref{thm:mpug_z2_nontrivial_scalar_class}. The last formula is
+    (\ref{eq:mpug_coboundary}) with $s^2=e$ and $\beta(e,s)=\beta(s,e)=1$.
 \end{proof}
 
 \begin{definition}[The cocycles of the cyclic groups]
@@ -106,9 +101,7 @@ generator is the phase of an interchange of domain walls.
     the cocycles of~\cite[Section~IV.D]{GarreRubioSchuch2024DomainWall}.
 \end{lemma}
 \begin{proof}\leanok
-    Since $b+c-[b+c]=n\lfloor(b+c)/n\rfloor$, the exponential is the stated
-    power of $\zeta$. The cocycle equation reduces modulo $n$ to the carry
-    identity
+    The first formula is $b+c-[b+c]=n\lfloor(b+c)/n\rfloor$. The cocycle equation reduces modulo $n$ to
     \begin{align}
         \Bigl\lfloor\frac{k+l}{n}\Bigr\rfloor
         +\Bigl\lfloor\frac{h+[k+l]}{n}\Bigr\rfloor
@@ -116,9 +109,7 @@ generator is the phase of an interchange of domain walls.
         +\Bigl\lfloor\frac{[h+k]+l}{n}\Bigr\rfloor,
         \notag
     \end{align}
-    both sides counting the multiples of $n$ in $h+k+l$. An identity
-    argument makes the exponent zero, and every power of $\zeta$ has
-    modulus one.
+    where both sides count the multiples of $n$ in $h+k+l$.
 \end{proof}
 
 \begin{lemma}[Inverses of the cyclic cocycles]
@@ -210,15 +201,11 @@ generator is the phase of an interchange of domain walls.
 \begin{proof}\leanok
     \uses{thm:mpug_cyclic_invariant_gauge, thm:asymex_group_cocycle_cyclic}
     By Lemma~\ref{thm:asymex_group_cocycle_cyclic},
-    $\omega_j(a,[ka],a)=\zeta^{ja\lfloor([ka]+a)/n\rfloor}$. Writing
-    $[ka]+a=[(k+1)a]+n\lfloor([ka]+a)/n\rfloor$ and summing over $k<m$, the
-    carries add up to $\lfloor ma/n\rfloor$, which gives $I_{a,m}(\omega_j)$.
-    At $m=o(a)$ one has $o(a)\,a=n\,(a/\gcd(n,a))$, which gives the carry sum
-    and the closed form. The tables follow by reducing the exponent modulo
-    $n$, with $\zeta=\mathrm{i}$ for $n=4$. At the generator $a=1$ and $m=n$
-    the cyclic invariant of $\omega_j$ is $\zeta^j$, and $\zeta$ is a
-    primitive $n$-th root of unity, so
-    Lemma~\ref{thm:mpug_cyclic_invariant_gauge} separates the classes.
+    $\omega_j(a,[ka],a)=\zeta^{ja\lfloor([ka]+a)/n\rfloor}$. As
+    $[ka]+a=[(k+1)a]+n\lfloor([ka]+a)/n\rfloor$, the carries for $k<m$ add up to $\lfloor ma/n\rfloor$. For
+    $m=o(a)$ use $o(a)\,a=n\,(a/\gcd(n,a))$; the tables follow. For $a=1$ and $m=n$ the cyclic invariant is
+    $\zeta^j$, with $\zeta$ a primitive $n$-th root of unity; apply
+    Lemma~\ref{thm:mpug_cyclic_invariant_gauge}.
 \end{proof}
 
 \begin{lemma}[The classes of the cyclic cocycles]
@@ -251,22 +238,13 @@ generator is the phase of an interchange of domain walls.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:asymex_group_cocycle_cyclic_domain_wall, thm:mpug_h3_group_cohomology, thm:asymex_group_cocycle_domain_wall_phase_gauge}
-    The value $\omega_j(a,b,c)=\zeta^{ja\lfloor(b+c)/n\rfloor}$ depends on $j$
-    only modulo $n$, and $\omega_0=1$. By
-    Lemma~\ref{thm:asymex_group_cocycle_cyclic_domain_wall} the classes of
-    $\omega_j$ and $\omega_{j'}$ differ when $j\not\equiv j'\pmod n$, so
-    $[\omega_0],\ldots,[\omega_{n-1}]$ are $n$ distinct classes. The periodic
-    resolution of the finite cyclic group $\Z_n$ identifies $H^3(\Z_n,A)$ with
-    $\ker N/\operatorname{im}(\rho(1)-1)$, where $N=\sum_{g\in\Z_n}\rho(g)$.
-    For the trivial action on $\C^\times$ one has $\rho(1)-1=0$ and
-    $N(z)=z^n$, so $H^3(\Z_n,\C^\times_{\mathrm{triv}})$ is the group of
-    $n$-th roots of unity and has $n$ elements. Hence the $n$ classes of the
-    $\omega_j$ exhaust it. If $[\omega]=[\omega_j]$ and $[\eta]=[\omega_{j'}]$
-    with $P_1(\omega)=P_1(\eta)$, then
-    $\zeta^{-j}=P_1(\omega_j)=P_1(\omega_{j'})=\zeta^{-j'}$, so
-    $j\equiv j'\pmod n$ and $[\omega]=[\eta]$; conversely,
-    Lemma~\ref{thm:asymex_group_cocycle_domain_wall_phase_gauge} shows that
-    equal classes have equal domain-wall phases.
+    The cocycle $\omega_j$ depends only on $j$ modulo $n$, and
+    $[\omega_0],\ldots,[\omega_{n-1}]$ are distinct by
+    Lemma~\ref{thm:asymex_group_cocycle_cyclic_domain_wall}. The periodic resolution gives
+    $H^3(\Z_n,A)\cong\ker N/\operatorname{im}(\rho(1)-1)$ with $N=\sum_{g\in\Z_n}\rho(g)$. For the trivial action on
+    $\C^\times$, $\rho(1)-1=0$ and $N(z)=z^n$, so there are $n$ classes. Finally
+    $P_1(\omega_j)=\zeta^{-j}$, and $P_1$ depends only on the class by
+    Lemma~\ref{thm:asymex_group_cocycle_domain_wall_phase_gauge}.
 \end{proof}
 
 \begin{definition}[The mixed cocycle of type II]
@@ -331,13 +309,9 @@ generator is the phase of an interchange of domain walls.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:asymex_klein_cocycle_family}
-    The exponent is additive in each argument, which gives the cocycle equation,
-    and vanishes if any argument is zero. Substitution gives the three signs.
-    On the subgroup generated by $g=(x,y)$, normalization leaves only the value
-    at $(g,g,g)$ to check. Since $x^2=x$ and $y^2=y$, this value is
-    $(-1)^{px+qy+rxy}$. For $p=q=r=1$, the exponent is nonzero at every
-    nonzero $g$. Hence any subgroup on which the restriction is one contains
-    only zero.
+    The exponent is additive in each argument, which gives the cocycle equation and normalization. On the
+    subgroup of $g=(x,y)$ only the value at $(g,g,g)$ matters. It is $(-1)^{px+qy+rxy}$, as $x^2=x$ and $y^2=y$,
+    and for $p=q=r=1$ it is $-1$ at every $g\ne0$.
 \end{proof}
 
 \begin{lemma}[Trivial restrictions of all Klein-four representatives]
@@ -368,19 +342,15 @@ generator is the phase of an interchange of domain walls.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:asymex_klein_cocycle_restrictions, thm:mpug_cyclic_invariant_gauge}
-    If the restricted class is a coboundary, its cyclic invariant at every
-    element of $H$ is one. Since each element has square equal to the
-    identity and the representative is normalized, this invariant is
-    $\omega_{pqr}(g,g,g)$; hence $pu+qv+ruv=0$.
-    Conversely, write $Q(x)=px_1+qx_2+rx_1x_2$. A check over the finitely
-    many $p,q,r\in\Z_2$ and $g,h,k\in\Z_2^2$ gives
+    For a coboundary the cyclic invariant is one. At $g=(u,v)\in H$ it is $\omega_{pqr}(g,g,g)$, as $2g=0$ and
+    $\omega_{pqr}$ is normalized, so $pu+qv+ruv=0$. Conversely, with $Q(x)=px_1+qx_2+rx_1x_2$ a finite check
+    gives
     \begin{align}
          & Q(g)=Q(h)=Q(k)=Q(g+h)=Q(g+k)=Q(h+k)=0 \notag \\
          & \qquad\implies pg_1h_1k_1+qg_2h_2k_2+rg_1h_2k_2=0.
         \notag
     \end{align}
-    Subgroup closure therefore makes the entire restriction identically one.
-    Testing the identity and the three nonidentity elements gives the table.
+    So the restriction to the subgroup $H$ is identically one. Evaluate $Q$ for the table.
 \end{proof}
 
 \begin{lemma}[Distinct Klein-four classes and the last-row restriction]
@@ -399,12 +369,9 @@ generator is the phase of an interchange of domain walls.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:asymex_klein_cocycle_restrictions, thm:asymex_klein_subgroup_table, thm:mpug_cyclic_invariant_gauge}
-    For an element $g$ of order dividing two, the cyclic product
-    $\omega(g,0,g)\omega(g,g,g)$ depends only on the cohomology class.
-    Normalization reduces it to $\omega(g,g,g)$, so the three signs recover
-    $p$, $q$, and $r$. If $\omega_{111}|_H$ is a coboundary,
-    Lemma~\ref{thm:asymex_klein_subgroup_table} gives diagonal value $1$ at
-    every $g\in H$, forcing $H=\{0\}$.
+    For $2g=0$ the product $\omega(g,0,g)\omega(g,g,g)$ depends only on the class. For $\omega_{pqr}$ it is
+    $\omega_{pqr}(g,g,g)$, and the three signs recover $p$, $q$ and $r$. The last claim is
+    Lemma~\ref{thm:asymex_klein_subgroup_table}.
 \end{proof}
 
 \begin{lemma}[Four-point orbits and uniqueness for the last Klein-four class]
@@ -431,12 +398,10 @@ generator is the phase of an interchange of domain walls.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_fixed_block_trivializes, thm:asymex_klein_distinct_classes, thm:asymex_l_symbol_normalization}
-    Compatibility implies $\omega_{111}|_{G_x}$ is a coboundary, forcing
-    $G_x=\{0\}$ and $|Gx|=|G|=4$. For a transitive action, the orbit map
-    $g\mapsto g\cdot x_0$ is an equivariant bijection $G\simeq\mathsf X$, and
-    on any free transitive action two solutions with the same constant
-    differential differ by a permutation $2$-coboundary. The diagonal sign
-    relation follows from Lemma~\ref{thm:asymex_l_symbol_normalization}.
+    By compatibility $\omega_{111}|_{G_x}$ is a coboundary, so $G_x=\{0\}$ and $|Gx|=4$. If the action is
+    transitive, $g\mapsto g\cdot x_0$ is an equivariant bijection, and two solutions with the same constant
+    differential differ by a permutation $2$-coboundary, as the action is free. The sign is
+    Lemma~\ref{thm:asymex_l_symbol_normalization}.
 \end{proof}
 
 \begin{lemma}[Triviality from the Klein diagonal signs]
@@ -455,8 +420,7 @@ generator is the phase of an interchange of domain walls.
         (s_1,s_2,s_3) & =(\omega(a,a,b),\omega(a,b,a),\omega(a,b,b)), \\
         (s_4,s_5,s_6) & =(\omega(a,b,c),\omega(b,a,a),\omega(b,a,b)).
     \end{align*}
-    Choose $t\in\C^\times$ with $t^2=s_1s_5/s_2$ and define a normalized
-    two-cochain by its values on $\{a,b,c\}^2$:
+    Take $t\in\C^\times$ with $t^2=s_1s_5/s_2$, and define a normalized $\beta$ by
     \begin{align*}
         (\beta(g,h))_{g,h\in\{a,b,c\}}
          & =\begin{pmatrix}
@@ -465,12 +429,8 @@ generator is the phase of an interchange of domain walls.
                 s_1s_4/(s_2s_6) & 1     & 1
             \end{pmatrix}.
     \end{align*}
-    The six corresponding values of $d\beta$ are $s_1,\ldots,s_6$.
-    Hence $\eta=\omega/(d\beta)$ has those six values equal to one.
-    Its diagonal values remain one because $g^2=e$ and $\beta$ is normalized.
-    Applying the cocycle equation successively to the remaining triples
-    gives one for all eighteen other nonidentity entries. Thus $\eta=1$
-    and $\omega=d\beta$.
+    Then $d\beta$ is $s_1,\ldots,s_6$ at the six triples, so $\eta=\omega/(d\beta)$ is one there, and on the
+    diagonal, as $g^2=e$. The cocycle equation successively gives one at the other eighteen nonidentity triples.
 \end{proof}
 
 \begin{lemma}[Complete classification of Klein three-cocycles]
@@ -505,24 +465,16 @@ generator is the phase of an interchange of domain walls.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:asymex_three_cocycle_normalization, thm:asymex_klein_trivial_diagonal, thm:asymex_klein_distinct_classes, thm:mpug_cyclic_invariant_gauge, thm:mpug_h3_group_cohomology}
-    After normalizing both cocycles, their quotient has trivial diagonal
-    precisely when their three signs agree, so
-    Lemma~\ref{thm:asymex_klein_trivial_diagonal} proves sufficiency of
-    (\ref{eq:asymex_klein_complete_detectors}). Necessity follows from
-    invariance of the cyclic products under coboundaries.
-    The cocycle equation at $(g,g,g,g)$ makes each normalized diagonal
-    value a sign. If the signs are $(-1)^p,(-1)^q,(-1)^t$, the matching
-    representative is $\omega_{p,q,p+q+t}$.
-    Lemma~\ref{thm:asymex_klein_distinct_classes} proves uniqueness.
-    Finally $\omega_{pqr}\omega_{p'q'r'}=\omega_{p+p',q+q',r+r'}$, so
-    this bijection of cohomology classes is a group isomorphism.
+    Normalize both cocycles. If the signs agree, the quotient is a coboundary by
+    Lemma~\ref{thm:asymex_klein_trivial_diagonal}; conversely, the cyclic products are invariant. By the
+    cocycle equation at $(g,g,g,g)$ the diagonal values are signs, and $(-1)^p,(-1)^q,(-1)^t$ belong to
+    $\omega_{p,q,p+q+t}$, unique by Lemma~\ref{thm:asymex_klein_distinct_classes}. Finally
+    $\omega_{pqr}\omega_{p'q'r'}=\omega_{p+p',q+q',r+r'}$.
 \end{proof}
 
 \begin{theorem}[Circle and nonzero-complex coefficients in degree three]
     \label{thm:asymex_circle_complex_units_h3}
-    \lean{ScalarCohomology.circleInclusionRepHom,
-        ScalarCohomology.exists_real_coboundary₃_of_cocycle₃,
-        ScalarCohomology.circleInclusion_mapH3_injective,
+    \lean{ScalarCohomology.exists_real_coboundary₃_of_cocycle₃,
         ScalarCohomology.circleInclusion_mapH3_surjective,
         ScalarCohomology.circleInclusion_mapH3_bijective,
         ScalarCohomology.circleToComplexUnitsH3Equiv,
@@ -547,27 +499,16 @@ generator is the phase of an interchange of domain walls.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:mpug_h3_group_cohomology, thm:mpug_h3_coefficient_action_eq, thm:mpug_cochain_restriction}
-    The unit-modulus phase $q(z)=z/|z|$ is a homomorphism
-    $\C^\times\to U(1)$ satisfying $q\circ i=\operatorname{id}_{U(1)}$.
-    Functoriality on $H^3$ gives $q_*\circ i_*=\operatorname{id}$, so $i_*$
-    is injective for every group $G$.
-
-    When $G$ is finite and $a:G^3\to\R$ satisfies the additive three-cocycle
-    equation
-    $a(gh,k,l)+a(g,h,kl)=a(h,k,l)+a(g,hk,l)+a(g,h,k)$, summing over $l\in G$
-    and reindexing $kl\mapsto l$ shows that
+    \uses{thm:mpug_h3_group_cohomology, thm:mpug_h3_coefficient_action_eq, thm:mpug_cochain_restriction, thm:mpug_circle_complex_units_h2}
+    Let $q(z)=z/|z|$. Injectivity of $i_*$ is the case $n=3$ of
+    Lemma~\ref{thm:mpug_circle_complex_units_h2}. For finite $G$, sum
+    $a(gh,k,l)+a(g,h,kl)=a(h,k,l)+a(g,hk,l)+a(g,h,k)$ over $l\in G$: then
     $b(g,h)=-|G|^{-1}\sum_{l\in G}a(g,h,l)$ satisfies
     \begin{align}
         b(h,k)-b(gh,k)+b(g,hk)-b(g,h) & =a(g,h,k).
         \notag
     \end{align}
-    For any $\C^\times$-valued three-cocycle $\omega$, applying this to
-    $a=\log|\omega|$ and setting $\beta=\exp(b)$ yields
-    $d\beta=|\omega|=\omega/(i\circ q\circ\omega)$, so
-    $[\omega]=i_*[q\circ\omega]$ in $H^3(G,\C^\times_{\mathrm{triv}})$.
-    Hence $i_*$ is surjective and~(\ref{eq:asymex_circle_complex_units_h3})
-    holds.
+    For $a=\log|\omega|$ and $\beta=\exp(b)$ this is $d\beta=|\omega|$, so $[\omega]=i_*[q\circ\omega]$.
 \end{proof}
 
 \begin{theorem}[Circle-valued classification of Klein three-cocycles]
@@ -607,19 +548,9 @@ generator is the phase of an interchange of domain walls.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:asymex_circle_complex_units_h3, thm:asymex_klein_complete_classification, thm:asymex_klein_cocycle_restrictions, def:mpug_cyclic_invariant}
-    Because $i:U(1)\hookrightarrow\C^\times$ is injective and carries the
-    $U(1)$-valued representatives $\omega_{pqr}$ to those of
-    Definition~\ref{def:asymex_klein_cocycle_family}, they inherit the
-    three-cocycle equation, normalization, and additivity in $(p,q,r)$.
-    By Theorem~\ref{thm:asymex_circle_complex_units_h3}, $i_*$ identifies
-    $H^3(\Z_2\times\Z_2,U(1)_{\mathrm{triv}})$ with
-    $H^3(\Z_2\times\Z_2,\C^\times_{\mathrm{triv}})$ and maps the $U(1)$ class
-    of each $\omega_{pqr}$ to its $\C^\times$ class. Transporting
-    Lemma~\ref{thm:asymex_klein_complete_classification} across $i_*$ gives
-    uniqueness of the representative and the
-    isomorphism~(\ref{eq:asymex_klein_circle_h3}); since
-    $i(I_{g,2}(\omega))=I_{g,2}(i\circ\omega)$ and $i$ is injective, it also
-    gives detection by the three order-two cyclic invariants. When $\omega$ and $\nu$ are normalized,
-    $\omega(g,e,g)=\nu(g,e,g)=1$, so these invariants reduce to the three
-    nonidentity diagonal values $\omega(g,g,g)$.
+    As $i$ is injective, the representatives inherit the cocycle equation, normalization and additivity in
+    $(p,q,r)$ from Definition~\ref{def:asymex_klein_cocycle_family}. Transport
+    Lemma~\ref{thm:asymex_klein_complete_classification} across the isomorphism $i_*$ of
+    Theorem~\ref{thm:asymex_circle_complex_units_h3}, with $i(I_{g,2}(\omega))=I_{g,2}(i\circ\omega)$. For
+    normalized cocycles $\omega(g,e,g)=1$.
 \end{proof}

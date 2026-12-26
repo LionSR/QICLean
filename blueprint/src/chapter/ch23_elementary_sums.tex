@@ -36,14 +36,9 @@ factors are indexed by $\Fin{L}$ in increasing order.
     remaining tuple.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    The first two identities follow by induction on $N$, splitting off the
-    first factor and identifying a choice function on $\Fin{N+1}$ with its
-    first value and the remaining choice function. The third is the last-factor
-    form of the ordered product. The fourth is an induction on $m$ using
-    associativity. The last is the reindexing of tuples of length $m+1$ by
-    their first entry and their tail.
+\begin{proof}\leanok
+    Induct on $N$, splitting off the first factor and the first value of the choice function, and on $m$
+    for the fourth identity. The others split off a last factor and a first entry.
 \end{proof}
 
 \begin{lemma}[Nonempty products in a generated subsemigroup]
@@ -55,11 +50,8 @@ factors are indexed by $\Fin{L}$ in increasing order.
     with $n\geq1$ and $a_j\in S$ for $1\leq j\leq n$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    A generator has the required one-factor expression. The product of two
-    such expressions is represented by their concatenation, which is again
-    nonempty and has every factor in $S$.
+\begin{proof}\leanok
+    Generators have one factor, and a product of two such expressions is their concatenation.
 \end{proof}
 
 \begin{lemma}[Appending to a finite tuple]
@@ -90,11 +82,9 @@ factors are indexed by $\Fin{L}$ in increasing order.
     sends $i<N$ to $i+1$, and on $\Fin{N}$ it sends $i$ to $(i+1)\bmod N$.
 \end{lemma}
 
-\begin{proof}
-    \leanok
-    Induct on the value of the residue: a nonzero residue is the successor
-    of the residue one smaller. The second statement substitutes $j+1$ for
-    $j$, and conversely. The rotation identities are computations of values.
+\begin{proof}\leanok
+    Induct on the value of the residue. The second statement substitutes $j+1$ for $j$, and conversely;
+    the rotations are computed on values.
 \end{proof}
 
 \begin{lemma}[Constancy on a finite interval]
@@ -132,18 +122,12 @@ factors are indexed by $\Fin{L}$ in increasing order.
     \end{tnmath}
 \end{lemma}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:elementary_fin_cyclic_induction}
-    The open expansion is an induction on $L$: splitting a path into its
-    first step and the remaining path gives
-    $(M_0(M_1\cdots M_{L-1})v)_a=\sum_c(M_0)_{ac}((M_1\cdots M_{L-1})v)_c$.
-    The entry formula applies the open expansion to a standard basis vector.
-    For the trace, separating the last factor $M_{L-1}$ and applying the
-    open expansion to the vector $c\mapsto(M_{L-1})_{ca}$, then splitting
-    each cyclic assignment into its first entry $a$ and the remaining
-    entries, identifies the two sides term by term as the last factor closes
-    the cycle back to $a$.
+    The open expansion is an induction on $L$ by
+    $(M_0(M_1\cdots M_{L-1})v)_a=\sum_c(M_0)_{ac}((M_1\cdots M_{L-1})v)_c$; standard basis vectors give the
+    entries. For the trace, apply it to $M_0\cdots M_{L-2}$ and the vector $c\mapsto(M_{L-1})_{ca}$, and sum
+    over $a$.
 \end{proof}
 
 \begin{lemma}[Cyclic trace of matrix units]

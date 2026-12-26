@@ -50,13 +50,9 @@ zero, and `(Aᴴ * A).trace = 0 ↔ A = 0`). Therefore `↑x = 0`, so the radica
 trivial and the subalgebra is semisimple. Wedderburn–Artin over an algebraically
 closed field then gives the product-of-matrix-algebras decomposition.
 
-## Remaining gap towards Wolf Thm 6.14
-
-The full theorem also asserts that the decomposition is implemented by a single
-*unitary* conjugation bringing the subalgebra to block-diagonal form (each block a
-full matrix algebra times the identity on a multiplicity space). That ⋆- and
-unitary-upgrade of the abstract algebra isomorphism is not formalized here; it is
-the remaining step towards Wolf Thm 6.14.
+The implementation of the decomposition by one unitary conjugation, Wolf Thm 6.14, is
+`StarSubalgebra.exists_unitary_conj_blockDiagonal_iff` in
+`QICLean.Algebra.StarSubalgebra.BlockForm`.
 -/
 
 @[expose] public section

@@ -81,11 +81,8 @@ complementary Hamiltonian; they are not subtracted from this threshold.
 \begin{proof}\leanok
     \uses{thm:soft_hard_truncation_energy_shift,
         thm:partial_clipping_high_projection}
-    The shifted comparison gives $T_{e_j+\tau}(A_j)-\alpha I\le F$.
-    Adding the unchanged centered terms shows that the centered hard
-    sum is at most $X+\alpha I$. The hard high-projection bound applies at
-    $u$ and at zero. These give both assertions in
-    (\ref{eq:soft_truncation_centered_coercivity}).
+    By the shifted comparison $T_{e_j+\tau}(A_j)-\alpha I\le F$, so $X+\alpha I$ bounds the centered hard
+    sum. Apply the hard high-projection bound at $u$ and $0$.
 \end{proof}
 
 \begin{lemma}[Exponential weights from their high-energy restriction]
@@ -175,17 +172,13 @@ complementary Hamiltonian; they are not subtracted from this threshold.
 \begin{proof}\leanok
     \uses{thm:spectral_residual_ground_energy,
         thm:spectral_span_close_of_perturbation, lem:spectral_window_count_budget}
-    Applying the ground-energy bound in both directions gives
-    $|a-b|\le\xi$. The number of windows of width $2\xi$ needed for
-    the bandwidth $\eta$ is $N=\lceil\eta/(2\xi)\rceil$, with
+    By the ground-energy bound $|a-b|\le\xi\le w/2$, so no source cutoff exceeds its target cutoff. Apply
+    the finite-window perturbation estimate in both directions with $N=\lceil\eta/(2\xi)\rceil$ windows of
+    width $2\xi$,
     \begin{align*}
-        N(2\xi)^2\le2\eta\xi+4\xi^2\le2(\eta+2)\xi.
+        N(2\xi)^2\le2\eta\xi+4\xi^2\le2(\eta+2)\xi
     \end{align*}
-    Apply the finite-window perturbation estimate in both directions.
-    Its two denominators are $w-(a-b)+\xi$ and $w+(a-b)+\xi$, both at
-    least $w$. The source cutoffs do not exceed their target cutoffs
-    because $|a-b|\le\xi\le w/2$. The stated budget therefore proves
-    both comparisons relative to the respective true ground energies.
+    and denominators $w\mp(a-b)+\xi\ge w$.
 \end{proof}
 
 \begin{lemma}[Residual orders at a scaled truncation]
@@ -205,11 +198,8 @@ complementary Hamiltonian; they are not subtracted from this threshold.
     \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    Since $\rho\le1$, the logarithm is nonnegative, so $cm\ge34$ and
-    $m\ge1$. For $m=k+1$, the elementary inequality $k+1\le2^k$ gives
-    $(m/2)2^{-m}\le1/4$; multiplying by $c$ gives $\alpha\le c/4$.
-    Substituting this bound into the hypothesis yields the cutoff
-    inequality and an exponent at most $-\log(80/\rho)$.
+    As $\rho\le1$, $cm\ge34$ and $m\ge1$. From $m\le2^{m-1}$, $(m/2)2^{-m}\le1/4$, so $\alpha\le c/4$. With
+    this the hypothesis gives the cutoff inequality and an exponent at most $-\log(80/\rho)$.
 \end{proof}
 
 \begin{lemma}[An explicit order for the corrected soft residual]

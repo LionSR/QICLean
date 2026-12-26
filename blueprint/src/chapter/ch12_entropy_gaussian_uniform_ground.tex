@@ -51,23 +51,13 @@
 \begin{proof}\leanok
     \uses{thm:gaussian_parameters, thm:gaussian_filter_contraction,
         thm:gaussian_truncated_two_sided}
-    Choose $A,T_0$ by Theorem~\ref{thm:gaussian_parameters}, before
-    $b,L$, the Hilbert space, and the operators and vectors. The positive
-    Gaussian density has total mass one, and each operator
-    $e^{itH'}W e^{-itH}$ has norm at most $\|W\|\le1$.
-    Restricting its integral to $[-T,T]$ therefore gives $\|M_T\|\le1$.
-
-    Theorem~\ref{thm:gaussian_truncated_two_sided}
-    bounds each residual in (\ref{eq:gaussian_uniform_ground_forward}) and
-    (\ref{eq:gaussian_uniform_ground_reverse}) by
+    Take $A,T_0$ from Theorem~\ref{thm:gaussian_parameters}. As $\|e^{itH'}W e^{-itH}\|\le1$ and the Gaussian density has
+    mass one, $\|M_T\|\le1$. By Theorem~\ref{thm:gaussian_truncated_two_sided},
+    (\ref{eq:gaussian_parameter_error}) and (\ref{eq:gaussian_parameter_truncation}), both residuals are at most
     \begin{align}
         \bigl(e^{-h\Delta^2/2}+2e^{-T^2/(2h)}\bigr)\|W\|
         &\le \bigl(1+2\bigr)e^{-10b}L^{-r}
          =3e^{-10b}L^{-r}.
         \label{eq:gaussian_uniform_ground_error_sum}
     \end{align}
-    The last inequality uses
-    (\ref{eq:gaussian_parameter_error}) and
-    (\ref{eq:gaussian_parameter_truncation}). Conjugate symmetry gives
-    $\braket{\Psi}{W^\dagger\Phi}=\overline z$ in the adjoint estimate.
 \end{proof}

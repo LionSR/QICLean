@@ -7,17 +7,17 @@ module
 
 public import Mathlib.Analysis.Complex.Circle
 public import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import QICLean.Analysis.Cohomology.CircleCohomology
 
 /-!
 # Circle-valued degree-three cohomology and the Klein four-group classification
 
 For a finite group with trivial coefficient action, the inclusion `U(1) ↪ ℂˣ` induces an
-isomorphism `H³(G, U(1)) ≃+ H³(G, ℂˣ)` in algebraic group cohomology. The unit-modulus phase
-`z ↦ z / ‖z‖` retracts `U(1) ↪ ℂˣ`, giving injectivity on `H³` for every group. For a finite
-group, the logarithm of the radial residual `‖ω‖` of a `ℂˣ`-valued three-cocycle is a real
-additive three-cocycle, which is trivialized by averaging over the fourth variable; exponentiating
-gives surjectivity.
+isomorphism `H³(G, U(1)) ≃+ H³(G, ℂˣ)` in algebraic group cohomology. Injectivity holds in
+every degree (`ScalarCohomology.circleToComplexUnits_map_injective`). For a finite group, the
+logarithm of the radial residual `‖ω‖` of a `ℂˣ`-valued three-cocycle is a real additive
+three-cocycle, which is trivialized by averaging over the fourth variable; exponentiating gives
+surjectivity.
 
 Transporting `QICLean.Algebra.Cohomology.KleinCocycleCompleteness` along this equivalence yields
 the circle-valued classification of Garre-Rubio, Lootens, and Molnár (arXiv:2203.12563, Section 6,
@@ -27,7 +27,6 @@ normalized cocycles, the three nonidentity diagonal values).
 
 ## Main definitions
 
-* `ScalarCohomology.circleInclusionRepHom`: the inclusion `U(1) ↪ ℂˣ` on trivial representations.
 * `ScalarCohomology.circleToComplexUnitsH3Equiv`: `H³(G, U(1)) ≃+ H³(G, ℂˣ)` for finite `G`.
 * `ScalarCohomology.kleinCircleCocycleFamily`: the eight `{±1}`-valued Klein representatives.
 * `ScalarCohomology.kleinCircleAnomalyClass`, `ScalarCohomology.kleinCircleH3Equiv`: the
@@ -37,8 +36,7 @@ normalized cocycles, the three nonidentity diagonal values).
 
 * `ScalarCohomology.exists_real_coboundary₃_of_cocycle₃`: real three-cocycle trivialization by
   averaging over a finite group.
-* `ScalarCohomology.circleInclusion_mapH3_injective`,
-  `ScalarCohomology.circleInclusion_mapH3_surjective`,
+* `ScalarCohomology.circleInclusion_mapH3_surjective`,
   `ScalarCohomology.circleInclusion_mapH3_bijective`: bijectivity of coefficient inclusion on `H³`.
 * `ScalarCohomology.H3π_circle_eq_iff_isMulCoboundary₃_div`,
   `ScalarCohomology.H3π_circle_eq_iff_toUnits`: equality in `H³(G, U(1))`.
@@ -56,50 +54,7 @@ namespace ScalarCohomology
 
 open CategoryTheory groupCohomology
 
-/-! ### Polar retraction and real averaging in degree three -/
-
-/-- The unit-modulus phase `z ↦ z / ‖z‖` on nonzero complex numbers. -/
-private def unitPhase : ℂˣ →* Circle where
-  toFun z := ⟨(z : ℂ) / ‖(z : ℂ)‖, by
-    change (z : ℂ) / ‖(z : ℂ)‖ ∈ Metric.sphere (0 : ℂ) 1
-    rw [mem_sphere_zero_iff_norm, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_norm, div_self]
-    exact norm_ne_zero_iff.mpr (Units.ne_zero z)⟩
-  map_one' := by
-    apply Circle.ext
-    simp
-  map_mul' z w := by
-    apply Circle.ext
-    change (z : ℂ) * (w : ℂ) / ‖(z : ℂ) * (w : ℂ)‖ =
-      ((z : ℂ) / ‖(z : ℂ)‖) * ((w : ℂ) / ‖(w : ℂ)‖)
-    rw [norm_mul, div_mul_div_comm]
-    norm_cast
-
-/-- Taking the unit-modulus phase retracts `Circle.toUnits`. -/
-private theorem unitPhase_circleToUnits (u : Circle) : unitPhase (Circle.toUnits u) = u := by
-  apply Circle.ext
-  change (u : ℂ) / ‖(u : ℂ)‖ = (u : ℂ)
-  simp
-
-/-- The inclusion `Circle.toUnits : U(1) →* ℂˣ` is injective. -/
-private theorem circleToUnits_injective : Function.Injective Circle.toUnits :=
-  Function.LeftInverse.injective unitPhase_circleToUnits
-
-/-- Inclusion of the unit circle into nonzero complex numbers as a morphism of trivial
-representations. -/
-def circleInclusionRepHom (G : Type) [Group G] :
-    Rep.ofMulDistribMulAction G Circle ⟶ Rep.ofMulDistribMulAction G ℂˣ :=
-  Rep.ofHom ⟨Circle.toUnits.toAdditive.toIntLinearMap, fun _ ↦ rfl⟩
-
-/-- The unit-modulus phase map as a morphism of trivial representations. -/
-private def unitPhaseRepHom (G : Type) [Group G] :
-    Rep.ofMulDistribMulAction G ℂˣ ⟶ Rep.ofMulDistribMulAction G Circle :=
-  Rep.ofHom ⟨unitPhase.toAdditive.toIntLinearMap, fun _ ↦ rfl⟩
-
-/-- Unit phase retracts circle inclusion at the representation level. -/
-private theorem circleInclusionRepHom_comp_unitPhaseRepHom (G : Type) [Group G] :
-    circleInclusionRepHom G ≫ unitPhaseRepHom G = 𝟙 (Rep.ofMulDistribMulAction G Circle) := by
-  ext u
-  exact unitPhase_circleToUnits u
+/-! ### Real averaging in degree three -/
 
 /-- Post-composing a trivial-action three-cocycle with a group homomorphism preserves the cocycle
 equation. -/
@@ -143,11 +98,11 @@ theorem exists_real_coboundary₃_of_cocycle₃ {G : Type*} [Group G] [Finite G]
     _ = -c⁻¹ * -(c * a (g, h, k)) := by rw [hrel]
     _ = a (g, h, k) := by field_simp
 
-/-- For a finite group, the radial residual `ω / (Circle.toUnits ∘ unitPhase ∘ ω)` of a
+/-- For a finite group, the radial residual `ω / (Circle.toUnits ∘ Complex.unitsPhase ∘ ω)` of a
 `ℂˣ`-valued three-cocycle is a multiplicative three-coboundary. -/
 private theorem isMulCoboundary₃_div_circlePhase {G : Type} [Group G] [Finite G]
     {ω : G × G × G → ℂˣ} (hω : IsMulCocycle₃ ω) :
-    IsMulCoboundary₃ (ω / (Circle.toUnits ∘ unitPhase ∘ ω)) := by
+    IsMulCoboundary₃ (ω / (Circle.toUnits ∘ Complex.unitsPhase ∘ ω)) := by
   let a : G × G × G → ℝ := fun p ↦ Real.log ‖(ω p : ℂ)‖
   have hnorm_ne (p : G × G × G) : ‖(ω p : ℂ)‖ ≠ 0 := norm_ne_zero_iff.mpr (Units.ne_zero _)
   have ha : ∀ g h k l : G,
@@ -164,17 +119,12 @@ private theorem isMulCoboundary₃_div_circlePhase {G : Type} [Group G] [Finite 
   let β : G × G → ℂˣ := fun p ↦
     Units.mk0 (Real.exp (b p) : ℂ) (by exact_mod_cast (Real.exp_pos (b p)).ne')
   refine ⟨β, fun g h k ↦ ?_⟩
+  change _ = ω (g, h, k) / Circle.toUnits (Complex.unitsPhase (ω (g, h, k)))
+  rw [Complex.div_toUnits_unitsPhase]
   apply Units.ext
   change ((Real.exp (b (h, k)) : ℂ) / (Real.exp (b (g * h, k)) : ℂ) *
       (Real.exp (b (g, h * k)) : ℂ) / (Real.exp (b (g, h)) : ℂ)) =
-    (ω (g, h, k) : ℂ) / ((ω (g, h, k) : ℂ) / (‖(ω (g, h, k) : ℂ)‖ : ℂ))
-  have hrhs :
-      (ω (g, h, k) : ℂ) / ((ω (g, h, k) : ℂ) / (‖(ω (g, h, k) : ℂ)‖ : ℂ)) =
-        (‖(ω (g, h, k) : ℂ)‖ : ℂ) := by
-    have hωne : (ω (g, h, k) : ℂ) ≠ 0 := Units.ne_zero _
-    have hnne : (‖(ω (g, h, k) : ℂ)‖ : ℂ) ≠ 0 := by exact_mod_cast hnorm_ne (g, h, k)
-    field_simp
-  rw [hrhs]
+    ((‖(ω (g, h, k) : ℂ)‖ : ℝ) : ℂ)
   have hlhs :
       Real.exp (b (h, k)) / Real.exp (b (g * h, k)) *
           Real.exp (b (g, h * k)) / Real.exp (b (g, h)) =
@@ -183,32 +133,13 @@ private theorem isMulCoboundary₃_div_circlePhase {G : Type} [Group G] [Finite 
     exact Real.exp_log (norm_pos_iff.mpr (Units.ne_zero _))
   exact_mod_cast hlhs
 
-/-- Coefficient inclusion `U(1) ↪ ℂˣ` is injective on `H³(G, -)` for every group `G`. -/
-theorem circleInclusion_mapH3_injective (G : Type) [Group G] :
-    Function.Injective (groupCohomology.map (A := Rep.ofMulDistribMulAction G Circle)
-      (B := Rep.ofMulDistribMulAction G ℂˣ) (MonoidHom.id G) (circleInclusionRepHom G) 3) := by
-  have hleft : Function.LeftInverse
-      (groupCohomology.map (A := Rep.ofMulDistribMulAction G ℂˣ)
-        (B := Rep.ofMulDistribMulAction G Circle) (MonoidHom.id G) (unitPhaseRepHom G) 3)
-      (groupCohomology.map (A := Rep.ofMulDistribMulAction G Circle)
-        (B := Rep.ofMulDistribMulAction G ℂˣ) (MonoidHom.id G) (circleInclusionRepHom G) 3) := by
-    intro x
-    change (groupCohomology.map (A := Rep.ofMulDistribMulAction G Circle)
-        (B := Rep.ofMulDistribMulAction G ℂˣ) (MonoidHom.id G) (circleInclusionRepHom G) 3 ≫
-      groupCohomology.map (A := Rep.ofMulDistribMulAction G ℂˣ)
-        (B := Rep.ofMulDistribMulAction G Circle) (MonoidHom.id G) (unitPhaseRepHom G) 3) x = x
-    rw [← groupCohomology.map_id_comp, circleInclusionRepHom_comp_unitPhaseRepHom,
-      groupCohomology.map_id]
-    rfl
-  exact hleft.injective
-
 /-- For a finite group, coefficient inclusion `U(1) ↪ ℂˣ` is surjective on `H³(G, -)`. -/
 theorem circleInclusion_mapH3_surjective (G : Type) [Group G] [Finite G] :
     Function.Surjective (groupCohomology.map (A := Rep.ofMulDistribMulAction G Circle)
-      (B := Rep.ofMulDistribMulAction G ℂˣ) (MonoidHom.id G) (circleInclusionRepHom G) 3) := by
+      (B := Rep.ofMulDistribMulAction G ℂˣ) (MonoidHom.id G) (circleToComplexUnitsRepHom G) 3) := by
   intro x
   obtain ⟨ω, hω, rfl⟩ := exists_H3π_eq x
-  have hωu : IsMulCocycle₃ (unitPhase ∘ ω) := isMulCocycle₃_map unitPhase hω
+  have hωu : IsMulCocycle₃ (Complex.unitsPhase ∘ ω) := isMulCocycle₃_map Complex.unitsPhase hω
   refine ⟨H3π (Rep.ofMulDistribMulAction G Circle) (cocyclesOfIsMulCocycle₃ hωu), ?_⟩
   rw [H3π_comp_map_apply]
   exact ((H3π_eq_iff_isMulCoboundary₃_div hω (isMulCocycle₃_map Circle.toUnits hωu)).2
@@ -218,8 +149,8 @@ theorem circleInclusion_mapH3_surjective (G : Type) [Group G] [Finite G] :
 a bijection `H³(G, U(1)) → H³(G, ℂˣ)`. -/
 theorem circleInclusion_mapH3_bijective (G : Type) [Group G] [Finite G] :
     Function.Bijective (groupCohomology.map (A := Rep.ofMulDistribMulAction G Circle)
-      (B := Rep.ofMulDistribMulAction G ℂˣ) (MonoidHom.id G) (circleInclusionRepHom G) 3) :=
-  ⟨circleInclusion_mapH3_injective G, circleInclusion_mapH3_surjective G⟩
+      (B := Rep.ofMulDistribMulAction G ℂˣ) (MonoidHom.id G) (circleToComplexUnitsRepHom G) 3) :=
+  ⟨circleToComplexUnits_map_injective G 3, circleInclusion_mapH3_surjective G⟩
 
 /-- The additive isomorphism `H³(G, U(1)) ≃+ H³(G, ℂˣ)` induced by `U(1) ↪ ℂˣ` for every
 finite group `G` with trivial action. -/
@@ -228,7 +159,7 @@ def circleToComplexUnitsH3Equiv (G : Type) [Group G] [Finite G] :
   AddEquiv.ofBijective
     (groupCohomology.map (A := Rep.ofMulDistribMulAction G Circle)
       (B := Rep.ofMulDistribMulAction G ℂˣ)
-      (MonoidHom.id G) (circleInclusionRepHom G) 3).hom.toAddMonoidHom
+      (MonoidHom.id G) (circleToComplexUnitsRepHom G) 3).hom.toAddMonoidHom
     (circleInclusion_mapH3_bijective G)
 
 /-- Evaluating `circleToComplexUnitsH3Equiv` on the class of a circle-valued three-cocycle
@@ -240,7 +171,7 @@ theorem circleToComplexUnitsH3Equiv_H3π {G : Type} [Group G] [Finite G]
         (H3π (Rep.ofMulDistribMulAction G Circle) (cocyclesOfIsMulCocycle₃ hω)) =
       H3π (Rep.ofMulDistribMulAction G ℂˣ)
         (cocyclesOfIsMulCocycle₃ (isMulCocycle₃_map Circle.toUnits hω)) := by
-  change groupCohomology.map (MonoidHom.id G) (circleInclusionRepHom G) 3
+  change groupCohomology.map (MonoidHom.id G) (circleToComplexUnitsRepHom G) 3
       (H3π (Rep.ofMulDistribMulAction G Circle) (cocyclesOfIsMulCocycle₃ hω)) = _
   rw [H3π_comp_map_apply]
   rfl
@@ -273,11 +204,11 @@ theorem H3π_circle_eq_iff_toUnits {G : Type} [Group G]
   · intro h
     have hmap := congrArg
       (groupCohomology.map (A := Rep.ofMulDistribMulAction G Circle)
-        (B := Rep.ofMulDistribMulAction G ℂˣ) (MonoidHom.id G) (circleInclusionRepHom G) 3) h
+        (B := Rep.ofMulDistribMulAction G ℂˣ) (MonoidHom.id G) (circleToComplexUnitsRepHom G) 3) h
     rw [H3π_comp_map_apply, H3π_comp_map_apply] at hmap
     exact hmap
   · intro h
-    apply circleInclusion_mapH3_injective G
+    apply circleToComplexUnits_map_injective G 3
     rw [H3π_comp_map_apply, H3π_comp_map_apply]
     exact h
 
@@ -313,7 +244,7 @@ theorem kleinCircleCocycleFamily_toUnits (p q r : ZMod 2) :
 theorem kleinCircleCocycleFamily_isMulCocycle₃ (p q r : ZMod 2) :
     IsMulCocycle₃ (kleinCircleCocycleFamily p q r) := by
   intro a b c d
-  apply circleToUnits_injective
+  apply Circle.toUnits_injective
   have h := kleinCocycleFamily_isMulCocycle₃ p q r a b c d
   change kleinCocycleFamily p q r (a * b, c, d) * kleinCocycleFamily p q r (a, b, c * d) =
     kleinCocycleFamily p q r (b, c, d) * kleinCocycleFamily p q r (a, b * c, d) *
@@ -339,7 +270,7 @@ private theorem kleinCircleCocycleFamily_add (p q r p' q' r' : ZMod 2) :
     kleinCircleCocycleFamily (p + p') (q + q') (r + r') =
       kleinCircleCocycleFamily p q r * kleinCircleCocycleFamily p' q' r' := by
   funext x
-  apply circleToUnits_injective
+  apply Circle.toUnits_injective
   have h := congrFun (kleinCocycleFamily_add p q r p' q' r') x
   simp only [Pi.mul_apply, ← kleinCircleCocycleFamily_toUnits, Function.comp_apply] at h
   simpa only [Pi.mul_apply, map_mul] using h
@@ -392,7 +323,7 @@ theorem H3_circle_eq_iff_klein_three_cyclicInvariants
   rw [H3π_circle_eq_iff_toUnits,
     H3π_eq_iff_klein_three_cyclicInvariants (isMulCocycle₃_map Circle.toUnits hw)
       (isMulCocycle₃_map Circle.toUnits hv)]
-  simp only [← map_cyclicInvariant Circle.toUnits, circleToUnits_injective.eq_iff]
+  simp only [← map_cyclicInvariant Circle.toUnits, Circle.toUnits_injective.eq_iff]
 
 /-- Two normalized circle-valued three-cocycles on `ℤ₂ × ℤ₂` have the same class in
 `H³(ℤ₂ × ℤ₂, U(1))` if and only if their three nonidentity diagonal values `ω(g, g, g)`

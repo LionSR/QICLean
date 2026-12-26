@@ -21,8 +21,8 @@ import QICLean.Analysis.FixedPoint.BrouwerProduct
 
 This file proves the general compact-convex form of Brouwer's fixed-point
 result, Wolf Theorem 6.10. The source states the theorem but does not
-include a proof. We close the existing paper gap by the metric-projection route
-recorded in `docs/paper-gaps/wolf_brouwer_general_compact_convex.tex`.
+include a proof. The proof here is the metric-projection argument recorded in
+`docs/paper-gaps/wolf_brouwer_general_compact_convex.tex`.
 
 For a nonempty compact convex set `K` in a real inner-product space, a point
 minimizing squared distance exists by compactness. Its variational inequality

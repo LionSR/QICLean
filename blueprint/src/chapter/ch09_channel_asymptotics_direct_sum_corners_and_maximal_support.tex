@@ -37,46 +37,23 @@ ambient map.
     Equation~(1.39) of~\cite{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:cornerFixedPointsStarSubalgebra,
         thm:starSubalgebra_unitary_block_diagonal_iff}
-    Choose a support isometry $V:\C^r\to\C^D$ with $V^\dagger V=\Id_r$ and
-    $VV^\dagger=Q$. The map $X\mapsto VXV^\dagger$ is an isomorphism of
-    $*$-algebras from $\MN{r}$ onto the corner $Q\MN{D}Q$, so by
-    Theorem~\ref{thm:cornerFixedPointsStarSubalgebra}
+    Let $V:\C^r\to\C^D$, $r\leq D$, be an isometry with $VV^\dagger=Q$. As $X\mapsto VXV^\dagger$ is a
+    $*$-isomorphism onto $Q\MN{D}Q$, by Theorem~\ref{thm:cornerFixedPointsStarSubalgebra}
     \begin{align}
         \mathcal A
          & =\{X\in\MN{r}\mid QT^*(VXV^\dagger)Q=VXV^\dagger\}
         \notag
     \end{align}
-    is a unital $*$-subalgebra of $\MN{r}$.
-    Theorem~\ref{thm:starSubalgebra_unitary_block_diagonal_iff} yields a
-    unitary $U\in\MN{r}$, dimensions $d_k$, and multiplicities $m_k$ with
-    $\sum_kd_km_k=r$ such that $X\in\mathcal A$ exactly when
-    $U^\dagger XU=\bigoplus_k\Id_{m_k}\otimes B_k$ for some $B_k$. With
-    $W:=VU$, which satisfies $W^\dagger W=\Id_r$ and $WW^\dagger=Q$, this is
-    (\ref{eq:spectral_ds_corner_element}) and
-    (\ref{eq:spectral_ds_corner_blocks}). Finally, $r\leq D$ because the
-    isometry $V$ embeds $\C^r$ into $\C^D$.
+    is a unital $*$-subalgebra. By Theorem~\ref{thm:starSubalgebra_unitary_block_diagonal_iff} there is a unitary
+    $U\in\MN{r}$ such that $X\in\mathcal A$ exactly when $U^\dagger XU=\bigoplus_k\Id_{m_k}\otimes B_k$ for some
+    $B_k$, $\sum_kd_km_k=r$. Take $W=VU$.
 \end{proof}
 
 There is a fixed point whose support carries every fixed point.
 
-\begin{lemma}[The transfer map of a trace-preserving family is a channel]%
-    \label{lem:kraus_map_is_channel}
-    \leanok
-    \uses{def:channel, def:tp_kraus}
-    Let $K_0,\ldots,K_{d-1}$ be a trace-preserving Kraus family. The map
-    $E(X)=\sum_iK_iXK_i^\dagger$ is a quantum channel. This is
-    Theorem~\ref{thm:transfer_channel}.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:transfer_channel}
-    The Kraus form is completely positive, and
-    $\sum_iK_i^\dagger K_i=\Id$ gives $\tr(E(X))=\tr(X)$.
-\end{proof}
 
 \begin{lemma}[Scalar Loewner domination transfers the support]%
     \label{lem:stationaryProj_absorb_of_le}
@@ -111,34 +88,27 @@ There is a fixed point whose support carries every fixed point.
     \cite[Proposition~6.9]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:positive_mean_ergodic_projection,
         thm:mean_ergodic_bounded_orbits,
         thm:positive_map_conjTranspose, thm:psd_le_trace_smul_one,
         lem:stationaryProj_absorb_of_le}
-    Positivity of the mean-ergodic projection gives $\rho_0\succeq0$, while
-    its range and idempotence give $T(\rho_0)=\rho_0$. If $A\succeq0$, then
-    $A\preceq\tr(A)\Id$; applying the positive map $T_\infty$ gives
+    $T_\infty$ is a positive projection onto the fixed points, so $\rho_0\succeq0$ is fixed. For $A\succeq0$
     \begin{align}
         \tr(A)\rho_0-T_\infty(A)
          & =T_\infty\!\left(\tr(A)\Id-A\right)\succeq0,
          &
         T_\infty(A)
-         & \preceq\tr(A)\rho_0.
+         & \preceq\tr(A)\rho_0,
         \notag
     \end{align}
-    Scalar domination therefore gives
-    $Q_0T_\infty(A)Q_0=T_\infty(A)$. For a fixed Hermitian matrix $H$,
-    write $H=H^+-H^-$. Since $T_\infty(H)=H$, linearity gives
+    so $Q_0T_\infty(A)Q_0=T_\infty(A)$. A Hermitian fixed point $H=H^+-H^-$ is
     \begin{align}
         H
          & =T_\infty(H^+)-T_\infty(H^-),
         \notag
     \end{align}
-    so $Q_0HQ_0=H$. Finally, decompose an arbitrary fixed point into two
-    Hermitian fixed matrices, using preservation of conjugate transpose, and
-    conclude that $Q_0XQ_0=X$.
+    so $Q_0HQ_0=H$. Split $X$ into two Hermitian fixed points.
 \end{proof}
 
 \begin{theorem}[A fixed point of maximal support]%
@@ -159,8 +129,9 @@ There is a fixed point whose support carries every fixed point.
     \leanok
     \uses{thm:positive_trace_preserving_mean_ergodic_projection,
         thm:maximalSupport_fixedPoint_of_bounded_orbits}
-    Theorem~\ref{thm:positive_trace_preserving_mean_ergodic_projection}
-    gives bounded orbits. Apply
+    For $A\succeq0$, positivity and trace preservation give $T^n(A)\succeq0$ and
+    $\tr T^n(A)=\tr A$, so $\{T^n(A)\}_n$ is bounded; since positive semidefinite
+    matrices span $\MN{D}$, the map $T$ has bounded orbits. Now apply
     Theorem~\ref{thm:maximalSupport_fixedPoint_of_bounded_orbits}.
 \end{proof}
 
@@ -180,24 +151,17 @@ There is a fixed point whose support carries every fixed point.
     \end{align}
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{lem:stationaryProj_absorb_of_le}
-    First suppose $A\succeq0$ and $QAQ=A$. With $\rho^+$ the inverse of
-    $\rho$ on its support, compression of $\rho^+\preceq\tr(\rho^+)\Id$ by
-    $\sqrt{\rho}$ gives $Q\preceq\tr(\rho^+)\rho$, while compression of
-    $A\preceq\tr(A)\Id$ by $Q$ gives $A\preceq\tr(A)Q$. Positivity and
-    $T(\rho)=\rho$ therefore give
+    Let $A\succeq0$ with $QAQ=A$, and let $\rho^+$ be the inverse of $\rho$ on its support. Then
+    $Q\preceq\tr(\rho^+)\rho$ and $A\preceq\tr(A)Q$, so
     \begin{align}
         0
-         & \preceq T(A)\preceq \tr(A)\tr(\rho^+)\rho.
+         & \preceq T(A)\preceq \tr(A)\tr(\rho^+)\rho
         \notag
     \end{align}
-    Scalar domination transfers the support, hence $QT(A)Q=T(A)$.
-
-    The two linear maps $B\mapsto QT(QBQ)Q$ and $B\mapsto T(QBQ)$ thus agree
-    on the positive semidefinite matrices, which span $\MN{D}$, so they are
-    equal. For $QXQ=X$ this is (\ref{eq:spectral_ds_support_invariance}).
+    and $QT(A)Q=T(A)$. So the linear maps $B\mapsto QT(QBQ)Q$ and $B\mapsto T(QBQ)$ agree on positive
+    semidefinite matrices, hence everywhere.
 \end{proof}
 
 \begin{theorem}[Stationary subspaces]%
@@ -218,18 +182,11 @@ There is a fixed point whose support carries every fixed point.
     \cite[Proposition~6.10]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:stationarySupport_restriction}
-    Since $Q$ is positive and supported on itself,
-    Theorem~\ref{thm:stationarySupport_restriction} gives
-    $QT(Q)Q=T(Q)$, hence $(\Id-Q)T(Q)=0$ and
-    (\ref{eq:wolf_stationary_subspace_trace}) follows. If
-    $\rho\preceq Q$, positivity shows that $\rho$ is supported on $Q$.
-    The same theorem therefore gives $QT(\rho)Q=T(\rho)$. Finally,
-    positivity and trace preservation make $T(\rho)$ a density operator;
-    a density operator supported on $Q$ is bounded above by $Q$, which proves
-    (\ref{eq:wolf_stationary_subspace_order}).
+    By Theorem~\ref{thm:stationarySupport_restriction} $QT(Q)Q=T(Q)$, so $(\Id-Q)T(Q)=0$. If $\rho\preceq Q$,
+    then $\rho$ is supported on $Q$, and by the same theorem so is the density operator $T(\rho)$; hence
+    $T(\rho)\preceq Q$.
 \end{proof}
 
 \begin{theorem}[Stationary subspaces II]%
@@ -248,29 +205,23 @@ There is a fixed point whose support carries every fixed point.
     This is \cite[Proposition~6.11]{Wolf2012Quantum}.
 \end{theorem}
 
-\begin{proof}
-    \leanok
-    Put $P=\Id-Q$. For the forward implication, apply the preservation
-    hypothesis to the trace normalization of $Q$. Trace-pairing positivity
-    gives $QT^*(P)=0$, hence
-    $PT^*(P)P=T^*(P)$. Since $T^*(\Id)=\Id$, this rewrites as
+\begin{proof}\leanok
+    Put $P=\Id-Q$. By~(1) for the normalized $Q$ and the trace pairing $QT^*(P)=0$, so $PT^*(P)P=T^*(P)$. As
+    $T^*(\Id)=\Id$, this is
     \begin{align}
         T^*(Q)-PT^*(Q)P=Q,
         \notag
     \end{align}
-    and compression preserves positivity, so $T^*(Q)\succeq Q$.
-    Conversely, for a density operator $\rho\preceq Q$, one has
-    $Q\rho=\rho$. Thus
+    and $T^*(Q)\succeq Q$. Conversely, $\rho\preceq Q$ gives $Q\rho=\rho$ and
     \begin{align}
         0
         \leq \tr[T(\rho)P]
         =1-\tr[\rho T^*(Q)]
         \leq1-\tr[\rho Q]
-        =0.
+        =0,
         \notag
     \end{align}
-    Positivity then forces $PT(\rho)=0$, so $T(\rho)$ is supported on $Q$;
-    its unit trace gives $T(\rho)\preceq Q$.
+    so $PT(\rho)=0$, and the density operator $T(\rho)$, supported on $Q$, satisfies $T(\rho)\preceq Q$.
 \end{proof}
 
 \begin{tntensors}
@@ -309,15 +260,10 @@ There is a fixed point whose support carries every fixed point.
     vanishes.
 \end{theorem}
 
-\begin{proof}
-    \leanok
+\begin{proof}\leanok
     \uses{thm:maximalSupport_fixedPoint, thm:stationarySupport_restriction}
-    Theorem~\ref{thm:maximalSupport_fixedPoint} gives $\rho_0$ and shows
-    that $Q_0XQ_0=X$ for every fixed point $X$ of $T$. Choose an isometry
-    onto the range of $Q_0$. Positivity follows from positivity of
-    conjugation and of $T$. The matrix $VYV^*$ is supported on $Q_0$, so
-    Theorem~\ref{thm:stationarySupport_restriction} shows that its image is
-    also supported there. Inserting $Q_0=VV^*$ gives
+    By Theorem~\ref{thm:maximalSupport_fixedPoint} $Q_0XQ_0=X$ for every fixed point $X$. Let $V$ be an isometry
+    onto the range of $Q_0$; $\widetilde T$ is positive. By Theorem~\ref{thm:stationarySupport_restriction}
     \begin{align}
         T(VYV^*)
          & =Q_0T(VYV^*)Q_0
@@ -325,18 +271,14 @@ There is a fixed point whose support carries every fixed point.
         =V\widetilde T(Y)V^*,
         \notag
     \end{align}
-    which proves (\ref{eq:spectral_ds_compression_intertwining}). By
-    cyclicity of the trace, the isometry identity, and trace preservation of
-    $T$,
+    which is (\ref{eq:spectral_ds_compression_intertwining}), and
     \begin{tnmath}
         \begin{gather*}
             \tr(\widetilde T(Y)) = \tn{ ( & \widetilde T & Y) \\ & & } = \tn{ ( & V & \widetilde T & Y) \\ & \bar V & & } = \tn{ ( & T & V & Y) \\ & & \bar V & } \\
             {} = \tn{ ( & V & Y) \\ & \bar V & } = \tn{ ( & Y) \\ & } = \tr(Y) .
         \end{gather*}
     \end{tnmath}
-    Thus $\widetilde T$ is trace preserving. The compressed point
-    $\sigma_0=V^*\rho_0V$ is positive definite. Since
-    $V\sigma_0V^*=Q_0\rho_0Q_0=\rho_0$,
+    For $\sigma_0=V^*\rho_0V>0$, $V\sigma_0V^*=\rho_0$ and
     \begin{align}
         \widetilde T(\sigma_0)
          & =V^*T(\rho_0)V
@@ -344,8 +286,7 @@ There is a fixed point whose support carries every fixed point.
         =\sigma_0.
         \notag
     \end{align}
-    If $T(X)=X$, then $Q_0XQ_0=X$, and hence
-    $X=V(V^*XV)V^*$. Moreover,
+    If $T(X)=X$, then $X=V(V^*XV)V^*$ and
     \begin{align}
         \widetilde T(V^*XV)
          & =V^*T(V(V^*XV)V^*)V
@@ -353,11 +294,5 @@ There is a fixed point whose support carries every fixed point.
         =V^*XV.
         \notag
     \end{align}
-    Conversely, if $\widetilde T(Y)=Y$, then
-    (\ref{eq:spectral_ds_compression_intertwining}) gives
-    $T(VYV^*)=V\widetilde T(Y)V^*=VYV^*$. These two implications prove
-    (\ref{eq:spectral_ds_compression_fixed}).
+    The converse is~(\ref{eq:spectral_ds_compression_intertwining}).
 \end{proof}
-
-The next three theorems are facts on finite matrices, used for Theorem~6.14
-of~\cite{Wolf2012Quantum}.

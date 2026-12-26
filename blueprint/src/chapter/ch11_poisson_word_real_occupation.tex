@@ -61,8 +61,10 @@ is integrable on $(0,T]$.
 \end{lemma}
 \begin{proof}
 \leanok
-Each expectation is measurable and lies in $[0,C]$.
-The sum is bounded by $|A|C$ on an interval of finite volume.
+By Lemma~\ref{lem:poisson_word_bounded_real_kernel} each expectation is a
+measurable function of $s$, and it lies in $[0,C]$ because $\mu_{K,s}$ has mass
+one. The sum is therefore measurable and bounded by $|A|C$ on an interval of
+finite length.
 \end{proof}
 
 \begin{theorem}[Real marked-prefix expectation]
@@ -81,13 +83,10 @@ For $F:\mathcal W_I\times I\to[0,C]$ with $C<\infty$, the marked-prefix sum is i
 \end{equation}
 Every inner word expectation and the outer time integrand are integrable.
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{cor:poisson_word_insertion_prefix}
-Pointwise, the marked-prefix sum lies between zero and $C|w|$.
-Lemma~\ref{lem:poisson_word_real_length} proves its integrability.
-Apply the prefix identity for nonnegative functions to $F$. Both sides are
-finite, so this is the asserted equality of real numbers.
+\begin{proof}\leanok
+    \uses{cor:poisson_word_insertion_prefix}
+    The marked-prefix sum lies between $0$ and $C|w|$, so it is integrable by
+    Lemma~\ref{lem:poisson_word_real_length}, and the prefix identity for nonnegative functions has finite sides.
 \end{proof}
 
 \begin{theorem}[Real retained-prefix expectation]

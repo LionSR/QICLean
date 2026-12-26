@@ -48,10 +48,7 @@ The marked letter separates the word into its prefix and its suffix:
 \end{tnmath}
 Repeated letters at distinct positions give distinct marked words.
 \end{definition}
-\begin{proof}
-\leanok
-The prefix of $u[a]v$ before position $|u|$ is $u$, the letter at that
-position is $a$, and the suffix after it is $v$.
-Conversely, splitting at $j$ gives
-$w=w_{<j}[w_j]w_{\geq j+1}$ and $|w_{<j}|=j$.
+\begin{proof}\leanok
+    Splitting $u[a]v$ at $|u|$ returns $u$, $a$ and $v$. Conversely,
+    $w=w_{<j}[w_j]w_{\geq j+1}$ and $|w_{<j}|=j$.
 \end{proof}

@@ -46,15 +46,11 @@ restricted to angles between zero and $\pi/4$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{def:optimized_pure_trace_error}
-    Put $g=f^K$. The error hypothesis gives $g\ge\tfrac12$, and
-    $g\le f\le1$. Since $f^i\ge f^K$ for $0\le i<K$, the geometric sum gives
+    For $g=f^K$ the hypothesis gives $\tfrac12\le g\le f\le1$. Since $f^i\ge g$ for $0\le i<K$,
     \begin{align*}
         Kg(1-f)\le (1-f)\sum_{i=0}^{K-1}f^i=1-g.
     \end{align*}
-    Moreover $4g^2\ge1\ge f$. Multiplying the preceding inequality by
-    $4g$ therefore gives $Kf(1-f)\le4g(1-g)$.
-    Substituting the expressions for $T(f)^2$ and $T(g)^2$, then taking
-    nonnegative square roots, proves the assertion.
+    As $4g^2\ge1\ge f$, multiplying by $4g$ gives $Kf(1-f)\le4g(1-g)$, the square of the assertion.
 \end{proof}
 
 \begin{theorem}[Scalar tensor-power estimate]
@@ -106,13 +102,9 @@ This is the Hilbert-space step in the product replacement proof of \cite{Schuch2
         \le |\langle a,u\rangle|\,|\langle b,v\rangle|$.
 \end{theorem}
 \begin{proof}\leanok
-    Let $p=P_Ua$ and $q=P_Vb$. Orthogonality and Cauchy--Schwarz give
-    $|\langle a\otimes b,\Phi\rangle|
-        =|\langle p\otimes q,\Phi\rangle|\le\|p\|\,\|q\|$.
-    When $p,q$ are nonzero, take $u=p/\|p\|$ and $v=q/\|q\|$.
-    If a projection vanishes, choose any unit vector in the corresponding
-    subspace. Such a vector exists because the unit vector $\Phi$ excludes
-    either subspace being zero. These choices attain the upper bound.
+    For $p=P_Ua$ and $q=P_Vb$, Cauchy--Schwarz gives
+    $|\langle a\otimes b,\Phi\rangle|=|\langle p\otimes q,\Phi\rangle|\le\|p\|\,\|q\|$. Take $u=p/\|p\|$ and
+    $v=q/\|q\|$, or any unit vector if a projection vanishes.
 \end{proof}
 
 \begin{theorem}[Product replacement in column and row spaces]
@@ -131,11 +123,9 @@ This is the Hilbert-space step in the product replacement proof of \cite{Schuch2
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:product_overlap_subspaces}
-    Write $U=\operatorname{range} C$ and $V=\operatorname{range} C^{\mathsf T}$.
-    If $e_i$ are the coordinate vectors and $r_i=C^{\mathsf T}e_i$, then
-    $\sum_iP_Ue_i\otimes r_i$ has coefficient matrix $C$: its $j$th column
-    is $P_U(Ce_j)=Ce_j$. The canonical tensor coordinates preserve norms
-    and inner products. Apply Theorem~\ref{thm:product_overlap_subspaces}.
+    Let $U=\operatorname{range} C$, $V=\operatorname{range} C^{\mathsf T}$ and $r_i=C^{\mathsf T}e_i$. The tensor
+    $\sum_iP_Ue_i\otimes r_i$ has coefficient matrix $C$, with $j$th column $P_U(Ce_j)=Ce_j$. Apply
+    Theorem~\ref{thm:product_overlap_subspaces}.
 \end{proof}
 
 \begin{theorem}[Trace norm of a pure density]
@@ -172,32 +162,22 @@ This is the Hilbert-space step in the product replacement proof of \cite{Schuch2
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:trace_norm_abs}
-    Put $X=P-tQ$, $b=1-t$, $c=t(1-f)$,
-    $\Delta=b^2+4c$ and $N=2X^2-bX$.
-    The projection identities $P^2=P$, $Q^2=Q$, $PQP=fP$ and $QPQ=fQ$ give
+    Put $X=P-tQ$, $b=1-t$, $c=t(1-f)$, $\Delta=b^2+4c$ and $N=2X^2-bX$. As $PQP=fP$ and $QPQ=fQ$,
     \begin{align}
         X^3 & =bX^2+cX, \label{eq:optimized_error_cubic} \\
         N^2 & =\Delta X^2.
         \label{eq:optimized_error_square}
     \end{align}
-    If $Y=(1+t)P-2tQ$, then
-    $(1+t)N=Y^2+t(1-t)^2Q\ge0$.
-    Thus $N\ge0$, since $Y$ is Hermitian, $Q\ge0$ and $1+t>0$.
-    Also
+    For $Y=(1+t)P-2tQ$, $(1+t)N=Y^2+t(1-t)^2Q\ge0$. Also
     \begin{align}
         \tr(X^2) & =1+t^2-2tf, \notag \\
         \tr N    & =\Delta.
         \label{eq:optimized_error_traces}
     \end{align}
-    If $\Delta>0$, (\ref{eq:optimized_error_square}) and positivity show
-    that the positive square root of $X^2=X^\dagger X$ is $N/\sqrt\Delta$.
-    Theorem~\ref{thm:trace_norm_abs} and (\ref{eq:optimized_error_traces}) give
-    $\lVert X\rVert_{\tr}=\tr N/\sqrt\Delta=\sqrt\Delta$.
-    If $\Delta=0$, the inequalities $0\le f\le1$ and $t\ge0$ give
-    $t=f=1$, and (\ref{eq:optimized_error_cubic}) gives $X^3=0$.
-    Hermiticity implies $(X^2)^\dagger X^2=X^4=0$, so $X^2=0$;
-    applying the same argument to $X^\dagger X$ gives $X=0$.
-    The asserted formula follows in both cases.
+    If $\Delta>0$, then $(X^\dagger X)^{1/2}=N/\sqrt\Delta$ by (\ref{eq:optimized_error_square}), and
+    $\lVert X\rVert_{\tr}=\tr N/\sqrt\Delta=\sqrt\Delta$ by Theorem~\ref{thm:trace_norm_abs} and
+    (\ref{eq:optimized_error_traces}). If $\Delta=0$, then $t=f=1$, so $X^3=0$ by
+    (\ref{eq:optimized_error_cubic}), and $X=0$.
 \end{proof}
 
 \begin{theorem}[Attained optimized pure-state error]
@@ -229,27 +209,17 @@ This is the Hilbert-space step in the product replacement proof of \cite{Schuch2
 \begin{proof}\leanok
     \uses{thm:weighted_pure_trace_norm,thm:pure_density_trace_norm,thm:source_branch_sum,
         thm:random_trace_duality}
-    Since $a,b>0$, the vectors $u=\psi/\sqrt a$ and
-    $v=\phi/\sqrt b$ are unit vectors. Write $P_u=\ketbra{u}{u}$ and
-    $Q_v=\ketbra{v}{v}$. Then $P=aP_u$, $Q=bQ_v$,
-    $\lVert P\rVert_{\tr}=a$, and $f=|\braket{u}{v}|^2\in[0,1]$.
-    Homogeneity reduces the normalized error to
-    $\lVert P_u-\gamma Q_v\rVert_{\tr}$, where $\gamma=\alpha b/a$.
-    For a nonnegative real coefficient $t$, (\ref{eq:optimized_error_weighted})
-    and the identity
+    For $u=\psi/\sqrt a$, $v=\phi/\sqrt b$, $P_u=\ketbra{u}{u}$, $Q_v=\ketbra{v}{v}$ and $\gamma=\alpha b/a$, the
+    normalized error is $\lVert P_u-\gamma Q_v\rVert_{\tr}$, and $f=|\braket{u}{v}|^2$. For $\gamma=t\ge0$,
+    (\ref{eq:optimized_error_weighted}) and
     \begin{align}
         (1-t)^2+4t(1-f)
         =(t-(2f-1))^2+4f(1-f)
         \label{eq:optimized_error_completion}
     \end{align}
-    show that the minimum is $T(f)$ and is attained.
-    By (\ref{eq:optimized_error_completion}), take $t=2f-1$ when
-    $f\ge\tfrac12$, and $t=0$ when $f<\tfrac12$.
-    In particular, $T(f)\le1$, by testing $t=0$.
+    give the minimum $T(f)\le1$, attained at $t=\max\{2f-1,0\}$.
 
-    It remains to allow arbitrary complex $\gamma$.
-    Set $A=P_u-\gamma Q_v$ and $x=\re\gamma$.
-    The triangle inequality, homogeneity and invariance under adjoints give
+    For complex $\gamma$ set $A=P_u-\gamma Q_v$ and $x=\re\gamma$. Then
     \begin{align}
         \lVert P_u-xQ_v\rVert_{\tr}
         =\left\lVert\frac{A+A^\dagger}{2}\right\rVert_{\tr}
@@ -257,17 +227,12 @@ This is the Hilbert-space step in the product replacement proof of \cite{Schuch2
         =\lVert A\rVert_{\tr}.
         \label{eq:optimized_error_hermitian}
     \end{align}
-    If $x\ge0$, (\ref{eq:optimized_error_hermitian}) and the real-coefficient minimum give
-    $T(f)\le\lVert A\rVert_{\tr}$.
-    If $x<0$, trace-norm duality with the identity contraction gives
+    If $x\ge0$, the left side is at least $T(f)$. If $x<0$, duality with the identity gives
     \begin{align}
         \lVert A\rVert_{\tr}
         \ge|\tr A|\ge\re(\tr A)=1-x\ge1\ge T(f).
         \label{eq:optimized_error_trace}
     \end{align}
-    By (\ref{eq:optimized_error_hermitian}) and (\ref{eq:optimized_error_trace}),
-    complex coefficients cannot lower the real-coefficient minimum.
-    With $\alpha=\gamma a/b$ the minimum is attained for the original vectors.
 \end{proof}
 
 \begin{lemma}[Retained-density and unscaled pure-state error bounds]
@@ -288,9 +253,7 @@ This is the Hilbert-space step in the product replacement proof of \cite{Schuch2
     $\|\ketbra{\eta}{\eta}-\ketbra{\psi}{\psi}\|_1<1$ is nonzero.
 \end{lemma}
 \begin{proof}\leanok
-    The retained-density inequalities follow from the triangle inequality and
-    $|\operatorname{tr}X|\le\|X\|_1$. Evaluating the infimum of
-    Theorem~\ref{thm:optimized_pure_trace_minimum} at $\alpha=1$ yields the
-    comparison with the actual error, and $\psi=0$ gives error
+    Use the triangle inequality, $|\operatorname{tr}X|\le\|X\|_1$ and $\alpha=1$ in
+    Theorem~\ref{thm:optimized_pure_trace_minimum}. For $\psi=0$ the error is
     $\|\ketbra{\eta}{\eta}\|_1=1$.
 \end{proof}

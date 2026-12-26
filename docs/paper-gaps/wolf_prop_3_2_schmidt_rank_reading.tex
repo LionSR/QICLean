@@ -13,7 +13,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{resolved}
+\gapnote{clarification}{resolved}
 
 \section{The assertion}
 
@@ -205,14 +205,12 @@ Ref.~\cite{Wolf2012Quantum} shows. The formalized lower and upper bounds are
 therefore faithful to Equations~(3.7) and~(3.8) of
 Ref.~\cite{Wolf2012Quantum}, and no additional hypothesis is introduced.
 
-The residual scope restriction concerns only the exact-rank reading of the
-upper bound. The lower bound follows immediately from the bounded-rank result,
-whereas the upper bound requires the limiting argument leading to
-(\ref{eq:wolf_prop_3_2_schmidt_rank_reading_equal_infima}) rather than an
-exact-rank witness. That limiting argument is not formalized and is not needed
-for the source-facing bounded-rank statement. The Lean statement corresponding
-to Equation~(3.8) of Ref.~\cite{Wolf2012Quantum} carries a
-``Scope restriction (Schmidt rank at most $n$)'' marker pointing to this note.
+This note fixes a reading of the source and records no restriction. Under the
+exact-rank reading both bounds remain true: the lower bound follows from
+(\ref{eq:wolf_prop_3_2_schmidt_rank_reading_set_inclusion}), and the upper
+bound from (\ref{eq:wolf_prop_3_2_schmidt_rank_reading_equal_infima}). The
+latter identity is not formalized and is not needed for the bounded-rank
+statement.
 
 \bibliographystyle{alpha}
 \bibliography{references}

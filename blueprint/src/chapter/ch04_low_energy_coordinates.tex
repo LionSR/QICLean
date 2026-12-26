@@ -20,14 +20,9 @@
     The last equality holds for every $c\in\R$.
 \end{theorem}
 \begin{proof}\leanok
-    Any orthonormal eigenbasis spans the same closed low spectral subspace:
-    expand an eigenvector in another eigenbasis and compare eigenvalues.
-    An isometry carries each eigenspace to the eigenspace of the conjugate
-    operator. Apply these facts to an orthonormal spectral basis of $K$.
-    Equality of the two supplied low spaces excludes intermediate spectral
-    values. Finally $\kappa_j\le|\kappa_j|\le\|K\|=\|B\|\le U$.
-    These coordinate assertions support the spectral reduction in
-    \cite[Theorem 4.2 and Lemma 2.9]{Arad2016RigorousRG}.
+    Every orthonormal eigenbasis spans the same closed low subspace, and $u$ carries eigenspaces of $B$ to
+    those of $K$. As $G_{\eta_0}=G_{\eta_1}$, no eigenvalue lies between $\eta_0$ and $\eta_1$, and
+    $\kappa_j\le\|K\|=\|B\|\le U$. This is used for \cite[Theorem 4.2 and Lemma 2.9]{Arad2016RigorousRG}.
 \end{proof}
 
 \begin{theorem}[Two spectral values force a nontrivial local dimension]
@@ -38,9 +33,7 @@
     distinct real values $\mu,\nu$, then $q\ge2$.
 \end{theorem}
 \begin{proof}\leanok
-    If $q\le1$, the configuration set has at most one element. Every
-    Hermitian matrix on this space has at most one real spectral value,
-        contrary to the two given values.
+    If $q\le1$, the space has dimension at most one, and $H$ at most one spectral value.
 \end{proof}
 
 \begin{theorem}[A spectral value gives a nonzero closed low space]

@@ -55,7 +55,12 @@ depending only on their decreasingly ordered eigenbases, such that
 both spectra.
 
 No continuity assumption on `f` is needed: the spectrum of a finite matrix is
-finite, so every function on it is continuous. -/
+finite, so every function on it is continuous.
+
+**Corrected (false-source, missing order hypothesis):** Wolf's proposition containing
+Equation (5.57) is printed without the hypothesis `A ≤ B`. It is then false: for
+`A = [1]`, `B = [0]` and `f(x) = x` it would give `1 ≤ 0`. The present statement assumes
+`A ≤ B`; see `docs/paper-gaps/wolf_ch5_unitary_comparison_missing_order.tex`. -/
 theorem exists_unitary_cfc_le_cfc_of_le
     {n : Type*} [Fintype n] [DecidableEq n]
     {A B : Matrix n n ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian)

@@ -27,12 +27,8 @@ relation between a history and a fresh sampling variable.
     $\mu(A^{\mathrm c})+\varepsilon$.
 \end{lemma}
 \begin{proof}\leanok
-    By Tonelli's theorem, the first measure is the integral of the
-    measures of its sections, which are at most
-    $\varepsilon\mathbf1_A$. In the second assertion the set is the union of
-    the cylinder $\pi_X^{-1}(A^{\mathrm c})$, of measure $\mu(A^{\mathrm c})$,
-    and of $E\cap\pi_X^{-1}(A)$. Finally $\mu(A)\le1$
-    for a probability measure.
+    The sections of the first set have measure at most $\varepsilon\mathbf1_A$; use Tonelli's theorem. The
+    second set is the union of $\pi_X^{-1}(A^{\mathrm c})$ and $E\cap\pi_X^{-1}(A)$.
 \end{proof}
 
 These inequalities apply to the fixed-input estimates of
@@ -64,10 +60,8 @@ These inequalities apply to the fixed-input estimates of
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:guarded_sampling_sections}
-    The complement of $A\times B$ is the union of
-    $A^{\mathrm c}\times Y$ and $X\times B^{\mathrm c}$.
-    Subadditivity gives the second assertion. Apply the uniform section
-    bound to the successful set $A\times B$ to obtain the first.
+    As $(A\times B)^{\mathrm c}=(A^{\mathrm c}\times Y)\cup(X\times B^{\mathrm c})$, the second bound is
+    subadditivity. The first is Lemma~\ref{lem:guarded_sampling_sections} for $A\times B$.
 \end{proof}
 
 \begin{lemma}[A uniform section bound in a finite product]
@@ -84,9 +78,8 @@ These inequalities apply to the fixed-input estimates of
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:guarded_sampling_sections}
-    Separate the $i$th coordinate from the remaining product, which
-    preserves the product law, and apply the uniform section bound with
-    $A=\prod_{j\ne i}X_j$, whose measure is one.
+    Separate the $i$th coordinate and apply Lemma~\ref{lem:guarded_sampling_sections} with
+    $A=\prod_{j\ne i}X_j$, of measure one.
 \end{proof}
 
 \begin{theorem}[Uniform sections at any finite coordinate]
@@ -106,10 +99,7 @@ These inequalities apply to the fixed-input estimates of
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:finite_product_sampling_sections}
-    Enumerate $I$ by $\{0,\ldots,n\}$, which preserves the product law.
-    Since $X_i$ carries a probability measure it is nonempty, so a tuple of
-    the remaining coordinates extends to a whole tuple $\omega$, and its
-    section is that of the hypothesis. Apply
+    Since $X_i$ is nonempty, a tuple of the remaining coordinates extends to a whole tuple $\omega$. Apply
     Lemma~\ref{lem:finite_product_sampling_sections}.
 \end{proof}
 

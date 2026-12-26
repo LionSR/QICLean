@@ -32,13 +32,9 @@ is Poisson with mean $Nt$, and each individual word has the mass in
 (\ref{eq:poisson_word_mass}).  If $t=0$ or $I=\varnothing$, then $\mu_t$
 is the point mass at the empty word.
 \end{lemma}
-\begin{proof}
-\leanok
-There are $N^m$ words of length $m$, so their total mass is
-$e^{-Nt}(Nt)^m/m!$.  Summing these nonnegative masses gives
-$e^{-Nt}\sum_{m\geq0}(Nt)^m/m!=1$.  The same length-wise calculation gives
-the Poisson distribution.  At zero time all positive lengths have zero mass;
-for an empty alphabet there are no words of positive length.
+\begin{proof}\leanok
+    The $N^m$ words of length $m$ have total mass $e^{-Nt}(Nt)^m/m!$, the Poisson law.
+    At $t=0$ positive lengths have zero mass; for $I=\varnothing$ there are none.
 \end{proof}
 
 \begin{lemma}[Weighted expectation]
@@ -72,14 +68,13 @@ $f$ group the series by length.
 PoissonWord.integrable_and_integral_le_of_sum_le_pow}
 \leanok
 \uses{def:poisson_word_measure}
-Suppose $f\geq0$, $a,C\geq0$, and $A_m\leq a^m C$ for every $m\geq0$.
+Suppose $f\geq0$, $a,C\in\R$, and $A_m\leq a^m C$ for every $m\geq0$.
 Then $f$ is integrable and
 \begin{align}
  \int_{\mathcal W} f\,d\mu_t
    &\leq e^{(a-N)t}C.
  \label{eq:poisson_word_decay}
 \end{align}
-The comparison series has sum $e^{(a-N)t}C$ for arbitrary real $a,C$.
 \end{theorem}
 \begin{proof}
 \leanok

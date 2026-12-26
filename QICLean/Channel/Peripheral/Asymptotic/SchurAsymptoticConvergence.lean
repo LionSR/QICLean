@@ -445,19 +445,17 @@ For a positive trace-preserving map, this constructs the Schur data of
 modulus `μ`, bounds the strictly upper-triangular part by `μ + 2 √D`,
 and proves the coarse power estimate.
 
-The natural exponent is restricted to the range in which Wolf's exponent
-`n - D² + 1` is nonnegative.  For `n > 0`, the proof uses
-`Tⁿ - T_ϕⁿ = (T - T_ϕ)ⁿ`; the sole permitted zero-power case is
-`D = 1`, `n = 0`, where the final inequality is proved directly.  No division
-by `μ` is used, so `μ = 0` is included; at the boundary `n = D² - 1`,
-Lean's convention `0 ^ 0 = 1` gives the natural-power form of the estimate.
+The exponent `n - D² + 1` is an integer.  When it is negative, the printed right-hand
+side is defined only for `μ ≠ 0`; this is the hypothesis `hn_ge`, see
+`docs/paper-gaps/wolf_ch8_eq_8_103_negative_exponent.tex`.  For `n > 0`, the proof uses
+`Tⁿ - T_ϕⁿ = (T - T_ϕ)ⁿ`; for `n = 0` the left-hand side vanishes.
 
 Source: Wolf, Chapter 8, Theorem "Asymptotic convergence II", Equation
 (8.111), local source lines 1299--1316. -/
 theorem IsPositiveMap.exists_wolf_eq_111
     [NeZero D] {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
     (hPos : IsPositiveMap T) (hTP : IsTracePreservingMap T)
-    {n : ℕ} (hn_ge : D * D - 1 ≤ n) :
+    {n : ℕ} (hn_ge : D * D - 1 ≤ n ∨ T.subperipheralModulus ≠ 0) :
     ∃ (U : Matrix.unitaryGroup (Fin (D * D)) ℂ)
         (Λ N : Matrix (Fin (D * D)) (Fin (D * D)) ℂ),
       IsDiag Λ ∧ IsStrictlyUpperTriangular N ∧
@@ -472,15 +470,16 @@ theorem IsPositiveMap.exists_wolf_eq_111
           transferMatrix T.peripheralWeightedProjection ^ n‖ ≤
         T.subperipheralModulus ^ n +
           (((D * D - 1 : ℕ) * n ^ (D * D - 1 : ℕ) : ℕ) : ℝ) *
-            T.subperipheralModulus ^ (n - (D * D - 1)) *
+            T.subperipheralModulus ^ ((n : ℤ) - (D * D - 1 : ℕ)) *
               max ‖N‖ (‖N‖ ^ (D * D - 1)) := by
   obtain ⟨U, Λ, N, hΛDiag, hNUpper, hform, hΛspectrum, hΛnorm, hNnorm⟩ :=
     hPos.exists_wolf_eq_111_schur_data_with_bound hTP
   refine ⟨U, Λ, N, hΛDiag, hNUpper, hform, hΛspectrum, hΛnorm, hNnorm, ?_⟩
   by_cases hn0 : n = 0
   · subst n
-    have hdim : D * D - 1 = 0 := Nat.eq_zero_of_le_zero hn_ge
-    simp [hdim]
+    have hμ := T.subperipheralModulus_nonneg
+    rw [pow_zero, pow_zero, sub_self, norm_zero]
+    positivity
   · have hn : 0 < n := Nat.pos_of_ne_zero hn0
     have hD2 : D * D ≠ 0 := mul_ne_zero (NeZero.ne D) (NeZero.ne D)
     let _ : Nonempty (Fin (D * D)) :=

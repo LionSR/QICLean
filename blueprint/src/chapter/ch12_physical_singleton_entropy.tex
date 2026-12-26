@@ -61,11 +61,10 @@ from the other two coordinates.
   \cite[Section~8]{OpenAI2026AreaLaw}.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{def:physical_singleton_density,thm:physical_singleton_density_positive,thm:finite_product_entropy_complement,thm:finite_product_entropy_subadditivity}
-  Regard $\Omega$ as a pure state on three sites. The bijection $e_j$ is
-  restriction to $\{j\}$ and its complement, and entropy is invariant under
-  reindexing, so $S(\rho_j)=S_\Omega(\{j\})$. Complementarity and subadditivity give
-  \begin{align*}
+    \uses{def:physical_singleton_density,thm:physical_singleton_density_positive,thm:finite_product_entropy_complement,thm:finite_product_entropy_subadditivity}
+    For $\Omega$ as a pure state on three sites, $S(\rho_j)=S_\Omega(\{j\})$. By complementarity and
+    subadditivity
+    \begin{align*}
     S(\rho_1)=S_\Omega(\{0,2\})
       \leq S_\Omega(\{0\})+S_\Omega(\{2\})
       =S(\rho_0)+S(\rho_2).

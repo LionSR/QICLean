@@ -26,11 +26,8 @@ the map $e^{\mathcal W}$ preserves the Poissonized word measures:
  \label{eq:poisson_relabel_law}
  \end{align}
 \end{theorem}
-\begin{proof}
-\leanok
-\uses{lem:poisson_word_normalization, def:poisson_word_relabel}
-The inverse image of a singleton $\{v\}$ is the singleton
-$\{(e^{\mathcal W})^{-1}(v)\}$. Its word has length $|v|$, and $|I|=|J|$,
-so the two singleton masses are both $e^{-|J|t}t^{|v|}/|v|!$.
-The word space is countable.
+\begin{proof}\leanok
+    \uses{lem:poisson_word_normalization, def:poisson_word_relabel}
+    The preimage of $\{v\}$ is one word of length $|v|$, and $|I|=|J|$, so both masses are
+    $e^{-|J|t}t^{|v|}/|v|!$.
 \end{proof}

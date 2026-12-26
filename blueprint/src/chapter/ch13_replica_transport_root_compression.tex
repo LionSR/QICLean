@@ -59,20 +59,11 @@
     \cite[Sections~7 and~8]{OpenAI2026AreaLaw}, with the same tree in
     every band.
 \end{theorem}
-\begin{proof}
+\begin{proof}\leanok
     \uses{lem:replica_symmetric_metric,thm:mean_intertwiner_root,thm:mean_tree_properties,
         thm:matrix_ordered_product_intertwining}
-    \leanok
-    Each $A_{j,g}$ is positive definite and commutes with $\Pi$.
-    The equations for $Z$ give $\Pi Z=Z$, hence
-    $A_{j,g}Z=ZB_{j,g}$ and $\widetilde A_{j,g}Z=ZB_{j,g}$.
-    Thus the compressed matrices are positive definite and metrics from
-    distinct bands commute after compression. The roots of their common
-    tree consequently commute, so their ordered product is positive definite.
-
-    The extended metrics commute across distinct bands. Factor the tree
-    evaluation of their products in (\ref{eq:transport_compressed_roots})
-    into the ordered product of the band roots. Intertwining each band root
-    with its compressed root and multiplying these identities gives
-    $\widehat M_pZ=ZM_p$.
+    As $\Pi Z=Z$ and $A_{j,g}$ commutes with $\Pi$, $A_{j,g}Z=\widetilde A_{j,g}Z=ZB_{j,g}$. Hence the
+    $B_{j,g}$ are positive definite and commute across bands, as do their band roots. Factor
+    $\widehat M_p$ in~(\ref{eq:transport_compressed_roots}) into its band roots, and intertwine each with
+    its compressed root.
 \end{proof}
