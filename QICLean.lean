@@ -1696,6 +1696,7 @@ public import QICLean.ManyBody.Hamiltonian.PositiveTerm
 public import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
 public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 public import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
+public import QICLean.ManyBody.Hamiltonian.RotorNetwork
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.CutFlow
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.DecayLocality
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
