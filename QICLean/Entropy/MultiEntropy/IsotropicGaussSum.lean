@@ -57,7 +57,7 @@ theorem sum_sgn_eq_card_perp (hQ : ∀ x y z, polar Q x (y + z) = polar Q x y + 
     simp only [χ, AddMonoidHom.coe_mk, ZeroHom.coe_mk] at this
     rw [this]
     have e : (∀ b : H, polar Q x b = 0) ↔ x ∈ perp Q H := by
-      rw [mem_perp]; exact ⟨fun h b hb ↦ h ⟨b, hb⟩, fun h b ↦ h b b.2⟩
+      rw [mem_perp]; exact ⟨fun h b hb ↦ h ⟨b, hb⟩, fun h b ↦ h b b.property⟩
     by_cases h : x ∈ perp Q H
     · rw [ite_eq_left_iff.mpr fun h' ↦ absurd (e.mpr h) h',
       ite_eq_left_iff.mpr fun h' ↦ absurd h h']
@@ -75,7 +75,7 @@ theorem sum_sgn_eq_card_perp (hQ : ∀ x y z, polar Q x (y + z) = polar Q x y + 
           rw [Finset.sum_comm]
           refine Finset.sum_congr rfl fun x _ ↦ ?_
           rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun b _ ↦ hpol x b b.2
+          exact Finset.sum_congr rfl fun b _ ↦ hpol x b b.property
       _ = ∑ x ∈ perp Q H, (Fintype.card H : ℤ) := by
           simp only [hχ, mul_ite, mul_zero]
           rw [← Finset.sum_filter]

@@ -1328,8 +1328,15 @@ public import QICLean.Entropy.MultiEntropy.GenuineMultiEntropy
 public import QICLean.Entropy.MultiEntropy.GenuineMultiEntropyFive
 public import QICLean.Entropy.MultiEntropy.GraphStatePolar
 public import QICLean.Entropy.MultiEntropy.GraphStateReplica
+public import QICLean.Entropy.MultiEntropy.IsotropicGaussSum
 public import QICLean.Entropy.MultiEntropy.RenyiThree
+public import QICLean.Entropy.MultiEntropy.RenyiTwo
+public import QICLean.Entropy.MultiEntropy.RenyiTwoDecomp
+public import QICLean.Entropy.MultiEntropy.RenyiTwoPerp
+public import QICLean.Entropy.MultiEntropy.RenyiTwoPhase
+public import QICLean.Entropy.MultiEntropy.RenyiTwoSign
 public import QICLean.Entropy.MultiEntropy.Replica
+public import QICLean.Entropy.MultiEntropy.ReplicaMobius
 public import QICLean.Entropy.MultiEntropy.ReplicaPositive
 public import QICLean.Entropy.MutualInformation.CorrelationBound
 public import QICLean.Entropy.MutualInformation.EffectMutualInformation

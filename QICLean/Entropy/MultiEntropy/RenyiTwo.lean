@@ -62,20 +62,23 @@ variable {V : Type*} [Fintype V] [LinearOrder V] (G : SimpleGraph V) [DecidableR
   {m : ℕ} (p : V → Fin (m + 1))
 
 /-- The purity factor `|L_A| / |Ihat_A|` of a bipartition. -/
-noncomputable def purity (A : Finset (Fin m)) : ℝ := (Nat.card (Lsp G p A) : ℝ) / Nat.card (Ihat p A)
-
-instance (A : Finset (Fin m)) : Finite (Ihat p A) := Subtype.finite
+noncomputable def purity (A : Finset (Fin m)) : ℝ :=
+  (Nat.card (Lsp G p A) : ℝ) / Nat.card (Ihat p A)
 
 instance (A : Finset (Fin m)) : Finite (Lsp G p A) := Subtype.finite
 
-theorem natCard_Ihat_pos (A : Finset (Fin m)) : 0 < Nat.card (Ihat p A) := by
-  haveI : Nonempty (Ihat p A) := ⟨⟨0, fun _ _ ↦ rfl⟩⟩
+omit [Fintype V] [LinearOrder V] in
+theorem natCard_Ihat_pos [Finite V] (A : Finset (Fin m)) : 0 < Nat.card (Ihat p A) := by
+  have : Finite (Ihat p A) := Subtype.finite
+  have : Nonempty (Ihat p A) := ⟨⟨0, fun _ _ ↦ rfl⟩⟩
   exact Nat.card_pos
 
+omit [LinearOrder V] in
 theorem natCard_Lsp_pos (A : Finset (Fin m)) : 0 < Nat.card (Lsp G p A) := by
-  haveI : Nonempty (Lsp G p A) := ⟨⟨0, fun u _ ↦ ⟨rfl, by simp⟩⟩⟩
+  have : Nonempty (Lsp G p A) := ⟨⟨0, fun u _ ↦ ⟨rfl, by simp⟩⟩⟩
   exact Nat.card_pos
 
+omit [LinearOrder V] in
 theorem purity_pos (A : Finset (Fin m)) : 0 < purity G p A :=
   div_pos (by exact_mod_cast natCard_Lsp_pos G p A) (by exact_mod_cast natCard_Ihat_pos p A)
 
@@ -114,7 +117,7 @@ def coarsen (A : Finset (Fin m)) (u : V) : Fin 2 := if Covered p A u then 1 else
 omit [Fintype V] [LinearOrder V] in
 theorem covered_coarsen_empty (A : Finset (Fin m)) (u : V) :
     Covered (coarsen p A) (∅ : Finset (Fin 1)) u ↔ Covered p A u := by
-  show (∀ i : Fin 1, coarsen p A u = i.castSucc → i ∈ (∅ : Finset (Fin 1))) ↔ _
+  change (∀ i : Fin 1, coarsen p A u = i.castSucc → i ∈ (∅ : Finset (Fin 1))) ↔ _
   constructor
   · intro h
     by_contra hc
@@ -147,11 +150,13 @@ theorem purity_coarsen (A : Finset (Fin m)) :
   · intro A' _ hA'
     have h1 : Nat.card (Ihat (coarsen p A) A') = 1 :=
       Nat.card_eq_one_iff_unique.mpr ⟨⟨fun a b ↦ Subtype.ext (funext fun u ↦
-        (a.2 u (covered_of_nonempty hA' u)).trans (b.2 u (covered_of_nonempty hA' u)).symm)⟩,
+        (a.property u (covered_of_nonempty hA' u)).trans
+          (b.property u (covered_of_nonempty hA' u)).symm)⟩,
         ⟨⟨0, fun _ _ ↦ rfl⟩⟩⟩
     have h2 : Nat.card (Lsp G (coarsen p A) A') = 1 :=
       Nat.card_eq_one_iff_unique.mpr ⟨⟨fun a b ↦ Subtype.ext (funext fun u ↦
-        (a.2 u (covered_of_nonempty hA' u)).1.trans (b.2 u (covered_of_nonempty hA' u)).1.symm)⟩,
+        (a.property u (covered_of_nonempty hA' u)).1.trans
+          (b.property u (covered_of_nonempty hA' u)).1.symm)⟩,
         ⟨⟨0, fun u _ ↦ ⟨rfl, by simp⟩⟩⟩⟩
     simp [purity, h1, h2]
   · simp

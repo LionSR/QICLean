@@ -15,8 +15,8 @@ Here `δk = 0`, and `D_A(d)_r(u) = [A ⊆ supp r] [party of u ∈ supp r] d(u)`.
 the sites `u` whose party lies in `A` or is the last one; we say that `A` *covers* `u`. The
 coefficients are the Möbius coefficients of the difference, `d_A(u) = (δx)^(A)(u)`.
 
-A configuration is orthogonal, for the polar of the phase, to all configurations with `δk = 0` if and
-only if every `Γ d_A` also vanishes on the sites covered by `A`. Hence the number of these
+A configuration is orthogonal, for the polar of the phase, to all configurations with `δk = 0`
+if and only if every `Γ d_A` also vanishes on the sites covered by `A`. Hence the number of these
 configurations is `|{δk = 0}| ∏_A |L_A|`, where `L_A` is the set of vectors `d` such that `d` and
 `Γ d` vanish on the sites covered by `A`.
 
@@ -141,16 +141,16 @@ theorem diff_piece {A : Finset (Fin m)} {d : V → ZMod 2} (hd : ∀ u, Covered 
 omit [Fintype V] [LinearOrder V] in
 theorem diff_add_sum_piece {k : (Fin m → ZMod 2) → V → ZMod 2} (hk : k ∈ diffKer p)
     (d : ∀ A : Finset (Fin m), Ihat p A) (r : Fin m → ZMod 2) (u : V) :
-    diff p (k + ∑ A, piece p A (d A).1) r u = ∑ A, cell A r * (d A).1 u := by
+    diff p (k + ∑ A, piece p A (d A).val) r u = ∑ A, cell A r * (d A).val u := by
   rw [diff_add, diff_sum, (mem_diffKer p).mp hk, zero_add, Finset.sum_apply, Finset.sum_apply]
-  exact Finset.sum_congr rfl fun A _ ↦ diff_piece p (d A).2 r u
+  exact Finset.sum_congr rfl fun A _ ↦ diff_piece p (d A).property r u
 
 omit [Fintype V] [LinearOrder V] in
 theorem coef_add_sum_piece {k : (Fin m → ZMod 2) → V → ZMod 2} (hk : k ∈ diffKer p)
     (d : ∀ A : Finset (Fin m), Ihat p A) (B : Finset (Fin m)) (u : V) :
-    coef p (k + ∑ A, piece p A (d A).1) B u = (d B).1 u := by
+    coef p (k + ∑ A, piece p A (d A).val) B u = (d B).val u := by
   simp only [coef, diff_add_sum_piece p hk d]
-  exact mobius_sum_cell_mul (fun A ↦ (d A).1 u) B
+  exact mobius_sum_cell_mul (fun A ↦ (d A).val u) B
 
 omit [Fintype V] [LinearOrder V] in
 theorem sub_sum_piece_mem (x : (Fin m → ZMod 2) → V → ZMod 2) :
@@ -169,11 +169,11 @@ def decompEquiv :
     ((Fin m → ZMod 2) → V → ZMod 2) ≃ (diffKer p) × (∀ A : Finset (Fin m), Ihat p A) where
   toFun x := (⟨x - ∑ A, piece p A (coef p x A), sub_sum_piece_mem p x⟩,
     fun A ↦ ⟨coef p x A, fun _ hu ↦ coef_eq_zero p x hu⟩)
-  invFun y := y.1.1 + ∑ A, piece p A (y.2 A).1
+  invFun y := y.fst.val + ∑ A, piece p A (y.snd A).val
   left_inv x := by simp
   right_inv y := by
     obtain ⟨⟨k, hk⟩, d⟩ := y
-    have hc (A : Finset (Fin m)) : coef p (k + ∑ A, piece p A (d A).1) A = (d A).1 :=
+    have hc (A : Finset (Fin m)) : coef p (k + ∑ A, piece p A (d A).val) A = (d A).val :=
       funext fun u ↦ coef_add_sum_piece p hk d A u
     ext1
     · ext1; simp only [hc, add_sub_cancel_right]

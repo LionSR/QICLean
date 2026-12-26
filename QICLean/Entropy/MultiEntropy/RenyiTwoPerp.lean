@@ -106,21 +106,23 @@ def Lsp (A : Finset (Fin m)) : Type _ :=
 noncomputable def perpEquiv :
     BinaryGaussSum.perp (twoPhase G p) (diffKer p) ≃
       (diffKer p) × (∀ A : Finset (Fin m), Lsp G p A) where
-  toFun x := ((decompEquiv p x.1).1, fun A ↦ ⟨coef p x.1 A, fun _ hu ↦
-    ⟨coef_eq_zero p x.1 hu, (mem_perp_iff G p x.1).mp x.2 A _ hu⟩⟩)
-  invFun y := ⟨y.1.1 + ∑ A, piece p A (y.2 A).1, by
+  toFun x := ((decompEquiv p x.val).fst, fun A ↦ ⟨coef p x.val A, fun _ hu ↦
+    ⟨coef_eq_zero p x.val hu, (mem_perp_iff G p x.val).mp x.property A _ hu⟩⟩)
+  invFun y := ⟨y.fst.val + ∑ A, piece p A (y.snd A).val, by
     rw [mem_perp_iff]
     intro A u hu
-    rw [show coef p (y.1.1 + ∑ A, piece p A (y.2 A).1) A = (y.2 A).1 from funext fun v ↦
-      coef_add_sum_piece p y.1.2 (fun A ↦ ⟨(y.2 A).1, fun u hu ↦ ((y.2 A).2 u hu).1⟩) A v]
-    exact ((y.2 A).2 u hu).2⟩
+    rw [show coef p (y.fst.val + ∑ A, piece p A (y.snd A).val) A = (y.snd A).val from funext fun v ↦
+      coef_add_sum_piece p y.fst.property
+        (fun A ↦ ⟨(y.snd A).val, fun u hu ↦ ((y.snd A).property u hu).1⟩) A v]
+    exact ((y.snd A).property u hu).2⟩
   left_inv x := by
     ext1
     simp [decompEquiv]
   right_inv y := by
     obtain ⟨⟨k, hk⟩, d⟩ := y
-    have hc (A : Finset (Fin m)) : coef p (k + ∑ A, piece p A (d A).1) A = (d A).1 :=
-      funext fun v ↦ coef_add_sum_piece p hk (fun A ↦ ⟨(d A).1, fun u hu ↦ ((d A).2 u hu).1⟩) A v
+    have hc (A : Finset (Fin m)) : coef p (k + ∑ A, piece p A (d A).val) A = (d A).val :=
+      funext fun v ↦ coef_add_sum_piece p hk
+        (fun A ↦ ⟨(d A).val, fun u hu ↦ ((d A).property u hu).1⟩) A v
     ext1
     · ext1; simp only [decompEquiv, Equiv.coe_fn_mk, hc, add_sub_cancel_right]
     · funext A; exact Subtype.ext (hc A)

@@ -10,9 +10,9 @@ public import QICLean.Entropy.MultiEntropy.RenyiTwoPerp
 /-!
 # The phase vanishes on the orthogonal configurations
 
-Every configuration orthogonal to the kernel of the difference is `k + Σ_A D_A(d_A)` with `δk = 0` and
-`d_A`, `Γ d_A` vanishing on the sites covered by `A`. The phase `Q` vanishes on each summand, and the
-polar vanishes on every pair. The key count is that the number of copies `r` with
+Every configuration orthogonal to the kernel of the difference is `k + Σ_A D_A(d_A)` with
+`δk = 0` and `d_A`, `Γ d_A` vanishing on the sites covered by `A`. The phase `Q` vanishes on each
+summand, and the polar vanishes on every pair. The key count is that the number of copies `r` with
 `A ∪ {a} ⊆ supp r` is odd only when `A ∪ {a}` is everything. A sum over the sites with this weight
 is therefore either `0` or the whole product `d · Γ d'`. The latter appears twice, or is
 `d · Γ d = 0`. Consequently the Gauss sum of `Q` is the number of orthogonal configurations.
@@ -108,46 +108,48 @@ theorem covered_univ (u : V) : Covered p (univ : Finset (Fin m)) u :=
   fun i _ ↦ Finset.mem_univ i
 
 /-- **`Q` vanishes on a piece.** -/
-theorem twoPhase_piece {A : Finset (Fin m)} (d : Lsp G p A) : twoPhase G p (piece p A d.1) = 0 := by
-  have hd : ∀ u, Covered p A u → d.1 u = 0 := fun u hu ↦ (d.2 u hu).1
+theorem twoPhase_piece {A : Finset (Fin m)} (d : Lsp G p A) :
+    twoPhase G p (piece p A d.val) = 0 := by
+  have hd : ∀ u, Covered p A u → d.val u = 0 := fun u hu ↦ (d.property u hu).1
   rw [twoPhase_eq, Finset.sum_add_distrib]
-  have hdiff (r : Fin m → ZMod 2) : diff p (piece p A d.1) r = fun u ↦ cell A r * d.1 u :=
+  have hdiff (r : Fin m → ZMod 2) : diff p (piece p A d.val) r = fun u ↦ cell A r * d.val u :=
     funext fun u ↦ diff_piece p hd r u
   simp only [hdiff, graphPhase_mul, ← Finset.sum_mul, sum_cell, sum_adjDot_piece,
     Finset.union_self]
-  have h1 : (if A = univ then (1 : ZMod 2) else 0) * graphPhase G d.1 = 0 := by
+  have h1 : (if A = univ then (1 : ZMod 2) else 0) * graphPhase G d.val = 0 := by
     split_ifs with hA
     · subst hA
-      rw [show d.1 = 0 from funext fun u ↦ hd u (covered_univ p u), graphPhase_zero, mul_zero]
+      rw [show d.val = 0 from funext fun u ↦ hd u (covered_univ p u), graphPhase_zero, mul_zero]
     · rw [zero_mul]
-  rw [h1, zero_add, sum_mul_weight p (t := fun u ↦ d.1 u * adjApply G d.1 u)
+  rw [h1, zero_add, sum_mul_weight p (t := fun u ↦ d.val u * adjApply G d.val u)
     (fun u hu ↦ by simp [hd u hu])]
   rw [← adjDot_eq, adjDot_self, mul_zero]
 
 /-- **The polar vanishes on two pieces.** -/
 theorem polar_piece {A B : Finset (Fin m)} (d : Lsp G p A) (d' : Lsp G p B) :
-    BinaryGaussSum.polar (twoPhase G p) (piece p A d.1) (piece p B d'.1) = 0 := by
-  have hd : ∀ u, Covered p A u → d.1 u = 0 := fun u hu ↦ (d.2 u hu).1
-  have hd' : ∀ u, Covered p B u → d'.1 u = 0 := fun u hu ↦ (d'.2 u hu).1
-  have hdiff (r : Fin m → ZMod 2) : diff p (piece p A d.1) r = fun u ↦ cell A r * d.1 u :=
+    BinaryGaussSum.polar (twoPhase G p) (piece p A d.val) (piece p B d'.val) = 0 := by
+  have hd : ∀ u, Covered p A u → d.val u = 0 := fun u hu ↦ (d.property u hu).1
+  have hd' : ∀ u, Covered p B u → d'.val u = 0 := fun u hu ↦ (d'.property u hu).1
+  have hdiff (r : Fin m → ZMod 2) : diff p (piece p A d.val) r = fun u ↦ cell A r * d.val u :=
     funext fun u ↦ diff_piece p hd r u
-  have hdiff' (r : Fin m → ZMod 2) : diff p (piece p B d'.1) r = fun u ↦ cell B r * d'.1 u :=
+  have hdiff' (r : Fin m → ZMod 2) : diff p (piece p B d'.val) r = fun u ↦ cell B r * d'.val u :=
     funext fun u ↦ diff_piece p hd' r u
   -- the sites covered by `A ∪ B`
   have hcov (u : V) (hu : Covered p (A ∪ B) u) :
-      d.1 u * adjApply G d'.1 u = 0 ∧ d'.1 u * adjApply G d.1 u = 0 := by
+      d.val u * adjApply G d'.val u = 0 ∧ d'.val u * adjApply G d.val u = 0 := by
     rcases partyShift_cases p u with ⟨hl, -⟩ | ⟨a, ha, -⟩
     · simp [hd u (covered_of_last p hl), hd' u (covered_of_last p hl)]
     · rcases Finset.mem_union.mp ((covered_iff_of_castSucc p ha).mp hu) with h | h
-      · have := d.2 u ((covered_iff_of_castSucc p ha).mpr h)
+      · have := d.property u ((covered_iff_of_castSucc p ha).mpr h)
         simp [this.1, this.2]
-      · have := d'.2 u ((covered_iff_of_castSucc p ha).mpr h)
+      · have := d'.property u ((covered_iff_of_castSucc p ha).mpr h)
         simp [this.1, this.2]
   rw [polar_twoPhase, Finset.sum_add_distrib, Finset.sum_add_distrib]
   simp only [hdiff, hdiff', sum_adjDot_piece]
-  have h1 : ∑ r, adjDot G (fun u ↦ cell A r * d.1 u) (fun u ↦ cell B r * d'.1 u) = 0 := by
-    have e (r : Fin m → ZMod 2) : adjDot G (fun u ↦ cell A r * d.1 u) (fun u ↦ cell B r * d'.1 u) =
-        cell (A ∪ B) r * adjDot G d.1 d'.1 := by
+  have h1 : ∑ r, adjDot G (fun u ↦ cell A r * d.val u) (fun u ↦ cell B r * d'.val u) = 0 := by
+    have e (r : Fin m → ZMod 2) :
+        adjDot G (fun u ↦ cell A r * d.val u) (fun u ↦ cell B r * d'.val u) =
+        cell (A ∪ B) r * adjDot G d.val d'.val := by
       simp only [adjDot_eq, adjApply_mul, Finset.mul_sum, ← cell_mul_cell]
       exact Finset.sum_congr rfl fun u _ ↦ by ring
     simp only [e, ← Finset.sum_mul, sum_cell]
@@ -156,18 +158,19 @@ theorem polar_piece {A B : Finset (Fin m)} (d : Lsp G p A) (d' : Lsp G p B) :
       exact Finset.sum_eq_zero fun u _ ↦ (hcov u (hAB ▸ covered_univ p u)).1
     · rw [zero_mul]
   rw [h1, zero_add, Finset.union_comm B A,
-    sum_mul_weight p (t := fun u ↦ d.1 u * adjApply G d'.1 u) (fun u hu ↦ (hcov u hu).1),
-    sum_mul_weight p (t := fun u ↦ d'.1 u * adjApply G d.1 u) (fun u hu ↦ (hcov u hu).2),
-    ← mul_add, ← adjDot_eq, ← adjDot_eq, adjDot_comm G d'.1, CharTwo.add_self_eq_zero, mul_zero]
+    sum_mul_weight p (t := fun u ↦ d.val u * adjApply G d'.val u) (fun u hu ↦ (hcov u hu).1),
+    sum_mul_weight p (t := fun u ↦ d'.val u * adjApply G d.val u) (fun u hu ↦ (hcov u hu).2),
+    ← mul_add, ← adjDot_eq, ← adjDot_eq, adjDot_comm G d'.val, CharTwo.add_self_eq_zero, mul_zero]
 
 /-- A piece is orthogonal to the kernel of the difference. -/
 theorem piece_mem_perp {A : Finset (Fin m)} (d : Lsp G p A) :
-    piece p A d.1 ∈ BinaryGaussSum.perp (twoPhase G p) (diffKer p) := by
+    piece p A d.val ∈ BinaryGaussSum.perp (twoPhase G p) (diffKer p) := by
   rw [mem_perp_iff]
   intro B u hu
   let dd : ∀ C : Finset (Fin m), Ihat p C := fun C ↦
-    if h : C = A then ⟨d.1, fun u hu ↦ (d.2 u (h ▸ hu)).1⟩ else ⟨0, fun _ _ ↦ rfl⟩
-  have hsum : (0 : (Fin m → ZMod 2) → V → ZMod 2) + ∑ C, piece p C (dd C).1 = piece p A d.1 := by
+    if h : C = A then ⟨d.val, fun u hu ↦ (d.property u (h ▸ hu)).1⟩ else ⟨0, fun _ _ ↦ rfl⟩
+  have hsum :
+      (0 : (Fin m → ZMod 2) → V → ZMod 2) + ∑ C, piece p C (dd C).val = piece p A d.val := by
     rw [zero_add, Finset.sum_eq_single A]
     · simp [dd]
     · intro C _ hC
@@ -176,10 +179,10 @@ theorem piece_mem_perp {A : Finset (Fin m)} (d : Lsp G p A) :
     · simp
   have hc := coef_add_sum_piece p (diffKer p).zero_mem dd B
   rw [hsum] at hc
-  have : coef p (piece p A d.1) B = (dd B).1 := funext fun v ↦ hc v
+  have : coef p (piece p A d.val) B = (dd B).val := funext fun v ↦ hc v
   rw [this]
   by_cases hB : B = A
-  · subst hB; simpa [dd] using (d.2 u hu).2
+  · subst hB; simpa [dd] using (d.property u hu).2
   · simp [dd, hB, adjApply]
 
 /-- **The phase vanishes on the orthogonal configurations.** -/
@@ -187,25 +190,25 @@ theorem twoPhase_eq_zero_of_mem_perp {x : (Fin m → ZMod 2) → V → ZMod 2}
     (hx : x ∈ BinaryGaussSum.perp (twoPhase G p) (diffKer p)) : twoPhase G p x = 0 := by
   have hQ := polar_twoPhase_add G p
   let y := perpEquiv G p ⟨x, hx⟩
-  have hxy : x = y.1.1 + ∑ A, piece p A (y.2 A).1 := by
+  have hxy : x = y.fst.val + ∑ A, piece p A (y.snd A).val := by
     have := congrArg Subtype.val ((perpEquiv G p).symm_apply_apply ⟨x, hx⟩)
     exact this.symm
-  have hS : twoPhase G p (∑ A, piece p A (y.2 A).1) = 0 :=
-    BinaryGaussSum.eq_zero_sum _ hQ _ _ (fun A _ ↦ twoPhase_piece G p (y.2 A))
-      (fun A _ B _ ↦ polar_piece G p (y.2 A) (y.2 B))
-  have hk : BinaryGaussSum.polar (twoPhase G p) y.1.1 (∑ A, piece p A (y.2 A).1) = 0 := by
+  have hS : twoPhase G p (∑ A, piece p A (y.snd A).val) = 0 :=
+    BinaryGaussSum.eq_zero_sum _ hQ _ _ (fun A _ ↦ twoPhase_piece G p (y.snd A))
+      (fun A _ B _ ↦ polar_piece G p (y.snd A) (y.2 B))
+  have hk : BinaryGaussSum.polar (twoPhase G p) y.fst.val (∑ A, piece p A (y.snd A).val) = 0 := by
     rw [BinaryGaussSum.polar_comm]
-    have hmem : ∑ A, piece p A (y.2 A).1 ∈ BinaryGaussSum.perp (twoPhase G p) (diffKer p) := by
+    have hmem : ∑ A, piece p A (y.snd A).val ∈ BinaryGaussSum.perp (twoPhase G p) (diffKer p) := by
       have := (perpEquiv G p).symm (0, y.2)
-      have h2 : ((perpEquiv G p).symm (0, y.2)).1 = ∑ A, piece p A (y.2 A).1 := by
+      have h2 : ((perpEquiv G p).symm (0, y.snd)).val = ∑ A, piece p A (y.snd A).val := by
         simp [perpEquiv]
-      exact h2 ▸ ((perpEquiv G p).symm (0, y.2)).2
-    exact (BinaryGaussSum.mem_perp _).mp hmem _ y.1.2
-  have e : twoPhase G p (y.1.1 + ∑ A, piece p A (y.2 A).1) =
-      BinaryGaussSum.polar (twoPhase G p) y.1.1 (∑ A, piece p A (y.2 A).1) +
-        twoPhase G p y.1.1 + twoPhase G p (∑ A, piece p A (y.2 A).1) := by
+      exact h2 ▸ ((perpEquiv G p).symm (0, y.snd)).property
+    exact (BinaryGaussSum.mem_perp _).mp hmem _ y.fst.property
+  have e : twoPhase G p (y.fst.val + ∑ A, piece p A (y.snd A).val) =
+      BinaryGaussSum.polar (twoPhase G p) y.fst.val (∑ A, piece p A (y.snd A).val) +
+        twoPhase G p y.fst.val + twoPhase G p (∑ A, piece p A (y.snd A).val) := by
     simp only [BinaryGaussSum.polar]; ring
-  rw [hxy, e, hk, hS, twoPhase_eq_zero_of_mem G p y.1.2]
+  rw [hxy, e, hk, hS, twoPhase_eq_zero_of_mem G p y.fst.property]
   simp
 
 /-- **The Gauss sum of the phase.** -/

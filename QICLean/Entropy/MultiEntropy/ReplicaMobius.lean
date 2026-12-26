@@ -8,6 +8,7 @@ module
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Order.Interval.Finset.Basic
+public import QICLean.Init.EmptyIndex
 import Mathlib.Data.Finset.Interval
 
 /-!
@@ -70,7 +71,9 @@ theorem mem_supp_add_single (r : Fin m → ZMod 2) (a i : Fin m) :
     i ∈ supp (r + Pi.single a 1) ↔ (i ∈ supp r ↔ i ≠ a) := by
   by_cases hi : i = a
   · subst hi
-    rcases zmod_two_cases (r i) with h | h <;> simp [supp, h]; decide
+    rcases zmod_two_cases (r i) with h | h <;>
+      simp only [supp, Finset.mem_filter, Finset.mem_univ, true_and, Pi.add_apply,
+        Pi.single_eq_same, h, ne_eq] <;> decide
   · simp [supp, hi, Pi.single_apply]
 
 /-- The indicator of `A ⊆ supp r`. -/
