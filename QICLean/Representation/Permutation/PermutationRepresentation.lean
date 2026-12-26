@@ -70,7 +70,7 @@ theorem invStar_single (g : G) (c : ℂ) : invStar (single g c) = single g⁻¹ 
 theorem coeff_invStar (a : MonoidAlgebra ℂ G) (g : G) :
     (invStar a).coeff g = star (a.coeff g⁻¹) := by
   classical
-  rw [invStar, coeff_sum, Finsupp.finsetSum_apply, Finset.sum_eq_single g⁻¹]
+  rw [invStar, coeff_sum, sum_apply, Finset.sum_eq_single g⁻¹]
   · simp
   · intro h _ hh
     have : h⁻¹ ≠ g := fun e => hh (by rw [← e, inv_inv])

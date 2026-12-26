@@ -83,10 +83,10 @@ private theorem matrixSpaceBasis_repr_apply (M : MatrixAlg d) (i j : Fin d) :
       Matrix.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero]
     rw [Finset.sum_eq_single a, Finset.sum_eq_single b] <;> simp +contextual
   conv_lhs => rw [hsum]
-  simp only [map_sum, map_smul, Module.Basis.repr_self, Finsupp.coe_finsetSum,
-    Finset.sum_apply, Finsupp.smul_apply, Finsupp.single_apply, Prod.mk.injEq, smul_eq_mul,
+  simp only [map_sum, map_smul, Module.Basis.repr_self, FunLike.coe_sum,
+    Finset.sum_apply, smul_apply, Finsupp.single_apply, Prod.mk.injEq, smul_eq_mul,
     mul_ite, mul_one, mul_zero, ite_and]
-  simp [Finset.sum_ite_eq']
+  simp
 
 end Internal
 end ChannelDeterminant

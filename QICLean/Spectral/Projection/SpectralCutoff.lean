@@ -133,9 +133,9 @@ theorem norm_add_mul_mul_le_of_isStarProjection {A B O O' : Matrix ι ι ℂ}
   rw [hsplit]
   refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
   · exact (norm_mul_le _ _).trans
-      ((mul_le_of_le_one_right (norm_nonneg _) (IsStarProjection.norm_le O' hO')).trans ha)
+      ((mul_le_of_le_one_right (norm_nonneg _) (IsStarProjection.norm_le hO')).trans ha)
   · exact (norm_mul_le _ _).trans
-      ((mul_le_of_le_one_right (norm_nonneg _) (IsStarProjection.norm_le O hO)).trans hb)
+      ((mul_le_of_le_one_right (norm_nonneg _) (IsStarProjection.norm_le hO)).trans hb)
 
 /-- **The cut-off estimate.** For Hermitian `M_L`, `M_R` whose cut-offs at `θ ≥ 0` commute,
 `‖(M_L + M_R) (O_L O_R)‖ ≤ 2 θ`. Hastings, arXiv:0705.2024v4, lines 878–880. -/
@@ -161,7 +161,7 @@ theorem norm_sub_mul_le_of_isStarProjection {O : Matrix ι ι ℂ} (hO : IsStarP
     abel
   have hO1 : ‖toEuclideanLin O (Ψ - toEuclideanLin O' Ψ)‖ ≤ ‖Ψ - toEuclideanLin O' Ψ‖ :=
     (((toEuclideanLin ≪≫ₗ LinearMap.toContinuousLinearMap) O).le_opNorm _).trans
-      (mul_le_of_le_one_left (norm_nonneg _) (IsStarProjection.norm_le O hO))
+      (mul_le_of_le_one_left (norm_nonneg _) (IsStarProjection.norm_le (e := O) hO))
   rw [hsplit]
   exact (norm_add_le _ _).trans (by gcongr)
 

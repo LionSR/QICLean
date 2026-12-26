@@ -186,6 +186,6 @@ theorem toMatrix_siteEnd [Fintype S] {M : S → Type*} [∀ s, AddCommMonoid (M 
   by_cases h : t = s
   · subst h
     simp [LinearMap.toMatrix_apply]
-  · simp [h, Matrix.one_apply, Finsupp.single_apply, eq_comm]
+  · simp [h, Matrix.one_apply, Finsupp.single_apply]
 
 end ManyBody

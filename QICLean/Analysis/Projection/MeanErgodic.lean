@@ -91,7 +91,8 @@ theorem HasBoundedOrbits.tendsto_birkhoffAverage_of_mem_range_sub_one
     simp only [birkhoffAverage, birkhoffSum, id_eq, hsub, Finset.sum_sub_distrib,
       smul_sub]
   rw [hseq]
-  exact tendsto_birkhoffAverage_apply_sub_birkhoffAverage 𝕜 (hf y)
+  exact tendsto_birkhoffAverage_apply_sub_birkhoffAverage 𝕜 (f : E → E) (fun _ : ℕ ↦ y)
+    (g := _root_.id) ((hf y).subset (by rintro _ ⟨p, rfl⟩; exact ⟨p.1, rfl⟩)) tendsto_id
 
 /-- If every orbit of $f$ is bounded, then the fixed-point space and the range
 of $f-1$ have zero intersection. -/

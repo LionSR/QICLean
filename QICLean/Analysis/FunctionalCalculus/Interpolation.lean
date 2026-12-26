@@ -261,7 +261,7 @@ theorem hsSquare_mul_le_left (A B : Matrix ι ι ℂ) (hA : ‖A‖ ≤ 1) :
   have hcol (j : ι) : (∑ i, ‖(A * B) i j‖ ^ 2) ≤ ∑ i, ‖B i j‖ ^ 2 := by
     let x : EuclideanSpace ℂ ι := WithLp.toLp 2 (fun i => B i j)
     have hh := Matrix.l2_opNorm_mulVec A x
-    have he : (EuclideanSpace.equiv ι ℂ).symm (A.mulVec x.ofLp) =
+    have he : WithLp.toLp 2 (A.mulVec x.ofLp) =
         WithLp.toLp 2 (fun i => (A * B) i j) := by
       ext i; rfl
     rw [he] at hh

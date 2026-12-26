@@ -190,7 +190,7 @@ private theorem cutRank_bellVector (hN : 2 ≤ N) (hm : 1 ≤ m) :
     calc m = (((Real.sqrt m : ℝ) : ℂ)⁻¹ • (1 : Matrix (Fin m) (Fin m) ℂ)).rank := by
           rw [Matrix.rank_smul_of_mem_nonZeroDivisors _ (mem_nonZeroDivisors_of_ne_zero hc),
             Matrix.rank_one, Fintype.card_fin]
-      _ ≤ _ := hsub ▸ Matrix.rank_submatrix_le _ _ _
+      _ ≤ _ := hsub ▸ Matrix.rank_submatrix_le_of_finite_width _ _ _
 
 end BellLayer
 

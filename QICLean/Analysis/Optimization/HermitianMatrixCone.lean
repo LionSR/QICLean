@@ -138,7 +138,7 @@ noncomputable def psdCone : ProperCone ℝ (HermitianMatrix n) where
     intro r A hA
     change (toMatrix n ((r : ℝ) • A)).PosSemidef
     rw [toMatrix_smul]
-    exact hA.smul (a := (r : ℝ)) r.property
+    exact hA.smul (a := (r : ℝ)) r.val_nonneg
   isClosed' := isClosed_setOfPred_posSemidef.preimage (by exact continuous_toMatrix n)
 
 @[simp] theorem mem_psdCone_iff (A : HermitianMatrix n) :

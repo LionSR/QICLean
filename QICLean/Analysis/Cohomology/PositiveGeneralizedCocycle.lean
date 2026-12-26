@@ -70,7 +70,7 @@ theorem norm_embedding (r : Units NNReal) : norm (embedding r) = r := by
   apply Units.ext
   apply NNReal.eq
   change ‖((r : NNReal) : ℂ)‖ = (r : NNReal)
-  exact Complex.norm_of_nonneg r.val.property
+  exact Complex.norm_of_nonneg r.val.val_nonneg
 
 /-- A canonical positive real power is positive-valued. -/
 theorem isPositive_positiveRpow (r : ℝ) (z : Units ℂ) : IsPositive (positiveRpow r z) :=

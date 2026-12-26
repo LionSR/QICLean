@@ -107,7 +107,7 @@ private lemma conjTranspose_mul_polarIso (A : Matrix m n ℂ) : Aᴴ * polarIso 
 
 /-- The partial isometry of the polar decomposition is a contraction. -/
 private lemma l2_opNorm_polarIso_le_one (A : Matrix m n ℂ) : ‖polarIso A‖ ≤ 1 := by
-  have h : ‖polarSupport A‖ ≤ 1 := IsStarProjection.norm_le _
+  have h : ‖polarSupport A‖ ≤ 1 := IsStarProjection.norm_le
     ⟨polarSupport_mul_polarSupport A, isHermitian_polarSupport A⟩
   rw [← conjTranspose_polarIso_mul_polarIso, l2_opNorm_conjTranspose_mul_self] at h
   nlinarith [norm_nonneg (polarIso A)]

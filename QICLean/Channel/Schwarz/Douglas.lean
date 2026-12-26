@@ -252,7 +252,7 @@ theorem pinv_mul_B_herm (B : Mat) : (pinv B * B)ᴴ = pinv B * B := by
 /-- `B⁺ * B` is an orthogonal projection (idempotent and Hermitian), hence a
 contraction: `‖B⁺ * B‖ ≤ 1`. -/
 theorem norm_pinv_mul_B_le_one (B : Mat) : ‖pinv B * B‖ ≤ 1 :=
-  IsStarProjection.norm_le _ ⟨pinv_mul_B_idem B, pinv_mul_B_herm B⟩
+  IsStarProjection.norm_le ⟨pinv_mul_B_idem B, pinv_mul_B_herm B⟩
 
 /-! ### Norm minimality of the pseudoinverse factorization -/
 
