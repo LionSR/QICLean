@@ -21,6 +21,7 @@ states with up to seven parties.
 | Möbius inversion over `F_2^m`, the parity count | `ReplicaMobius.sum_cell_mul_mobius`, `ReplicaMobius.sum_cell` |
 | The decomposition `x = k + Σ_A D_A(d_A)` and the orthogonal configurations | `RenyiTwo.decompEquiv`, `RenyiTwo.mem_perp_iff`, `RenyiTwo.perpEquiv` |
 | `Q` vanishes on the orthogonal configurations (step 6 below) | `RenyiTwo.twoPhase_eq_zero_of_mem_perp` |
+| `Z_2^{(q)} = (1/√2)^{r_G(2)}`, `r_G(2)` the rank of the big graph of arXiv:2610.27080 (lines 116–136; the source proves the rank formula for odd `n` and states it for even `n` on numerical evidence) | `RenyiTwo.replicaContraction_two_graphState_eq_rank` |
 
 The Lean proof follows steps 1–7 below, with one change: instead of summing over the fibres of
 `x ↦ δx`, it uses that `Q` vanishes on the subgroup `{δk = 0}`, so the Gauss sum equals the number of
@@ -131,3 +132,12 @@ party gives `Z = ‖M‖_F²`, and the trace of `M` is the contraction with that
 `F_2`; the evaluator was checked against brute force on 300 random quadratic forms. The identity held
 exactly, including the sign, on 290 random graph states with `2 ≤ q ≤ 7` and up to eight qubits. The
 sign `E` was checked to vanish on `S` by enumeration for `q ≤ 3`.
+
+## Related work
+
+S. Akella and A. Gadde, arXiv:2610.27080 (October 2026), prove `Z_n^{(q)} = 2^{-r_G(n)/2}` for qubit
+graph states at every odd `n` (`eq:rank-partition-function`, lines 128–134). Our Rényi-3 formula
+(`multiEntropy_three_graphState`) is the case `n = 3` of their theorem. For even `n` they have no
+proof (line 136); the case `n = 2` is `replicaContraction_two_graphState_eq_rank`. The natural
+extension of our argument to even `n ≥ 4` fails: for three parties the phase does not vanish on the
+configurations orthogonal to the kernel of the difference at `n = 4` (2 of 5 random graphs).

@@ -15,6 +15,8 @@ complete. Claims held by other sessions are left out.
 | The Wigner distance of an `n`-qubit GHZ phase state to the stabilizer polytope is `2^{⌊n/2⌋-1}(|sin φ| + |cos φ| - 1)` for every `n ≥ 2` | arXiv:2603.20792, `conj:ghz_parity` | **Proved** in Lean, see [`ghz_wigner_distance.md`](ghz_wigner_distance.md) |
 | For stabilizer states, `GM_3^{(4)}(a) = (1/9 - a) I_3`; "Whether there is a similar counting argument for n = 3 case is an open question" | arXiv:2607.06050 (open for qubits also in arXiv:2612.15680) | **Proved** in Lean for all stabilizer states of qubits; see [`multi_entropy_stabilizer.md`](multi_entropy_stabilizer.md) |
 | For `q`-partite stabilizer states the Rényi-2 multi-invariant factorizes over bipartitions, `Z_cox² = ∏_R |G_R||G_{R̂}|/|G|`; proved there for `q = 2, 3` only | arXiv:2601.16258, `eq:bipartitions` (lines 562–589); open for general `q` per arXiv:2612.15680 | **Proved** in Lean for all stabilizer states of qubits and every `q`; see [`renyi_two_multi_entropy.md`](renyi_two_multi_entropy.md) |
+| Even `n`: `Z_n^{(q)} = 2^{-r_G(n)/2}` for qubit graph states, with the Gauss sum positive: "For even n, we do not have a proof, although numerical checks support the same result" | Akella, Gadde, arXiv:2610.27080, line 136 (odd `n` proved there) | **Proved** in Lean at `n = 2` (`replicaContraction_two_graphState_eq_rank`); open for even `n ≥ 4` |
+| Toric code, Kitaev–Preskill partitions: `GM_4^{(4)}(1/3) = 3/16 log 2` or `11/48 log 2` | arXiv:2607.06050, `eq:KPn4q4relation`, lines 388–398 | **Confirmed numerically** on `L = 4, 5, 6, 8, 11`; see [`toric_code_gm_n4.md`](toric_code_gm_n4.md) |
 
 ## Considered
 
