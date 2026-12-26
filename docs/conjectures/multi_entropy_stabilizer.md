@@ -15,15 +15,18 @@ Appendix A for an arbitrary state; graph states enter only in the theorems.
 | `Z_n^{(q)}`, `S_n^{(q)}`, `I_{3,n}`, `GM_n^{(4)}(a)` | `replicaContraction`, `multiEntropy`, `tripartiteInformation`, `genuineMultiEntropy` |
 | For a graph state, `S_3^{(q)} = (log 2 / (4 · 3^{q-2})) Σ_k rank_{F_2}(cut matrix of k)` | `multiEntropy_three_graphState` |
 | `GM_3^{(4)}(a) = (1/9 - a) I_{3,3}` for every graph state and four-party map | `genuineMultiEntropy_three_graphState` |
+| `Z_3^{(q)} = 2^{-r/2} > 0` for every graph state | `replicaContraction_three_graphState`, `replicaContraction_three_graphState_pos` |
 
 The Lean proof does not use the normal form of Bravyi, Fattal and Gottesman. The Gauss sum of the replica
 phase is `2^N` modulo `3` (the translations of the copies form a `3`-group whose fixed configurations
 are constant), so it does not vanish; its square is `|W| |R|`; the radical is the kernel of a circulant
 matrix whose rank splits over the field with four elements into the ranks of cut matrices
 (`BinaryGaussSum`, `CubeRootFourier`, `GraphStatePolar`, `RenyiThree`). The four-party identity is then
-a cancellation among the ranks of the cut matrices of the 15 equality patterns of the labels. The
-statement does not need the sign of `Z_3`, since the definition takes the logarithm of its absolute
-value; positivity is proved on paper below but not in Lean.
+a cancellation among the ranks of the cut matrices of the 15 equality patterns of the labels. Positivity is also proved in Lean: `replicaContraction_three_graphState` gives `Z_3 = 2^{-r/2}` with
+`r = Σ_k r_k`, so the real part taken in the definition is `Z_3` itself. The proof uses that a symmetric
+binary matrix with zero diagonal has even rank (`AlternatingRank.even_rank`, by a Gauss sum) and that
+`k` and `-k` give the same cut matrix, so `4 ∣ r`; the residue of the Gauss sum modulo `3` then fixes
+its sign.
 
 ## The source
 
