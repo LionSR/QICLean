@@ -2123,6 +2123,10 @@ public import QICLean.Representation.StabilizerEntropy.ExtraspecialGap
 public import QICLean.Representation.StabilizerEntropy.FourthMoment
 public import QICLean.Representation.StabilizerEntropy.GaugeInvariant
 public import QICLean.Representation.StabilizerEntropy.WeylAverage
+public import QICLean.Representation.StabilizerGraph.GraphForm
+public import QICLean.Representation.StabilizerGraph.GraphReduction
+public import QICLean.Representation.StabilizerGraph.LocalClifford
+public import QICLean.Representation.StabilizerGraph.StabilizerLabels
 public import QICLean.Representation.StabilizerGraph.SymplecticNormalForm
 public import QICLean.Representation.StabilizerPolytope.GHZPhase
 public import QICLean.Representation.StabilizerPolytope.GHZWignerDistance
