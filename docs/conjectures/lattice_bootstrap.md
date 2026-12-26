@@ -506,3 +506,59 @@ The convergence expectation is at line 1000.
   feasibility of the Gibbs state would then need RP of the `ℤ₂` Gibbs state on even tori, which is
   not formalized.
 - The source's `χ_𝒞(σ_ℓ)` is read as the parity of the number of crossings of `ℓ`.
+
+## Two dimensions, infinite volume: assessment (paper and numerics)
+
+### U(1): the source's own 2D bootstrap (arXiv:2404.17071, Sec. 4.2)
+
+**The source's system.** After temporal gauge fixing, the source's 2D system has one unknown,
+`w_1`. The constraints are:
+
+- the loop equations `w_m − w_{m−2} + (m−1) λ w_{m−1} = 0`, `w_0 = 1` (eq. `lpeq2d`);
+- the Toeplitz matrix `[w_{|i−j|}]_{i,j ≤ n}` is PSD (eq. `sqmatrix2d`), with `n = L_max/4`,
+  since `P^m` has length `4m`.
+
+**Mechanism, on paper.**
+
+1. The general solution of the recursion is `w_m = w*_m + (w_1 − w*_1) d_m`, where
+   `w*_m = I_m(2/λ)/I_0(2/λ)` and `d` solves the recursion with `d_0 = 0`, `d_1 = 1`.
+2. By induction `sign d_m = (−1)^{m−1}` and `|d_m| = |d_{m−2}| + (m−1)λ|d_{m−1}|`, so
+   `|d_m| ≥ (m−1)! λ^{m−1}`.
+3. The 2×2 principal minor of the Toeplitz matrix gives `|w_n| ≤ 1`, and also `|w*_n| ≤ 1`.
+4. Hence every feasible `w_1` satisfies `|w_1 − w*_1| ≤ 2/|d_n| ≤ 2/((n−1)! λ^{n−1})`.
+5. `w*` is feasible: its Toeplitz matrix is that of the Fourier coefficients of the positive
+   measure `e^{(2/λ) cos θ} dθ`, and integration by parts gives the recursion.
+6. Conclusion: the two-sided bounds converge to the exact value, superexponentially, for every
+   `λ > 0`.
+
+**Numerics** (`u1_2d_bootstrap.py`, 80 digits).
+
+- `L_max = 8` (`n = 2`): lower bound 0. This matches the source's figure ("no lower bound above
+  `w_1 = 0`").
+- `λ = 1`: the width is 4.6e−2 at `n = 4`, 6.5e−5 at `n = 8`, 7.3e−10 at `n = 13`, and 4.1e−12 at
+  `n = 15` (`L_max = 60`). The bound `4/|d_15|` is 2.2e−11.
+- The source's `L_max = 60` table shows spreads of about 1e−9. These are consistent with an SDP
+  solver precision floor above the true width.
+
+### `ℤ₂`: the full Wilson-loop bootstrap on the infinite square lattice (paper)
+
+The source's own 2D `ℤ₂` system is just the plaquette equation, which positivity already decides
+(`w_1 = tanh J`). The nontrivial question is the full bootstrap, without gauge fixing.
+
+**Mechanism.**
+
+1. Take a snake `S` of `s` plaquettes containing a set `A`. The span of the characters of subsets
+   of `S` is closed under the flip equations of the `s − 1` internal links. In 2D,
+   `σ_ℓ w_ℓ = p_P + p_Q`, so these equations involve only loops of length at most `4s`.
+2. The engine (`FlipEquations.eq_smul_gibbs`, applied within each parity class of `S`) shows that
+   `ω` restricted to these characters is `a ν(·|Y=+1) + b ν(·|Y=−1)`. Here `ν` is the product
+   measure, `Y = ∏_S p`, `a + b = 1` and `a − b = ω(W_{∂S})`.
+3. Square positivity gives `|ω(W_{∂S})| ≤ 1`, from loop length `2|∂S|`.
+4. Hence `|ω(W_A) − u^{|A|}| ≤ 2|u|^{s−|A|}/(1−|u|^s)`, with `u = tanh J`.
+5. Since `s` can be of order `L_max/8`, the error is exponentially small in `L_max`, uniformly in
+   the volume, on the infinite lattice and on every torus.
+
+### U(1) full loop bootstrap in 2D (not gauge-fixed)
+
+The same snake argument needs, in place of finite-dimensionality, the truncated SD equations on
+trigonometric polynomials of the snake. This is not done.
