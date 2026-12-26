@@ -1321,6 +1321,7 @@ public import QICLean.Entropy.Markov.MarkovDilation.Basic
 public import QICLean.Entropy.Markov.MarkovDilationBlockForm
 public import QICLean.Entropy.Markov.MarkovTripartiteBlockForm
 public import QICLean.Entropy.MultiEntropy.BinaryGaussSum
+public import QICLean.Entropy.MultiEntropy.CubeRootFourier
 public import QICLean.Entropy.MultiEntropy.GraphStateReplica
 public import QICLean.Entropy.MultiEntropy.Replica
 public import QICLean.Entropy.MutualInformation.CorrelationBound
