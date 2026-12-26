@@ -1302,11 +1302,13 @@ public import QICLean.Circuit.Protocol.ZeroRegister.Projection
 public import QICLean.Circuit.Protocol.ZeroRegister.Reflection
 public import QICLean.Circuit.Protocol.ZeroRegister.Selected
 public import QICLean.Circuit.Simulation.TruncatedProductFormula
+public import QICLean.Entropy.Classical.CappedBinaryEntropy
 public import QICLean.Entropy.Classical.MutualInformation
 public import QICLean.Entropy.Classical.ProbabilityEntropy
 public import QICLean.Entropy.Classical.ProbabilityEntropyConcentration
 public import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
 public import QICLean.Entropy.Classical.TailEntropy
+public import QICLean.Entropy.Conditional.BinaryEnsemble
 public import QICLean.Entropy.Conditional.BoundaryEnergy
 public import QICLean.Entropy.Conditional.Collision
 public import QICLean.Entropy.Conditional.ConditionalEntropy
@@ -1887,6 +1889,7 @@ public import QICLean.ManyBody.Sites.Lattice.ClosedSquare
 public import QICLean.ManyBody.Sites.Lattice.Diamond
 public import QICLean.ManyBody.Sites.Lattice.Edge
 public import QICLean.ManyBody.Sites.Lattice.IntegerBox
+public import QICLean.ManyBody.Sites.Lattice.IntegerBoxGraph
 public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 public import QICLean.ManyBody.Sites.Lattice.LabelPaths
 public import QICLean.ManyBody.Sites.Lattice.Line
@@ -1897,6 +1900,7 @@ public import QICLean.ManyBody.Sites.Lattice.RangeNestedPatches
 public import QICLean.ManyBody.Sites.Lattice.Rectangle
 public import QICLean.ManyBody.Sites.Lattice.RectangleChildren
 public import QICLean.ManyBody.Sites.Lattice.RectangleColumns
+public import QICLean.ManyBody.Sites.Lattice.RectangularTorus
 public import QICLean.ManyBody.Sites.Lattice.Ring
 public import QICLean.ManyBody.Sites.Lattice.RingBlocks
 public import QICLean.ManyBody.Sites.Lattice.RingDistance
@@ -2025,6 +2029,9 @@ public import QICLean.Probability.Haar.CanonicalSampleProjectionMeasurable
 public import QICLean.Probability.Haar.Projection
 public import QICLean.Probability.Haar.UnitaryHaar
 public import QICLean.Probability.Haar.VariableRankSampleProjection
+public import QICLean.Probability.MTP2
+public import QICLean.Probability.MTP2Entropy
+public import QICLean.Probability.MTP2Kernel
 public import QICLean.Probability.Measurable.FiniteCoordinateRangeFrame
 public import QICLean.Probability.Measurable.FiniteFamilyImageProjection
 public import QICLean.Probability.Measurable.FiniteFrameMeasurable
@@ -2035,6 +2042,7 @@ public import QICLean.Probability.Measurable.SpectralProjectionMeasurable
 public import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
 public import QICLean.Probability.Measure.AdaptiveSamplingProbability
 public import QICLean.Probability.Measure.FiniteProductSectionProbability
+public import QICLean.Probability.MonotoneCoupling
 public import QICLean.Probability.PoissonWord.Basic
 public import QICLean.Probability.PoissonWord.ContractionWord
 public import QICLean.Probability.PoissonWord.IndependentCounts
@@ -2062,6 +2070,8 @@ public import QICLean.Probability.Sampling.ViableSubspaceMinimum
 public import QICLean.Probability.Sampling.ViableSubspaceNestedSampling
 public import QICLean.Probability.Sampling.ViableSubspaceRandomSampling
 public import QICLean.Probability.Sampling.ViableSubspaceSampleOrFull
+public import QICLean.Probability.ThresholdCovariance
+public import QICLean.Probability.ThresholdEntropy
 public import QICLean.Representation.Bell.LabelDimensionRemainder
 public import QICLean.Representation.Bell.ReplicaPrevector
 public import QICLean.Representation.Bell.UniformBellLabel

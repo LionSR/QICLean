@@ -1,0 +1,169 @@
+\section{Entropy of square roots of log-supermodular laws}
+
+\begin{definition}[Log-supermodular masses]\label{def:mtp2_mass}
+    \lean{ProbabilityTheory.IsMTP2, ProbabilityTheory.conditionalRow,
+      ProbabilityTheory.bitMass, ProbabilityTheory.bitLaw, ProbabilityTheory.bitCov,
+      ProbabilityTheory.crossCov, ProbabilityTheory.sqrtAmplitude,
+      ProbabilityTheory.siteThreshold, ProbabilityTheory.siteThresholds}
+    \leanok
+    On a finite distributive lattice a mass $p\ge0$ is multivariate totally
+    positive of order two, or MTP$_2$, if
+    $p(x)p(y)\le p(x\wedge y)p(x\vee y)$. For a probability on two
+    lattices write $q_x(y)=p(x,y)/\sum_z p(x,z)$ on positive rows.
+    Its amplitude is $\sqrt{p(x,y)}$. A binary observation $T$ preserves
+    meets and joins. Write $a_b=\Pr(T=b)$ and $p_b$ for the conditional
+    mass at a positive $a_b$. We use $\Pr(T=1)$ and
+    $\operatorname{Cov}(T,r)=\mathbb E[Tr]-\Pr(T=1)\mathbb E[r]$
+    for a real statistic $r$, in particular a binary observation on
+    the opposite lattice. Site thresholds are $T_{it}(x)=1_{\{x_i\ge t\}}$
+    with $t$ above the bottom of the alphabet.
+\end{definition}
+
+\begin{theorem}[Ordered coupling]\label{thm:mtp2_coupling}
+    \lean{ProbabilityTheory.sum_mul_le_sum_mul_of_holley,
+      ProbabilityTheory.exists_monotone_coupling_of_holley,
+      ProbabilityTheory.one_sub_overlap_le_of_holley}
+    \leanok
+    If probability masses satisfy
+    $\mu(x)\nu(y)\le\mu(x\wedge y)\nu(x\vee y)$,
+    then they have a coupling $X\le Y$ on their positive supports.
+    Thus $\mu(f)\le\nu(g)$ whenever $f(x)\le g(y)$ on such ordered
+    pairs. For $R(x)+1\le R(y)$ whenever $x<y$,
+    $1-\sum_x\sqrt{\mu(x)\nu(x)}\le\nu(R)-\mu(R)$.
+\end{theorem}
+\begin{proof}\leanok
+    Shift the test functions by the same constant to make them nonnegative.
+    The four-functions inequality for $\mu f,\nu,\mu,\nu g$ proves
+    the expectation comparison. A separating functional if $(\mu,\nu)$
+    lay outside the convex hull of ordered pairs of point masses would
+    contradict this comparison. Apply it also to
+    $R+1_{\{\mu>\nu\}}$ and use $\min(u,v)\le\sqrt{uv}$.
+\end{proof}
+
+\begin{theorem}[Splitting the covariance]\label{thm:mtp2_split}
+    \lean{ProbabilityTheory.IsMTP2.marginal, ProbabilityTheory.IsMTP2.conditionalRow_holley,
+      ProbabilityTheory.IsMTP2.bitLaw_holley, ProbabilityTheory.IsMTP2.bitLaw,
+      ProbabilityTheory.bitCov_eq, ProbabilityTheory.bitCov_nonneg,
+      ProbabilityTheory.bitCov_mix_le, ProbabilityTheory.IsMTP2.crossCov_nonneg,
+      ProbabilityTheory.IsMTP2.bitCov_conditionalRow}
+    \leanok
+    \uses{def:mtp2_mass}
+    Marginals and positive binary conditionals of MTP$_2$ laws are
+    MTP$_2$. The two conditional laws are ordered, as are the rows
+    at comparable labels. If $U$ is another binary observation and
+    $r$ increases on the support, the covariance of $U,r$ is nonnegative
+    and bounds its average after conditioning on $T$.
+    For $r(x)=q_x(\sum_j U_j)$ this covariance with a first-register
+    observation is the sum of the corresponding cross covariances.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mtp2_coupling}
+    Sum over the discarded coordinates by the four-functions theorem.
+    A meet and join preserve ordered bit values, giving the cross
+    inequality of the preceding theorem. The difference between the
+    covariance and its conditional average is
+    $a_0a_1(p_1(U)-p_0(U))(p_1(r)-p_0(r))\ge0$.
+    A deterministic bit contributes zero. The last identity follows
+    by summation over the second register.
+\end{proof}
+
+\begin{definition}[Binary entropy bound and real ensembles]\label{def:mtp2_cap}
+    \lean{Entropy.cappedBinaryEntropy, Entropy.realOuter, ProbabilityTheory.realEnsemble}
+    \leanok
+    Set $c(s)=h(\min(s,1/2))$ for binary entropy $h$ in nats.
+    Write $P_u=uu^*$ for a real vector in a complex basis and
+    $\rho=\sum_x p(x)P_{u_x}$ for the mixture.
+\end{definition}
+
+\begin{theorem}[Information in a binary mixture]\label{thm:mtp2_binary}
+    \lean{Entropy.concaveOn_cappedBinaryEntropy, Entropy.sum_cappedBinaryEntropy_le,
+      Entropy.cappedBinaryEntropy_le_two_sqrt, Entropy.cappedBinaryEntropy_sum_le,
+      Entropy.vonNeumannEntropy_realOuter, Entropy.pair_error_eq,
+      Entropy.vonNeumannEntropy_pair_le, Entropy.binary_entropy_gain_le_sum,
+      Entropy.binary_holevo_le_of_coupling}
+    \leanok
+    \uses{def:mtp2_cap, def:von_neumann_entropy}
+    For probability weights $w_i$ and real unit vectors $u_i,v_i$ put
+    $U=\sum_i w_i P_{u_i}$ and $V=\sum_i w_iP_{v_i}$.
+    For $a,b\ge0$ with $a+b=1$, if
+    $\sum_i w_i(1-\langle u_i,v_i\rangle)\le t$, then
+    \[
+       S(aU+bV)-aS(U)-bS(V)\le c(2abt).
+    \]
+    The function $c$ is increasing in the weak sense and concave on
+    $[0,\infty)$, with $c(s)\le2\sqrt s$ and
+    $c(2\sum_i s_i)\le2\sqrt2\sum_i\sqrt{s_i}$ for $s_i\ge0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:conditional_entropy_mixture, thm:entropy_add_le}
+    Apply concavity of conditional entropy to the binary block matrices
+    with blocks $aP_{u_i},bP_{v_i}$. For each pair,
+    $aP_u+bP_v=P_{au+bv}+P_{\sqrt{ab}(u-v)}$. The second trace is
+    $e=2ab(1-\langle u,v\rangle)$, so entropy subadditivity for sums
+    bounds the entropy by $h(e)$. Average by concavity of the capped
+    function. With $\eta(s)=-s\log s$, use
+    $\eta(s)=2\sqrt{s}\eta(\sqrt{s})$ and $\eta(t)\le1-t$.
+\end{proof}
+
+\begin{theorem}[Entanglement from threshold covariances]\label{thm:mtp2_entropy}
+    \lean{ProbabilityTheory.realEnsemble_split_le, ProbabilityTheory.realEnsemble_entropy_le,
+      ProbabilityTheory.IsMTP2.partialTraceLeft_sqrtAmplitude,
+      ProbabilityTheory.IsMTP2.entropy_le, ProbabilityTheory.siteThresholds_separate,
+      ProbabilityTheory.IsMTP2.site_entropy_le}
+    \leanok
+    \uses{def:mtp2_mass, def:mtp2_cap, def:von_neumann_entropy}
+    Suppose $p$ is MTP$_2$ and $S_i,T_j$ are separating binary
+    observations of its first and second registers. In the state with
+    amplitudes $\sqrt{p(x,y)}$ the entropy of the first register satisfies
+    \[
+        S(\rho_A)\le\sum_i c\left(2\sum_j\operatorname{Cov}_p(S_i,T_j)\right).
+    \]
+    On products of finite chains take all site thresholds.
+    Division by $\log 2$ gives the bound in bits.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mtp2_binary, thm:mtp2_split, thm:mtp2_coupling}
+    The second marginal mixes the unit vectors $\sqrt{q_x}$ on positive
+    rows. Since the $T_j$ separate, $R=\sum_j T_j$ increases by at least
+    one at every strict comparison. For $x\le x'$ the overlap deficit
+    is at most $r(x')-r(x)$ for $r(x)=q_x(R)$. Split on one $S_i$ and
+    couple the complete labels of the two branches in increasing order.
+    The mean overlap deficit times $a_0a_1$ is at most
+    $\operatorname{Cov}(S_i,r)$. Apply the binary bound and induct on
+    the remaining observations using concavity and the covariance
+    inequality. A complete record leaves a pure state.
+\end{proof}
+
+\begin{definition}[Log-supermodular kernels]\label{def:mtp2_kernel}
+    \lean{Matrix.IsMTP2Kernel, Matrix.GeneratesMTP2}
+    \leanok
+    \uses{def:mtp2_mass}
+    A kernel has real entries forming an MTP$_2$ weight on two copies
+    of the index lattice. A generator $L$ has this property at the
+    semigroup level if $\exp(tL)$ is such a kernel for every $t\ge0$.
+\end{definition}
+
+\begin{theorem}[Closure under products and limits]\label{thm:mtp2_kernel}
+    \lean{Matrix.IsMTP2Kernel.diag, Matrix.IsMTP2Kernel.mul,
+      Matrix.isMTP2Kernel_diagonal, Matrix.IsMTP2Kernel.pow, Matrix.isMTP2Kernel_of_tendsto,
+      Matrix.generatesMTP2_of_curve, Matrix.generatesMTP2_of_euler,
+      Matrix.GeneratesMTP2.add, Matrix.GeneratesMTP2.sum, Matrix.generatesMTP2_diagonal,
+      Matrix.GeneratesMTP2.groundProjection, Matrix.IsMTP2Kernel.submatrix,
+      Matrix.IsMTP2Kernel.kronecker}
+    \leanok
+    \uses{def:mtp2_kernel}
+    These kernels are closed under products, tensor products, order
+    isomorphisms, diagonal restriction and limits. Diagonal weights
+    give diagonal kernels. Generators include supermodular diagonal
+    potentials and are closed under finite sums. For Hermitian $H$
+    with generator $-H$ the ground projection is such a kernel.
+\end{theorem}
+\begin{proof}\leanok
+    Sum over the intermediate index by the four-functions theorem.
+    The remaining closure statements follow from the defining
+    inequalities. For $G(0)=I$ and $G'(0)=L$, kernels $G(s)$ at
+    sufficiently small nonnegative times give
+    $\exp(tL)=\lim_n G(t/n)^n$. Use Euler steps or products of
+    exponentials. Subtract the least energy from $H$ before taking
+    the limit as $t\to\infty$.
+\end{proof}
