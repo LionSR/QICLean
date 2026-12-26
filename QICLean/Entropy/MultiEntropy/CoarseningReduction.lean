@@ -20,8 +20,9 @@ with coefficients that depend only on the combination. This settles, for graph s
 the collapse conjectured in arXiv:2607.06050 (line 99) for `q ≥ 5`, and the bound `min(n, q - 2)`
 of arXiv:2612.15680 (proved there for Gaussian states).
 
-**Scope restriction (graph states):** as in `QICLean.Entropy.MultiEntropy.GenuineMultiEntropy`; see
-`docs/paper-gaps/multi_entropy_graph_states.tex`.
+For stabilizer states see
+`StabilizerGraph.sum_multiEntropy_three_coarsenings_eq_of_isStabilizerState` in
+`QICLean.Representation.StabilizerGraph.MultiEntropyStabilizer`.
 -/
 
 @[expose] public section

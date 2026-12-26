@@ -19,7 +19,8 @@ for graph states of qubits, by the same cancellation among cut ranks as for four
 The sums `S_n^{(k)}[τ]` run over the set partitions of block type `τ`; each set partition enters
 once, with its blocks in a fixed order.
 
-**Scope restriction (graph states):** see `docs/paper-gaps/multi_entropy_graph_states.tex`.
+For stabilizer states see `StabilizerGraph.genuineMultiEntropyFive_three_of_isStabilizerState` in
+`QICLean.Representation.StabilizerGraph.MultiEntropyStabilizer`.
 -/
 
 @[expose] public section

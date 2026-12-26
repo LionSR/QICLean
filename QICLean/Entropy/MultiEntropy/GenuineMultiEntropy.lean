@@ -18,11 +18,11 @@ multi-entropy in the definition of `GM_3^{(4)}` and of `I_{3,3}` is a combinatio
 matrices, and a cut matrix depends only on which of the four parties share a label. The identity is
 then a cancellation among these ranks.
 
-**Scope restriction (graph states):** the source states the identity for stabilizer states. Every
-stabilizer state is carried to a graph state by local Clifford unitaries (Van den Nest, Dehaene and
-De Moor), and a local unitary applied in the same way to every copy does not change the replica
-contraction; this reduction is not formalized. See
-`docs/paper-gaps/multi_entropy_graph_states.tex`.
+The source states the identity for stabilizer states. Every stabilizer state is carried to a
+graph state by local Clifford unitaries (Van den Nest, Dehaene and De Moor), which do not change
+the replica contractions; the statement for stabilizer states is
+`StabilizerGraph.genuineMultiEntropy_three_of_isStabilizerState` in
+`QICLean.Representation.StabilizerGraph.MultiEntropyStabilizer`.
 -/
 
 @[expose] public section

@@ -30,10 +30,10 @@ We prove it for every number of parties and every graph state. A bipartition is 
 the coarsening of `p` into the two parties "covered by `A`" and "not covered by `A`". The term
 `A = univ` is `1`.
 
-**Scope restriction (graph states):** the source states the conjecture for stabilizer states. Every
-stabilizer state is local-Clifford equivalent to a graph state and the replica contraction is
-invariant under local unitaries, but this reduction is not formalized; see
-`docs/paper-gaps/multi_entropy_graph_states.tex`.
+The source states the conjecture for stabilizer states; that statement,
+`StabilizerGraph.replicaContraction_two_eq_prod_of_isStabilizerState` in
+`QICLean.Representation.StabilizerGraph.MultiEntropyStabilizer`, follows from the graph-state
+case here through the local Clifford reduction.
 
 The proof (`docs/conjectures/renyi_two_multi_entropy.md`): the contraction is
 `2^{-N 2^m} Σ_x (-1)^{Q(x)}`. The configurations `k` with `δk = 0` form a subgroup on which `Q`
@@ -166,8 +166,8 @@ parties is the product over the bipartitions `(R, R̂)` of the parties, each cou
 bipartite multi-invariants `tr ρ_R²`. The bipartition of `A` puts the parties covered by `A`
 (the last party and the parties in `A`) on one side; `A = univ` contributes `1`.
 
-**Scope restriction (graph states):** the source conjectures this for stabilizer states; see
-`docs/paper-gaps/multi_entropy_graph_states.tex`. -/
+The statement for stabilizer states is
+`StabilizerGraph.replicaContraction_two_eq_prod_of_isStabilizerState`. -/
 theorem replicaContraction_two_eq_prod :
     replicaContraction 2 (graphState G) p =
       ∏ A : Finset (Fin m), replicaContraction (m := 1) 2 (graphState G) (coarsen p A) := by
@@ -184,7 +184,8 @@ theorem replicaContraction_two_graphState_re_pos :
 `S_2^{(q)} = 2^{-(q-2)} Σ_{(R, R̂)} S_2(R)`, with `S_2(R)` the bipartite Rényi-2 entropy, i.e. the
 multi-entropy of the coarsening into two parties.
 
-**Scope restriction (graph states):** see `docs/paper-gaps/multi_entropy_graph_states.tex`. -/
+The statement for stabilizer states is
+`StabilizerGraph.multiEntropy_two_eq_sum_of_isStabilizerState`. -/
 theorem multiEntropy_two_eq_sum :
     multiEntropy 2 (graphState G) p =
       1 / (2 : ℝ) ^ ((m : ℤ) - 1) *
