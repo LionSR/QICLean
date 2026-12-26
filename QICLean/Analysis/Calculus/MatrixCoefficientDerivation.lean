@@ -70,10 +70,10 @@ instance (d : ℕ) : FiniteDimensional ℂ (degreeLE ρ d) :=
 theorem one_mem_degreeLE (d : ℕ) : (1 : G → ℂ) ∈ degreeLE ρ d := by
   have h1 : (1 : Submodule ℂ (G → ℂ)) ≤ span ℂ (generators ρ) :=
     Submodule.one_le.mpr (subset_span (Set.mem_insert _ _))
-  exact pow_le_pow_right' h1 (Nat.zero_le d) (by simp)
+  exact pow_le_pow_right h1 (Nat.zero_le d) (by simp)
 
 theorem degreeLE_mono {d e : ℕ} (h : d ≤ e) : degreeLE ρ d ≤ degreeLE ρ e :=
-  pow_le_pow_right' (Submodule.one_le.mpr (subset_span (Set.mem_insert _ _))) h
+  pow_le_pow_right (Submodule.one_le.mpr (subset_span (Set.mem_insert _ _))) h
 
 theorem mul_mem_degreeLE {d e : ℕ} {f g : G → ℂ} (hf : f ∈ degreeLE ρ d)
     (hg : g ∈ degreeLE ρ e) : f * g ∈ degreeLE ρ (d + e) := by

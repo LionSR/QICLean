@@ -116,17 +116,127 @@ def frameMap (a b c d j : Fin 8) : Fin 8 :=
   a ^^^ (if (j : ℕ).testBit 0 then a ^^^ b else 0) ^^^
     (if (j : ℕ).testBit 1 then a ^^^ c else 0) ^^^ (if (j : ℕ).testBit 2 then a ^^^ d else 0)
 
+private theorem fin8_val_xor (x y : Fin 8) : (x ^^^ y).val = x.val ^^^ y.val := by
+  rw [Fin.xor_val, Nat.mod_eq_of_lt (Nat.xor_lt_two_pow (n := 3) x.isLt y.isLt)]
+
+private theorem fin8_xor_assoc (x y z : Fin 8) : (x ^^^ y) ^^^ z = x ^^^ (y ^^^ z) :=
+  Fin.ext (by simp [fin8_val_xor, Nat.xor_assoc])
+
+private theorem fin8_xor_comm (x y : Fin 8) : x ^^^ y = y ^^^ x :=
+  Fin.ext (by simp [fin8_val_xor, Nat.xor_comm])
+
+private theorem fin8_xor_self (x : Fin 8) : x ^^^ x = 0 :=
+  Fin.ext (by simp [fin8_val_xor])
+
+private theorem fin8_xor_zero (x : Fin 8) : x ^^^ 0 = x :=
+  Fin.ext (by simp [fin8_val_xor])
+
+private theorem fin8_zero_xor (x : Fin 8) : 0 ^^^ x = x :=
+  Fin.ext (by simp [fin8_val_xor])
+
+private theorem fin8_xor_cancel_left (x y : Fin 8) : x ^^^ (x ^^^ y) = y := by
+  rw [← fin8_xor_assoc, fin8_xor_self, fin8_zero_xor]
+
+private theorem fin8_xor_eq_zero_iff (x y : Fin 8) : x ^^^ y = 0 ↔ x = y := by
+  revert x y; decide
+
+private theorem fin8_ite_xor (b₁ b₂ : Bool) (u : Fin 8) :
+    (if b₁ then u else 0) ^^^ (if b₂ then u else 0) = if (b₁ ^^ b₂) then u else 0 := by
+  cases b₁ <;> cases b₂ <;> simp [fin8_xor_self, fin8_xor_zero, fin8_zero_xor]
+
+private def frameLin (u v w j : Fin 8) : Fin 8 :=
+  (if (j : ℕ).testBit 0 then u else 0) ^^^
+    (if (j : ℕ).testBit 1 then v else 0) ^^^ (if (j : ℕ).testBit 2 then w else 0)
+
+private theorem frameMap_eq_xor_frameLin (a b c d j : Fin 8) :
+    frameMap a b c d j = a ^^^ frameLin (a ^^^ b) (a ^^^ c) (a ^^^ d) j := by
+  simp only [frameMap, frameLin, fin8_xor_assoc]
+
+private theorem frameLin_xor (u v w i j : Fin 8) :
+    frameLin u v w (i ^^^ j) = frameLin u v w i ^^^ frameLin u v w j := by
+  simp only [frameLin, fin8_val_xor, Nat.testBit_xor, ← fin8_ite_xor]
+  generalize (if (i : ℕ).testBit 0 then u else 0) = u₁
+  generalize (if (j : ℕ).testBit 0 then u else 0) = u₂
+  generalize (if (i : ℕ).testBit 1 then v else 0) = v₁
+  generalize (if (j : ℕ).testBit 1 then v else 0) = v₂
+  generalize (if (i : ℕ).testBit 2 then w else 0) = w₁
+  generalize (if (j : ℕ).testBit 2 then w else 0) = w₂
+  refine Fin.ext ?_
+  simp only [fin8_val_xor]
+  refine Nat.eq_of_testBit_eq fun k ↦ ?_
+  simp only [Nat.testBit_xor]
+  cases u₁.val.testBit k <;> cases u₂.val.testBit k <;> cases v₁.val.testBit k <;>
+    cases v₂.val.testBit k <;> cases w₁.val.testBit k <;> cases w₂.val.testBit k <;> rfl
+
 theorem frameMap_injective : ∀ {a b c d : Fin 8}, IsFrame a b c d →
     ∀ i j, frameMap a b c d i = frameMap a b c d j → i = j := by
-  decide +kernel
+  intro a b c d ⟨hab, hac, hbc, hda, hdb, hdc, hdp⟩ i j hij
+  rw [frameMap_eq_xor_frameLin, frameMap_eq_xor_frameLin] at hij
+  have hlin : frameLin (a ^^^ b) (a ^^^ c) (a ^^^ d) (i ^^^ j) = 0 := by
+    rw [frameLin_xor, fin8_xor_eq_zero_iff]
+    have := congrArg (a ^^^ ·) hij
+    simpa only [fin8_xor_cancel_left] using this
+  have hpair (x y : Fin 8) : (a ^^^ x) ^^^ (a ^^^ y) = x ^^^ y := by
+    rw [fin8_xor_comm a x, fin8_xor_assoc, ← fin8_xor_assoc a a y, fin8_xor_self, fin8_zero_xor]
+  generalize hk : i ^^^ j = k at hlin
+  fin_cases k
+  · exact (fin8_xor_eq_zero_iff i j).mp hk
+  · simp only [frameLin, show Nat.testBit 1 0 = true by decide,
+      show Nat.testBit 1 1 = false by decide, show Nat.testBit 1 2 = false by decide,
+      ↓reduceIte, Bool.false_eq_true, fin8_xor_zero, fin8_xor_eq_zero_iff] at hlin
+    exact absurd hlin hab
+  · simp only [frameLin, show Nat.testBit 2 0 = false by decide,
+      show Nat.testBit 2 1 = true by decide, show Nat.testBit 2 2 = false by decide,
+      ↓reduceIte, Bool.false_eq_true, fin8_zero_xor, fin8_xor_zero, fin8_xor_eq_zero_iff] at hlin
+    exact absurd hlin hac
+  · simp only [frameLin, show Nat.testBit 3 0 = true by decide,
+      show Nat.testBit 3 1 = true by decide, show Nat.testBit 3 2 = false by decide,
+      ↓reduceIte, Bool.false_eq_true, fin8_xor_zero, hpair, fin8_xor_eq_zero_iff] at hlin
+    exact absurd hlin hbc
+  · simp only [frameLin, show Nat.testBit 4 0 = false by decide,
+      show Nat.testBit 4 1 = false by decide, show Nat.testBit 4 2 = true by decide,
+      ↓reduceIte, Bool.false_eq_true, fin8_zero_xor, fin8_xor_eq_zero_iff] at hlin
+    exact absurd hlin.symm hda
+  · simp only [frameLin, show Nat.testBit 5 0 = true by decide,
+      show Nat.testBit 5 1 = false by decide, show Nat.testBit 5 2 = true by decide,
+      ↓reduceIte, Bool.false_eq_true, fin8_xor_zero, hpair, fin8_xor_eq_zero_iff] at hlin
+    exact absurd hlin.symm hdb
+  · simp only [frameLin, show Nat.testBit 6 0 = false by decide,
+      show Nat.testBit 6 1 = true by decide, show Nat.testBit 6 2 = true by decide,
+      ↓reduceIte, Bool.false_eq_true, fin8_zero_xor, hpair, fin8_xor_eq_zero_iff] at hlin
+    exact absurd hlin.symm hdc
+  · simp only [frameLin, show Nat.testBit 7 0 = true by decide,
+      show Nat.testBit 7 1 = true by decide, show Nat.testBit 7 2 = true by decide,
+      ↓reduceIte] at hlin
+    rw [hpair, ← fin8_xor_assoc, fin8_xor_comm (b ^^^ c) a, ← fin8_xor_assoc] at hlin
+    exact absurd ((fin8_xor_eq_zero_iff _ _).mp hlin).symm hdp
 
 theorem frameMap_values : ∀ a b c d : Fin 8, frameMap a b c d 0 = a ∧ frameMap a b c d 1 = b ∧
     frameMap a b c d 2 = c ∧ frameMap a b c d 4 = d ∧ frameMap a b c d 3 = planeVertex a b c := by
-  decide +kernel
+  intro a b c d
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · simp [frameMap, fin8_xor_zero]
+  · simp only [frameMap, Fin.val_one, show Nat.testBit 1 0 = true by decide,
+      show Nat.testBit 1 1 = false by decide, show Nat.testBit 1 2 = false by decide,
+      ↓reduceIte, Bool.false_eq_true, fin8_xor_zero, fin8_xor_cancel_left]
+  · simp only [frameMap, Fin.val_two, show Nat.testBit 2 0 = false by decide,
+      show Nat.testBit 2 1 = true by decide, show Nat.testBit 2 2 = false by decide,
+      ↓reduceIte, Bool.false_eq_true, fin8_xor_zero, fin8_xor_cancel_left]
+  · simp only [frameMap, show ((4 : Fin 8) : ℕ) = 4 from rfl,
+      show Nat.testBit 4 0 = false by decide, show Nat.testBit 4 1 = false by decide,
+      show Nat.testBit 4 2 = true by decide, ↓reduceIte, Bool.false_eq_true,
+      fin8_xor_zero, fin8_xor_cancel_left]
+  · simp only [frameMap, planeVertex, show ((3 : Fin 8) : ℕ) = 3 from rfl,
+      show Nat.testBit 3 0 = true by decide, show Nat.testBit 3 1 = true by decide,
+      show Nat.testBit 3 2 = false by decide, ↓reduceIte, Bool.false_eq_true,
+      fin8_xor_zero, fin8_xor_cancel_left]
+    rw [← fin8_xor_assoc, fin8_xor_comm b a]
 
 theorem vertexBit_xor : ∀ (i j : Fin 8) (k : Fin 3),
     vertexBit (i ^^^ j) k = vertexBit i k + vertexBit j k := by
-  decide +kernel
+  intro i j k
+  simp only [vertexBit, fin8_val_xor, Nat.testBit_xor]
+  cases i.val.testBit k <;> cases j.val.testBit k <;> decide
 
 private theorem add_self (e : Fin n → ZMod 2) : e + e = 0 :=
   funext fun _ ↦ CharTwo.add_self_eq_zero _

@@ -24,8 +24,8 @@ Let `W` be a real matrix with orthonormal rows, `φ_i` the number of nonzero ent
 `K` the number of nonzero entries of the column-sum vector `c = Wᵀ 𝟙`. Then
 `∑_i 2^{-φ_i} ≤ K/2` (`OrthogonalRowSupport.sum_two_pow_sub_le`). Consequently
 `|rows| ≤ K · 2^{φ - 1}` with `φ = max_i φ_i` (`card_le_mul_two_pow`); for `K = 1`,
-`φ ≥ ⌈log₂ N⌉ + 1` (`clog_add_one_le_of_numColSum_eq_one`); and the larger `D = max(φ, K)` of the two
-satisfies `|rows| ≤ D · 2^{D-1}` (`card_le_max_mul_two_pow`).
+`φ ≥ ⌈log₂ N⌉ + 1` (`clog_add_one_le_of_numColSum_eq_one`); and the larger `D = max(φ, K)` of the
+two satisfies `|rows| ≤ D · 2^{D-1}` (`card_le_max_mul_two_pow`).
 
 The proof counts sign vectors `s ∈ {±1}^κ`. A row *survives* `s` if the signs of its nonzero
 entries agree with `s`; a row survives `2^{|κ| - φ_i}` sign vectors. Two surviving rows have

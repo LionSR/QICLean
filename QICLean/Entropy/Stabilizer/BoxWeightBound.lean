@@ -313,15 +313,41 @@ private def planeCheck :
     Fin 8 × Fin 8 × Fin 8 × Fin 8 × Fin 8 × Fin 8 × Fin 8 × Fin 8 → Bool
   | (a, b, c, e, f, g, h, i) =>
     let P := 2 ^ a.val + 2 ^ b.val + 2 ^ c.val + 2 ^ e.val
-    decide ((IsFrame a b c f ∧ IsFrame a b c g ∧ IsFrame a b c h ∧ IsFrame a b c i) ∧
+    decide (IsFrame a b c f ∧ IsFrame a b c g ∧ IsFrame a b c h ∧ IsFrame a b c i ∧
+      IsFrame b c e f ∧ IsFrame a c e f ∧ IsFrame a b e f ∧
+      e = planeVertex a b c ∧ a = planeVertex b c e ∧ b = planeVertex a c e ∧
+      c = planeVertex a b e) &&
+    ((List.finRange 8).all fun j ↦
+      P.testBit j == decide (j = a ∨ j = b ∨ j = c ∨ j = e)) &&
+    ([f, g, h, i].all fun x ↦
+      (List.finRange 8).all fun j ↦
+        (P + 2 ^ x.val).testBit j == (decide (j = x) || P.testBit j))
+
+private theorem check_planes : planes.all planeCheck = true := by decide
+
+private theorem planeCheck_spec {a b c e f g h i : Fin 8}
+    (ht : (a, b, c, e, f, g, h, i) ∈ planes) :
+    let P := 2 ^ a.val + 2 ^ b.val + 2 ^ c.val + 2 ^ e.val
+    ((IsFrame a b c f ∧ IsFrame a b c g ∧ IsFrame a b c h ∧ IsFrame a b c i) ∧
       (IsFrame b c e f ∧ IsFrame a c e f ∧ IsFrame a b e f) ∧
       (e = planeVertex a b c ∧ a = planeVertex b c e ∧ b = planeVertex a c e ∧
         c = planeVertex a b e) ∧
       (∀ j : Fin 8, P.testBit j = true ↔ j = a ∨ j = b ∨ j = c ∨ j = e) ∧
       ∀ x : Fin 8, x = f ∨ x = g ∨ x = h ∨ x = i →
-        ∀ j : Fin 8, (P + 2 ^ x.val).testBit j = true ↔ j = x ∨ P.testBit j = true)
-
-private theorem check_planes : ∀ t ∈ planes, planeCheck t = true := by decide +kernel
+        ∀ j : Fin 8, (P + 2 ^ x.val).testBit j = true ↔ j = x ∨ P.testBit j = true) := by
+  have hc := List.all_eq_true.mp check_planes _ ht
+  simp only [planeCheck, Bool.and_eq_true] at hc
+  obtain ⟨⟨h1, h2⟩, h3⟩ := hc
+  obtain ⟨ff, fg, fh, fi, fa, fb, fc, ee, ea, eb, ec⟩ := of_decide_eq_true h1
+  refine ⟨⟨ff, fg, fh, fi⟩, ⟨fa, fb, fc⟩, ⟨ee, ea, eb, ec⟩, ?_, ?_⟩
+  · intro j
+    have hj := beq_iff_eq.mp (List.all_eq_true.mp h2 j (List.mem_finRange j))
+    rw [hj, decide_eq_true_iff]
+  · intro x hx j
+    have hx' : x ∈ [f, g, h, i] := by simpa using hx
+    have hj := beq_iff_eq.mp (List.all_eq_true.mp (List.all_eq_true.mp h3 x hx') j
+      (List.mem_finRange j))
+    rw [hj, Bool.or_eq_true, decide_eq_true_iff]
 
 /-- The weight of a plane is largest in the computational basis, since the label at the vertex with
 the largest set is determined by the three others. -/
@@ -370,8 +396,7 @@ private theorem planeTerm_le_one {A : ℕ → Finset (Fin n → ZMod 2)} (hmono 
       partWeight (fun _ ↦ 1) (fun j ↦ A (k j)) (planeSet t) -
         ((planeAddVertex t).map (partWeight (fun _ ↦ 1) fun j ↦ A (k j))).sum := by
   obtain ⟨a, b, c, e, f, g, h, i⟩ := t
-  have hc := of_decide_eq_true (check_planes _ ht)
-  obtain ⟨⟨ff, fg, fh, fi⟩, ⟨fa, fb, fc⟩, ⟨ee, ea, eb, ec⟩, hP, hx⟩ := hc
+  obtain ⟨⟨ff, fg, fh, fi⟩, ⟨fa, fb, fc⟩, ⟨ee, ea, eb, ec⟩, hP, hx⟩ := planeCheck_spec ht
   set S : Fin 8 → Finset (Fin n → ZMod 2) := fun j ↦ A (k j) with hSdef
   have hS : ∀ x y z w, w = planeVertex x y z → S x ⊆ S w → S y ⊆ S w → S z ⊆ S w →
       ∀ p : Fin 4 → Fin n → ZMod 2, cubePoint p x ∈ S x → cubePoint p y ∈ S y →
@@ -481,18 +506,99 @@ private theorem exists_order (κ : ℕ → ℕ) (h01 : κ 0 ≤ κ 1) (h12 : κ 
     simp
     omega
 
+private theorem testBit_add_pow_of_lt {k i : ℕ} (hk : k < 2 ^ i) (j : ℕ) :
+    (k + 2 ^ i).testBit j = (k.testBit j || decide (i = j)) := by
+  rw [Nat.add_comm, show 2 ^ i = 2 ^ i * 1 from (Nat.mul_one _).symm,
+    Nat.testBit_two_pow_mul_add 1 hk j]
+  split_ifs with hji
+  · have : i ≠ j := by omega
+    simp [this]
+  · have hk0 : k.testBit j = false :=
+      Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hk
+        (Nat.pow_le_pow_right (n := 2) (by decide) (by omega)))
+    rw [hk0, Bool.false_or]
+    by_cases h : i = j
+    · subst h; simp
+    · have h1 : (1 : ℕ) < 2 ^ (j - i) := Nat.one_lt_two_pow (by omega)
+      simp [h, Nat.testBit_lt_two_pow h1]
+
+private theorem check_three_lt {a b c i : ℕ} (hab : a < b) (hbc : b < c) :
+    ((2 ^ a + 2 ^ b + 2 ^ c).testBit i = true ↔ i = a ∨ i = b ∨ i = c) := by
+  have h1 : 2 ^ a < 2 ^ b := Nat.pow_lt_pow_right (by omega) hab
+  have h2 : 2 ^ a + 2 ^ b < 2 ^ c := by
+    have : 2 ^ b + 2 ^ b ≤ 2 ^ c := by
+      rw [← Nat.two_mul, ← Nat.pow_succ']
+      exact Nat.pow_le_pow_right (by omega) hbc
+    omega
+  rw [testBit_add_pow_of_lt h2, testBit_add_pow_of_lt h1, Nat.testBit_two_pow]
+  simp only [Bool.or_eq_true, decide_eq_true_eq, or_assoc]
+  constructor
+  · rintro (h | h | h)
+    · exact Or.inl h.symm
+    · exact Or.inr (Or.inl h.symm)
+    · exact Or.inr (Or.inr h.symm)
+  · rintro (rfl | rfl | rfl)
+    · exact Or.inl rfl
+    · exact Or.inr (Or.inl rfl)
+    · exact Or.inr (Or.inr rfl)
+
 private theorem check_three : ∀ a b c i : Fin 8, a ≠ b → a ≠ c → b ≠ c →
     ((2 ^ a.val + 2 ^ b.val + 2 ^ c.val).testBit i.val = true ↔ i = a ∨ i = b ∨ i = c) := by
-  decide +kernel
+  intro a b c i hab hac hbc
+  have hab' : a.val ≠ b.val := Fin.val_ne_of_ne hab
+  have hac' : a.val ≠ c.val := Fin.val_ne_of_ne hac
+  have hbc' : b.val ≠ c.val := Fin.val_ne_of_ne hbc
+  simp only [Fin.ext_iff]
+  rcases Nat.lt_or_gt_of_ne hab' with h1 | h1 <;>
+    rcases Nat.lt_or_gt_of_ne hbc' with h2 | h2
+  · exact check_three_lt h1 h2
+  · rcases Nat.lt_or_gt_of_ne hac' with h3 | h3
+    · rw [show 2 ^ a.val + 2 ^ b.val + 2 ^ c.val = 2 ^ a.val + 2 ^ c.val + 2 ^ b.val by omega,
+        check_three_lt h3 h2]; tauto
+    · rw [show 2 ^ a.val + 2 ^ b.val + 2 ^ c.val = 2 ^ c.val + 2 ^ a.val + 2 ^ b.val by omega,
+        check_three_lt h3 h1]; tauto
+  · rcases Nat.lt_or_gt_of_ne hac' with h3 | h3
+    · rw [show 2 ^ a.val + 2 ^ b.val + 2 ^ c.val = 2 ^ b.val + 2 ^ a.val + 2 ^ c.val by omega,
+        check_three_lt h1 h3]; tauto
+    · rw [show 2 ^ a.val + 2 ^ b.val + 2 ^ c.val = 2 ^ b.val + 2 ^ c.val + 2 ^ a.val by omega,
+        check_three_lt h2 h3]; tauto
+  · rw [show 2 ^ a.val + 2 ^ b.val + 2 ^ c.val = 2 ^ c.val + 2 ^ b.val + 2 ^ a.val by omega,
+      check_three_lt h2 h1]; tauto
 
 private theorem check_one : ∀ a i : Fin 8, ((2 ^ a.val).testBit i.val = true ↔ i = a) := by
-  decide +kernel
+  intro a i
+  rw [Nat.testBit_two_pow]
+  simp [Fin.ext_iff, eq_comm]
 
 private theorem check_lt : ∀ a b c : Fin 8, a ≠ b → a ≠ c → b ≠ c →
     2 ^ a.val + 2 ^ b.val + 2 ^ c.val < 256 := by
-  decide +kernel
+  intro a b c hab hac hbc
+  have hlt (x : Fin 8) : 2 ^ x.val ≤ 128 :=
+    show 2 ^ x.val ≤ 2 ^ 7 from Nat.pow_le_pow_right (by decide) (Nat.le_of_lt_succ x.isLt)
+  have hlt6 (x : Fin 8) (hx : x.val ≠ 7) : 2 ^ x.val ≤ 64 :=
+    show 2 ^ x.val ≤ 2 ^ 6 from Nat.pow_le_pow_right (by decide) (by have := x.isLt; omega)
+  have hlt5 (x : Fin 8) (hx7 : x.val ≠ 7) (hx6 : x.val ≠ 6) : 2 ^ x.val ≤ 32 :=
+    show 2 ^ x.val ≤ 2 ^ 5 from Nat.pow_le_pow_right (by decide) (by have := x.isLt; omega)
+  by_cases ha7 : a.val = 7
+  · have hb7 : b.val ≠ 7 := fun h ↦ hab (Fin.ext (ha7.trans h.symm))
+    have hc7 : c.val ≠ 7 := fun h ↦ hac (Fin.ext (ha7.trans h.symm))
+    by_cases hb6 : b.val = 6
+    · have hc6 : c.val ≠ 6 := fun h ↦ hbc (Fin.ext (hb6.trans h.symm))
+      have := hlt a; have := hlt6 b hb7; have := hlt5 c hc7 hc6; omega
+    · have := hlt a; have := hlt5 b hb7 hb6; have := hlt6 c hc7; omega
+  · by_cases hb7 : b.val = 7
+    · have hc7 : c.val ≠ 7 := fun h ↦ hbc (Fin.ext (hb7.trans h.symm))
+      by_cases ha6 : a.val = 6
+      · have hc6 : c.val ≠ 6 := fun h ↦ hac (Fin.ext (ha6.trans h.symm))
+        have := hlt6 a ha7; have := hlt b; have := hlt5 c hc7 hc6; omega
+      · have := hlt5 a ha7 ha6; have := hlt b; have := hlt6 c hc7; omega
+    · by_cases ha6 : a.val = 6
+      · have hb6 : b.val ≠ 6 := fun h ↦ hab (Fin.ext (ha6.trans h.symm))
+        have := hlt6 a ha7; have := hlt5 b hb7 hb6; have := hlt c; omega
+      · have := hlt5 a ha7 ha6; have := hlt6 b hb7; have := hlt c; omega
 
-private theorem check_lt_one : ∀ a : Fin 8, 2 ^ a.val < 256 := by decide +kernel
+private theorem check_lt_one : ∀ a : Fin 8, 2 ^ a.val < 256 := fun a ↦
+  Nat.pow_lt_pow_right (by norm_num) a.isLt
 
 /-- For a cube the set of the vertices with labels in the sets of the chain is closed. -/
 private theorem closed_of_cube {A : ℕ → Finset (Fin n → ZMod 2)} (hmono : Monotone A)

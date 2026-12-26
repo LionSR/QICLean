@@ -11,7 +11,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Instances.Matrix
 public import QICLean.Init.EmptyIndex
 public import Mathlib.Topology.Algebra.Star.Unitary
-import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.MeasureTheory.Group.Integral
 
 /-!
@@ -75,17 +75,6 @@ instance : IsTopologicalGroup (specialUnitaryGroup n ℂ) where
   continuous_mul := continuous_induced_rng.mpr ((continuous_subtypeVal.comp continuous_fst)
     |>.matrix_mul (continuous_subtypeVal.comp continuous_snd))
   continuous_inv := continuous_induced_rng.mpr continuous_subtypeVal.star
-
-/-- The special unitary group is compact. -/
-theorem isCompact_specialUnitaryGroup :
-    IsCompact (specialUnitaryGroup n ℂ : Set (Matrix n n ℂ)) :=
-  (isCompact_unitaryGroup n).of_isClosed_subset
-    ((isClosed_unitary (R := Matrix n n ℂ)).inter
-      (isClosed_singleton.preimage continuous_id.matrix_det))
-    specialUnitaryGroup_le_unitaryGroup
-
-instance : CompactSpace (specialUnitaryGroup n ℂ) :=
-  isCompact_iff_compactSpace.mp (isCompact_specialUnitaryGroup n)
 
 instance : SecondCountableTopology (specialUnitaryGroup n ℂ) :=
   haveI : SecondCountableTopology (Matrix n n ℂ) := inferInstanceAs
