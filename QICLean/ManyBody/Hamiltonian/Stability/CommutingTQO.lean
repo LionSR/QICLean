@@ -158,7 +158,7 @@ theorem exists_compression_of_tqo (hΦ : ∀ i, (Φ.term i).PosSemidef)
         z • Φ.regionGroundProjection (graphBall G u (r + l)) := by
   obtain ⟨z, hz⟩ := h1 u r hr O hO
   set B := graphBall G u (r + R) with hB
-  set C := graphBall G u (r + l) with hC
+  set C := graphBall G u (r + l)
   have hBC : graphBall G u (r + R + w) ⊆ C := graphBall_mono G u (by omega)
   have hAB (i : ι) : T i ⊆ B ∨ Disjoint (T i) (graphBall G u r) := by
     rw [or_iff_not_imp_right, Finset.not_disjoint_iff]

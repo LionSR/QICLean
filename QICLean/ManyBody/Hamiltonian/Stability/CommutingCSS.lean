@@ -161,98 +161,64 @@ theorem trace_regionGroundProjection_cssInteraction (h : ∀ i j, x i ⬝ᵥ z j
   have hH : (cssInteraction x z).hamiltonian.IsHermitian :=
     Interaction.isHermitian_hamiltonian fun i ↦ (hpos i).isHermitian
   rw [Interaction.regionGroundProjection_univ]
-  set H := (cssInteraction x z).hamiltonian with hHdef
-  set K := kernelProjection H with hKdef
-  have h2 {W : Type _} (a : W → ZMod 2) : a + a = 0 := funext fun v ↦ CharTwo.add_self_eq_zero (a v)
-  set E := ∑ c : ι → ZMod 2, ∑ d : κ → ZMod 2,
-    pauliString (∑ i, c i • x i) (∑ j, d j • z j) with hE
-  -- the generators fix `E`
-  have hx (i : ι) : pauliString (x i) 0 * E = E := by
-    rw [hE, Finset.mul_sum, ← Equiv.sum_comp (Equiv.addRight (Pi.single i 1))]
-    refine Finset.sum_congr rfl fun c _ ↦ ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun d _ ↦ ?_
-    rw [pauliString_mul, zero_dotProduct, bitSign_zero, one_smul, zero_add]
-    congr 1
-    simp only [Equiv.coe_addRight, Pi.add_apply, add_smul, Finset.sum_add_distrib]
-    rw [Finset.sum_eq_single_of_mem (f := fun k ↦ (Pi.single i 1 : ι → ZMod 2) k • x k) i
-      (Finset.mem_univ i) fun k _ hk ↦ by rw [Pi.single_eq_of_ne hk, zero_smul]]
-    rw [Pi.single_eq_same, one_smul, add_left_comm, h2, add_zero]
-  have hz (j : κ) : pauliString 0 (z j) * E = E := by
-    rw [hE, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun c _ ↦ ?_
-    rw [Finset.mul_sum, ← Equiv.sum_comp (Equiv.addRight (Pi.single j 1))]
-    refine Finset.sum_congr rfl fun d _ ↦ ?_
-    have h3 : z j ⬝ᵥ ∑ i, c i • x i = 0 := by
-      rw [dotProduct_sum]
-      exact Finset.sum_eq_zero fun i _ ↦ by rw [dotProduct_smul, dotProduct_comm, h, smul_zero]
-    rw [pauliString_mul, h3, bitSign_zero, one_smul, zero_add]
-    congr 1
-    simp only [Equiv.coe_addRight, Pi.add_apply, add_smul, Finset.sum_add_distrib]
-    rw [Finset.sum_eq_single_of_mem (f := fun k ↦ (Pi.single j 1 : κ → ZMod 2) k • z k) j
-      (Finset.mem_univ j) fun k _ hk ↦ by rw [Pi.single_eq_of_ne hk, zero_smul]]
-    rw [Pi.single_eq_same, one_smul, add_left_comm, h2, add_zero]
+  set K := kernelProjection (cssInteraction x z).hamiltonian
+  -- the products of the generators form a group
+  let S (p : (ι → ZMod 2) × (κ → ZMod 2)) : Matrix (V → ZMod 2) (V → ZMod 2) ℂ :=
+    pauliString (∑ i, p.1 i • x i) (∑ j, p.2 j • z j)
+  have hS (p p') : S p * S p' = S (p + p') := by
+    have h0 : (∑ j, p.2 j • z j) ⬝ᵥ ∑ i, p'.1 i • x i = 0 := by
+      simp [dotProduct_sum, sum_dotProduct, dotProduct_comm (z _), h]
+    simp only [S, pauliString_mul, h0, bitSign_zero, one_smul, Prod.fst_add, Prod.snd_add,
+      Pi.add_apply, add_smul, Finset.sum_add_distrib]
+  have hS0 : S 0 = 1 := by simp [S]
+  have hxS (i : ι) : S (Pi.single i 1, 0) = pauliString (x i) 0 := by
+    simp [S, Pi.single_apply, ite_smul]
+  have hzS (j : κ) : S (0, Pi.single j 1) = pauliString 0 (z j) := by
+    simp [S, Pi.single_apply, ite_smul]
+  have hterm (A : Matrix (V → ZMod 2) (V → ZMod 2) ℂ) :
+      (∀ i, (cssInteraction x z).term i * A = 0) ↔
+        (∀ i, S (Pi.single i 1, 0) * A = A) ∧ ∀ j, S (0, Pi.single j 1) * A = A := by
+    simp [Sum.forall, hxS, hzS, Matrix.sub_mul, sub_eq_zero, eq_comm]
+  -- the ground projection is fixed by the group, and the sum of the group by the projection
+  set E := ∑ p, S p with hE
   have hKE : K * E = E := by
-    rw [hKdef, kernelProjection_mul_eq_self_iff hH, hHdef, LocalInteraction.hamiltonian,
-      Finset.sum_mul]
-    refine Finset.sum_eq_zero fun i _ ↦ ?_
-    obtain i | j := i
-    · rw [cssInteraction_term_inl, Matrix.smul_mul, Matrix.sub_mul, Matrix.one_mul, hx, sub_self,
-        smul_zero]
-    · rw [cssInteraction_term_inr, Matrix.smul_mul, Matrix.sub_mul, Matrix.one_mul, hz, sub_self,
-        smul_zero]
-  -- the generators fix `K`
-  have hterm (i : ι ⊕ κ) : (cssInteraction x z).term i * K = 0 := by
+    rw [kernelProjection_mul_eq_self_iff hH, LocalInteraction.hamiltonian, Finset.sum_mul]
+    have hSE (p) : S p * E = E := by
+      simp only [hE, Finset.mul_sum, hS]
+      exact Equiv.sum_comp (Equiv.addLeft p) S
+    exact Finset.sum_eq_zero fun i _ ↦ (hterm E).mpr ⟨fun _ ↦ hSE _, fun _ ↦ hSE _⟩ i
+  have hK := (hterm K).mp fun i ↦ by
     refine Matrix.ext_of_mulVec_single fun j ↦ ?_
     rw [← mulVec_mulVec, zero_mulVec]
     refine (Interaction.regionGroundProjection_mulVec_eq_self_iff hpos (B := Finset.univ)).mp ?_ i
       (Finset.subset_univ _)
     rw [Interaction.regionGroundProjection_univ, mulVec_mulVec,
-      (isStarProjection_kernelProjection H).isIdempotentElem.eq]
-  have hxK (i : ι) : pauliString (x i) 0 * K = K := by
-    have h3 := hterm (.inl i)
-    rw [cssInteraction_term_inl, Matrix.smul_mul, Matrix.sub_mul, Matrix.one_mul, smul_eq_zero,
-      sub_eq_zero] at h3
-    exact (h3.resolve_left (by norm_num)).symm
-  have hzK (j : κ) : pauliString 0 (z j) * K = K := by
-    have h3 := hterm (.inr j)
-    rw [cssInteraction_term_inr, Matrix.smul_mul, Matrix.sub_mul, Matrix.one_mul, smul_eq_zero,
-      sub_eq_zero] at h3
-    exact (h3.resolve_left (by norm_num)).symm
-  have hbit (y : ZMod 2) : y = 0 ∨ y = 1 := by revert y; decide
-  have hxK' (c : ι → ZMod 2) (s : Finset ι) : pauliString (∑ i ∈ s, c i • x i) 0 * K = K := by
-    induction s using Finset.induction_on with
-    | empty => simp
-    | insert i s hi ih =>
-      rw [Finset.sum_insert hi]
-      obtain h0 | h1 := hbit (c i)
-      · rwa [h0, zero_smul, zero_add]
-      · have h4 := pauliString_mul (x i) 0 (∑ i ∈ s, c i • x i) 0
-        rw [zero_dotProduct, bitSign_zero, one_smul, add_zero] at h4
-        rw [h1, one_smul, ← h4, Matrix.mul_assoc, ih, hxK]
-  have hzK' (d : κ → ZMod 2) (s : Finset κ) : pauliString 0 (∑ j ∈ s, d j • z j) * K = K := by
-    induction s using Finset.induction_on with
-    | empty => simp
-    | insert j s hj ih =>
-      rw [Finset.sum_insert hj]
-      obtain h0 | h1 := hbit (d j)
-      · rwa [h0, zero_smul, zero_add]
-      · have h4 := pauliString_mul 0 (z j) 0 (∑ j ∈ s, d j • z j)
-        rw [dotProduct_zero, bitSign_zero, one_smul, add_zero] at h4
-        rw [h1, one_smul, ← h4, Matrix.mul_assoc, ih, hzK]
+      (isStarProjection_kernelProjection _).isIdempotentElem.eq]
+  have hSK (p) : S p * K = K := by
+    let M : AddSubmonoid ((ι → ZMod 2) × (κ → ZMod 2)) :=
+      { carrier := {p | S p * K = K}
+        zero_mem' := by simp [hS0]
+        add_mem' := fun {p p'} hp hp' ↦ by
+          rw [Set.mem_ofPred_eq] at hp hp' ⊢
+          rw [← hS, Matrix.mul_assoc, hp', hp] }
+    have hbit (y : ZMod 2) : y = 0 ∨ y = 1 := by revert y; decide
+    have hp : p = ∑ i, (Pi.single i (p.1 i), 0) + ∑ j, (0, Pi.single j (p.2 j)) := by
+      ext <;> simp [Prod.fst_sum, Prod.snd_sum, Finset.univ_sum_single]
+    change p ∈ M
+    rw [hp]
+    refine add_mem (sum_mem fun i _ ↦ ?_) (sum_mem fun j _ ↦ ?_)
+    · obtain h0 | h1 := hbit (p.1 i)
+      · rw [h0, Pi.single_zero]; exact M.zero_mem
+      · rw [h1]; exact hK.1 i
+    · obtain h0 | h1 := hbit (p.2 j)
+      · rw [h0, Pi.single_zero]; exact M.zero_mem
+      · rw [h1]; exact hK.2 j
   have hEK : E * K = (2 : ℂ) ^ (Fintype.card ι + Fintype.card κ) • K := by
-    have h3 (c : ι → ZMod 2) (d : κ → ZMod 2) :
-        pauliString (∑ i, c i • x i) (∑ j, d j • z j) * K = K := by
-      have h4 := pauliString_mul (∑ i, c i • x i) 0 0 (∑ j, d j • z j)
-      rw [dotProduct_zero, bitSign_zero, one_smul, add_zero, zero_add] at h4
-      rw [← h4, Matrix.mul_assoc, hzK', hxK']
-    rw [hE, Finset.sum_mul]
-    simp only [Finset.sum_mul, h3, Finset.sum_const, Finset.card_univ, Fintype.card_fun,
-      ZMod.card, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul, Nat.cast_pow, Nat.cast_ofNat, pow_add]
+    simp [hE, Finset.sum_mul, hSK, ← Nat.cast_smul_eq_nsmul ℂ, pow_add]
   calc _ = (E * K).trace := by rw [hEK, trace_smul, smul_eq_mul]
     _ = E.trace := by rw [trace_mul_comm, hKE]
     _ = _ := by
-      simp only [hE, trace_sum, trace_pauliString, ite_and]
+      simp only [hE, S, Fintype.sum_prod_type, trace_sum, trace_pauliString, ite_and]
       rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_subtype,
         Fintype.card_subtype]
       simp only [Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite, add_zero,

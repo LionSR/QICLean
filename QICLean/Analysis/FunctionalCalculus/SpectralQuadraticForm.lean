@@ -275,77 +275,28 @@ theorem re_dotProduct_cfc_log_mulVec_le_log
     (hv : star v ⬝ᵥ v = (1 : ℂ))
     (hsupport : hA.supportProj *ᵥ v = v) :
     (star v ⬝ᵥ (CFC.log A *ᵥ v)).re ≤ Real.log (star v ⬝ᵥ (A *ᵥ v)).re := by
-  classical
-  let hH : A.IsHermitian := hA.isHermitian
-  let U : Matrix n n ℂ := hH.eigenvectorUnitary
-  let μ : n → ℝ := hH.eigenvalues
-  let w : n → ℂ := Uᴴ *ᵥ v
-  let p : n → ℝ := hH.spectralWeight v
-  let S : Finset n := Finset.univ.filter fun i => μ i ≠ 0
-  have hUstarU : Uᴴ * U = 1 := by
-    rw [← Matrix.star_eq_conjTranspose]
-    exact Unitary.coe_star_mul_self hH.eigenvectorUnitary
-  have hsupportDiag :
-      Matrix.diagonal (fun i => if μ i ≠ 0 then (1 : ℂ) else 0) *ᵥ w = w := by
-    let D : Matrix n n ℂ := Matrix.diagonal (fun i => if μ i ≠ 0 then 1 else 0)
-    have hv : (U * D * Uᴴ) *ᵥ v = v := by
-      change (U * D * star U) *ᵥ v = v at hsupport
-      rwa [Matrix.star_eq_conjTranspose] at hsupport
-    have hs : Uᴴ *ᵥ ((U * D * Uᴴ) *ᵥ v) = Uᴴ *ᵥ v := by rw [hv]
-    have hcancel : ∀ (X Y : Matrix n n ℂ), X * Y = 1 →
-        X * (Y * D * X) = D * X := by
-      intro X Y hXY
-      rw [← Matrix.mul_assoc X (Y * D) X, ← Matrix.mul_assoc X Y, hXY, Matrix.one_mul]
-    calc
-      D *ᵥ w = (D * Uᴴ) *ᵥ v := Matrix.mulVec_mulVec _ _ _
-      _ = (Uᴴ * (U * D * Uᴴ)) *ᵥ v :=
-        congrArg (fun M : Matrix n n ℂ => M *ᵥ v) (hcancel Uᴴ U hUstarU).symm
-      _ = Uᴴ *ᵥ ((U * D * Uᴴ) *ᵥ v) := (Matrix.mulVec_mulVec _ _ _).symm
-      _ = w := hs
-  have hwZero : ∀ i, μ i = 0 → w i = 0 := by
-    intro i hi
-    have hi' := congrFun hsupportDiag i
-    simpa [Matrix.mulVec_diagonal, hi] using hi'.symm
-  have hpZero : ∀ i, μ i = 0 → p i = 0 := by
-    intro i hi
-    simp [p, Matrix.IsHermitian.spectralWeight, U, w, hwZero i hi]
-  have hpSum : (∑ i ∈ S, p i) = 1 := by
-    rw [← hH.sum_spectralWeight hv]
-    apply Finset.sum_subset (Finset.filter_subset _ _)
-    intro i _ hiS
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_ne_iff] at hiS
-    exact hpZero i hiS
-  have sum_eq_sum_support (f : ℝ → ℝ) :
-      (∑ i, p i * f (μ i)) = ∑ i ∈ S, p i * f (μ i) := by
-    rw [Finset.sum_subset (Finset.filter_subset _ _)]
-    intro i _ hiS
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_ne_iff] at hiS
-    rw [hpZero i hiS, zero_mul]
-  have hAv : (star v ⬝ᵥ (A *ᵥ v)).re = ∑ i ∈ S, p i * μ i := by
-    calc
-      (star v ⬝ᵥ (A *ᵥ v)).re = ∑ i, p i * μ i := by
-        simpa only [p, μ] using hH.re_dotProduct_mulVec_eq_sum v
-      _ = ∑ i ∈ S, p i * μ i := by
-        simpa only [id_eq] using sum_eq_sum_support id
-  have hlogAv : (star v ⬝ᵥ (CFC.log A *ᵥ v)).re =
-      ∑ i ∈ S, p i * Real.log (μ i) := by
-    calc
-      (star v ⬝ᵥ (CFC.log A *ᵥ v)).re =
-          (star v ⬝ᵥ (hH.cfc Real.log *ᵥ v)).re := by
-        rw [CFC.log, hH.cfc_eq]
-      _ = ∑ i, p i * Real.log (μ i) := by
-        simpa only [p, μ] using hH.re_dotProduct_cfc_mulVec_eq_sum Real.log v
-      _ = ∑ i ∈ S, p i * Real.log (μ i) := sum_eq_sum_support Real.log
-  have hμPos : ∀ i ∈ S, 0 < μ i := by
-    intro i hi
-    have hne : μ i ≠ 0 := (Finset.mem_filter.mp hi).2
-    exact lt_of_le_of_ne (hA.eigenvalues_nonneg i) (Ne.symm hne)
-  have hpNonneg : ∀ i ∈ S, 0 ≤ p i := fun i _ => hH.spectralWeight_nonneg v i
-  have hjensen := strictConcaveOn_log_Ioi.concaveOn.le_map_sum
-    (t := S) (w := p) (p := μ) hpNonneg hpSum (fun i hi => hμPos i hi)
-  simp only [smul_eq_mul] at hjensen
-  rw [hlogAv, hAv]
-  exact hjensen
+  have hH := hA.isHermitian
+  set p := hH.spectralWeight v
+  set μ := hH.eigenvalues
+  have hp i : 0 ≤ p i := hH.spectralWeight_nonneg v i
+  have hsum : ∑ i, p i = 1 := hH.sum_spectralWeight hv
+  -- The support projection has expectation one, so the kernel of `A` carries no weight.
+  have hzero i (hi : μ i = 0) : p i = 0 := by
+    have h1 : ∑ i, p i * (if μ i ≠ 0 then 1 else 0) = 1 := by
+      rw [← hH.re_dotProduct_cfc_mulVec_eq_sum (fun x ↦ if x ≠ 0 then 1 else 0), ← hH.cfc_eq,
+        ← hH.supportProj_eq_cfc, show hH.supportProj *ᵥ v = v from hsupport, hv, Complex.one_re]
+    have h2 : ∑ i, p i * (if μ i = 0 then 1 else 0) = 0 := by
+      rw [← sub_eq_zero.2 (hsum.trans h1.symm), ← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl fun j _ ↦ by split_ifs <;> simp_all
+    simpa [hi] using (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦
+      mul_nonneg (hp i) (by split_ifs <;> simp)).1 h2 i (Finset.mem_univ i)
+  have hsupp (f : ℝ → ℝ) : ∑ i with μ i ≠ 0, p i * f (μ i) = ∑ i, p i * f (μ i) :=
+    Finset.sum_filter_of_ne fun i _ h hi ↦ h (by rw [hzero i hi, zero_mul])
+  rw [CFC.log, hH.cfc_eq, hH.re_dotProduct_cfc_mulVec_eq_sum, hH.re_dotProduct_mulVec_eq_sum,
+    ← hsupp, ← hsupp fun x ↦ x]
+  refine strictConcaveOn_log_Ioi.concaveOn.le_map_sum (fun i _ ↦ hp i) ?_ fun i hi ↦
+    (hA.eigenvalues_nonneg i).lt_of_ne' (Finset.mem_filter.1 hi).2
+  simpa [hsum] using hsupp fun _ ↦ 1
 
 end Matrix.PosSemidef
 

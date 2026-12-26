@@ -10,8 +10,7 @@ of a commutator with the energy-lowering part of the first. A Gaussian
 regularization of that part has a commutator bound uniform in the
 regularizer whenever the Heisenberg evolution satisfies a Lieb--Robinson
 bound, and its ground expectations approximate the sharp ones up to a
-Gaussian error in the gap. The Lieb--Robinson bound enters as a
-hypothesis.
+Gaussian error in the gap.
 
 \section{Centering and the energy-lowering part}
 \label{sec:hk_energy_lowering}
@@ -90,12 +89,10 @@ hypothesis.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    An energy-lowering matrix element cannot act nontrivially on a
-    ground vector. Expand an arbitrary vector orthogonal to the ground
-    eigenspace in the energy basis. Between that vector and a ground
-    bra, every nonzero matrix element of $A$ lowers energy, so it is
-    retained by $A^-$. Apply this to $(1-P_0)B\psi$.
-    The term $BA^-\psi$ vanishes. If the ground eigenspace is
+    The ground energy cannot be lowered, so $A^-\psi=0$. Every
+    matrix element of $A$ from a vector orthogonal to the ground
+    eigenspace to $\psi$ lowers the energy and is retained by $A^-$, so
+    $\langle\psi,A(1-P_0)B\psi\rangle=\langle\psi,A^-B\psi\rangle$. If the ground eigenspace is
     $\mathbb C\psi$, then
     \[
         P_0x=\frac{\langle\psi,x\rangle}{\|\psi\|^2}\,\psi,
@@ -106,9 +103,8 @@ hypothesis.
     and substituting this into the first identity gives the second.
 \end{proof}
 
-The sharp energy-lowering part need not be local. The following lemmas
-replace it by a Gaussian regularization, control that regularization by a
-time integral of local commutators, and derive exponential clustering.
+The sharp energy-lowering part need not be local; its Gaussian
+regularization is a time integral of the local evolution.
 
 \section{The Gaussian--Cauchy transform}
 \label{sec:hk_gaussian_cauchy}
@@ -144,8 +140,6 @@ time integral of local commutators, and derive exponential clustering.
     $\{-X\ge\Delta\}$, and $-X$ has the same sub-Gaussian bound.
 \end{proof}
 
-The following regularized time-integral argument identifies this actual
-Gaussian selector. The operator locality estimates are proved after it.
 
 \begin{definition}[The regularized Gaussian--Cauchy kernel]
     \label{def:hk_gaussian_cauchy_kernel}
@@ -187,17 +181,12 @@ Gaussian selector. The operator locality estimates are proved after it.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    The complex exponential integral converges since its exponent has
-    real part $-\varepsilon<0$. Its antiderivative gives the Laplace
-    identity. The denominator has norm at least $\varepsilon$, so
-    the kernel is dominated by the displayed Gaussian. The oscillatory
-    exponential has norm one; Gaussian integrability and the Gaussian
-    integral formula finish the proof.
+    The exponent $(-\varepsilon+it)s$ has real part $-\varepsilon s<0$, so
+    the antiderivative gives the Laplace identity. Since
+    $|\varepsilon-it|\ge\varepsilon$ and $|e^{i\omega t}|=1$, the
+    Gaussian integral bounds the rest.
 \end{proof}
 
-The bound retains its dependence on $\varepsilon$. It is not a uniform
-regularizer-limit estimate. The next lemma interchanges the two integrals,
-identifies the Gaussian selector, and passes to the regularizer limit.
 
 \begin{lemma}[The scalar Gaussian--Cauchy limit]
     \label{lem:hk_gaussian_cauchy_limit}
@@ -242,9 +231,6 @@ identifies the Gaussian selector, and passes to the regularizer limit.
     endpoints give the normalization to the probability tail.
 \end{proof}
 
-The scalar frequency selector and its integral representation supply
-the regularized observable, ground-vector comparison, and locality
-argument below.
 
 \section{The regularized negative-frequency observable}
 \label{sec:hk_regularized_observable}
@@ -292,10 +278,9 @@ argument below.
 \begin{proof}\leanok
     Unitary conjugation preserves the norm, and the rational factor has
     norm at most $\varepsilon^{-1}$, so the finite Gaussian measure
-    gives integrability. Between energy eigenvectors the actual
-    Heisenberg evolution contributes $e^{it(E-E')}$. Passing the matrix
-    element through the integral gives the scalar transform.
-    Apply its proved Gaussian probability-tail limit.
+    gives integrability. Between energy eigenvectors the
+    Heisenberg evolution contributes $e^{it(E-E')}$, which gives the
+    scalar transform, and Lemma~\ref{lem:hk_gaussian_cauchy_limit} its limit.
 \end{proof}
 
 \begin{lemma}[Uniform locality after cancelling the Cauchy singularity]
@@ -311,7 +296,7 @@ argument below.
         \le c_h\left(Cve^{vT}
         +\frac{2\|A\|\|B\|}{T}e^{-T^2/(2h)}\right).
     \]
-    In particular the bound is independent of the positive regularizer.
+    The bound does not depend on $\varepsilon$.
 \end{lemma}
 \begin{proof}\leanok
     The rational factor is at most $|t|^{-1}$ for $t\ne0$.
@@ -319,8 +304,8 @@ argument below.
     factor against the short-time increment. At $t=0$ the
     commutator vanishes. Outside the time window, the rational factor
     is at most $T^{-1}$ and the commutator norm at most
-    $2\|A\|\|B\|$. Split the Gaussian integral and apply its
-    Gaussian tail bound. Both bounds are independent of $\varepsilon$.
+    $2\|A\|\|B\|$. Split the integral at $T$ and apply the
+    Gaussian tail bound.
 \end{proof}
 
 \begin{lemma}[Gaussian ground-vector separation]
@@ -395,9 +380,10 @@ argument below.
     \]
 \end{lemma}
 \begin{proof}\leanok
-    The regularized commutator is bounded uniformly in its positive
-    regularizer. Pass this bound to its scalar limit and add the proved
-    Gaussian ground-vector error.
+    Let $\varepsilon\downarrow0$ in the bound of
+    Lemma~\ref{lem:hk_regularized_frequency_uniform_locality}, which is
+    uniform in $\varepsilon$, and add the error of
+    Lemma~\ref{lem:hk_gaussian_ground_frequency_separation}.
 \end{proof}
 
 \begin{lemma}[An exponential rate for the Gaussian frequency bound]

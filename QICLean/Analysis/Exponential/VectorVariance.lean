@@ -128,7 +128,6 @@ theorem norm_ofFn_prod_apply_sub_le {M δ : ℝ} (hM : 1 ≤ M) {k : ℕ}
   induction k with
   | zero => simp
   | succ k ih =>
-    have hδ : 0 ≤ δ := (norm_nonneg _).trans (h 0)
     have hM0 : 0 ≤ M := zero_le_one.trans hM
     have ih := ih (fun i ↦ A i.succ) (fun i ↦ a i.succ) (fun i ↦ hA _) (fun i ↦ ha _) fun i ↦ h _
     set P := (List.ofFn fun i ↦ A i.succ).prod with hP

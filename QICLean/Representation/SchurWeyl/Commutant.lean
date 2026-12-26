@@ -61,7 +61,6 @@ noncomputable def diagAlgebra : Subalgebra ℂ (Matrix (Fin k → Ω) (Fin k →
 theorem diagOp_mem_diagAlgebra (A : Matrix Ω Ω ℂ) : diagOp (k := k) A ∈ diagAlgebra Ω k :=
   Algebra.subset_adjoin ⟨A, rfl⟩
 
-
 /-! ### Newton's identities: tensor powers lie in the diagonal algebra -/
 
 /-- By Newton's identities, every elementary symmetric polynomial lies in the subalgebra
@@ -294,7 +293,7 @@ theorem siteOp_eq_reindex (j : Fin k) (A : Matrix Ω Ω ℂ) :
 
 /-- `‖h^{(j)}‖ ≤ ‖h‖` in the operator norm, uniformly in the number of copies. -/
 theorem l2_opNorm_siteOp_le (j : Fin k) (A : Matrix Ω Ω ℂ) : ‖siteOp j A‖ ≤ ‖A‖ := by
-  rw [siteOp_eq_reindex, l2_opNorm_reindex_equiv]
+  rw [siteOp_eq_reindex, l2_opNorm_reindex]
   exact l2_opNorm_kronecker_one_le A
 
 omit [Fintype Ω] in

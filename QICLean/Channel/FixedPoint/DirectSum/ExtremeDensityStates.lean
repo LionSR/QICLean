@@ -14,6 +14,7 @@ import QICLean.Channel.Positive.TraceNormContractionCoefficient
 import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Analysis.Projection.PosSemidefSupport
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Algebra.Hermitian.EigenvalueTracePower
 
 /-!
 # Convex-extreme density states in matrix algebras and finite direct sums
@@ -176,7 +177,7 @@ theorem densityMatrices_eq_convexHull_pureDensityMatrices :
     apply mem_convexHull_of_exists_fintype w z
     · intro i
       exact hA.1.eigenvalues_nonneg i
-    · exact hA.1.sum_eigenvalues_eq_one hA.2
+    · exact hA.1.isHermitian.sum_eigenvalues_eq_one hA.2
     · intro i
       exact IsUnitVector.isRankOneOrthogonalProjection_pureStateProj
         (eigenvectorUnitary_isUnitVector hA.1.isHermitian i)

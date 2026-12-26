@@ -106,7 +106,6 @@ theorem roundedPeriodicEdge_support {M N ℓ : ℕ} (hℓ : 0 < ℓ) (hN : 0 < N
     rcases hv with hv | hv
     · exact hv
     · unfold Nat.dist at hv ⊢
-      have hi := i.isLt
       have hx := v.isLt
       omega
   have hjw : (j : ℕ) * (2 * ℓ) = ((j : ℕ) - 1) * (2 * ℓ) + 2 * ℓ := by
@@ -120,7 +119,7 @@ theorem roundedPeriodicEdge_support {M N ℓ : ℕ} (hℓ : 0 < ℓ) (hN : 0 < N
     linarith
   have hqlo := (Nat.le_div_iff_mul_le (by omega : 0 < 2 * ℓ)).mpr hxlo
   have hqhi := (Nat.div_lt_iff_lt_mul (by omega : 0 < 2 * ℓ)).mpr hxhi
-  have hqN : (v : ℕ) / (2 * ℓ) ≤ N - 1 := by have := j.isLt; omega
+  have hqN : (v : ℕ) / (2 * ℓ) ≤ N - 1 := by omega
   simp only [roundedPeriodicBlock, min_eq_left hqN]
   omega
 
@@ -167,8 +166,7 @@ theorem roundedPeriodicEdge_support_of_cover {M N ℓ : ℕ} (hℓ : 0 < ℓ) (h
       roundedPeriodicBlock N ℓ v = (j : ℕ) := by
   rcases hcover with hNM | hN1
   · exact roundedPeriodicEdge_support hℓ hN hNM i v hj he hv
-  · have := j.isLt
-    omega
+  · omega
 
 private theorem cyclic_end_block_support {M ℓ c x z : ℕ}
     (hcM : c + 2 * ℓ ≤ M) (hx : x < M) (hz : z < M)

@@ -96,7 +96,7 @@ theorem exists_isViable_finrank_le_half {D : ℕ} {Δ : ℝ} {T T' : Submodule �
     {W : Submodule ℂ M} (hW : IsViable 0.015 W T) (hq : 4 * D ^ 2 ≤ finrank ℂ W)
     (hη : bootstrapFailure D (finrank ℂ W) (finrank ℂ T') < 1) :
     ∃ S : Submodule ℂ M, finrank ℂ S ≤ finrank ℂ W / 2 ∧ IsViable 0.015 S T := by
-  set q := finrank ℂ W with hq_def
+  set q := finrank ℂ W
   set s := q / (2 * D ^ 2) with hs_def
   have hD2 : 0 < 2 * D ^ 2 := by positivity
   have hs1 : 1 ≤ s := (Nat.le_div_iff_mul_le hD2).mpr (by linarith)
@@ -151,7 +151,6 @@ theorem exists_isViable_finrank_le_half {D : ℕ} {Δ : ℝ} {T T' : Submodule �
         field_simp
         ring
       have h3 : Δ * (D : ℝ) ^ 4 * 256 ≤ 0.00001 := by
-        have : Δ * (D : ℝ) ^ 4 * (D : ℝ) ^ 8 = (D : ℝ) ^ 12 * Δ := by ring
         nlinarith only [hΔ, hD8]
       rw [h2] at h1
       refine h1.trans ?_

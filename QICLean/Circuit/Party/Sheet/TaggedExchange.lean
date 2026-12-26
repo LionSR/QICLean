@@ -16,9 +16,8 @@ factors. The relabelling exchanges the inside factors and leaves the outside fac
 their original places. Each tag keeps its owner.
 
 This is the relabelling of Lemma 6.6 of the polynomial-PEPS manuscript (September 24,
-2026), `05-frames.tex`, lines 485–497, followed by the private corrections of that lemma for a
-set `Z` containing the sites whose two owners are not both `P∘`; for a frame with holes, `Z`
-also contains the hole parts `H⁺(F₁) ∪ H⁺(F₂)`. The tags of an encoded frame admit the
+2026), `05-frames.tex`, lines 485–497. The private corrections of that lemma follow it in
+`QICLean.Circuit.Party.Sheet.BoundedChanges`. The tags of an encoded frame admit the
 required split when every hole lies entirely inside or entirely outside the region.
 -/
 
@@ -92,20 +91,5 @@ theorem op_taggedRenameWord [Fintype P] :
   simp only [Equiv.arrowProdEquivProdArrow_apply, Equiv.piCongrRight_apply, funext_iff] at h ⊢
   rw [if_congr h rfl rfl]
   split_ifs <;> simp_all
-
-local notation "Tin" => fun p ↦ (O₁ p × I₁ p) × (O₂ p × I₂ p)
-local notation "Tout" => fun p ↦ (O₁ p × I₂ p) × (O₂ p × I₁ p)
-local notation "Xin" => fun p ↦ S₁.system q p × S₂.system q p
-local notation "Xout" => fun p ↦ system q (swapIn S₁ S₂ Y) p × system q (swapIn S₂ S₁ Y) p
-
-/-- Exchange the sites and the inside tags, then apply the private correction
-beside the resulting tag factors. Source: polynomial-PEPS, Lemma 6.6,
-`05-frames.tex`, lines 485–527. -/
-noncomputable def taggedExchangeWord (P₀ : P) (Z : Finset ι)
-    (hZ : ∀ x ∉ Z, S₁.owner x = P₀ ∧ S₂.owner x = P₀)
-    (σ : SplittingData (fun _ : ι ↦ Fin q) (Z ∩ Y) (Z ∩ Y ∪ Z \ Y)) :
-    Word (fun p ↦ (Tin) p × (Xin) p) (fun p ↦ (Tout) p × (Xout) p) :=
-  (taggedRenameWord (q := q) S₁ S₂ Y O₁ I₁ O₂ I₂).comp
-    ((correctionWord S₁ S₂ Y P₀ Z hZ σ).frame (Tout))
 
 end QuantumCircuit.Party.Sheet

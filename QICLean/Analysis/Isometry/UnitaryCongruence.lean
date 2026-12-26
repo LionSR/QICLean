@@ -322,7 +322,7 @@ lemma conjTranspose_spectralProjector (x : Matrix m m ℂ) (μ : ℂ) :
 
 /-- Spectral projectors of a normal matrix are idempotent, and those at distinct points are
 mutually orthogonal. -/
-lemma spectralProjector_mul (x : Matrix m m ℂ) [IsStarNormal x] (μ ν : ℂ) :
+lemma spectralProjector_mul (x : Matrix m m ℂ) (μ ν : ℂ) :
     spectralProjector x μ * spectralProjector x ν =
       if μ = ν then spectralProjector x μ else 0 := by
   have hspec := Matrix.finite_spectrum x

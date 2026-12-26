@@ -125,7 +125,7 @@ theorem one_half_le_kyFanNorm_of_exp_two_mul_vonNeumannEntropy_le
     (hk : Real.exp (2 * vonNeumannEntropy ρ hρ.isHermitian) / 2 ≤ k) :
     1 / 2 ≤ hρ.isHermitian.kyFanNorm k := by
   classical
-  set hA := hρ.isHermitian with hAdef
+  set hA := hρ.isHermitian
   set p : Fin (Fintype.card n) → ℝ := fun a ↦ hA.eigenvalues₀ a with hp
   have hp0 : ∀ a, 0 ≤ p a := by
     intro a

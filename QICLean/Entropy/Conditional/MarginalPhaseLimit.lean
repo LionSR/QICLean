@@ -146,7 +146,6 @@ theorem tendsto_phaseRate {D : ℝ} (hD : 1 ≤ D) {ι : Type*} {l : Filter ι} 
     set g : ℝ → ℝ := fun x => √(max x 0) + √(max x 0 * (1 + Real.log D) + Real.negMulLog (max x 0))
     have hg : Continuous g := by
       unfold g
-      have := Real.continuous_negMulLog
       fun_prop
     have hg0 : g 0 = 0 := by simp [g]
     have hlim : Tendsto (fun e => g (η e)) l (𝓝 0) := by

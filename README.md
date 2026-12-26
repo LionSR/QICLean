@@ -38,7 +38,7 @@
   </picture>
 </p>
 
-**QICLean** is a [Lean 4](https://lean-lang.org/) library built on [Mathlib](https://github.com/leanprover-community/mathlib4) (Lean `v4.37.0-rc2`) that formalizes finite-dimensional quantum information theory, quantum channel and semigroup theory, quantum entropy and matrix concentration, and the generic many-body and circuit primitives used in gapped Hamiltonian and area-law proofs. The first three parts of the library closely follow M. M. Wolf's *Quantum Channels & Operations: A Guided Tour*; the remaining parts develop entropy, spectral filters, Lieb–Robinson dynamics, Schur–Weyl replicas, and quantum circuits.
+**QICLean** is a [Lean 4](https://lean-lang.org/) library built on [Mathlib](https://github.com/leanprover-community/mathlib4) (Lean `v4.38.0-rc1`) that formalizes finite-dimensional quantum information theory, quantum channel and semigroup theory, quantum entropy and matrix concentration, and the generic many-body and circuit primitives used in gapped Hamiltonian and area-law proofs. The first three parts of the library closely follow M. M. Wolf's *Quantum Channels & Operations: A Guided Tour*; the remaining parts develop entropy, spectral filters, Lieb–Robinson dynamics, Schur–Weyl replicas, and quantum circuits.
 
 QICLean was extracted from [TNLean](https://github.com/LionSR/TNLean), which formalizes tensor-network theory and consumes QICLean as a one-way Lake dependency (with prebuilt release archives via `preferReleaseBuild = true`). QICLean contains no tensor-network vocabulary. Every result is checked by Lean down to its axioms; the `sorries` and `axioms` badges above track the live counts, and discrepancies found against cited sources are documented in the [paper-gap notes](https://sirui-lu.com/QICLean/paper-gaps/) (`docs/paper-gaps/`).
 
@@ -52,7 +52,7 @@ import QICLean
 
 ### States, channels, and entanglement (Wolf Ch. 1–4)
 
-- **Foundations of finite-dimensional quantum mechanics:** density matrices, partial traces, POVMs and measurements, the Schmidt decomposition, purification and steering, and Wigner's theorem (`wigner_rigidity`, `wolf_wigner_pureStateMatrix`).
+- **Foundations of finite-dimensional quantum mechanics:** density matrices, partial traces, POVMs and measurements, the Schmidt decomposition, purification and steering, and Wigner's theorem (`wigner_rigidity_fin`, `wolf_wigner_pureStateMatrix`).
 - **Channel representations and normal forms:** positive and completely positive maps (`IsPositiveMap`, `IsCPMap`, `IsChannel`), the Choi–Jamiołkowski correspondence, Kraus representation and freedom, Stinespring dilation (`stinespring_schrodinger_representation`, `stinespring_dual_representation`), Lorentz normal form, and Koashi–Imoto decompositions.
 - **Entanglement and conic structure:** positive-but-not-completely-positive maps, entanglement witnesses, Schmidt number, separability, partial transpose and reduction criteria, operator systems, and duality for conic and semidefinite programs.
 
@@ -60,7 +60,7 @@ import QICLean
 
 - **Operator inequalities:** the Kadison–Schwarz inequality (`kadison_schwarz`), multiplicative domains, conditional expectations, operator convexity, operator Jensen's inequality, matrix means, and Lieb concavity.
 - **Quantum Perron–Frobenius theory and asymptotics:** irreducibility, primitivity, strictly positive stationary states (`exists_posDef_traceAdjoint_stationaryState`), peripheral spectra, fixed-point algebras, and asymptotic channel decompositions.
-- **Quantum Wielandt theory:** span growth, rank-one extraction, and the general quantum Wielandt bound over finite Kraus families (`QICLean/Kraus/Wielandt/QuantumWielandt.lean`):
+- **Quantum Wielandt theory:** span growth and the general quantum Wielandt bound over finite Kraus families (`QICLean/Kraus/Wielandt/QuantumWielandt.lean`):
 
 ```lean
 theorem wielandtIndex_le_general [NeZero D]

@@ -537,7 +537,7 @@ theorem norm_trace_mul_list_prod_clusterPart_le_pow {H : Matrix ι ι ℂ} (hH :
     have hBm : ‖Bm j‖ ≤ if j = 0 then ‖O‖ else 1 := by
       refine Fin.cases ?_ (fun i ↦ ?_) j
       · simp [Bm]
-      · simpa [Bm, Fin.succ_ne_zero] using (l2_opNorm_one_le : ‖(1 : Matrix ι ι ℂ)‖ ≤ 1)
+      · simpa [Bm, Fin.succ_ne_zero] using (IsStarProjection.one (Matrix ι ι ℂ)).norm_le
     have hYnn := (hY j).neg.re_trace_exp_nonneg
     have htr : (NormedSpace.exp (-(β • W j))).trace.re ^ q ≤
         Real.exp (S * J * (β / (m + 1 : ℕ))) ^ (C j).card * Z ^ q := by

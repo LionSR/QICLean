@@ -34,9 +34,9 @@ All functions of `A` and `B` are taken through the given eigenbases:
 
 ## Main results
 
-* `Matrix.ResolventCompression.defect_eq_quadratic` — `h(v) = ⟨δ_v, (A + v) δ_v⟩`.
+* `Matrix.ResolventCompression.discrepancy_quadratic` — `h(v) = ⟨δ_v, (A + v) δ_v⟩`.
 * `Matrix.ResolventCompression.defect_nonneg` — `h(v) ≥ 0`.
-* `Matrix.ResolventCompression.norm_discrepancy_sq_le` — `v ‖δ_v‖² ≤ h(v)`.
+* `Matrix.ResolventCompression.mul_norm_discrepancy_sq_le` — `v ‖δ_v‖² ≤ h(v)`.
 
 ## References
 
@@ -55,11 +55,6 @@ noncomputable section
 namespace Matrix
 
 variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
-
-omit [DecidableEq n] [DecidableEq m] in
-theorem star_mulVec_dotProduct (W : Matrix n m ℂ) (x : m → ℂ) (y : n → ℂ) :
-    star (W *ᵥ x) ⬝ᵥ y = star x ⬝ᵥ (Wᴴ *ᵥ y) := by
-  rw [star_mulVec, ← dotProduct_mulVec]
 
 /-- The data of a resolvent compression: positive definite `A = U_A diag(λ) U_A*` and
 `B = U_B diag(μ) U_B*`, an isometry `V` with `V* A V = B`, and a vector `b₀`.

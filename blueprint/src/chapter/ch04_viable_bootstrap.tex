@@ -43,16 +43,14 @@ for the failure probability of random sampling.
     This is the abstract argument used in the proof of
     Proposition~prop:albootstrap-dg of~\cite[lines
         1062--1075]{Arad2016RigorousRG}, once the improving family and the
-    sampling bound have been supplied. The spatial scope of the physical
-    application and the corrected constants are recorded
-    in~\cite{gap:alvv16_bootstrap_constants}.
+    sampling bound have been supplied; the physical scope and the corrected constants
+    are recorded in~\cite{gap:alvv16_bootstrap_constants}.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    The whole factor $M$ is $0.015$-viable. Starting from it, apply the
-    previous theorem as long as the dimension is at least $q_1$; each step
-    halves the dimension.
+    Start from the whole factor $M$ and halve the dimension by
+    Theorem~\ref{thm:viable_bootstrap_step} as long as it is at least $q_1$.
 \end{proof}
 
 \begin{theorem}[A quantitative bootstrap bound]
@@ -142,10 +140,8 @@ for the failure probability of random sampling.
 
 \section{Finite dyadic estimates for polynomial-filter counts}
 
-These scalar estimates support the low-density dyadic argument of
-\cite{Arad2016RigorousRG}. They concern the actual natural
-ceiling used to choose a polynomial degree; the physical count and
-suppression estimates are separate assertions.
+These estimates of the polynomial degrees $\ell_g$ and counts $D_g$ enter the
+low-density dyadic argument of \cite{Arad2016RigorousRG}.
 
 \begin{lemma}[The ceiling scale]
     \label{lem:ceil_quadratic_scale}
@@ -234,21 +230,20 @@ suppression estimates are separate assertions.
     and $T_-$ is $\delta/100$-close to $G_-$.
     Let $A_1,\ldots,A_N$ be a fixed family on $M$ such that, for
     every $\epsilon<1$ and every $\epsilon$-viable $S$ for $T_+$,
-    the actual image $\sum_j A_jS$ has dimension at most $N\dim S$
-    and is $\Delta/(1-\epsilon)^2$-viable for $T_-$.
+    the image $\sum_j A_jS$
+    is $\Delta/(1-\epsilon)^2$-viable for $T_-$.
     If $\Delta\le\delta/8$, then $V=\sum_j A_jW_0$ has
     $\dim V\le N\dim W_0$ and is $\delta/2$-viable for
     $G_{\rm in}$.
-    The family and its improving property are hypotheses of this
-    conditional implication; it does not construct a physical filter.
 \end{lemma}
 \begin{proof}\leanok
     The upper comparison gives input error
-    $2(3/200+\delta/100)\le1/20$. Applying the actual family gives
+    $2(3/200+\delta/100)\le1/20$. Applying the family gives
     error at most $(\delta/8)/(19/20)^2\le\delta/5$ on $T_-$.
     The lower comparison gives
     $2(\delta/5+\delta/100)=21\delta/50\le\delta/2$ on $G_-$.
-    Restrict to its subspace $G_{\rm in}$.
+    Restrict to its subspace $G_{\rm in}$. The dimension bound holds for the
+    sum of $N$ linear images of any space.
 \end{proof}
 
 
@@ -264,11 +259,9 @@ suppression estimates are separate assertions.
           a_i,&a_i<h.
        \end{cases}
     \]
-    Then $a_R<h$. Thus the number of rounds can be prescribed before
-    the intermediate dimensions are known. This is a numerical auxiliary
-    for repeated amplification in
-    \cite{Arad2016RigorousRG};
-    no probability or viability assertion is part of the lemma.
+    Then $a_R<h$: the number of rounds of repeated amplification in
+    \cite{Arad2016RigorousRG} can be prescribed before the intermediate dimensions are
+    known.
 \end{lemma}
 \begin{proof}\leanok
     Induction gives, for every $i\le R$, either $a_i<h$ or
@@ -300,9 +293,7 @@ For $D\ge2$, $Q\ge4D^2$ and $r\in\mathbb N$, write
     f_D(Q,r)&=\left(1+\frac{2}{\sqrt{0.96s_Q/(8Q)}}\right)^{2r}
        Qe^{-s_Q/16}.
 \end{align}
-This is the corrected complex-sphere failure expression used in the
-bootstrap step. The sample dimension is the actual natural quotient,
-not a separately chosen real number.
+This is the failure bound of the bootstrap step.
 
 \begin{theorem}[Exponential decay above a sufficient dimension threshold]
     \label{thm:bootstrap_failure_exponential}
@@ -313,7 +304,6 @@ not a separately chosen real number.
     \begin{align}
         f_D(Q,r)\le e^{-Q/(128D^2)}.
     \end{align}
-    In particular, a target of dimension zero is included.
 \end{theorem}
 \begin{proof}\leanok
     The threshold implies $Q\ge4D^2$ and $s_Q\ge Q/(4D^2)$.
@@ -330,9 +320,7 @@ not a separately chosen real number.
         \le\frac{Q}{128D^2}-\frac{Q}{64D^2}
         =-\frac{Q}{128D^2}.
     \end{align}
-    Exponentiating proves the bound. The earlier strict failure
-    bound follows as a corollary, with its original threshold
-    $Q\ge rD^{24}$ when $r\ge1$.
+    Exponentiate.
 \end{proof}
 
 \begin{theorem}[One threshold for every target dimension and length]
@@ -347,7 +335,6 @@ not a separately chosen real number.
         Q\ge4D^2\quad\hbox{and}\quad
         f_D(Q,r)\le\frac{\eta}{(N+2)^a}.
     \end{align}
-    Both $r=0$ and $N=0$ are included, and $\eta$ need not be at most one.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:bootstrap_failure_exponential}
@@ -366,7 +353,3 @@ not a separately chosen real number.
     The exponential bound is consequently at most
     $e^{\log\eta-a\log X}=\eta/X^a$.
 \end{proof}
-
-This is a sufficient polynomial threshold for the existing corrected
-failure estimate. It makes no claim about a logarithmically optimal
-threshold or the success probability of an adaptive randomized procedure.

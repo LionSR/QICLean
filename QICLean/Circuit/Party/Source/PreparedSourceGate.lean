@@ -413,7 +413,7 @@ def frame [iFX : ∀ p, Fintype (X p)] [iDX : ∀ p, DecidableEq (X p)] [iFY : �
     obtain rfl : iD = fun p ↦ instDecidableEqProd := Subsingleton.elim _ _
     obtain rfl : iF' = fun p ↦ instFintypeProd (W p) (Y p) := Subsingleton.elim _ _
     rw [sum_frameRemaining]
-    exact (l2_opNorm_reindex_le _ _ _).trans
+    exact (l2_opNorm_reindex _ _ _).le.trans
       ((l2_opNorm_one_kronecker_le _).trans G.norm_eval_le_one)
 
 /-- The operator of a framed prepared source gate is `1 ⊗ eval`. -/

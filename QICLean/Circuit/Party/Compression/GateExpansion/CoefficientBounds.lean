@@ -86,12 +86,6 @@ def IsTermwiseBounded (r : ℕ) (C : ℝ) : {X Y : P → Type} → EffectCircuit
 
 variable {X Y Z : P → Type}
 
-section Rules
-
-variable [∀ s, Fintype (Y s)] [∀ s, DecidableEq (Y s)]
-
-end Rules
-
 /-- A larger coefficient bound bounds the coefficients as well. Source: Theorem 5.2,
 `04-compression.tex`, lines 137–175. -/
 theorem IsTermwiseBounded.mono_coefficient {r : ℕ} {C C' : ℝ} : {X Y : P → Type} →
@@ -163,12 +157,6 @@ coefficient of norm at most `C`; allowedness of the local maps is a field of the
 Source: Theorem 5.2, item 3, `04-compression.tex`, lines 143–147. -/
 def IsTermwiseBounded (r : ℕ) (C : ℝ) (w : OriginalCircuit X Y) : Prop :=
   w.toEffectCircuit.IsTermwiseBounded r C
-
-section Rules
-
-variable [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
-
-end Rules
 
 /-- **Termwise bounds give the expansion bounds** on an original circuit. Source: Theorem 5.2,
 item 3, `04-compression.tex`, lines 143–147 and 175–178. -/

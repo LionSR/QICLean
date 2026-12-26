@@ -26,8 +26,8 @@ Lemma 6.4 of the area-law paper (*A two-dimensional area law from a global spect
 ## Main declarations
 
 * `TensorPower.SkewPartition`, `TensorPower.SkewPartition.equiv` — the coordinates.
-* `TensorPower.SkewPartition.skewFun_eq_markedScalarSymbol` — `f_θ` is the function of
-  Lemma 5.3 in these coordinates.
+* `TensorPower.SkewPartition.skewFun_transport` — `f_θ` is the function of Lemma 5.3 in these
+  coordinates.
 * `TensorPower.SkewPartition.markedScalarSymbol_skew_le` — Lemma 5.3 for `f_θ`.
 
 ## References

@@ -127,4 +127,25 @@ theorem commute_labelObservable_of_commute {H : Type*} [Group H] [Fintype H]
   rw [labelObservable_eq_groupAlgebraRep, labelObservable_eq_groupAlgebraRep]
   exact commute_groupAlgebraRep_of_commute φ ψ h _ _
 
+section ProductAction
+
+variable {φ} {χ ψ : G →* Equiv.Perm X} (hψ : ∀ g, ψ g = φ g * χ g)
+  (hcomm : ∀ g h, Commute (φ g) (χ h))
+include hψ hcomm
+
+/-- If `ψ = φ · χ` pointwise for commuting actions, the label projectors of `φ` commute with
+the group algebra of `ψ`. -/
+theorem commute_labelProj_left_of_eq_mul (l : IrrepLabel G) (b : MonoidAlgebra ℂ G) :
+    Commute (labelProj φ l) (groupAlgebraRep ψ b) :=
+  commute_groupAlgebraRep_of_eq_mul φ χ ψ hψ hcomm (IrrepLabel.centralIdem_mem_center l) b
+
+/-- If `ψ = φ · χ` pointwise for commuting actions, the label projectors of `χ` commute with
+the group algebra of `ψ`. -/
+theorem commute_labelProj_right_of_eq_mul (l : IrrepLabel G) (b : MonoidAlgebra ℂ G) :
+    Commute (labelProj χ l) (groupAlgebraRep ψ b) :=
+  commute_groupAlgebraRep_of_eq_mul χ φ ψ (fun g => by rw [hψ, (hcomm g g).eq])
+    (fun g h => (hcomm h g).symm) (IrrepLabel.centralIdem_mem_center l) b
+
+end ProductAction
+
 end PermutationRepresentation

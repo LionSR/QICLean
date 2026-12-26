@@ -30,7 +30,7 @@ namespace ProperCone
 
 variable {ι : Type*}
 
-local notation "Orth[" i "]" => ProperCone.positive ℝ (i → ℝ)
+local notation "Orth[" i "]" => nonneg ℝ (i → ℝ)
 
 private theorem orthant_salient :
     ((Orth[ι] : ProperCone ℝ (ι → ℝ)) : ConvexCone ℝ (ι → ℝ)).Salient := by

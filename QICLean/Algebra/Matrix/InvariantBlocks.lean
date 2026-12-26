@@ -47,26 +47,6 @@ theorem posSemidef_reindex_iff {m n R : Type*} [Ring R] [PartialOrder R] [StarRi
     (Matrix.reindex e e M).PosSemidef ↔ M.PosSemidef := by
   simp [Matrix.reindex_apply]
 
-/-- A dependent block-diagonal matrix is Hermitian iff every diagonal block is Hermitian. -/
-theorem isHermitian_blockDiagonal'_iff' {ι R : Type*} [DecidableEq ι]
-    [Ring R] [StarRing R] {m : ι → Type*}
-    (B : ∀ k, Matrix (m k) (m k) R) :
-    (Matrix.blockDiagonal' B).IsHermitian ↔ ∀ k, (B k).IsHermitian := by
-  constructor
-  · intro h k
-    ext a b
-    have hk := congrFun (congrFun h ⟨k, a⟩) ⟨k, b⟩
-    simpa [Matrix.conjTranspose_apply, Matrix.blockDiagonal'_apply_eq] using hk
-  · intro h
-    ext ⟨k, a⟩ ⟨l, b⟩
-    by_cases hkl : k = l
-    · subst hkl
-      have hk := congrFun (congrFun (h k) a) b
-      simpa [Matrix.conjTranspose_apply, Matrix.blockDiagonal'_apply_eq] using hk
-    · have hlk : l ≠ k := Ne.symm hkl
-      simp [Matrix.conjTranspose_apply, Matrix.blockDiagonal'_apply_ne _ _ _ hkl,
-        Matrix.blockDiagonal'_apply_ne _ _ _ hlk]
-
 /-- The quadratic form of a dependent block-diagonal matrix splits as the sum of the
 quadratic forms of its diagonal blocks. -/
 theorem dotProduct_mulVec_blockDiagonal' {ι R : Type*} [Fintype ι] [DecidableEq ι]
@@ -111,7 +91,7 @@ theorem posSemidef_blockDiagonal'_iff {ι R : Type*} [Finite ι] [DecidableEq ι
     exact hB.submatrix (fun a : m k ↦ (⟨k, a⟩ : Σ l, m l))
   · intro hB
     refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
-      ((isHermitian_blockDiagonal'_iff' B).mpr fun k ↦ (hB k).isHermitian) ?_
+      (isHermitian_blockDiagonal'_iff.mpr fun k ↦ (hB k).isHermitian) ?_
     intro x
     rw [dotProduct_mulVec_blockDiagonal']
     exact Finset.sum_nonneg fun k _ ↦ (hB k).dotProduct_mulVec_nonneg (fun a ↦ x ⟨k, a⟩)

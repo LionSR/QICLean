@@ -33,7 +33,7 @@ for an arbitrary family of local alphabets.
   2026, `02-information.tex`, lines 565–595, equations `eq:info-reset-polar-errors` and
   `eq:info-reset-unitary`.
 
-Also includes the merged declarations for: A group acting on identical sites.
+The module also treats: A group acting on identical sites.
 
 Moved from TNLean (`e113e005`): `TNLean/Lattice/SiteSymmetry.lean`. Changes: namespace `ManyBody`;
 the site permutation `sitePermMatrix q g` is `sitePermOp (MulAction.toPerm g)`, for any finite

@@ -80,7 +80,7 @@ theorem regionGroundProjection_mulVec_eq_self_iff (hΦ : ∀ i, (Φ.term i).PosS
     (Φ.isHermitian_partialHamiltonian fun i _ ↦ (hΦ i).isHermitian)]
   refine ⟨fun h i hi ↦ PosSemidef.mulVec_eq_zero_of_sum_mulVec_eq_zero_of_mem
     (fun i _ ↦ hΦ i) h (by simpa using hi), fun h ↦ ?_⟩
-  rw [partialHamiltonian, sum_mulVec]
+  rw [LocalInteraction.partialHamiltonian, sum_mulVec]
   exact Finset.sum_eq_zero fun i hi ↦ h i (by simpa using hi)
 
 /-- The ground projections decrease as the region grows: `P_B P_{B'} = P_{B'}` for `B ⊆ B'`. -/

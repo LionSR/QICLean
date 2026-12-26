@@ -83,7 +83,7 @@ theorem exists_approx_data_search_result_and_cost_le
   constructor
   · exact h.exists_approx_data_search_result QZ QK QX hZ hρ hθZ
       hZclose hKclose hXclose hEt hDt
-  · exact uniformCertificateSearchSchoolbookBitCost_le_uniformOperandBound
+  · exact uniformCertificateSearchSchoolbookBitCost_le_explicitBound
       (Fintype.card a) _
       (s × b) n (η : ℝ) (κ : ℝ) (ε : ℝ) (εb : ℝ) (ρ : ℝ)
 
@@ -151,7 +151,7 @@ theorem exists_fixed_data_codes_search_result_and_cost_le
   constructor
   · exact h.exists_approx_data_search_result QZ QK QX hZ hρ hθZ.le
       hZclose hKclose hXclose hEt hDt
-  · exact uniformCertificateSearchSchoolbookBitCost_le_uniformOperandBound
+  · exact uniformCertificateSearchSchoolbookBitCost_le_explicitBound
       (Fintype.card a) _
       (s × b) n (η : ℝ) (κ : ℝ) (ε : ℝ) (εb : ℝ) (ρ : ℝ)
 

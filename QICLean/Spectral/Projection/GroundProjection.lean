@@ -66,7 +66,7 @@ open scoped Matrix.Norms.L2Operator in
 theorem IsHermitian.tendsto_exp_neg_smul {H : Matrix n n ℂ} (hH : H.IsHermitian) :
     Tendsto (fun β : ℝ ↦ NormedSpace.exp (-(β • (H - sInf (spectrum ℝ H) • 1)))) atTop
       (𝓝 (groundProjection H)) := by
-  set e := sInf (spectrum ℝ H) with he
+  set e := sInf (spectrum ℝ H)
   set A := H - e • (1 : Matrix n n ℂ) with hAdef
   have hA : A.IsHermitian := isHermitian_sub_smul hH e
   have hfin := finite_real_spectrum (A := A)

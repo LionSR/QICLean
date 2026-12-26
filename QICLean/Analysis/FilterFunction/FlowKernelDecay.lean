@@ -26,6 +26,7 @@ are therefore finite.
 * `SpectralFilter.spectralFlowKernel_neg` — `W(-t) = -W(t)` for `t ≠ 0`.
 * `SpectralFilter.abs_spectralFlowKernel_le` — `|W(t)| ≤ ∫ |w|`.
 * `SpectralFilter.exists_abs_spectralFlowKernel_le_exp` — the decay.
+* `SpectralFilter.exists_abs_kernels_le_exp` — one bound for `W` and `w`.
 * `SpectralFilter.integrable_spectralFlowKernel`,
   `SpectralFilter.integrable_pow_abs_mul_abs_spectralFlowKernel` — integrability of `W` and of its
   absolute moments.
@@ -66,7 +67,7 @@ namespace SpectralFilter
 variable {p : ℕ} {δ : ℝ}
 
 /-- The kernel of the flow is odd away from the jump at `0`. -/
-theorem spectralFlowKernel_neg (_hp : 1 ≤ p) (_hδ : 0 < δ) {t : ℝ} (ht : t ≠ 0) :
+theorem spectralFlowKernel_neg {t : ℝ} (ht : t ≠ 0) :
     spectralFlowKernel p δ (-t) = -spectralFlowKernel p δ t := by
   have key (s : ℝ) :
       ∫ ξ in Iio (-s), spectralKernel p δ ξ = ∫ ξ in Ioi s, spectralKernel p δ ξ := by
@@ -141,8 +142,7 @@ theorem exists_abs_spectralFlowKernel_le_exp (hp : 1 ≤ p) (hδ : 0 < δ) :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ t : ℝ,
       |spectralFlowKernel p δ t| ≤ C * Real.exp (-(c * |t| ^ ((p : ℝ) / (p + 1)))) := by
   obtain ⟨C, c, hC, hc, hle⟩ := exists_abs_spectralKernel_le_exp hp hδ
-  set α : ℝ := (p : ℝ) / (p + 1) with hαdef
-  have hpR : (0 : ℝ) < p := by exact_mod_cast hp
+  set α : ℝ := (p : ℝ) / (p + 1)
   have hα : 0 < α := by positivity
   have hint : Integrable fun t : ℝ ↦ Real.exp (-(c / 2 * |t| ^ α)) := by
     simpa using Real.integrable_pow_abs_mul_exp_neg_mul_rpow 0 (half_pos hc) hα
@@ -178,16 +178,29 @@ theorem exists_abs_spectralFlowKernel_le_exp (hp : 1 ≤ p) (hδ : 0 < δ) :
     rcases le_or_gt 0 t with ht | ht
     · exact hpos t ht
     · have h := hpos (-t) (by linarith)
-      rwa [spectralFlowKernel_neg hp hδ ht.ne, abs_neg, abs_neg] at h
+      rwa [spectralFlowKernel_neg ht.ne, abs_neg, abs_neg] at h
   refine hmain.trans ?_
   gcongr
   linarith
+
+/-- One decay bound for the kernel of the flow and the kernel of the filter. -/
+theorem exists_abs_kernels_le_exp (hp : 1 ≤ p) (hδ : 0 < δ) :
+    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
+      (∀ t : ℝ, |spectralFlowKernel p δ t| ≤ C * Real.exp (-(c * |t| ^ ((p : ℝ) / (p + 1))))) ∧
+      ∀ t : ℝ, |spectralKernel p δ t| ≤ C * Real.exp (-(c * |t| ^ ((p : ℝ) / (p + 1)))) := by
+  obtain ⟨C₁, c₁, hC₁, hc₁, hW⟩ := exists_abs_spectralFlowKernel_le_exp hp hδ
+  obtain ⟨C₂, c₂, hC₂, hc₂, hw⟩ := exists_abs_spectralKernel_le_exp hp hδ
+  refine ⟨max C₁ C₂, min c₁ c₂, lt_max_of_lt_left hC₁, lt_min hc₁ hc₂, fun t ↦ (hW t).trans ?_,
+    fun t ↦ (hw t).trans ?_⟩
+  · gcongr
+    exacts [le_max_left _ _, min_le_left _ _]
+  · gcongr
+    exacts [le_max_right _ _, min_le_right _ _]
 
 /-- The absolute moments of the kernel of the flow are finite. -/
 theorem integrable_pow_abs_mul_abs_spectralFlowKernel (hp : 1 ≤ p) (hδ : 0 < δ) (k : ℕ) :
     Integrable fun t : ℝ ↦ |t| ^ k * |spectralFlowKernel p δ t| := by
   obtain ⟨C, c, -, hc, hle⟩ := exists_abs_spectralFlowKernel_le_exp hp hδ
-  have hpR : (0 : ℝ) < p := by exact_mod_cast hp
   have hint := (Real.integrable_pow_abs_mul_exp_neg_mul_rpow k hc
     (show 0 < (p : ℝ) / (p + 1) by positivity)).const_mul C
   refine hint.mono' ((continuous_abs.pow k).measurable.mul

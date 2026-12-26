@@ -3,9 +3,6 @@
 
 The following scalar comparisons support the minimum-growth argument in the
 \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L421-L481}{polynomial-PEPS manuscript}.
-% These general scalar statements do not establish the derivative bounds
-% for the ordered matrix filters or the source-labelled patch growth theorem.
-
 \begin{theorem}[Lipschitz continuity of an attained minimum]
     \label{thm:minimum_envelope_lipschitz}
     \lean{lipschitzOnWith_of_isLeast}
@@ -48,6 +45,5 @@ The following scalar comparisons support the minimum-growth argument in the
     For every $q>c$, the right-hand side is less than $q$ at points
     arbitrarily close to $t$ from the right. The same holds for the
     left-hand side. The one-sided slope comparison for continuous
-    functions, applied to the affine function $g(a)+c(r-a)$, gives
-    the conclusion. No derivative is required at $b$.
+    functions, applied to the affine function $g(a)+c(r-a)$, gives the conclusion.
 \end{proof}

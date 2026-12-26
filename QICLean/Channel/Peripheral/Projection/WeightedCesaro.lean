@@ -154,7 +154,7 @@ namespace IsPositiveMap
 
 open scoped Matrix.Norms.Frobenius
 
-variable {D : ℕ} [NeZero D] {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
+variable {D : ℕ} {T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)}
 
 /-- **Wolf Equation (6.15).**  For a positive trace-preserving map `T` on
 `M_d(ℂ)` the peripheral spectral projection `T_φ` is the limit of the

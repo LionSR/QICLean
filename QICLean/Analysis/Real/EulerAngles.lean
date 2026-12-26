@@ -113,6 +113,15 @@ lemma su2Xrot_mem_specialUnitaryGroup (β : ℝ) :
 
 /-! ### The cover sends the chosen generators to the coordinate rotations -/
 
+/-- The double-angle formulas for `θ / 2`, over the complex numbers. -/
+private lemma halfAngle (θ : ℝ) :
+    (Real.cos θ : ℂ) = (Real.cos (θ / 2) : ℂ) ^ 2 - (Real.sin (θ / 2) : ℂ) ^ 2 ∧
+      (Real.sin θ : ℂ) = 2 * (Real.sin (θ / 2) : ℂ) * (Real.cos (θ / 2) : ℂ) ∧
+      (Real.cos (θ * (1 / 2)) : ℂ) ^ 2 + (Real.sin (θ * (1 / 2)) : ℂ) ^ 2 = 1 := by
+  refine ⟨?_, ?_, by exact_mod_cast Real.cos_sq_add_sin_sq _⟩
+  · exact_mod_cast (show Real.cos θ = _ by rw [← Real.cos_two_mul', mul_div_cancel₀ _ two_ne_zero])
+  · exact_mod_cast (show Real.sin θ = _ by rw [← Real.sin_two_mul, mul_div_cancel₀ _ two_ne_zero])
+
 /-- Conjugating the Pauli vector by the diagonal cover `su2Diag θ` realizes the
 rotation by `θ` about the `z`-axis. -/
 lemma R_su2Diag_eq_rotZ (θ : ℝ) :
@@ -129,19 +138,7 @@ lemma R_su2Diag_eq_rotZ (θ : ℝ) :
     rw [harg, Complex.exp_mul_I, Complex.ofReal_cos, Complex.ofReal_sin, Complex.ofReal_neg,
       Complex.cos_neg, Complex.sin_neg]
     ring
-  have hcos : (Real.cos θ : ℂ)
-      = (Real.cos (θ / 2) : ℂ) ^ 2 - (Real.sin (θ / 2) : ℂ) ^ 2 := by
-    have h : Real.cos θ = Real.cos (θ / 2) ^ 2 - Real.sin (θ / 2) ^ 2 := by
-      rw [← Real.cos_two_mul' (θ / 2), show 2 * (θ / 2) = θ by ring]
-    rw [h]; push_cast; ring
-  have hsin : (Real.sin θ : ℂ) = 2 * (Real.sin (θ / 2) : ℂ) * (Real.cos (θ / 2) : ℂ) := by
-    have h : Real.sin θ = 2 * Real.sin (θ / 2) * Real.cos (θ / 2) := by
-      rw [← Real.sin_two_mul, show 2 * (θ / 2) = θ by ring]
-    rw [h]; push_cast; ring
-  have hpyth : (↑(Real.cos (θ * (1 / 2))) : ℂ) ^ 2
-      + (↑(Real.sin (θ * (1 / 2))) : ℂ) ^ 2 = 1 := by
-    rw [← Complex.ofReal_pow, ← Complex.ofReal_pow, ← Complex.ofReal_add,
-      Real.cos_sq_add_sin_sq, Complex.ofReal_one]
+  obtain ⟨hcos, hsin, hpyth⟩ := halfAngle θ
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp only [pauliConjAd, su2ToGL_coe, su2ToGL_inv_coe, pauli, su2Diag, rotZ,
@@ -161,19 +158,7 @@ lemma R_su2Diag_eq_rotZ (θ : ℝ) :
 lemma R_su2Xrot_eq_rotX (β : ℝ) :
     pauliConjAd (su2ToGL (su2Xrot β) (su2Xrot_mem_specialUnitaryGroup β))
       = (rotX β).map Complex.ofReal := by
-  have hcos : (Real.cos β : ℂ)
-      = (Real.cos (β / 2) : ℂ) ^ 2 - (Real.sin (β / 2) : ℂ) ^ 2 := by
-    have h : Real.cos β = Real.cos (β / 2) ^ 2 - Real.sin (β / 2) ^ 2 := by
-      rw [← Real.cos_two_mul' (β / 2), show 2 * (β / 2) = β by ring]
-    rw [h]; push_cast; ring
-  have hsin : (Real.sin β : ℂ) = 2 * (Real.sin (β / 2) : ℂ) * (Real.cos (β / 2) : ℂ) := by
-    have h : Real.sin β = 2 * Real.sin (β / 2) * Real.cos (β / 2) := by
-      rw [← Real.sin_two_mul, show 2 * (β / 2) = β by ring]
-    rw [h]; push_cast; ring
-  have hpyth : (↑(Real.cos (β * (1 / 2))) : ℂ) ^ 2
-      + (↑(Real.sin (β * (1 / 2))) : ℂ) ^ 2 = 1 := by
-    rw [← Complex.ofReal_pow, ← Complex.ofReal_pow, ← Complex.ofReal_add,
-      Real.cos_sq_add_sin_sq, Complex.ofReal_one]
+  obtain ⟨hcos, hsin, hpyth⟩ := halfAngle β
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp only [pauliConjAd, su2ToGL_coe, su2ToGL_inv_coe, pauli, su2Xrot, rotX,
@@ -202,125 +187,80 @@ lemma exists_cos_sin {c s : ℝ} (h : c ^ 2 + s ^ 2 = 1) :
   exact ⟨Complex.arg (⟨c, s⟩ : ℂ), by rw [Complex.cos_arg hz, hn]; simp,
     by rw [Complex.sin_arg, hn]; simp⟩
 
--- The Euler decomposition verifies all nine entries of a three-by-three rotation
--- against the product of three coordinate rotations, each closed by a polynomial
--- certificate over the orthonormality and cofactor relations.  Arithmetic calls
--- are restricted with `only` to avoid passing the full matrix context to each
--- normalization.
+/-- A rotation about the `z`-axis is a rotation. -/
+private lemma rotZ_mem (θ : ℝ) : rotZ θ ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ := by
+  rw [Matrix.mem_specialOrthogonalGroup_iff, Matrix.mem_orthogonalGroup_iff]
+  refine ⟨?_, by simp [rotZ, Matrix.det_fin_three, ← sq]⟩
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [rotZ, Matrix.mul_apply, Fin.sum_univ_three, ← sq] <;> ring
+
+/-- A rotation about the `x`-axis is a rotation. -/
+private lemma rotX_mem (β : ℝ) : rotX β ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ := by
+  rw [Matrix.mem_specialOrthogonalGroup_iff, Matrix.mem_orthogonalGroup_iff]
+  refine ⟨?_, by simp [rotX, Matrix.det_fin_three, ← sq]⟩
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [rotX, Matrix.mul_apply, Fin.sum_univ_three, ← sq] <;> ring
+
+/-- A rotation that fixes the third basis vector is a rotation about the `z`-axis. -/
+private lemma exists_eq_rotZ {A : Matrix (Fin 3) (Fin 3) ℝ}
+    (hA : A ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ)
+    (h0 : A 0 2 = 0) (h1 : A 1 2 = 0) (h2 : A 2 2 = 1) : ∃ γ, A = rotZ γ := by
+  rw [Matrix.mem_specialOrthogonalGroup_iff] at hA
+  have hr : A * Aᵀ = 1 := (Matrix.mem_orthogonalGroup_iff (Fin 3) ℝ).mp hA.1
+  have hc : Aᵀ * A = 1 := (Matrix.mem_orthogonalGroup_iff' (Fin 3) ℝ).mp hA.1
+  have hadj : Aᵀ = A.adjugate := by
+    rw [← Matrix.inv_eq_right_inv hr, Matrix.inv_def, hA.2]; simp
+  have hrow : A 2 0 * A 2 0 + A 2 1 * A 2 1 = 0 := by
+    simpa [Matrix.mul_apply, Fin.sum_univ_three, h2] using congrFun (congrFun hr 2) 2
+  have hcol : A 0 0 * A 0 0 + A 1 0 * A 1 0 + A 2 0 * A 2 0 = 1 := by
+    simpa [Matrix.mul_apply, Fin.sum_univ_three] using congrFun (congrFun hc 0) 0
+  have h01 : A 0 1 = -A 1 0 := by
+    simpa [Matrix.adjugate_fin_three, h1, h2] using congrFun (congrFun hadj 1) 0
+  have h11 : A 1 1 = A 0 0 := by
+    simpa [Matrix.adjugate_fin_three, h0, h2] using congrFun (congrFun hadj 1) 1
+  have h20 : A 2 0 = 0 := by nlinarith only [hrow, sq_nonneg (A 2 0), sq_nonneg (A 2 1)]
+  have h21 : A 2 1 = 0 := by nlinarith only [hrow, sq_nonneg (A 2 0), sq_nonneg (A 2 1)]
+  obtain ⟨γ, hcos, hsin⟩ := exists_cos_sin (c := A 0 0) (s := A 1 0) (by
+    linear_combination hcol - A 2 0 * h20)
+  refine ⟨γ, ?_⟩
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [rotZ, hcos, hsin, h0, h1, h2, h20, h21, h01, h11]
+
+/-- **Euler angles.** Every rotation of three-space is a product of a rotation about the `z`-axis,
+one about the `x`-axis, and one about the `z`-axis. In polar coordinates the third column of `M` is
+`(r sin α, -r cos α, cos β)` with `r = sin β`, which is the image of the third basis vector under
+`rotZ α * rotX β`; the remaining factor fixes that vector. -/
 lemma so3_euler_decomp (M : Matrix (Fin 3) (Fin 3) ℝ)
     (hM : M ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ) :
     ∃ α β γ : ℝ, M = rotZ α * rotX β * rotZ γ := by
-  rw [Matrix.mem_specialOrthogonalGroup_iff] at hM
-  obtain ⟨ho, hdet⟩ := hM
-  have hoM : M * Mᵀ = 1 := (Matrix.mem_orthogonalGroup_iff (Fin 3) ℝ).mp ho
-  have hoT : Mᵀ * M = 1 := (Matrix.mem_orthogonalGroup_iff' (Fin 3) ℝ).mp ho
-  have hadj : Mᵀ = M.adjugate := by
-    rw [show Mᵀ = M⁻¹ from (Matrix.inv_eq_right_inv hoM).symm, Matrix.inv_def, hdet]; simp
-  -- concrete row/column dot products and cofactors
-  have row : ∀ p q : Fin 3, M p 0 * M q 0 + M p 1 * M q 1 + M p 2 * M q 2 =
-      if p = q then 1 else 0 := by
-    intro p q
-    have := congrFun (congrFun hoM p) q
-    simpa only [Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply,
-      Matrix.one_apply] using this
-  have col : ∀ p q : Fin 3, M 0 p * M 0 q + M 1 p * M 1 q + M 2 p * M 2 q =
-      if p = q then 1 else 0 := by
-    intro p q
-    have := congrFun (congrFun hoT p) q
-    simpa only [Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply,
-      Matrix.one_apply] using this
-  have cof : ∀ p q : Fin 3, M q p = (M.adjugate) p q := by
-    intro p q
-    have := congrFun (congrFun hadj p) q; rwa [Matrix.transpose_apply] at this
-  -- the nine cofactor identities
-  have cof00 : M 0 0 = M 1 1 * M 2 2 - M 1 2 * M 2 1 := by
-    have := cof 0 0; simp only [Matrix.adjugate_fin_three, Matrix.of_apply, Matrix.cons_val',
-      Matrix.cons_val_zero, Matrix.cons_val_fin_one, Matrix.empty_val'] at this
-    linarith only [this]
-  have cof01 : M 1 0 = -(M 0 1 * M 2 2) + M 0 2 * M 2 1 := by
-    have := cof 0 1; simp only [Matrix.adjugate_fin_three, Matrix.of_apply, Matrix.cons_val',
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-      Matrix.empty_val'] at this
-    linarith only [this]
-  have cof10 : M 0 1 = -(M 1 0 * M 2 2) + M 1 2 * M 2 0 := by
-    have := cof 1 0; simp only [Matrix.adjugate_fin_three, Matrix.of_apply, Matrix.cons_val',
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-      Matrix.empty_val'] at this
-    linarith only [this]
-  have cof11 : M 1 1 = M 0 0 * M 2 2 - M 0 2 * M 2 0 := by
-    have := cof 1 1; simp only [Matrix.adjugate_fin_three, Matrix.of_apply, Matrix.cons_val',
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-      Matrix.empty_val'] at this
-    linarith only [this]
-  -- norms of relevant rows/cols
-  have hr22 : M 2 0 * M 2 0 + M 2 1 * M 2 1 + M 2 2 * M 2 2 = 1 := by
-    have := row 2 2; rwa [ite_eq_left rfl] at this
-  have hc22 : M 0 2 * M 0 2 + M 1 2 * M 1 2 + M 2 2 * M 2 2 = 1 := by
-    have := col 2 2; rwa [ite_eq_left rfl] at this
-  have hbound : M 2 2 ^ 2 ≤ 1 := by
-    linarith only [hr22, sq_nonneg (M 2 0), sq_nonneg (M 2 1)]
-  set sβ := Real.sqrt (1 - M 2 2 ^ 2) with hsβdef
-  have hsβsq : sβ ^ 2 = 1 - M 2 2 ^ 2 := by
-    rw [hsβdef, Real.sq_sqrt (by nlinarith only [hbound])]
-  obtain ⟨β, hcosβ, hsinβ⟩ :=
-    exists_cos_sin (c := M 2 2) (s := sβ) (by nlinarith only [hsβsq])
-  by_cases hs : sβ = 0
-  · -- gimbal lock: sin β = 0, so M 2 2 = ±1 and the off-axis entries vanish
-    have h22sq : M 2 2 ^ 2 = 1 := by
-      have : sβ ^ 2 = 0 := by rw [hs]; ring
-      rw [this] at hsβsq
-      linarith only [hsβsq]
-    have hz20 : M 2 0 = 0 := by
-      nlinarith only [hr22, h22sq]
-    have hz21 : M 2 1 = 0 := by
-      nlinarith only [hr22, h22sq]
-    have hz02 : M 0 2 = 0 := by
-      nlinarith only [hc22, h22sq, sq_nonneg (M 0 2), sq_nonneg (M 1 2)]
-    have hz12 : M 1 2 = 0 := by
-      nlinarith only [hc22, h22sq, sq_nonneg (M 0 2), sq_nonneg (M 1 2)]
-    have hcol0 : M 0 0 ^ 2 + M 1 0 ^ 2 = 1 := by
-      have := col 0 0
-      rw [ite_eq_left rfl] at this
-      nlinarith only [this, hz20]
-    obtain ⟨α, hcosα, hsinα⟩ :=
-      exists_cos_sin (c := M 0 0) (s := M 1 0) (by linarith only [hcol0])
-    refine ⟨α, β, 0, ?_⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp only [rotZ, rotX, Matrix.mul_apply, Fin.sum_univ_three,
-        Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons, Matrix.cons_val', Matrix.empty_val',
-        Matrix.cons_val_fin_one, Matrix.head_fin_const,
-        Fin.zero_eta, Fin.mk_one, Fin.isValue, Fin.reduceFinMk,
-        hcosα, hsinα, hcosβ, hsinβ, Real.cos_zero, Real.sin_zero, hs,
-        hz02, hz12, hz20, hz21] <;>
-      first
-        | linear_combination cof10 + M 1 2 * hz20
-        | linear_combination cof11 - M 0 2 * hz20
-        | ring
-  · have hsβne : sβ ≠ 0 := hs
-    obtain ⟨α, hcosα, hsinα⟩ := exists_cos_sin (c := -M 1 2 / sβ) (s := M 0 2 / sβ) (by
-      rw [div_pow, div_pow, ← add_div, div_eq_one_iff_eq (pow_ne_zero 2 hsβne)]
-      linarith only [hc22, hsβsq])
-    obtain ⟨γ, hcosγ, hsinγ⟩ := exists_cos_sin (c := M 2 1 / sβ) (s := M 2 0 / sβ) (by
-      rw [div_pow, div_pow, ← add_div, div_eq_one_iff_eq (pow_ne_zero 2 hsβne)]
-      linarith only [hr22, hsβsq])
-    refine ⟨α, β, γ, ?_⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp only [rotZ, rotX, Matrix.mul_apply, Fin.sum_univ_three,
-        Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-        Matrix.head_cons, Matrix.tail_cons, Matrix.cons_val', Matrix.empty_val',
-        Matrix.cons_val_fin_one, Matrix.head_fin_const,
-        Fin.zero_eta, Fin.mk_one, Fin.isValue, Fin.reduceFinMk,
-        hcosα, hsinα, hcosβ, hsinβ, hcosγ, hsinγ] <;>
-      field_simp <;>
-      first
-        | linear_combination M 0 0 * hsβsq + cof00 + M 2 2 * cof11
-        | linear_combination M 0 1 * hsβsq + cof10 - M 2 2 * cof01
-        | linear_combination M 1 0 * hsβsq + cof01 - M 2 2 * cof10
-        | linear_combination M 1 1 * hsβsq + cof11 + M 2 2 * cof00
-        | linarith only [hsβsq, hr22, hc22]
+  have hc : Mᵀ * M = 1 := (Matrix.mem_orthogonalGroup_iff' (Fin 3) ℝ).mp hM.1
+  have hcol := congrFun (congrFun hc 2) 2
+  simp only [Matrix.mul_apply, Fin.sum_univ_three, Matrix.transpose_apply, Matrix.one_apply_eq]
+    at hcol
+  let z : ℂ := ⟨-M 1 2, M 0 2⟩
+  have hcosα : ‖z‖ * Real.cos z.arg = -M 1 2 := Complex.norm_mul_cos_arg z
+  have hsinα : ‖z‖ * Real.sin z.arg = M 0 2 := Complex.norm_mul_sin_arg z
+  obtain ⟨β, hcosβ, hsinβ⟩ := exists_cos_sin (c := M 2 2) (s := ‖z‖) (by
+    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_mk]
+    linear_combination hcol)
+  let R := rotZ z.arg * rotX β
+  have hR : R ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ := mul_mem (rotZ_mem _) (rotX_mem _)
+  have hRc : Rᵀ * R = 1 := (Matrix.mem_orthogonalGroup_iff' (Fin 3) ℝ).mp hR.1
+  have hRr : R * Rᵀ = 1 := (Matrix.mem_orthogonalGroup_iff (Fin 3) ℝ).mp hR.1
+  have hthird (i : Fin 3) : M i 2 = R i 2 := by
+    fin_cases i <;> simp [R, rotZ, rotX, hcosβ, hsinβ]
+    · linear_combination -hsinα
+    · linear_combination hcosα
+  have h (i : Fin 3) : (Rᵀ * M) i 2 = (1 : Matrix (Fin 3) (Fin 3) ℝ) i 2 := by
+    rw [← hRc, Matrix.mul_apply, Matrix.mul_apply]
+    simp only [hthird]
+  have hRT : Rᵀ ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ := by
+    rw [Matrix.mem_specialOrthogonalGroup_iff, Matrix.det_transpose, Matrix.mem_orthogonalGroup_iff]
+    exact ⟨by simpa using hRc, hR.2⟩
+  obtain ⟨γ, hγ⟩ := exists_eq_rotZ (mul_mem hRT hM) (h 0) (h 1) (h 2)
+  exact ⟨z.arg, β, γ, by rw [← hγ, ← Matrix.mul_assoc, hRr, Matrix.one_mul]⟩
 
 /-! ### The spin-½ cover is onto `SO(3)` -/
 

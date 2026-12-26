@@ -12,7 +12,7 @@
     \[
         \lVert P_{W'\otimes F}w\rVert^2=\sum_k\mu_k\lVert P_{W'}f_k\rVert^2
     \]
-    for every subspace $W'\subseteq W$. This is the decomposition used in
+    for every subspace $W'$ of $M$. For $W'\subseteq W$ this is the decomposition used in
     the proof of Lemma~l:rs of~\cite[lines 539--541]{Arad2016RigorousRG}.
 \end{theorem}
 
@@ -22,10 +22,10 @@
     then $x_j\in W$ and $\lVert P_{W'\otimes F}w\rVert^2
     =\sum_j\lVert P_{W'}x_j\rVert^2$. Let $f_k$ be an orthonormal eigenbasis
     of $G=\sum_j\lvert x_j\rangle\langle x_j\rvert$ on $W$, with eigenvalues
-    $\mu_k\ge0$. Expanding $P_{W'}x_j$ in the basis $f_k$ and using that
-    $P_{W'}$ is self-adjoint gives
-    $\sum_j\lVert P_{W'}x_j\rVert^2=\sum_k\langle P_{W'}f_k,GP_{W'}f_k\rangle
-    =\sum_{k,l}\mu_l\lvert\langle f_l,P_{W'}f_k\rangle\rvert^2
-    =\sum_l\mu_l\lVert P_{W'}f_l\rVert^2$. Taking $W'=W$ gives the sum of
+    $\mu_k\ge0$, and let $B$ be the compression of $P_{W'}$ to $W$, so that
+    $\langle a,Ba\rangle=\lVert P_{W'}a\rVert^2$ for $a\in W$. Computing
+    $\operatorname{tr}(BG)$ from the definition of $G$ and in the basis $f_k$
+    gives $\sum_j\lVert P_{W'}x_j\rVert^2=\operatorname{tr}(BG)
+    =\sum_k\mu_k\lVert P_{W'}f_k\rVert^2$. Taking $W'=W$ gives the sum of
     the weights.
 \end{proof}

@@ -13,6 +13,7 @@ import QICLean.Analysis.Norm.MatrixKroneckerContraction
 import QICLean.ManyBody.Replica.Metric.Lift
 import QICLean.ManyBody.Replica.RelativePinCompensator
 import Mathlib.MeasureTheory.Function.L1Space.Integrable
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The relative coherent pin (Lemma 6.3)
@@ -72,26 +73,17 @@ theorem frameMarginalY_posSemidef (h : FourPartition P x Y F)
     (θ : EuclideanSpace ℂ (∀ v, Fin (n v))) : (frameMarginalY h θ).PosSemidef :=
   (movementMarginalXU_posSemidef _).partialTraceLeft
 
-theorem trace_vecMulVec_star_eq {ι : Type*} [Fintype ι] (u : ι → ℂ) :
-    (vecMulVec u (star u)).trace = ((‖(WithLp.toLp 2 u : EuclideanSpace ℂ ι)‖ ^ 2 : ℝ) : ℂ) := by
-  rw [trace_vecMulVec, EuclideanSpace.norm_sq_eq]
-  simp only [dotProduct, Pi.star_apply, RCLike.star_def]
-  push_cast
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [RCLike.mul_conj]
-  rfl
-
 theorem trace_frameMarginalP (h : FourPartition P x Y F) {θ : EuclideanSpace ℂ (∀ v, Fin (n v))}
     (hθ : ‖θ‖ = 1) : (frameMarginalP h θ).trace = 1 := by
   rw [frameMarginalP, trace_partialTraceLeft, movementMarginalXP, trace_partialTraceRight,
-    trace_vecMulVec_star_eq, EuclideanSpace.norm_toLp_comp_equiv, frameVector,
+    trace_vecMulVec_self_star (WithLp.toLp 2 _), EuclideanSpace.norm_toLp_comp_equiv, frameVector,
     EuclideanSpace.norm_toLp_comp_equiv]
   simp [hθ]
 
 theorem trace_frameMarginalY (h : FourPartition P x Y F) {θ : EuclideanSpace ℂ (∀ v, Fin (n v))}
     (hθ : ‖θ‖ = 1) : (frameMarginalY h θ).trace = 1 := by
   rw [frameMarginalY, trace_partialTraceLeft, movementMarginalXU, trace_partialTraceRight,
-    trace_vecMulVec_star_eq, frameVector, EuclideanSpace.norm_toLp_comp_equiv]
+    trace_vecMulVec_self_star (WithLp.toLp 2 _), frameVector, EuclideanSpace.norm_toLp_comp_equiv]
   simp [hθ]
 
 end Entropy

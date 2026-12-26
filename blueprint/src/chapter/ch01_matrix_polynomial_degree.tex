@@ -17,7 +17,6 @@ support the parameter interpolation in
     \[
         \deg_+ (AB)_{jk}\leq a+b.
     \]
-    No commutativity of $R$ is required.
 \end{lemma}
 \begin{proof}\leanok
     Each entry is the finite sum $\sum_{i\in I}A_{ji}B_{ik}$.
@@ -40,7 +39,7 @@ support the parameter interpolation in
     \uses{lem:matrix_polynomial_degree_mul}
     The identity matrix has constant entries. Induction on $r$, using
     $A^{r+1}=A^rA$ and Lemma~\ref{lem:matrix_polynomial_degree_mul},
-    gives the assertion. Empty index sets are included.
+    gives the assertion.
 \end{proof}
 
 \begin{lemma}[Degree after evaluation of a scalar polynomial]
@@ -53,7 +52,6 @@ support the parameter interpolation in
     \[
         \deg_+\bigl(P(A)_{ij}\bigr)\leq (\deg_+P)d.
     \]
-    The coefficient matrices of $A$ need not commute.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:matrix_polynomial_degree_pow}

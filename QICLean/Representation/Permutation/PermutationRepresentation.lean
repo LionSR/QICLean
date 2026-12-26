@@ -70,7 +70,7 @@ theorem invStar_single (g : G) (c : ℂ) : invStar (single g c) = single g⁻¹ 
 theorem coeff_invStar (a : MonoidAlgebra ℂ G) (g : G) :
     (invStar a).coeff g = star (a.coeff g⁻¹) := by
   classical
-  rw [invStar, coeff_sum, Finsupp.finsetSum_apply, Finset.sum_eq_single g⁻¹]
+  rw [invStar, coeff_sum, sum_apply, Finset.sum_eq_single g⁻¹]
   · simp
   · intro h _ hh
     have : h⁻¹ ≠ g := fun e => hh (by rw [← e, inv_inv])
@@ -274,6 +274,11 @@ theorem permOp_mul_symProj (φ : G →* Equiv.Perm X) (g : G) :
   congr 1
   simp_rw [← map_mul]
   exact Fintype.sum_equiv (Equiv.mulLeft g) _ _ (fun _ => rfl)
+
+/-- A matrix commuting with every permutation operator commutes with their average. -/
+theorem commute_symProj_of_forall {φ : G →* Equiv.Perm X} {M : Matrix X X ℂ}
+    (h : ∀ g, Commute (permOp φ g) M) : Commute (symProj φ) M :=
+  (Commute.sum_left _ _ _ fun g _ => h g).smul_left _
 
 theorem symProj_mulVec_mem (φ : G →* Equiv.Perm X) (v : X → ℂ) :
     symProj φ *ᵥ v ∈ invariantSubspace φ := fun g => by

@@ -209,13 +209,11 @@ private theorem physicalSingletonCopies_intertwine (ι : Fin 5 → Type*)
       intro h
       have hv := congrArg Fin.val h
       change 3 = j.val at hv
-      have hj := j.isLt
       omega
     have h4 : (4 : Fin 5) ≠ j.castAdd 2 := by
       intro h
       have hv := congrArg Fin.val h
       change 4 = j.val at hv
-      have hj := j.isLt
       omega
     ext r <;>
       simp only [subsystemPerm_apply, Finset.mem_singleton, h3, h4, ite_false]

@@ -220,12 +220,6 @@ theorem eq_vecCons_fin_four {α : Type*} (f : Fin 4 → α) :
   ext k
   fin_cases k <;> rfl
 
-/-- Transposing the first two entries of a vector of length three. -/
-theorem vec3_comp_swap_zero_one {α : Type*} (a b c : α) :
-    (![a, b, c] : Fin 3 → α) ∘ Equiv.swap 0 1 = ![b, a, c] := by
-  ext x
-  fin_cases x <;> rfl
-
 /-- Transposing the last two entries of a vector of length three. -/
 theorem vec3_comp_swap_one_two {α : Type*} (a b c : α) :
     (![a, b, c] : Fin 3 → α) ∘ Equiv.swap 1 2 = ![a, c, b] := by

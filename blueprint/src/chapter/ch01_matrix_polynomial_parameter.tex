@@ -20,8 +20,7 @@
         \qquad(z\in K).
     \]
     The same nodes and weights work for every choice of the coefficient
-    matrices and every polynomial through degree $k$. No commutation of
-    the coefficient matrices is required. This is supporting algebra for
+    matrices and every polynomial through degree $k$. This supports
     the common families in \cite[Proposition~5.7]{Arad2016RigorousRG}.
 \end{lemma}
 \begin{proof}\leanok
@@ -29,8 +28,6 @@
     Form the matrix $\mathcal B(X)$ with polynomial entries
     $C_{ij}+\sum_a X^a(B_a)_{ij}$. Each entry has degree at most $m$,
     so every entry of $P(\mathcal B(X))$ has degree at most $mk$.
-    Apply the fixed-node matrix interpolation identity to this latter
-    matrix. Entrywise evaluation is an algebra homomorphism on matrices;
-    it therefore sends $P(\mathcal B(X))$ to $P(B(z))$ at each parameter
-    value $z$. This yields the stated identity.
+    Apply Lemma~\ref{lem:matrix_polynomial_lagrange} to $P(\mathcal B(X))$;
+    evaluation at $z$ is an algebra homomorphism and sends it to $P(B(z))$.
 \end{proof}

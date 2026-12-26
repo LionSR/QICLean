@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import QICLean.Spectral.Jordan.BlockPower
 import QICLean.Spectral.Jordan.BlockAsymptotics
-import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 import Mathlib.Tactic.Positivity.Finset
 
 /-!
@@ -41,7 +41,7 @@ theorem jordanBlock_pow_apply (D : ℕ) (a : ℂ) (n : ℕ) (i j : Fin D) :
     · intro k _ hk
       rw [ite_eq_right (by omega), mul_zero]
     · intro hk
-      exact (hk (Finset.mem_range.mpr (by have := j.isLt; omega))).elim
+      exact (hk (Finset.mem_range.mpr (by omega))).elim
   · apply Finset.sum_eq_zero
     intro k hk
     rw [Finset.mem_range] at hk
@@ -58,7 +58,7 @@ theorem jordanBlock_pow_submatrix_castLE {D E : ℕ} (h : D ≤ E) (a : ℂ) (n 
 theorem l2_opNorm_jordanBlock_pow_mono_dim {D E : ℕ} (h : D ≤ E)
     (a : ℂ) (n : ℕ) : ‖jordanBlock D a ^ n‖ ≤ ‖jordanBlock E a ^ n‖ := by
   rw [← jordanBlock_pow_submatrix_castLE h a n]
-  exact l2_opNorm_principal_submatrix_le _ _ (Fin.castLE_injective h)
+  exact l2_opNorm_submatrix_le_of_injective _ (Fin.castLE_injective h) (Fin.castLE_injective h)
 
 private theorem jordanBlock_phase_intertwine (D : ℕ) (u r : ℂ) :
     jordanBlock D (u * r) * diagonal (fun i : Fin D ↦ u ^ (i : ℕ)) =
@@ -120,7 +120,7 @@ theorem l2_opNorm_jordanBlock_pow_le_of_norm_eq {D E : ℕ} (hDE : D ≤ E)
   exact l2_opNorm_jordanBlock_pow_mono_dim hDE _ n
 
 /-- A zero-eigenvalue block vanishes from its nilpotence index onward. -/
-theorem jordanBlock_zero_pow_eq_zero (D : ℕ) [NeZero D] (n : ℕ) (hn : D ≤ n) :
+theorem jordanBlock_zero_pow_eq_zero (D : ℕ) (n : ℕ) (hn : D ≤ n) :
     jordanBlock D 0 ^ n = 0 := by
   simpa [jordanBlock] using nilpotentShift_pow_eq_zero_of_ge_D D hn
 

@@ -51,7 +51,7 @@ Moved from TNLean, `TNLean/Circuit/Measurement/Asymptotic.lean` at commit `49b78
 
 * arXiv:2103.13367 (Piroli, Styliaris, Cirac), paragraph "Phases of matter".
 
-Also includes the merged declarations for: Trace norm of a difference of pure states.
+The module also treats: Trace norm of a difference of pure states.
 
 Moved from TNLean, `TNLean/Algebra/PureStateTraceNorm.lean` at commit `49b78ed821`
 (Apache-2.0). Changes: TNLean's `traceNormPureSub`, the trace norm of `|ψ⟩⟨ψ| - |φ⟩⟨φ|` after

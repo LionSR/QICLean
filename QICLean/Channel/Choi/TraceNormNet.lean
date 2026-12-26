@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.Norm.MatrixL2Contraction
 import QICLean.Channel.Choi.OperatorNormFrobenius
 import QICLean.Analysis.TraceNorm.RectangularTraceNorm
 import QICLean.Analysis.TraceNorm.TraceNormAbs

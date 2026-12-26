@@ -31,7 +31,7 @@ These statements support ALVV, arXiv:1602.08828v2, the proof of Theorem
 `thm:al-dg`, lines 1080–1099. The spectral interpretation of reduced states
 is Wolf, Chapter 3, Lemma 3.1, and Chapter 8, Section 8.2.
 
-Also includes the merged declarations for: Regional entropy from leading spectral mass.
+The module also treats: Regional entropy from leading spectral mass.
 -/
 
 @[expose] public section
@@ -60,7 +60,7 @@ theorem unit_cut_spectral_probability
     (∀ a, 0 ≤ p a) ∧ (∑ a, p a = 1) ∧
       vonNeumannEntropy (C * Cᴴ) hρ.isHermitian = Entropy.probabilityEntropy p ∧
       ∀ (δ : ℝ) (S : Submodule ℂ (EuclideanSpace ℂ σ)) (R : ℕ),
-        δ < 1 → Module.finrank ℂ S ≤ R →
+        Module.finrank ℂ S ≤ R →
         IsViable δ S (G.map (Tm.toLinearEquiv :
           E →ₗ[ℂ] EuclideanSpace ℂ σ ⊗[ℂ] EuclideanSpace ℂ β)) →
         (∑ a ∈ Finset.univ.filter
@@ -79,7 +79,7 @@ theorem unit_cut_spectral_probability
   have hsum : ∑ a, p a = 1 := by
     simp_rw [← hdesc]
     rw [Fin.sum_univ_eq_sum_range, hρ.isHermitian.sum_descEigenvalue_card]
-    exact posSemidef_trace_one_eigenvalues_sum_one hρ htrace
+    exact hρ.isHermitian.sum_eigenvalues_eq_one htrace
   have hmem : euclideanTensorEquiv σ β w ∈
       G.map (Tm.toLinearEquiv :
         E →ₗ[ℂ] EuclideanSpace ℂ σ ⊗[ℂ] EuclideanSpace ℂ β) := by
@@ -87,7 +87,10 @@ theorem unit_cut_spectral_probability
     rw [LinearIsometryEquiv.apply_symm_apply]
     exact ⟨ψ, hψG, rfl⟩
   refine ⟨hp, hsum, vonNeumannEntropy_eq_probabilityEntropy_eigenvalues₀ hρ.isHermitian, ?_⟩
-  intro δ S R hδ hSR hV
+  intro δ S R hSR hV
+  rcases le_or_gt 1 δ with hδ | hδ
+  · exact ((Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+      fun a _ _ ↦ hp a).trans_eq hsum).trans hδ
   have hmass0 := hV.one_sub_le_kyFanNorm hδ hmem hw
   have hmass : 1 - δ ≤ hρ.isHermitian.kyFanNorm R :=
     le_trans hmass0 (hρ.kyFanNorm_mono hSR)

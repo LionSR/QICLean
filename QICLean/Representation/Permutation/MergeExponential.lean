@@ -40,74 +40,6 @@ namespace PermutationRepresentation
 variable {G X : Type*} [Group G] [Fintype G] [Fintype X] [DecidableEq X]
   {φQ φE φQE : G →* Equiv.Perm X}
 
-/-- The actual separate and combined label projections form a joint resolution.
-OpenAI area-law manuscript, `05-replicas.tex`, lines 112–115, and
-`07-comparators.tex`, lines 501–549. -/
-private theorem mergeResolution (hcomm : ∀ g h, Commute (φQ g) (φE h))
-    (hprod : ∀ g, φQE g = φQ g * φE g) :
-    IsOrthogonalResolution fun p : (IrrepLabel G × IrrepLabel G) × IrrepLabel G =>
-      labelProj φQ p.1.1 * labelProj φE p.1.2 * labelProj φQE p.2 := by
-  classical
-  refine ((isOrthogonalResolution_labelProj φQ).prod
-    (isOrthogonalResolution_labelProj φE) (fun l μ => ?_)).prod
-    (isOrthogonalResolution_labelProj φQE) (fun p ν => ?_)
-  · exact commute_groupAlgebraRep_of_commute φQ φE hcomm _ _
-  · apply Commute.mul_left
-    · exact commute_groupAlgebraRep_of_eq_mul φQ φE φQE hprod hcomm
-        (IrrepLabel.centralIdem_mem_center p.1) _
-    · exact commute_groupAlgebraRep_of_eq_mul φE φQ φQE
-        (fun g => by rw [hprod, (hcomm g g).eq])
-        (fun g h => (hcomm h g).symm) (IrrepLabel.centralIdem_mem_center p.2) _
-
-/-- The first marginal of the joint label resolution gives the first label observable.
-OpenAI area-law manuscript, `05-replicas.tex`, lines 112–115, and
-`07-comparators.tex`, lines 501–549. -/
-private theorem mergeResolution_hom_left (hcomm : ∀ g h, Commute (φQ g) (φE h))
-    (hprod : ∀ g, φQE g = φQ g * φE g) :
-    (mergeResolution hcomm hprod).hom (fun p => (Real.log p.1.1.dim : ℂ)) =
-      labelEntropy φQ := by
-  classical
-  let R := (isOrthogonalResolution_labelProj φQ).prod
-    (isOrthogonalResolution_labelProj φE)
-    (fun l μ => commute_groupAlgebraRep_of_commute φQ φE hcomm _ _)
-  exact (R.prod_hom_fst (isOrthogonalResolution_labelProj φQE)
-    (mergeResolution hcomm hprod) (fun p => (Real.log p.1.dim : ℂ))).trans
-      (((isOrthogonalResolution_labelProj φQ).prod_hom_fst
-        (isOrthogonalResolution_labelProj φE) R (fun l => (Real.log l.dim : ℂ))).trans
-          (labelObservable_eq_hom φQ (fun l => Real.log l.dim)).symm)
-
-/-- The second marginal of the joint label resolution gives the second label observable.
-OpenAI area-law manuscript, `05-replicas.tex`, lines 112–115, and
-`07-comparators.tex`, lines 501–549. -/
-private theorem mergeResolution_hom_middle (hcomm : ∀ g h, Commute (φQ g) (φE h))
-    (hprod : ∀ g, φQE g = φQ g * φE g) :
-    (mergeResolution hcomm hprod).hom (fun p => (Real.log p.1.2.dim : ℂ)) =
-      labelEntropy φE := by
-  classical
-  let R := (isOrthogonalResolution_labelProj φQ).prod
-    (isOrthogonalResolution_labelProj φE)
-    (fun l μ => commute_groupAlgebraRep_of_commute φQ φE hcomm _ _)
-  exact (R.prod_hom_fst (isOrthogonalResolution_labelProj φQE)
-    (mergeResolution hcomm hprod) (fun p => (Real.log p.2.dim : ℂ))).trans
-      (((isOrthogonalResolution_labelProj φQ).prod_hom_snd
-        (isOrthogonalResolution_labelProj φE) R (fun l => (Real.log l.dim : ℂ))).trans
-          (labelObservable_eq_hom φE (fun l => Real.log l.dim)).symm)
-
-/-- The combined marginal of the joint label resolution gives the combined label observable.
-OpenAI area-law manuscript, `05-replicas.tex`, lines 112–115, and
-`07-comparators.tex`, lines 501–549. -/
-private theorem mergeResolution_hom_right (hcomm : ∀ g h, Commute (φQ g) (φE h))
-    (hprod : ∀ g, φQE g = φQ g * φE g) :
-    (mergeResolution hcomm hprod).hom (fun p => (Real.log p.2.dim : ℂ)) =
-      labelEntropy φQE := by
-  classical
-  let R := (isOrthogonalResolution_labelProj φQ).prod
-    (isOrthogonalResolution_labelProj φE)
-    (fun l μ => commute_groupAlgebraRep_of_commute φQ φE hcomm _ _)
-  exact (R.prod_hom_snd (isOrthogonalResolution_labelProj φQE)
-    (mergeResolution hcomm hprod) (fun l => (Real.log l.dim : ℂ))).trans
-      (labelObservable_eq_hom φQE (fun l => Real.log l.dim)).symm
-
 /-- The exponential of a logarithmic dimension difference is a real power of its ratio.
 OpenAI area-law manuscript, `05-replicas.tex`, lines 112–115, and
 `07-comparators.tex`, lines 501–549. -/
@@ -136,13 +68,15 @@ theorem exp_mergeDeficit_eq_sum (hcomm : ∀ g h, Commute (φQ g) (φE h))
         (((((l.dim * μ.dim : ℕ) : ℝ) / ν.dim) ^ b : ℝ) : ℂ) •
           (labelProj φQ l * labelProj φE μ * labelProj φQE ν) := by
   classical
-  let R := mergeResolution hcomm hprod
+  obtain ⟨R, -, hRQ, hRE, hRQE⟩ := exists_labelResolution_three
+    (fun l μ => commute_groupAlgebraRep_of_commute φQ φE hcomm _ _)
+    (fun l ν => commute_labelProj_left_of_eq_mul hprod hcomm l _)
+    (fun μ ν => commute_labelProj_right_of_eq_mul hprod hcomm μ _)
   have hD : (b : ℂ) • (labelEntropy φQ + labelEntropy φE - labelEntropy φQE) =
       R.hom (fun p => (b : ℂ) *
         ((Real.log p.1.1.dim : ℂ) + (Real.log p.1.2.dim : ℂ) - (Real.log p.2.dim : ℂ))) := by
-    rw [← mergeResolution_hom_left hcomm hprod, ← mergeResolution_hom_middle hcomm hprod,
-      ← mergeResolution_hom_right hcomm hprod]
-    rw [← map_add, ← map_sub, ← map_smul]
+    rw [labelEntropy, labelEntropy, labelEntropy, labelObservable_eq_hom, labelObservable_eq_hom,
+      labelObservable_eq_hom, ← hRQ, ← hRE, ← hRQE, ← map_add, ← map_sub, ← map_smul]
     congr 1
   rw [hD, R.exp_hom, Matrix.IsOrthogonalResolution.hom_apply,
     Fintype.sum_prod_type, Fintype.sum_prod_type]
@@ -194,35 +128,26 @@ theorem posSemidef_mergeDeficit (hcomm : ∀ g h, Commute (φQ g) (φE h))
     (hprod : ∀ g, φQE g = φQ g * φE g) :
     (labelEntropy φQ + labelEntropy φE - labelEntropy φQE).PosSemidef := by
   classical
-  let R := mergeResolution hcomm hprod
+  obtain ⟨R, hHerm, hRQ, hRE, hRQE⟩ := exists_labelResolution_three
+    (fun l μ => commute_groupAlgebraRep_of_commute φQ φE hcomm _ _)
+    (fun l ν => commute_labelProj_left_of_eq_mul hprod hcomm l _)
+    (fun μ ν => commute_labelProj_right_of_eq_mul hprod hcomm μ _)
   have hD : labelEntropy φQ + labelEntropy φE - labelEntropy φQE =
       R.hom (fun p => ((Real.log p.1.1.dim + Real.log p.1.2.dim - Real.log p.2.dim : ℝ) : ℂ)) := by
-    rw [← mergeResolution_hom_left hcomm hprod, ← mergeResolution_hom_middle hcomm hprod,
-      ← mergeResolution_hom_right hcomm hprod, ← map_add, ← map_sub]
+    rw [labelEntropy, labelEntropy, labelEntropy, labelObservable_eq_hom, labelObservable_eq_hom,
+      labelObservable_eq_hom, ← hRQ, ← hRE, ← hRQE, ← map_add, ← map_sub]
     congr 1
     funext p
     simp only [Pi.add_apply, Pi.sub_apply, Complex.ofReal_add, Complex.ofReal_sub]
   rw [hD]
-  refine R.posSemidef_hom_of_ne_zero (fun p => ?_) fun p hp => ?_
-  · have hQE := commute_groupAlgebraRep_of_commute φQ φE hcomm
-        (IrrepLabel.centralIdem p.1.1) (IrrepLabel.centralIdem p.1.2)
-    have hQboth := commute_groupAlgebraRep_of_eq_mul φQ φE φQE hprod hcomm
-        (IrrepLabel.centralIdem_mem_center p.1.1) (IrrepLabel.centralIdem p.2)
-    have hEboth := commute_groupAlgebraRep_of_eq_mul φE φQ φQE
-        (fun g => by rw [hprod, (hcomm g g).eq])
-        (fun g h => (hcomm h g).symm) (IrrepLabel.centralIdem_mem_center p.1.2)
-        (IrrepLabel.centralIdem p.2)
-    have hHerm := ((isHermitian_labelProj φQ p.1.1).commute_iff
-      (isHermitian_labelProj φE p.1.2)).mp hQE
-    exact (hHerm.commute_iff (isHermitian_labelProj φQE p.2)).mp
-      (hQboth.mul_left hEboth)
-  · have hdim := dim_le_mul_dim_of_compatible hcomm hprod hp
-    have hx : (0 : ℝ) < p.1.1.dim := by exact_mod_cast p.1.1.dim_pos
-    have hy : (0 : ℝ) < p.1.2.dim := by exact_mod_cast p.1.2.dim_pos
-    have hz : (0 : ℝ) < p.2.dim := by exact_mod_cast p.2.dim_pos
-    have hlog : Real.log (p.2.dim : ℝ) ≤ Real.log ((p.1.1.dim : ℝ) * p.1.2.dim) := by
-      apply Real.log_le_log hz
-      exact_mod_cast hdim
-    rw [Real.log_mul hx.ne' hy.ne'] at hlog
-    linarith
+  refine R.posSemidef_hom_of_ne_zero hHerm fun p hp => ?_
+  have hdim := dim_le_mul_dim_of_compatible hcomm hprod hp
+  have hx : (0 : ℝ) < p.1.1.dim := by exact_mod_cast p.1.1.dim_pos
+  have hy : (0 : ℝ) < p.1.2.dim := by exact_mod_cast p.1.2.dim_pos
+  have hz : (0 : ℝ) < p.2.dim := by exact_mod_cast p.2.dim_pos
+  have hlog : Real.log (p.2.dim : ℝ) ≤ Real.log ((p.1.1.dim : ℝ) * p.1.2.dim) := by
+    apply Real.log_le_log hz
+    exact_mod_cast hdim
+  rw [Real.log_mul hx.ne' hy.ne'] at hlog
+  linarith
 end PermutationRepresentation

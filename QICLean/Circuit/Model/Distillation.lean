@@ -594,9 +594,9 @@ theorem hasUniformBellOverlapCap_kronecker_half
   intro n _ S
   rw [bipartiteCopies_kronecker, SeparableOperation.map_kronecker]
   have hAn : (Matrix.piKronecker fun _ : Fin n ↦ ρA).PosSemidef :=
-    Matrix.piKronecker_posSemidef _ fun _ ↦ hA
+    Matrix.PosSemidef.piKronecker fun _ ↦ hA
   have hBn : (Matrix.piKronecker fun _ : Fin n ↦ ρB).PosSemidef :=
-    Matrix.piKronecker_posSemidef _ fun _ ↦ hB
+    Matrix.PosSemidef.piKronecker fun _ ↦ hB
   let σ : S.Index → Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ := fun i ↦
     (S.left i * (Matrix.piKronecker fun _ : Fin n ↦ ρA) * (S.left i)ᴴ) ⊗ₖ
     (S.right i * (Matrix.piKronecker fun _ : Fin n ↦ ρB) * (S.right i)ᴴ)

@@ -35,7 +35,6 @@ accordingly.
 
 * `ManyBody.card_graphBall_le` — a ball of radius `r` has at most `(D+1)^r` sites.
 * `ManyBody.sum_weight_meeting_le_card_mul_budget` — the weight of supports meeting a region.
-* `ManyBody.graphBall_separation` — centres outside a ball are far from the supports inside.
 * `ManyBody.sum_exp_neg_edist_le_degree`, `ManyBody.sum_weight_exp_neg_edist_tail_le_degree` —
   exponential row sums and their tails.
 
@@ -165,60 +164,6 @@ theorem sum_weight_meeting_le_card_mul_budget {κ : Type*} [Fintype κ]
       simp only [Finset.sum_filter]
     _ ≤ ∑ _x ∈ K, B := Finset.sum_le_sum fun x _ ↦ hBudget x
     _ = (K.card : ℝ) * B := by simp
-
-
-/-- The weighted shell has an exponential bound derived from a degree bound. -/
-theorem sum_weight_meeting_graphBall_le {κ : Type*} [Fintype κ]
-    (G : SimpleGraph ι) [DecidableRel G.Adj] (D : ℕ) (hD : ∀ x, G.degree x ≤ D)
-    (X : κ → Finset ι) (w : κ → ℝ) (hw : ∀ k, 0 ≤ w k) (B : ℝ) (hB : 0 ≤ B)
-    (hBudget : ∀ x, ∑ k ∈ Finset.univ.filter (fun k ↦ x ∈ X k), w k ≤ B)
-    (x : ι) (l C : ℕ) (K : Finset ι) (hK : K ⊆ graphBall G x (l + C))
-    (t : Finset κ) (ht : ∀ k ∈ t, ¬Disjoint (X k) K) :
-    ∑ k ∈ t, w k ≤ B * (D + 1 : ℝ) ^ C * Real.exp (Real.log (D + 1) * l) := by
-  have hb := sum_weight_meeting_le_card_mul_budget X w hw B hBudget K t ht
-  have hc := (Finset.card_le_card hK).trans (card_graphBall_le G D hD x (l + C))
-  have heq : Real.exp (Real.log (D + 1) * l) = (D + 1 : ℝ) ^ l := by
-    rw [mul_comm (Real.log (D + 1)), Real.exp_natCast_mul, Real.exp_log (by positivity)]
-  rw [heq]
-  calc ∑ k ∈ t, w k ≤ (K.card : ℝ) * B := hb
-    _ ≤ (D + 1 : ℝ) ^ (l + C) * B :=
-      mul_le_mul_of_nonneg_right (by exact_mod_cast hc) hB
-    _ = B * (D + 1 : ℝ) ^ C * (D + 1 : ℝ) ^ l := by rw [pow_add]; ring
-
-
-omit [DecidableEq ι] in
-/-- A retained term centred in a ball acts inside the ball enlarged by its range. -/
-theorem graphBall_subset_of_mem (G : SimpleGraph ι) (x i : ι) (l R : ℕ)
-    (hi : i ∈ graphBall G x l) :
-    graphBall G i R ⊆ graphBall G x (l + R) := by
-  intro y hy
-  rw [mem_graphBall] at hi hy ⊢
-  exact (G.edist_triangle (u := x) (v := i) (w := y)).trans
-    (by simpa only [Nat.cast_add] using add_le_add hi hy)
-
-omit [DecidableEq ι] in
-/-- Omitted centres lie far from every site of the original and omitted supports. -/
-theorem graphBall_separation (G : SimpleGraph ι) (x k : ι) (l R : ℕ)
-    (hk : k ∉ graphBall G x l) {z y : ι}
-    (hz : z ∈ graphBall G x R) (hy : y ∈ graphBall G k R) :
-    ((l - 2 * R : ℕ) : ℕ∞) ≤ G.edist z y := by
-  simp only [mem_graphBall] at hk hz hy
-  by_cases hl : 2 * R ≤ l
-  · by_contra! hd
-    have hbound : G.edist x k ≤ (R : ℕ∞) + (l - 2 * R : ℕ) + R := by
-      calc G.edist x k ≤ G.edist x z + G.edist z k := G.edist_triangle
-        _ ≤ G.edist x z + (G.edist z y + G.edist y k) :=
-          add_le_add le_rfl G.edist_triangle
-        _ ≤ (R : ℕ∞) + ((l - 2 * R : ℕ) + R) :=
-          add_le_add hz
-            (add_le_add hd.le (by simpa only [G.edist_comm] using hy))
-        _ = _ := by ac_rfl
-    have heq : (R : ℕ∞) + (l - 2 * R : ℕ) + R = (l : ℕ) := by
-      rw [← Nat.cast_add, ← Nat.cast_add]
-      congr 1
-      omega
-    exact hk (heq ▸ hbound)
-  · simp [Nat.sub_eq_zero_of_le (by omega : l ≤ 2 * R)]
 
 
 end ManyBody

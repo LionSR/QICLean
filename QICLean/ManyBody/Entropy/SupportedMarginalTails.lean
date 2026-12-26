@@ -109,7 +109,7 @@ private theorem cut_transport (hsupp : ∀ i, ManyBody.IsSupportedOn (h i) (D i)
     ext a b
     simp [Matrix.sum_apply]
   refine ⟨fun i ↦ (hherm i).submatrix _, fun i ↦ by
-    rw [Matrix.l2_opNorm_reindex_equiv]; exact hnorm i, fun i hi ↦ ?_, fun i _ ↦ ?_,
+    rw [Matrix.l2_opNorm_reindex]; exact hnorm i, fun i hi ↦ ?_, fun i _ ↦ ?_,
     fun i _ ↦ (hsupp i).hasProductDecomposition σ₀ (fun v _ ↦ hn v) (hnorm i),
     by rw [norm_cutVector, hΨ], ?_, ?_⟩
   · simp only [ManyBody.crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and, not_and,
@@ -338,15 +338,12 @@ theorem ManyBody.ChainInteraction.near_one_renyi_entropy_interval_bounds
       Real.sq_sqrt (by positivity)
     have hθB : (J / Δ) * ManyBody.chainBudgetConst q R ≤ s ^ 2 := by
       linarith only [hs_sq, hB]
-    have hc1 : 512 * Real.exp 1 * (J / Δ) * ManyBody.chainBudgetConst q R * u * s ≤
-        16 * Real.exp 1 * (J / Δ) * ManyBody.chainBudgetConst q R := by
-      nlinarith only [mul_le_mul_of_nonneg_left hu'
-        (by positivity : 0 ≤ 16 * Real.exp 1 * (J / Δ) * ManyBody.chainBudgetConst q R)]
     have hc : 512 * Real.exp 1 * (J / Δ) * ManyBody.chainBudgetConst q R * u ≤
-        16 * Real.exp 1 * s :=
-      (mul_le_mul_iff_right₀ (zero_lt_one.trans_le hs)).mp (by
-        linarith only [hc1, mul_le_mul_of_nonneg_left hθB
-          (by positivity : 0 ≤ 16 * Real.exp 1)])
+        16 * Real.exp 1 * s := by
+      calc _ = 16 * Real.exp 1 * (32 * ((J / Δ) * ManyBody.chainBudgetConst q R) * u) := by ring
+        _ ≤ 16 * Real.exp 1 * (32 * s ^ 2 * u) := by gcongr
+        _ = 16 * Real.exp 1 * s * (u * (32 * s)) := by ring
+        _ ≤ _ := mul_le_of_le_one_right (by positivity) hu'
     have hu1 : u ≠ 1 := ne_of_lt ((hu.trans hrad).trans_lt (by norm_num))
     refine ⟨hlo, hupper, ?_, ?_⟩
     · rw [abs_of_nonneg (sub_nonneg.mpr hlo)]

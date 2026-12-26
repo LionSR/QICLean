@@ -11,8 +11,9 @@ public import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivit
 /-!
 # Regional strong subadditivity and information monotonicity
 
-Strong subadditivity applies to the actual regional reduced density of a
-finite-product pure vector. Consequently, regional entropy is submodular,
+Strong subadditivity holds for the regional reduced matrices of a positive
+semidefinite matrix on a finite product (`regionMatrix_vonNeumannEntropy_submodular`),
+in particular of a pure vector. Consequently, regional entropy is submodular,
 conditional mutual information of disjoint systems is nonnegative, and mutual
 information cannot increase when part of one region is discarded. The balanced
 entropy expressions satisfy these inequalities even without normalizing the vector.
@@ -71,74 +72,99 @@ private theorem union_associate (X Z C : Finset V)
     · simp [configurationCongr_apply, regionUnionEquiv, hx, hz]
     · simp [configurationCongr_apply, regionUnionEquiv, hx, hz]
 
-private theorem entropy_ssa (ψ : EuclideanSpace ℂ ((v : V) → β v))
+private theorem entropy_ssa {ρ : Matrix ((v : V) → β v) ((v : V) → β v) ℂ} (hρ : ρ.PosSemidef)
     (X Z C : Finset V) (hXZ : Disjoint X Z) (hXC : Disjoint X C)
     (hZC : Disjoint Z C) :
-    regionEntropy ψ (X ∪ (Z ∪ C)) + regionEntropy ψ Z ≤
-      regionEntropy ψ (X ∪ Z) + regionEntropy ψ (Z ∪ C) := by
+    vonNeumannEntropy (regionMatrix ρ (X ∪ (Z ∪ C)))
+          (regionMatrix_posSemidef β hρ (X ∪ (Z ∪ C))).isHermitian +
+        vonNeumannEntropy (regionMatrix ρ Z) (regionMatrix_posSemidef β hρ Z).isHermitian ≤
+      vonNeumannEntropy (regionMatrix ρ (X ∪ Z))
+          (regionMatrix_posSemidef β hρ (X ∪ Z)).isHermitian +
+        vonNeumannEntropy (regionMatrix ρ (Z ∪ C))
+          (regionMatrix_posSemidef β hρ (Z ∪ C)).isHermitian := by
   have hX_ZC : Disjoint X (Z ∪ C) := Finset.disjoint_union_right.mpr ⟨hXZ, hXC⟩
   let e := (regionUnionEquiv (β := β) hX_ZC).trans
     ((Equiv.refl _).prodCongr (regionUnionEquiv (β := β) hZC))
-  let ω := (regionState ψ (X ∪ (Z ∪ C))).submatrix e.symm e.symm
-  have hω : ω.PosSemidef := (regionState_posSemidef _ ψ).submatrix _
+  let ω := (regionMatrix ρ (X ∪ (Z ∪ C))).submatrix e.symm e.symm
+  have hω : ω.PosSemidef := (regionMatrix_posSemidef β hρ _).submatrix _
   have hs := Entropy.strongSubadditivity_of_posSemidef ω hω
-  have hBC : Matrix.partialTraceLeft ω = (regionState ψ (Z ∪ C)).submatrix
+  have hBC : Matrix.partialTraceLeft ω = (regionMatrix ρ (Z ∪ C)).submatrix
       (regionUnionEquiv (β := β) hZC).symm (regionUnionEquiv (β := β) hZC).symm := by
-    have ht := partialTraceLeft_regionMatrix_union β
-      (Matrix.vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))) X (Z ∪ C)
-      hX_ZC
+    have ht := partialTraceLeft_regionMatrix_union β ρ X (Z ∪ C) hX_ZC
     change Matrix.partialTraceLeft
-      (((regionState ψ (X ∪ (Z ∪ C))).submatrix
+      (((regionMatrix ρ (X ∪ (Z ∪ C))).submatrix
         (regionUnionEquiv (β := β) hX_ZC).symm
             (regionUnionEquiv (β := β) hX_ZC).symm).submatrix
           (Prod.map id (regionUnionEquiv (β := β) hZC).symm)
           (Prod.map id (regionUnionEquiv (β := β) hZC).symm)) = _
     rw [← partialTraceLeft_submatrix_right]
-    simp only [regionState]
     rw [ht]
-  have hB : Matrix.partialTraceRight (Matrix.partialTraceLeft ω) = regionState ψ Z := by
+  have hB : Matrix.partialTraceRight (Matrix.partialTraceLeft ω) = regionMatrix ρ Z := by
     rw [hBC]
     exact partialTraceRight_regionMatrix_union β _ Z C hZC
   let u := regionUnionEquiv (β := β) (Finset.disjoint_union_left.mpr ⟨hXC, hZC⟩)
   let v := regionUnionEquiv (β := β) hXZ
   have hreassoc : Entropy.reassoc ω =
-      ((regionState ψ ((X ∪ Z) ∪ C)).submatrix u.symm u.symm).submatrix
+      ((regionMatrix ρ ((X ∪ Z) ∪ C)).submatrix u.symm u.symm).submatrix
         (Prod.map v.symm id) (Prod.map v.symm id) := by
     ext ⟨⟨x, z⟩, c⟩ ⟨⟨x', z'⟩, c'⟩
-    change regionState ψ (X ∪ (Z ∪ C))
+    change regionMatrix ρ (X ∪ (Z ∪ C))
       ((regionUnionEquiv (β := β) hX_ZC).symm
         (x, (regionUnionEquiv (β := β) hZC).symm (z, c)))
       ((regionUnionEquiv (β := β) hX_ZC).symm
         (x', (regionUnionEquiv (β := β) hZC).symm (z', c'))) =
-      regionState ψ ((X ∪ Z) ∪ C) (u.symm (v.symm (x, z), c))
+      regionMatrix ρ ((X ∪ Z) ∪ C) (u.symm (v.symm (x, z), c))
         (u.symm (v.symm (x', z'), c'))
     rw [← union_associate β X Z C hXZ hXC hZC x z c,
       ← union_associate β X Z C hXZ hXC hZC x' z' c']
     exact congrArg (fun M ↦ M (u.symm (v.symm (x, z), c))
       (u.symm (v.symm (x', z'), c')))
-      (regionMatrix_congr_region β
-        (Matrix.vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)))
-        (Finset.union_assoc X Z C))
+      (regionMatrix_congr_region β ρ (Finset.union_assoc X Z C))
   have hAB : Matrix.partialTraceRight (Entropy.reassoc ω) =
-      (regionState ψ (X ∪ Z)).submatrix v.symm v.symm := by
+      (regionMatrix ρ (X ∪ Z)).submatrix v.symm v.symm := by
     rw [hreassoc, ← Matrix.partialTraceRight_submatrix_left]
     exact congrArg (fun M ↦ M.submatrix v.symm v.symm)
       (partialTraceRight_regionMatrix_union β _ (X ∪ Z) C
         (Finset.disjoint_union_left.mpr ⟨hXC, hZC⟩))
-  rw [vonNeumannEntropy_congr hB _ (regionState_posSemidef Z ψ).isHermitian,
+  rw [vonNeumannEntropy_congr hB _ (regionMatrix_posSemidef β hρ Z).isHermitian,
     vonNeumannEntropy_congr hAB _
-        ((regionState_posSemidef (X ∪ Z) ψ).submatrix _).isHermitian,
+        ((regionMatrix_posSemidef β hρ (X ∪ Z)).submatrix _).isHermitian,
     vonNeumannEntropy_congr hBC _
-        ((regionState_posSemidef (Z ∪ C) ψ).submatrix _).isHermitian]
+        ((regionMatrix_posSemidef β hρ (Z ∪ C)).submatrix _).isHermitian]
       at hs
   dsimp only [ω] at hs
   rw [vonNeumannEntropy_submatrix_equiv e.symm _
-      (regionState_posSemidef (X ∪ (Z ∪ C)) ψ).isHermitian,
+      (regionMatrix_posSemidef β hρ (X ∪ (Z ∪ C))).isHermitian,
     vonNeumannEntropy_submatrix_equiv v.symm _
-      (regionState_posSemidef (X ∪ Z) ψ).isHermitian,
+      (regionMatrix_posSemidef β hρ (X ∪ Z)).isHermitian,
     vonNeumannEntropy_submatrix_equiv (regionUnionEquiv (β := β) hZC).symm _
-      (regionState_posSemidef (Z ∪ C) ψ).isHermitian] at hs
+      (regionMatrix_posSemidef β hρ (Z ∪ C)).isHermitian] at hs
   exact hs
+
+/-- **Strong subadditivity for regions of a mixed state.** For a positive semidefinite matrix `ρ` on
+a finite system and any two regions, `S(ρ_{R ∪ T}) + S(ρ_{R ∩ T}) ≤ S(ρ_R) + S(ρ_T)`. The balanced
+inequality needs no normalization. -/
+theorem regionMatrix_vonNeumannEntropy_submodular
+    {ρ : Matrix ((v : V) → β v) ((v : V) → β v) ℂ} (hρ : ρ.PosSemidef) (R T : Finset V) :
+    vonNeumannEntropy (regionMatrix ρ (R ∪ T)) (regionMatrix_posSemidef β hρ (R ∪ T)).isHermitian +
+        vonNeumannEntropy (regionMatrix ρ (R ∩ T))
+          (regionMatrix_posSemidef β hρ (R ∩ T)).isHermitian ≤
+      vonNeumannEntropy (regionMatrix ρ R) (regionMatrix_posSemidef β hρ R).isHermitian +
+        vonNeumannEntropy (regionMatrix ρ T) (regionMatrix_posSemidef β hρ T).isHermitian := by
+  have hs := entropy_ssa β hρ (R \ T) (R ∩ T) (T \ R)
+    (Finset.disjoint_sdiff_inter R T)
+    (Finset.disjoint_of_subset_right Finset.sdiff_subset Finset.sdiff_disjoint)
+    (by simpa only [Finset.inter_comm] using (Finset.disjoint_sdiff_inter T R).symm)
+  have hfull : R \ T ∪ (R ∩ T ∪ T \ R) = R ∪ T := by
+    rw [Finset.union_left_comm, Finset.union_comm (R ∩ T),
+      ← Finset.union_eq_sdiff_union_sdiff_union_inter]
+  have hright : R ∩ T ∪ T \ R = T := by
+    rw [Finset.union_comm, Finset.inter_comm, Finset.sdiff_union_inter]
+  let S (D : Finset V) : ℝ :=
+    vonNeumannEntropy (regionMatrix ρ D) (regionMatrix_posSemidef β hρ D).isHermitian
+  change S (R \ T ∪ (R ∩ T ∪ T \ R)) + S (R ∩ T) ≤
+    S (R \ T ∪ R ∩ T) + S (R ∩ T ∪ T \ R) at hs
+  rwa [hfull, hright, Finset.sdiff_union_inter] at hs
 
 /-- Conditional mutual information of pairwise disjoint regional systems is
 nonnegative. This balanced entropy inequality also holds for an unnormalized
@@ -150,7 +176,10 @@ theorem conditionalMutualInformation_nonneg
     (ψ : EuclideanSpace ℂ ((v : V) → β v)) (X C Z : Finset V)
     (hXC : Disjoint X C) (hXZ : Disjoint X Z) (hCZ : Disjoint C Z) :
     0 ≤ conditionalMutualInformation β ψ X C Z := by
-  have hs := entropy_ssa β ψ X Z C hXZ hXC hCZ.symm
+  have hs := entropy_ssa β (Matrix.posSemidef_vecMulVec_self_star (WithLp.ofLp ψ))
+    X Z C hXZ hXC hCZ.symm
+  change regionEntropy ψ (X ∪ (Z ∪ C)) + regionEntropy ψ Z ≤
+    regionEntropy ψ (X ∪ Z) + regionEntropy ψ (Z ∪ C) at hs
   unfold conditionalMutualInformation
   rw [Finset.union_comm C Z, Finset.union_assoc X C Z, Finset.union_comm C Z]
   linarith
@@ -163,18 +192,9 @@ Source: area-law manuscript, Section 2 `01-preliminaries.tex`, strong
 subadditivity. -/
 theorem regionEntropy_submodular (ψ : EuclideanSpace ℂ ((v : V) → β v)) (R T : Finset V) :
     regionEntropy ψ (R ∪ T) + regionEntropy ψ (R ∩ T) ≤ regionEntropy ψ R
-        + regionEntropy ψ T := by
-  have hs := entropy_ssa β ψ (R \ T) (R ∩ T) (T \ R)
-    (Finset.disjoint_sdiff_inter R T)
-    (Finset.disjoint_of_subset_right Finset.sdiff_subset Finset.sdiff_disjoint)
-    (by simpa only [Finset.inter_comm] using (Finset.disjoint_sdiff_inter T R).symm)
-  have hfull : R \ T ∪ (R ∩ T ∪ T \ R) = R ∪ T := by
-    rw [Finset.union_left_comm, Finset.union_comm (R ∩ T),
-      ← Finset.union_eq_sdiff_union_sdiff_union_inter]
-  have hright : R ∩ T ∪ T \ R = T := by
-    rw [Finset.union_comm, Finset.inter_comm, Finset.sdiff_union_inter]
-  rw [hfull, hright, Finset.sdiff_union_inter] at hs
-  exact hs
+        + regionEntropy ψ T :=
+  regionMatrix_vonNeumannEntropy_submodular β
+    (Matrix.posSemidef_vecMulVec_self_star (WithLp.ofLp ψ)) R T
 
 /-- Discarding part of a region cannot increase its mutual information with
 a disjoint regional system. The statement uses the actual reduced density-matrix

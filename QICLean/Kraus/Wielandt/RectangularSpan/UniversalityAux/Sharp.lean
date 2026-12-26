@@ -90,15 +90,6 @@ theorem rank_pow_D_add_dimV0 (K : ι → Matrix (Fin D) (Fin D) ℂ)
   convert finrank_range_pow_nilpIndex_add f using 1
   simp [Fintype.card_fin]
 
-/-- Eigenvector in range of `toLin' ((K i₀)^r)`. -/
-theorem eigenvector_mem_range_toLin_pow_nilpIndex
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (i₀ : ι)
-    {φ : Fin D → ℂ} {μ : ℂ} (hμ : μ ≠ 0)
-    (heig : K i₀ *ᵥ φ = μ • φ) :
-    φ ∈ LinearMap.range (toLin'
-      ((K i₀) ^ nilpIndex (toLin' (K i₀)))) :=
-  eigenvector_mem_range_toLin_pow' K i₀ _ hμ heig
-
 /-- **Direct route via nilpIndex**: rank-one in `wordSpan K (r + n)`.
 
 Given rectSpan stabilization at the nilpIndex power, places the
@@ -118,15 +109,14 @@ theorem vecMulVec_eigenvector_mem_wordSpan_nilpIndex
   intro ψ
   have hφ : φ ∈ LinearMap.range
       (toLin' ((K i₀) ^ r)) :=
-    eigenvector_mem_range_toLin_pow_nilpIndex
-      K i₀ hμ heig
+    eigenvector_mem_range_toLin_pow K i₀ _ hμ heig
   have hmem : vecMulVec φ ψ ∈
       rectSpan ((K i₀) ^ r) K n := by
     rw [hstab]
     exact vecMulVec_mem_range_mulLeft_of_mem_range_toLin
       _ hφ ψ
   exact rectSpan_le_wordSpan K ((K i₀) ^ r)
-    (pow_mem_wordSpan' K i₀ r) hmem
+    (pow_mem_wordSpan K i₀ r) hmem
 
 /-- **Sharp bound**: `D * rank((K i₀)^D) + r ≤ D² - D + 1`
 when `K i₀` is not invertible. -/

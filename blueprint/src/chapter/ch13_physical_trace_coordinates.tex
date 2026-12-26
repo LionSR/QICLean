@@ -1,10 +1,16 @@
 \section{Partial traces in orthonormal coordinates}
 \label{ch:physical_trace_coordinates}
 
+\begin{tntensors}
+    \tndeclare{U,V}{gate, blue}
+    \tndeclare{U^\dagger,V^\dagger}{gate, blue}
+    \tndeclare{M}{gate, orange, wide=2}
+\end{tntensors}
+
 We record the coordinate and integrability facts used to estimate physical
 output operators in \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS},
-\texttt{04-compression.tex}, lines 383--549. The matrices need not be positive
-or self-adjoint. All norms denoted by $\|\cdot\|_1$ are trace norms.
+\texttt{04-compression.tex}, lines 383--549. The norms $\|\cdot\|_1$ are trace
+norms.
 
 \begin{theorem}[Isometric coordinates and the reduced trace norm]
     \label{thm:physical_trace_isometries}
@@ -14,19 +20,17 @@ or self-adjoint. All norms denoted by $\|\cdot\|_1$ are trace norms.
     $U:\C^X\to\C^Y$ and $V:\C^D\to\C^E$ satisfy
     $U^{\dagger}U=I$ and $V^{\dagger}V=I$.
     Every matrix $M$ on $\C^X\otimes\C^D$ satisfies
-    \begin{align}
-        \bigl\|\operatorname{tr}_{E}
-        ((U\otimes V)M(U\otimes V)^{\dagger})\bigr\|_1
-         & =\|\operatorname{tr}_{D}M\|_1.
-        \label{eq:physical_trace_isometries}
-    \end{align}
-    Neither isometry is required to be onto.
+    \begin{tnmath}
+        \begin{equation} \left\lVert\;\tn[trace=y_2]{ U & V \\ M & \\ U^\dagger & V^\dagger }\;\right\rVert_1 = \left\lVert\;\tn[trace=y_2]{ M & }\;\right\rVert_1\,. \label{eq:physical_trace_isometries} \end{equation}
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
-    The partial trace on the left equals
-    $U(\operatorname{tr}_{D}M)U^{\dagger}$ because
-    $V^{\dagger}V=I$. Left and right multiplication by isometries preserve
+    The isometry $V$ moves around the loop:
+    \begin{tnmath}
+        \[ \tn[trace=y_2]{ U & V \\ M & \\ U^\dagger & V^\dagger } = \tn[trace=y_2]{ U & | \\ M & \\ U^\dagger & V^\dagger \\ | & V } \by{$V^\dagger V=I$} \tn{ U & & \\ | & \cap & \\ M & & | \\ | & \cup & \\ U^\dagger & & }\,. \]
+    \end{tnmath}
+    Left and right multiplication by isometries preserve
     the nonzero singular values, giving (\ref{eq:physical_trace_isometries}).
 \end{proof}
 
@@ -75,7 +79,10 @@ or self-adjoint. All norms denoted by $\|\cdot\|_1$ are trace norms.
     \leanok
     Let $M$ have rows indexed by $X\times I$ and columns indexed by
     $Y\times J$, where $X,Y$ are finite. Put
-    $(M_{xy})_{ij}=M_{(x,i),(y,j)}$. Then
+    \begin{tnmath}
+        \[ M_{xy} = \tn[up={I}, down={J}]{ \langle x| & | \\ M & \\ |y\rangle & | }\,. \]
+    \end{tnmath}
+    Then
     \begin{align}
         M=\sum_{x\in X}\sum_{y\in Y}|x\rangle\langle y|\otimes M_{xy}.
         \label{eq:physical_trace_block_reconstruction}
@@ -85,11 +92,11 @@ or self-adjoint. All norms denoted by $\|\cdot\|_1$ are trace norms.
         \|M\|_1\leq\sum_{x\in X}\sum_{y\in Y}\|M_{xy}\|_1.
         \label{eq:physical_trace_block_bound}
     \end{align}
-    No factor depending on the dimensions of the blocks appears.
 \end{theorem}
 
 \begin{proof}\leanok
-    At entry $((x,i),(y,j))$, all matrix-unit summands except $(x,y)$ vanish.
+    Insert $I=\sum_x|x\rangle\langle x|$ and $I=\sum_y|y\rangle\langle y|$
+    on the first wire above and below $M$.
     For the inequality, apply the triangle inequality to
     (\ref{eq:physical_trace_block_reconstruction}) and use
     $\||x\rangle\langle y|\otimes N\|_1=\|N\|_1$.
@@ -101,17 +108,14 @@ or self-adjoint. All norms denoted by $\|\cdot\|_1$ are trace norms.
     \leanok
     Let $X,Y$ be arbitrary index sets, let $D$ be finite, and let $M$ be
     a matrix with rows and columns indexed by $(X\times Y)\times D$.
-    Fix $x,x'\in X$. Taking the $(x,x')$ block after tracing out $D$
-    gives the same matrix as first taking that block and then tracing out $D$:
-    \begin{align}
-        (\operatorname{tr}_D M)_{xx'}
-         & =\operatorname{tr}_D(M_{xx'}).
-    \end{align}
+    For $x,x'\in X$,
+    \begin{tnmath}
+        \[ (\operatorname{tr}_D M)_{xx'} = \tn[trace=y_3, up={Y}, down={Y}]{ \langle x| & | & | \\ M : wide=3 & & \\ |x'\rangle & | & | } = \operatorname{tr}_D(M_{xx'})\,. \]
+    \end{tnmath}
 \end{theorem}
 
 \begin{proof}\leanok
-    Both sides have entry
-    $\sum_{d\in D}M_{((x,y),d),((x',y'),d)}$ at $(y,y')$.
+    The two operations act on different wires.
 \end{proof}
 
 \begin{theorem}[An averaged block bound]
@@ -130,8 +134,7 @@ or self-adjoint. All norms denoted by $\|\cdot\|_1$ are trace norms.
         \label{eq:physical_trace_integral_blocks}
     \end{align}
     Here the Bochner integral is assigned the value zero when its integrand
-    is not integrable. The assertion does not itself imply integrability
-    of the full trace norm.
+    is not integrable.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -153,7 +156,6 @@ or self-adjoint. All norms denoted by $\|\cdot\|_1$ are trace norms.
     $i,j\in J$. Then
     $\omega\mapsto\|\sum_jz_j(\omega)A_j\|_1$ is integrable.
     In particular, it is enough that each $z_j$ belongs to $L^2(\mu)$.
-    No independence or prescribed covariance is assumed.
 \end{theorem}
 
 \begin{proof}\leanok

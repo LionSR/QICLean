@@ -1,6 +1,13 @@
 \section{The selected Bell projection in exterior-site coordinates}
 \label{sec:schmidt_bell_site_pin}
 
+\begin{tntensors}
+    \tndeclare{\Omega,\beta,\chi}{state, green, wide=2}
+    \tndeclare{\bar\beta}{state, green, wide=2, down}
+    \tndeclare{J^*}{gate, yellow}
+    \tndeclare{\Pi_\lambda}{gate, orange}
+\end{tntensors}
+
 Let $V$ be finite, let $D_v$ be finite coordinate sets, and fix $X\subseteq V$.
 Write $A=\prod_{v\in X}D_v$ and $B=\prod_{v\notin X}D_v$.
 For $E\subseteq A$, put $d=|E|$ and let $\iota:E\to\{0,\ldots,d-1\}$
@@ -17,11 +24,14 @@ Denote their configuration set by $\widehat B$.
     \begin{align*}
         e_k:(A\times E)^k\times\widehat B^k
         &\longrightarrow (A\times\{0,\ldots,d-1\})^k
-        \times\bigl(\{0,\ldots,d-1\}^k\times B^k\bigr),\\
-        e_k((a_j,i_j)_j,(x_j)_j)
-        &=((a_j,\iota(i_j))_j,((x_j(r))_j,((x_j(v))_{v\notin X})_j)).
+        \times\bigl(\{0,\ldots,d-1\}^k\times B^k\bigr),
     \end{align*}
-    Let $U_k f=f\circ e_k$ be the induced unitary between coordinate spaces.
+    which applies $\iota$ to every selected index and collects the coordinates at $r$
+    and those in $X^c$, each in the order of the copies. Let $U_k f=f\circ e_k$ be the
+    induced unitary between coordinate spaces. With $C$ for the register of $E$, $e_2$ is
+    \begin{tnmath}
+        \[ \tn[up={A,C,A,C,R,R,B,B}, down={A,C,A,C,R,B,R,B}]{ | & | & | & | & | & \times & & | }\,. \]
+    \end{tnmath}
 \end{definition}
 
 Fix $\Omega\in\ell^2(A\times B)$ and use its left marginal to define the
@@ -30,7 +40,7 @@ $\chi_E\in\ell^2(E\times B)$.
 Write $\beta_d(a,s)=\beta_E(a,\iota^{-1}(s))$ and
 $\chi_d(s,b)=\chi_E(\iota^{-1}(s),b)$.
 These definitions use the zero-inverse convention when the selected mass
-vanishes; the coordinate identities below require no normalization.
+vanishes.
 
 \begin{theorem}[The Bell and auxiliary projections after collecting the exterior sites]
     \label{thm:schmidt_bell_site_projections}
@@ -81,7 +91,7 @@ vanishes; the coordinate identities below require no normalization.
     $\iota^{-1}\iota$ in every left auxiliary coordinate.
 \end{proof}
 
-\begin{theorem}[The Bell identity on the actual exterior sites]
+\begin{theorem}[The Bell identity on the exterior sites]
     \label{thm:schmidt_bell_site_pin}
     \lean{ManyBody.selectedBellProjection_replicaPrevector_site}
     \leanok
@@ -103,6 +113,14 @@ vanishes; the coordinate identities below require no normalization.
 \begin{proof}
     \leanok
     \uses{thm:schmidt_bell_prevector_pin,thm:schmidt_bell_site_projections,thm:schmidt_bell_site_post}
+    For one copy, the selected Bell identity joins the wire of $B$ to that
+    of $R$. With $\Omega$ on $B$ and $A$, the vector
+    $u=d^{-1/2}\sum_s|s\rangle|s\rangle$ on $C$ and $R$, and the selected
+    spectral isometry $J$ in $\beta=d^{-1/2}\sum_s(J|s\rangle)\otimes|s\rangle$,
+    \begin{tnmath}
+        \[ \tn[up={B,A,C,R}]{ | & \beta & & | \\ | & \bar\beta & & | \\ \Omega & & u : state, orange, wide=2 & } = \frac1d\;\tn[up={B,A,C,R}]{ | & \beta & & | \\ | & \cap & & | \\ | & J^* & | & | \\ \Omega & & \cup & } = \frac1d\;\tn[up={B,A,C,R}]{ | & \beta & & | \\ | & & & J^* \\ \Omega : wide=4, up_{2,3}=none & & & } = \frac{\sqrt z}d\;\tn[up={B,A,C,R}]{ | & \beta & & | \\ \chi : wide=4, up_{2,3}=none & & & }\,. \]
+    \end{tnmath}
+    The projection $\Pi_\lambda$ acts on the $k$ copies of $R$ only.
     Apply $U_k$ to the selected Bell identity and substitute the two
     projection identities and the product-vector identity. The coordinate
     change preserves both the label and the scalar $(\sqrt z/d)^k$.

@@ -118,10 +118,6 @@ theorem le_abs_of_isSelfAdjoint {a : A} (ha : IsSelfAdjoint a) : a ≤ abs a := 
   rw [← sub_nonneg, abs_sub_self a ha]
   exact smul_nonneg (by norm_num) (negPart_nonneg a)
 
-/-- The square of a self-adjoint element is positive. -/
-theorem mul_self_nonneg_of_isSelfAdjoint {x : A} (hx : IsSelfAdjoint x) : 0 ≤ x * x := by
-  simpa [hx.star_eq] using star_mul_self_nonneg x
-
 /-- **Absolute values of nearby self-adjoint elements** (`03-quasilocal.tex`,
 lines 323–328): `‖|a| - |b|‖ ≤ √((‖a‖ + ‖b‖) ‖a - b‖)`. -/
 theorem norm_abs_sub_abs_le {a b : A} (ha : IsSelfAdjoint a) (hb : IsSelfAdjoint b) :
@@ -130,8 +126,8 @@ theorem norm_abs_sub_abs_le {a b : A} (ha : IsSelfAdjoint a) (hb : IsSelfAdjoint
     intro x hx
     rw [abs, hx.star_eq]
   rw [habs a ha, habs b hb]
-  refine (norm_sqrt_sub_sqrt_le (mul_self_nonneg_of_isSelfAdjoint ha)
-    (mul_self_nonneg_of_isSelfAdjoint hb)).trans ?_
+  refine (norm_sqrt_sub_sqrt_le ha.mul_self_nonneg
+    hb.mul_self_nonneg).trans ?_
   refine Real.sqrt_le_sqrt ?_
   have hdecomp : a * a - b * b = a * (a - b) + (a - b) * b := by
     rw [mul_sub, sub_mul]; abel
@@ -276,7 +272,6 @@ open scoped Matrix Kronecker ComplexOrder MatrixOrder BigOperators NNReal ENNRea
 
 open Matrix
 
-
 section
 
 variable {d D : ℕ}
@@ -292,21 +287,6 @@ variable {b : ℕ} {Dj : Fin b → ℕ}
 variable {ι : (j : Fin b) → Fin (Dj j) → Fin D}
 
 variable {Aj : (j : Fin b) → (Fin d → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)}
-
-open scoped Matrix.Norms.L2Operator in
-/-- **Hölder bound for positive parts.** For every matrix `B` and every positive semidefinite
-`P`, `‖(Bᴴ B)^{1/2} - P‖ ≤ ‖Bᴴ B - P²‖^{1/2}`: the bound `‖√a - √b‖ ≤ √‖a - b‖`
-(`CFC.norm_sqrt_sub_sqrt_le`; arXiv:2103.13367, Supplemental Material, eq. (26)) at `b = P²`. -/
-theorem Matrix.norm_polarPos_sub_le_sqrt {m n : Type*} [Fintype m] [Fintype n]
-    [DecidableEq n] (B : Matrix m n ℂ) {P : Matrix n n ℂ} (hP : P.PosSemidef) :
-    ‖Matrix.polarPos B - P‖ ≤ Real.sqrt ‖Bᴴ * B - P * P‖ := by
-  have hsq : CFC.sqrt (P * P) = P := CFC.sqrt_unique rfl hP.nonneg
-  have hnn : 0 ≤ P * P := by
-    have h := Matrix.posSemidef_conjTranspose_mul_self P
-    rw [hP.isHermitian.eq] at h
-    exact h.nonneg
-  have h := CFC.norm_sqrt_sub_sqrt_le (Matrix.posSemidef_conjTranspose_mul_self B).nonneg hnn
-  rwa [hsq] at h
 
 end
 

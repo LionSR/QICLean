@@ -19,7 +19,7 @@ import Mathlib.Analysis.Matrix.Order
 This file characterizes when the frame operator of a finite family of complex vectors is
 positive definite. The criterion is that the family spans the ambient coordinate space.
 
-Also includes the merged declarations for: Maximally mixed matrices.
+The module also treats: Maximally mixed matrices.
 -/
 
 @[expose] public section

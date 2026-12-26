@@ -99,7 +99,7 @@ variable {Aux : Type*} [Fintype Aux] [DecidableEq Aux]
 /-- Stretched-exponential localization errors of a positive contraction imply
 an explicit shell bound by the physical oscillations in its region. Source:
 area law, `eq:amplification-shell-oscillation`, lines 109–121. -/
-theorem norm_localRootChannelShell_le_exp_sum_siteOscillation [NeZero q]
+theorem norm_localRootChannelShell_le_exp_sum_siteOscillation
     (regions : ℕ → Finset ι) (hregions : Monotone regions)
     {k : Matrix (ι → Fin q) (ι → Fin q) ℂ} (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1)
     {C c α : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1)
@@ -120,7 +120,7 @@ theorem norm_localRootChannelShell_le_exp_sum_siteOscillation [NeZero q]
 coefficients, using only actual localization errors through the cutoff. Shells
 contribute precisely when their region contains the observed site. Source:
 area law, `eq:amplification-oscillation-increment`, lines 124–139. -/
-theorem siteOscillation_localRootChannel_le_exp [NeZero q]
+theorem siteOscillation_localRootChannel_le_exp
     (regions : ℕ → Finset ι) (hregions : Monotone regions)
     {k : Matrix (ι → Fin q) (ι → Fin q) ℂ} (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1)
     {C c α : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1)
@@ -156,16 +156,14 @@ namespace ManyBody
 variable {q : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 variable {Aux : Type*} [Fintype Aux] [DecidableEq Aux]
 
-open Classical in
 /-- The full component-supported root channel has an explicit finite
 stretched-exponential shell bound, with arbitrary finite spectators. Source:
 area law, `eq:amplification-oscillation-increment`, lines 124–139, using exact
 component stabilization. The cutoff need only contain the anchor component. -/
-theorem siteOscillation_spectatorRootChannel_le_exp_of_component_support [NeZero q]
+theorem siteOscillation_spectatorRootChannel_le_exp_of_component_support
     (G : SimpleGraph ι) (a : ι) {k : Matrix (ι → Fin q) (ι → Fin q) ℂ}
     (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1)
-    (hk : k ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-        (Finset.univ.filter fun x ↦ G.Reachable a x))
+    (hk : k ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (componentFinset G a))
     {C c α : ℝ} (hC : 0 ≤ C) (hc : 0 < c) (hα : 0 < α) (hα₁ : α ≤ 1)
     (n : ℕ) (hn : Finset.univ.sup (G.dist a) ≤ n)
     (hε : ∀ l ≤ n, ‖k - ManyBody.regionExpectation (ManyBody.graphBall G a l) k‖ ≤

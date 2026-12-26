@@ -374,7 +374,6 @@ theorem norm_phaseGap_le_integral (u : ℝ) :
         ∫ v in Ioi (0 : ℝ), R.sqrtRatio v) := by linarith
     exact le_of_mul_le_mul_left this hP
   · rw [← hP]
-    have : 0 ≤ |Real.sinh (Real.pi * u)| / Real.pi := by positivity
     positivity
 
 /-- **Phase-gap bound for a compression.**  If `⟨a₀, A⁻¹ a₀⟩ ≤ D²`, `⟨b₀, B b₀⟩ ≤ 1` and

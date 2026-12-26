@@ -40,9 +40,8 @@ gone; the ordered-product rule `MatrixEvolution.hasDerivAt_ordered_prod_of_commu
 
 ## Main results
 
-* `ManyBody.disjointProjectedPropagator_spec`,
-  `ManyBody.exists_disjoint_projected_propagator_approximation` — the ordered product
-  approximates the relative evolution of the sum.
+* `ManyBody.disjointProjectedPropagator_spec` — the ordered product approximates the relative
+  evolution of the sum.
 * `ManyBody.exists_supported_gaussian_integral_of_projection_bounds`,
   `ManyBody.exists_supported_gaussian_integral_graphNeighborhood` — supported Gaussian averaging
   from projection bounds (polynomial-PEPS Section 2, `eq:info-local-two-sided`, lines 513–562;
@@ -130,7 +129,7 @@ theorem disjointProjectedPropagator_spec {m : ℕ}
       (fun j s ↦ regionExpectation (K j) (heisenbergEvolution A s (B j))) s
       (fun j ↦ hUd j s) (fun j k hjk ↦
         commute_of_mem_supportedOperators_of_disjoint (hUsupport j s)
-          (regionExpectation_mem_supportedOperators (K k) _) (hK hjk))
+          (regionExpectation_mem_supportedOperators (K k) _) (hK hjk.ne))
   have hrelative (s : ℝ) :
       HasDerivAt (fun s ↦ Matrix.hermitianUnitaryPath A s *
         Matrix.hermitianUnitaryPath (A - ∑ j, B j) (-s))
@@ -157,32 +156,6 @@ theorem disjointProjectedPropagator_spec {m : ℕ}
         (List.ofFn fun j ↦ U j t).prod‖ := by
       rw [mul_sub, ← mul_assoc, SpectralFilter.hermitianUnitaryPath_mul_neg, one_mul]
     _ ≤ _ := hcompare
-
-
-/-- Evolutions of projected interaction-picture terms on disjoint regions whose ordered
-product approximates the relative evolution for the sum of the terms: the existence form
-of `disjointProjectedPropagator_spec`. Osborne, arXiv:quant-ph/0508031v2,
-equations (2)–(13); Huang, arXiv:1406.6355v6, Section 5.4. -/
-theorem exists_disjoint_projected_propagator_approximation {m : ℕ}
-    (K : Fin m → Finset V)
-    (hK : Pairwise fun j k ↦ Disjoint (K j) (K k))
-    {A : Matrix (Config X) (Config X) ℂ} (hA : A.IsHermitian)
-    (B : Fin m → Matrix (Config X) (Config X) ℂ)
-    (hB : ∀ j, (B j).IsHermitian) :
-    ∃ U : Fin m → ℝ → Matrix (Config X) (Config X) ℂ,
-      (∀ j, U j 0 = 1) ∧
-      (∀ j t, HasDerivAt (U j)
-        ((Complex.I • regionExpectation (K j) (heisenbergEvolution A t (B j))) * U j t) t) ∧
-      (∀ j t, U j t ∈ Matrix.unitaryGroup (Config X) ℂ) ∧
-      (∀ j t, U j t ∈ supportedOperators X (K j)) ∧
-      ∀ (t : ℝ) (ε : Fin m → ℝ),
-        (∀ j s, s ∈ Set.uIcc 0 t →
-          ‖heisenbergEvolution A s (B j) -
-            regionExpectation (K j) (heisenbergEvolution A s (B j))‖ ≤ ε j) →
-        ‖Matrix.hermitianUnitaryPath (A - ∑ j, B j) (-t) -
-            Matrix.hermitianUnitaryPath A (-t) *
-              (List.ofFn fun j ↦ U j t).prod‖ ≤ (∑ j, ε j) * |t| :=
-  ⟨disjointProjectedPropagator K hA B hB, disjointProjectedPropagator_spec K hK hA B hB⟩
 
 section SupportedGaussianIntegral
 
@@ -259,7 +232,7 @@ theorem exists_supported_gaussian_integral_of_projection_bounds
     refine (add_le_add (hobs t ht)
       (norm_mul_le_of_le
         (show ‖heisenbergEvolution H' t W‖ ≤ ‖W‖ from
-          (SpectralFilter.norm_hermitianUnitaryPath_conj hH' W t).le)
+          (SpectralFilter.norm_hermitianUnitaryPath_conj hH' hH' W t).le)
         ((norm_sub_rev (U t)
           (Matrix.hermitianUnitaryPath H' t * Matrix.hermitianUnitaryPath H (-t))).trans_le
             (hrelative t ht)))).trans ?_

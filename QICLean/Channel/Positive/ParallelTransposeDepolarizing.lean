@@ -64,7 +64,7 @@ theorem symmetricTransposeDepolarizing_tensor_apply (X : Joint) :
 /-- For trace-one positive semidefinite joint inputs the output is bounded
 below by the product of the one-copy floors and above by four times that
 floor. No product or separability hypothesis on the input is needed. -/
-theorem symmetricTransposeDepolarizing_tensor_order [NeZero a] [NeZero b]
+theorem symmetricTransposeDepolarizing_tensor_order
     {X : Joint} (hX : X.PosSemidef) (ht : X.trace = 1) :
     let Y : Joint := idTensorMap (symmetricTransposeDepolarizing b)
           (tensorMapId (symmetricTransposeDepolarizing a) X)
@@ -136,7 +136,7 @@ private theorem parallel_apply (X : Joint) :
   rfl
 
 /-- The parallel product is a completely positive trace-preserving map. -/
-theorem parallelSymmetricTransposeDepolarizing_isChannel [NeZero a] [NeZero b] :
+theorem parallelSymmetricTransposeDepolarizing_isChannel :
     IsChannel P := by
   let e : Fin a × Fin b ≃ Fin (a * b) := finProdFinEquiv
   exact isChannel_comp
@@ -147,7 +147,7 @@ theorem parallelSymmetricTransposeDepolarizing_isChannel [NeZero a] [NeZero b] :
     (equivReindexMap_isChannel e)
 
 /-- The order bounds for the parallel channel in the enumerated product basis. -/
-theorem parallelSymmetricTransposeDepolarizing_density_order [NeZero a] [NeZero b]
+theorem parallelSymmetricTransposeDepolarizing_density_order
     {A : Mat[a * b]} (hA : A ∈ densityMatrices (a * b)) :
     (qA * qB) • (1 : Mat[a * b]) ≤ P A ∧ P A ≤ (4 * (qA * qB)) • (1 : Mat[a * b]) := by
   let e : Fin a × Fin b ≃ Fin (a * b) := finProdFinEquiv

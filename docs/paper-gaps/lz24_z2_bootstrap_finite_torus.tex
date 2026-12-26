@@ -3,7 +3,9 @@
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{2em}
-\input{command}
+\input{./command}
+\providecommand{\gapnote}[2]{\par\noindent\textbf{Verdict:} #1 (#2).\par}
+\providecommand{\leanid}[1]{\textsf{\detokenize{#1}}}
 \title{The $\mathbb{Z}_2$ Wilson-loop bootstrap on a finite torus}
 \author{}
 \date{2026-12-26}
@@ -15,11 +17,14 @@ Li and Zhou bootstrap the $\mathbb{Z}_2$ lattice gauge theory with the Wilson-lo
 averages $W[\mathcal C]$ of closed paths of length at most $L_{\max}$ as unknowns
 (\href{https://arxiv.org/abs/2404.17071}{arXiv:2404.17071}, Sections~2.2 and~3.1).
 The constraints are the link-flip equations
-\[
+\begin{align}
   (1-2\chi_{\mathcal C}(\sigma_\ell))\,W[\mathcal C]
-  =\bigl\langle \sigma_{\mathcal C}\,e^{-2J\sigma_\ell w_\ell}\bigr\rangle ,
-  \qquad w_\ell=\sum_{|\nu|\ne\mu}\sigma_\nu(x+\mu)\sigma_\mu(x+\nu)\sigma_\nu(x),
-\]
+  &=\bigl\langle \sigma_{\mathcal C}\,e^{-2J\sigma_\ell w_\ell}\bigr\rangle,
+  \label{eq:lz24_flipeq}\\
+  w_\ell
+  &=\sum_{|\nu|\ne\mu}\sigma_\nu(x+\mu)\sigma_\mu(x+\nu)\sigma_\nu(x),
+  \label{eq:lz24_staple}
+\end{align}
 (equation \texttt{flipeq}, source line 381), square positivity of the matrices
 $\langle\mathcal W_i^*\mathcal W_j\rangle$ of Wilson lines with common end points
 (equation \texttt{sqmatrix}, line 459), and reflection positivity. In the conclusion

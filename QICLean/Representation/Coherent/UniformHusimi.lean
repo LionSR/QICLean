@@ -334,7 +334,7 @@ theorem norm_exchangeTrace_le {σ : Matrix (Fin k → Ω) (Fin k → Ω) ℂ} (h
   calc ‖reindex e e ((1 : Matrix (Fin k → Ω) (Fin k → Ω) ℂ) ⊗ₖ G)‖ *
         ‖permOp (copyPerm Ω (k + m)) π‖ ≤ ‖G‖ * 1 := by
         gcongr
-        · rw [l2_opNorm_reindex_equiv]
+        · rw [l2_opNorm_reindex]
           exact l2_opNorm_one_kronecker_le G
         · exact l2_opNorm_permOp_le _ _
     _ = ‖G‖ := mul_one _

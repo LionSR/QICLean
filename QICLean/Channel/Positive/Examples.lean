@@ -62,10 +62,12 @@ theorem reductionMap_apply (D : ℕ) (η : ℝ) (X : Matrix (Fin D) (Fin D) ℂ)
   rfl
 
 /-- The reduction map \(T_1(X)=\operatorname{tr}(X)I-X\) is positive. -/
-theorem reductionMap_one_isPositiveMap {D : ℕ} [NeZero D] :
+theorem reductionMap_one_isPositiveMap {D : ℕ} :
     IsPositiveMap (reductionMap D 1) := by
-  have : Nonempty (Fin D) := Fin.pos_iff_nonempty.mp (Nat.pos_of_ne_zero (NeZero.ne D))
   intro X hX
+  rcases isEmpty_or_nonempty (Fin D) with _ | _
+  · rw [Subsingleton.elim (reductionMap D 1 X) 0]
+    exact Matrix.PosSemidef.zero
   simpa [reductionMap] using
     (Matrix.PosSemidef.trace_smul_one_sub_self_posSemidef hX)
 

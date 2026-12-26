@@ -84,7 +84,7 @@ private theorem op_relabel_punitProd (Z : P → Type) [∀ p, Fintype (Z p)]
 /-- Reading the rows of a matrix along an equivalence does not increase its operator norm. -/
 private theorem norm_submatrix_rows_le {m n m' : Type*} [Fintype m] [Fintype n] [Fintype m']
     [DecidableEq n] (M : Matrix m n ℂ) (e : m' ≃ m) : ‖M.submatrix e id‖ ≤ ‖M‖ :=
-  l2_opNorm_reindex_le e.symm (Equiv.refl n) M
+  (l2_opNorm_reindex e.symm (Equiv.refl n) M).le
 
 /-- The difference of two reindexed matrices beside an identity factor is bounded by the difference
 of the matrices. -/
@@ -100,7 +100,7 @@ private theorem norm_reindex_one_kronecker_sub_le {a m n m' n' : Type*} [Finite 
         reindex e.symm f.symm ((1 : Matrix a a ℂ) ⊗ₖ U - (1 : Matrix a a ℂ) ⊗ₖ V) from rfl,
     show (1 : Matrix a a ℂ) ⊗ₖ U - (1 : Matrix a a ℂ) ⊗ₖ V = (1 : Matrix a a ℂ) ⊗ₖ (U - V) by
       ext; simp [mul_sub]]
-  exact (l2_opNorm_reindex_le _ _ _).trans (l2_opNorm_one_kronecker_le _)
+  exact (l2_opNorm_reindex _ _ _).le.trans (l2_opNorm_one_kronecker_le _)
 
 /-! ### The reference of an effect circuit -/
 
@@ -224,8 +224,8 @@ theorem norm_gate_sub_reference_le {r : ℕ} {S δ : ℝ} (hδ : 0 < δ) (D : Fi
   set N := reindex (Equiv.piCongrRight e).symm (Equiv.refl _)
     ((WeightedGate.prepGate m g.terms).op * gate (WeightedGate.toGate g.terms))
   have hN : ‖(gatePrepared hδ g hw hb).gate.eval - N‖ ≤ 2 * δ := by
-    refine le_trans (le_of_eq ?_) ((l2_opNorm_reindex_le (Equiv.piCongrRight e).symm
-      (Equiv.refl _) _).trans (gatePrepared_spec hδ g hw hb))
+    refine le_trans (le_of_eq ?_) ((l2_opNorm_reindex (Equiv.piCongrRight e).symm (Equiv.refl _)
+      _).le.trans (gatePrepared_spec hδ g hw hb))
     congr 1
     ext
     simp [N, e]
@@ -238,8 +238,8 @@ theorem norm_gate_sub_reference_le {r : ℕ} {S δ : ℝ} (hδ : 0 < δ) (D : Fi
   rw [hrep, href]
   refine (le_of_eq (congrArg norm (Matrix.mul_sub _ _ _).symm)).trans ?_
   refine (le_of_eq (congrArg norm (PartyCircuit.op_relabel_mul _ _ _))).trans ?_
-  refine (l2_opNorm_reindex_le (Equiv.piCongrRight (gateRelabelEquiv m g)).symm (Equiv.refl _)
-    _).trans ?_
+  refine (l2_opNorm_reindex (Equiv.piCongrRight (gateRelabelEquiv m g)).symm (Equiv.refl _)
+    _).le.trans ?_
   rw [placeBetween_sub]
   exact (norm_placeBetween_le _ _).trans hN
 
@@ -363,7 +363,7 @@ theorem toEuclideanLin_extendedReadout_prepMatrix {A Y : P → Type} [∀ p, Fin
 theorem norm_extendedReadout_le_one {A Y : P → Type} [∀ p, Fintype (A p)]
     [∀ p, DecidableEq (A p)] [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)]
     (K : Matrix (Phys × Env) (Config Y) ℂ) (hK : ‖K‖ ≤ 1) : ‖extendedReadout (A := A) K‖ ≤ 1 :=
-  (l2_opNorm_reindex_le _ _ _).trans ((l2_opNorm_kronecker_one_le K).trans hK)
+  (l2_opNorm_reindex _ _ _).le.trans ((l2_opNorm_kronecker_one_le K).trans hK)
 
 namespace EffectCircuit
 

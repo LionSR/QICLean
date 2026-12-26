@@ -11,6 +11,7 @@ public import QICLean.Channel.PartialTrace.MarginalPhaseSetup
 public import QICLean.Analysis.Resolvent.PhaseGap
 import Mathlib.Analysis.Matrix.PosDef
 import QICLean.Analysis.FunctionalCalculus.SpectralFunUnique
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The resolvent compression of a faithful state on three systems
@@ -28,8 +29,7 @@ builds the corresponding `Matrix.ResolventCompression`, using the eigenbases of 
 
 ## Main results
 
-* `Entropy.MarginalPhase.compression_opA_mulVec` — `A vec Y = vec (σ_f Y ρ⁻¹)`.
-* `Entropy.MarginalPhase.compression_V_mulVec` — `V vec Y = vec ((Y ρ_{xU}^{-1/2} ⊗ I_F) √ρ)`.
+* `Entropy.MarginalPhase.compression_phaseGap` — the phase gap of this compression.
 
 ## References
 

@@ -9,8 +9,10 @@ public import Mathlib.Analysis.MeanInequalities
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import QICLean.Init.EmptyIndex
 import Mathlib.Algebra.Order.Chebyshev
+import QICLean.Algebra.Matrix.MatrixAux
 import QICLean.Algebra.PerronFrobenius.RankOne
 import QICLean.Analysis.Order.DensityMatrix
+import QICLean.Algebra.Hermitian.EigenvalueTracePower
 
 /-!
 # Trace inequalities for positive semidefinite matrices
@@ -121,7 +123,7 @@ theorem PosSemidef.trace_sq_re_le_trace_re_sq
     rw [h]
     simp
   have htrace2 : (Matrix.trace (A ^ 2)).re = ∑ i, lam i ^ 2 := by
-    have h := hH.trace_sq_eq_sum_eigenvalues_sq
+    have h := hH.trace_pow_eq_sum_eigenvalues_pow 2
     change Matrix.trace (A ^ 2) = ∑ i, (lam i : ℂ) ^ 2 at h
     rw [h]
     rw [Complex.re_sum]
@@ -155,7 +157,7 @@ theorem IsHermitian.posSemidef_of_trace_re_nonneg_of_card_sub_one_mul_trace_sq_r
     rw [h]
     simp
   have htrace2 : (Matrix.trace (A ^ 2)).re = ∑ i, lam i ^ 2 := by
-    have h := hA.trace_sq_eq_sum_eigenvalues_sq
+    have h := hA.trace_pow_eq_sum_eigenvalues_pow 2
     change Matrix.trace (A ^ 2) = ∑ i, (lam i : ℂ) ^ 2 at h
     rw [h]
     rw [Complex.re_sum]

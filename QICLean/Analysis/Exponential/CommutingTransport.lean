@@ -9,6 +9,7 @@ public import QICLean.Analysis.Exponential.VectorVariance
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.Real.Pi.Bounds
 import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Analysis.Exponential.ProjectedEvolution
 import QICLean.Analysis.Exponential.UnitaryEvolution
 import QICLean.Analysis.Norm.ApproximateProjector
@@ -38,6 +39,9 @@ two regions of a spin system and to the even algebras of two regions of a fermio
 @[expose] public section
 
 open scoped InnerProductSpace Matrix.Norms.L2Operator
+
+open SpectralFilter (hermitianUnitaryPath_mem_unitary hermitianUnitaryPath_neg_mul
+  hermitianUnitaryPath_mul_neg)
 
 namespace Matrix
 
@@ -86,29 +90,12 @@ section Core
 
 variable {Ω : EuclideanSpace ℂ n}
 
-private theorem norm_apply_le {W : Matrix n n ℂ} (x : EuclideanSpace ℂ n) :
-    ‖T W x‖ ≤ ‖W‖ * ‖x‖ := (T W).le_opNorm x
-
 private theorem apply_mul (A B : Matrix n n ℂ) (x : EuclideanSpace ℂ n) :
     T (A * B) x = T A (T B x) := by rw [map_mul, mul_apply_eq_comp]
-
-private theorem inner_apply_left (A : Matrix n n ℂ) (x y : EuclideanSpace ℂ n) :
-    ⟪T A x, y⟫_ℂ = ⟪x, T Aᴴ y⟫_ℂ := by
-  rw [← star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint,
-    ContinuousLinearMap.adjoint_inner_right]
-
-private theorem unitary_path {A : Matrix n n ℂ} (hA : A.IsHermitian) (t : ℝ) :
-    e A t ∈ unitaryGroup n ℂ := SpectralFilter.hermitianUnitaryPath_mem_unitary hA t
 
 private theorem commute_path {A B : Matrix n n ℂ} (h : Commute A B) (s t : ℝ) :
     Commute (e A s) (e B t) :=
   (((h.smul_left Complex.I).smul_left s).smul_right Complex.I |>.smul_right t).exp
-
-private theorem path_neg_mul (A : Matrix n n ℂ) (t : ℝ) : e A (-t) * e A t = 1 := by
-  rw [← hermitianUnitaryPath_add, neg_add_cancel, hermitianUnitaryPath_zero]
-
-private theorem path_mul_neg (A : Matrix n n ℂ) (t : ℝ) : e A t * e A (-t) = 1 := by
-  rw [← hermitianUnitaryPath_add, add_neg_cancel, hermitianUnitaryPath_zero]
 
 /-- Matrix coefficients at unit vectors, as functions of the vectors. -/
 private theorem norm_inner_sub_inner_le (D : Matrix n n ℂ) {x x₀ y y₀ : EuclideanSpace ℂ n}
@@ -133,11 +120,12 @@ private theorem norm_path_sub_le {A Qm B : Matrix n n ℂ} (hm : Qm.IsHermitian)
   have h1 : e A (-t) = e Qm t * e B t * e (A + Qm + B) (-t) := by
     rw [add_assoc, hermitianUnitaryPath_add_of_commute _ _ (hAm.add_right hAB),
       (commute_path (hAm.add_right hAB) _ _).eq, ← hermitianUnitaryPath_add_of_commute _ _ hmB,
-      ← mul_assoc, path_mul_neg, one_mul]
+      ← mul_assoc, hermitianUnitaryPath_mul_neg, one_mul]
   have h2 : T (e A (-t)) Ω - c • T (e Qm t) (T (e B t) Ω) =
       T (e Qm t * e B t) (T (e (A + Qm + B) (-t)) Ω - c • Ω) := by
     rw [h1, apply_mul (_ * _), map_sub, map_smul, ← apply_mul (e Qm t) (e B t) Ω]
-  rwa [h2, norm_apply_of_mem_unitaryGroup (mul_mem (unitary_path hm t) (unitary_path hB t))]
+  rwa [h2, norm_apply_of_mem_unitaryGroup (mul_mem (hermitianUnitaryPath_mem_unitary hm t)
+    (hermitianUnitaryPath_mem_unitary hB t))]
 
 /-- **Transfer between the two sides.** Bachmann, Bols, De Roeck and Fraas, arXiv:1810.07351,
 Lemma `lem:tool`. -/
@@ -150,21 +138,23 @@ private theorem norm_transfer_le (hΩ : ‖Ω‖ = 1) {A Qm B A' B' D : Matrix n
     ‖⟪Ω, T (e A' t * D * e A (-t)) Ω⟫_ℂ - ⟪Ω, T (e B' (-t) * D * e B t) Ω⟫_ℂ‖ ≤
       ‖D‖ * (a + a') := by
   have hu {W : Matrix n n ℂ} (hW : W.IsHermitian) (s : ℝ) (x : EuclideanSpace ℂ n) :
-      ‖T (e W s) x‖ = ‖x‖ := norm_apply_of_mem_unitaryGroup (unitary_path hW s) x
+      ‖T (e W s) x‖ = ‖x‖ :=
+    norm_apply_of_mem_unitaryGroup (hermitianUnitaryPath_mem_unitary hW s) x
   have h1 := norm_inner_sub_inner_le D (hu hA _ Ω |>.trans hΩ).le
     (y₀ := c • T (e Qm t) (T (e B' t) Ω)) (by rw [norm_smul, hu hm, hu hB', hΩ, hc, mul_one])
     (norm_path_sub_le hm hB hAm hAB hmB h) (norm_path_sub_le hm hB' hAm' hAB' hmB' h')
   refine (congrArg norm ?_).trans_le h1
   congr 1
-  · rw [apply_mul, apply_mul, inner_apply_left, SpectralFilter.hermitianUnitaryPath_conjTranspose
-      hA', neg_neg]
+  · rw [apply_mul, apply_mul, inner_toEuclideanCLM_left,
+      SpectralFilter.hermitianUnitaryPath_conjTranspose hA', neg_neg]
   · have hcc : (starRingEnd ℂ) c * c = 1 := by
       rw [← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq, hc]; simp
     have hDm : e Qm (-t) * D * e Qm t = D := by
       have : Commute D (e Qm t) := ((hD.smul_right Complex.I).smul_right t).exp_right
-      rw [mul_assoc, this.eq, ← mul_assoc, path_neg_mul, one_mul]
-    rw [inner_smul_left, map_smul, inner_smul_right, ← mul_assoc, hcc, one_mul, inner_apply_left,
-      SpectralFilter.hermitianUnitaryPath_conjTranspose hm, inner_apply_left,
+      rw [mul_assoc, this.eq, ← mul_assoc, hermitianUnitaryPath_neg_mul, one_mul]
+    rw [inner_smul_left, map_smul, inner_smul_right, ← mul_assoc, hcc, one_mul,
+      inner_toEuclideanCLM_left, SpectralFilter.hermitianUnitaryPath_conjTranspose hm,
+      inner_toEuclideanCLM_left,
       SpectralFilter.hermitianUnitaryPath_conjTranspose hB', ← apply_mul D, ← apply_mul (e Qm (-t)),
       ← mul_assoc, hDm, ← apply_mul, ← apply_mul]
 
@@ -244,8 +234,8 @@ private theorem hasDerivAt_inner_path (Ω : EuclideanSpace ℂ n) (A A' : Matrix
   have h2 := (LinearMap.toContinuousLinearMap φ).hasFDerivAt.comp_hasDerivAt t h1
   have h3 : (Complex.I • (e A' t * (A' - A) * e A' (-t))) * (e A' t * e A (-t)) =
       Complex.I • (e A' t * (A' - A) * e A (-t)) := by
-    rw [smul_mul_assoc, mul_assoc (e A' t * (A' - A)), ← mul_assoc (e A' (-t)), path_neg_mul,
-      one_mul]
+    rw [smul_mul_assoc, mul_assoc (e A' t * (A' - A)), ← mul_assoc (e A' (-t)),
+      hermitianUnitaryPath_neg_mul, one_mul]
   have h4 : φ (Complex.I • (e A' t * (A' - A) * e A (-t))) =
       Complex.I * ⟪Ω, T (e A' t * (A' - A) * e A (-t)) Ω⟫_ℂ := by
     change ⟪Ω, T _ Ω⟫_ℂ = _
@@ -274,7 +264,8 @@ private theorem norm_path_conj_apply_sub_le {U P : Matrix n n ℂ} (hU : U ∈ u
   have h6 := norm_add_le (u • (T (e P t) Ω - c • Ω))
     (T (e P t) (T U Ω - u • Ω) - c • (T U Ω - u • Ω))
   have h7 := norm_sub_le (T (e P t) (T U Ω - u • Ω)) (c • (T U Ω - u • Ω))
-  rw [norm_apply_of_mem_unitaryGroup (unitary_path hP t), norm_smul, hc, one_mul] at h7
+  rw [norm_apply_of_mem_unitaryGroup (hermitianUnitaryPath_mem_unitary hP t), norm_smul, hc,
+    one_mul] at h7
   rw [norm_smul, hu1, one_mul] at h6
   linarith
 
@@ -295,8 +286,8 @@ private theorem norm_inner_groupCommutator_sub_one_le (hΩ : ‖Ω‖ = 1) {U W 
       ⟪T Wᴴ (T U Ω), T U (T Wᴴ Ω) - T Wᴴ (T U Ω)⟫_ℂ := by
     have h2 : ⟪T Wᴴ (T U Ω), T Wᴴ (T U Ω)⟫_ℂ = 1 := by
       rw [inner_self_eq_norm_sq_to_K, ha1]; simp
-    rw [inner_sub_right, h2, inner_apply_left, conjTranspose_conjTranspose, inner_apply_left,
-      ← apply_mul, ← apply_mul, ← apply_mul, mul_assoc, mul_assoc]
+    rw [inner_sub_right, h2, inner_toEuclideanCLM_left, conjTranspose_conjTranspose,
+      inner_toEuclideanCLM_left, ← apply_mul, ← apply_mul, ← apply_mul, mul_assoc, mul_assoc]
   have h2 : T U (T Wᴴ Ω) - T Wᴴ (T U Ω) = (T U (T Wᴴ Ω - w • Ω) + w • (T U Ω - u • Ω)) -
       (T Wᴴ (T U Ω - u • Ω) + u • (T Wᴴ Ω - w • Ω)) := by
     simp only [map_sub, map_smul]
@@ -346,7 +337,7 @@ theorem norm_path_two_pi_sub_le {𝓐 𝓑 : StarSubalgebra ℂ (Matrix n n ℂ)
   have hYH : (Q₂ + T₂).IsHermitian := hQ₂H.add hT₂H
   set E := e (Q₁ + T₁) s
   set F := e (Q₂ + T₂) s
-  have hEu : E ∈ unitaryGroup n ℂ := unitary_path (hQ₁H.add hT₁H) s
+  have hEu : E ∈ unitaryGroup n ℂ := hermitianUnitaryPath_mem_unitary (hQ₁H.add hT₁H) s
   have hE : ‖E - 1‖ ≤ εc := by
     rwa [show Q₁ + Qm + Q₂ + T₁ = Q₁ + T₁ + Qm + Q₂ by abel, hsum hX hQ₂, hQ₂i, mul_one] at hc
   have hEF : ‖E * F - 1‖ ≤ s * εT := by
@@ -370,7 +361,7 @@ theorem norm_path_two_pi_sub_le {𝓐 𝓑 : StarSubalgebra ℂ (Matrix n n ℂ)
   have h1 : ‖e A' s - e A' s * F‖ ≤ s * εT + εc := by
     rw [← norm_neg, neg_sub, show e A' s * F - e A' s = e A' s * (F - 1) by noncomm_ring]
     exact (norm_mul_le _ _).trans ((mul_le_of_le_one_left (norm_nonneg _)
-      (CStarRing.norm_le_one_of_mem_unitary (unitary_path hAH' s))).trans hF)
+      (CStarRing.norm_le_one_of_mem_unitary (hermitianUnitaryPath_mem_unitary hAH' s))).trans hF)
   have h2 : ‖e A' s * F - Uᴴ * W * U‖ ≤ s * (εT + εU) := by
     have h3 : Uᴴ * W * U = e (Uᴴ * (A + Qm + Q₂) * U) s := by
       rw [hermitianUnitaryPath_conjTranspose_mul_mul hU, hsum hA hQ₂, hQ₂i, mul_one]
@@ -398,7 +389,7 @@ private theorem norm_inner_sub_inner_transport_le (hΩ : ‖Ω‖ = 1) {U T₁ K
       rw [map_smul, inner_smul_left, inner_smul_right, ← mul_assoc,
         ← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq, hu1]
       simp
-    rw [h2, inner_apply_left, ← apply_mul, ← apply_mul]
+    rw [h2, inner_toEuclideanCLM_left, ← apply_mul, ← apply_mul]
     simp only [map_sub, map_add, _root_.sub_apply, _root_.add_apply, inner_sub_right,
       inner_add_right]
     ring
@@ -422,8 +413,7 @@ private theorem exists_int_abs_sub_le_of_errors {M εT εc εU ν κ ζ δ x d :
   set s : ℝ := 2 * Real.pi with hs
   have hs0 : 0 ≤ s := by positivity
   have hrζ : 0 ≤ √ζ := Real.sqrt_nonneg ζ
-  set σ := εT + εc + εU + ν + κ + √ζ with hσ
-  have hσ0 : 0 ≤ σ := by positivity
+  set σ := εT + εc + εU + ν + κ + √ζ
   have hMσ : 0 ≤ M * σ := by positivity
   rcases le_or_gt σ 1 with hσ1 | hσ1
   · refine ⟨m, ?_⟩
@@ -495,7 +485,7 @@ theorem exists_int_norm_inner_transport_sub_le {𝓐 𝓑 : StarSubalgebra ℂ (
   have hM : 0 ≤ M := (norm_nonneg _).trans hMT
   have hn : ‖(1 : Matrix n n ℂ)‖ = 1 := by
     refine le_antisymm (CStarRing.norm_le_one_of_mem_unitary (one_mem _)) ?_
-    simpa [hΩ] using norm_apply_le (W := (1 : Matrix n n ℂ)) Ω
+    simpa [hΩ] using norm_toEuclideanCLM_apply_le (1 : Matrix n n ℂ) Ω
   have hζ : 0 ≤ ζ := by
     have := (norm_nonneg _).trans (hclus 1 (one_mem _) 1 (one_mem _))
     rwa [hn, mul_one, mul_one] at this
@@ -519,7 +509,8 @@ theorem exists_int_norm_inner_transport_sub_le {𝓐 𝓑 : StarSubalgebra ℂ (
   have hPH : (A + Qm + B).IsHermitian := (hAH.add hQmH).add hBH
   have hPH' : (A' + Qm + B').IsHermitian := (hAH'.add hQmH).add hBH'
   have hun {W : Matrix n n ℂ} (hW : W.IsHermitian) (t : ℝ) (x : EuclideanSpace ℂ n) :
-      ‖T (e W t) x‖ = ‖x‖ := norm_apply_of_mem_unitaryGroup (unitary_path hW t) x
+      ‖T (e W t) x‖ = ‖x‖ :=
+    norm_apply_of_mem_unitaryGroup (hermitianUnitaryPath_mem_unitary hW t) x
   -- `Ω` is an approximate eigenvector of the exponentials of both charges
   rw [show Q₁ + Qm + Q₂ - K₁ - K₂ = A + Qm + B by rw [hAdef, hBdef]; abel] at hK
   set l : ℝ := (⟪Ω, T (A + Qm + B) Ω⟫_ℂ).re with hl
@@ -543,11 +534,11 @@ theorem exists_int_norm_inner_transport_sub_le {𝓐 𝓑 : StarSubalgebra ℂ (
   have hP' (t : ℝ) (ht : |t| ≤ s) :
       ‖T (e (A' + Qm + B') t) Ω - Complex.exp (t * l * Complex.I) • Ω‖ ≤
         s * (εT + εU + εU) + (s * κ + 4 * ν) := by
-    set c := Complex.exp (t * l * Complex.I) with hcdef
+    set c := Complex.exp (t * l * Complex.I)
     have h1 : ‖T (e (A' + Qm + B') t) Ω - T (e (Uᴴ * (A + Qm + B) * U) t) Ω‖ ≤
         s * (εT + εU + εU) := by
       rw [← _root_.sub_apply, ← map_sub]
-      refine (norm_apply_le Ω).trans ?_
+      refine (norm_toEuclideanCLM_apply_le _ Ω).trans ?_
       rw [hΩ, mul_one, mul_comm s]
       refine (norm_hermitianUnitaryPath_sub_le hPH'
         (isHermitian_conjTranspose_mul_mul U hPH) t).trans ?_
@@ -581,7 +572,7 @@ theorem exists_int_norm_inner_transport_sub_le {𝓐 𝓑 : StarSubalgebra ℂ (
     have hZ : e B' (-t) * e B t ∈ 𝓑 :=
       mul_mem (hermitianUnitaryPath_mem 𝓑 hB' _) (hermitianUnitaryPath_mem 𝓑 hB _)
     have hZ1 : ‖e B' (-t) * e B t‖ ≤ 1 := CStarRing.norm_le_one_of_mem_unitary
-      (mul_mem (unitary_path hBH' _) (unitary_path hBH _))
+      (mul_mem (hermitianUnitaryPath_mem_unitary hBH' _) (hermitianUnitaryPath_mem_unitary hBH _))
     have h3 : ‖⟪Ω, T (e B' (-t) * D * e B t) Ω⟫_ℂ -
         ⟪Ω, T D Ω⟫_ℂ * ⟪Ω, T (e B' (-t) * 1 * e B t) Ω⟫_ℂ‖ ≤ ζ * ‖D‖ := by
       rw [← (hcomm D hD _ (hermitianUnitaryPath_mem 𝓑 hB' (-t))).eq, mul_assoc, mul_one]
@@ -601,7 +592,7 @@ theorem exists_int_norm_inner_transport_sub_le {𝓐 𝓑 : StarSubalgebra ℂ (
   set η : ℝ := s * κ + √(2 * ζ) with hη
   have hη0 : 0 ≤ η := by positivity
   set W := e A s with hWdef
-  have hW : W ∈ unitaryGroup n ℂ := unitary_path hAH s
+  have hW : W ∈ unitaryGroup n ℂ := hermitianUnitaryPath_mem_unitary hAH s
   have hWs : Wᴴ ∈ unitaryGroup n ℂ := Unitary.star_mem hW
   have hWvar : vectorVariance Ω W ≤ η ^ 2 := by
     have h1 : W * e B s = e (A + Qm + B) s := by
@@ -609,10 +600,10 @@ theorem exists_int_norm_inner_transport_sub_le {𝓐 𝓑 : StarSubalgebra ℂ (
         ((hcomm A hA B hB).add_left (hm₂ B hB)), hermitianUnitaryPath_add_of_commute _ _
         (hm₁ A hA), hQmi, mul_one]
     have hBs : e B s ∈ 𝓑 := hermitianUnitaryPath_mem 𝓑 hB s
-    have h2 := vectorVariance_left_le_of_mul hΩ hW (unitary_path hBH s)
+    have h2 := vectorVariance_left_le_of_mul hΩ hW (hermitianUnitaryPath_mem_unitary hBH s)
       ((hclus W (hermitianUnitaryPath_mem 𝓐 hA s) _ hBs).trans (mul_le_of_le_one_right hζ
         ((mul_le_of_le_one_left (norm_nonneg _) (CStarRing.norm_le_one_of_mem_unitary hW)).trans
-          (CStarRing.norm_le_one_of_mem_unitary (unitary_path hBH s)))))
+          (CStarRing.norm_le_one_of_mem_unitary (hermitianUnitaryPath_mem_unitary hBH s)))))
     have h3 : vectorVariance Ω (W * e B s) ≤ (s * κ) ^ 2 := by
       rw [h1]
       refine (vectorVariance_le hΩ _ (Complex.exp (s * l * Complex.I))).trans ?_
@@ -624,7 +615,7 @@ theorem exists_int_norm_inner_transport_sub_le {𝓐 𝓑 : StarSubalgebra ℂ (
     nlinarith
   have hWvar' : vectorVariance Ω Wᴴ ≤ η ^ 2 := by
     have h1 : ‖⟪Ω, T Wᴴ Ω⟫_ℂ‖ = ‖⟪Ω, T W Ω⟫_ℂ‖ := by
-      rw [← inner_apply_left, ← inner_conj_symm, RCLike.norm_conj]
+      rw [← inner_toEuclideanCLM_left, ← inner_conj_symm, RCLike.norm_conj]
     rwa [vectorVariance_eq_of_mem_unitaryGroup hΩ hWs, h1,
       ← vectorVariance_eq_of_mem_unitaryGroup hΩ hW]
   -- the phase at `2π`
@@ -650,8 +641,7 @@ theorem exists_int_norm_inner_transport_sub_le {𝓐 𝓑 : StarSubalgebra ℂ (
     rw [hdreal, hD3]
     exact norm_inner_sub_inner_transport_le hΩ hU hu1 hν hu hU₁ hMK
   have hDnorm : ‖D‖ ≤ 3 * M + εU := by
-    have h1 : D = T₁ + K₁ - Uᴴ * K₁ * U + (Uᴴ * K₁ * U - K₁') := by
-      rw [hDdef, hAdef, hAdef']; abel
+    have h1 : D = T₁ + K₁ - Uᴴ * K₁ * U + (Uᴴ * K₁ * U - K₁') := by rw [hD3]; abel
     have h2 : ‖Uᴴ * K₁ * U‖ ≤ M :=
       (norm_mul_le _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
         (CStarRing.norm_le_one_of_mem_unitary hU)).trans ((norm_mul_le _ _).trans

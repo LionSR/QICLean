@@ -37,7 +37,7 @@ buffer width `m` is arbitrary.
 
 * `ManyBody.cutLeftSupports`, `ManyBody.cutBufferSupports`, `ManyBody.cutRightSupports` — the
   three classes of supports. The parts `H_L`, `H_B`, `H_R` are the partial Hamiltonians
-  `ManyBody.Interaction.partialHamiltonian` of these classes.
+  `ManyBody.LocalInteraction.partialHamiltonian` of these classes.
 
 ## Main results
 
@@ -125,12 +125,9 @@ theorem subset_window_of_mem_cutBufferSupports {j m : ℕ} {X : ChainSupport L R
   obtain ⟨y, hyX, hy⟩ := Finset.not_subset.mp hR
   rw [mem_interval] at hx hy
   intro z hz
-  have hzy := X.property.2 z hz y hyX
-  have hxz := X.property.2 x hxX z hz
   have hyz := X.property.2 y hyX z hz
   have hzx := X.property.2 z hz x hxX
   rw [mem_interval]
-  have := y.isLt
   omega
 
 /-- There are at most `2 (m + R) 2^{2R+1}` buffer supports, linearly many in the buffer
@@ -260,7 +257,7 @@ theorem ChainInteraction.norm_partialHamiltonian_cutBufferSupports_le (h : Chain
     (j m : ℕ) :
     ‖h.partialHamiltonian (cutBufferSupports L R j m)‖ ≤
       (2 * (m + R) * 2 ^ (2 * R + 1) : ℕ) * J :=
-  (Interaction.norm_partialHamiltonian_le fun X _ ↦ hhJ X).trans
+  (LocalInteraction.norm_partialHamiltonian_le fun X _ ↦ hhJ X).trans
     (mul_le_mul_of_nonneg_right (by exact_mod_cast card_cutBufferSupports_le j m) hJ)
 
 /-- The centered buffer part has norm at most `4 (m + R) 2^{2R+1} J`.

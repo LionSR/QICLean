@@ -30,9 +30,8 @@ The proof is written from the paper; no Lean source was adapted.
 
 It also contains the following results.
 
-* `TensorPower.ReplicaTransport.transport_finite_family_explicit`,
-  `TensorPower.ReplicaTransport.transport_finite_family`: simultaneous transport for a finite
-  family.
+* `TensorPower.ReplicaTransport.transport_finite_family_explicit`: simultaneous transport for a
+  finite family.
 -/
 
 @[expose] public section
@@ -227,10 +226,13 @@ namespace TensorPower.ReplicaTransport
 
 -- The common errors are sums over the finite family.
 set_option linter.unusedFintypeInType false in
-/-- **Simultaneous finite-family transport at the named universal constants**: the
-conclusion of `transport_finite_family` (`06-transport.tex` lines 377--434) with threshold
-`transportThreshold = 1/8`, entropy constant `transportEntropyConst = 200000` and exponent
-`transportEntropyExponent = 2`, and energy constant `transportEnergyConst = 3 skewConst` and
+/-- **Simultaneous finite-family transport at the named universal constants**: the form of the
+area-law paper's Proposition 7.4 (`06-transport.tex` lines 377--434) for a finite, possibly
+empty, family of rounds, whose history and choice types may vary with the round. The common
+nonnegative errors and their logarithmic coefficient are chosen before the round, replica count,
+symmetric vector, interpolation parameter and energy eigenvalue. The threshold is
+`transportThreshold = 1/8`, the entropy constant `transportEntropyConst = 200000` and exponent
+`transportEntropyExponent = 2`, and the energy constant `transportEnergyConst = 3 skewConst` and
 exponent `transportEnergyExponent = 4`. -/
 theorem transport_finite_family_explicit :
     ∀ {V : Type u} [Fintype V] [DecidableEq V] (n : V → ℕ) [∀ v, NeZero (n v)]
@@ -315,52 +317,6 @@ theorem transport_finite_family_explicit :
         intervalIntegrable_const).sub intervalIntegrable_const
     exact (D j).integral_le_log_filteredNormSq_sub (hD j) ht (hcomm j k) hne hL hent
       h0 h01 h1
-
-/-- Simultaneous finite-family form of the area-law paper's Proposition 7.4
-(`06-transport.tex` lines 377--434). The same universal constants work for every finite
-family, whose history and choice types may vary with the round. The common nonnegative
-errors and their logarithmic coefficient are chosen before the round, replica count,
-nonzero symmetric vector, interpolation parameter and energy eigenvalue. Empty families
-are allowed. The integrated entropy estimate includes both endpoints. -/
-theorem transport_finite_family :
-    ∃ c₀ Cent eent Cen een : ℝ, 0 < c₀ ∧
-      ∀ {V : Type u} [Fintype V] [DecidableEq V] (n : V → ℕ) [∀ v, NeZero (n v)]
-        {K : ℕ} {J : Type*} [Fintype J] {H : J → Type*}
-        [∀ j, Fintype (H j)] [∀ j, DecidableEq (H j)] {C : (j : J) → H j → Type*}
-        [∀ j h, Fintype (C j h)] [∀ j h, DecidableEq (C j h)]
-        (D : ∀ j, TransportData V K (H j) (C j))
-        {ι : Type*} [Fintype ι] (E : EnergyTerms V n ι),
-        (∀ j, (D j).IsAdmissible) → (∀ i, 0 ≤ E.term i) → (∀ i, E.term i ≤ 1) →
-        (∀ i, ManyBody.IsSupportedOn (E.term i) (E.support i)) →
-        (∀ j, (D j).SupportCompatible E) →
-        ∀ {a ℓ : ℝ}, 0 < a → 1 ≤ ℓ → a * ℓ ≤ c₀ →
-        (∀ j k, (D j).CrossBandCommute n (a / 2) k) →
-        (∀ j h c g, logDim n ((D j).move h c g).subsystem ≤ ℓ) →
-        (∀ j i, ((D j).splitLeaves E i).Nonempty → logDim n (E.support i) ≤ ℓ) →
-        ∃ (β r : ℕ → ℝ) (Cβ : ℝ), 0 ≤ Cβ ∧
-          (∀ k, 0 ≤ β k) ∧ (∀ k, 0 ≤ r k) ∧
-          (∀ k, β k ≤ Cβ * Real.log (k + 2)) ∧ Tendsto r atTop (𝓝 0) ∧
-          ∀ (j : J) (k : ℕ) (pre : Config k (fun v => Fin (n v)) → ℂ),
-            pre ∈ symmetricSubspace k (fun v => Fin (n v)) → pre ≠ 0 →
-            (∀ p ∈ Ioo (0 : ℝ) 1,
-              HasDerivAt
-                (fun q => -Real.log
-                  (Transport.filteredNormSq ((D j).rootPath n (a / 2) k q) pre))
-                ((D j).exactDerivative n (a / 2) k pre p) p ∧
-              (k : ℝ) * a * (D j).entropyGain n (a / 2) k pre p -
-                  Cent * k * a * K * a ^ (1 / 4 : ℝ) * ℓ ^ eent - β k ≤
-                (D j).exactDerivative n (a / 2) k pre p ∧
-              ∀ E₀ : ℝ, E.replicaEnergy k *ᵥ pre = (E₀ : ℂ) • pre →
-                let v := Transport.filteredVector ((D j).rootPath n (a / 2) k p) pre
-                (star v ⬝ᵥ (E.replicaEnergy k *ᵥ v)).re ≤
-                  2 * E₀ + Cen * a ^ 2 * ℓ ^ een *
-                    (D j).energyError E (a / 2) k pre p + r k) ∧
-            ∀ p₀ p₁ : ℝ, 0 ≤ p₀ → p₀ ≤ p₁ → p₁ ≤ 1 →
-              ∫ p in p₀..p₁, ((k : ℝ) * a * (D j).entropyGain n (a / 2) k pre p -
-                  Cent * k * a * K * a ^ (1 / 4 : ℝ) * ℓ ^ eent - β k) ≤
-                Real.log (Transport.filteredNormSq ((D j).rootPath n (a / 2) k p₀) pre) -
-                  Real.log (Transport.filteredNormSq ((D j).rootPath n (a / 2) k p₁) pre) :=
-  ⟨_, _, _, _, _, transportThreshold_pos, transport_finite_family_explicit⟩
 
 end TensorPower.ReplicaTransport
 

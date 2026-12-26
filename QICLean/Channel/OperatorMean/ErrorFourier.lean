@@ -13,6 +13,7 @@ import QICLean.Analysis.Calculus.SinhRatioShift
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Channel.OperatorMean.BlockDiagonal
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import QICLean.Channel.OperatorMean.Derivative
 
 /-!
 # Fourier form of the transported square
@@ -323,23 +324,9 @@ theorem norm_inner_imagPow_le (hR : R.PosDef) (Z : Matrix m m ℂ) (x y : m → 
     Real.log (hR.isHermitian.eigenvalues b)) : ℝ) : ℂ) * Complex.I by push_cast; ring,
     Complex.norm_exp_ofReal_mul_I, one_mul]
 
-theorem conjTranspose_imagPow_mul_self (hR : R.PosDef) (u : ℝ) :
-    (imagPow R u)ᴴ * imagPow R u = 1 := by
-  rw [imagPow_eq_conjStarAlgAut hR.isHermitian, ← star_eq_conjTranspose, ← map_star, ← map_mul,
-    star_eq_conjTranspose, diagonal_conjTranspose, diagonal_mul_diagonal]
-  have : (fun a => star (Complex.exp (-(u : ℂ) * Complex.I *
-      (Real.log (hR.isHermitian.eigenvalues a) : ℂ))) * Complex.exp (-(u : ℂ) * Complex.I *
-      (Real.log (hR.isHermitian.eigenvalues a) : ℂ))) = fun _ => 1 := by
-    funext a
-    rw [Complex.star_def, ← Complex.exp_conj, ← Complex.exp_add]
-    simp only [map_mul, map_neg, Complex.conj_ofReal, Complex.conj_I]
-    rw [← Complex.exp_zero]; congr 1; ring
-  simp only [Pi.star_apply] at this ⊢
-  rw [this, diagonal_one, map_one]
-
-theorem nsq_imagPow_mulVec (hR : R.PosDef) (u : ℝ) (y : m → ℂ) :
+theorem nsq_imagPow_mulVec (u : ℝ) (y : m → ℂ) :
     star (imagPow R u *ᵥ y) ⬝ᵥ (imagPow R u *ᵥ y) = star y ⬝ᵥ y := by
-  rw [star_mulVec_dotProduct_mulVec, conjTranspose_imagPow_mul_self hR, one_mulVec]
+  rw [star_mulVec_dotProduct_mulVec, conjTranspose_imagPow_mul_imagPow, one_mulVec]
 
 omit [Fintype m] [DecidableEq m] in
 theorem nsq_nonneg' [Fintype m] (y : m → ℂ) : 0 ≤ (star y ⬝ᵥ y).re := by
@@ -467,7 +454,7 @@ theorem nsq_conj_sub_le {J : Type*} (hR : R.PosDef) (L : Matrix m m ℂ) (sign :
               ((hint_qt j).const_mul _)) fun u => ?_
             have h1 := re_mul_dotProduct_le (qDensity sign u) (imagPow R u *ᵥ y)
               (G j *ᵥ (imagPow R u *ᵥ x)) hc
-            rw [nsq_imagPow_mulVec hR] at h1
+            rw [nsq_imagPow_mulVec] at h1
             have h2 := mul_le_mul_of_nonneg_left (ht j u) (norm_nonneg (qDensity sign u))
             have hNy : (star y ⬝ᵥ y).re = N := rfl
             rw [hNy] at h1

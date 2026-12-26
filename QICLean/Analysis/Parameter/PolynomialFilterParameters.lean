@@ -49,6 +49,7 @@ local Hamiltonian.
 
 * `Real.exists_dg_scalar_parameters`, `Real.exists_physical_dg_scalar_parameters`,
   `Real.exists_dg_accuracy_scalar_parameters`: the joint scalar choices.
+* `Real.le_decay_exponent_of_width_le`: the lower bound for the exponent of the squared contraction.
 * `Real.physical_chebyshev_endpoints`: the Chebyshev width within the joint budget.
 * `Nat.collar_card_le_square_at_square_degree`,
   `Nat.collar_card_le_square_of_larger_count_base`: the collar count within the square family bound.
@@ -99,9 +100,12 @@ private theorem joint_absorption_constant (C_H M : ℝ) (hC : 0 < C_H) :
           sqrt_mul (show 0 ≤ 2 / (5 * C_H) by positivity)]
         ring
 
-/-- The width bound and the ceiling lower bound give the required decay
-exponent. This is scalar algebra, not a physical spectral-width estimate. -/
-private theorem decay_exponent_lower (C_H A g u e R : ℝ)
+/-- **Lower bound for the decay exponent of the filter.** If the spectral width satisfies
+`R ≤ 2 C_H e` and the degree scale satisfies `A u² ≤ g e`, then the exponent
+`4 e² √((4g/5)/R)` of the squared contraction is at least `4 e u √(2A/(5 C_H))`, which is linear in
+`e u`. This is scalar algebra supporting ALVV, arXiv:1602.08828v2, lines 1010–1024; it does not
+estimate a physical spectral width. -/
+theorem le_decay_exponent_of_width_le (C_H A g u e R : ℝ)
     (hC : 0 < C_H) (hA : 0 ≤ A) (hg : 0 < g)
     (hu : 0 ≤ u) (he : 0 ≤ e) (hR : 0 < R)
     (hRup : R ≤ 2 * C_H * e) (hscale : A * u ^ 2 ≤ g * e) :
@@ -215,7 +219,7 @@ theorem exists_dg_scalar_parameters (C_H M : ℝ) (hC : 0 < C_H) :
   · intro R hR hRup
     let E : ℝ := 4 * (ell : ℝ) ^ 2 * sqrt ((4 * g / 5) / R)
     have hE : 4 * (ell : ℝ) * u * sqrt (2 * A / (5 * C_H)) ≤ E :=
-      decay_exponent_lower C_H A g u ell R hC hA0 hg hu0 hell0 hR hRup hscale
+      le_decay_exponent_of_width_le C_H A g u ell R hC hA0 hg hu0 hell0 hR hRup hscale
     have hmargin : 264 * (ell : ℝ) * cA * u + (ell : ℝ) * u ≤ E := by
       calc
         264 * (ell : ℝ) * cA * u + (ell : ℝ) * u =

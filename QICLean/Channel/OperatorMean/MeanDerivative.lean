@@ -9,6 +9,7 @@ public import QICLean.Channel.OperatorMean.PowerDerivative
 public import QICLean.Analysis.OperatorMean.WeightedGeometricMean
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
 import QICLean.Channel.Positive.NPositiveIntegral
+import QICLean.Analysis.Order.LoewnerInverse
 
 /-!
 # Derivatives of the weighted geometric mean and normalized derivative maps
@@ -135,7 +136,7 @@ theorem isNPositiveMap_rpowDeriv {C : Matrix n n ℂ} (hC : C.PosDef) {p : ℝ}
     (hp : p ∈ Icc (0 : ℝ) 1) (k : ℕ) : IsNPositiveMap k (rpowDeriv p C).toLinearMap := by
   unfold rpowDeriv
   split_ifs with hp0 hp1
-  · simpa using IsNPositiveMap.zero (n := n) k
+  · simpa using IsNPositiveMap.zero (n := n) (n' := n) k
   · exact isNPositiveMap_id k
   · exact isNPositiveMap_rpowFDeriv hC
       ⟨lt_of_le_of_ne hp.1 (Ne.symm hp0), lt_of_le_of_ne hp.2 hp1⟩ k
@@ -186,7 +187,7 @@ lines 165--167. -/
 theorem hasFDerivWithinAt_geomMean_right {A B : Matrix n n ℂ} (hA : A.PosDef)
     (hB : B.PosDef) {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) :
     HasFDerivWithinAt (fun X ↦ geomMean p A X) (geomMeanDerivRight p A B) (hermitianSet n) B := by
-  have hai : (A ^ (-(1 / 2) : ℝ)).IsHermitian := hA.rpow_isHermitian _
+  have hai : (A ^ (-(1 / 2) : ℝ)).IsHermitian := isHermitian_rpow _ _
   have h1 : HasFDerivWithinAt (fun X ↦ sandwichL (A ^ (-(1 / 2) : ℝ)) X)
       (sandwichL (A ^ (-(1 / 2) : ℝ))) (hermitianSet n) B :=
     (sandwichL _).hasFDerivAt.hasFDerivWithinAt
@@ -228,9 +229,9 @@ theorem geomMeanDerivLeft_self {A B : Matrix n n ℂ} (hA : A.PosDef) (hB : B.Po
 theorem isNPositiveMap_geomMeanDerivRight {A B : Matrix n n ℂ} (hA : A.PosDef)
     (hB : B.PosDef) {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) (k : ℕ) :
     IsNPositiveMap k (geomMeanDerivRight p A B).toLinearMap := by
-  have h1 := isNPositiveMap_sandwichL (hA.rpow_isHermitian (1 / 2)) k
+  have h1 := isNPositiveMap_sandwichL (isHermitian_rpow A (1 / 2)) k
   have h2 := isNPositiveMap_rpowDeriv (hA.whiten hB) hp k
-  have h3 := isNPositiveMap_sandwichL (hA.rpow_isHermitian (-(1 / 2))) k
+  have h3 := isNPositiveMap_sandwichL (isHermitian_rpow A (-(1 / 2))) k
   rw [geomMeanDerivRight, ContinuousLinearMap.toLinearMap_comp,
     ContinuousLinearMap.toLinearMap_comp]
   exact IsNPositiveMap.comp h1 (IsNPositiveMap.comp h2 h3)
@@ -269,9 +270,8 @@ theorem normalizedDerivMap_one {L : Matrix n n ℂ →L[ℂ] Matrix n n ℂ} {w 
 
 /-- A normalized derivative map of a `k`-positive map with positive weight is `k`-positive. -/
 theorem isNPositiveMap_normalizedDerivMap {L : Matrix n n ℂ →L[ℂ] Matrix n n ℂ} {k : ℕ}
-    (hL : IsNPositiveMap k L.toLinearMap) {w : ℝ} (hw : 0 ≤ w) {M D : Matrix n n ℂ}
-    (hM : M.PosDef) (hD : D.PosDef) :
-    IsNPositiveMap k (normalizedDerivMap L w M D).toLinearMap := by
+    (hL : IsNPositiveMap k L.toLinearMap) {w : ℝ} (hw : 0 ≤ w)
+    (M D : Matrix n n ℂ) : IsNPositiveMap k (normalizedDerivMap L w M D).toLinearMap := by
   have h : (normalizedDerivMap L w M D).toLinearMap = ((w⁻¹ : ℝ) : ℂ) •
       ((sandwichL (M ^ (-(1 / 2) : ℝ))).toLinearMap ∘ₗ L.toLinearMap ∘ₗ
         (sandwichL (D ^ (1 / 2 : ℝ))).toLinearMap) := by
@@ -280,8 +280,8 @@ theorem isNPositiveMap_normalizedDerivMap {L : Matrix n n ℂ →L[ℂ] Matrix n
       ContinuousLinearMap.toLinearMap_comp, LinearMap.comp_apply, ContinuousLinearMap.coe_coe]
     rw [← Complex.coe_smul]
   rw [h]
-  have h1 := isNPositiveMap_sandwichL (hM.rpow_isHermitian (-(1 / 2))) k
-  have h3 := isNPositiveMap_sandwichL (hD.rpow_isHermitian (1 / 2)) k
+  have h1 := isNPositiveMap_sandwichL (isHermitian_rpow M (-(1 / 2))) k
+  have h3 := isNPositiveMap_sandwichL (isHermitian_rpow D (1 / 2)) k
   exact (IsNPositiveMap.comp h1 (IsNPositiveMap.comp hL h3)).smul_nonneg (inv_nonneg.mpr hw)
 
 /-- **The normalized derivative map at the second child is unital** (edge weight
@@ -314,8 +314,7 @@ theorem isNPositiveMap_normalizedDerivMap_right {A B : Matrix n n ℂ} (hA : A.P
     (hB : B.PosDef) {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) (k : ℕ) :
     IsNPositiveMap k
       (normalizedDerivMap (geomMeanDerivRight p A B) p (geomMean p A B) B).toLinearMap :=
-  isNPositiveMap_normalizedDerivMap (isNPositiveMap_geomMeanDerivRight hA hB hp k) hp.1
-    (hA.geomMean hB p) hB
+  isNPositiveMap_normalizedDerivMap (isNPositiveMap_geomMeanDerivRight hA hB hp k) hp.1 _ _
 
 /-- **The normalized derivative map at the first child is completely positive.**
 
@@ -326,6 +325,6 @@ theorem isNPositiveMap_normalizedDerivMap_left {A B : Matrix n n ℂ} (hA : A.Po
     IsNPositiveMap k
       (normalizedDerivMap (geomMeanDerivLeft p A B) (1 - p) (geomMean p A B) A).toLinearMap :=
   isNPositiveMap_normalizedDerivMap (isNPositiveMap_geomMeanDerivLeft hA hB hp k)
-    (by linarith [hp.2]) (hA.geomMean hB p) hA
+    (by linarith [hp.2]) _ _
 
 end Matrix

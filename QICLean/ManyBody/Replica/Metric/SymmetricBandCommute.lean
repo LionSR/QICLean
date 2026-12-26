@@ -13,7 +13,6 @@ import QICLean.ManyBody.Replica.Metric.LaminarBandMetrics
 import QICLean.Analysis.Isometry.IsometricDomainExtension
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-import QICLean.Representation.Permutation.TrivialLabel
 import QICLean.Representation.TensorPower.SchurLabelCommutation
 
 /-!
@@ -269,102 +268,49 @@ theorem replicaMetric_normalized_symProj_bandProduct_mem_original_labels
   have hPZ : Pe * Z = Z := by
     dsimp only [Pe]
     rw [← hZZ, Matrix.mul_assoc, hZ, Matrix.mul_one]
-  have hrecover : Z *ᵥ (Zᴴ *ᵥ ξ) = ξ :=
-    (Matrix.mulVec_mulVec ξ.ofLp Z Zᴴ).trans
-      ((congrArg (fun H ↦ H *ᵥ ξ.ofLp) hZZ).trans hPξ)
-  have hcoords : Matrix.toEuclideanLin Zᴴ ξ ≠ 0 :=
-    fun h ↦ hξ (WithLp.ofLp_injective 2
-      (hrecover.symm.trans
-        ((congrArg (fun η : Fin n → ℂ ↦ Z *ᵥ η)
-          (congrArg WithLp.ofLp h)).trans (Matrix.mulVec_zero Z))))
-  have hw : w ≠ 0 :=
-    fun h ↦ hcoords (WithLp.ofLp_injective 2
-      ((hM.rpow (-s)).mulVec_injective
-        ((congrArg WithLp.ofLp h).trans (Matrix.mulVec_zero (M ^ (-s))).symm)))
-  have hv : ‖v‖ = 1 :=
-    (Matrix.norm_toLp_mulVec_of_isometry Z hZ ((‖w‖⁻¹ : ℂ) • w)).trans
-      (norm_smul_inv_norm (𝕜 := ℂ) hw)
-  have hPv : Pe *ᵥ v = v :=
-    (Matrix.mulVec_mulVec (((‖w‖⁻¹ : ℂ) • w).ofLp) Pe Z).trans
-      (congrArg (fun H ↦ H *ᵥ (((‖w‖⁻¹ : ℂ) • w).ofLp)) hPZ)
-  have hsingle (a : F) (ell : IrrepLabel (Equiv.Perm (Fin k)))
-      (S : Finset F) (f : IrrepLabel (Equiv.Perm (Fin k)) → ℝ) :
-      Commute (labelProj (subsystemPerm k ι {a}) ell)
-        (labelObservable (subsystemPerm k ι S) f) :=
-    Commute.sum_right Finset.univ _ _ fun ell' _ ↦
-      (if ha : a ∈ S then
-        commute_labelProj_subsystemPerm_of_subset ι k
-          (Finset.singleton_subset_iff.mpr ha) ell ell'
-      else
-        commute_labelProj_subsystemPerm_of_disjoint ι k
-          (Finset.disjoint_singleton_left.mpr ha) ell ell').smul_right (f ell' : ℂ)
-  have hsinglePe (a : F) (ell : IrrepLabel (Equiv.Perm (Fin k))) :
-      Commute (labelProj (subsystemPerm k ι {a}) ell) Pe :=
-    (exists_labelProj_eq_symProj (G := Equiv.Perm (Fin k)) (X := Config k ι)).elim
-      (fun ell₀ hell₀ ↦ Eq.mp
-        (congrArg (fun H ↦ Commute (labelProj (subsystemPerm k ι {a}) ell) H)
-          ((congrArg (fun ψ ↦ labelProj ψ ell₀) (subsystemPerm_univ k ι)).trans
-            (hell₀ (copyPerm ((f : F) → ι f) k))))
-        (commute_labelProj_subsystemPerm_of_subset ι k (Finset.subset_univ _) ell ell₀))
-  have hsingleZ (a : F) (ell : IrrepLabel (Equiv.Perm (Fin k))) :
-      labelProj (subsystemPerm k ι {a}) ell * Z =
-        Z * (Zᴴ * labelProj (subsystemPerm k ι {a}) ell * Z) :=
-    ((Matrix.mul_assoc Z (Zᴴ * labelProj (subsystemPerm k ι {a}) ell) Z).symm.trans
-      ((congrArg (fun H ↦ H * Z)
-        (Matrix.mul_assoc Z Zᴴ (labelProj (subsystemPerm k ι {a}) ell)).symm).trans
-        ((congrArg (fun H ↦ H * labelProj (subsystemPerm k ι {a}) ell * Z) hZZ).trans
-          ((congrArg (fun H ↦ H * Z) (hsinglePe a ell).eq.symm).trans
-            ((Matrix.mul_assoc (labelProj (subsystemPerm k ι {a}) ell) Pe Z).trans
-              (congrArg (fun H ↦ labelProj (subsystemPerm k ι {a}) ell * H) hPZ)))))).symm
-  have hsingleA (a : F) (ell : IrrepLabel (Equiv.Perm (Fin k))) (j : J) (g : Fin G) :
-      Commute (labelProj (subsystemPerm k ι {a}) ell) (A j g) := by
-    simpa only [A, replicaMetric,
-      labelObservable_inv (subsystemPerm k ι (Q j g))
-        (fun l ↦ (replicaLabelWeight_pos ι ht l).ne'),
-      labelObservable_inv (subsystemPerm k ι (Q j g ∪ Y j g)ᶜ)
-        (fun l ↦ (replicaLabelWeight_pos ι ht l).ne')] using
-      (((hsingle a ell (Q j g) (fun l ↦ (replicaLabelWeight ι t l)⁻¹)).mul_right
-        (hsingle a ell (Q j g ∪ Y j g)ᶜ (fun l ↦ (replicaLabelWeight ι t l)⁻¹))).mul_right
-          (hsingle a ell (Y j g) (replicaLabelWeight ι t))).pow_right 2
-  have hsingleB (a : F) (ell : IrrepLabel (Equiv.Perm (Fin k))) (j : J) (g : Fin G) :
-      Commute (Zᴴ * labelProj (subsystemPerm k ι {a}) ell * Z) (B j g) :=
-    Matrix.commute_of_isometric_intertwine hZ (hsingleZ a ell)
-      ((replicaMetric_symProj_compressions_posDef_commute ι k n Z hZ hZZ ht G Q Y
-        hdisj hnest).1 j g).2.1 (hsingleA a ell j g)
-  have hsingleM (a : F) (ell : IrrepLabel (Equiv.Perm (Fin k))) :
-      Commute (Zᴴ * labelProj (subsystemPerm k ι {a}) ell * Z) M :=
-    Commute.list_prod_right _ _ fun H hH ↦
-      (List.mem_ofFn.mp hH).elim fun g hg ↦ hg ▸
-        Matrix.MeanTree.commute_eval_right
-          (fun j ↦ ((replicaMetric_symProj_compressions_posDef_commute ι k n Z hZ hZZ
-            ht G Q Y hdisj hnest).1 j g).1)
-          (fun j ↦ hsingleB a ell j g) T
-  have hsingleCoords (a : F) (ell : IrrepLabel (Equiv.Perm (Fin k)))
-      (hlabel : labelProj (subsystemPerm k ι {a}) ell *ᵥ ξ = ξ) :
-      (Zᴴ * labelProj (subsystemPerm k ι {a}) ell * Z) *ᵥ (Zᴴ *ᵥ ξ) = Zᴴ *ᵥ ξ := by
-    simp only [← Matrix.mulVec_mulVec, hrecover, hlabel]
-  have hsingleW (a : F) (ell : IrrepLabel (Equiv.Perm (Fin k)))
-      (hlabel : labelProj (subsystemPerm k ι {a}) ell *ᵥ ξ = ξ) :
-      (Zᴴ * labelProj (subsystemPerm k ι {a}) ell * Z) *ᵥ w = w :=
-    (Matrix.mulVec_mulVec (Zᴴ *ᵥ ξ.ofLp)
-      (Zᴴ * labelProj (subsystemPerm k ι {a}) ell * Z) (M ^ (-s))).trans
-      ((congrArg (fun H ↦ H *ᵥ (Zᴴ *ᵥ ξ.ofLp))
-        (hM.commute_rpow_left (hsingleM a ell).symm (-s)).symm.eq).trans
-        ((Matrix.mulVec_mulVec (Zᴴ *ᵥ ξ.ofLp) (M ^ (-s))
-          (Zᴴ * labelProj (subsystemPerm k ι {a}) ell * Z)).symm.trans
-          (congrArg (fun η ↦ (M ^ (-s)) *ᵥ η) (hsingleCoords a ell hlabel))))
-  exact ⟨hw, hv, hPv, fun a ell hlabel ↦
-    (Matrix.mulVec_mulVec (((‖w‖⁻¹ : ℂ) • w).ofLp)
-      (labelProj (subsystemPerm k ι {a}) ell) Z).trans
-      ((congrArg (fun H ↦ H *ᵥ (((‖w‖⁻¹ : ℂ) • w).ofLp))
-        (hsingleZ a ell)).trans
-        ((Matrix.mulVec_mulVec (((‖w‖⁻¹ : ℂ) • w).ofLp) Z
-          (Zᴴ * labelProj (subsystemPerm k ι {a}) ell * Z)).symm.trans
-          (congrArg (fun η : Fin n → ℂ ↦ Z *ᵥ η)
-            ((Matrix.mulVec_smul (Zᴴ * labelProj (subsystemPerm k ι {a}) ell * Z)
-              (‖w‖⁻¹ : ℂ) w.ofLp).trans
-              (congrArg (fun η : Fin n → ℂ ↦ (‖w‖⁻¹ : ℂ) • η)
-                (hsingleW a ell hlabel))))))⟩
+  have hcoords : Zᴴ *ᵥ ξ.ofLp ≠ 0 := fun h ↦ hξ <| WithLp.ofLp_injective 2 <| by
+    rw [← hPξ, show Pe = Z * Zᴴ from hZZ.symm, ← Matrix.mulVec_mulVec, h, Matrix.mulVec_zero]
+    rfl
+  have hw : w ≠ 0 := fun h ↦ hcoords <| (hM.rpow (-s)).mulVec_injective <|
+    (congrArg WithLp.ofLp h).trans (Matrix.mulVec_zero _).symm
+  have hv : ‖v‖ = 1 := (Matrix.norm_toLp_mulVec_of_isometry Z hZ ((‖w‖⁻¹ : ℂ) • w)).trans
+    (norm_smul_inv_norm (𝕜 := ℂ) hw)
+  have hPv : Pe *ᵥ v = v := (Matrix.mulVec_mulVec ((‖w‖⁻¹ : ℂ) • w).ofLp Pe Z).trans
+    (congrArg (· *ᵥ ((‖w‖⁻¹ : ℂ) • w).ofLp) hPZ)
+  refine ⟨hw, hv, hPv, fun a ell hlabel ↦ ?_⟩
+  let R := labelProj (subsystemPerm k ι {a}) ell
+  have hRP : Commute R (Z * Zᴴ) := by
+    rw [hZZ]
+    have h := commute_labelProj_symProj_of_subset ι k {a} Finset.univ (Finset.subset_univ _) ell
+    rwa [subsystemPerm_univ] at h
+  -- `R` acts in the symmetric coordinates as `C`
+  let C := Zᴴ * R * Z
+  have hRZ : R * Z = Z * C := by
+    simp only [C, ← Matrix.mul_assoc]
+    rw [← hRP.eq, Matrix.mul_assoc, Matrix.mul_assoc, hZ, Matrix.mul_one]
+  have hZR : Zᴴ * R = C * Zᴴ := by
+    simp only [C, Matrix.mul_assoc]
+    rw [hRP.eq, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hZ, Matrix.one_mul]
+  have hleaf := (replicaMetric_symProj_compressions_posDef_commute ι k n Z hZ hZZ ht G Q Y
+    hdisj hnest).1
+  have hCB (j : J) (g : Fin G) : Commute C (B j g) := by
+    refine Matrix.commute_of_isometric_intertwine hZ hRZ (hleaf j g).2.1 ?_
+    have hinv (S : Finset F) : (replicaMetric ι t k S)⁻¹ = _ :=
+      labelObservable_inv (subsystemPerm k ι S) fun l ↦ (replicaLabelWeight_pos ι ht l).ne'
+    simp only [hinv]
+    exact (((commute_labelProj_singleton_labelObservable ι k a ell _ _).mul_right
+      (commute_labelProj_singleton_labelObservable ι k a ell _ _)).mul_right
+        (commute_labelProj_singleton_labelObservable ι k a ell _ _)).pow_right 2
+  have hCM : Commute C M := Commute.list_prod_right _ _ fun H hH ↦ by
+    obtain ⟨g, rfl⟩ := List.mem_ofFn.mp hH
+    exact Matrix.MeanTree.commute_eval_right (fun j ↦ (hleaf j g).1) (fun j ↦ hCB j g) T
+  change R *ᵥ (Z *ᵥ ((‖w‖⁻¹ : ℂ) • (M ^ (-s) *ᵥ (Zᴴ *ᵥ ξ.ofLp)))) =
+    Z *ᵥ ((‖w‖⁻¹ : ℂ) • (M ^ (-s) *ᵥ (Zᴴ *ᵥ ξ.ofLp)))
+  simp only [Matrix.mulVec_smul, Matrix.mulVec_mulVec]
+  rw [show R * (Z * (M ^ (-s) * Zᴴ)) = Z * (M ^ (-s) * Zᴴ) * R by
+    rw [← Matrix.mul_assoc, hRZ, Matrix.mul_assoc, ← Matrix.mul_assoc C,
+      ← (hM.commute_rpow_left hCM.symm (-s)).eq, Matrix.mul_assoc _ C, ← hZR]
+    simp only [Matrix.mul_assoc], ← Matrix.mulVec_mulVec, hlabel]
 
 end TensorPower
 

@@ -34,7 +34,6 @@ family with the $L$-th power of the transfer map.
   multiplied length.
 * `Kraus.IsNormal.block` preserves normality under positive-length
   blocking.
-* `Kraus.evalWord_replicate` evaluates a constant word as a matrix power.
 -/
 
 @[expose] public section
@@ -133,13 +132,6 @@ theorem transferMap_block [Fintype ι] (A : ι → Matrix n n ℂ) (L : ℕ) :
       rw [← (Fin.consEquiv (fun _ : Fin (L + 1) => ι)).sum_comp, Fintype.sum_prod_type]
       refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun w _ => ?_
       simp [Fin.consEquiv, Matrix.mul_assoc]
-
-/-- Evaluating a repeated single-letter word gives a matrix power. -/
-lemma evalWord_replicate (A : ι → Matrix n n ℂ) (i : ι) (L : ℕ) :
-    evalWord A (List.replicate L i) = (A i) ^ L := by
-  induction L with
-  | zero => simp
-  | succ n ih => rw [List.replicate_succ, evalWord, ih, pow_succ']
 
 end Block
 

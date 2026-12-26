@@ -104,7 +104,7 @@ theorem Interaction.partialHamiltonian_inside_add_outside_add_crossing (Ψ : Int
       rw [Finset.mem_union, mem_insideTerms, mem_outsideTerms] at h
       rw [mem_crossingTerms_iff_not] at h'
       tauto
-  unfold partialHamiltonian LocalInteraction.hamiltonian
+  unfold LocalInteraction.partialHamiltonian LocalInteraction.hamiltonian
   rw [← Finset.sum_union h1, ← Finset.sum_union h2]
   refine Finset.sum_congr (Finset.eq_univ_of_forall fun k ↦ ?_) fun _ _ ↦ rfl
   rw [Finset.mem_union, Finset.mem_union, mem_insideTerms, mem_outsideTerms,
@@ -166,7 +166,7 @@ theorem isHermitian_regionExpectation_conj {Ψ : Interaction X T}
     (hΨ : ∀ k, (Ψ.term k).IsHermitian) (U : Matrix (Config X) (Config X) ℂ) (P : Finset κ)
     (Z : Finset V) : (regionExpectation Z (Uᴴ * Ψ.partialHamiltonian P * U)).IsHermitian :=
   isHermitian_regionExpectation (Matrix.isHermitian_conjTranspose_mul_mul _
-    (Interaction.isHermitian_partialHamiltonian fun k _ ↦ hΨ k))
+    (LocalInteraction.isHermitian_partialHamiltonian fun k _ ↦ hΨ k))
 
 /-- **Existence of the factors** for a continuous Hermitian interaction. -/
 theorem exists_isCutPropagator
@@ -176,7 +176,7 @@ theorem exists_isCutPropagator
     ∃ UI UC K₁ K₂, IsCutPropagator Φ I P₁ P₂ Z₁ Z₂ UI UC K₁ K₂ := by
   have hP (P : Finset κ) := MatrixEvolution.exists_unitary_solution_Icc zero_le_one
     (Interaction.continuousOn_partialHamiltonian hcont P)
-    fun t ht ↦ Interaction.isHermitian_partialHamiltonian fun k _ ↦ hHerm t ht k
+    fun t ht ↦ LocalInteraction.isHermitian_partialHamiltonian fun k _ ↦ hHerm t ht k
   obtain ⟨UI, hI0, hI, -⟩ := hP (insideTerms T I)
   obtain ⟨UC, hC0, hC, -⟩ := hP (outsideTerms T I)
   have hUc : ContinuousOn (fun t ↦ UI t * UC t) (Icc 0 1) := fun t ht ↦
@@ -198,7 +198,7 @@ theorem mem_unitaryGroup (h : IsCutPropagator Φ I P₁ P₂ Z₁ Z₂ UI UC K�
       K₁ t ∈ unitaryGroup (Config X) ℂ ∧ K₂ t ∈ unitaryGroup (Config X) ℂ := by
   have hP (P : Finset κ) (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) :
       ((Φ s).partialHamiltonian P).IsHermitian :=
-    Interaction.isHermitian_partialHamiltonian fun k _ ↦ hHerm s hs k
+    LocalInteraction.isHermitian_partialHamiltonian fun k _ ↦ hHerm s hs k
   exact ⟨MatrixEvolution.mem_unitaryGroup_of_hasDerivWithinAt_Icc (hP _) h.inside_zero
       h.inside_deriv ht,
     MatrixEvolution.mem_unitaryGroup_of_hasDerivWithinAt_Icc (hP _) h.outside_zero
@@ -305,7 +305,7 @@ theorem hasDerivWithinAt_mul_restrict (h : IsCutPropagator Φ I P₁ P₂ Z₁ Z
   have h1 := (Φ t).partialHamiltonian_inside_add_outside_add_crossing I
   have h2 := (Φ t).partialHamiltonian_filter_add_filter_not (· ∉ crossingTerms T I)
   simp only [not_not, Finset.filter_univ_mem] at h2
-  rwa [add_right_cancel (h1.trans h2.symm), ← Interaction.hamiltonian_restrict] at h0
+  rwa [add_right_cancel (h1.trans h2.symm), ← LocalInteraction.hamiltonian_restrict] at h0
 
 /-- **The exact factor of the crossing terms.** With `U₀ = U_I U_{Iᶜ}`, the evolution is
 `U = U₀ K` where `K = U₀ᴴ U` solves `K' = i (U₀ᴴ H_∂ U₀) K` and `H_∂` is the sum of the terms that
@@ -324,7 +324,7 @@ theorem hasDerivWithinAt_interactionPicture (h : IsCutPropagator Φ I P₁ P₂ 
   have hu := h.mem_unitaryGroup hHerm ht
   have hUu : UI t * UC t ∈ unitaryGroup (Config X) ℂ := mul_mem hu.1 hu.2.1
   have hH (P : Finset κ) : ((Φ t).partialHamiltonian P).IsHermitian :=
-    Interaction.isHermitian_partialHamiltonian fun k _ ↦ hHerm t ht k
+    LocalInteraction.isHermitian_partialHamiltonian fun k _ ↦ hHerm t ht k
   refine ⟨?_, MatrixEvolution.hasDerivWithinAt_conjTranspose_mul (n := Config X)
     (U := fun t ↦ UI t * UC t) (V := U)
     (G := fun t ↦ (Φ t).partialHamiltonian (insideTerms T I) +
@@ -351,7 +351,7 @@ theorem norm_sub_le (h : IsCutPropagator Φ I P₁ P₂ Z₁ Z₂ UI UC K₁ K�
     (ht : t ∈ Icc (0 : ℝ) 1) : ‖U t - UI t * UC t * (K₁ t * K₂ t)‖ ≤ ε * t := by
   have hH (P : Finset κ) (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) :
       ((Φ s).partialHamiltonian P).IsHermitian :=
-    Interaction.isHermitian_partialHamiltonian fun k _ ↦ hHerm s hs k
+    LocalInteraction.isHermitian_partialHamiltonian fun k _ ↦ hHerm s hs k
   exact MatrixEvolution.norm_sub_mul_mul_le (n := Config X) (U₀ := fun t ↦ UI t * UC t)
     (G := fun t ↦ (Φ t).partialHamiltonian (insideTerms T I) +
       (Φ t).partialHamiltonian (outsideTerms T I))

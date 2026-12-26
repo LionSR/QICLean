@@ -133,7 +133,6 @@ omit [DecidableEq X] [DecidableEq U] [DecidableEq F] in
 theorem affF_pos [Nonempty X] [Nonempty U] [Nonempty F] {c ε t : ℝ} (hc : 0 < c) (h0 : 0 < ε)
     (h1 : ε ≤ 1) (ht : 0 ≤ t) : 0 < affF X U F c ε t := by
   unfold affF
-  have : (0 : ℝ) < Fintype.card (X × (U × F)) := Nat.cast_pos.2 Fintype.card_pos
   have : 0 ≤ (1 - ε) * t := mul_nonneg (by linarith) ht
   positivity
 
@@ -305,7 +304,6 @@ theorem norm_phaseDifference_le (htr : ρ.trace = 1) (u : ℝ) :
   have hEfc : Tendsto Ef (𝓝[>] 0) (𝓝 (Ef 0)) := by
     have : Continuous Ef := by
       simp only [Ef, affF]
-      have := Real.continuous_negMulLog
       fun_prop
     exact (this.tendsto 0).mono_left nhdsWithin_le_nhds
   have hEfnn : ∀ ε (h0 : 0 < ε) (h1 : ε ≤ 1), 0 ≤ Ef ε := by

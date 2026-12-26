@@ -141,10 +141,6 @@ theorem onSite_map_star {x : V} {A : Matrix S S ℂ} (hA : A.map star = A) :
   have h : ∀ a b, star (A a b) = A a b := fun a b ↦ congrFun (congrFun hA a) b
   rw [map_apply, onSite_apply, apply_ite star, star_zero, h]
 
-private theorem map_star_mul {m : Type*} [Fintype m] (A B : Matrix m m ℂ) :
-    (A * B).map star = A.map star * B.map star := by
-  ext i j; simp [Matrix.mul_apply]
-
 private theorem map_star_sum {m ι : Type*} (s : Finset ι) (A : ι → Matrix m m ℂ) :
     (∑ i ∈ s, A i).map star = ∑ i ∈ s, (A i).map star := by
   ext i j; simp [Matrix.sum_apply]

@@ -46,7 +46,7 @@ private theorem PosDef.norm_inner_sq_le_rpow_expectation_mul_norm_sq
       (inner ℂ φ (toEuclideanLin (M ^ (2 * s)) φ)).re *
         ‖toEuclideanLin (M ^ (-s)) u‖ ^ 2 := by
   have hsym : (toEuclideanLin (M ^ s)).IsSymmetric :=
-    isSymmetric_toEuclideanLin_iff.mpr (hM.rpow_isHermitian s)
+    isSymmetric_toEuclideanLin_iff.mpr (isHermitian_rpow _ s)
   have hcancel : inner ℂ (toEuclideanLin (M ^ s) φ)
       (toEuclideanLin (M ^ (-s)) u) = inner ℂ φ u := by
     rw [hsym φ (toEuclideanLin (M ^ (-s)) u)]

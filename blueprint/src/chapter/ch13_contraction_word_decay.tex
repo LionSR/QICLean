@@ -1,6 +1,11 @@
 \section{Finite words of square-root factors}
 \label{sec:contraction_word_decay}
 
+\begin{tntensors}
+    \tndeclare{G}{matrix, orange}
+    \tndeclare{v,v^\dagger}{end, green}
+\end{tntensors}
+
 Let $\mathcal H=\C^d$, let $\mathcal I$ be a finite set of labels, and write
 $N=|\mathcal I|$. Let $\Omega\in\mathcal H$ and put
 $P_\Omega=|\Omega\rangle\langle\Omega|$.
@@ -21,10 +26,9 @@ Matrix.contractionWordSum, Matrix.contractionWordSum_zero}
 Set $G_i=(I-k_i)^{1/2}$. For a word $w=(i_0,\ldots,i_{m-1})$, set
 $D_w=G_{i_{m-1}}\cdots G_{i_0}$, with $D_{\varnothing}=I$.
 For $v\in\mathcal H$, define
-\begin{align}
- A_m(v)=\sum_{w\in\mathcal I^m}\|D_wv\|^2.
- \label{eq:word_decay_sum}
-\end{align}
+\begin{tnmath}
+    \[ A_m(v) = \sum_{w\in\mathcal I^m}\|D_wv\|^2 = \sum_{w\in\mathcal I^m}\;\tn{ v^\dagger & G_{i_0} & \cdots & G_{i_{m-1}} & G_{i_{m-1}} & \cdots & G_{i_0} & v }\,. \]
+\end{tnmath}
 \end{definition}
 
 \begin{theorem}[Summed decay over finite words]
@@ -46,27 +50,21 @@ If $g\le N$, then $A_m(v)\le(N-g)^m\|v\|^2$.
 If $g>N$, then $v=0$.
 The one-step estimate below and this last conclusion require only
 $k_i\le I$ and the gap bound, without the condition $k_i\Omega=0$.
-These assertions allow an empty label set and require no commutation
-between distinct $k_i$.
 \end{theorem}
 \begin{proof}
 \leanok
 Functional calculus gives $G_i\Omega=\Omega$ and $G_i^2=I-k_i$.
 Since $G_i$ is self-adjoint, it preserves $\Omega^\perp$.
-For $v\perp\Omega$,
-\begin{align}
- \|G_iv\|^2&=\|v\|^2-\operatorname{Re}\langle v,k_iv\rangle.
- \label{eq:word_decay_norm}
-\end{align}
-The operator order makes each $k_i$ self-adjoint, so the quadratic forms
-are real. Summing gives
+Each $k_i$ is self-adjoint by the operator order, so
+$\|G_iv\|^2=\|v\|^2-\langle v,k_iv\rangle$ with real terms. For
+$v\perp\Omega$, summing gives
 \begin{align}
  \sum_i\|G_iv\|^2
  &=N\|v\|^2-\left\langle v,\left(\sum_i k_i\right)v\right\rangle
  \le(N-g)\|v\|^2.
  \label{eq:word_decay_step}
 \end{align}
-Appending the last letter gives
+Appending the last letter puts $G_i^2=I-k_i$ in the middle of the word, and
 $A_{m+1}(v)=\sum_{w\in\mathcal I^m}\sum_i\|G_iD_wv\|^2$.
 Apply~(\ref{eq:word_decay_step}) to each excited vector $D_wv$ to obtain
 (\ref{eq:word_decay_recurrence}). For $g\le N$, induction from
@@ -75,7 +73,5 @@ For $g>N$, nonnegativity of the left side of~(\ref{eq:word_decay_step})
 forces $\|v\|^2=0$.
 \end{proof}
 
-For the physical application, $\Omega$ is a unit ground vector,
-$0\le k_i\le I$, and $g>0$.  Then $P_\Omega$ is its orthogonal
-projection and every square-root factor is a contraction.  The algebraic
-estimates above hold under the weaker displayed hypotheses.
+In the application $\Omega$ is a unit ground vector, $0\le k_i\le I$ and
+$g>0$, so that every $G_i$ is a contraction.

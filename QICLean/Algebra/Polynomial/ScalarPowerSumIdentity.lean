@@ -207,7 +207,6 @@ theorem sum_pow_eq_implies_card_eq_and_multiset_eq_of_le_max_card
     rw [count_zero_padFin a ha, count_zero_padFin b hb] at hcount'
     exact hcount'
   have hmn : m = n := by
-    have hmN : m ≤ N := by dsimp [N]; exact le_max_left m n
     have hnN : n ≤ N := by dsimp [N]; exact le_max_right m n
     omega
   constructor

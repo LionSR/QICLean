@@ -123,7 +123,7 @@ theorem Interaction.partialSwap_term_difference_spec {J : ℝ}
   have hterm := Φ.mem i
   have hone := one_mem (supportedOperators (fun _ ↦ Fin q) (S i))
   have hF : ‖F‖ ≤ 1 := by
-    simpa only [F, Matrix.l2_opNorm_reindex_equiv] using
+    simpa only [F, Matrix.l2_opNorm_reindex] using
       norm_pairSwapOp_le_one (X := fun _ : V ↦ Fin q) D
   have hgeneral (M N : Matrix (V → Fin q) (V → Fin q) ℂ)
       (hM : M ∈ supportedOperators (fun _ ↦ Fin q) (S i))
@@ -132,27 +132,21 @@ theorem Interaction.partialSwap_term_difference_spec {J : ℝ}
       let T := Matrix.reindex e e (M ⊗ₖ N)
       let K := F * T * Fᴴ - T
       IsSupportedOn (X := fun _ ↦ Fin (q * q)) K (S i) ∧ K.IsHermitian ∧ ‖K‖ ≤ 2 * J := by
+    let g := siteConfigurationEquiv (X' := fun _ : V ↦ Fin (q * q))
+      (Equiv.refl V) fun _ ↦ finProdFinEquiv
+    have hMN := reindex_kronecker_mem_supportedOperators hM hN
+    rw [Finset.union_self] at hMN
+    have hg {A : Matrix (V → Fin q × Fin q) (V → Fin q × Fin q) ℂ}
+        (hA : A ∈ supportedOperators (fun _ ↦ Fin q × Fin q) (S i)) :
+        Matrix.reindex g g A ∈ supportedOperators (fun _ ↦ Fin (q * q)) (S i) :=
+      reindex_siteConfigurationEquiv_mem_supportedOperators _ _ (fun _ ↦ Iff.rfl) hA
     have hT : Matrix.reindex e e (M ⊗ₖ N) ∈
-        supportedOperators (fun _ ↦ Fin (q * q)) (S i) := by
-      have h := reindex_siteConfigurationEquiv_mem_supportedOperators
-        (Equiv.refl V) (X' := fun _ ↦ Fin (q * q)) (fun _ ↦ finProdFinEquiv)
-        (fun _ ↦ Iff.rfl) (reindex_kronecker_mem_supportedOperators hM hN)
-      rw [Finset.union_self] at h
-      convert h using 1
-      ext x y
-      simp [e, pr, siteConfigurationEquiv]
+        supportedOperators (fun _ ↦ Fin (q * q)) (S i) := hg hMN
     -- in the coordinates pairing the two copies of every site, `F` is the exchange of the
     -- copies on `D`, which keeps the support of the paired product `M ⊗ N`
     have hFT : F * Matrix.reindex e e (M ⊗ₖ N) * Fᴴ ∈
         supportedOperators (fun _ ↦ Fin (q * q)) (S i) := by
-      have h := reindex_siteConfigurationEquiv_mem_supportedOperators
-        (Equiv.refl V) (X' := fun _ ↦ Fin (q * q)) (fun _ ↦ finProdFinEquiv)
-        (fun _ ↦ Iff.rfl) (pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators D
-          (reindex_kronecker_mem_supportedOperators hM hN))
-      rw [Finset.union_self] at h
-      convert h using 1
-      let g := siteConfigurationEquiv (X' := fun _ : V ↦ Fin (q * q))
-        (Equiv.refl V) fun _ ↦ finProdFinEquiv
+      convert hg (pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators D hMN) using 1
       change Matrix.reindex g g (pairSwapOp D) *
           Matrix.reindex g g (Matrix.reindex pr.symm pr.symm (M ⊗ₖ N)) *
           (Matrix.reindex g g (pairSwapOp D))ᴴ = _
@@ -165,7 +159,7 @@ theorem Interaction.partialSwap_term_difference_spec {J : ℝ}
     · have hTherm := hMNherm.reindex e
       exact (Matrix.isHermitian_mul_mul_conjTranspose F hTherm).sub hTherm
     · have hTnorm : ‖Matrix.reindex e e (M ⊗ₖ N)‖ ≤ J := by
-        simpa only [Matrix.l2_opNorm_reindex_equiv] using hMNnorm
+        simpa only [Matrix.l2_opNorm_reindex] using hMNnorm
       have hconj : ‖F * Matrix.reindex e e (M ⊗ₖ N) * Fᴴ‖ ≤ J := by
         simpa only [one_mul, mul_one] using
           norm_mul_le_of_le (norm_mul_le_of_le hF hTnorm)
@@ -299,22 +293,6 @@ theorem ChainInteraction.isGapped_doubledFin_and_conj_pairSwapOp_of_isGapped
   exact ⟨by rw [hΦ]; exact hΦn, (isGapped_unitary_conj_iff hF).mpr hgapD,
     groundSpace_unitary_conj_eq_span hF hspanD⟩
 
-/-- For the term `T` of one copy with support `X`, the difference `F T Fᴴ - T` is Hermitian,
-supported on `X` and of norm at most `2J`. -/
-theorem ChainInteraction.partialSwap_term_difference_spec
-    {L q R : ℕ} {J : ℝ} (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian)
-        (hhJ : ∀ X, ‖h.term X‖ ≤ J)
-    (D : Finset (Fin L)) (X : ChainSupport L R) (b : Bool) :
-    let pr := Equiv.arrowProdEquivProdArrow (Fin L) (fun _ ↦ Fin q) fun _ ↦ Fin q
-    let e := pr.symm.trans (Equiv.arrowCongr (Equiv.refl (Fin L)) finProdFinEquiv)
-    let F := Matrix.reindex e e (Matrix.reindex pr pr (pairSwapOp D))
-    let T := Matrix.reindex e e
-      (if b then (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ⊗ₖ h.term X
-        else h.term X ⊗ₖ (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ))
-    let K := F * T * Fᴴ - T
-    IsSupportedOn (X := fun _ ↦ Fin (q * q)) K X.val ∧ K.IsHermitian ∧ ‖K‖ ≤ 2 * J :=
-  Interaction.partialSwap_term_difference_spec h hh hhJ D X b
-
 /-- `F K Fᴴ - K` is the sum of the differences `F T Fᴴ - T` of the terms of both copies over
 the supports `C` crossing `D`, and `2 |C| ≤ N_R |∂D|`. -/
 theorem ChainInteraction.partialSwap_difference_eq_sum_crossing
@@ -353,15 +331,7 @@ theorem ChainInteraction.partialSwap_boundary_spec
       (∀ x ∈ Z, ∃ p ∈ boundaryEdges L D, Nat.dist x.val p ≤ R) ∧
       ‖K‖ ≤ 2 * J * (chainCrossConst R : ℝ) * ((boundaryEdges L D).card : ℝ) := by
   classical
-  let pr := Equiv.arrowProdEquivProdArrow (Fin L) (fun _ ↦ Fin q) fun _ ↦ Fin q
-  let e := pr.symm.trans (Equiv.arrowCongr (Equiv.refl (Fin L)) finProdFinEquiv)
-  let F := Matrix.reindex e e (Matrix.reindex pr pr (pairSwapOp D))
-  let C := crossingTerms (fun X : ChainSupport L R ↦ X.val) D
-  let Z := C.biUnion (fun X ↦ X.val)
-  let K := F * h.doubledFin.hamiltonian * Fᴴ - h.doubledFin.hamiltonian
-  change IsSupportedOn (X := fun _ ↦ Fin (q * q)) K Z ∧
-    (∀ x ∈ Z, ∃ p ∈ boundaryEdges L D, Nat.dist x.val p ≤ R) ∧
-      ‖K‖ ≤ 2 * J * (chainCrossConst R : ℝ) * ((boundaryEdges L D).card : ℝ)
+  intro pr e F C Z K
   have hzone : ∀ x ∈ Z, ∃ p ∈ boundaryEdges L D, Nat.dist x.val p ≤ R := by
     intro x hx
     obtain ⟨X, hXC, hxX⟩ := Finset.mem_biUnion.mp hx
@@ -427,22 +397,6 @@ end Chain
 section Domain
 
 variable {Λ : Finset ℤ} {q R : ℕ} {J : ℝ}
-
-/-- On a finite domain, for the term `T` of one copy with support `X`, the difference
-`F T Fᴴ - T` is Hermitian, supported on `X` and of norm at most `2J`. -/
-theorem DomainInteraction.partialSwap_term_difference_spec
-    (h : DomainInteraction Λ q R) (hh : ∀ X, (h.term X).IsHermitian) (hhJ : ∀ X, ‖h.term X‖ ≤ J)
-        (D : Finset (Fin Λ.card))
-    (X : DomainSupport Λ R) (b : Bool) :
-    let pr := Equiv.arrowProdEquivProdArrow (Fin Λ.card) (fun _ ↦ Fin q) fun _ ↦ Fin q
-    let e := pr.symm.trans (Equiv.arrowCongr (Equiv.refl (Fin Λ.card)) finProdFinEquiv)
-    let F := Matrix.reindex e e (Matrix.reindex pr pr (pairSwapOp D))
-    let T := Matrix.reindex e e
-      (if b then (1 : Matrix (Fin Λ.card → Fin q) (Fin Λ.card → Fin q) ℂ) ⊗ₖ h.term X
-        else h.term X ⊗ₖ (1 : Matrix (Fin Λ.card → Fin q) (Fin Λ.card → Fin q) ℂ))
-    let K := F * T * Fᴴ - T
-    IsSupportedOn (X := fun _ ↦ Fin (q * q)) K X.val ∧ K.IsHermitian ∧ ‖K‖ ≤ 2 * J :=
-  Interaction.partialSwap_term_difference_spec h hh hhJ D X b
 
 /-- On a finite domain `Λ`, `F K Fᴴ - K` is the sum of the differences of the terms of both
 copies over the supports `C` crossing `D`, and `2 |C| ≤ N_R |Λ|`. -/

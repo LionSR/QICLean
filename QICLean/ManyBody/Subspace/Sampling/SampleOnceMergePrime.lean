@@ -57,33 +57,6 @@ def uniformMergeSampleSize (D r : ℕ) (beta : ℝ) : ℕ :=
   Nat.ceil (4096 * (r : ℝ) *
     (1 + Real.log (r : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)))
 
-private theorem map_range_projectionMatrix_reindex {σ : Type*} [Fintype σ] [DecidableEq σ]
-    {d : ℕ} (e : Fin d ≃ σ) (W : Submodule ℂ (EuclideanSpace ℂ σ)) :
-    let P := ((Matrix.toEuclideanCLM (n := σ) (𝕜 := ℂ)).symm W.starProjection).reindex
-      e.symm e.symm
-    P.rank = Module.finrank ℂ W ∧
-    (Matrix.toEuclideanLin P).range.map
-      (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e).toLinearMap = W := by
-  intro P
-  let I := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e
-  have hproj : P = (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ)).symm
-      (W.map I.symm.toLinearMap).starProjection := by
-    simpa only [P, I, LinearIsometryEquiv.piLpCongrLeft_symm] using
-      (Submodule.projectionMatrix_map_piLpCongrLeft e.symm W).symm
-  have hrange : (Matrix.toEuclideanLin P).range = W.map I.symm.toLinearMap := by
-    rw [hproj]
-    change ((Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ)) ((Matrix.toEuclideanCLM (n := Fin d)
-      (𝕜 := ℂ)).symm (W.map I.symm.toLinearMap).starProjection)).toLinearMap.range = _
-    rw [StarAlgEquiv.apply_symm_apply, Submodule.range_starProjection]
-  have hmap : (Matrix.toEuclideanLin P).range.map I.toLinearMap = W := by
-    rw [hrange, ← Submodule.map_comp]
-    have hid : I.toLinearMap.comp I.symm.toLinearMap = LinearMap.id :=
-      LinearMap.ext fun x ↦ I.apply_symm_apply x
-    rw [hid, Submodule.map_id]
-  have hdim := Module.finrank_eq_card_basis (Matrix.rangeOrthonormalBasis ⟨P, rfl⟩).toBasis
-  rw [hrange, I.symm.toLinearEquiv.finrank_map_eq] at hdim
-  exact ⟨by simpa only [Fintype.card_fin] using hdim.symm, hmap⟩
-
 private theorem uniformMergeSampleSize_bounds {D r Q rT : ℕ} {beta : ℝ}
     (hD : 2 ≤ D) (hr : 1 ≤ r) (hbeta : 0 < beta) (hbeta1 : beta ≤ 1)
     (hrT : rT ≤ r) (hQ : Q ≤ D ^ 12 * (uniformMergeSampleSize D r beta) ^ 6) :
@@ -581,7 +554,7 @@ theorem rankUnitaryHaar_not_isViable_canonicalRegionalMergePrime_le
   let P := ((Matrix.toEuclideanCLM (n := (↥(A ∪ B') → Fin q)) (𝕜 := ℂ)).symm
     W.starProjection).reindex e.symm e.symm
   let GrawSplit := Graw.map (regionConfigurationSplit q (A ∪ B')).toLinearEquiv.toLinearMap
-  obtain ⟨hPrank, hPrange⟩ := map_range_projectionMatrix_reindex e W
+  obtain ⟨hPrank, hPrange⟩ := Submodule.map_range_projectionMatrix_reindex e W
   have hQle : Q ≤ (B ^ k * s) ^ 2 := by
     rw [sq]; exact (finrank_regionTensorMerge_le q A B' h V1 V2).trans (Nat.mul_le_mul hdim1 hdim2)
   have hWCloseGraw : Submodule.IsCloseTo (3 / 200 + 3 / 200)

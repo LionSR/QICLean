@@ -213,108 +213,27 @@ theorem eval_apply_eq_sum_path {n : ℕ} (α : ℕ → Type u) (β : ℕ → Typ
         else 0 := by
   induction n generalizing α β with
   | zero =>
-    rw [eval_zero]
-    have h0 : (1 : Matrix (β 0) (β 0) ℂ) a b =
-        ∑ x : β 0, if x = a ∧ x = b then (1 : ℂ) else 0 := by
-      simp_rw [ite_and]
-      rw [Finset.sum_ite_eq' Finset.univ a (fun x => if x = b then (1 : ℂ) else 0)]
-      simp [Matrix.one_apply]
-    rw [h0]
-    let e : ((k : Fin 1) → β k.val) ≃ β 0 :=
-      { toFun := fun g => g ⟨0, Nat.succ_pos 0⟩
-        invFun := fun x k => Subsingleton.elim ⟨0, Nat.succ_pos 0⟩ k ▸ x
-        left_inv := fun g => funext fun k => by
-          have hk : k = ⟨0, Nat.succ_pos 0⟩ := Subsingleton.elim k _
-          subst hk; rfl
-        right_inv := fun _ => rfl }
-    rw [← Equiv.sum_comp e.symm]
-    refine Finset.sum_congr rfl fun x _ => ?_
-    change (if x = a ∧ x = b then (1 : ℂ) else 0) =
-      if e.symm x ⟨0, Nat.succ_pos 0⟩ = a ∧ e.symm x ⟨0, Nat.lt_succ_self 0⟩ = b then
-        ∏ _ : Fin 0, _ else 0
-    have h1 : e.symm x ⟨0, Nat.succ_pos 0⟩ = x := rfl
-    rw [h1, Fin.prod_univ_zero]
+    have e (x : β 0) : Fin.cons (α := fun k : Fin 1 ↦ β k.val) x (fun k ↦ k.elim0) 0 = x := rfl
+    rw [eval_zero, ← Equiv.sum_comp (Fin.consEquiv fun k : Fin 1 ↦ β k.val),
+      Fintype.sum_prod_type, Finset.sum_comm, Fintype.sum_unique]
+    change (1 : Matrix (β 0) (β 0) ℂ) a b = ∑ x : β 0, if x = a ∧ x = b then 1 else 0
+    simp [ite_and, Matrix.one_apply]
   | succ n ih =>
-    have hmid : eval α β A s a b =
-        ∑ g' : (k : Fin (n + 1)) → β (k.val + 1),
-          if g' ⟨n, Nat.lt_succ_self n⟩ = b then
-            A ⟨0, Nat.succ_pos n⟩ (s ⟨0, Nat.succ_pos n⟩) a (g' ⟨0, Nat.succ_pos n⟩) *
-              ∏ k : Fin n, A k.succ (s k.succ) (g' k.castSucc) (g' k.succ)
-          else 0 := by
-      rw [eval_succ, Matrix.mul_apply]
-      calc ∑ x : β 1, A ⟨0, Nat.succ_pos n⟩ (s ⟨0, Nat.succ_pos n⟩) a x *
-              eval (fun i => α (i + 1)) (fun i => β (i + 1))
-                (fun i => A i.succ) (fun i => s i.succ) x b
-          = ∑ x : β 1, ∑ g' : (k : Fin (n + 1)) → β (k.val + 1),
-              if g' ⟨0, Nat.succ_pos n⟩ = x ∧ g' ⟨n, Nat.lt_succ_self n⟩ = b then
-                A ⟨0, Nat.succ_pos n⟩ (s ⟨0, Nat.succ_pos n⟩) a x *
-                  ∏ k : Fin n, A k.succ (s k.succ) (g' k.castSucc) (g' k.succ)
-              else 0 := by
-            refine Finset.sum_congr rfl fun x _ => ?_
-            rw [ih (fun i => α (i + 1)) (fun i => β (i + 1))
-              (fun i => A i.succ) (fun i => s i.succ) x b, Finset.mul_sum]
-            exact Finset.sum_congr rfl fun g' _ => by rw [mul_ite, mul_zero]
-        _ = ∑ g' : (k : Fin (n + 1)) → β (k.val + 1), ∑ x : β 1,
-              if g' ⟨0, Nat.succ_pos n⟩ = x ∧ g' ⟨n, Nat.lt_succ_self n⟩ = b then
-                A ⟨0, Nat.succ_pos n⟩ (s ⟨0, Nat.succ_pos n⟩) a x *
-                  ∏ k : Fin n, A k.succ (s k.succ) (g' k.castSucc) (g' k.succ)
-              else 0 := Finset.sum_comm
-        _ = ∑ g' : (k : Fin (n + 1)) → β (k.val + 1),
-              if g' ⟨n, Nat.lt_succ_self n⟩ = b then
-                A ⟨0, Nat.succ_pos n⟩ (s ⟨0, Nat.succ_pos n⟩) a (g' ⟨0, Nat.succ_pos n⟩) *
-                  ∏ k : Fin n, A k.succ (s k.succ) (g' k.castSucc) (g' k.succ)
-              else 0 := by
-            refine Finset.sum_congr rfl fun g' _ => ?_
-            simp_rw [ite_and]
-            rw [Finset.sum_ite_eq Finset.univ (g' ⟨0, Nat.succ_pos n⟩)]
-            exact ite_eq_left (Finset.mem_univ _)
-    rw [hmid]
-    rw [← Equiv.sum_comp (Fin.consEquiv (fun k : Fin (n + 2) => β k.val)),
+    rw [eval_succ, Matrix.mul_apply, ← Equiv.sum_comp (Fin.consEquiv fun k : Fin (n + 2) ↦ β k.val),
       Fintype.sum_prod_type, Finset.sum_comm]
-    refine Finset.sum_congr rfl fun g' _ => ?_
-    have hcons : ∀ x : β 0,
-        (if Fin.cons (α := fun k : Fin (n + 2) => β k.val) x g' ⟨0, Nat.succ_pos (n + 1)⟩ = a ∧
-            Fin.cons (α := fun k : Fin (n + 2) => β k.val) x g'
-              ⟨n + 1, Nat.lt_succ_self (n + 1)⟩ = b then
-          ∏ k : Fin (n + 1), A k (s k)
-            (Fin.cons (α := fun k : Fin (n + 2) => β k.val) x g' k.castSucc)
-            (Fin.cons (α := fun k : Fin (n + 2) => β k.val) x g' k.succ)
-        else 0) =
-        if x = a then
-          (if g' ⟨n, Nat.lt_succ_self n⟩ = b then
-            A ⟨0, Nat.succ_pos n⟩ (s ⟨0, Nat.succ_pos n⟩) x (g' ⟨0, Nat.succ_pos n⟩) *
-              ∏ k : Fin n, A k.succ (s k.succ) (g' k.castSucc) (g' k.succ)
-          else 0)
-        else 0 := by
-      intro x
-      have hlast : Fin.cons (α := fun k : Fin (n + 2) => β k.val) x g'
-          ⟨n + 1, Nat.lt_succ_self (n + 1)⟩ = g' ⟨n, Nat.lt_succ_self n⟩ :=
-        Fin.cons_succ (α := fun k : Fin (n + 2) => β k.val) x g' ⟨n, Nat.lt_succ_self n⟩
-      have hfirst : Fin.cons (α := fun k : Fin (n + 2) => β k.val) x g'
-          ⟨0, Nat.succ_pos (n + 1)⟩ = x := rfl
-      rw [hfirst, hlast, ite_and]
-      refine if_congr Iff.rfl (if_congr Iff.rfl ?_ rfl) rfl
-      rw [Fin.prod_univ_succ]
-      refine congrArg₂ (· * ·) ?_ (Finset.prod_congr rfl fun k _ => ?_)
-      · have h0' : Fin.cons (α := fun k : Fin (n + 2) => β k.val) x g'
-            (⟨0, Nat.succ_pos n⟩ : Fin (n + 1)).succ = g' ⟨0, Nat.succ_pos n⟩ :=
-          Fin.cons_succ (α := fun k : Fin (n + 2) => β k.val) x g' ⟨0, Nat.succ_pos n⟩
-        exact congrArg (A ⟨0, Nat.succ_pos n⟩ (s ⟨0, Nat.succ_pos n⟩) x) h0'
-      · have hc1 : Fin.cons (α := fun k : Fin (n + 2) => β k.val) x g' k.succ.castSucc =
-            g' k.castSucc :=
-          Fin.cons_succ (α := fun k : Fin (n + 2) => β k.val) x g' k.castSucc
-        have hc2 : Fin.cons (α := fun k : Fin (n + 2) => β k.val) x g' k.succ.succ =
-            g' k.succ :=
-          Fin.cons_succ (α := fun k : Fin (n + 2) => β k.val) x g' k.succ
-        rw [hc1, hc2]
-    refine Eq.trans ?_ (Finset.sum_congr rfl fun x _ => (hcons x).symm)
-    symm
-    refine (Finset.sum_ite_eq' Finset.univ a (fun x =>
-      if g' ⟨n, Nat.lt_succ_self n⟩ = b then
-        A ⟨0, Nat.succ_pos n⟩ (s ⟨0, Nat.succ_pos n⟩) x (g' ⟨0, Nat.succ_pos n⟩) *
-          ∏ k : Fin n, A k.succ (s k.succ) (g' k.castSucc) (g' k.succ)
-      else 0)).trans ?_
-    exact ite_eq_left (Finset.mem_univ _)
+    simp only [ih (fun i ↦ α (i + 1)) (fun i ↦ β (i + 1)) (fun i ↦ A i.succ) (fun i ↦ s i.succ),
+      Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun g _ ↦ ?_
+    trans if g ⟨n, Nat.lt_succ_self n⟩ = b then
+        A 0 (s 0) a (g 0) * ∏ k : Fin n, A k.succ (s k.succ) (g k.castSucc) (g k.succ) else 0
+    · refine (Fintype.sum_eq_single (g 0) fun x hx ↦ ?_).trans ?_
+      · rw [ite_eq_right fun h ↦ hx h.1.symm, mul_zero]
+      · rw [ite_and, ite_eq_left (show g ⟨0, Nat.succ_pos n⟩ = g 0 from rfl), mul_ite, mul_zero]
+        rfl
+    · refine ((Fintype.sum_eq_single a fun x hx ↦ ite_eq_right fun h ↦ hx h.1).trans ?_).symm
+      rw [ite_and, ite_eq_left (by rfl), Fin.prod_univ_succ]
+      rfl
 
 /-- When both endpoint bond spaces are subsingletons, any entry of the chain product
 is the unconstrained sum over all virtual paths. -/

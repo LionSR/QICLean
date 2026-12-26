@@ -272,6 +272,48 @@ private theorem isNilpotent_conj {Q Qinv M : Mat3} (hQ : Q * Qinv = 1) (hM : IsN
   refine ⟨n + 1, ?_⟩
   rw [hpow, pow_succ, hn, zero_mul, mul_zero, zero_mul]
 
+/-- The space `Q⁻¹ N Q`. -/
+private noncomputable def conjSpace (Q : Mat3) (N : Submodule ℂ Mat3) : Submodule ℂ Mat3 :=
+  N.comap (LinearMap.mulRight ℂ Q⁻¹ ∘ₗ LinearMap.mulLeft ℂ Q)
+
+private theorem mem_conjSpace {Q M : Mat3} {N : Submodule ℂ Mat3} :
+    M ∈ conjSpace Q N ↔ Q * M * Q⁻¹ ∈ N := Iff.rfl
+
+private theorem conj_mem_conjSpace {Q M : Mat3} {N : Submodule ℂ Mat3} (hQ : IsUnit Q.det)
+    (hM : M ∈ N) : Q⁻¹ * M * Q ∈ conjSpace Q N := by
+  rwa [mem_conjSpace, ← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.mul_nonsing_inv Q hQ,
+    Matrix.one_mul, Matrix.mul_assoc, Matrix.mul_nonsing_inv Q hQ, Matrix.mul_one]
+
+private theorem isNilpotent_of_mem_conjSpace {Q : Mat3} {N : Submodule ℂ Mat3}
+    (hQ : IsUnit Q.det) (hN : ∀ M ∈ N, IsNilpotent M) :
+    ∀ M ∈ conjSpace Q N, IsNilpotent M := fun M hM ↦ by
+  have h := isNilpotent_conj (Matrix.mul_nonsing_inv Q hQ) (hN _ (mem_conjSpace.mp hM))
+  rwa [← Matrix.mul_assoc, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul Q hQ, Matrix.one_mul,
+    Matrix.mul_assoc, Matrix.nonsing_inv_mul Q hQ, Matrix.mul_one] at h
+
+/-- A grading of `Q⁻¹ N Q` gives one of `N`. -/
+private theorem exists_grading_of_conjSpace {Q : Mat3} {N : Submodule ℂ Mat3} (hQ : IsUnit Q.det)
+    (h : ∃ P₀ P₁ : Mat3, P₀ + P₁ = 1 ∧ P₀ - P₁ ≠ 0 ∧ ∀ M ∈ conjSpace Q N, M * P₀ = P₁ * M) :
+    ∃ P₀ P₁ : Mat3, P₀ + P₁ = 1 ∧ P₀ - P₁ ≠ 0 ∧ ∀ M ∈ N, M * P₀ = P₁ * M := by
+  obtain ⟨P₀, P₁, hadd, hsub, hP⟩ := h
+  have hQQ := Matrix.mul_nonsing_inv Q hQ
+  have hQQ' := Matrix.nonsing_inv_mul Q hQ
+  refine ⟨Q * P₀ * Q⁻¹, Q * P₁ * Q⁻¹, ?_, fun h ↦ hsub ?_, fun M hM ↦ ?_⟩
+  · rw [← Matrix.add_mul, ← Matrix.mul_add, hadd, Matrix.mul_one, hQQ]
+  · calc P₀ - P₁ = Q⁻¹ * Q * (P₀ - P₁) * (Q⁻¹ * Q) := by
+          rw [hQQ', Matrix.one_mul, Matrix.mul_one]
+      _ = Q⁻¹ * (Q * P₀ * Q⁻¹ - Q * P₁ * Q⁻¹) * Q := by noncomm_ring
+      _ = 0 := by rw [h, Matrix.mul_zero, Matrix.zero_mul]
+  · calc M * (Q * P₀ * Q⁻¹) = Q * ((Q⁻¹ * M * Q) * P₀) * Q⁻¹ := by
+          simp only [← Matrix.mul_assoc, hQQ, Matrix.one_mul]
+      _ = Q * (P₁ * (Q⁻¹ * M * Q)) * Q⁻¹ := by rw [hP _ (conj_mem_conjSpace hQ hM)]
+      _ = Q * P₁ * Q⁻¹ * M := by simp only [Matrix.mul_assoc, hQQ, Matrix.mul_one]
+
+/-- The trace identities against a member `X` of a nilpotent space. -/
+private theorem trace_mul_eq_zero_of_mem {N : Submodule ℂ Mat3} (hN : ∀ M ∈ N, IsNilpotent M)
+    {X M : Mat3} (hX : X ∈ N) (hM : M ∈ N) : (X * M).trace = 0 ∧ (X * X * M).trace = 0 :=
+  trace_mul_eq_zero_of_isNilpotent (hN M hM) (hN _ (N.add_mem hX hM)) (hN _ (N.sub_mem hX hM))
+
 /-- **Grading of a nilpotent space in `M₃(ℂ)` without a common kernel.** If every member of
 `N` is nilpotent and the members have no common nonzero kernel vector, then there are `P₀, P₁`
 with `P₀ + P₁ = 1` and `P₀ - P₁ ≠ 0` such that `M P₀ = P₁ M` for every `M ∈ N`. In suitable
@@ -280,121 +322,55 @@ similarity type of Wolf's low-dimensional corollary. -/
 theorem exists_grading_of_isNilpotent_submodule_fin_three (N : Submodule ℂ Mat3)
     (hN : ∀ M ∈ N, IsNilpotent M) (hker : ∀ v : Fin 3 → ℂ, (∀ M ∈ N, M *ᵥ v = 0) → v = 0) :
     ∃ P₀ P₁ : Mat3, P₀ + P₁ = 1 ∧ P₀ - P₁ ≠ 0 ∧ ∀ M ∈ N, M * P₀ = P₁ * M := by
-  classical
-  -- An element of index three.
+  -- In a cyclic basis of a member of index three, `J` is a member.
   obtain ⟨A, hAN, hA2⟩ : ∃ A ∈ N, A * A ≠ 0 := by
     by_contra h
     push Not at h
     obtain ⟨u, hu, hcommon⟩ := exists_common_ker_of_forall_sq_eq_zero N
       (fun M hM ↦ by rw [pow_two]; exact h M hM)
     exact hu (hker u hcommon)
-  obtain ⟨P, hPdet, hAP⟩ := exists_conj_shiftJ A (hN A hAN) hA2
-  let Pinv := P⁻¹
-  have hPinvP : Pinv * P = 1 := Matrix.nonsing_inv_mul P hPdet
-  have hPPinv : P * Pinv = 1 := Matrix.mul_nonsing_inv P hPdet
-  have hJ : Pinv * A * P = shiftJ := by
-    rw [Matrix.mul_assoc, hAP, ← Matrix.mul_assoc, hPinvP, Matrix.one_mul]
-  -- A partner moving the kernel line of `J`.
-  obtain ⟨B, hBN, hBe⟩ : ∃ B ∈ N, (Pinv * B * P) *ᵥ Pi.single 0 1 ≠ 0 := by
+  obtain ⟨P, hP, hAP⟩ := exists_conj_shiftJ A (hN A hAN) hA2
+  refine exists_grading_of_conjSpace hP ?_
+  have hN' := isNilpotent_of_mem_conjSpace hP hN
+  have hJ : shiftJ ∈ conjSpace P N := by
+    rwa [mem_conjSpace, ← hAP, Matrix.mul_assoc, Matrix.mul_nonsing_inv P hP, Matrix.mul_one]
+  -- Some member moves the kernel line of `J`; a change of basis commuting with `J` makes it `B₀`.
+  obtain ⟨B, hB, hBe⟩ : ∃ B ∈ conjSpace P N, B *ᵥ Pi.single 0 1 ≠ 0 := by
     by_contra h
     push Not at h
-    have hv := hker (P *ᵥ (Pi.single 0 1 : Fin 3 → ℂ)) (fun M hM ↦ by
-      have key : P * (Pinv * M * P) = M * P := by
-        rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hPPinv, Matrix.one_mul]
-      have := congrArg (fun x ↦ P *ᵥ x) (h M hM)
-      simp only [Matrix.mulVec_mulVec, key, Matrix.mulVec_zero] at this
-      rw [← Matrix.mulVec_mulVec] at this
-      exact this)
-    have h1 : (Pi.single 0 1 : Fin 3 → ℂ) = 0 := by
-      have h2 := congrArg (fun x ↦ Pinv *ᵥ x) hv
-      simp only [Matrix.mulVec_mulVec, hPinvP, Matrix.one_mulVec, Matrix.mulVec_zero] at h2
-      exact h2
+    have hv := hker (P *ᵥ (Pi.single 0 1 : Fin 3 → ℂ)) fun M hM ↦ by
+      have h' := congrArg (P *ᵥ ·) (h _ (conj_mem_conjSpace hP hM))
+      simpa only [Matrix.mulVec_mulVec, ← Matrix.mul_assoc, Matrix.mul_nonsing_inv P hP,
+        Matrix.one_mul, Matrix.mulVec_zero] using h'
+    have h1 := congrArg (P⁻¹ *ᵥ ·) hv
+    simp only [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul P hP, Matrix.one_mulVec,
+      Matrix.mulVec_zero] at h1
     simpa using congrFun h1 0
-  set B' := Pinv * B * P with hB'
-  have hconj : ∀ M ∈ N, IsNilpotent (Pinv * M * P) := fun M hM ↦ isNilpotent_conj hPPinv (hN M hM)
-  have hB'nil : IsNilpotent B' := hconj B hBN
-  have hJnil : IsNilpotent shiftJ := hJ ▸ hconj A hAN
-  have hsum : ∀ (X Y : Mat3), Pinv * X * P + Pinv * Y * P = Pinv * (X + Y) * P := by
-    intro X Y; noncomm_ring
-  have hdiff : ∀ (X Y : Mat3), Pinv * X * P - Pinv * Y * P = Pinv * (X - Y) * P := by
-    intro X Y; noncomm_ring
-  have hJB := trace_mul_eq_zero_of_isNilpotent (X := shiftJ) (C := B') hB'nil
-    (by rw [← hJ, hB', hsum]; exact hconj _ (N.add_mem hAN hBN))
-    (by rw [← hJ, hB', hdiff]; exact hconj _ (N.sub_mem hAN hBN))
-  have hBJ := trace_mul_eq_zero_of_isNilpotent (X := B') (C := shiftJ) hJnil
-    (by rw [← hJ, hB', hsum]; exact hconj _ (N.add_mem hBN hAN))
-    (by rw [← hJ, hB', hdiff]; exact hconj _ (N.sub_mem hBN hAN))
-  obtain ⟨c, S, hc, hSdet, hSJ, hBS⟩ := exists_normalizing_of_trace B'
-    (IsNilpotent.trace_eq_zero_of_complex hB'nil)
-    (IsNilpotent.trace_eq_zero_of_complex (isNilpotent_mul_self hB'nil))
-    (IsNilpotent.trace_eq_zero_of_complex (isNilpotent_mul_self_mul_self hB'nil))
-    hJB.1 hJB.2 hBJ.2 hBe
-  have hSunit : IsUnit S.det := by rw [hSdet]; exact isUnit_one
-  let Sinv := S⁻¹
-  have hSinvS : Sinv * S = 1 := Matrix.nonsing_inv_mul S hSunit
-  have hSSinv : S * Sinv = 1 := Matrix.mul_nonsing_inv S hSunit
-  let Q := P * S
-  let Qinv := Sinv * Pinv
-  have hQinvQ : Qinv * Q = 1 := by
-    change Sinv * Pinv * (P * S) = 1
-    rw [Matrix.mul_assoc, ← Matrix.mul_assoc Pinv, hPinvP, Matrix.one_mul, hSinvS]
-  have hQQinv : Q * Qinv = 1 := by
-    change P * S * (Sinv * Pinv) = 1
-    rw [Matrix.mul_assoc, ← Matrix.mul_assoc S, hSSinv, Matrix.one_mul, hPPinv]
-  have hQconj : ∀ M : Mat3, Qinv * M * Q = Sinv * (Pinv * M * P) * S := by
-    intro M; simp only [Q, Qinv, Matrix.mul_assoc]
-  have hJQ : Qinv * A * Q = shiftJ := by
-    rw [hQconj, hJ, Matrix.mul_assoc, ← hSJ, ← Matrix.mul_assoc, hSinvS, Matrix.one_mul]
-  have hBQ : Qinv * (c⁻¹ • B) * Q = shiftB := by
-    have hsm : Pinv * (c⁻¹ • B) * P = c⁻¹ • B' := by rw [Matrix.mul_smul, Matrix.smul_mul]
-    rw [hQconj, hsm, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc, hBS, Matrix.mul_smul,
-      ← Matrix.mul_assoc, hSinvS, Matrix.one_mul, smul_smul, inv_mul_cancel₀ hc, one_smul]
-  have hJBQ : Qinv * (A + c⁻¹ • B) * Q = shiftJ + shiftB := by
-    rw [Matrix.mul_add, Matrix.add_mul, hJQ, hBQ]
-  have hQnil : ∀ M ∈ N, IsNilpotent (Qinv * M * Q) := fun M hM ↦
-    isNilpotent_conj hQQinv (hN M hM)
-  have hcB : c⁻¹ • B ∈ N := N.smul_mem _ hBN
-  have hAB : A + c⁻¹ • B ∈ N := N.add_mem hAN hcB
-  -- The traces of every member against the three normalized members.
-  have hmem : ∀ M ∈ N, (Qinv * M * Q) * gradeE = gradeF * (Qinv * M * Q) := by
-    intro M hM
-    have hQsum : ∀ (X Y : Mat3), Qinv * X * Q + Qinv * Y * Q = Qinv * (X + Y) * Q := by
-      intro X Y; noncomm_ring
-    have hQdiff : ∀ (X Y : Mat3), Qinv * X * Q - Qinv * Y * Q = Qinv * (X - Y) * Q := by
-      intro X Y; noncomm_ring
-    have htr : ∀ Y ∈ N, ((Qinv * Y * Q) * (Qinv * M * Q)).trace = 0 ∧
-        ((Qinv * Y * Q) * (Qinv * Y * Q) * (Qinv * M * Q)).trace = 0 := by
-      intro Y hY
-      exact trace_mul_eq_zero_of_isNilpotent (hQnil M hM)
-        (by rw [hQsum]; exact hQnil _ (N.add_mem hY hM))
-        (by rw [hQdiff]; exact hQnil _ (N.sub_mem hY hM))
-    have hA' := htr A hAN
-    have hB'' := htr _ hcB
-    have hAB' := htr _ hAB
-    rw [hJQ] at hA'
-    rw [hBQ] at hB''
-    rw [hJBQ] at hAB'
-    exact mul_gradeE_eq_gradeF_mul_of_trace _ (IsNilpotent.trace_eq_zero_of_complex (hQnil M hM))
-      (IsNilpotent.trace_eq_zero_of_complex (isNilpotent_mul_self (hQnil M hM)))
-      hA'.1 hA'.2 hB''.1 hB''.2 hAB'.2
-  refine ⟨Q * gradeE * Qinv, Q * gradeF * Qinv, ?_, ?_, ?_⟩
-  · have hEF : gradeE + gradeF = 1 := by
-      ext i j; fin_cases i <;> fin_cases j <;> simp [gradeE, gradeF]
-    rw [← Matrix.add_mul, ← Matrix.mul_add, hEF, Matrix.mul_one, hQQinv]
-  · intro h
-    have h' : Qinv * (Q * gradeE * Qinv - Q * gradeF * Qinv) * Q = gradeE - gradeF := by
-      simp only [Matrix.mul_sub, Matrix.sub_mul, ← Matrix.mul_assoc, hQinvQ, Matrix.one_mul]
-      simp only [Matrix.mul_assoc, hQinvQ, Matrix.mul_one]
-    rw [h, Matrix.mul_zero, Matrix.zero_mul] at h'
-    have := congrFun (congrFun h' 0) 0
-    simp [gradeE, gradeF] at this
-  · intro M hM
-    have h := hmem M hM
-    calc M * (Q * gradeE * Qinv)
-        = Q * ((Qinv * M * Q) * gradeE) * Qinv := by
-          simp only [← Matrix.mul_assoc, hQQinv, Matrix.one_mul]
-      _ = Q * (gradeF * (Qinv * M * Q)) * Qinv := by rw [h]
-      _ = Q * gradeF * Qinv * M := by
-          simp only [Matrix.mul_assoc, hQQinv, Matrix.mul_one]
+  have hBnil := hN' B hB
+  obtain ⟨c, S, hc, hSdet, hSJ, hBS⟩ := exists_normalizing_of_trace B
+    (IsNilpotent.trace_eq_zero_of_complex hBnil)
+    (IsNilpotent.trace_eq_zero_of_complex (isNilpotent_mul_self hBnil))
+    (IsNilpotent.trace_eq_zero_of_complex (isNilpotent_mul_self_mul_self hBnil))
+    (trace_mul_eq_zero_of_mem hN' hJ hB).1 (trace_mul_eq_zero_of_mem hN' hJ hB).2
+    (trace_mul_eq_zero_of_mem hN' hB hJ).2 hBe
+  have hS : IsUnit S.det := hSdet ▸ isUnit_one
+  refine exists_grading_of_conjSpace hS ?_
+  replace hN' := isNilpotent_of_mem_conjSpace hS hN'
+  have hJ' : shiftJ ∈ conjSpace S (conjSpace P N) := by
+    rwa [mem_conjSpace, hSJ, Matrix.mul_assoc, Matrix.mul_nonsing_inv S hS, Matrix.mul_one]
+  have hB' : shiftB ∈ conjSpace S (conjSpace P N) := by
+    rw [mem_conjSpace, ← inv_smul_smul₀ hc (S * shiftB), ← hBS, Matrix.smul_mul, Matrix.mul_assoc,
+      Matrix.mul_nonsing_inv S hS, Matrix.mul_one]
+    exact Submodule.smul_mem _ _ hB
+  -- The traces against `J`, `B₀` and `J + B₀` force every member to exchange the two grades.
+  refine ⟨gradeE, gradeF, ?_, fun h ↦ ?_, fun M hM ↦ ?_⟩
+  · ext i j; fin_cases i <;> fin_cases j <;> simp [gradeE, gradeF]
+  · simpa [gradeE, gradeF] using congrFun (congrFun h 0) 0
+  · have hMJ := trace_mul_eq_zero_of_mem hN' hJ' hM
+    have hMB := trace_mul_eq_zero_of_mem hN' hB' hM
+    exact mul_gradeE_eq_gradeF_mul_of_trace M (IsNilpotent.trace_eq_zero_of_complex (hN' M hM))
+      (IsNilpotent.trace_eq_zero_of_complex (isNilpotent_mul_self (hN' M hM)))
+      hMJ.1 hMJ.2 hMB.1 hMB.2
+      (trace_mul_eq_zero_of_mem hN' (Submodule.add_mem _ hJ' hB') hM).2
 
 end QICLean

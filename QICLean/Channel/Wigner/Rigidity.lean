@@ -6,32 +6,35 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Wigner.ProjectivePureState
-import QICLean.Channel.Wigner.ProjectiveCarrierBridge
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Algebra.Hermitian.EigenvalueTracePower
+import QICLean.Channel.Wigner.PureStatePreserver
 import QICLean.Spectral.Perturbation.ClusterNormPerturbation
-import QICLean.Channel.Wigner.TwoPureStateCharpoly
-import QICLean.Channel.Wigner.Upstream.WignerRigidity
 
 /-!
-# Wigner rigidity for finite-coordinate rays and pure-state matrices
+# Wigner's theorem and Hermitian spectrum preservers
 
-This module transfers the projective Wigner rigidity theorem adapted from
-`zblore/csd-lean4` commit `55ac6758832291c8b0fb94d78e10dc47b1cb8a06`
-to the carrier `Fin d → ℂ` and then states Wolf's Chapter 1 theorem on the
-range of normalized pure-state matrices.
+A map of the rays of `ℂ^d` that preserves transition probabilities is implemented by a unitary,
+possibly after coordinatewise conjugation. Such a map extends to a complex-linear map of `M_d(ℂ)`:
+a linear relation between pure states `P_p` also holds between their images, because the trace
+pairing of the images is that of the `P_p`. The extension preserves pure states and their
+orthogonality, and `QICLean.Channel.Wigner.PureStatePreserver` classifies such maps.
 
-The conclusion is a disjunction, not an exclusive alternative. In dimension
-zero the domain is empty; in dimension one it is a singleton and the two
-alternatives coincide. No uniqueness of the implementing unitary is asserted.
+The conclusion is a disjunction, not an exclusive alternative. In dimension zero the domain is
+empty; in dimension one it is a singleton and the two alternatives coincide. No uniqueness of the
+implementing unitary is asserted.
 
-It also contains the following results.
+## Main declarations
 
+* `Projectivization.wigner_rigidity_fin`: Wigner's theorem on projective rays.
+* `Projectivization.wolf_wigner_pureStateMatrix`: Wigner's theorem on pure-state matrices.
 * `Projectivization.exists_unitary_conj_or_transpose_of_preserves_hermitian_spectrum`:
   classification of Hermitian spectrum preservers.
 -/
 
 @[expose] public section
 
-open scoped LinearAlgebra.Projectivization Matrix
+open scoped LinearAlgebra.Projectivization Matrix ComplexOrder
 
 namespace Projectivization
 
@@ -39,7 +42,43 @@ section Rigidity
 
 variable {d : ℕ}
 
-/-- Wigner rigidity for projective rays in finite coordinates. -/
+/-- A map of rays that preserves transition probabilities extends linearly to all matrices. -/
+private theorem exists_linearMap_pureStateMatrix
+    {f : ℙ ℂ (Fin d → ℂ) → ℙ ℂ (Fin d → ℂ)}
+    (hf : ∀ p q, transitionProbability (f p) (f q) = transitionProbability p q) :
+    ∃ T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ,
+      ∀ p, T (pureStateMatrix p) = pureStateMatrix (f p) := by
+  let φ := Finsupp.linearCombination ℂ (pureStateMatrix (d := d))
+  let ψ := Finsupp.linearCombination ℂ fun p ↦ pureStateMatrix (f p)
+  have hpair (c e : ℙ ℂ (Fin d → ℂ) →₀ ℂ) :
+      (ψ c * ψ e).trace = (φ c * φ e).trace := by
+    simp only [φ, ψ, Finsupp.linearCombination_apply, Finsupp.sum, Finset.sum_mul_sum,
+      Matrix.trace_sum, smul_mul_smul_comm, Matrix.trace_smul,
+      trace_pureStateMatrix_mul_pureStateMatrix, hf]
+  have hstar (c : ℙ ℂ (Fin d → ℂ) →₀ ℂ) : ∃ e, ψ e = (ψ c)ᴴ := by
+    refine ⟨c.mapRange star (star_zero _), ?_⟩
+    simp only [ψ, Finsupp.linearCombination_apply]
+    rw [Finsupp.sum_mapRange_index (by simp), Finsupp.sum, Finsupp.sum, Matrix.conjTranspose_sum]
+    exact Finset.sum_congr rfl fun p _ ↦ by
+      rw [Matrix.conjTranspose_smul, (isOrthogonalProjection_pureStateMatrix _).1.eq]
+  have hker (c) (hc : φ c = 0) : ψ c = 0 := by
+    obtain ⟨e, he⟩ := hstar c
+    rw [← Matrix.trace_mul_conjTranspose_self_eq_zero_iff, ← he, hpair, hc, zero_mul,
+      Matrix.trace_zero]
+  have hφ : LinearMap.range φ = ⊤ := by
+    rw [Finsupp.range_linearCombination, ← Submodule.ker_mkQ (Submodule.span ℂ _),
+      LinearMap.ker_eq_top]
+    exact linearMap_eq_of_eq_on_pureStateMatrix _ 0 fun p ↦
+      (Submodule.Quotient.mk_eq_zero _).2 (Submodule.subset_span ⟨p, rfl⟩)
+  obtain ⟨g, hg⟩ := φ.exists_rightInverse_of_surjective hφ
+  refine ⟨ψ ∘ₗ g, fun p ↦ ?_⟩
+  have h := hker (g (pureStateMatrix p) - Finsupp.single p 1) (by
+    rw [map_sub, ← LinearMap.comp_apply, hg]
+    simp [φ])
+  simpa [ψ, sub_eq_zero] using h
+
+/-- **Wigner's theorem on rays.** A map of the rays of `ℂ^d` that preserves transition
+probabilities is the action of a unitary, possibly after coordinatewise conjugation. -/
 theorem wigner_rigidity_fin
     {f : ℙ ℂ (Fin d → ℂ) → ℙ ℂ (Fin d → ℂ)}
     (hf : ∀ p q, transitionProbability (f p) (f q) =
@@ -48,30 +87,19 @@ theorem wigner_rigidity_fin
       ∀ p, f p = unitaryAction U p) ∨
     (∃ U : Matrix.unitaryGroup (Fin d) ℂ,
       ∀ p, f p = unitaryAction U (coordinateConjugation p)) := by
-  let fE : ℙ ℂ (EuclideanSpace ℂ (Fin d)) →
-      ℙ ℂ (EuclideanSpace ℂ (Fin d)) :=
-    fun p ↦ toEuclideanRay (f (fromEuclideanRay p))
-  have hfE : TransProbPreserving fE := by
-    intro p q
-    apply Complex.ofReal_injective
-    calc
-      ((transProb (fE p) (fE q) : ℝ) : ℂ) =
-          transitionProbability (f (fromEuclideanRay p))
-            (f (fromEuclideanRay q)) := by
-              exact transProb_toEuclideanRay_ofReal_eq _ _
-      _ = transitionProbability (fromEuclideanRay p) (fromEuclideanRay q) :=
-        hf _ _
-      _ = ((transProb p q : ℝ) : ℂ) := by
-        rw [← transProb_toEuclideanRay_ofReal_eq]
-        simp
-  rcases wigner_rigidity_unitaryGroup hfE with ⟨U, hU⟩ | ⟨U, hU⟩
-  · exact Or.inl ⟨U, fun p ↦ by
-      have h := congrArg fromEuclideanRay (hU (toEuclideanRay p))
-      simpa [fE, fromEuclideanRay_unitary_smul] using h⟩
-  · exact Or.inr ⟨U, fun p ↦ by
-      have h := congrArg fromEuclideanRay (hU (toEuclideanRay p))
-      simpa [fE, fromEuclideanRay_unitary_smul,
-        fromEuclideanRay_conjProj] using h⟩
+  obtain ⟨T, hT⟩ := exists_linearMap_pureStateMatrix hf
+  obtain ⟨U, hU | hU⟩ := exists_unitary_conj_or_transpose_of_map_pureStateMatrix T
+    (fun p ↦ ⟨f p, (hT p).symm⟩) fun p q hpq ↦ by
+      rw [hT, hT]
+      refine Matrix.PosSemidef.mul_eq_zero_of_trace_mul_eq_zero
+        (isOrthogonalProjection_posSemidef (isOrthogonalProjection_pureStateMatrix _))
+        (isOrthogonalProjection_posSemidef (isOrthogonalProjection_pureStateMatrix _)) ?_
+      rw [trace_pureStateMatrix_mul_pureStateMatrix, hf,
+        ← trace_pureStateMatrix_mul_pureStateMatrix, hpq, Matrix.trace_zero]
+  · exact Or.inl ⟨U, fun p ↦ pureStateMatrix_injective (by
+      rw [← hT, hU, pureStateMatrix_unitaryAction])⟩
+  · exact Or.inr ⟨U, fun p ↦ pureStateMatrix_injective (by
+      rw [← hT, hU, pureStateMatrix_unitaryAction, pureStateMatrix_coordinateConjugation])⟩
 
 /-- Normalized pure-state matrices, represented intrinsically as the range of
 the projective pure-state realization. -/
@@ -161,9 +189,8 @@ section SpectrumPreserver
 
 A complex-linear map on square complex matrices that commutes with the adjoint and preserves the
 spectrum as a set on Hermitian matrices is either unitary conjugation or unitary conjugation after
-transposition. The proof identifies the images of normalized pure-state matrices, applies Wigner
-rigidity to the induced map on projective rays, and extends the resulting equality by complex
-linearity.
+transposition: it preserves characteristic polynomials of Hermitian matrices, hence pure states and
+the trace of the square of `P_p + P_q`, and therefore the orthogonality of pure states.
 
 ### Main declaration
 
@@ -201,56 +228,23 @@ theorem exists_unitary_conj_or_transpose_of_preserves_hermitian_spectrum
       (isOrthogonalProjection_pureStateMatrix p).1
     exact exists_pureStateMatrix_eq_of_isHermitian_charpoly_eq
       (T (pureStateMatrix p)) p (hHermitian _ hp) (hcharpoly _ hp)
-  let f : ℙ ℂ (Fin d → ℂ) → ℙ ℂ (Fin d → ℂ) := fun p ↦
-    Classical.choose (himage p)
-  have hfimage : ∀ p, pureStateMatrix (f p) = T (pureStateMatrix p) := fun p ↦
-    Classical.choose_spec (himage p)
-  have hftransition : ∀ p q, transitionProbability (f p) (f q) =
-      transitionProbability p q := by
-    intro p q
-    rw [← trace_pureStateMatrix_mul_pureStateMatrix,
-      ← trace_pureStateMatrix_mul_pureStateMatrix]
-    apply trace_pureStateMatrix_mul_eq_of_charpoly_add_eq
-    rw [hfimage, hfimage, ← T.map_add]
-    exact hcharpoly _ ((isOrthogonalProjection_pureStateMatrix p).1.add
-      (isOrthogonalProjection_pureStateMatrix q).1)
-  rcases wigner_rigidity_fin hftransition with ⟨U, hU⟩ | ⟨U, hU⟩
-  · let S : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ :=
-      { toFun X := (U : Matrix (Fin d) (Fin d) ℂ) * X *
-          (U : Matrix (Fin d) (Fin d) ℂ)ᴴ
-        map_add' X Y := by rw [mul_add, add_mul]
-        map_smul' c X := by
-          simp only [RingHom.id_apply]
-          rw [mul_smul_comm, smul_mul_assoc] }
-    have hTS : T = S := linearMap_eq_of_eq_on_pureStateMatrix T S fun p ↦ by
-      calc
-        T (pureStateMatrix p) = pureStateMatrix (f p) := (hfimage p).symm
-        _ = pureStateMatrix (unitaryAction U p) := congrArg pureStateMatrix (hU p)
-        _ = (U : Matrix (Fin d) (Fin d) ℂ) * pureStateMatrix p *
-            (U : Matrix (Fin d) (Fin d) ℂ)ᴴ := pureStateMatrix_unitaryAction U p
-        _ = S (pureStateMatrix p) := rfl
-    exact ⟨U, Or.inl (fun X ↦ by rw [hTS]; rfl)⟩
-  · let S : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ :=
-      { toFun X := (U : Matrix (Fin d) (Fin d) ℂ) * Xᵀ *
-          (U : Matrix (Fin d) (Fin d) ℂ)ᴴ
-        map_add' X Y := by rw [Matrix.transpose_add, mul_add, add_mul]
-        map_smul' c X := by
-          simp only [RingHom.id_apply, Matrix.transpose_smul]
-          rw [mul_smul_comm, smul_mul_assoc] }
-    have hTS : T = S := linearMap_eq_of_eq_on_pureStateMatrix T S fun p ↦ by
-      calc
-        T (pureStateMatrix p) = pureStateMatrix (f p) := (hfimage p).symm
-        _ = pureStateMatrix (unitaryAction U (coordinateConjugation p)) :=
-          congrArg pureStateMatrix (hU p)
-        _ = (U : Matrix (Fin d) (Fin d) ℂ) *
-            pureStateMatrix (coordinateConjugation p) *
-            (U : Matrix (Fin d) (Fin d) ℂ)ᴴ :=
-          pureStateMatrix_unitaryAction U (coordinateConjugation p)
-        _ = (U : Matrix (Fin d) (Fin d) ℂ) * (pureStateMatrix p)ᵀ *
-            (U : Matrix (Fin d) (Fin d) ℂ)ᴴ := by
-          rw [pureStateMatrix_coordinateConjugation]
-        _ = S (pureStateMatrix p) := rfl
-    exact ⟨U, Or.inr (fun X ↦ by rw [hTS]; rfl)⟩
+  have hsq (A : Matrix (Fin d) (Fin d) ℂ) (hA : A.IsHermitian) :
+      (T A * T A).trace = (A * A).trace := by
+    have heig := ((hHermitian A hA).eigenvalues_eq_eigenvalues_iff hA).2 (hcharpoly A hA)
+    rw [← sq, ← sq, (hHermitian A hA).trace_pow_eq_sum_eigenvalues_pow,
+      hA.trace_pow_eq_sum_eigenvalues_pow, heig]
+  refine exists_unitary_conj_or_transpose_of_map_pureStateMatrix T himage fun p q hpq ↦ ?_
+  obtain ⟨p', hp'⟩ := himage p
+  obtain ⟨q', hq'⟩ := himage q
+  have h (r) := isOrthogonalProjection_pureStateMatrix (d := d) r
+  have hsum := hsq _ ((h p).1.add (h q).1)
+  rw [map_add, ← hp', ← hq'] at hsum
+  simp only [add_mul, mul_add, Matrix.trace_add, (h _).2, trace_pureStateMatrix,
+    Matrix.trace_mul_comm (pureStateMatrix q), Matrix.trace_mul_comm (pureStateMatrix q'), hpq,
+    Matrix.trace_zero] at hsum
+  rw [← hp', ← hq']
+  exact (isOrthogonalProjection_posSemidef (h p')).mul_eq_zero_of_trace_mul_eq_zero
+    (isOrthogonalProjection_posSemidef (h q')) (by linear_combination hsum / 2)
 
 end SpectrumPreserver
 

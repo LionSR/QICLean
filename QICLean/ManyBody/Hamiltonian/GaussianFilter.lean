@@ -412,7 +412,7 @@ theorem norm_gaussianTimeAverage_sub_groundProjector_le {H : Matrix n n ℂ}
     congr 2
     push_cast
     ring
-  have hmain := GaussianFilter.norm_sub_ground_le_of_coefficients hH hΩ hHΩ hgap hΔ h.property
+  have hmain := GaussianFilter.norm_sub_ground_le_of_coefficients hH hΩ hHΩ hgap hΔ h.val_nonneg
     hcoeff
   have happly : toEuclideanCLM (n := n) (𝕜 := ℂ)
       (gaussianTimeAverage q ΔE H - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) x =

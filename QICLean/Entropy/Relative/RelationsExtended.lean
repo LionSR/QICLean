@@ -156,68 +156,6 @@ theorem extendedTsallisRelativeEntropy_of_one_lt_of_not_ker_le {α : ℝ} (hα :
 
 /-! ### Spectral double sums and kernel mass -/
 
-private theorem re_trace_sub_rpow_mul_rpow_eq_double_sum {ρ σ : Matrix n n ℂ}
-    (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (a : ℝ) :
-    (ρ - ρ ^ a * σ ^ (1 - a)).trace.re =
-      ∑ i, ∑ j,
-        (hρ.isHermitian.eigenvalues i -
-          hρ.isHermitian.eigenvalues i ^ a * hσ.isHermitian.eigenvalues j ^ (1 - a)) *
-        Complex.normSq (((star (hρ.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) *
-          (hσ.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) i j) := by
-  have hρh := hρ.isHermitian
-  have hσh := hσ.isHermitian
-  have hone : (1 : Matrix n n ℂ) = hσh.cfc (fun _ ↦ 1) := by
-    rw [← hσh.cfc_eq, cfc_const_one ℝ σ]
-  have htrρ : ρ.trace.re =
-      ∑ i, ∑ j, id (hρh.eigenvalues i) * 1 *
-        Complex.normSq (((star (hρh.eigenvectorUnitary : Matrix n n ℂ)) *
-          (hσh.eigenvectorUnitary : Matrix n n ℂ)) i j) := by
-    rw [← re_trace_cfc_mul_cfc_eq_double_sum hρh hσh id (fun _ ↦ 1), hρh.cfc_id, ← hone,
-      Matrix.mul_one]
-  have hpow : (ρ ^ a * σ ^ (1 - a)).trace.re =
-      ∑ i, ∑ j, hρh.eigenvalues i ^ a * hσh.eigenvalues j ^ (1 - a) *
-        Complex.normSq (((star (hρh.eigenvectorUnitary : Matrix n n ℂ)) *
-          (hσh.eigenvectorUnitary : Matrix n n ℂ)) i j) := by
-    rw [← re_trace_cfc_mul_cfc_eq_double_sum hρh hσh (· ^ a) (· ^ (1 - a)),
-      CFC.rpow_eq_cfc_real hρ.nonneg, CFC.rpow_eq_cfc_real hσ.nonneg, hρh.cfc_eq, hσh.cfc_eq]
-  rw [trace_sub, Complex.sub_re, htrρ, hpow]
-  simp only [id, mul_one, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  ring
-
-private theorem quantumRelativeEntropy_eq_double_sum {ρ σ : Matrix n n ℂ}
-    (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
-    quantumRelativeEntropy ρ σ =
-      ∑ i, ∑ j,
-        hρ.isHermitian.eigenvalues i *
-          (Real.log (hρ.isHermitian.eigenvalues i) - Real.log (hσ.isHermitian.eigenvalues j)) *
-        Complex.normSq (((star (hρ.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) *
-          (hσ.isHermitian.eigenvectorUnitary : Matrix n n ℂ)) i j) := by
-  have hρh := hρ.isHermitian
-  have hσh := hσ.isHermitian
-  have hone : (1 : Matrix n n ℂ) = hσh.cfc (fun _ ↦ 1) := by
-    rw [← hσh.cfc_eq, cfc_const_one ℝ σ]
-  have hlogρ : (ρ * CFC.log ρ).trace.re =
-      ∑ i, ∑ j, (hρh.eigenvalues i * Real.log (hρh.eigenvalues i)) * 1 *
-        Complex.normSq (((star (hρh.eigenvectorUnitary : Matrix n n ℂ)) *
-          (hσh.eigenvectorUnitary : Matrix n n ℂ)) i j) := by
-    rw [← re_trace_cfc_mul_cfc_eq_double_sum hρh hσh (fun x ↦ x * Real.log x) (fun _ ↦ 1),
-      ← hone, Matrix.mul_one]
-    congr 2
-    calc ρ * CFC.log ρ = hρh.cfc id * hρh.cfc Real.log := by
-          rw [hρh.cfc_id, CFC.log, hρh.cfc_eq]
-      _ = hρh.cfc (fun x ↦ id x * Real.log x) := (hρh.cfc_mul id Real.log).symm
-  have hlogσ : (ρ * CFC.log σ).trace.re =
-      ∑ i, ∑ j, id (hρh.eigenvalues i) * Real.log (hσh.eigenvalues j) *
-        Complex.normSq (((star (hρh.eigenvectorUnitary : Matrix n n ℂ)) *
-          (hσh.eigenvectorUnitary : Matrix n n ℂ)) i j) := by
-    rw [← re_trace_cfc_mul_cfc_eq_double_sum hρh hσh id Real.log, hρh.cfc_id, CFC.log,
-      hσh.cfc_eq]
-  rw [quantumRelativeEntropy_eq_trace_mul_log_sub, hlogρ, hlogσ]
-  simp only [id, mul_one, ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  ring
-
 /-- When \(\ker\sigma \not\subseteq \ker\rho\) for positive-semidefinite
 \(\rho, \sigma\), the spectral mass of \(\rho\) on \(\ker\sigma\) is strictly
 positive. -/
@@ -363,7 +301,7 @@ theorem tendsto_tsallisRelativeEntropy_one {ρ σ : Matrix n n ℂ}
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     rw [mul_div_right_comm]
   simp_rw [htsallis]
-  rw [quantumRelativeEntropy_eq_double_sum hρ hσ]
+  rw [quantumRelativeEntropy_spectral hρh hσh]
   refine tendsto_finsetSum Finset.univ fun i _ ↦ tendsto_finsetSum Finset.univ fun j _ ↦ ?_
   by_cases hPz : P i j = 0
   · simp [hPz, show Complex.normSq (((star (hρh.eigenvectorUnitary : Matrix n n ℂ)) *

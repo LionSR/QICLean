@@ -123,7 +123,6 @@ theorem norm_groundCompression_commutator_le {q ΔE : ℝ} (hq : 0 ≤ q) (hΔE 
         groundCompression H E₀ B * groundCompression H E₀ W‖ ≤
       ‖gaussianFilteredTerm q ΔE H W * B - B * gaussianFilteredTerm q ΔE H W‖ +
         2 * ‖W‖ * ‖B‖ * Real.exp (-q / 2) := by
-  have hgapE := ((isGapped_iff_eigenvalues hH).mp hgap).2
   have hlow := norm_one_sub_starProjection_mul_gaussianFilteredTerm_mul_le hq hΔE hH hgap W
   have hhigh := norm_starProjection_mul_gaussianFilteredTerm_mul_one_sub_le hq hΔE hH hgap W
   rw [← groundCompression_gaussianFilteredTerm (ΔE := ΔE) hq hH E₀ W]
@@ -366,7 +365,6 @@ theorem norm_groundCompression_commutator_le_metricSeparation
       groundCompression Φ.hamiltonian E₀ B * groundCompression Φ.hamiltonian E₀ W‖ ≤
       (4 * (T.card : ℝ) + 4) * ‖W‖ * ‖B‖ *
         Real.exp (-(γ * (Nat.ceil (ℓ / R) : ℝ))) at hg
-  have hv : 0 < v := by dsimp [v]; positivity
   have hγ : 0 < γ := lt_min (by norm_num) (div_pos hΔ (by positivity))
   refine hg.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
   apply Real.exp_le_exp.mpr

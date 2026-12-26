@@ -139,7 +139,6 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    Induct on $n$. The induction step follows from linearity:
     $T(\mu^n x)=\mu^nT(x)=\mu^{n+1}x$.
 \end{proof}
 
@@ -313,15 +312,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Fix a basis $e_1,\dots,e_m$ of $E$. Evaluation on the basis,
-    \begin{align}
-        \Phi(S)=(S(e_1),\dots,S(e_m)),
-    \end{align}
-    is a linear bijection from the endomorphisms of $E$ onto $E^m$, since an
-    endomorphism is determined by, and may be prescribed arbitrarily on, a
-    basis. In finite dimension every linear map is continuous, so both $\Phi$
-    and $\Phi^{-1}$ are continuous. The hypothesis says $\Phi(S_N)\to\Phi(P)$
-    coordinatewise, hence $S_N=\Phi^{-1}(\Phi(S_N))\to\Phi^{-1}(\Phi(P))=P$.
+Evaluation on a basis, $S\mapsto(S(e_1),\dots,S(e_m))$, is a linear bijection from
+the endomorphisms of $E$ onto $E^m$, continuous in both directions.
 \end{proof}
 
 \begin{lemma}[Closedness of the completely positive maps]
@@ -340,8 +332,7 @@
     By Theorem~\ref{thm:choi_rect_cp} a map is completely positive
     precisely when its Choi matrix is positive semidefinite. The Choi matrix
     depends linearly, hence continuously, on the map, and the positive
-    semidefinite matrices are closed. The set of completely positive maps is
-    therefore the preimage of a closed set under a continuous map.
+    semidefinite matrices are closed.
 \end{proof}
 
 \begin{corollary}[Channel structure of the mean-ergodic projection]
@@ -372,30 +363,17 @@
         thm:trace_preserving_mean_ergodic_projection,
         lem:tendsto_clm_of_tendsto_apply,
         lem:cp_maps_closed}
-    For $D=0$ the algebra is trivial and every linear map is completely
-    positive, so assume $D>0$. Write
-    \begin{align}
-        S_N=\frac{1}{N}\sum_{n=0}^{N-1}T^n
-    \end{align}
-    for the $N$-th Ces\`aro average. Powers of a completely positive map are
-    completely positive, and so are finite sums and nonnegative multiples of
-    completely positive maps, so every $S_N$ is completely positive. For every
-    $X\in\MN{D}$, (\ref{eq:channel_mean_ergodic_limit}) gives
-    \begin{align}
-        S_N(X)\longrightarrow T_\infty(X),
-    \end{align}
-    and Lemma~\ref{lem:tendsto_clm_of_tendsto_apply} upgrades this to
-    \begin{align}
-        S_N\longrightarrow T_\infty
-    \end{align}
-    in the operator norm. Lemma~\ref{lem:cp_maps_closed} then makes $T_\infty$
-    completely positive. Trace preservation of $T_\infty$ is
+    Let $D>0$. The Ces\`aro averages $S_N=\frac{1}{N}\sum_{n=0}^{N-1}T^n$ are completely
+    positive, and converge to $T_\infty$ pointwise by
+    (\ref{eq:channel_mean_ergodic_limit}), hence in the operator norm by
+    Lemma~\ref{lem:tendsto_clm_of_tendsto_apply}. So $T_\infty$ is completely positive by
+    Lemma~\ref{lem:cp_maps_closed}. Trace preservation of $T_\infty$ is
     Theorem~\ref{thm:trace_preserving_mean_ergodic_projection}, and the
     bounded orbits it requires come from
     Theorem~\ref{thm:positive_trace_preserving_mean_ergodic_projection}.
-\end{proof}
+    \end{proof}
 
-\begin{theorem}[Peripheral absorption of the mean-ergodic projection]
+    \begin{theorem}[Peripheral absorption of the mean-ergodic projection]
     \label{thm:peripheral_mean_ergodic_absorption}
     \lean{IsPositiveMap.peripheralProjection_comp_meanErgodicProjection}
     \leanok
@@ -457,44 +435,15 @@
         thm:peripheral_jordan_trivial,
         cor:peripheral_projection_channel,
         cor:stationary_density_span}
-    Write $V_\mu=\ker(T-\mu)$ for the eigenspace of a peripheral eigenvalue
-    $\mu$, so that $\mathcal X_T=\sum_{|\mu|=1}V_\mu$ by the definition of
-    $\mathcal X_T$. The image of the projection $T_\phi$ is its set of
-    fixed points, and the fixed points of $T_\phi$ are the linear
-    combinations of peripheral eigenvectors:
-    \begin{align}
-        T_\phi(\MN{D})
-         & =\{X\in\MN{D}\mid T_\phi(X)=X\}
-        \label{eq:channel_asymptotic_fixed_points}\\
-         & =\sum_{|\mu|=1}V_\mu
-        \label{eq:channel_asymptotic_eigenspace_sum}\\
-         & =\mathcal X_T.
-        \label{eq:channel_asymptotic_definition}
-    \end{align}
-    The equality (\ref{eq:channel_asymptotic_fixed_points}) holds because
-    $T_\phi$ is a projection; a matrix fixed by $T_\phi$ lies in the
-    peripheral subspace, whose Jordan blocks are trivial for a positive
-    trace-preserving map (Theorem~\ref{thm:peripheral_jordan_trivial}),
-    which gives (\ref{eq:channel_asymptotic_eigenspace_sum}); and
-    (\ref{eq:channel_asymptotic_definition}) is the definition of
-    $\mathcal X_T$. This is the first claim.
+    Write $V_\mu=\ker(T-\mu)$, so that $\mathcal X_T=\sum_{|\mu|=1}V_\mu$. The range of
+    $T_\phi$ is the peripheral subspace, whose Jordan blocks are trivial
+    (Theorem~\ref{thm:peripheral_jordan_trivial}); so it is $\mathcal X_T$.
 
     The projection $T_\phi$ is itself positive and trace-preserving, so its
-    fixed-point space is spanned by its stationary density matrices:
-    \begin{align}
-        \mathcal X_T=\{X\in\MN{D}\mid T_\phi(X)=X\}
-        =\spn\{\rho\mid \rho\ \text{a stationary density matrix of }T_\phi\}.
-    \end{align}
-    Every such $\rho$ is positive semidefinite, which is the second claim.
+    fixed-point space $\mathcal X_T$ is spanned by its stationary density matrices
+    (Corollary~\ref{cor:stationary_density_span}).
 
-    On $V_\mu$ the map $T$ acts as multiplication by $\mu$, and $|\mu|=1$
-    forces $\mu\neq0$, so multiplication by $\mu$ carries $V_\mu$ onto itself
-    and $T(V_\mu)=\mu V_\mu=V_\mu$. Summing over the peripheral eigenvalues,
-    \begin{align}
-        T(\mathcal X_T)=T\Bigl(\sum_{|\mu|=1}V_\mu\Bigr)
-        =\sum_{|\mu|=1}T(V_\mu)=\sum_{|\mu|=1}V_\mu=\mathcal X_T,
-    \end{align}
-    which is the third claim.
+    Finally $T(V_\mu)=\mu V_\mu=V_\mu$, since $\mu\neq0$; sum over $\mu$.
 \end{proof}
 
 \begin{theorem}[Ces\`aro fixed-point theorem]\label{thm:cesaro_fixedpoint}
@@ -526,6 +475,5 @@
     $\mc{D}_D$ and are therefore uniformly bounded. Along the convergent
     subsequence, continuity of $E$ now gives $E(\rho)=\rho$.
     In~\cite[Theorem~6.11]{Wolf2012Quantum}, existence is proved
-    via Brouwer's fixed-point theorem; we use the Ces\`aro
-    argument instead.
+    via Brouwer's fixed-point theorem.
 \end{proof}

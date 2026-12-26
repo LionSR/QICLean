@@ -339,8 +339,8 @@ theorem replicaMetric_conj_siteOp_mul {t : ℝ} (ht : 0 ≤ t) (m : ℕ) {P Y : 
   have hw' : ∀ l, replicaLabelWeight (k := m) (fun v => Fin (n v)) t l ≠ 0 :=
     fun l => (replicaLabelWeight_pos _ ht l).ne'
   -- Names for the six operators.
-  set WP := replicaMetric (fun v => Fin (n v)) t (m + 1) P with hWP
-  set WY := replicaMetric (fun v => Fin (n v)) t (m + 1) Y with hWY
+  set WP := replicaMetric (fun v => Fin (n v)) t (m + 1) P
+  set WY := replicaMetric (fun v => Fin (n v)) t (m + 1) Y
   set VP := replicaMetricFirst (fun v => Fin (n v)) t m P with hVP
   set VY := replicaMetricFirst (fun v => Fin (n v)) t m Y with hVY
   set a' := siteOp (Fin.last m) a
@@ -376,15 +376,9 @@ theorem replicaMetric_conj_siteOp_mul {t : ℝ} (ht : 0 ≤ t) (m : ℕ) {P Y : 
   have hRP : markedRatio (fun v => Fin (n v)) t m P = WP * VP⁻¹ := rfl
   have hRY : markedRatio (fun v => Fin (n v)) t m Y = WY * VY⁻¹ := rfl
   have hRPi : (markedRatio (fun v => Fin (n v)) t m P)⁻¹ = VP * WP⁻¹ := by
-    refine Matrix.inv_eq_left_inv ?_
-    rw [hRP]
-    calc VP * WP⁻¹ * (WP * VP⁻¹) = VP * (WP⁻¹ * WP) * VP⁻¹ := by simp only [mul_assoc]
-      _ = 1 := by rw [hWP1, mul_one, hVP2]
+    rw [hRP, Matrix.mul_inv_rev, Matrix.inv_eq_left_inv hVP2]
   have hRYi : (markedRatio (fun v => Fin (n v)) t m Y)⁻¹ = VY * WY⁻¹ := by
-    refine Matrix.inv_eq_left_inv ?_
-    rw [hRY]
-    calc VY * WY⁻¹ * (WY * VY⁻¹) = VY * (WY⁻¹ * WY) * VY⁻¹ := by simp only [mul_assoc]
-      _ = 1 := by rw [hWY1, mul_one, hVY1]
+    rw [hRY, Matrix.mul_inv_rev, Matrix.inv_eq_left_inv hVY1]
   have eP : markedRatio (fun v => Fin (n v)) t m P * a' *
       (markedRatio (fun v => Fin (n v)) t m P)⁻¹ = WP * a' * WP⁻¹ := by
     rw [hRPi, hRP]
@@ -422,9 +416,9 @@ theorem markedSimilarity_succ_eq {t : ℝ} (ht0 : 0 ≤ t) (m : ℕ) {P Y F : Fi
             replicaMetric (fun v => Fin (n v)) t (m + 1) Y) := by
   have hw : ∀ l, replicaLabelWeight (k := m + 1) (fun v => Fin (n v)) t l ≠ 0 :=
     fun l => (replicaLabelWeight_pos _ ht0 l).ne'
-  set WP := replicaMetric (fun v => Fin (n v)) t (m + 1) P with hWP
+  set WP := replicaMetric (fun v => Fin (n v)) t (m + 1) P
   set WF := replicaMetric (fun v => Fin (n v)) t (m + 1) F with hWF
-  set WY := replicaMetric (fun v => Fin (n v)) t (m + 1) Y with hWY
+  set WY := replicaMetric (fun v => Fin (n v)) t (m + 1) Y
   have hWPi : WP⁻¹ = labelObservable (subsystemPerm (m + 1) (fun v => Fin (n v)) P)
       fun l => (replicaLabelWeight (fun v => Fin (n v)) t l)⁻¹ := labelObservable_inv _ hw
   have hWP1 : WP * WP⁻¹ = 1 := labelObservable_mul_inv_self _ hw
@@ -559,9 +553,6 @@ theorem exists_norm_markedSimilarity_mulVec_le {t : ℝ} (ht0 : 0 < t) (ht1 : t 
   have hRherm : ∀ Q, (markedRatio (fun v => Fin (n v)) t m Q).IsHermitian := fun Q => by
     rw [markedRatio_eq_hom _ ht0.le]
     exact (isOrthogonalResolution_branch m Q).isHermitian_hom (isHermitian_branch _ m Q) _
-  have hRiherm : ∀ Q, ((markedRatio (fun v => Fin (n v)) t m Q)⁻¹).IsHermitian := fun Q => by
-    rw [markedRatio_inv_eq_hom _ ht0.le]
-    exact (isOrthogonalResolution_branch m Q).isHermitian_hom (isHermitian_branch _ m Q) _
   have hCR0 : 0 ≤ CR := (norm_nonneg _).trans (hCR m P)
   have hstep : ∀ (Q : Finset V) (c : Matrix (∀ v, Fin (n v)) (∀ v, Fin (n v)) ℂ)
       (x : Config (m + 1) (fun v => Fin (n v)) → ℂ),
@@ -593,7 +584,7 @@ theorem exists_norm_markedSimilarity_mulVec_le {t : ℝ} (ht0 : 0 < t) (ht1 : t 
     set RY := markedRatio (fun v => Fin (n v)) t m Y
     have hadj : (RY⁻¹ * siteOp (Fin.last m) (b i) * RY)ᴴ =
         RY * siteOp (Fin.last m) (b i)ᴴ * RY⁻¹ := by
-      rw [conjTranspose_mul, conjTranspose_mul, (hRherm Y).eq, (hRiherm Y).eq,
+      rw [conjTranspose_mul, conjTranspose_mul, (hRherm Y).eq, (hRherm Y).inv.eq,
         conjTranspose_siteOp, mul_assoc]
     rw [← mulVec_mulVec, dotProduct_mulVec, ← conjTranspose_conjTranspose
       (RY⁻¹ * siteOp (Fin.last m) (b i) * RY), ← star_mulVec, hadj]
@@ -681,17 +672,7 @@ theorem exists_replicaMetric_square_and_inv_le_exp {t : ℝ} (ht : 0 < t) :
   refine ⟨6 * C₀, by positivity, fun k A B D hAB hAD hBD ↦ ?_⟩
   intro W L
   let P := fun Q ↦ labelProj (subsystemPerm k ι Q)
-  let hA := isOrthogonalResolution_labelProj (subsystemPerm k ι A)
-  let hB := isOrthogonalResolution_labelProj (subsystemPerm k ι B)
-  let hD := isOrthogonalResolution_labelProj (subsystemPerm k ι D)
-  let hAB' := hA.prod hB hAB
-  let R := hAB'.prod hD fun ab γ ↦ (hAD ab.1 γ).mul_left (hBD ab.2 γ)
-  have hRA (f : IrrepLabel (Equiv.Perm (Fin k)) → ℂ) : R.hom (fun p ↦ f p.1.1) = hA.hom f :=
-    (hAB'.prod_hom_fst hD R _).trans (hA.prod_hom_fst hB hAB' f)
-  have hRB (f : IrrepLabel (Equiv.Perm (Fin k)) → ℂ) : R.hom (fun p ↦ f p.1.2) = hB.hom f :=
-    (hAB'.prod_hom_fst hD R _).trans (hA.prod_hom_snd hB hAB' f)
-  have hRD (f : IrrepLabel (Equiv.Perm (Fin k)) → ℂ) : R.hom (fun p ↦ f p.2) = hD.hom f :=
-    hAB'.prod_hom_snd hD R f
+  obtain ⟨R, hHerm, hRA, hRB, hRD⟩ := exists_labelResolution_three hAB hAD hBD
   let w := replicaLabelWeight ι t (k := k)
   have hw (l : IrrepLabel (Equiv.Perm (Fin k))) : 0 < w l := replicaLabelWeight_pos ι ht.le l
   -- the squared factor, its inverse and the exponentials are functions of the three labels
@@ -724,10 +705,6 @@ theorem exists_replicaMetric_square_and_inv_le_exp {t : ℝ} (ht : 0 < t) :
     simp only [hG, ← map_smul, R.exp_hom, Pi.smul_apply, smul_eq_mul, ← Complex.ofReal_mul,
       Complex.ofReal_exp]
   -- an inequality of the coefficients on the triples of labels that occur is one of matrices
-  have hHerm (p : (IrrepLabel (Equiv.Perm (Fin k)) × IrrepLabel (Equiv.Perm (Fin k))) ×
-      IrrepLabel (Equiv.Perm (Fin k))) : (P A p.1.1 * P B p.1.2 * P D p.2).IsHermitian :=
-    (((isHermitian_labelProj _ _).commute_iff (isHermitian_labelProj _ _)).mp
-      (hAB _ _)).commute_iff (isHermitian_labelProj _ _) |>.mp ((hAD _ _).mul_left (hBD _ _))
   have hle (f : _ → ℝ) (s : ℝ) (hfpos : ∀ p, 0 < f p)
       (hf : ∀ p, P A p.1.1 * P B p.1.2 * P D p.2 ≠ 0 →
         Real.log (f p) ≤ 6 * C₀ * Real.log ((k : ℝ) + 2) + s * g p) :

@@ -88,22 +88,8 @@ variable {D : Finset P} {X Y : P → Type}
 
 /-- A pair effect read on the parties of its cell. -/
 def restrictCell (g : PairEffectGate D X Y) :
-    PairEffectGate (P := ↥D) Finset.univ (fun s ↦ X s) (fun s ↦ Y s) where
-  left := ⟨g.left, g.left_mem⟩
-  right := ⟨g.right, g.right_mem⟩
-  distinct h := g.distinct (congrArg Subtype.val h)
-  leftBasis := g.leftBasis
-  rightBasis := g.rightBasis
-  vector := g.vector
-  cell_eq := by
-    ext x
-    simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
-    have hx : x.val ∈ ({g.left, g.right} : Finset P) := g.cell_eq ▸ x.property
-    rw [Finset.mem_insert, Finset.mem_singleton] at hx
-    exact hx.imp Subtype.ext Subtype.ext
-  leftEquiv := g.leftEquiv
-  rightEquiv := g.rightEquiv
-  outside s hs := absurd (Finset.mem_univ s) hs
+    PairEffectGate (P := ↥D) Finset.univ (fun s ↦ X s) (fun s ↦ Y s) :=
+  g.toSourceGate.restrictCell.toPairEffectGate
 
 end PairEffectGate
 

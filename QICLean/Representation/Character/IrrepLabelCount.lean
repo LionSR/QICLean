@@ -38,7 +38,7 @@ noncomputable def classSum (f : ConjClasses G → ℂ) : MonoidAlgebra ℂ G :=
 
 theorem coeff_classSum (f : ConjClasses G → ℂ) (g : G) :
     (classSum f).coeff g = f (ConjClasses.mk g) := by
-  rw [classSum, coeff_sum, Finset.sum_apply', Finset.sum_eq_single g]
+  rw [classSum, coeff_sum, sum_apply, Finset.sum_eq_single g]
   · simp [coeff_single]
   · intro h _ hh; simp [coeff_single, hh]
   · simp
@@ -93,7 +93,7 @@ theorem card_eq_card_conjClasses [Fintype (ConjClasses G)] :
         simp [z, add_smul, sum_add_distrib, coeff_add]
       map_smul' := fun r c => by
         funext C
-        simp [z, coeff_sum, Finset.sum_apply', mul_sum, mul_assoc] }
+        simp [z, coeff_sum, sum_apply, mul_sum, mul_assoc] }
   let B : (ConjClasses G → ℂ) →ₗ[ℂ] (IrrepLabel G → ℂ) :=
     { toFun := fun f l => wedderburnEquiv G (classSum f) l ⟨0, l.dim_pos⟩ ⟨0, l.dim_pos⟩
       map_add' := fun f f' => by

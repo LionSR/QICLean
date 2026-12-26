@@ -19,20 +19,12 @@ This file formalizes **Lemma 1** of arXiv:0909.5347
 **Paper statement**: "If E_A is primitive, then there exists
 K^(n) ∈ S_n(K) with n ≤ D² − d + 1 such that tr(K^(n)) ≠ 0."
 
-We prove both the coarse and sharp versions:
-
-### Coarse results (bound D²):
-1. `cumulativeSpan_eq_top_of_wordSpan_eq_top_bound`: Assuming some exact word span is full,
+1. `cumulativeSpan_eq_top_of_wordSpan_eq_top_bound`: if some exact word span is full,
    the cumulative span T_n reaches ⊤ by step D².
-2. `exists_nonzero_trace_word`: There exists a word product of
-   length ≤ D² with nonzero trace.
-
-### Sharp results (bound D² − dim(S₁) + 1):
-3. `cumulativeSpan_eq_top_of_wordSpan_eq_top_sharp`: Assuming some exact word span is full,
+2. `cumulativeSpan_eq_top_of_wordSpan_eq_top_sharp`: if some exact word span is full,
    T_{D²−dim(S₁)+1} = M_D(ℂ), where dim(S₁) = krausRank(K).
-4. `exists_nonzero_trace_word_sharp`: There exists a word product of
+3. `exists_nonzero_trace_word_sharp_pos`: there exists a word product of positive
    length ≤ D² − dim(S₁) + 1 with nonzero trace.
-5. `exists_nonzero_trace_word_sharp_pos`: The same with a word of positive length.
 
 All three span statements are instances of one dimension count
 (`Submodule.eq_top_of_monotone_of_eq_succ`): a monotone chain of subspaces that is the whole
@@ -120,24 +112,6 @@ theorem cumulativeSpan_eq_top_of_wordSpan_eq_top_bound
 
 /-! ### Nonzero trace product exists -/
 
-/-- **Lemma 1** (arXiv:0909.5347), main statement:
-Assuming some exact word span is full, there exists a word `w` of length ≤ D² such
-that `tr(Kraus.evalWord K w) ≠ 0`.
-
-Paper: "If E_A is primitive, then there exists K^(n) ∈ S_n(K)
-with n ≤ D²−d+1 such that tr(K^(n)) ≠ 0."
-
-Deviation: We use the coarser bound D² instead of D²−d+1 to
-simplify natural number arithmetic. We assume directly that one exact word span is full.
-(arXiv:0909.5347, Lemma 1) -/
-theorem exists_nonzero_trace_word [NeZero D]
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
-    (hN : wordSpan K N = ⊤) :
-    ∃ w : List ι,
-      w.length ≤ D ^ 2 ∧ Matrix.trace (Kraus.evalWord K w) ≠ 0 :=
-  exists_nonzero_trace_word_of_cumulativeSpan_eq_top K
-    (cumulativeSpan_eq_top_of_wordSpan_eq_top_bound K hN)
-
 /-! ### Sharp bound: D² − dim(S₁) + 1
 
 The sharp version of Lemma 1 tracks that dim(T₁) ≥ dim(S₁(K)) = krausRank(K),
@@ -171,26 +145,6 @@ theorem cumulativeSpan_eq_top_of_wordSpan_eq_top_sharp
   rw [finrank_matrix_fin] at h
   have := finrank_cumulativeSpan_one_ge_wordSpan_one K
   exact eq_top_iff.mpr (h ▸ cumulativeSpan_mono' K (by omega))
-
-/-- **Lemma 1, sharp version** (arXiv:0909.5347):
-Assuming some exact word span is full, there exists a word `w` of length
-≤ D² − dim(S₁(K)) + 1 such that `tr(Kraus.evalWord K w) ≠ 0`.
-
-Paper: "If E_A is primitive, then there exists K^(n) ∈ S_n(K)
-with n ≤ D²−d+1 such that tr(K^(n)) ≠ 0."
-
-We use `dim(S₁(K))` (which equals `krausRank K` in the Wielandt inequality
-notation) instead of the ambient alphabet size `d`, since in general
-`dim(S₁(K)) ≤ d` and `dim(S₁(K))` is the tight quantity.
-(arXiv:0909.5347, Lemma 1) -/
-theorem exists_nonzero_trace_word_sharp [NeZero D]
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) {N : ℕ}
-    (hN : wordSpan K N = ⊤) :
-    ∃ w : List ι,
-      w.length ≤ D ^ 2 - Module.finrank ℂ (wordSpan K 1) + 1 ∧
-        Matrix.trace (Kraus.evalWord K w) ≠ 0 :=
-  exists_nonzero_trace_word_of_cumulativeSpan_eq_top K
-    (cumulativeSpan_eq_top_of_wordSpan_eq_top_sharp K hN)
 
 /-! ### Positive-length nonzero trace word
 
@@ -257,8 +211,7 @@ For positive `D`, assume a positive exact word span is full. Then there exists a
 **positive-length** word `w` with
 `|w| ≤ D² − dim(S₁(K)) + 1` such that `tr(Kraus.evalWord K w) ≠ 0`.
 
-This strengthens `exists_nonzero_trace_word_sharp` by additionally requiring
-`1 ≤ w.length`, which is needed for the blocking argument in Theorem 1 case (1).
+The condition `1 ≤ w.length` is needed for the blocking argument in Theorem 1 case (1).
 
 The proof shows that the positive-level cumulative span
 `V_{D²−d'+1} = span{Kraus.evalWord K w : 1 ≤ |w| ≤ D²−d'+1}`

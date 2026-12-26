@@ -21,7 +21,6 @@ unitary on its complement, and two unitaries supported on the balls around the e
 
 ## Main results
 
-* `ManyBody.card_edist_eq_cycleGraph_le`: a sphere of the cycle graph has at most two sites.
 * `ManyBody.exists_cut_factorization_cycleGraph`: the factorization for an arc, with a constant
   independent of the length of the ring.
 
@@ -39,28 +38,6 @@ open scoped Matrix.Norms.L2Operator
 namespace ManyBody
 
 variable {N : ℕ} [NeZero N]
-
-open Fin.CommRing in
-/-- A sphere of the cycle graph has at most two sites. -/
-theorem card_edist_eq_cycleGraph_le (x : Fin N) (d : ℕ) :
-    (Finset.univ.filter fun y ↦ (SimpleGraph.cycleGraph N).edist x y = d).card ≤ 2 := by
-  refine (Finset.card_le_card (t := {x + ((d : ℤ) : Fin N), x + ((-(d : ℤ) : ℤ) : Fin N)})
-    fun y hy ↦ ?_).trans Finset.card_le_two
-  have hy := (Finset.mem_filter.mp hy).2
-  obtain ⟨x', hx', m, hm, rfl⟩ := mem_graphNeighborhood_cycleGraph.mp
-    (mem_graphNeighborhood.mpr ⟨x, Finset.mem_singleton_self x, hy.le⟩)
-  rw [Finset.mem_singleton] at hx'
-  subst hx'
-  -- the distance is at most `|m|`, so that `|m| = d`
-  have h : x' + (m : Fin N) ∈
-      graphNeighborhood (SimpleGraph.cycleGraph N) {x'} m.natAbs :=
-    mem_graphNeighborhood_cycleGraph.mpr ⟨x', Finset.mem_singleton_self x', m, by simp, rfl⟩
-  rw [graphNeighborhood_singleton, mem_graphBall, hy] at h
-  have hd : d ≤ m.natAbs := by exact_mod_cast h
-  have hm' : m = d ∨ m = -d := by
-    have := abs_le.mp hm
-    omega
-  rcases hm' with rfl | rfl <;> simp
 
 omit [NeZero N] in
 /-- An edge of the cycle graph between the arc from `a` to `b` and its complement has an endpoint
@@ -140,6 +117,8 @@ theorem exists_cut_factorization_cycleGraph (b₁ : ℝ) {c c' α : ℝ} (hc' : 
       (isGraphSeparated_cycleGraph_of_val_bounds (X := {a}) (Y := {b'}) (a := a.val) (w := 1)
         (b := b'.val) (w' := 1) (s := 2 * l) (by simp) (by simp) hab
         hba).disjoint_graphNeighborhood
+  replace hb : HasDecayBound (SimpleGraph.cycleGraph N) T β
+      (stretchedDecayFunction c α ((0 : ℕ) + 2)) b := by simpa using hb
   have hD : ∀ u ∈ I, ∀ v ∉ I, (SimpleGraph.cycleGraph N).Adj u v →
       u ∈ ({a} ∪ {b'} : Finset (Fin N)) ∨ v ∈ ({a} ∪ {b'} : Finset (Fin N)) := by
     rintro u hu v hv huv

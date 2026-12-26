@@ -9,6 +9,7 @@ public import QICLean.Channel.Choi.RectangularChoi
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Euclidean operator norm, entrywise Frobenius mass, and Sylvester bounds
@@ -23,15 +24,11 @@ proves an entrywise Sylvester bound with positive semidefinite coefficients.
 - `Matrix.sum_entry_norm_sq_le_card_mul_norm_sq`
 - `Matrix.gramReshuffle_norm_sq_le_rectangularChoi_norm_sq`
 - `Matrix.gramReshuffle_norm_sq_le_card_cube_mul_opNorm_sq`
-- `Matrix.l2_opNorm_le_sum_norm_entry`: the operator norm is at most the sum of the entries
-  weighted by the norms of the matrix units.
-- `Matrix.exists_norm_entry_le_mul_l2_opNorm`: each entry is at most a fixed multiple of the
-  operator norm.
 - `Matrix.norm_le_of_mul_add_mul_eq_mul`: entrywise bound for a Sylvester equation
   `P X + X S = R Z` with positive semidefinite `P, S` (compare R.-C. Li, BIT 37 (1997),
   67–75).
 
-The entrywise and Sylvester bounds were moved from TNLean, `TNLean/Algebra/MatrixEntryNorm.lean`
+The Sylvester bound was moved from TNLean, `TNLean/Algebra/MatrixEntryNorm.lean`
 and `TNLean/Algebra/MatrixSylvesterBound.lean`, at commit `49b78ed821` (Apache-2.0).
 -/
 
@@ -91,21 +88,6 @@ theorem sum_entry_norm_sq_le_card_mul_norm_sq (A : Matrix α α ℂ) :
       Finset.sum_le_sum fun j _ ↦ sum_column_norm_sq_le_norm_sq A j
     _ = (Fintype.card α : ℝ) * ‖A‖ ^ 2 := by simp
 
-/-- Every complex matrix unit has L² operator norm one. -/
-theorem l2_opNorm_single_one (i j : α) :
-    ‖(single i j 1 : Matrix α α ℂ)‖ = 1 := by
-  apply le_antisymm
-  · rw [l2_opNorm_def]
-    refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x ↦ ?_
-    change ‖(EuclideanSpace.equiv α ℂ).symm (single i j 1 *ᵥ x)‖ ≤ 1 * ‖x‖
-    rw [single_mulVec]
-    change ‖EuclideanSpace.single i ((1 : ℂ) * x.ofLp j)‖ ≤ 1 * ‖x‖
-    simpa using PiLp.norm_apply_le x j
-  · have h := (single i j 1 : Matrix α α ℂ).l2_opNorm_mulVec
-      (EuclideanSpace.single j (1 : ℂ))
-    rw [single_mulVec_eq] at h
-    simpa using h
-
 /-- The squared Euclidean operator norm of the reshuffled Choi matrix is bounded by the
 entrywise squared mass of the rectangular Choi matrix. -/
 theorem gramReshuffle_norm_sq_le_rectangularChoi_norm_sq
@@ -152,37 +134,6 @@ theorem gramReshuffle_norm_sq_le_card_cube_mul_opNorm_sq
       ring
 
 end Matrix
-
-section MatrixEntries
-
-variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
-
-/-- The operator norm of a matrix is at most the sum of its entries weighted by the norms of the
-matrix units. -/
-theorem Matrix.l2_opNorm_le_sum_norm_entry (M : Matrix m n ℂ) :
-    ‖M‖ ≤ ∑ i, ∑ j, ‖M i j‖ * ‖(Matrix.single i j 1 : Matrix m n ℂ)‖ := by
-  conv_lhs => rw [M.matrix_eq_sum_single]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ =>
-    (norm_sum_le _ _).trans (Finset.sum_le_sum fun j _ => ?_))
-  rw [show Matrix.single i j (M i j) = M i j • Matrix.single i j (1 : ℂ) by
-    rw [Matrix.smul_single, smul_eq_mul, mul_one], norm_smul]
-
-omit [DecidableEq m] in
-/-- The entries of a matrix are bounded by a fixed multiple of its operator norm. -/
-theorem Matrix.exists_norm_entry_le_mul_l2_opNorm :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ (Y : Matrix m n ℂ) (i : m) (j : n), ‖Y i j‖ ≤ K * ‖Y‖ := by
-  let f : m → n → (Matrix m n ℂ →L[ℂ] ℂ) := fun i j =>
-    LinearMap.toContinuousLinearMap (Matrix.entryLinearMap ℂ ℂ i j)
-  refine ⟨∑ i, ∑ j, ‖f i j‖, by positivity, fun Y i j => ?_⟩
-  calc ‖Y i j‖ = ‖f i j Y‖ := rfl
-    _ ≤ ‖f i j‖ * ‖Y‖ := (f i j).le_opNorm Y
-    _ ≤ (∑ i, ∑ j, ‖f i j‖) * ‖Y‖ := by
-        gcongr
-        exact (Finset.single_le_sum (f := fun j => ‖f i j‖) (fun _ _ => by positivity)
-          (Finset.mem_univ j)).trans (Finset.single_le_sum
-            (f := fun i => ∑ j, ‖f i j‖) (fun _ _ => by positivity) (Finset.mem_univ i))
-
-end MatrixEntries
 
 section MatrixSylvesterBound
 
@@ -334,11 +285,8 @@ theorem norm_le_of_mul_add_mul_eq_mul {P S W₁ W₂ R Z : Matrix n n ℂ} (hP :
     rw [CStarRing.norm_coe_unitary_mul, ← Unitary.coe_star, CStarRing.norm_mul_coe_unitary]
   rw [hnormX]
   refine (l2_opNorm_le_sum_norm_entry X').trans ?_
-  calc ∑ a, ∑ i, ‖X' a i‖ * ‖(single a i 1 : Matrix n n ℂ)‖
-      ≤ ∑ _a : n, ∑ _i : n, (Real.sqrt l)⁻¹ * ‖Z‖ := by
-        refine Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun i _ => ?_
-        rw [l2_opNorm_single_one, mul_one]
-        exact hent a i
+  calc ∑ a, ∑ i, ‖X' a i‖ ≤ ∑ _a : n, ∑ _i : n, (Real.sqrt l)⁻¹ * ‖Z‖ :=
+        Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun i _ => hent a i
     _ = (Fintype.card n : ℝ) ^ 2 * ((Real.sqrt l)⁻¹ * ‖Z‖) := by
         simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
         ring

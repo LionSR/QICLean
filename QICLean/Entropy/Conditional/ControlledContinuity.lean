@@ -217,7 +217,7 @@ theorem abs_conditionalEntropy_le_re_trace_mul_log_card {A : Matrix (m × n) (m 
   set t := A.trace.re
   have hB : (t⁻¹ • A).PosSemidef := hA.smul (inv_nonneg.mpr htpos.le)
   have hB1 : (t⁻¹ • A).trace = 1 := by
-    rw [trace_smul, hA.trace_eq_ofReal_re]
+    rw [trace_smul, hA.isHermitian.trace_eq_ofReal_re]
     simp [Complex.ext_iff, t, inv_mul_cancel₀ htpos.ne']
   have hd := abs_conditionalEntropy_le_log_card hB hB1
   have hAeq : A = t • (t⁻¹ • A) := by rw [smul_smul, mul_inv_cancel₀ htpos.ne', one_smul]
@@ -245,7 +245,7 @@ theorem abs_conditionalEntropy_sub_le {ρ σ : Matrix (m × n) (m × n) ℂ} (h�
     |conditionalEntropy ρ hρ.isHermitian - conditionalEntropy σ hσ.isHermitian| ≤
       2 * traceDistance ρ σ * Real.log (Fintype.card m) +
         (1 + traceDistance ρ σ) * binEntropy (traceDistance ρ σ / (1 + traceDistance ρ σ)) := by
-  set δ := traceDistance ρ σ with hδ
+  set δ := traceDistance ρ σ
   rw [one_add_mul_binEntropy_div_one_add (traceDistance_nonneg ρ σ)]
   let P : Matrix (m × n) (m × n) ℂ := (ρ - σ)⁺
   let N : Matrix (m × n) (m × n) ℂ := (ρ - σ)⁻
@@ -416,7 +416,7 @@ theorem abs_mutualInformation_sub_le_sqrt_fin {dA dB : ℕ}
 
 /-- Continuity of conditional entropy for normalized Gram matrices `X Xᴴ` and `Y Yᴴ` in terms of
 the squared Frobenius distance `‖X - Y‖_F²`. -/
-theorem conditional_gram_modulus {k : Type*} [Fintype k] [Nonempty m] [Nonempty n]
+theorem conditional_gram_modulus {k : Type*} [Fintype k] [Nonempty m]
     (X Y : Matrix (m × n) k ℂ) (hX : frobeniusNormSq X = 1) (hY : frobeniusNormSq Y = 1) :
     |conditionalEntropy (X * Xᴴ) (isHermitian_mul_conjTranspose_self X) -
         conditionalEntropy (Y * Yᴴ) (isHermitian_mul_conjTranspose_self Y)| ≤
@@ -464,11 +464,11 @@ theorem conditional_gram_modulus {k : Type*} [Fintype k] [Nonempty m] [Nonempty 
     (by exact_mod_cast Fintype.card_pos_iff.mpr inferInstance)
   have hXtr : (X * Xᴴ).trace = 1 := by
     have hpsd := posSemidef_self_mul_conjTranspose X
-    rw [hpsd.trace_eq_ofReal_re, ← frobeniusNormSq_eq_re_trace_mul_conjTranspose, hX,
+    rw [hpsd.isHermitian.trace_eq_ofReal_re, ← frobeniusNormSq_eq_re_trace_mul_conjTranspose, hX,
       Complex.ofReal_one]
   have hYtr : (Y * Yᴴ).trace = 1 := by
     have hpsd := posSemidef_self_mul_conjTranspose Y
-    rw [hpsd.trace_eq_ofReal_re, ← frobeniusNormSq_eq_re_trace_mul_conjTranspose, hY,
+    rw [hpsd.isHermitian.trace_eq_ofReal_re, ← frobeniusNormSq_eq_re_trace_mul_conjTranspose, hY,
       Complex.ofReal_one]
   have hc := abs_conditionalEntropy_sub_le
     (posSemidef_self_mul_conjTranspose X) (posSemidef_self_mul_conjTranspose Y) hXtr hYtr

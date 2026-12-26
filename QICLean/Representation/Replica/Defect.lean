@@ -95,7 +95,7 @@ omit [Fintype A] in
 private theorem singleReplicaLinearMap_posSemidef [Finite A] {k : ℕ} (i : Fin k)
     {K : Matrix A A ℂ} (hK : K.PosSemidef) :
     (singleReplicaLinearMap i K).PosSemidef := by
-  exact piKronecker_posSemidef _ (fun j ↦
+  exact PosSemidef.piKronecker (fun j ↦
     if h : j = i then (ite_eq_left h).symm ▸ hK
     else (ite_eq_right h).symm ▸ PosSemidef.one)
 

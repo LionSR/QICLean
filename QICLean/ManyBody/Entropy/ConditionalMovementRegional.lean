@@ -26,7 +26,7 @@ The proofs are written independently; no Lean source was adapted.
 ## Main declarations
 
 * `Entropy.FourPartition`, `Entropy.frameEquiv`.
-* `Entropy.reindex_localLift_union_PX`, `Entropy.reindex_localLift_union_XY`,
+* `Entropy.reindex_localLift_PX`, `Entropy.reindex_localLift_XY`,
   `Entropy.reindex_localLift_P`, `Entropy.reindex_localLift_Y`.
 * `Entropy.regionalMovement_norm_le` — Lemma 5.1 for local lifts, and
   `Entropy.regionalMovement_norm_le_explicit` at the named constants.
