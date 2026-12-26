@@ -27,9 +27,6 @@ jobs:
       - name: Check source policies
         run: scripts/check_policies.sh
 
-      - name: Check cited declarations
-        run: python3 scripts/blueprint_decls.py
-
       - name: Check the formulas with pictures
         run: |
           python3 scripts/fetch_tenkz.py
@@ -44,6 +41,10 @@ jobs:
           "$RUNNER_TEMP/texra/bin/texra-blueprint" paper-gaps check
 
       - uses: ./.github/actions/setup-lean
+
+      # Needs the sources of Mathlib.
+      - name: Check cited declarations
+        run: python3 scripts/blueprint_decls.py
 
       # A cold cache can need hours; the nightly build is the check then.
       - name: Build changed modules
