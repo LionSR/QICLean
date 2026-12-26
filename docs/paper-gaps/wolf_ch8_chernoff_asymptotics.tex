@@ -44,8 +44,7 @@ If $q<1$, then $e_N\to0$.\footnote{Declarations in
 \leanid{Matrix.optimalHypothesisTestError_iid_le_exp}.}
 
 \section{Resolution}
-The missing converse and exact asymptotic rate equality have now been
-formalized for arbitrary finite-dimensional density matrices $\rho,\sigma$ and
+The converse and the exact asymptotic rate equality are formalized for arbitrary finite-dimensional density matrices $\rho,\sigma$ and
 every prior $p\in(0,1)$, with no invertibility, commutativity, or common-support
 restrictions. Let $\rho=U\operatorname{diag}(\lambda)U^\dagger$ and
 $\sigma=V\operatorname{diag}(\mu)V^\dagger$ be spectral decompositions on a
@@ -117,12 +116,6 @@ in \path{QICLean/Channel/Positive/ClassicalChernoffConverse.lean}
 \leanid{Matrix.optimalHypothesisTestError_iid_eq_zero_of_chernoffOverlapInf_eq_zero},
 \leanid{Matrix.tendsto_neg_inv_mul_log_optimalHypothesisTestError_iid}, and
 \leanid{Matrix.tendsto_chernoffErrorRate_iid}).}
-
-The Hiai--Petz and Stein theorems, the inverse-power trace inequality
-(8.55)~\cite[Equation~(8.55)]{Wolf2012Quantum}, and the remaining
-quasi-relative-entropy range remain separate open tasks. In particular, (8.55)
-cannot use totalized negative powers without a support condition: $A=1$, $B=0$,
-$s=1$ would assert $\tr 1\le 0$.
 
 \bibliographystyle{plain}
 \bibliography{references}

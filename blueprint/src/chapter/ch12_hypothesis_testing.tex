@@ -789,12 +789,11 @@
     \lean{Matrix.quantumRelativeEntropy_map_le_of_ker_le,
         Matrix.ker_kronecker_le,
         Matrix.ker_piKronecker_le,
-        Matrix.quantumRelativeEntropy_kronecker_of_ker_le,
         Matrix.quantumRelativeEntropy_piKronecker_of_ker_le}
     \leanok
     \uses{def:quantum_relative_entropy,
         thm:relative_entropy_data_processing_support,
-        lem:trace_function_double_sum}
+        thm:relative_entropy_ancilla_additivity_support}
     Let $\rho,\sigma,\rho_1,\sigma_1,\rho_2,\sigma_2$ be positive semidefinite
     matrices on finite coordinate spaces.
     \begin{enumerate}
@@ -811,15 +810,7 @@
               and, for every $n\in\mathbb{N}$,
               $\ker\sigma^{\otimes n}\subseteq\ker\rho^{\otimes n}$ whenever
               $\ker\sigma\subseteq\ker\rho$.
-        \item Under $\ker\sigma_1\subseteq\ker\rho_1$ and
-              $\ker\sigma_2\subseteq\ker\rho_2$,
-              \begin{align}
-                  D(\rho_1\otimes\rho_2\Vert\sigma_1\otimes\sigma_2)
-                    &= (\operatorname{Re}\tr\rho_2)\,D(\rho_1\Vert\sigma_1)
-                      + (\operatorname{Re}\tr\rho_1)\,D(\rho_2\Vert\sigma_2),
-                  \label{eq:relative_entropy_kronecker_add}
-              \end{align}
-              and if $\tr\rho=1$ and $\ker\sigma\subseteq\ker\rho$, then
+        \item If $\tr\rho=1$ and $\ker\sigma\subseteq\ker\rho$, then
               $D(\rho^{\otimes n}\Vert\sigma^{\otimes n})=n\,D(\rho\Vert\sigma)$
               for all $n\in\mathbb{N}$.
     \end{enumerate}
@@ -829,9 +820,8 @@
     vanishes at $0$; apply Theorem~\ref{thm:relative_entropy_data_processing_support}.
     (2) As $\rho_k\le c_k\sigma_k$ with $c_k\ge0$,
     $\rho_1\otimes\rho_2\le (c_1c_2)(\sigma_1\otimes\sigma_2)$. Use induction on $n$.
-    (3) In the product eigenbases of Lemma~\ref{lem:trace_function_double_sum} the terms with
-    $\lambda_1\lambda_2=0$ vanish, and by (2) those with $\mu_1\mu_2=0$. In the others the logarithms split and the
-    overlap sums factor. Use induction on $n$.
+    (3) Apply (\ref{eq:entropy_tensor_additivity}) of
+    Theorem~\ref{thm:relative_entropy_ancilla_additivity_support} and induct on $n$, using $\tr\rho=1$ and (2).
 \end{proof}
 
 \begin{definition}[Spectral pinching channel]
@@ -1091,7 +1081,8 @@
     $\operatorname{Re}\tr[\sigma^{\otimes n}P_n]\le e^{-kb(D-2\eta)}\le e^{-n(D-\delta)}$ for large $n$. The
     converse is Theorem~\ref{thm:quantum_stein_converse}, which gives $\beta_n(\varepsilon)>0$ eventually for~(3).
 
-    (2) Let $u\in\ker\sigma$ be a unit vector with $\rho u\neq 0$, $Q_1=\Id-\ketbra{u}{u}$ and
-    $P_n=\Id-Q_1^{\otimes n}$. As $\sigma Q_1=\sigma$, $\sigma^{\otimes n}P_n=0$, and
-    $\operatorname{Re}\tr[\rho^{\otimes n}(\Id-P_n)]=(1-\braket{u}{\rho u})^n\to 0$.
+    (2) Let $Q$ be the support projection of $\sigma$ and put $q=\tr[\rho Q]\in[0,1]$. If $q=1$, then
+    $\tr[\rho(\Id-Q)]=0$, hence $\rho=\rho Q$ and $\ker\sigma\subseteq\ker\rho$, contrary to assumption; so
+    $q<1$. The projection $P_n=\Id-Q^{\otimes n}$ satisfies $\sigma^{\otimes n}P_n=0$, since $\sigma Q=\sigma$, and
+    $\tr[\rho^{\otimes n}(\Id-P_n)]=q^n\to 0$, so $\beta_n(\varepsilon)=0$ for all large $n$, giving~(3) in this case as well.
 \end{proof}

@@ -47,12 +47,9 @@ because the two pieces are.
   `StarSubalgebra.exists_eq_smul_of_commute_of_irreducible`: Schur's lemma on the irreducible pieces
   of a star-subalgebra.
 
-## Remaining gap towards Wolf Thm 6.14
-
-The orthogonal decomposition into irreducible pieces is obtained here. The full theorem
-additionally groups the irreducible pieces into isotypic components, equips each component
-with a tensor identification of the form "matrix block on the multiplicity space", and
-assembles a single unitary change of basis. Those steps are not formalized here.
+The grouping of the irreducible pieces into isotypic components and the block form of
+Wolf Thm 6.14 are in `QICLean.Algebra.StarSubalgebra.IsotypicDecomp` and
+`QICLean.Algebra.StarSubalgebra.BlockForm`.
 -/
 
 @[expose] public section

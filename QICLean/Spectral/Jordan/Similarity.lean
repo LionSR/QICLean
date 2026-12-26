@@ -95,7 +95,9 @@ sum of genuine Jordan blocks. The upper bound holds at every positive
 exponent and the printed lower constant holds from `d - 1` onward.
 
 **Scope restriction:** this constructs the constants for supplied block data
-and a chosen similarity, not for an arbitrary channel or its infimum.
+and a chosen similarity, not for an arbitrary channel or its infimum. The
+theorem for positive trace-preserving maps is
+`IsPositiveMap.asymptotic_convergence_jordan`.
 See `docs/paper-gaps/wolf_thm823_jordan_scaling_qualifications.tex`.
 Source: Wolf Eqs. (8.106)--(8.108), lines 1226--1267. -/
 theorem exists_pos_pow_similarity_jordanBlockDirectSum_bounds

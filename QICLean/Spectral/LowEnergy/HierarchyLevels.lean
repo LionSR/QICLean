@@ -53,9 +53,11 @@ range of `Q` and within `2 b` of `Ψ`, and for every operator `M`,
 is `⟨φ, M φ⟩ ≤ ⟨Ψ, M Ψ⟩ + 4 N J b`, eq. `hchy` with the explicit constant `4 N J b` in place of
 `N J O(·)`.
 
-**Scope restriction (the final state):** the state produced is the normalized image of `Ψ_a`,
-a unit vector in the span of the final states `α^h`, rather than one of the `α^h` themselves.
-The bound holds for any sum of terms. The deficiency `b` of the last level is a hypothesis.
+**Scope restriction (the final state):** the state produced here is the normalized image of
+`Ψ_a`, a unit vector in the span of the final states `α^h`, rather than one of the `α^h`
+themselves. The bound holds for any sum of terms, and the deficiency `b` of the last level is a
+hypothesis. Eq. `hchy` for every final state is `Matrix.re_inner_hierarchySum_le_add` in
+`QICLean.Spectral.LowEnergy.HierarchyEnergy`, with the sum of the window radii as error.
 Documented in `docs/paper-gaps/hastings05_hierarchical_energy.tex`.
 
 ## Main statements

@@ -190,250 +190,28 @@
     $t\,a^2+(1-t)b^2-(ta+(1-t)b)^2=t(1-t)(a-b)^2\ge0$. See \cite[Chapter~V]{Bhatia1997Matrix}.
 \end{proof}
 
-\section{Operator Jensen inequality for positive maps}
-
-\begin{lemma}[Positive-map resolvent inequality]\label{lem:operator_jensen_positive_map_resolvent}
-    \lean{Matrix.positiveMap_resolvent_inv_le}
-    \leanok
-    \uses{thm:wolf_thm_5_11_subunital_jensen}
-    Let $T$ be a positive subunital map, let $A\ge0$, and let $t>0$. Then
-    \begin{align}
-        (T(A)+t\Id)^{-1}
-        \le
-        T\!\left((A+t\Id)^{-1}\right)+t^{-1}(\Id-T(\Id)).
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:wolf_thm_5_11_subunital_jensen}
-    As $-(x+t)^{-1}$ is operator monotone on $[0,\infty)$, $(x+t)^{-1}$ is operator convex there, with value
-    $t^{-1}$ at $0$. Apply~(\ref{eq:wolf_subunital_defect}).
-\end{proof}
-
-\begin{lemma}[Positive-map convex real-power integrand inequality]
-    \label{lem:operator_jensen_positive_map_rpow_integrand_convex}
-    \lean{Matrix.positiveMap_rpowIntegrand₁₂_jensen}
-    \leanok
-    \uses{lem:operator_jensen_positive_map_resolvent}
-    Let $T$ be a positive subunital map, let $A\ge0$, let
-    $p\in\R$, and let $t>0$. Then
-    \begin{align}
-        g_{p,t}(T(A))
-        &\le T\!\left(g_{p,t}(A)\right), \notag\\
-        g_{p,t}(x)
-        &=t^{p-2}x+t^p(t+x)^{-1}-t^{p-1}.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:operator_jensen_positive_map_resolvent}
-    As $g_{p,t}(X)=t^{p-2}X+t^p(t\Id+X)^{-1}-t^{p-1}\Id$, $T(g_{p,t}(A))-g_{p,t}(T(A))$ is $t^p$ times the
-    difference of the two sides in Lemma~\ref{lem:operator_jensen_positive_map_resolvent}.
-\end{proof}
-
-\begin{theorem}[Jensen for concave real powers]\label{thm:posMap_rpow_concave_jensen}
-    \lean{posMap_rpow_concave_jensen}
-    \leanok
-    \uses{def:positive_map}
-    For a positive subunital map $T$, a positive semidefinite matrix~$A$,
-    and $p\in[0,1]$, one has $T(A^p)\le(T(A))^p$.
-    This is \cite[Theorem~5.13]{Wolf2012Quantum} for concave~$f(x)=x^p$.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{lem:standard_operator_monotone_convex, thm:wolf_thm_5_13_monotone_jensen}
-    The function $x\mapsto x^p$ is operator monotone on $[0,\infty)$ and
-    nonnegative at $0$, so this is the operator Jensen inequality for
-    operator-monotone functions,
-    Theorem~\ref{thm:wolf_thm_5_13_monotone_jensen}.
-\end{proof}
-
-\begin{theorem}[Jensen for convex real powers]\label{thm:posMap_rpow_convex_jensen}
-    \lean{posMap_rpow_convex_jensen}
-    \leanok
-    \uses{def:positive_map}
-    For a positive subunital map $T$, a positive semidefinite matrix~$A$,
-    and $p\in[1,2]$, one has $(T(A))^p\le T(A^p)$.
-    This is \cite[Theorem~5.11]{Wolf2012Quantum} for the subunital
-    operator-convex case $f(x)=x^p$.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{lem:standard_operator_monotone_convex, thm:wolf_thm_5_11_subunital_jensen}
-    The function $x\mapsto x^p$ is operator convex on $[0,\infty)$ and vanishes
-    at $0$, so this is the subunital operator Jensen inequality,
-    Theorem~\ref{thm:wolf_thm_5_11_subunital_jensen}.
-\end{proof}
-
-\begin{theorem}[Jensen for concave log]\label{thm:posMap_log_concave_jensen}
-    \lean{posMap_log_concave_jensen}
-    \leanok
-    \uses{def:positive_map, thm:posMap_rpow_concave_jensen}
-    For a positive \emph{unital} map $T$ and positive-definite~$A$, one has
-    $T(\log A)\le\log(T(A))$.
-    This is the corrected logarithmic specialization associated with
-    \cite[Corollary~5.2(3)]{Wolf2012Quantum}.  The printed common hypothesis
-    $T(\Id)\le\Id$ is insufficient: in dimension one, for $0<c<1$, the
-    positive subunital map $T(x)=cx$ and $A=1$ would give
-    $0=T(\log A)\le\log(T(A))=\log c$.  The corrected theorem instead assumes
-    $T(\Id)=\Id$; see \cite{gap:wolf_ch5_operator_jensen_lieb}.
-\end{theorem}
-
-\begin{proof}\leanok
-    By Theorem~\ref{thm:posMap_rpow_concave_jensen},
-    $T\bigl((A^p-\Id)/p\bigr)\le(T(A)^p-\Id)/p$ for $0<p<1$. As $p\to0^+$, $(A^p-\Id)/p\to\log A$, and the
-    Loewner order is closed.
-\end{proof}
-
-\subsection{The entropic operator inequality}
-
-\begin{theorem}[Entropic Jensen inequality for positive subunital maps]
-    \label{thm:entropic_jensen_subunital}
-    \lean{IsPositiveMap.entropic_jensen_subunital}
-    \leanok
-    Let $T\colon\MN{d}\to\MN{d'}$ be a positive linear map with
-    $T(\Id)\le\Id$, and let $\rho\ge0$. Then
-    \begin{align}
-        T(\rho)\log T(\rho)&\le T(\rho\log\rho).
-        \label{eq:entropic_jensen}
-    \end{align}
-    The product $x\log x$ takes its continuous value zero at $x=0$.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:posMap_rpow_convex_jensen}
-    For $1<p<2$, Theorem~\ref{thm:posMap_rpow_convex_jensen} gives
-    \begin{align}
-        \frac{(T(\rho))^p-T(\rho)}{p-1}
-        &\le T\left(\frac{\rho^p-\rho}{p-1}\right).
-        \label{eq:entropic_power_quotient}
-    \end{align}
-    As $p\to1^+$, $(x^p-x)/(p-1)\to x\log x$ for every $x\ge0$, hence on the finite spectra, and the
-    Loewner order is closed.
-\end{proof}
-
-\begin{theorem}[Entropic operator inequality]
-    \label{thm:entropic_jensen}
-    \lean{IsPositiveMap.entropic_jensen}
-    \leanok
-    Let $T\colon\MN{d}\to\MN{d'}$ be positive and unital.
-    For every $\rho\ge0$, $T(\rho)\log T(\rho)\le T(\rho\log\rho)$,
-    with $0\log0=0$. This is \cite[Corollary~5.1, Equation~(5.33)]{Wolf2012Quantum}.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:entropic_jensen_subunital}
-    A case of Theorem~\ref{thm:entropic_jensen_subunital}.
-\end{proof}
-
-\subsection{Special functions and the general inequalities}
-
-The inequalities above are cases of the general results in Wolf's Section~5.3,
-which follow: Jensen's inequality for positive maps and its characterization by
-projections (Theorems~5.10--5.13 and Corollary~5.3), L\"owner's theorem
-(Theorem~5.9), and the integral characterization of operator-convex functions on
-$[0,\infty)$ (Theorem~5.8). Corrections to the source concern the logarithmic
-clause \cite{gap:wolf_ch5_operator_jensen_lieb}, the half-line domain of
-Theorem~5.13 and Corollary~5.3(1)
-\cite{gap:wolf_ch5_thm513_and_perspective_domain}, constant functions in
-Theorem~5.9 \cite{gap:wolf_ch5_thm59_constant_pick_boundary}, the finite measure in
-Theorem~5.8 \cite{gap:wolf_ch5_finite_measure_representation}, and the scope of
-Section~5.3 \cite{gap:wolf_ch5_operator_convexity_scope}.
-
-\begin{lemma}[Ordered integration through a linear map]
-\label{lem:ordered-integral-linear-map}
-\lean{Matrix.integral_le_map_integral}
-\leanok
-Let $T$ be a complex linear map between finite matrix algebras, possibly of
-unequal dimensions. For integrable matrix-valued functions $F$ and $G$
-satisfying $G(t)\leq T(F(t))$ almost everywhere,
-\begin{align}
- \int G(t)\,d\mu(t)&\leq T\!\left(\int F(t)\,d\mu(t)\right).
-    \label{eq:ch06_ordered_integral_linear_map}
-\end{align}
-\end{lemma}
-\begin{proof}\leanok
-$T$ is linear and continuous, so the right-hand side is
-$\int T(F(t))\,d\mu(t)$.
-\end{proof}
-
-\begin{lemma}[Integral assembly of Jensen inequalities]
-\label{lem:integral-jensen-assembly}
-\lean{Matrix.cfc_jensen_of_integral_representation}
-\leanok
-Let $T$ be a linear map between finite matrix algebras. Suppose
-$f(A)=\int k_t(A)\,d\mu(t)$ and $f(T(A))=\int k_t(T(A))\,d\mu(t)$,
-with both integrands integrable. If $k_t(T(A))\leq T(k_t(A))$ almost
-everywhere, then $f(T(A))\leq T(f(A))$.
-\end{lemma}
-\begin{proof}\leanok
-\uses{lem:ordered-integral-linear-map}
-Lemma~\ref{lem:ordered-integral-linear-map} with $G(t)=k_t(T(A))$ and
-$F(t)=k_t(A)$.
-\end{proof}
-
-\begin{lemma}[Integration on a finite spectrum]
-\label{lem:finite-spectrum-integral}
-\lean{Matrix.IsHermitian.integrable_cfc_of_eigenvalues, Matrix.IsHermitian.cfc_integral_of_eigenvalues}
-\leanok
-Let $A$ be Hermitian and let $k_t$ be real functions such that
-$t\mapsto k_t(\lambda)$ is integrable at every eigenvalue $\lambda$ of $A$.
-Then $t\mapsto k_t(A)$ is integrable and
-$(\int k_t\,d\mu)(A)=\int k_t(A)\,d\mu$.
-\end{lemma}
-\begin{proof}\leanok
-In a unitary diagonalization $A=U\operatorname{diag}(\lambda_i)U^\dagger$ one has
-$k_t(A)=U\operatorname{diag}(k_t(\lambda_i))U^\dagger$; integrate entry by entry.
-\end{proof}
-
-\begin{corollary}[Jensen from scalar spectral integrals]
-\label{cor:scalar-spectral-integral-jensen}
-\lean{Matrix.cfc_jensen_of_scalar_integral}
-\leanok
-Let $T$ be a complex linear map between finite matrix algebras, and suppose
-$A$ and $T(A)$ are Hermitian. Let $k_t$ be real functions integrable in $t$
-at every eigenvalue of both matrices. If
-$k_t(T(A))\leq T(k_t(A))$ almost everywhere, then, writing
-$f(x)=\int k_t(x)\,d\mu(t)$, one has $f(T(A))\leq T(f(A))$.
-\end{corollary}
-\begin{proof}\leanok
-\uses{lem:finite-spectrum-integral, lem:integral-jensen-assembly}
-Lemma~\ref{lem:finite-spectrum-integral} gives $f(T(A))=\int k_t(T(A))\,d\mu(t)$ and
-$f(A)=\int k_t(A)\,d\mu(t)$. Apply Lemma~\ref{lem:integral-jensen-assembly}.
-\end{proof}
-
-\begin{theorem}[Jensen for integrable resolvent mixtures]
-\label{thm:resolvent-mixture-jensen}
-\lean{Matrix.cfc_jensen_of_resolvent_representation}
-\leanok
-\uses{def:positive_map}
-Fix $p\in\R$ and put
-\begin{align}
- k_s(x)&=s^{p-1}\bigl(s^{-1}x+s(s+x)^{-1}-1\bigr),\qquad s>0.
-    \label{eq:ch06_resolvent_mixture_kernel}
-\end{align}
-Let $T:\MN{d}\to\MN{d}$ be positive and subunital, let $A\geq0$,
-and let $s(t)>0$ almost everywhere for a positive measure $\mu$.
-Suppose both matrix-valued kernels below are integrable and a real function
-$f$ satisfies
-\begin{align}
- f(A)&=\int k_{s(t)}(A)\,d\mu(t),\notag\\
- f(T(A))&=\int k_{s(t)}(T(A))\,d\mu(t).
-    \label{eq:ch06_resolvent_mixture_representations}
-\end{align}
-Then $f(T(A))\leq T(f(A))$.
-\end{theorem}
-\begin{proof}\leanok
-\uses{lem:operator_jensen_positive_map_rpow_integrand_convex, lem:integral-jensen-assembly}
-The positive-map integrand inequality gives
-$k_{s(t)}(T(A))\leq T(k_{s(t)}(A))$ almost everywhere.
-Apply integral assembly to the two assumed representations.
-\end{proof}
-
 \section{General operator convexity, operator monotonicity, and positive-map Jensen inequalities}
 
+The positive-map Jensen inequalities of Wolf's Section~5.3
+(Theorems~5.10--5.13 and Corollary~5.3) are proved below for arbitrary
+operator-convex and operator-monotone functions. The inequalities for powers,
+the logarithm, and $x\log x$ are then special cases.
+L\"owner's theorem (Theorem~5.9) and the integral characterization of
+operator-convex functions on $[0,\infty)$ (Theorem~5.8) follow. The correction to the
+logarithmic clause is recorded in \cite{gap:wolf_ch5_operator_jensen_lieb}, the
+half-line domain correction for Theorem~5.13 and Corollary~5.3(1) is recorded
+in \cite{gap:wolf_ch5_thm513_and_perspective_domain}, the constant-function
+Pick boundary in Theorem~5.9 is recorded in
+\cite{gap:wolf_ch5_thm59_constant_pick_boundary}, and the scope audit of
+Section~5.3 is recorded in \cite{gap:wolf_ch5_operator_convexity_scope}.
+
+The finite-measure representation in Theorem~5.8 requires a further
+correction: writing $M=\mu((0,\infty))<\infty$, its kernel satisfies
+$0\leq yx^2/(y+x)\leq x^2$ for $x,y>0$, and hence
+$0\leq f(x)-a-bx\leq(c+M)x^2$ near zero. The operator-convex
+function $x^{3/2}$ violates this bound; both the counterexample and the exact
+corrected integral characterization are proved below and recorded in
+\cite{gap:wolf_ch5_finite_measure_representation}.
 \begin{definition}[Operator convexity, operator monotonicity, and anti-monotonicity]
     \label{def:operator_convex_monotone}
     \lean{Matrix.IsOperatorConvexOn, Matrix.IsOperatorMonotoneOn,
@@ -791,7 +569,8 @@ Apply integral assembly to the two assumed representations.
     \label{cor:wolf_cor_5_3_monotone}
     \lean{Matrix.IsOperatorMonotoneOn.jensen_sum_subunital,
         Matrix.IsOperatorAntitoneOn.jensen_sum_subunital,
-        Matrix.IsOperatorMonotoneOn.jensen_sum_subunital_Iic}
+        Matrix.IsOperatorMonotoneOn.jensen_sum_subunital_Iic,
+        Matrix.IsOperatorMonotoneOn.jensen_sum_subunital_of_isUpperSet}
     \leanok
     \uses{thm:wolf_thm_5_13_monotone_jensen, lem:sum_block_map_props}
     Let $T_i\colon\MN m\to\MN n$ be finitely many positive maps with
@@ -807,13 +586,21 @@ Apply integral assembly to the two assumed representations.
               $-A_i\ge 0$, then
               $f(\sum_i T_i(A_i))\le\sum_i T_i(f(A_i))$.
     \end{enumerate}
-    Part~(1) is \cite[Corollary~5.3(1), Equation~(5.37)]{Wolf2012Quantum} on
-    the corrected half-line domain $[0,\infty)$; see
+    Part~(1) holds more generally for $f$ operator monotone on an interval $I\ni0$
+    unbounded above, with $f(0)\ge0$ and Hermitian $A_i$ with
+    $\operatorname{spec}(A_i)\subseteq I$. This is
+    \cite[Corollary~5.3(1), Equation~(5.37)]{Wolf2012Quantum} with the corrected
+    condition on the interval; see
     \cite{gap:wolf_ch5_thm513_and_perspective_domain}.
 \end{corollary}
 \begin{proof}\leanok
     Apply Theorem~\ref{thm:wolf_thm_5_13_monotone_jensen} to $\widetilde T$ and
-    $\operatorname{blockDiag}(A)$ using Lemma~\ref{lem:sum_block_map_props}.
+    $\operatorname{blockDiag}(A)$ using Lemma~\ref{lem:sum_block_map_props}. For
+    an interval $I$ unbounded above and Hermitian $A,B$ with spectra in $I$, let
+    $c\in I$ be their least eigenvalue. The function $x\mapsto f(x+c)$ is operator
+    monotone on $[0,\infty)$, so part~(1), applied to $X\mapsto tX$ and
+    $X\mapsto(1-t)X$ after subtracting $f(c)$, shows that $-f$ is operator convex on
+    $I$. Corollary~\ref{cor:wolf_cor_5_3_convex} for $-f$ is the claim.
 \end{proof}
 
 \begin{theorem}[Domain counterexamples to printed Theorem~5.13 and Corollary~5.3(1)]
@@ -843,6 +630,94 @@ Apply integral assembly to the two assumed representations.
     $T(f(A))=-\tfrac14\Id>-\tfrac13\Id=f(T(A))$.
 \end{proof}
 
+\subsection{Powers, the logarithm, and the entropic inequality}
+
+\begin{theorem}[Jensen for concave real powers]\label{thm:posMap_rpow_concave_jensen}
+    \lean{posMap_rpow_concave_jensen}
+    \leanok
+    \uses{def:positive_map}
+    For a positive subunital map $T\colon\MN m\to\MN n$, a positive semidefinite
+    matrix~$A$, and $p\in[0,1]$, one has $T(A^p)\le(T(A))^p$.
+    This is \cite[Theorem~5.13]{Wolf2012Quantum} for $f(x)=x^p$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wolf_thm_5_13_monotone_jensen, lem:standard_operator_monotone_convex}
+    The function $x\mapsto x^p$ is operator monotone on $[0,\infty)$ and
+    non-negative at zero. Apply
+    Theorem~\ref{thm:wolf_thm_5_13_monotone_jensen}~(1).
+\end{proof}
+
+\begin{theorem}[Jensen for convex real powers]\label{thm:posMap_rpow_convex_jensen}
+    \lean{posMap_rpow_convex_jensen}
+    \leanok
+    \uses{def:positive_map}
+    For a positive subunital map $T\colon\MN m\to\MN n$, a positive semidefinite
+    matrix~$A$, and $p\in[1,2]$, one has $(T(A))^p\le T(A^p)$.
+    This is \cite[Theorem~5.11]{Wolf2012Quantum} for $f(x)=x^p$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wolf_thm_5_11_subunital_jensen, lem:standard_operator_monotone_convex}
+    The function $x\mapsto x^p$ is operator convex on $[0,\infty)$ and vanishes
+    at zero. Apply Theorem~\ref{thm:wolf_thm_5_11_subunital_jensen}.
+\end{proof}
+
+\begin{theorem}[Jensen for concave log]\label{thm:posMap_log_concave_jensen}
+    \lean{posMap_log_concave_jensen}
+    \leanok
+    \uses{def:positive_map}
+    For a positive \emph{unital} map $T\colon\MN m\to\MN n$ and a positive
+    definite~$A$, one has $T(\log A)\le\log(T(A))$.
+    This is the corrected form of \cite[Corollary~5.2(3)]{Wolf2012Quantum}.
+    The printed hypothesis $T(\Id)\le\Id$ is insufficient: in dimension one, for
+    $0<c<1$, the positive subunital map $T(x)=cx$ and $A=1$ would give
+    $0=T(\log A)\le\log(T(A))=\log c$; see
+    \cite{gap:wolf_ch5_operator_jensen_lieb}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wolf_thm_5_12_unital_jensen}
+    The logarithm is operator concave on $(0,\infty)$, so $-\log$ is operator
+    convex there. Apply Theorem~\ref{thm:wolf_thm_5_12_unital_jensen} to $-\log$.
+\end{proof}
+
+\begin{theorem}[Entropic Jensen inequality for positive subunital maps]
+    \label{thm:entropic_jensen_subunital}
+    \lean{IsPositiveMap.entropic_jensen_subunital}
+    \leanok
+    \uses{def:positive_map}
+    Let $T\colon\MN{d}\to\MN{d'}$ be a positive linear map with
+    $T(\Id)\le\Id$, and let $\rho\ge0$. Then
+    \begin{align}
+        T(\rho)\log T(\rho)&\le T(\rho\log\rho).
+        \label{eq:entropic_jensen}
+    \end{align}
+    The product $x\log x$ takes its continuous value zero at $x=0$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wolf_thm_5_11_subunital_jensen, lem:standard_operator_monotone_convex}
+    The function $x\mapsto x\log x$ is operator convex on $[0,\infty)$ and
+    vanishes at zero. Apply Theorem~\ref{thm:wolf_thm_5_11_subunital_jensen}.
+\end{proof}
+
+\begin{theorem}[Entropic operator inequality]
+    \label{thm:entropic_jensen}
+    \lean{IsPositiveMap.entropic_jensen}
+    \leanok
+    \uses{def:positive_map}
+    Let $T\colon\MN{d}\to\MN{d'}$ be positive and unital.
+    For every $\rho\ge0$, $T(\rho)\log T(\rho)\le T(\rho\log\rho)$,
+    with $0\log0=0$. This is \cite[Corollary~5.1, Equation~(5.33)]{Wolf2012Quantum}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:entropic_jensen_subunital}
+    Unitality implies subunitality, so apply
+    Theorem~\ref{thm:entropic_jensen_subunital}.
+\end{proof}
+
 \section{L\"owner's theorem and integral representations}
 
 This section treats L\"owner's characterization of operator-monotone
@@ -857,6 +732,60 @@ gives Hansen's splitting lemma; Krein--Milman and Prokhorov compactness yield
 the integral representation on $[0,\infty)$; and a shift-and-limit argument
 passes to $(0,\infty)$. The converse from Pick analytic continuations uses the
 Poisson formula on the unit disk.
+
+\subsection{Matrix-valued integrals}
+
+\begin{lemma}[Ordered integration through a linear map]
+\label{lem:ordered-integral-linear-map}
+\lean{Matrix.integral_le_map_integral}
+\leanok
+Let $T$ be a complex linear map between finite matrix algebras, possibly of
+unequal dimensions. For integrable matrix-valued functions $F$ and $G$
+satisfying $G(t)\leq T(F(t))$ almost everywhere,
+\begin{align}
+ \int G(t)\,d\mu(t)&\leq T\!\left(\int F(t)\,d\mu(t)\right).
+    \label{eq:ch06_ordered_integral_linear_map}
+\end{align}
+No positivity assumption on $T$ is needed beyond the displayed hypothesis.
+\end{lemma}
+\begin{proof}\leanok
+Finite dimensionality makes $T$ continuous. Consequently $T\circ F$ is
+integrable, and
+\begin{align}
+ \int G(t)\,d\mu(t)&\leq\int T(F(t))\,d\mu(t)
+ =T\!\left(\int F(t)\,d\mu(t)\right).
+    \label{eq:ch06_ordered_integral_linear_map_proof}
+\end{align}
+The inequality integrates the almost-everywhere hypothesis; continuity and
+linearity give the equality.
+\end{proof}
+
+\begin{lemma}[Integration on a finite spectrum]
+\label{lem:finite-spectrum-integral}
+\lean{Matrix.IsHermitian.integrable_cfc_of_eigenvalues, Matrix.IsHermitian.cfc_integral_of_eigenvalues}
+\leanok
+Let $A$ be Hermitian and let $k_t$ be real functions such that
+$t\mapsto k_t(\lambda)$ is integrable at every eigenvalue $\lambda$ of $A$.
+Then $t\mapsto k_t(A)$ is integrable and
+$(\int k_t\,d\mu)(A)=\int k_t(A)\,d\mu$.
+\end{lemma}
+\begin{proof}\leanok
+Choose a unitary diagonalization
+$A=U\operatorname{diag}(\lambda_1,\ldots,\lambda_n)U^\dagger$. Then
+\begin{align}
+ k_t(A)&=U\operatorname{diag}(k_t(\lambda_1),\ldots,k_t(\lambda_n))U^\dagger.
+    \label{eq:ch06_spectral_kernel_diagonalization}
+\end{align}
+The map $v\mapsto U\operatorname{diag}(v)U^\dagger$ is continuous and
+real linear. The finite vector $(k_t(\lambda_i))_i$ is integrable by the
+coordinate hypotheses. Commuting this map with integration gives
+\begin{align}
+ \int k_t(A)\,d\mu(t)
+ &=U\operatorname{diag}\left(\int k_t(\lambda_i)\,d\mu(t)\right)_i U^\dagger
+ =\left(\int k_t\,d\mu\right)(A).
+    \label{eq:ch06_finite_spectrum_integral}
+\end{align}
+\end{proof}
 
 \subsection{L\"owner matrices and Kraus's divided-difference theorem}
 

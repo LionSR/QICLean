@@ -474,9 +474,7 @@ generator is the phase of an interchange of domain walls.
 
 \begin{theorem}[Circle and nonzero-complex coefficients in degree three]
     \label{thm:asymex_circle_complex_units_h3}
-    \lean{ScalarCohomology.circleInclusionRepHom,
-        ScalarCohomology.exists_real_coboundary₃_of_cocycle₃,
-        ScalarCohomology.circleInclusion_mapH3_injective,
+    \lean{ScalarCohomology.exists_real_coboundary₃_of_cocycle₃,
         ScalarCohomology.circleInclusion_mapH3_surjective,
         ScalarCohomology.circleInclusion_mapH3_bijective,
         ScalarCohomology.circleToComplexUnitsH3Equiv,
@@ -501,9 +499,9 @@ generator is the phase of an interchange of domain walls.
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:mpug_h3_group_cohomology, thm:mpug_h3_coefficient_action_eq, thm:mpug_cochain_restriction}
-    The phase $q(z)=z/|z|$ is a homomorphism $\C^\times\to U(1)$ with $q\circ i=\operatorname{id}$, so
-    $q_*\circ i_*=\operatorname{id}$ and $i_*$ is injective. For finite $G$, sum
+    \uses{thm:mpug_h3_group_cohomology, thm:mpug_h3_coefficient_action_eq, thm:mpug_cochain_restriction, thm:mpug_circle_complex_units_h2}
+    Let $q(z)=z/|z|$. Injectivity of $i_*$ is the case $n=3$ of
+    Lemma~\ref{thm:mpug_circle_complex_units_h2}. For finite $G$, sum
     $a(gh,k,l)+a(g,h,kl)=a(h,k,l)+a(g,hk,l)+a(g,h,k)$ over $l\in G$: then
     $b(g,h)=-|G|^{-1}\sum_{l\in G}a(g,h,l)$ satisfies
     \begin{align}

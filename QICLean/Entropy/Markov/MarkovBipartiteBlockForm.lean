@@ -19,9 +19,10 @@ This file reconstructs the bipartite marginal in the minimum joint-support
 coordinates of its normalized conditional slices.  The reconstruction uses the
 finite informationally complete effects on the first subsystem.
 
-This is a scope-restricted step toward Hayden, Jozsa, Petz and Winter,
-arXiv:quant-ph/0304007v2, Theorem 6, equation (14), lines 499--502; extending
-the coordinates to the ambient middle subsystem remains open.
+This is the joint-support part of Hayden, Jozsa, Petz and Winter,
+arXiv:quant-ph/0304007v2, Theorem 6, equation (14), lines 499--502. The coordinates on
+the whole middle subsystem are in
+`QICLean.Entropy.Markov.AmbientMarkovBipartiteBlockForm`.
 
 **Convention (factor order):** QICLean orders each middle-system summand as
 the common density factor followed by the conditional-state-dependent factor,
@@ -363,12 +364,8 @@ isometry, and block-action identities used to obtain the coordinates.  Its
 final fields add the joint-support bipartite reconstruction toward HJPW
 Theorem 6, equation (14), lines 499--502.
 
-**Scope restriction (HJPW Theorem 6, equation (14)):** the direct-sum
-coordinates cover only the minimum joint support, not the ambient middle
-subsystem.  This is documented in
-`https://sirui-lu.com/TNLean/paper-gaps/hjpw04_petz_factorization_maximally_mixed_scope.pdf`.
-Elimination: extend the coordinates to the ambient middle subsystem before
-proving the recovery-dilation action of equation (15). -/
+The direct-sum coordinates cover the minimum joint support; the coordinates on the
+whole middle subsystem are `AmbientMarkovBipartiteBlockForm`. -/
 structure MarkovBipartiteBlockForm
     (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
       (Fin dA × Fin dB × Fin dC) ℂ)
@@ -471,16 +468,8 @@ support compression.  After the same unitary `U`, that compression is
 traces sum to one.
 
 QICLean uses the reverse tensor-factor order from HJPW.  The tensor equation is
-only on the minimum joint-support coordinates; no ambient equivalence on
-subsystem B or rectangular recovery action is claimed.
-
-**Scope restriction (HJPW Theorem 6, equation (14)):** the source states an
-ambient direct-sum equivalence on subsystem B, whereas this theorem supplies
-the block equation only after compression to the minimum joint support.  This
-is documented in
-`https://sirui-lu.com/TNLean/paper-gaps/hjpw04_petz_factorization_maximally_mixed_scope.pdf`.
-Elimination: extend the support coordinates to ambient B before proving the
-recovery-dilation action of equation (15). -/
+only on the minimum joint-support coordinates.
+The equation on the whole subsystem B is `exists_ambientMarkovBipartiteBlockForm`. -/
 theorem exists_markovBipartiteBlockForm_jointSupport
     (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
       (Fin dA × Fin dB × Fin dC) ℂ)

@@ -12,7 +12,7 @@ import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import QICLean.Analysis.Exponential.KroneckerExponential
 import QICLean.Analysis.FunctionalCalculus.CfcConjugation
 import QICLean.Analysis.TraceInequality.TraceHolderSchatten
-import QICLean.Entropy.Relative.RelativeEntropyDataProcessing
+import QICLean.Analysis.FunctionalCalculus.CfcKronecker
 
 /-!
 # Bounds and convexity of the generalized covariance
@@ -147,8 +147,13 @@ theorem generalizedCovariance_kronecker {γ : Type*} [Fintype γ] [DecidableEq �
     (hσ1 : σ.trace = 1) (τ : ℝ) (A : Matrix α α ℂ) (B : Matrix γ γ ℂ) :
     generalizedCovariance (ρ ⊗ₖ σ) τ (A ⊗ₖ 1) (1 ⊗ₖ B) = 0 := by
   have hpow : ∀ z : ℂ, posDefPow (ρ ⊗ₖ σ) z = posDefPow ρ z ⊗ₖ posDefPow σ z := fun z ↦ by
-    rw [posDefPow, Matrix.log_kronecker hρ hσ, smul_add, ← Matrix.smul_kronecker,
-      ← Matrix.kronecker_smul, Matrix.exp_kronecker_sum, posDefPow, posDefPow]
+    have hρP : hρ.isHermitian.supportProj = 1 :=
+      hρ.isUnit.mul_left_cancel (by rw [hρ.isHermitian.mul_supportProj_self, Matrix.mul_one])
+    have hσP : hσ.isHermitian.supportProj = 1 :=
+      hσ.isUnit.mul_left_cancel (by rw [hσ.isHermitian.mul_supportProj_self, Matrix.mul_one])
+    rw [posDefPow, Matrix.log_kronecker_posSemidef hρ.posSemidef hσ.posSemidef, hρP, hσP,
+      smul_add, ← Matrix.smul_kronecker, ← Matrix.kronecker_smul, Matrix.exp_kronecker_sum,
+      posDefPow, posDefPow]
   have h : ∀ {M : Matrix α α ℂ}, M.PosDef → posDefPow M (1 - τ : ℝ) * posDefPow M τ = M :=
     fun hM ↦ by rw [← posDefPow_add, ← Complex.ofReal_add, sub_add_cancel, Complex.ofReal_one,
       posDefPow_one hM]

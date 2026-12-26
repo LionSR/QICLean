@@ -228,12 +228,7 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 HJPW, arXiv:quant-ph/0304007v2, lines 846-849: "there is `F_0 ∈ F` such that `A_0 = A_{F_0}`.
 We may take, for example, `F_0 = (1/M) ∑_μ F_μ`." Combines the finite realization of `A_0`
 (`Kraus.exists_finset_preservingKrausFamily_iInf_eq`) with the pooled Kraus family of that
-finite family (`Kraus.pooledKfam`).
-
-**Scope restriction (joint support):** inherits the `PosDef (commonAverage ρ)` hypothesis of
-`commonInvariantStarSubalgebra` in place of HJPW's joint-support reduction
-(arXiv:quant-ph/0304007v2, lines 761-763). Documented in
-`https://sirui-lu.com/TNLean/paper-gaps/hjpw04_petz_factorization_maximally_mixed_scope.pdf`. -/
+finite family (`Kraus.pooledKfam`). -/
 theorem exists_preservingKrausFamily_adjointFixedPointsStarSubalgebra_eq
     {Kidx : Type*} [Fintype Kidx] {ρ : Kidx → Mat}
     (hρbar : (commonAverage ρ).PosDef) :

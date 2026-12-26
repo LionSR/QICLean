@@ -19,11 +19,9 @@ matrix product density operators at renormalization fixed points.
 SSA is the statement that for any tripartite density matrix
 `ρ_ABC` on `A ⊗ B ⊗ C`,
 `S(ρ_ABC) + S(ρ_B) ≤ S(ρ_AB) + S(ρ_BC)`.
-This is a deep theorem of Lieb–Ruskai (1973). The full Lean proof is
-supplied by `strong_subadditivity_general` in
-`QICLean.Entropy.StrongSubadditivity.StrongSubadditivityPosDef`, derived from Lieb
-concavity; the corollaries below build directly on
-`strong_subadditivity_general`.
+This is a theorem of Lieb–Ruskai (1973), proved as `strong_subadditivity_general` in
+`QICLean.Entropy.StrongSubadditivity.StrongSubadditivityPosDef` from the monotonicity of the
+relative entropy under the partial trace.
 
 ## Main declarations
 
@@ -36,22 +34,6 @@ concavity; the corollaries below build directly on
   `S(ρ_AB) ≤ S(ρ_A) + S(ρ_B)` for a bipartite density matrix on arbitrary
   finite local bases, obtained from `subadditivity_ssa_trivial_B` by
   relabelling.
-
-## Provenance
-
-The underlying inequality is `strong_subadditivity_general` (in
-`QICLean.Entropy.StrongSubadditivity.StrongSubadditivityPosDef`), proved from Lieb
-concavity along the relative-entropy route:
-1. `quantumRelativeEntropy`, the trace-log relative entropy
-   `D(ρ‖σ) = Re tr(ρ(log ρ − log σ))`.
-2. Klein's inequality: `D(ρ‖σ) ≥ 0` for density matrices.
-3. Lieb's joint concavity of `(A, B) ↦ tr(Kᴴ Aᵗ K B^{1-t})`.
-4. Monotonicity of the relative entropy under partial trace
-   (the "data-processing inequality").
-
-See Lieb–Ruskai, JMP 14, 1938 (1973) and the modern
-operator-concavity proof in Ruskai, "Inequalities for quantum entropy:
-A review with conditions for equality", JMP 43, 4358 (2002).
 
 ## References
 

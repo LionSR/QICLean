@@ -29,7 +29,7 @@ together with the coarse and refined power bounds (Wolf Eq. 8.103).
 ## Main results
 
 * `Matrix.wolf_eq_105_seminorm` — the word-expansion bound for all `n`
-* `Matrix.wolf_eq_103` — the coarse constant `(D-1)n^{D-1}` under `D-1 ≤ n`
+* `Matrix.wolf_eq_103` — the coarse constant `(D-1)n^{D-1}`, with an integer exponent
 * `Matrix.wolf_eq_103_refined` — the binomial-coefficient constant under `2(D-1) ≤ n`
 
 Both (8.103) constants descend from a single summation bound, parametrized by a uniform
@@ -182,52 +182,66 @@ variable {n : ℕ}
 
 /-- **Wolf Eq. (8.103)** from a uniform bound on the binomial coefficients.
 
-If \(\binom{n}{k}\le C\) for every \(1\le k\le D-1\), then the word expansion of Eq. (8.105)
-collapses to the constant \((D-1)C\). The coarse constant \(n^{D-1}\) and the refined constant
-\(\binom{n}{D-1}\) are the two instances used below.
-
-**Scope restriction (natural exponent):** the exponent \(n-D+1\) is negative when \(n<D-1\),
-so \(D-1\le n\) is assumed. See docs/paper-gaps/wolf_ch8_eq_8_103_negative_exponent.tex. -/
+If \(\binom{n}{k}\le C\) for every \(1\le k\le\min(n,D-1)\), then the word expansion of
+Eq. (8.105) collapses to the constant \((D-1)C\). The coarse constant \(n^{D-1}\) and the
+refined constant \(\binom{n}{D-1}\) are the two instances used below. The exponent
+\(n-D+1\) may be negative; then \(\nu(\Lambda)\ne0\) is needed for the power to make sense. -/
 private lemma wolf_eq_103_of_choose_le (ν : RingSeminorm (Matrix (Fin D) (Fin D) R))
     (hΛ_diag : IsDiag Λ) (hN_sut : IsStrictlyUpperTriangular N)
-    (hn_ge : D - 1 ≤ n) (hνΛ : ν Λ ≤ 1) (C : ℕ)
-    (hC : ∀ k ∈ Finset.Icc 1 (D - 1), Nat.choose n k ≤ C) :
+    (hn : D - 1 ≤ n ∨ ν Λ ≠ 0) (hνΛ : ν Λ ≤ 1) (C : ℕ)
+    (hC : ∀ k ∈ Finset.Icc 1 (min n (D - 1)), Nat.choose n k ≤ C) :
     ν ((Λ + N) ^ n) ≤ ν (Λ ^ n) +
-      (((D-1 : ℕ) * C : ℕ) : ℝ) * (ν Λ) ^ (n - (D-1)) *
+      (((D-1 : ℕ) * C : ℕ) : ℝ) * (ν Λ) ^ ((n : ℤ) - (D-1 : ℕ)) *
       max (ν N) ((ν N) ^ (D-1)) := by
   have hΛ0 : 0 ≤ ν Λ := apply_nonneg ν _
   have hN0 : 0 ≤ ν N := apply_nonneg ν _
-  have h := wolf_eq_105_seminorm ν hΛ_diag hN_sut n
-  rw [min_eq_right hn_ge] at h
-  refine h.trans (add_le_add_right ((Finset.sum_le_card_nsmul _ _
-    (C * max (ν N) (ν N ^ (D - 1)) * ν Λ ^ (n - (D - 1))) fun k hk ↦ ?_).trans_eq ?_) _)
-  · obtain ⟨hk1, hk2⟩ := Finset.mem_Icc.mp hk
-    have hpow : ν N ^ k ≤ max (ν N) (ν N ^ (D - 1)) := by
-      rcases le_total (ν N) 1 with h1 | h1
-      · exact ((pow_le_pow_of_le_one hN0 h1 hk1).trans_eq (pow_one _)).trans (le_max_left _ _)
-      · exact (pow_le_pow_right₀ h1 hk2).trans (le_max_right _ _)
-    have hC' : (n.choose k : ℝ) ≤ C := mod_cast hC k hk
-    have := pow_le_pow_of_le_one hΛ0 hνΛ (Nat.sub_le_sub_left hk2 n)
-    gcongr
-  · rw [Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
-    push_cast
-    ring
+  have hpow : ∀ k ∈ Finset.Icc 1 (min n (D - 1)),
+      (ν Λ) ^ (n - k) ≤ (ν Λ) ^ ((n : ℤ) - (D-1 : ℕ)) := by
+    intro k hk
+    obtain ⟨-, hk⟩ := Finset.mem_Icc.mp hk
+    rcases hn with hn | hn
+    · rw [← Nat.cast_sub hn, zpow_natCast]
+      exact pow_le_pow_of_le_one hΛ0 hνΛ (by omega)
+    · rw [← zpow_natCast]
+      exact zpow_le_zpow_right_of_le_one₀ (hΛ0.lt_of_ne' hn) hνΛ (by omega)
+  refine (wolf_eq_105_seminorm ν hΛ_diag hN_sut n).trans ?_
+  gcongr
+  calc ∑ k ∈ Finset.Icc 1 (min n (D - 1)),
+          (Nat.choose n k : ℝ) * (ν N) ^ k * (ν Λ) ^ (n - k)
+      ≤ ∑ _k ∈ Finset.Icc 1 (min n (D - 1)),
+          (C : ℝ) * max (ν N) ((ν N) ^ (D-1)) * (ν Λ) ^ ((n : ℤ) - (D-1 : ℕ)) := by
+        refine Finset.sum_le_sum fun k hk ↦ ?_
+        obtain ⟨hk1, hk2⟩ := Finset.mem_Icc.mp hk
+        have hNpow : ν N ^ k ≤ max (ν N) (ν N ^ (D - 1)) := by
+          rcases le_total (ν N) 1 with h1 | h1
+          · exact ((pow_le_pow_of_le_one hN0 h1 hk1).trans_eq (pow_one _)).trans (le_max_left _ _)
+          · exact (pow_le_pow_right₀ h1 (hk2.trans (min_le_right _ _))).trans (le_max_right _ _)
+        exact mul_le_mul (mul_le_mul (mod_cast hC k hk) hNpow (by positivity) (by positivity))
+          (hpow k hk) (by positivity) (by positivity)
+    _ = ((min n (D - 1) : ℕ) : ℝ) *
+          ((C : ℝ) * max (ν N) ((ν N) ^ (D-1)) * (ν Λ) ^ ((n : ℤ) - (D-1 : ℕ))) := by
+        rw [Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
+    _ ≤ ((D - 1 : ℕ) : ℝ) *
+          ((C : ℝ) * max (ν N) ((ν N) ^ (D-1)) * (ν Λ) ^ ((n : ℤ) - (D-1 : ℕ))) := by
+        gcongr
+        exact min_le_right _ _
+    _ = _ := by push_cast; ring
 
 /-- **Wolf Eq. (8.103)** with coarse constant \((D-1)n^{D-1}\).
 
-**Scope restriction (natural exponent):** Wolf prints the estimate for every natural \(n\),
-but the source exponent \(n-D+1\) is negative when \(n<D-1\). This theorem assumes
-\(D-1\le n\). See docs/paper-gaps/wolf_ch8_eq_8_103_negative_exponent.tex. -/
+The exponent \(n-D+1\) is an integer. When it is negative the printed right-hand side is
+defined only for \(\nu(\Lambda)\ne0\), which is the hypothesis `hn`; see
+`docs/paper-gaps/wolf_ch8_eq_8_103_negative_exponent.tex`. -/
 theorem wolf_eq_103 (ν : RingSeminorm (Matrix (Fin D) (Fin D) R))
     (hΛ_diag : IsDiag Λ) (hN_sut : IsStrictlyUpperTriangular N)
-    (hn_ge : D - 1 ≤ n) (hνΛ : ν Λ ≤ 1) :
+    (hn : D - 1 ≤ n ∨ ν Λ ≠ 0) (hνΛ : ν Λ ≤ 1) :
     ν ((Λ + N) ^ n) ≤ ν (Λ ^ n) +
-      (((D-1 : ℕ) * n ^ (D-1 : ℕ) : ℕ) : ℝ) * (ν Λ) ^ (n - (D-1)) *
+      (((D-1 : ℕ) * n ^ (D-1 : ℕ) : ℕ) : ℝ) * (ν Λ) ^ ((n : ℤ) - (D-1 : ℕ)) *
       max (ν N) ((ν N) ^ (D-1)) := by
-  refine wolf_eq_103_of_choose_le ν hΛ_diag hN_sut hn_ge hνΛ (n ^ (D-1 : ℕ)) ?_
+  refine wolf_eq_103_of_choose_le ν hΛ_diag hN_sut hn hνΛ (n ^ (D-1 : ℕ)) ?_
   intro k hk
   rcases Finset.mem_Icc.mp hk with ⟨hk1, hk2⟩
-  exact (Nat.choose_le_pow n k).trans (Nat.pow_le_pow_right (by omega) hk2)
+  exact (Nat.choose_le_pow n k).trans (Nat.pow_le_pow_right (by omega) (by omega))
 
 /-- **Wolf Eq. (8.103) with refined binomial-coefficient constant**.
 
@@ -240,8 +254,11 @@ theorem wolf_eq_103_refined (ν : RingSeminorm (Matrix (Fin D) (Fin D) R))
     ν ((Λ + N) ^ n) ≤ ν (Λ ^ n) +
       (((D-1 : ℕ) * Nat.choose n (D-1) : ℕ) : ℝ) * (ν Λ) ^ (n - (D-1)) *
       max (ν N) ((ν N) ^ (D-1)) := by
+  have hn : D - 1 ≤ n := by omega
+  rw [← zpow_natCast (ν Λ), Nat.cast_sub hn]
   -- the binomial coefficients increase up to the middle index
-  refine wolf_eq_103_of_choose_le ν hΛ_diag hN_sut (by omega) hνΛ (Nat.choose n (D-1)) fun k hk ↦ ?_
+  refine wolf_eq_103_of_choose_le ν hΛ_diag hN_sut (.inl hn) hνΛ (Nat.choose n (D-1)) fun k hk ↦ ?_
+  rw [min_eq_right hn] at hk
   have hmono (m : ℕ) (hkm : k ≤ m) : m ≤ n / 2 → n.choose k ≤ n.choose m := by
     induction m, hkm using Nat.le_induction with
     | base => exact fun _ ↦ le_rfl
@@ -275,19 +292,19 @@ construct this decomposition for `T - T_ϕ`, where `T_ϕ = T T_φ` is Wolf's
 phase-weighted peripheral map, and identify `μ` with the largest subperipheral
 eigenvalue modulus.
 
-As in `wolf_eq_103`, the natural exponent requires `D - 1 ≤ n`; see
-`docs/paper-gaps/wolf_ch8_eq_8_103_negative_exponent.tex`. -/
+As in `wolf_eq_103`, the exponent is an integer, and `μ ≠ 0` is needed when it is
+negative; see `docs/paper-gaps/wolf_ch8_eq_8_103_negative_exponent.tex`. -/
 theorem wolf_eq_111_schur_form
     (hΛ_diag : IsDiag Λ) (hN_sut : IsStrictlyUpperTriangular N)
-    (hDpos : D ≠ 0) (hn_ge : D - 1 ≤ n) (hΛ_norm : ‖Λ‖ = μ)
+    (hDpos : D ≠ 0) (hn : D - 1 ≤ n ∨ μ ≠ 0) (hΛ_norm : ‖Λ‖ = μ)
     (hμ_le_one : μ ≤ 1) :
     ‖(Λ + N) ^ n‖ ≤ μ ^ n +
-      (((D - 1 : ℕ) * n ^ (D - 1 : ℕ) : ℕ) : ℝ) * μ ^ (n - (D - 1)) *
+      (((D - 1 : ℕ) * n ^ (D - 1 : ℕ) : ℕ) : ℝ) * μ ^ ((n : ℤ) - (D - 1 : ℕ)) *
         max ‖N‖ (‖N‖ ^ (D - 1)) := by
   let _ : Nonempty (Fin D) := Fin.pos_iff_nonempty.mp (Nat.pos_of_ne_zero hDpos)
   have h := wolf_eq_103
     (SeminormedRing.toRingSeminorm (Matrix (Fin D) (Fin D) ℂ))
-    hΛ_diag hN_sut hn_ge (hΛ_norm.trans_le hμ_le_one)
+    hΛ_diag hN_sut (by simpa [hΛ_norm] using hn) (hΛ_norm.trans_le hμ_le_one)
   simp only [SeminormedRing.toRingSeminorm_apply, hΛ_norm] at h
   exact h.trans (by gcongr; simpa [hΛ_norm] using l2_opNorm_pow_le_pow Λ n)
 
@@ -311,49 +328,5 @@ theorem wolf_eq_111_schur_form_refined
   exact h.trans (by gcongr; simpa [hΛ_norm] using l2_opNorm_pow_le_pow Λ n)
 
 end WolfEq111SchurForm
-
-section WolfEq111SubperipheralModulus
-
-open scoped Matrix.Norms.L2Operator
-
-variable {D : ℕ} {Λ N : Matrix (Fin D) (Fin D) ℂ} {n : ℕ}
-
-/-- **Wolf Eq. (8.111) with the shared subperipheral modulus.**
-
-This specializes `wolf_eq_111_schur_form` to Wolf's source-shaped `μ` from
-`Module.End.subperipheralModulus`.  The actual Schur data remain explicit:
-the channel-level theorem must still construct `Λ` and `N` for
-`T - T.peripheralWeightedProjection` and prove `‖Λ‖ = μ`.
-
-The natural exponent is stated only in its valid range `D - 1 ≤ n`.
-Source: Wolf (2012), Chapter 8, Equation (8.111), local source lines
-1299--1316. -/
-theorem wolf_eq_111_schur_form_subperipheralModulus
-    (T : Module.End ℂ (Fin D → ℂ))
-    (hΛ_diag : IsDiag Λ) (hN_sut : IsStrictlyUpperTriangular N)
-    (hDpos : D ≠ 0) (hn_ge : D - 1 ≤ n)
-    (hΛ_norm : ‖Λ‖ = T.subperipheralModulus) :
-    ‖(Λ + N) ^ n‖ ≤ T.subperipheralModulus ^ n +
-      (((D - 1 : ℕ) * n ^ (D - 1 : ℕ) : ℕ) : ℝ) *
-        T.subperipheralModulus ^ (n - (D - 1)) *
-          max ‖N‖ (‖N‖ ^ (D - 1)) := by
-  exact wolf_eq_111_schur_form hΛ_diag hN_sut hDpos hn_ge hΛ_norm
-    T.subperipheralModulus_le_one
-
-/-- The refined Equation (8.111) constant with the same shared
-subperipheral modulus and source hypothesis `2 * (D - 1) ≤ n`. -/
-theorem wolf_eq_111_schur_form_subperipheralModulus_refined
-    (T : Module.End ℂ (Fin D → ℂ))
-    (hΛ_diag : IsDiag Λ) (hN_sut : IsStrictlyUpperTriangular N)
-    (hDpos : D ≠ 0) (hn_ge : 2 * (D - 1) ≤ n)
-    (hΛ_norm : ‖Λ‖ = T.subperipheralModulus) :
-    ‖(Λ + N) ^ n‖ ≤ T.subperipheralModulus ^ n +
-      (((D - 1 : ℕ) * Nat.choose n (D - 1) : ℕ) : ℝ) *
-        T.subperipheralModulus ^ (n - (D - 1)) *
-          max ‖N‖ (‖N‖ ^ (D - 1)) := by
-  exact wolf_eq_111_schur_form_refined hΛ_diag hN_sut hDpos hn_ge hΛ_norm
-    T.subperipheralModulus_le_one
-
-end WolfEq111SubperipheralModulus
 
 end Matrix

@@ -7,13 +7,13 @@
 
 \input{command}
 
-\title{Wolf Equation~(8.103) --- Small-Power Exponent Scope}
+\title{Wolf Equation~(8.103) --- Negative Exponents}
 \author{}
 \date{2026-08-09}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{resolved}
+\gapnote{clarification}{resolved}
 
 \section{The source statement}
 
@@ -40,150 +40,38 @@ If $n<D-1$, then
         &<0.
     \label{eq:wolf_ch8_eq_8_103_negative_exponent_negative_exponent_condition}
 \end{align}
-The source specifies no convention for the resulting negative power in
-(\ref{eq:wolf_ch8_eq_8_103_negative_exponent_source_bound}). In particular,
-when $\Lambda=0$, the factor
+For $\lVert\Lambda\rVert\neq0$ the right-hand side of
+(\ref{eq:wolf_ch8_eq_8_103_negative_exponent_source_bound}) is still defined. For
+$\lVert\Lambda\rVert=0$ it contains the factor $0^{n-D+1}$, a negative power of
+zero, for which the source gives no convention.
+
+\section{The formal statement}
+
+Equation~(8.105) of Ref.~\cite{Wolf2012Quantum} is proved for every
+$n\in\mathbb N$.\footnote{\leanid{Matrix.wolf_eq_105_seminorm}.}
+Equation~(8.103) is proved with an integer exponent, for every $n$ and every
+submultiplicative seminorm, under the one condition
 \begin{align}
-    \lVert\Lambda\rVert^{n-D+1}
-        &=0^{n-D+1}
-    \label{eq:wolf_ch8_eq_8_103_negative_exponent_zero_negative_power}
+    \lVert\Lambda\rVert\neq0
+    \quad\text{or}\quad
+    D-1\leq n,
+    \label{eq:wolf_ch8_eq_8_103_negative_exponent_condition}
 \end{align}
-is undefined under the usual real-power interpretation. Replacing the
-exponent by truncated natural subtraction would change the printed statement.
+which says that the printed right-hand side is
+defined.\footnote{\leanid{Matrix.wolf_eq_103}. The refined constant
+$(D-1)\binom{n}{D-1}$, under the source hypothesis $2(D-1)\leq n$, is
+\leanid{Matrix.wolf_eq_103_refined}.} Indeed the words in Equation~(8.105) have
+$1\leq k\leq\min\{n,D-1\}$ factors $N$, so that $n-k\geq n-D+1$ and
+$\lVert\Lambda\rVert^{n-k}\leq\lVert\Lambda\rVert^{n-D+1}$ also when the last
+exponent is negative.
 
-The derivation from Equation~(8.105) of Ref.~\cite{Wolf2012Quantum} factors
-the diagonal norm as
-\begin{align}
-    \lVert\Lambda\rVert^{n-k}
-        &=
-        \lVert\Lambda\rVert^{n-(D-1)}
-        \lVert\Lambda\rVert^{(D-1)-k}.
-    \label{eq:wolf_ch8_eq_8_103_negative_exponent_source_factorization}
-\end{align}
-Both factors use natural exponents only when
-\begin{align}
-    D-1
-        &\leq n,
-    \label{eq:wolf_ch8_eq_8_103_negative_exponent_natural_power_range}\\
-    k
-        &\leq D-1.
-    \label{eq:wolf_ch8_eq_8_103_negative_exponent_nilpotent_word_range}
-\end{align}
-The source derivation therefore proves the natural-power form of
-(\ref{eq:wolf_ch8_eq_8_103_negative_exponent_source_bound}) only in the
-range
-(\ref{eq:wolf_ch8_eq_8_103_negative_exponent_natural_power_range}).
-
-\section{Formalization scope}
-
-Equation~(8.105) of Ref.~\cite{Wolf2012Quantum}, whose terms satisfy
-$k\leq n$, is formalized for every $n\in\mathbb N$. Equation~(8.103) is
-formalized with the explicit hypothesis
-(\ref{eq:wolf_ch8_eq_8_103_negative_exponent_natural_power_range}). Its
-refined constant is
-\begin{align}
-    (D-1)\binom{n}{D-1},
-    \label{eq:wolf_ch8_eq_8_103_negative_exponent_refined_constant}
-\end{align}
-under the source hypothesis
-\begin{align}
-    2(D-1)
-        &\leq n,
-    \label{eq:wolf_ch8_eq_8_103_negative_exponent_refined_range}
-\end{align}
-which implies
-(\ref{eq:wolf_ch8_eq_8_103_negative_exponent_natural_power_range}). These
-results retain an arbitrary submultiplicative seminorm; they do not replace it
-with a particular matrix norm.
-
-The corresponding declarations are:
-\begin{itemize}
-    \item \leanid{Matrix.wolf_eq_105_seminorm} for the unrestricted
-        Equation~(8.105) of Ref.~\cite{Wolf2012Quantum} word bound;
-
-    \item \leanid{Matrix.wolf_eq_103} for the natural-power form under
-        $D-1\leq n$;
-
-    \item \leanid{Matrix.wolf_eq_103_refined} for the refined constant under
-        $2(D-1)\leq n$.
-\end{itemize}
-
-Equation~(8.111) of Ref.~\cite{Wolf2012Quantum} applies Equation~(8.103) to
-the Schur form of $\widehat T-\widehat T_\varphi$, with matrix dimension
-$D=d^2$ and $\lVert\Lambda\rVert_\infty=\mu$. Under the natural-power
-interpretation, it inherits the restriction
-\begin{align}
-    d^2-1
-        &\leq n.
-    \label{eq:wolf_ch8_eq_8_103_negative_exponent_channel_coarse_range}
-\end{align}
-The corresponding coarse and refined Schur-form estimates are
-\leanid{Matrix.wolf_eq_111_schur_form} and
-\leanid{Matrix.wolf_eq_111_schur_form_refined}.
-
-The declarations
-\leanid{Matrix.wolf_eq_111_schur_form_subperipheralModulus} and
-\leanid{Matrix.wolf_eq_111_schur_form_subperipheralModulus_refined} use the
-shared source-shaped quantity $\mu$ from
-\leanid{Module.End.subperipheralModulus} on the same $D$-dimensional
-coordinate space as the Schur matrices. They prove
-\begin{align}
-    \mu
-        &\leq1,
-    \label{eq:wolf_ch8_eq_8_103_negative_exponent_subperipheral_bound}
-\end{align}
-including the convention for an empty subperipheral spectrum. They retain the
-hypothesis
-\begin{align}
-    \lVert\Lambda\rVert_\infty
-        &=\mu,
-    \label{eq:wolf_ch8_eq_8_103_negative_exponent_diagonal_norm_identification}
-\end{align}
-so they remain independent of a channel realization.
-
-The channel-level declarations
-\leanid{IsPositiveMap.exists_wolf_eq_111} and
-\leanid{IsPositiveMap.exists_wolf_eq_111_refined} construct a unitary Schur
-representation of $\widehat T-\widehat T_\varphi$. They prove that the
-diagonal entries are exactly zero and the subperipheral eigenvalues, establish
-(\ref{eq:wolf_ch8_eq_8_103_negative_exponent_diagonal_norm_identification}),
-and show
-\begin{align}
-    \lVert N\rVert_\infty
-        &\leq\mu+2\sqrt d.
-    \label{eq:wolf_ch8_eq_8_103_negative_exponent_nilpotent_norm_bound}
-\end{align}
-They assume, respectively,
-\begin{align}
-    d^2-1
-        &\leq n,
-    \label{eq:wolf_ch8_eq_8_103_negative_exponent_channel_decl_coarse_range}\\
-    2(d^2-1)
-        &\leq n.
-    \label{eq:wolf_ch8_eq_8_103_negative_exponent_channel_decl_refined_range}
-\end{align}
-
-When $d=1$, these ranges allow $n=0$. Although the auxiliary identity
-\begin{align}
-    T^0-T_\varphi^0
-        &=(T-T_\varphi)^0
-    \label{eq:wolf_ch8_eq_8_103_negative_exponent_boundary_auxiliary_identity}
-\end{align}
-fails, the final estimate at this boundary is proved directly: its left-hand
-side is zero and its right-hand side is one.
-
-No declaration uses an inverse power of $\mu$. The case $\mu=0$ is therefore
-included, both when the subperipheral spectrum is empty and when it consists
-only of the zero eigenvalue.
-
-\section{Conclusion}
-
-This is a source scope restriction, not a missing formal proof. The formal
-statement records exactly the range in which the natural-exponent derivation
-printed in Ref.~\cite{Wolf2012Quantum} is meaningful. Removing the restriction
-would require an explicit interpretation of negative powers, including the
-case $\lVert\Lambda\rVert=0$. Tracking:
-\href{https://github.com/LionSR/TNLean/issues/5837}{TNLean issue \#5837}.
+Equation~(8.111) applies Equation~(8.103) to the Schur form of
+$\widehat T-\widehat T_\varphi$, with matrix dimension $D=d^2$ and
+$\lVert\Lambda\rVert_\infty=\mu$. It is proved for every $n$ when $\mu\neq0$, and
+for $n\geq d^2-1$ when $\mu=0$.\footnote{\leanid{IsPositiveMap.exists_wolf_eq_111},
+and \leanid{IsPositiveMap.exists_wolf_eq_111_refined} for $2(d^2-1)\leq n$. The
+corresponding matrix estimates are \leanid{Matrix.wolf_eq_111_schur_form} and
+\leanid{Matrix.wolf_eq_111_schur_form_refined}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}
