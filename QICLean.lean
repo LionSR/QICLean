@@ -1368,12 +1368,15 @@ public import QICLean.Entropy.Markov.MarkovDilation.Basic
 public import QICLean.Entropy.Markov.MarkovDilationBlockForm
 public import QICLean.Entropy.Markov.MarkovTripartiteBlockForm
 public import QICLean.Entropy.MultiEntropy.AlternatingRank
+public import QICLean.Entropy.MultiEntropy.BinaryElimination
 public import QICLean.Entropy.MultiEntropy.BinaryGaussSum
+public import QICLean.Entropy.MultiEntropy.BipartiteReplica
 public import QICLean.Entropy.MultiEntropy.CoarseningReduction
 public import QICLean.Entropy.MultiEntropy.CubeRootFourier
 public import QICLean.Entropy.MultiEntropy.GenuineMultiEntropy
 public import QICLean.Entropy.MultiEntropy.GenuineMultiEntropyFive
 public import QICLean.Entropy.MultiEntropy.GraphStatePolar
+public import QICLean.Entropy.MultiEntropy.GraphStateProduct
 public import QICLean.Entropy.MultiEntropy.GraphStateReplica
 public import QICLean.Entropy.MultiEntropy.IsotropicGaussSum
 public import QICLean.Entropy.MultiEntropy.LocalUnitary
@@ -2242,6 +2245,9 @@ public import QICLean.Representation.StabilizerGraph.GraphForm
 public import QICLean.Representation.StabilizerGraph.GraphReduction
 public import QICLean.Representation.StabilizerGraph.LocalClifford
 public import QICLean.Representation.StabilizerGraph.MultiEntropyStabilizer
+public import QICLean.Representation.StabilizerGraph.RenyiFourCounterexample
+public import QICLean.Representation.StabilizerGraph.RenyiFourMergers
+public import QICLean.Representation.StabilizerGraph.RenyiFourWitness
 public import QICLean.Representation.StabilizerGraph.StabilizerLabels
 public import QICLean.Representation.StabilizerGraph.SymplecticNormalForm
 public import QICLean.Representation.StabilizerPolytope.GHZPhase

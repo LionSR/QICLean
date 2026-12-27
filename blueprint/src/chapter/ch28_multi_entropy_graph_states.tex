@@ -1,4 +1,4 @@
-\chapter{The genuine multi-entropy of graph states at R\'enyi index three}
+\chapter{The genuine multi-entropy of qubit stabilizer states}
 \label{ch:multi_entropy_graph_states}
 
 The R\'enyi multi-entropy of a pure state of $q$ parties is defined by a contraction of $n^{q-1}$
@@ -6,7 +6,8 @@ copies of the state~\cite{Akella2026Toric}. For stabilizer states the source obs
 that the genuine four-partite multi-entropy at R\'enyi index three is a multiple of the tripartite
 information, and leaves a counting argument for this as an open question. This chapter proves the
 identity for graph states of qubits and then, through the local Clifford equivalence of
-stabilizer states and graph states, for all stabilizer states of qubits.
+stabilizer states and graph states, for all stabilizer states of qubits. At index four we find
+a five-party counterexample to the proposed general reduction.
 
 \section{Definitions}
 
@@ -300,4 +301,58 @@ For graph states we prove it for every $q$.
   By Theorems~\ref{thm:stabilizer_local_clifford_graph} and~\ref{thm:replica_local_unitary} the
   replica contractions of a stabilizer state, for every R\'enyi index and every distribution of
   the qubits over parties, are those of one graph state.
+\end{proof}
+
+\section{Failure of the reduction at five parties}
+
+For stabilizer states on $q\geq4$ parties and $2\leq n<q$, Akella, Iizuka and Miyata
+conjectured a reduction of the genuine multi-entropy to at most $q-2$ parties
+in~\cite[Sec.~I]{Akella2026Toric}. At $q=5$ and $n=4$ this fails even for forests.
+
+\begin{theorem}[Replica equations on a bipartite graph]
+  \label{thm:multi_bipartite_replica}
+  \lean{MultiEntropy.Bipartite.replicaContraction_eq_pow,
+    MultiEntropy.Bipartite.multiEntropy_eq_rank}
+  \uses{def:replica_multi_entropy, def:graph_cut_matrix}
+  \leanok
+  Let $L,R$ be the two vertex classes, independently of the distribution over the $q$
+  parties. Write $s_u$ for the replica shift at vertex $u$. For $n\geq2$ let $d$ be the
+  binary rank of the equations
+  \begin{align*}
+    \sum_{v\sim u}\big(x_{v,t+s_u}+x_{v,t+s_v}\big)=0,\qquad
+    (u,t)\in L\times\mathbb{Z}_n^{q-1}.
+  \end{align*}
+  Then $Z_n^{(q)}=2^{-d}$ and $S_n^{(q)}=d\log 2/((n-1)n^{q-2})$.
+\end{theorem}
+\begin{proof}
+  \leanok
+  Translate the left variable at $u$ by $s_u$. Its coefficient in the phase is the
+  displayed sum. Summing its sign imposes the equation. Each pivot halves the fraction
+  of right assignments that remain.
+\end{proof}
+
+\begin{theorem}[Five-party counterexample]
+  \label{thm:multi_five_counterexample}
+  \lean{StabilizerGraph.isStabilizerState_graphState, MultiEntropy.multiEntropy_joinGraphs,
+    StabilizerGraph.genuineMultiEntropyFive_four_counterexample,
+    StabilizerGraph.not_genuineMultiEntropyFive_four_of_lower}
+  \uses{def:replica_multi_entropy, thm:genuine_multi_entropy_five}
+  \leanok
+  Two twelve-qubit stabilizer states with the same five parties agree on $S_4^{(5)}$ and
+  every coarsening to at most three parties. For every $b$ their values of
+  $\mathrm{GM}_4^{(5)}(b)$ differ by $(\log 2)/32$.
+\end{theorem}
+\begin{proof}
+  \uses{thm:multi_bipartite_replica}
+  \leanok
+  Give vertices $0,\ldots,5$ the parties $(0,0,1,2,3,4)$. Use the paths
+  $A=(5,0,4,3,2,1)$, $C=(5,0,2,1,4,3)$, the two disjoint paths
+  $B=(1,4,3)\sqcup(0,5,2)$, and $D$ obtained from $B$ by adding edge $35$.
+  Compare the graph states of $A\sqcup B$ and $C\sqcup D$, retaining these party labels.
+  For each graph with adjacency matrix $\Gamma$, the Pauli labels $(a,\Gamma a)$
+  stabilize its state up to phase. Ranks add over disjoint components. Binary elimination
+  gives equal totals for every map to at most three labels and rank $1086$ on both sides
+  for the five original labels.
+  Summing over the ten pair mergers gives $2508$ and $2514$. The coefficient of this merger sum
+  in~\cite[(8)]{Camargo2026Gaussian} is $-1/4$, giving $6\log 2/(4\cdot48)$.
 \end{proof}
