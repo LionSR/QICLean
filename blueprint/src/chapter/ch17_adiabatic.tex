@@ -404,7 +404,11 @@ with $\tau>0$, and $P_\tau(s)=U(s)P(0)U(s)^*$.
     Suppose that $\widetilde G(s)-\widetilde G(0)$ is supported on a region $Y$
     and has norm at most $f$, that the terms outside a set $M$ do not depend on
     $s$ and lie at distance at least $n$ from $Y$, and that every $g_i(0)$
-    annihilates $\phi$. Let $\psi_1$ and $\psi_2$ solve $\psi'=-i\tau H\psi$ with
+    annihilates $\phi$. With the terms in $M$ in blue,
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.2]{ Y : region, orange, above \on (7,1)..(8,1) \\ \wire (x,1), (x+1,1) \for x=1..2 \\ \wire (x,1), (x+1,1) : blue, heavy \for x=3..11 \\ \wire (x,1), (x+1,1) \for x=12..13 \\ : point \for x=1..14 \\ n : brace, below \on (8,1)..(12,1) }\,. \]
+    \end{tnmath}
+    Let $\psi_1$ and $\psi_2$ solve $\psi'=-i\tau H\psi$ with
     $\psi(0)=\phi$ for $H=\widetilde G$ and $H=\sum_{i\in M}g_i$. Then, for
     $\mu,\tau\ge0$,
     \begin{align}
@@ -420,13 +424,11 @@ with $\tau>0$, and $P_\tau(s)=U(s)P(0)U(s)^*$.
     \leanok
     \uses{thm:dynamics_lieb_robinson}
     For an omitted term $g$ let $A(t)$ be its Heisenberg evolution under
-    $\sum_{i\in M}g_i(0)$. Then $A(t)\phi=0$ for all $t$, and differentiating
-    $A(\tau(t-s))\psi_2(s)$ in $s$ leaves the commutator of $A$ with
-    $\sum_{i\in M}(g_i(s)-g_i(0))$, which is supported on $Y$ and is small by the
-    Lieb--Robinson bound
-    (Theorem~\ref{thm:dynamics_lieb_robinson}). This bounds $\|g\psi_2(t)\|$, and
-    the sum over the omitted terms bounds the source term of the equation for
-    $\psi_1-\psi_2$.
+    $\sum_{i\in M}g_i(0)$, so $A(t)\phi=0$. The derivative of
+    $A(\tau(t-s))\psi_2(s)$ in $s$ is the commutator of $A$ with
+    $\sum_{i\in M}(g_i(s)-g_i(0))$ on $Y$, small by the Lieb--Robinson bound
+    (Theorem~\ref{thm:dynamics_lieb_robinson}). This bounds $\|g\psi_2(t)\|$; the
+    sum over $g$ is the source term of the equation for $\psi_1-\psi_2$.
 \end{proof}
 
 \begin{lemma}[Accumulation of errors]

@@ -6,6 +6,10 @@ the Wigner functions of mixtures of stabilizer states~\cite{DuttaTushar2026Wigne
 source proves a lower bound for every $n$ and equality for $n=2$, and conjectures equality for every
 $n$. This chapter proves equality.
 
+\begin{tntensors}
+  \tndeclare{\rho}{gate, green, wide=4, up_3=none, down_3=none}
+\end{tntensors}
+
 \section{Definitions}
 
 Vectors in $\C^{2^n}$ are indexed by $\{0,1\}^n$; we write $0$ and $1$ also for the two constant
@@ -26,8 +30,14 @@ strings.
   \uses{def:qubit_stabilizer_state}
   \leanok
   For $\alpha=(q_k,p_k)_{k\le n}$ with $q_k,p_k\in\{0,1\}$ let $A_\alpha$ be the tensor product of the
-  matrices $\frac12(1+(-1)^{p_k}X+(-1)^{q_k+p_k}Y+(-1)^{q_k}Z)$, and let
-  $W_\rho(\alpha)=2^{-n}\tr(\rho A_\alpha)$. The \emph{Wigner distance} is
+  matrices $A_{\alpha_k}=\frac12(1+(-1)^{p_k}X+(-1)^{q_k+p_k}Y+(-1)^{q_k}Z)$, and let
+  \begin{tnmath}
+    \[
+      W_\rho(\alpha)=2^{-n}\tr(\rho A_\alpha)
+      =2^{-n}\;\tn[trace=y]{ A_{\alpha_1} & A_{\alpha_2} & \cdots & A_{\alpha_n} \\ \rho & & & }\,.
+    \]
+  \end{tnmath}
+  The \emph{Wigner distance} is
   \begin{align}
     C(\rho) &= \min_\sigma\sum_\alpha|W_\rho(\alpha)-W_\sigma(\alpha)|
     \label{eq:ch27_wigner_distance}
@@ -46,7 +56,8 @@ strings.
   \leanok
   For a stabilizer state $\psi$ of $n\ge1$ qubits, the expectation value of a Pauli string vanishes
   unless $\psi$ is an eigenvector. The number $z=\psi(1)\overline{\psi(0)}$ satisfies
-  $|\re z|+|\operatorname{Im} z|\le\frac12$.
+  $|\re z|+|\operatorname{Im} z|\le\frac12$: it lies in the square of the complex plane whose corners
+  are $\pm\frac12$ and $\pm\frac i2$.
 \end{lemma}
 \begin{proof}
   \leanok
@@ -98,7 +109,18 @@ strings.
 \begin{proof}
   \leanok
   Let $\varepsilon_1,\varepsilon_2$ be the signs of $\cos\phi$ and $\sin\phi$, and put
-  $\delta=|\sin\phi|+|\cos\phi|-1\ge0$. The entry of $\Phi_\phi$ at $(1,0)$ is $\frac12e^{i\phi}$.
+  $\delta=|\sin\phi|+|\cos\phi|-1\ge0$. Everything is read off the entry at $(1,0)$. For $\Phi_\phi$ it is
+  $\frac12e^{i\phi}$, on the circle, and for mixtures of stabilizer states it lies in the square of
+  Lemma~\ref{lem:stabilizer_corner}. The nearest point of the square is that of the mixture $\sigma$ below:
+  \begin{tnmath}
+    \[
+      \graph[gap=2.6]{ : face, blue \face (1,0), (0,1), (-1,0), (0,-1) \\ \wire (-1.25,0), (1.25,0) : gray \\
+        \wire (0,-1.25), (0,1.25) : gray \\ \wire (-1,-1)..(1,1) : ellipse \\ \wire (1,0), (0,1), (-1,0), (0,-1), (1,0) : blue \\
+        \wire (65:1), (.2582,.7418) : red, heavy \\ \bullet : red \at (65:1) \\ \bullet : blue \at (.2582,.7418) \\
+        "$\frac12e^{i\phi}$" : note, right \on (65:1) \\ \sigma : note, below \on (.2582,.7418) \\
+        "$\frac12$" : text \at (1.12,.17) \\ "$\frac i2$" : text \at (-.13,1.17) }
+    \]
+  \end{tnmath}
 
   \emph{Lower bound.} Let $\sigma$ be a mixture of stabilizer states and $M=\Phi_\phi-\sigma$. By
   Lemma~\ref{lem:stabilizer_corner}, $\varepsilon_1\re M_{10}+\varepsilon_2\operatorname{Im} M_{10}\ge\frac12\delta$.

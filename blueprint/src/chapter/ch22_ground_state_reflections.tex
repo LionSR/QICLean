@@ -1,6 +1,17 @@
 \chapter{Local circuits for reflections about ground states}
 \label{chap:ground_state_reflections}
 
+\begin{tntensors}
+    \tndeclare{Q}{gate, blue, wide=2, label=none}                      % the projections of a word, above the sites
+    \tndeclare{x}{state, gray, wide=10}
+    \tndeclare[circuit]{V,V^*}{op, blue, tall=2}
+    \tndeclare[circuit]{G}{op, blue, tall=3}                           % the unitary of a projection, with its flag
+    \tndeclare[circuit]{p}{op, blue, tall=2}
+    \tndeclare[circuit]{X}{op, yellow}
+    \tndeclare[circuit]{h,h^*}{op, yellow}
+    \tndeclare[circuit]{q^{n_1},q^{n_2},q^{n_3}}{op, blue}
+\end{tntensors}
+
 This chapter constructs circuits for the operators $1-b|v\rangle\langle v|$,
 $|1-b|=1$, where $v$ is the unique ground vector of a frustration-free
 Hamiltonian with a gap $\gamma$. For an error $\eta$ the number of sweeps through
@@ -61,8 +72,12 @@ adiabatic evolution between neighbouring ground states.
 
 \begin{proof}
     \leanok
-    By induction on $n$. The operators of the last layer whose index is not in $M_n$
-    commute with the remaining word, whose indices are in $M_{n-1}$, and fix $x$.
+    The operators of the layer $j$ whose index is not in $M_j$ commute with the layers applied before, whose indices
+    are in $M_{j-1}$ by induction, and fix $x$. For projections on neighbouring sites and one pair of sites in $M_0$,
+    \begin{tnmath}
+        \[ \tn{ Q & & Q & & Q & & Q & & Q & \\ | & Q & & Q & & Q & & Q & & | \\ Q & & Q & & Q & & Q & & Q & \\ x & & & & & & & & & }
+            = \tn{ | & | & Q & & Q & & Q & & | & | \\ | & | & | & Q & & Q & & | & | & | \\ | & | & | & | & Q & & | & | & | & | \\ x & & & & & & & & & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{theorem}[Convergence of the sweeps]
@@ -109,9 +124,12 @@ adiabatic evolution between neighbouring ground states.
 \begin{proof}
     \leanok
     For the first claim take $G=p+(1-p)X_c$, where $X_c$ exchanges the two basis
-    states of $c$. For the second, combine the qubits of $F$ in a binary tree. Each
-    node is a unitary on three qubits which stores in a fresh qubit whether both of
-    its inputs are $|0\rangle$.
+    states of $c$. For the second, combine the qubits of $F$ in a binary tree. A node leaves a fresh qubit in the
+    state $|0\rangle$ exactly if both of its inputs are $|0\rangle$; for $F=\{x_0,x_1,x_2,x_3\}$
+    \begin{tnmath}
+        \[ \circuit{ x_0 : qubit & & \circ & & \\ |0\rangle & X & \oplus & \circ & \\ x_1 : qubit & & \circ : link=-1 & & \\
+                |0\rangle & X & & \oplus & c : qubit \\ x_2 : qubit & & \circ & & \\ |0\rangle & X & \oplus & \circ & \\ x_3 : qubit & & \circ & & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Phase of the part with zero flags]
@@ -128,7 +146,13 @@ adiabatic evolution between neighbouring ground states.
                 \langle0\cdots0|V|0\cdots0\rangle=p_1\cdots p_m,
                 \label{eq:reflections_flagged_word}
             \end{align}
-            and $V$ fixes $v\otimes|0\cdots0\rangle$ if $p_jv=v$ for all $j$.
+            and $V$ fixes $v\otimes|0\cdots0\rangle$ if $p_jv=v$ for all $j$. For three projections on four sites
+            in two layers, each $G_j$ with its own flag,
+            \begin{tnmath}
+                \[ \circuit{ |0\rangle & & G_1 & \langle0| \\ s_1 : qubit & & & \\ s_2 : qubit & G_3 & & \\ |0\rangle & & & \langle0| \\
+                        s_3 : qubit & & G_2 & \\ s_4 : qubit & & & \\ |0\rangle & & & \langle0| }
+                    = \circuit{ s_1 : qubit & & p_1 & \\ s_2 : qubit & p_3 & & \\ s_3 : qubit & & p_2 & \\ s_4 : qubit & & & }\,. \]
+            \end{tnmath}
         \item Let $V$ be a circuit with a register of $m\le2^k$ flags, let $V$ fix
             $v\otimes|0\cdots0\rangle$, and let $|1-b|=1$. There is a circuit $U$ with
             twice the depth and size of $V$ up to $O(k)$ and $O(m)$, such that
@@ -146,11 +170,13 @@ adiabatic evolution between neighbouring ground states.
 \begin{proof}
     \leanok
     \uses{lem:reflections_flags}
-    Measure each letter coherently with its own qubit; letters of one layer are
-    carried out in parallel. For the second claim, test with the binary tree whether
-    all flags are $|0\rangle$, multiply the part that passes the test by $1-b$, and
-    reverse the computation. The result is $V^*(1-b\Pi)V=1-bV^*\Pi V$ with the
-    projection $\Pi$ of the test, and $V^*$ fixes $v\otimes|0\cdots0\rangle$.
+    The first circuit is that of Lemma~\ref{lem:reflections_flags} for each letter. For the second claim let
+    $\Pi$ project onto the zero flags and put
+    \begin{tnmath}
+        \[ U = \circuit{ x : qubit & V & & V^* & \\ |0\cdots0\rangle & & 1-b\Pi & & } = 1-b\,V^*\Pi V\,, \]
+    \end{tnmath}
+    where the binary tree tests for zero flags and is reversed after the phase. Moreover $V^*$ fixes
+    $v\otimes|0\cdots0\rangle$.
 \end{proof}
 
 \begin{lemma}[Polynomials of a product of two reflections]
@@ -249,16 +275,19 @@ adiabatic evolution between neighbouring ground states.
     \leanok
     \uses{lem:reflections_flagged_word, lem:reflections_flags,
         lem:reflections_walk_polynomial}
-    Let $V$ be the circuit of the word with flags, $\Pi$ the projection onto zero
-    flags, and $q=(1-2V^*\Pi V)(1-2\Pi)=V^*(1-2\Pi)V(1-2\Pi)$.
+    Let $V$ be the circuit of the word with flags, $\Pi$ the projection onto zero flags, and
+    \begin{tnmath}
+        \[ q=(1-2V^*\Pi V)(1-2\Pi) = \circuit{ x : qubit & & V & & V^* & \\ F : qubit & 1-2\Pi & & 1-2\Pi & & }\,. \]
+    \end{tnmath}
     By~(\ref{eq:reflections_flagged_word}) and
-    Lemma~\ref{lem:reflections_walk_polynomial}, $\Pi f(q)\Pi=\hat f(w^*w)\Pi$. A
-    qubit prepared in the state $(|0\rangle+i|1\rangle)/\sqrt2$, which controls $q^n$ and is
-    then rotated back, gives $(1+q^n)/2$ on the part where it returns to $|0\rangle$.
-    One qubit for each $n_j$ therefore gives $f(q)$. To control $q$ it suffices to
-    control the phases $1-2\Pi$; each of them needs the binary tree, whose qubits
-    are returned to $|0\rangle$, and one gate. Apply the second claim of
-    Lemma~\ref{lem:reflections_flagged_word} with the flags and the control qubits.
+    Lemma~\ref{lem:reflections_walk_polynomial}, $\Pi f(q)\Pi=\hat f(w^*w)\Pi$. With
+    $h|0\rangle=(|0\rangle+i|1\rangle)/\sqrt2$ a qubit that controls $q^n$ gives $(1+q^n)/2$, so
+    \begin{tnmath}
+        \[ f(q) = \circuit{ |0\rangle & h & \bullet & & & h^* & \langle0| \\ |0\rangle & h & & \bullet & & h^* & \langle0| \\
+                |0\rangle & h & & & \bullet & h^* & \langle0| \\ x, F : qubit & & q^{n_3} & q^{n_2} & q^{n_1} & & }\,. \]
+    \end{tnmath}
+    To control $q$ it suffices to control the phases $1-2\Pi$, each with the binary tree and one gate. Apply the
+    second claim of Lemma~\ref{lem:reflections_flagged_word} with the flags and the control qubits.
 \end{proof}
 
 \begin{theorem}[Local circuit for the reflection about a ground state]

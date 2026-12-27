@@ -39,9 +39,13 @@ $\mu(\Pi)$ is the mean over $\psi=VUe_1$ with $U$ Haar distributed.
 \begin{proof}
   \leanok
   The mean of the projection onto $\psi^{\otimes4}$ is the projection onto the symmetric subspace
-  divided by its dimension. The trace of $A\otimes A\otimes A^\dagger\otimes A^\dagger$ with this
-  projection is the mean over the $24$ permutations of four copies of products of traces along the
-  cycles.
+  divided by its dimension. That projection is the mean of the $24$ permutations of the four copies,
+  and each permutation gives a product of traces along its cycles, for instance
+  \begin{tnmath}
+    \[
+      \tn[trace=y]{ A & A & A^\dagger & A^\dagger \\ | & \times & & | }=|\tr A|^2\tr AA^\dagger .
+    \]
+  \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Compressions of a unitary]
@@ -122,7 +126,19 @@ adjoints of these operators. The order of $X$ need not be odd here.
 
 Let $\Gamma$ be a finite directed graph, possibly with loops and multiple edges, with vertex set $V$ and
 edge set $E$, and let $G$ be a finite group. A function $h\colon V\to G$ acts on $g\colon E\to G$ by
-$(h\cdot g)_e=h_{s(e)}g_eh_{t(e)}^{-1}$. The gauge-invariant subspace of $\C^{G^E}$ consists of the
+$(h\cdot g)_e=h_{s(e)}g_eh_{t(e)}^{-1}$:
+
+\begin{tnmath}
+  \[
+    \graph[gap=2, wire[->]]{ \bullet : name=a \at (0,0) \\ \bullet : name=b \at (1.6,0) \\ g_e \wire a, b \\
+      h_{s(e)} : note, below \on a \\ h_{t(e)} : note, below \on b }
+    \;\longmapsto\;
+    \graph[gap=2, wire[->]]{ \bullet : name=a \at (0,0) \\ \bullet : name=b \at (2.2,0) \\
+      h_{s(e)}g_eh_{t(e)}^{-1} \wire a, b }
+  \]
+\end{tnmath}
+
+The gauge-invariant subspace of $\C^{G^E}$ consists of the
 vectors that are constant on orbits. Its dimension $D$ is the number of orbits. We label the
 configurations $G^E$ by a finite abelian group $X$ through a bijection, and compare with the Weyl
 operators of an abelian group of order $D$ on $\C^D$. The gap is the mean linear stabilizer entropy of
@@ -142,17 +158,33 @@ the subspace minus that of $\C^D$. A connected graph is a tree if the removal of
   The diagonal entry of $\Pi$ at a configuration is the inverse of the size of its orbit. For a
   stabilizer code all orbits, and hence all stabilizers, have the same size by
   Lemma~\ref{lem:stabilizer_code_diagonal}. Let $e_0$ be an edge whose removal leaves $\Gamma$ connected
-  and let $x,y\in G$ not commute. The stabilizer of the configuration $1$ is the group of constant
-  functions. The stabilizer of the configuration with value $x$ at $e_0$ and $1$ elsewhere consists of
-  constant functions whose value commutes with $x$, and it does not contain the constant $y$. So the
-  subspace is not a stabilizer code.
+  and let $x,y\in G$ not commute. Compare the configurations
+  \begin{tnmath}
+    \[
+      \graph[gap=1.7]{ 1 \wire (0,0), (1,1) \\ 1 \wire (1,1), (2,0) \\ 1 : below \wire (2,0), (0,0) \\ 1 \wire (2,0), (3.2,0) \\
+        \bullet \at (0,0), (1,1), (2,0), (3.2,0) }
+      \qquad\text{and}\qquad
+      \graph[gap=1.7]{ x : red, heavy \wire (0,0), (1,1) \\ 1 \wire (1,1), (2,0) \\ 1 : below \wire (2,0), (0,0) \\ 1 \wire (2,0), (3.2,0) \\
+        \bullet \at (0,0), (1,1), (2,0), (3.2,0) }\,.
+    \]
+  \end{tnmath}
+  The stabilizer of the first is the group of constant functions $V\to G$. That of the second consists
+  of the constants that commute with $x$, so it does not contain $y$. The subspace is not a stabilizer
+  code.
 
   If $G$ is abelian, take $X=G^E$. The orbits are the cosets of the subgroup of all
   $e\mapsto h_{s(e)}h_{t(e)}^{-1}$, and $\Pi$ is the average of the shifts by this subgroup. If $\Gamma$
-  is a tree, then every configuration is a gauge transform of $1$: having made the configuration
-  trivial on a set of edges, one makes it trivial on a further edge $e$ by a gauge transformation that
-  is constant on the component of $t(e)$ in $\Gamma\setminus e$ and trivial elsewhere. There is one
-  orbit, and $\Pi$ is the average of all shifts.
+  is a tree, a gauge transformation that is constant on the component of $t(e)$ in $\Gamma\setminus e$
+  (blue) and trivial elsewhere changes the value on $e$ (red), and an edge with value $1$ keeps it:
+  \begin{tnmath}
+    \[
+      \graph[gap=1.5]{ \wire (0,0), (1,.5) \\ \wire (0,1), (1,.5) \\ e : red, heavy \wire (1,.5), (2.4,.5) \\
+        \wire (2.4,.5), (3.4,1) : blue \\ \wire (2.4,.5), (3.4,0) : blue \\ \wire (3.4,0), (4.5,0) : blue \\
+        \bullet \at (0,0), (0,1), (1,.5) \\ \bullet : blue \at (2.4,.5), (3.4,1), (3.4,0), (4.5,0) }\,.
+    \]
+  \end{tnmath}
+  So every configuration can be made trivial, one edge after the other. There is one orbit, and $\Pi$
+  is the average of all shifts.
 \end{proof}
 
 \begin{theorem}[The gap for groups of odd order]
@@ -201,10 +233,21 @@ product $(c,a,b)(c',a',b')=(c+c'+a\cdot b',a+a',b+b')$. It has order $2^{2n+1}$ 
   Let $A$ be the compression of $W((s,t),\chi)$ to the subspace, of dimension $D=M+1$. In all cases
   $A^\dagger=\pm A$ and $AA^\dagger$ is a projection, of rank $S$. With $T=\tr A$ this gives
   $m(A)=|T|^4+6|T|^2S+3S^2+8|T|^2+6S$ in Lemma~\ref{lem:stabilizer_fourth_moment}.
-  If $\chi(1,0)=-1$, then $A$ exchanges $\kappa_t$ and $\eta$ up to signs and vanishes on the other
-  basis vectors, so $S=2$ and $T=0$. If $\chi(1,0)=1$ and $t\ne0$, then $A$ permutes the $\kappa_y$
-  without fixed points, up to signs, and $A\eta=0$, so $S=M$ and $T=0$. If $\chi(1,0)=1$ and $t=0$, then
-  $A$ is diagonal with entries $\pm1$ and $S=M+1$. In this case $T=M+1$ for the identity, $T=M-1$ for
+  There are three kinds of operators. The first dot is $\eta$, the others are the $\kappa_y$; a line or a
+  loop is an entry $\pm1$, and a gray vector is mapped to zero:
+  \begin{tnmath}
+    \[
+      \graph[gap=1.2]{ \wire (0,0), (3,0) : bend=45 \\ \bullet \at (0,0), (3,0) \\ \bullet : gray \at (1,0), (2,0), (4,0) \\
+        "$\chi(1,0)=-1$" : text \at (2,-.8) }
+      \qquad
+      \graph[gap=1.2]{ \wire (1,0), (2,0) : bend=60 \\ \wire (3,0), (4,0) : bend=60 \\ \bullet \at (1,0), (2,0), (3,0), (4,0) \\
+        \bullet : gray \at (0,0) \\ "$\chi(1,0)=1,\ t\ne0$" : text \at (2,-.8) }
+      \qquad
+      \graph[gap=1.2]{ \wire (x,0), (x,0) \for x=0..4 \\ \bullet \at (x,0) \for x=0..4 \\
+        "$\chi(1,0)=1,\ t=0$" : text \at (2,-.8) }
+    \]
+  \end{tnmath}
+  So $S=2$, $S=M$ and $S=M+1$. In the first two cases $T=0$, in the third $T=M+1$ for the identity, $T=M-1$ for
   $s=1$ and $\chi=1$, and $T=\pm1$ otherwise. There are $2M^2$, $2M(M-1)$ and $2M$ operators of the
   three kinds. Summing $m(A)$ and dividing by $2M\,D(D+1)(D+2)(D+3)$ gives the formula.
 \end{proof}
@@ -226,7 +269,14 @@ product $(c,a,b)(c',a',b')=(c+c'+a\cdot b',a+a',b+b')$. It has order $2^{2n+1}$ 
 \begin{proof}
   \leanok
   \uses{lem:central_pair_purity, thm:mean_stabilizer_purity}
-  Gauge transformations act by conjugation. Two elements $(c,v)$ and $(c',v')$ are conjugate if and only
+  Gauge transformations act by conjugation:
+  \begin{tnmath}
+    \[
+      \graph[gap=1.3]{ \bullet \at (0,0) \\ g \wire (0,0), (0,0) }\;\longmapsto\;
+      \graph[gap=1.3]{ \bullet \at (0,0) \\ hgh^{-1} \wire (0,0), (0,0) }\,.
+    \]
+  \end{tnmath}
+  Two elements $(c,v)$ and $(c',v')$ are conjugate if and only
   if $v=v'$ and, when $v=0$, also $c=c'$. The class functions are therefore the subspace of
   Lemma~\ref{lem:central_pair_purity} with $Y=(\Z/2)^{2n}$, of dimension $D=4^n+1$. As $D$ is odd, the
   mean stabilizer purity of $\C^D$ is $3/(D+2)=3/(M+3)$ for every abelian group of order $D$, by

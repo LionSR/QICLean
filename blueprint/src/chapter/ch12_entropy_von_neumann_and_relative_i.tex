@@ -1,8 +1,8 @@
 \section{Von Neumann entropy}
 
 \begin{tntensors}
-    \tndeclare{M,\log\rho,\log\tau,\rho,\tau}{gate, green}
-    \tndeclare{\Delta}{gate, orange}
+    \tndeclare{M,\rho,\tau,\log\sigma_1,\log\sigma_2}{gate, green}
+    \tndeclare{P_1,P_2}{gate, blue}
     \tndeclare{W_g,W_g^\dagger}{gate, blue}
 \end{tntensors}
 
@@ -572,10 +572,10 @@
     \uses{def:hermitian_support_projection,
         thm:mpdo_support_log_kronecker,
         thm:support_projection_absorption_kernel_inclusion}
-    Let $P_i$ be the support projection of $\sigma_i$. The logarithm of the tensor
-    product is
-    $\log(\sigma_1\otimes\sigma_2)
-        =\log\sigma_1\otimes P_2+P_1\otimes\log\sigma_2$,
+    Let $P_i$ be the support projection of $\sigma_i$. Then
+    \begin{tnmath}
+        \[ \log(\sigma_1\otimes\sigma_2)=\tn{ \log\sigma_1 & P_2 }+\tn{ P_1 & \log\sigma_2 }\,, \]
+    \end{tnmath}
     and $\rho_iP_i=\rho_i$ by the kernel inclusion. Hence
     \begin{align}
         \tr((\rho_1\otimes\rho_2)\log(\sigma_1\otimes\sigma_2))

@@ -109,7 +109,7 @@
     \end{tntensors}
     \begin{tnmath}
         \[ \circuit{ a : qubit & \bullet & L_g & \bullet & \\ b : qubit & L & L_g & L^\dagger & } = \circuit{ a : qubit & L_g & \\ b : qubit & & }\,, \qquad\qquad
-        \circuit{ a : qubit & \bullet & L_g : link=none & \bullet & \\ b_1 : qubit & L & L_g & L^\dagger & \\ b_2 : qubit & L & L_g & L^\dagger & } = \circuit{ a : qubit & L_g & \\ b_1 : qubit & & \\ b_2 : qubit & & }\,. \]
+        \circuit{ a : qubit & \bullet & L_g : link=none & \bullet & \\ b_1 : qubit & L & L_g & L^\dagger & \\ b_2 : qubit & L : link=-1 & L_g & L^\dagger : link=-1 & } = \circuit{ a : qubit & L_g & \\ b_1 : qubit & & \\ b_2 : qubit & & }\,. \]
     \end{tnmath}
 \end{lemma}
 

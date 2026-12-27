@@ -74,7 +74,7 @@ shallow circuit.
     \begin{tnmath}
         \[ \circuit{ 0 : qubit, right=none & |\alpha\rangle & \bullet & & & & \\
             1 : qubit, right=none & |0\rangle & \oplus & \ominus & \meter : note=m_0 & X^{-m_0} & |0\rangle \\
-            2 : qubit, right=none & |s\rangle & \bullet & \bullet & & X^{p_1} & \\
+            2 : qubit, right=none & |s\rangle & \bullet & \bullet : link=-1 & & X^{p_1} & \\
             3 : qubit, right=none & |0\rangle & \oplus & \ominus & \meter : note=m_1 & X^{-m_1} & |0\rangle \\
             4 : qubit, right=none & |s\rangle & & \bullet & & X^{p_2} & \\
             5 : qubit, right=none & |0\rangle & & & & & |0\rangle } \]
