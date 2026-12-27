@@ -347,7 +347,14 @@ in~\cite[Sec.~I]{Akella2026Toric}. At $q=5$ and $n=4$ this fails even for forest
   \leanok
   Give vertices $0,\ldots,5$ the parties $(0,0,1,2,3,4)$. Use the paths
   $A=(5,0,4,3,2,1)$, $C=(5,0,2,1,4,3)$, the two disjoint paths
-  $B=(1,4,3)\sqcup(0,5,2)$, and $D$ obtained from $B$ by adding edge $35$.
+  $B=(1,4,3)\sqcup(0,5,2)$, and $D$ obtained from $B$ by adding edge $35$. With the party
+  at each vertex,
+  \begin{tnmath}
+      \begin{align*}
+          A &: \; \graph[gap=1.5]{ \wire (x,0), (x+1,0) \for x=0..4 \\ 4 : node, circle, tint=5 \at (0,0) \\ 0 : node, circle, tint=1 \at (1,0) \\ 3 : node, circle, tint=4 \at (2,0) \\ 2 : node, circle, tint=3 \at (3,0) \\ 1 : node, circle, tint=2 \at (4,0) \\ 0 : node, circle, tint=1 \at (5,0) } & B &: \; \graph[gap=1.5]{ \wire (x,0), (x+1,0) \for x=0..1 \\ 0 : node, circle, tint=1 \at (0,0) \\ 3 : node, circle, tint=4 \at (1,0) \\ 2 : node, circle, tint=3 \at (2,0) \\ \wire (x,0), (x+1,0) \for x=3..4 \\ 0 : node, circle, tint=1 \at (3,0) \\ 4 : node, circle, tint=5 \at (4,0) \\ 1 : node, circle, tint=2 \at (5,0) } \\
+          C &: \; \graph[gap=1.5]{ \wire (x,0), (x+1,0) \for x=0..4 \\ 4 : node, circle, tint=5 \at (0,0) \\ 0 : node, circle, tint=1 \at (1,0) \\ 1 : node, circle, tint=2 \at (2,0) \\ 0 : node, circle, tint=1 \at (3,0) \\ 3 : node, circle, tint=4 \at (4,0) \\ 2 : node, circle, tint=3 \at (5,0) } & D &: \; \graph[gap=1.5]{ \wire (x,0), (x+1,0) \for x=0..2 \\ \wire (4,.55), (3,0), (4,-.55) \\ 0 : node, circle, tint=1 \at (0,0) \\ 3 : node, circle, tint=4 \at (1,0) \\ 2 : node, circle, tint=3 \at (2,0) \\ 4 : node, circle, tint=5 \at (3,0) \\ 0 : node, circle, tint=1 \at (4,0.55) \\ 1 : node, circle, tint=2 \at (4,-0.55) }
+      \end{align*}
+  \end{tnmath}
   Compare the graph states of $A\sqcup B$ and $C\sqcup D$, retaining these party labels.
   For each graph with adjacency matrix $\Gamma$, the Pauli labels $(a,\Gamma a)$
   stabilize its state up to phase. Ranks add over disjoint components. Binary elimination
