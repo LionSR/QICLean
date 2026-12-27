@@ -37,6 +37,7 @@ public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
 public import QICLean.Algebra.Cohomology.StabilizerTransition
 public import QICLean.Algebra.Cohomology.SymmetryParity
 public import QICLean.Algebra.Combinatorics.BinaryCharacterSum
+public import QICLean.Algebra.Combinatorics.BinaryRearrangement
 public import QICLean.Algebra.Combinatorics.CommonBufferLength
 public import QICLean.Algebra.Combinatorics.ConnectedSetCount
 public import QICLean.Algebra.Combinatorics.DependentProducts
@@ -125,6 +126,7 @@ public import QICLean.Algebra.Matrix.MinkowskiForm
 public import QICLean.Algebra.Matrix.MinkowskiReduction
 public import QICLean.Algebra.Matrix.MonomialFixedSubspace
 public import QICLean.Algebra.Matrix.MonomialMatrix
+public import QICLean.Algebra.Matrix.OrthogonalRowSupport
 public import QICLean.Algebra.Matrix.RankOneFactorization
 public import QICLean.Algebra.Matrix.RankOneSandwich
 public import QICLean.Algebra.Matrix.SkewSymmetricMatrix
@@ -148,6 +150,7 @@ public import QICLean.Algebra.Module.FinSpanOfFinrank
 public import QICLean.Algebra.Module.PencilKernel
 public import QICLean.Algebra.Module.ProductFunctional
 public import QICLean.Algebra.Module.QuadraticFormRadical
+public import QICLean.Algebra.Module.SchwingerDysonTelescoping
 public import QICLean.Algebra.Module.SectorBlocks
 public import QICLean.Algebra.Module.Subquotient
 public import QICLean.Algebra.Module.WeightVectors
@@ -215,6 +218,7 @@ public import QICLean.Analysis.Calculus.CauchyTransform
 public import QICLean.Analysis.Calculus.IntegralGronwall
 public import QICLean.Analysis.Calculus.Kernel
 public import QICLean.Analysis.Calculus.LinearEvolution
+public import QICLean.Analysis.Calculus.MatrixCoefficientDerivation
 public import QICLean.Analysis.Calculus.MatrixEntrywiseDeriv
 public import QICLean.Analysis.Calculus.MatrixFrameDeriv
 public import QICLean.Analysis.Calculus.MatrixLinearODE
@@ -381,6 +385,7 @@ public import QICLean.Analysis.Norm.CStarMatrixKronecker
 public import QICLean.Analysis.Norm.ContractionChain
 public import QICLean.Analysis.Norm.ExpectationOverlap
 public import QICLean.Analysis.Norm.FrobeniusHilbert
+public import QICLean.Analysis.Norm.GroupAverage
 public import QICLean.Analysis.Norm.IdempotentTracePerturbation
 public import QICLean.Analysis.Norm.KroneckerNormExact
 public import QICLean.Analysis.Norm.KroneckerOperatorNorm
@@ -392,8 +397,15 @@ public import QICLean.Analysis.Norm.MatrixToEuclidean
 public import QICLean.Analysis.Norm.MinimumGain
 public import QICLean.Analysis.Norm.NormedRingTelescoping
 public import QICLean.Analysis.Norm.PiKroneckerNorm
+public import QICLean.Analysis.Norm.ReflectionPositivityBound
+public import QICLean.Analysis.Norm.ReflectionPositivityMonomial
+public import QICLean.Analysis.Norm.ReflectionTorus
 public import QICLean.Analysis.Norm.RootChannel
 public import QICLean.Analysis.Norm.SchattenNorm
+public import QICLean.Analysis.Norm.SchwingerDysonGibbs
+public import QICLean.Analysis.Norm.SchwingerDysonLimit
+public import QICLean.Analysis.Norm.SchwingerDysonPositivity
+public import QICLean.Analysis.Norm.SchwingerDysonRate
 public import QICLean.Analysis.Norm.UnitNormalizationDistance
 public import QICLean.Analysis.Norm.VectorPreparation
 public import QICLean.Analysis.OperatorMean.FiniteTree
@@ -423,6 +435,7 @@ public import QICLean.Analysis.Optimization.RadiusOfUnitPhaseHull
 public import QICLean.Analysis.Optimization.SemidefiniteDuality
 public import QICLean.Analysis.Optimization.SemidefiniteProgram
 public import QICLean.Analysis.Optimization.TraceEffectTesting
+public import QICLean.Analysis.Order.BootstrapTraceCounterexample
 public import QICLean.Analysis.Order.CommonCompressionEnergy
 public import QICLean.Analysis.Order.ComplexPhasePositivity
 public import QICLean.Analysis.Order.ConeDualRatios
@@ -602,6 +615,7 @@ public import QICLean.Analysis.TensorProduct.OperatorPower
 public import QICLean.Analysis.TensorProduct.ProductSource
 public import QICLean.Analysis.TensorProduct.Weights
 public import QICLean.Analysis.Topology.ContinuousIdempotentFrames
+public import QICLean.Analysis.Topology.HaarInvariantFunctional
 public import QICLean.Analysis.Topology.KroneckerLocalSection
 public import QICLean.Analysis.Topology.MatrixConjugatorPath
 public import QICLean.Analysis.Topology.MatrixGroupJoined
@@ -1431,6 +1445,11 @@ public import QICLean.Entropy.Renyi.SchmidtRankMixture
 public import QICLean.Entropy.Renyi.Smooth
 public import QICLean.Entropy.Renyi.Tail
 public import QICLean.Entropy.Renyi.VonNeumannBound
+public import QICLean.Entropy.Stabilizer.BoxWeightBound
+public import QICLean.Entropy.Stabilizer.CubeCertificate
+public import QICLean.Entropy.Stabilizer.CubeWeight
+public import QICLean.Entropy.Stabilizer.NonlocalEntropy
+public import QICLean.Entropy.Stabilizer.StabilizerPurity
 public import QICLean.Entropy.StringNet.DoubledFibonacci
 public import QICLean.Entropy.StringNet.FrameAverage
 public import QICLean.Entropy.StringNet.IntegerEntropy
@@ -1699,6 +1718,7 @@ public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
 public import QICLean.ManyBody.Hamiltonian.Constraint.PositiveConstraints
 public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
 public import QICLean.ManyBody.Hamiltonian.ExponentialClustering
+public import QICLean.ManyBody.Hamiltonian.Fragmented.BubbleEigenstates
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Hamiltonian.FrustrationFreeSweep
 public import QICLean.ManyBody.Hamiltonian.GaussianFilter
@@ -2107,8 +2127,16 @@ public import QICLean.Probability.Gaussian.ProductSource
 public import QICLean.Probability.Gaussian.ProductSourceTransport
 public import QICLean.Probability.Gaussian.RatioTail
 public import QICLean.Probability.Gaussian.SourceError
+public import QICLean.Probability.Gibbs.FlipEquations
+public import QICLean.Probability.Gibbs.PlaquetteChain
+public import QICLean.Probability.Gibbs.U1PlaneBootstrap
+public import QICLean.Probability.Gibbs.Z2Gauge
+public import QICLean.Probability.Gibbs.Z2GaugeBootstrap
+public import QICLean.Probability.Gibbs.Z2GaugeLoops
+public import QICLean.Probability.Gibbs.Z2GaugeStrip
 public import QICLean.Probability.Haar.CanonicalSampleProjectionMeasurable
 public import QICLean.Probability.Haar.Projection
+public import QICLean.Probability.Haar.SchwingerDysonLattice
 public import QICLean.Probability.Haar.UnitaryHaar
 public import QICLean.Probability.Haar.VariableRankSampleProjection
 public import QICLean.Probability.MTP2
@@ -2312,6 +2340,7 @@ public import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
 public import QICLean.Spectral.Eigenvalue.StampfliDerivationNorm
 public import QICLean.Spectral.Eigenvalue.SupportCompressionNorming
 public import QICLean.Spectral.Eigenvalue.TailTraceNorm
+public import QICLean.Spectral.Eigenvalue.UnitaryLogarithm
 public import QICLean.Spectral.Eigenvalue.VariationalBound
 public import QICLean.Spectral.Eigenvalue.WordAlgebra
 public import QICLean.Spectral.Filter.ChebyshevSpectralFilter
