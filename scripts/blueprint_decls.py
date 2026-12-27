@@ -100,14 +100,17 @@ def build_stoppers() -> list[str]:
 
 
 @cache
-def declared(directory: Path) -> tuple[set[str], set[str], set[str]]:
-    """The declared names, those of them that have fields or constructors, all identifiers."""
-    names, types, words = set(), set(), set()
+def declared(directory: Path) -> tuple[set[str], dict[str, set[str]], set[str]]:
+    """The declared names, the identifiers in the body of each type, all identifiers."""
+    names, bodies, words = set(), {}, set()
     for path in directory.rglob("*.lean"):
         text = LEAN_COMMENT.sub(" ", path.read_text(encoding="utf-8"))
         words.update(IDENTIFIER.findall(text))
         scopes = []
-        for scope, label, kind, name in SCOPE_OR_HEAD.findall(text):
+        marks = list(SCOPE_OR_HEAD.finditer(text))
+        ends = [mark.start() for mark in marks[1:]] + [len(text)]
+        for mark, end in zip(marks, ends):
+            scope, label, kind, name = mark.groups("")
             if scope == "end":
                 scopes[-1:] = []
             elif scope:
@@ -116,8 +119,9 @@ def declared(directory: Path) -> tuple[set[str], set[str], set[str]]:
                 full = ("".join(scopes) + name).split("_root_.")[-1].rstrip(".")
                 names.add(full)
                 if kind in ("structure", "class", "inductive"):
-                    types.add(full)
-    return names, types, words
+                    body = IDENTIFIER.findall(text, mark.end(), end)
+                    bodies.setdefault(full, set()).update(body)
+    return names, bodies, words
 
 
 def lean_core() -> Path:
@@ -133,10 +137,10 @@ def undeclared(cited: dict[str, list[str]]) -> list[str]:
     for directory in (*LIBRARIES, None):
         if not left:
             break
-        names, types, words = declared(directory or lean_core())
+        names, bodies, _ = declared(directory or lean_core())
         for name in list(left):
             parent, _, last = name.rpartition(".")
-            if name in names or parent in types and last.strip("«»") in words:
+            if name in names or last.strip("«»") in bodies.get(parent, ()):
                 left.remove(name)
     return sorted(left)
 
