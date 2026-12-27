@@ -394,8 +394,10 @@ with the declarations
 Two scripts help:
 
 ```bash
-python3 .deps/tenkz/v2/blueprint/check_pictures.py                                      # labels, and formulas within formulas
-.deps/tenkz/v2/blueprint/typeset_chapter.sh /tmp/out ch12_entropy_physical_buffer_overlap  # as in print: /tmp/out/chapter.pdf
+# labels, formulas within formulas, and pictures outside of a tnmath
+python3 .deps/tenkz/v2/blueprint/check_pictures.py
+# a chapter as in print: /tmp/out/chapter.pdf
+.deps/tenkz/v2/blueprint/typeset_chapter.sh /tmp/out ch12_entropy_physical_buffer_overlap
 ```
 
 ## Lean Blueprint Macros
