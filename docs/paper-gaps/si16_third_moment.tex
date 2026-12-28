@@ -1,0 +1,76 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{command}
+\title{The Lower Third Moment at Fixed Purity}
+\author{}
+\date{2026-12-28}
+
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{The direction of the inequality}
+
+At fixed purity $\sum_i p_i^2$ of a probability vector, the least third
+moment is attained by a vector with several equal entries, at most one
+smaller positive entry, and zeros. This is the lower bound in Theorem~1,
+equations (244) and (246), of Sakai and Iwata~\cite{SakaiIwata2016Sharp}
+for $\alpha=2$, $\beta=3$. The proof interchanges the extremizers in
+(248) and (249). The two directions can be distinguished already in
+dimension three. For $p=(2/3,1/6,1/6)$ and $w=(1/2,1/2,0)$,
+\begin{align}
+    \sum_i p_i^2 &= \sum_i w_i^2 = \tfrac12,
+        \label{eq:si16_purity}\\
+    \sum_i p_i^3 &= \tfrac{11}{36} > \tfrac14 = \sum_i w_i^3.
+        \label{eq:si16_third}
+\end{align}
+The vector $w$ is the distribution denoted by $w_3(1/2)$ in that
+paper. Thus (249) fails in this example. The direction in (236) agrees
+with the theorem.
+
+\section{A counting proof}
+
+Divide all entries by the common full entry of the proposed minimizer.
+Write $n$ for the number of full entries, $t$ for the residual entry in
+these units, and $y_i$ for the rescaled entries of the vector under test.
+For $0<t<1$ the constraints are
+\begin{align}
+    \sum_i y_i &= n+t, \label{eq:si16_sum}\\
+    \sum_i y_i^2 &= n+t^2. \label{eq:si16_square}
+\end{align}
+Put $r(x)=2x-x^2$, $d(x)=x(x-1)^2$, and $b(x)=\mathbf{1}_{x\ge t}$.
+The scalar inequalities for $x\ge0$ are
+\begin{align}
+    t\bigl(b(x)-r(x)\bigr)&\le d(x),
+        \label{eq:si16_high}\\
+    (1-t)^2\bigl(r(x)-b(x)\bigr)&\le(2-t)d(x).
+        \label{eq:si16_low}
+\end{align}
+For $x\ge t$ use $1-r(x)=(1-x)^2$. For $x<t$ the difference between
+the right and left sides of (\ref{eq:si16_low}) is
+$x(t-x)(3-2t-(2-t)x)\ge0$.
+
+By (\ref{eq:si16_sum}) and (\ref{eq:si16_square}),
+$\sum_i r(y_i)=n+2t-t^2$. If $\sum_i b(y_i)\ge n+1$, sum
+(\ref{eq:si16_high}). Otherwise sum (\ref{eq:si16_low}). In either case
+\begin{align}
+    \sum_i d(y_i)&\ge t(1-t)^2, \label{eq:si16_cost}\\
+    \sum_i y_i^3&\ge n+t^3. \label{eq:si16_optimal}
+\end{align}
+The proof also retains a nonnegative remainder in
+(\ref{eq:si16_optimal}).\footnote{The declarations are
+\leanid{ThermalSpectrum.cubic_lower} and
+\leanid{ThermalSpectrum.third_moment_lower}.}
+
+The correction concerns the order of the extremizers in the proof.
+The statement of Theorem~1 has the correct direction. The calculation
+here treats only its lower bound for orders two and three with an
+interior residual weight. It makes no claim about other orders.
+
+\bibliographystyle{alpha}
+\bibliography{../../blueprint/src/references}
+
+\end{document}

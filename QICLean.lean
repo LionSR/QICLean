@@ -2418,6 +2418,9 @@ public import QICLean.Spectral.LowEnergy.NearGroundVectors
 public import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
 public import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
 public import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
+public import QICLean.Spectral.LowEnergy.ThirdMoment
+public import QICLean.Spectral.LowEnergy.TraceFlatness
+public import QICLean.Spectral.LowEnergy.TraceRank
 public import QICLean.Spectral.LowEnergy.WeightedLowRestriction
 public import QICLean.Spectral.LowEnergy.WindowExtraction
 public import QICLean.Spectral.Perturbation.ClusterNormPerturbation
