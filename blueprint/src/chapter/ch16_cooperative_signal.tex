@@ -1,0 +1,159 @@
+\chapter{Cooperative signalling across weighted layers}
+\label{ch:cooperative_signal}
+
+Several weak edges joining two layers can act as a single strong bond.
+This observation underlies the use of coherent copies in~\cite{Eldredge2017Fast}
+and collective phases in~\cite[Eq.~(6) and the discussion of unequal
+couplings]{Tran2021Optimal}. Here an arbitrary sparse set of edges can be
+used, and the time needed to prepare and restore the participating sites
+is included. The resulting comparison holds even for very small signals.
+
+\section{Simulating a pulse at the total cut strength}
+\label{sec:cooperative_pulse}
+
+\begin{definition}[Network and edge budgets]
+    \label{def:cooperative_graph}
+    \lean{ManyBody.WeakLink.LayeredGraph, ManyBody.WeakLink.LayeredGraph.pair,
+        ManyBody.WeakLink.LayeredGraph.cut, ManyBody.WeakLink.LayeredGraph.capacity,
+        ManyBody.WeakLink.LayeredGraph.Allowed}
+    \leanok
+    \uses{def:weak_link_evolution}
+    A finite network has columns $p(x)\in\N$ and edges $e=(x,y)$ of
+    nonnegative strength $j_e$ with $p(x)\leq p(y)\leq p(x)+1$.
+    Parallel edges are allowed. Write $E_i$ for the edges crossing from
+    $D_i$ to $D_i^c$ and $J_i=\sum_{e\in E_i}j_e$.
+    An allowed Hamiltonian is a sum of Hermitian terms $H_e$ supported
+    on the endpoint pairs with $\lVert H_e\rVert\leq j_e$.
+\end{definition}
+
+\begin{lemma}[Reduction to the cut budgets]
+    \label{lem:cooperative_budget}
+    \lean{ManyBody.WeakLink.LayeredGraph.mem_cut, ManyBody.WeakLink.LayeredGraph.capacity_nonneg,
+        ManyBody.WeakLink.LayeredGraph.allowed_sum, ManyBody.WeakLink.LayeredGraph.Allowed.hermitian,
+        ManyBody.WeakLink.LayeredGraph.Allowed.neg, ManyBody.WeakLink.LayeredGraph.isEvolution}
+    \leanok
+    \uses{def:cooperative_graph, def:weak_link_schedule}
+    Allowed generators are Hermitian and closed under sign reversal and
+    turning off terms. Every control satisfies the cut budgets $J_i\geq0$
+    in Definition~\ref{def:weak_link_evolution}, in arbitrary site dimensions.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:weak_link_interaction, thm:weak_link_schedule}
+    Extend a partial sum by zero. Each edge across $D_i$ has endpoints
+    in columns $i-1$ and $i$. Apply the triangle inequality on these edges.
+\end{proof}
+
+\begin{definition}[Covering a cut]
+    \label{def:cooperative_cover}
+    \lean{ManyBody.WeakLink.LayeredGraph.roots, ManyBody.WeakLink.LayeredGraph.Grow,
+        ManyBody.WeakLink.LayeredGraph.Covers, ManyBody.WeakLink.LayeredGraph.Frame,
+        ManyBody.WeakLink.LayeredGraph.Ready}
+    \leanok
+    \uses{def:cooperative_graph}
+    Distinguish one site $v_i$ per occupied column.
+    Starting with the distinguished sites, one may add a new site $y$ along
+    an edge of strength $j>0$ from a site $x$ already included in the same
+    column. Charge $\pi/(4j)$ for this step. A cover of cut $i$ of cost $C_i$
+    is such a sequence reaching all endpoints of $E_i$ at total cost $C_i$.
+    On qubits fix anticommuting Hermitian unitaries $X,Z$.
+    A vector is ready if $\mathrm i Z_y X_y$ fixes it at all auxiliary
+    sites $y$ (those other than the distinguished sites).
+\end{definition}
+
+\begin{lemma}[Preservation of readiness]
+    \label{lem:cooperative_ready}
+    \lean{ManyBody.WeakLink.LayeredGraph.Grow.subset, ManyBody.WeakLink.LayeredGraph.Grow.nonneg,
+        ManyBody.WeakLink.LayeredGraph.Ready.apply}
+    \leanok
+    \uses{def:cooperative_cover}
+    A cover includes the distinguished sites and has nonnegative cost.
+    Any operator on those sites sends ready vectors to ready vectors.
+\end{lemma}
+\begin{proof}\leanok
+    Each step only adds sites and positive cost. The operator commutes
+    with $\mathrm i Z_yX_y$ on every auxiliary site.
+\end{proof}
+
+\begin{theorem}[Simulation at the sum of strengths]
+    \label{thm:cooperative_simulate}
+    \lean{ManyBody.WeakLink.LayeredGraph.Covers.simulate, ManyBody.WeakLink.LayeredGraph.simulate_sweep}
+    \leanok
+    \uses{def:cooperative_cover, def:weak_link_schedule, thm:weak_link_product_signal}
+    Suppose $p(v_k)=k$ for $a\leq k\leq b$ and cut $i$ has a cover
+    of cost $C_i$ for $a<i\leq b$. Each directed pulse
+    \begin{align*}
+        \exp(\mathrm i\tau_i J_i K_i),\qquad K_i=Z_{v_{i-1}}X_{v_i},
+        \qquad \tau_i\geq0
+    \end{align*}
+    is realized on all ready vectors by an allowed schedule of duration
+    $\tau_i+2C_i$. The output is ready. Thus a whole sweep in increasing
+    order of $i$ can be realized in time $\sum_i(\tau_i+2C_i)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:cooperative_ready, lem:cooperative_budget, lem:weak_link_pulse_signal,
+        lem:weak_link_pair, thm:weak_link_schedule}
+    For this cut put $A_{v_i}=X_{v_i}$ and $A_x=Z_x$ everywhere else.
+    Along an internal step use the pulse $P=\exp(\mathrm i\pi A_xX_y/4)$.
+    Then $P^\dagger Z_yP=A_x(\mathrm i Z_yX_y)$. Previous pulses have
+    left $y$ untouched, and $P$ commutes with all previously copied axes.
+    Hence the product $F$ of the internal pulses satisfies
+    $A_zF\phi=F A_{v_{p(z)}}\phi$ at every covered site for every ready
+    $\phi$. Apply this identity twice at each crossing edge to find
+    \begin{align*}
+        H=\sum_{(x,y)\in E_i} j_{(x,y)} A_xA_y,\qquad
+        HF\phi=J_i F K_i\phi,\qquad HF K_i\phi=J_i F\phi .
+    \end{align*}
+    Exponentiating on this pair and applying $F^\dagger$ gives the required
+    pulse. The reverse schedule costs $C_i$. Compose on the ready subspace.
+\end{proof}
+
+\section{Comparing signals at all strengths}
+\label{sec:cooperative_compare}
+
+\begin{definition}[Broadcast]
+    \label{def:cooperative_broadcast}
+    \lean{ManyBody.WeakLink.LayeredGraph.Broadcast}
+    \leanok
+    \uses{def:cooperative_cover, def:weak_link_readout, def:weak_link_schedule}
+    A broadcast with biases at least $r_k$ is an allowed control of
+    nonnegative duration on qubits and a product unit vector. Leaving
+    this vector alone or applying $X_{v_a}$ before the evolution gives
+    final means $s_k,-s_k$ of $Z_{v_k}$ with $s_k\geq r_k$ for every
+    $a\leq k\leq b$, using the same input and control for all $k$.
+\end{definition}
+
+\begin{theorem}[Broadcast under individual edge budgets]
+    \label{thm:cooperative_broadcast}
+    \lean{ManyBody.WeakLink.LayeredGraph.broadcast_profile,
+        ManyBody.WeakLink.LayeredGraph.exists_dominating_broadcast,
+        ManyBody.WeakLink.LayeredGraph.Broadcast.le, ManyBody.WeakLink.LayeredGraph.broadcast_one}
+    \leanok
+    \uses{def:cooperative_broadcast, def:weak_link_profile, def:weak_link_uniform}
+    Assume the hypotheses of Theorem~\ref{thm:cooperative_simulate} with
+    $a\leq b$ and $J_i>0$ for $a<i\leq b$. Write $W_k,F_k$ for the capped
+    sum and product up to $k$. For every $M\geq0$ there is a broadcast
+    with biases at least $F_k(M)$ in time
+    \begin{align*}
+        \frac{\pi}{4} W_b(M)+2\sum_{a<i\leq b} C_i .
+    \end{align*}
+    In particular one can achieve perfect readout by replacing $W_b$
+    by $\sum_i 1/J_i$. For every $t\geq0$ some broadcast in time at most
+    $4\pi e\,t+2\sum_i C_i$ achieves a bias $r_b$ bounding all signals
+    under the relaxed cut budgets up to time $t$. Conversely, any bound
+    $\mathcal S(a,k+1;t,\varepsilon)$ forces $r_k\leq\varepsilon$
+    for every broadcast completed by time $t$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:weak_link_product_signal, thm:cooperative_simulate, thm:weak_link_profile_upper,
+        lem:weak_link_bias, lem:cooperative_budget}
+    The two product inputs of Theorem~\ref{thm:weak_link_product_signal}
+    are ready. Simulate their sweep and choose $M$ from
+    Theorem~\ref{thm:weak_link_profile_upper}, or take $M\geq\sum_i1/J_i$
+    for perfect readout. The converse follows from the change in the
+    receiver's mean under the local flip.
+\end{proof}
+
+The encoding and decoding times can dominate on poorly connected layers.
+The comparison gives no uniform multiplicative estimate in that case.
+The input carries a classical bit. Transferring an unknown state is a
+separate task.

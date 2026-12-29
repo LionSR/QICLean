@@ -311,13 +311,13 @@ the comparison.
 
 \begin{lemma}[Pulses on single edges]
     \label{lem:weak_link_pulse}
-    \lean{ManyBody.WeakLink.involutionPulse_mem_unitary,
+    \lean{ManyBody.WeakLink.involutionPulse_mem_unitary, ManyBody.WeakLink.pulse_supported,
         ManyBody.WeakLink.EdgeControl.zero, ManyBody.WeakLink.EdgeControl.append,
         ManyBody.WeakLink.EdgeControl.isEvolution}
     \leanok
     \uses{def:weak_link_route, def:weak_link_evolution}
     The identity gives a control of duration zero. For a Hermitian involution $S$,
-    $P(S,j,t)$ is unitary. For $S=S_{xy}$ and $E(x,y,j)$ with $j>0$, a pulse
+    $P(S,j,t)$ is unitary and supported wherever $S$ is. For $S=S_{xy}$ and $E(x,y,j)$ with $j>0$, a pulse
     of any duration $\tau\geq 0$ can be appended to a control of duration
     $T\geq 0$, giving endpoint $P(S,j,\tau)U(T)$. If all allowed $S_{xy}$
     are Hermitian unitaries supported on $\{x,y\}$ and every allowed edge
@@ -551,11 +551,13 @@ It uses only a fraction of a full pulse on the weakest bonds.
 
 \begin{lemma}[A single directed pulse]
     \label{lem:weak_link_pulse_signal}
-    \lean{ManyBody.WeakLink.comm_pulse_eq, ManyBody.WeakLink.mean_pulse_eq}
+    \lean{ManyBody.WeakLink.conjugate_pulse, ManyBody.WeakLink.comm_pulse_eq,
+        ManyBody.WeakLink.mean_pulse_eq}
     \leanok
     \uses{def:weak_link_route, def:weak_link_readout}
     Let $S=ZX$ be a Hermitian involution, $B,X$ unitaries, and $SB=-BS$.
-    If $Y$ commutes with $B$ and $X$, then for $P=P(S,j,t)$,
+    For $P=P(S,j,t)$, $P^\dagger BP=\cos(2jt)B+\mathrm i\sin(2jt)BS$.
+    If $Y$ commutes with $B$ and $X$, then
     \begin{align*}
         \lVert[PYP^\dagger,B]\rVert
         =|\sin(2jt)|\,\lVert[Y,Z]\rVert .
