@@ -1614,6 +1614,7 @@ public import QICLean.ManyBody.Dynamics.ChannelWord.OmittedAnchorTail
 public import QICLean.ManyBody.Dynamics.ChannelWord.ShellOscillation
 public import QICLean.ManyBody.Dynamics.ChannelWord.WeightedRow
 public import QICLean.ManyBody.Dynamics.CommutatorRecursion
+public import QICLean.ManyBody.Dynamics.CriticalDisorder
 public import QICLean.ManyBody.Dynamics.CutPropagator
 public import QICLean.ManyBody.Dynamics.CutPropagatorBoundary
 public import QICLean.ManyBody.Dynamics.CutPropagatorDecay

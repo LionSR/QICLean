@@ -160,3 +160,122 @@ bonds at several length scales to contribute to the same bound.
     children and $g=-2$ at the cut, since the sum of the coefficients is at
     most $4\leq e^2$. This gives the same final delay.
 \end{proof}
+
+\section{Independent bonds with a linear lower tail}
+\label{sec:weak_link_disorder}
+
+\begin{definition}[Distribution of the bonds]
+    \label{def:weak_link_disorder}
+    \lean{ManyBody.WeakLink.IndependentWeakBonds, ManyBody.WeakLink.threshold}
+    \leanok
+    Let $J_i$, $i\in\N$, be independent nonnegative real random variables.
+    Assume that for some $c,\delta>0$,
+    \begin{align*}
+        \Pr(J_i\leq u)\geq cu \qquad (0<u\leq\delta,\ i\in\N).
+    \end{align*}
+    For a spatial exponent $q\in\N$ set $K_q=128(q+5)/c$.
+    No upper tail estimate is required.
+\end{definition}
+
+\begin{lemma}[Few missed scales at every column]
+    \label{lem:weak_link_ae_misses}
+    \lean{ManyBody.WeakLink.IndependentWeakBonds.ae_few_misses}
+    \leanok
+    \uses{def:weak_link_disorder, def:weak_link_misses}
+    Fix $q\in\N$. Almost surely, for all sufficiently large integers $d$,
+    with $N=3(d+1)$ and $K=K_q$ one has
+    \begin{align*}
+        16|F_x|\leq d/2 \qquad (0\leq x<2^{q(d+1)}).
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    Choose $k_0$ with $K_q/2^{k_0}\leq\delta$ and put $R=cK_q$.
+    At a fixed column and in one direction, windows at distinct scales are
+    disjoint. For any set $S$ of scales $k\geq k_0$ the probability they are
+    all missed is at most
+    \begin{align*}
+        \prod_{k\in S}(1-R/2^k)^{2^k}\leq e^{-R|S|}.
+    \end{align*}
+    For $d\geq128k_0$, if more than $d/64$ scales are missed in one direction,
+    more than $d/128$ of them have $k\geq k_0$. Sum over at most $2^N$ subsets,
+    two directions and the indicated columns. Since $e\geq2$, the resulting
+    probability is at most $2^{q+4}4^{-d}$. Apply the first Borel--Cantelli lemma.
+\end{proof}
+
+\begin{definition}[Uniform and fixed-time estimates]
+    \label{def:weak_link_uniform}
+    \lean{ManyBody.WeakLink.UniformBound, ManyBody.WeakLink.SignalBound}
+    \leanok
+    \uses{def:weak_link_bound}
+    Call $\mathcal B(a,b;L,d)$ uniform if it holds for every finite system,
+    choice of columns, time horizon and evolution obeying the prescribed
+    bond strengths. Write $\mathcal S(a,b;t,\varepsilon)$ when for all these
+    choices with $U(0)=1$ and all $0\leq s\leq\min\{t,T\}$,
+    \begin{align*}
+        \lVert[A_s,B]\rVert\leq2\lVert A\rVert\lVert B\rVert\varepsilon
+        \qquad (A\in\mathcal A_{D_{a+1}},\ B\in\mathcal A_{D_{b-1}^c}).
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Evaluation at the last time]
+    \label{lem:weak_link_uniform_signal}
+    \lean{ManyBody.WeakLink.UniformBound.signal}
+    \leanok
+    \uses{def:weak_link_uniform}
+    A uniform $\mathcal B(a,b;L,d)$ implies $\mathcal S(a,b;t,\varepsilon)$
+    whenever $e^{t/L-d}\leq\varepsilon$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:weak_link_boundary}
+    The exponential increases with time.
+\end{proof}
+
+\begin{theorem}[Logarithmic slowdown]
+    \label{thm:weak_link_ae_bounds}
+    \lean{ManyBody.WeakLink.IndependentWeakBonds.ae_interval_bounds,
+        ManyBody.WeakLink.IndependentWeakBonds.ae_logarithmic}
+    \leanok
+    \uses{def:weak_link_disorder, def:weak_link_uniform}
+    Fix $q\in\N$, $D\geq0$ and $\tau>0$ with $32K_q\tau\leq e^{-D}$.
+    Almost surely, for every sufficiently large $d$ and all intervals $[a,b)$
+    with $8^d\leq m=b-a<8^{d+1}$ and $b\leq2^{q(d+1)}$, one has the uniform
+    estimate $\mathcal B(a,b;\tau m,(D/2-1)d)$.
+    In particular, for every $\gamma\geq0$ there is a deterministic $\tau>0$
+    such that almost surely, for all sufficiently large $m$ and every
+    $a+m\leq m^q$, one has the uniform estimate
+    \begin{align*}
+        \mathcal B(a,a+m;\tau m,\gamma\log m).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:weak_link_few_misses, lem:weak_link_ae_misses, lem:weak_link_boundary}
+    Take $W=\lfloor d/2\rfloor$ in Theorem~\ref{thm:weak_link_few_misses}.
+    For the second assertion use the first with spatial exponent $3q$,
+    $D=2+4\gamma\log8$, $\tau=e^{-D}/(32K_{3q})$ and
+    $d=\lfloor\log_8 m\rfloor$. Then $\log m\leq2d\log8$ for $m\geq8$.
+\end{proof}
+
+\begin{corollary}[Absence of a ballistic subsequence]
+    \label{cor:weak_link_no_ballistic}
+    \lean{ManyBody.WeakLink.IndependentWeakBonds.ae_signal,
+        ManyBody.WeakLink.IndependentWeakBonds.ae_no_ballistic}
+    \leanok
+    \uses{def:weak_link_disorder, def:weak_link_uniform}
+    Fix $q,r\in\N$. For some deterministic $\tau>0$, almost surely, for all
+    sufficiently large $m$ and all $a+m\leq m^q$,
+    \begin{align*}
+        \mathcal S(a,a+m;\tau m\log m,m^{-r}).
+    \end{align*}
+    Almost surely for every $C>0$ and every $r\in\N$ the same conclusion
+    holds with time $Cm$. For $q=1$ this rules out order-one signals along
+    any ballistic subsequence from column zero. This addresses the question
+    for independent bonds with $\Pr(J_i\leq u)\sim cu$ in
+    \cite[following Equation~(78)]{Baldwin2023Disordered}, for the evolutions
+    in Definition~\ref{def:weak_link_evolution}.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:weak_link_ae_bounds, lem:weak_link_uniform_signal}
+    Take $\gamma=r+1$ and evaluate the exponential at $\tau m\log m$.
+    Intersect the probability-one events over $r$. For each $C$, eventually
+    $C\leq\tau\log m$.
+\end{proof}
