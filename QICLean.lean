@@ -1604,6 +1604,7 @@ public import QICLean.ManyBody.ChargeTransport.TorusConnected
 public import QICLean.ManyBody.ChargeTransport.TorusGapped
 public import QICLean.ManyBody.ChargeTransport.Transport
 public import QICLean.ManyBody.Dynamics.BoundedDegreeImaginaryTime
+public import QICLean.ManyBody.Dynamics.BoxVelocity
 public import QICLean.ManyBody.Dynamics.ChannelWord.ComponentOscillation
 public import QICLean.ManyBody.Dynamics.ChannelWord.ExponentialShells
 public import QICLean.ManyBody.Dynamics.ChannelWord.GroundVectors
