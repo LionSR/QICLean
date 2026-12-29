@@ -518,3 +518,83 @@ keeps the public dimension fixed here. The intermediate unitaries
 can depend on $N$ and the step number, and the private dimension in
 Theorem~\ref{thm:query_transducer} can already be exponential in the
 number of bits. Only calls to the oracle are counted.
+
+\subsection{The cost of an ordinary bit oracle}
+
+\begin{definition}[A circuit upper bound]
+    \label{def:query_upper}
+    \lean{QuantumCircuit.QueryUpperBound, QuantumCircuit.Oracle.workspace,
+        QuantumCircuit.Oracle.wires}
+    \leanok
+    \uses{def:parity_degree, def:circuits_oracle}
+    Write $Q_\delta(f)\leq Q$ if a circuit making at most $Q$ XOR calls
+    has a fixed initial density matrix $\rho$, a fixed Hermitian
+    contraction $A$, and, on each string $b$, acts unitarily by $V_b$
+    with $|\operatorname{tr}(V_b\rho V_b^\dagger A)-f(b)|\leq\delta$.
+    The two-site realization below uses a work site and an address
+    with a one-qubit answer. Free operations may cover both sites.
+\end{definition}
+
+\begin{lemma}[Comparison of costs]
+    \label{lem:query_comparison}
+    \lean{QuantumCircuit.QueryUpperBound.approx, QuantumCircuit.QueryLowerBound.le,
+        QuantumCircuit.Readout.query}
+    \leanok
+    \uses{def:query_upper, def:parity_local}
+    The upper bound persists on increasing $Q$ and replacing $f$ by
+    $g$ at an extra cost $\|g-f\|_\infty$ in error.
+    A bounded real readout on $D$ has $Q_0(f)\leq |D|$.
+    If $f$ has query lower bound $L$ in Definition~\ref{def:parity_local}
+    then $L\leq Q$ whenever $Q_\delta(f)\leq Q$ and $\delta<1$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:parity_cancel, thm:parity_readout}
+    Use the triangle inequality, the parallel readout circuit, and the
+    lower bound with the same observable on every path. The XOR entries
+    have degree at most one.
+\end{proof}
+
+\begin{theorem}[Implementing a phase word]
+    \label{thm:query_xor}
+    \lean{QuantumCircuit.Oracle.PhaseWord.compile,
+        QuantumCircuit.Oracle.Witness.block_encoding}
+    \leanok
+    \uses{def:phase_word, def:query_upper, def:query_witness}
+    Assume a nonempty address set. Any $N$-query phase word $W_b$
+    admits an XOR circuit using at most $N$ calls, with unitary action
+    $V_b$ and a fixed isometry $B$ such that $V_bB=BW_b$.
+    In particular a witness of cost $C$ for $D_U$ gives, for every
+    $N\geq 1$, an XOR circuit and fixed isometries $J,K$ with
+    $\|K^\dagger V_b J-U_b\|\leq 2C/(N+C)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:circuits_layer_single, thm:circuits_composition,
+        lem:exists_unitary_mul_eq_of_gram_eq, thm:query_transducer, thm:query_reuse}
+    Retain the work label $p$. Append address $a(p)$ with answer
+    $(|0\rangle-|1\rangle)/\sqrt{2}$, using a fixed address and
+    $(|0\rangle+|1\rangle)/\sqrt{2}$ instead when $a(p)=\bot$.
+    The XOR then supplies the desired phase. Extend each fixed
+    intermediate unitary from the image of this isometry by the
+    Gram criterion and compose. Apply the construction to the word
+    of Theorem~\ref{thm:query_reuse}.
+\end{proof}
+
+\begin{theorem}[A measured circuit from a witness]
+    \label{thm:query_measured}
+    \lean{QuantumCircuit.Oracle.Witness.query}
+    \leanok
+    \uses{def:query_upper, def:query_witness}
+    Let $I\ne\varnothing$, $\rho$ be any density matrix and $A$ any
+    Hermitian contraction. Given a witness of cost $C$ for $D_U$,
+    the response $f(b)=\operatorname{tr}(\rho U_b^\dagger A U_b)$
+    has $Q_{4C/(N+C)}(f)\leq N$ for each integer $N\geq 1$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:query_xor, lem:phase_word_unitary, thm:uniform_husimi}
+    Use input $J\rho J^\dagger$ and observable $K A K^\dagger$,
+    assigning zero on the orthogonal complement of the output code.
+    This measures the unconditioned mean
+    $\operatorname{tr}(\rho M_b^\dagger A M_b)$ for $M_b=K^\dagger V_b J$.
+    Since $M_b$ and $U_b$ are contractions, the error is at most
+    $\|M_b^\dagger A M_b-U_b^\dagger A U_b\|\leq 2\|M_b-U_b\|$.
+\end{proof}
