@@ -251,11 +251,12 @@ private theorem Bounded.horizontal_le (hG : G.Bounded n d h r) {e : Edge n d}
 
 private theorem Bounded.columns (hG : G.Bounded n d h r)
     (hh : 0 ≤ h) (hr : 0 < r) (hw : 0 < w) (a : ℕ) :
-    (windows n d hw a).ColumnBounds (G.graph n d) a 2 (2 * r) (10 * w * h) (2 * r) := by
+    (windows n d hw a).ColumnBounds (G.graph n d) 2 (2 * r) (10 * w * h) (2 * r) := by
   constructor
   · intro i
     exact (mem_core (hw := hw)).mpr ⟨rfl, by omega, by omega⟩
-  · intro i; rfl
+  · exact fun _ _ he ↦ congrArg (fun j : ℕ ↦ (j : ℝ) - a) he
+  · exact Window.EdgeBound.column (G.graph n d) a
   · intro i z hz
     exact congrArg Fin.val ((mem_shell (hw := hw)).mp hz).1
   · intro i e he _ hy _ hz
@@ -321,7 +322,10 @@ theorem Bounded.comm_le (hG : G.Bounded n d h r) (hh : 0 ≤ h) (hr : 0 < r)
   have hB : B ∈ supportedOperators X ((windows n d hw a).core i) := by
     refine supportedOperators_mono ?_ hb
     exact fun z hz ↦ (mem_core (hw := hw)).mpr (Finset.mem_filter.mp hz).2
-  refine ((hG.columns hh hr hw a).comm_le (by positivity) hu ht ha hB).trans ?_
+  have hA (z) (hz : z ∈ left (G.graph n d).col (a + 1)) :
+      (windows n d hw a).level z ≤ 0 :=
+    sub_nonpos.mpr (Nat.cast_le.mpr (Nat.le_of_lt_succ (Finset.mem_filter.mp hz).2))
+  refine ((hG.columns hh hr hw a).comm_le (by positivity) hu ht ha hA hB).trans ?_
   change 2 * ‖A‖ * ‖B‖ * Real.exp
     ((18 * (3 / (w : ℝ)) * (2 * r) + 15 * (10 * w * h) +
       8 * (2 + 1) * Real.exp (-(w / 2 : ℝ)) * (2 * r)) * t - (i.1.val - (a : ℝ))) ≤ _

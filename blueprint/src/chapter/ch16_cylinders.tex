@@ -117,7 +117,8 @@ distance used for the protocol.
 
 \begin{theorem}[Light cone from accessible strength]
     \label{thm:cylinder_comm}
-    \lean{ManyBody.WeakLink.Fibre.Scale.comm_le,
+    \lean{ManyBody.WeakLink.Fibre.Scale.comm_le_level, ManyBody.WeakLink.Fibre.Scale.comm_le,
+        ManyBody.WeakLink.Fibre.Regular.incident, ManyBody.WeakLink.Fibre.Regular.comm_le_level,
         ManyBody.WeakLink.Fibre.Regular.comm_le_speed}
     \leanok
     \uses{def:cylinder_regular, def:weak_link_schedule}
@@ -132,11 +133,16 @@ distance used for the protocol.
         c_w&=36\log(2C+1)Dr/w+30L+8(C+1)Ae^{-w/2}Dr .
     \end{align*}
     Under regularity the rate $Kv$ suffices for a one-site receiver.
+    The strength incident at any site on row $z$ is at most $Dr+2h_z$.
+    Both propagation estimates also hold with $x-a$ replaced by
+    $\ell(x)$ for any column potential varying by at most one per step,
+    provided $P$ is supported where $\ell\leq0$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:window_columns, thm:cylinder_ball}
     Choose cores of radius $w$, enlarged supports of radius $2w$ and
-    $\gamma=2\log(2C+1)/w$. The gauge coordinate is
+    $\gamma=2\log(2C+1)/w$. Use the given column potential,
+    in particular $\ell(x)=x-a$ for the one-sided bound. The gauge coordinate is
     $(\rho-w)_+$ in the chosen column and $w+1$ elsewhere.
     The cover costs $C$, internal strength per site is at most $Dr$,
     and at most $2L$ leaves longitudinally. Bound transverse boundary
@@ -374,8 +380,8 @@ measure just one site.
     The echo is $W^\dagger P_{m-1}(b)\cdots P_0(b)W$.
 \end{definition}
 
-\begin{lemma}[Preparing the probes]
-    \label{lem:cylinder_probes}
+\begin{theorem}[Preparing the probes]
+    \label{thm:cylinder_probes}
     \lean{ManyBody.WeakLink.LayeredGraph.Copies.extend,
         ManyBody.WeakLink.Fibre.fanout_segment, ManyBody.WeakLink.Fibre.transverse_edge}
     \leanok
@@ -387,7 +393,7 @@ measure just one site.
     of transverse depth at most $k$ from $y$, at extra cost $k\pi/(4r)$.
     If there are at least two rows, every site has an incident edge
     of strength $r$.
-\end{lemma}
+\end{theorem}
 \begin{proof}\leanok
     \uses{thm:cooperative_simulate, thm:cylinder_ball}
     Coherent copying returns the auxiliaries to readiness, so the

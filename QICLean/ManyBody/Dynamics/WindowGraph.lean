@@ -25,7 +25,8 @@ where the test constraints give an exponentially small multiplier.
 * `ColumnBounds.budget` reduces an operator-valued condition to scalar sums.
 * `ColumnBounds.comm_le` gives the resulting light cone.
 * `full_width` handles narrower systems via cut capacities.
-* `incident` uses the total budget incident on one vertex.
+* `incident_level` uses only the total budget incident on one vertex
+  with any real potential varying by at most one on each edge.
 -/
 
 @[expose] public section
@@ -42,15 +43,40 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
 
 local notation "Op" => Matrix (Config X) (Config X) ℂ
 
+/-- A real potential that changes by at most one on every edge.
+A distance from any set is an example, in either orientation. -/
+def EdgeBound (G : LayeredGraph V E) (L : V → ℝ) : Prop :=
+  ∀ e, ∀ x ∈ G.pair e, ∀ y ∈ G.pair e, L x - L y ≤ 1
+
+omit [Fintype V] [Fintype E] in
+/-- It suffices to check the two endpoints of each edge. -/
+theorem EdgeBound.of_endpoints {L : V → ℝ}
+    (h : ∀ e, |L (G.src e) - L (G.dst e)| ≤ 1) : EdgeBound G L := by
+  intro e x hx y hy
+  have he := abs_le.mp (h e)
+  simp only [LayeredGraph.pair, Finset.mem_insert, Finset.mem_singleton] at hx hy
+  rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> linarith
+
+omit [Fintype V] [Fintype E] in
+/-- In particular one can measure propagation relative to a column. -/
+theorem EdgeBound.column (G : LayeredGraph V E) (a : ℕ) :
+    EdgeBound G (fun x ↦ (G.col x : ℝ) - a) := by
+  refine .of_endpoints fun e ↦ ?_
+  rw [sub_sub_sub_cancel_right, abs_sub_comm,
+    abs_of_nonneg (sub_nonneg.mpr (Nat.cast_le.mpr (G.order e)))]
+  exact sub_le_iff_le_add'.mpr (by exact_mod_cast G.range e)
+
 /-- A window per vertex in its own column. Inside, the total strength
 incident on any one site is at most D. Across the boundary, the sums
 on longitudinal and transverse edges are bounded by M and R. -/
-structure ColumnBounds (W : Window V V) (G : LayeredGraph V E) (a : ℕ)
+structure ColumnBounds (W : Window V V) (G : LayeredGraph V E)
     (C D M R : ℝ) : Prop where
   /-- One core centered at each site. -/
   center : ∀ i, i ∈ W.core i
-  /-- Measure propagation from column a. -/
-  position : ∀ i, W.level i = (G.col i : ℝ) - a
+  /-- Use one level per column. -/
+  position : ∀ x y, G.col x = G.col y → W.level x = W.level y
+  /-- Adjacent columns change the potential by at most one. -/
+  variation : EdgeBound G W.level
   /-- The enlarged support is in a single column. -/
   column : ∀ i, ∀ z ∈ W.shell i, G.col z = G.col i
   /-- An internal edge changes the radius by at most one step. -/
@@ -74,22 +100,19 @@ variable {H A B : Matrix (Config X) (Config X) ℂ}
 
 private theorem cross_pair (he : e ∈ crossingTerms G.pair (W.shell i)) :
     ∃ x y, G.pair e = {x, y} ∧ x ∈ W.shell i ∧ y ∉ W.shell i ∧
-      G.col x ≤ G.col y + 1 ∧
       (G.col (G.src e) = G.col (G.dst e) → G.col x = G.col y) := by
-  have ho := G.order e
-  have hr := G.range e
   rw [mem_crossingTerms] at he
   by_cases hx : G.src e ∈ W.shell i
-  · refine ⟨_, _, rfl, hx, ?_, by omega, id⟩
+  · refine ⟨_, _, rfl, hx, ?_, id⟩
     obtain ⟨z, hz, hn⟩ := he.2
     simp only [LayeredGraph.pair, Finset.mem_insert, Finset.mem_singleton] at hz
     grind
-  refine ⟨G.dst e, G.src e, Finset.pair_comm _ _, ?_, hx, hr, Eq.symm⟩
+  refine ⟨G.dst e, G.src e, Finset.pair_comm _ _, ?_, hx, Eq.symm⟩
   obtain ⟨z, hz, hn⟩ := he.1
   simp only [LayeredGraph.pair, Finset.mem_insert, Finset.mem_singleton] at hz
   grind
 
-private theorem ColumnBounds.nonneg (h : W.ColumnBounds G a C D M R) (i : V) : 0 ≤ C := by
+private theorem ColumnBounds.nonneg (h : W.ColumnBounds G C D M R) (i : V) : 0 ≤ C := by
   obtain ⟨_, _, hc⟩ := h.cover i
   exact (Finset.sum_nonneg fun _ _ ↦ (Real.exp_pos _).le).trans hc
 
@@ -97,31 +120,31 @@ variable [Nonempty V]
 
 omit [Fintype E] in
 private theorem direct (hC : ∀ j, j ∈ W.core j)
-    (hP : ∀ j, W.level j = (G.col j : ℝ) - a)
-    (hp : G.pair e = {x, y}) (hx : G.col x = G.col i) (hxy : G.col x ≤ G.col y + 1)
+    (hP : EdgeBound G W.level)
+    (hp : G.pair e = {x, y}) (hx : W.level x = W.level i)
     (hf : H ∈ supportedOperators X (G.pair e)) (hn : ‖H‖ ≤ G.weight e)
     (hB : W.Test i s B) (A : Op) :
     Real.exp (W.level i) * ‖commError H H A B‖ ≤ 15 * G.weight e * W.gauge A := by
   have hg := G.nonneg e
   have h₀ : W.Covered i ∅ 0 := ⟨∅, by simp, by simp⟩
   have hm := (h₀.add_site (hC y)).add_site (hC x)
-  have hx' : W.level i - W.level x = 0 := by rw [hP, hP, hx]; ring
+  have hx' : W.level i - W.level x = 0 := sub_eq_zero.mpr hx.symm
   have hy' : W.level i - W.level y ≤ 1 := by
-    rw [hP, hP, ← hx, sub_sub_sub_cancel_right]
-    exact sub_le_iff_le_add'.mpr (by exact_mod_cast hxy)
+    rw [← hx]
+    exact hP e x (by simp [hp]) y (by simp [hp])
   rw [show insert y ∅ = ({y} : Finset V) by simp, ← hp, hx', Real.exp_zero] at hm
   refine (hB.interaction_le hf hm A).trans (mul_le_mul (mul_le_mul ?_ hn (norm_nonneg _)
     (by positivity)) le_rfl (W.gauge_nonneg _) (by positivity))
   linarith only [Real.exp_le_exp.mpr hy', Real.exp_one_lt_d9]
 
-private theorem ColumnBounds.edge (h : W.ColumnBounds G a C D M R)
+private theorem ColumnBounds.edge (h : W.ColumnBounds G C D M R)
     (he : e ∈ crossingTerms G.pair (W.shell i)) (hf : H ∈ supportedOperators X (G.pair e))
     (hn : ‖H‖ ≤ G.weight e) (ht : s ≤ (W.width / 2 : ℝ)) (hB : W.Test i s B) (A : Op) :
     let same := G.col (G.src e) = G.col (G.dst e)
     let k := if same then 8 * (C + 1) * Real.exp (-(W.width / 2 : ℝ)) else (15 : ℝ)
     Real.exp (W.level i) * ‖commError H (if same then 0 else H) A B‖ ≤
       k * G.weight e * W.gauge A := by
-  obtain ⟨x, y, hp, hx, hy, hxy, hv⟩ := cross_pair he
+  obtain ⟨x, y, hp, hx, hy, hv⟩ := cross_pair he
   have hc := h.nonneg i
   have hg := G.nonneg e
   dsimp only
@@ -136,7 +159,7 @@ private theorem ColumnBounds.edge (h : W.ColumnBounds G a C D M R)
     have hm := (h.cover i).add_site (h.center y)
     have hb := hB.edge_le hf h₂ h₁ (Finset.subset_insert _ _) hm (by positivity) A
     have he' : W.level i - W.level y = 0 := by
-      rw [h.position, h.position, ← hv hh, h.column i x hx]; ring
+      exact sub_eq_zero.mpr (h.position i y ((h.column i x hx).symm.trans (hv hh)))
     have hr : min 1 (2 * Real.exp (s - W.radius i x)) ≤ 2 * Real.exp (-(W.width / 2 : ℝ)) := by
       have hp' := h.radial i e hh y (by simp [hp]) x (by simp [hp])
       have hy' : W.width ≤ W.radius i x := by
@@ -152,10 +175,10 @@ private theorem ColumnBounds.edge (h : W.ColumnBounds G a C D M R)
     refine hb.trans (mul_le_mul (mul_le_mul ?_ hn (norm_nonneg _) (by positivity))
       le_rfl (W.gauge_nonneg _) (by positivity))
     exact (mul_le_mul_of_nonneg_left hr (by positivity : 0 ≤ 4 * (C + 1))).trans_eq (by ring)
-  exact direct h.center h.position hp (h.column i x hx) hxy hf hn hB A
+  exact direct h.center h.variation hp (h.position _ _ (h.column i x hx)) hf hn hB A
 
 omit [Nonempty V] in
-private theorem ColumnBounds.mass (h : W.ColumnBounds G a C D M R) (i : V) :
+private theorem ColumnBounds.mass (h : W.ColumnBounds G C D M R) (i : V) :
     let cost := fun e ↦ if G.col (G.src e) = G.col (G.dst e)
       then 8 * (C + 1) * Real.exp (-(W.width / 2 : ℝ)) else 15
     ∑ e ∈ crossingTerms G.pair (W.shell i), cost e * G.weight e ≤
@@ -170,7 +193,7 @@ private theorem ColumnBounds.mass (h : W.ColumnBounds G a C D M R) (i : V) :
   by_cases he : G.col (G.src e) = G.col (G.dst e) <;> simp [he]
 
 omit [Nonempty V] in
-private theorem ColumnBounds.localRate (h : W.ColumnBounds G a C D M R)
+private theorem ColumnBounds.localRate (h : W.ColumnBounds G C D M R)
     (i : V) (Φ : Interaction X G.pair) (hΦ : ∀ e, ‖Φ.term e‖ ≤ G.weight e) :
     LocalRate (W.radius i) (6 * D) (Φ.partialHamiltonian (insideTerms G.pair (W.shell i))) := by
   refine LocalRate.of_sum _ G.pair Φ.term (fun e _ ↦ Φ.mem e) ?_ ?_
@@ -188,7 +211,7 @@ private theorem ColumnBounds.localRate (h : W.ColumnBounds G a C D M R)
 /-- The longitudinal term needs only the two endpoints of each edge.
 Within a column the test is small near the rim. The cover cost enters
 only multiplied by this suppression factor. -/
-theorem ColumnBounds.budget (h : W.ColumnBounds G a C D M R) (hH : G.Allowed H) :
+theorem ColumnBounds.budget (h : W.ColumnBounds G C D M R) (hH : G.Allowed H) :
     W.Budget (6 * D) (15 * M +
       8 * (C + 1) * Real.exp (-(W.width / 2 : ℝ)) * R) H := by
   refine ⟨hH.hermitian, fun i ↦ ?_⟩
@@ -229,14 +252,14 @@ theorem ColumnBounds.budget (h : W.ColumnBounds G a C D M R) (hH : G.Allowed H) 
 
 /-- Propagation in a layered graph from local incident strengths and
 the two boundary sums of the chosen windows. No dimension factor occurs. -/
-theorem ColumnBounds.comm_le (h : W.ColumnBounds G a C D M R) (hd : 0 < D)
+theorem ColumnBounds.comm_le (h : W.ColumnBounds G C D M R) (hd : 0 < D)
     {U : ℝ → Op} (hu : PulseControl G.Allowed T U) (ht : t ∈ Icc (0 : ℝ) T)
-    (ha : A ∈ supportedOperators X (left G.col (a + 1)))
+    {S : Finset V} (ha : A ∈ supportedOperators X S) (hs : ∀ z ∈ S, W.level z ≤ 0)
     (hb : B ∈ supportedOperators X (W.core i)) :
     let rate := 18 * W.penalty * D + 15 * M +
       8 * (C + 1) * Real.exp (-(W.width / 2 : ℝ)) * R
     ‖evolve U A t * B - B * evolve U A t‖ ≤ 2 * ‖A‖ * ‖B‖ *
-      Real.exp (rate * t - ((G.col i : ℝ) - a)) := by
+      Real.exp (rate * t - W.level i) := by
   have hw : W.Spare := fun j ↦ ⟨C, h.cover j, h.spare⟩
   have hA (j : V) (hj : 0 < W.level j) :
       A ∈ supportedOperators X (W.shell j)ᶜ := by
@@ -244,13 +267,9 @@ theorem ColumnBounds.comm_le (h : W.ColumnBounds G a C D M R) (hd : 0 < D)
     intro z hz
     apply Finset.mem_compl.mpr
     intro hz'
-    have hlt : G.col z < a + 1 := (Finset.mem_filter.mp hz).2
-    rw [h.position] at hj
-    rw [h.column j _ hz'] at hlt
-    exact (not_le_of_gt (sub_pos.mp hj)) (Nat.cast_le.mpr (Nat.le_of_lt_succ hlt))
+    exact hj.not_ge ((h.position z j (h.column j _ hz')) ▸ hs z hz)
   refine (control_comm_le hw (by positivity : 0 < 6 * D) ht hu
     (fun _ hH ↦ h.budget hH) hA hb).trans_eq ?_
-  rw [h.position]
   congr 2
   ring
 
@@ -288,13 +307,14 @@ theorem full_width {J : ℝ} (hj : 0 < J)
 /-- A bound using just the total strength incident to any one site.
 It can be used when even the smallest transverse window has too
 many sites for a useful estimate of its boundary. -/
-theorem incident (hm : 0 < M) (h : ∀ i, ∑ e with i ∈ G.pair e, G.weight e ≤ M)
+theorem incident_level {L : V → ℝ} (hl : EdgeBound G L)
+    (hm : 0 < M) (h : ∀ i, ∑ e with i ∈ G.pair e, G.weight e ≤ M)
     {U : ℝ → Op} (hu : PulseControl G.Allowed T U) (ht : t ∈ Icc (0 : ℝ) T)
-    (ha : A ∈ supportedOperators X (left G.col (a + 1)))
+    {S : Finset V} (ha : A ∈ supportedOperators X S) (hS : ∀ z ∈ S, L z ≤ 0)
     (hb : B ∈ supportedOperators X {i}) :
     ‖evolve U A t * B - B * evolve U A t‖ ≤ 2 * ‖A‖ * ‖B‖ *
-      Real.exp (16 * M * t - ((G.col i : ℝ) - a)) := by
-  let W : Window V V := ⟨1, by decide, 2, by norm_num, fun i ↦ (G.col i : ℝ) - a,
+      Real.exp (16 * M * t - L i) := by
+  let W : Window V V := ⟨1, by decide, 2, by norm_num, L,
     fun i z ↦ if z = i then 0 else 2⟩
   have hc (i : V) : W.core i = {i} := by
     ext z
@@ -314,9 +334,7 @@ theorem incident (hm : 0 < M) (h : ∀ i, ∑ e with i ∈ G.pair e, G.weight e 
     rw [hs]
     refine supportedOperators_mono (Finset.subset_compl_comm.mp ?_) ha
     rw [Finset.singleton_subset_iff, Finset.mem_compl]
-    change (0 : ℝ) < (G.col j : ℝ) - a at hj
-    have := Nat.cast_lt.mp (sub_pos.mp hj)
-    simp [left, this]
+    exact fun h ↦ hj.not_ge (hS j h)
   have hh (H : Op) (hH : G.Allowed H) : W.Budget (M / 6) (15 * M) H := by
     refine ⟨hH.hermitian, fun j ↦ ?_⟩
     obtain ⟨F, rfl, hf⟩ := hH
@@ -347,18 +365,28 @@ theorem incident (hm : 0 < M) (h : ∀ i, ∑ e with i ∈ G.pair e, G.weight e 
     rw [Finset.mul_sum, Finset.mul_sum, Finset.sum_mul]
     refine Finset.sum_le_sum fun e he ↦ ?_
     have hj := (Finset.mem_filter.mp he).2
-    have hu : ∃ y, G.pair e = {j, y} ∧ G.col j ≤ G.col y + 1 := by
+    have hu : ∃ y, G.pair e = {j, y} := by
       simp only [LayeredGraph.pair, Finset.mem_insert, Finset.mem_singleton] at hj
       rcases hj with rfl | rfl
-      · exact ⟨_, rfl, (G.order e).trans (Nat.le_succ _)⟩
-      exact ⟨_, Finset.pair_comm _ _, G.range e⟩
-    obtain ⟨y,hp,hy⟩ := hu
-    exact direct (fun z ↦ by simp [hc]) (a := a) (fun _ ↦ rfl) hp rfl hy
+      · exact ⟨_, rfl⟩
+      exact ⟨_, Finset.pair_comm _ _⟩
+    obtain ⟨y,hp⟩ := hu
+    exact direct (W := W) (fun z ↦ by simp [hc]) hl hp rfl
       (hf e).2.1 (hf e).2.2 hB A
   refine (control_comm_le hw (by positivity : 0 < M / 6) ht hu hh hA
     (show B ∈ supportedOperators X (W.core i) by rwa [hc])).trans_eq ?_
   simp only [W]
   congr 2
   ring
+
+/-- A one-sided column bound using only the incident strength. -/
+theorem incident (hm : 0 < M) (h : ∀ i, ∑ e with i ∈ G.pair e, G.weight e ≤ M)
+    {U : ℝ → Op} (hu : PulseControl G.Allowed T U) (ht : t ∈ Icc (0 : ℝ) T)
+    (ha : A ∈ supportedOperators X (left G.col (a + 1)))
+    (hb : B ∈ supportedOperators X {i}) :
+    ‖evolve U A t * B - B * evolve U A t‖ ≤ 2 * ‖A‖ * ‖B‖ *
+      Real.exp (16 * M * t - ((G.col i : ℝ) - a)) := by
+  exact incident_level (.column G a) hm h hu ht ha (fun _ hz ↦
+    sub_nonpos.mpr (Nat.cast_le.mpr (Nat.le_of_lt_succ (Finset.mem_filter.mp hz).2))) hb
 
 end ManyBody.WeakLink.Window

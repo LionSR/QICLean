@@ -249,11 +249,12 @@ at any time.
 
 \begin{definition}[Column estimates]
     \label{def:window_columns}
-    \lean{ManyBody.WeakLink.Window.ColumnBounds}
+    \lean{ManyBody.WeakLink.Window.EdgeBound, ManyBody.WeakLink.Window.ColumnBounds}
     \leanok
     \uses{def:cooperative_graph, def:window_cover}
     Use a window at each site $i$ of a layered graph, with $i\in C_i$,
-    $D_i$ in column $p(i)$ and $\ell_i=p(i)-a$. On each edge within
+    $D_i$ in column $p(i)$ and a level $\ell_i$ constant on each column
+    and varying by at most one along every edge. On each edge within
     a column the radius $p_i$ changes by at most one. Let $C$ bound the
     cost of covering each $D_i$, with $2C<e^{\gamma w/2}$. In each $D_i$
     the internal edges incident to any one vertex have total strength
@@ -264,20 +265,23 @@ at any time.
 
 \begin{theorem}[Light cone from four spatial estimates]
     \label{thm:window_columns}
-    \lean{ManyBody.WeakLink.Window.ColumnBounds.budget,
+    \lean{ManyBody.WeakLink.Window.EdgeBound.of_endpoints,
+        ManyBody.WeakLink.Window.EdgeBound.column, ManyBody.WeakLink.Window.ColumnBounds.budget,
         ManyBody.WeakLink.Window.ColumnBounds.comm_le, ManyBody.WeakLink.Window.full_width,
-        ManyBody.WeakLink.Window.incident}
+        ManyBody.WeakLink.Window.incident_level, ManyBody.WeakLink.Window.incident}
     \leanok
     \uses{def:window_columns, def:window_rates, def:weak_link_schedule}
     The instantaneous budgets are $(6D,L)$, where
     \begin{align*}
         L=15M+8(C+1)e^{-w/2}R_{\partial}.
     \end{align*}
-    For $D>0$, a sender supported in columns up to $a$ and a receiver
+    For $D>0$, a sender supported where $\ell\leq0$ and a receiver
     in $C_i$, the normalized commutator at time $t$ is bounded by
     $\exp((18\gamma D+L)t-\ell_i)$. For a single-site receiver one can
-    also use rate $16eJ$ if the intervening cuts each have capacity
-    at most $J>0$, or rate $16S$ if at most $S>0$ is incident on any site.
+    use rate $16S$ if at most $S>0$ is incident on any site. In that case
+    $\ell$ need only vary by at most one between the endpoints of each edge.
+    With $\ell_i=p(i)-a$ and a single-site receiver one can instead
+    use rate $16eJ$ if the intervening cuts each have capacity at most $J>0$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:window_rates, lem:window_edge, thm:window_dynamics,

@@ -254,7 +254,8 @@ theorem connects_segment {b : ℕ} (hab : a ≤ b) (hbn : b ≤ n)
   have hc (i : ℕ) (hi : i ∈ Finset.Ioc a b) :
       (F.graph n hg hr).capacity i = F.mass h y k := by
     have hi' : i ∈ Finset.Ioc 0 n := Finset.mem_Ioc.mpr
-      ⟨lt_of_le_of_lt (Nat.zero_le _) (Finset.mem_Ioc.mp hi).1, (Finset.mem_Ioc.mp hi).2.trans hbn⟩
+      ⟨lt_of_le_of_lt (Nat.zero_le _) (Finset.mem_Ioc.mp hi).1,
+        (Finset.mem_Ioc.mp hi).2.trans hbn⟩
     rw [F.capacity hg hr hi', mass, Finset.sum_filter]
   have hv (i : ℕ) (hi : i ∈ Finset.Icc a b) : (F.graph n hg hr).col (line n y i) = i :=
     min_eq_left ((Finset.mem_Icc.mp hi).2.trans hbn)
@@ -336,20 +337,20 @@ theorem mem_ball {y z : Y} : z ∈ F.ball y w ↔ F.radius y z ≤ w := by
 private def distance (F : Fibre Y E) (w : ℕ) (x z : Vertex Y n) : ℕ :=
   if z.1 = x.1 then F.radius x.2 z.2 - w else w + 1
 
-private noncomputable def windows (F : Fibre Y E) (n a C : ℕ) (hw : 0 < w) :
-    Window (Vertex Y n) (Vertex Y n) where
+private noncomputable def windows (F : Fibre Y E) (n : ℕ) (ℓ : Fin (n + 1) → ℝ) (C : ℕ)
+    (hw : 0 < w) : Window (Vertex Y n) (Vertex Y n) where
   width := w
   pos := hw
   penalty := 2 * Real.log (2 * C + 1) / w
   nonneg := div_nonneg (mul_nonneg (by norm_num) (Real.log_nonneg (by simp))) (by positivity)
-  level x := (x.1.val : ℝ) - a
+  level x := ℓ x.1
   radius := F.distance w
 
-variable {hw : 0 < w} {x z : Vertex Y n}
+variable {hw : 0 < w} {x z : Vertex Y n} {ℓ : Fin (n + 1) → ℝ}
 
 omit [Fintype E] [DecidableEq Y] in
 private theorem mem_core :
-    z ∈ (F.windows n a C hw).core x ↔ z.1 = x.1 ∧ z.2 ∈ F.ball x.2 w := by
+    z ∈ (F.windows n ℓ C hw).core x ↔ z.1 = x.1 ∧ z.2 ∈ F.ball x.2 w := by
   rw [Window.core, left, Finset.mem_filter, and_iff_right (Finset.mem_univ _),
     windows, mem_ball]
   simp only [distance]
@@ -358,7 +359,7 @@ private theorem mem_core :
 
 omit [Fintype E] [DecidableEq Y] in
 private theorem mem_shell :
-    z ∈ (F.windows n a C hw).shell x ↔ z.1 = x.1 ∧ z.2 ∈ F.ball x.2 (2 * w) := by
+    z ∈ (F.windows n ℓ C hw).shell x ↔ z.1 = x.1 ∧ z.2 ∈ F.ball x.2 (2 * w) := by
   rw [Window.shell, left, Finset.mem_filter, and_iff_right (Finset.mem_univ _),
     windows, mem_ball]
   simp only [distance]
@@ -367,7 +368,7 @@ private theorem mem_shell :
 
 omit [Fintype E] in
 private theorem Scale.shell_cover (g : F.Scale w A C) (x : Vertex Y n) :
-    (F.windows n a C hw).Covered x ((F.windows n a C hw).shell x) C := by
+    (F.windows n ℓ C hw).Covered x ((F.windows n ℓ C hw).shell x) C := by
   obtain ⟨s, hs, hc⟩ := g.cover x.2
   let t := ({x.1} : Finset (Fin (n + 1))) ×ˢ s
   refine ⟨t, ?_, ?_⟩
@@ -458,11 +459,12 @@ private theorem sum_touch (F : Fibre Y E) (hh : ∀ y, 0 ≤ h y) (hr : 0 < r)
   rw [ite_eq_left hm]
 
 private theorem Scale.columns (g : F.Scale w A C) (gd : ∀ y, (F.incident y).card ≤ D)
-    (n a : ℕ) (hw : 0 < w) (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) {L : ℝ}
+    (hw : 0 < w) (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) {L : ℝ}
+    (hl : Window.EdgeBound (F.graph n hh hr) (fun z ↦ ℓ z.1))
     (hm : ∀ y, ∑ z ∈ F.ball y (2 * w), h z ≤ L) :
-    (F.windows n a C hw).ColumnBounds (F.graph n hh hr) a C (D * r) (2 * L)
+    (F.windows n ℓ C hw).ColumnBounds (F.graph n hh hr) C (D * r) (2 * L)
       (A * (D * r)) := by
-  let W := F.windows n a C hw
+  let W := F.windows n ℓ C hw
   let G := F.graph n hh hr
   have hs (i : Vertex Y n) :
       W.shell i = ({i.1} : Finset _) ×ˢ F.ball i.2 (2 * w) := by
@@ -477,7 +479,8 @@ private theorem Scale.columns (g : F.Scale w A C) (gd : ∀ y, (F.incident y).ca
   constructor
   · intro i
     exact mem_core.mpr ⟨rfl, mem_ball.mpr (by simp [F.center])⟩
-  · intro i; rfl
+  · exact fun x y he ↦ congrArg ℓ (Fin.ext he)
+  · exact hl
   · intro i z hz
     exact congrArg Fin.val (mem_shell.mp hz).1
   · rintro i (⟨x,y⟩ | ⟨x,e⟩) he z hz u hu
@@ -601,6 +604,27 @@ variable [Nonempty Y]
 
 /-- Propagation bound charging only the largest total longitudinal
 strength in a single ball of radius 2w, at transverse cost O(r/w). -/
+theorem Scale.comm_le_level (g : F.Scale w A C) (hd : 0 < D) (gd : ∀ y, (F.incident y).card ≤ D)
+    (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) (hw : 0 < w) {L : ℝ}
+    (hm : ∀ y, ∑ z ∈ F.ball y (2 * w), h z ≤ L)
+    (hu : PulseControl (F.graph n hh hr).Allowed T U) (ht : t ∈ Icc (0 : ℝ) T)
+    (hl : Window.EdgeBound (F.graph n hh hr) (fun z ↦ ℓ z.1))
+    {S : Finset (Vertex Y n)} (ha : P ∈ supportedOperators X S) (hs : ∀ z ∈ S, ℓ z.1 ≤ 0)
+    (hb : B ∈ supportedOperators X (F.receiver x w)) :
+    ‖evolve U P t * B - B * evolve U P t‖ ≤ 2 * ‖P‖ * ‖B‖ *
+      Real.exp (windowRate A C D w L r * t - ℓ x.1) := by
+  have hB : B ∈ supportedOperators X ((F.windows n ℓ C hw).core x) := by
+    refine supportedOperators_mono ?_ hb
+    intro z hz
+    rw [receiver, Finset.mem_product, Finset.mem_singleton] at hz
+    exact mem_core.mpr hz
+  refine ((g.columns gd hw hh hr hl hm).comm_le (by positivity) hu ht ha hs hB).trans_eq ?_
+  simp only [windows, windowRate]
+  congr 2
+  ring
+
+/-- Propagation bound charging only the largest total longitudinal
+strength in a single ball of radius 2w, at transverse cost O(r/w). -/
 theorem Scale.comm_le (g : F.Scale w A C) (hd : 0 < D) (gd : ∀ y, (F.incident y).card ≤ D)
     (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) (hw : 0 < w) {L : ℝ}
     (hm : ∀ y, ∑ z ∈ F.ball y (2 * w), h z ≤ L)
@@ -610,18 +634,13 @@ theorem Scale.comm_le (g : F.Scale w A C) (hd : 0 < D) (gd : ∀ y, (F.incident 
     ‖evolve U P t * B - B * evolve U P t‖ ≤ 2 * ‖P‖ * ‖B‖ *
       Real.exp (windowRate A C D w L r * t -
         (x.1.val - (a : ℝ))) := by
-  have hB : B ∈ supportedOperators X ((F.windows n a C hw).core x) := by
-    refine supportedOperators_mono ?_ hb
-    intro z hz
-    rw [receiver, Finset.mem_product, Finset.mem_singleton] at hz
-    exact mem_core.mpr hz
-  refine ((g.columns gd n a hw hh hr hm).comm_le (by positivity) hu ht ha hB).trans_eq ?_
-  simp only [windows, graph, windowRate]
-  congr 2
-  ring
+  exact g.comm_le_level hd gd hh hr hw hm hu ht (ℓ := fun i ↦ (i.val : ℝ) - a)
+    (.column _ a) ha (fun _ hz ↦ sub_nonpos.mpr
+      (Nat.cast_le.mpr (Nat.le_of_lt_succ (Finset.mem_filter.mp hz).2))) hb
 
 omit [Nonempty Y] in
-private theorem Regular.incident (g : F.Regular p D b)
+/-- Total incident strength in terms of the local longitudinal weight. -/
+theorem Regular.incident (g : F.Regular p D b)
     (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) (z : Vertex Y n) :
     ∑ e with z ∈ (F.graph n hh hr).pair e, (F.graph n hh hr).weight e ≤
       D * r + 2 * h z.2 := by
@@ -663,15 +682,16 @@ private theorem rate_bound (h₁ : 1 ≤ b) (h₂ : Real.log (2 * C + 1) ≤ b) 
 noncomputable def factor (p D : ℕ) (b : ℝ) : ℝ :=
   640 * p * D * b + 60
 
-/-- Arbitrary controls and local dimensions, with a sender occupying
-any number of columns on the left and a one-site test on the right. -/
-theorem Regular.comm_le_speed (g : F.Regular p D b)
+/-- Any potential on the columns changing by at most one per step.
+The input can occupy every column of nonpositive potential. -/
+theorem Regular.comm_le_level (g : F.Regular p D b)
     (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) (hp : ∃ y, 0 < h y)
     (hu : PulseControl (F.graph n hh hr).Allowed T U) (ht : t ∈ Icc (0 : ℝ) T)
-    (ha : P ∈ supportedOperators X (left (F.graph n hh hr).col (a + 1)))
+    (hl : Window.EdgeBound (F.graph n hh hr) (fun z ↦ ℓ z.1))
+    {S : Finset (Vertex Y n)} (ha : P ∈ supportedOperators X S) (hs : ∀ z ∈ S, ℓ z.1 ≤ 0)
     (hb : B ∈ supportedOperators X {x}) :
     ‖evolve U P t * B - B * evolve U P t‖ ≤ 2 * ‖P‖ * ‖B‖ *
-      Real.exp (factor p D b * F.speed h r * t - (x.1.val - (a : ℝ))) := by
+      Real.exp (factor p D b * F.speed h r * t - ℓ x.1) := by
   obtain ⟨y, hy⟩ := hp
   have hv := hy.trans_le (F.weight_le_speed hh hr y)
   have hq := g.stretch
@@ -691,7 +711,7 @@ theorem Regular.comm_le_speed (g : F.Regular p D b)
           D * r + 2 * v := by
       exact (g.incident hh hr z).trans (by gcongr; exact F.weight_le_speed hh hr z.2)
     have hv' : 0 < D * r + 2 * v := by unfold v; positivity
-    refine (Window.incident hv' hi hu ht ha hb).trans ?_
+    refine (Window.incident_level hl hv' hi hu ht ha hs hb).trans ?_
     gcongr 2 * ‖P‖ * ‖B‖ * Real.exp (?_ * t - _)
     have hU : r ≤ 8 * (p : ℝ) * v * (5 * b) :=
       hupper.trans (mul_le_mul_of_nonneg_left (by linarith only [hw, hη]) hd.le)
@@ -700,14 +720,14 @@ theorem Regular.comm_le_speed (g : F.Regular p D b)
     have hv' : 0 < v := hv
     linarith only [mul_le_mul_of_nonneg_left hU (Nat.cast_nonneg (α := ℝ) D), hv']
   have hw' : 0 < w := Nat.cast_pos (α := ℝ) |>.mp (by linarith)
-  have hl : 8 * (p : ℝ) * w * v ≤ r := by
+  have hlow : 8 * (p : ℝ) * w * v ≤ r := by
     rw [mul_right_comm _ (w : ℝ), mul_comm]
     exact (le_div_iff₀ hd).mp (Nat.floor_le (div_pos hr hd).le)
   have hx : ({x} : Finset _) ⊆ F.receiver x w := by
     rw [Finset.singleton_subset_iff, receiver, Finset.mem_product, Finset.mem_singleton, mem_ball]
     simp [F.center]
-  obtain ⟨A, C, hs, hlog, hbuf⟩ := g.scales w hw
-  refine (hs.comm_le g.positive g.degree hh hr hw' (g.local_mass hh hr hl) hu ht ha
+  obtain ⟨A, C, hwc, hlog, hbuf⟩ := g.scales w hw
+  refine (hwc.comm_le_level g.positive g.degree hh hr hw' (g.local_mass hh hr hlow) hu ht hl ha hs
     (supportedOperators_mono hx hb)).trans ?_
   gcongr 2 * ‖P‖ * ‖B‖ * Real.exp (?_ * t - _)
   refine (rate_bound g.size hlog hw' hbuf hr _).trans ?_
@@ -724,6 +744,19 @@ theorem Regular.comm_le_speed (g : F.Regular p D b)
   change 44 * _ * _ * _ + 30 * (2 * v) ≤ _
   linarith only [hd', mul_le_mul_of_nonneg_left hr'
     (show 0 ≤ 44 * b * D by positivity)]
+
+/-- Arbitrary controls and local dimensions, with a sender occupying
+any number of columns on the left and a one-site test on the right. -/
+theorem Regular.comm_le_speed (g : F.Regular p D b)
+    (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) (hp : ∃ y, 0 < h y)
+    (hu : PulseControl (F.graph n hh hr).Allowed T U) (ht : t ∈ Icc (0 : ℝ) T)
+    (ha : P ∈ supportedOperators X (left (F.graph n hh hr).col (a + 1)))
+    (hb : B ∈ supportedOperators X {x}) :
+    ‖evolve U P t * B - B * evolve U P t‖ ≤ 2 * ‖P‖ * ‖B‖ *
+      Real.exp (factor p D b * F.speed h r * t - (x.1.val - (a : ℝ))) := by
+  exact g.comm_le_level hh hr hp hu ht (ℓ := fun i ↦ (i.val : ℝ) - a)
+    (.column _ a) ha (fun _ hz ↦ sub_nonpos.mpr
+      (Nat.cast_le.mpr (Nat.le_of_lt_succ (Finset.mem_filter.mp hz).2))) hb
 
 /-- A signal of any bias obeys the same bound, even in the presence
 of entanglement in the initial state. -/
