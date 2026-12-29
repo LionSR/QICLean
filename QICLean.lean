@@ -550,6 +550,9 @@ public import QICLean.Analysis.Real.HopfOscillationSharpness
 public import QICLean.Analysis.Real.HopfProjectiveSpectrum
 public import QICLean.Analysis.Real.IndependentSums
 public import QICLean.Analysis.Real.InformationResetScalar
+public import QICLean.Analysis.Real.IntervalCosineWeights
+public import QICLean.Analysis.Real.IntervalSineThreshold
+public import QICLean.Analysis.Real.IntervalSineWeights
 public import QICLean.Analysis.Real.IteratedPowerDepth
 public import QICLean.Analysis.Real.LogClipping
 public import QICLean.Analysis.Real.LogMoments
@@ -1756,6 +1759,7 @@ public import QICLean.ManyBody.Hamiltonian.HighTemperature.Gap
 public import QICLean.ManyBody.Hamiltonian.HighTemperature.ParentTerm
 public import QICLean.ManyBody.Hamiltonian.HighTemperature.Truncation
 public import QICLean.ManyBody.Hamiltonian.InteractionPicture
+public import QICLean.ManyBody.Hamiltonian.IntervalGap
 public import QICLean.ManyBody.Hamiltonian.KernelDimensionGap
 public import QICLean.ManyBody.Hamiltonian.KernelGap
 public import QICLean.ManyBody.Hamiltonian.KroneckerSum
@@ -1788,6 +1792,7 @@ public import QICLean.ManyBody.Hamiltonian.Motzkin.RingZeroModes
 public import QICLean.ManyBody.Hamiltonian.Motzkin.Words
 public import QICLean.ManyBody.Hamiltonian.Motzkin.ZeroModes
 public import QICLean.ManyBody.Hamiltonian.NegativeFrequency
+public import QICLean.ManyBody.Hamiltonian.OptimalGapThreshold
 public import QICLean.ManyBody.Hamiltonian.PatchClustering
 public import QICLean.ManyBody.Hamiltonian.PlaneLocality
 public import QICLean.ManyBody.Hamiltonian.PlaneLocalization
@@ -1796,6 +1801,8 @@ public import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
 public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 public import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
 public import QICLean.ManyBody.Hamiltonian.RotorNetwork
+public import QICLean.ManyBody.Hamiltonian.SingletGap
+public import QICLean.ManyBody.Hamiltonian.SingletProjection
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.CutFlow
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.DecayLocality
 public import QICLean.ManyBody.Hamiltonian.SpectralFlow.Defs
@@ -2383,10 +2390,20 @@ public import QICLean.Spectral.Gap.EuclideanSigmaFiberwiseMap
 public import QICLean.Spectral.Gap.FiniteRangeKnabe
 public import QICLean.Spectral.Gap.FrobeniusSylvester
 public import QICLean.Spectral.Gap.InterlacedSylvester
+public import QICLean.Spectral.Gap.IntervalBoundary
+public import QICLean.Spectral.Gap.IntervalCosine
+public import QICLean.Spectral.Gap.IntervalExcitation
+public import QICLean.Spectral.Gap.IntervalGap
+public import QICLean.Spectral.Gap.IntervalGrowth
+public import QICLean.Spectral.Gap.IntervalLocalization
+public import QICLean.Spectral.Gap.IntervalRamp
+public import QICLean.Spectral.Gap.IntervalTrial
+public import QICLean.Spectral.Gap.IntervalVariational
 public import QICLean.Spectral.Gap.IsometricCompressionGap
 public import QICLean.Spectral.Gap.IsometricConjugationGap
 public import QICLean.Spectral.Gap.IsometricGapTransfer
 public import QICLean.Spectral.Gap.OrderedSylvesterInverse
+public import QICLean.Spectral.Gap.PathProjectionGap
 public import QICLean.Spectral.Gap.PositiveComparisonGap
 public import QICLean.Spectral.Gap.PositiveGapUniqueness
 public import QICLean.Spectral.Gap.ReducingProjectionGap
@@ -2396,6 +2413,7 @@ public import QICLean.Spectral.Gap.ScalarShiftSylvester
 public import QICLean.Spectral.Gap.SeparatedQuadraticForms
 public import QICLean.Spectral.Gap.SupportedParentProjection
 public import QICLean.Spectral.Gap.WeightedPositiveKernel
+public import QICLean.Spectral.Gap.WindowSecondMoment
 public import QICLean.Spectral.Jordan.BlockAsymptotics
 public import QICLean.Spectral.Jordan.BlockComparison
 public import QICLean.Spectral.Jordan.BlockDirectSum
