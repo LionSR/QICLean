@@ -5,7 +5,6 @@ Authors: QICLean contributors
 -/
 module
 
-
 public import QICLean.Spectral.Gap.SpinWave.Dilute
 public import QICLean.Spectral.Gap.SpinWave.Stability
 public import QICLean.Spectral.Gap.SpinWave.CenteredChain
@@ -42,7 +41,6 @@ variable {N : ℕ} [NeZero N] {E : Type*} [NormedAddCommGroup E] [InnerProductSp
 private def IsEnd (k q r : ℕ) : Prop :=
   (q = 0 ∧ r = 1) ∨ (q + 1 = k ∧ r + 2 = k)
 
-omit [NeZero N] in
 private theorem Dilute.end_approximation (p : Dilute h x K ε)
     (hb : b = 1 ∨ b = 2) (hk : 2 ≤ k) (hK : k ≤ K) (hkl : b + 2 * l = k) (he : IsEnd k q r)
     (i : ℕ) (hi : i ≤ l) :

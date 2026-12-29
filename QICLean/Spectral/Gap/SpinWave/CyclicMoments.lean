@@ -53,6 +53,37 @@ structure Chain (h : ZMod N → E →ₗ[ℂ] E) : Prop where
   le_one : ∀ i, h i ≤ 1
   far : ∀ d : ℕ, 2 ≤ d → d + 2 ≤ N → ∀ i, Commute (h i) (h (i + d))
 
+variable {h : ZMod N → E →ₗ[ℂ] E}
+
+/-- A bond can fail to commute only with an immediate neighbor. -/
+theorem Chain.commute_of_ne (p : Chain h) (i j : ZMod N) (hl : j ≠ i - 1)
+    (hr : j ≠ i + 1) : Commute (h i) (h j) := by
+  by_cases hi : j = i
+  · rw [hi]
+  let d := (j - i).val
+  have he : i + d = j := by simp [d]
+  have h0 : d ≠ 0 := by intro h0; simp [h0] at he; exact hi he.symm
+  have h1 : d ≠ 1 := by intro h1; apply hr; simpa [h1] using he.symm
+  have h2 : d + 1 ≠ N := by
+    intro h2
+    apply hl
+    rw [eq_sub_iff_add_eq, ← he, add_assoc, ← Nat.cast_one (R := ZMod N), ← Nat.cast_add,
+      h2, ZMod.natCast_self, add_zero]
+  have h3 : d < N := ZMod.val_lt _
+  simpa only [he] using p.far d (by omega) (by omega) i
+
+omit [NeZero N] in
+theorem left_ne_right (hN : 3 ≤ N) (i : ZMod N) : i - 1 ≠ i + 1 := by
+  intro he
+  have h2 : ((2 : ℕ) : ZMod N) = 0 := by
+    have h1 := (sub_eq_iff_eq_add.mp he).symm
+    rw [add_assoc] at h1
+    simpa only [Nat.cast_ofNat, one_add_one_eq_two] using add_left_cancel
+      (h1.trans (add_zero i).symm)
+  have hv := congrArg ZMod.val h2
+  rw [ZMod.val_natCast_of_lt (by omega), ZMod.val_zero] at hv
+  omega
+
 /-- An eigenvector with constant bond energy and shift-invariant two-point function.
 Taking the orthogonal sum of all translates always gives such a vector. -/
 structure Moments (h : ZMod N → E →ₗ[ℂ] E) (x : E) (e μ : ℝ) (F : ZMod N → ℝ) : Prop
@@ -129,6 +160,28 @@ private theorem pair_sum_le (hk : 2 ≤ k) (hN : 2 * k ≤ N) :
   apply add_le_add le_rfl
   apply le_add_of_nonneg_right
   refine sum_nonneg fun d hd ↦ w.pair_nonneg ?_ ?_ <;> have := mem_Ico.mp hd <;> omega
+
+/-- The entire correlation at non-neighboring displacements is controlled by
+the second-moment deficit of any window of at least two bonds. -/
+theorem distant_slack (hk : 2 ≤ k) (hN : 2 * k ≤ N) (s : ZMod N) :
+    e - F 0 + (μ * e - F 0 - 2 * F 1) ≤
+      e + (k - 1 : ℝ) * μ * e - ‖cyclicWindowSum h k s x‖ ^ 2 := by
+  have hi : 1 ∈ Ico 1 k := mem_Ico.mpr ⟨le_rfl, hk⟩
+  have hsum : (∑ d ∈ Ico 1 k, ((k - d : ℕ) : ℝ) * (2 * F d)) ≤
+      (∑ d ∈ Ico 1 k, (k - 2 : ℝ) * (2 * F d)) + 2 * F 1 := by
+    rw [← add_sum_erase _ _ hi, ← add_sum_erase _ (fun d : ℕ ↦ (k - 2 : ℝ) * (2 * F d)) hi,
+      Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one, Nat.cast_one, add_right_comm _ _ (2 * F 1)]
+    refine add_le_add (by linarith) (sum_le_sum fun d hd ↦ ?_)
+    obtain ⟨hne, hd⟩ := mem_erase.mp hd
+    obtain ⟨h1, h2⟩ := mem_Ico.mp hd
+    refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg zero_le_two (w.pair_nonneg
+      (by omega) (by omega)))
+    rw [Nat.cast_sub h2.le]
+    linarith [show (2 : ℝ) ≤ d by exact_mod_cast (by omega : 2 ≤ d)]
+  rw [w.window_square s le_rfl]
+  rw [← mul_sum] at hsum
+  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  linarith only [hsum, mul_le_mul_of_nonneg_left (w.pair_sum_le hk hN) (sub_nonneg.mpr hk')]
 
 theorem diagonal_le : F 0 ≤ e := by
   have h := norm_sq_apply_le_re_inner_of_le_one (w.nonneg 0) (w.le_one 0) x

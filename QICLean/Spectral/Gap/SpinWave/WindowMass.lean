@@ -164,7 +164,8 @@ theorem knabe {γ : ℝ} (he : 0 < e)
   apply le_of_mul_le_mul_right _ he
   linarith only [h, w.second l le_rfl]
 
-/-- The Gosset–Mozgunov affine bound from the recurrence for the mass. -/
+/-- The affine coefficient of Gosset–Mozgunov (arXiv:1512.00088, Theorem 3),
+here from the recurrence for the mass, with no translation invariance. -/
 theorem gosset_mozgunov {γ : ℝ} (hl : 2 ≤ r l) (he : 0 < e) (hμ : 0 ≤ μ)
     (hx : H x = (μ : ℂ) • x) (hkn : r l * γ ≤ 1 + (r l - 1) * μ)
     (gap : ∀ y ∈ (ker (A (l + 1)))ᗮ, γ * ‖y‖ ^ 2 ≤ (⟪A (l + 1) y, y⟫_ℂ).re) :

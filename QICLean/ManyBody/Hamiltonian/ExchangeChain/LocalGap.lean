@@ -20,7 +20,9 @@ On a chain with basis `X` at each site the local Hamiltonian is half of one
 minus the exchange of adjacent spins. For qubits it is the singlet projector.
 On the full tensor product, every open interval of `k` bonds has gap at least
 `1 - cos (π / (k+1))`. This follows directly from the braid relation, with
-no reduction to a fixed particle sector.
+no reduction to a fixed particle sector. For the spin-half gap see
+Koma–Nachtergaele (arXiv:cond-mat/9512120, Proposition 2, equation (3.1))
+at the isotropic point.
 -/
 
 @[expose] public section

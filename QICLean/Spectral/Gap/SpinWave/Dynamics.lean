@@ -5,7 +5,6 @@ Authors: QICLean contributors
 -/
 module
 
-
 public import QICLean.Spectral.Gap.SpinWave.Endpoint
 import QICLean.Algebra.Combinatorics.ZModCyclicSums
 import Mathlib.Tactic.Module
@@ -41,38 +40,13 @@ private theorem Moments.translate (w : Moments h x 1 μ F) (s : ZMod N) :
   · intro i d
     rw [← add_assoc, w.pair]
 
-private theorem Chain.commute_of_ne (p : Chain h) (i j : ZMod N) (hl : j ≠ i - 1)
-    (hr : j ≠ i + 1) : Commute (h i) (h j) := by
-  by_cases hi : j = i
-  · rw [hi]
-  let d := (j - i).val
-  have he : i + d = j := by simp [d]
-  have h0 : d ≠ 0 := by intro h0; simp [h0] at he; exact hi he.symm
-  have h1 : d ≠ 1 := by intro h1; apply hr; simpa [h1] using he.symm
-  have h2 : d + 1 ≠ N := by
-    intro h2
-    apply hl
-    rw [eq_sub_iff_add_eq, ← he, add_assoc, ← Nat.cast_one (R := ZMod N), ← Nat.cast_add,
-      h2, ZMod.natCast_self, add_zero]
-  have h3 : d < N := ZMod.val_lt _
-  simpa only [he] using p.far d (by omega) (by omega) i
-
 /-- The commutator of a single bond with the Hamiltonian involves only its two neighbors. -/
 theorem Chain.local_action (p : Chain h) (hN : 3 ≤ N) (i : ZMod N)
     (hx : (∑ j, h j) x = (μ : ℂ) • x) :
     (∑ j, h j) (h i x) = (μ : ℂ) • h i x +
       (h (i - 1) (h i x) - h i (h (i - 1) x)) +
       (h (i + 1) (h i x) - h i (h (i + 1) x)) := by
-  have hne : i - 1 ≠ i + 1 := by
-    intro he
-    have h2 : ((2 : ℕ) : ZMod N) = 0 := by
-      have h1 := (sub_eq_iff_eq_add.mp he).symm
-      rw [add_assoc] at h1
-      simpa only [Nat.cast_ofNat, one_add_one_eq_two] using add_left_cancel
-        (h1.trans (add_zero i).symm)
-    have hv := congrArg ZMod.val h2
-    rw [ZMod.val_natCast_of_lt (by omega), ZMod.val_zero] at hv
-    omega
+  have hne := left_ne_right hN i
   let f (j : ZMod N) := h j (h i x) - h i (h j x)
   have hsum : ∑ j, f j = ∑ j ∈ ({i - 1, i + 1} : Finset _), f j := by
     symm
@@ -107,7 +81,9 @@ private theorem Dilute.mode {ρ B : ℝ} (p : Dilute h x K ε) (hN : 3 ≤ N)
       (1 / 2 : ℂ) • (h i x + (2 : ℂ) • h i (h j x)) by module, norm_smul]
     norm_num
     linarith only [he i j hj]
-  refine ⟨⟨p.toChain, hε.trans hρ, p.norm_le, fun i ↦ ?_, fun i ↦ (p.defect i).trans hρ,
+  refine ⟨⟨p.toChain, hε.trans hρ, p.norm_le, fun i ↦ ?_,
+    fun i ↦ (p.distant_sum_le i).trans (pow_le_pow_left₀ hε hρ 2),
+    fun i ↦ (p.defect i).trans hρ,
     fun i j hi hj hij ↦ (p.separated i j hi hj hij).trans hρ⟩,
     fun i j hj ↦ (he' i j hj).trans (by linarith), fun i ↦ ?_⟩
   · exact (sub_le_sub_left (pow_le_pow_left₀ hε hρ 2) 1).trans (p.norm_lower i)

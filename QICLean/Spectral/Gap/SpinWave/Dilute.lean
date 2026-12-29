@@ -5,8 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-
-public import QICLean.Spectral.Gap.SpinWave.CyclicMoments
+public import QICLean.Spectral.Gap.SpinWave.Distant
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -34,6 +33,7 @@ structure Dilute (h : ZMod N → E →ₗ[ℂ] E) (x : E) (K : ℕ) (ε : ℝ) :
   error_nonneg : 0 ≤ ε
   norm_le : ∀ i, ‖h i x‖ ≤ 1
   norm_lower : ∀ i, 1 - ε ^ 2 ≤ ‖h i x‖ ^ 2
+  distant_sum_le : ∀ i, ∑ j, distant h x i j ≤ ε ^ 2
   defect : ∀ i, ‖h i (h i x) - h i x‖ ≤ ε
   separated : ∀ i j : ℕ, i < K → j < K → i + 2 ≤ j ∨ j + 2 ≤ i →
     ‖h i (h j x)‖ ≤ ε
@@ -68,8 +68,11 @@ theorem Moments.dilute (w : Moments h x 1 μ F) (hk : 2 ≤ k) (hK : k ≤ K)
       (mul_le_left_of_commute (w.nonneg _) (w.le_one _) hc).trans (w.le_one _), ?_, hc⟩
     simpa only [he] using (w.pair_mul i ↑(j - i)).trans_le (hF (j - i) (by omega) (by omega))
   refine ⟨w.toChain, hε, fun i ↦ ?_, fun i ↦ (hn i).symm ▸ h0, fun i ↦ ?_,
-    fun i j hi hj hij ↦ ?_⟩
+    fun i ↦ ?_, fun i j hi hj hij ↦ ?_⟩
   · exact le_of_sq_le_sq ((hn i).trans_le (by simpa using w.diagonal_le)) zero_le_one
+  · rw [w.distant_sum (by omega)]
+    have hb := w.distant_slack hk (by omega) 0
+    linarith only [w.diagonal_le, hb, hs]
   · refine le_of_sq_le_sq ((norm_sq_defect_le (w.nonneg i) (w.le_one i) x).trans ?_) hε
     rw [w.mean, hn]
     linarith

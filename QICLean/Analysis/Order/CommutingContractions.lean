@@ -109,9 +109,9 @@ private theorem boundary_order (hL : 0 ≤ L) (hR : 0 ≤ R) (hl : L ≤ 1) (hr 
   rw [← hc.eq]
   exact h5.trans (add_le_add h4 h4)
 
-
 omit [FiniteDimensional ℂ E] in
-private theorem quadratic_young {Z : E →ₗ[ℂ] E} (hZ : 0 ≤ Z) (u v : E) {a : ℝ} (ha : 0 < a) :
+/-- Young's inequality in the seminorm induced by a positive operator. -/
+theorem quadratic_young {Z : E →ₗ[ℂ] E} (hZ : 0 ≤ Z) (u v : E) {a : ℝ} (ha : 0 < a) :
     (⟪Z (u + v), u + v⟫_ℂ).re ≤
       (1 + a) * (⟪Z u, u⟫_ℂ).re + (1 + 1 / a) * (⟪Z v, v⟫_ℂ).re := by
   have h := (nonneg_iff_isPositive.mp hZ).re_inner_nonneg_left ((a : ℂ) • u - v)

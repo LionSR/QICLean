@@ -16,6 +16,8 @@ For any fixed window of `k` bonds, every long enough exchange ring has that exac
 open gap on each window. The periodic gap above the common kernel nevertheless
 tends to zero. Hence even within frustration-free translation-invariant qubit
 chains no smaller local threshold can guarantee a uniform global gap.
+This is the obstruction following Theorem 3 of arXiv:1512.00088, with
+an explicit proof for every nontrivial finite spin alphabet.
 -/
 
 @[expose] public section

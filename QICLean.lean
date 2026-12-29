@@ -2409,13 +2409,16 @@ public import QICLean.Spectral.Gap.SpinWave.Blocking
 public import QICLean.Spectral.Gap.SpinWave.Boundary
 public import QICLean.Spectral.Gap.SpinWave.CenteredChain
 public import QICLean.Spectral.Gap.SpinWave.CenteredEstimate
+public import QICLean.Spectral.Gap.SpinWave.Current
 public import QICLean.Spectral.Gap.SpinWave.CyclicCriterion
 public import QICLean.Spectral.Gap.SpinWave.CyclicMoments
 public import QICLean.Spectral.Gap.SpinWave.Dilute
+public import QICLean.Spectral.Gap.SpinWave.Distant
 public import QICLean.Spectral.Gap.SpinWave.Dynamics
 public import QICLean.Spectral.Gap.SpinWave.Endpoint
+public import QICLean.Spectral.Gap.SpinWave.Gram
+public import QICLean.Spectral.Gap.SpinWave.ModeResidual
 public import QICLean.Spectral.Gap.SpinWave.NestedWindows
-public import QICLean.Spectral.Gap.SpinWave.Packet
 public import QICLean.Spectral.Gap.SpinWave.PathOverlap
 public import QICLean.Spectral.Gap.SpinWave.Stability
 public import QICLean.Spectral.Gap.SpinWave.WeightedTrial

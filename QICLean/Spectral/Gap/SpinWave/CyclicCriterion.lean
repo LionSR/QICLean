@@ -26,7 +26,10 @@ two-bond moments in a constant vector are independent of the starting point.
 
 The same argument recovers both Knabe and Gosset–Mozgunov under these hypotheses.
 Their explicit estimates, together with the spin-wave estimate, are combined in
-`ProjectionGeometry.cyclicGapBound`.
+`ProjectionGeometry.cyclicGapBound`. See arXiv:1512.00088, Theorem 3, for the
+middle bound in the invariant projector case and its following example for the
+obstruction. The centered projection proof is in
+`docs/paper-gaps/gm16_spin_wave_threshold.tex`, Sections 2–6.
 -/
 
 @[expose] public section
