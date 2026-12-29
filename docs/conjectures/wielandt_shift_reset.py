@@ -37,6 +37,28 @@ def twice_first_plus_second(a, b):
     return tuple(tuple(2 * x + y for x, y in zip(r, s)) for r, s in zip(a, b))
 
 
+def check_populations(a, b, identity):
+    """Check all input coherences vanish from the population update.
+
+    The resulting matrix is twice the transition matrix. Scaling preserves
+    the pattern of positive entries of each power.
+    """
+    n = len(a)
+    for letter in (a, b):
+        assert all(sum(x != 0 for x in row) <= 1 for row in letter)
+    p = tuple(tuple(2 * x * x + y * y for x, y in zip(r, s)) for r, s in zip(a, b))
+    assert all(sum(column) == 2 for column in transpose(p))
+    power = identity
+    for k in range(1, (n - 1) ** 2 + 2):
+        power = mul(p, power)
+        if all(min(row) > 0 for row in power):
+            break
+        assert power[-1][-1] == 0 or k < (n - 1) ** 2
+    assert all(min(row) > 0 for row in power)
+    assert k == (n - 1) ** 2 + 1
+    return k
+
+
 def check(n):
     identity = tuple(tuple(int(i == j) for j in range(n)) for i in range(n))
     zero = (0,) * n
@@ -45,6 +67,7 @@ def check(n):
     gram = twice_first_plus_second(mul(transpose(a), a), mul(transpose(b), b))
     assert gram == tuple(tuple(2 * x for x in row) for row in identity)
 
+    population_length = check_populations(a, b, identity)
     length = n * (n - 1) + 1
     words = [identity]
     for k in range(1, length + 1):
@@ -58,7 +81,10 @@ def check(n):
             assert all(sum(r[-1] for r in w) == 0 for w in words)
             assert len(basis([tuple(r[-1] for r in w) for w in words])) == n - 1
     assert len(words) == n * n
-    print(f"n={n:2}  first full span={k:3}  previous rank={previous_rank:3}")
+    delay = k - population_length
+    assert delay == n - 1
+    print(f"n={n:2}  first full span={k:3}  previous rank={previous_rank:3}"
+          f"  all populations={population_length:3}  delay={delay}")
 
     if n == 2:
         # Work with twice the channel and its adjoint to keep integer entries.

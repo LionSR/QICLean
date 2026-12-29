@@ -1525,6 +1525,7 @@ public import QICLean.Kraus.Wielandt.ExactLength.Cyclic
 public import QICLean.Kraus.Wielandt.ExactLength.Heads
 public import QICLean.Kraus.Wielandt.ExactLength.Kraus
 public import QICLean.Kraus.Wielandt.ExactLength.Matrix
+public import QICLean.Kraus.Wielandt.ExactLength.Populations
 public import QICLean.Kraus.Wielandt.ExactLength.RankOne
 public import QICLean.Kraus.Wielandt.ExactLength.Return
 public import QICLean.Kraus.Wielandt.ExactLength.Rotation
