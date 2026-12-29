@@ -64,6 +64,30 @@ theorem excited_mem {T S : E →ₗ[ℂ] E} (hT : 0 ≤ T) (h : T ≤ S) (x : E)
   Submodule.orthogonal_le ((nonneg_iff_isPositive.mp hT).ker_le_of_le h)
     (Submodule.starProjection_apply_mem _ x)
 
+theorem excited_norm_mono {T S : E →ₗ[ℂ] E} (hT : 0 ≤ T) (h : T ≤ S) (x : E) :
+    ‖excited T x‖ ≤ ‖excited S x‖ := by
+  have hx : excited S (excited T x) = excited T x :=
+    Submodule.starProjection_eq_self_iff.mpr (excited_mem hT h x)
+  have hi : (⟪excited T x, excited S x⟫_ℂ).re = ‖excited T x‖ ^ 2 := by
+    rw [← (excited_proj S).isSymmetric, hx]
+    rw [← (excited_proj T).isIdempotentElem.apply_apply x, (excited_proj T).isSymmetric,
+      (excited_proj T).isIdempotentElem.apply_apply]
+    exact inner_self_eq_norm_sq (𝕜 := ℂ) _
+  have h0 := sq_nonneg ‖excited T x - excited S x‖
+  rw [norm_sub_sq (𝕜 := ℂ), RCLike.re_to_complex, hi] at h0
+  exact le_of_sq_le_sq (by linarith) (norm_nonneg _)
+
+theorem commute_excited_of_commute {L T : E →ₗ[ℂ] E} (hs : L.IsSymmetric) (h : Commute L T) :
+    Commute L (excited T) := by
+  apply Submodule.commute_starProjection_of_invariant _ _ hs
+  rintro _ ⟨y, hy, rfl⟩
+  apply (Submodule.mem_orthogonal _ _).mpr
+  intro u hu
+  rw [← hs]
+  apply (Submodule.mem_orthogonal _ _).mp hy
+  change T (L u) = 0
+  rw [show T (L u) = L (T u) from DFunLike.congr_fun h.symm.eq u, mem_ker.mp hu, map_zero]
+
 omit [FiniteDimensional ℂ E] in
 private theorem outer_eq {P T : E →ₗ[ℂ] E} (hP : P.IsSymmetricProjection)
     (hc : Commute T P) (x : E) : ⟪T x, P x⟫_ℂ = ⟪T (P x), P x⟫_ℂ := by
@@ -103,18 +127,8 @@ theorem le_total (hi : i ≤ l + 1) : A i ≤ H := (w.mono hi le_rfl).trans w.le
 theorem excited_zero (x : E) : excited (A 0) x = 0 := by simp [w.empty, excited]
 
 theorem commute_excited (hij : i < j) (hj : j ≤ l + 1) :
-    Commute (H - A j) (excited (A i)) := by
-  have h := w.outside hij hj
-  have hs := (le_def.mp (w.le_total hj)).isSymmetric
-  apply Submodule.commute_starProjection_of_invariant _ _ hs
-  rintro _ ⟨y, hy, rfl⟩
-  apply (Submodule.mem_orthogonal _ _).mpr
-  intro u hu
-  rw [← hs]
-  apply (Submodule.mem_orthogonal _ _).mp hy
-  change A i ((H - A j) u) = 0
-  rw [show A i ((H - A j) u) = (H - A j) (A i u) from DFunLike.congr_fun h.symm.eq u,
-    mem_ker.mp hu, map_zero]
+    Commute (H - A j) (excited (A i)) :=
+  commute_excited_of_commute (le_def.mp (w.le_total hj)).isSymmetric (w.outside hij hj)
 
 theorem shell_inner_eq_zero (hij : i ≤ j) (hj : j < l + 1) (x y : E) :
     ⟪excited (A i) y, shell A x j⟫_ℂ = 0 := by

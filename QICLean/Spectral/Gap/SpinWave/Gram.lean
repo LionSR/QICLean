@@ -63,7 +63,7 @@ structure CycleMode (a : ZMod N → ℝ) (ν : ℝ) : Prop where
   pos : 0 < ∑ i, a i ^ 2
   equation : ∀ i, a (i - 1) + a (i + 1) = 2 * (1 - ν) * a i
 
-variable {a : ZMod N → ℝ} {K : ℕ}
+variable {a : ZMod N → ℝ}
 
 /-- Both orientations together count each edge twice. -/
 theorem CycleMode.difference_sq (p : CycleMode a ν) :
@@ -80,7 +80,7 @@ theorem CycleMode.difference_sq (p : CycleMode a ν) :
   linarith
 
 /-- The distant part can reduce the quadratic form by at most its row sum. -/
-private theorem Dilute.distant_lower [FiniteDimensional ℂ E] (p : Dilute h x K ρ)
+private theorem Dilute.distant_lower [FiniteDimensional ℂ E] (p : Dilute h x ρ)
     (a : ZMod N → ℝ) :
     -(ρ ^ 2 * ∑ i, a i ^ 2) ≤ ∑ i, ∑ j, a i * a j * distant h x i j := by
   have hu := quadratic_sum_le_of_pair a (fun i j ↦ -distant h x i j) (distant h x)
@@ -93,7 +93,7 @@ private theorem Dilute.distant_lower [FiniteDimensional ℂ E] (p : Dilute h x K
 
 /-- A mode of energy above the error scale has a nonvanishing lift. -/
 theorem Moments.wave_lower [FiniteDimensional ℂ E] (w : Moments h x 1 μ F)
-    (p : Dilute h x K ρ) (hN : 3 ≤ N) (hρ : ρ ≤ 1 / 4)
+    (p : Dilute h x ρ) (hN : 3 ≤ N) (hρ : ρ ≤ 1 / 4)
     (hμ : 0 ≤ μ) (hμρ : μ ≤ ρ) (m : CycleMode a ν) (hν : 8 * ρ ≤ ν) :
     ν * (∑ i, a i ^ 2) ≤ 2 * ‖wave a (fun i ↦ h i x)‖ ^ 2 := by
   have h0 : 1 - ρ ^ 2 ≤ F 0 := by

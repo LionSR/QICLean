@@ -8,6 +8,7 @@ module
 
 public import QICLean.Spectral.Gap.SpinWave.CenteredEstimate
 import QICLean.Spectral.Gap.PositiveSquareGap
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
@@ -16,7 +17,7 @@ import Mathlib.Tactic.Linarith
 
 On a low-energy vector, normalize the mean bond energy to one. If the local
 gap falls short of the critical value by at most `η`, the strict remainder in
-the weighted estimate bounds the squared error in every projection increment.
+the weighted estimate controls a pair of consecutive projection increments.
 All estimates are uniform in the length of the ring and the dimension of the
 Hilbert space.
 -/
@@ -48,28 +49,38 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDim
 
 include w
 
-private theorem mass_upper {t : ℝ} (ht : (r l + 1) * t = π / 2) :
-    mass A x (fun i ↦ weight t (r i)) l ≤ ‖excited (A (l + 1)) x‖ ^ 2 := by
+private theorem mass_upper {t γ : ℝ} (hk : 2 ≤ r l) (ht : (r l + 1) * t = π / 2)
+    (hγ : 7 / 4 * sin t ^ 2 ≤ γ) :
+    mass A x (fun i ↦ weight t (r i)) l ≤ γ * ‖excited (A (l + 1)) x‖ ^ 2 := by
+  have hn : 0 < r l + 1 := by linarith
+  have ht0 : 0 < t := pos_of_mul_pos_right (by rw [ht]; positivity) hn.le
+  have ht' : t ≤ 6 / 5 * sin t := by
+    apply le_of_mul_le_mul_left _ hn
+    linarith only [ht, pi_lt_d2, sin_half_step_lower (by linarith : 3 ≤ r l + 1) ht]
+  have htγ : t ^ 2 ≤ γ := by
+    linarith only [pow_le_pow_left₀ ht0.le ht' 2, sq_nonneg (sin t), hγ]
   have he : (∑ i ∈ range (l + 1), (↑((fun _ : ℕ ↦ (1 : ℝ)) i) : ℂ) • shell A x i) =
       excited (A (l + 1)) x := by
     simp only [Complex.ofReal_one, one_smul, shell, sum_range_sub (fun i ↦ excited (A i) x),
       w.excited_zero, sub_zero]
-  rw [← he, w.norm_trial_sq]
-  refine sum_le_sum fun i hi ↦ mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
+  rw [← he, w.norm_trial_sq, mass, mass, Finset.mul_sum]
+  refine sum_le_sum fun i hi ↦ ?_
+  rw [one_pow, one_mul]
+  refine mul_le_mul_of_nonneg_right (le_trans ?_ htγ) (sq_nonneg _)
   have hr := w.length_ge i
   have hm := w.length_mono (Nat.le_of_lt_succ (mem_range.mp hi))
   refine pow_le_pow_left₀ (weight_pos (by linarith) (by linarith) ht).le ?_ _
-  exact (div_le_one (by linarith)).mpr ((sin_le_one _).trans hr)
+  exact (div_le_iff₀ (by linarith)).mpr ((sin_le (by nlinarith)).trans_eq (mul_comm _ _))
 
 /-- The total surplus is small if the global energy and the local shortfall
 are both at most `η`. This form keeps the length dependence explicit. -/
 theorem surplus_bound {k : ℕ} (hk : 2 ≤ k) (hl : r l = k)
     (hμ : 0 ≤ μ) (hx : H x = (μ : ℂ) • x) {η ε : ℝ} (hη : μ ≤ η)
     (hsmall : 8 * η ≤ threshold k)
-    (herr : 6 * k * (k + 1 : ℝ) ^ 4 * η ≤ threshold k ^ 2 * ε ^ 2)
+    (herr : 65536 * η ≤ threshold k * ε ^ 2)
     (gap : ∀ y, (threshold k - η) * (⟪A (l + 1) y, y⟫_ℂ).re ≤
-      (⟪A (l + 1) y, A (l + 1) y⟫_ℂ).re) (i : ℕ) (hi : i ≤ l) :
-    surplus A x r 1 μ i ≤ ε ^ 2 := by
+      (⟪A (l + 1) y, A (l + 1) y⟫_ℂ).re) :
+    ∑ i ∈ range (l + 1), r i ^ 2 * surplus A x r 1 μ i ≤ k ^ 3 * ε ^ 2 / 256 := by
   have hp := nonneg_iff_isPositive.mp (w.nonneg le_rfl)
   have hq (y : E) (hy : y ∈ (ker (A (l + 1)))ᗮ) :
       (threshold k - η) * ‖y‖ ^ 2 ≤ (⟪A (l + 1) y, y⟫_ℂ).re := by
@@ -88,26 +99,79 @@ theorem surplus_bound {k : ℕ} (hk : 2 ≤ k) (hl : r l = k)
     linarith only [h, threshold_bound hn ht]
   obtain ⟨hm, hb⟩ := w.trial_remainder hk' one_pos hμ hx ht (by linarith) hμ' hq
   rw [← hg] at hb
-  have hY := single_le_sum (f := surplus A x r 1 μ)
-    (s := range (l + 1)) (fun j hj ↦
-      let hj' := Nat.le_of_lt_succ (mem_range.mp hj)
-      (sub_nonneg.mpr (w.second j hj')).trans (w.surplus_le_of_square hx j hj'))
-    (mem_range.mpr (Nat.lt_succ_of_le hi))
   have hg0 := threshold_pos hk
-  have hU : threshold k * mass A x (fun i ↦ weight t (r i)) l ≤ 2 * k := by
-    have hle := mul_le_mul_of_nonneg_left (w.mass_upper ht) (show 0 ≤ threshold k by positivity)
-    linarith only [hle, w.terminal_le hq, hl, mul_le_mul_of_nonneg_right
-      (show 2 * η ≤ threshold k by linarith) (sq_nonneg ‖excited (A (l + 1)) x‖)]
-  have h1 := (mul_le_mul_of_nonneg_left hY (show 0 ≤ threshold k / (r l + 1) ^ 4 by
-    positivity)).trans hb
+  have hU : mass A x (fun i ↦ weight t (r i)) l ≤ k := by
+    have hγ : 7 / 4 * sin t ^ 2 ≤ threshold k - η := by linarith
+    exact (w.mass_upper hk' ht hγ).trans ((w.terminal_le hq).trans_eq (by rw [mul_one, hl]))
   have h2 := mul_le_mul_of_nonneg_right (show threshold k + 2 * μ - (threshold k - η) ≤
     3 * η by linarith) hm.le
-  have h3 := mul_le_mul_of_nonneg_left (h1.trans h2) hg0.le
-  have h4 := mul_le_mul_of_nonneg_left hU (show 0 ≤ 3 * η by linarith)
-  rw [hl] at h3
-  rw [div_mul_eq_mul_div, ← mul_div_assoc, div_le_iff₀ (by positivity)] at h3
-  apply le_of_mul_le_mul_left _ (pow_pos hg0 2)
-  linarith only [h3, mul_le_mul_of_nonneg_left h4 (show 0 ≤ (k + 1 : ℝ) ^ 4 by positivity), herr]
+  have h3 := (hb.trans h2).trans (mul_le_mul_of_nonneg_left hU (by linarith))
+  rw [hl, div_mul_eq_mul_div, div_le_iff₀ (by positivity)] at h3
+  rw [hl] at hk'
+  have h4 := pow_le_pow_left₀ (by positivity : 0 ≤ (k : ℝ) + 1)
+    (by linarith : (k : ℝ) + 1 ≤ 3 / 2 * k) 2
+  have h5 := mul_le_mul_of_nonneg_left h4 (show 0 ≤ η * k by
+    have : 0 ≤ η := by linarith
+    positivity)
+  have h6 := mul_le_mul_of_nonneg_left (show 62208 * η ≤ threshold k * ε ^ 2 by linarith)
+    (show 0 ≤ (k : ℝ) ^ 3 by positivity)
+  apply le_of_mul_le_mul_left _ hg0
+  linarith only [h3, h5, h6]
+
+omit w [FiniteDimensional ℂ E] in
+/-- A pair of consecutive lengths in the outer quarter of the interval.
+The predecessor is omitted for the single length at `k = 2`. -/
+theorem good_pair {b k : ℕ} (hb : b = 1 ∨ b = 2) (hk : 2 ≤ k) (hl : k = b + 2 * l)
+    {Y : ℕ → ℝ} (hY : ∀ i ≤ l, 0 ≤ Y i) {ε : ℝ}
+    (hs : ∑ i ∈ range (l + 1), ((b + 2 * i : ℕ) : ℝ) ^ 2 * Y i ≤ k ^ 3 * ε ^ 2 / 256) :
+    ∃ i ≤ l, 3 * k ≤ 4 * (b + 2 * i) ∧ ∀ j ≤ i, i ≤ j + 1 → Y j ≤ ε ^ 2 := by
+  let Z (i : ℕ) := ((b + 2 * i : ℕ) : ℝ) ^ 2 * Y i
+  let V (i : ℕ) := if i = 0 then (0 : ℝ) else Z (i - 1)
+  let T := Icc (l - k / 8) l
+  have hZ (i : ℕ) (hi : i ≤ l) : 0 ≤ Z i := mul_nonneg (sq_nonneg _) (hY i hi)
+  have hV (i : ℕ) (hi : i ≤ l) : 0 ≤ V i := by
+    unfold V
+    split
+    · exact le_rfl
+    exact hZ _ (by omega)
+  have hsub : T ⊆ range (l + 1) := by
+    intro i hi
+    have := mem_Icc.mp hi
+    exact mem_range.mpr (by omega)
+  have hcard : k ≤ 8 * (#T : ℝ) := by
+    norm_cast
+    rw [Nat.card_Icc]
+    omega
+  have hsum : (∑ i ∈ T, (Z i + V i)) ≤ ∑ _i ∈ T, (k : ℝ) ^ 2 * ε ^ 2 / 16 := by
+    have hu : ∑ i ∈ range (l + 1), V i ≤ ∑ i ∈ range (l + 1), Z i := by
+      rw [sum_range_succ' V, sum_range_succ Z]
+      simp only [V, Nat.succ_ne_zero, ite_false, Nat.add_sub_cancel, ite_true]
+      exact add_le_add le_rfl (hZ l le_rfl)
+    refine (sum_le_sum_of_subset_of_nonneg hsub (fun i hi _ ↦
+      add_nonneg (hZ i (Nat.le_of_lt_succ (mem_range.mp hi)))
+        (hV i (Nat.le_of_lt_succ (mem_range.mp hi))))).trans ?_
+    rw [sum_add_distrib, sum_const, nsmul_eq_mul]
+    change ∑ i ∈ range (l + 1), Z i ≤ _ at hs
+    linarith only [hu, hs, mul_le_mul_of_nonneg_right hcard
+      (show 0 ≤ (k : ℝ) ^ 2 * ε ^ 2 by positivity)]
+  obtain ⟨i, hi, h⟩ := exists_le_of_sum_le
+    (show T.Nonempty from ⟨l, mem_Icc.mpr ⟨Nat.sub_le _ _, le_rfl⟩⟩) hsum
+  obtain ⟨hil, hiu⟩ := mem_Icc.mp hi
+  refine ⟨i, hiu, by omega, fun j hj hji ↦ ?_⟩
+  have hz : Z j ≤ Z i + V i := by
+    rcases hj.eq_or_lt with rfl | hj'
+    · exact le_add_of_nonneg_right (hV _ hiu)
+    rw [show V i = Z j by simp [V, show i ≠ 0 by omega, show i - 1 = j by omega]]
+    exact le_add_of_nonneg_left (hZ _ hiu)
+  have hm : k / 4 ≤ ((b + 2 * j : ℕ) : ℝ) := by
+    rw [div_le_iff₀ (by norm_num : (0 : ℝ) < 4)]
+    exact_mod_cast (by omega : k ≤ (b + 2 * j) * 4)
+  apply le_of_mul_le_mul_left _ (show 0 < ((b + 2 * j : ℕ) : ℝ) ^ 2 by
+    exact pow_pos (by have : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+                      linarith) 2)
+  exact (hz.trans h).trans (by
+    linarith only [mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) hm 2)
+      (sq_nonneg ε)])
 
 theorem shell_error (hx : H x = (μ : ℂ) • x) {ε : ℝ} (hε : 0 ≤ ε) (i : ℕ) (hi : i ≤ l)
     (hY : surplus A x r 1 μ i ≤ ε ^ 2) :

@@ -31,7 +31,6 @@ namespace ProjectionGeometry.SpinWave
 variable {N : ℕ} [NeZero N] {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   {h : ZMod N → E →ₗ[ℂ] E} {x : E} {μ ε ρ ν : ℝ} {F : ZMod N → ℝ}
 
-variable {K : ℕ}
 
 private def twoSteps (i : ZMod N) : Finset (ZMod N) := (neighbors i).biUnion neighbors
 
@@ -65,14 +64,8 @@ private theorem Chain.distant_shift (p : Chain h) {i j v : ZMod N}
   have hi := separated hij (show i ∈ neighbors i by simp [neighbors])
   have hc := p.distant_commute hj
   have hle : (⟪h j (h v x), h v x⟫_ℂ).re ≤ distant h x v j := by
-    have hp := mul_nonneg_of_commute (p.nonneg j) (p.nonneg v) hc.symm
-    have hd := mul_le_left_of_commute hp (p.le_one v)
-      (hc.symm.mul_left (Commute.refl (h v)))
-    have h0 := re_inner_apply_le_of_le hd x
-    rw [distant, ite_eq_right hj, ← (nonneg_iff_isPositive.mp (p.nonneg j)).isSymmetric]
-    rw [← (nonneg_iff_isPositive.mp (p.nonneg v)).isSymmetric, ← mul_apply_eq_comp,
-      hc.eq]
-    exact h0
+    rw [distant, ite_eq_right hj]
+    exact p.pair_energy hc x
   have hc' := p.distant_commute hi
   have hp' := mul_nonneg_of_commute (p.nonneg i) (p.nonneg j) hc'
   have hleft := re_inner_apply_le_of_le
@@ -130,7 +123,7 @@ private theorem near_pair {u v : E} (hu : ‖u‖ ≤ ρ) (hv : ‖v‖ ≤ ρ) 
       (sq_nonneg b)]
 
 /-- A Bessel bound for the error on any choice of one oriented edge per site. -/
-theorem ApproximateMode.current_bound (p : ApproximateMode h x K ρ)
+theorem ApproximateMode.current_bound (p : ApproximateMode h x ρ)
     (v : ZMod N → ZMod N) (hv : ∀ i, v i = i - 1 ∨ v i = i + 1) (a : ZMod N → ℝ) :
     ‖wave a (fun i ↦ edgeError h x i (v i))‖ ^ 2 ≤ 12 * ρ ^ 2 * ∑ i, a i ^ 2 := by
   let q (i j : ZMod N) := if j ∈ twoSteps i then ρ ^ 2 else

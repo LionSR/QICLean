@@ -31,7 +31,7 @@ variable {N : ℕ} [NeZero N] {E : Type*} [NormedAddCommGroup E] [InnerProductSp
 
 open ZModCyclicSums
 
-variable {a : ZMod N → ℝ} {K : ℕ}
+variable {a : ZMod N → ℝ}
 
 /-- The errors on the two orientations are weighted by discrete derivatives. -/
 theorem Chain.wave_action (p : Chain h) (hN : 3 ≤ N) (hx : (∑ i, h i) x = (μ : ℂ) • x)
@@ -62,7 +62,7 @@ theorem Chain.wave_action (p : Chain h) (hN : 3 ≤ N) (hx : (∑ i, h i) x = (�
     Complex.ofReal_one, Complex.ofReal_ofNat, ha]
   module
 
-theorem ApproximateMode.wave_residual [FiniteDimensional ℂ E] (p : ApproximateMode h x K ρ)
+theorem ApproximateMode.wave_residual [FiniteDimensional ℂ E] (p : ApproximateMode h x ρ)
     (hN : 3 ≤ N) (hx : (∑ i, h i) x = (μ : ℂ) • x) (m : CycleMode a ν) :
     let v := wave a (fun i ↦ h i x)
     ‖(∑ i, h i) v - ((μ + ν : ℝ) : ℂ) • v‖ ^ 2 ≤ 96 * ρ ^ 2 * ν * ∑ i, a i ^ 2 := by
@@ -78,7 +78,7 @@ theorem ApproximateMode.wave_residual [FiniteDimensional ℂ E] (p : Approximate
 
 /-- A nearby energy for every real mode, including modes at the bottom of the band. -/
 theorem Moments.mode_energy [FiniteDimensional ℂ E] (w : Moments h x 1 μ F)
-    (p : ApproximateMode h x K ρ) (hN : 3 ≤ N) (hρ : 0 < ρ) (hμ : 0 ≤ μ) (hμρ : μ ≤ ρ)
+    (p : ApproximateMode h x ρ) (hN : 3 ≤ N) (hρ : 0 < ρ) (hμ : 0 ≤ μ) (hμρ : μ ≤ ρ)
     (m : CycleMode a ν) (hν : 0 ≤ ν) (hν' : ν ≤ 2) :
     ∃ ξ : ℝ, Module.End.HasEigenvalue (∑ i, h i) (ξ : ℂ) ∧ |ξ - ν| < 15 * ρ := by
   rcases le_total ν (8 * ρ) with hn | hn

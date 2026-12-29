@@ -17,10 +17,10 @@ import Mathlib.Tactic.Linarith
 /-!
 # Spectral filling at the critical local gap
 
-Fix the window length. If all windows have gaps at least the spin-wave
-threshold minus η and the global gap is at most η, each spin-wave energy
-lies within a constant times √η of the spectrum. Every point of [0,2]
-then lies within π/N plus this error of a finite-volume eigenvalue.
+If all windows have gaps at least the spin-wave threshold g minus η and
+the global positive gap is at most η, each spin-wave energy lies within
+57600 √(η/g) of the spectrum. Every point of [0,2] then lies within π/N
+plus this error of a finite-volume eigenvalue, uniformly in window size.
 
 There is no translation invariance hypothesis. The result concerns energies
 and does not assign a momentum to an eigenvector of the Hamiltonian.
@@ -75,41 +75,26 @@ theorem exists_cycle_energy_near (N : ℕ) [NeZero N] (hν : ν ∈ Set.Icc (0 :
     field_simp, abs_mul, abs_of_pos (by positivity : 0 < 2 * π / N)]
   exact (mul_le_mul_of_nonneg_left (abs_sub_round _) (by positivity)).trans_eq (by ring)
 
-/-- Coefficient of the square root of the local and global energy tolerance. -/
-def bandConstant (k : ℕ) : ℝ :=
-  15 * (1 + 2 * (k : ℝ) ^ 2 * (k + 1)) * (√(6 * k * (k + 1 : ℝ) ^ 4) / threshold k)
-
-theorem bandConstant_pos (hk : 2 ≤ k) : 0 < bandConstant k := by
-  have hg := threshold_pos hk
-  have hk' : 0 < k := by omega
-  unfold bandConstant
-  positivity
-
 private theorem tolerance (hk : 2 ≤ k) (hη : 0 < η) (hsmall : 8 * η ≤ threshold k) :
-    ∃ ε : ℝ, η ≤ ε ∧ 6 * k * (k + 1 : ℝ) ^ 4 * η ≤ threshold k ^ 2 * ε ^ 2 ∧
-      15 * ((1 + 2 * (k : ℝ) ^ 2 * (k + 1)) * ε) = bandConstant k * √η := by
+    ∃ ε : ℝ, η ≤ ε ∧ 65536 * η ≤ threshold k * ε ^ 2 ∧
+      15 * (15 * ε) = 57600 * √(η / threshold k) := by
   have hg := threshold_pos hk
   have hg' : threshold k ≤ 2 := by
     unfold threshold
     linarith [neg_one_le_cos (π / (k + 1 : ℝ))]
   have hη' : η ≤ 1 / 4 := by linarith
-  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
-  have h1 : 1 ≤ 6 * k * (k + 1 : ℝ) ^ 4 := by
-    exact one_le_mul_of_one_le_of_one_le (by linarith) (one_le_pow₀ (by linarith))
-  refine ⟨√(6 * k * (k + 1 : ℝ) ^ 4 * η) / threshold k, ?_, ?_, ?_⟩
-  · rw [le_div_iff₀ hg, Real.le_sqrt (by positivity) (by positivity), mul_pow]
-    have h2 : η ^ 2 * threshold k ^ 2 ≤ η ^ 2 * (2 : ℝ) ^ 2 :=
-      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hg.le hg' 2) (sq_nonneg _)
-    linarith only [h2, mul_le_mul_of_nonneg_right h1 hη.le,
-      mul_le_mul_of_nonneg_right hη' hη.le]
-  · rw [div_pow, Real.sq_sqrt (by positivity)]
-    exact le_of_eq (by field_simp)
-  · rw [Real.sqrt_mul (by positivity), bandConstant]
-    ring
+  refine ⟨256 * √(η / threshold k), ?_, ?_, by ring⟩
+  · have h1 : η ≤ √(η / threshold k) := by
+      rw [Real.le_sqrt hη.le (by positivity), le_div_iff₀ hg]
+      linarith only [mul_le_mul_of_nonneg_right hg' (sq_nonneg η),
+        mul_le_mul_of_nonneg_right hη' hη.le, hη]
+    linarith only [h1, hη]
+  rw [mul_pow, Real.sq_sqrt (by positivity)]
+  exact le_of_eq (by field_simp; norm_num)
 
 /-- **Spectral inclusion of the entire discrete dispersion.** Every cycle frequency
-has an energy within a constant times √η of a true eigenvalue of the Hamiltonian.
-The bound is independent of the length of the ring. -/
+has an energy within a constant times the square root of the relative gap deficit
+of a true eigenvalue, independently of the window and ring lengths. -/
 theorem Chain.cycle_spectrum (p : Chain h) (hk : 2 ≤ k) (hN : 2 * k ≤ N)
     (hsmall : 8 * η ≤ threshold k)
     (gap : ∀ s y, (threshold k - η) * (⟪cyclicWindowSum h k s y, y⟫_ℂ).re ≤
@@ -117,15 +102,12 @@ theorem Chain.cycle_spectrum (p : Chain h) (hk : 2 ≤ k) (hN : 2 * k ≤ N)
     (hμ : 0 < μ) (hlow : μ ≤ η) (hev : Module.End.HasEigenvalue (∑ i, h i) (μ : ℂ))
     (j : ℤ) :
     ∃ ξ : ℝ, Module.End.HasEigenvalue (∑ i, h i) (ξ : ℂ) ∧
-      |ξ - (1 - cos (2 * π * j / N))| < bandConstant k * √η := by
+      |ξ - (1 - cos (2 * π * j / N))| < 57600 * √(η / threshold k) := by
   obtain ⟨ε, hε, herr, he⟩ := tolerance hk (hμ.trans_le hlow) hsmall
   obtain ⟨v, hv⟩ := hev.exists_hasEigenvector
-  obtain ⟨g, x, F, hw, hg, hspec⟩ := p.stationary_realization gap hμ hv.2 hv.apply_eq_smul
-  have hm := hw.approximateMode hk le_rfl hN hμ.le hlow hε hsmall herr le_rfl hg
-  have hμρ : μ ≤ (1 + 2 * (k : ℝ) ^ 2 * (k + 1)) * ε := by
-    have hn := hμ.trans_le (hlow.trans hε)
-    exact (hlow.trans hε).trans (le_mul_of_one_le_left hn.le
-      (le_add_of_nonneg_right (by positivity)))
+  obtain ⟨g, x, F, hw, hs, hg, hspec⟩ := p.stationary_realization gap hμ hv.2 hv.apply_eq_smul
+  have hm := hw.approximateMode hs hk hN hμ.le hlow hε hsmall herr le_rfl hg
+  have hμρ : μ ≤ 15 * ε := by linarith only [hμ, hlow, hε]
   obtain ⟨ξ, hξ, hd⟩ := hw.mode_energy hm (by omega) (hμ.trans_le hμρ) hμ.le hμρ
     (CycleMode.cosine N j) (sub_nonneg.mpr (cos_le_one _))
     (by linarith [neg_one_le_cos (2 * π * j / N)])
@@ -139,7 +121,7 @@ theorem Chain.spectral_band (p : Chain h) (hk : 2 ≤ k) (hN : 2 * k ≤ N)
       (⟪cyclicWindowSum h k s y, cyclicWindowSum h k s y⟫_ℂ).re)
     (hv : ∃ v : E, (⟪(∑ i, h i) v, (∑ i, h i) v⟫_ℂ).re < η * (⟪(∑ i, h i) v, v⟫_ℂ).re) :
     ∀ ν ∈ Set.Icc (0 : ℝ) 2, ∃ ξ : ℝ, Module.End.HasEigenvalue (∑ i, h i) (ξ : ℂ) ∧
-      |ξ - ν| < bandConstant k * √η + π / N := by
+      |ξ - ν| < 57600 * √(η / threshold k) + π / N := by
   obtain ⟨v, hv⟩ := hv
   have hp := nonneg_iff_isPositive.mp (Finset.sum_nonneg (s := Finset.univ) fun i _ ↦ p.nonneg i)
   have hex : ∃ μ : ℝ, 0 < μ ∧ μ ≤ η ∧ Module.End.HasEigenvalue (∑ i, h i) (μ : ℂ) := by
@@ -156,38 +138,40 @@ theorem Chain.spectral_band (p : Chain h) (hk : 2 ≤ k) (hN : 2 * k ≤ N)
   obtain ⟨ξ, hξ, hd⟩ := p.cycle_spectrum hk hN hsmall gap hμ hlow hev j
   exact ⟨ξ, hξ, (abs_sub_le _ _ _).trans_lt (add_lt_add_of_lt_of_le hd hj)⟩
 
-/-- **A universal spectral band at criticality.** Fix `k ≥ 2`. Given any tolerance
-`δ > 0`, some `η > 0` and minimum length `M` work for all rings of all dimensions.
-If the window gaps are at least `1 - cos (π/(k+1)) - η` while the global square
-bound with constant `η` fails, every energy in `[0,2]` lies within `δ` of an
-eigenvalue of the full Hamiltonian. -/
-theorem spectral_band_of_critical_windows (hk : 2 ≤ k) (hδ : 0 < δ) :
-    ∃ η : ℝ, 0 < η ∧ ∃ M : ℕ, ∀ {N : ℕ} [NeZero N], M ≤ N →
+/-- **A universal spectral band at criticality.** The same relative tolerance
+and minimum ring length work simultaneously for all window lengths and
+all dimensions, including windows that grow with the ring. -/
+theorem spectral_band_of_critical_windows (hδ : 0 < δ) :
+    ∃ r : ℝ, 0 < r ∧ ∃ M : ℕ, ∀ {k N : ℕ} [NeZero N], 2 ≤ k → 2 * k ≤ N → M ≤ N →
       ∀ {V : Type u} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [FiniteDimensional ℂ V]
         {h : ZMod N → V →ₗ[ℂ] V}, Chain h →
-      (∀ s y, (threshold k - η) * (⟪cyclicWindowSum h k s y, y⟫_ℂ).re ≤
+      (∀ s y, (1 - r) * threshold k * (⟪cyclicWindowSum h k s y, y⟫_ℂ).re ≤
         (⟪cyclicWindowSum h k s y, cyclicWindowSum h k s y⟫_ℂ).re) →
-      (∃ v : V, (⟪(∑ i, h i) v, (∑ i, h i) v⟫_ℂ).re < η * (⟪(∑ i, h i) v, v⟫_ℂ).re) →
+      (∃ v : V, (⟪(∑ i, h i) v, (∑ i, h i) v⟫_ℂ).re <
+        r * threshold k * (⟪(∑ i, h i) v, v⟫_ℂ).re) →
       ∀ ν ∈ Set.Icc (0 : ℝ) 2, ∃ ξ : ℝ, Module.End.HasEigenvalue (∑ i, h i) (ξ : ℂ) ∧
         |ξ - ν| < δ := by
-  have hc := bandConstant_pos hk
-  have hg := threshold_pos hk
-  let η := min (threshold k / 8) ((δ / 2 / bandConstant k) ^ 2)
-  have hη : 0 < η := by unfold η; positivity
-  have hsmall : 8 * η ≤ threshold k := by
-    linarith only [show η ≤ threshold k / 8 from min_le_left _ _]
-  have he : bandConstant k * √η ≤ δ / 2 := by
-    rw [mul_comm, ← le_div_iff₀ hc, Real.sqrt_le_iff]
+  let r := min (1 / 8 : ℝ) ((δ / 2 / 57600) ^ 2)
+  have hr : 0 < r := by unfold r; positivity
+  have hr' : 8 * r ≤ 1 := by linarith only [show r ≤ 1 / 8 from min_le_left _ _]
+  have he : 57600 * √r ≤ δ / 2 := by
+    rw [mul_comm, ← le_div_iff₀ (by norm_num : (0 : ℝ) < 57600), Real.sqrt_le_iff]
     exact ⟨by positivity, min_le_right _ _⟩
   obtain ⟨M, hM⟩ := exists_nat_gt (2 * π / δ)
-  refine ⟨η, hη, max (2 * k) M, ?_⟩
-  intro N _ hN V _ _ _ h p gap hv ν hν
-  obtain ⟨hkN, hMN⟩ := max_le_iff.mp hN
+  refine ⟨r, hr, M, ?_⟩
+  intro k N _ hk hkN hMN V _ _ _ h p gap hv ν hν
+  have hg := threshold_pos hk
+  have hsmall : 8 * (r * threshold k) ≤ threshold k := by
+    rw [← mul_assoc]
+    exact mul_le_of_le_one_left hg.le hr'
   have hn : π / N ≤ δ / 2 := by
     have hn' : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
     rw [div_le_iff₀ hn']
     linarith only [(div_lt_iff₀ hδ).mp (hM.trans_le (Nat.cast_le.mpr hMN))]
-  obtain ⟨ξ, hξ, hd⟩ := p.spectral_band hk hkN hsmall gap hv ν hν
+  obtain ⟨ξ, hξ, hd⟩ := p.spectral_band hk hkN hsmall (by
+    rw [show threshold k - r * threshold k = (1 - r) * threshold k by ring]
+    exact gap) hv ν hν
+  rw [mul_div_cancel_right₀ _ hg.ne'] at hd
   exact ⟨ξ, hξ, by linarith⟩
 
 end ProjectionGeometry.SpinWave

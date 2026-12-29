@@ -188,6 +188,25 @@ theorem diagonal_le : F 0 ≤ e := by
   rw [w.mean, ← inner_self_eq_norm_sq (𝕜 := ℂ), RCLike.re_to_complex] at h
   simpa only [← w.pair 0 0, add_zero] using h
 
+/-- Keeping all distances rather than one at a time controls the first
+spatial moment of the non-neighbor correlations. -/
+theorem weighted_slack (hk : 2 ≤ k) (hN : 2 * k ≤ N) (s : ZMod N) :
+    ∑ d ∈ Ico 2 k, ((d : ℝ) - 1) * (2 * F d) ≤
+      e + (k - 1 : ℝ) * μ * e - ‖cyclicWindowSum h k s x‖ ^ 2 := by
+  have he : (∑ d ∈ Ico 1 k, ((k : ℝ) - 1 - ((k - d : ℕ) : ℝ)) * (2 * F d)) =
+      ∑ d ∈ Ico 2 k, ((d : ℝ) - 1) * (2 * F d) := by
+    rw [← sum_Ico_consecutive _ (by norm_num : 1 ≤ 2) hk, Nat.Ico_succ_singleton 1,
+      sum_singleton, Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one, sub_self, zero_mul, zero_add]
+    refine sum_congr rfl fun d hd ↦ ?_
+    rw [Nat.cast_sub (mem_Ico.mp hd).2.le]
+    ring
+  rw [← he, w.window_square s le_rfl]
+  simp only [sub_mul, sum_sub_distrib, ← mul_sum]
+  have ht := w.pair_sum_le hk hN
+  rw [← mul_sum] at ht
+  have h1 : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
+  linarith only [w.diagonal_le, mul_le_mul_of_nonneg_left ht (sub_nonneg.mpr h1)]
+
 theorem pair_slack (hm : 1 ≤ m) (hk : 2 ≤ k) (hmk : m ≤ k) (hN : 2 * k ≤ N)
     (s : ZMod N) {d : ℕ} (hd : d ∈ Ico 1 k) :
     ‖cyclicWindowSum h m s x‖ ^ 2 +

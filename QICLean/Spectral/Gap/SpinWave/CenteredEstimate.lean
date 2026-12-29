@@ -120,7 +120,8 @@ theorem trial_remainder {γ : ℝ} (hl : 2 ≤ r l) (he : 0 < e) (hμ : 0 ≤ μ
     (h1 : 4 * μ ≤ γ) (hsmall : (r l + 1) ^ 2 * μ ≤ 5 / 2)
     (hq : ∀ y ∈ (ker (A (l + 1)))ᗮ, γ * ‖y‖ ^ 2 ≤ (⟪A (l + 1) y, y⟫_ℂ).re) :
     let U := mass A x (fun i ↦ weight t (r i)) l
-    0 < U ∧ 2 * sin t ^ 2 / (r l + 1) ^ 4 * (∑ i ∈ range (l + 1), surplus A x r e μ i) ≤
+    0 < U ∧ 2 * sin t ^ 2 / (36 * (r l + 1) ^ 2) *
+      (∑ i ∈ range (l + 1), r i ^ 2 * surplus A x r e μ i) ≤
       (2 * sin t ^ 2 + 2 * μ - γ) * U := by
   have hlast := w.last_shell_lower hl he hμ hx h1 hsmall hq
   let a (i : ℕ) := weight t (r i)
@@ -185,10 +186,11 @@ theorem gap_le {γ : ℝ} (hl : 2 ≤ r l) (he : 0 < e) (hμ : 0 ≤ μ)
   · exact h
   obtain ⟨h1, hsmall⟩ := small_energy hl hμ ht hgm h
   obtain ⟨hm, hb⟩ := w.trial_remainder hl he hμ hx ht h1 hsmall hq
-  have hY : 0 ≤ ∑ i ∈ range (l + 1), surplus A x r e μ i := by
+  have hY : 0 ≤ ∑ i ∈ range (l + 1), r i ^ 2 * surplus A x r e μ i := by
     refine sum_nonneg fun i hi ↦ ?_
     have hi' := Nat.le_of_lt_succ (mem_range.mp hi)
-    exact (sub_nonneg.mpr (w.second i hi')).trans (w.surplus_le_of_square hx i hi')
+    exact mul_nonneg (sq_nonneg _) ((sub_nonneg.mpr (w.second i hi')).trans
+      (w.surplus_le_of_square hx i hi'))
   exact sub_nonneg.mp (nonneg_of_mul_nonneg_left (le_trans (by positivity) hb) hm)
 
 end CenteredEstimate

@@ -2422,6 +2422,7 @@ public import QICLean.Spectral.Gap.SpinWave.MagneticTwist
 public import QICLean.Spectral.Gap.SpinWave.ModeResidual
 public import QICLean.Spectral.Gap.SpinWave.NestedWindows
 public import QICLean.Spectral.Gap.SpinWave.PathOverlap
+public import QICLean.Spectral.Gap.SpinWave.Prefix
 public import QICLean.Spectral.Gap.SpinWave.Stability
 public import QICLean.Spectral.Gap.SpinWave.WeightedTrial
 public import QICLean.Spectral.Gap.SpinWave.WindowMass

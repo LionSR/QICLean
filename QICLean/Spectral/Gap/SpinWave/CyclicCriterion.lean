@@ -145,6 +145,8 @@ theorem Chain.stationary_realization (p : Chain h) {k : ℕ} {γ μ : ℝ}
     {v : E} (hμ : 0 < μ) (hv : v ≠ 0) (he : (∑ i, h i) v = (μ : ℂ) • v) :
     ∃ g : ZMod N → PiLp 2 (fun _ : ZMod N ↦ E) →ₗ[ℂ] PiLp 2 (fun _ : ZMod N ↦ E), ∃ x F,
       Moments g x 1 μ F ∧
+      (∀ i d, ‖g i x + (2 : ℂ) • g i (g (i + d) x)‖ =
+        ‖g 0 x + (2 : ℂ) • g 0 (g d x)‖) ∧
       (∀ s y, γ * (⟪cyclicWindowSum g k s y, y⟫_ℂ).re ≤
         (⟪cyclicWindowSum g k s y, cyclicWindowSum g k s y⟫_ℂ).re) ∧
       ∀ z : ℂ, Module.End.HasEigenvalue (∑ i, g i) z → Module.End.HasEigenvalue (∑ i, h i) z := by
@@ -164,7 +166,12 @@ theorem Chain.stationary_realization (p : Chain h) {k : ℕ} {γ μ : ℝ}
     rw [← mul_assoc, ← sq, inv_pow, Real.sq_sqrt he0.le, inv_mul_cancel₀ he0.ne']
   have hw := p.moments hu
   rw [h1] at hw
-  refine ⟨shifts h, _, _, hw, shifts_gap gap, fun z hz ↦ ?_⟩
+  refine ⟨shifts h, _, _, hw, ?_, shifts_gap gap, fun z hz ↦ ?_⟩
+  · intro i d
+    apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+    simp only [PiLp.norm_sq_eq_of_L2, PiLp.add_apply, PiLp.smul_apply, shifts_apply,
+      add_zero, ← add_assoc]
+    exact sum_comp_addRight (fun j ↦ ‖h j u + (2 : ℂ) • h j (h (j + d) u)‖ ^ 2) i
   obtain ⟨w, hw⟩ := hz.exists_hasEigenvector
   obtain ⟨s, hs⟩ : ∃ s, w s ≠ 0 := by
     by_contra! hn

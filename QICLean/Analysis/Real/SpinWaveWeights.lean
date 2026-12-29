@@ -118,11 +118,11 @@ private theorem penalty_bound {m : ℝ} :
 private theorem penalty_nonneg (hm : 1 ≤ m) : 0 ≤ penalty m :=
   le_min (by norm_num) (div_nonneg (by linarith) (by linarith))
 
-private theorem left_cost (hm : 3 ≤ m) (hmn : m ≤ n) (ht : n * t = π / 2) :
+private theorem left_cost (hm : 3 ≤ m) (hmn : m + 1 ≤ n) (ht : n * t = π / 2) :
     cost t (m - 2) ≤ (m - 2) * m / 4 * (9 * m / (4 * m - 10)) *
-      (4 / 3 * sin t * m / n * weight t m) ^ 2 := by
+      (21 / 16 * sin t * m / n * weight t m) ^ 2 := by
   have h := (sin_weight_step_bounds (show 1 ≤ m - 2 by linarith)
-    (by linarith : m - 2 + 2 ≤ n) ht).2
+    (by linarith : m - 2 + 2 ≤ n) (by linarith) ht).2
   rw [sub_add_cancel] at h
   unfold cost conductance
   rw [sub_add_cancel, div_div]
@@ -142,13 +142,14 @@ private theorem left_cost (hm : 3 ≤ m) (hmn : m ≤ n) (ht : n * t = π / 2) :
   exact h
 
 
-private def unitCost (t m n : ℝ) := 2 * sin t ^ 2 * m * weight t m ^ 2 / n ^ 2
+private def unitCost (t m n : ℝ) :=
+  (63 / 64) ^ 2 * (2 * sin t ^ 2 * m * weight t m ^ 2 / n ^ 2)
 
 private def left (m : ℝ) := (m - 2) * m ^ 3 / (2 * m - 5)
 
 private def right (m : ℝ) := (m + 2) ^ 2 * (m + 1) ^ 2 / (2 * m - 1)
 
-private theorem cost_prev_le (hm : m = 2 ∨ 3 ≤ m) (hmn : m ≤ n) (ht : n * t = π / 2) :
+private theorem cost_prev_le (hm : m = 2 ∨ 3 ≤ m) (hmn : m + 1 ≤ n) (ht : n * t = π / 2) :
     cost t (m - 2) ≤ left m * unitCost t m n := by
   rcases hm with rfl | hm
   · rw [(initial (.inr rfl) t).2]
@@ -161,20 +162,20 @@ private theorem cost_prev_le (hm : m = 2 ∨ 3 ≤ m) (hmn : m ≤ n) (ht : n * 
   field_simp
   ring
 
-private theorem cost_le (hm : 1 ≤ m) (hmn : m + 2 ≤ n) (ht : n * t = π / 2) :
+private theorem cost_le (hm : 1 ≤ m) (hmn : m + 3 ≤ n) (ht : n * t = π / 2) :
     cost t m ≤ right m * unitCost t m n := by
   have hmp : 0 < m := by linarith
   have hnp : 0 < n := by linarith
   have h1 : 0 < 2 * m - 1 := by linarith
   have hp := penalty_bound (m := m)
   have hp' := (penalty_nonneg hm).trans hp
-  have hw := sub_nonneg.mpr (weight_step_le hmp hmn ht)
+  have hw := sub_nonneg.mpr (weight_step_le hmp (by linarith : m + 2 ≤ n) ht)
   calc
     _ ≤ m * (m + 2) / 2 / 2 * (9 * (m + 2) / (4 * m - 2)) *
-        (4 / 3 * sin t * (m + 1) / n * weight t m) ^ 2 := by
+        (21 / 16 * sin t * (m + 1) / n * weight t m) ^ 2 := by
       unfold cost conductance
       gcongr
-      exact (sin_weight_step_bounds hm hmn ht).1
+      exact (sin_weight_step_bounds hm (by linarith : m + 2 ≤ n) (by linarith) ht).1
     _ = _ := by
       unfold right unitCost
       rw [show 4 * m - 2 = 2 * (2 * m - 1) by ring]
@@ -206,62 +207,64 @@ private theorem left_last (hm : m = 2 ∨ 3 ≤ m) : left m + 1 ≤ m * (m + 1) 
       ring]
   positivity
 
-private theorem unitCost_lower (hm : 1 ≤ m) (hmn : m ≤ n) (ht : n * t = π / 2) :
-    2 * sin t ^ 2 / n ^ 4 ≤ unitCost t m n := by
+private theorem reserve {p : ℝ} (hm : 1 ≤ m) (hmn : m ≤ n) (ht : n * t = π / 2)
+    (hp : p ≤ m * n ^ 2 * unitCost t m n) :
+    p + 2 * sin t ^ 2 / (36 * n ^ 2) * m ^ 2 ≤ 2 * sin t ^ 2 * m ^ 2 * weight t m ^ 2 := by
   have hn : 0 < n := by linarith
   have ht0 : 0 ≤ t := nonneg_of_mul_nonneg_right (by rw [ht]; positivity) hn
   have hw : 1 / n ≤ weight t m := by
-    have h := sin_mul_div_antitone (by linarith : 0 < m) hmn ht0 (by linarith [pi_pos])
+    have h := sin_mul_div_antitone (show 0 < m by linarith) hmn ht0 (by linarith [pi_pos])
     rwa [ht, sin_pi_div_two] at h
-  calc
-    _ = 2 * sin t ^ 2 * 1 * (1 / n) ^ 2 / n ^ 2 := by ring
-    _ ≤ _ := by unfold unitCost; gcongr
+  have he : m * n ^ 2 * unitCost t m n =
+      (63 / 64) ^ 2 * (2 * sin t ^ 2 * m ^ 2 * weight t m ^ 2) := by
+    unfold unitCost
+    field_simp
+  rw [he] at hp
+  have h : 2 * sin t ^ 2 / (36 * n ^ 2) * m ^ 2 ≤
+      (2 * sin t ^ 2 * m ^ 2 * weight t m ^ 2) / 36 := by
+    rw [show 2 * sin t ^ 2 / (36 * n ^ 2) * m ^ 2 =
+      (2 * sin t ^ 2 * m ^ 2 * (1 / n) ^ 2) / 36 by ring]
+    gcongr
+  linarith only [hp, h, show 0 ≤ 2 * sin t ^ 2 * m ^ 2 * weight t m ^ 2 by positivity]
 
 private theorem cost_one (hn : 4 ≤ n) (ht : n * t = π / 2) :
-    cost t 1 + 2 * sin t ^ 2 / n ^ 4 ≤ 2 * sin t ^ 2 * 1 ^ 2 * weight t 1 ^ 2 := by
-  have ht0 : 0 < t := pos_of_mul_pos_right (show 0 < n * t by rw [ht]; positivity) (by linarith)
+    cost t 1 ≤ 1 * n ^ 2 * unitCost t 1 n := by
+  have hn0 : 0 < n := by linarith
+  have ht0 : 0 < t := pos_of_mul_pos_right (show 0 < n * t by rw [ht]; positivity) hn0.le
   have ht1 : t ≤ π / 8 := by nlinarith
   have h6 : 6 * sin t ^ 2 ≤ 15 / 16 := by
     have h1 := abs_sin_le_abs.trans (abs_of_pos ht0).le
     have h2 : |sin t| ≤ 3.15 / 8 := h1.trans (ht1.trans (by linarith [pi_lt_d2]))
     nlinarith [sq_abs (sin t), abs_nonneg (sin t)]
-  have hu := unitCost_lower (m := 1) le_rfl (by linarith) ht
-  unfold unitCost weight at hu
-  rw [one_mul, div_one, le_div_iff₀ (by nlinarith : 0 < n ^ 2)] at hu
-  have h0 : 0 ≤ 2 * sin t ^ 2 / n ^ 4 := by positivity
-  have h1 := mul_le_mul_of_nonneg_left (show 16 ≤ n ^ 2 by nlinarith) h0
+  rw [show 1 * n ^ 2 * unitCost t 1 n = (63 / 64) ^ 2 * (2 * sin t ^ 4) by
+    unfold unitCost weight
+    field_simp]
   norm_num [cost, penalty, conductance, weight, sin_three_mul, min_eq_left]
-  nlinarith only [hu, h1, mul_le_mul_of_nonneg_right h6 (show 0 ≤ sin t ^ 4 by positivity)]
-
-private theorem unitCost_eq (hn : 0 < n) (t m : ℝ) :
-    m * n ^ 2 * unitCost t m n = 2 * sin t ^ 2 * m ^ 2 * weight t m ^ 2 := by
-  unfold unitCost
-  field_simp
+  linarith only [mul_le_mul_of_nonneg_right h6 (show 0 ≤ sin t ^ 4 by positivity),
+    show 0 ≤ sin t ^ 4 by positivity]
 
 private theorem cost_sum_le (hm : m = 1 ∨ m = 2 ∨ 3 ≤ m) (hmn : m + 3 ≤ n)
     (ht : n * t = π / 2) :
-    cost t (m - 2) + cost t m + 2 * sin t ^ 2 / n ^ 4 ≤ 2 * sin t ^ 2 * m ^ 2 * weight t m ^ 2 := by
+    cost t (m - 2) + cost t m + 2 * sin t ^ 2 / (36 * n ^ 2) * m ^ 2 ≤
+      2 * sin t ^ 2 * m ^ 2 * weight t m ^ 2 := by
+  have hm0 : 1 ≤ m := by rcases hm with rfl | rfl | h <;> linarith
+  apply reserve hm0 (by linarith) ht
   rcases hm with rfl | hm
   · rw [(initial (.inl rfl) t).2, zero_add]
     exact cost_one (by linarith) ht
-  have hm0 : 1 ≤ m := by rcases hm with rfl | h <;> linarith
-  have hmp : 0 < m := by linarith
-  have hnp : 0 < n := by linarith
-  apply (add_le_add (add_le_add (cost_prev_le hm (by linarith) ht)
-    (cost_le hm0 (by linarith) ht)) (unitCost_lower hm0 (by linarith) ht)).trans
-  rw [← add_mul, ← add_one_mul, ← unitCost_eq hnp]
+  refine (add_le_add (cost_prev_le hm (by linarith) ht) (cost_le hm0 hmn ht)).trans ?_
+  rw [← add_mul]
   apply mul_le_mul_of_nonneg_right _ (by unfold unitCost; positivity)
-  apply (left_add_right hm).trans
+  apply (show left m + right m ≤ m * (m + 3) ^ 2 by linarith [left_add_right hm]).trans
   gcongr
 
 private theorem cost_last_le (hm : m = 2 ∨ 3 ≤ m) (ht : (m + 1) * t = π / 2) :
-    cost t (m - 2) + 2 * sin t ^ 2 / (m + 1) ^ 4 ≤ 2 * sin t ^ 2 * m ^ 2 * weight t m ^ 2 := by
-  have hm0 : 0 < m := by rcases hm with rfl | h <;> linarith
-  apply (add_le_add (cost_prev_le hm (by linarith) ht)
-    (unitCost_lower (by rcases hm with rfl | h <;> linarith : 1 ≤ m) (by linarith) ht)).trans
-  rw [← add_one_mul, ← unitCost_eq (show 0 < m + 1 by positivity)]
-  exact mul_le_mul_of_nonneg_right (left_last hm) (by unfold unitCost; positivity)
-
+    cost t (m - 2) + 2 * sin t ^ 2 / (36 * (m + 1) ^ 2) * m ^ 2 ≤
+      2 * sin t ^ 2 * m ^ 2 * weight t m ^ 2 := by
+  have hm0 : 1 ≤ m := by rcases hm with rfl | h <;> linarith
+  apply reserve hm0 (by linarith) ht
+  exact (cost_prev_le hm le_rfl ht).trans
+    (mul_le_mul_of_nonneg_right (by linarith [left_last hm]) (by unfold unitCost; positivity))
 
 private theorem sum_by_ends (L R : ℕ → ℝ) (l : ℕ) (hL : L 0 = 0) :
     ∑ i ∈ range l, (R i + L (i + 1)) = (∑ i ∈ range l, (L i + R i)) + L l := by
@@ -330,7 +333,7 @@ theorem weighted_energy_le (r : ℕ → ℝ) (Y : ℕ → ℝ) (e : ℝ) (l : �
     r l * weight t (r l) ^ 2 * e +
       ∑ i ∈ range l, (weight t (r i) - weight t (r (i + 1))) ^ 2 *
         (conductance (r i) * e + conductance (r i) / 2 * penalty (r i) * (Y i + Y (i + 1))) +
-      2 * sin t ^ 2 / (r l + 1) ^ 4 * ∑ i ∈ range (l + 1), Y i ≤
+      2 * sin t ^ 2 / (36 * (r l + 1) ^ 2) * ∑ i ∈ range (l + 1), r i ^ 2 * Y i ≤
     2 * sin t ^ 2 * ∑ i ∈ range (l + 1), weight t (r i) ^ 2 * r i ^ 2 * (e + Y i) := by
   let L (i : ℕ) := -flux t (r i - 2) * weight t (r i) * e + cost t (r i - 2) * Y i
   let R (i : ℕ) := flux t (r i) * weight t (r i) * e + cost t (r i) * Y i
@@ -353,7 +356,7 @@ theorem weighted_energy_le (r : ℕ → ℝ) (Y : ℕ → ℝ) (e : ℝ) (l : �
       rw [hstep, hr]
       rcases h0 with h | h <;> linarith [Nat.cast_nonneg (α := ℝ) i]
   have hrow (i : ℕ) (hi : i ∈ range l) :
-      L i + R i + 2 * sin t ^ 2 / (r l + 1) ^ 4 * Y i ≤
+      L i + R i + 2 * sin t ^ 2 / (36 * (r l + 1) ^ 2) * (r i ^ 2 * Y i) ≤
         2 * sin t ^ 2 * (weight t (r i) ^ 2 * r i ^ 2 * (e + Y i)) := by
     have hi' := mem_range.mp hi
     have hm : r i + 3 ≤ r l + 1 := by
@@ -363,7 +366,8 @@ theorem weighted_energy_le (r : ℕ → ℝ) (Y : ℕ → ℝ) (e : ℝ) (l : �
     have h := mul_le_mul_of_nonneg_right (cost_sum_le (hcases i) hm ht) (hY i hi'.le)
     unfold L R
     linear_combination h + weight t (r i) * e * flux_sub t (r i)
-  have hfinal : r l * weight t (r l) ^ 2 * e + L l + 2 * sin t ^ 2 / (r l + 1) ^ 4 * Y l ≤
+  have hfinal : r l * weight t (r l) ^ 2 * e + L l +
+      2 * sin t ^ 2 / (36 * (r l + 1) ^ 2) * (r l ^ 2 * Y l) ≤
       2 * sin t ^ 2 * (weight t (r l) ^ 2 * r l ^ 2 * (e + Y l)) := by
     have hm := (hcases l).resolve_left (by linarith)
     have h := mul_le_mul_of_nonneg_right (cost_last_le hm ht) (hY l le_rfl)

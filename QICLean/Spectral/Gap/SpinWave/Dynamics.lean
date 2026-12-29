@@ -27,18 +27,29 @@ open LinearMap Finset ZModCyclicSums
 namespace ProjectionGeometry.SpinWave
 
 variable {N : ℕ} [NeZero N] {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-  {h : ZMod N → E →ₗ[ℂ] E} {x : E} {ε μ : ℝ} {F : ZMod N → ℝ} {k K : ℕ}
+  {h : ZMod N → E →ₗ[ℂ] E} {x : E} {ε μ : ℝ} {F : ZMod N → ℝ} {k : ℕ}
 
-private theorem Moments.translate (w : Moments h x 1 μ F) (s : ZMod N) :
-    Moments (fun i ↦ h (s + i)) x 1 μ F := by
+private theorem Moments.reflect (w : Moments h x 1 μ F) :
+    Moments (fun i ↦ h (-i)) x 1 μ (fun d ↦ F (-d)) := by
   refine ⟨⟨fun _ ↦ w.nonneg _, fun _ ↦ w.le_one _, ?_⟩, ?_, fun _ ↦ w.mean _, ?_⟩
   · intro d hd hdN i
-    rw [← add_assoc]
-    exact w.far d hd hdN _
-  · rw [sum_congr rfl (fun i _ ↦ congrArg h (add_comm s i)), sum_comp_addRight]
+    have hc := (w.far d hd hdN (-(i + d))).symm
+    rwa [show -(i + (d : ZMod N)) + d = -i by abel] at hc
+  · rw [show (∑ i, h (-i)) = ∑ i, h i from Equiv.sum_comp (Equiv.neg _) h]
     exact w.eigen
   · intro i d
-    rw [← add_assoc, w.pair]
+    rw [neg_add, w.pair]
+
+omit [NeZero N] in
+private theorem reflected_window (h : ZMod N → E →ₗ[ℂ] E) (k : ℕ) (s : ZMod N) :
+    cyclicWindowSum (fun i ↦ h (-i)) k s = cyclicWindowSum h k (-s - ↑(k - 1)) := by
+  rw [cyclicWindowSum_eq_sum_range, cyclicWindowSum_eq_sum_range, ← sum_range_reflect
+    (fun i : ℕ ↦ h (-s - ↑(k - 1) + i)) k]
+  refine sum_congr rfl fun i hi ↦ ?_
+  have hi' := mem_range.mp hi
+  rw [Nat.cast_sub (by omega : i ≤ k - 1)]
+  congr 1
+  abel
 
 /-- The commutator of a single bond with the Hamiltonian involves only its two neighbors. -/
 theorem Chain.local_action (p : Chain h) (hN : 3 ≤ N) (i : ZMod N)
@@ -62,18 +73,18 @@ theorem Chain.local_action (p : Chain h) (hN : 3 ≤ N) (i : ZMod N)
   abel
 
 /-- A family of bond excitations with an approximately tridiagonal action. -/
-structure ApproximateMode (h : ZMod N → E →ₗ[ℂ] E) (x : E) (K : ℕ) (ρ : ℝ) : Prop
-    extends Dilute h x K ρ where
+structure ApproximateMode (h : ZMod N → E →ₗ[ℂ] E) (x : E) (ρ : ℝ) : Prop
+    extends Dilute h x ρ where
   neighbor : ∀ i j : ZMod N, j = i - 1 ∨ j = i + 1 →
     ‖h i (h j x) + (1 / 2 : ℂ) • h i x‖ ≤ ρ
   laplacian : ∀ i : ZMod N,
     ‖(∑ j, h j) (h i x) - (h i x - (1 / 2 : ℂ) • (h (i - 1) x + h (i + 1) x))‖ ≤ ρ
 
-private theorem Dilute.mode {ρ B : ℝ} (p : Dilute h x K ε) (hN : 3 ≤ N)
+private theorem Dilute.mode {ρ B : ℝ} (p : Dilute h x ε) (hN : 3 ≤ N)
     (hμ : 0 ≤ μ) (hρ : ε ≤ ρ) (hB : μ + 2 * B ≤ ρ)
     (hx : (∑ j, h j) x = (μ : ℂ) • x)
     (he : ∀ i j : ZMod N, j = i - 1 ∨ j = i + 1 → ‖h i x + (2 : ℂ) • h i (h j x)‖ ≤ B) :
-    ApproximateMode h x K ρ := by
+    ApproximateMode h x ρ := by
   have hε := p.error_nonneg
   have he' (i j : ZMod N) (hj : j = i - 1 ∨ j = i + 1) :
       ‖h i (h j x) + (1 / 2 : ℂ) • h i x‖ ≤ B / 2 := by
@@ -83,8 +94,7 @@ private theorem Dilute.mode {ρ B : ℝ} (p : Dilute h x K ε) (hN : 3 ≤ N)
     linarith only [he i j hj]
   refine ⟨⟨p.toChain, hε.trans hρ, p.norm_le, fun i ↦ ?_,
     fun i ↦ (p.distant_sum_le i).trans (pow_le_pow_left₀ hε hρ 2),
-    fun i ↦ (p.defect i).trans hρ,
-    fun i j hi hj hij ↦ (p.separated i j hi hj hij).trans hρ⟩,
+    fun i ↦ (p.defect i).trans hρ⟩,
     fun i j hj ↦ (he' i j hj).trans (by linarith), fun i ↦ ?_⟩
   · exact (sub_le_sub_left (pow_le_pow_left₀ hε hρ 2) 1).trans (p.norm_lower i)
   let d (i j : ZMod N) := h i (h j x) + (1 / 2 : ℂ) • h i x
@@ -103,29 +113,29 @@ private theorem Dilute.mode {ρ B : ℝ} (p : Dilute h x K ε) (hN : 3 ≤ N)
       he' i (i - 1) (.inl rfl), he' (i + 1) i (.inl (add_sub_cancel_right _ _).symm),
       he' i (i + 1) (.inr rfl)]
 
-/-- A nearly critical family with a low-energy vector carries approximate
-spin-wave modes. `K` is any desired observation length up to half the ring. -/
+/-- A nearly critical family with a low-energy vector and stationary
+edge errors carries approximate spin-wave modes. -/
 theorem Moments.approximateMode [FiniteDimensional ℂ E] (w : Moments h x 1 μ F)
-    (hk : 2 ≤ k) (hK : k ≤ K) (hN : 2 * K ≤ N) (hμ : 0 ≤ μ) {η ρ : ℝ} (hη : μ ≤ η)
+    (hs : ∀ i d, ‖h i x + (2 : ℂ) • h i (h (i + d) x)‖ =
+      ‖h 0 x + (2 : ℂ) • h 0 (h d x)‖)
+    (hk : 2 ≤ k) (hN : 2 * k ≤ N) (hμ : 0 ≤ μ) {η ρ : ℝ} (hη : μ ≤ η)
     (hε : η ≤ ε) (hsmall : 8 * η ≤ threshold k)
-    (herr : 6 * k * (k + 1 : ℝ) ^ 4 * η ≤ threshold k ^ 2 * ε ^ 2)
-    (hρ : (1 + 2 * (k : ℝ) ^ 2 * (k + 1)) * ε ≤ ρ)
+    (herr : 65536 * η ≤ threshold k * ε ^ 2) (hρ : 15 * ε ≤ ρ)
     (gap : ∀ s y, (threshold k - η) * (⟪cyclicWindowSum h k s y, y⟫_ℂ).re ≤
       (⟪cyclicWindowSum h k s y, cyclicWindowSum h k s y⟫_ℂ).re) :
-    ApproximateMode h x K ρ := by
+    ApproximateMode h x ρ := by
   have hε0 := (hμ.trans hη).trans hε
-  have p := (w.endpoint hk hK hN hμ hη hε0 hsmall herr (gap 0)).1
-  have hleft (s : ZMod N) := ((w.translate s).endpoint hk hK hN hμ hη hε0 hsmall herr
-    (by simpa only [cyclicWindowSum, zero_add] using gap s)).2
-  refine p.mode (B := (k : ℝ) ^ 2 * (k + 1) * ε) (by omega) hμ (by
-    linarith only [hρ, show 0 ≤ 2 * (k : ℝ) ^ 2 * (k + 1) * ε by positivity])
+  obtain ⟨p, q, hq⟩ := w.endpoint hk hN hμ hη hε0 hsmall herr gap
+  obtain ⟨_, r, hr⟩ := w.reflect.endpoint hk hN hμ hη hε0 hsmall herr (by
+    intro s y
+    rw [reflected_window]
+    exact gap _ _)
+  rw [hs q 1] at hq
+  rw [neg_add, hs (-r) (-1)] at hr
+  refine p.mode (B := 7 * ε) (by omega) hμ (by linarith)
     (by linarith only [hη, hε, hρ]) w.eigen (fun i j hj ↦ ?_)
   rcases hj with rfl | rfl
-  · have h' := hleft (i - ↑(k - 1)) (k - 1) (k - 2) (.inr ⟨by omega, by omega⟩)
-    have he : i - ↑(k - 1) + ↑(k - 2) = i - (1 : ZMod N) := by
-      rw [Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_sub hk, Nat.cast_one, Nat.cast_ofNat]
-      ring
-    rwa [he, sub_add_cancel] at h'
-  simpa only [Nat.cast_zero, add_zero, Nat.cast_one] using hleft i 0 1 (.inl ⟨rfl, rfl⟩)
+  · rwa [sub_eq_add_neg, hs i (-1)]
+  rwa [hs i 1]
 
 end ProjectionGeometry.SpinWave

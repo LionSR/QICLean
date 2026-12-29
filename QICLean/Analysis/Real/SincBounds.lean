@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import QICLean.Init.EmptyIndex
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic.LinearCombination
@@ -164,21 +165,33 @@ theorem sin_half_step_lower {n t : ℝ} (hn : 3 ≤ n) (ht : n * t = π / 2) :
   field_simp at h
   linarith
 
+private theorem sin_half_step_four {n t : ℝ} (hn : 4 ≤ n) (ht : n * t = π / 2) :
+    32 / 21 ≤ n * sin t := by
+  have hn0 : 0 < n := by linarith
+  have ht0 : 0 ≤ t := nonneg_of_mul_nonneg_right (by rw [ht]; positivity) hn0
+  have h := sin_mul_div_antitone (show 0 < (4 : ℝ) by norm_num) hn
+    (show 0 ≤ t / 4 by positivity) (by linarith [pi_pos])
+  rw [show n * (t / 4) = π / 8 by linarith, show 4 * (t / 4) = t by ring] at h
+  field_simp at h
+  have hh : (π / 8) ^ 3 ≤ (3.15 / 8 : ℝ) ^ 3 :=
+    pow_le_pow_left₀ (by positivity) (by linarith [pi_lt_d2]) 3
+  linarith only [h, hh, pi_gt_d2, sin_ge_sub_cube (show 0 ≤ π / 8 by positivity)]
+
 /-- Bounds for the change in `sin (m t) / m` over a step of two, measured relative to
 either end. They apply up to the first maximum of `sin` with `t = π / (2 n)`. -/
 theorem sin_weight_step_bounds {m n t : ℝ} (hm : 1 ≤ m) (hn : m + 2 ≤ n)
-    (ht : n * t = π / 2) :
+    (hn4 : 4 ≤ n) (ht : n * t = π / 2) :
     let d := sin (m * t) / m - sin ((m + 2) * t) / (m + 2)
-    d ≤ 4 / 3 * sin t * (m + 1) / n * (sin (m * t) / m) ∧
-    d ≤ 4 / 3 * sin t * (m + 2) / n * (sin ((m + 2) * t) / (m + 2)) := by
+    d ≤ 21 / 16 * sin t * (m + 1) / n * (sin (m * t) / m) ∧
+    d ≤ 21 / 16 * sin t * (m + 2) / n * (sin ((m + 2) * t) / (m + 2)) := by
   have hm0 : 0 < m := by linarith
   have hn0 : 0 < n := by linarith
   have ht0 : 0 ≤ t := nonneg_of_mul_nonneg_right (by rw [ht]; positivity) hn0
   have hs : (m + 2) * t ≤ π / 2 := (mul_le_mul_of_nonneg_right hn ht0).trans_eq ht
   have htπ : t ≤ π := by nlinarith [pi_pos]
   have hmπ : m * t ≤ π / 2 := by linarith [mul_nonneg (show 0 ≤ (2 : ℝ) by norm_num) ht0]
-  have hmesh : 8 * t ^ 2 / π ^ 2 ≤ 4 / 3 * sin t / n := by
-    have h := sin_half_step_lower (by linarith : 3 ≤ n) ht
+  have hmesh : 8 * t ^ 2 / π ^ 2 ≤ 21 / 16 * sin t / n := by
+    have h := sin_half_step_four hn4 ht
     calc
       _ = 2 / n ^ 2 := by field_simp; nlinarith [congrArg (fun y : ℝ ↦ y ^ 2) ht]
       _ ≤ _ := by field_simp; linarith
