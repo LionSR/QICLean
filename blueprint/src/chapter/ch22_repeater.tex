@@ -450,3 +450,134 @@ infinite subsequence.
     on any reference, each corrected branch sends an arbitrary operator
     $\rho$ to $|z_i|^2\rho$.
 \end{proof}
+
+\subsection{A common multiplier and reversible feedback}
+\label{sec:dimension_multiplier}
+
+Here every edge dimension $d_e$ becomes $kd_e$. The local dimensions
+are $A_v k^{a_v}$ and $B_v k^{b_v}$ with positive integral constants
+and nonnegative integral exponents. This differs from taking powers
+$d_e^j$. We first separate the factors and then show how to close
+internal wires even in the presence of cycles.
+
+\begin{lemma}[Separation of the multiplier]
+    \label{lem:dimension_multiplier}
+    \lean{DimensionFlow.scale, DimensionFlow.profile, DimensionFlow.crossCount,
+      DimensionFlow.Orients, DimensionFlow.UnitFlow, DimensionFlow.excess,
+      DimensionFlow.UnitFlow.exists_of_cuts, DimensionFlow.traffic,
+      DimensionFlow.Balanced, DimensionFlow.Feasible.flow, DimensionFlow.FitsLeading,
+      DimensionFlow.unitFlow_of_eventually, DimensionFlow.exists_scaled_flow}
+    \uses{def:dimension_flow}
+    \leanok
+    Suppose the cut inequalities and total equality hold for all
+    sufficiently large integers $k$. There is an orientation of the
+    edges and a subset $T$ with no nonempty balanced subset, such that
+    each vertex has $a_v$ plus its indegree in $T$ equal to $b_v$ plus
+    its outdegree in $T$. There are also positive integers $p_e,q_e$
+    with
+    \begin{align*}
+      A_v\prod_{e\to v} p_e\prod_{v\to e}q_e
+       &= B_v\prod_{v\to e}p_e\prod_{e\to v}q_e.
+    \end{align*}
+    On $T$, either $p_e<d_e q_e$ or $(p_e,q_e)=(d_e,1)$.
+\end{lemma}
+\begin{proof}
+    \uses{lem:dimension_flow_delete}
+    \leanok
+    Comparing exponents gives unit-capacity cut inequalities. Delete
+    edges one at a time. For each deleted edge the cuts separating the
+    two ends in the two directions give integral lower and upper
+    bounds on its signed flow in $[-1,1]$. Submodularity makes them
+    consistent. Minimize the number of active edges to remove any
+    circulation. Next, fix one feasible value $k_0$ and apply
+    Lemma~\ref{lem:dimension_flow_delete} repeatedly to obtain balanced
+    ratios, each at most $k_0d_e$. Divide the ratios on $T$ by $k_0$.
+    The degree identities cancel every power of $k_0$. Write any
+    saturated ratio as $d_e/1$.
+\end{proof}
+
+\begin{lemma}[Finite feedback]
+    \label{lem:dimension_feedback}
+    \lean{DimensionFlow.Feedback.Anchored, DimensionFlow.Feedback.least_fixed,
+      DimensionFlow.Feedback.unique_output, DimensionFlow.Feedback.permutation}
+    \leanok
+    Let $F:X\times Z\to Y\times Z$ be an order isomorphism of finite
+    partially ordered sets. For each $x$ suppose the update
+    $z\mapsto\pi_Z F(x,z)$ has a starting point below its image and
+    below all fixed points. Assume the same for $F^{-1}$. Then
+    $\exists z,\ F(x,z)=(y,z)$ is the graph of a bijection $X\to Y$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Iterate from the given starting point to get the least fixed
+    point. Its output is below any other output for that input.
+    An order isomorphism preserves the size of a principal lower set.
+    This size is multiplicative on products, so the nonzero factor
+    from $z$ cancels at a fixed point. All outputs have the same
+    lower-set size as $x$, and hence coincide with the least one.
+    Apply the argument to $F^{-1}$ as well.
+\end{proof}
+
+\begin{lemma}[Feedback with a choice of summand]
+    \label{lem:dimension_sectors}
+    \lean{DimensionFlow.Register, DimensionFlow.Register.mul,
+      DimensionFlow.Register.pi, DimensionFlow.Register.card,
+      DimensionFlow.Pairing, DimensionFlow.UnitFlow.pairing,
+      DimensionFlow.Pairing.permute, DimensionFlow.Pairing.fixed_unique,
+      DimensionFlow.Pairing.exists_fixed, DimensionFlow.Tracks,
+      DimensionFlow.Tracks.anchored, DimensionFlow.Tracks.permutation}
+    \uses{lem:dimension_multiplier}
+    \leanok
+    Use an ordered alphabet of size $n$ given by a product of chains,
+    one for each prime factor of $n$ counted with multiplicity. Such
+    alphabets can be regrouped by order isomorphisms. Besides these
+    registers, let every active edge and every external slot carry a
+    letter from a disjoint sum of two such alphabets. Suppose an order
+    isomorphism on the external and internal registers carries summand
+    indices according to a fixed matching of incoming to outgoing
+    slots at each vertex. Closing the internal registers gives the
+    graph of a permutation on the external ones.
+\end{lemma}
+\begin{proof}
+    \uses{lem:dimension_feedback}
+    \leanok
+    Order the two indices as $0<1$. A fixed assignment of indices
+    exists by monotone iteration. Two fixed assignments can differ
+    only on a balanced subset of active edges, by counting how many
+    indices disagree at each vertex. That subset is empty. Choose
+    the bottom in each prescribed summand and on every other register.
+    This gives the starting point of Lemma~\ref{lem:dimension_feedback}
+    in either direction.
+\end{proof}
+
+\begin{lemma}[Single-bond exchange]
+    \label{lem:dimension_multiplier_split}
+    \lean{DimensionFlow.Partition, DimensionFlow.FitsLeading.partition,
+      DimensionFlow.FitsLeading.eventually_partition, DimensionFlow.Letter,
+      DimensionFlow.Letter.sector, DimensionFlow.Letter.move,
+      DimensionFlow.Letter.move_involutive, DimensionFlow.Letter.move_monotone,
+      DimensionFlow.Letter.sector_move, DimensionFlow.Letter.Accepts,
+      DimensionFlow.Letter.accepts_iff, DimensionFlow.Partition.card_activeLabel}
+    \uses{lem:dimension_multiplier, lem:dimension_sectors}
+    \leanok
+    Put $P=\prod_e q_e$. For $k>P$ and $k\ge p_e P q_e^2$ for all
+    $e$, split $k=K+R$ with $P\mid K$ and $1\le R\le P$. On each
+    active edge there is an order-preserving involution on a backward
+    register of size $q_e$ and a forward letter of size $K+R$,
+    preserving the summand of the letter. Its graph, together with
+    a forward register of size $p_e$, is realized by two local
+    constraints sharing a label of size
+    \begin{align*}
+      p_e(K/q_e+Rq_e) \le kd_e .
+    \end{align*}
+    On an inactive edge $p_eq_e\le kd_e$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    In the first summand swap the backward register with a factor of
+    size $q_e$ of the letter. Only the complementary factor must cross
+    the edge. In the second summand pass both registers through in
+    their original directions. In the saturated case $q_e=1$ the
+    dimension is $kd_e$. Otherwise multiply the cost by $q_e$ and
+    bound it by $p_e k+k\le d_eq_e k$.
+\end{proof}
