@@ -441,17 +441,72 @@ It uses only a fraction of a full pulse on the weakest bonds.
     the observables commute by disjointness.
 \end{proof}
 
+\begin{definition}[Readout of a bit]
+    \label{def:weak_link_readout}
+    \lean{ManyBody.WeakLink.meanIn, ManyBody.WeakLink.ReadsBit}
+    \leanok
+    Write $m(B,\phi)=\langle\phi,B\phi\rangle$. For a unit vector $\phi$,
+    an encoding unitary $A$ and a Hermitian readout $B$ of norm one, we say
+    that $U$ transmits a bit with bias $r$ and attains the commutator bound
+    when
+    \begin{align*}
+        m(B,U\phi)&=r,\qquad m(B,UA\phi)=-r,\\
+        \lVert[UAU^\dagger,B]\rVert&=2r .
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Effect of local encoding]
+    \label{lem:weak_link_bias}
+    \lean{ManyBody.WeakLink.norm_change_eq_comm, ManyBody.WeakLink.mean_change_le_comm,
+        ManyBody.WeakLink.SignalBound.mean_change_le, ManyBody.WeakLink.SignalBound.trace_change_le}
+    \leanok
+    \uses{def:weak_link_readout, def:weak_link_uniform}
+    For unitaries $U,A$ and $D=U^\dagger B U$ one has
+    $\lVert A^\dagger D A-D\rVert=\lVert[UAU^\dagger,B]\rVert$.
+    Thus $\mathcal S(a,b;t,\varepsilon)$ bounds the change in the receiver's
+    mean by $2\lVert B\rVert\varepsilon$ at any permitted time for a local
+    unitary encoding on $D_{a+1}$, a readout on $D_{b-1}^c$ and an arbitrary
+    input density matrix.
+\end{lemma}
+\begin{proof}\leanok
+    Factor out $A^\dagger$ and conjugate by $U$. Taking the expectation
+    in a unit vector or a positive matrix of trace one cannot increase
+    the norm. This argument for interpreting commutator estimates as
+    communication bounds appears in~\cite{BravyiHastingsVerstraete2006LiebRobinson}.
+\end{proof}
+
+\begin{lemma}[Product inputs]
+    \label{lem:weak_link_inputs}
+    \lean{ManyBody.WeakLink.exists_product_inputs}
+    \leanok
+    \uses{def:weak_link_readout, def:siteconfig_product_vector}
+    Let $X,Z$ be anticommuting Hermitian unitary qubit matrices. For any
+    source site $x$ there is a normalized product vector $\phi$ with
+    $m(Z_x,\phi)=1$, $m(Z_x,X_x\phi)=-1$, such that
+    $\mathrm i Z_y X_y$ fixes both vectors for every $y\neq x$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:siteconfig_product_vector_action}
+    Choose unit eigenvectors of $Z$ at the source and of $\mathrm i ZX$
+    elsewhere, all with eigenvalue $+1$. Both
+    matrices square to the identity and anticommute with $X$, so $X$
+    takes either eigenspace onto the other.
+\end{proof}
+
 \begin{lemma}[A single directed pulse]
     \label{lem:weak_link_pulse_signal}
-    \lean{ManyBody.WeakLink.comm_pulse_eq}
+    \lean{ManyBody.WeakLink.comm_pulse_eq, ManyBody.WeakLink.mean_pulse_eq}
     \leanok
-    \uses{def:weak_link_route}
+    \uses{def:weak_link_route, def:weak_link_readout}
     Let $S=ZX$ be a Hermitian involution, $B,X$ unitaries, and $SB=-BS$.
     If $Y$ commutes with $B$ and $X$, then for $P=P(S,j,t)$,
     \begin{align*}
         \lVert[PYP^\dagger,B]\rVert
         =|\sin(2jt)|\,\lVert[Y,Z]\rVert .
     \end{align*}
+    If $B,X$ are Hermitian and anticommute, $[Z,B]=0$ and
+    $\mathrm i BX\phi=\phi$, then
+    $m(B,P\phi)=\sin(2jt)m(Z,\phi)$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:weak_link_pulse}
@@ -459,6 +514,9 @@ It uses only a fraction of a full pulse on the weakest bonds.
     $P^\dagger B P=BP^2=B(\cos(2jt)1+\mathrm i\sin(2jt)S)$.
     The first term in parentheses contributes zero, and
     $[Y,BS]=B[Y,Z]X$ has norm $\lVert[Y,Z]\rVert$.
+    For the second identity, $\mathrm i BX$ anticommutes with $B$, so
+    $m(B,\phi)=0$. The remaining operator $\mathrm i BS=Z(\mathrm i BX)$
+    acts on $\phi$ as $Z$.
 \end{proof}
 
 \begin{theorem}[A directed sweep on qubits]
@@ -466,29 +524,39 @@ It uses only a fraction of a full pulse on the weakest bonds.
     \lean{ManyBody.WeakLink.directedCoupling, ManyBody.WeakLink.exists_product_signal,
         ManyBody.WeakLink.exists_profile_signal, ManyBody.WeakLink.SignalBound.profile_le}
     \leanok
-    \uses{def:weak_link_route, def:weak_link_uniform, def:weak_link_profile}
+    \uses{def:weak_link_route, def:weak_link_uniform, def:weak_link_profile,
+        def:weak_link_readout, def:siteconfig_product_vector}
     Choose one qubit $v_i$ in each column $a\leq i\leq b$ and an
     anticommuting pair $X,Z$ of Hermitian qubit unitaries.
     For allowed successive edges of strengths $J_i$, apply the generators
     $J_i Z_{v_{i-1}}X_{v_i}$ in increasing order for durations $\tau_i\geq0$.
-    This control gives, with $A=X_{v_a}$, $B=Z_{v_b}$ and $s=\sum_i\tau_i$,
+    With $A=X_{v_a}$, $B_k=Z_{v_k}$ and $s=\sum_i\tau_i$, the final
+    readouts satisfy, simultaneously for $a\leq k\leq b$,
     \begin{align*}
-        \lVert[A_s,B]\rVert=2\prod_i|\sin(2J_i\tau_i)|.
+        r_k&=\prod_{a<i\leq k}\sin(2J_i\tau_i),&
+        \lVert[A_s,B_k]\rVert&=2|r_k|,\\
+        m(B_k,U(s)\phi)&=r_k m(Z_{v_a},\phi)
     \end{align*}
-    Taking $\tau_i=\pi w_i/4$ gives a signal of normalized size at least
-    $F(M)$ by time $\pi W(M)/4$. Consequently any uniform bound
+    whenever $\mathrm i Z_{v_i}X_{v_i}\phi=\phi$ for $a<i\leq k$.
+    Taking $\tau_i=\pi w_i/4$ broadcasts a bit from a single product
+    input and its local flip. Each $r_k$ is at least the profile for
+    $[a,k+1)$, and its two means are $\pm r_k$. In particular $r_b\geq F(M)$
+    by time $\pi W(M)/4$. Consequently any uniform bound
     $\mathcal S(a,b+1;t,\varepsilon)$ on qubits with $t\geq\pi W(M)/4$
     has $\varepsilon\geq F(M)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:weak_link_pulse, thm:weak_link_route, lem:weak_link_pulse_signal,
-        lem:sites_place_at_product}
+        lem:sites_place_at_product, lem:weak_link_inputs}
     The initial commutator has norm two. Just before step $i$, the
     evolved observable is supported strictly to the left of $v_i$.
     Apply Lemma~\ref{lem:weak_link_pulse_signal} with the two new-site
     operators $B=Z_{v_i}$, $X=X_{v_i}$ and old-site test $Z=Z_{v_{i-1}}$.
-    The pulse adds at most column $i$ to the support. Induction gives
-    the product. The specified schedule uses angles
+    Earlier steps preserve the preparation at $v_i$. Each new pulse
+    adds at most column $i$ to the support and commutes with every
+    $B_k$ for $k<i$. Thus it preserves all previous means and commutator
+    norms. Induction gives both products. Take the two inputs of
+    Lemma~\ref{lem:weak_link_inputs}. The specified schedule uses angles
     $2J_i\tau_i=\pi f_i/2$, and $\sin(\pi f_i/2)\geq f_i$ by concavity.
     One qubit per column suffices to test the uniform bound.
 \end{proof}
@@ -497,7 +565,8 @@ It uses only a fraction of a full pulse on the weakest bonds.
     \label{cor:weak_link_dominating}
     \lean{ManyBody.WeakLink.exists_dominating_signal}
     \leanok
-    \uses{def:weak_link_evolution, def:weak_link_profile, def:weak_link_uniform}
+    \uses{def:weak_link_evolution, def:weak_link_profile, def:weak_link_uniform,
+        def:weak_link_readout}
     For any $t\geq0$, a single qubit experiment with Hermitian unit-norm
     endpoint observables $A,B$ and duration $s\leq4\pi e\,t$ satisfies
     \begin{align*}
@@ -505,14 +574,21 @@ It uses only a fraction of a full pulse on the weakest bonds.
     \end{align*}
     Thus this experiment dominates every normalized commutator attainable
     by time $t$, including experiments with arbitrary local dimensions.
+    It attains this bias using a product input, a single-site unitary
+    encoding and a single-site readout. This also bounds half the change
+    of any norm-one readout under local unitary encoding by time $t$.
 \end{corollary}
 \begin{proof}\leanok
     \uses{thm:weak_link_profile_upper, thm:weak_link_product_signal,
-        lem:weak_link_uniform_signal}
+        lem:weak_link_uniform_signal, lem:weak_link_bias}
     Use the cutoff from Theorem~\ref{thm:weak_link_profile_upper}.
     The sweep takes time $\pi W(M)/4\leq4\pi e\,t$.
 \end{proof}
 
+Directed growth of spin order by successive two-spin interactions appears,
+for instance, in the conventional sequence of Yuan, Zeier and
+Khaneja~\cite[Example~1]{Yuan2008Elliptic}. They optimize pulse times in
+a control model with unequal Ising couplings.
 The Pauli string dynamics of Chen and Lucas~\cite[Section~3.5]{Chen2021Operator}
 give a related continuous-time quantum walk. The ordered sweep here gives
 an exact product for heterogeneous pulse lengths. The comparison concerns
