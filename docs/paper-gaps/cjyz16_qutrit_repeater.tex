@@ -1,0 +1,127 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{command}
+\title{Exact Transmission with a Qutrit between Two Relays}
+\author{}
+\date{2026-12-29}
+
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{The one-shot problem}
+
+Consider Figure~1(a) of Cui, Ji, Yu and Zeng~\cite{Cui2016EntanglementNetworks}.
+In the notation of Section~III.B, the network $N_3$ has two paths
+from the source to the receiver. The path through $A=n_2$ has link
+dimensions $3,2$ and the path through $B=n_1$ has dimensions $2,3$.
+A fifth link of dimension three joins the relays. Each link supplies one
+maximally entangled pair of its dimension. Definition~1 permits arbitrary
+local operations and free classical communication. The task is to create
+a maximally entangled pair of the largest possible dimension between the
+source and receiver.
+
+Theorem~10, equation~(13), assigns the value five to $N_3$. The
+argument for the upper bound refers to a computer search. We give
+explicit measurements showing that
+\begin{align}
+    Q_1(N_3)&=6 .
+    \label{eq:cjyz16_result}
+\end{align}
+The source holds half of a qutrit pair and half of a qubit pair.
+Thus its cut has dimension six. The issue is to attain this dimension
+despite the reversal of the two link sizes.
+
+\section{The two measurements}
+
+Use the first two links to teleport a qutrit $x$ to $A$ and a qubit $y$
+to $B$. The relays share the pair
+\begin{align}
+    |\Omega_3\rangle&=3^{-1/2}\sum_{r=0}^2 |r,r\rangle .
+    \label{eq:cjyz16_pair}
+\end{align}
+For every trit $t$, order the two remaining letters as $r_t(0),r_t(1)$,
+using the same order at both relays. For instance, exchange $t$ and
+$2$ in the list $0,1,2$ and take the first two entries.
+
+At $A$ the outcome consists of a trit $t$ and a bit $a$.
+The Kraus operator $A_{t,a}$ sends two qutrits to a qubit. Its only
+nonzero columns are
+\begin{align}
+    |x,t\rangle&\longmapsto 2^{-1/2}|x\rangle && (x<2), \notag\\
+    |2,r_t(u)\rangle&\longmapsto \tfrac12(-1)^a|u\rangle && (u=0,1).
+    \label{eq:cjyz16_first}
+\end{align}
+Send $t$ to $B$. There the outcome consists of two bits $b,c$.
+The Kraus operator $B_{t,b,c}$ sends a qubit and a qutrit to a qutrit by
+\begin{align}
+    |y,t\rangle&\longmapsto \tfrac12|y\rangle, \notag\\
+    |y,r_t(u)\rangle&\longmapsto
+      2^{-1/2}\mathbf{1}_{u=y\oplus b}(-1)^{cu}|2\rangle .
+    \label{eq:cjyz16_second}
+\end{align}
+
+Both measurements are complete. In~\eqref{eq:cjyz16_first} the sum
+over $a$ cancels the cross terms between the two lines. Each column
+with $x<2$ contributes twice with squared norm $1/2$. For $x=2$
+it contributes four times with squared norm $1/4$. The two lines of
+\eqref{eq:cjyz16_second} have orthogonal ranges. The first gives four
+equal contributions and the second is a Bell measurement on two qubits.
+
+\section{The corrected channel}
+
+Contract~\eqref{eq:cjyz16_first} and~\eqref{eq:cjyz16_second} against
+\eqref{eq:cjyz16_pair}. For $x<2$ only $r=t$ contributes. For $x=2$
+only $r=r_t(y\oplus b)$ contributes. Each outcome therefore gives
+$1/\sqrt{24}$ times the signed permutation
+\begin{align}
+    |x,y\rangle\longmapsto
+    \begin{cases}
+        |x,y\rangle,& x<2,\\
+        (-1)^{a+c(y\oplus b)}|y\oplus b,2\rangle,&x=2.
+    \end{cases}
+    \label{eq:cjyz16_unitary}
+\end{align}
+The two ranges in~\eqref{eq:cjyz16_unitary} are disjoint and exhaust
+the six output letters. Teleport the output qubit and qutrit over the
+two remaining links. The receiver uses the classical reports to invert
+the signed permutation.
+
+Each of the four teleportations over a link of dimension $d$ has
+$d^2$ outcomes with corrected matrix $I/d$. Including both relay
+measurements there are $24\cdot 3^4\cdot 2^4=31104$ complete records.
+At every record the unnormalized joint output with a reference equals
+the joint input divided by $31104$. Summing gives the identity channel.
+In particular the source may keep one half of a maximally entangled
+pair of dimension six and send the other half. This proves the lower
+bound in~\eqref{eq:cjyz16_result}.\footnote{The declarations
+\leanid{QuantumInfo.Repeater.record_with_reference},
+\leanid{QuantumInfo.Repeater.exact_repeater} and
+\leanid{QuantumInfo.Repeater.shared_six} give these identities for
+the displayed local operations and all five pairs.}
+
+\section{The source cut}
+
+Allow all parties other than the source to operate jointly. For a
+bipartite vector with coefficient matrix $C$, a product operation with
+local matrices $L,R$ replaces $C$ by $LCR^{\mathsf T}$. The rank is
+at most six on each branch. Since
+$|\operatorname{tr}C|^2\le\operatorname{rank}(C)\operatorname{tr}(C^*C)$,
+the overlap with a maximally entangled state of dimension $d$ is at
+most $6/d$ times the squared norm. Sum over branches and take limits
+to get the same bound on the overlap of a normalized output. This
+proves the upper bound in~\eqref{eq:cjyz16_result}.\footnote{See
+\leanid{QuantumCircuit.repeater_source_cut}. The upper bound uses
+the bipartite closure after grouping the parties. The lower bound
+checks the local measurements and their contraction directly.}
+
+The calculation concerns $N_3$ only. The two-dimensional middle link
+of $N_2$ does not supply the state in~\eqref{eq:cjyz16_pair}.
+
+\bibliographystyle{alpha}
+\bibliography{../../blueprint/src/references}
+
+\end{document}
