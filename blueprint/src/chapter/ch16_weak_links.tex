@@ -1,0 +1,117 @@
+\chapter{Propagation through weak links}
+\label{ch:weak_links}
+
+We bound the speed of a signal along a chain with a different norm bound at
+each bond, as in Baldwin, Ehrenberg, Guo and Gorshkov~\cite{Baldwin2023Disordered}.
+A cut in the chain gives two shorter intervals. Choosing when to compare the
+observables makes the time delays on the two intervals add. This allows weak
+bonds at several length scales to contribute to the same bound.
+
+\section{A single cut}
+\label{sec:weak_link_join}
+
+\begin{definition}[Evolution with prescribed bond strengths]
+    \label{def:weak_link_evolution}
+    \lean{ManyBody.WeakLink.left, ManyBody.WeakLink.evolve, ManyBody.WeakLink.HasBond,
+        ManyBody.WeakLink.IsEvolution}
+    \leanok
+    \uses{def:sites_supported}
+    A position $p\colon V\to\N$ assigns each site to a column. Write
+    $D_c=\{x\in V\mid p(x)<c\}$. Fix bond strengths $J_c\geq0$ for $c\geq1$.
+    At each such $c$ the Hermitian generator admits a decomposition
+    \begin{align*}
+        H=L+M+W,\qquad
+        L\in\mathcal A_{D_c},\quad M\in\mathcal A_{D_c^c},\quad
+        W=W^\dagger\in\mathcal A_{D_{c-1}^c}\cap\mathcal A_{D_{c+1}},\quad
+        \lVert W\rVert\leq J_c .
+    \end{align*}
+    We consider absolutely continuous unitary paths $U$ on $[0,T]$ satisfying
+    $U'=iHU$ almost everywhere with such a generator, which may vary with time.
+    For an operator $A$ write $A_t=U(t)A U(t)^\dagger$.
+\end{definition}
+
+\begin{lemma}[Interactions of range one]
+    \label{lem:weak_link_interaction}
+    \lean{ManyBody.WeakLink.HasBond.of_interaction, ManyBody.WeakLink.IsEvolution.of_interaction,
+        ManyBody.WeakLink.IsEvolution.of_constant}
+    \leanok
+    \uses{def:weak_link_evolution, def:dynamics_interaction}
+    Let $H$ be the sum of Hermitian terms, each supported on one column or
+    two consecutive columns. The decomposition holds if the sum of the terms
+    crossing each cut has norm at most $J_c$. This suffices also for a
+    time-dependent interaction generating an absolutely continuous unitary
+    path, with the hypotheses imposed almost everywhere. For a constant
+    Hermitian $H$ admitting the decomposition, $U(t)=e^{itH}$ is such a path.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:cut_interaction_picture}
+    Split the terms into the two sides and the crossing terms. A crossing
+    support contains positions below and at least $c$, so every position in it
+    lies between $c-1$ and $c$. For the last assertion differentiate the
+    exponential.
+\end{proof}
+
+\begin{definition}[Interval bound]
+    \label{def:weak_link_bound}
+    \lean{ManyBody.WeakLink.Bounds}
+    \leanok
+    \uses{def:weak_link_evolution}
+    Write $\mathcal B(a,b;L,d)$ for the estimate
+    \begin{align*}
+        \lVert[A,B]\rVert
+        \leq 2\lVert A\rVert\lVert B\rVert\exp\big((t-s)/L-d\big)
+    \end{align*}
+    for every $0\leq s\leq t\leq T$, $A_s\in\mathcal A_{D_{a+1}}$ and
+    $B_t\in\mathcal A_{D_{b-1}^c}$. Here $L>0$ is a time scale and $Ld$ is
+    the delay. The interval of columns is $[a,b)$.
+\end{definition}
+
+\begin{lemma}[Boundary values]
+    \label{lem:weak_link_boundary}
+    \lean{ManyBody.WeakLink.bounds_of_nonpos, ManyBody.WeakLink.Bounds.mono,
+        ManyBody.WeakLink.Bounds.comm_le}
+    \leanok
+    \uses{def:weak_link_bound}
+    The bound holds for $d\leq0$ and persists when $d$ decreases.
+    If $U(0)=1$, it implies
+    $\lVert[A_t,B]\rVert\leq 2\lVert A\rVert\lVert B\rVert e^{t/L-d}$
+    for $0\leq t\leq T$, $A\in\mathcal A_{D_{a+1}}$ and $B\in\mathcal A_{D_{b-1}^c}$.
+\end{lemma}
+\begin{proof}\leanok
+    Use $\lVert[A,B]\rVert\leq2\lVert A\rVert\lVert B\rVert$ and monotonicity
+    of the exponential. For the last assertion take $s=0$, replace $B$ by
+    $U(t)^\dagger B U(t)$ and conjugate the commutator by $U(t)$.
+\end{proof}
+
+\begin{theorem}[Addition of delays across a bond]
+    \label{thm:weak_link_join}
+    \lean{ManyBody.WeakLink.Bounds.join}
+    \leanok
+    \uses{def:weak_link_bound}
+    Let $a<c<b$. Assume $\mathcal B(a,c;L_1,d_1)$ and $\mathcal B(c,b;L_2,d_2)$.
+    Then $\mathcal B(a,b;L_1+L_2,d+g)$ holds whenever
+    \begin{align*}
+        (L_1+L_2)d &\leq L_1d_1+L_2d_2,\\
+        \min\{2J_cL_1,2\}+\min\{2J_cL_2,2\} &\leq e^{-g}.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:sites_region_expectation_localization}
+    Let $f(r)$ be the distance of $A_r$ from the ball of radius $\lVert A\rVert$
+    in $\mathcal A_{D_c}$. It is absolutely continuous and $f(s)=0$. At a time
+    $r$ where the equation holds, compare $A_{r+h}$ with
+    $e^{ih(L+M)} A_r e^{-ih(L+M)}$, freezing the generator at $r$.
+    The latter has distance $f(r)$ from the ball. Thus
+    $|f'(r)|\leq\lVert[W,A_r]\rVert$ almost everywhere. Apply the left interval
+    bound to $W$ and integrate. Alternatively, average over the unitaries
+    on $D_c^c$ and use the same interval bound, giving
+    \begin{align*}
+        f(r)\leq \min\{2J_cL_1,2\}\lVert A\rVert e^{(r-s)/L_1-d_1}.
+    \end{align*}
+    The distance of $B_r$ from the corresponding right ball satisfies the
+    reverse-time estimate with exponent $(t-r)/L_2-d_2$. Put
+    $z=(t-s)/(L_1+L_2)-d$ and take $r=s+L_1(z+d_1)$ clipped to $[s,t]$.
+    Both exponents are at most $z$ unless the corresponding distance is zero.
+    The nearest operators in the two balls commute. Subtracting them in turn
+    in $[A_r,B_r]$ gives the claim.
+\end{proof}
