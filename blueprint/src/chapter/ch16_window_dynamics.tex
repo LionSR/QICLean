@@ -211,3 +211,105 @@ at any time.
     Integrate with the exponential factor and use Lemma~\ref{lem:window_core}.
     For a control the observable equation follows by the product rule.
 \end{proof}
+
+\section{The optimal speed scale for an anisotropic grid}
+\label{sec:window_grid}
+
+\begin{definition}[Directional budgets and speed scale]
+    \label{def:window_grid}
+    \lean{ManyBody.WeakLink.Grid.Bounded, ManyBody.WeakLink.Grid.receiver,
+        ManyBody.WeakLink.Grid.windowRate, ManyBody.WeakLink.Grid.speed,
+        ManyBody.WeakLink.Grid.lastRow}
+    \leanok
+    \uses{def:cooperative_grid}
+    In the rectangle of Definition~\ref{def:cooperative_grid}, suppose the
+    horizontal strengths are bounded by $h$ and the vertical strengths by
+    $r$. A receiver of half-width $w$ about $(x,y)$ occupies column $x$
+    between rows $y-w$ and $y+w$, clipped at the edges. Put
+    \begin{align*}
+        c_w=520wh+1024r/w,\qquad
+        v=\min\{(d+1)h,\max\{h,\sqrt{hr}\}\}.
+    \end{align*}
+    For $h,r>0$ let $k=\lceil v/(2h)\rceil-1$.
+\end{definition}
+
+\begin{theorem}[A light cone independent of the total height]
+    \label{thm:window_grid}
+    \lean{ManyBody.WeakLink.Grid.Bounded.comm_le, ManyBody.WeakLink.Grid.Bounded.comm_le_speed}
+    \leanok
+    \uses{def:window_grid, def:weak_link_schedule, def:cooperative_graph}
+    Let $A$ be supported in columns up to $a$ and $B$ in a receiver of
+    half-width $w\geq1$ in column $x$. Under any control obeying the
+    individual edge budgets, with $h\geq0$, $r>0$,
+    \begin{align*}
+        \lVert[U(t) A U(t)^\dagger,B]\rVert
+        \leq 2\lVert A\rVert\lVert B\rVert\exp(c_w t-(x-a)).
+    \end{align*}
+    For a single-site receiver and $h>0$, the same holds with rate $1552v$.
+    The local dimensions and the time dependence of the interactions are arbitrary.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:window_dynamics, lem:window_rates, lem:cooperative_budget,
+        thm:cooperative_grid, thm:weak_link_weights}
+    At each site $i=(x,y)$ take $\ell_i=x-a$. In column $x$ take $p_i$
+    to be the distance from the receiver of half-width $w$, and put
+    $p_i=w+1$ in every other column. Then $D_i$ has half-width $2w$.
+    It is covered by the cores at rows $y$ and $y\pm(w+1)$, clipped to
+    the rectangle. Choose $\gamma=4/w$. The cost is at most three,
+    so $2\cdot3<e^2$ gives room to expand.
+
+    Take $K$ to be the sum of terms internal to $D_i$. Only two vertical
+    terms can touch a given site there, so $R=16r$ suffices.
+    In Lemma~\ref{lem:window_rates}, $Y$ uses at most $2(4w+1)\leq10w$
+    horizontal edges. The two vertical edges leaving $D_i$ contribute
+    $Z$, with $\lVert Z\rVert\leq2r$ and at most four endpoints.
+    All these regions lie within half-width $2w+1$ in three consecutive
+    columns. Three cores per column cover them at relative cost at most
+    $3(e+1+e^{-1})<13$. This remains true next to the boundary by
+    dropping missing columns and repeated centers. Since
+    $e^{w/2}\geq(1+w/4)^2\geq w$, we may use
+    \begin{align*}
+        L=4\cdot13(10wh+16r/w),\qquad
+        3\gamma R+L=520wh+1024r/w .
+    \end{align*}
+    Apply Theorem~\ref{thm:window_dynamics}.
+
+    For a single site set $u=\max\{h,\sqrt{hr}\}$, $w=\lceil u/h\rceil$
+    and $z=wh$. Then $u\leq z\leq2u$ and
+    \begin{align*}
+        1552uz-c_w z
+        \geq (2u-z)(520z-512u)\geq0 .
+    \end{align*}
+    The cut bound also gives rate $16e(d+1)h$ by using the same reciprocal
+    cost $1/((d+1)h)$ at each cut. Taking the better estimate proves the claim.
+\end{proof}
+
+\begin{theorem}[Time for a perfect broadcast]
+    \label{thm:window_optimal}
+    \lean{ManyBody.WeakLink.Grid.broadcast_speed, ManyBody.WeakLink.Grid.Bounded.broadcast_le,
+        ManyBody.WeakLink.Grid.optimal_broadcast_time}
+    \leanok
+    \uses{def:window_grid, def:cooperative_broadcast}
+    Take $h,r>0$. For uniform strengths a single product input and a
+    bottom-left flip realize perfect readout throughout the bottom row
+    by time $\pi n/v$. For arbitrary strengths bounded by $h,r$ the
+    final bias at $(n,0)$ is at most $e^{1552vt-n}$ at time $t$.
+    In particular perfect readout requires $t\geq n/(1552v)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cooperative_grid, thm:window_grid, lem:weak_link_bias}
+    The working strip fits since $v\leq(d+1)h$. Its last row $k$ satisfies
+    $v\leq2(k+1)h$ and $2kv\leq r$. For the second inequality either
+    $v\leq h$ and $k=0$, or $2k<v/h$ and $v^2\leq hr$. Thus
+    \begin{align*}
+        T_k v=\pi n\left(\frac{v}{4(k+1)h}+\frac{kv}{r}\right)\leq\pi n .
+    \end{align*}
+    For the converse the two possible readouts differ by twice their bias.
+    This difference is at most the commutator norm, so
+    Theorem~\ref{thm:window_grid} applies.
+\end{proof}
+
+For $r\gg h$ the speed grows proportionally to the number of rows up to
+order $\sqrt{r/h}$ rows, after which more rows change it by at most a
+constant factor. These estimates concern a fixed local receiver. They
+leave a wide gap in the numerical constants.

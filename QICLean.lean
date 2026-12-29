@@ -1637,6 +1637,7 @@ public import QICLean.ManyBody.Dynamics.FermionPropagation
 public import QICLean.ManyBody.Dynamics.GraphGrowth
 public import QICLean.ManyBody.Dynamics.GraphLocalization
 public import QICLean.ManyBody.Dynamics.GraphPropagation
+public import QICLean.ManyBody.Dynamics.GridVelocity
 public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
 public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Dynamics.InteractionOperations
