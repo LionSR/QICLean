@@ -1130,3 +1130,40 @@ parities may be large. The cost counts oracle calls only.
 The additive one accommodates zero calls at coarse precision. All
 bounds permit arbitrary initial states. In particular the lower
 bound uses a correlated input chosen for the word being tested.
+
+\begin{theorem}[Precision with a volume lower bound]
+    \label{thm:query_growth}
+    \lean{QuantumCircuit.simulationCost_threshold_of_growth,
+        QuantumCircuit.simulationCost_growth, QuantumCircuit.simulationCost_cube}
+    \leanok
+    \uses{def:operator_growth, def:query_resolution, def:query_scale}
+    Under Definition~\ref{def:operator_growth} with $j>0$, take
+    $m\geq1$ and any output $x$. For $0\leq jT\leq\pi$,
+    $\delta\geq0$ and $N=2Q^*+2$, we have
+    \begin{align*}
+        |V|<N\qquad\text{or}\qquad (jT/(4\pi))^{4\cdot6^D C N}\leq\delta .
+    \end{align*}
+    Suppose further that the incident strength is at most $\Delta j$
+    everywhere, with integer $\Delta\geq1$, $0<64\Delta jT\leq1$
+    and $0<\delta\leq1$. Write $z=(16\Delta jT)^{-1/2}$,
+    $H=H_z(\delta)$ and $K=8\cdot6^D C(10+\Delta)+2$. Then
+    \begin{align*}
+        K^{-1}\min\{|V|,1+H\}\leq Q^*+1
+           \leq 7\min\{m|V|,1+H\}.
+    \end{align*}
+    In particular, on every uniform cube of side $L$ and dimension
+    $D\geq2$ with one bit per site, the bounds agree up to factors
+    depending only on $D$. Here $|V|=L^D$, $C=D^D$ and $\Delta=2D$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:operator_growth, cor:operator_cube, thm:query_precision, lem:query_threshold}
+    If $N\leq |V|$, reach $N$ sites at scale $r=1$ and parameter
+    $p=jT/\pi$. Resolving the resulting coefficient would require
+    $N\leq2Q^*+1$. This proves the first claim.
+    For the second, $z\geq2$ and $64\pi\Delta\leq z^{8+\Delta}$,
+    so $jT/(4\pi)\geq z^{-(10+\Delta)}$. Thus either $|V|<N$
+    or $H\leq 4\cdot6^D C N(10+\Delta)$. For the upper bound
+    apply Lemma~\ref{lem:query_threshold} with $J=\Delta j$.
+    For the cube use Corollary~\ref{cor:operator_cube} and count
+    up to two neighbors per coordinate.
+\end{proof}

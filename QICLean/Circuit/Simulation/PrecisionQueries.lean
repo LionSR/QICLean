@@ -7,7 +7,7 @@ module
 
 public import QICLean.Circuit.Simulation.LocalQueries
 public import QICLean.Circuit.Simulation.LocalExpansion
-public import QICLean.ManyBody.Dynamics.OperatorWeight
+public import QICLean.ManyBody.Dynamics.OperatorGrowth
 import Mathlib.Analysis.Real.Pi.Bounds
 import QICLean.Analysis.Exponential.CommutingTransport
 
@@ -23,9 +23,10 @@ for arbitrarily short times.
 For longer times we also allow repeated records, applying multiple
 windows of local fields before the input-independent pulse schedule.
 
-For a nearest-neighbour square with one bit per site, the upper and
-lower bounds give the joint scaling in system size, duration and
-accuracy. The duration may be arbitrarily short.
+For one bit per site on a graph with at least quadratic lower growth
+and bounded incident strength, the two bounds give the joint scaling
+in size, duration and accuracy. This includes every finite cube of
+dimension at least two. Embedded squares give sharper constants.
 -/
 
 @[expose] public section
@@ -433,6 +434,20 @@ private theorem resolution_tail (hz : 2 ≤ z) (hδ : 0 < δ) :
       rw [mul_comm δ]
       exact (inv_le_iff_one_le_mul₀ hδ).mp h
 
+private theorem resolution_of_power (hz : 2 ≤ z) (hδ : 0 < δ)
+    {A N : ℕ} {c : ℝ} (he : (z ^ A)⁻¹ ≤ c) (ha : c ^ N ≤ δ) :
+    resolution z δ ≤ (N : ℝ) * A := by
+  have hz' : 0 < z := by linarith
+  have hb : δ⁻¹ ≤ (z ^ A) ^ N := by
+    have hl := (pow_le_pow_left₀ (by positivity) he N).trans ha
+    rw [inv_pow] at hl
+    simpa only [inv_inv] using
+      (inv_le_inv₀ hδ (by positivity : 0 < ((z ^ A) ^ N)⁻¹)).mpr hl
+  have hl := Real.log_le_log (inv_pos.mpr hδ) hb
+  rw [Real.log_pow, Real.log_pow] at hl
+  rw [resolution, div_le_iff₀ (Real.log_pos (by linarith : 1 < z)), mul_assoc]
+  exact hl
+
 private theorem resolution_le (hz : 2 ≤ z) (hδ : 0 < δ)
     (h : 64 * j * z ^ 2 * T = 1) {N : ℕ}
     (ha : (j * T / (4 * Real.pi)) ^ (8 * N) ≤ δ) : resolution z δ ≤ 96 * N := by
@@ -446,14 +461,7 @@ private theorem resolution_le (hz : 2 ≤ z) (hδ : 0 < δ)
     rw [ht]
     field_simp
     linarith
-  have hb : δ⁻¹ ≤ (z ^ 12) ^ (8 * N) := by
-    have hl := (pow_le_pow_left₀ (by positivity) he (8 * N)).trans ha
-    rw [inv_pow] at hl
-    simpa only [inv_inv] using
-      (inv_le_inv₀ hδ (by positivity : 0 < ((z ^ 12) ^ (8 * N))⁻¹)).mpr hl
-  have hl := Real.log_le_log (inv_pos.mpr hδ) hb
-  rw [Real.log_pow, Real.log_pow] at hl
-  rw [resolution, div_le_iff₀ (Real.log_pos (by linarith : 1 < z))]
+  have hl := resolution_of_power hz hδ he ha
   push_cast at hl
   linarith
 
@@ -534,6 +542,15 @@ private theorem plane_square (d : ℕ) (hj : 0 < j) :
   refine ⟨Sum.inr (y,p),?_,le_rfl⟩
   exact congrArg₂ (fun a b ↦ ({a,b} : Finset (Vertex (Fin (d + 1)) d))) he he'
 
+private theorem short_scale {u : ℝ} (hu : 0 < u) (hu' : 4 * u ≤ 1) :
+    2 ≤ (Real.sqrt u)⁻¹ ∧ u * (Real.sqrt u)⁻¹ ^ 2 = 1 := by
+  constructor
+  · have h : Real.sqrt u ≤ 1 / 2 := Real.sqrt_le_iff.mpr ⟨by norm_num,by linarith⟩
+    simpa using (inv_le_inv₀ (by norm_num : (0:ℝ) < 1 / 2)
+      (by positivity : 0 < Real.sqrt u)).mpr h
+  rw [inv_pow, Real.sq_sqrt hu.le]
+  field_simp
+
 /-- Any finite nearest-neighbour square, including non-dyadic sides.
 One independent bit at each site. The same constants work uniformly
 in the lattice size, duration and accuracy. -/
@@ -542,14 +559,8 @@ theorem simulationCost_plane (d : ℕ) (hj : 0 < j) (ht : 0 < T) (hs : 256 * j *
     let C := simulationCost ((path d).graph d (fun _ ↦ hj.le) hj) (0,0) 1 T δ
     let R := min ((d + 1 : ℝ) ^ 2) (1 + resolution (Real.sqrt (64 * j * T))⁻¹ δ)
     R ≤ 192 * ((C : ℝ) + 1) ∧ (C : ℝ) + 1 ≤ 7 * R := by
-  have hz : 2 ≤ (Real.sqrt (64 * j * T))⁻¹ := by
-    have h : Real.sqrt (64 * j * T) ≤ 1 / 2 :=
-      Real.sqrt_le_iff.mpr ⟨by norm_num,by linarith⟩
-    simpa using (inv_le_inv₀ (by norm_num : (0:ℝ) < 1 / 2)
-      (by positivity : 0 < Real.sqrt (64 * j * T))).mpr h
-  have hr : 64 * j * (Real.sqrt (64 * j * T))⁻¹ ^ 2 * T = 1 := by
-    rw [inv_pow, Real.sq_sqrt (by positivity)]
-    field_simp
+  obtain ⟨hz,he⟩ := short_scale (by positivity : 0 < 64 * j * T) (by linarith)
+  have hr : 64 * j * (Real.sqrt (64 * j * T))⁻¹ ^ 2 * T = 1 := by linarith
   have he (x : Vertex (Fin (d + 1)) d) :
       ∑ e with x ∈ ((path d).graph d (fun _ ↦ hj.le) hj).pair e,
         ((path d).graph d (fun _ ↦ hj.le) hj).weight e ≤ 4 * j := by
@@ -561,5 +572,133 @@ theorem simulationCost_plane (d : ℕ) (hj : 0 < j) (ht : 0 < T) (hs : 256 * j *
   simpa only [Vertex, Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, Nat.cast_add,
     Nat.cast_one, one_mul, pow_two, show coords d 0 0 = (0,0) from
       Prod.ext (Fin.ext (Nat.zero_min d)) (Fin.ext (Nat.zero_min d))] using ha
+
+variable {I : Type} {F : Fibre V I} {D C Δ : ℕ}
+
+/-- For graphs of at least quadratic growth there is an obstruction at
+every query budget, up to the full volume. No maximum degree is needed. -/
+theorem simulationCost_threshold_of_growth (hf : F.Realized G j)
+    (hg : F.LowerGrowth D C) (hD : 2 ≤ D) (hj : 0 < j) (x : V)
+    (ht : 0 ≤ T) (hp : j * T ≤ Real.pi) (hm : 0 < m) (hδ : 0 ≤ δ) :
+    let N := 2 * simulationCost G x m T δ + 2
+    Fintype.card V < N ∨ (j * T / (4 * Real.pi)) ^ (4 * (6 ^ D * C * N)) ≤ δ := by
+  intro N
+  by_cases h : Fintype.card V < N
+  · exact .inl h
+  right
+  by_contra! ha
+  have hn : 0 < N := by unfold N; omega
+  obtain ⟨A,hn',hs⟩ := hf.spreads hg hD hj x hn (Nat.le_of_not_gt h)
+    (by decide : 0 < 1) (by positivity : 0 ≤ j * T / Real.pi)
+    ((div_le_one Real.pi_pos).mpr hp)
+  simp only [Nat.cast_one,one_mul,sub_self,zero_div,add_zero,one_pow,Nat.div_one] at hs
+  rw [show Real.pi * (j * T / Real.pi) / j = T by field_simp,
+    show j * T / Real.pi / 4 = j * T / (4 * Real.pi) by ring] at hs
+  have hu := simulationCost_spreads hs hm hδ ha
+  rw [hn'] at hu
+  unfold N at hu
+  omega
+
+private theorem growth_angle (hz : 2 ≤ z) (h : 16 * (Δ * j) * z ^ 2 * T = 1) :
+    (z ^ (10+Δ))⁻¹ ≤ j * T / (4 * Real.pi) := by
+  have hz' : 0 < z := by linarith
+  have hΔ : (Δ : ℝ) ≤ 2 ^ Δ := by exact_mod_cast (Nat.lt_two_pow_self (n:=Δ)).le
+  have h₁ : 64 * Real.pi * Δ ≤ z ^ (8+Δ) := calc
+    _ ≤ 2 ^ 8 * (2 : ℝ) ^ Δ := by
+      gcongr
+      linarith [Real.pi_lt_four]
+    _ = 2 ^ (8+Δ) := (pow_add _ _ _).symm
+    _ ≤ _ := by gcongr
+  have ht : 0 < j * T := by
+    by_contra! ht
+    have := mul_nonpos_of_nonneg_of_nonpos
+      (by positivity : 0 ≤ 16 * (Δ : ℝ) * z ^ 2) ht
+    linarith
+  rw [inv_le_iff_one_le_mul₀ (by positivity), mul_comm _ (z ^ _), ← mul_div_assoc,
+    le_div_iff₀ (by positivity),one_mul]
+  rw [show 10+Δ = 8+Δ+2 by omega,pow_add]
+  calc
+    _ = (64 * Real.pi * Δ) * z ^ 2 * (j*T) := by linear_combination -4 * Real.pi * h
+    _ ≤ _ := by gcongr
+
+/-- For every output in a graph with uniform lower growth and bounded
+incident strength. The two bounds match for one bit per site, uniformly
+in the number of sites, time and precision. -/
+theorem simulationCost_growth (hf : F.Realized G j)
+    (hg : F.LowerGrowth D C) (hD : 2 ≤ D) (hj : 0 < j) (x : V)
+    (hΔ : 0 < Δ) (hv : ∀ v, ∑ e with v ∈ G.pair e, G.weight e ≤ Δ * j)
+    (ht : 0 < T) (hs : 64 * (Δ * j) * T ≤ 1)
+    (hm : 0 < m) (hδ : 0 < δ) (h₁ : δ ≤ 1) :
+    let Q' := simulationCost G x m T δ
+    let H := resolution (Real.sqrt (16 * (Δ * j) * T))⁻¹ δ
+    min (Fintype.card V : ℝ) (1 + H) ≤
+        (8 * 6 ^ D * C * (10 + Δ) + 2 : ℝ) * (Q' + 1 : ℝ) ∧
+      (Q' + 1 : ℝ) ≤ 7 * min (m * (Fintype.card V : ℝ)) (1 + H) := by
+  intro q H
+  have hdt : (1:ℝ) ≤ Δ := by exact_mod_cast hΔ
+  have hpi : j * T ≤ Real.pi := by
+    have h' := mul_le_mul_of_nonneg_right hdt (by positivity : 0 ≤ j * T)
+    linarith [Real.pi_gt_three]
+  let z := (Real.sqrt (16 * (Δ * j) * T))⁻¹
+  obtain ⟨hz,he⟩ := short_scale (by positivity : 0 < 16 * (Δ * j) * T) (by linarith)
+  have ha : 16 * (Δ * j) * z ^ 2 * T = 1 := by unfold z; linarith
+  refine ⟨?_,simulationCost_resolution x hz (by positivity) hv ha.le hm hδ h₁⟩
+  have hq := simulationCost_threshold_of_growth hf hg hD hj x ht.le hpi hm hδ.le
+  change Fintype.card V < 2*q+2 ∨ _ at hq
+  rcases hq with hl | hl
+  · refine (min_le_left _ _).trans ?_
+    have hl' : (Fintype.card V : ℝ) < 2 * q + 2 := by exact_mod_cast hl
+    rw [← mul_add_one] at hl'
+    exact hl'.le.trans (by gcongr; exact le_add_of_nonneg_left (by positivity))
+  refine (min_le_right _ _).trans ?_
+  have hb : H ≤ ((4 * (6 ^ D * C * (2*q+2)) : ℕ) : ℝ) * (↑(10+Δ : ℕ) : ℝ) :=
+    resolution_of_power hz hδ (growth_angle hz ha) hl
+  push_cast at hb
+  linarith [Nat.cast_nonneg (α:=ℝ) q]
+
+private theorem cube_card (D d : ℕ) :
+    Fintype.card (BoxSite d (List.replicate D d)) = (d+1) ^ (D+1) := by
+  induction D with
+  | zero => exact (Fintype.card_fin (d+1)).trans (pow_one _).symm
+  | succ D ih =>
+    rw [List.replicate_succ]
+    change Fintype.card (Fin (d+1) × BoxSite d (List.replicate D d)) = _
+    rw [Fintype.card_prod,Fintype.card_fin,ih,pow_succ' _ (D+1)]
+
+/-- A cube of arbitrary dimension q = D+2, arbitrary side d+1,
+arbitrary output site, and one record per site. -/
+theorem simulationCost_cube (D d : ℕ) (x : Vertex (BoxSite d (List.replicate D d)) d)
+    (hj : 0 < j) (ht : 0 < T) (hs : 128 * (D + 2 : ℝ) * j * T ≤ 1)
+    (hδ : 0 < δ) (h₁ : δ ≤ 1) :
+    let q := D + 2
+    let G := (box d (List.replicate D d)).graph d (fun _ ↦ hj.le) hj
+    let N := simulationCost G x 1 T δ
+    let H := resolution (Real.sqrt (32 * q * j * T))⁻¹ δ
+    let R := min ((d+1 : ℝ) ^ q) (1 + H)
+    R ≤ (8 * 6 ^ q * (q : ℝ) ^ q * (10 + 2*q) + 2 : ℝ) * (N + 1 : ℝ) ∧
+      (N + 1 : ℝ) ≤ 7 * R := by
+  intro q G N H R
+  have hf : (box d (List.replicate D d)).BoxGrowth (List.replicate (D+1) d) := by
+    rw [List.replicate_succ]
+    exact box_growth _ _
+  have hg : ((path d).prod (box d (List.replicate D d))).BoxGrowth (List.replicate q d) := by
+    rw [show q = D+1+1 from rfl,List.replicate_succ]
+    exact (path_boxGrowth d).prod hf
+  have ha := realized_graph hf.distance d (fun _ ↦ hj.le) hj (fun _ ↦ le_rfl) le_rfl
+  have he (v : Vertex (BoxSite d (List.replicate D d)) d) :
+      ∑ e with v ∈ G.pair e, G.weight e ≤ (↑(2*q : ℕ) : ℝ) * j := by
+    refine (hf.toNetBound.regular.incident (fun _ ↦ hj.le) hj v).trans ?_
+    rw [List.length_replicate]
+    unfold q
+    push_cast
+    linarith
+  have hs' : 64 * (↑(2*q : ℕ) * j) * T ≤ 1 := by unfold q; push_cast; linarith
+  have hw := simulationCost_growth ha hg.lowerGrowth (by unfold q; omega) hj x
+    (by unfold q; omega : 0 < 2*q) he ht hs' (by decide : 0 < 1) hδ h₁
+  have hc : Fintype.card (Vertex (BoxSite d (List.replicate D d)) d) = (d+1) ^ q := by
+    rw [Fintype.card_prod,Fintype.card_fin,cube_card]
+    exact (pow_succ' _ _).symm
+  rw [hc,show 16 * (↑(2*q : ℕ) * j) * T = 32 * q * j * T by push_cast; ring] at hw
+  simpa only [Nat.cast_pow,Nat.cast_add,Nat.cast_one,Nat.cast_mul,Nat.cast_ofNat,one_mul] using hw
 
 end QuantumCircuit
