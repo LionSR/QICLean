@@ -150,6 +150,17 @@ theorem trans (p : G.Program X u D T U) (q : G.Program X u D τ W) :
     simp only [add_assoc, ← mul_assoc]
     exact .cons H ht ih
 
+/-- Idle with a zero Hamiltonian to attain any larger duration. -/
+theorem pad (p : G.Program X u D T U) (h : T ≤ τ) :
+    G.Program X u D τ U := by
+  let H : G.Slice X u D := {
+    term := fun _ _ ↦ 0
+    allowed := fun _ e ↦ ⟨Matrix.isHermitian_zero, zero_mem _, by simpa using G.nonneg e⟩
+    inactive := fun _ _ _ ↦ rfl
+    depends := fun _ ↦ ⟨∅, by simp, by simp, fun _ _ _ ↦ rfl⟩ }
+  simpa [H, Slice.ham, Matrix.hermitianUnitaryPath] using
+    Program.cons H (sub_nonneg.mpr h) p
+
 /-- A known schedule uses no input bits. -/
 theorem constant (u : ι → V) (h : Schedule G.Allowed T P) :
     G.Program X u Finset.univ T (fun _ ↦ P) := by

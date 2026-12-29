@@ -386,7 +386,8 @@ require or imply transport at these speeds by a fixed uncontrolled Hamiltonian.
         ManyBody.WeakLink.LayeredGraph.Slice.supported, ManyBody.WeakLink.LayeredGraph.Slice.congr,
         ManyBody.WeakLink.LayeredGraph.Program.schedule, ManyBody.WeakLink.LayeredGraph.Program.supported,
         ManyBody.WeakLink.LayeredGraph.Program.congr, ManyBody.WeakLink.LayeredGraph.Program.single,
-        ManyBody.WeakLink.LayeredGraph.Program.trans, ManyBody.WeakLink.LayeredGraph.Program.constant,
+        ManyBody.WeakLink.LayeredGraph.Program.trans, ManyBody.WeakLink.LayeredGraph.Program.pad,
+        ManyBody.WeakLink.LayeredGraph.Program.constant,
         ManyBody.WeakLink.LayeredGraph.Program.fill, ManyBody.WeakLink.LayeredGraph.Program.reindex,
         ManyBody.WeakLink.LayeredGraph.card_addresses_le}
     \leanok
@@ -397,14 +398,14 @@ require or imply transport at these speeds by a fixed uncontrolled Hamiltonian.
     With at most $m$ bits per site this leaves at most $m|D|$ bits.
     A single slice is a program, programs concatenate and any known
     schedule is a program on the full graph. Bits can be relabelled
-    or identified at the same site.
+    or identified at the same site. Any larger duration is attainable.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:weak_link_schedule}
     Only internal edges contribute. Sum over those edges and use closure
     of the regional algebra under exponentials and products. Sum the
     cardinalities of the address fibres. Known terms use the empty set
-    of bits. A relabelling takes a term's bits to their image, of no
+    of bits. A zero Hamiltonian allows any idle time. A relabelling takes a term's bits to their image, of no
     greater cardinality.
 \end{proof}
 

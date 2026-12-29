@@ -15,7 +15,7 @@ public import QICLean.Analysis.Order.DensityMatrix
 
 Each oracle entry is affine in the input bits. On every branch of a
 circuit the degree of a Kraus entry is bounded by the number of calls on
-that branch. A branch using fewer than half the number of input bits has
+that branch. A branch using fewer than half the number of selected bits has
 zero correlation with parity, even when read out separately.
 
 * `Circuit.parity_le_queryCount_of_map` bounds the query count given
@@ -57,6 +57,12 @@ namespace Degree
 /-- A constant has degree zero. -/
 theorem const (a : ℂ) : Degree (ι := ι) d (fun _ ↦ a) :=
   .depends ∅ (by simp) fun _ _ _ ↦ rfl
+
+/-- Increasing the degree budget. -/
+theorem mono (hf : Degree d f) (h : d ≤ e) : Degree e f := by
+  induction hf with
+  | depends T ht he => exact .depends T (ht.trans h) he
+  | add _ _ h₁ h₂ => exact h₁.add h₂
 
 /-- Complex conjugation preserves degree. -/
 theorem conj (hf : Degree d f) : Degree d (fun b ↦ star (f b)) := by
@@ -111,55 +117,84 @@ theorem Degree.matrix_mul {α γ : Type*} [Fintype β]
   simp only [Matrix.mul_apply]
   exact Degree.sum _ (F := fun k b ↦ A b i k * B b k j) fun k _ ↦ (hA i k).mul (hB k j)
 
-/-- The sign character of all input bits. -/
-def parity [Fintype ι] (b : ι → Bool) : ℂ := ∏ i, if b i then -1 else 1
+/-- The sign character of a subset of the input bits. -/
+def parityOn (D : Finset ι) (b : ι → Bool) : ℂ := ∏ i ∈ D, if b i then -1 else 1
 
-variable [Fintype ι]
+/-- The sign character of all input bits. -/
+abbrev parity [Fintype ι] : (ι → Bool) → ℂ := parityOn Finset.univ
+
+variable {D : Finset ι}
 
 /-- Parity has unit magnitude. -/
-theorem norm_parity (b : ι → Bool) : ‖parity b‖ = 1 := by
-  rw [parity, norm_prod]
+theorem norm_parity (b : ι → Bool) : ‖parityOn D b‖ = 1 := by
+  rw [parityOn, norm_prod]
   exact Finset.prod_eq_one fun i _ ↦ by split <;> simp
 
 /-- Parity squares to one. -/
-theorem parity_mul_self (b : ι → Bool) : parity b * parity b = 1 := by
-  rw [parity, ← Finset.prod_mul_distrib]
+theorem parity_mul_self (b : ι → Bool) : parityOn D b * parityOn D b = 1 := by
+  rw [parityOn, ← Finset.prod_mul_distrib]
   exact Finset.prod_eq_one fun i _ ↦ by split <;> simp
 
 variable [DecidableEq ι]
 
-private theorem parity_flip (i : ι) (b : ι → Bool) :
-    parity (Function.update b i (!b i)) = -parity b := by
+private theorem parity_flip {i : ι} (hiD : i ∈ D) (b : ι → Bool) :
+    parityOn D (Function.update b i (!b i)) = -parityOn D b := by
   let b' := Function.update b i (!b i)
   let t (c : ι → Bool) (j : ι) : ℂ := if c j then -1 else 1
-  have he : (∏ j ∈ Finset.univ.erase i, t b' j) = ∏ j ∈ Finset.univ.erase i, t b j := by
+  have he : (∏ j ∈ D.erase i, t b' j) = ∏ j ∈ D.erase i, t b j := by
     refine Finset.prod_congr rfl fun j hj ↦ ?_
     simp [t, b', Function.update_of_ne (Finset.mem_erase.mp hj).1]
   have hi : t b' i = -t b i := by
     simp only [t, b', Function.update_self]
     cases b i <;> simp
-  change (∏ j, t b' j) = -(∏ j, t b j)
-  rw [← Finset.mul_prod_erase _ (t b') (Finset.mem_univ i),
-    ← Finset.mul_prod_erase _ (t b) (Finset.mem_univ i), he, hi, neg_mul]
+  change (∏ j ∈ D, t b' j) = -(∏ j ∈ D, t b j)
+  rw [← Finset.mul_prod_erase _ (t b') hiD,
+    ← Finset.mul_prod_erase _ (t b) hiD, he, hi, neg_mul]
 
-/-- A function of degree below the number of bits has zero correlation
+/-- A function of degree below the number of selected bits has zero correlation
 with parity. Use the unnormalized sum, so this includes complex outputs. -/
-theorem Degree.sum_parity_eq_zero (hf : Degree d f) (hd : d < Fintype.card ι) :
-    ∑ b, parity b * f b = 0 := by
+theorem Degree.sum_parity_eq_zero [Fintype ι] (hf : Degree d f) (hd : d < D.card) :
+    ∑ b, parityOn D b * f b = 0 := by
   induction hf with
   | @depends f T ht he =>
-    obtain ⟨i, _, hi⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (show T.card < Finset.univ.card from ht.trans_lt hd)
+    obtain ⟨i, hiD, hi⟩ := Finset.exists_mem_notMem_of_card_lt_card
+      (show T.card < D.card from ht.trans_lt hd)
     let flip (b : ι → Bool) := Function.update b i (!b i)
     have hflip : Function.Involutive flip := fun b ↦ by simp [flip]
     have h (b : ι → Bool) : f (flip b) = f b :=
       he _ _ fun j hj ↦ Function.update_of_ne (by rintro rfl; contradiction) _ _
-    have eq := Equiv.sum_comp (hflip.toPerm flip) (fun b ↦ parity b * f b)
-    change (∑ b, parity (flip b) * f (flip b)) = _ at eq
+    have eq := Equiv.sum_comp (hflip.toPerm flip) (fun b ↦ parityOn D b * f b)
+    change (∑ b, parityOn D (flip b) * f (flip b)) = _ at eq
     simp only [h] at eq
-    simp only [flip, parity_flip, neg_mul, Finset.sum_neg_distrib] at eq
+    simp only [flip, parity_flip hiD, neg_mul, Finset.sum_neg_distrib] at eq
     exact neg_eq_self.mp eq
   | add _ _ h₁ h₂ => simp only [mul_add, Finset.sum_add_distrib, h₁, h₂, add_zero]
+
+omit [DecidableEq ι] in
+private theorem re_parity_lower (b : ι → Bool) (z : ℂ) :
+    1 - ‖z - parityOn D b‖ ≤ (parityOn D b * z).re := by
+  have h := Complex.abs_re_le_norm (parityOn D b * (z - parityOn D b))
+  rw [norm_mul, norm_parity, one_mul, mul_sub, parity_mul_self,
+    Complex.sub_re, Complex.one_re] at h
+  linarith [(abs_le.mp h).1]
+
+/-- Uniform error below one suffices for nonzero parity correlation. -/
+theorem parity_correlation [Fintype ι] (h : ∀ b, ‖f b - parityOn D b‖ < 1) :
+    (∑ b, parityOn D b * f b) ≠ 0 := by
+  intro he
+  have hp : 0 < ∑ b, (parityOn D b * f b).re :=
+    Finset.sum_pos (fun b _ ↦ (sub_pos.mpr (h b)).trans_le (re_parity_lower (D := D) b _))
+      Finset.univ_nonempty
+  rw [← Complex.re_sum, he, Complex.zero_re] at hp
+  exact hp.false
+
+omit [DecidableEq ι] in
+/-- Approximate degree of the parity of any chosen set of input bits. -/
+theorem Degree.parity_le [Finite ι] (hf : Degree d f)
+    (h : ∀ b, ‖f b - parityOn D b‖ < 1) : D.card ≤ d := by
+  classical
+  let := Fintype.ofFinite ι
+  exact le_of_not_gt fun hd ↦ parity_correlation h (hf.sum_parity_eq_zero hd)
 
 end Oracle
 
@@ -329,20 +364,20 @@ noncomputable def expectedQueries (ev : Interpretation (GateSum G (Oracle β)))
     (c : Circuit Γ (GateSum G (Oracle β)) X Z) (ρ : Matrix (Config X) (Config X) ℂ) : ℝ :=
   ∑ p, c.prob ev ρ p * (c.branchQueries p : ℝ)
 
-variable [Fintype ι] [DecidableEq ι]
+variable [Fintype ι] [DecidableEq ι] {D : Finset ι}
 
-/-- Every branch using fewer than half as many calls as input bits
+/-- Every branch using fewer than half as many calls as selected bits
 has zero correlation with parity, for every fixed observable. -/
 theorem branch_parity_eq_zero (hu : Oracle.LinearEntries U) (p : c.Index)
-    (hp : 2 * c.branchQueries p < Fintype.card ι) :
-    ∑ b, Oracle.parity b * c.branchMean (ev.sum (Oracle.ev (U b))) ρ (A p) p = 0 :=
+    (hp : 2 * c.branchQueries p < D.card) :
+    ∑ b, Oracle.parityOn D b * c.branchMean (ev.sum (Oracle.ev (U b))) ρ (A p) p = 0 :=
   (c.degree_branchMean ev ρ A hu p).sum_parity_eq_zero hp
 
 /-- The usual parity lower bound, assuming just a nonzero correlation
 on the uniform input distribution. -/
 theorem parity_le_queryCount (hu : Oracle.LinearEntries U)
-    (h : (∑ b, Oracle.parity b * c.readoutMean (ev.sum (Oracle.ev (U b))) ρ A) ≠ 0) :
-    Fintype.card ι ≤ 2 * c.queryCount := by
+    (h : (∑ b, Oracle.parityOn D b * c.readoutMean (ev.sum (Oracle.ev (U b))) ρ A) ≠ 0) :
+    D.card ≤ 2 * c.queryCount := by
   by_contra! hq
   apply h
   simp only [readoutMean, Finset.mul_sum]
@@ -350,36 +385,23 @@ theorem parity_le_queryCount (hu : Oracle.LinearEntries U)
   exact Finset.sum_eq_zero fun p _ ↦ c.branch_parity_eq_zero ev ρ A hu p
     ((Nat.mul_le_mul_left 2 (c.branchQueries_le p)).trans_lt hq)
 
-omit [DecidableEq ι] in
-private theorem re_parity_lower (b : ι → Bool) (z : ℂ) :
-    1 - ‖z - Oracle.parity b‖ ≤ (Oracle.parity b * z).re := by
-  have h := Complex.abs_re_le_norm (Oracle.parity b * (z - Oracle.parity b))
-  rw [norm_mul, Oracle.norm_parity, one_mul, mul_sub, Oracle.parity_mul_self,
-    Complex.sub_re, Complex.one_re] at h
-  linarith [(abs_le.mp h).1]
-
-omit [DecidableEq ι] in
+omit [Fintype ι] [DecidableEq ι] in
 /-- Pointwise error strictly less than one forces parity correlation.
 The simulator may use arbitrary complex output operators. -/
-theorem parity_le_queryCount_of_error (hu : Oracle.LinearEntries U)
-    (h : ∀ b, ‖c.readoutMean (ev.sum (Oracle.ev (U b))) ρ A - Oracle.parity b‖ < 1) :
-    Fintype.card ι ≤ 2 * c.queryCount := by
+theorem parity_le_queryCount_of_error [Finite ι] (hu : Oracle.LinearEntries U)
+    (h : ∀ b, ‖c.readoutMean (ev.sum (Oracle.ev (U b))) ρ A - Oracle.parityOn D b‖ < 1) :
+    D.card ≤ 2 * c.queryCount := by
   classical
+  let := Fintype.ofFinite ι
   apply c.parity_le_queryCount ev ρ A hu
-  intro he
-  have hp : 0 < ∑ b, (Oracle.parity b *
-      c.readoutMean (ev.sum (Oracle.ev (U b))) ρ A).re :=
-    Finset.sum_pos (fun b _ ↦ (sub_pos.mpr (h b)).trans_le (re_parity_lower b _))
-      Finset.univ_nonempty
-  rw [← Complex.re_sum, he, Complex.zero_re] at hp
-  exact hp.false
+  exact Oracle.parity_correlation h
 
-omit [DecidableEq ι] in
+omit [Fintype ι] [DecidableEq ι] in
 /-- A version directly in terms of the circuit's output state. -/
-theorem parity_le_queryCount_of_map (B : Matrix (Config Z) (Config Z) ℂ)
+theorem parity_le_queryCount_of_map [Finite ι] (B : Matrix (Config Z) (Config Z) ℂ)
     (hu : Oracle.LinearEntries U)
-    (h : ∀ b, ‖(c.map (ev.sum (Oracle.ev (U b))) ρ * B).trace - Oracle.parity b‖ < 1) :
-    Fintype.card ι ≤ 2 * c.queryCount := by
+    (h : ∀ b, ‖(c.map (ev.sum (Oracle.ev (U b))) ρ * B).trace - Oracle.parityOn D b‖ < 1) :
+    D.card ≤ 2 * c.queryCount := by
   apply c.parity_le_queryCount_of_error ev ρ (fun _ ↦ B) hu
   simpa only [readoutMean, sum_branchMean] using h
 
@@ -393,8 +415,8 @@ Take the indicator of reaching half the input length to bound that tail.
 Both sums are unnormalized. -/
 theorem parity_cost (hu : Oracle.LinearEntries U) (hρ : ρ.PosSemidef)
     (ha : ∀ p, ‖A p‖ ≤ 1) {w : ℕ → ℝ} {R : ℝ} (hR : 0 ≤ R)
-    (hw : ∀ q, 0 ≤ w q) (hc : ∀ q, Fintype.card ι ≤ 2 * q → R ≤ w q) :
-    (∑ b, (Oracle.parity b * c.readoutMean (ev.sum (Oracle.ev (U b))) ρ A).re) * R ≤
+    (hw : ∀ q, 0 ≤ w q) (hc : ∀ q, D.card ≤ 2 * q → R ≤ w q) :
+    (∑ b, (Oracle.parityOn D b * c.readoutMean (ev.sum (Oracle.ev (U b))) ρ A).re) * R ≤
       ∑ b, ∑ p, c.prob (ev.sum (Oracle.ev (U b))) ρ p * w (c.branchQueries p) := by
   simp only [readoutMean, Finset.mul_sum, Complex.re_sum]
   rw [Finset.sum_comm, Finset.sum_mul, Finset.sum_comm (s := Finset.univ)
@@ -402,7 +424,7 @@ theorem parity_cost (hu : Oracle.LinearEntries U) (hρ : ρ.PosSemidef)
   refine Finset.sum_le_sum fun p _ ↦ ?_
   have hp (b : ι → Bool) :=
     c.norm_branchMean_le_prob (ev.sum (Oracle.ev (U b))) hρ (ha p) p
-  by_cases hq : 2 * c.branchQueries p < Fintype.card ι
+  by_cases hq : 2 * c.branchQueries p < D.card
   · rw [← Complex.re_sum, c.branch_parity_eq_zero ev ρ A hu p hq, Complex.zero_re, zero_mul]
     exact Finset.sum_nonneg fun b _ ↦ mul_nonneg ((norm_nonneg _).trans (hp b)) (hw _)
   rw [Finset.sum_mul]
@@ -411,21 +433,21 @@ theorem parity_cost (hu : Oracle.LinearEntries U) (hρ : ρ.PosSemidef)
   exact (Complex.re_le_norm _).trans (by rw [norm_mul, Oracle.norm_parity, one_mul]; exact hp b)
 
 /-- If the mean absolute error is ε under uniform random bits, the
-expected number of queries is at least (1−ε) times half the input size
+expected number of queries is at least (1−ε) times half the selected size
 rounded up before multiplication.
 The bound includes internal randomization and variable stopping times. -/
 theorem parity_le_expectedQueries (hu : Oracle.LinearEntries U) (hρ : ρ.PosSemidef)
     (ha : ∀ p, ‖A p‖ ≤ 1) :
-    (∑ b, (1 - ‖c.readoutMean (ev.sum (Oracle.ev (U b))) ρ A - Oracle.parity b‖)) *
-      (↑((Fintype.card ι + 1) / 2) : ℝ) ≤
+    (∑ b, (1 - ‖c.readoutMean (ev.sum (Oracle.ev (U b))) ρ A - Oracle.parityOn D b‖)) *
+      (↑((D.card + 1) / 2) : ℝ) ≤
         ∑ b, c.expectedQueries (ev.sum (Oracle.ev (U b))) ρ := by
   refine le_trans (mul_le_mul_of_nonneg_right (Finset.sum_le_sum fun b _ ↦
-    re_parity_lower b (c.readoutMean (ev.sum (Oracle.ev (U b))) ρ A))
-      (by positivity : 0 ≤ (↑((Fintype.card ι + 1) / 2) : ℝ))) ?_
-  refine c.parity_cost ev ρ A hu hρ ha (w := fun q ↦ q) (by positivity)
+    Oracle.re_parity_lower (D := D) b (c.readoutMean (ev.sum (Oracle.ev (U b))) ρ A))
+      (by positivity : 0 ≤ (↑((D.card + 1) / 2) : ℝ))) ?_
+  refine c.parity_cost ev ρ A (D := D) hu hρ ha (w := fun q ↦ q) (by positivity)
     (fun q ↦ by positivity) ?_
   intro q hq
-  exact_mod_cast (show (Fintype.card ι + 1) / 2 ≤ q by omega)
+  exact_mod_cast (show (D.card + 1) / 2 ≤ q by omega)
 
 end Circuit
 

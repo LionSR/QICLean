@@ -5,7 +5,8 @@
 \label{sec:parity}
 
 Consider a circuit as in Definition~\ref{def:circuits_oracle}. A bit string
-$b\in\{0,1\}^I$ enters only through the oracle matrix. Write $N=|I|$.
+$b\in\{0,1\}^I$ enters only through the oracle matrix. For any
+$D\subseteq I$ write $N=|D|$.
 The parity lower bound of Farhi et al.~\cite{Farhi1998Parity} and
 Beals et al.~\cite{Beals2001Polynomials} follows by keeping track of the
 degree along each outcome path. We retain the path cost to treat variable
@@ -13,41 +14,46 @@ stopping times as well.
 
 \begin{definition}[Boolean degree]
     \label{def:parity_degree}
-    \lean{QuantumCircuit.Oracle.Degree, QuantumCircuit.Oracle.parity,
+    \lean{QuantumCircuit.Oracle.Degree, QuantumCircuit.Oracle.parityOn, QuantumCircuit.Oracle.parity,
         QuantumCircuit.Oracle.LinearEntries, QuantumCircuit.Oracle.xorPerm,
         QuantumCircuit.Oracle.bitQuery}
     \leanok
     \uses{def:circuits_oracle}
     A complex function of the bits has degree at most $d$ if it is a finite
     sum of functions each depending on at most $d$ coordinates.
-    Put $\chi(b)=\prod_i(-1)^{b_i}$. We consider oracle matrices $U(b)$
+    Put $\chi(b)=\prod_{i\in D}(-1)^{b_i}$, including the case $D=I$. We consider oracle matrices $U(b)$
     with entries of degree at most one. In particular the bit oracle
     is the permutation matrix of $(i,a)\mapsto(i,a\oplus b_i)$.
 \end{definition}
 
 \begin{theorem}[Degree and parity cancellation]
     \label{thm:parity_cancel}
-    \lean{QuantumCircuit.Oracle.Degree.const, QuantumCircuit.Oracle.Degree.conj,
+    \lean{QuantumCircuit.Oracle.Degree.const, QuantumCircuit.Oracle.Degree.mono,
+        QuantumCircuit.Oracle.Degree.conj,
         QuantumCircuit.Oracle.Degree.mul, QuantumCircuit.Oracle.Degree.sum,
         QuantumCircuit.Oracle.Degree.prod, QuantumCircuit.Oracle.Degree.matrix_mul,
         QuantumCircuit.Oracle.norm_parity, QuantumCircuit.Oracle.parity_mul_self,
-        QuantumCircuit.Oracle.Degree.sum_parity_eq_zero,
+        QuantumCircuit.Oracle.Degree.sum_parity_eq_zero, QuantumCircuit.Oracle.parity_correlation,
+        QuantumCircuit.Oracle.Degree.parity_le,
         QuantumCircuit.Oracle.linearEntries_of_single_bit,
         QuantumCircuit.Oracle.bitQuery_unitary, QuantumCircuit.Oracle.bitQuery_linear}
     \leanok
     \uses{def:parity_degree}
-    Constants have degree zero. Conjugation and sums preserve a common
+    Constants have degree zero. The degree budget may be increased.
+    Conjugation and sums preserve a common
     upper bound on degree. Under products the bounds add, including
     entrywise bounds under matrix multiplication. The bit oracle is unitary.
     Each entry depends on at most one bit, which suffices for degree at most one.
     One has $|\chi|=\chi^2=1$. If $f$ has degree less than $N$, then
-    $\sum_b\chi(b)f(b)=0$.
+    $\sum_b\chi(b)f(b)=0$. If $|f-\chi|<1$ everywhere then this
+    correlation is nonzero, so the degree must be at least $N$.
 \end{theorem}
 \begin{proof}\leanok
     Multiply out, taking unions of the sets of coordinates.
     The bit update is an involution and uses just the addressed bit.
-    For each summand of $f$, flipping a missing coordinate preserves
+    For each summand of $f$, flipping a missing coordinate in $D$ preserves
     that summand and negates $\chi$~\cite[Eqs.~(16)--(18)]{Farhi1998Parity}.
+    Conversely $\operatorname{Re}(\chi f)\geq1-|f-\chi|$.
 \end{proof}
 
 \begin{definition}[Branch readout and cost]
