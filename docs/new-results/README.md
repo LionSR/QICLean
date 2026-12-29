@@ -5,6 +5,7 @@ and explicit counterexamples formalized in QICLean beyond the cited sources.
 Each note records the exact hypotheses, scope, and relation to earlier work,
 with direct links to the verified Lean declarations.
 
+- [Exact quantum max-flow at every sufficiently large common multiplier](uniform-network-multipliers.md) — independent zero-one tensors attain the full minimum cut for all sufficiently large integer multipliers. The proof also gives the cut criterion for monomial input and output dimensions.
 - [Exact transmission on sufficiently large powers of a network](exact-network-powers.md) — every sufficiently large block attains the entire minimum-cut dimension, with a single receiver correction in the ideal-message model.
 - [The sharp open-chain threshold for a periodic spectral gap](sharp-interval-gap.md) — a window of $m$ bonds has optimal threshold $1-\cos(\pi/(m+1))$. The periodic gap loses at most $8/m^2$ from the open gap. When the local gaps vanish more slowly than $1/m^2$, the sharp leading loss is $\pi^2/(2m^2)$.
 - [Five-party stabilizer multi-entropy at index four](stabilizer-replica-four.md) — a pair of twelve-qubit states refutes the proposed reduction to three-party data for every convention parameter.

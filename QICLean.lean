@@ -72,6 +72,7 @@ public import QICLean.Algebra.Combinatorics.ZModIntCast
 public import QICLean.Algebra.DimensionFlow.Cuts
 public import QICLean.Algebra.DimensionFlow.Feedback
 public import QICLean.Algebra.DimensionFlow.Multipliers
+public import QICLean.Algebra.DimensionFlow.OpenRank
 public import QICLean.Algebra.DimensionFlow.OrderedRegisters
 public import QICLean.Algebra.DimensionFlow.Ports
 public import QICLean.Algebra.DimensionFlow.Powers

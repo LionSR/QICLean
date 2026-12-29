@@ -688,3 +688,41 @@ internal wires even in the presence of cycles.
     therefore eventually one fixed monomial. Use that monomial on
     the two extra terminal legs.
 \end{proof}
+
+\begin{theorem}[All sufficiently large common multipliers]
+    \label{thm:dimension_multiplier_open}
+    \lean{DimensionFlow.Legs, DimensionFlow.Tensors, DimensionFlow.legs,
+      DimensionFlow.weight, DimensionFlow.openMatrix, DimensionFlow.ranks,
+      DimensionFlow.OpenMatrix.sandwich, DimensionFlow.OpenMatrix.factor,
+      DimensionFlow.OpenMatrix.rank_ge, DimensionFlow.OpenMatrix.contract_attach,
+      DimensionFlow.OpenMatrix.as_contract, DimensionFlow.OpenMatrix.rank_le,
+      DimensionFlow.Permutes.openRank, DimensionFlow.eventually_openRank,
+      DimensionFlow.eventually_maxFlow_minCut}
+    \uses{cor:dimension_multiplier_encoded}
+    \leanok
+    For a finite undirected network with distinct terminals $s,t$,
+    leave all legs at those terminals open. Choose independent complex
+    tensors at the other vertices. At every sufficiently large integer
+    multiplier $k$, the greatest rank of the resulting matrix equals
+    the minimum product of the crossing dimensions $kd_e$.
+    A maximizing assignment has entries zero and one, and works
+    over any field of characteristic zero.
+\end{theorem}
+\begin{proof}
+    \uses{cor:dimension_multiplier_encoded, thm:dimension_multiplier_rank_iff}
+    \leanok
+    Recover the open matrix, up to permutations of rows and columns,
+    by grouping the terminal indices with identity matrices. This gives
+    its cut upper bound. For the reverse inequality, the nonsingular
+    matrix of Corollary~\ref{cor:dimension_multiplier_encoded} factors
+    as the product of a decoder, the open matrix of the interior
+    assignment, and an encoder. Its rank cannot exceed the middle rank.
+\end{proof}
+
+This is the independent-tensor formulation of
+\cite[Conjecture~11, (14)]{Cui2016EntanglementNetworks}, with each side's
+terminal legs grouped at one vertex. Yu's
+\cite[Theorem~5 and Corollary~1]{Yu2021QuantumMaxFlow} gives equality
+on an infinite subsequence and convergence of the ratio. The argument
+here treats every sufficiently large integer. It imposes no equality
+between different vertex tensors.
