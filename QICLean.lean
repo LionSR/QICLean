@@ -818,6 +818,7 @@ public import QICLean.Channel.Entanglement.Repeater.Network
 public import QICLean.Channel.Entanglement.Repeater.OneWay
 public import QICLean.Channel.Entanglement.Repeater.Qutrit
 public import QICLean.Channel.Entanglement.Repeater.Relays
+public import QICLean.Channel.Entanglement.Repeater.ReturnedBond
 public import QICLean.Channel.Entanglement.Repeater.TerminalRigidity
 public import QICLean.Channel.Entanglement.ReverseBlockCriterion
 public import QICLean.Channel.Entanglement.SchmidtNumber

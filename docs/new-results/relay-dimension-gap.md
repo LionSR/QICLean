@@ -146,6 +146,29 @@ Optimise over scalar multiples of $T$ and take a polar unitary to get
 $s(T)^2\le(D-\alpha\beta/(24r^2))w(T)$. Steps 1 and 4 now give the
 overlap bound. Apply $3x-2\le x^3$ at $x=d/D$ for an exact target.
 
+## A borrowed pair between relays
+
+Let the relays borrow another maximally entangled pair of arbitrary
+size $f$ and include its return in the fidelity test. At the matrix
+level the incoming bridge now permits product length $rf$. Closing
+the returned pair by a diagonal sum could appear to increase this
+length again. The [returned-bond estimate](../../QICLean/Channel/Entanglement/Repeater/ReturnedBond.lean)
+avoids that loss. If $W_{ij}$ keeps the two returned legs open and
+the full tensor has rank at most $rf$ across the relays, then
+
+$$
+s\left(\frac1{\sqrt f}\sum_i W_{ii}\right)^2
+\le \left(D-\frac{\alpha\beta}{24r^2}\right)\sum_{ij}w(W_{ij}).
+$$
+
+Realign each matrix, placing the complete input and output of one
+relay on each side. Test the contracted matrix against a polar
+unitary. In these coordinates the test is tensorized with $I_f$.
+Every singular value is repeated $f$ times, exactly matching the
+increase in the rank budget. The proof uses a partial trace of the
+projection onto the column space. This argument bounds joint
+overlap even when the borrowed pair is returned imperfectly.
+
 ## What the comparison establishes
 
 * [Cui, Ji, Yu and Zeng, Theorem 10, equation (13)](https://arxiv.org/pdf/1602.00401)

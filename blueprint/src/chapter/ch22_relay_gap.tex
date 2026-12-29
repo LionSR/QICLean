@@ -318,3 +318,68 @@ measurement record.
     $d\le D$ even in the closure. Apply $3x-2\le x^3$ with $x=d/D$.
     In the stated example $\alpha=\beta=k$ and $D=6k^2$.
 \end{proof}
+
+\subsection{Returning borrowed pairs}
+
+\begin{lemma}[Repeating an approximation problem]
+    \label{lem:relay_repeated}
+    \lean{Matrix.PosSemidef.scaled_test_le, Matrix.PosSemidef.trace_mul_repeat_le,
+        Matrix.repeated_overlap}
+    \uses{thm:ky_fan_maximum_principle}
+    \leanok
+    Suppose $b\ge0$ and $|\operatorname{Tr}(T^*A)|^2\le b m(T)$
+    for all matrices $T$ of rank at most $r$, with $m(T)=\|T\|_2^2$.
+    Then for every $W$ of rank at most $rf$,
+    \begin{align*}
+      |\operatorname{Tr}(W^*(A\otimes I_f))|^2\le f b m(W).
+    \end{align*}
+\end{lemma}
+\begin{proof}
+    \uses{thm:ky_fan_achievability}
+    \leanok
+    Choose $T=PA$ for the spectral projection onto the top $r$
+    eigenvectors of $AA^*$. The hypothesis bounds their eigenvalue
+    sum by $b$. Let $Q$ project onto the column space of $W$.
+    Apply Cauchy--Schwarz to $W$ and $Q(A\otimes I_f)$.
+    The squared norm of the latter is the trace of $AA^*$ against
+    $\operatorname{Tr}_2 Q$. This positive test is bounded by $fI$
+    and has trace at most $rf$. In an eigenbasis of $AA^*$, the
+    test maximizes its payoff by allocating weight $f$ to each of
+    the first $r$ eigenvalues.
+\end{proof}
+
+\begin{lemma}[Contracting the returned pair]
+    \label{lem:relay_returned}
+    \lean{QuantumInfo.Repeater.Bridge.across,
+        QuantumInfo.Repeater.Bridge.acrossBond,
+        QuantumInfo.Repeater.Bridge.trace_returned,
+        QuantumInfo.Repeater.Bridge.returned_overlap}
+    \uses{lem:relay_repeated, lem:relay_overlap}
+    \leanok
+    Suppose $s(B)^2\le b m(B)$ for all interior matrices of
+    product length at most $r$. Give the two relays extra output
+    indices $i,j$ of size $f$. Suppose $W=(W_{ij})$ has rank at
+    most $rf$ across the two relays, grouping $i$ with the first
+    relay and $j$ with the second. Then
+    \begin{align*}
+      s\left(\sum_i W_{ii}\right)^2 \le fb \sum_{ij} m(W_{ij}).
+    \end{align*}
+    For a family of such tensors with terminal matrices $A,C$,
+    write $Z_{ij}=AW_{ij}C$. With outer sums over all branches,
+    \begin{align*}
+        \left(\sum\left|\operatorname{Tr}\sum_i Z_{ii}\right|^2\right)^3
+        &\le f^3 b \left(\sum m(A)m(C)\sum_{ij}m(W_{ij})\right)
+          \left(\sum\sum_{ij}m(Z_{ij})\right)^2 .
+    \end{align*}
+\end{lemma}
+\begin{proof}
+    \uses{lem:relay_repeated, lem:relay_overlap}
+    \leanok
+    Realign the entries so that operator product length is matrix
+    rank. For a unitary $U$, the trace pairing is bounded by $s(B)$.
+    Apply Lemma~\ref{lem:relay_repeated} with $A$ the realignment
+    of $U$. The identity in its conclusion contracts $i$ and $j$.
+    Choose $U$ from the polar decomposition of the contraction.
+    For the second estimate use Lemma~\ref{lem:relay_overlap},
+    $m(\sum_i Z_{ii})\le f\sum_{ij}m(Z_{ij})$, and H\"older.
+\end{proof}
