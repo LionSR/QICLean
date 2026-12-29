@@ -147,11 +147,15 @@ theorem norm_shell (hi : i ≤ l) (x : E) :
     excited (A (i + 1)) x by simp [shell], map_zero, mul_zero, add_zero] at h
   exact h
 
+theorem previous_le (hi : i ≤ l) (hx : H x = (μ : ℂ) • x) :
+    (⟪A (i + 1) x, excited (A i) x⟫_ℂ).re ≤ μ * ‖excited (A i) x‖ ^ 2 :=
+  projected_le (excited_proj _) (w.le_total (Nat.succ_le_succ hi))
+    (w.commute_excited (Nat.lt_succ_self i) (Nat.succ_le_succ hi)) hx
+
 theorem shell_lower (hi : i ≤ l) (hx : H x = (μ : ℂ) • x) :
     (⟪A (i + 1) x, x⟫_ℂ).re - μ * ‖excited (A i) x‖ ^ 2 ≤
       (⟪A (i + 1) x, shell A x i⟫_ℂ).re := by
-  have h := projected_le (excited_proj _) (w.le_total (Nat.succ_le_succ hi))
-    (w.commute_excited (Nat.lt_succ_self i) (Nat.succ_le_succ hi)) hx
+  have h := w.previous_le hi hx
   have hs := (nonneg_iff_isPositive.mp (w.nonneg (Nat.succ_le_succ hi))).isSymmetric
   rw [shell, inner_sub_right, Complex.sub_re, hs x (excited (A (i + 1)) x), excited_mul, ← hs]
   exact sub_le_sub_left h _

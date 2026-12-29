@@ -354,4 +354,84 @@ theorem weighted_energy_le (r : ℕ → ℝ) (Y : ℕ → ℝ) (e : ℝ) (l : �
   rw [sum_congr rfl (fun i _ ↦ edge i), sum_by_ends L R l hL, sum_range_succ, mul_add, mul_sum]
   linarith [sum_le_sum hrow]
 
+/-- Coefficient of the eigenvalue in the lower estimate for a mass increment. -/
+def correction (m e B : ℝ) : ℝ := 2 * B / m + (m - 1) * e
+
+/-- The corresponding correction at the edge from `m` to `m+2`. -/
+def edgeCorrection (m e B B' D : ℝ) : ℝ :=
+  conductance m / 2 * (correction m e B + correction (m + 2) e B' - 4 * D / m)
+
+private theorem edge_correction_le {e B B' D : ℝ} (hm : 1 ≤ m) (hmn : m + 2 ≤ n)
+    (ht : n * t = π / 2) (he : 0 ≤ e) (hD : 0 ≤ D) (hB : B' = B + D) :
+    flux t m * weight t m * correction m e B - weight t m ^ 2 * B' +
+      (-flux t m * weight t (m + 2) * correction (m + 2) e B' + weight t (m + 2) ^ 2 * B') ≤
+      (weight t m - weight t (m + 2)) ^ 2 * edgeCorrection m e B B' D := by
+  have hm0 : 0 < m := by linarith
+  have ht0 : 0 < t := pos_of_mul_pos_right (show 0 < n * t by rw [ht]; positivity) (by linarith)
+  have hb := weight_pos (by linarith : 0 < m + 2) hmn ht
+  have hstep := weight_step_le hm0 hmn ht
+  have hratio : weight t m ≤ 3 * weight t (m + 2) := by
+    have hsin : sin (m * t) ≤ sin ((m + 2) * t) := by
+      have h := (mul_le_mul_of_nonneg_right hmn ht0.le).trans_eq ht
+      apply monotoneOn_sin <;> first | constructor <;> nlinarith [pi_pos] | nlinarith
+    have h1 : m * weight t m ≤ (m + 2) * weight t (m + 2) := by
+      unfold weight
+      rwa [mul_div_cancel₀ _ hm0.ne', mul_div_cancel₀ _ (by positivity)]
+    apply le_of_mul_le_mul_left _ hm0
+    linarith [mul_le_mul_of_nonneg_right hm hb.le]
+  have h2 : 2 * (weight t m - weight t (m + 2)) ^ 2 ≤
+      weight t m ^ 2 - weight t (m + 2) ^ 2 := by
+    linarith only [mul_nonneg (sub_nonneg.mpr hstep) (sub_nonneg.mpr hratio)]
+  have h3 := mul_le_mul_of_nonneg_right h2 (show 0 ≤ (m + 2) / 2 * D by positivity)
+  have h4 := mul_nonneg (sub_nonneg.mpr (pow_le_pow_left₀ hb.le hstep 2))
+    (show 0 ≤ m * (m + 2) / 2 * e by positivity)
+  rw [hB]
+  unfold edgeCorrection flux conductance correction
+  linear_combination (norm := (field_simp; ring_nf; exact le_rfl)) h3 + h4
+
+/-- **Cancellation of the eigenvalue corrections.** After summing by parts, the
+error is at most the total mass plus one term at the final window. The latter
+cancels against the energy subtracted in the variational estimate. -/
+theorem weighted_correction_le (r B D : ℕ → ℝ) (e : ℝ) (l : ℕ)
+    (h0 : r 0 = 1 ∨ r 0 = 2) (hstep : ∀ i, r (i + 1) = r i + 2)
+    (hr : ∀ i, 1 ≤ r i) (hmono : Monotone r) (ht : (r l + 1) * t = π / 2)
+    (he : 0 ≤ e) (hD : ∀ i, 0 ≤ D i) (hB0 : B 0 = 0)
+    (hB : ∀ i ≤ l, B (i + 1) = B i + D i) (hl : r l * (r l - 1) * e ≤ 2 * D l) :
+    2 * sin t ^ 2 *
+        ∑ i ∈ range (l + 1), weight t (r i) ^ 2 * r i ^ 2 * correction (r i) e (B i) ≤
+      (∑ i ∈ range (l + 1), weight t (r i) ^ 2 * D i) + weight t (r l) ^ 2 * B (l + 1) +
+        ∑ i ∈ range l, (weight t (r i) - weight t (r (i + 1))) ^ 2 *
+          edgeCorrection (r i) e (B i) (B (i + 1)) (D i) := by
+  let L (i : ℕ) := -flux t (r i - 2) * weight t (r i) * correction (r i) e (B i) +
+    weight t (r i) ^ 2 * B i
+  let R (i : ℕ) := flux t (r i) * weight t (r i) * correction (r i) e (B i) -
+    weight t (r i) ^ 2 * B (i + 1)
+  have hL : L 0 = 0 := by simp [L, (initial h0 t).1, hB0]
+  have edge (i : ℕ) (hi : i ∈ range l) :
+      R i + L (i + 1) ≤ (weight t (r i) - weight t (r (i + 1))) ^ 2 *
+        edgeCorrection (r i) e (B i) (B (i + 1)) (D i) := by
+    have hi' := mem_range.mp hi
+    have hmn : r i + 2 ≤ r l + 1 := by rw [← hstep]; linarith [hmono hi']
+    simp only [L, R, hstep, add_sub_cancel_right]
+    exact edge_correction_le (hr i) hmn ht he (hD i) (hB i hi'.le)
+  have hR : R l ≤ weight t (r l) ^ 2 * B (l + 1) := by
+    have hk := lt_of_lt_of_le zero_lt_one (hr l)
+    have h1 : r l * correction (r l) e (B l) ≤ 2 * B (l + 1) := by
+      rw [correction, mul_add, mul_div_cancel₀ _ hk.ne', hB l le_rfl]
+      linarith
+    unfold R
+    rw [flux_last ht]
+    linarith only [mul_le_mul_of_nonneg_left h1 (sq_nonneg (weight t (r l)))]
+  have hrow (i : ℕ) (hi : i ∈ range (l + 1)) :
+      2 * sin t ^ 2 * (weight t (r i) ^ 2 * r i ^ 2 * correction (r i) e (B i)) -
+        weight t (r i) ^ 2 * D i = L i + R i := by
+    unfold L R
+    rw [hB i (Nat.le_of_lt_succ (mem_range.mp hi))]
+    linear_combination -weight t (r i) * correction (r i) e (B i) * flux_sub t (r i)
+  have h := sum_le_sum edge
+  rw [sum_by_ends L R l hL] at h
+  rw [add_assoc, ← sub_le_iff_le_add', mul_sum, ← sum_sub_distrib, sum_congr rfl hrow,
+    sum_range_succ]
+  linarith only [h, hR]
+
 end ProjectionGeometry.SpinWave

@@ -153,6 +153,17 @@ private theorem sin_weight_diff {m t r c : ℝ} (hm : 0 < m) (ht : 0 ≤ t) (hr 
   exact hi.trans ((mul_le_mul_of_nonneg_left hp (show 0 ≤ 2 * c / r ^ 2 by positivity)).trans_eq
     (by field_simp; ring))
 
+/-- The sine of a half-step is at least three halves divided by the number of sites. -/
+theorem sin_half_step_lower {n t : ℝ} (hn : 3 ≤ n) (ht : n * t = π / 2) :
+    3 ≤ 2 * n * sin t := by
+  have hn0 : 0 < n := by linarith
+  have ht0 : 0 ≤ t := nonneg_of_mul_nonneg_right (by rw [ht]; positivity) hn0
+  have h := sin_mul_div_antitone (show 0 < (3 : ℝ) by norm_num) hn
+    (show 0 ≤ t / 3 by positivity) (by linarith [pi_pos])
+  rw [show n * (t / 3) = π / 6 by linarith, sin_pi_div_six, show 3 * (t / 3) = t by ring] at h
+  field_simp at h
+  linarith
+
 /-- Bounds for the change in `sin (m t) / m` over a step of two, measured relative to
 either end. They apply up to the first maximum of `sin` with `t = π / (2 n)`. -/
 theorem sin_weight_step_bounds {m n t : ℝ} (hm : 1 ≤ m) (hn : m + 2 ≤ n)
@@ -167,12 +178,10 @@ theorem sin_weight_step_bounds {m n t : ℝ} (hm : 1 ≤ m) (hn : m + 2 ≤ n)
   have htπ : t ≤ π := by nlinarith [pi_pos]
   have hmπ : m * t ≤ π / 2 := by linarith [mul_nonneg (show 0 ≤ (2 : ℝ) by norm_num) ht0]
   have hmesh : 8 * t ^ 2 / π ^ 2 ≤ 4 / 3 * sin t / n := by
-    have h := sin_mul_div_antitone (show 0 < (3 : ℝ) by norm_num) (by linarith : 3 ≤ n)
-      (show 0 ≤ t / 3 by positivity) (by linarith [pi_pos])
-    rw [show n * (t / 3) = π / 6 by linarith, sin_pi_div_six, show 3 * (t / 3) = t by ring] at h
+    have h := sin_half_step_lower (by linarith : 3 ≤ n) ht
     calc
       _ = 2 / n ^ 2 := by field_simp; nlinarith [congrArg (fun y : ℝ ↦ y ^ 2) ht]
-      _ ≤ _ := by field_simp at h ⊢; linarith
+      _ ≤ _ := by field_simp; linarith
   constructor
   · refine (sin_weight_diff hm0 ht0 hm0 (show 0 ≤ (m + 1) / m by positivity) htπ hmπ ?_).trans ?_
     · intro u hu

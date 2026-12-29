@@ -77,7 +77,7 @@ theorem threshold_sharp (X : Type*) [Fintype X] [Nontrivial X] (hk : 2 ≤ k)
   obtain ⟨N, hM, hN, hp, hl⟩ := ZMod.exists_large_cycleFourierGap_pos_lt hδ (max M (2 * k))
   let : NeZero N := ⟨by omega⟩
   obtain ⟨a, b, hab⟩ := exists_pair_ne X
-  obtain ⟨v, hv, he⟩ := cycle_eigenvector (N := N) hab
+  obtain ⟨v, hv, he⟩ := cycle_eigenvector hN hab
   refine ⟨N, inferInstance, by omega, by omega, common_ground X, window_gap_iff X hk (by omega),
     v, lt_of_not_ge (fun h ↦ ?_)⟩
   exact hl.not_ge (le_of_square_of_apply_eq_smul hp hv he h)

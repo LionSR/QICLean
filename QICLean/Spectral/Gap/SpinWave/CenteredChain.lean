@@ -125,7 +125,9 @@ theorem Moments.gap_le (w : Moments h x e μ F) (he : 0 < e) (hμ : 0 ≤ μ)
     {k : ℕ} (hk : 2 ≤ k) (hN : 2 * k ≤ N) {γ : ℝ}
     (gap : ∀ y, γ * (⟪cyclicWindowSum h k 0 y, y⟫_ℂ).re ≤
       (⟪cyclicWindowSum h k 0 y, cyclicWindowSum h k 0 y⟫_ℂ).re) :
-    γ ≤ 1 - cos (π / (k + 1)) + 6 * μ := by
+    γ ≤ 1 - cos (π / (k + 1)) + 2 * μ ∧
+    5 * (k + 1 : ℝ) * (k + 2 : ℝ) * γ ≤ 30 + 6 * (k - 1 : ℝ) * (k + 3 : ℝ) * μ ∧
+    (k : ℝ) * γ ≤ 1 + (k - 1 : ℝ) * μ := by
   obtain ⟨b, l, hb, rfl⟩ : ∃ b l : ℕ, (b = 1 ∨ b = 2) ∧ k = b + 2 * l :=
     ⟨k - 2 * ((k - 1) / 2), (k - 1) / 2, by omega, by omega⟩
   apply (w.centeredEstimate hb hk hN).gap_le (by exact_mod_cast hk) he hμ w.eigen

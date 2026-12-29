@@ -96,37 +96,16 @@ theorem norm_trial_sq (a : ℕ → ℝ) (x : E) :
     exact w.shell_orthogonal h (mem_range.mp hj) x
   rw [h, mul_zero, mul_zero]
 
-theorem mass_lower {i : ℕ} (hi : i ≤ l) (x : E)
-    (a : ℕ → ℝ) (ha : ∀ j ≤ l, 0 ≤ a j) (ham : ∀ j < l, a (j + 1) ≤ a j) :
-    a i ^ 2 * ‖excited (A (i + 1)) x‖ ^ 2 ≤ mass A x a l := by
-  have hsum : ‖excited (A (i + 1)) x‖ ^ 2 = ∑ j ∈ range (i + 1), ‖shell A x j‖ ^ 2 := by
-    have h (j : ℕ) (hj : j ∈ range (i + 1)) :
-        ‖shell A x j‖ ^ 2 = ‖excited (A (j + 1)) x‖ ^ 2 - ‖excited (A j) x‖ ^ 2 := by
-      rw [w.norm_shell ((Nat.le_of_lt_succ (mem_range.mp hj)).trans hi), add_sub_cancel_left]
-    rw [sum_congr rfl h, sum_range_sub (fun j ↦ ‖excited (A j) x‖ ^ 2), w.excited_zero]
-    simp
-  have hmono (j : ℕ) (hj : j ≤ i) : a i ≤ a j := by
-    clear hsum
-    induction i, hj using Nat.le_induction with
-    | base => exact le_rfl
-    | succ k hj ih => exact (ham k hi).trans (ih (by omega))
-  rw [hsum, mul_sum]
-  refine le_trans (b := ∑ j ∈ range (i + 1), a j ^ 2 * ‖shell A x j‖ ^ 2)
-    (sum_le_sum fun j hj ↦ ?_) (sum_le_sum_of_subset_of_nonneg
-      (range_mono (Nat.succ_le_succ hi)) (fun _ _ _ ↦ by positivity))
-  exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (ha i hi)
-    (hmono j (Nat.le_of_lt_succ (mem_range.mp hj))) _) (sq_nonneg _)
-
-
 /-- **Trial vector on the largest window.** Nonnegative decreasing weights allow the
 cross terms of the excitation projections to be discarded after subtracting the
 global eigenvalue. Only the consecutive differences of the weights remain. -/
 theorem trial_bound {γ : ℝ} (hx : H x = (μ : ℂ) • x)
     (gap : ∀ y ∈ (LinearMap.ker (A (l + 1)))ᗮ, γ * ‖y‖ ^ 2 ≤ (⟪A (l + 1) y, y⟫_ℂ).re)
-    (hμ : 0 ≤ μ) (a : ℕ → ℝ) (ha : ∀ i ≤ l, 0 ≤ a i) (ham : ∀ i < l, a (i + 1) ≤ a i)
+    (a : ℕ → ℝ) (ha : ∀ i ≤ l, 0 ≤ a i) (ham : ∀ i < l, a (i + 1) ≤ a i)
     (C : ℕ → ℝ) (hC : ∀ i < l,
       -(⟪(A (i + 2) - A (i + 1)) (shell A x i), shell A x (i + 1)⟫_ℂ).re ≤ C i) :
-    (γ - μ) * mass A x a l ≤ a l ^ 2 * (⟪A (l + 1) x, x⟫_ℂ).re +
+    (γ - μ) * mass A x a l ≤
+      a l ^ 2 * ((⟪A (l + 1) x, x⟫_ℂ).re - μ * ‖excited (A (l + 1)) x‖ ^ 2) +
       ∑ i ∈ range l, (a i - a (i + 1)) ^ 2 * C i := by
   let T := A (l + 1) - (μ : ℂ) • (1 : E →ₗ[ℂ] E)
   let v (i : ℕ) := excited (A (i + 1)) x
@@ -167,7 +146,7 @@ theorem trial_bound {γ : ℝ} (hx : H x = (μ : ℂ) • x)
         change (⟪A (l + 1) (excited (A (l + 1)) x), excited (A (l + 1)) x⟫_ℂ).re -
           μ * (⟪v l, v l⟫_ℂ).re ≤ _
         rw [excited_mul, hs x (excited _ x), excited_mul, ← hs]
-        exact sub_le_self _ (mul_nonneg hμ (inner_self_nonneg (𝕜 := ℂ) (x := v l)))
+        rw [show (⟪v l, v l⟫_ℂ).re = ‖v l‖ ^ 2 from inner_self_eq_norm_sq (𝕜 := ℂ) _]
       · have hi' := mem_range.mp hi
         rw [hT, show b i = a i - a (i + 1) by simp [b, hi'.ne],
           show (⟪v i, v i⟫_ℂ).re = ‖v i‖ ^ 2 from inner_self_eq_norm_sq (𝕜 := ℂ) _]

@@ -2405,6 +2405,7 @@ public import QICLean.Spectral.Gap.SpinWave.CyclicMoments
 public import QICLean.Spectral.Gap.SpinWave.NestedWindows
 public import QICLean.Spectral.Gap.SpinWave.PathOverlap
 public import QICLean.Spectral.Gap.SpinWave.WeightedTrial
+public import QICLean.Spectral.Gap.SpinWave.WindowMass
 public import QICLean.Spectral.Gap.SupportedParentProjection
 public import QICLean.Spectral.Gap.WeightedPositiveKernel
 public import QICLean.Spectral.Jordan.BlockAsymptotics

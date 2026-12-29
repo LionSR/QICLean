@@ -131,9 +131,8 @@ theorem window_eigenvector {X : Type*} [Fintype X] {a b : X} (hab : a ≠ b)
     (hk : 2 ≤ k) (hN : k + 1 ≤ N) (s : ZMod N) :
     ∃ v : Space N X, v ≠ 0 ∧
       cyclicWindowSum (bond X) k s v = ((1 - cos (π / (k + 1)) : ℝ) : ℂ) • v := by
-  classical
   obtain ⟨f, hf, he⟩ := scalar_window_mode (by omega : 1 ≤ k) hN s
-  refine ⟨oneMagnon a b f, oneMagnon_ne_zero hab hf, ?_⟩
-  rw [window_eq_sum _ hN, sum_bond_oneMagnon, he, map_smul]
+  refine ⟨oneMagnon a f, oneMagnon_ne_zero hab hf, ?_⟩
+  rw [window_eq_sum _ hN, sum_bond_oneMagnon (by omega), he, map_smul]
 
 end ManyBody.ExchangeChain

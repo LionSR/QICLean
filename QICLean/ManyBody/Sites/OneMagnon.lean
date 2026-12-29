@@ -21,7 +21,8 @@ import Mathlib.Data.ZMod.Defs
 A one-magnon vector is a superposition of the configurations with precisely
 one down spin. Exchanging two sites exchanges the corresponding coefficients.
 For a permutation without fixed points, the sum of the edge singlet terms
-acts on these coefficients by one half of the graph Laplacian.
+acts on these coefficients by one half of the graph Laplacian. Restricting
+to a subset of its edges gives the corresponding boundary terms.
 
 Source: Koma--Nachtergaele, arXiv:cond-mat/9512120, Lemma 4, equation (3.13).
 The exchange sum below applies to the edges `{i, e i}` of any permutation `e` without
@@ -95,12 +96,13 @@ theorem oneMagnon_comp_swap (f : ι → ℂ) (a b : ι) (σ : ι → Fin 2) :
     rw [oneMagnon_eq_zero_of_not_singleDown f hcomp,
       oneMagnon_eq_zero_of_not_singleDown _ hσ']
 
-/-- Summing exchange differences along a permutation gives the cyclic
-nearest-neighbour Laplacian on the coefficient function. -/
-theorem sum_sub_swap_eq (e : Equiv.Perm ι) (he : ∀ i, e i ≠ i)
+omit [Fintype ι] in
+/-- For any chosen subset of edges only the two edges incident to `j` contribute. -/
+theorem sum_sub_swap_eq_on (s : Finset ι) (e : Equiv.Perm ι) (he : ∀ i, e i ≠ i)
     (f : ι → ℂ) (j : ι) :
-    ∑ i, (f j - f (Equiv.swap i (e i) j)) =
-      2 * f j - f (e j) - f (e.symm j) := by
+    ∑ i ∈ s, (f j - f (Equiv.swap i (e i) j)) =
+      (if j ∈ s then f j - f (e j) else 0) +
+      (if e.symm j ∈ s then f j - f (e.symm j) else 0) := by
   have hprev : j ≠ e.symm j :=
     fun h => he j ((congrArg e h).trans (e.apply_symm_apply j))
   have hterm (i : ι) : f j - f (Equiv.swap i (e i) j) =
@@ -114,6 +116,15 @@ theorem sum_sub_swap_eq (e : Equiv.Perm ι) (he : ∀ i, e i ≠ i)
           hp ((e.symm_apply_apply i).symm.trans (congrArg e.symm h.symm))
         simp [Equiv.swap_apply_def, hi, Ne.symm hi, hp, hji]
   simp [hterm, Finset.sum_add_distrib]
+
+/-- Summing exchange differences along a permutation gives the cyclic
+nearest-neighbour Laplacian on the coefficient function. -/
+theorem sum_sub_swap_eq (e : Equiv.Perm ι) (he : ∀ i, e i ≠ i)
+    (f : ι → ℂ) (j : ι) :
+    ∑ i, (f j - f (Equiv.swap i (e i) j)) =
+      2 * f j - f (e j) - f (e.symm j) := by
+  rw [sum_sub_swap_eq_on Finset.univ e he]
+  simp only [Finset.mem_univ, ite_true]
   ring
 
 /-- The exchange Hamiltonian along a permutation without fixed points acts
