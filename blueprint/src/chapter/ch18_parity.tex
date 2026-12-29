@@ -391,6 +391,20 @@ a finite matrix. Its size can be exponential in the number of bits.
     The private vector $R_b\psi$ is the catalyst for input $\psi$.
 \end{definition}
 
+\begin{lemma}[Simultaneous unitary extension]
+    \label{lem:query_common_unitary}
+    \lean{QuantumCircuit.Oracle.common_unitary}
+    \leanok
+    For finite families of rectangular matrices $A_b,B_b$ of the same
+    dimensions, $A_b^\dagger A_c=B_b^\dagger B_c$ for every $b,c$
+    implies $S B_b=A_b$ for a single unitary $S$ and every $b$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:exists_unitary_mul_eq_of_gram_eq}
+    Concatenate the columns over all labels, then extend the resulting
+    isometry.
+\end{proof}
+
 \begin{theorem}[Simultaneous factorization]
     \label{thm:query_transducer}
     \lean{QuantumCircuit.Oracle.Witness.transducer}
@@ -401,7 +415,7 @@ a finite matrix. Its size can be exponential in the number of bits.
     product of the public dimension and the number of strings.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:exists_unitary_mul_eq_of_gram_eq}
+    \uses{lem:query_common_unitary}
     Use the columns of $\sqrt{K_i}$ with label $b$ as the $i$-th
     part of $R_b$. Then $R_b^\dagger R_c=\sum_i K_i(b,c)$.
     The witness equation says exactly that the two column families
@@ -410,3 +424,97 @@ a finite matrix. Its size can be exponential in the number of bits.
     unitary extension lemma, as in the adversary construction
     of~\cite[Sec.~7]{Belovs2023Adversary}.
 \end{proof}
+
+\subsection{Removing the catalyst with two public copies}
+
+\begin{definition}[Phase queries with a bypass]
+    \label{def:phase_word}
+    \lean{QuantumCircuit.Oracle.phase, QuantumCircuit.Oracle.PhaseWord}
+    \leanok
+    Fix a labelling $a$ of a finite basis by addresses and by an
+    extra symbol $\bot$. Put $b_\bot=0$. A phase call $O_b$ multiplies
+    each basis vector $p$ by $(-1)^{b_{a(p)}}$. An $N$-query word
+    is a product $W_b=A_N O_b\cdots A_1O_b$ with unitaries $A_j$
+    independent of $b$. The empty word acts by the identity.
+\end{definition}
+
+\begin{lemma}[Unitarity]
+    \label{lem:phase_word_unitary}
+    \lean{QuantumCircuit.Oracle.phase_unitary,
+        QuantumCircuit.Oracle.PhaseWord.unitary,
+        QuantumCircuit.Oracle.Transduces.unitary}
+    \leanok
+    \uses{def:phase_word, def:query_transducer}
+    Phase calls, words and the public transformations $U_b$ of
+    transducers are unitary.
+\end{lemma}
+\begin{proof}\leanok
+    Each phase squares to one. For a transducer, compare Gram matrices
+    on the two sides of its defining equation for the same $b$ and
+    cancel $R_b^\dagger R_b$.
+\end{proof}
+
+\begin{lemma}[Error after omitting the private state]
+    \label{lem:compression_error}
+    \lean{QuantumCircuit.Oracle.compression_defect,
+        QuantumCircuit.Oracle.compression_error}
+    \leanok
+    Let $J,K$ be isometries, $V,W$ unitaries, $F=K V$, and
+    $J^\dagger G=K^\dagger G=0$. Suppose $W(J+G)=F+G$
+    and $\|G\|^2\leq c$. Set $L_t(X)=X-t(X+G)$. For real $t$,
+    \begin{align*}
+        I-F^\dagger WJ
+          &=L_t(F)^\dagger\big(L_t(F)-W L_t(J)\big), \\
+        \|K^\dagger WJ-V\|&\leq \frac{2c}{1+c}.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    The second factor in the first line equals $F-WJ$, orthogonal
+    to $F+G$ since $(F+G)^\dagger WJ=(J+G)^\dagger J=I$.
+    Thus one may subtract any multiple of $F+G$ in the first factor.
+    For $X=J,F$ and $t=1/(1+c)$,
+    \begin{align*}
+        \|L_t(X)\|^2
+        &\leq (1-t)^2+t^2c = \frac{c}{1+c}.
+    \end{align*}
+    Apply submultiplicativity and the triangle inequality.
+\end{proof}
+
+\begin{theorem}[Two public copies]
+    \label{thm:query_reuse}
+    \lean{QuantumCircuit.Oracle.Transduces.reuse}
+    \leanok
+    \uses{def:phase_word, def:query_transducer}
+    Let a transducer have public space $\mathcal H$, private space
+    $\mathcal R$ and cost at most $C$. For each integer $N\geq 1$
+    there is an $N$-query word on
+    $\mathcal H\oplus\mathcal H\oplus\mathcal R$ with
+    \begin{align*}
+        \|K^\dagger W_b J-U_b\| \leq \frac{2 C}{N+C},
+    \end{align*}
+    where $J,K$ include the first and second copies.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:query_common_unitary, lem:phase_word_unitary,
+        lem:compression_error}
+    Bypass both public copies. Put
+    \begin{align*}
+        P_k(b) = \left(\sqrt{N-k}\, I, \sqrt k\, U_b, R_b\right)^{\mathsf T}.
+    \end{align*}
+    The transducer identity gives
+    $(O_b P_k(b))^\dagger O_c P_k(c)=P_{k+1}(b)^\dagger P_{k+1}(c)$
+    for all $b,c$. Indeed, the change of the two public contributions is
+    $U_b^\dagger U_c-I$. A fixed unitary after call $k+1$ therefore
+    carries the entire family to $P_{k+1}$. Induction gives
+    $W_b P_0(b)=P_N(b)$. Divide by $\sqrt N$ and use
+    Lemma~\ref{lem:compression_error} with $c=C/N$.
+\end{proof}
+
+This uses the catalyst reuse principle
+of~\cite[Theorem~3.2]{Belovs2024Taming}. For the error identity
+of a reuse circuit with a register of $N$ labels see
+\cite[Lemma~4]{Chen2026TimeDependent}. Interpolating Gram matrices
+keeps the public dimension fixed here. The intermediate unitaries
+can depend on $N$ and the step number, and the private dimension in
+Theorem~\ref{thm:query_transducer} can already be exponential in the
+number of bits. Only calls to the oracle are counted.

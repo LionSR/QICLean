@@ -524,7 +524,9 @@ private def columns {β : Type} (V : β → Matrix κ α ℂ) : Matrix κ (α ×
   fun x y ↦ V y.2 x y.1
 
 omit [Fintype α] [DecidableEq α] in
-private theorem common_unitary {β : Type} [Finite β] [Finite α] [DecidableEq κ]
+/-- Equality of all pairwise cross products gives a single unitary
+sending each member of the second family to the first. -/
+theorem common_unitary {β : Type} [Finite β] [Finite α] [DecidableEq κ]
     {A B : β → Matrix κ α ℂ}
     (h : ∀ b c, (A b)ᴴ * A c = (B b)ᴴ * B c) :
     ∃ S ∈ unitary (Matrix κ κ ℂ), ∀ b, S * B b = A b := by
