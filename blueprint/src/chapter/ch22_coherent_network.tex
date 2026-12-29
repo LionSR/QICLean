@@ -1,0 +1,125 @@
+\section{Coherent routing with a common multiplier}
+\label{sec:coherent_network}
+
+A nonzero contraction can certify a stochastic protocol.
+A deterministic protocol must also control all the other outcomes.
+In this section a register can be passed around a closed walk, with
+a coherent choice of the places at which it is exchanged for a fresh
+input. The local measurement at the end of the walk has the same
+outcome probabilities for all these choices.
+
+\begin{lemma}[Paths for the multiplier]
+    \label{lem:coherent_strands}
+    \lean{DimensionFlow.Strand, DimensionFlow.Strand.demand_sum,
+        DimensionFlow.Strands, DimensionFlow.UnitFlow.strands,
+        DimensionFlow.UnitFlow.strands_single, DimensionFlow.Strands.owner,
+        DimensionFlow.Strands.mem_owner, DimensionFlow.Strands.owner_eq,
+        DimensionFlow.Strands.subset}
+    \uses{lem:dimension_multiplier}
+    \leanok
+    A minimum-support unit flow of value $c$ from $s$ to $t$ is the
+    disjoint union of $c$ directed trails from $s$ to $t$.
+    Every active edge belongs to exactly one trail.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Walk from $s$ and remove each edge traversed. Until the current
+    vertex is $t$, it has positive remaining excess and therefore
+    has an available exit. This process must terminate. Subtract
+    the demand of the trail and repeat. Minimality excludes any
+    remaining circulation.
+\end{proof}
+
+\begin{lemma}[Closing a multiplicative circulation]
+    \label{lem:coherent_circulation}
+    \lean{DimensionFlow.Circulation.Wires, DimensionFlow.Circulation.Family,
+        DimensionFlow.Circulation.Family.mul,
+        DimensionFlow.Circulation.Family.prod,
+        DimensionFlow.Circulation.Family.single,
+        DimensionFlow.Circulation.Family.close,
+        DimensionFlow.Balanced.circulation}
+    \uses{lem:dimension_multiplier}
+    \leanok
+    Suppose that directed registers have equal incoming and outgoing
+    products of dimensions at each vertex. Label them in a commutative
+    monoid, multiplicatively under splitting a register. Suppose
+    prime-dimensional wires can be joined end to end, multiplying
+    their labels. Then the product of all labels can be obtained by
+    multiplying labels of closed walks of prime-dimensional wires.
+    For a two-terminal flow of constant dimension $m$, adjoining a
+    return register of dimension $m$ gives such a circulation.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Split into primes. Take a wire with prime dimension $p$.
+    If its two endpoints coincide, remove the wire and apply induction.
+    Otherwise the product of dimensions leaving its receiving vertex
+    is divisible by $p$. Select a wire of dimension $p$ in that product.
+    Join the two wires. This removes one wire while preserving the
+    balance and the product of labels. Apply induction.
+\end{proof}
+
+\begin{lemma}[Bell measurements with uniform overlap]
+    \label{lem:coherent_flat}
+    \lean{QuantumInfo.Repeater.FlatBell, QuantumInfo.Repeater.FlatBell.reindex,
+        QuantumInfo.Repeater.FlatBell.exists_prime,
+        QuantumInfo.Repeater.FlatBell.measure,
+        QuantumInfo.Repeater.FlatBell.measure_tp}
+    \leanok
+    For every prime $p$ there is a complete Bell measurement with
+    rows $p^{-1/2}V_o(r,x)$, where each $V_o$ is unitary and satisfies
+    $|\operatorname{Tr} V_o|=1$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    For odd $p$, fix a primitive $p$th root $\zeta$. Use
+    $V_{a,b}(r,x)=[r+x=a]\zeta^{bx}$ over the residue field.
+    The reflection has just one fixed point, and the character sum
+    gives completeness. For $p=2$, set $z=(1+i)/2$ and let
+    $w$ be $z$ or $\overline z$. Use the four matrices
+    \begin{align*}
+        \begin{pmatrix}w&\varepsilon w\\
+          -\varepsilon\overline{w}&\overline{w}\end{pmatrix},
+        \qquad \varepsilon&\in\{-1,1\}.
+    \end{align*}
+    The rows are orthonormal. Summing first over $w$ and then over
+    the sign gives orthogonality of the measurement columns.
+\end{proof}
+
+\begin{theorem}[A closed wire with optional exchanges]
+    \label{thm:coherent_wire}
+    \lean{QuantumInfo.Repeater.thread, QuantumInfo.Repeater.Wire,
+        QuantumInfo.Repeater.Wire.keep, QuantumInfo.Repeater.Wire.exchange,
+        QuantumInfo.Repeater.Wire.seq, QuantumInfo.Repeater.FlatBell.close,
+        QuantumInfo.Repeater.FlatBell.action, QuantumInfo.Repeater.FlatBell.close_eq,
+        QuantumInfo.Repeater.FlatBell.action_unitary}
+    \uses{lem:coherent_flat, lem:qutrit_link}
+    \leanok
+    Prepare a maximally entangled pair of dimension $p$ at one
+    vertex, pass one end around a closed walk, and exchange it at
+    any subset of steps for a new external input. Keep each
+    displaced register as an external output. At the end measure
+    the returning register and the stored end using
+    Lemma~\ref{lem:coherent_flat}. Each outcome implements $U_o/p$
+    on the external data for a unitary $U_o$. The formula includes
+    the case of an empty subset.
+\end{theorem}
+\begin{proof}
+    \uses{lem:coherent_flat}
+    \leanok
+    In a fixed sector the permutation $f$ of the circulating letter
+    $u$ and the external data $x$ is a composition of identities
+    and swaps. The matrix of outcome $o$, multiplied by $p$, is
+    \begin{align*}
+        U_o(y,x)&=\sum_{u} [f_2(u,x)=y]\,V_o(u,f_1(u,x)).
+    \end{align*}
+    Without exchanges it is $\operatorname{Tr}(V_o)I$.
+    Otherwise $f_1(u,x)$ depends only on $x$, and equality
+    $f_2(u,x)=f_2(v,x')$ holds exactly when $u=v$ and
+    $f_2(w,x)=f_2(w,x')$ for every $w$. These properties are
+    preserved under concatenation. Taking the inner product of
+    two columns now gives zero unless the external outputs with
+    equal circulating input agree. In the remaining case it gives
+    the inner product of columns of $V_o$. Injectivity of $f$
+    yields $U_o^*U_o=I$.
+\end{proof}

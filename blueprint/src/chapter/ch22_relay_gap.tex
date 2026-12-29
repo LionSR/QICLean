@@ -1,0 +1,320 @@
+\section{A gap for deterministic transmission through two relays}
+\label{sec:relay_dimension_gap}
+
+We consider simultaneous saturation of the two terminal cuts. Write
+$X,Y$ for the spaces on the two arms from the source and $L,R$ for
+the spaces on those arms to the receiver. The relays share one more
+maximally entangled pair of dimension $r$. We first analyze a single
+measurement record.
+
+\begin{lemma}[Dimension gap for product decompositions]
+    \label{lem:relay_product_gap}
+    \lean{Matrix.ProductIsometry.probe, Matrix.ProductIsometry.combine,
+      Matrix.ProductIsometry.combine_gram, Matrix.ProductIsometry.stack,
+      Matrix.ProductIsometry.card_le}
+    \leanok
+    Let $Y$ be nonzero. Suppose $U\colon X\otimes Y\to L\otimes R$
+    is a nonzero scalar multiple of an isometry and
+    $U=\sum_{i=1}^r A_i\otimes B_i$. If $\dim X>(r-1)\dim L$, then
+    $\dim R\ge r\dim Y$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    For any $a\in\mathbb C^r$ with $a_j\ne0$, the $r-1$ equations
+    $a_j A_i x=a_i A_j x$ admit a common nonzero solution $x$ by
+    dimension. On $x\otimes Y$, the map acts as
+    $y\mapsto (A_j x/a_j)\otimes B(a)y$, where $B(a)=\sum_i a_i B_i$.
+    Thus $B(a)^*B(a)$ is a positive multiple of the identity.
+    For distinct basis vectors $y,z$ of $Y$, polarize
+    $\langle B(a)y,B(a)z\rangle=0$ in $a$. The subspaces
+    $\{B(a)y:a\in\mathbb C^r\}$ are pairwise orthogonal, each of
+    dimension $r$.
+\end{proof}
+
+\begin{corollary}[Exact cost at half-integral aspect ratios]
+    \label{cor:relay_half}
+    \lean{Matrix.Exchange.gap, Matrix.Exchange.half_iff}
+    \uses{lem:relay_product_gap, thm:dimension_exchange_split}
+    \leanok
+    For $k>0$, exchanging a rectangle of sides $(2q+1)k,2k$ by a
+    permutation requires and suffices to use $q+2$ product terms.
+\end{corollary}
+\begin{proof}
+    \uses{lem:relay_product_gap, thm:dimension_exchange_split}
+    \leanok
+    The dimension gap excludes $q+1$. Split the longer side into
+    $q$ strips of width $2k$ and one strip of width $k$. Two squares
+    suffice for the last strip.
+\end{proof}
+
+\begin{lemma}[The two terminals force an interior isometry]
+    \label{lem:relay_interior_isometry}
+    \lean{Matrix.Relay.mass, Matrix.Relay.mass_nonneg, Matrix.Relay.mass_eq,
+      Matrix.Relay.volume, Matrix.Relay.volume_nonneg, Matrix.Relay.volume_le,
+      Matrix.Relay.volume_eq_iff, Matrix.Relay.volume_product,
+      Matrix.Relay.branch_le, Matrix.Relay.rigid, Matrix.Relay.exists_rigid,
+      QuantumInfo.Repeater.Terminal.Pair, QuantumInfo.Repeater.Terminal.Links,
+      QuantumInfo.Repeater.Terminal.matchVec, QuantumInfo.Repeater.Terminal.input,
+      QuantumInfo.Repeater.Terminal.input_eq, QuantumInfo.Repeater.Terminal.branch,
+      QuantumInfo.Repeater.Terminal.branch_apply, QuantumInfo.Repeater.Terminal.total_mass,
+      QuantumInfo.Repeater.Terminal.correlations, QuantumInfo.Repeater.Terminal.scalar_branches,
+      QuantumInfo.Repeater.Terminal.exists_isometry}
+    \uses{def:maximally_entangled}
+    \leanok
+    Attach each terminal to the interior by a maximally entangled
+    pair of dimension $D>0$. Assume a trace-preserving family of
+    product Kraus operators, one factor at each terminal and a row
+    in the interior, prepares the same pair between the terminals.
+    Then some interior row, reshaped as a $D$ by $D$ matrix, is
+    proportional to a unitary with nonzero proportionality factor.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Write $A_i,C_i^{\mathsf T}$ for the endpoint factors, $B_i$
+    for the reshaped interior row, and $m(A)=\operatorname{Tr}(A^*A)$.
+    The output has rank one. Hence $A_i B_i C_i=z_i I$ with
+    $\sum_i |z_i|^2=D$. Taking the trace of the completeness identity
+    gives $\sum_i m(A_i)m(B_i)m(C_i)=D^4$. But
+    \begin{align*}
+        D^3 |z_i|^2
+        &= D^3 |\det A_i\det B_i\det C_i|^{2/D}\\
+        &\le m(A_i)m(B_i)m(C_i)
+    \end{align*}
+    by arithmetic--geometric mean on the squared singular values.
+    Summation forces equality in every record. For $z_i\ne0$ this
+    forces $B_i^*B_i$ to be a positive multiple of the identity.
+\end{proof}
+
+\begin{theorem}[Impossibility under separable operations]
+    \label{thm:relay_sep_gap}
+    \lean{QuantumInfo.Repeater.Bridge.insert, QuantumInfo.Repeater.Bridge.insert_apply,
+      QuantumInfo.Repeater.Bridge.insert_isometry, QuantumInfo.Repeater.Bridge.state,
+      QuantumInfo.Repeater.Bridge.ProductBranch, QuantumInfo.Repeater.Bridge.Length,
+      QuantumInfo.Repeater.Bridge.effective_apply, QuantumInfo.Repeater.Bridge.ProductBranch.effective,
+      QuantumInfo.Repeater.Bridge.effective_tp, QuantumInfo.Repeater.Bridge.effective_map,
+      QuantumInfo.Repeater.Bridge.necessary, QuantumInfo.Repeater.Bridge.Length.card_le,
+      QuantumInfo.Repeater.Bridge.no_saturation}
+    \uses{lem:relay_product_gap, lem:relay_interior_isometry}
+    \leanok
+    Suppose $\dim X\dim Y=\dim L\dim R=D>0$ and $r>0$.
+    If $\dim X>(r-1)\dim L$ and $\dim R<r\dim Y$, no trace-preserving
+    family of four-party product Kraus operators acting on the five
+    pairs prepares a maximally entangled pair of dimension $D$
+    between the terminals.
+\end{theorem}
+\begin{proof}
+    \uses{lem:relay_product_gap, lem:relay_interior_isometry}
+    \leanok
+    Insert the additional pair by an isometry. The two relay rows
+    become one row whose reshaping is
+    $r^{-1/2}\sum_{j=1}^r P_j\otimes Q_j$. Completeness is preserved.
+    Lemma~\ref{lem:relay_interior_isometry} now supplies a scaled
+    isometry with at most $r$ product terms, contradicting
+    Lemma~\ref{lem:relay_product_gap}.
+\end{proof}
+
+\begin{corollary}[The shared qubit case]
+    \label{cor:relay_qubit}
+    \lean{QuantumCircuit.TwoRelay.Party, QuantumCircuit.TwoRelay.wires,
+      QuantumCircuit.TwoRelay.ends, QuantumCircuit.TwoRelay.layout,
+      QuantumCircuit.TwoRelay.flatten, QuantumCircuit.TwoRelay.Protocol,
+      QuantumCircuit.TwoRelay.product, QuantumCircuit.TwoRelay.result,
+      QuantumCircuit.TwoRelay.embedded_branches, QuantumCircuit.TwoRelay.branches,
+      QuantumCircuit.TwoRelay.receiver_overlap, QuantumCircuit.TwoRelay.receiver_cut,
+      QuantumCircuit.TwoRelay.state_pos,
+      QuantumCircuit.TwoRelay.strict_cut, QuantumCircuit.TwoRelay.qubit_bridge}
+    \uses{thm:relay_sep_gap, thm:qutrit_source_cut}
+    \leanok
+    For the four parties in Theorem~\ref{thm:relay_sep_gap}, any
+    finite-round LOCC circuit creating a maximally entangled pair
+    of dimension $d$ satisfies $d<D$. In particular, the network
+    $N_2$ of \cite[Figure~1]{Cui2016EntanglementNetworks}, with arm
+    dimensions $(3,2)$ and $(2,3)$ and a shared qubit pair, has $d\le5$.
+\end{corollary}
+\begin{proof}
+    \uses{thm:relay_sep_gap, thm:qutrit_source_cut}
+    \leanok
+    Factor each complete circuit record into the four party
+    operators. Grouping all parties other than the receiver together
+    gives the bound $d\le D$ by the separable overlap estimate.
+    Keeping the four operators separate excludes equality by
+    Theorem~\ref{thm:relay_sep_gap}.
+\end{proof}
+
+\begin{lemma}[An overlap estimate for three factors]
+    \label{lem:relay_overlap}
+    \lean{Matrix.Relay.sum_cube, Matrix.Relay.mass_unitary_left,
+      Matrix.Relay.mass_unitary_right, Matrix.Relay.split, Matrix.Relay.overlap}
+    \leanok
+    Write $m(A)=\|A\|_2^2$ and $s(A)=\|A\|_1$ for the squared
+    Hilbert--Schmidt norm and the trace norm. For square matrices of
+    equal size,
+    \begin{align*}
+      |\operatorname{Tr}(ABC)|^6
+        &\le m(A)s(B)^2 m(C)m(ABC)^2 .
+    \end{align*}
+\end{lemma}
+\begin{proof}
+    \leanok
+    Split $B=ST$ with $m(S)=m(T)=s(B)$ by taking a square root
+    of its positive polar factor. Use the singular vectors of $AS$
+    to express $AS$ as a diagonal matrix $P$ and $TC$ as $Q$ in the
+    corresponding bases. Write $d_i=|P_{ii}Q_{ii}|$. Then
+    \begin{align*}
+      |\operatorname{Tr}(ABC)|^3
+      &\le \bigl(\textstyle\sum_i d_i\bigr)^3
+      \le \sum_i d_i^2\,\bigl(\textstyle\sum_i\sqrt{d_i}\bigr)^2\\
+      &\le m(ABC)\bigl(\textstyle\sum_i |P_{ii}|\bigr)
+          \bigl(\textstyle\sum_i |Q_{ii}|\bigr).
+    \end{align*}
+    The last two factors are at most $\sqrt{m(A)m(S)}$ and
+    $\sqrt{m(T)m(C)}$ by Cauchy--Schwarz. Squaring proves the claim.
+\end{proof}
+
+\begin{theorem}[Fidelity bound with adaptive terminals]
+    \label{thm:relay_fidelity}
+    \lean{QuantumInfo.Repeater.Terminal.output_mass, QuantumInfo.Repeater.Terminal.output_overlap,
+      QuantumInfo.Repeater.Terminal.overlap_le, QuantumInfo.Repeater.Bridge.overlap_le,
+      QuantumCircuit.TwoRelay.outputs, QuantumCircuit.TwoRelay.closure_overlap}
+    \uses{lem:relay_overlap, lem:relay_interior_isometry, cor:relay_qubit}
+    \leanok
+    Suppose every admissible interior matrix $B$ satisfies
+    $s(B)^2\le b D m(B)$, with $b\ge0$. Then $F^3\le b$ for the
+    overlap $F=\operatorname{Tr}(\Omega_D\rho)$ of the final state
+    with the maximally entangled projector, under any trace-preserving
+    family of product Kraus operators. For the bridge one may take
+    all matrices of product length at most $r$. The estimate holds
+    on the closure of all attainable LOCC output states.
+\end{theorem}
+\begin{proof}
+    \uses{lem:relay_overlap, lem:relay_interior_isometry, cor:relay_qubit}
+    \leanok
+    Let $M_i=A_iB_iC_i$. Direct contraction gives
+    $D^3F=\sum_i|\operatorname{Tr}(M_i)|^2$. Trace preservation gives
+    $\sum_i m(M_i)=D^2$ and $\sum_i m(A_i)m(B_i)m(C_i)=D^4$.
+    Apply Lemma~\ref{lem:relay_overlap} and H\"older to obtain
+    \begin{align*}
+      (D^3 F)^3
+      &\le bD\bigl(\textstyle\sum_i m(A_i)m(B_i)m(C_i)\bigr)
+          \bigl(\textstyle\sum_i m(M_i)\bigr)^2=bD^9 .
+    \end{align*}
+    The bound on the output state is closed by continuity.
+\end{proof}
+
+\begin{lemma}[Packing approximate isometries]
+    \label{lem:relay_packing}
+    \lean{Matrix.ProductIsometry.kernel, Matrix.ProductIsometry.frobenius_gram,
+      Matrix.ProductIsometry.gram_trace, Matrix.ProductIsometry.deviation,
+      Matrix.ProductIsometry.Deficit, Matrix.ProductIsometry.diagonal_test,
+      Matrix.ProductIsometry.cross_test, Matrix.ProductIsometry.Frame,
+      Matrix.ProductIsometry.Frame.packing}
+    \leanok
+    Suppose $B_i\colon\mathbb C^n\to\mathbb C^h$, for $1\le i\le r$,
+    are Hilbert--Schmidt orthonormal and $n>0$. If every linear
+    combination $B$ satisfies $n m(B)-s(B)^2\le e\,m(B)$, then
+    \begin{align*}
+        rn-h &\le 24r^2 e .
+    \end{align*}
+\end{lemma}
+\begin{proof}
+    \leanok
+    For a contraction $V$, test
+    $G(B,C)=nB^*C-\operatorname{Tr}(B^*C)I$ against $V$. Write
+    $|B|=J+cI$ with $c=s(B)/n$. Then $n m(J)\le e\,m(B)$,
+    $nc^2\le m(B)$ and
+    \begin{align*}
+       G(B,B)&=nJ^2+2ncJ-m(J)I,\\
+       |\operatorname{Tr}(G(B,B)V)|
+          &\le 2n m(J)+2nc\sqrt{m(J)m(V)}\\
+          &\le (6e+m(V)/4)m(B).
+    \end{align*}
+    Polarizing with $B_i\pm B_j$ and $B_i\pm\mathrm{i}B_j$ gives
+    $|\operatorname{Tr}(G(B_i,B_j)V)|\le 12e+m(V)/2$.
+    Stack the $B_i$ horizontally into $S$ and let $P$ be the
+    orthogonal projection onto its kernel, of dimension $k\ge rn-h$.
+    Each $P_{ji}$ is a contraction. Apply the last inequality to the
+    block $P_{ji}$ and sum to get
+    \begin{align*}
+       k &= |\operatorname{Tr}((nS^*S-I)P)|\\
+         &\le 12r^2 e + \tfrac12 \sum_{i,j} m(P_{ji})
+           =12r^2 e+k/2 .
+    \end{align*}
+    Rearranging gives the claim.
+\end{proof}
+
+\begin{theorem}[Distance from every isometry]
+    \label{thm:relay_distance}
+    \lean{Matrix.ProductIsometry.distance, Matrix.ProductIsometry.trace_sq,
+      Matrix.ProductIsometry.compress, Matrix.ProductIsometry.restricted,
+      Matrix.ProductIsometry.probe_space, Matrix.ProductIsometry.deficit_of_distance,
+      Matrix.ProductIsometry.distance_lower, QuantumInfo.Repeater.Bridge.Length.trace_bound}
+    \uses{lem:relay_packing, lem:relay_product_gap, thm:dimension_message}
+    \leanok
+    Take $m,n,\ell,h$ to be the dimensions of $X,Y,L,R$ respectively.
+    Suppose $n,r>0$, $\alpha=m-(r-1)\ell>0$ and $\beta=rn-h>0$.
+    If $T\colon X\otimes Y\to L\otimes R$ is a sum of at most $r$
+    product matrices, its squared Hilbert--Schmidt distance from any
+    isometry is at least $\delta=\alpha\beta/(24r^2)$. In the square
+    case $D=mn=\ell h$,
+    \begin{align*}
+       \|T\|_1^2 &\le (D-\delta)\|T\|_2^2 .
+    \end{align*}
+\end{theorem}
+\begin{proof}
+    \uses{lem:relay_packing, lem:relay_product_gap, thm:dimension_message}
+    \leanok
+    Orthonormalize the right factors, absorbing all coefficients
+    in the left factors. If fewer than $r$ terms remain, the left
+    factors have a common kernel of dimension at least $\alpha$,
+    giving squared error at least $\alpha n$.
+
+    For any nonzero coefficient vector $a$, the equations in
+    Lemma~\ref{lem:relay_product_gap} hold simultaneously on a
+    subspace of dimension $k\ge\alpha$. On its tensor product with
+    $Y$, the map $T$ restricts to $A\otimes B(a)$ for some $A$.
+    Write $E=\|T-U\|_2^2$ for an isometry $U$. Trace-norm duality,
+    multiplicativity of the trace norm, and $s(A)^2\le k m(A)$ give
+    \begin{align*}
+        E &\ge m(A)m(B(a))+kn-2s(A)s(B(a)),\\
+        E m(B(a)) &\ge k\bigl(nm(B(a))-s(B(a))^2\bigr).
+    \end{align*}
+    Thus Lemma~\ref{lem:relay_packing} applies with $e=E/\alpha$.
+    For a nonzero square $T$, apply the distance bound to
+    $(s(T)/m(T))T$ and a unitary polar factor of $T$. Their squared
+    distance is $D-s(T)^2/m(T)$.
+\end{proof}
+
+\begin{corollary}[A uniform gap for crossed links]
+    \label{cor:relay_scaled}
+    \lean{QuantumInfo.Repeater.Bridge.coefficient, QuantumInfo.Repeater.Bridge.coefficient_nonneg,
+      QuantumInfo.Repeater.Bridge.coefficient_lt_one, QuantumInfo.Repeater.Bridge.Length.trace_coefficient,
+      QuantumInfo.Repeater.Bridge.quantitative, QuantumCircuit.TwoRelay.embedded_overlap,
+      QuantumCircuit.TwoRelay.closure_cut, QuantumCircuit.TwoRelay.dimension_overlap,
+      QuantumCircuit.TwoRelay.dimension_loss, QuantumCircuit.TwoRelay.crossed_loss,
+      QuantumCircuit.TwoRelay.qubit_scaled}
+    \uses{thm:relay_distance, thm:relay_fidelity}
+    \leanok
+    Under the square hypotheses of Theorem~\ref{thm:relay_distance},
+    a target pair of dimension $d\le D$ has overlap $F_d$ satisfying
+    \begin{align*}
+      \left(\frac{d F_d}{D}\right)^3
+          &\le 1-\frac{\alpha\beta}{24r^2D}
+    \end{align*}
+    throughout the closure of achievable LOCC outputs. Hence any
+    exact target has $d\le D-\alpha\beta/(72r^2)$.
+    In particular, for $m=h=3k$, $n=\ell=2k$ with $k>0$ and $r=2$,
+    \begin{align*}
+        288d &\le 1727 k^2 .
+    \end{align*}
+\end{corollary}
+\begin{proof}
+    \uses{thm:relay_distance, thm:relay_fidelity}
+    \leanok
+    Embed both terminal outputs by the same inclusion of $d$ basis
+    vectors in $D$. This multiplies the overlap by $d/D$ and preserves
+    the product form and completeness of the Kraus family.
+    Apply Theorems~\ref{thm:relay_distance} and~\ref{thm:relay_fidelity}
+    and use continuity. For an exact target the receiver cut implies
+    $d\le D$ even in the closure. Apply $3x-2\le x^3$ with $x=d/D$.
+    In the stated example $\alpha=\beta=k$ and $D=6k^2$.
+\end{proof}

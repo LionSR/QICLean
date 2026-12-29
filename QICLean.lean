@@ -69,6 +69,7 @@ public import QICLean.Algebra.Combinatorics.TwoWindowSum
 public import QICLean.Algebra.Combinatorics.ZModCyclicSums
 public import QICLean.Algebra.Combinatorics.ZModDisplacement
 public import QICLean.Algebra.Combinatorics.ZModIntCast
+public import QICLean.Algebra.DimensionFlow.Circulation
 public import QICLean.Algebra.DimensionFlow.Cuts
 public import QICLean.Algebra.DimensionFlow.Feedback
 public import QICLean.Algebra.DimensionFlow.Multipliers
@@ -80,6 +81,7 @@ public import QICLean.Algebra.DimensionFlow.Route
 public import QICLean.Algebra.DimensionFlow.Saturation
 public import QICLean.Algebra.DimensionFlow.Scaling
 public import QICLean.Algebra.DimensionFlow.Sectors
+public import QICLean.Algebra.DimensionFlow.Strands
 public import QICLean.Algebra.DimensionFlow.Support
 public import QICLean.Algebra.DimensionFlow.Tensor
 public import QICLean.Algebra.DimensionFlow.TensorCut
@@ -808,7 +810,9 @@ public import QICLean.Channel.Entanglement.PositiveMapDetection
 public import QICLean.Channel.Entanglement.QubitRecurrence
 public import QICLean.Channel.Entanglement.RankOneCoherence
 public import QICLean.Channel.Entanglement.Repeater.Bridge
+public import QICLean.Channel.Entanglement.Repeater.ClosedWire
 public import QICLean.Channel.Entanglement.Repeater.Fidelity
+public import QICLean.Channel.Entanglement.Repeater.FlatBell
 public import QICLean.Channel.Entanglement.Repeater.Link
 public import QICLean.Channel.Entanglement.Repeater.Network
 public import QICLean.Channel.Entanglement.Repeater.OneWay
