@@ -1238,6 +1238,7 @@ public import QICLean.Circuit.Model.Carrier
 public import QICLean.Circuit.Model.Channel
 public import QICLean.Circuit.Model.CleanWorkspace
 public import QICLean.Circuit.Model.CoherentRoute
+public import QICLean.Circuit.Model.ConditionalLink
 public import QICLean.Circuit.Model.Conversion
 public import QICLean.Circuit.Model.Distillation
 public import QICLean.Circuit.Model.DistillationNonadditivity
@@ -1254,9 +1255,11 @@ public import QICLean.Circuit.Model.MessageRecovery
 public import QICLean.Circuit.Model.OperationalDistillability
 public import QICLean.Circuit.Model.ProductPreparation
 public import QICLean.Circuit.Model.Protocol
+public import QICLean.Circuit.Model.PureLOCC
 public import QICLean.Circuit.Model.QCcc
 public import QICLean.Circuit.Model.QCccOneRound
 public import QICLean.Circuit.Model.RepeaterCut
+public import QICLean.Circuit.Model.ResourceCode
 public import QICLean.Circuit.Model.SectorProgram
 public import QICLean.Circuit.Model.UniformDelivery
 public import QICLean.Circuit.Model.Unitary

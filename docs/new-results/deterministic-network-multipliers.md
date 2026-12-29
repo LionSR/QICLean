@@ -104,19 +104,26 @@ No report leaks the sector, even on a reference-entangled input.
 
 ## From shared pairs to conditional registers
 
-Here is the separate mathematical reduction for the shared-pair
-interpretation of the model.
+The [finite-round LOCC rules](../../QICLean/Circuit/Model/PureLOCC.lean)
+use a single adaptive circuit with one scalar per branch, independent
+of all input labels. Both link operations below are verified in
+[ConditionalLink.lean](../../QICLean/Circuit/Model/ConditionalLink.lean).
+The following explains their use in the complete network.
 
-1. A maximally entangled pair of dimension $kd_e$ simulates a single
-   transmission up to that dimension by ordinary teleportation with
-   local padding. Proceed in order along each trail. At its tail,
-   conditioned on the bit known there, prepare a normalized maximally
-   entangled pair of the required conditional size $h_b$. Transmit
-   the remote half in summand $b$ of dimension $h_0+h_1$, keeping
-   the control at the tail. The receiving endpoint now also knows
-   the bit coherently. The sum of the sizes is exactly the active
-   cost above. Unused edges require a single summand. The receiver
-   can keep a copy of each trail bit from its last edge.
+1. On an edge divide the available $d=kd_e$ levels into orthogonal
+   positions indexed by $(b,j)$ with $j\in H_b$, $|H_b|=h_b$.
+   The cost bound gives an injection $\iota$ from their disjoint
+   union into the cyclic group of size $d$. At the tail use the
+   instrument with rows
+   $M_r^b(j,x)=h_b^{-1/2}\mathbf 1_{\{r+\iota(b,j)=x\}}$,
+   retaining the control. For fixed $j,x$ exactly one shift $r$
+   contributes, proving completeness. On a shared maximally entangled
+   pair, report $r$ leaves the receiver with basis positions
+   $r+\iota(b,j)$. A local relabelling therefore gives both endpoints
+   the bit and a normalized pair of size $h_b$, with common amplitude
+   $1/\sqrt d$. Proceed along each trail in order. Unused edges
+   require a single summand. The receiver can keep a copy of each
+   trail bit from its last edge.
 2. Split each such pair locally into the factors required by the
    program. Each factor can teleport data in either direction. To
    teleport sizes $a_0,a_1$ use the common report set of size

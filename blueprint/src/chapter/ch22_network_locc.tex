@@ -1,0 +1,156 @@
+\section{Local implementation of coherent network operations}
+\label{sec:network_locc}
+
+\begin{definition}[One circuit on a family of inputs]
+    \label{def:packet_circuit}
+    \lean{QuantumCircuit.PureLOCC.Bundle, QuantumCircuit.PureLOCC.Bundle.Label,
+        QuantumCircuit.PureLOCC.Bundle.Ket, QuantumCircuit.PureLOCC.Bundle.prod,
+        QuantumCircuit.PureLOCC.pair, QuantumCircuit.PureLOCC.tensor,
+        QuantumCircuit.PureLOCC.ket, QuantumCircuit.PureLOCC.Implements,
+        QuantumCircuit.PureLOCC.Sends}
+    \leanok
+    Write $x\to(y_i)_i$ when one finite-round LOCC circuit on the
+    site geometry has the following property. For each branch $q$
+    there exist a response $i$ and a scalar $c$ such that
+    $K_q x_a=c y_{i,a}$ for every input label $a$. A single response
+    is denoted by $x\to y$. All local instruments are trace preserving.
+\end{definition}
+
+\begin{lemma}[Composition and local columns]
+    \label{lem:packet_circuit}
+    \lean{QuantumCircuit.PureLOCC.Implements.append,
+        QuantumCircuit.PureLOCC.Implements.mono,
+        QuantumCircuit.PureLOCC.Implements.pull,
+        QuantumCircuit.PureLOCC.Implements.linear,
+        QuantumCircuit.PureLOCC.Implements.right,
+        QuantumCircuit.PureLOCC.Implements.onsite,
+        QuantumCircuit.PureLOCC.Sends.refl, QuantumCircuit.PureLOCC.Sends.trans,
+        QuantumCircuit.PureLOCC.Sends.thenDo,
+        QuantumCircuit.PureLOCC.Implements.columns,
+        QuantumCircuit.PureLOCC.Sends.relabel,
+        QuantumCircuit.PureLOCC.tensor_sum_left,
+        QuantumCircuit.PureLOCC.tensor_sum_right,
+        QuantumCircuit.PureLOCC.tensor_smul_left,
+        QuantumCircuit.PureLOCC.tensor_smul_right,
+        QuantumCircuit.PureLOCC.tensor_ket, QuantumCircuit.PureLOCC.ket_expand,
+        QuantumCircuit.PureLOCC.Sends.swap, QuantumCircuit.PureLOCC.Implements.left,
+        QuantumCircuit.PureLOCC.Implements.parallel,
+        QuantumCircuit.PureLOCC.Sends.parallel, QuantumCircuit.PureLOCC.site,
+        QuantumCircuit.PureLOCC.pin, QuantumCircuit.PureLOCC.pin_eq,
+        QuantumCircuit.PureLOCC.Implements.atSite,
+        QuantumCircuit.PureLOCC.Sends.isometry,
+        QuantumCircuit.PureLOCC.Implements.control,
+        QuantumCircuit.PureLOCC.Sends.control}
+    \uses{def:packet_circuit}
+    \leanok
+    Implementations compose adaptively, admit spectators depending
+    on the label and act on all linear combinations with the same
+    coefficients. A local instrument specified only on the basis
+    symbols that occur in the input may be used whenever its columns
+    agree on equal symbols and have total Gram matrix equal to the
+    identity on distinct symbols. Local instruments controlled by
+    a retained label can use a common outcome set.
+\end{lemma}
+\begin{proof}
+    \uses{def:packet_circuit}
+    \leanok
+    Append the circuit chosen using the first response, multiplying
+    the scalars. Tensoring each local Kraus operator with the identity
+    preserves the equations for any spectator family. Linearity
+    gives the assertion on sums. For a local instrument take one
+    representative of each symbol, form the prescribed columns and
+    extend on missing inputs by extra Kraus operators which vanish
+    on the code. For a retained control use a direct sum of the
+    corresponding matrices. Its Gram matrix is block diagonal.
+\end{proof}
+
+\begin{lemma}[Sharing a control and a conditional pair]
+    \label{lem:packet_distribute}
+    \lean{QuantumCircuit.PureLOCC.Spread.select,
+        QuantumCircuit.PureLOCC.Spread.select_tp,
+        QuantumCircuit.PureLOCC.Spread.before, QuantumCircuit.PureLOCC.Spread.after,
+        QuantumCircuit.PureLOCC.Spread.distribute}
+    \uses{lem:packet_circuit}
+    \leanok
+    Suppose the sender holds a coherent control $b$ and shares a
+    maximally entangled pair of size $d$ with another site.
+    For nonempty alphabets $H_b$ of sizes $h_b$ with $\sum_b h_b\le d$,
+    a single report suffices to share $b$ and a normalized maximally
+    entangled pair over $H_b$ coherently.
+\end{lemma}
+\begin{proof}
+    \uses{lem:packet_circuit}
+    \leanok
+    Embed the disjoint union of the $H_b$ into a group of order $d$
+    by $e$. In the block $b$ the sender uses the matrices
+    \begin{align*}
+        M_r^b(j,k)=h_b^{-1/2}\,\mathbf 1_{\{r+e(b,j)=k\}}.
+    \end{align*}
+    The Gram sum over $r,j$ vanishes off the diagonal and is one
+    on the diagonal, since for fixed $j,k$ exactly one $r$ works.
+    In branch $r$ the receiver relabels $r+e(b,j)$ as $(b,j)$ by
+    injectivity. The output is the desired pair times $d^{-1/2}$ in
+    every block.
+\end{proof}
+
+\begin{lemma}[Conditional teleportation]
+    \label{lem:packet_teleport}
+    \lean{QuantumCircuit.PureLOCC.Teleport.Report,
+        QuantumCircuit.PureLOCC.Teleport.split,
+        QuantumCircuit.PureLOCC.Teleport.row,
+        QuantumCircuit.PureLOCC.Teleport.row_tp,
+        QuantumCircuit.PureLOCC.Teleport.input,
+        QuantumCircuit.PureLOCC.Teleport.output,
+        QuantumCircuit.PureLOCC.Teleport.transfer}
+    \uses{lem:packet_circuit, lem:qutrit_link}
+    \leanok
+    Given coherent copies of a bit $b$ at both endpoints and the
+    corresponding maximally entangled pair over $H_b$, a register
+    over $H_b$ can be teleported with its bit retained at both sites.
+    The classical report has $h_0^2h_1^2$ possible values and no
+    dependence on $b$.
+\end{lemma}
+\begin{proof}
+    \uses{lem:packet_circuit, lem:qutrit_link}
+    \leanok
+    Index the rows by pairs of ordinary Bell reports. In block $b$
+    take the Bell row for the selected entry divided by $h_{1-b}$,
+    independent of the other entry. Summing over the unused index
+    cancels this factor in the Gram sum. The controlled Weyl
+    correction gives the same amplitude $1/(h_0 h_1)$ in both blocks,
+    also if one dimension is one.
+\end{proof}
+
+\begin{lemma}[Local storage of shared registers]
+    \label{lem:packet_repack}
+    \lean{QuantumCircuit.PureLOCC.Packet, QuantumCircuit.PureLOCC.Packet.alphabet,
+        QuantumCircuit.PureLOCC.Packet.label,
+        QuantumCircuit.PureLOCC.Packet.label_eq,
+        QuantumCircuit.PureLOCC.Packet.point, QuantumCircuit.PureLOCC.Packet.prod,
+        QuantumCircuit.PureLOCC.Packet.pull, QuantumCircuit.PureLOCC.Packet.observe,
+        QuantumCircuit.PureLOCC.Packet.observe_eq,
+        QuantumCircuit.PureLOCC.Packet.prod_eq,
+        QuantumCircuit.PureLOCC.Packet.state,
+        QuantumCircuit.PureLOCC.Packet.state_point,
+        QuantumCircuit.PureLOCC.Packet.state_prod,
+        QuantumCircuit.PureLOCC.Packet.state_pull,
+        QuantumCircuit.PureLOCC.Packet.repack}
+    \uses{lem:packet_circuit}
+    \leanok
+    Suppose a logical symbol $a$ is represented by
+    $|H_a|^{-1/2}\sum_{j\in H_a}|x(a,j)\rangle$ with finite nonempty
+    $H_a$. A bijection on each hidden alphabet may be implemented
+    by local operations whenever it preserves and reflects equality
+    of the local symbols across all pairs $(a,j),(a',j')$ at each site.
+    Products of such representations give tensor products.
+\end{lemma}
+\begin{proof}
+    \uses{lem:packet_circuit}
+    \leanok
+    Represent each local symbol by the set of labels giving it.
+    Equality and its converse give local orthonormal columns in
+    Lemma~\ref{lem:packet_circuit}. Take linear combinations with
+    the stated coefficients. The bijection preserves cardinality.
+    For a product use the product of hidden alphabets and distribute
+    the sum.
+\end{proof}
