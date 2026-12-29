@@ -281,3 +281,113 @@
     The independence of the amplitude from all inputs permits
     these compositions on arbitrary superpositions.
 \end{proof}
+
+\begin{definition}[Network of shared pairs]
+    \label{def:pair_network}
+    \lean{QuantumCircuit.PairNetwork.Index, QuantumCircuit.PairNetwork.systems,
+        QuantumCircuit.PairNetwork.ends, QuantumCircuit.PairNetwork.ends_eq,
+        QuantumCircuit.PairNetwork.resource}
+    \uses{def:packet_circuit}
+    \leanok
+    Each vertex holds one half of each incident maximally entangled
+    pair, counting a loop twice. Write $D=\prod_e d_e$ and let $x_v(l)$
+    record the incident symbols at $v$ of an edge assignment $l$.
+    The joint input in site order is
+    \begin{align*}
+        |\Psi_d\rangle=D^{-1/2}\sum_l \bigotimes_v |x_v(l)\rangle.
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Initializing the schedule]
+    \label{lem:network_setup}
+    \lean{QuantumCircuit.Coherent.Network.Knows,
+        QuantumCircuit.Coherent.Network.Ready, QuantumCircuit.Coherent.Network.size,
+        QuantumCircuit.Coherent.Network.memory,
+        QuantumCircuit.Coherent.Network.Info, QuantumCircuit.Coherent.Network.stage,
+        QuantumCircuit.Coherent.Network.stage_eq,
+        QuantumCircuit.Coherent.Network.start_stage,
+        QuantumCircuit.Coherent.Network.advance,
+        QuantumCircuit.Coherent.Network.available,
+        QuantumCircuit.Coherent.Network.distribute,
+        QuantumCircuit.Coherent.Network.finish_stage,
+        QuantumCircuit.Coherent.Network.setup}
+    \uses{def:pair_network, def:coherent_schedule, lem:packet_distribute,
+        lem:packet_repack, lem:coherent_strands}
+    \leanok
+    From $|\Psi_d\rangle$ and the data at $s$ one can prepare the
+    distributed input for Theorem~\ref{thm:network_execute}, including
+    all the control bits and the charged conditional pairs.
+\end{lemma}
+\begin{proof}
+    \uses{lem:packet_distribute, lem:packet_repack, lem:coherent_strands}
+    \leanok
+    At each stage retain the source symbol at $s$, the flags on
+    processed incident edges and the original or conditional pair
+    halves. Process an edge whose tail already determines its bit,
+    using Lemma~\ref{lem:packet_distribute} and repacking the local
+    data. An inactive edge has a single summand. If an active edge
+    remains, the first unprocessed edge on its trail is available,
+    as its tail is the source or the head of a preceding processed
+    edge with the same bit. Each trail ends at $t$, which therefore
+    knows every bit at the end. Local equality of symbols now agrees
+    with that of the schedule input.
+\end{proof}
+
+\begin{lemma}[Coherent collection at the sink]
+    \label{lem:network_collect}
+    \lean{QuantumCircuit.PureLOCC.Sends.phase,
+        QuantumCircuit.PureLOCC.Sends.collect,
+        QuantumCircuit.Coherent.Network.decode,
+        QuantumCircuit.Coherent.Network.sends,
+        QuantumCircuit.PureLOCC.Sends.undo}
+    \uses{lem:packet_circuit, lem:network_setup, thm:network_execute,
+        lem:coherent_branches}
+    \leanok
+    If the local symbol at $t$ distinguishes all words of a distributed
+    computational basis, they can be collected at $t$ by finite-round
+    LOCC. In particular, for any schedule of size $m$, the circuit
+    implements $|i\rangle_s|\Psi_d\rangle\to |i\rangle_t$
+    simultaneously for all $i\in[m]$.
+\end{lemma}
+\begin{proof}
+    \uses{lem:packet_circuit, lem:network_setup, thm:network_execute,
+        lem:coherent_branches}
+    \leanok
+    At every site of local dimension $a$, use the Fourier coefficients
+    $a^{-1/2}\exp(2\pi\mathrm{i}rx/a)$ on symbol $x$ and report $r$.
+    At the sink also retain the word as a new local basis vector.
+    Fourier orthogonality verifies the local Gram condition even
+    when several input words have identical local symbols. The sink
+    knows every symbol coherently and can cancel their product phase.
+    Apply this to the output words of the schedule. For each program
+    report the direct sum over sectors is an isometry between spaces
+    of equal dimension $m$. Apply its adjoint at $t$.
+\end{proof}
+
+\begin{theorem}[All large common multipliers by finite-round LOCC]
+    \label{thm:network_pairs}
+    \lean{QuantumCircuit.PairNetwork.word, QuantumCircuit.PairNetwork.bell,
+        QuantumCircuit.PairNetwork.create, QuantumCircuit.PureLOCC.Sends.outer,
+        QuantumCircuit.PureLOCC.uniform_norm,
+        QuantumCircuit.PairNetwork.resource_norm,
+        QuantumCircuit.PairNetwork.bell_norm, QuantumCircuit.PairNetwork.Creates,
+        QuantumCircuit.PairNetwork.creates_of_routing,
+        QuantumCircuit.PairNetwork.eventually_creates}
+    \uses{def:pair_network, thm:coherent_schedule, lem:network_collect}
+    \leanok
+    Let $M(k)$ be the minimum product of crossing dimensions in the
+    network with edge dimensions $kd_e$. For every sufficiently large
+    integer $k$ there exists a finite-round LOCC channel taking
+    $|\Psi_{kd}\rangle$ to a normalized maximally entangled pair of
+    dimension $M(k)$ between the two terminals, deterministically.
+\end{theorem}
+\begin{proof}
+    \uses{thm:coherent_schedule, lem:network_collect, lem:packet_circuit}
+    \leanok
+    Prepare a pair of dimension $M(k)$ locally at $s$ and send one
+    half with Lemma~\ref{lem:network_collect}. The circuit acts on
+    each matrix unit by the prescribed transformation times the
+    sum of the squared branch amplitudes. The input and output are
+    normalized uniform superpositions of distinct computational
+    words. Trace preservation therefore gives sum one.
+\end{proof}

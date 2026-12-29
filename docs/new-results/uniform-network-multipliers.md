@@ -56,7 +56,8 @@ original open legs. No encoder or decoder is counted in its rank.
   proof below concerns $kd_e$. Matrix rank alone does not imply that
   a particular branch can be implemented deterministically by LOCC.
   A [separate deterministic construction](deterministic-network-multipliers.md)
-  uses coherently controlled registers and unbiased Bell measurements.
+  uses coherently controlled registers and unbiased Bell measurements
+  to create a pair of the full cut dimension by finite-round LOCC.
 
 These comparisons identify which statements are strengthened. They
 are not a claim of priority over work outside the sources checked.

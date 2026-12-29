@@ -271,6 +271,20 @@ theorem transfer (u v : V) : Sends (input H u v) (output H u v) :=
 
 end Teleport
 
+/-- Recover a local register given the action of an identified
+unitary between finite alphabets. -/
+theorem Sends.undo (v : V) (K : Matrix B A ℂ) (hK : K.IsUnitaryBetween) :
+    Sends (fun a ↦ ∑ b, K b a • ket (pin v b)) (fun a ↦ ket (pin v a)) := by
+  have ht : Kᴴ.IsIsometry := by
+    rw [IsIsometry, conjTranspose_conjTranspose]
+    exact hK.2
+  have h := (Sends.isometry v Kᴴ ht).linear (B := A) (D := fun _ ↦ B)
+    (fun a b ↦ K b a) (fun _ b ↦ b)
+  apply h.mono
+  refine fun _ ↦ ⟨(), 1, fun a ↦ ?_⟩
+  rw [one_smul]
+  exact Teleport.collapse K hK.1 (fun s ↦ ket (pin v s)) a
+
 
 namespace Spread
 

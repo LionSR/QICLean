@@ -21,9 +21,20 @@ Here $K_j$ is a branch before the final correction, $U_j$ is a
 receiver unitary and the reference is any finite system.
 [QuantumCircuit.Coherent.eventually_delivers](../../QICLean/Circuit/Model/UniformDelivery.lean)
 verifies this in the [conditional register model](../../QICLean/Circuit/Model/CoherentRoute.lean).
-The reduction to ordinary shared pairs and local operations is explained
-below. The Lean statement at this stage uses the conditional registers
-as primitives.
+The stronger [QuantumCircuit.PairNetwork.eventually_creates](../../QICLean/Circuit/Model/NetworkLOCC.lean)
+constructs a channel satisfying QICLean's `IsFiniteRoundLOCC` on
+ordinary edge pairs. For each sufficiently large $k$ it produces
+
+$$
+\bigotimes_e |\Omega_{kd_e}\rangle_{u_ev_e}
+\ \xrightarrow{\ \mathrm{LOCC}\ }\ |\Omega_{M(k)}\rangle_{st},
+\qquad
+|\Omega_a\rangle=\frac1{\sqrt a}\sum_{i=1}^a |i,i\rangle .
+$$
+
+Thus **all** branches succeed at the full dimension. The circuit
+also implements coherent transmission of arbitrary input labels by
+`QuantumCircuit.Coherent.Network.sends`.
 
 ## The obstacle
 
@@ -111,7 +122,10 @@ of all input labels. Both link operations below are verified in
 The [walk implementation](../../QICLean/Circuit/Model/WalkLOCC.lean)
 and [program implementation](../../QICLean/Circuit/Model/ProgramLOCC.lean)
 verify all data operations once these controls and pairs are available.
-The following explains their use in the complete network.
+[NetworkSetup.lean](../../QICLean/Circuit/Model/NetworkSetup.lean)
+distributes the controls from the initial network.
+[NetworkLOCC.lean](../../QICLean/Circuit/Model/NetworkLOCC.lean)
+proves coherent collection, unitary recovery and exact pair creation.
 
 1. On an edge divide the available $d=kd_e$ levels into orthogonal
    positions indexed by $(b,j)$ with $j\in H_b$, $|H_b|=h_b$.
@@ -137,18 +151,23 @@ The following explains their use in the complete network.
    the case of a trivial size. These are block-diagonal instruments
    retaining the control throughout. Their completeness follows
    separately in each local block.
-3. Perform the walk measurements and erasures above. Applying the
-   corrected transmission to half a local maximally entangled pair
-   gives a pair of dimension $M(k)$ between $s$ and $t$. For the
-   converse, group vertices on each side of a minimizing cut.
-   The initial Schmidt rank there is $M(k)$ and each LOCC branch
-   is a product across the cut. A deterministic pure output of
-   larger Schmidt rank is impossible.
+3. Perform the walk measurements. The physical circuit uses a
+   Fourier basis on each whole local symbol to erase redundant
+   information. The sink can compute every such symbol from its
+   retained word and correct the product of the resulting phases.
+   On the supported data this is equivalent to the sign erasure
+   above up to the choice and normalization of reports. Apply the
+   inverse of the reported unitary on the entire direct sum.
+   Transmitting half of a locally prepared pair gives the stated
+   deterministic transformation. The proof uses the equality of
+   the branch amplitudes across words and trace preservation of
+   the physical circuit.
 
-This yields the operational prediction $Q_1(kd)=M(k)$ for every large
-$k$. The theorem on conditional registers by itself does not assert
-the existence of a QICLean `IsFiniteRoundLOCC` circuit on a tensor
-product of the original edge pairs.
+For the converse, group vertices on each side of a minimizing cut.
+The initial Schmidt rank there is $M(k)$ and each LOCC branch is
+a product across the cut. A deterministic pure output of larger
+Schmidt rank is impossible. Together this gives $Q_1(kd)=M(k)$
+for every sufficiently large $k$.
 
 ## Scope and related work
 
