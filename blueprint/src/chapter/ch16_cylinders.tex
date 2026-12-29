@@ -1,0 +1,149 @@
+\chapter{Optimal transmission on cylinders}
+\label{ch:cylinders}
+
+Consider a longitudinal array of copies of the same finite graph. Each
+row may have a different coupling to the next column, including zero.
+A fixed total strength across a cut can then mean quite different things.
+Concentrating all that strength on one row makes it immediately available.
+Spreading it over widely separated rows requires time to reach them.
+We quantify the tradeoff by optimizing over the row and the transverse
+distance used for the protocol.
+
+\section{Accessible strength}
+\label{sec:cylinder_speed}
+
+\begin{definition}[A cylinder and its effective speed]
+    \label{def:cylinder}
+    \lean{ManyBody.WeakLink.Fibre, ManyBody.WeakLink.Fibre.Vertex,
+        ManyBody.WeakLink.Fibre.Edge, ManyBody.WeakLink.Fibre.graph,
+        ManyBody.WeakLink.Fibre.line, ManyBody.WeakLink.Fibre.mass,
+        ManyBody.WeakLink.Fibre.score, ManyBody.WeakLink.Fibre.speed}
+    \leanok
+    \uses{def:cooperative_graph}
+    On a finite nonempty transverse graph $Y$ take two nonnegative
+    integer functions $\rho(y,z),d(y,z)$ vanishing at $z=y$.
+    The radius $\rho$ changes by at most one across an edge. Every
+    $z\ne y$ has a neighbor of strictly smaller depth $d(y,\cdot)$.
+    Place a copy in every column $0,\ldots,n$, with budget $r>0$ on
+    each transverse edge. Connect successive copies of $z$ with
+    budget $h_z\geq0$. Assume at least one $h_z>0$.
+    For $y\in Y$ and $k\in\N$ define
+    \begin{align*}
+        m_y(k)&=\sum_{z:\ d(y,z)\leq k} h_z ,
+        & v_y(k)&=\frac{m_y(k)r}{r+2k m_y(k)},
+        & v&=\max_{y,z\in Y}v_y(d(y,z)).
+    \end{align*}
+    The line at $y$ consists of the sites $(j,y)$ in successive columns.
+\end{definition}
+
+\begin{theorem}[Communication using a transverse ball]
+    \label{thm:cylinder_ball}
+    \lean{ManyBody.WeakLink.Fibre.speed_eq_score,
+        ManyBody.WeakLink.Fibre.score_le_speed,
+        ManyBody.WeakLink.Fibre.weight_le_speed, ManyBody.WeakLink.Fibre.capacity,
+        ManyBody.WeakLink.Fibre.connects_ball, ManyBody.WeakLink.Fibre.connects_speed}
+    \leanok
+    \uses{def:cylinder, def:cooperative_slide}
+    Every interior cut has capacity $\sum_z h_z$. One has $v\geq h_y$ and
+    $v\geq v_y(k)$ for all $y,k$. Every choice with $m_y(k)>0$
+    gives a connection along the line at $y$ in time $\pi n/(4v_y(k))$.
+    In particular some line admits a connection in time $\pi n/(4v)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cooperative_remote, lem:cooperative_ready}
+    There is one longitudinal edge per row at each interior cut.
+    Reducing $k$ to the largest depth represented in the ball preserves
+    its mass and can only improve its score. Depth zero gives at least $h_y$,
+    so the finite maximum is attained with positive mass.
+    Turn off all longitudinal edges outside the chosen ball. The parent
+    condition prepares each endpoint from the line in at most $k$ rounds.
+    Preparation and restoration each cost $k\pi/(4r)$ per cut, and
+    the collective pulse costs $\pi/(4m_y(k))$. Their sum is
+    $\pi/(4v_y(k))$. Theorem~\ref{thm:cooperative_remote} applies in the
+    reduced graph and the same controls are allowed in the original graph.
+\end{proof}
+
+\section{A converse for arbitrary controls}
+\label{sec:cylinder_converse}
+
+\begin{definition}[Transverse geometry]
+    \label{def:cylinder_regular}
+    \lean{ManyBody.WeakLink.Fibre.ball, ManyBody.WeakLink.Fibre.incident,
+        ManyBody.WeakLink.Fibre.Regular, ManyBody.WeakLink.Fibre.receiver,
+        ManyBody.WeakLink.Fibre.overhead, ManyBody.WeakLink.Fibre.factor}
+    \leanok
+    \uses{def:cylinder}
+    Write $B_y(w)=\{z:\rho(y,z)\leq w\}$. Assume $d\leq q\rho$,
+    valence at most $D$ and, for every integer $w\geq1$, that
+    $B_y(2w)$ has at most $Aw^q$ sites and is covered by $C$ balls
+    of radius $w$. Take $q,A,D$ positive integers. A receiver of
+    radius $w$ occupies $B_y(w)$ in one column. Put
+    \begin{align*}
+        H&=D\bigl(48\log(2C+1)+8(C+1)A\,2^{q+1}(q+1)!\bigr),\\
+        K&=16qH+8(C+3)(A+2).
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[Light cone from accessible strength]
+    \label{thm:cylinder_comm}
+    \lean{ManyBody.WeakLink.Fibre.Regular.comm_le,
+        ManyBody.WeakLink.Fibre.Regular.comm_le_speed}
+    \leanok
+    \uses{def:cylinder_regular, def:weak_link_schedule}
+    Allow arbitrary finite site dimensions and time-dependent controls
+    respecting the edge budgets. Let $P$ be supported in columns at most
+    $a$, and $B$ in a receiver of radius $w\geq1$ in column $x$.
+    If $\sum_{z\in B_y(2w)} h_z\leq L$ for all $y$, then
+    \begin{align*}
+        \lVert[U(t)P U(t)^\dagger,B]\rVert
+        &\leq 2\lVert P\rVert\lVert B\rVert\exp(c_w t-(x-a)),\\
+        c_w&=Hr/w+8(C+3)L .
+    \end{align*}
+    For a one-site receiver the rate $Kv$ suffices.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:window_columns, thm:cylinder_ball}
+    Choose cores of radius $w$, enlarged supports of radius $2w$ and
+    $\gamma=2\log(2C+1)/w$. The gauge coordinate is
+    $(\rho-w)_+$ in the chosen column and $w+1$ elsewhere.
+    The cover costs $C$, internal strength per site is at most $Dr$,
+    and at most $2L$ leaves longitudinally. Bound transverse boundary
+    strength by $Aw^qDr$ and use
+    $e^{-w/2}w^{q+1}\leq2^{q+1}(q+1)!$ in
+    Theorem~\ref{thm:window_columns}.
+
+    If $r\leq16qv$, take $w=1$ and use $h_z\leq v$ to get $L=Av$.
+    Otherwise take $w=\lceil r/(16qv)\rceil$, so
+    $8qwv\leq r\leq16qwv$. For every $y$ the mass $m=m_y(2qw)$
+    includes $B_y(2w)$. Theorem~\ref{thm:cylinder_ball} gives
+    \begin{align*}
+        mr\leq v(r+4qwm)\leq vr+mr/2 .
+    \end{align*}
+    Thus $L=2v$ suffices in this case, giving the stated common bound.
+\end{proof}
+
+\begin{theorem}[Transmission time up to geometric constants]
+    \label{thm:cylinder_speed}
+    \lean{ManyBody.WeakLink.Fibre.Regular.sends_le,
+        ManyBody.WeakLink.Fibre.Regular.optimal_transmission_time}
+    \leanok
+    \uses{def:cylinder_regular, def:cooperative_sends, def:cooperative_slide}
+    A bit encoded and tested at sites in columns $a$ and $x$ has bias
+    at most $\exp(Kvt-(x-a))$, allowing arbitrary initial entanglement.
+    Perfect transmission between the first and last columns therefore
+    requires time at least $n/(Kv)$. A suitable choice of line achieves
+    perfect broadcast in time $\pi n/(4v)$, coherent transfer in three
+    times that duration and exchange with restoration in at most six
+    times that duration.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cylinder_ball, thm:cylinder_comm, lem:cooperative_sends}
+    Apply the commutator bound to the encoding unitary and readout.
+    For unit bias the exponent must be nonnegative.
+    Use the maximizing ball for the three protocols.
+\end{proof}
+
+The converse applies to all pairs of sites. The protocols optimize their
+endpoints and assume auxiliary qubits in the prescribed ready state.
+The budgets repeat longitudinally, while the actual interactions can
+differ from column to column and vary in time.

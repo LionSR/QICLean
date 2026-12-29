@@ -1622,6 +1622,7 @@ public import QICLean.ManyBody.Dynamics.CutPropagatorBoundary
 public import QICLean.ManyBody.Dynamics.CutPropagatorDecay
 public import QICLean.ManyBody.Dynamics.CutPropagatorRing
 public import QICLean.ManyBody.Dynamics.CutPropagatorSupport
+public import QICLean.ManyBody.Dynamics.Cylinder
 public import QICLean.ManyBody.Dynamics.DecayFunction
 public import QICLean.ManyBody.Dynamics.DecayFunction.InteractionBounds
 public import QICLean.ManyBody.Dynamics.DecayFunction.Neighborhoods
