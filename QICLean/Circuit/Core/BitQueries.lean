@@ -155,23 +155,29 @@ private theorem parity_flip {i : ι} (hiD : i ∈ D) (b : ι → Bool) :
   rw [← Finset.mul_prod_erase _ (t b') hiD,
     ← Finset.mul_prod_erase _ (t b) hiD, he, hi, neg_mul]
 
+/-- If the function ignores one bit of the sign character, its
+correlation with that character vanishes. -/
+theorem sum_parity_of_depends [Fintype ι] {T : Finset ι}
+    (he : ∀ b b', (∀ i ∈ T, b i = b' i) → f b = f b') (hD : ¬ D ⊆ T) :
+    ∑ b, parityOn D b * f b = 0 := by
+  obtain ⟨i, hiD, hi⟩ := Finset.not_subset.mp hD
+  let flip (b : ι → Bool) := Function.update b i (!b i)
+  have hflip : Function.Involutive flip := fun b ↦ by simp [flip]
+  have h (b : ι → Bool) : f (flip b) = f b :=
+    he _ _ fun j hj ↦ Function.update_of_ne (by rintro rfl; contradiction) _ _
+  have eq := Equiv.sum_comp (hflip.toPerm flip) (fun b ↦ parityOn D b * f b)
+  change (∑ b, parityOn D (flip b) * f (flip b)) = _ at eq
+  simp only [h] at eq
+  simp only [flip, parity_flip hiD, neg_mul, Finset.sum_neg_distrib] at eq
+  exact neg_eq_self.mp eq
+
 /-- A function of degree below the number of selected bits has zero correlation
 with parity. Use the unnormalized sum, so this includes complex outputs. -/
 theorem Degree.sum_parity_eq_zero [Fintype ι] (hf : Degree d f) (hd : d < D.card) :
     ∑ b, parityOn D b * f b = 0 := by
   induction hf with
   | @depends f T ht he =>
-    obtain ⟨i, hiD, hi⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (show T.card < D.card from ht.trans_lt hd)
-    let flip (b : ι → Bool) := Function.update b i (!b i)
-    have hflip : Function.Involutive flip := fun b ↦ by simp [flip]
-    have h (b : ι → Bool) : f (flip b) = f b :=
-      he _ _ fun j hj ↦ Function.update_of_ne (by rintro rfl; contradiction) _ _
-    have eq := Equiv.sum_comp (hflip.toPerm flip) (fun b ↦ parityOn D b * f b)
-    change (∑ b, parityOn D (flip b) * f (flip b)) = _ at eq
-    simp only [h] at eq
-    simp only [flip, parity_flip hiD, neg_mul, Finset.sum_neg_distrib] at eq
-    exact neg_eq_self.mp eq
+    exact sum_parity_of_depends he fun h ↦ hd.not_ge ((Finset.card_le_card h).trans ht)
   | add _ _ h₁ h₂ => simp only [mul_add, Finset.sum_add_distrib, h₁, h₂, add_zero]
 
 omit [DecidableEq ι] in

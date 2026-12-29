@@ -798,3 +798,115 @@ logarithm of the threshold is of order $L^2/(jT)$. The input
 $\rho$ may contain global correlations. These results concern bit
 queries for additive error in the mean, with no cost for known
 operations or specifying the input.
+
+\section{Short-time expansion in the unknown bits}
+\label{sec:query_walsh}
+
+Wild and Alhambra bound the error of a connected-cluster expansion
+at short times for arbitrary initial states~\cite[Proposition~3]{Wild2023Short}.
+They use product states for efficient classical evaluation.
+Here the expansion is in the unknown bits. We will need a bound on
+the sum of absolute coefficient norms, including for time-dependent
+controls with an arbitrary number of switches.
+
+\begin{definition}[Weighted Walsh mass]
+    \label{def:walsh_mass}
+    \lean{QuantumCircuit.Oracle.walsh, QuantumCircuit.Oracle.mass}
+    \leanok
+    \uses{def:parity_degree}
+    For an operator family on the Boolean cube over $I$, set
+    \begin{align*}
+        \widehat A_S&=2^{-|I|}\sum_b \chi_S(b) A_b, &
+        M_z(A)&=\sum_{S\subseteq I} z^{|S|}\|\widehat A_S\|,
+        \qquad z\geq1 .
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[The product bound]
+    \label{lem:walsh_mass}
+    \lean{QuantumCircuit.Oracle.sum_parity_of_depends,
+        QuantumCircuit.Oracle.parity_symmDiff,
+        QuantumCircuit.Oracle.walsh_inversion, QuantumCircuit.Oracle.walsh_eq_zero,
+        QuantumCircuit.Oracle.walsh_sum, QuantumCircuit.Oracle.walsh_sub,
+        QuantumCircuit.Oracle.walsh_smul, QuantumCircuit.Oracle.walsh_mul,
+        QuantumCircuit.Oracle.norm_walsh_le, QuantumCircuit.Oracle.mass_le_of_depends,
+        QuantumCircuit.Oracle.mass_const_le, QuantumCircuit.Oracle.norm_le_mass,
+        QuantumCircuit.Oracle.mass_nonneg, QuantumCircuit.Oracle.mass_sub_le,
+        QuantumCircuit.Oracle.mass_smul, QuantumCircuit.Oracle.mass_sum_le,
+        QuantumCircuit.Oracle.mass_mul_le}
+    \leanok
+    \uses{def:walsh_mass}
+    We have $A_b=\sum_S\chi_S(b)\widehat A_S$.
+    The mass is a norm dominating $\sup_b\|A_b\|$, and
+    $M_z(AB)\leq M_z(A)M_z(B)$. If $A$ depends on $D\subseteq I$ only,
+    then $M_z(A)\leq (2z)^{|D|}\sup_b\|A_b\|$.
+\end{lemma}
+\begin{proof}\leanok
+    Summing $\chi_S(b)\chi_S(c)$ over $S$ gives
+    $\prod_i(1+(-1)^{b_i+c_i})$, proving inversion.
+    Linearity and the triangle inequality give the norm bounds.
+    Multiplication of characters takes symmetric differences, so
+    \begin{align*}
+        \widehat{(AB)}_S
+           &=\sum_T\widehat A_T\,\widehat B_{T\triangle S}.
+    \end{align*}
+    Use $|S|\leq |T|+|T\triangle S|$ and sum. A bit of $S$ outside
+    $D$ cancels the coefficient in pairs. At most $2^{|D|}$ terms
+    survive, each bounded by the uniform norm before weighting.
+\end{proof}
+
+\begin{lemma}[Absolute cost and truncation]
+    \label{lem:walsh_tail}
+    \lean{QuantumCircuit.Oracle.walsh_cost, QuantumCircuit.Oracle.walsh_tail}
+    \leanok
+    \uses{def:walsh_mass}
+    If $A$ is pointwise contractive and $M_z(A)\leq z$, then
+    $\sum_S\|\widehat A_S\|\leq 2$. For any family, dropping all terms
+    of degree above $n$ costs at most $M_z(A)/z^{n+1}$ in uniform norm.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:walsh_mass}
+    The empty coefficient has norm at most one and all other
+    coefficients have weight at least $z$. For the second claim
+    every omitted term has weight at least $z^{n+1}$.
+\end{proof}
+
+\begin{theorem}[Short-time bound for arbitrary switching]
+    \label{thm:query_mass}
+    \lean{QuantumCircuit.mass_program, QuantumCircuit.mass_local}
+    \leanok
+    \uses{def:walsh_mass, def:cylinder_program, def:sites_supported}
+    Suppose each site's incident edges have total strength at most
+    $J\geq0$. Let $U_b$ be a local program of duration $T$. Put
+    $q=8Jz^2$. For $qT<1$ and any family supported on a common
+    set of $k$ sites,
+    \begin{align*}
+        M_z(U^\dagger A U) \leq (1-qT)^{-k} M_z(A).
+    \end{align*}
+    In particular $16Jz^2T\leq1$ gives mass at most two for an
+    initially fixed single-site contraction.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:walsh_mass, lem:sites_supported_mono,
+        lem:sites_supported_commute, thm:cylinder_program}
+    Write $p_k(s)=(1-qs)^{-k}$. Append a constant slice to a
+    prefix for which the estimate holds at time $t$. During the
+    slice set $\Phi_s(A)=U(s)^\dagger A U(s)$ in absolute time.
+    First allow a common factor $C\geq1$ multiplying the proposed
+    bound throughout the slice, for all sets and families. Such
+    a factor exists by unitarity and $C=(2z)^{|I|}$.
+    For an edge term $H_e$ we have $M_z(H_e)\leq4z^2J_e$.
+    Its commutator with $A$ vanishes away from the support and
+    adds at most one site otherwise. Thus
+    \begin{align*}
+        M_z(\partial_s\Phi_s(A))
+            &\leq \sum_e M_z\big(\Phi_s(\mathrm i[A,H_e])\big) \\
+            &\leq C q k p_{k+1}(s) M_z(A)
+             = C p_k'(s) M_z(A).
+    \end{align*}
+    Integrate each coefficient and sum. This bounds the mass at
+    $s$ by $\big(Cp_k(s)-(C-1)p_k(t)\big)M_z(A)$.
+    Since $p_k(t)/p_k(s)\geq 1/p_{|V|}(T)>0$, the excess $C-1$
+    contracts by a fixed factor below one. Iterate to zero, then
+    proceed to the next slice.
+\end{proof}

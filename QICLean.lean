@@ -1186,6 +1186,7 @@ public import QICLean.Circuit.Core.SingleBranch
 public import QICLean.Circuit.Core.SiteControlled
 public import QICLean.Circuit.Core.TensorRight
 public import QICLean.Circuit.Core.Update
+public import QICLean.Circuit.Core.Walsh
 public import QICLean.Circuit.Gate.Controlled
 public import QICLean.Circuit.Gate.ExactAmplificationBudget
 public import QICLean.Circuit.Gate.ExactSubspaceAmplification
@@ -1358,6 +1359,7 @@ public import QICLean.Circuit.Protocol.ZeroRegister.GateCount
 public import QICLean.Circuit.Protocol.ZeroRegister.Projection
 public import QICLean.Circuit.Protocol.ZeroRegister.Reflection
 public import QICLean.Circuit.Protocol.ZeroRegister.Selected
+public import QICLean.Circuit.Simulation.LocalExpansion
 public import QICLean.Circuit.Simulation.LocalQueries
 public import QICLean.Circuit.Simulation.PrecisionQueries
 public import QICLean.Circuit.Simulation.TruncatedProductFormula
