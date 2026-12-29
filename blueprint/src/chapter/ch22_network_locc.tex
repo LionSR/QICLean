@@ -391,3 +391,101 @@
     normalized uniform superpositions of distinct computational
     words. Trace preservation therefore gives sum one.
 \end{proof}
+
+\begin{lemma}[An upper bound for all terminal states]
+    \label{lem:network_schmidt_number}
+    \lean{QuantumCircuit.PairNetwork.target, QuantumCircuit.PairNetwork.flatten,
+        QuantumCircuit.PairNetwork.branch_factor,
+        QuantumCircuit.PairNetwork.rank_bound,
+        QuantumCircuit.PairNetwork.branch_rank, QuantumCircuit.PairNetwork.outputs,
+        QuantumCircuit.PairNetwork.output_rank,
+        QuantumCircuit.PairNetwork.closure_rank}
+    \uses{def:pair_network, thm:dimension_multiplier_open,
+        thm:compact_setOf_has_schmidt_number_le_trace_one}
+    \leanok
+    Let $R_1$ be the largest rank of the open contraction with
+    independent interior tensors, and $M$ the minimum cut.
+    For any two terminal dimensions, every state in the closure
+    of the finite-round LOCC outputs has trace one and Schmidt
+    number at most $R_1\le M$.
+\end{lemma}
+\begin{proof}
+    \uses{thm:dimension_multiplier_open, def:has_schmidt_number_le,
+        thm:compact_setOf_has_schmidt_number_le_trace_one}
+    \leanok
+    A fine-grained local branch is a product of matrices, one per
+    site. Evaluate on the edge expansion of $|\Psi_d\rangle$.
+    Each interior party contributes a covector on its incident
+    symbols. The coefficient matrix of the output, listed with $t$
+    first, equals $U C L$, where $C$ is their open contraction and
+    $U,L$ come from the two remaining parties, including the input
+    normalization in $L$. Its rank is bounded by that of $C$.
+    Applying the cut bound gives a finite upper bound on the
+    nonempty set of these integer ranks. Summing the branch
+    projectors gives a Schmidt-number decomposition. Use trace
+    preservation and compactness of the trace-one set.
+\end{proof}
+
+\begin{theorem}[Approximate and exact pair limits]
+    \label{thm:network_pair_converse}
+    \lean{QuantumCircuit.PairNetwork.rank_overlap,
+        QuantumCircuit.PairNetwork.closure_overlap,
+        QuantumCircuit.PairNetwork.bell_flat,
+        QuantumCircuit.PairNetwork.creates_iff,
+        QuantumCircuit.PairNetwork.creates_le,
+        QuantumCircuit.PairNetwork.eventually_maximal}
+    \uses{lem:network_schmidt_number, thm:qutrit_source_cut, thm:network_pairs}
+    \leanok
+    For a target pair of size $a$ and any attainable output or
+    limit $\rho$ the overlap $F=\langle\Omega_a|\rho|\Omega_a\rangle$
+    obeys $aF\le R_1\le M$. Consequently, if $Q_1$ denotes the
+    largest dimension of a pair created deterministically by
+    finite-round LOCC, then for all large integers $k$,
+    \begin{align*}
+        Q_1(kd)=R_1(kd)=M(k).
+    \end{align*}
+\end{theorem}
+\begin{proof}
+    \uses{lem:network_schmidt_number, thm:qutrit_source_cut, thm:network_pairs}
+    \leanok
+    The pure overlap estimate of Theorem~\ref{thm:qutrit_source_cut}
+    bounds $aF$ for each vector by its Schmidt rank times its
+    squared norm. Sum over a Schmidt-number decomposition. For the
+    exact target $F=1$, and Theorem~\ref{thm:network_pairs} attains
+    the upper bound eventually.
+\end{proof}
+
+\begin{theorem}[Entire terminal state set]
+    \label{thm:network_state_set}
+    \lean{QuantumCircuit.IsFiniteRoundLOCC.sample,
+        QuantumCircuit.PairNetwork.convex_outputs,
+        QuantumCircuit.PairNetwork.pure_output,
+        QuantumCircuit.PairNetwork.mixed_output,
+        QuantumCircuit.PairNetwork.outputs_cut,
+        QuantumCircuit.PairNetwork.eventually_outputs,
+        QuantumCircuit.PairNetwork.send_half}
+    \uses{thm:coherent_schedule, lem:network_collect, lem:network_schmidt_number,
+        thm:compact_setOf_has_schmidt_number_le_trace_one}
+    \leanok
+    For all sufficiently large common multipliers $k$, simultaneously
+    for all terminal dimensions $a,b$, the attainable states are
+    exactly the trace-one matrices on $\mathbb{C}^a\otimes\mathbb{C}^b$
+    of Schmidt number at most $M(k)$.
+\end{theorem}
+\begin{proof}
+    \uses{lem:network_schmidt_number, thm:coherent_schedule,
+        lem:network_collect, thm:compact_setOf_has_schmidt_number_le_trace_one}
+    \leanok
+    For sufficiency, take a normalized pure state of Schmidt rank
+    at most $D=M(k)$ with coefficient matrix $A$. Factor $A=BC$
+    through dimension $r=\min(D,a)$. The matrix
+    $X=(B^*B)^{1/2}C$ satisfies $X^*X=A^*A$. Thus $A=UX$ for an
+    isometry $U$ from $r$ to $a$. Prepare the normalized state
+    with coefficients $X$ at the source, send its first factor
+    using $r$ letters of the schedule and apply $U$ at the sink.
+    A finite random choice among these circuits is implemented
+    by one extra local measurement at the source with operators
+    $\sqrt{p_i}I$ and a classical report. This includes the convex
+    hull of the pure states, hence the entire stated set.
+    Lemma~\ref{lem:network_schmidt_number} gives necessity.
+\end{proof}

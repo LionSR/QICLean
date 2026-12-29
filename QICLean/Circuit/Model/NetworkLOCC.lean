@@ -216,31 +216,57 @@ end Coherent.Network
 namespace PairNetwork
 
 /-- One joint computational word at the two terminals. -/
-def word (s t : V) (i j : Fin m) :=
+def word (s t : V) {n : ℕ+} (i : Fin m) (j : Fin n) :=
   PureLOCC.pair (pin s i) (pin t j)
 
 /-- Normalized maximally entangled state at the terminals. -/
 def bell (s t : V) (m : ℕ+) : ((site s (Fin m)).prod (site t (Fin m))).Ket :=
-  ∑ i : Fin m, amp (Fintype.card (Fin m)) • ket (word (m := m) s t i i)
+  ∑ i : Fin m, amp (Fintype.card (Fin m)) • ket (word (m := m) (n := m) s t i i)
 
-/-- Prepare a local pair and send one half of it. -/
-theorem create (T : Coherent.Routing G d src dst m) (hst : src ≠ dst) :
-    Sends (fun _ : Unit ↦ resource G d) (fun _ ↦ bell src dst m) := by
-  let x (a : Index d) (i : Fin m) :=
-    PureLOCC.pair (pin src i) (PureLOCC.pair (pin src i) (ends G d a))
-  have hp := Sends.uniform src (ends G d) x
-    (fun v a b i j ↦ by simp only [x, PureLOCC.pair, Prod.mk.injEq, pin_eq, and_self_left])
+/-- An arbitrary normalized bipartite vector may be prepared locally
+and its first factor sent using a coherent transfer. The source
+keeps the second factor. -/
+theorem send_half {n : ℕ+} {X : Bundle V} (x : Fin m × Fin n → ℂ)
+    (hx : x ⬝ᵥ star x = 1) (y : Fin m → X.Ket)
+    (h : Sends (fun i : Fin m ↦ tensor (ket (pin src i)) (resource G d)) y) :
+    Sends (fun _ : Unit ↦ resource G d)
+      (fun _ ↦ ∑ a, x a • tensor (ket (pin src a.2)) (y a.1)) := by
+  let z (a : Index d) (i : Fin m × Fin n) :=
+    PureLOCC.pair (pin src i.2) (PureLOCC.pair (pin src i.1) (ends G d a))
+  let K : Unit → Matrix (Fin m × Fin n) Unit ℂ := fun _ ↦ of fun i _ ↦ x i
+  have hk : Kraus.IsTP K := by
+    rw [dotProduct_comm] at hx
+    unfold Kraus.IsTP
+    ext i j
+    simp only [Fintype.sum_unique, Matrix.mul_apply, conjTranspose_apply, K, of_apply,
+      Matrix.one_apply, Subsingleton.elim i j, ite_true]
+    exact hx
+  have hz (v : V) (a b : Index d) (i j : Fin m × Fin n) :
+      z a i v = z b j v ↔ (v = src → i = j) ∧ ends G d a v = ends G d b v := by
+    simp only [z, PureLOCC.pair, Prod.mk.injEq, pin_eq, Prod.ext_iff (x := i)]
+    tauto
+  have hp := Implements.factor src K hk (ends G d) z (ends G d) (fun _ ↦ ())
+    (by simp) hz
   have hi := hp.linear (B := Unit) (D := fun _ ↦ Index d)
     (fun _ _ ↦ amp (Fintype.card (Index d))) (fun _ j ↦ j)
-  have ho := ((Coherent.Network.sends T hst).left (fun i ↦ ket (pin src i))).linear
-    (B := Unit) (D := fun _ ↦ Fin m) (fun _ _ ↦ amp (Fintype.card (Fin m))) (fun _ i ↦ i)
+  have ho := ((h.pull (fun a : Fin m × Fin n ↦ a.1)).left (fun a ↦ ket (pin src a.2))).linear
+    (B := Unit) (D := fun _ ↦ Fin m × Fin n) (fun _ ↦ x) (fun _ i ↦ i)
   simp only [resource, tensor_sum_right, tensor_smul_right, tensor_ket, Finset.smul_sum,
     smul_smul] at ho
-  simp only [Finset.smul_sum, smul_smul] at hi
+  simp only [K, of_apply, Finset.smul_sum, smul_smul] at hi
   apply Sends.trans hi
   rw [sum_comm]
   simp only [mul_comm] at ho ⊢
   exact ho
+
+/-- Prepare a local pair and send one half of it. -/
+theorem create (T : Coherent.Routing G d src dst m) (hst : src ≠ dst) :
+    Sends (fun _ : Unit ↦ resource G d) (fun _ ↦ bell src dst m) := by
+  have h : omegaVec m ⬝ᵥ star (omegaVec m) = 1 := by
+    simpa only [omegaProj, trace_vecMulVec] using trace_omegaProj m.pos
+  have hg := send_half (m := m) (n := m) (omegaVec m) h _ (Coherent.Network.sends T hst)
+  simpa only [Fintype.sum_prod_type, tensor_ket, omegaVec, ite_smul, zero_smul,
+    sum_ite_eq, mem_univ, ite_true, one_div, bell, Fintype.card_fin, amp, word] using hg
 
 end PairNetwork
 
@@ -300,7 +326,7 @@ theorem resource_norm (G : E → V × V) (d : E → ℕ+) :
   exact funext fun e ↦ Fin.ext ((ends_eq G d (G e).1 i j).mp (congrFun h _) e (.inl rfl))
 
 theorem bell_norm (s t : V) (m : ℕ+) : bell s t m ⬝ᵥ star (bell s t m) = 1 := by
-  apply uniform_norm (fun i ↦ word (m := m) s t i i)
+  apply uniform_norm (fun i ↦ word (m := m) (n := m) s t i i)
   intro i j h
   exact (pin_eq s s i j).mp (congrArg Prod.fst (congrFun h s)) rfl
 

@@ -72,9 +72,9 @@ def ranks (R : Type) [Field R] (G : E → V × V) (d : E → ℕ+) (s t : V) : S
 namespace OpenMatrix
 
 /-- Contract arbitrary terminal matrices against the open indices. -/
-theorem sandwich (T : Tensors G d R) (s t : V)
-    (L : Matrix (Legs G d s) (Labels A) R) (U : Matrix (Labels B) (Legs G d t) R)
-    (x : Labels A) (y : Labels B) :
+theorem sandwich {X Y : Type} (T : Tensors G d R) (s t : V)
+    (L : Matrix (Legs G d s) X R) (U : Matrix Y (Legs G d t) R)
+    (x : X) (y : Y) :
     (U * openMatrix T s t * L) y x =
       ∑ l : Labels d, L (legs G s l) x * (U y (legs G t l) * weight T s t l) := by
   simp only [Matrix.mul_apply, openMatrix, of_apply, mul_sum, sum_mul]

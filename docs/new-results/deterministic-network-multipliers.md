@@ -36,6 +36,47 @@ Thus **all** branches succeed at the full dimension. The circuit
 also implements coherent transmission of arbitrary input labels by
 `QuantumCircuit.Coherent.Network.sends`.
 
+## All output states
+
+The same threshold works **simultaneously** for every finite output
+dimension $a$ at $t$ and $b$ at $s$. If $\mathcal O_{a,b}$ is the set of
+outputs of finite-round local protocols, then
+[QuantumCircuit.PairNetwork.eventually_outputs](../../QICLean/Circuit/Model/NetworkOutputs.lean)
+gives the exact set
+
+$$
+\mathcal O_{a,b}(kd)
+=\{\rho:\operatorname{Tr}\rho=1,\quad
+\operatorname{SN}(\rho)\le M(k)\}.
+$$
+
+A Schmidt-number bound means that $\rho$ is a sum of projectors
+onto possibly unnormalized vectors of the specified maximum Schmidt
+rank. It includes positivity. This set is compact, so taking limits
+of protocols adds no states here. The proof compresses each pure
+component into the transmitted alphabet and uses one local random
+choice followed by a classical report for mixtures.
+
+For **any** dimensions on the edges, let $R_1$ be the maximal rank
+of the open contraction with independent tensors. Every output and
+every limit of outputs has Schmidt number at most $R_1$.
+For a target pair of dimension $a$, write $F$ for the overlap
+$\langle\Omega_a|\rho|\Omega_a\rangle$. The
+[converse](../../QICLean/Circuit/Model/NetworkCut.lean) gives
+
+$$
+aF\le R_1\le M,\qquad
+Q_1(kd)=R_1(kd)=M(k)\quad(k\ge k_0).
+$$
+
+Here $Q_1$ is deterministic pair dimension. The equality and
+output-set result use the network construction. The underlying
+single-pair facts are established. See
+[Terhal and Horodecki, Proposition 1 and Lemma 1](https://arxiv.org/pdf/quant-ph/9911117)
+for Schmidt-number monotonicity and the overlap bound, and
+[Yue and Chitambar, equations (1) and (2)](https://arxiv.org/pdf/1808.10516)
+for the operational meaning of Schmidt number.
+
 ## The obstacle
 
 [Yu, Theorem 5 and Corollary 1](https://arxiv.org/pdf/2110.00905v1)
@@ -163,11 +204,13 @@ proves coherent collection, unitary recovery and exact pair creation.
    the branch amplitudes across words and trace preservation of
    the physical circuit.
 
-For the converse, group vertices on each side of a minimizing cut.
-The initial Schmidt rank there is $M(k)$ and each LOCC branch is
-a product across the cut. A deterministic pure output of larger
-Schmidt rank is impossible. Together this gives $Q_1(kd)=M(k)$
-for every sufficiently large $k$.
+For the sharper converse keep every classical outcome. A complete
+branch is a product of local matrices. On the input edge pairs,
+its output coefficient matrix factors as $UCL$ with $C$ the open
+contraction of the interior vertices and $U,L$ the two terminal
+matrices. Its Schmidt rank is therefore at most $R_1$. Sum the
+branch projectors and use closedness of the trace-one states with
+that Schmidt-number bound.
 
 ## Scope and related work
 
