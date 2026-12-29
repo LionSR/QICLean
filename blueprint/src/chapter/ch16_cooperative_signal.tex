@@ -436,3 +436,162 @@ qubit may start entangled with the others.
     Under the competing budget the reciprocal sum is $n/(ch)$, so
     Corollary~\ref{cor:weak_link_sum_inv} gives the claim.
 \end{proof}
+
+\section{The weight of a spreading operator}
+\label{sec:operator_weight}
+
+McDonough et al.~\cite[Sec.~6]{McDonough2025Tails} truncate a local
+observable to a sum of connected clusters. Their estimates (6.9)--(6.11)
+charge an exponential in the number of occupied boxes times the side
+length of a box. In two dimensions the side length is of order $1+jt$
+for interaction scale $j$. We give a converse for approximation by
+low-weight operators, allowing even disconnected terms.
+
+The protocol grows a branching set on a square. The related trees in
+\cite{Bouch2015Complex,Tasaki2024Trees} have many possible growth
+histories. We use one prescribed order of rounds. Earlier rounds take
+less time per bond and act on fewer bonds. This gives a real-time
+lower bound, with no counting of histories.
+
+\begin{definition}[Weight and a trace coefficient]
+    \label{def:operator_word}
+    \lean{ManyBody.weightAtMostOperators, ManyBody.WeakLink.LayeredGraph.Word,
+        ManyBody.WeakLink.LayeredGraph.HasCoefficient, ManyBody.WeakLink.LayeredGraph.Spreads}
+    \leanok
+    \uses{def:cooperative_graph, def:cooperative_cover, thm:sites_supported_subalgebra}
+    The space $\mathcal W_l$ consists of sums of operators on at most
+    $l$ sites each. Fix a qubit frame $X,Z$ and write $\tau$ for
+    normalized trace. A word $P$ on $S$ is a Hermitian involution
+    supported in $S$ that anticommutes with $X_y$ for every $y\in S$.
+    A coefficient $a$ of $B$ on $S$ means that $B$ acts within $S$
+    and $\tau(PB)=a$ for such a word. We say $x$ spreads to $S$ by
+    $t$ with amplitude at least $a$ if, for every frame, an allowed
+    pulse schedule $W$ of duration at most $t$ gives $W^\dagger Z_x W$
+    a coefficient of at least $a$ on some $D\supseteq S\cup\{x\}$.
+\end{definition}
+
+\begin{lemma}[A branching round]
+    \label{lem:operator_round}
+    \lean{ManyBody.WeakLink.LayeredGraph.pauli_product,
+        ManyBody.WeakLink.LayeredGraph.fan_allowed, ManyBody.WeakLink.LayeredGraph.copy_comm,
+        ManyBody.WeakLink.LayeredGraph.Frame.swap, ManyBody.WeakLink.LayeredGraph.Frame.sq,
+        ManyBody.WeakLink.LayeredGraph.Frame.coefficient,
+        ManyBody.WeakLink.LayeredGraph.Word.orthogonal,
+        ManyBody.WeakLink.LayeredGraph.Word.trace_zero,
+        ManyBody.WeakLink.LayeredGraph.HasCoefficient.round}
+    \leanok
+    \uses{def:operator_word}
+    The two axes are interchangeable and square to the identity.
+    Initially $Z_x$ has coefficient one on $\{x\}$. A word has zero
+    pairing with every operator commuting with some $X_y$, $y\in S$.
+    In particular it is traceless when $S$ is nonempty.
+
+    Let $B$ have coefficient $a$ on $S$. Attach new children $y\in T$
+    to parents $u(y)\in S$ along bonds of strength at least $j>0$.
+    Products of Hermitian unitary axes on distinct sites are supported
+    Hermitian involutions. With one fixed axis at each parent and a
+    common axis at all children, the generators commute, and the sum
+    with coefficients $j$ is allowed. For the choice
+    $R_y=X_{u(y)}Z_y$, the pulse $U=\exp(\mathrm i jt\sum_y R_y)$ gives
+    $U^\dagger B U$ a coefficient $a\sin(2jt)^{|T|}$ on $S\cup T$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:weak_link_pulse_signal, lem:cooperative_budget}
+    Conjugating by $X_y$ negates the word and preserves the trace.
+    Distinct children use distinct bonds even when a parent is shared.
+    For a single new site put $R=R_y$ and $P'=\mathrm i P R$.
+    Since $R$ anticommutes with $P$, the operator $P'$ is a word
+    on $S\cup\{y\}$. Rotating it back gives
+    \begin{align*}
+        e^{\mathrm i jt R} P' e^{-\mathrm i jt R}
+        = \cos(2jt)P'+\sin(2jt) P .
+    \end{align*}
+    The first term pairs to zero with $B$ since $B$ misses $y$.
+    Thus each child multiplies the coefficient by the stated sine.
+    Apply this successively to the commuting pulses.
+\end{proof}
+
+\begin{lemma}[Overlapping walks]
+    \label{lem:operator_walks}
+    \lean{ManyBody.WeakLink.LayeredGraph.spreads_root,
+        ManyBody.WeakLink.LayeredGraph.Spreads.mono, ManyBody.WeakLink.LayeredGraph.Spreads.round,
+        ManyBody.WeakLink.LayeredGraph.Spreads.layers, ManyBody.WeakLink.LayeredGraph.Spreads.walks}
+    \leanok
+    \uses{def:operator_word}
+    The root is reached at zero time with amplitude one. Time may be
+    increased and both the requested site set and amplitude decreased.
+    Suppose $x$ spreads to $S$ by $t$ with amplitude $a\geq0$. A round
+    with at most $M$ proposed children along bonds of capacity at least
+    $j$ costs time $s$ and a factor $p^M$ in amplitude whenever
+    $0\leq p\leq\sin(2js)$. In particular, use $s=\pi p/(4j)$,
+    $0\leq p\leq 1$. In $k$ rounds this reaches every site of any
+    $M$ walks of length $k$ starting in $S$, with amplitude at least
+    $a p^{kM}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:operator_round}
+    Keep only children outside the current support and choose one
+    parent for each. Omitting a factor in $[0,1]$ can only help.
+    Use the chord bound $\sin(\pi p/2)\geq p$. At round $i$ request
+    the union of $S$ with all sites of the walks up to step $i$.
+\end{proof}
+
+\begin{definition}[An embedded square]
+    \label{def:operator_square}
+    \lean{ManyBody.WeakLink.LayeredGraph.Square, ManyBody.WeakLink.LayeredGraph.lattice}
+    \leanok
+    \uses{def:cooperative_graph}
+    Label the sites of a square of side $L$ injectively, with every
+    nearest-neighbor bond available at strength $j$. A rectangular
+    sublattice has sites $(i d,l e)$ with $0\leq i<m$, $0\leq l<n$
+    and prescribed positive integer strides $d,e$.
+\end{definition}
+
+\begin{theorem}[Full weight on a square]
+    \label{thm:operator_square}
+    \lean{ManyBody.WeakLink.LayeredGraph.Square.card,
+        ManyBody.WeakLink.LayeredGraph.Square.spreads,
+        ManyBody.WeakLink.LayeredGraph.Word.trace_low,
+        ManyBody.WeakLink.LayeredGraph.HasCoefficient.distance,
+        ManyBody.WeakLink.LayeredGraph.Square.distance}
+    \leanok
+    \uses{def:operator_word, def:operator_square}
+    For $L=2^k d$, $d\geq1$, on an embedded square of $L^2$ sites
+    with $j>0$, let $0\leq p\leq1$. The corner $x$ spreads to the
+    entire square with the budgets
+    \begin{align*}
+        t=\frac{\pi}{j}\left(dp+\frac{d-1}{2}\right),\qquad
+        a=(p/4)^{2d4^k}.
+    \end{align*}
+    A word on more than $l$ sites pairs to zero with $\mathcal W_l$.
+    Consequently, for a single schedule $W$ of duration at most $t$,
+    \begin{align*}
+        \|W^\dagger Z_x W-A\| \geq a
+        \qquad(A\in\mathcal W_l,\ l<L^2).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:operator_walks, lem:operator_round, thm:uniform_husimi}
+    First fill the sublattice of stride $d$ in time $\pi dp/j$ with
+    the stated amplitude. Induct on $k$, starting at the corner.
+    To pass from $m=2^k$ to $2m$, first fill the $m$ by $m$ lattice
+    at stride $2d$ with parameter $p/4$. Then from each of these sites
+    walk $d$ steps horizontally, and from each of the $2m^2$ resulting
+    lattice sites walk $d$ steps vertically. The first and second
+    stages each cost at most $\pi dp/(2j)$. The amplitudes obey
+    \begin{align*}
+        (p/16)^{4dm^2}p^{3dm^2}\geq(p/4)^{8dm^2}.
+    \end{align*}
+    Finally fill the remaining gaps by $d-1$ steps in each direction
+    with parameter one. Injectivity gives $L^2$ sites.
+
+    For each summand of $A$ choose a missing site and use
+    Lemma~\ref{lem:operator_round}. For the resulting word $P$ and
+    $B=W^\dagger Z_x W$, we get
+    $a\leq|\tau(P(B-A))|\leq\|B-A\|$.
+\end{proof}
+
+For $p=1$, the lower bound is $\exp[-2(\log 4)L^2/d]$.
+For $d=1$ and $p=jt/\pi\leq1$ it is $(jt/(4\pi))^{2L^2}$.
+These are obstructions to approximation by low-weight operators.
+They do not imply a lower bound on classical running time.

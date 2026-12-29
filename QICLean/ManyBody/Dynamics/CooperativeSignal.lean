@@ -244,7 +244,9 @@ private theorem Axes.unitary (h : G.Axes v Z D) (x : V) :
     (axis D x).IsHermitian ∧ axis D x ∈ unitary Op :=
   ⟨isHermitian_placeAt (h.gate x).1, placeAt_mem_unitaryGroup (h.gate x).2⟩
 
-private theorem term {A B : Op}
+/-- A product of Hermitian unitary operators at two distinct sites is
+a supported Hermitian involution of norm at most one. -/
+theorem pauli_product {A B : Op}
     (ha : A.IsHermitian ∧ A ∈ unitary Op) (hb : B.IsHermitian ∧ B ∈ unitary Op)
     (hA : A ∈ supportedOperators Q {x}) (hB : B ∈ supportedOperators Q {y}) (hxy : x ≠ y) :
     (A * B).IsHermitian ∧ A * B * (A * B) = 1 ∧ A * B ∈ supportedOperators Q {x, y} ∧
@@ -266,7 +268,7 @@ omit [Fintype E] in
 private theorem copy_term (f : Frame X Z) (d : G.Axes v Z D) (hxy : x ≠ y) :
     let A := axis D x * placeAt y X
     A.IsHermitian ∧ A * A = 1 ∧ A ∈ supportedOperators Q {x, y} ∧ ‖A‖ ≤ 1 := by
-  have h := term (d.unitary x) (f.gate y) (axis_mem D x)
+  have h := pauli_product (d.unitary x) (f.gate y) (axis_mem D x)
     (placeAt_mem_supportedOperators (X := Q) y X) hxy
   exact h
 
@@ -371,12 +373,15 @@ private theorem encodes_step (f : Frame X Z) (d : G.Axes v Z D)
 
 variable {j : ℝ} {T : Finset V} {p : V → V}
 
-private theorem round_allowed (f : Frame X Z) (d : G.Axes v Z D) (hj : 0 < j)
+/-- Children outside S can all interact with their parents in S at the
+same time. Parents may be shared and may use different local axes. -/
+theorem fan_allowed [Nonempty V]
+    (hX : X.IsHermitian ∧ X ∈ unitaryGroup (Fin 2) ℂ)
+    (hD : ∀ x, (D x).IsHermitian ∧ D x ∈ unitaryGroup (Fin 2) ℂ) (hj : 0 < j)
     (hx : ∀ y ∈ T, p y ∈ S) (hy : ∀ y ∈ T, y ∉ S)
     (h : ∀ y ∈ T, ∃ e, G.pair e = {p y, y} ∧ j ≤ G.weight e) :
-    G.Allowed (∑ y ∈ T, j • (axis D (p y) * placeAt y X)) := by
+    G.Allowed (∑ y ∈ T, j • (placeAt (X := Q) (p y) (D (p y)) * placeAt y X)) := by
   classical
-  have : Nonempty V := ⟨v 0⟩
   rcases T.eq_empty_or_nonempty with he | ⟨z, hz⟩
   · subst T
     refine ⟨fun _ ↦ 0, by simp, fun e ↦ ?_⟩
@@ -398,7 +403,10 @@ private theorem round_allowed (f : Frame X Z) (d : G.Axes v Z D) (hj : 0 < j)
     intro l hl
     obtain ⟨y, hy', rfl⟩ := Finset.mem_image.mp hl
     have hn : p y ≠ y := fun h ↦ hy y hy' (h ▸ hx y hy')
-    obtain ⟨hh, _, hm, ht⟩ := copy_term f d hn
+    obtain ⟨hh, _, hm, ht⟩ := pauli_product
+      ⟨isHermitian_placeAt (hD (p y)).1, placeAt_mem_unitaryGroup (hD (p y)).2⟩
+      ⟨isHermitian_placeAt hX.1, placeAt_mem_unitaryGroup hX.2⟩
+      (placeAt_mem_supportedOperators (X := Q) (p y) _) (placeAt_mem_supportedOperators y _) hn
     rw [he', he _ hy']
     · unfold A
       refine ⟨hh.smul (IsSelfAdjoint.all _), ?_, ?_⟩
@@ -410,9 +418,11 @@ private theorem round_allowed (f : Frame X Z) (d : G.Axes v Z D) (hj : 0 < j)
   rw [Finset.sum_image hinj, Finset.sum_congr rfl he'] at ha
   exact ha
 
-private theorem copy_comm (D : V → QubitOp) (X : QubitOp) (p : V → V)
+/-- Two generators of the same fan commute, even with the same parent. -/
+theorem copy_comm (D : V → QubitOp) (X : QubitOp) (p : V → V)
     (h₁ : p x ≠ y) (h₂ : x ≠ p y) (h₃ : x ≠ y) :
-    Commute (axis D (p x) * placeAt x X) (axis D (p y) * placeAt y X) := by
+    Commute (placeAt (X := Q) (p x) (D (p x)) * placeAt x X)
+      (placeAt (p y) (D (p y)) * placeAt y X) := by
   have ha := commute_of_mem_supportedOperators_of_disjoint (axis_mem D (p x))
     (placeAt_mem_supportedOperators (X := Q) y X) (Finset.disjoint_singleton.mpr h₁)
   have hb := commute_of_mem_supportedOperators_of_disjoint
@@ -476,7 +486,7 @@ private theorem Grow.encoder (h : G.Grow v S t) (f : Frame X Z) (d : G.Axes v Z 
     have : Nonempty V := ⟨v 0⟩
     choose! p hx hc hw using fun y hy ↦ (ht y hy).2
     have hy (y : V) (hy : y ∈ T) := (ht y hy).1
-    have ha := round_allowed f d hj hx hy hw
+    have ha := fan_allowed (G := G) ⟨f.hx,f.ux⟩ d.gate hj hx hy hw
     have hr := encodes_round f d hj hf he h.subset hx hy hc
     exact ⟨_, hF.step ha ha.hermitian (by positivity), hr⟩
 
@@ -558,7 +568,7 @@ private theorem cross_allowed (d : G.Axes v Z D) : G.Allowed (G.cross D i) := by
     intro h
     rw [h] at hx
     omega
-  obtain ⟨hh, _, hD, hn⟩ := term (d.unitary (G.src e)) (d.unitary (G.dst e))
+  obtain ⟨hh, _, hD, hn⟩ := pauli_product (d.unitary (G.src e)) (d.unitary (G.dst e))
     (axis_mem _ _) (axis_mem _ _) hxy
   exact weighted hh hD hn
 
@@ -589,7 +599,7 @@ private theorem coupling_root (d : G.Axes v Z D) (hx : G.col (v i) = i)
     intro h
     rw [h] at hx
     omega
-  have h := term (d.unitary (v i)) (d.unitary (v (i + 1))) (axis_mem _ _) (axis_mem _ _) hn
+  have h := pauli_product (d.unitary (v i)) (d.unitary (v (i + 1))) (axis_mem _ _) (axis_mem _ _) hn
   refine ⟨h.2.1, supportedOperators_mono ?_ h.2.2.1⟩
   simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff]
   exact ⟨root_mem hx, root_mem hy⟩
