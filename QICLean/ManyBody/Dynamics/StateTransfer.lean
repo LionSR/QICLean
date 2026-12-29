@@ -32,6 +32,7 @@ the individual horizontal and vertical controls throughout the evolution.
 
 ## Main results
 
+* `ManyBody.WeakLink.EdgeControl.append` concatenates single-edge involution pulses.
 * `ManyBody.WeakLink.SwapRoute.exists_control` implements a route using only its allowed edges.
 * `ManyBody.WeakLink.exists_state_transfer` transfers the complete one-site algebra.
 * `ManyBody.WeakLink.exists_maximal_signal` attains a normalized signal of one on qubits.
@@ -56,20 +57,22 @@ namespace ManyBody.WeakLink
 
 variable {n : Type*} [DecidableEq n]
 
-private noncomputable def pulse (S : Matrix n n ℂ) (j t : ℝ) : Matrix n n ℂ :=
+/-- The time-t exponential of i times a real multiple of a Hermitian involution. -/
+noncomputable def involutionPulse (S : Matrix n n ℂ) (j t : ℝ) : Matrix n n ℂ :=
   Real.cos (j * t) • (1 : Matrix n n ℂ) + Real.sin (j * t) • (Complex.I • S)
 
-private theorem pulse_zero (S : Matrix n n ℂ) (j : ℝ) : pulse S j 0 = 1 := by
-  simp [pulse]
+private theorem pulse_zero (S : Matrix n n ℂ) (j : ℝ) : involutionPulse S j 0 = 1 := by
+  simp [involutionPulse]
 
 private theorem pulse_end (S : Matrix n n ℂ) {j : ℝ} (hj : 0 < j) :
-    pulse S j (Real.pi / 2 * j⁻¹) = Complex.I • S := by
-  simp [pulse, show j * (Real.pi / 2 * j⁻¹) = Real.pi / 2 by field_simp]
+    involutionPulse S j (Real.pi / 2 * j⁻¹) = Complex.I • S := by
+  simp [involutionPulse, show j * (Real.pi / 2 * j⁻¹) = Real.pi / 2 by field_simp]
 
 variable [Fintype n]
 
-private theorem pulse_unitary {S : Matrix n n ℂ} (hs : S.IsHermitian) (hs' : S * S = 1)
-    (j t : ℝ) : pulse S j t ∈ unitary (Matrix n n ℂ) := by
+/-- A pulse with a Hermitian involution is unitary. -/
+theorem involutionPulse_mem_unitary {S : Matrix n n ℂ} (hs : S.IsHermitian) (hs' : S * S = 1)
+    (j t : ℝ) : involutionPulse S j t ∈ unitary (Matrix n n ℂ) := by
   let A := Complex.I • S
   have ha : Aᴴ = -A := by simp [A, hs.eq]
   have ha' : A * A = -1 := by
@@ -89,11 +92,12 @@ private theorem pulse_unitary {S : Matrix n n ℂ} (hs : S.IsHermitian) (hs' : S
   abel
 
 private theorem pulse_deriv {S : Matrix n n ℂ} (hs : S * S = 1) (j t : ℝ) :
-    HasDerivAt (pulse S j) (Complex.I • ((j • S) * pulse S j t)) t := by
+    HasDerivAt (involutionPulse S j) (Complex.I • ((j • S) * involutionPulse S j t)) t := by
   have hd := (hasDerivAt_id' t).const_mul j
   refine ((hd.cos.smul_const (1 : Matrix n n ℂ)).add
     (hd.sin.smul_const (Complex.I • S))).congr_deriv ?_
-  simp only [pulse, mul_add, smul_mul_assoc, mul_smul_comm, mul_one, hs, mul_one, smul_smul,
+  simp only [involutionPulse, mul_add, smul_mul_assoc, mul_smul_comm, mul_one, hs, mul_one,
+    smul_smul,
     neg_mul, neg_smul]
   rw [smul_add, smul_comm Complex.I (Real.cos _ * j), smul_comm Complex.I (Real.sin _),
     smul_comm Complex.I j]
@@ -151,18 +155,23 @@ variable {V α : Type*} [Fintype V] [DecidableEq V] [Fintype α] [DecidableEq α
 local notation "Sites" => (fun _ : V ↦ α)
 local notation "Mat" => Matrix (Config Sites) (Config Sites) ℂ
 
-/-- A unitary starting at the identity and generated almost everywhere by a
-single allowed positive-strength swap Hamiltonian. -/
-structure SwapControl (edge : V → V → ℝ → Prop) (T : ℝ) (U : ℝ → Mat) : Prop where
+/-- A Lipschitz path starting at the identity, generated almost everywhere by
+a single allowed edge at a time. The matrix at each edge is prescribed by S. -/
+structure EdgeControl (S : V → V → Mat) (edge : V → V → ℝ → Prop) (T : ℝ) (U : ℝ → Mat) :
+    Prop where
   /-- The path starts at the identity. -/
   start : U 0 = 1
   /-- The path is Lipschitz on the time interval. -/
   lip : ∃ K, LipschitzOnWith K U (Icc 0 T)
   /-- The path is unitary. -/
   unitary : ∀ t ∈ Icc 0 T, U t ∈ _root_.unitary Mat
-  /-- At almost every time the active Hamiltonian is a permitted swap. -/
+  /-- At almost every time there is one active allowed generator. -/
   generator : ∀ᵐ t, t ∈ Icc 0 T → ∃ x y j, edge x y j ∧ 0 < j ∧
-    HasDerivAt U (Complex.I • ((j • sitePermOp (Equiv.swap x y)) * U t)) t
+    HasDerivAt U (Complex.I • ((j • S x y) * U t)) t
+
+/-- A control that uses only the allowed positive-strength swap Hamiltonians. -/
+abbrev SwapControl (edge : V → V → ℝ → Prop) (T : ℝ) (U : ℝ → Mat) : Prop :=
+  EdgeControl (fun x y ↦ sitePermOp (Equiv.swap x y)) edge T U
 
 omit [Fintype α] in
 private theorem swap_hermitian (x y : V) :
@@ -170,25 +179,24 @@ private theorem swap_hermitian (x y : V) :
   change (sitePermOp _)ᴴ = _
   rw [conjTranspose_sitePermOp, Equiv.swap_inv]
 
-private theorem SwapControl.append {U : ℝ → Mat} (hU : SwapControl edge T U) (hT : 0 ≤ T)
-    {x y : V} (hxy : edge x y j) (hj : 0 < j) :
-    let t := T + Real.pi / 2 * j⁻¹
-    ∃ W : ℝ → Mat, SwapControl edge t W ∧
-      W t = (Complex.I • sitePermOp (Equiv.swap x y)) * U T := by
-  let S := sitePermOp (α := α) (Equiv.swap x y)
-  have hs : S.IsHermitian := swap_hermitian _ _
-  have hs' : S * S = 1 := by
-    rw [sitePermOp_mul, Equiv.swap_mul_self, sitePermOp_one]
-  let t := T + Real.pi / 2 * j⁻¹
-  let R (r : ℝ) := pulse S j (r - T) * U T - U T
+/-- Append one allowed pulse of arbitrary nonnegative duration. -/
+theorem EdgeControl.append {G : V → V → Mat} {U : ℝ → Mat}
+    (hU : EdgeControl G edge T U) (hT : 0 ≤ T)
+    {x y : V} (hxy : edge x y j) (hj : 0 < j)
+    (hs : (G x y).IsHermitian) (hs' : G x y * G x y = 1) {τ : ℝ} (hτ : 0 ≤ τ) :
+    ∃ W : ℝ → Mat, EdgeControl G edge (T + τ) W ∧
+      W (T + τ) = involutionPulse (G x y) j τ * U T := by
+  let S := G x y
+  let t := T + τ
+  let R (r : ℝ) := involutionPulse S j (r - T) * U T - U T
   let W (r : ℝ) := U (min r T) + R (max r T)
   have hTt : T ≤ t := le_add_of_nonneg_right (by positivity)
   have hleft {r : ℝ} (hr : r ≤ T) : W r = U r := by
     simp [W, R, min_eq_left hr, max_eq_right hr, pulse_zero]
-  have hright {r : ℝ} (hr : T ≤ r) : W r = pulse S j (r - T) * U T := by
+  have hright {r : ℝ} (hr : T ≤ r) : W r = involutionPulse S j (r - T) * U T := by
     simp [W, R, min_eq_right hr, max_eq_left hr]
   have hW : ∃ K, LipschitzOnWith K W (Icc 0 t) := by
-    have hR : ContDiff ℝ 1 R := by unfold R pulse; fun_prop
+    have hR : ContDiff ℝ 1 R := by unfold R involutionPulse; fun_prop
     obtain ⟨K, hk⟩ := hU.lip
     obtain ⟨L, hl'⟩ := hR.contDiffOn.exists_lipschitzOnWith one_ne_zero (convex_Icc T t)
       isCompact_Icc
@@ -205,7 +213,7 @@ private theorem SwapControl.append {U : ℝ → Mat} (hU : SwapControl edge T U)
       · rw [hleft h]
         exact hU.unitary _ ⟨hr.1, h⟩
       rw [hright h]
-      exact mul_mem (pulse_unitary hs hs' _ _) (hU.unitary _ ⟨hT, le_rfl⟩)
+      exact mul_mem (involutionPulse_mem_unitary hs hs' _ _) (hU.unitary _ ⟨hT, le_rfl⟩)
     · have hn : ∀ᵐ r : ℝ, r ≠ T := by
         rw [ae_iff]
         simp
@@ -224,10 +232,11 @@ private theorem SwapControl.append {U : ℝ → Mat} (hU : SwapControl edge T U)
       exact hd.congr_of_eventuallyEq
         ((lt_mem_nhds h).mono fun _ hu ↦ hright (le_of_lt hu))
   · change W t = _
-    rw [hright hTt, show t - T = Real.pi / 2 * j⁻¹ by unfold t; ring, pulse_end _ hj]
+    rw [hright hTt, show t - T = τ by unfold t; ring]
 
-private theorem SwapControl.zero (edge : V → V → ℝ → Prop) :
-    SwapControl edge 0 (fun _ ↦ (1 : Mat)) := by
+/-- The constant identity control has zero duration. -/
+theorem EdgeControl.zero (G : V → V → Mat) (edge : V → V → ℝ → Prop) :
+    EdgeControl G edge 0 (fun _ ↦ (1 : Mat)) := by
   refine ⟨rfl, ⟨0, (LipschitzWith.const _).lipschitzOnWith⟩, fun _ _ ↦ one_mem _, ?_⟩
   have hn : ∀ᵐ r : ℝ, r ≠ 0 := by rw [ae_iff]; simp
   filter_upwards [hn] with r hr hrt
@@ -258,39 +267,39 @@ theorem SwapRoute.exists_control (h : SwapRoute edge x y T) :
     ∃ U : ℝ → Mat, SwapControl edge T U ∧
       ∀ A : Matrix α α ℂ, evolve U (placeAt x A) T = placeAt y A := by
   induction h with
-  | nil => exact ⟨_, SwapControl.zero _, fun A ↦ by simp [evolve]⟩
+  | nil => exact ⟨_, EdgeControl.zero _ _, fun A ↦ by simp [evolve]⟩
   | step h he hp ih =>
     obtain ⟨U, hu, ha⟩ := ih
-    obtain ⟨W, hw, hwe⟩ := hu.append h.nonneg he hp
+    obtain ⟨W, hw, hwe⟩ := hu.append h.nonneg he hp (swap_hermitian _ _)
+      (by rw [sitePermOp_mul, Equiv.swap_mul_self, sitePermOp_one])
+      (show 0 ≤ Real.pi / 2 * _⁻¹ from mul_nonneg (by positivity) (inv_pos.mpr hp).le)
     refine ⟨W, hw, fun A ↦ ?_⟩
     unfold evolve
-    rw [hwe]
+    rw [hwe, pulse_end _ hp]
     exact swap_step _ _ _ _ _ (ha A)
 
-private theorem swap_bond (x y : V) (hJ : ∀ i, 0 ≤ J i) (hj : 0 < j)
+private theorem edge_bond (x y : V) (hJ : ∀ i, 0 ≤ J i) (hj : 0 < j)
     (hxy : p x = p y ∨ (p y = p x + 1 ∧ j ≤ J (p y)) ∨
-      (p x = p y + 1 ∧ j ≤ J (p x))) (c : ℕ) :
-    HasBond p c (J c) (j • sitePermOp (α := α) (Equiv.swap x y)) := by
-  let S := sitePermOp (α := α) (Equiv.swap x y)
+      (p x = p y + 1 ∧ j ≤ J (p x))) {S : Mat} (hs : S.IsHermitian)
+    (hsu : S ∈ unitary Mat) (hsm : S ∈ supportedOperators Sites {x, y}) (c : ℕ) :
+    HasBond p c (J c) (j • S) := by
   let H := j • S
   have hH : H ∈ supportedOperators Sites {x, y} := by
     unfold H
     rw [← Complex.coe_smul]
-    refine SMulMemClass.smul_mem _ (sitePermOp_mem_supportedOperators fun z hz ↦ ?_)
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hz
-    exact Equiv.swap_apply_of_ne_of_ne hz.1 hz.2
+    exact SMulMemClass.smul_mem _ hsm
   have hzero : ‖(0 : Mat)‖ ≤ J c := by simpa using hJ c
   by_cases hl : p x < c ∧ p y < c
   · refine ⟨H, 0, 0, supportedOperators_mono ?_ hH, zero_mem _, zero_mem _, zero_mem _,
-      isHermitian_zero, hzero, by simp [H, S]⟩
+      isHermitian_zero, hzero, by simp [H]⟩
     simpa [Finset.insert_subset_iff, Finset.singleton_subset_iff, left] using hl
   by_cases hr : c ≤ p x ∧ c ≤ p y
   · refine ⟨0, H, 0, zero_mem _, supportedOperators_mono ?_ hH, zero_mem _, zero_mem _,
-      isHermitian_zero, hzero, by simp [H, S]⟩
+      isHermitian_zero, hzero, by simp [H]⟩
     simpa [Finset.insert_subset_iff, Finset.singleton_subset_iff, left] using hr
   refine ⟨0, 0, H, zero_mem _, zero_mem _, supportedOperators_mono ?_ hH,
-    supportedOperators_mono ?_ hH, (swap_hermitian _ _).smul (IsSelfAdjoint.all _), ?_,
-    by simp [H, S]⟩
+    supportedOperators_mono ?_ hH, hs.smul (IsSelfAdjoint.all _), ?_,
+    by simp [H]⟩
   · simp [Finset.insert_subset_iff, Finset.singleton_subset_iff, left]
     omega
   · simp [Finset.insert_subset_iff, Finset.singleton_subset_iff, left]
@@ -302,7 +311,26 @@ private theorem swap_bond (x y : V) (hJ : ∀ i, 0 ≤ J i) (hj : 0 < j)
     · rwa [show c = p x by omega]
   rw [show H = j • S from rfl, norm_smul, Real.norm_of_nonneg hj.le]
   exact le_trans (mul_le_of_le_one_right hj.le
-    (CStarRing.norm_le_one_of_mem_unitary (sitePermOp_mem_unitary _))) hjc
+    (CStarRing.norm_le_one_of_mem_unitary hsu)) hjc
+
+/-- An edge control respecting the cut capacities is an admissible evolution.
+Only active generators need to be supported on their two endpoints. -/
+theorem EdgeControl.isEvolution {G : V → V → Mat} {U : ℝ → Mat}
+    (h : EdgeControl G edge T U)
+    (ht : 0 ≤ T) (hJ : ∀ i, 0 ≤ J i)
+    (hedge : ∀ x y j, edge x y j → p x = p y ∨ (p y = p x + 1 ∧ j ≤ J (p y)) ∨
+      (p x = p y + 1 ∧ j ≤ J (p x)))
+    (hgate : ∀ x y j, edge x y j → (G x y).IsHermitian ∧ G x y ∈ _root_.unitary Mat ∧
+      G x y ∈ supportedOperators Sites {x, y}) :
+    IsEvolution p J T U := by
+  obtain ⟨K, hk⟩ := h.lip
+  refine ⟨LipschitzOnWith.absolutelyContinuousOnInterval (K := K) ?_, h.unitary, ?_⟩
+  · rwa [uIcc_of_le ht]
+  filter_upwards [h.generator] with t ht' hmem
+  obtain ⟨u, v, k, he, hp, hd⟩ := ht' hmem
+  obtain ⟨hs, hsu, hsm⟩ := hgate u v k he
+  exact ⟨k • G u v, hs.smul (IsSelfAdjoint.all _), hd,
+    fun c _ ↦ edge_bond u v hJ hp (hedge _ _ _ he) hs hsu hsm c⟩
 
 /-- Swaps within columns and across adjacent columns give an admissible evolution
 when each horizontal strength is bounded by the prescribed capacity of its cut. -/
@@ -311,13 +339,11 @@ theorem SwapControl.isEvolution {U : ℝ → Mat} (h : SwapControl edge T U)
     (hedge : ∀ x y j, edge x y j → p x = p y ∨ (p y = p x + 1 ∧ j ≤ J (p y)) ∨
       (p x = p y + 1 ∧ j ≤ J (p x))) :
     IsEvolution p J T U := by
-  obtain ⟨K, hk⟩ := h.lip
-  refine ⟨LipschitzOnWith.absolutelyContinuousOnInterval (K := K) ?_, h.unitary, ?_⟩
-  · rwa [uIcc_of_le ht]
-  filter_upwards [h.generator] with t ht' hmem
-  obtain ⟨u, v, k, he, hp, hd⟩ := ht' hmem
-  exact ⟨k • sitePermOp (Equiv.swap u v), (swap_hermitian _ _).smul (IsSelfAdjoint.all _),
-    hd, fun c _ ↦ swap_bond u v hJ hp (hedge _ _ _ he) c⟩
+  refine EdgeControl.isEvolution h ht hJ hedge (fun x y _ _ ↦
+    ⟨swap_hermitian _ _, sitePermOp_mem_unitary _, ?_⟩)
+  refine sitePermOp_mem_supportedOperators fun z hz ↦ ?_
+  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hz
+  exact Equiv.swap_apply_of_ne_of_ne hz.1 hz.2
 
 /-- Time taken by successive nearest-neighbour swaps from column `a` to column `b`. -/
 noncomputable def swapTime (J : ℕ → ℝ) (a b : ℕ) : ℝ :=
@@ -365,13 +391,17 @@ theorem exists_state_transfer (v : ℕ → V) (hab : a ≤ b)
   exact ⟨U, hU.isEvolution (swapTime_nonneg hJ) hJ
     (fun _ _ _ h ↦ Or.inr (Or.inl ⟨h.1, h.2.le⟩)), hU.start, he⟩
 
-private theorem anticommuting_paulis :
+/-- A pair of anticommuting Hermitian qubit unitaries. -/
+theorem anticommuting_paulis :
     ∃ A B : Matrix (Fin 2) (Fin 2) ℂ, A ∈ unitaryGroup (Fin 2) ℂ ∧
-      B ∈ unitaryGroup (Fin 2) ℂ ∧ B * A = -(A * B) := by
+      B ∈ unitaryGroup (Fin 2) ℂ ∧ B * A = -(A * B) ∧ A.IsHermitian ∧ B.IsHermitian := by
   refine ⟨!![0, 1; 1, 0], !![1, 0; 0, -1], mem_unitaryGroup_iff.mpr ?_,
-    mem_unitaryGroup_iff.mpr ?_, ?_⟩ <;>
-    ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_eq_conjTranspose]
+    mem_unitaryGroup_iff.mpr ?_, ?_, ?_, ?_⟩ <;>
+    try unfold Matrix.IsHermitian
+  all_goals
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_eq_conjTranspose]
 
 local notation "Qubit" => (fun _ : V ↦ Fin 2)
 local notation "QMat" => Matrix (Config Qubit) (Config Qubit) ℂ
@@ -383,7 +413,7 @@ theorem SwapRoute.exists_maximal_signal (h : SwapRoute edge x y T) :
       A ∈ supportedOperators Qubit {x} ∧ B ∈ supportedOperators Qubit {y} ∧
       ‖A‖ = 1 ∧ ‖B‖ = 1 ∧ ‖evolve U A T * B - B * evolve U A T‖ = 2 := by
   obtain ⟨U, hU, hu⟩ := h.exists_control (α := Fin 2)
-  obtain ⟨A, B, hA, hB, hab'⟩ := anticommuting_paulis
+  obtain ⟨A, B, hA, hB, hab', _, _⟩ := anticommuting_paulis
   have hp (z : V) {P : Matrix (Fin 2) (Fin 2) ℂ} (hh : P ∈ unitaryGroup (Fin 2) ℂ) :
       placeAt (X := Qubit) z P ∈ unitary QMat :=
     placeAt_mem_unitaryGroup hh

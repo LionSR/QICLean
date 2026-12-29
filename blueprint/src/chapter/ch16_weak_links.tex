@@ -235,17 +235,43 @@ the comparison.
 
 \begin{definition}[Allowed routes and controls]
     \label{def:weak_link_route}
-    \lean{ManyBody.WeakLink.SwapRoute, ManyBody.WeakLink.SwapControl}
+    \lean{ManyBody.WeakLink.SwapRoute, ManyBody.WeakLink.EdgeControl,
+        ManyBody.WeakLink.SwapControl, ManyBody.WeakLink.involutionPulse}
     \leanok
     \uses{def:sites_place_at}
     Let $E(x,y,j)$ specify which pairs of sites and strengths are allowed.
     A route of duration $T$ is a finite path along edges of positive strength,
     with duration the sum of the times $\pi/(2j)$ of its steps. The empty
-    path takes time zero. On identical finite site spaces a swap control is
-    a Lipschitz unitary path on $[0,T]$ starting at the identity and satisfying
-    $U'=\mathrm i j S_{xy}U$ for some allowed edge with $j>0$ at almost
-    every time. Here $S_{xy}$ exchanges the two sites.
+    path takes time zero. On identical finite site spaces fix matrices $S_{xy}$.
+    An edge control is a Lipschitz unitary path on $[0,T]$ starting at the
+    identity and satisfying $U'=\mathrm i j S_{xy}U$ for some allowed edge
+    with $j>0$ at almost every time. A swap control uses the operator
+    exchanging the two sites. Write
+    $P(S,j,t)=\cos(jt)1+\mathrm i\sin(jt)S$.
 \end{definition}
+
+\begin{lemma}[Pulses on single edges]
+    \label{lem:weak_link_pulse}
+    \lean{ManyBody.WeakLink.involutionPulse_mem_unitary,
+        ManyBody.WeakLink.EdgeControl.zero, ManyBody.WeakLink.EdgeControl.append,
+        ManyBody.WeakLink.EdgeControl.isEvolution}
+    \leanok
+    \uses{def:weak_link_route, def:weak_link_evolution}
+    The identity gives a control of duration zero. For a Hermitian involution $S$,
+    $P(S,j,t)$ is unitary. For $S=S_{xy}$ and $E(x,y,j)$ with $j>0$, a pulse
+    of any duration $\tau\geq 0$ can be appended to a control of duration
+    $T\geq 0$, giving endpoint $P(S,j,\tau)U(T)$. If all allowed $S_{xy}$
+    are Hermitian unitaries supported on $\{x,y\}$ and every allowed edge
+    stays within a column or crosses one cut $i$ with $j\leq J_i$, every
+    control of nonnegative duration satisfies the nonnegative bond bounds.
+\end{lemma}
+\begin{proof}\leanok
+    Multiplication by the adjoint gives $\cos^2(jt)+\sin^2(jt)=1$.
+    The pulse begins at the identity and has derivative $\mathrm i j S P$.
+    Joining two Lipschitz paths at a common endpoint preserves Lipschitz
+    continuity. At each cut the active generator lies on one side or has
+    norm $j$ and acts on the two adjacent columns.
+\end{proof}
 
 \begin{lemma}[Composition of routes]
     \label{lem:weak_link_route}
@@ -269,18 +295,19 @@ the comparison.
     \label{thm:weak_link_route}
     \lean{ManyBody.WeakLink.SwapRoute.exists_control,
         ManyBody.WeakLink.SwapRoute.exists_maximal_signal,
-        ManyBody.WeakLink.SwapControl.isEvolution}
+        ManyBody.WeakLink.anticommuting_paulis, ManyBody.WeakLink.SwapControl.isEvolution}
     \leanok
     \uses{def:weak_link_route, def:weak_link_evolution}
     Each route from $x$ to $y$ of duration $T$ admits a swap control
     transporting the full one-site algebra from $x$ to $y$ in time $T$.
-    With qubits the endpoint observables can give a commutator of norm two
+    There exist anticommuting Hermitian unitary qubit matrices. With qubits
+    the endpoint observables can give a commutator of norm two
     for unit input norms. If every allowed edge stays in a column or crosses
     one cut $i$ with $j\leq J_i$, all swap controls of nonnegative duration
     satisfy the prescribed bond bounds.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:sites-local-permutation, lem:sites_place_along_permutation,
+    \uses{lem:weak_link_pulse, thm:sites-local-permutation, lem:sites_place_along_permutation,
         lem:sites_place_at_product}
     Since $S_{xy}^\dagger=S_{xy}$ and $S_{xy}^2=1$, the pulse
     $\cos(jt)1+\mathrm i\sin(jt)S_{xy}$ is unitary and ends at
