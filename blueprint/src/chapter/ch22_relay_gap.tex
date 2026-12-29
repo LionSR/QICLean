@@ -683,3 +683,47 @@ measurement record.
     same rescaling as in Theorem~\ref{thm:relay_all_loans}, then the
     last assertion of Lemma~\ref{lem:relay_volume}.
 \end{proof}
+
+\begin{corollary}[Independent pure loans]
+    \label{cor:relay_independent}
+    \lean{QuantumInfo.Repeater.Borrowed.Weights,
+        QuantumInfo.Repeater.Borrowed.Weights.tensor,
+        QuantumInfo.Repeater.Borrowed.Weights.flat,
+        QuantumInfo.Repeater.Borrowed.Weights.gate,
+        QuantumInfo.Repeater.Borrowed.Weights.gate_invertible,
+        QuantumInfo.Repeater.Borrowed.Weights.start_trace,
+        QuantumInfo.Repeater.Borrowed.Weights.target_trace,
+        QuantumCircuit.TwoRelay.Experiment.PureLoans,
+        QuantumCircuit.TwoRelay.Experiment.PureLoans.joint,
+        QuantumCircuit.TwoRelay.Experiment.PureLoans.groupT,
+        QuantumCircuit.TwoRelay.Experiment.PureLoans.groupS,
+        QuantumCircuit.TwoRelay.Experiment.PureLoans.bond,
+        QuantumCircuit.TwoRelay.Experiment.PureLoans.bond_norm,
+        QuantumCircuit.TwoRelay.Experiment.PureLoans.experiment,
+        QuantumCircuit.TwoRelay.Experiment.PureLoans.states,
+        QuantumCircuit.TwoRelay.Experiment.PureLoans.success_event}
+    \uses{thm:relay_filtered}
+    \leanok
+    Borrow an arbitrary pure pair on every link. Work in Schmidt
+    bases on the five links incident on the terminals and take
+    the loan sizes to be the Schmidt ranks. For any subset of
+    complete records of a finite-round protocol, if its output
+    conditioned on success is the full terminal pair and all
+    six original pure loans, its probability obeys the bound of
+    Theorem~\ref{thm:relay_filtered}.
+\end{corollary}
+\begin{proof}
+    \uses{def:relay_filtered, thm:relay_filtered, lem:relay_product_event}
+    \leanok
+    On a loan of rank $s$ with amplitudes $\lambda_i$, multiply
+    each flat amplitude by $\sqrt{s}\lambda_i$. Implement this
+    diagonal filter on its terminal end, using the receiver for
+    the direct pair. Each squared weight has mean one and the
+    weights on distinct links multiply. Thus the filtered input
+    and return both have trace one. On the central link tensor
+    the maximally entangled input of size $r$ with the normalized
+    coefficient matrix of the loan. The two terminal dimensions
+    agree with the corresponding output dimensions after separating
+    the loan registers. Apply Theorem~\ref{thm:relay_filtered}
+    to the selected product records.
+\end{proof}

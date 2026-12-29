@@ -312,4 +312,126 @@ theorem filtered_witness {t : ℝ} (p : Fin N ≃ Row Z H K G) (q : Fin N ≃ (V
 
 end Filters
 
+/-- Relative amplitudes on the Schmidt support of a pair. The mean
+of the squared moduli is one, so multiplying flat amplitudes by
+these factors leaves the pair normalized. -/
+structure Weights (A : Type) [Fintype A] where
+  amp : A → ℂ
+  full : ∀ a, amp a ≠ 0
+  energy : ∑ a, Complex.normSq (amp a) = Fintype.card A
+
+namespace Weights
+
+variable {A B : Type} [Fintype A] [Fintype B]
+
+/-- Independent pairs give product amplitudes. -/
+def tensor (a : Weights A) (b : Weights B) : Weights (A × B) where
+  amp i := a.amp i.1 * b.amp i.2
+  full i := mul_ne_zero (a.full _) (b.full _)
+  energy := by
+    simp only [Fintype.sum_prod_type, Complex.normSq_mul, ← Finset.mul_sum, ← Finset.sum_mul,
+      a.energy, b.energy, Fintype.card_prod, Nat.cast_mul]
+
+/-- Flat amplitudes. -/
+def flat (A : Type) [Fintype A] : Weights A where
+  amp _ := 1
+  full _ := one_ne_zero
+  energy := by simp
+
+/-- A diagonal filter on two borrowed registers, leaving the
+message alphabet untouched. -/
+def gate (a : Weights A) (b : Weights B) (Z : Type)
+    [DecidableEq Z] [DecidableEq A] [DecidableEq B] :
+    Matrix ((Z × A) × B) ((Z × A) × B) ℂ :=
+  diagonal fun i ↦ a.amp i.1.2 * b.amp i.2
+
+theorem gate_invertible (a : Weights A) (b : Weights B) (Z : Type) [Fintype Z]
+    [DecidableEq Z] [DecidableEq A] [DecidableEq B] :
+    ∃ R, R * a.gate b Z = 1 := by
+  refine ⟨diagonal fun i : (Z × A) × B ↦ (a.amp i.1.2 * b.amp i.2)⁻¹, ?_⟩
+  rw [gate, diagonal_mul_diagonal]
+  simp only [inv_mul_cancel₀ (mul_ne_zero (a.full _) (b.full _)), diagonal_one]
+
+private theorem trace_gate {X : Type} [DecidableEq A] [DecidableEq B]
+    [Fintype X] [DecidableEq X] (u : A → ℂ) (v : B → ℂ)
+    (x : (A × B) × X → ℂ) (d : ℂ) :
+    (filtered (diagonal u) (diagonal v) (d • vecMulVec x (star x))).trace =
+      d * (star x ⬝ᵥ fun i ↦ (Complex.normSq (u i.1.1 * v i.1.2) : ℂ) * x i) := by
+  rw [filtered]
+  dsimp only
+  rw [Matrix.mul_smul, Matrix.smul_mul, mul_vecMulVec_mul_conjTranspose,
+    trace_smul, smul_eq_mul, trace_vecMulVec]
+  rw [← diagonal_one (n := X), diagonal_kronecker_diagonal, diagonal_kronecker_diagonal]
+  apply congrArg (d * ·)
+  refine sum_congr rfl fun i _ ↦ ?_
+  simp only [Pi.star_apply, mulVec_diagonal, mul_one, star_mul, ← Complex.mul_conj,
+    Complex.star_def]
+  rw [map_mul]
+  ac_rfl
+
+private theorem pulled (a : V ≃ Z × K) [Fintype V] [Finite Z] [Fintype K]
+    (u : Weights K) :
+    ∑ x, Complex.normSq (u.amp (a x).2) = Fintype.card V := by
+  let _ := Fintype.ofFinite Z
+  rw [a.sum_comp (fun i ↦ Complex.normSq (u.amp i.2)), Fintype.sum_prod_type,
+    Fintype.card_congr a, Fintype.card_prod]
+  simp [u.energy]
+
+variable [Fintype H] [Fintype K] [Fintype G] [Fintype Z]
+  [DecidableEq H] [DecidableEq K] [DecidableEq G] [DecidableEq Z]
+  (u : Weights K) (v : Weights H) (g : Weights G)
+
+omit [Fintype Z] in
+/-- Applying the filters to the four incoming arms and the
+direct link preserves unit trace. The first two identifications
+split off the message alphabet at each terminal. -/
+theorem start_trace [Finite Z] [Fintype U] [Fintype V] [DecidableEq U] [DecidableEq V]
+    [Nonempty U] [Nonempty V] [Nonempty G] (a : V ≃ Z × K) (b : U ≃ Z × H) :
+    (filtered ((u.gate g Z).submatrix (a.prodCongr (.refl G)) (a.prodCongr (.refl G)))
+      ((v.gate (flat G) Z).submatrix (b.prodCongr (.refl G)) (b.prodCongr (.refl G)))
+      (density start)).trace = 1 := by
+  rw [gate, gate, submatrix_diagonal_equiv, submatrix_diagonal_equiv, density,
+    trace_gate, read_packet]
+  simp only [packet_at start.injective, mul_one, ← Complex.ofReal_sum]
+  simp only [Function.comp_apply, start, flat, Function.Embedding.coeFn_mk, mul_one,
+    Equiv.prodCongr_apply, Prod.map_apply, Equiv.refl_apply]
+  suffices (∑ i : V × U × G,
+      Complex.normSq (u.amp (a i.1).2 * g.amp i.2.2 * v.amp (b i.2.1).2)) =
+      Fintype.card (V × U × G) by
+    rw [this, Complex.ofReal_natCast, inv_mul_cancel₀ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)]
+  simp only [Fintype.sum_prod_type, Complex.normSq_mul, ← Finset.sum_mul, ← Finset.mul_sum,
+    g.energy, pulled a u, pulled b v, Fintype.card_prod, Nat.cast_mul]
+  ring
+
+private theorem wave_sum [Fintype F] (P : Matrix F F ℂ)
+    (f : Output Z H K G F → ℂ) :
+    (star (wave P) ⬝ᵥ fun i ↦ f i * wave P i) =
+      ∑ i, ∑ j, (Complex.normSq (P i j) : ℂ) * ∑ a, f (view ((i,j),a,a)) := by
+  rw [dotProduct, ← (view (Z := Z) (H := H) (K := K) (G := G) (F := F)).sum_comp,
+    Fintype.sum_prod_type, Fintype.sum_prod_type]
+  refine sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ ?_
+  rw [Fintype.sum_prod_type, Finset.mul_sum]
+  refine sum_congr rfl fun a _ ↦ ?_
+  simp only [Pi.star_apply, wave, Equiv.symm_apply_apply, star_ite, star_zero, mul_ite,
+    mul_zero, ite_mul, zero_mul, sum_ite_eq, mem_univ, ↓reduceIte,
+    ← Complex.mul_conj, Complex.star_def]
+  ac_rfl
+
+/-- The terminal pair and the returned pure loans have unit trace. -/
+theorem target_trace [Fintype F] [DecidableEq F] [Nonempty Z] [Nonempty H] [Nonempty K]
+    [Nonempty G] {P : Matrix F F ℂ} (hP : ∑ i, ∑ j, Complex.normSq (P i j) = 1) :
+    (filtered (u.gate g Z) (v.gate (flat G) Z) (projector P)).trace = 1 := by
+  rw [gate, gate, projector, trace_gate, wave_sum]
+  simp only [view, flip, Equiv.coe_fn_mk, flat, mul_one]
+  rw [← Complex.ofReal_sum]
+  simp only [Row, Fintype.sum_prod_type, Complex.normSq_mul, ← Finset.mul_sum, ← Finset.sum_mul,
+    g.energy, v.energy, u.energy, sum_const, card_univ, nsmul_eq_mul,
+    Fintype.card_prod, Nat.cast_mul]
+  push_cast
+  field_simp
+  ring_nf
+  simp only [← Complex.ofReal_sum, hP, Complex.ofReal_one]
+
+end Weights
+
 end QuantumInfo.Repeater.Borrowed

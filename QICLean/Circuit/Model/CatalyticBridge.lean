@@ -578,6 +578,110 @@ theorem qubit_success {k : ℕ} (hk : 0 < k) (hm : p.m.val = 3 * k) (hn : p.n.va
 
 end Filtered
 
+/-- Arbitrary independent pure pairs on the five peripheral
+links in Schmidt bases, and an arbitrary full-rank pure central
+pair. All dimensions refer to the respective Schmidt supports. -/
+structure PureLoans where
+  a : Weights p.A
+  b : Weights p.B
+  c : Weights p.C
+  e : Weights p.E
+  g : Weights p.G
+  L : Matrix p.F p.F ℂ
+  normalized : ∑ i, ∑ j, Complex.normSq (L i j) = 1
+  full : L.rank = Fintype.card p.F
+
+namespace PureLoans
+
+/-- Combine the two bridge registers separately at each relay. -/
+def joint : Terminal.Pair p.r × (p.F × p.F) ≃ Terminal.Pair p.center :=
+  (Equiv.prodProdProdComm _ _ _ _).trans (finProdFinEquiv.prodCongr finProdFinEquiv)
+
+/-- Separate the two loan registers at the receiver. -/
+def groupT : p.V ≃ p.Z × p.K :=
+  (Equiv.prodProdProdComm _ _ _ _).trans
+    ((finProdFinEquiv.trans (finCongr p.balanced.symm)).prodCongr (.refl _))
+
+/-- Separate the two loan registers at the source. -/
+def groupS : p.U ≃ p.Z × p.H :=
+  (Equiv.prodProdProdComm _ _ _ _).trans (finProdFinEquiv.prodCongr (.refl _))
+
+variable {p} (x : p.PureLoans)
+
+/-- The original maximally entangled bridge pair tensored with
+the central loan. -/
+def bond (i : Terminal.Pair p.center) : ℂ :=
+  omegaVec p.r ((joint p).symm i).1 *
+    x.L ((joint p).symm i).2.1 ((joint p).symm i).2.2
+
+theorem bond_norm : star x.bond ⬝ᵥ x.bond = 1 := by
+  have hc : ∑ ij : p.F × p.F, star (x.L ij.1 ij.2) * x.L ij.1 ij.2 = 1 := by
+    rw [Fintype.sum_prod_type]
+    simp only [Complex.star_def, mul_comm (starRingEnd ℂ _), Complex.mul_conj,
+      ← Complex.ofReal_sum, x.normalized, Complex.ofReal_one]
+  rw [dotProduct, ← (joint p).sum_comp, Fintype.sum_prod_type]
+  refine Eq.trans (b := (star (omegaVec p.r) ⬝ᵥ omegaVec p.r) *
+    (∑ ij : p.F × p.F, star (x.L ij.1 ij.2) * x.L ij.1 ij.2)) ?_ ?_
+  · rw [dotProduct, Finset.sum_mul]
+    refine sum_congr rfl fun i _ ↦ ?_
+    rw [Finset.mul_sum]
+    refine sum_congr rfl fun j _ ↦ ?_
+    simp only [Pi.star_apply, bond, Equiv.symm_apply_apply, star_mul]
+    ac_rfl
+  rw [hc, mul_one, star_omegaVec, omegaVec_dotProduct_self p.r.pos]
+
+/-- Give the new and the returned pairs the same amplitudes.
+Each filter acts on precisely one end of each peripheral loan. -/
+def experiment : p.Filtered where
+  a := (groupT p).prodCongr (.refl _)
+  b := (groupS p).prodCongr (.refl _)
+  P := (x.c.tensor x.e).gate x.g p.Z
+  Q := (x.a.tensor x.b).gate (Weights.flat p.G) p.Z
+  hP := Weights.gate_invertible _ _ _
+  hQ := Weights.gate_invertible _ _ _
+  w := x.bond
+  hw := x.bond_norm
+  C := x.L
+  hc := x.normalized
+  hC := x.full
+
+/-- The scale in `Filtered.success_le` is the actual probability
+of returning the six loans together with the terminal pair. -/
+theorem states :
+    x.experiment.input.PosSemidef ∧ x.experiment.input.trace = 1 ∧
+    x.experiment.target.PosSemidef ∧ x.experiment.target.trace = 1 := by
+  let _ : Nonempty p.Z := ⟨⟨0, Nat.mul_pos p.m.pos p.n.pos⟩⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact ((density_pos _).mul_mul_conjTranspose_same _).mul_mul_conjTranspose_same _
+  · rw [Filtered.input]
+    dsimp only
+    rw [trace_mul_comm _ (Bridge.attach p.arrange _)ᴴ, ← Matrix.mul_assoc,
+      Bridge.attach_isometry p.arrange x.experiment.hw, Matrix.one_mul]
+    exact Weights.start_trace (x.c.tensor x.e) (x.a.tensor x.b) x.g (groupT p) (groupS p)
+  · apply Matrix.PosSemidef.submatrix
+    apply Matrix.PosSemidef.mul_mul_conjTranspose_same
+    apply (posSemidef_vecMulVec_self_star _).smul
+    exact inv_nonneg.mpr (Nat.cast_nonneg _)
+  rw [Filtered.target, trace_submatrix_equiv]
+  exact Weights.target_trace (x.c.tensor x.e) (x.a.tensor x.b) x.g x.normalized
+
+/-- Select an arbitrary subset of the full adaptive records. On
+that event require the exact terminal pair and all the loans, with
+total probability `t`. The other branches may consume the loans. -/
+theorem success_event {α β : ℕ} (ha : 0 < α)
+    (hl : (p.r.val - 1) * p.l.val + α ≤ p.m.val)
+    (hh : p.h.val + β ≤ p.r.val * p.n.val)
+    (c : Circuit (Geometry.sites Party) KrausGate p.before (p.after p.D))
+    (hc : c.Forall KrausGate.ev KrausFamily.IsTP) (S : Finset c.Index) {t : ℝ}
+    (h : ∑ i ∈ S, c.kraus KrausGate.ev i * x.experiment.input * (c.kraus KrausGate.ev i)ᴴ =
+      (t : ℂ) • x.experiment.target) :
+    t ≤ Bridge.coefficient p.D p.r α β := by
+  apply x.experiment.success_le ha hl hh
+  rw [← h]
+  exact subset_closure (c.selected_mem_productEvents hc S _)
+
+end PureLoans
+
 end Experiment
 
 end QuantumCircuit.TwoRelay

@@ -254,7 +254,12 @@ The theorem itself allows unnormalized $\sigma,\tau$. When they have
 the same nonzero trace, $t$ is the success probability on the
 normalized states.
 
-For the pair interpretation, use Schmidt bases and omit zero weights
+For the physical circuit specialization see
+`QuantumCircuit.TwoRelay.Experiment.PureLoans.states` and
+`PureLoans.success_event` in the same module. The first verifies
+unit trace and positivity on both sides, and the second works
+directly on a subset of complete circuit records.
+Use Schmidt bases and omit zero weights
 by choosing the loan sizes to be the Schmidt ranks. Use
 $\Omega_r$ in ket form tensored with the pair $L$ on the central
 input. Separate each terminal's new alphabet of dimension $D$ from
