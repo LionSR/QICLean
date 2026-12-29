@@ -73,11 +73,16 @@ public import QICLean.Algebra.DimensionFlow.Cuts
 public import QICLean.Algebra.DimensionFlow.Feedback
 public import QICLean.Algebra.DimensionFlow.Multipliers
 public import QICLean.Algebra.DimensionFlow.OrderedRegisters
+public import QICLean.Algebra.DimensionFlow.Ports
 public import QICLean.Algebra.DimensionFlow.Powers
 public import QICLean.Algebra.DimensionFlow.Route
 public import QICLean.Algebra.DimensionFlow.Saturation
 public import QICLean.Algebra.DimensionFlow.Scaling
 public import QICLean.Algebra.DimensionFlow.Sectors
+public import QICLean.Algebra.DimensionFlow.Support
+public import QICLean.Algebra.DimensionFlow.Tensor
+public import QICLean.Algebra.DimensionFlow.TensorCut
+public import QICLean.Algebra.DimensionFlow.Uniform
 public import QICLean.Algebra.DimensionFlow.UnitFlow
 public import QICLean.Algebra.Hermitian.BinaryProjectionFamily
 public import QICLean.Algebra.Hermitian.CornerCompression

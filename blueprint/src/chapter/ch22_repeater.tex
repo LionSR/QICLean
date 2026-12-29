@@ -581,3 +581,110 @@ internal wires even in the presence of cycles.
     dimension is $kd_e$. Otherwise multiply the cost by $q_e$ and
     bound it by $p_e k+k\le d_eq_e k$.
 \end{proof}
+
+\begin{theorem}[Permutation support for all large multipliers]
+    \label{thm:dimension_multiplier_permutation}
+    \lean{DimensionFlow.Labels, DimensionFlow.Entries, DimensionFlow.Incident,
+      DimensionFlow.Permutes, DimensionFlow.Balanced.gate,
+      DimensionFlow.Balanced.vertices, DimensionFlow.Partition.edges,
+      DimensionFlow.Partition.update, DimensionFlow.Partition.tracks,
+      DimensionFlow.Partition.permutation, DimensionFlow.Partition.exists_test,
+      DimensionFlow.Partition.cross_iff, DimensionFlow.Partition.test,
+      DimensionFlow.Partition.incident, DimensionFlow.Partition.test_iff,
+      DimensionFlow.Partition.permutes, DimensionFlow.eventually_permutes}
+    \uses{lem:dimension_multiplier}
+    \leanok
+    Under the hypotheses of Lemma~\ref{lem:dimension_multiplier},
+    for every sufficiently large $k$ assign one predicate to each
+    vertex, depending only on its input, output and incident edge
+    indices. A pair of external configurations admits a satisfying
+    assignment of all edge indices exactly when it belongs to the
+    graph of a permutation.
+\end{theorem}
+\begin{proof}
+    \uses{lem:dimension_multiplier, lem:dimension_sectors,
+      lem:dimension_multiplier_split}
+    \leanok
+    At a vertex, apply the factor regrouping given by multiplicative
+    balance, and independently match the slots given by degree balance.
+    Apply the single-bond exchanges on the active edges, and use a
+    pair of constant indices on each remaining edge. The full update
+    preserves the local matching of summand indices. Hence its feedback
+    relation is a permutation by Lemma~\ref{lem:dimension_sectors}.
+    To obtain local predicates, replace each exchange by its two
+    endpoint tests and hide the local input and output port values.
+    Grouping all their witnesses by vertex and then by edge recovers
+    exactly the feedback equation.
+\end{proof}
+
+\begin{corollary}[Full rank from zero-one tensors]
+    \label{cor:dimension_multiplier_rank}
+    \lean{DimensionFlow.contract, DimensionFlow.FullRank,
+      DimensionFlow.indicator, DimensionFlow.Incident.indicator,
+      DimensionFlow.contract_indicator, DimensionFlow.contract_ne_zero,
+      DimensionFlow.rank_of_support, DimensionFlow.Permutes.fullRank,
+      DimensionFlow.eventually_fullRank}
+    \uses{thm:dimension_multiplier_permutation}
+    \leanok
+    Over any field of characteristic zero, under the same conditions
+    there is a nonsingular contraction at every sufficiently large $k$.
+    All vertex tensors can be chosen independently with entries zero
+    or one.
+\end{corollary}
+\begin{proof}
+    \uses{thm:dimension_multiplier_permutation}
+    \leanok
+    Replace each predicate by its indicator. The contraction counts
+    satisfying assignments. After reordering the rows it is diagonal
+    with positive integer diagonal entries.
+\end{proof}
+
+\begin{theorem}[Rank characterization for monomial dimensions]
+    \label{thm:dimension_multiplier_rank_iff}
+    \lean{DimensionFlow.TensorCut.divide, DimensionFlow.TensorCut.Through,
+      DimensionFlow.TensorCut.factor, DimensionFlow.TensorCut.card_through,
+      DimensionFlow.Incident.rank_le, DimensionFlow.FullRank.feasible,
+      DimensionFlow.eventually_fullRank_iff}
+    \uses{cor:dimension_multiplier_rank, def:dimension_flow}
+    \leanok
+    With input dimensions $I_v$, output dimensions $O_v$ and bond
+    dimensions $d_e$, each contraction has rank at most
+    $I(S^c) O(S) D(S)$ for every vertex set $S$, over any field.
+    In characteristic zero, for $I_v=A_vk^{a_v}$, $O_v=B_vk^{b_v}$
+    and bond dimensions $kd_e$, the eventual cut inequalities and
+    total equality are equivalent to existence of square nonsingular
+    contractions at all sufficiently large $k$.
+\end{theorem}
+\begin{proof}
+    \uses{cor:dimension_multiplier_rank}
+    \leanok
+    Split the sum over all bond indices into three sums, over crossing
+    edges and the internal edges of each side. The resulting matrix
+    factors through the indices of the crossing edges, the inputs
+    outside $S$ and the outputs in $S$. A nonsingular contraction
+    has rank $I(S)I(S^c)$, giving the cut inequality after
+    cancellation. Apply Corollary~\ref{cor:dimension_multiplier_rank}
+    for the converse.
+\end{proof}
+
+\begin{corollary}[Exact terminal cut with local encoders]
+    \label{cor:dimension_multiplier_encoded}
+    \lean{DimensionFlow.monomial_persist, DimensionFlow.persists_minCut,
+      DimensionFlow.minCut_monomial, DimensionFlow.eventually_permutes_minCut,
+      DimensionFlow.eventually_fullRank_minCut}
+    \uses{thm:dimension_multiplier_rank_iff, cor:dimension_flow_cut}
+    \leanok
+    For distinct terminals $s,t$ and every sufficiently large $k$,
+    the largest possible dimension of a nonsingular contraction from
+    one extra input leg at $s$ to one extra output leg at $t$ equals
+    the minimum product of the crossing dimensions $kd_e$.
+\end{corollary}
+\begin{proof}
+    \uses{thm:dimension_multiplier_permutation, thm:dimension_multiplier_rank_iff}
+    \leanok
+    A cut crossing $c$ edges has dimension $D(S) k^c$. Once
+    $k>\prod_e d_e$, a minimizing cut remains minimizing at every
+    larger multiplier, by comparison of degrees. Its dimension is
+    therefore eventually one fixed monomial. Use that monomial on
+    the two extra terminal legs.
+\end{proof}
