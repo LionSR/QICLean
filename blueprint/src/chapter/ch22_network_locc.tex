@@ -154,3 +154,130 @@
     For a product use the product of hidden alphabets and distribute
     the sum.
 \end{proof}
+
+\begin{lemma}[Splitting the pairs according to the schedule]
+    \label{lem:network_stock}
+    \lean{QuantumCircuit.Coherent.Network.Near,
+        QuantumCircuit.Coherent.Network.flags,
+        QuantumCircuit.Coherent.Network.flags_eq,
+        QuantumCircuit.Coherent.Network.Coins, QuantumCircuit.Coherent.Network.look,
+        QuantumCircuit.Coherent.Network.look_eq,
+        QuantumCircuit.Coherent.Network.stock,
+        QuantumCircuit.Coherent.Network.stock_eq,
+        QuantumCircuit.Coherent.Network.load,
+        QuantumCircuit.Coherent.Network.load_eq,
+        QuantumCircuit.Coherent.Network.load_state,
+        QuantumCircuit.Coherent.Network.digits,
+        QuantumCircuit.Coherent.Network.divide,
+        QuantumCircuit.Coherent.Network.relabel,
+        QuantumCircuit.Coherent.Network.unload,
+        QuantumCircuit.Coherent.Network.reserve,
+        QuantumCircuit.Coherent.Network.split, QuantumCircuit.Coherent.Network.take,
+        QuantumCircuit.Coherent.Network.transfer,
+        QuantumCircuit.Coherent.Network.pull, QuantumCircuit.Coherent.Network.keep,
+        QuantumCircuit.Coherent.Network.frame}
+    \uses{def:coherent_schedule, lem:packet_repack, lem:packet_teleport}
+    \leanok
+    Retain the prescribed flags and put one maximally entangled
+    pair of size $r_e(b_e)$ on each edge. For a product of prices
+    $rq$ these pairs may be split into independent factors of
+    prices $r$ and $q$. With a charge only on one edge a single
+    corresponding data register may be moved along that edge,
+    in either direction. Unused data and reserved pairs can be
+    retained at every site.
+\end{lemma}
+\begin{proof}
+    \uses{lem:packet_repack, lem:packet_teleport}
+    \leanok
+    A site sees its local data, its flags and the basis values on
+    its incident edges. For two equal local views the size of each
+    incident factor is the same. Splitting the index of a product
+    into two digits therefore preserves and reflects equality,
+    giving the first assertion by Lemma~\ref{lem:packet_repack}.
+    For a single edge, present the local input and both halves of
+    its pair to Lemma~\ref{lem:packet_teleport}, with the remaining
+    symbols as spectators. Repack the output.
+\end{proof}
+
+\begin{lemma}[Implementation of an open walk]
+    \label{lem:network_walk}
+    \lean{QuantumCircuit.Coherent.Network.Letters,
+        QuantumCircuit.Coherent.Network.tag, QuantumCircuit.Coherent.Network.tag_eq,
+        QuantumCircuit.Coherent.Network.sheet,
+        QuantumCircuit.Coherent.Network.sheet_eq,
+        QuantumCircuit.Coherent.Network.sheet_one,
+        QuantumCircuit.Coherent.Network.sheet_slot,
+        QuantumCircuit.Coherent.Network.sheet_split,
+        QuantumCircuit.Coherent.Network.Ticket,
+        QuantumCircuit.Coherent.Network.ticket,
+        QuantumCircuit.Coherent.Network.ticket_eq,
+        QuantumCircuit.Coherent.Network.step,
+        QuantumCircuit.Coherent.Network.Carries,
+        QuantumCircuit.Coherent.Network.carries_send,
+        QuantumCircuit.Coherent.Network.carries_swap,
+        QuantumCircuit.Coherent.Network.carries_back,
+        QuantumCircuit.Coherent.Network.carries_join,
+        QuantumCircuit.Coherent.Network.carries}
+    \uses{lem:network_stock, def:coherent_schedule}
+    \leanok
+    Each open walk has one finite-round LOCC implementation
+    giving the prescribed permutation of the circulating register
+    and the external slots on every sector.
+\end{lemma}
+\begin{proof}
+    \uses{lem:network_stock}
+    \leanok
+    On a forward step transfer the register using the charged
+    pair. On a reverse step of size $p$, when the flag is one,
+    send the register and put trivial data slots at the endpoints.
+    When the flag is zero, send a trivial register. The input at
+    the destination is now the circulating register and its former
+    value stays at the departure site as the output. Both sectors
+    are realized by one conditional transmission. For a permanent
+    exchange only local relabelling is needed. Concatenate by
+    reserving the second walk's pairs and carrying its input slots
+    through the first walk. Carry the first outputs through the
+    second walk.
+\end{proof}
+
+\begin{theorem}[Finite-round implementation of the data operations]
+    \label{thm:network_execute}
+    \lean{QuantumCircuit.PureLOCC.Implements.factor,
+        QuantumCircuit.PureLOCC.Sends.uniform,
+        QuantumCircuit.PureLOCC.Implements.measure,
+        QuantumCircuit.Coherent.Network.launch,
+        QuantumCircuit.Coherent.Network.readout,
+        QuantumCircuit.Coherent.Network.Executes,
+        QuantumCircuit.Coherent.Network.execute_loop,
+        QuantumCircuit.Coherent.Network.execute_idle,
+        QuantumCircuit.Coherent.Network.execute_send,
+        QuantumCircuit.Coherent.Network.execute_seq,
+        QuantumCircuit.Coherent.Network.execute_parallel,
+        QuantumCircuit.Coherent.Network.execute}
+    \uses{lem:network_walk, lem:network_stock, lem:packet_circuit,
+        lem:coherent_branches}
+    \leanok
+    With locally distributed flags and the normalized conditional
+    pairs charged by a schedule, a finite-round LOCC circuit acts
+    on the distributed data as follows. For each physical branch
+    there are a report $j$ of the schedule and a scalar $c$ such that
+    the action on sector $z$ is $c U_{j,z}$, simultaneously for
+    all $z$. The outgoing data retain the local flags.
+\end{theorem}
+\begin{proof}
+    \uses{lem:network_walk, lem:network_stock, lem:packet_circuit,
+        lem:coherent_branches}
+    \leanok
+    Prepare a uniform superposition of $p$ basis labels at the base
+    of a walk and coherently copy each label into the circulating
+    register. Use Lemma~\ref{lem:network_walk} with the stored half
+    as a spectator. Apply the Bell rows to the returned register and
+    the stored half. The sum over initial labels, including both
+    normalization factors, gives the closed walk matrix of
+    Lemma~\ref{lem:coherent_branches} times $1/p$. An ordinary send
+    uses Lemma~\ref{lem:network_stock}. In sequence, reserve the
+    second program's pairs and expand the sum over intermediate
+    basis values. In parallel, split pairs and data at each site.
+    The independence of the amplitude from all inputs permits
+    these compositions on arbitrary superpositions.
+\end{proof}

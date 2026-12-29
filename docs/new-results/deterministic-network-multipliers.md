@@ -108,6 +108,9 @@ The [finite-round LOCC rules](../../QICLean/Circuit/Model/PureLOCC.lean)
 use a single adaptive circuit with one scalar per branch, independent
 of all input labels. Both link operations below are verified in
 [ConditionalLink.lean](../../QICLean/Circuit/Model/ConditionalLink.lean).
+The [walk implementation](../../QICLean/Circuit/Model/WalkLOCC.lean)
+and [program implementation](../../QICLean/Circuit/Model/ProgramLOCC.lean)
+verify all data operations once these controls and pairs are available.
 The following explains their use in the complete network.
 
 1. On an edge divide the available $d=kd_e$ levels into orthogonal

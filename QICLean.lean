@@ -1252,8 +1252,10 @@ public import QICLean.Circuit.Model.LOCCRecurrence
 public import QICLean.Circuit.Model.Measurement
 public import QICLean.Circuit.Model.MessagePassing
 public import QICLean.Circuit.Model.MessageRecovery
+public import QICLean.Circuit.Model.NetworkResources
 public import QICLean.Circuit.Model.OperationalDistillability
 public import QICLean.Circuit.Model.ProductPreparation
+public import QICLean.Circuit.Model.ProgramLOCC
 public import QICLean.Circuit.Model.Protocol
 public import QICLean.Circuit.Model.PureLOCC
 public import QICLean.Circuit.Model.QCcc
@@ -1267,6 +1269,7 @@ public import QICLean.Circuit.Model.UnitaryPlacement
 public import QICLean.Circuit.Model.UnitaryRegion
 public import QICLean.Circuit.Model.UnitaryResources
 public import QICLean.Circuit.Model.UnitaryRing
+public import QICLean.Circuit.Model.WalkLOCC
 public import QICLean.Circuit.Party.Compression.Construction
 public import QICLean.Circuit.Party.Compression.CorrectedSources.BranchOutput
 public import QICLean.Circuit.Party.Compression.CorrectedSources.CrossingVectors
