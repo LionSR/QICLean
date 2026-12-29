@@ -615,3 +615,41 @@ measure just one site.
     Choose an input with mean $+1$ by applying Lemma~\ref{lem:weak_link_inputs}
     with the frame $-Z,X$, whose third axis is unchanged.
 \end{proof}
+
+\begin{definition}[Probe scale]
+    \label{def:cylinder_probe_scale}
+    \lean{ManyBody.WeakLink.Fibre.probeScale}
+    \leanok
+    \uses{def:cylinder_box}
+    Put $c_q=\pi(3q+1)$ for a box with $q$ transverse directions.
+\end{definition}
+
+\begin{theorem}[Probing the simulation volume]
+    \label{thm:cylinder_volume_lower}
+    \lean{ManyBody.WeakLink.Fibre.BoxGrowth.region_lower, ManyBody.WeakLink.Fibre.BoxGrowth.reach,
+        ManyBody.WeakLink.Fibre.probe_load, ManyBody.WeakLink.Fibre.BoxGrowth.parity_program}
+    \leanok
+    \uses{def:cylinder_probe_scale, def:cylinder_echo, def:cylinder_lightbox, def:cylinder_program}
+    Let $j,r>0$, $T\geq0$. From any site of column zero there is fanout
+    to a set $R$ of size at least $V(T)/(1+c_q)^{q+1}$ in time at most $T/4$.
+    Suppose there are at least two transverse sites. For each choice of
+    frame there is a fixed preparation and product input such that for
+    every integer $m\geq0$ with $2\pi m\leq rT$, one local mean after
+    the echo equals the parity sign of $m|R|$ bits in time at most $T$.
+    Each site holds at most $m$ of these bits.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:cylinder_balance, thm:cylinder_box, thm:cylinder_probes, thm:cylinder_parity}
+    Put $l=\lfloor uT/c_q\rfloor$, $w=\lfloor rT/c_q\rfloor$ and take
+    $R=R(l,qw)$. By box growth,
+    $|R|\geq\min(n+1,l+1)P(w+1)$. The two estimates
+    $1+uT\leq(1+c_q)(l+1)$, $1+rT\leq(1+c_q)(w+1)$ give the claim.
+    Connect along the line to column $\min(n,l)$ and then prepare
+    transverse probes. The total time is at most
+    \begin{align*}
+        \frac{(2q+1)\pi l}{4u}+\frac{q\pi w}{4r}
+        \leq \frac{(3q+1)\pi T}{4c_q}=\frac{T}{4}.
+    \end{align*}
+    The reverse takes the same time. Apply Theorem~\ref{thm:cylinder_parity}
+    with one address per site in $R$ and $m$ windows of length $\pi/r$.
+\end{proof}
