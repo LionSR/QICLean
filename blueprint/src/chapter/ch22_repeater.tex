@@ -121,3 +121,83 @@ therefore give $Q_1(N_3)=6$. This corrects the value five in
 \cite[Theorem~10, (13)]{Cui2016EntanglementNetworks}.
 The argument uses the third letter of the middle link and makes
 no assertion about $N_2$.
+
+\section{Exchanging local dimensions}
+\label{sec:dimension_exchange}
+
+The paths may carry different dimensions before and after a pair
+of relays. When the receiver controls both outputs, the relays may
+choose any joint permutation of the letters.
+
+\begin{definition}[Exchange of local dimensions]
+    \label{def:dimension_exchange}
+    \lean{Matrix.Exchange}
+    \leanok
+    An exchange of $m,n$ of cost at most $r$ is a permutation matrix
+    from $\mathbb C^m\otimes\mathbb C^n$ to
+    $\mathbb C^n\otimes\mathbb C^m$ of the form
+    $\sum_{i=1}^r A_i\otimes B_i$ with rectangular factors.
+\end{definition}
+
+\begin{theorem}[Splitting an alphabet]
+    \label{thm:dimension_exchange_split}
+    \lean{Matrix.Exchange.mono, Matrix.Exchange.symm,
+        Matrix.Exchange.zero_left, Matrix.Exchange.square,
+        Matrix.Exchange.add_left, Matrix.Exchange.strip}
+    \uses{def:dimension_exchange}
+    \leanok
+    Cost bounds are symmetric in the dimensions, can be increased
+    freely, and add under a split of either dimension.
+    The dimensions $kn,n$ admit cost $k$, including $k=0$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    For a split $m=m_1+m_2$, extend the columns of $A_i$ and the
+    rows of $B_i$ by zero outside their respective summand.
+    Each square uses the identity.
+\end{proof}
+
+\begin{theorem}[Two Euclidean dissections]
+    \label{thm:dimension_exchange_log}
+    \lean{Matrix.Exchange.log_bound}
+    \uses{def:dimension_exchange}
+    \leanok
+    For $m\ge n>0$, put $\ell=1+\lfloor\log_2 n\rfloor$.
+    An exchange exists at cost $\lfloor m/n\rfloor+20\ell^2$.
+\end{theorem}
+\begin{proof}
+    \uses{thm:dimension_exchange_split}
+    \leanok
+    Split $m=x+(m-x)$, $0\le x<n$. For either piece $z$,
+    a quotient $\ge5\ell$ after reduction modulo $n$ requires
+    \begin{align*}
+        uz&\equiv \pm b\pmod n,
+        &0<b<n,\quad 1\le u\le n,\quad 5\ell ub\le n .
+    \end{align*}
+    For each sign and $2^i\le u<2^{i+1}$, at most $n/(5\ell)$
+    choices of $x$ are excluded in total. The spacing of residues
+    equals their multiplicity. Some split survives. Each Euclidean
+    step halves the area. Apply Theorem~\ref{thm:dimension_exchange_split}.
+\end{proof}
+
+Kenyon~\cite{Kenyon1996FewestSquares} gives a logarithmic overhead
+for tiling rectangles by squares. Two Euclidean dissections suffice
+for the following application.
+
+\begin{theorem}[Exact exchanges on large blocks]
+    \label{thm:dimension_exchange_power}
+    \lean{Matrix.Exchange.quadratic_le_pow, Matrix.Exchange.pow_of_lt}
+    \uses{def:dimension_exchange}
+    \leanok
+    For $0<n\le m<dn$ and $\ell=1+\lfloor\log_2 n\rfloor$,
+    an exchange of $m^j,n^j$ has cost at most $d^j$ whenever
+    $j\ge 27(1+20\ell^2)(dn)^3$.
+\end{theorem}
+\begin{proof}
+    \uses{thm:dimension_exchange_log}
+    \leanok
+    For integers $0\le a<b$, cube $(i+1)a^i\le b^{i+1}$
+    at $i=\lfloor j/3\rfloor$. Thus $C(j+1)^2a^j\le b^j$
+    for $j\ge27Cb^3$. Use $a=m$, $b=dn$, $C=1+20\ell^2$
+    in Theorem~\ref{thm:dimension_exchange_log}.
+\end{proof}

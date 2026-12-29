@@ -162,6 +162,8 @@ public import QICLean.Algebra.Nilpotent.SubspaceThreeGrading
 public import QICLean.Algebra.Nilpotent.SubspaceTwo
 public import QICLean.Algebra.OperatorSchmidt.Basic
 public import QICLean.Algebra.OperatorSchmidt.Bounds
+public import QICLean.Algebra.OperatorSchmidt.Exchange
+public import QICLean.Algebra.OperatorSchmidt.ExchangeBound
 public import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
 public import QICLean.Algebra.OperatorSchmidt.TwoMarkerMiddleFactors
 public import QICLean.Algebra.OperatorSchmidt.WeightedFrequencySchmidtRank
