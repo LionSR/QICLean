@@ -784,6 +784,10 @@ public import QICLean.Channel.Entanglement.PPTIndecomposable
 public import QICLean.Channel.Entanglement.PositiveMapDetection
 public import QICLean.Channel.Entanglement.QubitRecurrence
 public import QICLean.Channel.Entanglement.RankOneCoherence
+public import QICLean.Channel.Entanglement.Repeater.Link
+public import QICLean.Channel.Entanglement.Repeater.Network
+public import QICLean.Channel.Entanglement.Repeater.Qutrit
+public import QICLean.Channel.Entanglement.Repeater.Relays
 public import QICLean.Channel.Entanglement.ReverseBlockCriterion
 public import QICLean.Channel.Entanglement.SchmidtNumber
 public import QICLean.Channel.Entanglement.SchmidtNumberCompact
@@ -793,6 +797,7 @@ public import QICLean.Channel.Entanglement.Separable
 public import QICLean.Channel.Entanglement.SeparableOperation
 public import QICLean.Channel.Entanglement.SeparableOperationPreservation
 public import QICLean.Channel.Entanglement.SeparableOperationTensor
+public import QICLean.Channel.Entanglement.SeparableOverlap
 public import QICLean.Channel.Entanglement.Superactivation
 public import QICLean.Channel.Entanglement.TraceNormCoherence
 public import QICLean.Channel.Entanglement.TransposeDepolarizingSeparable
@@ -1215,6 +1220,7 @@ public import QICLean.Circuit.Model.ProductPreparation
 public import QICLean.Circuit.Model.Protocol
 public import QICLean.Circuit.Model.QCcc
 public import QICLean.Circuit.Model.QCccOneRound
+public import QICLean.Circuit.Model.RepeaterCut
 public import QICLean.Circuit.Model.Unitary
 public import QICLean.Circuit.Model.UnitaryPlacement
 public import QICLean.Circuit.Model.UnitaryRegion
