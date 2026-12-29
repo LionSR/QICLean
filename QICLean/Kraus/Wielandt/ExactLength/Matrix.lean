@@ -1,0 +1,69 @@
+/-
+Copyright (c) 2026 QICLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
+-/
+module
+
+public import QICLean.Kraus.Wielandt.ExactLength.Cycle
+public import Mathlib.Data.Matrix.Basic
+import QICLean.Kraus.Wielandt.Shitov.Quadratic
+import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.GroupTheory.GroupAction.Ring
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.RingTheory.LocalRing.Basic
+
+/-!
+# A bound of `n² - 1` for exact matrix products
+
+Over any field, a set of square matrices of size `n` whose products of some fixed
+positive length span the full algebra has the same property at every length at least
+`n² - 1`. In dimensions zero and one the empty product already spans the algebra.
+-/
+
+@[expose] public section
+
+namespace Wielandt
+
+open Module
+open scoped Pointwise
+
+variable {F V I : Type*} [Field F] [AddCommGroup V] [Module F V] [Module.Finite F V]
+  [Fintype I] [DecidableEq I] {N k : ℕ}
+
+/-- A bound of `n² - 1` for powers of a space of endomorphisms. -/
+theorem endSubmodule_pow_eq_top_of_sq_sub_one (S : Submodule F (End F V))
+    (hN : 0 < N) (hfull : S ^ N = ⊤) (hk : finrank F V ^ 2 - 1 ≤ k) :
+    S ^ k = ⊤ := by
+  by_cases hn : 2 ≤ finrank F V
+  · let b := finBasis F S
+    let A := S.subtype ∘ b
+    have hs : Submodule.span F (Set.range A) = S := by
+      rw [show A = S.subtype ∘ b from rfl, Set.range_comp, ← Submodule.map_span,
+        b.span_eq, Submodule.map_top, Submodule.range_subtype]
+    simpa only [hs] using wordSpan_eq_top_of_sq_sub_one A hn hN (by rwa [hs]) hk
+  · apply endSubmodule_pow_eq_top_of_shitov_bound S hN hfull
+    rcases (show finrank F V = 0 ∨ finrank F V = 1 by omega) with h | h <;> simp [h]
+
+/-- A bound of `n² - 1` for powers of a matrix subspace over an arbitrary field. -/
+theorem matrixSubmodule_pow_eq_top_of_sq_sub_one (S : Submodule F (Matrix I I F))
+    (hN : 0 < N) (hfull : S ^ N = ⊤) (hk : Fintype.card I ^ 2 - 1 ≤ k) :
+    S ^ k = ⊤ := by
+  let e : Matrix I I F ≃ₐ[F] End F (I → F) := Matrix.toLinAlgEquiv'
+  have he (n : ℕ) : S.map e.toAlgHom.toLinearMap ^ n = ⊤ ↔ S ^ n = ⊤ := by
+    rw [← Submodule.map_pow S e.toAlgHom n]
+    exact Submodule.map_eq_top_iff (e := e.toLinearEquiv)
+  exact (he k).mp (endSubmodule_pow_eq_top_of_sq_sub_one _ hN ((he N).mpr hfull)
+    (by simpa only [finrank_fintype_fun_eq_card] using hk))
+
+/-- If all products of some positive length span the full `n × n` matrix algebra, so
+do the products of each length at least `n² - 1`. The alphabet may be infinite. -/
+theorem matrixSpan_pow_eq_top_of_sq_sub_one (S : Set (Matrix I I F))
+    (hN : 0 < N) (hfull : Submodule.span F (S ^ N) = ⊤) (hk : Fintype.card I ^ 2 - 1 ≤ k) :
+    Submodule.span F (S ^ k) = ⊤ := by
+  rw [← Submodule.span_pow] at hfull ⊢
+  exact matrixSubmodule_pow_eq_top_of_sq_sub_one _ hN hfull hk
+
+end Wielandt

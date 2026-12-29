@@ -1,0 +1,60 @@
+/-
+Copyright (c) 2026 QICLean contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: QICLean contributors
+-/
+module
+
+public import QICLean.Kraus.Wielandt.QuantumWielandt
+import QICLean.Kraus.Wielandt.Inequality.Shitov
+import QICLean.Kraus.Wielandt.ExactLength.Matrix
+import QICLean.Kraus.Wielandt.KrausIterateChoi
+
+/-!
+# The quantum Wielandt bound `D² - 1`
+
+For a trace-preserving family of Kraus operators, testing the Choi matrix of a single
+iterate at length `D² - 1` suffices for the primitivity criterion of Wolf, Theorem 6.8.
+The exact word span bound itself needs neither trace preservation nor a finite alphabet.
+-/
+
+@[expose] public section
+
+open scoped ComplexOrder
+
+namespace Kraus
+
+variable {ι I : Type*} {D k : ℕ}
+
+/-- The words of every length at least `D² - 1` of a normal family span the full
+matrix algebra, where `D` is the size of the matrices. -/
+theorem wordSpan_eq_top_of_isNormal_of_sq_sub_one [Fintype I] [DecidableEq I]
+    (K : ι → Matrix I I ℂ) (hK : IsNormal K) (hk : Fintype.card I ^ 2 - 1 ≤ k) :
+    wordSpan K k = ⊤ := by
+  obtain ⟨N, hN, hfull⟩ := hK
+  rw [wordSpan_eq_span_range_pow]
+  exact Wielandt.matrixSubmodule_pow_eq_top_of_sq_sub_one _ hN
+    (by rw [← wordSpan_eq_span_range_pow]; exact hfull) hk
+
+/-- The quantum Wielandt index of a normal family is at most `D² - 1`. -/
+theorem wielandtIndex_le_sq_sub_one (K : ι → Matrix (Fin D) (Fin D) ℂ) (hK : IsNormal K) :
+    wielandtIndex K ≤ D ^ 2 - 1 :=
+  wielandtIndex_minimal K fun _ hk ↦
+    wordSpan_eq_top_of_isNormal_of_sq_sub_one K hK (by simpa using hk)
+
+/-- A finite trace-preserving Kraus family defines a primitive channel in Wolf's sense
+if and only if the Choi matrix of the iterate at `D² - 1` is positive definite.
+The same test works at any later length. -/
+theorem choiMatrix_mapLM_pow_posDef_iff_primitive_of_sq_sub_one [Fintype ι] [NeZero D]
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (hTP : IsTP K) (hk : D ^ 2 - 1 ≤ k) :
+    (ChoiRectangular.choiMatrix ((mapLM K) ^ k)).PosDef ↔
+      IsIrreducibleMap (mapLM K) ∧ IsPrimitive (mapLM K) := by
+  have ht : (IsIrreducibleMap (mapLM K) ∧ IsPrimitive (mapLM K)) ↔
+      ∃ q, HasFullWordSpanFrom K q := (wolf_theorem_6_8_tfae K hTP).out 1 3
+  rw [choiMatrix_mapLM_pow_posDef_iff_wordSpan_eq_top, ht]
+  constructor
+  · exact fun h ↦ ⟨k, fun _ hm ↦ wordSpan_eq_top_of_ge_of_isTP K hTP h hm⟩
+  · exact fun h ↦ wordSpan_eq_top_of_isNormal_of_sq_sub_one K
+      ((isNormal_iff_exists_hasFullWordSpanFrom K).mpr h) (by simpa using hk)
+
+end Kraus
