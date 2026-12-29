@@ -330,6 +330,21 @@ structure Routing (G : E → V × V) (d : E → ℕ+) (s t : V) (M : ℕ+) where
   budget : spent active price ≤ d
   program : Program (layout paths) (slot s width) (slot t width) price
 
+/-- A dimension-flow route between single terminals is a special
+coherent program with no active flags. -/
+theorem Routing.of_route
+    (h : Route G d (Pi.mulSingle s m) (Pi.mulSingle t m)) :
+    Nonempty (Routing G d s t m) := by
+  let P : Strands G s t ∅ 0 :=
+    ⟨fun i ↦ i.elim0, fun i ↦ i.elim0, by simp, fun {_ i} ↦ i.elim0⟩
+  obtain ⟨r, hr, hf⟩ := Runs.of_route (layout P) h
+  rw [fixed_single, fixed_single] at hf
+  obtain ⟨f⟩ := hf
+  refine ⟨G, fun _ ↦ .inl rfl, ∅, 0, P, fun _ ↦ m, ?_, r, ?_, f⟩
+  · simp [Sector]
+  intro e
+  simpa only [spent, notMem_empty, ite_false] using hr e true
+
 variable [Fintype E]
 
 /-- Assemble one circuit from an exponent flow and any compatible

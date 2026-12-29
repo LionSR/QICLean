@@ -257,6 +257,106 @@ theorem execute_send (e : E) (m : Bool → ℕ+) :
       ket (sheet L (slot v n) i.1 x)
   simp [y, Matrix.one_apply, ← Equiv.eq_symm_apply, ite_smul]
 
+section Trade
+
+variable {m n h : ℕ+}
+
+omit [Fintype E] [DecidableEq E] in
+private theorem sheet_joint (w : V × V) (t : V) {z r : Z}
+    (x : Board (jointSlots Z w m n) z) (y : Board (jointSlots Z w m n) r) :
+    sheet L (jointSlots Z w m n) z x t = sheet L (jointSlots Z w m n) r y t ↔
+      (t = w.1 → (Board.endpoints w m n z x).1 = (Board.endpoints w m n r y).1) ∧
+      (t = w.2 → (Board.endpoints w m n z x).2 = (Board.endpoints w m n r y).2) ∧
+      Same L t z r := by
+  have hm : Visible L (slot w.1 (fun _ ↦ m)) := .single _ _ (fun _ _ _ ↦ rfl)
+  have hn : Visible L (slot w.2 (fun _ ↦ n)) := .single _ _ (fun _ _ _ ↦ rfl)
+  rw [sheet_split L hm hn, sheet_slot, sheet_slot]
+  simp only [Board.endpoints, Equiv.trans_apply, Equiv.prodCongr_apply, Fin.val_inj]
+  tauto
+
+omit [Fintype E] [DecidableEq E] in
+private theorem trade_output (w : V × V) (C : EdgeCode m n h) (o : Fin n × Fin n)
+    (i : Letters (jointSlots Z w m n)) :
+    let a := Board.endpoints w m n i.1 i.2
+    let x (b : Fin n × Fin m) :=
+      ket (sheet L (jointSlots Z w n m) i.1 ((Board.endpoints w n m i.1).symm b))
+    (∑ p : Fin n × Fin h, C.write p a.1 •
+      ∑ j, C.read o j (p.2, a.2) • x (p.1, j)) =
+      (n.val : ℂ)⁻¹ • readout L (Instrument.trade Z w C) o i := by
+  intro a x
+  calc
+    _ = ∑ b : Fin n × Fin m, handoff C.write (C.read o) b a • x b := by
+      rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
+      apply sum_congr rfl
+      intro l _
+      simp only [handoff, of_apply, Finset.smul_sum, sum_smul, smul_smul]
+      rw [sum_comm]
+    _ = _ := by
+      rw [C.factor o, ← (Board.endpoints w n m i.1).sum_comp]
+      simp only [a, x, Equiv.symm_apply_apply, Matrix.smul_apply, smul_eq_mul, readout,
+        Instrument.trade, submatrix_apply, Finset.smul_sum, smul_smul]
+
+/-- The tail writes the local output and the message. Teleport only
+the message, then apply the reported decoding instrument at the head.
+The sector controls are spectators of all three operations. -/
+theorem execute_trade (e : E) (C : EdgeCode m n h) :
+    Executes L (pay e fun _ ↦ h) (Instrument.trade Z (L.edge e) C) := by
+  let w := L.edge e
+  let A := Letters (jointSlots Z w m n)
+  let D := Fin n × Fin h
+  let a (i : A) := Board.endpoints w m n i.1 i.2
+  let old (i : A) := PureLOCC.pair (pin w.2 (a i).2) (tag L i.1)
+  let pre (i : A) (p : D) := PureLOCC.pair (pin w.1 p) (old i)
+  let side (b : A × D) := PureLOCC.pair (pin w.1 b.2.1) (old b.1)
+  let arg (b : A × D) := (b.2.2, (a b.1).2)
+  let keep (b : A × D) := PureLOCC.pair (pin w.1 b.2.1) (tag L b.1.1)
+  let post (b : A × D) := PureLOCC.pair (pin w.2 (arg b)) (keep b)
+  let out (b : A × D) (j : Fin m) := sheet L (jointSlots Z w n m) b.1.1
+    ((Board.endpoints w n m b.1.1).symm (b.2.1, j))
+  have ht : Kraus.IsTP (fun _ : Unit ↦ C.write) := by
+    rw [Kraus.IsTP, Fintype.sum_unique]
+    exact C.first
+  have f := Implements.factor w.1 _ ht
+    (fun i : A ↦ sheet L (jointSlots Z w m n) i.1 i.2) pre old (fun i ↦ (a i).1)
+    (fun t i j ↦ by simp only [sheet_joint, old, a, PureLOCC.pair, Prod.mk.injEq, pin_eq, tag_eq])
+    (fun _ _ _ _ _ ↦ by simp only [pre, PureLOCC.pair, Prod.mk.injEq, pin_eq])
+  have g := transfer L e (fun _ ↦ h) (fun b : A × D ↦ b.1.1) (fun b ↦ b.2.2)
+    side (fun b ↦ pre b.1 b.2) post (u := w.1) (v := w.2)
+    (fun _ ↦ Iff.rfl)
+    (fun t i j ↦ by
+      simp only [side, old, PureLOCC.pair, Prod.mk.injEq, tag_eq]
+      exact fun h ↦ h.2.2)
+    (fun t i j ↦ by
+      simp only [pre, side, old, PureLOCC.pair, Prod.mk.injEq, pin_eq, tag_eq, Fin.val_inj]
+      exact ⟨fun h ↦ ⟨⟨fun e ↦ congrArg Prod.fst (h.1.1 e), h.1.2⟩,
+          fun e ↦ congrArg Prod.snd (h.1.1 e)⟩,
+        fun h ↦ ⟨⟨fun e ↦ Prod.ext (h.1.1 e) (h.2 e), h.1.2⟩, h.1.2.2⟩⟩)
+    (fun t i j ↦ by
+      simp only [post, arg, keep, side, old, PureLOCC.pair, Prod.mk.injEq, pin_eq, Fin.val_inj]
+      tauto)
+  have k := Implements.factor w.2 _ C.last post out keep arg
+    (fun _ _ _ ↦ by simp only [post, PureLOCC.pair, Prod.mk.injEq, pin_eq])
+    (fun _ _ _ _ _ ↦ by
+      simp only [out, sheet_joint, Equiv.apply_symm_apply, keep, PureLOCC.pair, Prod.mk.injEq,
+        pin_eq, tag_eq]
+      tauto)
+  let c (i : A) (p : D) := C.write p (a i).1
+  let u (i : A) (p : D) := (i, p)
+  unfold Executes launch
+  rw [show (load L (pay e fun _ ↦ h) Sigma.fst
+      (fun i : A ↦ sheet L (jointSlots Z w m n) i.1 i.2)).state = _ from
+      funext (load_state L _ _ _)]
+  apply (f.right (fun i ↦ (stock L (pay e fun _ ↦ h)).state i.1)).append
+  intro _
+  have hg := g.linear (D := fun _ ↦ D) c u
+  simp only [tensor_sum_left, tensor_smul_left]
+  simp only [c, u, load_state] at hg
+  apply Sends.thenDo hg
+  apply (k.linear (D := fun _ ↦ D) c u).mono
+  exact fun o ↦ ⟨o, (n.val : ℂ)⁻¹, fun i ↦ trade_output L w C o i⟩
+
+end Trade
+
 omit [Fintype V] [DecidableEq V] in
 private theorem lin_tensor {A B : Type} [Fintype A] [Fintype B] {X Y : Bundle V}
     (a : A → ℂ) (b : B → ℂ) (x : A → X.Ket) (y : B → Y.Ket) :
@@ -345,6 +445,7 @@ theorem execute (P : Program L a b r) : Executes L r P.eval := by
   induction P with
   | idle => exact execute_idle L _
   | send e m => exact execute_send L e m
+  | trade e C => exact execute_trade L e C
   | loop h B => exact execute_loop L _ h B
   | parallel f g ih ig =>
     exact execute_parallel L f.visible.1 f.visible.2 g.visible.1 g.visible.2 ih ig

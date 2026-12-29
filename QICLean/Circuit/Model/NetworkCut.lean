@@ -231,4 +231,16 @@ theorem eventually_maximal (G : E → V × V) (d : E → ℕ+) (hst : s ≠ t) :
   filter_upwards [eventually_creates G d hst] with k hk
   exact ⟨hk, fun _ h ↦ (creates_le hst h).trans (rank_bound G _ hst).2⟩
 
+/-- Exact deterministic entanglement and independent tensor rank
+both equal the full cut on every sufficiently large tensor power. -/
+theorem eventually_maximal_power (G : E → V × V) (d : E → ℕ+) (hst : s ≠ t) :
+    ∀ᶠ j : ℕ in atTop,
+      IsGreatest {a | Creates G (d ^ j) s t a} (minCut G d hst ^ j) ∧
+      sSup (ranks ℂ G (d ^ j) s t) = (minCut G d hst ^ j).val := by
+  filter_upwards [eventually_transmits_power G d hst] with j hj
+  have h := hj.creates
+  have hb := (rank_bound G (d ^ j) hst).2
+  rw [minCut_pow] at hb
+  exact ⟨⟨h, fun _ hm ↦ (creates_le hst hm).trans hb⟩, le_antisymm hb (creates_le hst h)⟩
+
 end QuantumCircuit.PairNetwork

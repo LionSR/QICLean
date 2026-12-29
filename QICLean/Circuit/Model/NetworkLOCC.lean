@@ -358,6 +358,20 @@ theorem Transmits.creates (T : Transmits G d src dst m) :
   obtain ⟨Φ, hΦ, he⟩ := (create T).outer () (resource_norm G d) (bell_norm src dst m)
   exact ⟨Φ, hΦ, he () ()⟩
 
+/-- Any single-source, single-sink dimension-flow route can be
+carried out on ordinary network pairs, without ideal message gates. -/
+theorem Transmits.of_route (hst : src ≠ dst)
+    (h : Route G d (Pi.mulSingle src m) (Pi.mulSingle dst m)) :
+    Transmits G d src dst m := by
+  obtain ⟨T⟩ := Coherent.Routing.of_route h
+  exact Coherent.Network.sends T hst
+
+/-- All sufficiently large tensor powers transmit the exact power
+of the minimum cut by finite-round local operations. -/
+theorem eventually_transmits_power (G : E → V × V) (d : E → ℕ+) (hst : src ≠ dst) :
+    ∀ᶠ j : ℕ in atTop, Transmits G (d ^ j) src dst (minCut G d hst ^ j) :=
+  (eventually_isGreatest G d hst).mono fun _ h ↦ .of_route hst h.1
+
 /-- At all sufficiently large common integer multipliers, the full
 minimum-cut dimension can be created by finite-round LOCC. -/
 theorem eventually_creates (G : E → V × V) (d : E → ℕ+) (hst : src ≠ dst) :

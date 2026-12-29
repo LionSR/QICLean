@@ -9,6 +9,7 @@ module
 public import QICLean.Algebra.DimensionFlow.Circulation
 public import QICLean.Algebra.DimensionFlow.Strands
 public import QICLean.Channel.Entanglement.Repeater.ClosedWire
+public import QICLean.Channel.Entanglement.Repeater.OneWay
 
 /-!
 # Routing under coherent sector control
@@ -138,6 +139,22 @@ theorem Walk.visible (h : Walk L p u v x) : Visible L x.1 ∧ Visible L x.2.1 :=
   | swap => exact ⟨.single _ _ (fun _ _ _ ↦ rfl), .single _ _ (fun _ _ _ ↦ rfl)⟩
   | join _ _ hx hy => exact ⟨hx.1.mul hy.1, hx.2.mul hy.2⟩
 
+/-- The two fixed registers of a dimension exchange. -/
+abbrev jointSlots (Z : Type) (w : V × V) (m n : ℕ+) : Shape V Z :=
+  slot w.1 (fun _ ↦ m) * slot w.2 (fun _ ↦ n)
+
+/-- A fixed one-way exchange used identically on all sectors.
+The transmitted register has size `s`. Every measured branch is
+a scalar multiple of an isometry of the two endpoint registers. -/
+structure EdgeCode (m n s : ℕ+) where
+  write : Matrix (Fin n × Fin s) (Fin m) ℂ
+  read : Fin n × Fin n → Matrix (Fin m) (Fin s × Fin n) ℂ
+  unit : Fin n × Fin n → Matrix (Fin n × Fin m) (Fin m × Fin n) ℂ
+  first : write.IsIsometry
+  last : Kraus.IsTP read
+  iso : ∀ i, (unit i).IsIsometry
+  factor : ∀ i, QuantumInfo.Repeater.handoff write (read i) = (n.val : ℂ)⁻¹ • unit i
+
 /-- Circuits after the coherent distribution of the flags and the link
 resources. A send is an ideal transfer of a register of the indicated
 dimension. A loop starts with a newly prepared local pair and ends
@@ -147,6 +164,8 @@ inductive Program (L : Layout V E Z) : Shape V Z → Shape V Z → Price E → T
   | send (e : E) (m : Bool → ℕ+) :
       Program L (slot (L.edge e).1 (m ∘ L.flag e)) (slot (L.edge e).2 (m ∘ L.flag e))
         (pay e m)
+  | trade (e : E) {m n s : ℕ+} : EdgeCode m n s →
+      Program L (jointSlots Z (L.edge e) m n) (jointSlots Z (L.edge e) n m) (pay e fun _ ↦ s)
   | loop {p : ℕ+} {v : V} {x : Bill V E Z} :
       Walk L p v v x → QuantumInfo.Repeater.FlatBell (Fin p) →
         Program L x.1 x.2.1 x.2.2
@@ -159,6 +178,9 @@ theorem Program.visible (h : Program L a b r) : Visible L a ∧ Visible L b := b
   induction h with
   | idle h => exact ⟨h, h⟩
   | send e m => exact ⟨.endpoint e (.inl rfl) m, .endpoint e (.inr rfl) m⟩
+  | trade =>
+    exact ⟨.mul (.single _ _ (fun _ _ _ ↦ rfl)) (.single _ _ (fun _ _ _ ↦ rfl)),
+      .mul (.single _ _ (fun _ _ _ ↦ rfl)) (.single _ _ (fun _ _ _ ↦ rfl))⟩
   | loop h => exact h.visible
   | parallel _ _ hx hy => exact ⟨hx.1.mul hy.1, hx.2.mul hy.2⟩
   | seq _ _ hx hy => exact ⟨hx.1, hy.2⟩
@@ -288,4 +310,56 @@ theorem constants {m : ℕ+} {p q : E → ℕ+}
   exact hq
 
 end Constants
+
+/-- A fixed profile, independent of all controls. -/
+abbrev fixed (Z : Type) (a : V → ℕ+) : Shape V Z := fun t _ ↦ a t
+
+omit [DecidableEq E] in
+theorem fixed_single (Z : Type) (t : V) (m : ℕ+) :
+    fixed Z (Pi.mulSingle t m) = slot t (fun _ ↦ m) := by
+  funext u z
+  by_cases h : u = t <;> simp [fixed, slot, h]
+
+/-- Compile any dimension-flow route with a constant charge on each
+link. The same code can also run inside a larger sector program. -/
+theorem Runs.of_route (L : Layout V E Z) {d : E → ℕ+} {a b : V → ℕ+}
+    (h : Route L.edge d a b) :
+    ∃ r : Price E, (∀ e i, r e i ≤ d e) ∧ Runs L (fixed Z a) (fixed Z b) r := by
+  induction h with
+  | idle a => exact ⟨1, fun _ _ ↦ le_rfl, ⟨.idle (fun _ _ _ _ ↦ rfl)⟩⟩
+  | @exchange e m n r h =>
+    have hn : Nonempty (Fin n) := ⟨⟨0, n.pos⟩⟩
+    have hm : Nonempty (Fin m) := ⟨⟨0, m.pos⟩⟩
+    let f (k : ℕ+) := (Equiv.prodUnique (Fin k) Unit).symm
+    obtain ⟨s, hs, hle, A, B, W, ha, hb, hw, hf⟩ :=
+      QuantumInfo.Repeater.exchange_handoff h (f m) (f n) (f n) (f m)
+    simp only [Fintype.card_fin] at hf
+    let C : EdgeCode m n ⟨s, hs⟩ := ⟨A, B, W, ha, hb, hw, hf⟩
+    let g : Bool → ℕ+ := fun _ ↦ ⟨s, hs⟩
+    refine ⟨pay e g, ?_, ?_⟩
+    · intro j i
+      by_cases hj : j = e
+      · subst j
+        simp only [pay, Pi.mulSingle_eq_same]
+        exact hle
+      simp only [pay, Pi.mulSingle_eq_of_ne hj, Pi.one_apply, le_refl]
+    have he (m n : ℕ+) : fixed Z (DimensionFlow.pair (L.edge e) m n) =
+        jointSlots Z (L.edge e) m n := by
+      unfold jointSlots
+      rw [← fixed_single, ← fixed_single]
+      rfl
+    rw [he, he]
+    exact ⟨.trade e C⟩
+  | parallel _ _ ha hb =>
+    obtain ⟨r, hr, f⟩ := ha
+    obtain ⟨q, hq, g⟩ := hb
+    exact ⟨r * q, fun e i ↦ mul_le_mul' (hr e i) (hq e i), f.parallel g⟩
+  | seq _ _ ha hb =>
+    obtain ⟨r, hr, f⟩ := ha
+    obtain ⟨q, hq, g⟩ := hb
+    exact ⟨r * q, fun e i ↦ mul_le_mul' (hr e i) (hq e i), f.seq g⟩
+  | mono _ hle ha =>
+    obtain ⟨r, hr, f⟩ := ha
+    exact ⟨r, fun e i ↦ (hr e i).trans (hle e), f⟩
+
 end QuantumCircuit.Coherent

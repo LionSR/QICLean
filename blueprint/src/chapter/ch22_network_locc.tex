@@ -253,6 +253,7 @@
         QuantumCircuit.Coherent.Network.execute_loop,
         QuantumCircuit.Coherent.Network.execute_idle,
         QuantumCircuit.Coherent.Network.execute_send,
+        QuantumCircuit.Coherent.Network.execute_trade,
         QuantumCircuit.Coherent.Network.execute_seq,
         QuantumCircuit.Coherent.Network.execute_parallel,
         QuantumCircuit.Coherent.Network.execute}
@@ -277,7 +278,12 @@
     the stored half. The sum over initial labels, including both
     normalization factors, gives the closed walk matrix of
     Lemma~\ref{lem:coherent_branches} times $1/p$. An ordinary send
-    uses Lemma~\ref{lem:network_stock}. In sequence, reserve the
+    uses Lemma~\ref{lem:network_stock}. For a fixed dimension
+    exchange the tail writes its new output and the message.
+    Teleport the message alone and apply the decoding instrument
+    at the head. Summing over the message index gives the required
+    branch, with the local flags unchanged.
+    In sequence, reserve the
     second program's pairs and expand the sum over intermediate
     basis values. In parallel, split pairs and data at each site.
     The independence of the amplitude from all inputs permits
@@ -543,4 +549,44 @@
     single-pair channel construction of \cite{Namiki2013Partial}
     applied to the network transmission, with possibly different
     input and output dimensions.
+\end{proof}
+
+\begin{theorem}[Deterministic saturation on tensor powers]
+    \label{thm:network_power_set}
+    \lean{QuantumCircuit.Coherent.fixed, QuantumCircuit.Coherent.fixed_single,
+        QuantumCircuit.Coherent.Runs.of_route,
+        QuantumCircuit.Coherent.Routing.of_route,
+        QuantumCircuit.PairNetwork.Transmits.of_route,
+        QuantumCircuit.PairNetwork.eventually_transmits_power,
+        QuantumCircuit.PairNetwork.eventually_maximal_power,
+        QuantumCircuit.PairNetwork.eventually_outputs_power,
+        QuantumCircuit.PairNetwork.eventually_channels_power}
+    \uses{cor:dimension_flow_cut, def:pair_network,
+        thm:network_state_set, thm:network_channel_set}
+    \leanok
+    For fixed positive integer dimensions $d_e$ write $M$ for the
+    minimum cut. Every sufficiently large power $d_e^j$ satisfies
+    \begin{align*}
+        Q_1(d^j)=R_1(d^j)=M^j.
+    \end{align*}
+    Simultaneously in all finite dimensions the attainable states
+    are exactly those of Schmidt number at most $M^j$, and the
+    realizable channels are exactly those whose normalized Choi
+    matrix has Schmidt number at most $M^j$.
+\end{theorem}
+\begin{proof}
+    \uses{thm:dimension_message, cor:dimension_flow_cut, thm:network_execute,
+        thm:network_pairs, thm:network_pair_converse,
+        thm:network_state_set, thm:network_channel_set}
+    \leanok
+    Lift every profile of a route to one independent of the
+    sector. Replace a dimension exchange with the one-way operation
+    of Theorem~\ref{thm:dimension_message}, charged at its message
+    dimension on either flag. Sequential and parallel compositions
+    preserve the budget by multiplication. For terminal transfer
+    choose zero active paths, hence one sector. The compiler of
+    Theorems~\ref{thm:network_execute} and~\ref{thm:network_pairs}
+    gives finite-round LOCC transmission of the route's full alphabet.
+    Apply Corollary~\ref{cor:dimension_flow_cut} and the rank converse,
+    then the two state and channel characterizations at a saturated cut.
 \end{proof}

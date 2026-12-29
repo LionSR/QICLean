@@ -74,6 +74,11 @@ def split (a b : Shape V Z) (z : Z) : Board (a * b) z ≃ Board a z × Board b z
     · exact congrArg Prod.fst (finProdFinEquiv.symm_apply_apply (y.1 v, y.2 v))
     exact congrArg Prod.snd (finProdFinEquiv.symm_apply_apply (y.1 v, y.2 v))
 
+/-- Read the two fixed endpoint registers in their declared order. -/
+def endpoints (w : V × V) (m n : ℕ+) (z : Z) :
+    Board (jointSlots Z w m n) z ≃ Fin m × Fin n :=
+  (split _ _ z).trans ((single w.1 (fun _ ↦ m) z).prodCongr (single w.2 (fun _ ↦ n) z))
+
 end Board
 
 
@@ -175,6 +180,18 @@ def send (u v : V) (m : Z → ℕ+) : Instrument (slot u m) (slot v m) where
     have h : (1 : Matrix (Fin (m z)) (Fin (m z)) ℂ).IsIsometry := by simp [IsIsometry]
     exact h.reindex _ (Board.single v m z).symm (Board.single u m z).symm
 
+/-- Exchange the sizes at the two endpoints. All sectors share
+the same transmitted dimension and measurement. -/
+def trade {m n s : ℕ+} (Z : Type) (w : V × V) (C : EdgeCode m n s) :
+    Instrument (jointSlots Z w m n) (jointSlots Z w n m) where
+  Record := Fin n × Fin n
+  scalar := (n.val : ℂ)⁻¹
+  normalized := by
+    have hn : (n.val : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr n.ne_zero
+    simp [Fintype.card_prod, hn, mul_assoc]
+  unit i z := (C.unit i).submatrix (Board.endpoints w n m z) (Board.endpoints w m n z)
+  iso i z := (C.iso i).reindex _ (Board.endpoints w n m z).symm (Board.endpoints w m n z).symm
+
 /-- Close the register by the same local Bell measurement at every
 sector, including sectors with no exchanges. -/
 def loop (h : Walk L p u u x) (b : FlatBell (Fin p)) : Instrument x.1 x.2.1 where
@@ -239,6 +256,7 @@ the choice of measurement record or its normalisation. -/
 def Program.eval : {a b : Shape V Z} → {r : Price E} → Program L a b r → Instrument a b
   | _, _, _, .idle _ => .idle _
   | _, _, _, .send e m => .send (L.edge e).1 (L.edge e).2 (m ∘ L.flag e)
+  | _, _, _, .trade e C => .trade Z (L.edge e) C
   | _, _, _, .loop h b => .loop h b
   | _, _, _, .parallel f g => .parallel f.eval g.eval
   | _, _, _, .seq f g => .seq f.eval g.eval

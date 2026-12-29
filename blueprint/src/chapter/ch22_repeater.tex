@@ -334,7 +334,7 @@ for the product over edges crossing $S$.
 
 \begin{corollary}[One sender and one receiver]
     \label{cor:dimension_flow_cut}
-    \lean{DimensionFlow.minCut, DimensionFlow.minCut_spec,
+    \lean{DimensionFlow.minCut, DimensionFlow.minCut_spec, DimensionFlow.minCut_pow,
       DimensionFlow.feasible_single_iff, DimensionFlow.eventually_isGreatest}
     \uses{def:dimension_flow}
     \leanok
@@ -348,6 +348,8 @@ for the product over edges crossing $S$.
     \leanok
     The one-copy inequalities reduce to $m\le M$ for the payload $m$.
     Apply the criterion at $m=M$ and the cut bound at power $j$.
+    The same minimizing cut works because taking a power preserves
+    the order of the cut products.
 \end{proof}
 
 The exact equality precedes the root taken in the regularisation of

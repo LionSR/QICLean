@@ -135,11 +135,12 @@ outcome probabilities for all these choices.
         QuantumCircuit.Coherent.Visible.endpoint, QuantumCircuit.Coherent.forward,
         QuantumCircuit.Coherent.reverse, QuantumCircuit.Coherent.exchange,
         QuantumCircuit.Coherent.Walk, QuantumCircuit.Coherent.Walk.visible,
+        QuantumCircuit.Coherent.jointSlots, QuantumCircuit.Coherent.EdgeCode,
         QuantumCircuit.Coherent.Program, QuantumCircuit.Coherent.Program.visible,
         QuantumCircuit.Coherent.Runs, QuantumCircuit.Coherent.Runs.one,
         QuantumCircuit.Coherent.Runs.parallel, QuantumCircuit.Coherent.Runs.seq,
         QuantumCircuit.Coherent.Runs.prod}
-    \uses{thm:coherent_wire}
+    \uses{thm:coherent_wire, thm:dimension_message}
     \leanok
     Each edge has a flag in $\{0,1\}$ determined by the sector $z$.
     Its endpoints have coherent copies of this flag. The source and
@@ -152,6 +153,10 @@ outcome probabilities for all these choices.
     replaced by an exchange for flag zero, or an unconditional
     exchange. At an exchange the present register is a local output
     and the next register a local input. No message is sent.
+    A different allowed operation is a one-way change of dimensions
+    $(m,n)\mapsto(n,m)$ on two fixed slots. The local encoding,
+    message and decoding in Theorem~\ref{thm:dimension_message}
+    are identical for all sectors.
 \end{definition}
 
 \begin{lemma}[Constant registers]
@@ -250,11 +255,13 @@ outcome probabilities for all these choices.
 \begin{lemma}[Common branch amplitudes]
     \label{lem:coherent_branches}
     \lean{QuantumCircuit.Coherent.Board, QuantumCircuit.Coherent.Board.single,
-        QuantumCircuit.Coherent.Board.split, QuantumCircuit.Coherent.Motion,
+        QuantumCircuit.Coherent.Board.split, QuantumCircuit.Coherent.Board.endpoints,
+        QuantumCircuit.Coherent.Motion,
         QuantumCircuit.Coherent.Motion.pass, QuantumCircuit.Coherent.Motion.change,
         QuantumCircuit.Coherent.Motion.join, QuantumCircuit.Coherent.Walk.motion,
         QuantumCircuit.Coherent.Instrument, QuantumCircuit.Coherent.Instrument.idle,
         QuantumCircuit.Coherent.Instrument.send,
+        QuantumCircuit.Coherent.Instrument.trade,
         QuantumCircuit.Coherent.Instrument.loop,
         QuantumCircuit.Coherent.Instrument.loop_branch,
         QuantumCircuit.Coherent.Instrument.normalized_mul,
@@ -279,7 +286,9 @@ outcome probabilities for all these choices.
     of it and the external slots in each sector. Closing a walk of
     dimension $p$ gives $p^2$ reports with amplitude $1/p$ by
     Theorem~\ref{thm:coherent_wire}, even without exchanges.
-    An ideal transfer only reindexes a basis.
+    An ideal transfer only reindexes a basis. The fixed change
+    of dimensions has $n^2$ reports with amplitude $1/n$ by the
+    defining property of its two local matrices.
     Both parallel and sequential composition multiply the scalar
     and take the Cartesian product of the report sets. The Gram
     matrix of the direct sum is block diagonal with identity blocks.

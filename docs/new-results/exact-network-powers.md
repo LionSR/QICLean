@@ -33,25 +33,42 @@ operations can be chosen before any reports are received. Only the final
 unitary at $t$ depends on the reports. The reference system has arbitrary
 finite dimension. The theorem quantifies over all input operators.
 
-The following standard change of resources and cut argument explain the
-interpretation as an equality for $Q_1$. They are separate from the circuit
-theorem. A maximally entangled pair of dimension $D$ transmits one $D$-letter
-quantum register by [teleportation](../../QICLean/Channel/Entanglement/Repeater/Link.lean).
-Use it once to distribute the remote halves of all the pairs needed on
-that edge, embedding their tensor product into $D$ dimensions. The receiver
-can decode exactly on that subspace. Each subsequent message is teleported
-with its own pair. This simulation can use intermediate classical corrections.
-To distribute entanglement, keep half a maximally entangled pair at $s$
-and transmit the other half.
+The [pair-network theorem](../../QICLean/Circuit/Model/NetworkLOCC.lean)
+`QuantumCircuit.PairNetwork.eventually_transmits_power` implements this
+alphabet with ordinary shared pairs by finite-round LOCC. A fixed
+dimension exchange is a sector-independent operation in the
+[coherent compiler](../../QICLean/Circuit/Model/ProgramLOCC.lean).
+Here the sector is unique. The sender writes its output register
+and the message, teleports the message, then the other party
+performs the instrument above. Classical reports are free throughout,
+including intermediate teleportation corrections.
 
-Conversely, group the parties on each side of any separating cut.
-All pairs within each group are local preparations. The crossing pairs
-are a single maximally entangled pair of dimension $D$ in product bases.
-Even a limit of bipartite LOCC channels on this input cannot produce an
-exact pair of larger dimension by
-[`IsBipartiteLOCCClosure.le_card_of_eq_omegaProj`](../../QICLean/Circuit/Model/RepeaterCut.lean).
-Minimising $D$ gives $M^j$. This grouping is a mathematical reduction.
-The circuit theorem works in the ideal-message model described above.
+The [matching upper bound](../../QICLean/Circuit/Model/NetworkCut.lean)
+`QuantumCircuit.PairNetwork.eventually_maximal_power` gives
+$Q_1(j)=R_1(j)=M^j$, where $R_1$ is the independent-tensor rank.
+For any network each product branch factors through the open
+contraction of the nonterminal vertices. Its rank is at most the
+cut product. This also bounds the output Schmidt number on the
+closure of local protocols. The same cut minimizes all positive
+powers.
+
+More generally one threshold works for **every** finite input
+and output dimension. For all $j$ beyond it, the
+[states](../../QICLean/Circuit/Model/NetworkOutputs.lean) obtainable
+at the two terminals and the [channels](../../QICLean/Circuit/Model/NetworkChannels.lean)
+realizable from sender to receiver obey the exact tests
+
+$$
+\rho\ \text{obtainable}\iff\operatorname{SN}(\rho)\le M^j,\qquad
+\Phi\ \text{realizable}\iff\operatorname{SN}(J(\Phi))\le M^j.
+$$
+
+Here $\rho$ is a density matrix and $J(\Phi)$ is the normalized
+Choi matrix of a channel. The quantum network is supplied in
+product bases with a single $d_e^j$-level pair at each edge. Grouping
+$j$ equal pairs this way is a local change of basis. See the
+[common-multiplier construction](deterministic-network-multipliers.md)
+for the proofs of the two tests from exact transmission.
 
 ## Why the construction works
 
@@ -160,8 +177,8 @@ reversibly on the full input, so the receiver can undo all such changes.
 * [Yu, arXiv:2110.00905v1](https://arxiv.org/pdf/2110.00905)
   proves equality for infinitely many common multipliers $k$ in the
   scaling $d_e\mapsto k d_e$. Raising each dimension to a power is a
-  different operation. The theorem above makes no inference about
-  the multiplier conjecture from the power case.
+  different operation. The [multiplier result](uniform-network-multipliers.md)
+  uses separate arguments.
 
 These comparisons isolate the quantifiers proved here. They do not
 establish priority over all work on network capacities.

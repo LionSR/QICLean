@@ -270,5 +270,16 @@ theorem eventually_channels (G : E → V × V) (d : E → ℕ+) (hst : s ≠ t) 
   intro n m Φ
   exact channels_cut hst (Coherent.Network.sends T hst)
 
+/-- On tensor powers the full channel set is likewise characterized
+before any normalization by the block length. -/
+theorem eventually_channels_power (G : E → V × V) (d : E → ℕ+) (hst : s ≠ t) :
+    ∀ᶠ j : ℕ in atTop, ∀ n m : ℕ+,
+      ∀ Φ : Matrix (Fin n) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin m) (Fin m) ℂ,
+      Realizes G (d ^ j) s t (m := m) (n := n) Φ ↔
+        IsChannel Φ ∧ HasSchmidtNumberLE (minCut G d hst ^ j).val (choiMatrix Φ) := by
+  filter_upwards [eventually_transmits_power G d hst] with j hj
+  rw [← minCut_pow] at hj ⊢
+  exact fun _ _ _ ↦ channels_cut hst hj
+
 end PairNetwork
 end QuantumCircuit

@@ -5,10 +5,10 @@ and explicit counterexamples formalized in QICLean beyond the cited sources.
 Each note records the exact hypotheses, scope, and relation to earlier work,
 with direct links to the verified Lean declarations.
 
-- [Deterministic transmission at every large common multiplier](deterministic-network-multipliers.md) — finite-round LOCC on ordinary edge pairs prepares exactly the bipartite states whose Schmidt number is at most the minimum cut.
+- [Deterministic transmission at every large common multiplier](deterministic-network-multipliers.md) — finite-round LOCC on ordinary edge pairs attains the full cut. Schmidt number gives exact tests for all output states and all channels.
 - [A dimension and fidelity gap for two quantum relays](relay-dimension-gap.md) — adaptive four-party LOCC loses a uniform fraction of the minimum cut for crossed arms and a fixed bridge, even when stochastic rank reaches the cut.
 - [Exact quantum max-flow at every sufficiently large common multiplier](uniform-network-multipliers.md) — independent zero-one tensors attain the full minimum cut for all sufficiently large integer multipliers. The proof also gives the cut criterion for monomial input and output dimensions.
-- [Exact transmission on sufficiently large powers of a network](exact-network-powers.md) — every sufficiently large block attains the entire minimum-cut dimension, with a single receiver correction in the ideal-message model.
+- [Exact transmission on sufficiently large powers of a network](exact-network-powers.md) — every sufficiently large block attains the entire minimum-cut dimension by finite-round LOCC, with exact state and channel characterizations. In the ideal-message model one receiver correction suffices.
 - [The sharp open-chain threshold for a periodic spectral gap](sharp-interval-gap.md) — a window of $m$ bonds has optimal threshold $1-\cos(\pi/(m+1))$. The periodic gap loses at most $8/m^2$ from the open gap. When the local gaps vanish more slowly than $1/m^2$, the sharp leading loss is $\pi^2/(2m^2)$.
 - [Five-party stabilizer multi-entropy at index four](stabilizer-replica-four.md) — a pair of twelve-qubit states refutes the proposed reduction to three-party data for every convention parameter.
 - [Exact word length and strict positivity](exact-word-length.md) — the exact maximum $D^2-D+1$ for the primitivity index of a quantum channel, a $D^2-1$ upper bound for injectivity length, and a coherent reset that delays both indices by $D-1$ steps without changing any level populations.

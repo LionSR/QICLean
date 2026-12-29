@@ -234,6 +234,14 @@ theorem eventually_outputs (G : E → V × V) (d : E → ℕ+) (hst : s ≠ t) :
   obtain ⟨T⟩ := h
   exact outputs_cut hst (Coherent.Network.sends T hst)
 
+/-- A single block-length threshold works for all output dimensions. -/
+theorem eventually_outputs_power (G : E → V × V) (d : E → ℕ+) (hst : s ≠ t) :
+    ∀ᶠ j : ℕ in atTop, ∀ m n, outputs G (d ^ j) s t m n =
+      {ρ | HasSchmidtNumberLE (minCut G d hst ^ j).val ρ ∧ ρ.trace = 1} := by
+  filter_upwards [eventually_transmits_power G d hst] with j hj
+  rw [← minCut_pow] at hj ⊢
+  exact outputs_cut hst hj
+
 end PairNetwork
 
 

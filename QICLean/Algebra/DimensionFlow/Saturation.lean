@@ -193,6 +193,19 @@ theorem minCut_spec (G : E → V × V) (d : E → ℕ+) (hst : s ≠ t) :
   exact min'_le _ _ (mem_image.mpr ⟨S, mem_filter.mpr ⟨mem_univ _, hs, ht⟩, rfl⟩)
 
 omit [DecidableEq E] in
+/-- Taking parallel identical copies preserves a minimizing cut. -/
+theorem minCut_pow (G : E → V × V) (d : E → ℕ+) (hst : s ≠ t) (j : ℕ) :
+    minCut G (d ^ j) hst = minCut G d hst ^ j := by
+  have h := minCut_spec G d hst
+  have k := minCut_spec G (d ^ j) hst
+  apply le_antisymm
+  · obtain ⟨S, hs, ht, he⟩ := h.1
+    exact k.2 ⟨S, hs, ht, by rw [cut_pow, he]⟩
+  obtain ⟨S, hs, ht, he⟩ := k.1
+  rw [← he, cut_pow]
+  exact pow_le_pow_left (h.2 ⟨S, hs, ht, rfl⟩) j
+
+omit [DecidableEq E] in
 theorem feasible_single_iff (G : E → V × V) (d : E → ℕ+) (hst : s ≠ t) (m : ℕ+) :
     Feasible G d (Pi.mulSingle s m) (Pi.mulSingle t m) ↔ m ≤ minCut G d hst := by
   have h := minCut_spec G d hst
