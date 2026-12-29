@@ -399,6 +399,29 @@ on the indicated intervals, including controls chosen after observing the bonds.
     Multiply over the independent variables and apply Markov's inequality.
 \end{proof}
 
+\begin{theorem}[Finite-distance suppression]
+    \label{thm:weak_link_finite}
+    \lean{ManyBody.WeakLink.prob_not_signalBound}
+    \leanok
+    \uses{def:weak_link_uniform, def:weak_link_cost}
+    For independent nonnegative strengths with $\mathbb E w_M(J_i)\geq B$,
+    all $\varepsilon\geq0$, and any time $t$,
+    \begin{align*}
+        \varepsilon\,\Pr^*\bigl(\neg\mathcal S(a,a+n+1;t,\varepsilon)\bigr)
+        &\leq \exp\left(\frac{16et-n B/2}{M}\right).
+    \end{align*}
+    Here and below outer probability $\Pr^*$ avoids any requirement that
+    the best control be measurable as a function of the sample.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:weak_link_weights, lem:weak_link_uniform_signal, lem:weak_link_lower_sum}
+    With $g=1$ and $w_i=w_M(J_i)$, a violation requires
+    $\exp((16et-\sum_{a<i\leq a+n}w_i)/M)\geq\varepsilon$.
+    Bound its expectation by multiplying the one-bond exponential
+    estimates in the proof of Lemma~\ref{lem:weak_link_lower_sum}.
+    Markov's inequality gives the claim.
+\end{proof}
+
 \begin{theorem}[Propagation from capped means]
     \label{thm:weak_link_mean}
     \lean{ManyBody.WeakLink.ae_uniform_of_capped_mean}
@@ -799,42 +822,131 @@ respecting the column bounds.
     result follows by exponential suppression at linear times.
 \end{proof}
 
-\begin{theorem}[Linear time despite weak rungs]
-    \label{thm:weak_link_ladder_fast}
-    \lean{ManyBody.WeakLink.Ladder.IndependentBonds.ae_linear_crossing}
+\begin{definition}[Simultaneous crossing budget]
+    \label{def:weak_link_ladder_budget}
+    \lean{ManyBody.WeakLink.Ladder.routingFactor, ManyBody.WeakLink.Ladder.HasCrossings}
     \leanok
-    \uses{def:weak_link_ladder_random, def:weak_link_route}
-    Suppose $p<1$ and $\mathbb E(1/J_0)<\infty$. Almost surely there is
-    a finite $K\geq0$ with the following property. For every $C\geq0$ and
-    every vertical network $R$ permitting switching at cost $C$ on all
-    reliable rungs, there is a route across each prefix $0,\ldots,n$ in
-    time at most $n(K+C)$. Endpoint rows can depend on the sample and $n$.
+    \uses{def:weak_link_ladder_random, def:weak_link_subadditive}
+    For $p<1$ put
+    \begin{align*}
+        D_d(p)=d\sum_{k\geq1}k^{d+1}p^{k-1}.
+    \end{align*}
+    This converges for each finite width $d$. Write $\mathcal R_g(K)$
+    if for every $C\geq0$ and every network permitting switching within
+    time $C$ at each marked rung, every prefix of length $n$ admits a
+    route with $g(T)\leq n(K+g(C))$. The endpoint rows can depend on
+    the sample and $n$.
+\end{definition}
+
+\begin{theorem}[Maximal inequality for crossing times]
+    \label{thm:weak_link_ladder_maximal}
+    \lean{ManyBody.WeakLink.Ladder.IndependentBonds.prob_not_crossings}
+    \leanok
+    \uses{def:weak_link_ladder_budget}
+    Let $p<1$. For any subadditive cost $g$ as above with finite expectation
+    on the right, and $K\geq0$,
+    \begin{align*}
+        K\Pr^*\bigl(\neg\mathcal R_g(K)\bigr)
+        &\leq D_d(p)\,\mathbb E g\left(\frac{\pi}{2J_0}\right).
+    \end{align*}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:weak_link_ladder_crossing}
-    For fixed $f$, the selected horizontal bonds in $D_{i,k}$ are independent
-    across rows and have the laws at a single cut. This remains true when
-    the selected columns differ. Set
+    \uses{thm:weak_link_ladder_crossing, lem:weak_link_subadditive}
+    Set $J_{i,f}=\sum_l H_{i+f(l),l}$ with the same choices of $f$ as in
+    Definition~\ref{def:weak_link_ladder}. Put
     \begin{align*}
-        B_i&=\sum_{k\geq1}
-        \mathbf 1_{\{Y_{i+1},\ldots,Y_{i+k-1}<\delta\}}D_{i,k}.
+        B_i&=\sum_{k\geq1}\mathbf 1_{\{Y_{i+1},\ldots,Y_{i+k-1}<\delta\}}
+        kd\sum_{f\colon I\to\{1,\ldots,k\}}
+          g\left(\frac{\pi}{2J_{i,f}}\right).
     \end{align*}
-    Each summand uses a marker event independent of the horizontal bonds.
-    Counting the $k^d$ choices of $f$ gives
+    Subadditivity gives $B_i\geq g(D_{i,k})$ for every block without
+    intermediate marked rungs. For fixed $f$ the selected bonds are
+    independent across rows, even when they cross different cuts.
+    Their sum has the law of $J_0$ and is independent of the marker event.
+    Counting the $k^d$ choices gives
     \begin{align*}
-        \mathbb E B_i
-        &=\frac{\pi d}{2}\mathbb E(1/J_0)
-          \sum_{k\geq1} k^{d+1}p^{k-1}<\infty.
+        \mathbb E B_i=D_d(p)\,\mathbb E g\left(\frac{\pi}{2J_0}\right).
     \end{align*}
-    The product law on the space of realizations is invariant under the
-    shift, and the $B_i$ are successive translates of one integrable
-    function. The maximal ergodic inequality gives, for $s>0$,
+    The product law on realizations is invariant under the shift, and
+    the $B_i$ are successive translates of one integrable function.
+    The maximal ergodic inequality yields
     \begin{align*}
-        \Pr\left(\sup_{n\geq1}\frac1n\sum_{i<n}B_i>s\right)
-        \leq \frac{\mathbb E B_0}{s}.
+        K\Pr\left(\sup_{n\geq1}\frac1n\sum_{i<n}B_i>K\right)
+        \leq\mathbb E B_0.
     \end{align*}
-    The supremum is finite almost surely. Take it as $K$ in the
-    deterministic crossing estimate.
+    The deterministic crossing estimate applies outside this exceptional
+    event.
+\end{proof}
+
+\begin{theorem}[Crossings and signals at finite time]
+    \label{thm:weak_link_ladder_window}
+    \lean{ManyBody.WeakLink.Ladder.IndependentBonds.prob_no_crossing,
+        ManyBody.WeakLink.Ladder.IndependentBonds.prob_not_signal}
+    \leanok
+    \uses{def:weak_link_ladder_budget, def:weak_link_uniform, def:weak_link_cost}
+    For $n\geq1$ and $t>0$ set $B(t)=\mathbb E\min(t,1/J_0)$.
+    For each $\varepsilon\geq0$,
+    \begin{align*}
+        \varepsilon\Pr^*\bigl(\neg\mathcal S(0,n+1;t,\varepsilon)\bigr)
+        &\leq \exp\left(16e-\frac{n B(t)}{2t}\right).
+    \end{align*}
+    Assume also $p<1$ and fix $C\geq0$. Let $F$ be the event that for
+    some network permitting switching at cost $C$ on marked rungs and some
+    $m\leq n$ there is no route across $0,\ldots,m$ by time $t$. Then
+    \begin{align*}
+        t\Pr^*(F)\leq n\left(C+\frac{\pi}{2}D_d(p)B(t)\right).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:weak_link_finite, thm:weak_link_ladder_maximal, lem:weak_link_subadditive}
+    Apply finite-distance suppression with $M=t$ to the independent
+    totals $J_i$. For the other direction the bound is trivial for
+    $t\leq nC$. Otherwise take $K=t/n-C$ and $g(s)=\min(s,\pi t/2)$.
+    The budget gives $g(T)\leq t$, hence $T\leq t$ because $\pi/2>1$.
+    Apply the maximal inequality and use
+    $\mathbb E g(\pi/(2J_0))=(\pi/2)B(t)$.
+\end{proof}
+
+\begin{theorem}[Cost criterion for disordered ladders]
+    \label{thm:weak_link_ladder_cost}
+    \lean{ManyBody.WeakLink.Ladder.IndependentBonds.ae_slow_subsequence,
+        ManyBody.WeakLink.Ladder.IndependentBonds.ae_crossings,
+        ManyBody.WeakLink.Ladder.IndependentBonds.ae_crossing_iff_integrable_cost}
+    \leanok
+    \uses{def:weak_link_ladder_budget, def:weak_link_uniform}
+    Fix $g$ as above. If $\mathbb E g(1/J_0)=\infty$, almost surely for
+    each $K$ and $\varepsilon>0$, infinitely many $n$ obey
+    $\mathcal S(0,n+1;t,\varepsilon)$ for all $t$ with $g(t)\leq nK$.
+
+    If instead $\mathbb E g(1/J_0)<\infty$ and $p<1$, then almost surely
+    $\mathcal R_g(K)$ holds for some finite $K\geq0$. Thus for $p<1$,
+    almost surely for each network permitting bounded-cost switches at
+    marked rungs, routes with $g(T)=O(n)$ at every sufficiently large
+    distance exist exactly when $\mathbb E g(1/J_0)<\infty$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:weak_link_cost_criterion, thm:weak_link_ladder_maximal,
+        lem:weak_link_subadditive, cor:weak_link_ladder_signal}
+    Apply the chain obstruction to the independent column sums.
+    A route produces a unit normalized commutator, so an eventual
+    linear cost bound would contradict the obstruction at
+    $\varepsilon=1/2$. In the finite-mean case
+    $g(\pi/(2J_0))\leq2g(1/J_0)$. Let $K$ grow in the maximal inequality.
+\end{proof}
+
+\begin{corollary}[Linear time despite weak rungs]
+    \label{cor:weak_link_ladder_fast}
+    \lean{ManyBody.WeakLink.Ladder.IndependentBonds.ae_linear_crossing}
+    \leanok
+    \uses{def:weak_link_ladder_budget}
+    Suppose $p<1$ and $\mathbb E(1/J_0)<\infty$. Almost surely there is
+    a finite $K\geq0$ such that, for every $C\geq0$ and every vertical
+    network permitting switching at cost $C$ on marked rungs, there is
+    a route across each prefix $0,\ldots,n$ in time at most $n(K+C)$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:weak_link_ladder_cost, lem:weak_link_subadditive}
+    Take $g(t)=t$.
 \end{proof}
 
 \begin{corollary}[Criterion on subsequences]
@@ -843,12 +955,12 @@ respecting the column bounds.
     \leanok
     \uses{def:weak_link_ladder_random, def:weak_link_route}
     Let $p<1$. Almost surely, for every network as in
-    Theorem~\ref{thm:weak_link_ladder_fast}, there are routes of bounded
+    Corollary~\ref{cor:weak_link_ladder_fast}, there are routes of bounded
     time per column for infinitely many lengths if and only if
     $\mathbb E(1/J_0)<\infty$.
 \end{corollary}
 \begin{proof}\leanok
-    \uses{thm:weak_link_ladder_fast, thm:weak_link_ladder_slow, cor:weak_link_ladder_signal}
+    \uses{cor:weak_link_ladder_fast, thm:weak_link_ladder_slow, cor:weak_link_ladder_signal}
     Finiteness gives a route for every prefix. In the opposite case a
     route in time $Cn$ gives a unit normalized commutator between columns
     $0$ and $n$, contradicting the estimate with $m=n+1$ for all large $n$.

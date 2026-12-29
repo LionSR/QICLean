@@ -32,6 +32,8 @@ the distribution functions near zero, the delay grows at least as m log m.
 
 ## Main results
 
+* `ManyBody.WeakLink.prob_not_signalBound` controls the best signal at finite distance
+  through a truncated mean, without a common law for the strengths.
 * `ManyBody.WeakLink.ae_uniform_of_capped_mean` allows arbitrary length-dependent caps.
 * `ManyBody.WeakLink.IndependentWeakBonds.ae_stretched_signal` gives a stretched
   exponential error up to a constant times m log m for distance m-1.
@@ -182,6 +184,60 @@ private theorem integral_exp_sum_cost (hi : iIndepFun J μ) (hm : ∀ i, Measura
       (fun i _ ↦ integral_exp_cost (hm i) hM (hb i))
     _ = _ := by rw [Finset.prod_const, ← Real.exp_natCast_mul]; congr 1; ring
 
+private theorem integrable_exp_sum_cost (hm : ∀ i, Measurable (J i)) (hM : 0 < M)
+    (S : Finset ℕ) :
+    Integrable (fun ω ↦ Real.exp (-((∑ i ∈ S, bondCost M (J i ω)) / M))) μ := by
+  have hC : Measurable (fun ω ↦ ∑ i ∈ S, bondCost M (J i ω)) :=
+    Finset.measurable_fun_sum _ (fun i _ ↦ (measurable_cost M).comp (hm i))
+  refine Integrable.of_bound (hC.div_const M).neg.exp.aestronglyMeasurable 1 ?_
+  filter_upwards with ω
+  rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_one_iff]
+  exact neg_nonpos.mpr (div_nonneg (Finset.sum_nonneg fun _ _ ↦ (cost_bounds hM _).1) hM.le)
+
+/-- Finite-distance tail bound on the best signal achievable by any control.
+The cap and the lower bound on its mean may be chosen separately for each
+distance and time. No measurability of a protocol selection is assumed. -/
+theorem prob_not_signalBound (hi : iIndepFun J μ) (hm : ∀ i, Measurable (J i))
+    (hj : ∀ᵐ ω ∂μ, ∀ i, 0 ≤ J i ω) (hM : 0 < M)
+    (hb : ∀ i, B ≤ ∫ ω, bondCost M (J i ω) ∂μ)
+    (a n : ℕ) (t : ℝ) {ε : ℝ} (he : 0 ≤ ε) :
+    ε * μ.real {ω | ¬SignalBound.{u, v} (fun i ↦ J i ω) a (a + n + 1) t ε} ≤
+      Real.exp ((16 * Real.exp 1 * t - n * B / 2) / M) := by
+  let S := Finset.Ioo a (a + n + 1)
+  let F (ω : Ω) := Real.exp (-((∑ i ∈ S, bondCost M (J i ω)) / M))
+  let c := Real.exp (16 * Real.exp 1 * t / M)
+  have hc : 0 < c := Real.exp_pos _
+  have hsub : {ω | ¬SignalBound.{u, v} (fun i ↦ J i ω) a (a + n + 1) t ε} ≤ᵐ[μ]
+      {ω | ε ≤ c * F ω} := by
+    filter_upwards [hj] with ω hω hbad
+    by_contra! hs
+    apply hbad
+    apply UniformBound.signal (L := M / (16 * Real.exp 1))
+      (d := (∑ i ∈ S, bondCost M (J i ω)) / M)
+    · intro V _ _ X _ _ p U T hu
+      have h := bounds_of_costs (a := a) (b := a + n + 1) hu hω zero_le_one hM
+        (w := fun i ↦ bondCost M (J i ω)) (fun i _ ↦ cost_bounds hM _)
+      rw [one_mul] at h
+      exact h
+    · positivity
+    · unfold c F at hs
+      rw [← Real.exp_add, ← sub_eq_add_neg, mul_comm (16 * Real.exp 1) t] at hs
+      rw [div_div_eq_mul_div]
+      exact hs.le
+  have hle := ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae hsub)
+  have hf : Integrable (fun ω ↦ c * F ω) μ := (integrable_exp_sum_cost hm hM S).const_mul c
+  refine (mul_le_mul_of_nonneg_left hle he).trans ?_
+  refine (mul_meas_ge_le_integral_of_nonneg (f := fun ω ↦ c * F ω) ?_ hf _).trans ?_
+  · filter_upwards with ω
+    exact mul_nonneg hc.le (Real.exp_pos _).le
+  rw [integral_const_mul]
+  refine (mul_le_mul_of_nonneg_left (integral_exp_sum_cost hi hm hM hb S) hc.le).trans_eq ?_
+  have hcard : S.card = n := by unfold S; rw [Nat.card_Ioo]; omega
+  unfold c
+  rw [← Real.exp_add, hcard]
+  congr 1
+  ring
+
 /-- A lower-tail estimate for the total capped reciprocal strength. A uniform
 bound on the first moments suffices, even for different bond laws. -/
 theorem prob_low_bondCost (hi : iIndepFun J μ) (hm : ∀ i, Measurable (J i))
@@ -191,14 +247,7 @@ theorem prob_low_bondCost (hi : iIndepFun J μ) (hm : ∀ i, Measurable (J i))
   let C (ω : Ω) := ∑ i ∈ S, bondCost M (J i ω)
   let f (ω : Ω) := Real.exp (-(C ω / M))
   let x := -(S.card * B) / (4 * M)
-  have hC : Measurable C := Finset.measurable_fun_sum _
-    (fun i _ ↦ (measurable_cost M).comp (hm i))
-  have hf : Integrable f μ := by
-    refine Integrable.of_bound (hC.div_const M).neg.exp.aestronglyMeasurable 1 ?_
-    filter_upwards with ω
-    have hn : 0 ≤ C ω := Finset.sum_nonneg fun _ _ ↦ (cost_bounds hM _).1
-    rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_one_iff]
-    exact neg_nonpos.mpr (div_nonneg hn hM.le)
+  have hf : Integrable f μ := integrable_exp_sum_cost hm hM S
   have hsub : {ω | C ω < S.card * B / 4} ⊆ {ω | Real.exp x ≤ f ω} := by
     intro ω hω
     change C ω < _ at hω
