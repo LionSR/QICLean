@@ -29,9 +29,10 @@ Maximize a commutator over all such tests. If the cores cover each enlarged
 support cheaply enough, a maximizer still has space in its buffer. Transport
 that test backwards with just the fast part of the Hamiltonian, increasing s
 at a rate controlled by the local interactions. In the commutator derivative
-the fast part cancels. This leaves its rate multiplied by the penalty, plus
-the charge for the remaining terms. No time slicing or time regularity of the
-generator is needed.
+the fast part cancels. A second rotating frame selects which observable
+to commute with each remaining term. This leaves the local rate multiplied
+by the penalty, plus the charge for these terms. No time slicing or time
+regularity of the generator is needed.
 
 ## Main results
 
@@ -39,6 +40,7 @@ generator is needed.
 * `LocalRate.of_sum` controls transverse motion by sums incident to single sites.
 * `Test.external_le` charges for weak interactions and for the rim of the buffer.
 * `Test.edge_le` uses the error of just one site on a crossing interaction.
+* `Test.interaction_le` uses only a cover of the interaction's support.
 * `gauge_le` is a differential comparison along absolutely continuous paths.
 * `control_comm_le` applies the bound to time-dependent Hamiltonian controls.
 -/
@@ -402,19 +404,35 @@ private theorem comm_local {S : Finset V} {C : Op} (hK : K ∈ supportedOperator
 private theorem errorAt_le {y : V} {S : Finset V} {δ : ℝ}
     (hK : K ∈ supportedOperators X S) (hy : y ∈ S)
     (hb : ∀ z ∈ S, ‖B - regionExpectation {z}ᶜ B‖ ≤ δ) :
-    ‖errorAt y K B‖ ≤ 4 * S.card * ‖K‖ * δ := by
-  obtain ⟨C,hc,h⟩ := localize_sites B S δ hb
-  have he : ‖regionExpectation {y}ᶜ B - C‖ ≤ S.card * δ := by
-    have hc' := supportedOperators_mono (Finset.compl_subset_compl.mpr
-      (Finset.singleton_subset_iff.mpr hy)) hc
-    refine le_trans ?_ ((norm_regionExpectation_le (D := {y}ᶜ) (B - C)).trans h)
-    rw [regionExpectation_sub, regionExpectation_of_mem_supportedOperators hc']
-  refine (norm_sub_le _ _).trans ((add_le_add
-    ((norm_regionExpectation_le _).trans (comm_local hK hc B))
-    (comm_local hK hc _)).trans ?_)
-  calc
-    _ ≤ 2 * (S.card * δ) * ‖K‖ + 2 * (S.card * δ) * ‖K‖ := by gcongr
-    _ = _ := by ring
+    ‖errorAt y K B‖ ≤ (4 * S.card - 2 : ℝ) * ‖K‖ * δ := by
+  let D := ({y} : Finset V)ᶜ
+  obtain ⟨C,hc,h⟩ := localize_sites B (S.erase y) δ fun z hz ↦ hb z (Finset.mem_of_mem_erase hz)
+  have he : regionExpectation D C ∈ supportedOperators X Sᶜ := by
+    refine supportedOperators_mono ?_ (expectation_inter hc)
+    intro z hz
+    simp only [D, Finset.mem_inter, Finset.mem_compl, Finset.mem_singleton,
+      Finset.mem_erase] at hz
+    exact Finset.mem_compl.mpr fun h ↦ hz.2 ⟨hz.1, h⟩
+  have hd : ‖regionExpectation D B - regionExpectation D C‖ ≤ ((S.card : ℝ) - 1) * δ := by
+    rw [← regionExpectation_sub]
+    rw [Finset.card_erase_of_mem hy, Nat.cast_sub (Finset.card_pos.mpr ⟨y, hy⟩),
+      Nat.cast_one] at h
+    exact (norm_regionExpectation_le _).trans h
+  let P := regionExpectation D B
+  let Q := K * P - P * K
+  have hQ : ‖Q‖ ≤ 2 * (((S.card : ℝ) - 1) * δ) * ‖K‖ :=
+    (comm_local hK he P).trans (by gcongr)
+  have hB : ‖regionExpectation D (K * B - B * K) - regionExpectation D Q‖ ≤
+      2 * δ * ‖K‖ := by
+    rw [← regionExpectation_sub, show K * B - B * K - Q =
+      K * (B - P) - (B - P) * K by unfold Q; noncomm_ring]
+    exact (norm_regionExpectation_le _).trans ((norm_commutator_le _ _).trans
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hb y hy)
+        (by norm_num : (0 : ℝ) ≤ 2)) (norm_nonneg _)))
+  refine (norm_sub_le_norm_sub_add_norm_sub _ (regionExpectation D Q) _).trans
+    ((add_le_add hB ((norm_sub_le _ _).trans
+      (add_le_add ((norm_regionExpectation_le _).trans hQ) hQ))).trans_eq ?_)
+  ring
 
 /-- A sufficient local rate for an interaction of range one in the
 transverse coordinate. The relevant quantity is the largest weighted
@@ -423,7 +441,7 @@ theorem LocalRate.of_sum {E : Type*} (T : Finset E) (S : E → Finset V)
     (F : E → Op) {p : V → ℕ}
     (hF : ∀ e ∈ T, F e ∈ supportedOperators X (S e))
     (hp : ∀ e ∈ T, ∀ y ∈ S e, ∀ z ∈ S e, p y ≤ p z + 1)
-    (hr : ∀ y, ∑ e ∈ T with y ∈ S e, 4 * (S e).card * ‖F e‖ ≤ R) :
+    (hr : ∀ y, ∑ e ∈ T with y ∈ S e, (4 * (S e).card - 2 : ℝ) * ‖F e‖ ≤ R) :
     LocalRate p R (∑ e ∈ T, F e) := by
   intro y B δ hd hb
   have hsum : errorAt y (∑ e ∈ T, F e) B = ∑ e ∈ T, errorAt y (F e) B := by
@@ -454,15 +472,22 @@ private theorem Test.comm_far {S : Finset V} (h : W.Test i s B)
       linarith))
   exact (comm_local hK hC B).trans (by gcongr)
 
-/-- The constraints needed for propagation. On each window an internal
-Hamiltonian K is allowed to move the test at local rate R. Only the
-remainder H−K is charged at rate L for reaching other windows. -/
+/-- Error remaining when B is transported by K, and the commutator
+itself by H−Y, with P = H−K. Choosing Y = 0 or Y = P on any one
+term places the inner commutator on the most favorable side. -/
+noncomputable def commError (P Y A B : Op) :=
+  A * (P * B - B * P) - (P * B - B * P) * A -
+    (Y * (A * B - B * A) - (A * B - B * A) * Y)
+
+/-- An internal Hamiltonian K moves the test at local rate R. The
+second Hermitian operator Y selects a frame for the commutator.
+Only the residual error is charged at rate L. -/
 def Budget (W : Window V I) (R L : ℝ) (H : Op) : Prop :=
-  H.IsHermitian ∧ ∀ i : I, ∃ K : Op,
-    K.IsHermitian ∧ K ∈ supportedOperators X (W.shell i) ∧ LocalRate (W.radius i) R K ∧
+  H.IsHermitian ∧ ∀ i : I, ∃ K Y : Op,
+    K.IsHermitian ∧ Y.IsHermitian ∧ K ∈ supportedOperators X (W.shell i) ∧
+    LocalRate (W.radius i) R K ∧
     ∀ s ∈ Icc (0 : ℝ) (W.width / 2 : ℝ), ∀ B : Op, W.Test i s B → ∀ A : Op,
-      let D := (H - K) * B - B * (H - K)
-      Real.exp (W.level i) * ‖A * D - D * A‖ ≤ L * W.gauge A
+      Real.exp (W.level i) * ‖commError (H - K) Y A B‖ ≤ L * W.gauge A
 
 /-- Estimate the charge of the remainder. Ignore terms M disjoint from
 the window. Pay for the weak couplings Y throughout the window and for the
@@ -547,6 +572,21 @@ theorem Test.edge_le {S D : Finset V} {x : V} {c : ℝ}
     exact (mul_le_mul_of_nonneg_left h₁ (by positivity : 0 ≤ 2 * c)).trans_eq (by ring)
   rw [min_eq_right he]
   exact (mul_le_mul_of_nonneg_left h₂ (by positivity : 0 ≤ 2 * c)).trans_eq (by ring)
+
+/-- Use the interaction itself as a correction to the frame. Only its
+support needs to be covered, even if the test occupies many cores. -/
+theorem Test.interaction_le {S : Finset V} {c : ℝ}
+    (h : W.Test i s B) (hK : K ∈ supportedOperators X S) (hc : W.Covered i S c)
+    (A : Op) :
+    Real.exp (W.level i) * ‖commError K K A B‖ ≤ 4 * c * ‖K‖ * W.gauge A := by
+  rw [show commError K K A B = (A * K - K * A) * B - B * (A * K - K * A) by
+    unfold commError; noncomm_ring]
+  have hm := (norm_commutator_le (A * K - K * A) B).trans
+    (mul_le_mul_of_nonneg_right (mul_le_of_le_one_right (by norm_num) h.2.1) (norm_nonneg _))
+  refine (mul_le_mul_of_nonneg_left hm (Real.exp_pos _).le).trans ?_
+  rw [mul_left_comm]
+  exact (mul_le_mul_of_nonneg_left (hc.comm_le hK A)
+    (by norm_num : (0 : ℝ) ≤ 2)).trans_eq (by ring)
 
 end Interaction
 
@@ -676,12 +716,11 @@ variable {F : ℝ → Matrix (Config X) (Config X) ℂ}
 omit [Finite I] [Nonempty I] in
 private theorem Test.deriv_commutator (h : W.Test i s B)
     (hk : K ∈ supportedOperators X (W.shell i))
-    (hf : HasDerivAt F (Complex.I • (H * F t - F t * H)) t) :
+    (hf : HasDerivAt F (Complex.I • (H * F t - F t * H)) t) (Y : Op) :
     let P := W.transported i K B
-    let D := (H - K) * B - B * (H - K)
     HasDerivAt (fun u ↦ F (t - u) * P u - P u * F (t - u) -
-      heisenbergEvolution (-H) u (F t * B - B * F t))
-      (Complex.I • (F t * D - D * F t)) 0 := by
+      heisenbergEvolution (-(H - Y)) u (F t * B - B * F t))
+      (Complex.I • commError (H - K) Y (F t) B) 0 := by
   have hf' : HasDerivAt (fun u ↦ F (t - u)) (-Complex.I • (H * F t - F t * H)) 0 := by
     have h' : HasDerivAt F (Complex.I • (H * F t - F t * H)) (t - 0) := by
       rw [sub_zero]
@@ -690,11 +729,12 @@ private theorem Test.deriv_commutator (h : W.Test i s B)
     rw [neg_one_smul, neg_smul]
   have hp := h.deriv_transport hk
   refine (((hf'.mul hp).sub (hp.mul hf')).sub
-    (rotate_back H (F t * B - B * F t))).congr_deriv ?_
+    (rotate_back (H - Y) (F t * B - B * F t))).congr_deriv ?_
   rw [h.transport_zero, sub_zero]
   simp only [neg_smul, neg_mul, mul_neg, smul_mul_assoc, mul_smul_comm, ← smul_neg,
     ← smul_add, ← smul_sub]
   congr 1
+  unfold commError
   noncomm_ring
 
 private theorem deriv_gauge (hw : W.Spare) (hH : W.Budget R L H) (hr : 0 < R)
@@ -703,11 +743,10 @@ private theorem deriv_gauge (hw : W.Spare) (hH : W.Budget R L H) (hr : 0 < R)
     deriv (fun u ↦ W.gauge (F u)) t ≤ (3 * W.penalty * R + L) * W.gauge (F t) := by
   obtain ⟨i, s, B, hs, hB, he⟩ := hw.maximizer (F t)
   obtain ⟨hh, h⟩ := hH
-  obtain ⟨K, hk, hK, hR, hL⟩ := h i
+  obtain ⟨K, Y, hk, hy, hK, hR, hL⟩ := h i
   let P := W.transported i K B
-  let D := (H - K) * B - B * (H - K)
   let f (u : ℝ) := F (t - u) * P u - P u * F (t - u) -
-    heisenbergEvolution (-H) u (F t * B - B * F t)
+    heisenbergEvolution (-(H - Y)) u (F t * B - B * F t)
   let m (x : ℝ) := W.gauge (F x)
   let a := 3 * W.penalty * R
   let c := Real.exp (W.level i - W.penalty * s)
@@ -730,8 +769,8 @@ private theorem deriv_gauge (hw : W.Spare) (hH : W.Budget R L H) (hr : 0 < R)
       show a * u + (W.level i - W.penalty * (s + 3 * R * u)) = W.level i - W.penalty * s by
         unfold a; ring] at h₁
     let C := F (t - u) * P u - P u * F (t - u)
-    have h₂ := norm_sub_norm_le (heisenbergEvolution (-H) u (F t * B - B * F t)) C
-    rw [norm_heisenbergEvolution hh.neg, norm_sub_rev _ C] at h₂
+    have h₂ := norm_sub_norm_le (heisenbergEvolution (-(H - Y)) u (F t * B - B * F t)) C
+    rw [norm_heisenbergEvolution (hh.sub hy).neg, norm_sub_rev _ C] at h₂
     change c * ‖C‖ ≤ Real.exp (a * u) * m (t - u) at h₁
     have h₃ : m t - c * ‖C‖ ≤ c * ‖f u‖ := by
       change W.gauge (F t) - _ ≤ _
@@ -739,9 +778,9 @@ private theorem deriv_gauge (hw : W.Spare) (hH : W.Budget R L H) (hr : 0 < R)
       exact mul_le_mul_of_nonneg_left h₂ hc.le
     simp only [g, mul_zero, sub_zero, Real.exp_zero, one_mul, neg_sub_neg]
     exact (sub_le_sub_left h₁ _).trans h₃
-  have h' := slope_le_norm (hB.deriv_commutator hK hf) hz hg hb
+  have h' := slope_le_norm (hB.deriv_commutator hK hf Y) hz hg hb
   rw [norm_smul, Complex.norm_I, one_mul] at h'
-  have h'' : c * ‖F t * D - D * F t‖ ≤ L * m t := by
+  have h'' : c * ‖commError (H - K) Y (F t) B‖ ≤ L * m t := by
     refine le_trans ?_ (hL s ⟨hs.1, hs.2.le⟩ B hB (F t))
     exact mul_le_mul_of_nonneg_right
       (Real.exp_le_exp.mpr (sub_le_self _ (mul_nonneg W.nonneg hs.1))) (norm_nonneg _)

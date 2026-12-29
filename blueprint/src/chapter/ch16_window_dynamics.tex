@@ -113,7 +113,7 @@ at any time.
 \begin{definition}[Rates within and between windows]
     \label{def:window_rates}
     \lean{ManyBody.WeakLink.Window.errorAt, ManyBody.WeakLink.Window.LocalRate,
-        ManyBody.WeakLink.Window.Budget}
+        ManyBody.WeakLink.Window.commError, ManyBody.WeakLink.Window.Budget}
     \leanok
     \uses{def:window_test}
     An internal generator $K$ at $i$ has local rate $R$ if for every
@@ -124,11 +124,13 @@ at any time.
         \lVert E_y[K,B]-[K,E_y B]\rVert\leq R\delta .
     \end{align*}
     A Hermitian generator $H$ has budgets $(R,L)$ if for each $i$ one
-    can choose a Hermitian $K\in\mathcal A_{D_i}$ with local rate $R$
-    and, for every test $(s,B)$ at $i$ and every $A$,
+    can choose Hermitian $K\in\mathcal A_{D_i}$ of local rate $R$ and a
+    Hermitian operator $F$ so that for every test $(s,B)$ at $i$ and every $A$,
     \begin{align*}
-        e^{\ell_i}\lVert[A,[H-K,B]]\rVert \leq L N(A).
+        E(P,F;A,B)&=[A,[P,B]]-[F,[A,B]],\\
+        e^{\ell_i}\lVert E(H-K,F;A,B)\rVert &\leq L N(A).
     \end{align*}
+    The role of $F$ is to choose a frame for the commutator.
 \end{definition}
 
 \begin{lemma}[Checking the rates on local terms]
@@ -139,13 +141,13 @@ at any time.
     For $K=\sum_e K_e$ with supports $S_e$ of $p_i$-diameter at most one,
     it suffices for the local rate that
     \begin{align*}
-        \sum_{e\colon y\in S_e}4|S_e|\lVert K_e\rVert\leq R
+        \sum_{e\colon y\in S_e}(4|S_e|-2)\lVert K_e\rVert\leq R
         \quad\text{at every site }y .
     \end{align*}
     Write $H-K=M+Y+Z$ with $M$ supported off $D_i$, $Y$ supported on
     $D\supseteq D_i$ and $Z$ supported on $S\subseteq D$ where $p_i\geq w$.
     Given a cover of $D$ of cost at most $c\geq0$ relative to $i$, the
-    external bound holds as soon as
+    external bound with $F=0$ holds as soon as
     \begin{align*}
         L\geq4c\big(\lVert Y\rVert+2|S|e^{-w/2}\lVert Z\rVert\big).
     \end{align*}
@@ -153,9 +155,11 @@ at any time.
 \begin{proof}\leanok
     \uses{lem:window_cover, thm:sites_region_expectation}
     Terms missing $y$ cancel by the bimodule property of $E_y$.
-    For the other terms average $B$ over the sites in $S_e$. The result
-    commutes with $K_e$, is fixed by $E_y$, and has distance at most
-    $|S_e|\delta$ from both $B$ and $E_y B$. This gives the first bound.
+    For the other terms, $E_y[K_e,B-E_y B]$ costs at most
+    $2\delta\lVert K_e\rVert$. Average $B$ over $S_e\setminus\{y\}$
+    and then apply $E_y$. The result commutes with $K_e$ and has
+    distance at most $(|S_e|-1)\delta$ from $E_y B$. This bounds
+    $(E_y-I)[K_e,E_yB]$ by $4(|S_e|-1)\delta\lVert K_e\rVert$.
     For the second, $[M,B]=0$ and averaging over $S$ costs at most
     $2|S|e^{-w/2}$. Use the covering estimate on $[Y+Z,B]$.
 \end{proof}
@@ -185,7 +189,7 @@ at any time.
     \uses{lem:window_cover, lem:window_core, thm:sites_region_expectation}
     Write $m(x)=N(A(x))$. It is absolutely continuous. At a point $x$
     of differentiability where the equation holds, take a maximizing
-    test $(s,B)$ at $i$ with $s<w/2$ and freeze $H,K$ at that point.
+    test $(s,B)$ at $i$ with $s<w/2$ and freeze $H,K,F$ at that point.
     Rotate $B$ backwards by $K$ for time $u>0$, projecting onto
     $\mathcal A_{D_i}$, to obtain $B_u$. The projection is contractive
     and preserves the derivative $-\mathrm i[K,B]$ at zero.
@@ -199,11 +203,11 @@ at any time.
     so $(s+3Ru,B_u)$ is admissible for all sufficiently small $u$.
 
     Compare $[A(x-u),B_u]$ to the backward rotation of $[A(x),B]$
-    under $H$. The difference vanishes at zero and its derivative is
-    $\mathrm i[A(x),[H-K,B]]$. The triangle inequality therefore gives
+    under $H-F$. The difference vanishes at zero and its derivative is
+    $\mathrm i E(H-K,F;A(x),B)$. The triangle inequality therefore gives
     \begin{align*}
         m(x)-e^{3\gamma Ru}m(x-u)
-        &\leq u e^{\ell_i-\gamma s}\lVert[A(x),[H-K,B]]\rVert+o(u)\\
+        &\leq u e^{\ell_i-\gamma s}\lVert E(H-K,F;A(x),B)\rVert+o(u)\\
         &\leq u Lm(x)+o(u).
     \end{align*}
     Divide by $u$ and send $u$ to zero from above.
@@ -217,9 +221,10 @@ at any time.
 
 \begin{lemma}[A single crossing term]
     \label{lem:window_edge}
-    \lean{ManyBody.WeakLink.Window.Covered.add_site, ManyBody.WeakLink.Window.Test.edge_le}
+    \lean{ManyBody.WeakLink.Window.Covered.add_site, ManyBody.WeakLink.Window.Test.edge_le,
+        ManyBody.WeakLink.Window.Test.interaction_le}
     \leanok
-    \uses{def:window_cover, def:window_test}
+    \uses{def:window_cover, def:window_test, def:window_rates}
     Let $(s,B)$ be a test at $i$. Suppose $K$ is supported on a set
     meeting $D_i$ only at $x$, and a common cover of both supports
     costs at most $c$. Then
@@ -228,13 +233,18 @@ at any time.
         \leq 4c\min(1,2e^{s-p_i(x)})\lVert K\rVert N(A).
     \end{align*}
     Extending a cover by one site of $C_j$ costs at most
-    $e^{\ell_i-\ell_j}$ extra.
+    $e^{\ell_i-\ell_j}$ extra. For arbitrary support of $K$, if that
+    support alone admits a cover of cost $c'$, then
+    \begin{align*}
+        e^{\ell_i}\lVert E(K,K;A,B)\rVert\leq4c'\lVert K\rVert N(A).
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:window_cover, thm:sites_region_expectation}
     The operator $E_xB$ commutes with $K$. Estimate $\lVert[K,B]\rVert$
     using either $B$ or $B-E_x B$, then apply the cover bound. Add the
-    core $C_j$ if needed.
+    core $C_j$ if needed. For the second estimate the Jacobi identity gives
+    $E(K,K;A,B)=[[A,K],B]$. Cover the support of $K$ to estimate $[A,K]$.
 \end{proof}
 
 \begin{definition}[Column estimates]
@@ -255,32 +265,38 @@ at any time.
 \begin{theorem}[Light cone from four spatial estimates]
     \label{thm:window_columns}
     \lean{ManyBody.WeakLink.Window.ColumnBounds.budget,
-        ManyBody.WeakLink.Window.ColumnBounds.comm_le, ManyBody.WeakLink.Window.full_width}
+        ManyBody.WeakLink.Window.ColumnBounds.comm_le, ManyBody.WeakLink.Window.full_width,
+        ManyBody.WeakLink.Window.incident}
     \leanok
     \uses{def:window_columns, def:window_rates, def:weak_link_schedule}
-    The instantaneous budgets are $(8D,L)$, where
+    The instantaneous budgets are $(6D,L)$, where
     \begin{align*}
-        L=4(C+3)M+8(C+1)e^{-w/2}R_{\partial}.
+        L=15M+8(C+1)e^{-w/2}R_{\partial}.
     \end{align*}
     For $D>0$, a sender supported in columns up to $a$ and a receiver
     in $C_i$, the normalized commutator at time $t$ is bounded by
-    $\exp((24\gamma D+L)t-\ell_i)$. For a single-site receiver one can
+    $\exp((18\gamma D+L)t-\ell_i)$. For a single-site receiver one can
     also use rate $16eJ$ if the intervening cuts each have capacity
-    at most $J>0$.
+    at most $J>0$, or rate $16S$ if at most $S>0$ is incident on any site.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:window_rates, lem:window_edge, thm:window_dynamics,
         lem:cooperative_budget, thm:weak_link_weights}
     Take the internal sum as $K$. Each support has at most two sites,
-    so the local rate is at most $8D$. Terms disjoint from $D_i$
-    commute with $B$. Apply Lemma~\ref{lem:window_edge} separately to
-    the others. For edges changing column, an extra core at the outside
-    endpoint costs at most $e<3$. For edges staying in the same column
-    it costs one, and the inside endpoint has radius $w$ since the
-    outside endpoint has radius greater than $w$. Thus the additional
-    factor is at most $2e^{-w/2}$. Sum the resulting bounds and use
-    Theorem~\ref{thm:window_dynamics}. For the full-width estimate take
-    the same reciprocal cost $1/J$ on every intervening cut.
+    so the local rate is at most $6D$. Terms disjoint from $D_i$
+    commute with $B$. Choose $F$ to be the sum of longitudinal edges
+    leaving $D_i$. By Lemma~\ref{lem:window_edge} only their endpoints
+    need to be covered, giving coefficient $4(1+e)<15$. For transverse
+    edges leaving $D_i$, cover $D_i$ and the outside endpoint at cost
+    $C+1$. The inside endpoint has radius $w$ since the outside endpoint
+    has radius greater than $w$, giving the factor $2e^{-w/2}$.
+    Sum and use Theorem~\ref{thm:window_dynamics}. For the full-width
+    estimate take the same reciprocal cost $1/J$ on every intervening cut.
+
+    For the incident strength estimate use singleton cores and enlarged
+    supports with $w=1$ and $\gamma=2$. Choose $K=0$, $R=S/6$ and take
+    $F$ to be the sum of all incident terms at each test site.
+    The same endpoint bound gives $L=15S$, hence $3\gamma R+L=16S$.
 \end{proof}
 
 \section{The optimal speed scale for an anisotropic grid}
@@ -298,7 +314,7 @@ at any time.
     $r$. A receiver of half-width $w$ about $(x,y)$ occupies column $x$
     between rows $y-w$ and $y+w$, clipped at the edges. Put
     \begin{align*}
-        c_w=240(wh+r/w),\qquad
+        c_w=150(wh+r/w),\qquad
         v=\min\{(d+1)h,\max\{h,\sqrt{hr}\}\}.
     \end{align*}
     For $h,r>0$ let $k=\lceil v/(\sqrt2 h)\rceil-1$.
@@ -316,7 +332,7 @@ at any time.
         \lVert[U(t) A U(t)^\dagger,B]\rVert
         \leq 2\lVert A\rVert\lVert B\rVert\exp(c_w t-(x-a)).
     \end{align*}
-    For a single-site receiver and $h>0$, the same holds with rate $520v$.
+    For a single-site receiver and $h>0$, the same holds with rate $325v$.
     The local dimensions and the time dependence of the interactions are arbitrary.
 \end{theorem}
 \begin{proof}\leanok
@@ -324,9 +340,9 @@ at any time.
     At each site $i=(x,y)$ take $\ell_i=x-a$. In column $x$ take $p_i$
     to be the distance from the receiver of half-width $w$, and put
     $p_i=w+1$ in every other column. Then $D_i$ has half-width $2w$.
-    It is covered by the cores at rows $y$ and $y\pm(w+1)$, clipped to
-    the rectangle. Choose $\gamma=4/w$. The cost is at most three,
-    so $2\cdot3<e^2$ gives room to expand.
+    It is covered by the cores at rows $y\pm w$, clipped to
+    the rectangle. Choose $\gamma=3/w$. The cost is at most two,
+    so $2\cdot2<e^{3/2}$ gives room to expand.
 
     The two vertical terms incident to a site give $D=2r$. At most
     $2(4w+1)\leq10w$ horizontal edges touch $D_i$, so $M=10wh$.
@@ -334,13 +350,13 @@ at any time.
     Since $e^{w/2}\geq ew/2\geq4w/3$, Theorem~\ref{thm:window_columns}
     gives
     \begin{align*}
-        24\gamma D+L\leq 192r/w+240wh+48r/w=c_w .
+        18\gamma D+L\leq 108r/w+150wh+36r/w\leq c_w .
     \end{align*}
     For a single site set $u=\max\{h,\sqrt{hr}\}$ and round $u/h$
     to the nearest integer $w$. Put $z=wh$. Since $u,z\geq h$ and
     $|z-u|\leq h/2$, one has $2u\leq3z$ and $2z\leq3u$. Thus
     \begin{align*}
-        520uz-c_w z\geq40(3u-2z)(3z-2u)\geq0 .
+        325uz-c_w z\geq25(3u-2z)(3z-2u)\geq0 .
     \end{align*}
     The full-width rate $16e(d+1)h$ gives the other bound.
 \end{proof}
@@ -358,9 +374,9 @@ at any time.
     takes at most $3\pi n/(\sqrt2 v)$. Exchanging the endpoints with every other
     register restored takes at most $6\pi n/(\sqrt2 v)$. For arbitrary strengths
     bounded by $h,r$ any bias between sites in columns $a,x$ is at most
-    $\exp(520vt-(x-a))$ at time $t$. Even perfect transmission of one
+    $\exp(325vt-(x-a))$ at time $t$. Even perfect transmission of one
     classical bit from the first column to the last requires
-    $t\geq n/(520v)$.
+    $t\geq n/(325v)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:cooperative_grid, thm:window_grid, lem:cooperative_sends, lem:cooperative_composition}

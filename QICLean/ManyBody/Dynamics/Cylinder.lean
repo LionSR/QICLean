@@ -22,6 +22,9 @@ controls satisfying the individual edge budgets simultaneously.
 * `Fibre.Regular.comm_le_speed` gives the matching operator norm bound
   under volume, covering, valence and path length assumptions.
 * `Fibre.Regular.optimal_transmission_time` combines the estimates.
+
+On transverse products the volume and covering constants can be
+exponential in the number of factors. They enter only logarithmically.
 -/
 
 @[expose] public section
@@ -475,22 +478,62 @@ private theorem Regular.columns (g : F.Regular q A C D)
   rw [nsmul_eq_mul]
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast hc) (by positivity)
 
-private theorem buffer (q w : ℕ) (hw : 0 < w) :
-    Real.exp (-(w / 2 : ℝ)) * (w : ℝ)^q * w ≤ (2 : ℝ)^(q+1) * (q+1).factorial := by
-  have h := Real.pow_div_factorial_le_exp (w / 2 : ℝ) (by positivity) (q+1)
-  rw [div_pow] at h
-  rw [Real.exp_neg, mul_assoc, ← pow_succ, inv_mul_le_iff₀ (Real.exp_pos _)]
-  field_simp at h
-  linarith only [h]
+/-- Logarithmic threshold for charging the transverse boundary.
+At width at least four times this number, exponential suppression
+offsets both the covering cost and the number of boundary sites. -/
+noncomputable def overhead (q A C : ℕ) : ℝ :=
+  Real.log ((2 * C + 1 : ℝ) * A * (4 * (q + 1 : ℝ))^(q+1))
 
-/-- Geometric coefficient of the transverse rate r/w. -/
-noncomputable def overhead (q A C D : ℕ) : ℝ :=
-  D * (48 * Real.log (2 * C + 1) +
-    8 * (C + 1 : ℝ) * A * (2^(q+1) * (q+1).factorial : ℝ))
+private theorem overhead_bound (q C : ℕ) (ha : 0 < A) :
+    1 ≤ overhead q A C ∧ Real.log (2*C+1 : ℝ) ≤ overhead q A C := by
+  have hA : 1 ≤ (A : ℝ) := by exact_mod_cast ha
+  have hC : 1 ≤ (2*C+1 : ℝ) := by simp
+  have hp : 4 ≤ (4 * (q + 1 : ℝ))^(q+1) := by
+    have : 4 ≤ 4 * (q + 1 : ℝ) := by linarith [(Nat.cast_nonneg (α := ℝ) q)]
+    exact this.trans (le_self_pow₀ (by linarith) (by omega))
+  have hm := le_mul_of_one_le_right (by positivity) hA
+    (a := (2*C+1 : ℝ))
+  have hb := le_mul_of_one_le_right (by positivity) (by linarith : 1 ≤
+    (4 * (q + 1 : ℝ))^(q+1)) (a := (2*C+1 : ℝ) * A)
+  have ht := le_mul_of_one_le_left (by positivity) (hC.trans hm)
+    (b := (4 * (q + 1 : ℝ))^(q+1))
+  exact ⟨(Real.le_log_iff_exp_le (by positivity)).mpr
+    ((by linarith [Real.exp_one_lt_three] : Real.exp 1 ≤ (4:ℝ)).trans (hp.trans ht)),
+    Real.log_le_log (by positivity) (hm.trans hb)⟩
+
+private theorem buffer (ha : 0 < A) (hw : 4 * overhead q A C ≤ w) :
+    (C + 1 : ℝ) * A * (w : ℝ)^(q+1) * Real.exp (-(w / 2 : ℝ)) ≤ 1 := by
+  have hx : (2 * C + 1 : ℝ) * A * (4 * (q + 1 : ℝ))^(q+1) ≤ Real.exp (w / 4 : ℝ) :=
+    (Real.log_le_iff_le_exp (by positivity)).mp (by unfold overhead at hw; linarith)
+  have hb := Real.pow_div_factorial_le_exp (w / 4 : ℝ) (by positivity) (q+1)
+  rw [div_pow, div_div, div_le_iff₀ (by positivity)] at hb
+  have hf : ((q+1).factorial : ℝ) ≤ (q + 1 : ℝ)^(q+1) := by
+    exact_mod_cast Nat.factorial_le_pow (q+1)
+  have ht : (w : ℝ)^(q+1) ≤ Real.exp (w / 4 : ℝ) * (4 * (q + 1 : ℝ))^(q+1) := by
+    rw [mul_pow]
+    exact hb.trans (by gcongr)
+  rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _), one_mul]
+  calc
+    _ ≤ (2 * C + 1 : ℝ) * A * (Real.exp (w / 4 : ℝ) * (4 * (q + 1 : ℝ))^(q+1)) := by
+      gcongr
+      linarith [(Nat.cast_nonneg (α := ℝ) C)]
+    _ = Real.exp (w / 4 : ℝ) * ((2 * C + 1 : ℝ) * A * (4 * (q + 1 : ℝ))^(q+1)) := by
+      rw [mul_left_comm _ (Real.exp _)]
+    _ ≤ _ := by
+      refine (mul_le_mul_of_nonneg_left hx (Real.exp_pos _).le).trans_eq ?_
+      rw [← Real.exp_add]
+      congr 1
+      ring
 
 /-- A transverse ball in a single column. -/
 def receiver (F : Fibre Y E) (x : Vertex Y n) (w : ℕ) : Finset (Vertex Y n) :=
   {x.1} ×ˢ F.ball x.2 w
+
+/-- Longitudinal speed bound for an individual window size.
+L bounds the total longitudinal strength in any ball of radius 2w. -/
+noncomputable def windowRate (q A C D w : ℕ) (L r : ℝ) : ℝ :=
+  36 * Real.log (2 * C + 1) * D * r / w + 30 * L +
+    8 * (C + 1 : ℝ) * Real.exp (-(w / 2 : ℝ)) * (A * (w : ℝ)^q * (D * r))
 
 variable [Nonempty Y]
   {X : Vertex Y n → Type*} [∀ z, Fintype (X z)] [∀ z, DecidableEq (X z)]
@@ -506,7 +549,7 @@ theorem Regular.comm_le (g : F.Regular q A C D)
     (ha : P ∈ supportedOperators X (left (F.graph n hh hr).col (a + 1)))
     (hb : B ∈ supportedOperators X (F.receiver x w)) :
     ‖evolve U P t * B - B * evolve U P t‖ ≤ 2 * ‖P‖ * ‖B‖ *
-      Real.exp ((overhead q A C D * r / w + 8 * (C + 3 : ℝ) * L) * t -
+      Real.exp (windowRate q A C D w L r * t -
         (x.1.val - (a : ℝ))) := by
   have hB : B ∈ supportedOperators X ((F.windows n a C hw).core x) := by
     refine supportedOperators_mono ?_ hb
@@ -514,15 +557,24 @@ theorem Regular.comm_le (g : F.Regular q A C D)
     rw [receiver, Finset.mem_product, Finset.mem_singleton] at hz
     exact mem_core.mpr hz
   have hD := g.positive
-  refine ((g.columns n a hw hh hr hm).comm_le (by positivity) hu ht ha hB).trans ?_
-  have h0 := ht.1
-  simp only [windows, graph]
-  gcongr 2 * ‖P‖ * ‖B‖ * Real.exp (?_ * t - _)
-  unfold overhead
-  have h' := mul_le_mul_of_nonneg_left (buffer q w hw)
-    (show (0 : ℝ) ≤ 8 * (C + 1 : ℝ) * A * (D * r) by positivity)
-  field_simp
-  linarith only [h']
+  refine ((g.columns n a hw hh hr hm).comm_le (by positivity) hu ht ha hB).trans_eq ?_
+  simp only [windows, graph, windowRate]
+  congr 2
+  ring
+
+omit [Nonempty Y] in
+private theorem Regular.incident (g : F.Regular q A C D)
+    (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) (z : Vertex Y n) :
+    ∑ e with z ∈ (F.graph n hh hr).pair e, (F.graph n hh hr).weight e ≤
+      D * r + 2 * h z.2 := by
+  let G := F.graph n hh hr
+  rw [← Finset.sum_filter_add_sum_filter_not _
+    (fun e ↦ G.col (G.src e) = G.col (G.dst e))]
+  refine add_le_add (vertical_bound g hh hr z _ ?_ ?_) (F.horizontal_bound hh hr z _ ?_ ?_)
+  · exact fun _ he ↦ (Finset.mem_filter.mp (Finset.mem_filter.mp he).1).2
+  · exact fun _ he ↦ (Finset.mem_filter.mp he).2
+  · exact fun _ he ↦ (Finset.mem_filter.mp (Finset.mem_filter.mp he).1).2
+  exact fun _ he ↦ (Finset.mem_filter.mp he).2
 
 private theorem Regular.local_mass (g : F.Regular q A C D)
     (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) (hw : 8 * (q : ℝ) * w * F.speed h r ≤ r)
@@ -540,32 +592,22 @@ private theorem Regular.local_mass (g : F.Regular q A C D)
   apply le_of_mul_le_mul_right _ hr
   linarith only [h', mul_le_mul_of_nonneg_right hw hm]
 
-private theorem Regular.choose_width (g : F.Regular q A C D)
-    (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) (hv : 0 < F.speed h r) :
-    ∃ w : ℕ, 0 < w ∧ r ≤ 16 * (q : ℝ) * F.speed h r * w ∧
-      ∀ y, ∑ z ∈ F.ball y (2 * w), h z ≤ (A + 2 : ℝ) * F.speed h r := by
-  have hq := g.dimension
-  let v := F.speed h r
-  rcases le_total r (16 * q * v) with h₁ | h₁
-  · refine ⟨1, Nat.one_pos, by simpa using h₁, fun y ↦ ?_⟩
-    have hc : ((F.ball y (2 * 1)).card : ℝ) ≤ A := by
-      exact_mod_cast show (F.ball y (2 * 1)).card ≤ A by simpa using g.volume y 1 Nat.one_pos
-    refine (Finset.sum_le_card_nsmul _ _ v fun z _ ↦ F.weight_le_speed hh hr z).trans ?_
-    rw [nsmul_eq_mul]
-    exact mul_le_mul_of_nonneg_right (by linarith) hv.le
-  have hd : 0 < 16 * (q : ℝ) * v := by unfold v; positivity
-  have hx := div_pos hr hd
-  let w := ⌈r / (16 * q * v)⌉₊
-  have hw := (div_le_iff₀ hd).mp (Nat.le_ceil (r / (16 * q * v)))
-  have hw' := (lt_div_iff₀ hd).mp (show (w : ℝ) - 1 < r / (16 * q * v) by
-    linarith only [show (w : ℝ) < _ from Nat.ceil_lt_add_one hx.le])
-  refine ⟨w, Nat.ceil_pos.mpr hx, by rw [mul_comm _ (w : ℝ)]; exact hw, fun y ↦ ?_⟩
-  have hw₂ : 8 * (q : ℝ) * w * v ≤ r := by linarith only [hw', h₁]
-  exact (g.local_mass hh hr hw₂ y).trans (mul_le_mul_of_nonneg_right (by simp) hv.le)
+private theorem rate_bound (ha : 0 < A) (hw : 0 < w) (hw' : 4 * overhead q A C ≤ w)
+    (hr : 0 < r) (L : ℝ) :
+    windowRate q A C D w L r ≤ 44 * overhead q A C * D * r / w + 30 * L := by
+  obtain ⟨h₁,h₂⟩ := overhead_bound q C ha
+  have hb := buffer ha hw'
+  rw [pow_succ] at hb
+  unfold windowRate
+  field_simp
+  linarith only [mul_le_mul_of_nonneg_right hb (by positivity : (0:ℝ) ≤ D * r),
+    mul_le_mul_of_nonneg_right h₁ (by positivity : (0:ℝ) ≤ D * r),
+    mul_le_mul_of_nonneg_right h₂ (by positivity : (0:ℝ) ≤ D * r)]
 
-/-- The speed comparison depends only on the transverse geometry. -/
+/-- Comparison constant depending logarithmically on the volume and
+covering constants. For a product of q paths this is O(q³ log(q+1)). -/
 noncomputable def factor (q A C D : ℕ) : ℝ :=
-  16 * q * overhead q A C D + 8 * (C + 3 : ℝ) * (A + 2 : ℝ)
+  640 * q * D * overhead q A C + 60
 
 /-- Arbitrary controls and local dimensions, with a sender occupying
 any number of columns on the left and a one-site test on the right. -/
@@ -578,19 +620,55 @@ theorem Regular.comm_le_speed (g : F.Regular q A C D)
       Real.exp (factor q A C D * F.speed h r * t - (x.1.val - (a : ℝ))) := by
   obtain ⟨y, hy⟩ := hp
   have hv := hy.trans_le (F.weight_le_speed hh hr y)
-  obtain ⟨w, hw, he, hm⟩ := g.choose_width hh hr hv
+  have hq := g.dimension
+  have hD := g.positive
+  have hη := (overhead_bound q C g.size).1
+  have hη' : 0 < overhead q A C := by linarith
+  let v := F.speed h r
+  let w := ⌊r / (8 * q * v)⌋₊
+  have hd : 0 < 8 * (q : ℝ) * v := by unfold v; positivity
+  have hupper : r ≤ 8 * (q : ℝ) * v * (w + 1 : ℝ) := by
+    rw [mul_comm]
+    exact ((div_lt_iff₀ hd).mp (Nat.lt_floor_add_one _)).le
+  have h0 := ht.1
+  rcases le_total (w : ℝ) (4 * overhead q A C) with hw | hw
+  · have hi (z : Vertex Y n) :
+        ∑ e with z ∈ (F.graph n hh hr).pair e, (F.graph n hh hr).weight e ≤
+          D * r + 2 * v := by
+      exact (g.incident hh hr z).trans (by gcongr; exact F.weight_le_speed hh hr z.2)
+    have hv' : 0 < D * r + 2 * v := by unfold v; positivity
+    refine (Window.incident hv' hi hu ht ha hb).trans ?_
+    gcongr 2 * ‖P‖ * ‖B‖ * Real.exp (?_ * t - _)
+    have hU : r ≤ 8 * (q : ℝ) * v * (5 * overhead q A C) :=
+      hupper.trans (mul_le_mul_of_nonneg_left (by linarith only [hw, hη]) hd.le)
+    change 16 * _ ≤ factor q A C D * v
+    unfold factor
+    have hv' : 0 < v := hv
+    linarith only [mul_le_mul_of_nonneg_left hU (Nat.cast_nonneg (α := ℝ) D), hv']
+  have hw' : 0 < w := Nat.cast_pos (α := ℝ) |>.mp (by linarith)
+  have hl : 8 * (q : ℝ) * w * v ≤ r := by
+    rw [mul_right_comm _ (w : ℝ), mul_comm]
+    exact (le_div_iff₀ hd).mp (Nat.floor_le (div_pos hr hd).le)
   have hx : ({x} : Finset _) ⊆ F.receiver x w := by
     rw [Finset.singleton_subset_iff, receiver, Finset.mem_product, Finset.mem_singleton, mem_ball]
     simp [F.center]
-  refine (g.comm_le hh hr hw hm hu ht ha (supportedOperators_mono hx hb)).trans ?_
-  have h0 := ht.1
+  refine (g.comm_le hh hr hw' (g.local_mass hh hr hl) hu ht ha
+    (supportedOperators_mono hx hb)).trans ?_
   gcongr 2 * ‖P‖ * ‖B‖ * Real.exp (?_ * t - _)
-  have hc : 0 ≤ overhead q A C D := by
-    have hl : 0 ≤ Real.log (2 * C + 1) := Real.log_nonneg (by simp)
-    unfold overhead
-    positivity
-  rw [factor, mul_div_assoc]
-  linarith only [mul_le_mul_of_nonneg_left ((div_le_iff₀ (by positivity)).mpr he) hc]
+  refine (rate_bound g.size hw' hw hr _).trans ?_
+  have hr' : r / w ≤ 10 * (q : ℝ) * v := by
+    rw [div_le_iff₀ (by positivity)]
+    have hm := mul_le_mul_of_nonneg_left
+      (show (w + 1 : ℝ) ≤ 5 / 4 * w by linarith only [hw, hη]) hd.le
+    exact (hupper.trans hm).trans_eq (by ring)
+  rw [mul_div_assoc]
+  change _ ≤ factor q A C D * v
+  unfold factor
+  have hv' : 0 < v := hv
+  have hd' : 0 ≤ (q : ℝ) * D * overhead q A C * v := by positivity
+  change 44 * _ * _ * _ + 30 * (2 * v) ≤ _
+  linarith only [hd', mul_le_mul_of_nonneg_left hr'
+    (show 0 ≤ 44 * overhead q A C * D by positivity)]
 
 /-- A signal of any bias obeys the same bound, even in the presence
 of entanglement in the initial state. -/

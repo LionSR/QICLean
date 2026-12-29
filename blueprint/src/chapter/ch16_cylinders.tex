@@ -70,7 +70,8 @@ distance used for the protocol.
     \label{def:cylinder_regular}
     \lean{ManyBody.WeakLink.Fibre.ball, ManyBody.WeakLink.Fibre.incident,
         ManyBody.WeakLink.Fibre.Regular, ManyBody.WeakLink.Fibre.receiver,
-        ManyBody.WeakLink.Fibre.overhead, ManyBody.WeakLink.Fibre.factor}
+        ManyBody.WeakLink.Fibre.windowRate, ManyBody.WeakLink.Fibre.overhead,
+        ManyBody.WeakLink.Fibre.factor}
     \leanok
     \uses{def:cylinder}
     Write $B_y(w)=\{z:\rho(y,z)\leq w\}$. Assume $d\leq q\rho$,
@@ -79,8 +80,8 @@ distance used for the protocol.
     of radius $w$. Take $q,A,D$ positive integers. A receiver of
     radius $w$ occupies $B_y(w)$ in one column. Put
     \begin{align*}
-        H&=D\bigl(48\log(2C+1)+8(C+1)A\,2^{q+1}(q+1)!\bigr),\\
-        K&=16qH+8(C+3)(A+2).
+        b&=\log\bigl((2C+1)A(4(q+1))^{q+1}\bigr),\\
+        K&=640qDb+60.
     \end{align*}
 \end{definition}
 
@@ -97,7 +98,7 @@ distance used for the protocol.
     \begin{align*}
         \lVert[U(t)P U(t)^\dagger,B]\rVert
         &\leq 2\lVert P\rVert\lVert B\rVert\exp(c_w t-(x-a)),\\
-        c_w&=Hr/w+8(C+3)L .
+        c_w&=36\log(2C+1)Dr/w+30L+8(C+1)Aw^qe^{-w/2}Dr .
     \end{align*}
     For a one-site receiver the rate $Kv$ suffices.
 \end{theorem}
@@ -108,18 +109,26 @@ distance used for the protocol.
     $(\rho-w)_+$ in the chosen column and $w+1$ elsewhere.
     The cover costs $C$, internal strength per site is at most $Dr$,
     and at most $2L$ leaves longitudinally. Bound transverse boundary
-    strength by $Aw^qDr$ and use
-    $e^{-w/2}w^{q+1}\leq2^{q+1}(q+1)!$ in
-    Theorem~\ref{thm:window_columns}.
+    strength by $Aw^qDr$ in Theorem~\ref{thm:window_columns}.
 
-    If $r\leq16qv$, take $w=1$ and use $h_z\leq v$ to get $L=Av$.
-    Otherwise take $w=\lceil r/(16qv)\rceil$, so
-    $8qwv\leq r\leq16qwv$. For every $y$ the mass $m=m_y(2qw)$
-    includes $B_y(2w)$. Theorem~\ref{thm:cylinder_ball} gives
+    Put $w=\lfloor r/(8qv)\rfloor$. If $w\leq4b$ then
+    $r\leq8qv(4b+1)\leq40qbv$ since $b\geq1$. Use the incident
+    strength bound with $S=Dr+2v$ and $16S\leq Kv$.
+
+    Otherwise $8qwv\leq r\leq10qwv$ and $w\geq4b$. The bound
+    $w^{q+1}\leq (4(q+1))^{q+1}e^{w/4}$ follows from one term
+    of the exponential series and $(q+1)!\leq(q+1)^{q+1}$. Thus
+    \begin{align*}
+        (C+1)Aw^{q+1} e^{-w/2}
+        &\leq e^{b-w/4}\leq1,\\
+        c_w&\leq44bDr/w+30L .
+    \end{align*}
+    For every $y$ the mass $m=m_y(2qw)$ includes $B_y(2w)$.
+    Theorem~\ref{thm:cylinder_ball} gives
     \begin{align*}
         mr\leq v(r+4qwm)\leq vr+mr/2 .
     \end{align*}
-    Thus $L=2v$ suffices in this case, giving the stated common bound.
+    This gives $L=2v$ and $c_w\leq(440qDb+60)v$.
 \end{proof}
 
 \begin{theorem}[Transmission time up to geometric constants]

@@ -48,7 +48,7 @@ private noncomputable def windows (n d : ℕ) (hw : 0 < w) (a : ℝ := 0) :
     Window (Vertex n d) (Vertex n d) where
   width := w
   pos := hw
-  penalty := 4 / w
+  penalty := 3 / w
   nonneg := by positivity
   level i := (i.1.val : ℝ) - a
   radius := depth w
@@ -71,40 +71,35 @@ private theorem mem_shell :
   unfold depth
   split <;> omega
 
-private def triple (x : Fin (n + 1)) (k : ℕ) : Finset (Fin (n + 1)) :=
-  {⟨x.val - k, lt_of_le_of_lt (Nat.sub_le _ _) x.isLt⟩, x,
-    ⟨min (x.val + k) n, Nat.lt_succ_of_le (min_le_right _ _)⟩}
+private def centers (x : Fin (n + 1)) (w : ℕ) : Finset (Fin (n + 1)) :=
+  {⟨x.val - w, lt_of_le_of_lt (Nat.sub_le _ _) x.isLt⟩,
+    ⟨min (x.val + w) n, Nat.lt_succ_of_le (min_le_right _ _)⟩}
 
-private theorem triple_card (x : Fin (n + 1)) (k : ℕ) : (triple x k).card ≤ 3 := by
-  unfold triple
-  exact (Finset.card_insert_le _ _).trans (Nat.succ_le_succ
-    ((Finset.card_insert_le _ _).trans (by simp)))
-
-private theorem triple_cover {x y : Fin (n + 1)}
-    (hy : y.val ≤ x.val + 2 * w + 1) (hx : x.val ≤ y.val + 2 * w + 1) :
-    ∃ z ∈ triple x (w + 1), y.val ≤ z.val + w ∧ z.val ≤ y.val + w := by
-  by_cases h : x.val ≤ y.val + w
-  · by_cases h' : y.val ≤ x.val + w
-    · exact ⟨x, by simp [triple], h', h⟩
-    exact ⟨⟨min (x.val + (w + 1)) n, by omega⟩, by simp [triple], by dsimp; omega⟩
-  exact ⟨⟨x.val - (w + 1), by omega⟩, by simp [triple], by dsimp; omega⟩
+private theorem centers_cover {x y : Fin (n + 1)}
+    (hy : y.val ≤ x.val + 2 * w) (hx : x.val ≤ y.val + 2 * w) :
+    ∃ z ∈ centers x w, y.val ≤ z.val + w ∧ z.val ≤ y.val + w := by
+  rcases le_total x.val y.val with h | h
+  · exact ⟨⟨min (x.val + w) n, by omega⟩, by simp [centers], by dsimp; omega⟩
+  exact ⟨⟨x.val - w, by omega⟩, by simp [centers], by dsimp; omega⟩
 
 private theorem windows_cover (hw : 0 < w) (a : ℝ) (i : Vertex n d) :
-    (windows n d hw a).Covered i ((windows n d hw a).shell i) 3 := by
-  let s := ({i.1} : Finset (Fin (n + 1))) ×ˢ triple i.2 (w + 1)
+    (windows n d hw a).Covered i ((windows n d hw a).shell i) 2 := by
+  let s := ({i.1} : Finset (Fin (n + 1))) ×ˢ centers i.2 w
   refine ⟨s, ?_, ?_⟩
   · intro z hz
     obtain ⟨hx,hy,hy'⟩ := (mem_shell (hw := hw)).mp hz
-    obtain ⟨y,hm,h₁,h₂⟩ := triple_cover (w := w)
-      (Nat.le_succ_of_le hy) (Nat.le_succ_of_le hy')
+    obtain ⟨y,hm,h₁,h₂⟩ := centers_cover hy hy'
     exact Finset.mem_biUnion.mpr ⟨(i.1, y), Finset.mem_product.mpr
       ⟨Finset.mem_singleton_self _, hm⟩, (mem_core (hw := hw)).mpr ⟨hx, h₁, h₂⟩⟩
-  · have hs : s.card ≤ 3 := by simpa [s, Finset.card_product] using triple_card i.2 (w + 1)
+  · have hs : s.card ≤ 2 := by
+      rw [Finset.card_product, Finset.card_singleton, one_mul]
+      exact Finset.card_le_two
     refine (Finset.sum_le_card_nsmul _ _ 1 (fun j hj ↦ ?_)).trans ?_
     · have h : j.1 = i.1 := Finset.mem_singleton.mp (Finset.mem_product.mp hj).1
       simp [windows, h]
     rw [nsmul_eq_mul, mul_one]
     exact_mod_cast hs
+
 private def horizontalEdge : Edge n d → Bool
   | .inl _ => true
   | .inr _ => false
@@ -256,7 +251,7 @@ private theorem Bounded.horizontal_le (hG : G.Bounded n d h r) {e : Edge n d}
 
 private theorem Bounded.columns (hG : G.Bounded n d h r)
     (hh : 0 ≤ h) (hr : 0 < r) (hw : 0 < w) (a : ℕ) :
-    (windows n d hw a).ColumnBounds (G.graph n d) a 3 (2 * r) (10 * w * h) (2 * r) := by
+    (windows n d hw a).ColumnBounds (G.graph n d) a 2 (2 * r) (10 * w * h) (2 * r) := by
   constructor
   · intro i
     exact (mem_core (hw := hw)).mpr ⟨rfl, by omega, by omega⟩
@@ -266,9 +261,9 @@ private theorem Bounded.columns (hG : G.Bounded n d h r)
   · intro i e he _ hy _ hz
     exact G.vertical_radius (Bool.eq_false_iff.mpr ((G.same_column e).mp he)) hy hz
   · exact windows_cover hw a
-  · change (2 : ℝ) * 3 < Real.exp (4 / w * (w / 2 : ℝ))
-    rw [show 4 / w * (w / 2 : ℝ) = 1 + 1 by field_simp; ring, Real.exp_add]
-    nlinarith [Real.exp_one_gt_d9]
+  · change (2 : ℝ) * 2 < Real.exp (3 / w * (w / 2 : ℝ))
+    rw [show 3 / w * (w / 2 : ℝ) = 1 + 1 / 2 by field_simp; ring, Real.exp_add]
+    nlinarith [Real.exp_one_gt_d9, Real.add_one_le_exp (1 / 2)]
   · intro i y
     change ∑ e ∈ G.inside hw i with y ∈ (G.graph n d).pair e, (G.graph n d).weight e ≤ _
     refine (Finset.sum_le_card_nsmul _ _ r fun _ he ↦
@@ -307,7 +302,7 @@ def receiver (i : Vertex n d) (w : ℕ) : Finset (Vertex n d) :=
 
 /-- Rate from a transverse window of half-width w. -/
 noncomputable def windowRate (w : ℕ) (h r : ℝ) : ℝ :=
-  240 * w * h + 240 * (r / w)
+  150 * w * h + 150 * (r / w)
 
 variable {U : ℝ → Matrix (Config X) (Config X) ℂ} {T t : ℝ}
   {A B : Matrix (Config X) (Config X) ℂ} {a : ℕ}
@@ -328,15 +323,15 @@ theorem Bounded.comm_le (hG : G.Bounded n d h r) (hh : 0 ≤ h) (hr : 0 < r)
     exact fun z hz ↦ (mem_core (hw := hw)).mpr (Finset.mem_filter.mp hz).2
   refine ((hG.columns hh hr hw a).comm_le (by positivity) hu ht ha hB).trans ?_
   change 2 * ‖A‖ * ‖B‖ * Real.exp
-    ((24 * (4 / (w : ℝ)) * (2 * r) + 4 * (3 + 3) * (10 * w * h) +
-      8 * (3 + 1) * Real.exp (-(w / 2 : ℝ)) * (2 * r)) * t - (i.1.val - (a : ℝ))) ≤ _
+    ((18 * (3 / (w : ℝ)) * (2 * r) + 15 * (10 * w * h) +
+      8 * (2 + 1) * Real.exp (-(w / 2 : ℝ)) * (2 * r)) * t - (i.1.val - (a : ℝ))) ≤ _
   have ht' := ht.1
   refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (sub_le_sub_right
     (mul_le_mul_of_nonneg_right ?_ ht') _)) (by positivity)
   have he := buffer_bound hw
   unfold windowRate
   field_simp at he ⊢
-  linarith only [mul_le_mul_of_nonneg_right he hr.le]
+  linarith only [mul_le_mul_of_nonneg_right he hr.le, hr]
 
 /-- Scale set by the smaller of the cut capacity and the speed attainable
 using only a strip a distance of order √(r/h) from the bottom. -/
@@ -344,7 +339,7 @@ noncomputable def speed (d : ℕ) (h r : ℝ) : ℝ :=
   min ((d + 1 : ℝ) * h) (max h (Real.sqrt (h * r)))
 
 private theorem rate_choice (hh : 0 < h) (hr : 0 < r) :
-    ∃ w : ℕ, 0 < w ∧ windowRate w h r ≤ 520 * max h (Real.sqrt (h * r)) := by
+    ∃ w : ℕ, 0 < w ∧ windowRate w h r ≤ 325 * max h (Real.sqrt (h * r)) := by
   let u := max h (Real.sqrt (h * r))
   have hu : 0 < u := hh.trans_le (le_max_left _ _)
   let w := ⌊u / h + 1 / 2⌋₊
@@ -366,9 +361,9 @@ private theorem rate_choice (hh : 0 < h) (hr : 0 < r) :
   have hw' : h ≤ (w : ℝ) * h := le_mul_of_one_le_left hh.le (by exact_mod_cast hw)
   have h₁ := mul_nonneg (show 0 ≤ 3 * u - 2 * ((w : ℝ) * h) by linarith)
     (show 0 ≤ 3 * ((w : ℝ) * h) - 2 * u by linarith)
-  change 240 * w * h + 240 * (r / w) ≤ 520 * u
+  change 150 * w * h + 150 * (r / w) ≤ 325 * u
   apply le_of_mul_le_mul_right _ (show 0 < (w : ℝ) * h by positivity)
-  rw [add_mul, mul_assoc 240 (r / w), ← mul_assoc (r / w), div_mul_cancel₀ _ (by positivity)]
+  rw [add_mul, mul_assoc 150 (r / w), ← mul_assoc (r / w), div_mul_cancel₀ _ (by positivity)]
   linarith only [h₁, h2]
 
 private theorem Bounded.capacity_le (hG : G.Bounded n d h r) {j : ℕ}
@@ -388,7 +383,7 @@ theorem Bounded.comm_le_speed (hG : G.Bounded n d h r) (hh : 0 < h) (hr : 0 < r)
     (ha : A ∈ supportedOperators X (left (G.graph n d).col (a + 1)))
     (hb : B ∈ supportedOperators X {i}) :
     ‖evolve U A t * B - B * evolve U A t‖ ≤ 2 * ‖A‖ * ‖B‖ *
-      Real.exp (520 * speed d h r * t - (i.1.val - (a : ℝ))) := by
+      Real.exp (325 * speed d h r * t - (i.1.val - (a : ℝ))) := by
   have ht' := ht.1
   rcases le_total ((d + 1 : ℝ) * h) (max h (Real.sqrt (h * r))) with he | he
   · rw [speed, min_eq_left he]
@@ -484,7 +479,7 @@ theorem connects_speed (n d : ℕ) (hh : 0 < h) (hr : 0 < r) :
 initial state and a time-dependent control within the edge budgets. -/
 theorem Bounded.sends_le (hG : G.Bounded n d h r) (hh : 0 < h) (hr : 0 < r)
     {q : ℝ} (hs : (G.graph n d).Sends z i t q) :
-    q ≤ Real.exp (520 * speed d h r * t - (i.1.val - (z.1.val : ℝ))) := by
+    q ≤ Real.exp (325 * speed d h r * t - (i.1.val - (z.1.val : ℝ))) := by
   obtain ⟨ht, U, A, B, hu, hx, hy, ha, hb, he⟩ := hs.exists_comm
   have hm : ({z} : Finset (Vertex n d)) ⊆ left (G.graph n d).col (z.1.val + 1) := by
     simp [left, graph]
@@ -495,21 +490,21 @@ theorem Bounded.sends_le (hG : G.Bounded n d h r) (hh : 0 < h) (hr : 0 < r)
 /-- Every physical broadcast on the grid obeys the same speed scale. -/
 theorem Bounded.broadcast_le (hG : G.Bounded n d h r) (hh : 0 < h) (hr : 0 < r)
     {q : ℕ → ℝ} (hb : (G.graph n d).Broadcast (bottom n d) 0 n t q) :
-    q n ≤ Real.exp (520 * speed d h r * t - n) := by
+    q n ≤ Real.exp (325 * speed d h r * t - n) := by
   simpa [bottom] using hG.sends_le hh hr (hb.sends (i := n) (by simp))
 
 /-- **Matching transmission scales.** In a uniform rectangle, v =
 min((d+1)h, max(h, √(hr))). The time to broadcast one bit is at most
 π n/(√2 v), to transfer a qubit at most 3π n/(√2 v), and to exchange the
 two endpoint registers at most 6π n/(√2 v). Even a single bit from the first
-to the last column takes at least n/(520 v) under arbitrary controls
+to the last column takes at least n/(325 v) under arbitrary controls
 bounded by the same horizontal and vertical strengths. -/
 theorem optimal_transmission_time (n d : ℕ) (hh : 0 < h) (hr : 0 < r) :
     let v := speed d h r
     (∃ T, T * v ≤ Real.sqrt 2 / 2 * Real.pi * n ∧
       ((uniform hh hr).graph n d).Connects (bottom n d) 0 n T) ∧
     ∀ (G : Grid) (x y : Vertex n d) (t : ℝ), G.Bounded n d h r →
-      x.1.val = 0 → y.1.val = n → (G.graph n d).Sends x y t 1 → n ≤ 520 * v * t := by
+      x.1.val = 0 → y.1.val = n → (G.graph n d).Sends x y t 1 → n ≤ 325 * v * t := by
   obtain ⟨_, hT, hb⟩ := connects_speed n d hh hr
   refine ⟨⟨_, hT, hb⟩, fun G x y t hG hx hy hs ↦ ?_⟩
   have hc := hG.sends_le hh hr hs
