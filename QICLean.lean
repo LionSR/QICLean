@@ -1526,7 +1526,9 @@ public import QICLean.Kraus.Wielandt.ExactLength.Matrix
 public import QICLean.Kraus.Wielandt.ExactLength.RankOne
 public import QICLean.Kraus.Wielandt.ExactLength.Return
 public import QICLean.Kraus.Wielandt.ExactLength.Rotation
+public import QICLean.Kraus.Wielandt.ExactLength.ShiftReset
 public import QICLean.Kraus.Wielandt.ExactLength.Singular
+public import QICLean.Kraus.Wielandt.ExactLength.StrictPositivity
 public import QICLean.Kraus.Wielandt.ExactLength.Support
 public import QICLean.Kraus.Wielandt.Inequality.Shitov
 public import QICLean.Kraus.Wielandt.KrausIterateChoi
