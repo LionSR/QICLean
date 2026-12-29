@@ -440,12 +440,12 @@ a finite matrix. Its size can be exponential in the number of bits.
 
 \begin{lemma}[Unitarity]
     \label{lem:phase_word_unitary}
-    \lean{QuantumCircuit.Oracle.phase_unitary,
+    \lean{QuantumCircuit.Oracle.phase_hermitian, QuantumCircuit.Oracle.phase_unitary,
         QuantumCircuit.Oracle.PhaseWord.unitary,
         QuantumCircuit.Oracle.Transduces.unitary}
     \leanok
     \uses{def:phase_word, def:query_transducer}
-    Phase calls, words and the public transformations $U_b$ of
+    Phase calls are Hermitian. Phase calls, words and the public transformations $U_b$ of
     transducers are unitary.
 \end{lemma}
 \begin{proof}\leanok
@@ -910,3 +910,159 @@ controls with an arbitrary number of switches.
     contracts by a fixed factor below one. Iterate to zero, then
     proceed to the next slice.
 \end{proof}
+
+\subsection{Implementing the truncated expansion}
+
+The Walsh terms need to be applied coherently to control the cost
+of a query circuit. We first explain the direct sum construction,
+then give an error identity for one step of the amplification
+of Berry et al.~\cite[Equations~(13)--(15)]{Berry2015Taylor}.
+See also Low and Wiebe~\cite[Lemma~14]{Low2018Interaction}.
+
+\begin{definition}[Approximation in a block]
+    \label{def:walsh_block}
+    \lean{QuantumCircuit.Oracle.BlockQuery, QuantumCircuit.Oracle.parityGate}
+    \leanok
+    \uses{def:phase_word, def:parity_degree}
+    A family $T_b$ admits an $(n,\eta)$ block if there are fixed
+    isometries $J,K$ and an $n$-query phase word $W_b$ with
+    $\|K^\dagger W_b J-T_b\|\leq\eta$ on every input.
+    For a list $S_i$ of subsets of the addresses, write
+    $D_b=\operatorname{diag}_i\chi_{S_i}(b)$.
+\end{definition}
+
+\begin{lemma}[Coherent selection]
+    \label{lem:walsh_select}
+    \lean{QuantumCircuit.Oracle.PhaseWord.then_word, QuantumCircuit.Oracle.PhaseWord.post,
+        QuantumCircuit.Oracle.PhaseWord.bypass, QuantumCircuit.Oracle.parity_select,
+        QuantumCircuit.Oracle.intertwine_block, QuantumCircuit.Oracle.block_norm}
+    \leanok
+    \uses{def:walsh_block}
+    If $|S_i|\leq n$, then $W_bL=LD_b$ for an $n$-query word and
+    a fixed isometry $L$. Under this intertwining relation, a
+    block of $D_b$ is a block of $W_b$ with both isometries multiplied
+    by $L$, and has norm at most one.
+    Words with the same labelling can be concatenated. A nonempty word
+    can absorb a final known unitary. Adding a reference summand with
+    identity action costs no calls.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:exists_unitary_mul_eq_of_gram_eq, thm:frame_isometry_norm}
+    Use basis pairs $(i,j)$ with $j$ an address or the bypass label.
+    At the first call embed $i$ at the first requested address for
+    $S_i$. Route each row through its requested addresses, bypassing
+    any missing ones, and return to the initial embedding. Each routing
+    step maps an orthonormal family to another, so extends to a known
+    unitary. The phases multiply. Use $L^\dagger L=1$ for the
+    compression identity and the contraction bound for isometries.
+    Concatenation and absorption are products of the known gates.
+    For the reference summand extend each gate by the identity.
+\end{proof}
+
+\begin{lemma}[Interference]
+    \label{lem:walsh_read}
+    \lean{QuantumCircuit.Oracle.PhaseWord.measured,
+        QuantumCircuit.Oracle.PhaseWord.interference, QuantumCircuit.Oracle.BlockQuery.read}
+    \leanok
+    \uses{def:walsh_block, def:query_upper}
+    Suppose the address set is nonempty. For $X_b=K^\dagger W_bJ$ one
+    can read $\operatorname{tr}(\rho X_b^\dagger B X_b)$ exactly for
+    any density matrix $\rho$ and Hermitian contraction $B$.
+    One can also read $\operatorname{tr}(\rho(X_b+X_b^\dagger)/2)$
+    exactly. Thus an $(n,\eta)$ block for $T_b$ yields an XOR circuit
+    for the mean of its Hermitian part at accuracy $\eta$ in $n$ calls.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:query_xor, lem:walsh_select, thm:uniform_husimi}
+    Prepare $J\rho J^\dagger$ and use $KBK^\dagger$ as observable.
+    For the second measurement prepare the two arms
+    $(J,1)^{\mathsf T}/\sqrt{2}$, run $W_b\oplus 1$, compress by
+    $K^\dagger\oplus1$, and exchange the arms as observable.
+    This compression is implemented in the observable and involves
+    no conditioning. Taking the Hermitian part and pairing against a
+    density matrix are both contractive.
+\end{proof}
+
+\begin{definition}[One amplification step]
+    \label{def:walsh_amplify}
+    \lean{QuantumCircuit.Oracle.mirror, QuantumCircuit.Oracle.amplify}
+    \leanok
+    For isometries $J,K$ put $R_J=2JJ^\dagger-1$ and
+    $\mathcal A(V)=-V R_J V^\dagger R_K V$.
+\end{definition}
+
+\begin{theorem}[A sharp global factor for a single step]
+    \label{thm:walsh_amplify}
+    \lean{QuantumCircuit.Oracle.mirror_unitary, QuantumCircuit.Oracle.PhaseWord.amplify,
+        QuantumCircuit.Oracle.amplify_defect, QuantumCircuit.Oracle.amplify_error,
+        QuantumCircuit.Oracle.amplify_error_identity}
+    \leanok
+    \uses{def:walsh_amplify, def:phase_word}
+    For unitaries $V,T$, let $X=K^\dagger VJ$ and $E=2X-T$.
+    Then $R_J$ is unitary and
+    \begin{align*}
+        K^\dagger\mathcal A(V)J-T
+          &= -K^\dagger V R_J V^\dagger K E - X E^\dagger T,\\
+        \|K^\dagger\mathcal A(V)J-T\| &\leq 2\|E\| .
+    \end{align*}
+    The factor two is optimal over all such blocks. If $V$ is an
+    $n$-query word with $n\geq1$, then $\mathcal A(V)$ takes $3n$ calls.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:walsh_select, lem:phase_word_unitary}
+    The projection identity gives $R_J^2=1$. Expand both sides of
+    the first equality to $3X-4XX^\dagger X-T$. Each coefficient
+    of $E$ or $E^\dagger$ is a contraction. On a nonzero space
+    $J=K=V=T=1$ gives $\mathcal A(V)=-1$ and $\|E\|=1$.
+    Reverse the word for $V^\dagger$ using self-adjoint phase
+    calls and absorb adjacent known gates.
+\end{proof}
+
+\begin{theorem}[Fourier approximation by a query circuit]
+    \label{thm:walsh_query}
+    \lean{QuantumCircuit.Oracle.parity_amplify, QuantumCircuit.Oracle.walsh_query}
+    \leanok
+    \uses{def:walsh_block, def:walsh_mass}
+    Let $n\geq1$ and let $T_b$ be unitary. Suppose
+    \begin{align*}
+        \Big\|\sum_i\chi_{S_i}(b)A_i-T_b\Big\|&\leq\eta, &
+        |S_i|&\leq n, & \sum_i\|A_i\|&\leq2 .
+    \end{align*}
+    Then $T_b$ admits a $(3n,2\eta)$ block. In particular, for
+    $M_z(T)\leq z$ one may use $\eta=M_z(T)/z^{n+1}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:walsh_select, thm:walsh_amplify, lem:walsh_tail}
+    Factor $A_i=w_i B_i$ with $w_i=\|A_i\|$ and $\|B_i\|\leq1$.
+    Stack the blocks $\sqrt{w_i/2}\,1$ for $J$ and
+    $\sqrt{w_i/2}\,B_i^\dagger$ for $K$. Both maps are contractions.
+    Complete each to an isometry in its own additional summand with
+    the square root of its Gram defect. Extend the parity selection
+    by the identity on those summands. The compressed block equals
+    half the sum. Apply Theorem~\ref{thm:walsh_amplify}. For the last
+    statement take the Walsh terms of degree at most $n$.
+\end{proof}
+
+\begin{theorem}[A uniform short-time simulator]
+    \label{thm:query_short}
+    \lean{QuantumCircuit.supported_real_part, QuantumCircuit.local_unitary_query,
+        QuantumCircuit.program_query_short}
+    \leanok
+    \uses{def:walsh_block, def:parity_local, def:query_upper}
+    Assume $z\geq2$, $16Jz^2T\leq1$ and maximum incident strength
+    at most $J\geq0$. For $n\geq1$ the evolution of any single-site
+    unitary admits a $(3n,4/z^{n+1})$ block. On a nonempty register,
+    every single-site mean has $Q_{4/z^{n+1}}(f)\leq3n$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:query_mass, thm:walsh_query, cor:sites_cfc_support, lem:walsh_read}
+    The mass bound gives $M_z\leq2\leq z$.
+    For a Hermitian contraction $B$ at the output, the unitary
+    $B+\mathrm i\sqrt{1-B^2}$ has the same support constraint.
+    Its Hermitian part evolves to the desired observable. Apply
+    the block bound and interfere with a reference arm.
+\end{proof}
+
+The construction uses unrestricted fixed gates. In particular the
+number of known coefficients and the size of the register selecting
+parities may be large. The cost counts oracle calls only.

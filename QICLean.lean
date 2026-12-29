@@ -1187,6 +1187,7 @@ public import QICLean.Circuit.Core.SiteControlled
 public import QICLean.Circuit.Core.TensorRight
 public import QICLean.Circuit.Core.Update
 public import QICLean.Circuit.Core.Walsh
+public import QICLean.Circuit.Core.WalshQuery
 public import QICLean.Circuit.Gate.Controlled
 public import QICLean.Circuit.Gate.ExactAmplificationBudget
 public import QICLean.Circuit.Gate.ExactSubspaceAmplification

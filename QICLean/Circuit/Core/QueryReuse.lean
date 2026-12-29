@@ -52,13 +52,16 @@ inductive PhaseWord (a : P → Option ι) : ℕ → (Str → Matrix P P ℂ) →
       {S : Matrix P P ℂ} (hs : S ∈ unitary _) :
       PhaseWord a (n + 1) (fun b ↦ S * phase a b * W b)
 
+omit [Fintype P] in
+theorem phase_hermitian (a : P → Option ι) (b : Str) : (phase a b)ᴴ = phase a b := by
+  ext i j
+  by_cases hi : i = j
+  · subst j
+    simp [phase, apply_ite star]
+  · simp [phase, hi, Ne.symm hi]
+
 theorem phase_unitary (a : P → Option ι) (b : Str) : phase a b ∈ unitary _ := by
-  have h : (phase a b)ᴴ = phase a b := by
-    ext i j
-    by_cases hi : i = j
-    · subst j
-      simp [phase, apply_ite star]
-    · simp [phase, hi, Ne.symm hi]
+  have h := phase_hermitian a b
   have he : phase a b * phase a b = 1 := by
     unfold phase
     rw [diagonal_mul_diagonal, ← diagonal_one]

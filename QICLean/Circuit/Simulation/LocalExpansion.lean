@@ -5,9 +5,12 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Circuit.Core.Walsh
+public import QICLean.Circuit.Core.WalshQuery
 public import QICLean.ManyBody.Dynamics.LocalProgram
 import Mathlib.Analysis.Calculus.Deriv.Star
+import Mathlib.Analysis.CStarAlgebra.Unitary.Span
+import QICLean.ManyBody.Sites.Twirl
+import QICLean.Analysis.Isometry.FramePerturbation
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import QICLean.Analysis.Exponential.HermitianUnitaryPath
 
@@ -20,12 +23,16 @@ at most J and Walsh weight z ≥ 1 per bit, propagation of the absolute
 mass for time T thus costs at most (1 - 8 J z² T)^(-k) on a k-site
 observable, while the denominator is positive. The estimate covers
 arbitrarily many switches and arbitrary finite site dimensions.
+
+For z ≥ 2 and 16 J z² T ≤ 1, three passes through the expansion
+truncated at degree n give a 3n-call XOR circuit with error at most
+4/z^(n+1) in any single-site mean.
 -/
 
 @[expose] public section
 
 open Matrix ManyBody ManyBody.WeakLink Set MeasureTheory
-open scoped Matrix.Norms.L2Operator
+open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
 namespace QuantumCircuit
 
@@ -390,5 +397,62 @@ theorem mass_local (hz : 1 ≤ z) (hJ : 0 ≤ J)
     (inv_le_iff_one_le_mul₀ (sub_pos.mpr hh)).mpr (by linarith)
   exact (mul_le_of_le_one_right (inv_nonneg.mpr (sub_nonneg.mpr hh.le))
     ((mass_const_le hz B ι).trans hb)).trans hi
+
+variable {n : ℕ} {x : V}
+    {B ρ : Matrix (Config X) (Config X) ℂ}
+
+/-- The unitary whose Hermitian part is the requested contraction
+can be chosen on exactly the same sites. -/
+theorem supported_real_part (hs : B ∈ supportedOperators X S) (hb : B.IsHermitian)
+    (hB : ‖B‖ ≤ 1) :
+    ∃ L : Op, L ∈ supportedOperators X S ∧ L ∈ unitary Op ∧
+      (2 : ℂ)⁻¹ • (L + Lᴴ) = B := by
+  let R := CFC.sqrt (1 - B ^ 2)
+  have hr := sqrt_mem_supportedOperators (sub_mem (one_mem _) (pow_mem hs 2))
+  have hh : Rᴴ = R :=
+    (Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg _)).isHermitian.eq
+  refine ⟨B + Complex.I • R,add_mem hs ((supportedOperators X S).smul_mem hr _),
+    IsSelfAdjoint.self_add_I_smul_cfcSqrt_sub_sq_mem_unitary B hb hB,?_⟩
+  rw [conjTranspose_add, hb.eq, conjTranspose_smul, hh, Complex.star_def, Complex.conj_I,
+    neg_smul, add_add_add_comm, add_neg_cancel, add_zero, ← two_smul ℂ,
+    inv_smul_smul₀ (by norm_num : (2 : ℂ) ≠ 0)]
+
+omit [Fintype ι] [DecidableEq ι] in
+/-- A short-time block for the Heisenberg evolution of any prescribed
+single-site unitary. No bound on the number of local records is needed. -/
+theorem local_unitary_query [Finite ι] (hz : 2 ≤ z) (hJ : 0 ≤ J)
+    (hg : ∀ x, ∑ e with x ∈ G.pair e, G.weight e ≤ J) (p : G.Program X u D t U)
+    (h : 16 * J * z ^ 2 * t ≤ 1) (hs : B ∈ supportedOperators X {x})
+    (hu : B ∈ unitary Op) (hn : 0 < n) :
+    BlockQuery (fun b ↦ (U b)ᴴ * B * U b) (3 * n) (4 / z ^ (n+1)) := by
+  classical
+  let _ := Fintype.ofFinite ι
+  have hz' : 1 ≤ z := by linarith
+  have hm := mass_local hz' hJ hg p h hs
+    (Matrix.l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hu.1)
+  have hw (b : Input) : (U b)ᴴ * B * U b ∈ unitary Op :=
+    mul_mem (mul_mem (Unitary.star_mem (p.schedule b).unitary) hu) (p.schedule b).unitary
+  obtain ⟨P,_,_,a,W,L,R,hl,hr,hW,he⟩ := walsh_query hz' hw (hm.trans hz) hn
+  refine ⟨P,_,_,a,W,L,R,hl,hr,hW,fun b ↦ (he b).trans ?_⟩
+  rw [← mul_div_assoc, show (4:ℝ) = 2 * 2 by norm_num]
+  exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hm (by norm_num)) (by positivity)
+
+/-- A measured XOR circuit for a single-site response. The error
+decreases exponentially at fixed time in the convergence range. -/
+theorem program_query_short [Nonempty ι] (hz : 2 ≤ z) (hJ : 0 ≤ J)
+    (hg : ∀ x, ∑ e with x ∈ G.pair e, G.weight e ≤ J) (p : G.Program X u D t U)
+    (h : 16 * J * z ^ 2 * t ≤ 1) (hs : B ∈ supportedOperators X {x})
+    (hb : B.IsHermitian) (hB : ‖B‖ ≤ 1) (hρ : ρ.PosSemidef) (h₁ : ρ.trace = 1)
+    (hn : 0 < n) :
+    QueryUpperBound (fun b ↦ (ρ * ((U b)ᴴ * B * U b)).trace)
+      ((3 * n : ℕ) : ℝ) (4 / z ^ (n+1)) := by
+  obtain ⟨L,hl,hu,he⟩ := supported_real_part hs hb hB
+  have hw := (local_unitary_query hz hJ hg p h hl hu hn).read hρ h₁
+  have he' (b : Input) :
+      (2 : ℂ)⁻¹ • ((U b)ᴴ * L * U b + ((U b)ᴴ * L * U b)ᴴ) = (U b)ᴴ * B * U b := by
+    rw [← he]
+    simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_smul,
+      Matrix.smul_mul, Matrix.mul_add, Matrix.add_mul, Matrix.mul_assoc]
+  simpa only [he'] using hw
 
 end QuantumCircuit

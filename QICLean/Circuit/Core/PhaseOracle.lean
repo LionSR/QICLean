@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Core.QueryReuse
+import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
 import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
@@ -16,7 +17,10 @@ one-qubit target, prepared in the minus state for a query and in the
 plus state for a bypass. One ordinary XOR call suffices in both cases.
 
 The final observable vanishes off the encoded output subspace.
-This implements compression without postselection.
+This implements compression without postselection. A bypass arm reads
+the Hermitian part of an arbitrary block by interference. The same
+fixed query register selects a parity character at every workspace
+address, paying the largest number of bits occurring in one character.
 -/
 
 @[expose] public section
@@ -246,12 +250,27 @@ theorem PhaseWord.compile [Nonempty ι] {a : P → Option ι} {n : ℕ}
   obtain ⟨c,hc,hc'⟩ := compile_aux h i
   exact ⟨_, c, code_iso a i, hc, hc'⟩
 
-omit [DecidableEq ι] [Fintype α] in
-private theorem lift_iso {B : Matrix Reg P ℂ} {J : Matrix P α ℂ}
-    (hb : B.IsIsometry) (hj : J.IsIsometry) : (B * J).IsIsometry := by
-  rw [IsIsometry, conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Bᴴ,
-    show Bᴴ * B = 1 from hb, Matrix.one_mul]
-  exact hj
+omit [DecidableEq α] [Fintype α] [DecidableEq P] in
+/-- Lifting the encoding spaces along an isometric intertwiner leaves
+the compressed transformation unchanged. -/
+theorem intertwine_block {β γ : Type} [Fintype β] [DecidableEq β]
+    {B : Matrix P β ℂ} {V : Matrix P P ℂ} {F : Matrix β β ℂ}
+    (hb : B.IsIsometry) (he : V * B = B * F) (J : Matrix β α ℂ) (K : Matrix β γ ℂ) :
+    (B * K)ᴴ * V * (B * J) = Kᴴ * F * J := by
+  rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc V, he,
+    ← Matrix.mul_assoc _ _ J, ← Matrix.mul_assoc _ B, Matrix.mul_assoc Kᴴ Bᴴ B,
+    show Bᴴ * B = 1 from hb]
+  simp only [Matrix.mul_one, Matrix.mul_assoc]
+
+/-- A block between isometries is a contraction. -/
+theorem block_norm {V : Matrix P P ℂ} {J K : Matrix P α ℂ}
+    (hv : V ∈ unitary _) (hj : J.IsIsometry) (hk : K.IsIsometry) :
+    ‖Kᴴ * V * J‖ ≤ 1 := by
+  refine l2_opNorm_mul_le_one _ _ (l2_opNorm_mul_le_one _ _ ?_ ?_)
+    (l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hj)
+  · rw [l2_opNorm_conjTranspose]
+    exact l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hk
+  exact l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hv.1
 
 local notation "Wide" => wires ι ((α ⊕ α) ⊕ ι × (α × Str))
 
@@ -268,13 +287,11 @@ theorem Witness.block_encoding [Nonempty ι] {U : Str → Matrix α α ℂ} {C :
   obtain ⟨S,hS⟩ := h.transducer
   obtain ⟨a,J,K,W,hj,hk,hW,he⟩ := hS.reuse n hn
   obtain ⟨B,c,hb,hc,hv⟩ := hW.compile
-  refine ⟨_, _, c, lift_iso hb hj, lift_iso hb hk, hc, fun b ↦ ?_⟩
+  refine ⟨_, _, c, IsIsometry.mul _ _ hb hj, IsIsometry.mul _ _ hb hk, hc, fun b ↦ ?_⟩
   obtain ⟨V,hV,hV',hm⟩ := hv b
   refine ⟨V,hV,?_,hm⟩
-  rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc V, hV',
-    ← Matrix.mul_assoc _ _ J, ← Matrix.mul_assoc _ B, Matrix.mul_assoc Kᴴ Bᴴ B,
-    show Bᴴ * B = 1 from hb]
-  simpa only [Matrix.mul_one, Matrix.mul_assoc] using he b
+  rw [intertwine_block hb hV']
+  exact he b
 
 end Oracle
 
@@ -328,8 +345,8 @@ theorem Readout.query {D : Finset ι} (h : Readout D f) :
   rw [← parallel_map, he, sub_self, norm_zero]
 
 omit [DecidableEq α] [DecidableEq P] in
-private theorem trace_code (V : Matrix P P ℂ) (J K : Matrix P α ℂ)
-    (ρ B : Matrix α α ℂ) :
+private theorem trace_code {β : Type} [Fintype β] (V : Matrix P P ℂ) (J : Matrix P α ℂ)
+    (K : Matrix P β ℂ) (ρ : Matrix α α ℂ) (B : Matrix β β ℂ) :
     (V * (J * ρ * Jᴴ) * Vᴴ * (K * B * Kᴴ)).trace =
       (ρ * ((Kᴴ * V * J)ᴴ * B * (Kᴴ * V * J))).trace := by
   simp only [conjTranspose_mul, conjTranspose_conjTranspose, Matrix.mul_assoc]
@@ -361,14 +378,10 @@ private theorem block_trace {V : Matrix P P ℂ} {U ρ B : Matrix α α ℂ}
     ‖(V * (J * ρ * Jᴴ) * Vᴴ * (K * B * Kᴴ)).trace - (ρ * (Uᴴ * B * U)).trace‖ ≤
       2 * ‖Kᴴ * V * J - U‖ := by
   rw [trace_code]
-  refine trace_dist ?_ hu hρ h₁ hB
-  refine l2_opNorm_mul_le_one _ _ (l2_opNorm_mul_le_one _ _ ?_ ?_)
-    (l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hj)
-  · rw [l2_opNorm_conjTranspose]
-    exact l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hk
-  exact l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one hv.1
+  exact trace_dist (block_norm hv hj hk) hu hρ h₁ hB
 
-private theorem encode {ρ B : Matrix α α ℂ} {J K : Matrix P α ℂ}
+private theorem encode {β : Type} [Fintype β] [DecidableEq β] {ρ : Matrix α α ℂ}
+    {B : Matrix β β ℂ} {J : Matrix P α ℂ} {K : Matrix P β ℂ}
     (hj : J.IsIsometry) (hk : K.IsIsometry) (hρ : ρ.PosSemidef) (h₁ : ρ.trace = 1)
     (hb : B.IsHermitian) (hB : ‖B‖ ≤ 1) :
     (J * ρ * Jᴴ).PosSemidef ∧ (J * ρ * Jᴴ).trace = 1 ∧
@@ -395,5 +408,210 @@ theorem Oracle.Witness.query [Nonempty ι] {U : (ι → Bool) → Matrix α α �
   obtain ⟨V,hV,he,hm⟩ := hv b
   refine ⟨V,hV,hm,(block_trace hV (hs.unitary b) hj hk hρ h₁ hB).trans ?_⟩
   exact (mul_le_mul_of_nonneg_left he (by norm_num : (0:ℝ) ≤ 2)).trans (by ring_nf; exact le_rfl)
+
+namespace Oracle
+
+variable {a : P → Option ι} {n k : ℕ} {W F : (ι → Bool) → Matrix P P ℂ}
+
+omit [Fintype ι] [DecidableEq ι] in
+/-- Use a second word on the same register. -/
+theorem PhaseWord.then_word (h : PhaseWord a n W) (g : PhaseWord a k F) :
+    PhaseWord a (n + k) (fun b ↦ F b * W b) := by
+  induction g with
+  | nil => simpa
+  | step _ hS ih =>
+    simp only [Matrix.mul_assoc, ← Nat.add_assoc]
+    simpa only [Matrix.mul_assoc] using ih.step hS
+
+omit [Fintype ι] [DecidableEq ι] in
+/-- Absorb a final known unitary into the last step of a nonempty word. -/
+theorem PhaseWord.post (h : PhaseWord a n W) (hn : 0 < n)
+    {S : Matrix P P ℂ} (hs : S ∈ _root_.unitary _) :
+    PhaseWord a n (fun b ↦ S * W b) := by
+  cases h with
+  | nil => omega
+  | step h hT => simpa only [Matrix.mul_assoc] using h.step (mul_mem hs hT)
+
+omit [Fintype ι] [DecidableEq ι] [Fintype P] [Fintype α] in
+private theorem phase_bypass (a : P → Option ι) (b : ι → Bool) :
+    phase (Sum.elim a (fun _ : α ↦ none)) b =
+      fromBlocks (phase a b) 0 0 1 := by
+  ext i j
+  cases i <;> cases j <;> simp [phase, diagonal_apply, Matrix.one_apply]
+  split <;> rfl
+
+omit [DecidableEq P] in
+private theorem bypass_iso {β : Type} [DecidableEq β]
+    {J : Matrix P β ℂ} (h : J.IsIsometry) :
+    (fromBlocks J 0 0 (1 : Matrix α α ℂ)).IsIsometry := by
+  simp [IsIsometry, fromBlocks_conjTranspose, fromBlocks_multiply, show Jᴴ * J = 1 from h]
+
+omit [Fintype ι] [DecidableEq ι] in
+/-- Direct sum with a reference register leaves the call count unchanged. -/
+theorem PhaseWord.bypass (h : PhaseWord a n W) (α : Type) [Fintype α] [DecidableEq α] :
+    PhaseWord (Sum.elim a (fun _ : α ↦ none)) n (fun b ↦ fromBlocks (W b) 0 0 1) := by
+  induction h with
+  | nil =>
+    simp only [fromBlocks_one]
+    exact .nil
+  | @step n W h S hs ih =>
+    have hs' : fromBlocks S 0 0 (1 : Matrix α α ℂ) ∈ _root_.unitary _ := by
+      refine ⟨bypass_iso (J := S) hs.1, ?_⟩
+      simp [Matrix.star_eq_conjTranspose, fromBlocks_conjTranspose, fromBlocks_multiply,
+        show S * Sᴴ = 1 from hs.2]
+    simpa only [phase_bypass, fromBlocks_multiply, Matrix.zero_mul, Matrix.mul_zero,
+      Matrix.one_mul, zero_add, add_zero] using ih.step hs'
+
+/-- Measure any block of a word with a bounded observable. The input
+and output isometries can have different domains. -/
+theorem PhaseWord.measured [Nonempty ι] {β : Type} [Fintype β] [DecidableEq β]
+    (h : PhaseWord a n W) {ρ : Matrix α α ℂ} {B : Matrix β β ℂ}
+    {J : Matrix P α ℂ} {K : Matrix P β ℂ} (hj : J.IsIsometry) (hk : K.IsIsometry)
+    (hρ : ρ.PosSemidef) (h₁ : ρ.trace = 1) (hb : B.IsHermitian) (hB : ‖B‖ ≤ 1) :
+    QueryUpperBound (fun b ↦ (ρ * ((Kᴴ * W b * J)ᴴ * B * (Kᴴ * W b * J))).trace) n 0 := by
+  obtain ⟨R,c,hr,hc,hv⟩ := h.compile
+  obtain ⟨hρ',h₁',hb',hB'⟩ := encode (IsIsometry.mul _ _ hr hj)
+    (IsIsometry.mul _ _ hr hk) hρ h₁ hb hB
+  refine ⟨Bool,_,_,workspace,_,_,_,c,_,_,Nat.cast_le.mpr hc,hρ',h₁',hb',hB',fun b ↦ ?_⟩
+  obtain ⟨V,hV,hv',hm⟩ := hv b
+  exact ⟨V,hV,hm,by rw [trace_code, intertwine_block hr hv', sub_self, norm_zero]⟩
+
+private noncomputable def plus (J : Matrix P α ℂ) : Matrix (P ⊕ α) α ℂ :=
+  weight • fromRows J 1
+
+omit [DecidableEq P] in
+private theorem plus_iso {J : Matrix P α ℂ} (hj : J.IsIsometry) : (plus J).IsIsometry := by
+  rw [IsIsometry, plus, conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
+    conjTranspose_fromRows_eq_fromCols_conjTranspose, fromCols_mul_fromRows,
+    show Jᴴ * J = 1 from hj, conjTranspose_one, Matrix.one_mul, smul_smul, smul_add,
+    ← add_smul, weight_norm, one_smul]
+
+private noncomputable def exchange (α : Type) [DecidableEq α] :
+    Matrix (α ⊕ α) (α ⊕ α) ℂ := fromBlocks 0 1 1 0
+
+private theorem exchange_spec :
+    (exchange α).IsHermitian ∧ ‖exchange α‖ ≤ 1 := by
+  have hh : (exchange α).IsHermitian := by
+    simp [IsHermitian, exchange, fromBlocks_conjTranspose]
+  refine ⟨hh, l2_opNorm_le_one_of_conjTranspose_mul_self_eq_one ?_⟩
+  rw [hh.eq]
+  simp [exchange, fromBlocks_multiply]
+
+omit [DecidableEq P] in
+private theorem exchange_block (V : Matrix P P ℂ) (J K : Matrix P α ℂ) :
+    let F : Matrix (α ⊕ α) α ℂ := (fromBlocks K 0 0 (1 : Matrix α α ℂ))ᴴ *
+      fromBlocks V 0 0 (1 : Matrix α α ℂ) * plus J
+    let L := Kᴴ * V * J
+    Fᴴ * exchange α * F = (2 : ℂ)⁻¹ • (L + Lᴴ) := by
+  dsimp only
+  have hw : star weight * weight = (2 : ℂ)⁻¹ := by
+    have ha := weight_norm
+    rw [← two_mul] at ha
+    exact eq_inv_of_mul_eq_one_right ha
+  have he : (fromBlocks K 0 0 (1 : Matrix α α ℂ))ᴴ *
+      fromBlocks V 0 0 (1 : Matrix α α ℂ) * plus J =
+      weight • (fromRows (Kᴴ * V * J) 1) := by
+    simp [plus, Matrix.mul_smul, fromBlocks_conjTranspose, fromBlocks_multiply,
+      fromBlocks_mul_fromRows]
+  rw [he, conjTranspose_smul, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul,
+    smul_smul, hw, Matrix.mul_assoc, exchange, fromBlocks_mul_fromRows,
+    conjTranspose_fromRows_eq_fromCols_conjTranspose, fromCols_mul_fromRows]
+  simp [add_comm]
+
+/-- Interfere the computed and reference arms. The exact mean is the
+Hermitian part of the compressed map against the initial density. -/
+theorem PhaseWord.interference [Nonempty ι] (h : PhaseWord a n W)
+    {J K : Matrix P α ℂ} (hj : J.IsIsometry) (hk : K.IsIsometry)
+    {ρ : Matrix α α ℂ} (hρ : ρ.PosSemidef) (h₁ : ρ.trace = 1) :
+    QueryUpperBound (fun b ↦
+      (ρ * ((2 : ℂ)⁻¹ • ((Kᴴ * W b * J) + (Kᴴ * W b * J)ᴴ))).trace) n 0 := by
+  have hm := (h.bypass α).measured (plus_iso hj) (bypass_iso (α := α) hk)
+    hρ h₁ exchange_spec.1 exchange_spec.2
+  simpa only [exchange_block] using hm
+
+/-- Coherent selection of a parity character at each basis vector. -/
+def parityGate (I : P → Finset ι) (b : ι → Bool) : Matrix P P ℂ :=
+  diagonal (fun p ↦ parityOn (I p) b)
+
+private def address (a : P → Option ι) : Matrix (P × Option ι) P ℂ :=
+  coordinateInclusion ⟨fun p ↦ (p,a p), fun _ _ e ↦ congrArg Prod.fst e⟩
+
+private theorem address_iso (a : P → Option ι) : (address a).IsIsometry :=
+  coordinateInclusion_isometry _
+
+private theorem phase_address (a : P → Option ι) (b : ι → Bool) :
+    phase Prod.snd b * address a = address a * phase a b := by
+  ext x p
+  rw [phase, phase, Matrix.diagonal_mul, Matrix.mul_diagonal]
+  rw [show address a x p = if x = (p,a p) then 1 else 0 from rfl]
+  by_cases hx : x = (p,a p)
+  · subst x
+    simp
+  simp [hx]
+
+omit [Fintype ι] [DecidableEq ι] in
+private theorem split_set (I : Finset ι) (hi : I.card ≤ n + 1) :
+    ∃ (i : Option ι) (R : Finset ι), R.card ≤ n ∧ ∀ b : ι → Bool,
+      (if i.any b then (-1 : ℂ) else 1) * parityOn R b = parityOn I b := by
+  classical
+  rcases I.eq_empty_or_nonempty with h | ⟨i,hi'⟩
+  · exact ⟨none,I,by simp [h],fun b ↦ by simp⟩
+  refine ⟨some i,I.erase i,by rw [Finset.card_erase_of_mem hi']; omega,fun b ↦ ?_⟩
+  exact Finset.mul_prod_erase _ (fun i ↦ if b i then (-1 : ℂ) else 1) hi'
+
+omit [Fintype ι] [Fintype P] [DecidableEq ι] in
+private theorem parityGate_empty (I : P → Finset ι) (hi : ∀ p, (I p).card ≤ 0)
+    (b : ι → Bool) : parityGate I b = 1 := by
+  have he (p : P) : I p = ∅ := Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero (hi p))
+  simp [parityGate, he, parityOn, diagonal_one]
+
+omit [Fintype ι] [DecidableEq ι] in
+private theorem parityGate_step (I : P → Finset ι) (hi : ∀ p, (I p).card ≤ n + 1) :
+    ∃ (a : P → Option ι) (R : P → Finset ι), (∀ p, (R p).card ≤ n) ∧
+      ∀ b, phase a b * parityGate R b = parityGate I b := by
+  choose a R hr he using fun p ↦ split_set (I p) (hi p)
+  refine ⟨a,R,hr,fun b ↦ ?_⟩
+  rw [phase, parityGate, parityGate, diagonal_mul_diagonal]
+  exact congrArg diagonal (funext fun i ↦ he i b)
+
+local notation "Label" => (P × Option ι)
+local notation "Embed" => Matrix Label P ℂ
+
+private theorem select_end {I : P → Finset ι} (hi : ∀ p, (I p).card ≤ n)
+    {J : Embed} (hj : J.IsIsometry) {Y : (ι → Bool) → Matrix Label Label ℂ}
+    (hw : PhaseWord Prod.snd n Y) (hY : ∀ b, Y b * J = J * parityGate I b)
+    (K : Embed) (hk : K.IsIsometry) :
+    ∃ (L : Embed) (Z : (ι → Bool) → Matrix Label Label ℂ), L.IsIsometry ∧
+      PhaseWord Prod.snd n Z ∧ ∀ b, Z b * L = K * parityGate I b := by
+  by_cases hn : 0 < n
+  · obtain ⟨S,hS⟩ := exists_unitary_mul_eq_of_conjTranspose_mul_eq K J
+      ((show Kᴴ * K = 1 from hk).trans (show Jᴴ * J = 1 from hj).symm)
+    refine ⟨J,_,hj,hw.post hn S.property,fun b ↦ ?_⟩
+    rw [Matrix.mul_assoc, hY, ← Matrix.mul_assoc, ← hS]
+  obtain rfl := Nat.eq_zero_of_not_pos hn
+  refine ⟨K,_,hk,.nil,fun b ↦ ?_⟩
+  rw [parityGate_empty I hi, Matrix.mul_one, Matrix.one_mul]
+
+/-- Select parities in superposition with a single fixed address
+register. Every row may involve a different subset of at most n bits.
+The extra register returns to its initial encoding. -/
+theorem parity_select (I : P → Finset ι) (hi : ∀ p, (I p).card ≤ n) :
+    ∃ (J : Embed) (Y : (ι → Bool) → Matrix Label Label ℂ), J.IsIsometry ∧
+      PhaseWord Prod.snd n Y ∧ ∀ b, Y b * J = J * parityGate I b := by
+  induction n generalizing I with
+  | zero =>
+    refine ⟨_,_,address_iso (fun _ ↦ none),.nil,fun b ↦ ?_⟩
+    rw [parityGate_empty I hi, Matrix.mul_one, Matrix.one_mul]
+  | succ n ih =>
+    obtain ⟨a,R,hr,he⟩ := parityGate_step I hi
+    obtain ⟨J,Y,hj,hy,hY⟩ := ih R hr
+    obtain ⟨L,W,hl,hw,hW⟩ := select_end hr hj hy hY _ (address_iso a)
+    obtain ⟨S,hS⟩ := exists_unitary_mul_eq_of_conjTranspose_mul_eq L (address a)
+      ((show Lᴴ * L = 1 from hl).trans (show (address a)ᴴ * address a = 1 from address_iso a).symm)
+    refine ⟨L,_,hl,hw.step S.property,fun b ↦ ?_⟩
+    rw [Matrix.mul_assoc, hW, ← Matrix.mul_assoc, Matrix.mul_assoc _ (phase _ _),
+      phase_address, ← Matrix.mul_assoc, ← hS, Matrix.mul_assoc, he]
+
+end Oracle
 
 end QuantumCircuit
