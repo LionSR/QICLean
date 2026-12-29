@@ -322,12 +322,13 @@ theorem Spreads.layers {D : ℕ → Finset V} {k M : ℕ}
       ring
     rw [Nat.succ_mul, pow_add, mul_assoc]
 
-/-- Parallel walks may cross or share vertices. The charge depends
-only on the total number of proposed steps. -/
+/-- Parallel walks may pause, cross or share vertices. The charge
+depends only on the total number of proposed steps. -/
 theorem Spreads.walks {ι : Type*} (I : Finset ι) (w : ι → ℕ → V) {k : ℕ}
     (h : G.Spreads x S t a) (ha : 0 ≤ a) (hj : 0 < j) {p : ℝ} (hp : 0 ≤ p) (h₁ : p ≤ 1)
     (hw : ∀ i ∈ I, w i 0 ∈ S)
-    (hr : ∀ i ∈ I, ∀ l < k, ∃ e, G.pair e = {w i l, w i (l + 1)} ∧ j ≤ G.weight e)
+    (hr : ∀ i ∈ I, ∀ l < k, w i l = w i (l + 1) ∨
+      ∃ e, G.pair e = {w i l, w i (l + 1)} ∧ j ≤ G.weight e)
     (ht : ∀ z ∈ T, ∃ i ∈ I, ∃ l ≤ k, z = w i l) :
     G.Spreads x T (t + k * (Real.pi / (4 * j) * p)) (a * p ^ (k * I.card)) := by
   classical
@@ -358,7 +359,9 @@ theorem Spreads.walks {ι : Type*} (I : Finset ι) (w : ι → ℕ → V) {k : �
     ((h.mono hD le_rfl le_rfl).layers ha hj hp h₁ ?_ ?_) ?_ le_rfl le_rfl
   · intro l hl z hz
     obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp (he l hz)
-    exact ⟨_,hm l i hi l le_rfl,hr i hi l hl⟩
+    rcases hr i hi l hl with hstay | he
+    · exact ((Finset.mem_sdiff.mp hz).2 (hstay ▸ hm l i hi l le_rfl)).elim
+    exact ⟨_,hm l i hi l le_rfl,he⟩
   · exact fun l _ ↦ (Finset.card_le_card (he l)).trans Finset.card_image_le
   intro z hz
   obtain ⟨i,hi,l,hl,rfl⟩ := ht z hz
@@ -432,6 +435,7 @@ private theorem Square.refine_row (h : G.Square w L j)
     exact mem_lattice.mpr ⟨i,hi.1,r,hi.2,rfl⟩
   · rintro ⟨i,r⟩ hi l hl
     simp only [I, Finset.mem_product, Finset.mem_range] at hi
+    right
     refine h.row (i * (k * d) + l) (r * e) ?_ ((Nat.mul_lt_mul_of_pos_right hi.2 he).trans_le hn)
     have h₀ := Nat.mul_le_mul_right (k * d) hi.1
     have ht := Nat.mul_lt_mul_of_pos_right (show k - 1 < k by omega) hd
@@ -543,6 +547,15 @@ theorem HasCoefficient.distance (h : HasCoefficient X S B a) (f : Frame X Z)
   exact (le_abs_self a).trans ((mul_le_mul_iff_right₀ (by positivity :
     (0:ℝ) < Fintype.card (Config Q))).mp hh)
 
+/-- One schedule defeats every sum of terms with fewer than n sites
+per term. The coefficient is tested against the same word throughout. -/
+theorem Spreads.distance (h : G.Spreads x S t a) (hn : n ≤ S.card) (f : Frame X Z) :
+    ∃ (W : Op) (s : ℝ), Schedule G.Allowed s W ∧ s ≤ t ∧
+      ∀ l < n, ∀ A ∈ weightAtMostOperators Q l, a ≤ ‖Wᴴ * placeAt x Z * W - A‖ := by
+  obtain ⟨W,D,s,b,_,hD,hs,hb,hW,hc⟩ := h _ _ f
+  refine ⟨W,s,hW,hs,fun l hl A ha ↦ hb.trans (hc.distance f ?_ ha)⟩
+  exact hl.trans_le (hn.trans (Finset.card_le_card hD))
+
 /-- Lower bound against every sum of terms missing at least one site
 by cardinality. No bound is imposed on their number, norms or ranges. -/
 theorem Square.distance (h : G.Square w (2 ^ k * d) j)
@@ -551,8 +564,6 @@ theorem Square.distance (h : G.Square w (2 ^ k * d) j)
       t ≤ Real.pi * (d * p + (d - 1 : ℝ) / 2) / j ∧
       ∀ l < (2 ^ k * d) ^ 2, ∀ A ∈ weightAtMostOperators Q l,
         (p / 4) ^ (2 * d * 4 ^ k) ≤ ‖Wᴴ * placeAt (w 0 0) Z * W - A‖ := by
-  obtain ⟨W,D,t,b,_,hD,ht,hb,hW,hc⟩ := h.spreads hd hj hp h₁ _ _ f
-  refine ⟨W,t,hW,ht,fun l hl A ha ↦ hb.trans (hc.distance f ?_ ha)⟩
-  exact hl.trans_le (h.card.symm.le.trans (Finset.card_le_card hD))
+  exact (h.spreads hd hj hp h₁).distance h.card.ge f
 
 end ManyBody.WeakLink.LayeredGraph

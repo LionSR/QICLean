@@ -526,7 +526,7 @@ lower bound, with no counting of histories.
     $0\leq p\leq\sin(2js)$. In particular, use $s=\pi p/(4j)$,
     $0\leq p\leq 1$. In $k$ rounds this reaches every site of any
     $M$ walks of length $k$ starting in $S$, with amplitude at least
-    $a p^{kM}$.
+    $a p^{kM}$. Walks may stay put for any number of steps.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:operator_round}
@@ -553,6 +553,7 @@ lower bound, with no counting of histories.
         ManyBody.WeakLink.LayeredGraph.Square.spreads,
         ManyBody.WeakLink.LayeredGraph.Word.trace_low,
         ManyBody.WeakLink.LayeredGraph.HasCoefficient.distance,
+        ManyBody.WeakLink.LayeredGraph.Spreads.distance,
         ManyBody.WeakLink.LayeredGraph.Square.distance}
     \leanok
     \uses{def:operator_word, def:operator_square}
@@ -564,7 +565,9 @@ lower bound, with no counting of histories.
         a=(p/4)^{2d4^k}.
     \end{align*}
     A word on more than $l$ sites pairs to zero with $\mathcal W_l$.
-    Consequently, for a single schedule $W$ of duration at most $t$,
+    Thus spreading to at least $n$ sites gives a distance of at least
+    $a$ from all sums of terms of weight below $n$. In particular,
+    for a single schedule $W$ of duration at most $t$,
     \begin{align*}
         \|W^\dagger Z_x W-A\| \geq a
         \qquad(A\in\mathcal W_l,\ l<L^2).
