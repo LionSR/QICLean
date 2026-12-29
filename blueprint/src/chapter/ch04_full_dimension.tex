@@ -195,3 +195,111 @@ one column per word. Compare the PBR state exclusion problem in
     For two qubits the equivalent inequality
     $2(2F-1)^2\le1$ follows by squaring nonnegative terms.
 \end{proof}
+
+\subsection{Isotropic pairs and exact asymptotic cost}
+
+\begin{lemma}[A finite basis randomization]
+    \label{lem:iso_mixer}
+    \lean{QuantumInfo.SeparableOperation.rank_le,
+        QuantumInfo.SeparableOperation.schmidt_le,
+        QuantumInfo.SeparableOperation.shared,
+        QuantumInfo.SeparableOperation.shared_map,
+        QuantumInfo.SeparableOperation.shared_tp,
+        QuantumInfo.SeparableOperation.independent,
+        QuantumInfo.SeparableOperation.independent_op,
+        QuantumInfo.SeparableOperation.independent_map,
+        QuantumInfo.SeparableOperation.independent_tp,
+        Matrix.FullDimension.Matched.aligned,
+        Matrix.FullDimension.Matched.exists_mixer,
+        Matrix.FullDimension.Matched.exists_product,
+        Matrix.FullDimension.Matched.transfer}
+    \leanok
+    Write $\Delta=\sum_j|jj\rangle\langle jj|$,
+    $g=(1-F)/(d-1)$ and $P$ for the normalized singlet
+    projector. There is a single trace-preserving separable
+    operation, independent of $F$, which maps
+    $g\Delta+(F-g)P$ to $\rho_F=FP+(1-F)(I-P)/(d^2-1)$.
+    Applying such operations independently to a product
+    preserves an upper bound on its Schmidt number.
+\end{lemma}
+\begin{proof}
+    \uses{lem:full_omit}
+    \leanok
+    Conjugate by $V\otimes\overline V$. Use $V=I$ with
+    probability $1/(d+1)$ and otherwise a flat unitary
+    followed by a diagonal unitary with independent uniform
+    fourth roots of unity on the diagonal. This fixes $P$.
+    In the flat part the phase average kills the $(ij,kl)$
+    entry unless $i=j,k=l$ or $i=k,j=l$. Indeed rotating one
+    phase by $i=\sqrt{-1}$ permutes the sample space. On either
+    surviving pattern the image of $\Delta$ has entry $1/d$.
+    This gives $(I+dP-\Delta)/d$ for the flat part. With the
+    identity choice the image is $(I+dP)/(d+1)$. Substitution
+    yields the assertion. The product construction uses the
+    whole tuple of records, one local tensor product per party.
+    On each Kraus branch the coefficient matrix transforms as
+    $X\mapsto LXR^{\mathsf T}$, so its rank cannot increase.
+\end{proof}
+
+\begin{theorem}[Sharp threshold for isotropic pairs]
+    \label{thm:iso_full_exact}
+    \lean{Matrix.FullDimension.isotropic_iff, Matrix.FullDimension.qubit_threshold,
+        Matrix.FullDimension.low_fraction}
+    \lean{Matrix.FullDimension.preprocess, Matrix.FullDimension.costFactor,
+        Matrix.FullDimension.raise_fraction}
+    \lean{Matrix.FullDimension.retention, Matrix.FullDimension.retention_spec,
+        Matrix.FullDimension.prepares, Matrix.FullDimension.prepare_product,
+        Matrix.FullDimension.isotropic_all}
+    \leanok
+    For independent isotropic pairs, with arbitrary $d_i\ge2$
+    and $F_i\in[0,1]$, put $b_i=\max(1,d_iF_i)$.
+    Their Schmidt number is below $D$ exactly when
+    $S\ge2$, with $F_i$ replaced by $b_i/d_i$ in the
+    definition of $S$. In particular for two qubit copies
+    with $F\ge1/2$, the Schmidt number is at most three
+    exactly when $2(2F-1)^2\le1$.
+\end{theorem}
+\begin{proof}
+    \uses{thm:full_product, thm:full_dephasing, lem:iso_mixer}
+    \leanok
+    For $F_i\ge1/d_i$, use the product witness in one direction
+    and randomize the dephased construction in the other.
+    If $dF\le1$, prepare a diagonal mixture giving each
+    aligned word probability $F$ and each of the other words
+    probability $(1-dF)/(d(d-1))$. The same randomization takes
+    this separable input to $\rho_F$. Thus a letter anywhere in
+    this interval can be replaced freely by any other one there.
+\end{proof}
+
+\begin{theorem}[Asymptotic Schmidt characteristic of isotropic states]
+    \label{thm:iso_cost}
+    \lean{Matrix.FullDimension.test_bound, Matrix.FullDimension.overlap_cost}
+    \lean{Matrix.FullDimension.cost_lower}
+    \lean{Matrix.FullDimension.block, Matrix.FullDimension.block_copies,
+        Matrix.FullDimension.block_lower, Matrix.FullDimension.block_iff,
+        Matrix.FullDimension.block_bounds, Matrix.FullDimension.isotropic_rate}
+    \leanok
+    Let $K$ be the Schmidt number of the product and
+    $T=\prod_i\max(1,d_iF_i)$. Then $T\le K$.
+    In a common dimension $d$ we have
+    \begin{align*}
+      K\le d^r &\quad\Longleftrightarrow\quad T\le d^r,
+      &T&\le K<dT.
+    \end{align*}
+    For copies of a single state the asymptotic Schmidt
+    characteristic \cite[Eq.~(17)]{Terhal2000Schmidt}
+    in bits is $\log_2\max(1,dF)$.
+\end{theorem}
+\begin{proof}
+    \uses{lem:iso_mixer, thm:iso_full_exact, thm:dephased_cost}
+    \leanok
+    Replace the free letters by letters on the threshold.
+    A pure coefficient matrix satisfies
+    $|\operatorname{Tr}X|^2\le\operatorname{rank}(X)
+    \operatorname{Tr}(X^*X)$. Summing and using the product
+    singlet overlap gives the lower bound. For the upper bound
+    use dephased letters with $p_i=(b_i-1)/(d-1)$, and then
+    randomize or replace each letter. Apply the dephasing
+    budget theorem. The constant multiplicative overhead
+    disappears in the normalized logarithm.
+\end{proof}

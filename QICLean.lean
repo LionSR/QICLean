@@ -808,8 +808,11 @@ public import QICLean.Channel.Entanglement.EntanglementWitness
 public import QICLean.Channel.Entanglement.FiniteCopyDistillability
 public import QICLean.Channel.Entanglement.FullDimension
 public import QICLean.Channel.Entanglement.GeneralCoherence
+public import QICLean.Channel.Entanglement.IndependentOperations
+public import QICLean.Channel.Entanglement.IsotropicCost
 public import QICLean.Channel.Entanglement.IsotropicProduct
 public import QICLean.Channel.Entanglement.LocalTensorCopies
+public import QICLean.Channel.Entanglement.MatchedBases
 public import QICLean.Channel.Entanglement.MaxEntangledOverlap
 public import QICLean.Channel.Entanglement.OmittedWord
 public import QICLean.Channel.Entanglement.OperatorSchmidtRankTwo

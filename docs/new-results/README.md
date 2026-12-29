@@ -5,7 +5,7 @@ and explicit counterexamples formalized in QICLean beyond the cited sources.
 Each note records the exact hypotheses, scope, and relation to earlier work,
 with direct links to the verified Lean declarations.
 
-- [Full Schmidt number from local singlet fractions](full-schmidt-number.md) — the sufficient noise scale for $n$ independent pairs improves from order $d^{-n}/n$ to order $1/n^2$ at fixed dimension. Two isotropic qubit pairs at $F=\sqrt{3}/2$ have Schmidt number four, correcting a numerical suggestion.
+- [Full Schmidt number from local singlet fractions](full-schmidt-number.md) — the full-dimension threshold improves from noise of order $d^{-n}/n$ to order $1/n^2$, and is sharp for isotropic and dephased pairs. The exact regularized cost of isotropic pairs is $\log_2\max(1,dF)$. Two isotropic qubit pairs at $F=\sqrt{3}/2$ have Schmidt number four, correcting a numerical suggestion.
 - [Zero-error cost of dephased letters and pairs](zero-error-dephasing.md) — independently dephased $d$-level systems cost exactly $\lceil\log_d\prod_i[1+(d-1)p_i]\rceil$ coherent letters or entangled pairs. The regularized rate is $\log_2(1+(d-1)p)$ bits for all $p\in[0,1]$.
 - [Deterministic transmission at every large common multiplier](deterministic-network-multipliers.md) — finite-round LOCC on ordinary edge pairs attains the full cut. Schmidt number gives exact tests for all output states and all channels.
 - [Exact entanglement distribution with a catalyst](catalytic-network-cut.md) — a finite pure multipartite state returned exactly enables deterministic creation of the minimum-cut pair on a single network. Mixed catalysts and postselection obey the same upper bound.

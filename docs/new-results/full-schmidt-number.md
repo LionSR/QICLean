@@ -121,3 +121,74 @@ exact for circulant sets. For identical binary letters compare
 on optimal state exclusion in the PBR game. The flat-basis step
 serves as a constructive ingredient. The null-vector witness works
 without assuming maximally correlated support.
+
+## Isotropic pairs attain the same full-dimension threshold
+
+The [isotropic converse](../../QICLean/Channel/Entanglement/MatchedBases.lean)
+holds for unequal dimensions. For $F_i\ge1/d_i$, the product has
+Schmidt number below $D$ exactly when $S\ge2$. For lower fractions
+replace $F_i$ by $1/d_i$ in this formula. Such a pair is separable
+and may be removed or replaced without cost.
+
+For two identical qubit pairs this yields the entire staircase.
+
+| Singlet fraction $F$ | Schmidt number of two copies |
+| --- | --- |
+| $0\le F\le1/2$ | 1 |
+| $1/2<F\le1/\sqrt2$ | 2 |
+| $1/\sqrt2<F\le(1+1/\sqrt2)/2$ | 3 |
+| $(1+1/\sqrt2)/2<F\le1$ | 4 |
+
+In particular the threshold for four is about $0.853553$, below
+the $0.866025$ obtained by testing only the global singlet.
+
+Here is the conversion. Let $\Delta=\sum_j|jj\rangle\langle jj|$.
+Use the original basis with probability $1/(d+1)$ and otherwise
+a flat Fourier matrix followed by independent uniform fourth roots
+of unity on the diagonal. The parties apply $V$ and $\overline V$
+using the same random record. Every branch fixes $P$.
+Averaging the phases retains an entry $(ij,kl)$ only if
+$(i=j,k=l)$ or $(i=k,j=l)$. Thus the flat part sends $\Delta$
+to $(I+dP-\Delta)/d$, and the whole operation sends it to
+$(I+dP)/(d+1)$. Consequently
+
+$$
+g\Delta+(F-g)P\ \longmapsto\ FP+\frac{1-F}{d^2-1}(I-P),
+\qquad g=\frac{1-F}{d-1}.
+$$
+
+The [product operation](../../QICLean/Channel/Entanglement/IndependentOperations.lean)
+uses a finite record at every letter. No assumption that $d$ is a
+prime power is needed.
+
+## Zero-error rate for isotropic states
+
+Let $K$ be the Schmidt number of a product of isotropic pairs and
+$T=\prod_i\max(1,d_iF_i)$. We have $K\ge T$ by replacing every
+letter below the separability threshold by a free letter on it, then
+testing the global singlet. For a common $d$, the
+[exact budget and rate](../../QICLean/Channel/Entanglement/IsotropicCost.lean)
+are
+
+$$
+K\le d^r\ \Longleftrightarrow\ T\le d^r,\qquad T\le K<dT,
+\qquad
+\lim_{n\to\infty}\frac{\log_2\operatorname{SN}(\rho_F^{\otimes n})}{n}
+=\log_2\max(1,dF).
+$$
+
+The upper bound uses the dephased letters with retention
+$p_i=(\max(1,dF_i)-1)/(d-1)$ followed by the finite conversion
+or free preparation. Rounding occurs once for the entire block.
+For example, at $d=2,F=0.8$, paying the single-copy cost
+separately gives one bit per pair. The exact rate is
+$\log_2 1.6\approx0.678072$ bits per pair.
+
+This computes the quantity in [Terhal and Horodecki, Eq. (17)](https://arxiv.org/pdf/quant-ph/9911117#page=4)
+on the isotropic family. Their Theorem 2 gives the single-copy
+Schmidt number and their two-copy construction exhibits
+nonadditivity. The limit here requires exact preparation for
+every finite block. [Fang, arXiv:2610.00187](https://arxiv.org/abs/2610.00187)
+studies entanglement of formation and entanglement cost with
+asymptotically vanishing error. The operational criteria differ
+even for a single noisy qubit family.
