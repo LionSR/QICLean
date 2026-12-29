@@ -1,0 +1,560 @@
+\section{The sharp interval threshold for a spin ring}
+\label{sec:interval_gap}
+
+An open chain of $M=m+1$ sites has $m\ge1$ bonds. Its gap above zero can test for a
+uniform gap on rings. The sharp threshold is the first positive energy of the
+open ferromagnetic singlet chain. The alternating lengths $m,m-2,\ldots$ in
+the proof allow a trial vector on each interval to depend on both of its ends.
+
+\begin{definition}[Windows of a positive sum]
+    \label{def:interval_ring}
+    \lean{ProjectionGeometry.IntervalGap.IsChain, ProjectionGeometry.IntervalGap.form,
+        ProjectionGeometry.IntervalGap.window_range, ProjectionGeometry.IntervalGap.window_full,
+        ProjectionGeometry.IntervalGap.IsChain.of_projections}
+    \leanok
+    On a finite-dimensional complex Hilbert space take $0\le h_i\le1$ indexed by
+    $i\in\Z/N\Z$, commuting at cyclic distance at least two. This includes
+    orthogonal projections with the same commutation property. Write
+    $W_n(s)=\sum_{j=0}^{n-1}h_{s+j}$ and $H=W_N(s)=\sum_i h_i$.
+    We take real parts of inner products in inequalities and quadratic forms.
+    A gap $g$ above the kernel means that every nonzero eigenvalue is at least $g$.
+\end{definition}
+
+\begin{definition}[Local threshold and periodic lower bound]
+    \label{def:interval_threshold}
+    \lean{ProjectionGeometry.intervalGapThreshold, ProjectionGeometry.intervalGapLoss,
+        ProjectionGeometry.intervalGapLoss_le, ProjectionGeometry.intervalGapBound,
+        ProjectionGeometry.sub_intervalGapLoss_le_intervalGapBound,
+        ProjectionGeometry.half_le_intervalGapBound, ProjectionGeometry.localized_le_intervalGapBound,
+        ProjectionGeometry.intervalGapBound_pos}
+    \leanok
+    For $m\ge1$, $\gamma\in\R$ and $x=m\sqrt{\max\{0,\gamma\}}$ put
+    \begin{align*}
+        T_m&=1-\cos\frac{\pi}{m+1},\\
+        L_m(\gamma)&=\min\left\{\frac8{m^2},
+          \left(1-\cos\frac\pi m\right)\left(1+\frac8{\max\{1,x-4\}}\right)\right\},\\
+        B_m(\gamma)&=\max\left\{\frac{\gamma-T_m}{2},
+            \frac{m\gamma-1}{\max\{1,m-1\}},\,\gamma-L_m(\gamma)\right\}.
+    \end{align*}
+    In particular $B_m(\gamma)>0$ if $\gamma>T_m$.
+\end{definition}
+
+\begin{theorem}[From all intervals of one length to the ring]
+    \label{thm:interval_ring_gap}
+    \lean{ProjectionGeometry.cyclic_gap_of_window_gaps}
+    \leanok
+    \uses{def:interval_ring, def:interval_threshold}
+    Let $1\le m<N$. If every $W_m(s)$ has gap $\gamma$ above its kernel,
+    then $H$ has gap $B_m(\gamma)$ above its kernel.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:gap_eigenvalue_forms, thm:interval_moments,
+        thm:interval_sine_test, thm:interval_linear_test, thm:interval_cosine_test}
+    The case $\gamma\le0$ is immediate. Use Theorem~\ref{thm:interval_moments}
+    for the unweighted bound and for $m<3$. For $m\ge3$, apply
+    Theorem~\ref{thm:interval_sine_test} to a positive eigenvalue $\lambda$.
+    If $m^2\lambda\le3$, then $m^2(\gamma-\lambda)\le m^2T_m+3<8$.
+    Otherwise use Theorem~\ref{thm:interval_linear_test}. When $\lambda<\gamma$
+    and $m\sqrt\gamma\ge5$, apply Theorem~\ref{thm:interval_cosine_test} too.
+    For smaller arguments use $m^2(1-\cos(\pi/m))\ge4$ for $m\ge2$.
+\end{proof}
+
+\begin{theorem}[One open chain tests every larger ring]
+    \label{thm:interval_spin_gap}
+    \lean{ManyBody.Interaction.isChain_translationInvariant,
+        ManyBody.Interaction.gap_translationInvariant_of_chainTranslates,
+        ManyBody.Interaction.isGapped_translationInvariant_of_chainTranslates}
+    \leanok
+    \uses{def:interval_threshold, def:hamiltonians_gap,
+        def:hamiltonians_translation_invariant, def:hamiltonians_chain_translates}
+    Let $m\ge1$ and let $h$ be a two-site positive contraction in any finite site dimension.
+    If the open Hamiltonian on $m+1$ sites has gap $\gamma$ above its kernel,
+    every periodic Hamiltonian on $N\ge m+1$ sites has gap $B_m(\gamma)$
+    above its kernel. When both ground spaces at zero are nonzero the
+    implication holds for gaps at zero.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:sites_place_along_hom, lem:hamiltonians_translation_invariant_terms,
+        thm:hamiltonians_kernel_gap, thm:interval_ring_gap}
+    Placement is a unital algebra homomorphism, so the interval spectrum is
+    contained in the open-chain spectrum. Apply Theorem~\ref{thm:interval_ring_gap}.
+\end{proof}
+
+For translation-invariant frustration-free projection chains,
+Gosset and Mozgunov~\cite[Theorem~3]{GossetMozgunov2016LocalGap} give threshold
+$6/(M(M+1))$ for $M>2$ and $N>2M$. Anshu~\cite[Theorem~B.1]{Anshu2020Thresholds}
+gives an inverse-square criterion without translation invariance.
+Hughes~\cite[Theorems~9, 10 and 14]{Hughes2026FourSite} obtains the sharp
+four-site threshold for projections and $N\ge5$.
+
+\subsection{Projection onto the support of an interval}
+\label{sec:interval_projection}
+
+In the proof of Theorem~\ref{thm:interval_ring_gap} fix $Hv=\lambda v$ with
+$\lambda>0$ and $E=\langle Hv,v\rangle>0$. Take $1\le m<N$ and use the
+gap hypothesis at length $m$ with $\gamma\ge0$.
+
+\begin{theorem}[Moving-window second moments]
+    \label{thm:interval_moments}
+    \lean{ProjectionGeometry.IntervalGap.windowMoment,
+        ProjectionGeometry.IntervalGap.windowMoment_complement,
+        ProjectionGeometry.IntervalGap.IsChain.windowMoment_convex,
+        ProjectionGeometry.IntervalGap.IsChain.windowMoment_compare,
+        ProjectionGeometry.IntervalGap.IsChain.windowMoment_le,
+        ProjectionGeometry.IntervalGap.IsChain.unweighted_bound}
+    \leanok
+    \uses{def:interval_ring}
+    Put $F_r=\sum_s\lVert W_r(s)v\rVert^2$. Then $F_r-r\lambda E$ is
+    symmetric under $r\mapsto N-r$ and convex on $\{1,\ldots,N-1\}$.
+    In particular $F_r\le(1+(r-1)\lambda)E$ on this set and
+    $m\gamma\le1+(m-1)\lambda$ for $\gamma\ge0$.
+\end{theorem}
+\begin{proof}\leanok
+    Complement the window. At $2\le r\le N-2$ the second difference is
+    $2\sum_s\langle h_s v,h_{s+r}v\rangle\ge0$ by commutation.
+    Use $F_1\le E$ and $m\gamma E\le F_m$.
+\end{proof}
+
+\begin{definition}[Interval excitations]
+    \label{def:interval_excitation}
+    \lean{ProjectionGeometry.IntervalGap.excitation, ProjectionGeometry.IntervalGap.mass,
+        ProjectionGeometry.IntervalGap.diagonal}
+    \leanok
+    \uses{def:interval_ring}
+    Write $z_I$ for the orthogonal projection of $v$ onto
+    $(\ker\sum_{i\in I}h_i)^\perp$, and $z_n(s)$ for $I=[s,s+n)$.
+    Define $A_{-1}=0$ and
+    \begin{align*}
+        A_n&=\sum_s\lVert z_n(s)\rVert^2,\\
+        D_n&=\sum_s\langle H z_n(s),z_n(s)\rangle .
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[Nesting and one application of the Hamiltonian]
+    \label{thm:interval_nesting}
+    \lean{ProjectionGeometry.IntervalGap.IsChain.mem_ker_window,
+        ProjectionGeometry.IntervalGap.IsChain.term_excitation,
+        ProjectionGeometry.IntervalGap.IsChain.sum_mem_enlargement,
+        ProjectionGeometry.IntervalGap.IsChain.mass_mono,
+        ProjectionGeometry.IntervalGap.IsChain.energy_le_mass_one,
+        ProjectionGeometry.IntervalGap.IsChain.gap_mul_mass_le}
+    \leanok
+    \uses{def:interval_excitation}
+    For $i\in I$ one has $h_i z_I=h_i v$. The masses increase,
+    $E\le A_1$ and $\gamma A_m\le mE$. If $J$ contains $I$ and both
+    neighbors then $Hz_I\perp\ker\sum_{i\in J}h_i$, hence
+    $\langle Hz_I,z_J\rangle=\lambda\lVert z_I\rVert^2$.
+\end{theorem}
+\begin{proof}\leanok
+    A positive sum has kernel the intersection of the kernels.
+    Terms outside the enlargement commute with the interval sum and preserve its support.
+\end{proof}
+
+\begin{theorem}[Growth and energy at the two ends]
+    \label{thm:interval_growth}
+    \lean{ProjectionGeometry.IntervalGap.BoundaryData,
+        ProjectionGeometry.IntervalGap.BoundaryData.diagonal_le,
+        ProjectionGeometry.IntervalGap.BoundaryData.growth,
+        ProjectionGeometry.IntervalGap.IsChain.exterior,
+        ProjectionGeometry.IntervalGap.IsChain.growth,
+        ProjectionGeometry.IntervalGap.IsChain.diagonal_sub_le,
+        ProjectionGeometry.IntervalGap.IsChain.shell_bounds}
+    \leanok
+    \uses{def:interval_excitation}
+    For $0\le n<m$ put $S_n=A_{n+1}-A_{n-1}$ and
+    $U_n=S_n-(n+1)^2E+2(n+1)\lambda A_n$. For $a\ge0$,
+    \begin{align*}
+        2(D_n-\lambda A_n)&\le S_n,\\
+        (2a(n+1)-a^2)E-2a\lambda A_n&\le S_n,\\
+        D_n&\le n(n+2)E/2+9U_n/16-n\lambda A_n .
+    \end{align*}
+    In particular $U_n\ge0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:interval_nesting}
+    For a neighboring term $p$, let $x,y,z$ be the excitations after
+    removing the nearest term, on the interval, and after adjoining $p$.
+    Put $\lVert u\rVert_p^2=\langle pu,u\rangle$. By
+    Theorem~\ref{thm:interval_nesting},
+    \begin{align*}
+        \lVert z-2y+x\rVert_p^2&\le\lVert z\rVert^2-\lVert x\rVert^2,\\
+        (a+1)^2\lVert x\rVert_p^2&\le\lVert 2y+(a-1)v\rVert_p^2 .
+    \end{align*}
+    Sum over starts and ends. For the last estimate use $a=n+1$ and
+    $(n+2)^2\ge9$ for $n\ge1$.
+\end{proof}
+
+\begin{theorem}[The last increment]
+    \label{thm:interval_ramp}
+    \lean{ProjectionGeometry.IntervalGap.IsChain.endpoint}
+    \leanok
+    \uses{def:interval_excitation}
+    The growth at the last step satisfies
+    \begin{align*}
+        A_m-A_{m-1}\ge\frac{m(m+1)}2 E-m\lambda A_m
+            -\frac{m(m^2-1)}3\lambda E .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:interval_moments, thm:interval_growth}
+    Compare $z_m(s)-z_{m-1}(s+1)$ with $R(s)=\sum_{r=1}^m W_r(s)v$
+    and reverse the order for the other end. Use
+    $\sum_s\lVert R(s)\rVert^2=\sum_{r=1}^m rF_r$ from differencing
+    prefixes, and Theorems~\ref{thm:interval_moments} and~\ref{thm:interval_growth}.
+\end{proof}
+
+\subsection{Three choices of the trial vector}
+\label{sec:interval_trial}
+
+\begin{theorem}[Concentric intervals]
+    \label{thm:interval_trial}
+    \lean{ProjectionGeometry.IntervalGap.interior,
+        ProjectionGeometry.IntervalGap.trial,
+        ProjectionGeometry.IntervalGap.trialMass,
+        ProjectionGeometry.IntervalGap.interiorEnergy,
+        ProjectionGeometry.IntervalGap.overlap,
+        ProjectionGeometry.IntervalGap.IsChain.trialMass_step,
+        ProjectionGeometry.IntervalGap.IsChain.interiorEnergy_step,
+        ProjectionGeometry.IntervalGap.overlap_step,
+        ProjectionGeometry.IntervalGap.IsChain.gap_mul_trialMass_le}
+    \leanok
+    \uses{def:interval_excitation}
+    Let $f_n\ge0$ decrease with $n\le m$ and put $d_n=f_n-f_{n+2}$.
+    On concentric intervals take $X_k=f_k z_k+Y_k$ with
+    $Y_k=\sum_{n=k-2,k-4,\ldots>0}d_n z_n$. Sum over starts to define
+    $P_k=\sum_s\lVert X_k\rVert^2$ and
+    $J_k=\sum_s(\langle H Y_k,Y_k\rangle+2\lambda f_k\langle Y_k,v\rangle)$.
+    Then $P_0=J_0=J_1=0$, $P_1=f_1^2 A_1$ and
+    \begin{align*}
+        P_{n+2}-P_n&=f_{n+2}^2(A_{n+2}-A_n),\\
+        J_{n+2}-J_n&=d_n^2D_n+2\lambda d_n f_{n+2}A_n,\\
+        \gamma P_m&\le m f_m^2 E+J_m .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:interval_nesting}
+    Use orthogonal increments and Theorem~\ref{thm:interval_nesting}.
+    Evaluate $z_m$ with $W_m$, retaining $H$ on the interior since
+    the discarded exterior contributions are nonnegative.
+\end{proof}
+
+\begin{theorem}[Linear weights and inverse-square error]
+    \label{thm:interval_linear_test}
+    \lean{ProjectionGeometry.IntervalGap.IsChain.localization_bound}
+    \leanok
+    \uses{def:interval_ring}
+    If $m\ge3$ and $x=m^2\lambda\ge3$, then $\lambda\ge\gamma-8/m^2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:interval_trial, thm:interval_growth, thm:interval_nesting}
+    Choose $s>0$ with $(x+2)s^2=2+6s$ and $f_n=m(1+s)-n$.
+    Put $P^\circ=P_m-f_m^2 A_m$. Sum Theorem~\ref{thm:interval_growth}
+    with $a=(f_n-1)/4$ in Theorem~\ref{thm:interval_trial} to obtain
+    \begin{align*}
+        (\gamma-\lambda)P^\circ&\le m f_m^2 E+(2-\gamma f_m^2)A_{m-1},\\
+        8\lambda P^\circ&\ge m^3\lambda f_m^2 E-64 A_{m-1}.
+    \end{align*}
+    Now $s\le3/2$ gives $x(x+8)s^2>2x+64$, and $A_{m-1}\ge E>0$
+    by Theorem~\ref{thm:interval_nesting}.
+\end{proof}
+
+\begin{theorem}[Cosine weights and complementary parities]
+    \label{thm:interval_cosine_profile}
+    \lean{ProjectionGeometry.IntervalCosine.weight,
+        ProjectionGeometry.IntervalCosine.primitive,
+        ProjectionGeometry.IntervalCosine.weight_last,
+        ProjectionGeometry.IntervalCosine.sq_sub_bounds,
+        ProjectionGeometry.IntervalCosine.sub_sq,
+        ProjectionGeometry.IntervalCosine.primitive_step,
+        ProjectionGeometry.IntervalCosine.primitive_last,
+        ProjectionGeometry.IntervalCosine.primitive_penultimate}
+    \leanok
+    Let $m\ge2$, $\alpha=\pi/m$, $C=1-\cos\alpha$, $f_n=\cos(n\alpha/2)$,
+    $w_n=f_n^2-f_{n+2}^2$ and
+    $\Phi_n=\sin((n-1)\alpha)/(2\sin\alpha)-(n-1)\cos(n\alpha)/2$.
+    Then $f_m=\Phi_0=\Phi_1=0$, $\Phi_m=m/2$,
+    $\Phi_{m-1}=m(1-f_{m-1}^2)-m/2$, and for $n+2\le m$,
+    \begin{align*}
+        (f_n-f_{n+2})^2&=2C(1-f_{n+1}^2),\\
+        \Phi_{n+2}-\Phi_n&=(n+1)w_n,\qquad 0\le m w_n\le4 .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    Use angle addition and $w_n=\sin((n+1)\alpha)\sin\alpha$.
+\end{proof}
+
+\begin{theorem}[Cosine test for long intervals]
+    \label{thm:interval_cosine_test}
+    \lean{ProjectionGeometry.IntervalGap.IsChain.cosine_bound}
+    \leanok
+    \uses{def:interval_ring, thm:interval_cosine_profile}
+    Take $\gamma\ge\lambda$ and $x=m\sqrt\gamma$.
+    Then $(\gamma-\lambda)(x-4)\le C(x+4)$ for $m\ge2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:interval_trial, thm:interval_cosine_profile,
+        thm:interval_growth, thm:interval_nesting}
+    With $Q_n=P_n-f_n^2 A_n$, sum Theorem~\ref{thm:interval_trial} using
+    Theorems~\ref{thm:interval_cosine_profile} and~\ref{thm:interval_growth},
+    first on the energy, then on the mass with $a=2/\sqrt\gamma$, to obtain
+    \begin{align*}
+        (\gamma-\lambda)P_m&\le C(A_{m-1}-P_{m-1}),\\
+        \sqrt\gamma\lambda Q_n&\ge(\sqrt\gamma\Phi_n-2)E .
+    \end{align*}
+    Apply the second estimate at $m,m-1$ and use
+    $\lambda A_{m-1}\le mE$ by Theorem~\ref{thm:interval_nesting}.
+\end{proof}
+
+\begin{theorem}[The Dirichlet profile]
+    \label{thm:interval_sine_profile}
+    \lean{ProjectionGeometry.intervalSineWeight, ProjectionGeometry.intervalSineWeight_bounds,
+        ProjectionGeometry.intervalSineWeight_sub_bounds, ProjectionGeometry.intervalSineWeight_step,
+        ProjectionGeometry.intervalSineWeight_one, ProjectionGeometry.intervalSineWeight_last,
+        ProjectionGeometry.intervalGapThreshold_mul_sq_ge,
+        ProjectionGeometry.intervalSineWeight_sub_sq_le,
+        ProjectionGeometry.intervalGapThreshold_le, ProjectionGeometry.intervalGapThreshold_lt_six,
+        ProjectionGeometry.tendsto_intervalGapThreshold}
+    \leanok
+    \uses{def:interval_threshold}
+    For $m\ge2$ put $M=m+1$, $T=T_m$, $f_n=M\sin(n\pi/(2M))/n$,
+    $f_0=\pi/2$ and $d_n=f_n-f_{n+2}$. Then $1\le f_n\le\pi/2$ for
+    $n\le m$, and for $n+2\le m$ one has $0\le d_n\le2/M$ and $9d_n^2/16\le T/2$.
+    The recurrence and boundary conditions are
+    \begin{align*}
+        (n+4)d_{n+2}&=n d_n+2(n+2)T f_{n+2},\\
+        3d_1&=2T f_1,\\
+        (m+2)d_m&=2f_m .
+    \end{align*}
+    One has $9/2\le M^2 T\le\pi^2/2$, with limit $\pi^2/2$ as $m\to\infty$,
+    and $T<6/(M(M+1))$ for $m\ge3$.
+\end{theorem}
+\begin{proof}\leanok
+    Use sine addition and the increase of $-(\sin x/x)'$ to $4/\pi^2$
+    on $[0,\pi/2]$. Compare $\sin x/x$ at $\pi/(2M)$ with its value at $\pi/6$.
+\end{proof}
+
+\begin{theorem}[Sine weights and the threshold]
+    \label{thm:interval_sine_test}
+    \lean{ProjectionGeometry.IntervalGap.IsChain.eigenvector_bound}
+    \leanok
+    \uses{def:interval_ring, def:interval_threshold}
+    For $m\ge2$, $\gamma\le T_m+2\lambda$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:interval_nesting, thm:interval_growth, thm:interval_moments,
+        thm:interval_ramp, thm:interval_trial, thm:interval_sine_profile}
+    Put $T=T_m$. Apply Theorem~\ref{thm:interval_growth} in Theorem~\ref{thm:interval_trial}.
+    The sine recurrence of Theorem~\ref{thm:interval_sine_profile}
+    cancels the interior terms. Theorem~\ref{thm:interval_ramp} leaves,
+    with $c=2(1-mT)f_m^2+mT/2$,
+    \begin{align*}
+        (\gamma-T-2\lambda)P_m
+        \le\lambda\left(\frac{Tm(m^2-1)}6 E-c(A_m-A_{m-2})\right).
+    \end{align*}
+    If $\gamma>T+2\lambda$, Theorems~\ref{thm:interval_moments}
+    and~\ref{thm:interval_nesting} give $mT\le1$, $m\gamma\le2$.
+    Hence $c\ge1/2$ and $A_m-A_{m-2}\ge Tm^3E/2$, a contradiction.
+\end{proof}
+
+\begin{theorem}[Recovery of the local gap]
+    \label{thm:interval_recovery}
+    \lean{ProjectionGeometry.intervalGapBound_le, ProjectionGeometry.intervalGapBound_two,
+        ProjectionGeometry.tendsto_intervalGapBound_div,
+        ProjectionGeometry.tendsto_intervalGapLoss}
+    \leanok
+    \uses{def:interval_threshold}
+    For $0\le\gamma\le1$, $B_m(\gamma)\le\gamma$.
+    For $\gamma\ge1/2$, $B_2(\gamma)=2\gamma-1$.
+    If $m^2\gamma_m\to\infty$, then $m^2L_m(\gamma_m)\to\pi^2/2$.
+    If also $\gamma_m\le1$ eventually, then $B_m(\gamma_m)/\gamma_m\to1$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:interval_sine_profile}
+    Apply Theorem~\ref{thm:interval_sine_profile} at $m-1$ in the expression
+    for $L_m$. Use the maximum defining $B_m$ and bound the ratio below by
+    $1-8/(m^2\gamma_m)$.
+\end{proof}
+
+\subsection{Exact thresholds and qubit witnesses}
+\label{sec:interval_witness}
+
+\begin{theorem}[Projection overlap along a path]
+    \label{thm:interval_path}
+    \lean{ProjectionGeometry.pathSine_step, ProjectionGeometry.pathSine_pos,
+        ProjectionGeometry.path_gap_of_projected_overlap}
+    \leanok
+    Let $P_0,\ldots,P_{m-1}$ be orthogonal projections on a complex inner product
+    space, commuting at distance at least two along the path. For $t\ge0$ suppose
+    $\langle P_i v,P_{i+1}v\rangle\ge-t\lVert P_i v\rVert\lVert P_{i+1}v\rVert$
+    for every adjacent pair and every $v$. Every nonzero eigenvalue of $\sum_iP_i$
+    is at least $1-2t\cos(\pi/(m+1))$.
+\end{theorem}
+\begin{proof}\leanok
+    For a nonzero eigenvalue with eigenvector $v$ maximize
+    $\lVert P_jv\rVert/\sin((j+1)\pi/(m+1))$.
+    Pair the eigenvalue equation with $P_jv$ and use sine addition.
+\end{proof}
+
+\begin{definition}[The oriented XXZ bond]
+    \label{def:interval_xxz}
+    \lean{SpinChain.XXZBond, SpinChain.XXZBond.interaction,
+        SpinChain.XXZBond.projection, SpinChain.XXZBond.isotropic,
+        SpinChain.singletBond, SpinChain.XXZBond.isotropic_apply}
+    \leanok
+    For $p,t\in\R$ with $t\ge0$ and $p(1-p)=t^2$, the bond vanishes
+    on $00,11$ and acts on the ordered basis $10,01$ by
+    $\left(\begin{smallmatrix}p&-t\\-t&1-p\end{smallmatrix}\right)$.
+    The isotropic case $p=t=1/2$ gives the singlet bond
+    $(1-\mathrm{SWAP})/2$.
+\end{definition}
+
+\begin{theorem}[Open and periodic XXZ gaps]
+    \label{thm:interval_xxz_gaps}
+    \lean{SpinChain.XXZBond.isStarProjection, SpinChain.XXZBond.triple,
+        SpinChain.XXZBond.adjacent_bound, SpinChain.XXZBond.open_gap,
+        SpinChain.XXZBond.open_isGapped, SpinChain.XXZBond.open_eigenvalue,
+        SpinChain.XXZBond.ring_zeroSpace, SpinChain.XXZBond.ring_uniform_mode,
+        SpinChain.XXZBond.ring_isGapped, ManyBody.Interaction.tendsto_xxz_gap_difference}
+    \leanok
+    \uses{def:interval_xxz, def:hamiltonians_gap,
+        def:hamiltonians_translation_invariant, def:hamiltonians_chain_translates}
+    The bonds are orthogonal projections with a common zero vector.
+    The open gap on $m+1\ge2$ sites equals $1-2t\cos(\pi/(m+1))$,
+    in agreement with~\cite[Proposition~2 and Lemma~4]{KomaNachtergaele1997XXZ}
+    for $2t=\Delta^{-1}$. Every ring with $N\ge2$ has eigenvalue $1-2t$.
+    For $N\ge3$ and $t<1/2$ this is its gap. For fixed $0<t<1/2$,
+    the gap difference times $(m+1)^2$ tends to $t\pi^2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:interval_path, thm:interval_spin_gap, thm:interval_recovery,
+        thm:interval_sine_profile, lem:one_magnon_exchange}
+    Neighboring bonds on three sites satisfy $PQP=t^2P$.
+    Apply Theorem~\ref{thm:interval_path}. For $\theta=\pi/(m+1)$ the one-magnon
+    amplitudes $(p+t)\sin((j+1)\theta)-(1-p+t)\sin(j\theta)$ attain the bound.
+    On the ring use constant amplitudes and $B_2(1-t)$ from
+    Theorems~\ref{thm:interval_spin_gap} and~\ref{thm:interval_recovery}.
+\end{proof}
+
+\begin{theorem}[The singlet obstruction]
+    \label{thm:interval_singlet}
+    \lean{SpinChain.singletBond_isStarProjection, SpinChain.open_singlet_gap,
+        SpinChain.open_singlet_isGapped, SpinChain.open_singlet_eigenvalue,
+        SpinChain.ring_singlet_zeroSpace, SpinChain.ring_singlet_low_energy,
+        SpinChain.ring_singlet_gapless}
+    \leanok
+    \uses{def:interval_xxz, def:interval_threshold}
+    The singlet chain has open gap $T_m$ for $m\ge1$. For $N\ge2$ its
+    periodic spectrum contains $1-\cos(2\pi/N)>0$. Hence every strictly
+    positive gap at zero fails on all sufficiently large rings.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:interval_xxz_gaps, lem:one_magnon_exchange}
+    Set $t=1/2$ in Theorem~\ref{thm:interval_xxz_gaps}. On the ring take
+    amplitudes $\cos(2\pi j/N)$ in Lemma~\ref{lem:one_magnon_exchange}.
+\end{proof}
+
+\begin{definition}[Sufficient local threshold]
+    \label{def:interval_sufficient}
+    \lean{ManyBody.Interaction.IsPeriodicGapThreshold,
+        ManyBody.Interaction.optimalPeriodicGapThreshold}
+    \leanok
+    \uses{def:hamiltonians_gap, def:hamiltonians_translation_invariant,
+        def:hamiltonians_chain_translates}
+    Consider a single two-site orthogonal projection, in any finite site
+    dimension, whose translates have a common nonzero kernel vector on each
+    ring of size $N\ge2$. A number $u$ is sufficient at length $m$ if, for
+    every such interaction, an open gap at zero $\gamma>u$ on $m+1$ sites
+    implies a uniform positive gap at zero on all sufficiently large rings.
+    The optimal threshold is the infimum of the sufficient numbers.
+\end{definition}
+
+\begin{theorem}[The least sufficient threshold]
+    \label{thm:interval_optimal}
+    \lean{ManyBody.Interaction.isPeriodicGapThreshold_intervalGapThreshold,
+        ManyBody.Interaction.IsPeriodicGapThreshold.dirichlet_le,
+        ManyBody.Interaction.isPeriodicGapThreshold_iff,
+        ManyBody.Interaction.optimalPeriodicGapThreshold_eq,
+        ManyBody.Interaction.tendsto_optimalPeriodicGapThreshold}
+    \leanok
+    \uses{def:interval_sufficient, def:interval_threshold}
+    For every $m\ge1$ the sufficient numbers form $[T_m,\infty)$.
+    The optimal threshold times $(m+1)^2$ tends to $\pi^2/2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:interval_spin_gap, thm:interval_singlet, thm:interval_sine_profile}
+    Apply Theorem~\ref{thm:interval_spin_gap} for sufficiency,
+    Theorem~\ref{thm:interval_singlet} for necessity and
+    Theorem~\ref{thm:interval_sine_profile} for the limit.
+\end{proof}
+
+\begin{theorem}[An upper bound at every prescribed open gap]
+    \label{thm:interval_obstruction}
+    \lean{ManyBody.Interaction.exists_qubit_gap_obstruction}
+    \leanok
+    \uses{def:interval_sufficient, def:interval_threshold}
+    For $T_m<\gamma\le1$ there is a frustration-free two-qubit projection
+    with open gap exactly $\gamma$ on $m+1$ sites and periodic gap exactly
+    $(\gamma-T_m)/(1-T_m)$ on every ring with $N\ge3$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:interval_xxz_gaps}
+    Take $t=(1-\gamma)/(2(1-T_m))$ and $p=(1+\sqrt{1-4t^2})/2$
+    in Theorem~\ref{thm:interval_xxz_gaps}.
+\end{proof}
+
+\begin{definition}[A uniform lower bound at one local gap]
+    \label{def:interval_bound}
+    \lean{ManyBody.Interaction.IsPeriodicGapBound}
+    \leanok
+    \uses{def:interval_sufficient}
+    Call $\delta$ admissible at $(m,\gamma)$ if every interaction of
+    Definition~\ref{def:interval_sufficient} with open gap at least $\gamma$
+    has gap at least $\delta$ on all sufficiently large rings. The minimum
+    ring size may depend on the interaction.
+\end{definition}
+
+\begin{theorem}[Bounds at a prescribed gap]
+    \label{thm:interval_quantitative}
+    \lean{ManyBody.Interaction.isPeriodicGapBound_intervalGapBound,
+        ManyBody.Interaction.exists_pos_periodicGapBound_iff,
+        ManyBody.Interaction.IsPeriodicGapBound.le_qubit,
+        ManyBody.Interaction.isPeriodicGapBound_two_iff,
+        ManyBody.Interaction.periodicGapBound_loss_eventually}
+    \leanok
+    \uses{def:interval_bound, def:interval_threshold}
+    For $m\ge1$, $B_m(\gamma)$ is admissible. Some positive bound is
+    admissible exactly when $\gamma>T_m$. For $T_m<\gamma\le1$,
+    any admissible bound satisfies $\delta\le(\gamma-T_m)/(1-T_m)$.
+    At $m=2$ the admissible bounds then form $(-\infty,2\gamma-1]$.
+    If $T_m<\gamma_m\le1$ and $\delta_m$ is admissible eventually, and
+    $\gamma_m\to g$, then
+    \begin{align*}
+        \liminf_{m\to\infty}(m+1)^2(\gamma_m-\delta_m)
+        \ge(1-g)\pi^2/2 .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:interval_spin_gap, thm:interval_singlet, thm:interval_obstruction,
+        thm:interval_recovery, thm:interval_sine_profile}
+    Combine Theorems~\ref{thm:interval_spin_gap}, \ref{thm:interval_singlet}
+    and~\ref{thm:interval_obstruction}. Use Theorem~\ref{thm:interval_recovery} at $m=2$.
+    For the limit apply Theorem~\ref{thm:interval_sine_profile} to
+    $\gamma_m-\delta_m\ge(1-\gamma_m)T_m$.
+\end{proof}
+
+\begin{theorem}[Sharp additive loss for vanishing local gaps]
+    \label{thm:interval_sharp_loss}
+    \lean{ManyBody.Interaction.tendsto_intervalGapBound_loss}
+    \leanok
+    \uses{def:interval_threshold}
+    If $\gamma_m\to0$ and $m^2\gamma_m\to\infty$, then
+    \begin{align*}
+        (m+1)^2(\gamma_m-B_m(\gamma_m))\to\pi^2/2 .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:interval_recovery, thm:interval_quantitative, thm:interval_sine_profile}
+    Apply the loss estimate of Theorem~\ref{thm:interval_recovery} from above.
+    Eventually $T_m<\gamma_m\le1$, so Theorem~\ref{thm:interval_quantitative}
+    gives the matching lower limit.
+\end{proof}

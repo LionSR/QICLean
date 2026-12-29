@@ -2,7 +2,8 @@
 \label{ch:martingale_gaps}
 
 This chapter collects lower bounds for the gap of a positive operator above its
-kernel on a finite-dimensional complex Hilbert space, and Nachtergaele's martingale
+kernel on a finite-dimensional complex Hilbert space. It determines the sharp open-chain
+threshold for a periodic gap and gives Nachtergaele's martingale
 method~\cite{Nachtergaele1996Spectral}, which bounds the gap of a frustration-free
 Hamiltonian from below by local gaps and an overlap estimate for nested ground
 spaces. It closes with the contraction of a sweep of projections~\cite{Anshu2016Simple}
@@ -603,6 +604,8 @@ Write $q_H(y)=\operatorname{Re}\langle Hy,y\rangle$, and likewise $q_K$.
     For commuting projections $P$ and $R$, $PR$ and $(1-P)(1-R)$ are projections, so
     $1-PR=(1-P)+(1-R)-(1-P)(1-R)\le(1-P)+(1-R)$. Induct with $R=P_2\cdots P_N$.
 \end{proof}
+
+\input{chapter/ch17_interval_gap}
 
 \section{Nachtergaele's martingale method}
 \label{sec:martingale_nachtergaele}
