@@ -262,8 +262,6 @@ theorem closure_overlap (hD : 0 < D) (hr : 0 < r)
   rw [← hm]
   exact Bridge.overlap_le hD hr hb hs hk ht
 
-
-
 omit [Fintype X] [Fintype Y] [Fintype L] [Fintype R]
   [DecidableEq X] [DecidableEq Y] [DecidableEq L] [DecidableEq R] in
 /-- Embedding both output alphabets scales the overlap by `d/D`. -/
@@ -338,16 +336,12 @@ theorem dimension_overlap (hr : 0 < r) (ha : 0 < α)
   rw [hm, embedded_overlap a hd] at hu
   exact hu
 
-/-- A loss linear in the product of the two dimension gaps. -/
-theorem dimension_loss (hr : 0 < r) (ha : 0 < α)
-    (hl : (r - 1) * Fintype.card L + α ≤ Fintype.card X)
-    (hh : Fintype.card R + β ≤ r * Fintype.card Y)
-    (hd : 0 < d) (h : omegaProj d ∈ closure (outputs e f r d)) :
+/-- Convert a cubed overlap estimate at exact recovery into a
+linear loss in the alphabet size. -/
+theorem loss_of_overlap (h : 0 < D) (hu : ((d : ℝ) / D) ^ 3 ≤ coefficient D r α β) :
     (d : ℝ) + (α : ℝ) * β / (72 * (r : ℝ) ^ 2) ≤ D := by
-  have he := closure_cut e f hd h
-  have hD : (0 : ℝ) < D := by exact_mod_cast hd.trans_le he
-  have hu := dimension_overlap e f hr ha hl hh hd he h
-  rw [omegaProj_mul_self, trace_omegaProj hd, Complex.one_re, mul_one, coefficient] at hu
+  have hD : (0 : ℝ) < D := by exact_mod_cast h
+  rw [coefficient] at hu
   let x := (d : ℝ) / D
   have hx : 3 * x - 2 ≤ x ^ 3 := by
     have hp : 0 ≤ x := div_nonneg (Nat.cast_nonneg _) hD.le
@@ -357,6 +351,17 @@ theorem dimension_loss (hr : 0 < r) (ha : 0 < α)
     show (D : ℝ) * x = d from mul_div_cancel₀ _ hD.ne'] at hm
   rw [show 72 * (r : ℝ) ^ 2 = 24 * (r : ℝ) ^ 2 * 3 by ring, ← div_div]
   linarith only [hm]
+
+/-- A loss linear in the product of the two dimension gaps. -/
+theorem dimension_loss (hr : 0 < r) (ha : 0 < α)
+    (hl : (r - 1) * Fintype.card L + α ≤ Fintype.card X)
+    (hh : Fintype.card R + β ≤ r * Fintype.card Y)
+    (hd : 0 < d) (h : omegaProj d ∈ closure (outputs e f r d)) :
+    (d : ℝ) + (α : ℝ) * β / (72 * (r : ℝ) ^ 2) ≤ D := by
+  have he := closure_cut e f hd h
+  have hu := dimension_overlap e f hr ha hl hh hd he h
+  rw [omegaProj_mul_self, trace_omegaProj hd, Complex.one_re, mul_one] at hu
+  exact loss_of_overlap (hd.trans_le he) hu
 
 /-- Integer form for crossed arms of sizes `m,n`. The second
 identification allows any ordering of the receiver's `m*n` levels. -/

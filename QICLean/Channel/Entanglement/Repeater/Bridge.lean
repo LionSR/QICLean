@@ -30,19 +30,24 @@ open scoped Kronecker Matrix
 variable {D r : ℕ} {X Y L R H J : Type}
   {e : Fin D ≃ X × Y} {f : Fin D ≃ L × R} {σ : Links D × Pair r ≃ H}
 
+section Insert
+
+variable {I : Type} [DecidableEq I]
+
 /-- Append a normalized maximally entangled pair on the bridge.
-`σ` arranges all six coordinates by party. -/
-def insert (σ : Links D × Pair r ≃ H) : Matrix H (Links D) ℂ :=
+`σ` arranges the coordinates by party. -/
+def insert (σ : I × Pair r ≃ H) : Matrix H I ℂ :=
   Matrix.of fun h u ↦ if (σ.symm h).1 = u then omegaVec r (σ.symm h).2 else 0
 
-theorem insert_apply (σ : Links D × Pair r ≃ H) (x : Links D) (j : Pair r) (u : Links D) :
+theorem insert_apply (σ : I × Pair r ≃ H) (x : I) (j : Pair r) (u : I) :
     insert σ (σ (x, j)) u = if x = u then omegaVec r j else 0 := by
   simp [insert]
 
 variable [Fintype H]
 
-theorem insert_isometry (hr : 0 < r) (σ : Links D × Pair r ≃ H) :
+theorem insert_isometry [Finite I] (hr : 0 < r) (σ : I × Pair r ≃ H) :
     (insert σ)ᴴ * insert σ = 1 := by
+  let _ := Fintype.ofFinite I
   have ht : ∑ j : Pair r, star (omegaVec r j) * omegaVec r j = 1 := by
     change star (omegaVec r) ⬝ᵥ omegaVec r = 1
     rw [star_omegaVec, omegaVec_dotProduct_self hr]
@@ -54,6 +59,10 @@ theorem insert_isometry (hr : 0 < r) (σ : Links D × Pair r ≃ H) :
       ite_mul, mul_ite, zero_mul, mul_zero]
     simpa [Matrix.one_apply] using ht
   simp [insert_apply, h, Ne.symm h, ite_mul, mul_ite]
+
+end Insert
+
+variable [Fintype H]
 
 /-- Two maximally entangled terminal links plus the shared relay pair. -/
 def state (σ : Links D × Pair r ≃ H) : Matrix H H ℂ :=
@@ -76,9 +85,10 @@ def Length (e : Fin D ≃ X × Y) (f : Fin D ≃ L × R) (r : ℕ)
   ∃ (P : Fin r → Matrix L X ℂ) (Q : Fin r → Matrix R Y ℂ),
     B = (∑ j, P j ⊗ₖ Q j).submatrix f e
 
-theorem effective_apply (σ : Links D × Pair r ≃ H) (K : Matrix (Pair D) H ℂ)
-    (y : Pair D) (x : Links D) :
+theorem effective_apply {I O : Type} [Finite I] [DecidableEq I]
+    (σ : I × Pair r ≃ H) (K : Matrix O H ℂ) (y : O) (x : I) :
     (K * insert σ) y x = ∑ j : Fin r, K y (σ (x, j, j)) * (1 / ((r : ℝ).sqrt : ℂ)) := by
+  let _ := Fintype.ofFinite I
   rw [Matrix.mul_apply, ← σ.sum_comp, Fintype.sum_prod_type]
   rw [sum_comm]
   simp only [insert_apply, mul_ite, mul_zero, Fintype.sum_ite_eq']
@@ -99,7 +109,8 @@ theorem ProductBranch.effective {K : Matrix (Pair D) H ℂ}
 
 variable [Fintype J] [DecidableEq H] {K : J → Matrix (Pair D) H ℂ}
 
-theorem effective_tp (σ : Links D × Pair r ≃ H) (hr : 0 < r) (htp : Kraus.IsTP K) :
+theorem effective_tp {I O : Type} [Finite I] [DecidableEq I] [Fintype O]
+    {K : J → Matrix O H ℂ} (σ : I × Pair r ≃ H) (hr : 0 < r) (htp : Kraus.IsTP K) :
     Kraus.IsTP (fun j ↦ K j * insert σ) := by
   unfold Kraus.IsTP at *
   simp only [conjTranspose_mul, Matrix.mul_assoc]

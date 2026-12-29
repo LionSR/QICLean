@@ -146,9 +146,34 @@ Optimise over scalar multiples of $T$ and take a polar unitary to get
 $s(T)^2\le(D-\alpha\beta/(24r^2))w(T)$. Steps 1 and 4 now give the
 overlap bound. Apply $3x-2\le x^3$ at $x=d/D$ for an exact target.
 
-## A borrowed pair between relays
+## Uniform over borrowed maximally entangled pairs
 
-Let the relays borrow another maximally entangled pair of arbitrary
+Take any finite product of extra maximally entangled pairs on the six
+unordered pairs of parties. Group loans with the same endpoints into
+one pair, using dimension one where necessary. Test the terminal pair
+**and all the returns together**. Write $J_d$ for the resulting
+probability, allowing the protocol to leave errors and correlations in
+any of the registers. The [four-party theorem](../../QICLean/Circuit/Model/CatalyticBridge.lean)
+gives exactly the same bound as in the unassisted case,
+
+$$
+d J_d\le D,\qquad
+\left(\frac{d J_d}{D}\right)^3
+\le 1-\frac{\alpha\beta}{24r^2D}\quad (1\le d\le D).
+$$
+
+The first inequality holds for any positive $d$. Both apply to limits
+of finite-round LOCC at fixed dimensions, and the right sides are
+uniform over all six loan sizes. For crossed $3k,2k$ arms with a
+qubit bridge this gives $J_{6k^2}^3\le575/576$ and the same exact
+alphabet bound $288d\le1727k^2$. See `Experiment.dimension_overlap`,
+`receiver_cut`, `qubit_scaled` and `qubit_loss`. If the borrowed
+pairs are returned exactly, their joint marginal is pure and hence
+factors from the output. The joint test then measures just terminal
+fidelity. Keeping only the terminal test and consuming loans is a
+different task.
+
+**The bridge pair.** Let the relays borrow another maximally entangled pair of arbitrary
 size $f$ and include its return in the fidelity test. At the matrix
 level the incoming bridge now permits product length $rf$. Closing
 the returned pair by a diagonal sum could appear to increase this
@@ -169,6 +194,35 @@ increase in the rank budget. The proof uses a partial trace of the
 projection onto the column space. This argument bounds joint
 overlap even when the borrowed pair is returned imperfectly.
 
+**Arm and direct pairs.** Let $a,b$ be the two source loan sizes,
+$c,e$ the two receiver loan sizes and $g$ the direct loan size.
+[Move the returned labels](../../QICLean/Channel/Entanglement/Repeater/ReturnedArms.lean)
+so the two source arms are on the row side of the interior matrix and
+the receiver arms on the column side. The direct pair contributes an
+identity, assigned to the first relay. With $u=acg$ and $v=be$, the
+input dimensions become $(mu,nv)$, the output dimensions
+$(\ell u,hv)$. Thus $(D,\alpha,\beta)$ becomes $(Duv,\alpha u,\beta v)$.
+The ratio $\alpha\beta/D$ is unchanged.
+
+To check the normalization, write $H=ab$, $K=ce$, $N=DHKg$, $I=D^2HKg$.
+After inserting the central pair, a product record has terminal
+operators $T,S$. In the regrouped basis the corresponding matrices
+are $A=T\otimes I_H$, $C=S^{\mathsf T}\otimes I_K$ up to ordering.
+Let $W_{ij}$ include the direct identity and $Z_{ij}=AW_{ij}C$. Outer
+sums below range over complete records. Trace preservation gives
+
+$$
+\sum w(A)w(C)\sum_{ij}w(W_{ij})=HKg I^2,\qquad
+\sum\sum_{ij}w(Z_{ij})=I .
+$$
+
+The unnormalized sum of squared diagonal traces is $IfNJ_D$.
+Step 1 with the returned bridge estimate gives
+$(IfNJ_D)^3\le f^3 bN (HKg I^2) I^2$, where
+$b=1-\alpha\beta/(24r^2D)$. Since $HKg I=N^2$ this gives the claim.
+The inclusion of a smaller output alphabet costs only $d/D$, because
+all borrowed labels pass through unchanged.
+
 ## What the comparison establishes
 
 * [Cui, Ji, Yu and Zeng, Theorem 10, equation (13)](https://arxiv.org/pdf/1602.00401)
@@ -184,7 +238,13 @@ overlap even when the borrowed pair is returned imperfectly.
   itself can leave a macroscopic gap for deterministic distribution.
 * The overlap bound on the full target already holds for arbitrary
   trace-preserving product Kraus families across the four parties.
-  Bounds for conditional fidelity after postselection, assisted
-  protocols with extra shared entanglement, and the precise optimal
-  overlap are outside the result. These comparisons make no claim
-  of exhaustive priority.
+  The new uniform comparison permits independent maximally entangled
+  loans. It makes no assertion about postselection or optimal constants.
+* [Neven et al.](https://arxiv.org/pdf/2007.06256) give catalytic
+  transformations of multipartite states. Allowing arbitrary mixed or
+  multipartite catalysts changes the resource model. Even one direct
+  pair with an unrestricted Schmidt spectrum rules out a uniform
+  approximate-return gap by the [embezzlement construction of van Dam
+  and Hayden](https://arxiv.org/pdf/quant-ph/0201041). The parties can
+  approximately extract the target from that resource alone. These
+  comparisons make no claim of exhaustive priority.

@@ -290,7 +290,8 @@ measurement record.
       QuantumInfo.Repeater.Bridge.coefficient_lt_one, QuantumInfo.Repeater.Bridge.Length.trace_coefficient,
       QuantumInfo.Repeater.Bridge.quantitative, QuantumCircuit.TwoRelay.embedded_overlap,
       QuantumCircuit.TwoRelay.closure_cut, QuantumCircuit.TwoRelay.dimension_overlap,
-      QuantumCircuit.TwoRelay.dimension_loss, QuantumCircuit.TwoRelay.crossed_loss,
+      QuantumCircuit.TwoRelay.loss_of_overlap, QuantumCircuit.TwoRelay.dimension_loss,
+      QuantumCircuit.TwoRelay.crossed_loss,
       QuantumCircuit.TwoRelay.qubit_scaled}
     \uses{thm:relay_distance, thm:relay_fidelity}
     \leanok
@@ -382,4 +383,167 @@ measurement record.
     Choose $U$ from the polar decomposition of the contraction.
     For the second estimate use Lemma~\ref{lem:relay_overlap},
     $m(\sum_i Z_{ii})\le f\sum_{ij}m(Z_{ij})$, and H\"older.
+\end{proof}
+
+\begin{definition}[Four returned arms and a direct pair]
+    \label{def:relay_returns}
+    \lean{QuantumInfo.Repeater.Borrowed.packet,
+        QuantumInfo.Repeater.Borrowed.read_packet,
+        QuantumInfo.Repeater.Borrowed.apply_packet,
+        QuantumInfo.Repeater.Borrowed.packet_at,
+        QuantumInfo.Repeater.Borrowed.packet_norm,
+        QuantumInfo.Repeater.Borrowed.Input, QuantumInfo.Repeater.Borrowed.Output,
+        QuantumInfo.Repeater.Borrowed.Row, QuantumInfo.Repeater.Borrowed.start,
+        QuantumInfo.Repeater.Borrowed.flip, QuantumInfo.Repeater.Borrowed.view,
+        QuantumInfo.Repeater.Borrowed.finish, QuantumInfo.Repeater.Borrowed.middle,
+        QuantumInfo.Repeater.Borrowed.branch, QuantumInfo.Repeater.Borrowed.move,
+        QuantumInfo.Repeater.Borrowed.lift, QuantumInfo.Repeater.Borrowed.matrix,
+        QuantumInfo.Repeater.Borrowed.bent}
+    \lean{QuantumInfo.Repeater.Borrowed.density}
+    \uses{lem:relay_returned}
+    \leanok
+    Let $H$ and $K$ denote the two pairs of arm labels at the
+    source and receiver respectively. Write $G$ for a direct pair
+    and $F$ for a pair between the relays. Use the same letters for
+    their dimensions. After the bridge pair is inserted, the
+    remaining input has amplitude one on the labels
+    \begin{align*}
+        ((v,g),(u,g),v,u),\qquad
+        v\in V,\quad u\in U,\quad g\in G.
+    \end{align*}
+    The output test has amplitude one on
+    \begin{align*}
+        ((z,k,g),(z,h,g),h,k,i,i)
+    \end{align*}
+    with $i\in F$, $h\in H$, $k\in K$ and $z$ the terminal letter.
+    In either case divide the outer product by the number of label
+    assignments to obtain the projector. For a branch, denote
+    the receiver and source matrices by $T,S$. In each relay
+    matrix $W_{ij}$ group $h$ with $v$ and $k$ with $u$.
+\end{definition}
+
+\begin{lemma}[The overlap after returning all pairs]
+    \label{lem:relay_return_score}
+    \lean{QuantumInfo.Repeater.Borrowed.norm_submatrix,
+        QuantumInfo.Repeater.Borrowed.norm_pair,
+        QuantumInfo.Repeater.Borrowed.norm_one,
+        QuantumInfo.Repeater.Borrowed.norm_transpose,
+        QuantumInfo.Repeater.Borrowed.receiver,
+        QuantumInfo.Repeater.Borrowed.sender,
+        QuantumInfo.Repeater.Borrowed.interior}
+    \lean{QuantumInfo.Repeater.Borrowed.density_trace,
+        QuantumInfo.Repeater.Borrowed.density_pos,
+        QuantumInfo.Repeater.Borrowed.density_self,
+        QuantumInfo.Repeater.Borrowed.principle,
+        QuantumInfo.Repeater.Borrowed.smaller,
+        QuantumInfo.Repeater.Borrowed.terminal_cut}
+    \uses{def:relay_returns, lem:relay_returned}
+    \leanok
+    Suppose $|U|=DH$, $|V|=DK$ and $N=D H K G$.
+    Set $B_{ij}=W_{ij}\otimes I_G$ up to reordering, with the
+    two returned indices $i,j$ included in the rank condition
+    of Lemma~\ref{lem:relay_returned}. Assume $s(B)^2\le b N m(B)$
+    for all matrices of length at most $r$ in the enlarged dimensions.
+    For trace-preserving product branches the joint overlap $J_d$
+    with the $d$-letter target and all returns obeys
+    \begin{align*}
+        d J_d &\le D, &
+        \left(d J_d/D\right)^3 &\le b \quad (1\le d\le D).
+    \end{align*}
+\end{lemma}
+\begin{proof}
+    \uses{lem:relay_returned}
+    \leanok
+    Project the receiver onto the range of $T$ in each branch.
+    The projection fixes that branch and captures at most the
+    fraction $|V|G/(dKG)$ of the test vector's squared norm.
+    Sum Cauchy--Schwarz over the branches to prove the first bound.
+
+    For the second, include both $d$-letter outputs in $D$-letter
+    registers. This multiplies the joint overlap by $d/D$. Write
+    $A=T\otimes I_H$, $C=S^{\mathsf T}\otimes I_K$ with coordinates
+    reordered, and $Z_{ij}=AB_{ij}C$. Put $I=D^2HKG$. Contracting
+    the two vectors of Definition~\ref{def:relay_returns} gives
+    \begin{align*}
+        \sum\left|\operatorname{Tr}\sum_i Z_{ii}\right|^2
+             &= I F N (dJ_d/D),\\
+        \sum_{i,j,\text{branches}} m(Z_{ij}) &= I,\\
+        \sum m(A)m(C)\sum_{i,j}m(B_{ij}) &= H K G I^2.
+    \end{align*}
+    The last two identities use trace preservation on the input
+    vector and on the identity operator. Substitute in
+    Lemma~\ref{lem:relay_returned} and use $H K G I=N^2$.
+\end{proof}
+
+\begin{definition}[Pair loans on all six links]
+    \label{def:relay_all_loans}
+    \lean{QuantumCircuit.TwoRelay.Loan, QuantumCircuit.TwoRelay.Experiment,
+        QuantumCircuit.TwoRelay.Experiment.D,
+        QuantumCircuit.TwoRelay.Experiment.left,
+        QuantumCircuit.TwoRelay.Experiment.right,
+        QuantumCircuit.TwoRelay.Experiment.size,
+        QuantumCircuit.TwoRelay.Experiment.center,
+        QuantumCircuit.TwoRelay.Experiment.Z, QuantumCircuit.TwoRelay.Experiment.G,
+        QuantumCircuit.TwoRelay.Experiment.F, QuantumCircuit.TwoRelay.Experiment.A,
+        QuantumCircuit.TwoRelay.Experiment.B, QuantumCircuit.TwoRelay.Experiment.C,
+        QuantumCircuit.TwoRelay.Experiment.E, QuantumCircuit.TwoRelay.Experiment.X,
+        QuantumCircuit.TwoRelay.Experiment.Y, QuantumCircuit.TwoRelay.Experiment.L,
+        QuantumCircuit.TwoRelay.Experiment.R, QuantumCircuit.TwoRelay.Experiment.U,
+        QuantumCircuit.TwoRelay.Experiment.V, QuantumCircuit.TwoRelay.Experiment.H,
+        QuantumCircuit.TwoRelay.Experiment.K,
+        QuantumCircuit.TwoRelay.Experiment.before,
+        QuantumCircuit.TwoRelay.Experiment.after,
+        QuantumCircuit.TwoRelay.Experiment.arrange,
+        QuantumCircuit.TwoRelay.Experiment.collect,
+        QuantumCircuit.TwoRelay.Experiment.initial,
+        QuantumCircuit.TwoRelay.Experiment.target,
+        QuantumCircuit.TwoRelay.Experiment.released}
+    \uses{def:relay_returns}
+    \leanok
+    In addition to the five original pairs, supply maximally
+    entangled pairs of dimensions $a,b$ on the source arms, $c,e$
+    on the receiver arms, $G$ directly between the terminals and
+    $F$ between the relays. Put $H=ab$ and $K=ce$. The input pairs
+    on the arms have combined dimensions $ma,nb,\ell c,he$ and
+    the central resource has dimension $rF$. The tested output is
+    the terminal pair and all six loans. Use dimension one for an
+    unused link.
+\end{definition}
+
+\begin{theorem}[A gap uniform over maximally entangled loans]
+    \label{thm:relay_all_loans}
+    \lean{QuantumCircuit.TwoRelay.Experiment.initial_state,
+        QuantumCircuit.TwoRelay.Experiment.target_state,
+        QuantumCircuit.TwoRelay.Experiment.dimension_overlap,
+        QuantumCircuit.TwoRelay.Experiment.joint_overlap,
+        QuantumCircuit.TwoRelay.Experiment.qubit_scaled,
+        QuantumCircuit.TwoRelay.Experiment.receiver_cut,
+        QuantumCircuit.TwoRelay.Experiment.dimension_loss,
+        QuantumCircuit.TwoRelay.Experiment.qubit_loss}
+    \uses{def:relay_all_loans, cor:relay_scaled}
+    \leanok
+    The dimension and fidelity bounds of
+    Corollary~\ref{cor:relay_scaled} hold with $J_d$ in place of
+    $F_d$ for every choice of loan dimensions, including in the
+    closure of finite-round LOCC outputs. In particular at
+    $m=h=3k$, $n=\ell=2k$, $r=2$,
+    \begin{align*}
+        J_{6k^2}^3 &\le 575/576, &
+        288d &\le 1727k^2 \quad\text{for exact recovery}.
+    \end{align*}
+\end{theorem}
+\begin{proof}
+    \uses{lem:relay_return_score, thm:relay_distance, cor:relay_scaled}
+    \leanok
+    Each complete record is a product of four local matrices.
+    The two relay matrices contract over $rF$ indices, so the
+    rank across them is at most $rF$ even with the returned
+    indices left open. Assign the direct identity to the first
+    relay in the realignment. With $u=acG$, $v=be$, the two
+    sides have input dimensions $mu,nv$ and output dimensions
+    $\ell u,hv$. The gaps are $\alpha u,\beta v$, and $N=Duv$.
+    The ratio $\alpha u\beta v/N$ is unchanged. Apply
+    Theorem~\ref{thm:relay_distance} in these dimensions, then
+    Lemma~\ref{lem:relay_return_score}. Pass to the closure by
+    continuity. Use $3x-2\le x^3$ at $x=d/D$ for exact recovery.
 \end{proof}

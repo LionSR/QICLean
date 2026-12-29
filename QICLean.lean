@@ -818,6 +818,7 @@ public import QICLean.Channel.Entanglement.Repeater.Network
 public import QICLean.Channel.Entanglement.Repeater.OneWay
 public import QICLean.Channel.Entanglement.Repeater.Qutrit
 public import QICLean.Channel.Entanglement.Repeater.Relays
+public import QICLean.Channel.Entanglement.Repeater.ReturnedArms
 public import QICLean.Channel.Entanglement.Repeater.ReturnedBond
 public import QICLean.Channel.Entanglement.Repeater.TerminalRigidity
 public import QICLean.Channel.Entanglement.ReverseBlockCriterion
@@ -1236,6 +1237,7 @@ public import QICLean.Circuit.Model.BipartiteCircuit
 public import QICLean.Circuit.Model.BipartiteRateTransfer
 public import QICLean.Circuit.Model.Bridge
 public import QICLean.Circuit.Model.Carrier
+public import QICLean.Circuit.Model.CatalyticBridge
 public import QICLean.Circuit.Model.Channel
 public import QICLean.Circuit.Model.CleanWorkspace
 public import QICLean.Circuit.Model.CoherentRoute
