@@ -241,24 +241,27 @@ private theorem covers (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) {y : Y}
 /-- Select a center and a preparation depth. The protocol uses all
 longitudinal edges reachable in this many rounds. The transverse work
 costs twice the depth times π/(4r), independently of branching. -/
-theorem connects_ball (n : ℕ) (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) (y : Y) (k : ℕ)
+theorem connects_segment {b : ℕ} (hab : a ≤ b) (hbn : b ≤ n)
+    (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) (y : Y) (k : ℕ)
     (hm : 0 < F.mass h y k) :
-    (F.graph n hh hr).Connects (line n y) 0 n
-      (Real.pi * n / (4 * F.score h r y k)) := by
+    (F.graph n hh hr).Connects (line n y) a b
+      (Real.pi * (↑(b - a) : ℝ) / (4 * F.score h r y k)) := by
   let g := fun z ↦ if F.depth y z ≤ k then h z else 0
   have hg (z : Y) : 0 ≤ g z := by unfold g; split <;> simp [hh]
   have hg' (z : Y) (hz : 0 < g z) : F.depth y z ≤ k := by
     by_contra he
     simp [g, he] at hz
-  have hc (i : ℕ) (hi : i ∈ Finset.Ioc 0 n) :
+  have hc (i : ℕ) (hi : i ∈ Finset.Ioc a b) :
       (F.graph n hg hr).capacity i = F.mass h y k := by
-    rw [F.capacity hg hr hi, mass, Finset.sum_filter]
-  have hv (i : ℕ) (hi : i ∈ Finset.Icc 0 n) : (F.graph n hg hr).col (line n y i) = i :=
-    min_eq_left (Finset.mem_Icc.mp hi).2
-  have h' := LayeredGraph.connects_of_covers (Nat.zero_le n) hv
+    have hi' : i ∈ Finset.Ioc 0 n := Finset.mem_Ioc.mpr
+      ⟨lt_of_le_of_lt (Nat.zero_le _) (Finset.mem_Ioc.mp hi).1, (Finset.mem_Ioc.mp hi).2.trans hbn⟩
+    rw [F.capacity hg hr hi', mass, Finset.sum_filter]
+  have hv (i : ℕ) (hi : i ∈ Finset.Icc a b) : (F.graph n hg hr).col (line n y i) = i :=
+    min_eq_left ((Finset.mem_Icc.mp hi).2.trans hbn)
+  have h' := LayeredGraph.connects_of_covers hab hv
     (fun _ _ ↦ F.covers hg hr hg') (fun i hi ↦ by rw [hc i hi]; exact hm)
   rw [Finset.sum_congr rfl (fun i hi ↦ congrArg Inv.inv (hc i hi))] at h'
-  simp only [Finset.sum_const, Nat.card_Ioc, Nat.sub_zero, nsmul_eq_mul] at h'
+  simp only [Finset.sum_const, Nat.card_Ioc, nsmul_eq_mul] at h'
   have hmono (e : Edge Y E n) :
       (F.graph n hg hr).weight e ≤ (F.graph n hh hr).weight e := by
     rcases e with ⟨x,z⟩ | ⟨x,e⟩
@@ -269,6 +272,13 @@ theorem connects_ball (n : ℕ) (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) (y : Y) (k 
   convert h'.mono (G' := F.graph n hh hr) (fun _ ↦ rfl) hmono rfl using 1
   unfold score
   field_simp
+
+/-- Use a depth-k ball across the full cylinder. -/
+theorem connects_ball (n : ℕ) (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) (y : Y) (k : ℕ)
+    (hm : 0 < F.mass h y k) :
+    (F.graph n hh hr).Connects (line n y) 0 n
+      (Real.pi * n / (4 * F.score h r y k)) := by
+  simpa using F.connects_segment (Nat.zero_le n) (le_refl n) hh hr y k hm
 
 /-- The best rate is attained on a line, including the complete
 coherent transfer and endpoint exchange guarantees. -/

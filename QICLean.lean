@@ -1636,6 +1636,7 @@ public import QICLean.ManyBody.Dynamics.DecayPropagationInverse
 public import QICLean.ManyBody.Dynamics.DecayPropagationLocalization
 public import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
 public import QICLean.ManyBody.Dynamics.DyadicShell
+public import QICLean.ManyBody.Dynamics.Echo
 public import QICLean.ManyBody.Dynamics.FermionPropagation
 public import QICLean.ManyBody.Dynamics.GraphGrowth
 public import QICLean.ManyBody.Dynamics.GraphLocalization

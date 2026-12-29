@@ -596,16 +596,25 @@ theorem BoxGrowth.speed_le (hf : F.BoxGrowth ds) (hj : 0 < j) (hr : 0 < r)
 omit [Nonempty Y] in
 /-- The same speed scale works on every designated line, including
 at corners. No choice of endpoint based on the control is needed. -/
+theorem BoxGrowth.connects_segment (hf : F.BoxGrowth ds) {a b : ℕ}
+    (hab : a ≤ b) (hbn : b ≤ n) (hj : 0 < j) (hr : 0 < r)
+    (hb : Balanced ds j r u) (y : Y) :
+    ∃ T, T * u ≤ (2 * ds.length + 1 : ℝ) * Real.pi * ↑(b - a) / 4 ∧
+      (F.graph n (fun _ ↦ hj.le) hr).Connects (line n y) a b T := by
+  obtain ⟨k, hm, he⟩ := hf.exists_score hj hr hb y
+  refine ⟨_, ?_, F.connects_segment hab hbn (fun _ ↦ hj.le) hr y k hm⟩
+  have hs : 0 < F.score (fun _ ↦ j) r y k := by unfold score; positivity
+  rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+  linarith only [mul_le_mul_of_nonneg_left he
+    (show 0 ≤ Real.pi * (↑(b - a) : ℝ) by positivity)]
+
+omit [Nonempty Y] in
+/-- A connection between the two boundary columns. -/
 theorem BoxGrowth.connects (hf : F.BoxGrowth ds) (n : ℕ) (hj : 0 < j) (hr : 0 < r)
     (hb : Balanced ds j r u) (y : Y) :
     ∃ T, T * u ≤ (2 * ds.length + 1 : ℝ) * Real.pi * n / 4 ∧
       (F.graph n (fun _ ↦ hj.le) hr).Connects (line n y) 0 n T := by
-  obtain ⟨k, hm, he⟩ := hf.exists_score hj hr hb y
-  refine ⟨_, ?_, F.connects_ball n (fun _ ↦ hj.le) hr y k hm⟩
-  have hs : 0 < F.score (fun _ ↦ j) r y k := by unfold score; positivity
-  rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]
-  linarith only [mul_le_mul_of_nonneg_left he
-    (show 0 ≤ Real.pi * (n : ℝ) by positivity)]
+  simpa using hf.connects_segment (Nat.zero_le n) (le_refl n) hj hr hb y
 
 /-- All single-site signals in the box obey the same longitudinal
 speed scale, for arbitrary time dependence of the control. -/

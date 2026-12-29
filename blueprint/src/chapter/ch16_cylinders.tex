@@ -42,7 +42,8 @@ distance used for the protocol.
         ManyBody.WeakLink.Fibre.speed_eq_score,
         ManyBody.WeakLink.Fibre.score_le_speed,
         ManyBody.WeakLink.Fibre.weight_le_speed, ManyBody.WeakLink.Fibre.capacity,
-        ManyBody.WeakLink.Fibre.grow, ManyBody.WeakLink.Fibre.connects_ball, ManyBody.WeakLink.Fibre.connects_speed}
+        ManyBody.WeakLink.Fibre.grow, ManyBody.WeakLink.Fibre.connects_ball,
+        ManyBody.WeakLink.Fibre.connects_segment, ManyBody.WeakLink.Fibre.connects_speed}
     \leanok
     \uses{def:cylinder, def:cooperative_slide}
     Only the center has depth zero. Every interior cut has capacity $\sum_z h_z$. One has $v\geq h_y$ and
@@ -50,7 +51,9 @@ distance used for the protocol.
     one can prepare the depth-$k$ balls in all columns simultaneously
     in time $k\pi/(4r)$. Every choice with $m_y(k)>0$
     gives a connection along the line at $y$ in time $\pi n/(4v_y(k))$.
-    In particular some line admits a connection in time $\pi n/(4v)$.
+    The same construction applies on any interval $[a,b]\subseteq[0,n]$
+    with $n$ replaced by $b-a$ in the time. In particular some line admits
+    a connection across the cylinder in time $\pi n/(4v)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:cooperative_remote, lem:cooperative_ready}
@@ -307,12 +310,14 @@ the resulting box. Instead we count centers with an exponential weight.
 \begin{theorem}[Transmission in anisotropic boxes]
     \label{thm:cylinder_box}
     \lean{ManyBody.WeakLink.Fibre.BoxGrowth.balance_le, ManyBody.WeakLink.Fibre.BoxGrowth.speed_le,
-        ManyBody.WeakLink.Fibre.BoxGrowth.connects, ManyBody.WeakLink.Fibre.BoxGrowth.sends_le,
+        ManyBody.WeakLink.Fibre.BoxGrowth.connects_segment, ManyBody.WeakLink.Fibre.BoxGrowth.connects,
+        ManyBody.WeakLink.Fibre.BoxGrowth.sends_le,
         ManyBody.WeakLink.Fibre.cube_transmission_time}
     \leanok
     \uses{def:cylinder_box, def:cooperative_slide, def:cooperative_sends}
     Under box growth, $u/(2q+1)\leq v\leq 3u/2$. Every designated
-    line admits a connection in time at most $(2q+1)\pi n/(4u)$.
+    line admits a connection in time at most $(2q+1)\pi n/(4u)$,
+    or $(2q+1)\pi(b-a)/(4u)$ over any subinterval $[a,b]$.
     Every signal from a site in column $a$ to a site in column $x$
     has bias at most
     \begin{align*}
@@ -339,3 +344,80 @@ dimension. For example, with two wide transverse directions and $r\gg j$,
 the rate is of order $(jr^2)^{1/3}$. The results leave open the best
 dimension dependence and the optimal numerical constants. They do not
 require or imply transport at these speeds by a fixed uncontrolled Hamiltonian.
+
+\section{Parity from a single local measurement}
+\label{sec:cylinder_echo}
+
+One can use these propagation times to probe many unknown fields.
+The phase accumulation is familiar from distributed quantum sensing,
+where a GHZ state records a linear combination of local fields
+in its relative phase~\cite[Eq.~(35)]{Eldredge2018Sensors}.
+Here we include spatial preparation and decoding in the time and
+measure just one site.
+
+\begin{definition}[Fanout and echo]
+    \label{def:cylinder_echo}
+    \lean{ManyBody.WeakLink.LayeredGraph.Fanout, ManyBody.WeakLink.LayeredGraph.field,
+        ManyBody.WeakLink.LayeredGraph.phases, ManyBody.WeakLink.LayeredGraph.echo}
+    \leanok
+    \uses{def:cooperative_graph, def:cooperative_broadcast, def:weak_link_schedule}
+    Fanout from $x$ to $S$ in time $t$ means that for every frame
+    $X,Z$ there is an allowed schedule $W$ of duration $t$ satisfying
+    $Z_y W\phi=WZ_x\phi$ for every $y\in S$ and every $\phi$ initialized
+    at $x$. Choose a finite set of addresses $I$ with placement $u:I\to V$,
+    a strength $r>0$ and bits $b_{ji}$ for $0\leq j<m$, $i\in I$.
+    For the $j$-th time window put
+    \begin{align*}
+        H_j(b)&=\frac{r}{2}\sum_{i:b_{ji}=1}Z_{u(i)},&
+        P_j(b)&=\exp\bigl(\mathrm i\pi H_j(b)/r\bigr).
+    \end{align*}
+    The echo is $W^\dagger P_{m-1}(b)\cdots P_0(b)W$.
+\end{definition}
+
+\begin{lemma}[Preparing the probes]
+    \label{lem:cylinder_probes}
+    \lean{ManyBody.WeakLink.LayeredGraph.Copies.extend,
+        ManyBody.WeakLink.Fibre.fanout_segment, ManyBody.WeakLink.Fibre.transverse_edge}
+    \leanok
+    \uses{def:cylinder_echo, def:cylinder, def:cooperative_slide, def:cooperative_cover}
+    After coherent copying along a line, a sequence of internal rounds
+    gives fanout to any reached sites in those columns, in the sum of
+    the two times. In particular a connection on $[a,b]$ along row $y$
+    of a cylinder gives fanout from $(a,y)$ to all sites in the interval
+    of transverse depth at most $k$ from $y$, at extra cost $k\pi/(4r)$.
+    If there are at least two rows, every site has an incident edge
+    of strength $r$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:cooperative_simulate, thm:cylinder_ball}
+    Coherent copying returns the auxiliaries to readiness, so the
+    internal copying identity applies to its outputs. Prepare all balls
+    in parallel. For the last assertion use a parent edge toward any
+    other row.
+\end{proof}
+
+\begin{theorem}[A fixed product input reads the parity]
+    \label{thm:cylinder_parity}
+    \lean{ManyBody.WeakLink.LayeredGraph.field_allowed,
+        ManyBody.WeakLink.LayeredGraph.schedule_phases,
+        ManyBody.WeakLink.LayeredGraph.schedule_echo,
+        ManyBody.WeakLink.LayeredGraph.Fanout.parity_echo}
+    \leanok
+    \uses{def:cylinder_echo, def:weak_link_readout, def:siteconfig_product_vector}
+    Assume $u$ is injective, $u(I)\subseteq S$, and every $u(i)$ has
+    an incident edge of strength at least $r$. If fanout from $x$ to $S$
+    takes time $t$, then for each frame there is one choice of $W$ and
+    normalized product input $\phi$, independent of $m,b$, such that
+    the echo takes time $2t+m\pi/r$ and the final mean of $X_x$ is
+    $\prod_{j,i}(-1)^{b_{ji}}$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:weak_link_inputs, thm:weak_link_schedule, lem:weak_link_pulse_signal}
+    Charge each active field to its chosen edge. Each edge pays for at
+    most two terms of norm $r/2$. The fields commute and each active term
+    gives $\mathrm i Z_{u(i)}$. Acting after $W$ this is equivalent to
+    acting before $W$ by $\mathrm i Z_x$, which preserves initialization
+    at $x$ and reverses the mean of $X_x$. Iterate and undo $W$.
+    Choose an input with mean $+1$ by applying Lemma~\ref{lem:weak_link_inputs}
+    with the frame $-Z,X$, whose third axis is unchanged.
+\end{proof}
