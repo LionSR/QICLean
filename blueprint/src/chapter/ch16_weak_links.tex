@@ -116,6 +116,108 @@ bonds at several length scales to contribute to the same bound.
     in $[A_r,B_r]$ gives the claim.
 \end{proof}
 
+\section{A speed limit for every chain}
+\label{sec:weak_link_weights}
+
+\begin{lemma}[Widening an exponential bound]
+    \label{lem:weak_link_widen}
+    \lean{ManyBody.WeakLink.Bounds.widen}
+    \leanok
+    \uses{def:weak_link_bound}
+    For $0<L\leq L'$, the bound $\mathcal B(a,b;L,P/L)$ implies
+    $\mathcal B(a,b;L',P/L')$.
+\end{lemma}
+\begin{proof}\leanok
+    For $t-s\leq P$ the exponent increases. Otherwise the new bound holds
+    by the triangle inequality.
+\end{proof}
+
+\begin{theorem}[Combining two time scales]
+    \label{thm:weak_link_splice}
+    \lean{ManyBody.WeakLink.Bounds.splice}
+    \leanok
+    \uses{def:weak_link_bound}
+    Let $a<c<b$, $L>0$ and $d_1\geq0$. If $\mathcal B(a,c;L/2,d_1)$ and
+    $\mathcal B(c,b;L,d_2)$ hold and $16J_cL\leq e^{-g}$, then
+    $\mathcal B(a,b;L,d_1/2+d_2+g)$ holds.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:sites_region_expectation_localization}
+    Write $E$ for the normalized partial trace onto $D_c$ with the identity
+    restored on its complement. Put $f(r)=\lVert[E(A_r),B_r]\rVert$ for
+    $s\leq r\leq t$. Then $f(s)=\lVert[A,B]\rVert$, $f(t)=0$, and $f$ is
+    absolutely continuous. Comparing the commutator at $r+h$ with the one
+    conjugated by $e^{ihH(r)}$ gives almost everywhere
+    \begin{align*}
+        |f'(r)| &\leq \lVert[R_{H(r)}(A_r),B_r]\rVert,\\
+        R_H(X)&=E([H,X])-[H,E(X)]=E([W,X])-[W,E(X)] .
+    \end{align*}
+    The last equality uses the bimodule property on the left and cyclicity
+    of the partial trace on the right. Set $z=(r-s)/(L/2)-d_1$ and
+    $\eta=2\lVert A\rVert\min\{1,e^z\}$. The left interval estimate gives
+    $\lVert[W,A_r]\rVert\leq\eta J_c$ and, by averaging over complementary
+    unitaries, $\lVert A_r-E(A_r)\rVert\leq\eta$. Thus
+    $\lVert R_H(A_r)\rVert\leq4\eta J_c$. This operator is supported in
+    $D_{c+1}$, so the right interval estimate gives
+    \begin{align*}
+        |f'(r)|\leq
+        16\lVert A\rVert\lVert B\rVert J_c\min\{1,e^z\}e^{(t-r)/L-d_2}.
+    \end{align*}
+    The product of exponentials with the minimum equals
+    $e^{(t-s)/L-d_1/2-d_2}e^{-|r-s-Ld_1/2|/L}$.
+    The last factor integrates to at most $2L$.
+\end{proof}
+
+\begin{theorem}[Additive bond delays]
+    \label{thm:weak_link_weights}
+    \lean{ManyBody.WeakLink.bounds_of_weights, ManyBody.WeakLink.bounds_of_costs}
+    \leanok
+    \uses{def:weak_link_bound}
+    Let $g\geq0$ and write $S=\sum_{a<i<b}w_i$.
+    For $0\leq w_i\leq L$ with $32J_iw_i\leq e^{-g}$ one has
+    $\mathcal B(a,b;L,gS/L)$. Equivalently, for $M>0$, $0\leq w_i\leq M$
+    and $J_iw_i\leq1$, one has
+    \begin{align*}
+        \lVert[A,B]\rVert\leq
+        2\lVert A\rVert\lVert B\rVert
+          \exp\big((32e^g(t-s)-gS)/M\big).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:weak_link_boundary, lem:weak_link_widen, thm:weak_link_splice}
+    Induct on the length of the interval. If $S=0$ the claim is immediate.
+    Otherwise take $L_0=\max_{a<i<b}w_i$ and choose the first $c$ with
+    $w_c>L_0/2$. Apply the induction hypothesis at time scale $L_0/2$
+    on the left and $L_0$ on the right. Since $16J_cL_0\leq32J_cw_c$,
+    Theorem~\ref{thm:weak_link_splice} adds the two delays and a further
+    $gL_0\geq gw_c$. Increase the time scale to $L$ without changing the
+    delay. For the second form divide the weights and the cap by $32e^g$.
+\end{proof}
+
+\begin{corollary}[The sum of reciprocal strengths]
+    \label{cor:weak_link_sum_inv}
+    \lean{ManyBody.WeakLink.IsEvolution.comm_mul_sum_le,
+        ManyBody.WeakLink.IsEvolution.comm_mul_sum_inv_le}
+    \leanok
+    \uses{def:weak_link_evolution}
+    Suppose $U(0)=1$, $0\leq t\leq T$, $A\in\mathcal A_{D_{a+1}}$ and
+    $B\in\mathcal A_{D_{b-1}^c}$. For arbitrary $w_i\geq0$ with
+    $J_iw_i\leq1$,
+    \begin{align*}
+        \lVert[A_t,B]\rVert\sum_{a<i<b}w_i
+        \leq 2\lVert A\rVert\lVert B\rVert\,32e\,t .
+    \end{align*}
+    In particular, for strictly positive bond strengths one may take
+    $w_i=1/J_i$.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:weak_link_weights, lem:weak_link_boundary}
+    Suppose the sum $S$ and the normalized commutator
+    $\sigma=\lVert[A_t,B]\rVert/(2\lVert A\rVert\lVert B\rVert)$ are positive.
+    Use $M=S$ and $g=1-\log\sigma\geq1$ in Theorem~\ref{thm:weak_link_weights}.
+    Taking logarithms yields $\sigma S\leq32e\,t$.
+\end{proof}
+
 \section{Bonds on several scales}
 \label{sec:weak_link_scales}
 

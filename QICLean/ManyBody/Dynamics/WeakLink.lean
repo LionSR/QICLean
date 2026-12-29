@@ -11,6 +11,7 @@ public import QICLean.ManyBody.Sites.RegionExpectation
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.LinearAlgebra.Matrix.PosDef
 import QICLean.Analysis.Exponential.ProjectedEvolution
 import QICLean.ManyBody.Dynamics.CutPropagator
 import QICLean.ManyBody.Sites.Twirl
@@ -31,7 +32,9 @@ The estimate holds in operator norm for absolutely continuous unitary propagator
 
 ## Main results
 
-* `ManyBody.WeakLink.bounds_of_few_misses` gives a criterion in terms of dyadic windows.
+* `ManyBody.WeakLink.IsEvolution.comm_mul_sum_inv_le` proves the lower bound on signal time.
+* `ManyBody.WeakLink.bounds_of_weights` adds arbitrary admissible delays, one per bond.
+* `ManyBody.WeakLink.Bounds.splice` combines two intervals on different time scales.
 * `ManyBody.WeakLink.Bounds.join` adds the two delays with a correction for the bond.
 * `ManyBody.WeakLink.IsEvolution.of_interaction` verifies the hypothesis for range-one terms.
 * `ManyBody.WeakLink.Bounds.comm_le` bounds the evolved commutator from time zero.
@@ -45,7 +48,7 @@ The estimate holds in operator norm for absolutely continuous unitary propagator
 @[expose] public section
 
 open Matrix Metric Set Filter MeasureTheory
-open scoped Matrix.Norms.L2Operator Topology
+open scoped Matrix.Norms.L2Operator Topology ComplexOrder
 
 namespace ManyBody.WeakLink
 
@@ -195,9 +198,9 @@ private theorem displacement_le_integral {f g : ℝ → ℝ} {s t : ℝ} (hst : 
 
 private theorem forward_displacement {f : ℝ → ℝ} {s t L K : ℝ}
     (hst : s ≤ t) (hL : 0 < L) (hK : 0 ≤ K) (D : ℝ)
-    (hf : AbsolutelyContinuousOnInterval f s t) (h0 : f s = 0)
+    (hf : AbsolutelyContinuousOnInterval f s t)
     (h : ∀ᵐ r, r ∈ Icc s t → |deriv f r| ≤ K * Real.exp ((r - s) / L - D)) :
-    f t ≤ K * L * Real.exp ((t - s) / L - D) := by
+    |f s - f t| ≤ K * L * Real.exp ((t - s) / L - D) := by
   let g r := K * Real.exp ((r - s) / L - D)
   have hg : Continuous g := by unfold g; fun_prop
   have hd (r : ℝ) : HasDerivAt (fun y ↦ K * L * Real.exp ((y - s) / L - D)) (g r) r := by
@@ -206,9 +209,18 @@ private theorem forward_displacement {f : ℝ → ℝ} {s t L K : ℝ}
     unfold g
     field_simp
   have hi := displacement_le_integral hst hf hg h
-  rw [h0, sub_zero, intervalIntegral.integral_eq_sub_of_hasDerivAt (fun r _ ↦ hd r)
+  rw [abs_sub_comm, intervalIntegral.integral_eq_sub_of_hasDerivAt (fun r _ ↦ hd r)
     (hg.intervalIntegrable _ _)] at hi
-  exact (le_abs_self _).trans (hi.trans (sub_le_self _ (by positivity)))
+  exact hi.trans (sub_le_self _ (by positivity))
+
+private theorem forward_from_zero {f : ℝ → ℝ} {s t L K : ℝ}
+    (hst : s ≤ t) (hL : 0 < L) (hK : 0 ≤ K) (D : ℝ)
+    (hf : AbsolutelyContinuousOnInterval f s t) (h0 : f s = 0)
+    (h : ∀ᵐ r, r ∈ Icc s t → |deriv f r| ≤ K * Real.exp ((r - s) / L - D)) :
+    f t ≤ K * L * Real.exp ((t - s) / L - D) := by
+  have hi := forward_displacement hst hL hK D hf h
+  rw [h0, zero_sub, abs_neg] at hi
+  exact (le_abs_self _).trans hi
 
 private theorem backward_displacement {f : ℝ → ℝ} {s t L K : ℝ}
     (hst : s ≤ t) (hL : 0 < L) (hK : 0 ≤ K) (D : ℝ)
@@ -348,7 +360,7 @@ private theorem Bounds.distance_left (h : Bounds p U T a c L d) (hu : IsEvolutio
     (hA : evolve U A s ∈ supportedOperators X (left p (a + 1))) :
     infDist (evolve U A t) (localBall X (left p c) ‖A‖) ≤
       2 * ‖A‖ * J c * L * Real.exp ((t - s) / L - d) := by
-  refine forward_displacement hst hL (by positivity) d (ac_distance hu hs hst ht A _) ?_ ?_
+  refine forward_from_zero hst hL (by positivity) d (ac_distance hu hs hst ht A _) ?_ ?_
   · exact infDist_zero_of_mem
       ⟨supportedOperators_mono (left_mono p hac) hA,
         (norm_evolve (U := U) (t := s) (hu.unitary s ⟨hs, hst.trans ht⟩) A).le⟩
@@ -568,193 +580,405 @@ theorem IsEvolution.of_constant {H : Op} (hH : H.IsHermitian)
   rw [← smul_mul_assoc]
   exact hasDerivAt_exp_smul_const' (𝕂 := ℝ) (Complex.I • H) t
 
+/-- The trace over the complement is cyclic with respect to operators on it. -/
+private theorem expectation_commutator_compl {M : Op}
+    (hM : M ∈ supportedOperators X Dᶜ) (A : Op) :
+    regionExpectation D (M * A - A * M) = 0 := by
+  let C := regionExpectation D (M * A - A * M)
+  have hC : Cᴴ ∈ supportedOperators X D :=
+    star_mem (regionExpectation_mem_supportedOperators D (M * A - A * M))
+  have hc := (commute_of_mem_supportedOperators_of_disjoint hC hM disjoint_compl_right).eq
+  apply Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp
+  change (Cᴴ * regionExpectation D (M * A - A * M)).trace = 0
+  have he := regionExpectation_mul_mul (A := M * A - A * M) hC (one_mem _)
+  rw [mul_one, mul_one] at he
+  rw [← he, trace_regionExpectation, mul_sub, trace_sub, trace_mul_cycle' _ A M, ← mul_assoc,
+    hc, mul_assoc, sub_self]
+
+private noncomputable def defect (D : Finset V) (H A : Op) :=
+  regionExpectation D (H * A - A * H) -
+    (H * regionExpectation D A - regionExpectation D A * H)
+
+private theorem defect_at_bond {L M : Op} (hL : L ∈ supportedOperators X D)
+    (hM : M ∈ supportedOperators X Dᶜ) (W A : Op) :
+    defect D (L + M + W) A = defect D W A := by
+  have hc := (commute_of_mem_supportedOperators_of_disjoint hM
+    (regionExpectation_mem_supportedOperators D A) disjoint_compl_left).eq
+  have he := expectation_commutator_compl hM A
+  rw [regionExpectation_sub, sub_eq_zero] at he
+  have hl := regionExpectation_mul_mul (A := A) hL (one_mem _)
+  have hr := regionExpectation_mul_mul (A := A) (one_mem _) hL
+  rw [mul_one, mul_one] at hl
+  rw [one_mul, one_mul] at hr
+  simp only [defect, add_mul, mul_add, regionExpectation_add, regionExpectation_sub, hl, hr, he, hc]
+  abel
+
+private noncomputable def projectedComm (D : Finset V) (U : ℝ → Op) (A B : Op) (t : ℝ) :=
+  regionExpectation D (evolve U A t) * evolve U B t -
+    evolve U B t * regionExpectation D (evolve U A t)
+
+private theorem ac_projectedComm (hu : IsEvolution p J T U) {s t : ℝ}
+    (hs : 0 ≤ s) (hst : s ≤ t) (ht : t ≤ T) (D : Finset V) (A B : Op) :
+    AbsolutelyContinuousOnInterval (fun r ↦ ‖projectedComm D U A B r‖) s t := by
+  have hsub : uIcc s t ⊆ Icc 0 T := by
+    rw [uIcc_of_le hst]
+    exact Icc_subset_Icc hs ht
+  have hu' : AbsolutelyContinuousOnInterval U s t := hu.ac.mono (hsub.trans Icc_subset_uIcc)
+  let f (v : Op) := regionExpectation D (v * A * vᴴ) * (v * B * vᴴ) -
+    v * B * vᴴ * regionExpectation D (v * A * vᴴ)
+  have hstar : ContDiff ℝ 1 (fun v : Op ↦ vᴴ) := (starL ℝ).contDiff
+  have he : ContDiff ℝ 1 (regionExpectation (X := X) D) :=
+    ((regionExpectationCLM (X := X) D).restrictScalars ℝ).contDiff
+  have hf : ContDiff ℝ 1 f := by
+    have hA := he.comp ((contDiff_id.mul (contDiff_const (c := A))).mul hstar)
+    have hB := (contDiff_id.mul (contDiff_const (c := B))).mul hstar
+    exact (hA.mul hB).sub (hB.mul hA)
+  obtain ⟨K, hK⟩ := hf.contDiffOn.exists_lipschitzOnWith (by decide)
+    (convex_closedBall (0 : Op) 1) (isCompact_closedBall _ _)
+  have hm : MapsTo U (uIcc s t) (closedBall 0 1) := by
+    intro r hr
+    rw [mem_closedBall, dist_zero_right]
+    exact CStarRing.norm_le_one_of_mem_unitary (hu.unitary r (hsub hr))
+  exact lipschitzWith_one_norm.comp_absolutelyContinuousOnInterval
+    (hK.comp_absolutelyContinuousOnInterval hm hu')
+
+private theorem abs_deriv_projectedComm {t : ℝ} {H : Op} (hh : H.IsHermitian)
+    (hu : HasDerivAt U (Complex.I • (H * U t)) t) (D : Finset V) (A B : Op) :
+    |deriv (fun r ↦ ‖projectedComm D U A B r‖) t| ≤
+      ‖defect D H (evolve U A t) * evolve U B t -
+        evolve U B t * defect D H (evolve U A t)‖ := by
+  have hA := deriv_evolve hh hu A
+  have hB := deriv_evolve hh hu B
+  have hE : HasDerivAt (fun r ↦ regionExpectation D (evolve U A r))
+      (Complex.I • regionExpectation D (H * evolve U A t - evolve U A t * H)) t := by
+    rw [← regionExpectation_smul]
+    exact ((regionExpectationCLM (X := X) D).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt t hA
+  let F (r : ℝ) := heisenbergEvolution H (r - t) (projectedComm D U A B t)
+  have hF : HasDerivAt F
+      (Complex.I • (H * projectedComm D U A B t - projectedComm D U A B t * H)) t := by
+    have h := hasDerivAt_exp_conjugation_variable (Complex.I • H)
+      (hasDerivAt_const (t - t) (projectedComm D U A B t))
+    refine (HasDerivAt.scomp (h := fun r ↦ r - t) t h
+      ((hasDerivAt_id' t).sub_const t)).congr_deriv ?_
+    rw [one_smul, sub_self, zero_smul, neg_zero, zero_smul, NormedSpace.exp_zero, one_mul,
+      mul_one, add_zero, smul_mul_assoc, mul_smul_comm, smul_sub]
+  have he : F t = projectedComm D U A B t := by simp [F, heisenbergEvolution]
+  have hd : HasDerivAt (fun r ↦ projectedComm D U A B r - F r)
+      (Complex.I • (defect D H (evolve U A t) * evolve U B t -
+        evolve U B t * defect D H (evolve U A t))) t := by
+    refine (((hE.mul hB).sub (hB.mul hE)).sub hF).congr_deriv ?_
+    simp only [projectedComm, smul_mul_assoc, mul_smul_comm, ← smul_add, ← smul_sub]
+    congr 1
+    unfold defect
+    noncomm_ring
+  refine (abs_deriv_le_of_dist hd fun r ↦ ?_).trans_eq (by rw [norm_smul, Complex.norm_I, one_mul])
+  rw [he, sub_self, dist_zero_right, Real.dist_eq]
+  have hi : ‖F r‖ = ‖projectedComm D U A B t‖ := norm_heisenbergEvolution hh _ _
+  rw [← hi]
+  exact abs_norm_sub_norm_le _ _
+
+private theorem norm_defect_le {S : Finset V} {A W : Op} {η : ℝ}
+    (hS : Dᶜ ⊆ S) (hW : W ∈ supportedOperators X S) (hη : 0 ≤ η)
+    (hA : ∀ Z ∈ supportedOperators X S, ‖Z * A - A * Z‖ ≤ η * ‖Z‖) :
+    ‖defect D W A‖ ≤ 4 * η * ‖W‖ := by
+  have hf : ‖A - regionExpectation D A‖ ≤ η := by
+    refine norm_sub_regionExpectation_le_of_compl _ _ fun Z hZ hu ↦ ?_
+    rw [norm_sub_rev]
+    exact (hA _ (supportedOperators_mono hS hZ)).trans
+      (mul_le_of_le_one_right hη (CStarRing.norm_le_one_of_mem_unitary hu))
+  have hw := hA _ hW
+  have he : W * regionExpectation D A - regionExpectation D A * W =
+      (W * A - A * W) - (W * (A - regionExpectation D A) - (A - regionExpectation D A) * W) := by
+    rw [mul_sub, sub_mul]
+    abel
+  unfold defect
+  refine (norm_sub_le _ _).trans ?_
+  rw [he]
+  have hdiff : ‖W * (A - regionExpectation D A) - (A - regionExpectation D A) * W‖ ≤
+      2 * η * ‖W‖ := (norm_commutator_le _ _).trans (by gcongr)
+  refine (add_le_add ((norm_regionExpectation_le _).trans hw)
+    ((norm_sub_le _ _).trans (add_le_add hw hdiff))).trans_eq (by ring)
+
+private theorem Bounds.defect_le (h : Bounds p U T a c L d) (hu : IsEvolution p J T U)
+    {s r : ℝ} (hs : 0 ≤ s) (hsr : s ≤ r) (hr : r ≤ T) {A W : Op}
+    (hA : evolve U A s ∈ supportedOperators X (left p (a + 1)))
+    (hW : W ∈ supportedOperators X (left p (c - 1))ᶜ) :
+    ‖defect (left p c) W (evolve U A r)‖ ≤
+      8 * ‖A‖ * ‖W‖ * min 1 (Real.exp ((r - s) / L - d)) := by
+  let e := Real.exp ((r - s) / L - d)
+  change _ ≤ 8 * ‖A‖ * ‖W‖ * min 1 e
+  rw [show 8 * ‖A‖ * ‖W‖ * min 1 e = 4 * (2 * ‖A‖ * min 1 e) * ‖W‖ by ring]
+  have he : 0 < e := Real.exp_pos _
+  refine norm_defect_le (Finset.compl_subset_compl.mpr
+    (left_mono p (Nat.sub_le c 1))) hW (by positivity) fun Z hZ ↦ ?_
+  rw [mul_right_comm, mul_min_of_nonneg _ _ (by positivity), mul_one]
+  refine le_min ((norm_commutator_le _ _).trans ?_) (h.apply_left hu hs hsr hr hA hZ)
+  rw [norm_evolve (U := U) (t := r) (hu.unitary _ ⟨hs.trans hsr, hr⟩)]
+
+private theorem defect_mem {A W : Op} (hW : W ∈ supportedOperators X (left p (c + 1))) :
+    defect (left p c) W A ∈ supportedOperators X (left p (c + 1)) := by
+  have hE (B : Op) := supportedOperators_mono (left_mono p (Nat.le_succ c))
+    (regionExpectation_mem_supportedOperators (left p c) B)
+  exact sub_mem (hE _) (sub_mem (mul_mem hW (hE _)) (mul_mem (hE _) hW))
+
+private theorem deriv_bound (h₁ : Bounds p U T a c L₁ d₁)
+    (h₂ : Bounds p U T c b L₂ d₂) (hu : IsEvolution p J T U) (hc : 0 < c)
+    {s t : ℝ} (hs : 0 ≤ s) (ht : t ≤ T) {A B : Op}
+    (hA : evolve U A s ∈ supportedOperators X (left p (a + 1)))
+    (hB : evolve U B t ∈ supportedOperators X (left p (b - 1))ᶜ) :
+    ∀ᵐ r, r ∈ Icc s t →
+      |deriv (fun y ↦ ‖projectedComm (left p c) U A B y‖) r| ≤
+        16 * ‖A‖ * ‖B‖ * J c * min 1 (Real.exp ((r - s) / L₁ - d₁)) *
+          Real.exp ((t - r) / L₂ - d₂) := by
+  filter_upwards [hu.generator] with r hr hst
+  obtain ⟨H, hh, hd, hg⟩ := hr (Icc_subset_Icc hs ht hst)
+  obtain ⟨P, Q, W, hP, hQ, hW, hW', _, hj, he⟩ := hg c hc
+  have he' : defect (left p c) H (evolve U A r) = defect (left p c) W (evolve U A r) := by
+    rw [← he, defect_at_bond hP hQ]
+  refine (abs_deriv_projectedComm hh hd _ _ _).trans ?_
+  rw [he']
+  refine (h₂.apply_right hu (hs.trans hst.1) hst.2 ht (defect_mem hW') hB).trans ?_
+  have h := h₁.defect_le hu hs hst.1 (hst.2.trans ht) hA hW
+  refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
+  calc
+    _ ≤ 2 * (8 * ‖A‖ * J c * min 1 (Real.exp ((r - s) / L₁ - d₁))) * ‖B‖ := by
+      refine mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (h.trans ?_) (by norm_num : (0 : ℝ) ≤ 2)) (norm_nonneg _)
+      gcongr
+    _ = _ := by ring
+
+/-- Convolution of two exponential estimates. Bounding the earlier factor also by
+one preserves its full delay when its time scale is doubled. -/
+private theorem two_scale_displacement {f : ℝ → ℝ} {s t K : ℝ}
+    (hst : s ≤ t) (hL : 0 < L) (hK : 0 ≤ K) (hd : 0 ≤ d₁)
+    (hf : AbsolutelyContinuousOnInterval f s t) (h0 : f t = 0)
+    (h : ∀ᵐ r, r ∈ Icc s t → |deriv f r| ≤
+      K * min 1 (Real.exp ((r - s) / (L / 2) - d₁)) * Real.exp ((t - r) / L - d₂)) :
+    f s ≤ 2 * K * L * Real.exp ((t - s) / L - (d₁ / 2 + d₂)) := by
+  let u := min t (s + L * (d₁ / 2))
+  have hsu : s ≤ u := le_min hst (le_add_of_nonneg_right (by positivity))
+  have hut : u ≤ t := min_le_left _ _
+  let e := Real.exp ((t - s) / L - (d₁ / 2 + d₂))
+  have hl : f s - f u ≤ K * L * e := by
+    let D := d₁ + d₂ - (t - s) / L
+    have hsu' : Icc s u ⊆ Icc s t := Icc_subset_Icc le_rfl hut
+    have hac := hf.mono (c := s) (d := u) (by
+      rwa [uIcc_of_le hsu, uIcc_of_le hst])
+    refine le_trans ((le_abs_self _).trans (forward_displacement hsu hL hK D hac ?_)) ?_
+    · filter_upwards [h] with r hr hru
+      refine (hr (hsu' hru)).trans ?_
+      refine (mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (min_le_right _ _) hK) (Real.exp_pos _).le).trans_eq ?_
+      rw [mul_assoc, ← Real.exp_add, div_div_eq_mul_div]
+      congr 2
+      unfold D
+      ring
+    · have h1 : (u - s) / L ≤ d₁ / 2 := by
+        rw [div_le_iff₀ hL]
+        linarith only [show u ≤ s + L * (d₁ / 2) from min_le_right _ _]
+      unfold e D
+      refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity)
+      linarith only [h1]
+  have hr : f u ≤ K * L * e := by
+    rcases le_total t (s + L * (d₁ / 2)) with hu | hu
+    · rw [show u = t from min_eq_left hu, h0]
+      unfold e
+      positivity
+    have hut' : Icc u t ⊆ Icc s t := Icc_subset_Icc hsu le_rfl
+    have hac := hf.mono (c := u) (d := t) (by
+      rwa [uIcc_of_le hut, uIcc_of_le hst])
+    refine le_trans (backward_displacement hut hL hK d₂ hac h0 ?_) ?_
+    · filter_upwards [h] with r hr hru
+      refine (hr (hut' hru)).trans ?_
+      exact mul_le_mul_of_nonneg_right (mul_le_of_le_one_right hK (min_le_left _ _))
+        (Real.exp_pos _).le
+    · unfold e
+      rw [show u = s + L * (d₁ / 2) from min_eq_right hu]
+      exact le_of_eq (by congr 2; field_simp; ring)
+  change _ ≤ 2 * K * L * e
+  linarith only [hl, hr]
+
+/-- Join two intervals across a weak bond. The right time scale is twice the left.
+The two delays add in full, and the bond contributes another `L * g`. -/
+theorem Bounds.splice (h₁ : Bounds p U T a c (L / 2) d₁)
+    (h₂ : Bounds p U T c b L d₂) (hu : IsEvolution p J T U)
+    (hac : a < c) (hcb : c < b) (hL : 0 < L) (hd : 0 ≤ d₁)
+    (hj : 0 ≤ J c) {g : ℝ} (hg : 16 * J c * L ≤ Real.exp (-g)) :
+    Bounds p U T a b L (d₁ / 2 + d₂ + g) := by
+  intro s t hs hst ht A B hA hB
+  have hB' := supportedOperators_mono
+    (Finset.compl_subset_compl.mpr (left_mono p (by omega : c ≤ b - 1))) hB
+  have hz : ‖projectedComm (left p c) U A B t‖ = 0 := by
+    have hc := (commute_of_mem_supportedOperators_of_disjoint
+      (regionExpectation_mem_supportedOperators (left p c) (evolve U A t)) hB'
+      disjoint_compl_right).eq
+    rw [projectedComm, hc, sub_self, norm_zero]
+  have he : ‖projectedComm (left p c) U A B s‖ = ‖A * B - B * A‖ := by
+    rw [projectedComm, regionExpectation_of_mem_supportedOperators
+      (supportedOperators_mono (left_mono p hac) hA)]
+    exact norm_comm_evolve (U := U) (r := s) (hu.unitary _ ⟨hs, hst.trans ht⟩) A B
+  let z := (t - s) / L - (d₁ / 2 + d₂)
+  rw [← he]
+  refine (two_scale_displacement hst hL (by positivity : 0 ≤ 16 * ‖A‖ * ‖B‖ * J c) hd
+    (ac_projectedComm hu hs hst ht _ _ _) hz
+    (deriv_bound h₁ h₂ hu (by omega) hs ht hA hB)).trans ?_
+  calc
+    _ = 2 * ‖A‖ * ‖B‖ * (16 * J c * L * Real.exp z) := by unfold z; ring
+    _ ≤ 2 * ‖A‖ * ‖B‖ * (Real.exp (-g) * Real.exp z) := by gcongr
+    _ = _ := by rw [mul_comm (Real.exp (-g)), ← Real.exp_add, sub_add_eq_sub_sub]; rfl
+
+/-- Increase the time scale while preserving the delay. For times after the
+delay, use the trivial bound on the commutator. -/
+theorem Bounds.widen {P : ℝ} (h : Bounds p U T a b L₁ (P / L₁))
+    (hL : 0 < L₁) (hL' : L₁ ≤ L₂) : Bounds p U T a b L₂ (P / L₂) := by
+  intro s t hs hst ht A B hA hB
+  rw [← sub_div]
+  by_cases hp : P ≤ t - s
+  · rw [norm_sub_rev]
+    exact (norm_commutator_le _ _).trans (le_mul_of_one_le_right (by positivity)
+      (Real.one_le_exp_iff.mpr (div_nonneg (sub_nonneg.mpr hp) (hL.le.trans hL'))))
+  have hb := h s t hs hst ht A B hA hB
+  rw [← sub_div] at hb
+  refine hb.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity))
+  rw [div_le_div_iff₀ hL (hL.trans_le hL')]
+  exact mul_le_mul_of_nonpos_left hL' (sub_nonpos.mpr (le_of_not_ge hp))
+
+private theorem sum_split_bond (w : ℕ → ℝ) (hac : a < c) (hcb : c < b) :
+    ∑ i ∈ Finset.Ioo a b, w i =
+      (∑ i ∈ Finset.Ioo a c, w i) + w c + ∑ i ∈ Finset.Ioo c b, w i := by
+  have he : ∀ x y : ℕ, Finset.Ioo x y = Finset.Ico (x + 1) y :=
+    fun x y ↦ (Finset.Ico_succ_left_eq_Ioo x y).symm
+  rw [he, he, he, ← Finset.sum_Ico_succ_top hac, Finset.sum_Ico_consecutive _ (by omega) hcb]
+
+/-- **Additive propagation delays for an arbitrary chain.** Assign each intervening
+bond a weight at most `L` and with `32 * J i * w i ≤ exp (-g)`. Then the delay is
+at least `g` times the sum of the weights. In particular the weights may be
+proportional to the reciprocal strengths, with or without truncation. -/
+theorem bounds_of_weights (hu : IsEvolution p J T U) (hJ : ∀ i, 0 ≤ J i)
+    {w : ℕ → ℝ} {g : ℝ} (hg : 0 ≤ g) (hL : 0 < L)
+    (hw : ∀ i ∈ Finset.Ioo a b, 0 ≤ w i ∧ w i ≤ L ∧
+      32 * J i * w i ≤ Real.exp (-g)) :
+    Bounds p U T a b L (g * (∑ i ∈ Finset.Ioo a b, w i) / L) := by
+  classical
+  induction hn : b - a using Nat.strong_induction_on generalizing a b L with
+  | ind n ih =>
+    by_cases hz : ∑ i ∈ Finset.Ioo a b, w i = 0
+    · exact bounds_of_nonpos hL (by rw [hz]; simp)
+    obtain ⟨i, hi, hi'⟩ := Finset.exists_ne_zero_of_sum_ne_zero hz
+    obtain ⟨j, hj, hmax⟩ := Finset.exists_max_image (Finset.Ioo a b) w ⟨i, hi⟩
+    have hpos : 0 < w j := (lt_of_le_of_ne (hw i hi).1 (Ne.symm hi')).trans_le (hmax i hi)
+    let P := (Finset.Ioo a b).filter fun k ↦ w j / 2 < w k
+    have hP : P.Nonempty := ⟨j, Finset.mem_filter.mpr ⟨hj, by linarith⟩⟩
+    let c := P.min' hP
+    obtain ⟨hc, hbig⟩ := Finset.mem_filter.mp (P.min'_mem hP)
+    obtain ⟨hac, hcb⟩ := Finset.mem_Ioo.mp hc
+    change a < c at hac
+    change c < b at hcb
+    change w j / 2 < w c at hbig
+    have hw₁ (k : ℕ) (hk : k ∈ Finset.Ioo a c) :
+        0 ≤ w k ∧ w k ≤ w j / 2 ∧ 32 * J k * w k ≤ Real.exp (-g) := by
+      have hk' := Finset.Ioo_subset_Ioo le_rfl hcb.le hk
+      refine ⟨(hw k hk').1, le_of_not_gt fun h ↦ ?_, (hw k hk').2.2⟩
+      exact (Finset.mem_Ioo.mp hk).2.not_ge (P.min'_le k (Finset.mem_filter.mpr ⟨hk', h⟩))
+    have hw₂ (k : ℕ) (hk : k ∈ Finset.Ioo c b) :
+        0 ≤ w k ∧ w k ≤ w j ∧ 32 * J k * w k ≤ Real.exp (-g) := by
+      have hk' := Finset.Ioo_subset_Ioo hac.le le_rfl hk
+      exact ⟨(hw k hk').1, hmax k hk', (hw k hk').2.2⟩
+    have h₁ := ih (c - a) (by omega) (a := a) (b := c) (L := w j / 2)
+      (by positivity) hw₁ rfl
+    have h₂ := ih (b - c) (by omega) (a := c) (b := b) (L := w j) hpos hw₂ rfl
+    have hjc : 16 * J c * w j ≤ Real.exp (-g) := by
+      have hjc' : 32 * J c * w c ≤ Real.exp (-g) := (hw c hc).2.2
+      linarith only [hjc', mul_le_mul_of_nonneg_left hbig.le (hJ c)]
+    have hs : 0 ≤ ∑ k ∈ Finset.Ioo a c, w k := Finset.sum_nonneg fun k hk ↦ (hw₁ k hk).1
+    refine Bounds.widen (L₁ := w j) ?_ hpos (hw j hj).2.1
+    apply (h₁.splice h₂ hu hac hcb hpos (by positivity) (hJ c) hjc).mono
+    rw [sum_split_bond w hac hcb]
+    have hmax' : w c ≤ w j := hmax c hc
+    field_simp
+    linarith only [mul_le_mul_of_nonneg_left hmax' hg]
+
+/-- A convenient rescaling. Every nonnegative cost bounded by the reciprocal
+bond strength can be used, and the exponent counts the total cost divided by the cap. -/
+theorem bounds_of_costs (hu : IsEvolution p J T U) (hJ : ∀ i, 0 ≤ J i)
+    {w : ℕ → ℝ} {g M : ℝ} (hg : 0 ≤ g) (hM : 0 < M)
+    (hw : ∀ i ∈ Finset.Ioo a b, 0 ≤ w i ∧ w i ≤ M ∧ J i * w i ≤ 1) :
+    Bounds p U T a b (M / (32 * Real.exp g)) (g * (∑ i ∈ Finset.Ioo a b, w i) / M) := by
+  let C := 32 * Real.exp g
+  have hc : 0 < C := by unfold C; positivity
+  have hw' (i : ℕ) (hi : i ∈ Finset.Ioo a b) :
+      0 ≤ w i / C ∧ w i / C ≤ M / C ∧ 32 * J i * (w i / C) ≤ Real.exp (-g) := by
+    obtain ⟨h₁, h₂, h₃⟩ := hw i hi
+    refine ⟨by positivity, by gcongr, ?_⟩
+    rw [← mul_div_assoc, div_le_iff₀ hc, Real.exp_neg]
+    unfold C
+    rw [mul_comm 32 (Real.exp g), ← mul_assoc, inv_mul_cancel₀ (Real.exp_pos _).ne', one_mul]
+    linarith only [h₃]
+  have h := bounds_of_weights hu hJ hg (by positivity : 0 < M / C) hw'
+  rw [← Finset.sum_div, ← mul_div_assoc, div_div_div_cancel_right₀ hc.ne'] at h
+  exact h
+
+/-- **A speed limit weighted by the reciprocal bond strengths.** Every
+nonnegative assignment with `J i * w i ≤ 1` yields a linear bound. A positive
+normalized signal requires time at least the total weight times the signal
+divided by `32e`. In particular a bond of strength zero blocks every signal. -/
+theorem IsEvolution.comm_mul_sum_le (hu : IsEvolution p J T U) (hJ : ∀ i, 0 ≤ J i)
+    {w : ℕ → ℝ} (hw : ∀ i ∈ Finset.Ioo a b, 0 ≤ w i ∧ J i * w i ≤ 1)
+    (h0 : U 0 = 1) {t : ℝ} (ht : t ∈ Icc 0 T) {A B : Op}
+    (hA : A ∈ supportedOperators X (left p (a + 1)))
+    (hB : B ∈ supportedOperators X (left p (b - 1))ᶜ) :
+    ‖evolve U A t * B - B * evolve U A t‖ * (∑ i ∈ Finset.Ioo a b, w i) ≤
+      2 * ‖A‖ * ‖B‖ * (32 * Real.exp 1 * t) := by
+  let S := ∑ i ∈ Finset.Ioo a b, w i
+  let C := 2 * ‖A‖ * ‖B‖
+  let σ := ‖evolve U A t * B - B * evolve U A t‖
+  change σ * S ≤ C * (32 * Real.exp 1 * t)
+  have ht' := ht.1
+  have hC : 0 ≤ C := by unfold C; positivity
+  have hS : 0 ≤ S := Finset.sum_nonneg fun i hi ↦ (hw i hi).1
+  rcases hS.eq_or_lt with he | hS
+  · rw [← he, mul_zero]; positivity
+  have hs : 0 ≤ σ := norm_nonneg _
+  rcases hs.eq_or_lt with he | hs
+  · rw [← he, zero_mul]; positivity
+  have hub : σ ≤ C := by
+    unfold σ C
+    rw [norm_sub_rev]
+    exact (norm_commutator_le _ _).trans_eq
+      (by rw [norm_evolve (U := U) (t := t) (hu.unitary _ ht)])
+  have hc := hs.trans_le hub
+  let q := σ / C
+  have hq : 0 < q := div_pos hs hc
+  have hq' : q ≤ 1 := (div_le_one hc).mpr hub
+  let g := 1 - Real.log q
+  have hg : 0 ≤ g := sub_nonneg.mpr ((Real.log_nonpos hq.le hq').trans (by norm_num))
+  have hw' (i : ℕ) (hi : i ∈ Finset.Ioo a b) : 0 ≤ w i ∧ w i ≤ S ∧ J i * w i ≤ 1 :=
+    ⟨(hw i hi).1, Finset.single_le_sum (fun j hj ↦ (hw j hj).1) hi, (hw i hi).2⟩
+  have hb := (bounds_of_costs hu hJ hg hS hw').comm_le hu h0 ht hA hB
+  have hsig : q ≤ Real.exp (t / (S / (32 * Real.exp g)) - g * S / S) :=
+    (div_le_iff₀ hc).mpr (by rw [mul_comm]; exact hb)
+  have hl := Real.log_le_log hq hsig
+  rw [Real.log_exp, div_div_eq_mul_div, mul_div_cancel_right₀ _ hS.ne'] at hl
+  have hd := (le_div_iff₀ hS).mp (le_sub_iff_add_le.mp hl)
+  rw [show Real.log q + g = 1 by unfold g; ring, one_mul,
+    show Real.exp g = Real.exp 1 / q by rw [show g = 1 - Real.log q from rfl,
+      Real.exp_sub, Real.exp_log hq], ← mul_div_assoc, ← mul_div_assoc, le_div_iff₀ hq] at hd
+  calc
+    _ = C * (S * q) := by unfold q; field_simp
+    _ ≤ C * (t * (32 * Real.exp 1)) := mul_le_mul_of_nonneg_left hd hC
+    _ = _ := by ring
+
+/-- The time required for a fixed signal is bounded below by a constant times
+the sum of reciprocal strengths, for arbitrary inhomogeneous chains. -/
+theorem IsEvolution.comm_mul_sum_inv_le (hu : IsEvolution p J T U) (hJ : ∀ i, 0 < J i)
+    (h0 : U 0 = 1) {t : ℝ} (ht : t ∈ Icc 0 T) {A B : Op}
+    (hA : A ∈ supportedOperators X (left p (a + 1)))
+    (hB : B ∈ supportedOperators X (left p (b - 1))ᶜ) :
+    ‖evolve U A t * B - B * evolve U A t‖ * (∑ i ∈ Finset.Ioo a b, (J i)⁻¹) ≤
+      2 * ‖A‖ * ‖B‖ * (32 * Real.exp 1 * t) := by
+  exact hu.comm_mul_sum_le (fun i ↦ (hJ i).le) (w := fun i ↦ (J i)⁻¹)
+    (fun i _ ↦ ⟨(inv_pos.mpr (hJ i)).le, (mul_inv_cancel₀ (hJ i).ne').le⟩) h0 ht hA hB
+
 end Localization
-
-section Scales
-
-/-! ## Weak bonds at several scales -/
-
-/-- A window of bond positions near `x` on scale `2^k`. For a fixed direction the
-windows are disjoint. A left window can be shortened by the end of the chain. -/
-def window (x : ℕ) (right : Bool) (k : ℕ) : Finset ℕ :=
-  if right then Finset.Ico (x + 2 * 2 ^ k) (x + 3 * 2 ^ k)
-  else Finset.Ico (x - 3 * 2 ^ k) (x - 2 * 2 ^ k)
-
-/-- Scales below `N` at which a full window contains no bond of strength at most
-`K / 2^k`. -/
-noncomputable def misses (J : ℕ → ℝ) (K : ℝ) (N x : ℕ) (right : Bool) : Finset ℕ := by
-  classical
-  exact (Finset.range N).filter fun k ↦
-    2 ^ k ≤ (window x right k).card ∧ ∀ c ∈ window x right k, K / 2 ^ k < J c
-
-variable {J : ℕ → ℝ} {K : ℝ} {a b c k N x m n : ℕ} {right : Bool}
-
-theorem mem_misses : k ∈ misses J K N x right ↔ k < N ∧
-    2 ^ k ≤ (window x right k).card ∧ ∀ c ∈ window x right k, K / 2 ^ k < J c := by
-  classical
-  simp [misses]
-
-/-- A scale can be encountered several times as the interval shrinks. Its contribution
-decreases by at least one each time the construction has to use a strong bond. -/
-private def penalty (F : Finset ℕ) (m : ℕ) := ∑ k ∈ F, min 16 (m / 2 ^ k)
-
-private theorem penalty_le (F : Finset ℕ) (m : ℕ) : penalty F m ≤ 16 * F.card := by
-  calc
-    _ ≤ ∑ _k ∈ F, 16 := Finset.sum_le_sum fun _ _ ↦ min_le_left _ _
-    _ = _ := by simp [mul_comm]
-
-private theorem penalty_mono (F : Finset ℕ) (h : n ≤ m) : penalty F n ≤ penalty F m :=
-  Finset.sum_le_sum fun _ _ ↦ min_le_min_left _ (Nat.div_le_div_right h)
-
-private theorem penalty_step {F : Finset ℕ} (hk : k ∈ F)
-    (hm : m < 16 * 2 ^ k) (hn : n + 2 ^ k ≤ m) :
-    penalty F n + 1 ≤ penalty F m := by
-  have hs : 0 < 2 ^ k := by positivity
-  have ha := Nat.div_le_div_right (c := 2 ^ k) hn
-  rw [Nat.add_div_right _ hs] at ha
-  have hb := (Nat.div_lt_iff_lt_mul hs).mpr hm
-  have hc := penalty_mono (F.erase k) (by omega : n ≤ m)
-  unfold penalty at *
-  rw [← Finset.sum_erase_add _ _ hk, ← Finset.sum_erase_add F (fun j ↦ min 16 (m / 2 ^ j)) hk]
-  omega
-
-private theorem scale_exists (hm : 8 ≤ m) (hN : m < 2 ^ N) :
-    ∃ k < N, 8 * 2 ^ k ≤ m ∧ m < 16 * 2 ^ k := by
-  let k := Nat.log 2 (m / 8)
-  have hl : 2 ^ k ≤ m / 8 := Nat.pow_log_le_self 2 (by omega)
-  have hh : m / 8 < 2 ^ (k + 1) := Nat.lt_pow_succ_log_self (by decide) _
-  rw [pow_succ] at hh
-  exact ⟨k, (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp (by omega : 2 ^ k < 2 ^ N),
-    by omega, by omega⟩
-
-private def balanced (a b c : ℕ) : Prop :=
-  a < c ∧ c < b ∧ b - a ≤ 8 * (c - a) ∧ b - a ≤ 8 * (b - c)
-
-private theorem missed_scale (hk : k < N) (hl : 8 * 2 ^ k ≤ b - a)
-    (hh : b - a < 16 * 2 ^ k) (h : ¬∃ c, balanced a b c ∧ J c ≤ K / 2 ^ k)
-    (hax : a ≤ x) (hxb : x < b) :
-    k ∈ misses J K N x true ∪ misses J K N x false := by
-  have hJ (c : ℕ) (hc : balanced a b c) : K / 2 ^ k < J c :=
-    lt_of_not_ge fun h' ↦ h ⟨c, hc, h'⟩
-  have hs : 0 < 2 ^ k := by positivity
-  rw [Finset.mem_union, mem_misses, mem_misses]
-  by_cases hx : 2 * x ≤ a + b
-  · left
-    refine ⟨hk, ?_, fun c hc ↦ hJ c ?_⟩
-    · simp only [window, ite_true, Nat.card_Ico]
-      omega
-    · simp only [window, ite_true, Finset.mem_Ico] at hc
-      unfold balanced
-      omega
-  · right
-    refine ⟨hk, ?_, fun c hc ↦ hJ c ?_⟩
-    · simp only [window, Bool.false_eq_true, ite_false, Nat.card_Ico]
-      omega
-    · simp only [window, Bool.false_eq_true, ite_false, Finset.mem_Ico] at hc
-      unfold balanced
-      omega
-
-variable {τ D : ℝ}
-
-private theorem gain_of_weak {j : ℝ} (hτ : 0 < τ) (hj : 0 ≤ j)
-    (hj' : j ≤ K / 2 ^ k) (hs : m < 16 * 2 ^ k)
-    (hK : 32 * K * τ ≤ Real.exp (-D)) :
-    2 * j * (τ * m) ≤ Real.exp (-D) := by
-  have hm : (m : ℝ) ≤ 16 * 2 ^ k := by exact_mod_cast hs.le
-  have h := (le_div_iff₀ (by positivity : 0 < (2 : ℝ) ^ k)).mp hj'
-  calc
-    _ ≤ 2 * j * (τ * (16 * 2 ^ k)) := by gcongr
-    _ = 32 * (j * 2 ^ k) * τ := by ring
-    _ ≤ 32 * K * τ := by gcongr
-    _ ≤ _ := hK
-
-private theorem four_le_exp_two : (4 : ℝ) ≤ Real.exp 2 := by
-  have h : (2 : ℝ) ≤ Real.exp 1 := by linarith only [Real.add_one_le_exp 1]
-  rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
-  exact (show (4 : ℝ) = 2 * 2 by norm_num).le.trans (by gcongr)
-
-private theorem choose_cut {W : ℕ} (hJ : ∀ i, 0 ≤ J i) (hτ : 0 < τ)
-    (hK : 32 * K * τ ≤ Real.exp (-D))
-    (hk : k < N) (hl : 8 * 2 ^ k ≤ b - a) (hh : b - a < 16 * 2 ^ k)
-    (hW : ∀ x ∈ Finset.Ico a b, penalty (misses J K N x true ∪ misses J K N x false)
-      (b - a) ≤ W) :
-    ∃ (c W' : ℕ) (g : ℝ), balanced a b c ∧
-      (2 * J c * (τ * (b - a : ℕ)) ≤ Real.exp (-g) ∨ 4 ≤ Real.exp (-g)) ∧
-      D - (D + 2) * W = g - (D + 2) * W' ∧
-      ∀ x ∈ Finset.Ico a b, ∀ n, n + 2 ^ k ≤ b - a →
-        penalty (misses J K N x true ∪ misses J K N x false) n ≤ W' := by
-  by_cases h : ∃ c, balanced a b c ∧ J c ≤ K / 2 ^ k
-  · obtain ⟨c, hc, hj⟩ := h
-    refine ⟨c, W, D, hc, .inl (gain_of_weak hτ (hJ c) hj hh hK), rfl, ?_⟩
-    exact fun x hx n hn ↦ (penalty_mono _ (by omega : n ≤ b - a)).trans (hW x hx)
-  have hs : 0 < 2 ^ k := by positivity
-  have hstep (x : ℕ) (hx : x ∈ Finset.Ico a b) (n : ℕ) (hn : n + 2 ^ k ≤ b - a) :
-      penalty (misses J K N x true ∪ misses J K N x false) n + 1 ≤ W := by
-    obtain ⟨hax, hxb⟩ := Finset.mem_Ico.mp hx
-    exact (penalty_step (missed_scale hk hl hh h hax hxb) hh hn).trans (hW x hx)
-  have hp := hstep a (Finset.mem_Ico.mpr ⟨le_rfl, by omega⟩) 0 (by omega)
-  refine ⟨(a + b) / 2, W - 1, -2, ?_, .inr ?_, ?_, fun x hx n hn ↦ ?_⟩
-  · unfold balanced
-    omega
-  · rw [neg_neg]
-    exact four_le_exp_two
-  · rw [Nat.cast_sub (by omega : 1 ≤ W), Nat.cast_one]
-    ring
-  · have := hstep x hx n hn
-    omega
-
-variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
-  [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
-  {p : V → ℕ} {U : ℝ → Matrix (Config X) (Config X) ℂ} {T : ℝ}
-
-private theorem bounds_on_scales (hu : IsEvolution p J T U)
-    (hJ : ∀ i, 0 ≤ J i) (hτ : 0 < τ) (hD : 0 ≤ D)
-    (hK : 32 * K * τ ≤ Real.exp (-D))
-    {d W : ℕ} (hl : 8 ^ d ≤ b - a) (hh : b - a < 2 ^ N)
-    (hW : ∀ x ∈ Finset.Ico a b, penalty (misses J K N x true ∪ misses J K N x false)
-      (b - a) ≤ W) :
-    Bounds p U T a b (τ * (b - a : ℕ)) (D * d - (D + 2) * W) := by
-  induction d generalizing a b W with
-  | zero =>
-    have : 0 < b - a := (by simpa using hl : 1 ≤ b - a)
-    refine bounds_of_nonpos (by positivity) ?_
-    simp only [Nat.cast_zero, mul_zero, zero_sub, neg_nonpos]
-    positivity
-  | succ d ih =>
-    rw [pow_succ] at hl
-    have hpow : 0 < 8 ^ d := by positivity
-    obtain ⟨k, hk, hs, hs'⟩ := scale_exists (by omega : 8 ≤ b - a) hh
-    obtain ⟨c, W', g, ⟨hac, hcb, h₁, h₂⟩, hg, he, hw⟩ :=
-      choose_cut hJ hτ hK hk hs hs' hW
-    have hL := ih (a := a) (b := c) (W := W') (by omega) (by omega)
-      (fun x hx ↦ hw x (Finset.Ico_subset_Ico le_rfl hcb.le hx) _ (by omega))
-    have hR := ih (a := c) (b := b) (W := W') (by omega) (by omega)
-      (fun x hx ↦ hw x (Finset.Ico_subset_Ico hac.le le_rfl hx) _ (by omega))
-    have hc₁ : 0 < c - a := by omega
-    have hc₂ : 0 < b - c := by omega
-    have hadd : τ * (b - a : ℕ) = τ * (c - a : ℕ) + τ * (b - c : ℕ) := by
-      rw [← mul_add, ← Nat.cast_add, show c - a + (b - c) = b - a by omega]
-    rw [hadd, Nat.cast_succ, show D * (d + 1 : ℝ) - (D + 2) * W =
-      D * d - (D + 2) * W' + g by linarith only [he]]
-    refine hL.join hR hu hac hcb (by positivity) (by positivity) (hJ c) (by rw [add_mul]) ?_
-    rcases hg with hg | hg
-    · rw [hadd, mul_add] at hg
-      exact (add_le_add (min_le_left _ _) (min_le_left _ _)).trans hg
-    · exact (add_le_add (min_le_right _ _) (min_le_right _ _)).trans
-        ((show (2 : ℝ) + 2 ≤ 4 by norm_num).trans hg)
-
-/-- Propagation through an interval of at least `8^d` columns. If each column sees at
-most `W / 16` scales with an empty search for a weak bond, the exponential delay grows
-by `D` per level up to a loss `(D+2)W`. No upper bound on the strong bonds is needed. -/
-theorem bounds_of_few_misses (hu : IsEvolution p J T U)
-    (hJ : ∀ i, 0 ≤ J i) (hτ : 0 < τ) (hD : 0 ≤ D)
-    (hK : 32 * K * τ ≤ Real.exp (-D))
-    {d W : ℕ} (hl : 8 ^ d ≤ b - a) (hh : b - a < 2 ^ N)
-    (hW : ∀ x ∈ Finset.Ico a b,
-      16 * (misses J K N x true ∪ misses J K N x false).card ≤ W) :
-    Bounds p U T a b (τ * (b - a : ℕ)) (D * d - (D + 2) * W) :=
-  bounds_on_scales hu hJ hτ hD hK hl hh fun x hx ↦ (penalty_le _ _).trans (hW x hx)
-
-end Scales
 
 end ManyBody.WeakLink
