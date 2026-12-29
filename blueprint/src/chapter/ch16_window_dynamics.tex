@@ -284,20 +284,25 @@ at any time.
     cost $1/((d+1)h)$ at each cut. Taking the better estimate proves the claim.
 \end{proof}
 
-\begin{theorem}[Time for a perfect broadcast]
+\begin{theorem}[Transmission time in a rectangle]
     \label{thm:window_optimal}
-    \lean{ManyBody.WeakLink.Grid.broadcast_speed, ManyBody.WeakLink.Grid.Bounded.broadcast_le,
-        ManyBody.WeakLink.Grid.optimal_broadcast_time}
+    \lean{ManyBody.WeakLink.Grid.connects_speed, ManyBody.WeakLink.Grid.Bounded.sends_le,
+        ManyBody.WeakLink.Grid.Bounded.broadcast_le,
+        ManyBody.WeakLink.Grid.optimal_transmission_time}
     \leanok
-    \uses{def:window_grid, def:cooperative_broadcast}
+    \uses{def:window_grid, def:cooperative_slide, def:cooperative_sends}
     Take $h,r>0$. For uniform strengths a single product input and a
     bottom-left flip realize perfect readout throughout the bottom row
-    by time $\pi n/v$. For arbitrary strengths bounded by $h,r$ the
-    final bias at $(n,0)$ is at most $e^{1552vt-n}$ at time $t$.
-    In particular perfect readout requires $t\geq n/(1552v)$.
+    by time $\pi n/v$. Transferring an unknown qubit to the other end
+    takes at most $3\pi n/v$. Exchanging the endpoints with every other
+    register restored takes at most $6\pi n/v$. For arbitrary strengths
+    bounded by $h,r$ any bias between sites in columns $a,x$ is at most
+    $\exp(1552vt-(x-a))$ at time $t$. Even perfect transmission of one
+    classical bit from the first column to the last requires
+    $t\geq n/(1552v)$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:cooperative_grid, thm:window_grid, lem:weak_link_bias}
+    \uses{thm:cooperative_grid, thm:window_grid, lem:cooperative_sends, lem:cooperative_composition}
     The working strip fits since $v\leq(d+1)h$. Its last row $k$ satisfies
     $v\leq2(k+1)h$ and $2kv\leq r$. For the second inequality either
     $v\leq h$ and $k=0$, or $2k<v/h$ and $v^2\leq hr$. Thus

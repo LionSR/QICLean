@@ -5,20 +5,21 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.CooperativeSignal
+public import QICLean.ManyBody.Dynamics.CoherentTransfer
 
 /-!
 # Cooperation in a rectangular lattice
 
-A strip of a nearest-neighbor grid implements a broadcast by using its
-horizontal bonds together. The preparation charge only involves that strip,
-even if there are many other physical sites. With uniform strengths h and r
-and width k+1 the time per column is π/(4(k+1)h) + πk/r.
+A strip of a nearest-neighbor grid implements broadcast, qubit transfer
+and exchange by combining horizontal bonds. The preparation charge
+only involves that strip, even if there are many other physical sites.
+With uniform strengths h and r and width k+1 the broadcast time per
+column is π/(4(k+1)h) + πk/r.
 
 ## Main results
 
-* `broadcast_strip` applies to inhomogeneous weights.
-* `broadcast_uniform` realizes the explicit tradeoff between the two directions.
+* `connects_strip` applies to inhomogeneous weights.
+* `connects_uniform` realizes the explicit tradeoff between the two directions.
 * `signal_speedup` compares with any time-dependent competitor under a smaller
   aggregate budget at each cut, including every single-route strategy.
 -/
@@ -109,7 +110,6 @@ theorem capacity (hi : 0 < i) (hi' : i ≤ n) :
   intro a _ b _ h
   exact (Prod.mk.inj (Sum.inl.inj h)).2
 
-
 variable {G} {x : Fin (n + 1)} {S : Finset (Vertex n d)} {t : ℝ}
 
 private theorem root_iff (z : Vertex n d) :
@@ -159,7 +159,6 @@ private theorem grow_to (h : (G.graph n d).Grow (bottom n d) S t)
     · exact .inl (Prod.ext h₁ (Fin.ext h₂))
     exact .inr (.inr ⟨h₁, Nat.le_of_lt_succ h₂⟩)
 
-
 variable {k : ℕ}
 
 private noncomputable def strip (G : Grid) (k : ℕ) : Grid where
@@ -207,27 +206,26 @@ private theorem covers (hk : k ≤ d)
     simp [graph, strip, hh] at hpos
   exact ⟨(hS₂ _).mpr (.inl ((hS₁ _).mpr (.inr ⟨rfl, hy⟩))), (hS₂ _).mpr (.inr ⟨rfl, hy⟩)⟩
 
-/-- Perfect simultaneous readout using the bottom k+1 rows of a weighted rectangle.
+/-- Realize broadcast, transfer and exchange using the bottom k+1 rows.
 Only the sum of their horizontal strengths at each cut needs to be positive. -/
-theorem broadcast_strip (hk : k ≤ d) (hv : ∀ x ≤ n, ∀ j < k, 0 < G.vertical x j)
+theorem connects_strip (hk : k ≤ d) (hv : ∀ x ≤ n, ∀ j < k, 0 < G.vertical x j)
     (hh : ∀ i ∈ Finset.Ioc 0 n, 0 < G.total k i) :
-    (G.graph n d).Broadcast (bottom n d) 0 n
+    (G.graph n d).Connects (bottom n d) 0 n
       (Real.pi / 4 * (∑ i ∈ Finset.Ioc 0 n, (G.total k i)⁻¹) +
-        2 * ∑ i ∈ Finset.Ioc 0 n, (G.climb k (i - 1) + G.climb k i)) (fun _ ↦ 1) := by
+        2 * ∑ i ∈ Finset.Ioc 0 n, (G.climb k (i - 1) + G.climb k i)) := by
   have hc (i : ℕ) (hi : i ∈ Finset.Ioc 0 n) :
       ((G.strip k).graph n d).capacity i = G.total k i :=
     ((G.strip k).capacity (Finset.mem_Ioc.mp hi).1 (Finset.mem_Ioc.mp hi).2).trans
       (total_strip hk)
-  have he := LayeredGraph.broadcast_one (Nat.zero_le n)
+  have he := LayeredGraph.connects_of_covers (Nat.zero_le n)
     (fun _ hi ↦ (G.strip k).bottom_col (Finset.mem_Icc.mp hi).2)
     (fun _ hi ↦ covers hk hv hi) (fun i hi ↦ (hc i hi).symm ▸ hh i hi)
   rw [Finset.sum_congr rfl (fun i hi ↦ congrArg Inv.inv (hc i hi))] at he
-  refine he.mono (fun _ ↦ rfl) ?_
+  refine he.mono (fun _ ↦ rfl) ?_ rfl
   rintro (⟨x,y⟩ | ⟨x,j⟩)
   · simp only [graph, strip]
     split <;> simp [G.h_nonneg]
   exact le_rfl
-
 
 variable {h r : ℝ}
 
@@ -239,16 +237,16 @@ def uniform (hh : 0 < h) (hr : 0 < r) : Grid :=
 noncomputable def stripTime (n k : ℕ) (h r : ℝ) : ℝ :=
   Real.pi * n * (1 / (4 * (k + 1 : ℝ) * h) + k / r)
 
-/-- Simultaneous perfect bit transmission in a uniform strip, including every
-local operation used to coordinate neighboring columns. -/
-theorem broadcast_uniform (n : ℕ) (hh : 0 < h) (hr : 0 < r) (hk : k ≤ d) :
-    ((uniform hh hr).graph n d).Broadcast (bottom n d) 0 n
-      (stripTime n k h r) (fun _ ↦ 1) := by
+/-- Perfect broadcast and coherent transfer in a uniform strip, including
+every operation used to coordinate neighboring columns. -/
+theorem connects_uniform (n : ℕ) (hh : 0 < h) (hr : 0 < r) (hk : k ≤ d) :
+    ((uniform hh hr).graph n d).Connects (bottom n d) 0 n
+      (stripTime n k h r) := by
   have hJ (i : ℕ) : (uniform hh hr).total k i = (k + 1 : ℝ) * h := by
     simp [total, uniform]
   have hC (x : ℕ) : (uniform hh hr).climb k x = k * (Real.pi / 4 * r⁻¹) := by
     simp [climb, uniform]
-  have he := broadcast_strip (G := uniform hh hr) (n := n) hk (fun _ _ _ _ ↦ hr)
+  have he := connects_strip (G := uniform hh hr) (n := n) hk (fun _ _ _ _ ↦ hr)
     (fun i _ ↦ by rw [hJ]; positivity)
   simp only [hJ, hC, Finset.sum_const, Nat.card_Ioc, Nat.sub_zero, nsmul_eq_mul] at he
   convert he using 1
@@ -270,7 +268,6 @@ theorem stripTime_le (n : ℕ) (hh : 0 < h) (hr : 0 < r)
     (by positivity)).trans_eq ?_
   field_simp
   ring
-
 
 open scoped Matrix.Norms.L2Operator
 

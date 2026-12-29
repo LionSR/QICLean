@@ -600,29 +600,60 @@ theorem exists_dominating_broadcast (hab : a ≤ b)
   refine (mul_le_mul_of_nonneg_left hs (by positivity : 0 ≤ Real.pi / 4)).trans_eq ?_
   ring
 
+/-- A single use of a qubit network. Allow an arbitrary initial vector,
+a unitary encoder at x and a Hermitian test of norm one at y. The bias
+is half the difference between the final mean values. -/
+def Sends (G : LayeredGraph V E) (x y : V) (t r : ℝ) : Prop :=
+  0 ≤ t ∧ ∃ (U : ℝ → Op) (A B : Op) (φ : Config Q → ℂ), PulseControl G.Allowed t U ∧
+    A ∈ unitary Op ∧ A ∈ supportedOperators Q {x} ∧ B.IsHermitian ∧ ‖B‖ = 1 ∧
+    B ∈ supportedOperators Q {y} ∧ star φ ⬝ᵥ φ = 1 ∧
+      2 * r ≤ ‖meanIn B (U t *ᵥ (A *ᵥ φ)) - meanIn B (U t *ᵥ φ)‖
+
+variable {r s : ℝ}
+
+/-- A single-use bias r requires a commutator of norm at least 2r. -/
+theorem Sends.exists_comm (h : G.Sends x y t r) :
+    0 ≤ t ∧ ∃ (U : ℝ → Op) (A B : Op), PulseControl G.Allowed t U ∧
+      A ∈ supportedOperators Q {x} ∧ B ∈ supportedOperators Q {y} ∧ ‖A‖ = 1 ∧ ‖B‖ = 1 ∧
+      2 * r ≤ ‖evolve U A t * B - B * evolve U A t‖ := by
+  obtain ⟨ht, U, A, B, φ, hu, ha, hx, _, hb, hy, hφ, he⟩ := h
+  exact ⟨ht, U, A, B, hu, hx, hy, CStarRing.norm_of_mem_unitary ha, hb,
+    he.trans (mean_change_le_comm (hu.unitary t ⟨ht, le_rfl⟩) ha hφ B)⟩
+
+/-- Every cut bound constrains the single-use bias. -/
+theorem Sends.le {ε : ℝ} (h : G.Sends x y s r) (hst : s ≤ t)
+    (hsig : SignalBound.{l, 0} G.capacity (G.col x) (G.col y + 1) t ε) : r ≤ ε := by
+  obtain ⟨hs, U, A, B, hu, hx, hy, ha, hb, he⟩ := h.exists_comm
+  have h₁ : ({x} : Finset V) ⊆ left G.col (G.col x + 1) := by simp [left]
+  have h₂ : ({y} : Finset V) ⊆ (left G.col (G.col y + 1 - 1))ᶜ := by simp [left]
+  have h' := hsig (isEvolution hu hs) hu.start s ⟨hs, le_rfl⟩ hst A B
+    (supportedOperators_mono h₁ hx) (supportedOperators_mono h₂ hy)
+  rw [ha, hb, mul_one, mul_one] at h'
+  exact le_of_mul_le_mul_left (he.trans h') (by norm_num)
+
+/-- A broadcast realizes a single-use experiment at each receiver. -/
+theorem Broadcast.sends {q : ℕ → ℝ} (h : G.Broadcast v a b t q) (hi : i ∈ Finset.Icc a b) :
+    G.Sends (v a) (v i) t (q i) := by
+  obtain ⟨ht, U, X, Z, f, hu, hF, hf, he⟩ := h
+  obtain ⟨m, hm, h₁, h₂⟩ := he i hi
+  have hφ : star (productVector (X := Q) f) ⬝ᵥ productVector f = 1 :=
+    (star_productVector_dotProduct (X := Q) f f).trans (Finset.prod_eq_one fun z _ ↦ hf z)
+  have hz : placeAt (X := Q) (v i) Z ∈ unitary Op := placeAt_mem_unitaryGroup hF.uz
+  refine ⟨ht, U, placeAt (v a) X, placeAt (v i) Z, _, hu, placeAt_mem_unitaryGroup hF.ux,
+    placeAt_mem_supportedOperators _ _, isHermitian_placeAt hF.hz,
+    CStarRing.norm_of_mem_unitary hz, placeAt_mem_supportedOperators _ _, hφ, ?_⟩
+  rw [h₁, h₂, neg_sub_left, norm_neg, ← two_mul, norm_mul, Complex.norm_real,
+    Real.norm_eq_abs, Complex.norm_two]
+  exact mul_le_mul_of_nonneg_left (hm.trans (le_abs_self _)) (by norm_num)
 
 /-- A simultaneous broadcast must obey every signal bound, even at a prefix. -/
 theorem Broadcast.le {s ε : ℝ} {r : ℕ → ℝ} (h : G.Broadcast v a b s r)
     (hv : ∀ k ∈ Finset.Icc a b, G.col (v k) = k)
     (hi : i ∈ Finset.Icc a b) (hst : s ≤ t)
     (hsig : SignalBound.{l, 0} G.capacity a (i + 1) t ε) : r i ≤ ε := by
-  obtain ⟨hs, U, X, Z, f, hu, hF, hf, he⟩ := h
-  obtain ⟨m, hm, h₁, h₂⟩ := he i hi
-  have hφ : star (productVector (X := Q) f) ⬝ᵥ productVector f = 1 :=
-    (star_productVector_dotProduct (X := Q) f f).trans (Finset.prod_eq_one fun z _ ↦ hf z)
-  have hx : ({v a} : Finset V) ⊆ left G.col (a + 1) := by
-    have hab := (Finset.mem_Icc.mp hi).1.trans (Finset.mem_Icc.mp hi).2
-    simp [Finset.singleton_subset_iff, left, hv a (Finset.mem_Icc.mpr ⟨le_rfl, hab⟩)]
-  have hz : ({v i} : Finset V) ⊆ (left G.col (i + 1 - 1))ᶜ := by
-    simp [Finset.singleton_subset_iff, left, hv i hi]
-  have hx' : placeAt (X := Q) (v a) X ∈ unitary Op := placeAt_mem_unitaryGroup hF.ux
-  have hz' : placeAt (X := Q) (v i) Z ∈ unitary Op := placeAt_mem_unitaryGroup hF.uz
-  have h := hsig.mean_change_le (isEvolution hu hs) hu.start ⟨hs, le_rfl⟩ hst hx'
-    (supportedOperators_mono hx (placeAt_mem_supportedOperators (X := Q) (v a) X))
-    (supportedOperators_mono hz (placeAt_mem_supportedOperators (X := Q) (v i) Z)) hφ
-  rw [h₁, h₂, CStarRing.norm_of_mem_unitary hz', mul_one, neg_sub_left, norm_neg,
-    ← two_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_two] at h
-  exact hm.trans ((le_abs_self _).trans (le_of_mul_le_mul_left h (by norm_num)))
+  have hab := (Finset.mem_Icc.mp hi).1.trans (Finset.mem_Icc.mp hi).2
+  apply (h.sends hi).le hst
+  rwa [hv a (Finset.mem_Icc.mpr ⟨le_rfl, hab⟩), hv i hi]
 
 /-- Simultaneous perfect readout at all distinguished sites. -/
 theorem broadcast_one (hab : a ≤ b)

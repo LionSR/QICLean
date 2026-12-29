@@ -17,7 +17,7 @@ For a nearest-neighbor rectangle with d+1 rows and maximum couplings h
 horizontally and r vertically, the optimal speed scale for signalling to
 one site is min((d+1)h, max(h, √(hr))). The upper bound allows arbitrary
 site dimensions and time-dependent interactions. The lower bound uses
-uniform capacities and a product-state qubit broadcast.
+uniform capacities for broadcast, coherent transfer and exchange.
 
 Use vertical tests of half-width w with a buffer of the same thickness.
 At most 10 w horizontal edges meet the enlarged support. Fast vertical
@@ -28,8 +28,8 @@ gives the square-root dependence, with no logarithmic loss.
 
 * `Bounded.comm_le` works for a whole vertical receiver interval.
 * `Bounded.comm_le_speed` optimizes the rate for a single-site receiver.
-* `broadcast_speed` chooses a working strip inside the physical rectangle.
-* `optimal_broadcast_time` gives the two-sided time comparison.
+* `connects_speed` chooses a working strip inside the physical rectangle.
+* `optimal_transmission_time` gives the two-sided time comparison.
 -/
 
 @[expose] public section
@@ -617,16 +617,17 @@ private theorem select_rows (d : ℕ) (hh : 0 < h) (hr : 0 < r) :
   linarith only [h₆, h₄]
 
 /-- **Attaining the speed scale.** A single product input and a flip at
-the bottom left realize a perfect broadcast with time at most π n / v.
+the bottom left realize a perfect broadcast in time at most π n / v.
+Coherent transfer and exchange take at most three and six times as long.
 The row formula is explicit, including in a rectangle narrower than the
 unconstrained optimum. -/
-theorem broadcast_speed (n d : ℕ) (hh : 0 < h) (hr : 0 < r) :
+theorem connects_speed (n d : ℕ) (hh : 0 < h) (hr : 0 < r) :
     let k := lastRow d h r
     let T := stripTime n k h r
     k ≤ d ∧ T * speed d h r ≤ Real.pi * n ∧
-      ((uniform hh hr).graph n d).Broadcast (bottom n d) 0 n T (fun _ ↦ 1) := by
+      ((uniform hh hr).graph n d).Connects (bottom n d) 0 n T := by
   obtain ⟨hk,h₁,h₂⟩ := select_rows d hh hr
-  refine ⟨hk, ?_, broadcast_uniform n hh hr hk⟩
+  refine ⟨hk, ?_, connects_uniform n hh hr hk⟩
   let k := lastRow d h r
   have h₃ : 1 / (4 * (k + 1 : ℝ) * h) * speed d h r ≤ 1 / 2 := by
     rw [div_mul_eq_mul_div, one_mul, div_le_div_iff₀ (by positivity) (by norm_num)]
@@ -639,46 +640,40 @@ theorem broadcast_speed (n d : ℕ) (hh : 0 < h) (hr : 0 < r) :
   rw [stripTime, mul_assoc, add_mul]
   exact mul_le_of_le_one_right (by positivity) ((add_le_add h₃ h₄).trans_eq (by norm_num))
 
-open QuantumCircuit
+/-- Single-use signalling between arbitrary sites, allowing any pure
+initial state and a time-dependent control within the edge budgets. -/
+theorem Bounded.sends_le (hG : G.Bounded n d h r) (hh : 0 < h) (hr : 0 < r)
+    {q : ℝ} (hs : (G.graph n d).Sends z i t q) :
+    q ≤ Real.exp (1552 * speed d h r * t - (i.1.val - (z.1.val : ℝ))) := by
+  obtain ⟨ht, U, A, B, hu, hx, hy, ha, hb, he⟩ := hs.exists_comm
+  have hm : ({z} : Finset (Vertex n d)) ⊆ left (G.graph n d).col (z.1.val + 1) := by
+    simp [left, graph]
+  have hc := hG.comm_le_speed hh hr hu ⟨ht, le_rfl⟩ (supportedOperators_mono hm hx) hy
+  rw [ha, hb, mul_one, mul_one] at hc
+  exact le_of_mul_le_mul_left (he.trans hc) (by norm_num)
 
 /-- Every physical broadcast on the grid obeys the same speed scale. -/
 theorem Bounded.broadcast_le (hG : G.Bounded n d h r) (hh : 0 < h) (hr : 0 < r)
     {q : ℕ → ℝ} (hb : (G.graph n d).Broadcast (bottom n d) 0 n t q) :
     q n ≤ Real.exp (1552 * speed d h r * t - n) := by
-  obtain ⟨ht, U, X, Z, f, hu, hF, hf, he⟩ := hb
-  obtain ⟨m, hm, h₁, h₂⟩ := he n (by simp)
-  let Q := fun _ : Vertex n d ↦ Fin 2
-  let M := Matrix (Config Q) (Config Q) ℂ
-  let A : M := placeAt (X := Q) (bottom n d 0) X
-  let B : M := placeAt (X := Q) (bottom n d n) Z
-  have hA : A ∈ unitary M := placeAt_mem_unitaryGroup hF.ux
-  have hB : B ∈ unitary M := placeAt_mem_unitaryGroup hF.uz
-  have hφ : star (productVector (X := Q) f) ⬝ᵥ productVector f = 1 :=
-    (star_productVector_dotProduct (X := Q) f f).trans (Finset.prod_eq_one fun z _ ↦ hf z)
-  have hA' : A ∈ supportedOperators Q (left (G.graph n d).col (0 + 1)) := by
-    exact supportedOperators_mono (Finset.singleton_subset_iff.mpr
-      (by simp [left, graph, bottom])) (placeAt_mem_supportedOperators (X := Q) (bottom n d 0) X)
-  have hB' : B ∈ supportedOperators Q {bottom n d n} := placeAt_mem_supportedOperators _ _
-  have hc := (mean_change_le_comm (hu.unitary t ⟨ht, le_rfl⟩) hA hφ B).trans
-    (hG.comm_le_speed hh hr hu ⟨ht, le_rfl⟩ hA' hB')
-  rw [h₁, h₂, CStarRing.norm_of_mem_unitary hA, CStarRing.norm_of_mem_unitary hB,
-    mul_one, mul_one, neg_sub_left, norm_neg, ← two_mul, norm_mul, Complex.norm_real,
-    Real.norm_eq_abs, Complex.norm_two, Nat.cast_zero, sub_zero,
-    show (bottom n d n).1.val = n from min_self _] at hc
-  exact hm.trans ((le_abs_self _).trans (le_of_mul_le_mul_left hc (by norm_num)))
+  simpa [bottom] using hG.sends_le hh hr (hb.sends (i := n) (by simp))
 
-/-- The optimal perfect broadcast time in a uniform rectangle is between
-n/(1552 v) and π n/v, with v = min((d+1)h, max(h, √(hr))). The lower
-bound holds even when the couplings vary from site to site below the
-given strengths. -/
-theorem optimal_broadcast_time (n d : ℕ) (hh : 0 < h) (hr : 0 < r) :
+/-- **Matching transmission scales.** In a uniform rectangle, v =
+min((d+1)h, max(h, √(hr))). The time to broadcast one bit is at most
+π n/v, to transfer a qubit at most 3π n/v, and to exchange the two
+endpoint registers at most 6π n/v. Even a single bit from the first
+to the last column takes at least n/(1552 v) under arbitrary controls
+bounded by the same horizontal and vertical strengths. -/
+theorem optimal_transmission_time (n d : ℕ) (hh : 0 < h) (hr : 0 < r) :
     let v := speed d h r
     (∃ T, T * v ≤ Real.pi * n ∧
-      ((uniform hh hr).graph n d).Broadcast (bottom n d) 0 n T (fun _ ↦ 1)) ∧
-    ∀ (G : Grid) (t : ℝ) (q : ℕ → ℝ), G.Bounded n d h r → 1 ≤ q n →
-      (G.graph n d).Broadcast (bottom n d) 0 n t q → n ≤ 1552 * v * t := by
-  obtain ⟨_, hT, hb⟩ := broadcast_speed n d hh hr
-  refine ⟨⟨_, hT, hb⟩, fun G t q hG hq hb ↦ ?_⟩
-  exact sub_nonneg.mp (Real.one_le_exp_iff.mp (hq.trans (hG.broadcast_le hh hr hb)))
+      ((uniform hh hr).graph n d).Connects (bottom n d) 0 n T) ∧
+    ∀ (G : Grid) (x y : Vertex n d) (t : ℝ), G.Bounded n d h r →
+      x.1.val = 0 → y.1.val = n → (G.graph n d).Sends x y t 1 → n ≤ 1552 * v * t := by
+  obtain ⟨_, hT, hb⟩ := connects_speed n d hh hr
+  refine ⟨⟨_, hT, hb⟩, fun G x y t hG hx hy hs ↦ ?_⟩
+  have hc := hG.sends_le hh hr hs
+  rw [hx, hy, Nat.cast_zero, sub_zero] at hc
+  exact sub_nonneg.mp (Real.one_le_exp_iff.mp hc)
 
 end ManyBody.WeakLink.Grid

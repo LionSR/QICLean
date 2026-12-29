@@ -129,6 +129,37 @@ is included. The resulting comparison holds even for very small signals.
     $a\leq k\leq b$, using the same input and control for all $k$.
 \end{definition}
 
+\begin{definition}[Single-use bias]
+    \label{def:cooperative_sends}
+    \lean{ManyBody.WeakLink.LayeredGraph.Sends}
+    \leanok
+    \uses{def:cooperative_graph, def:weak_link_schedule, def:weak_link_readout}
+    On qubits, select any initial unit vector, a unitary encoder at $x$,
+    a norm-one Hermitian observable at $y$ and a common allowed control
+    of duration $t\geq0$. The bias is half the absolute difference of
+    the final means with and without the encoder. Say the network sends
+    with bias at least $r$ if some such experiment attains that value
+    or a larger one.
+\end{definition}
+
+\begin{lemma}[Reduction to a commutator]
+    \label{lem:cooperative_sends}
+    \lean{ManyBody.WeakLink.LayeredGraph.Sends.exists_comm,
+        ManyBody.WeakLink.LayeredGraph.Sends.le, ManyBody.WeakLink.LayeredGraph.Broadcast.sends}
+    \leanok
+    \uses{def:cooperative_sends, def:cooperative_broadcast, def:weak_link_uniform}
+    Each broadcast sends with the stated bias to each receiver separately.
+    Sending with bias at least $r$ requires a commutator of norm at least
+    $2r$ between normalized single-site operators at $x,y$. In particular
+    $r\leq\varepsilon$ under $\mathcal S(p(x),p(y)+1;t,\varepsilon)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:weak_link_bias, lem:cooperative_budget}
+    Take the receiver observable and the local flip. The initial product
+    has norm one. The commutator bound on the change of the receiver mean
+    also applies to general encoders and initial vectors.
+\end{proof}
+
 \begin{theorem}[Broadcast under individual edge budgets]
     \label{thm:cooperative_broadcast}
     \lean{ManyBody.WeakLink.LayeredGraph.Broadcast.mono,
@@ -167,6 +198,126 @@ The comparison gives no uniform multiplicative estimate in that case.
 The input carries a classical bit. Transferring an unknown state is a
 separate task.
 
+\section{Transporting unknown registers}
+\label{sec:cooperative_transfer}
+
+The three commuting Pauli coordinates of the exchange gate are
+standard~\cite{Vidal2002Interaction}. Routing with additional local
+ancillas and negligible-time local swaps is studied
+in~\cite[Sec.~4.1]{Bapat2023Routing}. Here each auxiliary is a physical
+vertex, and we charge the edges used to reach it. Every distinguished
+qubit may start entangled with the others.
+
+\begin{definition}[Implementation on initialized auxiliaries]
+    \label{def:cooperative_implements}
+    \lean{ManyBody.WeakLink.LayeredGraph.Implements}
+    \leanok
+    \uses{def:cooperative_cover, def:weak_link_schedule}
+    A schedule with final unitary $W$ implements $M$ if
+    $W\phi=c M\phi$ is ready for every ready $\phi$, with a common
+    $|c|=1$. Write $P_\rho$ for the unitary permuting sites by $\rho$.
+\end{definition}
+
+\begin{lemma}[Composition and readout]
+    \label{lem:cooperative_composition}
+    \lean{ManyBody.WeakLink.LayeredGraph.Implements.one,
+        ManyBody.WeakLink.LayeredGraph.Implements.trans,
+        ManyBody.WeakLink.LayeredGraph.Implements.exists_control,
+        ManyBody.WeakLink.LayeredGraph.Implements.mono,
+        ManyBody.WeakLink.LayeredGraph.Implements.adjoint,
+        ManyBody.WeakLink.LayeredGraph.Implements.permutation_mean,
+        ManyBody.WeakLink.LayeredGraph.Implements.sends}
+    \leanok
+    \uses{def:cooperative_implements, def:cooperative_sends, def:hastings_site_permutation}
+    Implementations compose by adding times and yield allowed controls.
+    The identity takes zero time. Increasing edge strengths preserves an
+    implementation. For a unitary on the distinguished sites, the inverse
+    takes the same time. An implementation of $P_\rho$ transports every
+    local mean from $x$ to $\rho(x)$ on every ready input. In particular
+    it sends with unit bias if $x$ is a distinguished site.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:weak_link_schedule, lem:cooperative_ready, lem:cooperative_budget,
+        thm:weak_link_product_signal}
+    Multiply the phases when concatenating. For the inverse, $M^\dagger\phi$
+    is ready, so $WM^\dagger\phi=c\phi$ gives
+    $W^\dagger\phi=c^{-1}M^\dagger\phi$. Permuting sites conjugates a
+    local observable at $x$ to the same observable at $\rho(x)$, and the
+    phase cancels in the mean. Use the two ready inputs with opposite
+    $Z_x$ means.
+\end{proof}
+
+\begin{theorem}[Collective partial exchange]
+    \label{thm:cooperative_exchange}
+    \lean{ManyBody.WeakLink.LayeredGraph.exchange_pauli,
+        ManyBody.WeakLink.LayeredGraph.Covers.product,
+        ManyBody.WeakLink.LayeredGraph.Covers.partial_exchange,
+        ManyBody.WeakLink.LayeredGraph.Covers.swap}
+    \leanok
+    \uses{def:cooperative_implements, def:cooperative_cover}
+    Across a covered cut $i$, write $S$ for the exchange of the two
+    distinguished qubits. Every $\tau\geq0$ gives an implementation of
+    $\exp(2\mathrm i J_i\tau S)$ in time $3(\tau+2C_i)$.
+    In particular for $J_i>0$ the full exchange costs
+    $D_i=3(\pi/(4J_i)+2C_i)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cooperative_simulate, lem:cooperative_composition, lem:weak_link_pulse_signal}
+    Write $\sigma_m$ for the three Pauli matrices and $B_m=\sigma_m\otimes\sigma_m$
+    on the two sites. The products commute by anticommutation on both
+    sites. The four two-qubit basis vectors give
+    $I+\sum_m B_m=2S$, with the identity on all other sites. Implement the
+    three pulses $\exp(\mathrm iJ_i\tau B_m)$ on the same ready subspace.
+    Their product differs from the desired unitary by the phase
+    $\exp(-\mathrm iJ_i\tau)$. At $\tau=\pi/(4J_i)$ the desired unitary
+    is $\mathrm i S$.
+\end{proof}
+
+\begin{definition}[Register shift and its time]
+    \label{def:cooperative_slide}
+    \lean{ManyBody.WeakLink.LayeredGraph.slide, ManyBody.WeakLink.LayeredGraph.slideTime,
+        ManyBody.WeakLink.LayeredGraph.Connects}
+    \leanok
+    \uses{def:cooperative_implements, thm:cooperative_exchange, def:cooperative_broadcast}
+    Let $\rho_{ab}$ exchange $v_{k-1},v_k$ successively for
+    $a<k\leq b$ in increasing order. Put $D(a,b)=\sum_{a<k\leq b}D_k$.
+    A connection in time $T$ denotes three separate guarantees. One can
+    broadcast a bit perfectly in time $T$, implement $P_{\rho_{ab}}$ in
+    time $3T$, and exchange just $v_a,v_b$ in time at most $6T$.
+    Both qubit guarantees hold for any choice of auxiliary frame.
+\end{definition}
+
+\begin{theorem}[Transfer, remote gates and restoration]
+    \label{thm:cooperative_remote}
+    \lean{ManyBody.WeakLink.LayeredGraph.slide_apply, ManyBody.WeakLink.LayeredGraph.slide_fixed,
+        ManyBody.WeakLink.LayeredGraph.implements_slide,
+        ManyBody.WeakLink.LayeredGraph.implements_remote_pulse,
+        ManyBody.WeakLink.LayeredGraph.implements_remote_swap,
+        ManyBody.WeakLink.LayeredGraph.Connects.mono,
+        ManyBody.WeakLink.LayeredGraph.connects_of_covers}
+    \leanok
+    \uses{def:cooperative_slide, def:cooperative_cover}
+    Assume $a\leq b$, $p(v_k)=k$ on this interval and positive covered
+    cuts. The shift takes $v_a$ to $v_b$ and fixes sites outside the
+    route. It can be implemented in time $D(a,b)$. For any pivot cut
+    $a<j\leq b$, exchanging just the endpoints takes time
+    $2D(a,b)-D_j$. A pulse $\exp(\mathrm i\tau J_j L_{v_a}R_{v_b})$
+    on arbitrary Hermitian unitary axes takes
+    $2(D(a,b)-D_j)+\tau+2C_j$. Hence there is a connection in time
+    $D(a,b)/3$, preserved by increasing edge budgets.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cooperative_exchange, lem:cooperative_composition,
+        thm:cooperative_simulate, thm:cooperative_broadcast}
+    Compose the adjacent exchanges. To restore interior registers, first
+    shift the left endpoint to $v_{j-1}$ and use the inverse right shift
+    to bring the right endpoint to $v_j$. These permutations have disjoint
+    routes and take $D(a,b)-D_j$ together. Perform the desired operation
+    at cut $j$ and reverse both shifts. Take a cut of maximal $D_j$ to
+    minimize this schedule's exchange cost. For coincident endpoints the
+    exchange is the identity. Combine with the perfect broadcast.
+\end{proof}
+
 \section{Selecting a strip in a rectangular lattice}
 \label{sec:cooperative_grid}
 
@@ -191,14 +342,14 @@ separate task.
 
 \begin{theorem}[Transmission along a strip]
     \label{thm:cooperative_grid}
-    \lean{ManyBody.WeakLink.Grid.capacity, ManyBody.WeakLink.Grid.broadcast_strip,
-        ManyBody.WeakLink.Grid.broadcast_uniform}
+    \lean{ManyBody.WeakLink.Grid.capacity, ManyBody.WeakLink.Grid.connects_strip,
+        ManyBody.WeakLink.Grid.connects_uniform}
     \leanok
-    \uses{def:cooperative_grid, def:cooperative_broadcast}
+    \uses{def:cooperative_grid, def:cooperative_slide}
     The total strength at cut $1\leq i\leq n$ is $J_i(d)$.
     Fix $k\leq d$ with $J_i(k)>0$ for every such $i$ and $r_{xj}>0$
-    for every $x$ and $j<k$. A perfect broadcast from $v_0$ to all
-    distinguished sites is possible in time
+    for every $x$ and $j<k$. The bottom-row registers admit a
+    connection in time
     \begin{align*}
         \frac{\pi}{4}\sum_{i=1}^n J_i(k)^{-1}
         +2\sum_{i=1}^n\big(L_{i-1}(k)+L_i(k)\big).
@@ -206,11 +357,11 @@ separate task.
     For uniform strengths the time is $T_k$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:cooperative_broadcast}
+    \uses{thm:cooperative_remote}
     Each cut has one edge per row. Reduce horizontal budgets above row $k$
     to zero. In the two columns at each cut, add sites from bottom to top,
     stopping at row $k$. This covers every active horizontal edge. Apply
-    Theorem~\ref{thm:cooperative_broadcast} and sum the charges.
+    Theorem~\ref{thm:cooperative_remote} and sum the charges.
 \end{proof}
 
 \begin{corollary}[Speedup over a restricted aggregate strength]
