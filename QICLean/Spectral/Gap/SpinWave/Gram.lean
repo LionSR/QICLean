@@ -79,23 +79,25 @@ theorem CycleMode.difference_sq (p : CycleMode a ν) :
       simpa only [sub_eq_add_neg] using sum_comp_addRight (fun i ↦ a i ^ 2) (-1 : ZMod N)] at h
   linarith
 
-/-- The distant part can reduce the quadratic form by at most its row sum. -/
-private theorem Dilute.distant_lower [FiniteDimensional ℂ E] (p : Dilute h x ρ)
+/-- A small distant row controls either sign of the quadratic form. -/
+private theorem Dilute.distant_bound [FiniteDimensional ℂ E] (p : Dilute h x ρ)
     (a : ZMod N → ℝ) :
-    -(ρ ^ 2 * ∑ i, a i ^ 2) ≤ ∑ i, ∑ j, a i * a j * distant h x i j := by
-  have hu := quadratic_sum_le_of_pair a (fun i j ↦ -distant h x i j) (distant h x)
+    |∑ i, ∑ j, a i * a j * distant h x i j| ≤ ρ ^ 2 * ∑ i, a i ^ 2 := by
+  refine (abs_sum_le_sum_abs _ _).trans ((sum_le_sum fun i _ ↦ abs_sum_le_sum_abs _ _).trans ?_)
+  have ha := quadratic_sum_le_of_pair (fun i ↦ |a i|) (distant h x) (distant h x)
     (fun i j ↦ by
       rw [distant_symm h x j i]
-      linarith only [mul_nonneg (sq_nonneg (a i + a j)) (p.distant_nonneg x i j)])
+      linarith only [mul_nonneg (sq_nonneg (|a i| - |a j|)) (p.distant_nonneg x i j)])
     p.distant_sum_le
-  simp only [mul_neg, sum_neg_distrib] at hu
-  exact neg_le.mp hu
+  simpa only [abs_mul, abs_of_nonneg (p.distant_nonneg x _ _), sq_abs] using ha
 
-/-- A mode of energy above the error scale has a nonvanishing lift. -/
-theorem Moments.wave_lower [FiniteDimensional ℂ E] (w : Moments h x 1 μ F)
-    (p : Dilute h x ρ) (hN : 3 ≤ N) (hρ : ρ ≤ 1 / 4)
-    (hμ : 0 ≤ μ) (hμρ : μ ≤ ρ) (m : CycleMode a ν) (hν : 8 * ρ ≤ ν) :
-    ν * (∑ i, a i ^ 2) ≤ 2 * ‖wave a (fun i ↦ h i x)‖ ^ 2 := by
+/-- The intensity of a real mode differs from its free spin-wave value by a
+quadratic error, uniformly down to zero frequency. -/
+theorem Moments.wave_mass [FiniteDimensional ℂ E] (w : Moments h x 1 μ F)
+    (p : Dilute h x ρ) (hN : 3 ≤ N) (hμ : 0 ≤ μ)
+    (m : CycleMode a ν) (hν : ν ∈ Set.Icc (0 : ℝ) 2) :
+    |‖wave a (fun i ↦ h i x)‖ ^ 2 - ν * ∑ i, a i ^ 2| ≤
+      (4 * ρ ^ 2 + μ) * ∑ i, a i ^ 2 := by
   have h0 : 1 - ρ ^ 2 ≤ F 0 := by
     have hz := p.norm_lower 0
     rw [← inner_self_eq_norm_sq (𝕜 := ℂ), RCLike.re_to_complex] at hz
@@ -103,12 +105,19 @@ theorem Moments.wave_lower [FiniteDimensional ℂ E] (w : Moments h x 1 μ F)
   have ht : 0 ≤ μ - F 0 - 2 * F 1 ∧ μ - F 0 - 2 * F 1 ≤ ρ ^ 2 := by
     rw [← w.distant_sum hN 0]
     exact ⟨sum_nonneg fun j _ ↦ p.distant_nonneg x 0 j, p.distant_sum_le 0⟩
-  have hν0 : 0 ≤ ν := by linarith
-  have hc : ν ≤ 2 * (F 0 + 2 * (1 - ν) * F 1 - ρ ^ 2) := by
-    have hρ0 := p.error_nonneg
-    have hr : ρ ^ 2 ≤ ρ / 4 := by linarith only [mul_nonneg hρ0 (sub_nonneg.mpr hρ)]
-    have hf : 5 / 8 ≤ -(2 * F 1) := by linarith only [h0, ht.1, hr, hμρ, hρ]
-    linarith only [mul_le_mul_of_nonneg_left hf hν0, ht.2, hμ, hν, hr, hρ0]
+  have h1 : |ν * (F 0 - 1)| ≤ 2 * ρ ^ 2 := by
+    rw [abs_mul, abs_of_nonneg hν.1]
+    exact mul_le_mul hν.2 (abs_le.mpr (by constructor <;> linarith [w.diagonal_le]))
+      (abs_nonneg _) zero_le_two
+  have h2 : |(1 - ν) * (F 0 + 2 * F 1)| ≤ ρ ^ 2 + μ := by
+    rw [abs_mul]
+    refine (mul_le_of_le_one_left (abs_nonneg _) ?_).trans ?_
+    · exact abs_le.mpr ⟨by linarith [hν.2], by linarith [hν.1]⟩
+    · exact abs_le.mpr ⟨by linarith, by linarith [sq_nonneg ρ]⟩
+  have hc : |F 0 + 2 * (1 - ν) * F 1 - ν| ≤ 3 * ρ ^ 2 + μ := by
+    rw [show F 0 + 2 * (1 - ν) * F 1 - ν =
+      ν * (F 0 - 1) + (1 - ν) * (F 0 + 2 * F 1) by ring]
+    exact (abs_add_le _ _).trans (by linarith only [h1, h2])
   have he (i : ZMod N) :
       ∑ j, a i * a j * (⟪h i x, h j x⟫_ℂ).re =
         (F 0 + 2 * (1 - ν) * F 1) * a i ^ 2 + ∑ j, a i * a j * distant h x i j := by
@@ -117,7 +126,9 @@ theorem Moments.wave_lower [FiniteDimensional ℂ E] (w : Moments h x 1 μ F)
     ring
   rw [wave_norm_sq]
   simp only [he, sum_add_distrib, ← mul_sum]
-  have h := p.distant_lower a
-  linarith only [h, mul_le_mul_of_nonneg_right hc m.pos.le]
+  rw [add_sub_right_comm, ← sub_mul]
+  refine (abs_add_le _ _).trans ?_
+  rw [abs_mul, abs_of_pos m.pos]
+  linarith only [p.distant_bound a, mul_le_mul_of_nonneg_right hc m.pos.le]
 
 end ProjectionGeometry.SpinWave

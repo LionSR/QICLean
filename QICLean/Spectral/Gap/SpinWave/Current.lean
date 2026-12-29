@@ -41,9 +41,12 @@ private theorem twoSteps_symm {i j : ZMod N} : i ∈ twoSteps j ↔ j ∈ twoSte
     fun ⟨m, hm, hj⟩ ↦ ⟨m, neighbors_symm.mp hj, neighbors_symm.mp hm⟩⟩
 
 omit [NeZero N] in
-private theorem twoSteps_card (i : ZMod N) : (twoSteps i).card ≤ 9 :=
-  (card_biUnion_le_card_mul (neighbors i) neighbors 3 (fun _ _ ↦ card_le_three)).trans
-    (Nat.mul_le_mul_right 3 (show (neighbors i).card ≤ 3 from card_le_three))
+private theorem twoSteps_card (i : ZMod N) : (twoSteps i).card ≤ 5 := by
+  refine (card_le_card (t := {i, i - 1, i + 1, i - 1 - 1, i + 1 + 1}) ?_).trans card_le_five
+  intro j hj
+  obtain ⟨m, hm, hj⟩ := mem_biUnion.mp hj
+  simp only [neighbors, mem_insert, mem_singleton] at hm hj ⊢
+  grind
 
 omit [NeZero N] in
 private theorem separated {i j v : ZMod N} (hij : j ∉ twoSteps i) (hv : v ∈ neighbors i) :
@@ -125,13 +128,13 @@ private theorem near_pair {u v : E} (hu : ‖u‖ ≤ ρ) (hv : ‖v‖ ≤ ρ) 
 /-- A Bessel bound for the error on any choice of one oriented edge per site. -/
 theorem ApproximateMode.current_bound (p : ApproximateMode h x ρ)
     (v : ZMod N → ZMod N) (hv : ∀ i, v i = i - 1 ∨ v i = i + 1) (a : ZMod N → ℝ) :
-    ‖wave a (fun i ↦ edgeError h x i (v i))‖ ^ 2 ≤ 12 * ρ ^ 2 * ∑ i, a i ^ 2 := by
-  let q (i j : ZMod N) := if j ∈ twoSteps i then ρ ^ 2 else
+    ‖wave a (fun i ↦ edgeError h x i (v i))‖ ^ 2 ≤ 65 * ρ ^ 2 * ∑ i, a i ^ 2 := by
+  let q (i j : ZMod N) := if j ∈ twoSteps i then (7 * ρ / 2) ^ 2 else
     2 * distant h x (v i) j + distant h x i j
-  have hq (i : ZMod N) : ∑ j, q i j ≤ 12 * ρ ^ 2 := by
-    have hc : ((twoSteps i).card : ℝ) ≤ 9 := by exact_mod_cast twoSteps_card i
+  have hq (i : ZMod N) : ∑ j, q i j ≤ 65 * ρ ^ 2 := by
+    have hc : ((twoSteps i).card : ℝ) ≤ 5 := by exact_mod_cast twoSteps_card i
     calc
-      _ ≤ ∑ j, ((if j ∈ twoSteps i then ρ ^ 2 else 0) +
+      _ ≤ ∑ j, ((if j ∈ twoSteps i then (7 * ρ / 2) ^ 2 else 0) +
           (2 * distant h x (v i) j + distant h x i j)) := by
         refine sum_le_sum fun j _ ↦ ?_
         unfold q
@@ -142,9 +145,10 @@ theorem ApproximateMode.current_bound (p : ApproximateMode h x ρ)
       _ ≤ _ := by
         rw [sum_add_distrib, sum_add_distrib, ← sum_filter, filter_mem_eq_inter,
           univ_inter, sum_const, nsmul_eq_mul, ← mul_sum]
-        linarith only [mul_le_mul_of_nonneg_right hc (sq_nonneg ρ), p.distant_sum_le (v i),
+        linarith only [mul_le_mul_of_nonneg_right hc (sq_nonneg (7 * ρ / 2)),
+          sq_nonneg ρ, p.distant_sum_le (v i),
           p.distant_sum_le i]
-  have he (i : ZMod N) : ‖edgeError h x i (v i)‖ ≤ ρ := by
+  have he (i : ZMod N) : ‖edgeError h x i (v i)‖ ≤ 7 * ρ / 2 := by
     simpa only [edgeError, map_add, map_smul, Complex.ofReal_div, Complex.ofReal_one,
       Complex.ofReal_ofNat] using p.neighbor i (v i) (hv i)
   have hm (i : ZMod N) : v i ∈ neighbors i := by
@@ -153,7 +157,7 @@ theorem ApproximateMode.current_bound (p : ApproximateMode h x ρ)
   rw [wave_norm_sq]
   refine quadratic_sum_le_of_pair a _ q (fun i j ↦ ?_) hq
   by_cases hij : j ∈ twoSteps i
-  · rw [show q i j = ρ ^ 2 from ite_eq_left hij, show q j i = ρ ^ 2 from
+  · rw [show q i j = (7 * ρ / 2) ^ 2 from ite_eq_left hij, show q j i = (7 * ρ / 2) ^ 2 from
       ite_eq_left (twoSteps_symm.mp hij)]
     exact near_pair (he i) (he j) _ _
   rw [show q i j = _ from ite_eq_right hij,

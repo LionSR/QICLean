@@ -72,31 +72,17 @@ theorem Chain.local_action (p : Chain h) (hN : 3 ≤ N) (i : ZMod N)
   rw [sub_eq_iff_eq_add.mp hsum]
   abel
 
-/-- A family of bond excitations with an approximately tridiagonal action. -/
-structure ApproximateMode (h : ZMod N → E →ₗ[ℂ] E) (x : E) (ρ : ℝ) : Prop
-    extends Dilute h x ρ where
+/-- On this family, each oriented bond product is determined up to a small error. -/
+structure ApproximateMode (h : ZMod N → E →ₗ[ℂ] E) (x : E) (ε : ℝ) : Prop
+    extends Dilute h x ε where
   neighbor : ∀ i j : ZMod N, j = i - 1 ∨ j = i + 1 →
-    ‖h i (h j x) + (1 / 2 : ℂ) • h i x‖ ≤ ρ
-  laplacian : ∀ i : ZMod N,
-    ‖(∑ j, h j) (h i x) - (h i x - (1 / 2 : ℂ) • (h (i - 1) x + h (i + 1) x))‖ ≤ ρ
+    ‖h i (h j x) + (1 / 2 : ℂ) • h i x‖ ≤ 7 * ε / 2
 
-private theorem Dilute.mode {ρ B : ℝ} (p : Dilute h x ε) (hN : 3 ≤ N)
-    (hμ : 0 ≤ μ) (hρ : ε ≤ ρ) (hB : μ + 2 * B ≤ ρ)
-    (hx : (∑ j, h j) x = (μ : ℂ) • x)
-    (he : ∀ i j : ZMod N, j = i - 1 ∨ j = i + 1 → ‖h i x + (2 : ℂ) • h i (h j x)‖ ≤ B) :
-    ApproximateMode h x ρ := by
-  have hε := p.error_nonneg
-  have he' (i j : ZMod N) (hj : j = i - 1 ∨ j = i + 1) :
-      ‖h i (h j x) + (1 / 2 : ℂ) • h i x‖ ≤ B / 2 := by
-    rw [show h i (h j x) + (1 / 2 : ℂ) • h i x =
-      (1 / 2 : ℂ) • (h i x + (2 : ℂ) • h i (h j x)) by module, norm_smul]
-    norm_num
-    linarith only [he i j hj]
-  refine ⟨⟨p.toChain, hε.trans hρ, p.norm_le, fun i ↦ ?_,
-    fun i ↦ (p.distant_sum_le i).trans (pow_le_pow_left₀ hε hρ 2),
-    fun i ↦ (p.defect i).trans hρ⟩,
-    fun i j hj ↦ (he' i j hj).trans (by linarith), fun i ↦ ?_⟩
-  · exact (sub_le_sub_left (pow_le_pow_left₀ hε hρ 2) 1).trans (p.norm_lower i)
+/-- The Hamiltonian acts approximately by the discrete Laplacian on the bond vectors. -/
+theorem ApproximateMode.laplacian (p : ApproximateMode h x ε) (hN : 3 ≤ N)
+    (hμ : 0 ≤ μ) (hx : (∑ j, h j) x = (μ : ℂ) • x) (i : ZMod N) :
+    ‖(∑ j, h j) (h i x) - (h i x - (1 / 2 : ℂ) • (h (i - 1) x + h (i + 1) x))‖ ≤
+      μ + 14 * ε := by
   let d (i j : ZMod N) := h i (h j x) + (1 / 2 : ℂ) • h i x
   rw [p.local_action hN i hx, show
     (μ : ℂ) • h i x + (h (i - 1) (h i x) - h i (h (i - 1) x)) +
@@ -109,33 +95,36 @@ private theorem Dilute.mode {ρ B : ℝ} (p : Dilute h x ε) (hN : 3 ≤ N)
   · rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hμ]
     exact mul_le_of_le_one_right hμ (p.norm_le _)
   · unfold d
-    linarith only [hB, he' (i - 1) i (.inr (sub_add_cancel _ _).symm),
-      he' i (i - 1) (.inl rfl), he' (i + 1) i (.inl (add_sub_cancel_right _ _).symm),
-      he' i (i + 1) (.inr rfl)]
+    linarith only [p.neighbor (i - 1) i (.inr (sub_add_cancel _ _).symm),
+      p.neighbor i (i - 1) (.inl rfl), p.neighbor (i + 1) i (.inl (add_sub_cancel_right _ _).symm),
+      p.neighbor i (i + 1) (.inr rfl)]
 
 /-- A nearly critical family with a low-energy vector and stationary
 edge errors carries approximate spin-wave modes. -/
 theorem Moments.approximateMode [FiniteDimensional ℂ E] (w : Moments h x 1 μ F)
     (hs : ∀ i d, ‖h i x + (2 : ℂ) • h i (h (i + d) x)‖ =
       ‖h 0 x + (2 : ℂ) • h 0 (h d x)‖)
-    (hk : 2 ≤ k) (hN : 2 * k ≤ N) (hμ : 0 ≤ μ) {η ρ : ℝ} (hη : μ ≤ η)
-    (hε : η ≤ ε) (hsmall : 8 * η ≤ threshold k)
-    (herr : 65536 * η ≤ threshold k * ε ^ 2) (hρ : 15 * ε ≤ ρ)
+    (hk : 2 ≤ k) (hN : 2 * k ≤ N) (hμ : 0 ≤ μ) {η : ℝ} (hη : μ ≤ η)
+    (hε : 0 ≤ ε) (hsmall : 8 * η ≤ threshold k)
+    (herr : 65536 * η ≤ threshold k * ε ^ 2)
     (gap : ∀ s y, (threshold k - η) * (⟪cyclicWindowSum h k s y, y⟫_ℂ).re ≤
       (⟪cyclicWindowSum h k s y, cyclicWindowSum h k s y⟫_ℂ).re) :
-    ApproximateMode h x ρ := by
-  have hε0 := (hμ.trans hη).trans hε
-  obtain ⟨p, q, hq⟩ := w.endpoint hk hN hμ hη hε0 hsmall herr gap
-  obtain ⟨_, r, hr⟩ := w.reflect.endpoint hk hN hμ hη hε0 hsmall herr (by
+    ApproximateMode h x ε := by
+  obtain ⟨p, q, hq⟩ := w.endpoint hk hN hμ hη hε hsmall herr gap
+  obtain ⟨_, r, hr⟩ := w.reflect.endpoint hk hN hμ hη hε hsmall herr (by
     intro s y
     rw [reflected_window]
     exact gap _ _)
   rw [hs q 1] at hq
   rw [neg_add, hs (-r) (-1)] at hr
-  refine p.mode (B := 7 * ε) (by omega) hμ (by linarith)
-    (by linarith only [hη, hε, hρ]) w.eigen (fun i j hj ↦ ?_)
-  rcases hj with rfl | rfl
-  · rwa [sub_eq_add_neg, hs i (-1)]
-  rwa [hs i 1]
+  refine ⟨p, fun i j hj ↦ ?_⟩
+  have he : ‖h i x + (2 : ℂ) • h i (h j x)‖ ≤ 7 * ε := by
+    rcases hj with rfl | rfl
+    · rwa [sub_eq_add_neg, hs i (-1)]
+    rwa [hs i 1]
+  rw [show h i (h j x) + (1 / 2 : ℂ) • h i x =
+    (1 / 2 : ℂ) • (h i x + (2 : ℂ) • h i (h j x)) by module, norm_smul]
+  norm_num
+  linarith only [he]
 
 end ProjectionGeometry.SpinWave

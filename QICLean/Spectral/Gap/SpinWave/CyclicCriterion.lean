@@ -142,31 +142,19 @@ an eigenvalue on the original space. -/
 theorem Chain.stationary_realization (p : Chain h) {k : ℕ} {γ μ : ℝ}
     (gap : ∀ s v, γ * (⟪cyclicWindowSum h k s v, v⟫_ℂ).re ≤
       (⟪cyclicWindowSum h k s v, cyclicWindowSum h k s v⟫_ℂ).re)
-    {v : E} (hμ : 0 < μ) (hv : v ≠ 0) (he : (∑ i, h i) v = (μ : ℂ) • v) :
+    {u : E} (hu : (∑ i, h i) u = (μ : ℂ) • u) (h1 : (⟪(∑ i, h i) u, u⟫_ℂ).re = 1) :
     ∃ g : ZMod N → PiLp 2 (fun _ : ZMod N ↦ E) →ₗ[ℂ] PiLp 2 (fun _ : ZMod N ↦ E), ∃ x F,
       Moments g x 1 μ F ∧
       (∀ i d, ‖g i x + (2 : ℂ) • g i (g (i + d) x)‖ =
         ‖g 0 x + (2 : ℂ) • g 0 (g d x)‖) ∧
       (∀ s y, γ * (⟪cyclicWindowSum g k s y, y⟫_ℂ).re ≤
         (⟪cyclicWindowSum g k s y, cyclicWindowSum g k s y⟫_ℂ).re) ∧
+      (∀ i s, g i x s = h (s + i) u) ∧ (∀ y s, (∑ i, g i) y s = (∑ i, h i) (y s)) ∧
       ∀ z : ℂ, Module.End.HasEigenvalue (∑ i, g i) z → Module.End.HasEigenvalue (∑ i, h i) z := by
-  let e := (⟪(∑ i, h i) v, v⟫_ℂ).re
-  have he0 : 0 < e := re_inner_pos_of_apply_eq_smul hμ hv he
-  let a := (Real.sqrt e)⁻¹
-  let u := (a : ℂ) • v
-  have hu : (∑ i, h i) u = (μ : ℂ) • u := by
-    unfold u
-    rw [map_smul, he, smul_comm]
-  have h1 : (⟪(∑ i, h i) u, u⟫_ℂ).re = 1 := by
-    unfold u
-    rw [map_smul, inner_smul_left, inner_smul_right, Complex.conj_ofReal, Complex.re_ofReal_mul,
-      Complex.re_ofReal_mul]
-    change a * (a * e) = 1
-    unfold a
-    rw [← mul_assoc, ← sq, inv_pow, Real.sq_sqrt he0.le, inv_mul_cancel₀ he0.ne']
   have hw := p.moments hu
   rw [h1] at hw
-  refine ⟨shifts h, _, _, hw, ?_, shifts_gap gap, fun z hz ↦ ?_⟩
+  refine ⟨shifts h, _, _, hw, ?_, shifts_gap gap, fun _ _ ↦ rfl,
+    shifts_total h, fun z hz ↦ ?_⟩
   · intro i d
     apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
     simp only [PiLp.norm_sq_eq_of_L2, PiLp.add_apply, PiLp.smul_apply, shifts_apply,

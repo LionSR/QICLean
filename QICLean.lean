@@ -537,6 +537,7 @@ public import QICLean.Analysis.Real.ComplexSqrt
 public import QICLean.Analysis.Real.ConeBaseNorm
 public import QICLean.Analysis.Real.ConeBaseNormContraction
 public import QICLean.Analysis.Real.ConeBaseNormSharpness
+public import QICLean.Analysis.Real.CycleHartley
 public import QICLean.Analysis.Real.CycleLaplacianFourier
 public import QICLean.Analysis.Real.Dirichlet
 public import QICLean.Analysis.Real.DistinguishabilityNorm
@@ -2408,6 +2409,7 @@ public import QICLean.Spectral.Gap.ScalarShiftSylvester
 public import QICLean.Spectral.Gap.SeparatedQuadraticForms
 public import QICLean.Spectral.Gap.SpinWave.AlternatingCycle
 public import QICLean.Spectral.Gap.SpinWave.AlternatingHole
+public import QICLean.Spectral.Gap.SpinWave.Autocorrelation
 public import QICLean.Spectral.Gap.SpinWave.Band
 public import QICLean.Spectral.Gap.SpinWave.Blocking
 public import QICLean.Spectral.Gap.SpinWave.Boundary
@@ -2428,6 +2430,7 @@ public import QICLean.Spectral.Gap.SpinWave.ModeResidual
 public import QICLean.Spectral.Gap.SpinWave.NestedWindows
 public import QICLean.Spectral.Gap.SpinWave.PathOverlap
 public import QICLean.Spectral.Gap.SpinWave.Prefix
+public import QICLean.Spectral.Gap.SpinWave.Response
 public import QICLean.Spectral.Gap.SpinWave.Stability
 public import QICLean.Spectral.Gap.SpinWave.WeightedTrial
 public import QICLean.Spectral.Gap.SpinWave.WindowMass
