@@ -159,9 +159,10 @@ inductive Grow (v : ℕ → V) : Finset V → ℝ → Prop
       Grow v S t → x ∈ S → y ∉ S → G.pair e = {x, y} → G.col x = G.col y →
       0 < G.weight e → Grow v (insert y S) (t + Real.pi / 4 * (G.weight e)⁻¹)
 
-/-- A forest reaching both endpoints of every edge across cut i. -/
+/-- A forest reaching both endpoints of every positive edge across cut i. -/
 def Covers (v : ℕ → V) (i : ℕ) (C : ℝ) : Prop :=
-  ∃ S : Finset V, G.Grow v S C ∧ ∀ e ∈ G.cut i, G.src e ∈ S ∧ G.dst e ∈ S
+  ∃ S : Finset V, G.Grow v S C ∧
+    ∀ e ∈ G.cut i, 0 < G.weight e → G.src e ∈ S ∧ G.dst e ∈ S
 
 variable {G} {v : ℕ → V} {S : Finset V} {t : ℝ} {x y w : V}
 
@@ -387,13 +388,15 @@ omit [Fintype E] in
 private theorem root_mem (hi : G.col (v i) = i) : v i ∈ G.roots v := by simp [roots, hi]
 
 private theorem Encodes.exchange {F : Op} (hf : G.Encodes v X Z (v (i + 1)) S F)
-    (hs : ∀ e ∈ G.cut (i + 1), G.src e ∈ S ∧ G.dst e ∈ S)
+    (hs : ∀ e ∈ G.cut (i + 1), 0 < G.weight e → G.src e ∈ S ∧ G.dst e ∈ S)
     (hx : G.col (v i) = i) (hy : G.col (v (i + 1)) = i + 1)
     {φ : Config Q → ℂ} (hφ : G.Ready v X Z φ) :
     G.cross v X Z (i + 1) *ᵥ (F *ᵥ φ) =
       G.capacity (i + 1) • (F *ᵥ (directedCoupling X Z (v i) (v (i + 1)) *ᵥ φ)) := by
   rw [cross, sum_mulVec, capacity, Finset.sum_smul]
   refine Finset.sum_congr rfl fun e he ↦ ?_
+  rcases (G.nonneg e).eq_or_lt with h | h
+  · rw [← h, zero_smul, zero_mulVec, zero_smul]
   obtain ⟨hx', hy'⟩ := (G.mem_cut).mp he
   have hn : v i ≠ v (i + 1) := by
     intro h
@@ -401,8 +404,8 @@ private theorem Encodes.exchange {F : Op} (hf : G.Encodes v X Z (v (i + 1)) S F)
     omega
   have hr := hφ.apply (supportedOperators_mono
     (Finset.singleton_subset_iff.mpr (root_mem hy)) (axis_mem X Z (v (i + 1)) (v (i + 1))))
-  rw [smul_mulVec, ← mulVec_mulVec, hf _ hφ _ (hs e he).2, hy',
-    hf _ hr _ (hs e he).1, Nat.succ.inj hx', directedCoupling, ← mulVec_mulVec]
+  rw [smul_mulVec, ← mulVec_mulVec, hf _ hφ _ (hs e he h).2, hy',
+    hf _ hr _ (hs e he h).1, Nat.succ.inj hx', directedCoupling, ← mulVec_mulVec]
   simp only [axis, hn, ↓reduceIte]
 
 
@@ -485,7 +488,6 @@ theorem simulate_sweep {τ C : ℕ → ℝ} {W : Op} (h : Sweep X Z v G.capacity
     rw [← mulVec_mulVec, ← mulVec_mulVec, he₁]
     exact he' _ hφ'
 
-
 open QuantumCircuit
 
 /-- A single product input with a local choice at v(a) and simultaneous
@@ -497,6 +499,17 @@ def Broadcast (G : LayeredGraph V E) (v : ℕ → V) (a b : ℕ) (t : ℝ) (r : 
       ∀ k ∈ Finset.Icc a b, ∃ s : ℝ, r k ≤ s ∧
         meanIn (placeAt (v k) Z) (U t *ᵥ productVector f) = s ∧
         meanIn (placeAt (v k) Z) (U t *ᵥ (placeAt (v a) X *ᵥ productVector f)) = -s
+
+/-- Leaving part of the available edge strengths unused preserves realizability. -/
+theorem Broadcast.mono {G' : LayeredGraph V E} {r : ℕ → ℝ}
+    (h : G.Broadcast v a b t r) (hp : ∀ e, G.pair e = G'.pair e)
+    (hw : ∀ e, G.weight e ≤ G'.weight e) : G'.Broadcast v a b t r := by
+  obtain ⟨ht, U, X, Z, f, hu, hF, hf, he⟩ := h
+  refine ⟨ht, U, X, Z, f, ⟨hu.start, hu.lip, hu.unitary, ?_⟩, hF, hf, he⟩
+  filter_upwards [hu.generator] with s hs hst
+  obtain ⟨H, ⟨A, rfl, ha⟩, hd⟩ := hs hst
+  refine ⟨_, ⟨A, rfl, fun e ↦ ?_⟩, hd⟩
+  exact ⟨(ha e).1, hp e ▸ (ha e).2.1, (ha e).2.2.trans (hw e)⟩
 
 variable {C : ℕ → ℝ} {M : ℝ}
 

@@ -54,7 +54,8 @@ is included. The resulting comparison holds even for very small signals.
     Starting with the distinguished sites, one may add a new site $y$ along
     an edge of strength $j>0$ from a site $x$ already included in the same
     column. Charge $\pi/(4j)$ for this step. A cover of cut $i$ of cost $C_i$
-    is such a sequence reaching all endpoints of $E_i$ at total cost $C_i$.
+    is such a sequence reaching the endpoints of all positive edges in
+    $E_i$ at total cost $C_i$.
     On qubits fix anticommuting Hermitian unitaries $X,Z$.
     A vector is ready if $\mathrm i Z_y X_y$ fixes it at all auxiliary
     sites $y$ (those other than the distinguished sites).
@@ -124,11 +125,13 @@ is included. The resulting comparison holds even for very small signals.
 
 \begin{theorem}[Broadcast under individual edge budgets]
     \label{thm:cooperative_broadcast}
-    \lean{ManyBody.WeakLink.LayeredGraph.broadcast_profile,
+    \lean{ManyBody.WeakLink.LayeredGraph.Broadcast.mono,
+        ManyBody.WeakLink.LayeredGraph.broadcast_profile,
         ManyBody.WeakLink.LayeredGraph.exists_dominating_broadcast,
         ManyBody.WeakLink.LayeredGraph.Broadcast.le, ManyBody.WeakLink.LayeredGraph.broadcast_one}
     \leanok
     \uses{def:cooperative_broadcast, def:weak_link_profile, def:weak_link_uniform}
+    Increasing any edge budget preserves a broadcast.
     Assume the hypotheses of Theorem~\ref{thm:cooperative_simulate} with
     $a\leq b$ and $J_i>0$ for $a<i\leq b$. Write $W_k,F_k$ for the capped
     sum and product up to $k$. For every $M\geq0$ there is a broadcast
@@ -157,3 +160,71 @@ The encoding and decoding times can dominate on poorly connected layers.
 The comparison gives no uniform multiplicative estimate in that case.
 The input carries a classical bit. Transferring an unknown state is a
 separate task.
+
+\section{Selecting a strip in a rectangular lattice}
+\label{sec:cooperative_grid}
+
+\begin{definition}[Rectangular grid]
+    \label{def:cooperative_grid}
+    \lean{ManyBody.WeakLink.Grid, ManyBody.WeakLink.Grid.Vertex, ManyBody.WeakLink.Grid.Edge,
+        ManyBody.WeakLink.Grid.graph, ManyBody.WeakLink.Grid.bottom, ManyBody.WeakLink.Grid.total,
+        ManyBody.WeakLink.Grid.climb, ManyBody.WeakLink.Grid.uniform, ManyBody.WeakLink.Grid.stripTime}
+    \leanok
+    \uses{def:cooperative_graph}
+    Take the rectangle $\{0,\ldots,n\}\times\{0,\ldots,d\}$ of the square
+    lattice. Write $h_{iy}$ for the strength from $(i-1,y)$ to $(i,y)$
+    and $r_{xj}$ for the strength from $(x,j)$ to $(x,j+1)$. Distinguish
+    $v_i=(i,0)$. For $0\leq k\leq d$ put
+    \begin{align*}
+        J_i(k)=\sum_{y=0}^k h_{iy},\qquad
+        L_x(k)=\frac{\pi}{4}\sum_{j=0}^{k-1}r_{xj}^{-1}.
+    \end{align*}
+    For uniform strengths $h,r>0$ put
+    $T_k=\pi n\big(1/(4(k+1)h)+k/r\big)$.
+\end{definition}
+
+\begin{theorem}[Transmission along a strip]
+    \label{thm:cooperative_grid}
+    \lean{ManyBody.WeakLink.Grid.capacity, ManyBody.WeakLink.Grid.broadcast_strip,
+        ManyBody.WeakLink.Grid.broadcast_uniform}
+    \leanok
+    \uses{def:cooperative_grid, def:cooperative_broadcast}
+    The total strength at cut $1\leq i\leq n$ is $J_i(d)$.
+    Fix $k\leq d$ with $J_i(k)>0$ for every such $i$ and $r_{xj}>0$
+    for every $x$ and $j<k$. A perfect broadcast from $v_0$ to all
+    distinguished sites is possible in time
+    \begin{align*}
+        \frac{\pi}{4}\sum_{i=1}^n J_i(k)^{-1}
+        +2\sum_{i=1}^n\big(L_{i-1}(k)+L_i(k)\big).
+    \end{align*}
+    For uniform strengths the time is $T_k$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cooperative_broadcast}
+    Each cut has one edge per row. Reduce horizontal budgets above row $k$
+    to zero. In the two columns at each cut, add sites from bottom to top,
+    stopping at row $k$. This covers every active horizontal edge. Apply
+    Theorem~\ref{thm:cooperative_broadcast} and sum the charges.
+\end{proof}
+
+\begin{corollary}[Speedup over a restricted aggregate strength]
+    \label{cor:cooperative_speedup}
+    \lean{ManyBody.WeakLink.Grid.stripTime_le, ManyBody.WeakLink.Grid.signal_speedup}
+    \leanok
+    \uses{def:cooperative_grid, def:weak_link_uniform}
+    Let $n>0$ and $h,r>0$. If $4k(k+1)h\leq r$, then
+    $(k+1)h T_k\leq\pi n/2$. For every $c>0$ and $t\geq0$ the normalized
+    signal under the aggregate budget $ch$ at each cut is at most
+    \begin{align*}
+        \frac{8\pi e\,c\,t}{(k+1)T_k}.
+    \end{align*}
+    In particular, every strategy using at most one horizontal edge at a
+    time per cut needs at least $(k+1)T_k/(8\pi e)$ for unit signal.
+    This restriction still permits arbitrary controls within columns.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{cor:weak_link_sum_inv, thm:cooperative_grid}
+    The condition bounds the second term of $T_k$ by the first.
+    Under the competing budget the reciprocal sum is $n/(ch)$, so
+    Corollary~\ref{cor:weak_link_sum_inv} gives the claim.
+\end{proof}
