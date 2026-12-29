@@ -67,7 +67,8 @@ private theorem norm_evolve {U : ℝ → Matrix n n ℂ} {t : ℝ}
     CStarRing.norm_mem_unitary_mul _ hu]
 
 omit [DecidableEq n] in
-private theorem deriv_evolve {U : ℝ → Matrix n n ℂ} {H : Matrix n n ℂ} {t : ℝ}
+/-- Differentiating an observable in the moving unitary frame. -/
+theorem deriv_evolve {U : ℝ → Matrix n n ℂ} {H : Matrix n n ℂ} {t : ℝ}
     (hH : H.IsHermitian) (hU : HasDerivAt U (Complex.I • (H * U t)) t) (A : Matrix n n ℂ) :
     HasDerivAt (evolve U A)
       (Complex.I • (H * evolve U A t - evolve U A t * H)) t := by

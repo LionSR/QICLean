@@ -1,0 +1,213 @@
+\chapter{Propagation with fast transverse dynamics}
+\label{ch:window_dynamics}
+
+Consider a spin lattice with strong couplings along columns and weak
+couplings between columns. Summing all the strengths across a cut charges
+even rows very far from a localized receiver. To bound the speed along
+the weak direction we follow a test observable moving inside a vertical
+window. An observable using a large fraction of the window receives a
+smaller weight. A maximum over these weighted tests then obeys a differential
+inequality.
+
+Two related techniques are the differential inequalities on a commutativity
+graph in~\cite{Wang2020Tightening} and the block estimates in the interaction
+picture in~\cite[Eq.~(2) and Lemma~S1]{Tran2021LightCone}. Here each test
+has its own moving frame. The commutator maximum allows a change of frame
+at any time.
+
+\section{A maximum over local tests}
+\label{sec:window_gauge}
+
+\begin{definition}[Windows and tests]
+    \label{def:window_test}
+    \lean{ManyBody.WeakLink.Window, ManyBody.WeakLink.Window.core,
+        ManyBody.WeakLink.Window.shell, ManyBody.WeakLink.Window.Test,
+        ManyBody.WeakLink.Window.choices, ManyBody.WeakLink.Window.values,
+        ManyBody.WeakLink.Window.gauge}
+    \leanok
+    \uses{def:sites_region_expectation}
+    Fix a finite nonempty family of windows with width $w\in\N$, $w>0$,
+    and penalty $\gamma\geq0$. Each window $i$ has a longitudinal position
+    $\ell_i\in\R$ and a transverse coordinate $p_i\colon V\to\N$.
+    Its core is $C_i=\{p_i=0\}$ and its enlarged support is
+    $D_i=\{p_i\leq w\}$. Write $E_y$ for the conditional expectation
+    onto the complement of site $y$.
+    A test $(s,B)$ at $i$ has $0\leq s\leq w/2$, $B\in\mathcal A_{D_i}$,
+    $\lVert B\rVert\leq1$ and
+    \begin{align*}
+        \lVert B-E_yB\rVert \leq 2\exp(s-p_i(y))
+        \quad\text{for every }y.
+    \end{align*}
+    Define the gauge $N(A)$ as the supremum of the scores
+    $e^{\ell_i-\gamma s}\lVert[A,B]\rVert$ over all such choices.
+\end{definition}
+
+\begin{lemma}[Basic properties of the gauge]
+    \label{lem:window_core}
+    \lean{ManyBody.WeakLink.Window.test_core, ManyBody.WeakLink.Window.Test.le_gauge,
+        ManyBody.WeakLink.Window.core_le_gauge, ManyBody.WeakLink.Window.comm_le_gauge,
+        ManyBody.WeakLink.Window.gauge_nonneg, ManyBody.WeakLink.Window.gauge_lipschitz,
+        ManyBody.WeakLink.Window.gauge_initial}
+    \leanok
+    \uses{def:window_test}
+    The maximum exists, is nonnegative and depends Lipschitz continuously
+    on $A$. Every contraction on $C_i$ is admissible at $s=0$. Thus
+    \begin{align*}
+        e^{\ell_i}\lVert[A,B]\rVert\leq N(A)\lVert B\rVert
+        \qquad(B\in\mathcal A_{C_i}).
+    \end{align*}
+    If $A$ is supported off $D_i$ whenever $\ell_i>0$, then
+    $N(A)\leq2\lVert A\rVert$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:sites_region_expectation, lem:sites_supported_commute}
+    Each test set is closed in the product of a compact interval and
+    the closed unit ball. Each score is Lipschitz in $A$ with constant
+    $2e^{\ell_i}$. A core contraction is fixed by $E_y$ outside the core
+    and has error at most two elsewhere. For the final claim the tests
+    of positive position give zero, and the remaining weights are at most one.
+\end{proof}
+
+\begin{definition}[Covering cost]
+    \label{def:window_cover}
+    \lean{ManyBody.WeakLink.Window.Covered, ManyBody.WeakLink.Window.Spare}
+    \leanok
+    \uses{def:window_test}
+    A cover of $D$ of cost at most $c$ relative to $i$ is a set $S$ with
+    $D\subseteq\bigcup_{j\in S}C_j$ and
+    $\sum_{j\in S}e^{\ell_i-\ell_j}\leq c$.
+    The family has room to expand if every $D_i$ has such a cover relative
+    to $i$ with $2c<e^{\gamma w/2}$.
+\end{definition}
+
+\begin{lemma}[A maximizing test with room to expand]
+    \label{lem:window_cover}
+    \lean{ManyBody.WeakLink.Window.Covered.comm_le,
+        ManyBody.WeakLink.Window.Spare.maximizer}
+    \leanok
+    \uses{def:window_cover}
+    For a cover of $D$ of cost at most $c$ relative to $i$,
+    \begin{align*}
+        e^{\ell_i}\lVert[A,B]\rVert\leq2c\lVert B\rVert N(A)
+        \qquad(B\in\mathcal A_D).
+    \end{align*}
+    If the family has room to expand, $N(A)$ is attained with $s<w/2$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:window_core, thm:sites_region_expectation_localization,
+        thm:sites_region_expectation}
+    Averaging $A$ over $C_j$ changes it by at most $e^{-\ell_j}N(A)$,
+    by the unitary test bound. Average successively over the covering
+    cores. A conditional expectation preserves the absence of a site,
+    as seen by commuting with single-site operators there. The final
+    operator therefore commutes with $B$. Telescoping the contractive
+    maps gives the sum of their errors on $A$, proving the bound even
+    for overlapping cores. At $s=w/2$ this bounds the score by
+    $2c e^{-\gamma w/2}N(A)$. For $N(A)>0$ this is strictly too small,
+    and for $N(A)=0$ the zero test suffices.
+\end{proof}
+
+\section{Separating transverse and longitudinal motion}
+\label{sec:window_motion}
+
+\begin{definition}[Rates within and between windows]
+    \label{def:window_rates}
+    \lean{ManyBody.WeakLink.Window.errorAt, ManyBody.WeakLink.Window.LocalRate,
+        ManyBody.WeakLink.Window.Budget}
+    \leanok
+    \uses{def:window_test}
+    An internal generator $K$ at $i$ has local rate $R$ if for every
+    site $y$, observable $B$ and $\delta\geq0$
+    the following implication holds. If $\lVert B-E_zB\rVert\leq\delta$
+    for all $z$ with $p_i(z)\geq p_i(y)-1$, then
+    \begin{align*}
+        \lVert E_y[K,B]-[K,E_y B]\rVert\leq R\delta .
+    \end{align*}
+    A Hermitian generator $H$ has budgets $(R,L)$ if for each $i$ one
+    can choose a Hermitian $K\in\mathcal A_{D_i}$ with local rate $R$
+    and, for every test $(s,B)$ at $i$ and every $A$,
+    \begin{align*}
+        e^{\ell_i}\lVert[A,[H-K,B]]\rVert \leq L N(A).
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Checking the rates on local terms]
+    \label{lem:window_rates}
+    \lean{ManyBody.WeakLink.Window.LocalRate.of_sum, ManyBody.WeakLink.Window.Test.external_le}
+    \leanok
+    \uses{def:window_rates, def:window_cover}
+    For $K=\sum_e K_e$ with supports $S_e$ of $p_i$-diameter at most one,
+    it suffices for the local rate that
+    \begin{align*}
+        \sum_{e\colon y\in S_e}4|S_e|\lVert K_e\rVert\leq R
+        \quad\text{at every site }y .
+    \end{align*}
+    Write $H-K=M+Y+Z$ with $M$ supported off $D_i$, $Y$ supported on
+    $D\supseteq D_i$ and $Z$ supported on $S\subseteq D$ where $p_i\geq w$.
+    Given a cover of $D$ of cost at most $c\geq0$ relative to $i$, the
+    external bound holds as soon as
+    \begin{align*}
+        L\geq4c\big(\lVert Y\rVert+2|S|e^{-w/2}\lVert Z\rVert\big).
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:window_cover, thm:sites_region_expectation}
+    Terms missing $y$ cancel by the bimodule property of $E_y$.
+    For the other terms average $B$ over the sites in $S_e$. The result
+    commutes with $K_e$, is fixed by $E_y$, and has distance at most
+    $|S_e|\delta$ from both $B$ and $E_y B$. This gives the first bound.
+    For the second, $[M,B]=0$ and averaging over $S$ costs at most
+    $2|S|e^{-w/2}$. Use the covering estimate on $[Y+Z,B]$.
+\end{proof}
+
+\begin{theorem}[Propagation with a moving test]
+    \label{thm:window_dynamics}
+    \lean{ManyBody.WeakLink.deriv_evolve, ManyBody.WeakLink.Window.gauge_le,
+        ManyBody.WeakLink.Window.comm_le, ManyBody.WeakLink.Window.control_comm_le}
+    \leanok
+    \uses{def:window_rates, def:window_cover, def:weak_link_schedule}
+    Assume the family has room to expand and $R>0$. Let $A$ be absolutely
+    continuous on $[0,t]$ with $A'=\mathrm i[H,A]$ almost everywhere for
+    instantaneous generators of budgets $(R,L)$. Then
+    \begin{align*}
+        N(A(t))\leq e^{(3\gamma R+L)t}N(A(0)).
+    \end{align*}
+    If $A(0)$ is supported off all $D_j$ of positive position and
+    $B\in\mathcal A_{C_i}$, then
+    \begin{align*}
+        \lVert[A(t),B]\rVert
+        \leq 2\lVert A(0)\rVert\lVert B\rVert e^{(3\gamma R+L)t-\ell_i}.
+    \end{align*}
+    In particular this holds for $A(t)=U(t)A(0)U(t)^\dagger$ with a
+    control obeying these budgets.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:window_cover, lem:window_core, thm:sites_region_expectation}
+    Write $m(x)=N(A(x))$. It is absolutely continuous. At a point $x$
+    of differentiability where the equation holds, take a maximizing
+    test $(s,B)$ at $i$ with $s<w/2$ and freeze $H,K$ at that point.
+    Rotate $B$ backwards by $K$ for time $u>0$, projecting onto
+    $\mathcal A_{D_i}$, to obtain $B_u$. The projection is contractive
+    and preserves the derivative $-\mathrm i[K,B]$ at zero.
+    Put $\delta_y=2e^{s-p_i(y)}$. In the frame rotating with $K$ the
+    derivative of $B_u-E_y B_u$ at zero has norm
+    \begin{align*}
+        \lVert E_y[K,B]-[K,E_y B]\rVert\leq eR\delta_y<3R\delta_y .
+    \end{align*}
+    Hence its norm at small $u$ is at most
+    $\delta_y(1+3Ru)\leq\delta_y e^{3Ru}$. There are finitely many sites,
+    so $(s+3Ru,B_u)$ is admissible for all sufficiently small $u$.
+
+    Compare $[A(x-u),B_u]$ to the backward rotation of $[A(x),B]$
+    under $H$. The difference vanishes at zero and its derivative is
+    $\mathrm i[A(x),[H-K,B]]$. The triangle inequality therefore gives
+    \begin{align*}
+        m(x)-e^{3\gamma Ru}m(x-u)
+        &\leq u e^{\ell_i-\gamma s}\lVert[A(x),[H-K,B]]\rVert+o(u)\\
+        &\leq u Lm(x)+o(u).
+    \end{align*}
+    Divide by $u$ and send $u$ to zero from above.
+    This proves $m'\leq(3\gamma R+L)m$ almost everywhere.
+    Integrate with the exponential factor and use Lemma~\ref{lem:window_core}.
+    For a control the observable equation follows by the product rule.
+\end{proof}
