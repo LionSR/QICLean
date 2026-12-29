@@ -216,10 +216,10 @@ private theorem site_comm (y z : V) (Z : QubitOp) :
     (placeAt_mem_supportedOperators _ _) (placeAt_mem_supportedOperators _ _)
     (Finset.disjoint_singleton.mpr h)
 
-private theorem Acts.window (f : Frame X Z) (hr : 0 < r)
-    (h : ∀ i φ, Initialized x X Z φ →
-      placeAt (u i) Z *ᵥ (W *ᵥ φ) = W *ᵥ (placeAt x Z *ᵥ φ)) (b : ι → Bool) :
-    Acts W x X Z ((field u Z r b).hermitianUnitaryPath (Real.pi / r))
+private theorem field_induction (f : Frame X Z) (hr : 0 < r) (R : Op → ℂ → Prop)
+    (h1 : R 1 1) (hm : ∀ {A B : Op} {p q}, R A p → R B q → R (A * B) (p * q))
+    (h : ∀ i, R (Complex.I • placeAt (u i) Z) (-1)) (b : ι → Bool) :
+    R ((field u Z r b).hermitianUnitaryPath (Real.pi / r))
       (∏ i, if b i then -1 else 1) := by
   classical
   rw [field, ← Finset.prod_filter (f := fun _ ↦ (-1 : ℂ)) (fun i ↦ b i = true)]
@@ -228,7 +228,7 @@ private theorem Acts.window (f : Frame X Z) (hr : 0 < r)
   | empty =>
     simp only [Finset.sum_empty, Finset.prod_empty, hermitianUnitaryPath, smul_zero,
       NormedSpace.exp_zero]
-    exact .one
+    exact h1
   | @insert i T hi ih =>
     have hc : Commute ((r / 2) • placeAt (X := Q) (u i) Z)
         (∑ j ∈ T, (r / 2) • placeAt (u j) Z) :=
@@ -241,22 +241,26 @@ private theorem Acts.window (f : Frame X Z) (hr : 0 < r)
     rw [Finset.sum_insert hi, Finset.prod_insert hi, hermitianUnitaryPath_add_of_commute _ _ hc,
       path_involution hs, involutionPulse, show r / 2 * (Real.pi / r) = Real.pi / 2 by
         field_simp, Real.cos_pi_div_two, Real.sin_pi_div_two, zero_smul, one_smul, zero_add]
-    exact (Acts.site f (h i)).mul ih
+    exact hm (h i) ih
 
-private theorem Acts.phases (f : Frame X Z) (hr : 0 < r)
-    (h : ∀ i φ, Initialized x X Z φ →
-      placeAt (u i) Z *ᵥ (W *ᵥ φ) = W *ᵥ (placeAt x Z *ᵥ φ)) (b : Fin m × ι → Bool) :
-    Acts W x X Z (LayeredGraph.phases u Z r m b) (∏ i, if b i then -1 else 1) := by
+/-- Induction over the local phase factors of a sequence of windows.
+The same decomposition applies to a code subspace and to conjugation
+of any operator odd at the addressed sites. -/
+theorem phases_induction (f : Frame X Z) (hr : 0 < r) (R : Op → ℂ → Prop)
+    (h1 : R 1 1) (hm : ∀ {A B : Op} {p q}, R A p → R B q → R (A * B) (p * q))
+    (h : ∀ i, R (Complex.I • placeAt (u i) Z) (-1))
+    (b : Fin m × ι → Bool) :
+    R (LayeredGraph.phases u Z r m b) (∏ i, if b i then -1 else 1) := by
   induction m with
   | zero =>
     rw [LayeredGraph.phases, Fintype.prod_prod_type, Fin.prod_univ_zero]
-    exact .one
+    exact h1
   | succ m ih =>
     rw [LayeredGraph.phases, Fintype.prod_prod_type, Fin.prod_univ_succ, mul_comm
       (∏ i, if b (0,i) then (-1 : ℂ) else 1)]
     have ht := ih (fun i ↦ b (i.1.succ, i.2))
     rw [Fintype.prod_prod_type] at ht
-    exact ht.mul (Acts.window f hr h (fun i ↦ b (0,i)))
+    exact hm ht (field_induction f hr R h1 hm h (fun i ↦ b (0,i)))
 
 /-- **Exact parity in one local mean.** A single fixed product input
 and known schedule work for every number of windows and every string.
@@ -281,7 +285,8 @@ theorem Fanout.parity_echo (h : G.Fanout x S t) (hs : ∀ i, u i ∈ S)
     exact (hi y hy).1
   have hw : Wᴴ * W = 1 := Unitary.star_mul_self_of_mem hW.unitary
   refine ⟨W, g, hW, hg, fun m ↦ ⟨program_echo hW hu he hr f m, fun b ↦ ?_⟩⟩
-  obtain ⟨ψ, _, he', hm'⟩ := Acts.phases f hr (fun i φ hφ ↦ hc φ hφ _ (hs i)) b _ hφ
+  obtain ⟨ψ, _, he', hm'⟩ := phases_induction f hr (Acts W x X Z) Acts.one
+    (fun h g ↦ h.mul g) (fun i ↦ Acts.site f fun φ hφ ↦ hc φ hφ _ (hs i)) b _ hφ
   rw [echo, ← mulVec_mulVec, ← mulVec_mulVec, he', mulVec_mulVec, hw, one_mulVec, hm', hm,
     mul_one]
 

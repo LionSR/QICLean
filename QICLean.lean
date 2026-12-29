@@ -1359,6 +1359,7 @@ public import QICLean.Circuit.Protocol.ZeroRegister.Projection
 public import QICLean.Circuit.Protocol.ZeroRegister.Reflection
 public import QICLean.Circuit.Protocol.ZeroRegister.Selected
 public import QICLean.Circuit.Simulation.LocalQueries
+public import QICLean.Circuit.Simulation.PrecisionQueries
 public import QICLean.Circuit.Simulation.TruncatedProductFormula
 public import QICLean.Entropy.Classical.CappedBinaryEntropy
 public import QICLean.Entropy.Classical.MutualInformation

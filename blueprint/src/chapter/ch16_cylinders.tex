@@ -588,6 +588,23 @@ measure just one site.
     other row.
 \end{proof}
 
+\begin{lemma}[The action of successive phase windows]
+    \label{lem:cylinder_phases}
+    \lean{ManyBody.WeakLink.LayeredGraph.phases_induction}
+    \leanok
+    \uses{def:cylinder_echo}
+    Suppose a relation $R$ on operators and scalars contains $(1,1)$
+    and $(\mathrm i Z_{u(i)},-1)$ for every $i$, and is closed under
+    componentwise multiplication. For $r>0$ it contains the product of
+    all $m$ phase windows paired with $\prod_{j,i}(-1)^{b_{ji}}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:weak_link_pulse_signal}
+    All fields commute. Exponentiation at time $\pi/r$ gives
+    $\mathrm i Z_{u(i)}$ for each active bit. Multiply within each
+    window and then over windows in time order.
+\end{proof}
+
 \begin{theorem}[A fixed product input reads the parity]
     \label{thm:cylinder_parity}
     \lean{ManyBody.WeakLink.LayeredGraph.exists_field_slice,
@@ -606,7 +623,7 @@ measure just one site.
     $\prod_{j,i}(-1)^{b_{ji}}$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:weak_link_inputs, thm:weak_link_schedule, lem:weak_link_pulse_signal,
+    \uses{lem:weak_link_inputs, thm:weak_link_schedule, lem:cylinder_phases,
         thm:cylinder_program}
     Charge each active field to its chosen edge. Each edge pays for at
     most two terms of norm $r/2$. The fields commute and each active term

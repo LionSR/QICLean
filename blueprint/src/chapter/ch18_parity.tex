@@ -726,3 +726,75 @@ dependence on either parameter. The full register may be much larger
 than the space-time region used by the hard program. In particular
 the cost stops increasing with $m$ up to constant factors even when
 each edge switches among many records in short intervals.
+
+\section{Precision and the weight of a local operator}
+\label{sec:query_precision}
+
+A large operator weight can matter even on a very short time interval.
+The following reduction keeps the same graph, budgets and duration.
+The input may depend on the prescribed program but is independent of
+all bits.
+
+\begin{lemma}[Reading a word as a parity]
+    \label{lem:query_word}
+    \lean{QuantumCircuit.local_parity_of_spreads, QuantumCircuit.local_windows_of_spreads}
+    \leanok
+    \uses{def:operator_word, def:parity_local}
+    Suppose a word spreads from $x$ to $S$ with coefficient at least
+    $a$ by time $t$.
+    \begin{enumerate}
+        \item With one bit per site, a qubit mean at time $t$ equals
+        $b\chi_I$ for some $b\geq a$ and $I\supseteq S\setminus\{x\}$.
+        \item If each site of $S$ has an incident edge of strength at
+        least $r>0$, then for $T\geq t+k\pi/r$ a qubit mean at time $T$
+        equals $b$ times parity on all $k$ records at every site of $S$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:operator_round, thm:cylinder_program, lem:cylinder_phases,
+        thm:cylinder_parity}
+    Let $P$ be the word on $D\supseteq S\cup\{x\}$ and $W$ the propagator.
+    Use $\rho=(1+P)/\dim\mathcal H$. This is a density since $P=P^*$,
+    $P^2=1$ and $P$ is traceless. The output $Z_x$ is traceless too,
+    hence only $P$ contributes to the mean.
+    For the first assertion take $I=D\setminus\{x\}$. For each
+    $y\in I$ with bit one, conjugate the whole schedule by $X_y$.
+    Edge terms continue to depend only on their endpoint bits.
+    This leaves $Z_x$ fixed and sends $P$ to $-P$, so the claim follows
+    by cyclicity of trace. For the second assertion, precede $W$ by
+    the $k$ phase windows in the interchanged frame. Each active factor
+    $\mathrm i X_y$ conjugates $P$ to $-P$. Pad with an idle interval.
+\end{proof}
+
+\begin{theorem}[Queries required to resolve a word]
+    \label{thm:query_precision}
+    \lean{QuantumCircuit.QueryUpperBound.scaled_parity,
+        QuantumCircuit.simulationCost_spreads, QuantumCircuit.simulationCost_windows,
+        QuantumCircuit.simulationCost_square}
+    \leanok
+    \uses{def:query_scale, def:operator_word, def:operator_square}
+    At absolute error $0\leq\delta<a$, the first case gives
+    $2Q^*+1\geq |S|$ for $m\geq1$. The second gives $2Q^*\geq k|S|$
+    for $k\leq m$. In particular, suppose the graph contains a
+    square of side $L=2^\ell d$, $d\geq1$, with edge strength at least
+    $j>0$ and output at one corner. For $0<p\leq1$ and $m\geq1$,
+    \begin{align*}
+        jT &\geq \pi\big(dp+(d-1)/2\big), &
+        \delta &< (p/4)^{2L^2/d}
+        \quad\Longrightarrow\quad 2Q^*+1\geq L^2 .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:query_word, thm:parity_count, lem:query_attained, thm:operator_square}
+    Embed the used records in the full register. Dividing the readout
+    by $b$ gives error below one for parity. The worst-case degree
+    bound applies with unrestricted readout norm. For the last assertion
+    insert the word of Theorem~\ref{thm:operator_square}.
+\end{proof}
+
+At $d=1$ and $0<jT\leq\pi$, the threshold becomes
+$(jT/(4\pi))^{2L^2}$. At $p=1$ and $d$ of order $jT$, the negative
+logarithm of the threshold is of order $L^2/(jT)$. The input
+$\rho$ may contain global correlations. These results concern bit
+queries for additive error in the mean, with no cost for known
+operations or specifying the input.
