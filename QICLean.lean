@@ -1116,6 +1116,7 @@ public import QICLean.Channel.Wigner.RankPreservation
 public import QICLean.Channel.Wigner.RankPreserver
 public import QICLean.Channel.Wigner.Rigidity
 public import QICLean.Channel.Wigner.TwoPureStateCharpoly
+public import QICLean.Circuit.Algorithm.Parity
 public import QICLean.Circuit.Algorithm.PhaseAmplitude
 public import QICLean.Circuit.Algorithm.PhaseEstimation
 public import QICLean.Circuit.Algorithm.QFT

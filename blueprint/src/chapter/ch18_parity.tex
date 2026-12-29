@@ -1,0 +1,132 @@
+\chapter{Query bounds for local simulation}
+\label{ch:parity}
+
+\section{Parity with adaptive measurements}
+\label{sec:parity}
+
+Consider a circuit as in Definition~\ref{def:circuits_oracle}. A bit string
+$b\in\{0,1\}^I$ enters only through the oracle matrix. Write $N=|I|$.
+The parity lower bound of Farhi et al.~\cite{Farhi1998Parity} and
+Beals et al.~\cite{Beals2001Polynomials} follows by keeping track of the
+degree along each outcome path. We retain the path cost to treat variable
+stopping times as well.
+
+\begin{definition}[Boolean degree]
+    \label{def:parity_degree}
+    \lean{QuantumCircuit.Oracle.Degree, QuantumCircuit.Oracle.parity,
+        QuantumCircuit.Oracle.LinearEntries, QuantumCircuit.Oracle.xorPerm,
+        QuantumCircuit.Oracle.bitQuery}
+    \leanok
+    \uses{def:circuits_oracle}
+    A complex function of the bits has degree at most $d$ if it is a finite
+    sum of functions each depending on at most $d$ coordinates.
+    Put $\chi(b)=\prod_i(-1)^{b_i}$. We consider oracle matrices $U(b)$
+    with entries of degree at most one. In particular the bit oracle
+    is the permutation matrix of $(i,a)\mapsto(i,a\oplus b_i)$.
+\end{definition}
+
+\begin{theorem}[Degree and parity cancellation]
+    \label{thm:parity_cancel}
+    \lean{QuantumCircuit.Oracle.Degree.const, QuantumCircuit.Oracle.Degree.conj,
+        QuantumCircuit.Oracle.Degree.mul, QuantumCircuit.Oracle.Degree.sum,
+        QuantumCircuit.Oracle.Degree.prod, QuantumCircuit.Oracle.Degree.matrix_mul,
+        QuantumCircuit.Oracle.norm_parity, QuantumCircuit.Oracle.parity_mul_self,
+        QuantumCircuit.Oracle.Degree.sum_parity_eq_zero,
+        QuantumCircuit.Oracle.linearEntries_of_single_bit,
+        QuantumCircuit.Oracle.bitQuery_unitary, QuantumCircuit.Oracle.bitQuery_linear}
+    \leanok
+    \uses{def:parity_degree}
+    Constants have degree zero. Conjugation and sums preserve a common
+    upper bound on degree. Under products the bounds add, including
+    entrywise bounds under matrix multiplication. The bit oracle is unitary.
+    Each entry depends on at most one bit, which suffices for degree at most one.
+    One has $|\chi|=\chi^2=1$. If $f$ has degree less than $N$, then
+    $\sum_b\chi(b)f(b)=0$.
+\end{theorem}
+\begin{proof}\leanok
+    Multiply out, taking unions of the sets of coordinates.
+    The bit update is an involution and uses just the addressed bit.
+    For each summand of $f$, flipping a missing coordinate preserves
+    that summand and negates $\chi$~\cite[Eqs.~(16)--(18)]{Farhi1998Parity}.
+\end{proof}
+
+\begin{definition}[Branch readout and cost]
+    \label{def:parity_path}
+    \lean{QuantumCircuit.Circuit.branchQueries, QuantumCircuit.Circuit.branchMean,
+        QuantumCircuit.Circuit.readoutMean, QuantumCircuit.Circuit.expectedQueries}
+    \leanok
+    \uses{def:circuits_oracle, def:circuits_circuit, def:circuits_outcome}
+    On branch $p$ write $K_p$ for its Kraus operator, $q_p$ for the total
+    number of calls along the path, and $\pi_p$ for its probability on
+    input $\rho$. For readouts $A_p$ put
+    \begin{align*}
+        f_p &= \operatorname{tr}(K_p\rho K_p^\dagger A_p),&
+        F &= \sum_p f_p,&
+        \mathbb E[q] &= \sum_p \pi_p q_p.
+    \end{align*}
+    The expectation has its usual meaning for normalized states and
+    trace-preserving circuits. Every call in a parallel layer counts.
+\end{definition}
+
+\begin{theorem}[Degree on each branch]
+    \label{thm:parity_path}
+    \lean{QuantumCircuit.Circuit.branchQueries_le, QuantumCircuit.Circuit.degree_kraus,
+        QuantumCircuit.Circuit.sum_branchMean, QuantumCircuit.Circuit.norm_branchMean_le_prob,
+        QuantumCircuit.Circuit.degree_branchMean, QuantumCircuit.Circuit.branch_parity_eq_zero}
+    \leanok
+    \uses{def:parity_path, def:parity_degree}
+    With the circuit, input, readouts and ordinary gates fixed, each
+    entry of $K_p$ has degree at most $q_p$ and $f_p$ has degree at most
+    $2q_p$. Thus $\sum_b\chi(b)f_p(b)=0$ if $2q_p<N$.
+    One has $q_p\leq Q$, the circuit query count. For $\rho\geq0$ and
+    $\|A_p\|\leq1$ one has $|f_p|\leq\pi_p$. A common readout $A$
+    gives $F=\operatorname{tr}(\mathcal C(\rho)A)$ for the circuit map
+    $\mathcal C$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:parity_cancel, thm:uniform_husimi}
+    A layer entry is a product over the queried cells, ordinary cells
+    and unused sites. Its degree is at most the number of calls. Multiply
+    along the branch and apply Theorem~\ref{thm:parity_cancel} twice.
+    Taking the maximum over continuations gives the query count bound.
+    Apply $|\operatorname{tr}(DA)|\leq\operatorname{tr}(D)\|A\|$ with
+    $D=K_p\rho K_p^\dagger\geq0$. For a common readout sum under the trace.
+\end{proof}
+
+\begin{theorem}[Query count and expected cost]
+    \label{thm:parity_count}
+    \lean{QuantumCircuit.Circuit.parity_le_queryCount,
+        QuantumCircuit.Circuit.parity_le_queryCount_of_error,
+        QuantumCircuit.Circuit.parity_le_queryCount_of_map,
+        QuantumCircuit.Circuit.parity_cost, QuantumCircuit.Circuit.parity_le_expectedQueries}
+    \leanok
+    \uses{def:parity_path, def:parity_degree}
+    Average over uniform $b$. Under the same degree-one hypothesis,
+    $\mathbb E_b[\chi F]\ne0$ implies $2Q\geq N$. This applies in
+    particular if $|F(b)-\chi(b)|<1$ for every $b$, including for a
+    common readout. Now also suppose $\rho\geq0$ and $\|A_p\|\leq1$.
+    For any $w:\mathbb N\to[0,\infty)$ and $R\geq0$ with $w(q)\geq R$
+    whenever $2q\geq N$, one has
+    \begin{align*}
+        R\,\mathbb E_b\operatorname{Re}(\chi F)
+        &\leq \mathbb E_b\sum_p\pi_p w(q_p),\\
+        \lceil N/2\rceil\bigl(1-\mathbb E_b|F-\chi|\bigr)
+        &\leq \mathbb E_b\sum_p\pi_p q_p.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:parity_path}
+    The branches with $2q_p<N$ contribute zero to the correlation
+    separately. For the others $R\operatorname{Re}(\chi f_p)\leq
+    w(q_p)\pi_p$. Sum these inequalities. Take $w(q)=q$ and
+    $R=\lceil N/2\rceil$ and use
+    $\operatorname{Re}(\chi F)\geq1-|F-\chi|$.
+\end{proof}
+
+The indicator of $2q\geq N$ bounds the probability of using that many
+queries from below by the correlation. For an output sign correct with
+probability at least $2/3$, the expected cost under uniform inputs is
+at least $\lceil N/2\rceil/3$. Compare the linear uniform average bound
+and the randomized mixture in~\cite[Sec.~8]{Ambainis2001Average}.
+The argument permits arbitrary processing between calls. A query that
+returns many input bits together need not have degree-one entries.
