@@ -1252,6 +1252,7 @@ public import QICLean.Circuit.Model.LOCCRecurrence
 public import QICLean.Circuit.Model.Measurement
 public import QICLean.Circuit.Model.MessagePassing
 public import QICLean.Circuit.Model.MessageRecovery
+public import QICLean.Circuit.Model.NetworkChannels
 public import QICLean.Circuit.Model.NetworkCut
 public import QICLean.Circuit.Model.NetworkLOCC
 public import QICLean.Circuit.Model.NetworkOutputs

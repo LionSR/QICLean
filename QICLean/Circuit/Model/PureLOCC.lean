@@ -123,7 +123,8 @@ theorem linear (h : Implements x y) {D : B → Type} [∀ b, Fintype (D b)]
   rw [mulVec_sum, Finset.smul_sum]
   exact sum_congr rfl fun d _ ↦ by rw [mulVec_smul, hs, smul_comm]
 
-private theorem mul_tensor (K : Matrix Y.Label X.Label ℂ) (a : X.Ket) (b : Z.Ket) :
+/-- A matrix applied to the first factor acts on that vector alone. -/
+theorem mul_tensor (K : Matrix Y.Label X.Label ℂ) (a : X.Ket) (b : Z.Ket) :
     (K ⊗ₖ (1 : Matrix Z.Label Z.Label ℂ)).submatrix
         (Equiv.arrowProdEquivProdArrow V Y.basis Z.basis)
         (Equiv.arrowProdEquivProdArrow V X.basis Z.basis) *ᵥ tensor a b =

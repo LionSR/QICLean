@@ -56,48 +56,75 @@ private abbrev outside {v u : V} (h : v ≠ u) (A : Type) : Unique (v = u → A)
 
 variable [Fintype V]
 
+/-- An exact local instrument with its original outcome alphabet.
+Its action on the distinguished basis is specified without an
+unspecified branch rescaling. -/
+theorem localInstrument (u : V) [Fintype I] (K : I → Matrix B A ℂ)
+    (hK : Kraus.IsTP K) :
+    ∃ L : Layer (Geometry.sites V) KrausGate (site u A).basis (site u B).basis,
+      L.Forall KrausGate.ev KrausFamily.IsTP ∧ ∃ e : L.Index ≃ I, ∀ i a,
+        L.kraus KrausGate.ev i *ᵥ ket (pin u a) = ∑ b, K (e i) b a • ket (pin u b) := by
+  let k (v : V) : KrausFamily ((site u A).basis v) ((site u B).basis v) :=
+    ⟨v = u → I, fun a ↦ of fun y x ↦ if h : v = u then K (a h) (y h) (x h) else 1⟩
+  have hk (v : V) : (k v).IsTP := by
+    by_cases hv : v = u
+    · subst v
+      change Kraus.IsTP (fun a : u = u → I ↦ of fun (y : u = u → B) (x : u = u → A) ↦
+        if h : u = u then K (a h) (y h) (x h) else 1)
+      simp only [↓reduceDIte]
+      unfold Kraus.IsTP
+      rw [← (constant u I).sum_comp]
+      exact KrausFamily.IsTP.reindex (K := ⟨I, K⟩) hK (constant u A).symm (constant u B).symm
+    let _ := outside hv I
+    let _ : Unique ((site u B).basis v) := outside hv B
+    let _ : Unique ((site u A).basis v) := outside hv A
+    change (∑ a : v = u → I, ((k v).op a)ᴴ * (k v).op a) = 1
+    ext i j
+    rw [Fintype.sum_unique, Matrix.mul_apply, Fintype.sum_unique]
+    simp [k, hv, Matrix.one_apply, Subsingleton.elim i j]
+  let L : Layer (Geometry.sites V) KrausGate (site u A).basis (site u B).basis :=
+    Layer.ofOnsite k
+  let e : L.Index ≃ I :=
+    { toFun := fun i ↦ i.2 ⟨u, by simp [L, Layer.ofOnsite]⟩ rfl
+      invFun := fun i ↦ (fun b ↦ absurd b.property (Finset.notMem_empty _), fun _ _ ↦ i)
+      left_inv := by
+        intro i
+        refine Prod.ext (funext fun b ↦ absurd b.property (Finset.notMem_empty _)) ?_
+        funext v
+        obtain ⟨v, hv⟩ := v
+        apply funext
+        intro h
+        change v = u at h
+        subst v
+        rfl
+      right_inv := fun _ ↦ rfl }
+  refine ⟨L, Layer.forall_ofOnsite _ hk, e, ?_⟩
+  intro i a
+  funext d
+  rw [Layer.kraus_ofOnsite]
+  simp only [mulVec, dotProduct, ket, mul_ite, mul_one, mul_zero, sum_ite_eq', mem_univ,
+    ite_true, piKronecker_apply]
+  rw [prod_eq_single_of_mem u (mem_univ _)]
+  · have hd : d = pin u (d u rfl) := funext fun v ↦ funext fun p ↦ by subst v; rfl
+    have he (b : B) : d = pin u b ↔ b = d u rfl :=
+      ⟨fun p ↦ (congrFun (congrFun p u) rfl).symm, fun p ↦ p.symm ▸ hd⟩
+    simp only [Finset.sum_apply, Pi.smul_apply, ket, he, smul_eq_mul, mul_ite, mul_one, mul_zero,
+      sum_ite_eq', mem_univ, ite_true]
+    change (if h : u = u then K _ (d u h) a else 1) = _
+    rw [dite_eq_left rfl]
+    rfl
+  intro v _ hv
+  simp [k, hv]
+
 /-- Implement any finite local instrument on one site. -/
-theorem Implements.atSite (u : V) [Fintype I] [Nonempty I] (K : I → Matrix B A ℂ)
+theorem Implements.atSite (u : V) [Fintype I] (K : I → Matrix B A ℂ)
     (hK : Kraus.IsTP K) :
     Implements (fun a ↦ ket (pin u a))
       (fun i a ↦ ∑ b, K i b a • ket (pin u b)) := by
-  let g (v : V) (i : v = u → I) (a : A) (b : (site u B).basis v) : ℂ :=
-    if h : v = u then K (i h) (b h) a else 1
-  have hw (v : V) (a b : A) (h : pin u a v = pin u b v) (i : v = u → I) :
-      g v i a = g v i b := by
-    funext d
-    by_cases hv : v = u
-    · rw [(pin_eq _ _ _ _).mp h hv]
-    simp only [g, hv, ↓reduceDIte]
-  have ht (v : V) (a b : A) :
-      ∑ i, ∑ d, star (g v i a d) * g v i b d = if pin u a v = pin u b v then 1 else 0 := by
-    by_cases hv : v = u
-    · subst v
-      have hk := congrArg (fun M ↦ M a b) hK
-      simp only [Matrix.sum_apply, Matrix.mul_apply, conjTranspose_apply, Matrix.one_apply] at hk
-      rw [← (constant u I).sum_comp]
-      simp only [g, ↓reduceDIte, constant, Equiv.coe_fn_mk, pin_eq, forall_const]
-      rw [← hk]
-      apply sum_congr rfl
-      intro i _
-      exact ((constant u B).sum_comp (fun x ↦ star (K i (x rfl) a) * K i (x rfl) b)).symm
-    let _ := outside hv I
-    let _ : Unique ((site u B).basis v) := outside hv B
-    rw [Fintype.sum_unique, Fintype.sum_unique]
-    simp [g, hv, pin_eq]
-  have h := Implements.columns (Y := site u B) (O := fun v ↦ v = u → I) (pin u) g hw ht
-  apply h.mono
-  intro i
-  refine ⟨i u rfl, 1, fun a ↦ ?_⟩
-  rw [one_smul]
-  funext d
-  have hd : d = pin u (d u rfl) := funext fun v ↦ funext fun p ↦ by subst v; rfl
-  rw [prod_eq_single_of_mem u (mem_univ _)]
-  · have he (b : B) : d = pin u b ↔ b = d u rfl :=
-      ⟨fun p ↦ (congrFun (congrFun p u) rfl).symm, fun p ↦ p.symm ▸ hd⟩
-    simp [g, ket, he]
-  intro v _ hv
-  simp only [g, hv, ↓reduceDIte]
+  obtain ⟨L, hL, e, he⟩ := localInstrument u K hK
+  refine ⟨Circuit.ofLayer L, ⟨hL, fun _ ↦ trivial⟩, fun q ↦ ?_⟩
+  rw [Circuit.kraus_ofLayer]
+  exact ⟨_, 1, fun a ↦ by rw [one_smul]; exact he _ a⟩
 
 /-- A local isometry has a single Kraus operator. -/
 theorem Sends.isometry (u : V) (K : Matrix B A ℂ) (hK : K.IsIsometry) :

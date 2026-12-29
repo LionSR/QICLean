@@ -77,6 +77,37 @@ for Schmidt-number monotonicity and the overlap bound, and
 [Yue and Chitambar, equations (1) and (2)](https://arxiv.org/pdf/1808.10516)
 for the operational meaning of Schmidt number.
 
+## All channels in one direction
+
+Let $J(\Phi)$ denote the normalized Choi matrix of a map from
+an input at $s$ to an output at $t$. The exact network test is
+
+$$
+\Phi\text{ realizable on }kd
+\iff \Phi\text{ is a channel and }
+\operatorname{SN}(J(\Phi))\le M(k),\qquad k\ge k_0.
+$$
+
+[QuantumCircuit.PairNetwork.eventually_channels](../../QICLean/Circuit/Model/NetworkChannels.lean)
+quantifies over all finite input and output dimensions after choosing
+the threshold. The test covers rectangular channels. Realization
+requires one physical LOCC map on the encoded input and the original
+pairs, with equality on every matrix unit. This determines its action
+with an arbitrary reference.
+
+For the upper bound, read each local operator at the source with its
+input leg moved to the output. This converts the effective Kraus
+operator into a state coefficient matrix, still factoring through the
+open tensor. For the construction, reshape a decomposition of $J(\Phi)$
+into Kraus operators $K_i$ of rank at most $M(k)$. Write
+$K_i=U_i X_i$ with $U_i$ isometric and $X_i^*X_i=K_i^*K_i$.
+Apply the complete instrument $X_i$ at the source, transmit its
+output and apply $U_i$ at the receiver using the report. This is the
+single-link mechanism of [Namiki, Theorem and Table I](https://arxiv.org/pdf/1307.2727)
+with the full network transmission replacing the direct pair.
+The rank condition bounds the rank of each operator in a suitable
+decomposition. The number of outcomes may be arbitrarily large.
+
 ## The obstacle
 
 [Yu, Theorem 5 and Corollary 1](https://arxiv.org/pdf/2110.00905v1)

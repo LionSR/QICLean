@@ -215,6 +215,20 @@ end Coherent.Network
 
 namespace PairNetwork
 
+/-- The source input and all ordinary network halves, in site order. -/
+abbrev input (G : E → V × V) (d : E → ℕ+) (s : V) (n : ℕ+) :=
+  (site s (Fin n)).prod (systems G d)
+
+/-- An input basis vector with the normalized network resource. -/
+def encode (G : E → V × V) (d : E → ℕ+) (s : V) {n : ℕ+} (i : Fin n) :
+    (input G d s n).Ket :=
+  tensor (ket (pin s i)) (resource G d)
+
+/-- An exact coherent transfer of the full alphabet, including
+the shared pairs in the physical input. -/
+abbrev Transmits (G : E → V × V) (d : E → ℕ+) (s t : V) (m : ℕ+) : Prop :=
+  Sends (encode G d s (n := m)) (fun i ↦ ket (pin t i))
+
 /-- One joint computational word at the two terminals. -/
 def word (s t : V) {n : ℕ+} (i : Fin m) (j : Fin n) :=
   PureLOCC.pair (pin s i) (pin t j)
@@ -260,11 +274,11 @@ theorem send_half {n : ℕ+} {X : Bundle V} (x : Fin m × Fin n → ℂ)
   exact ho
 
 /-- Prepare a local pair and send one half of it. -/
-theorem create (T : Coherent.Routing G d src dst m) (hst : src ≠ dst) :
+theorem create (T : Transmits G d src dst m) :
     Sends (fun _ : Unit ↦ resource G d) (fun _ ↦ bell src dst m) := by
   have h : omegaVec m ⬝ᵥ star (omegaVec m) = 1 := by
     simpa only [omegaProj, trace_vecMulVec] using trace_omegaProj m.pos
-  have hg := send_half (m := m) (n := m) (omegaVec m) h _ (Coherent.Network.sends T hst)
+  have hg := send_half (m := m) (n := m) (omegaVec m) h _ T
   simpa only [Fintype.sum_prod_type, tensor_ket, omegaVec, ite_smul, zero_smul,
     sum_ite_eq, mem_univ, ite_true, one_div, bell, Fintype.card_fin, amp, word] using hg
 
@@ -338,10 +352,10 @@ def Creates (G : E → V × V) (d : E → ℕ+) (s t : V) (m : ℕ+) : Prop :=
     Φ (vecMulVec (resource G d) (star (resource G d))) =
       vecMulVec (bell s t m) (star (bell s t m))
 
-/-- A coherent schedule suffices for ordinary deterministic LOCC. -/
-theorem creates_of_routing (T : Coherent.Routing G d src dst m) (hst : src ≠ dst) :
+/-- Coherent transmission suffices for ordinary deterministic pair creation. -/
+theorem Transmits.creates (T : Transmits G d src dst m) :
     Creates G d src dst m := by
-  obtain ⟨Φ, hΦ, he⟩ := (create T hst).outer () (resource_norm G d) (bell_norm src dst m)
+  obtain ⟨Φ, hΦ, he⟩ := (create T).outer () (resource_norm G d) (bell_norm src dst m)
   exact ⟨Φ, hΦ, he () ()⟩
 
 /-- At all sufficiently large common integer multipliers, the full
@@ -350,7 +364,7 @@ theorem eventually_creates (G : E → V × V) (d : E → ℕ+) (hst : src ≠ ds
     ∀ᶠ k : ℕ+ in atTop, Creates G (scale d k) src dst (minCut G (scale d k) hst) := by
   filter_upwards [Coherent.eventually_routing G d hst] with k h
   obtain ⟨T⟩ := h
-  exact creates_of_routing T hst
+  exact Transmits.creates (Coherent.Network.sends T hst)
 
 end PairNetwork
 
