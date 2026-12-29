@@ -792,6 +792,7 @@ public import QICLean.Channel.Entanglement.QubitRecurrence
 public import QICLean.Channel.Entanglement.RankOneCoherence
 public import QICLean.Channel.Entanglement.Repeater.Link
 public import QICLean.Channel.Entanglement.Repeater.Network
+public import QICLean.Channel.Entanglement.Repeater.OneWay
 public import QICLean.Channel.Entanglement.Repeater.Qutrit
 public import QICLean.Channel.Entanglement.Repeater.Relays
 public import QICLean.Channel.Entanglement.ReverseBlockCriterion
@@ -1221,6 +1222,8 @@ public import QICLean.Circuit.Model.HashingDistillation
 public import QICLean.Circuit.Model.LOCC
 public import QICLean.Circuit.Model.LOCCRecurrence
 public import QICLean.Circuit.Model.Measurement
+public import QICLean.Circuit.Model.MessagePassing
+public import QICLean.Circuit.Model.MessageRecovery
 public import QICLean.Circuit.Model.OperationalDistillability
 public import QICLean.Circuit.Model.ProductPreparation
 public import QICLean.Circuit.Model.Protocol

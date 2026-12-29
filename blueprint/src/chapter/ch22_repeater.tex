@@ -355,3 +355,98 @@ Cui, Ji, Yu and Zeng~\cite{Cui2016EntanglementNetworks}.
 Yu~\cite{Yu2021QuantumMaxFlow} studies a different scaling, multiplying
 each dimension by a common integer, and obtains equality on an
 infinite subsequence.
+
+\section{Transmission with all corrections at the receiver}
+\label{sec:dimension_messages}
+
+\begin{theorem}[One quantum message]
+    \label{thm:dimension_message}
+    \lean{QuantumInfo.Repeater.right_frame, QuantumInfo.Repeater.write,
+      QuantumInfo.Repeater.read, QuantumInfo.Repeater.handoff,
+      QuantumInfo.Repeater.read_tp, QuantumInfo.Repeater.write_isometry,
+      QuantumInfo.Repeater.handoff_eq, QuantumInfo.Repeater.exists_handoff,
+      QuantumInfo.Repeater.branch_isometry, QuantumInfo.Repeater.uniform_tp}
+    \leanok
+    Let $U:X\otimes Y\to L\otimes R$ be an isometry between finite
+    dimensional complex systems, $X,Y$ nonzero. If
+    $U=\sum_{i=1}^r A_i\otimes B_i$, one register of dimension at most
+    $r$ from left to right suffices for an instrument with branches
+    \begin{align*}
+        K_o&=n^{-1}U(1\otimes W_o), & n&=\dim Y,
+    \end{align*}
+    where the $W_o$ are the $n^2$ Weyl unitaries on $Y$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Expand the right factors in an orthonormal Hilbert--Schmidt basis
+    of their span. Write the new expansion as $\sum_i C_i\otimes D_i$.
+    On the left, apply $x\mapsto n^{-1/2}\sum_i C_i x\otimes |i\rangle$
+    and send the index. This is an isometry since tracing $U^*U=1$
+    over $Y$ gives $\sum_i C_i^*C_i=n1_X$. On the right, map $|i\rangle$
+    to the vector of entries of $D_i$ on $R\otimes Y$. Bell-measure
+    its $Y$ factor jointly with the input $Y$. Orthonormality of the
+    vectors and completeness of the Bell measurement give a complete
+    instrument. Contracting its indices gives $K_o$.
+\end{proof}
+
+\begin{definition}[Product budget for messages]
+    \label{def:dimension_messages}
+    \lean{QuantumCircuit.MessagePassing.geometry, QuantumCircuit.MessagePassing.Sends,
+      QuantumCircuit.MessagePassing.LayerFits, QuantumCircuit.MessagePassing.Fits,
+      QuantumCircuit.MessagePassing.Transfer, QuantumCircuit.MessagePassing.Wires,
+      QuantumCircuit.MessagePassing.Terminal, QuantumCircuit.MessagePassing.letters,
+      QuantumCircuit.MessagePassing.Delivers}
+    \leanok
+    Fix either orientation of each edge. Each communication gate is a
+    local isometry, transmission of one register along the edge, and a
+    complete instrument at the receiving end. The product of message
+    dimensions on each edge is at most its budget. Operations at a
+    single site and classical reports are free. For a transfer, require
+    trace preservation, a fixed sequence of layers and an isometry up
+    to a scalar on each joint outcome. Delivery from $s$ to $t$ requires
+    the identity channel, including on inputs with a reference, after
+    a unitary at $t$ chosen from the reports.
+\end{definition}
+
+\begin{theorem}[From routes to circuits]
+    \label{thm:dimension_circuit}
+    \lean{QuantumInfo.Repeater.exchange_handoff, QuantumCircuit.MessagePassing.Transfer.exchange,
+      QuantumCircuit.MessagePassing.transfer_of_route_with,
+      QuantumCircuit.MessagePassing.transfer_of_route,
+      QuantumCircuit.MessagePassing.eventually_transfer}
+    \uses{def:dimension_flow, def:dimension_messages}
+    \leanok
+    Every route gives a transfer with the same budgets. In particular
+    every feasible profile change gives transfers at all sufficiently
+    large powers.
+\end{theorem}
+\begin{proof}
+    \uses{thm:dimension_message, thm:dimension_flow_iff}
+    \leanok
+    Allow arbitrary extra factors at each site. Tensor the permutation
+    of each exchange with identities on those factors. Its product
+    expansion retains its length, so Theorem~\ref{thm:dimension_message}
+    applies. Execute parallel steps in sequence, carrying along the
+    other factors. The branch matrices remain isometries up to scalars
+    under multiplication.
+\end{proof}
+
+\begin{theorem}[Exact quantum transmission at the cut]
+    \label{thm:dimension_delivery}
+    \lean{QuantumCircuit.MessagePassing.Transfer.delivers,
+      QuantumCircuit.MessagePassing.eventually_delivers}
+    \uses{def:dimension_messages}
+    \leanok
+    With the notation of Corollary~\ref{cor:dimension_flow_cut}, for
+    every sufficiently large $j$ there is exact delivery of dimension
+    $M^j$ from $s$ to $t$ with edge budgets $d_e^j$.
+\end{theorem}
+\begin{proof}
+    \uses{thm:dimension_circuit, cor:dimension_flow_cut}
+    \leanok
+    The branch matrices are $z_i U_i$ with $U_i$ square isometries.
+    Trace preservation gives $\sum_i |z_i|^2=1$. All outputs are now at
+    $t$, so $U_i^*$ is a local correction. Tensoring with the identity
+    on any reference, each corrected branch sends an arbitrary operator
+    $\rho$ to $|z_i|^2\rho$.
+\end{proof}
