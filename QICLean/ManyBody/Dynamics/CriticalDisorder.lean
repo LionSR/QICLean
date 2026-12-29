@@ -11,9 +11,11 @@ public import Mathlib.Probability.IdentDistrib
 public import Mathlib.MeasureTheory.Measure.Real
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Probability.Independence.Integration
 import Mathlib.Analysis.PSeries
 import Mathlib.Probability.StrongLaw
+import Mathlib.Probability.BorelCantelli
 import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
@@ -35,6 +37,10 @@ the distribution functions near zero, the delay grows at least as m log m.
   exponential error up to a constant times m log m for distance m-1.
 * `ManyBody.WeakLink.ae_no_ballistic_iid` excludes every ballistic subsequence if the
   reciprocal of the positive bond strength has infinite mean.
+* `ManyBody.WeakLink.ae_slow_subsequence` gives arbitrarily delayed prefixes
+  for nonintegrable subadditive costs of the reciprocal strength.
+* `ManyBody.WeakLink.ae_signal_iff_integrable_cost` characterizes propagation to every
+  sufficiently distant endpoint with a linear budget in any such cost.
 * `ManyBody.WeakLink.ae_ballistic_iff_integrable` characterizes ballistic propagation
   for independent and identically distributed positive bond strengths.
 
@@ -661,5 +667,161 @@ theorem ae_ballistic_iff_integrable (hi : iIndepFun J μ) (hm : ∀ i, Measurabl
   · simpa only [zero_add] using! @hm' 0 (by simp)
   · exact le_rfl
   exact he'.le
+
+omit [IsProbabilityMeasure μ] in
+private theorem tsum_tail_eq_top {X : Ω → ℝ} (hm : Measurable X)
+    (hx : ∀ᵐ ω ∂μ, 0 ≤ X ω) (hf : ¬ Integrable X μ) {L : ℝ} (hl : 0 < L) :
+    (∑' n : ℕ, μ {ω | n * L < X ω}) = ∞ := by
+  let A (n : ℕ) := {ω | n * L < X ω}
+  have ha (n : ℕ) : MeasurableSet (A n) := measurableSet_lt measurable_const hm
+  let F (ω : Ω) := ∑' n, (A n).indicator (1 : Ω → ℝ≥0∞) ω
+  have hi (n : ℕ) : Measurable ((A n).indicator (1 : Ω → ℝ≥0∞)) :=
+    measurable_one.indicator (ha n)
+  have hmF : Measurable F := Measurable.tsum hi
+  by_contra h
+  have hF : (∫⁻ ω, F ω ∂μ) ≠ ∞ := by
+    unfold F
+    rw [lintegral_tsum fun n ↦ (hi n).aemeasurable]
+    simp_rw [lintegral_indicator_one (ha _)]
+    exact h
+  apply hf
+  refine ((integrable_toReal_of_lintegral_ne_top hmF.aemeasurable hF).mul_const L).mono'
+    hm.aestronglyMeasurable ?_
+  filter_upwards [hx, ae_lt_top hmF hF] with ω hω ht
+  rw [Real.norm_of_nonneg hω]
+  let k := ⌈X ω / L⌉₊
+  have hc : (k : ℝ≥0∞) ≤ F ω := by
+    have he : (∑ n ∈ Finset.range k, (A n).indicator (1 : Ω → ℝ≥0∞) ω) =
+        (∑ _ ∈ Finset.range k, (1 : ℝ≥0∞)) := by
+      refine Finset.sum_congr rfl fun n hn ↦ ?_
+      have hw : ω ∈ A n := (lt_div_iff₀ hl).mp (Nat.lt_ceil.mp (Finset.mem_range.mp hn))
+      exact Set.indicator_of_mem hw _
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one] at he
+    exact he.ge.trans (sum_le_tsum (f := fun n ↦ (A n).indicator 1 ω) _)
+  rw [← div_le_iff₀ hl]
+  exact (Nat.le_ceil _).trans ((ENNReal.toReal_natCast k).ge.trans
+    (ENNReal.toReal_mono ht.ne hc))
+
+private theorem ae_exceeds_linear {X : ℕ → Ω → ℝ} (hi : iIndepFun X μ)
+    (hm : ∀ n, Measurable (X n)) (hid : ∀ n, IdentDistrib (X n) (X 0) μ μ)
+    (hx : ∀ᵐ ω ∂μ, 0 ≤ X 0 ω) (hf : ¬ Integrable (X 0) μ) :
+    ∀ᵐ ω ∂μ, ∀ L : ℝ, ∃ᶠ n : ℕ in atTop, n * L < X n ω := by
+  have hh (L : ℕ) : ∀ᵐ ω ∂μ, ∃ᶠ n : ℕ in atTop, n * (L + 1 : ℝ) < X n ω := by
+    let A (n : ℕ) := X n ⁻¹' Ioi (n * (L + 1 : ℝ))
+    have ha (n : ℕ) : MeasurableSet (A n) := hm n measurableSet_Ioi
+    have hai : iIndepSet A μ := by
+      rw [iIndepSet_iff_meas_biInter ha]
+      exact fun s ↦ iIndepFun_iff_measure_inter_preimage_eq_mul.mp hi s
+        (sets := fun n ↦ Ioi (n * (L + 1 : ℝ))) (fun _ _ ↦ measurableSet_Ioi)
+    have ht : (∑' n, μ (A n)) = ∞ := by
+      unfold A
+      simp_rw [(hid _).measure_mem_eq measurableSet_Ioi]
+      exact tsum_tail_eq_top (hm 0) hx hf (by positivity)
+    have ha' : ∀ᵐ ω ∂μ, ω ∈ limsup A atTop :=
+      (prob_compl_eq_zero_iff (.measurableSet_limsup ha)).mpr (measure_limsup_eq_one ha hai ht)
+    exact ha'.mono fun _ h ↦ mem_limsup_iff_frequently_mem.mp h
+  filter_upwards [ae_all_iff.mpr hh] with ω hω L
+  obtain ⟨n, hn⟩ := exists_nat_gt L
+  exact (hω n).mono fun i hi ↦
+    (mul_le_mul_of_nonneg_left (by linarith : L ≤ n + (1 : ℝ)) (Nat.cast_nonneg i)).trans_lt hi
+
+variable {g : ℝ → ℝ}
+
+/-- If the cost of crossing just the last cut exceeds the cost budget by a
+large enough factor, even a prescribed small signal is impossible. -/
+theorem signal_of_last_cost {J : ℕ → ℝ} (hj : ∀ n, 0 < J n) (hg : IsSubadditiveCost g)
+    {n N : ℕ} (hn : 0 < n) {ε t : ℝ} (hε : 0 < ε) (hN : 16 * Real.exp 1 ≤ ε * N)
+    (hd : N * g t < g (J n)⁻¹) :
+    SignalBound.{u, v} J 0 (n + 1) t ε := by
+  intro V _ _ X _ _ p U T hu h₀ s hs hst A B hA hB
+  have hp := inv_pos.mpr (hj n)
+  have hdist : (J n)⁻¹ ≤ ∑ i ∈ Finset.Ioo 0 (n + 1), (J i)⁻¹ :=
+    Finset.single_le_sum (f := fun i ↦ (J i)⁻¹) (fun i _ ↦ (inv_pos.mpr (hj i)).le)
+      (Finset.mem_Ioo.mpr ⟨hn, Nat.lt_succ_self n⟩)
+  have hlt : N * s < (J n)⁻¹ := by
+    by_contra! h
+    exact hd.not_ge ((hg.mono hp.le (hp.le.trans h) h).trans ((hg.nat_mul_le N hs.1).trans
+      (mul_le_mul_of_nonneg_left (hg.mono hs.1 (hs.1.trans hst) hst) (Nat.cast_nonneg N))))
+  have hb := hu.comm_mul_sum_inv_le hj h₀ hs hA hB
+  have he : 16 * Real.exp 1 * s ≤ ε * (∑ i ∈ Finset.Ioo 0 (n + 1), (J i)⁻¹) := by
+    refine (mul_le_mul_of_nonneg_right hN hs.1).trans ?_
+    rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_left (hlt.le.trans hdist) hε.le
+  apply le_of_mul_le_mul_right _ (hp.trans_le hdist)
+  rw [mul_assoc (2 * ‖A‖ * ‖B‖) ε]
+  exact hb.trans (mul_le_mul_of_nonneg_left he (by positivity))
+
+/-- For any nondecreasing subadditive time cost whose value on a reciprocal
+strength has infinite mean, almost surely arbitrarily long prefixes suppress
+every prescribed signal at every linear budget in that cost. -/
+theorem ae_slow_subsequence (hi : iIndepFun J μ) (hm : ∀ n, Measurable (J n))
+    (hid : ∀ n, IdentDistrib (J n) (J 0) μ μ) (hj : ∀ᵐ ω ∂μ, ∀ i, 0 < J i ω)
+    (hg : IsSubadditiveCost g) (hf : ¬ Integrable (fun ω ↦ g (J 0 ω)⁻¹) μ) :
+    ∀ᵐ ω ∂μ, ∀ K ε : ℝ, 0 < ε → ∃ᶠ n : ℕ in atTop,
+      ∀ t : ℝ, g t ≤ n * K → SignalBound.{u, v} (fun i ↦ J i ω) 0 (n + 1) t ε := by
+  have hgm : Measurable (fun j : ℝ ↦ g j⁻¹) := hg.measurable.comp measurable_inv
+  have hh := ae_exceeds_linear (X := fun i ω ↦ g (J i ω)⁻¹)
+    (hi.comp (fun _ j ↦ g j⁻¹) (fun _ ↦ hgm)) (fun i ↦ hgm.comp (hm i))
+    (fun i ↦ (hid i).comp hgm) (hj.mono fun _ h ↦ hg.nonneg (inv_pos.mpr (h 0)).le) hf
+  filter_upwards [hh, hj] with ω hω hp K ε hε
+  obtain ⟨N, hN⟩ := exists_nat_gt (16 * Real.exp 1 / ε)
+  have hN' : 16 * Real.exp 1 ≤ ε * N := by
+    rw [mul_comm ε]
+    exact ((div_lt_iff₀ hε).mp hN).le
+  refine ((hω (N * K)).and_eventually (eventually_gt_atTop 0)).mono ?_
+  rintro n ⟨hd, hn⟩ t ht
+  refine signal_of_last_cost hp hg hn hε hN' ?_
+  exact (mul_le_mul_of_nonneg_left ht (Nat.cast_nonneg N)).trans_lt
+    ((mul_left_comm (N : ℝ) n K).trans_lt hd)
+
+/-- An almost-sure criterion for an arbitrary nondecreasing subadditive time
+cost. With a linear cost budget, a fixed nonzero signal at every sufficiently
+large distance is possible exactly for finite mean cost of the reciprocal
+strength. For a fractional power this is a moment criterion for polynomial time. -/
+theorem ae_signal_iff_integrable_cost (hi : iIndepFun J μ) (hm : ∀ n, Measurable (J n))
+    (hid : ∀ n, IdentDistrib (J n) (J 0) μ μ) (hj : ∀ᵐ ω ∂μ, ∀ i, 0 < J i ω)
+    (hg : IsSubadditiveCost g) :
+    ∀ᵐ ω ∂μ, (∃ K ε : ℝ, 0 < ε ∧ ∀ᶠ n : ℕ in atTop, ∃ t : ℝ,
+      g t ≤ n * K ∧ ¬ SignalBound.{0, 0} (fun i ↦ J i ω) 0 (n + 1) t ε) ↔
+      Integrable (fun ω ↦ g (J 0 ω)⁻¹) μ := by
+  by_cases hf : Integrable (fun ω ↦ g (J 0 ω)⁻¹) μ
+  · let X (n : ℕ) (ω : Ω) := g (J n ω)⁻¹
+    have hgm : Measurable (fun j : ℝ ↦ g j⁻¹) := hg.measurable.comp measurable_inv
+    have hi' : iIndepFun X μ := hi.comp (fun _ j ↦ g j⁻¹) (fun _ ↦ hgm)
+    have hl := strong_law_ae_real X hf (fun _ _ h ↦ hi'.indepFun h)
+      (fun n ↦ (hid n).comp hgm)
+    filter_upwards [hl, hj] with ω hω hp
+    let C := max 1 ((∫ ω, X 0 ω ∂μ) + 1)
+    have hc : 0 ≤ C := zero_le_one.trans (le_max_left _ _)
+    have hgt : (∫ ω, X 0 ω ∂μ) < C := lt_max_of_lt_right (by linarith)
+    refine iff_of_true ⟨4 * C, 1 / 2, by norm_num, ?_⟩ hf
+    filter_upwards [(tendsto_add_atTop_nat 1).eventually (hω.eventually_lt_const hgt),
+      eventually_gt_atTop 0] with n hn hn'
+    refine ⟨swapTime (fun i ↦ J i ω) 0 n, ?_, ?_⟩
+    · have hsub : Finset.Ioc 0 n ⊆ Finset.range (n + 1) := by
+        intro i hi
+        exact Finset.mem_range.mpr (Nat.lt_succ_of_le (Finset.mem_Ioc.mp hi).2)
+      have ht := Finset.sum_le_sum_of_subset_of_nonneg (f := fun i ↦ X i ω) hsub
+        (fun i _ _ ↦ hg.nonneg (inv_pos.mpr (hp i)).le)
+      have hsn : (∑ i ∈ Finset.range (n + 1), X i ω) < C * ↑(n + 1) :=
+        (div_lt_iff₀ (by positivity : (0 : ℝ) < ↑(n + 1))).mp hn
+      have hx (i : ℕ) : 0 ≤ (J i ω)⁻¹ := (inv_pos.mpr (hp i)).le
+      unfold swapTime
+      refine (hg.mul_le_two (Finset.sum_nonneg fun i _ ↦ hx i)
+        (by positivity) (by linarith [Real.pi_lt_four])).trans ?_
+      refine (mul_le_mul_of_nonneg_left ((hg.sum_le _ hx).trans (ht.trans hsn.le))
+        (by norm_num : (0 : ℝ) ≤ 2)).trans ?_
+      push_cast
+      have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn'
+      nlinarith
+    · intro hs
+      have ht := hs.lt_swapTime (Nat.succ_pos _) (by norm_num)
+        (fun i ↦ (hp i).le) (fun i _ ↦ hp i)
+      exact (lt_irrefl _ ht)
+  filter_upwards [ae_slow_subsequence.{0, 0} hi hm hid hj hg hf] with ω hω
+  refine iff_of_false ?_ hf
+  rintro ⟨K, ε, he, hs⟩
+  obtain ⟨n, hd, t, ht, hs'⟩ := ((hω K ε he).and_eventually hs).exists
+  exact hs' (hd t ht)
 
 end ManyBody.WeakLink

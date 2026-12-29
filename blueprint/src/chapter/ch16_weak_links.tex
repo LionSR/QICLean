@@ -574,6 +574,94 @@ The statement concerns the operator-norm commutator, with no restriction on the
 initial state. It does not impose time-independent couplings or a bound on the
 norms of terms acting within a column.
 
+\section{Subadditive costs and time scales}
+\label{sec:weak_link_cost_scale}
+
+Allowing a time $t$ at distance $n$ when $g(t)\leq Kn$ covers several
+scales. For example $g(t)=t^\beta$ with $0<\beta\leq1$ permits times of
+order $n^{1/\beta}$. A capped function instead probes a finite time window.
+
+\begin{definition}[Subadditive cost of time]
+    \label{def:weak_link_subadditive}
+    \lean{ManyBody.WeakLink.IsSubadditiveCost}
+    \leanok
+    We use measurable functions $g\colon\R\to\R$ with $g(0)=0$
+    that are nondecreasing on $[0,\infty)$ and satisfy
+    $g(t+s)\leq g(t)+g(s)$ for $s,t\geq0$.
+\end{definition}
+
+\begin{lemma}[Time costs and examples]
+    \label{lem:weak_link_subadditive}
+    \lean{ManyBody.WeakLink.IsSubadditiveCost.id, ManyBody.WeakLink.IsSubadditiveCost.cap,
+        ManyBody.WeakLink.IsSubadditiveCost.rpow, ManyBody.WeakLink.IsSubadditiveCost.nonneg,
+        ManyBody.WeakLink.IsSubadditiveCost.nat_mul_le,
+        ManyBody.WeakLink.IsSubadditiveCost.mul_le_two, ManyBody.WeakLink.IsSubadditiveCost.sum_le}
+    \leanok
+    \uses{def:weak_link_subadditive}
+    Examples are the identity, the cap $t\mapsto\min(t,M)$ for $M\geq0$
+    and $t\mapsto t^\beta$ for $0<\beta\leq1$. The cost of nonnegative
+    durations is nonnegative, and the cost of their sum is bounded by
+    the sum of their costs. In particular $g(kt)\leq k g(t)$ for integer
+    $k\geq0$, and $g(at)\leq2g(t)$ for $0\leq a\leq2$.
+\end{lemma}
+\begin{proof}\leanok
+    For a cap, consider whether either summand has already reached it.
+    For powers use $(t+s)^\beta\leq t^\beta+s^\beta$. Monotonicity and
+    induction on the number of summands give the bounds.
+\end{proof}
+
+\begin{lemma}[Obstruction at the final bond]
+    \label{lem:weak_link_last_cost}
+    \lean{ManyBody.WeakLink.signal_of_last_cost}
+    \leanok
+    \uses{def:weak_link_uniform, def:weak_link_subadditive}
+    Let the bonds be positive, $n\geq1$, and $\varepsilon>0$. For an
+    integer $N\geq16e/\varepsilon$, the condition
+    $N g(t)<g(1/J_n)$ implies $\mathcal S(0,n+1;t,\varepsilon)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{cor:weak_link_sum_inv, lem:weak_link_subadditive}
+    For $0\leq s\leq t$, if $1/J_n\leq Ns$ then
+    $g(1/J_n)\leq N g(s)\leq N g(t)$, a contradiction.
+    Hence $16es\leq\varepsilon\sum_{i=1}^n 1/J_i$, which suffices.
+\end{proof}
+
+\begin{theorem}[Cost criterion for all sufficiently large distances]
+    \label{thm:weak_link_cost_criterion}
+    \lean{ManyBody.WeakLink.ae_slow_subsequence,
+        ManyBody.WeakLink.ae_signal_iff_integrable_cost}
+    \leanok
+    \uses{def:weak_link_uniform, def:weak_link_subadditive}
+    Let the bonds be positive, independent and identically distributed.
+    Fix a cost $g$ as above. Almost surely there are constants $K$ and
+    $\varepsilon>0$ such that for every sufficiently large $n$ some time
+    with $g(t)\leq nK$ violates $\mathcal S(0,n+1;t,\varepsilon)$ if and
+    only if $\mathbb E g(1/J_0)<\infty$. In the infinite-mean case,
+    almost surely for every $K$ and $\varepsilon>0$, infinitely many $n$
+    obey the bound for all $t$ with $g(t)\leq nK$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:weak_link_last_cost, lem:weak_link_subadditive, thm:weak_link_transfer}
+    Write $X_i=g(1/J_i)$. For finite mean,
+    $g(T_{\mathrm{swap}}(0,n))\leq 2\sum_{i=1}^n X_i$ because $\pi/2<2$.
+    Use the strong law and the exact transfer. For infinite mean and any
+    $L>0$, the identity
+    \begin{align*}
+        \sum_{n\geq0}\Pr(X_n>nL)
+        =\mathbb E\left\lceil X_0/L\right\rceil
+        =\infty
+    \end{align*}
+    follows by counting integers below $X_0/L$. Independence and the second
+    Borel--Cantelli lemma give $X_n>nL$ infinitely often, simultaneously
+    for all positive integer $L$. Choose $N\geq16e/\varepsilon$ and then
+    $L>NK$ to apply the final-bond estimate.
+\end{proof}
+
+At $g(t)=t$ the stronger conclusion of
+Theorem~\ref{thm:weak_link_infinite} applies. Infinite mean then suppresses
+signals at every sufficiently large distance, even allowing an arbitrary
+subsequence.
+
 \section{Routing on a finite ladder}
 \label{sec:weak_link_ladder}
 
@@ -624,9 +712,11 @@ respecting the column bounds.
 
 \begin{theorem}[Crossing between reliable rungs]
     \label{thm:weak_link_ladder_crossing}
-    \lean{ManyBody.WeakLink.Ladder.exists_route, ManyBody.WeakLink.Ladder.exists_crossing}
+    \lean{ManyBody.WeakLink.Ladder.exists_route,
+        ManyBody.WeakLink.Ladder.exists_crossing_for_costs,
+        ManyBody.WeakLink.Ladder.exists_crossing}
     \leanok
-    \uses{def:weak_link_ladder}
+    \uses{def:weak_link_ladder, def:weak_link_subadditive}
     Mark some rungs reliable. Each marked rung must permit switching at a
     fixed cost $C\geq0$. Suppose $B_i\geq0$ dominates $D_{i,k}$ whenever
     $k\geq1$ and none of $i+1,\ldots,i+k-1$ is marked. There is a route
@@ -635,18 +725,25 @@ respecting the column bounds.
     \begin{align*}
         \sum_{i=0}^{n-1} B_i+nC .
     \end{align*}
-    This holds for any placement of the ladder in an allowed graph that
-    provides these horizontal steps and switching routes.
+    More generally, the same route of duration $T$ satisfies
+    \begin{align*}
+        g(T)\leq\sum_{i=0}^{n-1} B_i+n g(C)
+    \end{align*}
+    for every subadditive cost as above and every nonnegative $B_i$ bounding
+    $g(D_{i,k})$ on such blocks with $i+k\leq n$. This holds for any
+    placement of the ladder in an allowed graph providing these steps
+    and switching routes.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:weak_link_route}
+    \uses{lem:weak_link_route, lem:weak_link_subadditive}
     For a block of length $k$, choose $f(l)$ attaining the minimum
     strength in row $l$. In the row with the largest minimum every
     strength is at least $d^{-1}\sum_l H_{i+f(l),l}$. Traversing this
     row takes at most the corresponding term of $D_{i,k}$. Split at
     consecutive marked rungs and the two endpoints. The block starting
     at $i$ costs at most $B_i$, and each change of row costs at most $C$.
-    The bound follows by summing over the distinct starting columns.
+    Sum over the distinct starting columns. The construction is independent
+    of $g$, and subadditivity bounds the cost of concatenation.
 \end{proof}
 
 \begin{corollary}[Physical crossing]

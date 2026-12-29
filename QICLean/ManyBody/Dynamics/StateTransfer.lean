@@ -13,6 +13,8 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Star
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.MeanInequalitiesPow
+import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 
 /-!
 # State transfer through a chain with prescribed bond strengths
@@ -34,7 +36,8 @@ the individual horizontal and vertical controls throughout the evolution.
 * `ManyBody.WeakLink.exists_state_transfer` transfers the complete one-site algebra.
 * `ManyBody.WeakLink.exists_maximal_signal` attains a normalized signal of one on qubits.
 * `ManyBody.WeakLink.IsEvolution.compare_swapTime` compares all protocols to this schedule.
-* `ManyBody.WeakLink.Ladder.exists_crossing` gives a path using only the specified rungs.
+* `ManyBody.WeakLink.Ladder.exists_crossing_for_costs` bounds the duration of a single path
+  for every nondecreasing subadditive cost, including powers and truncations.
 * `ManyBody.WeakLink.Ladder.crossing_signal` realizes the path as a maximal signal.
 
 ## References
@@ -435,6 +438,87 @@ theorem IsEvolution.compare_swapTime {X : V → Type*}
     _ ≤ _ := (mul_le_mul_of_nonneg_left hσ (by positivity : (0 : ℝ) ≤ Real.pi / 2)).trans_eq
       (by ring)
 
+/-- A nondecreasing subadditive function of nonnegative time, vanishing at zero.
+Examples are fractional powers and truncation at a fixed threshold. -/
+structure IsSubadditiveCost (g : ℝ → ℝ) : Prop where
+  /-- The cost of a random duration is a random variable. -/
+  measurable : Measurable g
+  /-- The empty route has zero cost. -/
+  zero : g 0 = 0
+  /-- Shortening a duration cannot increase its cost. -/
+  mono : MonotoneOn g (Ici 0)
+  /-- The cost of a concatenation is at most the sum of the costs. -/
+  add_le : ∀ {t s : ℝ}, 0 ≤ t → 0 ≤ s → g (t + s) ≤ g t + g s
+
+namespace IsSubadditiveCost
+
+variable {g : ℝ → ℝ}
+
+/-- The identity gives actual durations. -/
+theorem id : IsSubadditiveCost _root_.id where
+  measurable := measurable_id
+  zero := rfl
+  mono := monotone_id.monotoneOn _
+  add_le _ _ := le_rfl
+
+/-- Capping time permits estimates even for infinite mean passage times. -/
+theorem cap {M : ℝ} (hM : 0 ≤ M) : IsSubadditiveCost (fun t ↦ min t M) where
+  measurable := measurable_id.min measurable_const
+  zero := min_eq_left hM
+  mono _ _ _ _ h := min_le_min_right _ h
+  add_le := by
+    intro t s ht hs
+    rcases le_total M t with h | h
+    · rw [min_eq_right h]
+      exact (min_le_right _ _).trans (le_add_of_nonneg_right (le_min hs hM))
+    rw [min_eq_left h]
+    rcases le_total M s with h' | h'
+    · rw [min_eq_right h']
+      exact (min_le_right _ _).trans (le_add_of_nonneg_left ht)
+    rw [min_eq_left h']
+    exact min_le_left _ _
+
+/-- A fractional moment of the time gives a polynomial time scale. -/
+theorem rpow {p : ℝ} (hp : 0 < p) (hp' : p ≤ 1) :
+    IsSubadditiveCost (fun t ↦ t ^ p) where
+  measurable := by fun_prop
+  zero := Real.zero_rpow hp.ne'
+  mono _ ht _ _ h := Real.rpow_le_rpow ht h hp.le
+  add_le ht hs := Real.rpow_add_le_add_rpow ht hs hp.le hp'
+
+/-- A cost is nonnegative at any nonnegative duration. -/
+theorem nonneg (h : IsSubadditiveCost g) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ g t :=
+  h.zero.ge.trans (h.mono (le_refl _) ht ht)
+
+/-- The cost of repeated equal steps grows at most linearly in their number. -/
+theorem nat_mul_le (h : IsSubadditiveCost g) (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
+    g (n * t) ≤ n * g t := by
+  induction n with
+  | zero => simp [h.zero]
+  | succ n ih =>
+    rw [Nat.cast_succ, add_mul, add_mul, one_mul, one_mul]
+    exact (h.add_le (by positivity) ht).trans (add_le_add_left ih _)
+
+/-- Scaling a duration by a factor between zero and two at most doubles its cost. -/
+theorem mul_le_two (h : IsSubadditiveCost g) {t a : ℝ} (ht : 0 ≤ t) (ha : 0 ≤ a)
+    (ha' : a ≤ 2) : g (a * t) ≤ 2 * g t := by
+  have hle : a * t ≤ t + t := (mul_le_mul_of_nonneg_right ha' ht).trans_eq (two_mul t)
+  exact (h.mono (mul_nonneg ha ht) (add_nonneg ht ht) hle).trans
+    ((h.add_le ht ht).trans_eq (two_mul _).symm)
+
+/-- Sum the costs of finitely many nonnegative durations. -/
+theorem sum_le (h : IsSubadditiveCost g) {I : Type*} (s : Finset I)
+    {f : I → ℝ} (hf : ∀ i, 0 ≤ f i) :
+    g (∑ i ∈ s, f i) ≤ ∑ i ∈ s, g (f i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [h.zero]
+  | @insert i s hi ih =>
+    rw [Finset.sum_insert hi, Finset.sum_insert hi]
+    exact (h.add_le (hf i) (Finset.sum_nonneg fun j _ ↦ hf j)).trans (add_le_add_right ih _)
+
+end IsSubadditiveCost
+
 namespace Ladder
 
 variable {ι V' : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
@@ -498,12 +582,12 @@ variable {G : ℕ → Prop} {C : ℝ} {B : ℕ → ℝ}
 private theorem cross_from (hH : ∀ a l, 0 < H a l)
     (he : ∀ a < n, ∀ l, E (v a l) (v (a + 1) l) (H a l))
     (hc : 0 ≤ C) (hv : ∀ i < n, G i → CanSwitch E (v i) C)
-    (hB : ∀ i, 0 ≤ B i)
-    (hgap : ∀ i k, 0 < k → (∀ r < k - 1, ¬ G (i + r + 1)) →
-      blockCost (fun r ↦ H (i + r)) k ≤ B i)
     (hi : i < n) :
     ∃ (l m : ι) (t : ℝ), SwapRoute E (v i l) (v n m) t ∧
-      t ≤ ∑ r ∈ Finset.Ico i n, (B r + C) := by
+      ∀ (g : ℝ → ℝ) (B : ℕ → ℝ), IsSubadditiveCost g → (∀ a, 0 ≤ B a) →
+        (∀ a k, 0 < k → a + k ≤ n → (∀ r < k - 1, ¬ G (a + r + 1)) →
+          g (blockCost (fun r ↦ H (a + r)) k) ≤ B a) →
+        g t ≤ ∑ r ∈ Finset.Ico i n, (B r + g C) := by
   classical
   induction hn : n - i using Nat.strong_induction_on generalizing i with
   | ind w ih =>
@@ -525,42 +609,56 @@ private theorem cross_from (hH : ∀ a l, 0 < H a l)
       omega
     obtain ⟨l, hl⟩ := exists_row (H := fun r ↦ H (i + r)) (fun r l ↦ hH _ _) hk
     let t := Real.pi / 2 * ∑ z : Fin (j - i), (H (i + z.val) l)⁻¹
-    have ht : t ≤ B i := hl.trans (hgap _ _ hk hg)
     have hr : SwapRoute E (v i l) (v j l) t := by
       have h := straight hH he (i := i) (k := j - i) (by omega) l
       rw [Nat.add_sub_of_le hi'.le] at h
       exact h
-    have hcost : t + C ≤ ∑ r ∈ Finset.Ico i j, (B r + C) :=
-      (add_le_add_left ht C).trans
-        (Finset.single_le_sum (f := fun r ↦ B r + C) (fun r _ ↦ add_nonneg (hB r) hc)
-          (Finset.mem_Ico.mpr ⟨le_rfl, hi'⟩))
-    rcases hn'.eq_or_lt with h | h
-    · rw [h] at hr hcost
-      exact ⟨l, l, t, hr, (le_add_of_nonneg_right hc).trans hcost⟩
-    obtain ⟨u, m, t', hr', ht'⟩ := ih (n - j) (by omega) (i := j) h rfl
-    obtain ⟨s, hs, hs'⟩ := hv j h (hj.resolve_left h.ne) l u
+    have hcost (g : ℝ → ℝ) (B : ℕ → ℝ) (h : IsSubadditiveCost g) (hB : ∀ a, 0 ≤ B a)
+        (hd : g (blockCost (fun r ↦ H (i + r)) (j - i)) ≤ B i) :
+        g t + g C ≤ ∑ r ∈ Finset.Ico i j, (B r + g C) := by
+      have ht := (h.mono hr.nonneg (hr.nonneg.trans hl) hl).trans hd
+      exact (add_le_add_left ht (g C)).trans
+        (Finset.single_le_sum (f := fun r ↦ B r + g C)
+          (fun r _ ↦ add_nonneg (hB r) (h.nonneg hc)) (Finset.mem_Ico.mpr ⟨le_rfl, hi'⟩))
+    rcases hn'.eq_or_lt with he | he
+    · rw [he] at hr
+      refine ⟨l, l, t, hr, ?_⟩
+      intro g B h hB hd
+      rw [← he]
+      exact (le_add_of_nonneg_right (h.nonneg hc)).trans
+        (hcost g B h hB (hd _ _ hk (by omega) hg))
+    obtain ⟨u, m, t', hr', ht'⟩ := ih (n - j) (by omega) (i := j) he rfl
+    obtain ⟨s, hs, hs'⟩ := hv j he (hj.resolve_left he.ne) l u
     refine ⟨l, m, t + s + t', (hr.trans hs).trans hr', ?_⟩
+    intro g B h hB hd
     rw [← Finset.sum_Ico_consecutive _ hi'.le hn']
-    exact add_le_add ((add_le_add_right hs' t).trans hcost) ht'
+    refine (h.add_le (add_nonneg hr.nonneg hs.nonneg) hr'.nonneg).trans
+      (add_le_add ?_ (ht' g B h hB hd))
+    exact (h.add_le hr.nonneg hs.nonneg).trans
+      ((add_le_add_right (h.mono hs.nonneg hc hs') _).trans
+        (hcost g B h hB (hd _ _ hk (by omega) hg)))
 
-/-- Cross the strip using one row until a reliable rung is reached. A nonnegative
-cost assigned at each starting column need only cover stretches with no intermediate
-reliable rung. Every crossing is an actual sequence of edge swaps. -/
+/-- Cross the strip using one row until a reliable rung is reached. The same
+route works simultaneously for every nondecreasing subadditive time cost.
+Horizontal strengths in this general placement are indexed by starting column. -/
 theorem exists_route (hH : ∀ a l, 0 < H a l)
     (he : ∀ a < n, ∀ l, E (v a l) (v (a + 1) l) (H a l))
-    (hc : 0 ≤ C) (hv : ∀ i < n, G i → CanSwitch E (v i) C)
-    (hB : ∀ i, 0 ≤ B i)
-    (hgap : ∀ i k, 0 < k → (∀ r < k - 1, ¬ G (i + r + 1)) →
-      blockCost (fun r ↦ H (i + r)) k ≤ B i) :
+    (hc : 0 ≤ C) (hv : ∀ i < n, G i → CanSwitch E (v i) C) :
     ∃ (l m : ι) (t : ℝ), SwapRoute E (v 0 l) (v n m) t ∧
-      t ≤ (∑ r ∈ Finset.range n, B r) + n * C := by
+      ∀ (g : ℝ → ℝ) (B : ℕ → ℝ), IsSubadditiveCost g → (∀ i, 0 ≤ B i) →
+        (∀ i k, 0 < k → i + k ≤ n → (∀ r < k - 1, ¬ G (i + r + 1)) →
+          g (blockCost (fun r ↦ H (i + r)) k) ≤ B i) →
+        g t ≤ (∑ r ∈ Finset.range n, B r) + n * g C := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · let l := Classical.arbitrary ι
-    exact ⟨l, l, 0, .nil _, by simp⟩
-  obtain ⟨l, m, t, h, ht⟩ := cross_from hH he hc hv hB hgap hn
+    exact ⟨l, l, 0, .nil _, fun _ _ h _ _ ↦ by simp [h.zero]⟩
+  obtain ⟨l, m, t, h, ht⟩ := cross_from hH he hc hv hn
+  refine ⟨l, m, t, h, ?_⟩
+  intro g B hg hB hd
+  specialize ht g B hg hB hd
   have h0 : Finset.Ico 0 n = Finset.range n := by ext; simp
   rw [h0, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul] at ht
-  exact ⟨l, m, t, h, ht⟩
+  exact ht
 
 /-- A rung with adjacent bidirectional couplings of strength at least δ allows
 all changes of row. Weak or missing edges on other rungs are unrestricted. -/
@@ -614,14 +712,15 @@ def Edge (H : ℕ → ι → ℝ) (R : ℕ → ι → ι → ℝ → Prop)
 
 variable {R : ℕ → ι → ι → ℝ → Prop}
 
-/-- A route between the endpoint columns of a finite ladder. -/
-theorem exists_crossing (n : ℕ) (hH : ∀ i l, 0 < H i l)
-    (hc : 0 ≤ C) (hv : ∀ i, G i → CanSwitch (R i) id C)
-    (hB : ∀ i, 0 ≤ B i)
-    (hgap : ∀ i k, 0 < k → (∀ r < k - 1, ¬ G (i + r + 1)) →
-      blockCost (fun r ↦ H (i + r + 1)) k ≤ B i) :
+/-- There is one physical route across the ladder whose duration satisfies
+the bound for every nondecreasing subadditive time cost simultaneously. -/
+theorem exists_crossing_for_costs (n : ℕ) (hH : ∀ i l, 0 < H i l)
+    (hc : 0 ≤ C) (hv : ∀ i, G i → CanSwitch (R i) id C) :
     ∃ (l m : ι) (t : ℝ), SwapRoute (Edge H R) (0, l) (Fin.last n, m) t ∧
-      t ≤ (∑ r ∈ Finset.range n, B r) + n * C := by
+      ∀ (g : ℝ → ℝ) (B : ℕ → ℝ), IsSubadditiveCost g → (∀ i, 0 ≤ B i) →
+        (∀ i k, 0 < k → i + k ≤ n → (∀ r < k - 1, ¬ G (i + r + 1)) →
+          g (blockCost (fun r ↦ H (i + r + 1)) k) ≤ B i) →
+        g t ≤ (∑ r ∈ Finset.range n, B r) + n * g C := by
   let w (i : ℕ) (l : ι) : Fin (n + 1) × ι := (⟨min i n, by omega⟩, l)
   have hw (i : ℕ) (hi : i < n) (l : ι) :
       Edge H R (w i l) (w (i + 1) l) (H (i + 1) l) := by
@@ -633,13 +732,24 @@ theorem exists_crossing (n : ℕ) (hH : ∀ i l, 0 < H i l)
     refine ⟨t, ht.map (w i) (fun u v j he ↦ Or.inl ⟨rfl, ?_⟩), ht'⟩
     simpa [w, min_eq_left hi.le] using he
   obtain ⟨l, m, t, ht, hc'⟩ := exists_route (H := fun i ↦ H (i + 1))
-    (fun _ _ ↦ hH _ _) hw hc hs hB hgap
+    (fun _ _ ↦ hH _ _) hw hc hs
   have h0 : w 0 l = (0, l) := by simp [w]
   have hn : w n m = (Fin.last n, m) := by
     refine Prod.ext (Fin.ext ?_) rfl
     exact min_self n
   rw [h0, hn] at ht
   exact ⟨l, m, t, ht, hc'⟩
+
+/-- A route between the endpoint columns of a finite ladder. -/
+theorem exists_crossing (n : ℕ) (hH : ∀ i l, 0 < H i l)
+    (hc : 0 ≤ C) (hv : ∀ i, G i → CanSwitch (R i) id C)
+    (hB : ∀ i, 0 ≤ B i)
+    (hgap : ∀ i k, 0 < k → (∀ r < k - 1, ¬ G (i + r + 1)) →
+      blockCost (fun r ↦ H (i + r + 1)) k ≤ B i) :
+    ∃ (l m : ι) (t : ℝ), SwapRoute (Edge H R) (0, l) (Fin.last n, m) t ∧
+      t ≤ (∑ r ∈ Finset.range n, B r) + n * C := by
+  obtain ⟨l, m, t, ht, hd⟩ := exists_crossing_for_costs n hH hc hv
+  exact ⟨l, m, t, ht, hd id B IsSubadditiveCost.id hB (fun i k hk _ ↦ hgap i k hk)⟩
 
 omit [Nonempty ι] in
 /-- A schedule respecting the individual edges of the ladder is admissible for
