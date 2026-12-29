@@ -598,3 +598,131 @@ number of bits. Only calls to the oracle are counted.
     Since $M_b$ and $U_b$ are contractions, the error is at most
     $\|M_b^\dagger A M_b-U_b^\dagger A U_b\|\leq 2\|M_b-U_b\|$.
 \end{proof}
+
+\section{Saturation of local query complexity}
+\label{sec:query_saturation}
+
+\begin{definition}[Internal interaction weight]
+    \label{def:query_internal}
+    \lean{QuantumCircuit.internalWeight}
+    \leanok
+    \uses{def:cylinder_program}
+    Write $\Lambda(D)=\sum_{e\subseteq D}w_e$ for the sum of the
+    weight budgets of the edges with both endpoints in $D$.
+\end{definition}
+
+\begin{lemma}[Variation of a local Hamiltonian]
+    \label{lem:query_slice}
+    \lean{QuantumCircuit.internalWeight_nonneg, QuantumCircuit.internalWeight_le,
+        QuantumCircuit.internalWeight_box, QuantumCircuit.slice_chords,
+        QuantumCircuit.slice_variation}
+    \leanok
+    \uses{def:query_internal, def:query_chords, def:cylinder_box}
+    Each slice on $D$ obeys the chord rule, with variation at most
+    $2\Lambda(D)$. The weight $\Lambda(D)$ lies between zero and
+    the sum of the incident strengths at sites of $D$. In the box
+    with $0<j\leq r$, this gives $\Lambda(D)\leq 2(q+1)r|D|$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:query_chords, thm:cylinder_comm, thm:cylinder_net}
+    Apply the chord identity to each term, using at most two
+    controlling bits. Inactive terms vanish. Each internal edge
+    contributes at least once to the incident sum. Each vertex of
+    the box has incident budget at most $2qr+2j$.
+\end{proof}
+
+\begin{theorem}[Arbitrary switching schedules]
+    \label{thm:query_program}
+    \lean{QuantumCircuit.program_witness, QuantumCircuit.program_query}
+    \leanok
+    \uses{def:query_internal, def:query_witness, def:query_upper, def:parity_local}
+    A finite program on $D$ of duration $T$ has a witness of cost
+    $C=2\Lambda(D)T$. Let $I_D$ be the records on $D$. For any
+    initial state and Hermitian contraction, at any $\eta>0$ the
+    final mean satisfies
+    \begin{align*}
+        Q_\eta(f)\leq \min\{ |I_D|,10\Lambda(D)T/\eta\}.
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:query_slice, lem:query_witness, thm:query_measured,
+        thm:hermitian_exponential_path_difference, lem:query_comparison, thm:parity_readout}
+    Integrate the variation bound over each slice and compose.
+    One may always read $I_D$. For $C\leq\eta$, comparison with the zero
+    Hamiltonian on each slice gives $\|U_b-I\|\leq\Lambda(D)T$ by
+    telescoping. Return the initial mean at zero query cost. The
+    error is at most $2\|U_b-I\|$. Otherwise
+    $N=\lceil 4C/\eta\rceil\leq 5C/\eta$ suffices by
+    Theorem~\ref{thm:query_measured} whenever the register is nonempty.
+\end{proof}
+
+\begin{definition}[Worst-case cost of a local output]
+    \label{def:query_scale}
+    \lean{QuantumCircuit.SimulationBound, QuantumCircuit.simulationCost,
+        QuantumCircuit.queryScale}
+    \leanok
+    \uses{def:query_upper, def:parity_local, def:cylinder_lightbox}
+    Fix the graph, the site $x$, the duration $T$, an error $\delta\geq0$ and
+    a full register with $m$ bits at each site. Let $Q^*$ be the least
+    integer $Q$ with $Q_\delta(f)\leq Q$ for every local mean at $x$
+    on arbitrary finite site spaces. The circuit may depend on the
+    program, input state and observable. For boxes, write
+    \begin{align*}
+        W=\min(m,rT)V(T).
+    \end{align*}
+\end{definition}
+
+\begin{lemma}[Attainment]
+    \label{lem:query_attained}
+    \lean{QuantumCircuit.simulationCost_bound}
+    \leanok
+    \uses{def:query_scale}
+    Every response in the definition can be simulated with at most
+    $Q^*$ calls.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:parity_readout, lem:query_comparison}
+    Reading every bit is sufficient, so the set of integer bounds
+    is nonempty. Take its least element.
+\end{proof}
+
+\begin{theorem}[Matching query bounds at arbitrary load]
+    \label{thm:query_saturation}
+    \lean{QuantumCircuit.LocalMean.query_saturation,
+        QuantumCircuit.LocalMean.query_scale, QuantumCircuit.queryScale_hard,
+        QuantumCircuit.simulationCost_box}
+    \leanok
+    \uses{def:query_scale, def:cylinder_box, def:cylinder_probe_scale}
+    Assume $0<j\leq r$ and the balanced speed $u$. For any output
+    site, $T\geq0$, load at most $m$, $s\geq0$ and $\eta>0$,
+    \begin{align*}
+        Q_{\eta+e^{-s}}(f)
+          &\leq \min\big\{m,20(q+1)rT/\eta\big\} C(q,s)V(T).
+    \end{align*}
+    Suppose now there are at least two transverse sites, $x$ is in
+    column zero, $rT\geq2\pi$ and $0<\delta<1$. Then
+    \begin{align*}
+        \frac{W}{8\pi(1+c_q)^{q+1}}
+        \leq Q^* \leq
+        \frac{40(q+1)}{\delta} C(q,\log(2/\delta))W .
+    \end{align*}
+    A single qubit program witnesses the lower bound, also against
+    the adaptive circuits of Definition~\ref{def:parity_local}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cylinder_simulate, lem:query_slice, thm:query_program,
+        thm:parity_box, lem:query_comparison, lem:query_attained}
+    Restrict to the light box from Theorem~\ref{thm:cylinder_simulate}
+    with error at most $e^{-s}$. It has at most $C(q,s)V(T)$ sites.
+    Apply Theorem~\ref{thm:query_program} on this box. For the upper
+    bound on $Q^*$ take $\eta=e^{-s}=\delta/2$ and round the real
+    cost down to an integer. In Theorem~\ref{thm:parity_box}, take
+    $k=\min(m,\lfloor rT/(2\pi)\rfloor)$. Since $rT/(2\pi)\geq1$,
+    $4\pi k\geq\min(m,rT)$. Compare with the attained upper bound.
+\end{proof}
+
+The comparison fixes the dimension and accuracy. It gives no matching
+dependence on either parameter. The full register may be much larger
+than the space-time region used by the hard program. In particular
+the cost stops increasing with $m$ up to constant factors even when
+each edge switches among many records in short intervals.
