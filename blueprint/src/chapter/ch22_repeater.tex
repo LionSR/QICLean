@@ -1,0 +1,123 @@
+\section{A qutrit between two relays}
+\label{sec:qutrit_repeater}
+
+Consider the two paths of $N_3$ in
+\cite[Figure~1 and Section~III.B]{Cui2016EntanglementNetworks}.
+In order from source to receiver their link dimensions are $(3,2)$
+and $(2,3)$. A third pair of qutrits joins the two intermediate
+stations $A$ and $B$. Each link supplies one maximally entangled
+pair of its dimension, and classical communication is free.
+
+\begin{lemma}[One link with its outcome recorded]
+    \label{lem:qutrit_link}
+    \lean{QuantumInfo.Repeater.pair, QuantumInfo.Repeater.errorOp_unitary,
+        QuantumInfo.Repeater.bell_tp, QuantumInfo.Repeater.link_eq}
+    \uses{def:maximally_entangled}
+    \leanok
+    On a link of dimension $d>0$, the Bell measurement from the Weyl
+    operators is complete. For every outcome the corrected linear map
+    is $I/d$.
+\end{lemma}
+\begin{proof}
+    \uses{thm:weyl_twirl,thm:weyl_operator_unitary}
+    \leanok
+    Index the basis by the cyclic group of order $d$. For outcome $g$
+    use the row with entries $d^{-1/2}(W_g)_{rx}$ on input $x$ and
+    local half $r$ of the pair. The Weyl average in
+    Theorem~\ref{thm:weyl_twirl}, applied to each matrix unit, gives
+    completeness. Contraction with the pair gives $W_g/d$.
+    Apply $W_g^*$ and use Theorem~\ref{thm:weyl_operator_unitary}.
+\end{proof}
+
+\begin{lemma}[The two relay measurements]
+    \label{lem:qutrit_relays}
+    \lean{QuantumInfo.Repeater.first_tp, QuantumInfo.Repeater.second_tp,
+        QuantumInfo.Repeater.branch_eq, QuantumInfo.Repeater.signed_left,
+        QuantumInfo.Repeater.signed_right, QuantumInfo.Repeater.corrected_eq,
+        QuantumInfo.Repeater.outcome_with_reference}
+    \uses{def:maximally_entangled}
+    \leanok
+    The relay instruments of \cite[Section~2]{gap:cjyz16_qutrit_repeater}
+    are complete. With one shared qutrit pair, each of the $24$
+    outcomes sends a qutrit and a qubit to a qubit and a qutrit by a
+    signed permutation times $1/\sqrt{24}$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    At $A$ sum over the sign bit to eliminate the cross terms
+    between input letters $0,1$ and the remaining letter $2$.
+    The squared column norms then sum to one. The trit $t$ measured
+    at $A$ selects the measurement at $B$, a Bell measurement on
+    the two letters other than $t$ and four equally weighted identity
+    maps on the remaining subspace. The ranges are orthogonal.
+
+    If the first input letter is $0$ or $1$, only $t$ survives the
+    contraction against the pair. If it is $2$, the Bell outcome and
+    the second input pick out exactly one of the other letters. The
+    former case fills the four outputs whose second letter is $0$ or
+    $1$, the latter the two with second letter $2$. Both amplitudes
+    have modulus $1/\sqrt{24}$.
+\end{proof}
+
+\begin{theorem}[Exact transmission at dimension six]
+    \label{thm:qutrit_transfer}
+    \lean{QuantumInfo.Repeater.shared_eq, QuantumInfo.Repeater.protocol_eq,
+        QuantumInfo.Repeater.record_with_reference,
+        QuantumInfo.Repeater.exact_repeater, QuantumInfo.Repeater.shared_six}
+    \uses{def:maximally_entangled}
+    \leanok
+    Using the five pairs of $N_3$, complete local measurements,
+    classical messages and unitary corrections transmit a state of
+    dimension six with an arbitrary finite reference. Each complete
+    record gives the joint input divided by $31104$. In particular
+    one can create a maximally entangled pair of dimension six.
+\end{theorem}
+\begin{proof}
+    \uses{lem:qutrit_link,lem:qutrit_relays}
+    \leanok
+    Use Lemma~\ref{lem:qutrit_link} twice to send the inputs to
+    $A,B$ and twice to send the outputs of
+    Lemma~\ref{lem:qutrit_relays} to the receiver. Invert the signed
+    permutation there. The four link factors multiply to $1/36$.
+    Thus each record contributes $1/(36^2\cdot24)$ times the joint
+    input. Summing over the $36^2\cdot24$ records gives the identity.
+    Keep one half of a maximally entangled pair at the source.
+\end{proof}
+
+\begin{theorem}[The source cut]
+    \label{thm:qutrit_source_cut}
+    \lean{QuantumInfo.SeparableOperation.schmidtRank_product_mulVec_le,
+        QuantumInfo.SeparableOperation.omega_overlap_le_rank,
+        QuantumInfo.SeparableOperation.omega_overlap_pure_le,
+        QuantumInfo.SeparableOperation.omega_overlap_le,
+        QuantumCircuit.IsSeparableTPChannelClosure.omega_overlap_le,
+        QuantumCircuit.IsBipartiteLOCCClosure.le_card_of_eq_omegaProj,
+        QuantumCircuit.repeater_source_cut}
+    \uses{def:maximally_entangled}
+    \leanok
+    For a bipartite input state of local dimensions $a,b$ the overlap
+    of the output with a maximally entangled state of dimension $d$
+    is at most $\min(a,b)/d$ under limits of trace-preserving separable
+    channels. In particular, if the source initially holds a qutrit
+    and a qubit, even a limit of bipartite protocols with local
+    operations and classical communication can produce an exact pair
+    only for $d\le6$.
+\end{theorem}
+\begin{proof}
+    \uses{lem:trace_sq_le_rank}
+    \leanok
+    Decompose the input as a sum of unnormalized pure states.
+    On a product branch the coefficient matrix $C$ becomes
+    $LCR^{\mathsf T}$ and hence still has rank at most $\min(a,b)$.
+    The overlap contribution is $|\operatorname{tr}(LCR^{\mathsf T})|^2/d$.
+    Lemma~\ref{lem:trace_sq_le_rank} bounds this by $\min(a,b)/d$
+    times the output squared norm. Sum over the input and the branches
+    and pass to the pointwise limit.
+\end{proof}
+
+Grouping the relays with the receiver can only enlarge the available
+operations. Theorems~\ref{thm:qutrit_transfer} and~\ref{thm:qutrit_source_cut}
+therefore give $Q_1(N_3)=6$. This corrects the value five in
+\cite[Theorem~10, (13)]{Cui2016EntanglementNetworks}.
+The argument uses the third letter of the middle link and makes
+no assertion about $N_2$.
