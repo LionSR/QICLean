@@ -1241,6 +1241,7 @@ public import QICLean.Circuit.Model.Carrier
 public import QICLean.Circuit.Model.CatalyticBridge
 public import QICLean.Circuit.Model.Channel
 public import QICLean.Circuit.Model.CleanWorkspace
+public import QICLean.Circuit.Model.CoherentBypass
 public import QICLean.Circuit.Model.CoherentRoute
 public import QICLean.Circuit.Model.ConditionalLink
 public import QICLean.Circuit.Model.Conversion
@@ -1256,6 +1257,7 @@ public import QICLean.Circuit.Model.LOCCRecurrence
 public import QICLean.Circuit.Model.Measurement
 public import QICLean.Circuit.Model.MessagePassing
 public import QICLean.Circuit.Model.MessageRecovery
+public import QICLean.Circuit.Model.NetworkCatalysis
 public import QICLean.Circuit.Model.NetworkChannels
 public import QICLean.Circuit.Model.NetworkCut
 public import QICLean.Circuit.Model.NetworkLOCC
@@ -1267,6 +1269,7 @@ public import QICLean.Circuit.Model.ProductEvent
 public import QICLean.Circuit.Model.ProductPreparation
 public import QICLean.Circuit.Model.ProgramLOCC
 public import QICLean.Circuit.Model.Protocol
+public import QICLean.Circuit.Model.PureCatalysis
 public import QICLean.Circuit.Model.PureLOCC
 public import QICLean.Circuit.Model.QCcc
 public import QICLean.Circuit.Model.QCccOneRound
