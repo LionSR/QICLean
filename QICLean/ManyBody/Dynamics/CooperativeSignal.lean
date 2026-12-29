@@ -25,6 +25,7 @@ local rotations, prior shared correlations or measurements are assumed.
   the initialized subspace. The two root axes are independent of the auxiliary frame.
 * `simulate_sweep` composes these physical schedules without accumulating error.
 * `exists_dominating_broadcast` gives a comparison for every signal threshold.
+* `copies_of_covers` encodes one axis coherently on every distinguished site.
 * `broadcast_one` achieves simultaneous perfect readout in the stated time.
 
 ## References
@@ -479,17 +480,27 @@ private theorem Grow.encoder (h : G.Grow v S t) (f : Frame X Z) (d : G.Axes v Z 
     have hr := encodes_round f d hj hf he h.subset hx hy hc
     exact ⟨_, hF.step ha ha.hermitian (by positivity), hr⟩
 
+/-- Starting from arbitrary root states and initialized auxiliaries,
+one schedule copies the Z axis of each root to its entire tree. -/
+theorem Grow.copy (h : G.Grow v S t) (f : Frame X Z) :
+    ∃ F : Op, Schedule G.Allowed t F ∧ ∀ φ, G.Ready v X Z φ → ∀ y ∈ S,
+      placeAt y Z *ᵥ (F *ᵥ φ) = F *ᵥ (placeAt (v (G.col y)) Z *ᵥ φ) := by
+  have hd : G.Axes v Z (fun _ ↦ Z) := ⟨fun _ ↦ ⟨f.hz,f.uz⟩, fun _ _ ↦ rfl⟩
+  obtain ⟨F,hs,_,he⟩ := h.encoder f hd
+  exact ⟨F,hs,he⟩
+
+omit [Fintype E] in
 /-- Each target at depth at most k has a parent at a strictly smaller
 depth joined by an internal edge meeting the budget for its round,
 unless already a root. Thus k parallel rounds suffice regardless of the
 branching. Round m adds sites at depth m+1. -/
-theorem covers_of_depth {k : ℕ} (depth : V → ℕ) {rate : ℕ → ℝ}
+theorem grow_of_depth {k : ℕ} (depth : V → ℕ) {rate : ℕ → ℝ}
     (hj : ∀ m < k, 0 < rate m)
     (hp : ∀ y, depth y ≤ k → y ∉ G.roots v →
       ∃ x, depth x < depth y ∧ G.col x = G.col y ∧
-        ∃ e, G.pair e = {x, y} ∧ rate (depth y - 1) ≤ G.weight e)
-    (hc : ∀ e ∈ G.cut i, 0 < G.weight e → depth (G.src e) ≤ k ∧ depth (G.dst e) ≤ k) :
-    G.Covers v i (∑ m ∈ Finset.range k, Real.pi / 4 * (rate m)⁻¹) := by
+        ∃ e, G.pair e = {x, y} ∧ rate (depth y - 1) ≤ G.weight e) :
+    G.Grow v (G.roots v ∪ Finset.univ.filter fun y ↦ depth y ≤ k)
+      (∑ m ∈ Finset.range k, Real.pi / 4 * (rate m)⁻¹) := by
   let D (n : ℕ) := G.roots v ∪ Finset.univ.filter fun y ↦ depth y ≤ n
   have hd (n : ℕ) (z : V) : z ∈ D n ↔ z ∈ G.roots v ∨ depth z ≤ n := by simp [D]
   have h (n : ℕ) (hn : n ≤ k) :
@@ -521,9 +532,20 @@ theorem covers_of_depth {k : ℕ} (depth : V → ℕ) {rate : ℕ → ℝ}
       have hy'' : n < depth y := lt_of_not_ge fun hy ↦ hn' ((hd _ _).mpr (.inr hy))
       rw [show depth y - 1 = n by omega] at he
       exact ⟨hn', x, (hd _ x).mpr (.inr (by omega)), he⟩
-  refine ⟨_, h k le_rfl, fun e he hj' ↦ ?_⟩
+  exact h k le_rfl
+
+/-- Reach all endpoints of a crossing by growing the same forest. -/
+theorem covers_of_depth {k : ℕ} (depth : V → ℕ) {rate : ℕ → ℝ}
+    (hj : ∀ m < k, 0 < rate m)
+    (hp : ∀ y, depth y ≤ k → y ∉ G.roots v →
+      ∃ x, depth x < depth y ∧ G.col x = G.col y ∧
+        ∃ e, G.pair e = {x, y} ∧ rate (depth y - 1) ≤ G.weight e)
+    (hc : ∀ e ∈ G.cut i, 0 < G.weight e → depth (G.src e) ≤ k ∧ depth (G.dst e) ≤ k) :
+    G.Covers v i (∑ m ∈ Finset.range k, Real.pi / 4 * (rate m)⁻¹) := by
+  refine ⟨_, grow_of_depth depth hj hp, fun e he hj' ↦ ?_⟩
   obtain ⟨h₁, h₂⟩ := hc e he hj'
-  exact ⟨(hd _ _).mpr (.inr h₁), (hd _ _).mpr (.inr h₂)⟩
+  exact ⟨Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h₁⟩),
+    Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h₂⟩)⟩
 
 private noncomputable def cross (G : LayeredGraph V E) (D : V → QubitOp) (i : ℕ) : Op :=
   ∑ e ∈ G.cut i, G.weight e • (axis D (G.src e) * axis D (G.dst e))
@@ -793,6 +815,123 @@ theorem Broadcast.le {s ε : ℝ} {r : ℕ → ℝ} (h : G.Broadcast v a b s r)
   apply (h.sends hi).le hst
   rwa [hv a (Finset.mem_Icc.mpr ⟨le_rfl, hab⟩), hv i hi]
 
+/-- A single data qubit at x, all other sites initialized on the
+third axis. This condition places no restriction on the data qubit. -/
+def Initialized (x : V) (X Z : QubitOp) (φ : Config Q → ℂ) : Prop :=
+  ∀ z ≠ x, placeAt (X := Q) z (Complex.I • (Z * X)) *ᵥ φ = φ
+
+/-- Coherent broadcast of a Pauli axis. The schedule works on all
+initialized inputs and returns off-line auxiliaries to readiness. -/
+def Copies (G : LayeredGraph V E) (v : ℕ → V) (a b : ℕ) (t : ℝ) : Prop :=
+  ∀ X Z : QubitOp, Frame X Z → ∃ W : Op, Schedule G.Allowed t W ∧
+    ∀ φ, Initialized (v a) X Z φ → G.Ready v X Z (W *ᵥ φ) ∧
+      ∀ k ∈ Finset.Icc a b, placeAt (v k) Z *ᵥ (W *ᵥ φ) = W *ᵥ (placeAt (v a) Z *ᵥ φ)
+
+private theorem ideal_copy (hab : a ≤ b)
+    (hv : ∀ k ∈ Finset.Icc a b, G.col (v k) = k)
+    (hj : ∀ k ∈ Finset.Ioc a b, 0 < G.capacity k) (f : Frame X Z) :
+    ∃ W : Op, Sweep X Z v G.capacity (fun i ↦ Real.pi / 4 * (G.capacity i)⁻¹) a b W ∧
+      ∀ φ, Initialized (v a) X Z φ → ∀ k ∈ Finset.Icc a b,
+        placeAt (v k) Z *ᵥ (W *ᵥ φ) = W *ᵥ (placeAt (v a) Z *ᵥ φ) := by
+  let L : LayeredGraph V E := { G with
+    col := fun _ ↦ 0
+    order := fun _ ↦ le_rfl
+    range := fun _ ↦ Nat.le_succ _ }
+  let p := fun _ : ℕ ↦ v a
+  let D := fun _ : V ↦ Z
+  have hd : L.Axes p Z D := ⟨fun _ ↦ ⟨f.hz,f.uz⟩, fun _ _ ↦ rfl⟩
+  let S := fun m ↦ (Finset.Icc a m).image v
+  have hs : L.roots p = {v a} := by ext z; simp [roots, p]
+  have h (m : ℕ) (hm : a ≤ m) (hu : m ≤ b) :
+      ∃ W : Op, Sweep X Z v G.capacity (fun i ↦ Real.pi / 4 * (G.capacity i)⁻¹) a m W ∧
+        W ∈ supportedOperators Q (S m) ∧ L.Encodes p X Z D (S m) W := by
+    induction m, hm using Nat.le_induction with
+    | base =>
+      refine ⟨1, .nil, one_mem _, fun φ _ z hz ↦ ?_⟩
+      have he : z = v a := by simpa [S] using hz
+      rw [he, one_mulVec, one_mulVec]
+    | succ m hm ih =>
+      obtain ⟨W, hw, hW, he⟩ := ih (by omega)
+      have h₁ : L.roots p ⊆ S m := by
+        rw [hs, Finset.singleton_subset_iff]
+        exact Finset.mem_image_of_mem _ (Finset.mem_Icc.mpr ⟨le_rfl,hm⟩)
+      have h₂ : v m ∈ S m := Finset.mem_image_of_mem _ (Finset.mem_Icc.mpr ⟨hm,le_rfl⟩)
+      have h₃ : v (m+1) ∉ S m := by
+        intro hz
+        obtain ⟨k, hk, he⟩ := Finset.mem_image.mp hz
+        obtain ⟨hk,hk'⟩ := Finset.mem_Icc.mp hk
+        have h' := hv k (Finset.mem_Icc.mpr ⟨hk,by omega⟩)
+        rw [he, hv _ (Finset.mem_Icc.mpr ⟨by omega,hu⟩)] at h'
+        omega
+      have hu' : S (m+1) = insert (v (m+1)) (S m) := by
+        have h' : Finset.Icc a (m+1) = insert (m+1) (Finset.Icc a m) := by
+          ext z
+          simp only [Finset.mem_Icc, Finset.mem_insert]
+          omega
+        simp only [S, h', Finset.image_insert]
+      have hj' := hj (m+1) (Finset.mem_Ioc.mpr ⟨by omega,hu⟩)
+      have hu'' := encodes_step f hd hW he h₁ h₂ h₃ rfl hj'
+      refine ⟨_, hw.step, ?_, by rw [hu']; exact hu''⟩
+      have ht := (copy_term f hd (show v m ≠ v (m+1) by intro he; exact h₃ (he ▸ h₂))).2.2.1
+      rw [hu']
+      refine mul_mem (pulse_supported (supportedOperators_mono ?_ ht) _ _)
+        (supportedOperators_mono (Finset.subset_insert _ _) hW)
+      simp [Finset.insert_subset_iff, h₂]
+  obtain ⟨W, hw, _, he⟩ := h b hab le_rfl
+  refine ⟨W, hw, fun φ hφ k hk ↦ he φ ?_ _ (Finset.mem_image_of_mem v hk)⟩
+  intro z hz
+  rw [hs, Finset.mem_singleton] at hz
+  exact hφ z hz
+
+/-- Monotonicity of a schedule under stronger edge budgets. -/
+theorem schedule_mono {G' : LayeredGraph V E} {W : Op} (h : Schedule G.Allowed t W)
+    (hp : ∀ e, G.pair e = G'.pair e) (hw : ∀ e, G.weight e ≤ G'.weight e) :
+    Schedule G'.Allowed t W := by
+  induction h with
+  | nil => exact .nil
+  | step _ hA hh ht ih =>
+    refine ih.step ?_ hh ht
+    obtain ⟨A, rfl, ha⟩ := hA
+    exact ⟨A, rfl, fun e ↦ ⟨(ha e).1, hp e ▸ (ha e).2.1, (ha e).2.2.trans (hw e)⟩⟩
+
+/-- Every covered chain of columns supports coherent broadcast. -/
+theorem copies_of_covers (hab : a ≤ b)
+    (hv : ∀ k ∈ Finset.Icc a b, G.col (v k) = k)
+    (hc : ∀ k ∈ Finset.Ioc a b, G.Covers v k (C k))
+    (hj : ∀ k ∈ Finset.Ioc a b, 0 < G.capacity k) :
+    G.Copies v a b
+      (Real.pi / 4 * (∑ k ∈ Finset.Ioc a b, (G.capacity k)⁻¹) +
+        2 * ∑ k ∈ Finset.Ioc a b, C k) := by
+  intro X Z f
+  obtain ⟨W, hw, he⟩ := ideal_copy hab hv hj f
+  obtain ⟨R, hR, h⟩ := simulate_sweep hw f hv hc
+    (fun k hk ↦ mul_nonneg (by positivity) (inv_nonneg.mpr (hj k hk).le))
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum] at hR
+  refine ⟨R, hR, fun φ hφ ↦ ?_⟩
+  have ha := root_mem (hv a (Finset.mem_Icc.mpr ⟨le_rfl,hab⟩))
+  have hr : G.Ready v X Z φ := fun z hz ↦ hφ z (fun h ↦ hz (h.symm ▸ ha))
+  have hz := hr.apply (supportedOperators_mono (Finset.singleton_subset_iff.mpr ha)
+    (placeAt_mem_supportedOperators (X := Q) (v a) Z))
+  rw [(h _ hr).1]
+  exact ⟨(h _ hr).2, fun k hk ↦ (he φ hφ k hk).trans (h _ hz).1.symm⟩
+
+/-- The coherent guarantee implies perfect readout on two product inputs. -/
+theorem Copies.broadcast (h : G.Copies v a b t) : G.Broadcast v a b t (fun _ ↦ 1) := by
+  obtain ⟨X, Z, hX, hZ, ha, hx, hz⟩ := anticommuting_paulis
+  have f : Frame X Z := ⟨hX,hZ,hx,hz,ha⟩
+  obtain ⟨W, hW, he⟩ := h X Z f
+  obtain ⟨U, hu, ht⟩ := hW.exists_control
+  obtain ⟨g, hg, _, _, h₁, h₂, hi⟩ := exists_product_inputs (v a) hX hZ hx hz ha
+  refine ⟨hW.nonneg, U, X, Z, g, hu, f, hg, fun k hk ↦ ?_⟩
+  have hw : Wᴴ * W = 1 := Unitary.star_mul_self_of_mem hW.unitary
+  have hm (φ) (hφ : Initialized (v a) X Z φ) :
+      meanIn (placeAt (v k) Z) (U t *ᵥ φ) = meanIn (placeAt (v a) Z) φ := by
+    rw [ht, meanIn, (he _ hφ).2 k hk, star_mulVec, ← dotProduct_mulVec, mulVec_mulVec,
+      hw, one_mulVec]
+    rfl
+  exact ⟨1, le_rfl, (hm _ (fun y hy ↦ (hi y hy).1)).trans (by simpa using h₁),
+    (hm _ (fun y hy ↦ (hi y hy).2)).trans (by simpa using h₂)⟩
+
 /-- Simultaneous perfect readout at all distinguished sites. -/
 theorem broadcast_one (hab : a ≤ b)
     (hv : ∀ k ∈ Finset.Icc a b, G.col (v k) = k)
@@ -800,24 +939,18 @@ theorem broadcast_one (hab : a ≤ b)
     (hj : ∀ k ∈ Finset.Ioc a b, 0 < G.capacity k) :
     G.Broadcast v a b
       (Real.pi / 4 * (∑ k ∈ Finset.Ioc a b, (G.capacity k)⁻¹) +
-        2 * ∑ k ∈ Finset.Ioc a b, C k) (fun _ ↦ 1) := by
-  let M := ∑ k ∈ Finset.Ioc a b, (G.capacity k)⁻¹
-  have hnn (k : ℕ) (_ : k ∈ Finset.Ioc a b) := inv_nonneg.mpr (G.capacity_nonneg k)
-  have hM : 0 ≤ M := Finset.sum_nonneg hnn
-  have hk (k : ℕ) (h : k ∈ Finset.Ioc a b) : (G.capacity k)⁻¹ ≤ M :=
-    Finset.single_le_sum hnn h
-  have hw : cappedTime G.capacity a b M = M :=
-    Finset.sum_congr rfl fun k h ↦ min_eq_right (hk k h)
-  have h := broadcast_profile hab hv hc hj hM
-  rw [hw] at h
-  obtain ⟨hs, U, X, Z, f, hu, hF, hf, he⟩ := h
-  refine ⟨hs, U, X, Z, f, hu, hF, hf, fun k h ↦ ?_⟩
-  have hp : signalProfile G.capacity a k M = 1 := by
-    refine Finset.prod_eq_one fun j hj' ↦ min_eq_left ?_
-    have h' := Finset.Ioc_subset_Ioc_right (Finset.mem_Icc.mp h).2 hj'
-    exact (inv_mul_cancel₀ (hj j h').ne').ge.trans
-      (mul_le_mul_of_nonneg_right (hk j h') (hj j h').le)
-  simpa only [hp] using he k h
+        2 * ∑ k ∈ Finset.Ioc a b, C k) (fun _ ↦ 1) :=
+  (copies_of_covers hab hv hc hj).broadcast
+
+/-- The coherent schedule survives increases of individual edge budgets. -/
+theorem Copies.mono {G' : LayeredGraph V E} (h : G.Copies v a b t)
+    (hp : ∀ e, G.pair e = G'.pair e) (hw : ∀ e, G.weight e ≤ G'.weight e)
+    (hcol : G.col = G'.col) : G'.Copies v a b t := by
+  intro X Z f
+  obtain ⟨W, hw', he⟩ := h X Z f
+  refine ⟨W, schedule_mono hw' hp hw, ?_⟩
+  unfold Ready roots at he ⊢
+  rwa [hcol] at he
 
 end LayeredGraph
 

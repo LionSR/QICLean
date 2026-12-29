@@ -69,6 +69,7 @@ is included. The resulting comparison holds even for very small signals.
     \label{lem:cooperative_ready}
     \lean{ManyBody.WeakLink.LayeredGraph.Grow.subset, ManyBody.WeakLink.LayeredGraph.Grow.nonneg,
         ManyBody.WeakLink.LayeredGraph.Grow.step, ManyBody.WeakLink.LayeredGraph.Ready.apply,
+        ManyBody.WeakLink.LayeredGraph.grow_of_depth,
         ManyBody.WeakLink.LayeredGraph.covers_of_depth}
     \leanok
     \uses{def:cooperative_cover}
@@ -89,7 +90,8 @@ is included. The resulting comparison holds even for very small signals.
 
 \begin{theorem}[Simulation at the sum of strengths]
     \label{thm:cooperative_simulate}
-    \lean{ManyBody.WeakLink.LayeredGraph.Covers.simulate_product,
+    \lean{ManyBody.WeakLink.LayeredGraph.Grow.copy,
+        ManyBody.WeakLink.LayeredGraph.Covers.simulate_product,
         ManyBody.WeakLink.LayeredGraph.Covers.simulate, ManyBody.WeakLink.LayeredGraph.simulate_sweep}
     \leanok
     \uses{def:cooperative_cover, def:weak_link_schedule, thm:weak_link_product_signal}
@@ -133,7 +135,8 @@ is included. The resulting comparison holds even for very small signals.
 
 \begin{definition}[Broadcast]
     \label{def:cooperative_broadcast}
-    \lean{ManyBody.WeakLink.LayeredGraph.Broadcast}
+    \lean{ManyBody.WeakLink.LayeredGraph.Broadcast,
+        ManyBody.WeakLink.LayeredGraph.Initialized, ManyBody.WeakLink.LayeredGraph.Copies}
     \leanok
     \uses{def:cooperative_cover, def:weak_link_readout, def:weak_link_schedule}
     A broadcast with biases at least $r_k$ is an allowed control of
@@ -141,7 +144,39 @@ is included. The resulting comparison holds even for very small signals.
     this vector alone or applying $X_{v_a}$ before the evolution gives
     final means $s_k,-s_k$ of $Z_{v_k}$ with $s_k\geq r_k$ for every
     $a\leq k\leq b$, using the same input and control for all $k$.
+
+    Call $\phi$ initialized at $x$ if $\mathrm i Z_yX_y\phi=\phi$ for
+    every $y\ne x$. Coherent copying along the distinguished sites means
+    that for every frame there is one allowed schedule $W$ such that
+    every $\phi$ initialized at $v_a$ has ready output $W\phi$ and
+    \begin{align*}
+        Z_{v_k} W\phi=W Z_{v_a}\phi\qquad(a\leq k\leq b).
+    \end{align*}
 \end{definition}
+
+\begin{theorem}[Coherent copying]
+    \label{thm:cooperative_copy}
+    \lean{ManyBody.WeakLink.LayeredGraph.copies_of_covers,
+        ManyBody.WeakLink.LayeredGraph.Copies.broadcast, ManyBody.WeakLink.LayeredGraph.broadcast_one,
+        ManyBody.WeakLink.LayeredGraph.schedule_mono, ManyBody.WeakLink.LayeredGraph.Copies.mono}
+    \leanok
+    \uses{def:cooperative_broadcast, def:cooperative_cover}
+    Suppose $a\leq b$, $p(v_k)=k$ on $[a,b]$ and every intervening
+    cut has $J_i>0$ and a cover of cost $C_i$. Coherent copying and hence
+    simultaneous unit bias are attainable in time
+    $\sum_{a<i\leq b}(\pi/(4J_i)+2C_i)$. Increasing the individual
+    edge budgets preserves the schedule.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cooperative_simulate, thm:weak_link_product_signal}
+    First use ideal directed pulses, one per cut, of angle $\pi/4$.
+    Each fresh receiver is still fixed by its third axis. Thus the
+    two-site identity in the proof of Theorem~\ref{thm:cooperative_simulate}
+    copies the preceding $Z$ and leaves the previous copies intact.
+    Simulate this sweep on ready inputs. Taking the two product inputs
+    with opposite source means gives opposite means at every receiver.
+    The same generators remain admissible under increased budgets.
+\end{proof}
 
 \begin{definition}[Single-use bias]
     \label{def:cooperative_sends}
@@ -179,7 +214,7 @@ is included. The resulting comparison holds even for very small signals.
     \lean{ManyBody.WeakLink.LayeredGraph.Broadcast.mono,
         ManyBody.WeakLink.LayeredGraph.broadcast_profile,
         ManyBody.WeakLink.LayeredGraph.exists_dominating_broadcast,
-        ManyBody.WeakLink.LayeredGraph.Broadcast.le, ManyBody.WeakLink.LayeredGraph.broadcast_one}
+        ManyBody.WeakLink.LayeredGraph.Broadcast.le}
     \leanok
     \uses{def:cooperative_broadcast, def:weak_link_profile, def:weak_link_uniform}
     Increasing any edge budget preserves a broadcast.
@@ -296,7 +331,7 @@ qubit may start entangled with the others.
     Let $\rho_{ab}$ exchange $v_{k-1},v_k$ successively for
     $a<k\leq b$ in increasing order. Put $D(a,b)=\sum_{a<k\leq b}D_k$.
     A connection in time $T$ denotes three separate guarantees. One can
-    broadcast a bit perfectly in time $T$, implement $P_{\rho_{ab}}$ in
+    copy coherently in time $T$, implement $P_{\rho_{ab}}$ in
     time $3T$, and exchange just $v_a,v_b$ in time at most $6T$.
     Both qubit guarantees hold for any choice of auxiliary frame.
 \end{definition}
@@ -307,7 +342,7 @@ qubit may start entangled with the others.
         ManyBody.WeakLink.LayeredGraph.implements_slide,
         ManyBody.WeakLink.LayeredGraph.implements_remote_pulse,
         ManyBody.WeakLink.LayeredGraph.implements_remote_swap,
-        ManyBody.WeakLink.LayeredGraph.Connects.mono,
+        ManyBody.WeakLink.LayeredGraph.Connects.broadcast, ManyBody.WeakLink.LayeredGraph.Connects.mono,
         ManyBody.WeakLink.LayeredGraph.connects_of_covers}
     \leanok
     \uses{def:cooperative_slide, def:cooperative_cover}
@@ -322,14 +357,14 @@ qubit may start entangled with the others.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:cooperative_exchange, lem:cooperative_composition,
-        thm:cooperative_simulate, thm:cooperative_broadcast}
+        thm:cooperative_simulate, thm:cooperative_copy}
     Compose the adjacent exchanges. To restore interior registers, first
     shift the left endpoint to $v_{j-1}$ and use the inverse right shift
     to bring the right endpoint to $v_j$. These permutations have disjoint
     routes and take $D(a,b)-D_j$ together. Perform the desired operation
     at cut $j$ and reverse both shifts. Take a cut of maximal $D_j$ to
     minimize this schedule's exchange cost. For coincident endpoints the
-    exchange is the identity. Combine with the perfect broadcast.
+    exchange is the identity. Combine with coherent copying, which gives a perfect broadcast.
 \end{proof}
 
 \section{Selecting a strip in a rectangular lattice}

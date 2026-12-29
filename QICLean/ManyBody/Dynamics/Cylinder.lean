@@ -199,26 +199,39 @@ theorem capacity (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) (hi : i ∈ Finset.Ioc 0 n
   intro a _ b _ h
   exact (Prod.mk.inj (Sum.inl.inj h)).2
 
-private theorem covers (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) {y : Y}
-    (hball : ∀ z, 0 < h z → F.depth y z ≤ k) :
-    (F.graph n hh hr).Covers (line n y) i (k * (Real.pi / 4 * r⁻¹)) := by
+omit [Fintype E] in
+/-- Prepare the depth-k ball around the chosen row simultaneously
+in every column. The cost is independent of the number of columns. -/
+theorem grow (n : ℕ) (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) (y : Y) (k : ℕ) :
+    (F.graph n hh hr).Grow (line n y)
+      (Finset.univ.filter fun z ↦ F.depth y z.2 ≤ k) (k * (Real.pi / 4 * r⁻¹)) := by
   let d := fun z : Vertex Y n ↦ F.depth y z.2
   have he : k * (Real.pi / 4 * r⁻¹) =
       ∑ _ ∈ Finset.range k, Real.pi / 4 * r⁻¹ := by simp [nsmul_eq_mul]
   rw [he]
-  refine LayeredGraph.covers_of_depth (k := k) d (rate := fun _ ↦ r) (fun _ _ ↦ hr) ?_ ?_
-  · rintro ⟨x,z⟩ _ hn
-    have hz : z ≠ y := by
-      rintro rfl
-      apply hn
-      rw [LayeredGraph.roots, Finset.mem_filter, and_iff_right (Finset.mem_univ _)]
-      change (x, z) = line n z x.val
-      exact Prod.ext (Fin.ext (min_eq_left (Nat.le_of_lt_succ x.isLt)).symm) rfl
-    obtain ⟨e, he⟩ := F.parent y z hz
-    rcases he with ⟨rfl, h⟩ | ⟨rfl, h⟩
-    · exact ⟨(x, F.dst e), h, rfl, Sum.inr (x,e), Finset.pair_comm _ _, le_rfl⟩
-    exact ⟨(x, F.src e), h, rfl, Sum.inr (x,e), rfl, le_rfl⟩
-  intro e he hj
+  have hs : (F.graph n hh hr).roots (line n y) ⊆ Finset.univ.filter fun z ↦ d z ≤ k := by
+    intro z hz
+    have hz' := (Finset.mem_filter.mp hz).2
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rw [hz']; simp [d, line, F.zero]⟩
+  rw [← Finset.union_eq_right.mpr hs]
+  refine LayeredGraph.grow_of_depth (k := k) d (rate := fun _ ↦ r) (fun _ _ ↦ hr) ?_
+  rintro ⟨x,z⟩ _ hn
+  have hz : z ≠ y := by
+    rintro rfl
+    apply hn
+    rw [LayeredGraph.roots, Finset.mem_filter, and_iff_right (Finset.mem_univ _)]
+    change (x, z) = line n z x.val
+    exact Prod.ext (Fin.ext (min_eq_left (Nat.le_of_lt_succ x.isLt)).symm) rfl
+  obtain ⟨e, he⟩ := F.parent y z hz
+  rcases he with ⟨rfl, h⟩ | ⟨rfl, h⟩
+  · exact ⟨(x, F.dst e), h, rfl, Sum.inr (x,e), Finset.pair_comm _ _, le_rfl⟩
+  exact ⟨(x, F.src e), h, rfl, Sum.inr (x,e), rfl, le_rfl⟩
+
+private theorem covers (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) {y : Y}
+    (hball : ∀ z, 0 < h z → F.depth y z ≤ k) :
+    (F.graph n hh hr).Covers (line n y) i (k * (Real.pi / 4 * r⁻¹)) := by
+  refine ⟨_, F.grow n hh hr y k, fun e he hj ↦ ?_⟩
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
   rcases e with ⟨x,z⟩ | ⟨x,e⟩
   · exact ⟨hball z hj, hball z hj⟩
   rw [LayeredGraph.mem_cut] at he

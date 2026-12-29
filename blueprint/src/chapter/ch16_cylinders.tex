@@ -42,11 +42,13 @@ distance used for the protocol.
         ManyBody.WeakLink.Fibre.speed_eq_score,
         ManyBody.WeakLink.Fibre.score_le_speed,
         ManyBody.WeakLink.Fibre.weight_le_speed, ManyBody.WeakLink.Fibre.capacity,
-        ManyBody.WeakLink.Fibre.connects_ball, ManyBody.WeakLink.Fibre.connects_speed}
+        ManyBody.WeakLink.Fibre.grow, ManyBody.WeakLink.Fibre.connects_ball, ManyBody.WeakLink.Fibre.connects_speed}
     \leanok
     \uses{def:cylinder, def:cooperative_slide}
     Only the center has depth zero. Every interior cut has capacity $\sum_z h_z$. One has $v\geq h_y$ and
-    $v\geq v_y(k)$ for all $y,k$. Every choice with $m_y(k)>0$
+    $v\geq v_y(k)$ for all $y,k$. From the distinguished line at $y$
+    one can prepare the depth-$k$ balls in all columns simultaneously
+    in time $k\pi/(4r)$. Every choice with $m_y(k)>0$
     gives a connection along the line at $y$ in time $\pi n/(4v_y(k))$.
     In particular some line admits a connection in time $\pi n/(4v)$.
 \end{theorem}

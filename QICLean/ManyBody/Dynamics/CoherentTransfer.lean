@@ -202,14 +202,7 @@ theorem Implements.mono {G' : LayeredGraph V E} (h : G.Implements v X Z t M)
     (hp : ∀ e, G.pair e = G'.pair e) (hw : ∀ e, G.weight e ≤ G'.weight e)
     (hcol : G.col = G'.col) : G'.Implements v X Z t M := by
   obtain ⟨W, c, hs, hc, he⟩ := h
-  have hm (t : ℝ) (W : Op) (h : Schedule G.Allowed t W) : Schedule G'.Allowed t W := by
-    induction h with
-    | nil => exact .nil
-    | step _ hA hh ht ih =>
-      refine ih.step ?_ hh ht
-      obtain ⟨A, rfl, ha⟩ := hA
-      exact ⟨A, rfl, fun e ↦ ⟨(ha e).1, hp e ▸ (ha e).2.1, (ha e).2.2.trans (hw e)⟩⟩
-  refine ⟨_, _, hm t W hs, hc, ?_⟩
+  refine ⟨_, _, schedule_mono hs hp hw, hc, ?_⟩
   unfold Ready roots at he ⊢
   rwa [hcol] at he
 
@@ -537,8 +530,8 @@ classical broadcast. Transporting an arbitrary qubit by shifting the
 other registers takes 3t, and interchanging two registers while restoring
 the others takes at most 6t. These are separate experiments. -/
 structure Connects (G : LayeredGraph V E) (v : ℕ → V) (a b : ℕ) (t : ℝ) : Prop where
-  /-- Perfect readout on every prefix. -/
-  broadcast : G.Broadcast v a b t (fun _ ↦ 1)
+  /-- Coherent broadcast onto every distinguished site. -/
+  copies : G.Copies v a b t
   /-- Send the first register to the end. -/
   transfer : ∀ {X Z : QubitOp}, Frame X Z →
     G.Implements v X Z (3 * t) (sitePermOp (slide v a b))
@@ -546,11 +539,15 @@ structure Connects (G : LayeredGraph V E) (v : ℕ → V) (a b : ℕ) (t : ℝ) 
   exchange : ∀ {X Z : QubitOp}, Frame X Z → ∃ s ≤ 6 * t,
     G.Implements v X Z s (sitePermOp (Equiv.swap (v a) (v b)))
 
+/-- Read out the encoded axis on every distinguished site. -/
+theorem Connects.broadcast (h : G.Connects v a b t) : G.Broadcast v a b t (fun _ ↦ 1) :=
+  h.copies.broadcast
+
 /-- Increasing the edge budgets preserves all three protocols. -/
 theorem Connects.mono {G' : LayeredGraph V E} (h : G.Connects v a b t)
     (hp : ∀ e, G.pair e = G'.pair e) (hw : ∀ e, G.weight e ≤ G'.weight e)
     (hcol : G.col = G'.col) : G'.Connects v a b t := by
-  refine ⟨h.broadcast.mono hp hw, fun {_ _} f ↦ (h.transfer f).mono hp hw hcol, ?_⟩
+  refine ⟨h.copies.mono hp hw hcol, fun {_ _} f ↦ (h.transfer f).mono hp hw hcol, ?_⟩
   intro X Z f
   obtain ⟨s, hs, he⟩ := h.exchange f
   exact ⟨s, hs, he.mono hp hw hcol⟩
@@ -563,7 +560,7 @@ theorem connects_of_covers (hab : a ≤ b)
     (hj : ∀ k ∈ Finset.Ioc a b, 0 < G.capacity k) :
     G.Connects v a b (Real.pi / 4 * (∑ k ∈ Finset.Ioc a b, (G.capacity k)⁻¹) +
       2 * ∑ k ∈ Finset.Ioc a b, cost k) := by
-  refine ⟨broadcast_one hab hv hc hj, fun {_ _} f ↦ implements_slide hab hv hc hj f, ?_⟩
+  refine ⟨copies_of_covers hab hv hc hj, fun {_ _} f ↦ implements_slide hab hv hc hj f, ?_⟩
   intro X Z f
   rcases hab.eq_or_lt with h | h
   · subst b
