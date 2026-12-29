@@ -201,3 +201,157 @@ for the following application.
     for $j\ge27Cb^3$. Use $a=m$, $b=dn$, $C=1+20\ell^2$
     in Theorem~\ref{thm:dimension_exchange_log}.
 \end{proof}
+
+\section{Exact cut saturation on large powers}
+\label{sec:dimension_flow}
+
+A network has a finite vertex set $V$ and finitely many labelled
+undirected edges $e$, with positive integral dimensions $d_e$.
+Parallel edges and loops are allowed. Write $a(S)=\prod_{v\in S}a_v$
+for a profile of local dimensions and $D(S)=\prod_{e\in\delta S}d_e$
+for the product over edges crossing $S$.
+
+\begin{definition}[Routing local dimensions]
+    \label{def:dimension_flow}
+    \lean{DimensionFlow.pair, DimensionFlow.Route, DimensionFlow.cut,
+      DimensionFlow.Feasible, DimensionFlow.Routable}
+    \uses{def:dimension_exchange}
+    \leanok
+    A route $a\to b$ may regroup factors at each vertex, exchange a pair
+    of factors on an edge at the cost of Definition~\ref{def:dimension_exchange},
+    and compose in sequence or in parallel. Costs multiply on each edge
+    and must fit $d_e$. Say that $(a,b,d)$ is feasible if
+    \begin{align*}
+        a(V)&=b(V), & a(S)&\le b(S)D(S) \quad(S\subseteq V).
+    \end{align*}
+    It is eventually routable if $a^j\to b^j$ fits $d^j$ for every
+    sufficiently large integer $j$. Only dimensions are prescribed at
+    the outputs. No assignment of individual messages to outputs is made.
+\end{definition}
+
+\begin{lemma}[Necessity and tight cuts]
+    \label{lem:dimension_flow_tight}
+    \lean{Matrix.Exchange.le_mul, DimensionFlow.Route.cut_le,
+      DimensionFlow.Route.feasible_of_pow, DimensionFlow.Feasible.restrict,
+      DimensionFlow.Feasible.compl_tight, DimensionFlow.Routable.of_cut}
+    \uses{def:dimension_flow}
+    \leanok
+    A route at any positive power implies feasibility. At a tight cut
+    $a(S)=b(S)D(S)$ of a feasible instance, form a problem on $S$ by
+    adjoining the crossing registers to the outputs there, and one on
+    $S^c$ by adjoining them to the inputs there. Both problems are feasible.
+    Eventual routability of both implies eventual routability of the original.
+\end{lemma}
+\begin{proof}
+    \uses{def:dimension_exchange}
+    \leanok
+    A permutation exchanging dimensions $m,n$ at cost $r$ gives a
+    factorisation of the $m$-dimensional identity through dimension $nr$
+    by fixing the second input and reading the permutation backwards.
+    Thus $m\le nr$ and, by symmetry, $n\le mr$. Multiply over a route
+    and take roots. Within $S$, the new output factors account for
+    exactly the omitted edges in every cut. Apply the same argument
+    backwards on $S^c$. Run the first route, send the crossing registers
+    in full, then run the second route.
+\end{proof}
+
+\begin{lemma}[Deleting one edge]
+    \label{lem:dimension_flow_delete}
+    \lean{DimensionFlow.cut_submodular, DimensionFlow.Feasible.remove_edge}
+    \uses{def:dimension_flow}
+    \leanok
+    Delete $e=xy$ from a feasible instance. There are positive integers
+    $p,q$ with $1/d_e\le p/q\le d_e$ and
+    $pq\mid a(V)b(V)\prod_i d_i$ such that adding input factors $q,p$
+    at $x,y$ and output factors $p,q$ there preserves feasibility.
+\end{lemma}
+\begin{proof}
+    \leanok
+    For the new cut product $D'$ put $R(S)=a(S)/(b(S)D'(S))$.
+    Choose the largest of $1/d_e$ and the ratios $R(S)$ for
+    $x\in S$, $y\notin S$. Use the displayed numerator and denominator,
+    which give the asserted divisibility. For any oppositely separating
+    cut $T$, edgewise multiplication gives
+    \begin{align*}
+        R(S)R(T)&\le R(S\cap T)R(S\cup T)\le1.
+    \end{align*}
+    The last two cuts are unaffected by deletion. Feasibility before
+    deletion supplies all remaining inequalities.
+\end{proof}
+
+\begin{lemma}[Reusing a temporary register]
+    \label{lem:dimension_flow_period}
+    \lean{DimensionFlow.Route.repeat_with, DimensionFlow.Route.routable_of_period,
+      DimensionFlow.Linked, DimensionFlow.gather, DimensionFlow.routable_of_buffer}
+    \uses{def:dimension_flow}
+    \leanok
+    Suppose $a(V)=b(V)=P$, $c(V)\mid P^m$, and all nontrivial factors
+    of $a,b,c$ lie in one component of the edges of dimension above one.
+    A route $a^L c\to b^L c$ of cost at most $d^R$ with $R<L$
+    implies eventual routability of $(a,b,d)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    With sufficiently many copies of the edges, any finite set of factors
+    in the component can be gathered and redistributed. Let $i,j$ be
+    costs in copies for changing $a^m,b^m$ respectively to $c$ times a
+    common leftover factor, and $k$ a cost for $a\to b$. For
+    $N=m+Lq+r$, $0\le r<L$, use $q$ periods, reversing the second
+    change at the end. The cost $i+Rq+j+kr$ is at most $N$ once
+    $q\ge i+j+kL$. Only the dimensions of $c$ must be restored.
+\end{proof}
+
+\begin{theorem}[Eventual routing criterion]
+    \label{thm:dimension_flow_iff}
+    \lean{DimensionFlow.Feasible.linked_registers, DimensionFlow.Feasible.reserve,
+      DimensionFlow.Feasible.routable, DimensionFlow.routable_iff}
+    \uses{def:dimension_flow}
+    \leanok
+    Feasibility is equivalent to eventual routability.
+\end{theorem}
+\begin{proof}
+    \uses{lem:dimension_flow_tight, lem:dimension_flow_delete,
+      lem:dimension_flow_period, thm:dimension_exchange_power}
+    \leanok
+    Induct lexicographically on the number of edges of dimension above
+    one and $P=a(V)$. Use Lemma~\ref{lem:dimension_flow_tight} whenever
+    a tight cut crosses such an edge or separates two nontrivial parts
+    of the input. Otherwise, unless $a=b$, all nontrivial registers lie
+    in one component, $P>1$, and every cut with $D(S)>1$ has strict slack.
+
+    For large $\ell$ round $d_e^\ell$ down to a power $w_e$ of $P$.
+    The loss is bounded by a factor $P$ per edge, so strict slack on
+    finitely many cuts makes $(a^{\ell+2},b^{\ell+2},w)$ feasible.
+    Delete one edge of dimension above one in the component by
+    Lemma~\ref{lem:dimension_flow_delete}. By induction, the reduced
+    problem has a route at every large power $k$. As
+    $\max(p/q,q/p)\le w_e<d_e^{\ell+1}$,
+    Theorem~\ref{thm:dimension_exchange_power} restores the two temporary
+    factors $q^k,p^k$ by a single exchange. Their product divides a
+    power of $P$. The period length is $(\ell+2)k$ and the cost fits
+    $(\ell+1)k$ copies. Apply Lemma~\ref{lem:dimension_flow_period}.
+\end{proof}
+
+\begin{corollary}[One sender and one receiver]
+    \label{cor:dimension_flow_cut}
+    \lean{DimensionFlow.minCut, DimensionFlow.minCut_spec,
+      DimensionFlow.feasible_single_iff, DimensionFlow.eventually_isGreatest}
+    \uses{def:dimension_flow}
+    \leanok
+    Let $M$ be the minimum of $D(S)$ over cuts separating $s$ from $t$,
+    where $s\ne t$. With capacities $d_e^j$, the greatest dimension
+    transferable by a route from $s$ to $t$ is precisely $M^j$ for
+    every sufficiently large $j$.
+\end{corollary}
+\begin{proof}
+    \uses{thm:dimension_flow_iff, lem:dimension_flow_tight}
+    \leanok
+    The one-copy inequalities reduce to $m\le M$ for the payload $m$.
+    Apply the criterion at $m=M$ and the cut bound at power $j$.
+\end{proof}
+
+The exact equality precedes the root taken in the regularisation of
+Cui, Ji, Yu and Zeng~\cite{Cui2016EntanglementNetworks}.
+Yu~\cite{Yu2021QuantumMaxFlow} studies a different scaling, multiplying
+each dimension by a common integer, and obtains equality on an
+infinite subsequence.

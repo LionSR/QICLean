@@ -69,6 +69,10 @@ public import QICLean.Algebra.Combinatorics.TwoWindowSum
 public import QICLean.Algebra.Combinatorics.ZModCyclicSums
 public import QICLean.Algebra.Combinatorics.ZModDisplacement
 public import QICLean.Algebra.Combinatorics.ZModIntCast
+public import QICLean.Algebra.DimensionFlow.Cuts
+public import QICLean.Algebra.DimensionFlow.Powers
+public import QICLean.Algebra.DimensionFlow.Route
+public import QICLean.Algebra.DimensionFlow.Saturation
 public import QICLean.Algebra.Hermitian.BinaryProjectionFamily
 public import QICLean.Algebra.Hermitian.CornerCompression
 public import QICLean.Algebra.Hermitian.EigenvalueTracePower
