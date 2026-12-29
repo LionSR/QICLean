@@ -118,3 +118,80 @@ out part of the trace functional before summing.
     grounds in \cite[arXiv version, following Eq.~(16) and
     Fig.~1]{Terhal2000Schmidt}.
 \end{proof}
+
+\subsection{The converse for dephased letters}
+
+We use the polygon condition on square roots of eigenvalues.
+This condition is sufficient for general Gram matrices by
+\cite[Theorems~3.2 and~5.2]{Johnston2025Tight} and
+\cite[Theorem~8]{Johnston2022Absolute}, and exact for circulant
+matrices. We give the flat-basis construction explicitly to keep
+one column per word. Compare the PBR state exclusion problem in
+\cite{Bandyopadhyay2014Exclusion} for identical binary letters.
+
+\begin{lemma}[Omitting one word]
+    \label{lem:full_omit}
+    \lean{Matrix.FullDimension.close_polygon, Matrix.FullDimension.Flat,
+        Matrix.FullDimension.Flat.omit_one, Matrix.FullDimension.Flat.rows,
+        Matrix.FullDimension.exists_flat, Matrix.FullDimension.Flat.product,
+        Matrix.FullDimension.Flat.omit_product}
+    \leanok
+    Let $U$ be a unitary matrix of size $D$ with every entry
+    of modulus $D^{-1/2}$. If $a_j\ge0$ and
+    $2\max_j a_j\le\sum_j a_j$, then
+    $U\operatorname{diag}(a_j^2)U^*$ has a square factor
+    $BB^*$ with $B$ of zero diagonal. In particular it has
+    coherence number at most $D-1$. The hypothesis is a single
+    inequality of products for a tensor product of such spectra.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Remove one longest side. Choose signs on the others
+    successively to keep the signed sum in the interval
+    $[-\max a_j,\max a_j]$. Rotate the negative group back to
+    the positive axis. By continuity of the modulus, at some
+    angle the sum has modulus $\max a_j$. Close the polygon
+    with the removed side. This gives $z_j$ with $|z_j|=a_j$
+    and $\sum_j z_j=0$. Every diagonal entry of
+    $B=U\operatorname{diag}(z_j)U^*$ equals
+    $D^{-1}\sum_j z_j=0$ and $BB^*$ is the required matrix.
+    Use the columns of $B$ and tensor the unitaries for products.
+\end{proof}
+
+\begin{theorem}[Sharp threshold for dephasing]
+    \label{thm:full_dephasing}
+    \lean{Matrix.FullDimension.tailWeight, Matrix.FullDimension.source,
+        Matrix.FullDimension.twinned, Matrix.FullDimension.twinned_eq,
+        Matrix.FullDimension.trace_twinned, Matrix.FullDimension.fraction_twinned,
+        Matrix.FullDimension.gather_twinned, Matrix.FullDimension.omit_word,
+        Matrix.FullDimension.twinned_iff, Matrix.FullDimension.source_iff,
+        Matrix.FullDimension.two_fraction}
+    \lean{Matrix.Dephasing.fraction, Matrix.Dephasing.fraction_spec,
+        Matrix.Dephasing.source_fraction, Matrix.Dephasing.state_eq_source,
+        Matrix.Dephasing.pairs_eq_twinned, Matrix.Dephasing.coherence_threshold,
+        Matrix.Dephasing.schmidt_threshold, Matrix.Dephasing.two_coherence_three,
+        Matrix.Dephasing.two_pairs_three}
+    \leanok
+    Let the $i$th letter have constant diagonal $1/d_i$,
+    uniform eigenvector of eigenvalue $F_i\in[1/d_i,1]$
+    and eigenvalue $(1-F_i)/(d_i-1)$ on its orthogonal
+    complement. Its maximally correlated embedding has singlet
+    fraction $F_i$. For the product, coherence number and the
+    Schmidt number of the embedding are below $D$ if and only
+    if $S\ge2$ in Theorem~\ref{thm:full_product}. In the notation
+    of Section~\ref{sec:dephased_cost},
+    $F_i=(1+(d_i-1)p_i)/d_i$. For two identical qubit letters
+    the criterion for number at most three is $2p^2\le1$.
+\end{theorem}
+\begin{proof}
+    \uses{lem:full_omit, thm:full_product, lem:dephased_coherence}
+    \leanok
+    Take a Fourier eigenbasis on each letter with one constant
+    column. Its largest square-root eigenvalue is $\sqrt{F_i}$.
+    The sum of square-root eigenvalues divided by this maximum
+    equals $1+\sqrt{(d_i-1)(1-F_i)/F_i}$. Multiplication gives
+    $S$. The lemma gives sufficiency and the product witness
+    gives necessity on the maximally correlated embedding.
+    For two qubits the equivalent inequality
+    $2(2F-1)^2\le1$ follows by squaring nonnegative terms.
+\end{proof}

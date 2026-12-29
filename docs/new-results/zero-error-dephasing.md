@@ -112,3 +112,7 @@ $k$ nonzero coordinates, $|\sum_x z_x|^2\le k\sum_x |z_x|^2$.
 Summing over an arbitrary ensemble proves $K\ge T$. The
 [coherence-number argument](../../QICLean/Channel/Entanglement/CoherenceNumber.lean)
 also proves exact equality with Schmidt number after the embedding.
+
+An additional [full-dimension threshold](full-schmidt-number.md)
+gives $K\le d^n-1$ exactly. For two identical qubit letters this
+fills in $K\le3\iff 2p^2\le1$.

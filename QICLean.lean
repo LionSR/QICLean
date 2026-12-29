@@ -800,6 +800,7 @@ public import QICLean.Channel.Entanglement.CompletelyPPTPreserving
 public import QICLean.Channel.Entanglement.Conjectures
 public import QICLean.Channel.Entanglement.DecomposableWitness
 public import QICLean.Channel.Entanglement.DephasingCost
+public import QICLean.Channel.Entanglement.DephasingThreshold
 public import QICLean.Channel.Entanglement.DistillationNonadditivity
 public import QICLean.Channel.Entanglement.DistillationWitness
 public import QICLean.Channel.Entanglement.EntanglementBreaking
@@ -810,6 +811,7 @@ public import QICLean.Channel.Entanglement.GeneralCoherence
 public import QICLean.Channel.Entanglement.IsotropicProduct
 public import QICLean.Channel.Entanglement.LocalTensorCopies
 public import QICLean.Channel.Entanglement.MaxEntangledOverlap
+public import QICLean.Channel.Entanglement.OmittedWord
 public import QICLean.Channel.Entanglement.OperatorSchmidtRankTwo
 public import QICLean.Channel.Entanglement.PPTIndecomposable
 public import QICLean.Channel.Entanglement.PositiveMapDetection

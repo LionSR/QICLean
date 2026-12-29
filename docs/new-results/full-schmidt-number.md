@@ -89,6 +89,35 @@ up to one. The right side is at most $(s-1)s\prod_i t_i F_i$,
 forcing $s\ge2$. If a fraction is one, take the positive parameters
 down to their specified values by continuity.
 
-The test addresses exact Schmidt number. Only independence permits
-factoring the expectations into single-pair statistics. It does
-not determine every intermediate Schmidt number.
+Independence is used only to factor the measured singlet statistics.
+The test does not determine every intermediate Schmidt number.
+
+## The threshold is sharp for dephasing
+
+For the [dephased pairs](zero-error-dephasing.md) with retained
+coherence $p_i$, the singlet fraction is $F_i=(1+(d_i-1)p_i)/d_i$.
+The criterion $S<2$ is [necessary and sufficient](../../QICLean/Channel/Entanglement/DephasingThreshold.lean)
+for full Schmidt number, including unequal alphabet sizes. For two
+identical dephased qubits it gives the missing rank-three test
+$K\le3\iff 2p^2\le1$. Together with the exact tests at budgets
+$1,2,4$ this determines the two-copy answer.
+
+For achievability, use a flat Fourier eigenbasis $U$ of the
+single-party coherence matrix. The square roots $a_j$ of its
+product eigenvalues obey $\sum a_j=S\max a_j$. If $S\ge2$,
+choose phases $z_j$ with $|z_j|=a_j$ and $\sum z_j=0$.
+Then $B=U\operatorname{diag}(z_j)U^*$ has zero diagonal, and
+$BB^*$ is the desired coherence matrix. Each column of $B$ uses
+at most $D-1$ words. The [construction](../../QICLean/Channel/Entanglement/OmittedWord.lean)
+works even when some lengths vanish.
+
+The polygon condition and its connection to exclusion have prior
+art. [Johnston, Moein, Pereira and Plosker](https://arxiv.org/abs/2205.05110)
+studied absolute incoherence. [Johnston, Russo and Sikora,
+Theorems 3.2 and 5.2](https://arxiv.org/pdf/2311.17047) give a
+Gram-matrix characterization and a spectral sufficient condition,
+exact for circulant sets. For identical binary letters compare
+[Bandyopadhyay, Jain, Oppenheim and Perry](https://arxiv.org/pdf/1306.4683)
+on optimal state exclusion in the PBR game. The flat-basis step
+serves as a constructive ingredient. The null-vector witness works
+without assuming maximally correlated support.
