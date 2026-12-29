@@ -1,0 +1,93 @@
+\documentclass{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+\setlength{\emergencystretch}{2em}
+\title{A qubit counterexample to the primitivity bound for unital Schwarz maps}
+\author{}
+\date{December 29, 2026}
+\begin{document}
+\maketitle
+\gapnote{false-source}{resolved}
+
+\section{The index is three}
+
+Write $q(E)$ for the first power of a map $E$ on $\MD$ that takes every
+nonzero positive semidefinite matrix to a positive definite matrix.
+Existence of such a power is primitivity in the sense of
+Ref.~\cite{Ekblad2026Note}, arXiv version 3, Equation~(3.1).
+Theorems A and B of that version~\cite{Ekblad2026Note} assert the upper
+bound $2(D-1)^2$ for primitive unital Schwarz maps and primitive
+$2$-positive maps, respectively. At $D=2$ this would give $q(E)\le 2$.
+
+Let $e_0,e_1$ be the standard basis of $\C^2$, put
+$u=(e_1-e_0)/\sqrt{2}$ and take $A=e_0e_1^*$, $B=ue_0^*$. Define
+\begin{align}
+ E(X)&=A^*XA+B^*XB
+      =\operatorname{diag}(u^*Xu,e_0^*Xe_0).
+ \label{eq:ekblad26_map}
+\end{align}
+This Kraus expression gives complete positivity, hence $2$-positivity.
+The map is unital, and Cauchy--Schwarz on each diagonal entry gives
+$E(X^*X)\ge E(X)^*E(X)$. For $X\ge0$ with $X\ne0$, its square root
+cannot annihilate both $u$ and $e_0$, so $E(X)$ is a nonzero diagonal
+matrix with nonnegative entries. On diagonal inputs, (\ref{eq:ekblad26_map}) acts on the
+column of diagonal entries by the matrix $M$ below. We have
+\begin{align}
+ M&=\begin{pmatrix}1/2&1/2\\1&0\end{pmatrix},
+ &M^2&=\begin{pmatrix}3/4&1/4\\1/2&1/2\end{pmatrix}.
+ \label{eq:ekblad26_diagonal}
+\end{align}
+All entries of $M^2$ in (\ref{eq:ekblad26_diagonal}) are strictly positive,
+so $E^3(X)$ is positive definite. Now take $v=(e_0+e_1)/\sqrt{2}$,
+$p=vv^*$ and $q=e_1e_1^*$. Direct substitution gives
+\begin{align}
+ E(p)&=\tfrac12 q,
+ &E^2(p)&=\tfrac14 e_0e_0^*.
+ \label{eq:ekblad26_orbit}
+\end{align}
+Both outputs in (\ref{eq:ekblad26_orbit}) are singular. Thus $q(E)=3$,
+contradicting both bounds at $D=2$.\footnote{The formal counterexample is
+\leanid{Kraus.exists_qubit_unital_schwarz_index_three} in
+\doclink{QICLean/Kraus/Wielandt/ExactLength/StrictPositivity}. Its proof
+uses the trace adjoint of a trace-preserving channel on $d+1$ levels with
+$d=1$. The general index is $d(d+1)+1$.}
+
+\section{Equal ranks can have unequal weights}
+
+The proof of Corollary~3.4 of Ref.~\cite{Ekblad2026Note} takes projections
+of equal rank and a faithful state $\rho$ fixed by the trace adjoint.
+It infers $E^\kappa(p)=q$ from $E^\kappa(p)\le q$ by taking the trace
+against $\rho$, where $\kappa$ is the multiplicative index.
+
+Here the multiplicative domain is already scalar at the first step.
+Indeed, equality in the two Schwarz inequalities for $X$ and $X^*$ in
+(\ref{eq:ekblad26_map}) requires that both preserve each of the lines
+$\C u$ and $\C e_0$. Thus $X$ commutes with the orthogonal projections
+onto these two distinct, nonorthogonal lines, forcing it to be scalar.
+Consequently $\kappa=1$. The faithful state
+\begin{align}
+ \rho&=\tfrac13\begin{pmatrix}2&-1\\-1&1\end{pmatrix}
+      =\tfrac23 uu^*+\tfrac13 e_0e_0^*
+      =A\rho A^*+B\rho B^*
+ \label{eq:ekblad26_state}
+\end{align}
+is fixed by the trace adjoint. Equations
+(\ref{eq:ekblad26_orbit}) and (\ref{eq:ekblad26_state}) give
+\begin{align}
+ \tr(\rho E(p))&=\tr(\rho p)=\tfrac16
+    <\tfrac13=\tr(\rho q).
+ \label{eq:ekblad26_unequal_weights}
+\end{align}
+In (\ref{eq:ekblad26_unequal_weights}) the projections have the same rank
+and $E(p)\le q$, yet $E(p)\ne q$. Trace preservation would make
+$\rho=\Id/2$ available and eliminate this discrepancy.
+The counterexample refutes the statements as written in version 3 in
+dimension two. It leaves the trace-preserving unital case and the
+higher-dimensional bounds untouched.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

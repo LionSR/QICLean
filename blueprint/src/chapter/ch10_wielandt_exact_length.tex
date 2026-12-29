@@ -1,0 +1,634 @@
+\section{Exact word length from returns of row spaces}\label{sec:wielandt_returns}
+
+Let $V$ have dimension $D$ over a field $\mathbb F$, let $R=\End_{\mathbb F}(V)$
+and let $S\subseteq R$ be a linear subspace with $S^N=R$ for some $N>0$.
+All powers below are exact product spans. We use the column quotients of
+Section~\ref{sec:wielandt_shitov} and keep track of their ranks on a cycle.
+
+\subsection{Rectangular spaces of maps}
+
+\begin{definition}[Transition of row spaces]\label{def:wl_row}
+    \lean{Wielandt.RowTransition}
+    \leanok
+    For $P:V\to W$ and $Q:V\to U$, write $P\to_r Q$ if there are $X\in S^r$
+    and $T:U\to W$ with $PX=TQ$ and $\ran(PX)=\ran P$.
+\end{definition}
+
+\begin{theorem}[Transport of a spanning property]\label{thm:wl_transport}
+    \lean{Wielandt.RowTransition.trans, Wielandt.RowTransition.finrank_le,
+        Wielandt.RowTransition.map_eq_range}
+    \leanok
+    \uses{def:wl_row}
+    Transitions compose by adding lengths. If $P\to_r Q$ then
+    $\operatorname{rank}P\le\operatorname{rank}Q$ and $QS^s=QR$
+    implies $PS^{r+s}=PR$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:shitov_column_postcomp}
+    Compose the two factorizations. By Theorem~\ref{thm:shitov_column_postcomp},
+    $PR=PXR=TQR=TQS^s\subseteq PS^{r+s}$.
+\end{proof}
+
+\begin{theorem}[Growth under a return]\label{thm:wl_return}
+    \lean{Wielandt.RowTransition.min_le_finrank_map_pow,
+        Wielandt.RowTransition.map_pow_eq_range_of_finrank,
+        Wielandt.RowTransition.map_pow_eq_range,
+        Wielandt.finrank_pow_lt_of_isUnit,
+        Wielandt.pow_eq_top_of_isUnit_of_finrank}
+    \leanok
+    \uses{def:wl_row}
+    Suppose $P\to_r P$, $r>0$, and $a=\operatorname{rank}P$.
+    Then $\dim PS^{e+rj}\ge\min(Da,\dim PS^e+j)$.
+    If $\dim PS^e+j\ge Da$ then $PS^{e+rj}=PR$.
+    In particular $PS^{r(Da-1)}=PR$ for $P\ne0$.
+    With an invertible letter, $\dim S^e$ grows strictly until fullness and
+    $S^k=R$ for $k\ge e+D^2-\dim S^e$.
+\end{theorem}
+
+\begin{proof}\leanok
+    In $PX=TP$, $T$ is invertible on $\ran P$. Equality in
+    $TPS^e\subseteq PS^{e+r}$ persists after right multiplication by $S^b$
+    for all $b$. Hence dimensions increase until they reach $Da$.
+    Take $P=I$ for the invertible case.
+\end{proof}
+
+\begin{theorem}[Spreading the image]\label{thm:wl_image}
+    \lean{Wielandt.not_smul_le_of_pow_eq_top, Wielandt.pow_smul_eq_top_of_growth,
+        Wielandt.RowTransition.pow_eq_top}
+    \leanok
+    \uses{def:wl_row}
+    No proper nonzero subspace is invariant under $S$.
+    For a space $H$ containing $I$ with this property,
+    $H^{D-\dim U}U=V$ whenever $0\ne U\subseteq V$.
+    If $0\ne P\in S^e$ has rank $a$ and $P\to_r P$ for $r>0$, then
+    $S^k=R$ for $k\ge e+r(Da-1)+D-a$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_return, thm:shitov_head_quotient_lifting}
+    Invariance passes to $S^N=R$. The dimensions of $H^jU$ increase until full.
+    Apply this to $H=\mathbb F I+S$ and $U=\ran P$.
+    Theorems~\ref{thm:wl_return} and~\ref{thm:shitov_head_quotient_lifting}
+    absorb unused left factors by padding on the right.
+\end{proof}
+
+\subsection{Ranks of persistent prefixes}
+
+\begin{definition}[A step between persistent prefixes]\label{def:wl_head}
+    \lean{Wielandt.headMap, Wielandt.PersistentHead, Wielandt.HeadStep}
+    \leanok
+    \uses{def:shitov_persistent_prefix}
+    Take well-ordered generators $(A_i)$ of $S$ as a vector space.
+    Write $\pi_w:V\to V/C_A(w)$ and $P_w=\pi_w A^w$.
+    Let $H_h$ be the persistent prefixes of length $h$.
+    A step from $w$ to $v$ is an equality $wa=bv$ of words where
+    $\pi_w A^z=0$ for all earlier words $z$ of length $h+1$
+    and $\ran(\pi_w A^{wa})=\ran P_w$.
+\end{definition}
+
+\begin{theorem}[Ranks and successors]\label{thm:wl_successor}
+    \lean{Wielandt.IsPersistentPrefix.headMap_ne_zero, Wielandt.sum_finrank_headMap_le,
+        Wielandt.HeadStep.exists_factor, Wielandt.HeadStep.rowTransition,
+        Wielandt.exists_head_transitions}
+    \leanok
+    \uses{def:wl_head, def:wl_row}
+    The ranks $a_w=\operatorname{rank}P_w$ are positive on $H_h$ and sum to at
+    most $D$ on any finite set of words of length $h$. A step $wa=bv$ gives
+    $P_w\to_1 P_v$ with $T\pi_v=\pi_w A_b$.
+    If $D>0$, some finite $H_h$ of size $m>h$ admits a function
+    $f:H_h\to H_h$ giving such a step at every vertex.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:shitov_basic_deterministic_positions, thm:shitov_prefix_spans}
+    Each rank is the increment in column dimension. Use the first deterministic
+    position at length $N+D$ from Theorem~\ref{thm:shitov_basic_deterministic_positions}.
+    Earlier positions split, so $m\ge h+1$. The unique extension retains the whole
+    image by Theorem~\ref{thm:shitov_prefix_spans}. Earlier words beginning with
+    $b$ give the factorization through $\pi_v$.
+\end{proof}
+
+\begin{theorem}[Length bound from a cycle]\label{thm:wl_cycle}
+    \lean{Wielandt.pow_eq_top_of_head_transitions}
+    \leanok
+    \uses{def:wl_head, def:wl_row}
+    Let $D\ge2$, $m=|H_h|>h$ finite and $f:H_h\to H_h$ satisfy
+    $P_w\to_1 P_{f(w)}$ for every $w$. Then $S^k=R$ for $k\ge D^2-1$.
+    If $f$ is not a single cycle, $k\ge D^2-D+1$ suffices.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_transport, thm:wl_return, thm:wl_successor,
+        thm:shitov_head_quotient_lifting}
+    After $t$ steps reach a cycle of length $r$ and constant rank $a$.
+    By Theorems~\ref{thm:wl_transport}--\ref{thm:wl_return},
+    $h+t+r(Da-1)$ letters suffice for this prefix.
+    Theorem~\ref{thm:wl_successor} gives $m+r(a-1)\le D$.
+    With $t+r\le m$ and $h<m$,
+    \begin{align}
+        h+t+r(Da-1)&\le D^2-1-(D-2)(m-r).
+        \label{eq:wl_cycle_cost}
+    \end{align}
+    Lift through the quotients by Theorem~\ref{thm:shitov_head_quotient_lifting}.
+\end{proof}
+
+\begin{theorem}[Exact word length over any field]\label{thm:wl_general}
+    \lean{Wielandt.wordSpan_eq_top_of_sq_sub_one,
+        Wielandt.endSubmodule_pow_eq_top_of_sq_sub_one,
+        Wielandt.matrixSubmodule_pow_eq_top_of_sq_sub_one,
+        Wielandt.matrixSpan_pow_eq_top_of_sq_sub_one}
+    \leanok
+    If words of some positive length span $M_D(\mathbb F)$, then all lengths
+    $k\ge D^2-1$ have this property. In dimensions zero and one the empty
+    product already spans the algebra. The alphabet may be infinite.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_cycle, thm:wl_successor, thm:wielandt_shitov}
+    Order a basis of the span and apply Theorems~\ref{thm:wl_successor}
+    and~\ref{thm:wl_cycle}. For $D\le1$ use Theorem~\ref{thm:wielandt_shitov}.
+\end{proof}
+
+\subsection{Singular operators and rank-one returns}
+
+\begin{theorem}[A kernel vector in a pencil]\label{thm:wl_pencil}
+    \lean{LinearMap.mapsTo_ker_range_of_maximal_rank}
+    \leanok
+    Over an infinite field let $B,C:V\to W$ satisfy
+    $\operatorname{rank}(C-tB)\le\operatorname{rank} B$ for all scalars $t$.
+    Then $C\ker B\subseteq\ran B$. This is the vanishing block
+    in the bounded-rank argument of~\cite{Flanders1962Spaces}.
+\end{theorem}
+
+\begin{proof}\leanok
+    If $Bx=0$ and $Cx\notin\ran B$, project along $Cx$ to $\ran B$.
+    On a complement of $\ker B$, the projected pencil is invertible outside
+    a finite spectrum. Before projection it also hits $Cx$.
+\end{proof}
+
+\begin{theorem}[The singular letter criterion]\label{thm:wl_singular}
+    \lean{Wielandt.wordSpan_eq_top_of_first_kernel,
+        Wielandt.endSubmodule_pow_eq_top_of_singular_letter,
+        Wielandt.endSubmodule_pow_eq_top_of_singular,
+        Wielandt.matrixSubmodule_pow_eq_top_of_singular}
+    \leanok
+    For $D\ge2$, suppose a singular $B\in S$ has no vanishing power or
+    satisfies $Sx\subseteq\ran B$ for some $0\ne x\in\ker B$.
+    Then $S^k=R$ for $k\ge D^2-D+1$. Over an infinite field this holds
+    whenever every element of $S$ is singular.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_cycle, thm:wl_successor, thm:wl_pencil}
+    Order $B$ first in Theorem~\ref{thm:wl_successor}.
+    A nonnilpotent $B$ gives a fixed prefix. A single cycle would force $h=0$
+    and $B$ invertible. Otherwise, at the first prefix $v$ reaching $x$,
+    each incoming $T$ kills $0\ne\pi_v x\in\ran P_v$, forcing strict rank
+    increase. Apply Theorem~\ref{thm:wl_cycle}. For singular spaces use
+    Theorem~\ref{thm:wl_pencil} at maximal rank.
+\end{proof}
+
+\begin{theorem}[Rotations and invariant subspaces]\label{thm:wl_rotation}
+    \lean{Wielandt.finrank_or_growth_of_rotation}
+    \leanok
+    Suppose $P\in S$ and $P^m=I$ for $m>0$. Put $Y=S^{m-1}P$ and
+    let $H\subseteq Y$ be stable under conjugation by $P$.
+    Either $\dim S^m\ge\dim H+m$ or $Y$ has no proper nonzero invariant
+    subspace.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_image, thm:shitov_basic_word_basis}
+    If $Y$ preserves such a subspace, some $P^{m-1}C$, $C\in S$, moves it
+    since $S^m=Y(P^{m-1}S)$ generates $R$ by
+    Theorems~\ref{thm:shitov_basic_word_basis} and~\ref{thm:wl_image}.
+    The rotations $P^aCP^{m-1-a}$ are independent modulo $H$.
+    A first dependence would propagate by conjugation and force the last
+    rotation to preserve the subspace.
+\end{proof}
+
+\begin{theorem}[A cyclic shift and one edge]\label{thm:wl_edge}
+    \lean{Wielandt.pow_eq_top_of_cycle_edge}
+    \leanok
+    For $D\ge2$, suppose $P,B\in S$, $P^D=I$ and $u\ne0$.
+    If $BP^i u=0$ for $0\le i<D-1$ and $BP^{D-1}u=u$, then
+    $S^k=R$ whenever $k\ge D^2-D+1$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_rotation, thm:wl_return}
+    On the basis $P^iu$, the rotations of $B$ are coordinate projections.
+    All lie in $S^{D-1}P$ since they sum to $I$.
+    Theorem~\ref{thm:wl_rotation} gives $\dim S^D\ge2D$,
+    sufficient by Theorem~\ref{thm:wl_return}, or each $D-1$ letters
+    grow every proper nonzero vector span. Use $(D-1)^2$ letters on
+    each isolated column.
+\end{proof}
+
+\begin{theorem}[A rank-one letter]\label{thm:wl_rank_one}
+    \lean{Wielandt.pow_eq_top_of_rank_one_return,
+        Wielandt.endSubmodule_pow_eq_top_of_rank_one,
+        Wielandt.matrixSubmodule_pow_eq_top_of_rank_one}
+    \leanok
+    Let $B\in S$ have rank one. If $BXB\ne0$ for some $X\in S^j$,
+    then $S^k=R$ for $k\ge D+(j+1)(D-1)$.
+    Over an infinite field $k\ge D^2-D+1$ always suffices.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_image, thm:wl_singular, thm:wl_edge}
+    Use $XB$ in Theorem~\ref{thm:wl_image}.
+    Without a return for $j<D-1$, $\sum_{a\le j}S^a\ran B$ forms a complete
+    flag through $\ker B$. Choose $C\in S$ advancing every step by finite
+    subspace avoidance. Since $V=\ran B+C\ker B$, some $C-tB$ is singular.
+    Apply Theorem~\ref{thm:wl_singular}, or close the nilpotent shift with
+    a multiple of $B$ in Theorem~\ref{thm:wl_edge}.
+\end{proof}
+
+\subsection{An invertible letter and its commutators}
+
+\begin{theorem}[The commutator rank]\label{thm:wl_ad}
+    \lean{LinearMap.finrank_ker_le_of_surjective_intertwiner,
+        LinearMap.finrank_le_ker_commutator, LinearMap.finrank_range_commutator_le}
+    \leanok
+    If $PA=BP$ for endomorphisms of finite-dimensional spaces and $P$
+    is surjective, $\dim\ker B\le\dim\ker A$.
+    For $A\in R$ the centralizer $Z$ has dimension at least $D$,
+    so $[A,R]$ has dimension at most $D^2-D$.
+\end{theorem}
+
+\begin{proof}\leanok
+    A surjective intertwiner surjects on cokernels. Induct on $D$.
+    For $x\ne0$ put $U=Zx$. The kernel of evaluation on $Z$ contains
+    the intertwiners $V/U\to V$ composed with the quotient.
+    Postcomposition with the quotient intertwines commutator maps,
+    so their space has dimension at least $\dim(V/U)$.
+\end{proof}
+
+\begin{theorem}[Growth in the commutator space]\label{thm:wl_translate}
+    \lean{Wielandt.pow_eq_top_of_not_normalized, Wielandt.pow_eq_top_of_algebra_translate,
+        Wielandt.matrixSubmodule_pow_eq_top_of_algebra_translate}
+    \leanok
+    Let $A\in S$ be invertible. If $AS^j\not\subseteq S^jA$ whenever
+    $j>0$ and $S^j\ne R$, then $S^k=R$ for $k>\dim[A,R]$.
+    In particular $k\ge D^2-D+1$ suffices if $SA^{-1}S\subseteq S$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_return, thm:wl_ad}
+    Put $C_j=S^j\cap[A,R]$. Then $C_j A+[A,S^j]\subseteq C_{j+1}$.
+    Equality of dimensions for $C_j,C_{j+1}$ forces $AS^j\subseteq S^j A$.
+    Under the closure hypothesis this gives $S^{j+1}\subseteq S^j A$,
+    impossible before fullness by Theorem~\ref{thm:wl_return}.
+    Count dimensions using Theorem~\ref{thm:wl_ad}.
+\end{proof}
+
+\subsection{The sharp length for spreading a single input}
+
+For this subsection work over $\mathbb C$, put $k\ge D^2-D+1$,
+and call $x$ a missing input at length $k$ if $x\ne0$ and $S^k x\ne V$.
+
+\begin{theorem}[Restriction and cyclic inputs]\label{thm:wl_restrict}
+    \lean{Wielandt.pow_restrict_eq_top, Wielandt.lt_finrank_mul_of_missing,
+        Wielandt.exists_cyclic_basis_of_missing}
+    \leanok
+    Let $A\in S$ be invertible and let $U\ne0$ be $A$-invariant of dimension $a$.
+    For $l+1\ge Da$ the restrictions $S^l|_U$ give every linear map $U\to V$.
+    Thus a missing input $x$ at length $k$ is cyclic for $A$.
+\end{theorem}
+
+\begin{proof}\leanok
+    Right composition with $A|_U$ is injective. Equality of consecutive
+    dimensions persists by left multiplication by $S$. Hence dimensions
+    increase to $Da$. The span of the first $D$ iterates of $x$ is
+    $A$-invariant by Cayley--Hamilton. A proper span would give $S^k x=V$.
+\end{proof}
+
+\begin{theorem}[Counting intertwiners]\label{thm:wl_sylvester}
+    \lean{Wielandt.pow_eq_top_of_sylvester, Wielandt.exists_pow_translate_of_charpoly_eq}
+    \leanok
+    Let $A,B\in S$ with $A$ invertible, and put $L(T)=BT-TA$.
+    If $BS^i\not\subseteq S^iA$ for every proper power with $1\le i\le k$
+    and $\operatorname{rank}L<k$, then $S^k=R$.
+    If a missing input exists and $A,B$ have the same characteristic
+    polynomial, then $BS^i\subseteq S^i A$ for some $1\le i\le k$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_restrict}
+    For $C_i=S^i\cap\ran L$ one has $C_i A+L(S^i)\subseteq C_{i+1}$.
+    Equality of dimensions forces $BS^i\subseteq S^i A$.
+    For the second claim, Theorem~\ref{thm:wl_restrict} gives a cyclic
+    basis $A^r x$. Sending $A^r x$ to $B^r y$ for $0\le r<D$ gives an
+    intertwiner for every $y$, by the common characteristic recurrence.
+    Hence $\dim\ker L\ge D$.
+\end{proof}
+
+\begin{theorem}[A normalized power past the midpoint]\label{thm:wl_normalize}
+    \lean{Wielandt.exists_long_normalized_pow, Wielandt.missing_apply_iff_of_normalized}
+    \leanok
+    Suppose $x$ is a missing input at length $k$ and $A\in S$ is invertible.
+    There are $j,m$ with $j+m=k$, $m<j$ and $AS^j=S^jA$.
+    The set $\{z:S^j z\ne V\}$ is preserved by $A$ and $A^{-1}$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_sylvester}
+    Apply Theorem~\ref{thm:wl_sylvester} to $B=A$ and use equality of
+    dimensions. Take the largest multiple of $i$ at most $k$.
+    Then $S^jAz=AS^j z$.
+\end{proof}
+
+\begin{theorem}[Inserting a commuting map]\label{thm:wl_compression}
+    \lean{Wielandt.exists_spreading_compression}
+    \leanok
+    Let $x$ be cyclic for an invertible $A\in S$, with $j+m=k$ and $m<j$.
+    Suppose $P\ne0$ commutes with $A$ and $a=\operatorname{rank}P\le D/2$.
+    Then $S^j P Y x=V$ for some $Y\in S^m$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_restrict, thm:wl_return}
+    Otherwise $PA^m x\ne0$ fails to spread from $U=\ran P$.
+    Theorem~\ref{thm:wl_restrict} gives $j+1<Da$.
+    Thus $D\ge6$, $m\ge2D$ and $D(a-1)\le j+1$.
+    An invariant hyperplane in $U$ exists by taking an eigenfunctional.
+    Every nonzero vector in it spreads by $j$, so it intersects $P S^m x$
+    trivially. Hence $\dim P S^m x\le1$.
+    For $Z\in S^D$ and $0\le r<D$,
+    $A^{m-D-r}PZA^r x\in P S^m x$.
+    Each vector of a basis has at most one free coordinate under $PZ$.
+    This gives $\dim PS^D\le D$, whereas the return $PA=AP$ in
+    Theorem~\ref{thm:wl_return} gives $\dim PS^D\ge\min(Da,D+1)=D+1$.
+\end{proof}
+
+\begin{theorem}[Condition numbers of powers]\label{thm:wl_condition}
+    \lean{Wielandt.exists_cond_bound_of_missing, Wielandt.trace_pow_bound_of_missing}
+    \leanok
+    If a missing input exists at length $k$, then for every invertible
+    $A\in S$ the sequence $\|A^t\|\|A^{-t}\|$ is bounded. In particular
+    $|\tr(A^r)|^D\le D^D|\det A|^r$ for every $r\ge1$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_normalize, thm:wl_restrict, thm:wl_compression}
+    For the split in Theorem~\ref{thm:wl_normalize}, the set of $z$ with
+    $S^j z\ne V$ is closed by the maximal minors, and contains $S^m x$.
+    If the condition numbers are unbounded, choose a subsequence on which
+    they diverge and the opposite powers normalized to norm one converge
+    to $P,Q$. Then $PQ=0$, so at least one has rank at most $D/2$.
+    Both limits commute with $A$ and preserve the closed set.
+    This contradicts Theorems~\ref{thm:wl_restrict} and~\ref{thm:wl_compression}.
+    Testing the condition numbers on eigenvectors now gives a common modulus
+    for all eigenvalues, which yields the trace bound.
+\end{proof}
+
+\begin{theorem}[A pencil with bounded normalized traces]\label{thm:wl_traces}
+    \lean{Wielandt.infinite_charpoly_fiber_of_trace_bound}
+    \leanok
+    Let $M(z)=A+zB$ with $A$ invertible. Suppose
+    $|\tr(M(z)^r)|^D\le C|\det M(z)|^r$ for every invertible member and
+    $0\le r\le D$. Infinitely many parameters give invertible matrices
+    with a common characteristic polynomial after rescaling.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:newton_girard}
+    The ratios $\tr(M(z)^r)^D/\det(M(z))^r$ are bounded rational functions,
+    hence constant. On scaling each matrix to determinant one, the first $D$
+    traces of powers take only finitely many lists of values.
+    Use Theorem~\ref{thm:newton_girard}.
+\end{proof}
+
+\begin{theorem}[Sharp vector spread]\label{thm:wl_spread}
+    \lean{Wielandt.exists_pow_apply_eq_of_sharp}
+    \leanok
+    For every $x\ne0$, $S^k x=V$ at all $k\ge D^2-D+1$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_singular, thm:wl_general, thm:wl_return,
+        thm:wl_condition, thm:wl_traces, thm:wl_sylvester}
+    Suppose some $x$ fails to spread. Theorems~\ref{thm:wl_general}
+    and~\ref{thm:wl_singular} leave an invertible $A\in S$.
+    Choose $B\in S$ with $BS^i\not\subseteq AS^i$ for all $1\le i\le k$.
+    Each excluded subspace is proper by Theorem~\ref{thm:wl_return}.
+    By Theorems~\ref{thm:wl_condition} and~\ref{thm:wl_traces}, infinitely
+    many $A+zB$ have a common characteristic polynomial up to scale.
+    Fix a scaled representative $C$. Theorem~\ref{thm:wl_sylvester} gives
+    $(A+zB)S^i\subseteq S^iC$ for some $1\le i\le k$ for each such $z$.
+    Two distinct parameters share $i$, so $BS^i\subseteq S^iC=AS^i$,
+    a contradiction.
+\end{proof}
+
+\subsection{Channels and measured populations}
+
+\begin{theorem}[Bounds for normal families]\label{thm:wl_kraus}
+    \lean{Kraus.wordSpan_eq_top_of_isNormal_of_sq_sub_one,
+        Kraus.wielandtIndex_le_sq_sub_one,
+        Kraus.wordSpan_eq_top_of_isNormal_of_singular,
+        Kraus.wielandtIndex_le_of_singular,
+        Kraus.wordSpan_eq_top_of_isNormal_of_rank_one,
+        Kraus.wielandtIndex_le_of_rank_one,
+        Kraus.wielandtIndex_le_of_algebra_translate,
+        Kraus.wielandtIndex_le_of_pvm}
+    \leanok
+    \uses{def:kraus_exact_word_span, def:wolf_kraus_rank_wielandt_index}
+    For a normal complex Kraus family $K$, $S_k(K)=\MN{D}$ at every
+    $k\ge D^2-1$, so $i(K)\le D^2-1$. The bound improves to $D^2-D+1$
+    if the one-letter span is singular, contains a rank-one operator, or is a
+    right translate of a unital algebra by an invertible matrix.
+    The last case includes $K_j=P_j A$ for an invertible $A$ and a
+    projection-valued measure $(P_j)$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{cor:wielandt_shitov_kraus, thm:wl_general, thm:wl_singular,
+        thm:wl_rank_one, thm:wl_translate, lem:wolf_wielandt_index_minimal}
+    Apply Theorems~\ref{thm:wl_general}, \ref{thm:wl_singular},
+    \ref{thm:wl_rank_one} and~\ref{thm:wl_translate} to $S_1(K)$ using
+    Corollary~\ref{cor:wielandt_shitov_kraus} and
+    Lemma~\ref{lem:wolf_wielandt_index_minimal}.
+    For the measurement $\sum_jK_j=A$ and $K_i A^{-1} K_j=\delta_{ij}K_i$.
+\end{proof}
+
+\begin{theorem}[A single primitivity test]\label{thm:wl_choi}
+    \lean{Kraus.choiMatrix_mapLM_pow_posDef_iff_primitive_of_sq_sub_one}
+    \leanok
+    \uses{def:primitive_channel}
+    Let $D>0$ and $k\ge D^2-1$.
+    For a trace-preserving finite family, the Choi matrix of $\E_K^k$
+    is positive definite if and only if $\E_K$ is irreducible and primitive.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_kraus, thm:kraus_iterate_choi_posdef_iff_word_span,
+        thm:wolf_6_8_kraus_equivalences}
+    Use Theorem~\ref{thm:wl_kraus} in the word-span criteria of
+    Theorems~\ref{thm:kraus_iterate_choi_posdef_iff_word_span}
+    and~\ref{thm:wolf_6_8_kraus_equivalences}.
+\end{proof}
+
+\begin{theorem}[Strict positivity at the sharp length]\label{thm:wl_q_upper}
+    \lean{Kraus.vectorSpreadSpan_eq_top_of_sq_sub_dim_add_one,
+        Kraus.isPositivityImproving_pow_of_sq_sub_dim_add_one,
+        IsChannel.positivityImprovingIndex_le_sq_sub_dim_add_one}
+    \leanok
+    \uses{def:positivity_improving_index, def:vector_spread_span}
+    For a normal family, the length-$k$ vector span is full for every
+    nonzero input and $k\ge D^2-D+1$. Thus for a finite family
+    $\E_K^k$ improves positivity. Every channel in dimension $D>0$
+    having a positivity-improving power has $q\le D^2-D+1$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_spread, thm:kraus_positivity_improving_from_spreading,
+        prop:positivity_improving_le_wielandt_index, thm:exists_kraus_map_eq_and_normalized,
+        thm:kraus_irreducible_from_spreading, thm:kraus_primitive_from_tp_spreading,
+        thm:kraus_primitive_irreducible_eventual_span_choi}
+    Apply Theorems~\ref{thm:wl_spread} and~\ref{thm:kraus_positivity_improving_from_spreading}.
+    For a channel use the normalized representation from
+    Theorem~\ref{thm:exists_kraus_map_eq_and_normalized}. Spreading follows by
+    Proposition~\ref{prop:positivity_improving_le_wielandt_index} and gives
+    normality by Theorems~\ref{thm:kraus_irreducible_from_spreading},
+    \ref{thm:kraus_primitive_from_tp_spreading}
+    and~\ref{thm:kraus_primitive_irreducible_eventual_span_choi}.
+\end{proof}
+
+\begin{theorem}[Strict positivity and the trace adjoint]\label{thm:wl_dual}
+    \lean{IsPositivityImproving.traceAdjointMap,
+        isPositivityImproving_traceAdjointMap_pow_iff}
+    \leanok
+    \uses{def:positivity_improving_index}
+    A map $E$ on complex square matrices and its trace adjoint $E^*$
+    have the same positivity-improving powers.
+\end{theorem}
+
+\begin{proof}\leanok
+    For nonzero $Y\ge0$ and $v\ne0$,
+    $v^*(E^*)^k(Y)v=\tr(Y E^k(vv^*))>0$ if $E^k$ improves positivity.
+    Take the adjoint twice.
+\end{proof}
+
+\begin{definition}[Shift and coherent reset]\label{def:wl_reset}
+    \lean{Kraus.shiftReset}
+    \leanok
+    Put $D=d+1$, $d\ge1$, and index the basis from $0$ to $d$.
+    Define $Ae_0=0$ and $Ae_j=e_{j-1}$ for $j>0$.
+    With $E_{ij}=e_i e_j^*$ put $B=(I-A)E_{d0}$. Take
+    $K=(A,B/\sqrt{2})$. The return lengths are the consecutive
+    integers used in~\cite[Theorem~1.2]{Yu2026Wielandt}.
+\end{definition}
+
+\begin{theorem}[Exact injectivity length of the reset]\label{thm:wl_reset}
+    \lean{Kraus.shiftReset_isTP, Kraus.shiftReset_has_rank_one,
+        Kraus.shiftReset_mem_return_times, Kraus.shiftReset_return_times_gap,
+        Kraus.shiftReset_wordSpan_eq_top, Kraus.shiftReset_isNormal,
+        Kraus.shiftReset_vectorSpreadSpan_ne_top, Kraus.shiftReset_wielandtIndex}
+    \leanok
+    \uses{def:wl_reset, def:vector_spread_span}
+    The shift and reset are trace preserving and normal with a rank-one
+    letter. At $k=d(d+1)$ the span $S_k(K)e_d$ is proper. At $k+1$ the
+    word span is full. Thus $i(K)=d(d+1)+1$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:kraus_vector_spread_of_word_span, lem:wolf_wielandt_index_minimal}
+    We have $A^*A=I-E_{00}$, $B^*B=2E_{00}$ and
+    \begin{align}
+        BA^sB&=(\delta_{s,d}-\delta_{s+1,d})B,\notag\\
+        A^{d-i}BA^j&=(I-A)E_{ij}.
+        \label{eq:wl_reset_units}
+    \end{align}
+    By induction, resets allow padding by $\langle d,d+1\rangle$.
+    Its conductor $d(d-1)$ supplies every unit in~(\ref{eq:wl_reset_units}) at $k+1$.
+    At $k$ the missing $(0,d)$ coefficient after left multiplication by $(I-A)^{-1}$
+    requires $d(d-1)-1$. Use Theorem~\ref{thm:kraus_vector_spread_of_word_span}
+    and Lemma~\ref{lem:wolf_wielandt_index_minimal}.
+\end{proof}
+
+\begin{theorem}[A sharp positivity index and a qubit obstruction]\label{thm:wl_reset_q}
+    \lean{Kraus.shiftReset_isPositivityImproving_pow_iff,
+        Kraus.shiftReset_positivityImprovingIndex,
+        Kraus.exists_qubit_unital_schwarz_index_three}
+    \leanok
+    \uses{def:wl_reset, def:positivity_improving_index}
+    The $k$th power improves positivity exactly when $k\ge d(d+1)+1$.
+    Hence $q=i=D^2-D+1$. For $D=2$ the trace adjoint is a unital
+    completely positive Schwarz map of index three. It also satisfies
+    $2$-positivity. This contradicts the bound $2(D-1)^2$ at $D=2$
+    in~\cite[version~3, Theorems~A and~B]{Ekblad2026Note}.
+    See~\cite{gap:ekblad26_qubit_index} for the role of the invariant state.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_reset, prop:positivity_improving_le_wielandt_index,
+        lem:positivity_improving_persistence, thm:wl_dual}
+    Apply Proposition~\ref{prop:positivity_improving_le_wielandt_index}
+    and Lemma~\ref{lem:positivity_improving_persistence} to
+    Theorem~\ref{thm:wl_reset}. For $d=1$ use Theorem~\ref{thm:wl_dual}
+    and the Schwarz inequality for unital completely positive maps.
+\end{proof}
+
+\begin{theorem}[Worst primitivity index of a quantum channel]\label{thm:wl_max_q}
+    \lean{isGreatest_positivityImprovingIndex}
+    \leanok
+    \uses{def:positivity_improving_index}
+    In each dimension $D\ge2$ the maximum of $q$ over quantum channels
+    with a positivity-improving power is $D^2-D+1$. This is the optimization
+    in~\cite[Question~2]{CiracGarreRubioPerezGarcia2019Open}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_q_upper, thm:wl_reset_q}
+    Theorem~\ref{thm:wl_q_upper} gives the upper bound.
+    Theorem~\ref{thm:wl_reset_q} attains it.
+\end{proof}
+
+\begin{definition}[Transition probabilities of a Kraus family]\label{def:wl_population}
+    \lean{Kraus.populationMatrix}
+    \leanok
+    \uses{def:stochastic_kraus_embedding}
+    For a finite family define $P_{ij}=\sum_b |(K_b)_{ij}|^2$.
+    Let $L$ be the matrix-unit family associated with $P$ as in
+    Definition~\ref{def:stochastic_kraus_embedding}.
+\end{definition}
+
+\begin{theorem}[Evolution of populations]\label{thm:wl_populations}
+    \lean{Kraus.populationMatrix_mem_colStochastic,
+        Kraus.diag_mapLM_pow_eq_stochasticFamily_of_row_support,
+        Kraus.shiftReset_diag_mapLM_pow}
+    \leanok
+    \uses{def:wl_population, def:wl_reset}
+    If $K$ is trace preserving then $P$ is column stochastic.
+    If each row of each $K_b$ has at most one nonzero entry, then
+    $\operatorname{diag}\E_K^k(X)=\operatorname{diag}\E_L^k(X)$
+    for every $X,k$. This holds for the shift and reset.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:stochastic_kraus_iterates}
+    Column sums are diagonal entries of $\sum_b K_b^*K_b$.
+    The row condition gives $(\E_K X)_{ii}=\sum_jP_{ij}X_{jj}$.
+    Iterate by Theorem~\ref{thm:stochastic_kraus_iterates}.
+\end{proof}
+
+\begin{theorem}[Delay due to coherence]\label{thm:wl_delay}
+    \lean{Kraus.shiftReset_stochastic_indices, Kraus.shiftReset_population_delay}
+    \leanok
+    \uses{def:wl_population, def:wl_reset}
+    For the shift and reset, $q(\E_L)=i(L)=d^2+1$.
+    Both indices of $K$ therefore exceed those of $L$ by exactly $d$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_reset_q, thm:wl_reset, thm:stochastic_positive_power_spans,
+        thm:wl_populations, lem:positivity_improving_persistence}
+    A path $b\to j$ of length $d^2+1$ needs $t=d^2-d+j-b$ padding
+    after a jump to $d$. For $b=j+1$ jump to $d-1$. For $b>j+1$,
+    $t=(d-2)d+r$ with $0\le r\le d-2$. At $d^2$, $d\to d$ requires
+    the gap. Apply Theorems~\ref{thm:wl_populations},
+    \ref{thm:stochastic_positive_power_spans}, \ref{thm:wl_reset}
+    and~\ref{thm:wl_reset_q} with Lemma~\ref{lem:positivity_improving_persistence}.
+\end{proof}

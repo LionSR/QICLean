@@ -60,15 +60,12 @@ import QICLean
 
 - **Operator inequalities:** the Kadison–Schwarz inequality (`kadison_schwarz`), multiplicative domains, conditional expectations, operator convexity, operator Jensen's inequality, matrix means, and Lieb concavity.
 - **Quantum Perron–Frobenius theory and asymptotics:** irreducibility, primitivity, strictly positive stationary states (`exists_posDef_traceAdjoint_stationaryState`), peripheral spectra, fixed-point algebras, and asymptotic channel decompositions.
-- **Quantum Wielandt theory:** span growth and the general quantum Wielandt bound over finite Kraus families (`QICLean/Kraus/Wielandt/QuantumWielandt.lean`):
+- **Quantum Wielandt theory** gives a $D^2-1$ bound for normal families and a sharp $D^2-D+1$ bound when the span contains a rank-one matrix. A [shift and coherent reset](docs/new-results/exact-word-length.md) attains the latter for both injectivity and strict positivity.
 
 ```lean
-theorem wielandtIndex_le_general [NeZero D]
-    (K : Fin r → Matrix (Fin D) (Fin D) ℂ)
-    (hTP : IsTP K)
-    (hIrr : IsIrreducibleMap (mapLM K))
-    (hPrim : IsPrimitive (mapLM K)) :
-    wielandtIndex K ≤ (D ^ 2 - krausRank K + 1) * D ^ 2
+theorem Kraus.wielandtIndex_le_sq_sub_one
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (hK : Kraus.IsNormal K) :
+    Kraus.wielandtIndex K ≤ D ^ 2 - 1
 ```
 
 - **Dynamical semigroups:** continuous one-parameter CP semigroups and the GKSL / Lindblad generator characterization (`kossakowski_iff_lindblad`, `gksl_iff_tracelessBasisKossakowskiForm`).
