@@ -492,6 +492,257 @@ inverse temperature $\beta$, a real number.
     $H_\partial=\sum_{i\in\partial A}h_i$.
 \end{proof}
 
+\section{Low energies from three heat traces}
+\label{sec:thermal_three_traces}
+
+\begin{definition}[Reciprocal purity and third moment]
+    \label{def:thermal_three_traces}
+    \lean{ThermalSpectrum.heatTrace, ThermalSpectrum.thermalRank,
+        ThermalSpectrum.traceExcess, ThermalSpectrum.weightExcess,
+        ThermalSpectrum.bandScale, ThermalSpectrum.thermalBand}
+    \leanok
+    For a finite nonempty list of positive weights $w_i$ put
+    \begin{align}
+        Z_j &= \sum_i w_i^j, \notag\\
+        K &= Z_1^2/Z_2, \notag\\
+        d &= K(Z_1Z_3/Z_2^2-1). \notag
+    \end{align}
+    The reciprocal purity $K$ is that of the probabilities $w_i/Z_1$.
+    Write $c=Z_1/Z_2$, $q_i=cw_i$ and $S=\{i:q_i\ge1/2\}$.
+    For energies $E_i$ counted with multiplicity take $w_i=e^{-TE_i}$.
+    The heat trace of the transfer generator $M=-H$ at $u$ is
+    $\operatorname{Re}\Tr e^{uM}$.
+\end{definition}
+
+\begin{theorem}[Power sums]
+    \label{thm:thermal_rescaled}
+    \lean{ThermalSpectrum.sum_weighted_sq, ThermalSpectrum.scaled_sums,
+        ThermalSpectrum.thermalBand_scale,
+        ThermalSpectrum.weightExcess_scale, ThermalSpectrum.heatTrace_eq_sum,
+        ThermalSpectrum.sum_pow_eq_heatTrace}
+    \leanok
+    \uses{def:thermal_three_traces}
+    Multiplying the weights by a positive constant leaves $S$ and $d$
+    unchanged. One has
+    \begin{align}
+        \sum_i q_i=\sum_i q_i^2 &= K, \notag\\
+        \sum_i q_i(q_i-1)^2 &= d. \notag
+    \end{align}
+    For a real symmetric or complex Hermitian $M$ with eigenvalues
+    $-E_i$, the heat trace at $jT$ is $Z_j$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:hermitian_spectral_trace}
+    Expand the square and apply Theorem~\ref{thm:hermitian_spectral_trace}
+    to $x\mapsto e^{jTx}$.
+\end{proof}
+
+\begin{theorem}[Counting the levels]
+    \label{thm:thermal_count}
+    \lean{ThermalSpectrum.exists_ge_one, ThermalSpectrum.rank_of_equal_sums}
+    \leanok
+    \uses{def:thermal_three_traces}
+    Suppose $q_i>0$, $\sum_i q_i=\sum_i q_i^2=K$ and
+    $\sum_i q_i(q_i-1)^2\le\varepsilon<1/8$.
+    Then $S$ is nonempty and
+    \begin{align}
+        \bigl|K-|S|\bigr| &\le 3\varepsilon, \notag\\
+        \max_{i\in S}(q_i-1)^2 &\le 2\varepsilon, \notag\\
+        \sum_{i\notin S} q_i &\le 4\varepsilon. \notag
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    Some $q_i\ge1$. On $[1/5,1/2]$ one has $8x(x-1)^2\ge1$.
+    Outside this interval, for $x\ge0$,
+    $|2x-x^2-\mathbf{1}_{x\ge1/2}|\le3x(x-1)^2$.
+    Sum this inequality and use $q_i\ge1/2$ or $(q_i-1)^2\ge1/4$.
+\end{proof}
+
+\begin{theorem}[An isolated band]
+    \label{thm:thermal_band}
+    \lean{ThermalSpectrum.exists_band_of_traceExcess,
+        ThermalSpectrum.exists_band_of_three_traces}
+    \leanok
+    \uses{def:thermal_three_traces}
+    Let $T,g>0$. If $d\le e^{-Tg}/8$, there is a nonempty set $S$
+    of the lowest levels satisfying
+    \begin{align}
+        \bigl|K-|S|\bigr| &\le \tfrac38 e^{-Tg}, \notag\\
+        \max_{i,j\in S}|E_i-E_j| &\le 2e^{-Tg/2}/T, \notag\\
+        E_i+g &\le E_j \quad(i\in S,\ j\notin S), \notag\\
+        Z_1^{-1}\sum_{j\notin S} w_j &\le \tfrac12 e^{-Tg}. \notag
+    \end{align}
+    In particular rounding $K$ gives the multiplicity.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_rescaled, thm:thermal_count}
+    By Theorems~\ref{thm:thermal_rescaled} and~\ref{thm:thermal_count},
+    $|q_i-1|\le e^{-Tg/2}/2$ inside $S$. Use
+    $q_i/q_j=e^{T(E_j-E_i)}$, $1+x\le e^x$ and $K\ge1$.
+\end{proof}
+
+\begin{definition}[Error of a proposed band]
+    \label{def:thermal_error}
+    \lean{ThermalSpectrum.bandError}
+    \leanok
+    For a nonempty set $A$ put
+    $D(y,A)=\sum_{i\in A}(y_i-1)^2+\sum_{i\notin A} y_i$.
+\end{definition}
+
+\begin{theorem}[Converse and uniqueness]
+    \label{thm:thermal_converse}
+    \lean{ThermalSpectrum.canonical_band_error, ThermalSpectrum.band_eq_of_error_le,
+        ThermalSpectrum.weightExcess_le_variance, ThermalSpectrum.weightExcess_le_bandError,
+        ThermalSpectrum.weightExcess_le_of_window}
+    \leanok
+    \uses{def:thermal_three_traces, def:thermal_error}
+    One has $S\ne\varnothing$ and $D(q,S)\le4d$.
+    Conversely, if $y=aw$ for some $a>0$ and $D(y,A)\le 1/16$, then
+    $A=S$ and $d\le10D(y,A)$.
+    For energies in $[u,u+\Delta]$ on $A$ at $T>0$, the same conclusions
+    $A=S$ and $d\le10\varepsilon$ follow from
+    \begin{align}
+       |A|(T\Delta)^2+\sum_{i\notin A} e^{-T(E_i-u)}
+           \le\varepsilon\le1/16. \notag
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_rescaled}
+    Split the sum for $d$ in Theorem~\ref{thm:thermal_rescaled} at $1/2$.
+    Conversely $3/4\le y_i\le5/4$ on $A$ and $\sum_{i\notin A}y_i\le1/16$.
+    Thus $4/5\le c'=\sum_i y_i/\sum_i y_i^2\le2$, so $A=S$.
+    Centering at the weighted mean gives
+    \begin{align}
+        d&\le(c')^3\sum_i y_i(y_i-1)^2\le10D(y,A). \notag
+    \end{align}
+    Take $a=e^{Tu}$ and use $1-e^{-x}\le x$.
+\end{proof}
+
+\begin{definition}[Remainder for the third moment]
+    \label{def:thermal_remainder}
+    \lean{ThermalSpectrum.thirdRemainder}
+    \leanok
+    For $0<t<1$ put
+    \begin{align}
+        R_t(x)&=
+        \begin{cases}
+           x(t-x)(3-2t-(2-t)x)/(2-t) & x<t,\\
+           (x-t)(x-1)^2 & x\ge t.
+        \end{cases} \notag
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Integral count at a threshold]
+    \label{thm:thermal_cubic}
+    \lean{ThermalSpectrum.thirdRemainder_nonneg, ThermalSpectrum.thirdRemainder_eq_zero,
+        ThermalSpectrum.cubic_lower}
+    \leanok
+    \uses{def:thermal_remainder}
+    For $x\ge0$, $R_t(x)\ge0$, with equality precisely at $0,t,1$.
+    Let $r(x)=2x-x^2$. If $y_i\ge0$ and $\sum_i r(y_i)=n+r(t)$
+    for an integer $n\ge0$, then
+    \begin{align}
+        \sum_i y_i(y_i-1)^2 &\ge t(1-t)^2+\sum_i R_t(y_i). \notag
+    \end{align}
+\end{theorem}
+\begin{proof}
+    \leanok
+    With $b=\mathbf{1}_{x\ge t}$, direct factorization gives
+    \begin{align}
+        x(x-1)^2-R_t(x)&\ge t(b-r(x)), \notag\\
+        x(x-1)^2-R_t(x)&\ge (1-t)^2(r(x)-b)/(2-t). \notag
+    \end{align}
+    Sum the first bound if at least $n+1$ entries reach $t$,
+    and the second otherwise.
+\end{proof}
+
+\begin{theorem}[Third moment at fixed purity]
+    \label{thm:thermal_third}
+    \lean{ThermalSpectrum.third_moment_lower}
+    \leanok
+    \uses{def:thermal_remainder}
+    For $y_i\ge0$, $0<t<1$ and an integer $n\ge0$,
+    \begin{align}
+        \sum_i y_i=n+t,\quad\sum_i y_i^2=n+t^2
+        \quad\Longrightarrow\quad
+        \sum_i y_i^3\ge n+t^3+\sum_i R_t(y_i). \notag
+    \end{align}
+    After division of the weights by $n+t$, omitting the remainder gives
+    the lower bound in \cite[Theorem~1, (246)]{SakaiIwata2016Sharp}
+    at orders two and three. For the direction of the inequalities in
+    the proof see \cite{gap:si16_third_moment}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_cubic}
+    Expand $y_i(y_i-1)^2$ in Theorem~\ref{thm:thermal_cubic}.
+\end{proof}
+
+\begin{definition}[One residual weight]
+    \label{def:thermal_crossing}
+    \lean{ThermalSpectrum.crossingRank, ThermalSpectrum.crossingExcess}
+    \leanok
+    The reciprocal purity and excess for $n$ ones and one $t$ are
+    \begin{align}
+        K_n(t)&=(n+t)^2/(n+t^2), \notag\\
+        d_n(t)&=nt(1-t)^2(n+t)^2/(n+t^2)^3. \notag
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Least excess at fixed reciprocal purity]
+    \label{thm:thermal_least_excess}
+    \lean{ThermalSpectrum.crossingRank_mem, ThermalSpectrum.crossingExcess_le,
+        ThermalSpectrum.crossing_sharp}
+    \leanok
+    \uses{def:thermal_three_traces, def:thermal_remainder, def:thermal_crossing}
+    For $n\ge1$ and $0<t<1$ one has $n<K_n(t)<n+1$.
+    If $K=K_n(t)$ then, writing $y_i=(n+t)w_i/Z_1$,
+    \begin{align}
+        d&\ge d_n(t)+\left(\frac{n+t}{n+t^2}\right)^3
+            \sum_i R_t(y_i). \notag
+    \end{align}
+    The list of $n$ ones and one $t$ attains $d_n(t)$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_rescaled, thm:thermal_third}
+    The rescaled moments satisfy $\sum_i y_i=n+t$ and
+    $\sum_i y_i^2=n+t^2$. Apply Theorems~\ref{thm:thermal_rescaled}
+    and~\ref{thm:thermal_third}.
+\end{proof}
+
+\begin{theorem}[Change of multiplicity]
+    \label{thm:thermal_change}
+    \lean{ThermalSpectrum.exists_crossing, ThermalSpectrum.exists_excess_gt,
+        ThermalSpectrum.continuous_heatTrace, ThermalSpectrum.exists_traceExcess_gt}
+    \leanok
+    \uses{def:thermal_three_traces, def:thermal_crossing}
+    Suppose $K$ is continuous on $[a,b]$ and $K(a)\le K_n(t)\le K(b)$,
+    where $0<t<1$. Then at some $s\in[a,b]$ one has
+    $K(s)=K_n(t)$ and $d(s)\ge d_n(t)$.
+    In particular, for $n\ge1$,
+    \begin{align}
+        K(a)\le n+3/8,\quad K(b)\ge n+5/8
+        \quad\Longrightarrow\quad
+        d(s)>4/27\ \text{at some }s\in[a,b]. \notag
+    \end{align}
+    This applies to every continuous path of finite Hermitian matrices
+    at fixed inverse temperature.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:thermal_least_excess, thm:thermal_cubic}
+    Apply the intermediate value theorem and
+    Theorems~\ref{thm:thermal_least_excess} and~\ref{thm:thermal_cubic}.
+    For $n\ge1$ take $t=1/3$, when
+    $3/8\le K_n(t)-n\le5/8$ and $d_n(t)>4/27$.
+    Heat traces are continuous by continuity of the matrix exponential.
+\end{proof}
+
 \section{Perturbation of a thermal state}
 \label{sec:thermal_perturbation}
 
