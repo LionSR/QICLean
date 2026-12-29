@@ -1658,6 +1658,7 @@ public import QICLean.ManyBody.Dynamics.OrderedLocality.Supremum
 public import QICLean.ManyBody.Dynamics.PowerDecay
 public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
 public import QICLean.ManyBody.Dynamics.PropagatorDifference
+public import QICLean.ManyBody.Dynamics.Pulse
 public import QICLean.ManyBody.Dynamics.QuasiLocalConjugation
 public import QICLean.ManyBody.Dynamics.RandomLadder
 public import QICLean.ManyBody.Dynamics.RapidDecay

@@ -235,12 +235,51 @@ the comparison.
     The endpoint $b$ here is the last occupied column.
 \end{definition}
 
+\begin{definition}[Schedules and controls]
+    \label{def:weak_link_schedule}
+    \lean{ManyBody.WeakLink.PulseControl, ManyBody.WeakLink.Schedule}
+    \leanok
+    Let $\mathcal H$ be a constraint on Hamiltonians. A schedule is a
+    finite sequence $(H_i,t_i)$ with $H_i$ Hermitian in $\mathcal H$ and
+    $t_i\geq0$. Its duration is $\sum_i t_i$ and its endpoint is the
+    product of $e^{\mathrm i t_i H_i}$ in time order, earliest on the right.
+    A control on $[0,T]$ is a Lipschitz unitary path $U$ starting at the
+    identity such that at almost every time $U'=\mathrm i H U$ for some
+    $H$ satisfying $\mathcal H$.
+\end{definition}
+
+\begin{theorem}[Composition and realization of pulses]
+    \label{thm:weak_link_schedule}
+    \lean{ManyBody.WeakLink.PulseControl.zero, ManyBody.WeakLink.PulseControl.append,
+        ManyBody.WeakLink.PulseControl.isEvolution, ManyBody.WeakLink.Schedule.nonneg,
+        ManyBody.WeakLink.Schedule.single, ManyBody.WeakLink.Schedule.trans,
+        ManyBody.WeakLink.Schedule.adjoint, ManyBody.WeakLink.Schedule.exists_control,
+        ManyBody.WeakLink.Schedule.unitary}
+    \leanok
+    \uses{def:weak_link_schedule, def:weak_link_evolution}
+    Schedules have nonnegative duration and unitary endpoints. They contain
+    single allowed pulses and are closed under concatenation. If $\mathcal H$
+    is invariant under negation, the adjoint endpoint is available at the
+    same duration. Every schedule admits a control with the same duration
+    and endpoint. If $\mathcal H$ implies Hermiticity and the bond bounds,
+    every control of nonnegative duration gives an admissible evolution.
+\end{theorem}
+\begin{proof}\leanok
+    The identity realizes the empty schedule. Append a constant pulse
+    of length $\tau$ to a control ending at $T$ by setting
+    $U(T+s)=e^{\mathrm i s H}U(T)$ for $0\leq s\leq\tau$.
+    The new piece is smooth with bounded derivative. The joined path
+    remains Lipschitz and the differential equation holds off a null set.
+    Reversing the order and signs of the generators gives the adjoint.
+    The last assertion follows from absolute continuity.
+\end{proof}
+
 \begin{definition}[Allowed routes and controls]
     \label{def:weak_link_route}
     \lean{ManyBody.WeakLink.SwapRoute, ManyBody.WeakLink.EdgeControl,
         ManyBody.WeakLink.SwapControl, ManyBody.WeakLink.involutionPulse}
     \leanok
-    \uses{def:sites_place_at}
+    \uses{def:sites_place_at, def:weak_link_schedule}
     Let $E(x,y,j)$ specify which pairs of sites and strengths are allowed.
     A route of duration $T$ is a finite path along edges of positive strength,
     with duration the sum of the times $\pi/(2j)$ of its steps. The empty
@@ -251,6 +290,24 @@ the comparison.
     exchanging the two sites. Write
     $P(S,j,t)=\cos(jt)1+\mathrm i\sin(jt)S$.
 \end{definition}
+
+\begin{lemma}[Rotation on an invariant span]
+    \label{lem:weak_link_pair}
+    \lean{ManyBody.WeakLink.pulse_on_pair, ManyBody.WeakLink.path_involution,
+        ManyBody.WeakLink.involutionPulse_quarter}
+    \leanok
+    \uses{def:weak_link_route}
+    If $H\phi=j\psi$ and $H\psi=j\phi$ with $j\in\R$, then
+    \begin{align*}
+        e^{\mathrm i tH}\phi=\cos(jt)\phi+\mathrm i\sin(jt)\psi.
+    \end{align*}
+    In particular $e^{\mathrm i tjS}=P(S,j,t)$ if $S^2=1$, and
+    $P(S,j,\pi/(2j))=\mathrm i S$ for $j>0$.
+\end{lemma}
+\begin{proof}\leanok
+    The exponential acts by the phases $e^{\pm\mathrm i tj}$ on
+    $\phi\pm\psi$. Add the two identities and divide by two.
+\end{proof}
 
 \begin{lemma}[Pulses on single edges]
     \label{lem:weak_link_pulse}
@@ -268,10 +325,9 @@ the comparison.
     control of nonnegative duration satisfies the nonnegative bond bounds.
 \end{lemma}
 \begin{proof}\leanok
-    Multiplication by the adjoint gives $\cos^2(jt)+\sin^2(jt)=1$.
-    The pulse begins at the identity and has derivative $\mathrm i j S P$.
-    Joining two Lipschitz paths at a common endpoint preserves Lipschitz
-    continuity. At each cut the active generator lies on one side or has
+    \uses{lem:weak_link_pair, thm:weak_link_schedule}
+    Apply the composition theorem to the exponential in
+    Lemma~\ref{lem:weak_link_pair}. At each cut the active generator lies on one side or has
     norm $j$ and acts on the two adjacent columns.
 \end{proof}
 
@@ -521,14 +577,15 @@ It uses only a fraction of a full pulse on the weakest bonds.
 
 \begin{theorem}[A directed sweep on qubits]
     \label{thm:weak_link_product_signal}
-    \lean{ManyBody.WeakLink.directedCoupling, ManyBody.WeakLink.exists_product_signal,
+    \lean{ManyBody.WeakLink.directedCoupling, ManyBody.WeakLink.Sweep,
+        ManyBody.WeakLink.exists_product_signal,
         ManyBody.WeakLink.exists_profile_signal, ManyBody.WeakLink.SignalBound.profile_le}
     \leanok
     \uses{def:weak_link_route, def:weak_link_uniform, def:weak_link_profile,
         def:weak_link_readout, def:siteconfig_product_vector}
     Choose one qubit $v_i$ in each column $a\leq i\leq b$ and an
     anticommuting pair $X,Z$ of Hermitian qubit unitaries.
-    For allowed successive edges of strengths $J_i$, apply the generators
+    An ordered sweep on allowed edges of strengths $J_i$ applies the generators
     $J_i Z_{v_{i-1}}X_{v_i}$ in increasing order for durations $\tau_i\geq0$.
     With $A=X_{v_a}$, $B_k=Z_{v_k}$ and $s=\sum_i\tau_i$, the final
     readouts satisfy, simultaneously for $a\leq k\leq b$,

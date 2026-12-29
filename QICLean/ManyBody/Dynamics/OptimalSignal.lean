@@ -320,6 +320,16 @@ local notation "Op" => Matrix (Config Q) (Config Q) ℂ
 noncomputable def directedCoupling (X Z : Matrix (Fin 2) (Fin 2) ℂ) (x y : V) : Op :=
   placeAt x Z * placeAt y X
 
+/-- The ordered product of one directed pulse on each consecutive pair of
+a path. This records the gate order so that a physical network can implement
+the same product on a subspace with initialized auxiliary qubits. -/
+inductive Sweep (X Z : Matrix (Fin 2) (Fin 2) ℂ) (v : ℕ → V) (J τ : ℕ → ℝ)
+    (a : ℕ) : ℕ → Op → Prop
+  | nil : Sweep X Z v J τ a a 1
+  | step {b : ℕ} {R : Op} : Sweep X Z v J τ a b R →
+      Sweep X Z v J τ a (b + 1)
+        (involutionPulse (directedCoupling X Z (v b) (v (b + 1))) (J (b + 1)) (τ (b + 1)) * R)
+
 private theorem placed_unitary {P : Matrix (Fin 2) (Fin 2) ℂ}
     (hP : P ∈ unitaryGroup (Fin 2) ℂ) (x : V) : placeAt (X := Q) x P ∈ unitary Op :=
   placeAt_mem_unitaryGroup hP
@@ -362,6 +372,7 @@ private theorem extend_pulse (hX : X ∈ unitaryGroup (Fin 2) ℂ)
     (hU : U T ∈ supportedOperators Q (left p (b + 1)))
     (hA : A ∈ supportedOperators Q (left p (b + 1))) :
     ∃ W : ℝ → Op, EdgeControl (directedCoupling X Z) edge (T + t) W ∧
+      W (T + t) = involutionPulse (directedCoupling X Z x y) j t * U T ∧
       W (T + t) ∈ supportedOperators Q (left p (b + 1 + 1)) ∧
       ‖evolve W A (T + t) * placeAt y Z - placeAt y Z * evolve W A (T + t)‖ =
         |Real.sin (2 * (j * t))| * ‖evolve U A T * placeAt x Z - placeAt x Z * evolve U A T‖ ∧
@@ -381,7 +392,7 @@ private theorem extend_pulse (hX : X ∈ unitaryGroup (Fin 2) ℂ)
   let P := involutionPulse (directedCoupling X Z x y) j t
   have hd : Disjoint (left p (b + 1)) {y} := by
     simp [Finset.disjoint_singleton_right, left, h₂]
-  refine ⟨W, hw, ?_, ?_, ?_, ?_⟩
+  refine ⟨W, hw, he, ?_, ?_, ?_, ?_⟩
   · have hp : P ∈ supportedOperators Q (left p (b + 1 + 1)) := by
       refine pulse_supported (supportedOperators_mono ?_ hD) j t
       simp [Finset.insert_subset_iff, Finset.singleton_subset_iff, left, h₁, h₂]
@@ -444,7 +455,7 @@ theorem exists_product_signal (hX : X ∈ unitaryGroup (Fin 2) ℂ)
       edge (v (i - 1)) (v i) (J i) ∧ 0 < J i ∧ 0 ≤ τ i) :
     let T := ∑ i ∈ Finset.Ioc a b, τ i
     ∃ U : ℝ → Op, EdgeControl (directedCoupling X Z) edge T U ∧
-      U T ∈ supportedOperators Q (left p (b + 1)) ∧
+      Sweep X Z v J τ a b (U T) ∧ U T ∈ supportedOperators Q (left p (b + 1)) ∧
       ∀ k ∈ Finset.Icc a b,
         ‖evolve U (placeAt (v a) X) T * placeAt (v k) Z -
           placeAt (v k) Z * evolve U (placeAt (v a) X) T‖ =
@@ -457,7 +468,7 @@ theorem exists_product_signal (hX : X ∈ unitaryGroup (Fin 2) ℂ)
   induction b, hab using Nat.le_induction with
   | base =>
     simp only [Finset.Ioc_self, Finset.sum_empty]
-    refine ⟨_, EdgeControl.zero _ _, one_mem _, fun k hk ↦ ?_⟩
+    refine ⟨_, EdgeControl.zero _ _, .nil, one_mem _, fun k hk ↦ ?_⟩
     rw [show k = a by simpa using hk, Finset.Ioc_self, Finset.prod_empty, Finset.prod_empty]
     constructor
     · simp only [evolve, one_mul, conjTranspose_one, mul_one]
@@ -469,7 +480,7 @@ theorem exists_product_signal (hX : X ∈ unitaryGroup (Fin 2) ℂ)
   | succ b hab ih =>
     have hcc := Finset.Icc_subset_Icc (le_refl a) (Nat.le_succ b)
     have hoc := Finset.Ioc_subset_Ioc_right (a := a) (Nat.le_succ b)
-    obtain ⟨U, hu, hU, hread⟩ := ih (fun i hi ↦ hv i (hcc hi)) (fun i hi ↦ hs i (hoc hi))
+    obtain ⟨U, hu, hseq, hU, hread⟩ := ih (fun i hi ↦ hv i (hcc hi)) (fun i hi ↦ hs i (hoc hi))
     have hT := Finset.sum_nonneg fun i hi ↦ (hs i (hoc hi)).2.2
     obtain ⟨hedge, hj, ht⟩ := hs (b + 1)
       (Finset.mem_Ioc.mpr ⟨Nat.lt_succ_of_le hab, le_rfl⟩)
@@ -479,10 +490,10 @@ theorem exists_product_signal (hX : X ∈ unitaryGroup (Fin 2) ℂ)
     have hA : placeAt (X := Q) (v a) X ∈ supportedOperators Q (left p (b + 1)) := by
       refine supportedOperators_mono ?_ (placeAt_mem_supportedOperators _ _)
       simp [Finset.singleton_subset_iff, left, hv a (hcc (Finset.mem_Icc.mpr ⟨le_rfl, hab⟩)), hab]
-    obtain ⟨W, hw, hW, he', hOld, hNew⟩ :=
+    obtain ⟨W, hw, heq, hW, he', hOld, hNew⟩ :=
       extend_pulse hX hZ hx hz h hu hT hedge hj ht h₁ h₂ hU hA
     rw [Finset.sum_Ioc_succ_top hab]
-    refine ⟨W, hw, hW, fun k hk ↦ ?_⟩
+    refine ⟨W, hw, by rw [heq]; exact hseq.step, hW, fun k hk ↦ ?_⟩
     obtain ⟨hak, hkb⟩ := Finset.mem_Icc.mp hk
     rcases hkb.eq_or_lt with rfl | hkb
     · obtain ⟨he, hm⟩ := hread b (Finset.mem_Icc.mpr ⟨hab, le_rfl⟩)
@@ -702,7 +713,10 @@ theorem exists_profile_signal (v : ℕ → V) (hab : a ≤ b)
     ∃ (U : ℝ → Op) (X Z : Matrix (Fin 2) (Fin 2) ℂ) (f : V → Fin 2 → ℂ),
       IsEvolution p J T U ∧ U 0 = 1 ∧
       X ∈ unitaryGroup (Fin 2) ℂ ∧ Z ∈ unitaryGroup (Fin 2) ℂ ∧ X.IsHermitian ∧ Z.IsHermitian ∧
-      (∀ z, star (f z) ⬝ᵥ f z = 1) ∧
+      Z * X = -(X * Z) ∧ (∀ z, star (f z) ⬝ᵥ f z = 1) ∧
+      Sweep X Z v J (fun i ↦ Real.pi / 4 * min M (J i)⁻¹) a b (U T) ∧
+      (∀ y ≠ v a, placeAt (X := Q) y (Complex.I • (Z * X)) *ᵥ productVector f =
+        productVector (X := Q) f) ∧
       ∀ k ∈ Finset.Icc a b, ∃ r : ℝ, signalProfile J a k M ≤ r ∧
         ReadsBit (U T) (placeAt (v a) X) (placeAt (v k) Z) (productVector f) r := by
   obtain ⟨X, Z, hX, hZ, h, hx, hz⟩ := anticommuting_paulis
@@ -717,7 +731,7 @@ theorem exists_profile_signal (v : ℕ → V) (hab : a ≤ b)
     rw [hv i (Finset.Ioc_subset_Icc_self hi), hv (i - 1) (Finset.mem_Icc.mpr
       ⟨by omega, by omega⟩)]
     exact ⟨by omega, rfl⟩
-  obtain ⟨U, hu, _, hread⟩ := exists_product_signal hX hZ hx hz h v hab hv hs
+  obtain ⟨U, hu, hseq, _, hread⟩ := exists_product_signal hX hZ hx hz h v hab hv hs
   have ht : 0 ≤ ∑ i ∈ Finset.Ioc a b, τ i := Finset.sum_nonneg fun i hi ↦ (hs i hi).2.2
   have hevo := hu.isEvolution (p := p) ht hJ
     (fun _ _ _ he ↦ Or.inr (Or.inl ⟨he.1, he.2.le⟩))
@@ -726,7 +740,8 @@ theorem exists_profile_signal (v : ℕ → V) (hab : a ≤ b)
   dsimp only [cappedTime]
   rw [Finset.mul_sum]
   obtain ⟨f, hf, _, _, hq, hr, hp⟩ := exists_product_inputs (v a) hX hZ hx hz h
-  refine ⟨U, X, Z, f, hevo, hu.start, hX, hZ, hx, hz, hf, fun k hk ↦ ?_⟩
+  refine ⟨U, X, Z, f, hevo, hu.start, hX, hZ, hx, hz, h, hf, hseq,
+    fun y hy ↦ (hp y hy).1, fun k hk ↦ ?_⟩
   obtain ⟨hc, hm⟩ := hread k hk
   let r (i : ℕ) := Real.sin (2 * (J i * τ i))
   have hj' (i : ℕ) (hi : i ∈ Finset.Ioc a k) : 0 < J i :=
@@ -759,7 +774,7 @@ theorem exists_dominating_signal (w : ℕ → V) (hab : a ≤ b)
       (∀ z, star (f z) ⬝ᵥ f z = 1) ∧ ReadsBit (U s) A B (productVector f) r ∧
       SignalBound.{u, v} J a (b + 1) t r := by
   obtain ⟨M, hM, hs, hb⟩ := exists_signalProfile.{u, v} hJ hj ht
-  obtain ⟨U, X, Z, f, hu, h₀, hX, hZ, hx, hz, hf, hread⟩ :=
+  obtain ⟨U, X, Z, f, hu, h₀, hX, hZ, hx, hz, _, hf, _, _, hread⟩ :=
     exists_profile_signal w hab hw hJ hj hM
   obtain ⟨r, hr, he⟩ := hread b (Finset.mem_Icc.mpr ⟨hab, le_rfl⟩)
   refine ⟨_, U, placeAt (w a) X, placeAt (w b) Z, f, r,
@@ -781,7 +796,7 @@ theorem SignalBound.profile_le {ε : ℝ} (h : SignalBound.{0, 0} J a (b + 1) t 
   let w : ℕ → Fin (b + 1) := fun i ↦ ⟨min i b, by omega⟩
   have hw (i : ℕ) (hi : i ∈ Finset.Icc a b) : (w i).val = i :=
     min_eq_left (Finset.mem_Icc.mp hi).2
-  obtain ⟨U, X, Z, f, hu, h₀, hX, hZ, _, _, _, hread⟩ :=
+  obtain ⟨U, X, Z, f, hu, h₀, hX, hZ, _, _, _, _, _, _, hread⟩ :=
     exists_profile_signal (p := Fin.val) w hab hw hJ hj hM
   obtain ⟨r, hr', _, _, he⟩ := hread b (Finset.mem_Icc.mpr ⟨hab, le_rfl⟩)
   have hl : ({w a} : Finset (Fin (b + 1))) ⊆ left Fin.val (a + 1) := by
