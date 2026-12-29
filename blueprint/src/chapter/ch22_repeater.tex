@@ -848,7 +848,9 @@ measurement record.
       QuantumCircuit.TwoRelay.ends, QuantumCircuit.TwoRelay.layout,
       QuantumCircuit.TwoRelay.flatten, QuantumCircuit.TwoRelay.Protocol,
       QuantumCircuit.TwoRelay.product, QuantumCircuit.TwoRelay.result,
-      QuantumCircuit.TwoRelay.branches, QuantumCircuit.TwoRelay.receiver_cut,
+      QuantumCircuit.TwoRelay.embedded_branches, QuantumCircuit.TwoRelay.branches,
+      QuantumCircuit.TwoRelay.receiver_overlap, QuantumCircuit.TwoRelay.receiver_cut,
+      QuantumCircuit.TwoRelay.state_pos,
       QuantumCircuit.TwoRelay.strict_cut, QuantumCircuit.TwoRelay.qubit_bridge}
     \uses{thm:relay_sep_gap, thm:qutrit_source_cut}
     \leanok
@@ -926,4 +928,122 @@ measurement record.
           \bigl(\textstyle\sum_i m(M_i)\bigr)^2=bD^9 .
     \end{align*}
     The bound on the output state is closed by continuity.
+\end{proof}
+
+\begin{lemma}[Packing approximate isometries]
+    \label{lem:relay_packing}
+    \lean{Matrix.ProductIsometry.kernel, Matrix.ProductIsometry.frobenius_gram,
+      Matrix.ProductIsometry.gram_trace, Matrix.ProductIsometry.deviation,
+      Matrix.ProductIsometry.Deficit, Matrix.ProductIsometry.diagonal_test,
+      Matrix.ProductIsometry.cross_test, Matrix.ProductIsometry.Frame,
+      Matrix.ProductIsometry.Frame.packing}
+    \leanok
+    Suppose $B_i\colon\mathbb C^n\to\mathbb C^h$, for $1\le i\le r$,
+    are Hilbert--Schmidt orthonormal and $n>0$. If every linear
+    combination $B$ satisfies $n m(B)-s(B)^2\le e\,m(B)$, then
+    \begin{align*}
+        rn-h &\le 24r^2 e .
+    \end{align*}
+\end{lemma}
+\begin{proof}
+    \leanok
+    For a contraction $V$, test
+    $G(B,C)=nB^*C-\operatorname{Tr}(B^*C)I$ against $V$. Write
+    $|B|=J+cI$ with $c=s(B)/n$. Then $n m(J)\le e\,m(B)$,
+    $nc^2\le m(B)$ and
+    \begin{align*}
+       G(B,B)&=nJ^2+2ncJ-m(J)I,\\
+       |\operatorname{Tr}(G(B,B)V)|
+          &\le 2n m(J)+2nc\sqrt{m(J)m(V)}\\
+          &\le (6e+m(V)/4)m(B).
+    \end{align*}
+    Polarizing with $B_i\pm B_j$ and $B_i\pm\mathrm{i}B_j$ gives
+    $|\operatorname{Tr}(G(B_i,B_j)V)|\le 12e+m(V)/2$.
+    Stack the $B_i$ horizontally into $S$ and let $P$ be the
+    orthogonal projection onto its kernel, of dimension $k\ge rn-h$.
+    Each $P_{ji}$ is a contraction. Apply the last inequality to the
+    block $P_{ji}$ and sum to get
+    \begin{align*}
+       k &= |\operatorname{Tr}((nS^*S-I)P)|\\
+         &\le 12r^2 e + \tfrac12 \sum_{i,j} m(P_{ji})
+           =12r^2 e+k/2 .
+    \end{align*}
+    Rearranging gives the claim.
+\end{proof}
+
+\begin{theorem}[Distance from every isometry]
+    \label{thm:relay_distance}
+    \lean{Matrix.ProductIsometry.distance, Matrix.ProductIsometry.trace_sq,
+      Matrix.ProductIsometry.compress, Matrix.ProductIsometry.restricted,
+      Matrix.ProductIsometry.probe_space, Matrix.ProductIsometry.deficit_of_distance,
+      Matrix.ProductIsometry.distance_lower, QuantumInfo.Repeater.Bridge.Length.trace_bound}
+    \uses{lem:relay_packing, lem:relay_product_gap, thm:dimension_message}
+    \leanok
+    Take $m,n,\ell,h$ to be the dimensions of $X,Y,L,R$ respectively.
+    Suppose $n,r>0$, $\alpha=m-(r-1)\ell>0$ and $\beta=rn-h>0$.
+    If $T\colon X\otimes Y\to L\otimes R$ is a sum of at most $r$
+    product matrices, its squared Hilbert--Schmidt distance from any
+    isometry is at least $\delta=\alpha\beta/(24r^2)$. In the square
+    case $D=mn=\ell h$,
+    \begin{align*}
+       \|T\|_1^2 &\le (D-\delta)\|T\|_2^2 .
+    \end{align*}
+\end{theorem}
+\begin{proof}
+    \uses{lem:relay_packing, lem:relay_product_gap, thm:dimension_message}
+    \leanok
+    Orthonormalize the right factors, absorbing all coefficients
+    in the left factors. If fewer than $r$ terms remain, the left
+    factors have a common kernel of dimension at least $\alpha$,
+    giving squared error at least $\alpha n$.
+
+    For any nonzero coefficient vector $a$, the equations in
+    Lemma~\ref{lem:relay_product_gap} hold simultaneously on a
+    subspace of dimension $k\ge\alpha$. On its tensor product with
+    $Y$, the map $T$ restricts to $A\otimes B(a)$ for some $A$.
+    Write $E=\|T-U\|_2^2$ for an isometry $U$. Trace-norm duality,
+    multiplicativity of the trace norm, and $s(A)^2\le k m(A)$ give
+    \begin{align*}
+        E &\ge m(A)m(B(a))+kn-2s(A)s(B(a)),\\
+        E m(B(a)) &\ge k\bigl(nm(B(a))-s(B(a))^2\bigr).
+    \end{align*}
+    Thus Lemma~\ref{lem:relay_packing} applies with $e=E/\alpha$.
+    For a nonzero square $T$, apply the distance bound to
+    $(s(T)/m(T))T$ and a unitary polar factor of $T$. Their squared
+    distance is $D-s(T)^2/m(T)$.
+\end{proof}
+
+\begin{corollary}[A uniform gap for crossed links]
+    \label{cor:relay_scaled}
+    \lean{QuantumInfo.Repeater.Bridge.coefficient, QuantumInfo.Repeater.Bridge.coefficient_nonneg,
+      QuantumInfo.Repeater.Bridge.coefficient_lt_one, QuantumInfo.Repeater.Bridge.Length.trace_coefficient,
+      QuantumInfo.Repeater.Bridge.quantitative, QuantumCircuit.TwoRelay.embedded_overlap,
+      QuantumCircuit.TwoRelay.closure_cut, QuantumCircuit.TwoRelay.dimension_overlap,
+      QuantumCircuit.TwoRelay.dimension_loss, QuantumCircuit.TwoRelay.crossed_loss,
+      QuantumCircuit.TwoRelay.qubit_scaled}
+    \uses{thm:relay_distance, thm:relay_fidelity}
+    \leanok
+    Under the square hypotheses of Theorem~\ref{thm:relay_distance},
+    a target pair of dimension $d\le D$ has overlap $F_d$ satisfying
+    \begin{align*}
+      \left(\frac{d F_d}{D}\right)^3
+          &\le 1-\frac{\alpha\beta}{24r^2D}
+    \end{align*}
+    throughout the closure of achievable LOCC outputs. Hence any
+    exact target has $d\le D-\alpha\beta/(72r^2)$.
+    In particular, for $m=h=3k$, $n=\ell=2k$ with $k>0$ and $r=2$,
+    \begin{align*}
+        288d &\le 1727 k^2 .
+    \end{align*}
+\end{corollary}
+\begin{proof}
+    \uses{thm:relay_distance, thm:relay_fidelity}
+    \leanok
+    Embed both terminal outputs by the same inclusion of $d$ basis
+    vectors in $D$. This multiplies the overlap by $d/D$ and preserves
+    the product form and completeness of the Kraus family.
+    Apply Theorems~\ref{thm:relay_distance} and~\ref{thm:relay_fidelity}
+    and use continuity. For an exact target the receiver cut implies
+    $d\le D$ even in the closure. Apply $3x-2\le x^3$ with $x=d/D$.
+    In the stated example $\alpha=\beta=k$ and $D=6k^2$.
 \end{proof}

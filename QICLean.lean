@@ -650,10 +650,12 @@ public import QICLean.Analysis.Topology.OrthogonalGroupJoined
 public import QICLean.Analysis.TraceInequality.DeterminantTraceBound
 public import QICLean.Analysis.TraceInequality.EntropyHolder
 public import QICLean.Analysis.TraceInequality.FalkBruch
+public import QICLean.Analysis.TraceInequality.GramPacking
 public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
 public import QICLean.Analysis.TraceInequality.NormalizedTrace
 public import QICLean.Analysis.TraceInequality.PatchRegulator
 public import QICLean.Analysis.TraceInequality.PowersStormer
+public import QICLean.Analysis.TraceInequality.ProductApproximation
 public import QICLean.Analysis.TraceInequality.ProductFactorization
 public import QICLean.Analysis.TraceInequality.ProductPurity
 public import QICLean.Analysis.TraceInequality.RelayRigidity
