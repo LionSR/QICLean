@@ -89,24 +89,25 @@ private theorem cycle_weight_le (d : α → ℕ) (hd : ∀ y, 0 < d y)
       rw [← show ∑ _z : α, (1 : ℕ) = Fintype.card α by simp, ← Finset.sum_add_distrib]
       exact Finset.sum_congr rfl fun z _ ↦ Nat.add_sub_of_le (hd z)
 
-private theorem surjective_of_full_cycle {y : α} {r : ℕ}
-    (hret : f^[r] y = y) (hpos : 0 < r)
+private theorem reach_of_full_cycle {y : α} {r : ℕ}
+    (hret : f^[r] y = y)
     (hinj : Set.InjOn (fun i ↦ f^[i] y) ↑(Finset.range r)) (hcard : r = Fintype.card α) :
-    Surjective f := by
+    ∀ x z : α, ∃ i, f^[i + 1] x = z := by
   classical
   let g (i : ℕ) := f^[i] y
   have heq : (Finset.range r).image g = Finset.univ := by
     apply Finset.eq_univ_of_card
     rw [Finset.card_image_iff.mpr hinj, Finset.card_range, hcard]
-  intro z
-  obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp (heq.symm ▸ Finset.mem_univ z :
+  intro x z
+  obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp (heq.symm ▸ Finset.mem_univ x :
+    x ∈ (Finset.range r).image g)
+  obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp (heq.symm ▸ Finset.mem_univ z :
     z ∈ (Finset.range r).image g)
-  cases i with
-  | zero =>
-    refine ⟨f^[r - 1] y, ?_⟩
-    rw [← iterate_succ_apply' f (r - 1) y, show (r - 1).succ = r by omega, hret]
-    rfl
-  | succ i => exact ⟨f^[i] y, (iterate_succ_apply' f i y).symm⟩
+  have hi' := Finset.mem_range.mp hi
+  refine ⟨j + r - i - 1, ?_⟩
+  unfold g
+  rw [← iterate_add_apply, show j + r - i - 1 + 1 + i = j + r by omega,
+    iterate_add_apply, hret]
 
 end Orbit
 
@@ -152,14 +153,14 @@ private theorem transition_iterate (f : PersistentHead A h → PersistentHead A 
     exact ih.trans (hstep _)
 
 /-- If `m` persistent heads of length `h < m` admit row transitions of length one,
-`n² - 1` letters suffice. If the successor function misses a head, `n² - n + 1` suffice. -/
+`n² - 1` letters suffice. If the heads do not form a single cycle, `n² - n + 1` suffice. -/
 theorem pow_eq_top_of_head_transitions [Finite (PersistentHead A h)]
     (hn : 2 ≤ finrank F V) (hN : 0 < N) (hfull : Submodule.span F (Set.range A) ^ N = ⊤)
     (hh : h ≤ Nat.card (PersistentHead A h) - 1) (f : PersistentHead A h → PersistentHead A h)
     (hstep : ∀ w, RowTransition (Submodule.span F (Set.range A)) 1
       (headMap A w.val) (headMap A (f w).val))
     (hk : finrank F V ^ 2 - 1 ≤ k ∨
-      (¬ Surjective f ∧ finrank F V ^ 2 - finrank F V + 1 ≤ k)) :
+      ((¬ ∀ x y, ∃ i, f^[i + 1] x = y) ∧ finrank F V ^ 2 - finrank F V + 1 ≤ k)) :
     Submodule.span F (Set.range A) ^ k = ⊤ := by
   classical
   let := Fintype.ofFinite (PersistentHead A h)
@@ -185,7 +186,7 @@ theorem pow_eq_top_of_head_transitions [Finite (PersistentHead A h)]
     rcases hk with hlarge | ⟨hmiss, hsmall⟩
     · exact hb.1.trans hlarge
     · exact (hb.2 (lt_of_le_of_ne (by omega)
-        (fun heq ↦ hmiss (surjective_of_full_cycle f hret hr hinj heq)))).trans hsmall
+        (fun heq ↦ hmiss (reach_of_full_cycle f hret hinj heq)))).trans hsmall
   have hcy := transition_iterate f hstep y r
   rw [show f^[r] y = y from hret] at hcy
   have hspan := hcy.map_pow_eq_range hr
@@ -209,7 +210,8 @@ theorem wordSpan_eq_top_of_sq_sub_one (A : ι → End F V)
     (hk : finrank F V ^ 2 - 1 ≤ k) :
     Submodule.span F (Set.range A) ^ k = ⊤ := by
   obtain ⟨_, _, hh, f, hstep⟩ := exists_head_transitions (by omega) hN hfull
-  exact pow_eq_top_of_head_transitions hn hN hfull hh f hstep (Or.inl hk)
+  exact pow_eq_top_of_head_transitions hn hN hfull hh f (fun w ↦ (hstep w).rowTransition)
+    (Or.inl hk)
 
 end Endomorphisms
 

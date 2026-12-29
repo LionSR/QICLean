@@ -1523,6 +1523,7 @@ public import QICLean.Kraus.Wielandt.ExactLength.Heads
 public import QICLean.Kraus.Wielandt.ExactLength.Kraus
 public import QICLean.Kraus.Wielandt.ExactLength.Matrix
 public import QICLean.Kraus.Wielandt.ExactLength.Return
+public import QICLean.Kraus.Wielandt.ExactLength.Singular
 public import QICLean.Kraus.Wielandt.Inequality.Shitov
 public import QICLean.Kraus.Wielandt.KrausIterateChoi
 public import QICLean.Kraus.Wielandt.KrausRectangularComposition

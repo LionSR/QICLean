@@ -42,6 +42,24 @@ theorem wielandtIndex_le_sq_sub_one (K : ι → Matrix (Fin D) (Fin D) ℂ) (hK 
   wielandtIndex_minimal K fun _ hk ↦
     wordSpan_eq_top_of_isNormal_of_sq_sub_one K hK (by simpa using hk)
 
+/-- If every linear combination of the Kraus operators is singular, a normal
+family has full exact word span from length `D² - D + 1` onwards. -/
+theorem wordSpan_eq_top_of_isNormal_of_singular [Fintype I] [DecidableEq I]
+    (K : ι → Matrix I I ℂ) (hK : IsNormal K)
+    (hsing : ∀ B ∈ Submodule.span ℂ (Set.range K), ¬IsUnit B)
+    (hk : Fintype.card I ^ 2 - Fintype.card I + 1 ≤ k) : wordSpan K k = ⊤ := by
+  obtain ⟨N, hN, hfull⟩ := hK
+  rw [wordSpan_eq_span_range_pow]
+  exact Wielandt.matrixSubmodule_pow_eq_top_of_singular _ hN
+    (by rw [← wordSpan_eq_span_range_pow]; exact hfull) hsing hk
+
+/-- The quantum Wielandt index of a normal singular space is at most `D² - D + 1`. -/
+theorem wielandtIndex_le_of_singular (K : ι → Matrix (Fin D) (Fin D) ℂ) (hK : IsNormal K)
+    (hsing : ∀ B ∈ Submodule.span ℂ (Set.range K), ¬IsUnit B) :
+    wielandtIndex K ≤ D ^ 2 - D + 1 :=
+  wielandtIndex_minimal K fun _ hk ↦
+    wordSpan_eq_top_of_isNormal_of_singular K hK hsing (by simpa using hk)
+
 /-- A finite trace-preserving Kraus family defines a primitive channel in Wolf's sense
 if and only if the Choi matrix of the iterate at `D² - 1` is positive definite.
 The same test works at any later length. -/

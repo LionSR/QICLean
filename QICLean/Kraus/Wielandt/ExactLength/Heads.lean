@@ -109,11 +109,20 @@ private theorem earlier_eval_eq_zero {w : List ι} {a : ι}
     intro v hv he
     rwa [hs v hv he]
 
+/-- The extension `wa = bv` realizes the whole contribution of `w`, while every earlier
+extension has zero contribution modulo the columns before `w`. -/
+def HeadStep (A : ι → End F V) (w v : List ι) : Prop :=
+  ∃ a b : ι, w ++ [a] = [b] ++ v ∧
+    (∀ u : List ι, u.length = (w ++ [a]).length → u < w ++ [a] →
+      (earlierColumns A w).mkQ.comp (wordEval A u) = 0) ∧
+    LinearMap.range ((earlierColumns A w).mkQ.comp (wordEval A (w ++ [a]))) =
+      LinearMap.range (headMap A w)
+
 private theorem step_of_extension {w : List ι} {a b : ι} {v : List ι}
     (hN : 0 < N) (hfull : Submodule.span F (Set.range A) ^ N = ⊤) (he : N ≤ e)
     (hs : Steady {z | IsBasicWord (F := F) A z} w.length ((w ++ [a]).length + e))
     (ha : IsPersistentPrefix A (w ++ [a])) (hb : w ++ [a] = [b] ++ v) :
-    RowTransition (Submodule.span F (Set.range A)) 1 (headMap A w) (headMap A v) := by
+    HeadStep A w v := by
   let P := (earlierColumns A w).mkQ
   let S := Submodule.span F (Set.range A)
   have he' : S ^ e = ⊤ := submodule_pow_eq_top_of_le hN hfull he
@@ -125,32 +134,57 @@ private theorem step_of_extension {w : List ι} {a b : ι} {v : List ι}
       (by simpa using heq)
     rw [← show (w ++ [a]).length = w.length + 1 by simp] at hx
     exact hx.trans List.take_append_length
+  refine ⟨a, b, hb, fun _ hlen hu ↦ earlier_eval_eq_zero he' hprefix hlen hu, ?_⟩
+  have hm := postcomp_map_eq_range_of_common_prefix (A := A) P (w := w) (u := w ++ [a])
+    (e := e) ⟨[a], rfl⟩ (submodule_pow_eq_top_of_le hN hfull (by simp; omega))
+    (fun _ hv hv' ↦ earlierColumns_mkQ_comp_eval_eq_zero hv hv') hprefix
+  rw [show Submodule.span F (Set.range A) ^ e = ⊤ from he', Submodule.map_top] at hm
+  obtain ⟨f, hf⟩ := hm.ge ⟨1, show postcomp V (headMap A w) 1 = headMap A w by ext; rfl⟩
+  apply le_antisymm
+  · rw [postcomp_eval_append]
+    exact LinearMap.range_comp_le_range _ _
+  · rw [← show (P.comp (wordEval A (w ++ [a]))).comp f = headMap A w from hf]
+    exact LinearMap.range_comp_le_range _ _
+
+omit [Module.Finite F V] [WellFoundedLT ι] in
+/-- In a step `wa = bv`, the action of `b` descends to the two column quotients.
+Every smaller first letter gives zero on words of the same length. -/
+theorem HeadStep.exists_factor {w v : List ι} (hs : HeadStep A w v) :
+    ∃ (a b : ι) (T : (V ⧸ earlierColumns A v) →ₗ[F] V ⧸ earlierColumns A w),
+      T.comp (earlierColumns A v).mkQ = (earlierColumns A w).mkQ.comp (A b) ∧
+      (∀ i < b, ∀ u : List ι, u.length = v.length →
+        ((earlierColumns A w).mkQ.comp (A i)).comp (wordEval A u) = 0) ∧
+      (headMap A w).comp (A a) = T.comp (headMap A v) ∧
+      LinearMap.range ((headMap A w).comp (A a)) = LinearMap.range (headMap A w) := by
+  obtain ⟨a, b, hb, hkill, hr⟩ := hs
+  let P := (earlierColumns A w).mkQ
   have hk : earlierColumns A v ≤ LinearMap.ker (P.comp (A b)) := by
     refine iSup_le fun c ↦ LinearMap.range_le_ker_iff.mpr ?_
     have hl : [b] ++ c.val < w ++ [a] := hb.symm ▸ List.append_left_lt c.property.2
-    have hh := earlier_eval_eq_zero he' hprefix
-      (show ([b] ++ c.val).length = (w ++ [a]).length by rw [hb]; simp [c.property.1]) hl
+    have hh := hkill _ (by rw [hb]; simp [c.property.1]) hl
     simpa only [P, postcomp_eval_append, wordEval, List.map_singleton,
       List.prod_singleton] using hh
   let T := (earlierColumns A v).liftQ (P.comp (A b)) hk
   have ha' : (headMap A w).comp (A a) = P.comp (wordEval A (w ++ [a])) := by
     rw [postcomp_eval_append]
     simp [headMap, P, wordEval]
-  refine ⟨A a, by rw [pow_one]; exact Submodule.subset_span ⟨a, rfl⟩, T, ?_, ?_⟩
+  refine ⟨a, b, T, rfl, ?_, ?_, ?_⟩
+  · intro i hi u hu
+    have hl : [i] ++ u < w ++ [a] := hb.symm ▸ List.Lex.rel hi
+    have hh := hkill _ (by rw [hb]; simp [hu]) hl
+    simpa only [postcomp_eval_append, wordEval, List.map_singleton, List.prod_singleton] using hh
   · rw [ha', hb, postcomp_eval_append]
     simp only [wordEval, List.map_singleton, List.prod_singleton]
     rfl
   · rw [ha']
-    have hm := postcomp_map_eq_range_of_common_prefix (A := A) P (w := w) (u := w ++ [a])
-      (e := e) ⟨[a], rfl⟩ (submodule_pow_eq_top_of_le hN hfull (by simp; omega))
-      (fun _ hv hv' ↦ earlierColumns_mkQ_comp_eval_eq_zero hv hv') hprefix
-    rw [show Submodule.span F (Set.range A) ^ e = ⊤ from he', Submodule.map_top] at hm
-    obtain ⟨f, hf⟩ := hm.ge ⟨1, show postcomp V (headMap A w) 1 = headMap A w by ext; rfl⟩
-    apply le_antisymm
-    · rw [← ha']
-      exact LinearMap.range_comp_le_range _ _
-    · rw [← show (P.comp (wordEval A (w ++ [a]))).comp f = headMap A w from hf]
-      exact LinearMap.range_comp_le_range _ _
+    exact hr
+
+omit [Module.Finite F V] [WellFoundedLT ι] in
+/-- Shifting the head one letter to the right preserves the rank of its rows. -/
+theorem HeadStep.rowTransition {w v : List ι} (hs : HeadStep A w v) :
+    RowTransition (Submodule.span F (Set.range A)) 1 (headMap A w) (headMap A v) := by
+  obtain ⟨a, _, T, _, _, he, hr⟩ := hs.exists_factor
+  exact ⟨A a, by rw [pow_one]; exact Submodule.subset_span ⟨a, rfl⟩, T, he, hr⟩
 
 /-- The persistent prefixes of length `h`, ordered lexicographically. -/
 abbrev PersistentHead (A : ι → End F V) (h : ℕ) :=
@@ -162,9 +196,7 @@ row transition of length one. -/
 theorem exists_head_transitions (hd : 0 < finrank F V) (hN : 0 < N)
     (hfull : Submodule.span F (Set.range A) ^ N = ⊤) :
     ∃ h : ℕ, Finite (PersistentHead A h) ∧ h ≤ Nat.card (PersistentHead A h) - 1 ∧
-      ∃ f : PersistentHead A h → PersistentHead A h, ∀ w,
-        RowTransition (Submodule.span F (Set.range A)) 1
-          (headMap A w.val) (headMap A (f w).val) := by
+      ∃ f : PersistentHead A h → PersistentHead A h, ∀ w, HeadStep A w.val (f w).val := by
   classical
   let q := N + finrank F V
   let L := {z | IsBasicWord (F := F) A z}
@@ -192,7 +224,7 @@ theorem exists_head_transitions (hd : 0 < finrank F V) (hN : 0 < N)
     obtain ⟨j, hj, hsj⟩ := exists_steady_of_ncard_heads_le hfin (by omega) hc
     exact Nat.find_min he hj hsj
   · have hstep (w : PersistentHead A h) : ∃ v : PersistentHead A h,
-        RowTransition (Submodule.span F (Set.range A)) 1 (headMap A w.val) (headMap A v.val) := by
+        HeadStep A w.val v.val := by
       obtain ⟨a, ha⟩ := IsPersistentPrefix.exists_persistent_snoc w.property.2 hN hfull
       have hw : w.val.length = h := w.property.1
       obtain ⟨b, v, hb⟩ : ∃ b v, w.val ++ [a] = [b] ++ v := by
