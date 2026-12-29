@@ -351,6 +351,97 @@ the rate is of order $(jr^2)^{1/3}$. The results leave open the best
 dimension dependence and the optimal numerical constants. They do not
 require or imply transport at these speeds by a fixed uncontrolled Hamiltonian.
 
+\section{Spatial truncation with binary controls}
+\label{sec:cylinder_program}
+
+\begin{definition}[Local input bits and a pulse program]
+    \label{def:cylinder_program}
+    \lean{ManyBody.WeakLink.LayeredGraph.Slice, ManyBody.WeakLink.LayeredGraph.Slice.ham,
+        ManyBody.WeakLink.LayeredGraph.Slice.restrict, ManyBody.WeakLink.LayeredGraph.Program,
+        ManyBody.WeakLink.LayeredGraph.addresses}
+    \leanok
+    \uses{def:cooperative_graph, def:weak_link_schedule}
+    On a layered graph locate the bits $b_i$ of an input string at sites
+    $u(i)$, allowing repeated sites. A time slice on $D$ has Hamiltonian
+    $H(b)=\sum_e H_e(b)$ satisfying the individual support, Hermiticity
+    and norm constraints. Terms on edges not contained in $D$ vanish.
+    Each $H_e$ depends on a fixed set of at most two bits located at
+    the endpoints of $e$. A program on $D$ is a finite sequence of
+    these slices for fixed nonnegative durations. Terms, bit choices
+    and durations can change from slice to slice. Restriction to $S$
+    discards each edge not contained in $S$. The addresses in $S$ are
+    $u^{-1}(S)$.
+\end{definition}
+
+\begin{theorem}[Support and dependence]
+    \label{thm:cylinder_program}
+    \lean{ManyBody.WeakLink.LayeredGraph.Slice.admissible,
+        ManyBody.WeakLink.LayeredGraph.Slice.supported, ManyBody.WeakLink.LayeredGraph.Slice.congr,
+        ManyBody.WeakLink.LayeredGraph.Program.schedule, ManyBody.WeakLink.LayeredGraph.Program.supported,
+        ManyBody.WeakLink.LayeredGraph.Program.congr, ManyBody.WeakLink.LayeredGraph.Program.single,
+        ManyBody.WeakLink.LayeredGraph.Program.trans, ManyBody.WeakLink.LayeredGraph.Program.constant,
+        ManyBody.WeakLink.LayeredGraph.Program.fill, ManyBody.WeakLink.LayeredGraph.Program.reindex,
+        ManyBody.WeakLink.LayeredGraph.card_addresses_le}
+    \leanok
+    \uses{def:cylinder_program}
+    For each input the Hamiltonians are admissible and the propagator
+    is an allowed schedule. Both are supported on $D$ and unchanged by
+    filling the exterior bits arbitrarily, for instance with zero.
+    With at most $m$ bits per site this leaves at most $m|D|$ bits.
+    A single slice is a program, programs concatenate and any known
+    schedule is a program on the full graph. Bits can be relabelled
+    or identified at the same site.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:weak_link_schedule}
+    Only internal edges contribute. Sum over those edges and use closure
+    of the regional algebra under exponentials and products. Sum the
+    cardinalities of the address fibres. Known terms use the empty set
+    of bits. A relabelling takes a term's bits to their image, of no
+    greater cardinality.
+\end{proof}
+
+\begin{definition}[Boundary estimates]
+    \label{def:cylinder_boundary}
+    \lean{ManyBody.WeakLink.LayeredGraph.BoundaryBound}
+    \leanok
+    \uses{def:cooperative_graph, def:weak_link_schedule}
+    Let $\partial S$ denote the edges meeting both $S$ and its complement.
+    For $B$ on $S$ and time $T$ a boundary estimate is a family $C_e$
+    satisfying $\|[W A W^\dagger,B]\|\leq C_e$ for every $e\in\partial S$,
+    every $A$ on $e$ of norm at most its budget and every allowed
+    schedule $W$ of duration at most $T$.
+\end{definition}
+
+\begin{theorem}[Uniform spatial truncation]
+    \label{thm:cylinder_truncate}
+    \lean{ManyBody.WeakLink.LayeredGraph.Program.truncate}
+    \leanok
+    \uses{def:cylinder_program, def:cylinder_boundary}
+    For a program $U$ of duration $T$ and any $S$, there is a program
+    $V$ on $S$ of duration $T$ such that for every $B$ supported on
+    $S$, every boundary estimate and every input $b$,
+    \begin{align*}
+        \|V(b)^\dagger B V(b)-U(b)^\dagger B U(b)\|
+        \leq T\sum_{e\in\partial S}C_e .
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:dynamics_hamiltonian_comparison, thm:cylinder_program}
+    Restrict each slice and telescope from the last slice backwards.
+    During a slice of duration $\tau$ write $K$ for the restricted
+    Hamiltonian, $H$ for the original one and $W$ for the remaining
+    restricted evolution, including the unused part of the slice.
+    Then $F=W^\dagger BW$ is supported on $S$. Consequently
+    \begin{align*}
+        [K-H,F]=\sum_{e\in\partial S}[F,H_e],
+        \qquad \|[F,H_e]\|=\|[W H_e W^\dagger,B]\|.
+    \end{align*}
+    The finite Hamiltonian comparison costs at most
+    $\tau\sum_{e\in\partial S}C_e$ for this slice. The earlier unchanged
+    pulses preserve the norm of the difference.
+\end{proof}
+
 \section{Parity from a single local measurement}
 \label{sec:cylinder_echo}
 
@@ -404,21 +495,24 @@ measure just one site.
 
 \begin{theorem}[A fixed product input reads the parity]
     \label{thm:cylinder_parity}
-    \lean{ManyBody.WeakLink.LayeredGraph.field_allowed,
-        ManyBody.WeakLink.LayeredGraph.schedule_phases,
-        ManyBody.WeakLink.LayeredGraph.schedule_echo,
+    \lean{ManyBody.WeakLink.LayeredGraph.exists_field_slice,
+        ManyBody.WeakLink.LayeredGraph.program_phases,
+        ManyBody.WeakLink.LayeredGraph.program_echo,
         ManyBody.WeakLink.LayeredGraph.Fanout.parity_echo}
     \leanok
-    \uses{def:cylinder_echo, def:weak_link_readout, def:siteconfig_product_vector}
+    \uses{def:cylinder_echo, def:weak_link_readout, def:siteconfig_product_vector,
+        def:cylinder_program}
     Assume $u$ is injective, $u(I)\subseteq S$, and every $u(i)$ has
     an incident edge of strength at least $r$. If fanout from $x$ to $S$
     takes time $t$, then for each frame there is one choice of $W$ and
     normalized product input $\phi$, independent of $m,b$, such that
-    the echo takes time $2t+m\pi/r$ and the final mean of $X_x$ is
+    the echo is a local program of duration $2t+m\pi/r$, locating
+    $b_{ji}$ at $u(i)$, and the final mean of $X_x$ is
     $\prod_{j,i}(-1)^{b_{ji}}$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:weak_link_inputs, thm:weak_link_schedule, lem:weak_link_pulse_signal}
+    \uses{lem:weak_link_inputs, thm:weak_link_schedule, lem:weak_link_pulse_signal,
+        thm:cylinder_program}
     Charge each active field to its chosen edge. Each edge pays for at
     most two terms of norm $r/2$. The fields commute and each active term
     gives $\mathrm i Z_{u(i)}$. Acting after $W$ this is equivalent to

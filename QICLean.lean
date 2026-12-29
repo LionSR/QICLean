@@ -1648,6 +1648,7 @@ public import QICLean.ManyBody.Dynamics.Interaction
 public import QICLean.ManyBody.Dynamics.InteractionOperations
 public import QICLean.ManyBody.Dynamics.LocalInteraction
 public import QICLean.ManyBody.Dynamics.LocalInteractionOperations
+public import QICLean.ManyBody.Dynamics.LocalProgram
 public import QICLean.ManyBody.Dynamics.LocalizedPath
 public import QICLean.ManyBody.Dynamics.MetricGraph
 public import QICLean.ManyBody.Dynamics.Multiscale.LengthDecay

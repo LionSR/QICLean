@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.ManyBody.Dynamics.Cylinder
+public import QICLean.ManyBody.Dynamics.LocalProgram
 
 /-!
 # Parity from a local echo
@@ -15,8 +16,8 @@ coherent broadcast and its inverse, the mean of a fixed one-site Pauli
 on a product input is exactly the sign of the parity. The construction
 charges for the entire experiment, including preparation and decoding.
 
-* `field_allowed` charges each site to an incident edge.
-* `schedule_echo` gives the resulting time under individual edge budgets.
+* `exists_field_slice` charges each site to an incident edge.
+* `program_echo` gives the resulting time under individual edge budgets.
 * `Fanout.parity_echo` proves exact readout uniformly over the number of
   windows and the string of bits.
 * `Fibre.fanout_segment` permits measurements on an interior region.
@@ -67,45 +68,58 @@ noncomputable def field (u : ι → V) (Z : QubitOp) (r : ℝ) (b : ι → Bool)
 
 /-- A site may draw from an incident edge, even when the other endpoint
 also draws from that edge. This works for any injective placement of the bits. -/
-theorem field_allowed (hu : Function.Injective u)
-    (he : ∀ i, ∃ e, u i ∈ G.pair e ∧ r ≤ G.weight e) (hr : 0 < r)
-    (f : Frame X Z) (b : ι → Bool) : G.Allowed (field u Z r b) := by
+theorem exists_field_slice (hu : Function.Injective u)
+    (he : ∀ i, ∃ e, u i ∈ G.pair e ∧ r ≤ G.weight e) (hr : 0 < r) (f : Frame X Z) :
+    ∃ H : G.Slice Q u Finset.univ, ∀ b, H.ham b = field u Z r b := by
   classical
   choose d hd using he
-  let T := Finset.univ.filter fun i ↦ b i = true
-  let U (e : E) := T.filter fun i ↦ d i = e
-  let A (i : ι) : Op := (r / 2) • placeAt (u i) Z
-  refine ⟨fun e ↦ ∑ i ∈ U e, A i, (Finset.sum_fiberwise T d A).symm, fun e ↦ ?_⟩
-  have hU (i) (hi : i ∈ U e) : u i ∈ G.pair e ∧ r ≤ G.weight e := by
+  let T (e : E) := Finset.univ.filter fun i ↦ d i = e
+  let A (b : ι → Bool) (i : ι) : Op := if b i then (r / 2) • placeAt (u i) Z else 0
+  have hT {e : E} {i} (hi : i ∈ T e) : u i ∈ G.pair e ∧ r ≤ G.weight e := by
     rw [← (Finset.mem_filter.mp hi).2]
     exact hd i
-  refine ⟨?_, ?_, ?_⟩
-  · rw [Matrix.IsHermitian, conjTranspose_sum]
-    exact Finset.sum_congr rfl fun i _ ↦
-      ((isHermitian_placeAt (X := Q) (v := u i) f.hz).smul
-        (IsSelfAdjoint.all (r / 2))).eq
-  · refine sum_mem fun i hi ↦ ?_
-    dsimp [A]
-    rw [← Complex.coe_smul]
-    exact (supportedOperators Q _).smul_mem (supportedOperators_mono
-      (Finset.singleton_subset_iff.mpr (hU i hi).1) (placeAt_mem_supportedOperators _ _)) _
-  · rcases (U e).eq_empty_or_nonempty with h|⟨i,hi⟩
-    · simpa [h] using G.nonneg e
-    have hcard : (U e).card ≤ 2 := by
-      rw [← Finset.card_image_of_injective _ hu]
-      refine (Finset.card_le_card (t := G.pair e) ?_).trans ?_
-      · exact Finset.image_subset_iff.mpr fun j hj ↦ (hU j hj).1
-      exact (Finset.card_insert_le _ _).trans (by simp)
-    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum (g := fun _ ↦ r / 2) ?_).trans ?_)
-    · intro j _
-      have hz : placeAt (X := Q) (u j) Z ∈ unitary Op := placeAt_mem_unitaryGroup f.uz
-      dsimp [A]
-      rw [norm_smul, CStarRing.norm_of_mem_unitary hz, mul_one,
-        Real.norm_of_nonneg (by positivity)]
-    rw [Finset.sum_const, nsmul_eq_mul]
-    have hc : ((U e).card : ℝ) ≤ 2 := by exact_mod_cast hcard
-    exact (mul_le_mul_of_nonneg_right hc (by positivity : 0 ≤ r / 2)).trans
-      (by linarith [(hU i hi).2])
+  have hc (e) : (T e).card ≤ 2 := by
+    rw [← Finset.card_image_of_injective _ hu]
+    refine (Finset.card_le_card (t := G.pair e) ?_).trans ?_
+    · exact Finset.image_subset_iff.mpr fun _ hj ↦ (hT hj).1
+    exact (Finset.card_insert_le _ _).trans (by simp)
+  refine ⟨⟨fun b e ↦ ∑ i ∈ T e, A b i, ?_, fun _ e hn ↦ (hn (Finset.subset_univ _)).elim,
+    ?_⟩, fun b ↦ ?_⟩
+  · intro b e
+    refine ⟨?_, ?_, ?_⟩
+    · rw [Matrix.IsHermitian, conjTranspose_sum]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      unfold A
+      split
+      · exact ((isHermitian_placeAt (X := Q) (v := u i) f.hz).smul
+          (IsSelfAdjoint.all (r / 2))).eq
+      exact conjTranspose_zero
+    · refine sum_mem fun i hi ↦ ?_
+      unfold A
+      split
+      · rw [← Complex.coe_smul]
+        exact (supportedOperators Q _).smul_mem (supportedOperators_mono
+          (Finset.singleton_subset_iff.mpr (hT hi).1) (placeAt_mem_supportedOperators _ _)) _
+      exact zero_mem _
+    · rcases (T e).eq_empty_or_nonempty with h|⟨i,hi⟩
+      · simpa [h] using G.nonneg e
+      refine (norm_sum_le _ _).trans ((Finset.sum_le_sum (g := fun _ ↦ r / 2) ?_).trans ?_)
+      · intro j _
+        have hz : placeAt (X := Q) (u j) Z ∈ unitary Op := placeAt_mem_unitaryGroup f.uz
+        unfold A
+        split
+        · rw [norm_smul, CStarRing.norm_of_mem_unitary hz, mul_one,
+            Real.norm_of_nonneg (by positivity)]
+        rw [norm_zero]
+        positivity
+      rw [Finset.sum_const, nsmul_eq_mul]
+      have hc' : ((T e).card : ℝ) ≤ 2 := by exact_mod_cast hc e
+      exact (mul_le_mul_of_nonneg_right hc' (by positivity : 0 ≤ r / 2)).trans
+        (by linarith [(hT hi).2])
+  · refine fun e ↦ ⟨T e, hc e, fun _ hi ↦ (hT hi).1, fun b b' hb ↦ ?_⟩
+    exact Finset.sum_congr rfl fun i hi ↦ by simp only [A, hb i hi]
+  rw [field, Finset.sum_filter]
+  exact Finset.sum_fiberwise Finset.univ d (A b)
 
 /-- The middle of the echo. There is one unknown bit per address in
 each of m consecutive windows of duration π/r. -/
@@ -118,16 +132,24 @@ noncomputable def phases (u : ι → V) (Z : QubitOp) (r : ℝ) :
 variable {m : ℕ}
 
 /-- These phases are attainable within the simultaneous edge budgets. -/
-theorem schedule_phases (hu : Function.Injective u)
+theorem program_phases (hu : Function.Injective u)
     (he : ∀ i, ∃ e, u i ∈ G.pair e ∧ r ≤ G.weight e) (hr : 0 < r)
-    (f : Frame X Z) (b : Fin m × ι → Bool) :
-    Schedule G.Allowed (m * (Real.pi / r)) (phases u Z r m b) := by
+    (f : Frame X Z) (m : ℕ) :
+    G.Program Q (fun i : Fin m × ι ↦ u i.2) Finset.univ (m * (Real.pi / r))
+      (phases u Z r m) := by
   induction m with
-  | zero => simpa [phases] using (Schedule.nil (P := G.Allowed (Y := Q)))
+  | zero =>
+    rw [Nat.cast_zero, zero_mul]
+    exact .nil
   | succ m ih =>
-    have ha := field_allowed hu he hr f (fun i ↦ b (0,i))
-    rw [phases, Nat.cast_succ, add_mul, one_mul, add_comm]
-    exact (Schedule.single ha ha.hermitian (by positivity)).trans (ih _)
+    obtain ⟨H,hH⟩ := exists_field_slice hu he hr f
+    let v := fun i : Fin (m + 1) × ι ↦ u i.2
+    have h₁ := (Program.single H (by positivity : 0 ≤ Real.pi / r)).reindex (v := v)
+      (fun i ↦ (0,i)) (fun _ ↦ rfl)
+    have h₂ := ih.reindex (v := v) (fun i ↦ (i.1.succ,i.2)) (fun _ ↦ rfl)
+    rw [Nat.cast_succ, add_mul, one_mul, add_comm _ (Real.pi / r)]
+    simp only [hH] at h₁
+    exact h₁.trans h₂
 
 /-- Evolve by a known schedule, apply the unknown fields and reverse the
 schedule. The only dependence on the input is through the local fields. -/
@@ -138,12 +160,16 @@ noncomputable def echo (W : Op) (u : ι → V) (Z : QubitOp) (r : ℝ)
 variable {W A B : Matrix (Config fun _ : V ↦ Fin 2) (Config fun _ : V ↦ Fin 2) ℂ}
 
 /-- Full physical cost including both preparation and decoding. -/
-theorem schedule_echo (hW : Schedule G.Allowed t W) (hu : Function.Injective u)
+theorem program_echo (hW : Schedule G.Allowed t W) (hu : Function.Injective u)
     (he : ∀ i, ∃ e, u i ∈ G.pair e ∧ r ≤ G.weight e) (hr : 0 < r)
-    (f : Frame X Z) (b : Fin m × ι → Bool) :
-    Schedule G.Allowed (2 * t + m * (Real.pi / r)) (echo W u Z r b) := by
-  rw [echo, mul_assoc, show 2 * t + m * (Real.pi / r) = t + m * (Real.pi / r) + t by ring]
-  exact (hW.trans (schedule_phases hu he hr f b)).trans (hW.adjoint fun _ hh ↦ hh.neg)
+    (f : Frame X Z) (m : ℕ) :
+    G.Program Q (fun i : Fin m × ι ↦ u i.2) Finset.univ
+      (2 * t + m * (Real.pi / r)) (echo W u Z r) := by
+  let v := fun i : Fin m × ι ↦ u i.2
+  have h := (Program.constant v hW).trans ((program_phases hu he hr f m).trans
+    (Program.constant v (hW.adjoint fun _ hh ↦ hh.neg)))
+  rw [show 2 * t + m * (Real.pi / r) = t + (m * (Real.pi / r) + t) by ring]
+  exact h
 
 private def Acts (W : Op) (x : V) (X Z : QubitOp) (A : Op) (p : ℂ) : Prop :=
   ∀ φ, Initialized x X Z φ → ∃ ψ, Initialized x X Z ψ ∧
@@ -239,9 +265,10 @@ theorem Fanout.parity_echo (h : G.Fanout x S t) (hs : ∀ i, u i ∈ S)
     (hu : Function.Injective u) (he : ∀ i, ∃ e, u i ∈ G.pair e ∧ r ≤ G.weight e)
     (hr : 0 < r) (f : Frame X Z) :
     ∃ (W : Op) (g : V → Fin 2 → ℂ), Schedule G.Allowed t W ∧
-      (∀ y, star (g y) ⬝ᵥ g y = 1) ∧ ∀ (m : ℕ) (b : Fin m × ι → Bool),
-        Schedule G.Allowed (2 * t + m * (Real.pi / r)) (echo W u Z r b) ∧
-        meanIn (placeAt x X) (echo W u Z r b *ᵥ productVector g) =
+      (∀ y, star (g y) ⬝ᵥ g y = 1) ∧ ∀ m : ℕ,
+        G.Program Q (fun i : Fin m × ι ↦ u i.2) Finset.univ
+          (2 * t + m * (Real.pi / r)) (echo W u Z r) ∧
+        ∀ b : Fin m × ι → Bool, meanIn (placeAt x X) (echo W u Z r b *ᵥ productVector g) =
           ∏ i, if b i then -1 else 1 := by
   obtain ⟨W, hW, hc⟩ := h X Z f
   have hn : -Z ∈ unitaryGroup (Fin 2) ℂ :=
@@ -253,7 +280,7 @@ theorem Fanout.parity_echo (h : G.Fanout x S t) (hs : ∀ i, u i ∈ S)
     rw [f.anti, ← mul_neg]
     exact (hi y hy).1
   have hw : Wᴴ * W = 1 := Unitary.star_mul_self_of_mem hW.unitary
-  refine ⟨W, g, hW, hg, fun m b ↦ ⟨schedule_echo hW hu he hr f b, ?_⟩⟩
+  refine ⟨W, g, hW, hg, fun m ↦ ⟨program_echo hW hu he hr f m, fun b ↦ ?_⟩⟩
   obtain ⟨ψ, _, he', hm'⟩ := Acts.phases f hr (fun i φ hφ ↦ hc φ hφ _ (hs i)) b _ hφ
   rw [echo, ← mulVec_mulVec, ← mulVec_mulVec, he', mulVec_mulVec, hw, one_mulVec, hm', hm,
     mul_one]
