@@ -186,7 +186,7 @@ theorem RowTransition.map_pow_eq_range_of_finrank
     ((finrank_postcomp_le P).trans (hcap.trans (hdim i hne)))
 
 /-- A return of length `r` on the row space of a nonzero map of rank `d` gives every
-left multiple of the map at suffix length `r * (n * d - 1)`. -/
+map into its range at suffix length `r * (n * d - 1)`. -/
 theorem RowTransition.map_pow_eq_range
     (h : RowTransition S r P P) (hr : 0 < r) (hP : P ≠ 0)
     (hN : 0 < N) (hfull : S ^ N = ⊤) :

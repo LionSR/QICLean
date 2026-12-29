@@ -65,6 +65,7 @@ The notions needed are in the library unless the entry says otherwise.
 
 | Problem | Source | Status |
 |---|---|---|
+| The largest primitivity index of a quantum channel on $D$ levels, and the largest injectivity length of a normal family of $D$-by-$D$ matrices | [Cirac, Garre-Rubio and Pérez-García, Question 2](https://arxiv.org/pdf/1903.09439) and [Shitov, Question 2](https://rxiv.org/pdf/2308.0028v1.pdf) | Open in general. For $D\ge2$ both lie in $[D^2-D+1,D^2-1]$. The lower endpoint is sharp among families whose span contains a rank-one matrix. See the [proof and examples](new-results/exact-word-length.md). |
 | The least $d$ for which a completely positive and completely copositive map on $\mathcal{M}_d$ has a square that is not entanglement breaking | arXiv:1807.01266, Conjecture 1.1 | Open; at least $4$. |
 | Undistillability of every two-qudit Werner state with non-positive partial transpose that is one-copy undistillable, for every $d\ge3$ | arXiv:quant-ph/9910026; arXiv:quant-ph/9910022 | Open. Two-copy undistillability of the whole range was announced in July 2026 (arXiv:2607.21367 and three independent manuscripts). |
 | The optimal bound on the least length at which the words of a normal family of $D\times D$ matrices span $\mathcal{M}_D$ | arXiv:quant-ph/0608197, Appendix A; arXiv:1903.09439 | The bound $D^2+2D-3$ is proved (`Kraus.wordSpan_eq_top_of_shitov_bound`). The optimum is open already for $D=2$, where it lies between $3$ and $5$, and for $D=3$, between $7$ and $12$; see the TNLean file. |

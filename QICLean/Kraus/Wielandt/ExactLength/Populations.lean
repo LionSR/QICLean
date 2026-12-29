@@ -8,7 +8,6 @@ module
 
 public import QICLean.Kraus.Wielandt.ExactLength.StrictPositivity
 public import QICLean.Kraus.Wielandt.Stochastic
-import QICLean.Channel.KrausMap.KrausMap
 import Mathlib.Algebra.Order.Algebra
 
 /-!
@@ -79,7 +78,10 @@ theorem diag_mapLM_pow_eq_stochasticFamily_of_row_support
     · simp [h]
     rw [Finset.sum_eq_single_of_mem j (Finset.mem_univ _) (fun l _ hlj ↦ ?_)]
     · rw [← Complex.mul_conj, mul_right_comm]
-    · rw [show K b i l = 0 from Classical.byContradiction fun hl ↦ hlj (hs b i l j hl h), zero_mul]
+    · have hl : K b i l = 0 := by
+        by_contra hn
+        exact hlj (hs b i l j hn h)
+      rw [hl, zero_mul]
   induction n with
   | zero => rfl
   | succ n ih =>

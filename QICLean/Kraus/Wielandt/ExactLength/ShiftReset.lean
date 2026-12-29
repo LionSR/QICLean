@@ -22,8 +22,8 @@ a trace-preserving version of the two return lengths in Yi Yu, *A Better Lower B
 for the Quantum Wielandt Inequality*, Theorem 1.2 and §3 (2026),
 DOI 10.5281/zenodo.24562446.
 
-Every word of length `d * (d + 1)` applied to the highest level always has zero sum
-of coordinates. Just one more step spans the full matrix algebra.
+Every word of length `d * (d + 1)` sends the highest level to a vector whose
+coordinates sum to zero. One more step spans the full matrix algebra.
 -/
 
 @[expose] public section

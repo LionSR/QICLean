@@ -9,9 +9,11 @@ public import QICLean.Kraus.Wielandt.ExactLength.ShiftReset
 public import QICLean.Kraus.Wielandt.ZeroErrorCapacity
 public import QICLean.Channel.Schwarz.TwoPositive
 public import QICLean.Channel.Schwarz.Basic
+public import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
 import QICLean.Channel.Schwarz.Closure
 import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
@@ -128,3 +130,21 @@ theorem exists_qubit_unital_schwarz_index_three :
       ((hi _).mp (isPositivityImproving_pow_positivityImprovingIndex ⟨_, h3⟩))
 
 end Kraus
+
+/-- A primitive quantum channel in dimension `D > 0` has primitivity index at most
+`D² - 1`. Primitivity means that some iterate sends every nonzero positive input
+to a positive definite matrix, as in Cirac, Garre-Rubio and Pérez-García,
+*Mathematical open problems in Projected Entangled Pair States*, Question 2,
+arXiv:1903.09439. -/
+theorem IsChannel.positivityImprovingIndex_le_sq_sub_one {D : ℕ} [NeZero D]
+    {E : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hE : IsChannel E)
+    (h : ∃ n : ℕ, IsPositivityImproving (E ^ n)) :
+    positivityImprovingIndex E ≤ D ^ 2 - 1 := by
+  obtain ⟨r, K, rfl, htp⟩ := hE.exists_kraus_map_eq_and_normalized
+  obtain ⟨n, hn⟩ := h
+  rw [Kraus.isPositivityImproving_mapLM_pow_iff_vectorSpreadSpan] at hn
+  have hK := Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive K htp
+    (Kraus.isIrreducibleMap_mapLM_of_vectorSpreadSpan_eq_top K hn)
+    (Kraus.isPrimitive_mapLM_of_isTP_of_vectorSpreadSpan_eq_top K htp hn)
+  exact positivityImprovingIndex_le _
+    (Kraus.isPositivityImproving_pow_of_sq_sub_one K hK le_rfl)
