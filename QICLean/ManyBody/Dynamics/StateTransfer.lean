@@ -23,16 +23,25 @@ piecewise smooth path is admissible in the same model as the lower bound.
 The transfer time is within a universal factor of the fastest possible propagation
 of a signal of fixed positive size, even allowing larger local systems.
 
+For a strip of finite width the protocol may switch rows on reliable rungs.
+A deterministic cost assigned to each possible stretch between such rungs
+bounds the time of a realizable route. The permitted edge relation records
+the individual horizontal and vertical controls throughout the evolution.
+
 ## Main results
 
+* `ManyBody.WeakLink.SwapRoute.exists_control` implements a route using only its allowed edges.
 * `ManyBody.WeakLink.exists_state_transfer` transfers the complete one-site algebra.
 * `ManyBody.WeakLink.exists_maximal_signal` attains a normalized signal of one on qubits.
 * `ManyBody.WeakLink.IsEvolution.compare_swapTime` compares all protocols to this schedule.
+* `ManyBody.WeakLink.Ladder.exists_crossing` gives a path using only the specified rungs.
+* `ManyBody.WeakLink.Ladder.crossing_signal` realizes the path as a maximal signal.
 
 ## References
 
 * C. L. Baldwin, A. Ehrenberg, A. Y. Guo and A. V. Gorshkov, *Disordered Lieb-Robinson
-  bounds in one dimension*, arXiv:2208.05509, Section IV D, footnote 13 and Appendix C.
+  bounds in one dimension*, arXiv:2208.05509, Section IV D, footnote 13, the discussion following
+  (83) and Appendix C.
 -/
 
 @[expose] public section
@@ -90,22 +99,83 @@ private theorem pulse_deriv {S : Matrix n n ℂ} (hs : S * S = 1) (j t : ℝ) :
   simp only [smul_smul, Complex.I_mul_I, neg_smul, one_smul, smul_neg]
   abel
 
-section Transfer
+/-- A route consists of finitely many swaps along allowed edges. The relation
+specifies the sites and the permitted strengths. Time includes the factor π/2. -/
+inductive SwapRoute {V : Type*} (edge : V → V → ℝ → Prop) : V → V → ℝ → Prop
+  | nil (x : V) : SwapRoute edge x x 0
+  | step {x y z : V} {T j : ℝ} (prev : SwapRoute edge x y T)
+      (allowed : edge y z j) (pos : 0 < j) :
+      SwapRoute edge x z (T + Real.pi / 2 * j⁻¹)
 
-variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
-  [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
-  {p : V → ℕ} {J : ℕ → ℝ} {T j : ℝ}
+section Routes
 
-local notation "Op" => Matrix (Config X) (Config X) ℂ
+variable {V V' : Type*} {edge : V → V → ℝ → Prop} {x y z : V} {T R : ℝ}
 
-private theorem append_pulse {U : ℝ → Op} {S : Op}
-    (hU : IsEvolution p J T U) (hT : 0 ≤ T) (h0 : U 0 = 1)
-    (hl : ∃ K, LipschitzOnWith K U (Icc 0 T))
-    (hs : S.IsHermitian) (hs' : S * S = 1) (hj : 0 < j)
-    (hb : ∀ c : ℕ, 0 < c → HasBond p c (J c) (j • S)) :
+/-- Every route has nonnegative duration. -/
+theorem SwapRoute.nonneg (h : SwapRoute edge x y T) : 0 ≤ T := by
+  induction h with
+  | nil => exact le_rfl
+  | step _ _ hp ih => positivity
+
+/-- A single swap realizes one edge of the route. -/
+theorem SwapRoute.single {j : ℝ} (h : edge x y j) (hj : 0 < j) :
+    SwapRoute edge x y (Real.pi / 2 * j⁻¹) := by
+  simpa using (SwapRoute.nil x).step h hj
+
+/-- Concatenating routes adds their durations. -/
+theorem SwapRoute.trans (h : SwapRoute edge x y T) (h' : SwapRoute edge y z R) :
+    SwapRoute edge x z (T + R) := by
+  induction h' with
+  | nil => simpa using h
+  | step _ he hp ih =>
+    rw [← add_assoc]
+    exact ih.step he hp
+
+/-- Transport a route along any map preserving its allowed edges. -/
+theorem SwapRoute.map (h : SwapRoute edge x y T) {edge' : V' → V' → ℝ → Prop} (f : V → V')
+    (hf : ∀ x y j, edge x y j → edge' (f x) (f y) j) :
+    SwapRoute edge' (f x) (f y) T := by
+  induction h with
+  | nil => exact .nil _
+  | step _ he hp ih => exact ih.step (hf _ _ _ he) hp
+
+end Routes
+
+variable {V α : Type*} [Fintype V] [DecidableEq V] [Fintype α] [DecidableEq α]
+  {p : V → ℕ} {J : ℕ → ℝ} {a b : ℕ} {edge : V → V → ℝ → Prop}
+  {x y : V} {T j : ℝ}
+
+local notation "Sites" => (fun _ : V ↦ α)
+local notation "Mat" => Matrix (Config Sites) (Config Sites) ℂ
+
+/-- A unitary starting at the identity and generated almost everywhere by a
+single allowed positive-strength swap Hamiltonian. -/
+structure SwapControl (edge : V → V → ℝ → Prop) (T : ℝ) (U : ℝ → Mat) : Prop where
+  /-- The path starts at the identity. -/
+  start : U 0 = 1
+  /-- The path is Lipschitz on the time interval. -/
+  lip : ∃ K, LipschitzOnWith K U (Icc 0 T)
+  /-- The path is unitary. -/
+  unitary : ∀ t ∈ Icc 0 T, U t ∈ _root_.unitary Mat
+  /-- At almost every time the active Hamiltonian is a permitted swap. -/
+  generator : ∀ᵐ t, t ∈ Icc 0 T → ∃ x y j, edge x y j ∧ 0 < j ∧
+    HasDerivAt U (Complex.I • ((j • sitePermOp (Equiv.swap x y)) * U t)) t
+
+omit [Fintype α] in
+private theorem swap_hermitian (x y : V) :
+    (sitePermOp (α := α) (Equiv.swap x y)).IsHermitian := by
+  change (sitePermOp _)ᴴ = _
+  rw [conjTranspose_sitePermOp, Equiv.swap_inv]
+
+private theorem SwapControl.append {U : ℝ → Mat} (hU : SwapControl edge T U) (hT : 0 ≤ T)
+    {x y : V} (hxy : edge x y j) (hj : 0 < j) :
     let t := T + Real.pi / 2 * j⁻¹
-    ∃ W : ℝ → Op, IsEvolution p J t W ∧ W 0 = 1 ∧
-      (∃ K, LipschitzOnWith K W (Icc 0 t)) ∧ W t = (Complex.I • S) * U T := by
+    ∃ W : ℝ → Mat, SwapControl edge t W ∧
+      W t = (Complex.I • sitePermOp (Equiv.swap x y)) * U T := by
+  let S := sitePermOp (α := α) (Equiv.swap x y)
+  have hs : S.IsHermitian := swap_hermitian _ _
+  have hs' : S * S = 1 := by
+    rw [sitePermOp_mul, Equiv.swap_mul_self, sitePermOp_one]
   let t := T + Real.pi / 2 * j⁻¹
   let R (r : ℝ) := pulse S j (r - T) * U T - U T
   let W (r : ℝ) := U (min r T) + R (max r T)
@@ -116,7 +186,7 @@ private theorem append_pulse {U : ℝ → Op} {S : Op}
     simp [W, R, min_eq_right hr, max_eq_left hr]
   have hW : ∃ K, LipschitzOnWith K W (Icc 0 t) := by
     have hR : ContDiff ℝ 1 R := by unfold R pulse; fun_prop
-    obtain ⟨K, hk⟩ := hl
+    obtain ⟨K, hk⟩ := hU.lip
     obtain ⟨L, hl'⟩ := hR.contDiffOn.exists_lipschitzOnWith one_ne_zero (convex_Icc T t)
       isCompact_Icc
     have hf : MapsTo (fun r : ℝ ↦ min r T) (Icc 0 t) (Icc 0 T) :=
@@ -125,11 +195,8 @@ private theorem append_pulse {U : ℝ → Op} {S : Op}
       fun _ hr ↦ ⟨le_max_right _ _, max_le hr.2 hTt⟩
     exact ⟨_, (hk.comp (LipschitzWith.id.min_const T).lipschitzOnWith hf).add
       (hl'.comp (LipschitzWith.id.max_const T).lipschitzOnWith hg)⟩
-  refine ⟨W, ?_, (hleft hT).trans h0, hW, ?_⟩
-  · obtain ⟨K, hk⟩ := hW
-    refine ⟨LipschitzOnWith.absolutelyContinuousOnInterval (K := K) ?_, ?_, ?_⟩
-    · rw [uIcc_of_le (hT.trans hTt)]
-      exact hk
+  refine ⟨W, ?_, ?_⟩
+  · refine ⟨(hleft hT).trans hU.start, hW, ?_, ?_⟩
     · intro r hr
       rcases le_total r T with h | h
       · rw [hleft h]
@@ -141,12 +208,12 @@ private theorem append_pulse {U : ℝ → Op} {S : Op}
         simp
       filter_upwards [hU.generator, hn] with r hr hn' hrt
       rcases lt_or_gt_of_ne hn' with h | h
-      · obtain ⟨H, hH, hd, hH'⟩ := hr ⟨hrt.1, h.le⟩
-        refine ⟨H, hH, ?_, hH'⟩
+      · obtain ⟨u, v, k, he, hp, hd⟩ := hr ⟨hrt.1, h.le⟩
+        refine ⟨u, v, k, he, hp, ?_⟩
         rw [hleft h.le]
         exact hd.congr_of_eventuallyEq
           ((gt_mem_nhds h).mono fun _ hu ↦ hleft (le_of_lt hu))
-      refine ⟨j • S, hs.smul (IsSelfAdjoint.all j), ?_, hb⟩
+      refine ⟨x, y, j, hxy, hj, ?_⟩
       have hd := ((pulse_deriv hs' j (r - T)).scomp r
         ((hasDerivAt_id' r).sub_const T)).mul_const (U T)
       rw [hright h.le]
@@ -156,63 +223,12 @@ private theorem append_pulse {U : ℝ → Op} {S : Op}
   · change W t = _
     rw [hright hTt, show t - T = Real.pi / 2 * j⁻¹ by unfold t; ring, pulse_end _ hj]
 
-private theorem bond_of_pair {x y : V} {i : ℕ} {S : Op}
-    (hx : p x = i) (hy : p y = i + 1) (hs : S.IsHermitian)
-    (hm : S ∈ supportedOperators X {x, y}) (hn : ‖S‖ ≤ 1) (hJ : ∀ c, 0 ≤ J c)
-    (c : ℕ) : HasBond p c (J c) (J (i + 1) • S) := by
-  let H := J (i + 1) • S
-  have hH : H ∈ supportedOperators X {x, y} := by
-    unfold H
-    rw [← Complex.coe_smul]
-    exact SMulMemClass.smul_mem _ hm
-  have hzero : ‖(0 : Op)‖ ≤ J c := by simpa using hJ c
-  have hm' (z : V) (hz : z ∈ ({x, y} : Finset V)) : p z = i ∨ p z = i + 1 := by
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-    rcases hz with rfl | rfl
-    · exact Or.inl hx
-    exact Or.inr hy
-  rcases lt_trichotomy c (i + 1) with h | rfl | h
-  · refine ⟨0, H, 0, zero_mem _, supportedOperators_mono ?_ hH, zero_mem _, zero_mem _,
-      isHermitian_zero, hzero, by simp [H]⟩
-    intro z hz
-    simp [left]
-    have := hm' z hz
-    omega
-  · refine ⟨0, 0, H, zero_mem _, zero_mem _, supportedOperators_mono ?_ hH,
-      supportedOperators_mono ?_ hH, hs.smul (IsSelfAdjoint.all _), ?_, by simp [H]⟩
-    · intro z hz
-      simp [left]
-      have := hm' z hz
-      omega
-    · intro z hz
-      simp [left]
-      have := hm' z hz
-      omega
-    rw [show H = J (i + 1) • S from rfl, norm_smul, Real.norm_of_nonneg (hJ _)]
-    exact mul_le_of_le_one_right (hJ _) hn
-  · refine ⟨H, 0, 0, supportedOperators_mono ?_ hH, zero_mem _, zero_mem _, zero_mem _,
-      isHermitian_zero, hzero, by simp [H]⟩
-    intro z hz
-    simp [left]
-    have := hm' z hz
-    omega
-
-private theorem constant_path (hJ : ∀ c, 0 ≤ J c) :
-    IsEvolution p J 0 (fun _ ↦ (1 : Op)) := by
-  refine ⟨(LipschitzWith.const _).lipschitzOnWith.absolutelyContinuousOnInterval,
-    fun _ _ ↦ one_mem _, ?_⟩
-  filter_upwards with t _
-  refine ⟨0, isHermitian_zero, by simpa using hasDerivAt_const t (1 : Op), fun c _ ↦ ?_⟩
-  exact ⟨0, 0, 0, zero_mem _, zero_mem _, zero_mem _, zero_mem _, isHermitian_zero,
-    by simpa using hJ c, by simp⟩
-
-end Transfer
-
-variable {V α : Type*} [Fintype V] [DecidableEq V] [Fintype α] [DecidableEq α]
-  {p : V → ℕ} {J : ℕ → ℝ} {a b : ℕ}
-
-local notation "Sites" => (fun _ : V ↦ α)
-local notation "Mat" => Matrix (Config Sites) (Config Sites) ℂ
+private theorem SwapControl.zero (edge : V → V → ℝ → Prop) :
+    SwapControl edge 0 (fun _ ↦ (1 : Mat)) := by
+  refine ⟨rfl, ⟨0, (LipschitzWith.const _).lipschitzOnWith⟩, fun _ _ ↦ one_mem _, ?_⟩
+  have hn : ∀ᵐ r : ℝ, r ≠ 0 := by rw [ae_iff]; simp
+  filter_upwards [hn] with r hr hrt
+  exact (hr (le_antisymm hrt.2 hrt.1)).elim
 
 private theorem swap_step (x y : V) (A : Matrix α α ℂ) (U Z : Mat)
     (hm : U * Z * Uᴴ = placeAt x A) :
@@ -233,6 +249,73 @@ private theorem swap_step (x y : V) (A : Matrix α α ℂ) (U Z : Mat)
     mul_assoc] at hs ⊢
   exact hs
 
+/-- Every route transfers all one-site observables exactly using only its allowed
+swap Hamiltonians. The edge relation need not describe a chain. -/
+theorem SwapRoute.exists_control (h : SwapRoute edge x y T) :
+    ∃ U : ℝ → Mat, SwapControl edge T U ∧
+      ∀ A : Matrix α α ℂ, evolve U (placeAt x A) T = placeAt y A := by
+  induction h with
+  | nil => exact ⟨_, SwapControl.zero _, fun A ↦ by simp [evolve]⟩
+  | step h he hp ih =>
+    obtain ⟨U, hu, ha⟩ := ih
+    obtain ⟨W, hw, hwe⟩ := hu.append h.nonneg he hp
+    refine ⟨W, hw, fun A ↦ ?_⟩
+    unfold evolve
+    rw [hwe]
+    exact swap_step _ _ _ _ _ (ha A)
+
+private theorem swap_bond (x y : V) (hJ : ∀ i, 0 ≤ J i) (hj : 0 < j)
+    (hxy : p x = p y ∨ (p y = p x + 1 ∧ j ≤ J (p y)) ∨
+      (p x = p y + 1 ∧ j ≤ J (p x))) (c : ℕ) :
+    HasBond p c (J c) (j • sitePermOp (α := α) (Equiv.swap x y)) := by
+  let S := sitePermOp (α := α) (Equiv.swap x y)
+  let H := j • S
+  have hH : H ∈ supportedOperators Sites {x, y} := by
+    unfold H
+    rw [← Complex.coe_smul]
+    refine SMulMemClass.smul_mem _ (sitePermOp_mem_supportedOperators fun z hz ↦ ?_)
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hz
+    exact Equiv.swap_apply_of_ne_of_ne hz.1 hz.2
+  have hzero : ‖(0 : Mat)‖ ≤ J c := by simpa using hJ c
+  by_cases hl : p x < c ∧ p y < c
+  · refine ⟨H, 0, 0, supportedOperators_mono ?_ hH, zero_mem _, zero_mem _, zero_mem _,
+      isHermitian_zero, hzero, by simp [H, S]⟩
+    simpa [Finset.insert_subset_iff, Finset.singleton_subset_iff, left] using hl
+  by_cases hr : c ≤ p x ∧ c ≤ p y
+  · refine ⟨0, H, 0, zero_mem _, supportedOperators_mono ?_ hH, zero_mem _, zero_mem _,
+      isHermitian_zero, hzero, by simp [H, S]⟩
+    simpa [Finset.insert_subset_iff, Finset.singleton_subset_iff, left] using hr
+  refine ⟨0, 0, H, zero_mem _, zero_mem _, supportedOperators_mono ?_ hH,
+    supportedOperators_mono ?_ hH, (swap_hermitian _ _).smul (IsSelfAdjoint.all _), ?_,
+    by simp [H, S]⟩
+  · simp [Finset.insert_subset_iff, Finset.singleton_subset_iff, left]
+    omega
+  · simp [Finset.insert_subset_iff, Finset.singleton_subset_iff, left]
+    omega
+  have hjc : j ≤ J c := by
+    rcases hxy with h | ⟨h, hj'⟩ | ⟨h, hj'⟩
+    · omega
+    · rwa [show c = p y by omega]
+    · rwa [show c = p x by omega]
+  rw [show H = j • S from rfl, norm_smul, Real.norm_of_nonneg hj.le]
+  exact le_trans (mul_le_of_le_one_right hj.le
+    (CStarRing.norm_le_one_of_mem_unitary (sitePermOp_mem_unitary _))) hjc
+
+/-- Swaps within columns and across adjacent columns give an admissible evolution
+when each horizontal strength is bounded by the prescribed capacity of its cut. -/
+theorem SwapControl.isEvolution {U : ℝ → Mat} (h : SwapControl edge T U)
+    (ht : 0 ≤ T) (hJ : ∀ i, 0 ≤ J i)
+    (hedge : ∀ x y j, edge x y j → p x = p y ∨ (p y = p x + 1 ∧ j ≤ J (p y)) ∨
+      (p x = p y + 1 ∧ j ≤ J (p x))) :
+    IsEvolution p J T U := by
+  obtain ⟨K, hk⟩ := h.lip
+  refine ⟨LipschitzOnWith.absolutelyContinuousOnInterval (K := K) ?_, h.unitary, ?_⟩
+  · rwa [uIcc_of_le ht]
+  filter_upwards [h.generator] with t ht' hmem
+  obtain ⟨u, v, k, he, hp, hd⟩ := ht' hmem
+  exact ⟨k • sitePermOp (Equiv.swap u v), (swap_hermitian _ _).smul (IsSelfAdjoint.all _),
+    hd, fun c _ ↦ swap_bond u v hJ hp (hedge _ _ _ he) c⟩
+
 /-- Time taken by successive nearest-neighbour swaps from column `a` to column `b`. -/
 noncomputable def swapTime (J : ℕ → ℝ) (a b : ℕ) : ℝ :=
   Real.pi / 2 * ∑ i ∈ Finset.Ioc a b, (J i)⁻¹
@@ -242,44 +325,31 @@ theorem swapTime_nonneg (hJ : ∀ i, 0 ≤ J i) :
     0 ≤ swapTime J a b :=
   mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ inv_nonneg.mpr (hJ _))
 
-private theorem exists_transfer_aux (v : ℕ → V) (hab : a ≤ b)
-    (hv : ∀ i ∈ Finset.Icc a b, p (v i) = i)
-    (hJ : ∀ i, 0 ≤ J i) (hj : ∀ i ∈ Finset.Ioc a b, 0 < J i) :
-    ∃ U : ℝ → Mat, IsEvolution p J (swapTime J a b) U ∧ U 0 = 1 ∧
-      (∃ K, LipschitzOnWith K U (Icc 0 (swapTime J a b))) ∧
-      ∀ A : Matrix α α ℂ, evolve U (placeAt (v a) A) (swapTime J a b) = placeAt (v b) A := by
+omit [Fintype V] [DecidableEq V] in
+/-- A sequence of adjacent allowed swaps is a route with the sum of the pulse times. -/
+theorem SwapRoute.of_steps (v : ℕ → V) (hab : a ≤ b)
+    (he : ∀ i ∈ Finset.Ico a b, edge (v i) (v (i + 1)) (J (i + 1)) ∧ 0 < J (i + 1)) :
+    SwapRoute edge (v a) (v b) (swapTime J a b) := by
   induction b, hab using Nat.le_induction with
   | base =>
     simp only [swapTime, Finset.Ioc_self, Finset.sum_empty, mul_zero]
-    exact ⟨fun _ ↦ 1, constant_path hJ, rfl, ⟨0, (LipschitzWith.const _).lipschitzOnWith⟩,
-      fun A ↦ by simp [evolve]⟩
+    exact .nil _
   | succ b hab ih =>
-    obtain ⟨U, hU, h0, hl, hm⟩ := ih
-      (fun i hi ↦ hv i (Finset.Icc_subset_Icc le_rfl (Nat.le_succ b) hi))
-      (fun i hi ↦ hj i (Finset.Ioc_subset_Ioc le_rfl (Nat.le_succ b) hi))
-    let S := sitePermOp (α := α) (Equiv.swap (v b) (v (b + 1)))
-    have hs : S.IsHermitian := by
-      change Sᴴ = S
-      rw [conjTranspose_sitePermOp, Equiv.swap_inv]
-    have hs' : S * S = 1 := by
-      rw [sitePermOp_mul, Equiv.swap_mul_self, sitePermOp_one]
-    have hsupp : S ∈ supportedOperators Sites {v b, v (b + 1)} := by
-      refine sitePermOp_mem_supportedOperators fun z hz ↦ ?_
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hz
-      exact Equiv.swap_apply_of_ne_of_ne hz.1 hz.2
-    have hb := bond_of_pair (hv b (Finset.mem_Icc.mpr ⟨hab, Nat.le_succ _⟩))
-      (hv (b + 1) (Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩)) hs hsupp
-      (CStarRing.norm_le_one_of_mem_unitary (sitePermOp_mem_unitary _)) hJ
-    obtain ⟨W, hw, h0', hl', he⟩ := append_pulse hU (swapTime_nonneg hJ) h0 hl hs hs'
-      (hj _ (Finset.mem_Ioc.mpr ⟨by omega, le_rfl⟩)) (fun c _ ↦ hb c)
-    have ht : swapTime J a (b + 1) = swapTime J a b + Real.pi / 2 * (J (b + 1))⁻¹ := by
-      unfold swapTime
-      rw [Finset.sum_Ioc_succ_top hab, mul_add]
-    rw [ht]
-    refine ⟨W, hw, h0', hl', fun A ↦ ?_⟩
-    unfold evolve
-    rw [he]
-    exact swap_step _ _ _ _ _ (hm A)
+    have h := ih (fun i hi ↦ he i (Finset.Ico_subset_Ico le_rfl (Nat.le_succ b) hi))
+    obtain ⟨he', hp⟩ := he b (Finset.mem_Ico.mpr ⟨hab, Nat.lt_succ_self _⟩)
+    rw [swapTime, Finset.sum_Ioc_succ_top hab, mul_add]
+    exact h.step he' hp
+
+omit [Fintype V] [DecidableEq V] in
+private theorem route_of_columns (v : ℕ → V) (hab : a ≤ b)
+    (hv : ∀ i ∈ Finset.Icc a b, p (v i) = i) (hj : ∀ i ∈ Finset.Ioc a b, 0 < J i) :
+    SwapRoute (fun x y j ↦ p y = p x + 1 ∧ j = J (p y)) (v a) (v b) (swapTime J a b) := by
+  refine SwapRoute.of_steps v hab fun i hi ↦ ?_
+  obtain ⟨hai, hib⟩ := Finset.mem_Ico.mp hi
+  refine ⟨?_, hj _ (Finset.mem_Ioc.mpr ⟨by omega, by omega⟩)⟩
+  rw [hv i (Finset.mem_Icc.mpr ⟨hai, hib.le⟩),
+    hv (i + 1) (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)]
+  exact ⟨rfl, rfl⟩
 
 /-- Exact transfer of the full one-site algebra by a single admissible evolution.
 Only intervening bonds must have strictly positive strengths. -/
@@ -288,8 +358,9 @@ theorem exists_state_transfer (v : ℕ → V) (hab : a ≤ b)
     (hJ : ∀ i, 0 ≤ J i) (hj : ∀ i ∈ Finset.Ioc a b, 0 < J i) :
     ∃ U : ℝ → Mat, IsEvolution p J (swapTime J a b) U ∧ U 0 = 1 ∧
       ∀ A : Matrix α α ℂ, evolve U (placeAt (v a) A) (swapTime J a b) = placeAt (v b) A := by
-  obtain ⟨U, hU, h0, _, he⟩ := exists_transfer_aux (α := α) v hab hv hJ hj
-  exact ⟨U, hU, h0, he⟩
+  obtain ⟨U, hU, he⟩ := (route_of_columns v hab hv hj).exists_control (α := α)
+  exact ⟨U, hU.isEvolution (swapTime_nonneg hJ) hJ
+    (fun _ _ _ h ↦ Or.inr (Or.inl ⟨h.1, h.2.le⟩)), hU.start, he⟩
 
 private theorem anticommuting_paulis :
     ∃ A B : Matrix (Fin 2) (Fin 2) ℂ, A ∈ unitaryGroup (Fin 2) ℂ ∧
@@ -302,6 +373,24 @@ private theorem anticommuting_paulis :
 local notation "Qubit" => (fun _ : V ↦ Fin 2)
 local notation "QMat" => Matrix (Config Qubit) (Config Qubit) ℂ
 
+/-- Any allowed route produces a commutator of norm two from norm-one observables
+at its endpoints, on a qubit at each site. -/
+theorem SwapRoute.exists_maximal_signal (h : SwapRoute edge x y T) :
+    ∃ (U : ℝ → QMat) (A B : QMat), SwapControl edge T U ∧
+      A ∈ supportedOperators Qubit {x} ∧ B ∈ supportedOperators Qubit {y} ∧
+      ‖A‖ = 1 ∧ ‖B‖ = 1 ∧ ‖evolve U A T * B - B * evolve U A T‖ = 2 := by
+  obtain ⟨U, hU, hu⟩ := h.exists_control (α := Fin 2)
+  obtain ⟨A, B, hA, hB, hab'⟩ := anticommuting_paulis
+  have hp (z : V) {P : Matrix (Fin 2) (Fin 2) ℂ} (hh : P ∈ unitaryGroup (Fin 2) ℂ) :
+      placeAt (X := Qubit) z P ∈ unitary QMat :=
+    placeAt_mem_unitaryGroup hh
+  refine ⟨U, placeAt x A, placeAt y B, hU,
+    placeAt_mem_supportedOperators _ _, placeAt_mem_supportedOperators _ _,
+    CStarRing.norm_of_mem_unitary (hp _ hA), CStarRing.norm_of_mem_unitary (hp _ hB), ?_⟩
+  rw [hu A, ← placeAt_mul, ← placeAt_mul, hab', placeAt_neg, sub_neg_eq_add, ← two_smul ℝ,
+    norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2),
+    CStarRing.norm_of_mem_unitary (hp _ (mul_mem hA hB)), mul_one]
+
 /-- The swap protocol saturates the trivial bound on a commutator between the
 endpoints. The witness needs only qubits and works for every assignment of bond strengths. -/
 theorem exists_maximal_signal (v : ℕ → V) (hab : a ≤ b)
@@ -311,17 +400,9 @@ theorem exists_maximal_signal (v : ℕ → V) (hab : a ≤ b)
       A ∈ supportedOperators Qubit {v a} ∧ B ∈ supportedOperators Qubit {v b} ∧
       ‖A‖ = 1 ∧ ‖B‖ = 1 ∧
       ‖evolve U A (swapTime J a b) * B - B * evolve U A (swapTime J a b)‖ = 2 := by
-  obtain ⟨U, hU, h0, hu⟩ := exists_state_transfer (α := Fin 2) v hab hv hJ hj
-  obtain ⟨A, B, hA, hB, hab'⟩ := anticommuting_paulis
-  have hp (x : V) {P : Matrix (Fin 2) (Fin 2) ℂ} (hh : P ∈ unitaryGroup (Fin 2) ℂ) :
-      placeAt (X := Qubit) x P ∈ unitary QMat :=
-    placeAt_mem_unitaryGroup hh
-  refine ⟨U, placeAt (v a) A, placeAt (v b) B, hU, h0,
-    placeAt_mem_supportedOperators _ _, placeAt_mem_supportedOperators _ _,
-    CStarRing.norm_of_mem_unitary (hp _ hA), CStarRing.norm_of_mem_unitary (hp _ hB), ?_⟩
-  rw [hu A, ← placeAt_mul, ← placeAt_mul, hab', placeAt_neg, sub_neg_eq_add, ← two_smul ℝ,
-    norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2),
-    CStarRing.norm_of_mem_unitary (hp _ (mul_mem hA hB)), mul_one]
+  obtain ⟨U, A, B, hU, hs⟩ := (route_of_columns v hab hv hj).exists_maximal_signal
+  exact ⟨U, A, B, hU.isEvolution (swapTime_nonneg hJ) hJ
+    (fun _ _ _ h ↦ Or.inr (Or.inl ⟨h.1, h.2.le⟩)), hU.start, hs⟩
 
 /-- Any evolution with a normalized signal of size at least σ takes time at least
 σ times the sequential swap time divided by the universal factor 8πe.
@@ -353,5 +434,250 @@ theorem IsEvolution.compare_swapTime {X : V → Type*}
     _ = Real.pi / 2 * (σ * S) := by unfold swapTime S; ring
     _ ≤ _ := (mul_le_mul_of_nonneg_left hσ (by positivity : (0 : ℝ) ≤ Real.pi / 2)).trans_eq
       (by ring)
+
+namespace Ladder
+
+variable {ι V' : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+  {H : ℕ → ι → ℝ} {v : ℕ → ι → V'} {E : V' → V' → ℝ → Prop}
+  {n i k : ℕ}
+
+/-- A cost bound for crossing k horizontal bonds in a single row. The sum runs
+over choices of one bond in each row, with no requirement that their columns coincide. -/
+noncomputable def blockCost (H : ℕ → ι → ℝ) (k : ℕ) : ℝ :=
+  Real.pi / 2 * k * Fintype.card ι *
+    ∑ f : ι → Fin k, (∑ l, H (f l) l)⁻¹
+
+private theorem exists_row (hH : ∀ i l, 0 < H i l) (hk : 0 < k) :
+    ∃ l : ι, Real.pi / 2 * (∑ z : Fin k, (H z l)⁻¹) ≤ blockCost H k := by
+  classical
+  have : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
+  have hm (l : ι) : ∃ z : Fin k, ∀ y : Fin k, H z l ≤ H y l := by
+    obtain ⟨z, _, hz⟩ := Finset.exists_min_image Finset.univ
+      (fun z : Fin k ↦ H z l) Finset.univ_nonempty
+    exact ⟨z, fun y ↦ hz y (Finset.mem_univ _)⟩
+  choose f hf using hm
+  obtain ⟨l, _, hl⟩ := Finset.exists_max_image Finset.univ
+    (fun l ↦ H (f l) l) Finset.univ_nonempty
+  let D := ∑ a, H (f a) a
+  have hd : 0 < D := Finset.sum_pos (fun a _ ↦ hH _ _) Finset.univ_nonempty
+  have hd' : D ≤ Fintype.card ι * H (f l) l := by
+    simpa using Finset.sum_le_sum (fun a ha ↦ hl a ha)
+  have hz (z : Fin k) : (H z l)⁻¹ ≤ Fintype.card ι * D⁻¹ := by
+    rw [← div_eq_mul_inv, le_div_iff₀ hd, inv_mul_le_iff₀ (hH _ _), mul_comm (H z l)]
+    exact hd'.trans (mul_le_mul_of_nonneg_left (hf l z) (by positivity))
+  have hs := Finset.sum_le_sum (s := Finset.univ) (fun z _ ↦ hz z)
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hs
+  refine ⟨l, (mul_le_mul_of_nonneg_left hs (by positivity : 0 ≤ Real.pi / 2)).trans ?_⟩
+  unfold blockCost
+  rw [← mul_assoc, ← mul_assoc]
+  refine mul_le_mul_of_nonneg_left (Finset.single_le_sum (f := fun g : ι → Fin k ↦
+    (∑ a, H (g a) a)⁻¹) ?_ (Finset.mem_univ f)) (by positivity)
+  exact fun g _ ↦ inv_nonneg.mpr (Finset.sum_nonneg fun a _ ↦ (hH _ _).le)
+
+/-- A rung permits switching if any two rows can be joined through allowed swaps
+within the stated time. Only rungs at which a change of row is made need this property. -/
+def CanSwitch (edge : V' → V' → ℝ → Prop) (w : ι → V') (C : ℝ) : Prop :=
+  ∀ l m : ι, ∃ t : ℝ, SwapRoute edge (w l) (w m) t ∧ t ≤ C
+
+omit [Fintype ι] [DecidableEq ι] [Nonempty ι] in
+private theorem straight (hH : ∀ a l, 0 < H a l)
+    (he : ∀ a < n, ∀ l, E (v a l) (v (a + 1) l) (H a l))
+    (hk : i + k ≤ n) (l : ι) :
+    SwapRoute E (v i l) (v (i + k) l) (Real.pi / 2 * ∑ z : Fin k, (H (i + z.val) l)⁻¹) := by
+  rw [Fin.sum_univ_eq_sum_range (fun z ↦ (H (i + z) l)⁻¹)]
+  induction k with
+  | zero =>
+    simp only [Nat.add_zero, Finset.range_zero, Finset.sum_empty, mul_zero]
+    exact .nil _
+  | succ k ih =>
+    rw [Finset.sum_range_succ, mul_add, ← Nat.add_assoc]
+    exact (ih (by omega)).step (he _ (by omega) l) (hH _ _)
+
+variable {G : ℕ → Prop} {C : ℝ} {B : ℕ → ℝ}
+
+private theorem cross_from (hH : ∀ a l, 0 < H a l)
+    (he : ∀ a < n, ∀ l, E (v a l) (v (a + 1) l) (H a l))
+    (hc : 0 ≤ C) (hv : ∀ i < n, G i → CanSwitch E (v i) C)
+    (hB : ∀ i, 0 ≤ B i)
+    (hgap : ∀ i k, 0 < k → (∀ r < k - 1, ¬ G (i + r + 1)) →
+      blockCost (fun r ↦ H (i + r)) k ≤ B i)
+    (hi : i < n) :
+    ∃ (l m : ι) (t : ℝ), SwapRoute E (v i l) (v n m) t ∧
+      t ≤ ∑ r ∈ Finset.Ico i n, (B r + C) := by
+  classical
+  induction hn : n - i using Nat.strong_induction_on generalizing i with
+  | ind w ih =>
+    let F := (Finset.Ioc i n).filter (fun z ↦ z = n ∨ G z)
+    have hF : F.Nonempty :=
+      ⟨n, Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨hi, le_rfl⟩, Or.inl rfl⟩⟩
+    let j := F.min' hF
+    obtain ⟨hij, hj⟩ := Finset.mem_filter.mp (F.min'_mem hF)
+    obtain ⟨hi', hn'⟩ := Finset.mem_Ioc.mp hij
+    change i < j at hi'
+    change j ≤ n at hn'
+    change j = n ∨ G j at hj
+    have hk : 0 < j - i := by omega
+    have hg (r : ℕ) (hr : r < j - i - 1) : ¬ G (i + r + 1) := by
+      intro hg'
+      have hmem : i + r + 1 ∈ F :=
+        Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨by omega, by omega⟩, Or.inr hg'⟩
+      have : j ≤ i + r + 1 := F.min'_le _ hmem
+      omega
+    obtain ⟨l, hl⟩ := exists_row (H := fun r ↦ H (i + r)) (fun r l ↦ hH _ _) hk
+    let t := Real.pi / 2 * ∑ z : Fin (j - i), (H (i + z.val) l)⁻¹
+    have ht : t ≤ B i := hl.trans (hgap _ _ hk hg)
+    have hr : SwapRoute E (v i l) (v j l) t := by
+      have h := straight hH he (i := i) (k := j - i) (by omega) l
+      rw [Nat.add_sub_of_le hi'.le] at h
+      exact h
+    have hcost : t + C ≤ ∑ r ∈ Finset.Ico i j, (B r + C) :=
+      (add_le_add_left ht C).trans
+        (Finset.single_le_sum (f := fun r ↦ B r + C) (fun r _ ↦ add_nonneg (hB r) hc)
+          (Finset.mem_Ico.mpr ⟨le_rfl, hi'⟩))
+    rcases hn'.eq_or_lt with h | h
+    · rw [h] at hr hcost
+      exact ⟨l, l, t, hr, (le_add_of_nonneg_right hc).trans hcost⟩
+    obtain ⟨u, m, t', hr', ht'⟩ := ih (n - j) (by omega) (i := j) h rfl
+    obtain ⟨s, hs, hs'⟩ := hv j h (hj.resolve_left h.ne) l u
+    refine ⟨l, m, t + s + t', (hr.trans hs).trans hr', ?_⟩
+    rw [← Finset.sum_Ico_consecutive _ hi'.le hn']
+    exact add_le_add ((add_le_add_right hs' t).trans hcost) ht'
+
+/-- Cross the strip using one row until a reliable rung is reached. A nonnegative
+cost assigned at each starting column need only cover stretches with no intermediate
+reliable rung. Every crossing is an actual sequence of edge swaps. -/
+theorem exists_route (hH : ∀ a l, 0 < H a l)
+    (he : ∀ a < n, ∀ l, E (v a l) (v (a + 1) l) (H a l))
+    (hc : 0 ≤ C) (hv : ∀ i < n, G i → CanSwitch E (v i) C)
+    (hB : ∀ i, 0 ≤ B i)
+    (hgap : ∀ i k, 0 < k → (∀ r < k - 1, ¬ G (i + r + 1)) →
+      blockCost (fun r ↦ H (i + r)) k ≤ B i) :
+    ∃ (l m : ι) (t : ℝ), SwapRoute E (v 0 l) (v n m) t ∧
+      t ≤ (∑ r ∈ Finset.range n, B r) + n * C := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · let l := Classical.arbitrary ι
+    exact ⟨l, l, 0, .nil _, by simp⟩
+  obtain ⟨l, m, t, h, ht⟩ := cross_from hH he hc hv hB hgap hn
+  have h0 : Finset.Ico 0 n = Finset.range n := by ext; simp
+  rw [h0, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul] at ht
+  exact ⟨l, m, t, h, ht⟩
+
+/-- A rung with adjacent bidirectional couplings of strength at least δ allows
+all changes of row. Weak or missing edges on other rungs are unrestricted. -/
+theorem CanSwitch.of_adjacent {m : ℕ} (w : Fin (m + 1) → V') {δ : ℝ} (hδ : 0 < δ)
+    (hedge : ∀ l : Fin m, ∃ j : ℝ, δ ≤ j ∧ E (w l.castSucc) (w l.succ) j ∧
+      E (w l.succ) (w l.castSucc) j) :
+    CanSwitch E w (m * (Real.pi / 2 * δ⁻¹)) := by
+  let D := Real.pi / 2 * δ⁻¹
+  have hD : 0 ≤ D := by unfold D; positivity
+  have h (b : Fin (m + 1)) : ∀ a : Fin (m + 1), a ≤ b → ∃ t : ℝ,
+      SwapRoute E (w a) (w b) t ∧ SwapRoute E (w b) (w a) t ∧ t ≤ (b.val - a.val : ℝ) * D := by
+    induction b using Fin.induction with
+    | zero =>
+      intro a ha
+      have : a = 0 := le_antisymm ha (Fin.zero_le _)
+      subst a
+      exact ⟨0, .nil _, .nil _, by simp⟩
+    | succ l ih =>
+      intro a ha
+      rcases ha.eq_or_lt with rfl | h
+      · exact ⟨0, .nil _, .nil _, by simp⟩
+      obtain ⟨t, hab, hba, ht⟩ := ih a (show a ≤ l.castSucc from Nat.le_of_lt_succ h)
+      obtain ⟨j, hj, hf, hr⟩ := hedge l
+      have hp := hδ.trans_le hj
+      refine ⟨t + Real.pi / 2 * j⁻¹, hab.step hf hp, ?_, ?_⟩
+      · rw [add_comm]
+        exact (SwapRoute.single hr hp).trans hba
+      have hval : Real.pi / 2 * j⁻¹ ≤ D :=
+        mul_le_mul_of_nonneg_left (inv_anti₀ hδ hj) (by positivity)
+      refine (add_le_add ht hval).trans_eq ?_
+      simp only [Fin.val_succ, Fin.val_castSucc, Nat.cast_add, Nat.cast_one]
+      ring
+  have hbound (a b : Fin (m + 1)) : (b.val - a.val : ℝ) * D ≤ m * D := by
+    have hb : b.val ≤ m := by omega
+    exact mul_le_mul_of_nonneg_right ((sub_le_self _ (by positivity)).trans
+      (by exact_mod_cast hb)) hD
+  intro a b
+  rcases le_total a b with h' | h'
+  · obtain ⟨t, hab, _, ht⟩ := h b a h'
+    exact ⟨t, hab, ht.trans (hbound _ _)⟩
+  obtain ⟨t, _, hab, ht⟩ := h a b h'
+  exact ⟨t, hab, ht.trans (hbound _ _)⟩
+
+/-- Allowed edges of a finite ladder. A horizontal step goes from column i to
+column i+1 in one row and uses the strength indexed by i+1. The relation R
+specifies the vertical moves available at each column. -/
+def Edge (H : ℕ → ι → ℝ) (R : ℕ → ι → ι → ℝ → Prop)
+    (x y : Fin (n + 1) × ι) (j : ℝ) : Prop :=
+  (x.1 = y.1 ∧ R x.1.val x.2 y.2 j) ∨
+  (y.1.val = x.1.val + 1 ∧ x.2 = y.2 ∧ j = H y.1.val y.2)
+
+variable {R : ℕ → ι → ι → ℝ → Prop}
+
+/-- A route between the endpoint columns of a finite ladder. -/
+theorem exists_crossing (n : ℕ) (hH : ∀ i l, 0 < H i l)
+    (hc : 0 ≤ C) (hv : ∀ i, G i → CanSwitch (R i) id C)
+    (hB : ∀ i, 0 ≤ B i)
+    (hgap : ∀ i k, 0 < k → (∀ r < k - 1, ¬ G (i + r + 1)) →
+      blockCost (fun r ↦ H (i + r + 1)) k ≤ B i) :
+    ∃ (l m : ι) (t : ℝ), SwapRoute (Edge H R) (0, l) (Fin.last n, m) t ∧
+      t ≤ (∑ r ∈ Finset.range n, B r) + n * C := by
+  let w (i : ℕ) (l : ι) : Fin (n + 1) × ι := (⟨min i n, by omega⟩, l)
+  have hw (i : ℕ) (hi : i < n) (l : ι) :
+      Edge H R (w i l) (w (i + 1) l) (H (i + 1) l) := by
+    right
+    simp [w, min_eq_left hi.le, hi]
+  have hs (i : ℕ) (hi : i < n) (hg : G i) : CanSwitch (Edge H R) (w i) C := by
+    intro l m
+    obtain ⟨t, ht, ht'⟩ := hv i hg l m
+    refine ⟨t, ht.map (w i) (fun u v j he ↦ Or.inl ⟨rfl, ?_⟩), ht'⟩
+    simpa [w, min_eq_left hi.le] using he
+  obtain ⟨l, m, t, ht, hc'⟩ := exists_route (H := fun i ↦ H (i + 1))
+    (fun _ _ ↦ hH _ _) hw hc hs hB hgap
+  have h0 : w 0 l = (0, l) := by simp [w]
+  have hn : w n m = (Fin.last n, m) := by
+    refine Prod.ext (Fin.ext ?_) rfl
+    exact min_self n
+  rw [h0, hn] at ht
+  exact ⟨l, m, t, ht, hc'⟩
+
+omit [Nonempty ι] in
+/-- A schedule respecting the individual edges of the ladder is admissible for
+the chain of columns with the sum of the horizontal strengths at each cut. -/
+theorem isEvolution {T : ℝ}
+    {U : ℝ → Matrix (Config (fun _ : Fin (n + 1) × ι ↦ α))
+      (Config (fun _ : Fin (n + 1) × ι ↦ α)) ℂ}
+    (hH : ∀ i l, 0 < H i l) (ht : 0 ≤ T)
+    (hU : SwapControl (Edge H R) T U) :
+    IsEvolution (fun x ↦ x.1.val) (fun i ↦ ∑ l, H i l) T U := by
+  apply hU.isEvolution ht (fun i ↦ Finset.sum_nonneg fun l _ ↦ (hH i l).le)
+  intro x y j he
+  rcases he with ⟨h, _⟩ | ⟨h, _, rfl⟩
+  · exact Or.inl (congrArg Fin.val h)
+  exact Or.inr (Or.inl ⟨h, Finset.single_le_sum (f := fun l ↦ H y.1.val l)
+    (fun l _ ↦ (hH _ l).le) (Finset.mem_univ _)⟩)
+
+local notation "Qubits" => (fun _ : Fin (n + 1) × ι ↦ Fin 2)
+local notation "Op" => Matrix (Config Qubits) (Config Qubits) ℂ
+
+omit [Nonempty ι] in
+/-- Each crossing gives a maximal commutator between the endpoint columns with
+the same edge restrictions. The estimate is in the operator norm. -/
+theorem crossing_signal {T : ℝ} {l m : ι} (hH : ∀ i l, 0 < H i l)
+    (h : SwapRoute (Edge H R) (0, l) (Fin.last n, m) T) :
+    ∃ (U : ℝ → Op) (A B : Op), SwapControl (Edge H R) T U ∧
+      IsEvolution (fun x ↦ x.1.val) (fun i ↦ ∑ l, H i l) T U ∧
+      A ∈ supportedOperators Qubits (left (fun x ↦ x.1.val) 1) ∧
+      B ∈ supportedOperators Qubits (left (fun x ↦ x.1.val) n)ᶜ ∧
+      ‖A‖ = 1 ∧ ‖B‖ = 1 ∧ ‖evolve U A T * B - B * evolve U A T‖ = 2 := by
+  obtain ⟨U, A, B, hU, hA, hB, hs⟩ := h.exists_maximal_signal
+  refine ⟨U, A, B, hU, isEvolution hH h.nonneg hU, supportedOperators_mono ?_ hA,
+    supportedOperators_mono ?_ hB, hs⟩
+  · rw [Finset.singleton_subset_iff]
+    simp [left]
+  · rw [Finset.singleton_subset_iff]
+    simp [left]
+
+end Ladder
 
 end ManyBody.WeakLink
