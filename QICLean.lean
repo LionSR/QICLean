@@ -1234,8 +1234,10 @@ public import QICLean.Circuit.Model.BellHashing
 public import QICLean.Circuit.Model.BipartiteCircuit
 public import QICLean.Circuit.Model.BipartiteRateTransfer
 public import QICLean.Circuit.Model.Bridge
+public import QICLean.Circuit.Model.Carrier
 public import QICLean.Circuit.Model.Channel
 public import QICLean.Circuit.Model.CleanWorkspace
+public import QICLean.Circuit.Model.CoherentRoute
 public import QICLean.Circuit.Model.Conversion
 public import QICLean.Circuit.Model.Distillation
 public import QICLean.Circuit.Model.DistillationNonadditivity

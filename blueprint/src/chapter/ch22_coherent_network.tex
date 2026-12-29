@@ -123,3 +123,126 @@ outcome probabilities for all these choices.
     the inner product of columns of $V_o$. Injectivity of $f$
     yields $U_o^*U_o=I$.
 \end{proof}
+
+\begin{definition}[Local sector controls]
+    \label{def:coherent_schedule}
+    \lean{QuantumCircuit.Coherent.Shape, QuantumCircuit.Coherent.Price,
+        QuantumCircuit.Coherent.Bill, QuantumCircuit.Coherent.Layout,
+        QuantumCircuit.Coherent.slot, QuantumCircuit.Coherent.pay,
+        QuantumCircuit.Coherent.Same, QuantumCircuit.Coherent.Visible,
+        QuantumCircuit.Coherent.Visible.one, QuantumCircuit.Coherent.Visible.mul,
+        QuantumCircuit.Coherent.Visible.single, QuantumCircuit.Coherent.Visible.terminal,
+        QuantumCircuit.Coherent.Visible.endpoint, QuantumCircuit.Coherent.forward,
+        QuantumCircuit.Coherent.reverse, QuantumCircuit.Coherent.exchange,
+        QuantumCircuit.Coherent.Walk, QuantumCircuit.Coherent.Walk.visible,
+        QuantumCircuit.Coherent.Program, QuantumCircuit.Coherent.Program.visible,
+        QuantumCircuit.Coherent.Runs, QuantumCircuit.Coherent.Runs.one,
+        QuantumCircuit.Coherent.Runs.parallel, QuantumCircuit.Coherent.Runs.seq,
+        QuantumCircuit.Coherent.Runs.prod}
+    \uses{thm:coherent_wire}
+    \leanok
+    Each edge has a flag in $\{0,1\}$ determined by the sector $z$.
+    Its endpoints have coherent copies of this flag. The source and
+    sink have the full sector. All local dimensions are functions of
+    the locally available flags. Two consecutive or parallel uses of
+    an edge multiply the required dimensions separately for each flag.
+    A schedule may retain data, send a register on an edge, or use a
+    closed walk as in Theorem~\ref{thm:coherent_wire}. Each step of
+    the walk is a forward transmission, a backward transmission
+    replaced by an exchange for flag zero, or an unconditional
+    exchange. At an exchange the present register is a local output
+    and the next register a local input. No message is sent.
+\end{definition}
+
+\begin{lemma}[Constant registers]
+    \label{lem:coherent_constants}
+    \lean{QuantumCircuit.Coherent.cutSlot, QuantumCircuit.Coherent.constantPrice,
+        QuantumCircuit.Coherent.start, QuantumCircuit.Coherent.finish,
+        QuantumCircuit.Coherent.constants}
+    \uses{def:coherent_schedule, lem:coherent_circulation}
+    \leanok
+    Suppose $p_e,q_e$ balance a constant input of size $m$ at $s$
+    with a constant output of size $m$ at $t$. On each edge with
+    flag zero supply an extra input of size $q_e$ at its tail and
+    require an extra output of the same size at its head. A single
+    schedule fulfils all these requirements with edge costs $p_e$
+    at flag zero and $p_eq_e$ at flag one.
+\end{lemma}
+\begin{proof}
+    \uses{lem:coherent_circulation, thm:coherent_wire}
+    \leanok
+    Use forward registers $p_e$ unconditionally and backward
+    registers $q_e$ only for flag one. Replace an omitted backward
+    transmission by an exchange. Close the constant flow by an
+    unconditional exchange from $t$ to $s$, which supplies the
+    original pair of data slots. Apply
+    Lemma~\ref{lem:coherent_circulation}, keeping track of both the
+    external slots and the edge costs in the labels. Use a single
+    Bell measurement for each closed prime wire.
+\end{proof}
+
+\begin{lemma}[Carrier registers]
+    \label{lem:coherent_carrier}
+    \lean{QuantumCircuit.Coherent.Around, QuantumCircuit.Coherent.Around.run,
+        QuantumCircuit.Coherent.Around.insert, QuantumCircuit.Coherent.Around.parallel,
+        QuantumCircuit.Coherent.Around.prod, QuantumCircuit.Coherent.letter,
+        QuantumCircuit.Coherent.send_path, QuantumCircuit.Coherent.around_path,
+        QuantumCircuit.Coherent.Sector, QuantumCircuit.Coherent.layout,
+        QuantumCircuit.Coherent.flag_on, QuantumCircuit.Coherent.payload,
+        QuantumCircuit.Coherent.total_payload, QuantumCircuit.Coherent.around}
+    \uses{def:coherent_schedule, lem:coherent_strands,
+        lem:dimension_multiplier_split}
+    \leanok
+    Let $z$ give one bit per path and take the flag of each edge
+    on the path to be this bit. Give unused edges flag one. The
+    input consists of a register of size $m$ and one letter
+    $K\oplus R$ per path. Assume $\prod_e q_e\mid K$.
+    There are schedules before and after the constant registers
+    of Lemma~\ref{lem:coherent_constants} which supply and collect
+    exactly the extra slots there. Their combined costs on each
+    active edge are $K/q_e$ at flag zero and $R$ at flag one.
+    Unused edges have cost one. The full dimension is $m(K+R)^c$
+    for $c$ paths.
+\end{lemma}
+\begin{proof}
+    \uses{lem:coherent_strands}
+    \leanok
+    On a path with flag zero set aside one distinct factor of size
+    $q_e$ per edge. Send that factor to the tail of $e$ along the
+    preceding edges before the constant operation. Take the returned
+    factor at the head and send it along the following edges
+    afterwards. Each factor crosses every edge of its path except
+    its own. Send the remaining factor all the way to $t$. The
+    other summand, of size $R$, only traverses the path.
+    Multiply the costs along each trail and combine the edge-disjoint
+    trails. Summing the sector dimensions is the distributive law.
+\end{proof}
+
+\begin{theorem}[Coherent schedule at the full cut]
+    \label{thm:coherent_schedule}
+    \lean{QuantumCircuit.Coherent.spent, QuantumCircuit.Coherent.spent_le,
+        QuantumCircuit.Coherent.Routing, QuantumCircuit.Coherent.routing,
+        QuantumCircuit.Coherent.eventually_routing}
+    \uses{lem:dimension_multiplier, lem:dimension_multiplier_split,
+        lem:coherent_constants, lem:coherent_carrier,
+        cor:dimension_multiplier_encoded}
+    \leanok
+    For every sufficiently large integer $k$, the entire minimum
+    cut of $(G,kd)$ admits a schedule of
+    Definition~\ref{def:coherent_schedule}. The dimension charged on
+    an active edge is the sum of its two conditional costs. On an
+    inactive edge only the cost for flag one is charged.
+\end{theorem}
+\begin{proof}
+    \uses{lem:dimension_multiplier, lem:dimension_multiplier_split,
+        lem:coherent_constants, lem:coherent_carrier}
+    \leanok
+    Write the eventual minimum cut as $mk^c$. Split the flow into
+    the $c$ paths and the constant registers. Take the partition
+    $k=K+R$ of Lemma~\ref{lem:dimension_multiplier_split}, retaining
+    the divisibility by the product of all denominators.
+    Compose the three schedules of
+    Lemmas~\ref{lem:coherent_constants} and~\ref{lem:coherent_carrier}.
+    Each active edge costs $p_e(K/q_e+Rq_e)\le kd_e$ and each
+    inactive edge costs $p_eq_e\le kd_e$.
+\end{proof}

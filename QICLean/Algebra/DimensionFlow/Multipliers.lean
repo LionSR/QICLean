@@ -68,11 +68,12 @@ private theorem active_cost {p q d K R L : ℕ+} (hc : p < d * q ∨ p = d ∧ q
 /-- Explicit sufficient size. There is no divisibility condition on `k`. -/
 theorem FitsLeading.partition [Fintype E] (hc : FitsLeading T d p q)
     (hk : (∏ i, q i) < k) (hm : ∀ i, p i * (∏ j, q j) * q i ^ 2 ≤ k) :
-    Nonempty (Partition T d p q k) := by
+    ∃ s : Partition T d p q k, (∏ i, q i) ∣ s.K := by
   obtain ⟨K, R, hsum, hdiv, hR⟩ := decompose_mul hk
   have hq (i) : q i ∣ K := (dvd_prod_of_mem q (mem_univ i)).trans hdiv
   choose L hL using hq
-  refine ⟨K, R, L, hsum, hL, fun i hi ↦ active_cost (hc i hi) hsum (hL i) ?_, fun i _ ↦ ?_⟩
+  refine ⟨⟨K, R, L, hsum, hL, fun i hi ↦ active_cost (hc i hi) hsum (hL i) ?_,
+    fun i _ ↦ ?_⟩, hdiv⟩
   · exact (mul_le_mul_left (mul_le_mul_right hR _) _).trans (hm i)
   calc
     _ ≤ p i * (∏ j, q j) * q i ^ 2 := mul_le_mul' (le_mul_of_one_le_right' one_le)
@@ -80,9 +81,8 @@ theorem FitsLeading.partition [Fintype E] (hc : FitsLeading T d p q)
     _ ≤ k := hm i
     _ ≤ k * d i := le_mul_of_one_le_right' one_le
 
-theorem FitsLeading.eventually_partition [Finite E] (hc : FitsLeading T d p q) :
-    ∀ᶠ k : ℕ+ in atTop, Nonempty (Partition T d p q k) := by
-  let := Fintype.ofFinite E
+theorem FitsLeading.eventually_partition [Fintype E] (hc : FitsLeading T d p q) :
+    ∀ᶠ k : ℕ+ in atTop, ∃ s : Partition T d p q k, (∏ i, q i) ∣ s.K := by
   filter_upwards [eventually_above (∏ i, q i),
     eventually_all.mpr (fun i ↦ eventually_ge_atTop (p i * (∏ j, q j) * q i ^ 2))]
     with k hk hi using hc.partition hk hi

@@ -277,7 +277,7 @@ theorem eventually_permutes [DecidableEq V] [Fintype V] [Fintype E]
     ∀ᶠ k : ℕ+ in atTop, Permutes G (scale d k) (profile A a k) (profile B b k) := by
   obtain ⟨H, T, p, q, ho, hu, hb, hc⟩ := exists_scaled_flow hf
   filter_upwards [hc.eventually_partition] with k hk
-  obtain ⟨s⟩ := hk
+  obtain ⟨s, _⟩ := hk
   exact ho.permutes (s.permutes hb hu)
 
 end DimensionFlow
