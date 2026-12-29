@@ -388,6 +388,7 @@ public import QICLean.Analysis.Majorization.KyFanDominance
 public import QICLean.Analysis.Majorization.LidskiiInequalities
 public import QICLean.Analysis.Majorization.MultiplicativeNormInequalities
 public import QICLean.Analysis.Majorization.PiecewiseLinearBounds
+public import QICLean.Analysis.Majorization.RelayOverlap
 public import QICLean.Analysis.Majorization.SchattenAndRussoDye
 public import QICLean.Analysis.Majorization.VectorMajorization
 public import QICLean.Analysis.Majorization.VectorMajorizationOrthostochastic
@@ -805,6 +806,7 @@ public import QICLean.Channel.Entanglement.PositiveMapDetection
 public import QICLean.Channel.Entanglement.QubitRecurrence
 public import QICLean.Channel.Entanglement.RankOneCoherence
 public import QICLean.Channel.Entanglement.Repeater.Bridge
+public import QICLean.Channel.Entanglement.Repeater.Fidelity
 public import QICLean.Channel.Entanglement.Repeater.Link
 public import QICLean.Channel.Entanglement.Repeater.Network
 public import QICLean.Channel.Entanglement.Repeater.OneWay
@@ -1225,6 +1227,7 @@ public import QICLean.Circuit.Model.AsymptoticPreparation
 public import QICLean.Circuit.Model.BellHashing
 public import QICLean.Circuit.Model.BipartiteCircuit
 public import QICLean.Circuit.Model.BipartiteRateTransfer
+public import QICLean.Circuit.Model.Bridge
 public import QICLean.Circuit.Model.Channel
 public import QICLean.Circuit.Model.CleanWorkspace
 public import QICLean.Circuit.Model.Conversion

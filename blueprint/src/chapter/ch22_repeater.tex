@@ -841,3 +841,89 @@ measurement record.
     isometry with at most $r$ product terms, contradicting
     Lemma~\ref{lem:relay_product_gap}.
 \end{proof}
+
+\begin{corollary}[The shared qubit case]
+    \label{cor:relay_qubit}
+    \lean{QuantumCircuit.TwoRelay.Party, QuantumCircuit.TwoRelay.wires,
+      QuantumCircuit.TwoRelay.ends, QuantumCircuit.TwoRelay.layout,
+      QuantumCircuit.TwoRelay.flatten, QuantumCircuit.TwoRelay.Protocol,
+      QuantumCircuit.TwoRelay.product, QuantumCircuit.TwoRelay.result,
+      QuantumCircuit.TwoRelay.branches, QuantumCircuit.TwoRelay.receiver_cut,
+      QuantumCircuit.TwoRelay.strict_cut, QuantumCircuit.TwoRelay.qubit_bridge}
+    \uses{thm:relay_sep_gap, thm:qutrit_source_cut}
+    \leanok
+    For the four parties in Theorem~\ref{thm:relay_sep_gap}, any
+    finite-round LOCC circuit creating a maximally entangled pair
+    of dimension $d$ satisfies $d<D$. In particular, the network
+    $N_2$ of \cite[Figure~1]{Cui2016EntanglementNetworks}, with arm
+    dimensions $(3,2)$ and $(2,3)$ and a shared qubit pair, has $d\le5$.
+\end{corollary}
+\begin{proof}
+    \uses{thm:relay_sep_gap, thm:qutrit_source_cut}
+    \leanok
+    Factor each complete circuit record into the four party
+    operators. Grouping all parties other than the receiver together
+    gives the bound $d\le D$ by the separable overlap estimate.
+    Keeping the four operators separate excludes equality by
+    Theorem~\ref{thm:relay_sep_gap}.
+\end{proof}
+
+\begin{lemma}[An overlap estimate for three factors]
+    \label{lem:relay_overlap}
+    \lean{Matrix.Relay.sum_cube, Matrix.Relay.mass_unitary_left,
+      Matrix.Relay.mass_unitary_right, Matrix.Relay.split, Matrix.Relay.overlap}
+    \leanok
+    Write $m(A)=\|A\|_2^2$ and $s(A)=\|A\|_1$ for the squared
+    Hilbert--Schmidt norm and the trace norm. For square matrices of
+    equal size,
+    \begin{align*}
+      |\operatorname{Tr}(ABC)|^6
+        &\le m(A)s(B)^2 m(C)m(ABC)^2 .
+    \end{align*}
+\end{lemma}
+\begin{proof}
+    \leanok
+    Split $B=ST$ with $m(S)=m(T)=s(B)$ by taking a square root
+    of its positive polar factor. Use the singular vectors of $AS$
+    to express $AS$ as a diagonal matrix $P$ and $TC$ as $Q$ in the
+    corresponding bases. Write $d_i=|P_{ii}Q_{ii}|$. Then
+    \begin{align*}
+      |\operatorname{Tr}(ABC)|^3
+      &\le \bigl(\textstyle\sum_i d_i\bigr)^3
+      \le \sum_i d_i^2\,\bigl(\textstyle\sum_i\sqrt{d_i}\bigr)^2\\
+      &\le m(ABC)\bigl(\textstyle\sum_i |P_{ii}|\bigr)
+          \bigl(\textstyle\sum_i |Q_{ii}|\bigr).
+    \end{align*}
+    The last two factors are at most $\sqrt{m(A)m(S)}$ and
+    $\sqrt{m(T)m(C)}$ by Cauchy--Schwarz. Squaring proves the claim.
+\end{proof}
+
+\begin{theorem}[Fidelity bound with adaptive terminals]
+    \label{thm:relay_fidelity}
+    \lean{QuantumInfo.Repeater.Terminal.output_mass, QuantumInfo.Repeater.Terminal.output_overlap,
+      QuantumInfo.Repeater.Terminal.overlap_le, QuantumInfo.Repeater.Bridge.overlap_le,
+      QuantumCircuit.TwoRelay.outputs, QuantumCircuit.TwoRelay.closure_overlap}
+    \uses{lem:relay_overlap, lem:relay_interior_isometry, cor:relay_qubit}
+    \leanok
+    Suppose every admissible interior matrix $B$ satisfies
+    $s(B)^2\le b D m(B)$, with $b\ge0$. Then $F^3\le b$ for the
+    overlap $F=\operatorname{Tr}(\Omega_D\rho)$ of the final state
+    with the maximally entangled projector, under any trace-preserving
+    family of product Kraus operators. For the bridge one may take
+    all matrices of product length at most $r$. The estimate holds
+    on the closure of all attainable LOCC output states.
+\end{theorem}
+\begin{proof}
+    \uses{lem:relay_overlap, lem:relay_interior_isometry, cor:relay_qubit}
+    \leanok
+    Let $M_i=A_iB_iC_i$. Direct contraction gives
+    $D^3F=\sum_i|\operatorname{Tr}(M_i)|^2$. Trace preservation gives
+    $\sum_i m(M_i)=D^2$ and $\sum_i m(A_i)m(B_i)m(C_i)=D^4$.
+    Apply Lemma~\ref{lem:relay_overlap} and H\"older to obtain
+    \begin{align*}
+      (D^3 F)^3
+      &\le bD\bigl(\textstyle\sum_i m(A_i)m(B_i)m(C_i)\bigr)
+          \bigl(\textstyle\sum_i m(M_i)\bigr)^2=bD^9 .
+    \end{align*}
+    The bound on the output state is closed by continuity.
+\end{proof}
