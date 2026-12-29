@@ -40,6 +40,8 @@ over signed translations, and the expectation is `ManyBody.regionExpectation`.
 
 * `ManyBody.regionExpectation_eq_average` — the region expectation is an average of
   conjugations by products of on-site unitaries.
+* `ManyBody.norm_sub_regionExpectation_le_of_compl` — the error through commutators with
+  unitaries on the whole complement.
 * `ManyBody.norm_sub_regionExpectation_le` — the localization error through on-site
   commutators.
 * `ManyBody.mem_supportedOperators_iff_forall_commute` — the operators supported on a region
@@ -434,20 +436,12 @@ private theorem regionExpectation_eq_average [Nonempty (Config X)] (K : Finset V
     exact_mod_cast Fintype.card_ne_zero
   rw [hsum, hconst, smul_smul, inv_mul_cancel₀ hN, one_smul]
 
-/-- **Localization error through on-site commutators.** If, for every site `y` outside `K`,
-the commutator of `B` with every unitary supported on `{y}` has norm at most `ε y`, then
-`‖B - E_K(B)‖ ≤ ∑_{y ∉ K} ε y`. Source: OpenAI area law, proof of Lemma 4.1
-(`03-quasilocal.tex`, lines 117–124), where the expectation is written as a product of
-commuting on-site twirls and the product is telescoped. -/
-theorem norm_sub_regionExpectation_le (K : Finset V) (B : Matrix (Config X) (Config X) ℂ)
-    (ε : V → ℝ)
-    (hε : ∀ y ∉ K, ∀ U ∈ supportedOperators X {y},
-      U ∈ unitary (Matrix (Config X) (Config X) ℂ) → ‖B * U - U * B‖ ≤ ε y) :
-    ‖B - regionExpectation K B‖ ≤ ∑ y ∈ Kᶜ, ε y := by
+private theorem norm_sub_regionExpectation_le_of_shiftOp (K : Finset V)
+    (B : Matrix (Config X) (Config X) ℂ) {δ : ℝ} (h0 : 0 ≤ δ)
+    (hδ : ∀ g, ‖B * shiftOp Kᶜ g - shiftOp Kᶜ g * B‖ ≤ δ) :
+    ‖B - regionExpectation K B‖ ≤ δ := by
   rcases isEmpty_or_nonempty (Config X) with hX | hX
-  · rw [Subsingleton.elim (B - regionExpectation K B) 0, norm_zero]
-    refine Finset.sum_nonneg fun y hy ↦ (norm_nonneg (B * 1 - 1 * B)).trans ?_
-    exact hε y (Finset.mem_compl.mp hy) 1 (one_mem _) (one_mem _)
+  · rwa [Subsingleton.elim (B - regionExpectation K B) 0, norm_zero]
   · have hN : (Fintype.card ((v : V) → Label (X v)) : ℂ) ≠ 0 := by
       obtain ⟨σ₀⟩ := hX
       have : ∀ v, Nonempty (X v) := fun v ↦ ⟨σ₀ v⟩
@@ -466,19 +460,45 @@ theorem norm_sub_regionExpectation_le (K : Finset V) (B : Matrix (Config X) (Con
         Finset.sum_sub_distrib, smul_sub, Finset.sum_const, Finset.card_univ,
         ← Nat.cast_smul_eq_nsmul ℂ, smul_smul, inv_mul_cancel₀ hN, one_smul]
     have hterm (g : (v : V) → Label (X v)) :
-        ‖(B * shiftOp Kᶜ g - shiftOp Kᶜ g * B) * star (shiftOp Kᶜ g)‖ ≤ ∑ y ∈ Kᶜ, ε y := by
+        ‖(B * shiftOp Kᶜ g - shiftOp Kᶜ g * B) * star (shiftOp Kᶜ g)‖ ≤ δ := by
       rw [CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem (shiftOp_mem_unitary Kᶜ g))]
-      exact norm_commutator_shiftOp_le B ε g Kᶜ fun y hy ↦ hε y (Finset.mem_compl.mp hy)
+      exact hδ g
     rw [hdiff, norm_smul]
     calc
       _ ≤ ‖(Fintype.card ((v : V) → Label (X v)) : ℂ)⁻¹‖ *
-          ∑ _g : (v : V) → Label (X v), ∑ y ∈ Kᶜ, ε y :=
+          ∑ _g : (v : V) → Label (X v), δ :=
         mul_le_mul_of_nonneg_left ((norm_sum_le _ _).trans (Finset.sum_le_sum fun g _ ↦
           hterm g)) (norm_nonneg _)
-      _ = ∑ y ∈ Kᶜ, ε y := by
+      _ = δ := by
         have hN' : (Fintype.card ((v : V) → Label (X v)) : ℝ) ≠ 0 := by exact_mod_cast hN
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← mul_assoc, norm_inv,
           Complex.norm_natCast, inv_mul_cancel₀ hN', one_mul]
+
+/-- The error of the expectation onto a region is bounded by the largest commutator with
+a unitary on its complement. This bound does not count the sites in the complement. -/
+theorem norm_sub_regionExpectation_le_of_compl (K : Finset V) (B : Matrix (Config X) (Config X) ℂ)
+    {δ : ℝ} (hδ : ∀ U ∈ supportedOperators X Kᶜ, U ∈ unitary (Matrix (Config X) (Config X) ℂ) →
+      ‖B * U - U * B‖ ≤ δ) :
+    ‖B - regionExpectation K B‖ ≤ δ := by
+  refine norm_sub_regionExpectation_le_of_shiftOp K B
+    ((norm_nonneg _).trans (hδ 1 (one_mem _) (one_mem _))) fun g ↦ ?_
+  exact hδ _ (piKronecker_mem_supportedOperators fun _ hv ↦ ite_eq_right hv)
+    (shiftOp_mem_unitary Kᶜ g)
+
+/-- **Localization error through on-site commutators.** If, for every site `y` outside `K`,
+the commutator of `B` with every unitary supported on `{y}` has norm at most `ε y`, then
+`‖B - E_K(B)‖ ≤ ∑_{y ∉ K} ε y`. Source: OpenAI area law, proof of Lemma 4.1
+(`03-quasilocal.tex`, lines 117–124), where the expectation is written as a product of
+commuting on-site twirls and the product is telescoped. -/
+theorem norm_sub_regionExpectation_le (K : Finset V) (B : Matrix (Config X) (Config X) ℂ)
+    (ε : V → ℝ)
+    (hε : ∀ y ∉ K, ∀ U ∈ supportedOperators X {y},
+      U ∈ unitary (Matrix (Config X) (Config X) ℂ) → ‖B * U - U * B‖ ≤ ε y) :
+    ‖B - regionExpectation K B‖ ≤ ∑ y ∈ Kᶜ, ε y := by
+  refine norm_sub_regionExpectation_le_of_shiftOp K B ?_ fun g ↦ ?_
+  · refine Finset.sum_nonneg fun y hy ↦ (norm_nonneg (B * 1 - 1 * B)).trans ?_
+    exact hε y (Finset.mem_compl.mp hy) 1 (one_mem _) (one_mem _)
+  · exact norm_commutator_shiftOp_le B ε g Kᶜ fun y hy ↦ hε y (Finset.mem_compl.mp hy)
 
 /-- **The commutant of the complement.** An operator is supported on `D` exactly when it
 commutes with every operator supported on the complement of `D`. Source: OpenAI, *A
