@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Analysis.Real.SpinWaveWeights
+public import QICLean.Spectral.Gap.SpinWave.CyclicMoments
 public import QICLean.Analysis.Projection.Geometry
 import QICLean.Algebra.Combinatorics.ZModCyclicSums
 import Mathlib.Tactic.Linarith
@@ -70,5 +71,40 @@ theorem quadraticForm_sum_projections_of_path_overlap (p : ℕ → E →ₗ[𝕜
     sum_eq_sum_Ico_succ_bot (show 1 < k from hk)]
   linarith only [hadj, hrest, mul_le_mul_of_nonneg_left
     (SpinWave.path_mode_le_cos a (by omega : 1 ≤ k)) hc]
+
+variable {N : ℕ}
+
+/-- Distinct offsets before a complete turn give distinct sites. -/
+theorem cyclic_add_cast_ne (s : ZMod N) {i j : ℕ} (hi : i < N) (hj : j < N) (he : i ≠ j) :
+    s + i ≠ s + j := by
+  intro h
+  have h' := congrArg ZMod.val (add_left_cancel h)
+  rw [ZMod.val_natCast_of_lt hi, ZMod.val_natCast_of_lt hj] at h'
+  exact he h'
+
+/-- On a ring, an adjacent overlap bound by one half suffices for every open
+window to have gap at least the spin-wave threshold. -/
+theorem quadraticForm_cyclicWindowSum_of_overlap
+    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
+    (p : ZMod N → V →ₗ[ℂ] V) (hp : ∀ i, (p i).IsSymmetricProjection)
+    (hfar : ∀ d : ℕ, 2 ≤ d → d + 2 ≤ N → ∀ i : ZMod N, ∀ x,
+      p i (p (i + d) x) = p (i + d) (p i x))
+    (hnear : ∀ (i : ZMod N) (x : V), -(‖p i x‖ * ‖p (i + 1) x‖) ≤
+      2 * (⟪p i x, p (i + 1) x⟫_ℂ).re)
+    {k : ℕ} (hk : 2 ≤ k) (hN : k + 1 ≤ N) (s : ZMod N) (x : V) :
+    (1 - cos (π / (k + 1))) * (⟪cyclicWindowSum p k s x, x⟫_ℂ).re ≤
+      (⟪cyclicWindowSum p k s x, cyclicWindowSum p k s x⟫_ℂ).re := by
+  rw [cyclicWindowSum_eq_sum_range]
+  have h := quadraticForm_sum_projections_of_path_overlap
+    (fun i : ℕ ↦ p (s + (i : ZMod N))) hk
+    (fun _ _ ↦ hp _) (c := 1) (hfar := ?_) zero_le_one (hnear := ?_) x
+  · rw [one_mul] at h
+    exact h
+  · intro i j hij hj y
+    have hc := hfar (j - i) (by omega) (by omega) (s + (i : ZMod N)) y
+    rwa [add_assoc, ← Nat.cast_add, Nat.add_sub_cancel' (by omega : i ≤ j)] at hc
+  · intro i _ y
+    rw [Nat.cast_add, Nat.cast_one, ← add_assoc, neg_one_mul]
+    exact hnear _ y
 
 end ProjectionGeometry

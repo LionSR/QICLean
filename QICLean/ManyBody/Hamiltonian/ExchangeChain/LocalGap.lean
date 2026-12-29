@@ -85,24 +85,16 @@ theorem bond_projection (X : Type*) [Fintype X] (i : ZMod N) :
   isSymmetricProjection_antiProjection (exchange_symmetric X i) (exchange_involutive i)
 
 omit [NeZero N] in
-private theorem add_cast_ne (s : ZMod N) {i j : ℕ} (hi : i < N) (hj : j < N) (he : i ≠ j) :
-    s + i ≠ s + j := by
-  intro h
-  have h' := congrArg ZMod.val (add_left_cancel h)
-  rw [ZMod.val_natCast_of_lt hi, ZMod.val_natCast_of_lt hj] at h'
-  exact he h'
-
-omit [NeZero N] in
 private theorem exchange_braid (hN : 3 ≤ N) (i : ZMod N) (x : Space N X) :
     exchange i (exchange (i + 1) (exchange i x)) =
       exchange (i + 1) (exchange i (exchange (i + 1) x)) := by
   have h1 : i ≠ i + 1 := by
-    simpa using add_cast_ne i (by omega : 0 < N) (by omega : 1 < N) (by omega)
+    simpa using cyclic_add_cast_ne i (by omega : 0 < N) (by omega : 1 < N) (by omega)
   have h2 : i ≠ i + 1 + 1 := by
     simpa only [Nat.cast_zero, Nat.cast_add, Nat.cast_one, add_zero, ← add_assoc] using
-      add_cast_ne i (by omega : 0 < N) (by omega : 1 + 1 < N) (by omega)
+      cyclic_add_cast_ne i (by omega : 0 < N) (by omega : 1 + 1 < N) (by omega)
   have h3 : i + 1 ≠ i + 1 + 1 := by
-    simpa using add_cast_ne (i + 1) (by omega : 0 < N) (by omega : 1 < N) (by omega)
+    simpa using cyclic_add_cast_ne (i + 1) (by omega : 0 < N) (by omega : 1 < N) (by omega)
   simp only [exchange, permute_mul, ← mul_assoc]
   rw [swap_mul_swap_mul_swap h1 h2, swap_comm i (i + 1), swap_comm (i + 1) (i + 1 + 1),
     swap_mul_swap_mul_swap h3.symm h2.symm, swap_comm]
@@ -115,7 +107,7 @@ theorem bond_commute (X : Type*) [Fintype X] (d : ℕ) (hd : 2 ≤ d) (hdN : d +
     simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil, not_or,
       not_false_eq_true, and_true]
     unfold u
-    repeat' first | constructor | apply add_cast_ne <;> omega
+    repeat' first | constructor | apply cyclic_add_cast_ne <;> omega
   simp only [u, Nat.cast_zero, add_zero, Nat.cast_one, Nat.cast_add, ← add_assoc] at h
   have hc := (Perm.disjoint_swap_swap h).commute
   simp only [bond, antiProjection_apply, map_smul, map_sub, exchange, permute_mul, hc.eq]
@@ -126,18 +118,10 @@ theorem window_gap (X : Type*) [Fintype X] {k : ℕ} (hk : 2 ≤ k) (hN : k + 1 
     (s : ZMod N) (x : Space N X) :
     (1 - cos (π / (k + 1))) * (⟪cyclicWindowSum (bond X) k s x, x⟫_ℂ).re ≤
       (⟪cyclicWindowSum (bond X) k s x, cyclicWindowSum (bond X) k s x⟫_ℂ).re := by
-  rw [cyclicWindowSum_eq_sum_range]
-  have h := quadraticForm_sum_projections_of_path_overlap
-    (fun i : ℕ ↦ bond X (s + (i : ZMod N))) hk
-    (fun _ _ ↦ bond_projection X _) (c := 1) (hfar := ?_) zero_le_one (hnear := ?_) x
-  · rw [one_mul] at h
-    exact h
-  · intro i j hij hj y
-    have hc := bond_commute X (j - i) (by omega) (by omega) (s + (i : ZMod N)) y
-    rwa [add_assoc, ← Nat.cast_add, Nat.add_sub_cancel' (by omega : i ≤ j)] at hc
-  · intro i _ y
-    rw [Nat.cast_add, Nat.cast_one, ← add_assoc, neg_one_mul]
-    exact antiProjection_overlap (exchange_symmetric X _) (exchange_symmetric X _)
-      (exchange_involutive _) (exchange_involutive _) (exchange_braid (by omega) _) y
+  refine quadraticForm_cyclicWindowSum_of_overlap (N := N) (V := Space N X) (bond X)
+    (bond_projection X) (bond_commute X) ?_ hk hN s x
+  intro i y
+  exact antiProjection_overlap (exchange_symmetric X _) (exchange_symmetric X _)
+    (exchange_involutive _) (exchange_involutive _) (exchange_braid (by omega) i) y
 
 end ManyBody.ExchangeChain

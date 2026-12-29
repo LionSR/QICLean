@@ -2417,6 +2417,8 @@ public import QICLean.Spectral.Gap.SpinWave.Distant
 public import QICLean.Spectral.Gap.SpinWave.Dynamics
 public import QICLean.Spectral.Gap.SpinWave.Endpoint
 public import QICLean.Spectral.Gap.SpinWave.Gram
+public import QICLean.Spectral.Gap.SpinWave.MagneticCycle
+public import QICLean.Spectral.Gap.SpinWave.MagneticTwist
 public import QICLean.Spectral.Gap.SpinWave.ModeResidual
 public import QICLean.Spectral.Gap.SpinWave.NestedWindows
 public import QICLean.Spectral.Gap.SpinWave.PathOverlap
