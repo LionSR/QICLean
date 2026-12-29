@@ -41,6 +41,8 @@ public import QICLean.Algebra.Combinatorics.BinaryRearrangement
 public import QICLean.Algebra.Combinatorics.CommonBufferLength
 public import QICLean.Algebra.Combinatorics.ConnectedSetCount
 public import QICLean.Algebra.Combinatorics.DependentProducts
+public import QICLean.Algebra.Combinatorics.Dephasing
+public import QICLean.Algebra.Combinatorics.DephasingProduct
 public import QICLean.Algebra.Combinatorics.DirectedWalkCoboundary
 public import QICLean.Algebra.Combinatorics.DyadicBlock
 public import QICLean.Algebra.Combinatorics.EventuallyConstantCycleWeights
@@ -793,9 +795,11 @@ public import QICLean.Channel.Entanglement.ChoiCertificate
 public import QICLean.Channel.Entanglement.ChoiDistillability
 public import QICLean.Channel.Entanglement.CoherenceAmplification
 public import QICLean.Channel.Entanglement.CoherenceCopies
+public import QICLean.Channel.Entanglement.CoherenceNumber
 public import QICLean.Channel.Entanglement.CompletelyPPTPreserving
 public import QICLean.Channel.Entanglement.Conjectures
 public import QICLean.Channel.Entanglement.DecomposableWitness
+public import QICLean.Channel.Entanglement.DephasingCost
 public import QICLean.Channel.Entanglement.DistillationNonadditivity
 public import QICLean.Channel.Entanglement.DistillationWitness
 public import QICLean.Channel.Entanglement.EntanglementBreaking

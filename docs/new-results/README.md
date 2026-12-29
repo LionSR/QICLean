@@ -5,6 +5,7 @@ and explicit counterexamples formalized in QICLean beyond the cited sources.
 Each note records the exact hypotheses, scope, and relation to earlier work,
 with direct links to the verified Lean declarations.
 
+- [Zero-error cost of dephased letters and pairs](zero-error-dephasing.md) — independently dephased $d$-level systems cost exactly $\lceil\log_d\prod_i[1+(d-1)p_i]\rceil$ coherent letters or entangled pairs. The regularized rate is $\log_2(1+(d-1)p)$ bits for all $p\in[0,1]$.
 - [Deterministic transmission at every large common multiplier](deterministic-network-multipliers.md) — finite-round LOCC on ordinary edge pairs attains the full cut. Schmidt number gives exact tests for all output states and all channels.
 - [Exact entanglement distribution with a catalyst](catalytic-network-cut.md) — a finite pure multipartite state returned exactly enables deterministic creation of the minimum-cut pair on a single network. Mixed catalysts and postselection obey the same upper bound.
 - [A dimension and fidelity gap for two quantum relays](relay-dimension-gap.md) — adaptive four-party LOCC loses a uniform fraction of the minimum cut for crossed arms and a fixed bridge, even when stochastic rank reaches the cut and maximally entangled pairs of arbitrary dimensions may be borrowed and returned on every link. The bound on exact success also covers loans of arbitrary pure pairs.
