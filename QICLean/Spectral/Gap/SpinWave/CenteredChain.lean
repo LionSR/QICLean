@@ -28,14 +28,15 @@ namespace ProjectionGeometry.SpinWave
 
 variable {N : ℕ} [NeZero N] {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
-private def centered (h : ZMod N → E →ₗ[ℂ] E) (b l : ℕ) : ℕ → E →ₗ[ℂ] E
+/-- Nested windows with common midpoint and innermost length `b`. -/
+def centered (h : ZMod N → E →ₗ[ℂ] E) (b l : ℕ) : ℕ → E →ₗ[ℂ] E
   | 0 => 0
   | i + 1 => cyclicWindowSum h (b + 2 * i) ((l - i : ℕ) : ZMod N)
 
 variable {h : ZMod N → E →ₗ[ℂ] E} {b l : ℕ}
 
 omit [NeZero N] in
-private theorem centered_eq (h : ZMod N → E →ₗ[ℂ] E) (b l i : ℕ) :
+theorem centered_eq (h : ZMod N → E →ₗ[ℂ] E) (b l i : ℕ) :
     centered h b l (i + 1) = ∑ q ∈ Ico (l - i) (l - i + (b + 2 * i)), h q := by
   rw [centered, cyclicWindowSum_eq_sum_range, sum_Ico_eq_sum_range, Nat.add_sub_cancel_left]
   simp only [Nat.cast_add]
@@ -96,7 +97,7 @@ private theorem Chain.nested (p : Chain h) (hN : b + 2 * l ≤ N) :
 
 variable [FiniteDimensional ℂ E] {x : E} {e μ : ℝ} {F : ZMod N → ℝ}
 
-private theorem Moments.centeredEstimate (w : Moments h x e μ F)
+theorem Moments.centeredEstimate (w : Moments h x e μ F)
     (hb : b = 1 ∨ b = 2) (hk : 2 ≤ b + 2 * l) (hN : 2 * (b + 2 * l) ≤ N) :
     CenteredEstimate (centered h b l) (∑ q, h q) l x (fun i ↦ ((b + 2 * i : ℕ) : ℝ)) e μ := by
   have hb' : 1 ≤ b := by omega

@@ -49,6 +49,18 @@ def cyclicGapBound (k : ℕ) (γ : ℝ) : ℝ :=
 
 namespace SpinWave
 
+omit [NeZero N] in
+/-- Projector families in the pointwise form used by the cyclic Knabe criterion
+are chains of positive contractions. -/
+theorem Chain.of_projections [FiniteDimensional ℂ E]
+    (h : ZMod N → E →ₗ[ℂ] E) (hh : ∀ i, (h i).IsSymmetricProjection)
+    (hcomm : ∀ d : ℕ, 2 ≤ d → d + 2 ≤ N → ∀ i : ZMod N, ∀ v : E,
+      h i (h (i + d) v) = h (i + d) (h i v)) : Chain h := by
+  refine ⟨fun i ↦ nonneg_iff_isPositive.mpr (hh i).isPositive, fun i ↦ le_def.mpr ?_,
+    fun d hd hdN i ↦ LinearMap.ext (hcomm d hd hdN i)⟩
+  exact ((hh i).sub_of_range_le_range ⟨one_mul _, IsSymmetric.one⟩
+    (fun v _ ↦ ⟨v, rfl⟩)).isPositive
+
 private abbrev Fibers (N : ℕ) (E : Type*) := PiLp 2 (fun _ : ZMod N ↦ E)
 
 private def shifts (h : ZMod N → E →ₗ[ℂ] E) (i : ZMod N) :
@@ -86,16 +98,21 @@ private theorem Chain.shifts_chain (p : Chain h) : Chain (shifts h) := by
     simp only [mul_apply_eq_comp, shifts_apply, ← add_assoc]
     exact DFunLike.congr_fun (p.far d hd hdN (s + i)).eq (v s)
 
+private theorem shifts_total (h : ZMod N → E →ₗ[ℂ] E)
+    (v : Fibers N E) (s : ZMod N) :
+    (∑ i, shifts h i) v s = (∑ i, h i) (v s) := by
+  simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply, shifts_apply]
+  rw [sum_congr rfl (fun i _ ↦ congrArg (fun j ↦ h j (v s)) (add_comm s i)),
+    sum_comp_addRight (fun j ↦ h j (v s))]
+
 private theorem Chain.moments (p : Chain h) {μ : ℝ} {x : E}
     (hx : (∑ i, h i) x = (μ : ℂ) • x) :
     Moments (shifts h) (WithLp.toLp 2 (fun _ ↦ x)) (⟪(∑ i, h i) x, x⟫_ℂ).re μ
       (fun d ↦ ∑ i, (⟪h i x, h (i + d) x⟫_ℂ).re) := by
   refine ⟨p.shifts_chain, ?_, ?_, ?_⟩
   · refine PiLp.ext fun s ↦ ?_
-    simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply, shifts_apply,
-      PiLp.smul_apply]
-    rw [sum_congr rfl (fun i _ ↦ congrArg (fun j ↦ h j x) (add_comm s i)),
-      sum_comp_addRight (fun j ↦ h j x), ← LinearMap.sum_apply, hx]
+    rw [shifts_total, PiLp.smul_apply]
+    exact hx
   · intro i
     simp only [PiLp.inner_apply, shifts_apply, LinearMap.sum_apply,
       sum_inner, Complex.re_sum]
@@ -106,15 +123,51 @@ private theorem Chain.moments (p : Chain h) {μ : ℝ} {x : E}
 
 private theorem shifts_gap {k : ℕ} {γ : ℝ}
     (gap : ∀ s v, γ * (⟪cyclicWindowSum h k s v, v⟫_ℂ).re ≤
-      (⟪cyclicWindowSum h k s v, cyclicWindowSum h k s v⟫_ℂ).re) (y : Fibers N E) :
-    γ * (⟪cyclicWindowSum (shifts h) k 0 y, y⟫_ℂ).re ≤
-      (⟪cyclicWindowSum (shifts h) k 0 y, cyclicWindowSum (shifts h) k 0 y⟫_ℂ).re := by
+      (⟪cyclicWindowSum h k s v, cyclicWindowSum h k s v⟫_ℂ).re) (a : ZMod N) (y : Fibers N E) :
+    γ * (⟪cyclicWindowSum (shifts h) k a y, y⟫_ℂ).re ≤
+      (⟪cyclicWindowSum (shifts h) k a y, cyclicWindowSum (shifts h) k a y⟫_ℂ).re := by
   have he (s : ZMod N) :
-      cyclicWindowSum (shifts h) k 0 y s = cyclicWindowSum h k s (y s) := by
+      cyclicWindowSum (shifts h) k a y s = cyclicWindowSum h k (s + a) (y s) := by
     simp only [cyclicWindowSum, LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply,
-      shifts_apply, zero_add]
+      shifts_apply, ← add_assoc]
   simp only [PiLp.inner_apply, Complex.re_sum, mul_sum, he]
-  exact sum_le_sum fun s _ ↦ gap s (y s)
+  exact sum_le_sum fun s _ ↦ gap (s + a) (y s)
+
+/-- The simultaneous translate average realizes stationary moments and preserves
+all window inequalities. Every eigenvalue of the resulting direct sum is already
+an eigenvalue on the original space. -/
+theorem Chain.stationary_realization (p : Chain h) {k : ℕ} {γ μ : ℝ}
+    (gap : ∀ s v, γ * (⟪cyclicWindowSum h k s v, v⟫_ℂ).re ≤
+      (⟪cyclicWindowSum h k s v, cyclicWindowSum h k s v⟫_ℂ).re)
+    {v : E} (hμ : 0 < μ) (hv : v ≠ 0) (he : (∑ i, h i) v = (μ : ℂ) • v) :
+    ∃ g : ZMod N → PiLp 2 (fun _ : ZMod N ↦ E) →ₗ[ℂ] PiLp 2 (fun _ : ZMod N ↦ E), ∃ x F,
+      Moments g x 1 μ F ∧
+      (∀ s y, γ * (⟪cyclicWindowSum g k s y, y⟫_ℂ).re ≤
+        (⟪cyclicWindowSum g k s y, cyclicWindowSum g k s y⟫_ℂ).re) ∧
+      ∀ z : ℂ, Module.End.HasEigenvalue (∑ i, g i) z → Module.End.HasEigenvalue (∑ i, h i) z := by
+  let e := (⟪(∑ i, h i) v, v⟫_ℂ).re
+  have he0 : 0 < e := re_inner_pos_of_apply_eq_smul hμ hv he
+  let a := (Real.sqrt e)⁻¹
+  let u := (a : ℂ) • v
+  have hu : (∑ i, h i) u = (μ : ℂ) • u := by
+    unfold u
+    rw [map_smul, he, smul_comm]
+  have h1 : (⟪(∑ i, h i) u, u⟫_ℂ).re = 1 := by
+    unfold u
+    rw [map_smul, inner_smul_left, inner_smul_right, Complex.conj_ofReal, Complex.re_ofReal_mul,
+      Complex.re_ofReal_mul]
+    change a * (a * e) = 1
+    unfold a
+    rw [← mul_assoc, ← sq, inv_pow, Real.sq_sqrt he0.le, inv_mul_cancel₀ he0.ne']
+  have hw := p.moments hu
+  rw [h1] at hw
+  refine ⟨shifts h, _, _, hw, shifts_gap gap, fun z hz ↦ ?_⟩
+  obtain ⟨w, hw⟩ := hz.exists_hasEigenvector
+  obtain ⟨s, hs⟩ : ∃ s, w s ≠ 0 := by
+    by_contra! hn
+    exact hw.2 (PiLp.ext hn)
+  refine Module.End.hasEigenvalue_of_hasEigenvector (x := w s) ⟨?_, hs⟩
+  rw [Module.End.mem_eigenspace_iff, ← shifts_total, hw.apply_eq_smul, PiLp.smul_apply]
 
 variable [FiniteDimensional ℂ E]
 
@@ -128,7 +181,7 @@ theorem Chain.gap (p : Chain h) {k : ℕ} (hN : 2 * k ≤ N) (hk : 2 ≤ k) {γ 
   refine hp.quadraticForm_sq_ge_of_pos_eigenvectors ?_ v
   intro μ hμ x hx hev
   have he := re_inner_pos_of_apply_eq_smul hμ hx hev
-  obtain ⟨hs, hgm, hkn⟩ := (p.moments hev).gap_le he hμ.le hk hN (shifts_gap gap)
+  obtain ⟨hs, hgm, hkn⟩ := (p.moments hev).gap_le he hμ.le hk hN (shifts_gap gap 0)
   have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
   have hkm : 0 < (k : ℝ) - 1 := by linarith
   refine max_le (by linarith only [hs]) (max_le ?_ ?_)
@@ -169,10 +222,7 @@ theorem quadraticForm_sum_projections_of_cyclic_spin_wave {k : ℕ}
       (⟪cyclicWindowSum h k s v, cyclicWindowSum h k s v⟫_ℂ).re) (v : E) :
     ((γ - (1 - cos (π / (k + 1)))) / 2) * (⟪(∑ i, h i) v, v⟫_ℂ).re ≤
       (⟪(∑ i, h i) v, (∑ i, h i) v⟫_ℂ).re := by
-  refine quadraticForm_sum_contractions_of_cyclic_spin_wave h
-    (fun i ↦ nonneg_iff_isPositive.mpr (hh i).isPositive) (fun i ↦ le_def.mpr ?_)
-    hN hk (fun d hd hdN i ↦ LinearMap.ext (hcomm d hd hdN i)) gap v
-  exact ((hh i).sub_of_range_le_range ⟨one_mul _, IsSymmetric.one⟩
-    (fun v _ ↦ ⟨v, rfl⟩)).isPositive
+  have p := SpinWave.Chain.of_projections h hh hcomm
+  exact quadraticForm_sum_contractions_of_cyclic_spin_wave h p.nonneg p.le_one hN hk p.far gap v
 
 end ProjectionGeometry

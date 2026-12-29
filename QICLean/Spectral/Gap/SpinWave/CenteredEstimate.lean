@@ -44,7 +44,7 @@ def surplus (A : ℕ → E →ₗ[ℂ] E) (x : E) (r : ℕ → ℝ) (e μ : ℝ)
 
 include w
 
-private theorem surplus_le_of_square
+theorem surplus_le_of_square
     (hx : H x = (μ : ℂ) • x) (i : ℕ) (hi : i ≤ l) :
     e + (r i - 1) * μ * e - ‖A (i + 1) x‖ ^ 2 ≤ surplus A x r e μ i := by
   have hlo := w.shell_lower hi hx
@@ -112,31 +112,17 @@ private theorem weighted_surplus_eq (a : ℕ → ℝ) :
   field_simp
   ring
 
-/-- **The centered-window estimate.** A positive-energy eigenvector with energy
-`μ` and positive bond energy `e` bounds the local gap by the first spin-wave
-energy plus `2 μ`. The same moments give the two affine comparisons. -/
-theorem gap_le {γ : ℝ} (hl : 2 ≤ r l) (he : 0 < e) (hμ : 0 ≤ μ)
-    (hx : H x = (μ : ℂ) • x)
-    (gap : ∀ y, γ * (⟪A (l + 1) y, y⟫_ℂ).re ≤ (⟪A (l + 1) y, A (l + 1) y⟫_ℂ).re) :
-    γ ≤ 1 - cos (π / (r l + 1)) + 2 * μ ∧
-    5 * (r l + 1) * (r l + 2) * γ ≤ 30 + 6 * (r l - 1) * (r l + 3) * μ ∧
-    r l * γ ≤ 1 + (r l - 1) * μ := by
-  have hp := nonneg_iff_isPositive.mp (w.nonneg le_rfl)
-  have hq (y : E) (hy : y ∈ (ker (A (l + 1)))ᗮ) :
-      γ * ‖y‖ ^ 2 ≤ (⟪A (l + 1) y, y⟫_ℂ).re := by
-    rw [hp.isSymmetric]
-    exact hp.forall_hasEigenvalue_iff_re_inner.mp
-      (hp.forall_hasEigenvalue_of_quadraticForm_sq_ge gap) y hy
-  have hkn := w.knabe he (gap x)
-  have hgm := w.gosset_mozgunov hl he hμ hx hkn hq
-  refine ⟨?_, hgm, hkn⟩
-  let t := π / (2 * (r l + 1))
-  have hn : 0 < r l + 1 := by linarith
-  have ht : (r l + 1) * t = π / 2 := by unfold t; field_simp
-  rw [threshold_eq ht]
-  rcases le_total γ (2 * sin t ^ 2 + 2 * μ) with h | h
-  · exact h
-  have hlast := w.last_shell_lower hl he hμ hx ht hgm h hq
+/-- **Stability of the trial vector.** For sufficiently low global energy, the
+local excess above the spin-wave comparison controls all the squared errors in
+approximating the projection increments by partial Hamiltonians. -/
+theorem trial_remainder {γ : ℝ} (hl : 2 ≤ r l) (he : 0 < e) (hμ : 0 ≤ μ)
+    (hx : H x = (μ : ℂ) • x) (ht : (r l + 1) * t = π / 2)
+    (h1 : 4 * μ ≤ γ) (hsmall : (r l + 1) ^ 2 * μ ≤ 5 / 2)
+    (hq : ∀ y ∈ (ker (A (l + 1)))ᗮ, γ * ‖y‖ ^ 2 ≤ (⟪A (l + 1) y, y⟫_ℂ).re) :
+    let U := mass A x (fun i ↦ weight t (r i)) l
+    0 < U ∧ 2 * sin t ^ 2 / (r l + 1) ^ 4 * (∑ i ∈ range (l + 1), surplus A x r e μ i) ≤
+      (2 * sin t ^ 2 + 2 * μ - γ) * U := by
+  have hlast := w.last_shell_lower hl he hμ hx h1 hsmall hq
   let a (i : ℕ) := weight t (r i)
   let Y := surplus A x r e μ
   have ha (i : ℕ) (hi : i ≤ l) : 0 < a i :=
@@ -169,9 +155,41 @@ theorem gap_le {γ : ℝ} (hl : 2 ≤ r l) (he : 0 < e) (hμ : 0 ≤ μ)
   rw [mul_add, mul_sum (range l)] at hcorr
   simp only [mul_left_comm μ] at hcorr
   simp only [mul_sub, sum_sub_distrib] at ht'
-  apply le_of_mul_le_mul_right _ hm
+  refine ⟨hm, ?_⟩
   unfold a mass Y at *
   linarith only [ht', hz, hcorr]
+
+/-- **The centered-window estimate.** A positive-energy eigenvector with energy
+`μ` and positive bond energy `e` bounds the local gap by the first spin-wave
+energy plus `2 μ`. The same moments give the two affine comparisons. -/
+theorem gap_le {γ : ℝ} (hl : 2 ≤ r l) (he : 0 < e) (hμ : 0 ≤ μ)
+    (hx : H x = (μ : ℂ) • x)
+    (gap : ∀ y, γ * (⟪A (l + 1) y, y⟫_ℂ).re ≤ (⟪A (l + 1) y, A (l + 1) y⟫_ℂ).re) :
+    γ ≤ 1 - cos (π / (r l + 1)) + 2 * μ ∧
+    5 * (r l + 1) * (r l + 2) * γ ≤ 30 + 6 * (r l - 1) * (r l + 3) * μ ∧
+    r l * γ ≤ 1 + (r l - 1) * μ := by
+  have hp := nonneg_iff_isPositive.mp (w.nonneg le_rfl)
+  have hq (y : E) (hy : y ∈ (ker (A (l + 1)))ᗮ) :
+      γ * ‖y‖ ^ 2 ≤ (⟪A (l + 1) y, y⟫_ℂ).re := by
+    rw [hp.isSymmetric]
+    exact hp.forall_hasEigenvalue_iff_re_inner.mp
+      (hp.forall_hasEigenvalue_of_quadraticForm_sq_ge gap) y hy
+  have hkn := w.knabe he (gap x)
+  have hgm := w.gosset_mozgunov hl he hμ hx hkn hq
+  refine ⟨?_, hgm, hkn⟩
+  let t := π / (2 * (r l + 1))
+  have hn : 0 < r l + 1 := by linarith
+  have ht : (r l + 1) * t = π / 2 := by unfold t; field_simp
+  rw [threshold_eq ht]
+  rcases le_total γ (2 * sin t ^ 2 + 2 * μ) with h | h
+  · exact h
+  obtain ⟨h1, hsmall⟩ := small_energy hl hμ ht hgm h
+  obtain ⟨hm, hb⟩ := w.trial_remainder hl he hμ hx ht h1 hsmall hq
+  have hY : 0 ≤ ∑ i ∈ range (l + 1), surplus A x r e μ i := by
+    refine sum_nonneg fun i hi ↦ ?_
+    have hi' := Nat.le_of_lt_succ (mem_range.mp hi)
+    exact (sub_nonneg.mpr (w.second i hi')).trans (w.surplus_le_of_square hx i hi')
+  exact sub_nonneg.mp (nonneg_of_mul_nonneg_left (le_trans (by positivity) hb) hm)
 
 end CenteredEstimate
 end ProjectionGeometry.SpinWave

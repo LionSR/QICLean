@@ -51,6 +51,11 @@ theorem mul_nonneg_of_commute (hL : 0 ≤ L) (hR : 0 ≤ R) (h : Commute L R) : 
   exact nonneg_iff_isPositive.mpr (ContinuousLinearMap.nonneg_iff_isPositive.mp
     (hc.mul_nonneg (hp L hL) (hp R hR))).toLinearMap
 
+/-- Multiplying by a commuting effect can only decrease a positive operator. -/
+theorem mul_le_left_of_commute (hL : 0 ≤ L) (hr : R ≤ 1) (h : Commute L R) : L * R ≤ L := by
+  have h2 := mul_nonneg_of_commute hL (sub_nonneg.mpr hr) ((Commute.one_right L).sub_right h)
+  rwa [mul_sub, mul_one, sub_nonneg] at h2
+
 /-- A positive contraction is bounded below by its square. -/
 theorem norm_sq_apply_le_re_inner_of_le_one (hL : 0 ≤ L) (h1 : L ≤ 1) (x : E) :
     ‖L x‖ ^ 2 ≤ (⟪L x, x⟫_ℂ).re := by
@@ -61,6 +66,25 @@ theorem norm_sq_apply_le_re_inner_of_le_one (hL : 0 ≤ L) (h1 : L ≤ 1) (x : E
   rw [← inner_self_eq_norm_sq (𝕜 := ℂ), ← hs]
   exact re_inner_apply_le_of_le h x
 
+theorem norm_apply_le_of_le_one (hL : 0 ≤ L) (h1 : L ≤ 1) (x : E) : ‖L x‖ ≤ ‖x‖ := by
+  apply le_of_sq_le_sq _ (norm_nonneg _)
+  refine (norm_sq_apply_le_re_inner_of_le_one hL h1 x).trans ?_
+  simpa only [one_apply_eq_self, ← inner_self_eq_norm_sq (𝕜 := ℂ), RCLike.re_to_complex]
+    using re_inner_apply_le_of_le h1 x
+
+/-- An effect acts approximately as a projection on a vector whenever the
+expectation of its square is close to the expectation of the effect itself. -/
+theorem norm_sq_defect_le (hL : 0 ≤ L) (h1 : L ≤ 1) (x : E) :
+    ‖L (L x) - L x‖ ^ 2 ≤ (⟪L x, x⟫_ℂ).re - ‖L x‖ ^ 2 := by
+  have hc := (Commute.one_left L).sub_left (Commute.refl L)
+  have hp := mul_nonneg_of_commute (sub_nonneg.mpr h1) hL hc
+  have hl := (mul_le_left_of_commute (sub_nonneg.mpr h1) h1 hc).trans (sub_le_self 1 hL)
+  have h := norm_sq_apply_le_re_inner_of_le_one hp hl x
+  rw [sub_mul, one_mul, LinearMap.sub_apply, mul_apply_eq_comp, norm_sub_rev, inner_sub_left,
+    Complex.sub_re, (nonneg_iff_isPositive.mp hL).isSymmetric (L x) x] at h
+  rw [show (⟪L x, L x⟫_ℂ).re = ‖L x‖ ^ 2 from inner_self_eq_norm_sq (𝕜 := ℂ) _] at h
+  exact h
+
 private theorem boundary_order (hL : 0 ≤ L) (hR : 0 ≤ R) (hl : L ≤ 1) (hr : R ≤ 1)
     (h : Commute L R) :
     L + R ≤ 1 + L * R ∧ L * R ≤ 1 ∧ (L + R) * (L * R) * (L + R) ≤
@@ -68,9 +92,7 @@ private theorem boundary_order (hL : 0 ≤ L) (hR : 0 ≤ R) (hl : L ≤ 1) (hr 
   have hZ := mul_nonneg_of_commute hL hR h
   have h1 := mul_nonneg_of_commute (sub_nonneg.mpr hl) (sub_nonneg.mpr hr)
     ((Commute.one_left _).sub_left ((Commute.one_right L).sub_right h))
-  have h2 := mul_nonneg_of_commute hL (sub_nonneg.mpr hr) ((Commute.one_right L).sub_right h)
-  rw [mul_sub, mul_one, sub_nonneg] at h2
-  refine ⟨?_, h2.trans hl, ?_⟩
+  refine ⟨?_, (mul_le_left_of_commute hL hr h).trans hl, ?_⟩
   · rw [← sub_nonneg]
     convert h1 using 1
     noncomm_ring

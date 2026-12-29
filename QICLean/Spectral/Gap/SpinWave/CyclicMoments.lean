@@ -110,7 +110,7 @@ private theorem pair_sum : ∑ d, F d = μ * e := by
 
 variable [FiniteDimensional ℂ E]
 
-private theorem pair_nonneg {d : ℕ} (hd : 2 ≤ d) (hdN : d + 2 ≤ N) : 0 ≤ F d := by
+theorem pair_nonneg {d : ℕ} (hd : 2 ≤ d) (hdN : d + 2 ≤ N) : 0 ≤ F d := by
   rw [← w.pair_mul 0 d]
   exact (nonneg_iff_isPositive.mp (mul_nonneg_of_commute (w.nonneg _) (w.nonneg _)
     (w.far d hd hdN 0))).re_inner_nonneg_left _
@@ -130,14 +130,16 @@ private theorem pair_sum_le (hk : 2 ≤ k) (hN : 2 * k ≤ N) :
   apply le_add_of_nonneg_right
   refine sum_nonneg fun d hd ↦ w.pair_nonneg ?_ ?_ <;> have := mem_Ico.mp hd <;> omega
 
-private theorem pair_slack (hm : 1 ≤ m) (hk : 2 ≤ k) (hmk : m ≤ k) (hN : 2 * k ≤ N)
+theorem diagonal_le : F 0 ≤ e := by
+  have h := norm_sq_apply_le_re_inner_of_le_one (w.nonneg 0) (w.le_one 0) x
+  rw [w.mean, ← inner_self_eq_norm_sq (𝕜 := ℂ), RCLike.re_to_complex] at h
+  simpa only [← w.pair 0 0, add_zero] using h
+
+theorem pair_slack (hm : 1 ≤ m) (hk : 2 ≤ k) (hmk : m ≤ k) (hN : 2 * k ≤ N)
     (s : ZMod N) {d : ℕ} (hd : d ∈ Ico 1 k) :
     ‖cyclicWindowSum h m s x‖ ^ 2 +
-      ((m : ℝ) - 1 - ((m - d : ℕ) : ℝ)) * (2 * F d) ≤ e + (m - 1) * μ * e := by
-  have hdg : F 0 ≤ e := by
-    have h := norm_sq_apply_le_re_inner_of_le_one (w.nonneg 0) (w.le_one 0) x
-    rw [w.mean, ← inner_self_eq_norm_sq (𝕜 := ℂ), RCLike.re_to_complex] at h
-    simpa only [← w.pair 0 0, add_zero] using h
+      ((m : ℝ) - 1 - ((m - d : ℕ) : ℝ)) * (2 * F d) + (e - F 0) ≤
+      e + (m - 1) * μ * e := by
   have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hterm (j : ℕ) (hj : j ∈ Ico 1 k) :
       0 ≤ ((m : ℝ) - 1 - ((m - j : ℕ) : ℝ)) * (2 * F j) := by
@@ -153,12 +155,13 @@ private theorem pair_slack (hm : 1 ≤ m) (hk : 2 ≤ k) (hmk : m ≤ k) (hN : 2
   rw [w.window_square s hmk]
   have ht := w.pair_sum_le hk hN
   rw [← mul_sum] at ht
-  linarith only [hslack, hdg, mul_le_mul_of_nonneg_left ht (sub_nonneg.mpr hm')]
+  linarith only [hslack, mul_le_mul_of_nonneg_left ht (sub_nonneg.mpr hm')]
 
 theorem window_second (s : ZMod N) (hm : 1 ≤ m) (hk : 2 ≤ k) (hmk : m ≤ k)
     (hN : 2 * k ≤ N) : ‖cyclicWindowSum h m s x‖ ^ 2 ≤ e + (m - 1) * μ * e := by
   have h := w.pair_slack hm hk hmk hN s (mem_Ico.mpr ⟨le_refl 1, hk⟩)
-  rwa [Nat.cast_sub hm, Nat.cast_one, sub_self, zero_mul, add_zero] at h
+  rw [Nat.cast_sub hm, Nat.cast_one, sub_self, zero_mul, add_zero] at h
+  linarith only [h, w.diagonal_le]
 
 /-- The distance `m+1` pair is absent at length `m` and occurs exactly once
 at length `m+2`. The two second moments retain `(4m-2) F(m+1)` between them. -/
@@ -172,7 +175,7 @@ theorem window_pair_second (s t : ZMod N) (hm : 1 ≤ m) (hmk : m + 2 ≤ k)
   rw [Nat.sub_eq_zero_of_le (by omega : m ≤ m + 1), Nat.cast_zero] at h1
   rw [show m + 2 - (m + 1) = 1 by omega, Nat.cast_one,
     Nat.cast_add (n := 2), Nat.cast_ofNat] at h2
-  linarith only [h1, h2]
+  linarith only [h1, h2, w.diagonal_le]
 
 end Moments
 end SpinWave

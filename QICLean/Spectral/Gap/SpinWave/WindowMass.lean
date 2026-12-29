@@ -189,10 +189,10 @@ theorem gosset_mozgunov {γ : ℝ} (hl : 2 ≤ r l) (he : 0 < e) (hμ : 0 ≤ μ
 
 
 omit w [FiniteDimensional ℂ E] in
-private theorem small_energy {k γ : ℝ} (hk : 2 ≤ k) (hμ : 0 ≤ μ) (ht : (k + 1) * t = π / 2)
+theorem small_energy {k γ : ℝ} (hk : 2 ≤ k) (hμ : 0 ≤ μ) (ht : (k + 1) * t = π / 2)
     (hgm : 5 * (k + 1) * (k + 2) * γ ≤ 30 + 6 * (k - 1) * (k + 3) * μ)
     (hgap : 2 * sin t ^ 2 + 2 * μ ≤ γ) :
-    4 * μ ≤ γ ∧ (k - 1) * (1 + (k - 1) * μ) ≤ 9 * k / 8 := by
+    4 * μ ≤ γ ∧ (k + 1) ^ 2 * μ ≤ 5 / 2 := by
   have hg : 0 ≤ γ := by linarith [sq_nonneg (sin t)]
   have h1 : 9 ≤ 4 * (k + 1) ^ 2 * sin t ^ 2 := by
     have h := sin_half_step_lower (by linarith : 3 ≤ k + 1) ht
@@ -204,20 +204,19 @@ private theorem small_energy {k γ : ℝ} (hk : 2 ≤ k) (hμ : 0 ≤ μ) (ht : 
   constructor
   · apply le_of_mul_le_mul_left _ (show 0 < (k + 1) ^ 2 by positivity)
     linarith only [h1, h2, h3]
-  apply le_of_mul_le_mul_left _ (show 0 < (k + 1) ^ 2 by positivity)
-  have h4 := mul_le_mul_of_nonneg_left (h3.trans (by norm_num : (15 : ℝ) / 8 ≤ 5 / 2))
-    (sq_nonneg (k - 1))
-  linarith only [h4, mul_nonneg hk0.le (sq_nonneg (k - 5)), hk]
+  exact h3.trans (by norm_num)
 
 /-- If the affine bound does not already suffice, the final difference
 of projections has enough mass to control the terminal error. -/
 theorem last_shell_lower {γ : ℝ} (hl : 2 ≤ r l) (he : 0 < e) (hμ : 0 ≤ μ)
-    (hx : H x = (μ : ℂ) • x) (ht : (r l + 1) * t = π / 2)
-    (hgm : 5 * (r l + 1) * (r l + 2) * γ ≤ 30 + 6 * (r l - 1) * (r l + 3) * μ)
-    (hgap : 2 * sin t ^ 2 + 2 * μ ≤ γ)
+    (hx : H x = (μ : ℂ) • x) (h1 : 4 * μ ≤ γ) (hsmall : (r l + 1) ^ 2 * μ ≤ 5 / 2)
     (gap : ∀ y ∈ (ker (A (l + 1)))ᗮ, γ * ‖y‖ ^ 2 ≤ (⟪A (l + 1) y, y⟫_ℂ).re) :
     r l * (r l - 1) * e ≤ 2 * ‖shell A x l‖ ^ 2 := by
-  obtain ⟨h1, h2⟩ := small_energy hl hμ ht hgm hgap
+  have h2 : (r l - 1) * (1 + (r l - 1) * μ) ≤ 9 * r l / 8 := by
+    have hk0 : 0 < r l := by linarith
+    apply le_of_mul_le_mul_left _ (show 0 < (r l + 1) ^ 2 by positivity)
+    have h4 := mul_le_mul_of_nonneg_left hsmall (sq_nonneg (r l - 1))
+    linarith only [h4, mul_nonneg hk0.le (sq_nonneg (r l - 5)), hl]
   have hprev : 4 * μ * ‖excited (A l) x‖ ^ 2 ≤ r l * e := by
     apply le_trans _ (w.terminal_le gap)
     rw [w.norm_shell le_rfl x]
