@@ -187,6 +187,71 @@ logarithmic slowdown at every sufficiently large distance.
     Taking logarithms yields $\sigma S\leq32e\,t$.
 \end{proof}
 
+\section{A matching transfer protocol}
+\label{sec:weak_link_transfer}
+
+The sequential swap protocol of~\cite[Section~IV D and Appendix~C]{Baldwin2023Disordered}
+gives an upper bound. We implement each swap up to an overall phase by taking
+the swap itself as generator. The pulse times below fix the normalization of
+the comparison.
+
+\begin{definition}[Sequential swap time]
+    \label{def:weak_link_swap_time}
+    \lean{ManyBody.WeakLink.swapTime, ManyBody.WeakLink.swapTime_nonneg}
+    \leanok
+    For $a\leq b$ and positive strengths along the path, define the
+    nonnegative time
+    \begin{align*}
+        T_{\mathrm{swap}}(a,b)=\frac{\pi}{2}\sum_{a<i\leq b}\frac{1}{J_i}.
+    \end{align*}
+    The endpoint $b$ here is the last occupied column.
+\end{definition}
+
+\begin{theorem}[Exact transfer of one site]
+    \label{thm:weak_link_transfer}
+    \lean{ManyBody.WeakLink.exists_state_transfer, ManyBody.WeakLink.exists_maximal_signal}
+    \leanok
+    \uses{def:weak_link_evolution, def:weak_link_swap_time, def:sites_place_at}
+    Let $a\leq b$, choose sites $v_i$ in columns $i=a,\ldots,b$, and take
+    identical finite site spaces. Suppose $J_i>0$ for $a<i\leq b$.
+    There is an admissible evolution with $U(0)=1$ which, at time
+    $T_{\mathrm{swap}}(a,b)$, carries every one-site operator on $v_a$
+    to the same operator on $v_b$. With qubits there are norm-one operators
+    $A,B$ at the two endpoints with $\lVert[A_{T_{\mathrm{swap}}},B]\rVert=2$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:sites-local-permutation, lem:sites_place_along_permutation,
+        lem:sites_place_at_product}
+    For $i=a+1,\ldots,b$ run the Hamiltonian $J_iS_i$, where $S_i$ swaps
+    $v_{i-1}$ and $v_i$. Only the $i$th cut is crossed. Since
+    $S_i^\dagger=S_i$ and $S_i^2=1$, the pulse
+    $\cos(J_it)1+\mathrm i\sin(J_it)S_i$ is unitary and ends at $\mathrm i S_i$ after
+    $\pi/(2J_i)$. Concatenation gives a Lipschitz path satisfying the
+    equation away from the switches. Each phase cancels in conjugation,
+    so the swaps transport the one-site operator successively. For the
+    last assertion take the Pauli matrices $X,Z$, which anticommute.
+\end{proof}
+
+\begin{corollary}[Comparison with arbitrary controls]
+    \label{cor:weak_link_comparison}
+    \lean{ManyBody.WeakLink.IsEvolution.compare_swapTime}
+    \leanok
+    \uses{def:weak_link_evolution, def:weak_link_swap_time}
+    Allow arbitrary site dimensions and any number of sites per column.
+    If the hypotheses of Corollary~\ref{cor:weak_link_sum_inv} hold with
+    last column $b$ and positive intervening strengths, and if
+    $\lVert[A_t,B]\rVert\geq2\lVert A\rVert\lVert B\rVert\sigma$ for
+    nonzero $A,B$, then
+    \begin{align*}
+        \sigma T_{\mathrm{swap}}(a,b)\leq16\pi e\,t .
+    \end{align*}
+\end{corollary}
+\begin{proof}\leanok
+    \uses{cor:weak_link_sum_inv}
+    Apply the reciprocal-strength estimate to $[a,b+1)$ and multiply by
+    $\pi/2$. Divide by $2\lVert A\rVert\lVert B\rVert$.
+\end{proof}
+
 \section{Random bonds and capped reciprocal strengths}
 \label{sec:weak_link_capped_mean}
 
@@ -308,6 +373,47 @@ on the indicated intervals, including controls chosen after observing the bonds.
     $\rho=B/(16M)$. Intersect the events for positive integer $C$.
     In the identically distributed case, $w_{n+1}(J_0)\to1/J_0$ almost
     surely. A uniform bound on the means would contradict Fatou's lemma.
+\end{proof}
+
+\begin{lemma}[Upper limit on the length of a signal bound]
+    \label{lem:weak_link_last_signal}
+    \lean{ManyBody.WeakLink.SignalBound.lt_swapTime}
+    \leanok
+    \uses{def:weak_link_uniform, def:weak_link_swap_time}
+    For $a<b$, $\varepsilon<1$ and positive intervening strengths,
+    $\mathcal S(a,b;t,\varepsilon)$ implies $t<T_{\mathrm{swap}}(a,b-1)$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:weak_link_transfer}
+    Otherwise take the qubit chain with columns $0,\ldots,b-1$ and use
+    the maximal commutator at the end of the swap protocol.
+\end{proof}
+
+\begin{theorem}[Criterion for ballistic propagation]
+    \label{thm:weak_link_iff}
+    \lean{ManyBody.WeakLink.ae_tendsto_swapTime_div,
+        ManyBody.WeakLink.ae_ballistic_iff_integrable}
+    \leanok
+    \uses{def:weak_link_swap_time, def:weak_link_uniform}
+    Suppose the bonds are independent, identically distributed and
+    almost surely positive. Almost surely there exist $C,\varepsilon>0$
+    such that $\mathcal S(0,m;Cm,\varepsilon)$ fails for infinitely many
+    $m$ if and only if $\mathbb E(1/J_0)<\infty$. In the finite-mean case
+    one has almost surely
+    \begin{align*}
+        \lim_{m\to\infty}\frac{T_{\mathrm{swap}}(0,m-1)}m
+        =\frac{\pi}{2}\mathbb E(1/J_0).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:weak_link_last_signal, thm:weak_link_infinite}
+    In the finite-mean case the limit follows from the strong law of large
+    numbers, since omission of the zeroth term changes the average by
+    $1/(mJ_0)$. Choose $C$ strictly larger than the limit and
+    $\varepsilon=1/2$. The signal bound then fails at every sufficiently
+    large length. In the infinite-mean case take $q=1$ in
+    Theorem~\ref{thm:weak_link_infinite}. For each $C$ the exponential
+    error is eventually smaller than every fixed $\varepsilon>0$.
 \end{proof}
 
 \section{Independent bonds with a linear lower tail}

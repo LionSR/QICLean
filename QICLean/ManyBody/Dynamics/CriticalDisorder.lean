@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.WeakLink
+public import QICLean.ManyBody.Dynamics.StateTransfer
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.MeasureTheory.Measure.Real
@@ -13,6 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Probability.Independence.Integration
 import Mathlib.Analysis.PSeries
+import Mathlib.Probability.StrongLaw
 import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
@@ -34,6 +35,8 @@ the distribution functions near zero, the delay grows at least as m log m.
   exponential error up to a constant times m log m for distance m-1.
 * `ManyBody.WeakLink.ae_no_ballistic_iid` excludes every ballistic subsequence if the
   reciprocal of the positive bond strength has infinite mean.
+* `ManyBody.WeakLink.ae_ballistic_iff_integrable` characterizes ballistic propagation
+  for independent and identically distributed positive bond strengths.
 
 ## References
 
@@ -44,7 +47,7 @@ the distribution functions near zero, the delay grows at least as m log m.
 @[expose] public section
 
 open Filter Set MeasureTheory ProbabilityTheory
-open scoped ENNReal Matrix.Norms.L2Operator
+open scoped ENNReal Matrix.Norms.L2Operator Topology
 
 namespace ManyBody.WeakLink
 
@@ -577,5 +580,86 @@ theorem ae_no_ballistic_iid (hi : iIndepFun J μ) (hm : ∀ i, Measurable (J i))
   simp only [Real.eNorm_of_nonneg (hF _)]
   rw [← ofReal_integral_eq_lintegral_ofReal (integrable_cost (hm 0) hn) (Eventually.of_forall hF)]
   exact ENNReal.ofReal_le_ofReal (h _ hn).le
+
+/-- A uniform signal bound with error strictly below one must end before
+the sequential swap protocol finishes. A finite chain of qubits suffices to test it. -/
+theorem SignalBound.lt_swapTime {J : ℕ → ℝ} {a b : ℕ} {t ε : ℝ}
+    (h : SignalBound.{0, 0} J a b t ε) (hab : a < b) (hε : ε < 1)
+    (hJ : ∀ i, 0 ≤ J i) (hj : ∀ i ∈ Finset.Ioc a (b - 1), 0 < J i) :
+    t < swapTime J a (b - 1) := by
+  by_contra! ht
+  let v : ℕ → Fin b := fun i ↦ ⟨min i (b - 1), by omega⟩
+  have hv (i : ℕ) (hi : i ∈ Finset.Icc a (b - 1)) : (v i).val = i :=
+    min_eq_left (Finset.mem_Icc.mp hi).2
+  have hab' : a ≤ b - 1 := by omega
+  obtain ⟨U, A, B, hu, h0, hA, hB, hna, hnb, he⟩ :=
+    exists_maximal_signal (p := Fin.val) v hab' hv hJ hj
+  have hleft : ({v a} : Finset (Fin b)) ⊆ left Fin.val (a + 1) := by
+    rw [Finset.singleton_subset_iff]
+    simp [left, hv a (Finset.mem_Icc.mpr ⟨le_rfl, hab'⟩)]
+  have hright : ({v (b - 1)} : Finset (Fin b)) ⊆ (left Fin.val (b - 1))ᶜ := by
+    rw [Finset.singleton_subset_iff]
+    simp [left, hv (b - 1) (Finset.mem_Icc.mpr ⟨hab', le_rfl⟩)]
+    omega
+  have hc := h hu h0 _ ⟨swapTime_nonneg hJ, le_rfl⟩ ht A B
+    (supportedOperators_mono hleft hA) (supportedOperators_mono hright hB)
+  rw [he, hna, hnb] at hc
+  linarith
+
+omit [IsProbabilityMeasure μ] in
+/-- The almost sure time per site of sequential swaps for integrable reciprocal strengths. -/
+theorem ae_tendsto_swapTime_div (hi : iIndepFun J μ)
+    (hid : ∀ i, IdentDistrib (J i) (J 0) μ μ) (hf : Integrable (fun ω ↦ (J 0 ω)⁻¹) μ) :
+    ∀ᵐ ω ∂μ, Tendsto (fun m : ℕ ↦ swapTime (fun i ↦ J i ω) 0 (m - 1) / m)
+      atTop (𝓝 (Real.pi / 2 * ∫ ω, (J 0 ω)⁻¹ ∂μ)) := by
+  have hI := hi.comp (fun _ x ↦ x⁻¹) (fun _ ↦ measurable_inv)
+  have h := strong_law_ae_real (fun i ω ↦ (J i ω)⁻¹) hf (fun _ _ hij ↦ hI.indepFun hij)
+    (fun i ↦ (hid i).comp measurable_inv)
+  filter_upwards [h] with ω hw
+  have h0 : Tendsto (fun m : ℕ ↦ (J 0 ω)⁻¹ / (m : ℝ)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
+  have hlim := (hw.sub h0).const_mul (Real.pi / 2)
+  rw [sub_zero] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with m hm
+  have he : Finset.range m = insert 0 (Finset.Ioc 0 (m - 1)) := by
+    ext i
+    simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ioc]
+    omega
+  simp only [he, Finset.sum_insert (by simp : 0 ∉ Finset.Ioc 0 (m - 1)), swapTime]
+  ring
+
+/-- Almost surely, a constant-size signal along any unbounded sequence of distances
+in linear time is possible exactly when the reciprocal strength is integrable.
+In the finite-mean case sequential swaps in fact work at every sufficiently large distance. -/
+theorem ae_ballistic_iff_integrable (hi : iIndepFun J μ) (hm : ∀ i, Measurable (J i))
+    (hid : ∀ i, IdentDistrib (J i) (J 0) μ μ) (hj : ∀ᵐ ω ∂μ, ∀ i, 0 < J i ω) :
+    ∀ᵐ ω ∂μ, (∃ C : ℝ, 0 < C ∧ ∃ ε : ℝ, 0 < ε ∧ ∃ᶠ m : ℕ in atTop,
+      ¬ SignalBound.{0, 0} (fun i ↦ J i ω) 0 m (C * m) ε) ↔ Integrable (fun ω ↦ (J 0 ω)⁻¹) μ := by
+  by_cases hf : Integrable (fun ω ↦ (J 0 ω)⁻¹) μ
+  · filter_upwards [ae_tendsto_swapTime_div hi hid hf, hj] with ω hw hj'
+    refine iff_of_true ?_ hf
+    let K := Real.pi / 2 * ∫ ω, (J 0 ω)⁻¹ ∂μ
+    refine ⟨max 1 (K + 1), lt_max_of_lt_left zero_lt_one, 1 / 2, by norm_num, ?_⟩
+    have hC : K < max 1 (K + 1) := lt_max_of_lt_right (by linarith)
+    apply Eventually.frequently
+    filter_upwards [hw.eventually_lt_const hC, eventually_gt_atTop 0] with m hm' hp h
+    have hp' : (0 : ℝ) < m := by exact_mod_cast hp
+    have hlt := SignalBound.lt_swapTime h hp (by norm_num) (fun i ↦ (hj' i).le) (fun i _ ↦ hj' i)
+    exact (not_lt_of_ge hlt.le) ((div_lt_iff₀ hp').mp hm')
+  have h := ae_no_ballistic_iid.{0, 0} hi hm hid hj hf 1
+  filter_upwards [h] with ω hw
+  refine iff_of_false ?_ hf
+  rintro ⟨C, _, ε, he, hbad⟩
+  obtain ⟨ρ, hr, hρ⟩ := hw C
+  have hl : Tendsto (fun m : ℕ ↦ Real.exp (-(ρ * m))) atTop (𝓝 0) :=
+    Real.tendsto_exp_neg_atTop_nhds_zero.comp
+      (Tendsto.const_mul_atTop hr tendsto_natCast_atTop_atTop)
+  obtain ⟨m, hbad', hm', he'⟩ := (hbad.and_eventually (hρ.and (hl.eventually_lt_const he))).exists
+  apply hbad'
+  apply SignalBound.mono (t := C * m) (ε := Real.exp (-(ρ * m)))
+  · simpa only [zero_add] using! @hm' 0 (by simp)
+  · exact le_rfl
+  exact he'.le
 
 end ManyBody.WeakLink
