@@ -7,31 +7,33 @@ module
 
 public import QICLean.ManyBody.Dynamics.WeakLink
 public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.IdentDistrib
 public import Mathlib.MeasureTheory.Measure.Real
-public import Mathlib.Data.Nat.Log
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Probability.Independence.Integration
+import Mathlib.Analysis.PSeries
 import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-!
-# A logarithmic slowdown in chains with independent weak bonds
+# Dynamics with independent weak bonds
 
-Suppose independent bond strengths satisfy `P(Jᵢ ≤ u) ≥ c u` uniformly for small `u > 0`.
-For each column, test disjoint windows for a sufficiently weak bond. Failures are
-independent across scales at a fixed column and direction. A union bound and the
-first Borel–Cantelli lemma give control at every sufficiently large length, uniformly
-over polynomially many starting positions. The deterministic propagation estimate
-then applies simultaneously to every admissible time-dependent evolution.
+Bound the lower tail of the sum of capped reciprocal strengths by an exponential
+moment. The resulting delay holds almost surely on all sufficiently long intervals
+in a polynomially growing region, simultaneously for every admissible control.
+Independent bonds may have different laws. Under a common linear lower bound on
+the distribution functions near zero, the delay grows at least as m log m.
 
 ## Main results
 
-* `ManyBody.WeakLink.IndependentWeakBonds.ae_logarithmic` gives an operator-norm
-  Lieb–Robinson bound with a delay of order `m log m` for distance `m-1`.
-* `ManyBody.WeakLink.IndependentWeakBonds.ae_signal` allows any inverse power of the
-  distance as error, at the cost of a smaller positive time constant.
-* `ManyBody.WeakLink.IndependentWeakBonds.ae_no_ballistic` excludes a ballistic
-  subsequence, including for controls chosen after observing the bonds.
+* `ManyBody.WeakLink.ae_uniform_of_capped_mean` allows arbitrary length-dependent caps.
+* `ManyBody.WeakLink.IndependentWeakBonds.ae_stretched_signal` gives a stretched
+  exponential error up to a constant times m log m for distance m-1.
+* `ManyBody.WeakLink.ae_no_ballistic_iid` excludes every ballistic subsequence if the
+  reciprocal of the positive bond strength has infinite mean.
 
 ## References
 
@@ -46,346 +48,9 @@ open scoped ENNReal Matrix.Norms.L2Operator
 
 namespace ManyBody.WeakLink
 
-section Scales
-
-/-! ## Weak bonds at several scales -/
-
-/-- A window of bond positions near `x` on scale `2^k`. For a fixed direction the
-windows are disjoint. A left window can be shortened by the end of the chain. -/
-def window (x : ℕ) (right : Bool) (k : ℕ) : Finset ℕ :=
-  if right then Finset.Ico (x + 2 * 2 ^ k) (x + 3 * 2 ^ k)
-  else Finset.Ico (x - 3 * 2 ^ k) (x - 2 * 2 ^ k)
-
-/-- Scales below `N` at which a full window contains no bond of strength at most
-`K / 2^k`. -/
-noncomputable def misses (J : ℕ → ℝ) (K : ℝ) (N x : ℕ) (right : Bool) : Finset ℕ := by
-  classical
-  exact (Finset.range N).filter fun k ↦
-    2 ^ k ≤ (window x right k).card ∧ ∀ c ∈ window x right k, K / 2 ^ k < J c
-
-variable {J : ℕ → ℝ} {K : ℝ} {a b c k N x m n : ℕ} {right : Bool}
-
-theorem mem_misses : k ∈ misses J K N x right ↔ k < N ∧
-    2 ^ k ≤ (window x right k).card ∧ ∀ c ∈ window x right k, K / 2 ^ k < J c := by
-  classical
-  simp [misses]
-
-/-- A scale can be encountered several times as the interval shrinks. Its contribution
-decreases by at least one each time the construction has to use a strong bond. -/
-private def penalty (F : Finset ℕ) (m : ℕ) := ∑ k ∈ F, min 16 (m / 2 ^ k)
-
-private theorem penalty_le (F : Finset ℕ) (m : ℕ) : penalty F m ≤ 16 * F.card := by
-  calc
-    _ ≤ ∑ _k ∈ F, 16 := Finset.sum_le_sum fun _ _ ↦ min_le_left _ _
-    _ = _ := by simp [mul_comm]
-
-private theorem penalty_mono (F : Finset ℕ) (h : n ≤ m) : penalty F n ≤ penalty F m :=
-  Finset.sum_le_sum fun _ _ ↦ min_le_min_left _ (Nat.div_le_div_right h)
-
-private theorem penalty_step {F : Finset ℕ} (hk : k ∈ F)
-    (hm : m < 16 * 2 ^ k) (hn : n + 2 ^ k ≤ m) :
-    penalty F n + 1 ≤ penalty F m := by
-  have hs : 0 < 2 ^ k := by positivity
-  have ha := Nat.div_le_div_right (c := 2 ^ k) hn
-  rw [Nat.add_div_right _ hs] at ha
-  have hb := (Nat.div_lt_iff_lt_mul hs).mpr hm
-  have hc := penalty_mono (F.erase k) (by omega : n ≤ m)
-  unfold penalty at *
-  rw [← Finset.sum_erase_add _ _ hk, ← Finset.sum_erase_add F (fun j ↦ min 16 (m / 2 ^ j)) hk]
-  omega
-
-private theorem scale_exists (hm : 8 ≤ m) (hN : m < 2 ^ N) :
-    ∃ k < N, 8 * 2 ^ k ≤ m ∧ m < 16 * 2 ^ k := by
-  let k := Nat.log 2 (m / 8)
-  have hl : 2 ^ k ≤ m / 8 := Nat.pow_log_le_self 2 (by omega)
-  have hh : m / 8 < 2 ^ (k + 1) := Nat.lt_pow_succ_log_self (by decide) _
-  rw [pow_succ] at hh
-  exact ⟨k, (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp (by omega : 2 ^ k < 2 ^ N),
-    by omega, by omega⟩
-
-private def balanced (a b c : ℕ) : Prop :=
-  a < c ∧ c < b ∧ b - a ≤ 8 * (c - a) ∧ b - a ≤ 8 * (b - c)
-
-private theorem missed_scale (hk : k < N) (hl : 8 * 2 ^ k ≤ b - a)
-    (hh : b - a < 16 * 2 ^ k) (h : ¬∃ c, balanced a b c ∧ J c ≤ K / 2 ^ k)
-    (hax : a ≤ x) (hxb : x < b) :
-    k ∈ misses J K N x true ∪ misses J K N x false := by
-  have hJ (c : ℕ) (hc : balanced a b c) : K / 2 ^ k < J c :=
-    lt_of_not_ge fun h' ↦ h ⟨c, hc, h'⟩
-  have hs : 0 < 2 ^ k := by positivity
-  rw [Finset.mem_union, mem_misses, mem_misses]
-  by_cases hx : 2 * x ≤ a + b
-  · left
-    refine ⟨hk, ?_, fun c hc ↦ hJ c ?_⟩
-    · simp only [window, ite_true, Nat.card_Ico]
-      omega
-    · simp only [window, ite_true, Finset.mem_Ico] at hc
-      unfold balanced
-      omega
-  · right
-    refine ⟨hk, ?_, fun c hc ↦ hJ c ?_⟩
-    · simp only [window, Bool.false_eq_true, ite_false, Nat.card_Ico]
-      omega
-    · simp only [window, Bool.false_eq_true, ite_false, Finset.mem_Ico] at hc
-      unfold balanced
-      omega
-
-variable {τ D : ℝ}
-
-private theorem gain_of_weak {j : ℝ} (hτ : 0 < τ) (hj : 0 ≤ j)
-    (hj' : j ≤ K / 2 ^ k) (hs : m < 16 * 2 ^ k)
-    (hK : 32 * K * τ ≤ Real.exp (-D)) :
-    2 * j * (τ * m) ≤ Real.exp (-D) := by
-  have hm : (m : ℝ) ≤ 16 * 2 ^ k := by exact_mod_cast hs.le
-  have h := (le_div_iff₀ (by positivity : 0 < (2 : ℝ) ^ k)).mp hj'
-  calc
-    _ ≤ 2 * j * (τ * (16 * 2 ^ k)) := by gcongr
-    _ = 32 * (j * 2 ^ k) * τ := by ring
-    _ ≤ 32 * K * τ := by gcongr
-    _ ≤ _ := hK
-
-private theorem four_le_exp_two : (4 : ℝ) ≤ Real.exp 2 := by
-  have h : (2 : ℝ) ≤ Real.exp 1 := by linarith only [Real.add_one_le_exp 1]
-  rw [show (2 : ℝ) = 1 + 1 by norm_num, Real.exp_add]
-  exact (show (4 : ℝ) = 2 * 2 by norm_num).le.trans (by gcongr)
-
-private theorem choose_cut {W : ℕ} (hJ : ∀ i, 0 ≤ J i) (hτ : 0 < τ)
-    (hK : 32 * K * τ ≤ Real.exp (-D))
-    (hk : k < N) (hl : 8 * 2 ^ k ≤ b - a) (hh : b - a < 16 * 2 ^ k)
-    (hW : ∀ x ∈ Finset.Ico a b, penalty (misses J K N x true ∪ misses J K N x false)
-      (b - a) ≤ W) :
-    ∃ (c W' : ℕ) (g : ℝ), balanced a b c ∧
-      (2 * J c * (τ * (b - a : ℕ)) ≤ Real.exp (-g) ∨ 4 ≤ Real.exp (-g)) ∧
-      D - (D + 2) * W = g - (D + 2) * W' ∧
-      ∀ x ∈ Finset.Ico a b, ∀ n, n + 2 ^ k ≤ b - a →
-        penalty (misses J K N x true ∪ misses J K N x false) n ≤ W' := by
-  by_cases h : ∃ c, balanced a b c ∧ J c ≤ K / 2 ^ k
-  · obtain ⟨c, hc, hj⟩ := h
-    refine ⟨c, W, D, hc, .inl (gain_of_weak hτ (hJ c) hj hh hK), rfl, ?_⟩
-    exact fun x hx n hn ↦ (penalty_mono _ (by omega : n ≤ b - a)).trans (hW x hx)
-  have hs : 0 < 2 ^ k := by positivity
-  have hstep (x : ℕ) (hx : x ∈ Finset.Ico a b) (n : ℕ) (hn : n + 2 ^ k ≤ b - a) :
-      penalty (misses J K N x true ∪ misses J K N x false) n + 1 ≤ W := by
-    obtain ⟨hax, hxb⟩ := Finset.mem_Ico.mp hx
-    exact (penalty_step (missed_scale hk hl hh h hax hxb) hh hn).trans (hW x hx)
-  have hp := hstep a (Finset.mem_Ico.mpr ⟨le_rfl, by omega⟩) 0 (by omega)
-  refine ⟨(a + b) / 2, W - 1, -2, ?_, .inr ?_, ?_, fun x hx n hn ↦ ?_⟩
-  · unfold balanced
-    omega
-  · rw [neg_neg]
-    exact four_le_exp_two
-  · rw [Nat.cast_sub (by omega : 1 ≤ W), Nat.cast_one]
-    ring
-  · have := hstep x hx n hn
-    omega
-
-variable {V : Type*} [Fintype V] [DecidableEq V] {X : V → Type*}
-  [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
-  {p : V → ℕ} {U : ℝ → Matrix (Config X) (Config X) ℂ} {T : ℝ}
-
-private theorem bounds_on_scales (hu : IsEvolution p J T U)
-    (hJ : ∀ i, 0 ≤ J i) (hτ : 0 < τ) (hD : 0 ≤ D)
-    (hK : 32 * K * τ ≤ Real.exp (-D))
-    {d W : ℕ} (hl : 8 ^ d ≤ b - a) (hh : b - a < 2 ^ N)
-    (hW : ∀ x ∈ Finset.Ico a b, penalty (misses J K N x true ∪ misses J K N x false)
-      (b - a) ≤ W) :
-    Bounds p U T a b (τ * (b - a : ℕ)) (D * d - (D + 2) * W) := by
-  induction d generalizing a b W with
-  | zero =>
-    have : 0 < b - a := (by simpa using hl : 1 ≤ b - a)
-    refine bounds_of_nonpos (by positivity) ?_
-    simp only [Nat.cast_zero, mul_zero, zero_sub, neg_nonpos]
-    positivity
-  | succ d ih =>
-    rw [pow_succ] at hl
-    have hpow : 0 < 8 ^ d := by positivity
-    obtain ⟨k, hk, hs, hs'⟩ := scale_exists (by omega : 8 ≤ b - a) hh
-    obtain ⟨c, W', g, ⟨hac, hcb, h₁, h₂⟩, hg, he, hw⟩ :=
-      choose_cut hJ hτ hK hk hs hs' hW
-    have hL := ih (a := a) (b := c) (W := W') (by omega) (by omega)
-      (fun x hx ↦ hw x (Finset.Ico_subset_Ico le_rfl hcb.le hx) _ (by omega))
-    have hR := ih (a := c) (b := b) (W := W') (by omega) (by omega)
-      (fun x hx ↦ hw x (Finset.Ico_subset_Ico hac.le le_rfl hx) _ (by omega))
-    have hc₁ : 0 < c - a := by omega
-    have hc₂ : 0 < b - c := by omega
-    have hadd : τ * (b - a : ℕ) = τ * (c - a : ℕ) + τ * (b - c : ℕ) := by
-      rw [← mul_add, ← Nat.cast_add, show c - a + (b - c) = b - a by omega]
-    rw [hadd, Nat.cast_succ, show D * (d + 1 : ℝ) - (D + 2) * W =
-      D * d - (D + 2) * W' + g by linarith only [he]]
-    refine hL.join hR hu hac hcb (by positivity) (by positivity) (hJ c) (by rw [add_mul]) ?_
-    rcases hg with hg | hg
-    · rw [hadd, mul_add] at hg
-      exact (add_le_add (min_le_left _ _) (min_le_left _ _)).trans hg
-    · exact (add_le_add (min_le_right _ _) (min_le_right _ _)).trans
-        ((show (2 : ℝ) + 2 ≤ 4 by norm_num).trans hg)
-
-/-- Propagation through an interval of at least `8^d` columns. If each column sees at
-most `W / 16` scales with an empty search for a weak bond, the exponential delay grows
-by `D` per level up to a loss `(D+2)W`. No upper bound on the strong bonds is needed. -/
-theorem bounds_of_few_misses (hu : IsEvolution p J T U)
-    (hJ : ∀ i, 0 ≤ J i) (hτ : 0 < τ) (hD : 0 ≤ D)
-    (hK : 32 * K * τ ≤ Real.exp (-D))
-    {d W : ℕ} (hl : 8 ^ d ≤ b - a) (hh : b - a < 2 ^ N)
-    (hW : ∀ x ∈ Finset.Ico a b,
-      16 * (misses J K N x true ∪ misses J K N x false).card ≤ W) :
-    Bounds p U T a b (τ * (b - a : ℕ)) (D * d - (D + 2) * W) :=
-  bounds_on_scales hu hJ hτ hD hK hl hh fun x hx ↦ (penalty_le _ _).trans (hW x hx)
-
-end Scales
-
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {J : ℕ → Ω → ℝ} {K R : ℝ} {k₀ N : ℕ}
+  {J : ℕ → Ω → ℝ}
 
-private theorem disjoint_window (x : ℕ) (dir : Bool) {k l : ℕ} (h : k ≠ l) :
-    Disjoint (window x dir k) (window x dir l) := by
-  wlog hkl : k < l generalizing k l
-  · exact (this h.symm (by omega)).symm
-  have h2 : 2 * 2 ^ k ≤ 2 ^ l := by
-    rw [← pow_succ']
-    exact Nat.pow_le_pow_right (by decide) hkl
-  refine Finset.disjoint_left.mpr fun c hc hd ↦ ?_
-  cases dir <;> simp [window] at hc hd <;> omega
-
-private theorem strong_prob (hm : ∀ i, Measurable (J i))
-    {i : ℕ} {u v : ℝ} (h : v ≤ μ.real {ω | J i ω ≤ u}) :
-    μ.real (J i ⁻¹' Ioi u) ≤ Real.exp (-v) := by
-  have he : J i ⁻¹' Ioi u = {ω | J i ω ≤ u}ᶜ := by ext ω; simp
-  rw [he, measureReal_compl (measurableSet_le (hm i) measurable_const), probReal_univ]
-  linarith only [h, Real.add_one_le_exp (-v)]
-
-omit [IsProbabilityMeasure μ] in
-private theorem prob_disjoint_strong {ι : Type*} (hi : iIndepFun J μ)
-    (S : Finset ι) (A : ι → Finset ℕ) (u : ι → ℝ)
-    (hA : (S : Set ι).PairwiseDisjoint A) :
-    μ.real {ω | ∀ k ∈ S, ∀ i ∈ A k, u k < J i ω} =
-      ∏ k ∈ S, ∏ i ∈ A k, μ.real (J i ⁻¹' Ioi (u k)) := by
-  classical
-  let v (i : ℕ) := if h : ∃ k ∈ S, i ∈ A k then u h.choose else 0
-  have hv {k i} (hk : k ∈ S) (hi' : i ∈ A k) : v i = u k := by
-    have h : ∃ k ∈ S, i ∈ A k := ⟨k, hk, hi'⟩
-    unfold v
-    rw [dite_eq_left h]
-    congr 1
-    exact by_contra fun hn ↦ Finset.disjoint_left.mp
-      (hA h.choose_spec.1 hk hn) h.choose_spec.2 hi'
-  have he : {ω | ∀ k ∈ S, ∀ i ∈ A k, u k < J i ω} =
-      ⋂ i ∈ S.biUnion A, J i ⁻¹' Ioi (v i) := by
-    ext ω
-    simp only [Set.mem_ofPred_eq, mem_iInter, mem_preimage, mem_Ioi]
-    constructor
-    · intro h i hi'
-      obtain ⟨k, hk, hik⟩ := Finset.mem_biUnion.mp hi'
-      rw [hv hk hik]
-      exact h k hk i hik
-    · intro h k hk i hik
-      rw [← hv hk hik]
-      exact h i (Finset.mem_biUnion.mpr ⟨k, hk, hik⟩)
-  rw [he, Measure.real, hi.measure_inter_preimage_eq_mul (S.biUnion A)
-    (sets := fun i ↦ Ioi (v i)) (fun _ _ ↦ measurableSet_Ioi), ENNReal.toReal_prod,
-    Finset.prod_biUnion hA]
-  exact Finset.prod_congr rfl fun k hk ↦ Finset.prod_congr rfl fun i hi' ↦ by rw [hv hk hi']; rfl
-
-private theorem prob_all_misses (hi : iIndepFun J μ) (hm : ∀ i, Measurable (J i))
-    (hR : 0 ≤ R) (ht : ∀ i k : ℕ, k₀ ≤ k → R / 2 ^ k ≤ μ.real {ω | J i ω ≤ K / 2 ^ k})
-    (x : ℕ) (dir : Bool) {S : Finset ℕ} (hS : ∀ k ∈ S, k₀ ≤ k) :
-    μ.real {ω | S ⊆ misses (fun i ↦ J i ω) K N x dir} ≤ Real.exp (-R * S.card) := by
-  by_cases h : ∀ k ∈ S, 2 ^ k ≤ (window x dir k).card
-  swap
-  · have he : {ω | S ⊆ misses (fun i ↦ J i ω) K N x dir} = ∅ :=
-      Set.eq_empty_iff_forall_notMem.mpr fun _ h' ↦ h fun k hk ↦ (mem_misses.mp (h' hk)).2.1
-    rw [he, measureReal_empty]
-    positivity
-  refine (measureReal_mono (μ := μ)
-    (s₁ := {ω | S ⊆ misses (fun i ↦ J i ω) K N x dir})
-    (s₂ := {ω | ∀ k ∈ S, ∀ i ∈ window x dir k,
-    K / 2 ^ k < J i ω}) (fun _ hw k hk ↦ (mem_misses.mp (hw hk)).2.2)).trans ?_
-  rw [prob_disjoint_strong hi S (window x dir) (fun k ↦ K / 2 ^ k)
-    (fun _ _ _ _ hkl ↦ disjoint_window x dir hkl), mul_comm, Real.exp_natCast_mul,
-    ← Finset.prod_const]
-  refine Finset.prod_le_prod₀ (fun _ _ ↦ Finset.prod_nonneg (fun _ _ ↦ measureReal_nonneg))
-    fun k hk ↦ ?_
-  calc
-    _ ≤ ∏ _i ∈ window x dir k, Real.exp (-(R / 2 ^ k)) :=
-      Finset.prod_le_prod₀ (fun _ _ ↦ measureReal_nonneg)
-        fun i _ ↦ strong_prob hm (ht i k (hS k hk))
-    _ ≤ Real.exp (-R) := by
-      rw [Finset.prod_const, ← Real.exp_natCast_mul, Real.exp_le_exp, mul_neg, neg_le_neg_iff,
-        ← mul_div_assoc, le_div_iff₀ (by positivity), mul_comm R]
-      exact mul_le_mul_of_nonneg_right (by exact_mod_cast h k hk) hR
-
-private theorem prob_many_misses (hi : iIndepFun J μ) (hm : ∀ i, Measurable (J i))
-    {q d : ℕ} (ht : ∀ i k : ℕ, k₀ ≤ k →
-      128 * (q + 5 : ℝ) / 2 ^ k ≤ μ.real {ω | J i ω ≤ K / 2 ^ k})
-    (hd : 128 * k₀ ≤ d) (x : ℕ) (dir : Bool) :
-    μ.real {ω | d < 64 * (misses (fun i ↦ J i ω) K N x dir).card} ≤
-      2 ^ N * ((2 : ℝ) ^ ((q + 5) * d))⁻¹ := by
-  classical
-  let P := (Finset.range N).powerset.filter fun S ↦ (∀ k ∈ S, k₀ ≤ k) ∧ d < 128 * S.card
-  let E (S : Finset ℕ) := {ω | S ⊆ misses (fun i ↦ J i ω) K N x dir}
-  have hsub : {ω | d < 64 * (misses (fun i ↦ J i ω) K N x dir).card} ⊆ ⋃ S ∈ P, E S := by
-    intro ω hω
-    let F := misses (fun i ↦ J i ω) K N x dir
-    change d < 64 * F.card at hω
-    refine mem_iUnion₂.mpr ⟨F \ Finset.range k₀, Finset.mem_filter.mpr ⟨?_, ?_, ?_⟩,
-      Finset.sdiff_subset⟩
-    · exact Finset.mem_powerset.mpr fun k hk ↦
-        Finset.mem_range.mpr (mem_misses.mp (Finset.mem_sdiff.mp hk).1).1
-    · exact fun k hk ↦ le_of_not_gt fun h ↦ (Finset.mem_sdiff.mp hk).2 (Finset.mem_range.mpr h)
-    · have := Finset.card_sdiff_add_card_inter F (Finset.range k₀)
-      have hle := Finset.card_le_card
-        (Finset.inter_subset_right : F ∩ Finset.range k₀ ⊆ Finset.range k₀)
-      rw [Finset.card_range] at hle
-      omega
-  have hP : (P.card : ℝ) ≤ 2 ^ N := by
-    have h := Finset.card_filter_le (Finset.range N).powerset
-      (fun S ↦ (∀ k ∈ S, k₀ ≤ k) ∧ d < 128 * S.card)
-    rw [Finset.card_powerset, Finset.card_range] at h
-    exact_mod_cast h
-  refine (measureReal_mono (μ := μ) hsub (measure_ne_top μ _)).trans
-    ((measureReal_biUnion_finset_le P E).trans ?_)
-  calc
-    _ ≤ ∑ _S ∈ P, ((2 : ℝ) ^ ((q + 5) * d))⁻¹ := by
-      refine Finset.sum_le_sum fun S hS ↦ ?_
-      obtain ⟨_, hS₀, hS₁⟩ := Finset.mem_filter.mp hS
-      refine (prob_all_misses (N := N) hi hm (by positivity : 0 ≤ 128 * (q + 5 : ℝ))
-        ht x dir hS₀).trans ?_
-      rw [neg_mul, Real.exp_neg]
-      apply inv_anti₀ (by positivity)
-      calc
-        _ ≤ Real.exp 1 ^ ((q + 5) * d) := by
-          gcongr
-          linarith only [Real.add_one_le_exp 1]
-        _ ≤ _ := by
-          rw [← Real.exp_natCast_mul, mul_one, Real.exp_le_exp]
-          push_cast
-          have h : (d : ℝ) ≤ 128 * S.card := by exact_mod_cast hS₁.le
-          exact (mul_le_mul_of_nonneg_left h (by positivity : 0 ≤ (q : ℝ) + 5)).trans_eq (by ring)
-    _ ≤ _ := by rw [Finset.sum_const, nsmul_eq_mul]; gcongr
-
-private def manyMisses (J : ℕ → Ω → ℝ) (K : ℝ) (q d : ℕ) : Set Ω :=
-  ⋃ x ∈ Finset.range (2 ^ (q * (d + 1))), ⋃ dir : Bool,
-    {ω | d < 64 * (misses (fun i ↦ J i ω) K (3 * (d + 1)) x dir).card}
-
-private theorem prob_manyMisses (hi : iIndepFun J μ) (hm : ∀ i, Measurable (J i))
-    {q d : ℕ} (ht : ∀ i k : ℕ, k₀ ≤ k →
-      128 * (q + 5 : ℝ) / 2 ^ k ≤ μ.real {ω | J i ω ≤ K / 2 ^ k})
-    (hd : 128 * k₀ ≤ d) :
-    μ.real (manyMisses J K q d) ≤ 2 ^ (q + 4) * (1 / 4 : ℝ) ^ d := by
-  unfold manyMisses
-  refine (measureReal_biUnion_finset_le _ _).trans ?_
-  calc
-    _ ≤ ∑ _x ∈ Finset.range (2 ^ (q * (d + 1))),
-        ∑ _dir : Bool, (2 : ℝ) ^ (3 * (d + 1)) * ((2 : ℝ) ^ ((q + 5) * d))⁻¹ := by
-      refine Finset.sum_le_sum fun x _ ↦ (measureReal_iUnion_fintype_le _).trans ?_
-      exact Finset.sum_le_sum fun dir _ ↦ prob_many_misses hi hm ht hd x dir
-    _ = _ := by
-      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_bool, Finset.card_range,
-        nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat]
-      rw [show q * (d + 1) = q * d + q by ring, show 3 * (d + 1) = 3 * d + 3 by ring,
-        show (q + 5) * d = q * d + 3 * d + 2 * d by ring,
-        pow_add, pow_add, pow_add, pow_add, pow_add, pow_mul 2 2, one_div, inv_pow]
-      field_simp
-      ring
 /-- Independent nonnegative bond strengths with a uniform lower bound on their
 distribution functions near zero. The laws may differ and need not have densities. -/
 structure IndependentWeakBonds (μ : Measure Ω) (J : ℕ → Ω → ℝ) (c δ : ℝ) : Prop where
@@ -402,58 +67,7 @@ structure IndependentWeakBonds (μ : Measure Ω) (J : ℕ → Ω → ℝ) (c δ 
   /-- The probability of a weak bond is at least linear in the threshold. -/
   lower : ∀ i, ∀ u : ℝ, 0 < u → u ≤ δ → c * u ≤ μ.real {ω | J i ω ≤ u}
 
-variable {c δ τ D : ℝ}
-
-/-- The window threshold for a spatial range of `2^(q*(d+1))` columns at depth `d`. -/
-noncomputable def threshold (c : ℝ) (q : ℕ) := 128 * (q + 5 : ℝ) / c
-
-omit [IsProbabilityMeasure μ] in
-private theorem IndependentWeakBonds.threshold_estimate (h : IndependentWeakBonds μ J c δ)
-    (q : ℕ) :
-    ∃ k₀ : ℕ, ∀ i k : ℕ, k₀ ≤ k →
-      128 * (q + 5 : ℝ) / 2 ^ k ≤ μ.real {ω | J i ω ≤ threshold c q / 2 ^ k} := by
-  have hc := h.slope
-  have hδ := h.scale
-  obtain ⟨k₀, hk₀⟩ := pow_unbounded_of_one_lt (threshold c q / δ) (by norm_num : (1 : ℝ) < 2)
-  refine ⟨k₀, fun i k hk ↦ ?_⟩
-  have hpos : 0 < threshold c q / 2 ^ k := by unfold threshold; positivity
-  have hle : threshold c q / 2 ^ k ≤ δ := by
-    rw [div_le_iff₀ (by positivity), mul_comm, ← div_le_iff₀ hδ]
-    exact hk₀.le.trans (pow_le_pow_right₀ (by norm_num) hk)
-  refine le_trans (le_of_eq ?_) (h.lower i _ hpos hle)
-  unfold threshold
-  rw [← mul_div_assoc, mul_div_cancel₀ _ hc.ne']
-
-/-- Almost surely, at every sufficiently large depth, the number of missed scales
-is small simultaneously at all columns in an exponentially growing interval. -/
-theorem IndependentWeakBonds.ae_few_misses (h : IndependentWeakBonds μ J c δ) (q : ℕ) :
-    ∀ᵐ ω ∂μ, ∀ᶠ d : ℕ in atTop, ∀ x < 2 ^ (q * (d + 1)),
-      16 * (misses (fun i ↦ J i ω) (threshold c q) (3 * (d + 1)) x true ∪
-        misses (fun i ↦ J i ω) (threshold c q) (3 * (d + 1)) x false).card ≤ d / 2 := by
-  obtain ⟨k₀, ht⟩ := h.threshold_estimate q
-  let E := manyMisses J (threshold c q) q
-  have hs : Summable (fun d ↦ μ.real (E d)) := by
-    refine Summable.of_norm_bounded_eventually
-      ((summable_geometric_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 4)
-        (by norm_num)).mul_left (2 ^ (q + 4))) ?_
-    rw [Nat.cofinite_eq_atTop]
-    filter_upwards [eventually_ge_atTop (128 * k₀)] with d hd
-    rw [Real.norm_of_nonneg measureReal_nonneg]
-    exact prob_manyMisses h.indep h.measurable ht hd
-  have hsum : (∑' d : ℕ, μ (E d)) ≠ ∞ := by
-    have he (i : ℕ) : ENNReal.ofReal (μ.real (E i)) = μ (E i) :=
-      ofReal_measureReal (measure_ne_top μ _)
-    simpa only [he] using hs.tsum_ofReal_ne_top
-  filter_upwards [ae_eventually_notMem hsum] with ω hω
-  filter_upwards [hω] with d hd x hx
-  have hu (dir : Bool) : 64 * (misses (fun i ↦ J i ω) (threshold c q)
-      (3 * (d + 1)) x dir).card ≤ d := by
-    exact le_of_not_gt fun hh ↦ hd (mem_iUnion₂.mpr
-      ⟨x, Finset.mem_range.mpr hx, mem_iUnion.mpr ⟨dir, hh⟩⟩)
-  exact (Nat.mul_le_mul_left 16 (Finset.card_union_le _ _)).trans (by
-    have := hu true
-    have := hu false
-    omega)
+variable {c δ : ℝ}
 
 universe u v
 
@@ -464,75 +78,6 @@ def UniformBound (J : ℕ → ℝ) (a b : ℕ) (L d : ℝ) : Prop :=
     [∀ x, Fintype (X x)] [∀ x, DecidableEq (X x)] {p : V → ℕ}
     {U : ℝ → Matrix (Config X) (Config X) ℂ} {T : ℝ},
     IsEvolution p J T U → Bounds p U T a b L d
-
-/-- At depth `d`, the bound holds on all intervals of length in `[8^d,8^(d+1))`
-contained in the first `2^(q*(d+1))` columns. Only the lower cutoff for the depth
-depends on the sample. -/
-theorem IndependentWeakBonds.ae_interval_bounds (h : IndependentWeakBonds μ J c δ) (q : ℕ)
-    (hτ : 0 < τ) (hD : 0 ≤ D) (hK : 32 * threshold c q * τ ≤ Real.exp (-D)) :
-    ∀ᵐ ω ∂μ, ∀ᶠ d : ℕ in atTop, ∀ a b : ℕ, 8 ^ d ≤ b - a → b - a < 8 ^ (d + 1) →
-      b ≤ 2 ^ (q * (d + 1)) →
-      UniformBound.{u, v} (fun i ↦ J i ω) a b (τ * (b - a : ℕ)) ((D / 2 - 1) * d) := by
-  filter_upwards [h.ae_few_misses q, h.nonneg] with ω hω hj
-  filter_upwards [hω] with d hd a b hl hh hb
-  intro V _ _ X _ _ p U T hu
-  have hh' : b - a < 2 ^ (3 * (d + 1)) := by rw [pow_mul]; exact hh
-  have hW := bounds_of_few_misses hu hj hτ hD hK hl hh'
-    (W := d / 2) (fun x hx ↦ hd x ((Finset.mem_Ico.mp hx).2.trans_le hb))
-  apply hW.mono
-  have hf : 2 * ((d / 2 : ℕ) : ℝ) ≤ d := by exact_mod_cast (by omega : 2 * (d / 2) ≤ d)
-  linarith only [mul_le_mul_of_nonneg_left hf (by positivity : 0 ≤ D + 2)]
-
-private theorem tendsto_log_eight : Tendsto (Nat.log 8) atTop atTop := by
-  refine tendsto_atTop.mpr fun d ↦ ?_
-  filter_upwards [eventually_ge_atTop (8 ^ d)] with m hm
-  exact Nat.le_log_of_pow_le (by decide) hm
-
-private theorem log_le_depth {m : ℕ} (hm : 8 ≤ m) :
-    Real.log m ≤ 2 * Real.log 8 * (Nat.log 8 m : ℝ) := by
-  let d := Nat.log 8 m
-  have hd : 1 ≤ d := Nat.le_log_of_pow_le (by decide) (by simpa using hm)
-  have hp : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
-  have hl : (m : ℝ) ≤ (8 : ℝ) ^ (d + 1) := by
-    exact_mod_cast (Nat.lt_pow_succ_log_self (by decide : 1 < 8) m).le
-  have h' : (1 : ℝ) ≤ d := by exact_mod_cast hd
-  refine (Real.log_le_log hp hl).trans ?_
-  rw [Real.log_pow, Nat.cast_succ]
-  change ((d : ℝ) + 1) * Real.log 8 ≤ 2 * Real.log 8 * d
-  linarith only [mul_le_mul_of_nonneg_right h' (Real.log_pos (by norm_num : (1 : ℝ) < 8)).le]
-
-/-- A logarithmic time delay per column, almost surely at every sufficiently large
-length. The rate `γ` and the polynomial range of positions are arbitrary. The time
-constant is deterministic and may decrease as either exponent increases. -/
-theorem IndependentWeakBonds.ae_logarithmic (h : IndependentWeakBonds μ J c δ) (q : ℕ)
-    {γ : ℝ} (hγ : 0 ≤ γ) :
-    ∃ τ : ℝ, 0 < τ ∧ ∀ᵐ ω ∂μ, ∀ᶠ m : ℕ in atTop, ∀ a : ℕ, a + m ≤ m ^ q →
-      UniformBound.{u, v} (fun i ↦ J i ω) a (a + m) (τ * m) (γ * Real.log m) := by
-  let D := 2 + 4 * γ * Real.log 8
-  have h8 := Real.log_pos (by norm_num : (1 : ℝ) < 8)
-  have hD : 0 ≤ D := by unfold D; positivity
-  let K := threshold c (3 * q)
-  have hK : 0 < K := by have := h.slope; unfold K threshold; positivity
-  let τ := Real.exp (-D) / (32 * K)
-  have hτ : 0 < τ := by unfold τ; positivity
-  have he : 32 * threshold c (3 * q) * τ ≤ Real.exp (-D) :=
-    (mul_div_cancel₀ _ (by positivity : (32 : ℝ) * K ≠ 0)).le
-  refine ⟨τ, hτ, ?_⟩
-  filter_upwards [h.ae_interval_bounds (3 * q) hτ hD he] with ω hω
-  filter_upwards [tendsto_log_eight.eventually hω, eventually_ge_atTop 8] with m hd hm a ha
-  let d := Nat.log 8 m
-  have hl : 8 ^ d ≤ m := Nat.pow_log_le_self 8 (by omega)
-  have hh : m < 8 ^ (d + 1) := Nat.lt_pow_succ_log_self (by decide) m
-  have hb : a + m ≤ 2 ^ (3 * q * (d + 1)) := by
-    rw [show 3 * q * (d + 1) = 3 * (d + 1) * q by ring, pow_mul, pow_mul]
-    exact ha.trans (Nat.pow_le_pow_left hh.le q)
-  intro V _ _ X _ _ p U T hu
-  have hB := hd a (a + m) (by rwa [Nat.add_sub_cancel_left]) (by rwa [Nat.add_sub_cancel_left])
-    hb hu
-  rw [Nat.add_sub_cancel_left] at hB
-  apply hB.mono
-  unfold D
-  linarith only [mul_le_mul_of_nonneg_left (log_le_depth hm) hγ]
 
 /-- The normalized operator-norm commutator between columns at the ends of
 `[a,b)` is at most `ε` up to time `t`, uniformly over admissible controls. -/
@@ -554,45 +99,483 @@ theorem UniformBound.signal {J : ℕ → ℝ} {a b : ℕ} {L d t ε : ℝ}
   refine ((h hu).comm_le hu h0 hs hA hB).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
   exact le_trans (by gcongr) hε
 
-/-- For every power `r`, almost surely the signal is at most `m^(-r)` up to a
-positive constant times `m log m` for every sufficiently large `m`. This holds
-simultaneously on all intervals of length `m` in the first `m^q` columns. -/
-theorem IndependentWeakBonds.ae_signal (h : IndependentWeakBonds μ J c δ) (q r : ℕ) :
-    ∃ τ : ℝ, 0 < τ ∧ ∀ᵐ ω ∂μ, ∀ᶠ m : ℕ in atTop, ∀ a : ℕ, a + m ≤ m ^ q →
-      SignalBound.{u, v} (fun i ↦ J i ω) a (a + m) (τ * m * Real.log m) ((m : ℝ) ^ r)⁻¹ := by
-  obtain ⟨τ, hτ, hω⟩ := h.ae_logarithmic q (by positivity : 0 ≤ (r : ℝ) + 1)
-  refine ⟨τ, hτ, ?_⟩
-  filter_upwards [hω] with ω hw
-  filter_upwards [hw, eventually_gt_atTop 0] with m hm hp a ha
-  have hm' : 0 < (m : ℝ) := by exact_mod_cast hp
-  apply UniformBound.signal (L := τ * m) (d := (r + 1 : ℝ) * Real.log m)
+/-- The reciprocal strength capped at `M`. For a broken bond this is `M`. -/
+noncomputable def bondCost (M j : ℝ) := (max M⁻¹ j)⁻¹
+
+variable {M B : ℝ}
+
+private theorem cost_bounds (hM : 0 < M) (j : ℝ) :
+    0 ≤ bondCost M j ∧ bondCost M j ≤ M ∧ j * bondCost M j ≤ 1 := by
+  have ha : 0 < max M⁻¹ j := lt_max_of_lt_left (by positivity)
+  exact ⟨(inv_pos.mpr ha).le, inv_le_of_inv_le₀ hM (le_max_left _ _),
+    mul_inv_le_one_of_le₀ (le_max_right _ _) ha.le⟩
+
+private theorem measurable_cost (M : ℝ) : Measurable (bondCost M) :=
+  (measurable_const.max measurable_id).inv
+
+private theorem integrable_cost {f : Ω → ℝ} (hf : Measurable f) (hM : 0 < M) :
+    Integrable (fun ω ↦ bondCost M (f ω)) μ := by
+  refine Integrable.of_bound ((measurable_cost M).comp hf).aestronglyMeasurable M ?_
+  filter_upwards with ω
+  obtain ⟨ha, hb, _⟩ := cost_bounds hM (f ω)
+  exact (Real.norm_of_nonneg ha).trans_le hb
+
+private theorem exp_neg_le_linear {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1) :
+    Real.exp (-x) ≤ 1 - x / 2 := by
+  rw [Real.exp_neg, inv_le_iff_one_le_mul₀ (Real.exp_pos _)]
+  refine le_trans (b := (1 - x / 2) * (x + 1)) ?_
+    (mul_le_mul_of_nonneg_left (Real.add_one_le_exp _) (by linarith))
+  nlinarith only [mul_nonneg hx (sub_nonneg.mpr hx')]
+
+private theorem integral_exp_cost {f : Ω → ℝ} (hf : Measurable f) (hM : 0 < M)
+    (hb : B ≤ ∫ ω, bondCost M (f ω) ∂μ) :
+    (∫ ω, Real.exp (-(bondCost M (f ω) / M)) ∂μ) ≤ Real.exp (-(B / M) / 2) := by
+  let Y (ω : Ω) := bondCost M (f ω) / M
+  have hY : Integrable Y μ := (integrable_cost hf hM).div_const M
+  have hn (ω : Ω) : 0 ≤ Y ω := div_nonneg (cost_bounds hM (f ω)).1 hM.le
+  have h1 (ω : Ω) : Y ω ≤ 1 := (div_le_one hM).mpr (cost_bounds hM (f ω)).2.1
+  have he : Integrable (fun ω ↦ Real.exp (-Y ω)) μ := by
+    have hm : Measurable Y := ((measurable_cost M).comp hf).div_const M
+    refine Integrable.of_bound hm.neg.exp.aestronglyMeasurable 1 ?_
+    filter_upwards with ω
+    rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_one_iff]
+    exact neg_nonpos.mpr (hn ω)
+  have hi := integral_mono he ((integrable_const (1 : ℝ)).sub (hY.div_const 2))
+    (fun ω ↦ exp_neg_le_linear (hn ω) (h1 ω))
+  simp only [Pi.sub_apply] at hi
+  rw [integral_sub (integrable_const _) (hY.div_const _), integral_const, probReal_univ,
+    one_smul, integral_div] at hi
+  unfold Y at hi
+  rw [integral_div] at hi
+  exact hi.trans (by linarith only [div_le_div_of_nonneg_right hb hM.le,
+    Real.add_one_le_exp (-(B / M) / 2)])
+
+private theorem integral_exp_sum_cost (hi : iIndepFun J μ) (hm : ∀ i, Measurable (J i))
+    (hM : 0 < M) (hb : ∀ i, B ≤ ∫ ω, bondCost M (J i ω) ∂μ) (S : Finset ℕ) :
+    (∫ ω, Real.exp (-((∑ i ∈ S, bondCost M (J i ω)) / M)) ∂μ) ≤
+      Real.exp (-(S.card * B) / (2 * M)) := by
+  let f (x : ℝ) := Real.exp (-(bondCost M x / M))
+  have hf : Measurable f := ((measurable_cost M).div_const M).neg.exp
+  have hprod : (∫ ω, ∏ i ∈ S, f (J i ω) ∂μ) = ∏ i ∈ S, ∫ ω, f (J i ω) ∂μ := by
+    have hS := iIndepFun.precomp (g := fun i : S ↦ i.val) Subtype.val_injective hi
+    have h := hS.integral_fun_prod_comp (f := fun _ ↦ f)
+      (fun i ↦ (hm i).aemeasurable) (fun _ ↦ hf.aestronglyMeasurable)
+    have e₁ (ω : Ω) : ∏ i : S, f (J i ω) = ∏ i ∈ S, f (J i ω) :=
+      Finset.prod_coe_sort S (fun i ↦ f (J i ω))
+    have e₂ : (∏ i : S, ∫ ω, f (J i ω) ∂μ) = ∏ i ∈ S, ∫ ω, f (J i ω) ∂μ :=
+      Finset.prod_coe_sort S (fun i ↦ ∫ ω, f (J i ω) ∂μ)
+    simpa only [e₁, e₂] using h
+  simp_rw [Finset.sum_div, ← Finset.sum_neg_distrib, Real.exp_sum]
+  refine hprod.trans_le ?_
+  calc
+    _ ≤ ∏ _i ∈ S, Real.exp (-(B / M) / 2) := Finset.prod_le_prod₀
+      (fun _ _ ↦ integral_nonneg (fun _ ↦ (Real.exp_pos _).le))
+      (fun i _ ↦ integral_exp_cost (hm i) hM (hb i))
+    _ = _ := by rw [Finset.prod_const, ← Real.exp_natCast_mul]; congr 1; ring
+
+/-- A lower-tail estimate for the total capped reciprocal strength. A uniform
+bound on the first moments suffices, even for different bond laws. -/
+theorem prob_low_bondCost (hi : iIndepFun J μ) (hm : ∀ i, Measurable (J i))
+    (hM : 0 < M) (hb : ∀ i, B ≤ ∫ ω, bondCost M (J i ω) ∂μ) (S : Finset ℕ) :
+    μ.real {ω | (∑ i ∈ S, bondCost M (J i ω)) < S.card * B / 4} ≤
+      Real.exp (-(S.card * B) / (4 * M)) := by
+  let C (ω : Ω) := ∑ i ∈ S, bondCost M (J i ω)
+  let f (ω : Ω) := Real.exp (-(C ω / M))
+  let x := -(S.card * B) / (4 * M)
+  have hC : Measurable C := Finset.measurable_fun_sum _
+    (fun i _ ↦ (measurable_cost M).comp (hm i))
+  have hf : Integrable f μ := by
+    refine Integrable.of_bound (hC.div_const M).neg.exp.aestronglyMeasurable 1 ?_
+    filter_upwards with ω
+    have hn : 0 ≤ C ω := Finset.sum_nonneg fun _ _ ↦ (cost_bounds hM _).1
+    rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_one_iff]
+    exact neg_nonpos.mpr (div_nonneg hn hM.le)
+  have hsub : {ω | C ω < S.card * B / 4} ⊆ {ω | Real.exp x ≤ f ω} := by
+    intro ω hω
+    change C ω < _ at hω
+    change Real.exp x ≤ Real.exp _
+    rw [Real.exp_le_exp]
+    unfold x
+    field_simp
+    linarith only [hω]
+  refine (measureReal_mono (μ := μ) hsub (measure_ne_top μ _)).trans ?_
+  change _ ≤ Real.exp x
+  apply le_of_mul_le_mul_left _ (Real.exp_pos x)
+  rw [← Real.exp_add, show x + x = -(S.card * B) / (2 * M) by unfold x; ring]
+  refine (mul_meas_ge_le_integral_of_nonneg (f := f) ?_ hf _).trans
+    (integral_exp_sum_cost hi hm hM hb S)
+  filter_upwards with ω
+  exact (Real.exp_pos _).le
+
+private theorem prob_short_interval (hi : iIndepFun J μ) (hm : ∀ i, Measurable (J i))
+    (hM : 0 < M) (hB : 0 ≤ B) (hb : ∀ i, B ≤ ∫ ω, bondCost M (J i ω) ∂μ)
+    {m : ℕ} (hm' : 2 ≤ m) (a : ℕ) :
+    μ.real {ω | (∑ i ∈ Finset.Ioo a (a + m), bondCost M (J i ω)) < m * B / 8} ≤
+      Real.exp (-(m * B) / (8 * M)) := by
+  let S := Finset.Ioo a (a + m)
+  have hcard : (m : ℝ) ≤ 2 * S.card := by
+    have h : m ≤ 2 * S.card := by rw [show S = Finset.Ioo a (a + m) by rfl, Nat.card_Ioo]; omega
+    exact_mod_cast h
+  have hc := mul_le_mul_of_nonneg_right hcard hB
+  refine le_trans (measureReal_mono (μ := μ) ?_ (measure_ne_top μ _))
+    ((prob_low_bondCost hi hm hM hb S).trans ?_)
+  · have hle : m * B / 8 ≤ S.card * B / 4 := by linarith only [hc]
+    exact fun _ hw ↦ lt_of_lt_of_le hw hle
+  rw [Real.exp_le_exp]
+  field_simp
+  linarith only [hc]
+
+private def shortIntervals (J : ℕ → Ω → ℝ) (M B : ℕ → ℝ) (q m : ℕ) : Set Ω :=
+  ⋃ a ∈ Finset.range (m ^ q),
+    {ω | (∑ i ∈ Finset.Ioo a (a + m), bondCost (M m) (J i ω)) < m * B m / 8}
+
+private theorem prob_shortIntervals (hi : iIndepFun J μ) (hm : ∀ i, Measurable (J i))
+    {M B : ℕ → ℝ} {m q : ℕ} (hm' : 2 ≤ m) (hM : 0 < M m) (hB : 0 ≤ B m)
+    (hb : ∀ i, B m ≤ ∫ ω, bondCost (M m) (J i ω) ∂μ)
+    (hg : (q + 2 : ℝ) * Real.log m ≤ m * B m / (8 * M m)) :
+    μ.real (shortIntervals J M B q m) ≤ ((m : ℝ) ^ 2)⁻¹ := by
+  have hp : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
+  have he : Real.exp (-(m * B m) / (8 * M m)) ≤ ((m : ℝ) ^ (q + 2))⁻¹ := by
+    rw [neg_div, Real.exp_neg]
+    apply inv_anti₀ (by positivity)
+    rw [← Real.exp_log hp, ← Real.exp_natCast_mul, Real.exp_log hp, Real.exp_le_exp]
+    push_cast
+    exact hg
+  unfold shortIntervals
+  refine (measureReal_biUnion_finset_le _ _).trans ?_
+  calc
+    _ ≤ ∑ _a ∈ Finset.range (m ^ q), ((m : ℝ) ^ (q + 2))⁻¹ :=
+      Finset.sum_le_sum fun a _ ↦ (prob_short_interval hi hm hM hB hb hm' a).trans he
+    _ = _ := by
+      rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_pow, pow_add]
+      field_simp
+
+/-- A uniform quenched Lieb–Robinson bound from truncated reciprocal moments.
+The cap `M m` and common lower bound `B m` on the means can depend on the length.
+The last hypothesis makes all exceptional interval probabilities summable. -/
+theorem ae_uniform_of_capped_mean (hi : iIndepFun J μ) (hm : ∀ i, Measurable (J i))
+    (hj : ∀ᵐ ω ∂μ, ∀ i, 0 ≤ J i ω) (q : ℕ) {M B : ℕ → ℝ}
+    (hh : ∀ᶠ m in atTop, 0 < M m ∧ 0 ≤ B m ∧
+      (∀ i, B m ≤ ∫ ω, bondCost (M m) (J i ω) ∂μ) ∧
+      (q + 2 : ℝ) * Real.log m ≤ m * B m / (8 * M m)) :
+    ∀ᵐ ω ∂μ, ∀ᶠ m : ℕ in atTop, ∀ a : ℕ, a + m ≤ m ^ q →
+      UniformBound.{u, v} (fun i ↦ J i ω) a (a + m) (M m / (32 * Real.exp 1))
+        (m * B m / (8 * M m)) := by
+  let E := shortIntervals J M B q
+  have hs : Summable (fun m ↦ μ.real (E m)) := by
+    refine Summable.of_norm_bounded_eventually
+      (Real.summable_nat_pow_inv.mpr (by decide : 1 < 2)) ?_
+    rw [Nat.cofinite_eq_atTop]
+    filter_upwards [hh, eventually_ge_atTop 2] with m h h2
+    rw [Real.norm_of_nonneg measureReal_nonneg]
+    exact prob_shortIntervals hi hm h2 h.1 h.2.1 h.2.2.1 h.2.2.2
+  have hsum : (∑' m : ℕ, μ (E m)) ≠ ∞ := by
+    have he (m : ℕ) : ENNReal.ofReal (μ.real (E m)) = μ (E m) :=
+      ofReal_measureReal (measure_ne_top μ _)
+    simpa only [he] using hs.tsum_ofReal_ne_top
+  filter_upwards [ae_eventually_notMem hsum, hj] with ω hw hj'
+  filter_upwards [hw, hh, eventually_ge_atTop 2] with m hc h h2 a ha
+  have hcost : m * B m / 8 ≤ ∑ i ∈ Finset.Ioo a (a + m), bondCost (M m) (J i ω) :=
+    le_of_not_gt fun h' ↦ hc (mem_iUnion₂.mpr ⟨a, Finset.mem_range.mpr (by omega), h'⟩)
+  intro V _ _ X _ _ p U T hu
+  apply (bounds_of_costs (a := a) (b := a + m) hu hj' zero_le_one h.1
+    (w := fun i ↦ bondCost (M m) (J i ω)) (fun i _ ↦ cost_bounds h.1 _)).mono
+  rw [one_mul]
+  exact (show m * B m / (8 * M m) = m * B m / 8 / M m by ring).le.trans
+    (div_le_div_of_nonneg_right hcost h.1.le)
+
+/-- Evaluate a bound obtained from a capped mean at half its delay. -/
+theorem UniformBound.signal_of_capped_mean {J : ℕ → ℝ} {a m : ℕ} (hM : 0 < M)
+    (h : UniformBound.{u, v} J a (a + m) (M / (32 * Real.exp 1)) (m * B / (8 * M))) :
+    SignalBound.{u, v} J a (a + m) (m * B / (512 * Real.exp 1))
+      (Real.exp (-(m * B) / (16 * M))) := by
+  apply UniformBound.signal (L := M / (32 * Real.exp 1)) (d := m * B / (8 * M))
+  · exact @h
+  · positivity
+  exact le_of_eq (by congr 1; field_simp; ring)
+
+private theorem integral_bondCost_double {f : Ω → ℝ} (hf : Measurable f) (hM : 0 < M) :
+    (∫ ω, bondCost M (f ω) ∂μ) + μ.real {ω | f ω ≤ (2 * M)⁻¹} * M ≤
+      ∫ ω, bondCost (2 * M) (f ω) ∂μ := by
+  let E := {ω | f ω ≤ (2 * M)⁻¹}
+  have hE : MeasurableSet E := measurableSet_le hf measurable_const
+  have he := (integrable_const (μ := μ) M).indicator hE
+  rw [← smul_eq_mul, ← integral_indicator_const M hE, ← integral_add (integrable_cost hf hM) he]
+  refine integral_mono ((integrable_cost hf hM).add he) (integrable_cost hf (by positivity))
+    fun ω ↦ ?_
+  have hi := inv_anti₀ hM (by linarith : M ≤ 2 * M)
+  by_cases h : ω ∈ E
+  · rw [indicator_of_mem h]
+    change f ω ≤ (2 * M)⁻¹ at h
+    simp only [bondCost, max_eq_left h, max_eq_left (h.trans hi), inv_inv]
+    linarith
+  · rw [indicator_of_notMem h, add_zero]
+    exact inv_anti₀ (lt_max_of_lt_left (by positivity : 0 < (2 * M)⁻¹))
+      (max_le_max hi le_rfl)
+
+/-- Each doubling of the cap adds at least `c/2` to the mean capped reciprocal.
+The estimate only uses the distribution function below `δ`. -/
+theorem IndependentWeakBonds.mean_bondCost (h : IndependentWeakBonds μ J c δ) (k i : ℕ) :
+    c * k / 2 ≤ ∫ ω, bondCost (2 ^ k / δ) (J i ω) ∂μ := by
+  have hd := h.scale
+  induction k with
+  | zero =>
+    rw [Nat.cast_zero, mul_zero, zero_div]
+    exact integral_nonneg fun ω ↦ (cost_bounds (by positivity) _).1
+  | succ k ih =>
+    let M := (2 : ℝ) ^ k / δ
+    have hM : 0 < M := by unfold M; positivity
+    have hM' : (2 * M)⁻¹ ≤ δ := by
+      apply inv_le_of_inv_le₀ hd
+      unfold M
+      rw [← mul_div_assoc, ← one_div]
+      gcongr
+      exact one_le_mul_of_one_le_of_one_le (by norm_num) (one_le_pow₀ (by norm_num))
+    have hstep : c / 2 ≤ μ.real {ω | J i ω ≤ (2 * M)⁻¹} * M := by
+      refine le_trans (b := c * (2 * M)⁻¹ * M) (le_of_eq (by field_simp))
+        (mul_le_mul_of_nonneg_right (h.lower i _ (by positivity) hM') hM.le)
+    rw [show (2 : ℝ) ^ (k + 1) / δ = 2 * M by unfold M; rw [pow_succ']; ring,
+      Nat.cast_succ, show c * (k + 1 : ℝ) / 2 = c * k / 2 + c / 2 by ring]
+    exact (add_le_add ih hstep).trans (integral_bondCost_double (h.measurable i) hM)
+
+private theorem bondCost_mono {L : ℝ} (hM : 0 < M) (h : M ≤ L) (j : ℝ) :
+    bondCost M j ≤ bondCost L j :=
+  inv_anti₀ (lt_max_of_lt_left (inv_pos.mpr (hM.trans_le h))) (max_le_max (inv_anti₀ hM h) le_rfl)
+
+private theorem IndependentWeakBonds.mean_power_cost (h : IndependentWeakBonds μ J c δ)
+    {m : ℕ} {ε : ℝ} (hm : (0 : ℝ) < m) (hx : 2 * Real.log 2 ≤ Real.log m * ε) (i : ℕ) :
+    c * ε / (4 * Real.log 2) * Real.log m ≤
+      ∫ ω, bondCost ((m : ℝ) ^ ε / δ) (J i ω) ∂μ := by
+  have hd := h.scale
+  have hc := h.slope
+  have h2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  let x := Real.log m * ε / Real.log 2
+  let k := ⌊x⌋₊
+  have hx' : 2 ≤ x := (le_div_iff₀ h2).mpr hx
+  have hk : (k : ℝ) ≤ x := Nat.floor_le (by linarith)
+  have hk' : x < (k : ℝ) + 1 := Nat.lt_floor_add_one _
+  have hpow : (2 : ℝ) ^ k ≤ (m : ℝ) ^ ε := by
+    rw [Real.rpow_def_of_pos hm, ← Real.exp_log (by positivity : (0 : ℝ) < 2 ^ k),
+      Real.log_pow, Real.exp_le_exp]
+    exact (le_div_iff₀ h2).mp hk
+  refine le_trans (b := c * k / 2) ?_ ((h.mean_bondCost k i).trans ?_)
+  · calc
+      _ = c * x / 4 := by unfold x; ring
+      _ ≤ _ := by
+        have h' : x ≤ 2 * k := by linarith
+        linarith only [mul_le_mul_of_nonneg_left h' hc.le]
+  · exact integral_mono (integrable_cost (h.measurable i) (by positivity))
+      (integrable_cost (h.measurable i) (by positivity))
+      fun _ ↦ bondCost_mono (by positivity) (div_le_div_of_nonneg_right hpow hd.le) _
+
+private theorem large_power {ε : ℝ} (he : ε < 1) (b : ℝ) :
+    ∀ᶠ m : ℕ in atTop, b ≤ (m : ℝ) ^ (1 - ε) :=
+  ((tendsto_rpow_atTop (sub_pos.mpr he)).comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop b)
+
+private theorem large_log : Tendsto (fun m : ℕ ↦ Real.log m) atTop atTop :=
+  Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+
+/-- A delay of order `m log m` on every sufficiently long interval. Choosing any
+`0 < ε < 1` gives an exponent of order `m^(1-ε) log m` outside the front.
+The same realization works simultaneously over a polynomially growing region. -/
+theorem IndependentWeakBonds.ae_logarithmic (h : IndependentWeakBonds μ J c δ)
+    (q : ℕ) {ε : ℝ} (he : 0 < ε) (he' : ε < 1) :
+    ∀ᵐ ω ∂μ, ∀ᶠ m : ℕ in atTop, ∀ a : ℕ, a + m ≤ m ^ q →
+      UniformBound.{u, v} (fun i ↦ J i ω) a (a + m)
+        ((m : ℝ) ^ ε / (32 * δ * Real.exp 1))
+        (c * δ * ε / (32 * Real.log 2) * (m : ℝ) ^ (1 - ε) * Real.log m) := by
+  have hd := h.scale
+  have hc := h.slope
+  have h2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  let M (m : ℕ) := (m : ℝ) ^ ε / δ
+  let B (m : ℕ) := c * ε / (4 * Real.log 2) * Real.log m
+  let A := c * δ * ε / (32 * Real.log 2)
+  have hA : 0 < A := by unfold A; positivity
+  have hz (m : ℕ) (hm : (0 : ℝ) < m) :
+      m * B m / (8 * M m) = A * (m : ℝ) ^ (1 - ε) * Real.log m := by
+    unfold M B A
+    rw [Real.rpow_sub hm, Real.rpow_one, ← mul_div_assoc 8, div_div_eq_mul_div]
+    ring
+  have hh : ∀ᶠ m in atTop, 0 < M m ∧ 0 ≤ B m ∧
+      (∀ i, B m ≤ ∫ ω, bondCost (M m) (J i ω) ∂μ) ∧
+      (q + 2 : ℝ) * Real.log m ≤ m * B m / (8 * M m) := by
+    filter_upwards [large_power he' ((q + 2 : ℝ) / A),
+      large_log.eventually (eventually_ge_atTop (2 * Real.log 2 / ε)),
+      eventually_ge_atTop 1] with m hm hl hp
+    have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hp
+    have hp' : (0 : ℝ) < m := by linarith
+    have hlog := Real.log_nonneg hm'
+    refine ⟨by unfold M; positivity, by unfold B; positivity,
+      h.mean_power_cost hp' ((div_le_iff₀ he).mp hl), ?_⟩
+    rw [hz m hp', mul_comm A]
+    exact mul_le_mul_of_nonneg_right ((div_le_iff₀ hA).mp hm) hlog
+  filter_upwards [ae_uniform_of_capped_mean h.indep h.measurable h.nonneg q hh] with ω hw
+  filter_upwards [hw, eventually_gt_atTop 0] with m h' hp a ha
+  have hp' : (0 : ℝ) < m := by exact_mod_cast hp
+  rw [show (m : ℝ) ^ ε / (32 * δ * Real.exp 1) = M m / (32 * Real.exp 1) by unfold M; ring,
+    ← hz m hp']
+  exact @h' a ha
+
+/-- A uniform signal bound persists at shorter times and with larger error. -/
+theorem SignalBound.mono {J : ℕ → ℝ} {a b : ℕ} {t t' ε ε' : ℝ}
+    (h : SignalBound.{u, v} J a b t ε) (ht : t' ≤ t) (hε : ε ≤ ε') :
+    SignalBound.{u, v} J a b t' ε' := by
+  intro V _ _ X _ _ p U T hu h0 s hs hst A B hA hB
+  exact (h hu h0 s hs (hst.trans ht) A B hA hB).trans
+    (mul_le_mul_of_nonneg_left hε (by positivity))
+
+/-- At a fixed positive multiple of the logarithmically delayed time scale, the
+error decays at least as a stretched exponential with any chosen power below one. -/
+theorem IndependentWeakBonds.ae_stretched_signal (h : IndependentWeakBonds μ J c δ)
+    (q : ℕ) {ε : ℝ} (he : 0 < ε) (he' : ε < 1) :
+    ∀ᵐ ω ∂μ, ∀ᶠ m : ℕ in atTop, ∀ a : ℕ, a + m ≤ m ^ q →
+      SignalBound.{u, v} (fun i ↦ J i ω) a (a + m)
+        (c * ε / (2048 * Real.exp 1 * Real.log 2) * m * Real.log m)
+        (Real.exp (-(c * δ * ε / (64 * Real.log 2) * (m : ℝ) ^ (1 - ε) * Real.log m))) := by
+  have hd := h.scale
+  have h2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  filter_upwards [h.ae_logarithmic q he he'] with ω hω
+  filter_upwards [hω, eventually_gt_atTop 0] with m hm hp a ha
+  have hm' : (0 : ℝ) < m := by exact_mod_cast hp
+  apply UniformBound.signal (L := (m : ℝ) ^ ε / (32 * δ * Real.exp 1))
+    (d := c * δ * ε / (32 * Real.log 2) * (m : ℝ) ^ (1 - ε) * Real.log m)
   · exact @hm a ha
   · positivity
-  rw [mul_comm (τ * m), mul_div_cancel_right₀ _ (by positivity),
-    show Real.log m - ((r : ℝ) + 1) * Real.log m = -(r * Real.log m) by ring,
-    Real.exp_neg, Real.exp_natCast_mul, Real.exp_log hm']
+  rw [Real.rpow_sub hm', Real.rpow_one]
+  exact le_of_eq (by congr 1; field_simp; ring)
 
-/-- No fixed positive velocity, however small, allows even a subsequence of
-order-one signals. The full-measure set works for every linear time budget and
-every inverse power at once. -/
-theorem IndependentWeakBonds.ae_no_ballistic (h : IndependentWeakBonds μ J c δ) (q : ℕ) :
-    ∀ᵐ ω ∂μ, ∀ (C : ℝ) (r : ℕ), ∀ᶠ m : ℕ in atTop, ∀ a : ℕ, a + m ≤ m ^ q →
-      SignalBound.{u, v} (fun i ↦ J i ω) a (a + m) (C * m) ((m : ℝ) ^ r)⁻¹ := by
-  have hi : ∀ᵐ ω ∂μ, ∀ r : ℕ, ∃ τ : ℝ, 0 < τ ∧ ∀ᶠ m : ℕ in atTop, ∀ a : ℕ, a + m ≤ m ^ q →
+/-- A single positive time constant works for all inverse powers of the distance. -/
+theorem IndependentWeakBonds.ae_signal (h : IndependentWeakBonds μ J c δ) (q : ℕ) :
+    ∃ τ : ℝ, 0 < τ ∧ ∀ᵐ ω ∂μ, ∀ r : ℕ, ∀ᶠ m : ℕ in atTop, ∀ a : ℕ, a + m ≤ m ^ q →
       SignalBound.{u, v} (fun i ↦ J i ω) a (a + m) (τ * m * Real.log m) ((m : ℝ) ^ r)⁻¹ := by
-    refine ae_all_iff.mpr fun r ↦ ?_
-    obtain ⟨τ, ht, hw⟩ := h.ae_signal q r
+  have hd := h.scale
+  have hc := h.slope
+  have h2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  let ε : ℝ := 1 / 2
+  have he : 0 < ε := by norm_num [ε]
+  have he' : ε < 1 := by norm_num [ε]
+  let A := c * δ * ε / (64 * Real.log 2)
+  have hA : 0 < A := by unfold A; positivity
+  refine ⟨c * ε / (2048 * Real.exp 1 * Real.log 2), by positivity, ?_⟩
+  filter_upwards [h.ae_stretched_signal q he he'] with ω hω r
+  filter_upwards [hω, large_power he' (r / A), eventually_ge_atTop 1] with m hm hp hn a ha
+  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hn
+  have hm'' : (0 : ℝ) < m := by linarith
+  have hle := mul_le_mul_of_nonneg_right ((div_le_iff₀ hA).mp hp) (Real.log_nonneg hm')
+  rw [mul_comm _ A] at hle
+  have ht := Real.exp_le_exp.mpr (neg_le_neg hle)
+  rw [Real.exp_neg (↑r * Real.log ↑m), Real.exp_natCast_mul, Real.exp_log hm''] at ht
+  apply SignalBound.mono (ε := Real.exp (-(A * (m : ℝ) ^ (1 - ε) * Real.log m)))
+    (t := c * ε / (2048 * Real.exp 1 * Real.log 2) * m * Real.log m)
+  · exact @hm a ha
+  · exact le_rfl
+  exact ht
+
+private theorem eventually_linear_dominates_log {B M : ℝ} (hB : 0 < B) (hM : 0 < M) (q : ℕ) :
+    ∀ᶠ m : ℕ in atTop, (q + 2 : ℝ) * Real.log m ≤ m * B / (8 * M) := by
+  have hh := tendsto_natCast_atTop_atTop.eventually
+    (Real.isLittleO_log_id_atTop.bound (by positivity : 0 < B / (8 * M * (q + 2 : ℝ))))
+  filter_upwards [hh, eventually_ge_atTop 1] with m hm hn
+  have hn' : (1 : ℝ) ≤ m := by exact_mod_cast hn
+  have hm' : (0 : ℝ) ≤ m := by positivity
+  simp only [Real.norm_eq_abs, id_eq, abs_of_nonneg (Real.log_nonneg hn'), abs_of_nonneg hm'] at hm
+  refine (mul_le_mul_of_nonneg_left hm (by positivity : 0 ≤ (q + 2 : ℝ))).trans ?_
+  exact le_of_eq (by field_simp)
+
+/-- At each fixed linear time, uniform divergence of the capped means yields
+exponential suppression in the distance. The rate can depend on the time slope. -/
+theorem ae_exponential_of_divergent_mean (hi : iIndepFun J μ) (hm : ∀ i, Measurable (J i))
+    (hj : ∀ᵐ ω ∂μ, ∀ i, 0 ≤ J i ω)
+    (hD : ∀ B : ℝ, ∃ M : ℝ, 0 < M ∧ ∀ i, B ≤ ∫ ω, bondCost M (J i ω) ∂μ)
+    (q : ℕ) {C : ℝ} (hC : 0 < C) :
+    ∃ ρ : ℝ, 0 < ρ ∧ ∀ᵐ ω ∂μ, ∀ᶠ m : ℕ in atTop, ∀ a : ℕ, a + m ≤ m ^ q →
+      SignalBound.{u, v} (fun i ↦ J i ω) a (a + m) (C * m) (Real.exp (-(ρ * m))) := by
+  let B := 512 * Real.exp 1 * C
+  have hB : 0 < B := by unfold B; positivity
+  obtain ⟨M, hM, hmean⟩ := hD B
+  refine ⟨B / (16 * M), by positivity, ?_⟩
+  have h := ae_uniform_of_capped_mean hi hm hj q (M := fun _ ↦ M) (B := fun _ ↦ B)
+    ((eventually_linear_dominates_log hB hM q).mono fun _ h ↦ ⟨hM, hB.le, hmean, h⟩)
+  filter_upwards [h] with ω hw
+  filter_upwards [hw] with m hw' a ha
+  rw [show C * m = m * B / (512 * Real.exp 1) by unfold B; field_simp,
+    show -(B / (16 * M) * m) = -(m * B) / (16 * M) by ring]
+  apply UniformBound.signal_of_capped_mean hM
+  exact @hw' a ha
+
+/-- A single probability-one set rules out every ballistic subsequence, even if
+the time slope and the controls are chosen after observing the strengths. -/
+theorem ae_no_ballistic_of_divergent_mean (hi : iIndepFun J μ) (hm : ∀ i, Measurable (J i))
+    (hj : ∀ᵐ ω ∂μ, ∀ i, 0 ≤ J i ω)
+    (hD : ∀ B : ℝ, ∃ M : ℝ, 0 < M ∧ ∀ i, B ≤ ∫ ω, bondCost M (J i ω) ∂μ)
+    (q : ℕ) :
+    ∀ᵐ ω ∂μ, ∀ C : ℝ, ∃ ρ : ℝ, 0 < ρ ∧ ∀ᶠ m : ℕ in atTop, ∀ a : ℕ, a + m ≤ m ^ q →
+      SignalBound.{u, v} (fun i ↦ J i ω) a (a + m) (C * m) (Real.exp (-(ρ * m))) := by
+  have h : ∀ᵐ ω ∂μ, ∀ n : ℕ, ∃ ρ : ℝ, 0 < ρ ∧ ∀ᶠ m : ℕ in atTop, ∀ a : ℕ, a + m ≤ m ^ q →
+      SignalBound.{u, v} (fun i ↦ J i ω) a (a + m) ((n + 1 : ℝ) * m) (Real.exp (-(ρ * m))) := by
+    refine ae_all_iff.mpr fun n ↦ ?_
+    obtain ⟨ρ, hr, hw⟩ := ae_exponential_of_divergent_mean hi hm hj hD q
+      (by positivity : 0 < (n + 1 : ℝ))
     filter_upwards [hw] with ω hω
-    exact ⟨τ, ht, hω⟩
-  filter_upwards [hi] with ω hω C r
-  obtain ⟨τ, ht, hm⟩ := hω r
-  have hl : Tendsto (fun m : ℕ ↦ Real.log m) atTop atTop :=
-    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  filter_upwards [hm, hl.eventually (eventually_ge_atTop (C / τ))] with m hf hlog a ha
-  have hc : C * m ≤ τ * m * Real.log m := by
-    rw [mul_right_comm τ, mul_comm τ]
-    exact mul_le_mul_of_nonneg_right ((div_le_iff₀ ht).mp hlog) (by positivity)
-  intro V _ _ X _ _ p U T hu h0 s hs hst
-  exact hf a ha hu h0 s hs (hst.trans hc)
+    exact ⟨ρ, hr, hω⟩
+  filter_upwards [h] with ω hw C
+  obtain ⟨n, hn⟩ := exists_nat_ge C
+  obtain ⟨ρ, hr, hn'⟩ := hw n
+  refine ⟨ρ, hr, ?_⟩
+  filter_upwards [hn'] with m hm' a ha
+  apply SignalBound.mono (t := (n + 1 : ℝ) * m) (ε := Real.exp (-(ρ * m)))
+  · exact @hm' a ha
+  · exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+  exact le_rfl
+
+/-- In the critical weak-bond regime the suppression at every linear time is
+exponential in the distance. This applies to every sufficiently large length. -/
+theorem IndependentWeakBonds.ae_no_ballistic (h : IndependentWeakBonds μ J c δ) (q : ℕ) :
+    ∀ᵐ ω ∂μ, ∀ C : ℝ, ∃ ρ : ℝ, 0 < ρ ∧ ∀ᶠ m : ℕ in atTop, ∀ a : ℕ, a + m ≤ m ^ q →
+      SignalBound.{u, v} (fun i ↦ J i ω) a (a + m) (C * m) (Real.exp (-(ρ * m))) := by
+  apply ae_no_ballistic_of_divergent_mean h.indep h.measurable h.nonneg _ q
+  intro B
+  have hc := h.slope
+  have hd := h.scale
+  obtain ⟨k, hk⟩ := exists_nat_ge (2 * B / c)
+  refine ⟨2 ^ k / δ, by positivity, fun i ↦ le_trans ?_ (h.mean_bondCost k i)⟩
+  linarith [(div_le_iff₀ hc).mp hk]
+
+/-- Infinite mean reciprocal strength is enough. No power-law assumption on the
+distribution function is needed. -/
+theorem ae_no_ballistic_iid (hi : iIndepFun J μ) (hm : ∀ i, Measurable (J i))
+    (hid : ∀ i, IdentDistrib (J i) (J 0) μ μ) (hj : ∀ᵐ ω ∂μ, ∀ i, 0 < J i ω)
+    (hf : ¬Integrable (fun ω ↦ (J 0 ω)⁻¹) μ) (q : ℕ) :
+    ∀ᵐ ω ∂μ, ∀ C : ℝ, ∃ ρ : ℝ, 0 < ρ ∧ ∀ᶠ m : ℕ in atTop, ∀ a : ℕ, a + m ≤ m ^ q →
+      SignalBound.{u, v} (fun i ↦ J i ω) a (a + m) (C * m) (Real.exp (-(ρ * m))) := by
+  apply ae_no_ballistic_of_divergent_mean hi hm (hj.mono fun ω hω i ↦ (hω i).le) _ q
+  intro B
+  suffices ∃ M : ℝ, 0 < M ∧ B ≤ ∫ ω, bondCost M (J 0 ω) ∂μ by
+    obtain ⟨M, hM, h⟩ := this
+    exact ⟨M, hM, fun i ↦ h.trans_eq ((hid i).comp (measurable_cost M)).integral_eq.symm⟩
+  by_contra! h
+  let F (n : ℕ) (ω : Ω) := bondCost (n + 1) (J 0 ω)
+  have hc : ∀ᵐ ω ∂μ, liminf (fun n ↦ ‖F n ω‖ₑ) atTop = ‖(J 0 ω)⁻¹‖ₑ := by
+    filter_upwards [hj] with ω hw
+    apply Tendsto.liminf_eq
+    apply tendsto_const_nhds.congr'
+    filter_upwards [tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop ((J 0 ω)⁻¹))]
+      with n hn
+    have hn' : ((n : ℝ) + 1)⁻¹ ≤ J 0 ω :=
+      inv_le_of_inv_le₀ (hw 0) (by linarith)
+    simp only [F, bondCost, max_eq_right hn']
+  apply hf
+  refine ⟨(hm 0).inv.aestronglyMeasurable, ?_⟩
+  rw [hasFiniteIntegral_def, ← lintegral_congr_ae hc]
+  refine lt_of_le_of_lt (lintegral_liminf_le (fun n ↦ ?_))
+    (lt_of_le_of_lt (liminf_le_of_frequently_le' ?_) (ENNReal.ofReal_lt_top (r := B)))
+  · exact ((measurable_cost _).comp (hm 0)).eNorm
+  refine Frequently.of_forall fun n ↦ ?_
+  have hn : (0 : ℝ) < n + 1 := by positivity
+  have hF (ω : Ω) : 0 ≤ F n ω := (cost_bounds hn _).1
+  simp only [Real.eNorm_of_nonneg (hF _)]
+  rw [← ofReal_integral_eq_lintegral_ofReal (integrable_cost (hm 0) hn) (Eventually.of_forall hF)]
+  exact ENNReal.ofReal_le_ofReal (h _ hn).le
 
 end ManyBody.WeakLink

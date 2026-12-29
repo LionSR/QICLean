@@ -3,9 +3,11 @@
 
 We bound the speed of a signal along a chain with a different norm bound at
 each bond, as in Baldwin, Ehrenberg, Guo and Gorshkov~\cite{Baldwin2023Disordered}.
-A cut in the chain gives two shorter intervals. Choosing when to compare the
-observables makes the time delays on the two intervals add. This allows weak
-bonds at several length scales to contribute to the same bound.
+For a signal of fixed positive size, the time is bounded below by a universal
+constant times the sum of reciprocal strengths along its path. The proof combines
+the propagation on two sides of a cut at different time scales. Under a linear
+lower bound on the probabilities of weak bonds this gives an almost sure
+logarithmic slowdown at every sufficiently large distance.
 
 \section{A single cut}
 \label{sec:weak_link_join}
@@ -81,39 +83,6 @@ bonds at several length scales to contribute to the same bound.
     Use $\lVert[A,B]\rVert\leq2\lVert A\rVert\lVert B\rVert$ and monotonicity
     of the exponential. For the last assertion take $s=0$, replace $B$ by
     $U(t)^\dagger B U(t)$ and conjugate the commutator by $U(t)$.
-\end{proof}
-
-\begin{theorem}[Addition of delays across a bond]
-    \label{thm:weak_link_join}
-    \lean{ManyBody.WeakLink.Bounds.join}
-    \leanok
-    \uses{def:weak_link_bound}
-    Let $a<c<b$. Assume $\mathcal B(a,c;L_1,d_1)$ and $\mathcal B(c,b;L_2,d_2)$.
-    Then $\mathcal B(a,b;L_1+L_2,d+g)$ holds whenever
-    \begin{align*}
-        (L_1+L_2)d &\leq L_1d_1+L_2d_2,\\
-        \min\{2J_cL_1,2\}+\min\{2J_cL_2,2\} &\leq e^{-g}.
-    \end{align*}
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:sites_region_expectation_localization}
-    Let $f(r)$ be the distance of $A_r$ from the ball of radius $\lVert A\rVert$
-    in $\mathcal A_{D_c}$. It is absolutely continuous and $f(s)=0$. At a time
-    $r$ where the equation holds, compare $A_{r+h}$ with
-    $e^{ih(L+M)} A_r e^{-ih(L+M)}$, freezing the generator at $r$.
-    The latter has distance $f(r)$ from the ball. Thus
-    $|f'(r)|\leq\lVert[W,A_r]\rVert$ almost everywhere. Apply the left interval
-    bound to $W$ and integrate. Alternatively, average over the unitaries
-    on $D_c^c$ and use the same interval bound, giving
-    \begin{align*}
-        f(r)\leq \min\{2J_cL_1,2\}\lVert A\rVert e^{(r-s)/L_1-d_1}.
-    \end{align*}
-    The distance of $B_r$ from the corresponding right ball satisfies the
-    reverse-time estimate with exponent $(t-r)/L_2-d_2$. Put
-    $z=(t-s)/(L_1+L_2)-d$ and take $r=s+L_1(z+d_1)$ clipped to $[s,t]$.
-    Both exponents are at most $z$ unless the corresponding distance is zero.
-    The nearest operators in the two balls commute. Subtracting them in turn
-    in $[A_r,B_r]$ gives the claim.
 \end{proof}
 
 \section{A speed limit for every chain}
@@ -218,91 +187,13 @@ bonds at several length scales to contribute to the same bound.
     Taking logarithms yields $\sigma S\leq32e\,t$.
 \end{proof}
 
-\section{Bonds on several scales}
-\label{sec:weak_link_scales}
+\section{Random bonds and capped reciprocal strengths}
+\label{sec:weak_link_capped_mean}
 
-\begin{definition}[Windows and missed scales]
-    \label{def:weak_link_misses}
-    \lean{ManyBody.WeakLink.window, ManyBody.WeakLink.misses, ManyBody.WeakLink.mem_misses}
-    \leanok
-    For $x,k\in\N$ put $s=2^k$. The two windows at $x$ are the bond positions
-    in $[x+2s,x+3s)$ and $[x-3s,x-2s)$, intersected with $\N$. For a threshold
-    $K$ and integer $N$, let $F_x^+$ and $F_x^-$ consist of the indices $k<N$
-    for which the respective window has $s$ bonds and every one has strength
-    greater than $K/s$. Put $F_x=F_x^+\cup F_x^-$.
-\end{definition}
-
-\begin{theorem}[Delay from weak bonds at several scales]
-    \label{thm:weak_link_few_misses}
-    \lean{ManyBody.WeakLink.bounds_of_few_misses}
-    \leanok
-    \uses{def:weak_link_misses, def:weak_link_bound}
-    Suppose $J_c\geq0$ for all $c$. Let $\tau>0$, $D\geq0$ and
-    $32K\tau\leq e^{-D}$. On an interval $[a,b)$ of length $m$ with
-    $8^d\leq m<2^N$, assume $16|F_x|\leq W$ at every $a\leq x<b$.
-    Then
-    \begin{align*}
-        \mathcal B\big(a,b;\tau m,Dd-(D+2)W\big)
-    \end{align*}
-    holds for every evolution with these bond strengths.
-\end{theorem}
-\begin{proof}\leanok
-    \uses{thm:weak_link_join, lem:weak_link_boundary}
-    Induct on $d$ under the weaker assumption
-    $\sum_{k\in F_x}\min\{16,\lfloor m/2^k\rfloor\}\leq W$.
-    The case $d=0$ follows from the nonpositive delay. Otherwise choose
-    $s=2^k$ with $8s\leq m<16s$. Consider cuts leaving each child at
-    least $m/8$ columns. If one has $J_c\leq K/s$, use it and apply the
-    induction hypothesis with the same $W$. The sum of the two coefficients
-    in Theorem~\ref{thm:weak_link_join} is at most $2J_c\tau m\leq e^{-D}$.
-    Otherwise split at the midpoint. For each $x$ in the left half its right
-    window consists entirely of admissible cuts, and conversely in the right
-    half. Thus $k\in F_x$ everywhere. Each child has length at most $m-s$,
-    so the summand for $k$ decreases by at least one. Use $W-1$ on the
-    children and $g=-2$ at the cut, since the sum of the coefficients is at
-    most $4\leq e^2$. This gives the same final delay.
-\end{proof}
-
-\section{Independent bonds with a linear lower tail}
-\label{sec:weak_link_disorder}
-
-\begin{definition}[Distribution of the bonds]
-    \label{def:weak_link_disorder}
-    \lean{ManyBody.WeakLink.IndependentWeakBonds, ManyBody.WeakLink.threshold}
-    \leanok
-    Let $J_i$, $i\in\N$, be independent nonnegative real random variables.
-    Assume that for some $c,\delta>0$,
-    \begin{align*}
-        \Pr(J_i\leq u)\geq cu \qquad (0<u\leq\delta,\ i\in\N).
-    \end{align*}
-    For a spatial exponent $q\in\N$ set $K_q=128(q+5)/c$.
-    No upper tail estimate is required.
-\end{definition}
-
-\begin{lemma}[Few missed scales at every column]
-    \label{lem:weak_link_ae_misses}
-    \lean{ManyBody.WeakLink.IndependentWeakBonds.ae_few_misses}
-    \leanok
-    \uses{def:weak_link_disorder, def:weak_link_misses}
-    Fix $q\in\N$. Almost surely, for all sufficiently large integers $d$,
-    with $N=3(d+1)$ and $K=K_q$ one has
-    \begin{align*}
-        16|F_x|\leq d/2 \qquad (0\leq x<2^{q(d+1)}).
-    \end{align*}
-\end{lemma}
-\begin{proof}\leanok
-    Choose $k_0$ with $K_q/2^{k_0}\leq\delta$ and put $R=cK_q$.
-    At a fixed column and in one direction, windows at distinct scales are
-    disjoint. For any set $S$ of scales $k\geq k_0$ the probability they are
-    all missed is at most
-    \begin{align*}
-        \prod_{k\in S}(1-R/2^k)^{2^k}\leq e^{-R|S|}.
-    \end{align*}
-    For $d\geq128k_0$, if more than $d/64$ scales are missed in one direction,
-    more than $d/128$ of them have $k\geq k_0$. Sum over at most $2^N$ subsets,
-    two directions and the indicated columns. Since $e\geq2$, the resulting
-    probability is at most $2^{q+4}4^{-d}$. Apply the first Borel--Cantelli lemma.
-\end{proof}
+Fix a spatial exponent $q\in\N$. We consider all intervals $[a,a+m)$ with
+$a+m\leq m^q$. For $q=1$ this gives every prefix of the chain. All almost
+sure estimates below hold simultaneously for every admissible evolution
+on the indicated intervals, including controls chosen after observing the bonds.
 
 \begin{definition}[Uniform and fixed-time estimates]
     \label{def:weak_link_uniform}
@@ -321,40 +212,155 @@ bonds at several length scales to contribute to the same bound.
 
 \begin{lemma}[Evaluation at the last time]
     \label{lem:weak_link_uniform_signal}
-    \lean{ManyBody.WeakLink.UniformBound.signal}
+    \lean{ManyBody.WeakLink.UniformBound.signal, ManyBody.WeakLink.SignalBound.mono,
+        ManyBody.WeakLink.UniformBound.signal_of_capped_mean}
     \leanok
     \uses{def:weak_link_uniform}
     A uniform $\mathcal B(a,b;L,d)$ implies $\mathcal S(a,b;t,\varepsilon)$
-    whenever $e^{t/L-d}\leq\varepsilon$.
+    whenever $e^{t/L-d}\leq\varepsilon$. The latter estimate persists at
+    smaller times and larger errors. In particular the uniform bound with
+    $L=M/(32e)$, $d=mB/(8M)$ and $M>0$ gives
+    \begin{align*}
+        \mathcal S\big(a,a+m;mB/(512e),e^{-mB/(16M)}\big)
+    \end{align*}
+    when $b=a+m$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:weak_link_boundary}
-    The exponential increases with time.
+    The exponential increases with time. Substitute the stated parameters.
+\end{proof}
+
+\begin{definition}[Capped reciprocal strength]
+    \label{def:weak_link_cost}
+    \lean{ManyBody.WeakLink.bondCost}
+    \leanok
+    For $M>0$ put $w_M(j)=1/\max\{1/M,j\}$. Thus $w_M(0)=M$.
+\end{definition}
+
+\begin{lemma}[Lower tail of the sum]
+    \label{lem:weak_link_lower_sum}
+    \lean{ManyBody.WeakLink.prob_low_bondCost}
+    \leanok
+    \uses{def:weak_link_cost}
+    Let $(J_i)_{i\in\N}$ be independent real random variables.
+    Suppose $\mathbb E w_M(J_i)\geq B$ for all $i$. Every finite set $F$
+    satisfies
+    \begin{align*}
+        \Pr\left(\sum_{i\in F}w_M(J_i)<|F|B/4\right)
+        \leq e^{-|F|B/(4M)} .
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    For $0\leq x\leq1$ we have $e^{-x}\leq1-x/2$. Therefore
+    $\mathbb E e^{-w_M(J_i)/M}\leq1-B/(2M)\leq e^{-B/(2M)}$.
+    Multiply over the independent variables and apply Markov's inequality.
+\end{proof}
+
+\begin{theorem}[Propagation from capped means]
+    \label{thm:weak_link_mean}
+    \lean{ManyBody.WeakLink.ae_uniform_of_capped_mean}
+    \leanok
+    \uses{def:weak_link_uniform, def:weak_link_cost}
+    Let $J_i$ be independent and almost surely nonnegative. Suppose that for
+    every sufficiently large $m$ one has $M_m>0$, $B_m\geq0$ and
+    \begin{align*}
+        \mathbb E w_{M_m}(J_i)\geq B_m\quad\text{for all }i,\qquad
+        (q+2)\log m\leq mB_m/(8M_m).
+    \end{align*}
+    Almost surely, for all sufficiently large $m$ and all $a+m\leq m^q$,
+    the following estimate holds uniformly
+    \begin{align*}
+        \mathcal B\big(a,a+m;M_m/(32e),mB_m/(8M_m)\big).
+    \end{align*}
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:weak_link_lower_sum, thm:weak_link_weights, lem:weak_link_boundary}
+    There are $m-1\geq m/2$ intervening bonds for $m\geq2$. The probability
+    that any of the at most $m^q$ intervals has total weight below $mB_m/8$
+    is at most $m^q e^{-mB_m/(8M_m)}\leq m^{-2}$. Apply the first
+    Borel--Cantelli lemma, then Theorem~\ref{thm:weak_link_weights} with
+    $g=1$ and weights $w_{M_m}(J_i)$.
+\end{proof}
+
+\begin{theorem}[Exponential suppression at every linear time]
+    \label{thm:weak_link_infinite}
+    \lean{ManyBody.WeakLink.ae_exponential_of_divergent_mean,
+        ManyBody.WeakLink.ae_no_ballistic_of_divergent_mean,
+        ManyBody.WeakLink.ae_no_ballistic_iid}
+    \leanok
+    \uses{def:weak_link_uniform, def:weak_link_cost}
+    Let $J_i$ be independent and almost surely nonnegative. Suppose
+    $\sup_{M>0}\inf_i\mathbb E w_M(J_i)=\infty$. For each $C>0$ there is
+    $\rho>0$ such that almost surely, for every sufficiently large $m$ and
+    all $a+m\leq m^q$,
+    \begin{align*}
+        \mathcal S(a,a+m;Cm,e^{-\rho m}).
+    \end{align*}
+    One may also choose a single probability-one event on which the estimate
+    holds for every $C>0$ with some $\rho>0$. These conclusions apply in
+    particular to identically distributed positive bonds with
+    $\mathbb E(1/J_0)=\infty$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:weak_link_mean, lem:weak_link_uniform_signal}
+    Take $B=512eC$ and choose a constant cap $M$ giving this lower bound
+    on the means. The growth condition holds eventually, giving
+    $\rho=B/(16M)$. Intersect the events for positive integer $C$.
+    In the identically distributed case, $w_{n+1}(J_0)\to1/J_0$ almost
+    surely. A uniform bound on the means would contradict Fatou's lemma.
+\end{proof}
+
+\section{Independent bonds with a linear lower tail}
+\label{sec:weak_link_disorder}
+
+\begin{definition}[Distribution of the bonds]
+    \label{def:weak_link_disorder}
+    \lean{ManyBody.WeakLink.IndependentWeakBonds}
+    \leanok
+    Let $J_i$, $i\in\N$, be independent nonnegative real random variables.
+    Assume that for some $c,\delta>0$,
+    \begin{align*}
+        \Pr(J_i\leq u)\geq cu \qquad (0<u\leq\delta,\ i\in\N).
+    \end{align*}
+    The laws may differ and may have atoms.
+\end{definition}
+
+\begin{lemma}[Doubling the cap]
+    \label{lem:weak_link_doubling}
+    \lean{ManyBody.WeakLink.IndependentWeakBonds.mean_bondCost}
+    \leanok
+    \uses{def:weak_link_disorder, def:weak_link_cost}
+    For every $k\in\N$ and $i\in\N$ one has
+    $\mathbb E w_{2^k/\delta}(J_i)\geq ck/2$.
+\end{lemma}
+\begin{proof}\leanok
+    For $M\geq1/\delta$, doubling $M$ increases $w_M(J_i)$ by $M$ whenever
+    $J_i\leq1/(2M)$, an event of probability at least $c/(2M)$. It never
+    decreases the weight. Sum over the $k$ doublings.
 \end{proof}
 
 \begin{theorem}[Logarithmic slowdown]
     \label{thm:weak_link_ae_bounds}
-    \lean{ManyBody.WeakLink.IndependentWeakBonds.ae_interval_bounds,
-        ManyBody.WeakLink.IndependentWeakBonds.ae_logarithmic}
+    \lean{ManyBody.WeakLink.IndependentWeakBonds.ae_logarithmic,
+        ManyBody.WeakLink.IndependentWeakBonds.ae_stretched_signal}
     \leanok
     \uses{def:weak_link_disorder, def:weak_link_uniform}
-    Fix $q\in\N$, $D\geq0$ and $\tau>0$ with $32K_q\tau\leq e^{-D}$.
-    Almost surely, for every sufficiently large $d$ and all intervals $[a,b)$
-    with $8^d\leq m=b-a<8^{d+1}$ and $b\leq2^{q(d+1)}$, one has the uniform
-    estimate $\mathcal B(a,b;\tau m,(D/2-1)d)$.
-    In particular, for every $\gamma\geq0$ there is a deterministic $\tau>0$
-    such that almost surely, for all sufficiently large $m$ and every
-    $a+m\leq m^q$, one has the uniform estimate
+    Fix $0<\eta<1$. Almost surely, for all sufficiently large $m$ and all
+    $a+m\leq m^q$, one has the uniform estimates
     \begin{align*}
-        \mathcal B(a,a+m;\tau m,\gamma\log m).
+        \mathcal B\left(a,a+m;\frac{m^\eta}{32\delta e},
+            \frac{c\delta\eta}{32\log 2}m^{1-\eta}\log m\right),\\
+        \mathcal S\left(a,a+m;\frac{c\eta}{2048e\log 2}m\log m,
+            \exp\left(-\frac{c\delta\eta}{64\log 2}m^{1-\eta}\log m\right)\right).
     \end{align*}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:weak_link_few_misses, lem:weak_link_ae_misses, lem:weak_link_boundary}
-    Take $W=\lfloor d/2\rfloor$ in Theorem~\ref{thm:weak_link_few_misses}.
-    For the second assertion use the first with spatial exponent $3q$,
-    $D=2+4\gamma\log8$, $\tau=e^{-D}/(32K_{3q})$ and
-    $d=\lfloor\log_8 m\rfloor$. Then $\log m\leq2d\log8$ for $m\geq8$.
+    \uses{lem:weak_link_doubling, thm:weak_link_mean, lem:weak_link_uniform_signal}
+    Set $M_m=m^\eta/\delta$ and $k=\lfloor\eta\log m/\log2\rfloor$.
+    For large $m$, $k\geq\eta\log m/(2\log2)$. The capped means are at
+    least $B_m=c\eta\log m/(4\log 2)$ by monotonicity and
+    Lemma~\ref{lem:weak_link_doubling}. Now $mB_m/(8M_m)$ dominates
+    $(q+2)\log m$. Evaluate the resulting bound at half its delay.
 \end{proof}
 
 \begin{corollary}[Absence of a ballistic subsequence]
@@ -363,21 +369,23 @@ bonds at several length scales to contribute to the same bound.
         ManyBody.WeakLink.IndependentWeakBonds.ae_no_ballistic}
     \leanok
     \uses{def:weak_link_disorder, def:weak_link_uniform}
-    Fix $q,r\in\N$. For some deterministic $\tau>0$, almost surely, for all
-    sufficiently large $m$ and all $a+m\leq m^q$,
-    \begin{align*}
-        \mathcal S(a,a+m;\tau m\log m,m^{-r}).
-    \end{align*}
-    Almost surely for every $C>0$ and every $r\in\N$ the same conclusion
-    holds with time $Cm$. For $q=1$ this rules out order-one signals along
-    any ballistic subsequence from column zero. This addresses the question
-    for independent bonds with $\Pr(J_i\leq u)\sim cu$ in
-    \cite[following Equation~(78)]{Baldwin2023Disordered}, for the evolutions
-    in Definition~\ref{def:weak_link_evolution}.
+    There is $\tau>0$ such that almost surely, for every $r\in\N$ and
+    every sufficiently large $m$, all $a+m\leq m^q$ satisfy
+    $\mathcal S(a,a+m;\tau m\log m,m^{-r})$.
+    Almost surely for every $C>0$ there is $\rho>0$ giving
+    $\mathcal S(a,a+m;Cm,e^{-\rho m})$ eventually on the same range of intervals.
 \end{corollary}
 \begin{proof}\leanok
-    \uses{thm:weak_link_ae_bounds, lem:weak_link_uniform_signal}
-    Take $\gamma=r+1$ and evaluate the exponential at $\tau m\log m$.
-    Intersect the probability-one events over $r$. For each $C$, eventually
-    $C\leq\tau\log m$.
+    \uses{thm:weak_link_ae_bounds, lem:weak_link_doubling, thm:weak_link_infinite}
+    Take $\eta=1/2$. The stretched exponential is eventually smaller than
+    $m^{-r}$ for every fixed $r$. The doubling estimate also gives uniform
+    divergence of the capped means.
 \end{proof}
+
+For $q=1$ the last corollary excludes an order-one signal along any sequence
+of increasing distances in linear time. This addresses the question following
+Equation~(78) of~\cite{Baldwin2023Disordered} for independent bonds with
+$\Pr(J_i\leq u)\sim cu$ and evolutions as in Definition~\ref{def:weak_link_evolution}.
+The statement concerns the operator-norm commutator, with no restriction on the
+initial state. It does not impose time-independent couplings or a bound on the
+norms of terms acting within a column.
