@@ -38,6 +38,7 @@ generator is needed.
 * `Spare.maximizer` gives slack in the support constraints at a maximum.
 * `LocalRate.of_sum` controls transverse motion by sums incident to single sites.
 * `Test.external_le` charges for weak interactions and for the rim of the buffer.
+* `Test.edge_le` uses the error of just one site on a crossing interaction.
 * `gauge_le` is a differential comparison along absolutely continuous paths.
 * `control_comm_le` applies the bound to time-dependent Hamiltonian controls.
 -/
@@ -496,6 +497,56 @@ theorem Test.external_le {M Y Z : Op} {S D : Finset V} {c : ℝ}
   refine (mul_le_mul_of_nonneg_left ((norm_add_le _ _).trans
     (add_le_add hy (h.comm_far hs hZ hp))) (by positivity : 0 ≤ 2 * c)).trans ?_
   exact le_trans (le_of_eq (by ring)) hL
+
+omit [Finite I] [Nonempty I] in
+/-- Adding one site costs at most one extra core, even if the cover
+already contained that core. -/
+theorem Covered.add_site {D : Finset V} {c : ℝ} {x : V} {j : I}
+    (h : W.Covered i D c) (hx : x ∈ W.core j) :
+    W.Covered i (insert x D) (c + Real.exp (W.level i - W.level j)) := by
+  classical
+  obtain ⟨s, hs, hc⟩ := h
+  refine ⟨insert j s, ?_, ?_⟩
+  · rw [Finset.insert_subset_iff, Finset.biUnion_insert]
+    exact ⟨Finset.mem_union_left _ hx, hs.trans Finset.subset_union_right⟩
+  by_cases hj : j ∈ s
+  · rw [Finset.insert_eq_of_mem hj]
+    exact hc.trans (le_add_of_nonneg_right (Real.exp_pos _).le)
+  rw [Finset.sum_insert hj, add_comm]
+  exact add_le_add_left hc _
+
+/-- If an interaction touches the enlarged support at just one site,
+only the error at that site is charged. The cost of a whole neighboring
+window is unnecessary. -/
+theorem Test.edge_le {S D : Finset V} {x : V} {c : ℝ}
+    (h : W.Test i s B) (hK : K ∈ supportedOperators X S)
+    (hx : ∀ y ∈ S, y ∈ W.shell i → y = x)
+    (hS : S ⊆ D) (hD : W.shell i ⊆ D) (hc : W.Covered i D c) (hcn : 0 ≤ c)
+    (A : Op) :
+    let F := K * B - B * K
+    Real.exp (W.level i) * ‖A * F - F * A‖ ≤
+      4 * c * min 1 (2 * Real.exp (s - W.radius i x)) * ‖K‖ * W.gauge A := by
+  have hh : regionExpectation {x}ᶜ B ∈ supportedOperators X Sᶜ := by
+    refine supportedOperators_mono ?_ (expectation_inter (D := {x}ᶜ) h.1)
+    intro y hy
+    obtain ⟨hy, hy'⟩ := Finset.mem_inter.mp hy
+    exact Finset.mem_compl.mpr fun he ↦
+      (Finset.mem_compl.mp hy) (Finset.mem_singleton.mpr (hx y he hy'))
+  have h₁ : ‖K * B - B * K‖ ≤ 2 * 1 * ‖K‖ := (comm_local hK (zero_mem _) B).trans (by
+    rw [sub_zero]
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h.2.1
+      (by norm_num : (0 : ℝ) ≤ 2)) (norm_nonneg _))
+  have h₂ := (comm_local hK hh B).trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left (h.2.2 x) (by norm_num : (0 : ℝ) ≤ 2)) (norm_nonneg _))
+  have hk := supportedOperators_mono hS hK
+  have hb := supportedOperators_mono hD h.1
+  have hf := sub_mem (mul_mem hk hb) (mul_mem hb hk)
+  refine (hc.comm_le hf A).trans (mul_le_mul_of_nonneg_right ?_ (W.gauge_nonneg A))
+  rcases le_total 1 (2 * Real.exp (s - W.radius i x)) with he | he
+  · rw [min_eq_left he]
+    exact (mul_le_mul_of_nonneg_left h₁ (by positivity : 0 ≤ 2 * c)).trans_eq (by ring)
+  rw [min_eq_right he]
+  exact (mul_le_mul_of_nonneg_left h₂ (by positivity : 0 ≤ 2 * c)).trans_eq (by ring)
 
 end Interaction
 

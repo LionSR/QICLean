@@ -1676,6 +1676,7 @@ public import QICLean.ManyBody.Dynamics.TruncatedEvolution
 public import QICLean.ManyBody.Dynamics.UniformlyLocal
 public import QICLean.ManyBody.Dynamics.WeakLink
 public import QICLean.ManyBody.Dynamics.Window
+public import QICLean.ManyBody.Dynamics.WindowGraph
 public import QICLean.ManyBody.Entropy.AGSPRegionalEntropy
 public import QICLean.ManyBody.Entropy.ChainInterval
 public import QICLean.ManyBody.Entropy.ConditionalMovementRegional

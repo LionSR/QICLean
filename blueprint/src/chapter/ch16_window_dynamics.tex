@@ -212,6 +212,77 @@ at any time.
     For a control the observable equation follows by the product rule.
 \end{proof}
 
+\section{Counting individual boundary edges}
+\label{sec:window_graph}
+
+\begin{lemma}[A single crossing term]
+    \label{lem:window_edge}
+    \lean{ManyBody.WeakLink.Window.Covered.add_site, ManyBody.WeakLink.Window.Test.edge_le}
+    \leanok
+    \uses{def:window_cover, def:window_test}
+    Let $(s,B)$ be a test at $i$. Suppose $K$ is supported on a set
+    meeting $D_i$ only at $x$, and a common cover of both supports
+    costs at most $c$. Then
+    \begin{align*}
+        e^{\ell_i}\lVert[A,[K,B]]\rVert
+        \leq 4c\min(1,2e^{s-p_i(x)})\lVert K\rVert N(A).
+    \end{align*}
+    Extending a cover by one site of $C_j$ costs at most
+    $e^{\ell_i-\ell_j}$ extra.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:window_cover, thm:sites_region_expectation}
+    The operator $E_xB$ commutes with $K$. Estimate $\lVert[K,B]\rVert$
+    using either $B$ or $B-E_x B$, then apply the cover bound. Add the
+    core $C_j$ if needed.
+\end{proof}
+
+\begin{definition}[Column estimates]
+    \label{def:window_columns}
+    \lean{ManyBody.WeakLink.Window.ColumnBounds}
+    \leanok
+    \uses{def:cooperative_graph, def:window_cover}
+    Use a window at each site $i$ of a layered graph, with $i\in C_i$,
+    $D_i$ in column $p(i)$ and $\ell_i=p(i)-a$. On each edge within
+    a column the radius $p_i$ changes by at most one. Let $C$ bound the
+    cost of covering each $D_i$, with $2C<e^{\gamma w/2}$. In each $D_i$
+    the internal edges incident to any one vertex have total strength
+    at most $D$. Among the edges leaving $D_i$, those changing column
+    have total strength at most $M$ and those staying in the column
+    have total strength at most $R_{\partial}$.
+\end{definition}
+
+\begin{theorem}[Light cone from four spatial estimates]
+    \label{thm:window_columns}
+    \lean{ManyBody.WeakLink.Window.ColumnBounds.budget,
+        ManyBody.WeakLink.Window.ColumnBounds.comm_le, ManyBody.WeakLink.Window.full_width}
+    \leanok
+    \uses{def:window_columns, def:window_rates, def:weak_link_schedule}
+    The instantaneous budgets are $(8D,L)$, where
+    \begin{align*}
+        L=4(C+3)M+8(C+1)e^{-w/2}R_{\partial}.
+    \end{align*}
+    For $D>0$, a sender supported in columns up to $a$ and a receiver
+    in $C_i$, the normalized commutator at time $t$ is bounded by
+    $\exp((24\gamma D+L)t-\ell_i)$. For a single-site receiver one can
+    also use rate $16eJ$ if the intervening cuts each have capacity
+    at most $J>0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:window_rates, lem:window_edge, thm:window_dynamics,
+        lem:cooperative_budget, thm:weak_link_weights}
+    Take the internal sum as $K$. Each support has at most two sites,
+    so the local rate is at most $8D$. Terms disjoint from $D_i$
+    commute with $B$. Apply Lemma~\ref{lem:window_edge} separately to
+    the others. For edges changing column, an extra core at the outside
+    endpoint costs at most $e<3$. For edges staying in the same column
+    it costs one, and the inside endpoint has radius $w$ since the
+    outside endpoint has radius greater than $w$. Thus the additional
+    factor is at most $2e^{-w/2}$. Sum the resulting bounds and use
+    Theorem~\ref{thm:window_dynamics}. For the full-width estimate take
+    the same reciprocal cost $1/J$ on every intervening cut.
+\end{proof}
+
 \section{The optimal speed scale for an anisotropic grid}
 \label{sec:window_grid}
 
@@ -227,7 +298,7 @@ at any time.
     $r$. A receiver of half-width $w$ about $(x,y)$ occupies column $x$
     between rows $y-w$ and $y+w$, clipped at the edges. Put
     \begin{align*}
-        c_w=520wh+1024r/w,\qquad
+        c_w=240(wh+r/w),\qquad
         v=\min\{(d+1)h,\max\{h,\sqrt{hr}\}\}.
     \end{align*}
     For $h,r>0$ let $k=\lceil v/(\sqrt2 h)\rceil-1$.
@@ -245,12 +316,11 @@ at any time.
         \lVert[U(t) A U(t)^\dagger,B]\rVert
         \leq 2\lVert A\rVert\lVert B\rVert\exp(c_w t-(x-a)).
     \end{align*}
-    For a single-site receiver and $h>0$, the same holds with rate $1552v$.
+    For a single-site receiver and $h>0$, the same holds with rate $520v$.
     The local dimensions and the time dependence of the interactions are arbitrary.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:window_dynamics, lem:window_rates, lem:cooperative_budget,
-        thm:cooperative_grid, thm:weak_link_weights}
+    \uses{thm:window_columns, thm:cooperative_grid}
     At each site $i=(x,y)$ take $\ell_i=x-a$. In column $x$ take $p_i$
     to be the distance from the receiver of half-width $w$, and put
     $p_i=w+1$ in every other column. Then $D_i$ has half-width $2w$.
@@ -258,30 +328,21 @@ at any time.
     the rectangle. Choose $\gamma=4/w$. The cost is at most three,
     so $2\cdot3<e^2$ gives room to expand.
 
-    Take $K$ to be the sum of terms internal to $D_i$. Only two vertical
-    terms can touch a given site there, so $R=16r$ suffices.
-    In Lemma~\ref{lem:window_rates}, $Y$ uses at most $2(4w+1)\leq10w$
-    horizontal edges. The two vertical edges leaving $D_i$ contribute
-    $Z$, with $\lVert Z\rVert\leq2r$ and at most four endpoints.
-    All these regions lie within half-width $2w+1$ in three consecutive
-    columns. Three cores per column cover them at relative cost at most
-    $3(e+1+e^{-1})<13$. This remains true next to the boundary by
-    dropping missing columns and repeated centers. Since
-    $e^{w/2}\geq(1+w/4)^2\geq w$, we may use
+    The two vertical terms incident to a site give $D=2r$. At most
+    $2(4w+1)\leq10w$ horizontal edges touch $D_i$, so $M=10wh$.
+    At most two vertical edges leave $D_i$, giving $R_{\partial}=2r$.
+    Since $e^{w/2}\geq ew/2\geq4w/3$, Theorem~\ref{thm:window_columns}
+    gives
     \begin{align*}
-        L=4\cdot13(10wh+16r/w),\qquad
-        3\gamma R+L=520wh+1024r/w .
+        24\gamma D+L\leq 192r/w+240wh+48r/w=c_w .
     \end{align*}
-    Apply Theorem~\ref{thm:window_dynamics}.
-
-    For a single site set $u=\max\{h,\sqrt{hr}\}$, $w=\lceil u/h\rceil$
-    and $z=wh$. Then $u\leq z\leq2u$ and
+    For a single site set $u=\max\{h,\sqrt{hr}\}$ and round $u/h$
+    to the nearest integer $w$. Put $z=wh$. Since $u,z\geq h$ and
+    $|z-u|\leq h/2$, one has $2u\leq3z$ and $2z\leq3u$. Thus
     \begin{align*}
-        1552uz-c_w z
-        \geq (2u-z)(520z-512u)\geq0 .
+        520uz-c_w z\geq40(3u-2z)(3z-2u)\geq0 .
     \end{align*}
-    The cut bound also gives rate $16e(d+1)h$ by using the same reciprocal
-    cost $1/((d+1)h)$ at each cut. Taking the better estimate proves the claim.
+    The full-width rate $16e(d+1)h$ gives the other bound.
 \end{proof}
 
 \begin{theorem}[Transmission time in a rectangle]
@@ -297,9 +358,9 @@ at any time.
     takes at most $3\pi n/(\sqrt2 v)$. Exchanging the endpoints with every other
     register restored takes at most $6\pi n/(\sqrt2 v)$. For arbitrary strengths
     bounded by $h,r$ any bias between sites in columns $a,x$ is at most
-    $\exp(1552vt-(x-a))$ at time $t$. Even perfect transmission of one
+    $\exp(520vt-(x-a))$ at time $t$. Even perfect transmission of one
     classical bit from the first column to the last requires
-    $t\geq n/(1552v)$.
+    $t\geq n/(520v)$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:cooperative_grid, thm:window_grid, lem:cooperative_sends, lem:cooperative_composition}
