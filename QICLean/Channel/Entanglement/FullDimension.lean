@@ -97,6 +97,50 @@ private theorem unit_kernel {x : X × X → ℂ} (h : schmidtRank x < Fintype.ca
 
 variable {B C : Matrix (X × X) (X × X) ℂ} {s v : ℝ}
 
+private theorem projection (hC : C.PosSemidef) (hB : B.IsHermitian)
+    (hb : B *ᵥ eye X = eye X) (hc : C * B = (v : ℂ) • 1) (hv : 0 < v)
+    {u : X → ℂ} (hu : star u ⬝ᵥ u = 1)
+    (hW : Fintype.card X * (star (projector u) ⬝ᵥ B *ᵥ projector u).re ≤ s)
+    (x : X × X → ℂ) (a : ℝ) :
+    v * ‖(a : ℂ) * (star (eye X) ⬝ᵥ x) -
+      ((Fintype.card X : ℝ) : ℂ) * (star (projector u) ⬝ᵥ x)‖ ^ 2 ≤
+    Fintype.card X * (a ^ 2 - 2 * a + s) * (star x ⬝ᵥ C *ᵥ x).re := by
+  let W := projector u
+  let D : ℝ := Fintype.card X
+  let z := (a : ℂ) • eye X - (D : ℂ) • B *ᵥ W
+  have hp : star (eye X) ⬝ᵥ W = 1 := projector_trace hu
+  have hq : star W ⬝ᵥ eye X = 1 := by rw [Matrix.star_dotProduct, hp, star_one]
+  have he : C *ᵥ eye X = (v : ℂ) • eye X := by
+    conv_lhs => rw [← hb, mulVec_mulVec, hc, smul_mulVec, one_mulVec]
+  have hz : C *ᵥ z = (v : ℂ) • ((a : ℂ) • eye X - (D : ℂ) • W) := by
+    unfold z
+    rw [mulVec_sub, mulVec_smul, he, mulVec_smul, mulVec_mulVec, hc, smul_mulVec, one_mulVec,
+      smul_sub, smul_comm (a : ℂ), smul_comm (D : ℂ)]
+  have hf (y : X × X → ℂ) : star (C *ᵥ z) ⬝ᵥ y =
+      (v : ℂ) * (a * (star (eye X) ⬝ᵥ y) - D * (star W ⬝ᵥ y)) := by
+    rw [hz, star_smul, star_sub, star_smul, star_smul, smul_dotProduct, sub_dotProduct,
+      smul_dotProduct, smul_dotProduct]
+    simp only [Complex.star_def, Complex.conj_ofReal, smul_eq_mul]
+  have hez : star (eye X) ⬝ᵥ z = (a : ℂ) * D - D := by
+    have hD : star (eye X) ⬝ᵥ eye X = (D : ℂ) := by
+      rw [eye_norm, show D = _ from rfl, Complex.ofReal_natCast]
+    unfold z
+    rw [dotProduct_sub, dotProduct_smul, dotProduct_smul, hD,
+      ← hB.star_mulVec_dotProduct, hb, hp, smul_eq_mul, smul_eq_mul, mul_one]
+  have hwz : star W ⬝ᵥ z = (a : ℂ) - D * (star W ⬝ᵥ B *ᵥ W) := by
+    unfold z
+    rw [dotProduct_sub, dotProduct_smul, dotProduct_smul, hq, smul_eq_mul, smul_eq_mul, mul_one]
+  have hzle : (star (C *ᵥ z) ⬝ᵥ z).re ≤ v * (D * (a ^ 2 - 2 * a + s)) := by
+    rw [hf, hez, hwz]
+    simp only [Complex.re_ofReal_mul, Complex.sub_re, Complex.ofReal_re]
+    have hh : D * (star W ⬝ᵥ B *ᵥ W).re ≤ s := hW
+    have hn : 0 ≤ D := Nat.cast_nonneg _
+    linear_combination v * D * hh
+  have ht := (cauchy hC z x).trans (mul_le_mul_of_nonneg_right hzle (hC.re_dotProduct_nonneg x))
+  rw [hf, norm_mul, Complex.norm_real, Real.norm_of_nonneg hv.le, mul_pow, sq v,
+    mul_assoc v, mul_assoc v] at ht
+  exact le_of_mul_le_mul_left ht hv
+
 /-- A singular coefficient matrix loses an explicit amount of
 squared overlap with the identity in a weighted metric. The
 test needs an upper bound only on rank-one projectors. -/
@@ -109,46 +153,76 @@ theorem singular (hC : C.PosSemidef) (hB : B.IsHermitian)
     s * v * ‖star (eye X) ⬝ᵥ x‖ ^ 2 ≤
       Fintype.card X * (s - 1) * (star x ⬝ᵥ C *ᵥ x).re := by
   obtain ⟨u, hu, hux⟩ := unit_kernel hx
-  let W := projector u
-  let D : ℝ := Fintype.card X
-  let z := (s : ℂ) • eye X - (D : ℂ) • B *ᵥ W
-  have hp : star (eye X) ⬝ᵥ W = 1 := projector_trace hu
-  have hq : star W ⬝ᵥ eye X = 1 := by rw [Matrix.star_dotProduct, hp, star_one]
-  have he : C *ᵥ eye X = (v : ℂ) • eye X := by
-    conv_lhs => rw [← hb, mulVec_mulVec, hc, smul_mulVec, one_mulVec]
-  have hz : C *ᵥ z = (v : ℂ) • ((s : ℂ) • eye X - (D : ℂ) • W) := by
-    unfold z
-    rw [mulVec_sub, mulVec_smul, he, mulVec_smul, mulVec_mulVec, hc, smul_mulVec, one_mulVec,
-      smul_sub, smul_comm (s : ℂ), smul_comm (D : ℂ)]
-  have hf (y : X × X → ℂ) : star (C *ᵥ z) ⬝ᵥ y =
-      (v : ℂ) * (s * (star (eye X) ⬝ᵥ y) - D * (star W ⬝ᵥ y)) := by
-    rw [hz, star_smul, star_sub, star_smul, star_smul, smul_dotProduct, sub_dotProduct,
-      smul_dotProduct, smul_dotProduct]
-    simp only [Complex.star_def, Complex.conj_ofReal, smul_eq_mul]
-  have hxz : ‖star (C *ᵥ z) ⬝ᵥ x‖ ^ 2 = (s * v) ^ 2 * ‖star (eye X) ⬝ᵥ x‖ ^ 2 := by
-    rw [hf, show star W ⬝ᵥ x = 0 from projector_kernel hux, mul_zero, sub_zero,
-      norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_of_nonneg hs.le,
-      Real.norm_of_nonneg hv.le]
-    ring
-  have hez : star (eye X) ⬝ᵥ z = (s : ℂ) * D - D := by
-    have hD : star (eye X) ⬝ᵥ eye X = (D : ℂ) := by
-      rw [eye_norm, show D = _ from rfl, Complex.ofReal_natCast]
-    unfold z
-    rw [dotProduct_sub, dotProduct_smul, dotProduct_smul, hD,
-      ← hB.star_mulVec_dotProduct, hb, hp, smul_eq_mul, smul_eq_mul, mul_one]
-  have hwz : star W ⬝ᵥ z = (s : ℂ) - D * (star W ⬝ᵥ B *ᵥ W) := by
-    unfold z
-    rw [dotProduct_sub, dotProduct_smul, dotProduct_smul, hq, smul_eq_mul, smul_eq_mul, mul_one]
-  have hzle : (star (C *ᵥ z) ⬝ᵥ z).re ≤ s * v * (D * (s - 1)) := by
-    rw [hf, hez, hwz]
-    simp only [Complex.re_ofReal_mul, Complex.sub_re, Complex.ofReal_re]
-    have hh : D * (star W ⬝ᵥ B *ᵥ W).re ≤ s := hW u hu
-    have hn : 0 ≤ D := Nat.cast_nonneg _
-    linear_combination v * D * hh
-  have ht := (cauchy hC z x).trans (mul_le_mul_of_nonneg_right hzle (hC.re_dotProduct_nonneg x))
-  rw [hxz, sq (s * v), mul_assoc (s * v), mul_assoc (s * v)] at ht
-  exact le_of_mul_le_mul_left ht (mul_pos hs hv)
+  have hh := projection hC hB hb hc hv hu (hW u hu) x s
+  rw [projector_kernel hux, mul_zero, sub_zero, norm_mul, Complex.norm_real,
+    Real.norm_of_nonneg hs.le, mul_pow] at hh
+  apply le_of_mul_le_mul_left _ hs
+  convert hh using 1 <;> ring
 
+/-- Squared Euclidean norm of an unnormalized ensemble vector. -/
+def lengthSq (x : A → ℂ) : ℝ := (star x ⬝ᵥ x).re
+
+theorem lengthSq_eq (x : A → ℂ) : lengthSq x = ‖WithLp.toLp 2 x‖ ^ 2 :=
+  (EuclideanSpace.norm_toLp_sq_eq_re x).symm
+
+theorem lengthSq_nonneg (x : A → ℂ) : 0 ≤ lengthSq x :=
+  (sq_nonneg _).trans_eq (lengthSq_eq x).symm
+
+theorem lengthSq_trace (x : A → ℂ) : lengthSq x = (trace (vecMulVec x (star x))).re := by
+  rw [lengthSq, trace_vecMulVec, dotProduct_comm]
+
+omit [DecidableEq X] in
+private theorem projector_length {u : X → ℂ} (hu : star u ⬝ᵥ u = 1) :
+    star (projector u) ⬝ᵥ projector u = 1 := by
+  calc
+    _ = (star u ⬝ᵥ u) * (star u ⬝ᵥ u) := by
+      rw [dotProduct, Fintype.sum_prod_type]
+      simp only [dotProduct, Finset.sum_mul, Finset.mul_sum, Pi.star_apply, projector, star_mul,
+        star_star]
+      exact sum_congr rfl fun _ _ ↦ sum_congr rfl fun _ _ ↦ by ring
+    _ = _ := by rw [hu, one_mul]
+
+omit [DecidableEq X] in
+private theorem null_residual {u : X → ℂ} (hu : star u ⬝ᵥ u = 1) {x y : X × X → ℂ}
+    (hy : schmidtCoeffMatrix y *ᵥ u = 0) :
+    ‖star (projector u) ⬝ᵥ x‖ ^ 2 ≤ lengthSq (x - y) := by
+  classical
+  have hh := cauchy (PosSemidef.one : (1 : Matrix (X × X) (X × X) ℂ).PosSemidef)
+    (projector u) (x - y)
+  rw [one_mulVec, one_mulVec, projector_length hu, Complex.one_re, one_mul,
+    dotProduct_sub, projector_kernel hy, sub_zero] at hh
+  exact hh
+
+private theorem balance {r v s : ℝ} {t b : ℂ} (hs : 0 < s) (hu : s ≤ 2) (hv : 0 < v)
+    (h : v * ‖2 * t - b‖ ^ 2 ≤ s * r) :
+    2 * (2 - s) * v * ‖t‖ ^ 2 ≤ (2 - s) * r + v * ‖b‖ ^ 2 := by
+  have hx := norm_add_le (2 * t - b) b
+  rw [sub_add_cancel, norm_mul, Complex.norm_ofNat] at hx
+  have hsq := pow_le_pow_left₀ (show 0 ≤ 2 * ‖t‖ by positivity) hx 2
+  have hq : 0 ≤ 2 - s := sub_nonneg.mpr hu
+  apply le_of_mul_le_mul_left _ hs
+  linear_combination (v * s * (2 - s) / 2) * hsq + (2 - s) * h +
+    (v / 2) * sq_nonneg ((2 - s) * ‖2 * t - b‖ - s * ‖b‖)
+
+/-- Robust form of the null-vector witness. The error is the
+squared Euclidean distance to any deficient-rank vector. -/
+theorem near_singular (hC : C.PosSemidef) (hB : B.IsHermitian)
+    (hb : B *ᵥ eye X = eye X) (hc : C * B = (v : ℂ) • 1)
+    (hv : 0 < v) (hs : 0 < s) (hu : s ≤ 2)
+    (hW : ∀ u : X → ℂ, star u ⬝ᵥ u = 1 →
+      Fintype.card X * (star (projector u) ⬝ᵥ B *ᵥ projector u).re ≤ s)
+    (x : X × X → ℂ) {y : X × X → ℂ} (hy : schmidtRank y < Fintype.card X) :
+    2 * (2 - s) * v * ‖star (eye X) ⬝ᵥ x‖ ^ 2 ≤
+      (2 - s) * (Fintype.card X * (star x ⬝ᵥ C *ᵥ x).re) +
+      v * (Fintype.card X : ℝ) ^ 2 * lengthSq (x - y) := by
+  obtain ⟨u, h0, hyu⟩ := unit_kernel hy
+  have h := projection hC hB hb hc hv h0 (hW u h0) x 2
+  rw [Complex.ofReal_ofNat, show (2 : ℝ) ^ 2 - 2 * 2 + s = s by ring,
+    mul_comm (Fintype.card X : ℝ) s, mul_assoc s] at h
+  refine (balance hs hu hv h).trans (add_le_add le_rfl ?_)
+  rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Nat.cast_nonneg _),
+    mul_pow, ← mul_assoc]
+  exact mul_le_mul_of_nonneg_left (null_residual h0 hyu) (by positivity)
 
 omit [DecidableEq X] in
 /-- The absolute row sums after exchanging the second indices
@@ -241,5 +315,48 @@ theorem deficient {m k : ℕ} (e : Fin m ≃ X) {ρ : Matrix (X × X) (X × X) �
     Matrix.star_dotProduct (w i) (eye X), Complex.star_def,
     Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
   exact h
+
+
+omit [DecidableEq X] in
+/-- Squared error in a pure-state ensemble. The approximating
+vectors have Schmidt rank at most k and need no normalization. -/
+def EnsembleErrorLE (k : ℕ) (ρ : Matrix (X × X) (X × X) ℂ) (ε : ℝ) : Prop :=
+  ∃ (I : Type) (_ : Fintype I) (x y : I → X × X → ℂ),
+    (∀ i, schmidtRank (y i) ≤ k) ∧ ρ = ∑ i, vecMulVec (x i) (star (x i)) ∧
+    ∑ i, lengthSq (x i - y i) ≤ ε
+
+omit [DecidableEq X] in
+theorem EnsembleErrorLE.nonneg {k : ℕ} {ρ : Matrix (X × X) (X × X) ℂ} {ε : ℝ}
+    (h : EnsembleErrorLE k ρ ε) : 0 ≤ ε := by
+  obtain ⟨_, _, _, _, _, _, he⟩ := h
+  exact (sum_nonneg fun _ _ ↦ lengthSq_nonneg _).trans he
+
+omit [DecidableEq X] in
+theorem EnsembleErrorLE.of_number {m k : ℕ} (e : Fin m ≃ X)
+    {ρ : Matrix (X × X) (X × X) ℂ}
+    (h : HasSchmidtNumberLE k (ρ.submatrix (e.prodCongr e) (e.prodCongr e))) :
+    EnsembleErrorLE k ρ 0 := by
+  obtain ⟨I, _, x, hx, he⟩ := (ensemble_iff e _ _).mp h
+  exact ⟨I, inferInstance, x, x, hx, he, by simp [lengthSq]⟩
+
+/-- Robust linear witness after summing over a general ensemble. -/
+theorem near_deficient {k : ℕ} {ρ : Matrix (X × X) (X × X) ℂ} {ε : ℝ}
+    (hr : EnsembleErrorLE k ρ ε) (hk : k < Fintype.card X)
+    (hC : C.PosSemidef) (hB : B.IsHermitian)
+    (hb : B *ᵥ eye X = eye X) (hc : C * B = (v : ℂ) • 1)
+    (hv : 0 < v) (hs : 0 < s) (hu : s ≤ 2)
+    (hrow : ∀ i l, Fintype.card X * (∑ j, ∑ p, ‖B (i, j) (p, l)‖) ≤ s) :
+    2 * (2 - s) * v * (trace (test X * ρ)).re ≤
+      (2 - s) * (Fintype.card X * (trace (C * ρ)).re) +
+      v * (Fintype.card X : ℝ) ^ 2 * ε := by
+  obtain ⟨I, _, x, y, hy, rfl, he⟩ := hr
+  refine le_trans ?_ (add_le_add le_rfl (mul_le_mul_of_nonneg_left he (by positivity)))
+  simp only [trace_sum, Complex.re_sum, Finset.mul_sum, ← sum_add_distrib]
+  refine sum_le_sum fun i _ ↦ ?_
+  rw [trace_mul_vecMulVec_star, trace_mul_vecMulVec_star, test, vecMulVec_mulVec,
+    dotProduct_smul, op_smul_eq_mul, mul_comm (star (x i) ⬝ᵥ eye X),
+    Matrix.star_dotProduct (x i) (eye X), Complex.star_def,
+    Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
+  exact near_singular hC hB hb hc hv hs hu (projector_bound hB hrow) _ ((hy i).trans_lt hk)
 
 end Matrix.FullDimension

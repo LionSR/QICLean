@@ -111,6 +111,17 @@ private theorem length_sum (x : Fin d) (f : ℝ) :
     nsmul_eq_mul, sum_ite_eq', mem_univ, ite_true]
   ring
 
+private theorem lengths_spec (hd : 1 < d) (hp : f ∈ Set.Ioc (0 : ℝ) 1)
+    (hl : 1 ≤ d * f) (x j : Fin d) :
+    lengths x f j ∈ Set.Icc (0 : ℝ) (lengths x f x) := by
+  simp only [lengths, ite_true, mul_one]
+  have h := (ratio_spec hd hp hl).1
+  have h0 := Real.sqrt_nonneg f
+  split
+  · simpa only [mul_one] using (show Real.sqrt f ∈ Set.Icc (0 : ℝ) (Real.sqrt f)
+      from ⟨h0, le_rfl⟩)
+  exact ⟨mul_nonneg h0 h.1, mul_le_of_le_one_right h0 h.2⟩
+
 variable {I : Type} [Fintype I] {D : I → ℕ} {F : I → ℝ}
 
 theorem gather_twinned (D : I → ℕ) (F : I → ℝ) :
@@ -119,6 +130,25 @@ theorem gather_twinned (D : I → ℕ) (F : I → ℝ) :
   ext ⟨x, y⟩ ⟨u, v⟩
   simp only [gather_apply, twinned, correlated, of_apply, piKronecker_apply,
     Fintype.prod_ite_zero, forall_and, ← funext_iff]
+
+/-- Factor of the product with uniform residual size at the
+one coordinate singled out by each column. -/
+theorem source_factor [DecidableEq I] (hd : ∀ i, 1 < D i)
+    (hp : ∀ i, F i ∈ Set.Ioc (0 : ℝ) 1) (hl : ∀ i, 1 ≤ D i * F i) :
+    ∃ B : Matrix (Word D) (Word D) ℂ,
+      B * Bᴴ = piKronecker (fun i ↦ source (D i) (F i)) ∧
+      ∀ j, ‖B j j‖ = max 0 (2 - score D (fun i ↦ ratio (D i) (F i))) *
+        (∏ i, Real.sqrt (F i)) / (∏ i, (D i : ℝ)) := by
+  choose U x hU hX using fun i ↦ exists_flat (Nat.zero_lt_of_lt (hd i))
+  have he (i : I) := source_spectral (hd i) (hp i) (hl i) (hU i) (hX i)
+  obtain ⟨B, hB, hh⟩ := Flat.factor_product U hU x
+    (fun i j ↦ lengths_spec (hd i) (hp i) (hl i) (x i) j)
+  refine ⟨B, by simpa only [he] using hB, fun j ↦ ?_⟩
+  rw [hh]
+  simp_rw [length_sum]
+  simp only [lengths, ite_true, mul_one, prod_mul_distrib, score]
+  rw [← sub_mul, max_mul_of_nonneg _ _ (prod_nonneg fun i _ ↦ Real.sqrt_nonneg (F i)),
+    zero_mul]
 
 /-- Exact condition for a decomposition missing at least one
 word in each column. The missing word may depend on the column. -/
@@ -129,14 +159,7 @@ theorem omit_word (hd : ∀ i, 1 < D i) (hp : ∀ i, F i ∈ Set.Ioc (0 : ℝ) 1
   choose U x hU hX using fun i ↦ exists_flat (Nat.zero_lt_of_lt (hd i))
   have he (i : I) := source_spectral (hd i) (hp i) (hl i) (hU i) (hX i)
   simp_rw [he]
-  refine Flat.omit_product U hU x (fun i j ↦ ?_) ?_
-  · simp only [lengths, ite_true, mul_one]
-    have h := (ratio_spec (hd i) (hp i) (hl i)).1
-    have h0 := Real.sqrt_nonneg (F i)
-    split
-    · simpa only [mul_one] using (show Real.sqrt (F i) ∈ Set.Icc (0 : ℝ) (Real.sqrt (F i))
-        from ⟨h0, le_rfl⟩)
-    exact ⟨mul_nonneg h0 h.1, mul_le_of_le_one_right h0 h.2⟩
+  refine Flat.omit_product U hU x (fun i j ↦ lengths_spec (hd i) (hp i) (hl i) (x i) j) ?_
   simp_rw [length_sum]
   simp only [lengths, ite_true, mul_one, prod_mul_distrib]
   exact mul_le_mul_of_nonneg_right hs (prod_nonneg fun i _ ↦ Real.sqrt_nonneg (F i))

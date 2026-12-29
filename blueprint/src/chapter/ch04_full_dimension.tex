@@ -303,3 +303,135 @@ one column per word. Compare the PBR state exclusion problem in
     budget theorem. The constant multiplicative overhead
     disappears in the normalized logarithm.
 \end{proof}
+
+\subsection{The fidelity cost of losing one Schmidt dimension}
+
+\begin{lemma}[Ensemble approximation and fidelity]
+    \label{lem:schmidt_ensemble_fidelity}
+    \lean{Matrix.FullDimension.lengthSq, Matrix.FullDimension.lengthSq_eq,
+        Matrix.FullDimension.lengthSq_nonneg, Matrix.FullDimension.lengthSq_trace}
+    \lean{Matrix.FullDimension.EnsembleErrorLE,
+        Matrix.FullDimension.EnsembleErrorLE.nonneg,
+        Matrix.FullDimension.EnsembleErrorLE.of_number}
+    \lean{Matrix.FullDimension.lengthSq_sub, Matrix.FullDimension.lengthSq_scale,
+        Matrix.FullDimension.EnsembleErrorLE.of_fidelity,
+        Matrix.FullDimension.EnsembleErrorLE.to_fidelity,
+        Matrix.FullDimension.error_iff_fidelity,
+        Matrix.FullDimension.squaredFidelities,
+        Matrix.FullDimension.isGreatest_of_error,
+        Matrix.FullDimension.EnsembleErrorLE.map,
+        Matrix.FullDimension.EnsembleErrorLE.positive}
+    \leanok
+    A state $\rho$ has ensemble error at most $\epsilon$ at rank
+    $k$ if there are vectors $x_j,y_j$ with
+    $\rho=\sum_j x_j x_j^*$, $\operatorname{SR}(y_j)\le k$
+    and $\sum_j\|x_j-y_j\|^2\le\epsilon$.
+    For $\epsilon<1$ this holds if and only if some normalized
+    $\sigma$ of Schmidt number at most $k$ satisfies
+    $F_{\mathrm{root}}(\rho,\sigma)^2\ge1-\epsilon$.
+    A trace-preserving separable operation preserves the
+    ensemble error upper bound.
+\end{lemma}
+\begin{proof}
+    \uses{thm:uhlmann_isometry_padded, lem:iso_mixer}
+    \leanok
+    Stack the columns as purifications $x,y$. We have $\|x\|=1$
+    and $\|x-y\|^2\le\epsilon<1$. Thus $r=\|y\|>0$. With $\sigma$
+    given by $y/r$, the fidelity is at least the modulus of the
+    overlap, so $1+r^2-2rF_{\mathrm{root}}\le\epsilon$.
+    Complete the square. Conversely choose any rank-bounded
+    ensemble for $\sigma$. Pad it by zeros and align a purification
+    of $\rho$ to have inner product $F_{\mathrm{root}}$ with
+    this fixed purification of $\sigma$. Rescaling the latter by
+    $F_{\mathrm{root}}$ gives total squared error
+    $1-F_{\mathrm{root}}^2$. For the last assertion apply the
+    same product Kraus branches to both families and use trace
+    preservation on the outer products of their differences.
+\end{proof}
+
+\begin{lemma}[A robust null-vector test]
+    \label{lem:schmidt_residual}
+    \lean{Matrix.FullDimension.near_singular}
+    \lean{Matrix.FullDimension.near_deficient, Matrix.FullDimension.error_lower}
+    \leanok
+    In Lemma~\ref{lem:full_weight}, let $s\le2$, put
+    $q=2-s$, and take $y$ of Schmidt rank below $D$. Then
+    \begin{align*}
+      2qv|\langle E,x\rangle|^2
+      &\le qD\langle x,Cx\rangle + vD^2\|x-y\|^2 .
+    \end{align*}
+    In the setting of Theorem~\ref{thm:full_product}, every
+    approximation of ensemble error $\epsilon$ at rank $D-1$
+    therefore satisfies
+    $D\epsilon\ge \max(0,2-S)^2\prod_i F_i$.
+\end{lemma}
+\begin{proof}
+    \uses{lem:full_weight, thm:full_product, lem:schmidt_ensemble_fidelity}
+    \leanok
+    With $u$ a unit right null vector of the coefficient matrix
+    of $y$, put $z=2E-DBW_u$. The same calculation gives
+    $\langle z,Cz\rangle\le vDs$. By Cauchy--Schwarz,
+    $a=2\langle E,x\rangle-D\langle W_u,x\rangle$ satisfies
+    $v|a|^2\le Ds\langle x,Cx\rangle$, and
+    $b=D\langle W_u,x\rangle$ satisfies $|b|\le D\|x-y\|$.
+    Use $sq|a+b|^2\le 2(q|a|^2+s|b|^2)$.
+    Sum over the ensemble. For the product parameters from
+    Theorem~\ref{thm:full_product} the two traces are
+    $D\prod_iF_i$ and at most $vs\prod_iF_i$, respectively.
+    Cancel $vD$ and again take limits from positive parameters.
+\end{proof}
+
+\begin{theorem}[Exact maximum over deficient Schmidt number]
+    \label{thm:schmidt_product_fidelity}
+    \lean{Matrix.FullDimension.Flat.factor,
+        Matrix.FullDimension.Flat.factor_product,
+        Matrix.FullDimension.source_factor}
+    \lean{Matrix.FullDimension.diagonal_error, Matrix.FullDimension.loss,
+        Matrix.FullDimension.loss_lt_one, Matrix.FullDimension.loss_le,
+        Matrix.FullDimension.twinned_error, Matrix.FullDimension.isotropic_error,
+        Matrix.FullDimension.product_fidelity,
+        Matrix.FullDimension.twinned_fidelity,
+        Matrix.FullDimension.isotropic_fidelity,
+        Matrix.FullDimension.copies_fidelity,
+        Matrix.FullDimension.isotropic_all_fidelity,
+        Matrix.FullDimension.two_qubit_gap}
+    \leanok
+    Let $D\ge2$. For either the dephased or the isotropic
+    products above, with $1/d_i\le F_i\le1$,
+    \begin{align*}
+      \max_{\operatorname{SN}(\sigma)\le D-1}
+        F_{\mathrm{root}}(\rho,\sigma)^2
+      &=1-\frac{\prod_i F_i}{D}\max(0,2-S)^2 .
+    \end{align*}
+    The maximum is over normalized states. The right hand side
+    is an upper bound for all independent pairs with the same
+    fractions. In the isotropic case fractions below $1/d_i$
+    can again be clipped to $1/d_i$. In particular the two-copy
+    point of Corollary~\ref{cor:full_isotropic} has maximal
+    squared fidelity at most $1599/1600$ with Schmidt number
+    at most three.
+\end{theorem}
+\begin{proof}
+    \uses{lem:schmidt_residual, lem:full_omit, lem:iso_mixer, thm:iso_full_exact}
+    \leanok
+    The residual lemma gives the upper bound. Use the phases
+    from Lemma~\ref{lem:full_omit} when $S\ge2$. Otherwise
+    choose the largest length positive and all other lengths
+    negative. The factor $B$ of the single-party matrix
+    then has diagonal entries of modulus
+    $\max(0,2-S)\prod_i\sqrt{F_i}/D$. Embed each column as
+    the diagonal of a Schmidt matrix and erase its own diagonal
+    coordinate. The sum of squared errors is exactly the claimed
+    loss. The basis randomization transfers the construction to
+    isotropic pairs. A free factor forces $S\ge2$ after clipping.
+    The rational bound follows from $\sqrt{3}/2\ge433/500$,
+    which gives $2F-1-2\sqrt{F(1-F)}\ge1/20$.
+\end{proof}
+
+For one isotropic pair this specializes to the last Vidal tail
+in \cite[Eq.~(25)]{Girard2017Monotones}. For the dephased
+product the loss also equals the optimal minimum-error state
+exclusion value for the associated group-generated Gram matrix
+in \cite[Eq.~(5)]{Diebra2026Exclusion}. Here the converse
+applies to arbitrary ensembles of the isotropic product, on
+the entire bipartite space.

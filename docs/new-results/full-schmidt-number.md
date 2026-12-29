@@ -192,3 +192,63 @@ every finite block. [Fang, arXiv:2610.00187](https://arxiv.org/abs/2610.00187)
 studies entanglement of formation and entanglement cost with
 asymptotically vanishing error. The operational criteria differ
 even for a single noisy qubit family.
+
+## How close can deficient-rank states get?
+
+Use squared Uhlmann fidelity, with
+$F_{\mathrm{root}}(\rho,\sigma)=\|\sqrt\rho\sqrt\sigma\|_1$.
+For $D\ge2$, $1/d_i\le F_i\le1$ and either dephased or isotropic
+pairs, the [attained optimum](../../QICLean/Channel/Entanglement/ProductFidelity.lean)
+among **all** normalized comparison states is
+
+$$
+\max_{\operatorname{SN}(\sigma)\le D-1}
+ F_{\mathrm{root}}(\rho,\sigma)^2
+ =1-\frac{\prod_i F_i}{D}\max(0,2-S)^2 .
+$$
+
+For general independent pairs the right side is an upper bound.
+For isotropic pairs one may again clip every fraction below $1/d_i$
+to $1/d_i$. For two qubit copies at $F=\sqrt3/2$ the optimum is about
+$0.9993548205$. The formal rational estimate gives an upper bound of
+$1599/1600$. This small separation helps explain why a numerical
+search could suggest an exact rank-three decomposition.
+
+The [ensemble formulation](../../QICLean/Channel/Entanglement/EnsembleFidelity.lean)
+uses $\rho=\sum_j x_j x_j^*$ and arbitrary unnormalized vectors $y_j$
+of Schmidt rank at most $D-1$. The smallest total
+$\sum_j\|x_j-y_j\|^2$ equals the fidelity loss. To see this, align a
+purification of $\rho$ to a rank-bounded ensemble of $\sigma$ by
+Uhlmann's theorem and rescale the latter by the root fidelity.
+Conversely, normalize the stacked $y_j$ and complete the square.
+The Lean statements work with attainable error bounds below one.
+
+For an arbitrary $x$ near a singular $y$, take $u$ from the kernel
+of the coefficient matrix of $y$ and put $z=2E-DBW$. Now
+$\langle z,Cz\rangle\le vDs$. Write $q=2-s\ge0$. Applying
+Cauchy–Schwarz to $z,x$ and using
+$|\langle W,x\rangle|\le\|x-y\|$ gives
+
+$$
+2qv|\langle E,x\rangle|^2\le qD\langle x,Cx\rangle+
+vD^2\|x-y\|^2 .
+$$
+
+After summing and optimizing, this yields the claimed lower bound on
+the error. In the dephased construction choose the polygon phases
+when $S\ge2$. Otherwise give the largest spectral length a positive
+sign and all other lengths negative signs. Every column now has
+modulus $\sqrt{\prod_i F_i}\max(0,2-S)/D$ at its own coordinate.
+Erasing precisely that coordinate gives equality. Applying the
+same finite randomization to both ensembles gives equality for
+the isotropic product.
+
+For one isotropic pair compare [Girard and Gour, Eq. (25)](https://arxiv.org/pdf/1609.08016#page=7)
+at $k=d-1$. The dephased value agrees with the state-exclusion
+formula of [Diebra et al., Eq. (5)](https://arxiv.org/pdf/2503.02568#page=3).
+Indeed $D$ times the single-party density matrix is a Gram matrix
+for a uniform orbit of a product of cyclic groups. Its eigenvalues
+are $D$ times the density eigenvalues. Neither comparison alone
+justifies restricting the Schmidt vectors of an isotropic product
+to a common diagonal basis. The null-vector bound is what permits
+the full optimization.

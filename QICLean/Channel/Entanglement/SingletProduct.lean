@@ -195,18 +195,12 @@ private theorem score_one (hd : ∀ i, 0 < D i) {t : I → ℝ} (ht : ∀ i, 0 <
   have h : 1 ≤ (D i : ℝ) := by exact_mod_cast hd i
   exact le_add_of_nonneg_right (mul_nonneg (sub_nonneg.mpr h) (ht i).le)
 
-omit [DecidableEq I] in
-/-- A linear witness for every choice of positive parameters.
-Only the single-pair traces and singlet fractions are needed. -/
-theorem product_witness (hd : ∀ i, 0 < D i)
-    {t f : I → ℝ} (ht : ∀ i, t i ∈ Set.Ioc (0 : ℝ) 1)
-    {m k : ℕ} (e : Fin m ≃ Word D) {ρ : ∀ i, Pair (D i)}
-    (hρ : ∀ i, trace (ρ i) = 1) (hf : ∀ i, trace (omegaProj (D i) * ρ i) = (f i : ℂ))
-    (hr : HasSchmidtNumberLE k ((gather D ρ).submatrix (e.prodCongr e) (e.prodCongr e)))
-    (hk : k < m) :
-    score D t * (∏ i, t i) * (∏ i, f i) ≤
-      (score D t - 1) * ∏ i, (1 - f i + t i * f i) := by
-  classical
+private theorem product_values (hd : ∀ i, 0 < D i) (t : I → ℝ)
+    {f : I → ℝ} {ρ : ∀ i, Pair (D i)}
+    (hρ : ∀ i, trace (ρ i) = 1) (hf : ∀ i, trace (omegaProj (D i) * ρ i) = (f i : ℂ)) :
+    (trace (test (Word D) * gather D ρ)).re = (Fintype.card (Word D) : ℝ) * ∏ i, f i ∧
+    (trace (gather D (fun i ↦ directTest (D i) (t i)) * gather D ρ)).re =
+      ∏ i, (1 - f i + t i * f i) := by
   have hE : (trace (test (Word D) * gather D ρ)).re =
       (Fintype.card (Word D) : ℝ) * ∏ i, f i := by
     rw [← gather_test, gather_mul, gather_trace]
@@ -221,6 +215,32 @@ theorem product_witness (hd : ∀ i, 0 < D i)
     rw [← Complex.ofReal_re (∏ i, (1 - f i + t i * f i))]
     push_cast
     rfl
+  exact ⟨hE, hC⟩
+
+omit [DecidableEq I] in
+private theorem metric_le {t f : I → ℝ} (ht : ∀ i, t i ∈ Set.Ioc (0 : ℝ) 1)
+    (hp : ∀ i, f i ∈ Set.Ioc (0 : ℝ) 1) (htf : ∀ i, 1 - f i ≤ (D i - 1 : ℝ) * f i * t i ^ 2) :
+    ∏ i, (1 - f i + t i * f i) ≤ score D t * (∏ i, t i) * (∏ i, f i) := by
+  unfold score
+  rw [← prod_mul_distrib, ← prod_mul_distrib]
+  refine prod_le_prod₀ (fun i _ ↦ add_nonneg (sub_nonneg.mpr (hp i).2)
+    (mul_nonneg (ht i).1.le (hp i).1.le)) ?_
+  intro i _
+  linarith [htf i]
+
+omit [DecidableEq I] in
+/-- A linear witness for every choice of positive parameters.
+Only the single-pair traces and singlet fractions are needed. -/
+theorem product_witness (hd : ∀ i, 0 < D i)
+    {t f : I → ℝ} (ht : ∀ i, t i ∈ Set.Ioc (0 : ℝ) 1)
+    {m k : ℕ} (e : Fin m ≃ Word D) {ρ : ∀ i, Pair (D i)}
+    (hρ : ∀ i, trace (ρ i) = 1) (hf : ∀ i, trace (omegaProj (D i) * ρ i) = (f i : ℂ))
+    (hr : HasSchmidtNumberLE k ((gather D ρ).submatrix (e.prodCongr e) (e.prodCongr e)))
+    (hk : k < m) :
+    score D t * (∏ i, t i) * (∏ i, f i) ≤
+      (score D t - 1) * ∏ i, (1 - f i + t i * f i) := by
+  classical
+  obtain ⟨hE, hC⟩ := product_values D hd t hρ hf
   have h := deficient e hr hk (gather_posSemidef D fun i ↦ direct_positive _ (ht i).1.le)
     (gather_hermitian D t) (gather_eye D hd t) (gather_inverse D t)
     (prod_pos fun i _ ↦ (ht i).1)
@@ -243,13 +263,7 @@ theorem two_le_of_deficient (hd : ∀ i, 0 < D i)
     (hr : HasSchmidtNumberLE k ((gather D ρ).submatrix (e.prodCongr e) (e.prodCongr e)))
     (hk : k < m) : 2 ≤ score D t := by
   have h := product_witness D hd ht e hρ hf hr hk
-  have hbound : ∏ i, (1 - f i + t i * f i) ≤ score D t * (∏ i, t i) * (∏ i, f i) := by
-    unfold score
-    rw [← prod_mul_distrib, ← prod_mul_distrib]
-    refine prod_le_prod₀ (fun i _ ↦ add_nonneg (sub_nonneg.mpr (hp i).2)
-      (mul_nonneg (ht i).1.le (hp i).1.le)) ?_
-    intro i _
-    linarith [htf i]
+  have hbound := metric_le D ht hp htf
   have h1 := score_one D hd fun i ↦ (ht i).1
   have h' := h.trans (mul_le_mul_of_nonneg_left hbound (sub_nonneg.mpr h1))
   have hpos := mul_pos (mul_pos (zero_lt_one.trans_le h1)
@@ -261,6 +275,57 @@ theorem two_le_of_deficient (hd : ∀ i, 0 < D i)
 
 open Filter Topology
 
+private theorem error_open (hd : ∀ i, 0 < D i)
+    {t f : I → ℝ} (ht : ∀ i, t i ∈ Set.Ioc (0 : ℝ) 1)
+    {k : ℕ} {ε : ℝ} {ρ : ∀ i, Pair (D i)}
+    (hρ : ∀ i, trace (ρ i) = 1) (hf : ∀ i, trace (omegaProj (D i) * ρ i) = (f i : ℂ))
+    (hp : ∀ i, f i ∈ Set.Ioc (0 : ℝ) 1) (htf : ∀ i, 1 - f i ≤ (D i - 1 : ℝ) * f i * t i ^ 2)
+    (hr : EnsembleErrorLE k (gather D ρ) ε) (hk : k < Fintype.card (Word D)) :
+    max 0 (2 - score D t) ^ 2 * (∏ i, f i) ≤ Fintype.card (Word D) * ε := by
+  by_cases hu : score D t ≤ 2
+  · have hv : 0 < ∏ i, t i := prod_pos fun i _ ↦ (ht i).1
+    have h := near_deficient hr hk (gather_posSemidef D fun i ↦ direct_positive _ (ht i).1.le)
+      (gather_hermitian D t) (gather_eye D hd t) (gather_inverse D t) hv
+      (zero_lt_one.trans_le (score_one D hd fun i ↦ (ht i).1)) hu (gather_row D hd ht)
+    obtain ⟨hE, hC⟩ := product_values D hd t hρ hf
+    rw [hE, hC] at h
+    have he : 0 < (Fintype.card (Word D) : ℝ) := by exact_mod_cast Nat.zero_lt_of_lt hk
+    have hq := sub_nonneg.mpr hu
+    rw [max_eq_right hq]
+    apply le_of_mul_le_mul_left _ (mul_pos he hv)
+    linear_combination h + (2 - score D t) * (Fintype.card (Word D) : ℝ) * metric_le D ht hp htf
+  rw [max_eq_left (sub_nonpos.mpr (le_of_not_ge hu)), zero_pow (by decide : 2 ≠ 0), zero_mul]
+  exact mul_nonneg (Nat.cast_nonneg _) hr.nonneg
+
+/-- No deficient-rank approximation can have smaller error,
+including in the presence of perfect letters. -/
+theorem error_lower (hd : ∀ i, 0 < D i)
+    {t f : I → ℝ} (ht : ∀ i, t i ∈ Set.Icc (0 : ℝ) 1)
+    {k : ℕ} {ε : ℝ} {ρ : ∀ i, Pair (D i)}
+    (hρ : ∀ i, trace (ρ i) = 1) (hf : ∀ i, trace (omegaProj (D i) * ρ i) = (f i : ℂ))
+    (hp : ∀ i, f i ∈ Set.Ioc (0 : ℝ) 1) (htf : ∀ i, 1 - f i ≤ (D i - 1 : ℝ) * f i * t i ^ 2)
+    (hr : EnsembleErrorLE k (gather D ρ) ε) (hk : k < Fintype.card (Word D)) :
+    max 0 (2 - score D t) ^ 2 * (∏ i, f i) ≤ Fintype.card (Word D) * ε := by
+  let g (x : ℝ) := score D fun i ↦ max (t i) x
+  have gc : Continuous g := by
+    unfold g score
+    exact continuous_finsetProd _ fun i _ ↦ continuous_const.add
+      (continuous_const.mul (continuous_const.max continuous_id))
+  have g0 : g 0 = score D t := by simp only [g, max_eq_left (ht _).1]
+  rw [← g0]
+  have he : Continuous (fun x ↦ max 0 (2 - g x) ^ 2 * ∏ i, f i) :=
+    ((continuous_const.max (continuous_const.sub gc)).pow 2).mul continuous_const
+  apply le_of_tendsto (((he.tendsto 0).mono_left nhdsWithin_le_nhds) :
+    Tendsto _ (𝓝[>] (0 : ℝ)) _)
+  filter_upwards [Ioc_mem_nhdsGT (show (0 : ℝ) < 1 from zero_lt_one)] with x hx
+  apply error_open D hd (t := fun i ↦ max (t i) x) (fun i ↦
+    ⟨hx.1.trans_le (le_max_right _ _), max_le (ht i).2 hx.2⟩) hρ hf hp _ hr hk
+  intro i
+  have h : 1 ≤ (D i : ℝ) := by exact_mod_cast hd i
+  exact (htf i).trans (mul_le_mul_of_nonneg_left
+    (pow_le_pow_left₀ (ht i).1 (le_max_left _ _) _)
+    (mul_nonneg (sub_nonneg.mpr h) (hp i).1.le))
+
 omit [DecidableEq I] in
 /-- Closed version, allowing perfect factors. No inverse or continuity of
 a Schmidt-number functional at the boundary is assumed. -/
@@ -271,22 +336,13 @@ theorem obstruction (hd : ∀ i, 0 < D i)
     (hp : ∀ i, f i ∈ Set.Ioc (0 : ℝ) 1) (htf : ∀ i, 1 - f i ≤ (D i - 1 : ℝ) * f i * t i ^ 2)
     (hr : HasSchmidtNumberLE k ((gather D ρ).submatrix (e.prodCongr e) (e.prodCongr e)))
     (hk : k < m) : 2 ≤ score D t := by
-  let g (x : ℝ) := score D fun i ↦ max (t i) x
-  have gc : Continuous g := by
-    unfold g score
-    exact continuous_finsetProd _ fun i _ ↦ continuous_const.add
-      (continuous_const.mul (continuous_const.max continuous_id))
-  have g0 : g 0 = score D t := by simp only [g, max_eq_left (ht _).1]
-  rw [← g0]
-  apply ge_of_tendsto ((gc.tendsto 0).mono_left nhdsWithin_le_nhds : Tendsto g (𝓝[>] 0) _)
-  filter_upwards [Ioc_mem_nhdsGT (show (0 : ℝ) < 1 from zero_lt_one)] with x hx
-  apply two_le_of_deficient D hd (t := fun i ↦ max (t i) x) (fun i ↦
-    ⟨hx.1.trans_le (le_max_right _ _), max_le (ht i).2 hx.2⟩) e hρ hf hp _ hr hk
-  intro i
-  have h : 1 ≤ (D i : ℝ) := by exact_mod_cast hd i
-  exact (htf i).trans (mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ (ht i).1 (le_max_left _ _) _)
-    (mul_nonneg (sub_nonneg.mpr h) (hp i).1.le))
+  classical
+  have hm := (Fintype.card_fin m).symm.trans (Fintype.card_congr e)
+  have hh := error_lower D hd ht hρ hf hp htf (EnsembleErrorLE.of_number e hr) (hk.trans_eq hm)
+  rw [mul_zero] at hh
+  by_contra! hs
+  exact (mul_pos (pow_pos (lt_max_of_lt_right (sub_pos.mpr hs)) 2)
+    (prod_pos fun i _ ↦ (hp i).1)).not_ge hh
 
 /-- The optimized metric on the complement of the singlet. -/
 def ratio (d : ℕ) (f : ℝ) := Real.sqrt ((1 - f) / ((d - 1 : ℝ) * f))

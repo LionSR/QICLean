@@ -102,24 +102,42 @@ structure Flat (U : Matrix X X ℂ) : Prop where
   unit : Uᴴ * U = 1
   flat : ∀ i j, U i j * star (U i j) = (Fintype.card X : ℂ)⁻¹
 
-/-- A positive matrix in a flat eigenbasis admits a decomposition
-whose vectors each omit a coordinate if the square-root lengths
-form a polygon. The factor needs only one column per word. -/
-theorem Flat.omit_one {U : Matrix X X ℂ} (h : Flat U) {a : X → ℝ} (x : X)
-    (ha : ∀ i, a i ∈ Set.Icc (0 : ℝ) (a x)) (hs : 2 * a x ≤ ∑ i, a i) :
-    HasCoherenceNumberLE (Fintype.card X - 1)
-      (U * diagonal (fun i ↦ ((a i ^ 2 : ℝ) : ℂ)) * Uᴴ) := by
+omit [DecidableEq X] in
+private theorem phases {a : X → ℝ} (x : X) (ha : ∀ i, a i ∈ Set.Icc (0 : ℝ) (a x)) :
+    ∃ z : X → ℂ, (∀ i, ‖z i‖ = a i) ∧
+      ∑ i, z i = ((max 0 (2 * a x - ∑ j, a j) : ℝ) : ℂ) := by
   classical
-  obtain ⟨z, hz, he⟩ := close_polygon x ha hs
+  by_cases h : 2 * a x ≤ ∑ j, a j
+  · rw [max_eq_left (sub_nonpos.mpr h), Complex.ofReal_zero]
+    exact close_polygon x ha h
+  rw [max_eq_right (sub_nonneg.mpr (le_of_not_ge h))]
+  refine ⟨fun i ↦ if i = x then a i else -(a i : ℂ), fun i ↦ ?_, ?_⟩
+  · dsimp only
+    split <;> simp only [norm_neg, Complex.norm_real, Real.norm_of_nonneg (ha i).1]
+  have hh (i : X) : (if i = x then (a i : ℂ) else -(a i : ℂ)) =
+      (if i = x then 2 * (a i : ℂ) else 0) - a i := by
+    split <;> ring
+  simp only [hh, sum_sub_distrib, sum_ite_eq', mem_univ, ite_true, Complex.ofReal_sub,
+    Complex.ofReal_mul, Complex.ofReal_ofNat, Complex.ofReal_sum]
+
+/-- A square factor whose diagonal size is given by the gap
+in the polygon inequality. -/
+theorem Flat.factor {U : Matrix X X ℂ} (h : Flat U) {a : X → ℝ} (x : X)
+    (ha : ∀ i, a i ∈ Set.Icc (0 : ℝ) (a x)) :
+    ∃ B : Matrix X X ℂ, B * Bᴴ = U * diagonal (fun i ↦ ((a i ^ 2 : ℝ) : ℂ)) * Uᴴ ∧
+      ∀ i, ‖B i i‖ = max 0 (2 * a x - ∑ j, a j) / Fintype.card X := by
+  classical
+  obtain ⟨z, hz, he⟩ := phases x ha
   let B := U * diagonal z * Uᴴ
-  have hB (i : X) : B i i = 0 := by
+  have hB (i : X) : ‖B i i‖ = max 0 (2 * a x - ∑ j, a j) / Fintype.card X := by
     unfold B
     rw [Matrix.mul_apply]
     simp only [Matrix.mul_diagonal, conjTranspose_apply]
     have hs (j : X) : U i j * z j * star (U i j) = (Fintype.card X : ℂ)⁻¹ * z j := by
       rw [mul_right_comm, h.flat]
     simp_rw [hs]
-    rw [← Finset.mul_sum, he, mul_zero]
+    rw [← Finset.mul_sum, he, norm_mul, norm_inv, Complex.norm_natCast,
+      Complex.norm_real, Real.norm_of_nonneg (le_max_left _ _), div_eq_inv_mul]
   have hf : B * Bᴴ = U * diagonal (fun i ↦ ((a i ^ 2 : ℝ) : ℂ)) * Uᴴ := by
     have hc : diagonal z * (diagonal z)ᴴ = diagonal fun i ↦ ((a i ^ 2 : ℝ) : ℂ) := by
       rw [diagonal_conjTranspose, diagonal_mul_diagonal]
@@ -130,6 +148,19 @@ theorem Flat.omit_one {U : Matrix X X ℂ} (h : Flat U) {a : X → ℝ} (x : X)
     rw [conjTranspose_mul, conjTranspose_mul, conjTranspose_conjTranspose,
       ← Matrix.mul_assoc, Matrix.mul_assoc (U * diagonal z), h.unit, Matrix.mul_one,
       ← Matrix.mul_assoc, Matrix.mul_assoc U, hc]
+  exact ⟨B, hf, hB⟩
+
+/-- A positive matrix in a flat eigenbasis admits a decomposition
+whose vectors each omit a coordinate if the square-root lengths
+form a polygon. The factor needs only one column per word. -/
+theorem Flat.omit_one {U : Matrix X X ℂ} (h : Flat U) {a : X → ℝ} (x : X)
+    (ha : ∀ i, a i ∈ Set.Icc (0 : ℝ) (a x)) (hs : 2 * a x ≤ ∑ i, a i) :
+    HasCoherenceNumberLE (Fintype.card X - 1)
+      (U * diagonal (fun i ↦ ((a i ^ 2 : ℝ) : ℂ)) * Uᴴ) := by
+  classical
+  obtain ⟨B, hf, hh⟩ := h.factor x ha
+  have hB (i : X) : B i i = 0 := by
+    rw [← norm_eq_zero, hh, max_eq_left (sub_nonpos.mpr hs), zero_div]
   refine ⟨X, inferInstance, fun j i ↦ B i j, fun i ↦ ?_, ?_⟩
   · let f : {j // B j i ≠ 0} → X := Subtype.val
     have hl := Fintype.card_lt_of_injective_not_surjective f Subtype.val_injective
@@ -177,6 +208,24 @@ theorem Flat.product {I : Type} [Fintype I] [DecidableEq I] {D : I → ℕ}
     simp only [(h _).unit, piKronecker_one]
   simp only [piKronecker_apply, star_prod, ← prod_mul_distrib, (h _).flat,
     Fintype.card_pi, Fintype.card_fin, Nat.cast_prod, prod_inv_distrib]
+
+/-- Product version of the factor with controlled diagonal. -/
+theorem Flat.factor_product {I : Type} [Fintype I] [DecidableEq I] {D : I → ℕ}
+    (U : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
+    (h : ∀ i, Flat (U i)) {a : ∀ i, Fin (D i) → ℝ} (x : ∀ i, Fin (D i))
+    (ha : ∀ i j, a i j ∈ Set.Icc (0 : ℝ) (a i (x i))) :
+    ∃ B : Matrix ((i : I) → Fin (D i)) ((i : I) → Fin (D i)) ℂ,
+      B * Bᴴ = (piKronecker fun i ↦ U i * diagonal (fun j ↦ ((a i j ^ 2 : ℝ) : ℂ)) * (U i)ᴴ) ∧
+      ∀ j, ‖B j j‖ = max 0 (2 * (∏ i, a i (x i)) - ∏ i, ∑ l, a i l) /
+        (∏ i, (D i : ℝ)) := by
+  have hB := (Flat.product h).factor (a := fun y ↦ ∏ i, a i (y i)) x
+    (fun y ↦ ⟨prod_nonneg fun i _ ↦ (ha i (y i)).1,
+      prod_le_prod₀ (fun i _ ↦ (ha i (y i)).1) fun i _ ↦ (ha i (y i)).2⟩)
+  simp only [Fintype.card_pi, Fintype.card_fin, conjTranspose_piKronecker,
+    ← prod_pow, Complex.ofReal_prod, Nat.cast_prod] at hB
+  rw [← piKronecker_mul, ← piKronecker_mul, piKronecker_diagonal,
+    Fintype.prod_sum (fun i k ↦ a i k)]
+  exact hB
 
 /-- The flat spectral criterion applies to products of unrelated
 letters, with a single comparison of products. -/

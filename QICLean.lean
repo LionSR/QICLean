@@ -803,6 +803,7 @@ public import QICLean.Channel.Entanglement.DephasingCost
 public import QICLean.Channel.Entanglement.DephasingThreshold
 public import QICLean.Channel.Entanglement.DistillationNonadditivity
 public import QICLean.Channel.Entanglement.DistillationWitness
+public import QICLean.Channel.Entanglement.EnsembleFidelity
 public import QICLean.Channel.Entanglement.EntanglementBreaking
 public import QICLean.Channel.Entanglement.EntanglementWitness
 public import QICLean.Channel.Entanglement.FiniteCopyDistillability
@@ -818,6 +819,7 @@ public import QICLean.Channel.Entanglement.OmittedWord
 public import QICLean.Channel.Entanglement.OperatorSchmidtRankTwo
 public import QICLean.Channel.Entanglement.PPTIndecomposable
 public import QICLean.Channel.Entanglement.PositiveMapDetection
+public import QICLean.Channel.Entanglement.ProductFidelity
 public import QICLean.Channel.Entanglement.QubitRecurrence
 public import QICLean.Channel.Entanglement.RankOneCoherence
 public import QICLean.Channel.Entanglement.Repeater.Bridge
