@@ -260,3 +260,153 @@ when $2\pi m\leq rT$. The input may have many more records in short
 time slices. In that case the lower bound uses
 $k=\min(m,\lfloor rT/(2\pi)\rfloor)$ and the parallel upper bound
 still counts all $m$ records in the retained region.
+
+\section{Charging only the variation in the input bits}
+\label{sec:query_witness}
+
+Time-dependent simulation from a coherent oracle for a block encoding
+can avoid a factor for the number of time steps. See
+Chen et al.~\cite{Chen2026TimeDependent}, including their continuous
+construction in Appendix~A. We work with individual bits. For a fixed
+finite input register, the integral that appears below is itself
+a finite matrix. Its size can be exponential in the number of bits.
+
+\begin{definition}[Positive witnesses]
+    \label{def:query_witness}
+    \lean{QuantumCircuit.Oracle.Kernel, QuantumCircuit.Oracle.block,
+        QuantumCircuit.Oracle.difference, QuantumCircuit.Oracle.Witness,
+        QuantumCircuit.Oracle.changeOf, QuantumCircuit.Oracle.pull}
+    \leanok
+    \uses{def:parity_degree}
+    Let $\mathcal H$ be a finite-dimensional public space.
+    A witness of cost at most $C$ for a kernel $D(b,c)$ on strings
+    consists of positive block matrices $K_i$ with blocks on $\mathcal H$,
+    one matrix for each bit, satisfying
+    \begin{align*}
+        D(b,c)&=2\sum_{i:b_i\ne c_i} K_i(b,c),&
+        \left\|\sum_i K_i(b,b)\right\|&\leq C .
+    \end{align*}
+    The kernel for a unitary family $U$ is
+    $D_U(b,c)=1-U_b^\dagger U_c$.
+    Pullback by $U$ conjugates each matrix by the direct sum of the
+    $U_b$. These are the constraints of the unidirectional adversary
+    bound for subspace conversion with a phase oracle
+    \cite[Definitions~6.1 and~8.8]{Belovs2023Adversary}.
+\end{definition}
+
+\begin{lemma}[Calculus of witnesses]
+    \label{lem:query_witness}
+    \lean{QuantumCircuit.Oracle.block_pull, QuantumCircuit.Oracle.difference_pull,
+        QuantumCircuit.Oracle.Witness.zero, QuantumCircuit.Oracle.Witness.mono,
+        QuantumCircuit.Oracle.Witness.add, QuantumCircuit.Oracle.Witness.sum,
+        QuantumCircuit.Oracle.Witness.scale, QuantumCircuit.Oracle.Witness.conjugate,
+        QuantumCircuit.Oracle.Witness.comp, QuantumCircuit.Oracle.Witness.integrate,
+        QuantumCircuit.Oracle.Witness.exponentiate}
+    \leanok
+    \uses{def:query_witness, def:hermitian_exponential_path}
+    The zero kernel has cost zero. Cost bounds can be enlarged,
+    added over finite sums and scaled by nonnegative factors.
+    Pullback takes every block and the kernel to
+    $M(b,c)\mapsto U_b^\dagger M(b,c)U_c$ without increasing the bound.
+    Hence the bounds for synthesizing $U$ and $W$ add for $WU$.
+    For continuous unitary families $U_b(t)$, integration of the
+    pulled back kernel over $[0,T]$ costs at most $TC$.
+    In particular a witness of cost $C$ for $\mathrm i(H_b-H_c)$,
+    with $H_b$ Hermitian, gives one of cost $TC$ for the kernel
+    of $e^{\mathrm iTH_b}$.
+\end{lemma}
+\begin{proof}\leanok
+    Addition, nonnegative scaling, pullback and integration preserve
+    positivity. Each diagonal norm obeys the claimed bound by the
+    triangle inequality and unitary invariance. For composition use
+    $D_{WU}(b,c)=D_U(b,c)+U_b^\dagger D_W(b,c)U_c$.
+    For $U_b(t)=e^{\mathrm itH_b}$, differentiate
+    \begin{align*}
+        \frac{d}{dt}(1-U_b(t)^\dagger U_c(t))
+          = U_b(t)^\dagger\,\mathrm i(H_b-H_c)\,U_c(t).
+    \end{align*}
+    The initial kernel vanishes.
+\end{proof}
+
+\begin{definition}[Differences on the Boolean cube]
+    \label{def:query_chords}
+    \lean{QuantumCircuit.Oracle.flipBit, QuantumCircuit.Oracle.gradient,
+        QuantumCircuit.Oracle.variation, QuantumCircuit.Oracle.ChordRule}
+    \leanok
+    \uses{def:parity_degree}
+    Write $b^{(i)}$ for $b$ with bit $i$ flipped,
+    $G_i(b)=(H_b-H_{b^{(i)}})/2$ and
+    $\mathcal V(H)=\sum_i\max_b\|G_i(b)\|$. The identity of interest is
+    \begin{align*}
+        H_b-H_c=\sum_{i:b_i\ne c_i}\bigl(G_i(b)-G_i(c)\bigr).
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[A witness from endpoint differences]
+    \label{thm:query_chords}
+    \lean{QuantumCircuit.Oracle.ChordRule.of_two, QuantumCircuit.Oracle.ChordRule.sum,
+        QuantumCircuit.Oracle.variation_sum_le, QuantumCircuit.Oracle.variation_le,
+        QuantumCircuit.Oracle.Witness.gram, QuantumCircuit.Oracle.Witness.switch,
+        QuantumCircuit.Oracle.ChordRule.witness}
+    \leanok
+    \uses{def:query_chords, def:query_witness}
+    The identity holds for sums of terms depending on at most two
+    bits each. Variation is subadditive, and a term of norm at most
+    $\lambda$ depending on $S$ contributes at most $|S|\lambda$.
+    For any Hermitian family satisfying the identity,
+    $\mathrm i(H_b-H_c)$ has a witness of cost at most $\mathcal V(H)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:query_witness}
+    For one term it suffices to consider the bits that affect it.
+    If exactly one differs, the two half-differences give the whole
+    difference. If two differ, flipping one bit of $b$ or the other
+    bit of $c$ gives the same intermediate value, so these cancel.
+    Sum over terms. The norm bounds follow by the triangle inequality.
+
+    A single label can carry a Gram matrix $A_b^\dagger A_c$ of cost
+    at most $\max_b\|A_b\|^2$. Fix $i$, put $G=G_i$ and
+    $\lambda=\max_b\|G(b)\|$. Skip the label if $\lambda=0$.
+    For $s=0,1$ take $A_{s,b}=\lambda 1$ when $b_i=s$ and
+    $A_{s,b}=-\mathrm i G(b)$ otherwise. The matrix
+    \begin{align*}
+        K_i(b,c)=\frac{1}{2\lambda}\sum_{s=0,1}A_{s,b}^\dagger A_{s,c}
+    \end{align*}
+    has diagonal norm at most $\lambda$. For $b_i\ne c_i$ it satisfies
+    $2K_i(b,c)=\mathrm i(G(b)-G(c))$. Sum over $i$.
+\end{proof}
+
+\begin{definition}[A unitary with a catalyst]
+    \label{def:query_transducer}
+    \lean{QuantumCircuit.Oracle.signed, QuantumCircuit.Oracle.Transduces}
+    \leanok
+    \uses{def:query_witness}
+    On a private space with basis $(i,z)$ write
+    $O_b|i,z\rangle=(-1)^{b_i}|i,z\rangle$. A transducer for $U$
+    of cost at most $C$ consists of a fixed unitary $S$ and matrices
+    $R_b$ from the public to the private space with
+    \begin{align*}
+        S\binom{1}{O_bR_b}=\binom{U_b}{R_b},\qquad \|R_b\|^2\leq C .
+    \end{align*}
+    The private vector $R_b\psi$ is the catalyst for input $\psi$.
+\end{definition}
+
+\begin{theorem}[Simultaneous factorization]
+    \label{thm:query_transducer}
+    \lean{QuantumCircuit.Oracle.Witness.transducer}
+    \leanok
+    \uses{def:query_transducer}
+    A witness of cost $C$ for $D_U$ gives a transducer of cost at most $C$.
+    For each label $i$ it suffices to use a private dimension equal to the
+    product of the public dimension and the number of strings.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:exists_unitary_mul_eq_of_gram_eq}
+    Use the columns of $\sqrt{K_i}$ with label $b$ as the $i$-th
+    part of $R_b$. Then $R_b^\dagger R_c=\sum_i K_i(b,c)$.
+    The witness equation says exactly that the two column families
+    in Definition~\ref{def:query_transducer} have the same Gram matrix
+    across all strings and all public input vectors. Apply the
+    unitary extension lemma, as in the adversary construction
+    of~\cite[Sec.~7]{Belovs2023Adversary}.
+\end{proof}

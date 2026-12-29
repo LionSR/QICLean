@@ -1160,6 +1160,7 @@ public import QICLean.Circuit.Compile.UnblockPortPerm
 public import QICLean.Circuit.Compile.UnblockPortRouting
 public import QICLean.Circuit.Compile.Universality
 public import QICLean.Circuit.Compile.WindowUniversality
+public import QICLean.Circuit.Core.Adversary
 public import QICLean.Circuit.Core.BitQueries
 public import QICLean.Circuit.Core.Channel
 public import QICLean.Circuit.Core.Circuit
