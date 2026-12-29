@@ -6,11 +6,13 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Circuit.Simulation.LocalQueries
+public import QICLean.Circuit.Simulation.LocalExpansion
 public import QICLean.ManyBody.Dynamics.OperatorWeight
+import Mathlib.Analysis.Real.Pi.Bounds
 import QICLean.Analysis.Exponential.CommutingTransport
 
 /-!
-# Precision lower bounds from operator weight
+# The short-time cost of high precision
 
 A word P with normalized coefficient a in an evolved observable gives the
 input density (1 + P) / dim. A change of axes conditioned on one bit
@@ -20,6 +22,10 @@ for arbitrarily short times.
 
 For longer times we also allow repeated records, applying multiple
 windows of local fields before the input-independent pulse schedule.
+
+For a nearest-neighbour square with one bit per site, the upper and
+lower bounds give the joint scaling in system size, duration and
+accuracy. The duration may be arbitrarily short.
 -/
 
 @[expose] public section
@@ -341,5 +347,219 @@ theorem simulationCost_square (h : G.Square w (2 ^ k * d) j)
   rw [← h.card]
   apply simulationCost_spreads _ hm hδ ha
   exact (h.spreads hd hj hp h₁).mono (Finset.Subset.refl _) ht le_rfl
+
+variable {J z : ℝ} {n L : ℕ}
+
+/-- Uniform short-time query bound for any load at each site. -/
+theorem simulationCost_short (x : V) (hz : 2 ≤ z) (hJ : 0 ≤ J)
+    (hg : ∀ x, ∑ e with x ∈ G.pair e, G.weight e ≤ J)
+    (ht : 16 * J * z ^ 2 * T ≤ 1) (hn : 0 < n) (he : 4 / z ^ (n + 1) ≤ δ) :
+    simulationCost G x m T δ ≤ 3 * n := by
+  apply Nat.sInf_le
+  change SimulationBound G x m T δ _
+  by_cases hm : m = 0
+  · subst m
+    intro X _ _ f p
+    exact (simulationBound_register G x 0 T (le_trans (by positivity) he) X f p).approx
+      (by simp) fun _ ↦ by simp
+  have : Nonempty (Fin m × V) := ⟨(⟨0,Nat.pos_of_ne_zero hm⟩,x)⟩
+  intro X _ _ f p
+  obtain ⟨U,ρ,B,hp,hρ,h₁,hs,hb,hB,hf⟩ := p
+  rw [← funext hf]
+  exact (program_query_short hz hJ hg hp ht hs hb hB hρ h₁ hn).approx le_rfl fun b ↦
+    by simpa using he
+
+omit [Fintype V] [Fintype E] in
+private theorem subsquare (h : G.Square w L j) (hn : n ≤ L) : G.Square w n j :=
+  ⟨fun i k i' k' a b c d ↦ h.injective i k i' k' (a.trans_le hn) (b.trans_le hn)
+    (c.trans_le hn) (d.trans_le hn),
+    fun i k a b ↦ h.row i k (a.trans_le hn) (b.trans_le hn),
+    fun i k a b ↦ h.col i k (a.trans_le hn) (b.trans_le hn)⟩
+
+/-- Accuracy is limited by the next dyadic square that does not fit
+in the query budget. The ambient graph may be larger than the square. -/
+theorem simulationCost_threshold (h : G.Square w L j) (hj : 0 < j)
+    (ht : 0 ≤ T) (hp : j * T ≤ Real.pi) (hm : 0 < m) (hδ : 0 ≤ δ) :
+    let N := 2 * simulationCost G (w 0 0) m T δ + 1
+    L ^ 2 ≤ 4 * N ∨ (j * T / (4 * Real.pi)) ^ (8 * N) ≤ δ := by
+  intro N
+  have hn : 0 < N := Nat.succ_pos _
+  let l := Nat.log 4 N + 1
+  have hn' : N < 4 ^ l := Nat.lt_pow_succ_log_self (by decide) _
+  have hl : 4 ^ l ≤ 4 * N := by
+    rw [show l = Nat.log 4 N + 1 by rfl, pow_succ', Nat.mul_le_mul_left_iff (by decide)]
+    exact Nat.pow_log_le_self _ hn.ne'
+  have he : (2 ^ l * 1) ^ 2 = 4 ^ l := by
+    rw [mul_one, ← pow_mul, mul_comm l, pow_mul]
+    norm_num
+  by_cases hd : L ^ 2 ≤ 4 * N
+  · exact .inl hd
+  right
+  have hg := subsquare (n := 2 ^ l * 1) h
+    ((Nat.pow_le_pow_iff_left (by decide : 2 ≠ 0)).mp (he.le.trans (hl.trans (le_of_not_ge hd))))
+  have h₀ := Real.pi_pos
+  refine (pow_le_pow_of_le_one (by positivity : 0 ≤ j * T / (4 * Real.pi))
+    ((div_le_one (by positivity)).mpr (by linarith)) (by omega : 2 * 1 * 4 ^ l ≤ 8 * N)).trans ?_
+  by_contra! ha
+  rw [show j * T / (4 * Real.pi) = (j * T / Real.pi) / 4 by ring] at ha
+  have htime : Real.pi * ((1 : ℕ) * (j * T / Real.pi) + ((1 : ℕ) - 1 : ℝ) / 2) / j ≤ T := by
+    apply le_of_eq
+    push_cast
+    field_simp
+    ring
+  exact hn'.not_ge (he.ge.trans (simulationCost_square hg (by decide) hj
+    (by positivity) ((div_le_one h₀).mpr hp) htime hm hδ ha))
+
+/-- Logarithmic accuracy scale in the short-time regime. -/
+noncomputable def resolution (z δ : ℝ) : ℝ := Real.log δ⁻¹ / Real.log z
+
+private theorem resolution_nonneg (hz : 2 ≤ z) (hδ : 0 < δ) (h₁ : δ ≤ 1) :
+    0 ≤ resolution z δ :=
+  div_nonneg (Real.log_nonneg ((one_le_inv₀ hδ).mpr h₁)) (Real.log_nonneg (by linarith))
+
+private theorem resolution_tail (hz : 2 ≤ z) (hδ : 0 < δ) :
+    4 / z ^ (⌈resolution z δ⌉₊ + 1 + 1) ≤ δ := by
+  let k := ⌈resolution z δ⌉₊
+  have hp : 0 < z := by linarith
+  have h : δ⁻¹ ≤ z ^ k := by
+    rw [← Real.log_le_log_iff (by positivity) (by positivity), Real.log_pow]
+    exact (div_le_iff₀ (Real.log_pos (by linarith : 1 < z))).mp
+      (Nat.le_ceil (resolution z δ))
+  rw [div_le_iff₀ (by positivity), pow_succ, pow_succ, ← mul_assoc, ← mul_assoc]
+  calc
+    (4:ℝ) = 1 * 2 * 2 := by norm_num
+    _ ≤ _ := by
+      gcongr
+      rw [mul_comm δ]
+      exact (inv_le_iff_one_le_mul₀ hδ).mp h
+
+private theorem resolution_le (hz : 2 ≤ z) (hδ : 0 < δ)
+    (h : 64 * j * z ^ 2 * T = 1) {N : ℕ}
+    (ha : (j * T / (4 * Real.pi)) ^ (8 * N) ≤ δ) : resolution z δ ≤ 96 * N := by
+  have hz' : 0 < z := by linarith
+  have hπ := Real.pi_pos
+  have hz₁ : 256 * Real.pi ≤ z ^ 10 := calc
+    _ ≤ (2:ℝ) ^ 10 := by linarith [Real.pi_lt_four]
+    _ ≤ _ := by gcongr
+  have ht : j * T = (64 * z ^ 2)⁻¹ := eq_inv_of_mul_eq_one_right (by linarith)
+  have he : (z ^ 12)⁻¹ ≤ j * T / (4 * Real.pi) := by
+    rw [ht]
+    field_simp
+    linarith
+  have hb : δ⁻¹ ≤ (z ^ 12) ^ (8 * N) := by
+    have hl := (pow_le_pow_left₀ (by positivity) he (8 * N)).trans ha
+    rw [inv_pow] at hl
+    simpa only [inv_inv] using
+      (inv_le_inv₀ hδ (by positivity : 0 < ((z ^ 12) ^ (8 * N))⁻¹)).mpr hl
+  have hl := Real.log_le_log (inv_pos.mpr hδ) hb
+  rw [Real.log_pow, Real.log_pow] at hl
+  rw [resolution, div_le_iff₀ (Real.log_pos (by linarith : 1 < z))]
+  push_cast at hl
+  linarith
+
+/-- No dependence on the load in the precision term. The full register
+always gives an independent upper bound. -/
+theorem simulationCost_resolution (x : V) (hz : 2 ≤ z) (hJ : 0 ≤ J)
+    (hg : ∀ x, ∑ e with x ∈ G.pair e, G.weight e ≤ J) (ht : 16 * J * z ^ 2 * T ≤ 1)
+    (hm : 0 < m) (hδ : 0 < δ) (h₁ : δ ≤ 1) :
+    (simulationCost G x m T δ : ℝ) + 1 ≤
+      7 * min (m * (Fintype.card V : ℝ)) (1 + resolution z δ) := by
+  rw [mul_min_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 7)]
+  refine le_min ?_ ?_
+  · have hr : simulationCost G x m T δ ≤ m * Fintype.card V :=
+      Nat.sInf_le (show m * Fintype.card V ∈ {k | SimulationBound G x m T δ k} from
+        simulationBound_register G x m T hδ.le)
+    have : Nonempty V := ⟨x⟩
+    have hpos : 1 ≤ m * Fintype.card V := Nat.succ_le_of_lt (by positivity)
+    exact_mod_cast (show simulationCost G x m T δ + 1 ≤ 7 * (m * Fintype.card V) by omega)
+  have hc := resolution_nonneg hz hδ h₁
+  have hn := simulationCost_short (m := m) x hz hJ hg ht (Nat.succ_pos _)
+    (resolution_tail hz hδ)
+  have hh : (simulationCost G x m T δ : ℝ) ≤ 3 * ((⌈resolution z δ⌉₊ : ℝ) + 1) := by
+    exact_mod_cast hn
+  linarith [Nat.ceil_lt_add_one hc]
+
+/-- Sharp joint time, precision and size dependence for one record
+per site in a square. For higher loads the two bounds still agree
+until the number of required calls reaches the number of sites. -/
+theorem simulationCost_precision (h : G.Square w L j) (hj : 0 < j)
+    (hg : ∀ x, ∑ e with x ∈ G.pair e, G.weight e ≤ 4 * j)
+    (hz : 2 ≤ z) (ht : 64 * j * z ^ 2 * T = 1)
+    (hm : 0 < m) (hδ : 0 < δ) (h₁ : δ ≤ 1) :
+    let C := simulationCost G (w 0 0) m T δ
+    min ((L : ℝ) ^ 2) (1 + resolution z δ) ≤ 192 * ((C : ℝ) + 1) ∧
+      (C : ℝ) + 1 ≤ 7 * min (m * (Fintype.card V : ℝ)) (1 + resolution z δ) := by
+  intro C
+  have hz' : 0 < z := by linarith
+  have htime : 0 ≤ T := by
+    rw [show T = (64 * j * z ^ 2)⁻¹ from eq_inv_of_mul_eq_one_right ht]
+    positivity
+  have hpi : j * T ≤ Real.pi := by
+    rw [show j * T = (64 * z ^ 2)⁻¹ from eq_inv_of_mul_eq_one_right (by linarith)]
+    exact (inv_le_one_of_one_le₀ (by nlinarith)).trans (by linarith [Real.pi_gt_three])
+  refine ⟨?_,simulationCost_resolution _ hz (by positivity) hg (by linarith) hm hδ h₁⟩
+  rcases simulationCost_threshold h hj htime hpi hm hδ.le with hsize | hres
+  · refine (min_le_left _ _).trans ?_
+    exact_mod_cast (show L ^ 2 ≤ 192 * (C + 1) by change L ^ 2 ≤ 4 * (2 * C + 1) at hsize; omega)
+  refine (min_le_right _ _).trans ?_
+  have hl : resolution z δ ≤ 96 * ((2 * C + 1 : ℕ) : ℝ) := resolution_le hz hδ ht hres
+  push_cast at hl
+  linarith [(Nat.cast_nonneg (α := ℝ) C)]
+
+open ManyBody.WeakLink.Fibre
+
+private def coords (d : ℕ) (i k : ℕ) : Vertex (Fin (d + 1)) d :=
+  (⟨min i d, by omega⟩,⟨min k d, by omega⟩)
+
+private theorem plane_square (d : ℕ) (hj : 0 < j) :
+    ((path d).graph d (fun _ ↦ hj.le) hj).Square (coords d) (d + 1) j := by
+  constructor
+  · intro i k i' k' hi hk hi' hk' he
+    have h₁ := congrArg (fun v : Vertex (Fin (d + 1)) d ↦ v.1.val) he
+    have h₂ := congrArg (fun v : Vertex (Fin (d + 1)) d ↦ v.2.val) he
+    simp only [coords] at h₁ h₂
+    omega
+  · intro i k hi hk
+    let p : Fin d := ⟨i,by omega⟩
+    let y := (coords d i k).2
+    have he : (p.castSucc,y) = coords d i k := Prod.ext (Fin.ext (by simp [coords,p]; omega)) rfl
+    have he' : (p.succ,y) = coords d (i+1) k := Prod.ext (Fin.ext (by simp [coords,p]; omega)) rfl
+    refine ⟨Sum.inl (p,y),?_,le_rfl⟩
+    exact congrArg₂ (fun a b ↦ ({a,b} : Finset (Vertex (Fin (d + 1)) d))) he he'
+  intro i k hi hk
+  let p : Fin d := ⟨k,by omega⟩
+  let y := (coords d i k).1
+  have he : (y,p.castSucc) = coords d i k := Prod.ext rfl (Fin.ext (by simp [coords,p]; omega))
+  have he' : (y,p.succ) = coords d i (k+1) := Prod.ext rfl (Fin.ext (by simp [coords,p]; omega))
+  refine ⟨Sum.inr (y,p),?_,le_rfl⟩
+  exact congrArg₂ (fun a b ↦ ({a,b} : Finset (Vertex (Fin (d + 1)) d))) he he'
+
+/-- Any finite nearest-neighbour square, including non-dyadic sides.
+One independent bit at each site. The same constants work uniformly
+in the lattice size, duration and accuracy. -/
+theorem simulationCost_plane (d : ℕ) (hj : 0 < j) (ht : 0 < T) (hs : 256 * j * T ≤ 1)
+    (hδ : 0 < δ) (h₁ : δ ≤ 1) :
+    let C := simulationCost ((path d).graph d (fun _ ↦ hj.le) hj) (0,0) 1 T δ
+    let R := min ((d + 1 : ℝ) ^ 2) (1 + resolution (Real.sqrt (64 * j * T))⁻¹ δ)
+    R ≤ 192 * ((C : ℝ) + 1) ∧ (C : ℝ) + 1 ≤ 7 * R := by
+  have hz : 2 ≤ (Real.sqrt (64 * j * T))⁻¹ := by
+    have h : Real.sqrt (64 * j * T) ≤ 1 / 2 :=
+      Real.sqrt_le_iff.mpr ⟨by norm_num,by linarith⟩
+    simpa using (inv_le_inv₀ (by norm_num : (0:ℝ) < 1 / 2)
+      (by positivity : 0 < Real.sqrt (64 * j * T))).mpr h
+  have hr : 64 * j * (Real.sqrt (64 * j * T))⁻¹ ^ 2 * T = 1 := by
+    rw [inv_pow, Real.sq_sqrt (by positivity)]
+    field_simp
+  have he (x : Vertex (Fin (d + 1)) d) :
+      ∑ e with x ∈ ((path d).graph d (fun _ ↦ hj.le) hj).pair e,
+        ((path d).graph d (fun _ ↦ hj.le) hj).weight e ≤ 4 * j := by
+    refine ((path_netBound d).regular.incident (fun _ ↦ hj.le) hj x).trans ?_
+    norm_num
+    linarith
+  have ha := simulationCost_precision (plane_square d hj) hj he hz hr
+    (by decide : 0 < 1) hδ h₁
+  simpa only [Vertex, Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, Nat.cast_add,
+    Nat.cast_one, one_mul, pow_two, show coords d 0 0 = (0,0) from
+      Prod.ext (Fin.ext (Nat.zero_min d)) (Fin.ext (Nat.zero_min d))] using ha
 
 end QuantumCircuit

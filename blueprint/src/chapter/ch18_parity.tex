@@ -674,11 +674,11 @@ number of bits. Only calls to the oracle are counted.
 
 \begin{lemma}[Attainment]
     \label{lem:query_attained}
-    \lean{QuantumCircuit.simulationCost_bound}
+    \lean{QuantumCircuit.simulationBound_register, QuantumCircuit.simulationCost_bound}
     \leanok
     \uses{def:query_scale}
     Every response in the definition can be simulated with at most
-    $Q^*$ calls.
+    $Q^*$ calls, and reading all $m|V|$ bits suffices even at zero error.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:parity_readout, lem:query_comparison}
@@ -1066,3 +1066,67 @@ See also Low and Wiebe~\cite[Lemma~14]{Low2018Interaction}.
 The construction uses unrestricted fixed gates. In particular the
 number of known coefficients and the size of the register selecting
 parities may be large. The cost counts oracle calls only.
+
+\begin{definition}[Precision scale]
+    \label{def:query_resolution}
+    \lean{QuantumCircuit.resolution}
+    \leanok
+    For $z\geq 2$ and $0<\delta\leq 1$ put
+    $H_z(\delta)=\log(1/\delta)/\log z$.
+\end{definition}
+
+\begin{lemma}[Short-time upper bound and square obstruction]
+    \label{lem:query_threshold}
+    \lean{QuantumCircuit.simulationCost_short, QuantumCircuit.simulationCost_resolution,
+        QuantumCircuit.simulationCost_threshold}
+    \leanok
+    \uses{def:query_resolution, def:query_scale, def:operator_square}
+    With $z,J,T$ as in Theorem~\ref{thm:query_short}, $Q^*\leq 3n$
+    whenever $n\geq1$ and $4/z^{n+1}\leq\delta$. For $m\geq1$ and
+    $0<\delta\leq1$ this yields
+    \begin{align*}
+        Q^*+1\leq 7\min\{m|V|,1+H_z(\delta)\}.
+    \end{align*}
+    Independently, suppose the output is a corner of a square of side $L$
+    with edge strength at least $j>0$. For $0\leq jT\leq\pi$, $m\geq1$,
+    $\delta\geq0$ and $N=2Q^*+1$,
+    \begin{align*}
+        L^2\leq 4N\qquad\text{or}\qquad (jT/(4\pi))^{8N}\leq\delta .
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:query_short, lem:query_attained, thm:query_precision}
+    Use the uniform simulator with $n=\lceil H_z(\delta)\rceil+1$,
+    or read the entire register. For the obstruction, if $L^2>4N$,
+    the smallest power $4^\ell>N$ obeys $4^\ell\leq4N$.
+    Apply Theorem~\ref{thm:query_precision} to the subsquare of side
+    $2^\ell$ with $d=1$ and $p=jT/\pi$. The case $T=0$ is immediate.
+\end{proof}
+
+\begin{theorem}[Joint precision, time and size dependence on the square]
+    \label{thm:query_plane}
+    \lean{QuantumCircuit.simulationCost_precision, QuantumCircuit.simulationCost_plane}
+    \leanok
+    \uses{def:query_resolution, def:query_scale, def:operator_square}
+    Suppose the graph contains a square of side $L$ and strength $j>0$
+    with output at a corner, and incident strength at most $4j$
+    everywhere. For $m\geq1$, $0<jT\leq1/256$, $0<\delta\leq1$
+    and $z=(64jT)^{-1/2}$, let $R=\min\{L^2,1+H_z(\delta)\}$. Then
+    \begin{align*}
+        R/192\leq 1+Q^*\leq 7\min\{m|V|,1+H_z(\delta)\}.
+    \end{align*}
+    In particular, for one bit per site on the nearest-neighbour
+    $L$ by $L$ square with uniform edge strength $j$, the upper bound
+    becomes $7R$ for every $L\geq1$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:query_threshold}
+    Put $J=4j$ so that $16Jz^2T=1$. As $z\geq2$, we have
+    $z^{10}\geq256\pi$ and hence $jT/(4\pi)\geq z^{-12}$.
+    Thus either $L^2\leq4N$ or $H_z(\delta)\leq96N$, where
+    $N=2Q^*+1$. The square itself has at most four edges per site.
+\end{proof}
+
+The additive one accommodates zero calls at coarse precision. All
+bounds permit arbitrary initial states. In particular the lower
+bound uses a correlated input chosen for the word being tested.

@@ -444,16 +444,21 @@ noncomputable def simulationCost (G : LayeredGraph V E) (x : V) (m : ℕ) (T δ 
 
 variable {δ : ℝ}
 
+/-- Exact readout of the whole finite register. -/
+theorem simulationBound_register (G : LayeredGraph V E) (x : V) (m : ℕ) (T : ℝ) (hδ : 0 ≤ δ) :
+    SimulationBound G x m T δ (m * Fintype.card V) := by
+  intro X _ _ f p
+  obtain ⟨U,ρ,B,hp,hρ,h₁,_,hb,hB,he⟩ := p
+  refine (readout_of_program hp hρ h₁ hb hB).query.approx ?_ (fun b ↦ ?_)
+  · simp [LayeredGraph.addresses]
+  simpa [he] using hδ
+
 /-- There is a least uniform integer bound at every nonnegative accuracy. -/
 theorem simulationCost_bound (G : LayeredGraph V E) (x : V) (m : ℕ) (T : ℝ) (hδ : 0 ≤ δ) :
     SimulationBound G x m T δ (simulationCost G x m T δ) := by
   change simulationCost G x m T δ ∈ {Q | SimulationBound G x m T δ Q}
   apply Nat.sInf_mem
-  refine ⟨(LayeredGraph.addresses (Prod.snd : Fin m × V → V) Finset.univ).card, ?_⟩
-  intro X _ _ f p
-  obtain ⟨U,ρ,B,hp,hρ,h₁,_,hb,hB,he⟩ := p
-  refine (readout_of_program hp hρ h₁ hb hB).query.approx le_rfl (fun b ↦ ?_)
-  simpa [he] using hδ
+  exact ⟨_, simulationBound_register G x m T hδ⟩
 
 /-- The scale governing the query count. -/
 noncomputable def queryScale (ds : List ℕ) (n m : ℕ) (v r T : ℝ) : ℝ :=
