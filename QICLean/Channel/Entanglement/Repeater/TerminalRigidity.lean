@@ -28,7 +28,7 @@ the endpoint matrices depend on all measurement results.
 noncomputable section
 
 open Matrix Finset
-open scoped Matrix Kronecker
+open scoped Matrix Kronecker ComplexOrder
 
 namespace QuantumInfo.Repeater.Terminal
 
@@ -109,12 +109,24 @@ theorem total_mass (htp : Kraus.IsTP (fun i ↦ branch (A i) (B i) (C i))) :
     Fintype.card_prod, Fintype.card_fin, Nat.cast_mul]
   ring
 
-private theorem vanish (f : I → ℂ) (h : ∑ i, f i * star (f i) = 0) : ∀ i, f i = 0 := by
-  have hh := congrArg Complex.re h
-  simp only [Complex.star_def, Complex.mul_conj, Complex.re_sum, Complex.ofReal_re,
-    Complex.zero_re] at hh
-  exact fun i ↦ Complex.normSq_eq_zero.mp
-    ((sum_eq_zero_iff_of_nonneg (fun _ _ ↦ Complex.normSq_nonneg _)).mp hh _ (mem_univ i))
+/-- Every vector in a decomposition of a rank-one correlation
+matrix is collinear with the prescribed vector. -/
+theorem collinear {Y : Type} (M : I → Y → ℂ) (y : Y → ℂ) {d : ℂ}
+    (h : ∀ a b, ∑ i, M i a * star (M i b) = d * (y a * star (y b)))
+    (i : I) (a b : Y) : y b * M i a = y a * M i b := by
+  let w (j : I) := y b * M j a - y a * M j b
+  have hw (c : Y) : ∑ j, w j * star (M j c) = 0 := by
+    simp only [w, sub_mul, mul_assoc, sum_sub_distrib, ← Finset.mul_sum, h]
+    ring
+  have hv : ∑ j, w j * star (w j) = 0 := by
+    conv_lhs => arg 2; ext j; rhs; unfold w
+    simp only [star_sub, star_mul, mul_sub, ← mul_assoc, sum_sub_distrib, ← Finset.sum_mul, hw,
+      zero_mul, sub_zero]
+  have hz : w = 0 := by
+    apply dotProduct_star_self_eq_zero.mp
+    rw [dotProduct_comm]
+    exact hv
+  exact sub_eq_zero.mp (congrFun hz i)
 
 /-- A rank-one correlation matrix fixes each vector in its
 decomposition up to a scalar, and fixes the total scalar weight. -/
@@ -125,15 +137,7 @@ theorem scalar_of_correlations {Y : Type} (M : I → Y → ℂ) (y : Y → ℂ)
   obtain ⟨b, hb⟩ := hy
   refine ⟨fun i ↦ M i b / y b, ?_, ?_⟩
   · intro i a
-    let w (j : I) := y b * M j a - y a * M j b
-    have hw (c : Y) : ∑ j, w j * star (M j c) = 0 := by
-      simp only [w, sub_mul, mul_assoc, sum_sub_distrib, ← Finset.mul_sum, h]
-      ring
-    have hv : ∑ j, w j * star (w j) = 0 := by
-      conv_lhs => arg 2; ext j; rhs; unfold w
-      simp only [star_sub, star_mul, mul_sub, ← mul_assoc, sum_sub_distrib, ← Finset.sum_mul, hw,
-        zero_mul, sub_zero]
-    have he : y b * M i a = y a * M i b := sub_eq_zero.mp (vanish _ hv i)
+    have he := collinear M y h i a b
     field_simp
     simpa only [mul_comm] using he
   simp only [map_div₀, ← Finset.sum_div]

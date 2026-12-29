@@ -16,6 +16,15 @@ $x\otimes c\longrightarrow y\otimes c$. The output is a product. The
 catalyst is returned exactly. The [operational theorem](../../QICLean/Circuit/Model/NetworkCatalysis.lean)
 is `QuantumCircuit.PairNetwork.catalytic`.
 
+**This is the maximum, even on postselected success.** In
+`QuantumCircuit.PairNetwork.catalytic_maximal` the class allowed
+for the converse includes arbitrary finite mixed catalysts $\sigma$,
+any success probability $p>0$, and the closure of trace-nonincreasing
+product Kraus operations on the fixed input and output systems.
+Only the successful output is specified, as
+$p|y\rangle\langle y|\otimes\sigma$. There is no return
+requirement on the other outcomes.
+
 The distinction between resource classes matters already for two
 relays. Take crossed arms $3k,2k$ and a central pair of dimension
 two. The cut allows $M=6k^2$. With arbitrary independent pure loans
@@ -72,6 +81,33 @@ This argument handles arbitrary preexisting entanglement in the
 idle sectors. Independent sampling of the local marginals in a
 parallel measurement would generally get the joint distribution
 wrong.
+
+## Why an arbitrary mixed loan cancels
+
+Fix a cut $S$. Write $r_S$ for pure Schmidt rank and $q_S$ for the
+smallest maximal rank in a finite pure ensemble of a positive
+operator. The [cut argument](../../QICLean/Circuit/Model/CatalyticCut.lean)
+uses the identity
+
+$$
+q_S(|x\rangle\langle x|\otimes\sigma)=r_S(x)\,q_S(\sigma).
+$$
+
+One inequality follows by tensoring the ensemble. For the other,
+every ensemble of a state with a pure factor has that factor in
+each nonzero term. This follows from the vanishing of the sum of
+squared errors in any direction orthogonal to the pure vector.
+The remaining factors form an ensemble of $\sigma$. Thus one can
+cancel $q_S(\sigma)>0$ after applying the product operators. In
+particular each separating cut has
+$m\le r_S(x)=\prod_{e\in\partial S}d_e$ for a terminal pair of
+dimension $m$.
+
+This uses the standard [Schmidt number](https://arxiv.org/pdf/quant-ph/9911117)
+and its pure-factor identity. Multiplicativity for two mixed factors
+would be false, as shown by [Yue and Chitambar](https://arxiv.org/pdf/1808.10516).
+The argument concerns a pure target. It gives no continuity bound
+as catalyst dimensions grow or the success probability goes to zero.
 
 ## Earlier work and limits
 

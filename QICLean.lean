@@ -1239,6 +1239,7 @@ public import QICLean.Circuit.Model.BipartiteRateTransfer
 public import QICLean.Circuit.Model.Bridge
 public import QICLean.Circuit.Model.Carrier
 public import QICLean.Circuit.Model.CatalyticBridge
+public import QICLean.Circuit.Model.CatalyticCut
 public import QICLean.Circuit.Model.Channel
 public import QICLean.Circuit.Model.CleanWorkspace
 public import QICLean.Circuit.Model.CoherentBypass

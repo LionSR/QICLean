@@ -158,3 +158,82 @@
     Theorem~\ref{thm:network_power_set} some positive power
     permits the entire conversion. Apply Lemma~\ref{lem:network_catalyst}.
 \end{proof}
+
+\begin{lemma}[Cancellation of the catalyst across a cut]
+    \label{lem:network_catalyst_cut}
+    \lean{QuantumCircuit.PureLOCC.joint, QuantumCircuit.PureLOCC.joint_pure,
+        QuantumCircuit.PureLOCC.joint_sum, QuantumCircuit.PureLOCC.joint_split,
+        QuantumCircuit.PureLOCC.HasCutNumberLE}
+    \lean{QuantumCircuit.PureLOCC.HasCutNumberLE.finite,
+        QuantumCircuit.PureLOCC.HasCutNumberLE.pos,
+        QuantumCircuit.PureLOCC.HasCutNumberLE.lift,
+        QuantumCircuit.PureLOCC.HasCutNumberLE.cancel,
+        QuantumCircuit.PureLOCC.HasCutNumberLE.rescale}
+    \lean{QuantumCircuit.PureLOCC.HasCutNumberLE.event,
+        QuantumCircuit.PureLOCC.catalytic_rank_le,
+        QuantumCircuit.PureLOCC.Sends.cutRank_le}
+    \lean{QuantumInfo.Repeater.Terminal.collinear}
+    \uses{def:sites_cut_matrix, def:has_schmidt_number_le, lem:relay_product_event}
+    \leanok
+    Let $x,y$ be pure vectors on the same parties, possibly with
+    different local spaces. Suppose that the output
+    $p|y\rangle\langle y|\otimes\sigma$ is in the closure of product
+    events on $|x\rangle\langle x|\otimes\sigma$ for a fixed nonzero
+    positive matrix $\sigma$ and $p>0$. Then the rank of $y$
+    across any cut is at most the corresponding rank of $x$.
+\end{lemma}
+\begin{proof}
+    \uses{lem:sites_cut_rank_tensor, thm:sites_cut_rank_local, lem:relay_product_event}
+    \leanok
+    Fix a cut and let $q$ be the smallest maximal cut rank of a
+    finite pure-state ensemble for $\sigma$. Such ensembles exist
+    by positivity and $q\ge1$. Tensoring with $x$ gives an ensemble
+    of maximal rank at most $r(x)q$. Each product Kraus operator
+    preserves this upper bound. Compactness at fixed dimensions
+    gives a finite ensemble also for an output in the closure.
+    Absorb $1/\sqrt p$ into the vectors.
+    Assume $y\ne0$ and choose $b$ with $y_b\ne0$. For any
+    vector $w_j$ in this output ensemble and any catalyst label
+    $k$, the rank-one correlations give
+    $y_b w_j(a,k)=y_a w_j(b,k)$, by summing the squared errors
+    over $j$. Hence $w_j=y\otimes z_j$, with
+    $z_j(k)=w_j(b,k)/y_b$. At the $(b,b)$ block we recover an
+    ensemble of $\sigma$ itself. Therefore
+    $q\le \lfloor r(x)q/r(y)\rfloor$ by multiplicativity of
+    pure cut rank. This proves the claim.
+\end{proof}
+
+\begin{theorem}[Optimal catalytic dimension]
+    \label{thm:network_catalyst_max}
+    \lean{QuantumCircuit.PairNetwork.pairs_single,
+        QuantumCircuit.PairNetwork.terminal_rank,
+        QuantumCircuit.PairNetwork.bell_rank,
+        QuantumCircuit.PairNetwork.resource_rank}
+    \lean{QuantumCircuit.PairNetwork.CatalyticSuccess,
+        QuantumCircuit.PairNetwork.CreatesWith.success,
+        QuantumCircuit.PairNetwork.CatalyticSuccess.le,
+        QuantumCircuit.PairNetwork.catalytic_maximal}
+    \uses{thm:network_catalytic, lem:network_catalyst_cut}
+    \leanok
+    The maximum single-copy terminal dimension with an exactly
+    returned catalyst is the minimum product cut. This remains
+    true when arbitrary finite mixed catalysts and any positive
+    success probability in the closure of product events at fixed
+    dimensions are allowed.
+\end{theorem}
+\begin{proof}
+    \uses{lem:network_expansion, lem:sites_cut_rank_tensor,
+        lem:network_catalyst_cut, thm:network_catalytic}
+    \leanok
+    For a single edge regroup the symbols to obtain a single
+    terminal pair. Its cut matrix has rank one if both endpoints
+    lie on the same side. For separated endpoints the cut matrix
+    is the usual Schmidt matrix up to transposition and local
+    bijections, hence has rank equal to the dimension of the
+    pair. Factor the network into single-edge profiles and multiply
+    their ranks. Local basis changes preserve these ranks in both
+    directions. Thus at a minimizing cut the input rank is the
+    minimum cut and the target rank is its dimension. Apply
+    Lemma~\ref{lem:network_catalyst_cut} for the upper bound.
+    Theorem~\ref{thm:network_catalytic} attains it deterministically.
+\end{proof}
