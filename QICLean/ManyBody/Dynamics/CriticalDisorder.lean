@@ -5,7 +5,7 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Dynamics.StateTransfer
+public import QICLean.ManyBody.Dynamics.OptimalSignal
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.MeasureTheory.Measure.Real
@@ -89,18 +89,6 @@ def UniformBound (J : ℕ → ℝ) (a b : ℕ) (L d : ℝ) : Prop :=
     [∀ x, Fintype (X x)] [∀ x, DecidableEq (X x)] {p : V → ℕ}
     {U : ℝ → Matrix (Config X) (Config X) ℂ} {T : ℝ},
     IsEvolution p J T U → Bounds p U T a b L d
-
-/-- The normalized operator-norm commutator between columns at the ends of
-`[a,b)` is at most `ε` up to time `t`, uniformly over admissible controls. -/
-def SignalBound (J : ℕ → ℝ) (a b : ℕ) (t ε : ℝ) : Prop :=
-  ∀ {V : Type u} [Fintype V] [DecidableEq V] {X : V → Type v}
-    [∀ x, Fintype (X x)] [∀ x, DecidableEq (X x)] {p : V → ℕ}
-    {U : ℝ → Matrix (Config X) (Config X) ℂ} {T : ℝ},
-    IsEvolution p J T U → U 0 = 1 →
-    ∀ s ∈ Icc (0 : ℝ) T, s ≤ t → ∀ A B : Matrix (Config X) (Config X) ℂ,
-      A ∈ supportedOperators X (left p (a + 1)) →
-      B ∈ supportedOperators X (left p (b - 1))ᶜ →
-      ‖evolve U A s * B - B * evolve U A s‖ ≤ 2 * ‖A‖ * ‖B‖ * ε
 
 /-- Evaluate a uniform exponential bound at the last permitted time. -/
 theorem UniformBound.signal {J : ℕ → ℝ} {a b : ℕ} {L d t ε : ℝ}
@@ -475,14 +463,6 @@ theorem IndependentWeakBonds.ae_logarithmic (h : IndependentWeakBonds μ J c δ)
     ← hz m hp']
   exact @h' a ha
 
-/-- A uniform signal bound persists at shorter times and with larger error. -/
-theorem SignalBound.mono {J : ℕ → ℝ} {a b : ℕ} {t t' ε ε' : ℝ}
-    (h : SignalBound.{u, v} J a b t ε) (ht : t' ≤ t) (hε : ε ≤ ε') :
-    SignalBound.{u, v} J a b t' ε' := by
-  intro V _ _ X _ _ p U T hu h0 s hs hst A B hA hB
-  exact (h hu h0 s hs (hst.trans ht) A B hA hB).trans
-    (mul_le_mul_of_nonneg_left hε (by positivity))
-
 /-- At a fixed positive multiple of the logarithmically delayed time scale, the
 error decays at least as a stretched exponential with any chosen power below one. -/
 theorem IndependentWeakBonds.ae_stretched_signal (h : IndependentWeakBonds μ J c δ)
@@ -636,31 +616,6 @@ theorem ae_no_ballistic_iid (hi : iIndepFun J μ) (hm : ∀ i, Measurable (J i))
   rw [← ofReal_integral_eq_lintegral_ofReal (integrable_cost (hm 0) hn) (Eventually.of_forall hF)]
   exact ENNReal.ofReal_le_ofReal (h _ hn).le
 
-/-- A uniform signal bound with error strictly below one must end before
-the sequential swap protocol finishes. A finite chain of qubits suffices to test it. -/
-theorem SignalBound.lt_swapTime {J : ℕ → ℝ} {a b : ℕ} {t ε : ℝ}
-    (h : SignalBound.{0, 0} J a b t ε) (hab : a < b) (hε : ε < 1)
-    (hJ : ∀ i, 0 ≤ J i) (hj : ∀ i ∈ Finset.Ioc a (b - 1), 0 < J i) :
-    t < swapTime J a (b - 1) := by
-  by_contra! ht
-  let v : ℕ → Fin b := fun i ↦ ⟨min i (b - 1), by omega⟩
-  have hv (i : ℕ) (hi : i ∈ Finset.Icc a (b - 1)) : (v i).val = i :=
-    min_eq_left (Finset.mem_Icc.mp hi).2
-  have hab' : a ≤ b - 1 := by omega
-  obtain ⟨U, A, B, hu, h0, hA, hB, hna, hnb, he⟩ :=
-    exists_maximal_signal (p := Fin.val) v hab' hv hJ hj
-  have hleft : ({v a} : Finset (Fin b)) ⊆ left Fin.val (a + 1) := by
-    rw [Finset.singleton_subset_iff]
-    simp [left, hv a (Finset.mem_Icc.mpr ⟨le_rfl, hab'⟩)]
-  have hright : ({v (b - 1)} : Finset (Fin b)) ⊆ (left Fin.val (b - 1))ᶜ := by
-    rw [Finset.singleton_subset_iff]
-    simp [left, hv (b - 1) (Finset.mem_Icc.mpr ⟨hab', le_rfl⟩)]
-    omega
-  have hc := h hu h0 _ ⟨swapTime_nonneg hJ, le_rfl⟩ ht A B
-    (supportedOperators_mono hleft hA) (supportedOperators_mono hright hB)
-  rw [he, hna, hnb] at hc
-  linarith
-
 omit [IsProbabilityMeasure μ] in
 /-- The almost sure time per site of sequential swaps for integrable reciprocal strengths. -/
 theorem ae_tendsto_swapTime_div (hi : iIndepFun J μ)
@@ -700,8 +655,10 @@ theorem ae_ballistic_iff_integrable (hi : iIndepFun J μ) (hm : ∀ i, Measurabl
     apply Eventually.frequently
     filter_upwards [hw.eventually_lt_const hC, eventually_gt_atTop 0] with m hm' hp h
     have hp' : (0 : ℝ) < m := by exact_mod_cast hp
-    have hlt := SignalBound.lt_swapTime h hp (by norm_num) (fun i ↦ (hj' i).le) (fun i _ ↦ hj' i)
-    exact (not_lt_of_ge hlt.le) ((div_lt_iff₀ hp').mp hm')
+    have hlt := h.lt_half_swapTime hp (by norm_num)
+      (fun i ↦ (hj' i).le) (fun i _ ↦ hj' i)
+    have hn := swapTime_nonneg (a := 0) (b := m - 1) (fun i ↦ (hj' i).le)
+    exact (not_lt_of_ge (hlt.le.trans (half_le_self hn))) ((div_lt_iff₀ hp').mp hm')
   have h := ae_no_ballistic_iid.{0, 0} hi hm hid hj hf 1
   filter_upwards [h] with ω hw
   refine iff_of_false ?_ hf
@@ -843,10 +800,10 @@ theorem ae_signal_iff_integrable_cost (hi : iIndepFun J μ) (hm : ∀ n, Measura
     let C := max 1 ((∫ ω, X 0 ω ∂μ) + 1)
     have hc : 0 ≤ C := zero_le_one.trans (le_max_left _ _)
     have hgt : (∫ ω, X 0 ω ∂μ) < C := lt_max_of_lt_right (by linarith)
-    refine iff_of_true ⟨4 * C, 1 / 2, by norm_num, ?_⟩ hf
+    refine iff_of_true ⟨2 * C, 1 / 2, by norm_num, ?_⟩ hf
     filter_upwards [(tendsto_add_atTop_nat 1).eventually (hω.eventually_lt_const hgt),
       eventually_gt_atTop 0] with n hn hn'
-    refine ⟨swapTime (fun i ↦ J i ω) 0 n, ?_, ?_⟩
+    refine ⟨swapTime (fun i ↦ J i ω) 0 n / 2, ?_, ?_⟩
     · have hsub : Finset.Ioc 0 n ⊆ Finset.range (n + 1) := by
         intro i hi
         exact Finset.mem_range.mpr (Nat.lt_succ_of_le (Finset.mem_Ioc.mp hi).2)
@@ -855,16 +812,17 @@ theorem ae_signal_iff_integrable_cost (hi : iIndepFun J μ) (hm : ∀ n, Measura
       have hsn : (∑ i ∈ Finset.range (n + 1), X i ω) < C * ↑(n + 1) :=
         (div_lt_iff₀ (by positivity : (0 : ℝ) < ↑(n + 1))).mp hn
       have hx (i : ℕ) : 0 ≤ (J i ω)⁻¹ := (inv_pos.mpr (hp i)).le
-      unfold swapTime
-      refine (hg.mul_le_two (Finset.sum_nonneg fun i _ ↦ hx i)
-        (by positivity) (by linarith [Real.pi_lt_four])).trans ?_
-      refine (mul_le_mul_of_nonneg_left ((hg.sum_le _ hx).trans (ht.trans hsn.le))
-        (by norm_num : (0 : ℝ) ≤ 2)).trans ?_
+      have hs : 0 ≤ ∑ i ∈ Finset.Ioc 0 n, (J i ω)⁻¹ := Finset.sum_nonneg fun i _ ↦ hx i
+      have hs' := swapTime_nonneg (a := 0) (b := n) (fun i ↦ (hp i).le)
+      refine (hg.mono (div_nonneg hs' (by norm_num)) hs ?_).trans
+        (((hg.sum_le _ hx).trans (ht.trans hsn.le)).trans ?_)
+      · unfold swapTime
+        nlinarith [mul_le_mul_of_nonneg_right Real.pi_lt_four.le hs]
       push_cast
       have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn'
       nlinarith
     · intro hs
-      have ht := hs.lt_swapTime (Nat.succ_pos _) (by norm_num)
+      have ht := hs.lt_half_swapTime (Nat.succ_pos _) (by norm_num)
         (fun i ↦ (hp i).le) (fun i _ ↦ hp i)
       exact (lt_irrefl _ ht)
   filter_upwards [ae_slow_subsequence.{0, 0} hi hm hid hj hg hf] with ω hω

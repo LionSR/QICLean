@@ -765,4 +765,26 @@ theorem IsEvolution.comm_mul_prod_le (hu : IsEvolution p J T U) (hJ : ∀ i, 0 �
 
 end Localization
 
+universe u v
+
+/-- The normalized operator-norm commutator between columns at the ends of
+`[a,b)` is at most `ε` up to time `t`, uniformly over admissible controls. -/
+def SignalBound (J : ℕ → ℝ) (a b : ℕ) (t ε : ℝ) : Prop :=
+  ∀ {V : Type u} [Fintype V] [DecidableEq V] {X : V → Type v}
+    [∀ x, Fintype (X x)] [∀ x, DecidableEq (X x)] {p : V → ℕ}
+    {U : ℝ → Matrix (Config X) (Config X) ℂ} {T : ℝ},
+    IsEvolution p J T U → U 0 = 1 →
+    ∀ s ∈ Icc (0 : ℝ) T, s ≤ t → ∀ A B : Matrix (Config X) (Config X) ℂ,
+      A ∈ supportedOperators X (left p (a + 1)) →
+      B ∈ supportedOperators X (left p (b - 1))ᶜ →
+      ‖evolve U A s * B - B * evolve U A s‖ ≤ 2 * ‖A‖ * ‖B‖ * ε
+
+/-- A uniform signal bound persists at shorter times and with larger error. -/
+theorem SignalBound.mono {J : ℕ → ℝ} {a b : ℕ} {t t' ε ε' : ℝ}
+    (h : SignalBound.{u, v} J a b t ε) (ht : t' ≤ t) (hε : ε ≤ ε') :
+    SignalBound.{u, v} J a b t' ε' := by
+  intro V _ _ X _ _ p U T hu h0 s hs hst A B hA hB
+  exact (h hu h0 s hs (hst.trans ht) A B hA hB).trans
+    (mul_le_mul_of_nonneg_left hε (by positivity))
+
 end ManyBody.WeakLink

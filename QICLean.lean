@@ -1648,6 +1648,7 @@ public import QICLean.ManyBody.Dynamics.Multiscale.Localizing
 public import QICLean.ManyBody.Dynamics.Multiscale.Step
 public import QICLean.ManyBody.Dynamics.MultiscalePropagation
 public import QICLean.ManyBody.Dynamics.OneDimensionalImaginaryTime
+public import QICLean.ManyBody.Dynamics.OptimalSignal
 public import QICLean.ManyBody.Dynamics.OrderedLocality
 public import QICLean.ManyBody.Dynamics.OrderedLocality.Bounds
 public import QICLean.ManyBody.Dynamics.OrderedLocality.DifferenceBound

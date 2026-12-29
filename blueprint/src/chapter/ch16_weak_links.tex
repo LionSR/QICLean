@@ -5,7 +5,9 @@ We bound the speed of a signal along a chain with a different norm bound at
 each bond, as in Baldwin, Ehrenberg, Guo and Gorshkov~\cite{Baldwin2023Disordered}.
 For a signal of fixed positive size, the time is bounded below by a universal
 constant times the sum of reciprocal strengths along its path. The proof combines
-the propagation on two sides of a cut at different time scales. Under a linear
+the propagation on two sides of a cut at different time scales. A sweep of
+qubit pulses also matches the time for arbitrarily weak signals up to a
+factor of $4\pi e$ independent of signal size. Under a linear
 lower bound on the probabilities of weak bonds this gives an almost sure
 logarithmic slowdown at every sufficiently large distance.
 
@@ -357,14 +359,6 @@ the comparison.
     $\pi/2$. Divide by $2\lVert A\rVert\lVert B\rVert$.
 \end{proof}
 
-\section{Random bonds and capped reciprocal strengths}
-\label{sec:weak_link_capped_mean}
-
-Fix a spatial exponent $q\in\N$. We consider all intervals $[a,a+m)$ with
-$a+m\leq m^q$. For $q=1$ this gives every prefix of the chain. All almost
-sure estimates below hold simultaneously for every admissible evolution
-on the indicated intervals, including controls chosen after observing the bonds.
-
 \begin{definition}[Uniform and fixed-time estimates]
     \label{def:weak_link_uniform}
     \lean{ManyBody.WeakLink.UniformBound, ManyBody.WeakLink.SignalBound}
@@ -399,6 +393,139 @@ on the indicated intervals, including controls chosen after observing the bonds.
     \uses{lem:weak_link_boundary}
     The exponential increases with time. Substitute the stated parameters.
 \end{proof}
+
+\section{Comparison at arbitrary signal strength}
+\label{sec:weak_link_profile}
+
+How long does it take to send a very small signal? The factor
+$1/\sigma$ from Corollary~\ref{cor:weak_link_comparison} becomes
+uninformative as $\sigma$ tends to zero. There is a simple schedule
+whose time is within a constant factor for \emph{every} target strength.
+It uses only a fraction of a full pulse on the weakest bonds.
+
+\begin{definition}[Capped pulse schedule]
+    \label{def:weak_link_profile}
+    \lean{ManyBody.WeakLink.cappedTime, ManyBody.WeakLink.signalProfile}
+    \leanok
+    In this section $a\leq b$ are the endpoint columns, so the interval
+    is $[a,b+1)$. Assume $J_i>0$ for $a<i\leq b$. Given $M\geq 0$, put
+    $w_i=\min\{M,1/J_i\}$, $f_i=\min\{1,MJ_i\}$ and
+    \begin{align*}
+        W(M)=\sum_{a<i\leq b}w_i,\qquad
+        F(M)=\prod_{a<i\leq b}f_i .
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[Upper bound by the pulse profile]
+    \label{thm:weak_link_profile_upper}
+    \lean{ManyBody.WeakLink.IsEvolution.comm_le_signalProfile,
+        ManyBody.WeakLink.exists_signalProfile}
+    \leanok
+    \uses{def:weak_link_profile, def:weak_link_uniform}
+    For $M>0$, $\mathcal S(a,b+1;W(M)/(16e),F(M))$ holds.
+    For each $t\geq0$ there exists $M\geq0$ with $W(M)\leq16e\,t$
+    and $\mathcal S(a,b+1;t,F(M))$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:weak_link_weights, lem:weak_link_boundary}
+    In Theorem~\ref{thm:weak_link_weights} use weights $w_i/(16e)$,
+    scale $M/(16e)$ and gains $g_i=1-\log f_i$. The constraint is an
+    equality since $J_iw_i=f_i$. Either $w_i=M$ or $\log f_i=0$, so
+    \begin{align*}
+        \sum_i g_iw_i=W(M)-M\log F(M).
+    \end{align*}
+    At time $W(M)/(16e)$ the exponent is therefore $\log F(M)$.
+    Now $W$ is continuous and is nondecreasing from zero to $\sum_i1/J_i$.
+    Choose $W(M)=16e\,t$ up to saturation. At saturation $F=1$
+    and the elementary commutator bound suffices. At $t=0$ and $a<b$
+    the observables commute by disjointness.
+\end{proof}
+
+\begin{lemma}[A single directed pulse]
+    \label{lem:weak_link_pulse_signal}
+    \lean{ManyBody.WeakLink.comm_pulse_eq}
+    \leanok
+    \uses{def:weak_link_route}
+    Let $S=ZX$ be a Hermitian involution, $B,X$ unitaries, and $SB=-BS$.
+    If $Y$ commutes with $B$ and $X$, then for $P=P(S,j,t)$,
+    \begin{align*}
+        \lVert[PYP^\dagger,B]\rVert
+        =|\sin(2jt)|\,\lVert[Y,Z]\rVert .
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:weak_link_pulse}
+    Conjugate back by $P$. Anticommutation gives
+    $P^\dagger B P=BP^2=B(\cos(2jt)1+\mathrm i\sin(2jt)S)$.
+    The first term in parentheses contributes zero, and
+    $[Y,BS]=B[Y,Z]X$ has norm $\lVert[Y,Z]\rVert$.
+\end{proof}
+
+\begin{theorem}[A directed sweep on qubits]
+    \label{thm:weak_link_product_signal}
+    \lean{ManyBody.WeakLink.directedCoupling, ManyBody.WeakLink.exists_product_signal,
+        ManyBody.WeakLink.exists_profile_signal, ManyBody.WeakLink.SignalBound.profile_le}
+    \leanok
+    \uses{def:weak_link_route, def:weak_link_uniform, def:weak_link_profile}
+    Choose one qubit $v_i$ in each column $a\leq i\leq b$ and an
+    anticommuting pair $X,Z$ of Hermitian qubit unitaries.
+    For allowed successive edges of strengths $J_i$, apply the generators
+    $J_i Z_{v_{i-1}}X_{v_i}$ in increasing order for durations $\tau_i\geq0$.
+    This control gives, with $A=X_{v_a}$, $B=Z_{v_b}$ and $s=\sum_i\tau_i$,
+    \begin{align*}
+        \lVert[A_s,B]\rVert=2\prod_i|\sin(2J_i\tau_i)|.
+    \end{align*}
+    Taking $\tau_i=\pi w_i/4$ gives a signal of normalized size at least
+    $F(M)$ by time $\pi W(M)/4$. Consequently any uniform bound
+    $\mathcal S(a,b+1;t,\varepsilon)$ on qubits with $t\geq\pi W(M)/4$
+    has $\varepsilon\geq F(M)$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:weak_link_pulse, thm:weak_link_route, lem:weak_link_pulse_signal,
+        lem:sites_place_at_product}
+    The initial commutator has norm two. Just before step $i$, the
+    evolved observable is supported strictly to the left of $v_i$.
+    Apply Lemma~\ref{lem:weak_link_pulse_signal} with the two new-site
+    operators $B=Z_{v_i}$, $X=X_{v_i}$ and old-site test $Z=Z_{v_{i-1}}$.
+    The pulse adds at most column $i$ to the support. Induction gives
+    the product. The specified schedule uses angles
+    $2J_i\tau_i=\pi f_i/2$, and $\sin(\pi f_i/2)\geq f_i$ by concavity.
+    One qubit per column suffices to test the uniform bound.
+\end{proof}
+
+\begin{corollary}[One experiment comparing all admissible controls]
+    \label{cor:weak_link_dominating}
+    \lean{ManyBody.WeakLink.exists_dominating_signal}
+    \leanok
+    \uses{def:weak_link_evolution, def:weak_link_profile, def:weak_link_uniform}
+    For any $t\geq0$, a single qubit experiment with Hermitian unit-norm
+    endpoint observables $A,B$ and duration $s\leq4\pi e\,t$ satisfies
+    \begin{align*}
+        \mathcal S(a,b+1;t,\lVert[A_s,B]\rVert/2).
+    \end{align*}
+    Thus this experiment dominates every normalized commutator attainable
+    by time $t$, including experiments with arbitrary local dimensions.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:weak_link_profile_upper, thm:weak_link_product_signal,
+        lem:weak_link_uniform_signal}
+    Use the cutoff from Theorem~\ref{thm:weak_link_profile_upper}.
+    The sweep takes time $\pi W(M)/4\leq4\pi e\,t$.
+\end{proof}
+
+The Pauli string dynamics of Chen and Lucas~\cite[Section~3.5]{Chen2021Operator}
+give a related continuous-time quantum walk. The ordered sweep here gives
+an exact product for heterogeneous pulse lengths. The comparison concerns
+a commutator in operator norm. The swap protocol has the stronger conclusion
+of exact state transfer, with a different time guarantee.
+
+\section{Random bonds and capped reciprocal strengths}
+\label{sec:weak_link_capped_mean}
+
+Fix a spatial exponent $q\in\N$. We consider all intervals $[a,a+m)$ with
+$a+m\leq m^q$. For $q=1$ this gives every prefix of the chain. All almost
+sure estimates below hold simultaneously for every admissible evolution
+on the indicated intervals, including controls chosen after observing the bonds.
 
 \begin{definition}[Capped reciprocal strength]
     \label{def:weak_link_cost}
@@ -505,16 +632,16 @@ on the indicated intervals, including controls chosen after observing the bonds.
 
 \begin{lemma}[Upper limit on the length of a signal bound]
     \label{lem:weak_link_last_signal}
-    \lean{ManyBody.WeakLink.SignalBound.lt_swapTime}
+    \lean{ManyBody.WeakLink.SignalBound.lt_half_swapTime}
     \leanok
     \uses{def:weak_link_uniform, def:weak_link_swap_time}
     For $a<b$, $\varepsilon<1$ and positive intervening strengths,
-    $\mathcal S(a,b;t,\varepsilon)$ implies $t<T_{\mathrm{swap}}(a,b-1)$.
+    $\mathcal S(a,b;t,\varepsilon)$ implies $t<T_{\mathrm{swap}}(a,b-1)/2$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:weak_link_transfer}
-    Otherwise take the qubit chain with columns $0,\ldots,b-1$ and use
-    the maximal commutator at the end of the swap protocol.
+    \uses{thm:weak_link_product_signal}
+    Take $M=\sum_{a<i<b}1/J_i$. The profile equals one at a duration
+    of half the sequential swap time.
 \end{proof}
 
 \begin{theorem}[Criterion for ballistic propagation]
@@ -691,10 +818,10 @@ order $n^{1/\beta}$. A capped function instead probes a finite time window.
     obey the bound for all $t$ with $g(t)\leq nK$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:weak_link_last_cost, lem:weak_link_subadditive, thm:weak_link_transfer}
+    \uses{lem:weak_link_last_cost, lem:weak_link_subadditive, lem:weak_link_last_signal}
     Write $X_i=g(1/J_i)$. For finite mean,
-    $g(T_{\mathrm{swap}}(0,n))\leq 2\sum_{i=1}^n X_i$ because $\pi/2<2$.
-    Use the strong law and the exact transfer. For infinite mean and any
+    $g(T_{\mathrm{swap}}(0,n)/2)\leq \sum_{i=1}^n X_i$ because $\pi/4<1$.
+    Use the strong law and the directed sweep. For infinite mean and any
     $L>0$, the identity
     \begin{align*}
         \sum_{n\geq0}\Pr(X_n>nL)
