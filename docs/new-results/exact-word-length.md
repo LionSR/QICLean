@@ -11,14 +11,16 @@ of products of **exactly** $k$ letters. There are two operational tests.
   has a positive definite Choi matrix. The same product span tests whether a
   block of $k$ sites of a matrix product state resolves all virtual matrices.
 
-For primitive quantum channels the worst possible values obey
+**The exact worst strict-positivity index is $D^2-D+1$.** Over all
+primitive quantum channels on $D\ge2$ levels we prove
 
 $$
-D^2-D+1\ \le\ \max q\ \le\ \max i\ \le\ D^2-1.
+\max q=D^2-D+1\ \le\ \max i\ \le\ D^2-1.
 $$
 
-**Both maxima are exactly $D^2-D+1$ if the Kraus span contains a rank-one
-matrix.** The same upper bound holds for all-singular spans and for
+The two-Kraus example below attains the maximum of $q$ for every $D$.
+The bound on $i$ improves to $D^2-D+1$ if the Kraus span contains a rank-one
+matrix, consists entirely of singular matrices, or is of the form
 $S=\mathcal A A$ with $\mathcal A$ a unital algebra and $A$ invertible.
 The latter includes projective measurement after a unitary, with any
 outcome ranks. We do not claim sharpness for the all-singular case or for
@@ -26,10 +28,12 @@ orthogonal projective measurements. The example below has a rank-one
 letter, an invertible combination and a nonorthogonal idempotent.
 
 [Cirac, Garre-Rubio and Pérez-García, Question 2](https://arxiv.org/pdf/1903.09439)
-asks for the worst $q$. [Shitov, Question 2](https://rxiv.org/pdf/2308.0028v1.pdf)
-asks for the optimal exact word bound. The general upper bound here improves
+asks for the worst $q$, with the usual restriction to nonzero positive
+inputs. The Lean theorem `isGreatest_positivityImprovingIndex` states
+this exact optimization. Their Question 3 and [Shitov, Question 2](https://rxiv.org/pdf/2308.0028v1.pdf)
+ask for the optimal exact word bound. Our upper bound on $i$ improves
 the [published $D^2+2D-3$ bound](https://doi.org/10.1007/s00023-026-01728-6)
-by $2D-2$. The unrestricted bounds leave an additive gap of $D-2$.
+by $2D-2$. The unrestricted bounds on $i$ leave an additive gap of $D-2$.
 In dimension three an [independent Lean proof](https://www.trureturing.org/research/shitov-2023-size-three-exact-word-length/)
 already gives the exact word bound seven.
 The argument for $i$ works for any matrix space over any field.
@@ -192,6 +196,117 @@ intertwines the two commutator maps and surjects on cokernels. For an
 endomorphism nullity equals cokernel dimension. Induction gives
 $\dim Z\ge\dim U+\dim(V/U)=D$.
 
+## The sharp bound for one input at a time
+
+We now work over $\mathbb C$ and prove the matching upper bound for $q$.
+For a pure input $xx^*$, the range of the $k$th output is $S^k x$ because
+it is a sum of outer products of the vectors $Wx$ over Kraus words $W$.
+Every nonzero positive input dominates a positive multiple of such a pure
+state. The standard primitivity equivalence
+([Sanz et al., Proposition 3](https://arxiv.org/pdf/0909.5347)) gives a
+positive $N$ with $S^N=M_D$.
+
+Put $k=D^2-D+1$. Assume that $S^k x\ne V$ for some $x\ne0$.
+The all-singular result above leaves an invertible $A\in S$.
+All the arguments up to the final choice of a pencil work for **every**
+such $A$.
+
+### A missing direction forces a symmetry
+
+If $A$ preserves a subspace $U$ of dimension $a>0$, then the restrictions
+$S^i|_U$ span $\operatorname{Hom}(U,V)$ by $i=Da-1$. Indeed,
+right composition with $A|_U$ is injective, and equality of successive
+dimensions propagates by left multiplication by $S$. The dimensions must
+therefore increase until they reach $Da$. In particular, $x$ is cyclic for
+$A$. Otherwise the span of its iterates has dimension at most $D-1$.
+The first $D$ powers applied to $x$ give a basis by Cayley–Hamilton.
+
+For $B\in S$ with the same characteristic polynomial as $A$, set
+
+$$
+L_{B,A}(T)=BT-TA,\qquad C_i=S^i\cap\operatorname{im} L_{B,A}.
+$$
+
+The kernel of $L_{B,A}$ has dimension at least $D$. Each choice of $y$
+defines an intertwiner by sending $A^i x$ to $B^i y$ for $0\le i<D$.
+The common characteristic polynomial supplies the final recurrence.
+As in the commutator argument, $C_i A+L_{B,A}(S^i)\subseteq C_{i+1}$.
+If $BS^i\not\subseteq S^i A$ for $1\le i\le k$, the $k$ strict increases
+would exceed $\operatorname{rank} L_{B,A}\le D^2-D$. Hence
+
+$$
+BS^i\subseteq S^i A\quad\text{for some }1\le i\le k.
+$$
+
+Take $B=A$. Equality follows by dimension, and it persists for multiples
+of $i$. The largest such multiple $j$ below or equal to $k$ gives
+$k=j+m$, $m<j$, and $AS^j=S^j A$.
+
+### A small commuting map restores spreading
+
+Let $P\ne0$ commute with $A$, with $a=\operatorname{rank}P\le D/2$.
+We claim that some $Y\in S^m$ satisfies $S^j P Yx=V$.
+Suppose otherwise. Since $x$ is cyclic, $Px\ne0$. Taking $Y=A^m$ gives
+a nonzero vector in $U=\operatorname{im}P$ that still fails to spread.
+By the restriction argument, $j+1<Da$. With $m<j$ and $2a\le D$, this
+forces $D\ge6$, $m\ge2D$ and $D(a-1)\le j+1$.
+
+Every nonzero vector in a proper $A$-invariant subspace of $U$ therefore
+spreads fully by $j$. Such a subspace of codimension one in $U$ exists by
+taking the kernel of an eigenfunctional of $A|_U$. It intersects $P S^m x$
+trivially, so $\dim P S^m x\le1$. For $Z\in S^D$ and $0\le i<D$,
+
+$$
+A^{m-D-i}P Z A^i x\in P S^m x.
+$$
+
+The left factor is invertible. Thus $P Z$ has at most one degree of
+freedom on each vector of a basis, giving $\dim P S^D\le D$.
+But $PA=AP$ is a one-step row return. The row growth estimate above
+gives $\dim P S^D\ge\min(Da,D+1)=D+1$, a contradiction.
+
+### Compactness and one complex pencil
+
+The set of $z$ with $S^j z\ne V$ is closed by the vanishing of maximal
+minors. It contains $S^m x$ and is preserved by $A$, $A^{-1}$ and scalar
+multiplication. If the condition numbers $\|A^t\|\|A^{-t}\|$ were unbounded,
+choose a sequence along which they tend to infinity. Along a common
+subsequence the norm-one matrices $A^t/\|A^t\|$ and $A^{-t}/\|A^{-t}\|$
+converge to $P$ and $Q$. Both limits commute with $A$ and preserve the
+closed set. Yet $PQ=0$, so one of their ranks is at most $D/2$.
+This contradicts the preceding claim.
+
+Bounded condition numbers imply that all eigenvalues of $A$ have the same
+modulus, by testing on eigenvectors of largest and smallest modulus.
+Consequently for every invertible $A\in S$ and $r\ge1$,
+
+$$
+|\operatorname{tr}(A^r)|^D\le D^D|\det A|^r.
+$$
+
+Fix one invertible $A$ and choose $B\in S$ with
+$B S^i\not\subseteq A S^i$ simultaneously for $1\le i\le k$.
+Each excluded subspace is proper by strict growth of $S^i$.
+Set $M(z)=A+zB$. Each rational function
+$\operatorname{tr}(M(z)^r)^D/\det(M(z))^r$ is bounded wherever defined,
+hence constant. Indeed each denominator root can be canceled with its
+full multiplicity, and a bounded polynomial is constant.
+
+Scale each invertible $M(z)$ to determinant one. The first $D$ traces of
+powers now have fixed $D$th powers, so only finitely many lists of traces
+occur. The Newton identities give infinitely many parameters with a
+common characteristic polynomial after scaling. Fix a scaled member $C$
+in this class. The intertwiner argument with $C$ as the right letter gives
+$M(z)S^i\subseteq S^i C$ at some $1\le i\le k$ for each parameter in the
+class. Two distinct parameters share $i$. By subtraction,
+$B S^i\subseteq S^i C$ and $A S^i\subseteq S^i C$. The latter is an
+equality by invertibility. This contradicts the choice of $B$ and proves
+the upper bound.
+
+The proof uses the closed set of inputs missing a direction. A proper
+matrix space can still send every nonzero input onto a spanning set,
+so this step leaves open the exact unrestricted injectivity length.
+
 ## Verification
 
 Run the following commands at the repository root.
@@ -209,7 +324,8 @@ no finite-size cutoff.
 | Lean entry point | Source |
 |---|---|
 | `Kraus.wielandtIndex_le_sq_sub_one`, `Kraus.wielandtIndex_le_of_rank_one`, `Kraus.wielandtIndex_le_of_pvm` | [Kraus](../../QICLean/Kraus/Wielandt/ExactLength/Kraus.lean) |
-| `IsChannel.positivityImprovingIndex_le_sq_sub_one`, `Kraus.exists_qubit_unital_schwarz_index_three` | [Strict positivity](../../QICLean/Kraus/Wielandt/ExactLength/StrictPositivity.lean) |
+| `Wielandt.exists_pow_apply_eq_of_sharp` | [Vector spread](../../QICLean/Kraus/Wielandt/ExactLength/Sharp.lean) |
+| `isGreatest_positivityImprovingIndex`, `IsChannel.positivityImprovingIndex_le_sq_sub_dim_add_one`, `Kraus.exists_qubit_unital_schwarz_index_three` | [Strict positivity](../../QICLean/Kraus/Wielandt/ExactLength/StrictPositivity.lean) |
 | `Kraus.shiftReset_wielandtIndex`, `Kraus.shiftReset_has_rank_one` | [Shift and reset](../../QICLean/Kraus/Wielandt/ExactLength/ShiftReset.lean) |
 | `Kraus.shiftReset_diag_mapLM_pow`, `Kraus.shiftReset_population_delay` | [Populations](../../QICLean/Kraus/Wielandt/ExactLength/Populations.lean) |
 | `Wielandt.matrixSpan_pow_eq_top_of_sq_sub_one`, `Wielandt.matrixSubmodule_pow_eq_top_of_singular` | [Matrices](../../QICLean/Kraus/Wielandt/ExactLength/Matrix.lean) |

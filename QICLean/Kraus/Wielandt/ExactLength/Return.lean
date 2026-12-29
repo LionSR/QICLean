@@ -60,14 +60,17 @@ theorem finrank_le [Module.Finite F V] (h : RowTransition S r P Q) :
   rw [← hr, he, LinearMap.range_comp]
   exact Submodule.finrank_map_le T _
 
-private theorem range_postcomp_eq [Module.Finite F V] {Q : V →ₗ[F] W}
+private theorem mem_range_postcomp_iff [Module.Finite F V] {D : Type*}
+    [AddCommGroup D] [Module F D] (M : D →ₗ[F] W) (f : V →ₗ[F] W) :
+    f ∈ LinearMap.range (postcomp V M) ↔ LinearMap.range f ≤ LinearMap.range M := by
+  simpa only [iSup_const] using mem_iSup_range_postcomp_iff (fun _ : Unit ↦ M) f
+
+private theorem range_postcomp_eq [Module.Finite F V] {D : Type*} [AddCommGroup D] [Module F D]
+    {Q : D →ₗ[F] W}
     (h : LinearMap.range P = LinearMap.range Q) :
     LinearMap.range (postcomp V P) = LinearMap.range (postcomp V Q) := by
   ext f
-  have he (M : V →ₗ[F] W) : f ∈ LinearMap.range (postcomp V M) ↔
-      LinearMap.range f ≤ LinearMap.range M := by
-    simpa only [iSup_const] using mem_iSup_range_postcomp_iff (fun _ : Unit ↦ M) f
-  rw [he, he, h]
+  rw [mem_range_postcomp_iff, mem_range_postcomp_iff, h]
 
 /-- Full spanning from the destination gives full spanning from the source after adding
 the length of a transition. -/
@@ -102,13 +105,15 @@ private theorem map_mul_le_of_map_le {D E B : Submodule F (End F V)}
 
 variable [Module.Finite F V]
 
-private theorem finrank_postcomp_le (P : V →ₗ[F] W) :
-    finrank F (LinearMap.range (postcomp V P)) ≤ finrank F V * finrank F (LinearMap.range P) := by
-  have he : postcomp V P = (postcomp V (LinearMap.range P).subtype).comp
-      (postcomp V P.rangeRestrict) := by ext; rfl
-  rw [he, ← Module.finrank_linearMap F F V (LinearMap.range P)]
-  exact (Submodule.finrank_mono (LinearMap.range_comp_le_range _ _)).trans
-    (LinearMap.finrank_range_le _)
+private theorem finrank_postcomp (P : V →ₗ[F] W) :
+    finrank F (LinearMap.range (postcomp V P)) = finrank F V * finrank F (LinearMap.range P) := by
+  let U := LinearMap.range P
+  have hi : Function.Injective (postcomp V U.subtype) := by
+    intro X Y h
+    exact LinearMap.ext fun x ↦ Subtype.ext (LinearMap.congr_fun h x)
+  have hr : LinearMap.range (postcomp V P) = LinearMap.range (postcomp V U.subtype) :=
+    RowTransition.range_postcomp_eq (Submodule.range_subtype U).symm
+  rw [hr, LinearMap.finrank_range_of_inj hi, Module.finrank_linearMap]
 
 private theorem strict_growth_of_return {e : ℕ}
     (hN : 0 < N) (hfull : S ^ N = ⊤) (hr : 0 < r) (h : RowTransition S r P P)
@@ -158,11 +163,11 @@ private theorem strict_growth_of_return {e : ℕ}
 
 /-- When a return has length `r`, each step of `r` letters after any starting
 length `e` fills at least one more dimension of the rectangular space until full. -/
-theorem RowTransition.map_pow_eq_range_of_finrank
-    (h : RowTransition S r P P) (hr : 0 < r) (hN : 0 < N) (hfull : S ^ N = ⊤)
-    {e i : ℕ} (hcap : finrank F V * finrank F (LinearMap.range P) ≤
-      finrank F ((S ^ e).map (postcomp V P)) + i) :
-    (S ^ (e + r * i)).map (postcomp V P) = LinearMap.range (postcomp V P) := by
+theorem RowTransition.min_le_finrank_map_pow
+    (h : RowTransition S r P P) (hr : 0 < r) (hN : 0 < N) (hfull : S ^ N = ⊤) (e i : ℕ) :
+    min (finrank F V * finrank F (LinearMap.range P))
+      (finrank F ((S ^ e).map (postcomp V P)) + i) ≤
+      finrank F ((S ^ (e + r * i)).map (postcomp V P)) := by
   let H (j : ℕ) := (S ^ (e + r * j)).map (postcomp V P)
   have hdim (j : ℕ) (hj : H j ≠ LinearMap.range (postcomp V P)) :
       finrank F ((S ^ e).map (postcomp V P)) + j ≤ finrank F (H j) := by
@@ -180,10 +185,21 @@ theorem RowTransition.map_pow_eq_range_of_finrank
       unfold H
       rw [he]
       exact Nat.succ_le_of_lt (lt_of_le_of_lt (ih hne) hlt)
-  by_contra hne
-  apply hne
-  exact Submodule.eq_of_le_of_finrank_le LinearMap.map_le_range
-    ((finrank_postcomp_le P).trans (hcap.trans (hdim i hne)))
+  by_cases ht : H i = LinearMap.range (postcomp V P)
+  · change _ ≤ finrank F (H i)
+    rw [ht, finrank_postcomp]
+    exact min_le_left _ _
+  exact (min_le_right _ _).trans (hdim i ht)
+
+/-- The starting dimension and the number of returns suffice to certify fullness. -/
+theorem RowTransition.map_pow_eq_range_of_finrank
+    (h : RowTransition S r P P) (hr : 0 < r) (hN : 0 < N) (hfull : S ^ N = ⊤)
+    {e i : ℕ} (hcap : finrank F V * finrank F (LinearMap.range P) ≤
+      finrank F ((S ^ e).map (postcomp V P)) + i) :
+    (S ^ (e + r * i)).map (postcomp V P) = LinearMap.range (postcomp V P) := by
+  apply Submodule.eq_of_le_of_finrank_le LinearMap.map_le_range
+  rw [finrank_postcomp]
+  simpa only [min_eq_left hcap] using h.min_le_finrank_map_pow hr hN hfull e i
 
 /-- A return of length `r` on the row space of a nonzero map of rank `d` gives every
 map into its range at suffix length `r * (n * d - 1)`. -/

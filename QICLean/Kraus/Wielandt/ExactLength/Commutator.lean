@@ -30,15 +30,16 @@ open Module LinearMap
 variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V] [Module.Finite F V]
   {S : Submodule F (End F V)} {N k : ℕ}
 
-/-- If conjugation by a fixed invertible letter moves every proper positive power,
-the first full power is at most one more than the rank of its commutator map. -/
-theorem pow_eq_top_of_not_normalized {A : End F V} (hA : A ∈ S) (hu : IsUnit A)
-    (hmove : ∀ j : ℕ, 0 < j → S ^ j ≠ ⊤ →
-      ¬ ∀ X ∈ S ^ j, A * X ∈ (S ^ j).map (mulRight F A))
-    (hk : finrank F (range (mulLeft F A - mulRight F A)) < k) : S ^ k = ⊤ := by
-  let D := range (mulLeft F A - mulRight F A)
+/-- Count dimensions in the range of the Sylvester operator `X ↦ B X - X A`.
+If the translates by the two letters never agree, the span fills in at most
+one step more than the rank of this operator. -/
+theorem pow_eq_top_of_sylvester {A B : End F V} (hA : A ∈ S) (hu : IsUnit A) (hB : B ∈ S)
+    (hmove : ∀ j : ℕ, 0 < j → j ≤ k → S ^ j ≠ ⊤ →
+      ¬ ∀ X ∈ S ^ j, B * X ∈ (S ^ j).map (mulRight F A))
+    (hk : finrank F (range (mulLeft F B - mulRight F A)) < k) : S ^ k = ⊤ := by
+  let D := range (mulLeft F B - mulRight F A)
   let C (j : ℕ) := S ^ j ⊓ D
-  have hinc (j : ℕ) (hj : 0 < j) (hne : S ^ j ≠ ⊤) :
+  have hinc (j : ℕ) (hj : 0 < j) (hj' : j ≤ k) (hne : S ^ j ≠ ⊤) :
       finrank F (C j) < finrank F (C (j + 1)) := by
     have hi : Function.Injective (mulRight F A) := (IsUnit.isUnit_iff_mulRight_bijective.mp hu).1
     have hdim : finrank F ((C j).map (mulRight F A)) = finrank F (C j) := by
@@ -49,15 +50,15 @@ theorem pow_eq_top_of_not_normalized {A : End F V} (hA : A ∈ S) (hu : IsUnit A
     apply lt_of_le_of_ne
     · rintro _ ⟨X, ⟨hX, Y, rfl⟩, rfl⟩
       refine ⟨by rw [pow_succ]; exact Submodule.mul_mem_mul hX hA, Y * A, ?_⟩
-      change A * (Y * A) - Y * A * A = (A * Y - Y * A) * A
-      rw [sub_mul, mul_assoc A]
+      change B * (Y * A) - Y * A * A = (B * Y - Y * A) * A
+      rw [sub_mul, mul_assoc B]
     · intro he
-      apply hmove j hj hne
+      apply hmove j hj hj' hne
       intro X hX
-      have hmem : A * X - X * A ∈ C (j + 1) := by
+      have hmem : B * X - X * A ∈ C (j + 1) := by
         refine ⟨Submodule.sub_mem _ ?_ ?_, X, rfl⟩
         · rw [pow_succ']
-          exact Submodule.mul_mem_mul hA hX
+          exact Submodule.mul_mem_mul hB hX
         · rw [pow_succ]
           exact Submodule.mul_mem_mul hX hA
       obtain ⟨Y, hY, hYX⟩ := he.ge hmem
@@ -70,8 +71,16 @@ theorem pow_eq_top_of_not_normalized {A : End F V} (hA : A ∈ S) (hu : IsUnit A
     | succ j ih =>
       have hm : S ^ (j + 1) ≠ ⊤ :=
         fun h ↦ hbad (submodule_pow_eq_top_of_le (Nat.succ_pos j) h hj)
-      exact Nat.succ_le_of_lt (lt_of_le_of_lt (ih (by omega)) (hinc _ (Nat.succ_pos _) hm))
+      exact Nat.succ_le_of_lt (lt_of_le_of_lt (ih (by omega)) (hinc _ (Nat.succ_pos _) hj hm))
   exact (Nat.not_le_of_gt hk) ((hdim k le_rfl).trans (Submodule.finrank_mono inf_le_right))
+
+/-- If conjugation by a fixed invertible letter moves every proper positive power,
+the first full power is at most one more than the rank of its commutator map. -/
+theorem pow_eq_top_of_not_normalized {A : End F V} (hA : A ∈ S) (hu : IsUnit A)
+    (hmove : ∀ j : ℕ, 0 < j → S ^ j ≠ ⊤ →
+      ¬ ∀ X ∈ S ^ j, A * X ∈ (S ^ j).map (mulRight F A))
+    (hk : finrank F (range (mulLeft F A - mulRight F A)) < k) : S ^ k = ⊤ :=
+  pow_eq_top_of_sylvester hA hu hA (fun j hj _ ↦ hmove j hj) hk
 
 /-- The sharp quadratic bound for any right translate of a unital algebra.
 The condition `S A⁻¹ S ⊆ S` says that `S A⁻¹` is closed under products. -/

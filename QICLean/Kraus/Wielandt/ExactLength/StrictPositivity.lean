@@ -6,21 +6,25 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Kraus.Wielandt.ExactLength.ShiftReset
+public import QICLean.Kraus.Wielandt.ExactLength.Sharp
 public import QICLean.Kraus.Wielandt.ZeroErrorCapacity
 public import QICLean.Channel.Schwarz.TwoPositive
 public import QICLean.Channel.Schwarz.Basic
 public import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
+import QICLean.Kraus.Wielandt.Inequality.Shitov
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
 import QICLean.Channel.Schwarz.Closure
 import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
-# Strict positivity of the shift and reset
+# The sharp strict-positivity index for quantum channels
 
-The first strictly positive power of the channel and of its unital adjoint
-is the same as the first full word span. In dimension two this power is three.
+In dimension `D ≥ 2`, the first strictly positive power is at most `D² - D + 1`.
+A two-Kraus shift and reset attains this bound. For that family the first strictly positive
+power of the channel and of its unital adjoint is the first full word span.
+In dimension two this power is three.
 This gives a counterexample at `D = 2` to Theorems A and B of O. Ekblad,
 *A note on the quantum Wielandt inequality*, arXiv:2504.21638v3,
 DOI 10.1016/j.laa.2025.11.014. The index in (3.1) is the first power taking
@@ -67,14 +71,41 @@ namespace Kraus
 
 variable {d k : ℕ}
 
-/-- A normal finite family gives a strictly positive power
-at every length at least `D² - 1`. -/
-theorem isPositivityImproving_pow_of_sq_sub_one {D : ℕ}
+/-- For every nonzero input, the exact words of a normal finite-dimensional
+family span all output vectors after `D² - D + 1` steps. -/
+theorem vectorSpreadSpan_eq_top_of_sq_sub_dim_add_one {D : ℕ}
+    {ι : Type*} (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    (hK : IsNormal K) (hk : D ^ 2 - D + 1 ≤ k)
+    (x : Fin D → ℂ) (hx : x ≠ 0) : vectorSpreadSpan K x k = ⊤ := by
+  let e : Matrix (Fin D) (Fin D) ℂ ≃ₐ[ℂ] Module.End ℂ (Fin D → ℂ) := Matrix.toLinAlgEquiv'
+  let S := (Submodule.span ℂ (Set.range K)).map e.toAlgHom.toLinearMap
+  have hpow (i : ℕ) : S ^ i = (wordSpan K i).map e.toAlgHom.toLinearMap := by
+    rw [wordSpan_eq_span_range_pow, Submodule.map_pow _ e.toAlgHom]
+  obtain ⟨N, hN, hfull⟩ := hK
+  have htop : S ^ N = ⊤ := by
+    rw [hpow]
+    exact (Submodule.map_eq_top_iff (e := e.toLinearEquiv)).mpr hfull
+  have he : (S ^ k).map (LinearMap.applyₗ (R := ℂ) x) = vectorSpreadSpan K x k := by
+    rw [hpow, ← Submodule.map_comp, wordSpan, vectorSpreadSpan, Submodule.map_span]
+    congr 1
+    ext y
+    simp only [Set.mem_image, Set.mem_range]
+    constructor
+    · rintro ⟨_, ⟨w, rfl⟩, rfl⟩
+      exact ⟨w, rfl⟩
+    · rintro ⟨w, rfl⟩
+      exact ⟨_, ⟨w, rfl⟩, rfl⟩
+  rw [← he]
+  apply top_unique
+  intro y _
+  exact Wielandt.exists_pow_apply_eq_of_sharp S hN htop (by simpa using hk) hx y
+
+/-- At the sharp length, every normal finite family gives a strictly positive power. -/
+theorem isPositivityImproving_pow_of_sq_sub_dim_add_one {D : ℕ}
     {ι : Type*} [Fintype ι] (K : ι → Matrix (Fin D) (Fin D) ℂ)
-    (hK : IsNormal K) (hk : D ^ 2 - 1 ≤ k) : IsPositivityImproving (mapLM K ^ k) := by
+    (hK : IsNormal K) (hk : D ^ 2 - D + 1 ≤ k) : IsPositivityImproving (mapLM K ^ k) := by
   rw [isPositivityImproving_mapLM_pow_iff_vectorSpreadSpan]
-  exact vectorSpreadSpan_eq_top_of_wordSpan_eq_top K
-    (wordSpan_eq_top_of_isNormal_of_sq_sub_one K hK (by simpa using hk))
+  exact vectorSpreadSpan_eq_top_of_sq_sub_dim_add_one K hK hk
 
 /-- The shift and reset turn every nonzero positive input into a positive definite
 matrix precisely from step `d * (d + 1) + 1` onwards. -/
@@ -132,14 +163,14 @@ theorem exists_qubit_unital_schwarz_index_three :
 end Kraus
 
 /-- A primitive quantum channel in dimension `D > 0` has primitivity index at most
-`D² - 1`. Primitivity means that some iterate sends every nonzero positive input
+`D² - D + 1`. Primitivity means that some iterate sends every nonzero positive input
 to a positive definite matrix, as in Cirac, Garre-Rubio and Pérez-García,
 *Mathematical open problems in Projected Entangled Pair States*, Question 2,
 arXiv:1903.09439. -/
-theorem IsChannel.positivityImprovingIndex_le_sq_sub_one {D : ℕ} [NeZero D]
+theorem IsChannel.positivityImprovingIndex_le_sq_sub_dim_add_one {D : ℕ} [NeZero D]
     {E : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hE : IsChannel E)
     (h : ∃ n : ℕ, IsPositivityImproving (E ^ n)) :
-    positivityImprovingIndex E ≤ D ^ 2 - 1 := by
+    positivityImprovingIndex E ≤ D ^ 2 - D + 1 := by
   obtain ⟨r, K, rfl, htp⟩ := hE.exists_kraus_map_eq_and_normalized
   obtain ⟨n, hn⟩ := h
   rw [Kraus.isPositivityImproving_mapLM_pow_iff_vectorSpreadSpan] at hn
@@ -147,4 +178,22 @@ theorem IsChannel.positivityImprovingIndex_le_sq_sub_one {D : ℕ} [NeZero D]
     (Kraus.isIrreducibleMap_mapLM_of_vectorSpreadSpan_eq_top K hn)
     (Kraus.isPrimitive_mapLM_of_isTP_of_vectorSpreadSpan_eq_top K htp hn)
   exact positivityImprovingIndex_le _
-    (Kraus.isPositivityImproving_pow_of_sq_sub_one K hK le_rfl)
+    (Kraus.isPositivityImproving_pow_of_sq_sub_dim_add_one K hK le_rfl)
+
+/-- The exact worst strict-positivity index in each dimension at least two.
+This is the optimization in Cirac, Garre-Rubio and Pérez-García,
+*Mathematical open problems in Projected Entangled Pair States*, Question 2.
+The two-Kraus shift and reset attains the upper bound. -/
+theorem isGreatest_positivityImprovingIndex {D : ℕ} (hD : 2 ≤ D) :
+    IsGreatest {q : ℕ | ∃ E : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ),
+      IsChannel E ∧ (∃ n : ℕ, IsPositivityImproving (E ^ n)) ∧ positivityImprovingIndex E = q}
+      (D ^ 2 - D + 1) := by
+  have : NeZero D := ⟨by omega⟩
+  constructor
+  · obtain ⟨d, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show D ≠ 0 by omega)
+    have hd : 0 < d := by omega
+    refine ⟨Kraus.mapLM (Kraus.shiftReset d), Kraus.isChannel_mapLM _ (Kraus.shiftReset_isTP hd),
+      ⟨_, (Kraus.shiftReset_isPositivityImproving_pow_iff hd _).mpr le_rfl⟩, ?_⟩
+    rw [Kraus.shiftReset_positivityImprovingIndex hd, pow_two, Nat.succ_mul, Nat.add_sub_cancel]
+  · rintro _ ⟨E, hE, hp, rfl⟩
+    exact hE.positivityImprovingIndex_le_sq_sub_dim_add_one hp

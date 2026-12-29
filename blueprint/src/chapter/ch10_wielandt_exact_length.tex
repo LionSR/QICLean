@@ -31,13 +31,15 @@ Section~\ref{sec:wielandt_shitov} and keep track of their ranks on a cycle.
 \end{proof}
 
 \begin{theorem}[Growth under a return]\label{thm:wl_return}
-    \lean{Wielandt.RowTransition.map_pow_eq_range_of_finrank,
+    \lean{Wielandt.RowTransition.min_le_finrank_map_pow,
+        Wielandt.RowTransition.map_pow_eq_range_of_finrank,
         Wielandt.RowTransition.map_pow_eq_range,
         Wielandt.finrank_pow_lt_of_isUnit,
         Wielandt.pow_eq_top_of_isUnit_of_finrank}
     \leanok
     \uses{def:wl_row}
     Suppose $P\to_r P$, $r>0$, and $a=\operatorname{rank}P$.
+    Then $\dim PS^{e+rj}\ge\min(Da,\dim PS^e+j)$.
     If $\dim PS^e+j\ge Da$ then $PS^{e+rj}=PR$.
     In particular $PS^{r(Da-1)}=PR$ for $P\ne0$.
     With an invertible letter, $\dim S^e$ grows strictly until fullness and
@@ -282,6 +284,144 @@ Section~\ref{sec:wielandt_shitov} and keep track of their ranks on a cycle.
     Count dimensions using Theorem~\ref{thm:wl_ad}.
 \end{proof}
 
+\subsection{The sharp length for spreading a single input}
+
+For this subsection work over $\mathbb C$, put $k\ge D^2-D+1$,
+and call $x$ a missing input at length $k$ if $x\ne0$ and $S^k x\ne V$.
+
+\begin{theorem}[Restriction and cyclic inputs]\label{thm:wl_restrict}
+    \lean{Wielandt.pow_restrict_eq_top, Wielandt.lt_finrank_mul_of_missing,
+        Wielandt.exists_cyclic_basis_of_missing}
+    \leanok
+    Let $A\in S$ be invertible and let $U\ne0$ be $A$-invariant of dimension $a$.
+    For $l+1\ge Da$ the restrictions $S^l|_U$ give every linear map $U\to V$.
+    Thus a missing input $x$ at length $k$ is cyclic for $A$.
+\end{theorem}
+
+\begin{proof}\leanok
+    Right composition with $A|_U$ is injective. Equality of consecutive
+    dimensions persists by left multiplication by $S$. Hence dimensions
+    increase to $Da$. The span of the first $D$ iterates of $x$ is
+    $A$-invariant by Cayley--Hamilton. A proper span would give $S^k x=V$.
+\end{proof}
+
+\begin{theorem}[Counting intertwiners]\label{thm:wl_sylvester}
+    \lean{Wielandt.pow_eq_top_of_sylvester, Wielandt.exists_pow_translate_of_charpoly_eq}
+    \leanok
+    Let $A,B\in S$ with $A$ invertible, and put $L(T)=BT-TA$.
+    If $BS^i\not\subseteq S^iA$ for every proper power with $1\le i\le k$
+    and $\operatorname{rank}L<k$, then $S^k=R$.
+    If a missing input exists and $A,B$ have the same characteristic
+    polynomial, then $BS^i\subseteq S^i A$ for some $1\le i\le k$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_restrict}
+    For $C_i=S^i\cap\ran L$ one has $C_i A+L(S^i)\subseteq C_{i+1}$.
+    Equality of dimensions forces $BS^i\subseteq S^i A$.
+    For the second claim, Theorem~\ref{thm:wl_restrict} gives a cyclic
+    basis $A^r x$. Sending $A^r x$ to $B^r y$ for $0\le r<D$ gives an
+    intertwiner for every $y$, by the common characteristic recurrence.
+    Hence $\dim\ker L\ge D$.
+\end{proof}
+
+\begin{theorem}[A normalized power past the midpoint]\label{thm:wl_normalize}
+    \lean{Wielandt.exists_long_normalized_pow, Wielandt.missing_apply_iff_of_normalized}
+    \leanok
+    Suppose $x$ is a missing input at length $k$ and $A\in S$ is invertible.
+    There are $j,m$ with $j+m=k$, $m<j$ and $AS^j=S^jA$.
+    The set $\{z:S^j z\ne V\}$ is preserved by $A$ and $A^{-1}$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_sylvester}
+    Apply Theorem~\ref{thm:wl_sylvester} to $B=A$ and use equality of
+    dimensions. Take the largest multiple of $i$ at most $k$.
+    Then $S^jAz=AS^j z$.
+\end{proof}
+
+\begin{theorem}[Inserting a commuting map]\label{thm:wl_compression}
+    \lean{Wielandt.exists_spreading_compression}
+    \leanok
+    Let $x$ be cyclic for an invertible $A\in S$, with $j+m=k$ and $m<j$.
+    Suppose $P\ne0$ commutes with $A$ and $a=\operatorname{rank}P\le D/2$.
+    Then $S^j P Y x=V$ for some $Y\in S^m$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_restrict, thm:wl_return}
+    Otherwise $PA^m x\ne0$ fails to spread from $U=\ran P$.
+    Theorem~\ref{thm:wl_restrict} gives $j+1<Da$.
+    Thus $D\ge6$, $m\ge2D$ and $D(a-1)\le j+1$.
+    An invariant hyperplane in $U$ exists by taking an eigenfunctional.
+    Every nonzero vector in it spreads by $j$, so it intersects $P S^m x$
+    trivially. Hence $\dim P S^m x\le1$.
+    For $Z\in S^D$ and $0\le r<D$,
+    $A^{m-D-r}PZA^r x\in P S^m x$.
+    Each vector of a basis has at most one free coordinate under $PZ$.
+    This gives $\dim PS^D\le D$, whereas the return $PA=AP$ in
+    Theorem~\ref{thm:wl_return} gives $\dim PS^D\ge\min(Da,D+1)=D+1$.
+\end{proof}
+
+\begin{theorem}[Condition numbers of powers]\label{thm:wl_condition}
+    \lean{Wielandt.exists_cond_bound_of_missing, Wielandt.trace_pow_bound_of_missing}
+    \leanok
+    If a missing input exists at length $k$, then for every invertible
+    $A\in S$ the sequence $\|A^t\|\|A^{-t}\|$ is bounded. In particular
+    $|\tr(A^r)|^D\le D^D|\det A|^r$ for every $r\ge1$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_normalize, thm:wl_restrict, thm:wl_compression}
+    For the split in Theorem~\ref{thm:wl_normalize}, the set of $z$ with
+    $S^j z\ne V$ is closed by the maximal minors, and contains $S^m x$.
+    If the condition numbers are unbounded, choose a subsequence on which
+    they diverge and the opposite powers normalized to norm one converge
+    to $P,Q$. Then $PQ=0$, so at least one has rank at most $D/2$.
+    Both limits commute with $A$ and preserve the closed set.
+    This contradicts Theorems~\ref{thm:wl_restrict} and~\ref{thm:wl_compression}.
+    Testing the condition numbers on eigenvectors now gives a common modulus
+    for all eigenvalues, which yields the trace bound.
+\end{proof}
+
+\begin{theorem}[A pencil with bounded normalized traces]\label{thm:wl_traces}
+    \lean{Wielandt.infinite_charpoly_fiber_of_trace_bound}
+    \leanok
+    Let $M(z)=A+zB$ with $A$ invertible. Suppose
+    $|\tr(M(z)^r)|^D\le C|\det M(z)|^r$ for every invertible member and
+    $0\le r\le D$. Infinitely many parameters give invertible matrices
+    with a common characteristic polynomial after rescaling.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:newton_girard}
+    The ratios $\tr(M(z)^r)^D/\det(M(z))^r$ are bounded rational functions,
+    hence constant. On scaling each matrix to determinant one, the first $D$
+    traces of powers take only finitely many lists of values.
+    Use Theorem~\ref{thm:newton_girard}.
+\end{proof}
+
+\begin{theorem}[Sharp vector spread]\label{thm:wl_spread}
+    \lean{Wielandt.exists_pow_apply_eq_of_sharp}
+    \leanok
+    For every $x\ne0$, $S^k x=V$ at all $k\ge D^2-D+1$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_singular, thm:wl_general, thm:wl_return,
+        thm:wl_condition, thm:wl_traces, thm:wl_sylvester}
+    Suppose some $x$ fails to spread. Theorems~\ref{thm:wl_general}
+    and~\ref{thm:wl_singular} leave an invertible $A\in S$.
+    Choose $B\in S$ with $BS^i\not\subseteq AS^i$ for all $1\le i\le k$.
+    Each excluded subspace is proper by Theorem~\ref{thm:wl_return}.
+    By Theorems~\ref{thm:wl_condition} and~\ref{thm:wl_traces}, infinitely
+    many $A+zB$ have a common characteristic polynomial up to scale.
+    Fix a scaled representative $C$. Theorem~\ref{thm:wl_sylvester} gives
+    $(A+zB)S^i\subseteq S^iC$ for some $1\le i\le k$ for each such $z$.
+    Two distinct parameters share $i$, so $BS^i\subseteq S^iC=AS^i$,
+    a contradiction.
+\end{proof}
+
 \subsection{Channels and measured populations}
 
 \begin{theorem}[Bounds for normal families]\label{thm:wl_kraus}
@@ -314,31 +454,41 @@ Section~\ref{sec:wielandt_shitov} and keep track of their ranks on a cycle.
 \end{proof}
 
 \begin{theorem}[A single primitivity test]\label{thm:wl_choi}
-    \lean{Kraus.choiMatrix_mapLM_pow_posDef_iff_primitive_of_sq_sub_one,
-        Kraus.isPositivityImproving_pow_of_sq_sub_one,
-        IsChannel.positivityImprovingIndex_le_sq_sub_one}
+    \lean{Kraus.choiMatrix_mapLM_pow_posDef_iff_primitive_of_sq_sub_one}
     \leanok
-    \uses{def:positivity_improving_index, def:primitive_channel}
+    \uses{def:primitive_channel}
     Let $D>0$ and $k\ge D^2-1$.
-    For a finite normal family, $\E_K^k$ improves positivity.
     For a trace-preserving finite family, the Choi matrix of $\E_K^k$
     is positive definite if and only if $\E_K$ is irreducible and primitive.
-    In particular every channel having a positivity-improving power has
-    $q\le D^2-1$, an upper bound for the index in
-    \cite[Question~2]{CiracGarreRubioPerezGarcia2019Open}.
 \end{theorem}
 
 \begin{proof}\leanok
     \uses{thm:wl_kraus, thm:kraus_iterate_choi_posdef_iff_word_span,
-        thm:wolf_6_8_kraus_equivalences, thm:kraus_vector_spread_of_word_span,
-        prop:positivity_improving_le_wielandt_index, thm:exists_kraus_map_eq_and_normalized,
-        thm:kraus_irreducible_from_spreading, thm:kraus_primitive_from_tp_spreading,
-        thm:kraus_primitive_irreducible_eventual_span_choi}
+        thm:wolf_6_8_kraus_equivalences}
     Use Theorem~\ref{thm:wl_kraus} in the word-span criteria of
     Theorems~\ref{thm:kraus_iterate_choi_posdef_iff_word_span}
     and~\ref{thm:wolf_6_8_kraus_equivalences}.
-    Full span implies spreading by Theorem~\ref{thm:kraus_vector_spread_of_word_span}.
-    Conversely, take a normalized representation by
+\end{proof}
+
+\begin{theorem}[Strict positivity at the sharp length]\label{thm:wl_q_upper}
+    \lean{Kraus.vectorSpreadSpan_eq_top_of_sq_sub_dim_add_one,
+        Kraus.isPositivityImproving_pow_of_sq_sub_dim_add_one,
+        IsChannel.positivityImprovingIndex_le_sq_sub_dim_add_one}
+    \leanok
+    \uses{def:positivity_improving_index, def:vector_spread_span}
+    For a normal family, the length-$k$ vector span is full for every
+    nonzero input and $k\ge D^2-D+1$. Thus for a finite family
+    $\E_K^k$ improves positivity. Every channel in dimension $D>0$
+    having a positivity-improving power has $q\le D^2-D+1$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_spread, thm:kraus_positivity_improving_from_spreading,
+        prop:positivity_improving_le_wielandt_index, thm:exists_kraus_map_eq_and_normalized,
+        thm:kraus_irreducible_from_spreading, thm:kraus_primitive_from_tp_spreading,
+        thm:kraus_primitive_irreducible_eventual_span_choi}
+    Apply Theorems~\ref{thm:wl_spread} and~\ref{thm:kraus_positivity_improving_from_spreading}.
+    For a channel use the normalized representation from
     Theorem~\ref{thm:exists_kraus_map_eq_and_normalized}. Spreading follows by
     Proposition~\ref{prop:positivity_improving_le_wielandt_index} and gives
     normality by Theorems~\ref{thm:kraus_irreducible_from_spreading},
@@ -419,6 +569,21 @@ Section~\ref{sec:wielandt_shitov} and keep track of their ranks on a cycle.
     and Lemma~\ref{lem:positivity_improving_persistence} to
     Theorem~\ref{thm:wl_reset}. For $d=1$ use Theorem~\ref{thm:wl_dual}
     and the Schwarz inequality for unital completely positive maps.
+\end{proof}
+
+\begin{theorem}[Worst primitivity index of a quantum channel]\label{thm:wl_max_q}
+    \lean{isGreatest_positivityImprovingIndex}
+    \leanok
+    \uses{def:positivity_improving_index}
+    In each dimension $D\ge2$ the maximum of $q$ over quantum channels
+    with a positivity-improving power is $D^2-D+1$. This is the optimization
+    in~\cite[Question~2]{CiracGarreRubioPerezGarcia2019Open}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:wl_q_upper, thm:wl_reset_q}
+    Theorem~\ref{thm:wl_q_upper} gives the upper bound.
+    Theorem~\ref{thm:wl_reset_q} attains it.
 \end{proof}
 
 \begin{definition}[Transition probabilities of a Kraus family]\label{def:wl_population}
