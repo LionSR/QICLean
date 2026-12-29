@@ -190,13 +190,15 @@ theorem sum {β : Type*} (S : Finset β) {F : β → Str → Str → Op} {w : β
 
 end Algebra
 
-private theorem integral_psd {K : ℝ → Kern} (h : ∀ t, (K t).PosSemidef) (ht : 0 ≤ T) :
+/-- Integration on a forward interval preserves positive kernels. -/
+theorem integral_psd {K : ℝ → Kern} (h : ∀ t, (K t).PosSemidef) (ht : 0 ≤ T) :
     (∫ t in (0 : ℝ)..T, K t).PosSemidef := by
   classical
   rw [intervalIntegral.integral_of_le ht, ← Matrix.nonneg_iff_posSemidef]
   exact MeasureTheory.integral_nonneg fun t ↦ Matrix.nonneg_iff_posSemidef.mpr (h t)
 
-private theorem block_integral {K : ℝ → Kern} (h : Continuous K) (b c : Str) :
+/-- Extracting a block commutes with integration. -/
+theorem block_integral {K : ℝ → Kern} (h : Continuous K) (b c : Str) :
     block b c (∫ t in (0 : ℝ)..T, K t) = ∫ t in (0 : ℝ)..T, block b c (K t) :=
   ((block b c).intervalIntegral_comp_comm (h.intervalIntegrable _ _)).symm
 
@@ -552,7 +554,8 @@ def Transduces [DecidableEq κ] (S : Matrix (α ⊕ ι × κ) (α ⊕ ι × κ) 
     S * fromRows 1 (signed b (R b)) = fromRows (U b) (R b)
 
 omit [DecidableEq α] in
-private theorem factor_psd {K : Kern} (h : K.PosSemidef) :
+/-- Simultaneous factors of every block of a positive kernel. -/
+theorem factor_psd {K : Kern} (h : K.PosSemidef) :
     ∃ A : Str → Matrix (α × Str) α ℂ, ∀ b c, (A b)ᴴ * A c = block b c K := by
   classical
   have hK := Matrix.nonneg_iff_posSemidef.mpr h

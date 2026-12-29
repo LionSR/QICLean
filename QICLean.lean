@@ -1180,6 +1180,7 @@ public import QICLean.Circuit.Core.Outcome
 public import QICLean.Circuit.Core.Parallel
 public import QICLean.Circuit.Core.PhaseOracle
 public import QICLean.Circuit.Core.Qudit
+public import QICLean.Circuit.Core.QueryFilter
 public import QICLean.Circuit.Core.QueryReuse
 public import QICLean.Circuit.Core.Seq
 public import QICLean.Circuit.Core.SingleBranch

@@ -300,7 +300,8 @@ a finite matrix. Its size can be exponential in the number of bits.
         QuantumCircuit.Oracle.Witness.zero, QuantumCircuit.Oracle.Witness.mono,
         QuantumCircuit.Oracle.Witness.add, QuantumCircuit.Oracle.Witness.sum,
         QuantumCircuit.Oracle.Witness.scale, QuantumCircuit.Oracle.Witness.conjugate,
-        QuantumCircuit.Oracle.Witness.comp, QuantumCircuit.Oracle.Witness.integrate,
+        QuantumCircuit.Oracle.Witness.comp, QuantumCircuit.Oracle.Witness.integral_psd,
+        QuantumCircuit.Oracle.Witness.block_integral, QuantumCircuit.Oracle.Witness.integrate,
         QuantumCircuit.Oracle.Witness.exponentiate}
     \leanok
     \uses{def:query_witness, def:hermitian_exponential_path}
@@ -317,7 +318,8 @@ a finite matrix. Its size can be exponential in the number of bits.
 \end{lemma}
 \begin{proof}\leanok
     Addition, nonnegative scaling, pullback and integration preserve
-    positivity. Each diagonal norm obeys the claimed bound by the
+    positivity. Extracting a block commutes with integration.
+    Each diagonal norm obeys the claimed bound by the
     triangle inequality and unitary invariance. For composition use
     $D_{WU}(b,c)=D_U(b,c)+U_b^\dagger D_W(b,c)U_c$.
     For $U_b(t)=e^{\mathrm itH_b}$, differentiate
@@ -407,7 +409,7 @@ a finite matrix. Its size can be exponential in the number of bits.
 
 \begin{theorem}[Simultaneous factorization]
     \label{thm:query_transducer}
-    \lean{QuantumCircuit.Oracle.Witness.transducer}
+    \lean{QuantumCircuit.Oracle.factor_psd, QuantumCircuit.Oracle.Witness.transducer}
     \leanok
     \uses{def:query_transducer}
     A witness of cost $C$ for $D_U$ gives a transducer of cost at most $C$.
@@ -1020,7 +1022,8 @@ See also Low and Wiebe~\cite[Lemma~14]{Low2018Interaction}.
 
 \begin{theorem}[Fourier approximation by a query circuit]
     \label{thm:walsh_query}
-    \lean{QuantumCircuit.Oracle.parity_amplify, QuantumCircuit.Oracle.walsh_query}
+    \lean{QuantumCircuit.Oracle.defect_sqrt, QuantumCircuit.Oracle.parity_amplify,
+        QuantumCircuit.Oracle.walsh_query}
     \leanok
     \uses{def:walsh_block, def:walsh_mass}
     Let $n\geq1$ and let $T_b$ be unitary. Suppose

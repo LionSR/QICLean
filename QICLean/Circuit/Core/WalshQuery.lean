@@ -135,7 +135,8 @@ theorem amplify_error_identity [Nonempty α] :
   simp
 
 omit [DecidableEq P] in
-private theorem defect_sqrt {L : Matrix P α ℂ} (h : ‖Lᴴ * L‖ ≤ 1) :
+/-- Complete a contraction to an isometry in a fresh summand. -/
+theorem defect_sqrt {L : Matrix P α ℂ} (h : ‖Lᴴ * L‖ ≤ 1) :
     ∃ F : Op, Lᴴ * L + Fᴴ * F = 1 := by
   have hp := (posSemidef_conjTranspose_mul_self L).nonneg
   have hd : 0 ≤ 1 - Lᴴ * L := sub_nonneg.mpr
