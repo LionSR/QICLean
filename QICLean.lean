@@ -516,6 +516,7 @@ public import QICLean.Analysis.Projection.TwoProjectionReducedProjection
 public import QICLean.Analysis.Projection.WalkPolynomial
 public import QICLean.Analysis.Projection.WeightedProjection
 public import QICLean.Analysis.ProjectiveFixedRay
+public import QICLean.Analysis.Real.AlternatingPath
 public import QICLean.Analysis.Real.AntitoneDecay
 public import QICLean.Analysis.Real.BernsteinScalar
 public import QICLean.Analysis.Real.BirkhoffAdjointDiameter
@@ -2404,6 +2405,8 @@ public import QICLean.Spectral.Gap.RegionalReplacementGap
 public import QICLean.Spectral.Gap.RightJordanSylvester
 public import QICLean.Spectral.Gap.ScalarShiftSylvester
 public import QICLean.Spectral.Gap.SeparatedQuadraticForms
+public import QICLean.Spectral.Gap.SpinWave.AlternatingCycle
+public import QICLean.Spectral.Gap.SpinWave.AlternatingHole
 public import QICLean.Spectral.Gap.SpinWave.Band
 public import QICLean.Spectral.Gap.SpinWave.Blocking
 public import QICLean.Spectral.Gap.SpinWave.Boundary

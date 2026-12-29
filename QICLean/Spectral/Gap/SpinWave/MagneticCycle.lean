@@ -75,9 +75,12 @@ theorem bond_apply (hN : 2 ≤ N) (hz : ‖z‖ = 1) (i : ZMod N) (x : Space N) 
   rw [Submodule.starProjection_singleton, edge_norm_sq hN hz]
   norm_num
 
-theorem bond_commute (hz : ‖z‖ = 1) (d : ℕ) (hd : 2 ≤ d) (hdN : d + 2 ≤ N)
-    (i : ZMod N) (x : Space N) :
-    bond z i (bond z (i + (d : ZMod N)) x) = bond z (i + (d : ZMod N)) (bond z i x) := by
+/-- Projections onto vectors supported on the ends of disjoint edges commute. -/
+theorem commute_of_edge_support (e : ZMod N → Space N)
+    (hs : ∀ i j, j ≠ i → j ≠ i + 1 → e i j = 0)
+    (d : ℕ) (hd : 2 ≤ d) (hdN : d + 2 ≤ N) (i : ZMod N) (x : Space N) :
+    (ℂ ∙ e i).starProjection ((ℂ ∙ e (i + d)).starProjection x) =
+      (ℂ ∙ e (i + d)).starProjection ((ℂ ∙ e i).starProjection x) := by
   have h0 : i ≠ i + d := by
     simpa using cyclic_add_cast_ne i (by omega : 0 < N) (by omega : d < N) (by omega)
   have h1 : i + 1 ≠ i + d := by
@@ -86,16 +89,25 @@ theorem bond_commute (hz : ‖z‖ = 1) (d : ℕ) (hd : 2 ≤ d) (hdN : d + 2 �
     simpa [add_assoc] using cyclic_add_cast_ne i (by omega : 0 < N)
       (by omega : d + 1 < N) (by omega)
   have h3 : i + 1 ≠ i + d + 1 := fun he ↦ h0 (add_right_cancel he)
-  have he : ⟪edge z i, edge z (i + (d : ZMod N))⟫_ℂ = 0 := by
-    simp only [edge_inner, edge_apply, ite_eq_right h0, ite_eq_right h1, ite_eq_right h2,
-      ite_eq_right h3, sub_zero, mul_zero]
-  have he' : ⟪edge z (i + (d : ZMod N)), edge z i⟫_ℂ = 0 := by
-    rw [← inner_conj_symm, he, map_zero]
-  simp only [bond_apply (by omega : 2 ≤ N) hz, inner_smul_right, he, he', mul_zero,
+  have he : ⟪e i, e (i + d)⟫_ℂ = 0 := by
+    rw [PiLp.inner_apply]
+    refine sum_eq_zero fun j _ ↦ ?_
+    by_cases hji : j = i
+    · rw [hji, hs _ _ h0 h2, inner_zero_right]
+    by_cases hji' : j = i + 1
+    · rw [hji', hs _ _ h1 h3, inner_zero_right]
+    rw [hs _ _ hji hji', inner_zero_left]
+  have he' : ⟪e (i + d), e i⟫_ℂ = 0 := by rw [← inner_conj_symm, he, map_zero]
+  simp only [Submodule.starProjection_singleton, inner_smul_right, he, he', mul_zero,
     zero_div, zero_smul]
 
-theorem chain (hz : ‖z‖ = 1) : Chain (bond z : ZMod N → Space N →ₗ[ℂ] Space N) :=
-  Chain.of_projections (N := N) (E := Space N) (bond z) (bond_projection z) (bond_commute hz)
+theorem bond_commute (z : ℂ) (d : ℕ) (hd : 2 ≤ d) (hdN : d + 2 ≤ N)
+    (i : ZMod N) (x : Space N) :
+    bond z i (bond z (i + (d : ZMod N)) x) = bond z (i + (d : ZMod N)) (bond z i x) := by
+  exact commute_of_edge_support (edge z) (fun u v h h' ↦ by simp [edge_apply, h, h']) d hd hdN i x
+
+theorem chain (z : ℂ) : Chain (bond z : ZMod N → Space N →ₗ[ℂ] Space N) :=
+  Chain.of_projections (N := N) (E := Space N) (bond z) (bond_projection z) (bond_commute z)
 
 private theorem edge_overlap (hN : 3 ≤ N) (hz : ‖z‖ = 1) (i : ZMod N) :
     ‖⟪edge z i, edge z (i + 1)⟫_ℂ‖ = 1 := by
@@ -106,22 +118,31 @@ private theorem edge_overlap (hN : 3 ≤ N) (hz : ‖z‖ = 1) (i : ZMod N) :
     ite_eq_right hn, ite_true, sub_zero, zero_sub, mul_one, norm_neg,
     Complex.norm_conj, hz]
 
+/-- Lower control on the angle between the images of two rank-one projections. -/
+theorem line_overlap {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    {v w : E} (hv : ‖v‖ ^ 2 = 2) (hw : ‖w‖ ^ 2 = 2) (x : E) :
+    let P := (ℂ ∙ v).starProjection
+    let Q := (ℂ ∙ w).starProjection
+    (-‖⟪v, w⟫_ℂ‖) * (‖P x‖ * ‖Q x‖) ≤ 2 * (⟪P x, Q x⟫_ℂ).re := by
+  intro P Q
+  have he : ‖v‖ * ‖w‖ = 2 := by
+    have hs := (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (hv.trans hw.symm)
+    rw [← hs, ← sq, hv]
+  have hm : ‖⟪v, w⟫_ℂ‖ * (‖P x‖ * ‖Q x‖) = 2 * ‖⟪P x, Q x⟫_ℂ‖ := by
+    simp only [P, Q, Submodule.starProjection_singleton, norm_smul, inner_smul_left,
+      inner_smul_right, norm_mul, Complex.norm_conj]
+    rw [mul_mul_mul_comm _ ‖v‖, he]
+    ring
+  rw [neg_mul, hm]
+  linarith only [(abs_le.mp (Complex.abs_re_le_norm ⟪P x, Q x⟫_ℂ)).1]
+
 private theorem bond_overlap (hN : 3 ≤ N) (hz : ‖z‖ = 1) (i : ZMod N) (x : Space N) :
     -(‖bond z i x‖ * ‖bond z (i + 1) x‖) ≤ 2 * (⟪bond z i x, bond z (i + 1) x⟫_ℂ).re := by
   have h2 : 2 ≤ N := by omega
-  have he : ‖edge z i‖ * ‖edge z (i + 1)‖ = 2 := by
-    have hs : ‖edge z i‖ = ‖edge z (i + 1)‖ :=
-      (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
-        ((edge_norm_sq h2 hz i).trans (edge_norm_sq h2 hz _).symm)
-    rw [← hs, ← sq, edge_norm_sq h2 hz]
-  have hm : ‖bond z i x‖ * ‖bond z (i + 1) x‖ =
-      2 * ‖⟪bond z i x, bond z (i + 1) x⟫_ℂ‖ := by
-    simp only [bond_apply h2 hz, norm_smul, inner_smul_left, inner_smul_right, norm_mul,
-      Complex.norm_conj, edge_overlap hN hz]
-    rw [mul_mul_mul_comm, he]
-    ring
-  rw [hm]
-  linarith only [(abs_le.mp (Complex.abs_re_le_norm ⟪bond z i x, bond z (i + 1) x⟫_ℂ)).1]
+  have h := line_overlap (edge_norm_sq h2 hz i) (edge_norm_sq h2 hz (i + 1)) x
+  dsimp only at h
+  rw [edge_overlap hN hz, neg_one_mul] at h
+  exact h
 
 /-- The same open-window lower bound holds for every value of the phase. -/
 theorem window_gap {k : ℕ} (hk : 2 ≤ k) (hN : k + 1 ≤ N) (hz : ‖z‖ = 1)
@@ -129,7 +150,7 @@ theorem window_gap {k : ℕ} (hk : 2 ≤ k) (hN : k + 1 ≤ N) (hz : ‖z‖ = 1
     threshold k * (⟪cyclicWindowSum (bond z) k s x, x⟫_ℂ).re ≤
       (⟪cyclicWindowSum (bond z) k s x, cyclicWindowSum (bond z) k s x⟫_ℂ).re :=
   quadraticForm_cyclicWindowSum_of_overlap (N := N) (V := Space N) (bond z)
-    (bond_projection z) (bond_commute hz) (bond_overlap (by omega) hz) hk hN s x
+    (bond_projection z) (bond_commute z) (bond_overlap (by omega) hz) hk hN s x
 
 /-- The normalized discrete magnetic Laplacian, arXiv:2208.07280, equation (2.5). -/
 theorem sum_bond_apply (hN : 2 ≤ N) (hz : ‖z‖ = 1) (x : Space N) (i : ZMod N) :
@@ -149,6 +170,18 @@ theorem sum_bond_apply (hN : 2 ≤ N) (hz : ‖z‖ = 1) (x : Space N) (i : ZMod
   rw [sub_add_cancel]
   have hc : z * conj z = 1 := by rw [Complex.mul_conj', hz]; norm_num
   linear_combination x i / 2 * hc
+
+omit [NeZero N] in
+/-- A ring of length divisible by four has a frequency of energy one. -/
+theorem center_frequency {L : ℕ} (hN : 2 ≤ N) (hL : 2 * L = N) (hl : Even L) :
+    ∃ j : ℤ, 1 - cos (2 * π * j / N) = 1 := by
+  obtain ⟨j, hj⟩ := hl
+  have hn : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
+  have hs : (4 : ℝ) * j = N := by exact_mod_cast (by omega : 4 * j = N)
+  refine ⟨j, ?_⟩
+  rw [Int.cast_natCast, show 2 * π * j / N = π / 2 by
+    rw [div_eq_iff hn.ne']
+    linear_combination π / 2 * hs, Real.cos_pi_div_two, sub_zero]
 
 /-- The constant vector sees the twist as a small positive energy. -/
 theorem constant_mode (hN : 2 ≤ N) (hz : ‖z‖ = 1) :

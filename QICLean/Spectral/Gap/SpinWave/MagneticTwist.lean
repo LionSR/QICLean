@@ -133,17 +133,6 @@ private theorem small_mode (hθ : 0 < θ) (ht : θ ≤ π / 2) :
   rw [show 2 * (θ / 2) = θ by ring] at h2
   linarith only [h1, h2, Real.sin_sq_add_cos_sq (θ / 2)]
 
-omit [NeZero N] in
-private theorem center_frequency (hN : 2 ≤ N) (hL : 2 * L = N) (hl : Even L) :
-    ∃ j : ℤ, 1 - cos (2 * π * j / N) = 1 := by
-  obtain ⟨j, hj⟩ := hl
-  have hn : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
-  have hs : (4 : ℝ) * j = N := by exact_mod_cast (by omega : 4 * j = N)
-  refine ⟨j, ?_⟩
-  rw [Int.cast_natCast, show 2 * π * j / N = π / 2 by
-    rw [div_eq_iff hn.ne']
-    linear_combination π / 2 * hs, Real.cos_pi_div_two, sub_zero]
-
 /-- **Sharpness of both scales in spectral filling.** Fix any even ring length.
 For arbitrarily small positive η, all windows have gap at least the threshold and
 the periodic sum has a positive eigenvalue η/2. Every eigenvalue stays at least
@@ -178,7 +167,7 @@ theorem rate_obstruction {k : ℕ} (hk : 2 ≤ k) (hN : 2 * k ≤ N) (hL : 2 * L
     rwa [Real.sq_sqrt (by positivity)] at h
   have hz : ‖z‖ = 1 := Complex.norm_exp_ofReal_mul_I θ
   have hη : 0 < η := mul_pos zero_lt_two hp
-  refine ⟨z, η, hz, hη, hae.trans (min_le_left _ _), ?_, chain hz,
+  refine ⟨z, η, hz, hη, hae.trans (min_le_left _ _), ?_, chain z,
     window_gap hk (by omega) hz, ?_, center_frequency (by omega) hL, ?_⟩
   · linarith only [hae.trans (min_le_right _ _)]
   · have hre : z.re = cos θ := by
