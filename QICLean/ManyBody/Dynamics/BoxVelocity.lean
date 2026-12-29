@@ -432,18 +432,21 @@ theorem BoxGrowth.prod (hf : F.BoxGrowth ds) (hg : G.BoxGrowth es) :
     exact mul_le_mul (hf.upper y.1 w) (hg.upper y.2 w) (by positivity)
       ((Nat.cast_nonneg _).trans (hf.upper y.1 w))
 
-private theorem volume_nonneg (ds : List ℕ) {u : ℝ} (hu : 0 ≤ u) :
+/-- Clipped volume is nonnegative at nonnegative scale. -/
+theorem volume_nonneg (ds : List ℕ) {u : ℝ} (hu : 0 ≤ u) :
     0 ≤ volume ds u := by
   exact List.prod_nonneg fun x hx ↦ by obtain ⟨_,_,rfl⟩ := List.mem_map.mp hx; positivity
 
-private theorem volume_one (ds : List ℕ) : volume ds 1 = 1 := by
+/-- At scale one only the center is charged. -/
+theorem volume_one (ds : List ℕ) : volume ds 1 = 1 := by
   induction ds with
   | nil => simp [volume]
   | cons d ds ih =>
     change min ((d : ℝ)+1) 1 * volume ds 1 = 1
     rw [ih, min_eq_right (by simp), one_mul]
 
-private theorem volume_mono (ds : List ℕ) {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) :
+/-- Clipped volume is monotone in the scale. -/
+theorem volume_mono (ds : List ℕ) {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) :
     volume ds x ≤ volume ds y := by
   induction ds with
   | nil => simp [volume]
@@ -451,6 +454,26 @@ private theorem volume_mono (ds : List ℕ) {x y : ℝ} (hx : 0 ≤ x) (hxy : x 
     change min ((d : ℝ)+1) x * volume ds x ≤ min ((d : ℝ)+1) y * volume ds y
     have hy := hx.trans hxy
     exact mul_le_mul (min_le_min_left _ hxy) ih (volume_nonneg _ hx) (by positivity)
+
+/-- Rescaling the accessible radius by c costs at most c to the
+number of factors, including through all clipping crossovers. -/
+theorem volume_scale (ds : List ℕ) {x y c : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (hc : 1 ≤ c) (h : y ≤ c * x) :
+    volume ds y ≤ c ^ ds.length * volume ds x := by
+  have hc' := zero_le_one.trans hc
+  induction ds with
+  | nil => simp [volume]
+  | cons d ds ih =>
+    have hm : min ((d : ℝ)+1) y ≤ c * min ((d : ℝ)+1) x := by
+      rcases le_total ((d : ℝ)+1) x with h'|h'
+      · rw [min_eq_left h']
+        exact (min_le_left _ _).trans (le_mul_of_one_le_left (by positivity) hc)
+      rw [min_eq_right h']
+      exact (min_le_right _ _).trans h
+    change min ((d : ℝ)+1) y * volume ds y ≤ c ^ (ds.length + 1) *
+      (min ((d : ℝ)+1) x * volume ds x)
+    exact (mul_le_mul hm ih (volume_nonneg _ hy) (by positivity)).trans_eq (by
+      rw [pow_succ]; ring)
 
 private theorem volume_continuous (ds : List ℕ) : Continuous (volume ds) := by
   induction ds with

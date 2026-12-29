@@ -653,6 +653,21 @@ theorem Regular.incident (g : F.Regular p D b)
   · exact fun _ he ↦ (Finset.mem_filter.mp (Finset.mem_filter.mp he).1).2
   exact fun _ he ↦ (Finset.mem_filter.mp he).2
 
+omit [Nonempty Y] in
+/-- Sum the boundary budgets over their endpoints in S. -/
+theorem Regular.boundary (g : F.Regular p D b)
+    (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) (S : Finset (Vertex Y n)) :
+    let G := F.graph n hh hr
+    ∑ e ∈ crossingTerms G.pair S, G.weight e ≤ ∑ z ∈ S, (D * r + 2 * h z.2) := by
+  dsimp only
+  refine (F.sum_touch hh hr _ S ?_).trans (Finset.sum_le_sum fun z _ ↦ ?_)
+  · intro e he
+    obtain ⟨z,hz,hs⟩ := (mem_crossingTerms.mp he).1
+    exact ⟨z,hs,hz⟩
+  exact (Finset.sum_le_sum_of_subset_of_nonneg
+    (Finset.filter_subset_filter _ (Finset.subset_univ _))
+    (fun e _ _ ↦ (F.graph n hh hr).nonneg e)).trans (g.incident hh hr z)
+
 private theorem Regular.local_mass (g : F.Regular p D b)
     (hh : ∀ y, 0 ≤ h y) (hr : 0 < r) (hw : 8 * (p : ℝ) * w * F.speed h r ≤ r)
     (y : Y) : ∑ z ∈ F.ball y (2 * w), h z ≤ 2 * F.speed h r := by

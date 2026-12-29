@@ -118,7 +118,8 @@ distance used for the protocol.
 \begin{theorem}[Light cone from accessible strength]
     \label{thm:cylinder_comm}
     \lean{ManyBody.WeakLink.Fibre.Scale.comm_le_level, ManyBody.WeakLink.Fibre.Scale.comm_le,
-        ManyBody.WeakLink.Fibre.Regular.incident, ManyBody.WeakLink.Fibre.Regular.comm_le_level,
+        ManyBody.WeakLink.Fibre.Regular.incident, ManyBody.WeakLink.Fibre.Regular.boundary,
+        ManyBody.WeakLink.Fibre.Regular.comm_le_level,
         ManyBody.WeakLink.Fibre.Regular.comm_le_speed}
     \leanok
     \uses{def:cylinder_regular, def:weak_link_schedule}
@@ -134,6 +135,7 @@ distance used for the protocol.
     \end{align*}
     Under regularity the rate $Kv$ suffices for a one-site receiver.
     The strength incident at any site on row $z$ is at most $Dr+2h_z$.
+    Summing this bound inside any region bounds its boundary strength.
     Both propagation estimates also hold with $x-a$ replaced by
     $\ell(x)$ for any column potential varying by at most one per step,
     provided $P$ is supported where $\ell\leq0$.
@@ -291,10 +293,14 @@ the resulting box. Instead we count centers with an exponential weight.
     \label{lem:cylinder_balance}
     \lean{ManyBody.WeakLink.Fibre.path_boxGrowth, ManyBody.WeakLink.Fibre.BoxGrowth.prod,
         ManyBody.WeakLink.Fibre.box_growth, ManyBody.WeakLink.Fibre.existsUnique_balanced,
-        ManyBody.WeakLink.Fibre.balanced_cubeRate}
+        ManyBody.WeakLink.Fibre.balanced_cubeRate, ManyBody.WeakLink.Fibre.volume_nonneg,
+        ManyBody.WeakLink.Fibre.volume_one, ManyBody.WeakLink.Fibre.volume_mono,
+        ManyBody.WeakLink.Fibre.volume_scale}
     \leanok
     \uses{def:cylinder_box}
-    The growth bounds hold on every such box. The balance equation
+    The growth bounds hold on every such box. On $[0,\infty)$,
+    $P$ is nonnegative and nondecreasing, $P(1)=1$ and
+    $P(y)\leq c^qP(x)$ for $c\geq1$, $y\leq cx$. The balance equation
     has a unique solution. For $d_i=d$ for every $i$, it is
     \begin{align*}
         u=\min\left\{j(d+1)^q,\ \max\{j,(jr^q)^{1/(q+1)}\}\right\}.
@@ -305,7 +311,8 @@ the resulting box. Instead we count centers with an exponential weight.
     On a path the ball is a clipped interval with size between
     $\min(d+1,w+1)$ and $\min(d+1,2w+1)$. Products of the smaller
     intervals fit in the ball of radius $qw$, and the ball of radius
-    $w$ fits in the product of the larger intervals. The right hand
+    $w$ fits in the product of the larger intervals. Scale each clipped
+    length by at most $c$ to obtain the estimate on $P$. The right hand
     side of the balance equation is continuous and nonincreasing,
     at least $j$ at $u=j$ and bounded by its value there.
     For equal sides the three possibilities $r/u\leq1$,
@@ -440,6 +447,93 @@ require or imply transport at these speeds by a fixed uncontrolled Hamiltonian.
     The finite Hamiltonian comparison costs at most
     $\tau\sum_{e\in\partial S}C_e$ for this slice. The earlier unchanged
     pulses preserve the norm of the difference.
+\end{proof}
+
+\begin{definition}[Truncation radii and volume]
+    \label{def:cylinder_lightbox}
+    \lean{ManyBody.WeakLink.Fibre.region, ManyBody.WeakLink.Fibre.longRate,
+        ManyBody.WeakLink.Fibre.transRate, ManyBody.WeakLink.Fibre.allowance,
+        ManyBody.WeakLink.Fibre.cutoff, ManyBody.WeakLink.Fibre.lightBox,
+        ManyBody.WeakLink.Fibre.coneVolume, ManyBody.WeakLink.Fibre.enlargement}
+    \leanok
+    \uses{def:cylinder_box, def:cylinder_regular}
+    Around a site $x$, write $R(l,k)$ for the longitudinal interval
+    of radius $l$ times the transverse ball of radius $k$, clipped by
+    the boundary. For a box with $q$ transverse directions, balanced
+    speed $u$ and target error $e^{-s}$, $s\geq0$, put
+    \begin{align*}
+        K_q&=23040q^2+90,\qquad G_q=32(q+1),\\
+        d&=1+s+\log(2K_q(q+1))+(q+2)\log(12(q+2)),\\
+        L(a)&=\lceil 2(a+d)\rceil,\qquad
+        R_*=R(L(K_quT),L(G_qrT)),\\
+        V(T)&=\min(n+1,1+uT)P(1+rT),\\
+        C(q,s)&=(4(K_q+d)+3)(4(G_q+d)+3)^q .
+    \end{align*}
+\end{definition}
+
+\begin{theorem}[Two directional errors]
+    \label{thm:cylinder_directional}
+    \lean{ManyBody.WeakLink.Fibre.mem_region, ManyBody.WeakLink.Fibre.Regular.truncate,
+        ManyBody.WeakLink.Fibre.BoxGrowth.region_card, ManyBody.WeakLink.Fibre.BoxGrowth.truncate}
+    \leanok
+    \uses{def:cylinder_program, def:cylinder_lightbox}
+    On a regular cylinder with $0\leq h_y\leq j$ and some $h_y>0$,
+    put $a\geq KvT$ and $c\geq16(Dr+2j)T$. For any program $U$,
+    truncation to $R=R(l,k)$ costs at most
+    \begin{align*}
+        2T\|B\|\sum_{(i,y)\in R}\bigl(Dr e^{c-k}+2h_y e^{a-l}\bigr)
+    \end{align*}
+    in operator norm for every observable $B$ at $x$ and every string.
+    In a box with $h_y=j\leq r$ take $a=K_quT$, $c=G_qrT$.
+    Then $|R|\leq\min(n+1,2l+1)P(2k+1)$ and the cost is at most
+    $4|R|\|B\|(qrT e^{c-k}+jT e^{a-l})$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cylinder_truncate, thm:cylinder_comm, thm:window_columns, thm:cylinder_box}
+    For a crossing longitudinal edge, the column potential $l$ minus
+    distance from the central column is nonpositive at both endpoints.
+    Apply Theorem~\ref{thm:cylinder_comm}. For a crossing transverse
+    edge use the potential $k$ minus transverse radius in the incident
+    strength bound of Theorem~\ref{thm:window_columns}. Sum by the inner
+    endpoint. The ball bounds give the size estimate, and the box speed
+    comparison and $D=2q$ give the stated exponents.
+\end{proof}
+
+\begin{theorem}[Uniform simulation volume]
+    \label{thm:cylinder_simulate}
+    \lean{ManyBody.WeakLink.Fibre.BoxGrowth.simulate, ManyBody.WeakLink.Fibre.BoxGrowth.lightBox_card,
+        ManyBody.WeakLink.Fibre.BoxGrowth.card_addresses}
+    \leanok
+    \uses{def:cylinder_lightbox, def:cylinder_program}
+    Suppose $0<j\leq r$. For every program $U$ and every site $x$ there is
+    a program $W$ of the same duration supported on $R_*$ such that
+    for all strings $b$ and all $B$ at $x$,
+    \begin{align*}
+        \|W(b)^\dagger BW(b)-U(b)^\dagger BU(b)\|&\leq e^{-s}\|B\|,\\
+        |R_*|&\leq C(q,s)V(T).
+    \end{align*}
+    If at most $m$ inputs are located at each site, at most
+    $m C(q,s)V(T)$ inputs are needed. At fixed accuracy and dimension
+    the prefactor is uniform even as $r/j$ grows without bound.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cylinder_directional, lem:cylinder_balance, thm:cylinder_program}
+    Put $a=K_quT$, $c=G_qrT$, $l=L(a)$, $k=L(c)$.
+    Since $u\geq j$ the balance equation forces $u\leq r$.
+    Set $A=r/u$. Then $jP(A)=u$, $k\leq2Al$ and $l\leq2K_q k$.
+    For the weak edges use $P(2k+1)\leq(6l)^qP(A)$, so that the factor
+    $P(A)$ for the wider transverse region is paid for by $j$.
+    For the other edges use $P(2k+1)\leq(6k)^q$. Thus
+    \begin{align*}
+        4|R_*| jT&\leq K_q(q+1)(6l)^{q+2},\\
+        4|R_*| qrT&\leq K_q(q+1)(6k)^{q+2}.
+    \end{align*}
+    For $x\geq0$, $(6x)^{q+2}\leq(12(q+2))^{q+2}e^{x/2}$
+    by the exponential series. Each contribution in
+    Theorem~\ref{thm:cylinder_directional} is therefore at most
+    $\tfrac12e^{-s}\|B\|$. Finally $2l+1\leq(4(K_q+d)+3)(1+uT)$
+    and the analogous estimate for $2k+1$ has $G_q$ and $r$.
+    Apply the scaling inequality to each clipped length.
 \end{proof}
 
 \section{Parity from a single local measurement}
