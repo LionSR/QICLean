@@ -133,4 +133,3 @@ theorem RowTransition.pow_eq_top (h : RowTransition S r P P) (hr : 0 < r)
   exact Submodule.mul_mem_mul hp hX
 
 end Wielandt
-

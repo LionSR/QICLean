@@ -144,6 +144,7 @@ public import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
 public import QICLean.Algebra.Module.BipartiteSumUniqueness
 public import QICLean.Algebra.Module.CommonFixedSubmodule
+public import QICLean.Algebra.Module.CommutatorRank
 public import QICLean.Algebra.Module.CoordInner
 public import QICLean.Algebra.Module.CoveringMatching
 public import QICLean.Algebra.Module.FinSpanOfFinrank
@@ -1518,6 +1519,7 @@ public import QICLean.Kraus.Wielandt.ConfusabilityDeterminantalBound
 public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 public import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
 public import QICLean.Kraus.Wielandt.ConfusabilitySpan
+public import QICLean.Kraus.Wielandt.ExactLength.Commutator
 public import QICLean.Kraus.Wielandt.ExactLength.Cycle
 public import QICLean.Kraus.Wielandt.ExactLength.Cyclic
 public import QICLean.Kraus.Wielandt.ExactLength.Heads

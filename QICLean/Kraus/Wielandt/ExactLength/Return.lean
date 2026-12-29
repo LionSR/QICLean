@@ -205,15 +205,29 @@ theorem RowTransition.map_pow_eq_range
   nth_rw 1 [← zero_add (r * _)]
   exact h.map_pow_eq_range_of_finrank hr hN hfull (by omega)
 
-/-- For a space containing an invertible letter, each power before fullness
-gains at least one dimension. -/
+omit [Module.Finite F V] in
+private theorem id_transition_of_isUnit {A : End F V} (hA : A ∈ S) (hu : IsUnit A) :
+    RowTransition S 1 LinearMap.id (LinearMap.id : End F V) := by
+  refine ⟨A, by rwa [pow_one], A, rfl, ?_⟩
+  rw [LinearMap.id_comp, LinearMap.range_id]
+  exact LinearMap.range_eq_top.mpr ((End.isUnit_iff _).mp hu).2
+
+/-- In the presence of an invertible letter the dimension grows strictly until fullness. -/
+theorem finrank_pow_lt_of_isUnit {A : End F V} (hA : A ∈ S) (hu : IsUnit A)
+    (hN : 0 < N) (hfull : S ^ N = ⊤) {k : ℕ} (hk : S ^ k ≠ ⊤) :
+    finrank F ↥(S ^ k) < finrank F ↥(S ^ (k + 1)) := by
+  have hid : postcomp V (LinearMap.id : End F V) = LinearMap.id := by ext; rfl
+  have h := strict_growth_of_return hN hfull (by decide) (id_transition_of_isUnit hA hu)
+    (e := k)
+  rwa [hid, Submodule.map_id, LinearMap.range_id, add_comm 1,
+    Submodule.map_id, imp_iff_right hk] at h
+
+/-- Starting from the dimension of any power, each extra letter fills at least one
+dimension until the full algebra is reached. -/
 theorem pow_eq_top_of_isUnit_of_finrank {A : End F V} (hA : A ∈ S) (hu : IsUnit A)
     (hN : 0 < N) (hfull : S ^ N = ⊤) {e k : ℕ} (he : e ≤ k)
     (hk : finrank F V ^ 2 ≤ finrank F ↥(S ^ e) + (k - e)) : S ^ k = ⊤ := by
-  have hr : RowTransition S 1 LinearMap.id (LinearMap.id : End F V) := by
-    refine ⟨A, by rwa [pow_one], A, rfl, ?_⟩
-    rw [LinearMap.id_comp, LinearMap.range_id]
-    exact LinearMap.range_eq_top.mpr ((End.isUnit_iff _).mp hu).2
+  have hr := id_transition_of_isUnit hA hu
   have hid : postcomp V (LinearMap.id : End F V) = LinearMap.id := by ext; rfl
   have hm := hr.map_pow_eq_range_of_finrank (e := e) (i := k - e) (by decide) hN hfull
   rw [hid, Submodule.map_id, LinearMap.range_id, finrank_top, one_mul,

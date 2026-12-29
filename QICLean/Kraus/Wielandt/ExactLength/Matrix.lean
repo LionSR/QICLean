@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Kraus.Wielandt.ExactLength.RankOne
+public import QICLean.Kraus.Wielandt.ExactLength.Commutator
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Data.Matrix.Basic
 import QICLean.Kraus.Wielandt.Shitov.Quadratic
@@ -90,6 +91,22 @@ theorem matrixSubmodule_pow_eq_top_of_rank_one [Infinite F] (S : Submodule F (Ma
       (by simpa only [finrank_fintype_fun_eq_card] using hk))
   · apply matrixSubmodule_pow_eq_top_of_sq_sub_one S hN hfull
     rcases (show Fintype.card I = 0 ∨ Fintype.card I = 1 by omega) with h | h <;> simp [h]
+
+/-- If the matrix space is a right translate of a unital algebra,
+a full power gives the sharp bound `n² - n + 1` over any field. -/
+theorem matrixSubmodule_pow_eq_top_of_algebra_translate (S : Submodule F (Matrix I I F))
+    (hN : 0 < N) (hfull : S ^ N = ⊤) {A : (Matrix I I F)ˣ} (hA : A.val ∈ S)
+    (hclosed : ∀ B ∈ S, ∀ C ∈ S, B * (↑A⁻¹ : Matrix I I F) * C ∈ S)
+    (hk : Fintype.card I ^ 2 - Fintype.card I + 1 ≤ k) : S ^ k = ⊤ := by
+  let e : Matrix I I F ≃ₐ[F] End F (I → F) := Matrix.toLinAlgEquiv'
+  refine (map_toLin_pow_eq_top_iff S k).mp (pow_eq_top_of_algebra_translate
+    (A := Units.map e.toMonoidHom A) ⟨A.val, hA, rfl⟩ ?_ hN
+    ((map_toLin_pow_eq_top_iff S N).mpr hfull)
+    (by simpa only [finrank_fintype_fun_eq_card] using hk))
+  rintro _ ⟨B, hB, rfl⟩ _ ⟨C, hC, rfl⟩
+  refine ⟨_, hclosed B hB C hC, ?_⟩
+  change e (B * (↑A⁻¹ : Matrix I I F) * C) = e B * e (↑A⁻¹ : Matrix I I F) * e C
+  rw [map_mul, map_mul]
 
 /-- If all products of some positive length span the full `n × n` matrix algebra, so
 do the products of each length at least `n² - 1`. The alphabet may be infinite. -/

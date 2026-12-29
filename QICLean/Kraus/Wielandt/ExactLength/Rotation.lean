@@ -146,4 +146,3 @@ theorem finrank_or_growth_of_rotation (hn : 0 < n) (hP : P ∈ S) (hp : P ^ n = 
   rwa [Nat.sub_add_cancel hn] at hl
 
 end Wielandt
-

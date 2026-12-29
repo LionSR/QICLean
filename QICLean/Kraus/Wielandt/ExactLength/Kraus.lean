@@ -6,6 +6,7 @@ Authors: QICLean contributors
 module
 
 public import QICLean.Kraus.Wielandt.QuantumWielandt
+public import QICLean.Channel.POVM.PVM
 import QICLean.Kraus.Wielandt.Inequality.Shitov
 import QICLean.Kraus.Wielandt.ExactLength.Matrix
 import QICLean.Kraus.Wielandt.KrausIterateChoi
@@ -78,6 +79,45 @@ theorem wielandtIndex_le_of_rank_one (K : ι → Matrix (Fin D) (Fin D) ℂ) (hK
     wielandtIndex K ≤ D ^ 2 - D + 1 :=
   wielandtIndex_minimal K fun _ hk ↦
     wordSpan_eq_top_of_isNormal_of_rank_one K hK hB hr (by simpa using hk)
+
+/-- If a normal Kraus span is a right translate of an algebra, the index is at most
+`D² - D + 1`. It suffices to check closure on pairs of Kraus operators. -/
+theorem wielandtIndex_le_of_algebra_translate (K : ι → Matrix (Fin D) (Fin D) ℂ)
+    (hK : IsNormal K) {A : (Matrix (Fin D) (Fin D) ℂ)ˣ}
+    (hA : A.val ∈ Submodule.span ℂ (Set.range K))
+    (hclosed : ∀ i j, K i * (↑A⁻¹ : Matrix (Fin D) (Fin D) ℂ) * K j ∈
+      Submodule.span ℂ (Set.range K)) :
+    wielandtIndex K ≤ D ^ 2 - D + 1 := by
+  obtain ⟨N, hN, hfull⟩ := hK
+  apply wielandtIndex_minimal K
+  intro k hk
+  change wordSpan K N = ⊤ at hfull
+  rw [wordSpan_eq_span_range_pow] at hfull ⊢
+  apply Wielandt.matrixSubmodule_pow_eq_top_of_algebra_translate _ hN hfull hA _ (by simpa using hk)
+  intro B hB C hC
+  refine LinearMap.BilinMap.apply_apply_mem_of_mem_span _ _ _
+    ((LinearMap.mul ℂ _).comp (LinearMap.mulRight ℂ (↑A⁻¹ : Matrix (Fin D) (Fin D) ℂ)))
+    ?_ B C hB hC
+  rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
+  exact hclosed i j
+
+/-- Projective measurement after an invertible step has index at most `D² - D + 1`
+whenever the family is normal. The projections may have arbitrary ranks. -/
+theorem wielandtIndex_le_of_pvm {m : ℕ} (P : PVM D m) (A : Matrix (Fin D) (Fin D) ℂ)
+    (hA : IsUnit A) (hK : IsNormal (fun i ↦ P.ops i * A)) :
+    wielandtIndex (fun i ↦ P.ops i * A) ≤ D ^ 2 - D + 1 := by
+  obtain ⟨A, rfl⟩ := hA
+  let S := Submodule.span ℂ (Set.range fun i ↦ P.ops i * A.val)
+  have hm (i : Fin m) : P.ops i * A.val ∈ S := Submodule.subset_span ⟨i, rfl⟩
+  refine wielandtIndex_le_of_algebra_translate _ hK (A := A) ?_ ?_
+  · have h := S.sum_mem (t := Finset.univ) (fun i _ ↦ hm i)
+    rwa [← Finset.sum_mul, P.sum_eq_one, one_mul] at h
+  · intro i j
+    rw [mul_assoc (P.ops i), Units.mul_inv, mul_one, ← mul_assoc, P.mul_eq]
+    split
+    · exact hm i
+    · rw [zero_mul]
+      exact S.zero_mem
 
 /-- A finite trace-preserving Kraus family defines a primitive channel in Wolf's sense
 if and only if the Choi matrix of the iterate at `D² - 1` is positive definite.
