@@ -136,3 +136,127 @@ at least $\lceil N/2\rceil/3$. Compare the linear uniform average bound
 and the randomized mixture in~\cite[Sec.~8]{Ambainis2001Average}.
 The argument permits arbitrary processing between calls. A query that
 returns many input bits together need not have degree-one entries.
+
+\section{How many records determine a local measurement?}
+\label{sec:parity_local}
+
+The parity reduction for sparse Hamiltonians in
+Berry et al.~\cite[Theorem~3]{Berry2007Sparse} encodes the answer
+in a walk. Here the unknown bits switch local fields in a fixed
+box. We allow a coherent query to a bit in a superposition of
+addresses and count each call, even in parallel. Known computation,
+workspace and readout are free. This cost differs from the number
+of two-qubit gates needed for local measurements in
+Haah et al.~\cite[Theorem~3]{Haah2023Lattice}. The classical
+queries of Zlokapa et al.~\cite[Definition~B.5]{Zlokapa2026Lower}
+access terms without superposition and target channel simulation.
+
+\begin{definition}[Input and output model]
+    \label{def:parity_local}
+    \lean{QuantumCircuit.LocalMean, QuantumCircuit.LoadAtMost,
+        QuantumCircuit.Readout, QuantumCircuit.QueryLowerBound}
+    \leanok
+    \uses{def:cylinder_program, def:parity_degree, def:parity_path}
+    A local mean at $x$ in time $T$ is a function
+    \begin{align*}
+        f(b)=\operatorname{tr}\bigl(\rho U(b)^\dagger B U(b)\bigr)
+    \end{align*}
+    with a program $U$ of duration $T$, a fixed density matrix $\rho$
+    and a fixed Hermitian contraction $B$ at $x$. Load at most $m$
+    means at most $m$ bits at each site. A readout on $D\subseteq I$
+    is a function $h$ valued in $[-1,1]$ determined by $b|_D$.
+
+    A query lower bound $L$ for $f$ requires both of the following for
+    every adaptive circuit with degree-one oracle entries. Worst-case
+    error strictly below one in the output mean implies $Q\geq L$.
+    For positive inputs and branch readouts of norm at most one, the
+    expected query cost on uniform inputs is at least
+    $L(1-\mathbb E_b |F(b)-f(b)|)$.
+\end{definition}
+
+\begin{definition}[Parallel bit queries]
+    \label{def:parity_parallel}
+    \lean{QuantumCircuit.Oracle.registers, QuantumCircuit.Oracle.parallelLayer,
+        QuantumCircuit.Oracle.parallel, QuantumCircuit.Oracle.parallelPerm,
+        QuantumCircuit.Oracle.answer, QuantumCircuit.Oracle.extract}
+    \leanok
+    \uses{def:circuits_geometry, def:circuits_layer, def:circuits_circuit, def:parity_degree}
+    Take one register of basis $I\times\{0,1\}$ per element of $D$.
+    The parallel circuit consists of one layer with one XOR call per register.
+    The associated permutation acts on each register independently.
+    Write $|b;D\rangle$ for the basis state with entry $(i,b_i)$ at $i\in D$.
+    Extraction reads the second component and fills the bits outside $D$ by zero.
+\end{definition}
+
+\begin{theorem}[From programs to circuits]
+    \label{thm:parity_readout}
+    \lean{QuantumCircuit.readout_of_program, QuantumCircuit.LocalMean.reindex,
+        QuantumCircuit.load_snd, QuantumCircuit.Oracle.queryCount_parallel,
+        QuantumCircuit.Oracle.parallel_map, QuantumCircuit.Readout.parallel,
+        QuantumCircuit.Oracle.parity_lower}
+    \leanok
+    \uses{def:parity_local, def:parity_parallel}
+    A program restricted to a region gives a readout on its addresses.
+    Local means are preserved under relabelling or identifying records
+    at each site. The full register of $m$ bits per site has load at most $m$.
+    The parallel circuit acts by the specified unitary permutation
+    and realizes every readout on $D$ with exactly $|D|$ calls.
+    The parity sign on $D$ has query lower bound $\lceil |D|/2\rceil$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cylinder_program, thm:uniform_husimi, lem:circuits_layer_entry, thm:parity_count}
+    Theorem~\ref{thm:cylinder_program} gives dependence and relabelling.
+    Hermiticity and the trace inequality bound the mean in $[-1,1]$.
+    At a fixed site the time index distinguishes the full register's bits.
+    The layer has one outcome. Multiplying its entries gives the matrix
+    of the parallel permutation. It sends $|0;D\rangle$ to $|b;D\rangle$.
+    Measure the diagonal observable which evaluates the readout after
+    extraction. Its entries are real of magnitude at most one.
+    Apply Theorem~\ref{thm:parity_count} for the last assertion.
+\end{proof}
+
+\begin{theorem}[Query complexity in an anisotropic box]
+    \label{thm:parity_box}
+    \lean{QuantumCircuit.LocalMean.readout, QuantumCircuit.LocalMean.exists_parity,
+        QuantumCircuit.LocalMean.hard_response, QuantumCircuit.LocalMean.query_lower,
+        QuantumCircuit.LocalMean.query_upper}
+    \leanok
+    \uses{def:parity_local, def:cylinder_lightbox, def:cylinder_probe_scale}
+    Suppose $0<j\leq r$, $T\geq0$, and let $u$ be the balanced speed.
+    Recall the clipped volume
+    \begin{align*}
+        V(T)=\min(n+1,1+uT)\prod_{i=1}^q\min(d_i+1,1+rT).
+    \end{align*}
+    For any local mean of load at most $m$, any $s\geq0$, there is a
+    readout on at most $m C(q,s)V(T)$ bits with uniform error at most
+    $e^{-s}$. A single parallel layer attains this accuracy with at most
+    this many calls.
+
+    Suppose there are at least two transverse sites. Take $k\leq m$
+    with $2\pi k\leq rT$. On the full register of $m$ bits per site there
+    is a qubit program whose mean at any designated site of column
+    zero has a query lower bound $L$ with
+    \begin{align*}
+        L\geq\frac{k V(T)}{2(1+c_q)^{q+1}}.
+    \end{align*}
+    This lower bound holds for all $j,r>0$.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:cylinder_simulate, thm:cylinder_volume_lower, thm:parity_readout, thm:uniform_husimi}
+    Apply Theorem~\ref{thm:cylinder_simulate} and pair the operator
+    error with $\rho$. Theorem~\ref{thm:parity_readout} implements
+    the resulting readout. For the lower bound, take the echo on $R$
+    of Theorem~\ref{thm:cylinder_volume_lower} with $k$ time windows.
+    Its product vector $\psi$ gives the density matrix
+    $|\psi\rangle\langle\psi|$ and the one-site Pauli has norm one.
+    Pad to duration $T$ and embed the $k|R|$ addresses into the full
+    register without changing their sites. Take $L=\lceil k|R|/2\rceil$
+    by Theorem~\ref{thm:parity_readout}.
+\end{proof}
+
+For fixed dimension and fixed accuracy strictly between zero and one
+the bounds have the same dependence on $m,T,j,r$ and all side lengths
+when $2\pi m\leq rT$. The input may have many more records in short
+time slices. In that case the lower bound uses
+$k=\min(m,\lfloor rT/(2\pi)\rfloor)$ and the parallel upper bound
+still counts all $m$ records in the retained region.

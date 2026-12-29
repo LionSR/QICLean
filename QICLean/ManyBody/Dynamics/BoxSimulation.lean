@@ -562,14 +562,15 @@ theorem BoxGrowth.reach (g : F.BoxGrowth ds) (n : ℕ) (y : Y)
     (g.distance y z.2).le.trans h₂⟩
 
 /-- At most m distinct time records at any one site. -/
-theorem probe_load {V : Type*} [DecidableEq V] (R : Finset V) (m : ℕ) (z : V) :
-    (Finset.univ.filter fun i : Fin m × ↥R ↦ (i.2 : V) = z).card ≤ m := by
+theorem probe_load {V ι : Type*} [DecidableEq V] [Fintype ι] {u : ι → V}
+    (hu : Function.Injective u) (m : ℕ) (z : V) :
+    (Finset.univ.filter fun i : Fin m × ι ↦ u i.2 = z).card ≤ m := by
   have he : (Finset.univ : Finset (Fin m)).card = m := by simp
   refine le_trans (Finset.card_le_card_of_injOn Prod.fst ?_ ?_) he.le
   · intro a _
     exact Finset.mem_univ _
   intro a ha b hb h
-  refine Prod.ext h (Subtype.ext ?_)
+  refine Prod.ext h (hu ?_)
   exact (Finset.mem_filter.mp ha).2.trans (Finset.mem_filter.mp hb).2.symm
 
 open LayeredGraph QuantumCircuit

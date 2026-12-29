@@ -5,13 +5,14 @@ Authors: QICLean contributors
 -/
 module
 
+public import QICLean.Circuit.Core.Coarsen
 public import QICLean.Circuit.Core.Oracle
 public import QICLean.Circuit.Core.Outcome
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Analysis.Order.DensityMatrix
 
 /-!
-# Parity lower bounds for adaptive quantum circuits
+# Bit queries and parity bounds for adaptive circuits
 
 Each oracle entry is affine in the input bits. On every branch of a
 circuit the degree of a Kraus entry is bounded by the number of calls on
@@ -25,6 +26,9 @@ zero correlation with parity, even when read out separately.
 * `Circuit.parity_cost` bounds the cost distribution by the correlation.
 * `Circuit.parity_le_expectedQueries` gives the bound in terms of the
   mean absolute error for norm-bounded readouts and positive inputs.
+
+`Oracle.parallel` is a circuit which queries every record in a specified subset once.
+`Readout.parallel` realizes an arbitrary real-valued contraction on the resulting bits.
 
 ## References
 
@@ -450,5 +454,157 @@ theorem parity_le_expectedQueries (hu : Oracle.LinearEntries U) (hρ : ρ.PosSem
   exact_mod_cast (show (D.card + 1) / 2 ≤ q by omega)
 
 end Circuit
+
+/-- A bounded real-valued output depending only on records in D. -/
+def Readout (D : Finset ι) (f : (ι → Bool) → ℂ) : Prop :=
+  (∀ b, star (f b) = f b ∧ ‖f b‖ ≤ 1) ∧
+    ∀ b b', (∀ i ∈ D, b i = b' i) → f b = f b'
+
+variable [Fintype ι] {f : (ι → Bool) → ℂ}
+
+open scoped ComplexOrder
+
+/-- Lower bounds for output means using any degree-one oracle, including
+the XOR oracle. The first inequality uses worst-case queries. In the
+second, divide both sums by the number of strings to obtain the bound
+in terms of uniform mean absolute error and expected queries. -/
+def QueryLowerBound (f : (ι → Bool) → ℂ) (N : ℕ) [DecidableEq ι] : Prop :=
+  ∀ {S β : Type} [Fintype S] [DecidableEq S] {Γ : Geometry S}
+    {G : Finset S → (S → Type) → (S → Type) → Type 1} [GateFamily G]
+    {P Z : S → Type} [∀ s, Fintype (P s)] [∀ s, DecidableEq (P s)]
+    [∀ s, Fintype (Z s)] [∀ s, DecidableEq (Z s)]
+    (c : Circuit Γ (GateSum G (Oracle β)) P Z) (ev : Interpretation G)
+    (ρ : Matrix (Config P) (Config P) ℂ) (A : c.Index → Matrix (Config Z) (Config Z) ℂ)
+    {M : (ι → Bool) → Matrix β β ℂ}, Oracle.LinearEntries M →
+    let err b := ‖c.readoutMean (ev.sum (Oracle.ev (M b))) ρ A - f b‖
+    ((∀ b, err b < 1) → N ≤ c.queryCount) ∧
+    (ρ.PosSemidef → (∀ p, ‖A p‖ ≤ 1) →
+      (∑ b, (1 - err b)) * N ≤ ∑ b, c.expectedQueries (ev.sum (Oracle.ev (M b))) ρ)
+
+/-- The lower bound includes arbitrary adaptive processing and mixed inputs. -/
+theorem Oracle.parity_lower [DecidableEq ι] (D : Finset ι) :
+    QueryLowerBound (Oracle.parityOn D) ((D.card + 1) / 2) := by
+  intro S β _ _ Γ G _ P Z _ _ _ _ c ev ρ A M hM err
+  constructor
+  · intro he
+    have := c.parity_le_queryCount_of_error ev ρ A (D := D) hM he
+    omega
+  exact fun hρ hA ↦ c.parity_le_expectedQueries ev ρ A (D := D) hM hρ hA
+
+namespace Oracle
+
+variable [DecidableEq ι]
+
+/-- One site per queried address. -/
+abbrev registers (D : Finset ι) := fun _ : ↥D ↦ ι × Bool
+
+/-- One XOR call on each register, in a single parallel layer. -/
+def parallelLayer (D : Finset ι) : Layer (Geometry.sites ↥D)
+    (GateSum KrausGate (Oracle (ι × Bool))) (registers D) (registers D) where
+  cells := Finset.univ
+  pairwiseDisjoint := by
+    intro i _ j _ hij
+    exact Finset.disjoint_singleton.mpr hij
+  gate i := .inr (.call (Layer.singletonEquiv (registers D) i.val).symm)
+  onsite i := (i.property (Finset.mem_biUnion.mpr
+    ⟨i.val,Finset.mem_univ _,Finset.mem_singleton_self _⟩)).elim
+
+/-- The nonadaptive circuit for a set of addresses D. -/
+def parallel (D : Finset ι) := Circuit.ofLayer (parallelLayer D)
+
+/-- Parallel update of every answer bit. -/
+def parallelPerm (D : Finset ι) (b : ι → Bool) : Equiv.Perm (Config (registers D)) :=
+  Equiv.piCongrRight fun _ ↦ xorPerm b
+
+variable (D : Finset ι)
+
+/-- Parallel calls are counted separately. -/
+theorem queryCount_parallel : (parallel D).queryCount = D.card := by
+  unfold parallel Circuit.queryCount Circuit.ofLayer
+  rw [Circuit.total]
+  have he : (Finset.univ.sup fun _ : (parallelLayer D).Index ↦ 0) = (0 : ℕ) :=
+    Nat.eq_zero_of_le_zero (Finset.sup_le fun _ _ ↦ le_rfl)
+  simp only [Circuit.total_done, he, add_zero, Layer.cellCost]
+  change (∑ _ : ↥(Finset.univ : Finset ↥D), (1 : ℕ)) = D.card
+  rw [Finset.sum_const, smul_eq_mul, mul_one, Finset.card_univ, Fintype.card_coe,
+    Finset.card_univ, Fintype.card_coe]
+
+omit [Fintype ι] in
+private theorem no_free : IsEmpty (parallelLayer D).Free :=
+  ⟨fun i ↦ i.property (Finset.mem_biUnion.mpr
+    ⟨i.val,Finset.mem_univ _,Finset.mem_singleton_self _⟩)⟩
+
+private theorem parallel_entry (b : ι → Bool) (i : (parallelLayer D).Index)
+    (x y : Config (registers D)) :
+    (parallelLayer D).kraus (KrausGate.ev.sum (Oracle.ev (bitQuery b))) i x y =
+      (parallelPerm D b).permMatrix ℂ x y := by
+  have := no_free D
+  rw [Layer.kraus_apply, Fintype.prod_empty (ι := (parallelLayer D).Free), mul_one]
+  change (∏ a : ↥(Finset.univ : Finset ↥D), bitQuery b (x a.val) (y a.val)) = _
+  simp only [bitQuery, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply,
+    Option.mem_def, Option.some.injEq, Fintype.prod_ite_zero, Finset.prod_const_one]
+  refine if_congr ⟨fun h ↦ funext fun j ↦ h ⟨j,Finset.mem_univ _⟩,
+    fun h j ↦ congrFun h j.val⟩ rfl rfl
+
+/-- The circuit acts by a unitary permutation on the entire register,
+including arbitrary superpositions of addresses. -/
+theorem parallel_map (b : ι → Bool) (ρ : Matrix (Config (registers D)) (Config (registers D)) ℂ) :
+    (parallel D).map (KrausGate.ev.sum (Oracle.ev (bitQuery b))) ρ =
+      (parallelPerm D b).permMatrix ℂ * ρ * ((parallelPerm D b).permMatrix ℂ)ᴴ := by
+  have := no_free D
+  let : Unique (parallelLayer D).Index := {
+    default := (fun _ ↦ (), fun j ↦ isEmptyElim j)
+    uniq := fun i ↦ Prod.ext (funext fun j ↦ Subsingleton.elim (α := Unit) (i.1 j) ())
+      (funext fun j ↦ isEmptyElim j) }
+  rw [parallel, Circuit.map_ofLayer, KrausFamily.map_apply]
+  change ∑ i : (parallelLayer D).Index, _ = _
+  rw [Fintype.sum_unique]
+  simp only [Layer.krausFamily]
+  rw [Matrix.ext (parallel_entry D b default)]
+
+/-- Basis state storing the requested addresses and their answers. -/
+def answer (b : ι → Bool) : Config (registers D) → ℂ :=
+  Pi.single (fun i : ↥D ↦ (i.val,b i.val)) 1
+
+private theorem parallel_answer (b : ι → Bool) :
+    (parallelPerm D b).permMatrix ℂ *ᵥ answer D (fun _ ↦ false) = answer D b := by
+  rw [permMatrix_mulVec]
+  funext x
+  simp only [answer, Function.comp_apply, Pi.single_apply]
+  refine if_congr ?_ rfl rfl
+  rw [← Equiv.eq_symm_apply]
+  change (x = fun i ↦ (i.val,false ^^ b i.val)) ↔ _
+  simp
+
+/-- Reading the second component of each output register. -/
+def extract (x : Config (registers D)) (i : ι) : Bool :=
+  if hi : i ∈ D then (x ⟨i,hi⟩).2 else false
+
+end Oracle
+
+open Oracle
+
+/-- A nonadaptive readout is attained by a parallel quantum query circuit,
+a fixed basis state and a norm-bounded Hermitian diagonal observable. -/
+theorem Readout.parallel {D : Finset ι} [DecidableEq ι] (h : Readout D f) :
+    let c := Oracle.parallel D
+    let ψ := answer D (fun _ ↦ false)
+    let ρ := vecMulVec ψ (star ψ)
+    let A := diagonal (fun z ↦ f (extract D z))
+    c.queryCount = D.card ∧ ρ.PosSemidef ∧ ρ.trace = 1 ∧ A.IsHermitian ∧ ‖A‖ ≤ 1 ∧
+      ∀ b, (c.map (KrausGate.ev.sum (Oracle.ev (bitQuery b))) ρ * A).trace = f b := by
+  intro c ψ ρ A
+  refine ⟨queryCount_parallel D, Matrix.posSemidef_vecMulVec_self_star _, ?_,
+    Matrix.isHermitian_diagonal_iff.mpr (fun z ↦ (h.1 _).1), ?_, fun b ↦ ?_⟩
+  · unfold ρ ψ
+    rw [trace_vecMulVec, answer, Pi.star_single, star_one,
+      dotProduct_single, Pi.single_eq_same, mul_one]
+  · rw [l2_opNorm_diagonal, pi_norm_le_iff_of_nonneg zero_le_one]
+    exact fun i ↦ (h.1 _).2
+  unfold c ρ ψ A
+  rw [parallel_map, mul_vecMulVec, vecMulVec_mul, ← star_mulVec, parallel_answer,
+    trace_vecMulVec_mul, answer, Pi.star_single, star_one, single_dotProduct, one_mul,
+    mulVec_diagonal, Pi.single_eq_same, mul_one]
+  exact h.2 _ _ (fun i hi ↦ by simp [extract, hi])
 
 end QuantumCircuit

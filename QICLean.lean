@@ -1116,7 +1116,6 @@ public import QICLean.Channel.Wigner.RankPreservation
 public import QICLean.Channel.Wigner.RankPreserver
 public import QICLean.Channel.Wigner.Rigidity
 public import QICLean.Channel.Wigner.TwoPureStateCharpoly
-public import QICLean.Circuit.Algorithm.Parity
 public import QICLean.Circuit.Algorithm.PhaseAmplitude
 public import QICLean.Circuit.Algorithm.PhaseEstimation
 public import QICLean.Circuit.Algorithm.QFT
@@ -1161,6 +1160,7 @@ public import QICLean.Circuit.Compile.UnblockPortPerm
 public import QICLean.Circuit.Compile.UnblockPortRouting
 public import QICLean.Circuit.Compile.Universality
 public import QICLean.Circuit.Compile.WindowUniversality
+public import QICLean.Circuit.Core.BitQueries
 public import QICLean.Circuit.Core.Channel
 public import QICLean.Circuit.Core.Circuit
 public import QICLean.Circuit.Core.Coarsen
@@ -1355,6 +1355,7 @@ public import QICLean.Circuit.Protocol.ZeroRegister.GateCount
 public import QICLean.Circuit.Protocol.ZeroRegister.Projection
 public import QICLean.Circuit.Protocol.ZeroRegister.Reflection
 public import QICLean.Circuit.Protocol.ZeroRegister.Selected
+public import QICLean.Circuit.Simulation.LocalQueries
 public import QICLean.Circuit.Simulation.TruncatedProductFormula
 public import QICLean.Entropy.Classical.CappedBinaryEntropy
 public import QICLean.Entropy.Classical.MutualInformation
