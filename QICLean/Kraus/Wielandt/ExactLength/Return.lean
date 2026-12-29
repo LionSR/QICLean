@@ -156,6 +156,35 @@ private theorem strict_growth_of_return {e : ℕ}
   rw [submodule_pow_eq_top_of_le hN hfull hlarge, Submodule.map_top] at hh
   exact Submodule.eq_of_le_of_finrank_le LinearMap.map_le_range hh
 
+/-- When a return has length `r`, each step of `r` letters after any starting
+length `e` fills at least one more dimension of the rectangular space until full. -/
+theorem RowTransition.map_pow_eq_range_of_finrank
+    (h : RowTransition S r P P) (hr : 0 < r) (hN : 0 < N) (hfull : S ^ N = ⊤)
+    {e i : ℕ} (hcap : finrank F V * finrank F (LinearMap.range P) ≤
+      finrank F ((S ^ e).map (postcomp V P)) + i) :
+    (S ^ (e + r * i)).map (postcomp V P) = LinearMap.range (postcomp V P) := by
+  let H (j : ℕ) := (S ^ (e + r * j)).map (postcomp V P)
+  have hdim (j : ℕ) (hj : H j ≠ LinearMap.range (postcomp V P)) :
+      finrank F ((S ^ e).map (postcomp V P)) + j ≤ finrank F (H j) := by
+    induction j with
+    | zero => simp [H]
+    | succ j ih =>
+      have he : e + r * (j + 1) = r + (e + r * j) := by rw [Nat.mul_succ]; omega
+      have hne : H j ≠ LinearMap.range (postcomp V P) := by
+        intro hc
+        apply hj
+        unfold H
+        rw [he]
+        exact h.map_eq_range hc
+      have hlt := strict_growth_of_return hN hfull hr h hne
+      unfold H
+      rw [he]
+      exact Nat.succ_le_of_lt (lt_of_le_of_lt (ih hne) hlt)
+  by_contra hne
+  apply hne
+  exact Submodule.eq_of_le_of_finrank_le LinearMap.map_le_range
+    ((finrank_postcomp_le P).trans (hcap.trans (hdim i hne)))
+
 /-- A return of length `r` on the row space of a nonzero map of rank `d` gives every
 left multiple of the map at suffix length `r * (n * d - 1)`. -/
 theorem RowTransition.map_pow_eq_range
@@ -163,35 +192,32 @@ theorem RowTransition.map_pow_eq_range
     (hN : 0 < N) (hfull : S ^ N = ⊤) :
     (S ^ (r * (finrank F V * finrank F (LinearMap.range P) - 1))).map (postcomp V P) =
       LinearMap.range (postcomp V P) := by
-  let H (i : ℕ) := (S ^ (r * i)).map (postcomp V P)
-  have hdim (i : ℕ) (hi : H i ≠ LinearMap.range (postcomp V P)) :
-      i + 1 ≤ finrank F (H i) := by
-    induction i with
-    | zero =>
-      have hm : P ∈ H 0 := by
-        refine ⟨1, ?_, ?_⟩
-        · rw [Nat.mul_zero, pow_zero]
-          exact Submodule.one_le.mp le_rfl
-        ext
-        rfl
-      have hx : (⊥ : Submodule F (V →ₗ[F] W)) < H 0 :=
-        bot_lt_iff_ne_bot.mpr fun heq ↦ hP (by simpa [heq] using hm)
-      have ht := Submodule.finrank_lt_finrank_of_lt hx
-      rw [finrank_bot] at ht
-      exact ht
-    | succ i ih =>
-      have hne : H i ≠ LinearMap.range (postcomp V P) := by
-        intro he
-        apply hi
-        simpa only [H, Nat.mul_succ, add_comm (r * i)] using h.map_eq_range he
-      have hlt := strict_growth_of_return hN hfull hr h hne
-      unfold H
-      rw [Nat.mul_succ, add_comm (r * i)]
-      exact Nat.succ_le_of_lt (lt_of_le_of_lt (ih hne) hlt)
-  by_contra hne
-  have hl := hdim _ hne
-  have hu := finrank_postcomp_le P
-  apply hne
-  exact Submodule.eq_of_le_of_finrank_le LinearMap.map_le_range (hu.trans (le_trans (by omega) hl))
+  have hm : P ∈ (S ^ 0).map (postcomp V P) := by
+    refine ⟨1, ?_, ?_⟩
+    · rw [pow_zero]
+      exact Submodule.one_le.mp le_rfl
+    ext
+    rfl
+  have hx : (⊥ : Submodule F (V →ₗ[F] W)) < (S ^ 0).map (postcomp V P) :=
+    bot_lt_iff_ne_bot.mpr fun heq ↦ hP (by rwa [heq, Submodule.mem_bot] at hm)
+  have ht := Submodule.finrank_lt_finrank_of_lt hx
+  rw [finrank_bot] at ht
+  nth_rw 1 [← zero_add (r * _)]
+  exact h.map_pow_eq_range_of_finrank hr hN hfull (by omega)
+
+/-- For a space containing an invertible letter, each power before fullness
+gains at least one dimension. -/
+theorem pow_eq_top_of_isUnit_of_finrank {A : End F V} (hA : A ∈ S) (hu : IsUnit A)
+    (hN : 0 < N) (hfull : S ^ N = ⊤) {e k : ℕ} (he : e ≤ k)
+    (hk : finrank F V ^ 2 ≤ finrank F ↥(S ^ e) + (k - e)) : S ^ k = ⊤ := by
+  have hr : RowTransition S 1 LinearMap.id (LinearMap.id : End F V) := by
+    refine ⟨A, by rwa [pow_one], A, rfl, ?_⟩
+    rw [LinearMap.id_comp, LinearMap.range_id]
+    exact LinearMap.range_eq_top.mpr ((End.isUnit_iff _).mp hu).2
+  have hid : postcomp V (LinearMap.id : End F V) = LinearMap.id := by ext; rfl
+  have hm := hr.map_pow_eq_range_of_finrank (e := e) (i := k - e) (by decide) hN hfull
+  rw [hid, Submodule.map_id, LinearMap.range_id, finrank_top, one_mul,
+    Nat.add_sub_of_le he, Submodule.map_id, LinearMap.range_id] at hm
+  exact hm (by rwa [sq] at hk)
 
 end Wielandt

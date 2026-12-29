@@ -1519,11 +1519,15 @@ public import QICLean.Kraus.Wielandt.ConfusabilityHigherCodim
 public import QICLean.Kraus.Wielandt.ConfusabilityKrausRankBound
 public import QICLean.Kraus.Wielandt.ConfusabilitySpan
 public import QICLean.Kraus.Wielandt.ExactLength.Cycle
+public import QICLean.Kraus.Wielandt.ExactLength.Cyclic
 public import QICLean.Kraus.Wielandt.ExactLength.Heads
 public import QICLean.Kraus.Wielandt.ExactLength.Kraus
 public import QICLean.Kraus.Wielandt.ExactLength.Matrix
+public import QICLean.Kraus.Wielandt.ExactLength.RankOne
 public import QICLean.Kraus.Wielandt.ExactLength.Return
+public import QICLean.Kraus.Wielandt.ExactLength.Rotation
 public import QICLean.Kraus.Wielandt.ExactLength.Singular
+public import QICLean.Kraus.Wielandt.ExactLength.Support
 public import QICLean.Kraus.Wielandt.Inequality.Shitov
 public import QICLean.Kraus.Wielandt.KrausIterateChoi
 public import QICLean.Kraus.Wielandt.KrausRectangularComposition

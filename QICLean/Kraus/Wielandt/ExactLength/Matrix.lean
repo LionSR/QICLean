@@ -5,7 +5,8 @@ Authors: QICLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.ExactLength.Singular
+public import QICLean.Kraus.Wielandt.ExactLength.RankOne
+public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Data.Matrix.Basic
 import QICLean.Kraus.Wielandt.Shitov.Quadratic
 import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
@@ -73,6 +74,20 @@ theorem matrixSubmodule_pow_eq_top_of_singular [Infinite F] (S : Submodule F (Ma
       (by simpa only [finrank_fintype_fun_eq_card] using hk))
     rintro _ ⟨B, hB, rfl⟩ hu
     exact hsing B hB (Matrix.isUnit_mulVecLin_iff.mp hu)
+  · apply matrixSubmodule_pow_eq_top_of_sq_sub_one S hN hfull
+    rcases (show Fintype.card I = 0 ∨ Fintype.card I = 1 by omega) with h | h <;> simp [h]
+
+/-- If a matrix space over an infinite field contains an operator of rank one, a
+full power gives full span from `n² - n + 1` onwards. -/
+theorem matrixSubmodule_pow_eq_top_of_rank_one [Infinite F] (S : Submodule F (Matrix I I F))
+    (hN : 0 < N) (hfull : S ^ N = ⊤) {B : Matrix I I F} (hB : B ∈ S) (hr : B.rank = 1)
+    (hk : Fintype.card I ^ 2 - Fintype.card I + 1 ≤ k) : S ^ k = ⊤ := by
+  by_cases hn : 2 ≤ Fintype.card I
+  · refine (map_toLin_pow_eq_top_iff S k).mp (endSubmodule_pow_eq_top_of_rank_one
+      (B := B.mulVecLin) (by simpa only [finrank_fintype_fun_eq_card] using hn) hN
+      ((map_toLin_pow_eq_top_iff S N).mpr hfull) ⟨B, hB, rfl⟩
+      (by rwa [Matrix.finrank_range_mulVecLin])
+      (by simpa only [finrank_fintype_fun_eq_card] using hk))
   · apply matrixSubmodule_pow_eq_top_of_sq_sub_one S hN hfull
     rcases (show Fintype.card I = 0 ∨ Fintype.card I = 1 by omega) with h | h <;> simp [h]
 

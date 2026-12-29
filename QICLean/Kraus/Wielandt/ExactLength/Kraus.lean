@@ -60,6 +60,25 @@ theorem wielandtIndex_le_of_singular (K : ι → Matrix (Fin D) (Fin D) ℂ) (hK
   wielandtIndex_minimal K fun _ hk ↦
     wordSpan_eq_top_of_isNormal_of_singular K hK hsing (by simpa using hk)
 
+/-- A normal family with a rank-one linear combination has full word span at
+all lengths at least `D² - D + 1`. -/
+theorem wordSpan_eq_top_of_isNormal_of_rank_one [Fintype I] [DecidableEq I]
+    (K : ι → Matrix I I ℂ) (hK : IsNormal K)
+    {B : Matrix I I ℂ} (hB : B ∈ Submodule.span ℂ (Set.range K)) (hr : B.rank = 1)
+    (hk : Fintype.card I ^ 2 - Fintype.card I + 1 ≤ k) : wordSpan K k = ⊤ := by
+  obtain ⟨N, hN, hfull⟩ := hK
+  rw [wordSpan_eq_span_range_pow]
+  exact Wielandt.matrixSubmodule_pow_eq_top_of_rank_one _ hN
+    (by rw [← wordSpan_eq_span_range_pow]; exact hfull) hB hr hk
+
+/-- The quantum Wielandt index of a normal family with a rank-one linear combination
+is at most `D² - D + 1`. -/
+theorem wielandtIndex_le_of_rank_one (K : ι → Matrix (Fin D) (Fin D) ℂ) (hK : IsNormal K)
+    {B : Matrix (Fin D) (Fin D) ℂ} (hB : B ∈ Submodule.span ℂ (Set.range K)) (hr : B.rank = 1) :
+    wielandtIndex K ≤ D ^ 2 - D + 1 :=
+  wielandtIndex_minimal K fun _ hk ↦
+    wordSpan_eq_top_of_isNormal_of_rank_one K hK hB hr (by simpa using hk)
+
 /-- A finite trace-preserving Kraus family defines a primitive channel in Wolf's sense
 if and only if the Choi matrix of the iterate at `D² - 1` is positive definite.
 The same test works at any later length. -/
