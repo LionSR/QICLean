@@ -180,6 +180,7 @@ public import QICLean.Algebra.OperatorSchmidt.Basic
 public import QICLean.Algebra.OperatorSchmidt.Bounds
 public import QICLean.Algebra.OperatorSchmidt.Exchange
 public import QICLean.Algebra.OperatorSchmidt.ExchangeBound
+public import QICLean.Algebra.OperatorSchmidt.Isometry
 public import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
 public import QICLean.Algebra.OperatorSchmidt.TwoMarkerMiddleFactors
 public import QICLean.Algebra.OperatorSchmidt.WeightedFrequencySchmidtRank
@@ -654,6 +655,7 @@ public import QICLean.Analysis.TraceInequality.PatchRegulator
 public import QICLean.Analysis.TraceInequality.PowersStormer
 public import QICLean.Analysis.TraceInequality.ProductFactorization
 public import QICLean.Analysis.TraceInequality.ProductPurity
+public import QICLean.Analysis.TraceInequality.RelayRigidity
 public import QICLean.Analysis.TraceInequality.RestoringCoefficientBound
 public import QICLean.Analysis.TraceInequality.RootFidelity
 public import QICLean.Analysis.TraceInequality.SICPOVMBound
@@ -802,11 +804,13 @@ public import QICLean.Channel.Entanglement.PPTIndecomposable
 public import QICLean.Channel.Entanglement.PositiveMapDetection
 public import QICLean.Channel.Entanglement.QubitRecurrence
 public import QICLean.Channel.Entanglement.RankOneCoherence
+public import QICLean.Channel.Entanglement.Repeater.Bridge
 public import QICLean.Channel.Entanglement.Repeater.Link
 public import QICLean.Channel.Entanglement.Repeater.Network
 public import QICLean.Channel.Entanglement.Repeater.OneWay
 public import QICLean.Channel.Entanglement.Repeater.Qutrit
 public import QICLean.Channel.Entanglement.Repeater.Relays
+public import QICLean.Channel.Entanglement.Repeater.TerminalRigidity
 public import QICLean.Channel.Entanglement.ReverseBlockCriterion
 public import QICLean.Channel.Entanglement.SchmidtNumber
 public import QICLean.Channel.Entanglement.SchmidtNumberCompact

@@ -726,3 +726,118 @@ terminal legs grouped at one vertex. Yu's
 on an infinite subsequence and convergence of the ratio. The argument
 here treats every sufficiently large integer. It imposes no equality
 between different vertex tensors.
+
+\section{A gap for deterministic transmission through two relays}
+\label{sec:relay_dimension_gap}
+
+We consider simultaneous saturation of the two terminal cuts. Write
+$X,Y$ for the spaces on the two arms from the source and $L,R$ for
+the spaces on those arms to the receiver. The relays share one more
+maximally entangled pair of dimension $r$. We first analyze a single
+measurement record.
+
+\begin{lemma}[Dimension gap for product decompositions]
+    \label{lem:relay_product_gap}
+    \lean{Matrix.ProductIsometry.probe, Matrix.ProductIsometry.combine,
+      Matrix.ProductIsometry.combine_gram, Matrix.ProductIsometry.stack,
+      Matrix.ProductIsometry.card_le}
+    \leanok
+    Let $Y$ be nonzero. Suppose $U\colon X\otimes Y\to L\otimes R$
+    is a nonzero scalar multiple of an isometry and
+    $U=\sum_{i=1}^r A_i\otimes B_i$. If $\dim X>(r-1)\dim L$, then
+    $\dim R\ge r\dim Y$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    For any $a\in\mathbb C^r$ with $a_j\ne0$, the $r-1$ equations
+    $a_j A_i x=a_i A_j x$ admit a common nonzero solution $x$ by
+    dimension. On $x\otimes Y$, the map acts as
+    $y\mapsto (A_j x/a_j)\otimes B(a)y$, where $B(a)=\sum_i a_i B_i$.
+    Thus $B(a)^*B(a)$ is a positive multiple of the identity.
+    For distinct basis vectors $y,z$ of $Y$, polarize
+    $\langle B(a)y,B(a)z\rangle=0$ in $a$. The subspaces
+    $\{B(a)y:a\in\mathbb C^r\}$ are pairwise orthogonal, each of
+    dimension $r$.
+\end{proof}
+
+\begin{corollary}[Exact cost at half-integral aspect ratios]
+    \label{cor:relay_half}
+    \lean{Matrix.Exchange.gap, Matrix.Exchange.half_iff}
+    \uses{lem:relay_product_gap, thm:dimension_exchange_split}
+    \leanok
+    For $k>0$, exchanging a rectangle of sides $(2q+1)k,2k$ by a
+    permutation requires and suffices to use $q+2$ product terms.
+\end{corollary}
+\begin{proof}
+    \uses{lem:relay_product_gap, thm:dimension_exchange_split}
+    \leanok
+    The dimension gap excludes $q+1$. Split the longer side into
+    $q$ strips of width $2k$ and one strip of width $k$. Two squares
+    suffice for the last strip.
+\end{proof}
+
+\begin{lemma}[The two terminals force an interior isometry]
+    \label{lem:relay_interior_isometry}
+    \lean{Matrix.Relay.mass, Matrix.Relay.mass_nonneg, Matrix.Relay.mass_eq,
+      Matrix.Relay.volume, Matrix.Relay.volume_nonneg, Matrix.Relay.volume_le,
+      Matrix.Relay.volume_eq_iff, Matrix.Relay.volume_product,
+      Matrix.Relay.branch_le, Matrix.Relay.rigid, Matrix.Relay.exists_rigid,
+      QuantumInfo.Repeater.Terminal.Pair, QuantumInfo.Repeater.Terminal.Links,
+      QuantumInfo.Repeater.Terminal.matchVec, QuantumInfo.Repeater.Terminal.input,
+      QuantumInfo.Repeater.Terminal.input_eq, QuantumInfo.Repeater.Terminal.branch,
+      QuantumInfo.Repeater.Terminal.branch_apply, QuantumInfo.Repeater.Terminal.total_mass,
+      QuantumInfo.Repeater.Terminal.correlations, QuantumInfo.Repeater.Terminal.scalar_branches,
+      QuantumInfo.Repeater.Terminal.exists_isometry}
+    \uses{def:maximally_entangled}
+    \leanok
+    Attach each terminal to the interior by a maximally entangled
+    pair of dimension $D>0$. Assume a trace-preserving family of
+    product Kraus operators, one factor at each terminal and a row
+    in the interior, prepares the same pair between the terminals.
+    Then some interior row, reshaped as a $D$ by $D$ matrix, is
+    proportional to a unitary with nonzero proportionality factor.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Write $A_i,C_i^{\mathsf T}$ for the endpoint factors, $B_i$
+    for the reshaped interior row, and $m(A)=\operatorname{Tr}(A^*A)$.
+    The output has rank one. Hence $A_i B_i C_i=z_i I$ with
+    $\sum_i |z_i|^2=D$. Taking the trace of the completeness identity
+    gives $\sum_i m(A_i)m(B_i)m(C_i)=D^4$. But
+    \begin{align*}
+        D^3 |z_i|^2
+        &= D^3 |\det A_i\det B_i\det C_i|^{2/D}\\
+        &\le m(A_i)m(B_i)m(C_i)
+    \end{align*}
+    by arithmetic--geometric mean on the squared singular values.
+    Summation forces equality in every record. For $z_i\ne0$ this
+    forces $B_i^*B_i$ to be a positive multiple of the identity.
+\end{proof}
+
+\begin{theorem}[Impossibility under separable operations]
+    \label{thm:relay_sep_gap}
+    \lean{QuantumInfo.Repeater.Bridge.insert, QuantumInfo.Repeater.Bridge.insert_apply,
+      QuantumInfo.Repeater.Bridge.insert_isometry, QuantumInfo.Repeater.Bridge.state,
+      QuantumInfo.Repeater.Bridge.ProductBranch, QuantumInfo.Repeater.Bridge.Length,
+      QuantumInfo.Repeater.Bridge.effective_apply, QuantumInfo.Repeater.Bridge.ProductBranch.effective,
+      QuantumInfo.Repeater.Bridge.effective_tp, QuantumInfo.Repeater.Bridge.effective_map,
+      QuantumInfo.Repeater.Bridge.necessary, QuantumInfo.Repeater.Bridge.Length.card_le,
+      QuantumInfo.Repeater.Bridge.no_saturation}
+    \uses{lem:relay_product_gap, lem:relay_interior_isometry}
+    \leanok
+    Suppose $\dim X\dim Y=\dim L\dim R=D>0$ and $r>0$.
+    If $\dim X>(r-1)\dim L$ and $\dim R<r\dim Y$, no trace-preserving
+    family of four-party product Kraus operators acting on the five
+    pairs prepares a maximally entangled pair of dimension $D$
+    between the terminals.
+\end{theorem}
+\begin{proof}
+    \uses{lem:relay_product_gap, lem:relay_interior_isometry}
+    \leanok
+    Insert the additional pair by an isometry. The two relay rows
+    become one row whose reshaping is
+    $r^{-1/2}\sum_{j=1}^r P_j\otimes Q_j$. Completeness is preserved.
+    Lemma~\ref{lem:relay_interior_isometry} now supplies a scaled
+    isometry with at most $r$ product terms, contradicting
+    Lemma~\ref{lem:relay_product_gap}.
+\end{proof}
