@@ -2403,6 +2403,7 @@ public import QICLean.Spectral.Gap.RegionalReplacementGap
 public import QICLean.Spectral.Gap.RightJordanSylvester
 public import QICLean.Spectral.Gap.ScalarShiftSylvester
 public import QICLean.Spectral.Gap.SeparatedQuadraticForms
+public import QICLean.Spectral.Gap.SpinWave.Blocking
 public import QICLean.Spectral.Gap.SpinWave.Boundary
 public import QICLean.Spectral.Gap.SpinWave.CenteredChain
 public import QICLean.Spectral.Gap.SpinWave.CenteredEstimate
